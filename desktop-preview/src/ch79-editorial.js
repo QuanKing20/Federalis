@@ -20,6 +20,14 @@ function visit(n,screen,enlarge,rewrite,families){
  // These desktop regions have their own text sizing in CSS.
  // Keep the copy pass, but avoid a forced layout during each re-sort.
  if(s.length<2||(screen==="People"&&el.closest(".r80-nodoss,.r80-dist,.r80-status,.r80-rail")))return;
+ // Measuring a skipped subtree forces Chromium to lay it out. Let the
+ // browser reveal deferred Chamber panels and closed disclosure bodies
+ // first. Summaries and the copy corrections above remain available.
+ for(let parent=el.closest("details:not([open])");parent;parent=parent.parentElement?.closest("details:not([open])")){
+  if(!parent.querySelector(":scope > summary")?.contains(el))return;
+ }
+ if(screen==="Legislature"&&el.checkVisibility&&el.closest(".lgx-panel")&&
+    !el.checkVisibility({contentVisibilityAuto:true}))return;
  const cs=getComputedStyle(el),f=parseFloat(cs.fontSize);
  if(cs.display==="none"||cs.visibility==="hidden")return;
  // A geometry read can flush layout. Only ask for one when we actually
@@ -92,6 +100,18 @@ function schedule(records){
  if(pending||(!full&&!dirty.length))return;
  pending=true;requestAnimationFrame(apply);
 }
+function revealed(e){
+ const el=e.target;
+ if(!el?.closest?.("main.view"))return;
+ if(!full)dirty.push(el);
+ schedule();
+}
+document.addEventListener("toggle",e=>{
+ if(e.target?.tagName==="DETAILS"&&e.target.open)revealed(e);
+},true);
+document.addEventListener("contentvisibilityautostatechange",e=>{
+ if(!e.skipped&&e.target.closest?.(".lgx-panel"))revealed(e);
+},true);
 new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
 schedule();
 })();

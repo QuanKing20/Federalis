@@ -136,6 +136,11 @@ async function main(){
    await target.focus();
    await p.keyboard.press("ArrowRight");
    assert.equal(await heading.textContent(),await name(51));
+   const cue=await member.nth(51).evaluate(el=>({
+    focused:el===document.activeElement, outline:getComputedStyle(el).outlineStyle,
+    edge:getComputedStyle(el.querySelector(".seat-hit")).stroke
+   }));
+   assert.ok(cue.focused&&cue.outline==="none"&&cue.edge!=="none","use local seat focus strokes");
    assert.deepEqual(await center(),position);
    await p.mouse.move(5,5);
    await p.locator(".ch73-magnify").focus();
@@ -161,6 +166,21 @@ async function main(){
    assert.equal(await p.evaluate(()=>saveText()),beforeZoom);
    zoomRows.push({width,height,fit,zoom,hits});
   }
+  // A closed details body should stay unmeasured until it opens. Its
+  // summary and newly revealed text must both remain readable.
+  await p.evaluate(()=>{
+   const panel=document.createElement("details");
+   panel.id="cert-details";
+   panel.innerHTML='<summary><span style="font-size:9px">Preview only</span></summary><div style="font-size:9px">Opened report</div>';
+   document.querySelector("main.view").prepend(panel);
+  });
+  await H.settle(p);
+  const disclosure=p.locator("#cert-details");
+  assert.equal(await disclosure.locator("summary span.ch79-readable").count(),1);
+  assert.equal(await disclosure.locator("div.ch79-readable").count(),0);
+  await disclosure.evaluate(el=>el.open=true);
+  await disclosure.locator("div.ch79-readable").waitFor({timeout:3000});
+  await disclosure.evaluate(el=>el.remove());
   // A discarded non-authorizing read must not retain four large career
   // records in the adapter's queue or pending identity bookkeeping.
   await p.evaluate(async()=>{
