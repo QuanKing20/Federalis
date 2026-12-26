@@ -241,7 +241,8 @@ function render(){
  // On a desktop tab switch the report has no scroll state to restore.
  // Build the final board before the browser sizes the unarranged cards.
  // Keep same-screen redraws on the existing restoration path.
- if(s && s.prev!==s.tab && TF_UI_ON && !MN.on && !PRO && !s.dw){
+ if(s?.shell&&s.prev!==s.tab&&s.tab===tab&&TF_UI_ON&&!s.dw&&!G?.cv&&
+    ["Legislature","Courts","Justice"].includes(tab)&&!document.querySelector(MODAL)){
   const view=document.getElementById("main-content");
   if(view?.dataset?.screen===tab){
    if(tab==="Legislature")window.CH70?.decorate?.();
