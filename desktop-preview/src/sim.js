@@ -54,8 +54,8 @@ function elect(yr){driftDist();const maj0=Object.fromEntries(CHALL.map(ch=>[ch,G
 const ngDom=()=>({st:$("st").value,pt:$("pt").value,sd:$("sd").value,se:$("se").value,nm:$("nm").value,ix:+$("ix").value,bg:$("bg").value});
 // Only after durable career exit: discard derived references to the closed career.
 // The save and the game RNG are unchanged; opening a career rebuilds these caches.
-function releaseClosedCareer(){G=null;IX=null;cbcReset();lkCache.clear();pfPick.memo.clear()}
-function newGame(c){SVWARN=0;SVFAIL="";c=c&&c.st?c:ngDom();const st=c.st,pt=c.pt;R=+c.sd||(Date.now()%99991);dfReset();
+function releaseClosedCareer(){G=null;IX=null;cbcReset();lkCache.clear();pfPick.memo.clear();dfReset();formerReset()}
+function newGame(c){formerReset();SVWARN=0;SVFAIL="";c=c&&c.st?c:ngDom();const st=c.st,pt=c.pt;R=+c.sd||(Date.now()%99991);dfReset();
  const S={};RAW.split(",").forEach(a=>{const s=mk(a);S[s.id]=s});const h=S[st],N=SIZES[st][0];
  G={S,home:st,n:{q:0,gap:0,inf:2.5,r:3.8,u:4,h:5,tb:6.6,aw:65,mood:0,pp:"R",rec:0},leg:[],rl:1,off:0,yrs:0,cap:4,bud:8,stf:0,fl:0,met:{},cash:0,news:[],laws:[],floor:[],bid:1,lid:1,run:"seat",P:null,E:null,cal:2};settleStart();
  // districts: the state is a mix of places; the player gets a real one (safe, competitive or uphill for their party), chosen on the setup screen
@@ -125,7 +125,7 @@ function relinkNominees(){const P=G.pool||{};for(const n of (G.ex&&G.ex.nom)||[]
 function loadText(t){const oG=G,oR=R,oIX=IX,oDR=DR,back=m=>{G=oG;R=oR;IX=oIX;DR=oDR;msg=m;return false};DR=null;
  try{const x=parseSave(t);if(!x||typeof x!="object")throw 0;const m=migrate(x);if(m.err)return back(m.err);if(!saveCore(m.G))return back("That save is damaged; your current game is untouched.");
   G=m.G;R=m.R;IX=null;if(!G.inst)initInst();if(!G.of)initOffice();campInit();exInit();ctInit();if(!G.sx)sxInit();
-  if(!saveOk(G)||!Number.isFinite(R))throw 0;relinkMe();relinkSeatCareer();relinkNominees();dateCareer(true);refreshDist(1);vOf();dt();appr();openI();MN.on=0;dfReset();SVWARN=0;SVFAIL="";if(typeof SB!=="undefined"&&SB.errors)delete SB.errors.A;return true}catch(e){return back("That save could not be read; your current game is untouched.")}}
+  if(!saveOk(G)||!Number.isFinite(R))throw 0;relinkMe();relinkSeatCareer();relinkNominees();dateCareer(true);refreshDist(1);vOf();dt();appr();openI();MN.on=0;dfReset();SVWARN=0;SVFAIL="";if(typeof SB!=="undefined"&&SB.errors)delete SB.errors.A;formerReset();return true}catch(e){return back("That save could not be read; your current game is untouched.")}}
 // Long careers outgrow the browser's ~5 MB localStorage quota (a 35-year save is about 6 MB of JSON), so slots are stored
 // packed (src/pack.js) and read back transparently. Reads accept plain JSON too, so saves written before packing still load.
 const SAVE_PACK_AT=1500000; // below this a plain save is small enough that packing would only cost time

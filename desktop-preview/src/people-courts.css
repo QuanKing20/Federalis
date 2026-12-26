@@ -60,6 +60,20 @@ body[data-pp=b] .view[data-screen=People] .person-relationship{grid-column:4;gri
 body[data-pp=b] .view[data-screen=People] .people-layout{grid-template-columns:minmax(0,1fr) 300px;gap:var(--ch-s6)}
 body[data-pp=b] .view[data-screen=People] .people-layout>div:last-child{border-left:1px solid var(--ch-line);padding-left:var(--ch-s5)}
 
+/* Archive cards are a bounded working roster rather than the portrait gallery.
+   Scope tightly to Former so active chamber variants retain their treatment. */
+body:is([data-pp=a],[data-pp=b]) .view[data-screen=People] .people-grid.former-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:10px}
+body:is([data-pp=a],[data-pp=b]) .view[data-screen=People] .former-grid .k.person-card{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:start;min-height:108px;padding:9px;background:linear-gradient(145deg,#26313c,#18232e)!important;border:1px solid #665b49!important;border-radius:6px;box-shadow:0 2px 5px #0003;text-align:left;overflow:hidden}
+body:is([data-pp=a],[data-pp=b]) .view[data-screen=People] .former-grid .k.person-card:hover{border-color:var(--ch-accent)!important;background:#263947!important}
+body:is([data-pp=a],[data-pp=b]) .view[data-screen=People] .former-grid .person-card .person-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+body:is([data-pp=a],[data-pp=b]) .view[data-screen=People] .former-grid .person-art{grid-column:1;grid-row:1;align-self:start}
+body:is([data-pp=a],[data-pp=b]) .view[data-screen=People] .former-grid .person-art .pt{width:72px;height:90px;aspect-ratio:4/5;object-fit:cover;border-radius:3px!important}
+body:is([data-pp=a],[data-pp=b]) .view[data-screen=People] .former-grid .person-name{font-size:17px;overflow-wrap:anywhere}
+body:is([data-pp=a],[data-pp=b]) .view[data-screen=People] .former-grid .person-name .pb{display:inline-block}
+body:is([data-pp=a],[data-pp=b]) .view[data-screen=People] .former-grid .person-role{letter-spacing:.04em;font-size:11px}
+body:is([data-pp=a],[data-pp=b]) .view[data-screen=People] .former-grid .person-background{border:0;padding:0}
+body:is([data-pp=a],[data-pp=b]) .view[data-screen=People] .former-grid .person-relationship{border-top:1px solid #5a594f;padding-top:5px;gap:3px}
+
 /* shared People: filters as one quiet ruled line */
 body:is([data-pp=a],[data-pp=b]) .view[data-screen=People] .people-filters select,body:is([data-pp=a],[data-pp=b]) .view[data-screen=People] #people-search{background:transparent;border:0;border-bottom:1px solid var(--ch-line);border-radius:0;color:var(--ch-ink)}
 body:is([data-pp=a],[data-pp=b]) .view[data-screen=People] .people-filter span{font:var(--ch-kick);letter-spacing:.14em;text-transform:uppercase;color:var(--ch-mute)}

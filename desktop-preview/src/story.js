@@ -122,6 +122,7 @@ function sxInbox(it,oid,done){const s=G.sx.st.find(x=>x.id==it.sid);
  if(s.due<G.n.q)return render();const r=sxDo(it.sid,oid,s.stg,s.due,s.askId);
  if(it.st==="open"&&!(s.open&&s.pend))done(r||"Decision closed.")}
 function sxExpire(it){const s=G.sx.st.find(x=>x.id==it.sid);if(!sxReceiptMatches(s,it)){it.res=it.res||"This decision is no longer current.";return}
+ if(s.k==='vpa'&&!vpaContact(s)){const reason='The vice presidency changed hands.';if(G.sx.halt&&G.sx.halt.sid==s.id)G.sx.halt=null;sxEnd(s,reason);it.res=reason;return}
  s.pend=0;delete s.askId;if(G.sx.halt&&G.sx.halt.sid==s.id)G.sx.halt=null;
  if(s.acted){it.res=`You acted on “${s.t||"the story"}”, then let the rest of the deadline pass.`;return}s.ign++;const T=STY[s.k];const r=T&&T.auto?T.auto(s):"";if(s.k!="out")sxLog(s,"You let the moment pass"+(r?": "+r:"."),1);it.res=`You let the moment pass${s.t?` on “${s.t}”`: ""}. ${r||"The matter went forward without you."}`}
 // ---- the quarterly tick

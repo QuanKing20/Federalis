@@ -27,3 +27,19 @@ test("derived appearances stay deterministic under a strict bounded cache",()=>{
  assert.equal(run("lookOf({P:1,app:{sk:5}}).sk"),5);
  assert.equal(run("lookOf({ap2:{sk:7}}).sk"),7);
 });
+
+function draftFixture(run){run(`TTL="School Funding Act";TXT="Spend $400 million on education. Raise the income tax by 0.5 points.";an();dfSave();formerQuery="example";formerPage=2`);assert.ok(run("DR&&DR.A&&DR.B&&DR.rng.lo&&DR.rng.hi&&G.drafts.length"))}
+for(const idb of [false,true])test(`${idb?"IndexedDB":"legacy"} exit releases draft desk only after durable write; saved draft survives`,async()=>{
+ const run=setup();draftFixture(run);const before=run("saveText()"),draft=run("JSON.stringify(G.drafts)"),projection=run("JSON.stringify(DR)");
+ if(idb)run("SB.enabled=true;saveBrowserWrite=async()=>false");else run("sv=()=>false");assert.equal(await run(idb?"saveBrowserExit()":"mnExit()"),false);
+ assert.equal(run("JSON.stringify(DR)"),projection);assert.equal(run("formerQuery"),"example");assert.equal(run("saveText()"),before);
+ if(idb)run("let disk;saveBrowserWrite=async()=>{disk=saveText();return true}");else run("let disk;sv=()=>{disk=saveText();return true}");
+ assert.equal(await run(idb?"saveBrowserExit()":"mnExit()"),true);assert.equal(run("disk"),before);assert.ok(run("DR===null&&formerQuery===''&&formerPage===0"));assert.equal(run("loadText(disk)"),true);assert.equal(run("JSON.stringify(G.drafts)"),draft);assert.equal(run("saveText()"),before);
+});
+test("idle save serializer release never terminates pending jobs or disables future workers",async()=>{const run=setup();
+ run("let killed=0;SBWorker={terminate(){killed++}};SB.pending=1");assert.equal(run("saveWorkerIdleRelease()"),false);assert.equal(run("killed"),0);
+ run("SB.pending=0;SBWorkerPending.set(1,{worker:SBWorker})");assert.equal(run("saveWorkerIdleRelease()"),false);assert.equal(run("killed"),0);
+ run("SBWorkerPending.clear()");assert.equal(run("saveWorkerIdleRelease()"),true);assert.ok(run("SBWorker===null&&killed===1&&!SB.workerUnavailable"));
+ run("SB.enabled=true;SBWorker={terminate(){killed++}};saveBrowserWrite=async()=>false");assert.equal(await run("saveBrowserExit()"),false);assert.ok(run("G&&SBWorker&&killed===1"));
+ run("saveBrowserWrite=async()=>true");assert.equal(await run("saveBrowserExit()"),true);assert.ok(run("G===null&&SBWorker===null&&killed===2&&!SB.workerUnavailable"));
+});

@@ -135,6 +135,8 @@ async function saveBrowserSyncArchive(){
 // A worker failure is a failed save, never a delayed snapshot of newer game state.
 let SBWorker=null,SBWorkerId=0,SBWorkerPending=new Map(),SBWriteTail=Promise.resolve();
 function saveWorkerEnabled(){return SB.enabled&&!SB.workerUnavailable&&typeof location!=="undefined"&&/^https?:$/.test(location.protocol)&&new URLSearchParams(location.search).get("saveworker")!=="0"&&typeof Worker==="function"}
+// Shut down a completed career's idle serializer, without rejecting pending snapshots or disabling future workers.
+function saveWorkerIdleRelease(){if(!SBWorker||SB.pending!==0||SBWorkerPending.size!==0)return false;const w=SBWorker;SBWorker=null;try{w.terminate()}catch(e){}return true}
 function saveWorkerReset(w,err){if(SBWorker===w)SBWorker=null;try{w.terminate()}catch(e){}for(const [id,p] of SBWorkerPending){if(p.worker===w){clearTimeout(p.timer);SBWorkerPending.delete(id);p.reject(err)}}}
 // A failed worker script can remain unavailable until the launcher restarts.
 // Reject every outstanding request. Only new requests may use synchronous
@@ -342,6 +344,6 @@ async function saveBrowserExit(){
  SB.busy="Saving career before exit";render();
  try{
   if(!await saveBrowserWrite("A",1)){MN.on=1;MN.v="main";return false}
-  releaseClosedCareer();MN.on=1;MN.v="bye";return true;
+  releaseClosedCareer();saveWorkerIdleRelease();MN.on=1;MN.v="bye";return true;
  }finally{SB.busy="";render()}
 }
