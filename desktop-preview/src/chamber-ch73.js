@@ -2,7 +2,7 @@
 // Desktop Chamber keyboard overlay. DOM-only: preserve game state, saves and original seat actions.
 (() => {
   const html = document.documentElement;
-  let obs = null, raf = 0, roving = "", seats = [], indexes = new Map(), active = -1;
+  let obs = null, raf = 0, roving = "", seats = [], indexes = new Map(), active = -1, zoomed = false;
   const seatsOf = () => [...document.querySelectorAll("#main-content .lgx-plan .seat")];
   const nameOf = s => (s && (s.getAttribute("aria-label") || "")).trim();
   // A mode switch changes the label (party, vote, trust) but not the politician.
@@ -19,6 +19,38 @@
     roving = keyOf(seats[i]);
   }
 
+  // Magnification is local presentation state. No state or storage writes.
+  function applyZoom(button) {
+    if (!button) return;
+    const plan = button.closest(".chamber-plan");
+    const viewport = plan && plan.querySelector(".ch73-seat-viewport");
+    if (!viewport) return;
+    set(button, "aria-pressed", String(zoomed));
+    set(button, "title", zoomed ? "Return to the full seating plan" : "Magnify seats for more precise selection");
+    if (zoomed) {
+      set(viewport, "data-ch73-zoom", "1");
+      set(viewport, "role", "region");
+      set(viewport, "aria-label", "Magnified seating plan");
+      set(viewport, "tabindex", "0");
+      // Centre the active seat inside the viewport, not the whole report.
+      const seat = seats[active];
+      if (seat && seat.getBoundingClientRect) {
+        const r = seat.getBoundingClientRect(), v = viewport.getBoundingClientRect();
+        viewport.scrollLeft += r.left + r.width/2 - v.left - viewport.clientWidth/2;
+        viewport.scrollTop += r.top + r.height/2 - v.top - viewport.clientHeight/2;
+      }
+    } else {
+      for (const attr of ["data-ch73-zoom","role","aria-label","tabindex"]) viewport.removeAttribute(attr);
+      viewport.scrollLeft = viewport.scrollTop = 0;
+    }
+  }
+  document.addEventListener("click", e => {
+    const button = e.target && e.target.closest && e.target.closest(".lgx-plan .ch73-magnify");
+    if (!button) return;
+    zoomed = !zoomed;
+    applyZoom(button);
+  });
+
   function decorate() {
     const main = document.getElementById("main-content");
     const next = main && main.dataset.screen === "Legislature" ? seatsOf() : [];
@@ -27,7 +59,7 @@
     seats = next;
     indexes = new Map(seats.map((s, i) => [s, i]));
     active = -1;
-    if (!seats.length) { html.removeAttribute("data-ch73kbd"); return; }
+    if (!seats.length) { zoomed = false; html.removeAttribute("data-ch73kbd"); return; }
     let chosen = seats.findIndex(s => keyOf(s) === roving);
     if (chosen < 0) chosen = seats.findIndex(s => s.classList.contains("me"));
     if (chosen < 0) chosen = 0;
@@ -41,6 +73,8 @@
     active = chosen;
     roving = keyOf(seats[active]);
     set(html, "data-ch73kbd", "1");
+    if (seats.length < 200) zoomed = false;
+    if (zoomed && main.querySelector) applyZoom(main.querySelector(".lgx-plan .ch73-magnify"));
   }
 
   function seatIndex(e) {

@@ -17,3 +17,32 @@ html[data-ch73kbd] .lgx-plan .seat:focus .seat-hit { stroke: #f4cd85; stroke-wid
   .ch70-board.ch70-a .lgx-biz-row .lgx-biz-main small { display: none; }
   .ch70-board.ch70-a .lgx-biz-row .lgx-btn { padding: 3px 8px; min-height: 0; font-size: 11px; }
 }
+
+/* Optional, bounded floor magnification. At fit, preserve the existing board
+   proportions; at magnify, every House hit grows while the page never widens. */
+html[data-ch73kbd] .lgx-plan .chamber-plan-title { flex-wrap: wrap; align-items: center; }
+html[data-ch73kbd] .lgx-plan .ch73-magnify {
+  border: 1px solid #947c57; background: #233443; color: #e5dfca;
+  font: 600 11px var(--sans); padding: 5px 9px; border-radius: 4px;
+  white-space: nowrap; cursor: pointer;
+}
+html[data-ch73kbd] .lgx-plan .ch73-magnify[aria-pressed="true"] {
+  color: #fff1c6; border-color: #e1bb77; background: #354b57;
+}
+html[data-ch73kbd] .lgx-plan .ch73-magnify:focus-visible,
+html[data-ch73kbd] .lgx-plan .ch73-seat-viewport:focus-visible { outline: 2px solid #f2d08c; outline-offset: -2px; }
+html[data-ch73kbd] .lgx-plan .ch73-seat-viewport { min-width: 0; max-width: 100%; }
+html[data-ch73kbd] .lgx-plan .ch73-seat-viewport[data-ch73-zoom] {
+  overflow: auto; max-height: min(48vh, 420px); border: 1px solid #62778b; border-radius: 4px;
+  scrollbar-color: #8b9eac #1e2c38;
+}
+html[data-ch73kbd][data-graphics-sprint] .shell main.view[data-screen="Legislature"] .ch70-board .lgx-seating .lgx-plan .ch73-seat-viewport[data-ch73-zoom] svg.hemi,
+html[data-ch73kbd] .lgx-plan .ch73-seat-viewport[data-ch73-zoom] svg.hemi {
+  width: 1800px !important; min-width: 1800px !important; max-width: none !important;
+  height: auto !important; max-height: none !important; margin: 0 !important;
+}
+
+/* The active state must remain distinct from the general gold button theme. */
+html[data-ch73kbd] .lgx-plan button.ch73-magnify[aria-pressed="true"] {
+  color: #fff1c6 !important; border-color: #e1bb77 !important; background: #354b57 !important;
+}

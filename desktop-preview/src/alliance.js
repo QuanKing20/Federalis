@@ -188,6 +188,8 @@ function wrAsk(){const me=G.me;if(G.off<0||hn(me.id||1,G.n.q+311)>.24||G.inbox.f
  const c=T.filter(x=>x.m.p==me.p&&x.r>=12&&!x.cool&&!G.inbox.some(i=>i.mid==x.m.id&&i.st=="open")&&typeof mdBest=="function"&&mdBest(x.m)&&(!pch()||chOf(x.m)!=pch())).sort((a,b)=>b.s-a.s)[0];
  if(c)post("ask",{key:"st"+c.m.id,mid:c.m.id,sub:"stump",t:`${c.m.nm} asks you to campaign with them`,body:`${c.m.nm} (${c.m.p}), ${c.m.job||"an old colleague"}, is running for ${MDN[mdBest(c.m).k]||"higher office"} and wants you at their side. ${c.r>=30?"You are close.":"You have worked together."}`,why:"An appearance costs a slot and ties your name to theirs; they remember who showed up. A letter is the lighter way to help.",dl:3,opts:[{id:"yes",l:"Appear with them (1 slot)"},{id:"letter",l:"Send a letter of support"},{id:"no",l:"Decline"}],pri:1})}
 function wrAskAct(it,oid,m,done){
+ // Executive invitations belong to the office, not a former officeholder.
+ if((it.sub==="summit"||it.sub==="deleg")&&G.off!==1&&G.off!==2)return done("That executive invitation is no longer available because you no longer hold executive office.");
  if(it.sub==="stump"&&(!m||m.P||m.out?.how==="died"))return done("That campaign invitation is no longer available.");
  const A=wrS();
  if(it.sub=="stump"&&m){if(oid=="yes"){if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;remember(m,"ally",4,"you campaigned at their side",0);pub("press",.15,`You campaigned with ${m.nm}`);return done(`You appeared with ${m.nm}. They will not forget it.`)}

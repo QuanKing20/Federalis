@@ -100,11 +100,69 @@ async function main(){
    await H.settle(p);
    assert.equal(await p.evaluate(()=>appMain().scrollTop),0,type+" cancels restoration");
   }
+  // Magnified floor: real hit-testing on every politician at both supported
+  // desktop sizes, no horizontal page overflow, same state on returning to fit.
+  const zoomRows=[];
+  await H.startCareer(p);
+  await p.locator('nav .nv[aria-label="Chamber"]').click();
+  await H.settle(p);
+  for(const [width,height] of [[1280,720],[1440,900]]){
+   await p.setViewportSize({width,height});
+   await p.evaluate(()=>{CHV="USH";HM="party";render()});
+   await H.settle(p);
+   const beforeZoom=await p.evaluate(()=>saveText());
+   const measure=()=>p.evaluate(()=>{
+    const ss=[...document.querySelectorAll(".lgx-plan .seat")],svg=document.querySelector(".lgx-plan svg"),main=appMain();
+    return {n:ss.length,one:ss.filter(x=>x.getAttribute("tabindex")==="0").length,width:svg.getBoundingClientRect().width,
+      min:Math.min(...ss.map(x=>{const r=x.querySelector(".seat-hit").getBoundingClientRect();return Math.min(r.width,r.height)})),overflow:main.scrollWidth-main.clientWidth};
+   });
+   const fit=await measure();
+   await p.locator(".ch73-magnify").click();await H.settle(p);
+   const zoom=await measure();
+   assert.equal(zoom.n,435);assert.equal(zoom.one,1);assert.ok(zoom.min>=24 && zoom.min>fit.min*2);assert.ok(zoom.overflow<=1);
+   await p.locator(".ch73-seat-viewport").scrollIntoViewIfNeeded();
+   const hits=await p.evaluate(()=>{
+    const vp=document.querySelector(".ch73-seat-viewport"),seats=[...vp.querySelectorAll(".seat")];let correct=0;
+    for(const s of seats){
+     let r=s.querySelector(".seat-hit").getBoundingClientRect(),v=vp.getBoundingClientRect();
+     vp.scrollLeft+=r.left+r.width/2-v.left-vp.clientWidth/2;vp.scrollTop+=r.top+r.height/2-v.top-vp.clientHeight/2;
+     r=s.querySelector(".seat-hit").getBoundingClientRect();
+     if(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest(".seat")===s)correct++;
+    }
+    return correct;
+   });
+   assert.equal(hits,435);
+   await p.locator(".ch73-magnify").click();await H.settle(p);
+   assert.ok(Math.abs((await measure()).width-fit.width)<2);
+   assert.equal(await p.evaluate(()=>saveText()),beforeZoom);
+   zoomRows.push({width,height,fit,zoom,hits});
+  }
+  // A discarded non-authorizing read must not retain four large career
+  // records in the adapter's queue or pending identity bookkeeping.
+  await p.evaluate(async()=>{
+   const store=window.__certMemoryStore=RepublicSaveStore.create({name:"republic-cert-memory",requireObserved:true});
+   for(const k of ["A","1","2","3"]){await store.read(k);await store.write(k,"a".repeat(4000000)+k,{k})}
+   const batch=await store.readBatch(["A","1","2","3"],{observe:false});
+   window.__certMemoryRefs=Object.values(batch.results).map(x=>new WeakRef(x));
+  });
+  const cdp=await p.context().newCDPSession(p);
+  for(let i=0;i<3;i++){await cdp.send("HeapProfiler.collectGarbage");await H.sleep(100)}
+  const memory=await p.evaluate(async()=>{
+   const retained=window.__certMemoryRefs.filter(x=>x.deref()).length,store=window.__certMemoryStore;
+   const first=await store.read("1",{observe:false}),second=await store.read("1",{observe:false});
+   const rejects=(k,x)=>{try{store.acknowledge(k,x);return false}catch(e){return e.name==="SaveConflictError"}};
+   const stale=rejects("1",first),clone=rejects("1",{...second}),wrongSlot=rejects("2",second);
+   let blocked=false;try{await store.write("1","blocked")}catch(e){blocked=e.name==="SaveConflictError"}
+   store.acknowledge("1",second);await store.write("1","approved");
+   return {retained,stale,clone,wrongSlot,blocked,approved:(await store.read("1")).text==="approved"};
+  });
+  assert.equal(memory.retained,0);for(const k of ["stale","clone","wrongSlot","blocked","approved"])assert.equal(memory[k],true);
+  await cdp.detach();
   assert.deepEqual(errors,[]);
   const p95=k=>rows.map(x=>x[k]).sort((a,b)=>a-b)[Math.ceil(rows.length*.95)-1];
   const summary={platform:process.platform,node:process.version,ua:await p.evaluate(()=>navigator.userAgent),inventory:state.inventoryPin,handler95:p95("handler"),twoFrames95:p95("twoFrames"),samples:rows.length,save:H.sha(before)};
   console.log(summary);
-  fs.writeFileSync(out,JSON.stringify({summary,rows},null,2));
+  fs.writeFileSync(out,JSON.stringify({summary,rows,zoomRows,memory},null,2));
  }finally{
   await H.stopDesktop(server);
   if(profile){await profile.ctx.close();fs.rmSync(profile.dir,{recursive:true,force:true})}

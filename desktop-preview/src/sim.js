@@ -52,6 +52,9 @@ function elect(yr){driftDist();const maj0=Object.fromEntries(CHALL.map(ch=>[ch,G
     post("exec",{key:"swing"+ch+yr,sub:"swing",t:`${PN2(L2.maj)} take control of the ${CHN[ch]}`,body:`The ${CHN[ch]} now has a ${L2.maj=="D"?"Democratic":"Republican"} majority under ${nmOf(L2.lead)}, ${L2.seats.D} Democrats to ${L2.seats.R} Republicans. ${mine?`Its leader is in your party, so your agenda has a friendlier floor.`:`${nmOf(L2.lead)} decides what reaches the floor${cf}, so your bills, ${pres?"budget request":"budget"} and appointments now depend on winning over that caucus.`}${T?` Your open budget draft stands at ${T.y} of ${T.y+T.n} Yeas there (${T.ok?"enough to pass":"short of a majority"}).`:""}`,why:"Chambers are reorganized after each election: new leaders, new committee chairs, and the leader's priorities set what reaches the floor.",opts:[{id:"go",l:"Open the Executive tab"}],tab:"Executive",dl:3,pri:4})}}}
  out.forEach(o=>news(o[0],o[1],o[2]))}
 const ngDom=()=>({st:$("st").value,pt:$("pt").value,sd:$("sd").value,se:$("se").value,nm:$("nm").value,ix:+$("ix").value,bg:$("bg").value});
+// Only after durable career exit: discard derived references to the closed career.
+// The save and the game RNG are unchanged; opening a career rebuilds these caches.
+function releaseClosedCareer(){G=null;IX=null;cbcReset();lkCache.clear();pfPick.memo.clear()}
 function newGame(c){SVWARN=0;SVFAIL="";c=c&&c.st?c:ngDom();const st=c.st,pt=c.pt;R=+c.sd||(Date.now()%99991);dfReset();
  const S={};RAW.split(",").forEach(a=>{const s=mk(a);S[s.id]=s});const h=S[st],N=SIZES[st][0];
  G={S,home:st,n:{q:0,gap:0,inf:2.5,r:3.8,u:4,h:5,tb:6.6,aw:65,mood:0,pp:"R",rec:0},leg:[],rl:1,off:0,yrs:0,cap:4,bud:8,stf:0,fl:0,met:{},cash:0,news:[],laws:[],floor:[],bid:1,lid:1,run:"seat",P:null,E:null,cal:2};settleStart();

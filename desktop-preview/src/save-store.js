@@ -6,8 +6,15 @@ const RepublicSaveStore=(()=>{
  const validSlot=k=>{k=String(k);if(!slots.has(k))throw Error("Invalid save slot");return k};
  function create({idb=globalThis.indexedDB,legacy=globalThis.localStorage,name="republic-careers-v1",decodeLegacy=t=>t,requireObserved=false}={}){
   let tail=Promise.resolve();
-  const observed=new Map(),pendingReads=new Map();
-  const queue=fn=>{const p=tail.then(fn);tail=p.catch(()=>{});return p};
+  const observed=new Map(),pendingReads=new Map(),pendingDetails=new WeakMap();
+  // An unacknowledged read must not retain a multi-megabyte save after its
+  // caller has discarded the record. The per-slot token invalidates earlier
+  // reads; the weak key still proves exact object identity on acknowledgement.
+  function rememberPending(k,record,revision,raw){
+   const token={};pendingReads.set(k,token);pendingDetails.set(record,{token,revision,raw});
+  }
+  // Queue ordering needs only settlement, never the resolved save payload.
+  const queue=fn=>{const p=tail.then(fn);tail=p.then(()=>{},()=>{});return p};
   function open(){
    return new Promise((resolve,reject)=>{
     if(!idb){reject(Error("IndexedDB unavailable"));return}
@@ -112,7 +119,7 @@ const RepublicSaveStore=(()=>{
      const raw=value===undefined?legacyRaw(k):null;
      const result=value===undefined?decodeSlot(k,raw):{...value,source:"indexeddb"};
      if(observe)observed.set(k,{revision,raw});
-     else if(result)pendingReads.set(k,{record:result,revision,raw});
+     else if(result)rememberPending(k,result,revision,raw);
      return result;
     }catch(e){observed.delete(k);throw e}
    });
@@ -159,7 +166,7 @@ const RepublicSaveStore=(()=>{
       const raw=value===undefined?legacyRaw(k):null;
       const result=value===undefined?decodeSlot(k,raw):{...value,source:"indexeddb"};
       if(observe)observed.set(k,{revision,raw});
-      else if(result)pendingReads.set(k,{record:result,revision,raw});
+      else if(result)rememberPending(k,result,revision,raw);
       results[k]=result;
      }catch(e){observed.delete(k);errors[k]=e}
     }
@@ -181,9 +188,9 @@ const RepublicSaveStore=(()=>{
    });
   }
   function acknowledge(k,record){
-   k=validSlot(k);const pending=pendingReads.get(k);
-   if(!pending||pending.record!==record)throw conflict();
-   pendingReads.delete(k);observed.set(k,{revision:pending.revision,raw:pending.raw});
+   k=validSlot(k);const pending=pendingDetails.get(record);
+   if(!pending||pendingReads.get(k)!==pending.token)throw conflict();
+   pendingReads.delete(k);pendingDetails.delete(record);observed.set(k,{revision:pending.revision,raw:pending.raw});
   }
   function forget(k){k=validSlot(k);pendingReads.delete(k);observed.delete(k)}
   return {write,read,peek,readBatch,peekBatch,readLegacy,acknowledge,forget};

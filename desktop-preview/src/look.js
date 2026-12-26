@@ -27,8 +27,10 @@ function lkRand(seed,g){const r=k=>hs(seed,k+200),n=(k,m)=>Math.floor(r(k)*m),gd
 function portraitUnavailable({sz=64,nm="",cls=""}={}){
  return `<span class="pt portrait-error ${esc(cls)}" role="img" aria-label="${esc("Portrait unavailable: "+nm)}" style="width:${lkClamp(Number(sz)||64,1,1024)}px">Portrait unavailable</span>`
 }
-const lkCache=new Map();
-function lookOf(m){if(m.P&&m.app)return m.app;if(m.ap2)return m.ap2;const id=m.id||0,k=id+(isF(m)?"f":"m");let a=lkCache.get(k);if(!a){a=lkRand(id*7+13,isF(m)?0:2);lkCache.set(k,a)}return a}
+// Derived looks are deterministic and never written back to a person. Bound the
+// cache so browsing all historical politicians cannot retain every generated look.
+const lkCache=new Map(),LK_CACHE_LIMIT=2048;
+function lookOf(m){if(m.P&&m.app)return m.app;if(m.ap2)return m.ap2;const id=m.id||0,k=id+(isF(m)?"f":"m");let a=lkCache.get(k);if(!a){a=lkRand(id*7+13,isF(m)?0:2);if(lkCache.size>=LK_CACHE_LIMIT)lkCache.delete(lkCache.keys().next().value);lkCache.set(k,a)}return a}
 function ageFor(m){if(m.agx!=null)return m.agx;if(m.P&&m.age0!=null)return m.age0+Math.floor(((G&&G.n&&G.n.q)||0)/4);return ageOf(m)}
 function portraitSvg(m,sz,cls){
  const pi=typeof pfImg==="function"?pfImg(m,sz,cls):null;

@@ -342,6 +342,6 @@ async function saveBrowserExit(){
  SB.busy="Saving career before exit";render();
  try{
   if(!await saveBrowserWrite("A",1)){MN.on=1;MN.v="main";return false}
-  G=null;MN.on=1;MN.v="bye";return true;
+  releaseClosedCareer();MN.on=1;MN.v="bye";return true;
  }finally{SB.busy="";render()}
 }
