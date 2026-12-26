@@ -49,3 +49,28 @@ test("Economy and Courts use weak career identity while preserving tab choice on
  run('ESUB="fed";CTV="F";vEc();vCt()');assert.equal(run("ESUB"),"fed");assert.equal(run("CTV"),"F");const before=run("saveText()");
  run("let oldEco=ESUA,oldCourt=CTA;let disk=saveText();loadText(disk);vEc();vCt()");assert.ok(run("ESUA!==oldEco&&CTA!==oldCourt&&ESUA.deref()===G&&CTA.deref()===G"));assert.equal(run("ESUB"),"st");assert.equal(run("CTV"),"S");assert.equal(run("saveText()"),before);
 });
+
+function executiveFixture(run){
+ run(`MN.on=0;setExec("gov",G.me,"defeated");G.off=1;tab="Executive";ST.exg="a";xgRender("a")`);
+ assert.ok(run(`XGCAREER instanceof WeakRef&&XGCAREER.deref()===G&&Object.keys(XGLAZY).length>0`));
+}
+for(const idb of [false,true])test(`${idb?"IndexedDB":"legacy"} exit releases Executive deferred builders only after durable save`,async()=>{
+ const run=setup();executiveFixture(run);const before=run("saveText()"),keys=run("JSON.stringify(Object.keys(XGLAZY))");
+ if(idb)run("SB.enabled=true;saveBrowserWrite=async()=>false");else run("sv=()=>false");
+ assert.equal(await run(idb?"saveBrowserExit()":"mnExit()"),false);assert.equal(run("saveText()"),before);assert.equal(run("JSON.stringify(Object.keys(XGLAZY))"),keys);
+ if(idb)run("let saved;saveBrowserWrite=async()=>{saved=saveText();return true}");else run("let saved;sv=()=>{saved=saveText();return true}");
+ assert.equal(await run(idb?"saveBrowserExit()":"mnExit()"),true);assert.equal(run("saved"),before);
+ assert.ok(run("G===null&&XGCAREER===null&&Object.keys(XGLAZY).length===0&&Object.keys(XGV.open).length===0"));
+ assert.ok(run("loadText(saved)"));assert.equal(run("saveText()"),before);
+});
+test("Executive lazy builders release on reveal, navigation, original view and career change; same-career preferences survive",()=>{
+ const run=setup();executiveFixture(run);const before=run("saveText()");
+ run(`let chosen=Object.keys(XGLAZY)[0], attr=chosen, body={innerHTML:"",getAttribute:()=>attr,setAttribute:(k,v)=>{attr=v}}, el={isConnected:true,open:true,querySelector:()=>body}; xgTog(chosen,el)`);
+ assert.ok(run(`body.innerHTML.length>0&&attr===""&&XGLAZY[chosen]===undefined&&XGV.open[chosen]===true`));
+ run(`XGV.tab="Cabinet";XGV.ag="edu";tab="Office";xgPrepareRender();el.isConnected=false;el.open=false;xgTog(chosen,el)`);
+ assert.ok(run(`Object.keys(XGLAZY).length===0&&XGV.open[chosen]===true&&XGV.tab==="Cabinet"&&XGV.ag==="edu"`));
+ run(`tab="Executive";xgRender("a");ST.exg="";xgPrepareRender()`);assert.ok(run(`Object.keys(XGLAZY).length===0&&XGV.open[chosen]===true`));
+ assert.equal(run("saveText()"),before);run(`let disk=saveText();loadText(disk);ST.exg="a";tab="Executive";xgPrepareRender()`);
+ assert.ok(run(`XGCAREER.deref()===G&&XGV.tab===null&&XGV.ag===null&&Object.keys(XGV.open).length===0&&Object.keys(XGLAZY).length===0`));
+ assert.equal(run("saveText()"),before);
+});

@@ -102,11 +102,32 @@ function xgAcc(X, key, label, hint, build) {
   const open = XGV.open[key] !== undefined ? !!XGV.open[key] : (key === "bud" && xgBudgetOpen(X) && X.E.bud.st !== "done"); if (!open) X.lazy[key] = build;
   return `<details class="xg-acc"${open ? " open" : ""} ontoggle="xgTog('${key}',this)"><summary><span>${label}</span><small>${hint}</small></summary><div class="xg-acc-b" data-xg-lazy="${open ? "" : key}">${open ? xgSafe(label, build) : ""}</div></details>`;
 }
-let XGLAZY = {};
+let XGLAZY = {}, XGCAREER = null;
+// Builders capture the executive projection. Keep only the current screen's unopened builders;
+// neither a different tab nor a durably closed career should own them.
+function xgClearLazy() { XGLAZY = {}; }
+function xgReleaseCareer() {
+  xgClearLazy(); XGCAREER = null;
+  XGV.tab = null; XGV.ag = null; XGV.open = {}; XGV.focus = null;
+}
+function xgSyncCareer() {
+  if (!G) { xgReleaseCareer(); return; }
+  if (XGCAREER?.deref() !== G) { xgReleaseCareer(); XGCAREER = new WeakRef(G); }
+}
+function xgPrepareRender() {
+  xgSyncCareer();
+  // Preserve same-career panel preferences; release only deferred render closures.
+  if (typeof tab === "undefined" || tab !== "Executive" || !xgMode() || (typeof MN !== "undefined" && MN.on) || (typeof SB !== "undefined" && SB.enabled && SB.busy)) xgClearLazy();
+}
 function xgTog(key, el) {
+  // A queued toggle from markup replaced by navigation must not change the new screen.
+  if (el.isConnected === false || XGCAREER?.deref() !== G || !G || tab !== "Executive" || !xgMode()) return;
   XGV.open[key] = !!el.open;
   const b = el.querySelector(".xg-acc-b");
-  if (el.open && b && b.getAttribute("data-xg-lazy") === key && XGLAZY[key]) { b.innerHTML = xgSafe(key, XGLAZY[key]); b.setAttribute("data-xg-lazy", ""); }
+  if (el.open && b && b.getAttribute("data-xg-lazy") === key && XGLAZY[key]) {
+    const build = XGLAZY[key]; delete XGLAZY[key];
+    b.innerHTML = xgSafe(key, build); b.setAttribute("data-xg-lazy", "");
+  }
 }
 // First in line: the vice president for a President, the lieutenant governor (or the officer who stands in for one) for a governor.
 // Read-only: names come from what the game stores (G.vp, G.lt) and the rule from the office, never from rendering-time people.
@@ -252,6 +273,7 @@ function xgKey(e) {
   e.preventDefault(); n.click();
 }
 function xgRender(mode) {
+  xgSyncCareer(); xgClearLazy();
   const l = exLv(), X = xgCtx(l, xgShow());
   const html = mode === "b" ? xgB(X) : xgA(X);
   XGLAZY = X.lazy; XGERR.rendered++;
@@ -284,6 +306,7 @@ function xgSettingsRow() {
     state() { return { mode: xgMode(), renders: XGERR.rendered, errors: XGERR.n, fallbacks: this.fallbacks, lastFailure: XGERR.last }; },
   };
   window.vX = function () {
+    xgSyncCareer(); xgClearLazy();
     const m = xgMode();
     if (!m) return V0.apply(this, arguments);
     if (typeof ST !== "undefined" && ST.ex2) ST.ex2 = 0; // the older desk preview would draw over this layout (in memory only)
@@ -298,6 +321,7 @@ function xgSettingsRow() {
     return banner0.apply(this, arguments);
   };
   if (typeof base === "function") window.render = function () {
+    xgPrepareRender();
     base.apply(this, arguments);
     xgSettingsRow();
     if (typeof tab !== "undefined" && tab === "Executive" && xgMode()) document.body.setAttribute("data-xg", xgMode()); else document.body.removeAttribute("data-xg");

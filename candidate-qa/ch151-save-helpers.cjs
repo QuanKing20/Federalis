@@ -4,6 +4,7 @@
 // desktop launcher at 127.0.0.1:47725. No runtime source is changed by these tests.
 const fs=require("node:fs"),os=require("node:os"),path=require("node:path"),cp=require("node:child_process"),crypto=require("node:crypto");
 const {chromium}=require("playwright");
+const {stopOwnedChild}=require("./owned-cleanup.cjs");
 const ORIGIN="http://127.0.0.1:47725";
 const CFG=Object.freeze({st:"OH",pt:"D",sd:42,nm:"Perf Tester",ix:-40,start:"office",se:"comp",pri:["edu","hlt"],age:35});
 const FIXED_TIME=new Date("2026-12-19T14:00:00Z");
@@ -33,19 +34,17 @@ function startDesktop(root){
   const c=cp.spawn(process.execPath,[path.join(root,"tools/runtime-profile/desktop.cjs"),"--no-open"],{cwd:root,stdio:["ignore","pipe","pipe"],windowsHide:true});
   let o="",e="",settled=false;
   const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);fn(value)};
-  const timer=setTimeout(()=>finish(reject,Error("Launcher timeout: "+o+e)),30000);
+  const timer=setTimeout(()=>{
+   if(settled)return;settled=true;
+   stopOwnedChild(c).then(()=>reject(Error("Launcher timeout: "+o+e)),err=>reject(Error("Launcher timeout and cleanup failure: "+err.message)));
+  },30000);
+  c.once("error",err=>finish(reject,err));
   c.stdout.on("data",b=>{o+=b;if(/Snapshot [a-f0-9]{64}/.test(o)&&/http:\/\/127/.test(o))finish(resolve,c)});
   c.stderr.on("data",b=>e+=b);
   c.on("exit",x=>{if(!/Snapshot /.test(o))finish(reject,Error("Launcher exited "+x+": "+o+e))});
  });
 }
-async function stopDesktop(c){
- if(!c)return;
- const ex=new Promise(r=>c.once("exit",r));
- if(process.platform==="win32"){try{cp.execFileSync("taskkill.exe",["/pid",String(c.pid),"/t","/f"],{stdio:"ignore"})}catch(e){}}
- else c.kill("SIGTERM");
- await Promise.race([ex,sleep(4000)]);
-}
+async function stopDesktop(c){await stopOwnedChild(c)}
 async function freshCtx(tag){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"ch151-"+tag+"-"));
  try{

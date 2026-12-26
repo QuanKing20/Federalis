@@ -8,6 +8,7 @@ const fs = require("node:fs"), path = require("node:path"), assert = require("no
 const root = path.resolve(process.argv[2] || "desktop-preview");
 const out = process.argv[3] ? path.resolve(process.argv[3]) : null;
 const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 48052 });
+const {closeHttpServer}=require("./owned-cleanup.cjs");
 const median = a => { const s = [...a].sort((x, y) => x - y); return +s[Math.floor(s.length / 2)].toFixed(2); };
 (async () => {
   await server.listen();
@@ -89,6 +90,9 @@ const median = a => { const s = [...a].sort((x, y) => x - y); return +s[Math.flo
     if (out) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(receipt, null, 2) + "\n"); }
     console.log("PASS", JSON.stringify({ shape: { rows: shape.rows, nodes: shape.nodes, markup: shape.markup, contentVisibility: shape.contentVisibility, rowHeight: shape.rowHeight, listScrollHeight: shape.listScrollHeight }, medianRenderSyncMs: receipt.medianRenderSyncMs, medianRenderPaintedMs: receipt.medianRenderPaintedMs, bottom, saveRngParity: true, errors }));
   } finally {
-    await ctx.close(); await browser.close(); await new Promise(r => server.server.close(r));
+    // Release any keep-alive requests before waiting on the owned browser; a
+    // teardown failure must not silently turn a passing receipt into a hung job.
+    try { await closeHttpServer(server.server); }
+    finally { try { await ctx.close(); } finally { await browser.close(); } }
   }
 })().catch(e => { console.error(e.stack || e); process.exitCode = 1; });

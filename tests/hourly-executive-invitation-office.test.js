@@ -3,7 +3,7 @@ const test=require("node:test"),assert=require("node:assert/strict"),fs=require(
 const {ROOT,runtime}=require("./lib/desktop-runtime.js");
 function controlled(alliance,office,util,pack){
  const memory=office.slice(office.indexOf("const HL="),office.indexOf("const relLbl="));
- const dispatch=office.slice(office.indexOf("function expiredInvitation("),office.indexOf("// when you do nothing, the item resolves"));
+ const dispatch=office.slice(office.indexOf("function staleExecutiveInvitation("),office.indexOf("// when you do nothing, the item resolves"));
  const ties=alliance.slice(alliance.indexOf("function wrTies()"),alliance.indexOf("const ROLEN="));
  const stock=alliance.split("\n").find(l=>l.startsWith("const COSMAX="));
  const handler=alliance.slice(alliance.indexOf("function wrAskAct("));
@@ -31,6 +31,12 @@ function scenarios(){
    if(!G.inbox[0].res.includes("no longer"))throw Error("missing unavailable outcome");
    const after=JSON.stringify({G,R});inboxAct(1,oid);eq(JSON.stringify({G,R}),after);
   });
+  for(const off of [-1,0,3,4,5])for(const oid of ["yes","no"])record(st+" "+sub+" former executive full schedule "+off+" "+oid,()=>{
+   fixture(st,pt,seed,off,sub,off!==-1);G.cap=0;reload();const before=snap();
+   inboxAct(1,oid);eq(G.inbox[0].st,"done");eq(G.inbox[0].end,24);eq(snap(),before);
+   if(!G.inbox[0].res.includes("no longer"))throw Error("capacity masked the unavailable outcome");
+   const after=JSON.stringify({G,R});inboxAct(1,oid);eq(JSON.stringify({G,R}),after);
+  });
   for(const off of [1,2])for(const oid of ["yes","no"])record(st+" "+sub+" current executive "+off+" "+oid,()=>{
    fixture(st,pt,seed,off,sub,true);reload();const rng=R;inboxAct(1,oid);eq(G.inbox[0].st,"done");eq(G.cap,oid==="yes"?2:3);eq(G.me.al[sub==="summit"?"sm":"dg"],24);eq(R,rng);
    const mem=Object.values(G.roster).flat().flatMap(x=>x.mem);eq(mem.length,12+(oid==="yes"?(sub==="summit"?5:6):0));controls.push(JSON.stringify({G,R}));
@@ -51,9 +57,18 @@ for(const [st,pt,sd] of [["OH","D",42],["TX","R",43]])test("native "+st+" former
  assert.equal(run("loadText(__qaData)",saved),true);
  // Simulate the career transition made by an executive election loss. Use the
  // real seeded career, inbox receipts and dispatcher; do not reroll an election.
- run("G.off=-1;G.cap=3");
+ run("G.off=-1;G.cap=0");
  const snap='JSON.stringify({al:G.me.al,cap:G.cap,R,mem:members("USH").concat(members("USS"),members("SH"),members("SS")).map(x=>[x.id,x.mem||[]])})';
  const before=run(snap);
  for(const id of ids){run("inboxAct(__qaData,'yes')",id);assert.equal(run("G.inbox.find(i=>i.id===__qaData).st",id),"done");assert.match(run("G.inbox.find(i=>i.id===__qaData).res",id),/no longer/);}
  assert.equal(run(snap),before);
+});
+
+for(const [st,pt,sd] of [["OH","D",42],["TX","R",43]])test("native "+st+" former executive expiry and direct capacity rejection are neutral",()=>{
+ const run=runtime(ROOT);run("render=()=>{};startFresh();newGame(__qaData);MN.on=0;G.intro=0;setExec('gov',G.me,'defeated');G.off=1;G.cap=0;G.inbox=[]",{st,pt,sd,nm:"Expiry QA",start:"office",age:45,se:"comp"});
+ const snap='JSON.stringify({al:G.me.al,cap:G.cap,R,ob:G.ob,mem:CHALL.flatMap(members).map(x=>[x.id,x.mem||[]])})';
+ for(const sub of ["summit","deleg"]){const before=run(snap);run('wrAskAct({sub:__qaData},"yes",null,()=>{throw Error("unexpected settlement")})',sub);assert.equal(run(snap),before);}
+ const ids=run('(()=>{const opts=[{id:"yes",l:"Attend"},{id:"no",l:"Decline"}];return [post("ask",{key:"expiry-summit",sub:"summit",dl:1,opts}).id,post("ask",{key:"expiry-deleg",sub:"deleg",dl:1,opts}).id]})()');run("G.off=3;for(const x of G.inbox)x.due=G.n.q");const before=run(snap);
+ for(const id of ids){assert.equal(run('expiredInvitation(G.inbox.find(i=>i.id===__qaData),null)',id),true)}
+ run("expireInbox()");for(const id of ids){assert.equal(run("G.inbox.find(i=>i.id===__qaData).st",id),"expired");assert.match(run("G.inbox.find(i=>i.id===__qaData).res",id),/no longer hold executive office/)}assert.equal(run(snap),before);
 });

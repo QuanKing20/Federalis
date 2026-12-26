@@ -35,6 +35,7 @@ async function test(){
   const request=async(url,options)=>{
    assert.ok(url.startsWith('http://127.0.0.1:11434/'));
    if(url.endsWith('tags'))return {json:async()=>({models:[{name:'qwen3-vl:8b-instruct'}]})};
+  if(url.endsWith('show'))return {json:async()=>({capabilities:['vision']})};
    assert.equal(JSON.parse(options.body).images.length,1);
    return {json:async()=>({response:JSON.stringify({observation:'blank',location:'<img>',problem:'white',fix:'check render'})})};
   };

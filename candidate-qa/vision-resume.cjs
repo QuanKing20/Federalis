@@ -21,6 +21,7 @@ async function main(){
   assert.ok(url.startsWith('http://127.0.0.1:11434/api/'));
   assert.equal(options.redirect,'error');
   if(url.endsWith('tags'))return {json:async()=>({models:[{name:'qwen3-vl:8b-instruct'}]})};
+  if(url.endsWith('show'))return {json:async()=>({capabilities:['vision']})};
   const b=JSON.parse(options.body);assert.equal(b.images.length,1);assert.equal(b.format.type,'object');
   assert.ok(rows.some(row=>row.visual.hash===sha(Buffer.from(b.images[0],'base64'))));
   calls++;

@@ -26,6 +26,13 @@ function git(cwd,args,input){
     {cwd,timeout:240000,encoding:'utf8',windowsHide:true,input,stdio:['pipe','pipe','pipe'],
      env:{...process.env,GIT_TERMINAL_PROMPT:'0',GH_PROMPT_DISABLED:'1'},maxBuffer:16*1024*1024});
 }
+// The local object inventory is physical, not a speculative remote cache.
+// Avoid retransferring an existing portrait blob on every new preview.
+function missingObjects(objects,localListing){
+ const lines=localListing.trim().split(/\r?\n/).filter(Boolean);
+ if(lines.some(x=>!shaRE.test(x))||objects.some(x=>!shaRE.test(x)))throw Error('Invalid local object inventory');
+ const local=new Set(lines);return [...new Set(objects)].filter(x=>!local.has(x));
+}
 function snapshot(base,n,sha){
   if(!Number.isSafeInteger(n)||n<=0||!shaRE.test(sha))throw Error('Bad revision');
   fs.mkdirSync(base,{recursive:true});
@@ -46,7 +53,8 @@ function snapshot(base,n,sha){
   }
   if(!paths.has('desktop-preview/index.html'))throw Error('No preview');
   // Prefetch preview blobs together so partial clones do not request each portrait separately.
-  const objects=[...new Set(tree.map(line=>line.split('\t')[0].split(' ')[2]))];
+  const objects=missingObjects(tree.map(line=>line.split('\t')[0].split(' ')[2]),
+    git(base,['cat-file','--batch-all-objects','--batch-check=%(objectname)']));
   for(let start=0;start<objects.length;start+=500){
     git(base,['fetch','--no-tags','--no-write-fetch-head','--no-recurse-submodules','--stdin','origin'],
       objects.slice(start,start+500).join('\n')+'\n');
@@ -56,6 +64,7 @@ function snapshot(base,n,sha){
 }
 async function suggest(out,diff,request=fetch){
   if(!diff)return 'no source diff';
+  if(request===fetch){const resource=require('./resource.cjs').inferenceReady();if(!resource.ok)return 'local inference deferred: '+resource.reason}
   // Only a known local model, never pull models, never follow redirects or run generated text.
   try{
     const url='http://127.0.0.1:11434/api/';
@@ -246,7 +255,7 @@ async function cycle(role,io=live,dir=data){
   }
   return id;
 }
-module.exports={cycle,command,snapshot,suggest,browser,eligible,live};
+module.exports={cycle,command,snapshot,suggest,browser,eligible,live,missingObjects};
 if(require.main===module)cycle(process.argv[2]).then(x=>console.log(JSON.stringify(x))).catch(e=>{
   console.error('Worker stopped safely:',e.message.split('\n')[0].slice(0,220));process.exitCode=1;
 });

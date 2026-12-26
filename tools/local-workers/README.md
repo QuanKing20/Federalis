@@ -55,7 +55,7 @@ Run node candidate-qa/inspector.cjs to exercise known faults and negative contro
 
 ## Resuming vision work
 
-A separate follow-up pass gets up to 260 seconds after both workers on the existing schedule. It resumes a pending open revision, checks the current GitHub head, and retains valid per-view observations by PNG hash. Inspect dev-layout/vision-progress.json or layout/vision-progress.json for individual failures and layout/index.html for local results. An incomplete count means coverage is pending. The pass never downloads a model, uploads images or gives release approval. Run node candidate-qa/vision-resume.cjs with an optional layout directory for the simulated transport regression.
+A separate follow-up pass gets up to 150 seconds after both workers on the existing schedule. It resumes a pending open revision, checks the current GitHub head, and retains valid per-view observations by PNG hash. Inspect dev-layout/vision-progress.json or layout/vision-progress.json for individual failures and layout/index.html for local results. An incomplete count means coverage is pending. The pass never downloads a model, uploads images or gives release approval. Run node candidate-qa/vision-resume.cjs with an optional layout directory for the simulated transport regression.
 
 In attended Freebuff sessions use the ordinary project inbox. Upon starting, inspect the existing queue for your role using node tools/republic-inbox.cjs buff1 inbox or the corresponding buff2 command. Check claims and earlier receipts before accepting work. Use the existing wait operation while present for later replies. A pending review must stay pending until its actual reviewer responds. The coordinator can independently check a queued finding with separate evidence.
 
@@ -64,3 +64,9 @@ In attended Freebuff sessions use the ordinary project inbox. Upon starting, ins
 The installer tests real local image input with a randomized two-color image. Run Test-Vision.cmd to repeat the probe. Only the installer or an explicit probe can start an existing Windows Ollama executable. The client prefers qwen3-vl:8b-instruct and accepts selected local alternatives with vision support. Status.cmd distinguishes the probe from per-role coverage and reports safe failure codes. No automatic model installation.
 
 The included nearest-neighbor classifier measures luminance, contrast and edge statistics. It cannot judge meaning or artistic quality. Uncertain results require inspection. Reproduce the held-out check with node candidate-qa/train-quality.cjs followed by the folder containing the 30 original captures. Training is opt-in with --write. People, Draft, Elections, Energy and Press (News) are excluded from training. The synthetic transformations test those three distortions only.
+
+## In-place reliability update
+
+From the verified source checkout, run `node tools/local-workers/manage.cjs Update` to replace only the known worker scripts in an existing Windows installation. The updater tests the source, waits for any active cycle, and retains the existing schedule, reports, preferences and dependencies. It does not reinstall npm packages, download models, change credentials or restart a machine. The next scheduled cycle uses the update. A missing or damaged installation still requires its ordinary installer.
+
+Worker cycles defer below 1536 MiB available system RAM. Local inference also defers when an available NVIDIA GPU query reports less than 4096 MiB free VRAM. Deferred work stays pending. Fresh GitHub reads distinguish connection, DNS, authentication, access, rate-limit and timeout failures; fix the reported underlying connectivity or account issue independently. A cached observation is accepted only for its exact image hash and model.

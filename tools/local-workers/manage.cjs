@@ -19,6 +19,47 @@ function definition(dest,sid){
     '<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><StartWhenAvailable>true</StartWhenAvailable><ExecutionTimeLimit>PT30M</ExecutionTimeLimit></Settings>'+
     '<Actions Context="Owner"><Exec><Command>'+xml(node)+'</Command><Arguments>&quot;'+xml(path.join(dest,'tools/local-workers/run.cjs'))+'&quot;</Arguments><WorkingDirectory>'+xml(dest)+'</WorkingDirectory></Exec></Actions></Task>';
 }
+const workerFiles=['candidate-qa/vision-resume.cjs','tools/local-workers/vision.cjs','tools/local-workers/resource.cjs','tools/local-workers/quality.cjs','tools/local-workers/quality-model.json','candidate-qa/vision.cjs','tools/local-workers/preferences.cjs','tools/local-workers/photo.cjs','tools/local-workers/inspect.cjs','tools/local-workers/critique.cjs','tools/local-workers/inspector.cjs','candidate-qa/inspector.cjs','tools/republic-inbox.cjs','tools/local-workers/run.cjs','tools/local-workers/core.cjs','tools/local-workers/studio.cjs','tools/local-workers/sweep.cjs','tools/republic-review.cjs','candidate-qa/republic-review.cjs','candidate-qa/layout-sweep.cjs','candidate-qa/sweep-cycle.cjs','tools/local-workers/worker.cjs','tools/local-workers/manage.cjs','candidate-qa/local-workers.cjs','candidate-qa/studio.cjs'];
+function withUpdateLock(state,fn){
+ const lock=path.join(state,"running.lock"),token="update-"+process.pid,start=Date.now();let announced=false;
+ for(;;){try{fs.writeFileSync(lock,token,{flag:"wx"});break}catch(e){
+  if(e.code!=="EEXIST")throw e;
+  if(!announced){console.log("Waiting for the current worker cycle to finish...");announced=true}
+  if(Date.now()-start>36*60000)throw Error("Worker is still locked. Check Status.cmd.");
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,3000);
+ }}
+ try{return fn()}finally{try{if(fs.readFileSync(lock,"utf8")===token)fs.unlinkSync(lock)}catch{}}
+}
+function checkPath(root,relative,allowMissing=false){
+ // Refuse every existing symbolic link/junction; the updater never follows a redirected worker path.
+ const segments=relative.split("/");let cur=root;
+ for(let i=-1;i<segments.length;i++){
+  if(i>=0)cur=path.join(cur,segments[i]);
+  let st;try{st=fs.lstatSync(cur)}catch(e){if(allowMissing&&e.code==="ENOENT")return;throw e;}
+  if(st.isSymbolicLink()||(i<segments.length-1?!st.isDirectory():!st.isFile()))throw Error("Unsafe update path: "+relative);
+ }
+}
+function replaceWorkerFiles(source,dest,files=workerFiles){
+ const from=path.resolve(source),to=path.resolve(dest),changes=[];
+ for(const f of files){
+  if(!/^(?:tools|candidate-qa)\/[A-Za-z0-9_./-]+\.(?:cjs|json)$/.test(f)||f.split("/").some(p=>p===".."||p.startsWith(".")))throw Error("Invalid update path");
+  const a=path.resolve(from,f),b=path.resolve(to,f);
+  if(!a.startsWith(from+path.sep)||!b.startsWith(to+path.sep))throw Error("Update path outside requested roots");
+  checkPath(from,f);checkPath(to,f,true);
+  if(a===b)continue;
+  const bytes=fs.readFileSync(a),prior=fs.existsSync(b)?fs.readFileSync(b):null;
+  changes.push({b,bytes,prior,f});
+ }
+ const attempted=[];
+ function replace(item,bytes){
+  checkPath(to,item.f,true);fs.mkdirSync(path.dirname(item.b),{recursive:true});checkPath(to,item.f,true);
+  const temp=item.b+".update-"+process.pid+"-"+require("node:crypto").randomBytes(6).toString("hex");
+  try{fs.writeFileSync(temp,bytes,{flag:"wx"});checkPath(to,item.f,true);fs.renameSync(temp,item.b)}finally{if(fs.existsSync(temp))fs.unlinkSync(temp)}
+ }
+ try{for(const item of changes){replace(item,item.bytes);attempted.push(item)}}
+ catch(e){for(const item of attempted.reverse()){checkPath(to,item.f);if(item.prior===null)fs.unlinkSync(item.b);else replace(item,item.prior)}throw e}
+ return changes.length;
+}
 function main(){
   if(process.platform!=='win32')throw Error('Windows required.');
   const system=path.join(process.env.SystemRoot,'System32');
@@ -26,6 +67,16 @@ function main(){
   const dest=check?fs.mkdtempSync(path.join(os.tmpdir(),'Republic Test ')):path.join(process.env.LOCALAPPDATA,'RepublicWorkers');
   const state=path.join(dest,'worker-data'),pause=path.join(state,'paused');
   const sch=(op,...rest)=>run(path.join(system,'schtasks.exe'),['/'+op,'/TN',name,...rest]);
+  if(mode==='Update'){
+    if(check||!fs.existsSync(path.join(dest,'schedule.xml'))||!fs.existsSync(state)||!fs.existsSync(path.join(dest,'node_modules','playwright-core')))throw Error('An existing RepublicWorkers installation is required.');
+    // Verified source only. No network authentication, npm installation, scheduler registration, model probe, or data deletion.
+    run(node,[path.join(root,'candidate-qa/republic-inbox.cjs')]);
+    run(node,[path.join(root,'candidate-qa/vision-resume.cjs')]);
+    run(node,['--test',path.join(root,'tests/local-worker-reliability.test.js')]);
+    checkPath(dest,"worker-data/running.lock",true);
+    const count=withUpdateLock(state,()=>replaceWorkerFiles(root,dest));
+    console.log('Updated '+count+' worker files in place. Existing schedule, reports, models and dependencies retained. The next scheduled run will use the update.');return;
+  }
   if(mode==='Status'){
     console.log('Reports:',state,'Paused:',fs.existsSync(pause));
     for(const name of ['vision-test','localdev-vision','localqa-vision']){
@@ -71,7 +122,7 @@ function main(){
 
   }
   fs.mkdirSync(state,{recursive:true});
-  for(const f of ['candidate-qa/vision-resume.cjs','tools/local-workers/vision.cjs','tools/local-workers/quality.cjs','tools/local-workers/quality-model.json','candidate-qa/vision.cjs','tools/local-workers/preferences.cjs','tools/local-workers/photo.cjs','tools/local-workers/inspect.cjs','tools/local-workers/critique.cjs','tools/local-workers/inspector.cjs','candidate-qa/inspector.cjs','tools/republic-inbox.cjs','tools/local-workers/run.cjs','tools/local-workers/core.cjs','tools/local-workers/studio.cjs','tools/local-workers/sweep.cjs','tools/republic-review.cjs','candidate-qa/republic-review.cjs','candidate-qa/layout-sweep.cjs','candidate-qa/sweep-cycle.cjs','tools/local-workers/worker.cjs','tools/local-workers/manage.cjs','candidate-qa/local-workers.cjs','candidate-qa/studio.cjs']){
+  for(const f of workerFiles){
     const out=path.join(dest,f);
     fs.mkdirSync(path.dirname(out),{recursive:true});
     if(path.join(root,f)!==out)fs.copyFileSync(path.join(root,f),out);
@@ -104,4 +155,5 @@ function main(){
     if(check){sch('Delete','/F');fs.rmSync(dest,{recursive:true,force:true,maxRetries:3})}
   }
 }
-try{main()}catch(e){console.error('Republic:',e.message);process.exitCode=1}
+module.exports={replaceWorkerFiles,withUpdateLock,workerFiles,checkPath};
+if(require.main===module)try{main()}catch(e){console.error('Republic:',e.message);process.exitCode=1}

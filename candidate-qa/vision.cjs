@@ -12,7 +12,8 @@ async function run(){
   }
   const alt=async url=>url.endsWith('tags')?reply({models:[{name:'qwen3.5:9b'}]}):reply({capabilities:['vision']});
   assert.equal(await v.discover(alt),'qwen3.5:9b');
-  assert.equal(await v.discover(async()=>reply({models:[{name:'qwen3-vl:8b'}]})),'qwen3-vl:8b');
+  assert.equal(await v.discover(async url=>url.endsWith('tags')?reply({models:[{name:'qwen3-vl:8b'}]}):reply({capabilities:['vision']})),'qwen3-vl:8b');
+  await assert.rejects(v.discover(async url=>url.endsWith('tags')?reply({models:[{name}]}):reply({remote_model:'cloud',capabilities:['vision']})),/no-local-vision-model/);
   assert.equal(q.classify(null),'insufficient');
   assert.equal(q.classify([2000,1000,0,0,0]),'uncertain');
   console.log('PASS model discovery, local restriction, classifier abstention');

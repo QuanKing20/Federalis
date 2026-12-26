@@ -19,7 +19,6 @@ async function discover(request=fetch){
  const candidates=tags.models.filter(local).sort((a,b)=>priority(a.name)-priority(b.name));
  function priority(n){return n==='qwen3-vl:8b-instruct'?0:n.startsWith('qwen3-vl:')?1:2}
  for(const m of candidates){
-  if(m.name.startsWith('qwen3-vl:'))return m.name;
   try{
    const d=await api(request,'show',{model:m.name},3500);
    if(!d.remote_model&&!d.remote_host&&d.capabilities?.includes('vision'))return m.name;
@@ -28,7 +27,7 @@ async function discover(request=fetch){
  throw Error('no-local-vision-model');
 }
 async function generate(request,model,images,prompt,timeout,format){
- const body={model,images,prompt,stream:false,keep_alive:'3m',options:{temperature:0,num_ctx:6144,num_predict:format?220:420}};
+ const body={model,images,prompt,stream:false,keep_alive:'30s',options:{temperature:0,num_ctx:6144,num_predict:format?220:420}};
  if(format)body.format=format;
  if(model.startsWith('qwen3.5'))body.think=false;
  const data=await api(request,'generate',body,timeout);
@@ -37,7 +36,7 @@ async function generate(request,model,images,prompt,timeout,format){
 }
 function reason(e){
  const code=String(e.message);
- return /^(offline|timeout|http-\d{3}|invalid-response|empty-response|model-error|invalid-tags|no-local-vision-model|invalid-advice|probe-failed)$/.test(code)?code:'review-error';
+ return /^(offline|timeout|http-\d{3}|invalid-response|empty-response|model-error|invalid-tags|no-local-vision-model|invalid-advice|probe-failed|memory-pressure|vram-pressure)$/.test(code)?code:'review-error';
 }
 // Only the installer starts an already installed Ollama binary. No downloads.
 async function startLocal(){
@@ -58,6 +57,7 @@ async function diagnose(){
  const dir=path.resolve(__dirname,'../../worker-data');fs.mkdirSync(dir,{recursive:true});
  const status={at:new Date().toISOString(),state:'unavailable'};
  try{
+  const ready=require('./resource.cjs').inferenceReady();if(!ready.ok)throw Error(ready.reason);
   const model=status.model=await startLocal();
   const browser=await require('./worker.cjs').browser().launch();
   let png;
@@ -76,5 +76,5 @@ async function diagnose(){
  console.log('Ollama image probe:',status.state,status.model||'',status.reason||'');
  if(status.reason)console.log('The offline quality classifier is available. Check Ollama and the installed qwen3-vl:8b-instruct model, then run Test-Vision.cmd.');
 }
-module.exports={discover,generate,reason,diagnose};
+module.exports={discover,generate,reason,diagnose,local};
 if(require.main===module)diagnose().catch(e=>{console.error(e.message);process.exitCode=1});

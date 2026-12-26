@@ -191,6 +191,8 @@ function wrAskAct(it,oid,m,done){
  // Executive invitations belong to the office, not a former officeholder.
  if((it.sub==="summit"||it.sub==="deleg")&&G.off!==1&&G.off!==2)return done("That executive invitation is no longer available because you no longer hold executive office.");
  if(it.sub==="stump"&&(!m||m.P||m.out?.how==="died"))return done("That campaign invitation is no longer available.");
+ // Reject capacity-blocked direct actions before creating relationship/cooldown state.
+ if(oid==="yes"&&["stump","summit","deleg"].includes(it.sub)&&G.cap<1){msg="Your schedule is full this quarter.";return render()}
  const A=wrS();
  if(it.sub=="stump"&&m){if(oid=="yes"){if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;remember(m,"ally",4,"you campaigned at their side",0);pub("press",.15,`You campaigned with ${m.nm}`);return done(`You appeared with ${m.nm}. They will not forget it.`)}
   if(oid=="letter"){remember(m,"ally",1.4,"you wrote to support their campaign",0);return done("You sent a letter of support.")}

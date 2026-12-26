@@ -37,19 +37,33 @@ function fold(rows) {
   }
   return tasks;
 }
-function gh(args,input) {
-  const p = spawnSync('gh',['api',...args],{input,encoding:'utf8',maxBuffer:32*1024*1024,shell:false,timeout:45000});
-  if (p.status !== 0) throw Error('GitHub unavailable. Check gh auth and read #856 before retrying a write.');
-  return JSON.parse(p.stdout);
+function failure(p) {
+  const msg=String(p.stderr||'');
+  if(p.error?.code==='ETIMEDOUT')return 'timeout';
+  if(p.error?.code==='ENOENT')return 'cli-missing';
+  if(/no such host|could not resolve host|temporary failure in name resolution|ENOTFOUND|EAI_AGAIN/i.test(msg))return 'dns';
+  if(/rate limit|HTTP 429/i.test(msg))return 'rate-limit';
+  if(/HTTP 401|bad credentials|authentication required|not logged in/i.test(msg))return 'auth';
+  if(/HTTP 403|HTTP 404/i.test(msg))return 'access';
+  if(/timed out|timeout/i.test(msg))return 'timeout';
+  return 'connection';
 }
-function read() {
-  const rows = [];
-  for (let page=1; ;page++) {
-    const chunk = gh([endpoint+'?per_page=100&page='+page]);
-    if (!Array.isArray(chunk)) throw Error('Unexpected GitHub response');
-    rows.push(...chunk);
-    if (chunk.length < 100) return fold(rows);
+function gh(args,input,runner=spawnSync) {
+  const p=runner('gh',['api',...args],{input,encoding:'utf8',maxBuffer:32*1024*1024,shell:false,timeout:args.includes('--paginate')?120000:45000,windowsHide:true});
+  if(p.status!==0)throw Error('GitHub unavailable ['+failure(p)+']. Check connectivity/gh auth and read #856 before retrying a write.');
+  try{return JSON.parse(p.stdout)}catch{throw Error('GitHub unavailable [invalid-response]. Retry a fresh read.')}
+}
+function read(fetchPages=gh) {
+  const pages=fetchPages([endpoint+'?per_page=100','--paginate','--slurp']);
+  if(!Array.isArray(pages)||!pages.every(Array.isArray)||pages.length===0)throw Error('GitHub unavailable [invalid-response]. Retry a fresh read.');
+  const rows=new Map();
+  for(const c of pages.flat()){
+    if(!Number.isSafeInteger(c?.id)||c.id<=0)throw Error('GitHub unavailable [invalid-response]. Retry a fresh read.');
+    const prev=rows.get(c.id);
+    if(prev&&(prev.body!==c.body||prev.updated_at!==c.updated_at||prev.created_at!==c.created_at||prev.user?.login!==c.user?.login))throw Error('GitHub unavailable [changed-during-read]. Retry a fresh read.');
+    rows.set(c.id,c);
   }
+  return fold([...rows.values()]);
 }
 function inbox(map,role) {
   return [...map.values()].filter(t => t.to === role && !['DONE','CANCEL'].includes(t.status));
@@ -91,6 +105,6 @@ async function run([role,op='inbox',arg,...words]) {
   if (!confirmed || confirmed.last!==result.id) throw Error('Check #856 for concurrent updates before retrying.');
   return confirmed;
 }
-module.exports={pending,fold,inbox,apply,gh,read,run};
+module.exports={pending,fold,inbox,apply,gh,read,run,failure};
 if(require.main===module)run(process.argv.slice(2)).then(x=>console.log(JSON.stringify(x,null,2)))
   .catch(e=>{console.error(e.message);process.exitCode=1;});
