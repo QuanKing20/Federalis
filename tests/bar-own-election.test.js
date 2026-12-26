@@ -15,3 +15,16 @@ test("nothing extra when the next election is the player's own, when it is not a
   run("legal=window.__legal;G.off=0;syncSeat()");
   assert.equal(run("ownElecLab(calendar()[0])"), "", "a state legislator is up at the election already shown");
 });
+
+test("senators see their own election beside a general election that is not theirs", () => {
+  const seen = {};
+  for (const [off, st, sd] of [[3, "OH", 5], [5, "CA", 5], [5, "OH", 5], [5, "TX", 6], [3, "TX", 6]]) {
+    const run = runtime(ROOT);
+    run(`render=()=>{};startFresh();newGame({st:"${st}",pt:"D",sd:${sd},nm:"T",start:"office",age:40});MN.on=0;G.intro=0;G.off=${off};syncSeat()`);
+    const lab = run("ownElecLab(calendar()[0])"), ny = +run("NEXTY()");
+    const key = { 3: "ss", 5: "uss" }[off], own = +run(`calNext("${key}",null,NEXTY())`);
+    if (own && own !== ny) { assert.equal(lab, `Q4 ${own}`, `${st} off ${off}: label names the senator's own year`); seen[off] = (seen[off] || 0) + 1 }
+    else assert.equal(lab, "", `${st} off ${off}: own race is the election already shown`);
+  }
+  assert.ok(seen[5] >= 1, "a U.S. senator whose race is not the next general election was checked: " + JSON.stringify(seen));
+});
