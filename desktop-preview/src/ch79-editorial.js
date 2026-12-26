@@ -12,7 +12,7 @@ const exact=new Map([
  ["No order in force.","No orders in force."]
 ]);
 const SKIP="script,style,svg,textarea,input,select,option,[contenteditable],template,[aria-hidden=true],.sr,.sr-only,.visually-hidden,.r80-list";
-const MAX_DIRTY=256;
+const MAX_DIRTY=256,wide=matchMedia("(min-width:1000px)");
 let pending=false,full=true,lastView=null,lastScreen=null,dirty=new Set();
 function visit(n,screen,enlarge,rewrite,families,measured){
  const s=n.nodeValue.trim(),el=n.parentElement;
@@ -55,7 +55,7 @@ function textWalker(root){
 }
 function apply(){
  pending=false;
- if(!matchMedia("(min-width:1000px)").matches){full=true;lastView=null;lastScreen=null;dirty.clear();return}
+ if(!wide.matches){full=true;lastView=null;lastScreen=null;dirty.clear();return}
  const view=document.querySelector("main.view");if(!view){full=true;lastView=null;lastScreen=null;dirty.clear();return}
  const screen=view.dataset.screen||"";
  if(view!==lastView||screen!==lastScreen)full=true;
@@ -134,6 +134,8 @@ document.addEventListener("toggle",e=>{
 document.addEventListener("contentvisibilityautostatechange",e=>{
  if(!e.skipped&&e.target.closest?.(".lgx-panel"))revealed(e);
 },true);
+// Width-only changes can reveal desktop typography without any DOM mutation.
+wide.addEventListener?.("change",()=>{full=true;lastView=null;lastScreen=null;dirty.clear();schedule()});
 new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
 schedule();
 })();
