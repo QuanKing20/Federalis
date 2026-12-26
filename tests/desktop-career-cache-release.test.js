@@ -43,3 +43,9 @@ test("idle save serializer release never terminates pending jobs or disables fut
  run("SB.enabled=true;SBWorker={terminate(){killed++}};saveBrowserWrite=async()=>false");assert.equal(await run("saveBrowserExit()"),false);assert.ok(run("G&&SBWorker&&killed===1"));
  run("saveBrowserWrite=async()=>true");assert.equal(await run("saveBrowserExit()"),true);assert.ok(run("G===null&&SBWorker===null&&killed===2&&!SB.workerUnavailable"));
 });
+
+test("Economy and Courts use weak career identity while preserving tab choice on same career and resetting on replacement",()=>{
+ const run=setup();run("vEc();vCt()");assert.ok(run("ESUA instanceof WeakRef&&ESUA.deref()===G&&CTA instanceof WeakRef&&CTA.deref()===G"));assert.equal(run("ESUB"),"st");assert.equal(run("CTV"),"S");
+ run('ESUB="fed";CTV="F";vEc();vCt()');assert.equal(run("ESUB"),"fed");assert.equal(run("CTV"),"F");const before=run("saveText()");
+ run("let oldEco=ESUA,oldCourt=CTA;let disk=saveText();loadText(disk);vEc();vCt()");assert.ok(run("ESUA!==oldEco&&CTA!==oldCourt&&ESUA.deref()===G&&CTA.deref()===G"));assert.equal(run("ESUB"),"st");assert.equal(run("CTV"),"S");assert.equal(run("saveText()"),before);
+});

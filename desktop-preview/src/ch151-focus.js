@@ -221,7 +221,7 @@
       if (!drawerAfter) drawerOpener = null;
       if (before && SCREENS[before.screen] && screen() === before.screen) schedule(before, false);
     }
-    fitSoon();
+    watchWidth();
     return r;
   };
 
@@ -275,18 +275,33 @@
     fitFlag("data-ch151-tiny", wide && eh <= 640);
   }
   function fitSoon() { if (!fitRaf && typeof requestAnimationFrame === "function") fitRaf = requestAnimationFrame(function () { fit(); }); }
+  // Read geometry after the browser lays out the panel. Text, portraits
+  // and badge mutations alone cannot change the shell breakpoints.
+  var observed, lastWidth;
+  var widths=typeof ResizeObserver==="function" ? new ResizeObserver(function(entries){
+    for(var entry of entries){
+      if(entry.target!==observed || !observed.isConnected)continue;
+      var width=observed.clientWidth;
+      if(width!==lastWidth){lastWidth=width;fit();}
+    }
+  }) : null;
+  function watchWidth(){
+    if(!widths){fitSoon();return;}
+    var next=document.getElementById("main-content");
+    if(next===observed)return;
+    widths.disconnect();
+    observed=next;
+    if(next)widths.observe(next);
+    else {lastWidth=null;fitSoon();}
+  }
   fit();
-  fitSoon();
+  watchWidth();
   window.addEventListener("resize", fitSoon);
   window.addEventListener("load", fitSoon);
   if (typeof MutationObserver === "function") {
-    // A roster refill cannot change the shell breakpoints. Avoid forcing
-    // a layout for each portrait, filter result or dossier focus change.
-    var moFit = new MutationObserver(function (records) {
-      if (records.every(function (r) { return r.target.closest && r.target.closest(".r80-ws"); })) return;
-      fitSoon();
-    });
-    moFit.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class"] });
-    if (document.body) moFit.observe(document.body, { attributes: true, attributeFilter: ["style", "class"], childList: true, subtree: true });
+    var moFit=new MutationObserver(fitSoon);
+    var options={attributes:true,attributeFilter:["style","class"]};
+    moFit.observe(document.documentElement, options);
+    if(document.body)moFit.observe(document.body,options);
   }
 })();

@@ -73,9 +73,10 @@ ${Preview.fields.map((f, i) => `<label>${labels[i]}<select name="${f}">${f === "
     if (e.target && e.target.closest && e.target.closest(".lgx-recovery button")) Preview.legislature = "original";
     // Dispatch shell (#297): a pointer click on a rail destination leaves focus inside the rail, and :focus-within
     // would keep the 218px overlay open over the page after the pointer leaves. Blur pointer-activated rail buttons
-    // after their click handler runs; keyboard activation keeps focus so the rail still opens for keyboard users.
+    // in capture, before render snapshots focus. A delayed blur forces layout on the new report
+    // and can steal focus from a subsequent keyboard action. Keyboard clicks have detail zero.
     const rb = e.detail > 0 && e.target && e.target.closest ? e.target.closest(".rail .nv") : null;
-    if (rb) setTimeout(() => { try { const a = document.activeElement; if (a && a.closest && a.closest(".rail .nv")) a.blur(); } catch (err) {} }, 0);
+    if (rb && rb === document.activeElement) rb.blur();
   }, true);
   const prevBtn = dialog.querySelector("#prev-import-btn"), prevList = dialog.querySelector("#prev-import-list");
   prevBtn.onclick = () => {

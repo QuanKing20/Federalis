@@ -46,3 +46,20 @@ html[data-ch73kbd] .lgx-plan .ch73-seat-viewport[data-ch73-zoom] svg.hemi {
 html[data-ch73kbd] .lgx-plan button.ch73-magnify[aria-pressed="true"] {
   color: #fff1c6 !important; border-color: #e1bb77 !important; background: #354b57 !important;
 }
+
+/* Fixed space for the seat name keeps the plan still under the pointer. */
+html[data-ch73kbd] .lgx-plan .chamber-plan-title > span {
+  flex: 1 1 110px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html[data-ch73kbd] .lgx-plan .chamber-plan-title > span[data-floor-title] {
+  color: #ffe2a1; letter-spacing: normal;
+}
+html[data-ch73kbd] .lgx-plan .seat:is(:hover,:focus-visible) .seat-tile {
+  stroke: #ffe2a1; stroke-width: 1.75px; vector-effect: non-scaling-stroke;
+}
+html[data-ch73kbd] .lgx-plan .seat:is(:hover,:focus-visible) .seat-hit {
+  stroke: #fff6de; stroke-width: 1px; vector-effect: non-scaling-stroke;
+}
+html[data-ch73kbd] .lgx-plan .ch73-magnify:focus-visible {
+  outline: 2px solid #ffe2a1; outline-offset: 2px;
+}

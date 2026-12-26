@@ -15,17 +15,23 @@ const SKIP="script,style,svg,textarea,input,select,option,[contenteditable],temp
 let pending=false,full=true,lastView=null,lastScreen=null,dirty=[];
 function visit(n,screen,enlarge,rewrite,families){
  const s=n.nodeValue.trim(),el=n.parentElement;
- if(!s||!el||el.closest(SKIP))return;
+ if(!s||!el||el.ownerSVGElement||el.closest(SKIP))return;
  if((screen==="People"||screen==="Executive"||screen==="Justice")&&exact.has(s))rewrite.push([n,n.nodeValue.replace(s,exact.get(s))]);
  // These desktop regions have their own text sizing in CSS.
  // Keep the copy pass, but avoid a forced layout during each re-sort.
  if(s.length<2||(screen==="People"&&el.closest(".r80-nodoss,.r80-dist,.r80-status,.r80-rail")))return;
  const cs=getComputedStyle(el),f=parseFloat(cs.fontSize);
- if(cs.display==="none"||cs.visibility==="hidden"||!el.getClientRects().length)return;
- if(f>0&&f<12&&!el.classList.contains("ch79-readable"))enlarge.add(el);
+ if(cs.display==="none"||cs.visibility==="hidden")return;
+ // A geometry read can flush layout. Only ask for one when we actually
+ // have a typography change to apply. Preserve the hidden-node guard.
+ const small=f>0&&f<12&&!el.classList.contains("ch79-readable");
  const primary=cs.fontFamily.split(",")[0].replaceAll('"',"").trim();
- if(/^(Georgia|Times New Roman|Palatino|Iowan Old Style)$/i.test(primary))families.set(el,"ch79-serif");
- else if(/^(Segoe UI|Arial|system-ui|Helvetica Neue|Helvetica)$/i.test(primary))families.set(el,"ch79-sans");
+ const family=/^(Georgia|Times New Roman|Palatino|Iowan Old Style)$/i.test(primary)?"ch79-serif":
+  /^(Segoe UI|Arial|system-ui|Helvetica Neue|Helvetica)$/i.test(primary)?"ch79-sans":null;
+ const change=family&&!el.classList.contains(family);
+ if(!(small||change)||!el.getClientRects().length)return;
+ if(small)enlarge.add(el);
+ if(change)families.set(el,family);
 }
 function apply(){
  pending=false;

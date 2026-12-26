@@ -8,10 +8,24 @@
 const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict"), { chromium } = require("playwright");
 const root = path.resolve(process.argv[2] || "desktop-preview");
 const out = process.argv[3] ? path.resolve(process.argv[3]) : null;
-const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 48054 });
+// The desktop launcher uses its port in the origin policy. Retry only a
+// bind collision, always creating a fresh launcher with the matching origin.
+async function listen() {
+  const launcher = require(path.join(root, "tools/runtime-profile/launch.cjs"));
+  for (let testPort = 48054; ; testPort++) {
+    const app = launcher.start(root, { desktop: true, testPort });
+    try {
+      await app.listen();
+      return app;
+    } catch (error) {
+      if (error.code !== "EADDRINUSE" || testPort >= 48059) throw error;
+      console.warn("Roster test port occupied:", testPort);
+    }
+  }
+}
 const median = a => { const s = [...a].sort((x, y) => x - y); return +s[Math.floor(s.length / 2)].toFixed(2); };
 (async () => {
-  await server.listen();
+  const server = await listen();
   const browser = await chromium.launch({ headless: true, executablePath: process.env.REPUBLIC_BROWSER || process.env.CHROMIUM_EXECUTABLE || undefined });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage(), errors = [];
@@ -28,7 +42,7 @@ const median = a => { const s = [...a].sort((x, y) => x - y); return +s[Math.flo
   p.on("pageerror", e => errors.push(String(e)));
   p.on("dialog", d => d.accept());
   try {
-    await p.goto(server.url + "?ch80=1", { waitUntil: "load" });
+    await p.goto(server.url, { waitUntil: "load" });
     await waitUntil(() => typeof newGame === "function" && SB.ready && !SB.busy && !SB.pending);
     await p.evaluate(() => {
       newGame({ st: "OH", pt: "D", sd: 42, nm: "Search Perf QA", start: "office", age: 35 });
