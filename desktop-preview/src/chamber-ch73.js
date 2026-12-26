@@ -54,6 +54,8 @@
   function decorate() {
     const main = document.getElementById("main-content");
     const next = main && main.dataset.screen === "Legislature" ? seatsOf() : [];
+    // Resolve the optional readout once per redraw, never per arrow key.
+    floorLabel = next.length ? main.querySelector?.(".lgx-plan .chamber-plan-title > span") : null;
     // Unrelated redraws (tooltips, meters, etc.) do not rewrite the accessibility tree.
     if (next.length === seats.length && next.every((s, i) => s === seats[i])) return;
     hovered=focused=null;
@@ -79,11 +81,10 @@
   }
 
   // Reuse the title line so identifying a seat never covers adjacent seats.
-  let hovered=null, focused=null, pointerX=null, pointerY=null;
+  let floorLabel=null, hovered=null, focused=null, pointerX=null, pointerY=null;
   function identify(){
     const seat=hovered||focused;
-    const title=document.querySelector(".lgx-plan .chamber-plan-title");
-    const label=title?.querySelector("span");
+    const label=floorLabel;
     // Keep the same text node. A child replacement would wake every
     // document-wide childList observer while moving across the floor.
     const text=label?.firstChild;

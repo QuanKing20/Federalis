@@ -110,6 +110,13 @@ async function main(){
    await p.setViewportSize({width,height});
    await p.evaluate(()=>{CHV="USH";HM="party";render()});
    await H.settle(p);
+   // The responsive board is assembled by several observers after resize.
+   // Wait for the final board and a stable box before sampling the baseline.
+   const board=p.locator(".ch70-board .lgx-plan .chamber-plan");
+   await board.waitFor({state:"visible"});
+   await p.evaluate(()=>document.fonts.ready);
+   await board.scrollIntoViewIfNeeded();
+   await H.settle(p);
    const beforeZoom=await p.evaluate(()=>saveText());
    const measure=()=>p.evaluate(()=>{
     const ss=[...document.querySelectorAll(".lgx-plan .seat")],svg=document.querySelector(".lgx-plan svg"),main=appMain();
