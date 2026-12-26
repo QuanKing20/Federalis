@@ -120,11 +120,23 @@ async function main(){
    const member=p.locator(".lgx-plan .seat"),heading=p.locator(".lgx-plan .chamber-plan-title > span");
    const original=await heading.textContent();
    const name=async i=>(await member.nth(i).getAttribute("aria-label")).split(" · ")[0];
-   await member.nth(50).locator(".seat-hit").hover();
+   const target=member.nth(50);
+   await target.scrollIntoViewIfNeeded();
+   // Hover adds a non-scaling stroke, so measure the physical seat
+   // center with the SVG transform independently of the painted outline.
+   const center=()=>target.evaluate(el=>{
+    const matrix=el.getScreenCTM();
+    const plan=el.closest(".chamber-plan").getBoundingClientRect();
+    return [matrix.e-plan.left,matrix.f-plan.top].map(x=>Math.round(x*100));
+   });
+   const position=await center();
+   await target.hover();
    assert.equal(await heading.textContent(),await name(50));
-   await member.nth(50).focus();
+   assert.deepEqual(await center(),position);
+   await target.focus();
    await p.keyboard.press("ArrowRight");
    assert.equal(await heading.textContent(),await name(51));
+   assert.deepEqual(await center(),position);
    await p.mouse.move(5,5);
    await p.locator(".ch73-magnify").focus();
    assert.equal(await heading.textContent(),original);

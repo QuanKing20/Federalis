@@ -84,13 +84,16 @@
     const seat=hovered||focused;
     const title=document.querySelector(".lgx-plan .chamber-plan-title");
     const label=title?.querySelector("span");
-    if(!label)return;
+    // Keep the same text node. A child replacement would wake every
+    // document-wide childList observer while moving across the floor.
+    const text=label?.firstChild;
+    if(text?.nodeType!==3)return;
     if(seat&&seat.isConnected){
       if(!label.hasAttribute("data-floor-title"))label.dataset.floorTitle=label.textContent;
-      label.textContent=nameOf(seat).split(" · ")[0];
+      text.nodeValue=nameOf(seat).split(" · ")[0];
       label.title=nameOf(seat);
     }else if(label.hasAttribute("data-floor-title")){
-      label.textContent=label.dataset.floorTitle;
+      text.nodeValue=label.dataset.floorTitle;
       label.removeAttribute("title");
       label.removeAttribute("data-floor-title");
     }
@@ -98,6 +101,7 @@
   const seatAt=node=>node?.closest?.(".lgx-plan .seat")||null;
   document.addEventListener("pointerover",e=>{
     const seat=seatAt(e.target);
+    if(seat&&!indexes.has(seat))decorate();
     if(seat===hovered)return;
     hovered=seat;identify();
   });
