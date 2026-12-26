@@ -359,7 +359,7 @@
     // Preserve every name and accessible description in the list. Materialize
     // the full visual columns before scrolling into view, or immediately on keyboard focus.
     const reveal = row => {
-      if (!row || !rows.contains(row) || !row.hasAttribute("data-r80-lazy")) return;
+      if (!row || !rows.isConnected || !rows.contains(row) || !row.hasAttribute("data-r80-lazy")) return;
       const m = people.get(row.dataset.r80Row);
       if (!m) return;
       observer.unobserve(row.parentElement);
@@ -370,7 +370,7 @@
     const observer = new IntersectionObserver(entries => {
       for (const e of entries) if (e.isIntersecting) reveal(e.target.firstElementChild);
     }, {rootMargin:"224px 0px"});
-    return {observer, reveal};
+    return {observer, reveal, dispose(){observer.disconnect();people.clear();}};
   }
   let fillSeq = 0, fillRaf = 0;
   function stopFill() { fillSeq++; if (fillRaf) cancelAnimationFrame(fillRaf); fillRaf = 0; }
@@ -424,7 +424,7 @@
     const focusRow = b => { ws.querySelectorAll('.r80-row[tabindex="0"]').forEach(r => r.tabIndex = -1); b.tabIndex = 0; b.focus({ preventScroll: true }); };
     stopFill(); const tok = fillSeq;
     ws._finishRows = null;
-    if (ws._details) ws._details.observer.disconnect();
+    if (ws._details) ws._details.dispose();
     ws._details = detailObserver(rows,d.L,d.ch);
     const observer = ws._details && ws._details.observer;
     const observeDetails = () => {
@@ -579,10 +579,26 @@
     release();
     ws._r80Selected = id2;
   }
+  // IntersectionObserver owns its observed nodes, including the lazy rows.
+  // A detached mount must not keep an entire former roster/career alive.
+  let mountedDesk = null;
+  function disposeDetachedDesk() {
+    if (!mountedDesk || mountedDesk.isConnected) return;
+    stopFill();
+    clearTimeout(searchTimer); searchTimer = 0; searchTyping = false;
+    mountedDesk._details?.dispose();
+    mountedDesk._details = null;
+    mountedDesk._finishRows = null;
+    mountedDesk._groups = null;
+    mountedDesk = null;
+  }
   function tick(force) {
+    disposeDetachedDesk();
     const dir = document.querySelector("main.view[data-screen='People'] .people-directory"); if (!dir) return;
     if (!dir.querySelector(".r80-ws")) mount(dir);
-    const ws = dir.querySelector(".r80-ws"); if (force) ws._r80Sig = null; update(dir, ws);
+    const ws = dir.querySelector(".r80-ws");
+    mountedDesk = ws;
+    if (force) ws._r80Sig = null; update(dir, ws);
   }
   window.S80open = id => {
     const ws = document.querySelector("main.view[data-screen='People'] .r80-ws");
@@ -628,6 +644,7 @@
   // The desk owns these mutations. Re-sorting the chamber after each lazy
   // portrait or roster insertion competes with the next interaction.
   new MutationObserver(records => {
+    disposeDetachedDesk();
     if (raf || records.every(r => r.target.closest?.(".r80-ws"))) return;
     raf = requestAnimationFrame(() => { raf = 0; tick(false); });
   }).observe(document.body, { childList: true, subtree: true });

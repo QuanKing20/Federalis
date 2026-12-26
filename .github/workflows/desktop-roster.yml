@@ -12,6 +12,7 @@ on:
       - 'candidate-qa/ch154b-roster-fill-regression.cjs'
       - 'candidate-qa/desktop-chamber-roster.cjs'
       - 'candidate-qa/desktop-roster-navigation.cjs'
+      - 'candidate-qa/roster-lifecycle-editorial.cjs'
 permissions:
   contents: read
 concurrency:
@@ -38,7 +39,7 @@ jobs:
         shell: bash
         run: |
           failed=0
-          for check in desktop-chamber-roster desktop-roster-navigation ch153-ch79-incremental ch153-people-search-performance ch154b-roster-fill-regression; do
+          for check in desktop-chamber-roster desktop-roster-navigation ch153-ch79-incremental ch153-people-search-performance ch154b-roster-fill-regression roster-lifecycle-editorial; do
             echo "::group::$check"
             if ! node "candidate-qa/$check.cjs"; then
               echo "::error::$check failed"
