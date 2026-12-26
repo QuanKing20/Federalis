@@ -55,7 +55,7 @@
     const main = document.getElementById("main-content");
     const next = main && main.dataset.screen === "Legislature" ? seatsOf() : [];
     // Resolve the optional readout once per redraw, never per arrow key.
-    floorLabel = next.length ? main.querySelector?.(".lgx-plan .chamber-plan-title > span") : null;
+    floorLabel = next.length ? document.querySelector?.(".lgx-plan .chamber-plan-title")?.querySelector("span") : null;
     // Unrelated redraws (tooltips, meters, etc.) do not rewrite the accessibility tree.
     if (next.length === seats.length && next.every((s, i) => s === seats[i])) return;
     hovered=focused=null;
