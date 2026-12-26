@@ -28,3 +28,12 @@ test("senators see their own election beside a general election that is not thei
   }
   assert.ok(seen[5] >= 1, "a U.S. senator whose race is not the next general election was checked: " + JSON.stringify(seen));
 });
+
+test("the Elections road chart marks a state senator, U.S. House member and U.S. senator as holding their office", () => {
+  for (const [off, key] of [[3, "ss"], [4, "ush"], [5, "uss"]]) {
+    const run = runtime(ROOT);
+    run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:5,nm:"T",start:"office",age:40});MN.on=0;G.intro=0;G.off=${off};syncSeat()`);
+    assert.equal(run("cpHeld()"), key, "office " + off + " holds " + key);
+    assert.match(run("cpRoadH()"), /You hold this office/, "the road chart has a 'you hold it' row for office " + off);
+  }
+});

@@ -379,7 +379,7 @@ function elDesignC() {
 }
 
 // ---- Centerpiece visuals (pure rendering from real state: no G changes, no rnd(), no new people) ----
-function cpHeld() { return G.off == 1 ? "gov" : G.off == 2 ? "pres" : G.off == 0 ? ({ SS: "ss", USH: "ush", USS: "uss" }[pch()] || "seat") : null; }
+function cpHeld() { return G.off == 1 ? "gov" : G.off == 2 ? "pres" : ({ 0: "seat", 3: "ss", 4: "ush", 5: "uss" })[G.off] || null; }
 // ---- Shared face and place pieces (round 12). One face per person everywhere: portrait() is derived from the person's id and look,
 // never from the tab. cpFace rings it with a tone; cpMapH draws the real map with the home state and the states in play marked.
 // The person a line of text names, if it names anyone (earliest full name in the text); never a guess from context.
