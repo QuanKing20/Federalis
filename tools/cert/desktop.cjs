@@ -117,6 +117,18 @@ async function main(){
       min:Math.min(...ss.map(x=>{const r=x.querySelector(".seat-hit").getBoundingClientRect();return Math.min(r.width,r.height)})),overflow:main.scrollWidth-main.clientWidth};
    });
    const fit=await measure();
+   const member=p.locator(".lgx-plan .seat"),heading=p.locator(".lgx-plan .chamber-plan-title > span");
+   const original=await heading.textContent();
+   const name=async i=>(await member.nth(i).getAttribute("aria-label")).split(" · ")[0];
+   await member.nth(50).locator(".seat-hit").hover();
+   assert.equal(await heading.textContent(),await name(50));
+   await member.nth(50).focus();
+   await p.keyboard.press("ArrowRight");
+   assert.equal(await heading.textContent(),await name(51));
+   await p.mouse.move(5,5);
+   await p.locator(".ch73-magnify").focus();
+   assert.equal(await heading.textContent(),original);
+   assert.equal((await measure()).width,fit.width);
    await p.locator(".ch73-magnify").click();await H.settle(p);
    const zoom=await measure();
    assert.equal(zoom.n,435);assert.equal(zoom.one,1);assert.ok(zoom.min>=24 && zoom.min>fit.min*2);assert.ok(zoom.overflow<=1);

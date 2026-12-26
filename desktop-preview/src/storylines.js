@@ -151,22 +151,24 @@ STY.pro={gap:99,title:s=>{const m=who(s.cast.p.id);return`Your protégé ${m?m.n
  auto(s){const m=proContact(s);if(!m)return "The mentoring is no longer active.";return s.stg===1?(s.d.w="none",remember(m,"slight",-2,"you were not there for their first bill",0),"You missed their first bill."):(s.d.w2="none","You said nothing.")}};
 
 // ---- the Vice President
+// A saved receipt may outlive the actual vice presidency. Never act on a historical contact.
+function vpaContact(s){const v=who(s.d.vid),current=G.off===2?vpOf():null;return v&&v.out?.how!=="died"&&current&&current.id===v.id?v:null}
 STY.vpa={gap:99,title:s=>{const v=who(s.cast.v.id);return`Vice President ${v?v.nm:""}’s ambition`},scan:()=>[],urgent:()=>false,
- step(s){const d=s.d,v=who(d.vid),age=G.n.q-s.t0;if(G.off!==2||!v||vpOf()===null||vpOf().id!==d.vid){sxEnd(s,"The vice presidency changed hands.");return}
+ step(s){const d=s.d,v=vpaContact(s),age=G.n.q-s.t0;if(!v){sxEnd(s,"The vice presidency changed hands.");return}
   if(s.stg===0&&d.w&&age>=2)sxStage(s,1);else if(s.stg===1&&d.w2&&age>=2){const r=relOf(v)-(d.r0||0);let end;
    if(r>=6){end=`${v.nm} campaigns for you and is treated as heir apparent.`;remember(v,"help",3,"you made them a partner",0);pub("press",.6,"The vice president is your partner")}
    else if(r<=-4){end=`${v.nm}’s allies brief against you and talk of the next race.`;pub("press",-1.2,"The vice president’s allies are briefing against the White House")}
    else end=`${v.nm} serves loyally and quietly.`;G.me.vpa={q:G.n.q,out:r>=6?"partner":r<=-4?"rival":"loyal"};sxEnd(s,end)}},
- ask(s){const d=s.d,v=who(d.vid);if(!v||G.off!==2)return null;const ar=POL[signature(v,1)[0]][1].toLowerCase();
+ ask(s){const d=s.d,v=vpaContact(s);if(!v)return null;const ar=POL[signature(v,1)[0]][1].toLowerCase();
   if(s.stg===0&&!d.w)return{t:`${v.nm} wants a role`,body:`${s.why} They have asked to lead the administration’s work on ${ar}.`,why:"A real portfolio makes a partner and a rival at once: credit follows the work. Ceremony keeps control and breeds resentment.",dl:3,opts:[{id:"port",l:`Give them the lead on ${ar} (1 slot)`},{id:"cer",l:"Keep them to ceremonies"},{id:"trips",l:"Send them abroad for a few months"}]};
   if(s.stg===1&&!d.w2)return{t:`${v.nm}’s people are polling the next race`,body:`Reporters report that ${v.nm}’s advisers have tested their standing for the next presidential race.`,why:"Backing them early makes you a lame duck; refusing makes a rival. Silence lets the story grow.",dl:3,opts:[{id:"back",l:"Say you will support them"},{id:"say",l:"Say nothing"},{id:"rem",l:"Remind them who picks the ticket"}]};
   return null},
- act(s,oid){const d=s.d,v=who(d.vid);
+ act(s,oid){const d=s.d,v=vpaContact(s);if(!v)return false;
   if(s.stg===0){d.w=oid;if(oid==="port"){if(!sxSlot())return false;remember(v,"help",6,"you gave them a real portfolio",0);return`${v.nm} now leads the work; you share the credit and the blame.`}
    if(oid==="cer"){remember(v,"slight",-4,"you kept them to ceremonies",0);return"You kept them in the ceremonial role."}remember(v,"slight",-2,"you sent them away for months",0);return"They went abroad; the press called it exile."}
   d.w2=oid;if(oid==="back"){remember(v,"help",6,"you said you would back them",0);pub("press",-.4,"You are seen as a lame duck");return"You said you would support them; reporters asked whether you were leaving."}
   if(oid==="rem"){remember(v,"slight",-5,"you reminded them who picks the ticket",0);return"They understood; their staff leaked that they did not like it."}return"You stayed silent and the story grew."},
- auto:s=>s.stg===0?(s.d.w="none","The decision was left to your staff."):(s.d.w2="none","You let the story run.")};
+ auto:s=>!vpaContact(s)?"The vice presidency changed hands.":s.stg===0?(s.d.w="none","The decision was left to your staff."):(s.d.w2="none","You let the story run.")};
 
 // ---- shared stories that vary with the player (used by stories.js)
 // The candid-interview quote follows the player's record instead of one fixed line; the role noun follows the office held.

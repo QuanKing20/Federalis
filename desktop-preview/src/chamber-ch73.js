@@ -56,6 +56,7 @@
     const next = main && main.dataset.screen === "Legislature" ? seatsOf() : [];
     // Unrelated redraws (tooltips, meters, etc.) do not rewrite the accessibility tree.
     if (next.length === seats.length && next.every((s, i) => s === seats[i])) return;
+    hovered=focused=null;
     seats = next;
     indexes = new Map(seats.map((s, i) => [s, i]));
     active = -1;
@@ -77,6 +78,36 @@
     if (zoomed && main.querySelector) applyZoom(main.querySelector(".lgx-plan .ch73-magnify"));
   }
 
+  // Reuse the title line so identifying a seat never covers adjacent seats.
+  let hovered=null, focused=null;
+  function identify(){
+    const seat=hovered||focused;
+    const title=document.querySelector(".lgx-plan .chamber-plan-title");
+    const label=title?.querySelector("span");
+    if(!label)return;
+    if(seat&&seat.isConnected){
+      if(!label.hasAttribute("data-floor-title"))label.dataset.floorTitle=label.textContent;
+      label.textContent=nameOf(seat).split(" · ")[0];
+      label.title=nameOf(seat);
+    }else if(label.hasAttribute("data-floor-title")){
+      label.textContent=label.dataset.floorTitle;
+      label.removeAttribute("title");
+      label.removeAttribute("data-floor-title");
+    }
+  }
+  const seatAt=node=>node?.closest?.(".lgx-plan .seat")||null;
+  document.addEventListener("pointerover",e=>{
+    const seat=seatAt(e.target);
+    if(seat===hovered)return;
+    hovered=seat;identify();
+  });
+  document.addEventListener("pointerout",e=>{
+    if(hovered&&!seatAt(e.relatedTarget)){hovered=null;identify();}
+  });
+  document.addEventListener("focusout",e=>{
+    if(focused&&e.target===focused){focused=null;identify();}
+  });
+
   function seatIndex(e) {
     const s = e.target && e.target.closest && e.target.closest(".lgx-plan .seat");
     if (!s) return -1;
@@ -85,7 +116,10 @@
     return indexes.get(s) ?? -1;
   }
 
-  document.addEventListener("focusin", e => activate(seatIndex(e)));
+  document.addEventListener("focusin", e => {
+    const i=seatIndex(e);activate(i);
+    if(i>=0){hovered=null;focused=seats[i];identify();}
+  });
   document.addEventListener("keydown", e => {
     const i = seatIndex(e), n = seats.length;
     if (i < 0 || !n) return;
