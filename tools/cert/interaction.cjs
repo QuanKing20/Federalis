@@ -19,6 +19,7 @@ async function run(){
    window.samples=[];
    new PerformanceObserver(list=>{
     for(const e of list.getEntries())if(e.name==="click")samples.push({
+     screen:e.target?.closest?.("nav .nv")?.getAttribute("aria-label")||null,
      time:e.startTime,ms:e.duration,handler:e.processingEnd-e.processingStart,
      inputDelay:e.processingStart-e.startTime,id:e.interactionId
     });
@@ -49,7 +50,8 @@ async function run(){
   assert.deepEqual(errors,[]);
   // Chrome suppresses events below 16 ms. Do not assign zero to missing samples.
   const p95=k=>measured.map(x=>x[k]).sort((a,b)=>a-b)[Math.ceil(.95*measured.length)-1];
-  const summary={attempted:75,reported:measured.length,event95:p95("ms"),handler95:p95("handler"),
+  const grouped=Object.fromEntries(tabs.map(({label})=>{const group=measured.filter(x=>x.screen===label);return [label,{attempted:5,reported:group.length,eventMax:group.length?Math.max(...group.map(x=>x.ms)):null,handlerMax:group.length?Math.max(...group.map(x=>x.handler)):null}]}));
+  const summary={attempted:75,reported:measured.length,event95:p95("ms"),handler95:p95("handler"),byRoute:grouped,unattributed:measured.filter(x=>!x.screen).length,
    ua:await p.evaluate(()=>navigator.userAgent),cpu:require("node:os").cpus()[0].model,inventory:app.receipt.hash};
   console.log(summary);
   fs.writeFileSync(out,JSON.stringify({summary,rounds,measured},null,2));
