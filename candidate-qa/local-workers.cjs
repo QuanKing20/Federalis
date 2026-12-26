@@ -49,7 +49,7 @@ async function test(){
     await w.cycle('localqa',{...io,browser:()=>browser},dir);
     assert.equal(tasks.get('verify').status,'DONE');
   }
-  const model=await w.suggest(out,'diff',async url=>({json:async()=>url.endsWith('tags')?{models:[{name:'qwen3.5:9b'}]}:{response:'proposal only'}}));
+  const model=await w.suggest(out,'diff',async url=>({json:async()=>url.endsWith('tags')?{models:[{name:'qwen3.5:9b'}]}:url.endsWith('show')?{capabilities:['completion']}:{response:'proposal only'}}));
   assert.match(model,/saved locally/);
   assert.equal(await w.suggest(out,'diff',async()=>{throw Error()}),'local inference unavailable');
   console.log('PASS simulated handoff, restart, duplicate suppression, invalidation, tamper, model transport and isolation. Browser:',report.browser);

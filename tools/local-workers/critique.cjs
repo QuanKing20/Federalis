@@ -9,10 +9,10 @@ function atomic(file,value){
  fs.writeFileSync(file+'.new',JSON.stringify(value,null,2));
  fs.renameSync(file+'.new',file);
 }
-async function critique(rows,folder,request=fetch,budget=115000,guard=()=>request===fetch?require('./resource.cjs').inferenceReady():{ok:true}){
+async function critique(rows,folder,request=fetch,budget=115000,guard=model=>request===fetch?require('./resource.cjs').inferenceForModel(model):{ok:true}){
  const end=Date.now()+budget;
  let model,unavailable;
- const resources=guard();
+ const resources=await guard();
  if(!resources.ok)unavailable=resources.reason;
  else try{model=await vision.discover(request)}catch(e){unavailable=vision.reason(e)}
  const status={model,reviewed:0,total:rows.length,state:'partial',errors:{},pending:[],recapture:[]};
@@ -43,12 +43,12 @@ async function critique(rows,folder,request=fetch,budget=115000,guard=()=>reques
  }
  pending.sort((a,b)=>a.attempt-b.attempt);
  if(path.basename(folder)==='dev-layout')pending.sort((a,b)=>a.attempt-b.attempt||b.k.localeCompare(a.k));
- const available=!!model;
+ const available=!!model;let warm=false;
  if(!available&&pending.length)issue(unavailable);
  for(const {k,v,hash,attempt} of pending){
   const left=end-Date.now();
   if(!available||left<1000)break;
-  const now=guard();if(!now.ok){deferred=now.reason;issue(deferred);break;}
+  const now=await guard(warm?model:undefined);if(!now.ok){deferred=now.reason;issue(deferred);break;}
   const entry={model,hash,attempt:attempt+1};
   saved[k]=entry;
   let reason='connection';
@@ -61,6 +61,7 @@ async function critique(rows,folder,request=fetch,budget=115000,guard=()=>reques
    const res=await request(url+'generate',{method:'POST',redirect:'error',signal:AbortSignal.timeout(Math.min(left,attempt?60000:90000)),headers:{'Content-Type':'application/json'},
     body:JSON.stringify({model,...(model.startsWith("qwen3.5")?{think:false}:{}),stream:false,format:schema,images:[image.toString('base64')],prompt,keep_alive:'30s',options:{num_ctx:4096,num_predict:attempt?384:240,temperature:0,seed:attempt}})});
    if(res.ok===false){reason='http-'+Number(res.status);throw Error()}
+   warm=true;
    reason='bad-json';
    const payload=await res.json();
    if(payload.error||payload.done===false||payload.done_reason==='length'){reason=payload.error?'model-error':'truncated';throw Error()}

@@ -61,3 +61,17 @@ test("vision defers mid-scan, rejects unsupported cache metadata, and identifies
  fs.writeFileSync(path.join(folder,"State-1440.png"),"tampered");status=await ai.critique(rows,folder,request,10000,()=>({ok:true}));assert.equal(status.reviewed,2);assert.equal(status.state,"recapture-required");assert.deepEqual(status.pending,["State-1440"]);assert.deepEqual(status.recapture,["State-1440"]);
  }finally{fs.rmSync(folder,{recursive:true,force:true})}
 });
+
+test("resident model credit is restricted to the exact warmed local model with separate GPU headroom",async()=>{
+ const model="qwen3-vl:8b-instruct",mib=1024*1024,probe=()=>({ok:false,reason:"vram-pressure",vramMiB:1800,freeMiB:4000});let calls=0;
+ const request=async()=>{calls++;return {json:async()=>({models:[{name:model,size_vram:4400*mib}]})}};
+ assert.ok((await resource.inferenceForModel(model,request,probe)).ok);assert.equal(calls,1);
+ assert.equal((await resource.inferenceForModel(undefined,request,probe)).ok,false);assert.equal(calls,1);
+ assert.equal((await resource.inferenceForModel(model,request,()=>({...probe(),vramMiB:624}))).ok,false);assert.equal(calls,1);
+ for(const models of [[{name:"qwen3-vl:4b",size_vram:4400*mib}],[{name:model,size_vram:4400*mib,remote_host:"elsewhere"}],[{name:model,size_vram:4400*mib},{name:"other"}]])assert.equal((await resource.inferenceForModel(model,async()=>({json:async()=>({models})}),probe)).ok,false);
+});
+test("local developer advisory does not submit source to an unverified remote alias",async()=>{
+ const {suggest}=require("../tools/local-workers/worker.cjs");let submitted=0;
+ const result=await suggest("unused","diff",async url=>url.endsWith("tags")?{json:async()=>({models:[{name:"qwen3.5:9b"}]})}:url.endsWith("show")?{json:async()=>({remote_model:"cloud",capabilities:["completion"]})}:(submitted++,{json:async()=>({response:"unexpected"})}));
+ assert.equal(result,"no verified local model");assert.equal(submitted,0);
+});
