@@ -63,3 +63,9 @@ html[data-ch73kbd] .lgx-plan .seat:is(:hover,:focus-visible) .seat-hit {
 html[data-ch73kbd] .lgx-plan .ch73-magnify:focus-visible {
   outline: 2px solid #ffe2a1; outline-offset: 2px;
 }
+
+/* The general HTML focus outline scales with SVG magnification and
+   covers neighbouring desks. Keep both non-scaling seat strokes instead. */
+html[data-ch73kbd] .shell #main-content .lgx-plan svg.hemi .seat[tabindex]:focus-visible {
+  outline: none !important;
+}
