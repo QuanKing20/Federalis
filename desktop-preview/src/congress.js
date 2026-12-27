@@ -45,7 +45,7 @@ function reapp2030(){G.rb=1;if(!G.ap||!G.USH||!G.USH.length)return;const have={}
  const pm=G.USH.find(m=>m.P);
  if(pm&&have[pm.st]!==G.ap[pm.st]){const nm=typeof sn=="function"?sn(pm.st):pm.st,dn=G.ap[pm.st]-have[pm.st],d1=pm.dist,old=d0;
   if(pm.dst)pm.dst.no=d1;const body=`${nm} ${dn>0?"gains":"loses"} ${Math.abs(dn)} House seat${Math.abs(dn)==1?"":"s"} and now has ${G.ap[pm.st]}. Your district is kept${d1!==old?`; the new map numbers it District ${d1} (it was District ${old})`:` as District ${d1}`}. ${dn<0?"Members whose districts were eliminated leave the House at the 2032 election, and the map is redrawn around them. The game keeps your own district’s makeup as it was.":"The new districts go to the other members of the delegation."}`;
-  if(typeof post=="function")post("camp",{key:"census2030",sub:"info",t:"The new congressional map takes effect",body});
+  if(typeof post=="function")post("camp",{key:"census2030",sub:"info",t:"The new congressional map takes effect",body,nt:1});
   if(typeof news=="function")news(`${nm} redraws its House districts`,body)}
  IX=null;if(typeof organize=="function")organize("USH");
  if(typeof alog=="function")alog("census","The new House map is used for the 2032 elections: "+ch.join(", ")+".",{w:3,st:G.home})}
@@ -129,7 +129,18 @@ function ballots(M,bb,b){const yes=new Set(),L={y:[],n:[],p:[],nv:[]},V=[];
 function notable(b){return b.sp.id==0||b.lvl=="F"&&b.req}
 // a favor called in (world.js) is settled by the vote itself: a Yea keeps the debtor's word, a Nay breaks it
 function favSettle(M,b){for(const f of (G.fav||[]).slice()){if(f.bill!=b.id||f.called==null)continue;const m=M.find(z=>z.id==f.c),sp=who(f.d);if(!m||m.v==3||!sp)continue;if(m.v==1)favPaid(f,b,sp,m);else if(m.v==0)favBroken(f,b,sp,m)}}
-function relUpdate(M,b,yes){settle(M,b,yes);recVote(M,b,yes);favSettle(M,b);cauVote(M,b,yes);grpVote(M,bv(b,b.ver[b.ch]||b.p),yes);
+// A vote that decides the result is said so: if the player had voted the other way the outcome would have flipped. Allies who stood with the player, rivals who lost, the sponsor and the district all remember it.
+function decisiveVote(M,b){const me=M.find(m=>m.P);if(!me||me.v>1||b.ch!==pch())return;
+ const c=v=>M.filter(m=>m.v===v).length,r0={M,y:c(1),n:c(0),p:c(2),nv:c(3)},yea=me.v===1,r1=yea?{...r0,y:r0.y-1,n:r0.n+1}:{...r0,y:r0.y+1,n:r0.n-1};
+ const won=carried(b.ch,r0);if(won===carried(b.ch,r1))return;
+ const w=yea?"Yea":"Nay",res=`${b.t} ${won?"passed":"failed"} ${r0.y}–${r0.n}`;
+ digest(`Your ${w} decided it: ${res}.`);pub("decisive",.8,`Your ${w} decided ${b.t}`);
+ news(`${G.me.nm}’s vote decides ${b.t}`,`${res} in the ${CHN[b.ch]}; one vote the other way and the result flips.`);
+ const sp=b.sp&&b.sp.id>0?who(b.sp.id):null;if(sp&&!sp.P&&yea&&won)remember(sp,"help",5,`your Yea carried their ${b.t}`,b.id);
+ for(const m of M){if(m.P||m.v>1)continue;const same=(m.v===1)===yea;
+  if(same&&(m.rel||0)>=10)remember(m,"help",1.5,`stood with you on ${b.t}, a vote that came down to one`,b.id);
+  else if(!same&&m.rv)remember(m,"slight",-2,`lost ${b.t} because of your ${w}`,b.id)}}
+function relUpdate(M,b,yes){settle(M,b,yes);try{decisiveVote(M,b)}catch(e){}recVote(M,b,yes);favSettle(M,b);cauVote(M,b,yes);grpVote(M,bv(b,b.ver[b.ch]||b.p),yes);{const me0=M.find(m=>m.P);if(me0&&typeof grpFollow=="function")grpFollow(me0,b)}
  // Not Voting means no position was taken; Present is a position, but it is neither support nor opposition
  if(b.sp.id==0){for(const m of M)if(!m.P&&m.v!==3){const y=m.v===1,pr=m.v===2,close=Math.abs(m.ideo-b.i)<.6;
   if(b.cmt&&b.cmt[m.id]>0&&!y){remember(m,"betray",0,"",b.id);brokeBy(m,b)}
