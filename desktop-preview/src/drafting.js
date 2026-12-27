@@ -7,10 +7,35 @@
 let TTLX=0;
 const dfTitle=()=>String(TTL||"").replace(/\s+/g," ").trim().slice(0,60);
 // a "Title:" line typed or generated into the text is moved into the title field
+
+// ---- First-bill coach. A newcomer who has filed nothing sees three small starter bills, each scored by the same rules the
+// desk uses for any draft (a chair's chance of scheduling a hearing, how many members would vote Yea, the bill's lean against the
+// player's own, what the district cares about). Pure: no ids are taken, nothing in G changes, no rnd(); the result is cached per
+// quarter outside saved state. Starter bills are one provision, so they also qualify for the first-bill pace shortcut when it applies.
+const STARTERS=[["Give a tax credit of $200 to every veteran.","veterans",""],["Spend $10 million on infrastructure.","roads and bridges","inf"],["Spend $10 million on education.","schools","edu"],["Grant $10 million to schools over 3 years.","schools","edu"],["Spend $10 million on healthcare.","health care","hlt"],["Spend $10 million on housing.","housing","hou"],["Build 500 homes over 3 years at $200,000 each.","housing","hou"],["Create a $200 child tax credit.","families",""],["Cut sales tax by 0.1 points.","tax relief",""],["Pay $100 a year to every veteran.","veterans",""]];
+let STC=null;
+function starterOpen(){if(typeof G==="undefined"||!G||!G.me||G.off<0)return false;const o=introOpts();if(!o.length||FEDQ(o[0]))return false;
+ return ![...(G.bills||[]),...(G.done||[]),...(G.arch||[])].some(b=>b&&b.sp&&b.sp.id==0&&!b.req)&&!(G.fl>0)}
+function starterIdeas(){if(!starterOpen())return[];const ch=introOpts()[0],key=[G.n.q,G.home,ch,G.me.p,G.me.id,(G.me.pos||[]).join()].join("|");if(STC&&STC.k===key)return STC.v;
+ const h=G.S[G.home],pri=((typeof DK!=="undefined"&&DK.find(x=>x.k==(G.me.dst&&G.me.dst.ar)))||{}).pri||[],ideo=G.me.pos?posIdeo(G.me.pos):(G.me.p=="D"?-.5:G.me.p=="R"?.5:0),side=ideo<0?-1:1,out=[];
+ for(const[text,area,cat]of STARTERS){let r;try{r=parse(text,h,false)}catch(e){continue}if(!r.P.length||r.bad.length)continue;
+  const P=r.P,i=bi(P),b={id:G.bid,p:P,sp:{id:0,p:G.me.p},i,def:stat(h,P)/rev(h),ver:{}},w=whip(b,ch),co=chairOutlook(P,ch,autoTitle(text));if(!co||!w.tot)continue;
+  const against=Math.abs(ideo)>.12&&Math.abs(i)>.25&&Math.sign(i)!==side,near=cat&&pri.includes(cat),sh=w.yy/w.tot;
+  out.push({text,area,cat,yy:w.yy,tot:w.tot,i,p:co.p,c:co.c||null,near:!!near,against,score:1.2*co.p+sh+(near?.25:0)-(against?.5:0)})}
+ out.sort((a,b)=>b.score-a.score||(a.text<b.text?-1:1));const pick=[],used=new Set();
+ for(const x of out){if(pick.length>=3)break;if(used.has(x.area))continue;used.add(x.area);pick.push(x)}
+ STC={k:key,v:pick};return pick}
+function starterWhy(x){const a=[];
+ if(x.c&&x.c.me)a.push("You chair the committee, so you decide whether it is heard");else if(x.c)a.push(x.p>=.85?`Chair ${x.c.nm} (${x.c.p}) would very likely schedule a hearing`:x.p>.15?`Chair ${x.c.nm} (${x.c.p}) could go either way on a hearing`:`Chair ${x.c.nm} (${x.c.p}) is unlikely to schedule a hearing`);
+ a.push(`${x.yy} of ${x.tot} members would vote Yea`);if(x.near)a.push("it speaks to what your district cares about");if(x.against)a.push("it leans away from your own platform");else if(Math.abs(x.i)<=.25)a.push("it sits in the center, where members of both parties can sign");
+ return a.join("; ")+"."}
+function starterUse(i){const x=starterIdeas()[i];if(!x)return;TTL="";TTLX=0;TXT=x.text;DR=null;DRC=0;DFID=0;msg="Loaded a starter bill. Analyze it, then file it and work the committee.";render()}
+function starterH(){const v=starterIdeas();if(!v.length)return"";
+ return`<section class="c dfstart" aria-label="Starter bills"><h3>${ic("quill",14)} Where to start</h3><p class="m" style="margin:2px 0 8px">You have not filed a bill yet. A small bill that the chair will hear and many members back is how a career gets its first law; these three were checked against your chamber today. Pick one to load it, change it, or write your own below.</p><div class="dfstart-grid">${v.map((x,i)=>`<div class="dfstart-card"><b>${esc(x.text)}</b><small class="m">${esc(starterWhy(x))}</small><button class="s" onclick="starterUse(${i})">Use this bill</button></div>`).join("")}</div></section>`}
 function dfSplit(){const m=String(TXT||"").match(/^\s*(?:title|name)\s*:\s*([^\n;]+)\n?/i);if(m){TTL=m[1].trim().slice(0,60);TXT=TXT.slice(m[0].length)}}
 // Everything on the desk belongs to one career. A new game or a loaded save starts with a clean desk; unfinished text never travels between careers.
 const DFTXT="Raise the minimum wage by $2. Spend $400 million on education. Raise the income tax by 0.5 points. In 1 year.";
-function dfReset(){TTL="";TTLX=0;TXT=DFTXT;DR=null;DRC=0;DFID=0;ICH="";CHV="SH";CHVO=null;CD={sel:null,ask:null};PRO=null;SXV=null;sel=null}
+function dfReset(){STC=null;TTL="";TTLX=0;TXT=DFTXT;DR=null;DRC=0;DFID=0;ICH="";CHV="SH";CHVO=null;CD={sel:null,ask:null};PRO=null;SXV=null;sel=null}
 // An analysis is a snapshot of the world. It stays valid only while the draft, the chamber, the quarter, the office, the laws in force and
 // the bill numbering are what they were when it was made. Time passing changes the economy and the legislature, so it ends the analysis.
 function dfCtx(){const h=G.S[G.home];return[G.n.q,G.home,G.off,G.bid,(h.laws||[]).length].join("|")}
@@ -59,7 +84,7 @@ function vD(){dfSplit();const o=introOpts(),cit=!o.length;if(o.length&&!o.includ
  return`<div class="draft-workspace"><header class="draft-command draft-toolbar"><div><small class="command-kicker">Office of legislative counsel</small><span class="draft-toolbar-caption">Prepare and review your proposal</span></div><span class="draft-workspace-state">${cit?"Practice workspace":"Working draft"}</span></header><div class="cols draft-columns"><div><div class="doc draft-editor"><div class="ch">${ic("quill",13)} Bill drafting desk</div>
  ${cit?`<div class="dfnote"><b>Practice desk.</b> You hold no lawmaking office, so nothing here can be introduced. Drafting and analyzing still show what a law would cost and do. Win a seat to file it.</div>`:""}
  ${early?`<div class="draft-actions" role="group" aria-label="Draft actions">${sel} <button onclick="an()">Analyze bill</button> <button class="s" onclick="dfSave()">Save draft</button> <button class="s" onclick="dfNew()">New draft</button></div><div id="dst" role="status" class="dfst ${sc}">${esc(st)}</div>`:""}<label class="dfl" for="ttl">Bill title</label><input id="ttl" class="dft" maxlength="60" autocomplete="off" placeholder="${esc(sug&&sug.length>2?"Suggested: "+sug:"For example, Classroom Capacity Act")}" value="${esc(TTL)}" oninput="TTL=this.value;TTLX=0;dfTouch()">
- <label class="dfl" for="tx">Legislative text</label><p class="m" style="margin:0 0 6px">One provision per sentence. The desk returns anything it cannot model as rejected, with the reason.</p>${dfControl()}
+ ${starterH()}<label class="dfl" for="tx">Legislative text</label><p class="m" style="margin:0 0 6px">One provision per sentence. The desk returns anything it cannot model as rejected, with the reason.</p>${dfControl()}
  <textarea id="tx" oninput="TXT=this.value;dfTouch()" spellcheck="false">${esc(TXT)}</textarea><div style="margin:8px 0">${TPL.map((t,i)=>`<button class="s" style="margin:2px 3px 2px 0;padding:3px 10px;font-size:12px" data-tpl="${i}" onclick="addTpl(${i})" title="${dfTplRange(TXT,i)?"Highlight this existing example to edit it.":"Insert a sample provision and select it for editing."}">${dfTplLabel(i)}</button>`).join("")}<small class="m" style="display:block;margin:4px 0">Suggestions insert one editable example. Select Find to highlight an example already in your draft.</small></div>
  ${early?"":`<p>${sel} <button onclick="an()">Analyze bill</button> <button class="s" onclick="dfSave()">Save draft</button> <button class="s" onclick="dfNew()">New draft</button></p>
  <div id="dst" class="dfst ${sc}">${esc(st)}</div>`}</div>
@@ -68,12 +93,12 @@ function vD(){dfSplit();const o=introOpts(),cit=!o.length;if(o.length&&!o.includ
 // Where the bill would go and how likely its committee chair is to hear it: a pure read of the chair's own test (chairOK, objOf) on scratch bills that are never filed. The test carries noise that depends on the
 // bill's id, so the outlook is taken over eight hypothetical ids (the next real id and seven after it, no rnd) and reported as a band, not a yes or no. A refusal is not final: the chair looks again every quarter.
 function chairOutlook(P,ch,title){if(G.off<0||!P||!P.length||!ch)return null;const mk=id=>({id,t:title||"This bill",p:P,ver:{},cmt:{},sp:{id:0,p:G.me.p},lvl:FEDQ(ch)?"F":"S",org:ch,ch,st:"committee",age:0,hn:0,pass:{},rc:[],hist:[]}),t0=mk(G.bid);t0.cm=commOf(t0);
- const C=cmte(ch,t0.cm),chair=C&&who(C.chair);if(!C||!chair)return null;if(chair.P)return{line:`You chair the ${C.nm} Committee, so you decide whether it gets a hearing.`,ok:true,p:1};
+ const C=cmte(ch,t0.cm),chair=C&&who(C.chair);if(!C||!chair)return null;if(chair.P)return{c:{nm:chair.nm,p:chair.p,cm:C.nm,me:1},line:`You chair the ${C.nm} Committee, so you decide whether it gets a hearing.`,ok:true,p:1};
  let yes=0,quote="";const N=8;for(let k=0;k<N;k++){const t=mk(G.bid+k);t.cm=t0.cm;if(chairOK(chair,t,0))yes++;else if(!quote){const o=objOf(chair,t,P);quote=o&&o.txt||""}}
  const p=yes/N,other=chair.p!=G.me.p,head=`It would go to the ${C.nm} Committee. Chair ${chair.nm} (${chair.p})`;
- if(p>=.85)return{ok:true,p,line:`${head} would very likely schedule a hearing. The chair looks again every quarter.`};
- if(p>.15)return{ok:true,p,line:`${head} could go either way on a hearing (it depends on how the bill reads to them): about ${yes} in ${N} chances.${quote?` A typical objection: “${quote}”`:""}${other?" A chair is less willing to move a bill from the other party.":""}`};
- return{ok:false,p,line:`${head} is unlikely to schedule a hearing${quote?`. A typical objection: “${quote}”`:""}${other?". A chair is less willing to move a bill from the other party":""}. The chair looks again every quarter, but a bill that is never heard dies after about nine quarters. Change the text, or meet the chair before you file.`}}
+ if(p>=.85)return{c:{nm:chair.nm,p:chair.p,cm:C.nm},ok:true,p,line:`${head} would very likely schedule a hearing. The chair looks again every quarter.`};
+ if(p>.15)return{c:{nm:chair.nm,p:chair.p,cm:C.nm},ok:true,p,line:`${head} could go either way on a hearing (it depends on how the bill reads to them): about ${yes} in ${N} chances.${quote?` A typical objection: “${quote}”`:""}${other?" A chair is less willing to move a bill from the other party.":""}`};
+ return{c:{nm:chair.nm,p:chair.p,cm:C.nm},ok:false,p,line:`${head} is unlikely to schedule a hearing${quote?`. A typical objection: “${quote}”`:""}${other?". A chair is less willing to move a bill from the other party":""}. The chair looks again every quarter, but a bill that is never heard dies after about nine quarters. Change the text, or meet the chair before you file.`}}
 function dfListH(){const L=G.drafts||[];if(!L.length)return"";return`<div class="c"><h3>${ic("draft",14)} Saved drafts</h3>${L.map(d=>`<div class="row n"><span><b>${esc(d.t)}</b> <small class="m">saved ${qlab(d.q)}${d.id==DFID?" · open now":""}</small></span><span><button class="s" onclick="dfOpen(${d.id})">Open</button> <button class="s" onclick="dfDel(${d.id})">Delete</button></span></div>`).join("")}</div>`}
 // what changed since the previous analysis of this draft, in plain provisions and money
 function dfCompare(){const p=DR.prev;if(!p)return"";const a=new Set(p.lines),b=new Set(DR.lines),add=DR.lines.filter(x=>!a.has(x)),rem=p.lines.filter(x=>!b.has(x)),dn=DR.net-p.net;
