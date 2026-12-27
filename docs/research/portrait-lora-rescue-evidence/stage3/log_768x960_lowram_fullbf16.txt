@@ -1,11 +1,11 @@
-W1227 10:39:51.147000 41224 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+W1227 10:42:35.354000 51912 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
 D:\Documents\Republic\Portrait-Rescue-E0\trainer\sd-scripts\library\lpw_stable_diffusion.py:70: SyntaxWarning: invalid escape sequence '\('
   \( - literal character '('
 D:\Documents\Republic\Portrait-Rescue-E0\trainer\sd-scripts\library\strategy_base.py:107: SyntaxWarning: invalid escape sequence '\('
   \( - literal character '('
 D:\Documents\Republic\Portrait-Rescue-E0\trainer\sd-scripts\library\custom_train_functions.py:174: SyntaxWarning: invalid escape sequence '\('
   \( - literal character '('
-2026-12-27 10:39:53 INFO     HTTP Request: HEAD                 _client.py:1025
+2026-12-27 10:42:37 INFO     HTTP Request: HEAD                 _client.py:1025
                              https://huggingface.co/openai/clip                
                              -vit-large-patch14/resolve/main/to                
                              kenizer_config.json "HTTP/1.1 307                 
@@ -26,12 +26,12 @@ D:\Documents\Republic\Portrait-Rescue-E0\trainer\sd-scripts\library\custom_train
                              /main/additional_chat_templates?re                
                              cursive=false&expand=false                        
                              "HTTP/1.1 404 Not Found"                          
-                    INFO     HTTP Request: GET                  _client.py:1025
+2026-12-27 10:42:38 INFO     HTTP Request: GET                  _client.py:1025
                              https://huggingface.co/api/models/                
                              openai/clip-vit-large-patch14/tree                
                              /main?recursive=true&expand=false                 
                              "HTTP/1.1 200 OK"                                 
-2026-12-27 10:39:54 INFO     HTTP Request: HEAD                 _client.py:1025
+                    INFO     HTTP Request: HEAD                 _client.py:1025
                              https://huggingface.co/laion/CLIP-                
                              ViT-bigG-14-laion2B-39B-b160k/reso                
                              lve/main/tokenizer_config.json                    
@@ -72,7 +72,7 @@ D:\Documents\Republic\Portrait-Rescue-E0\trainer\sd-scripts\library\custom_train
                              image files                                       
 
 read caption:   0%|          | 0/6 [00:00<?, ?it/s]
-read caption: 100%|██████████| 6/6 [00:00<00:00, 3000.58it/s]
+read caption: 100%|██████████| 6/6 [00:00<00:00, 5991.86it/s]
                     INFO     60 train images with     dreambooth_dataset.py:337
                              repeats.                                          
                     INFO     0 reg images with        dreambooth_dataset.py:341
@@ -124,7 +124,7 @@ read caption: 100%|██████████| 6/6 [00:00<00:00, 3000.58it/s
                     INFO     loading image sizes.                dataset.py:742
 
   0%|          | 0/6 [00:00<?, ?it/s]
-100%|██████████| 6/6 [00:00<00:00, 1171.76it/s]
+100%|██████████| 6/6 [00:00<00:00, 1457.87it/s]
                     INFO     prepare dataset                     dataset.py:767
                     INFO     preparing accelerator        train_network.py:1144
 accelerator device: cuda
@@ -137,26 +137,137 @@ accelerator device: cuda
                              mfyUI_windows_portable/Comfy                      
                              UI/models/checkpoints/sd_xl_                      
                              base_1.0.safetensors                              
-2026-12-27 10:39:55 INFO     building U-Net              sdxl_model_util.py:199
-                    INFO     loading U-Net from          sdxl_model_util.py:210
+                    INFO     building U-Net              sdxl_model_util.py:199
+2026-12-27 10:42:39 INFO     loading U-Net from          sdxl_model_util.py:210
                              checkpoint                                        
-2026-12-27 10:39:59 INFO     U-Net: <All keys matched    sdxl_model_util.py:212
+2026-12-27 10:42:44 INFO     U-Net: <All keys matched    sdxl_model_util.py:212
                              successfully>                                     
                     INFO     building text encoders      sdxl_model_util.py:215
-2026-12-27 10:40:00 INFO     loading text encoders from  sdxl_model_util.py:268
+                    INFO     loading text encoders from  sdxl_model_util.py:268
                              checkpoint                                        
-2026-12-27 10:40:01 INFO     text encoder 1: <All keys   sdxl_model_util.py:282
+2026-12-27 10:42:46 INFO     text encoder 1: <All keys   sdxl_model_util.py:282
                              matched successfully>                             
-2026-12-27 10:40:04 INFO     text encoder 2: <All keys   sdxl_model_util.py:286
+2026-12-27 10:42:50 INFO     text encoder 2: <All keys   sdxl_model_util.py:286
                              matched successfully>                             
                     INFO     building VAE                sdxl_model_util.py:289
                     INFO     loading VAE from checkpoint sdxl_model_util.py:294
-                    INFO     VAE: <All keys matched      sdxl_model_util.py:297
+2026-12-27 10:42:51 INFO     VAE: <All keys matched      sdxl_model_util.py:297
                              successfully>                                     
-2026-12-27 10:40:05 INFO     Enable SDPA for U-Net              model_io.py:146
+2026-12-27 10:42:52 INFO     Enable SDPA for U-Net              model_io.py:146
                     INFO     [Dataset 0]                        dataset.py:1495
                     INFO     caching latents with caching        dataset.py:892
                              strategy.                                         
                     INFO     caching latents...                  dataset.py:942
 
   0%|          | 0/6 [00:00<?, ?it/s]
+ 17%|█▋        | 1/6 [00:46<03:54, 46.83s/it]
+ 33%|███▎      | 2/6 [01:34<03:10, 47.55s/it]
+ 50%|█████     | 3/6 [02:23<02:24, 48.14s/it]
+ 67%|██████▋   | 4/6 [03:07<01:33, 46.59s/it]
+ 83%|████████▎ | 5/6 [03:56<00:47, 47.25s/it]
+100%|██████████| 6/6 [04:28<00:00, 41.98s/it]
+100%|██████████| 6/6 [04:28<00:00, 44.69s/it]
+2026-12-27 10:47:21 INFO     [Dataset 0]                        dataset.py:1501
+                    INFO     caching Text Encoder outputs with  dataset.py:1003
+                             caching strategy.                                 
+                    INFO     checking cache validity...         dataset.py:1023
+
+  0%|          | 0/6 [00:00<?, ?it/s]
+100%|██████████| 6/6 [00:00<?, ?it/s]
+                    INFO     caching Text Encoder outputs...    dataset.py:1062
+
+  0%|          | 0/6 [00:00<?, ?it/s]
+ 17%|█▋        | 1/6 [00:01<00:07,  1.58s/it]
+ 33%|███▎      | 2/6 [00:02<00:01,  2.14it/s]
+ 50%|█████     | 3/6 [00:02<00:01,  2.07it/s]
+ 67%|██████▋   | 4/6 [00:02<00:00,  2.17it/s]
+ 83%|████████▎ | 5/6 [00:03<00:00,  2.10it/s]
+100%|██████████| 6/6 [00:03<00:00,  2.15it/s]
+100%|██████████| 6/6 [00:03<00:00,  1.53it/s]
+import network module: networks.lora
+2026-12-27 10:47:27 INFO     create LoRA network. base dim (rank):  lora.py:935
+                             16, alpha: 8.0                                    
+                    INFO     neuron dropout: p=None, rank dropout:  lora.py:936
+                             p=None, module dropout: p=None                    
+                    INFO     create LoRA for Text Encoder 1:       lora.py:1027
+                    INFO     create LoRA for Text Encoder 2:       lora.py:1027
+                    INFO     create LoRA for Text Encoder: 264     lora.py:1035
+                             modules.                                          
+                    INFO     create LoRA for U-Net: 722 modules.   lora.py:1043
+                    INFO     enable LoRA for U-Net: 722 modules    lora.py:1089
+prepare optimizer, data loader etc.
+                    INFO     use 8-bit AdamW optimizer | {}    optimizer.py:107
+enable full bf16 training.
+enable fp8 training for U-Net.
+enable fp8 training for Text Encoder.
+                    INFO     set U-Net weight dtype to    train_network.py:1375
+                             torch.float8_e4m3fn                               
+running training / 学習開始
+  num train images * repeats / 学習画像の数×繰り返し回数: 60
+  num validation images * repeats / 学習画像の数×繰り返し回数: 0
+  num reg images / 正則化画像の数: 0
+  num batches per epoch / 1epochのバッチ数: 60
+  num epochs / epoch数: 1
+  batch size per device / バッチサイズ: 1
+  gradient accumulation steps / 勾配を合計するステップ数 = 1
+  total optimization steps / 学習ステップ数: 20
+D:\Documents\Republic\Portrait-Rescue-E0\trainer\sd-scripts\library\sdxl_lpw_stable_diffusion.py:82: SyntaxWarning: invalid escape sequence '\('
+  \( - literal character '('
+2026-12-27 10:47:32 INFO     unet dtype:                  train_network.py:1662
+                             torch.float8_e4m3fn, device:                      
+                             cuda:0                                            
+                    INFO     text_encoder [0] dtype:      train_network.py:1668
+                             torch.float32, device: cpu                        
+                    INFO     text_encoder [1] dtype:      train_network.py:1668
+                             torch.float32, device: cpu                        
+
+steps:   0%|          | 0/20 [00:00<?, ?it/s]
+epoch 1/1
+
+                    INFO     epoch is incremented.               dataset.py:551
+                             current_epoch: 0, epoch: 1                        
+
+steps:   5%|▌         | 1/20 [00:17<05:24, 17.05s/it]
+steps:   5%|▌         | 1/20 [00:17<05:24, 17.07s/it, avr_loss=0.197]
+steps:  10%|█         | 2/20 [00:18<02:42,  9.03s/it, avr_loss=0.197]
+steps:  10%|█         | 2/20 [00:18<02:42,  9.03s/it, avr_loss=0.25] 
+steps:  15%|█▌        | 3/20 [00:19<01:47,  6.34s/it, avr_loss=0.25]
+steps:  15%|█▌        | 3/20 [00:19<01:47,  6.34s/it, avr_loss=0.251]
+steps:  20%|██        | 4/20 [00:19<01:19,  4.99s/it, avr_loss=0.251]
+steps:  20%|██        | 4/20 [00:19<01:19,  4.99s/it, avr_loss=0.19] 
+steps:  25%|██▌       | 5/20 [00:20<01:02,  4.19s/it, avr_loss=0.19]
+steps:  25%|██▌       | 5/20 [00:20<01:02,  4.19s/it, avr_loss=0.155]
+steps:  30%|███       | 6/20 [00:21<00:51,  3.65s/it, avr_loss=0.155]
+steps:  30%|███       | 6/20 [00:21<00:51,  3.65s/it, avr_loss=0.181]
+steps:  35%|███▌      | 7/20 [00:22<00:42,  3.27s/it, avr_loss=0.181]
+steps:  35%|███▌      | 7/20 [00:22<00:42,  3.27s/it, avr_loss=0.199]
+steps:  40%|████      | 8/20 [00:23<00:35,  2.98s/it, avr_loss=0.199]
+steps:  40%|████      | 8/20 [00:23<00:35,  2.98s/it, avr_loss=0.212]
+steps:  45%|████▌     | 9/20 [00:24<00:30,  2.75s/it, avr_loss=0.212]
+steps:  45%|████▌     | 9/20 [00:24<00:30,  2.75s/it, avr_loss=0.191]
+steps:  50%|█████     | 10/20 [00:25<00:25,  2.57s/it, avr_loss=0.191]
+steps:  50%|█████     | 10/20 [00:25<00:25,  2.57s/it, avr_loss=0.178]
+steps:  55%|█████▌    | 11/20 [00:26<00:21,  2.42s/it, avr_loss=0.178]
+steps:  55%|█████▌    | 11/20 [00:26<00:21,  2.42s/it, avr_loss=0.165]
+steps:  60%|██████    | 12/20 [00:27<00:18,  2.30s/it, avr_loss=0.165]
+steps:  60%|██████    | 12/20 [00:27<00:18,  2.30s/it, avr_loss=0.17] 
+steps:  65%|██████▌   | 13/20 [00:28<00:15,  2.20s/it, avr_loss=0.17]
+steps:  65%|██████▌   | 13/20 [00:28<00:15,  2.20s/it, avr_loss=0.158]
+steps:  70%|███████   | 14/20 [00:29<00:12,  2.11s/it, avr_loss=0.158]
+steps:  70%|███████   | 14/20 [00:29<00:12,  2.11s/it, avr_loss=0.153]
+steps:  75%|███████▌  | 15/20 [00:30<00:10,  2.03s/it, avr_loss=0.153]
+steps:  75%|███████▌  | 15/20 [00:30<00:10,  2.03s/it, avr_loss=0.143]
+steps:  80%|████████  | 16/20 [00:31<00:07,  1.96s/it, avr_loss=0.143]
+steps:  80%|████████  | 16/20 [00:31<00:07,  1.96s/it, avr_loss=0.138]
+steps:  85%|████████▌ | 17/20 [00:32<00:05,  1.90s/it, avr_loss=0.138]
+steps:  85%|████████▌ | 17/20 [00:32<00:05,  1.90s/it, avr_loss=0.131]
+steps:  90%|█████████ | 18/20 [00:33<00:03,  1.85s/it, avr_loss=0.131]
+steps:  90%|█████████ | 18/20 [00:33<00:03,  1.85s/it, avr_loss=0.124]
+steps:  95%|█████████▌| 19/20 [00:34<00:01,  1.81s/it, avr_loss=0.124]
+steps:  95%|█████████▌| 19/20 [00:34<00:01,  1.81s/it, avr_loss=0.121]
+steps: 100%|██████████| 20/20 [00:35<00:00,  1.76s/it, avr_loss=0.121]
+steps: 100%|██████████| 20/20 [00:35<00:00,  1.76s/it, avr_loss=0.129]
+saving checkpoint: out_768x960_lowram_fullbf16\probe.safetensors
+2026-12-27 10:48:08 INFO     model saved.                 train_network.py:2143
+
+steps: 100%|██████████| 20/20 [00:35<00:00,  1.78s/it, avr_loss=0.129]
