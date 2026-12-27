@@ -57,11 +57,11 @@ test("Office: the first request and its buttons are visible without scrolling at
     } finally { await b.close(); }
   }
 });
-test("Elections, Chamber, Drafting and Laws use their scene painting as a fixed page background", async () => {
+test("Elections, Chamber, Drafting, Laws and People use their scene painting as a fixed page background", async () => {
   const [b, p] = await go("Elections");
   try {
     const bad = [];
-    for (const t of ["Elections", "Legislature", "Draft", "Laws"]) {
+    for (const t of ["Elections", "Legislature", "Draft", "Laws", "People"]) {
       await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(700);
       const r = await p.evaluate(() => { const cs = getComputedStyle(document.querySelector("main.view")); return { img: cs.backgroundImage, att: cs.backgroundAttachment }; });
       if (!/assets\/scenes\/[a-z-]+\.webp/.test(r.img) || r.att !== "fixed") bad.push(t + ": " + r.img.slice(0, 80) + " " + r.att);

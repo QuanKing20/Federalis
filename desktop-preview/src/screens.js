@@ -329,7 +329,7 @@ function officeFigsH(){try{const f=[],A=G.apH||[];
  return`<dl class="office-head-figs" aria-label="Where you stand">${f.join("")}</dl>`}catch(e){return""}}
 // Numbers count up once per quarter per screen; skipped when the player prefers reduced motion.
 (function(){if(typeof MutationObserver==="undefined"||typeof document==="undefined")return;let seen="";
- const bg=root=>{const img=document.querySelector(".office-head>img.scene-paint,.el-head>img.el-head-art,main.view[data-screen] header>img.cir-plate,main.view[data-screen] > header.scene>img.scene-paint");const v=img&&img.closest("main.view");if(v&&/^(Office|Elections|Legislature|Draft|Laws)$/.test(v.dataset.screen||""))v.style.setProperty("--office-bg","url(\""+new URL(img.getAttribute("src"),document.baseURI).href+"\")")};
+ const bg=root=>{const img=document.querySelector(".office-head>img.scene-paint,.el-head>img.el-head-art,main.view[data-screen] header>img.cir-plate,main.view[data-screen] > header.scene>img.scene-paint");const v=img&&img.closest("main.view");if(v&&/^(Office|Elections|Legislature|Draft|Laws|People)$/.test(v.dataset.screen||""))v.style.setProperty("--office-bg","url(\""+new URL(img.getAttribute("src"),document.baseURI).href+"\")")};
  const run=root=>{bg(root);const els=root.querySelectorAll?root.querySelectorAll(".office-head-figs [data-count]"):[];if(!els.length)return;
   const key=(G&&G.n?G.n.q:0)+"|"+(typeof tab!=="undefined"?tab:"");if(seen===key)return;seen=key;
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
