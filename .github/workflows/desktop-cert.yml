@@ -71,6 +71,9 @@ jobs:
         run: |
           $env:BASE | Set-Content receipts/baseline.txt
           node tools/cert/endurance.cjs prior/desktop-preview "receipts/Republic QA – Québec" receipts/endurance.json
+      - name: Check matched retained heap apart from timing benchmark
+        if: always() && hashFiles('receipts/manifest.json') != ''
+        run: node tools/cert/retained-memory.cjs prior/desktop-preview "receipts/Republic QA – Québec" receipts/retained-memory.json
       - name: Extract and certify compact player ZIP
         run: |
           python tools/cert/compact.py Republic-Desktop.zip receipts/compact-launcher.sha256

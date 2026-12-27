@@ -5,7 +5,7 @@ const assert=require("node:assert/strict"),crypto=require("node:crypto");
 const {sourceHash,exactTransition,expiryProjection,parity}=require("./expiry-parity.cjs");
 const {runtimeDigest,recognizes,gameplayParity}=require("./gameplay-transition.cjs");
 const p95=a=>a.slice().sort((a,b)=>a-b)[Math.ceil(a.length*.95)-1];
-function career(root,st,resume){
+function career(root,st,resume,measureRetained=false){
  global.location={search:""};
  const read=f=>fs.readFileSync(path.join(root,f),"utf8");
  for(const [,file] of read("index.html").matchAll(/src="(src\/[^"]+\.js)/g)){
@@ -15,7 +15,8 @@ function career(root,st,resume){
  vm.runInThisContext("render=()=>{}");
  const [sd,pt,ix,se]={OH:[861271,"D",-40,"comp"],TX:[861277,"R",55,"safe"],PA:[928853,"R",35,"up"],CA:[928859,"D",-55,"comp"]}[st];
  newGame({st,pt,ix,se,sd,nm:"Alex Lee",age:40});
- const times=[],rss=[],heap=[],restored=[];
+ if(measureRetained&&typeof global.gc!=="function")throw Error("--expose-gc required for retained-memory diagnostic");
+ const times=[],rss=[],heap=[],restored=[],retained=[];
  for(let q=1;q<=120;q++){
   const start=performance.now();
   tick(true);
@@ -27,16 +28,17 @@ function career(root,st,resume){
    restored.push(q);
    assert.ok(saveText()===backup,"continuation changed save");
   }
+  if(measureRetained&&q%30===0){const {bytes,hash}=(()=>{const text=saveText();return {bytes:Buffer.byteLength(text),hash:crypto.createHash("sha256").update(text).digest("hex")}})();global.gc();global.gc();const m=process.memoryUsage();retained.push({q,bytes,hash,heapUsed:m.heapUsed,rss:m.rss,external:m.external,arrayBuffers:m.arrayBuffers})}
   if(q%10===0){
    const m=process.memoryUsage();rss.push(m.rss);heap.push(m.heapUsed);
   }
  }
  const text=saveText();
- return {st,resume,restored,times,p95:p95(times),rss,heap,peakKiB:process.resourceUsage().maxRSS,
+ return {st,resume,restored,retained,times,p95:p95(times),rss,heap,peakKiB:process.resourceUsage().maxRSS,
   hash:crypto.createHash("sha256").update(text).digest("hex"),expiryProjection:expiryProjection(text)};
 }
-if(process.argv[2]==="--child"){
- console.log(JSON.stringify(career(process.argv[3],process.argv[4],process.argv[5]==="true")));
+if(process.argv[2]==="--child"||process.argv[2]==="--retained-child"){
+ console.log(JSON.stringify(career(process.argv[3],process.argv[4],process.argv[5]==="true",process.argv[2]==="--retained-child")));
 }else{
  const [base,current,output]=process.argv.slice(2);
  const allowExpiry=exactTransition(sourceHash(base),sourceHash(current));
