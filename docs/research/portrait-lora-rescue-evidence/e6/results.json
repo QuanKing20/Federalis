@@ -1,0 +1,262 @@
+[
+ {
+  "group": "age",
+  "id": "pilot3001b",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 24 years old, deep brown skin, Black, round natural afro, slight closed-mouth smile, dark green satin collared blouse, warm brown backdrop with a soft gold glow, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 15.2,
+  "peak_vram_mib": 7208,
+  "min_free_ram_gb": 2.14,
+  "status": "success"
+ },
+ {
+  "group": "age",
+  "id": "pilot3004d",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 40 years old, medium brown skin, South Asian, black swept-back hair greying at the temples, thin trimmed moustache, calm expression, burgundy blazer over an open white shirt, warm brown backdrop with a soft gold glow, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7459,
+  "min_free_ram_gb": 2.39,
+  "status": "success"
+ },
+ {
+  "group": "age",
+  "id": "pilot3007f",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 58 years old, fair freckled skin, white, short swept silver hair, blue eyes, calm expression, navy blazer, warm brown backdrop with a soft gold glow, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7440,
+  "min_free_ram_gb": 2.07,
+  "status": "success"
+ },
+ {
+  "group": "age",
+  "id": "pilot3010c",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 27 years old, light warm skin, East Asian, black side-parted hair, thin round gold glasses, slight closed-mouth smile, dark suit, white shirt and navy patterned tie, warm brown backdrop with a soft gold glow, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7473,
+  "min_free_ram_gb": 1.97,
+  "status": "success"
+ },
+ {
+  "group": "age",
+  "id": "pilot3013a",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 21 years old, warm tan skin, Southeast Asian, shoulder-length wavy dark brown hair with highlights, slight closed-mouth smile, denim jacket over a cream knit sweater, warm brown backdrop with a soft gold glow, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.0,
+  "peak_vram_mib": 7468,
+  "min_free_ram_gb": 2.0,
+  "status": "success"
+ },
+ {
+  "group": "age",
+  "id": "pilot3016e",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 46 years old, olive skin, Mediterranean, curly dark hair greying, short trimmed salt-and-pepper beard, calm expression, light blue shirt, tan blazer, warm brown backdrop with a soft gold glow, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7451,
+  "min_free_ram_gb": 2.01,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p01",
+  "seed": 55001,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 22 years old, deep brown skin, Black, short twist-out curls, slight closed-mouth smile, forest green shirt, warm brown backdrop with a soft gold glow, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7443,
+  "min_free_ram_gb": 2.03,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p02",
+  "seed": 55002,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 28 years old, light warm skin, East Asian, shoulder-length black hair with bangs, round glasses, neutral calm expression, mustard cardigan over a white tee, sage green backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7404,
+  "min_free_ram_gb": 2.01,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p03",
+  "seed": 55003,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 34 years old, olive-tan skin, Latina, long wavy auburn hair, light freckles, slight closed-mouth smile, teal blazer, slate-grey backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.2,
+  "peak_vram_mib": 7404,
+  "min_free_ram_gb": 2.06,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p04",
+  "seed": 55004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 42 years old, medium brown skin, South Asian, black hair in a low braid, small gold hoop earrings, calm expression, charcoal blazer over a cream blouse, warm taupe backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7461,
+  "min_free_ram_gb": 2.05,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p05",
+  "seed": 55005,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 42 years old, fair skin, white, brown shoulder-length bob, subtle smile, olive jacket over a white shirt, cool grey backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7398,
+  "min_free_ram_gb": 2.05,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p06",
+  "seed": 55006,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 52 years old, dark brown skin, Black, short natural hair with grey streaks, pearl earrings, composed expression, burgundy jacket, dark brown backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7398,
+  "min_free_ram_gb": 2.06,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p07",
+  "seed": 55007,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 52 years old, tan skin, Middle Eastern, dark wavy shoulder-length hair with grey, dark glasses, slight closed-mouth smile, navy blouse, dusty rose backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7443,
+  "min_free_ram_gb": 2.03,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p08",
+  "seed": 55008,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 60 years old, light skin, East Asian, grey hair in a low bun, gentle expression, olive jacket with a pale blue collar, grey backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7440,
+  "min_free_ram_gb": 2.12,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p09",
+  "seed": 55009,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 66 years old, fair freckled skin, white, short swept silver hair, blue eyes, calm expression, navy blazer, warm brown backdrop with a soft gold glow, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7462,
+  "min_free_ram_gb": 2.08,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p10",
+  "seed": 55010,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 70 years old, warm tan skin, Latina, grey chin-length bob, dark glasses, soft closed-mouth smile, burgundy sweater, grey-brown backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7460,
+  "min_free_ram_gb": 2.1,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p11",
+  "seed": 55011,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 22 years old, medium brown skin, South Asian, short wavy black hair, calm expression, dark jacket over an open cream shirt, olive-brown backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7460,
+  "min_free_ram_gb": 2.15,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p12",
+  "seed": 55012,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 28 years old, fair skin, white, short blond swept hair, thin glasses, composed expression, navy suit, light blue shirt and maroon tie, dark grey backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7408,
+  "min_free_ram_gb": 1.99,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p13",
+  "seed": 55013,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 34 years old, deep brown skin, Black, short curly black hair, thin trimmed moustache, slight closed-mouth smile, navy jacket, white shirt and tan tie, warm grey-brown backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 10.1,
+  "peak_vram_mib": 7459,
+  "min_free_ram_gb": 2.01,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p14",
+  "seed": 55014,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 34 years old, light warm skin, East Asian, black side-parted hair, thin round gold glasses, neutral expression, dark suit, white shirt and navy patterned tie, warm brown backdrop with a soft gold glow, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 11.1,
+  "peak_vram_mib": 7443,
+  "min_free_ram_gb": 1.8,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p15",
+  "seed": 55015,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 42 years old, olive skin, Mediterranean, dark wavy hair greying at the temples, calm expression, olive suit, light blue shirt and brown paisley tie, golden-brown backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 11.1,
+  "peak_vram_mib": 7452,
+  "min_free_ram_gb": 1.95,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p16",
+  "seed": 55016,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 42 years old, light skin, white, short dark brown swept-back hair, subtle smile, black suit, white shirt and brown tie, grey backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 11.1,
+  "peak_vram_mib": 7403,
+  "min_free_ram_gb": 1.82,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p17",
+  "seed": 55017,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 52 years old, medium brown skin, South Asian, black hair with grey at the sides, thin trimmed moustache, serious expression, navy suit, cream shirt and maroon tie, dark brown backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 17.2,
+  "peak_vram_mib": 7286,
+  "min_free_ram_gb": 2.03,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p18",
+  "seed": 55018,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 52 years old, light warm skin, East Asian, black and grey hair, round glasses, slight closed-mouth smile, brown tweed jacket over a grey shirt, beige backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 11.1,
+  "peak_vram_mib": 7399,
+  "min_free_ram_gb": 2.11,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p19",
+  "seed": 55019,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 60 years old, dark brown skin, Black, curly grey hair, short trimmed grey beard, composed expression, navy suit, white shirt and dotted blue tie, mottled grey-brown backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 11.1,
+  "peak_vram_mib": 7371,
+  "min_free_ram_gb": 1.7,
+  "status": "success"
+ },
+ {
+  "group": "pilot",
+  "id": "p20",
+  "seed": 55020,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 70 years old, fair skin, white, thinning grey hair, black glasses, calm expression, black wool coat, white shirt and burgundy tie, beige backdrop, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 12.1,
+  "peak_vram_mib": 7400,
+  "min_free_ram_gb": 2.05,
+  "status": "success"
+ }
+]
