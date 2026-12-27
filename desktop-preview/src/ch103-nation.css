@@ -18,3 +18,9 @@ html[data-ch103="1"] .c103-note{font-size:12px;color:#c1cbd2;line-height:1.45;ma
 html[data-ch103="1"] .c103-notes{margin:14px 0 0;padding:12px;background:#14222a;border-left:2px solid #937c52}
 html[data-ch103="1"] .c103-notes h4{font-size:13px;color:#e5cda0;margin:0 0 6px}
 html[data-ch103="1"] .c103-notes p{font-size:13px;color:#c8d2d9;line-height:1.45;margin:0 0 7px}
+
+/* The desktop Nation atlas has 51 individually interactive regions.
+   Keep the ocean, graticule, selection and per-state focus effects.
+   Avoid rasterizing a convolution of the whole map on every visit. */
+html[data-ch103="1"] main.view[data-screen="State"] .nation-atlas .atlas-states{filter:none}
+html[data-ch103="1"] main.view[data-screen="State"] .nation-atlas .atlas-map .sl{font-size:15px;font-weight:700}
