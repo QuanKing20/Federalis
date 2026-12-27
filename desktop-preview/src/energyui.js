@@ -1,8 +1,15 @@
 "use strict";
 // Milestone 14 phase 2: the Energy tab, and the four institutional stories (rate case, grid emergency, plant dispute, employer demanding power).
 let ENSUB="st",ENMET="clean",ENSEL=null;
-const enGWh=g=>Object.values(g||{}).reduce((a,b)=>a+b,0),
- enPct=(g,ks)=>Math.round(100*ks.reduce((a,k)=>a+(g[k]||0),0)/Math.max(1e-9,enGWh(g))),
+const enNum=v=>{const n=+v;return Number.isFinite(n)?n:0;},
+ enGWh=g=>ENS.reduce((a,k)=>a+Math.max(0,enNum(g&&g[k])),0),
+ // Largest-remainder allocation over all six sources: the six displayed shares always total 100,
+ // and a single source or a group (wind + solar, clean power) is the sum of those same shares.
+ enShares=g=>{const v=ENS.map(k=>Math.max(0,enNum(g&&g[k]))),tot=v.reduce((a,b)=>a+b,0);if(!(tot>0))return ENS.map(()=>0);
+  const raw=v.map(x=>100*x/tot),out=raw.map(Math.floor),left=100-out.reduce((a,b)=>a+b,0);
+  const ord=raw.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+  for(let i=0;i<left;i++)out[ord[i%ENS.length][1]]++;return out},
+ enPct=(g,ks)=>{const sh=enShares(g),use=Array.isArray(ks)&&ks.length?ks:ENS;return use.reduce((a,k)=>{const i=ENS.indexOf(k);return a+(i<0?0:sh[i])},0)},
  enOwn={util:"the utility",merchant:"private developers",pub:"the state"},
  enJobs=E=>Math.round(ENS.reduce((a,k)=>a+E.c[k]*ENP[k].jb,0)),
  enPrivP=p=>`<span style="display:inline-block;width:10px;height:10px;background:${p};border-radius:2px;margin-right:5px"></span>`;
@@ -13,24 +20,34 @@ function enStack(E){const H=(E.h||[]).slice(-40),w=560,h=190,L=40,B=22,T=10,R=8;
  const q0=G.n.q-H.length+1,ticks=[0,.5,1].map(f=>{const v=mx/1.08*f;return`<text x="${L-4}" y="${Y(v)+3}" text-anchor="end" class="ax">${Math.round(v)}</text><line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/>`}).join(""),
   xl=[...new Set([0,Math.floor(H.length/2),H.length-1])].map(i=>`<text x="${(L+(i+.5)*bw).toFixed(0)}" y="${h-6}" text-anchor="middle" class="ax">${esc(qlab(q0+i))}</text>`).join("");
  return`<svg class="chart" viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Electricity generation by source">${ticks}${bars}${xl}<text x="${L}" y="13" class="ax">TWh a year</text></svg><div class="lg">${ENS.map(k=>`<span>${enPrivP(ENC[k])}${ENN[k]}</span>`).join("")}</div>`}
-function enMixH(E){const g=E.g||{},n=enGWh(g);if(!(n>0))return"";const parts=ENS.map(k=>[Math.round((+g[k]||0)/n*100),ENC[k],ENN[k]]).filter(p=>p[0]>0);
+function enMixH(E){const g=(E&&E.g)||{},n=enGWh(g);if(!(n>0))return`<p class="m en-no-gen">No electricity generation is recorded for the measured period.</p>`;const shares=enShares(g),parts=ENS.map((k,i)=>[shares[i],ENC[k],ENN[k]]).filter(p=>p[0]>0);
  return typeof donutH==="function"&&parts.length?'<div class="gv-row gv-mix">'+donutH(parts,{center:Math.round(n),sub:"TWh a year",title:"Electricity generation by source"}).replace(/<b>(\d+)<\/b>/g,"<b>$1%</b>")+'</div>':""}
-function enBrief(s){const E=s.en,g=E.g||{},n=enGWh(g),cl_=enPct(g,["coal"]),gs_=enPct(g,["gas"]),nu=enPct(g,["nuc"]),rn=enPct(g,["win","sol"]),hy=enPct(g,["hyd"]),pj=E.pj.filter(j=>j.st!="dead"),bits=[];
+function enBrief(s){const E=s.en,g=E.g||{},n=enGWh(g),sh=enShares(g),shOf=ks=>ks.reduce((a,k)=>a+sh[ENS.indexOf(k)],0),cl_=shOf(["coal"]),gs_=shOf(["gas"]),nu=shOf(["nuc"]),rn=shOf(["win","sol"]),hy=shOf(["hyd"]),pj=(E.pj||[]).filter(j=>j&&j.st!="dead"),bits=[];
  const mixT=[["Coal",cl_],["gas",gs_],["nuclear",nu],["wind and solar",rn],["hydro",hy]].filter(x=>x[1]>0).map(x=>`${x[0]} ${x[1]}%`).join(", ").replace(/^./,c=>c.toUpperCase());
- bits.push(`${sn(s.id)} generates ${Math.round(n)} TWh a year. ${mixT}. Households pay ${f1(E.p)}¢ per kWh ($${Math.round(E.bill).toLocaleString("en-US")} a year).`);
- bits.push(E.rm<.04?`Spare peak capacity is only ${Math.round(E.rm*100)}%: heat waves now mean blackouts.`:E.rm<.12?`Spare peak capacity is ${Math.round(E.rm*100)}%, below the 15–20% planners want; a hot summer or a plant outage could cause shortages.`:`Spare peak capacity is ${Math.round(E.rm*100)}%.`);
- if(pj.length)bits.push(`\n${pj.length} project${pj.length>1?"s are":" is"} in the pipeline (${pj.map(j=>`${ENN[j.src].toLowerCase()} ${f1(j.gw)} GW`).join(", ")}). New plants take years, so nothing in the pipeline changes today’s bills.`);else bits.push("\nNothing is being built. Retirements will eat into spare capacity unless a plant is permitted soon.");
- if(E.rc)bits.push(`\n${E.ut} has asked the commission for a ${f1(E.rc.ask)}¢ increase; a decision is due within two quarters.`);return bits.join(" ").replace(/ \n/g,"\n")}
-function enWhy(s){const E=s.en,P=E.P||enBlank(),o=[];if(P.ct||E.lam)o.push(`carbon costs add ${f1((P.ct+E.lam)*(E.co2||0)/Math.max(1,E.D||1)/10)}¢`);if(P.std?.kind==="coal")o.push(E.c.coal===0?`the ${P.std.yr} coal phaseout is complete`:`the coal phaseout is due by the end of ${P.std.yr}, with ${f2(E.c.coal)} GW of coal capacity remaining`);if(P.rps)o.push(`the clean-electricity standard is ${E.rsf>.05?"falling short":"on track"}`);if(E.cur>.5)o.push(`${f1(E.cur)} TWh of wind and solar had to be wasted because the grid could not carry it`);if(E.imp>.3)o.push(`${f1(E.imp)} TWh was imported at peak prices`);
+ bits.push(`${sn(s.id)} generates ${Math.round(n)} TWh a year.${mixT?` ${mixT}.`:""} Households pay ${f1(E.p)}¢ per kWh ($${Math.round(E.bill).toLocaleString("en-US")} a year).`);
+ const rmPct=Math.round(enNum(E.rm)*100),imp=enNum(E.imp),ue=Math.max(0,enNum(E.ue));
+ bits.push(rmPct<0?`Spare peak capacity is ${rmPct}%: the grid is short of capacity at peak even after importing power.`:rmPct===0?`Spare peak capacity is 0%: there is no spare margin at peak.`:E.rm<.04?`Spare peak capacity is only ${rmPct}%: heat waves now mean blackouts.`:E.rm<.12?`Spare peak capacity is ${rmPct}%, below the 15–20% planners want; a hot summer or a plant outage could cause shortages.`:`Spare peak capacity is ${rmPct}%.`);
+ const shortage=[];
+ if(imp>.05)shortage.push(`Imports supplied ${f1(imp)} TWh to help cover demand`);
+ if(ue>.001)shortage.push(`unserved demand was ${f1(ue*100)}% of the total`);
+ if(shortage.length)bits.push(shortage.join("; ").replace(/^./,c=>c.toUpperCase())+".");
+ if(pj.length)bits.push(`\n${pj.length} project${pj.length>1?"s are":" is"} in the pipeline (${pj.map(j=>`${(ENN[j.src]||j.src||"power").toLowerCase()} ${f1(enNum(j.gw))} GW`).join(", ")}). New plants take years, so nothing in the pipeline changes today’s bills.`);else bits.push("\nNothing is being built. Retirements will eat into spare capacity unless a plant is permitted soon.");
+ if(E.rc&&Number.isFinite(+E.rc.ask))bits.push(`\n${E.ut||"The utility"} has asked the commission for a ${f1(+E.rc.ask)}¢ increase; ${enRateDue(E)}.`);
+ const r=Array.isArray(E.rl)?E.rl.find(x=>x&&Number.isFinite(+x.ask)&&+x.ask>0&&Number.isFinite(+x.got)):null;
+ if(r)bits.push(`\nThe latest rate decision${Number.isFinite(+r.q)?` (${qlab(+r.q)})`:""} approved ${Math.round(cl(+r.got/+r.ask,0,1)*100)}% of the ${f2(+r.ask)}¢ request, granting ${enSigned(+r.got)}¢ per kWh.`);
+ return bits.join(" ").replace(/ \n/g,"\n")}
+function enWhy(s){const E=s.en,P=E.P||enBlank(),o=[];if(P.ct||E.lam)o.push(`carbon costs add ${f1((P.ct+E.lam)*(E.co2||0)/Math.max(1,E.D||1)/10)}¢`);if(P.std?.kind==="coal")o.push(E.c.coal===0?`the ${P.std.yr} coal phaseout is complete`:`the coal phaseout is due by the end of ${P.std.yr}, with ${f2(E.c.coal)} GW of coal capacity remaining`);if(P.rps)o.push(`the clean-electricity standard is ${E.rsf>.05?"falling short":"on track"}`);if(E.cur>.5)o.push(`${f1(E.cur)} TWh of wind and solar had to be wasted because the grid could not carry it`);if(E.imp>.3)o.push(`${f1(E.imp)} TWh was imported at peak prices`);if(E.ue>.001)o.push(`${f1(E.ue*100)}% of demand went unserved`);
  return o.length?`What is moving it: ${o.join("; ")}.`:`Fuel is the main swing: gas is $${f1(enFuelSnapshot().g)} and coal $${f1(enFuelSnapshot().c)} per million BTU.`}
+const enSigned=(v,d=2)=>(v>0?"+":"")+(typeof f2==="function"?f2(v):Number(v).toFixed(d)),
+ enRateDue=E=>{const rc=E&&E.rc;if(!rc)return"";if(rc.hold)return "the commission has put the case on hold";const elapsed=Number.isFinite(+rc.q)?Math.max(0,(G.n.q||0)-+rc.q):0,left=2-elapsed;return left<=0?"the commission is due to decide this quarter":left===1?"the commission is due to decide next quarter":"the commission is due to decide within two quarters"};
 const EN_TPL_STATE_ONLY=new Set([3,7]),EN_TPL_DATED=new Set([0,5]);
-function enDraftCh(){const opts=introOpts();return opts.includes(ICH)?ICH:opts[0]||"SH"}
+function enDraftCh(){const opts=introOpts();if(opts.length)return opts.includes(ICH)?ICH:opts[0];if(ICH==="USH"||ICH==="SH")return ICH;return "SH"}
 function enTemplateTarget(s,fed){
  const ks=["win","sol","hyd","nuc"],grids=Object.values(G.S);
- if(fed){if(!grids.every(x=>x.en?.g))return 50;const all=grids.map(x=>x.en.g),total=all.reduce((a,g)=>a+enGWh(g),0),clean=all.reduce((a,g)=>a+ks.reduce((z,k)=>z+(g[k]||0),0),0);return total>0?Math.min(100,Math.round(clean/total*100)+25):50}
- return Math.min(100,enPct(s.en.g,ks)+25)
+ if(fed){if(!grids.every(x=>x&&x.en&&x.en.g))return 50;const all=grids.map(x=>x.en.g),total=all.reduce((a,g)=>a+enGWh(g),0),clean=all.reduce((a,g)=>a+ks.reduce((z,k)=>z+Math.max(0,enNum(g[k])),0),0);return total>0?Math.min(100,Math.round(clean/total*100)+25):50}
+ return Math.min(100,enPct(s.en&&s.en.g,ks)+25)
 }
-const enTpl=s=>{s=enPreviewGrid(s);const E=s.en,pop=s.pop,gm=Math.max(.5,Math.min(2,Math.round(pop*.1*10)/10)),year=enYr(),standard=Math.min(2060,year+15),coal=Math.min(2060,year+9),fed=FEDQ(enDraftCh()),target=enTemplateTarget(s,fed);return[
+const enTpl=(s,ch=enDraftCh())=>{s=enPreviewGrid(s);const E=s.en,pop=s.pop,gm=Math.max(.5,Math.min(2,Math.round(pop*.1*10)/10)),year=enYr(),standard=Math.min(2060,year+15),coal=Math.min(2060,year+9),fed=FEDQ(ch),target=enTemplateTarget(s,fed);return[
  ["Clean-electricity standard","Clean Energy Standard Act",`Require ${target} percent clean electricity by ${standard}.`,"Utilities must build or buy clean power. Credits make developers build wind and solar within a couple of years, but they do not provide firm power on a calm winter evening: watch the reserve margin."],
  ["Carbon price on power","Carbon Pricing Act","Impose a carbon tax of $30 per ton on power plants.","Coal gets expensive first, gas next. Bills rise, revenue comes in, and the state loses coal jobs; whether the lights stay on depends on what replaces the coal."],
  ["Production credits for wind and solar","Renewable Production Credit Act","Provide a production credit of $15 per megawatt-hour for wind and solar power.","Cheaper than a mandate and quicker to act on, but it costs the budget every year the plants run."],
@@ -44,10 +61,14 @@ function enTemplateBlock(i,ch=enDraftCh()){
  if(EN_TPL_DATED.has(i)&&enYr()>=2060)return "No future target year in the supported range";
  return ""
 }
+function enConfirm(msg){
+ if(typeof window==="undefined"||typeof window.confirm!=="function")return false;
+ try{return window.confirm(msg)===true}catch(e){return false}
+}
 function eDraft(i){
- const ch=enDraftCh(),t=enTpl(G.S[G.home])[i];if(!t||enTemplateBlock(i,ch))return;
- const changed=dfTitle()||String(TXT||"").trim()&&TXT!==DFTXT;
- if(changed&&!window.confirm("Replace the draft currently on your desk? Save it first if you want to keep it."))return;
+ const ch=enDraftCh(),t=enTpl(G.S[G.home],ch)[i];if(!t||enTemplateBlock(i,ch))return;
+ const changed=!!(dfTitle()||String(TXT||"").trim()&&TXT!==DFTXT);
+ if(changed&&!enConfirm("Replace the draft currently on your desk? Save it first if you want to keep it."))return;
  TTL=t[1];TTLX=0;TXT=t[2];DFID=0;DR=null;DRC=0;ICH=ch;tab="Draft";PRO=null;render()
 }
 function enPeopleH(s){const E=s.en,A=E.act||{},row=(r,id,t)=>{const m=id!=null&&who(id);if(!m)return"";return`<div class="n"><b>${esc(m.nm)}</b> <small class="m">${esc(t)}</small><br><small class="m">${esc(r)}</small></div>`};
@@ -59,10 +80,13 @@ function vEnergy(s0){let s=G.S[G.home],E=s.en,base="";
  if(!E){s=enPreviewGrid(s);E=s.en;base=`<div class="c"><h3>${ic("bolt",14)} Opening grid report</h3><p class="m">This is the system you inherit in ${sn(G.home)}: the plants that exist today and how they serve the state. Quarterly measurements of prices, emissions and reliability begin when the first quarter closes.</p></div>`}
 
  const T=[["st","Your grid"],["map","The nation"],["law","Policy"]];
- return `<section class="economic-report institutional-report" aria-label="Energy report">${reportMastH("Grid operations",sn(G.home)+" · "+(ENSUB==="map"?"national comparison":ENSUB==="law"?"policy agenda":"electricity system"))}`+base+`<div class="subnav">${T.map(t=>`<button class="${t[0]==ENSUB?"on":""}" aria-pressed="${t[0]===ENSUB}" onclick="ENSUB='${t[0]}';render()">${t[1]}</button>`).join("")}</div>`+(ENSUB=="map"?(base?`<div class="c"><p class="m">The national comparison fills in after the first quarter, when every state’s grid has been measured. Until then only your own state’s inherited grid is shown (see Your grid).</p></div>`:enMapH()):ENSUB=="law"?enLawH(s):enMine(s,E))+"</section>"}
-function enMine(s,E){const g=E.g||{},H=(E.h||[]).slice(-60),qs=H.map((x,i)=>qlab(G.n.q-H.length+1+i)),cap=ENS.map(k=>[k,E.c[k]]).filter(x=>x[1]>.005),pj=E.pj.filter(j=>j.st!="dead");
+ return `<section class="economic-report institutional-report" aria-label="Energy report">${reportMastH("Grid operations",sn(G.home)+" · "+(ENSUB==="map"?"national comparison":ENSUB==="law"?"policy agenda":"electricity system"))}`+base+`<div class="subnav" role="group" aria-label="Energy report sections">${T.map(t=>`<button class="${t[0]==ENSUB?"on":""}" aria-label="${t[1]}" aria-pressed="${t[0]===ENSUB}" onclick="ENSUB='${t[0]}';render()">${t[1]}</button>`).join("")}</div>`+(ENSUB=="map"?(base?`<div class="c"><p class="m">The national comparison fills in after the first quarter, when every state’s grid has been measured. Until then only your own state’s inherited grid is shown (see Your grid).</p></div>`:enMapH()):ENSUB=="law"?enLawH(s):enMine(s,E))+"</section>"}
+function enMine(s,E){const g=E.g||{},H=(E.h||[]).slice(-60),qs=H.map((x,i)=>qlab(G.n.q-H.length+1+i)),cap=ENS.map(k=>[k,enNum(E.c&&E.c[k])]).filter(x=>x[1]>.005),pj=(E.pj||[]).filter(j=>j&&j.st!="dead");
+ const rmPct=Math.round(enNum(E.rm)*100),imp=enNum(E.imp),ue=Math.max(0,enNum(E.ue)),extra=[];
+ if(ue>.001)extra.push(`${f1(ue*100)}% unserved`);
+ if(imp>.3)extra.push(`imports ${f1(imp)} TWh`);
  const kp=[kpi("Electricity price",f1(E.p)+"¢","per kWh · bill $"+Math.round(E.bill).toLocaleString("en-US")+"/yr",E.p>E.p0*1.12?"bad":""),
-  kpi("Spare capacity",Math.round(E.rm*100)+"%","at the summer peak",E.rm<.08?"bad":""),
+  kpi("Spare capacity",rmPct+"%","at the summer peak"+(extra.length?" · "+extra.join(" · "):""),E.rm<.08||ue>.001?"bad":""),
   kpi("Clean power",enPct(g,["win","sol","hyd","nuc"])+"%","of generation"),
   kpi("Emissions",f1(E.co2)+" Mt","CO₂ a year",E.co2>(E.co20||0)*1.1?"bad":""),
   kpi("Outages",Math.round(E.H)+" min","per customer a year",E.H>E.H0*1.8?"bad":""),
@@ -74,17 +98,17 @@ function enMine(s,E){const g=E.g||{},H=(E.h||[]).slice(-60),qs=H.map((x,i)=>qlab
  <div class="c"><h3>${ic("chart",14)} Where the power comes from</h3>${enStack(E)}</div>
  <div class="c"><h3>${ic("chart",14)} Price, reserve and emissions</h3>${reportSeriesH([{label:"Retail price",unit:"¢/kWh",color:EC[0],values:H.map(x=>x[6])},{label:"Spare capacity",unit:"% of peak",color:EC[1],values:H.map(x=>x[7])},{label:"Carbon emissions",unit:"million tons",color:EC[2],values:H.map(x=>x[8])}],qs)}
   <p class="m">Prices move with fuel quickly and with building costs slowly: a rate case lets the utility pass its capital and operating costs to customers a few quarters after it spends them.</p></div>
- <div class="c"><h3>${ic("office",14)} Power plants</h3><table class="tb"><thead><tr><th>Source</th><th>Capacity</th><th>Share of output</th><th>Running</th></tr></thead><tbody>${cap.map(([k,v])=>`<tr><td>${enPrivP(ENC[k])}${ENN[k]}</td><td>${f1(v)} GW</td><td>${enPct(g,[k])}%</td><td>${Math.round(100*(g[k]||0)/Math.max(.01,v*8.76))}% of the year</td></tr>`).join("")}</tbody></table>
+ <div class="c"><h3>${ic("office",14)} Power plants</h3><table class="tb"><thead><tr><th>Source</th><th>Capacity</th><th>Share of output</th><th>Running</th></tr></thead><tbody>${cap.map(([k,v])=>`<tr><td>${enPrivP(ENC[k])}${ENN[k]}</td><td>${f1(v)} GW</td><td>${enPct(g,[k])}%</td><td>${Math.round(100*Math.max(0,enNum(g[k]))/Math.max(.01,v*8.76))}% of the year</td></tr>`).join("")}</tbody></table>
   <p class="m" style="margin-top:6px">${enJobs(E).toLocaleString("en-US")} people work in generation here. Wind and solar contribute only a fraction of their size when demand peaks; coal, gas and nuclear are mostly available on demand.</p></div>
  </div><div>
- <div class="c"><h3>${ic("laws",14)} Projects in the pipeline</h3>${en107On()?en107Pipe(E):pj.length?pj.map(j=>`<div class="n"><b>${esc(j.nm)}</b> <small class="m">${f1(j.gw)} GW ${ENN[j.src].toLowerCase()} · ${enOwn[j.own]||""}</small><br><small class="m">${j.st=="permit"?`In permitting: about ${yrN(Math.max(1,Math.round(j.tp/4*10)/10))} left${j.lit>0?`; in court (environmental lawsuit)`:j.opp>.5?`; strong local opposition`:""}`:`Under construction: ${yrN(Math.round(Math.max(1,j.tb)/4*10)/10)} to go, $${Math.round(j.cost).toLocaleString("en-US")} million${j.ov>.1?` (${Math.round(j.ov*100)}% over budget)`:""}`}</small>${j.why?`<br><small class="m">${esc(j.why)}</small>`:""}</div>`).join(""):`<p class="m">Nothing is permitted or under construction.</p>`}
+ <div class="c"><h3>${ic("laws",14)} Projects in the pipeline</h3>${en107On()?en107Pipe(E,s):enLegacyPipeH(pj,s,E)}
   <p class="m" style="margin-top:6px">Wind and solar take one to two years; gas two to three; nuclear most of a decade. Cost, delay and opposition vary by plant.</p></div>
  <div class="c"><h3>${ic("people",14)} Who runs the grid</h3>${enPeopleH(s)||`<p class="m">The utility’s chief executive, the rate regulator, the consumer advocate and the environmental group are named when the first quarter closes. Until then, the grid runs on its starting rules.</p>`}</div>
  <div class="c"><h3>${ic("gavel",14)} Energy policy record</h3>${acts.length?acts.map(a=>`<div class="n"><b>${esc(a[0])}</b><br><small class="m">${esc(PROV[a[1].p.t].desc(a[1].p,s))}${a[1].fed?" · federal":""}${a[1].st=="pending"?" · starts later":a[1].st=="enj"?" · blocked by a court":""}</small></div>`).join(""):`<p class="m">None. ${fed?"Federal laws still apply.":"The grid runs on its starting rules."}</p>`}
   <p class="m" style="margin-top:8px">Retail rates, siting and utilities are state matters; the federal government can tax, subsidize, set emissions rules and license reactors, but cannot authorize a plant or set your rates.</p></div>
- ${E.rl&&E.rl.length?`<div class="c"><h3>${ic("coin",14)} Rate cases</h3>${E.rl.map(r=>`<div class="n"><small class="m">${esc(qlab(r.q))}</small> asked +${f2(r.ask)}¢, granted +${f2(r.got)}¢</div>`).join("")}</div>`:""}
+ ${enRateCardH(E)}
  </div></div>`}
-const ENM={clean:["Clean power share",s=>enPct(s.en.g,["win","sol","hyd","nuc"]),"%","#4ea36a"],coal:["Coal share",s=>enPct(s.en.g,["coal"]),"%","#7d756a"],price:["Electricity price",s=>s.en.p,"¢/kWh","#d9a441"],rm:["Spare capacity",s=>Math.round(s.en.rm*100),"%","#5b9ad9"],co2:["CO₂ per person",s=>s.en.co2/s.pop,"t","#b55a5a"]};
+const ENM={clean:["Clean power share",s=>enPct(s&&s.en&&s.en.g,["win","sol","hyd","nuc"]),"%","#4ea36a"],coal:["Coal share",s=>enPct(s&&s.en&&s.en.g,["coal"]),"%","#7d756a"],price:["Electricity price",s=>Number.isFinite(+(s&&s.en&&s.en.p))?+s.en.p:NaN,"¢/kWh","#d9a441"],rm:["Spare capacity",s=>Number.isFinite(+(s&&s.en&&s.en.rm))?Math.round(+s.en.rm*100):NaN,"%","#5b9ad9"],co2:["CO₂ per person",s=>s&&s.en&&Number.isFinite(+s.en.co2)&&+s.pop>0?+s.en.co2/+s.pop:NaN,"t","#b55a5a"]};
 /* CH107: energy comparison display only; no simulation or save mutations. */
 const en107On=()=>document.documentElement.dataset.ch107==="1";
 const en107Rows=[
@@ -98,7 +122,15 @@ const en107Rows=[
 const en107Num=(n,d)=>Number.isFinite(n)?n.toFixed(d):"—";
 const en107Delta=(n,d)=>Number.isFinite(n)?(Math.abs(n)<.5*10**-d?en107Num(0,d):(n>0?"+":"")+en107Num(n,d)):"—";
 const en107Dur=q=>q===1?"1 quarter":q+" quarters";
-function en107Metric(k){if(!Object.hasOwn(ENM,k))return;ENMET=k;render();document.querySelector('[data-en107-metric="'+k+'"]')?.focus()}
+function en107Metric(k){
+ if(!Object.hasOwn(ENM,k))return;
+ ENMET=k;
+ // The metric only redraws the national comparison card; skip rebuilding the shell and the rest of the report.
+ const root=typeof document!=="undefined"?document.querySelector('main.view[data-screen="Energy"] .c107-energy'):null;
+ if(en107On()&&root&&root.parentNode&&tab==="Energy"&&ENSUB==="map"&&!(typeof SB!=="undefined"&&SB.enabled&&SB.busy))root.outerHTML=en107Map();
+ else render();
+ document.querySelector('[data-en107-metric="'+k+'"]')?.focus()
+}
 function en107Pick(id,control="map"){
  if(!G.S[id]?.en)return;ENSEL=id;render();
  document.querySelector(control==="select"?"#en107-state":'.c107-map path[data-id="'+id+'"]')?.focus()
@@ -119,30 +151,70 @@ function en107Map(){
  ${usMap({fill,sel,home:G.home,click:"en107Pick",tip:id=>G.S[id]?.en?`${sn(id)}: ${n(m[1](G.S[id]))}`:`${id}: no measured grid`})}
  <div class="c107-legend"><span>Low · ${n(lo)}</span><i style="background:linear-gradient(90deg,${mix(lo===hi?.6:.2)},${mix(lo===hi?.6:1)})"></i><span>High · ${n(hi)}</span></div><p class="m">${lo===hi?"All measured states have the same value.":"Dark colors indicate lower values; brighter colors indicate higher values."} Unmeasured areas are not included.</p></section>
  <section class="c c107-record" aria-label="Selected state grid"><div class="c107-head"><h3>${esc(sn(sel))}</h3><span>${sel===G.home?"Home grid":esc(sn(G.home))+" comparison"}</span></div>
- <p class="c107-utility">${esc(E.ut)} · ${cnt(E.pj.filter(j=>j.st!=="dead").length,"project")} in the pipeline</p>
+ <p class="c107-utility">${esc(E.ut)} · ${cnt((E.pj||[]).filter(j=>j&&j.st!=="dead").length,"project")} in the pipeline</p>
  <table class="c107-table"><thead><tr><th scope="col">Measure</th><th scope="col">Selected</th><th scope="col">Home</th><th scope="col">Difference</th></tr></thead><tbody>${rows}</tbody></table>
  <p class="m">Difference = selected minus home, using unrounded values. Percentage differences are percentage points. Higher values are not always better.</p>
  <h3>Generation history</h3>${enStack(E)}</section></div></div>`;
 }
-function en107Pipe(E){
- const pj=(E.pj||[]).filter(j=>j.st==="permit"||j.st==="build");
+function enProjInfo(j,E,s){
+ const num=v=>Number.isFinite(+v)?Math.max(0,+v):0;
+ if(j.st==="permit"){const permit=num(j.tp),delay=num(j.lit),build=num(j.tb0!=null?j.tb0:j.tb);return{permit,delay,build,total:permit+delay+build,stalled:false}}
+ const build=num(j.tb),cost=num(j.cost),tb0=Math.max(1,num(j.tb0));
+ const stalled=j.own==="pub"?!!(s&&Number.isFinite(+s.res)&&Number.isFinite(+s.pop)&&+s.res*+s.pop<cost/tb0):(!!E&&Number.isFinite(+E.cr)&&+E.cr<=.55);
+ return{permit:0,delay:0,build,total:build,stalled};
+}
+function enLegacySpan(q){q=Math.max(0,+q||0);if(q===0)return "0 quarters";if(q<4)return `${q} quarter${q===1?"":"s"}`;const y=Math.round(q/4*10)/10;return `${y} year${y===1?"":"s"}`}
+function enLegacyPipeH(pj,s,E){
+ if(!pj.length)return `<p class="m">Nothing is permitted or under construction.</p>`;
+ return pj.map(j=>{const i=enProjInfo(j,E,s),src=ENN[j.src]||j.src||"power",own=enOwn[j.own]||"";let status;
+  if(j.st==="permit"){
+   status=`In permitting: ${i.permit>0?`about ${enLegacySpan(i.permit)} left`:"decision due"}${i.delay>0?`; ${enLegacySpan(i.delay)} in court (environmental lawsuit)`:(j.opp>.5?"; strong local opposition":"")}${i.build>0?`; about ${enLegacySpan(i.build)} construction after approval`:""}`;
+  }else{
+   status=`${i.stalled?"Construction stalled":"Under construction"}: ${i.build>0?`about ${enLegacySpan(i.build)} to go`:"completion due"}, $${Math.round(+j.cost||0).toLocaleString("en-US")} million${j.ov>.1?` (${Math.round(+j.ov*100)}% over budget)`:""}${i.stalled?(j.own==="pub"?"; the state reserve is too thin":"; the utility lacks financing to continue"):""}`;
+  }
+  return `<div class="n en-proj${i.stalled?" is-stalled":""}"><b>${esc(j.nm||"Project")}</b> <small class="m">${f1(+j.gw||0)} GW ${esc(String(src).toLowerCase())} · ${esc(own)}</small><br><small class="m">${esc(status)}</small>${j.why?`<br><small class="m">${esc(j.why)}</small>`:""}</div>`;
+ }).join("");
+}
+function enRateCardH(E){
+ if(!E)return "";
+ const rc=E.rc&&Number.isFinite(+E.rc.ask)?E.rc:null,hist=Array.isArray(E.rl)?E.rl.filter(r=>r&&Number.isFinite(+r.ask)&&+r.ask>0&&Number.isFinite(+r.got)).slice(0,8):[];
+ if(!rc&&!hist.length)return "";
+ const rows=[];
+ if(rc)rows.push(`<div class="n en-rate-pending"><b>Pending rate case</b> <small class="m">asked +${f2(+rc.ask)}¢ · ${esc(enRateDue(E))}</small></div>`);
+ for(const r of hist){const ask=+r.ask,got=+r.got,share=Math.round(cl(got/ask,0,1)*100);rows.push(`<div class="n"><small class="m">${esc(Number.isFinite(+r.q)?qlab(+r.q):"Decided")}</small> asked +${f2(ask)}¢ → approved ${share}% · granted ${enSigned(got)}¢</div>`);}
+ return `<div class="c en-rate-card"><h3>${ic("coin",14)} Rate cases</h3>${rows.join("")}</div>`;
+}
+function en107Pipe(E,s){
+ const pj=((E&&E.pj)||[]).filter(j=>j&&(j.st==="permit"||j.st==="build"));
  if(!pj.length)return '<p class="m">Nothing is permitted or under construction.</p>';
- const parts=j=>[j.st==="permit"?Math.max(0,j.tp):0,Math.max(0,j.st==="permit"?(j.tb0||j.tb||0):j.tb)];
- const max=Math.max(1,...pj.map(j=>parts(j).reduce((a,b)=>a+b,0)));
- return `<div class="c107-pipe"><div class="c107-pipe-scale"><span>Now</span><span>${en107Dur(max)} remaining</span></div>${pj.map(j=>{const [p,b]=parts(j),status=j.st==="permit"?"Permitting":"Construction";return `<article class="c107-project"><div class="c107-project-top"><b>${esc(j.nm)}</b><span>${f1(j.gw)} GW · ${usdMs(j.cost)}</span></div><div class="c107-pipebar" aria-hidden="true"><i class="permit" style="width:${p/max*100}%"></i><i class="build" style="width:${b/max*100}%;background:${ENC[j.src]}"></i></div><p>${status} · ${en107Dur(j.st==="permit"?p:b)} left${p?" + "+en107Dur(b)+" construction":""}${j.lit>0?" · Court delay: "+en107Dur(j.lit):""}${j.ov>.1?" · "+Math.round(j.ov*100)+"% over budget":""}</p></article>`}).join("")}<p class="m">Hatched: permits. Solid: construction. Remaining estimates exclude additional future delays.</p></div>`;
+ const rows=pj.map(j=>({j,i:enProjInfo(j,E,s)})),max=Math.max(0,...rows.map(r=>r.i.total));
+ return `<div class="c107-pipe"><div class="c107-pipe-scale"><span>Now</span><span>${en107Dur(max)} remaining</span></div>${rows.map(({j,i})=>{
+  const status=j.st==="permit"?"Permitting":i.stalled?"Construction stalled":"Construction",eta=[];
+  if(j.st==="permit"){
+   eta.push(`${i.permit>0?en107Dur(i.permit)+" permit time left":"permit decision due"}`);
+   if(i.delay>0)eta.push(`${en107Dur(i.delay)} court delay`);
+   if(i.build>0)eta.push(`${en107Dur(i.build)} construction after approval`);
+  }else{
+   eta.push(`${en107Dur(i.build)} construction left`);
+   if(i.stalled)eta.push(j.own==="pub"?"state reserve is too thin":"utility lacks financing to continue");
+  }
+  const bar=i.total>0?[i.permit?`<i class="permit" style="width:${i.permit/max*100}%"></i>`:"",i.delay?`<i class="delay" style="width:${i.delay/max*100}%"></i>`:"",i.build?`<i class="build${i.stalled?" stalled":""}" style="width:${i.build/max*100}%;background:${ENC[j.src]||"#63788e"}"></i>`:""].join(""):"";
+  return `<article class="c107-project${i.stalled?" is-stalled":""}"><div class="c107-project-top"><b>${esc(j.nm||"Project")}</b><span>${f1(+j.gw||0)} GW · ${usdMs(+j.cost||0)}</span></div><div class="c107-pipebar" aria-hidden="true">${bar}</div><p>${status} · ${eta.join(" · ")}${j.ov>.1?` · ${Math.round(+j.ov*100)}% over budget`:""}</p></article>`;
+ }).join("")}<p class="m">Hatched: permits. Delayed: court review. Solid: construction. Remaining estimates exclude additional future delays.</p></div>`;
 }
 
-function enMapH(){if(en107On())return en107Map();const m=ENM[ENMET],ids=Object.keys(G.S).filter(id=>G.S[id].en),vals=ids.map(id=>m[1](G.S[id])),lo=Math.min(...vals),hi=Math.max(...vals),sel=ENSEL&&G.S[ENSEL]&&G.S[ENSEL].en?ENSEL:G.home;
+function enMapH(){if(en107On())return en107Map();const m=ENM[ENMET],ids=Object.keys(G.S).filter(id=>G.S[id]&&G.S[id].en);if(!ids.length)return '<p class="m">No measured grids yet.</p>';const vals=ids.map(id=>m[1](G.S[id])).filter(Number.isFinite),lo=Math.min(...vals),hi=Math.max(...vals),sel=ids.includes(ENSEL)?ENSEL:ids.includes(G.home)?G.home:ids[0];
  const mix=(a,b,t)=>{const A=a.match(/\w\w/g).map(x=>parseInt(x,16)),B=b.match(/\w\w/g).map(x=>parseInt(x,16));return"#"+A.map((x,i)=>Math.round(x+(B[i]-x)*t).toString(16).padStart(2,"0")).join("")},
-  fill=id=>{const s=G.S[id];if(!s||!s.en)return"var(--un)";const t=(m[1](s)-lo)/Math.max(1e-9,hi-lo);return mix("232c3a",m[3].slice(1),.2+.8*t)},S=G.S[sel],E=S.en,g=E.g;
+  fill=id=>{const s=G.S[id];if(!s||!s.en)return"var(--un)";const v=m[1](s);if(!Number.isFinite(v))return"var(--un)";const t=(v-lo)/Math.max(1e-9,hi-lo);return mix("232c3a",m[3].slice(1),.2+.8*t)},S=G.S[sel],E=S.en,g=E.g;
  return`<div class="subnav">${Object.keys(ENM).map(k=>`<button class="${k==ENMET?"on":""}" onclick="ENMET='${k}';render()">${ENM[k][0]}</button>`).join("")}</div><div class="cols"><div class="c"><h3>${ic("map",14)} ${ENM[ENMET][0]} by state</h3>
  ${usMap({fill,sel,home:G.home,click:"enPick",tip:id=>G.S[id]&&G.S[id].en?`${sn(id)}: ${f1(m[1](G.S[id]))}${m[2]}`:sn(id)})}<p class="m">Lightest ${f1(lo)}${m[2]}, brightest ${f1(hi)}${m[2]}. Click a state. The same laws behave differently here because each state starts with a different mix of coal, gas, nuclear, hydro, wind and sun, and regulators with different habits.</p></div>
  <div class="c"><h3>${ic("flag",14)} ${esc(sn(sel))}${sel==G.home?" (your state)":""}</h3><div class="kpis">${kpi("Price",f1(E.p)+"¢","per kWh")+kpi("Spare capacity",Math.round(E.rm*100)+"%","at peak",E.rm<.08?"bad":"")+kpi("Coal",enPct(g,["coal"])+"%","of power")+kpi("Clean",enPct(g,["win","sol","hyd","nuc"])+"%","of power")}</div>
- ${enStack(E)}<p class="m">${esc(E.ut)} serves ${sn(sel)}. ${cnt(E.pj.filter(j=>j.st!="dead").length,"project")} in the pipeline. </p>
+ ${enStack(E)}<p class="m">${esc(E.ut)} serves ${sn(sel)}. ${cnt((E.pj||[]).filter(j=>j&&j.st!="dead").length,"project")} in the pipeline. </p>
  ${(G.al&&G.al.lb&&G.al.lb[sel]||[]).filter(e=>e.a=="env"&&e.st=="active").slice(0,3).map(e=>`<div class="n"><b>${esc(e.t)}</b> <small class="m">${esc(e.x||"")}</small></div>`).join("")}</div></div>`}
 function enPick(id){ENSEL=id;render()}
-function enLawH(s){const T=enTpl(s),ch=enDraftCh(),fed=FEDQ(ch),available=T.filter((_,i)=>!enTemplateBlock(i,ch)).length;
- return `<section class="c energy-policy-desk"><header><div><h3>Energy legislation</h3><p class="m">${fed?"Federal":"State"} drafting jurisdiction · ${introOpts().length?"filing chamber available":"analysis only; no filing authority"}.</p></div><b>${available} / ${T.length} available</b></header>
+function enLawH(s){const ch=enDraftCh(),T=enTpl(s,ch),fed=FEDQ(ch),office=introOpts().length>0,available=T.filter((_,i)=>!enTemplateBlock(i,ch)).length;
+ const scope=office?`${available} of ${T.length} available to file in ${CHN[ch]||ch}`:`${available} of ${T.length} open as practice drafts; nothing can be filed without a lawmaking office`;
+ return `<section class="c energy-policy-desk"><header><div><h3>Energy legislation</h3><p class="m">${fed?"Federal":"State"} drafting jurisdiction · ${office?`filing in ${CHN[ch]||ch} available`:"practice only; no filing authority"}.</p></div><b>${scope}</b></header>
  <div class="energy-policy-grid">${T.map((t,i)=>{const blocked=enTemplateBlock(i,ch);return `<article class="energy-policy-card"><div class="energy-policy-card-head"><h4>${esc(t[0])}</h4><small>${EN_TPL_STATE_ONLY.has(i)?"State only":"State or federal"}</small></div><p class="energy-policy-text">${esc(t[2])}</p><p>${esc(t[3])}</p><button type="button" class="s" onclick="eDraft(${i})" ${blocked?"disabled":""}>${blocked?esc(blocked):"Open draft"}</button></article>`}).join("")}</div></section>`
 }
 // ================================================================== stories

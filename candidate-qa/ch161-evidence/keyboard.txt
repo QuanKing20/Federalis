@@ -1,0 +1,69 @@
+{
+  "route": {
+    "main": "Energy",
+    "sidebarOn": true,
+    "group": "Energy report sections",
+    "tabs": [
+      {
+        "text": "Your grid",
+        "aria": "Your grid"
+      },
+      {
+        "text": "The nation",
+        "aria": "The nation"
+      },
+      {
+        "text": "Policy",
+        "aria": "Policy"
+      }
+    ]
+  },
+  "tabToNation": {
+    "text": "The nation",
+    "outline": "solid",
+    "outlineWidth": "3px",
+    "outlineColor": "rgb(244, 205, 133)"
+  },
+  "enterNation": {
+    "sub": "map",
+    "active": "The nation"
+  },
+  "tabToMetric": {
+    "key": "coal",
+    "outline": "solid",
+    "outlineWidth": "3px"
+  },
+  "enterMetric": {
+    "key": "coal",
+    "pressed": "true",
+    "heading": "Coal share by state",
+    "outline": "solid",
+    "outlineWidth": "3px",
+    "bad": false
+  },
+  "selectFocus": {
+    "id": "en107-state",
+    "outline": "solid",
+    "outlineWidth": "3px"
+  },
+  "mapFocus": {
+    "tag": "path",
+    "id": "AL",
+    "outline": "solid",
+    "stroke": "rgb(255, 255, 255)"
+  },
+  "policyTab": {
+    "tag": "BUTTON",
+    "text": "Open draft",
+    "outline": "solid",
+    "outlineWidth": "3px",
+    "outlineColor": "rgb(244, 205, 133)"
+  },
+  "policyEnter": {
+    "tab": "Draft",
+    "title": "Carbon Pricing Act",
+    "text": "Impose a carbon tax of $30 per ton on power plants.",
+    "hasDraft": true
+  },
+  "errors": []
+}

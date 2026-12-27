@@ -1,0 +1,2 @@
+{"vp":{"width":1440,"height":900},"samples":[18.7,20.7,17.2,18.5,16.7,21,16.1],"avgScript":18.41,"avgFrame":30.2,"maxScript":21,"errors":[]}
+{"vp":{"width":1024,"height":576},"samples":[17,17,17.1,18.1,16.5,21,16.8],"avgScript":17.64,"avgFrame":28.54,"maxScript":21,"errors":[]}
