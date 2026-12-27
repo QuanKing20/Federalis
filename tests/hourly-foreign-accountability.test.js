@@ -3,7 +3,7 @@ const test=require("node:test"),assert=require("node:assert/strict"),fs=require(
 // Run the shipped module, with controlled vote inputs and unrelated finance/story hooks.
 function engine(source){
  return new Function("G","s","op",`const STY={},SXC={};let R=42;
- const cl=(x,a,b)=>Math.min(b,Math.max(a,x)),hn=()=>.5,fxOneOff=c=>G.F.bp+=c,
+ const cl=(x,a,b)=>Math.min(b,Math.max(a,x)),hn=()=>.5,fxOneOff=c=>{if(G.F&&c>0)G.F.bp=(G.F.bp||0)+4*c}, // fiscal.js stores annualized provision cost
  news=(...a)=>G.news.push(a),alog=()=>{},sxLog=()=>{},sxStage=(s,n)=>{s.stg=n;s.t0=G.n.q},
  pub=(k,w,t)=>G.pub.push({k,w,t}),members=ch=>G.members[ch],posOf=m=>[m.b,m.b],
  POLX={defense:0,foreign:1},quorum=r=>r.y+r.n+r.p>=Math.floor(r.M.length/2)+1,
@@ -27,7 +27,7 @@ function replay(off,wp,support,op){
 for(const off of [-1,0,1,2,3,4,5]){
  for(const wp of [1,2,3,4])test("oversight office "+off+" deployment "+wp,()=>{
   const a=replay(off,wp,false,"step"),penalty=wp===1?-1.5:wp===3?-2.7:0;
-  assert.equal(a.G.F.bp,wp===4?0:3);
+  assert.equal(a.G.F.bp,wp===4?0:12);
   assert.equal(a.G.fr.rd,wp===4?60:58.8);
   assert.ok(Math.abs(a.G.F.dfx-(wp===1?.988:wp===3?.9784:1))<1e-10);
   assert.equal(a.G.news.length,penalty?1:0);
@@ -43,7 +43,7 @@ for(const off of [-1,0,1,2,3,4,5]){
 }
 test("automatic NPC authorization preserves the actual vote and national effects",()=>{
  const [G,s]=fixture(1,1,true);G.n.q=11;s.d.seek=0;s.d.wpd=0;
- const a=run(G,s,"step");assert.equal(a.s.d.wp,2);assert.equal(a.G.fr.al,63);assert.equal(a.G.F.bp,3);assert.equal(a.G.pub.length,0);
+ const a=run(G,s,"step");assert.equal(a.s.d.wp,2);assert.equal(a.G.fr.al,63);assert.equal(a.G.F.bp,12);assert.equal(a.G.pub.length,0);
 });
 test("President waiting still damages personal approval",()=>{
  const a=replay(2,1,false,"wait");assert.equal(a.G.pub[0].w,-1.2);assert.equal(a.G.fr.tn,56);assert.equal(a.G.fr.al,56);
@@ -64,5 +64,5 @@ function native(st,pt,sd,reload){
 }
 for(const [st,pt,sd] of [["OH","D",42],["TX","R",43]])test("native "+st+" NPC oversight and save/reload",()=>{
  const a=native(st,pt,sd,false),b=native(st,pt,sd,true);
- assert.deepEqual(a,b);assert.equal(a.pub,0);assert.equal(a.upkeep,3);assert.equal(a.rd,58.8);assert.ok(a.dfx<=1);assert.equal(a.rng,true);
+ assert.deepEqual(a,b);assert.equal(a.pub,0);assert.equal(a.upkeep,12);assert.equal(a.rd,58.8);assert.ok(a.dfx<=1);assert.equal(a.rng,true);
 });
