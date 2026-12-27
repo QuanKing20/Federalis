@@ -47,8 +47,9 @@ function lgxThreshold(b,ch,M,y,n,p,bb,committee){
  if(suspension)return {need:Math.max(1,Math.ceil(2*cast/3)),suspension:true};
  const required=Math.floor(cast/2)+1;
  const cloture=ch==="USS"&&!b.clo;
- const tie=!cloture&&ch==="USS"&&typeof vpTie==="function"&&vpTie(ch,r,b)&&vpYea(b,bb);
- return {need:cloture?60:tie?y:required,tie,cloture,required};
+ const passageTie=ch==="USS"&&typeof vpTie==="function"&&vpTie(ch,r,b)&&vpYea(b,bb);
+ const tie=!cloture&&passageTie;
+ return {need:cloture?60:tie?y:required,tie,cloture,required,passageTie};
 }
 const LGX = (() => {
   const E = esc, X = {};
@@ -342,12 +343,14 @@ const LGX = (() => {
   function senateGate(b, ch, p) {
     if (ch !== "USS") return null;
     if (b.clo) return { state: p.y >= p.need ? "next" : "risk", line: "Cloture has already been invoked. A majority of votes cast decides passage, with the Vice President able to break a tie." };
-    if (p.y >= 60) return { state: p.y <= 63 ? "risk" : "next", line: `${p.y} projected Yeas. Cloture takes 60.${p.y <= 63 ? " Absences or a change of vote could cost you cloture." : ""}` };
+    if (p.y >= 60) return { state: p.y <= 63 ? "risk" : "next", line: `${p.y} projected Yeas. Cloture takes 60.${p.y <= 63 ? " Right at the 60-vote line. Absences could change the outcome." : ""}` };
     const ld = G.ld && G.ld[ch], fiscal = items => (items || []).some(x => typeof FISC !== "undefined" && FISC.includes(x.t));
     const recon = ld && b.sp && b.sp.p === ld.maj && fiscal(b.p) && fiscal(b.ver?.[ch] || b.p)
       && G.n.q - G.recon >= 4 && !(ld.lead === 0 && G.act["r"+b.id] === 0);
-    const line = `${p.y} projected Yeas, ${60-p.y} short of cloture.`;
-    return { state: "risk", line: recon ? line + " If the bill wins a majority or a favorable tie-break, reconciliation allows a new vote on fiscal provisions alone. The Vice President can break a tie on that vote too." : line };
+    const majority = p.required ?? (p.tot ? Math.floor((p.tot - (p.present || 0))/2) + 1 : p.need);
+    const passage = p.passageTie ? "A favorable Vice President tie-break would pass it" : `${majority} would pass it outright`;
+    const line = `${p.y} projected Yeas, ${60-p.y} short of cloture. ${passage}, but 60 are needed to end a filibuster.`;
+    return { state: recon && (p.y >= majority || p.passageTie) ? "next" : "risk", line: recon ? line + " With majority support or a favorable tie-break, reconciliation allows a new vote on fiscal provisions alone. The Vice President can break a tie on that vote too." : line };
   }
 
   /** The members who could still go either way on this bill, closest to the line first. Pure: reads votes, creates nothing. */

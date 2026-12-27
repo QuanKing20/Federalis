@@ -52,7 +52,10 @@ test("passage, suspension, cloture and committee forecasts use distinct threshol
 test("Senate guidance distinguishes a new fiscal roll call from the cloture vote",()=>{
  const run=start();
  run('const fiscalBill={id:42,p:[{t:"tax"}],sp:{p:G.ld.USS.maj},ver:{}};G.recon=G.n.q-4;G.ld.USS.lead=0');
- const line=()=>run('LGX.senateGate(fiscalBill,"USS",{y:50,need:60}).line');
+ const line=()=>run('LGX.senateGate(fiscalBill,"USS",{y:50,need:60,required:50}).line');
+ assert.match(line(),/50 would pass it outright/);
+ assert.equal(run('LGX.senateGate(fiscalBill,"USS",{y:50,need:60,required:51,passageTie:true}).state'),"next");
+ assert.equal(run('LGX.senateGate(fiscalBill,"USS",{y:50,need:60,required:51,passageTie:false}).state'),"risk");
  assert.match(line(),/10 short of cloture.*new vote.*break a tie/);
  assert.doesNotMatch(line(),/51/);
  for(const [block,reset] of [['G.recon++','G.recon--'],['fiscalBill.ver.USS=[]','delete fiscalBill.ver.USS'],['G.act.r42=0','delete G.act.r42'],['fiscalBill.sp.p="X"','fiscalBill.sp.p=G.ld.USS.maj']]){
