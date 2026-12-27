@@ -31,7 +31,7 @@ function fiscalTrendsH(H,qs){
  return '<div class="fiscal-trends">'+series.map(s=>'<figure class="fiscal-chart" aria-label="'+esc(s.label+' as a percentage of GDP')+'"><figcaption>'+esc(s.label)+' <small>% of GDP</small></figcaption>'+lineChart([{n:s.label+" (% of GDP)",c:s.color,d:H.map(x=>x[s.index])}],{labels:qs,h:150,fmt:v=>f1(v)+"%",title:s.label+" as a percentage of GDP"})+'</figure>').join("")+'</div>';
 }
 // A state officeholder opens on their own state's economy; everyone else on the nation. Applied once per game object, so a later choice is remembered.
-function vEc(){if(ESUA?.deref()!==G){ESUA=new WeakRef(G);ESUB=G.off==0||G.off==1?"st":"ov"}const sub=ESUB,T=[["ov","The nation"],["st","Your state"],["fed","Federal budget"]];if(!G.F)fedInit();
+function vEc(){if(ESUA?.deref()!==G){ESUA=new WeakRef(G);ESUB=G.off==0||G.off==1||G.off==3?"st":"ov"}const sub=ESUB,T=[["ov","The nation"],["st","Your state"],["fed","Federal budget"]];if(!G.F)fedInit();
  return`<section class="economic-report" aria-label="Economic report">${reportMastH("Office of economic analysis",sub==="st"?sn(G.home)+" · economic conditions":sub==="fed"?"Federal fiscal report":"National economic outlook")}<div class="subnav" aria-label="Economic report sections">${T.map(t=>`<button class="${t[0]==sub?"on":""}" aria-pressed="${t[0]===sub}" onclick="ESUB='${t[0]}';render()">${t[1]}</button>`).join("")}</div>`+(sub=="st"?ecState():sub=="fed"?ecFed():ecNation())+"</section>"}
 // Use recorded quarter IDs, not an assumed elapsed year.
 function nationalYearH(H){

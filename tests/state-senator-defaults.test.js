@@ -1,0 +1,21 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");
+const {runtime,ROOT}=require("./lib/desktop-runtime.js");
+for(const st of ["OH","TX"])for(const [off,eco,ct] of [[0,"st","S"],[1,"st","S"],[2,"ov","F"],[3,"st","S"],[4,"ov","F"],[5,"ov","F"]])test(st+" office "+off+" default scope, preserved choices and weak identities",()=>{
+ const run=runtime(ROOT);
+ run(`render=()=>{};startFresh();newGame({st:"${st}",pt:"D",sd:5,nm:"Scope Tester",start:"office",age:40});MN.on=0;G.intro=0;G.off=${off};syncSeat();ESUA=null;CTA=null`);
+ const before=run("saveText()"),rng=run("R");
+ run("vEc();vCt()");
+ assert.equal(run("ESUB"),eco);assert.equal(run("CTV"),ct);
+ assert.ok(run("ESUA instanceof WeakRef&&ESUA.deref()===G&&CTA instanceof WeakRef&&CTA.deref()===G"));
+ const title=ct==="S"?"The state’s high court":"The Supreme Court";
+ assert.ok(run("cpCourtsH()").includes(title));
+ run("CTV=null");assert.ok(run("cpCourtsH()").includes(title));
+ run(`ESUB="${eco==="st"?"ov":"st"}";CTV="${ct==="S"?"F":"S"}";vEc();vCt()`);
+ assert.notEqual(run("ESUB"),eco);assert.notEqual(run("CTV"),ct);
+ assert.equal(run("saveText()"),before);assert.equal(run("R"),rng);
+ run("let oldEco=ESUA,oldCourt=CTA;loadText(saveText());vEc();vCt()");
+ assert.equal(run("ESUB"),eco);assert.equal(run("CTV"),ct);
+ assert.ok(run("ESUA!==oldEco&&CTA!==oldCourt&&ESUA.deref()===G&&CTA.deref()===G"));
+ assert.equal(run("saveText()"),before);assert.equal(run("R"),rng);
+});
