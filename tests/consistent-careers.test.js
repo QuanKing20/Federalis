@@ -84,7 +84,7 @@ test("Texas election keeps the contested incumbent out of concurrent chamber pro
   for (let i=0;i<40;i++) {
     STRATEGIES.chaos.quarter(b,i);
     if (i===38) {
-      assert.equal(b.g.run("G.camp.seat.id"),120);
+      // The seat holder depends on earlier election outcomes. Exercise member 120 separately below.
       assert.ok(b.g.run("reservedSeat(G.camp.seat)"));
     }
     b.tick();
@@ -92,4 +92,26 @@ test("Texas election keeps the contested incumbent out of concurrent chamber pro
   assert.deepEqual(b.errors,[]);
   assert.ok(b.g.run("CHALL.flatMap(members).every(m=>m.P||!pool()[m.id])"));
   assert.ok(b.g.run("G.off!==0 || members('SH').includes(G.me)"));
+});
+
+test("Texas member 120 cannot enter either Senate nomination path while defending a contested seat", () => {
+  const g=newGame("TX","R",119);
+  g.run(`
+    G.n.q=38;G.off=-1;syncSeat();
+    const target=G.leg.find(m=>m.id===120);
+    G.me.dl=target.dl;G.run='seat';ensureCamp();
+    const inc=G.sen.find(m=>m.p!==target.p);
+    Object.assign(inc,{sc:1,yrs:24,cash:5,dl:target.dl});
+    Object.assign(target,{amb:1,yrs:12,cash:300,rsk:1});
+    const openSeat=()=>nominee("SS",target.p,{dl:target.dl,st:G.home}).w.id;
+    const challenge=()=>mdChallenger("SS",target.p,inc)?.w.id;
+    const race=G.camp;G.camp=null;
+  `);
+  assert.equal(g.run("openSeat()"),120);
+  assert.equal(g.run("challenge()"),120);
+  g.run("G.camp=race");
+  assert.equal(g.run("G.camp.seat.id"),120);
+  assert.ok(g.run("reservedSeat(target)"));
+  assert.notEqual(g.run("openSeat()"),120);
+  assert.notEqual(g.run("challenge()"),120);
 });
