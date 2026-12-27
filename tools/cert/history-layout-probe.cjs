@@ -5,6 +5,7 @@
 const H=require("../../candidate-qa/ch151-save-helpers.cjs");
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
 const {fixtures,prepareMatureCareer}=require("./mature-visual-fixture.cjs");
+const {decodeVisibleArtwork,relationshipClipping}=require("./visual-capture.cjs");
 const root=path.resolve(process.argv[2]||"desktop-preview"),out=path.resolve(process.argv[3]||"history-layout-probe");
 function layout(){
  const main=document.querySelector(".shell > .main"),root=document.querySelector("main.view"),edge=main.getBoundingClientRect().left+main.clientWidth;
@@ -27,7 +28,7 @@ async function run(){
  try{
   await app.listen();profile=await H.freshCtx("history-probe");const p=profile.ctx.pages()[0]||await profile.ctx.newPage(),errors=[];
   p.on("pageerror",e=>errors.push(String(e)));await p.goto(app.origin+"/");await H.ready(p);await H.startCareer(p);
-  const fixture=await prepareMatureCareer(p,H,root,fixtures(root)[0]);
+  const data=fixtures(root),fixture=await prepareMatureCareer(p,H,root,data[0]);
   await p.setViewportSize({width:1280,height:720});await p.locator('nav .nv[aria-label="History"]').click();await H.settle(p);
   const before=await p.evaluate(layout);assert.equal(before.screen,"History");assert.equal(await p.evaluate(()=>G.n.q),16);
   await p.evaluate(()=>{const main=document.querySelector(".shell > .main");const target=document.querySelector(".ch70-grid");if(target)main.scrollTop=target.offsetTop-90});
@@ -45,6 +46,26 @@ async function run(){
   fs.writeFileSync(path.join(out,"history-probe.json"),JSON.stringify(result,null,2));console.log(JSON.stringify({overflow:before.overflowMain,offenders:before.rows.slice(0,8),candidates:candidates.map(({name,overflowMain})=>({name,overflowMain}))}));
   assert.equal(before.overflowMain,0,"mature History must fit without injected CSS");
   assert.equal(before.overflowDocument,0,"mature History document overflow");
+  // Compare the immediate frame to a decoded frame for the populated People
+  // and Courts screens. This distinguishes asset identity errors from paint lag.
+  const portraits=[];
+  for(const d of data){
+   const f=await prepareMatureCareer(p,H,root,d);
+   for(const route of ["People","Courts"]){
+    await p.locator(`nav .nv[aria-label="${route}"]`).click();await H.settle(p);
+    const stem=`q${f.quarter}-${route.toLowerCase()}`;
+    const metadata=await p.evaluate(()=>[...document.querySelectorAll("main.view .cpf img")].map(i=>({src:i.getAttribute("src"),id:i.closest(".cpf")?.dataset.pid,complete:i.complete,naturalWidth:i.naturalWidth,box:i.getBoundingClientRect().toJSON()})));
+    await p.screenshot({path:path.join(out,stem+"-immediate.png"),animations:"disabled"});
+    const decoded=await decodeVisibleArtwork(p);await H.settle(p);
+    await p.screenshot({path:path.join(out,stem+"-decoded.png"),animations:"disabled"});
+    const clipped=await p.evaluate(relationshipClipping);
+    portraits.push({quarter:f.quarter,route,metadata,decoded,clipped});
+    fs.writeFileSync(path.join(out,"portrait-paint-probe.json"),JSON.stringify(portraits,null,2));
+    assert.deepEqual(decoded.failures,[]);assert.deepEqual(clipped,[]);
+   }
+   assert.equal(H.sha(await p.evaluate(()=>saveText())),f.sha256);
+  }
+  fs.writeFileSync(path.join(out,"portrait-paint-probe.json"),JSON.stringify(portraits,null,2));
  }finally{app.server.close();app.server.closeAllConnections();if(profile){await profile.ctx.close();await H.removeOwnedProfile(profile.dir)}}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

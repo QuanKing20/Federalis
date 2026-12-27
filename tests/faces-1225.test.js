@@ -99,3 +99,15 @@ test("over many careers, the face on a story card is the person the title names,
   }
   assert.ok(cards >= 10, "enough story cards were checked: " + cards);
 });
+
+test("relationship map keeps every selected politician and surname inside its viewbox",()=>{
+ const run=game(5,6);
+ run(`(()=>{const all=CHALL.flatMap(c=>members(c)).filter(m=>m&&!m.P);all.forEach((m,i)=>m.rel=i<8?40-i:i<14?-40-i:0)})()`);
+ const before=run("saveText()"),h=run("cpCircleH()");
+ const portraits=[...h.matchAll(/<foreignObject x="([\d.]+)" y="([\d.]+)" width="(\d+)" height="(\d+)"/g)];
+ const labels=[...h.matchAll(/<text x="([\d.]+)" y="([\d.]+)" text-anchor="middle">/g)];
+ assert.equal(portraits.length,14);assert.equal(labels.length,portraits.length);
+ for(const [,x,y,w,t] of portraits){assert.ok(+x>=0&&+y>=0);assert.ok(+x+ +w<=760&&+y+ +t<=300)}
+ for(const [,x,y] of labels){assert.ok(+x>=55&&+x<=705);assert.ok(+y>=14&&+y<=290)}
+ assert.equal(run("saveText()"),before);
+});

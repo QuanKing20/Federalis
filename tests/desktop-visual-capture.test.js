@@ -9,7 +9,7 @@ test("atlas plan covers 15 desktop routes at each size plus both Chamber variant
 });
 test("atlas writes exact screenshot bytes, records observations, and rejects changed saves",async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"republic-atlas-"));let screen="Office",size={width:1440,height:900},read=0,mutate=false,variant=null;
- const p={setViewportSize:async s=>size=s,locator:sel=>({click:async()=>{const label=sel.match(/aria-label="([^"]+)"/)[1];screen=plan().find(x=>x.label===label).screen}}),evaluate:async(fn,arg)=>{const source=String(fn);if(source.includes("saveText()"))return mutate&&++read>1?"changed":"save";if(source.includes("__LG_FORCE_VARIANT__")){variant=arg;return}if(source.includes("observedScreen"))return {observedScreen:screen,observedWidth:size.width,observedHeight:size.height,observedVariant:variant,overflowDocument:0,overflowMain:0,visibleImages:1,unloadedVisibleImages:[]}},screenshot:async({path:file})=>{const b=Buffer.from("png-fixture:"+file);fs.writeFileSync(file,b);return b}};
+ const p={setViewportSize:async s=>size=s,locator:sel=>({click:async()=>{const label=sel.match(/aria-label="([^"]+)"/)[1];screen=plan().find(x=>x.label===label).screen}}),evaluate:async(fn,arg)=>{const source=String(fn);if(source.includes("saveText()"))return mutate&&++read>1?"changed":"save";if(source.includes("__LG_FORCE_VARIANT__")){variant=arg;return}if(source.includes("i.decode()"))return {count:1,failures:[]};if(source.includes("function relationshipClipping"))return [];if(source.includes("observedScreen"))return {observedScreen:screen,observedWidth:size.width,observedHeight:size.height,observedVariant:variant,overflowDocument:0,overflowMain:0,visibleImages:1,unloadedVisibleImages:[]}},screenshot:async({path:file})=>{const b=Buffer.from("png-fixture:"+file);fs.writeFileSync(file,b);return b}};
  const H={startCareer:async()=>{screen="Office";read=0},settle:async()=>{}};
  try{const m=await captureVisualAtlas(p,H,dir,"pin");assert.equal(m.rows.length,34);assert.equal(m.saveUnchanged,true);assert.equal(fs.readdirSync(dir).length,35);assert.equal(JSON.parse(fs.readFileSync(path.join(dir,"manifest.json"))).inventory,"pin");mutate=true;await assert.rejects(captureVisualAtlas(p,H,dir,"pin"),/changed the fixture save/)}finally{fs.rmSync(dir,{recursive:true,force:true})}
 });
@@ -47,7 +47,7 @@ test("profile migration allows only new portrait metadata and rejects political 
 });
 
 test("atlas fails closed on real overflow, unloaded art, or absent measurements",()=>{
- const row={file:"mature-q16/1280x720-history-default.png",overflowMain:0,overflowDocument:0,unloadedVisibleImages:[]};
+ const row={file:"mature-q16/1280x720-history-default.png",overflowMain:0,overflowDocument:0,unloadedVisibleImages:[],decodeFailures:[],relationshipClipping:[]};
  assert.doesNotThrow(()=>assertVisualGeometry([row]));
- for(const v of [{overflowMain:109},{overflowDocument:1},{unloadedVisibleImages:[{src:"missing.webp"}]},{overflowMain:null}])assert.throws(()=>assertVisualGeometry([{...row,...v}]));
+ for(const v of [{overflowMain:109},{overflowDocument:1},{unloadedVisibleImages:[{src:"missing.webp"}]},{overflowMain:null},{decodeFailures:[{src:"bad.webp"}]},{relationshipClipping:[{tag:"text"}]}])assert.throws(()=>assertVisualGeometry([{...row,...v}]));
 });
