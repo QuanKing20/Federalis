@@ -50,10 +50,20 @@ function reapp2030(){G.rb=1;if(!G.ap||!G.USH||!G.USH.length)return;const have={}
  IX=null;if(typeof organize=="function")organize("USH");
  if(typeof alog=="function")alog("census","The new House map is used for the 2032 elections: "+ch.join(", ")+".",{w:3,st:G.home})}
 function reappNews(){G.ra=1;news("The 2030 census moves House seats","Texas gains four seats, Florida two, and Arizona, Georgia, Idaho, North Carolina and Utah one each; California loses four, and New York, Illinois, Minnesota, Pennsylvania, Wisconsin, Oregon and Rhode Island one each. The new districts and electoral votes apply from the 2032 elections (the game uses a published projection, not a count).")}
+// REAL STARTING PARTY SEATS of Congress, as it sits from 3 January 2027 (the 120th Congress, elected 3 November 2026). Source: Wikipedia, "120th United States Congress", sections
+// "Party summary" and "Members", read 2026-12-27 (https://en.wikipedia.org/wiki/120th_United_States_Congress; it cites the AP call of 24 November 2026 for the House majority). The page gives
+// the Senate as 54 Democrats, 2 independents (Sanders of Vermont, King of Maine, both caucusing with the Democrats) and 44 Republicans, and the House as 260 Democrats and 175 Republicans with no
+// vacancy. FEDH is [Democratic seats, Republican seats] for each state's House delegation (DFL counts as D). FEDS is the party of each state's two senators in the order of SENCL (D, R, or I
+// for an independent). Simplifications (docs/research/congress-seats.md): the game has two parties, so independent senators are seated as Democrats; Klobuchar (MN, elected governor) and
+// Blackburn (TN, expected governor) leave in January 2027 and the page already names their successors of the same party, so those seats are counted as held by that party; the House seat Kelly
+// Morrison vacates in Minnesota (4 January 2027) is counted as a Democratic seat.
+const FEDH={AK:[0,1],AL:[2,5],AR:[0,4],AZ:[5,4],CA:[48,4],CO:[7,1],CT:[5,0],DE:[1,0],FL:[8,20],GA:[5,9],HI:[2,0],IA:[3,1],ID:[0,2],IL:[14,3],IN:[3,6],KS:[1,3],KY:[2,4],LA:[1,5],MA:[9,0],MD:[7,1],ME:[1,1],MI:[9,4],MN:[5,3],MO:[3,5],MS:[1,3],MT:[1,1],NC:[11,3],ND:[0,1],NE:[1,2],NH:[2,0],NJ:[11,1],NM:[3,0],NV:[4,0],NY:[20,6],OH:[8,7],OK:[0,5],OR:[5,1],PA:[11,6],RI:[2,0],SC:[2,5],SD:[0,1],TN:[1,8],TX:[14,24],UT:[1,3],VA:[8,3],VT:[1,0],WA:[8,2],WI:[4,4],WV:[0,2],WY:[0,1]};
+const FEDS={AK:"DR",AL:"RR",AR:"RR",AZ:"DD",CA:"DD",CO:"DD",CT:"DD",DE:"DD",FL:"RR",GA:"DD",HI:"DD",IA:"DR",ID:"RR",IL:"DD",IN:"RR",KS:"DR",KY:"RR",LA:"RR",MA:"DD",MD:"DD",ME:"ID",MI:"DD",MN:"DD",MO:"RR",MS:"RD",MT:"RR",NC:"DR",ND:"RR",NE:"RR",NH:"DD",NJ:"DD",NM:"DD",NV:"DD",NY:"DD",OH:"RD",OK:"RR",OR:"DD",PA:"RD",RI:"DD",SC:"DR",SD:"RR",TN:"RR",TX:"RD",UT:"RR",VA:"DD",VT:"ID",WA:"DD",WI:"DR",WV:"RR",WY:"RR"};
+function fedReal(){return!!G.rl&&Object.keys(G.S).length==50&&Object.keys(G.S).every(i=>FEDH[i]&&FEDS[i]&&FEDH[i][0]+FEDH[i][1]==G.ap[i])}
 function initInst(){G.pid=G.pid||1000;G.ap=apportion();G.ev={};G.USH=[];G.USS=[];G.sen=[];G.bills=[];G.done=[];G.act={};G.ld={};G.cm={};G.floor=[];G.recon=-9;G.pcm=null;
- const ids=Object.keys(G.S),h=h0();ids.forEach((id,i)=>{const s=G.S[id];G.ev[id]=G.ap[id]+2;
-  {const pf=distBuild(s.lean,G.ap[id],id);for(let k=0;k<G.ap[id];k++)G.USH.push(Object.assign(nmem(pf[k].dl,null,pf[k]),{st:id,dist:k+1}))}
-  (SENCL[id]?SENCL[id].map(n=>[,1,2,0][n]):[i%3,(i+1)%3]).forEach(c=>G.USS.push(Object.assign(nmem(s.lean+gs()*7),{st:id,cls:c})))});
+ const ids=Object.keys(G.S),h=h0(),real=fedReal();ids.forEach((id,i)=>{const s=G.S[id];G.ev[id]=G.ap[id]+2;
+  {let pf=distBuild(s.lean,G.ap[id],id),pr=null;if(real){pf=legShift(pf,FEDH[id][0]);pr=legParties(pf,FEDH[id][0])}for(let k=0;k<G.ap[id];k++)G.USH.push(Object.assign(nmem(pf[k].dl,pr?pr[k]:null,pf[k]),{st:id,dist:k+1}))}
+  (SENCL[id]?SENCL[id].map(n=>[,1,2,0][n]):[i%3,(i+1)%3]).forEach((c,j)=>{const rp=real?(FEDS[id][j]=="R"?"R":"D"):null,m=Object.assign(nmem(s.lean+gs()*7,rp),{st:id,cls:c});if(rp&&(rp=="D")!=(m.dl>0))m.dl=rp=="D"?4:-4;G.USS.push(m)})});
  if(G.home!="NE"){const N=SIZES[G.home][1],LW=legReal(G.home,"S",N),pf0=distBuild(h.lean,N,G.home),pf=LW?legShift(pf0,LW.D):pf0,LP=LW?legParties(pf,LW.D):null;for(let i=0;i<N;i++)G.sen.push(Object.assign(nmem(pf[i].dl,LP?LP[i]:null,pf[i]),{dist:i+1}))}
  G.prs=G.prs||{nm:pick(FN)+" "+pick(LN),p:G.n.pp,ideo:(G.n.pp=="D"?-.4:.4)+gs()*.15,int:.5};
  IX=null;CHALL.forEach(organize);G.inst=1}
