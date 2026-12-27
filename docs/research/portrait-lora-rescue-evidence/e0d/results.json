@@ -1,0 +1,38 @@
+[
+ {
+  "key": "c1_f28__nolora",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 28 years old, East Asian, oval face, black shoulder-length hair with bangs, round glasses, smooth youthful skin, mustard yellow cardigan over white shirt, head and shoulders, pale sage green background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "neg": "photograph, 3D render, cartoon, text, signature, cropped head, hands, extra face, duplicate person, malformed eyes, blurred, signature, watermark, text, artist name, logo, handwriting",
+  "lora": null,
+  "sec": 16.4,
+  "peak_vram_mib": 7386,
+  "min_free_ram_gb": 2.12,
+  "status": "success",
+  "file": "c1_f28__nolora.png"
+ },
+ {
+  "key": "c1_f28__v1_0.76",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 28 years old, East Asian, oval face, black shoulder-length hair with bangs, round glasses, smooth youthful skin, mustard yellow cardigan over white shirt, head and shoulders, pale sage green background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "neg": "photograph, 3D render, cartoon, text, signature, cropped head, hands, extra face, duplicate person, malformed eyes, blurred, signature, watermark, text, artist name, logo, handwriting",
+  "lora": "RepublicV1_320_steps_exact.safetensors",
+  "sec": 15.1,
+  "peak_vram_mib": 7110,
+  "min_free_ram_gb": 2.05,
+  "status": "success",
+  "file": "c1_f28__v1_0.76.png"
+ },
+ {
+  "key": "c1_f28__v2_0.76",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 28 years old, East Asian, oval face, black shoulder-length hair with bangs, round glasses, smooth youthful skin, mustard yellow cardigan over white shirt, head and shoulders, pale sage green background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "neg": "photograph, 3D render, cartoon, text, signature, cropped head, hands, extra face, duplicate person, malformed eyes, blurred, signature, watermark, text, artist name, logo, handwriting",
+  "lora": "RepublicV2_400_steps_v2-5544-23045.safetensors",
+  "sec": 14.1,
+  "peak_vram_mib": 6920,
+  "min_free_ram_gb": 1.79,
+  "status": "success",
+  "file": "c1_f28__v2_0.76.png"
+ }
+]
