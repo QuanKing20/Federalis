@@ -43,6 +43,8 @@ async function run(){
   assert.deepEqual(errors,[]);
   const result={inventory:app.receipt.hash,fixture,before,candidates,saveUnchanged:true};
   fs.writeFileSync(path.join(out,"history-probe.json"),JSON.stringify(result,null,2));console.log(JSON.stringify({overflow:before.overflowMain,offenders:before.rows.slice(0,8),candidates:candidates.map(({name,overflowMain})=>({name,overflowMain}))}));
+  assert.equal(before.overflowMain,0,"mature History must fit without injected CSS");
+  assert.equal(before.overflowDocument,0,"mature History document overflow");
  }finally{app.server.close();app.server.closeAllConnections();if(profile){await profile.ctx.close();await H.removeOwnedProfile(profile.dir)}}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

@@ -7,6 +7,9 @@ const ROUTES=[["Office","Office"],["Stories","Stories"],["People","People"],["El
 const sha=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
 function plan(widths=WIDTHS,variants=true){return widths.flatMap(([width,height])=>ROUTES.flatMap(([label,screen])=>(label==="Chamber"&&variants?["default","A","B"]:["default"]).map(variant=>({width,height,label,screen,variant,file:`${width}x${height}-${label.toLowerCase()}-${variant}.png`}))));}
 function validateRows(rows,expected=plan()){assert.equal(rows.length,expected.length);for(let i=0;i<expected.length;i++){const e=expected[i],r=rows[i];for(const k of Object.keys(e))assert.equal(r[k],e[k],`${e.file}: ${k}`);assert.match(r.sha256,/^[a-f0-9]{64}$/);assert.ok(r.bytes>0);assert.equal(r.observedScreen,e.screen);assert.equal(r.observedWidth,e.width);assert.equal(r.observedHeight,e.height);if(e.variant!=="default")assert.equal(r.observedVariant,e.variant,`${e.file}: variant did not render`);}}
+function assertVisualGeometry(rows){
+ for(const r of rows){assert.equal(r.overflowDocument,0,`${r.file}: document horizontal overflow`);assert.equal(r.overflowMain,0,`${r.file}: main horizontal overflow`);assert.deepEqual(r.unloadedVisibleImages,[],`${r.file}: unloaded visible artwork`);}
+}
 async function captureVisualAtlas(p,H,dir,inventory,{specs=plan(),startCareer=H.startCareer,fixture=null}={}){
  fs.mkdirSync(dir,{recursive:true});
  await startCareer(p);const before=await p.evaluate(()=>saveText());
@@ -39,6 +42,7 @@ async function captureVisualAtlas(p,H,dir,inventory,{specs=plan(),startCareer=H.
  const manifest={schema:"republic.desktop-visual-atlas/1",inventory,fixtureSaveSha256:sha(before),saveUnchanged:before===after,...(fixture?{fixture}:{}),rows};
  fs.writeFileSync(path.join(dir,"manifest.json"),JSON.stringify(manifest,null,2));
  assert.ok(manifest.saveUnchanged,"viewing the atlas changed the fixture save");
+ assertVisualGeometry(rows);
  return manifest;
 }
-module.exports={plan,validateRows,captureVisualAtlas};
+module.exports={plan,validateRows,assertVisualGeometry,captureVisualAtlas};

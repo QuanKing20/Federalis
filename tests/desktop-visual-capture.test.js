@@ -1,6 +1,6 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
-const {plan,validateRows,captureVisualAtlas}=require("../tools/cert/visual-capture.cjs");
+const {plan,validateRows,assertVisualGeometry,captureVisualAtlas}=require("../tools/cert/visual-capture.cjs");
 test("atlas plan covers 15 desktop routes at each size plus both Chamber variants",()=>{
  const p=plan();assert.equal(p.length,34);assert.equal(new Set(p.map(x=>x.file)).size,34);
  for(const width of [1280,1440]){const rows=p.filter(x=>x.width===width);assert.equal(rows.length,17);assert.equal(new Set(rows.map(x=>x.screen)).size,15);assert.deepEqual(rows.filter(x=>x.label==="Chamber").map(x=>x.variant),["default","A","B"])}
@@ -44,4 +44,10 @@ test("profile migration allows only new portrait metadata and rejects political 
  assert.throws(()=>check(raw,{...migrated,R:124}),/unrelated career state/);
  assert.throws(()=>check(migrated,migrated),/already migrated/);
  assert.throws(()=>check(raw,raw),/catalog not activated/);
+});
+
+test("atlas fails closed on real overflow, unloaded art, or absent measurements",()=>{
+ const row={file:"mature-q16/1280x720-history-default.png",overflowMain:0,overflowDocument:0,unloadedVisibleImages:[]};
+ assert.doesNotThrow(()=>assertVisualGeometry([row]));
+ for(const v of [{overflowMain:109},{overflowDocument:1},{unloadedVisibleImages:[{src:"missing.webp"}]},{overflowMain:null}])assert.throws(()=>assertVisualGeometry([{...row,...v}]));
 });
