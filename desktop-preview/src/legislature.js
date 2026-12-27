@@ -208,7 +208,7 @@ const LGX = (() => {
   function ldrCard(m, title) {
     if (!m) return `<div class="lgx-leader"><span class="lgx-leader-face" aria-hidden="true">—</span><span class="lgx-leader-t"><small>${E(title)}</small><b>—</b></span></div>`;
     const hasId = m.id != null, self = m.id === 0 || !!m.P;
-    const face = portrait(hasId ? m : { ...m, id: String(m.nm || "Member").length * 7 + 3 }, 40);
+    const face = portrait(hasId ? m : { ...m, id: String(m.nm || "Member").length * 7 + 3 }, 96);
     const nm = self ? `<b>You</b>` : hasId ? `<button type="button" class="lgx-link" onclick="openPro(${m.id})">${E(m.nm)}</button>` : `<b>${E(m.nm)}</b>`;
     const fac = m.fac != null && typeof FNAME === "function" ? FNAME(m.fac) : "";
     return `<div class="lgx-leader"><span class="lgx-leader-face">${face}</span><span class="lgx-leader-t"><small>${E(title)}</small>${nm}<em>${m.p ? E(m.p) : ""}${fac ? " · " + E(fac) : ""}</em></span></div>`;

@@ -1479,3 +1479,18 @@ html body .lgx.lgx-a.cir-refined>.cir-mast{order:-4}
 html body .lgx.lgx-a.cir-refined>.lgx-a-hero{order:-3;margin-top:4px}
 html body .lgx.lgx-a.cir-refined>.lgx-own{order:-2}
 html body .lgx.lgx-a.cir-refined>.cir-floor{order:-1}
+/* Chamber leadership: portrait cards (round 14) */
+html body .lgx .lgx-leader-list{gap:14px}
+html body .lgx .lgx-leader{gap:16px;padding:10px 12px;border:1px solid rgba(120,140,160,.25);border-radius:8px;background:linear-gradient(90deg,rgba(30,44,62,.55),rgba(18,26,36,.2))}
+html body .lgx .lgx-leader-face{width:88px;height:88px;border:3px solid #7d8ca0;box-shadow:0 6px 18px #0009}
+html body .lgx .lgx-leader:has(em:where(:first-of-type)){}
+html body .lgx .lgx-leader-t small{font-size:.72rem;letter-spacing:.14em;color:#d9bd88}
+html body .lgx .lgx-leader-t b,html body .lgx .lgx-leader-t .lgx-link{font:600 1.25rem/1.2 var(--serif);color:#fff3d6}
+html body .lgx .lgx-leader-t em{font-style:normal;font-size:.9rem;color:#c6d3df;margin-top:2px}
+/* Campaign operations: the description gets the full width and the buttons sit under it (round 14) */
+html body .el-ops-group .el-op-row{display:grid !important;grid-template-columns:minmax(0,1fr) !important;gap:6px;padding:10px 0}
+html body .el-ops-group .el-op-row .el-op-copy{width:auto}
+html body .el-ops-group .el-op-row .el-op-copy small{font-size:.82rem}
+html body .el-ops-group .el-op-row>*{grid-column:1 !important;grid-row:auto !important}
+html body .el-ops-group .el-op-row>.el-op-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+html body .el-ops-group .el-op-row>.el-op-meta{text-align:left;font-size:.78rem;opacity:.75}

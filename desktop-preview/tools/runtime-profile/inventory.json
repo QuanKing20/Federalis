@@ -2036,7 +2036,7 @@
   "src/justice.js": "1feac47952d25f50f3bdc69d2a0f3583c78202989254bc9d4fc01b60ba82c4b3",
   "src/justui.js": "61d0e166837ddacc3df7e5e1239c2e130dd0b726b7e1cc1dfd1aa83dc0782ad6",
   "src/legislature.css": "d4fdfdf5e34c4132303a69215f7147f50ca3bfaef5a6d162c92b41ca8cbdd11a",
-  "src/legislature.js": "760c804fbd7341dcee418a76264d3393ae1f7ced278c5795f70e46678c699e42",
+  "src/legislature.js": "08fe44a2dbdd82d3f8945c63ed143bffb8684d4f1666e25e18ee01aaee0a7c79",
   "src/legview.js": "5d5b8d914b16f7e66f76ab917fafd9ef454691f62fd712390c07db58036655bf",
   "src/lg-floor.css": "8aa3f7bb109e896096ac0418a01aff1133cbd749d1e6576ef797bd8fb9e53db3",
   "src/lg-paper.css": "0af3c0db7772dfdd462c935bfaeff774364256fd850f58dfa13ab16c7adfc7fa",
@@ -2086,7 +2086,7 @@
   "src/ui.js": "dfe70e3076b7b29244f07ff24bc377281e27a8323630d5ce46e7578dfac5bb10",
   "src/ui2.css": "99854fd9249c94653ea8560c7898c87b359720a3a914ce33ef3eeaca4ac92788",
   "src/ui3.css": "562c0f57e215f718c632e3dadccfb8221f0611e369de4ccb4b4baa182d9c6f89",
-  "src/ui4.css": "777b407e6a7524268e19c014061dab7574d10acba7090dd08ad2b2496d2af04f",
+  "src/ui4.css": "2ff30e37f3e6391354c16cb46703ed697e8ad640d47244e04b27a3c38c3c5f34",
   "src/util.js": "4096a36cf8ab9888102bb7f63158570c2cce76f7dddfe00767be07f7c1eb5623",
   "src/vw-civic.css": "464031f7447349c494d200f89af974bf692ae4b4c59db28e13967230d339ccc6",
   "src/world.js": "7b418b4de9dc20bc09ddf75fab8776ed9b50e78b0125db3c59b84a7c0d0dd4a9"
