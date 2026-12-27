@@ -122,3 +122,12 @@ Evidence: `claude/portrait-e0-evidence` e7/ (commit 7bf9af5), prompts `e6/prompt
 4. **Expression and warm lighting are the open gap.** Prompt-only fixes did not bring back smiles. Remove "teeth/exaggerated smile" from the negative prompt and test; if still flat, retrain with kohya (about 1 s/step, 400 steps in 7 min plus a 15-min caching step that can be cached) with captions that vary expression, since the E2 captions did not.
 5. **Z-Image** is the best free base for natural faces and no signatures, but has flat light, framing problems and an untested 8 GB LoRA path (OneTrainer ships 8 GB presets). Keep as the second option.
 6. **730 stay blocked until the owner judges a pilot sheet.** Add automated checks (sex, skin, apparent age, corner crop) before any bulk run.
+
+## E8: smiles, older ages, backdrop wording (8 renders, V3 0.76, no IP-Adapter)
+Evidence: `portrait-lora-rescue-evidence/e8/` (sheet_e8.jpg, prompts_e8.json, results.json). 11-16 s per image, peak VRAM 7.4 GB, min free RAM 1.7 GB. Judged by eye by me and the PC session; one seed per person.
+- **Ages:** adding explicit aging cues (deep lines, loose neck skin, age spots) and raising the number by about 10 for people over 55 fixes the "too young" problem. The 72, 80, 68 and 84 year olds now read about 70, 72, 67 and 79.
+- **Backdrop:** the same warm brown glow phrase placed right after the style tag gives a warm brown mottled backdrop in 7 of 8 (p12 partly). Still more grey/tan than the originals' deeper warm brown.
+- **Smiles:** still 0 of 8 visible, even with the smile words allowed (teeth and exaggerated smile removed from the negative prompt). Prompt words do not move expression with this LoRA; fixing it needs training captions with expressions or a different method.
+- **Marks:** one clear scrawl (p03); the rest clean.
+- **New flaw:** the 42 year old woman (p05) has blotchy red cheeks and gloss; the originals are smoother and more idealized. Faces still look older and rougher than the originals at every age.
+- Recommendation unchanged: pilot recipe is usable for realistic civic portraits; matching the originals' idealized warmth and smiling expressions would need a captioned retrain (kohya, about 7 minutes of training) with expression and age-accurate captions. Still no go-ahead for 730 images.
