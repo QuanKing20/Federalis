@@ -36,16 +36,16 @@ test("a message on the issue your party owns helps, on the issue the other party
 });
 test("a record on the issue raises its worth and the advertising credibility; switching message costs credibility", () => {
   const run = race();
-  const r = JSON.parse(run('(()=>{const C=G.camp,alt=msgOpts(C).find(x=>x.k!="tax").k,p0=msgOpts(C).find(x=>x.k=="tax").pts;setMessage("tax");const t0=theme();G.me.acc=[{iss:["tax"]},{iss:["tax"]}];const p2=msgOpts(C).find(x=>x.k=="tax").pts,t2=theme();const a=' + sh + ';setMessage(alt);const flip=C.flip,b=' + sh + ';C.msg=alt;C.flip=0;const clean=' + sh + ';return JSON.stringify({p0,p2,t0:[t0.kind,t0.cred],t2:[t2.kind,t2.cred],flip,lost:+(clean-b).toFixed(2)})})()'));
+  const r = JSON.parse(run('(()=>{const C=G.camp,p0=msgOpts(C).find(x=>x.k=="tax").pts;setMessage("tax");const t0=theme();G.me.acc=[{iss:["tax"]},{iss:["tax"]}];const p2=msgOpts(C).find(x=>x.k=="tax").pts,t2=theme();const a=' + sh + ';setMessage("hou");const flip=C.flip,b=' + sh + ';C.msg="hou";C.flip=0;const clean=' + sh + ';return JSON.stringify({p0,p2,t0:[t0.kind,t0.cred],t2:[t2.kind,t2.cred],flip,lost:+(clean-b).toFixed(2)})})()'));
   assert.ok(r.p2 > r.p0 + .25, "two laws raise the worth: " + r.p0 + " to " + r.p2);
   assert.deepEqual(r.t0, ["none", .3]); assert.equal(r.t2[0], "delivered"); assert.ok(r.t2[1] > .9);
   assert.equal(r.flip, 1); assert.ok(Math.abs(r.lost - .4) < .02, "the flip costs 0.4: " + r.lost);
 });
 test("the Elections tab offers the choice and the buttons set the message", () => {
   const run = race();
-  const h = run('elMsgH(G.camp)'), k = run('msgOpts(G.camp)[0].k');
-  assert.match(h, /Run on/); assert.ok(h.includes("setMessage('" + k + "')"), "the first offered issue has a button"); assert.match(h, /data-t="[^"]*salience/);
-  run("setMessage('" + k + "')");
-  assert.equal(run("G.camp.msg"), k);
+  const h = run('elMsgH(G.camp)');
+  assert.match(h, /Run on/); assert.match(h, /setMessage\('hou'\)/); assert.match(h, /data-t="[^"]*salience/);
+  run("setMessage('hou')");
+  assert.equal(run("G.camp.msg"), "hou");
   assert.match(run("elMsgH(G.camp)"), /aria-pressed="true"/);
 });

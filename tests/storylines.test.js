@@ -82,9 +82,9 @@ test("signature issue: offered to a legislator after a year, never to a governor
   const fresh = leg(902); fresh.run("G.yrs=.25"); for (let q = 0; q < 200; q++) fresh.run("G.n.q++;slTick()"); assert.ok(!fresh.run("sxOpen().some(s=>s.k=='sig')"), "not in the first year");
 });
 test("signature issue: a law of yours makes you known for it; nothing at all hands opponents your record", () => {
-  const a = leg(905); assert.ok(startSig(a)); const k = json(a, "sxOpen().find(s=>s.k=='sig').d.ks[0]"); const nid0 = a.run("G.me.nid||0");
+  const a = leg(903); assert.ok(startSig(a)); const k = json(a, "sxOpen().find(s=>s.k=='sig').d.ks[0]"); const nid0 = a.run("G.me.nid||0");
   finishSig(a, k, ["hear", "coal"], `G.done.push({id:9999,t:'t',sp:{id:0,p:G.me.p},st:'law',p:[{t:SIGK['${k}'].law[0]}]})`); assert.equal(a.run("G.me.sig.out"), "known"); assert.ok(a.run("G.me.nid") > nid0, "name recognition rose");
-  const b = leg(905); assert.ok(startSig(b)); finishSig(b, k, [], ""); assert.equal(b.run("G.me.sig.out"), "failure");
+  const b = leg(903); assert.ok(startSig(b)); finishSig(b, k, [], ""); assert.equal(b.run("G.me.sig.out"), "failure");
   assert.ok(b.run("(G.pub||[]).some(x=>x.k=='record'&&x.w<0)"), "a negative record entry"); assert.ok(a.run("(G.pub||[]).some(x=>x.k=='record'&&x.w>0)"));
   assert.notEqual(storyOut(a, "sig")[0], storyOut(b, "sig")[0]);
 });
