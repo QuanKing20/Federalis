@@ -53,7 +53,7 @@ test("Painted screens: text has WCAG AA contrast against the brightest and darke
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const all = [];
-    for (const t of ["Office", "Elections", "Legislature", "Draft", "Laws", "People", "Stories", "State", "News"]) {
+    for (const t of ["Office", "Elections", "Legislature", "Draft", "Laws", "People", "Stories", "State", "News", "Courts", "Justice", "Economy", "Energy", "History"]) {
       const p = await open(browser); await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(1200);
       const bad = await contrastFails(browser, p, t); if (bad.length) all.push(t + ": " + bad.slice(0, 5).join(" | "));
       await p.context().close();

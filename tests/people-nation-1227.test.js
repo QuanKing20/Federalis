@@ -48,3 +48,20 @@ test("Nation: map hero above the fold beside the scorecards; Press banner is a t
     assert.ok(st.bg, "Stories has a painting as its page background");
   } finally { await browser.close(); }
 });
+test("Report screens: painted page, short title strip, and the bench portraits are the Courts hero", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    const bad = [];
+    for (const t of ["Courts", "Justice", "Economy", "Energy", "History"]) {
+      await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(400);
+      const r = await p.evaluate(() => ({ bg: document.querySelector("main.view").style.getPropertyValue("--office-bg"), h: document.querySelector("header.economic-mast").getBoundingClientRect().height }));
+      if (!/assets\/scenes\//.test(r.bg) || r.h > 140) bad.push(t + ":" + JSON.stringify(r));
+    }
+    assert.deepEqual(bad, [], "report screens differ: " + bad.join("; "));
+    await p.evaluate(() => { tab = "Courts"; render(); }); await p.waitForTimeout(400);
+    const f = await p.evaluate(() => [...document.querySelectorAll(".cp-bench-faces .cp-bf")].map(e => Math.round(e.querySelector("img,svg").getBoundingClientRect().width)));
+    assert.ok(f.length >= 5, "bench faces shown, got " + f.length);
+    assert.ok(Math.min(...f) >= 80, "bench portraits are large: " + f.join(","));
+  } finally { await browser.close(); }
+});

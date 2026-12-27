@@ -559,7 +559,7 @@ function cpExecH() {
 function cpBenchFaces(lv) {
   const B = (G.ct.sc[lv] || []).map(i => i ? who(i) : null); if (!B.length) return "";
   const tone = j => { const b = phBand(j.ph); return b == "lib" ? "d" : b == "con" ? "r" : "w"; };
-  return `<div class="cp-bench-faces" role="list" aria-label="The bench, seat by seat">${B.map(j => `<div class="cp-bf" role="listitem">${j ? cpFace(j, 46, tone(j), j.nm) : cpFace(null, 46)}<small>${j ? esc(String(j.nm).split(" ").pop()) : "Vacant"}</small></div>`).join("")}</div>`;
+  return `<div class="cp-bench-faces" role="list" aria-label="The bench, seat by seat">${B.map(j => `<div class="cp-bf" role="listitem">${j ? cpFace(j, 92, tone(j), j.nm) : cpFace(null, 92)}<small>${j ? esc(String(j.nm).split(" ").pop()) : "Vacant"}</small></div>`).join("")}</div>`;
 }
 function cpCourtsH() {
   if (!G.ct) return ""; const lv = (typeof CTV !== "undefined" && CTV) || (G.off == 0 || G.off == 1 ? "S" : "F"), cs = (G.ct.cs || []).filter(c => c.lv == lv);
