@@ -11,6 +11,9 @@ function atomic(file,value){
 }
 async function critique(rows,folder,request=fetch,budget=115000,guard=model=>request===fetch?require('./resource.cjs').inferenceForModel(model):{ok:true}){
  const end=Date.now()+budget;
+ // A real image generation needs a usable time window. Do not burn retries
+ // on a nearly exhausted slice; the pending image stays checkpointed.
+ const minWindow=request===fetch?15000:1000;
  let model,unavailable;
  const resources=await guard();
  if(!resources.ok)unavailable=resources.reason;
@@ -46,9 +49,9 @@ async function critique(rows,folder,request=fetch,budget=115000,guard=model=>req
  const available=!!model;let warm=false;
  if(!available&&pending.length)issue(unavailable);
  for(const {k,v,hash,attempt} of pending){
-  const left=end-Date.now();
-  if(!available||left<1000)break;
+  if(!available||end-Date.now()<minWindow)break;
   const now=await guard(warm?model:undefined);if(!now.ok){deferred=now.reason;issue(deferred);break;}
+  const left=end-Date.now();if(left<minWindow)break;
   const entry={model,hash,attempt:attempt+1};
   saved[k]=entry;
   let reason='connection';
@@ -141,7 +144,7 @@ Object.assign(module.exports,{route,describe});
 
 // Leave the scheduled child time for validation and publishing. Each image is checkpointed;
 // a slower remote API must not discard the completed local review.
-async function resume(data,io,request=fetch,budget=150000){
+async function resume(data,io,request=fetch,budget=210000){
  const root=path.join(data,'reports');
  if(!fs.existsSync(root))return 'idle';
  const routes=['Office','Stories','People','Elections','Legislature','Draft','Laws','Executive','Courts','Justice','State','Economy','Energy','News','History'];
@@ -169,7 +172,10 @@ async function resume(data,io,request=fetch,budget=150000){
   }catch{}
   }
  }
- for(const {layout,id,folder,file,rows,info,retry} of ready.sort((a,b)=>(a.when||a.fileTime)-(b.when||b.fileTime)||Number(b.id.split('-')[0])-Number(a.id.split('-')[0]))){
+ // Active successor previews must not wait behind dozens of superseded
+ // open draft reports. Complete the newest verified QA preview first;
+ // older exact checkpoints remain available and resume once it is done.
+ for(const {layout,id,folder,file,rows,info,retry} of ready.sort((a,b)=>Number(b.id.split('-')[0])-Number(a.id.split('-')[0])||Number(a.layout!=='layout')-Number(b.layout!=='layout')||(a.when||a.fileTime)-(b.when||b.fileTime))){
   const [pr,revision]=id.split('-');
   const valid=()=>{const p=io.pull(Number(pr));return p?.state==='open'&&p.head?.repo?.full_name==='QuanKing20/Republic'&&p.head.sha===revision};
   if(!valid())continue;
