@@ -241,7 +241,7 @@ function distH(){const me=G.me,d=me.dst;if(!d||G.off<0||!me.P)return"";const k=D
    economy=`Unemployment ${f1(h.u)}%, ${f1(h.u)==f1(nat.u)?"the same as":h.u>nat.u?"above":"below"} the national ${f1(nat.u)}%; average pay $${f1(h.w)}k.`}
  } else{politics=`${kind[0].toUpperCase()+kind.slice(1)}: ${mg?`${side} by ${mg} point${mg==1?"":"s"} (${own?"your party’s ground":"the other party’s ground"})`:"evenly split"}; ${tr}`;
   economy=`${esc(IND[d.ind][1])}; ${Math.abs(Math.round(d.inc*100-100))?`incomes ${Math.abs(Math.round(d.inc*100-100))}% ${d.inc>=1?"above":"below"} the state average`:"incomes at the state average"}`}
- return`<div class="c constituency-record"><h3>${ic("map",14)} ${sw?"Your constituency":"Your district"}: ${esc(d.nm)} ${hp("dist")}</h3><p class="m" style="margin:0 0 6px">${sw==2?"You answer to the whole country: every state, city and farm.":sw?`You answer to every voter in ${sn(G.home)}: its cities, suburbs and farms alike.`:`${dAn(k.n,1)} district in ${sn(G.home)}: ${k.dem}.`}</p>${sw?"":`<div class="dl-meter" role="img" aria-label="District lean: ${mg?side+" by "+mg+" point"+(mg==1?"":"s"):"evenly split"}"><span class="dl-r">R</span><div class="dl-bar"><i class="dl-fill" style="left:${Math.min(50,50+dl/1.7)}%;width:${Math.abs(Math.max(-50,Math.min(50,dl/1.7)))}%"></i><u class="dl-mark" style="left:${Math.max(2,Math.min(98,50+dl/1.7)).toFixed(1)}%"></u><s></s></div><span class="dl-d">D</span><b class="dl-say">${mg?`${side[0]}+${mg}`:"Even"}</b></div>`}<div class="row n"><span>Politics</span><b>${politics}</b></div><div class="row n"><span>Economy</span><b>${economy}</b></div><div class="row n"><span>What constituents care about</span><b>${(sw&&top.length?top:k.pri.map(x=>CATS[x])).join(", ")}</b></div></div>`}
+ return`<div class="c constituency-record"><h3>${ic("map",14)} ${sw?"Your constituency":"Your district"}: ${esc(d.nm)} ${hp("dist")}</h3>${sw?"":(typeof cpMapH==="function"?`<figure class="dist-map" aria-label="${esc(sn(G.home))}, where your district lies">${cpMapH([],{zoom:true}).replace("<svg ","<svg preserveAspectRatio=\"xMidYMid slice\" ")}<figcaption>${esc(d.nm)} · ${esc(sn(G.home))}</figcaption></figure>`:"")}<p class="m" style="margin:0 0 6px">${sw==2?"You answer to the whole country: every state, city and farm.":sw?`You answer to every voter in ${sn(G.home)}: its cities, suburbs and farms alike.`:`${dAn(k.n,1)} district in ${sn(G.home)}: ${k.dem}.`}</p>${sw?"":`<div class="dl-meter" role="img" aria-label="District lean: ${mg?side+" by "+mg+" point"+(mg==1?"":"s"):"evenly split"}"><span class="dl-r">R</span><div class="dl-bar"><i class="dl-fill" style="left:${Math.min(50,50+dl/1.7)}%;width:${Math.abs(Math.max(-50,Math.min(50,dl/1.7)))}%"></i><u class="dl-mark" style="left:${Math.max(2,Math.min(98,50+dl/1.7)).toFixed(1)}%"></u><s></s></div><span class="dl-d">D</span><b class="dl-say">${mg?`${side[0]}+${mg}`:"Even"}</b></div>`}<div class="row n"><span>Politics</span><b>${politics}</b></div><div class="row n"><span>Economy</span><b>${economy}</b></div><div class="row n"><span>What constituents care about</span><b>${(sw&&top.length?top:k.pri.map(x=>CATS[x])).join(", ")}</b></div></div>`}
 
 // first-day checklist: every step reflects real state and marks itself done
 const fdOK=()=>{const pl=Math.min(3,(G.plat||[]).length),ans=(G.inbox||[]).some(i=>i.st!="open"),bill=[...G.bills,...G.done].some(b=>b.sp&&b.sp.id==0&&!b.req);return[pl>=3,ans,bill]};
@@ -318,17 +318,22 @@ function officeHeaderH(former=false){
   ${officeFigsH()}
  </section>`}
 // Three figures for the hero, each read from state that already exists (nothing new is stored or invented).
-function officeFigsH(){try{const f=[];
- if(typeof pwJob==="function"&&pwJob()&&typeof appr==="function"){const a=Math.round(appr());f.push(`<div class="ohf"><dd data-count="${a}" data-suf="%">${a}%</dd><dt>Job approval</dt></div>`)}
- const el=typeof calendar==="function"?calendar().find(e=>e.k=="elect"):null;if(el){const n=Math.max(0,el.q-G.n.q);f.push(`<div class="ohf"><dd data-count="${n}">${n}</dd><dt>${n===1?"quarter":"quarters"} to the election</dt></div>`)}
- if(G.off>=0){const m=G.bills.filter(b=>b.sp.id==0&&!b.req&&b.st!="dead"&&b.st!="law").length;f.push(`<div class="ohf"><dd data-count="${m}">${m}</dd><dt>${m===1?"bill":"bills"} of yours moving</dt></div>`)}
- return f.length?`<dl class="office-head-figs" aria-label="Where you stand">${f.join("")}</dl>`:""}catch(e){return""}}
+function officeFigsH(){try{const f=[],A=G.apH||[];
+ // Only things the top bar does not already show: movement since last quarter and the warmest and coolest ties.
+ if(typeof pwJob==="function"&&pwJob()&&A.length>=2){const d=Math.round((A[A.length-1]-A[A.length-2])*10)/10,ab=Math.abs(d);f.push(d===0?`<div class="ohf"><dd>Steady</dd><dt>approval since last quarter</dt></div>`:`<div class="ohf ${d>0?"up":"dn"}"><dd data-count="${ab}" data-pre="${d>0?"+":"\u2212"}">${d>0?"+":"\u2212"}${ab}</dd><dt>approval points since last quarter</dt></div>`)}
+ const all=[];for(const c of (typeof CHALL!=="undefined"?CHALL:[]))for(const m of members(c))if(m&&m.id&&!m.P&&Number.isFinite(m.rel))all.push(m);
+ const close=all.filter(m=>m.rel>=5).sort((a,b)=>b.rel-a.rel||a.id-b.id)[0],cold=all.filter(m=>m.rel<=-3).sort((a,b)=>a.rel-b.rel||a.id-b.id)[0],nm=m=>esc(String(m.nm||"").split(" ").slice(-1)[0]);
+ if(close)f.push(`<div class="ohf"><dd>${nm(close)}</dd><dt>your warmest tie</dt></div>`);
+ if(cold)f.push(`<div class="ohf"><dd>${nm(cold)}</dd><dt>your coolest tie</dt></div>`);
+ if(!f.length)f.push(`<div class="ohf"><dd>${esc(dt())}</dd><dt>your first quarters</dt></div>`);
+ return`<dl class="office-head-figs" aria-label="Where you stand">${f.join("")}</dl>`}catch(e){return""}}
 // Numbers count up once per quarter per screen; skipped when the player prefers reduced motion.
 (function(){if(typeof MutationObserver==="undefined"||typeof document==="undefined")return;let seen="";
- const run=root=>{const els=root.querySelectorAll?root.querySelectorAll(".office-head-figs [data-count]"):[];if(!els.length)return;
+ const bg=root=>{const img=document.querySelector(".office-head>img.scene-paint");const v=document.querySelector("main.view[data-screen=\"Office\"]");if(img&&v)v.style.setProperty("--office-bg","url(\""+new URL(img.getAttribute("src"),document.baseURI).href+"\")")};
+ const run=root=>{bg(root);const els=root.querySelectorAll?root.querySelectorAll(".office-head-figs [data-count]"):[];if(!els.length)return;
   const key=(G&&G.n?G.n.q:0)+"|"+(typeof tab!=="undefined"?tab:"");if(seen===key)return;seen=key;
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  els.forEach(e=>{const to=+e.dataset.count,suf=e.dataset.suf||"";if(!(to>0))return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/700),v=Math.round(to*(1-Math.pow(1-k,3)));e.textContent=v+suf;if(k<1&&e.isConnected)requestAnimationFrame(step);else e.textContent=to+suf};requestAnimationFrame(step)})};
+  els.forEach(e=>{const to=+e.dataset.count,suf=e.dataset.suf||"";if(!(to>0))return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/700),v=Math.round(to*(1-Math.pow(1-k,3)));e.textContent=(e.dataset.pre||"")+v+suf;if(k<1&&e.isConnected)requestAnimationFrame(step);else e.textContent=(e.dataset.pre||"")+to+suf};requestAnimationFrame(step)})};
  const start=()=>new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)run(n)}).observe(document.body,{childList:true,subtree:true});
  if(document.body)start();else document.addEventListener("DOMContentLoaded",start)})();
 function officeStoryRow(s){

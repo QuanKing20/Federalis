@@ -24,21 +24,24 @@ test("every main screen uses the same banner: about 200px tall, title 40px or la
     assert.deepEqual(bad, [], "banners differ: " + bad.join("; "));
   } finally { await b.close(); }
 });
-test("Office: the room fills the header and three figures sit inside it; figures count up and land on the real value", async () => {
+test("Office: the room is the page background, decisions are papers, figures are new facts, the district has a map", async () => {
   const [b, p] = await go("Office");
   try {
-    const r = await p.evaluate(() => { const h = document.querySelector(".office-head"), img = h.querySelector(".scene-paint"), f = [...h.querySelectorAll(".office-head-figs dd")]; const hb = h.getBoundingClientRect(), ib = img.getBoundingClientRect(); return { h: hb.height, cover: ib.width / hb.width, n: f.length, fs: f.length ? parseFloat(getComputedStyle(f[0]).fontSize) : 0, vals: f.map(e => e.dataset.count) }; });
-    assert.ok(r.h >= 290, "hero is tall, got " + r.h);
-    assert.ok(r.cover >= 0.98, "painting fills the header, got " + r.cover);
-    assert.equal(r.n, 3, "three figures");
-    assert.ok(r.fs >= 36, "figures are large, got " + r.fs);
+    await p.waitForTimeout(800);
+    const r = await p.evaluate(() => {
+      const v = document.querySelector("main.view[data-screen=Office]"), cs = getComputedStyle(v), it = document.querySelector(".office-desk .it"), ics = getComputedStyle(it), f = [...document.querySelectorAll(".office-head-figs dd")], m = document.querySelector(".dist-map svg"), fig = document.querySelector(".office-head-figs");
+      return { bgImg: cs.backgroundImage, att: cs.backgroundAttachment, paper: ics.backgroundImage, ink: ics.color, nf: f.length, fs: f.length ? parseFloat(getComputedStyle(f[0]).fontSize) : 0, mapW: m ? m.getBoundingClientRect().width : 0, labels: [...document.querySelectorAll(".office-head-figs dt")].map(e => e.textContent), repeats: /job approval|campaign funds|budget/i.test(fig ? fig.textContent : "") && !/since last quarter/i.test(fig.textContent) };
+    });
+    assert.match(r.bgImg, /assets\/scenes\/[a-z-]+\.webp/, "the scene painting is the page background: " + r.bgImg);
+    assert.equal(r.att, "fixed", "and stays fixed while the page scrolls");
+    assert.match(r.paper, /gradient/, "the first decision is a paper");
+    const lum = c => { const [a, b2, d] = c.match(/\d+/g).slice(0, 3).map(Number); return (0.2126 * a + 0.7152 * b2 + 0.0722 * d) / 255; };
+    assert.ok(lum(r.ink) < 0.2, "ink on the paper is dark: " + r.ink);
+    assert.ok(r.nf >= 1 && r.fs >= 36, "figures are large: " + r.nf + " at " + r.fs);
+    assert.ok(!r.repeats, "figures do not repeat the top bar: " + r.labels.join("; "));
+    assert.ok(r.mapW >= 380, "the district map fills its card: " + r.mapW);
     await p.waitForTimeout(1200);
-    const after = await p.evaluate(() => [...document.querySelectorAll(".office-head-figs dd")].map(e => e.textContent.replace(/\D/g, "")));
-    assert.deepEqual(after, r.vals, "figures settle on the stored values");
-    const ctx = await p.context().browser().newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
-    const q = await ctx.newPage(); await q.goto(p.url()); await q.waitForTimeout(500);
-    await q.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; tab = "Office"; render(); });
-    const first = await q.evaluate(() => [...document.querySelectorAll(".office-head-figs dd")].map(e => [e.textContent.replace(/\D/g, ""), e.dataset.count]));
-    assert.ok(first.length === 3 && first.every(x => x[0] === x[1]), "with reduced motion the final values show at once: " + JSON.stringify(first));
+    const settled = await p.evaluate(() => [...document.querySelectorAll(".office-head-figs dd[data-count]")].map(e => (e.dataset.pre || "") + e.dataset.count === e.textContent));
+    assert.ok(settled.every(Boolean), "counted figures settle on the stored value");
   } finally { await b.close(); }
 });
