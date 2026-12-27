@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, "..");
 const browser = process.env.REPUBLIC_BROWSER || process.env.CHROMIUM_EXECUTABLE;
 const env = browser ? {...process.env, REPUBLIC_BROWSER:browser, CHROMIUM_EXECUTABLE:browser} : process.env;
 const checks = [
-  ["ch156-runtime-http"], ["desktop-chair-meeting"],
+  ["ch156-runtime-http"], ["desktop-chair-meeting"], ["desktop-record-accuracy"],
   ["ch154a-packaged-graphics", "--strict-profile", "--no-shots"],
   ["ch160a-desktop-polish", "--strict-profile", "--no-shots"], ["desktop-platform-limit"], ["desktop-state-focus"],
   ["desktop-project-stories"], ["desktop-roster-navigation"], ["desktop-chamber-roster"], ["desktop-vote-visibility"],

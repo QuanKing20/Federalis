@@ -632,16 +632,19 @@ function cpSpark(vals, w, h) {
 // Economy: four vital signs from the model's own quarterly history, each with its direction since last quarter.
 function cpEconH() {
   const H = (G.n.hist || []).slice(-12); if (H.length < 2) return "";
+  const recent=H[H.length-1], earlier=H[H.length-2], consecutive=recent[0]===earlier[0]+1;
+  const comparison=consecutive?"since last quarter":"since the previous recorded quarter";
+  const gap=H.some((row,i)=>i>0&&row[0]!==H[i-1][0]+1);
   const T = [["Real growth", 2, 1, "A quarter earlier"], ["Inflation", 3, 0, ""], ["Unemployment", 4, -1, ""], ["Federal policy rate", 5, 0, ""]];
   const tiles = T.map(([l, i, good]) => {
     const v = H.map(r => r[i]), now = v[v.length - 1], d = now - v[v.length - 2];
     const dir = Math.abs(d) < 0.05 ? "flat" : d > 0 ? "up" : "down", tone = !good || dir == "flat" ? "n" : (d * good > 0 ? "g" : "b");
-    return `<div class="cp-tile cp-t-${tone}" role="listitem"><span class="cp-tl-l">${l}</span><b>${f1(now)}%</b><span class="cp-tl-d">${dir == "flat" ? "Unchanged" : (dir == "up" ? "Up " : "Down ") + f1(Math.abs(d)) + " points"} since last quarter</span>${cpSpark(v, 150, 36)}</div>`;
+    return `<div class="cp-tile cp-t-${tone}" role="listitem"><span class="cp-tl-l">${l}</span><b>${f1(now)}%</b><span class="cp-tl-d">${dir == "flat" ? "Unchanged" : (dir == "up" ? "Up " : "Down ") + f1(Math.abs(d)) + " points"} ${comparison}</span>${cpSpark(v, 150, 36)}</div>`;
   }).join("");
-  const series = H.slice().reverse().map((row,index) =>
-    '<tr><th scope="row">'+esc(qlab(G.n.q-index))+'</th>'+
+  const series = H.slice().reverse().map(row =>
+    '<tr><th scope="row">'+esc(Number.isInteger(row[0])?qlab(row[0]):"Unrecorded date")+'</th>'+
     T.map(([,i])=>'<td>'+f1(row[i])+'%</td>').join("")+'</tr>').join("");
-  return `<section class="cp cp-econ" aria-labelledby="cp-econ-t"><header><span class="cp-kick">Vital signs</span><h2 id="cp-econ-t">Where the economy stands</h2></header><div class="cp-tiles" role="list">${tiles}</div>${cpValMapH(k => G.S[k].u, v => f1(v) + "%", "Unemployment by state", "Unemployment rate by state.")}<small class="cp-foot">Latest ${H.length} quarters. Amber marks a change people would not want.</small><details class="trend-table"><summary>Compare by quarter</summary><table><thead><tr><th>Quarter</th>${T.map(([label])=>`<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${series}</tbody></table></details></section>`;
+  return `<section class="cp cp-econ" aria-labelledby="cp-econ-t"><header><span class="cp-kick">Vital signs</span><h2 id="cp-econ-t">Where the economy stands</h2></header><div class="cp-tiles" role="list">${tiles}</div>${cpValMapH(k => G.S[k].u, v => f1(v) + "%", "Unemployment by state", "Unemployment rate by state.")}<small class="cp-foot">Latest ${H.length} recorded quarters. ${Number.isInteger(recent[0])&&recent[0]!==G.n.q?`Recorded through ${esc(qlab(recent[0]))}. `:""}${gap?"Trend lines connect recorded observations. ":""}Amber marks a change people would not want.</small><details class="trend-table"><summary>Compare by quarter</summary><table><thead><tr><th>Quarter</th>${T.map(([label])=>`<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${series}</tbody></table></details></section>`;
 }
 // Executive: every department on one board: its head, and how well it is performing.
 function cpExecH() {

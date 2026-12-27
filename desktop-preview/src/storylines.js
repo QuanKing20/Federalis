@@ -29,7 +29,7 @@ STY.ins={gap:99,title:s=>s.d.mkt?`${sn(s.sc)} insurance market under ${s.d.kind.
   if(s.stg===0&&d.rate&&age>=4){sxStage(s,1);d.pol=+(d.pol+(d.rate==="freeze"?.2:d.rate==="ok"?.02:d.rate==="back"?-.03:.1)+hn(s.id,q)*.04).toFixed(2);
    sxLog(s,`${lastr(s.sc)} now covers about ${Math.round(d.pol*100)}% of the state’s homes.`);sxCover(s,`${lastr(s.sc)} swells to ${Math.round(d.pol*100)}% of homes`,`Insurers have moved policies to the state plan; its claims-paying reserve now depends on a mild season.`,"","")}
   else if(s.stg===1&&(G.ex.dis.some(x=>x.st===s.sc&&x.q>d.dq+0&&(x.kind==="Hurricane"||x.kind==="Wildfire")&&x.q>=s.t0)||age>=8)){
-   const tested=G.ex.dis.some(x=>x.st===s.sc&&x.q>=s.t0&&(x.kind==="Hurricane"||x.kind==="Wildfire")),cover=(d.fund?.6:0)+(d.assess?.5:0)+(d.dep?.25:0)+(d.rate==="back"?.2:0),loss=tested?d.pol*2.2:d.pol*.5;
+   const tested=G.ex.dis.some(x=>x.st===s.sc&&x.q>d.dq&&x.q>=s.t0&&(x.kind==="Hurricane"||x.kind==="Wildfire")),cover=(d.fund?.6:0)+(d.assess?.5:0)+(d.dep?.25:0)+(d.rate==="back"?.2:0),loss=tested?d.pol*2.2:d.pol*.5;
    const sv=G.S[s.sc];
    if(tested&&cover<loss){const M=Math.round(insBase(s.sc)*(1+d.pol*3));sxPay(s.sc,M);G.grp.ten.rel=cl(G.grp.ten.rel-3,-100,100);pub("service",-1.2,`${lastr(s.sc)} ran short and the state paid`);
     sxEnd(s,`The next ${d.kind.toLowerCase()} season overwhelmed ${lastr(s.sc)}. The state covered the shortfall of ${sxM(M)} from reserves and lost the argument that it had planned for it.`);news(`${lastr(s.sc)} runs short after a second storm`,`The state treasury covers ${sxM(M)} in unpaid claims.`)}

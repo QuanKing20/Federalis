@@ -589,15 +589,31 @@ function personCardH(m,title,former=false,priority=false){const tr=personTrust(m
 // each end of it, the alliances on the books, the rivalries, and the dated memories that
 // produced them. Nothing is inflated to make the chart look fuller than the state is.
 function peopleCoalitionH(M){
- const dealt=M.filter(m=>(m.mem||[]).length).sort((a,b)=>(b.rel||0)-(a.rel||0)),best=dealt[0],worst=dealt[dealt.length-1],
-  rivals=M.filter(m=>m.rv),allies=M.filter(m=>m.al!=null),mem=[];
- for(const m of M)for(const e of m.mem||[])if(e.t)mem.push({m,e});
- const last=mem.sort((a,b)=>b.e.q-a.e.q).slice(0,4);
+ // Keep only the four dated records we render. Stable ties retain roster
+ // order; the old full sorts allocated a wrapper for every remembered event.
+ let best=null,worst=null,rivals=0,allies=0;
+ const last=[];
+ for(const m of M){
+  if(m.rv)rivals++;if(m.al!=null)allies++;
+  let dealt=false;
+  for(const e of m.mem||[]){
+   if(!e?.t)continue;
+   dealt=true;
+   const q=e.q;
+   if(q!==(q|0)||(last.length===4&&q<=last[3].e.q))continue;
+   let i=0;while(i<last.length&&last[i].e.q>=q)i++;
+   if(i<4){if(last.length===4)last.pop();last.splice(i,0,{m,e})}
+  }
+  if(dealt){
+   if(!best||(m.rel||0)>(best.rel||0))best=m;
+   if(!worst||(m.rel||0)<=(worst.rel||0))worst=m;
+  }
+ }
  return `<div class="people-coalition" aria-label="Coalition and opposition">
-  ${dealt.length?`<div><small class="command-kicker">${best.rel>=15?"Most trusted":"Closest so far"}</small><b>${esc(best.nm)}</b><small class="m">${esc(relLbl(best))} · ${best.rel>0?"+":""}${Number(best.rel)||0}</small></div>
+  ${best?`<div><small class="command-kicker">${best.rel>=15?"Most trusted":"Closest so far"}</small><b>${esc(best.nm)}</b><small class="m">${esc(relLbl(best))} · ${best.rel>0?"+":""}${Number(best.rel)||0}</small></div>
   <div><small class="command-kicker">Coolest toward you</small><b>${esc(worst.nm)}</b><small class="m">${esc(relLbl(worst))} · ${Number(worst.rel)||0}</small></div>`:`<div class="people-coalition-empty"><small class="command-kicker">No record yet</small><p class="m">Nobody in this chamber has dealt with you. Trust stays neutral until a bill, a promise or a favor is actually on the record.</p></div>`}
-  <div><small class="command-kicker">Alliances</small><b>${allies.length?allies.length:"None"}</b><small class="m">${allies.length?`declared ally${allies.length==1?"":"ies"}`:"no alliance declared"}</small></div>
-  <div><small class="command-kicker">Rivalries</small><b>${rivals.length?rivals.length:"None"}</b><small class="m">${rivals.length?`rival${rivals.length==1?"":"s"} working against your bills`:"no open rivalry"}</small></div>
+  <div><small class="command-kicker">Alliances</small><b>${allies||"None"}</b><small class="m">${allies?`declared ${allies===1?"ally":"allies"}`:"no alliance declared"}</small></div>
+  <div><small class="command-kicker">Rivalries</small><b>${rivals||"None"}</b><small class="m">${rivals?`rival${rivals===1?"":"s"} working against your bills`:"no open rivalry"}</small></div>
  </div>
  ${last.length?`<div class="people-ledger"><small class="command-kicker">What this chamber remembers</small>${last.map(x=>`<div class="n"><small class="m">${esc(qlab(x.e.q))}</small> <b>${esc(x.m.nm)}</b> ${esc(x.e.t)}${x.e.w<0?` <small class="dn">${f1(x.e.w)}</small>`:""}</div>`).join("")}</div>`:""}`}
 // The bar used to be a single grey block on a screen that had 98 neutral colleagues and nobody else: it read as progress
@@ -606,7 +622,7 @@ function peopleCoalitionH(M){
 function peopleSummaryH(M,ch){const counts={friendly:0,neutral:0,wary:0};M.forEach(m=>counts[personTrust(m)]++);const n=M.length||1,
  share=k=>Math.round(counts[k]/n*100),top=["friendly","neutral","wary"].sort((a,b)=>counts[b]-counts[a])[0],
  label=`Friendly ${counts.friendly}, neutral ${counts.neutral}, wary ${counts.wary} of ${M.length} colleague${M.length===1?"":"s"}`;
- return `<div class="people-summary c" aria-label="Chamber relationships"><div><small class="command-kicker">Relationships · ${esc(CHN[ch])}</small><h3>${M.length} colleagues</h3><div class="relationship-distribution" role="img" aria-label="${esc(label)}">${["friendly","neutral","wary"].map(k=>`<span class="${k}" style="width:${counts[k]/n*100}%"></span>`).join("")}${M.length?`<b class="relationship-bar-read" aria-hidden="true">${share(top)}% ${top}</b>`:""}</div><div class="relationship-labels">${["friendly","neutral","wary"].map(k=>`<span><i class="${k}"></i>${k[0].toUpperCase()+k.slice(1)} ${counts[k]} <small>${share(k)}%</small></span>`).join("")}</div><p class="relationship-bar-note">${M.length?(counts[top]===M.length?`Nobody in this chamber is a friend or a rival yet. The bar fills only as you deal with people.`:`The bar shows the share of each kind of relationship, not progress toward a goal.`):"No colleagues yet."}</p></div><div class="people-summary-note">Relationships reflect actual trust. Friendly ≥15 · wary ≤−15. Open a dossier to learn what each politician remembers.</div></div>`}
+ return `<div class="people-summary c" aria-label="Chamber relationships"><div><small class="command-kicker">Relationships · ${esc(CHN[ch])}</small><h3>${M.length} colleagues</h3><div class="relationship-distribution" role="img" aria-label="${esc(label)}">${["friendly","neutral","wary"].map(k=>`<span class="${k}" style="width:${counts[k]/n*100}%"></span>`).join("")}${M.length?`<b class="relationship-bar-read" aria-hidden="true">${share(top)}% ${top}</b>`:""}</div><div class="relationship-labels">${["friendly","neutral","wary"].map(k=>`<span><i class="${k}"></i>${k[0].toUpperCase()+k.slice(1)} ${counts[k]} <small>${share(k)}%</small></span>`).join("")}</div><p class="relationship-bar-note">${M.length?(counts[top]===M.length?`All colleagues in this chamber are ${top}. The bar shows the share of each relationship type, not progress toward a goal.`:`The bar shows the share of each kind of relationship, not progress toward a goal.`):"No colleagues yet."}</p></div><div class="people-summary-note">Relationships reflect actual trust. Friendly ≥15 · wary ≤−15. Open a dossier to learn what each politician remembers.</div></div>`}
 function peopleChamber(){const all=CHALL.filter(c=>members(c).length),ch=PCH&&all.includes(PCH)?PCH:(homeCh()&&all.includes(homeCh())?homeCh():all[0]);PCH=ch;
  return {all,ch,chamber:members(ch).filter(m=>!m.P)}}
 function peopleResults(){const {all,ch,chamber}=peopleChamber(),q=PQ.trim().toLowerCase(),cats=G.cm[ch],ld=G.ld[ch];

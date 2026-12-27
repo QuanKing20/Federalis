@@ -1,0 +1,30 @@
+"use strict";
+const assert=require("node:assert/strict");
+const H=require("./ch151-save-helpers.cjs");
+
+async function economyRecord(){
+ const profile=await H.freshCtx("economy-record");
+ try{
+  const page=profile.ctx.pages()[0]||await profile.ctx.newPage(),errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  await page.setViewportSize({width:1280,height:720});
+  await page.goto(H.ORIGIN);await H.ready(page);await H.startCareer(page,{...H.CFG,sd:42});
+  await page.evaluate(()=>{G.n.q=12;G.n.hist=[[4,1,2,3,4,5],[7,1,3,4,5,6],[11,1,4,5,6,7]];tab="Economy";render()});
+  const table=page.locator(".cp-econ .trend-table");
+  await table.locator("summary").click();
+  for(const [width,height] of [[1280,720],[1440,900]]){
+   await page.setViewportSize({width,height});await H.settle(page);
+   assert.deepEqual(await table.locator("tbody th").allTextContents(),["Q4 2029","Q4 2028","Q1 2028"]);
+   const state=await table.evaluate(el=>{
+    const date=el.querySelector("tbody th"),data=el.querySelector("tbody td"),main=document.querySelector(".shell > .main");
+    return {left:getComputedStyle(date).textAlign,nowrap:getComputedStyle(data).whiteSpace,
+      tableFits:el.scrollWidth<=el.clientWidth+1,mainFits:main.scrollWidth<=main.clientWidth+1};
+   });
+   assert.deepEqual(state,{left:"left",nowrap:"nowrap",tableFits:true,mainFits:true});
+  }
+  assert.match(await page.locator(".cp-econ").innerText(),/previous recorded quarter/);
+  assert.deepEqual(errors,[]);
+ }finally{await profile.ctx.close();await H.removeOwnedProfile(profile.dir)}
+}
+H.runSuite({schema:"republic.desktop-record-accuracy/1",scenarios:{economyRecord}})
+ .catch(error=>{console.error(error);process.exitCode=1});

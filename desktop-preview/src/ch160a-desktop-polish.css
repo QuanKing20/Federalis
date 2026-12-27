@@ -387,6 +387,9 @@ html[data-graphics-sprint="1"] main.view[data-screen="Elections"] .rkv .rk-hq {
 .trend-table { grid-column: 1/-1; overflow: auto; }
 .trend-table table { width: 100%; font-variant-numeric: tabular-nums; text-align: right; }
 .trend-table th, .trend-table td { padding: 6px; border-bottom: 1px solid #344554; }
+.trend-table tr > :first-child { text-align: left; white-space: nowrap; }
+.trend-table td { white-space: nowrap; }
+.trend-table thead th { color: #f3d9a6; vertical-align: bottom; }
 .trend-table tbody tr:hover { background: #2b4053; }
 .rkv .rk-bar-head { position: relative; isolation: isolate; overflow: hidden; }
 .rkv .rk-bar-head .campaign-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; opacity: .38; mask-image: linear-gradient(to right, transparent 8%, black 50%, transparent 93%); }
