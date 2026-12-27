@@ -42,6 +42,8 @@ def compact(out):
             for (k,h),n in zip(inv.items(),sizes):
                 check(digest(stream.read(n))==h,k)
             check(not stream.read(1),'trailing data')
+    if len(sys.argv)>2:
+        Path(sys.argv[2]).write_text(digest(loose[LAUNCH]),encoding="ascii")
     print(json.dumps(dict(files=len(loose)+1,resources=len(inv),bytes=out.stat().st_size,
                           sha256=digest(out.read_bytes()),inventory=digest(loose[INVENTORY]))))
 

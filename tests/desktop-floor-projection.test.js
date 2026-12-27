@@ -38,3 +38,14 @@ test("open promises control the player forecast until an explicit choice overrid
  run('delete G.act["v"+testBill.id];deal.st="lapsed"');
  assert.equal(run("floorChoice(testBill)"),undefined);
 });
+test("passage, suspension, cloture and committee forecasts use distinct thresholds",()=>{
+ const run=start();
+ const rule=(ch,y,n,p,extra={},committee=false)=>run('lgxThreshold(__qaData.b,__qaData.b.ch,Array(__qaData.total),__qaData.y,__qaData.n,__qaData.p,{i:__qaData.ideal},__qaData.committee)',{b:{ch,sp:{p:"D"},...extra},total:y+n+p,y,n,p,committee,ideal:run("vpOf()?.ideo??G.prs?.ideo??0")});
+ assert.equal(rule("USH",250,185,0,{sc:{all:.8}}).need,290);
+ assert.equal(rule("USH",250,184,1,{sc:{all:.8}}).need,290);
+ assert.equal(rule("USH",250,185,0,{sc:{all:.8},susp:1}).need,218);
+ assert.equal(rule("USS",50,49,1,{clo:1}).need,50);
+ assert.equal(rule("USS",50,50,0,{clo:1}).tie,true);
+ assert.equal(rule("USS",50,50,0).need,60);
+ assert.equal(rule("USS",10,9,1,{},true).need,11);
+});

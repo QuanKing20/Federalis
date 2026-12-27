@@ -73,12 +73,12 @@ jobs:
           node tools/cert/endurance.cjs prior/desktop-preview "receipts/Republic QA – Québec" receipts/endurance.json
       - name: Extract and certify compact player ZIP
         run: |
-          python tools/cert/compact.py Republic-Desktop.zip
+          python tools/cert/compact.py Republic-Desktop.zip receipts/compact-launcher.sha256
           if ($LASTEXITCODE) { exit 1 }
           $watch = [Diagnostics.Stopwatch]::StartNew()
           Expand-Archive -LiteralPath Republic-Desktop.zip -DestinationPath "Compact QA – Québec" -ErrorAction Stop
           Write-Host "Compact extraction milliseconds" $watch.ElapsedMilliseconds
-          node tools/cert/compact-verify.cjs "Compact QA – Québec"
+          node tools/cert/compact-verify.cjs "Compact QA – Québec" receipts/compact-launcher.sha256
           if ($LASTEXITCODE) { exit 1 }
           node tools/cert/desktop.cjs "Compact QA – Québec" receipts/compact.json --compact
           if ($LASTEXITCODE) { exit 1 }

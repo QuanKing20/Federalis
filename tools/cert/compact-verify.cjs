@@ -30,6 +30,7 @@ function compactState(root){
  return state;
 }
 async function verifyHTTP(root){
+ assert.equal(H.sha(fs.readFileSync(path.join(root,profile+"launch.cjs"))),fs.readFileSync(process.argv[3],"ascii").trim(),"generated launcher mismatch");
  compactState(root);
  const inv=JSON.parse(fs.readFileSync(path.join(source,profile+"inventory.json")));
  const api=require(path.join(root,profile+"launch.cjs")),app=api.start(root,{desktop:true,testPort:49547});

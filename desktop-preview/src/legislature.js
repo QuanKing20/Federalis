@@ -36,6 +36,20 @@ function lgxVariant() {
 }
 function lgxPreviewActive() { return lgxVariant() !== "base"; }
 
+// Reuse the live chamber rules without casting a vote or deciding attendance.
+// A tie-break can settle passage, never cloture. Fiscal reconciliation
+// requires another vote on a different text and cannot be promised here.
+function lgxThreshold(b,ch,M,y,n,p,bb,committee){
+ const majority=Math.floor(M.length/2)+1;
+ if(committee||!["USH","USS"].includes(ch))return {need:majority};
+ const r={M,y,n,p},cast=y+n;
+ const suspension=ch==="USH"&&b.ch===ch&&typeof fpath==="function"&&fpath(b)==="susp";
+ if(suspension)return {need:Math.max(1,Math.ceil(2*cast/3)),suspension:true};
+ const required=Math.floor(cast/2)+1;
+ const cloture=ch==="USS"&&!b.clo;
+ const tie=!cloture&&ch==="USS"&&typeof vpTie==="function"&&vpTie(ch,r,b)&&vpYea(b,bb);
+ return {need:cloture?60:tie?y:required,tie,cloture,required};
+}
 const LGX = (() => {
   const E = esc, X = {};
   let PROJ = null;
@@ -123,7 +137,7 @@ const LGX = (() => {
         if (Math.abs(v) < .12) { u++; if (v > 0) leanY++; }
         if (v > 0) y++; else n++;
       }
-      PROJ.set(key, { y, n, u, leanY, present, tot: M.length, need: Math.floor(M.length / 2) + 1, committee: !!C, group: C ? C.nm : CHN[ch] });
+      PROJ.set(key, { y, n, u, leanY, present, tot: M.length, ...lgxThreshold(b,ch,M,y,n,present,bb,!!C), committee: !!C, group: C ? C.nm : CHN[ch] });
     }
     return PROJ.get(key);
   }
@@ -334,8 +348,8 @@ const LGX = (() => {
     const ld = G.ld && G.ld[ch], recon = !!ld && b.sp && b.sp.p === ld.maj && (b.p || []).some(x => typeof FISC !== "undefined" && FISC.includes(x.t));
     if (p.y >= 60 && p.y <= 63) return { state: "risk", line: `Right at the 60-vote line: ${p.y} are projected Yea and 60 are needed to end a filibuster. The projection runs a few Yeas high because Not Voting and Present are left out, so this could fall short.` };
     if (p.y >= 60) return { state: "next", line: `Likely, not counted: ${p.y} are projected Yea, and 60 are needed to end a filibuster.` };
-    if (recon) return { state: p.y >= p.need ? "next" : "risk", line: `Likely, not counted: 51 would pass it, and 60 are needed to end a filibuster. As a budget bill from the majority party it could go through reconciliation, which needs only 51.` };
-    return { state: "risk", line: `Likely, not counted: 51 would pass it, but 60 are needed to end a filibuster. ${p.y} are projected Yea.` };
+    if (recon) return { state: p.y >= p.need ? "next" : "risk", line: `Likely, not counted: ${p.required} would pass it, and 60 are needed to end a filibuster. As a budget bill from the majority party it could go through reconciliation, which needs only 51.` };
+    return { state: "risk", line: `Likely, not counted: ${p.required} would pass it, but 60 are needed to end a filibuster. ${p.y} are projected Yea.` };
   }
 
   /** The members who could still go either way on this bill, closest to the line first. Pure: reads votes, creates nothing. */
@@ -350,7 +364,7 @@ const LGX = (() => {
     const ch = b.ch, steps = [];
     const C = b.cm && G.cm && G.cm[ch] && typeof cmte === "function" ? cmte(ch, b.cm) : null;
     const chair = C ? who(C.chair) : null;
-    const yeaWord = p => `${p.y} of ${p.tot} likely Yea` + (p.y * 2 > p.tot ? "" : ", short of a majority");
+    const yeaWord = p => `${p.y} of ${p.tot} likely Yea` + (p.y >= p.need ? "" : ", short of the threshold");
     if (b.st === "committee" && C) {
       let cs;
       if (b.hn) cs = { state: "done", head: "Chair has held the hearing", line: `${E(C.nm)} Committee, Chair ${E(chair ? chair.nm : "")}.` };
@@ -519,6 +533,9 @@ const LGX = (() => {
     const likelyY = p.y - p.leanY, likelyN = p.n - (p.u - p.leanY);
     const total = Math.max(1, p.tot), yp = likelyY / total * 100, up = p.u / total * 100, np = likelyN / total * 100;
     const short = p.need - p.y;
+    const rule = p.cloture ? "Cloture takes 60 votes. Reconciliation would require a separate budget vote." :
+      p.tie ? "The Vice President is projected to break the tie in favor." :
+      p.suspension ? "Suspension requires two thirds of votes cast." : "";
     const blocs = (() => { try { return typeof coalOf === "function" ? coalOf(b) : []; } catch (e) { return []; } })();
     const fm = f => (typeof FNAME === "function" ? FNAME(f) : String(f));
     return `<section class="lgx-panel lgx-floor" aria-label="${p.committee ? "Committee count" : "Floor count"}">
@@ -528,7 +545,7 @@ const LGX = (() => {
       <div class="lgx-b-whip" role="img" aria-label="${likelyY} likely yea, ${p.u} undecided, ${likelyN} likely nay${p.present ? ", 1 present" : ""} of ${p.tot} seats">${likelyY ? `<span class="y" style="width:${yp}%"></span>` : ""}${p.u ? `<span class="u" style="width:${up}%"></span>` : ""}${likelyN ? `<span class="n" style="width:${np}%"></span>` : ""}${p.present ? `<span style="width:${100 / total}%;background:#c3b69e"></span>` : ""}</div>
       <dl class="lgx-b-counts"><div><dt>Likely yea</dt><dd>${likelyY}</dd></div><div><dt>Undecided</dt><dd>${p.u}</dd></div><div><dt>Likely nay</dt><dd>${likelyN}</dd></div><div><dt>Needed</dt><dd>${p.need}</dd></div></dl>
       ${p.present ? '<p class="lgx-note">Your vote is Present.</p>' : ""}
-      <p class="lgx-b-verdict ${short <= 0 ? "ok" : "warn"}">${short <= 0 ? `Projected to pass with ${p.y - p.need} to spare.` : `Short by ${short} vote${short === 1 ? "" : "s"}.`} <small>Forecast includes ${p.leanY} undecided leaning Yea. This is not a recorded vote.</small></p>
+      <p class="lgx-b-verdict ${short <= 0 ? "ok" : "warn"}">${short <= 0 ? `${p.cloture ? "Projected to clear cloture" : "Projected to pass"} with ${p.y - p.need} to spare.` : `Short by ${short} vote${short === 1 ? "" : "s"}.`} <small>${rule} The forecast counts ${p.leanY} undecided leaning Yea.</small></p>
       ${blocs.length ? `<div class="lgx-b-blocs"><h4>Coalition blocs</h4>${blocs.map(x => `<div class="lgx-b-bloc"><div class="lgx-b-bloc-t"><b>${E(fm(x.f))}</b><small>${x.y} Yea · ${x.u} undecided · ${x.n} Nay</small>${x.con ? `<p>Most cited concern (${x.cn}): “${E(x.con)}”</p>` : ""}</div>${st.mine && x.w ? `<button type="button" class="lgx-btn secondary small" onclick="talk(${x.w.m.id},${b.id})" title="Talk to the member of this bloc closest to yes">Talk</button>` : ""}</div>`).join("")}</div>` : ""}
       <div class="lgx-floor-acts"><button type="button" class="lgx-btn secondary small" onclick="HM='b${b.id}';render()">Show likely vote on seats</button>${st.mine && G.foc !== b.id && ["committee", "calendar"].includes(b.st) ? `<button type="button" class="lgx-btn small" onclick="focusBill(${b.id})">Open campaign</button>` : ""}</div>
     </section>`;
