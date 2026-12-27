@@ -1620,13 +1620,14 @@ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft
 html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc button.s{background:#2a3340 !important;color:#fff3d6 !important;border-color:#2a3340 !important}
 html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc .draft-actions select,html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc select{background:#fff8e6 !important;color:#1f1b14 !important;border-color:#8a7a52 !important}
 @media (min-width:1400px){
- html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) !important;align-items:start;column-gap:22px;gap:0 22px}
+ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) !important;grid-template-rows:auto auto 1fr;align-items:start;gap:0 22px}
  html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>div:first-child{display:contents}
  html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>div:first-child>.dfstart{grid-column:1/-1;grid-row:1;margin-bottom:14px}
- html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>div:first-child>.draft-editor{grid-column:1;grid-row:2/span 40;margin:0}
- html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>div:first-child>:not(.dfstart):not(.draft-editor),html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>.stack{grid-column:2;margin-top:0;margin-bottom:12px}
- html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>div:first-child>.cp-draft{grid-template-columns:1fr !important}
- html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>div:first-child>.cp-draft .cpd-win li{grid-template-columns:100px 1fr 52px}
+ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>div:first-child>.draft-editor{grid-column:1;grid-row:2;margin:0}
+ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>div:first-child>.draft-analysis{grid-column:2;grid-row:2/span 2;min-width:0}
+ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>.stack{grid-column:1;grid-row:3;margin-top:14px}
+ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns .draft-analysis>.cp-draft{grid-template-columns:1fr !important}
+ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns .draft-analysis>.cp-draft .cpd-win li{grid-template-columns:100px 1fr 52px}
 }
 html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc label:not(.dfl),html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc .draft-actions{color:#3a3324 !important}
 html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc>p,html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc>p *:not(button):not(select),html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc input.dft{color:#1f1b14 !important;opacity:1 !important}

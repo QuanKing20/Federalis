@@ -2004,7 +2004,7 @@
   "src/crew.js": "71ce29cf1009d4db5f3d3d30e3ba305875be8c5e07f2fab3f45492e537fea00e",
   "src/data.js": "27c78859b7b6bb30dfb422b4bca1570709ea0fbe020019149bea806375e62e5a",
   "src/deskview.js": "561344e573a1248e556e1c22d7c61fa1727bf831f10aa7ac35a3a728ffe66371",
-  "src/drafting.js": "8e30d85ffc74f501a8d4c74eca1c00f190d3b514d43cc6162460a5e683a680ab",
+  "src/drafting.js": "2fc87011f4204ce47b5fccfebbbefe48a9d2b25ada64e88a5cdea85cd8215759",
   "src/econ.js": "fa50b9ebdeefddba3cbb1a8b72ef5fbfb3fe2917ed0ebe49b68a39dcf00565ec",
   "src/economy.js": "9e6a3ba65594e5fd73c36ca19880d8ee74f15f2e60049f4d1fd3211d0f97a108",
   "src/econui.js": "0a8f262cc83ffb62824ba1ab6ba75acb345d5d705796dd6863e1ee33c2c352a0",
@@ -2086,7 +2086,7 @@
   "src/ui.js": "dfe70e3076b7b29244f07ff24bc377281e27a8323630d5ce46e7578dfac5bb10",
   "src/ui2.css": "99854fd9249c94653ea8560c7898c87b359720a3a914ce33ef3eeaca4ac92788",
   "src/ui3.css": "562c0f57e215f718c632e3dadccfb8221f0611e369de4ccb4b4baa182d9c6f89",
-  "src/ui4.css": "aa3b94b5b42b0abff47d4c72d4092e39b2e622a5721948cd3dfbc59d98ccf4b6",
+  "src/ui4.css": "ce598fc12d99323736192fa74d876d7d37732efba3e5d8e74e5fcd512585b24b",
   "src/util.js": "4096a36cf8ab9888102bb7f63158570c2cce76f7dddfe00767be07f7c1eb5623",
   "src/vw-civic.css": "464031f7447349c494d200f89af974bf692ae4b4c59db28e13967230d339ccc6",
   "src/world.js": "7b418b4de9dc20bc09ddf75fab8776ed9b50e78b0125db3c59b84a7c0d0dd4a9"
