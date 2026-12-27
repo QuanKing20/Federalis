@@ -50,7 +50,7 @@ function rDfiscal(){const{P,bad,warn,A,B}=DR,h=G.S[G.home],me=G.me,fin=provFin(P
 // Who runs the chambers a bill must pass, in the game's live seat counts, and what that means for a first bill. Read-only: no state is created or changed.
 function dfControl(){if(!introOpts().length||!G.ld)return"";const fed=/^US/.test(draftCh()),cs=(fed?["USH","USS"]:["SH","SS"]).filter(c=>G.ld[c]&&members(c).length>0);if(!cs.length)return"";
  const PN={D:"Democrats",R:"Republicans"},me=G.me.p,seats=c=>{const m=members(c),mj=G.ld[c].maj,a=m.filter(x=>x.p==mj).length,b=m.filter(x=>x.p!=mj&&(x.p=="D"||x.p=="R")).length;return{mj,a,b}};
- const say=c=>{const t=seats(c);return`${PN[t.mj]||"One party"} hold the ${CHN[c]} (${t.a}–${t.b})`},mine=cs.filter(c=>G.ld[c].maj==me).length,all=cs.length,pl=all>1?"both chambers":"this chamber";
+ const say=c=>{const t=seats(c);return t.a==t.b?`The ${CHN[c]} is tied (${t.a}–${t.b})`:`${PN[t.mj]||"One party"} hold the ${CHN[c]} (${t.a}–${t.b})`},mine=cs.filter(c=>G.ld[c].maj==me).length,all=cs.length,pl=all>1?"both chambers":"this chamber";
  const tail=me!="D"&&me!="R"?"":mine==all?` Your party runs ${pl}, so a small bill you press has the clearest road; passage is still never certain.`:mine==0?` The other party runs ${pl}, so you will need some of their votes and a chair's goodwill.`:` A bill must pass both, and your party runs only one, so expect to need votes across the aisle.`;
  return`<p class="m dfctl" style="margin:6px 0 8px">${esc(cs.map(say).join("; "))}.${esc(tail)}</p>`}
 function vD(){dfSplit();const o=introOpts(),cit=!o.length;if(o.length&&!o.includes(ICH))ICH=o[0];const ch=draftCh(),[sc,st]=dfStatus(),sug=autoTitle(TXT);

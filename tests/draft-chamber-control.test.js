@@ -17,3 +17,11 @@ test("Nebraska's single chamber is described as one chamber, and a practice desk
   assert.match(t, /hold the State House \(\d+–\d+\)\. Your party runs this chamber/); assert.doesNotMatch(t, /both chambers/);
   run("G.off=-1"); assert.equal(run("dfControl()"), "");
 });
+
+test("a tied chamber is called tied, not held by a party", () => {
+  const run = runtime(ROOT);
+  run('render=()=>{};startFresh();newGame({st:"CA",pt:"D",sd:7,nm:"T",start:"office",age:40});MN.on=0;G.intro=0');
+  run("(()=>{const m=members('SH'),d=m.filter(x=>x.p=='D'),r=m.filter(x=>x.p=='R'),n=Math.min(d.length,r.length);m.forEach(x=>x.p='I');d.slice(0,n).forEach(x=>x.p='D');r.slice(0,n).forEach(x=>x.p='R')})()");
+  const h = run("dfControl().replace(/<[^>]+>/g,'')");
+  assert.match(h, /The State House is tied \(12–12\)/); assert.doesNotMatch(h, /hold the State House \(12–12\)/);
+});
