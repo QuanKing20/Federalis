@@ -259,26 +259,85 @@ def fileset(work):
     actual={p.name:sha(p) for i in range(20) for p in frames(work,i)}
     require(expected==actual and len(set(actual.values()))==140,'missing, altered or duplicate files')
     return digest(json.dumps(actual,sort_keys=True).encode())
+AUDIT_VERSION='republic-portrait-vision/2'
+AUDIT_FLAGS={'identity_drift','anatomy','age_reversal','age_mismatch','age_plateau','brief_mismatch','crop','wrong_subject','uncertain'}
+AUDIT_SCHEMA={
+    'type':'object','additionalProperties':False,
+    'properties':{
+        'flags':{'type':'array','items':{'type':'string','enum':sorted(AUDIT_FLAGS)}},
+        'reason':{'type':'string'},
+        'brief_fidelity':{'type':'string','enum':['matches','mismatch','uncertain']},
+        'ages':{'type':'array','minItems':7,'maxItems':7,'items':{
+            'type':'object','additionalProperties':False,
+            'properties':{
+                'target':{'type':'integer','enum':list(AGES)},
+                'min_apparent':{'type':'integer','minimum':0,'maximum':110},
+                'max_apparent':{'type':'integer','minimum':0,'maximum':110},
+                'confidence':{'type':'string','enum':['high','medium','low']},
+                'visual_cues':{'type':'string'}},
+            'required':['target','min_apparent','max_apparent','confidence','visual_cues']}}},
+    'required':['flags','reason','brief_fidelity','ages']}
+
+def review_flags(v):
+    """Apparent ages are subjective screening estimates, never verified ages.
+    Aggregate conservative holds independently rather than trusting an empty model flags array."""
+    require(type(v) is dict and set(v)=={'flags','reason','brief_fidelity','ages'},'invalid vision fields')
+    require(type(v['flags']) is list and all(type(f) is str and f in AUDIT_FLAGS for f in v['flags']) and len(set(v['flags']))==len(v['flags']),'invalid vision flags')
+    require(type(v['reason']) is str and len(v['reason'].strip())>=15,'missing reason')
+    require(v['brief_fidelity'] in ['matches','mismatch','uncertain'],'invalid brief fidelity')
+    require(type(v['ages']) is list and len(v['ages'])==7,'seven age estimates required')
+    flags=set(v['flags']); mids=[]
+    if v['brief_fidelity']=='mismatch':flags.add('brief_mismatch')
+    if v['brief_fidelity']=='uncertain':flags.add('uncertain')
+    for target,e in zip(AGES,v['ages'],strict=True):
+        require(type(e) is dict and set(e)=={'target','min_apparent','max_apparent','confidence','visual_cues'},'invalid age observation')
+        low,high=e['min_apparent'],e['max_apparent']
+        require(type(e['target']) is int and e['target']==target and type(low) is int and type(high) is int and 0<=low<=high<=110,'invalid age order or range')
+        require(e['confidence'] in ['high','medium','low'] and type(e['visual_cues']) is str and len(e['visual_cues'].strip())>=10,'missing age evidence')
+        if e['confidence']=='low' or high-low>24:flags.add('uncertain')
+        # Five-year slack accommodates subjective oil portraits while still holding
+        # clearly mature 22-year endpoints and implausibly young 80-year endpoints.
+        if not low-5<=target<=high+5:flags.add('age_mismatch')
+        mids.append((low+high)/2)
+    if any(b<a-6 for a,b in zip(mids,mids[1:])):flags.add('age_reversal')
+    if mids[-1]-mids[0]<35:flags.add('age_plateau')
+    return sorted(flags)
+
+def review_item(i,stamp,model,observation):
+    require(type(i) is int and 0<=i<20 and type(model) is str and bool(model.strip()) and 'cloud' not in model.lower(),'invalid review identity or model')
+    return dict(schema=AUDIT_VERSION,index=i,stamp=stamp,model=model,
+                brief_sha256=digest(BRIEFS[i].encode()),observation=observation,
+                flags=review_flags(observation))
+
+def validate_review(item,i,stamp,model):
+    require(type(item) is dict and set(item)=={'schema','index','stamp','model','brief_sha256','observation','flags'} and type(item['index']) is int,'invalid review receipt')
+    require(item==review_item(i,stamp,model,item['observation']),'stale, mismatched or altered review receipt')
+    return item
+
 def audit(work,model):
     stamp=fileset(work)
     require(model in [m['name'] for m in call(11434,'api/tags')['models']] and 'cloud' not in model.lower(),'local vision model required')
-    allowed={'identity_drift','anatomy','age_reversal','crop','wrong_subject','uncertain'}
-    schema={'type':'object','properties':{'flags':{'type':'array','items':{'type':'string','enum':sorted(allowed)}},'reason':{'type':'string'}},'required':['flags','reason'],'additionalProperties':False}
     results=[]
     for i in range(20):
-        fn=work/f'vision{i:02}.json'
+        # Keep v1 receipts intact; never let an unchecked legacy cache qualify a vote.
+        fn=work/f'vision-v2-{i:02}.json'
         if fn.exists():
-            item=json.loads(fn.read_text())
-            if item.get('stamp')==stamp and item.get('model')==model:
-                results.append(item);continue
-        data={'model':model,'stream':False,'format':schema,'options':{'temperature':0},'keep_alive':0,
-              'messages':[{'role':'user','content':'Review these seven fictional oil paintings in order ages 22,30,40,50,60,70,80. Flag visible identity drift, malformed eyes, hands or anatomy, reversed or missing age progression, cropping, extra people or uncertainty. No flags only if all seven meet the brief. Explain the largest visual differences including the first and last image. Brief: '+BRIEFS[i],
+            item=validate_review(json.loads(fn.read_text()),i,stamp,model)
+            results.append(item);continue
+        data={'model':model,'stream':False,'format':AUDIT_SCHEMA,'options':{'temperature':0},'keep_alive':0,
+              'messages':[{'role':'user','content':(
+                'Review seven fictional oil portraits in target-age order 22,30,40,50,60,70,80. '
+                'For each image estimate a plausible apparent age range and confidence based on visible age cues; '
+                'do not simply repeat the supplied target. Include specific visual cues for each stage. '
+                'Hold cases with uncertain age, inadequate age progression or age reversal, identity drift, '
+                'malformed anatomy, crop, wrong subject, or visible mismatch to the character brief. '
+                'Specify whether the brief matches, mismatches or is uncertain, and explain the largest visual differences. '
+                'These are subjective screening estimates, not actual ages. Brief: '+BRIEFS[i]),
               'images':[base64.b64encode(p.read_bytes()).decode() for p in frames(work,i)]}]}
         v=json.loads(call(11434,'api/chat',data)['message']['content'])
-        require(type(v['flags']) is list and set(v['flags'])<=allowed and isinstance(v['reason'],str) and len(v['reason'].strip())>=15,'invalid vision reply')
-        item=dict(stamp=stamp,model=model,flags=v['flags'],reason=v['reason'])
+        item=review_item(i,stamp,model,v)
         results.append(item);save(fn,item)
-    save(work/'vision.json',results)
+    save(work/'vision-v2.json',results)
     print('Reviews',len(results),'held for review',sum(bool(r['flags']) for r in results))
 def uri(p):
     mime='webp' if p.suffix=='.webp' else 'png'
@@ -305,13 +364,19 @@ def score(work,ballot):
     token=fileset(work)
     key=json.loads((work/'answer-key.json').read_text())
     result=json.loads(ballot.read_text(encoding='utf8'))
-    reviews=json.loads((work/'vision.json').read_text())
-    require(token==result['stamp']==key['stamp'] and len(reviews)==20 and all(v['stamp']==token for v in reviews),'stale review')
-    votes=result['votes'];require(len(votes)==20 and all(x in ['A','B','tie','reject'] for x in votes),'incomplete votes')
-    wins=sum(x==y for x,y in zip(votes,key['sides']))
+    reviews=json.loads((work/'vision-v2.json').read_text())
+    require(type(key) is dict and type(result) is dict and token==result.get('stamp')==key.get('stamp'),'stale ballot or key')
+    sides=key.get('sides')
+    require(type(sides) is list and len(sides)==20 and sides.count('A')==10 and sides.count('B')==10,'invalid blind key')
+    require(type(reviews) is list and len(reviews)==20 and type(reviews[0]) is dict and type(reviews[0].get('model')) is str,'incomplete review')
+    model=reviews[0]['model']
+    for i,r in enumerate(reviews):validate_review(r,i,token,model)
+    votes=result.get('votes');require(type(votes) is list and len(votes)==20 and all(x in ['A','B','tie','reject'] for x in votes),'incomplete votes')
+    wins=sum(x==y for x,y in zip(votes,sides))
     eligible=wins>=12 and 'reject' not in votes and not any(r['flags'] for r in reviews)
-    report=dict(stamp=token,wins=wins,ties=votes.count('tie'),rejected=votes.count('reject'),eligible_for_independent_review=eligible,auto_import=False)
-    save(work/'decision.json',report);print(report)
+    report=dict(schema=AUDIT_VERSION,stamp=token,wins=wins,ties=votes.count('tie'),rejected=votes.count('reject'),
+                held_for_review=sum(bool(r['flags']) for r in reviews),eligible_for_independent_review=eligible,auto_import=False)
+    save(work/'decision-v2.json',report);print(report)
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('mode',choices=['check','train','run','compare','audit','score'])
