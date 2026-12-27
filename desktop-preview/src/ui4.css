@@ -1631,3 +1631,13 @@ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft
 }
 html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc label:not(.dfl),html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc .draft-actions{color:#3a3324 !important}
 html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc>p,html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc>p *:not(button):not(select),html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc input.dft{color:#1f1b14 !important;opacity:1 !important}
+/* History: your record in numbers leads, then the approval line, then the breakdowns (round 14) */
+html body .history-report{display:flex;flex-direction:column}
+html body .history-report>header.report-hero{order:-6}
+html body .history-report>.c:has(>.vrtiles){order:-5;margin:0 0 14px;padding:18px 22px;border:1px solid #33485b;border-radius:10px;background:linear-gradient(180deg,#14202c,#0e1620)}
+html body .history-report>.c:has(>.vrtiles)>h3{font:700 .74rem/1 var(--sans,inherit);letter-spacing:.14em;text-transform:uppercase;color:#d9bd88}
+html body .history-report>.c:has(>.vrtiles)>p.m{font:600 1.15rem/1.4 var(--serif);color:#fff3d6}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .history-report .vrtiles .vrtile-v{font:700 2.8rem/1.1 var(--serif) !important;color:#fff !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .history-report .vrtiles>div{padding:18px 10px !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .history-report .vrtiles small{font-size:.9rem !important;color:#c6d3df !important}
+html body .history-report>.cp-record{order:-4}
