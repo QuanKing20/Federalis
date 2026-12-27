@@ -60,3 +60,19 @@ test("a career saved before rivals existed (no nem) shows the desk without rival
   assert.doesNotMatch(a.body, /holds the seat you lost/);
   g.run("tick()");
 });
+test("what you did to the rival carries into the next campaign against them", () => {
+  const g = lostGame();
+  const r = J(g, `(()=>{const m=who(G.me.nem.id),C={k:"seat",seat:m,nom:{},hop:{},cs:{}},o=oo(),R0=R,fav=rv=>{R=R0;o.rv=rv;return csNew(C,m).fav};
+    const a=fav(0),b=fav(2),c=fav(3),d=fav(9);o.rv=0;o.rvTruce=G.n.q;const stranger=Object.assign({},m,{id:m.id+1});
+    return {a,b,c,d,truce:rvTruceWith(m),other:rvTruceWith(stranger)}})()`);
+  assert.equal(r.a - r.b, 3, "two pointed-out votes start the rival 3 points weaker");
+  assert.equal(r.d, r.c, "capped at three pointed-out votes");
+  assert.equal(r.truce, true);
+  assert.equal(r.other, false, "a truce with one rival does not cover everyone");
+});
+test("the rival options say how likely they are and what they change", () => {
+  const g = lostGame();
+  const o = ask(g).opts.find(x => x.id === "rv_meet");
+  assert.match(o.l, /likely|about even|unlikely|long shot/);
+  assert.match(o.l, /no attack ads/);
+});

@@ -377,14 +377,17 @@ function nemOf(){const n=G.me&&G.me.nem;if(!n)return null;const m=who(n.id);if(!
  const dk=DK.find(k=>k.k==(G.me.dst&&G.me.dst.ar))||DK[1];let pt=null;
  try{const R=recOf(m).slice(0,14);const v=R.find(r=>r.y===0&&r.law&&r.sp&&r.sp.id!==m.id);if(v)pt={t:v.t,q:v.q,how:"voted against"};}catch(e){}
  return{n,m,gone,pt}}
+const rvOddsP=()=>cl(.55+.003*(G.me.nid||fame()),.2,.85),rvOddsM=r=>cl(.45+.008*r.m.rel+(r.m.p==G.me.p?.1:-.05),.12,.85),rvIn=p=>p>=.7?"likely":p>=.5?"about even":p>=.35?"unlikely":"a long shot";
+// A rival you pointed to or made peace with carries that into the next campaign against you (contest.js csNew and the attack step).
+const rvPressed=c=>G.me&&G.me.nem&&G.me.nem.id==c.id?Math.min(3,(G.me.oo&&G.me.oo.rv)||0):0,rvTruceWith=c=>!!(G.me&&G.me.nem&&G.me.nem.id==c.id&&G.me.oo&&G.me.oo.rvTruce!=null);
 const RVA={
- press:{l:(r)=>r.pt?`Point out ${r.m.nm}’s record: voted against “${r.pt.t}” (1 slot)`:`Point out ${r.m.nm}’s record (1 slot)`,ok:r=>!!r.pt,why:"their record gives you nothing to point to yet",
-  act(s,r,o,f){const m=r.m;if(!sxSlot())return false;const good=rnd()<cl(.55+.003*(G.me.nid||fame()),.2,.85);
+ press:{l:(r)=>r.pt?`Point out ${r.m.nm}’s record: voted against “${r.pt.t}” (1 slot; ${rvIn(rvOddsP())} to land, and ${r.m.nm} starts the next race weaker)`:`Point out ${r.m.nm}’s record (1 slot)`,ok:r=>!!r.pt,why:"their record gives you nothing to point to yet",
+  act(s,r,o,f){const m=r.m;if(!sxSlot())return false;const good=rnd()<rvOddsP();
    if(good){ooC("nid",2.2*f);ooC("fav",1.2*f);remember(m,"slight",-3,"you pointed to their record",0);pub("press",.4,`You pointed to ${m.nm}’s vote against ${r.pt.t}`);sxCover(s,`${G.me.nm} questions ${m.nm}’s record`,`${G.me.nm} told reporters ${m.nm} (${PN(m.p)}) voted against “${r.pt.t}” and asked voters to judge the record.`,"","");o.rv=(o.rv||0)+1;
     return`The local paper ran it: ${m.nm} voted against “${r.pt.t}”. It cost them nothing yet, and it put your name next to the issue.`}
    ooC("fav",-1);remember(m,"slight",-1,"you attacked their record and were wrong about it",0);return`A reporter checked and found the vote was more complicated than you said. ${m.nm}’s office noticed.`}},
- meet:{l:r=>`Reach out to ${r.m.nm} and clear the air (1 slot)`,ok:r=>r.m.rel>-45,why:"they will not take the meeting yet",
-  act(s,r,o,f){const m=r.m;if(!sxSlot())return false;const p=cl(.45+.008*m.rel+(m.p==G.me.p?.1:-.05),.12,.85);
+ meet:{l:r=>`Reach out to ${r.m.nm} and clear the air (1 slot; ${rvIn(rvOddsM(r))}; if it works, no attack ads from them next race)`,ok:r=>r.m.rel>-45,why:"they will not take the meeting yet",
+  act(s,r,o,f){const m=r.m;if(!sxSlot())return false;const p=rvOddsM(r);
    if(rnd()<p){remember(m,"help",5,"you reached out after the race",0);m.rv=0;o.rvTruce=G.n.q;return`${m.nm} took the meeting. “It was a hard race. We will see each other again.” The rivalry is cooler, and they will not be your enemy by default.`}
    remember(m,"slight",-1,"the meeting after the race went badly",0);return`${m.nm} was polite and gave nothing.`}}};
 function rvOpts(opts){const r=nemOf();if(!r||r.gone)return;for(const [k,a] of Object.entries(RVA)){const ok=a.ok(r);opts.push({id:"rv_"+k,l:a.l(r),g:"Your rival",lock:sxLock(ok,a.why)})}}
