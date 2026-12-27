@@ -1473,3 +1473,9 @@ html body .night.nv-a .nva-split i{flex-direction:column;gap:6px;padding:10px 8p
 html body .night.nv-a .nva-split-who{display:flex;align-items:center;gap:8px;max-width:100%}
 html body .night.nv-a .nva-split-who .nva-face{margin:0;border-width:2px}
 html body .night.nv-a .nva-split-who em{font:600 .86rem/1.2 var(--sans,inherit);font-style:normal;color:#fff;opacity:.95;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Chamber: the seating plan leads, then your own bills, then the record (round 14) */
+html body .lgx.lgx-a.cir-refined{display:flex;flex-direction:column}
+html body .lgx.lgx-a.cir-refined>.cir-mast{order:-4}
+html body .lgx.lgx-a.cir-refined>.lgx-a-hero{order:-3;margin-top:4px}
+html body .lgx.lgx-a.cir-refined>.lgx-own{order:-2}
+html body .lgx.lgx-a.cir-refined>.cir-floor{order:-1}
