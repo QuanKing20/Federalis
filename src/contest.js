@@ -45,8 +45,9 @@ function termsOf(C,o={}){const k=C.k,st=o.st||C.st,S=G.S[st]||h0(),D=cand(C,"D")
  if(D.P||R.P||C.ind&&C.ind.P){
   // A novice rival sets a lower experience bar. Even an open race still rewards service.
   const rival=D.P?R:R.P?D:null,bar=k=="pres"?4:2;
-  const experience=rival?cl((rival.yrs||0)*.3,bar/2,bar):bar;
-  const pe=pollEx();ex.push(...pe,...wrTerms(C,s1),["Experience",s1*(cl(G.yrs,0,k=="pres"?16:12)*.3-experience+(G.me.cit&&!G.me.held&&G.me.gr&&k=="seat"?cl((G.me.gr.acc||[]).reduce((a,x)=>a+(x.lost?.15:x.part?.35:.6),0),0,1.7):0))])}
+  const service=cl(G.yrs,0,k=="pres"?16:12)*.3-bar;
+  const experience=service<0&&rival?service*cl((rival.yrs||0)*.3/bar,.5,1):service;
+  const pe=pollEx();ex.push(...pe,...wrTerms(C,s1),["Experience",s1*(experience+(G.me.cit&&!G.me.held&&G.me.gr&&k=="seat"?cl((G.me.gr.acc||[]).reduce((a,x)=>a+(x.lost?.15:x.part?.35:.6),0),0,1.7):0))])}
  if(!o.poll){ex.push(["Late deciders",C.hid.ld],["Turnout",C.hid.tu*(d.gnd-r.gnd)/60])}
  const nz=o.poll?0:(k=="pres"?C.hid.sw+(hn(st.charCodeAt(0)*31+st.charCodeAt(1),C.hid.sd)-.5)*3.4:C.hid.nz);
  return{D,R,x:vs({dl,ci:D.ideo,oi:R.ideo,mood,ps,iD:C.seat===D,iR:C.seat===R,sD:0,sR:0,ex,nz})}}
@@ -70,7 +71,8 @@ function primStage(C){C.prim={};for(const p of["D","R"]){const L=C.hop[p];if(!L.
 // ---- opposing campaigns act on their own
 function buyAds(C,c,amt,scope,att){const s=cs(C,c),side=c.p,u0=C.k=="pres"?amt/(2.5*totPop()):amt/UNT(C.k,C.st);s.sp+=amt;s.cash-=c.P?0:amt;
  let u=u0;if(C.k=="pres"&&scope&&scope!="nat"){u=amt/UNT("pres",scope);const a=C.sa[scope]||(C.sa[scope]={D:0,R:0,I:0});a[side]+=u}else s.ad+=u0;
- s.nid=cl(s.nid+6*u0*(1-s.nid/100)+(scope&&scope!="nat"?u*1.5:0),0,100);return u}
+ // Each unit reaches 6% of voters still unfamiliar with the candidate, including in a last-minute blitz.
+ s.nid=cl(s.nid+(100-s.nid)*(1-rPower(.94,u0))+(scope&&scope!="nat"?u*1.5:0),0,100);return u}
 function buyField(C,c,amt,bonus){const s=cs(C,c),u=C.k=="pres"?amt/(2.5*totPop())*8:amt/UNT(C.k,C.st);s.sp+=amt;s.cash-=c.P?0:amt;s.gnd=cl(s.gnd+22*u*(1+(bonus||0)),0,100)}
 function hit(C,from,to,u){const w=weak(C,to),t=cs(C,to),f=cs(C,from);const g=u*6*w[0]*(w[0]<.4?.25:1);t.fav=cl(t.fav-g,-60,60);if(w[0]<.4){f.fav=cl(f.fav-u*3,-60,60);return{back:1,w}}return{w}}
 function aiAct(C,f){const gen=C.ph=="gen",all=gen?[C.nom.D,C.nom.R,C.ind]:[...C.hop.D,...C.hop.R];

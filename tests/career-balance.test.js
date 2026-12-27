@@ -91,3 +91,41 @@ test("an old seat invitation cannot discard a different active campaign", () => 
   assert.equal(g.run("invitation.st"),"expired");
   assert.ok(!g.run("G.inbox.some(i=>i.k==='run'&&i.st==='open')"));
 });
+
+test("a sponsor cannot file the same bill again after transfer or while awaiting signature", () => {
+  const g=newGame();
+  g.run(`
+    G.bills=[];render=()=>{};G.cap=9;G.bud=99999;
+    function submit(){TXT="Raise sales tax by 0.2 points";ICH="";an();DR.acc=1;intro()}
+    submit();
+    const original=G.bills[0];
+    afterPass(original,"SH",original.p);
+    const before=[G.cap,G.fl,G.bud].join();
+    submit()
+  `);
+  assert.equal(g.run("G.bills.length"),1);
+  assert.match(g.run("msg"),/State Senate/);
+  assert.equal(g.run("[G.cap,G.fl,G.bud].join()===before"),true);
+  g.run("original.st='exec';submit()");
+  assert.equal(g.run("G.bills.length"),1);
+  assert.match(g.run("msg"),/executive review/);
+  g.run("original.st='dead';submit()");
+  assert.equal(g.run("G.bills.length"),2);
+});
+
+test("experience relief tapers to zero and never increases a veteran's advantage", () => {
+  const g=newGame();
+  g.run(`ensureCamp();const race=G.camp;
+    race.nom.D=G.me;race.nom.R=race.hop.R[0];
+    const xp=(me,them)=>{G.yrs=me;race.nom.R.yrs=them;return termsOf(race,{poll:1}).x.P.find(t=>t[0]==="Experience")[1]}`);
+  assert.ok(g.run("xp(3,0)>xp(3,12)&&xp(3,0)<0"));
+  assert.ok(g.run("xp(12,0)===xp(12,12)&&xp(12,0)>0"));
+});
+
+test("one last-minute ad buy has the same name recognition as equal smaller buys together", () => {
+  const g=newGame();
+  g.run(`ensureCamp();const race=G.camp,s=cs(race,G.me),unit=UNT(race.k,race.st);
+    s.nid=40;buyAds(race,G.me,20*unit);const bulk=s.nid;
+    s.nid=40;for(let i=0;i<20;i++)buyAds(race,G.me,unit)`);
+  assert.ok(g.run("bulk>40&&bulk<100&&Math.abs(bulk-s.nid)<1e-9"));
+});

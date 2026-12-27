@@ -207,7 +207,17 @@ function mergeTwins(){const seen=new Map();for(const b of G.bills){if(!["committ
 // ---- generation of ordinary legislative business
 // a bill identical to one already moving through the chamber (as introduced or as amended, including one that has passed and waits for the executive) adds nothing: no one files it
 const LIVE_ST=["committee","calendar","conference","exec"];
-function liveTwin(ch,P,skip){const key=provSig(P);return G.bills.find(b=>b!==skip&&b.ch==ch&&LIVE_ST.includes(b.st)&&(provSig(b.p)==key||provSig((b.ver&&b.ver[b.ch])||b.p)==key))||null}
+// A sponsor cannot start a second copy while the original is in the other chamber.
+function liveTwin(ch,P,skip,ownOnly=false){
+ const key=provSig(P);
+ return G.bills.find(b=>{
+  if(b===skip||!LIVE_ST.includes(b.st))return false;
+  if(ownOnly){
+   const own=G.off==1||G.off==2?!!b.req:b.sp.id==0&&!b.req;
+   if(!own||(b.ch!=ch&&b.org!=ch))return false
+  }else if(b.ch!=ch)return false;
+  return provSig(b.p)==key||provSig((b.ver&&b.ver[b.ch])||b.p)==key
+ })||null}
 function billDup(ch,P,skip){return!!liveTwin(ch,P,skip)}
 // a sponsor whose bill failed remembers it (m.try): a few quarters later the same sponsor may bring back a narrower version, the way real members do, scaled down each time (at most three tries)
 // why a bill failed decides what its sponsor takes from it (BL-037): a bill that never got a hearing is not a bad bill, a few votes short is not a reason to shrink it, and a veto is about the executive, not the text
