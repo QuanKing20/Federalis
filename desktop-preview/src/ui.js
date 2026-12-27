@@ -255,7 +255,7 @@ function render(){
  // change panel height after restore() clamps the saved offset.
  if(s?.shell&&s.win>0&&s.prev===s.tab&&tab===s.tab&&!s.dw&&!G?.cv&&
     (!s.k||s.k.startsWith("button.nv[")||headerFocus)&&
-    ["People","Justice","State","Legislature"].includes(tab)&&TF_UI_ON){
+    ["People","Justice","State","Legislature","Draft"].includes(tab)&&TF_UI_ON){
   const main=appMain(),mark=TF_UI_PREV;
   if(!main||!mark||document.querySelector(MODAL))return;
   let cancelled=false;
