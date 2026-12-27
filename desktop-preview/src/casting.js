@@ -21,8 +21,8 @@ const castSig=e=>e&&!(e.k==="vote"||e.k==="note"||e.k==="met")||Math.abs(e.w||0)
 function castRecent(m,q){for(const e of m.mem||[])if(castSig(e)&&q-e.q<=CAST.LEAVE)return true;return false}
 function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fill:0,act:1,pin:2},put=(id,t)=>{if(typeof id!=="number"||!(id>0))return;if(!K.has(id)||rk[t]>rk[K.get(id)])K.set(id,t)};
  for(const id of pfProminent())put(id,"pin");
- // Agency heads belong to the player's executive story from the first quarter: pin their painted faces too.
- try{for(const a of ((G.ex&&G.ex.ag&&[...(G.ex.ag.S||[]),...(G.ex.ag.F||[])])||[])){const h=typeof headOf==="function"?headOf(a):null;if(h&&!h.P)put(h.id,"pin")}}catch(e){}
+ // Cabinet heads at the player's current executive level belong to the story from the first quarter: pin their painted faces too.
+ try{const lvl=G.off===2?"F":"S";for(const a of ((G.ex&&G.ex.ag&&G.ex.ag[lvl])||[])){const h=typeof headOf==="function"?headOf(a):null;if(h&&!h.P)put(h.id,"pin")}}catch(e){}
  const mine=(typeof pch=="function"?pch():null)||"SH",cms=(G.cm&&G.cm[mine])||[],home=G.home,myCm=new Set();for(const c of cms)if((c.mem||[]).includes(0))for(const id of c.mem)myCm.add(id);
  for(const c of cms)put(c.chair,"act");
  try{const A=typeof wrS=="function"?wrS():null;if(A&&A.mt)put(A.mt.id,"pin")}catch(e){}
