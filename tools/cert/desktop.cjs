@@ -65,9 +65,20 @@ async function main(){
   const before=await p.evaluate(()=>saveText());
   await H.reloadReady(p);await H.clickContinue(p);
   assert.ok(before===await p.evaluate(()=>saveText()),"save changed after reload");
-  // A real click focuses the rail. A conversation explicitly requests the top.
+  // Keyboard activation retains the rail focus. An idle pointer must
+  // navigate without a transient focus/blur or a stuck overlay.
+  const stories=p.locator('nav .nv[aria-label="Stories"]');
+  await stories.focus();await p.keyboard.press("Enter");await H.settle(p);
+  assert.ok(await stories.evaluate(b=>b===document.activeElement&&b.getAttribute("aria-current")==="page"));
+  await p.evaluate(()=>{
+   document.activeElement.blur();
+   window.__railFocusCount=0;
+   document.addEventListener("focusin",e=>{if(e.target.closest(".rail .nv"))window.__railFocusCount++});
+  });
   await p.locator('nav .nv[aria-label="Chamber"]').click();
   await H.settle(p);
+  assert.equal(await p.evaluate(()=>window.__railFocusCount),0);
+  assert.equal(await p.evaluate(()=>tab),"Legislature");
   await p.evaluate(()=>{
    const m=members("SH").find(x=>!x.P);
    const b=mkB("Test Act",parse("Raise the minimum wage by $2.",h0()).P,G.me,h0(),G.bid++);
@@ -243,8 +254,10 @@ async function main(){
   console.log(summary);
   fs.writeFileSync(out,JSON.stringify({summary,rows,zoomRows,memory},null,2));
  }finally{
-  await H.stopDesktop(server);
-  if(profile){await profile.ctx.close();fs.rmSync(profile.dir,{recursive:true,force:true})}
+  try{await require("./stop-launcher.cjs").stopLauncher(server)}
+  finally{
+   if(profile){await profile.ctx.close();fs.rmSync(profile.dir,{recursive:true,force:true})}
+  }
  }
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

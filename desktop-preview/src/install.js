@@ -69,6 +69,13 @@ ${Preview.fields.map((f, i) => `<label>${labels[i]}<select name="${f}">${f === "
   document.addEventListener("change", e => {
     if (e.target && e.target.id === "leg-layout") Preview.legislature = LG_VALUE[Number(e.target.value)] || "original";
   }, true);
+  // A pointer navigation from an idle document would focus and immediately
+  // blur the same rail button. Avoid that extra style pass. Preserve native
+  // focus transfer from controls, keyboard activation and modified clicks.
+  document.addEventListener("mousedown", e => {
+    if (e.button === 0 && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey &&
+        document.activeElement === document.body && e.target?.closest?.(".rail .nv")) e.preventDefault();
+  }, true);
   document.addEventListener("click", e => {
     if (e.target && e.target.closest && e.target.closest(".lgx-recovery button")) Preview.legislature = "original";
     // Dispatch shell (#297): a pointer click on a rail destination leaves focus inside the rail, and :focus-within
