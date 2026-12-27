@@ -352,7 +352,7 @@ function banner(ni){if(!G||!G.me)return"";if(typeof natOn==="function"&&natOn(ta
 function momentScene(m){const k=(m.kicker||"")+" "+(m.title||"");const kd=/^(law|veto|office|removed)\d/.test(String(m.k||""))?"ceremony":/^lose\d/.test(String(m.k||""))?"hq":/scandal|setback|crisis|lost|fail|veto|strike|default/i.test(k)?"crisis":/elect|won|comeback|campaign|mandate/i.test(k)?"hq":"ceremony";return sceneH(kd,"","","","",String(m.k||"").length+3)}
 
 // People banner: the chamber's leaders and committee chairs, read from the real organisation (pure: creates nothing, draws no random numbers).
-function peopleStripH(h){try{const ch=(typeof chOf==="function"&&G.me&&chOf(G.me))||"SH",ld=G.ld&&G.ld[ch],ids=[ld&&ld.lead,ld&&ld.min,...((G.cm&&G.cm[ch])||[]).map(c=>c&&c.chair)].filter((id,i,a)=>id!=null&&id!==0&&a.indexOf(id)===i);
+function peopleStripH(h){try{const ch=(typeof pch==="function"&&G.off>=0&&pch())||(typeof chOf==="function"&&G.me&&chOf(G.me))||"SH",ld=G.ld&&G.ld[ch],ids=[ld&&ld.lead,ld&&ld.min,...((G.cm&&G.cm[ch])||[]).map(c=>c&&c.chair)].filter((id,i,a)=>id!=null&&id!==0&&a.indexOf(id)===i);
  const ms=ids.map(id=>who(id)).filter(m=>m&&!m.P).slice(0,6);if(ms.length<3)return h;
  const strip=`<div class="people-strip" role="group" aria-label="Chamber leaders and committee chairs">${ms.map(m=>`<span class="ps" data-t="${esc(m.nm)}">${portrait(m,58)}</span>`).join("")}</div>`;
  return h.replace(/<\/header>\s*$/,strip+"</header>")}catch(e){return h}}

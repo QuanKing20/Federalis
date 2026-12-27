@@ -10,26 +10,31 @@
 //  4. Saves from before casting (G.pf75 present, no G.cast) are adopted: every known person keeps the face already shown, every other person keeps theirs
 //     until a newly cast person needs it. Then that face is withdrawn and the holder shows a nameplate. Nothing else moves.
 //  5. State is G.cast only: {v,lg,f:{id:face},pin:{id:1},seen:{id:q},rel:{face:[q,band]},old:{id:face}}. G.cast is optional in saves (no SAVE_VER change).
-const CAST={LEAVE:16,FILL:4,GAP:60,FILL_GAP:8,RESERVE:30,HOME_MAX:160,quiet:0};
+const CAST={LEAVE:16,FILL:4,GAP:60,FILL_GAP:8,RESERVE:40,HOME_MAX:160,quiet:0,rank:new Map()};
 const castOn=()=>typeof p75On=="function"&&p75On()&&typeof G!="undefined"&&!!G&&!!G.cast&&G.cast.v===1;
 const castMax=(a,b)=>a>b?a:b;
 function castHold(){const C=G.cast;if(C._k===C.f&&C._n===Object.keys(C.f).length&&C._h)return C._h;const h=new Map();for(const id of Object.keys(C.f).map(Number).sort((a,b)=>a-b))if(!h.has(C.f[id]))h.set(C.f[id],id);
  Object.defineProperty(C,"_h",{value:h,enumerable:false,configurable:true,writable:true});Object.defineProperty(C,"_k",{value:C.f,enumerable:false,configurable:true,writable:true});Object.defineProperty(C,"_n",{value:Object.keys(C.f).length,enumerable:false,configurable:true,writable:true});return h}
 // Everyone who belongs to the player's story right now. Pure read. tier "pin" = permanent, "act" = dealt with (while active), "fill" = only seated in the player's own chamber (cast from spare capacity).
-function castKnown(){const K=new Map(),q=G.n.q;const rk={fill:0,act:1,pin:2},put=(id,t)=>{if(typeof id!=="number"||!(id>0))return;if(!K.has(id)||rk[t]>rk[K.get(id)])K.set(id,t)};
+// A routine roll-call vote or a note is not a relationship; a favor, a slight, a betrayal, an agreement or any strong memory is.
+const castSig=e=>e&&!(e.k==="vote"||e.k==="note"||e.k==="met")||Math.abs(e.w||0)>=10;
+function castRecent(m,q){for(const e of m.mem||[])if(castSig(e)&&q-e.q<=CAST.LEAVE)return true;return false}
+function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fill:0,act:1,pin:2},put=(id,t)=>{if(typeof id!=="number"||!(id>0))return;if(!K.has(id)||rk[t]>rk[K.get(id)])K.set(id,t)};
  for(const id of pfProminent())put(id,"pin");
- const mine=(typeof pch=="function"?pch():null)||"SH",cms=(G.cm&&G.cm[mine])||[],home=G.home;
+ const mine=(typeof pch=="function"?pch():null)||"SH",cms=(G.cm&&G.cm[mine])||[],home=G.home,myCm=new Set();for(const c of cms)if((c.mem||[]).includes(0))for(const id of c.mem)myCm.add(id);
  for(const c of cms)put(c.chair,"act");
  try{const A=typeof wrS=="function"?wrS():null;if(A&&A.mt)put(A.mt.id,"pin")}catch(e){}
- const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[]),C.seat])if(m&&!m.P)put(m.id,"act")}
+ const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");if(C.seat&&!C.seat.P)put(C.seat.id,"act");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[])])if(m&&!m.P){put(m.id,"fill");if(!CAST.rank.has(m.id))CAST.rank.set(m.id,1)}}
  for(const s of ((G.sx&&G.sx.st)||[]))if(s.open)for(const c of Object.values(s.cast||{}))if(c&&c.k==="p")put(c.id,"act");
  for(const ch of CHALL){const M=members(ch),big=M.length>CAST.HOME_MAX;
   for(const m of M){if(m.P)continue;
    if(m.rv||m.bt>0||Math.abs(relPeek(m))>=40)put(m.id,"pin");
-   else{let last=-1;for(const e of m.mem||[])if(e.q>last)last=e.q;if(last>=0&&q-last<=CAST.LEAVE)put(m.id,"act");
-    else if(G.off>=0&&pch()){if(ch===mine&&!big)put(m.id,"fill");else if(FEDQ(ch)&&FEDQ(mine)&&m.st===home)put(m.id,"fill")}}}}
- for(const m of Object.values(G.pool||{})){if(!m||m.P)continue;if(m.rv||m.bt>0||Math.abs(relPeek(m))>=40)put(m.id,"pin");else{let last=-1;for(const e of m.mem||[])if(e.q>last)last=e.q;if(last>=0&&q-last<=CAST.LEAVE)put(m.id,"act")}}
+   else{if(castRecent(m,q))put(m.id,"act");
+    else if(G.off>=0&&pch()){const r=ch===mine?castNear(m,mine,home,myCm,big):FEDQ(ch)&&FEDQ(mine)&&m.st===home?0:null;if(r!=null){put(m.id,"fill");const o=CAST.rank.get(m.id);if(o==null||r<o)CAST.rank.set(m.id,r)}}}}}
+ for(const m of Object.values(G.pool||{})){if(!m||m.P)continue;if(m.rv||m.bt>0||Math.abs(relPeek(m))>=40)put(m.id,"pin");else{if(castRecent(m,q))put(m.id,"act")}}
  return K}
+// Who the player is likely to deal with next, in fixed order: home delegation (0), own committees (1), own party caucus in a big chamber (2), everyone in a small chamber (3).
+function castNear(m,mine,home,myCm,big){if(FEDQ(mine)&&m.st===home)return 0;if(myCm.has(m.id))return 1;if(!big)return 3;return m.p===G.me.p?2:null}
 function castLegacyFace(id){const S=G.pf75;if(!S||S.v!==1)return null;const c=p75Face(S,G.pf||{},id),f=(c&&c.f)||(S.r&&S.r[id]);return p75Valid(f)?f:null}
 function castFaceOf(id){const C=G.cast;if(C.f[id]!=null)return C.f[id];if(!C.lg)return null;const f=castLegacyFace(id);if(!f)return null;const h=castHold().get(f);return h!=null&&h!==id?null:f}
 function castPlayerFace(){return typeof pid75Player=="function"?pid75Player():null}
@@ -52,16 +57,17 @@ function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
   const f=C.f[id],m=who(id);C.rel[f]=[q,m?pfBandOf(ageFor(m)):0,C.met[id]?CAST.GAP:CAST.FILL_GAP,id];C.old[id]=f;delete C.f[id]}
  let hold=castHold(),legN=new Map();
  if(C.lg){const S=G.pf75||{m:{}};for(const [id,f] of [...Object.entries(S.m||{}),...Object.entries(S.o||{}),...Object.entries(S.r||{})]){if(p75Valid(f)&&C.f[id]==null)legN.set(f,(legN.get(f)||0)+1)}}
- const order=[...K].filter(([id])=>C.f[id]==null).sort((a,b)=>({pin:0,act:1,fill:2}[a[1]])-({pin:0,act:1,fill:2}[b[1]])||a[0]-b[0]);
- for(const [id,t] of order){const m=who(id);if(!m||m.P)continue;if(t==="fill"&&PFL.length-hold.size-Object.keys(C.rel).filter(f=>q-C.rel[f][0]<(C.rel[f][2]==null?CAST.GAP:C.rel[f][2])&&!hold.has(f)).length<CAST.RESERVE)break;const f=castPick(m,hold,legN,q);if(f){C.f[id]=f;hold=castHold()}}
+ const order=[...K].filter(([id])=>C.f[id]==null).sort((a,b)=>({pin:0,act:1,fill:2}[a[1]])-({pin:0,act:1,fill:2}[b[1]])||(a[1]==='fill'?(CAST.rank.get(a[0])||0)-(CAST.rank.get(b[0])||0):0)||a[0]-b[0]);
+ for(const [id,t] of order){const m=who(id);if(!m||m.P)continue;if(t==="fill"&&castAvail()<CAST.RESERVE)break;const f=castPick(m,hold,legN,q);if(f){C.f[id]=f;hold=castHold()}}
  for(const f of Object.keys(C.rel))if(q-C.rel[f][0]>CAST.GAP*2)delete C.rel[f];
  return castStats()}
+function castAvail(){const C=G.cast,held=new Set(Object.values(C.f)),pe=castPlayerFace();let cool=0;for(const f of Object.keys(C.rel))if(!held.has(f)&&f!==pe&&G.n.q-C.rel[f][0]<(C.rel[f][2]==null?CAST.GAP:C.rel[f][2]))cool++;return PFL.length-held.size-cool-(pe&&!held.has(pe)?1:0)}
 function castStats(){const C=G.cast,R=pid75Roster(),K=castKnown(),by=new Map();let painted=0,known=0,kPainted=0,fill=0,fillPainted=0;
  for(const [,id,m] of R){const f=castFaceOf(id);if(f){painted++;by.set(f,(by.get(f)||0)+1)}}
  const kb=new Map();for(const [id,t] of K){const f=castFaceOf(id);if(t==='fill'){fill++;if(f)fillPainted++}else{known++;if(f)kPainted++}if(f)kb.set(f,(kb.get(f)||0)+1)}
  let shared=0;for(const n of by.values())if(n>1)shared+=n;let ks=0;for(const n of kb.values())if(n>1)ks+=n;
  return{roster:R.length,painted,gaps:R.length-painted,distinct:by.size,sharedPeople:shared,sharedGroups:[...by.values()].filter(n=>n>1).length,library:PFL.length,reused:0,migrated:0,gapIds:[],
-  known,knownPainted:kPainted,knownGaps:known-kPainted,seated:fill,seatedPainted:fillPainted,knownShared:ks,pinned:Object.keys(C.pin).length,released:Object.keys(C.rel).length,free:PFL.length-new Set(Object.values(C.f)).size,legacy:C.lg}}
+  avail:castAvail(),known,knownPainted:kPainted,knownGaps:known-kPainted,seated:fill,seatedPainted:fillPainted,knownShared:ks,pinned:Object.keys(C.pin).length,released:Object.keys(C.rel).length,free:PFL.length-new Set(Object.values(C.f)).size,legacy:C.lg}}
 const _castSync=pid75Sync,_castRoster=pid75Roster,_castStats=pid75Stats,_castPick=pfPick,_castSvg=portraitSvg;
 pid75Roster=function(){return CAST.quiet?[]:_castRoster.apply(this,arguments)};
 pid75Sync=function(why){
@@ -83,6 +89,6 @@ function castPlate(m,sz,cls){const s=Math.max(16,Math.min(1024,Number(sz)||64)),
 portraitSvg=function(m,sz,cls){if(castOn()&&m&&!m.P&&pfOn()&&!pfPick(m))return castPlate(m,sz,cls);return _castSvg.apply(this,arguments)};
 // A dealing is an explicit action: the person it concerns is cast at once, so their painting shows on the same screen. Seat-only people wait for the quarter.
 const _castRemember=remember;
-remember=function(m){const r=_castRemember.apply(this,arguments);
- try{if(castOn()&&!CAST.quiet&&m&&!m.P&&typeof m.id==="number"&&m.id>0&&G.cast.f[m.id]==null&&who(m.id)===m)castNow(m)}catch(e){}return r};
+remember=function(m,k,w){const r=_castRemember.apply(this,arguments);
+ try{if(castOn()&&!CAST.quiet&&castSig({k,w})&&m&&!m.P&&typeof m.id==="number"&&m.id>0&&G.cast.f[m.id]==null&&who(m.id)===m)castNow(m)}catch(e){}return r};
 function castNow(m){const C=G.cast,q=G.n.q;C.seen[m.id]=q;C.met[m.id]=1;const f=castPick(m,castHold(),new Map(),q);if(f){C.f[m.id]=f;castHold()}}
