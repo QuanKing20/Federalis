@@ -75,3 +75,34 @@ test("local developer advisory does not submit source to an unverified remote al
  const result=await suggest("unused","diff",async url=>url.endsWith("tags")?{json:async()=>({models:[{name:"qwen3.5:9b"}]})}:url.endsWith("show")?{json:async()=>({remote_model:"cloud",capabilities:["completion"]})}:(submitted++,{json:async()=>({response:"unexpected"})}));
  assert.equal(result,"no verified local model");assert.equal(submitted,0);
 });
+
+test("vision resume completes newest exact QA preview before old drafts and developer duplicates",async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"republic-vision-priority-"));
+ try{
+  const routes=["Office","Stories","People","Elections","Legislature","Draft","Laws","Executive","Courts","Justice","State","Economy","Energy","News","History"];
+  const rev="a".repeat(40),stale="b".repeat(40);
+  function create(n,layout,head=rev){
+   const folder=path.join(dir,"reports",n+"-"+head,layout);
+   fs.mkdirSync(folder,{recursive:true});
+   const rows=routes.flatMap(route=>[1440,1280].map(width=>{
+    const file=route+"-"+width,b=Buffer.from(n+layout+file);
+    fs.writeFileSync(path.join(folder,file+".png"),b);
+    return {route,width,count:0,visual:{file,hash:sha(b),issues:[],score:100,scores:{}}};
+   }));
+   fs.writeFileSync(path.join(folder,"inspection.json"),JSON.stringify({rows,info:{status:{state:"partial",reviewed:0},hard:0,count:0,counts:{},routes:[],change:null}}));
+   return folder;
+  }
+  const old=create(923,"layout"),dev=create(956,"dev-layout"),latest=create(956,"layout"),moved=create(959,"layout",stale);
+  const receipts=[],api={pull:()=>({state:"open",head:{sha:rev,repo:{full_name:"QuanKing20/Republic"}}}),receipt:(k)=>receipts.push(k)};
+  let calls=0;
+  const request=async url=>url.endsWith("tags")?{json:async()=>({models:[{name:"qwen3-vl:8b-instruct"}]})}:url.endsWith("show")?{json:async()=>({capabilities:["vision"]})}:(calls++,{json:async()=>({response:JSON.stringify({location:"Panel",observation:"Visible",problem:"",fix:""})})});
+  const reviewed=folder=>JSON.parse(fs.readFileSync(path.join(folder,"inspection.json"))).info.status.reviewed;
+  await ai.resume(dir,api,request);
+  assert.equal(calls,30);assert.equal(reviewed(latest),30);assert.equal(reviewed(old),0);assert.equal(reviewed(dev),0);assert.equal(reviewed(moved),0);
+  await ai.resume(dir,api,request);
+  assert.equal(calls,60);assert.equal(reviewed(dev),30);assert.equal(reviewed(old),0);
+  await ai.resume(dir,api,request);
+  assert.equal(calls,90);assert.equal(reviewed(old),30);assert.equal(reviewed(moved),0);
+  assert.match(receipts[0],/^vision-956-/);assert.match(receipts[1],/^dev-vision-956-/);assert.match(receipts[2],/^vision-923-/);
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});
