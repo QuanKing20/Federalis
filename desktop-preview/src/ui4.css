@@ -1522,3 +1522,15 @@ html body .el-vs .vs-c:hover .vs-name{text-decoration:underline}
 html body .el-vs .vs-c .vs-name{color:#fff3d6 !important}
 html body .el-vs .vs-c .vs-fig{color:#fff !important}
 html body .el-vs .vs-c small{color:#c6d3df !important}
+/* Office: district lean meter and larger faces for the people who matter (round 14) */
+html body .constituency-record .dl-meter{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:4px 0 10px}
+html body .dl-meter .dl-r{color:#e58a82;font-weight:700}
+html body .dl-meter .dl-d{color:#7fb0ee;font-weight:700}
+html body .dl-meter .dl-bar{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#7a3a36,#2a3340 50%,#2f5a8e);border:1px solid #33485b}
+html body .dl-meter .dl-bar s{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#fff;opacity:.5}
+html body .dl-meter .dl-fill{display:none}
+html body .dl-meter .dl-mark{position:absolute;top:-4px;width:6px;height:18px;margin-left:-3px;border-radius:3px;background:#fff3d6;box-shadow:0 0 0 2px #0e1620}
+html body .dl-meter .dl-say{font:700 1.05rem/1 var(--serif);color:#fff3d6;min-width:2.6em;text-align:right}
+html body .office-person{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
+html body .office-person .office-person-face{width:64px !important;height:64px !important;border-radius:50%;object-fit:cover;border:2px solid #7d8ca0}
+html body .office-person .office-person-face>*{width:100% !important;height:100% !important}
