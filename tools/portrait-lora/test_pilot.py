@@ -87,17 +87,17 @@ class Pilot(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d,patch.object(p,'fileset',return_value='token'):
             w=Path(d);p.save(w/'answer-key.json',dict(stamp='token',sides=['A']*10+['B']*10))
             clean=self.clean_reviews()
-            p.save(w/'vision-v3.json',clean)
+            p.save(w/'vision-v4.json',clean)
             for count in (11,12):
                 p.save(w/'ballot.json',dict(stamp='token',votes=['A']*10+['B']*(count-10)+['tie']*(20-count)))
                 p.score(w,w/'ballot.json')
-                self.assertEqual(json.loads((w/'decision-v3.json').read_text())['eligible_for_independent_review'],count==12)
+                self.assertEqual(json.loads((w/'decision-v4.json').read_text())['eligible_for_independent_review'],count==12)
             observation=self.clean_observation();observation['ages'][0].update(min_apparent=40,max_apparent=50)
             clean[0]=p.review_item(0,'token','qwen3-vl:8b-instruct','a'*64,observation)
-            p.save(w/'vision-v3.json',clean);p.score(w,w/'ballot.json')
-            self.assertFalse(json.loads((w/'decision-v3.json').read_text())['eligible_for_independent_review'])
+            p.save(w/'vision-v4.json',clean);p.score(w,w/'ballot.json')
+            self.assertFalse(json.loads((w/'decision-v4.json').read_text())['eligible_for_independent_review'])
             clean[1]=clean[0]
-            p.save(w/'vision-v3.json',clean)
+            p.save(w/'vision-v4.json',clean)
             with self.assertRaises(ValueError):p.score(w,w/'ballot.json')
     def test_scoring_refuses_legacy_and_bad_balanced_key(self):
         with tempfile.TemporaryDirectory() as d,patch.object(p,'fileset',return_value='token'):
@@ -105,7 +105,7 @@ class Pilot(unittest.TestCase):
             p.save(w/'ballot.json',dict(stamp='token',votes=['A']*20))
             p.save(w/'vision.json',[dict(stamp='token',flags=[]) for _ in range(20)])
             with self.assertRaises(FileNotFoundError):p.score(w,w/'ballot.json')
-            p.save(w/'vision-v3.json',self.clean_reviews())
+            p.save(w/'vision-v4.json',self.clean_reviews())
             with self.assertRaises(ValueError):p.score(w,w/'ballot.json')
     def test_local_model_metadata_and_digest(self):
         model='qwen3-vl:8b-instruct'
@@ -153,13 +153,13 @@ class Pilot(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'during audit response'):p.audit(w,'qwen3-vl:8b-instruct')
             request=call.call_args.args[0]
             self.assertEqual(request['messages'][0]['images'],[base64.b64encode(b'sheet').decode()])
-            self.assertFalse(list(w.glob('vision-v3*.json')))
+            self.assertFalse(list(w.glob('vision-v4*.json')))
     def test_http_failure_does_not_write_review_receipt(self):
         with tempfile.TemporaryDirectory() as d,patch.object(p,'fileset',return_value='token'),patch.object(p,'local_vision_pin',return_value='a'*64),patch.object(p,'audit_sheet',return_value=b'sheet'),patch.object(p,'call',side_effect=HTTPError('http://127.0.0.1:11434/api/chat',400,'Bad Request',{},None)) as call:
             w=Path(d)
             with self.assertRaisesRegex(ValueError,'HTTP 400'):p.audit(w,'qwen3-vl:8b-instruct')
             call.assert_called_once()
-            self.assertFalse(list(w.glob('vision-v3*.json')))
+            self.assertFalse(list(w.glob('vision-v4*.json')))
     def test_gallery_fixture(self):
         with tempfile.TemporaryDirectory() as d:
             w=Path(d);(w/'frames').mkdir()
@@ -173,4 +173,40 @@ class Pilot(unittest.TestCase):
                 self.assertIn('civic4401a.webp',(w/'after-voting.html').read_text())
     def test_bad_paths(self):
         with self.assertRaises(ValueError):p.get_file(Path.cwd(),dict(filename='../escape',subfolder='',type='output'))
+
+class PanelChecks(unittest.TestCase):
+    def test_panel_order_and_nearly_constant(self):
+        self.assertNotIn('target', json.dumps(p.panel_schema()))
+        for i in range(20):
+            order=p.panel_order('sample',i)
+            self.assertNotEqual(order,sorted(order))
+            self.assertEqual(order,p.panel_order('sample',i))
+            v=Pilot().clean_observation()
+            shuffled=[]
+            for panel,k in enumerate(order,1):
+                e=dict(v['ages'][k]);del e['target'];e['panel']=panel
+                shuffled.append(e)
+            raw=dict(v,ages=shuffled[::-1])
+            self.assertEqual(p.restore_order(raw,order),v)
+            for e in shuffled:e.update(min_apparent=47,max_apparent=59)
+            self.assertIn('age_plateau',p.review_flags(p.restore_order(raw,order)))
+            self.assertIn('age_mismatch',p.review_flags(p.restore_order(raw,order)))
+            shuffled[0]['panel']=2
+            with self.assertRaises(ValueError):p.restore_order(raw,order)
+    def test_local_audit_no_target_cues(self):
+        def reply(data):
+            self.assertNotIn('target',json.dumps(data['format']))
+            self.assertNotIn('22,30',data['messages'][0]['content'])
+            v=Pilot().clean_observation()
+            for j,row in enumerate(v['ages'],1):
+                del row['target']
+                row.update(panel=j,min_apparent=50,max_apparent=55)
+            return v
+        with tempfile.TemporaryDirectory() as d,patch.object(p,'fileset',return_value='token'),patch.object(p,'local_vision_pin',return_value='a'*64),patch.object(p,'audit_sheet',return_value=b'sheet'),patch.object(p,'request_review',side_effect=reply) as chat:
+            work=Path(d);p.audit(work,'qwen3-vl:8b-instruct')
+            r=json.loads((work/'vision-v4.json').read_text())
+            self.assertEqual(len(r),20)
+            self.assertTrue(all('age_plateau' in e['flags'] for e in r))
+            p.audit(work,'qwen3-vl:8b-instruct')
+            self.assertEqual(chat.call_count,20)
 if __name__=='__main__':unittest.main()
