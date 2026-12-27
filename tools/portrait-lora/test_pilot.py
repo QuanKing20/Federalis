@@ -53,7 +53,7 @@ class Pilot(unittest.TestCase):
                     ages=[dict(target=a,min_apparent=a-4,max_apparent=a+4,confidence='medium',
                                visual_cues='Visible age cues appropriate to stage.') for a in p.AGES])
     def clean_reviews(self):
-        return [p.review_item(i,'token','local-vision',self.clean_observation()) for i in range(20)]
+        return [p.review_item(i,'token','qwen3-vl:8b-instruct','a'*64,self.clean_observation()) for i in range(20)]
     def test_age_holds(self):
         clean=self.clean_observation()
         self.assertEqual(p.review_flags(clean),[])
@@ -75,12 +75,12 @@ class Pilot(unittest.TestCase):
         v=self.clean_observation();v['flags']=['unknown']
         with self.assertRaises(ValueError):p.review_flags(v)
     def test_cached_receipt_revalidated(self):
-        r=p.review_item(0,'token','local-vision',self.clean_observation())
-        self.assertEqual(p.validate_review(r,0,'token','local-vision'),r)
-        for i,stamp,model in [(1,'token','local-vision'),(0,'wrong','local-vision'),(0,'token','different')]:
-            with self.assertRaises(ValueError):p.validate_review(r,i,stamp,model)
+        r=p.review_item(0,'token','qwen3-vl:8b-instruct','a'*64,self.clean_observation())
+        self.assertEqual(p.validate_review(r,0,'token','qwen3-vl:8b-instruct','a'*64),r)
+        for i,stamp,model in [(1,'token','qwen3-vl:8b-instruct'),(0,'wrong','qwen3-vl:8b-instruct'),(0,'token','different')]:
+            with self.assertRaises(ValueError):p.validate_review(r,i,stamp,model,'a'*64)
         r['observation']['ages'][0].update(min_apparent=40,max_apparent=50)
-        with self.assertRaises(ValueError):p.validate_review(r,0,'token','local-vision')
+        with self.assertRaises(ValueError):p.validate_review(r,0,'token','qwen3-vl:8b-instruct','a'*64)
     def test_scoring(self):
         with tempfile.TemporaryDirectory() as d,patch.object(p,'fileset',return_value='token'):
             w=Path(d);p.save(w/'answer-key.json',dict(stamp='token',sides=['A']*10+['B']*10))
@@ -91,7 +91,7 @@ class Pilot(unittest.TestCase):
                 p.score(w,w/'ballot.json')
                 self.assertEqual(json.loads((w/'decision-v2.json').read_text())['eligible_for_independent_review'],count==12)
             observation=self.clean_observation();observation['ages'][0].update(min_apparent=40,max_apparent=50)
-            clean[0]=p.review_item(0,'token','local-vision',observation)
+            clean[0]=p.review_item(0,'token','qwen3-vl:8b-instruct','a'*64,observation)
             p.save(w/'vision-v2.json',clean);p.score(w,w/'ballot.json')
             self.assertFalse(json.loads((w/'decision-v2.json').read_text())['eligible_for_independent_review'])
             clean[1]=clean[0]
@@ -105,6 +105,32 @@ class Pilot(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):p.score(w,w/'ballot.json')
             p.save(w/'vision-v2.json',self.clean_reviews())
             with self.assertRaises(ValueError):p.score(w,w/'ballot.json')
+    def test_local_model_metadata_and_digest(self):
+        model='qwen3-vl:8b-instruct'
+        tag=dict(name=model,digest='a'*64)
+        show=dict(capabilities=['vision','completion'])
+        with patch.object(p,'call',side_effect=[{'models':[tag]},show]) as call:
+            self.assertEqual(p.local_vision_pin(model),'a'*64)
+            self.assertEqual(call.call_args_list[1].args,(11434,'api/show',{'model':model}))
+        for tags,response in [({'models':[dict(tag,remote_model='alias')]},show),
+                              ({'models':[tag]},dict(show,remote_host='https://remote.invalid')),
+                              ({'models':[tag]},dict(show,details={'remote_host':'remote.invalid'})),
+                              ({'models':[tag]},dict(capabilities=['completion'])),
+                              ({'models':[dict(tag,digest='unknown')]},show),
+                              ({'models':[tag,tag]},show)]:
+            with patch.object(p,'call',side_effect=[tags,response]):
+                with self.assertRaises(ValueError):p.local_vision_pin(model)
+        with patch.object(p,'call') as call:
+            with self.assertRaises(ValueError):p.local_vision_pin('unknown:local')
+            call.assert_not_called()
+    def test_changed_model_digest_cannot_reuse_cached_receipt(self):
+        model='qwen3-vl:8b-instruct'
+        r=p.review_item(0,'token',model,'a'*64,self.clean_observation())
+        with self.assertRaises(ValueError):p.validate_review(r,0,'token',model,'b'*64)
+    def test_audit_refuses_changed_pin_before_chat_or_images(self):
+        with tempfile.TemporaryDirectory() as d,patch.object(p,'fileset',return_value='token'),patch.object(p,'local_vision_pin',side_effect=['a'*64,'b'*64]),patch.object(p,'call') as call,patch.object(p,'frames') as frames:
+            with self.assertRaises(ValueError):p.audit(Path(d),'qwen3-vl:8b-instruct')
+            call.assert_not_called();frames.assert_not_called()
     def test_gallery_fixture(self):
         with tempfile.TemporaryDirectory() as d:
             w=Path(d);(w/'frames').mkdir()

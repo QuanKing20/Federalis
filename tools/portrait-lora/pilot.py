@@ -1,5 +1,5 @@
 """Local-only SDXL pilot for Republic. No network access beyond numeric loopback."""
-import argparse, base64, hashlib, io, json, math, random, secrets, shutil, struct, time, uuid
+import argparse, base64, hashlib, io, json, math, random, re, secrets, shutil, struct, time, uuid
 from pathlib import Path
 from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
 from PIL import Image, ImageStat
@@ -303,27 +303,52 @@ def review_flags(v):
     if mids[-1]-mids[0]<35:flags.add('age_plateau')
     return sorted(flags)
 
-def review_item(i,stamp,model,observation):
-    require(type(i) is int and 0<=i<20 and type(model) is str and bool(model.strip()) and 'cloud' not in model.lower(),'invalid review identity or model')
-    return dict(schema=AUDIT_VERSION,index=i,stamp=stamp,model=model,
+# Do not trust a tag name alone: Ollama can host remote aliases under a familiar name.
+# Match the existing local worker's model policy and require authoritative daemon metadata
+# before reading/encoding any portrait for inference.
+LOCAL_VISION=re.compile(r"^(?:qwen3-vl:(?:8b(?:-instruct)?|4b(?:-instruct)?|latest)|qwen3\.5:9b|gemma3:(?:4b|12b)|llava:(?:7b|latest))$")
+MODEL_DIGEST=re.compile(r"^(?:sha256:)?[a-f0-9]{64}$")
+def model_digest(value):
+    require(type(value) is str and MODEL_DIGEST.fullmatch(value) is not None,'missing or invalid local model digest')
+    return value.removeprefix('sha256:')
+def no_remote(meta):
+    require(type(meta) is dict,'missing model metadata')
+    for section in [meta,meta.get('details'),meta.get('model_info')]:
+        if section is not None:
+            require(type(section) is dict and not section.get('remote_model') and not section.get('remote_host'),'remote model metadata refused')
+def local_vision_pin(model):
+    require(type(model) is str and LOCAL_VISION.fullmatch(model) is not None,'approved local vision model required')
+    tags=call(11434,'api/tags')
+    require(type(tags) is dict and type(tags.get('models')) is list,'missing local model list')
+    matches=[m for m in tags['models'] if type(m) is dict and m.get('name')==model]
+    require(len(matches)==1,'missing or ambiguous local model')
+    no_remote(matches[0]);pin=model_digest(matches[0].get('digest'))
+    show=call(11434,'api/show',{'model':model})
+    no_remote(show)
+    require(type(show.get('capabilities')) is list and 'vision' in show['capabilities'],'local model lacks vision capability')
+    return pin
+def review_item(i,stamp,model,pin,observation):
+    require(type(i) is int and 0<=i<20 and type(model) is str and LOCAL_VISION.fullmatch(model) is not None,'invalid review identity or model')
+    return dict(schema=AUDIT_VERSION,index=i,stamp=stamp,model=model,model_digest=model_digest(pin),
                 brief_sha256=digest(BRIEFS[i].encode()),observation=observation,
                 flags=review_flags(observation))
 
-def validate_review(item,i,stamp,model):
-    require(type(item) is dict and set(item)=={'schema','index','stamp','model','brief_sha256','observation','flags'} and type(item['index']) is int,'invalid review receipt')
-    require(item==review_item(i,stamp,model,item['observation']),'stale, mismatched or altered review receipt')
+def validate_review(item,i,stamp,model,pin):
+    require(type(item) is dict and set(item)=={'schema','index','stamp','model','model_digest','brief_sha256','observation','flags'} and type(item['index']) is int,'invalid review receipt')
+    require(item==review_item(i,stamp,model,pin,item['observation']),'stale, mismatched or altered review receipt')
     return item
 
 def audit(work,model):
     stamp=fileset(work)
-    require(model in [m['name'] for m in call(11434,'api/tags')['models']] and 'cloud' not in model.lower(),'local vision model required')
+    pin=local_vision_pin(model)
     results=[]
     for i in range(20):
         # Keep v1 receipts intact; never let an unchecked legacy cache qualify a vote.
         fn=work/f'vision-v2-{i:02}.json'
         if fn.exists():
-            item=validate_review(json.loads(fn.read_text()),i,stamp,model)
+            item=validate_review(json.loads(fn.read_text()),i,stamp,model,pin)
             results.append(item);continue
+        require(local_vision_pin(model)==pin,'local model digest changed during audit')
         data={'model':model,'stream':False,'format':AUDIT_SCHEMA,'options':{'temperature':0},'keep_alive':0,
               'messages':[{'role':'user','content':(
                 'Review seven fictional oil portraits in target-age order 22,30,40,50,60,70,80. '
@@ -335,7 +360,7 @@ def audit(work,model):
                 'These are subjective screening estimates, not actual ages. Brief: '+BRIEFS[i]),
               'images':[base64.b64encode(p.read_bytes()).decode() for p in frames(work,i)]}]}
         v=json.loads(call(11434,'api/chat',data)['message']['content'])
-        item=review_item(i,stamp,model,v)
+        item=review_item(i,stamp,model,pin,v)
         results.append(item);save(fn,item)
     save(work/'vision-v2.json',results)
     print('Reviews',len(results),'held for review',sum(bool(r['flags']) for r in results))
@@ -369,8 +394,8 @@ def score(work,ballot):
     sides=key.get('sides')
     require(type(sides) is list and len(sides)==20 and sides.count('A')==10 and sides.count('B')==10,'invalid blind key')
     require(type(reviews) is list and len(reviews)==20 and type(reviews[0]) is dict and type(reviews[0].get('model')) is str,'incomplete review')
-    model=reviews[0]['model']
-    for i,r in enumerate(reviews):validate_review(r,i,token,model)
+    model=reviews[0]['model'];pin=model_digest(reviews[0].get('model_digest'))
+    for i,r in enumerate(reviews):validate_review(r,i,token,model,pin)
     votes=result.get('votes');require(type(votes) is list and len(votes)==20 and all(x in ['A','B','tie','reject'] for x in votes),'incomplete votes')
     wins=sum(x==y for x,y in zip(votes,sides))
     eligible=wins>=12 and 'reject' not in votes and not any(r['flags'] for r in reviews)
