@@ -131,3 +131,11 @@ Evidence: `portrait-lora-rescue-evidence/e8/` (sheet_e8.jpg, prompts_e8.json, re
 - **Marks:** one clear scrawl (p03); the rest clean.
 - **New flaw:** the 42 year old woman (p05) has blotchy red cheeks and gloss; the originals are smoother and more idealized. Faces still look older and rougher than the originals at every age.
 - Recommendation unchanged: pilot recipe is usable for realistic civic portraits; matching the originals' idealized warmth and smiling expressions would need a captioned retrain (kohya, about 7 minutes of training) with expression and age-accurate captions. Still no go-ahead for 730 images.
+
+## E9: smile wording grid (6 renders: 2 sitters x 3 variants)
+Evidence: `portrait-lora-rescue-evidence/e9/` on branch claude/portrait-e0-evidence (sheet_e9.jpg, prompts_e9.json). Sitters are pilot3001b and pilot3013a descriptions. Variants: 1 old wording verbatim, 2 new structure plus "slight closed-mouth smile", 3 weight 0.8 + "smooth soft skin, soft diffuse light" + adapter 0.6. Same negative prompt as E8 (no smile bans).
+- Sitter b (pilot3013a): old wording gives a slight smile, new structure with the old phrase gives a wide smile with teeth, softer variant gives a slight smile. So the smile words do work; E8's "faint warm smile" / "relaxed expression" wording was weaker than "slight closed-mouth smile".
+- Sitter a (pilot3001b): no smile in any variant, so smiling also depends on seed/identity; one seed per sitter cannot settle it.
+- Lower adapter strength (0.6) made skin shinier on sitter a, not softer. It does not help.
+- Backdrop for sitter b stays beige-tan in all three, even with the old wording; warm brown glow depends on the sitter. Prompted clothing (denim jacket) is replaced by a sweater in all three.
+- Conclusion: keep adapter 0.76, use the phrase "slight closed-mouth smile" (the originals' wording), try the (text:0.8) weight when it comes out too wide; no retrain justified yet. Next small test: 3 seeds per sitter to see how often the smile appears.
