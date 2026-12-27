@@ -8,7 +8,7 @@ const UNT=(k,st)=>k=="seat"?18:k=="ss"?30:k=="ush"?60:k=="pres"?2.5*(G.S[st||G.h
 function issuesOf(st){const s=G.S[st]||h0(),v={hou:(s.h-5)*.9,wel:(s.pov-11)/3,edu:.2,hlt:.3,inf:.15,jobs:(s.u-4.5)*.8,tax:.35};
  return Object.keys(v).map(k=>[k,v[k]+hn(st.charCodeAt(0)+st.charCodeAt(1)*7,k.charCodeAt(0))*.9]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>({k:x[0],sal:cl(.5+x[1]*.25,.35,1.4)}))}
 function blocsOf(st){const s=G.S[st]||h0(),u=cl(.14+s.pop/45+hn(st.charCodeAt(0)+st.length,3)*.22,.12,.6),r=cl(.52-u*.7+(hn(st.charCodeAt(1),9)-.5)*.2,.08,.6);return{u,r,s:1-u-r}}
-function csNew(C,c){const inc=C.seat===c;return{nid:cl(10+(c.hi||0)*16+(c.yrs||0)*1.5+(inc?32:0)+(c.P?(G.me.nid||0)*.5:0)+rnd()*10,4,97),fav:Math.round(gs()*5)-(c.sc?14:0),ad:0,gnd:cl(15+rnd()*18,0,100),pr:{u:.1,s:.1,r:.1},end:0,deb:0,prep:0,cash:c.P?G.cash:Math.round((c.cash||30)*FS[C.k]*(inc?1.3:1)*(.7+(c.amb||.5)*.6)),sp:0,st:c.rsk>.62?"attack":c.loy>.62||(c.cash||30)<28?"ground":inc?"frontrunner":"air"}}
+function csNew(C,c){const inc=C.seat===c;return{nid:cl(10+(c.hi||0)*16+(c.yrs||0)*1.5+(inc?32:0)+rnd()*10,4,97),fav:Math.round(gs()*5)-(c.sc?14:0),ad:0,gnd:cl(15+rnd()*18,0,100),pr:{u:.1,s:.1,r:.1},end:0,deb:0,prep:0,cash:c.P?G.cash:Math.round((c.cash||30)*FS[C.k]*(inc?1.3:1)*(.7+(c.amb||.5)*.6)),sp:0,st:c.rsk>.62?"attack":c.loy>.62||(c.cash||30)<28?"ground":inc?"frontrunner":"air"}}
 const cs=(C,c)=>C.cs[c.id]||(C.cs[c.id]=csNew(C,c)),cand=(C,p)=>C.nom[p]||(C.hop[p]||[]).slice().sort((a,b)=>pScore(C,b,p)-pScore(C,a,p))[0]||null,STRAT={attack:"hard-hitting attack campaign",ground:"grassroots organization",frontrunner:"cautious front-runner campaign",air:"heavy television advertising"};
 function regCand(C,c){if(c.P||chOf(c)||c.now||pool()[c.id])return c;c.out={q:G.n.q,how:"candidate"};c.lv=c.lv||C.ch;pool()[c.id]=c;return c}
 function weak(C,c){const o=[];if(c.sc)o.push([.9,"an ethics scandal"]);if(c.P){if((C.abs||0)>=3)o.push([.35+(C.abs||0)*.1,"missing votes to campaign"]);if(G.trk<-1)o.push([.6,"bills that failed"]);if(appr()<45)o.push([.5,"low approval"])}
@@ -42,7 +42,11 @@ function termsOf(C,o={}){const k=C.k,st=o.st||C.st,S=G.S[st]||h0(),D=cand(C,"D")
  const pb=["u","s","r"].reduce((a,b)=>a+bl[b]*(d.pr[b]-r.pr[b]),0)*2.4,isT=iss.reduce((a,x)=>a+x.sal*(ISSD[x.k]*.9+recT(C,D,x.k)-recT(C,R,x.k))*.9,0);
  const ex=[["Name recognition",1.8*(d.nid-r.nid)/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+sa.D)-A_(r.ad+sa.R)],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];
  if(C.ph!="prim"||o.late)ex.push(["Debate",cl(d.deb-r.deb,-3,3)]);
- if(D.P||R.P||C.ind&&C.ind.P){const pe=pollEx();ex.push(...pe,...wrTerms(C,s1),["Experience",s1*(cl(G.yrs,0,k=="pres"?16:12)*.3-(k=="pres"?4:2)+(G.me.cit&&!G.me.held&&G.me.gr&&k=="seat"?cl((G.me.gr.acc||[]).reduce((a,x)=>a+(x.lost?.15:x.part?.35:.6),0),0,1.7):0))])}
+ if(D.P||R.P||C.ind&&C.ind.P){
+  // A novice rival sets a lower experience bar. Even an open race still rewards service.
+  const rival=D.P?R:R.P?D:null,bar=k=="pres"?4:2;
+  const experience=rival?cl((rival.yrs||0)*.3,bar/2,bar):bar;
+  const pe=pollEx();ex.push(...pe,...wrTerms(C,s1),["Experience",s1*(cl(G.yrs,0,k=="pres"?16:12)*.3-experience+(G.me.cit&&!G.me.held&&G.me.gr&&k=="seat"?cl((G.me.gr.acc||[]).reduce((a,x)=>a+(x.lost?.15:x.part?.35:.6),0),0,1.7):0))])}
  if(!o.poll){ex.push(["Late deciders",C.hid.ld],["Turnout",C.hid.tu*(d.gnd-r.gnd)/60])}
  const nz=o.poll?0:(k=="pres"?C.hid.sw+(hn(st.charCodeAt(0)*31+st.charCodeAt(1),C.hid.sd)-.5)*3.4:C.hid.nz);
  return{D,R,x:vs({dl,ci:D.ideo,oi:R.ideo,mood,ps,iD:C.seat===D,iR:C.seat===R,sD:0,sR:0,ex,nz})}}
@@ -52,11 +56,12 @@ function shareOf(C,o={}){const T=termsOf(C,o),d=cl(T.x.sh,.5,99.5),P=T.x.P.filte
 const winP=V=>V.I>V.D&&V.I>V.R?"I":V.D>V.R?"D":"R";
 function pollOf(C,o={}){const x=shareOf(C,{...o,poll:1}),moe=cl(6-(G.hq&&G.hq.pol?2.2:0)-Math.min(2,C.rev)*.5,2.2,7),sd=o.st?o.st.charCodeAt(0)+o.st.charCodeAt(1):0,noise=(hn(C.hid.sd*3+sd,G.n.q)-.5)*2*moe*.5;return{...x,sh:x.sh+noise,moe}}
 // ---- primaries and nominations
-function pScore(C,c,p){const s=cs(C,c);return primScore(c,p)*.8+s.nid/100*1.4+s.fav/50+Math.log10(1+s.ad)*1.2+s.gnd/100*1.3+s.end*.5+(C.seat===c?.5:0)+(c.P?(appr()-50)/40+(G.me.acc||[]).length*.15:0)+(c.mo||0)}
+function pScore(C,c,p){const s=cs(C,c);return primScore(c,p)*.8+s.nid/100*1.4+s.fav/50+Math.log10(1+s.ad)*1.2+s.gnd/100*1.3+s.end*.5+(C.seat===c?.5:0)+(c.P?(appr()-50)/40+(G.me.acc||[]).length*.15:0)+(c.mo||0)+(s.momentum||0)}
 function primStage(C){C.prim={};for(const p of["D","R"]){const L=C.hop[p];if(!L.length)continue;if(L.length==1){C.nom[p]=L[0];continue}
   let alive=L.slice();const rounds=[],nR=C.k=="pres"?3:1;
   for(let r=0;r<nR;r++){const sc=alive.map(c=>[c,pScore(C,c,p)+(hn(c.id,C.hid.sd+r*7)-.5)*2.2]),T=sc.reduce((a,x)=>a+Math.exp(x[1]/1.5),0),res=sc.map(x=>({id:x[0].id,sh:100*Math.exp(x[1]/1.5)/T})).sort((a,b)=>b.sh-a.sh);
-   rounds.push({n:nR>1?["Early states","Super Tuesday","Convention"][r]:"Primary",res});const w=alive.find(c=>c.id==res[0].id);w.mo=(w.mo||0)+.7;cs(C,w).nid=cl(cs(C,w).nid+6,0,100);
+   rounds.push({n:nR>1?["Early states","Super Tuesday","Convention"][r]:"Primary",res});const w=alive.find(c=>c.id==res[0].id);
+   const winner=cs(C,w);winner.momentum=(winner.momentum||0)+.7;winner.nid=cl(winner.nid+6,0,100);
    if(r<nR-1&&alive.length>2){const drop=alive.filter(c=>c.id==res[res.length-1].id)[0];alive=alive.filter(c=>c!==drop);rounds[r].drop=[drop.id]}}
   const w=alive.find(c=>c.id==rounds[rounds.length-1].res[0].id);C.nom[p]=w;C.prim[p]={rounds,win:w.id};
   for(const c of L)if(c!==w){if(!c.P){chron(c,`Lost the ${PN(p)} nomination for ${kn(C.k)}`);if(c.rsk>.8&&c.amb>.7&&!C.ind&&C.k!="seat"&&rnd()<.18){C.ind=c;C.indN="Independent"}}else C.out="primary"}}
@@ -70,9 +75,10 @@ function buyField(C,c,amt,bonus){const s=cs(C,c),u=C.k=="pres"?amt/(2.5*totPop()
 function hit(C,from,to,u){const w=weak(C,to),t=cs(C,to),f=cs(C,from);const g=u*6*w[0]*(w[0]<.4?.25:1);t.fav=cl(t.fav-g,-60,60);if(w[0]<.4){f.fav=cl(f.fav-u*3,-60,60);return{back:1,w}}return{w}}
 function aiAct(C,f){const gen=C.ph=="gen",all=gen?[C.nom.D,C.nom.R,C.ind]:[...C.hop.D,...C.hop.R];
  for(const c of all){if(!c||c.P)continue;const s=cs(C,c),inc=C.seat===c;s.cash+=Math.round((6+rnd()*8)*FS[C.k]*(.6+c.amb*.6)*(inc?1.3:1)*(f>.2?1:.5));
-  const amt=Math.round(s.cash*f);if(amt<1)continue;s.cash-=amt;const opp=gen?(c.p=="D"?C.nom.R:c.p=="R"?C.nom.D:C.nom.D):(C.hop[c.p].filter(x=>x!==c)[0]);
+  // Purchases debit the campaign individually, including split media and field buys.
+  const amt=Math.round(s.cash*f);if(amt<1)continue;const opp=gen?(c.p=="D"?C.nom.R:c.p=="R"?C.nom.D:C.nom.D):(C.hop[c.p].filter(x=>x!==c)[0]);
   if(C.k=="pres"){const near=Object.keys(G.S).map(id=>[id,Math.abs(shareOf(C,{st:id,dl:G.S[id].lean,poll:1}).sh-50)]).sort((a,b)=>a[1]-b[1]).slice(0,6).map(x=>x[0]);
-   const nat=s.st=="air"?.4:.6;buyAds(C,c,amt*nat*(s.st=="ground"?.5:.8),"nat");near.forEach(id=>buyAds(C,c,amt*(1-nat)/6*(s.st=="ground"?.5:.8),id));if(s.st=="ground"||s.st=="frontrunner")buyField(C,c,amt*.3)}
+   const nat=s.st=="air"?.4:.6,air=s.st=="ground"?.5:s.st=="frontrunner"?.7:.8;buyAds(C,c,amt*nat*air,"nat");near.forEach(id=>buyAds(C,c,amt*(1-nat)/6*air,id));if(s.st=="ground"||s.st=="frontrunner")buyField(C,c,amt*.3)}
   else if(s.st=="ground"){buyField(C,c,amt*.55);buyAds(C,c,amt*.45)}else if(s.st=="frontrunner"){buyAds(C,c,amt*.45);buyField(C,c,amt*.25)}else buyAds(C,c,amt);
   if(s.st=="attack"&&opp&&gen){const r=hit(C,c,opp,amt/UNT(C.k==("pres")?"pres":C.k,C.st)/(C.k=="pres"?totPop()*.4:1));if(opp.P&&rnd()<.5)C.atk=(C.atk||0)+1}
   if(inc&&rnd()<.5)s.end=Math.min(3,s.end+.15)}}
