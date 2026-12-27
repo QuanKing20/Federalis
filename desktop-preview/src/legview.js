@@ -56,7 +56,7 @@ const legView = (() => {
     const k = b.id + "|" + ch;
     if (!PROJ.has(k)) { const p = whipN(b, ch);
       // Use the chamber text and respect an explicit vote over the player's default inclination.
-      const action = G.act["v" + b.id];
+      const action = b.st !== "committee" && typeof floorChoice === "function" ? floorChoice(b) : G.act["v" + b.id];
       if (pch() === ch && action !== undefined) {
         p.y += Number(action === 1) - Number(vote(G.me, bv(b, b.ver[ch] || b.p)) > 0);
       }
@@ -102,9 +102,9 @@ const legView = (() => {
   }
 
   function legend(m, b) {
-    if (b) return `<i class="lg-sw ok"></i>likely yea <i class="lg-sw un"></i>undecided <i class="lg-sw no"></i>likely nay`;
+    if (b) return `<i class="lg-sw ok"></i>likely yea <i class="lg-sw un"></i>undecided <i class="lg-sw no"></i>likely nay <i class="lg-sw present"></i>present`;
     if (m === "trust") return `<i class="lg-sw ok"></i>trusts you <i class="lg-sw un"></i>neutral <i class="lg-sw no"></i>distrusts you`;
-    return `<i class="lg-sw D"></i>Democrats <i class="lg-sw R"></i>Republicans · darker is further from the center`;
+    return `<i class="lg-sw D" style="background:${chamberPartyKey('D')}"></i>Democrats <i class="lg-sw R" style="background:${chamberPartyKey('R')}"></i>Republicans · darker is further from the center`;
   }
 
   function leaders(ch, ld) {
@@ -403,7 +403,7 @@ const legView = (() => {
       picker.add(new Option("Find a member…", ""));
       const names = [];
       const selected = billsIn(ch).find(b => "b" + b.id === HM);
-      const action = selected && G.act["v" + selected.id];
+      const action = selected && (selected.st !== "committee" && typeof floorChoice === "function" ? floorChoice(selected) : G.act["v" + selected.id]);
       for (const seat of seats) {
         seat.setAttribute("tabindex", "-1");
         const id = /^openPro\((\d+)\)$/.exec(seat.getAttribute("onclick"))[1];
@@ -411,7 +411,7 @@ const legView = (() => {
           const label = G.me.nm + " · Your vote: " + (action === 1 ? "yea" : action === 0 ? "nay" : "present");
           seat.setAttribute("aria-label", label);
           seat.querySelector("title").textContent = label;
-          seat.querySelector(".seat-tile").setAttribute("fill", action === 1 ? "#86bba0" : action === 0 ? "#d68b82" : "#8c9aa7");
+          seat.querySelector(".seat-tile").setAttribute("fill", action === 1 ? "#86bba0" : action === 0 ? "#d68b82" : "#d9bb81");
         }
         names.push([seat.getAttribute("aria-label"), id]);
       }

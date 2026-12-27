@@ -131,8 +131,18 @@ function donutH(parts,o={}){const tot=parts.reduce((s,p)=>s+Math.max(0,p[0]),0),
  const arcs=tot>0?parts.filter(p=>p[0]>0).map(p=>{const len=p[0]/tot*C,seg='<circle class="gv-arc" cx="60" cy="60" r="'+R+'" fill="none" stroke="'+esc(p[1])+'" stroke-width="15" stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-acc).toFixed(2)+'" transform="rotate(-90 60 60)"><title>'+esc(p[2])+': '+p[0]+'</title></circle>';acc+=len;return seg}).join(""):'<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="#33414d" stroke-width="15"/>';
  const lg=parts.map(p=>'<li><i style="background:'+esc(p[1])+'"></i><span>'+esc(p[2])+'</span><b>'+p[0]+'</b></li>').join("");
  return '<div class="gv-donut"><svg viewBox="0 0 120 120" role="img" aria-label="'+esc(o.title||"Breakdown")+'"><circle cx="60" cy="60" r="'+R+'" fill="none" stroke="#1d2833" stroke-width="15"/>'+arcs+'<text x="60" y="58" text-anchor="middle" class="gv-big">'+esc(String(o.center==null?tot:o.center))+'</text><text x="60" y="74" text-anchor="middle" class="gv-sub">'+esc(o.sub||"")+'</text></svg><ul class="gv-legend">'+lg+'</ul></div>'}
+// Use the warm foregrounds where they clear 4.5:1. On middle tones
+// switch to the higher-contrast endpoint, including narrow chart labels.
+function chartInk(fill){
+ const rgb=cssRgb(fill);
+ if(!rgb)return "#0f1720";
+ const L=relLum(rgb)+.05;
+ if(L/(relLum([15,23,32])+.05)>=4.5)return "#0f1720";
+ if((relLum([242,237,224])+.05)/L>=4.5)return "#f2ede0";
+ return L/.05 >= 1.05/L ? "#000" : "#fff";
+}
 function stackBarH(parts,o={}){const tot=parts.reduce((s,p)=>s+Math.max(0,p[0]),0)||1;
- return '<div class="gv-stack" role="img" aria-label="'+esc((o.title||"Shares")+": "+parts.map(p=>p[2]+" "+(o.fmt?o.fmt(p[0]):Math.round(p[0]/tot*100)+"%")).join(", "))+'">'+parts.map(p=>'<span style="flex:'+Math.max(.0001,p[0]/tot).toFixed(4)+';background:'+esc(p[1])+'" title="'+esc(p[2]+': '+(o.fmt?o.fmt(p[0]):Math.round(p[0]/tot*100)+'%'))+'">'+(p[0]/tot>.22?'<em style="color:'+((c=>c&&relLum(c)<.22)(cssRgb(p[1]))?'#f2ede0':'#0f1720')+'">'+esc(p[2])+'</em>':"")+'</span>').join("")+'</div>'}
+ return '<div class="gv-stack" role="img" aria-label="'+esc((o.title||"Shares")+": "+parts.map(p=>p[2]+" "+(o.fmt?o.fmt(p[0]):Math.round(p[0]/tot*100)+"%")).join(", "))+'">'+parts.map(p=>{const ink=chartInk(p[1]);return '<span style="flex:'+Math.max(.0001,p[0]/tot).toFixed(4)+';--chart-ink:'+ink+';background:'+esc(p[1])+'" title="'+esc(p[2]+': '+(o.fmt?o.fmt(p[0]):Math.round(p[0]/tot*100)+'%'))+'">'+(p[0]/tot>.22?'<em style="color:'+ink+'">'+esc(p[2])+'</em>':"")+'</span>'}).join("")+'</div>'}
 function barsH(items,o={}){const mx=Math.max(...items.map(i=>i.v),1e-9),W=60*items.length+20,H=130,T=18;
  return '<svg class="gv-bars" viewBox="0 0 '+W+' '+(T+H+34)+'" role="img" aria-label="'+esc(o.title||"Bars")+'">'+items.map((it,i)=>{const h=Math.max(2,it.v/mx*H),x=14+i*60;return '<rect x="'+x+'" y="'+(T+H-h)+'" width="40" height="'+h+'" rx="3" fill="'+esc(it.c||"#d9bb81")+'"><title>'+esc(it.l+': '+it.t)+'</title></rect><text x="'+(x+20)+'" y="'+(T+H-h-5)+'" text-anchor="middle" class="gv-val">'+esc(it.t)+'</text><text x="'+(x+20)+'" y="'+(T+H+14)+'" text-anchor="middle" class="gv-cat">'+esc(it.l)+'</text>'+(it.s?'<text x="'+(x+20)+'" y="'+(T+H+28)+'" text-anchor="middle" class="gv-sub2" fill="'+esc(it.sc||"#c4d1db")+'">'+esc(it.s)+'</text>':"")}).join("")+'</svg>'}
 
@@ -152,6 +162,14 @@ function hemiDeco(cx,cy,RO,radii,gap,W,H){
  +'<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="url(#hmSpot)"/></g>'}
 
 // ---- Chamber hemicycle: every seat is a politician, selectable. mode: party | vote | trust
+// The same end points drive the seat fill and both party keys.
+function chamberPartyInk(p,ideology){
+ const wing=cl(Math.abs(ideology),0,1);
+ return p==="D" ? "hsl(214 68% "+(74-25*wing)+"%)" : "hsl(5 68% "+(75-23*wing)+"%)";
+}
+function chamberPartyKey(p){
+ return "linear-gradient(90deg,"+chamberPartyInk(p,0)+","+chamberPartyInk(p,1)+")";
+}
 function hemi(ch,o={}){
  const M=members(ch).slice().sort((a,b)=>a.ideo-b.ideo||a.id-b.id),N=M.length;if(!N)return "";
  const R=cl(Math.round(Math.sqrt(N/2.3)),2,9),W=720,H=392,cx=360,cy=366,RO=292,radii=Array.from({length:R},(_,i)=>RO*(.42+.58*i/(R-1))),total=radii.reduce((a,b)=>a+b,0);
@@ -161,7 +179,7 @@ function hemi(ch,o={}){
  // The same bill version is projected for every seat in this synchronous draw.
  // Build it once; a new draw always recomputes it from the current state.
  const gap=RO*.58/(R-1),sz=cl(Math.min(gap*.46,Math.PI*RO/N*1.18),2.4,13),projected=o.bill?bv(o.bill,o.bill.ver[ch]||o.bill.p):null,vf=projected?(m=>V(m,projected)):null;
- const state=m=>{if(vf){const v=vf(m);return v>.12?["#86bba0","Likely yea"]:v<-.12?["#d68b82","Likely nay"]:["#8c9aa7","Undecided"]}if(o.mode==="trust"){const r=m.rel||0;return r>=15?["#86bba0","Trusts you"]:r<=-15?["#d68b82","Distrusts you"]:["#8c9aa7","Neutral"]}const l=cl(Math.abs(m.ideo),0,1);return [m.p==="D"?'hsl(210 38% '+(68-l*23)+'%)':'hsl(9 42% '+(68-l*23)+'%)',m.p==="D"?"Democrat":"Republican"]};
+ const state=m=>{if(vf){const v=vf(m);return v>=.12?["#86bba0","Likely yea"]:v<=-.12?["#d68b82","Likely nay"]:["#8c9aa7","Undecided"]}if(o.mode==="trust"){const r=m.rel||0;return r>=15?["#86bba0","Trusts you"]:r<=-15?["#d68b82","Distrusts you"]:["#8c9aa7","Neutral"]}return [chamberPartyInk(m.p,m.ideo),m.p==="D"?"Democrat":"Republican"]};
  const marks=M.map((m,i)=>{const s=seats[i],sel=PRO===m.id,[color,meaning]=state(m),label=esc(m.nm+" · "+meaning+" · "+FNAME(m.fac)+(m.st?" · "+m.st:"")),a=90-s.a*180/Math.PI;
  return '<g class="seat'+(sel?" sel":"")+(m.P?" me":"")+'" role="button" data-seat-person="'+m.id+'" aria-label="'+label+'" aria-pressed="'+sel+'" onclick="openPro('+m.id+')" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openPro('+m.id+')}" transform="translate('+s.x.toFixed(2)+' '+s.y.toFixed(2)+') rotate('+a.toFixed(2)+')"><title>'+label+'</title><rect class="seat-hit" x="'+(-sz*1.05)+'" y="'+(-sz*1.05)+'" width="'+(sz*2.1)+'" height="'+(sz*2.1)+'" fill="transparent"/><rect class="seat-tile" x="'+(-sz*.84)+'" y="'+(-sz*.66)+'" width="'+(sz*1.68)+'" height="'+(sz*1.32)+'" rx="'+(sz*.25)+'" fill="'+color+'"/><path class="seat-edge" d="M'+(-sz*.57)+' '+(sz*.37)+' H'+(sz*.57)+'"/>'+(sel||m.P?'<rect class="seat-ring" x="'+(-sz-1)+'" y="'+(-sz*.85-1)+'" width="'+(2*sz+2)+'" height="'+(1.7*sz+2)+'" rx="3"/>':"")+(m.P?'<path class="seat-player" d="M0 -3 L3 0 L0 3 L-3 0 Z"/>':"")+'</g>'}).join("");
  const dense=N>=200;
@@ -179,8 +197,8 @@ function cssRgb(s){
  if(m){const H=+m[1],S=+m[2]/100,L=+m[3]/100,k=n=>(n+H/30)%12,a=S*Math.min(L,1-L),f=n=>L-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return [f(0),f(8),f(4)].map(x=>x*255)}
  return null}
 const relLum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:rPower((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
-function mapInk(fill){const c=cssRgb(fill);if(!c)return "";const L=relLum(c),dark=relLum([0,0,0]),light=relLum([241,238,229]);
- return (light+.05)/(L+.05)>=(L+.05)/(dark+.05)?"":" dk"}
+function mapInk(fill){const c=cssRgb(fill);if(!c)return "";const L=relLum(c)+.05;
+ return 1.05/L>=L/.05?"":" dk"}
 
 // ---- US map (US Census cartographic boundaries via us-atlas; see src/mapdata.js)
 function usMap(o={}){
