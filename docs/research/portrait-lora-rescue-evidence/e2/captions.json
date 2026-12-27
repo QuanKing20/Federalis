@@ -283,5 +283,38 @@
    "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 80 years old, white, thinning grey hair, black glasses, freckled skin, black wool coat, white shirt and burgundy tie, beige backdrop",
    "index": 38
   }
- ]
+ ],
+ "unseen_reference": [
+  {
+   "file": "pilot3001b.webp",
+   "sha256": "10de15d1d12f656491b03f28660352d25ac4beb8c225547604a2d700ddd31fa4",
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 30 years old, Black, round voluminous natural afro, warm smile, dark green satin collared blouse, warm brown backdrop with a soft gold glow"
+  },
+  {
+   "file": "pilot3004d.webp",
+   "sha256": "0fa8ef59d829a7128624d488bd97a6ef93f15b9a911e23d3c3876b91a0c5ca62",
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 50 years old, South Asian, black swept-back hair greying at the temples, moustache, burgundy blazer over an open white shirt, warm brown backdrop with a soft gold glow"
+  },
+  {
+   "file": "pilot3007f.webp",
+   "sha256": "5accd2ffb0fd45f7a85ebf55689306977f8f9d3ecf482107292f5f8c8c92e6a4",
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 70 years old, white, short swept silver hair, blue eyes, freckled lined skin, navy blazer, warm brown backdrop with a soft gold glow"
+  },
+  {
+   "file": "pilot3010c.webp",
+   "sha256": "00e5eb4f83b2a4e2c93472b02aa0abf84a20c0a32f025a28f33831e7d3dc4eea",
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 40 years old, East Asian, black side-parted hair, thin round gold glasses, dark suit, white shirt and navy patterned tie, warm brown backdrop with a soft gold glow"
+  },
+  {
+   "file": "pilot3013a.webp",
+   "sha256": "e8d82b222d030e93d8bbbea6509313252c48de890efd121c42a57f3ea04b22e9",
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 22 years old, Southeast Asian, shoulder-length wavy dark brown hair with highlights, smiling, denim jacket over a cream knit sweater, warm brown backdrop with a soft gold glow"
+  },
+  {
+   "file": "pilot3016e.webp",
+   "sha256": "4c65f39ed078d068856d170849e70a158a55024ae25fd5a22468816ca3ac6693",
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 60 years old, Mediterranean, curly dark hair greying, salt-and-pepper beard, light blue shirt, tan blazer, warm brown backdrop with a soft gold glow"
+  }
+ ],
+ "note": "'holdout' entries were held out only from the E2 retrain; they ARE in the V1 pilot training set (selection.json 'train') and therefore seen by V2/V3. 'unseen_reference' entries are the pilot reference paintings that no adapter was trained on."
 }

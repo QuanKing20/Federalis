@@ -85,3 +85,10 @@ Evidence: branch `claude/portrait-e0-evidence`, folders e0c, e0d, e3, e4, e5, st
 3. Z-Image base is the best free base found for natural variety and no signatures; a Z-Image LoRA on the originals is the likely best-quality path but 8 GB training is unverified. Test only after E2.
 4. Remove the signature artefact by cropping or an inpaint patch if staying on SDXL.
 5. 730 stays blocked until a held-out comparison (as in e5) is at least on par with the originals.
+
+## Correction (2026-12-27): the E5 "held-out" paintings were not unseen by V3
+The six paintings in E5 (cast093a, cast203b, cast115d, cast028a, studio0018d, cast220e) were held out only from the proposed E2 retrain. All six are in the V1 pilot training set (`selection.json` train, 80 images) and V2/V3 were continued from V1, so V3 had trained on them. The E5 comparison therefore favoured the V3 column, and V3 still did not match the originals. Truly unseen images are the 21 reference identities (pilot3001-3020, civic4401), absent from both the V1 set and the V3 112-image cabinet per the #63 reports. `e2/captions.json` now carries 6 `unseen_reference` captions for a fair re-run (E5b).
+
+## Z-Image LoRA training on 8 GB: what is verified
+- OneTrainer's repository ships Z-Image presets named "z-image LoRA 8GB" and "z-image DeTurbo LoRA 8GB" (https://github.com/Nerogar/OneTrainer/tree/master/training_presets/Z-Image, listing read 2026-12-27). That proves an 8 GB preset exists, not that it works on this laptop with 16 GB RAM.
+- RunComfy's AI Toolkit page calls 8 GB training "configuration-dependent" with a conservative diagnostic starting point at 512 px and no tested timing, and notes SimpleTuner lists a 10 GB minimum. Musubi-tuner recommends 12 GB or more for images (secondary sources). Plausible but unproven: needs a 20-step probe like the SDXL one, at 512 px first.
