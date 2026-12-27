@@ -2,7 +2,8 @@
 import argparse, base64, hashlib, io, json, math, random, re, secrets, shutil, struct, time, uuid
 from pathlib import Path
 from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
-from PIL import Image, ImageStat
+from urllib.error import HTTPError
+from PIL import Image, ImageDraw, ImageFont, ImageStat
 
 HERE=Path(__file__).resolve().parent
 ART=HERE.parents[1]/'desktop-preview/assets/portraits'
@@ -259,7 +260,7 @@ def fileset(work):
     actual={p.name:sha(p) for i in range(20) for p in frames(work,i)}
     require(expected==actual and len(set(actual.values()))==140,'missing, altered or duplicate files')
     return digest(json.dumps(actual,sort_keys=True).encode())
-AUDIT_VERSION='republic-portrait-vision/2'
+AUDIT_VERSION='republic-portrait-vision/3'
 AUDIT_FLAGS={'identity_drift','anatomy','age_reversal','age_mismatch','age_plateau','brief_mismatch','crop','wrong_subject','uncertain'}
 AUDIT_SCHEMA={
     'type':'object','additionalProperties':False,
@@ -338,31 +339,59 @@ def validate_review(item,i,stamp,model,pin):
     require(item==review_item(i,stamp,model,pin,item['observation']),'stale, mismatched or altered review receipt')
     return item
 
+def audit_sheet(paths):
+    """Single ordered, bounded-size contact sheet. Source frames are not modified."""
+    require(len(paths)==len(AGES),'review requires seven age frames')
+    width,height,label=320,400,30
+    sheet=Image.new('RGB',(width*4,(height+label)*2),(30,32,35))
+    draw=ImageDraw.Draw(sheet)
+    font=ImageFont.load_default(size=18)
+    for j,(path,age) in enumerate(zip(paths,AGES)):
+        with Image.open(path) as source:
+            require(source.size==(640,800),'unexpected review frame dimensions')
+            image=source.convert('RGB').resize((width,height),Image.Resampling.LANCZOS)
+        x,y=(j%4)*width,(j//4)*(height+label)
+        draw.text((x+8,y+5),f'Target age {age}',font=font,fill=(245,245,245))
+        sheet.paste(image,(x,y+label))
+    with io.BytesIO() as buffer:
+        sheet.save(buffer,format='JPEG',quality=90,optimize=True)
+        return buffer.getvalue()
+
+def request_review(data):
+    try:
+        response=call(11434,'api/chat',data)
+    except HTTPError as exc:
+        # Do not output the raw request/response body; it may contain private data.
+        raise ValueError(f'Local vision request failed (HTTP {exc.code}); no review receipt saved. Inspect local Ollama server log / model capability and VRAM before retrying.') from exc
+    require(type(response) is dict and type(response.get('message')) is dict and type(response['message'].get('content')) is str,'missing local vision reply')
+    return json.loads(response['message']['content'])
+
 def audit(work,model):
     stamp=fileset(work)
     pin=local_vision_pin(model)
     results=[]
     for i in range(20):
-        # Keep v1 receipts intact; never let an unchecked legacy cache qualify a vote.
-        fn=work/f'vision-v2-{i:02}.json'
+        # Keep earlier receipts intact; never let an unchecked legacy cache qualify a vote.
+        fn=work/f'vision-v3-{i:02}.json'
         if fn.exists():
             item=validate_review(json.loads(fn.read_text()),i,stamp,model,pin)
             results.append(item);continue
         require(local_vision_pin(model)==pin,'local model digest changed during audit')
         data={'model':model,'stream':False,'format':AUDIT_SCHEMA,'options':{'temperature':0},'keep_alive':0,
               'messages':[{'role':'user','content':(
-                'Review seven fictional oil portraits in target-age order 22,30,40,50,60,70,80. '
+                'Review one contact sheet of seven fictional oil portraits, ordered left-to-right across the top row (22,30,40,50), then bottom row (60,70,80). The final bottom-right cell is intentionally empty. '
                 'For each image estimate a plausible apparent age range and confidence based on visible age cues; '
                 'do not simply repeat the supplied target. Include specific visual cues for each stage. '
                 'Hold cases with uncertain age, inadequate age progression or age reversal, identity drift, '
                 'malformed anatomy, crop, wrong subject, or visible mismatch to the character brief. '
                 'Specify whether the brief matches, mismatches or is uncertain, and explain the largest visual differences. '
                 'These are subjective screening estimates, not actual ages. Brief: '+BRIEFS[i]),
-              'images':[base64.b64encode(p.read_bytes()).decode() for p in frames(work,i)]}]}
-        v=json.loads(call(11434,'api/chat',data)['message']['content'])
+              'images':[base64.b64encode(audit_sheet(frames(work,i))).decode()]}]}
+        v=request_review(data)
+        require(local_vision_pin(model)==pin,'local model digest changed during audit response')
         item=review_item(i,stamp,model,pin,v)
         results.append(item);save(fn,item)
-    save(work/'vision-v2.json',results)
+    save(work/'vision-v3.json',results)
     print('Reviews',len(results),'held for review',sum(bool(r['flags']) for r in results))
 def uri(p):
     mime='webp' if p.suffix=='.webp' else 'png'
@@ -389,7 +418,7 @@ def score(work,ballot):
     token=fileset(work)
     key=json.loads((work/'answer-key.json').read_text())
     result=json.loads(ballot.read_text(encoding='utf8'))
-    reviews=json.loads((work/'vision-v2.json').read_text())
+    reviews=json.loads((work/'vision-v3.json').read_text())
     require(type(key) is dict and type(result) is dict and token==result.get('stamp')==key.get('stamp'),'stale ballot or key')
     sides=key.get('sides')
     require(type(sides) is list and len(sides)==20 and sides.count('A')==10 and sides.count('B')==10,'invalid blind key')
@@ -401,7 +430,7 @@ def score(work,ballot):
     eligible=wins>=12 and 'reject' not in votes and not any(r['flags'] for r in reviews)
     report=dict(schema=AUDIT_VERSION,stamp=token,wins=wins,ties=votes.count('tie'),rejected=votes.count('reject'),
                 held_for_review=sum(bool(r['flags']) for r in reviews),eligible_for_independent_review=eligible,auto_import=False)
-    save(work/'decision-v2.json',report);print(report)
+    save(work/'decision-v3.json',report);print(report)
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('mode',choices=['check','train','run','compare','audit','score'])
