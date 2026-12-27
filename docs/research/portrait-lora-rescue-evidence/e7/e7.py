@@ -54,6 +54,7 @@ def arm_graph(arm, key):
     if arm == 'zbase': return zgraph('z_image_int8_convrot.safetensors', zp, 28, 4.0, neg='signature, watermark, text, plastic skin, glossy skin')
 
 OUT6 = OUT / 'E7'
+RAM_FLOOR = 1.0 * 2**30   # owner-approved for this round (was 1.5 GB)
 P = json.load(open(OUT / 'prompts_e7.json')); NEG6 = P['negative']
 items = [('age', a['id'], 44004, a['prompt']) for a in P['age_test']] + [('pilot', a['id'], a['seed'], a['prompt']) for a in P['pilot']]
 rp = OUT6 / 'results.json'
@@ -61,7 +62,7 @@ log = [x for x in json.load(open(rp)) if x['status'] == 'success'] if rp.exists(
 done = {(x['group'], x['id']) for x in log}
 for grp, id_, seed, prompt in items:
     if (grp, id_) in done: continue
-    if psutil.virtual_memory().available < 4.0 * 2**30 and not call('queue')['queue_running'] and not call('queue')['queue_pending']:
+    if psutil.virtual_memory().available < 1.2 * 2**30 and not call('queue')['queue_running'] and not call('queue')['queue_pending']:
         call('free', dict(unload_models=True, free_memory=True)); time.sleep(5)
     g = graph('V3', seed, W, H, prompt); g['4']['inputs']['text'] = NEG6   # V3 0.76, dpmpp_2m karras, 20 steps? set below
     g['10']['inputs']['steps'] = 20; g['10']['inputs']['cfg'] = 6.5
