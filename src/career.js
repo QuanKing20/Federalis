@@ -87,7 +87,7 @@ const adAmt=(C,t,scope)=>Math.round(TIERS[t]*(C.k=="pres"?(scope&&scope!="nat"?U
 const campSlot=C=>{if(G.cap<1){msg="Your schedule is full this quarter.";render();return false}G.cap--;if(pch()&&G.off>=0){C.abs++;}return true};
 function adBuy(kind,t,scope){const C=inC();if(!C)return;const me=G.me,a=adAmt(C,t,scope);if(G.cash<a){msg=`That buy costs $${a}k; you have $${Math.round(G.cash)}k. Fundraise first.`;return render()}
  G.cash-=a;const s=cs(C,me),u=buyAds(C,me,a,scope),th=theme(),mu=1+.25*HQ().com;
- if(kind=="rec"){s.fav=cl(s.fav+4*u*th.cred*mu*(C.k=="pres"&&scope&&scope!="nat"?.3:1),-60,60);msg=`Ad buy ($${a}k) built around ${th.t}${th.kind=="delivered"?", which voters can check":th.kind=="tried"?", though you have little to show for it yet":"; with no record behind it, it barely registers"}.`}
+ if(kind=="rec"){s.fav=cl(s.fav+4*u*th.cred*mu,-60,60);msg=`Ad buy ($${a}k) built around ${th.t}${th.kind=="delivered"?", which voters can check":th.kind=="tried"?", though you have little to show for it yet":"; with no record behind it, it barely registers"}.`}
  else{const o=mainOpp(C);if(!o){msg="There is no opponent to contrast yet.";return render()}const r=hit(C,me,o,u*mu);msg=r.back?`The contrast ad ($${a}k) backfired: voters saw no real weakness in ${o.nm}.`:`Contrast ad ($${a}k) on ${o.nm}'s weakness: ${r.w[1]||"their record"}.`}
  render()}
 function fieldBuy(t){const C=inC();if(!C)return;const a=adAmt(C,t,"nat");if(G.cash<a){msg=`That costs $${a}k.`;return render()}G.cash-=a;buyField(C,G.me,a,HQ().fld?.4:0);msg=`Paid organizers and canvassers ($${a}k): your ground game grows, and fades if you stop.`;render()}
@@ -167,11 +167,27 @@ function independentSummary(C){
  const s=cs(C,C.ind);
  return "Independent campaign: "+f1(s.nid)+"% name recognition, "+f1(s.gnd)+"/100 ground organization. Voters dissatisfied with both parties are more open to an independent."
 }
+// Only flag a close loss if flipping that state alone would have won a majority.
+function pivotalState(C,r){
+ if(C.k!="pres"||!r.ev||!r.st||!r.maj||r.cont)return"";
+ const side=C.ind===G.me?"I":G.me.p,missing=r.maj-r.ev[side];
+ if(missing<=0)return"";
+ let best=null;
+ for(const [id,result] of Object.entries(r.st)){
+  if(result.w===side)continue;
+  const votes=id=="DC"?3:ev_(G.S[id]),gap=-100*pollMargin(result.V,side);
+  if(votes>=missing&&gap<5&&(!best||gap<best.gap))best={id,votes,gap}
+ }
+ if(!best)return"";
+ const state=best.id=="DC"?"D.C.":sn(best.id);
+ const margin=best.gap<.1?"less than 0.1":f1(best.gap);
+ return " You needed "+missing+" more electoral vote"+(missing===1?"":"s")+". Winning "+state+" ("+best.votes+" EV) would have put you over the line. You trailed there by "+margin+" points."
+}
 function consq(C,r){if(!C)return"";const me=G.me,w=r.winner,won=w===me,k=C.k,nx=NEXTY();
  if(won)return k=="pres"?"You are President of the United States. Congress, the press and the world are now watching every decision you make.":`You are sworn in as ${OFFN()}. The campaign account is spent; your donors expect to be heard, and your opponents will be back.`;
  const mine=C.nom[me.p]===me||C.ind===me,s=C.cs&&C.cs[me.id];
  const tip=!mine&&C.out=="primary"?" Seek party endorsements before the next primary.":mine&&s&&!s.sp&&!C.th?" You spent nothing on ads or field work and held no town halls. Try a town hall next time to reach voters without spending campaign funds.":"";
- return `${mine?"You lost":"You were eliminated before November"}. ${G.off<0?`Your record, relationships and name recognition carry into your next campaign. The next election is ${nx}: rebuild, raise money, and run again.`:`You keep your current office. ${w.nm} is the new face to watch.`}${tip}`}
+ return `${mine?"You lost":"You were eliminated before November"}. ${G.off<0?`Your record, relationships and name recognition carry into your next campaign. The next election is ${nx}: rebuild, raise money, and run again.`:`You keep your current office. ${w.nm} is the new face to watch.`}${mine?pivotalState(C,r):""}${tip}`}
 function enSkip(){if(G.en){G.en.t=99;render()}}function enClose(){if(G.en){G.en.seen=1;tab="Elections";render()}}
 let ENT=null;function enTimer(){if(ENT||typeof setInterval!="function")return;ENT=setInterval(()=>{if(!G||!G.en||G.en.seen||G.en.t>=G.en.fr.length+1){clearInterval(ENT);ENT=null;return}G.en.t++;render()},900)}
 // ---- calendar entries for an active campaign
