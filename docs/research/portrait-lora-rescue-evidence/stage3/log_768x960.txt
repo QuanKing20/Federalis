@@ -1,0 +1,143 @@
+W1227 10:24:40.657000 52316 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+D:\Documents\Republic\Portrait-Rescue-E0\trainer\sd-scripts\library\lpw_stable_diffusion.py:70: SyntaxWarning: invalid escape sequence '\('
+  \( - literal character '('
+D:\Documents\Republic\Portrait-Rescue-E0\trainer\sd-scripts\library\strategy_base.py:107: SyntaxWarning: invalid escape sequence '\('
+  \( - literal character '('
+D:\Documents\Republic\Portrait-Rescue-E0\trainer\sd-scripts\library\custom_train_functions.py:174: SyntaxWarning: invalid escape sequence '\('
+  \( - literal character '('
+2026-12-27 10:24:42 INFO     HTTP Request: HEAD                 _client.py:1025
+                             https://huggingface.co/openai/clip                
+                             -vit-large-patch14/resolve/main/to                
+                             kenizer_config.json "HTTP/1.1 307                 
+                             Temporary Redirect"                               
+                    INFO     HTTP Request: HEAD                 _client.py:1025
+                             https://huggingface.co/api/resolve                
+                             -cache/models/openai/clip-vit-larg                
+                             e-patch14/32bd64288804d66eefd0ccbe                
+                             215aa642df71cc41/tokenizer_config.                
+                             json?%2Fopenai%2Fclip-vit-large-pa                
+                             tch14%2Fresolve%2Fmain%2Ftokenizer                
+                             _config.json=&etag=%22702bb12920b2                
+                             91cade3706cf215c1604d2255d93%22                   
+                             "HTTP/1.1 200 OK"                                 
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             https://huggingface.co/api/models/                
+                             openai/clip-vit-large-patch14/tree                
+                             /main/additional_chat_templates?re                
+                             cursive=false&expand=false                        
+                             "HTTP/1.1 404 Not Found"                          
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             https://huggingface.co/api/models/                
+                             openai/clip-vit-large-patch14/tree                
+                             /main?recursive=true&expand=false                 
+                             "HTTP/1.1 200 OK"                                 
+                    INFO     HTTP Request: HEAD                 _client.py:1025
+                             https://huggingface.co/laion/CLIP-                
+                             ViT-bigG-14-laion2B-39B-b160k/reso                
+                             lve/main/tokenizer_config.json                    
+                             "HTTP/1.1 307 Temporary Redirect"                 
+2026-12-27 10:24:43 INFO     HTTP Request: HEAD                 _client.py:1025
+                             https://huggingface.co/api/resolve                
+                             -cache/models/laion/CLIP-ViT-bigG-                
+                             14-laion2B-39B-b160k/743c27bd53dfe                
+                             508a0ade0f50698f99b39d03bec/tokeni                
+                             zer_config.json?%2Flaion%2FCLIP-Vi                
+                             T-bigG-14-laion2B-39B-b160k%2Freso                
+                             lve%2Fmain%2Ftokenizer_config.json                
+                             =&etag=%22e3e138b103e00cb9cfb2ab6e                
+                             f11d96b47ddd9e04%22 "HTTP/1.1 200                 
+                             OK"                                               
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             https://huggingface.co/api/models/                
+                             laion/CLIP-ViT-bigG-14-laion2B-39B                
+                             -b160k/tree/main/additional_chat_t                
+                             emplates?recursive=false&expand=fa                
+                             lse "HTTP/1.1 404 Not Found"                      
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             https://huggingface.co/api/models/                
+                             laion/CLIP-ViT-bigG-14-laion2B-39B                
+                             -b160k/tree/main?recursive=true&ex                
+                             pand=false "HTTP/1.1 200 OK"                      
+                    INFO     Using DreamBooth method.     train_network.py:1081
+                    INFO     prepare images.          dreambooth_dataset.py:291
+                    INFO     get image size from name dreambooth_dataset.py:161
+                             of cache files                                    
+
+  0%|          | 0/6 [00:00<?, ?it/s]
+100%|##########| 6/6 [00:00<?, ?it/s]
+                    INFO     set image size from      dreambooth_dataset.py:191
+                             cache files: 0/6                                  
+                    INFO     found directory          dreambooth_dataset.py:233
+                             data\10_rplc contains 6                           
+                             image files                                       
+
+read caption:   0%|          | 0/6 [00:00<?, ?it/s]
+read caption: 100%|##########| 6/6 [00:00<00:00, 5942.34it/s]
+                    INFO     60 train images with     dreambooth_dataset.py:337
+                             repeats.                                          
+                    INFO     0 reg images with        dreambooth_dataset.py:341
+                             repeats.                                          
+                    WARNING  no regularization images dreambooth_dataset.py:346
+                             /                                                 
+                             \u6b63\u5247\u5316\u753b\u50cf\u304c\u898b\u3064\u304b\u308a\u307e\u305b                          
+                             \u3093\u3067\u3057\u305f                                          
+                    INFO     [Dataset 0]                     config_util.py:595
+                               batch_size: 1                                   
+                               resolution: (768, 960)                          
+                               skip_image_resolution: None                     
+                               resize_interpolation: None                      
+                               enable_bucket: False                            
+                                                                               
+                               [Subset 0 of Dataset 0]                         
+                                 image_dir: "data\10_rplc"                     
+                                 image_count: 6                                
+                                 num_repeats: 10                               
+                                 shuffle_caption: False                        
+                                 keep_tokens: 0                                
+                                 caption_dropout_rate: 0.0                     
+                                 caption_dropout_every_n_epo                   
+                             chs: 0                                            
+                                 caption_tag_dropout_rate:                     
+                             0.0                                               
+                                 caption_prefix: None                          
+                                 caption_suffix: None                          
+                                 enable_wildcard: False                        
+                                 enable_multiline_caption:                     
+                             False                                             
+                                 multiline_caption_separator                   
+                             : ---===---                                       
+                                 color_aug: False                              
+                                 flip_aug: False                               
+                                 face_crop_aug_range: None                     
+                                 random_crop: False                            
+                                 token_warmup_min: 1,                          
+                                 token_warmup_step: 0,                         
+                                 alpha_mask: False                             
+                                 resize_interpolation: None                    
+                                 custom_attributes: {}                         
+                                 is_reg: False                                 
+                                 class_tokens: rplc                            
+                                 caption_extension: .txt                       
+                                                                               
+                                                                               
+                    INFO     [Prepare dataset 0]             config_util.py:607
+                    INFO     loading image sizes.                dataset.py:742
+
+  0%|          | 0/6 [00:00<?, ?it/s]
+100%|##########| 6/6 [00:00<00:00, 3001.65it/s]
+                    INFO     prepare dataset                     dataset.py:767
+                    INFO     preparing accelerator        train_network.py:1144
+accelerator device: cuda
+                    INFO     loading model for process    sdxl_train_util.py:34
+                             0/1                                               
+                    INFO     load StableDiffusion         sdxl_train_util.py:84
+                             checkpoint:                                       
+                             D:/Documents/Republic/ComfyU                      
+                             I_windows_portable_nvidia/Co                      
+                             mfyUI_windows_portable/Comfy                      
+                             UI/models/checkpoints/sd_xl_                      
+                             base_1.0.safetensors                              
+                    INFO     building U-Net              sdxl_model_util.py:199
+                    INFO     loading U-Net from          sdxl_model_util.py:210
+                             checkpoint                                        
+2026-12-27 10:24:50 INFO     U-Net: <All keys matched    sdxl_model_util.py:212
