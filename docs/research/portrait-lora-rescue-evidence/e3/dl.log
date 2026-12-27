@@ -1,0 +1,6 @@
+D:/Documents/Republic/ComfyUI_windows_portable_nvidia/ComfyUI_windows_portable/ComfyUI/models/vae/ae_zimage.safetensors got 335304388 want 335304388
+D:/Documents/Republic/ComfyUI_windows_portable_nvidia/ComfyUI_windows_portable/ComfyUI/models/loras/sdxl_lightning_4step_lora.safetensors got 393854592 want 393854592
+D:/Documents/Republic/ComfyUI_windows_portable_nvidia/ComfyUI_windows_portable/ComfyUI/models/diffusion_models/z_image_turbo_nvfp4.safetensors got 4509509600 want 4509509600
+D:/Documents/Republic/ComfyUI_windows_portable_nvidia/ComfyUI_windows_portable/ComfyUI/models/diffusion_models/z_image_int8_convrot.safetensors got 6201001296 want 6201001296
+D:/Documents/Republic/ComfyUI_windows_portable_nvidia/ComfyUI_windows_portable/ComfyUI/models/text_encoders/qwen_3_4b_fp8_mixed.safetensors got 5631994051 want 5631994051
+ALLDONE

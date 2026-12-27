@@ -1,0 +1,65 @@
+[
+ {
+  "key": "c1_f28",
+  "arm": "zturbo",
+  "sec": 15.0,
+  "peak_vram_mib": 7408,
+  "min_free_ram_gb": 2.0,
+  "status": "success",
+  "file": "c1_f28.png"
+ },
+ {
+  "key": "c2_m34",
+  "arm": "zturbo",
+  "sec": 8.1,
+  "peak_vram_mib": 7480,
+  "min_free_ram_gb": 2.01,
+  "status": "success",
+  "file": "c2_m34.png"
+ },
+ {
+  "key": "c3_f41",
+  "arm": "zturbo",
+  "sec": 8.1,
+  "peak_vram_mib": 7491,
+  "min_free_ram_gb": 2.02,
+  "status": "success",
+  "file": "c3_f41.png"
+ },
+ {
+  "key": "c4_m52",
+  "arm": "zturbo",
+  "sec": 8.1,
+  "peak_vram_mib": 7449,
+  "min_free_ram_gb": 2.1,
+  "status": "success",
+  "file": "c4_m52.png"
+ },
+ {
+  "key": "c5_f58",
+  "arm": "zturbo",
+  "sec": 9.1,
+  "peak_vram_mib": 7554,
+  "min_free_ram_gb": 2.08,
+  "status": "success",
+  "file": "c5_f58.png"
+ },
+ {
+  "key": "c6_m45",
+  "arm": "zturbo",
+  "sec": 8.1,
+  "peak_vram_mib": 7574,
+  "min_free_ram_gb": 2.03,
+  "status": "success",
+  "file": "c6_m45.png"
+ },
+ {
+  "key": "c1_f28_at62",
+  "arm": "zturbo",
+  "sec": 8.1,
+  "peak_vram_mib": 7495,
+  "min_free_ram_gb": 2.04,
+  "status": "success",
+  "file": "c1_f28_at62.png"
+ }
+]

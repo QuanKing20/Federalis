@@ -1,0 +1,65 @@
+[
+ {
+  "key": "c1_f28",
+  "arm": "lightning",
+  "sec": 12.2,
+  "peak_vram_mib": 7356,
+  "min_free_ram_gb": 2.02,
+  "status": "success",
+  "file": "c1_f28.png"
+ },
+ {
+  "key": "c2_m34",
+  "arm": "lightning",
+  "sec": 4.1,
+  "peak_vram_mib": 7385,
+  "min_free_ram_gb": 2.05,
+  "status": "success",
+  "file": "c2_m34.png"
+ },
+ {
+  "key": "c3_f41",
+  "arm": "lightning",
+  "sec": 4.1,
+  "peak_vram_mib": 7424,
+  "min_free_ram_gb": 2.07,
+  "status": "success",
+  "file": "c3_f41.png"
+ },
+ {
+  "key": "c4_m52",
+  "arm": "lightning",
+  "sec": 4.1,
+  "peak_vram_mib": 7416,
+  "min_free_ram_gb": 2.25,
+  "status": "success",
+  "file": "c4_m52.png"
+ },
+ {
+  "key": "c5_f58",
+  "arm": "lightning",
+  "sec": 4.0,
+  "peak_vram_mib": 7428,
+  "min_free_ram_gb": 2.1,
+  "status": "success",
+  "file": "c5_f58.png"
+ },
+ {
+  "key": "c6_m45",
+  "arm": "lightning",
+  "sec": 4.0,
+  "peak_vram_mib": 7486,
+  "min_free_ram_gb": 2.05,
+  "status": "success",
+  "file": "c6_m45.png"
+ },
+ {
+  "key": "c1_f28_at62",
+  "arm": "lightning",
+  "sec": 4.0,
+  "peak_vram_mib": 7422,
+  "min_free_ram_gb": 2.06,
+  "status": "success",
+  "file": "c1_f28_at62.png"
+ }
+]
