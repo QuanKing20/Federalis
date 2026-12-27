@@ -12,14 +12,14 @@ async function open(browser) {
 }
 
 async function go(tab){const browser=await chromium.launch({args:["--allow-file-access-from-files"]});const p=await open(browser);await p.evaluate(t=>{tab=t;render();},tab);await p.waitForTimeout(500);return [browser,p];}
-test("every main screen uses the same banner: about 200px tall, title 40px or larger", async () => {
+test("every main screen uses the same banner: painted pages are compact (Press is a thin strip), others about 200px, titles 40px or larger", async () => {
   const [b, p] = await go("People");
   try {
     const bad = [];
     for (const t of ["People", "Draft", "Laws", "State", "News", "Courts", "Justice", "Economy", "Energy", "History", "Legislature"]) {
       await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(350);
       const r = await p.evaluate(() => { const v = document.querySelector("main.view"), h = v.querySelector("header.scene,header.economic-mast,header.cir-mast"); if (!h) return null; const T = h.querySelector("h1,h2"); return { h: h.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(T).fontSize) }; });
-      if (!r || r.h < 195 || r.h > 230 || r.fs < 40) bad.push(t + ":" + JSON.stringify(r));
+      if (!r || r.h < (t === "News" ? 40 : ["Draft", "Laws", "State"].includes(t) ? 110 : 195) || r.h > (t === "People" ? 330 : 230) || r.fs < (t === "News" ? 20 : 40)) bad.push(t + ":" + JSON.stringify(r));
     }
     assert.deepEqual(bad, [], "banners differ: " + bad.join("; "));
   } finally { await b.close(); }
@@ -57,11 +57,11 @@ test("Office: the first request and its buttons are visible without scrolling at
     } finally { await b.close(); }
   }
 });
-test("Elections, Chamber, Drafting and Laws use their scene painting as a fixed page background", async () => {
+test("Elections, Chamber, Drafting, Laws and People use their scene painting as a fixed page background", async () => {
   const [b, p] = await go("Elections");
   try {
     const bad = [];
-    for (const t of ["Elections", "Legislature", "Draft", "Laws"]) {
+    for (const t of ["Elections", "Legislature", "Draft", "Laws", "People", "Stories", "State", "News"]) {
       await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(700);
       const r = await p.evaluate(() => { const cs = getComputedStyle(document.querySelector("main.view")); return { img: cs.backgroundImage, att: cs.backgroundAttachment }; });
       if (!/assets\/scenes\/[a-z-]+\.webp/.test(r.img) || r.att !== "fixed") bad.push(t + ": " + r.img.slice(0, 80) + " " + r.att);

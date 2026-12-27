@@ -23,15 +23,15 @@ test("Laws: the rules in force come before the activity chart and the lawbook", 
     assert.ok(r.base < 400, "rules in force are in the first screen");
   } finally { await browser.close(); }
 });
-test("Stories: closed cases sit two to a row and the lead case art is tall", async () => {
+test("Stories: closed cases sit two to a row and the lead story painting is the page background", async () => {
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const p = await page(browser); await go(p, "Stories");
-    const r = await p.evaluate(() => { const c = [...document.querySelectorAll(".view article.case.closed")].map(e => e.getBoundingClientRect()), a = document.querySelector(".view article.case:not(.closed) .case-art"); return { n: c.length, tops: c.map(x => Math.round(x.top)), lefts: c.map(x => Math.round(x.left)), art: a ? a.getBoundingClientRect().height : null }; });
+    const r = await p.evaluate(() => { const c = [...document.querySelectorAll(".view article.case.closed")].map(e => e.getBoundingClientRect()), a = document.querySelector(".view article.case:not(.closed) .case-art"); return { n: c.length, tops: c.map(x => Math.round(x.top)), lefts: c.map(x => Math.round(x.left)), bg: document.querySelector("main.view").style.getPropertyValue("--office-bg") }; });
     assert.ok(r.n >= 2, "at least two closed cases to compare, got " + r.n);
     assert.equal(r.tops[0], r.tops[1], "the first two closed cases share a row");
     assert.ok(r.lefts[1] > r.lefts[0] + 200, "and sit side by side");
-    assert.ok(r.art != null && r.art >= 200, "lead art is a hero, got " + r.art);
+    assert.ok(r.bg && /assets\/scenes\//.test(r.bg), "lead story painting is the page, got " + r.bg);
   } finally { await browser.close(); }
 });
 test("Executive: the cabinet is a grid of portrait cards, four to a row, each with its head's own portrait and score", async () => {
