@@ -63,3 +63,18 @@ test("campaign theme favors the most enacted issue and breaks ties by key", () =
   assert.equal(g.run('G.me.acc.reverse();theme().k'),"inf");
   assert.equal(g.run('G.me.acc=[{iss:["inf","edu"]}];theme().k'),"edu");
 });
+
+test("long-running credits reach full uptake even after the decay becomes subnormal", () => {
+  const g = newGame();
+  assert.equal(g.run("rPower(.5,1074)"), Number.MIN_VALUE);
+  assert.equal(g.run("rPower(.5,1075)"), 0);
+  assert.equal(g.run("rPower(.4,1000)"), 0);
+  for (const q of [773,800,1000]) {
+    const revenue = g.run(`(()=>{
+      const X={rev:0,adm:0,cp:0,co:0};
+      PROV.credit.tk(h0(),{p:{amt:100},rt:{qa:${q}},out:{}},X,1,1000);
+      return X.rev;
+    })()`);
+    assert.equal(revenue,-90);
+  }
+});
