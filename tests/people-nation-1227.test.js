@@ -1,0 +1,50 @@
+"use strict";
+// People: the header summary and the results line count the same colleagues and leave out the player.
+// Nation: the map is the hero (large, above the fold, left of the scorecards). Stories: the lead story's painting is the page.
+// Press: the banner is a thin strip so the front page starts at the top.
+const nodeTest = require("node:test"), assert = require("node:assert/strict");
+const path = require("path"), { pathToFileURL } = require("url");
+let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
+const SKIP = chromium ? false : "playwright is not installed";
+const test = (n, f) => nodeTest(n, { skip: SKIP, timeout: 240000 }, f);
+async function open(browser) {
+  const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href); await p.waitForTimeout(600);
+  await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; });
+  return p;
+}
+test("People: header count and results count agree and exclude the player", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { tab = "People"; render(); }); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => {
+      const head = document.querySelector(".people-head-sum h3"), line = document.body.innerText.match(/of (\d+) matching colleagues/);
+      const ch = PCH, seats = members(ch).filter(m => !m.P).length, all = members(ch).length;
+      return { head: head && head.textContent, line: line && +line[1], seats, all };
+    });
+    assert.ok(r.head, "header summary exists");
+    assert.equal(r.head.trim(), r.seats + " colleagues", "header counts colleagues without the player");
+    assert.equal(r.line, r.seats, "results line agrees with the header");
+    assert.equal(r.all, r.seats + 1, "the player is in the chamber list, so the exclusion is real");
+  } finally { await browser.close(); }
+});
+test("Nation: map hero above the fold beside the scorecards; Press banner is a thin strip; Stories uses the lead painting", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { tab = "State"; render(); }); await p.waitForTimeout(500);
+    const n = await p.evaluate(() => { const m = [...document.querySelectorAll(".nation-atlas svg")].map(e => e.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0], s = document.querySelector(".cp-nation").getBoundingClientRect(); return { mw: m.width, mh: m.height, mTop: m.top, mBottom: m.bottom, sLeft: s.left, mRight: m.right }; });
+    assert.ok(n.mw >= 600 && n.mh >= 380, "map is large: " + n.mw + "x" + n.mh);
+    assert.ok(n.mBottom <= 840, "map fits above the fold, bottom " + n.mBottom);
+    assert.ok(n.sLeft >= n.mRight - 2, "scorecards sit beside the map");
+    await p.evaluate(() => { tab = "News"; render(); }); await p.waitForTimeout(500);
+    const pr = await p.evaluate(() => ({ h: document.querySelector("main.view > header.scene").getBoundingClientRect().height, paper: document.querySelector("section.mp-A").getBoundingClientRect().top }));
+    assert.ok(pr.h <= 60, "Press banner is thin: " + pr.h);
+    assert.ok(pr.paper <= 170, "front page starts near the top: " + pr.paper);
+    await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(500);
+    const st = await p.evaluate(() => { const v = document.querySelector("main.view"); return { bg: v.style.getPropertyValue("--office-bg"), art: !!document.querySelector(".story-columns article.case .case-art img") }; });
+    assert.ok(/assets\/scenes\//.test(st.bg), "page background is a scene painting: " + st.bg);
+    assert.ok(st.bg, "Stories has a painting as its page background");
+  } finally { await browser.close(); }
+});
