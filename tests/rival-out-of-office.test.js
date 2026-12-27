@@ -1,0 +1,62 @@
+"use strict";
+// Out of office the person who beat you stays a character: named, with a real record, and a way to work against or with them.
+const test = require("node:test"), assert = require("node:assert/strict");
+const { previewLoader } = require("../tools/qa/play/preview-load");
+const load = previewLoader();
+const J = (g, code) => JSON.parse(g.run(`JSON.stringify(${code})`));
+function lostGame(sd = 7) {
+  const g = load();
+  g.run(`newGame({st:"OH",pt:"D",sd:${sd},nm:"QA",start:"office",age:40});G.intro=0;MN.on=0`);
+  for (let q = 0; q < 30 && !g.run("G.off<0"); q++) { g.run("tick()"); try { g.run("if(G.en&&!G.en.seen){enSkip();enClose()}"); } catch (e) {} }
+  assert.ok(g.run("G.off<0"), "the career lost its seat");
+  for (let q = 0; q < 2; q++) g.run("tick()");
+  return g;
+}
+const ask = g => J(g, `(()=>{const s=sxOpen().find(x=>x.k=="out");if(!s)return null;const a=sxLiveAsk(s);return {body:a.body,opts:a.opts.map(o=>({id:o.id,l:o.l,lock:o.lock||"",g:o.g||""})),sid:s.id}})()`);
+test("losing a race names the winner as the rival, and the comeback desk says who holds the seat and what filing lacks", () => {
+  const g = lostGame();
+  const nem = J(g, "G.me.nem");
+  assert.ok(nem && nem.id != null && nem.k, "rival recorded: " + JSON.stringify(nem));
+  const a = ask(g);
+  assert.ok(a, "the comeback decision exists");
+  const nm = g.run(`who(${nem.id}).nm`);
+  assert.match(a.body, new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ".* holds the seat you lost"));
+  assert.match(a.body, /Filing for \d{4}: /);
+  assert.ok(a.opts.some(o => o.id === "rv_meet" && o.g === "Your rival"));
+});
+test("pointing to the rival's record needs a real vote to point to, and cites it", () => {
+  const g = lostGame();
+  assert.ok(ask(g).opts.find(o => o.id === "rv_press").lock, "no record yet: locked with a reason");
+  g.run(`(()=>{const m=who(G.me.nem.id);G.done.push({id:99001,t:"Schools Act",sp:{id:123456,p:"D"},st:"law",ch:"SH",p:[],ver:{},lvl:"S"});m.vr=[[G.n.q,99001,0,"Schools Act"]]})()`);
+  const o = ask(g).opts.find(o => o.id === "rv_press");
+  assert.equal(o.lock, "", "unlocked once there is a vote");
+  assert.match(o.l, /voted against “Schools Act”/);
+  const cap0 = J(g, "G.cap");
+  const res = g.run(`(()=>{const s=sxOpen().find(x=>x.k=="out");return sxDo(s.id,"rv_press"),G.sx.st.find(x=>x.id==s.id).log.slice(-1)[0].t||''})()`);
+  assert.equal(J(g, "G.cap"), cap0 - 1, "a slot is spent");
+  assert.match(String(res), /Schools Act|checked/, String(res));
+});
+test("reaching out spends a slot and either cools the rivalry or is rebuffed", () => {
+  const g = lostGame();
+  const cap0 = J(g, "G.cap"), rel0 = J(g, "who(G.me.nem.id).rel||0");
+  g.run(`(()=>{const s=sxOpen().find(x=>x.k=="out");sxDo(s.id,"rv_meet")})()`);
+  assert.equal(J(g, "G.cap"), cap0 - 1);
+  const truce = J(g, "!!(G.me.oo&&G.me.oo.rvTruce)");
+  assert.ok(truce ? J(g, "who(G.me.nem.id).rel") > rel0 : true);
+});
+test("when the rival has left the seat, the desk says it is open and offers no rival actions", () => {
+  const g = lostGame();
+  g.run("who(G.me.nem.id).out={q:G.n.q,how:'retired'}");
+  const a = ask(g);
+  assert.match(a.body, /has left the seat; it is open to anyone/);
+  assert.equal(a.opts.filter(o => /^rv_/.test(o.id)).length, 0);
+});
+test("a career saved before rivals existed (no nem) shows the desk without rival lines and without errors", () => {
+  const g = lostGame();
+  g.run("delete G.me.nem");
+  const a = ask(g);
+  assert.ok(a);
+  assert.equal(a.opts.filter(o => /^rv_/.test(o.id)).length, 0);
+  assert.doesNotMatch(a.body, /holds the seat you lost/);
+  g.run("tick()");
+});

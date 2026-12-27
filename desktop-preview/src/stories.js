@@ -370,6 +370,30 @@ function ooOrg(v){const o=oo();o.org=cl(o.org+v,0,40);ooC("gnd",v)}
 function ooStand(){const me=G.me,o=oo(),own=CHALL.flatMap(members).filter(m=>!m.P&&m.p==me.p),al=own.filter(m=>m.rel>=8).length;let poll="";
  try{const C=G.camp;if(C&&!C.dead&&inRace(C)){const x=pollOf(C),mine=me.p=="D"?x.sh:100-x.sh;poll=` A poll today would put you at ${Math.round(mine)}% in the race for ${C.k=="gov"?"governor":C.k=="pres"?"president":"the "+kn(contestOffice(C))}.`}}catch(e){}
  return{al,own,txt:`Where you stand: about ${Math.round(me.nid!=null?me.nid:fame())}% of voters know your name, ${al} party colleague${al==1?"":"s"} back you, your volunteer organization is ${o.org<3?"almost nothing":o.org<9?"small":o.org<18?"solid":"formidable"}${o.roles.length?`, you are ${o.roles.map(r=>r=="chair"?"county party chair":r).join(" and ")}`:""}${o.adv?`, you work with the ${GNAME(o.adv.g)}`:""}${o.brd?`, you sit on the ${AGT[o.brd.l][o.brd.ag]} board`:""}.${poll}`}}
+// ---- the rival out of office: the person who beat you stays a character. Their real record, their seat and your standing with them drive the options.
+// me.nem = {id, q, k} is set when a race is lost (career.js); it is optional, so old saves simply have no rival until the next loss.
+// Each rival action is a row in RVA ({l: label, lock: reason or "", act: (s,m,o,f) => text}), so a personality can later change what a rival allows or how they answer.
+function nemOf(){const n=G.me&&G.me.nem;if(!n)return null;const m=who(n.id);if(!m||m.P)return null;const gone=!!m.out||m.now==null&&m.out!=null;
+ const dk=DK.find(k=>k.k==(G.me.dst&&G.me.dst.ar))||DK[1];let pt=null;
+ try{const R=recOf(m).slice(0,14);const v=R.find(r=>r.y===0&&r.law&&r.sp&&r.sp.id!==m.id);if(v)pt={t:v.t,q:v.q,how:"voted against"};}catch(e){}
+ return{n,m,gone,pt}}
+const RVA={
+ press:{l:(r)=>r.pt?`Point out ${r.m.nm}’s record: voted against “${r.pt.t}” (1 slot)`:`Point out ${r.m.nm}’s record (1 slot)`,ok:r=>!!r.pt,why:"their record gives you nothing to point to yet",
+  act(s,r,o,f){const m=r.m;if(!sxSlot())return false;const good=rnd()<cl(.55+.003*(G.me.nid||fame()),.2,.85);
+   if(good){ooC("nid",2.2*f);ooC("fav",1.2*f);remember(m,"slight",-3,"you pointed to their record",0);pub("press",.4,`You pointed to ${m.nm}’s vote against ${r.pt.t}`);sxCover(s,`${G.me.nm} questions ${m.nm}’s record`,`${G.me.nm} told reporters ${m.nm} (${PN(m.p)}) voted against “${r.pt.t}” and asked voters to judge the record.`,"","");o.rv=(o.rv||0)+1;
+    return`The local paper ran it: ${m.nm} voted against “${r.pt.t}”. It cost them nothing yet, and it put your name next to the issue.`}
+   ooC("fav",-1);remember(m,"slight",-1,"you attacked their record and were wrong about it",0);return`A reporter checked and found the vote was more complicated than you said. ${m.nm}’s office noticed.`}},
+ meet:{l:r=>`Reach out to ${r.m.nm} and clear the air (1 slot)`,ok:r=>r.m.rel>-45,why:"they will not take the meeting yet",
+  act(s,r,o,f){const m=r.m;if(!sxSlot())return false;const p=cl(.45+.008*m.rel+(m.p==G.me.p?.1:-.05),.12,.85);
+   if(rnd()<p){remember(m,"help",5,"you reached out after the race",0);m.rv=0;o.rvTruce=G.n.q;return`${m.nm} took the meeting. “It was a hard race. We will see each other again.” The rivalry is cooler, and they will not be your enemy by default.`}
+   remember(m,"slight",-1,"the meeting after the race went badly",0);return`${m.nm} was polite and gave nothing.`}}};
+function rvOpts(opts){const r=nemOf();if(!r||r.gone)return;for(const [k,a] of Object.entries(RVA)){const ok=a.ok(r);opts.push({id:"rv_"+k,l:a.l(r),g:"Your rival",lock:sxLock(ok,a.why)})}}
+function rvAct(s,oid){const r=nemOf(),a=RVA[oid.slice(3)];if(!r||!a||r.gone||!a.ok(r))return false;return a.act(s,r,oo(),ooRec("rv"+oid))}
+// What the player is working toward, in one sentence: what the filing for the old seat still lacks, so slots go to the real gap.
+function ooFilingLine(){try{const k="seat",a=avail(k,NEXTY());if(!a.ok)return a.why||"";const l=legal(k),miss=l.items.filter(i=>!i.ok).map(i=>i.t.toLowerCase()),v=viab(k).s;
+ return`Filing for ${NEXTY()}: ${miss.length?"still missing "+miss.join(" and "):"you are legally ready"}; your standing for it is ${v>=.65?"strong":v>=.45?"fair":"weak"}.`}catch(e){return""}}
+function ooRivalLine(){const r=nemOf();if(!r)return"";const rel=relLbl(r.m).replace("has not dealt with you","unknown");
+ return r.gone?`${r.m.nm}, who beat you, has left the seat; it is open to anyone.`:`${r.m.nm} (${PN(r.m.p)}) holds the seat you lost. Their view of you: ${rel}.${G.me.oo&&G.me.oo.rvTruce?" You cleared the air after the race.":""}`}
 // The opening paragraph of the out-of-office decision changes with how long you have been out and what you have lost, instead of repeating one text every year.
 function ooLead(s){const me=G.me,o=oo(),n=o.eps||1,lost=me.lost||0,cit=me.cit&&!me.held;if(n<=1&&!(s.act||[]).length)return s.why;
  const yrs=n+" year"+(n==1?"":"s"),L=[
@@ -418,11 +442,12 @@ STY.out={gap:2,once:0,title:s=>"Out of office: what now?",
   opts.push({id:"adv",l:o.adv?"Your advocacy work continues":"Join an advocacy coalition on your platform (1 slot)",lock:sxLock(!o.adv&&plat.length,o.adv?"you are already working with a coalition":"choose a platform issue first")});
   {const run=sxOpen().some(x=>x.k=="prj");if(run)opts.push({id:"proj",l:"A project of yours is already under way",lock:"you already have a project under way",g:"Community projects"});else prjChoices().forEach((k,i)=>opts.push({id:prjOption(k,i),l:`Start ${PJN[k][0]} (1 slot)`,g:"Community projects"}))}
   opts.push({id:"brd",l:o.brd?"You already hold a board seat":"Ask the governor for a board appointment (1 slot)",lock:sxLock(!o.brd&&okb&&!(o.tried&&G.n.q-(o.tried.brd||-9)<4),o.brd?"you already hold a seat":(o.tried&&G.n.q-(o.tried.brd||-9)<4)?"the governor’s staff gave you an answer this year; ask again next year":"the governor must be of your party and you need some record or years of service")});
-  opts.push({id:"paper",l:"Write for the local paper (1 slot)"});opts.push({id:"ign",l:"Take the quarter off"});
+  opts.push({id:"paper",l:"Write for the local paper (1 slot)"});rvOpts(opts);opts.push({id:"ign",l:"Take the quarter off"});
   {const GR={door:"Your base",meet:"Your base",fund:"Your base",crew:"Your crew",party:"Your party",chair:"Your party",camp:"Your party",adv:"In the community",proj:"In the community",paper:"In the community",brd:"In the community",ign:"Rest"};opts.forEach(o=>{o.g=o.g||(/^rc\d+$/.test(o.id)?"Your crew":GR[o.id]||"Other")})}
-  return{t:me.cit&&!me.held?"Build your base":"Rebuild while out of office",body:`${ooLead(s)}\n${st.txt}`,why:"Each choice builds a different resource: committee work and campaigns build colleagues who will endorse and give; chairing builds an organization that knocks on doors; coalitions bring groups and name recognition; a board seat brings visibility but also blame if the agency fails; a district project builds trust back home but can fail. Nothing buys votes directly and the quarter’s slots are limited.",dl:3,opts}},
+  return{t:me.cit&&!me.held?"Build your base":"Rebuild while out of office",body:`${ooLead(s)}\n${st.txt}${[ooRivalLine(),ooFilingLine()].filter(Boolean).map(x=>"\n"+x).join("")}`,why:"Each choice builds a different resource: committee work and campaigns build colleagues who will endorse and give; chairing builds an organization that knocks on doors; coalitions bring groups and name recognition; a board seat brings visibility but also blame if the agency fails; a district project builds trust back home but can fail. Nothing buys votes directly and the quarter’s slots are limited.",dl:3,opts}},
  act(s,oid){const me=G.me,o=oo(),st=ooStand();
   if(/^(rc\d+|crew)$/.test(oid))return crewOutAct(s,oid);
+  if(/^rv_/.test(oid))return rvAct(s,oid);
   if(oid=="party"){if(!sxSlot())return false;const M=st.own.slice().sort((x,y)=>y.rel-x.rel||x.id-y.id),pick3=M.filter(x=>x.rel>0).slice(0,2);for(const x of pick3)M.splice(M.indexOf(x),1);while(pick3.length<3&&M.length)pick3.push(M.splice(Math.floor(rnd()*M.length),1)[0]);const f=ooRec("party");pick3.forEach(m=>remember(m,"help",2.5*f,"you worked their county committee while out of office",0));ooOrg(2.5*f);return`${pick3.map(m=>m.nm).join(", ")} noticed you were still working. Your committee organization grew.`}
   if(oid=="chair"){if(!sxSlot())return false;(o.tried=o.tried||{}).chair=G.n.q;const par=CHALL.map(c=>G.ld[c]).filter(Boolean).map(l=>who(l.maj==me.p?l.lead:l.min)).filter(m=>m&&!m.P),pl=par.length?par.reduce((a,m)=>a+m.rel,0)/par.length:0,p=cl(.22+.022*o.org+.03*st.al+.004*pl+.002*fame()-.07*(me.lost||0),.05,.85);
    if(rnd()<p){o.roles.push("chair");ooOrg(4);ooC("end",.4);chron(me,"Elected county party chair");pchron("Elected county party chair");pub("press",.4,"You were elected county party chair");return"You were elected county party chair. The party’s volunteer machinery now answers to you, and the party’s endorsement is easier to win."}
