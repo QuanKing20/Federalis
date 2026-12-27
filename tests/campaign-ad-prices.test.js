@@ -60,3 +60,24 @@ test("presidential rivals attack with the reach they actually purchased this qua
     assert.ok(g.run("Math.abs(s.fav+6*.9*(rival.sp-500)/(2.5*totPop()))<1e-9"));
   }
 });
+
+test("the inbox compares current funds with the ad and field prices",()=>{
+  const g=race();
+  g.run('const item=offer("gaf",0);item.t="Ad";item.body="Test";G.cash=item.price-1');
+  assert.match(g.run("itemH(item)"),/need \$1k more/);
+  g.run("G.cash+=10");
+  assert.match(g.run("itemH(item)"),/leaves \$9k.*field option/);
+  g.run("G.cash+=adAmt(C,1,'nat')");
+  assert.doesNotMatch(g.run("itemH(item)"),/field option/);
+});
+
+test("an expired attack only penalizes its original campaign",()=>{
+  for(const switchRace of [false,true]){
+    const g=race();
+    g.run(`const item=offer("atk",1);item.due=G.n.q;
+      if(${switchRace})G.camp=buildContest("seat",2028);
+      const active=cs(G.camp,me);active.fav=0;expireInbox()`);
+    assert.equal(g.run("item.st"),"expired");
+    assert.equal(g.run("active.fav"),switchRace?0:-4);
+  }
+});

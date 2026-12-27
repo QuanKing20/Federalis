@@ -72,6 +72,7 @@ function debateRun(C){const me=G.me;C.debated=1;const pf=(c,s,noise=gs())=>(c.in
  C.log.unshift({q:G.n.q,t:`debate: ${w.nm} is judged the winner; the exchange on ${top} decided it`});
  if(inRace(C)){const won=(w===me);post("camp",{key:"deb"+C.id,sub:"info",t:won?"You won the debate":"You lost the debate",body:`${w.nm} took the debate by ${f1(Math.abs(x))} points of spin: ${won?`your preparation (${cs(C,me).prep} session${cs(C,me).prep==1?"":"s"}) and command of ${top} showed`:`${l.nm} was less ready on ${top}`}. Commentators ${Math.abs(x)>1.4?"called it decisive":"called it narrow"}.`,why:"Debates move undecided voters but rarely decide a race alone; preparation, your record and temperament matter.",opts:[{id:"ok",l:"Noted"}],dl:1});}}
 // Quote the headquarters price and keep the offer tied to this race.
+const activeAdOffer=(it,C)=>inRace(C)&&(it.contestId==null||it.contestId===C.id);
 function adOffer(C,opp,event,tier,label){
  const price=adAmt(C,tier,"nat");
  event.opts.unshift({id:"ad",l:label+" ($"+price+"k)"});
@@ -83,7 +84,7 @@ function campEvents(C){const me=G.me;if(!inRace(C)||rnd()>.38)return;const opp=m
  else if(opp&&(opp.sc||opp.rsk>.7)&&rnd()<.5){adOffer(C,opp,{key:"gaf"+G.n.q,sub:"gaf",t:`${opp.nm} stumbles`,body:`${opp.nm} ${opp.sc?"is dogged by new questions about an ethics probe":"made an off-hand remark that a tracker filmed"}. Your staff asks whether to go after it.`,why:"A contrast ad lands only when the weakness is real; otherwise voters see a cheap shot.",opts:[{id:"high",l:"Stay above it"}],dl:1},0,"Run a contrast ad")}}
 function campAct(it,oid){const C=G.camp,me=G.me,done=t=>{it.st="done";it.res=t;it.end=G.n.q};
  if(it.sub=="atk"||it.sub=="gaf"){
-  if(!inRace(C)||(it.contestId!=null&&it.contestId!==C.id)){
+  if(!activeAdOffer(it,C)){
    done("This campaign is no longer active.");return render()
   }
  }
