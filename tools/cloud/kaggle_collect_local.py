@@ -108,7 +108,7 @@ def archived_score(archives,task,version,model,run_id,kind,total):
             item=row["models"][model]
             if item["status"] not in ("completed","complete","succeeded","success"):continue
             saved=item["score"]
-            if saved.get("kind",kind)!=kind:continue
+            if not isinstance(saved,dict) or saved.get("kind",kind)!=kind:continue
             if type(saved["runId"]) is not int or saved["runId"]!=run_id:continue
             if type(saved["total"]) is not int or type(saved["formatValid"]) is not bool:continue
             if not saved["formatValid"] and "cases" in saved:continue
@@ -595,6 +595,9 @@ def self_test():
     assert restore()==({k:v for k,v in saved.items() if k!="raw"},ARCHIVE_REV)
     for change in (dict(task="other"),dict(version=1),dict(model="other"),dict(run_id=74),dict(total=2)):
         assert restore(**change)==(None,None)
+    for invalid in (None,[],False,"bad",{}):
+        item["score"]=invalid
+        assert restore()==(None,None)
     item["score"]={**saved,"kind":"other-task"}
     assert restore()==(None,None)
     item["score"]={**saved,"cases":{"01":False}}
