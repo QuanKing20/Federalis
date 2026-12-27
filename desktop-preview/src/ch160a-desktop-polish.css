@@ -446,3 +446,6 @@ html body .mm[data-mood] .mmc { max-height: 90dvh; overflow-y: auto; }
 .rollcall-tiebreak { border-left: 3px solid #e4c58b; background: #a78c591c; padding: 9px 12px; color: #ecd9b6; line-height: 1.45; }
 .rollcall-tiebreak strong, .rollcall-tiebreak span { display: block; }
 .rollcall-tiebreak span { color: #dce6ed; font-size: .9rem; }
+
+.rollcall-party-note { border-left: 2px solid #879cad; padding-left: 10px; line-height: 1.45; }
+.rollcall-party-note strong, .rollcall-party-note small { display: block; }

@@ -7,6 +7,8 @@ on:
       - 'candidate-qa/ch151-*.cjs'
       - 'candidate-qa/ch156-runtime-http.cjs'
       - 'candidate-qa/desktop-record-accuracy.cjs'
+      - 'tools/qa/quality/**'
+      - 'tools/qa/diag/**'
       - '.github/workflows/desktop-cert.yml'
 permissions:
   contents: read
@@ -50,6 +52,12 @@ jobs:
           node tools/cert/verify.cjs receipts $env:REV WindowsExtract
       - name: Verify every HTTP resource and script policy
         run: node candidate-qa/ch156-runtime-http.cjs "receipts/Republic QA – Québec"
+      - name: Scripted natural-play desktop smoke and exact save receipts
+        run: |
+          node tools/qa/quality/desktop-campaign.cjs run --profile=smoke --out=receipts/desktop-quality
+          if ($LASTEXITCODE) { exit 1 }
+          node tools/qa/quality/desktop-campaign.cjs verify --profile=smoke --out=receipts/desktop-quality
+          if ($LASTEXITCODE) { exit 1 }
       - name: Economy record comparison on extracted package
         run: node candidate-qa/desktop-record-accuracy.cjs "receipts/Republic QA – Québec" "--out=receipts/record-accuracy.json"
       - name: Trusted pointer navigation with browser event timing
@@ -98,6 +106,7 @@ jobs:
           name: desktop-cert-${{ github.event.pull_request.head.sha }}
           path: |
             receipts/*.json
+            receipts/desktop-quality/*.json
             receipts/baseline.txt
           if-no-files-found: error
           retention-days: 7

@@ -16,12 +16,21 @@ const lines=a=>a.map(x=>`<div class="n"><small>${x.q}</small> ${esc(x.t)}</div>`
 const setAct=(k,v)=>{G.act[k]=v;if(/^x\d+$/.test(k))return xSet(+k.slice(1),v);msg="Recorded.";render()};
 function discharge(id){const b=G.bills.find(x=>x.id==id),ld=who(G.ld[b?b.ch:"SH"].lead);if(ld&&!ld.P)remember(ld,"slight",-6,"you went around them with a discharge petition",id);G.act["d"+id]=1;msg="You circulated a discharge petition; it succeeds only if a majority would vote yes.";render()}
 function setPcm(i,v){G.pcm=G.pcm||[];G.pcm[i]=v;G.pcm=[...new Set(G.pcm.filter(Boolean))].slice(0,2);CHALL.forEach(organize);msg="Committee requests updated (seniority and party quotas still apply).";render()}
-const nameL=ids=>ids.slice(0,14).map(i=>{const m=who(i);return m?`${esc(m.nm)} (${esc(m.p)})`:"?"}).join(", ");
-function histH(b){const rc=b.rcl,M=rc?members(rc.ch):[],maj={},def=[];
- if(rc){for(const p of["D","R"]){const ys=rc.y.filter(i=>(who(i)||{}).p==p).length,ns=rc.n.filter(i=>(who(i)||{}).p==p).length;maj[p]=ys>=ns?1:0}M.forEach(m=>{if(rc.nv&&rc.nv.includes(m.id)||rc.p&&rc.p.includes(m.id))return;const y=rc.y.includes(m.id);if(maj[m.p]!=(y?1:0))def.push(m.id)})}
- const hr=b.hr;
+// Compare only people whose Yea/Nay is actually saved, not whoever now
+// occupies the seat. Old saves retain IDs but not vote-time party affiliation.
+function recordedPartyVoteH(rc){
+ const groups={D:[[],[]],R:[[],[]]};
+ for(const [side,ids] of [[0,rc.y],[1,rc.n]])for(const id of ids){
+  const m=who(id);if(m&&(m.p==="D"||m.p==="R"))groups[m.p][side].push(m);
+ }
+ const dissent=[];
+ for(const p of ["D","R"]){const [y,n]=groups[p];if(y.length!==n.length)dissent.push(...(y.length>n.length?n:y))}
+ const shown=dissent.slice(0,14).map(m=>`${esc(m.nm)} (${esc(m.p)})`).join(", ");
+ return `<p class="m rollcall-party-note"><strong>Against the known party voting majority:</strong> ${shown||"none identified"}${dissent.length>14?` and ${dissent.length-14} more`:""}. <small>Affiliations reflect available records, not a historical party snapshot. Tied parties and unavailable affiliations are not classified.</small></p>`;
+}
+function histH(b){const rc=b.rcl; const hr=b.hr;
  return`<details><summary>History (${b.hist.length} event${b.hist.length===1?"":"s"})</summary>${hr?`<div class="n"><b>Hearing record</b> <small>${esc(hr.q)} · ${esc(hr.c)}</small>${hr.wit.map(w=>`<div><small>${w.side>0?"▲ for":w.side<0?"▼ against":"● neutral"}${w.ch?" (chair’s witness)":""}</small> <b>${esc(w.nm)}</b>: ${esc(w.say)} <small class="m">(${esc(w.sup)})</small></div>`).join("")}${hr.obj.map(o=>`<div><small>Objection</small> <b>${esc(o.nm)}</b> <small>${esc(o.fac||"")}</small>: “${esc(o.txt)}”</div>`).join("")}</div>`:""}
- ${b.hist.map(e=>`<div class="n"><small>${esc(e.q)} · ${esc(CHN[e.ch])} · ${esc(e.ev)}</small><br>${esc(e.t)}</div>`).join("")}${rc?`<p class="m">Last roll call (${esc(CHN[rc.ch])}, ${esc(rc.kind)}): Yeas ${rc.y.length}, Nays ${rc.n.length}${rc.p&&rc.p.length?`, Present ${rc.p.length}`:""}${rc.nv&&rc.nv.length?`, Not Voting ${rc.nv.length}`:""}. Broke with their party: ${def.length?nameL(def):"none"}.</p>`:""}</details>`}
+ ${b.hist.map(e=>`<div class="n"><small>${esc(e.q)} · ${esc(CHN[e.ch])} · ${esc(e.ev)}</small><br>${esc(e.t)}</div>`).join("")}${rc?`<p class="m">Last roll call (${esc(CHN[rc.ch])}, ${esc(rc.kind)}): Yeas ${rc.y.length}, Nays ${rc.n.length}${rc.p&&rc.p.length?`, Present ${rc.p.length}`:""}${rc.nv&&rc.nv.length?`, Not Voting ${rc.nv.length}`:""}.</p>${recordedPartyVoteH(rc)}`:""}</details>`}
 // stage tracker for a bill
 function stages(b){const bi2=chs(FEDQ(b.org)).length>1,S=["Hearing","Markup","Floor"];if(bi2)S.push("Other chamber");S.push("Signature");
  let i=b.st=="law"?S.length:b.st=="exec"?S.length-1:b.ch!=b.org||b.st=="conference"?3:b.st=="calendar"?2:b.hn?1:0;if(!bi2&&i>=3)i=S.length-1;
