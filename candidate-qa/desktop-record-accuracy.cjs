@@ -26,5 +26,29 @@ async function economyRecord(){
   assert.deepEqual(errors,[]);
  }finally{await profile.ctx.close();await H.removeOwnedProfile(profile.dir)}
 }
-H.runSuite({schema:"republic.desktop-record-accuracy/1",scenarios:{economyRecord}})
+async function senateRecord(){
+ const profile=await H.freshCtx("senate-record");
+ try{
+  const page=profile.ctx.pages()[0]||await profile.ctx.newPage(),errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  await page.goto(H.ORIGIN);await H.ready(page);await H.startCareer(page,{...H.CFG,sd:42});
+  await page.evaluate(()=>{
+   const ids=members("USS").map(m=>m.id),q=dt(),b=mkB("Conference record QA",[{t:"tax",k:"inc",d:1}],G.me,h0());
+   Object.assign(b,{id:999999,org:"USS",ch:"USS",st:"law",why:"",rc:[{q,ch:"USS",kind:"conference report",y:50,n:50,p:0,nv:0}],rcl:{ch:"USS",kind:"conference report",y:ids.slice(0,50),n:ids.slice(50),p:[],nv:[]},hist:[{q,ch:"USS",ev:"conference vote",t:"Conference report adopted by the U.S. Senate: Yeas 50, Nays 50. The Vice President voted Yea to break the tie."}]});
+   G.done.unshift(b);CHVO=pch();CHV="USS";tab="Legislature";
+  });
+  for(const [width,height] of [[1280,720],[1440,900]])for(const variant of ["A","B"]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(v=>{window.__LG_FORCE_VARIANT__=v;render()},variant);
+   await H.settle(page);
+   const division=page.locator(".lgx-division"),note=division.locator(".rollcall-tiebreak");
+   await note.scrollIntoViewIfNeeded();
+   assert.match(await note.innerText(),/Vice President voted Yea to break the tie/);
+   assert.deepEqual(await division.locator(".lgx-vote-total b").allTextContents(),["50","50","0","0"]);
+   assert.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().height>24));
+  }
+  assert.deepEqual(errors,[]);
+ }finally{await profile.ctx.close();await H.removeOwnedProfile(profile.dir)}
+}
+H.runSuite({schema:"republic.desktop-record-accuracy/1",scenarios:{economyRecord,senateRecord}})
  .catch(error=>{console.error(error);process.exitCode=1});

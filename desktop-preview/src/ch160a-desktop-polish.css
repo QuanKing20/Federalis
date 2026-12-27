@@ -441,3 +441,8 @@ html[data-graphics-sprint="1"] main.view[data-screen="Office"] .dk-id[data-offic
 .mandate { justify-content: center; font: 20px/1.25 var(--serif); color: #f1daaa; }
 .mandate small { display: block; font: 13px/1.5 var(--sans); color: #ccc; }
 html body .mm[data-mood] .mmc { max-height: 90dvh; overflow-y: auto; }
+
+/* A recorded tie-breaking VP vote is a separate decision, not a senator. */
+.rollcall-tiebreak { border-left: 3px solid #e4c58b; background: #a78c591c; padding: 9px 12px; color: #ecd9b6; line-height: 1.45; }
+.rollcall-tiebreak strong, .rollcall-tiebreak span { display: block; }
+.rollcall-tiebreak span { color: #dce6ed; font-size: .9rem; }

@@ -140,13 +140,25 @@ function legislativeDeskH(ch,mine){
  return `<section class="c career-brief"><div class="career-brief-head"><div><small class="command-kicker">Legislative agenda · ${esc(qlab(G.n.q))}</small><h3>Make your record in the chamber</h3><p>Work the legislation you have introduced, or draft a new proposal. A vote or signature is never guaranteed.</p></div><div class="career-brief-stat"><b>${list.length}</b><small>active bills here</small><b>${G.cap}</b><small>schedule slots</small></div></div><div class="career-tasks">${rows}<div class="career-task"><div><b>Draft legislation</b><small>Write a proposal and review its fiscal and policy effects before filing.</small></div><button onclick="tab='Draft';render()">Draft a bill</button></div></div></section>`;
 }
 // Recorded votes are historical, not predictions or a second simulation.
+// The VP is not a senator; keep member totals intact. Only display a
+// documented outcome from the same dated Senate conference adoption log.
+function rollcallTieH(b){
+ const rc=b.rcl,q=(b.rc||[]).at(-1)?.q;
+ if(rc?.ch!=="USS"||rc.kind!=="conference report"||!q||!Array.isArray(rc.y)||!Array.isArray(rc.n)||!rc.y.length||rc.y.length!==rc.n.length)return "";
+ return (b.hist||[]).some(e=>e.ch==="USS"&&e.q===q&&e.ev==="conference vote"&&typeof e.t==="string"&&e.t.includes("The Vice President voted Yea to break the tie."))?'<p class="rollcall-tiebreak"><strong>Conference report adopted</strong><span>The Vice President voted Yea to break the tie. The vote is separate from the member totals above.</span></p>':"";
+}
 function rollcallDeskH(ch){
- const list=[...G.bills,...G.done].filter(b=>b.rcl?.ch===ch&&Array.isArray(b.rcl.y)&&Array.isArray(b.rcl.n));
- const time=b=>{const q=String((b.rc||[]).at(-1)?.q||""),m=q.match(/Q([1-4])\s+(\d{4})/);return m?+m[2]*4+ +m[1]:0};
- const b=list.sort((a,b)=>time(b)-time(a)||b.id-a.id)[0];
+ // Select the same newest recorded quarter and highest bill ID in one pass.
+ // Do not sort the entire resolved archive or parse the same date repeatedly.
+ let b=null,bestTime=-1;
+ for(const bills of [G.bills,G.done])for(const candidate of bills){
+  const rc=candidate.rcl;if(rc?.ch!==ch||!Array.isArray(rc.y)||!Array.isArray(rc.n))continue;
+  const q=String((candidate.rc||[]).at(-1)?.q||""),m=q.match(/Q([1-4])\s+(\d{4})/),time=m?+m[2]*4+ +m[1]:0;
+  if(!b||time>bestTime||(time===bestTime&&candidate.id>b.id)){b=candidate;bestTime=time}
+ }
  if(!b)return '<section class="c rollcall-desk" aria-label="Recorded roll call"><small class="command-kicker">Chamber record</small><h3>Recorded roll call</h3><p class="m">No completed roll call is available for this chamber yet. The seating chart above shows the current alignment, not a recorded vote.</p></section>';
  const rc=b.rcl,groups=[["y","Yea",rc.y],["n","Nay",rc.n],["p","Present",rc.p||[]],["nv","Not voting",rc.nv||[]]],total=groups.reduce((n,x)=>n+x[2].length,0),q=(b.rc||[]).at(-1)?.q||"";
- return '<section class="c rollcall-desk" aria-label="Recorded roll call"><div class="rollcall-mast"><div><small class="command-kicker">Chamber record · '+esc(CHN[ch])+'</small><h3>'+esc(b.t)+'</h3><small class="m">'+esc(rc.kind)+' · '+esc(q)+'</small></div><span class="rollcall-stamp">Recorded vote</span></div><div class="rollcall-totals">'+groups.map(([k,label,ids])=>'<div class="rollcall-total vote-'+k+'" data-vote="'+k+'" data-count="'+ids.length+'"><small>'+label+'</small><strong>'+ids.length+'</strong></div>').join("")+'</div><div class="rollcall-bar" aria-hidden="true">'+groups.map(([k,label,ids])=>'<i class="vote-'+k+'" style="flex:'+ids.length+'"></i>').join("")+'</div><p class="m">'+total+' recorded members · Grouped by recorded choice, not current party or predicted support.</p><details class="rollcall-breakdown"><summary>View individual recorded votes</summary>'+groups.map(([k,label,ids])=>'<div class="rollcall-group"><b>'+label+' · '+ids.length+'</b><div class="rollcall-members">'+ids.map((id,i)=>{const m=who(id);return '<span class="rollcall-member vote-'+k+'" data-member="'+id+'" title="'+esc((m?.nm||"Member "+id)+" · "+label)+'" style="--reveal:'+Math.min(i,30)*12+'ms">'+esc(m?.nm||"Member "+id)+'</span>'}).join("")+'</div></div>').join("")+'</details></section>';
+ return '<section class="c rollcall-desk" aria-label="Recorded roll call"><div class="rollcall-mast"><div><small class="command-kicker">Chamber record · '+esc(CHN[ch])+'</small><h3>'+esc(b.t)+'</h3><small class="m">'+esc(rc.kind)+' · '+esc(q)+'</small></div><span class="rollcall-stamp">Recorded vote</span></div><div class="rollcall-totals">'+groups.map(([k,label,ids])=>'<div class="rollcall-total vote-'+k+'" data-vote="'+k+'" data-count="'+ids.length+'"><small>'+label+'</small><strong>'+ids.length+'</strong></div>').join("")+'</div><div class="rollcall-bar" aria-hidden="true">'+groups.map(([k,label,ids])=>'<i class="vote-'+k+'" style="flex:'+ids.length+'"></i>').join("")+'</div>'+rollcallTieH(b)+'<p class="m">'+total+' recorded members · Grouped by recorded choice, not current party or predicted support.</p><details class="rollcall-breakdown"><summary>View individual recorded votes</summary>'+groups.map(([k,label,ids])=>'<div class="rollcall-group"><b>'+label+' · '+ids.length+'</b><div class="rollcall-members">'+ids.map((id,i)=>{const m=who(id);return '<span class="rollcall-member vote-'+k+'" data-member="'+id+'" title="'+esc((m?.nm||"Member "+id)+" · "+label)+'" style="--reveal:'+Math.min(i,30)*12+'ms">'+esc(m?.nm||"Member "+id)+'</span>'}).join("")+'</div></div>').join("")+'</details></section>';
 }
 // Follow the player’s chamber on an office transition; preserve manual selection otherwise.
 let CHVO=null;
