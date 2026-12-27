@@ -1534,3 +1534,21 @@ html body .dl-meter .dl-say{font:700 1.05rem/1 var(--serif);color:#fff3d6;min-wi
 html body .office-person{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
 html body .office-person .office-person-face{width:64px !important;height:64px !important;border-radius:50%;object-fit:cover;border:2px solid #7d8ca0}
 html body .office-person .office-person-face>*{width:100% !important;height:100% !important}
+/* Laws: the rules actually in force lead the screen, then the activity chart, then the lawbook (round 14) */
+html body .shell .view[data-screen="Laws"]{display:flex;flex-direction:column}
+html body .shell .view[data-screen="Laws"]>header.scene{order:-6}
+html body .shell .view[data-screen="Laws"]>.law-baseline{order:-5;margin-top:0;margin-bottom:14px}
+html body .shell .view[data-screen="Laws"]>.cp-laws{order:-4}
+html body .shell .view[data-screen="Laws"] .law-baseline .law-register-summary{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px}
+html body .shell .view[data-screen="Laws"] .law-baseline .law-register-summary>div{min-height:0;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;border-top:3px solid #c9a45a}
+html body .shell .view[data-screen="Laws"] .law-baseline .law-register-summary b{font-size:1.55rem;line-height:1.1}
+html body .shell .view[data-screen="Laws"] .law-baseline .law-register-summary>div:nth-child(6) b{font-size:1rem;line-height:1.25}
+html body .shell .view[data-screen="Laws"] .law-baseline>.m{margin:2px 0 10px}
+/* Stories: the developing case is a tall hero, closed cases sit side by side (round 14) */
+html body .shell .view[data-screen="Stories"] .story-columns>div:first-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case:not(.closed),html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>h3.sxs{grid-column:1/-1}
+html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case:not(.closed) .case-art{height:230px !important;min-height:230px !important;border-radius:8px;overflow:hidden}
+html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case:not(.closed) .case-art img,html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case:not(.closed) .case-art>*{width:100%;height:100%;object-fit:cover}
+html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case:not(.closed) h3{font-size:2.1rem !important;line-height:1.15}
+html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case.closed{border:1px solid #2b3b4b;border-radius:10px;background:#101922;padding:14px 16px;margin:0}
+html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case.closed h3{font-size:1.2rem;line-height:1.25}
