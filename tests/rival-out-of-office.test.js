@@ -20,8 +20,8 @@ test("losing a race names the winner as the rival, and the comeback desk says wh
   const a = ask(g);
   assert.ok(a, "the comeback decision exists");
   const nm = g.run(`who(${nem.id}).nm`);
-  assert.match(a.body, new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ".* holds the seat you lost"));
-  assert.match(a.body, /Filing for \d{4}: /);
+  assert.match(a.body, new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ".* holds the .*seat you lost"));
+  assert.match(a.body, /(Filing|Rematch for .+, filing) for \d{4}: /);
   assert.ok(a.opts.some(o => o.id === "rv_meet" && o.g === "Your rival"));
 });
 test("pointing to the rival's record needs a real vote to point to, and cites it", () => {
@@ -48,7 +48,7 @@ test("when the rival has left the seat, the desk says it is open and offers no r
   const g = lostGame();
   g.run("who(G.me.nem.id).out={q:G.n.q,how:'retired'}");
   const a = ask(g);
-  assert.match(a.body, /has left the seat; it is open to anyone/);
+  assert.match(a.body, /has left it; the seat is open to anyone/);
   assert.equal(a.opts.filter(o => /^rv_/.test(o.id)).length, 0);
 });
 test("a career saved before rivals existed (no nem) shows the desk without rival lines and without errors", () => {
@@ -57,7 +57,7 @@ test("a career saved before rivals existed (no nem) shows the desk without rival
   const a = ask(g);
   assert.ok(a);
   assert.equal(a.opts.filter(o => /^rv_/.test(o.id)).length, 0);
-  assert.doesNotMatch(a.body, /holds the seat you lost/);
+  assert.doesNotMatch(a.body, /seat you lost\. Their view/);
   g.run("tick()");
 });
 test("what you did to the rival carries into the next campaign against them", () => {
@@ -74,5 +74,19 @@ test("the rival options say how likely they are and what they change", () => {
   const g = lostGame();
   const o = ask(g).opts.find(x => x.id === "rv_meet");
   assert.match(o.l, /likely|about even|unlikely|long shot/);
-  assert.match(o.l, /no attack ads/);
+  assert.match(o.l, /no attack ads from them in a rematch/);
+});
+test("a rematch is a race for the rival's seat, and the race has them as the incumbent", () => {
+  const g = lostGame();
+  const r = J(g, `(()=>{const m=who(G.me.nem.id),k=G.me.nem.k;let yr=NEXTY(),seat=null;for(let i=0;i<8&&!seat;i++,yr++){const L=k=="seat"?G.leg.filter(x=>!x.P):k=="ss"?G.sen:k=="ush"?G.USH.filter(x=>x.st==G.home):[];seat=nemSeat(k,L,yr)}
+    return {k,found:!!seat,id:seat&&seat.id,rid:m.id,pick:k=="seat"?recruitSeat(G.me,yr-1).id:null}})()`);
+  assert.equal(r.found, true, "the rival is the incumbent in some election year for " + r.k);
+  assert.equal(r.id, r.rid);
+  if (r.pick != null) assert.equal(r.pick, r.rid, "recruitSeat gives the rematch seat");
+});
+test("with no rival recorded, the old seat selection is unchanged", () => {
+  const g = lostGame();
+  const r = J(g, `(()=>{const a=recruitSeat(G.me,NEXTY()).id;const n=G.me.nem;delete G.me.nem;const b=recruitSeat(G.me,NEXTY()).id,none=nemSeat("seat",G.leg,NEXTY());G.me.nem=n;return {a,b,none}})()`);
+  assert.equal(r.none, null);
+  assert.ok(Number.isInteger(r.b));
 });

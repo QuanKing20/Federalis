@@ -71,7 +71,10 @@ function willRun(hd,k,yr,st){if(!hd||hd.P)return true;const amb=hd.amb==null?.5:
 // The seat a newcomer contests. A party recruits for its own openings before it asks a first-time candidate to take on a
 // sitting member of the same party, and it recruits near where that candidate is already known (the last tie-break is the
 // distance from the candidate's own district). Pure, so the candidacy screen shows the race that will actually be run.
-function recruitSeat(me,yr){const M=G.leg.filter(m=>!m.P);if(!M.length)return null;const p=me.p,dl=me.dl==null?0:me.dl,
+// The person who beat you for an office is still in it. When you run for that office again and they will be on the ballot, the race is for their seat:
+// a comeback is a rematch, not a different district (so what you did to them out of office, stories.js rvPressed/rvTruceWith, applies).
+function nemSeat(k,L,yr){const n=G.me&&G.me.nem;if(!n||n.k!==k)return null;const m=(L||[]).find(x=>x.id===n.id&&!x.P);return m&&willRun(m,k,yr,G.home)?m:null}
+function recruitSeat(me,yr){const M=G.leg.filter(m=>!m.P);if(!M.length)return null;const rm=nemSeat("seat",M,yr);if(rm)return rm;const p=me.p,dl=me.dl==null?0:me.dl,
  rank=m=>{const open=!willRun(m,"seat",yr,G.home),own=m.p==p;return open?(own?0:1):(own?2:3)};
  return M.slice().sort((a,b)=>rank(a)-rank(b)||Math.abs(a.dl-dl)-Math.abs(b.dl-dl)||a.id-b.id)[0]}
 // ---- building a contest
@@ -79,8 +82,8 @@ function buildContest(k,yr,o={}){const me=G.me,h=h0(),C={id:G.cid=(G.cid||0)+1,k
  if(C.player)C.depth=1;
  const cl2=(a,b)=>Math.abs(a.dl-me.dl)-Math.abs(b.dl-me.dl);
  if(k=="seat"){const c=pch();C.ch=c||"SH";C.seat=c?members(c).find(m=>m.P):(G.off==0?me:recruitSeat(me,yr));if(c&&c!="SH")C.st=G.home;C.dl=c==="USS"?h.lean:C.seat?C.seat.dl:me.dl}
- else if(k=="ss"){C.ch="SS";C.seat=G.sen.filter(m=>!m.P).sort(cl2)[0];C.dl=C.seat.dl}
- else if(k=="ush"){C.ch="USH";C.seat=G.USH.filter(m=>m.st==G.home&&!m.P).sort(cl2)[0];C.dl=C.seat.dl}
+ else if(k=="ss"){C.ch="SS";C.seat=nemSeat("ss",G.sen,yr)||G.sen.filter(m=>!m.P).sort(cl2)[0];C.dl=C.seat.dl}
+ else if(k=="ush"){C.ch="USH";C.seat=nemSeat("ush",G.USH.filter(m=>m.st==G.home),yr)||G.USH.filter(m=>m.st==G.home&&!m.P).sort(cl2)[0];C.dl=C.seat.dl}
  else if(k=="uss"){C.ch="USS";C.seat=G.USS.find(m=>m.st==G.home&&m.cls==clsOf(yr))||null;C.dl=h.lean}
  else if(k=="gov"){C.ch="GOV";C.seat=G.gov;C.dl=h.lean}else{C.ch="PRES";C.seat=G.prs;C.dl=0}
  if(C.seat&&C.seat.P)C.seat=me;const hd=o.npc&&C.seat&&C.seat.P?null:C.seat;let runs=true;if(o.npc&&C.seat&&C.seat.P)C.seat=null; if(hd&&!hd.P)runs=willRun(hd,k,yr,C.st);C.runs=runs;
