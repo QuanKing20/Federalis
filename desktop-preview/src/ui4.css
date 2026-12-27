@@ -1552,3 +1552,26 @@ html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>art
 html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case:not(.closed) h3{font-size:2.1rem !important;line-height:1.15}
 html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case.closed{border:1px solid #2b3b4b;border-radius:10px;background:#101922;padding:14px 16px;margin:0}
 html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case.closed h3{font-size:1.2rem;line-height:1.25}
+/* Drafting: the starter bills lead with the committee chair and the chamber's vote (round 14) */
+html body .dfstart{border:1px solid #33485b;border-left:3px solid #d8b45f;background:linear-gradient(180deg,#14202c,#0e1620)}
+html body .dfstart-grid{gap:12px}
+html body .dfstart-card{display:flex;flex-direction:column;gap:9px;padding:14px;border:1px solid #2f4254;border-radius:10px;background:#101a24}
+html body .dfstart-card>b{font:600 1.08rem/1.3 var(--serif);color:#fff3d6}
+html body .dfs-top{display:flex;gap:6px;flex-wrap:wrap}
+html body .dfs-chip{font:700 .66rem/1 var(--sans,inherit);letter-spacing:.07em;text-transform:uppercase;padding:4px 7px;border-radius:999px;border:1px solid #3d5368;color:#c6d3df}
+html body .dfs-chip.dfs-ok{color:#9fe0b4;border-color:#3d7a55}
+html body .dfs-chip.dfs-mid{color:#e8cf8c;border-color:#8a7536}
+html body .dfs-chip.dfs-no{color:#f0a9a0;border-color:#8a443d}
+html body .dfs-chair{display:flex;gap:10px;align-items:center}
+html body .dfs-chair .portrait,html body .dfs-chair>*:first-child{flex:none}
+html body .dfs-chair small{color:#c6d3df;line-height:1.35}
+html body .dfs-chair small i{font-style:normal;color:#fff3d6}
+html body .dfs-vote small{display:block;margin-top:4px;color:#c6d3df}
+html body .dfs-vote small b{color:#fff;font-size:1.05rem}
+html body .dfs-bar{position:relative;display:block;height:12px;border-radius:6px;background:#0b121a;border:1px solid #33485b;overflow:hidden}
+html body .dfs-bar i{display:block;height:100%}
+html body .dfs-bar i.win{background:linear-gradient(90deg,#3f9a6a,#6fcf97)}
+html body .dfs-bar i.lose{background:linear-gradient(90deg,#9a5a3f,#cf8f6f)}
+html body .dfs-bar u{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff;opacity:.8}
+html body .dfs-why{font-size:.82rem;line-height:1.4;color:#aebccb}
+html body .dfstart-card>button{align-self:flex-start;margin-top:auto}
