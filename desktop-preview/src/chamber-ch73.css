@@ -1,0 +1,86 @@
+/* CH73 package-only Chamber keyboard overlay. Rules are scoped to the seating plan and CH73/CH70 chamber boards. */
+html[data-ch73kbd] .lgx-plan .seat { cursor: pointer; }
+html[data-ch73kbd] .lgx-plan .seat:focus { outline: none; }
+html[data-ch73kbd] .lgx-plan .seat:is(:hover,:focus-visible) .seat-tile,
+html[data-ch73kbd] .lgx-plan .seat:focus-visible .seat-tile,
+html[data-ch73kbd] .lgx-plan .seat:focus .seat-tile { stroke: #fff3c4; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+html[data-ch73kbd] .lgx-plan .seat:focus-visible .seat-ring,
+html[data-ch73kbd] .lgx-plan .seat:focus .seat-ring { stroke: #fff3c4; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+html[data-ch73kbd] .lgx-plan .seat:is(:hover,:focus-visible) .seat-hit,
+html[data-ch73kbd] .lgx-plan .seat:focus-visible .seat-hit,
+html[data-ch73kbd] .lgx-plan .seat:focus .seat-hit { stroke: #f4cd85; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+/* CH73 package-only compact desk for Chamber A at narrow desktop widths so all six live actions stay in the first view
+   while the full seating plan stays visible. Scoped to CH70 Chamber A; original, CH70 B and all other screens are untouched. */
+@media (max-width: 1500px) {
+  .ch70-board.ch70-a .ch70-col.ch70-r { gap: 8px; }
+  .ch70-board.ch70-a .ch70-col.ch70-r .lgx-panel-head .lgx-sub { display: none; }
+  .ch70-board.ch70-a .lgx-own, .ch70-board.ch70-a .lgx-biz { padding: 8px 10px; }
+  .ch70-board.ch70-a .lgx-biz-row { padding: 4px 7px; margin: 0 0 4px; gap: 2px 6px; }
+  .ch70-board.ch70-a .lgx-biz-row .lgx-biz-main small { display: none; }
+  .ch70-board.ch70-a .lgx-biz-row .lgx-btn { padding: 3px 8px; min-height: 0; font-size: 11px; }
+}
+
+/* Optional, bounded floor magnification. At fit, preserve the existing board
+   proportions; at magnify, every House hit grows while the page never widens. */
+html[data-ch73kbd] .lgx-plan .chamber-plan-title { flex-wrap: wrap; align-items: center; }
+html[data-ch73kbd] .lgx-plan .ch73-magnify {
+  border: 1px solid #947c57; background: #233443; color: #e5dfca;
+  font: 600 11px var(--sans); padding: 5px 9px; border-radius: 4px;
+  white-space: nowrap; cursor: pointer;
+}
+html[data-ch73kbd] .lgx-plan .ch73-magnify[aria-pressed="true"] {
+  color: #fff1c6; border-color: #e1bb77; background: #354b57;
+}
+html[data-ch73kbd] .lgx-plan .ch73-magnify:focus-visible,
+html[data-ch73kbd] .lgx-plan .ch73-seat-viewport:focus-visible { outline: 2px solid #f2d08c; outline-offset: -2px; }
+html[data-ch73kbd] .lgx-plan .ch73-seat-viewport { min-width: 0; max-width: 100%; }
+html[data-ch73kbd] .lgx-plan .ch73-seat-viewport[data-ch73-zoom] {
+  overflow: auto; max-height: min(48vh, 420px); border: 1px solid #62778b; border-radius: 4px;
+  scrollbar-color: #8b9eac #1e2c38;
+}
+html[data-ch73kbd][data-graphics-sprint] .shell main.view[data-screen="Legislature"] .ch70-board .lgx-seating .lgx-plan .ch73-seat-viewport[data-ch73-zoom] svg.hemi,
+html[data-ch73kbd] .lgx-plan .ch73-seat-viewport[data-ch73-zoom] svg.hemi {
+  width: 1800px !important; min-width: 1800px !important; max-width: none !important;
+  height: auto !important; max-height: none !important; margin: 0 !important;
+}
+
+/* The active state must remain distinct from the general gold button theme. */
+html[data-ch73kbd] .lgx-plan button.ch73-magnify[aria-pressed="true"] {
+  color: #fff1c6 !important; border-color: #e1bb77 !important; background: #354b57 !important;
+}
+
+/* Fixed space for the seat name keeps the plan still under the pointer. */
+html[data-ch73kbd] .lgx-plan .chamber-plan-title > span {
+  flex: 1 1 110px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html[data-ch73kbd] .lgx-plan .chamber-plan-title > span[data-floor-title] {
+  color: #ffe2a1; letter-spacing: normal;
+}
+html[data-ch73kbd] .lgx-plan .seat:hover:not(:focus) .seat-tile {
+  stroke: #b5e4fc; stroke-width: 1.5px;
+}
+html[data-ch73kbd] .lgx-plan .seat:hover:not(:focus) .seat-hit {
+  stroke: #e3f6ff; stroke-width: 1px;
+}
+html[data-ch73kbd] .lgx-plan .ch73-magnify:focus-visible {
+  outline: 2px solid #ffe2a1; outline-offset: 2px;
+}
+
+/* The general HTML focus outline scales with SVG magnification and
+   covers neighbouring desks. Keep both non-scaling seat strokes instead. */
+html[data-ch73kbd] .shell #main-content .lgx-plan svg.hemi .seat[tabindex]:focus-visible {
+  outline: none !important;
+}
+
+/* Define each seat with a crisp rim instead of a separate blur pass.
+   Retain the player's gold halo, selection rings and pointer/keyboard cues. */
+html[data-ch73kbd] .lgx-plan .seat:not(.me):not(:hover):not(:focus) .seat-tile {
+  filter: none;
+  stroke: #101c27;
+  stroke-width: .9;
+}
+html[data-ch73kbd] .lgx-plan .seat-edge {
+  stroke: #101823;
+  stroke-opacity: .82;
+  stroke-width: .85;
+}
