@@ -1,0 +1,64 @@
+name: desktop-perf-matched-experiment
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/desktop-perf-matched-experiment.yml'
+permissions:
+  contents: read
+jobs:
+  matched:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      BASELINE: 6bbbdc2401ed52844b5a15a5eccab244b60025ee
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Prepare fixed browser version
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.49.1
+          if ($LASTEXITCODE) { exit 1 }
+          node node_modules/playwright/cli.js install chromium
+      - name: Matched A B B A trusted event measurements
+        run: |
+          New-Item -ItemType Directory receipts | Out-Null
+          $n = 0
+          foreach ($variant in @('base','contain','contain','base')) {
+            $n++
+            git restore --source=$env:BASELINE -- desktop-preview/src/ch79-editorial.css desktop-preview/tools/runtime-profile/inventory.json desktop-preview/tools/runtime-profile/launch.cjs
+            if ($LASTEXITCODE) { exit 1 }
+            if ($variant -eq 'contain') {
+              node -e "require('node:fs').appendFileSync('desktop-preview/src/ch79-editorial.css','\n/* Experimental isolated desktop report layout. */\nhtml[data-ch79] main.view { contain: layout style; }\n')"
+              node tools/cert/repin.cjs --write src/ch79-editorial.css
+              if ($LASTEXITCODE) { exit 1 }
+            }
+            node tools/cert/repin.cjs --check
+            if ($LASTEXITCODE) { exit 1 }
+            node tools/cert/interaction.cjs desktop-preview "receipts/$n-$variant.json"
+            if ($LASTEXITCODE) { exit 1 }
+            if ($n -eq 2 -or $n -eq 4) {
+              node tools/cert/desktop.cjs desktop-preview "receipts/$n-$variant-cert.json"
+              if ($LASTEXITCODE) { exit 1 }
+            }
+          }
+      - name: Print all samples without filtering
+        if: always()
+        run: |
+          Get-ChildItem receipts/*.json | ForEach-Object {
+            $s = (Get-Content $_ -Raw | ConvertFrom-Json).summary
+            Write-Host $_.Name ($s | ConvertTo-Json -Compress -Depth 8)
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matched-perf-experiment
+          path: receipts/*.json
+          if-no-files-found: error
+          retention-days: 7
