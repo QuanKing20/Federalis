@@ -73,3 +73,27 @@ test("guidance is read-only on state, save bytes, RNG, draft and selected chambe
  assert.equal(g.run("ICH"),"USS");assert.equal(g.run("TTL"),"Example");assert.equal(g.run("TXT"),"Spend $3 million on schools.");
  assert.match(a,/State House/);assert.doesNotMatch(a,/U\.S\. Senator/);
 });
+
+test("a chair's hearing condition survives a counteroffer on the Ohio education bill",()=>{
+ const g=go("OH","D",{sd:45123,ix:-40,se:"comp"});
+ const result=JSON.parse(g.run(`JSON.stringify((()=>{
+  const text="Raise the minimum wage by $1. Spend $40 million on education.";
+  const bill=mkB("Minimum Wage Increase Act",parse(text,h0()).P,G.me,h0(),G.bid++);
+  fileBill(bill,"SH",false);
+  const chair=cmte(bill.ch,bill.cm).chair;
+  talk(chair,bill.id);
+  const offer=G.cv.fx.find(item=>item.l==="Strike #2");
+  const before=JSON.stringify(bill.ver);
+  cvAct("counter");
+  cvAct("offer",offer.id);
+  return {predicted:offer.ok,committed:!!bill.cmt?.[chair],same:before===JSON.stringify(bill.ver)};
+ })())`));
+ assert.deepEqual(result,{predicted:false,committed:false,same:true});
+});
+test("the Nevada citizen sees the local ballot path before and after qualifying",()=>{
+ const g=go("NV","D",{start:"citizen",sd:721,age:35});
+ assert.equal(g.run("cpElectionPlan().first.r.k"),"seat");
+ assert.equal(g.run("cpElectionPlan().first.r.st"),"fix");
+ g.run("for(let i=0;i<4;i++)balDrive('seat');tick(1);balDrive('seat')");
+ assert.equal(g.run("cpElectionPlan().first.r.st"),"open");
+});

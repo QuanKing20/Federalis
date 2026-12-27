@@ -51,6 +51,7 @@ async function activeInfo(p) {
         await p.goto(server.url, { waitUntil: "load" });
         await p.waitForFunction(() => typeof newGame === "function" && (typeof SB === "undefined" || !SB.enabled || (SB.ready && !SB.pending && !SB.busy)));
         await p.evaluate(ts => {
+          ST.layoutTools=1; // Exercise the optional layout controls.
           newGame({ st: "OH", pt: "D", sd: 42, nm: "Focus Continuity QA", start: "office", age: 35 });
           G.intro = 0; MN.on = 0; stSet("sc", 100, true); stSet("ts", ts, true);
           tab = "Office"; PRO = null; render();

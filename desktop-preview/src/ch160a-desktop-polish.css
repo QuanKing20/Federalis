@@ -325,3 +325,92 @@ html[data-graphics-sprint="1"] main.view[data-screen="Elections"] .rkv .rk-hq {
     min-height: 46px;
   }
 }
+
+/* The meeting lives in the top layer at every Chamber layout and zoom. */
+#bill-meeting {
+  padding: 0;
+  width: min(960px, 96vw);
+  max-height: 94dvh;
+  border: 1px solid #bca273;
+  color: #f3ead8;
+  background: #111e2b;
+  border-radius: 10px;
+  box-shadow: 0 18px 70px #0009;
+  overscroll-behavior: contain;
+}
+#bill-meeting::backdrop { background: rgb(4 11 19 / 83%); }
+#bill-meeting .meeting-room { margin: 0; width: 100%; overflow: visible; }
+#bill-meeting .meeting-heading { position: sticky; top: 0; z-index: 3; }
+#bill-meeting .meeting-person { padding: 16px; }
+#bill-meeting .meeting-transcript { max-height: 32dvh; overflow: auto; }
+#bill-meeting .meeting-dialogue { display: flex; flex-direction: column; gap: 14px; }
+#bill-meeting .meeting-response { margin-top: 0; }
+#bill-meeting .meeting-response .cho { display: flex; gap: 8px; flex-wrap: wrap; }
+#bill-meeting .meeting-response button { flex: 1 1 160px; }
+#bill-meeting .meeting-offers { max-height: 30dvh; overflow: auto; }
+#bill-meeting .meeting-offers .row { display: grid; grid-template-columns: 1fr auto; gap: 16px; }
+#bill-meeting .offer-signal { display: block; color: #f0cf92; margin-top: 5px; }
+@media (max-width: 740px), (max-height: 500px) {
+  #bill-meeting .meeting-grid { display: flex; flex-direction: column; }
+  #bill-meeting .meeting-person { order: 2; }
+  #bill-meeting .meeting-dialogue { padding: 10px; }
+  #bill-meeting .meeting-heading { padding: 8px 12px; }
+  #bill-meeting .meeting-heading h2 { font-size: 18px; }
+}
+
+#bill-meeting .meeting-heading { padding-block: 12px; }
+#bill-meeting .meeting-person { padding-block: 10px; }
+#bill-meeting .meeting-portrait .pt { width: 100px; height: 125px; }
+#bill-meeting .meeting-fact { margin-top: 8px; padding-top: 7px; }
+.income-method { margin-top: 8px; font-size: 13px; line-height: 1.5; }
+.income-method summary, .pending-record summary { color: #edce90; cursor: pointer; }
+
+/* Official returns and quarterly tables share the report palette. */
+.race-breakdown, .trend-table {
+  background: #111e2bd9;
+  border: 1px solid #455666;
+  color: #edf0ee;
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-radius: 5px;
+  text-align: left;
+  font: 14px/1.5 var(--sans);
+}
+.race-breakdown summary, .trend-table summary { cursor: pointer; color: #f4d494; font-weight: 600; }
+.race-breakdown ul { padding: 0; list-style: none; }
+.race-breakdown li { display: grid; grid-template-columns: 1fr 2fr 60px; gap: 12px; align-items: center; margin: 6px 0; }
+.race-breakdown b { text-align: right; font-variant-numeric: tabular-nums; }
+.swing-track { height: 10px; position: relative; background: linear-gradient(90deg,#233241 49.8%,#bfbeaa 50%,#233241 50.2%); }
+.swing-track i { position: absolute; height: 100%; }
+.swing-track .gain { left: 50%; background: #75c5a9; }
+.swing-track .loss { right: 50%; background: #e59479; }
+.trend-table { grid-column: 1/-1; overflow: auto; }
+.trend-table table { width: 100%; font-variant-numeric: tabular-nums; text-align: right; }
+.trend-table th, .trend-table td { padding: 6px; border-bottom: 1px solid #344554; }
+.trend-table tbody tr:hover { background: #2b4053; }
+.rkv .rk-bar-head { position: relative; isolation: isolate; overflow: hidden; }
+.rkv .rk-bar-head .campaign-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; opacity: .38; mask-image: linear-gradient(to right, transparent 8%, black 50%, transparent 93%); }
+
+
+html body #main-content :is(.dk-switch,.rk-switch)[hidden] { display: none !important; }
+html body .shell main.view :is(.r80-cols, .dk-tag, .cp-kick, .dk-kick, .command-kicker) { font-size: max(12px, .76rem); }
+#bill-meeting .meeting-portrait img { border-radius: 6px; }
+#bill-meeting .meeting-dialogue .bub { line-height: 1.55; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.rm) .swing-track i { animation: race-count .45s ease-out; transform-origin: left; }
+  body:not(.rm) .swing-track i.loss { transform-origin: right; }
+  @keyframes race-count { from { transform: scaleX(0); } }
+}
+
+html[data-graphics-sprint="1"] main.view[data-screen="Office"] .dk-id[data-office-art="house"] {
+  background-image: linear-gradient(90deg,#0c1a25 0%,#0c1a25eb 40%,#0c1a258f 67%,#0c1a253d),url("../assets/scenes/house-office.webp");
+}
+html[data-graphics-sprint="1"] main.view[data-screen="Office"] .dk-id[data-office-art="senate"] {
+  background-image: linear-gradient(90deg,#0c1a25 0%,#0c1a25eb 40%,#0c1a258f 67%,#0c1a253d),url("../assets/scenes/senate-office.webp");
+}
+.quarter-brief { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 0; font-size: 14px; }
+.quarter-brief strong { color: #ffce93; }
+.quarter-brief button { overflow-wrap: anywhere; white-space: normal; }
+.dk-brief, .dk-file, .rk-hq, .cp-road, .rk-file { scroll-margin-top: 92px; }
+.r80-jump { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+.r80-jump button { font-size: 12px; padding: 4px 8px; }

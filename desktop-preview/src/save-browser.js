@@ -10,7 +10,7 @@ const SBUnsavedImports=new WeakSet();
 // protection. Only an equally recent or newer commit for this career counts.
 const SBUnsavedAutosaves=new WeakMap();
 function saveBrowserBusyH(){return '<div class="mn"><div class="pane" role="status" aria-live="polite"><h2>'+esc(SB.busy)+'</h2><p>Waiting for browser storage. Do not close this tab.</p></div></div>'}
-function saveBrowserPendingText(pending){return "Large-career storage preview · IndexedDB"+(pending?" · "+pending+" save"+(pending===1?"":"s")+" pending":" · No pending writes")}
+function saveBrowserPendingText(pending){return "Local career storage"+(pending?" · "+pending+" save"+(pending===1?"":"s")+" pending":" · No pending writes")}
 function saveBrowserStatusH(){const problems=Object.entries(SB.errors),pending=SB.pending;
  const unsaved=SBUnsavedImports.has(G);
  const refreshed=SB.continueNotice?'<p role="status">'+esc(SB.continueNotice)+'</p>':"";

@@ -42,10 +42,10 @@ function dkQueue(W){
  const q=[],cab=(G.off===1||G.off===2)?W.inbox.filter(i=>i.sub==="cab"):[];
  const exec=(G.off===1||G.off===2)?officeExecDeskH():"";
  if(exec)q.push({k:"x",tag:"Only you",t:"A nomination or order is yours to make",due:"",hi:1,h:exec,rawExec:1});
- if(W.brk)q.push({k:"s"+W.brk.id,tag:"Breaking",t:W.brk.t,due:"",hi:1,h:officeStoryRow(W.brk)});
- for(const it of W.inbox)if(!cab.includes(it)){const left=it.due-G.n.q;q.push({k:"i"+it.id,rank:deskRank(it),tag:KIND[it.k]||"Note",t:it.t,due:left<=1?"before advancing":left+" quarters",h:itemH(it),face:it.mid?who(it.mid):null})}
- for(const s of W.dec)if(s!==W.brk)q.push({k:"s"+s.id,tag:(SXC[s.k]||SXC.gen)[2],t:s.t||(SXC[s.k]||SXC.gen)[2],due:"",h:officeStoryRow(s)});
- for(const b of W.sig)q.push({k:"b"+b.id,tag:"Signature",t:b.t,due:"",h:officeSignatureRow(b)});
+ if(W.brk)q.push({k:"s"+W.brk.id,tag:"Breaking",t:W.brk.t,due:"",hi:1,get h(){return officeStoryRow(W.brk)}});
+ for(const it of W.inbox)if(!cab.includes(it)){const left=it.due-G.n.q;q.push({k:"i"+it.id,rank:deskRank(it),tag:KIND[it.k]||"Note",t:it.t,due:left<=1?"before advancing":left+" quarters",get h(){return itemH(it)},face:it.mid?who(it.mid):null})}
+ for(const s of W.dec)if(s!==W.brk)q.push({k:"s"+s.id,tag:(SXC[s.k]||SXC.gen)[2],t:s.t||(SXC[s.k]||SXC.gen)[2],due:"",get h(){return officeStoryRow(s)}});
+ for(const b of W.sig)q.push({k:"b"+b.id,tag:"Signature",t:b.t,due:"",get h(){return officeSignatureRow(b)}});
  // most important first (deskRank in office.js); the sort is stable, so equal ranks keep their order
  const rk=x=>x.rawExec?90:x.k[0]=="s"&&W.brk&&x.k=="s"+W.brk.id?85:x.k[0]=="b"?80:x.k[0]=="i"?x.rank:x.k[0]=="s"?45:20;
  return q.map((x,i)=>({x,i,r:rk(x)})).sort((a,b)=>b.r-a.r||a.i-b.i).map(o=>o.x)}
@@ -83,7 +83,7 @@ function dkFunding(){
  </section>`
 }
 function dkFooter(){return""}
-function dkFrame(v,body){return`<div class="dkv dkv-${"abc"[v-1]}" data-dk="${v}"${v===1&&dk89On()?' data-ch89="1"':''}><div class="dk-switch" role="group" aria-label="Office layout">${[1,2,3].map(i=>`<button type="button" class="${i===v?"on":""}" aria-pressed="${i===v}" onclick="stSet('ofx',${i})">${esc(DKN[i])}</button>`).join("")}<button type="button" aria-pressed="false" onclick="stSet('ofx',0)" data-t="Return to the original Office layout">Original</button></div>${body}</div>`}
+function dkFrame(v,body){return`<div class="dkv dkv-${"abc"[v-1]}" data-dk="${v}"${v===1&&dk89On()?' data-ch89="1"':''}><div class="dk-switch" ${ST.layoutTools?"":"hidden"} role="group" aria-label="Office layout">${[1,2,3].map(i=>`<button type="button" class="${i===v?"on":""}" aria-pressed="${i===v}" onclick="stSet('ofx',${i})">${esc(DKN[i])}</button>`).join("")}<button type="button" aria-pressed="false" onclick="stSet('ofx',0)" data-t="Return to the original Office layout">Original</button></div>${body}</div>`}
 // The desk file: every block of the shipped Office screen that a variant's own layout does not already draw.
 // CH56 parity: district, platform, staff, press, recent events, the full list of your bills, agenda, guide, return path.
 function dkFull(v,W){
@@ -94,12 +94,36 @@ function dkFull(v,W){
  R.push(distH());
  if(v===1){R.push(officePeopleH());R.push(officeStandingH(ap,w));if(G.off>=0)R.push(officeCaseH())}
  R.push(officePlatformH());if(G.off>=0)R.push(officeStaffH());R.push(officePressH());R.push(officeRecentH());
- return`<section class="dk-file" aria-label="Desk file"><h3 class="dk-fh">Desk file <small>everything else the standard Office screen holds</small></h3><div class="dk-file-g"><div>${L.join("")}</div><div>${R.join("")}</div></div></section>`}
+ return`<section class="dk-file" aria-label="Desk file"><h3 class="dk-fh">Desk file <small>district, legislation and staff</small></h3><div class="dk-file-g"><div>${L.join("")}</div><div>${R.join("")}</div></div></section>`}
 function dkRoot(v){
  const W=officeWork(),body=[dkA,dkB,dkC][v-1](W);
  return dkFrame(v,(G.intro?firstDay():"")+body+dkFull(v,W))}
 
 // ================= A · Triage =================
+function deskJump(selector){
+ const target=document.querySelector("#main-content "+selector);
+ if(!target)return;
+ if(target.tagName==="DETAILS")target.open=true;
+ target.tabIndex=-1;
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:"start",behavior:"instant"});
+}
+function deskSummary(W){
+ const urgent=W.inbox.filter(item=>item.due<=G.n.q+1).length;
+ const mine=dkMine();
+ const next=mine.find(b=>b.st==="committee"&&!b.hd&&!b.hn);
+ const update=next?"Awaiting a hearing · "+next.t:
+   mine.length?mine.length+" active bill"+(mine.length===1?"":"s"):"";
+ const approval=G.apH||[];
+ const delta=approval.length>=2?Math.round(approval.at(-1))-Math.round(approval.at(-2)):0;
+ const trend=delta && pwJob() ? "Approval "+(delta>0?"+":"")+delta+" pts since last quarter":"";
+ return '<div class="quarter-brief">'+
+   (urgent?'<strong>'+urgent+' due before advancing</strong>':'')+
+   (update?'<button class="s" onclick="tab=\'Legislature\';render()">'+esc(update)+'</button>':'')+
+   (trend?'<span>'+esc(trend)+'</span>':'')+
+   '<button class="s" onclick="deskJump(\'.dk-brief\')">Quarterly briefing</button>'+
+   '<button class="s" onclick="deskJump(\'.dk-file\')">Desk file</button></div>';
+}
 function dkA(W){
  const Q=dkQueue(W);if(!Q.some(x=>x.k===DKS))DKS=Q[0]?Q[0].k:null;
  const cur=Q.find(x=>x.k===DKS);
@@ -108,7 +132,7 @@ function dkA(W){
   :`<div class="dk-read dk-clear"><small class="dk-kick">Desk clear</small><h3>Set your agenda</h3><p class="m">${G.off<0?"You hold no office; use the time to build a base.":G.stf>=1?"Your staff is handling routine work.":"Choose your next move for the quarter."}</p><div class="dk-powers">${dkPowers().map(dkPowerBtn).join("")}</div>${W.other.length?`<h4>Files to read</h4>${dkOthers(W,3)}`:""}</div>`;
  return`${dkIdentity()}${dkMeters()}
  <div class="dk-triage"><nav class="dk-list" aria-label="Waiting on you"><h3>Waiting on you <b>${Q.length}</b></h3>${list?`<ul>${list}</ul>`:`<p class="m">Nothing needs a decision this quarter. Routine business runs itself.</p>`}<h3>Next on the calendar</h3>${dkAhead()}${dkFunding()}</nav>
-  <div class="dk-main">${read}${Q.length?`<details class="dk-more"><summary>Your work in motion</summary>${dkBillRows(3)||`<p class="m">No bill of yours is moving.</p>`}${dkOthers(W,2)}${G.off===1||G.off===2?officeExecH():""}</details>`:""}
+  <div class="dk-main">${read}${deskSummary(W)}${Q.length?`<details class="dk-more"><summary>Your work in motion</summary>${dkBillRows(3)||`<p class="m">No bill of yours is moving.</p>`}${dkOthers(W,2)}${G.off===1||G.off===2?officeExecH():""}</details>`:""}
   <div class="dk-brief"><small>Briefing · ${esc(dt())} · ${esc(briefSource())}</small>${briefing().map(p=>`<p>${esc(p)}</p>`).join("")}</div></div></div>`}
 
 // ================= B · Day sheet =================

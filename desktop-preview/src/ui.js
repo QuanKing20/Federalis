@@ -216,7 +216,50 @@ function shellDecH(ni){if(!(+ST.shell))return"";const w=ni?ni+(ni==1?" decision 
 /* Dispatch rail: the icon rail opens on hover; this button keeps it open (or shut) and the choice is remembered. Wide windows open it by default. */
 function railOpenNow(){return ST.rail===1||(ST.rail!==0&&innerWidth>=1700)}
 function shellPinH(){if(+ST.shell!==2)return"";const o=railOpenNow();return`<button class="nv rail-pin" aria-pressed="${o}" aria-label="${o?"Collapse the menu to icons":"Keep the menu open with names"}" data-t="${o?"Collapse the menu to icons":"Keep the menu open with names"}" onclick="stSet('rail',railOpenNow()?0:1)">${ic("pin",19)}<span>${o?"Collapse menu":"Keep menu open"}</span></button>`}
+// Show the meeting outside the narrow Chamber columns. Keep the underlying
+// roster in place and return to its initiating control after the conversation.
+let meetingOrigin=null;
+function presentMeeting(){
+ const room=document.querySelector("#main-content .meeting-room");
+ if(!room || !G?.cv){
+  if(meetingOrigin){
+   const {screen,action,offset}=meetingOrigin;
+   meetingOrigin=null;
+   if(tab===screen&&!MN.on&&!document.querySelector(MODAL)){
+    const main=appMain();
+    if(main)main.scrollTop=offset;
+    const origin=Array.from(document.querySelectorAll("#main-content button[onclick]"))
+     .find(button=>button.getAttribute("onclick")===action);
+    const target=origin||document.querySelector("#main-content");
+    target?.focus({preventScroll:true});
+   }
+  }
+  return;
+ }
+ const dialog=document.createElement("dialog");
+ dialog.id="bill-meeting";
+ dialog.setAttribute("aria-label","Legislative negotiation");
+ room.closest(".lgx-meeting")?.querySelector(".lgx-meeting-cap")?.remove();
+ dialog.append(room);
+ document.body.append(dialog);
+ dialog.addEventListener("cancel",event=>{event.preventDefault();cvAct("leave")});
+ dialog.addEventListener("keydown",event=>event.stopPropagation());
+ const main=appMain();
+ if(main)main.scrollTop=0;
+ dialog.showModal();
+ const transcript=room.querySelector(".meeting-transcript");
+ if(transcript)transcript.scrollTop=transcript.scrollHeight;
+ const first=room.querySelector(".meeting-offers button, .meeting-response button");
+ first?.focus({preventScroll:true});
+}
 function render(){
+ if(typeof document!=="undefined"&&document.getElementById){
+  const previous=document.getElementById("bill-meeting");
+  if(previous){previous.close();previous.remove()}
+  if(typeof G!=="undefined"&&G?.cv&&!meetingOrigin&&typeof appMain==="function"){
+   meetingOrigin={screen:tab,offset:appMain()?.scrollTop||0,action:document.activeElement?.getAttribute?.("onclick")};
+  }
+ }
  const s=snap(),focused=s&&document.activeElement;
  // A retained sticky header control remains visible despite report scroll. It is
  // safe to restore its report position, unlike a control inside changing content.
@@ -251,6 +294,7 @@ function render(){
   }
  }
  restore(s);hdrPad();
+ if(s&&document.getElementById&&(meetingOrigin||G?.cv))presentMeeting();
  // The roster mounts rows asynchronously. Report decorators can also
  // change panel height after restore() clamps the saved offset.
  if(s?.shell&&s.win>0&&s.prev===s.tab&&tab===s.tab&&!s.dw&&!G?.cv&&
@@ -355,7 +399,9 @@ let shellRowDone=0;
   const wrap = () => { if (shellRowDone || typeof setH !== "function" || typeof setRow !== "function") return; shellRowDone = 1; const base = setH;
   setH = function () {
     const html = base.apply(this, arguments), at = html.indexOf("Executive desk (preview)"), marker = at < 0 ? -1 : html.lastIndexOf('<div class="setr">', at);
-    const row = setRow("Interface shell (preview)", "Choose the navigation and status layout. Current restores the standard shell.",
+    const row = setRow("Layout controls", "Show alternate desk and campaign layouts while playing.",
+      swc(!!ST.layoutTools,"stSet('layoutTools',"+(ST.layoutTools?0:1)+")"))+
+      setRow("Interface shell (preview)", "Choose the navigation and status layout. Current restores the standard shell.",
       `<select id="shell-sel" aria-label="Interface shell" onchange="stSet('shell',Number(this.value))">${SHELLS.map((s, i) => `<option value="${i}" ${(+ST.shell || 0) === i ? "selected" : ""}>${s}</option>`).join("")}</select>`);
     return marker < 0 ? html : html.slice(0, marker) + row + html.slice(marker);
   }; };

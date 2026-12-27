@@ -142,6 +142,22 @@ function ld(k){if(typeof SB!=="undefined"&&SB.enabled){MN.on=1;return mnLoad(k)}
 function exportSave(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([saveText()],{type:"application/json"}));a.download=`republic-${G.home}-${dt().replace(" ","-")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)}
 // Both file pickers use the same replacement decision. Ignore reads after navigation or a newer selection.
 let importGeneration=0;
+// Bound decompressed data as well as the file. Use the existing load and
+// replacement flow so a corrupt or superseded backup cannot replace a career.
+async function readCompactBackup(file,current){
+ const reader=file.stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+ const chunks=[];
+ let size=0;
+ try{
+  while(current()){
+   const {done,value}=await reader.read();
+   if(done)return new Blob(chunks).text();
+   size+=value.byteLength;
+   if(size>96*1024*1024)throw Error("Backup exceeds the import limit.");
+   chunks.push(value);
+  }
+ }finally{await reader.cancel().catch(()=>{})}
+}
 function importSave(inp){
  const f=inp.files[0];if(!f)return;
  inp.value="";
@@ -156,13 +172,18 @@ function importSave(inp){
  if(f.size>96*1024*1024)return fail("Save files must be 96 MiB or smaller. Your current game is untouched.");
  const failed=()=>fail("That save could not be read. Your current game is untouched.");
  try{
-  const r=new FileReader();
-  r.onerror=r.onabort=failed;
-  r.onload=()=>{
+  const receive=text=>{
    if(!current())return;
-   MNU=0;MN.on=1;MN.importError="";MN.txt=r.result;MN.fname=f.name;
+   MNU=0;MN.on=1;MN.importError="";MN.txt=text;MN.fname=f.name;
    if(G){MN.v="ask";MN.ask="imp";render()}else impDo();
   };
+  if(/\.gz$/i.test(f.name)){
+   readCompactBackup(f,current).then(text=>{if(text!==undefined)receive(text)}).catch(failed);
+   return;
+  }
+  const r=new FileReader();
+  r.onerror=r.onabort=failed;
+  r.onload=()=>receive(r.result);
   r.readAsText(f);
  }catch(e){failed()}
 }

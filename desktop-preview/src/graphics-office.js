@@ -10,7 +10,9 @@
       const html = identity.apply(this, arguments);
       if (!active()) return html;
       const office = typeof G !== "undefined" && G ? G.off : 0;
-      const art = office === 2 ? "president" : office === 1 ? "governor" : office < 0 ? "citizen" : "legislative";
+      const art = office === 2 ? "president" : office === 1 ? "governor" : office < 0 ? "citizen" :
+        typeof pch === "function" && pch() === "USH" ? "house" :
+        typeof pch === "function" && ["USS","SS"].includes(pch()) ? "senate" : "legislative";
       return html.replace('<header class="dk-id">', '<header class="dk-id" data-office-art="' + art + '">');
     };
     enhancedIdentity.graphicsOffice = true;

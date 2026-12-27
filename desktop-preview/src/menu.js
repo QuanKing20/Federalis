@@ -238,6 +238,24 @@ function askH(){if(!G)return mainH();const m=G.me,k=["1","2","3"].find(askSlotEm
  <p style="margin-top:14px">${what} and this career goes away. Autosave slot A is overwritten the next time a quarter passes, so anything since then is lost unless you save it now.</p>
  <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">${k?`<button onclick="askSave('${k}')">Save this career to Slot ${k}, then continue</button>`:`<p role="status">No empty manual save slot is available. Existing archives will not be overwritten from this prompt. Export a file copy, cancel to manage the archive, or continue without saving.</p>`}<button class="s" onclick="exportSave()">Export this career to file</button><button class="s" onclick="proceed()">${what} without saving</button><button class="s" onclick="askCancel()">Cancel: keep my career</button></div></div></div>`}
 function impPick(inp){importSave(inp)}
+async function exportCompact(button){
+ const name="republic-"+G.home+"-"+dt().replace(" ","-")+".json.gz";
+ button.disabled=true;
+ try{
+  const blob=new Blob([saveText()]);
+  if(blob.size>96*1024*1024)throw Error("Career exceeds the 96 MiB import limit.");
+  const stream=blob.stream().pipeThrough(new CompressionStream("gzip"));
+  const packed=await new Response(stream).blob();
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(packed);
+  link.download=name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  button.textContent="Backup downloaded · "+(packed.size/1048576).toFixed(2)+" MiB";
+ }catch(error){
+  button.textContent="Compression failed. Use the regular export.";
+ }finally{button.disabled=false}
+}
 function impDo(){
  const desktop=typeof SB!=="undefined"&&SB.enabled;
  const fresh=desktop&&!G&&saveBrowserFreshArchive();
@@ -306,7 +324,7 @@ function mainH(){const b=bestSlot();
 function byeH(){return`<div class="mn"><div class="box" style="grid-template-columns:1fr;text-align:center;justify-items:center"><div><h1 style="font-size:clamp(30px,4vw,52px)">Until next time</h1><div class="tag-l">Your career has been saved. You can close this tab.</div><button class="big" onclick="mnGo('main')">Return to the menu</button></div></div></div>`}
 function loadH(){return`<div class="mn" role="main"><button class="s back" onclick="mnGo('main')">← Back</button><div class="pane menu-pane"><div class="pane-eyebrow">Career archive</div><h2>Load career</h2><p class="m">Saves live in this browser. Export a file to keep or move a career; imports keep your character’s look.</p>
  ${["A","1","2","3"].map(k=>slotC(k,`<span style="display:flex;gap:8px">${G?`<button class="s" id="career-save-${k}" onclick="sv('${k}')">Save here</button>`:""}<button onclick="mnLoad('${k}')" ${slotMeta(k)&&!slotMeta(k).bad?"":"disabled"}>Load</button></span>`)).join("")}
- <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">${G?`<button class="s" onclick="exportSave()">Export career to file</button>`:""}<button class="s" onclick="$('imp').click()">Import save file</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="impPick(this)"></div><small class="m" role="status" style="display:block;margin-top:10px">${esc(MN.importError||msg)}</small></div></div>`}
+ <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">${G?`<button class="s" onclick="exportSave()">Export career to file</button>`:""}${G&&typeof CompressionStream==="function"&&typeof DecompressionStream==="function"?'<button class="s" onclick="exportCompact(this)">Compact backup (.json.gz)</button>':""}<button class="s" onclick="$('imp').click()">Import save file</button><input id="imp" type="file" accept=".json,.gz,application/gzip,application/json" hidden onchange="impPick(this)"></div><small class="m" role="status" style="display:block;margin-top:10px">${esc(MN.importError||msg)}</small></div></div>`}
 const setRow=(t,sub,ctl)=>`<div class="setr"><div><b>${t}</b><small>${sub}</small></div><div class="ctl">${ctl.replace('role="switch"','role="switch" aria-label="'+esc(t)+'"')}</div></div>`;
 const swc=(on,fn)=>`<button class="sw2${on?" on":""}" role="switch" aria-checked="${!!on}" onclick="${fn}"></button>`;
 const SHORT=[["1 – 9, 0","Open a screen in rail order (Office, Stories, People, Elections, Chamber, Drafting, Laws, Executive, Courts, Justice)"],["[  ]","Previous or next screen"],["N","Advance one quarter"],["Y","Advance one year"],["M","Save &amp; Load"],["H or ?","How to Play (opens the guide for the current screen)"],[",","Settings"],["F","Toggle fullscreen"],["Esc","Close a panel, or open the game menu"]];

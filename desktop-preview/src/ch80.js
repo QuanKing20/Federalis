@@ -263,7 +263,25 @@
     const sel = bar.querySelector("#people-sort");
     if (sel && !sel.querySelector('option[value="cool"]')) { for (const [v, t] of [["cool", "Coolest first"], ["recent", "Most recent dealing"]]) { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.append(o); } }
     const grid = el("div", "r80-grid");
-    grid.innerHTML = `<aside class="r80-rail" aria-label="Leadership, committees and wings" data-r80-dyn="rail"></aside><section class="r80-main" aria-label="Colleagues"><div class="r80-head"><div data-r80-dyn="panel"></div><p class="r80-status" id="r80-status" role="status"></p><div class="r80-cols" role="group" aria-label="Sort the roster"></div></div><ul class="r80-list" role="list" data-r80-dyn="rows" aria-label="Roster"></ul></section><aside class="r80-doss" aria-label="Pinned dossier"><div class="r80-dossbody" data-r80-dyn="doss"></div></aside>`;
+    grid.innerHTML = `<aside class="r80-rail" aria-label="Leadership, committees and wings" data-r80-dyn="rail"></aside><section class="r80-main" aria-label="Colleagues"><div class="r80-head"><div data-r80-dyn="panel"></div><p class="r80-status" id="r80-status" role="status"></p><div class="r80-cols" role="group" aria-label="Sort the roster"></div></div><ul class="r80-list" role="list" data-r80-dyn="rows" aria-label="Roster" aria-keyshortcuts="Home End PageUp PageDown"></ul></section><aside class="r80-doss" aria-label="Pinned dossier"><div class="r80-dossbody" data-r80-dyn="doss"></div></aside>`;
+    const jump = el("div","r80-jump");
+    for (const [label,key] of [["Find colleague","Search"],["Previous page","PageUp"],["Next page","PageDown"]]) {
+      const control=el("button","s");
+      control.type="button";
+      control.textContent=label;
+      control.addEventListener("click",()=>{
+        if(key==="Search"){
+          const search=ws.querySelector("#people-search");
+          search?.focus();
+          search?.scrollIntoView({block:"center"});
+          return;
+        }
+        const row=ws.querySelector('.r80-row[tabindex="0"]')||ws.querySelector(".r80-row");
+        row?.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
+      });
+      jump.append(control);
+    }
+    grid.querySelector(".r80-head").append(jump);
     const layout = dir.querySelector(".people-layout"), side = layout && layout.children[1];
     const ledger = el("section", "r80-ledger"); ledger.setAttribute("aria-label", "Relationship ledger"); if (side) ledger.append(side);
     ws.append(bar, grid, ledger); dir.append(ws); dir.dataset.r80Mounted = "1"; ws.dataset.r80Fresh = "1";
@@ -334,6 +352,13 @@
       if (ws._finishRows && (e.key === "End" || (e.key === "ArrowDown" && !row.parentElement.nextElementSibling))) ws._finishRows();
       const li = row.parentElement, list = li.parentElement;
       const target = {ArrowDown:li.nextElementSibling,ArrowUp:li.previousElementSibling,Home:list.firstElementChild,End:list.lastElementChild};
+      if (e.key === "PageDown" || e.key === "PageUp") {
+        ws._finishRows?.();
+        const distance = Math.max(1, Math.floor((window.innerHeight - 180) / Math.max(1,li.offsetHeight)));
+        const index = Array.prototype.indexOf.call(list.children, li);
+        const step = e.key === "PageDown" ? distance : -distance;
+        target[e.key] = list.children[Math.max(0, Math.min(list.children.length-1, index+step))];
+      }
       if (!Object.hasOwn(target,e.key)) return;
       e.preventDefault();
       const next = target[e.key]?.firstElementChild || row;

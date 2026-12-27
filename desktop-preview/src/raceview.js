@@ -87,7 +87,7 @@ function rkNone(v){
 
 // ---------- shared chrome ----------
 function rkFrame(v,body){
- return`<div class="rkv rkv-${"abc"[v-1]}" data-rk="${v}"><div class="rk-switch" role="group" aria-label="Elections layout (comparison build)">${[1,2,3].map(i=>`<button type="button" class="${i===v?"on":""}" aria-pressed="${i===v}" onclick="stSet('elx',${i})">${esc(RKN[i])}</button>`).join("")}<button type="button" aria-pressed="false" onclick="stSet('elx',0)" data-t="Return to the shipped Elections screen">Original</button></div>${v===1?hqFactsH():""}${body}</div>`}
+ return`<div class="rkv rkv-${"abc"[v-1]}" data-rk="${v}"><div class="rk-switch" ${ST.layoutTools?"":"hidden"} role="group" aria-label="Elections layout">${[1,2,3].map(i=>`<button type="button" class="${i===v?"on":""}" aria-pressed="${i===v}" onclick="stSet('elx',${i})">${esc(RKN[i])}</button>`).join("")}<button type="button" aria-pressed="false" onclick="stSet('elx',0)" data-t="Return to the shipped Elections screen">Original</button></div>${v===1?hqFactsH():""}${body}</div>`}
 // The campaign file: everything the shipped Elections screen shows that a variant's own board does not.
 function rkFull(d){
  const {C,me}=d,ap=(G.apH||[]).slice(-24),mv=[],bits=[];
@@ -162,8 +162,9 @@ function precinctMatch(d){
 function rkA(d){
  const {C}=d;if(!d.inR)return rkOut(d);
  const ph=d.ph;
- return`<header class="rk-bar-head"><div><small>${esc(rkRaceName(C))}${d.pr?" · "+PN(d.me.p)+" nomination":""}</small><h2>${d.primary?"Win the nomination":"Win the general election"}</h2></div><div class="rk-bar-left"><b>${ph.left}</b><small>quarter${ph.left===1?"":"s"} to ${ph.target}</small></div>${rkWallet()}</header>
+ return`<header class="rk-bar-head">${scenePaintH("campaign-hq","campaign-backdrop")}<div><small>${esc(rkRaceName(C))}${d.pr?" · "+PN(d.me.p)+" nomination":""}</small><h2>${d.primary?"Win the nomination":"Win the general election"}</h2></div><div class="rk-bar-left"><b>${ph.left}</b><small>quarter${ph.left===1?"":"s"} to ${ph.target}</small></div>${rkWallet()}</header>
  ${rkTrack(d)}
+ <div class="quarter-brief"><button class="s" onclick="deskJump(\'.rk-hq\')">Campaign staff</button><button class="s" onclick="deskJump(\'.cp-road\')">Election calendar</button><button class="s" onclick="deskJump(\'.rk-file\')">Campaign file</button></div>
  ${precinctMatch(d)}
  ${rkTerrain(d)}
  <div class="rk-board">

@@ -59,7 +59,15 @@
     const me = G.me, out = [], seen = new Set();
     const add = (q, k, t, d) => { if (q == null || !t) return; const key = q + "|" + k + "|" + t; if (seen.has(key)) return; seen.add(key); out.push({ q, k, t: String(t), d: d || "" }); };
     for (const x of (G.ms || [])) add(qn(x.q), "ms", x.t);
-    for (const x of (me.car || [])) add(x.q, "ms", x.t);
+    for (const x of (me.car || [])) {
+      // Older careers record the same election in both the chronicle and milestones.
+      const year = 2027 + Math.floor(x.q / 4);
+      const election = typeof KN !== "undefined" && Object.keys(KN).find(k =>
+        x.t === "Elected: " + kn(k) + ", " + year);
+      if (election && (G.ms || []).some(m =>
+        m.k === "won" + election + year && qn(m.q) === x.q)) continue;
+      add(x.q, "ms", x.t);
+    }
     for (const a of (me.acc || [])) add(a.q, "law", a.t, "Law you sponsored" + (typeof CHN === "object" && CHN[a.ch] ? " · " + CHN[a.ch] : ""));
     for (const d of (G.dl || [])) if (d.by === "me" && d.t) {
       const label = typeof wordStatus === "function" ? wordStatus(d) : d.st;

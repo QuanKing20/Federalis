@@ -192,6 +192,26 @@
     if (!Array.isArray(en.sum)) return [];
     return en.sum.filter(function(x){ return Array.isArray(x) && x[0] != null; }).slice(0, 6).map(function(x){ return [String(x[0]), x[1] == null ? "" : String(x[1])]; });
   }
+  function raceBreakdown(en) {
+    if (!onBallot(en) || typeof G === "undefined" || !G?.rwl) return "";
+    // Only the player's matching contest has a recorded personal vote share.
+    const race = Object.values(G.rwl).find(r => r.yr === en.yr && r.k === en.k &&
+      Number.isFinite(r.share) && Math.abs(r.share - en.myShare) < 0.051);
+    if (!race || !Array.isArray(race.terms)) return "";
+    const terms = race.terms.filter(t => Number.isFinite(t[1]) && t[1] !== 0);
+    if (!terms.length) return "";
+    const scale = Math.max(...terms.map(t => Math.abs(t[1])));
+    const bars = terms.map(([label, value]) =>
+      '<li><span>' + escH(label) + '</span><span class="swing-track"><i class="' +
+      (value > 0 ? "gain" : "loss") + '" style="width:' + Math.abs(value) * 50 / scale +
+      '%"></i></span><b>' + (value > 0 ? "+" : "−") + f1H(Math.abs(value)) + '</b></li>').join("");
+    const areas = blocs(en).map(area => '<li><span>' + escH(area.name) +
+      '</span><span>Democratic share</span><b>' + f1H(area.D) + '%</b></li>').join("");
+    return '<details class="race-breakdown"><summary>What shaped your vote · ' +
+      escH(terms[0][0]) + ' had the largest recorded effect</summary>' +
+      '<p>Estimated effects in points from your side of the race. These describe the final contest. Polls also include sampling uncertainty.</p>' +
+      '<ul>' + bars + '</ul>' + (areas ? '<h4>Community returns</h4><ul>' + areas + '</ul>' : '') + '</details>';
+  }
   function pollNote(en) {
     const share = num(en.myShare), poll = num(en.myPoll);
     if (share == null || poll == null) return "";
@@ -406,7 +426,7 @@
       (party ? ' · ' + escH(party) : '') + '</div><h3 id="broadcast-winner">' + escH(resultWins(en)) + '</h3>' +
       ((personal || shareLine) ? '<p class="nva-personal">' + escH(personal) + (personal && shareLine ? ' ' : '') + shareLine + '</p>' : '') +
       '</div><div class="nva-final-stamp">FINAL' + (env.hasFrames ? ' · 100% REPORTING' : '') + '</div></div>' +
-      finalGraphicA(env, list) + (poll ? '<p class="nva-poll">' + escH(poll) + '</p>' : '') +
+      finalGraphicA(env, list) + raceBreakdown(en) + (poll ? '<p class="nva-poll">' + escH(poll) + '</p>' : '') +
       (cons ? '<div class="nva-outcome"><h4>Political outcome</h4><p>' + escH(cons) + '</p></div>' : '') +
       (items.length ? '<div class="nva-also"><h4>National and other results</h4>' + items.map(function(x){
         return '<details class="nva-detail"><summary>' + escH(x[0]) + '</summary><p>' + escH(x[1]) + '</p></details>';
@@ -528,6 +548,7 @@
     const poll = pollNote(en);
     if (poll) perf += '<p class="nvb-poll">' + escH(poll) + '</p>';
 
+    perf += raceBreakdown(en);
     const career = careerData();
     let context = "";
     if (career) {

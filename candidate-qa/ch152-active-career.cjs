@@ -7,7 +7,13 @@ const configs=[["OH","D",97,"office"],["TX","R",43,"office"],["NV","D",721,"citi
 const action=`(()=>{
  const q=G.n.q,result={filed:0,funded:0,inbox:0,hired:0,field:0,ran:0,rally:0,staff:0};
  if(G.en&&!G.en.seen)enClose();
- if(!G.camp||G.camp.dead||!inRace(G.camp)){const a=setRun("seat");if(!a&&G.camp&&inRace(G.camp))result.ran++}
+ if(!G.camp||G.camp.dead||!inRace(G.camp)){
+  const goal=G.off===0 && q>=24 && q%16===0 ? "ss" : "seat";
+  const need=legal(goal);
+  if(!need.ok && need.sig && G.cap>0)balDrive(goal);
+  const refusal=setRun(goal);
+  if(!refusal && G.camp && inRace(G.camp))result.ran++;
+ }
  if(G.off>=0&&q%8===0&&OFFB[G.off]&&G.stf<STAFFMAX){const n=G.stf;hire();result.staff+=G.stf-n}
  if(q%2===0&&introOpts().length&&canFile()){
   const total=G.fl||0;
