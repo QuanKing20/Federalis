@@ -34,7 +34,7 @@ async function exportFreshImportAndReload(){
   assert.equal(after.text,q1.text);assert.equal(after.r,q1.r);
   assert.deepEqual(errors,[]);assert.deepEqual(tErrors,[]);
   return {exportExact:exported===q1.text,invalidMessage:invalid.err,autoRevision:imported.rec.revision,reloadExact:after.text===q1.text};
- }finally{await seed.ctx.close();await target.ctx.close();fs.rmSync(seed.dir,{recursive:true,force:true});fs.rmSync(target.dir,{recursive:true,force:true});for(const f of [file,bad])try{fs.unlinkSync(f)}catch(e){}}
+ }finally{await seed.ctx.close();await target.ctx.close();await H.removeOwnedProfile(seed.dir);await H.removeOwnedProfile(target.dir);for(const f of [file,bad])try{fs.unlinkSync(f)}catch(e){}}
 }
 
 async function activeCareerImportFlows(){
@@ -72,7 +72,7 @@ async function activeCareerImportFlows(){
   assert.equal(after.text,q1.text);assert.equal(after.r,q1.r);
   assert.deepEqual(errors,[]);assert.deepEqual(tErrors,[]);
   return {cancelKept:true,importedExact:replaced.text===q1.text,warningCleared:saved.unsaved===false,slot2Revision:saved.rec.revision,reloadExact:after.text===q1.text};
- }finally{await seed.ctx.close();await target.ctx.close();fs.rmSync(seed.dir,{recursive:true,force:true});fs.rmSync(target.dir,{recursive:true,force:true});try{fs.unlinkSync(file)}catch(e){}}
+ }finally{await seed.ctx.close();await target.ctx.close();await H.removeOwnedProfile(seed.dir);await H.removeOwnedProfile(target.dir);try{fs.unlinkSync(file)}catch(e){}}
 }
 
 async function saveCurrentThenContinueImport(){
@@ -98,7 +98,7 @@ async function saveCurrentThenContinueImport(){
   assert.equal(after.text,q1.text);assert.equal(after.r,q1.r);assert.equal(after.q,q1.q);assert.equal(after.unsaved,true);assert.deepEqual(after.errors,[]);
   assert.deepEqual(errors,[]);assert.deepEqual(tErrors,[]);
   return {slot1SavedRev:after.rec1.revision,slot1Exact:after.rec1.text===current.text,importedExact:after.text===q1.text};
- }finally{await seed.ctx.close();await target.ctx.close();fs.rmSync(seed.dir,{recursive:true,force:true});fs.rmSync(target.dir,{recursive:true,force:true});try{fs.unlinkSync(file)}catch(e){}}
+ }finally{await seed.ctx.close();await target.ctx.close();await H.removeOwnedProfile(seed.dir);await H.removeOwnedProfile(target.dir);try{fs.unlinkSync(file)}catch(e){}}
 }
 
 async function legacyV10AndUnicodeBomImport(){
@@ -129,7 +129,7 @@ async function legacyV10AndUnicodeBomImport(){
   const bAfter=await b.evaluate(()=>({text:saveText(),r:R}));assert.equal(bAfter.text,q1.text);assert.equal(bAfter.r,q1.r);
   assert.deepEqual(errors,[]);assert.deepEqual(aErr,[]);assert.deepEqual(bErr,[]);
   return {v10Upgraded:migrated.ver,v10AutoRevision:migrated.rec.revision,bomUnicodeName:bom.nm,bomExact:bom.text===q1.text};
- }finally{await seed.ctx.close();await v10Target.ctx.close();await bomTarget.ctx.close();fs.rmSync(seed.dir,{recursive:true,force:true});fs.rmSync(v10Target.dir,{recursive:true,force:true});fs.rmSync(bomTarget.dir,{recursive:true,force:true});for(const f of [v10File,bomFile])try{fs.unlinkSync(f)}catch(e){}}
+ }finally{await seed.ctx.close();await v10Target.ctx.close();await bomTarget.ctx.close();await H.removeOwnedProfile(seed.dir);await H.removeOwnedProfile(v10Target.dir);await H.removeOwnedProfile(bomTarget.dir);for(const f of [v10File,bomFile])try{fs.unlinkSync(f)}catch(e){}}
 }
 
 async function invalidBackupsKeepCurrentCareer(){
@@ -176,7 +176,7 @@ async function invalidBackupsKeepCurrentCareer(){
   const final=await t.evaluate(()=>saveText());assert.equal(final,current.text,"Continue after rejected backups loads the untouched current career");
   assert.deepEqual(errors,[]);assert.deepEqual(tErrors,[]);
   return {rejected:seen,careerUntouched:true,autosaveRevision:current.recA.revision,reloadExact:final===current.text};
- }finally{await seed.ctx.close();await target.ctx.close();fs.rmSync(seed.dir,{recursive:true,force:true});fs.rmSync(target.dir,{recursive:true,force:true});for(const f of Object.values(files))try{fs.unlinkSync(f)}catch(e){}}
+ }finally{await seed.ctx.close();await target.ctx.close();await H.removeOwnedProfile(seed.dir);await H.removeOwnedProfile(target.dir);for(const f of Object.values(files))try{fs.unlinkSync(f)}catch(e){}}
 }
 
 async function importRenderDuringRead(){
@@ -200,7 +200,7 @@ async function importRenderDuringRead(){
   if(!state.hasG)throw Error("valid backup import was silently dropped when the load screen re-rendered during file read: "+JSON.stringify(state));
   assert.equal(state.q,q1.q);assert.equal(state.err,"");assert.deepEqual(tErrors,[]);
   return state;
- }finally{await seed.ctx.close();await target.ctx.close();fs.rmSync(seed.dir,{recursive:true,force:true});fs.rmSync(target.dir,{recursive:true,force:true});try{fs.unlinkSync(file)}catch(e){}}
+ }finally{await seed.ctx.close();await target.ctx.close();await H.removeOwnedProfile(seed.dir);await H.removeOwnedProfile(target.dir);try{fs.unlinkSync(file)}catch(e){}}
 }
 
 async function staleErrorFromReplacedCareer(){
@@ -231,7 +231,7 @@ async function staleErrorFromReplacedCareer(){
   if(leftovers.length)throw Error("previous career autosave error persists after replacement: "+leftovers.join(" | "));
   assert.equal(afterImport.svfail,"");assert.equal(afterSave.unsaved,false);assert.deepEqual(tErrors,[]);
   return {afterImport:afterImport.errors,afterSave:afterSave.errors};
- }finally{await seed.ctx.close();await target.ctx.close();fs.rmSync(seed.dir,{recursive:true,force:true});fs.rmSync(target.dir,{recursive:true,force:true});try{fs.unlinkSync(file)}catch(e){}}
+ }finally{await seed.ctx.close();await target.ctx.close();await H.removeOwnedProfile(seed.dir);await H.removeOwnedProfile(target.dir);try{fs.unlinkSync(file)}catch(e){}}
 }
 
 async function zeroRngBackupImport(){
@@ -251,7 +251,7 @@ async function zeroRngBackupImport(){
   assert.equal(imported.r,0,"backup import with R=0 must keep RNG state 0");
   assert.equal(imported.recR,0);assert.equal(imported.text,z.text);assert.deepEqual(tErrors,[]);
   return imported;
- }finally{await seed.ctx.close();await target.ctx.close();fs.rmSync(seed.dir,{recursive:true,force:true});fs.rmSync(target.dir,{recursive:true,force:true});try{fs.unlinkSync(file)}catch(e){}}
+ }finally{await seed.ctx.close();await target.ctx.close();await H.removeOwnedProfile(seed.dir);await H.removeOwnedProfile(target.dir);try{fs.unlinkSync(file)}catch(e){}}
 }
 
 H.runSuite({

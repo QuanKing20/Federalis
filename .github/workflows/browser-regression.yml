@@ -1,0 +1,75 @@
+name: browser-regression
+# Lightweight Node-only tests keep their existing shards; this companion closes the exact
+# 74 browser skips observed on #962 and separately executes the two historical git guards.
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: browser-regression-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    name: Previously skipped real browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Install the pinned Chromium driver and browser
+        run: |
+          npm install --ignore-scripts --no-save --no-audit --no-fund playwright@1.66.0
+          npx --no-install playwright install --with-deps chromium
+          node -e 'const fs=require("node:fs"), p=require("playwright"); if(!fs.existsSync(p.chromium.executablePath())) process.exit(1)'
+      - name: Run all browser-dependent regression files
+        shell: bash
+        run: |
+          node tools/ci/browser-coverage.cjs files > "$RUNNER_TEMP/browser-files.txt"
+          mapfile -t FILES < "$RUNNER_TEMP/browser-files.txt"
+          printf 'Browser test file: %s\n' "${FILES[@]}"
+          node --test --test-reporter=tap --test-concurrency=2 "${FILES[@]}" | tee "$RUNNER_TEMP/browser-regression.tap"
+      - name: Require every omitted named test actually passed
+        if: always()
+        shell: bash
+        run: |
+          node tools/ci/browser-coverage.cjs browser "$RUNNER_TEMP/browser-regression.tap" | tee -a "$GITHUB_STEP_SUMMARY"
+  history:
+    name: Exact historical production scope guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Fetch only the exact historical commit and trees
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PIN: bcaaafd0f857ba99747239e6de187e2673faaf83
+        run: |
+          if ! git cat-file -e "$PIN^{commit}" 2>/dev/null; then
+            header="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+            GIT_TERMINAL_PROMPT=0 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="$header" \
+              timeout 120s git fetch --no-tags --no-write-fetch-head --depth=1 --filter=blob:none origin "$PIN"
+            unset header
+          fi
+          git cat-file -e "$PIN^{commit}"
+      - name: Execute both original historical scope tests, with no skip
+        env:
+          GIT_NO_LAZY_FETCH: '1'
+        shell: bash
+        run: |
+          node --test --test-reporter=tap --test-name-pattern='CH65 leaves production sources and assets untouched|CH68 production delta vs CH61/CH65' tests/chamber-ch65-consolidated.test.js tests/chamber-ch68-combined.test.js | tee "$RUNNER_TEMP/history-regression.tap"
+      - name: Require both original named guards passed
+        if: always()
+        shell: bash
+        run: |
+          node tools/ci/browser-coverage.cjs historical "$RUNNER_TEMP/history-regression.tap" | tee -a "$GITHUB_STEP_SUMMARY"

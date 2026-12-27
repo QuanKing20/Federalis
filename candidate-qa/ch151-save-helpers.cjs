@@ -4,7 +4,7 @@
 // desktop launcher at 127.0.0.1:47725. No runtime source is changed by these tests.
 const fs=require("node:fs"),os=require("node:os"),path=require("node:path"),cp=require("node:child_process"),crypto=require("node:crypto");
 const {chromium}=require("playwright");
-const {stopOwnedChild}=require("./owned-cleanup.cjs");
+const {stopOwnedChild,removeOwnedProfile}=require("./owned-cleanup.cjs");
 const ORIGIN="http://127.0.0.1:47725";
 const CFG=Object.freeze({st:"OH",pt:"D",sd:42,nm:"Perf Tester",ix:-40,start:"office",se:"comp",pri:["edu","hlt"],age:35});
 const FIXED_TIME=new Date("2026-12-19T14:00:00Z");
@@ -51,7 +51,7 @@ async function freshCtx(tag){
   const ctx=await chromium.launchPersistentContext(dir,{executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,viewport:{width:1440,height:900}});
   return {dir,ctx};
  }catch(e){
-  fs.rmSync(dir,{recursive:true,force:true});
+  await removeOwnedProfile(dir);
   throw e;
  }
 }
@@ -120,4 +120,4 @@ async function runSuite({schema,scenarios,defaultRoot="desktop-preview"}){
  console.log(JSON.stringify(out,null,2));
  if(!out.ok)process.exitCode=1;
 }
-module.exports={waitUntil,ORIGIN,CFG,sha,sleep,parseArgs,packageState,startDesktop,stopDesktop,freshCtx,ready,settle,startCareer,advance1,clickContinue,reloadReady,installRawIdb,openLoadScreen,exportToFile,runSuite};
+module.exports={waitUntil,ORIGIN,CFG,sha,sleep,parseArgs,packageState,startDesktop,stopDesktop,freshCtx,removeOwnedProfile,ready,settle,startCareer,advance1,clickContinue,reloadReady,installRawIdb,openLoadScreen,exportToFile,runSuite};

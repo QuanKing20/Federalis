@@ -106,3 +106,21 @@ test("vision resume completes newest exact QA preview before old drafts and deve
   assert.match(receipts[0],/^vision-956-/);assert.match(receipts[1],/^dev-vision-956-/);assert.match(receipts[2],/^vision-923-/);
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
 });
+
+test("portrait GPU reservation wins over free VRAM and warm model credit, and bridges queue gaps",async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"republic-art-guard-"));let requests=[];
+ try{
+  const marker=path.join(dir,"gpu-reserved");fs.writeFileSync(marker,"pilot");
+  const fake=async url=>{requests.push(url);return {json:async()=>({queue_running:[],queue_pending:[]})}};
+  assert.equal((await resource.artReady(fake,dir,1000)).reason,"portrait-gpu-reserved");assert.equal(requests.length,0);fs.unlinkSync(marker);
+  const busy=async url=>{requests.push(url);return {json:async()=>({queue_running:url.includes("8189")?[[1]]:[],queue_pending:[]})}};
+  assert.equal((await resource.artReady(busy,dir,1000)).reason,"comfyui-active");assert.ok(requests.includes("http://127.0.0.1:8189/queue"));
+  assert.equal((await resource.artReady(fake,dir,1001)).reason,"comfyui-cooldown");
+  assert.ok((await resource.artReady(fake,dir,1000+resource.ART_COOLDOWN_MS+1)).ok);
+  const offline=async()=>{throw Error("connection refused")};assert.ok((await resource.artReady(offline,dir,1000+resource.ART_COOLDOWN_MS+1)).ok);
+  const pending=async()=>({json:async()=>({queue_running:[],queue_pending:[[1]]})});assert.equal((await resource.artReady(pending,dir,200000)).reason,"comfyui-active");
+  let modelCalls=0,probes=0;
+  const result=await resource.inferenceForModel("qwen3-vl:8b-instruct",async()=>{modelCalls++;return {}},()=>{probes++;return {ok:true}},()=>({ok:false,reason:"portrait-gpu-reserved"}));
+  assert.equal(result.reason,"portrait-gpu-reserved");assert.equal(modelCalls,0);assert.equal(probes,0);
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});

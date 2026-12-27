@@ -65,8 +65,10 @@ function genBill(s,i,sp,ex,hard,lv){let best,bs=-9,ba=-1;const mm=sp&&sp.id>0&&s
 // was enacted, a ruling applied or a budget changed between two hearings the text differs and it is recomputed, so a
 // stale projection cannot be returned. The cache lives outside saved state and each hit is copied, so a caller
 // cannot change what the next one sees.
-const PJB=new WeakMap();
-function pjBase(s0,q,em,sig=JSON.stringify(s0)){const hit=PJB.get(s0);if(hit&&hit.q===q&&hit.em===em&&hit.sig===sig)return JSON.parse(hit.json);
+// A state lives for the entire career. Its quarter-specific baseline should not.
+let PJB=new WeakMap(),pjQuarter=null;
+function resetProjectionQuarter(q=null){if(q===null||pjQuarter!==q){PJB=new WeakMap();pjQuarter=q}}
+function pjBase(s0,q,em,sig=JSON.stringify(s0)){resetProjectionQuarter(q);const hit=PJB.get(s0);if(hit&&hit.q===q&&hit.em===em&&hit.sig===sig)return JSON.parse(hit.json);
  const A=JSON.parse(sig);A.laws=A.laws||[];shiftLaws(A,-q);
  const n={...NATD(),u:s0.u,h:s0.h,aw:s0.w},em0=EL.m;if(em)EL.m=em;
  try{for(let i=0;i<8;i++){sched(A,i);stepS(A,n)}}finally{EL.m=em0}

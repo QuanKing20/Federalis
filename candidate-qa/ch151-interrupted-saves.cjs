@@ -24,7 +24,7 @@ async function pendingManualSaveGuardsUnload(){
   assert.equal(committed.rec.revision,1);assert.equal(committed.rec.text,committed.text);assert.equal(committed.text,q1.text);
   assert.deepEqual(errors,[]);
   return {pendingGuarded:pending.guarded,afterCommitGuarded:committed.guarded,revision:committed.rec.revision,exact:committed.rec.text===q1.text};
- }finally{await ctx.close();fs.rmSync(dir,{recursive:true,force:true})}
+ }finally{await ctx.close();await H.removeOwnedProfile(dir)}
 }
 
 async function pendingManualSaveCloseKeepsPrevious(){
@@ -63,7 +63,7 @@ async function pendingManualSaveCloseKeepsPrevious(){
   const final=await p.evaluate(()=>saveText());assert.equal(final,retry.text);
   assert.deepEqual(errors,[]);
   return {guarded:held.guarded,slot1AfterCloseRevision:afterClose.rec1.revision,slot1Preserved:afterClose.rec1.text===q1.text,retryRevision:retry.rec1.revision,reloadExact:final===retry.text};
- }finally{await ctx.close();fs.rmSync(dir,{recursive:true,force:true})}
+ }finally{await ctx.close();await H.removeOwnedProfile(dir)}
 }
 
 async function interruptedAutosaveCloseAndReplay(){
@@ -94,7 +94,7 @@ async function interruptedAutosaveCloseAndReplay(){
   const final=await p.evaluate(()=>({q:G.n.q,r:R,text:saveText()}));assert.equal(final.text,replay.text);assert.equal(final.r,replay.r);
   assert.deepEqual(errors,[]);
   return {committedAfterInterrupt:afterClose.rec.revision,reloadedQ:reloaded.q,replayedExact:replay.text===live.text,nextRevision:replay.rec.revision};
- }finally{await ctx.close();fs.rmSync(dir,{recursive:true,force:true})}
+ }finally{await ctx.close();await H.removeOwnedProfile(dir)}
 }
 
 async function abortedLegacyUpgradeWrite(){
@@ -127,7 +127,7 @@ async function abortedLegacyUpgradeWrite(){
   const after=await p.evaluate(()=>({q:G.n.q,r:R,text:saveText()}));assert.equal(after.text,q1.text);assert.equal(after.r,q1.r);
   assert.deepEqual(errors,[]);
   return {abortedWriteRejected:!aborted.ok,idbAfterAbort:aborted.rec,legacyPreserved:aborted.legacy===q1.text,retryRevision:retry.rec.revision,reloadExact:after.text===q1.text};
- }finally{await ctx.close();fs.rmSync(dir,{recursive:true,force:true})}
+ }finally{await ctx.close();await H.removeOwnedProfile(dir)}
 }
 
 async function abortedAutosavePreservesPrevious(){
@@ -162,7 +162,7 @@ async function abortedAutosavePreservesPrevious(){
   const final=await p.evaluate(()=>({q:G.n.q,r:R,text:saveText()}));assert.equal(final.text,retry.text);assert.equal(final.r,retry.r);
   assert.deepEqual(errors,[]);
   return {guarded:failed.guarded,previousPreserved:failed.rec.text===q1.text,reloadedQ:loaded.q,retryExact:retry.text===failed.text,retryRevision:retry.rec.revision};
- }finally{await ctx.close();fs.rmSync(dir,{recursive:true,force:true})}
+ }finally{await ctx.close();await H.removeOwnedProfile(dir)}
 }
 
 async function importAutosaveFailureKeepsUnsavedGuard(){
@@ -197,7 +197,7 @@ async function importAutosaveFailureKeepsUnsavedGuard(){
   const final=await t.evaluate(()=>({q:G.n.q,r:R,text:saveText()}));assert.equal(final.q,recovered.q);assert.equal(final.r,recovered.r);assert.equal(final.text,recovered.text);
   assert.deepEqual(errors,[]);assert.deepEqual(tErrors,[]);
   return {unsavedOnFailure:failed.unsaved,guardOnFailure:failed.guarded,errorVisible:failed.alert,recoveredQuarter:recovered.q,recoveredRevision:recovered.recA.revision,guardCleared:recovered.guarded===false,reloadExact:final.text===recovered.text};
- }finally{await seed.ctx.close();await target.ctx.close();fs.rmSync(seed.dir,{recursive:true,force:true});fs.rmSync(target.dir,{recursive:true,force:true});try{fs.unlinkSync(file)}catch(e){}}
+ }finally{await seed.ctx.close();await target.ctx.close();await H.removeOwnedProfile(seed.dir);await H.removeOwnedProfile(target.dir);try{fs.unlinkSync(file)}catch(e){}}
 }
 
 async function interruptedImportAutosave(){
@@ -230,7 +230,7 @@ async function interruptedImportAutosave(){
   const final=await t.evaluate(()=>({q:G.n.q,r:R,text:saveText()}));assert.equal(final.text,q1.text);assert.equal(final.r,q1.r);
   assert.deepEqual(errors,[]);assert.deepEqual(tErrors,[]);
   return {guarded:held.guarded,recordAfterInterrupt:afterClose.rec,retryRevision:retry.rec.revision,retryExact:retry.text===q1.text,reloadExact:final.text===q1.text};
- }finally{await seed.ctx.close();await target.ctx.close();fs.rmSync(seed.dir,{recursive:true,force:true});fs.rmSync(target.dir,{recursive:true,force:true});try{fs.unlinkSync(file)}catch(e){}}
+ }finally{await seed.ctx.close();await target.ctx.close();await H.removeOwnedProfile(seed.dir);await H.removeOwnedProfile(target.dir);try{fs.unlinkSync(file)}catch(e){}}
 }
 
 H.runSuite({
