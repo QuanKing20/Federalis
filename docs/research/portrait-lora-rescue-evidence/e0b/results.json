@@ -1,0 +1,41 @@
+[
+ {
+  "key": "c1_f28",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 28 years old, East Asian, oval face, black shoulder-length hair with bangs, round glasses, smooth youthful skin, mustard yellow cardigan over white shirt, head and shoulders, pale sage green background, soft window light",
+  "sec": 24.7,
+  "peak_vram_mib": 7348,
+  "min_free_ram_gb": 1.7,
+  "status": "success",
+  "file": "c1_f28.png"
+ },
+ {
+  "key": "c2_m34",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, age 34 years old, Black, square jaw, short tight curly black hair, trimmed beard, smooth skin, burgundy sweater over collared shirt, head and shoulders, warm grey background, soft window light",
+  "sec": 20.1,
+  "peak_vram_mib": 7334,
+  "min_free_ram_gb": 1.55,
+  "status": "success",
+  "file": "c2_m34.png"
+ },
+ {
+  "key": "c3_f41",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 41 years old, Latina, heart-shaped face, wavy auburn hair worn loose, light freckles, faint smile lines, forest green wrap dress, head and shoulders, dusty rose background, soft window light",
+  "sec": 21.1,
+  "peak_vram_mib": 7334,
+  "min_free_ram_gb": 1.59,
+  "status": "success",
+  "file": "c3_f41.png"
+ },
+ {
+  "key": "c4_m52",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, age 52 years old, white, round face, receding salt-and-pepper hair, clean shaven, rimless glasses, charcoal suit with pale blue tie, head and shoulders, deep navy background, soft window light",
+  "sec": 15.1,
+  "peak_vram_mib": 7366,
+  "min_free_ram_gb": 1.45,
+  "status": "ABORT_RAM_FLOOR"
+ }
+]
