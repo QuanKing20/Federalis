@@ -24,7 +24,13 @@ async function captureVisualAtlas(p,H,dir,inventory,{specs=plan(),startCareer=H.
   const observed=await p.evaluate(()=>{
    const root=document.querySelector("main.view"),main=document.querySelector(".shell > .main");
    const visible=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth&&getComputedStyle(el).visibility!=="hidden"};
-   return {observedScreen:root?.dataset.screen,observedWidth:innerWidth,observedHeight:innerHeight,observedVariant:root?.querySelector(".lgx-a")?"A":root?.querySelector(".lgx-b")?"B":null,overflowDocument:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth),overflowMain:main?Math.max(0,main.scrollWidth-main.clientWidth):null,visibleImages:[...document.images].filter(visible).length,unloadedVisibleImages:[...document.images].filter(i=>visible(i)&&(!i.complete||i.naturalWidth===0)).map(i=>({src:i.getAttribute("src"),alt:i.alt}))};
+   const overflowMain=main?Math.max(0,main.scrollWidth-main.clientWidth):null;
+   const overflowDetails=overflowMain>1&&root?[...root.querySelectorAll("*")].map(el=>{
+    const r=el.getBoundingClientRect(),cs=getComputedStyle(el),edge=main.getBoundingClientRect().left+main.clientWidth;
+    const selector=el.tagName.toLowerCase()+(el.id?"#"+el.id:"")+(typeof el.className==="string"?el.className.trim().split(/\s+/).filter(Boolean).map(c=>"."+c).join(""):"");
+    return {selector,right:Math.round(r.right),excess:Math.round(r.right-edge),width:Math.round(r.width),height:Math.round(r.height),top:Math.round(r.top),scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,minWidth:cs.minWidth,whiteSpace:cs.whiteSpace,overflowX:cs.overflowX,text:el.textContent?.trim().slice(0,120)};
+   }).filter(r=>r.width>0&&r.height>0&&(r.excess>1||r.scrollWidth-r.clientWidth>1)).sort((a,b)=>Math.max(b.excess,b.scrollWidth-b.clientWidth)-Math.max(a.excess,a.scrollWidth-a.clientWidth)).slice(0,35):[];
+   return {overflowDetails,observedScreen:root?.dataset.screen,observedWidth:innerWidth,observedHeight:innerHeight,observedVariant:root?.querySelector(".lgx-a")?"A":root?.querySelector(".lgx-b")?"B":null,overflowDocument:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth),overflowMain,visibleImages:[...document.images].filter(visible).length,unloadedVisibleImages:[...document.images].filter(i=>visible(i)&&(!i.complete||i.naturalWidth===0)).map(i=>({src:i.getAttribute("src"),alt:i.alt}))};
   });
   const bytes=await p.screenshot({path:path.join(dir,file),animations:"disabled"});
   rows.push({...spec,...observed,sha256:sha(bytes),bytes:bytes.length});

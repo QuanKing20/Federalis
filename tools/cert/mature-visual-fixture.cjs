@@ -61,41 +61,44 @@ function profilePreparation(root,save,query){
  assertPortraitMigration(save,migrated);
  return {migrated,sha256:sha(migrated),migrationFields:["G.pf75","G.cat102"]};
 }
+async function prepareMatureCareer(page,H,root,{save,...fixture}){
+ const preparedFixture={...fixture,rawSha256:fixture.sha256};
+ const profile=profilePreparation(root,save,await page.evaluate(()=>location.search));
+ const preparation=viewPreparation(profile.migrated);
+ Object.assign(preparedFixture,{migratedSha256:profile.sha256,migrationFields:profile.migrationFields,sha256:sha(preparation.expectedSave),dismissedMoments:preparation.moments,briefingDismissed:preparation.briefing});
+ const observed=await page.evaluate(text=>{
+  if(!loadText(text))throw Error(msg||"could not load natural career fixture");
+  MN.on=0;MNU=0;tab="Office";PRO=null;render();
+  return {quarter:G.n.q,office:G.off};
+ },save);
+ assert.deepEqual(observed,{quarter:fixture.quarter,office:fixture.office});
+ await H.settle(page);
+ const imported=await page.evaluate(()=>saveText());
+ assertPortraitMigration(save,imported);
+ assert.equal(sha(imported),profile.sha256,"browser portrait migration differs from independent simulation");
+ for(const key of preparation.moments){
+  assert.equal(await page.evaluate(()=>G.mm[0]?.k),key,"unexpected milestone dialog");
+  await page.locator('.mm button[onclick="mmNext()"]').click();
+  await H.settle(page);
+ }
+ assert.equal(await page.evaluate(()=>G.mm.length),0,"milestone queue not dismissed");
+ if(preparation.briefing){
+  await page.locator('button[aria-label="Close the first-day briefing"]').click();
+  await H.settle(page);
+ }
+ assert.equal(sha(await page.evaluate(()=>saveText())),preparedFixture.sha256,"dialog dismissal changed unrelated career state");
+ return preparedFixture;
+}
 async function captureMatureVisualAtlases(p,H,root,dir,inventory){
  const results=fixtures(root);
- for(const {save,...fixture} of results){
+ for(const data of results){
+  const {save,...fixture}=data;
   const widths=fixture.quarter===16?[[1280,720]]:[[1280,720],[1440,900]];
-  const rawSha256=fixture.sha256;
-  const preparedFixture={...fixture,rawSha256};
+  const preparedFixture={...fixture,rawSha256:fixture.sha256};
   await captureVisualAtlas(p,H,path.join(dir,"mature-q"+fixture.quarter),inventory,{
    specs:plan(widths,false),fixture:preparedFixture,
-   startCareer:async page=>{
-    const profile=profilePreparation(root,save,await page.evaluate(()=>location.search));
-    const preparation=viewPreparation(profile.migrated);
-    Object.assign(preparedFixture,{migratedSha256:profile.sha256,migrationFields:profile.migrationFields,sha256:sha(preparation.expectedSave),dismissedMoments:preparation.moments,briefingDismissed:preparation.briefing});
-    const observed=await page.evaluate(text=>{
-     if(!loadText(text))throw Error(msg||"could not load natural career fixture");
-     MN.on=0;MNU=0;tab="Office";PRO=null;render();
-     return {quarter:G.n.q,office:G.off};
-    },save);
-    assert.deepEqual(observed,{quarter:fixture.quarter,office:fixture.office});
-    await H.settle(page);
-    const imported=await page.evaluate(()=>saveText());
-    assertPortraitMigration(save,imported);
-    assert.equal(sha(imported),profile.sha256,"browser portrait migration differs from independent simulation");
-    for(const key of preparation.moments){
-     assert.equal(await page.evaluate(()=>G.mm[0]?.k),key,"unexpected milestone dialog");
-     await page.locator('.mm button[onclick="mmNext()"]').click();
-     await H.settle(page);
-    }
-    assert.equal(await page.evaluate(()=>G.mm.length),0,"milestone queue not dismissed");
-    if(preparation.briefing){
-     await page.locator('button[aria-label="Close the first-day briefing"]').click();
-     await H.settle(page);
-    }
-    assert.equal(sha(await page.evaluate(()=>saveText())),preparedFixture.sha256,"dialog dismissal changed unrelated career state");
-   }
+   startCareer:async page=>Object.assign(preparedFixture,await prepareMatureCareer(page,H,root,data))
   });
  }
 }
-module.exports={fixtures,viewPreparation,assertPortraitMigration,profilePreparation,captureMatureVisualAtlases};
+module.exports={fixtures,viewPreparation,assertPortraitMigration,profilePreparation,prepareMatureCareer,captureMatureVisualAtlases};
