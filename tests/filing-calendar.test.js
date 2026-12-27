@@ -45,6 +45,9 @@ for (const off of [0, -1]) {
     assert.equal(g.run("G.cash"), .25);
     assert.equal(g.run("invite.st"), "expired");
     assert.equal(g.run("G.run"), "none");
+    const view = g.run("CD.ask='none';cdView()");
+    assert.match(view, /Filing deadline missed/);
+    assert.doesNotMatch(view, /Your decision|Sitting out the 2028 election/);
     assert.match(g.run("detailH('seat',NEXTY())"), /filing deadline has passed/i);
     g.run("G.n.q=6;G.cash=10;setRun('none');setRun('seat')");
     assert.match(g.run("msg"), /filing deadline/);
