@@ -42,3 +42,26 @@ Status: **hypotheses from reading the pipeline and issue #63 evidence; no new GP
 
 ## Not done
 No weights overwritten, nothing generated, no bulk run. 730-portrait generation stays blocked.
+
+## Experiment results (2026-12-27, PC: RTX 5070 Laptop 8 GB, ComfyUI 0.47.0, V3 adapter fe497bc5 at 0.76, SDXL base, dpmpp_2m karras, 28 steps, CFG 6.5)
+Evidence (images, graphs, scripts, results.json) is on branch `claude/portrait-e0-evidence` under `docs/research/portrait-lora-rescue-evidence/`. No training, no weights changed.
+
+**E0 (12 renders, 4 arms x 3 seeds):** A 640x800 training-style prompt; B 832x1040 same prompt; C 832x1040 detailed prompt; D = C + IP-Adapter ("style transfer", weight 1.0, unmasked, one age-60 reference).
+- Short training-style prompt: seeds give related middle-aged women (same type), with modest hair variety. Detailed prompt (C) follows the written attributes.
+- D confirms reference leakage: both seeds became the same grey-haired sitter in a dark suit and red tie, copying age, clothing and lighting and dropping the prompt's hair and blazer. Lower weights untested.
+- 832x1040 vs 640x800: no clear gain seen in this sample (looser framing only). Texture not scored at full size.
+- Timing 9-18 s per image, VRAM peak 6.5-7.4 GB incl. ~1.5 GB desktop baseline. Free physical RAM was the binding limit (two runs stopped on a 1.5 GB floor).
+
+**E0b (9 renders = 6 different sitters, 3 of them re-rendered at another age; seed 44004, 832x1040, no IP-Adapter):**
+- 6 sitters from written attributes alone look clearly different (ethnicity, hair, glasses/beard, clothing, backdrop).
+- Age drift with same seed and same description, only the age words changed: woman 28 -> 62 reads as the same sitter aged; woman 41 -> 28 close; man 34 -> 70 related but looser.
+- Remaining flaws: backdrop colour not always as written; subjects can read older than the stated age (41 reads mid-50s); rosy glossy cheeks.
+
+**Pseudo-signatures / watermark-like marks:** visible in the lower-right corner of renders B, C and D (e.g. a scrawled "RKK" and a faint handle-like line). A pixel-crop of the lower corners of 8 training paintings showed none, so this is most likely SDXL base-model prior, not the training data (not proven for all 112). Free fixes to test first: negative prompt "signature, watermark, text, artist name", or a 3% bottom/right crop at export.
+
+**Caveats:** single seed per cell, small samples, quality judged by eye by Claude from downscaled JPEGs, no automated identity/age metric yet.
+
+## Free fixes to try before any retraining
+1. Negative prompt for signature/watermark/text.
+2. Matte-skin wording ("matte skin, no oil sheen, unretouched, soft diffuse light") plus lower LoRA strength (0.76 -> 0.55-0.65), lower CFG (6.5 -> 5), a different sampler.
+3. Structured prompt generator for the 730: one attribute sheet per person (age-independent features, fixed seed), age words per stage.
