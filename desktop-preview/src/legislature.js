@@ -176,9 +176,9 @@ const LGX = (() => {
   }
 
   function legend(st, mode, b) {
-    if (b) return `<i class="lgx-sw ok"></i>Likely yea <i class="lgx-sw un"></i>Undecided <i class="lgx-sw no"></i>Likely nay`;
+    if (b) return `<i class="lgx-sw ok"></i>Likely yea <i class="lgx-sw un"></i>Undecided <i class="lgx-sw no"></i>Likely nay <i class="lgx-sw present"></i>Present`;
     if (mode === "trust") return `<i class="lgx-sw ok"></i>Trusts you <i class="lgx-sw un"></i>Neutral <i class="lgx-sw no"></i>Distrusts you`;
-    return `<i class="lgx-sw D"></i>Democrats (${st.d}) <i class="lgx-sw R"></i>Republicans (${st.M.length - st.d}) <span class="lgx-legend-note">darker = further from the center</span>`;
+    return `<i class="lgx-sw D" style="background:${chamberPartyKey('D')}"></i>Democrats (${st.d}) <i class="lgx-sw R" style="background:${chamberPartyKey('R')}"></i>Republicans (${st.M.length - st.d}) <span class="lgx-legend-note">darker = further from the center</span>`;
   }
 
   function filterSelect(st, mode) {
@@ -203,7 +203,7 @@ const LGX = (() => {
     const action = b && st.my === st.ch ? (b.st !== "committee" && typeof floorChoice === "function" ? floorChoice(b) : G.act && G.act["v" + b.id]) : undefined;
     if (b && action !== undefined) {
       const label = G.me.nm + " · Your vote: " + (action === 1 ? "yea" : action === 0 ? "nay" : "present");
-      const fill = action === 0 ? "#d68b82" : action === 2 ? "#8c9aa7" : "#86bba0";
+      const fill = action === 0 ? "#d68b82" : action === 2 ? "#d9bb81" : "#86bba0";
       html = html.replace(/<g class="seat[^"]*\bme\b[^"]*"[^>]*>[\s\S]*?<\/g>/, m => m
         .replace(/aria-label="[^"]*"/, 'aria-label="' + E(label) + '"')
         .replace(/<title>[^<]*<\/title>/, '<title>' + E(label) + '</title>')
@@ -543,7 +543,7 @@ const LGX = (() => {
       <header class="lgx-panel-head"><h2>${p.committee ? "Committee count" : "Floor count"}</h2><span class="lgx-stage s-${E(b.st)}">${E(stageName(b))}</span></header>
       <h3 class="lgx-div-title">${E(b.t)}</h3>
       <p class="lgx-sub">${E(sponsor(b))}${b.cm ? " · " + E(cmLabel(b)) : ""} · ${E(p.group)}</p>
-      <div class="lgx-b-whip" role="img" aria-label="${likelyY} likely yea, ${p.u} undecided, ${likelyN} likely nay${p.present ? ", 1 present" : ""} of ${p.tot} seats">${likelyY ? `<span class="y" style="width:${yp}%"></span>` : ""}${p.u ? `<span class="u" style="width:${up}%"></span>` : ""}${likelyN ? `<span class="n" style="width:${np}%"></span>` : ""}${p.present ? `<span style="width:${100 / total}%;background:#c3b69e"></span>` : ""}</div>
+      <div class="lgx-b-whip" role="img" aria-label="${likelyY} likely yea, ${p.u} undecided, ${likelyN} likely nay${p.present ? ", 1 present" : ""} of ${p.tot} seats">${likelyY ? `<span class="y" style="width:${yp}%"></span>` : ""}${p.u ? `<span class="u" style="width:${up}%"></span>` : ""}${likelyN ? `<span class="n" style="width:${np}%"></span>` : ""}${p.present ? `<span style="width:${100 / total}%;background:#d9bb81"></span>` : ""}</div>
       <dl class="lgx-b-counts"><div><dt>Likely yea</dt><dd>${likelyY}</dd></div><div><dt>Undecided</dt><dd>${p.u}</dd></div><div><dt>Likely nay</dt><dd>${likelyN}</dd></div><div><dt>Needed</dt><dd>${p.need}</dd></div></dl>
       ${p.present ? '<p class="lgx-note">Your vote is Present.</p>' : ""}
       <p class="lgx-b-verdict ${short <= 0 ? "ok" : "warn"}">${short <= 0 ? `${p.cloture ? "Projected to clear cloture" : "Projected to pass"} with ${p.y - p.need} to spare.` : `Short by ${short} vote${short === 1 ? "" : "s"}.`} <small>${rule} The forecast counts ${p.leanY} undecided leaning Yea.</small></p>

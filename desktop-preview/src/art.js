@@ -152,6 +152,14 @@ function hemiDeco(cx,cy,RO,radii,gap,W,H){
  +'<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="url(#hmSpot)"/></g>'}
 
 // ---- Chamber hemicycle: every seat is a politician, selectable. mode: party | vote | trust
+// The same end points drive the seat fill and both party keys.
+function chamberPartyInk(p,ideology){
+ const wing=cl(Math.abs(ideology),0,1);
+ return p==="D" ? "hsl(214 68% "+(74-25*wing)+"%)" : "hsl(5 68% "+(75-23*wing)+"%)";
+}
+function chamberPartyKey(p){
+ return "linear-gradient(90deg,"+chamberPartyInk(p,0)+","+chamberPartyInk(p,1)+")";
+}
 function hemi(ch,o={}){
  const M=members(ch).slice().sort((a,b)=>a.ideo-b.ideo||a.id-b.id),N=M.length;if(!N)return "";
  const R=cl(Math.round(Math.sqrt(N/2.3)),2,9),W=720,H=392,cx=360,cy=366,RO=292,radii=Array.from({length:R},(_,i)=>RO*(.42+.58*i/(R-1))),total=radii.reduce((a,b)=>a+b,0);
@@ -161,7 +169,7 @@ function hemi(ch,o={}){
  // The same bill version is projected for every seat in this synchronous draw.
  // Build it once; a new draw always recomputes it from the current state.
  const gap=RO*.58/(R-1),sz=cl(Math.min(gap*.46,Math.PI*RO/N*1.18),2.4,13),projected=o.bill?bv(o.bill,o.bill.ver[ch]||o.bill.p):null,vf=projected?(m=>V(m,projected)):null;
- const state=m=>{if(vf){const v=vf(m);return v>.12?["#86bba0","Likely yea"]:v<-.12?["#d68b82","Likely nay"]:["#8c9aa7","Undecided"]}if(o.mode==="trust"){const r=m.rel||0;return r>=15?["#86bba0","Trusts you"]:r<=-15?["#d68b82","Distrusts you"]:["#8c9aa7","Neutral"]}const l=cl(Math.abs(m.ideo),0,1);return [m.p==="D"?'hsl(210 38% '+(68-l*23)+'%)':'hsl(9 42% '+(68-l*23)+'%)',m.p==="D"?"Democrat":"Republican"]};
+ const state=m=>{if(vf){const v=vf(m);return v>=.12?["#86bba0","Likely yea"]:v<=-.12?["#d68b82","Likely nay"]:["#8c9aa7","Undecided"]}if(o.mode==="trust"){const r=m.rel||0;return r>=15?["#86bba0","Trusts you"]:r<=-15?["#d68b82","Distrusts you"]:["#8c9aa7","Neutral"]}return [chamberPartyInk(m.p,m.ideo),m.p==="D"?"Democrat":"Republican"]};
  const marks=M.map((m,i)=>{const s=seats[i],sel=PRO===m.id,[color,meaning]=state(m),label=esc(m.nm+" · "+meaning+" · "+FNAME(m.fac)+(m.st?" · "+m.st:"")),a=90-s.a*180/Math.PI;
  return '<g class="seat'+(sel?" sel":"")+(m.P?" me":"")+'" role="button" data-seat-person="'+m.id+'" aria-label="'+label+'" aria-pressed="'+sel+'" onclick="openPro('+m.id+')" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openPro('+m.id+')}" transform="translate('+s.x.toFixed(2)+' '+s.y.toFixed(2)+') rotate('+a.toFixed(2)+')"><title>'+label+'</title><rect class="seat-hit" x="'+(-sz*1.05)+'" y="'+(-sz*1.05)+'" width="'+(sz*2.1)+'" height="'+(sz*2.1)+'" fill="transparent"/><rect class="seat-tile" x="'+(-sz*.84)+'" y="'+(-sz*.66)+'" width="'+(sz*1.68)+'" height="'+(sz*1.32)+'" rx="'+(sz*.25)+'" fill="'+color+'"/><path class="seat-edge" d="M'+(-sz*.57)+' '+(sz*.37)+' H'+(sz*.57)+'"/>'+(sel||m.P?'<rect class="seat-ring" x="'+(-sz-1)+'" y="'+(-sz*.85-1)+'" width="'+(2*sz+2)+'" height="'+(1.7*sz+2)+'" rx="3"/>':"")+(m.P?'<path class="seat-player" d="M0 -3 L3 0 L0 3 L-3 0 Z"/>':"")+'</g>'}).join("");
  const dense=N>=200;
