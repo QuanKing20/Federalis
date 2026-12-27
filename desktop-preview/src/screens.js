@@ -114,7 +114,7 @@ function bCard(b){const ch=b.ch,pl=pch(),mine=b.sp.id==0&&!b.req,C=b.cm&&G.cm[ch
  const open=G.foc==b.id||(mine&&G.foc==null&&false),att=mine?Math.round((b.att||0)*100):null;
  return`<div class="bc p${b.sp.p}"><div class="row"><span class="pf" style="gap:10px">${portrait(who(b.sp.id)||G.me,34)}<b>${esc(b.t)}</b></span><small>${b.lvl=="F"?"federal":"state"} · ${b.sp.id==0?"yours":esc(nmOf(b.sp.id)+" ("+b.sp.p+")")}${b.req?" · executive request":""}${b.cm?" · "+esc(cmName(b.cm)):""}${b.carry?" · carried by "+esc(nmOf(b.carry)):""}</small></div>
 ${stages(b)}<small class="m">${b.p.map(p=>D(p,h0(),b.lvl=="F")).join("; ")}.</small><p class="st">${esc(statusOf(b))}${mine&&(b.st=="committee"||b.st=="calendar")?` <span class="mo ${att>=55?"hi":att>=30?"mid":"lo"}" title="Momentum fades each quarter unless you work the bill.">momentum ${att>=55?"strong":att>=30?"fair":"fading"}</span>`:""}</p>
-${mine||b.req?pathH(b):""}${b.st=="exec"&&G.off==(b.lvl=="F"?2:1)?deskH(b):""}<div>${B.join(" ")}</div>${mine&&(b.st=="committee"||b.st=="calendar")?`<button class="${open?"":"s"}" onclick="focusBill(${b.id})">${open?"Close campaign":"Run the campaign"}</button>${open?campaign(b):""}`:""}${histH(b)}</div>`}
+${mine||b.req?pathH(b):""}${b.st=="exec"&&G.off==(b.lvl=="F"?2:1)?deskH(b):""}<div>${B.join(" ")}</div>${mine&&(b.st=="committee"||b.st=="calendar")?`<button class="${open?"":"s"}" onclick="focusBill(${b.id})">${open?"Close campaign":"Run the campaign"}</button>${open?`<div class="bill-workspace">${campaign(b)}</div>`:""}`:""}${histH(b)}</div>`}
 function personalRecordH(m){
  const d=recentBreach(m);
  if(!d)return "";
@@ -123,7 +123,7 @@ function personalRecordH(m){
 }
 function convoH(){const cv=G.cv;if(!cv)return"";const m=who(cv.mid),b=G.bills.find(x=>x.id==cv.bid);if(!m||!b)return"";
  const P=b.ver[b.ch]||b.p,v=V(m,bv(b,P)),lean=v>.3?"leaning yes":v>-.1?"undecided":v>-.6?"leaning no":"firmly opposed",pct=cl((v+1.2)/2.4,0,1)*100,
- bub=l=>{const me=l.startsWith("You: "),npc=l.startsWith(m.nm+": "),t=me?l.slice(5):npc?l.slice(m.nm.length+2):l;return me||npc?`<div class="bub ${me?"me":""}"><span class="who">${esc(me?G.me.nm:m.nm)}</span>${esc(t)}</div>`:`<p class="m meeting-note">${esc(t)}</p>`};
+ bub=l=>{const me=l.startsWith("You: "),npc=l.startsWith(m.nm+": "),t=me?l.slice(5):npc?l.slice(m.nm.length+2):l;return me||npc?`<div class="bub ${me?"me":""}">${me?portrait(G.me,38):""}<span class="who">${esc(me?G.me.nm:m.nm)}</span><span>${esc(t)}</span></div>`:`<p class="m meeting-note">${esc(t)}</p>`};
  const goal=m.obj&&m.obj.t?esc(m.obj.t.replace(/^(wants to|hopes to|is determined to)\s+/,"")):"";
  return`<section class="c cvx meeting-room" aria-label="Legislative negotiation">${scenePaintH("legislative-office","meeting-stage")}<header class="meeting-heading"><div><small class="command-kicker">Private legislative meeting · ${esc(dt())}</small><h2>${esc(b.t)}</h2></div><button class="s" onclick="cvAct('leave')">End meeting</button></header>
  <div class="meeting-grid"><aside class="meeting-person"><div class="meeting-portrait">${portrait(m,190,"priority")}</div><h3>${esc(m.nm)}</h3><p class="meeting-role">${PB(m.p)} ${esc(m.job)} · ${esc(FNAME(m.fac))}</p><div class="meeting-fact"><small>Relationship</small><b>${esc(relLbl(m))}</b></div>${personalRecordH(m)}${goal?`<div class="meeting-fact"><small>Political goal</small><span>${goal}</span></div>`:""}
@@ -547,6 +547,7 @@ function citizenBriefH(){
  const toElections=!tasks.some(x=>/tab='Elections'/.test(x.action)||/jumpCamp/.test(x.action));
  const rows=tasks.map((task,i)=>`<div class="office-task"><button type="button" class="${i?"s":"office-career-action"}" onclick="${task.action}" ${task.disabled?'disabled title="No schedule slots remain this quarter."':""} aria-describedby="office-task-${i}">${esc(task.label)}</button><p id="office-task-${i}">${esc(task.detail)}${task.disabled?" No schedule slots remain this quarter.":""}</p></div>`).join("");
  return`<section class="c office-path"><header class="office-sec-head"><div><small class="command-kicker">Career briefing</small><h2>Your path to the ballot</h2><p class="office-path-sub">${esc(sn(G.home))} · ${esc(officeFor("seat").t)}</p></div></header>
+  ${!active&&a.ok&&filingOpen()&&!ba.ok&&ba.b.sig?`<div class="petition-progress"><progress aria-label="Valid petition signatures" max="${ba.b.sig}" value="${ba.have}"></progress><span>${Math.max(0,ba.b.sig-ba.have)} more valid signatures to qualify · ${G.cap} schedule slots left</span></div>`:""}
   <div class="office-path-tasks">${rows}</div>
   ${toElections?`<button class="s" onclick="tab='Elections';render()">Open the Elections tab</button>`:""}
   <details class="office-path-steps"><summary>Steps to the ballot</summary>${citSteps()}</details>

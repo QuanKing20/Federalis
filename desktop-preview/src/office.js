@@ -200,12 +200,12 @@ function grpVote(M,b,yes){const me=M.find(m=>m.P);if(!me||me.v>1)return;const x=
 // ---- conversations: a politician explains where they stand and what it would take
 const termV=(m,bb,key)=>{const o=[];V(m,bb,o);return o.filter(p=>p[0]==key).reduce((a,p)=>a+p[1],0)};
 // A committee chair who has not scheduled the bill must also pass the chair's own test (chairOK) on the amended text, or "I could vote yes" would promise a hearing the chair still refuses.
-// A chair must be prepared to schedule the amended bill as well as support it.
 function amendmentSpeech(a){
  const strike=/^“(.+)” is struck from the bill[.]?$/.exec(a.d);
  if(strike)return "Remove the provision to "+strike[1].replace(/^./,c=>c.toLowerCase()).replace(/[.]+$/,"")+".";
  return a.d.replace(/“/g,"‘").replace(/”/g,"’");
 }
+// A chair must be prepared to schedule the amended bill as well as support it.
 function acceptsAmendment(m,b,Q,v){
  if(!(v>.05 || (v>-.1 && m.rel>25)))return false;
  const chair=b.st==="committee"&&!b.hd&&!b.hn&&cmte(b.ch,b.cm)?.chair===m.id;
@@ -634,7 +634,7 @@ const qlab=q=>"Q"+(((q%4)+4)%4+1)+" "+(2027+Math.floor(q/4));
 // a memorable moment: a full-screen dossier card for the achievements that matter (laws, leadership, saved jobs), with the concrete consequences
 function moment(k,kicker,title,lines){G.mm=G.mm||[];if(G.mm.some(x=>x.k==k))return;G.mm.push({k,kicker,title,lines:lines.filter(Boolean),q:dt()})}
 function mmNext(){if(G.mm&&G.mm.length)G.mm.shift();render()}
-function momentH(){const m=G&&G.mm&&G.mm[0];if(!m)return"";return`<div class="mm" data-mood="${/^veto/.test(String(m.k))?"veto":/^law/.test(String(m.k))?"law":/^office/.test(String(m.k))?"office":/^lose/.test(String(m.k))?"lose":/^removed/.test(String(m.k))?"removed":"plain"}" role="dialog" aria-label="${esc(m.kicker)}"><div class="mmc">${momentScene(m)}<small class="kick">${esc(m.kicker)} · ${esc(m.q)}</small><h2>${esc(m.title)}</h2>${m.lines.map(l=>typeof l==="string"?`<p>${esc(l)}</p>`:`<p><b>${esc(l[0])}</b> ${esc(l[1])}</p>`).join("")}<button class="big" onclick="mmNext()">${G.mm.length>1?`Continue (${G.mm.length-1} more)`:"Continue"}</button></div></div>`}
+function momentH(){const m=G&&G.mm&&G.mm[0];if(!m)return"";return`<div class="mm" data-mood="${/^veto/.test(String(m.k))?"veto":/^law/.test(String(m.k))?"law":/^office/.test(String(m.k))?"office":/^lose/.test(String(m.k))?"lose":/^removed/.test(String(m.k))?"removed":"plain"}" role="dialog" aria-label="${esc(m.kicker)}"><div class="mmc">${momentScene(m)}${/^office/.test(m.k)?`<div class="mandate">${portrait(G.me,60)}<span>${esc(G.me.nm)}<small>${esc(sn(G.home))} · ${esc(m.q)}</small></span></div>`:""}<small class="kick">${esc(m.kicker)} · ${esc(m.q)}</small><h2>${esc(m.title)}</h2>${m.lines.map(l=>typeof l==="string"?`<p>${esc(l)}</p>`:`<p><b>${esc(l[0])}</b> ${esc(l[1])}</p>`).join("")}<button class="big" onclick="mmNext()">${G.mm.length>1?`Continue (${G.mm.length-1} more)`:"Continue"}</button></div></div>`}
 function milestone(k,t){if(G.ms.some(x=>x.k==k))return;G.ms.push({k,q:dt(),t});alog("people",t+".",{w:2,ids:[0]});news(t,"A career milestone, recorded in your history and on the record your rivals will run against.");digest(t)}
 // History uses dt() labels. Keep the old bill-date fallback for undated saves.
 function pledgeEventInWindow(d,e){

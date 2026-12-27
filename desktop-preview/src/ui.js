@@ -223,16 +223,25 @@ function presentMeeting(){
  const room=document.querySelector("#main-content .meeting-room");
  if(!room || !G?.cv){
   if(meetingOrigin){
-   const {screen,action,offset}=meetingOrigin;
+   const {screen,action,label,offset}=meetingOrigin;
    meetingOrigin=null;
-   if(tab===screen&&!MN.on&&!document.querySelector(MODAL)){
+   const view=document.getElementById("main-content");
+   // The chamber board reparents the bill controls on the next frame.
+   // Wait for the move; stop if the player has already taken another action.
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(!view?.isConnected || tab!==screen || MN.on || G?.cv || document.querySelector(MODAL))return;
+    if(document.activeElement!==document.body && document.activeElement!==view)return;
+    const matches=Array.from(view.querySelectorAll("button[onclick]"))
+      .filter(button=>button.getAttribute("onclick")===action);
+    const origin=matches.find(button=>button.textContent===label)||matches[0];
     const main=appMain();
     if(main)main.scrollTop=offset;
-    const origin=Array.from(document.querySelectorAll("#main-content button[onclick]"))
-     .find(button=>button.getAttribute("onclick")===action);
-    const target=origin||document.querySelector("#main-content");
-    target?.focus({preventScroll:true});
-   }
+    (origin||view).focus({preventScroll:true});
+    if(origin){
+     const bounds=origin.getBoundingClientRect();
+     if(bounds.top<64||bounds.bottom>innerHeight-64)origin.scrollIntoView({block:"center"});
+    }
+   }));
   }
   return;
  }
@@ -257,7 +266,7 @@ function render(){
   const previous=document.getElementById("bill-meeting");
   if(previous){previous.close();previous.remove()}
   if(typeof G!=="undefined"&&G?.cv&&!meetingOrigin&&typeof appMain==="function"){
-   meetingOrigin={screen:tab,offset:appMain()?.scrollTop||0,action:document.activeElement?.getAttribute?.("onclick")};
+   meetingOrigin={screen:tab,offset:appMain()?.scrollTop||0,label:document.activeElement?.textContent,action:document.activeElement?.getAttribute?.("onclick")};
   }
  }
  const s=snap(),focused=s&&document.activeElement;

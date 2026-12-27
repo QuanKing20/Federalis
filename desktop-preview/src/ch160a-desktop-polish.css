@@ -414,3 +414,27 @@ html[data-graphics-sprint="1"] main.view[data-screen="Office"] .dk-id[data-offic
 .dk-brief, .dk-file, .rk-hq, .cp-road, .rk-file { scroll-margin-top: 92px; }
 .r80-jump { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
 .r80-jump button { font-size: 12px; padding: 4px 8px; }
+
+.lgx .campaign-floor { margin-block: 12px; }
+.lgx .campaign-floor .lgx-cards { display: block; }
+.lgx .campaign-floor .lgx-bill-card.focused { width: 100%; }
+.campaign-floor .bill-workspace {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit,minmax(min(385px,100%),1fr));
+  align-items: start;
+  margin-top: 16px;
+}
+.campaign-floor .bill-workspace > * { min-width: 0; margin: 0; }
+.campaign-floor .bill-workspace > :first-child,
+.campaign-floor .bill-workspace > :last-child { grid-column: 1 / -1; }
+.campaign-floor .bill-workspace > .n { padding: 14px; background: #122232; border: 1px solid #374957; border-radius: 5px; }
+#bill-meeting .meeting-dialogue .bub.me { display: grid; grid-template-columns: 38px 1fr; column-gap: 10px; }
+#bill-meeting .meeting-dialogue .bub.me .pt { width: 38px; height: 48px; object-fit: cover; grid-row: span 2; }
+
+.petition-progress, .mandate { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
+.petition-progress progress { flex: 1 1 140px; accent-color: #79c9aa; }
+.petition-progress span { color: #e2cfad; font-size: 14px; }
+.mandate { justify-content: center; font: 20px/1.25 var(--serif); color: #f1daaa; }
+.mandate small { display: block; font: 13px/1.5 var(--sans); color: #ccc; }
+html body .mm[data-mood] .mmc { max-height: 90dvh; overflow-y: auto; }

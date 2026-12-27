@@ -42,6 +42,12 @@
     }
     const anchor = P.mast || null;
     if (anchor) anchor.after(board); else root.prepend(board);
+    // Give an open bill campaign the full chamber width, including its
+    // amendment comparisons, co-sponsors and swing-vote conversations.
+    if (P.own?.querySelector(".lgx-bill-card.focused")) {
+      P.own.classList.add("campaign-floor");
+      board.before(P.own);
+    }
     // below the board: committees, then leaders/caucus/record, then routine business; unrecognised content stays after them
     board.after(...[P.comm, low, P.rout].filter(Boolean));
     // wrappers emptied by the move are hidden (kept in the DOM so nothing is dropped)

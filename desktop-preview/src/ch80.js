@@ -19,7 +19,11 @@
   const el = (t, c) => { const n = document.createElement(t); if (c) n.className = c; return n; };
   const real = e => e && e.t;
   const lastQ = m => (m.mem || []).filter(real).reduce((a, e) => Math.max(a, e.q == null ? -1 : e.q), -1);
-  const history = m => (m.mem || []).filter(real).length;
+  function history(m) {
+    let total = 0;
+    for (const event of m.mem || []) if (real(event)) total++;
+    return total;
+  }
   function leadIds(ch) {
     const ld = G.ld[ch] || {}, cats = G.cm[ch] || [];
     return { lead: ld.lead, min: ld.min, chairs: cats.map(c => [c.chair, c.nm]) };
@@ -174,12 +178,12 @@
       ro ? ro.t : (seats.get(m.id)||[]).join(", "), facName(m), m.rv ? "Rival" : personTrust(m), m.rel || 0
     ].join(" · ")) + '"' : "";
     return `<li><button type="button" class="r80-row${sel === m.id ? " on" : ""}${ro ? " r80-lead-" + ro.k : ""}" data-r80-row="${m.id}" data-person="${m.id}" data-party="${p}" data-trust="${m.rv ? "rival" : personTrust(m)}" aria-pressed="${sel === m.id}" tabindex="${i === 0 ? 0 : -1}"${lazy}>` +
-      (deferDetails ? `<span class="r80-who"><b>${safe(m.nm)}</b></span>` : rowContent(m,ch,ro)) + "</button></li>";
+      (deferDetails ? `<span class="r80-who"><b>${safe(m.nm)}</b></span>` : rowContent(m,ch,ro,seats)) + "</button></li>";
   }
-  function rowContent(m,ch,ro=roleOf(m,ch)) {
+  function rowContent(m,ch,ro=roleOf(m,ch),seats) {
     const name = `<span class="r80-who"><b>${safe(m.nm)}</b><small>${safe(m.job || "Public life")} · ${Number(m.yrs || 0)} yr${(m.yrs || 0) == 1 ? "" : "s"}</small></span>`;
     const p = party(m);
-    const st = seatsOf(m,ch);
+    const st = seats ? seats.get(m.id) || [] : seatsOf(m,ch);
     return face(m,40) + name +
       `<span class="r80-party" data-party="${p}"><i>${p}</i>${partyWord(p)}</span>` +
       `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}">${safe(ro.t)}</em>` : `<span class="r80-dim">${st.length ? st.length + " committee" + (st.length === 1 ? "" : "s") : "No committee seat"}</span>`}</span>` +
@@ -378,7 +382,7 @@
      at once and append the rest over the next frames, so the click paints before the whole list is
      built. A fresh mount still renders in one pass (the off-screen skip in ch80.css handles it). */
   const NEXT_ROWS = 435;
-  function detailObserver(rows, list, ch) {
+  function detailObserver(rows, list, ch, seats) {
     if (list.length < 32 || typeof IntersectionObserver !== "function") return null;
     const people = new Map(list.map(m => [String(m.id),m]));
     // Preserve every name and accessible description in the list. Materialize
@@ -390,7 +394,7 @@
       observer.unobserve(row.parentElement);
       row.removeAttribute("data-r80-lazy");
       row.removeAttribute("aria-label");
-      row.innerHTML = rowContent(m,ch);
+      row.innerHTML = rowContent(m,ch,roleOf(m,ch),seats);
     };
     const observer = new IntersectionObserver(entries => {
       for (const e of entries) if (e.isIntersecting) reveal(e.target.firstElementChild);
@@ -450,7 +454,7 @@
     stopFill(); const tok = fillSeq;
     ws._finishRows = null;
     if (ws._details) ws._details.dispose();
-    ws._details = detailObserver(rows,d.L,d.ch);
+    ws._details = detailObserver(rows,d.L,d.ch,d.seats);
     const observer = ws._details && ws._details.observer;
     const observeDetails = () => {
       if (observer) for (const slot of rows.querySelectorAll("[data-r80-lazy]")) observer.observe(slot.parentElement);
