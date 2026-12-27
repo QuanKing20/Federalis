@@ -39,7 +39,7 @@ test("pinned people keep their face for life and released faces wait out the coo
       if (s.pin[id] && seen[id] && seen[id] !== f) viol.push("pinned face changed " + id);
       seen[id] = f;
       const h = holders[f];
-      if (h && h.id !== id && s.q - h.q < (h.met ? 60 : 8)) viol.push(`face ${f} ${h.id}->${id} after ${s.q - h.q}q (met ${h.met}) q${s.q} rel ${JSON.stringify(J(run,"G.cast.rel[\""+f+"\"]"))} old ${JSON.stringify(J(run,"[G.cast.old[\""+h.id+"\"],G.cast.old[\""+id+"\"]]"))}`);
+      if (h && h.id !== id && s.q - h.q < 60) viol.push(`face ${f} ${h.id}->${id} after ${s.q - h.q}q (met ${h.met}) q${s.q} rel ${JSON.stringify(J(run,"G.cast.rel[\""+f+"\"]"))} old ${JSON.stringify(J(run,"[G.cast.old[\""+h.id+"\"],G.cast.old[\""+id+"\"]]"))}`);
     }
     const now = new Set(Object.values(s.f));
     for (const [id, f] of Object.entries(s.f)) holders[f] = { id, q: s.q, met: !!s.met[id] };
@@ -125,4 +125,30 @@ test("a large nameplate draws the outline of the state its member represents; a 
   assert.ok(!r.s.includes("<svg"));
   const vb = r.a.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
   assert.ok(vb.every(Number.isFinite) && vb[2] > 10 && vb[3] > 10, "a real frame: " + vb);
+});
+test("a face the player could have seen stays with its person: no changes and no reuse inside 15 years, seat-only colleagues included", () => {
+  for (const [st, seed, keep] of [["OH", 2, 0], ["TX", 7, 0], ["OH", 7, 1], ["CA", 5, 2]]) { // out of office after the first term, kept in the state House, kept in the U.S. House
+    const run = game(seed, 0, FLAGS, st), first = {}, last = {}, bad = [];
+    let missing = 0, promoted = 0; const seatOnly = new Set();
+    run(`globalThis.__me=G.leg.find(m=>m.P)`);
+    if (keep === 2) run(`G.USH[0]=__me;G.off=4;pid75Sync("t")`);
+    for (let i = 0; i <= 56; i++) {
+      if (i) {
+        if (keep === 1) run(`if(!G.leg.includes(__me)){const i=G.leg.findIndex(m=>!m.P);retire(G.leg[i],"left");G.leg[i]=__me}G.off=0`);
+        if (keep === 2) run(`if(!G.USH.includes(__me))G.USH[0]=__me;G.off=4`);
+        run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){}");
+      }
+      const s = J(run, `({q:G.n.q,f:G.cast.f,K:[...castKnown()]})`);
+      for (const [id, tier] of s.K) if (tier === "fill") { if (s.f[id]) seatOnly.add(id); } else { if (!s.f[id]) missing++; if (tier === "pin" && seatOnly.delete(id)) promoted++; }
+      for (const [id, f] of Object.entries(s.f)) {
+        if (first[id] && first[id] !== f) bad.push(`${st} q${s.q}: person ${id} went from ${first[id]} to ${f}`);
+        first[id] = f;
+        if (last[f] && last[f][0] !== id && s.q - last[f][1] < 60) bad.push(`${st} q${s.q}: ${f} moved from ${last[f][0]} to ${id} after ${s.q - last[f][1]} quarters`);
+        last[f] = [id, s.q];
+      }
+    }
+    assert.deepEqual(bad, []);
+    assert.equal(missing, 0, "everyone the player deals with still has a painting");
+    assert.ok(promoted > 0, st + ": the run includes a seat-only colleague who became important");
+  }
 });

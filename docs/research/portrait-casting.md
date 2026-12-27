@@ -13,9 +13,9 @@ Not a real-world institution, so no external sources apply; this note records th
 | 257 / 259 | Wrong. My first harness passed the launcher's switches (`ch57cat=1`) after the scripts had loaded, so the twelve `ch57cat` identities were never added (185 + 36 + 36 = 257). `tests/lib/desktop-runtime.js` now takes the query before loading, and `tests/casting.test.js` asserts the pool is exactly the 269 on disk, `cast301` to `cast312` included. The 259 in the first report was not reproduced. |
 
 ## Rules (`src/casting.js`, tests in `tests/casting.test.js`)
-1. **Who is cast** (`castKnown`): *pinned* people (leaders, governor, President, justices, agency heads, rivals, betrayers, anyone with |standing| 40 or more, mentor, nominees) keep a face for life, including after they leave office. *Dealt with* people (committee chairs of the player's chamber, anyone with a memory in the last 16 quarters, campaign field, open story cast) hold a face while active. *Likely next* people get a face from spare capacity, in this fixed order: the player's home-state delegation, members of the player's own committees, campaign hopefuls, then the player's party caucus in a big chamber (everyone in a chamber of 160 seats or fewer). Only while the player holds office, and only while at least 40 faces remain castable, so every new meaningful encounter still gets a painting. Routine roll-call votes and notes do not count as dealings (a favor, slight, betrayal, agreement or any strong memory does).
+1. **Who is cast** (`castKnown`): *pinned* people (leaders, governor, President, justices, agency heads, rivals, betrayers, anyone with |standing| 40 or more, mentor, nominees) keep a face for life, including after they leave office. *Dealt with* people (committee chairs of the player's chamber, anyone with a memory in the last 16 quarters, campaign field, open story cast) hold a face while active. *Likely next* people get a face from spare capacity, in this fixed order: the player's home-state delegation, members of the player's own committees, campaign hopefuls, then the player's party caucus in a big chamber (everyone in a chamber of 160 seats or fewer). Only while the player holds office, and only while at least 150 faces remain castable, so every new meaningful encounter still gets a painting. Routine roll-call votes and notes do not count as dealings (a favor, slight, betrayal, agreement or any strong memory does).
 2. **Everyone else** shows a directory nameplate (initials, party colour, seat). Nothing is drawn at random and nothing is allocated while rendering.
-3. **Release and recycling.** A non-pinned face returns to the pool after 16 quarters out of the story (4 for seated-only people). A face a dealt-with person held can go to someone new only after **60 quarters (15 years)** and only at a different age stage (a same-stage reuse is penalised by 12 cost points). Seated-only faces wait 8 quarters (the player never dealt with them). A returning person is offered their own old face first.
+3. **Release and recycling.** A face, once shown, belongs to that person. It is kept while they hold any seat, then until they have been out of the story for 16 quarters (4 if the player never dealt with them). After that nobody else may have it for **60 quarters (15 years)**, and then preferably at a different age stage (a same-stage reuse costs 12 points). A returning person gets their own old face back. *Corrected 2026-12-27:* seat-only faces used to be reusable after 8 quarters, although the player could already have seen them; a colleague promoted later could then get a second face, and 604 faces moved to someone else inside 15 years across 16 test careers of 48 quarters. Now both counts are zero.
 4. **No twins.** A known person never receives a face another person holds.
 5. **Deterministic.** No `rnd()`, no people created; choices use `pfCost` plus a hash of the id. Same seed gives identical `G.cast`; a saved game reloads the same faces (tests).
 6. **Older careers are not re-cast.** Casting begins only with a brand-new career. A save from an older build (or any career that already has faces) is marked `G.cast={off:1}` and keeps the old allocation exactly: no face it shows ever changes, nothing becomes a nameplate. `tests/casting.test.js` loads two real careers recorded from the build before casting (`tests/fixtures/casting/`, Ohio 40 quarters and Texas 80) and checks every one of their 1,300 to 2,000 people shows the same painting at load and after three more years. Re-casting an older career would be an explicit opt-in later; it is not done here.
@@ -43,12 +43,26 @@ A dealing (`remember()`) casts the person at once, so the painting shows on the 
 Redesigned 2026-12-27 after the owner's first look. The plate shows the outline of the state the person represents, their initials, party, chamber and seat, with a thin party-colored edge. From 40 px up the outline comes from the game's own `MAPD` (US Census cartographic boundaries via us-atlas, see `src/mapdata.js`), framed to its own bounding box; below that only initials and a party ring. It is drawn with CSS and SVG: no image, no allocation while rendering.
 
 ## Look-alikes
-Two different paintings can still read as the same person (several dark-haired women with glasses in one leadership row). `castPick` now also counts the general appearance (`castType`: presentation, hair color, glasses, beard) of everyone already cast and prefers the least used, up to a 12-point penalty; presentation and skin tone still have to be compatible. At the start of a career (Ohio, Texas, California, Georgia; two seeds each) the largest look-alike group among about 31-34 important people fell from 6-11 to 3-4. Only new castings are affected; a face already given never changes.
+Two different paintings can still read as the same person. `castPick` counts the general appearance (`castType`: presentation, hair color, glasses, beard) of everyone already cast and prefers the least used; presentation and skin tone must still be compatible. An important holder counts fully, a seat-only holder one fifth.
+
+Largest group sharing one general appearance among important people, mean (maximum) of 16 careers (OH, TX, CA, GA, NY, FL, PA, WI; seeds 2 and 7; player kept in the state House):
+
+| Quarter | 194b11f2 | Now |
+|---|---|---|
+| 0 | 3.8 (4) | 3.8 (4) |
+| 12 | 5.6 (10) | 5.0 (7) |
+| 24 | 6.1 (8) | 5.5 (7) |
+| 36 | 7.1 (11) | 5.6 (7) |
+| 48 | 7.3 (11) | 6.3 (8) |
+
+It still rises. Pushing it lower would mean changing faces already given, which is not allowed, and the library itself is uneven: 77 of its 269 identities are dark-haired women without glasses.
 
 ## Also fixed
 `ch80.css` hid every image in the People header, including the leader portraits in the strip (six empty circles in the base build too); it now hides only the scene paint.
 
 ## Known limits
+- Fewer seat-only colleagues are painted (about 117 people at the start instead of 144, and 109 instead of 184 after 12 years); the rest show nameplates. This is the price of never moving a face early. Everyone dealt with is painted.
+- After the 15 years a face may be recast, as the owner approved. If its first holder returns to prominence later than that they get a new one: 4 people in four 40-year test careers; the two traced had been gone 23 and 35 years.
 - A very long career pins every leader forever; at about 200 pinned people the pool would run short and the nameplate takes over for the least important. Watch `pinned` in `pid75Stats()`.
 - A chamber larger than 160 seats (the U.S. House, New Hampshire) shows nameplates for members the player has not dealt with. That is the intended directory look.
 - Older careers keep the old allocation (shared faces included) by design; casting applies to new careers.
