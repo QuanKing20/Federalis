@@ -198,7 +198,11 @@ function grpAns(it,a){if(!it.bill)return;const L=G.gans=G.gans||[];L.push({b:it.
 function grpFollow(me,b){const L=G.gans;if(!L||!L.length||me.v>1)return;const y=me.v===1;
  for(const e of L.filter(z=>z.b==b.id)){const w=y==(e.side>0),gr=G.grp[e.g];if(!gr)continue;
   const d=e.a=="hear"?(w?2:-1):(w?1:-3);gr.rel=cl(gr.rel+d,-100,100);
-  digest(`The ${GNAME(e.g)} noted that you voted ${y?"for":"against"} “${b.t}” after you ${e.a=="hear"?"heard them out":"did not engage"}${w?", as they asked":", against their position"}.`)}
+  {const G0=GNAME(e.g),v=y?"for":"against",hr=e.a=="hear",V=Math.floor(hn(b.id*3+e.g.length,G.n.q)*3);
+   digest((w?(hr?[`The ${G0} noted that you voted ${v} “${b.t}” after you heard them out, as they asked.`,`You heard out the ${G0} and then voted ${v} “${b.t}”. They count it in your favor.`,`The ${G0} got its hearing and its vote on “${b.t}”.`]
+            :[`The ${G0} did not hear from you, but you voted ${v} “${b.t}” the way they wanted. It softens the snub.`,`You never answered the ${G0}, yet your vote ${v} “${b.t}” went their way.`,`The ${G0} noted a vote ${v} “${b.t}” in their favor, though you had not engaged.`])
+         :(hr?[`The ${G0} heard you out and then watched you vote ${v} “${b.t}”, against their position. They will remember it.`,`You promised the ${G0} nothing, but your vote ${v} “${b.t}” went against them after you listened.`,`The ${G0} heard you out, and you voted ${v} “${b.t}” anyway.`]
+            :[`The ${G0} did not hear from you, and you voted ${v} “${b.t}” against their position. They noticed both.`,`You ignored the ${G0} and then voted ${v} “${b.t}” against them.`,`The ${G0} got no answer from you, and then a vote against them on “${b.t}”.`]))[V])}}
  G.gans=L.filter(z=>z.b!=b.id)}
 function grpVote(M,b,yes){const me=M.find(m=>m.P);if(!me||me.v>1)return;const x=bx(b),y=me.v===1;for(const g in x.gs){const st=x.gs[g];if(Math.abs(st)>=.5){const G0=G.grp[g];G0.rel=cl(G0.rel+(y==(st>0)?3:-3)*Math.abs(st),-100,100)}}}
 // ---- conversations: a politician explains where they stand and what it would take
@@ -361,7 +365,9 @@ function expiredInvitation(it,m){
  return it.k==="ask"&&["mentee","stump","endorse"].includes(it.sub)&&(!m||m.P||m.out?.how==="died");
 }
 // The price of a response in schedule slots, printed on the button. "Meet the chair" is free once the chair already trusts you (talk() charges below 30).
-function optL(it,o){const l=String(o.l);if(it.k=="ask"&&it.sub=="trade"&&o.id=="swap"&&!/slot\)/i.test(l))return l+" (1 slot)";if(it.k=="con"&&o.id=="help"&&!it.sub)return`Have your office take their case (${G.stf>0?"staff time, "+omny(4):"1 slot"})`;if(/slot\)/i.test(l))return l;
+function optL(it,o){const l=String(o.l);if(it.k=="ask"&&it.sub=="trade"&&o.id=="swap"&&!/slot\)/i.test(l))return l+" (1 slot)";if(it.k=="con"&&!it.sub){const c=G.con.find(x=>x.id==it.cid);if(o.id=="pledge"&&!/six quarters/.test(l))return l+" (a promise due in six quarters)";if(o.id=="ign"&&c)return l+((G.sal[c.iss]||0)>1?" (costs standing: it is a live issue here)":" (nothing rides on this one)")}
+ if(it.k=="grp"&&o.id=="pledge"&&!/vote\)/.test(l))return l+" (a public pledge, judged at the vote)";
+ if(it.k=="con"&&o.id=="help"&&!it.sub)return`Have your office take their case (${G.stf>0?"staff time, "+omny(4):"1 slot"})`;if(/slot\)/i.test(l))return l;
  if(o.id==="talk"&&it.k!=="exec"&&it.mid&&it.bill){const m=who(it.mid);if(m&&!m.P&&m.rel<30&&(G.met||{})[m.id]!==G.n.q)return l+" (1 slot)"}
  return l}
 function slotInvitation(it){

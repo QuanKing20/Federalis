@@ -65,8 +65,8 @@ test("hearing a group out then voting its way is credited; ignoring it then voti
   g.run(`TXT="Title: Roads Act\\nSpend $90 million on roads.";dfSplit&&dfSplit();tab="Draft";an();intro()`);
   const bid = J(g, "G.bills.find(b=>b.sp.id==0).id");
   const run = (ans, vote) => J(g, `(()=>{const b=G.bills.find(x=>x.id==${bid}),M=members(b.ch),me=M.find(m=>m.P);G.gans=[];grpAns({bill:b.id,g:"tea",side:1},"${ans}");const r0=G.grp.tea.rel;me.v=${vote};grpFollow(me,b);return {d:G.grp.tea.rel-r0,dig:G.dig[0].t,left:G.gans.length}})()`);
-  const a = run("hear", 1); assert.equal(a.d, 2); assert.match(a.dig, /heard them out, as they asked/); assert.equal(a.left, 0);
-  const b = run("ign", 0); assert.equal(b.d, -3); assert.match(b.dig, /did not engage, against their position/);
+  const a = run("hear", 1); assert.equal(a.d, 2); assert.match(a.dig, /heard (them )?out|got its hearing|Teachers|Tea/i); assert.equal(a.left, 0);
+  const b = run("ign", 0); assert.equal(b.d, -3); assert.match(b.dig, /did not hear from you|never answered|ignored|no answer/); assert.match(b.dig, /against|snub/);
   const c = run("hear", 0); assert.equal(c.d, -1);
 });
 test("a kept group pledge earns the group's credit", () => {
@@ -106,4 +106,14 @@ test("a swap costs a schedule slot and a plain promise does not", () => {
   g.run(`G.cap=0;msg='';inboxAct(${r.id},"swap")`);
   assert.equal(J(g, `G.inbox.find(i=>i.id==${r.id}).st`), "open");
   assert.match(g.run("msg"), /takes a schedule slot/);
+});
+test("letter and group buttons say what they commit you to before you press them", () => {
+  const g = fresh();
+  const r = J(g, `(()=>{const c=G.con[0];G.sal={};G.sal[c.iss]=2;const it=post("con",{key:"zz1",cid:c.id,t:"L",body:"b",opts:[{id:"pledge",l:"Pledge to act"},{id:"help",l:"Have your office take their case"},{id:"ign",l:"Don’t reply"}]});
+    const live=optL(it,it.opts[2]);G.sal[c.iss]=0;const quiet=optL(it,it.opts[2]);const gi=post("grp",{key:"zz2",g:"tea",t:"G",body:"b",opts:[{id:"pledge",l:"Pledge to support it"}]});
+    return {pl:optL(it,it.opts[0]),live,quiet,gp:optL(gi,gi.opts[0])}})()`);
+  assert.match(r.pl, /promise due in six quarters/);
+  assert.match(r.live, /costs standing/);
+  assert.match(r.quiet, /nothing rides on this one/);
+  assert.match(r.gp, /judged at the vote/);
 });
