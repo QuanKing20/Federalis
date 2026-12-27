@@ -13,3 +13,14 @@ test("atlas writes exact screenshot bytes, records observations, and rejects cha
  const H={startCareer:async()=>{screen="Office";read=0},settle:async()=>{}};
  try{const m=await captureVisualAtlas(p,H,dir,"pin");assert.equal(m.rows.length,34);assert.equal(m.saveUnchanged,true);assert.equal(fs.readdirSync(dir).length,35);assert.equal(JSON.parse(fs.readFileSync(path.join(dir,"manifest.json"))).inventory,"pin");mutate=true;await assert.rejects(captureVisualAtlas(p,H,dir,"pin"),/changed the fixture save/)}finally{fs.rmSync(dir,{recursive:true,force:true})}
 });
+test("mature fixture coverage is explicit and may not silently alter the imported save",async()=>{
+ const specs=plan([[1280,720]],false);
+ assert.equal(specs.length,15);
+ assert.equal(specs.filter(x=>x.label==="Chamber").length,1);
+ assert.equal(plan([[1280,720],[1440,900]],false).length,30);
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"republic-mature-atlas-"));
+ let started=false;
+ const p={evaluate:async fn=>String(fn).includes("saveText()")?"different-save":null};
+ const H={startCareer:async()=>{throw Error("new game not allowed")}};
+ try{await assert.rejects(captureVisualAtlas(p,H,dir,"pin",{specs,fixture:{sha256:"0".repeat(64)},startCareer:async()=>{started=true}}),/changed upon browser load/);assert.equal(started,true);assert.equal(fs.readdirSync(dir).length,0)}finally{fs.rmSync(dir,{recursive:true,force:true})}
+});

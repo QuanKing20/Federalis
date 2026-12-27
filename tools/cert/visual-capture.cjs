@@ -5,13 +5,14 @@ const fs=require("node:fs"),path=require("node:path"),assert=require("node:asser
 const WIDTHS=[[1280,720],[1440,900]];
 const ROUTES=[["Office","Office"],["Stories","Stories"],["People","People"],["Elections","Elections"],["Chamber","Legislature"],["Drafting","Draft"],["Laws","Laws"],["Executive","Executive"],["Courts","Courts"],["Justice","Justice"],["Nation","State"],["Economy","Economy"],["Energy","Energy"],["Press","News"],["History","History"]];
 const sha=bytes=>crypto.createHash("sha256").update(bytes).digest("hex");
-function plan(){return WIDTHS.flatMap(([width,height])=>ROUTES.flatMap(([label,screen])=>(label==="Chamber"?["default","A","B"]:["default"]).map(variant=>({width,height,label,screen,variant,file:`${width}x${height}-${label.toLowerCase()}-${variant}.png`}))));}
-function validateRows(rows){const expected=plan();assert.equal(rows.length,expected.length);for(let i=0;i<expected.length;i++){const e=expected[i],r=rows[i];for(const k of Object.keys(e))assert.equal(r[k],e[k],`${e.file}: ${k}`);assert.match(r.sha256,/^[a-f0-9]{64}$/);assert.ok(r.bytes>0);assert.equal(r.observedScreen,e.screen);assert.equal(r.observedWidth,e.width);assert.equal(r.observedHeight,e.height);if(e.variant!=="default")assert.equal(r.observedVariant,e.variant,`${e.file}: variant did not render`);}}
-async function captureVisualAtlas(p,H,dir,inventory){
+function plan(widths=WIDTHS,variants=true){return widths.flatMap(([width,height])=>ROUTES.flatMap(([label,screen])=>(label==="Chamber"&&variants?["default","A","B"]:["default"]).map(variant=>({width,height,label,screen,variant,file:`${width}x${height}-${label.toLowerCase()}-${variant}.png`}))));}
+function validateRows(rows,expected=plan()){assert.equal(rows.length,expected.length);for(let i=0;i<expected.length;i++){const e=expected[i],r=rows[i];for(const k of Object.keys(e))assert.equal(r[k],e[k],`${e.file}: ${k}`);assert.match(r.sha256,/^[a-f0-9]{64}$/);assert.ok(r.bytes>0);assert.equal(r.observedScreen,e.screen);assert.equal(r.observedWidth,e.width);assert.equal(r.observedHeight,e.height);if(e.variant!=="default")assert.equal(r.observedVariant,e.variant,`${e.file}: variant did not render`);}}
+async function captureVisualAtlas(p,H,dir,inventory,{specs=plan(),startCareer=H.startCareer,fixture=null}={}){
  fs.mkdirSync(dir,{recursive:true});
- await H.startCareer(p);const before=await p.evaluate(()=>saveText());
+ await startCareer(p);const before=await p.evaluate(()=>saveText());
+ if(fixture)assert.equal(sha(before),fixture.sha256,"natural career save changed upon browser load");
  const rows=[];let size="",lastLabel="";
- for(const spec of plan()){
+ for(const spec of specs){
   const {width,height,label,variant,file}=spec,k=`${width}x${height}`;
   if(k!==size){await p.setViewportSize({width,height});size=k;lastLabel="";}
   if(label!==lastLabel){await p.locator(`nav .nv[aria-label="${label}"]`).click();lastLabel=label;}
@@ -28,8 +29,8 @@ async function captureVisualAtlas(p,H,dir,inventory){
   const bytes=await p.screenshot({path:path.join(dir,file),animations:"disabled"});
   rows.push({...spec,...observed,sha256:sha(bytes),bytes:bytes.length});
  }
- validateRows(rows);const after=await p.evaluate(()=>saveText());
- const manifest={schema:"republic.desktop-visual-atlas/1",inventory,fixtureSaveSha256:sha(before),saveUnchanged:before===after,rows};
+ validateRows(rows,specs);const after=await p.evaluate(()=>saveText());
+ const manifest={schema:"republic.desktop-visual-atlas/1",inventory,fixtureSaveSha256:sha(before),saveUnchanged:before===after,...(fixture?{fixture}:{}),rows};
  fs.writeFileSync(path.join(dir,"manifest.json"),JSON.stringify(manifest,null,2));
  assert.ok(manifest.saveUnchanged,"viewing the atlas changed the fixture save");
  return manifest;

@@ -109,8 +109,8 @@ jobs:
           path: |
             receipts/*.json
             receipts/desktop-quality/*.json
-            receipts/visual-atlas/*.json
-            receipts/visual-atlas/*.png
+            receipts/visual-atlas/**/*.json
+            receipts/visual-atlas/**/*.png
             receipts/baseline.txt
           if-no-files-found: error
           retention-days: 7
