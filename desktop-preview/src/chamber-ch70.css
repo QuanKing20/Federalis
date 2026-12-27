@@ -77,6 +77,10 @@ html[data-ch70on] .history-report:has(.ch70-hist) > .subnav { margin: 10px 0; }
 .ch70-hist .ch70-sheet .vrtile-v { font-size: 22px; }
 .ch70-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 14px; align-items: start; }
 .ch70-side { display: grid; gap: 12px; min-width: 0; }
+/* Populated career records must fit the allotted sidebar track, not grow it
+   to the intrinsic width of long commitments or law outcome cards. */
+.history-report .ch70-side { grid-template-columns: minmax(0, 1fr); }
+.history-report .ch70-side > .c { min-width: 0; }
 .ch70-side > .c, .ch70-low > .c { margin: 0; }
 .ch70-hist .ch70-low { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 12px; margin: 12px 0; align-items: start; }
 .ch70-ledger { margin: 0; min-width: 0; }

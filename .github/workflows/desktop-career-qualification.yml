@@ -1,0 +1,128 @@
+name: desktop-career-qualification
+# Full natural desktop campaign, free standard runners only. Deliberately
+# restricted to the owner's public qualification draft; no production trigger.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: desktop-career-qualification-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+env:
+  EXPECTED_SOURCE: 86662fcf6d017761f845c600180a39074252ea4460585f8b777501c3d9bb26b0
+  EXPECTED_INVENTORY: 5734ec493a8eb24f6bfeb91a46285de70609401b3fa39cee368bcb56b1993002
+  TARGET_HEAD: ${{ github.event.pull_request.head.sha }}
+jobs:
+  careers:
+    if: github.repository == 'QuanKing20/Republic' && !github.event.repository.private && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'chatgpt/quality-visual-evidence-1227'
+    name: Career shard ${{ matrix.shard }}/16
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.24.0'
+      - name: Require exact checkout, runtime inventory and campaign seal
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TARGET_HEAD"
+          test "$(node -v)" = v24.24.0
+          node tools/cert/repin.cjs --check > "$RUNNER_TEMP/pin.json"
+          node -e 'const a=require(process.argv[1]);if(!a.ok||a.files!==2114||a.inventoryHash!==process.env.EXPECTED_INVENTORY)throw Error("runtime inventory mismatch")' "$RUNNER_TEMP/pin.json"
+          mkdir -p "$RUNNER_TEMP/career-results"
+          status=0
+          node tools/qa/quality/desktop-campaign.cjs verify --profile=full --out="$RUNNER_TEMP/career-results" > "$RUNNER_TEMP/preflight.json" || status=$?
+          test "$status" = 1
+          node -e 'const a=require(process.argv[1]);if(a.source!==process.env.EXPECTED_SOURCE||a.full.expected!==1000||a.full.green!==0||a.full.missing.length!==1000)throw Error("exact campaign source mismatch: "+a.source)' "$RUNNER_TEMP/preflight.json"
+      - name: Execute every natural career in this shard
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          node tools/qa/quality/desktop-campaign.cjs run --profile=full --shard="$SHARD/16" --out="$RUNNER_TEMP/career-results" | tee "$RUNNER_TEMP/career-results/shard.log"
+          node -e 'const fs=require("fs"),a=JSON.parse(fs.readFileSync(process.argv[1],"utf8").trim().split("\n").at(-1));if(a.source!==process.env.EXPECTED_SOURCE||!a.selected.complete||a.selected.green!==a.selected.expected||a.selected.failed.length||a.selected.missing.length)throw Error("incomplete shard");console.log(JSON.stringify(a.selected))' "$RUNNER_TEMP/career-results/shard.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: careers-${{ matrix.shard }}
+          path: ${{ runner.temp }}/career-results
+          if-no-files-found: error
+          retention-days: 7
+  aggregate:
+    name: Verify all 1000 exact-source receipts
+    needs: [careers]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.24.0'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: careers-*
+          path: ${{ runner.temp }}/shards
+          merge-multiple: false
+      - name: Independently assemble and validate all cases without stale reuse
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TARGET_HEAD"
+          test "$(node -v)" = v24.24.0
+          mkdir -p "$RUNNER_TEMP/complete"
+          node <<'NODE'
+          const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+          const {plan,validReceipt}=require('./tools/qa/quality/desktop-campaign.cjs');
+          const specs=plan('full'),root=path.join(process.env.RUNNER_TEMP,'shards'),out=path.join(process.env.RUNNER_TEMP,'complete'),source=process.env.EXPECTED_SOURCE;
+          const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+          const groups=fs.readdirSync(root).sort();
+          assert.deepEqual(groups,Array.from({length:16},(_,i)=>'careers-'+i).sort());
+          const receipts=[],ids=new Set(),saves=new Set(),blocks=new Map(),states=new Set(),parties=new Set(),strategies=new Set(),offices=new Set();
+          let quarters=0;
+          for(let i=0;i<16;i++){
+            const dir=path.join(root,'careers-'+i),expected=specs.filter(s=>s.id%16===i),names=fs.readdirSync(dir).filter(n=>/^case-\d{4}\.json$/.test(n)).sort();
+            assert.deepEqual(names,expected.map(s=>'case-'+String(s.id).padStart(4,'0')+'.json').sort());
+            for(const spec of expected){
+              const name='case-'+String(spec.id).padStart(4,'0')+'.json',raw=fs.readFileSync(path.join(dir,name)),x=JSON.parse(raw);
+              assert.ok(validReceipt(x,spec,source),'invalid receipt '+spec.id);
+              assert.ok(!ids.has(spec.id),'duplicate case');ids.add(spec.id);
+              assert.ok(!saves.has(x.result.saveSha),'duplicate career save');saves.add(x.result.saveSha);
+              assert.equal(x.result.findings.length,0,'unresolved finding in case '+spec.id);
+              quarters+=x.result.endQ;states.add(spec.st);parties.add(spec.pt);strategies.add(spec.strategy);offices.add(x.result.metrics.finalOffice);
+              const key=spec.st+'/'+spec.pt;blocks.set(key,(blocks.get(key)||0)+1);
+              fs.writeFileSync(path.join(out,name),raw,{flag:'wx'});
+              receipts.push({id:spec.id,st:spec.st,party:spec.pt,strategy:spec.strategy,quarters:x.result.endQ,receiptSha256:sha(raw),saveSha256:x.result.saveSha});
+            }
+          }
+          assert.equal(ids.size,1000);assert.equal(saves.size,1000);assert.equal(quarters,48000);assert.equal(states.size,50);assert.equal(parties.size,2);assert.equal(strategies.size,10);
+          assert.equal(blocks.size,100);for(const n of blocks.values())assert.equal(n,10);
+          receipts.sort((a,b)=>a.id-b.id);
+          const inventory=sha(fs.readFileSync('desktop-preview/tools/runtime-profile/inventory.json'));assert.equal(inventory,process.env.EXPECTED_INVENTORY);
+          const result={commit:process.env.TARGET_HEAD,source,inventory,node:process.version,cases:ids.size,quarters,states:[...states].sort(),parties:[...parties].sort(),strategies:[...strategies].sort(),balancedBlocks:blocks.size,uniqueSaves:saves.size,offices:[...offices].sort(),unresolvedFindings:0,receiptManifestSha256:sha(JSON.stringify(receipts)),receipts};
+          fs.writeFileSync(path.join(out,'receipt-manifest.json'),JSON.stringify(result,null,2));
+          console.log(JSON.stringify({...result,receipts:undefined}));
+          NODE
+          node tools/qa/quality/desktop-campaign.cjs verify --profile=full --out="$RUNNER_TEMP/complete" | tee "$RUNNER_TEMP/complete/final-verify.json"
+          node -e 'const a=require(process.argv[1]);if(a.source!==process.env.EXPECTED_SOURCE||!a.milestoneReady||!a.full.complete||a.full.green!==1000||a.full.quarterCount!==48000||a.full.failed.length||a.full.missing.length)throw Error("full exact-source gate failed")' "$RUNNER_TEMP/complete/final-verify.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: full-career-qualification-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/complete
+          if-no-files-found: error
+          retention-days: 7

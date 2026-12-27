@@ -67,6 +67,8 @@ jobs:
         run: node tools/cert/transfer.cjs prior/desktop-preview WindowsExtract receipts/transfer.json
       - name: Offline launch and navigation
         if: always() && hashFiles('receipts/manifest.json') != ''
+        env:
+          REPUBLIC_CERT_VISUAL_DIR: receipts/visual-atlas
         run: node tools/cert/desktop.cjs "receipts/Republic QA – Québec" receipts/navigation.json
       - name: Fault injection and recovery on extracted package
         if: always() && hashFiles('receipts/manifest.json') != ''
@@ -107,6 +109,8 @@ jobs:
           path: |
             receipts/*.json
             receipts/desktop-quality/*.json
+            receipts/visual-atlas/**/*.json
+            receipts/visual-atlas/**/*.png
             receipts/baseline.txt
           if-no-files-found: error
           retention-days: 7

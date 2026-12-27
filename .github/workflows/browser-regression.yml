@@ -26,6 +26,15 @@ jobs:
           npm install --ignore-scripts --no-save --no-audit --no-fund playwright@1.66.0
           npx --no-install playwright install --with-deps chromium
           node -e 'const fs=require("node:fs"), p=require("playwright"); if(!fs.existsSync(p.chromium.executablePath())) process.exit(1)'
+      - name: Diagnose mature citizen History layout
+        run: node tools/cert/history-layout-probe.cjs desktop-preview "$RUNNER_TEMP/history-layout-probe"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: history-layout-probe-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/history-layout-probe
+          if-no-files-found: error
+          retention-days: 7
       - name: Run all browser-dependent regression files
         shell: bash
         run: |
