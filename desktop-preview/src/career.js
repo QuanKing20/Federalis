@@ -141,7 +141,7 @@ function debateNote(x,w,l,won,nominee,top,prep){const ax=Math.abs(x);
 function debateRun(C){const me=G.me;C.debated=1;const pf=(c,s)=>(c.int-.5)*1.4+(c.P?(me.acc||[]).length*.12:.1)+s.prep*.6*(c.P&&HQ().com?1.3:1)+gs()*.9-(c.rsk>.7&&!(c.P&&HQ().mgr)?.2:0),D=C.nom.D,R=C.nom.R;if(!D||!R)return;
  const d=pf(D,cs(C,D)),r=pf(R,cs(C,R)),x=cl(d-r,-2.4,2.4);cs(C,D).deb=x/2;cs(C,R).deb=-x/2;const w=x>0?D:R,l=x>0?R:D,top=C.iss[0]?ISSN[C.iss[0].k]:"the economy";
  C.log.unshift({q:G.n.q,t:Math.abs(x)<.05?`debate: no clear winner; the exchange on ${top} was even`:`debate: ${w.nm} is judged the winner; the exchange on ${top} decided it`});
- if(inRace(C)){const won=(w===me);const dn=debateNote(x,w,l,won,C.nom[me.p]===me,top,cs(C,me).prep);post("camp",{key:"deb"+C.id,sub:"info",t:dn.t,body:dn.body,why:"Debates move undecided voters but rarely decide a race alone; preparation, your record and temperament matter.",opts:[{id:"ok",l:"Noted"}],dl:1});}}
+ if(inRace(C)){const won=(w===me);const dn=debateNote(x,w,l,won,C.nom[me.p]===me,top,cs(C,me).prep);post("camp",{key:"deb"+C.id,sub:"info",t:dn.t,body:dn.body,why:"Debates move undecided voters but rarely decide a race alone; preparation, your record and temperament matter.",opts:[{id:"ok",l:"Noted"}],dl:1,nt:1});}}
 // An issue moment: something happens in the district and an issue the player is not running on becomes the talk of the race. Chosen by hash, never by rnd(), so it changes
 // no other seed; it only happens to a player who has chosen a message (C.msg), and it raises that issue's salience for everyone in the race.
 function issueMoment(C){if(!C.msg||C.k=="pres"||C.ph!="gen"||!inRace(C)||(C.im||0)>=G.n.q-3||hn(C.hid.sd*13+C.id,G.n.q)>=.2)return;
