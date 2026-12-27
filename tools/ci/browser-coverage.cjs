@@ -1,5 +1,5 @@
 "use strict";
-// Recover all browser regressions actually skipped by #962 (run 52033101849).
+// Recover exact browser and historical regressions skipped by #962 and #971.
 // Keep the named receipts explicit: a missing/renamed/conditional test is not a pass.
 const fs = require("node:fs"), path = require("node:path");
 const ROOT = path.resolve(__dirname, "../..");
@@ -80,6 +80,9 @@ const BROWSER = Object.freeze([
   "variant 2: with a wider system font no status label is cut and the work keeps its height"
 ]);
 const HISTORICAL = Object.freeze([
+  "the pinned CH52 files are exactly the reviewed blobs",
+  "production sources and earlier overlays are untouched by this lane",
+  "CH63-R1 patch rewrites only the status blocks, asserts its anchors and records both hashes",
   "CH65 leaves production sources and assets untouched against the pinned base, except the recorded CH66 mechanics delta on the CH68 successor",
   "CH68 production delta vs CH61/CH65 base is limited to the recorded CH66 mechanics files"
 ]);

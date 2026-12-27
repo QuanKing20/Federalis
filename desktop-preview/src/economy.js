@@ -11,7 +11,8 @@ function erosionPower(excess){
  erosionPowers.set(excess,value);
  return value;
 }
-const CUTCAP=.25,pdl=n=>Math.round(n).toLocaleString("en-US"),resTxt=r=>r<0?`arrears of $${pdl(-r)}`:`reserve $${pdl(r)}`,y=s=>s.w*1000*(s.ls||.48)*(1-s.u/100),// base erosion (avoidance, relocation, cross-border shopping, profit shifting) makes very high rates raise less than their face value: a Laffer curve
+const economyDollarFormat=new Intl.NumberFormat("en-US");
+const CUTCAP=.25,pdl=n=>economyDollarFormat.format(Math.round(n)),resTxt=r=>r<0?`arrears of $${pdl(-r)}`:`reserve $${pdl(r)}`,y=s=>s.w*1000*(s.ls||.48)*(1-s.u/100),// base erosion (avoidance, relocation, cross-border shopping, profit shifting) makes very high rates raise less than their face value: a Laffer curve
 base=(r,k,x)=>Math.max(.3,1-k*erosionPower(r-x)),eIn=s=>base(s.tx.inc,.02,6),eSa=s=>base(s.tx.sal,.025,5),eCo=s=>base(s.tx.corp,.03,7),
 rev=s=>y(s)*(s.tx.inc/100*RF.inc*eIn(s)+s.tx.sal/100*RF.sal*(s.cf||1)*eSa(s)+s.tx.corp/100*RF.corp*s.inv*eCo(s)+s.tx.prop/100*RF.prop)+(s.px?s.px.rev:0),ev=s=>G&&G.ev?G.ev[s.id]:Math.max(3,Math.round(2+s.pop*1.3));
 // ---- state creditworthiness (calibrated to Illinois 2015-2017; see docs/research/sim-fiscal-fed-review.md section 6)

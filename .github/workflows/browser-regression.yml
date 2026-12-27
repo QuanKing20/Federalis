@@ -1,6 +1,6 @@
 name: browser-regression
 # Lightweight Node-only tests keep their existing shards; this companion closes the exact
-# 74 browser skips observed on #962 and separately executes the two historical git guards.
+# 74 browser skips observed on #962 and separately executes all five historical git guards from #971.
 on:
   pull_request:
   workflow_dispatch:
@@ -49,26 +49,34 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
-      - name: Fetch only the exact historical commit and trees
+      - name: Fetch only the three historical pins and required CH52 blob
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          PIN: bcaaafd0f857ba99747239e6de187e2673faaf83
         run: |
-          if ! git cat-file -e "$PIN^{commit}" 2>/dev/null; then
-            header="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          header="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          pin52=ba6473c41dc57a84904906a55f5de712b47a2c97
+          for pin in bcaaafd0f857ba99747239e6de187e2673faaf83 "$pin52" ccd4c8eef3855bf22e3cd7134d2acfe2700ee994; do
+            if ! git cat-file -e "$pin^{commit}" 2>/dev/null; then
+              GIT_TERMINAL_PROMPT=0 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="$header" \
+                timeout 120s git fetch --no-tags --no-write-fetch-head --depth=1 --filter=blob:none origin "$pin"
+            fi
+            git cat-file -e "$pin^{commit}"
+          done
+          for file in ch52.js ch52.css; do
             GIT_TERMINAL_PROMPT=0 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="$header" \
-              timeout 120s git fetch --no-tags --no-write-fetch-head --depth=1 --filter=blob:none origin "$PIN"
-            unset header
-          fi
-          git cat-file -e "$PIN^{commit}"
-      - name: Execute both original historical scope tests, with no skip
+              timeout 120s git show "$pin52:tools/qa/ch52/$file" >/dev/null
+          done
+          unset header
+          GIT_NO_LAZY_FETCH=1 git cat-file -e a05cfd70f1a7ec9b7d2b84edea52cbe69dd62ba0^{blob}
+          GIT_NO_LAZY_FETCH=1 git cat-file -e 731b7e7b6947eaa7882ccbe34b7d6f0136c8a613^{blob}
+      - name: Execute all five original historical scope and patch tests, with no skip
         env:
           GIT_NO_LAZY_FETCH: '1'
         shell: bash
         run: |
-          node --test --test-reporter=tap --test-name-pattern='CH65 leaves production sources and assets untouched|CH68 production delta vs CH61/CH65' tests/chamber-ch65-consolidated.test.js tests/chamber-ch68-combined.test.js | tee "$RUNNER_TEMP/history-regression.tap"
-      - name: Require both original named guards passed
+          node --test --test-reporter=tap --test-name-pattern='the pinned CH52 files are exactly the reviewed blobs|production sources and earlier overlays are untouched by this lane|CH63-R1 patch rewrites only the status blocks|CH65 leaves production sources and assets untouched|CH68 production delta vs CH61/CH65' tests/chamber-ch63-institutional.test.js tests/chamber-ch65-consolidated.test.js tests/chamber-ch68-combined.test.js | tee "$RUNNER_TEMP/history-regression.tap"
+      - name: Require all five original named guards passed
         if: always()
         shell: bash
         run: |
