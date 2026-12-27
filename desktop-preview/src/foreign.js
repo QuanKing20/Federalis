@@ -37,17 +37,18 @@ function wpVote(sv){const f=frInit(),p=wpPres(),q=G.n.q,o={ok:true};
   const roll={M,y,n,p:0},vp=vpTie(ch,roll);o[ch]={y,n,by};if(vp)o[ch].vp=1;if(!carried(ch,roll)&&!vp)o.ok=false}
  return o}
 function wpAuthorize(s){const d=s.d,f=frInit(),r=wpVote(d.sev),line=`House ${r.USH.y}–${r.USH.n}, Senate ${r.USS.y}–${r.USS.n}${r.USS.vp?` (${vpName()} voted Yea to break the tie)`:""}`;d.vote=[r.USH.y,r.USH.n,r.USS.y,r.USS.n];
- if(r.ok){d.wp=2;d.wpd=1;f.al=cl(f.al+3,0,100);pub("foreign",.6,"Congress authorized the use of force");news("Congress authorizes the use of force",`The House and Senate approve the deployment (${line}). The War Powers clock no longer applies.`);alog("foreign",`Congress authorizes a military deployment (${line})`,{w:2});return`Congress authorizes the deployment (${line}).`}
- d.wp=3;pub("foreign",-.8,"Congress refused to authorize the deployment");news("Congress refuses to authorize the deployment",`Lawmakers reject the resolution (${line}). Under the War Powers Resolution the forces must come home unless the President acts on constitutional authority alone.`);alog("foreign",`Congress refuses to authorize a deployment (${line})`,{w:2});
+ if(r.ok){d.wp=2;d.wpd=1;f.al=cl(f.al+3,0,100);if(PLPRES())pub("foreign",.6,"Congress authorized the use of force");news("Congress authorizes the use of force",`The House and Senate approve the deployment (${line}). The War Powers clock no longer applies.`);alog("foreign",`Congress authorizes a military deployment (${line})`,{w:2});return`Congress authorizes the deployment (${line}).`}
+ d.wp=3;if(PLPRES())pub("foreign",-.8,"Congress refused to authorize the deployment");news("Congress refuses to authorize the deployment",`Lawmakers reject the resolution (${line}). Under the War Powers Resolution the forces must come home unless the President acts on constitutional authority alone.`);alog("foreign",`Congress refuses to authorize a deployment (${line})`,{w:2});
  return`Congress refuses (${line}). You can withdraw the forces or continue without authorization.`}
 function wpRecall(s){const d=s.d,f=frInit();d.wp=4;d.wpd=1;f.tn=cl(f.tn+3*d.sev,5,95);f.rd=cl(f.rd+2,5,100);f.al=cl(f.al-(d.vote?3:1.5),0,100);
  return`The forces come home. ${d.vote?"Congress had refused, so the withdrawal ends the dispute.":"Withdrawing inside the clock keeps the dispute from starting."} Tension rises as the pressure eases.`}
 // each quarter of a deployment: upkeep, then (past the 60-day clock, without authorization) congressional oversight
+// National costs apply under every office; personal approval consequences belong to the sitting President.
 function wpStep(s){const d=s.d,f=frInit(),da=G.n.q-d.dq;if(d.wp===4||d.dq==null)return;
  if(da>=1){fxOneOff(d.c*.3);f.rd=cl(f.rd-1.2*d.sev,5,100)}
  if(!PLPRES()&&d.wp===1&&da>=1&&!d.seek){d.seek=1;if(wpVote(d.sev).ok)sxLog(s,wpAuthorize(s)); // a President asks only when the count is there (1991 and 2002 asked and won; Syria 2013 asked and backed away)
   else{d.wpd=1;sxLog(s,"The President continues on constitutional authority and files the required report.")}}
- if((d.wp===1||d.wp===3)&&da>=2){const opp=wpOpp(),k=d.wp===3?1.8:1;pub("foreign",-(.5+1*opp)*k,"The deployment has outlasted the War Powers Resolution's 60 days without authorization");
+ if((d.wp===1||d.wp===3)&&da>=2){const opp=wpOpp(),k=d.wp===3?1.8:1;if(PLPRES())pub("foreign",-(.5+1*opp)*k,"The deployment has outlasted the War Powers Resolution's 60 days without authorization");
   // Funding limits must never undo an existing deeper deficit-deal cut.
   if(opp>0&&G.F)G.F.dfx=Math.min(G.F.dfx,Math.max(.6,G.F.dfx*(1-.012*opp*k)));
   if(!d.ovs){d.ovs=1;news("Lawmakers say the deployment has outrun the War Powers clock",`The 60 days have passed without an authorization. ${opp>0?"Opposition leaders in Congress threaten funding limits.":"Members of both parties ask for a vote."}`);sxLog(s,"Oversight begins: the clock has run without authorization.")}}}
