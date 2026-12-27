@@ -174,3 +174,10 @@ b.big,span.big{font:600 28px/1 var(--serif);display:block;margin:3px 0}.mo.hi{co
 @keyframes rise{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
 /* justice comparison table */
 .tb{width:100%;border-collapse:collapse;font-size:13px}.tb th{text-align:left;font-weight:600;color:var(--mut,#667);padding:6px 8px;position:sticky;top:0;background:var(--card,#fff);border-bottom:1px solid rgba(128,128,128,.3)}.tb td{padding:5px 8px;border-bottom:1px solid rgba(128,128,128,.15)}.tb tr.me td{font-weight:700;background:rgba(80,120,200,.12)}
+
+@media(max-width:600px){
+ .cmd{padding:8px;gap:6px}
+ .cmd .nx,.cmd button svg{display:none}
+ .cmd .when{min-width:0;font-size:14px}
+ .cmd button.big,.cmd button.s{flex:1;align-self:stretch;min-height:44px;padding:6px 4px;white-space:normal;font-size:calc(13px * var(--ts))}
+}
