@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "kind": "republic-kaggle-collector",
-  "observedAt": "2026-12-27T09:29:02.317077+00:00",
+  "observedAt": "2026-12-27T10:23:12.711394+00:00",
   "source": "hosted",
   "jobs": {
     "office-art-v1": {
@@ -45,7 +45,31 @@
       "version": 2,
       "models": {
         "gemini-3.8-flash": {
-          "status": "completed"
+          "status": "completed",
+          "score": {
+            "correct": 12,
+            "total": 12,
+            "cases": {
+              "01": true,
+              "02": true,
+              "03": true,
+              "04": true,
+              "05": true,
+              "06": true,
+              "07": true,
+              "08": true,
+              "09": true,
+              "10": true,
+              "11": true,
+              "12": true
+            },
+            "formatValid": true,
+            "runId": 9005477
+          },
+          "scoreSource": {
+            "type": "archived",
+            "commit": "cb5bf57a9f4643c9b853f33191507281c720c185"
+          }
         }
       }
     },
@@ -53,13 +77,79 @@
       "version": 1,
       "models": {
         "gemini-3.8-flash": {
-          "status": "completed"
+          "status": "completed",
+          "score": {
+            "correct": 0,
+            "total": 16,
+            "formatValid": false,
+            "runId": 9005498
+          },
+          "scoreSource": {
+            "type": "archived",
+            "commit": "cb5bf57a9f4643c9b853f33191507281c720c185"
+          }
         },
         "gpt-6.2-astra": {
-          "status": "completed"
+          "status": "completed",
+          "score": {
+            "correct": 16,
+            "total": 16,
+            "cases": {
+              "01": true,
+              "02": true,
+              "03": true,
+              "04": true,
+              "05": true,
+              "06": true,
+              "07": true,
+              "08": true,
+              "09": true,
+              "10": true,
+              "11": true,
+              "12": true,
+              "13": true,
+              "14": true,
+              "15": true,
+              "16": true
+            },
+            "formatValid": true,
+            "runId": 9005499
+          },
+          "scoreSource": {
+            "type": "archived",
+            "commit": "cb5bf57a9f4643c9b853f33191507281c720c185"
+          }
         },
         "claude-opus-5-5-default": {
-          "status": "completed"
+          "status": "completed",
+          "score": {
+            "correct": 16,
+            "total": 16,
+            "cases": {
+              "01": true,
+              "02": true,
+              "03": true,
+              "04": true,
+              "05": true,
+              "06": true,
+              "07": true,
+              "08": true,
+              "09": true,
+              "10": true,
+              "11": true,
+              "12": true,
+              "13": true,
+              "14": true,
+              "15": true,
+              "16": true
+            },
+            "formatValid": true,
+            "runId": 9005500
+          },
+          "scoreSource": {
+            "type": "archived",
+            "commit": "cb5bf57a9f4643c9b853f33191507281c720c185"
+          }
         }
       }
     }
@@ -97,31 +187,26 @@
   "discoveredKernels": {},
   "discoveredTasks": {},
   "health": {
-    "status": "incomplete",
+    "status": "verified",
     "checks": {
       "discovery-kernels": true,
       "discovery-tasks": true,
       "job-office-art-v1": true,
       "job-office-art-pilot": true,
       "task-republic-office-reasoning-v1": true,
-      "model-republic-office-reasoning-v1-gemini-3.8-flash": false,
+      "model-republic-office-reasoning-v1-gemini-3.8-flash": true,
       "task-republic-office-source-trace-v2": true,
-      "model-republic-office-source-trace-v2-gemini-3.8-flash": false,
-      "model-republic-office-source-trace-v2-gpt-6.2-astra": false,
-      "model-republic-office-source-trace-v2-claude-opus-5-5-default": false,
+      "model-republic-office-source-trace-v2-gemini-3.8-flash": true,
+      "model-republic-office-source-trace-v2-gpt-6.2-astra": true,
+      "model-republic-office-source-trace-v2-claude-opus-5-5-default": true,
       "office-pilot-previews": true
     },
-    "missing": [
-      "model-republic-office-reasoning-v1-gemini-3.8-flash",
-      "model-republic-office-source-trace-v2-claude-opus-5-5-default",
-      "model-republic-office-source-trace-v2-gemini-3.8-flash",
-      "model-republic-office-source-trace-v2-gpt-6.2-astra"
-    ]
+    "missing": []
   },
   "provenance": {
-    "runId": 52088066954,
+    "runId": 52094191276,
     "runAttempt": 1,
-    "commitSha": "fb9bbee2d89acb2137fec9f469ea89833e4feb8c",
-    "event": "schedule"
+    "commitSha": "43140bbf7e8b3e88b1222db8d4011cbdf6f582eb",
+    "event": "workflow_dispatch"
   }
 }
