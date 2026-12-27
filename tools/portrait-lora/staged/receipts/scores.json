@@ -1,0 +1,433 @@
+{
+ "generated_at": "2026-12-27T02:06:37Z",
+ "review_status": "UNREVIEWED FOR PROMOTION - owner/coordinator approval required; no merge; no 730 batch",
+ "automated_vision": {
+  "model": "qwen3-vl:8b-instruct",
+  "reviews": 20,
+  "flagged": 0,
+  "flags": [
+   {
+    "char": 1,
+    "flags": []
+   },
+   {
+    "char": 2,
+    "flags": []
+   },
+   {
+    "char": 3,
+    "flags": []
+   },
+   {
+    "char": 4,
+    "flags": []
+   },
+   {
+    "char": 5,
+    "flags": []
+   },
+   {
+    "char": 6,
+    "flags": []
+   },
+   {
+    "char": 7,
+    "flags": []
+   },
+   {
+    "char": 8,
+    "flags": []
+   },
+   {
+    "char": 9,
+    "flags": []
+   },
+   {
+    "char": 10,
+    "flags": []
+   },
+   {
+    "char": 11,
+    "flags": []
+   },
+   {
+    "char": 12,
+    "flags": []
+   },
+   {
+    "char": 13,
+    "flags": []
+   },
+   {
+    "char": 14,
+    "flags": []
+   },
+   {
+    "char": 15,
+    "flags": []
+   },
+   {
+    "char": 16,
+    "flags": []
+   },
+   {
+    "char": 17,
+    "flags": []
+   },
+   {
+    "char": 18,
+    "flags": []
+   },
+   {
+    "char": 19,
+    "flags": []
+   },
+   {
+    "char": 20,
+    "flags": []
+   }
+  ],
+  "limit": "local vision passed all 20; it did not flag subtle early-gray/youth age-step issues that the visual review found",
+  "audit_retry_note": "first audit attempt failed HTTP 400: 7 images needed 7425 tokens, Ollama context 4096. Audit rerun with only options.num_ctx=10240 added in isolated evidence copy; frames.json hash unchanged. See lora-audit-patch.diff in evidence."
+ },
+ "blind_ballot": {
+  "reviewer": "buff1 (AI agent visual review from blind-pair sheets; labelled sheets had been seen earlier, so not a strict blind human ballot)",
+  "votes": [
+   "A",
+   "B",
+   "A",
+   "A",
+   "B",
+   "A",
+   "A",
+   "A",
+   "A",
+   "B",
+   "A",
+   "B",
+   "A",
+   "B",
+   "B",
+   "B",
+   "A",
+   "B",
+   "B",
+   "B"
+  ],
+  "local_side": [
+   "B",
+   "A",
+   "B",
+   "B",
+   "A",
+   "B",
+   "B",
+   "B",
+   "B",
+   "A",
+   "B",
+   "A",
+   "B",
+   "A",
+   "A",
+   "A",
+   "B",
+   "A",
+   "A",
+   "A"
+  ],
+  "per_pair": [
+   {
+    "pair": 1,
+    "candidate": "char01",
+    "reference_id": "pilot3001",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "B",
+    "vote": "A",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 2,
+    "candidate": "char02",
+    "reference_id": "pilot3002",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "A",
+    "vote": "B",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 3,
+    "candidate": "char03",
+    "reference_id": "pilot3003",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "B",
+    "vote": "A",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 4,
+    "candidate": "char04",
+    "reference_id": "pilot3004",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "B",
+    "vote": "A",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 5,
+    "candidate": "char05",
+    "reference_id": "pilot3005",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "A",
+    "vote": "B",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 6,
+    "candidate": "char06",
+    "reference_id": "pilot3006",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "B",
+    "vote": "A",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 7,
+    "candidate": "char07",
+    "reference_id": "pilot3007",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "B",
+    "vote": "A",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 8,
+    "candidate": "char08",
+    "reference_id": "pilot3008",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "B",
+    "vote": "A",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 9,
+    "candidate": "char09",
+    "reference_id": "pilot3009",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "B",
+    "vote": "A",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 10,
+    "candidate": "char10",
+    "reference_id": "pilot3010",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "A",
+    "vote": "B",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 11,
+    "candidate": "char11",
+    "reference_id": "pilot3011",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "B",
+    "vote": "A",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 12,
+    "candidate": "char12",
+    "reference_id": "pilot3012",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "A",
+    "vote": "B",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 13,
+    "candidate": "char13",
+    "reference_id": "pilot3013",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "B",
+    "vote": "A",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 14,
+    "candidate": "char14",
+    "reference_id": "pilot3014",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "A",
+    "vote": "B",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 15,
+    "candidate": "char15",
+    "reference_id": "pilot3015",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "A",
+    "vote": "B",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 16,
+    "candidate": "char16",
+    "reference_id": "pilot3016",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "A",
+    "vote": "B",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 17,
+    "candidate": "char17",
+    "reference_id": "pilot3017",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "B",
+    "vote": "A",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 18,
+    "candidate": "char18",
+    "reference_id": "pilot3018",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "A",
+    "vote": "B",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 19,
+    "candidate": "char19",
+    "reference_id": "pilot3019",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "A",
+    "vote": "B",
+    "vote_winner": "reference"
+   },
+   {
+    "pair": 20,
+    "candidate": "char20",
+    "reference_id": "pilot3020",
+    "reference_age_size": "752x940 webp shown at same 4:5 display box; candidate 640x800",
+    "local_side": "A",
+    "vote": "B",
+    "vote_winner": "reference"
+   }
+  ],
+  "wins": 0,
+  "ties": 0,
+  "rejected": 0,
+  "first_screen_threshold": "12/20 wins, no rejected pair, no vision holds",
+  "eligible_for_independent_review": false,
+  "auto_import": false,
+  "stamp": "787f55ff3624b84a06497fba242e07da4622bc52265353255bbc1fee0d4ffba0"
+ },
+ "visual_review": {
+  "categories_1_to_5": {
+   "style": {
+    "local": 4,
+    "reference": 5,
+    "note": "local has rich impasto oil texture; reference has cleaner light and smoother paint"
+   },
+   "composition": {
+    "local": 4,
+    "reference": 5,
+    "note": "local centering and exposure consistent on 140/140; reference uses more varied framing"
+   },
+   "anatomy": {
+    "local": 4,
+    "reference": 4.5,
+    "note": "no malformed eyes/hands seen in sheets; some mouth/teeth changes across ages"
+   },
+   "age_progression": {
+    "local": 2,
+    "reference": 5,
+    "note": "main weakness: many local age-22 frames look 40+, some gray-hair reversals; reference ages read clearly 22 to 80"
+   },
+   "identity": {
+    "local": 4,
+    "reference": 4.5,
+    "note": "local identity holds in most strips; drift in char04/08/09"
+   },
+   "diversity": {
+    "local": 4,
+    "reference": 4.5,
+    "note": "varied briefs honored; local expressions/backgrounds repeat"
+   },
+   "artifacts": {
+    "local": 4.5,
+    "reference": 4.5,
+    "note": "0 blank/wrong-size/duplicate; 0 retries; no gross artifacts seen"
+   }
+  },
+  "rejected_or_hold": [
+   {
+    "char": "c04",
+    "issue": "age mismatch: age 22 already looks ~45 with gray hair; weak progression"
+   },
+   {
+    "char": "c08",
+    "issue": "age reversal: age 22 gray mustache, 30 dark, 40+ gray again"
+   },
+   {
+    "char": "c12",
+    "issue": "age mismatch: all ages look 50+; 22 has gray hair and glasses"
+   },
+   {
+    "char": "c16",
+    "issue": "age mismatch: 22 gray beard and lined face, looks 45+"
+   },
+   {
+    "char": "c20",
+    "issue": "age mismatch: 22 gray beard, looks 45+"
+   },
+   {
+    "char": "c13",
+    "issue": "hold: 22/30 grayer than 40 (minor reversal)"
+   },
+   {
+    "char": "c15",
+    "issue": "hold: aging weak, age 80 still has brown hair"
+   }
+  ],
+  "best": [
+   "c06",
+   "c07",
+   "c09",
+   "c11",
+   "c17",
+   "c18"
+  ],
+  "typical": [
+   "c01",
+   "c02",
+   "c03",
+   "c05",
+   "c10",
+   "c13",
+   "c14",
+   "c15",
+   "c19"
+  ],
+  "worst": [
+   "c04",
+   "c08",
+   "c12",
+   "c16",
+   "c20"
+  ],
+  "conclusion": "Local 320-step LoRA pilot is not at reference quality. All 20 blind pairs were judged in favor of the held-out reference (0/20 wins, threshold 12/20). Do not generate the remaining 730 portraits without explicit owner approval and likely further training/parameter work."
+ },
+ "evidence": {
+  "contact_sheets": "local: gh886/lora-receipts/all-20-identities.png, lora-receipts/sheets/char01..20.png; compare: lora-receipts/compare/charNN-vs-reference.png",
+  "timings": "gh886/lora-receipts/timings.json",
+  "benchmark": "gh886/lora-receipts/benchmark.json",
+  "work_dir": "gh886/lora-pilot-work-1226 (PNGs, blind.html, answer-key.json stay local, not staged)",
+  "audit_patch": "gh886/lora-audit-patch.diff",
+  "staged_webp_hashes": "receipts/frames.json"
+ }
+}

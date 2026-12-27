@@ -1,0 +1,72 @@
+{
+ "branch_base": "63006d2f599b18043520dd074631a8b211a88d2e (#929)",
+ "status": "STAGED UNREVIEWED - owner quality gate: local pilot lost 0/20 to held-out references; do not expand to 730",
+ "source_selection_sha256": "929fcda39d014797c457a31cf57d3af286757db5d33176e6cea3e80126030cf3",
+ "adapter": {
+  "file": "Republic_f3eeec21dd37.safetensors",
+  "sha256": "700b241dffaf0e341e9f78d18513d48b65762d318bdb8a4bdc355fd968500aac",
+  "steps": 320,
+  "rank": 4,
+  "dtype": "bf16",
+  "resolution": "512x640",
+  "checkpoint": "sd_xl_base_1.0.safetensors",
+  "weights_not_published": true
+ },
+ "training": {
+  "steps": 320,
+  "final_loss": 0.1561,
+  "elapsed": "6:21:51",
+  "sec_per_it_end": 71.6,
+  "avg_sec_per_it": 71.6,
+  "vram_peak_mib": 7855.0,
+  "temp_max_c": 68.0,
+  "gpu": "RTX 5070 8 GB"
+ },
+ "render": {
+  "frames": 140,
+  "accepted": 140,
+  "rejected_attempts": 0,
+  "frames_with_retry": 0,
+  "distinct_sha256": 140,
+  "width": 640,
+  "height": 800,
+  "batch": 1,
+  "steps": 28,
+  "cfg": 6.5,
+  "sampler": "dpmpp_2m",
+  "scheduler": "karras",
+  "lora_strength_model": 0.76,
+  "lora_mode": "LoraLoaderModelOnly",
+  "ipadapter": "ip-adapter_sdxl_vit-h.safetensors",
+  "clip_vision": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors",
+  "ipadapter_weight": "0.68 for ages 22/70/80 else 0.76",
+  "ipadapter_weight_type": "linear",
+  "ipadapter_combine_embeds": "concat",
+  "ipadapter_start_at": 0.0,
+  "ipadapter_end_at": 0.89,
+  "ipadapter_embeds_scaling": "V only",
+  "anchor": "age 40 frame of the same identity",
+  "seeds": "7831000 + identity_index*1000 + age_slot*10 + attempt"
+ },
+ "render_timings": {
+  "cold_first_frame_s": 16.767,
+  "warm_n": 139,
+  "warm_median_s": 9.544,
+  "warm_p95_s": 10.937,
+  "warm_min_s": 8.153,
+  "warm_max_s": 914.116,
+  "warm_max_note": "single outlier during external Ollama vision contention; normal 8-11 s; 4 frames took 69-914 s with 0 rejections",
+  "total_gpu_exec_s": 5507.3,
+  "wall_clock": "00:01:16Z to 01:36:11Z (95 min, includes contention period)"
+ },
+ "render_gpu": {
+  "samples": 283,
+  "vram_peak_mib": 7854.0,
+  "vram_mean_mib": 7199.0,
+  "temp_max_c": 83.0,
+  "temp_mean_c": 68.84,
+  "power_peak_w": 102.81,
+  "util_peak_pct": 100.0
+ },
+ "render_notes": "External node critique.cjs vision worker shared the RTX 5070 during rendering; buff1 paused it with its supported manage.cjs Pause after ACK PILOT-929-GPU and resumed it with manage.cjs Resume after the audit."
+}

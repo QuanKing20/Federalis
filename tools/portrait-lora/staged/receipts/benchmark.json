@@ -1,0 +1,56 @@
+{
+ "weights": {
+  "file": "Republic_f3eeec21dd37.safetensors",
+  "sha256": "700b241dffaf0e341e9f78d18513d48b65762d318bdb8a4bdc355fd968500aac",
+  "steps": 320,
+  "source": "929fcda39d014797c457a31cf57d3af286757db5d33176e6cea3e80126030cf3",
+  "checkpoint": "sd_xl_base_1.0.safetensors"
+ },
+ "cold": {
+  "exec_s": 18.551,
+  "wall_s": 19.072,
+  "cached_nodes": true,
+  "note": "after POST /free unload_models=true free_memory=true; includes SDXL+LoRA+CLIP vision+IPAdapter reload"
+ },
+ "warm": {
+  "n": 5,
+  "runs_s": [
+   9.107,
+   8.262,
+   8.532,
+   8.537,
+   8.658
+  ],
+  "median_s": 8.537,
+  "min_s": 8.262,
+  "max_s": 9.107,
+  "note": "same graph, fresh seeds per run so ComfyUI cache is not hit"
+ },
+ "gpu_during_bench": {
+  "samples": 61,
+  "vram_peak_mib": 7082.0,
+  "temp_max_c": 82.0,
+  "util_peak_pct": 91.0,
+  "power_peak_w": 93.27
+ },
+ "settings": {
+  "width": 640,
+  "height": 800,
+  "batch": 1,
+  "steps": 28,
+  "cfg": 6.5,
+  "sampler": "dpmpp_2m",
+  "scheduler": "karras",
+  "denoise": 1.0,
+  "lora_strength": 0.76,
+  "ipadapter": "ip-adapter_sdxl_vit-h.safetensors",
+  "clip_vision": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors",
+  "ipadapter_weight": 0.76,
+  "weight_type": "linear",
+  "end_at": 0.89,
+  "embeds_scaling": "V only",
+  "checkpoint": "sd_xl_base_1.0.safetensors",
+  "anchor": "character01 age 40 local pilot frame rp01c"
+ },
+ "graph_sha256": "9901d0c8688863771e0677b6b92a5272b8fbbab26733ff29c5e9bf72ed9551d6"
+}
