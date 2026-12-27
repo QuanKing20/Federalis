@@ -24,5 +24,11 @@ test("capFirst raises only the first letter", () => {
 test("per-person budget amounts carry thousands separators", () => {
   const fs = require("fs"), path = require("path"), src = f => fs.readFileSync(path.join(__dirname, "..", "desktop-preview/src", f), "utf8");
   assert.doesNotMatch(src("economy.js") + src("econui.js"), /\$\$\{Math\.round\((rv|tot|h\.rv|h\.tot)\)\}/, "state budget money is formatted with pdl()");
-  assert.match(src("economy.js"), /pdl=n=>Math\.round\(n\)\.toLocaleString\("en-US"\)/);
+  const economy = vm.createContext({});
+  vm.runInContext(src("economy.js"), economy);
+  // Verify actual budget wording and rounding/separator behavior, not the formatter implementation.
+  for (const [input, expected] of [[0,"0"],[999.49,"999"],[999.5,"1,000"],[1234.56,"1,235"],[-1234.56,"-1,235"],[1234567,"1,234,567"]])
+    assert.equal(vm.runInContext(`pdl(${input})`, economy), expected);
+  assert.equal(vm.runInContext("resTxt(1234.6)", economy), "reserve $1,235");
+  assert.equal(vm.runInContext("resTxt(-1234.6)", economy), "arrears of $1,235");
 });
