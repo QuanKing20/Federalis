@@ -99,7 +99,30 @@ function validObligations(g){
 function saveOk(g){const A=Array.isArray;return!!(saveCore(g)&&validObligations(g)&&A(g.sen)&&A(g.USH)&&A(g.USS)&&A(g.bills)&&A(g.done)&&A(g.inbox)&&g.gov&&g.prs&&g.grp&&Number.isFinite(g.cap)&&Number.isFinite(g.off))}
 // JSON writes the player once per place they appear (chamber seat, candidate list, executive office...). After loading, every copy must be the one live object again,
 // otherwise votes, campaigns and the chamber read a stale player that no longer changes (this was the source of saved games drifting from the same game played straight through).
-function relinkMe(){const me=G.me,seen=new Set(),walk=o=>{if(!o||typeof o!="object"||seen.has(o))return;seen.add(o);for(const k in o){const v=o[k];if(v&&typeof v=="object"){if(v!==me&&v.P&&v.id===0&&v.nm===me.nm&&v.st==null&&v.cls==null&&v.dist==null)o[k]=me;else walk(v)/* a federal or state-senate seat is its own record (it carries st, dist and cls: a state senator has no st but has cls and dist); only plain duplicates of the player are re-linked */}}};walk(G)}
+// Both callers start from parsed JSON. Track only the current traversal
+// path for cycles added by migrations. A global visited set would keep
+// an extra entry and identity hash for every history object during load.
+function relinkMe(){
+ const me=G.me,path=[];
+ function visit(parent,key){
+  const v=parent[key];
+  if(!v||typeof v!=="object")return;
+  if(v===me)return; // traverse the canonical player once below
+  if(v.P&&v.id===0&&v.nm===me.nm&&v.st==null&&v.cls==null&&v.dist==null){
+   parent[key]=me;return;
+  }
+  walk(v);
+ }
+ function walk(o){
+  if(!o||typeof o!=="object"||path.includes(o))return;
+  path.push(o);
+  if(Array.isArray(o)){for(let i=0;i<o.length;i++)visit(o,i)}
+  else for(const k in o)visit(o,k);
+  path.pop();
+ }
+ walk(me);
+ walk(G);
+}
 // A higher-office seat is a distinct district record, but seatPlayer() builds it with {...me}, so every object the
 // player owns (chronicle car, accomplishments acc, effort eff, votes vr/vs/vu/sv, ...) is one array or object shared by
 // the player and the seat. JSON writes it twice, and after loading the player's later changes (pchron, a new law) no
