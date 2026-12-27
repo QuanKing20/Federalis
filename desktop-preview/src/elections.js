@@ -415,10 +415,13 @@ function cpNameMatcher() {
 function cpNamed(text){return cpNameMatcher()(text)}
 // For a story or a news line: the person its title names, else (stories only) the person it is about, so the card always shows the name beside the face.
 function cpTitleFace(title, fallback, named=cpNamed) { const n = named(title); return n ? { m: n, named: true } : fallback ? { m: fallback, named: false } : null; }
-function cpFace(m, sz, tone, label) {
+function cpFace(m, sz, tone, label, syncPaint = false) {
   if (!m) return `<i class="cpf cpf-vac" style="width:${sz}px;height:${sz}px" title="No one yet">?</i>`;
   const t = label || m.nm || "";
-  return `<span class="cpf${tone ? " cpf-" + tone : ""}" style="width:${sz}px;height:${sz}px" title="${esc(t)}" data-pid="${esc(String(m.id))}">${portrait(m, sz)}</span>`;
+  // Small, bounded bench/map portraits should paint with their surrounding labels.
+  // Keep lazy loading and all other portraits unchanged.
+  const art = portrait(m, sz), painted = syncPaint ? art.replace(/\bdecoding="async"/g, 'decoding="sync"') : art;
+  return `<span class="cpf${tone ? " cpf-" + tone : ""}" style="width:${sz}px;height:${sz}px" title="${esc(t)}" data-pid="${esc(String(m.id))}">${painted}</span>`;
 }
 function cpMapH(play, opt) {
   opt = opt || {}; const all = play === "all", set = new Set(Array.isArray(play) ? play : []);
@@ -661,7 +664,7 @@ function cpExecH() {
 function cpBenchFaces(lv) {
   const B = (G.ct.sc[lv] || []).map(i => i ? who(i) : null); if (!B.length) return "";
   const tone = j => { const b = phBand(j.ph); return b == "lib" ? "d" : b == "con" ? "r" : "w"; };
-  return `<div class="cp-bench-faces" role="list" aria-label="The bench, seat by seat">${B.map(j => `<div class="cp-bf" role="listitem">${j ? cpFace(j, 46, tone(j), j.nm) : cpFace(null, 46)}<small>${j ? esc(String(j.nm).split(" ").pop()) : "Vacant"}</small></div>`).join("")}</div>`;
+  return `<div class="cp-bench-faces" role="list" aria-label="The bench, seat by seat">${B.map(j => `<div class="cp-bf" role="listitem">${j ? cpFace(j, 46, tone(j), j.nm, true) : cpFace(null, 46)}<small>${j ? esc(String(j.nm).split(" ").pop()) : "Vacant"}</small></div>`).join("")}</div>`;
 }
 function cpCourtsH() {
   if (!G.ct) return ""; const lv = (typeof CTV !== "undefined" && CTV) || (G.off == 0 || G.off == 1 || G.off == 3 ? "S" : "F"), cs = (G.ct.cs || []).filter(c => c.lv == lv);
@@ -689,7 +692,7 @@ function cpCircleH() {
   const dots = pick.map((m, i) => {
     const wi = pick.filter(z => z.rel > 0), k = wi.indexOf(m), r = m.rel > 0 ? 58 + (wi.length > 1 ? k / (wi.length - 1) : 0) * 62 : 150 + Math.min(10, -m.rel) * 1.2, ang = i * 2.399963 + 0.4, x = cx + Math.cos(ang) * r * 1.95, y = cy + Math.sin(ang) * r * .70, warm = m.rel > 0;
     const last = String(m.nm || "").split(" ").pop();
-    return `<g class="cp-n ${warm ? "w" : "c"}" tabindex="0" role="button" aria-label="${esc(m.nm)}, ${warm ? "close" : "strained"} tie ${m.rel > 0 ? "+" : "−"}${Math.abs(Math.round(m.rel))}" onclick="openPro(${m.id})" onkeydown="if(event.key==='Enter')openPro(${m.id})"><line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><foreignObject x="${(x - 15).toFixed(1)}" y="${(y - 15).toFixed(1)}" width="30" height="30">${cpFace(m, 30, warm ? "g" : "b", m.nm)}</foreignObject><text x="${x.toFixed(1)}" y="${(y + 23).toFixed(1)}" text-anchor="middle">${esc(last)}</text><title>${esc(m.nm)} (${m.p}): ${warm ? "close" : "strained"} tie, relationship ${m.rel > 0 ? "+" : "−"}${Math.abs(Math.round(m.rel))}</title></g>`;
+    return `<g class="cp-n ${warm ? "w" : "c"}" tabindex="0" role="button" aria-label="${esc(m.nm)}, ${warm ? "close" : "strained"} tie ${m.rel > 0 ? "+" : "−"}${Math.abs(Math.round(m.rel))}" onclick="openPro(${m.id})" onkeydown="if(event.key==='Enter')openPro(${m.id})"><line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><foreignObject x="${(x - 15).toFixed(1)}" y="${(y - 15).toFixed(1)}" width="30" height="30">${cpFace(m, 30, warm ? "g" : "b", m.nm, true)}</foreignObject><text x="${x.toFixed(1)}" y="${(y + 23).toFixed(1)}" text-anchor="middle">${esc(last)}</text><title>${esc(m.nm)} (${m.p}): ${warm ? "close" : "strained"} tie, relationship ${m.rel > 0 ? "+" : "−"}${Math.abs(Math.round(m.rel))}</title></g>`;
   }).join("");
   return `<section class="cp cp-circle" aria-labelledby="cp-circle-t"><header><span class="cp-kick">Your circle</span><h2 id="cp-circle-t">${close.length} close ties and ${strained.length} strained. The warmer the tie, the nearer to you.</h2></header><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Relationship map"><ellipse cx="${cx}" cy="${cy}" rx="316" ry="113" class="cp-ring"/><ellipse cx="${cx}" cy="${cy}" rx="232" ry="83" class="cp-ring"/><ellipse cx="${cx}" cy="${cy}" rx="130" ry="47" class="cp-ring"/>${dots}<circle cx="${cx}" cy="${cy}" r="14" class="cp-me"/><text x="${cx}" y="${cy + 32}" text-anchor="middle" class="cp-me-t">You</text></svg><small class="cp-foot">The ${pick.length} people who stand out among legislators: the closest and the most strained. Select a name to open their profile. Teal is close; red is strained.</small></section>`;
 }

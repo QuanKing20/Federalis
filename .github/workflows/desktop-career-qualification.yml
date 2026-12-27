@@ -11,8 +11,8 @@ concurrency:
   group: desktop-career-qualification-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 env:
-  EXPECTED_SOURCE: 4da2f282fe8edab954a5dd24d999404bc1809cce9ba788c4e5bfeca17e33a3a7
-  EXPECTED_INVENTORY: 18219645376a7b96bc8c2a78fc90008e10bb47f5bfdc077475bd7761c4d0f78c
+  EXPECTED_SOURCE: 86662fcf6d017761f845c600180a39074252ea4460585f8b777501c3d9bb26b0
+  EXPECTED_INVENTORY: 5734ec493a8eb24f6bfeb91a46285de70609401b3fa39cee368bcb56b1993002
   TARGET_HEAD: ${{ github.event.pull_request.head.sha }}
 jobs:
   careers:

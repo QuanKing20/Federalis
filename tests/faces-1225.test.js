@@ -55,6 +55,7 @@ test("roll-out: the bench shows every seat, the circle puts a face on every node
   assert.equal((bench.match(/class="cp-bf"/g) || []).length, seats);
   const filled = run(`G.ct.sc[${JSON.stringify(lv)}].filter(Boolean).length`);
   assert.equal((bench.match(/data-pid=/g) || []).length, filled, "one real face per seated justice");
+  assert.ok(!bench.includes('decoding="async"'), "bench art uses synchronous paint");
   assert.equal((bench.match(/cpf-vac/g) || []).length, seats - filled, "a vacancy is an empty seat, not a face");
   const circle = run("cpCircleH()");
   const nodes = (circle.match(/class="cp-n /g) || []).length;
@@ -107,7 +108,17 @@ test("relationship map keeps every selected politician and surname inside its vi
  const portraits=[...h.matchAll(/<foreignObject x="([\d.]+)" y="([\d.]+)" width="(\d+)" height="(\d+)"/g)];
  const labels=[...h.matchAll(/<text x="([\d.]+)" y="([\d.]+)" text-anchor="middle">/g)];
  assert.equal(portraits.length,14);assert.equal(labels.length,portraits.length);
+ assert.ok(!h.includes('decoding="async"'), "relationship art uses synchronous paint");
  for(const [,x,y,w,t] of portraits){assert.ok(+x>=0&&+y>=0);assert.ok(+x+ +w<=760&&+y+ +t<=300)}
  for(const [,x,y] of labels){assert.ok(+x>=55&&+x<=705);assert.ok(+y>=14&&+y<=290)}
  assert.equal(run("saveText()"),before);
+});
+
+test("bounded portrait paint hint preserves exact face identity and lazy loading; all other portraits retain their original markup",()=>{
+ const run=game(5,2);
+ const result=JSON.parse(run(`JSON.stringify((()=>{const m=members(pch()).find(x=>!x.P),art=portrait(m,30),normal=cpFace(m,30),sync=cpFace(m,30,"","",true);return {art,normal,sync}})())`));
+ assert.match(result.art,/decoding="async"/);
+ assert.match(result.art,/loading="lazy"/);
+ assert.ok(result.normal.includes(result.art));
+ assert.equal(result.sync,result.normal.replace(/\bdecoding="async"/g,'decoding="sync"'));
 });

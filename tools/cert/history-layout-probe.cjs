@@ -54,7 +54,9 @@ async function run(){
    for(const route of ["People","Courts"]){
     await p.locator(`nav .nv[aria-label="${route}"]`).click();await H.settle(p);
     const stem=`q${f.quarter}-${route.toLowerCase()}`;
-    const metadata=await p.evaluate(()=>[...document.querySelectorAll("main.view .cpf img")].map(i=>({src:i.getAttribute("src"),id:i.closest(".cpf")?.dataset.pid,complete:i.complete,naturalWidth:i.naturalWidth,box:i.getBoundingClientRect().toJSON()})));
+    const metadata=await p.evaluate(()=>[...document.querySelectorAll("main.view .cpf img")].map(i=>({src:i.getAttribute("src"),id:i.closest(".cpf")?.dataset.pid,complete:i.complete,naturalWidth:i.naturalWidth,decoding:i.decoding,loading:i.loading,box:i.getBoundingClientRect().toJSON()})));
+    assert.ok(metadata.length>0,"expected populated bounded portraits");
+    assert.ok(metadata.every(i=>i.decoding==="sync"&&i.loading==="lazy"),"bounded portrait paint hints must ship in the actual runtime");
     await p.screenshot({path:path.join(out,stem+"-immediate.png"),animations:"disabled"});
     const decoded=await decodeVisibleArtwork(p);await H.settle(p);
     await p.screenshot({path:path.join(out,stem+"-decoded.png"),animations:"disabled"});
