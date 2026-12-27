@@ -1641,3 +1641,40 @@ html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .his
 html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .history-report .vrtiles>div{padding:18px 10px !important}
 html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .history-report .vrtiles small{font-size:.9rem !important;color:#c6d3df !important}
 html body .history-report>.cp-record{order:-4}
+/* Press: the front page is newsprint with the paper's own masthead (round 14) */
+html body section.mp.mp-A:has(>.mp-spread){display:flex;flex-direction:column;background:linear-gradient(180deg,#f3edde,#ebe3cf) !important;color:#1c1a14;border:1px solid #cdbf9f;border-radius:4px;box-shadow:0 16px 36px rgba(0,0,0,.5),inset 0 0 0 8px #f3edde,inset 0 0 0 9px #d8ccae;padding:26px 34px 30px !important}
+html body .mp-A:has(>.mp-spread)>.mp-nav{order:0}
+html body .mp-A:has(>.mp-spread)>header.mp-mast{order:1;border-bottom:4px double #2a2618 !important;border-top:1px solid #2a2618;padding:10px 0 12px;margin-top:6px}
+html body .mp-A:has(>.mp-spread)>header.mp-mast h2,html body .mp-A:has(>.mp-spread)>header.mp-mast h2 *{color:#14120c !important;font-size:3.4rem !important;letter-spacing:-.01em}
+html body .mp-A:has(>.mp-spread)>header.mp-mast svg{color:#14120c !important;fill:#14120c !important}
+html body .mp-A:has(>.mp-spread)>header.mp-mast *:not(h2):not(svg):not(h2 *){color:#4a4130 !important}
+html body .mp-A:has(>.mp-spread)>.mp-context{order:2}
+html body .mp-A:has(>.mp-spread)>.mp-spread{order:3}
+html body .mp-A:has(>.mp-spread)>section.cp-press{order:4;margin-top:22px;background:#14202c;border-radius:8px;padding:14px 18px;color:#e8edf2}
+html body .mp-A:has(>.mp-spread) .mp-lead,html body .mp-A:has(>.mp-spread) .mp-lead *:not(img):not(button){color:#1c1a14 !important}
+html body .mp-A:has(>.mp-spread) .mp-lead h1,html body .mp-A:has(>.mp-spread) .mp-lead h2,html body .mp-A:has(>.mp-spread) .mp-lead h3{font-size:3rem !important;line-height:1.08 !important;color:#14120c !important}
+html body .mp-A:has(>.mp-spread) .mp-lead small,html body .mp-A:has(>.mp-spread) .mp-lead figcaption{color:#5a4f36 !important}
+html body .mp-A:has(>.mp-spread) .mp-opinion,html body .mp-A:has(>.mp-spread) .mp-opinion *{color:#2b261a !important;background:transparent !important}
+html body .mp-A:has(>.mp-spread) .mp-opinion{border:1px solid #bfae85 !important;border-left:4px solid #8a7a52 !important;background:#ece4cf !important}
+html body .mp-A:has(>.mp-spread) .mp-index,html body .mp-A:has(>.mp-spread) .mp-index *:not(img){color:#1c1a14 !important;background-color:transparent !important}
+html body .mp-A:has(>.mp-spread) .mp-index{border-left:1px solid #8a7a52 !important}
+html body .mp-A:has(>.mp-spread) .mp-index button{border-bottom:1px solid #cfc3a3 !important}
+html body .mp-A:has(>.mp-spread) .mp-index .on,html body .mp-A:has(>.mp-spread) .mp-index button:hover{background:#e4d9bd !important}
+html body .mp-A:has(>.mp-spread) .mp-index small,html body .mp-A:has(>.mp-spread) .mp-index i{color:#6b5a33 !important}
+html body .mp-A:has(>.mp-spread) .mp-brief{background:#14202c !important;border-radius:8px;padding:16px 18px;color:#e8edf2}
+html body .mp-A:has(>.mp-spread) .mp-brief *{color:revert-layer}
+html body .mp-A:has(>.mp-spread)>section.mp-wire{order:5;margin-top:18px;background:#14202c !important;border-radius:8px;padding:14px 18px}
+html body .mp-A:has(>.mp-spread) .mp-nav nav,html body .mp-A:has(>.mp-spread) .mp-nav>div,html body .mp-A:has(>.mp-spread) .mp-filter{background:transparent !important;border:1px solid #8a7a52 !important}
+html body .mp-A:has(>.mp-spread) .mp-nav button:not(.on),html body .mp-A:has(>.mp-spread) .mp-filter button:not(.on){color:#2a2618 !important;background:transparent !important}
+html body .mp-A:has(>.mp-spread) .mp-nav button.on,html body .mp-A:has(>.mp-spread) .mp-filter button.on{background:#14202c !important;color:#f3d79a !important}
+html body .mp-A:has(>.mp-spread) .mp-context>span{color:#2a2618 !important;border:1px solid #8a7a52 !important;background:transparent !important;padding:5px 12px;border-radius:999px}
+html body .mp-A:has(>.mp-spread)>section.mp-wire{color:#e8edf2}
+html body .mp-A:has(>.mp-spread)>section.mp-wire h3{color:#fff3d6 !important}
+/* People: the trust meter on each card is readable at a glance (round 14) */
+html body .person-card .person-relationship{display:flex;flex-direction:column;gap:5px}
+html body .person-card .person-relationship .rb2{display:block;position:relative;width:100% !important;height:10px !important;border-radius:5px;background:#0b121a;border:1px solid #33485b;overflow:hidden}
+html body .person-card .person-relationship .rb2 u{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff;opacity:.7;z-index:2}
+html body .person-card .person-relationship .rb2 i{position:absolute;top:0;bottom:0;min-width:4px}
+html body .person-card .person-relationship>small{font-size:.82rem;color:#d4deea}
+html body .person-card[data-trust="friendly"] .person-relationship>small,html body .person-card[data-trust="trusted"] .person-relationship>small{color:#9fe0b4}
+html body .person-card[data-trust="wary"] .person-relationship>small,html body .person-card[data-trust="hostile"] .person-relationship>small{color:#f0a9a0}
