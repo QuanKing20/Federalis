@@ -1575,3 +1575,31 @@ html body .dfs-bar i.lose{background:linear-gradient(90deg,#9a5a3f,#cf8f6f)}
 html body .dfs-bar u{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff;opacity:.8}
 html body .dfs-why{font-size:.82rem;line-height:1.4;color:#aebccb}
 html body .dfstart-card>button{align-self:flex-start;margin-top:auto}
+/* Executive: the cabinet is a wall of portrait cards, not a table (round 14) */
+html body .graphics-cabinet table.xg-tbl,html body .graphics-cabinet table.xg-tbl tbody{display:block;width:100%}
+html body .graphics-cabinet table.xg-tbl thead{display:none}
+html body .graphics-cabinet table.xg-tbl tbody{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+html body .graphics-cabinet table.xg-tbl tr{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 12px 12px;border:1px solid #2f4254;border-radius:10px;background:linear-gradient(180deg,#14202c,#0e1620);position:relative}
+html body .graphics-cabinet table.xg-tbl tr.attn{border-color:#8a443d}
+html body .graphics-cabinet table.xg-tbl th,html body .graphics-cabinet table.xg-tbl td{display:block;border:0 !important;padding:0 !important;width:100%;background:none}
+html body .graphics-cabinet table.xg-tbl td:nth-of-type(1){order:1}
+html body .graphics-cabinet table.xg-tbl th[scope="row"]{order:2}
+html body .graphics-cabinet table.xg-tbl td:nth-of-type(2){order:3}
+html body .graphics-cabinet table.xg-tbl td:nth-of-type(3){order:4}
+html body .graphics-cabinet .xg-who{flex-direction:column;align-items:center;gap:8px}
+html body .graphics-cabinet .xg-who .xg-pf{width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid #7d8ca0;padding:0}
+html body .graphics-cabinet .xg-who img.pf{width:100% !important;height:100% !important;object-fit:cover}
+html body .graphics-cabinet th[scope="row"] b{display:block;font:600 1.05rem/1.2 var(--serif);color:#fff3d6}
+html body .graphics-cabinet th[scope="row"] small{color:#c6d3df}
+html body .graphics-cabinet .xg-perf{display:flex;align-items:center;gap:8px;justify-content:center}
+html body .graphics-cabinet .xg-perf .xg-bar{flex:1;max-width:120px}
+html body .graphics-cabinet .xg-perf b{font:700 1.5rem/1 var(--serif);color:#fff}
+html body .graphics-cabinet td small{display:block;color:#aebccb;font-size:.8rem;margin-top:2px}
+html body .graphics-cabinet .xg-calm{display:none}
+@media (max-width:1300px){html body .graphics-cabinet table.xg-tbl tbody{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html body .graphics-cabinet table.xg-tbl th[scope="row"]{width:100% !important;max-width:none !important;margin:0 !important;text-align:center}
+html body .graphics-cabinet table.xg-tbl td{width:100% !important}
+html body .graphics-cabinet .xg-who button.xg-pf{width:96px !important;height:96px !important;min-width:96px !important;border-radius:50% !important;overflow:hidden;border:3px solid #7d8ca0 !important;padding:0 !important}
+html body .graphics-cabinet .xg-who button.xg-pf img{width:100% !important;height:100% !important;object-fit:cover}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"] .graphics-exec .graphics-cabinet .xg-who button.xg-pf{display:block !important;width:96px !important;height:96px !important;flex:0 0 96px !important;border-radius:50% !important;border:3px solid #7d8ca0 !important;overflow:hidden !important;padding:0 !important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"] .graphics-exec .graphics-cabinet .xg-who button.xg-pf>img{width:100% !important;height:100% !important;object-fit:cover !important;object-position:center 20% !important;border-radius:0 !important}

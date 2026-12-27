@@ -34,3 +34,15 @@ test("Stories: closed cases sit two to a row and the lead case art is tall", asy
     assert.ok(r.art != null && r.art >= 200, "lead art is a hero, got " + r.art);
   } finally { await browser.close(); }
 });
+test("Executive: the cabinet is a grid of portrait cards, four to a row, each with its head's own portrait and score", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await page(browser); await go(p, "Executive");
+    const r = await p.evaluate(() => { const rows = [...document.querySelectorAll(".view .graphics-cabinet table.xg-tbl tbody tr")], b = rows.map(e => e.getBoundingClientRect()), im = rows.map(e => { const i = e.querySelector(".xg-pf img.pf") && e.querySelector(".xg-pf"); return i ? i.getBoundingClientRect().width : 0; }); return { n: rows.length, tops: b.map(x => Math.round(x.top)), lefts: b.map(x => Math.round(x.left)), faces: im, scores: rows.map(e => +(e.querySelector(".xg-perf b") || {}).textContent) }; });
+    assert.ok(r.n >= 4, "cabinet rows exist, got " + r.n);
+    assert.equal(new Set(r.tops.slice(0, 4)).size, 1, "four cards share a row");
+    assert.ok(r.lefts[1] > r.lefts[0] + 150, "side by side");
+    for (const w of r.faces) assert.ok(w >= 90, "portrait frame is large, got " + w);
+    for (const s of r.scores) assert.ok(s > 0 && s <= 100, "score shown " + s);
+  } finally { await browser.close(); }
+});
