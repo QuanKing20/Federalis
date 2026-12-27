@@ -2,7 +2,7 @@
 const test = require("node:test"), assert = require("node:assert");
 const { previewLoader } = require("../tools/qa/play/preview-load");
 const load = previewLoader();
-const mk = (role, seed) => { const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:${seed},nm:"QA",start:"office",age:50});G.intro=0;MN.on=0`);
+const mk = (role, seed, pt = "D") => { const g = load(); g.run(`newGame({st:"OH",pt:"${pt}",sd:${seed},nm:"QA",start:"office",age:50});G.intro=0;MN.on=0`);
   g.run("lbills=function(){};scandal=function(){};G.bills=[];render=function(){}");
   g.run(`(()=>{const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('${role}',w,"defeated");G.off=${role == "gov" ? 1 : 2}})()`); g.run(`tick(1);xNomAll('${role == "gov" ? "S" : "F"}');ltEnsure();G.cap=4`); return g; };
 const taint = (g, w) => g.run(`G.pub=G.pub||[];for(let i=0;i<4;i++)G.pub.unshift({q:G.n.q,k:'ethics',w:${w},t:'test'})`);
@@ -12,7 +12,7 @@ test("a clean record is never impeached", () => {
 });
 test("a record of ethics failures leads to an impeachment vote in some worlds, and the lower chamber can decline", () => {
   let trial = 0, declined = 0;
-  for (let seed = 24; seed < 40; seed++) { const g = mk("pres", seed); taint(g, -3); const I = run(g, 12); if (!I) continue; if (I.st == "trial") { trial++; assert.ok(g.run("openI().some(i=>i.sub=='imp')")); assert.ok(g.run("G.news.some(n=>/impeaches/.test(JSON.stringify(n)))")); } else declined++; }
+  for (let seed = 24; seed < 40; seed++) { const g = mk("pres", seed, "R"); taint(g, -3); const I = run(g, 12); if (!I) continue; if (I.st == "trial") { trial++; assert.ok(g.run("openI().some(i=>i.sub=='imp')")); assert.ok(g.run("G.news.some(n=>/impeaches/.test(JSON.stringify(n)))")); } else declined++; }
   assert.ok(trial >= 1, "impeached somewhere: " + trial); assert.ok(trial + declined >= 4, "the vote happens often with a bad record: " + (trial + declined));
 });
 test("conviction needs two thirds: a bare majority acquits", () => {
