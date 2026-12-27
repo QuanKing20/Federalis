@@ -550,7 +550,7 @@ function cpExecH() {
   const avg = Math.round(L.reduce((s, a) => s + (a.perf || 0), 0) / L.length);
   const cells = L.map(a => {
     const h = headOf(a), p = Math.round(a.perf || 0), tone = p < 40 ? "b" : p < 60 ? "w" : "g", nm = agNm(l, a.id).replace("State Department of ", "").replace("Department of ", "");
-    return `<div class="cp-ag" role="listitem"><span class="cp-ag-f">${h ? cpFace(h, 40, tone) : `<i class="cp-vac" title="No confirmed head">?</i>`}</span><span class="cp-ag-t"><b>${esc(nm)}</b><small>${h ? esc(h.nm) : "Acting head only"}</small></span><span class="cp-ag-bar cp-t-${tone}" role="img" aria-label="Performance ${p} of 100"><i style="width:${p}%"></i></span><span class="cp-ag-n">${p}</span></div>`;
+    return `<div class="cp-ag" role="listitem"><span class="cp-ag-f">${h ? cpFace(h, 76, tone) : `<i class="cp-vac" title="No confirmed head">?</i>`}</span><span class="cp-ag-t"><b>${esc(nm)}</b><small>${h ? esc(h.nm) : "Acting head only"}</small></span><span class="cp-ag-bar cp-t-${tone}" role="img" aria-label="Performance ${p} of 100"><i style="width:${p}%"></i></span><span class="cp-ag-n">${p}</span></div>`;
   }).join("");
   return `<section class="cp cp-exec" aria-labelledby="cp-exec-t"><header class="cp-road-h"><div><span class="cp-kick">The administration</span><h2 id="cp-exec-t">How the departments are performing: ${avg} of 100 on average</h2></div>${l === "S" ? cpMapH([], { zoom: true, label: "The state you govern", cap: sn(G.home) }) : cpMapH("all", { label: "The nation you govern", cap: "The whole Union" })}</header><div class="cp-ags" role="list">${cells}</div></section>`;
 }
