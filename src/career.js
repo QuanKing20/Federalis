@@ -9,7 +9,7 @@ function ready(k){const n=NEED[k];if(!n)return{ok:1,items:[]};const s=standing()
  if(n.alt){const ok=s.hi>=1||(s.laws>=4&&s.fame>=40);add("Held higher office, or a statewide profile (4 laws, 40 recognition)",ok?"yes":"not yet",0,ok)}
  if(n.hi2){const ok=s.hi>=2||(s.hi>=1&&s.fame>=55);add("Governor or U.S. senator, or a national profile",ok?"yes":"not yet",0,ok);add("National name recognition",Math.round(s.fame),n.fame)}
  return{ok:it.every(x=>x.ok),items:it}}
-function theme(){const me=G.me,c={};(me.acc||[]).forEach(a=>a.iss.forEach(k=>c[k]=(c[k]||0)+1));const k=Object.keys(c).sort((a,b)=>c[b]-c[a]||a<b?-1:1)[0];
+function theme(){const me=G.me,c={};(me.acc||[]).forEach(a=>a.iss.forEach(k=>c[k]=(c[k]||0)+1));const k=Object.keys(c).sort((a,b)=>c[b]-c[a]||(a<b?-1:a>b?1:0))[0];
  if(k)return{k,cred:Math.min(1.35,.85+.25*c[k]),t:`your ${ISSN[k]||k} law${c[k]>1?"s":""}`,kind:"delivered"};
  const e=Object.keys(me.eff||{}).sort((a,b)=>me.eff[b]-me.eff[a])[0];if(e)return{k:e,cred:.5,t:`your effort on ${ISSN[e]||e}`,kind:"tried"};return{k:null,cred:.3,t:"your promise to listen",kind:"none"}}
 function promises(){const me=G.me;return(G.plat||[]).map(k=>({k,st:(me.acc||[]).some(a=>a.iss.includes(k))?"delivered":(me.eff||{})[k]?"tried":"nothing"}))}
@@ -150,10 +150,12 @@ function mkNight(C,ex,R,yr,out){const en={yr,fr:[],sum:[],seen:0,t:0},c=C||ex.fi
    const D=d/tot,fin=r.V.D*100,I=r.V.I*100;en.fr.push({pct:Math.round(f*100),D:f==1?fin:D*(1-r.V.I),R:f==1?r.V.R*100:(100-D)*(1-r.V.I),I:f==1?I:I,note:f==1?"All precincts reporting.":note[seen[seen.length-1]]})}
   en.bl=r.bl;en.ord=ord}
  en.sum=[...(out||[]).slice(0,3),...R.SH.ev.slice(0,1),...(R.USS?R.USS.ev.slice(0,1):[]),...(R.USH?R.USH.ev.slice(0,1):[])].slice(0,6);
- en.cons=consq(C,r);return en}
+ return en}
 function consq(C,r){if(!C)return"";const me=G.me,w=r.winner,won=w===me,k=C.k,nx=NEXTY();
  if(won)return k=="pres"?"You are President of the United States. Congress, the press and the world are now watching every decision you make.":`You are sworn in as ${OFFN()}. The campaign account is spent; your donors expect to be heard, and your opponents will be back.`;
- const mine=C.nom[me.p]===me||C.ind===me;return `${mine?"You lost":"You were eliminated before November"}. ${G.off<0?`Your record, relationships and name recognition carry into your next campaign. The next election is ${nx}: rebuild, raise money, and run again.`:`You keep your current office. ${w.nm} is the new face to watch.`}`}
+ const mine=C.nom[me.p]===me||C.ind===me,s=C.cs&&C.cs[me.id];
+ const tip=!mine&&C.out=="primary"?" Seek party endorsements before the next primary.":mine&&s&&!s.sp&&!C.th?" You spent nothing on ads or field work and held no town halls. Try a town hall next time to reach voters without spending campaign funds.":"";
+ return `${mine?"You lost":"You were eliminated before November"}. ${G.off<0?`Your record, relationships and name recognition carry into your next campaign. The next election is ${nx}: rebuild, raise money, and run again.`:`You keep your current office. ${w.nm} is the new face to watch.`}${tip}`}
 function enSkip(){if(G.en){G.en.t=99;render()}}function enClose(){if(G.en){G.en.seen=1;tab="Elections";render()}}
 let ENT=null;function enTimer(){if(ENT||typeof setInterval!="function")return;ENT=setInterval(()=>{if(!G||!G.en||G.en.seen||G.en.t>=G.en.fr.length+1){clearInterval(ENT);ENT=null;return}G.en.t++;render()},900)}
 // ---- calendar entries for an active campaign

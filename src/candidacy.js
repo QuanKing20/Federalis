@@ -75,12 +75,22 @@ function distOf(k,nx){const h=G.S[G.home];
  if(k=="pres")return"The nation: 538 electoral votes";return`All of ${sn(G.home)} (${cdLean(h.lean)})`}
 function consequences(k){const nx=NEXTY(),o=[],c=pch(),C=G.camp,up=G.off>=0&&seatUp(G.off,nx),r=viab(k);
  if(C&&!C.dead&&C.k!=k&&k!="none"&&inRace(C))o.push(`Your campaign for ${kn(C.k)} is set aside.${filingOpen()?" You may return to it until the filing deadline.":" After the filing deadline you cannot return to it."}`);
+ if(c&&k!="seat"){
+  const bills=G.bills.filter(b=>b.org==c&&needsSponsor(b));
+  if(bills.length){
+   const names=bills.slice(0,2).map(b=>"“"+b.t+"”").join(" and ");
+   o.push("Leaving the "+CHN[c]+" ends any of your bills still awaiting passage. Pending bills include "+names+(bills.length>2?" and "+(bills.length-2)+" more":"")+". Bills awaiting an executive decision can still become law.");
+  }
+ }
  if(k=="none"){const sy=G.off>=0?seatYr():nx;if(G.off>=0){o.push(`This applies to the ${sy} election for your ${G.off==1?"governorship":G.off==2?"presidency":"seat"}. It stays in force through every other election until then, and you may reverse it by declaring again before the filing deadline.`);o.push(`Your term ends in January after the ${sy} election and a successor is chosen. You keep your office until then.`)}else o.push("You will spend the year building your record and relationships.");return o}
  if(k!="seat"&&up&&G.off!=1&&G.off!=2)o.push(`Your ${c?CHN[c]:"current"} seat is on the same ballot. You cannot run for both, so a successor will hold it whatever happens in this race.`);
  if(k!="seat"&&(G.off==1||G.off==2)&&k!=G.run)o.push("You keep your current office until the election is decided.");
- if(r.s<.65&&k!="seat")o.push(`Voters and party leaders will see a ${r.lbl.toLowerCase()}. You can still win, but the race will be uphill until you build recognition, money and endorsements.`);
+ if(r.s<.65&&k!="seat"){
+  const gap=r.items.filter(i=>!i.ok&&i.need>0).sort((a,b)=>a.fr-b.fr)[0];
+  o.push(`${r.lbl}.${gap?` Your record falls short on ${gap.t.toLowerCase()} (${gap.have} of ${gap.need}).`:""}`);
+ }
  {const ba=balRoute(k);if(ba.route=="fee")o.push(`Filing fee: ${balMon(ba.fee)}, paid from your campaign funds the moment you file${ba.short>0?` (you have ${balMon(Math.max(0,G.cash))}, so your party committee covers ${balMon(ba.short)})`:""}. It is not refunded if you withdraw.`);else if(ba.route=="petition")o.push("Your candidate petition qualifies you; no filing fee is due.")}
- o.push(`Campaigning takes schedule slots away from your office${k=="seat"?"":"; absences are noticed at home"}.`);if(k!="seat")o.push(`Money matters: a modest advertising buy for this race costs about $${Math.round(TIERS[0]*UNT(k,G.home))}k.`);
+ o.push(`Campaigning takes schedule slots away from your office${k=="seat"?"":"; absences are noticed at home"}.`);if(k!="seat")o.push(`The smallest ${k=="pres"?"national ":""}ad buy costs $${adAmt({k,st:G.home},0,"nat")}k.`);
  return o}
 function cdSel(k){CD.sel=k;CD.ask=null;render()}
 function cdAsk(k){CD.sel=k;CD.ask=k;render()}
