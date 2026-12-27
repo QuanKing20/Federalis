@@ -95,3 +95,14 @@ for (const [st, want] of Object.entries(EXPECTED)) {
     assert.ok(g.run(`G.news.some(n=>/retires/.test(n.h)&&/at ${age}/.test(n.b))`), `${st}: news says the justice retires at ${age}`);
   });
 }
+
+test("Arkansas's text says what the age-70 rule does: benefits are lost, nobody is forced out", () => {
+  const g = load();
+  g.run(`newGame(${JSON.stringify({ st: "AR", pt: "D", sd: 5, nm: "QA", start: "office", age: 50 })});G.intro=0;MN.on=0;`);
+  const t = g.run("ctSelText()");
+  assert.match(t, /no mandatory retirement age/);
+  assert.match(t, /lose their judicial retirement benefits/);
+  const k = load();
+  k.run(`newGame(${JSON.stringify({ st: "CA", pt: "D", sd: 5, nm: "QA", start: "office", age: 50 })});G.intro=0;MN.on=0;`);
+  assert.doesNotMatch(k.run("ctSelText()"), /lose their judicial retirement benefits/);
+});
