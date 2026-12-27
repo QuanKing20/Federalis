@@ -30,7 +30,8 @@ function avail(k,nx){const c=pch(),o=G.off;
 // whatever their record. Nothing here depends on how much the candidate has achieved.
 const balKey=k=>k=="seat"?({SS:"ss",USH:"ush",USS:"uss"}[pch()]||"seat"):k;
 const petHave=key=>Math.round(key=="seat"?(G.me.gr&&G.me.gr.sig)||0:((G.me.pet||{})[key])||0);
-function balEst(key){const held={0:"seat",3:"ss",4:"ush",5:"uss",1:"gov",2:"pres"}[G.off];return held==key||!!(G.me.fld&&G.me.fld[key])||(key=="seat"&&!!G.me.held&&!G.me.cit)}
+// Office starts begin in the state House. Only citizen and organizer starts set me.cit.
+function balEst(key){const held={0:"seat",3:"ss",4:"ush",5:"uss",1:"gov",2:"pres"}[G.off];return held==key||!!(G.me.fld&&G.me.fld[key])||(key=="seat"&&!G.me.cit)}
 function balRoute(k){const key=balKey(k),b=balOf(G.home,key),ind=G.me.aff=="I",est=balEst(key),have=petHave(key),R=o=>({b,key,first:!est,ind,est,have,fee:0,...o});
  if(key=="pres")return R({ok:true,route:"party"});
  if(!est){if(b.sig&&have>=b.sig)return R({ok:true,route:"petition"});if(b.fee>0&&G.cash>=b.fee)return R({ok:true,route:"fee",fee:b.fee});return R({ok:false,route:null,fee:b.fee})}
@@ -43,7 +44,7 @@ function balFile(C){if(!C||C.fl||C.dead)return false;const r=balRoute(C.k);if(!r
  else if(C.log)C.log.unshift({q:G.n.q,t:`you file for ${kn(C.k)}`});
  return true}
 // an automatic campaign (an incumbent's default run for re-election) is filed when the filing period closes; if the candidate cannot qualify, the filing deadline is missed
-function balDeadline(C){if(balFile(C))return;C.dead=1;G.me.nr={yr:C.yr,q:G.n.q,missed:1};G.camp=null;post("camp",{key:"miss"+C.yr,sub:"info",t:"You missed the filing deadline",body:`You did not qualify for the ballot for ${kn(C.k)} before the filing period closed. ${balText(balKey(C.k))}. You can try again at the next election.`,why:"Ballot access is decided by the filing deadline, not by how well you were polling. Nothing is lost except the chance to run this time.",opts:[{id:"ok",l:"Noted"}]});news("Filing deadline passes",`${G.me.nm} did not file for ${kn(C.k)} in ${C.yr}.`)}
+function balDeadline(C){if(balFile(C))return;C.dead=1;G.run="none";G.me.nr={yr:C.yr,q:G.n.q,missed:1};G.camp=null;staleInbox();post("camp",{key:"miss"+C.yr,sub:"info",t:"You missed the filing deadline",body:`You did not qualify for the ballot for ${kn(C.k)} before the filing period closed. ${balText(balKey(C.k))}. You can try again at the next election.`,why:"Ballot access is decided by the filing deadline, not by how well you were polling. Nothing is lost except the chance to run this time.",opts:[{id:"ok",l:"Noted"}]});news("Filing deadline passes",`${G.me.nm} did not file for ${kn(C.k)} in ${C.yr}.`)}
 // signatures for a candidate petition: one slot of door-to-door and desk work; staff and name recognition make a slot go further
 function balDrive(k){const key=balKey(k||CD.sel||"seat"),b=balOf(G.home,key);if(!b.sig){msg="This office takes a filing fee, not signatures.";return render()}if(G.cap<1){msg="Your schedule is full this quarter.";return render()}
  G.cap--;const n=Math.round(30+(G.stf||0)*18+(G.me.nid||0)*.5);if(key=="seat"){G.me.gr=G.me.gr||{sig:0};G.me.gr.sig=(G.me.gr.sig||0)+n}else{G.me.pet=G.me.pet||{};G.me.pet[key]=(G.me.pet[key]||0)+n}
@@ -109,9 +110,9 @@ function detailH(k,nx){const o=officeFor(k),a=avail(k,nx),lg=legal(k),v=viab(k),
  const nxy=calOn()&&!a.ok?calNext(k):null,dates=!a.ok&&nxy?`<div class="n"><b>Next election for this office:</b> ${esc(elDay(nxy))}</div>`:k=="seat"&&G.off>=0&&!a.ok?"":`<div class="n"><b>Filing:</b> ${filingOpen()?`open until the end of March ${nx}`:`<span class="dn">closed — it ended in March ${nx}</span>`}</div><div class="n"><b>Primary:</b> second quarter of ${nx} <small class="m">· Debates: third quarter</small></div><div class="n"><b>General election:</b> ${esc(elDay(nx))}</div>`;
  let act="";
  if(!a.ok)act=`<p class="m">${esc(a.why)} Nothing to declare for this office this cycle.</p>`;
+ else if(!open&&k!=G.run)act=`<p class="m">The filing deadline has passed for this year’s election.</p>`;
  else if(!lg.ok)act=`<p class="m"><b>You cannot run:</b> ${esc(lg.bar)}.</p>${lg.sig?`<p><button onclick="balDrive('${k}')">Collect petition signatures <small>(1 slot)</small></button> <button class="s" onclick="fund()">Raise money <small>(1 slot)</small></button></p>`:""}`;
  else if(run&&G.camp&&!G.camp.dead&&G.camp.k==k)act=`<p class="m"><b>${k=="seat"&&G.off>=0?"You are defending your seat.":"You are a declared candidate."}</b> Manage the campaign below.</p>`;
- else if(!open&&k!=G.run)act=`<p class="m">The filing deadline has passed for this year’s election.</p>`;
  else if(CD.ask==k)act=`<div class="c" style="background:var(--p2);margin:8px 0"><h3>${ic("ballot",14)} Declaring for ${esc(o.t)}</h3>${consequences(k).map(t=>`<div class="n">• ${esc(t)}</div>`).join("")}<p><button onclick="cdFile('${k}')">File as a candidate</button> <button class="s" onclick="cdCancel()">Not yet</button></p></div>`;
  else act=`<p><button onclick="cdAsk('${k}')">${k=="seat"&&G.off>=0?"Seek re-election":"Declare candidacy"}…</button> ${k!="seat"?`<button class="s" onclick="sound('${k}')">Sound out party leaders <small>(1 slot)</small></button> <button class="s" onclick="fund()">Raise money <small>(1 slot)</small></button>`:""}</p>`;
  return`<div class="c"><h3>${esc(o.t)} <small class="m">${esc(calTerm(G.home,k)||o.term)}</small></h3><p class="m">${esc(a.why)}</p>
