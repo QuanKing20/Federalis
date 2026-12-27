@@ -63,7 +63,7 @@ const LGX = (() => {
   const slots = () => (typeof G.cap === "number" ? G.cap : 0);
   const stageName = b => (typeof STG !== "undefined" && STG[b.st]) || b.st;
   const ruleOf = ch => {
-    if (ch === "USS") return "Cloture needs 60 of 100; fiscal bills may use budget reconciliation (51 votes) once a year; the Vice President’s party breaks ties.";
+    if (ch === "USS") return "Cloture takes 60 Yeas. Eligible budget bills can use reconciliation once every four quarters. A majority of votes cast decides passage, and the Vice President can break a tie.";
     if (fed(ch)) return "The Speaker controls the floor; the majority usually needs most of its own caucus.";
     const ov = typeof ovLab === "function" ? ovLab(ch) : "two-thirds of each chamber";
     return "Simple majority; the governor may veto and an override needs " + ov + ".";
@@ -338,18 +338,16 @@ const LGX = (() => {
    * not happened yet is a likelihood and is worded as one. The chair step reuses chairOutlook() from the drafting desk, so the
    * two screens can never disagree. Pure: reads state, creates nothing, consumes no random numbers.
    */
-  /**
-   * The U.S. Senate needs 60 Yeas to end a filibuster (congress.js floor()); 51 only passes a bill that is a budget vehicle
-   * the majority party can take through reconciliation, or one where cloture has already been invoked. Returns null elsewhere.
-   */
+  // A fiscal-only vote is a separate roll call. Never reuse the full bill's count for it.
   function senateGate(b, ch, p) {
     if (ch !== "USS") return null;
-    if (b.clo) return { state: p.y >= p.need ? "next" : "risk", line: "Cloture has already been invoked, so a simple majority decides it." };
-    const ld = G.ld && G.ld[ch], recon = !!ld && b.sp && b.sp.p === ld.maj && (b.p || []).some(x => typeof FISC !== "undefined" && FISC.includes(x.t));
-    if (p.y >= 60 && p.y <= 63) return { state: "risk", line: `Right at the 60-vote line: ${p.y} are projected Yea and 60 are needed to end a filibuster. The projection runs a few Yeas high because Not Voting and Present are left out, so this could fall short.` };
-    if (p.y >= 60) return { state: "next", line: `Likely, not counted: ${p.y} are projected Yea, and 60 are needed to end a filibuster.` };
-    if (recon) return { state: p.y >= p.need ? "next" : "risk", line: `Likely, not counted: ${p.required} would pass it, and 60 are needed to end a filibuster. As a budget bill from the majority party it could go through reconciliation, which needs only 51.` };
-    return { state: "risk", line: `Likely, not counted: ${p.required} would pass it, but 60 are needed to end a filibuster. ${p.y} are projected Yea.` };
+    if (b.clo) return { state: p.y >= p.need ? "next" : "risk", line: "Cloture has already been invoked. A majority of votes cast decides passage, with the Vice President able to break a tie." };
+    if (p.y >= 60) return { state: p.y <= 63 ? "risk" : "next", line: `${p.y} projected Yeas. Cloture takes 60.${p.y <= 63 ? " Absences or a change of vote could cost you cloture." : ""}` };
+    const ld = G.ld && G.ld[ch], fiscal = items => (items || []).some(x => typeof FISC !== "undefined" && FISC.includes(x.t));
+    const recon = ld && b.sp && b.sp.p === ld.maj && fiscal(b.p) && fiscal(b.ver?.[ch] || b.p)
+      && G.n.q - G.recon >= 4 && !(ld.lead === 0 && G.act["r"+b.id] === 0);
+    const line = `${p.y} projected Yeas, ${60-p.y} short of cloture.`;
+    return { state: "risk", line: recon ? line + " If the bill wins a majority or a favorable tie-break, reconciliation allows a new vote on fiscal provisions alone. The Vice President can break a tie on that vote too." : line };
   }
 
   /** The members who could still go either way on this bill, closest to the line first. Pure: reads votes, creates nothing. */
