@@ -124,10 +124,20 @@ function vL(){const all=CHALL.filter(c=>members(c).length);if(!all.includes(CHV)
  <details><summary class="m">Full legislative record (${G.done.length+G.arch.length} bill${G.done.length+G.arch.length==1?"":"s"})</summary>${G.done.slice(8).concat(G.arch).slice(0,200).map(b=>`<div class="n"><b>${esc(b.t)}</b> <small class="m">${b.q0||""} · ${STG[b.st]||b.st} · ${b.sp.id==0?"yours":esc(nmOf(b.sp.id))}</small><br><small class="m">${esc(b.why||"")}</small>${b.slim?"":histH(b)}</div>`).join("")}</details></div>`}
 // ---- Office
 const KT={ask:"var(--br)",con:"var(--ok)",grp:"var(--D)",sto:"var(--R)",hear:"var(--ok)",obj:"var(--br)",floor:"var(--R)",fail:"var(--mut)",vote:"var(--R)",exec:"var(--ac)",sx:"var(--br)"};
+function adBudgetH(it){
+ if(it.k!="camp"||!["gaf","atk"].includes(it.sub))return "";
+ const C=G.camp;
+ if(!activeAdOffer(it,C))return "";
+ const price=it.price??adAmt(C,it.sub=="atk"?1:0,"nat"),left=G.cash-price;
+ if(left<0)return `<p class="m">You need $${Math.ceil(-left)}k more for this $${price}k ad.</p>`;
+ const field=adAmt(C,1,"nat");
+ const note=left<field?` The mid-priced field option costs $${field}k.`:"";
+ return `<p class="m">Spending $${price}k on this ad leaves $${Math.floor(left)}k in campaign funds.${note}</p>`
+}
 function itemH(it){const m=it.mid?who(it.mid):null,left=it.due-G.n.q;
  return`<div class="it" style="border-left-color:${KT[it.k]||"var(--br)"}"><div class="row"><span class="pf" style="gap:10px;align-items:flex-start">${m?`<button class="lnk" onclick="openPro(${m.id})" aria-label="Open profile">${portrait(m,40)}</button>`:""}<span><small class="tag">${KIND[it.k]||"Note"}</small><b>${esc(it.t)}</b></span></span><small class="m">${left<=0?"decide this quarter":left==1?"by next quarter":left+" quarters left"}</small></div>
  <p>${esc(it.body)}</p>${m?`<small class="m">${m.job} · ${relLbl(m)}${m.rv?" · your rival":""}</small>`:""}${it.why?`<p class="why"><b>Why it matters:</b> ${esc(it.why)}</p>`:""}
- <div>${it.opts.map((o,i)=>`<button class="${i?"s":""}" onclick="inboxAct(${it.id},'${o.id}')">${esc(o.l)}</button>`).join(" ")}</div></div>`}
+ ${adBudgetH(it)}<div>${it.opts.map((o,i)=>`<button class="${i?"s":""}" onclick="inboxAct(${it.id},'${o.id}')">${esc(o.l)}</button>`).join(" ")}</div></div>`}
 function briefing(){const h=h0(),H=h.hist,pv=H.length>1?H[H.length-2]:null,P=[],ch=pch(),mine=G.bills.filter(b=>b.sp.id==0&&!b.req),du=pv?h.u-pv[0]:0,top=Object.entries(G.sal||{}).sort((a,b)=>b[1]-a[1])[0],I=openI(),dl=G.dl.filter(d=>d.st=="open"&&d.by=="me");
  P.push(`Unemployment in ${sn(G.home)} is ${f1(h.u)}%${pv?`, ${Math.abs(du)<.05?"unchanged":du>0?"up":"down"} ${Math.abs(du).toFixed(1)} points since last quarter`:""}. Average pay is $${f1(h.w)}k and ${f1(h.pov)}% of residents live below the poverty line. ${top&&top[1]>.5?`Mail to the office is dominated by ${CATS[top[0]]}.`:"Constituent mail is quiet."}`);
  if(ch){const ld=G.ld[ch],M=members(ch),d=M.filter(m=>m.p=="D").length,mj=Math.max(d,M.length-d);P.push(`The ${CHN[ch]} is ${ld.maj=="D"?"Democratic":"Republican"}-controlled, ${mj} to ${M.length-mj}. ${ld.maj==G.me.p?"Your party sets the agenda, so your standing with leadership is the thing to protect.":"You are in the minority: your bills move only if the majority lets them, or if you give some of its members a reason to."}`)}
