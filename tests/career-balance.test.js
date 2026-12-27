@@ -13,7 +13,9 @@ function reported() {
       if(!m.P){m.p="D";m.ideo=bi(bill.p);m.loy=1;m.rel=0}
     });
     IX=null;CHALL.forEach(organize);
-    tick(1);tick(1);
+    tick(1);
+    inboxAct(G.inbox.find(i=>i.k==="hear"&&i.bill===bill.id).id,"staff");
+    tick(1);
   `);
   assert.equal(g.run("bill.st"),"calendar");
   return g;
