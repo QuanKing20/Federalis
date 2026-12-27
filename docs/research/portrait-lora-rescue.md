@@ -102,3 +102,9 @@ Evidence: branch `claude/portrait-e0-evidence`, folder e2 (commit f68c412), trai
 - **Skin:** E2 still has warm highlights on forehead and cheeks, shiny on two sitters.
 - **Ageing:** c1_f28 at 28 and 62 stays the same person with E2.
 **Interpretation:** captions and retraining did not produce a clear gain over V3. Palette, lighting and identity variety are controlled well; the remaining gap is facial finish (younger, smoother, idealized in the originals). The nominal age stages are probably 10+ years above the originals' apparent age; calibrating age words down is an untested free fix.
+
+## E6: age test and 20-portrait pilot (V3 at 0.76, 832x1040, 20 steps, no IP-Adapter, signature negative)
+Evidence: branch `claude/portrait-e0-evidence` e6/ (commit c5fc7a3); prompts in `e6/prompts.json` on `claude/project-thread-azwu8q`. 10-17 s per image, one RAM-floor retry (p17).
+- **Age test (6 unseen references):** lower apparent ages and softer wording removed the big smiles and handlebar moustache and made faces younger and slimmer, but over-corrected: expressions became stern and cold, faces angular, a "man, 27" came out as a woman (pilot3010c), a thin moustache disappeared, and skin read darker than the original on one.
+- **Pilot (20 people across ages, sexes, ethnicities):** all 20 are distinct, believable and painted, with no repeated face and no IP-Adapter involved; skin tones follow the descriptions (p10 reads pale, p01/p06/p13/p19 slightly dark). Weaknesses: all frontal with a flat serious stare, backdrops cooler and plainer than the originals' warm brown glow, faces more angular than the originals, requested faint smiles not visible, a signature scrawl in p03 and specks in p13/p14.
+- Next wording round to try: "relaxed warm expression with a faint smile in the eyes", "slight three-quarter turn", "warm directional light", keep slim-face wording milder, keep the backdrop phrase "warm brown backdrop with a soft gold glow" for most of the set.
