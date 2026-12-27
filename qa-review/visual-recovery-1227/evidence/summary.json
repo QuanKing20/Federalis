@@ -1,0 +1,48 @@
+{
+  "before": {
+    "total": 907,
+    "blocker": 0,
+    "high": 431,
+    "medium": 132,
+    "low": 344,
+    "realHigh": 52,
+    "realMedium": 42,
+    "contrastText": 54,
+    "stateIndistinct": 10,
+    "stateColourOnly": 25
+  },
+  "after": {
+    "total": 717,
+    "blocker": 0,
+    "high": 376,
+    "medium": 105,
+    "low": 236,
+    "realHigh": 0,
+    "realMedium": 15,
+    "contrastText": 0,
+    "stateIndistinct": 0,
+    "stateColourOnly": 25
+  },
+  "beforeChecks": {
+    "target.small": 19,
+    "clip.text": 484,
+    "contrast.comfort": 270,
+    "contrast.text": 54,
+    "heading.duplicate": 9,
+    "state.colour-only": 25,
+    "section.empty": 7,
+    "occlusion.hit-test": 28,
+    "clip.truncated": 1,
+    "state.indistinct": 10
+  },
+  "afterChecks": {
+    "contrast.comfort": 161,
+    "clip.text": 466,
+    "state.colour-only": 25,
+    "heading.duplicate": 9,
+    "occlusion.hit-test": 28,
+    "section.empty": 7,
+    "target.small": 20,
+    "clip.truncated": 1
+  }
+}

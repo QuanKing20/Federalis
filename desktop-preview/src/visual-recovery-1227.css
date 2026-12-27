@@ -40,6 +40,7 @@ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv 
 html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv > .dk-switch button[aria-pressed="true"]{
   background:linear-gradient(180deg,#e6ce99,#c9a96f)!important;border-color:#f0dbad!important;color:#191610!important;
   font-weight:700!important;box-shadow:inset 0 1px 0 #ffffff52!important;
+  text-decoration:underline!important;text-underline-offset:4px;text-decoration-thickness:2px;
 }
 html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .rkv > .rk-switch button:focus-visible,
 html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv > .dk-switch button:focus-visible{
@@ -181,6 +182,7 @@ html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Execu
 }
 html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec .xg-switch .s.on{
   background:linear-gradient(180deg,#e6ce99,#c9a96f)!important;border-color:#f0dbad!important;color:#191610!important;font-weight:700!important;
+  text-decoration:underline!important;text-underline-offset:4px;text-decoration-thickness:2px;
 }
 
 /* ---------- 5. Elections: campaign-hq painting behind the road-ahead mast ---------- */
