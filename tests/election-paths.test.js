@@ -17,12 +17,12 @@ function contest(party="D",k="pres",independent=false) {
 test("preparation gives at most 0.6 primary points and does not change general polling directly",()=>{
   const g=contest();
   g.run(`
-    const score=()=>pScore(race,G.me,G.me.p),before=score();
+    const prepPrimaryScore=()=>pScore(race,G.me,G.me.p),before=prepPrimaryScore();
     const general=()=>shareOf(race,{poll:1}).sh;
     race.nom.D=G.me;const initial=general();G.cap=5;
     prepDebate();prepDebate();prepDebate()
   `);
-  assert.ok(g.run("Math.abs(score()-before-.6)<1e-9"));
+  assert.ok(g.run("Math.abs(prepPrimaryScore()-before-.6)<1e-9"));
   assert.ok(g.run("player.prep===2&&G.cap===3&&general()===initial"));
 });
 
