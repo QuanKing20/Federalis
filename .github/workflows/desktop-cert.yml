@@ -43,7 +43,9 @@ jobs:
           python tools/cert/package.py $env:REV receipts
       - name: Extract independently and check both trees against checkout
         run: |
+          $watch = [Diagnostics.Stopwatch]::StartNew()
           Expand-Archive -LiteralPath receipts/Republic.zip -DestinationPath WindowsExtract -ErrorAction Stop
+          Write-Host "Standard extraction milliseconds" $watch.ElapsedMilliseconds
           node tools/cert/verify.cjs receipts $env:REV WindowsExtract
       - name: Verify every HTTP resource and script policy
         run: node candidate-qa/ch156-runtime-http.cjs "receipts/Republic QA – Québec"
@@ -69,6 +71,21 @@ jobs:
         run: |
           $env:BASE | Set-Content receipts/baseline.txt
           node tools/cert/endurance.cjs prior/desktop-preview "receipts/Republic QA – Québec" receipts/endurance.json
+      - name: Extract and certify compact player ZIP
+        run: |
+          python tools/cert/compact.py Republic-Desktop.zip
+          if ($LASTEXITCODE) { exit 1 }
+          $watch = [Diagnostics.Stopwatch]::StartNew()
+          Expand-Archive -LiteralPath Republic-Desktop.zip -DestinationPath "Compact QA – Québec" -ErrorAction Stop
+          Write-Host "Compact extraction milliseconds" $watch.ElapsedMilliseconds
+          node tools/cert/compact-verify.cjs "Compact QA – Québec"
+          if ($LASTEXITCODE) { exit 1 }
+          node tools/cert/desktop.cjs "Compact QA – Québec" receipts/compact.json --compact
+          if ($LASTEXITCODE) { exit 1 }
+          foreach ($round in 1,2,3) {
+            node tools/cert/interaction.cjs "Compact QA – Québec" "receipts/compact-click-$round.json"
+            if ($LASTEXITCODE) { exit 1 }
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

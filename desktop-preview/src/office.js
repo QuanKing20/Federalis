@@ -52,8 +52,11 @@ const FNAME=id=>(FACS[id]||["Independent"])[0],GNAME=id=>(GROUPS.find(g=>g[0]==i
 const BXC=new WeakMap();
 // A bill version is summarized for every member the vote model asks about, so the summary of a vote clone (bv: same provisions, same deficit)
 // is kept for the quarter instead of recomputed per member. Real bills keep their existing per-object cache.
-const BXP=new WeakMap();
+// Provision summaries are quarter-specific. Do not retain a stale
+// summary for every historical provision still reachable from the career.
+let BXP=new WeakMap(),bxQuarter=-1;
 function bx(b){let x=BXC.get(b);if(x)return x;const P=b.p||[];
+ if(bxQuarter!==G.n.q){BXP=new WeakMap();bxQuarter=G.n.q}
  {const c=BXP.get(P);if(c&&c.q===G.n.q&&c.d===(b.def||0)){BXC.set(b,c.x);return c.x}}
  const s=h0(),pc=p=>stat(s,[p]);
  x={tup:0,tcut:0,spend:0,cuts:0,mw:0,reg:0,rc:0,aud:0,fisc:0,sun:0,tgt:0,brd:0,rep:0,iss:new Set(),gs:{},fx:{},fr:{},bad:{}};
@@ -105,11 +108,11 @@ function V(m,b,out){const x=bx(b),sp=b.sp;_v=0;_o=out||null;
  if(b.vt&&G.me&&m.p==G.me.p&&sp.id!=0&&!b.req)add("veto",-.55*(.35+.65*m.loy),()=>`the ${b.lvl=="F"?"President":"Governor"}’s veto threat`);
  if(x.iss.has(m.cat))add("issue",.25,()=>`it addresses ${CATS[m.cat]}, the concern in their district`);
  const sal=((G.sal||{})[m.cat]||0);if(sal&&x.iss.has(m.cat))add("issue",.1*sal,"public attention to the issue");
- if(G.sal){let pr=0;x.iss.forEach(k=>pr+=G.sal[k]||0);if(pr>.5)add("pressure",.05*Math.min(3,pr),"public pressure to act")}
+ if(G.sal){let pr=0;for(const k of x.iss)pr+=G.sal[k]||0;if(pr>.5)add("pressure",.05*Math.min(3,pr),"public pressure to act")}
  if(sp.id==0&&G.trk)add("record",.04*cl(G.trk,-5,5),G.trk>0?"your record of getting bills passed":"your record of failed bills");
  const df=x.def>0?-4.9*x.def*(m.ideo>0?1.2:.4):0;if(df)add("fiscal",df,"the cost to the budget");
  const fv=x.fx[m.fac]||0;if(fv)add("faction",fv*(.5+.5*m.loy)*.8,()=>`their ${FNAME(m.fac)} objects: ${x.fr[m.fac]}`);
- let gv=0,gt="",gm=0;for(const g in m.ties){const a=(x.gs[g]||0)*m.ties[g]*.45;gv+=a;if(Math.abs(a)>gm){gm=Math.abs(a);gt=g}}if(gv)add("group:"+gt,gv,()=>`the ${GNAME(gt)} ${gv>0?"supports":"opposes"} ${x.bad[gt]||"it"}`);
+ let gv=0,gt="",gm=0;for(const g in m.ties){const a=(x.gs[g]||0)*m.ties[g]*.45;gv+=a;if(_o&&Math.abs(a)>gm){gm=Math.abs(a);gt=g}}if(gv&&!_o)_v+=gv;else if(gv)add("group:"+gt,gv,()=>`the ${GNAME(gt)} ${gv>0?"supports":"opposes"} ${x.bad[gt]||"it"}`);
  if(b.cau)for(const c of G.cau||[]){if(!x.iss.has(c.k))continue;const k=b.cau[c.id];if(k&&c.mem.includes(m.id)&&m.id!=c.lead)add("caucus",k*.4*(.4+.6*m.loy),()=>`the ${c.nm} ${k>0?"backs":"opposes"} it`);else if(k>0&&sp.id==0&&c.mem.includes(0)&&c.mem.includes(m.id))add("caucus",.15,()=>`you and they sit in the ${c.nm}`)}
  if(b.cmt&&b.cmt[m.id])add("commit",b.cmt[m.id]>0?1.6:-1.6,b.cmt[m.id]>0?(sp.id==0?"their commitment to you":"their deal with the sponsor"):(sp.id==0?"their promise to oppose":"their pledge to the opposition"));
  if(m.fd!=null&&m.fd==sp.id)add("feud",-.55,"their feud with the sponsor");
@@ -145,7 +148,7 @@ function amendOpts(b,P){const s=h0(),o=[],name=p=>D(p,s).replace(/^./,c=>c.toUpp
 function badP(P){const s=h0(),x={tx:{...s.tx},mw:s.mw,reg:s.reg,sp:{...s.sp},dbr:0,pc:0,ex:{},rc:0};for(let i=0;i<P.length;i++){const w=vld({...P[i]},x,Object.assign(Object.create(s),{tx:s.tx,mw:s.mw,reg:s.reg,sp:s.sp}),i);if(w)return w}return null}
 // how far an amendment moves the bill's substance (used to pick the least distorting compromise)
 const dist=(b,P,Q)=>Math.abs(bi(P)-bi(Q))+Math.abs(P.length-Q.length)*.05+Math.abs(stat(h0(),P)-stat(h0(),Q))/Math.max(50,rev(h0()))*3;
-const yesN=(M,b,P)=>{const bb=bv(b,P);return M.filter(m=>m.P?vote(G.me,bb)>0:vote(m,bb)>0).length};
+const yesN=(M,b,P)=>{const bb=bv(b,P);let n=0;for(const m of M)if(vote(m.P?G.me:m,bb)>0)n++;return n};
 // ---- deals: promises made to and by you are tracked until they are kept or broken
 // The ledger records why a promise ended; the news digest must say it too, in one sentence, whatever the outcome.
 const dealWhy=w=>{w=String(w||"").trim().replace(/[.]+$/,"");return w?w.charAt(0).toLowerCase()+w.slice(1):""};
@@ -199,7 +202,7 @@ const termV=(m,bb,key)=>{const o=[];V(m,bb,o);return o.filter(p=>p[0]==key).redu
 // A committee chair who has not scheduled the bill must also pass the chair's own test (chairOK) on the amended text, or "I could vote yes" would promise a hearing the chair still refuses.
 function fixesFor(m,b,P,key){const bb=bv(b,P),v0=V(m,bb),t0=key?termV(m,bb,key):0,out=[],C=b.st=="committee"?cmte(b.ch,b.cm):null,hold=!!C&&C.chair==m.id&&!b.hd&&!b.hn;for(const a of amendOpts(b,P)){const Q=a.fn(P),bq=bv(b,Q),v1=V(m,bq);if(v1>v0+.04&&(!key||termV(m,bq,key)>t0+.04))out.push({a,gain:+(v1-v0).toFixed(2),ok:v1>.05&&(!hold||!!chairOK(m,{...b,ver:{...b.ver,[b.ch]:Q}},0)),cost:dist(b,P,Q)})}
  return out.sort((p,q)=>(q.ok-p.ok)||(p.cost-q.cost))}
-function objOf(m,b,P){const bb=bv(b,P),parts=[],v=V(m,bb,parts),neg=parts.filter(p=>p[1]<-.1&&p[0]!="ideo"&&p[0]!="noise").sort((a,c)=>a[1]-c[1])[0];
+function objOf(m,b,P,prepared){const bb=prepared||bv(b,P),parts=[],v=V(m,bb,parts),neg=parts.filter(p=>p[1]<-.1&&p[0]!="ideo"&&p[0]!="noise").sort((a,c)=>a[1]-c[1])[0];
  const ID_L=["It goes further than I can support.","My constituents did not send me to expand government this far.","I would want it narrower before I put my name to it.","That is more than my district will accept.","I agree with the goal, but not with the size of it.","I could support the idea. Not this version."],ID_R=["It does not go far enough for the people I represent.","I would vote for a stronger version.","Half-measures will not satisfy my district.","It stops short of what the problem requires.","The goal is right. The bill is too timid."],hh=hn(m.id,b.id||0);
  let k="ideo",txt=(bb.i<m.ideo?ID_L:ID_R)[Math.floor(hh*(bb.i<m.ideo?ID_L:ID_R).length)];if(neg){const key=neg[0];k=key.split(":")[0];txt=key=="fiscal"?"It isn’t paid for, and my voters won’t back deficit spending.":key=="faction"?neg[2].replace(/^their /,"My ")+".":k=="group"?neg[2]+", and I can’t cross them.":key=="sponsor"?"I don’t know that I can count on this coming together.":key=="word"?"Your record on keeping commitments worries me.":txt}
  else if(!bx(bb).iss.has(m.cat)&&m.obj.k=="safe"){k="local";txt=`There’s nothing in it for my district, where ${CATS[m.cat]} is the concern.`}
@@ -342,10 +345,13 @@ function holdHearing(b,V0,C,M,chair,waive){const cands=witCands(b,V0),by=id=>can
  const cv=vote(chair,bv(b,V0)),opp=cands.filter(w=>(cv<0?w.side<0:w.side>0)&&!pick.includes(w)).sort((p,q)=>q.pow-p.pow)[0];if(opp)pick.push({...opp,byChair:1});
  const tst={};for(const m of M){let t=0;for(const w of pick)t+=w.side*w.pow*(.1+.2*((w.g&&(m.ties||{})[w.g])||0)+(w.iss&&m.cat==w.iss?.12:0));tst[m.id]=+cl(t,-.45,.45).toFixed(2)}
  b.tst=Object.assign(b.tst||{},tst);const bb=bv(b,V0),objs=[];
- for(const m of M){if(m.P)continue;const v=V(m,bb);if(v<.15&&objs.length<8){const o=objOf(m,b,V0);if(o.k!="ideo"||objs.length<3)objs.push(o)}}
+ // Testimony is already applied. One unchanged vote per member suffices
+ // for both the leaning count and the shortlist of objections.
+ let yb=0;
+ for(const m of M){const v=V(m,bb);if(v>0)yb++;if(m.P)continue;if(v<.15&&objs.length<8){const o=objOf(m,b,V0,bb);if(o.k!="ideo"||objs.length<3)objs.push(o)}}
  const seen=new Set(),top=objs.filter(o=>{const k=o.k+o.txt;if(seen.has(k))return false;seen.add(k);return true}).slice(0,4);b.obj=top;
  b.hr={q:dt(),c:C.nm,wit:pick.map(w=>({nm:w.nm,side:w.side,say:w.say,sup:w.sup,ch:w.byChair?1:0})),obj:top.map(o=>({nm:nmOf(o.mid),fac:FNAME((who(o.mid)||{}).fac),txt:o.txt})),staff};
- const yb=M.filter(m=>vote(m,bv(b,V0))>0).length;
+
  log(b,b.ch,"hearing",waive?`Hearing waived: the ${CHN[b.org]} already passed it.`:`Hearing before the ${C.nm} Committee (Chair ${chair.nm}). Witnesses: ${pick.map(w=>`${w.nm} (${w.side>0?"for":w.side<0?"against":"neutral"})`).join("; ")}. ${top.length?`Objections: ${top.map(o=>`${nmOf(o.mid)} — “${o.txt}”`).join(" ")} `:""}After testimony ${yb} of ${M.length} members lean Yea.`);
  if(b.sp.id==0){const first=top[0],fm=first?who(first.mid):null;
   post("obj",{key:"obj"+b.id,bill:b.id,t:`Objections to your ${b.t}`,body:top.length?`After the hearing, ${top.length} member${top.length>1?"s":""} voiced specific objections. ${fm?`${fm.nm} (${fm.p}) said: “${first.txt}” `:""}${yb} of ${M.length} committee members lean Yea.`:`The hearing went well: ${yb} of ${M.length} committee members lean Yea.`,why:"Markup is next. Members who object can be won over with concrete changes, or you can go in with the votes you have.",dl:1,opts:[{id:"go",l:"Work the bill"},{id:"ok",l:"Proceed to markup"}]})}}

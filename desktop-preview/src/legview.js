@@ -56,7 +56,7 @@ const legView = (() => {
     const k = b.id + "|" + ch;
     if (!PROJ.has(k)) { const p = whipN(b, ch);
       // Use the chamber text and respect an explicit vote over the player's default inclination.
-      const action = G.act["v" + b.id];
+      const action = b.st !== "committee" && typeof floorChoice === "function" ? floorChoice(b) : G.act["v" + b.id];
       if (pch() === ch && action !== undefined) {
         p.y += Number(action === 1) - Number(vote(G.me, bv(b, b.ver[ch] || b.p)) > 0);
       }
@@ -403,7 +403,7 @@ const legView = (() => {
       picker.add(new Option("Find a member…", ""));
       const names = [];
       const selected = billsIn(ch).find(b => "b" + b.id === HM);
-      const action = selected && G.act["v" + selected.id];
+      const action = selected && (selected.st !== "committee" && typeof floorChoice === "function" ? floorChoice(selected) : G.act["v" + selected.id]);
       for (const seat of seats) {
         seat.setAttribute("tabindex", "-1");
         const id = /^openPro\((\d+)\)$/.exec(seat.getAttribute("onclick"))[1];

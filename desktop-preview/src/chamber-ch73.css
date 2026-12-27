@@ -71,3 +71,16 @@ html[data-ch73kbd] .lgx-plan .ch73-magnify:focus-visible {
 html[data-ch73kbd] .shell #main-content .lgx-plan svg.hemi .seat[tabindex]:focus-visible {
   outline: none !important;
 }
+
+/* Define each seat with a crisp rim instead of a separate blur pass.
+   Retain the player's gold halo, selection rings and pointer/keyboard cues. */
+html[data-ch73kbd] .lgx-plan .seat:not(.me):not(:hover):not(:focus) .seat-tile {
+  filter: none;
+  stroke: #101c27;
+  stroke-width: .9;
+}
+html[data-ch73kbd] .lgx-plan .seat-edge {
+  stroke: #101823;
+  stroke-opacity: .82;
+  stroke-width: .85;
+}

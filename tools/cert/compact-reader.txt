@@ -1,0 +1,35 @@
+ // The index order and every resource digest come from the pinned manifest.
+ const sizes=/*SIZES*/,pack=path.join(root,"Republic.dat");
+ const regular=()=>{const st=fs.lstatSync(pack);assert.ok(st.isFile()&&!st.isSymbolicLink(),"Expected a regular data file");return st};
+ assert.equal(regular().size,sizes.reduce((a,b)=>a+b,0),"Wrong data length");
+ function readPart(fd,buf,offset,digest,name){
+  let n=0;
+  while(n<buf.length){
+   const count=fs.readSync(fd,buf,n,buf.length-n,offset+n);
+   if(!count)throw Error("Incomplete package file: "+name);
+   n+=count;
+  }
+  assert.equal(sha(buf),digest,"Changed package file: "+name);
+  return buf;
+ }
+ // Verify everything before the server starts. Retain only core resources.
+ // A requested portrait is verified again on the very buffer sent to the browser.
+ function portrait(offset,size,digest,name){
+  regular();
+  const file=fs.openSync(pack,"r");
+  try{return readPart(file,Buffer.allocUnsafeSlow(size),offset,digest,name)}
+  finally{fs.closeSync(file)}
+ }
+ const scratch=Buffer.allocUnsafeSlow(Math.max(...sizes)),fd=fs.openSync(pack,"r");
+ try{
+  let offset=0,i=0;
+  for(const [name,digest] of Object.entries(manifest)){
+   const size=sizes[i++],at=offset,type=types[path.extname(name)];
+   if(name.startsWith("assets/portraits/")&&name.endsWith(".webp")){
+    readPart(fd,scratch.subarray(0,size),at,digest,name);
+    files.set("/"+name,{type,get bytes(){return portrait(at,size,digest,name)}});
+   }else files.set("/"+name,{type,bytes:readPart(fd,Buffer.allocUnsafeSlow(size),at,digest,name)});
+   offset+=size;
+  }
+  assert.equal(i,sizes.length);
+ }finally{fs.closeSync(fd)}

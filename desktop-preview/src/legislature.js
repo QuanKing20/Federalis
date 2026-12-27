@@ -112,17 +112,18 @@ const LGX = (() => {
       const C = b.st === "committee" && b.cm && G.cm && G.cm[ch] && typeof cmte === "function" ? cmte(ch, b.cm) : null;
       const M = C ? C.mem.map(who).filter(Boolean) : members(ch);
       const bb = bv(b, b.ver[ch] || b.p);
-      let y = 0, n = 0, u = 0;
+      let y = 0, n = 0, u = 0, leanY = 0, present = 0;
       for (const m of M) {
         let v;
         if (m.P) {
-          const a = G.act && G.act["v" + b.id];
+          const a = !C && typeof floorChoice === "function" ? floorChoice(b) : G.act && G.act["v" + b.id];
+          if (a === 2) { present++; continue; }
           v = a === 1 ? 1 : a === 0 ? -1 : vote(G.me, bb);
         } else v = vote(m, bb);
-        if (Math.abs(v) < .12) u++;
+        if (Math.abs(v) < .12) { u++; if (v > 0) leanY++; }
         if (v > 0) y++; else n++;
       }
-      PROJ.set(key, { y, n, u, tot: M.length, need: Math.floor(M.length / 2) + 1, committee: !!C, group: C ? C.nm : CHN[ch] });
+      PROJ.set(key, { y, n, u, leanY, present, tot: M.length, need: Math.floor(M.length / 2) + 1, committee: !!C, group: C ? C.nm : CHN[ch] });
     }
     return PROJ.get(key);
   }
@@ -184,7 +185,7 @@ const LGX = (() => {
 
   function seatingMarkup(st, mode, b) {
     let html = hemi(st.ch, { mode: mode === "trust" ? "trust" : "party", bill: b });
-    const action = b && st.my === st.ch ? G.act && G.act["v" + b.id] : undefined;
+    const action = b && st.my === st.ch ? (b.st !== "committee" && typeof floorChoice === "function" ? floorChoice(b) : G.act && G.act["v" + b.id]) : undefined;
     if (b && action !== undefined) {
       const label = G.me.nm + " · Your vote: " + (action === 1 ? "yea" : action === 0 ? "nay" : "present");
       const fill = action === 0 ? "#d68b82" : action === 2 ? "#8c9aa7" : "#86bba0";
@@ -513,7 +514,10 @@ const LGX = (() => {
   function floorPanelB(st, b) {
     if (!b) return `<section class="lgx-panel lgx-floor" aria-label="Floor count"><h2>Floor count</h2><p class="lgx-note">No bill is pending before the chamber. Draft a bill to start one.</p></section>`;
     const p = projected(b, st.ch);
-    const total = Math.max(1, p.tot), yp = p.y / total * 100, up = p.u / total * 100, np = p.n / total * 100;
+    // Leaning voters contribute to the forecast, but each seat should
+    // appear only once in the visual breakdown.
+    const likelyY = p.y - p.leanY, likelyN = p.n - (p.u - p.leanY);
+    const total = Math.max(1, p.tot), yp = likelyY / total * 100, up = p.u / total * 100, np = likelyN / total * 100;
     const short = p.need - p.y;
     const blocs = (() => { try { return typeof coalOf === "function" ? coalOf(b) : []; } catch (e) { return []; } })();
     const fm = f => (typeof FNAME === "function" ? FNAME(f) : String(f));
@@ -521,9 +525,10 @@ const LGX = (() => {
       <header class="lgx-panel-head"><h2>${p.committee ? "Committee count" : "Floor count"}</h2><span class="lgx-stage s-${E(b.st)}">${E(stageName(b))}</span></header>
       <h3 class="lgx-div-title">${E(b.t)}</h3>
       <p class="lgx-sub">${E(sponsor(b))}${b.cm ? " · " + E(cmLabel(b)) : ""} · ${E(p.group)}</p>
-      <div class="lgx-b-whip" role="img" aria-label="${p.y} likely yea, ${p.u} undecided, ${p.n} likely nay of ${p.tot} seats">${p.y ? `<span class="y" style="width:${yp}%"></span>` : ""}${p.u ? `<span class="u" style="width:${up}%"></span>` : ""}${p.n ? `<span class="n" style="width:${np}%"></span>` : ""}</div>
-      <dl class="lgx-b-counts"><div><dt>Likely yea</dt><dd>${p.y}</dd></div><div><dt>Undecided</dt><dd>${p.u}</dd></div><div><dt>Likely nay</dt><dd>${p.n}</dd></div><div><dt>Needed</dt><dd>${p.need}</dd></div></dl>
-      <p class="lgx-b-verdict ${short <= 0 ? "ok" : "warn"}">${short <= 0 ? `Projected to pass with ${p.y - p.need} to spare.` : `Short by ${short} vote${short === 1 ? "" : "s"}.`} <small>Projection from current positions, not a recorded result.</small></p>
+      <div class="lgx-b-whip" role="img" aria-label="${likelyY} likely yea, ${p.u} undecided, ${likelyN} likely nay${p.present ? ", 1 present" : ""} of ${p.tot} seats">${likelyY ? `<span class="y" style="width:${yp}%"></span>` : ""}${p.u ? `<span class="u" style="width:${up}%"></span>` : ""}${likelyN ? `<span class="n" style="width:${np}%"></span>` : ""}${p.present ? `<span style="width:${100 / total}%;background:#c3b69e"></span>` : ""}</div>
+      <dl class="lgx-b-counts"><div><dt>Likely yea</dt><dd>${likelyY}</dd></div><div><dt>Undecided</dt><dd>${p.u}</dd></div><div><dt>Likely nay</dt><dd>${likelyN}</dd></div><div><dt>Needed</dt><dd>${p.need}</dd></div></dl>
+      ${p.present ? '<p class="lgx-note">Your vote is Present.</p>' : ""}
+      <p class="lgx-b-verdict ${short <= 0 ? "ok" : "warn"}">${short <= 0 ? `Projected to pass with ${p.y - p.need} to spare.` : `Short by ${short} vote${short === 1 ? "" : "s"}.`} <small>Forecast includes ${p.leanY} undecided leaning Yea. This is not a recorded vote.</small></p>
       ${blocs.length ? `<div class="lgx-b-blocs"><h4>Coalition blocs</h4>${blocs.map(x => `<div class="lgx-b-bloc"><div class="lgx-b-bloc-t"><b>${E(fm(x.f))}</b><small>${x.y} Yea · ${x.u} undecided · ${x.n} Nay</small>${x.con ? `<p>Most cited concern (${x.cn}): “${E(x.con)}”</p>` : ""}</div>${st.mine && x.w ? `<button type="button" class="lgx-btn secondary small" onclick="talk(${x.w.m.id},${b.id})" title="Talk to the member of this bloc closest to yes">Talk</button>` : ""}</div>`).join("")}</div>` : ""}
       <div class="lgx-floor-acts"><button type="button" class="lgx-btn secondary small" onclick="HM='b${b.id}';render()">Show likely vote on seats</button>${st.mine && G.foc !== b.id && ["committee", "calendar"].includes(b.st) ? `<button type="button" class="lgx-btn small" onclick="focusBill(${b.id})">Open campaign</button>` : ""}</div>
     </section>`;
