@@ -423,7 +423,7 @@ function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="ope
   else if(oid=="help"){if(G.off<0){done("You hold no office, so there is no office to take the case.");msg="No office to act.";render();return}if(c.cs){done("Your office is already working on their case.");msg=it.res;return render()}
    // Casework is work: a caseworker's time comes out of the office budget, and with no staff the member does it personally with a schedule slot.
    if(G.stf>0){if((G.bud||0)<4){msg="Your office budget cannot cover another caseworker’s time ("+omny(4)+").";return render()}G.bud-=4}else{if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--}
-   c.cs={q:G.n.q};c.mood+=.5;pub("service",.4,`Your office took up ${c.nm}’s case in ${c.town}`);done("Your office took the case. Expect a report on it next quarter.")}
+   c.cs={q:G.n.q};c.mood+=.5;done("Your office took the case. Expect a report on it next quarter.")}
   else if(oid=="seen"){done("Filed.")}
   else{c.mood-=.3;const live=(G.sal[c.iss]||0)>1;if(live)pub("silence",-.5,`${c.nm} wrote about ${CATS[c.iss]} and heard nothing`);done(live?`No reply sent. ${CATS[c.iss][0].toUpperCase()+CATS[c.iss].slice(1)} is a live concern in your district, and word gets around.`:"No reply sent. Nothing rides on this one.")}}
  else if(it.k=="ecn"){ecnAns(it,oid,done)}

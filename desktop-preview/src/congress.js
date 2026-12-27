@@ -134,7 +134,10 @@ function decisiveVote(M,b){const me=M.find(m=>m.P);if(!me||me.v>1||b.ch!==pch())
  const c=v=>M.filter(m=>m.v===v).length,r0={M,y:c(1),n:c(0),p:c(2),nv:c(3)},yea=me.v===1,r1=yea?{...r0,y:r0.y-1,n:r0.n+1}:{...r0,y:r0.y+1,n:r0.n-1};
  const won=carried(b.ch,r0);if(won===carried(b.ch,r1))return;
  const w=yea?"Yea":"Nay",res=`${b.t} ${won?"passed":"failed"} ${r0.y}–${r0.n}`;
- digest(`Your ${w} decided it: ${res}.`);pub("decisive",.8,`Your ${w} decided ${b.t}`);
+ digest(`Your ${w} decided it: ${res}.`);
+ // the record follows how the vote sits at home: a pledge kept or broken on this bill decides it, otherwise the district's own lean against the bill
+ {const dl=G.me.dl||0,di=(dl>0?-1:1)*(.22+.5*Math.min(1,Math.abs(dl)/45)),ds=.5*(1-1.1*Math.abs(di-b.i)),like=ds>.1?1:ds<-.1?-1:0,pl=G.dl.filter(d=>d.by=="me"&&d.bill==b.id&&d.end==G.n.q&&(d.st=="kept"||d.st=="broken")).reduce((a,d)=>a+(d.st=="kept"?1:-1),0),
+  sg=pl?Math.sign(pl):(yea?like:-like);if(sg)pub("decisive",.8*sg,`Your ${w} decided ${b.t}${pl?(sg>0?", as you had promised":", against your word"):sg>0?", as your district would want":", against what your district wants"}`)}
  news(`${G.me.nm}’s vote decides ${b.t}`,`${res} in the ${CHN[b.ch]}; one vote the other way and the result flips.`);
  const sp=b.sp&&b.sp.id>0?who(b.sp.id):null;if(sp&&!sp.P&&yea&&won)remember(sp,"help",5,`your Yea carried their ${b.t}`,b.id);
  for(const m of M){if(m.P||m.v>1)continue;const same=(m.v===1)===yea;

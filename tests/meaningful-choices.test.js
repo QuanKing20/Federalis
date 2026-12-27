@@ -86,6 +86,16 @@ test("a vote that decides the result is reported, and one that does not is not",
   assert.equal(wide.dig, "");
   assert.equal(wide.news.length, 0);
 });
+test("a deciding vote helps the record when the district agrees, hurts when it does not, and is neutral when split", () => {
+  const g = fresh();
+  g.run(`TXT="Title: Roads Act\\nSpend $90 million on roads.";dfSplit&&dfSplit();tab="Draft";an();intro()`);
+  const rec = (dl, bi, vote) => J(g, `(()=>{const b=G.bills.find(x=>x.sp.id==0),M=members(b.ch),me=M.find(m=>m.P);b.ch=pch();b.i=${bi};G.me.dl=${dl};const others=M.filter(m=>!m.P);const need=Math.floor(M.length/2)+1;
+    others.forEach((m,i)=>{m.v=${vote}==1?(i<need-1?1:0):(i<others.length-need+1?0:1)});me.v=${vote};G.pub=[];decisiveVote(M,b);const e=G.pub.find(x=>x.k=="decisive");return e?e.w:0})()`);
+  assert.ok(rec(30, -.7, 1) > 0, "left district, left bill, Yea");
+  assert.ok(rec(30, .8, 1) < 0, "left district, right bill, Yea");
+  assert.ok(rec(30, .8, 0) > 0, "left district, right bill, Nay");
+  assert.equal(rec(0, -0.68, 1), 0, "split district records nothing");
+});
 test("a swap costs a schedule slot and a plain promise does not", () => {
   const g = fresh();
   g.run(`TXT="Title: Roads Act\\nSpend $90 million on roads.";dfSplit&&dfSplit();tab="Draft";an();intro()`);
