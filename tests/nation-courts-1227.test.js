@@ -15,12 +15,12 @@ async function go(tab){const browser=await chromium.launch({args:["--allow-file-
 test("Nation comparison is six scorecards in three columns with large values",async()=>{
  const [b,p]=await go("State");
  const r=await p.evaluate(()=>{const li=[...document.querySelectorAll(".cp-nation li")];
-  return {n:li.length,x:new Set(li.map(e=>Math.round(e.getBoundingClientRect().left))).size,fs:parseFloat(getComputedStyle(li[0].querySelector("b")).fontSize),h:li[0].getBoundingClientRect().height};});
+  return {n:li.length,x:new Set(li.map(e=>Math.round(e.getBoundingClientRect().left))).size,fs:parseFloat(getComputedStyle(li[0].querySelector("b")).fontSize),h:li[0].getBoundingClientRect().height,c:getComputedStyle(li[0].querySelector("b")).color};});
  await b.close();
- assert.equal(r.n,6);assert.equal(r.x,3);assert.ok(r.fs>=28,"value size "+r.fs);assert.ok(r.h>=100);});
+ assert.equal(r.n,6);assert.equal(r.x,3);assert.ok(r.fs>=28,"value size "+r.fs);assert.ok(r.h>=100);assert.ok(Math.min(...r.c.match(/\d+/g).slice(0,3).map(Number))>=200,"value is bright: "+r.c);});
 test("Courts bench cards sit four across",async()=>{
  const [b,p]=await go("Courts");
  const r=await p.evaluate(()=>{const j=[...document.querySelectorAll(".judicial-bench .jus")];
   return {n:j.length,x:new Set(j.map(e=>Math.round(e.getBoundingClientRect().left))).size,w:j[0].querySelector(".pf").getBoundingClientRect().width};});
  await b.close();
- assert.equal(r.x,4);assert.equal(Math.round(r.w),84);});
+ assert.equal(r.x,4);assert.ok(r.w>=150,"portrait width "+r.w);});
