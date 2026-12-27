@@ -197,7 +197,14 @@ function primStage(C){C.prim={};for(const p of["D","R"]){const L=C.hop[p];if(!L.
 function endBacking(C,id){if(!C)return null;const v=C.en&&C.en[id];if(v!=null)return v;return C.cs?.[G.me.id]?.el?.some(x=>String(x)===String(id))?G.me.id:null}
 function endLedger(C){const en=C.en||(C.en={});for(const id of C.cs?.[G.me.id]?.el||[])if(en[id]==null)en[id]=G.me.id;return en}
 function endRival(C,m){const id=m&&endBacking(C,m.id);if(id==null||String(id)===String(G.me.id))return null;return who(id)||{id,nm:"another candidate"}}
-function endorsers(C){const o=[],add=(m,t,v)=>{if(m&&!m.P&&m.id!=null&&!o.some(x=>x.m.id===m.id))o.push({m,t,v})};
+// A candidate cannot serve as an outside endorser of a rival in their own live contest.
+// After the primary, eliminated candidates are free to endorse the nominees.
+function endActiveCandidate(C,id){if(!C||C.dead||id==null)return false;
+ const same=m=>m&&m.id!=null&&String(m.id)===String(id);
+ if(C.ph==="prim")return [C.ind,...(C.hop?.D||[]),...(C.hop?.R||[])].some(same);
+ if(C.ph==="gen")return [C.ind,C.nom?.D,C.nom?.R].some(same);
+ return false}
+function endorsers(C){const o=[],add=(m,t,v)=>{if(m&&!m.P&&m.id!=null&&!endActiveCandidate(C,m.id)&&!o.some(x=>x.m.id===m.id))o.push({m,t,v})};
  if(!["seat","ss"].includes(contestOffice(C)))add(G.gov,"Governor",1.2);
  for(const c of CHALL){const l=G.ld&&G.ld[c];if(l){add(who(l.lead),CHN[c]+" "+LEADN[c],.8);add(who(l.min),CHN[c]+" minority leader",.8)}}
  CHALL.flatMap(members).filter(m=>!m.P&&m.id!=null).sort((a,b)=>(b.yrs||0)-(a.yrs||0)||a.id-b.id).slice(0,6).forEach(m=>add(m,"Senior colleague",.4));return o}

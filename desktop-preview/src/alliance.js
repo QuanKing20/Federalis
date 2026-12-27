@@ -69,9 +69,12 @@ function cosAsk(bid,mid){const b=bOf(bid);if(!b||!b.sp||b.sp.id!=0||b.req||pch()
 // A member can put their name on a colleague's bill from the chamber page: 1 slot, remembered by the sponsor; across the aisle it is a visible step the member's own leaders dislike. Chamber lists call this next to each other member's bill.
 function coSignBtn(b){if(!b||!b.sp||!b.sp.id||b.req||!["committee","calendar"].includes(b.st)||pch()!==b.ch||G.off<0)return"";
  if((b.cos||[]).includes(0))return`<small class="lgx-note">You are a co-sponsor</small>`;
+ if(who(b.sp.id)?.out?.how==="died")return`<small class="lgx-note">Sponsor deceased · no new co-sponsorship</small>`;
  const x=b.sp.p!==G.me.p,full=(b.cos||[]).length>=COSMAX,none=G.cap<1;
  return`<button type="button" class="lgx-btn small" onclick="cosJoin(${b.id})" ${full||none?"disabled":""} data-t="${esc(none?"Your schedule is full this quarter.":full?"The bill has its maximum number of co-sponsors.":"Costs one schedule slot. The sponsor remembers it"+(x?"; your own leaders will not like it across the aisle.":"."))}" aria-label="Co-sponsor ${esc(b.t)}">Co-sponsor (1 slot)</button>`}
 function cosJoin(bid){const b=bOf(bid),sp=b&&b.sp&&b.sp.id?who(b.sp.id):null;if(!b||!sp||sp.P||b.req||!["committee","calendar"].includes(b.st)||pch()!=b.ch)return;
+ // A pending bill may survive its sponsor in the historical pool, but new personal co-sponsorship cannot.
+ if(sp.out?.how==="died"){msg="This bill’s sponsor is no longer available for co-sponsorship.";return render()}
  b.cos=b.cos||[];if(b.cos.includes(0)){msg="You are already a co-sponsor.";return render()}
  // Joining a colleague’s bill uses the same limit as asking or NPC recruitment.
  if(b.cos.length>=COSMAX){msg=`This bill already has the maximum ${COSMAX} co-sponsors.`;return render()}
