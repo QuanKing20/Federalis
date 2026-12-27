@@ -1468,3 +1468,8 @@ html body .night.nv-a .nva-result .nva-outcome{margin-top:6px}
 html body .mm .mmh-seal{left:44px;right:auto;top:34px;width:60px;height:60px;font-size:28px}
 html body .night.nv-a .nva-desk:has(.nva-result) .nva-meter{margin:0}
 html body .night.nv-a .nva-desk:has(.nva-result) .nva-reporting,html body .night.nv-a .nva-desk:has(.nva-result) .nva-meterbox{padding-top:6px;padding-bottom:6px}
+html body .night.nv-a .nva-split{height:auto;min-height:96px}
+html body .night.nv-a .nva-split i{flex-direction:column;gap:6px;padding:10px 8px;min-width:150px;text-align:center}
+html body .night.nv-a .nva-split-who{display:flex;align-items:center;gap:8px;max-width:100%}
+html body .night.nv-a .nva-split-who .nva-face{margin:0;border-width:2px}
+html body .night.nv-a .nva-split-who em{font:600 .86rem/1.2 var(--sans,inherit);font-style:normal;color:#fff;opacity:.95;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

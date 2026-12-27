@@ -39,3 +39,18 @@ test("election night shows the player's own face and the named opponent's, and t
   const mine = +run("G.en.myShare");
   assert.ok(shown.some(m => Math.abs(+m[1] - mine) < 0.06), "the player's segment is the player's recorded share (" + mine.toFixed(1) + ")");
 });
+test("every segment of the final split bar names its candidate and party, in races with two or three candidates", () => {
+  const run = runtime(ROOT);
+  run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:5,ix:-40,se:"comp",nm:"Dana Whitfield",age:36,bg:"teacher",pri:["edu","hlt"],start:"office"});G.intro=0;G.inbox=[];for(let i=0;i<13;i++){G.mm=[];tick(1)}G.en=null;MN.on=0;for(let i=0;i<4&&!G.en;i++){tick(1)}`);
+  run(`globalThis.__NIGHT_VARIANT__="A"`);
+  run("enSkip()");
+  const two = run("nightH()");
+  const segs2 = [...two.matchAll(/<i class="nva-split-[dri]"[^>]*>[\s\S]*?<em>([^<]*)<\/em>/g)].map(m => m[1]);
+  assert.equal(segs2.length, 2);
+  assert.ok(segs2.some(t => /Dana Whitfield · Democratic/.test(t)) && segs2.some(t => /Republican/.test(t)), "both ends are named with party: " + segs2.join(" | "));
+  run(`(()=>{const e=G.en;e.I="Pat Lindqvist";e.shares={D:44.1,R:40.2,I:15.7};e.myShare=44.1})()`);
+  const three = run("nightH()");
+  const segs3 = [...three.matchAll(/<i class="nva-split-[dri]"[^>]*>[\s\S]*?<em>([^<]*)<\/em>/g)].map(m => m[1]);
+  assert.equal(segs3.length, 3, "three candidates, three labelled segments");
+  assert.ok(segs3.some(t => /Pat Lindqvist/.test(t)), "the independent is named: " + segs3.join(" | "));
+});
