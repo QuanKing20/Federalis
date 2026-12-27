@@ -4,7 +4,7 @@
 // desktop launcher at 127.0.0.1:47725. No runtime source is changed by these tests.
 const fs=require("node:fs"),os=require("node:os"),path=require("node:path"),cp=require("node:child_process"),crypto=require("node:crypto");
 const {chromium}=require("playwright");
-const {stopOwnedChild}=require("./owned-cleanup.cjs");
+const {stopOwnedChild,stopOwnedTree}=require("./owned-cleanup.cjs");
 const ORIGIN="http://127.0.0.1:47725";
 const CFG=Object.freeze({st:"OH",pt:"D",sd:42,nm:"Perf Tester",ix:-40,start:"office",se:"comp",pri:["edu","hlt"],age:35});
 const FIXED_TIME=new Date("2026-12-19T14:00:00Z");
@@ -44,7 +44,7 @@ function startDesktop(root){
   c.on("exit",x=>{if(!/Snapshot /.test(o))finish(reject,Error("Launcher exited "+x+": "+o+e))});
  });
 }
-async function stopDesktop(c){await stopOwnedChild(c)}
+async function stopDesktop(c){await stopOwnedTree(c)}
 async function freshCtx(tag){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"ch151-"+tag+"-"));
  try{

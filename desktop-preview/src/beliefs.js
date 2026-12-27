@@ -32,10 +32,14 @@ const IDN={
 const IDN_ALL=IDN.D.concat(IDN.R,IDN.I);
 // a person's positions: from their record if set, otherwise derived (deterministically) from id, ideology, district and temperament
 // derived beliefs are a pure function of a person's stored fields; the cache lives outside saved state so a loaded game replays identically
-const PSC={},SSC={};
+// Historical IDs never stop increasing. Keep only a bounded deterministic hot set;
+// neither cache owns a person object or affects the saved simulation.
+const BELIEF_CACHE_LIMIT=4096,PSC=new Map(),SSC=new Map();
+function beliefCachePut(cache,id,value){if(!cache.has(id)&&cache.size>=BELIEF_CACHE_LIMIT)cache.delete(cache.keys().next().value);cache.set(id,value)}
+function beliefCacheReset(){PSC.clear();SSC.clear()}
 // A new independent runs with p=I before election; after joining a caucus p is D/R and aff remains I.
 const independentBeliefs=m=>m.p==="I"||m.aff==="I"||!!m.ind;
-function posOf(m){if(m.P&&m.pos)return m.pos;const id=m.id,c=PSC[id];if(c&&c.i===m.ideo&&c.a===m.ar&&c.f===independentBeliefs(m))return c.p;const out=posOf0(m);PSC[id]={i:m.ideo,a:m.ar,f:independentBeliefs(m),p:out};return out}
+function posOf(m){if(m.P&&m.pos)return m.pos;const id=String(m.id),c=PSC.get(id);if(c&&c.i===m.ideo&&c.a===m.ar&&c.f===independentBeliefs(m))return c.p;const out=posOf0(m);beliefCachePut(PSC,id,{i:m.ideo,a:m.ar,f:independentBeliefs(m),p:out});return out}
 function posOf0(m){const id=m.id||0,base=m.ideo||0,ar=ARP[m.ar]||{},ind=independentBeliefs(m),amp=ind?1.1:.72,tw=hs(id,400),out=[];
  for(let a=0;a<POLN;a++){const g=hs(id,300+a)+hs(id,340+a)+hs(id,380+a)-1.5;let v=base*POLL[a]+(ar[POL[a][0]]||0)+g*2*amp;
   if(tw<.16){const pop={labor:-.9,spend:-.3,immig:.9,foreign:.9,civil:.4,reg:-.5,tax:-.3}[POL[a][0]];if(pop)v+=pop}      // populist streak
@@ -44,7 +48,7 @@ function posOf0(m){const id=m.id||0,base=m.ideo||0,ar=ARP[m.ar]||{},ind=independ
  return out}
 // how much a person cares about each area (their signature issues): district concern, committee-style category, plus personality
 const CAT2POL={edu:["edu"],hlt:["health"],inf:["spend"],wel:["labor","spend"],hou:["housing"]};
-function salOf(m){const c=SSC[m.id];if(c&&c.c===m.cat&&c.a===m.ar)return c.s;const s2=salOf0(m);SSC[m.id]={c:m.cat,a:m.ar,s:s2};return s2}
+function salOf(m){const id=String(m.id),c=SSC.get(id);if(c&&c.c===m.cat&&c.a===m.ar)return c.s;const s2=salOf0(m);beliefCachePut(SSC,id,{c:m.cat,a:m.ar,s:s2});return s2}
 function salOf0(m){const id=m.id||0,s=[];for(let a=0;a<POLN;a++)s.push(.7+hs(id,500+a)*.7);
  for(const k of CAT2POL[m.cat]||[])s[POLX[k]]+=.6;const ar=ARP[m.ar]||{};for(const k in ar)s[POLX[k]]+=Math.min(.3,Math.abs(ar[k]));
  return s.map(v=>Math.round(v*100)/100)}

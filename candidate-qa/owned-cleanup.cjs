@@ -20,6 +20,20 @@ async function stopOwnedChild(c,ms=4000){
  c.stdout?.destroy();c.stderr?.destroy();c.stdin?.destroy();c.unref();
  throw Error("Owned QA launcher did not exit after bounded termination attempts");
 }
+// Native START-REPUBLIC.cmd is a wrapper: killing cmd.exe alone leaves the
+// foreground Node server holding inherited pipes. Terminate only this exact
+// spawned QA process tree (never a process name or system-wide search).
+function releaseHandles(c){c.stdout?.destroy();c.stderr?.destroy();c.stdin?.destroy();c.unref()}
+async function stopOwnedTree(c,ms=4000,platform=process.platform,runner=require('node:child_process').spawnSync){
+ if(!c)return;
+ if(platform!=="win32"){try{await stopOwnedChild(c,ms)}finally{if(exited(c))releaseHandles(c)}return}
+ if(exited(c)){releaseHandles(c);return}
+ if(!Number.isSafeInteger(c.pid)||c.pid<=0||c.pid===process.pid)throw Error("Invalid owned QA launcher PID");
+ const wait=waitExit(c,ms);let result;
+ try{const taskkill=require("node:path").win32.join(process.env.SystemRoot||"C:\\Windows","System32","taskkill.exe");result=runner(taskkill,["/PID",String(c.pid),"/T","/F"],{stdio:"ignore",timeout:ms,windowsHide:true})}catch{}
+ const stopped=await wait;releaseHandles(c);
+ if(!stopped||result?.status!==0)throw Error("Owned QA launcher tree did not exit cleanly");
+}
 async function closeHttpServer(server,ms=4000){
  if(!server?.listening)return;
  await new Promise((resolve,reject)=>{
@@ -28,4 +42,4 @@ async function closeHttpServer(server,ms=4000){
   server.closeIdleConnections?.();server.closeAllConnections?.();
  });
 }
-module.exports={stopOwnedChild,closeHttpServer,waitExit};
+module.exports={stopOwnedChild,stopOwnedTree,closeHttpServer,waitExit};

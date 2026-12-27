@@ -243,8 +243,7 @@ async function main(){
   console.log(summary);
   fs.writeFileSync(out,JSON.stringify({summary,rows,zoomRows,memory},null,2));
  }finally{
-  await H.stopDesktop(server);
-  if(profile){await profile.ctx.close();fs.rmSync(profile.dir,{recursive:true,force:true})}
+  try{await H.stopDesktop(server)}finally{if(profile){await profile.ctx.close();fs.rmSync(profile.dir,{recursive:true,force:true})}}
  }
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
