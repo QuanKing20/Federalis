@@ -2,10 +2,11 @@
 // Portrait casting: a face belongs to a person while they matter, never to two known people at once, and returns only after a long cooldown.
 const test = require("node:test"), assert = require("node:assert/strict");
 const { runtime, ROOT } = require("./lib/desktop-runtime.js");
-const FLAGS = "?storage=idb&saveworker=1&tfui=1&pid75=1&ch80=1&ch79=on&ch76=on&ch70c=B&ch70h=A&ch67l=A&ch67s=B&ch59=on&ch59v=A&elx=1&ofx=1&ch89=1&ch57cat=1&ch92=1&ch94=1&ch95=1&ch96=1&ch97=1&ch98=1&ch100=1&ch101=1&ch102=1&ch103=1&ch104=1&ch105=1&ch106=1&ch107=1&ch109=1&techsave=1"; // the shipped launcher's query (tools/runtime-profile/launch.cjs)
+const FLAGS = require("../tools/casting/flags.js"); // the shipped launcher query, passed before the scripts load like a real page
+const fs = require("node:fs"), zlib = require("node:zlib"), path = require("node:path");
 function game(seed, q, flags = FLAGS, st = "OH") {
-  const run = runtime(ROOT);
-  run(`location.search=${JSON.stringify(flags)};render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt: "D", sd: seed, nm: "Dana Whitfield", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[]`);
+  const run = runtime(ROOT, flags);
+  run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt: "D", sd: seed, nm: "Dana Whitfield", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[]`);
   for (let i = 0; i < q; i++) run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){}");
   return run;
 }
@@ -52,8 +53,8 @@ test("the same seed casts the same faces, and a saved and reloaded game keeps th
   const run = game(4, 12);
   const before = J(run, `Object.fromEntries(members("SH").map(m=>[m.id,(pfPick(m)||{}).i||null]))`);
   const text = run("saveText()");
-  const run2 = runtime(ROOT);
-  run2(`location.search=${JSON.stringify(FLAGS)};render=()=>{};startFresh()`);
+  const run2 = runtime(ROOT, FLAGS);
+  run2("render=()=>{};startFresh()");
   assert.equal(run2(`loadText(${JSON.stringify(text)})`), true);
   assert.deepEqual(J(run2, `Object.fromEntries(members("SH").map(m=>[m.id,(pfPick(m)||{}).i||null]))`), before);
 });
@@ -64,30 +65,35 @@ test("casting never changes the simulation: the same seed plays out the same wit
   assert.deepEqual(a.leg.map(m => m.id), b.leg.map(m => m.id));
   assert.deepEqual(a.pool && Object.keys(a.pool), b.pool && Object.keys(b.pool));
 });
-test("a career saved before casting keeps every face it shows", () => {
-  const run = game(6, 10);
-  // Rebuild what an older save holds: the original allocation for everyone, no casting state.
-  run(`delete G.cast;delete G.pf75;delete G.pf;_castSync("new")`);
-  const ids = J(run, `pid75Roster().map(r=>r[1])`);
-  const shows = () => J(run, `Object.fromEntries(pid75Roster().map(r=>[r[1],(G.cast?castFaceOf(r[1]):castLegacyFace(r[1]))||null]))`);
-  const before = shows();
-  assert.ok(ids.every(id => before[id]), "the old save paints everyone");
-  run(`pid75Sync("load")`);
-  assert.equal(run("G.cast.lg"), 1);
-  const known = J(run, `[...castKnown().keys()]`);
-  const after = shows();
-  for (const id of known) assert.equal(after[id], before[id], "known person " + id + " keeps their face");
-  // anyone else changes only by giving up a face that a known person now holds (the nameplate replaces a shared painting)
-  const heldByKnown = new Set(known.map(id => after[id]));
-  for (const id of ids) if (after[id] !== before[id]) {
-    assert.equal(after[id], null, "person " + id + " is never given a different face");
-    assert.ok(heldByKnown.has(before[id]), "person " + id + " lost a face nobody known holds");
-  }
-  // someone new who enters the story is cast without sharing a known person's face
-  for (let i = 0; i < 12; i++) run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){}");
-  const dup = J(run, `(()=>{const by={};for(const [id] of castKnown()){const e=pfPick(who(id));if(e)(by[e.i]=by[e.i]||[]).push(id)}return Object.values(by).filter(a=>a.length>1).length})()`);
-  assert.ok(dup <= 2, "legacy sharing among known people is bounded: " + dup);
+test("the launched game's pool is the 269 painted identities on disk, including cast301 to cast312", () => {
+  const run = game(2, 0);
+  const ids = J(run, "PFL.map(e=>e.i)");
+  const disk = new Set(fs.readdirSync(path.join(ROOT, "assets/portraits")).filter(f => /\.webp$/.test(f)).map(f => f.replace(/[a-g]\.webp$/, "")));
+  assert.equal(disk.size, 269);
+  assert.equal(new Set(ids).size, 269);
+  assert.deepEqual([...disk].filter(i => !ids.includes(i)), []);
+  for (let n = 301; n <= 312; n++) assert.ok(ids.includes("cast" + n), "cast" + n);
 });
+for (const name of ["oh-40q", "tx-80q"]) {
+  test(`an older save (${name}, recorded from the build before casting) keeps every face it showed, now and for years afterwards`, () => {
+    const dir = path.join(__dirname, "fixtures/casting");
+    const text = zlib.gunzipSync(fs.readFileSync(path.join(dir, name + ".save.gz"))).toString("utf8");
+    const rec = JSON.parse(fs.readFileSync(path.join(dir, name + ".faces.json"), "utf8"));
+    const run = runtime(ROOT, FLAGS);
+    run("render=()=>{};startFresh()");
+    assert.equal(run(`loadText(${JSON.stringify(text)})`), true);
+    const faces = () => J(run, `Object.fromEntries(pid75Roster().map(r=>[r[1],(pfPick(r[2])||{}).i||null]))`);
+    const at = faces(), ids = Object.keys(rec.faces);
+    assert.equal(ids.filter(id => at[id] !== rec.faces[id]).length, 0, "no face changes on load");
+    assert.equal(run("G.cast.off"), 1, "an older career is not re-cast");
+    assert.equal(run(`portrait(members("SH")[3],64).includes("pf-plate")`), false, "no nameplates in an older career");
+    for (let y = 0; y < 3; y++) {
+      for (let i = 0; i < 4; i++) run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){}");
+      const now = faces();
+      assert.equal(ids.filter(id => now[id] !== rec.faces[id]).length, 0, `no face changed after ${y + 1} more years`);
+    }
+  });
+}
 test("someone you deal with is painted at once, on the same screen, and rendering never casts", () => {
   const run = game(2, 2);
   const r = J(run, `(()=>{const K=castKnown();const m=members("USH").find(x=>!x.P&&!K.has(x.id));const before=!!pfPick(m);portrait(m,64);const still=!!pfPick(m);
