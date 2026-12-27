@@ -41,7 +41,7 @@ test("a bill that is law or dead has no path, and the markup is escaped", () => 
 });
 test("a Senate bill projected at 51 to 59 Yeas is a risk and says 60 are needed, unless it can go through reconciliation", () => {
   const run = game(5);
-  const g = (b, y) => JSON.parse(run(`JSON.stringify(LGX.senateGate(Object.assign({}, __b, ${b}), "USS", {y:${y},need:51,tot:100}))`));
+  const g = (b, y) => JSON.parse(run(`JSON.stringify(LGX.senateGate(Object.assign({}, __b, {sp:{id:9,p:G.ld.USS.maj=="D"?"R":"D"}}, ${b}), "USS", {y:${y},need:51,tot:100}))`));
   const plain = g(`{p:[{t:"sp",k:"inf",d:44,o:1}],clo:0}`, 55);
   assert.equal(plain.state, "risk");
   assert.match(plain.line, /60 are needed to end a filibuster/);
