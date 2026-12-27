@@ -13,13 +13,14 @@ const dfTitle=()=>String(TTL||"").replace(/\s+/g," ").trim().slice(0,60);
 // player's own, what the district cares about). Pure: no ids are taken, nothing in G changes, no rnd(); the result is cached per
 // quarter outside saved state. Starter bills are one provision, so they also qualify for the first-bill pace shortcut when it applies.
 const STARTERS=[["Give a tax credit of $200 to every veteran.","veterans",""],["Spend $10 million on infrastructure.","roads and bridges","inf"],["Spend $10 million on education.","schools","edu"],["Grant $10 million to schools over 3 years.","schools","edu"],["Spend $10 million on healthcare.","health care","hlt"],["Spend $10 million on housing.","housing","hou"],["Build 500 homes over 3 years at $200,000 each.","housing","hou"],["Create a $200 child tax credit.","families",""],["Cut sales tax by 0.1 points.","tax relief",""],["Pay $100 a year to every veteran.","veterans",""]];
+const STARTERS_F=[["Give a tax credit of $200 to every veteran.","veterans",""],["Spend $2 billion on infrastructure.","roads and bridges","inf"],["Spend $1 billion on education.","schools","edu"],["Grant $1 billion to schools over 3 years.","schools","edu"],["Spend $1 billion on healthcare.","health care","hlt"],["Build 20000 homes over 5 years at $200,000 each.","housing","hou"],["Create a $200 child tax credit.","families",""],["Pay $100 a year to every veteran.","veterans",""]];
 let STC=null;
-function starterOpen(){if(typeof G==="undefined"||!G||!G.me||G.off<0)return false;const o=introOpts();if(!o.length||FEDQ(o[0]))return false;
- return ![...(G.bills||[]),...(G.done||[]),...(G.arch||[])].some(b=>b&&b.sp&&b.sp.id==0&&!b.req)&&!(G.fl>0)}
-function starterIdeas(){if(!starterOpen())return[];const ch=introOpts()[0],key=[G.n.q,G.home,ch,G.me.p,G.me.id,(G.me.pos||[]).join()].join("|");if(STC&&STC.k===key)return STC.v;
+function starterOpen(){if(typeof G==="undefined"||!G||!G.me||G.off<0)return false;const o=introOpts();if(!o.length)return false;const f=!!FEDQ(o[0]);
+ return ![...(G.bills||[]),...(G.done||[]),...(G.arch||[])].some(b=>b&&b.sp&&b.sp.id==0&&!b.req&&!!FEDQ(b.org||b.ch)===f)&&!(G.fl>0)}
+function starterIdeas(){if(!starterOpen())return[];const ch=introOpts()[0],fed=!!FEDQ(ch),key=[fed,G.n.q,G.home,ch,G.me.p,G.me.id,(G.me.pos||[]).join()].join("|");if(STC&&STC.k===key)return STC.v;
  const h=G.S[G.home],pri=((typeof DK!=="undefined"&&DK.find(x=>x.k==(G.me.dst&&G.me.dst.ar)))||{}).pri||[],ideo=G.me.pos?posIdeo(G.me.pos):(G.me.p=="D"?-.5:G.me.p=="R"?.5:0),side=ideo<0?-1:1,out=[];
- for(const[text,area,cat]of STARTERS){let r;try{r=parse(text,h,false)}catch(e){continue}if(!r.P.length||r.bad.length)continue;
-  const P=r.P,i=bi(P),b={id:G.bid,p:P,sp:{id:0,p:G.me.p},i,def:stat(h,P)/rev(h),ver:{}},w=whip(b,ch),co=chairOutlook(P,ch,autoTitle(text));if(!co||!w.tot)continue;
+ for(const[text,area,cat]of fed?STARTERS_F:STARTERS){let r;try{r=parse(text,h,fed)}catch(e){continue}if(!r.P.length||r.bad.length)continue;
+  const P=r.P,i=bi(P),b={id:G.bid,p:P,sp:{id:0,p:G.me.p},i,def:fed?0:stat(h,P)/rev(h),ver:{}},w=whip(b,ch),co=chairOutlook(P,ch,autoTitle(text));if(!co||!w.tot)continue;
   const against=Math.abs(ideo)>.12&&Math.abs(i)>.25&&Math.sign(i)!==side,near=cat&&pri.includes(cat),sh=w.yy/w.tot;
   out.push({text,area,cat,yy:w.yy,tot:w.tot,i,p:co.p,c:co.c||null,near:!!near,against,score:1.2*co.p+sh+(near?.25:0)-(against?.5:0)})}
  out.sort((a,b)=>b.score-a.score||(a.text<b.text?-1:1));const pick=[],used=new Set();
