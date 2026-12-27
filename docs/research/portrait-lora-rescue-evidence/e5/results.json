@@ -1,0 +1,164 @@
+[
+ {
+  "file": "cast093a.webp",
+  "arm": "zturbo",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a woman, 30 years old, East Asian, shoulder-length dark brown hair, round tortoiseshell glasses, sage green blazer over a white blouse, taupe backdrop.",
+  "sec": 11.1,
+  "peak_vram_mib": 7058,
+  "min_free_ram_gb": 2.11,
+  "status": "success"
+ },
+ {
+  "file": "cast093a.webp",
+  "arm": "zbase",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a woman, 30 years old, East Asian, shoulder-length dark brown hair, round tortoiseshell glasses, sage green blazer over a white blouse, taupe backdrop.",
+  "sec": 38.4,
+  "peak_vram_mib": 7550,
+  "min_free_ram_gb": 1.76,
+  "status": "success"
+ },
+ {
+  "file": "cast093a.webp",
+  "arm": "sdxlv3",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 30 years old, East Asian, shoulder-length dark brown hair, round tortoiseshell glasses, sage green blazer over a white blouse, taupe backdrop, matte skin, soft diffuse light",
+  "sec": 19.2,
+  "peak_vram_mib": 7372,
+  "min_free_ram_gb": 2.05,
+  "status": "success"
+ },
+ {
+  "file": "cast203b.webp",
+  "arm": "zturbo",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a woman, 50 years old, white, shoulder-length brown bob, olive jacket over a crisp white shirt, calm expression, cool grey backdrop.",
+  "sec": 11.2,
+  "peak_vram_mib": 7210,
+  "min_free_ram_gb": 2.02,
+  "status": "success"
+ },
+ {
+  "file": "cast203b.webp",
+  "arm": "zbase",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a woman, 50 years old, white, shoulder-length brown bob, olive jacket over a crisp white shirt, calm expression, cool grey backdrop.",
+  "sec": 38.8,
+  "peak_vram_mib": 7564,
+  "min_free_ram_gb": 1.76,
+  "status": "success"
+ },
+ {
+  "file": "cast203b.webp",
+  "arm": "sdxlv3",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 50 years old, white, shoulder-length brown bob, olive jacket over a crisp white shirt, calm expression, cool grey backdrop, matte skin, soft diffuse light",
+  "sec": 20.2,
+  "peak_vram_mib": 7333,
+  "min_free_ram_gb": 2.05,
+  "status": "success"
+ },
+ {
+  "file": "cast115d.webp",
+  "arm": "zturbo",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a woman, 70 years old, East Asian, black hair with grey in a low bun, olive green jacket over a pale blue collar, grey backdrop.",
+  "sec": 12.1,
+  "peak_vram_mib": 7333,
+  "min_free_ram_gb": 1.64,
+  "status": "success"
+ },
+ {
+  "file": "cast115d.webp",
+  "arm": "zbase",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a woman, 70 years old, East Asian, black hair with grey in a low bun, olive green jacket over a pale blue collar, grey backdrop.",
+  "sec": 39.4,
+  "peak_vram_mib": 7365,
+  "min_free_ram_gb": 1.93,
+  "status": "success"
+ },
+ {
+  "file": "cast115d.webp",
+  "arm": "sdxlv3",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 70 years old, East Asian, black hair with grey in a low bun, olive green jacket over a pale blue collar, grey backdrop, matte skin, soft diffuse light",
+  "sec": 20.3,
+  "peak_vram_mib": 7335,
+  "min_free_ram_gb": 2.05,
+  "status": "success"
+ },
+ {
+  "file": "cast028a.webp",
+  "arm": "zturbo",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a man, 30 years old, Black, short curly black hair, thin moustache, navy jacket over a white shirt and tan tie, warm grey-brown backdrop.",
+  "sec": 12.1,
+  "peak_vram_mib": 7239,
+  "min_free_ram_gb": 2.0,
+  "status": "success"
+ },
+ {
+  "file": "cast028a.webp",
+  "arm": "zbase",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a man, 30 years old, Black, short curly black hair, thin moustache, navy jacket over a white shirt and tan tie, warm grey-brown backdrop.",
+  "sec": 39.4,
+  "peak_vram_mib": 7344,
+  "min_free_ram_gb": 1.88,
+  "status": "success"
+ },
+ {
+  "file": "cast028a.webp",
+  "arm": "sdxlv3",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 30 years old, Black, short curly black hair, thin moustache, navy jacket over a white shirt and tan tie, warm grey-brown backdrop, matte skin, soft diffuse light",
+  "sec": 20.5,
+  "peak_vram_mib": 7377,
+  "min_free_ram_gb": 2.02,
+  "status": "success"
+ },
+ {
+  "file": "studio0018d.webp",
+  "arm": "zturbo",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a man, 50 years old, Mediterranean, curly grey hair, tan skin, olive suit, light blue shirt and paisley tie, golden-brown backdrop.",
+  "sec": 12.2,
+  "peak_vram_mib": 7304,
+  "min_free_ram_gb": 2.03,
+  "status": "success"
+ },
+ {
+  "file": "studio0018d.webp",
+  "arm": "zbase",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a man, 50 years old, Mediterranean, curly grey hair, tan skin, olive suit, light blue shirt and paisley tie, golden-brown backdrop.",
+  "sec": 39.5,
+  "peak_vram_mib": 7362,
+  "min_free_ram_gb": 2.03,
+  "status": "success"
+ },
+ {
+  "file": "studio0018d.webp",
+  "arm": "sdxlv3",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 50 years old, Mediterranean, curly grey hair, tan skin, olive suit, light blue shirt and paisley tie, golden-brown backdrop, matte skin, soft diffuse light",
+  "sec": 21.2,
+  "peak_vram_mib": 7340,
+  "min_free_ram_gb": 1.99,
+  "status": "success"
+ },
+ {
+  "file": "cast220e.webp",
+  "arm": "zturbo",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a man, 80 years old, white, thinning grey hair, black glasses, freckled skin, black wool coat, white shirt and burgundy tie, beige backdrop.",
+  "sec": 13.0,
+  "peak_vram_mib": 7250,
+  "min_free_ram_gb": 2.03,
+  "status": "success"
+ },
+ {
+  "file": "cast220e.webp",
+  "arm": "zbase",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a man, 80 years old, white, thinning grey hair, black glasses, freckled skin, black wool coat, white shirt and burgundy tie, beige backdrop.",
+  "sec": 39.6,
+  "peak_vram_mib": 7435,
+  "min_free_ram_gb": 1.51,
+  "status": "success"
+ },
+ {
+  "file": "cast220e.webp",
+  "arm": "sdxlv3",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 80 years old, white, thinning grey hair, black glasses, freckled skin, black wool coat, white shirt and burgundy tie, beige backdrop, matte skin, soft diffuse light",
+  "sec": 20.4,
+  "peak_vram_mib": 7373,
+  "min_free_ram_gb": 2.08,
+  "status": "success"
+ }
+]
