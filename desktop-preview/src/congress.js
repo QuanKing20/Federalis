@@ -229,8 +229,10 @@ function myPledge(b){const d=(G.dl||[]).find(x=>x.st=="open"&&x.by=="me"&&x.bill
 // Deliberate simplification (docs/research/first-bill-pace.md): a small bill from a member of the chamber's majority party, which the sponsor has
 // pressed this session and which most of the committee already backs after testimony, is marked up the day of its hearing, as uncontested bills are
 // in real committees. A bill nobody presses, a minority-party bill and any contested bill still wait a quarter.
-function easyMark(b,ch,M){const ld=G.ld[ch];if(!(b.sp.id==0&&!b.req&&ld&&b.sp.p==ld.maj&&pressOK(b)))return false;return yesN(M,b,b.ver[ch]||b.p)>=Math.ceil(M.length*.667)}
-function easyFloor(b,ch){const ld=G.ld[ch];if(!(ld&&b.sp.p==ld.maj&&pressOK(b)))return false;const w=whipN(b,ch);return w.y>=Math.ceil((w.tot||members(ch).length)*.667)}
+// Friendly = the sponsor's party runs both chambers. Small = at most two provisions; first = the player has no law of their own yet. Later and bigger bills keep the full pace.
+function easyBill(b,ch){const ld=G.ld[ch],oc={SH:"SS",SS:"SH",USH:"USS",USS:"USH"}[ch],lo=oc&&G.ld[oc];return !!(b.sp.id==0&&!b.req&&ld&&lo&&b.sp.p==ld.maj&&b.sp.p==lo.maj&&(b.p||[]).length<=2&&pressOK(b)&&!G.done.some(x=>x.sp.id==0&&!x.req&&x.st=="law"))}
+function easyMark(b,ch,M){return easyBill(b,ch)&&yesN(M,b,b.ver[ch]||b.p)>=Math.ceil(M.length*.6)}
+function easyFloor(b,ch){if(!easyBill(b,ch))return false;const w=whipN(b,ch);return w.y>=Math.ceil((w.tot||members(ch).length)*.6)}
 function schedule(ch){const cal=G.bills.filter(b=>b.st=="calendar"&&b.ch==ch);if(!cal.length)return;const ld=G.ld[ch],L=who(ld.lead),M=members(ch),maj=M.filter(m=>m.p==ld.maj),out=[];
  for(const b of cal){const bb=bv(b,b.ver[ch]||b.p);let yes=0,majorityYes=0;
   // Vote strength is deterministic and does not change between these counts.
