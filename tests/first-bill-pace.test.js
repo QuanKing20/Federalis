@@ -48,3 +48,12 @@ test("a player's first bill passing a chamber is recorded once as a milestone an
   assert.equal(run("typeof PM"), "object"); assert.equal(run("PM.kicker"), "Your bill passed");
   assert.equal(run("G.ms.filter(x=>x.k=='firstpass').length"), 1);
 });
+test("the first-passage moment names only the chambers that exist (Nebraska has one)", () => {
+  const run = runtime(ROOT);
+  run('render=()=>{};startFresh();newGame({st:"NE",pt:"R",sd:5,nm:"T",start:"office",age:40});MN.on=0;G.intro=0');
+  run(`(()=>{const r=parse("Spend $10 million on infrastructure.",h0());const b=mkB("Education Funding Act",r.P,G.me,h0(),G.bid++);fileBill(b,"SH",false);globalThis.B=b})()`);
+  for (let q = 1; q <= 9; q++) { run(`for(const b of G.bills)if(b.id==B.id){b.pq=G.n.q;b.att=Math.max(b.att||0,.6)};G.mm=[];tick(1);{const m=G.mm.find(m=>m.k=="pass"+B.id);if(m)globalThis.PM=m};G.mm=[]`); if (run("typeof PM!='undefined'")) break; }
+  assert.equal(run("typeof PM"), "object");
+  const t = run("PM.lines.map(l=>l.join(' ')).join(' ')");
+  assert.match(t, /not law until the Governor acts/); assert.doesNotMatch(t, /other chamber/);
+});
