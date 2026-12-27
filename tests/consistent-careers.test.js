@@ -78,3 +78,18 @@ test("long-running credits reach full uptake even after the decay becomes subnor
     assert.equal(revenue,-90);
   }
 });
+
+test("Texas election keeps the contested incumbent out of concurrent chamber promotions", () => {
+  const b = new Bot({st:"TX",pt:"R",sd:119,start:"office",se:"comp"}, {label:"dual candidacy",controlled:false});
+  for (let i=0;i<40;i++) {
+    STRATEGIES.chaos.quarter(b,i);
+    if (i===38) {
+      assert.equal(b.g.run("G.camp.seat.id"),120);
+      assert.ok(b.g.run("reservedSeat(G.camp.seat)"));
+    }
+    b.tick();
+  }
+  assert.deepEqual(b.errors,[]);
+  assert.ok(b.g.run("CHALL.flatMap(members).every(m=>m.P||!pool()[m.id])"));
+  assert.ok(b.g.run("G.off!==0 || members('SH').includes(G.me)"));
+});
