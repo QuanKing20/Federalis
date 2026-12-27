@@ -1,0 +1,382 @@
+[
+ {
+  "group": "A",
+  "key": "pilot3001b",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 30 years old, Black, round voluminous natural afro, warm smile, dark green satin collared blouse, warm brown backdrop with a soft gold glow",
+  "sec": 15.4,
+  "peak_vram_mib": 7327,
+  "min_free_ram_gb": 2.04,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3001b",
+  "arm": "v3",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 30 years old, Black, round voluminous natural afro, warm smile, dark green satin collared blouse, warm brown backdrop with a soft gold glow",
+  "sec": 12.2,
+  "peak_vram_mib": 6596,
+  "min_free_ram_gb": 2.03,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3004d",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 50 years old, South Asian, black swept-back hair greying at the temples, moustache, burgundy blazer over an open white shirt, warm brown backdrop with a soft gold glow",
+  "sec": 11.1,
+  "peak_vram_mib": 7438,
+  "min_free_ram_gb": 2.02,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3004d",
+  "arm": "v3",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 50 years old, South Asian, black swept-back hair greying at the temples, moustache, burgundy blazer over an open white shirt, warm brown backdrop with a soft gold glow",
+  "sec": 10.2,
+  "peak_vram_mib": 7002,
+  "min_free_ram_gb": 1.81,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3007f",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 70 years old, white, short swept silver hair, blue eyes, freckled lined skin, navy blazer, warm brown backdrop with a soft gold glow",
+  "sec": 11.1,
+  "peak_vram_mib": 7385,
+  "min_free_ram_gb": 1.95,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3007f",
+  "arm": "v3",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 70 years old, white, short swept silver hair, blue eyes, freckled lined skin, navy blazer, warm brown backdrop with a soft gold glow",
+  "sec": 10.3,
+  "peak_vram_mib": 6929,
+  "min_free_ram_gb": 2.06,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3010c",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 40 years old, East Asian, black side-parted hair, thin round gold glasses, dark suit, white shirt and navy patterned tie, warm brown backdrop with a soft gold glow",
+  "sec": 11.1,
+  "peak_vram_mib": 7384,
+  "min_free_ram_gb": 1.96,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3010c",
+  "arm": "v3",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 40 years old, East Asian, black side-parted hair, thin round gold glasses, dark suit, white shirt and navy patterned tie, warm brown backdrop with a soft gold glow",
+  "sec": 11.2,
+  "peak_vram_mib": 7180,
+  "min_free_ram_gb": 2.13,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3013a",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 22 years old, Southeast Asian, shoulder-length wavy dark brown hair with highlights, smiling, denim jacket over a cream knit sweater, warm brown backdrop with a soft gold glow",
+  "sec": 11.3,
+  "peak_vram_mib": 7372,
+  "min_free_ram_gb": 1.99,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3013a",
+  "arm": "v3",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 22 years old, Southeast Asian, shoulder-length wavy dark brown hair with highlights, smiling, denim jacket over a cream knit sweater, warm brown backdrop with a soft gold glow",
+  "sec": 11.1,
+  "peak_vram_mib": 7098,
+  "min_free_ram_gb": 2.15,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3016e",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 60 years old, Mediterranean, curly dark hair greying, salt-and-pepper beard, light blue shirt, tan blazer, warm brown backdrop with a soft gold glow",
+  "sec": 12.1,
+  "peak_vram_mib": 7414,
+  "min_free_ram_gb": 2.09,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3016e",
+  "arm": "v3",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 60 years old, Mediterranean, curly dark hair greying, salt-and-pepper beard, light blue shirt, tan blazer, warm brown backdrop with a soft gold glow",
+  "sec": 11.1,
+  "peak_vram_mib": 6551,
+  "min_free_ram_gb": 2.16,
+  "status": "success"
+ },
+ {
+  "group": "B",
+  "key": "cast093a",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 30 years old, East Asian, shoulder-length dark brown hair, round tortoiseshell glasses, sage green blazer over a white blouse, taupe backdrop",
+  "sec": 12.1,
+  "peak_vram_mib": 7350,
+  "min_free_ram_gb": 2.03,
+  "status": "success"
+ },
+ {
+  "group": "B",
+  "key": "cast203b",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 50 years old, white, shoulder-length brown bob, olive jacket over a crisp white shirt, calm expression, cool grey backdrop",
+  "sec": 10.4,
+  "peak_vram_mib": 7383,
+  "min_free_ram_gb": 2.03,
+  "status": "success"
+ },
+ {
+  "group": "B",
+  "key": "cast115d",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 70 years old, East Asian, black hair with grey in a low bun, olive green jacket over a pale blue collar, grey backdrop",
+  "sec": 10.2,
+  "peak_vram_mib": 7388,
+  "min_free_ram_gb": 2.11,
+  "status": "success"
+ },
+ {
+  "group": "B",
+  "key": "cast028a",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 30 years old, Black, short curly black hair, thin moustache, navy jacket over a white shirt and tan tie, warm grey-brown backdrop",
+  "sec": 10.1,
+  "peak_vram_mib": 7379,
+  "min_free_ram_gb": 2.11,
+  "status": "success"
+ },
+ {
+  "group": "B",
+  "key": "studio0018d",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 50 years old, Mediterranean, curly grey hair, tan skin, olive suit, light blue shirt and paisley tie, golden-brown backdrop",
+  "sec": 10.1,
+  "peak_vram_mib": 7322,
+  "min_free_ram_gb": 2.13,
+  "status": "success"
+ },
+ {
+  "group": "B",
+  "key": "cast220e",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 80 years old, white, thinning grey hair, black glasses, freckled skin, black wool coat, white shirt and burgundy tie, beige backdrop",
+  "sec": 10.1,
+  "peak_vram_mib": 7380,
+  "min_free_ram_gb": 2.14,
+  "status": "success"
+ },
+ {
+  "group": "C",
+  "key": "c1_f28",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 28 years old, East Asian, oval face, black shoulder-length hair with bangs, round glasses, smooth youthful skin, mustard yellow cardigan over white shirt, head and shoulders, pale sage green background, soft window light",
+  "sec": 10.1,
+  "peak_vram_mib": 7419,
+  "min_free_ram_gb": 2.05,
+  "status": "success"
+ },
+ {
+  "group": "Cx",
+  "key": "c1_f28",
+  "arm": "e2_e0bsettings",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 28 years old, East Asian, oval face, black shoulder-length hair with bangs, round glasses, smooth youthful skin, mustard yellow cardigan over white shirt, head and shoulders, pale sage green background, soft window light",
+  "sec": 13.1,
+  "peak_vram_mib": 7317,
+  "min_free_ram_gb": 2.12,
+  "status": "success"
+ },
+ {
+  "group": "C",
+  "key": "c2_m34",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, age 34 years old, Black, square jaw, short tight curly black hair, trimmed beard, smooth skin, burgundy sweater over collared shirt, head and shoulders, warm grey background, soft window light",
+  "sec": 10.1,
+  "peak_vram_mib": 7388,
+  "min_free_ram_gb": 2.04,
+  "status": "success"
+ },
+ {
+  "group": "Cx",
+  "key": "c2_m34",
+  "arm": "e2_e0bsettings",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, age 34 years old, Black, square jaw, short tight curly black hair, trimmed beard, smooth skin, burgundy sweater over collared shirt, head and shoulders, warm grey background, soft window light",
+  "sec": 13.1,
+  "peak_vram_mib": 7381,
+  "min_free_ram_gb": 2.06,
+  "status": "success"
+ },
+ {
+  "group": "C",
+  "key": "c3_f41",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 41 years old, Latina, heart-shaped face, wavy auburn hair worn loose, light freckles, faint smile lines, forest green wrap dress, head and shoulders, dusty rose background, soft window light",
+  "sec": 10.1,
+  "peak_vram_mib": 7260,
+  "min_free_ram_gb": 2.06,
+  "status": "success"
+ },
+ {
+  "group": "Cx",
+  "key": "c3_f41",
+  "arm": "e2_e0bsettings",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 41 years old, Latina, heart-shaped face, wavy auburn hair worn loose, light freckles, faint smile lines, forest green wrap dress, head and shoulders, dusty rose background, soft window light",
+  "sec": 13.2,
+  "peak_vram_mib": 7324,
+  "min_free_ram_gb": 2.05,
+  "status": "success"
+ },
+ {
+  "group": "C",
+  "key": "c4_m52",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, age 52 years old, white, round face, receding salt-and-pepper hair, clean shaven, rimless glasses, charcoal suit with pale blue tie, head and shoulders, deep navy background, soft window light",
+  "sec": 10.1,
+  "peak_vram_mib": 7389,
+  "min_free_ram_gb": 2.13,
+  "status": "success"
+ },
+ {
+  "group": "Cx",
+  "key": "c4_m52",
+  "arm": "e2_e0bsettings",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, age 52 years old, white, round face, receding salt-and-pepper hair, clean shaven, rimless glasses, charcoal suit with pale blue tie, head and shoulders, deep navy background, soft window light",
+  "sec": 13.1,
+  "peak_vram_mib": 7317,
+  "min_free_ram_gb": 2.05,
+  "status": "success"
+ },
+ {
+  "group": "C",
+  "key": "c5_f58",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 58 years old, Black, long face, short natural grey afro, visible laugh lines, bold red blouse, head and shoulders, warm ochre background, soft window light",
+  "sec": 10.1,
+  "peak_vram_mib": 7388,
+  "min_free_ram_gb": 2.06,
+  "status": "success"
+ },
+ {
+  "group": "Cx",
+  "key": "c5_f58",
+  "arm": "e2_e0bsettings",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 58 years old, Black, long face, short natural grey afro, visible laugh lines, bold red blouse, head and shoulders, warm ochre background, soft window light",
+  "sec": 13.1,
+  "peak_vram_mib": 7324,
+  "min_free_ram_gb": 2.16,
+  "status": "success"
+ },
+ {
+  "group": "C",
+  "key": "c6_m45",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, age 45 years old, South Asian, long face, thick black hair swept back, dark stubble, tan corduroy jacket over cream shirt, head and shoulders, cool teal background, soft window light",
+  "sec": 11.1,
+  "peak_vram_mib": 7371,
+  "min_free_ram_gb": 1.97,
+  "status": "success"
+ },
+ {
+  "group": "Cx",
+  "key": "c6_m45",
+  "arm": "e2_e0bsettings",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, age 45 years old, South Asian, long face, thick black hair swept back, dark stubble, tan corduroy jacket over cream shirt, head and shoulders, cool teal background, soft window light",
+  "sec": 14.1,
+  "peak_vram_mib": 7428,
+  "min_free_ram_gb": 2.07,
+  "status": "success"
+ },
+ {
+  "group": "C",
+  "key": "c1_f28_at62",
+  "arm": "e2",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 62 years old, East Asian, oval face, grey shoulder-length hair with bangs, round glasses, wrinkles and age spots, mustard yellow cardigan over white shirt, head and shoulders, pale sage green background, soft window light",
+  "sec": 10.1,
+  "peak_vram_mib": 7386,
+  "min_free_ram_gb": 2.04,
+  "status": "success"
+ },
+ {
+  "group": "Cx",
+  "key": "c1_f28_at62",
+  "arm": "e2_e0bsettings",
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 62 years old, East Asian, oval face, grey shoulder-length hair with bangs, round glasses, wrinkles and age spots, mustard yellow cardigan over white shirt, head and shoulders, pale sage green background, soft window light",
+  "sec": 13.1,
+  "peak_vram_mib": 7389,
+  "min_free_ram_gb": 2.1,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3001b",
+  "arm": "zturbo",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a woman, 30 years old, Black, round voluminous natural afro, warm smile, dark green satin collared blouse, warm brown backdrop with a soft gold glow.",
+  "sec": 14.2,
+  "peak_vram_mib": 7430,
+  "min_free_ram_gb": 1.56,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3004d",
+  "arm": "zturbo",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a man, 50 years old, South Asian, black swept-back hair greying at the temples, moustache, burgundy blazer over an open white shirt, warm brown backdrop with a soft gold glow.",
+  "sec": 9.2,
+  "peak_vram_mib": 7420,
+  "min_free_ram_gb": 2.03,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3007f",
+  "arm": "zturbo",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a woman, 70 years old, white, short swept silver hair, blue eyes, freckled lined skin, navy blazer, warm brown backdrop with a soft gold glow.",
+  "sec": 9.1,
+  "peak_vram_mib": 7270,
+  "min_free_ram_gb": 2.07,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3010c",
+  "arm": "zturbo",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a man, 40 years old, East Asian, black side-parted hair, thin round gold glasses, dark suit, white shirt and navy patterned tie, warm brown backdrop with a soft gold glow.",
+  "sec": 9.1,
+  "peak_vram_mib": 7446,
+  "min_free_ram_gb": 1.98,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3013a",
+  "arm": "zturbo",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a woman, 22 years old, Southeast Asian, shoulder-length wavy dark brown hair with highlights, smiling, denim jacket over a cream knit sweater, warm brown backdrop with a soft gold glow.",
+  "sec": 9.1,
+  "peak_vram_mib": 7318,
+  "min_free_ram_gb": 2.01,
+  "status": "success"
+ },
+ {
+  "group": "A",
+  "key": "pilot3016e",
+  "arm": "zturbo",
+  "prompt": "A realistic oil painting on canvas, American civic portrait, nuanced visible brushwork, warm directional studio light with soft shadows, three-quarter view, tight head-and-shoulders crop filling the frame. The sitter is a man, 60 years old, Mediterranean, curly dark hair greying, salt-and-pepper beard, light blue shirt, tan blazer, warm brown backdrop with a soft gold glow.",
+  "sec": 9.1,
+  "peak_vram_mib": 7437,
+  "min_free_ram_gb": 2.03,
+  "status": "success"
+ }
+]
