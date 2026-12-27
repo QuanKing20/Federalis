@@ -37,12 +37,16 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
 function castNear(m,mine,home,myCm,big){if(FEDQ(mine)&&m.st===home)return 0;if(myCm.has(m.id))return 1;if(!big)return 3;return m.p===G.me.p?2:null}
 function castFaceOf(id){const f=G.cast.f[id];return f==null?null:f}
 function castPlayerFace(){return typeof pid75Player=="function"?pid75Player():null}
+const castType=e=>[e.g,e.hc,e.gl?1:0,e.fh?1:0].join(); // the general appearance of a painting: presentation, hair color, glasses, beard
 function castPick(m,hold,legN,q){const a=lookOf(m),id=m.id,C=G.cast,pe=castPlayerFace(),band=pfBandOf(ageFor(m)),ix=pfIdx();
  const gate=e=>{const r=C.rel[e.i];return!r||String(r[3])===String(id)||q-r[0]>=(r[2]==null?CAST.GAP:r[2])};
  const prev=C.old[id];if(prev&&ix.has(prev)&&!hold.has(prev)&&prev!==pe&&gate({i:prev})&&pfCompatible(a,ix.get(prev)))return prev;
  const bandPen=e=>{const r=C.rel[e.i];return r&&Math.abs(r[1]-band)<2?12:0};
  const score=e=>pfCost(a,e)+pfHash(id,e.i)*.9+(legN.get(e.i)||0)*2.5+bandPen(e);
  let L=PFL.filter(e=>e.i!==pe&&!hold.has(e.i)&&gate(e)&&pfCompatible(a,e)).map(e=>({e,c:score(e)}));
+ // Two different paintings can still read as the same person (dark hair and glasses, say). Prefer the general appearance least used so far among the people already cast.
+ if(L.length){const used=new Map();for(const f of hold.keys()){const e=ix.get(f);if(e)used.set(castType(e),(used.get(castType(e))||0)+1)}
+  const low=Math.min(...L.map(x=>used.get(castType(x.e))||0));for(const x of L)x.c+=Math.min(12,3*((used.get(castType(x.e))||0)-low))}
  if(!L.length){ // widen skin tone before giving up; never share, never break the cooldown
   L=PFL.filter(e=>e.i!==pe&&!hold.has(e.i)&&gate(e)&&e.g===(a.g==null?0:a.g)).map(e=>({e,c:score(e)+40}))}
  if(!L.length)return null;
@@ -77,12 +81,18 @@ pid75Sync=function(why){
 pid75Stats=function(){return castOn()?castStats():_castStats.apply(this,arguments)};
 pfPick=function(m){if(!castOn()||!m||m.P)return _castPick(m);const id=m.id;if(typeof id!=="number"||!(id>0))return null;const f=castFaceOf(id);return f&&pfIdx().has(f)?pfIdx().get(f):null};
 pfPick.memo=_castPick.memo;
-// Directory nameplate: initials, party, seat. Used wherever nobody has been cast yet. Escaped, no image, no allocation.
+// Directory nameplate: state outline, initials, party, seat. Used wherever nobody has been cast yet. Escaped, no image, no allocation.
 function castSeat(m){for(const ch of CHALL){if(members(ch).includes(m)){const d=m.dist,st=m.st||G.home||"";return ch==="USS"?["U.S. Senate",st]:ch==="USH"?["U.S. House",st+(d?"-"+d:"")]:ch==="SS"?["State Senate",st+(d?" SD "+d:"")]:["State House",st+(d?" HD "+d:"")]}}return[(G.pool&&G.pool[m.id])?"Former":"",m.st||""]}
 const CAST_PARTY={D:"Dem",R:"Rep",I:"Ind"};
+// The outline of the state a member represents, from the game's own map data (US Census boundaries), framed to fill its box. Pure and cached.
+const CAST_MAP=new Map();
+function castState(st){if(!CAST_MAP.has(st)){const d=typeof MAPD!=="undefined"&&MAPD[st]&&MAPD[st].d;let o="";
+ if(d){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)){const x=+p[1],y=+p[2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  o=`<svg class="pf-state" aria-hidden="true" focusable="false" viewBox="${[x0,y0,x1-x0,y1-y0].map(v=>+v.toFixed(1)).join(" ")}"><path vector-effect="non-scaling-stroke" d="${d}"/></svg>`}
+ CAST_MAP.set(st,o)}return CAST_MAP.get(st)}
 function castPlate(m,sz,cls){const s=Math.max(16,Math.min(1024,Number(sz)||64)),h=Math.round(s*1.2),nm=String(m.nm||"").replace(/<[^>]*>/g,""),w=nm.split(/\s+/).filter(Boolean),
  ini=((w[0]||"?")[0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase(),p=m.p==="D"||m.p==="R"?m.p:"I",seat=s>=40?castSeat(m):["",""];
- return`<span class="pt pf-plate pf-plate-${p}${s<36?" pf-plate-xs":""} ${esc(cls||"")}" role="img" aria-label="${esc(nm+", "+(CAST_PARTY[p])+(seat[0]?", "+seat[0]:"")+(seat[1]?" "+seat[1]:""))}" style="--pw:${s}px;--ph:${h}px"><u>${CAST_PARTY[p]}</u><b>${esc(ini)}</b><i>${esc(seat[0])}</i><s>${esc(seat[1])}</s></span>`}
+ return`<span class="pt pf-plate pf-plate-${p}${s<36?" pf-plate-xs":""} ${esc(cls||"")}" role="img" aria-label="${esc(nm+", "+(CAST_PARTY[p])+(seat[0]?", "+seat[0]:"")+(seat[1]?" "+seat[1]:""))}" style="--pw:${s}px;--ph:${h}px">${s>=40?castState(m.st||G.home):""}<u>${CAST_PARTY[p]}</u><b>${esc(ini)}</b><i>${esc(seat[0])}</i><s>${esc(seat[1])}</s></span>`}
 portraitSvg=function(m,sz,cls){if(castOn()&&m&&!m.P&&pfOn()&&!pfPick(m))return castPlate(m,sz,cls);return _castSvg.apply(this,arguments)};
 // A dealing is an explicit action: the person it concerns is cast at once, so their painting shows on the same screen. Seat-only people wait for the quarter.
 const _castRemember=remember;

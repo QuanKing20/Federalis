@@ -109,3 +109,20 @@ test("the nameplate shows party, chamber and seat at card size and initials alon
   assert.match(big, /<u>(Dem|Rep|Ind)<\/u>.*<i>U\.S\. House<\/i><s>[A-Z]{2}-?\d*<\/s>/);
   assert.match(small, /pf-plate-xs/);
 });
+test("casting spreads general appearances: the important people do not look alike as a group", () => {
+  for (const [st, seed] of [["GA", 2], ["GA", 7], ["TX", 7], ["CA", 7]]) {
+    const run = game(seed, 0, FLAGS, st);
+    const r = J(run, `(()=>{const c={};let n=0;for(const [id,t] of castKnown()){if(t==="fill")continue;const e=pfPick(who(id));if(!e)continue;n++;const k=castType(e);c[k]=(c[k]||0)+1}return{n,top:Math.max(...Object.values(c))}})()`);
+    assert.ok(r.n >= 25, "enough important people to compare: " + r.n);
+    assert.ok(r.top <= 5, `${st} seed ${seed}: ${r.top} of ${r.n} share one general appearance`);
+  }
+});
+test("a large nameplate draws the outline of the state its member represents; a small one stays plain", () => {
+  const run = game(2, 0);
+  const r = J(run, `(()=>{const K=castKnown(),L=members("USH").filter(x=>!x.P&&!K.has(x.id)),a=L.find(x=>x.st==="CA"),b=L.find(x=>x.st==="FL");return{a:castPlate(a,120,""),b:castPlate(b,120,""),s:castPlate(a,34,""),ca:MAPD.CA.d,fl:MAPD.FL.d}})()`);
+  assert.ok(r.a.includes(`d="${r.ca}"`), "California member, California outline");
+  assert.ok(r.b.includes(`d="${r.fl}"`), "Florida member, Florida outline");
+  assert.ok(!r.s.includes("<svg"));
+  const vb = r.a.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
+  assert.ok(vb.every(Number.isFinite) && vb[2] > 10 && vb[3] > 10, "a real frame: " + vb);
+});

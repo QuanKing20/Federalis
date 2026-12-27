@@ -40,7 +40,10 @@ Benchmark (`node --expose-gc tools/casting/bench.js --quarters=160`): sync media
 A dealing (`remember()`) casts the person at once, so the painting shows on the same screen. People who only sit in your chamber, and the quarter-end roster (leaders, chairs, campaign field, story cast), are cast at the explicit sync points (new game, quarter, load, filing). Rendering never casts.
 
 ## Nameplate
-Directory style: party band (Dem, Rep, Ind) in the party colour, large serif initials, chamber and state-district (for example "U.S. House AL-2"). At 70 px or less the chamber line drops, at 55 px or less the seat drops, and under 36 px only initials with a party-coloured ring remain. Cards and dossiers fill the frame at 5:6.
+Redesigned 2026-12-27 after the owner's first look. The plate shows the outline of the state the person represents, their initials, party, chamber and seat, with a thin party-colored edge. From 40 px up the outline comes from the game's own `MAPD` (US Census cartographic boundaries via us-atlas, see `src/mapdata.js`), framed to its own bounding box; below that only initials and a party ring. It is drawn with CSS and SVG: no image, no allocation while rendering.
+
+## Look-alikes
+Two different paintings can still read as the same person (several dark-haired women with glasses in one leadership row). `castPick` now also counts the general appearance (`castType`: presentation, hair color, glasses, beard) of everyone already cast and prefers the least used, up to a 12-point penalty; presentation and skin tone still have to be compatible. At the start of a career (Ohio, Texas, California, Georgia; two seeds each) the largest look-alike group among about 31-34 important people fell from 6-11 to 3-4. Only new castings are affected; a face already given never changes.
 
 ## Also fixed
 `ch80.css` hid every image in the People header, including the leader portraits in the strip (six empty circles in the base build too); it now hides only the scene paint.
