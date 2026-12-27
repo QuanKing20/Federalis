@@ -41,3 +41,14 @@ test("the coach disappears once a bill is filed, for a citizen and for a federal
   assert.equal(run("starterIdeas().length"), 0); assert.equal(run("starterH()"), "");
   const c = runtime(ROOT); c('render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:5,nm:"T",start:"citizen",age:30});MN.on=0;G.intro=0'); assert.equal(c("starterIdeas().length"), 0);
 });
+test("a member newly seated in the U.S. House (controlled scenario) gets federal starter bills even after filing state bills, and they parse as federal law", () => {
+  const run = start("OH", "D", 5);
+  run(`(()=>{const r=parse("Spend $10 million on education.",h0());const b=mkB("X Act",r.P,G.me,h0(),G.bid++);fileBill(b,"SH",false)})()`);
+  assert.equal(run("starterIdeas().length"), 0, "state coach is off after a state bill");
+  run("G.off=4;syncSeat();CHV='USH'");
+  assert.equal(run("introOpts()[0]"), "USH");
+  const v = JSON.parse(run("JSON.stringify(starterIdeas())"));
+  assert.equal(v.length, 3); assert.equal(new Set(v.map(x => x.area)).size, 3);
+  for (const x of v) { assert.equal(x.tot, 435); assert.ok(x.c && x.c.nm); assert.equal(run(`(()=>{const r=parse(${JSON.stringify(x.text)},G.S[G.home],true);return r.bad.length+"/"+r.P.length})()`), "0/1"); }
+  assert.match(run("starterH()"), /Where to start/);
+});
