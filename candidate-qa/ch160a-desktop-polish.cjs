@@ -282,14 +282,19 @@ const pageHelpers = () => {
             const cp = document.querySelector("main.view .cp-justice");
             if (!cp) return { missing: true };
             const r = cp.getBoundingClientRect(), row = cp.querySelector(".cpj-row");
+            const readable = [...cp.querySelectorAll(".cpj-s span, .cpj-s em")].every(el => {
+              const style = getComputedStyle(el);
+              return parseFloat(style.fontSize) >= 13 && Number(style.opacity) === 1;
+            });
             const boxes = [...cp.querySelectorAll(".cpj-s")].map(e => e.getBoundingClientRect());
             const stages = boxes.map(b => ({ x: Math.round(b.x), y: Math.round(b.y - r.y), w: Math.round(b.width), h: Math.round(b.height) }));
             const rows = [...new Set(stages.map(s => s.y))].length;
             const overlap = boxes.some((b, i) => i < boxes.length - 1 && Math.abs(b.top - boxes[i + 1].top) < 4 && b.right > boxes[i + 1].left + 2);
-            return { w: Math.round(r.width), h: Math.round(r.height), cw: cp.clientWidth, rowW: row ? Math.round(row.getBoundingClientRect().width) : 0, stages: stages.length, minW: Math.min(...stages.map(s => s.w)), rows, overlap, overflow: cp.scrollWidth - cp.clientWidth, display: getComputedStyle(cp).display, span: getComputedStyle(cp).columnSpan };
+            return { w: Math.round(r.width), h: Math.round(r.height), cw: cp.clientWidth, rowW: row ? Math.round(row.getBoundingClientRect().width) : 0, readable, stages: stages.length, minW: Math.min(...stages.map(s => s.w)), rows, overlap, overflow: cp.scrollWidth - cp.clientWidth, display: getComputedStyle(cp).display, span: getComputedStyle(cp).columnSpan };
           });
           if (just.missing) fail(label, "Justice", "cp-justice centrepiece missing");
           else {
+            if (!just.readable) fail(label, "Justice", "justice metric text is small or faded");
             if (just.stages !== 5) fail(label, "Justice", "expected five justice stages, got " + just.stages);
             if (just.minW < 90) fail(label, "Justice", "justice stage squeezed: " + JSON.stringify(just));
             if (just.overflow > 2) fail(label, "Justice", "justice centrepiece overflows " + just.overflow);

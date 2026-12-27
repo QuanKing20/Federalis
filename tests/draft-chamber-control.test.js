@@ -73,3 +73,45 @@ test("guidance is read-only on state, save bytes, RNG, draft and selected chambe
  assert.equal(g.run("ICH"),"USS");assert.equal(g.run("TTL"),"Example");assert.equal(g.run("TXT"),"Spend $3 million on schools.");
  assert.match(a,/State House/);assert.doesNotMatch(a,/U\.S\. Senator/);
 });
+test("Nebraska drafting uses the single legislature from selection through filing review",()=>{
+ const g=go("NE","R",{aff:"I"});
+ const initial=g.run("vD()");
+ assert.match(initial,/selected>Nebraska Legislature/);
+ assert.doesNotMatch(initial,/State House|other chamber/);
+ const review=g.run("an();dfReview();vD()");
+ assert.match(review,/Final check before filing/);
+ assert.match(review,/introduced in the Nebraska Legislature/);
+ assert.doesNotMatch(review,/State House|Your party’s|other chamber/);
+});
+test("Nebraska practice follows the selected jurisdiction and preserves federal steps",()=>{
+ const g=go("NE","D",{start:"citizen"});
+ assert.doesNotMatch(g.run("vD()"),/State House|other chamber/);
+ const state=g.run("an();vD()");
+ assert.match(state,/current Nebraska Legislature would vote/);
+ assert.doesNotMatch(state,/State House|Only a member/);
+ assert.match(g.run('DR=null;ICH="USH";vD()'),/other chamber/);
+ assert.match(g.run("an();vD()"),/current U\.S\. House would vote/);
+});
+test("ordinary bicameral drafts keep both steps and distinguish floor support from committee votes",()=>{
+ const g=go("TX","R");
+ assert.match(g.run("vD()"),/other chamber/);
+ const analysis=g.run("an();vD()");
+ assert.match(analysis,/State House/);
+ assert.doesNotMatch(analysis,/Your party’s .* members decide whether it clears committee/);
+});
+test("practice desk shows the actual chamber when reopening Senate drafts",()=>{
+ const g=go("TX","D",{start:"citizen"});
+ for(const ch of ["USS","SS"]){
+  g.run(`G.drafts=[{id:1,t:"Example",x:DFTXT,ch:"${ch}"}];dfOpen(1)`);
+  assert.ok(g.run("vD()").includes(`value="${ch}" selected>`));
+  assert.equal(g.run("an();DR.ch"),ch);
+  assert.equal(g.run("dfReady()"),false);
+ }
+});
+test("Nebraska practice cannot load a nonexistent state Senate",()=>{
+ const g=go("NE","D",{start:"organizer"});
+ g.run('G.drafts=[{id:1,t:"Example",x:DFTXT,ch:"SS"}];dfOpen(1)');
+ const h=g.run("vD()");
+ assert.doesNotMatch(h,/value="SS"/);
+ assert.equal(g.run("an();DR.ch"),"SH");
+});
