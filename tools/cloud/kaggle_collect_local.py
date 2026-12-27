@@ -81,7 +81,8 @@ ARCHIVE_REV="cb5bf57a9f4643c9b853f33191507281c720c185"
 def expired_run(log,model):
     headers=re.findall(r"Logs for (\S+) \(Run ([1-9][0-9]*)\) \[COMPLETED\]",log)
     if len(headers)!=1 or headers[0][0]!=model or log.count("Logs for ")!=1:return None
-    if "(0 lines)" not in log or not re.search(r"\(No logs available [\u2014-] server returned 404\)",log):return None
+    if re.findall(r"\((\d+) lines?\)",log)!=["0"]:return None
+    if not re.search(r"\(No logs available [\u2014-] server returned 404\)",log):return None
     return int(headers[0][1])
 
 def hosted_archives():
@@ -107,6 +108,7 @@ def archived_score(archives,task,version,model,run_id,kind,total):
             item=row["models"][model]
             if item["status"] not in ("completed","complete","succeeded","success"):continue
             saved=item["score"]
+            if saved.get("kind",kind)!=kind:continue
             if type(saved["runId"]) is not int or saved["runId"]!=run_id:continue
             if type(saved["total"]) is not int or type(saved["formatValid"]) is not bool:continue
             if not saved["formatValid"] and "cases" in saved:continue
@@ -582,7 +584,7 @@ def self_test():
     expired="Logs for sample (Run 73) [COMPLETED]\n(0 lines)\n(No logs available - server returned 404)"
     assert expired_run(expired,"sample")==73
     for bad in (expired.replace("404","403"),expired.replace("0 lines","2 lines"),
-                expired.replace("sample","different"),expired+expired,""):
+                expired.replace("sample","different"),expired+expired,expired+" (3 lines)",expired+" (1 line)",""):
         assert expired_run(bad,"sample") is None
     saved={"correct":1,"total":1,"cases":{"01":True},"runId":73,"formatValid":True,"raw":"private"}
     item={"status":"completed","score":saved}
@@ -593,6 +595,8 @@ def self_test():
     assert restore()==({k:v for k,v in saved.items() if k!="raw"},ARCHIVE_REV)
     for change in (dict(task="other"),dict(version=1),dict(model="other"),dict(run_id=74),dict(total=2)):
         assert restore(**change)==(None,None)
+    item["score"]={**saved,"kind":"other-task"}
+    assert restore()==(None,None)
     item["score"]={**saved,"cases":{"01":False}}
     assert restore()==(None,None)
     item["score"]={"formatValid":False,"correct":0,"total":1,"runId":73}
