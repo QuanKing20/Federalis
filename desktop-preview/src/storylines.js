@@ -234,18 +234,22 @@ function indTick(){if(G.off!==1||G.n.q<6||sxOpen().some(s=>s.k==="sec")||G.n.q-(
  sxJobs(G.home,b.i,-jobs);sxLog(s,`About ${jobs.toLocaleString()} jobs are at risk in ${I.n}.`)}
 // What the aid costs follows the state's size: about $10,000 for each job at risk, and never more than 2% of a year's revenue, so Wyoming is not priced like Texas.
 function secM(d){const z=G.S[G.home];return Math.max(5,Math.min(Math.round(d.jobs*.01),Math.round(rev(z)*z.pop*.02)))}
+// A declined or expired offer records aid=-1; it is not an active program.
+const secAidOn=d=>d.aid===1||d.aid===2;
 STY.sec={gap:99,title:s=>`${sn(s.sc)}’s ${INDS[s.d.k].n} under strain`,scan:()=>[],urgent:()=>false,
  step(s){const d=s.d,age=G.n.q-s.t0;if(G.off!==1||s.sc!==G.home){sxEnd(s,"You left the governor’s office; the problem passed to your successor.");return}
+  // Stage one also monitors a slump when aid was declined; only a funded program can be renewed.
   if(s.stg===0&&d.aid&&age>=4){sxStage(s,1)}else if(s.stg===1&&age>=6)sxEnd(s,`The industry has found its footing. ${d.aid===2?"Retrained workers filled new jobs, but the relief you wrote ran out.":d.aid===1?"The tax relief stopped as promised.":"It recovered on its own."}`);else if(s.stg===0&&age>=7)sxEnd(s,"The slump ran its course without a decision from you.")},
  ask(s){const d=s.d,I=INDS[d.k],M=secM(d);if(s.sc!==G.home||G.off!==1)return null;
   if(s.stg===0&&!d.aid)return{t:`${sn(s.sc)}’s ${I.n} under strain`,body:s.why,why:`Tax relief is quick and benefits employers whether or not they keep staff. Retraining is slower and reaches workers directly. Doing nothing saves money and leaves a slump to run.${sxRes(s.sc)<M*.6?` The state’s reserves are ${sxM(Math.max(0,sxRes(s.sc)))}, which cannot pay for either program; only a rebuilt reserve would let you help.`:""}`,opts:[
    {id:"tax",l:`Offer tax relief to ${I.tag} (${sxM(M)})`,lock:sxLock(sxRes(s.sc)>=M,"reserves are too thin")},{id:"train",l:`Fund retraining (${sxM(Math.round(M*.6))})`,lock:sxLock(sxRes(s.sc)>=M*.6,"reserves are too thin")},{id:"none",l:"Let it run its course"}]};
-  if(s.stg===1)return{t:`${I.n}: extend your help?`,body:`${d.aid===1?"The tax relief is about to end.":"The retraining program has placed some workers."} Employers and unions want it renewed.`,why:"Extending costs the same again. Ending it on schedule keeps your word.",opts:[{id:"ext",l:`Extend it (${sxM(M)})`,lock:sxLock(sxRes(s.sc)>=M,"reserves are too thin")},{id:"end",l:"End it on schedule"}]};
+  if(s.stg===1&&secAidOn(d))return{t:`${I.n}: extend your help?`,body:`${d.aid===1?"The tax relief is about to end.":"The retraining program has placed some workers."} Employers and unions want it renewed.`,why:"Extending costs the same again. Ending it on schedule keeps your word.",opts:[{id:"ext",l:`Extend it (${sxM(M)})`,lock:sxLock(sxRes(s.sc)>=M,"reserves are too thin")},{id:"end",l:"End it on schedule"}]};
   return null},
  act(s,oid){const d=s.d,I=INDS[d.k],M=secM(d);
   if(s.stg===0){if(oid==="tax"){d.aid=1;sxPay(s.sc,M);sxJobs(s.sc,d.i,Math.round(d.jobs*.5));G.grp.cha.rel=cl(G.grp.cha.rel+3,-100,100);pub("service",.5,`You gave tax relief to ${I.tag}`);return`Relief of ${sxM(M)} keeps about half the jobs at risk.`}
    if(oid==="train"){d.aid=2;sxPay(s.sc,Math.round(M*.6));sxJobs(s.sc,d.i,Math.round(d.jobs*.2));pub("service",.6,"You funded retraining for laid-off workers");return"Retraining begins. It will take a few quarters to show."}
    d.aid=-1;pub("service",-.5,`You left ${I.n} to the market`);return"No help is coming from the state."}
+  if(s.stg!==1||!secAidOn(d))return false;
   if(oid==="ext"){sxPay(s.sc,M);sxJobs(s.sc,d.i,Math.round(d.jobs*(d.aid===2?.3:.15)));sxEnd(s,"You extended the help. The industry stabilized, at a price.");return"Extended."}
   sxEnd(s,"You ended the help on schedule.");pub("service",-.2,"You ended help for a struggling industry");return"The help ends as promised."},
  auto:s=>s.stg===0?(s.d.aid=-1,"The slump continued without a decision from you."):"The help lapsed."};
