@@ -381,24 +381,28 @@ const rvOddsP=()=>cl(.55+.003*(G.me.nid||fame()),.2,.85),rvOddsM=r=>cl(.45+.008*
 // A rival you pointed to or made peace with carries that into the next campaign against you (contest.js csNew and the attack step).
 const rvPressed=c=>G.me&&G.me.nem&&G.me.nem.id==c.id?Math.min(3,(G.me.oo&&G.me.oo.rv)||0):0,rvTruceWith=c=>!!(G.me&&G.me.nem&&G.me.nem.id==c.id&&G.me.oo&&G.me.oo.rvTruce!=null);
 const RVA={
- press:{l:(r)=>r.pt?`Point out ${r.m.nm}’s record: voted against “${r.pt.t}” (1 slot; ${rvIn(rvOddsP())} to land, and ${r.m.nm} starts a rematch weaker)`:`Point out ${r.m.nm}’s record (1 slot)`,ok:r=>!!r.pt,why:"their record gives you nothing to point to yet",
+ press:{l:(r)=>r.pt?`Point out ${r.m.nm}’s record: voted against “${r.pt.t}” (1 slot; ${rvIn(rvOddsP())} to land, and ${r.m.nm} starts a rematch weaker if you face them again)`:`Point out ${r.m.nm}’s record (1 slot)`,ok:r=>!!r.pt,why:"their record gives you nothing to point to yet",
   act(s,r,o,f){const m=r.m;if(!sxSlot())return false;const good=rnd()<rvOddsP();
    if(good){ooC("nid",2.2*f);ooC("fav",1.2*f);remember(m,"slight",-3,"you pointed to their record",0);pub("press",.4,`You pointed to ${m.nm}’s vote against ${r.pt.t}`);sxCover(s,`${G.me.nm} questions ${m.nm}’s record`,`${G.me.nm} told reporters ${m.nm} (${PN(m.p)}) voted against “${r.pt.t}” and asked voters to judge the record.`,"","");o.rv=(o.rv||0)+1;
     return`The local paper ran it: ${m.nm} voted against “${r.pt.t}”. It cost them nothing yet, and it put your name next to the issue.`}
    ooC("fav",-1);remember(m,"slight",-1,"you attacked their record and were wrong about it",0);return`A reporter checked and found the vote was more complicated than you said. ${m.nm}’s office noticed.`}},
- meet:{l:r=>`Reach out to ${r.m.nm} and clear the air (1 slot; ${rvIn(rvOddsM(r))}; if it works, no attack ads from them in a rematch)`,ok:r=>r.m.rel>-45,why:"they will not take the meeting yet",
+ meet:{l:r=>`Reach out to ${r.m.nm} and clear the air (1 slot; ${rvIn(rvOddsM(r))}; if it works, no attack ads from them if you face them again)`,ok:r=>r.m.rel>-45,why:"they will not take the meeting yet",
   act(s,r,o,f){const m=r.m;if(!sxSlot())return false;const p=rvOddsM(r);
    if(rnd()<p){remember(m,"help",5,"you reached out after the race",0);m.rv=0;o.rvTruce=G.n.q;return`${m.nm} took the meeting. “It was a hard race. We will see each other again.” The rivalry is cooler, and they will not be your enemy by default.`}
    remember(m,"slight",-1,"the meeting after the race went badly",0);return`${m.nm} was polite and gave nothing.`}}};
 function rvOpts(opts){const r=nemOf();if(!r||r.gone)return;for(const [k,a] of Object.entries(RVA)){const ok=a.ok(r);opts.push({id:"rv_"+k,l:a.l(r),g:"Your rival",lock:sxLock(ok,a.why)})}}
 function rvAct(s,oid){const r=nemOf(),a=RVA[oid.slice(3)];if(!r||!a||r.gone||!a.ok(r))return false;return a.act(s,r,oo(),ooRec("rv"+oid))}
-// What the player is working toward, in one sentence: what the filing for the old seat still lacks, so slots go to the real gap.
-// What the player is working toward, in one sentence: what the filing still lacks, so slots go to the real gap. A rival who beat you for an office makes
-// a rematch for that office the first goal (they hold it, so they will be on your ballot); any other office is a different race against a different incumbent.
-function ooFilingLine(){try{const n=G.me&&G.me.nem,r=nemOf(),k=n&&r&&!r.gone&&OFC[n.k]&&avail(n.k,NEXTY()).ok?n.k:"seat",a=avail(k,NEXTY());if(!a.ok)return a.why||"";const l=legal(k),miss=l.items.filter(i=>!i.ok).map(i=>i.t.toLowerCase()),v=viab(k).s;
- return`${k=="seat"?"Filing":"Rematch for "+KN[k]}${k=="seat"?"":", filing"} for ${NEXTY()}: ${miss.length?"still missing "+miss.join(" and "):"you are legally ready"}; your standing for it is ${v>=.65?"strong":v>=.45?"fair":"weak"}.`}catch(e){return""}}
-function ooRivalLine(){const r=nemOf();if(!r)return"";const rel=relLbl(r.m).replace("has not dealt with you","unknown"),o=KN[r.n.k]||"the office";
- return r.gone?`${r.m.nm}, who beat you for ${o}, has left it; the seat is open to anyone.`:`${r.m.nm} (${PN(r.m.p)}) holds the ${o} seat you lost. Their view of you: ${rel}. Running for ${o} again puts them on your ballot; what you do now follows you into that race.${G.me.oo&&G.me.oo.rvTruce?" You cleared the air after the race.":""}`}
+// Will the person who beat you be the incumbent on the ballot if you file for the same office in the next election? It mirrors the seat pick in buildContest
+// (nemSeat, recruitSeat), so the desk describes the race that will really be run.
+function rvOnBallot(){const n=G.me&&G.me.nem;if(!n||!OFC[n.k])return false;const yr=NEXTY(),k=n.k;
+ try{if(k=="seat")return(recruitSeat(G.me,yr)||{}).id===n.id;if(k=="ss")return!!nemSeat("ss",G.sen,yr);if(k=="ush")return!!nemSeat("ush",G.USH.filter(m=>m.st==G.home),yr);
+  const h=k=="gov"?G.gov:k=="uss"?G.USS.find(m=>m.st==G.home&&m.cls==clsOf(yr)):null;return!!h&&h.id===n.id&&willRun(h,k,yr,G.home)}catch(e){return false}}
+// What the player is working toward, in one sentence: what the filing still lacks, so slots go to the real gap. When the rival will be on the ballot for the office
+// they beat you for, a rematch is the first goal; any other office is a different race against a different incumbent.
+function ooFilingLine(){try{const n=G.me&&G.me.nem,r=nemOf(),k=n&&r&&!r.gone&&OFC[n.k]&&rvOnBallot()&&avail(n.k,NEXTY()).ok?n.k:"seat",a=avail(k,NEXTY());if(!a.ok)return a.why||"";const l=legal(k),miss=l.items.filter(i=>!i.ok).map(i=>i.t.toLowerCase()),v=viab(k).s;
+ return`${k==(n&&n.k)&&n&&k!="seat"?"Rematch for "+KN[k]+", filing":k==(n&&n.k)&&rvOnBallot()?"Rematch for the state legislative seat, filing":"Filing"} for ${NEXTY()}: ${miss.length?"still missing "+miss.join(" and "):"you are legally ready"}; your standing for it is ${v>=.65?"strong":v>=.45?"fair":"weak"}.`}catch(e){return""}}
+function ooRivalLine(){const r=nemOf();if(!r)return"";const rel=relLbl(r.m).replace("has not dealt with you","unknown"),k=r.n.k,o=k=="seat"?"state legislative":KN[k]||"the office",on=rvOnBallot(),yr=NEXTY();
+ return r.gone?`${r.m.nm}, who beat you for the ${o} seat, has left it; the seat is open to anyone.`:`${r.m.nm} (${PN(r.m.p)}) holds the ${o} seat you lost. Their view of you: ${rel}. ${on?`They are on the ballot for it in ${yr}, so a run for the same office is a rematch and what you do now follows you into it.`:`They are not on the ballot for that office in ${yr}, so the next race is against someone else.`}${G.me.oo&&G.me.oo.rvTruce?" You cleared the air after the race.":""}`}
 // The opening paragraph of the out-of-office decision changes with how long you have been out and what you have lost, instead of repeating one text every year.
 function ooLead(s){const me=G.me,o=oo(),n=o.eps||1,lost=me.lost||0,cit=me.cit&&!me.held;if(n<=1&&!(s.act||[]).length)return s.why;
  const yrs=n+" year"+(n==1?"":"s"),L=[

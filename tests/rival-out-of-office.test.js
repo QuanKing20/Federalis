@@ -22,6 +22,7 @@ test("losing a race names the winner as the rival, and the comeback desk says wh
   const nm = g.run(`who(${nem.id}).nm`);
   assert.match(a.body, new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ".* holds the .*seat you lost"));
   assert.match(a.body, /(Filing|Rematch for .+, filing) for \d{4}: /);
+  assert.doesNotMatch(a.body, /seat seat/);
   assert.ok(a.opts.some(o => o.id === "rv_meet" && o.g === "Your rival"));
 });
 test("pointing to the rival's record needs a real vote to point to, and cites it", () => {
@@ -74,7 +75,7 @@ test("the rival options say how likely they are and what they change", () => {
   const g = lostGame();
   const o = ask(g).opts.find(x => x.id === "rv_meet");
   assert.match(o.l, /likely|about even|unlikely|long shot/);
-  assert.match(o.l, /no attack ads from them in a rematch/);
+  assert.match(o.l, /no attack ads from them if you face them again/);
 });
 test("a rematch is a race for the rival's seat, and the race has them as the incumbent", () => {
   const g = lostGame();
@@ -89,4 +90,28 @@ test("with no rival recorded, the old seat selection is unchanged", () => {
   const r = J(g, `(()=>{const a=recruitSeat(G.me,NEXTY()).id;const n=G.me.nem;delete G.me.nem;const b=recruitSeat(G.me,NEXTY()).id,none=nemSeat("seat",G.leg,NEXTY());G.me.nem=n;return {a,b,none}})()`);
   assert.equal(r.none, null);
   assert.ok(Number.isInteger(r.b));
+});
+
+// The desk must describe the race that will really be run: file for the rival's office, build the contest, and compare.
+test("the desk says the rival is on the ballot exactly when the contest has them as the incumbent", () => {
+  let on = 0, off = 0;
+  for (const sd of [7, 8, 9, 10, 11, 12]) {
+    const g = lostGame(sd);
+    const r = J(g, `(()=>{const n=G.me.nem;if(!n)return null;const said=rvOnBallot(),body=ooRivalLine();
+      const yr=NEXTY();let real=null,err="";try{if(OFC[n.k]&&avail(n.k,yr).ok){G.run=n.k;G.camp=null;ensureCamp(1);const C=G.camp;real=!!(C&&C.seat&&C.seat.id===n.id&&C.runs!==false&&[...C.hop.D,...C.hop.R].some(x=>x.id===n.id))}}catch(e){err=String(e)}
+      return {said,real,say:/on the ballot for it in [0-9]{4}/.test(body),not:/not on the ballot for that office/.test(body),err,k:n.k}})()`);
+    if (!r || r.real === null) continue;
+    assert.equal(r.err, "");
+    assert.equal(r.said, r.real, `desk and ballot disagree for seed ${sd}: ${JSON.stringify(r)}`);
+    assert.equal(r.say, r.real, "text: " + JSON.stringify(r)); assert.equal(r.not, !r.real, "text2: " + JSON.stringify(r));
+    r.real ? on++ : off++;
+  }
+  assert.ok(on + off >= 3, "enough careers could file again to check: " + (on + off));
+});
+test("when the rival holds a different office than the one filed for next, the desk says they are not on the ballot", () => {
+  const g = lostGame();
+  const r = J(g, `(()=>{G.me.nem.k="gov";const t=ooRivalLine();return {said:rvOnBallot(),t,seatSeat:/seat seat/.test(t)}})()`);
+  assert.equal(r.said, false);
+  assert.match(r.t, /not on the ballot for that office in [0-9]{4}, so the next race is against someone else/);
+  assert.equal(r.seatSeat, false);
 });
