@@ -32,6 +32,17 @@ test("1440: the page has a masthead and the analysis sits to its right", async (
     assert.ok(!html.includes("<b>Whitfield</b>"), "player-typed name is escaped in the masthead");
   } finally { await browser.close(); }
 });
+test("buttons on the bill page show hover and a keyboard focus ring", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser, 1440);
+    const btn = await p.$(".draft-editor button.s[data-tpl]"); const b0 = await btn.evaluate(e => getComputedStyle(e).backgroundColor);
+    await btn.hover(); await p.waitForTimeout(500); assert.notEqual(await btn.evaluate(e => getComputedStyle(e).backgroundColor), b0, "hover changes the button");
+    await p.focus("#ttl"); await p.keyboard.press("Tab"); await p.keyboard.press("Tab");
+    const f = await p.evaluate(() => { const e = document.activeElement, x = getComputedStyle(e); return { w: parseFloat(x.outlineWidth), st: x.outlineStyle, id: e.id || e.tagName }; });
+    assert.ok(f.st !== "none" && f.w >= 2, "focus ring on " + JSON.stringify(f));
+  } finally { await browser.close(); }
+});
 test("1280: the analysis stacks below the bill", async () => {
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {

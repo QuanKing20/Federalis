@@ -1666,7 +1666,9 @@ html body .mp-A:has(>.mp-spread) .mp-brief *{color:revert-layer}
 html body .mp-A:has(>.mp-spread)>section.mp-wire{order:5;margin-top:18px;background:#14202c !important;border-radius:8px;padding:14px 18px}
 html body .mp-A:has(>.mp-spread) .mp-nav nav,html body .mp-A:has(>.mp-spread) .mp-nav>div,html body .mp-A:has(>.mp-spread) .mp-filter{background:transparent !important;border:1px solid #8a7a52 !important}
 html body .mp-A:has(>.mp-spread) .mp-nav button:not(.on),html body .mp-A:has(>.mp-spread) .mp-filter button:not(.on){color:#2a2618 !important;background:transparent !important}
-html body .mp-A:has(>.mp-spread) .mp-nav button.on,html body .mp-A:has(>.mp-spread) .mp-filter button.on{background:#14202c !important;color:#f3d79a !important}
+html body .mp-A:has(>.mp-spread) .mp-nav button[aria-pressed="true"],html body .mp-A:has(>.mp-spread) .mp-filter button[aria-pressed="true"],html body .mp-A:has(>.mp-spread) .mp-nav button.on,html body .mp-A:has(>.mp-spread) .mp-filter button.on{background:#1c1a14 !important;color:#f6f1e4 !important;font-weight:700}
+html body .mp-A:has(>.mp-spread) .mp-nav button:not([aria-pressed="true"]):not(.on):hover,html body .mp-A:has(>.mp-spread) .mp-filter button:not([aria-pressed="true"]):not(.on):hover{background:#e0d4b4 !important;color:#14120c !important}
+html body .mp-A:has(>.mp-spread) .mp-nav button:focus-visible,html body .mp-A:has(>.mp-spread) .mp-filter button:focus-visible,html body .mp-A:has(>.mp-spread) .mp-index button:focus-visible{outline:3px solid #8a5a12 !important;outline-offset:2px}
 html body .mp-A:has(>.mp-spread) .mp-context>span{color:#2a2618 !important;border:1px solid #8a7a52 !important;background:transparent !important;padding:5px 12px;border-radius:999px}
 html body .mp-A:has(>.mp-spread)>section.mp-wire{color:#e8edf2}
 html body .mp-A:has(>.mp-spread)>section.mp-wire h3{color:#fff3d6 !important}
@@ -1678,3 +1680,7 @@ html body .person-card .person-relationship .rb2 i{position:absolute;top:0;botto
 html body .person-card .person-relationship>small{font-size:.82rem;color:#d4deea}
 html body .person-card[data-trust="friendly"] .person-relationship>small,html body .person-card[data-trust="trusted"] .person-relationship>small{color:#9fe0b4}
 html body .person-card[data-trust="wary"] .person-relationship>small,html body .person-card[data-trust="hostile"] .person-relationship>small{color:#f0a9a0}
+
+/* bill page: visible hover and keyboard focus on the paper */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc button.s:hover{background:#3a4658 !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc button:focus-visible,html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc select:focus-visible,html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc input:focus-visible{outline:3px solid #8a5a12 !important;outline-offset:2px}

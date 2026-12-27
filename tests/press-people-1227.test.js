@@ -23,6 +23,11 @@ test("Press: the front page is newsprint with dark ink; the coverage matrix is b
     assert.ok(lum(r.ink) < 0.2, "headline ink is dark: " + r.ink);
     assert.ok(r.fs >= 40, "lead headline is large, got " + r.fs);
     assert.ok(r.covTop != null && r.covTop > r.spreadTop, "coverage matrix is below the stories");
+    const sel = await p.evaluate(() => [...document.querySelectorAll("section.mp-A .mp-nav>nav,section.mp-A .mp-nav>div,section.mp-A .mp-filter")].map(g => { const on = g.querySelector('button[aria-pressed="true"]'), off = g.querySelector('button[aria-pressed="false"]'); const c = e => { const x = getComputedStyle(e); return { bg: x.backgroundColor, fg: x.color }; }; return { on: on && c(on), off: off && c(off), group: g.className || g.tagName }; }));
+    assert.ok(sel.length >= 3, "three button groups, got " + sel.length);
+    for (const g of sel) { assert.ok(g.on, "a selected button in " + g.group); assert.ok(lum(g.on.bg) < 0.2 && lum(g.on.fg) > 0.85, `selected is solid dark ink with paper text in ${g.group}: ${g.on.bg} / ${g.on.fg}`); if (g.off) assert.ok(lum(g.off.bg) > 0.85 || /rgba\(0, 0, 0, 0\)/.test(g.off.bg), "unselected stays on paper"); }
+    const off = await p.$('section.mp-A .mp-nav button[aria-pressed="false"]'); const before = await off.evaluate(e => getComputedStyle(e).backgroundColor); await off.hover(); await p.waitForTimeout(500); const hov = await off.evaluate(e => getComputedStyle(e).backgroundColor); assert.notEqual(hov, before, "hover is visible");
+    await off.focus(); await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Tab"); const fo = await p.evaluate(() => { const e = document.activeElement, x = getComputedStyle(e); return { w: parseFloat(x.outlineWidth), st: x.outlineStyle, tag: e.tagName }; }); assert.ok(fo.st !== "none" && fo.w >= 2, "keyboard focus ring is visible: " + JSON.stringify(fo));
     await p.click('.mp-nav >> text="Poll Watch"'); await p.waitForTimeout(500);
     const d = await p.evaluate(() => { const A = document.querySelector("section.mp-A"); return { spread: !!A.querySelector(".mp-spread"), bg: getComputedStyle(A).backgroundImage + " " + getComputedStyle(A).backgroundColor }; });
     assert.equal(d.spread, false, "Poll Watch has no newspaper spread");
