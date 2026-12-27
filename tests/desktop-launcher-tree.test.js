@@ -26,3 +26,18 @@ test("inherited pipes cannot silently outlive the package gate",async()=>{
 test("no tree termination for an unknown PID",async()=>{
  await assert.rejects(stopLauncher(new EventEmitter(),{platform:"win32",run(){assert.fail()}}),/Missing launcher PID/);
 });
+test("an exited wrapper with open pipes cannot target a reused PID or hang",async()=>{
+ let destroyed=false;
+ const child=Object.assign(new EventEmitter(),{pid:234,exitCode:0,stdout:{destroy(){destroyed=true}}});
+ await assert.rejects(stopLauncher(child,{platform:"win32",ms:20,run(){assert.fail()}}),/pipes did not close/);
+ assert.ok(destroyed);
+ assert.equal(child.listenerCount("close"),0);
+});
+test("a refused tree shutdown clears its timeout before waiting for fallback",async()=>{
+ const child=Object.assign(new EventEmitter(),{pid:678,kill(){
+  setTimeout(()=>{child.exitCode=1;child.emit("exit",1)},45);
+ }});
+ await assert.rejects(stopLauncher(child,{platform:"win32",ms:10,run(){throw Error("refused")}}),/refused/);
+ assert.equal(child.listenerCount("close"),0);
+ assert.equal(child.listenerCount("exit"),0);
+});
