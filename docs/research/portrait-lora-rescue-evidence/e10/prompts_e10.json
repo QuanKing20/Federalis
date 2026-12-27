@@ -1,0 +1,198 @@
+{
+ "negative": "signature, watermark, text, artist name, logo, handwriting, plastic skin, glossy skin, frame, border, handlebar moustache",
+ "note": "E10: production-style run, 8 people x 3 seeds, smile wording on p03 p05 p10 p12",
+ "items": [
+  {
+   "id": "p03_s1",
+   "person": "p03",
+   "seed": 55003,
+   "smile": true,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 34 years old, olive-tan skin, Latina, long wavy auburn hair, light freckles, slight closed-mouth smile, slight three-quarter turn toward the viewer, teal blazer, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p03_s2",
+   "person": "p03",
+   "seed": 56003,
+   "smile": true,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 34 years old, olive-tan skin, Latina, long wavy auburn hair, light freckles, slight closed-mouth smile, slight three-quarter turn toward the viewer, teal blazer, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p03_s3",
+   "person": "p03",
+   "seed": 57003,
+   "smile": true,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 34 years old, olive-tan skin, Latina, long wavy auburn hair, light freckles, slight closed-mouth smile, slight three-quarter turn toward the viewer, teal blazer, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p05_s1",
+   "person": "p05",
+   "seed": 55005,
+   "smile": true,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 42 years old, fair skin, white, brown shoulder-length bob, slight closed-mouth smile, slight three-quarter turn toward the viewer, olive jacket over a white shirt, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p05_s2",
+   "person": "p05",
+   "seed": 56005,
+   "smile": true,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 42 years old, fair skin, white, brown shoulder-length bob, slight closed-mouth smile, slight three-quarter turn toward the viewer, olive jacket over a white shirt, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p05_s3",
+   "person": "p05",
+   "seed": 57005,
+   "smile": true,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 42 years old, fair skin, white, brown shoulder-length bob, slight closed-mouth smile, slight three-quarter turn toward the viewer, olive jacket over a white shirt, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p08_s1",
+   "person": "p08",
+   "seed": 55008,
+   "smile": false,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 72 years old, light skin, deep lines around the eyes and mouth, loose skin on the neck, age spots, East Asian, grey hair in a low bun, relaxed expression, slight three-quarter turn toward the viewer, olive jacket with a pale blue collar, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p08_s2",
+   "person": "p08",
+   "seed": 56008,
+   "smile": false,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 72 years old, light skin, deep lines around the eyes and mouth, loose skin on the neck, age spots, East Asian, grey hair in a low bun, relaxed expression, slight three-quarter turn toward the viewer, olive jacket with a pale blue collar, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p08_s3",
+   "person": "p08",
+   "seed": 57008,
+   "smile": false,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 72 years old, light skin, deep lines around the eyes and mouth, loose skin on the neck, age spots, East Asian, grey hair in a low bun, relaxed expression, slight three-quarter turn toward the viewer, olive jacket with a pale blue collar, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p10_s1",
+   "person": "p10",
+   "seed": 55010,
+   "smile": true,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 80 years old, warm tan skin, deep lines around the eyes and mouth, loose skin on the neck, age spots, Latina, grey chin-length bob, dark glasses, slight closed-mouth smile, slight three-quarter turn toward the viewer, burgundy sweater, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p10_s2",
+   "person": "p10",
+   "seed": 56010,
+   "smile": true,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 80 years old, warm tan skin, deep lines around the eyes and mouth, loose skin on the neck, age spots, Latina, grey chin-length bob, dark glasses, slight closed-mouth smile, slight three-quarter turn toward the viewer, burgundy sweater, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p10_s3",
+   "person": "p10",
+   "seed": 57010,
+   "smile": true,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 80 years old, warm tan skin, deep lines around the eyes and mouth, loose skin on the neck, age spots, Latina, grey chin-length bob, dark glasses, slight closed-mouth smile, slight three-quarter turn toward the viewer, burgundy sweater, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p12_s1",
+   "person": "p12",
+   "seed": 55012,
+   "smile": true,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a man (male sitter) against a warm brown mottled backdrop with a soft gold glow, 28 years old, fair skin, white, short blond swept hair, thin glasses, slight closed-mouth smile, facing the viewer, shoulders turned a little, navy suit, light blue shirt and maroon tie, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p12_s2",
+   "person": "p12",
+   "seed": 56012,
+   "smile": true,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a man (male sitter) against a warm brown mottled backdrop with a soft gold glow, 28 years old, fair skin, white, short blond swept hair, thin glasses, slight closed-mouth smile, facing the viewer, shoulders turned a little, navy suit, light blue shirt and maroon tie, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p12_s3",
+   "person": "p12",
+   "seed": 57012,
+   "smile": true,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a man (male sitter) against a warm brown mottled backdrop with a soft gold glow, 28 years old, fair skin, white, short blond swept hair, thin glasses, slight closed-mouth smile, facing the viewer, shoulders turned a little, navy suit, light blue shirt and maroon tie, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p16_s1",
+   "person": "p16",
+   "seed": 55016,
+   "smile": false,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a man (male sitter) against a warm brown mottled backdrop with a soft gold glow, 42 years old, light skin, white, short dark brown swept-back hair, serious composed expression, facing the viewer, shoulders turned a little, black suit, white shirt and brown tie, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p16_s2",
+   "person": "p16",
+   "seed": 56016,
+   "smile": false,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a man (male sitter) against a warm brown mottled backdrop with a soft gold glow, 42 years old, light skin, white, short dark brown swept-back hair, serious composed expression, facing the viewer, shoulders turned a little, black suit, white shirt and brown tie, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p16_s3",
+   "person": "p16",
+   "seed": 57016,
+   "smile": false,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a man (male sitter) against a warm brown mottled backdrop with a soft gold glow, 42 years old, light skin, white, short dark brown swept-back hair, serious composed expression, facing the viewer, shoulders turned a little, black suit, white shirt and brown tie, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p17_s1",
+   "person": "p17",
+   "seed": 55017,
+   "smile": false,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a man (male sitter) against a warm brown mottled backdrop with a soft gold glow, 68 years old, medium brown skin, deep lines around the eyes and mouth, loose skin on the neck, age spots, South Asian, black hair with grey at the sides, a visible thin trimmed moustache, relaxed expression, slight three-quarter turn toward the viewer, navy suit, cream shirt and maroon tie, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p17_s2",
+   "person": "p17",
+   "seed": 56017,
+   "smile": false,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a man (male sitter) against a warm brown mottled backdrop with a soft gold glow, 68 years old, medium brown skin, deep lines around the eyes and mouth, loose skin on the neck, age spots, South Asian, black hair with grey at the sides, a visible thin trimmed moustache, relaxed expression, slight three-quarter turn toward the viewer, navy suit, cream shirt and maroon tie, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p17_s3",
+   "person": "p17",
+   "seed": 57017,
+   "smile": false,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a man (male sitter) against a warm brown mottled backdrop with a soft gold glow, 68 years old, medium brown skin, deep lines around the eyes and mouth, loose skin on the neck, age spots, South Asian, black hair with grey at the sides, a visible thin trimmed moustache, relaxed expression, slight three-quarter turn toward the viewer, navy suit, cream shirt and maroon tie, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p20_s1",
+   "person": "p20",
+   "seed": 55020,
+   "smile": false,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a man (male sitter) against a warm brown mottled backdrop with a soft gold glow, 84 years old, fair skin, deep lines around the eyes and mouth, loose skin on the neck, age spots, white, thinning grey hair, black glasses, a faint warm smile, slight three-quarter turn toward the viewer, black wool coat, white shirt and burgundy tie, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p20_s2",
+   "person": "p20",
+   "seed": 56020,
+   "smile": false,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a man (male sitter) against a warm brown mottled backdrop with a soft gold glow, 84 years old, fair skin, deep lines around the eyes and mouth, loose skin on the neck, age spots, white, thinning grey hair, black glasses, a faint warm smile, slight three-quarter turn toward the viewer, black wool coat, white shirt and burgundy tie, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  },
+  {
+   "id": "p20_s3",
+   "person": "p20",
+   "seed": 57020,
+   "smile": false,
+   "lora": 0.76,
+   "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a man (male sitter) against a warm brown mottled backdrop with a soft gold glow, 84 years old, fair skin, deep lines around the eyes and mouth, loose skin on the neck, age spots, white, thinning grey hair, black glasses, a faint warm smile, slight three-quarter turn toward the viewer, black wool coat, white shirt and burgundy tie, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face"
+  }
+ ]
+}
