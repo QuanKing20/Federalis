@@ -1,0 +1,15 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
+const {plan,validateRows,captureVisualAtlas}=require("../tools/cert/visual-capture.cjs");
+test("atlas plan covers 15 desktop routes at each size plus both Chamber variants",()=>{
+ const p=plan();assert.equal(p.length,34);assert.equal(new Set(p.map(x=>x.file)).size,34);
+ for(const width of [1280,1440]){const rows=p.filter(x=>x.width===width);assert.equal(rows.length,17);assert.equal(new Set(rows.map(x=>x.screen)).size,15);assert.deepEqual(rows.filter(x=>x.label==="Chamber").map(x=>x.variant),["default","A","B"])}
+ const complete=p.map(x=>({...x,sha256:"a".repeat(64),bytes:100,observedScreen:x.screen,observedWidth:x.width,observedHeight:x.height,observedVariant:x.variant}));
+ assert.doesNotThrow(()=>validateRows(complete));assert.throws(()=>validateRows(complete.slice(1)));assert.throws(()=>validateRows([{...complete[0],observedScreen:"History"},...complete.slice(1)]));
+});
+test("atlas writes exact screenshot bytes, records observations, and rejects changed saves",async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"republic-atlas-"));let screen="Office",size={width:1440,height:900},read=0,mutate=false,variant=null;
+ const p={setViewportSize:async s=>size=s,locator:sel=>({click:async()=>{const label=sel.match(/aria-label="([^"]+)"/)[1];screen=plan().find(x=>x.label===label).screen}}),evaluate:async(fn,arg)=>{const source=String(fn);if(source.includes("saveText()"))return mutate&&++read>1?"changed":"save";if(source.includes("__LG_FORCE_VARIANT__")){variant=arg;return}if(source.includes("observedScreen"))return {observedScreen:screen,observedWidth:size.width,observedHeight:size.height,observedVariant:variant,overflowDocument:0,overflowMain:0,visibleImages:1,unloadedVisibleImages:[]}},screenshot:async({path:file})=>{const b=Buffer.from("png-fixture:"+file);fs.writeFileSync(file,b);return b}};
+ const H={startCareer:async()=>{screen="Office";read=0},settle:async()=>{}};
+ try{const m=await captureVisualAtlas(p,H,dir,"pin");assert.equal(m.rows.length,34);assert.equal(m.saveUnchanged,true);assert.equal(fs.readdirSync(dir).length,35);assert.equal(JSON.parse(fs.readFileSync(path.join(dir,"manifest.json"))).inventory,"pin");mutate=true;await assert.rejects(captureVisualAtlas(p,H,dir,"pin"),/changed the fixture save/)}finally{fs.rmSync(dir,{recursive:true,force:true})}
+});

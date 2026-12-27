@@ -248,6 +248,9 @@ async function main(){
   });
   assert.equal(memory.retained,0);for(const k of ["stale","clone","wrongSlot","blocked","approved"])assert.equal(memory[k],true);
   await cdp.detach();
+  // Capture outside all timing and memory measurements, in the disposable
+  // fixture profile only. The compact timing path leaves this disabled.
+  if(process.env.REPUBLIC_CERT_VISUAL_DIR)await require("./visual-capture.cjs").captureVisualAtlas(p,H,process.env.REPUBLIC_CERT_VISUAL_DIR,state.inventoryPin);
   assert.deepEqual(errors,[]);
   const p95=k=>rows.map(x=>x[k]).sort((a,b)=>a-b)[Math.ceil(rows.length*.95)-1];
   const summary={platform:process.platform,node:process.version,ua:await p.evaluate(()=>navigator.userAgent),inventory:state.inventoryPin,handler95:p95("handler"),twoFrames95:p95("twoFrames"),samples:rows.length,save:H.sha(before)};
