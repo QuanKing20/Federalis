@@ -24,3 +24,21 @@ test("every main screen uses the same banner: about 200px tall, title 40px or la
     assert.deepEqual(bad, [], "banners differ: " + bad.join("; "));
   } finally { await b.close(); }
 });
+test("Office: the room fills the header and three figures sit inside it; figures count up and land on the real value", async () => {
+  const [b, p] = await go("Office");
+  try {
+    const r = await p.evaluate(() => { const h = document.querySelector(".office-head"), img = h.querySelector(".scene-paint"), f = [...h.querySelectorAll(".office-head-figs dd")]; const hb = h.getBoundingClientRect(), ib = img.getBoundingClientRect(); return { h: hb.height, cover: ib.width / hb.width, n: f.length, fs: f.length ? parseFloat(getComputedStyle(f[0]).fontSize) : 0, vals: f.map(e => e.dataset.count) }; });
+    assert.ok(r.h >= 290, "hero is tall, got " + r.h);
+    assert.ok(r.cover >= 0.98, "painting fills the header, got " + r.cover);
+    assert.equal(r.n, 3, "three figures");
+    assert.ok(r.fs >= 36, "figures are large, got " + r.fs);
+    await p.waitForTimeout(1200);
+    const after = await p.evaluate(() => [...document.querySelectorAll(".office-head-figs dd")].map(e => e.textContent.replace(/\D/g, "")));
+    assert.deepEqual(after, r.vals, "figures settle on the stored values");
+    const ctx = await p.context().browser().newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+    const q = await ctx.newPage(); await q.goto(p.url()); await q.waitForTimeout(500);
+    await q.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; tab = "Office"; render(); });
+    const first = await q.evaluate(() => [...document.querySelectorAll(".office-head-figs dd")].map(e => [e.textContent.replace(/\D/g, ""), e.dataset.count]));
+    assert.ok(first.length === 3 && first.every(x => x[0] === x[1]), "with reduced motion the final values show at once: " + JSON.stringify(first));
+  } finally { await b.close(); }
+});

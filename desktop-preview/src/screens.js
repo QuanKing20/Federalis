@@ -315,7 +315,22 @@ function officeHeaderH(former=false){
   <div class="office-head-id"><small class="command-kicker">${esc(officeRoom())} · ${esc(dt())}</small><h1>${esc(me.nm)}</h1>
    <p class="office-head-role">${esc(fed?"President of the United States":OFF())}${!fed?" · "+esc(sn(G.home)):""} <span class="office-head-party">${PB(me.p)} ${esc(party)}</span></p>
    <p class="office-head-line">${esc(officeSituation())}</p></div>
+  ${officeFigsH()}
  </section>`}
+// Three figures for the hero, each read from state that already exists (nothing new is stored or invented).
+function officeFigsH(){try{const f=[];
+ if(typeof pwJob==="function"&&pwJob()&&typeof appr==="function"){const a=Math.round(appr());f.push(`<div class="ohf"><dd data-count="${a}" data-suf="%">${a}%</dd><dt>Job approval</dt></div>`)}
+ const el=typeof calendar==="function"?calendar().find(e=>e.k=="elect"):null;if(el){const n=Math.max(0,el.q-G.n.q);f.push(`<div class="ohf"><dd data-count="${n}">${n}</dd><dt>${n===1?"quarter":"quarters"} to the election</dt></div>`)}
+ if(G.off>=0){const m=G.bills.filter(b=>b.sp.id==0&&!b.req&&b.st!="dead"&&b.st!="law").length;f.push(`<div class="ohf"><dd data-count="${m}">${m}</dd><dt>${m===1?"bill":"bills"} of yours moving</dt></div>`)}
+ return f.length?`<dl class="office-head-figs" aria-label="Where you stand">${f.join("")}</dl>`:""}catch(e){return""}}
+// Numbers count up once per quarter per screen; skipped when the player prefers reduced motion.
+(function(){if(typeof MutationObserver==="undefined"||typeof document==="undefined")return;let seen="";
+ const run=root=>{const els=root.querySelectorAll?root.querySelectorAll(".office-head-figs [data-count]"):[];if(!els.length)return;
+  const key=(G&&G.n?G.n.q:0)+"|"+(typeof tab!=="undefined"?tab:"");if(seen===key)return;seen=key;
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  els.forEach(e=>{const to=+e.dataset.count,suf=e.dataset.suf||"";if(!(to>0))return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/700),v=Math.round(to*(1-Math.pow(1-k,3)));e.textContent=v+suf;if(k<1&&e.isConnected)requestAnimationFrame(step);else e.textContent=to+suf};requestAnimationFrame(step)})};
+ const start=()=>new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)run(n)}).observe(document.body,{childList:true,subtree:true});
+ if(document.body)start();else document.addEventListener("DOMContentLoaded",start)})();
 function officeStoryRow(s){
  const st=sxStatus(s),category=(SXC[s.k]||SXC.gen)[2];
  const cp=Object.values(s.cast||{}).find(x=>x&&x.k=="p"),tf=typeof cpTitleFace==="function"?cpTitleFace(s.t,cp?who(cp.id):null):null,pp=tf?tf.m:null;
