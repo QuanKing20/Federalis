@@ -1,0 +1,134 @@
+[
+ {
+  "arm": "A",
+  "seed": 11001,
+  "w": 640,
+  "h": 800,
+  "sec": 17.9,
+  "peak_vram_mib": 7380,
+  "min_free_ram_gb": 1.82,
+  "status": "success",
+  "file": "images/A_11001_640x800.png"
+ },
+ {
+  "arm": "A",
+  "seed": 22002,
+  "w": 640,
+  "h": 800,
+  "sec": 9.1,
+  "peak_vram_mib": 7017,
+  "min_free_ram_gb": 1.85,
+  "status": "success",
+  "file": "images/A_22002_640x800.png"
+ },
+ {
+  "arm": "A",
+  "seed": 33003,
+  "w": 640,
+  "h": 800,
+  "sec": 9.5,
+  "peak_vram_mib": 6452,
+  "min_free_ram_gb": 3.56,
+  "status": "success",
+  "file": "images/A_33003_640x800.png"
+ },
+ {
+  "arm": "B",
+  "seed": 11001,
+  "w": 832,
+  "h": 1040,
+  "sec": 12.2,
+  "peak_vram_mib": 6902,
+  "min_free_ram_gb": 3.47,
+  "status": "success",
+  "file": "images/B_11001_832x1040.png"
+ },
+ {
+  "arm": "B",
+  "seed": 22002,
+  "w": 832,
+  "h": 1040,
+  "sec": 13.3,
+  "peak_vram_mib": 6994,
+  "min_free_ram_gb": 3.26,
+  "status": "success",
+  "file": "images/B_22002_832x1040.png"
+ },
+ {
+  "arm": "B",
+  "seed": 33003,
+  "w": 832,
+  "h": 1040,
+  "sec": 13.1,
+  "peak_vram_mib": 6846,
+  "min_free_ram_gb": 2.96,
+  "status": "success",
+  "file": "images/B_33003_832x1040.png"
+ },
+ {
+  "arm": "C",
+  "seed": 11001,
+  "w": 832,
+  "h": 1040,
+  "sec": 15.2,
+  "peak_vram_mib": 7394,
+  "min_free_ram_gb": 2.19,
+  "status": "success",
+  "file": "images/C_11001_832x1040.png"
+ },
+ {
+  "arm": "C",
+  "seed": 22002,
+  "w": 832,
+  "h": 1040,
+  "sec": 12.4,
+  "peak_vram_mib": 7140,
+  "min_free_ram_gb": 2.54,
+  "status": "success",
+  "file": "images/C_22002_832x1040.png"
+ },
+ {
+  "arm": "C",
+  "seed": 33003,
+  "w": 832,
+  "h": 1040,
+  "sec": 13.2,
+  "peak_vram_mib": 7014,
+  "min_free_ram_gb": 2.64,
+  "status": "success",
+  "file": "images/C_33003_832x1040.png"
+ },
+ {
+  "arm": "D",
+  "seed": 11001,
+  "w": 832,
+  "h": 1040,
+  "sec": 18.3,
+  "peak_vram_mib": 7270,
+  "min_free_ram_gb": 1.85,
+  "status": "success",
+  "file": "images/D_11001_832x1040.png"
+ },
+ {
+  "arm": "D",
+  "seed": 22002,
+  "w": 832,
+  "h": 1040,
+  "sec": 14.2,
+  "peak_vram_mib": 7359,
+  "min_free_ram_gb": 2.07,
+  "status": "success",
+  "file": "images/D_22002_832x1040.png"
+ },
+ {
+  "arm": "D",
+  "seed": 33003,
+  "w": 832,
+  "h": 1040,
+  "sec": 14.5,
+  "peak_vram_mib": 7335,
+  "min_free_ram_gb": 2.04,
+  "status": "success",
+  "file": "images/D_33003_832x1040.png"
+ }
+]
