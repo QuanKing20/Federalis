@@ -1783,3 +1783,11 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dist-map{height:auto !important;padding:0}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dist-map svg{width:100% !important;max-width:none !important;height:170px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dist-map .cp-map{width:100% !important;max-width:none !important;margin:0 !important;border:0 !important}
+@media (max-height:800px){
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head{min-height:0 !important;grid-template-columns:170px minmax(0,1fr) !important;padding-bottom:10px !important}
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-portrait,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-portrait img{width:170px !important}
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-portrait img{height:200px !important}
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-id h1{font-size:3rem !important}
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-figs dd{font-size:2.1rem}
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-figs{margin-top:8px;padding-top:8px}
+}
