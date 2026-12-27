@@ -256,7 +256,7 @@ async function main(){
  }finally{
   try{await require("./stop-launcher.cjs").stopLauncher(server)}
   finally{
-   if(profile){await profile.ctx.close();fs.rmSync(profile.dir,{recursive:true,force:true})}
+   if(profile){await profile.ctx.close();await H.removeOwnedProfile(profile.dir)}
   }
  }
 }
