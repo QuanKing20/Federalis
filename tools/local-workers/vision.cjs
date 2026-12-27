@@ -36,7 +36,7 @@ async function generate(request,model,images,prompt,timeout,format){
 }
 function reason(e){
  const code=String(e.message);
- return /^(offline|timeout|http-\d{3}|invalid-response|empty-response|model-error|invalid-tags|no-local-vision-model|invalid-advice|probe-failed|memory-pressure|vram-pressure)$/.test(code)?code:'review-error';
+ return /^(offline|timeout|http-\d{3}|invalid-response|empty-response|model-error|invalid-tags|no-local-vision-model|invalid-advice|probe-failed|memory-pressure|vram-pressure|portrait-gpu-reserved|comfyui-active|comfyui-cooldown)$/.test(code)?code:'review-error';
 }
 // Only the installer starts an already installed Ollama binary. No downloads.
 async function startLocal(){
@@ -57,7 +57,7 @@ async function diagnose(){
  const dir=path.resolve(__dirname,'../../worker-data');fs.mkdirSync(dir,{recursive:true});
  const status={at:new Date().toISOString(),state:'unavailable'};
  try{
-  const ready=require('./resource.cjs').inferenceReady();if(!ready.ok)throw Error(ready.reason);
+  const ready=await require('./resource.cjs').inferenceForModel();if(!ready.ok)throw Error(ready.reason);
   const model=status.model=await startLocal();
   const browser=await require('./worker.cjs').browser().launch();
   let png;
@@ -67,6 +67,7 @@ async function diagnose(){
     colors.forEach((v,i)=>{g.fillStyle=v;g.fillRect(256*i,0,256,256)});
     return c.toDataURL().split(',')[1];
   },colors)}finally{await browser.close()}
+  const available=await require('./resource.cjs').inferenceForModel();if(!available.ok)throw Error(available.reason);
   const reply=await generate(fetch,model,[png],'Name the left and right colors of this image. Return JSON {"left":"color","right":"color"} using only red, blue, green or yellow.',90000,'json');
   const a=JSON.parse(reply.toLowerCase());
   if(a.left!==colors[0]||a.right!==colors[1])throw Error('probe-failed');
@@ -74,7 +75,8 @@ async function diagnose(){
  }catch(e){status.reason=reason(e)}
  fs.writeFileSync(path.join(dir,'vision-test.json'),JSON.stringify(status,null,2));
  console.log('Ollama image probe:',status.state,status.model||'',status.reason||'');
- if(status.reason)console.log('The offline quality classifier is available. Check Ollama and the installed qwen3-vl:8b-instruct model, then run Test-Vision.cmd.');
+ if(['portrait-gpu-reserved','comfyui-active','comfyui-cooldown'].includes(status.reason))console.log('Vision deferred while the local portrait GPU is reserved. Retry after the portrait batch.');
+ else if(status.reason)console.log('The offline quality classifier is available. Check Ollama and the installed qwen3-vl:8b-instruct model, then run Test-Vision.cmd.');
 }
 module.exports={discover,generate,reason,diagnose,local};
 if(require.main===module)diagnose().catch(e=>{console.error(e.message);process.exitCode=1});

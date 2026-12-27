@@ -9,13 +9,14 @@ function mdRank(m){if(!m)return 0;const c=typeof chOf=="function"?chOf(m):"";if(
 const mdAge=m=>typeof ageOf=="function"?ageOf(m):45;
 // the rungs a person can realistically aim for from where they stand (the usual stepping stones; nobody jumps from a state House seat to the presidency)
 const MDREACH={seat:["ss","ush"],ss:["ush","uss","gov"],ush:["uss","gov"],uss:["gov","pres"],gov:["uss","pres"],out:["seat","ss","ush","uss","gov"]};
-function mdKey(m){const r=mdRank(m);return MDK.find(k=>MDV[k]==r)||"out"}
+function mdKey(m){return mdKeyAt(mdRank(m))}
+function mdKeyAt(r){return MDK.find(k=>MDV[k]==r)||"out"}
 const mdReach=(m,k)=>(MDREACH[mdKey(m)]||[]).includes(k);
 // how safe the party's hold on a place is, -1..1 in the person's favor (state lean for statewide and federal races, district lean for the seat they hold)
 function mdLean(m,k,dl){const sg=m.p=="D"?1:-1;let l=0;if(k!="pres"){const s=G.S[m.st||G.home];l=dl!=null?dl:((k=="seat"||k=="ss"||k=="ush")&&m.dl!=null?m.dl:(s&&s.lean))||0}return Math.max(-1,Math.min(1,sg*l/25))}
 // persistent goals, a pure function of stored traits and beliefs (so they never change by themselves and need no storage); events add stored ones in m.gl
-function mdGoals(m){const out=[],a=m.amb||0,y=m.yrs||0,L=m.gl||[];
- const r=mdRank(m);
+function mdGoals(m){return mdGoalsAt(m,mdRank(m))}
+function mdGoalsAt(m,r){const out=[],a=m.amb||0,y=m.yrs||0,L=m.gl||[];
  if(a>.55){const tgt=r>=MDV.uss?(a>.85?"pres":"gov"):a>.9&&r<MDV.gov?"gov":a>.78?"uss":r<MDV.ush?"ush":"uss";out.push({k:"office",t:tgt,w:Math.min(1,.4+a*.6)})}
  if(m.obj&&m.obj.k=="chair")out.push({k:"chair",t:m.obj.com,w:.6});
  if(m.cat&&(m.loy||0)<.45)out.push({k:"policy",t:m.cat,w:.5+(.45-(m.loy||0))});
@@ -24,10 +25,10 @@ function mdGoals(m){const out=[],a=m.amb||0,y=m.yrs||0,L=m.gl||[];
  for(const g of L)if(g.q0==null||G.n.q-g.q0<20)out.push(g);return out}
 // the utility of running for rung k from where the person stands: explainable terms, each [label, value]; u is their sum
 function mdUtil(m,k,ctx){ctx=ctx||{};const T=[],cur=mdRank(m),gain=MDV[k]-cur,a=m.amb||0,age=mdAge(m),rs=m.rsk==null?.5:m.rsk;
- if(MDV[k]==null||!(ctx.any||mdReach(m,k)))return{u:-99,T:[["Not a realistic next step",-99]],p:0};
+ if(MDV[k]==null||!(ctx.any||(MDREACH[mdKeyAt(cur)]||[]).includes(k)))return{u:-99,T:[["Not a realistic next step",-99]],p:0};
  const hz=cl((72-age)/26,.12,1);                                  // years of career left to enjoy a higher office
  const drive=.5+1.5*a;                                            // how much the person wants more
- const G0=mdGoals(m).find(g=>(g.k=="office"||g.k=="comeback")&&g.t==k);
+ const G0=mdGoalsAt(m,cur).find(g=>(g.k=="office"||g.k=="comeback")&&g.t==k);
  T.push([`Appetite for ${MDN[k]}`,+(drive*Math.max(gain,.4)*hz*.55).toFixed(2)]);
  if(G0)T.push([G0.k=="comeback"?"Unfinished business: they lost it before":"A goal they have held",+(G0.w*1.1).toFixed(2)]);
  const lean=mdLean(m,k,ctx.dl),open=ctx.open!==false,
@@ -42,9 +43,9 @@ function mdUtil(m,k,ctx){ctx=ctx||{};const T=[],cur=mdRank(m),gain=MDV[k]-cur,a=
  T.push(["Caution",+(-(rs<.35?.35:0)).toFixed(2)]);
  const u=T.reduce((x,t)=>x+t[1],0);return{u:+u.toFixed(2),T,p:+p.toFixed(2)}}
 // does this person want to run for rung k now? Needs a positive utility, and the law's eligibility is checked by the caller (eligible()).
-function mdWants(m,k,ctx){if(!m||m.P)return false;const r=mdUtil(m,k,ctx);return r.u>.55&&(m.amb||0)>.4}
+function mdWants(m,k,ctx){if(!m||m.P||!((m.amb||0)>.4))return false;return mdUtil(m,k,ctx).u>.55}
 // the single best rung to aim for, with the reason (used by the dossier and by plans)
-function mdBest(m){let best=null;if((m.amb||0)<=.4)return null;for(const k of MDK){if(!mdReach(m,k))continue;if(typeof eligible=="function"&&!eligible(m,k))continue;const r=mdUtil(m,k);if(!best||r.u>best.u)best={k,u:r.u,T:r.T,p:r.p}}return best&&best.u>.2?best:null}
+function mdBest(m){let best=null;if((m.amb||0)<=.4)return null;const reachable=MDREACH[mdKey(m)]||[];for(const k of MDK){if(!reachable.includes(k))continue;if(typeof eligible=="function"&&!eligible(m,k))continue;const r=mdUtil(m,k);if(!best||r.u>best.u)best={k,u:r.u,T:r.T,p:r.p}}return best&&best.u>.2?best:null}
 // two-step lookahead: the person's likely path (first rung, then the one after it), discounted; used to show a plan and to prefer stepping stones
 function mdPlan(m){const a=mdBest(m);if(!a)return[];const steps=[{k:a.k,u:a.u}];const nxt=(MDREACH[a.k]||[]).filter(k=>MDV[k]>MDV[a.k]+.5).map(k=>({k,u:mdUtil({...m,hi:(m.hi||0)+1,yrs:(m.yrs||0)+2,now:a.k=="gov"?"Governor":m.now},k,{any:1}).u*.6})).sort((x,y)=>y.u-x.u)[0];if(nxt&&nxt.u>.35)steps.push(nxt);return steps}
 // retirement: the chance a sitting member does not seek re-election this cycle, from age, years, scandal, ambition for nothing higher, and a legacy goal
@@ -88,7 +89,7 @@ function mdVuln(h){if(!h)return 0;let v=0;
 // Returns {w,from:{ch}} like nominee(), or null when no one with a real appetite exists (then an unknown runs).
 function mdChallenger(ch,p,inc){const k=MDCH[ch],low=ch=="SS"?[["SH",G.leg]]:ch=="USH"&&(!inc||!inc.st||inc.st==G.home)?[["SH",G.leg],["SS",G.sen]]:ch=="USS"&&(!inc||!inc.st||inc.st==G.home)?[["USH",G.USH.filter(m=>m.st==G.home)],["SS",G.sen]]:[];
  const v=mdVuln(inc);let best=null;
- for(const[lc,L]of low)for(const m of L){if(m.P||m.p!=p||m.yrs<2||m.mv==Y0()||m.cq==Y0()||m===inc||contested(m)||!eligible(m,k))continue;const r=mdUtil(m,k,{open:false,inc:v,dl:inc?inc.dl:null});if(r.u>.55&&(m.amb||0)>.4&&(!best||r.u>best.u))best={w:m,u:r.u,from:{ch:lc},T:r.T}}
+ for(const[lc,L]of low)for(const m of L){if(m.P||m.p!=p||m.yrs<2||!((m.amb||0)>.4)||m.mv==Y0()||m.cq==Y0()||m===inc||contested(m)||!eligible(m,k))continue;const r=mdUtil(m,k,{open:false,inc:v,dl:inc?inc.dl:null});if(r.u>.55&&(!best||r.u>best.u))best={w:m,u:r.u,from:{ch:lc},T:r.T}}
  if(best)best.w.q=best.w.q||+(.4+best.w.amb*.4).toFixed(2);return best}
 // who fills a seat that falls vacant between elections (a resignation after a scandal). Not a stranger: a governor appoints a U.S. Senator from his or her own party (the Seventeenth
 // Amendment lets a state legislature authorize this, and most do; docs/research/npc-decision.md), choosing the member of the rung below who wants the step most and whom they trust;

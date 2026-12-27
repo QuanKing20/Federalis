@@ -103,8 +103,16 @@ const tally=(M,yes)=>{const t={D:[0,0],R:[0,0]};M.forEach(m=>{if(m.v===2||m.v===
  ovLab=ch=>{const [a,d,bs]=ovRule(ch);return(a==1?"a majority":a==3?"three-fifths":"two-thirds")+(bs=="p"?" of those present and voting":isFedCh(ch)?"":" of the members elected")},
  overrides=(ch,r)=>{const [a,d,bs]=ovRule(ch);if(bs=="p")return quorum(r)&&r.y+r.n>0&&r.y*d>=(r.y+r.n)*a;const len=r.M.length;return r.y>=(a==1?Math.floor(len/2)+1:Math.ceil(len*a/d))},
  rcNote=r=>(r.p||r.nv?` (${[r.p?r.p+" Present":"",r.nv?r.nv+" Not Voting":""].filter(Boolean).join(", ")})`:"");
+// The floor preview and ballot must resolve a declared choice and an
+// outstanding promise in the same order. Undefined means vote by inclination.
+function floorChoice(b){
+ const choice=G.act?.["v"+b.id];
+ if(choice!==undefined)return choice;
+ const promise=G.dl?.find(x=>x.st=="open"&&x.by=="me"&&x.bill==b.id);
+ return promise?(promise.side==0?0:1):undefined;
+}
 function ballots(M,bb,b){const yes=new Set(),L={y:[],n:[],p:[],nv:[]},V=[];
- for(const m of M){let v;if(m.P){const a=G.act["v"+b.id],d=G.dl.find(x=>x.st=="open"&&x.by=="me"&&x.bill==b.id);v=a!==undefined?a:d?(d.side==0?0:1):vote(G.me,bb)>0?1:0}
+ for(const m of M){let v;if(m.P){const a=floorChoice(b);v=a!==undefined?a:vote(G.me,bb)>0?1:0}
   else{v=vote(m,bb)>0?1:0;if(v&&b.cmt&&b.cmt[m.id]>0&&m.p!=b.sp.p&&(1-m.int)*.45>hn(m.id,b.id+.5))v=0}
   V.push([m,v])}
  // attendance: ordinary absences are rare, and leaders get everyone to the floor when the count is close; a few members vote Present instead of Nay
@@ -293,7 +301,7 @@ function conference(b){const a=b.ver[b.org],o=oth(b.org),B=b.ver[o],Cs=[b.org,o]
  a.forEach((p,i)=>{if(pairs.has(i))return;const j=(mb.get(key(p))||[]).find(j=>!used.has(j));if(j!==undefined)pair(i,j)});
  a.forEach((p,i)=>{if(pairs.has(i)){const q=B[pairs.get(i)],m={...p};for(const f of NUMF)if(typeof p[f]=="number"&&typeof q[f]=="number")m[f]=+((p[f]+q[f])/2).toFixed(2);if(p.units)m.units=Math.max(1,Math.round((p.units+q.units)/2));P.push(m)}else{P.push(p);lone.push(p)}});
  B.forEach((q,j)=>{if(!used.has(j)){P.push(q);lone.push(q)}});
- const yes=conf.filter(m=>m.P?vote(G.me,bv(b,P))>0:vote(m,bv(b,P))>0).length;
+ const conferenceText=bv(b,P),yes=conf.filter(m=>vote(m.P?G.me:m,conferenceText)>0).length;
  let final=P;if(lone.length&&yes*2<=conf.length){final=P.filter(p=>!lone.includes(p));drop.push(...lone.map(p=>p.t))}
  log(b,b.ch,"conference",`Conference committee (${conf.length} conferees) agreed on a compromise averaging both versions${drop.length?`; dropped provisions in only one version (${drop.join(", ")})`:""}.`);
  if(!final.length)return kill(b,b.ch,"Conference produced an empty bill.");

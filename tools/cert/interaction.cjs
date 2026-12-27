@@ -57,7 +57,7 @@ async function run(){
   fs.writeFileSync(out,JSON.stringify({summary,rounds,measured},null,2));
  }finally{
   app.server.close();app.server.closeAllConnections();
-  if(profile){await profile.ctx.close();fs.rmSync(profile.dir,{recursive:true,force:true})}
+  if(profile){await profile.ctx.close();await H.removeOwnedProfile(profile.dir)}
  }
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

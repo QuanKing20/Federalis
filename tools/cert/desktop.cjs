@@ -2,7 +2,7 @@
 const H=require("../../candidate-qa/ch151-save-helpers.cjs");
 const fs=require("node:fs"),path=require("node:path"),cp=require("node:child_process"),assert=require("node:assert/strict");
 const root=path.resolve(process.argv[2]),out=process.argv[3],win=process.platform==="win32";
-const state=H.packageState(root);
+const state=process.argv[4]==="--compact"?require("./compact-verify.cjs").compactState(root):H.packageState(root);
 assert.ok(state.inventoryPinValid);
 assert.deepEqual(state.staleInventoryEntries,[]);
 async function main(){
@@ -256,7 +256,7 @@ async function main(){
  }finally{
   try{await require("./stop-launcher.cjs").stopLauncher(server)}
   finally{
-   if(profile){await profile.ctx.close();fs.rmSync(profile.dir,{recursive:true,force:true})}
+   if(profile){await profile.ctx.close();await H.removeOwnedProfile(profile.dir)}
   }
  }
 }

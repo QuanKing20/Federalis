@@ -613,7 +613,7 @@
      On the 435-member U.S. House roster that doubled the DOM work for every
      search or filter keystroke while the hidden grid is never displayed. Keep
      the visible roster in sync directly and skip the hidden rebuild. Search
-     typing is coalesced for 110 ms so each key stays responsive on a long
+     typing is coalesced for 45 ms so each key stays responsive on a long
      roster; filter and sort changes still update at once. */
   let searchTyping = false, searchTimer = 0;
   document.addEventListener("input", e => {
@@ -632,7 +632,7 @@
           searchTimer = setTimeout(() => {
             searchTyping = false;
             if (typeof tab !== "undefined" && tab === "People" && document.querySelector("main.view[data-screen='People'] .r80-ws")) tick(false);
-          }, 110);
+          }, 45);
         } else {
           clearTimeout(searchTimer); searchTyping = false; tick(false);
         }
@@ -645,7 +645,7 @@
   // portrait or roster insertion competes with the next interaction.
   new MutationObserver(records => {
     disposeDetachedDesk();
-    if (raf || records.every(r => r.target.closest?.(".r80-ws"))) return;
+    if (raf || records.every(r => r.target.closest?.(".r80-ws")) || !document.querySelector("main.view[data-screen='People']")) return;
     raf = requestAnimationFrame(() => { raf = 0; tick(false); });
   }).observe(document.body, { childList: true, subtree: true });
 })();
