@@ -65,3 +65,23 @@ Evidence (images, graphs, scripts, results.json) is on branch `claude/portrait-e
 1. Negative prompt for signature/watermark/text.
 2. Matte-skin wording ("matte skin, no oil sheen, unretouched, soft diffuse light") plus lower LoRA strength (0.76 -> 0.55-0.65), lower CFG (6.5 -> 5), a different sampler.
 3. Structured prompt generator for the 730: one attribute sheet per person (age-independent features, fixed seed), age words per stage.
+
+## Round 2 results (2026-12-27): trainer speed, free fixes, new base models
+Evidence: branch `claude/portrait-e0-evidence`, folders e0c, e0d, e3, e4, e5, stage3.
+
+**Trainer (stage3).** kohya sd-scripts 88ff6b53 (torch 2.11.0+cu128, sm_120 works) trained SDXL LoRA at 768x960 rank 16 for 20 steps: about 1.0 s/step after a 17 s first step (343 s total, mostly model load). ComfyUI TrainLoraNode ran 71-117 s/step on the same card. Needed `--lowram --full_bf16 --fp8_base`, and the 6.9 GB checkpoint load drove free RAM to 0.17 GB (commit headroom 2.4 GB). VRAM peak 7,827 of 8,151 MiB, with about 7.1 GB of Windows shared GPU memory used, so true speed is uncertain. Caveats: 20 steps, 6 images, one run; 1024x1280 not tried.
+
+**Free fixes (e0c, e0d).** Negative prompt does not remove the corner signature on c1 (it stays in all 5 arms) and only reduces it on c3. Matte wording and lower strength reduce forehead shine slightly; pink cheek patches stay. With no LoRA, V1 and V2 the same corner mark appears, so it comes from the SDXL base. The no-LoRA render has the most extreme blush. Long negative prompt changed one dress colour.
+
+**New base models (e3-e5).** Downloaded (sizes checked against the official files): Z-Image Turbo nvfp4 4.51 GB, Z-Image base int8 6.20 GB, Qwen3-4B fp8 text encoder 5.63 GB, VAE 0.34 GB, SDXL-Lightning 4-step LoRA 0.39 GB. Model cards read: Z-Image and Turbo are Apache-2.0, base rated high identity diversity and fine-tunable, Turbo low diversity. FLUX.2 klein 4B is Apache-2.0, 7.75 GB transformer, not tested. Timings at 832x1040: Lightning 4 s, Turbo 8-13 s, V3 20 steps 12-21 s, Z-Image base 37-40 s.
+- Z-Image (both) gives natural, varied faces, matte skin, no corner signatures, believable ages. Weaknesses: frontal flat lighting by default, the 28-year-old reads about 15, one sitter drawn as a framed picture (fixed in base by a negative prompt, not in Turbo).
+- Lightning: glossy airbrushed skin, similar faces: rejected.
+- Hybrid (Z-Image then V3 low-denoise pass, e4): identity kept, look barely changes, faint signatures return: rejected.
+- Direct comparison with 6 held-out original paintings (e5, captions as prompts): all three models read older, rougher and less glamorous than the originals, which are idealized and smooth (a "50" original looks about 40). None matches the originals' dramatic lighting and mottled backdrops. V3 is closest in polish on some rows but ignored hair colour (grey for brown) on one. Prompt alone does not close the gap.
+
+## Recommendation (interim)
+1. Stop using IP-Adapter for style or identity; generate identity and age from structured prompts with fixed seed per person (E0b/E0c).
+2. Do not use ComfyUI's trainer. If retraining, use kohya SDXL with the attribute captions (`e2/captions.json`): about 1 s/step on this laptop makes a 400-step run roughly 12 minutes after a 5-minute load (E2 brief in project files). It is the cheapest test of whether the originals' idealized look can be learned.
+3. Z-Image base is the best free base found for natural variety and no signatures; a Z-Image LoRA on the originals is the likely best-quality path but 8 GB training is unverified. Test only after E2.
+4. Remove the signature artefact by cropping or an inpaint patch if staying on SDXL.
+5. 730 stays blocked until a held-out comparison (as in e5) is at least on par with the originals.
