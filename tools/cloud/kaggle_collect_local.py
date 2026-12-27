@@ -75,6 +75,47 @@ def score(s,kind,total):
             metadata["responseFormat"]=j["responseFormat"]
         return {"correct":n,"total":total,"cases":cases,"formatValid":True,**metadata}
     return None
+# Verified hosted report from before Kaggle stopped serving the original logs.
+# It is a source of scores only. Live CLI evidence must still identify the exact run.
+ARCHIVE_REV="cb5bf57a9f4643c9b853f33191507281c720c185"
+def expired_run(log,model):
+    headers=re.findall(r"Logs for (\S+) \(Run ([1-9][0-9]*)\) \[COMPLETED\]",log)
+    if len(headers)!=1 or headers[0][0]!=model or log.count("Logs for ")!=1:return None
+    if "(0 lines)" not in log or not re.search(r"\(No logs available [\u2014-] server returned 404\)",log):return None
+    return int(headers[0][1])
+
+def hosted_archives():
+    # Check the latest publication first so future runs can reuse their own results.
+    api="repos/QuanKing20/Republic/"
+    rc,head=run(["gh","api",api+"commits?sha=qa-cloud-reports&path=kaggle/hosted.json&per_page=1","--jq",".[0].sha"])
+    for rev in dict.fromkeys([head.strip() if rc==0 else "",ARCHIVE_REV]):
+        if not re.fullmatch("[0-9a-f]{40}",rev):continue
+        rc,data=run(["gh","api",api+"contents/kaggle/hosted.json?ref="+rev])
+        if rc or len(data)>1000000:continue
+        try:
+            report=json.loads(base64.b64decode(json.loads(data)["content"]))
+            if (report["schema"]==2 and report["kind"]=="republic-kaggle-collector"
+                and report["source"]=="hosted" and report["health"]["status"]=="verified"):
+                yield rev,report["benchmarks"]
+        except (KeyError,TypeError,ValueError):continue
+
+def archived_score(archives,task,version,model,run_id,kind,total):
+    for rev,benchmarks in archives:
+        try:
+            row=benchmarks[task]
+            if type(row["version"]) is not int or row["version"]!=version:continue
+            item=row["models"][model]
+            if item["status"] not in ("completed","complete","succeeded","success"):continue
+            saved=item["score"]
+            if type(saved["runId"]) is not int or saved["runId"]!=run_id:continue
+            if type(saved["total"]) is not int or type(saved["formatValid"]) is not bool:continue
+            if not saved["formatValid"] and "cases" in saved:continue
+            clean=score(json.dumps({**saved,"kind":kind}),kind,total)
+            if clean and clean["formatValid"]==saved["formatValid"]:
+                return {**clean,"runId":run_id},rev
+        except (KeyError,TypeError,ValueError):continue
+    return None,None
+
 def validate_archive(archive,dest,kind,*,recover=False):
     # Do not extract arbitrary paths or publish raw logs. Fixed names, bounds, image hashes.
     if archive.stat().st_size>200*1024**2:raise ValueError("archive size")
@@ -356,6 +397,7 @@ def collect():
                     write(dest/"verified.json",item["artifact"])
             except (ValueError,OSError,KeyError,TypeError,zipfile.BadZipFile):item["artifact"]={"integrity":"not-verified"}
         out["jobs"][label]=item
+    archives=None
     for task,models,kind,total in TASKS:
         rc,s=cli("benchmarks","tasks","status",task)
         if rc!=0:out["benchmarks"][task]={"status":"unavailable"};continue
@@ -375,6 +417,14 @@ def collect():
                     run_id=re.search(r"Run\s+(\d+)",log)
                     if run_id:g["runId"]=int(run_id[1])
                     item["score"]=g;write(cache,g)
+                elif rc==0:
+                    rid=expired_run(log,model)
+                    if rid:
+                        if archives is None:archives=list(hosted_archives())
+                        recovered,rev=archived_score(archives,task,int(version[1]),model,rid,kind,total)
+                        if recovered:
+                            item["score"]=recovered
+                            item["scoreSource"]={"type":"archived","commit":rev}
             result[model]=item
         out["benchmarks"][task]={"version":int(version[1]),"models":result}
     return out
@@ -527,6 +577,28 @@ def publish(out,records=None):
         if not re.fullmatch(r"[0-9a-f]{40}",commit):raise RuntimeError("bad commit")
         git("push",REMOTE,commit+":"+REF)
 def self_test():
+    # The CLI exits successfully on an expired log. Missing logs must never turn
+    # into success for another version, model or benchmark run.
+    expired="Logs for sample (Run 73) [COMPLETED]\n(0 lines)\n(No logs available - server returned 404)"
+    assert expired_run(expired,"sample")==73
+    for bad in (expired.replace("404","403"),expired.replace("0 lines","2 lines"),
+                expired.replace("sample","different"),expired+expired,""):
+        assert expired_run(bad,"sample") is None
+    saved={"correct":1,"total":1,"cases":{"01":True},"runId":73,"formatValid":True,"raw":"private"}
+    item={"status":"completed","score":saved}
+    archive={"task":{"version":2,"models":{"sample":item}}}
+    def restore(**changes):
+        args=dict(task="task",version=2,model="sample",run_id=73,kind="task",total=1)
+        return archived_score([(ARCHIVE_REV,archive)],**{**args,**changes})
+    assert restore()==({k:v for k,v in saved.items() if k!="raw"},ARCHIVE_REV)
+    for change in (dict(task="other"),dict(version=1),dict(model="other"),dict(run_id=74),dict(total=2)):
+        assert restore(**change)==(None,None)
+    item["score"]={**saved,"cases":{"01":False}}
+    assert restore()==(None,None)
+    item["score"]={"formatValid":False,"correct":0,"total":1,"runId":73}
+    assert restore()==(item["score"],ARCHIVE_REV)
+    item["status"]="running"
+    assert restore()==(None,None)
     assert status('KernelWorkerStatus.COMPLETE')=="complete"
     assert quota("GPU 0.11h 29.89h 30.00h 2026-12-12T00:00:00+00:00")["gpu"]["remaining"]==29.89
     assert score('{"kind":"x","correct":1,"total":1,"cases":{"01":true},"secret":"never"}',"x",1)=={"correct":1,"total":1,"cases":{"01":True},"formatValid":True}
