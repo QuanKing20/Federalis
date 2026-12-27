@@ -51,3 +51,27 @@ test("cached portraits at different sizes have separate SVG definitions", () => 
     assert.deepEqual(ids(a),first);
   }
 });
+
+test("zero enactments stay high severity and identify confirmed sponsor losses", () => {
+  const { aggregate } = require("../tools/qa/play/aggregate");
+  const b = new Bot({st:"OH",pt:"D",sd:108,start:"office",se:"comp"}, {label:"sponsor",controlled:false});
+  b.g.run(`(()=>{
+    const bill = mkB("Road Safety Act",[{t:"sp",k:"inf",d:44,o:1}],G.me,h0(),G.bid++);
+    fileBill(bill,"SH",false);
+    G.off=-1;
+    abandonBills();
+    G.arch.push(slimB(G.done.shift()));
+  })()`);
+  b.finish();
+  assert.equal(b.m.bills.sponsorLost,1);
+  b.m.bills.filed=12;
+  const report = () => aggregate([{spec:{strategy:"legislator"},metrics:b.m}])
+    .observations.find(o=>o.check==="obs.nolaw-legislator");
+  assert.equal(report().sev,"high");
+  assert.match(report().actual,/Sponsor departure ended 1 /);
+  delete b.m.bills.sponsorLost;
+  assert.equal(report().sev,"high");
+  assert.doesNotMatch(report().actual,/Sponsor departure/);
+  b.m.bills.enacted=1;
+  assert.equal(report(),undefined);
+});
