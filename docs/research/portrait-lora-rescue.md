@@ -108,3 +108,17 @@ Evidence: branch `claude/portrait-e0-evidence` e6/ (commit c5fc7a3); prompts in 
 - **Age test (6 unseen references):** lower apparent ages and softer wording removed the big smiles and handlebar moustache and made faces younger and slimmer, but over-corrected: expressions became stern and cold, faces angular, a "man, 27" came out as a woman (pilot3010c), a thin moustache disappeared, and skin read darker than the original on one.
 - **Pilot (20 people across ages, sexes, ethnicities):** all 20 are distinct, believable and painted, with no repeated face and no IP-Adapter involved; skin tones follow the descriptions (p10 reads pale, p01/p06/p13/p19 slightly dark). Weaknesses: all frontal with a flat serious stare, backdrops cooler and plainer than the originals' warm brown glow, faces more angular than the originals, requested faint smiles not visible, a signature scrawl in p03 and specks in p13/p14.
 - Next wording round to try: "relaxed warm expression with a faint smile in the eyes", "slight three-quarter turn", "warm directional light", keep slim-face wording milder, keep the backdrop phrase "warm brown backdrop with a soft gold glow" for most of the set.
+
+## E7 wording round and final recommendation (2026-12-27)
+Evidence: `claude/portrait-e0-evidence` e7/ (commit 7bf9af5), prompts `e6/prompts_v2.json`. Same V3 settings, same seeds as E6.
+- Sex now matches in all 26 renders (sex stated first). Skin tone matches description in all 20 pilot portraits by eye. No repeated faces. One clear signature scrawl (p03); the other 25 clean.
+- Warm brown backdrops: 7 of 20 (up from a mix of green/purple/grey/blue); the rest grey, blue-grey, beige. Expressions: no visible smiles even when "faint warm smile" was requested (the negative prompt words "exaggerated smile, teeth" probably suppress it). Apparent age: young and middle ages close; ages 58-76 read 5-15 years younger than the prompt.
+- Limits of this evidence: one seed per person, judged by eye from downscaled sheets, no automated metric.
+
+### Recommendation
+1. **Keep SDXL base + V3 adapter (0.76) for generation; drop IP-Adapter for identity or style, and drop ComfyUI's trainer.** Identity, ethnicity, hair, clothing and age come from a structured attribute sheet per person and a fixed seed per person. This gave 20 distinct, believable people at 10-17 s each (about 3 hours for 730 single portraits; more if each person needs several age stages).
+2. **Always use the signature negative prompt and crop or inpaint the last 3% bottom-right** (marks come from the SDXL base; 1 of 20 still slipped through).
+3. **Calibrate age words per stage** (young stages use lower numbers, 58+ add 8-15 years) and check apparent age automatically.
+4. **Expression and warm lighting are the open gap.** Prompt-only fixes did not bring back smiles. Remove "teeth/exaggerated smile" from the negative prompt and test; if still flat, retrain with kohya (about 1 s/step, 400 steps in 7 min plus a 15-min caching step that can be cached) with captions that vary expression, since the E2 captions did not.
+5. **Z-Image** is the best free base for natural faces and no signatures, but has flat light, framing problems and an untested 8 GB LoRA path (OneTrainer ships 8 GB presets). Keep as the second option.
+6. **730 stay blocked until the owner judges a pilot sheet.** Add automated checks (sex, skin, apparent age, corner crop) before any bulk run.
