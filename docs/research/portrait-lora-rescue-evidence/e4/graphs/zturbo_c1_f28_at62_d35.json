@@ -1,0 +1,107 @@
+{
+ "1": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "sd_xl_base_1.0.safetensors"
+  }
+ },
+ "2": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "RepublicV3_512_steps_v3train-9073-19454.safetensors",
+   "strength_model": 0.76
+  }
+ },
+ "3": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "1",
+    1
+   ],
+   "text": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 62 years old, East Asian, oval face, grey shoulder-length hair with bangs, round glasses, wrinkles and age spots, mustard yellow cardigan over white shirt, head and shoulders, pale sage green background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light"
+  }
+ },
+ "4": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "1",
+    1
+   ],
+   "text": "photograph, 3D render, cartoon, text, signature, cropped head, hands, extra face, duplicate person, malformed eyes, blurred, signature, watermark, text, artist name, logo, handwriting"
+  }
+ },
+ "5": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "e4_zturbo_c1_f28_at62.png"
+  }
+ },
+ "6": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "5",
+    0
+   ],
+   "vae": [
+    "1",
+    2
+   ]
+  }
+ },
+ "10": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "2",
+    0
+   ],
+   "positive": [
+    "3",
+    0
+   ],
+   "negative": [
+    "4",
+    0
+   ],
+   "latent_image": [
+    "6",
+    0
+   ],
+   "seed": 44004,
+   "steps": 20,
+   "cfg": 5.0,
+   "sampler_name": "dpmpp_2m",
+   "scheduler": "karras",
+   "denoise": 0.35
+  }
+ },
+ "11": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "10",
+    0
+   ],
+   "vae": [
+    "1",
+    2
+   ]
+  }
+ },
+ "12": {
+  "class_type": "PreviewImage",
+  "inputs": {
+   "images": [
+    "11",
+    0
+   ]
+  }
+ }
+}

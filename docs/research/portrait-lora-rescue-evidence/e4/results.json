@@ -1,0 +1,266 @@
+[
+ {
+  "stage": "zimage_fix_zturbo",
+  "key": "c4_m52",
+  "sec": 11.1,
+  "peak_vram_mib": 7295,
+  "min_free_ram_gb": 2.02,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 3.2,
+   "ram_free_gb": 2.15
+  },
+  "prompt": "A realistic oil painting on canvas, American civic portrait, visible nuanced brushwork, matte natural skin, soft diffuse light. Man, age 52 years old, white, round face, receding salt-and-pepper hair, clean shaven, rimless glasses, charcoal suit with pale blue tie, head and shoulders, deep navy background. Tight head-and-shoulders portrait that fills the whole frame, edge to edge, no frame, no border, no wall, no canvas edge."
+ },
+ {
+  "stage": "zimage_fix_zbase",
+  "key": "c4_m52",
+  "sec": 37.6,
+  "peak_vram_mib": 7484,
+  "min_free_ram_gb": 1.92,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 3.29,
+   "ram_free_gb": 2.24
+  },
+  "prompt": "A realistic oil painting on canvas, American civic portrait, visible nuanced brushwork, matte natural skin, soft diffuse light. Man, age 52 years old, white, round face, receding salt-and-pepper hair, clean shaven, rimless glasses, charcoal suit with pale blue tie, head and shoulders, deep navy background. Tight head-and-shoulders portrait that fills the whole frame, edge to edge, no frame, no border, no wall, no canvas edge."
+ },
+ {
+  "stage": "stylepass",
+  "key": "zturbo_c1_f28_d35",
+  "sec": 17.2,
+  "peak_vram_mib": 7405,
+  "min_free_ram_gb": 2.03,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 3.04,
+   "ram_free_gb": 2.5
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 28 years old, East Asian, oval face, black shoulder-length hair with bangs, round glasses, smooth youthful skin, mustard yellow cardigan over white shirt, head and shoulders, pale sage green background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.35
+ },
+ {
+  "stage": "stylepass",
+  "key": "zturbo_c2_m34_d35",
+  "sec": 11.1,
+  "peak_vram_mib": 7402,
+  "min_free_ram_gb": 1.98,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 3.04,
+   "ram_free_gb": 2.35
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, age 34 years old, Black, square jaw, short tight curly black hair, trimmed beard, smooth skin, burgundy sweater over collared shirt, head and shoulders, warm grey background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.35
+ },
+ {
+  "stage": "stylepass",
+  "key": "zturbo_c3_f41_d35",
+  "sec": 10.2,
+  "peak_vram_mib": 7422,
+  "min_free_ram_gb": 2.11,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 2.94,
+   "ram_free_gb": 2.22
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 41 years old, Latina, heart-shaped face, wavy auburn hair worn loose, light freckles, faint smile lines, forest green wrap dress, head and shoulders, dusty rose background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.35
+ },
+ {
+  "stage": "stylepass",
+  "key": "zturbo_c4_m52_d35",
+  "sec": 10.2,
+  "peak_vram_mib": 7391,
+  "min_free_ram_gb": 1.94,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 3.01,
+   "ram_free_gb": 2.57
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, age 52 years old, white, round face, receding salt-and-pepper hair, clean shaven, rimless glasses, charcoal suit with pale blue tie, head and shoulders, deep navy background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.35
+ },
+ {
+  "stage": "stylepass",
+  "key": "zturbo_c5_f58_d35",
+  "sec": 10.3,
+  "peak_vram_mib": 7422,
+  "min_free_ram_gb": 2.06,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 3.04,
+   "ram_free_gb": 2.11
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 58 years old, Black, long face, short natural grey afro, visible laugh lines, bold red blouse, head and shoulders, warm ochre background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.35
+ },
+ {
+  "stage": "stylepass",
+  "key": "zturbo_c6_m45_d35",
+  "sec": 10.1,
+  "peak_vram_mib": 7387,
+  "min_free_ram_gb": 2.09,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 2.91,
+   "ram_free_gb": 2.25
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, age 45 years old, South Asian, long face, thick black hair swept back, dark stubble, tan corduroy jacket over cream shirt, head and shoulders, cool teal background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.35
+ },
+ {
+  "stage": "stylepass",
+  "key": "zturbo_c1_f28_at62_d35",
+  "sec": 10.2,
+  "peak_vram_mib": 7382,
+  "min_free_ram_gb": 1.85,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 3.1,
+   "ram_free_gb": 2.57
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 62 years old, East Asian, oval face, grey shoulder-length hair with bangs, round glasses, wrinkles and age spots, mustard yellow cardigan over white shirt, head and shoulders, pale sage green background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.35
+ },
+ {
+  "stage": "stylepass",
+  "key": "zturbo_c1_f28_d50",
+  "sec": 10.5,
+  "peak_vram_mib": 7446,
+  "min_free_ram_gb": 2.04,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 3.04,
+   "ram_free_gb": 2.06
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 28 years old, East Asian, oval face, black shoulder-length hair with bangs, round glasses, smooth youthful skin, mustard yellow cardigan over white shirt, head and shoulders, pale sage green background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.5
+ },
+ {
+  "stage": "stylepass",
+  "key": "zturbo_c2_m34_d50",
+  "sec": 10.2,
+  "peak_vram_mib": 7382,
+  "min_free_ram_gb": 2.06,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 2.88,
+   "ram_free_gb": 2.09
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, age 34 years old, Black, square jaw, short tight curly black hair, trimmed beard, smooth skin, burgundy sweater over collared shirt, head and shoulders, warm grey background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.5
+ },
+ {
+  "stage": "stylepass",
+  "key": "zturbo_c3_f41_d50",
+  "sec": 10.1,
+  "peak_vram_mib": 7446,
+  "min_free_ram_gb": 2.07,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 3.07,
+   "ram_free_gb": 2.09
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 41 years old, Latina, heart-shaped face, wavy auburn hair worn loose, light freckles, faint smile lines, forest green wrap dress, head and shoulders, dusty rose background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.5
+ },
+ {
+  "stage": "stylepass",
+  "key": "zturbo_c4_m52_d50",
+  "sec": 10.3,
+  "peak_vram_mib": 7414,
+  "min_free_ram_gb": 2.09,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 2.98,
+   "ram_free_gb": 2.17
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, age 52 years old, white, round face, receding salt-and-pepper hair, clean shaven, rimless glasses, charcoal suit with pale blue tie, head and shoulders, deep navy background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.5
+ },
+ {
+  "stage": "stylepass",
+  "key": "zturbo_c5_f58_d50",
+  "sec": 10.1,
+  "peak_vram_mib": 7382,
+  "min_free_ram_gb": 2.0,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 3.01,
+   "ram_free_gb": 2.08
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 58 years old, Black, long face, short natural grey afro, visible laugh lines, bold red blouse, head and shoulders, warm ochre background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.5
+ },
+ {
+  "stage": "stylepass",
+  "key": "zturbo_c6_m45_d50",
+  "sec": 10.2,
+  "peak_vram_mib": 7447,
+  "min_free_ram_gb": 2.06,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 2.94,
+   "ram_free_gb": 2.22
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, age 45 years old, South Asian, long face, thick black hair swept back, dark stubble, tan corduroy jacket over cream shirt, head and shoulders, cool teal background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.5
+ },
+ {
+  "stage": "stylepass",
+  "key": "zturbo_c1_f28_at62_d50",
+  "sec": 10.1,
+  "peak_vram_mib": 7447,
+  "min_free_ram_gb": 2.05,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 3.07,
+   "ram_free_gb": 2.13
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 62 years old, East Asian, oval face, grey shoulder-length hair with bangs, round glasses, wrinkles and age spots, mustard yellow cardigan over white shirt, head and shoulders, pale sage green background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.5
+ },
+ {
+  "stage": "stylepass",
+  "key": "zbase_c1_f28_d45",
+  "sec": 10.3,
+  "peak_vram_mib": 7383,
+  "min_free_ram_gb": 2.08,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 3.04,
+   "ram_free_gb": 2.23
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 28 years old, East Asian, oval face, black shoulder-length hair with bangs, round glasses, smooth youthful skin, mustard yellow cardigan over white shirt, head and shoulders, pale sage green background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.45
+ },
+ {
+  "stage": "stylepass",
+  "key": "zbase_c3_f41_d45",
+  "sec": 10.1,
+  "peak_vram_mib": 7415,
+  "min_free_ram_gb": 2.08,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 3.1,
+   "ram_free_gb": 2.17
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 41 years old, Latina, heart-shaped face, wavy auburn hair worn loose, light freckles, faint smile lines, forest green wrap dress, head and shoulders, dusty rose background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.45
+ },
+ {
+  "stage": "stylepass",
+  "key": "zbase_c5_f58_d45",
+  "sec": 10.4,
+  "peak_vram_mib": 7415,
+  "min_free_ram_gb": 1.93,
+  "status": "success",
+  "after": {
+   "vram_free_gb": 3.1,
+   "ram_free_gb": 2.6
+  },
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, age 58 years old, Black, long face, short natural grey afro, visible laugh lines, bold red blouse, head and shoulders, warm ochre background, soft window light, matte skin, no oil sheen, unretouched, soft diffuse studio light",
+  "denoise": 0.45
+ }
+]
