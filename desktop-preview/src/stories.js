@@ -92,13 +92,13 @@ STY.site={gap:5,title:s=>`${sxWho(s,"b").nm} shops a ${s.d.jobs.toLocaleString()
  auto:s=>"The governor’s office handled the pitch alone."};
 // ============================================================ housing affordability emergency
 STY.hou={gap:6,title:s=>`${sn(s.sc)} housing costs hit ${f2(G.S[s.sc].h)}× income`,
- scan(){const o=[],str=st=>{const z=G.S[st];return(z.ec.hs.rt-1.05)*5+(z.h/H0-1)*4},rk=Object.keys(G.S).sort((a,b)=>str(b)-str(a));for(const st in G.S){const s=G.S[st],rt=s.ec.hs.rt,hr=s.h/H0;if(hr<1.14&&rt<1.14)continue;
+ scan(){if(sxOpen().some(x=>x.k=="hou"))return[];/* one housing story at a time */const base=z=>{const r=z.ec&&z.ec.hr0;return r&&G.n.h?r*G.n.h:H0},o=[],str=st=>{const z=G.S[st];return(z.ec.hs.rt-1.05)*5+(z.h/base(z)-1)*4},rk=Object.keys(G.S).sort((a,b)=>str(b)-str(a));for(const st in G.S){const s=G.S[st],rt=s.ec.hs.rt,hr=s.h/base(s);if(hr<1.08&&rt<1.14)continue;/* stress is measured against the state's own starting premium over the nation (ec.hr0), so a state that has always been expensive is not news and a nationwide drift is not a local crisis */
   // the home state's housing story needs real local stress: one of the twenty most stressed states, or housing already on the player's agenda (a platform plank, a housing bill or law)
   if(st==G.home&&rk.indexOf(st)>=20&&!housingOnMyAgenda())continue;
   o.push({key:"hou"+st,sc:st,w:((rt-1.05)*5+(hr-1)*4)*(st==G.home?3:.5),cool:16,go:()=>STY.hou.mk(st)})}return o},
  mk(st){const s=G.S[st],hs=s.ec.hs,M=members("SH"),loc=st==G.home?M.filter(m=>!m.P&&m.cat=="hou")[0]||M.find(m=>!m.P):null;
   const rp=Math.round((hs.rt-1)*100);
-  const t=sxMake("hou",st,{t:{k:"g",id:"ten"},r:{k:"g",id:"rea"},...(loc?{p:{k:"p",id:loc.id}}:{g:{k:"p",id:sxGov(st).id}})},{h0:s.h,rt0:hs.rt,vac:hs.vac},`Homes cost ${f2(s.h)}× income (normal ${f2(H0)}) and rents are ${Math.abs(rp)}% ${rp<0?"below":"above"} baseline: vacancy is ${f1(hs.vac)}%, mortgage rates ${f1(G.n.mr)}%, regulation ${f1(s.reg)}/10.`,{her:"Tenant groups blame landlords and investors for pricing families out.",dis:"Builders blame zoning and permit delays for choking supply."});
+  const t=sxMake("hou",st,{t:{k:"g",id:"ten"},r:{k:"g",id:"rea"},...(loc?{p:{k:"p",id:loc.id}}:{g:{k:"p",id:sxGov(st).id}})},{h0:s.h,rt0:hs.rt,vac:hs.vac},`Homes cost ${f2(s.h)}× income (${f2((s.ec&&s.ec.h0)||H0)} when the game began) and rents are ${Math.abs(rp)}% ${rp<0?"below":"above"} baseline: vacancy is ${f1(hs.vac)}%, mortgage rates ${f1(G.n.mr)}%, regulation ${f1(s.reg)}/10.`,{her:"Tenant groups blame landlords and investors for pricing families out.",dis:"Builders blame zoning and permit delays for choking supply."});
   sxLog(t,`Tenants and builders trade blame as costs climb in ${sn(st)}.`);sxCover(t,`Housing costs squeeze ${sn(st)} families`,t.why,`Rents outrun paychecks in ${sn(st)}`,`Zoning rules blamed as housing costs climb in ${sn(st)}`);return t},
  urgent:()=>false,
  step(s){const S=G.S[s.sc],age=G.n.q-s.t0;

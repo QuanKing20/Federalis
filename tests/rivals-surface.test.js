@@ -49,3 +49,13 @@ test("a rivalry reads in order: the player's gesture is logged before its conseq
   assert.doesNotMatch(r.body, /\s{2,}/);
   assert.ok(!r.logged.some(t => /agreed to a truce/.test(t)), "act() must not log the consequence before the engine logs the player's action");
 });
+test("every ready rival surfaces within three quarters, whoever they are", () => {
+  const g = game();
+  const out = J(g, `(()=>{const ch=pch(),R=members(ch).filter(x=>!x.P&&x.p!=G.me.p).slice(0,8),res=[];
+   for(const m of R){for(const s of G.sx.st||[])s.open=0;G.sx.rv={};m.yrs=5;m.mem=[];remember(m,"slight",-14,"you broke your word",0);relOf(m);let n=-1;
+    for(let q=0;q<4;q++){G.sx.cl={};for(const s of G.sx.st||[])if(s.open&&s.k!="rvl")s.open=0;sxSpawn();if(sxOpen().some(s=>s.k=="rvl")){n=q;break}G.n.q++}
+    res.push(n);for(const s of G.sx.st||[])if(s.k=="rvl")s.open=0;G.sx.rv={}}
+   return res})()`);
+  assert.equal(out.length, 8);
+  assert.ok(out.every(n => n >= 0 && n <= 2), "quarters until the rivalry story: " + JSON.stringify(out));
+});
