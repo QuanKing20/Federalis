@@ -19,7 +19,7 @@ test("full aid costs 75 percent of the damage, partial half of that, and both ch
   assert.equal(g.run("G.ex.aid.sp"), full); assert.ok(g.run("G.F.bp||0") > bp0, "the cost reaches the federal ledger");
 });
 test("when the fund is exhausted Congress adds a supplemental and no department loses capacity", () => {
-  const g = mk(24); const it = request(g); g.run("G.ex.aid.sp=20000"); const hx = g.run("ags('F').map(a=>a.hx).join()"); g.run(`inboxAct(${it.id},'full')`);
+  const g = mk(24); const it = request(g); g.run("G.ex.aid.sp=DRF_BASE-1"); const hx = g.run("ags('F').map(a=>a.hx).join()"); g.run(`inboxAct(${it.id},'full')`);
   assert.ok(g.run("G.news.some(n=>/disaster relief supplemental/.test(JSON.stringify(n)))")); assert.equal(g.run("ags('F').map(a=>a.hx).join()"), hx);
   assert.equal(g.run("G.ex.aid.sup"), 1);
 });

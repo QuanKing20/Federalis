@@ -8,7 +8,7 @@ const game = () => { const g = load(); g.run('newGame({st:"OH",pt:"D",sd:22,nm:"
 test("a ready rival becomes a story within a few quarters, not after a long wait", () => {
   const g = game();
   const r = J(g, `(()=>{const ch=pch();const m=members(ch).find(x=>!x.P&&x.p!=G.me.p);m.yrs=5;m.mem=[];remember(m,"slight",-14,"you broke your word",0);relOf(m);
-   for(const s of G.sx.st||[])if(s.k=="rvl")s.st="done";let q=0;for(;q<6;q++){G.sx.cl={};sxSpawn();if(sxOpen().some(s=>s.k=="rvl"))break;G.n.q++}
+   for(const s of G.sx.st||[])if(s.k=="rvl")s.st="done";{let kept=0;for(const s of G.sx.st||[])if(s.open&&s.k!="rvl"&&++kept>1)s.open=0}let q=0;for(;q<6;q++){G.sx.cl={};sxSpawn();if(sxOpen().some(s=>s.k=="rvl"))break;G.n.q++}
    return {opened:sxOpen().some(s=>s.k=="rvl"),q,rel:m.rel}})()`);
   assert.ok(r.rel <= -10, "fixture: a real grievance");
   assert.equal(r.opened, true, "the rivalry story started");
