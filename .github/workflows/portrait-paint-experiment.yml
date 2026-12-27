@@ -1,0 +1,36 @@
+name: portrait-paint-experiment
+# Disposable investigation, separate from the protected qualification head.
+on:
+  push:
+    branches: [chatgpt/portrait-paint-experiment-1227]
+permissions:
+  contents: read
+concurrency:
+  group: portrait-paint-experiment
+  cancel-in-progress: true
+jobs:
+  paired:
+    if: github.repository == 'QuanKing20/Republic' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.24.0'
+      - name: Verify exact shipped assets and install the pinned browser
+        run: |
+          node tools/cert/repin.cjs --check
+          npm install --ignore-scripts --no-save --no-audit --no-fund playwright@1.66.0 pngjs@7.0.0
+          npx --no-install playwright install --with-deps chromium
+      - name: Compare portrait paint hints without changing the shipped game
+        run: node tools/cert/portrait-paint-trial.cjs desktop-preview "$RUNNER_TEMP/portrait-paint-trial"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: portrait-paint-trial-${{ github.sha }}
+          path: ${{ runner.temp }}/portrait-paint-trial
+          if-no-files-found: error
+          retention-days: 7
