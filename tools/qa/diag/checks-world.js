@@ -72,7 +72,12 @@ define({ id: "elec.chambers", system: "elections", sev: "critical", title: "Cham
     if (P.G.USS.length !== 100) R("uss", `U.S. Senate has ${P.G.USS.length} members`);
     const cnt = {}, scnt = {};
     for (const m of P.G.USH) { cnt[m.st] = (cnt[m.st] || 0) + 1; if (!m.p) R("ush-party", "House member without party: " + m.id); }
-    for (const id of P.ids) if ((cnt[id] || 0) !== P.G.ap[id]) R("ush-state", `${id} has ${cnt[id] || 0} House members, apportionment says ${P.G.ap[id]}`);
+    // Desktop separates 2032 electoral apportionment from the November House election.
+    // During that bounded transition, check the incumbent delegation against its actual old map,
+    // not against a different map and not by skipping the per-state count check.
+    const transition=P.house2020&&P.G.rc===1&&P.G.rb==null&&P.G.n.q>=20&&P.G.n.q<24&&P.ids.length===50&&P.ids.every(id=>P.house2020[id]);
+    const seats=transition?P.house2020:P.G.ap;
+    for (const id of P.ids) if ((cnt[id] || 0) !== seats[id]) R("ush-state", `${id} has ${cnt[id] || 0} House members, ${transition?"incumbent 2020 map":"apportionment"} says ${seats[id]}`);
     for (const m of P.G.USS) scnt[m.st] = (scnt[m.st] || 0) + 1; for (const id of P.ids) if (scnt[id] !== 2) R("uss-state", `${id} has ${scnt[id] || 0} senators`);
     if (P.SIZES && P.SIZES[P.G.home]) { const [h, s] = P.SIZES[P.G.home]; if (P.G.leg.length !== h) R("sh", `state house has ${P.G.leg.length} members, ${P.G.home} law says ${h}`); if (P.G.home !== "NE" && P.G.sen.length !== s) R("ss", `state senate has ${P.G.sen.length} members, ${P.G.home} law says ${s}`); }
     for (const ch of P.CHALL) { const M = P.members(ch), d = {}; for (const m of M) { if (!m || !m.id && m.id !== 0) R("hole-" + ch, ch + " has an empty or id-less seat"); } const key = ch === "USH" ? m => m.st + "/" + m.dist : ch === "USS" ? m => m.st + "/" + m.cls + "/" + m.id : m => "d" + m.dist; for (const m of M) { if (m.dist === undefined && ch !== "USS") continue; const k = key(m); if (d[k]) R("dupdist-" + ch, `${ch} district ${k} has two members (${d[k]}, ${m.id})`); d[k] = m.id; } }

@@ -46,6 +46,14 @@ async function senateRecord(){
    assert.match(await note.innerText(),/Vice President voted Yea to break the tie/);
    assert.deepEqual(await division.locator(".lgx-vote-total b").allTextContents(),["50","50","0","0"]);
    assert.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().height>24));
+   const record=page.locator("details.lgx-record-all");
+   await record.locator("summary").first().click();
+   const history=record.locator(".lgx-res").filter({hasText:"Conference record QA"}).first().locator("details").first();
+   await history.locator("summary").click();
+   const partyNote=history.locator(".rollcall-party-note");
+   await partyNote.scrollIntoViewIfNeeded();
+   assert.match(await partyNote.innerText(),/Affiliations reflect available records, not a historical party snapshot/);
+   assert.ok(await partyNote.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().height>24));
   }
   assert.deepEqual(errors,[]);
  }finally{await profile.ctx.close();await H.removeOwnedProfile(profile.dir)}

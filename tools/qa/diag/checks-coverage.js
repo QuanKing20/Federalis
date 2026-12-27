@@ -5,10 +5,10 @@ const fin = v => typeof v === "number" && Number.isFinite(v);
 
 // ------------------------------------------------------------------ courts (BL-101)
 define({ id: "ct.bench", system: "courts", sev: "high", title: "A court's bench is inconsistent",
-  src: ["src/courts.js:ctInit", "src/courts.js:ctBench", "src/courts.js:ctSeat", "src/courts.js:mkJust"], expect: "The Supreme Court has nine seats and the state supreme court seven; each seat holds one real person flagged as a justice of that court, no one sits on two benches or in a legislature, a seat is empty only if a vacancy is recorded for it, and justices are of plausible age.",
+  src: ["src/courts.js:ctInit", "src/courts.js:ctBench", "src/courts.js:ctSeat", "src/courts.js:mkJust"], expect: "The Supreme Court has nine seats and the state supreme court the modeled state's seat count (seven in the classic model); each seat holds one real person flagged as a justice of that court, no one sits on two benches or in a legislature, a seat is empty only if a vacancy is recorded for it, and justices are of plausible age.",
   when: P => P.G.ct && P.G.ct.sc,
   run(P, R) {
-    const C = P.G.ct, seen = new Map(), N = { F: 9, S: 7 };
+    const C = P.G.ct, seen = new Map(), N = { F: 9, S: P.ctSel ? P.ctSel(P.G.home).n : 7 };
     for (const lv of ["F", "S"]) {
       const L = C.sc[lv] || []; if (L.length !== N[lv]) R("size:" + lv, `${lv === "F" ? "Supreme Court" : "State supreme court"} has ${L.length} seats (expected ${N[lv]})`);
       L.forEach((id, i) => {
