@@ -410,7 +410,19 @@ const pageHelpers = () => {
               const e = document.activeElement;
               if (!e || e === document.body) return { stop: true };
               const s = getComputedStyle(e);
-              const ring = (parseFloat(s.outlineWidth) > 0 && s.outlineStyle !== "none") || (s.boxShadow && s.boxShadow !== "none");
+              // Magnified Chamber seats use two non-scaling SVG strokes so
+              // a rectangular HTML outline cannot obscure adjacent desks.
+              const seat = e.matches(".lgx-plan svg.hemi g.seat[tabindex]");
+              const hasStroke = (selector, color, width) => {
+                const part = e.querySelector(selector);
+                if (!part || !part.checkVisibility({opacityProperty: true, visibilityProperty: true})) return false;
+                const style = getComputedStyle(part);
+                return style.stroke === color && parseFloat(style.strokeWidth) >= width &&
+                  style.vectorEffect === "non-scaling-stroke" && Number(style.strokeOpacity) > 0;
+              };
+              const ring = seat
+                ? hasStroke(".seat-tile", "rgb(255, 243, 196)", 2) && hasStroke(".seat-hit", "rgb(244, 205, 133)", 1.5)
+                : (parseFloat(s.outlineWidth) > 0 && s.outlineStyle !== "none") || (s.boxShadow && s.boxShadow !== "none");
               const r = e.getBoundingClientRect();
               return { tag: e.tagName, cls: String(e.className || "").slice(0, 36), txt: (e.getAttribute("aria-label") || e.textContent || "").replace(/\s+/g, " ").trim().slice(0, 28),
                 visible: s.display !== "none" && s.visibility !== "hidden" && r.width > 0 && r.height > 0, focusVisible: e.matches(":focus-visible"), ring, inView: r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth };
