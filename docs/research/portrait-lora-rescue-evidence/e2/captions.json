@@ -1,0 +1,287 @@
+{
+ "style": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture",
+ "train": [
+  {
+   "file": "studio2038a.webp",
+   "sha256": "b222a61a8874c4c48543db3bff289967286b647db81a5eaf2bba8e9d6ad5c5d4",
+   "age": 22,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 22 years old, South Asian, long straight black hair, dark green blazer over a cream blouse, soft light from the left, warm brown mottled backdrop",
+   "index": 0
+  },
+  {
+   "file": "studio2043a.webp",
+   "sha256": "16a53aec510d949d79a465f420634c6e18c3b703cceaa1edccc035cec0cba57d",
+   "age": 22,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 22 years old, white, freckled, short wavy auburn hair, navy blazer over an open cream collar, dark teal backdrop",
+   "index": 1
+  },
+  {
+   "file": "studio2044a.webp",
+   "sha256": "09c875fa7c31fddee0e574136964c4988ee5dd5beb662f465212d94445b958f4",
+   "age": 22,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 22 years old, Black, short natural curly black hair, burgundy blazer over a cream blouse, warm brown backdrop",
+   "index": 2
+  },
+  {
+   "file": "studio2142b.webp",
+   "sha256": "14d5efec7518658bf96d41796d0cbdb75ca4550be3319d32f2b5d2956573bef5",
+   "age": 30,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 30 years old, Black, short natural curly hair, navy blazer over a cream top, small pearl earrings, brown backdrop",
+   "index": 4
+  },
+  {
+   "file": "c102_27a.webp",
+   "sha256": "74dc7599941e56dff6ce288c48314f9b1d28ad0ef03ecf266efa442dc247d99a",
+   "age": 40,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 40 years old, Latina, curly dark brown hair, warm smile, gold hoop earrings, dark blazer over a dark green top, brown backdrop",
+   "index": 5
+  },
+  {
+   "file": "cast049g.webp",
+   "sha256": "d38316cc2a3b871723d0485a67981a1b57e74cc553b3dd46b321bcad1a0b073d",
+   "age": 40,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 40 years old, Mediterranean, long wavy brown hair, beige blazer, serious expression, warm tan backdrop",
+   "index": 6
+  },
+  {
+   "file": "cast071b.webp",
+   "sha256": "1739792fad35eb2794292001e57dad5261464aa59b556358b4cd9cc0840e5a8b",
+   "age": 40,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 40 years old, white, brown hair in an updo, black rectangular glasses, navy blazer, stern expression, grey-beige backdrop",
+   "index": 7
+  },
+  {
+   "file": "cast137c.webp",
+   "sha256": "cafa546cb3a063935347341099643ea902763c773c18d7909ad64df12621ae72",
+   "age": 50,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 50 years old, South Asian, black hair in a low braid, black-framed glasses, gold hoop earrings, olive jacket over a white shirt, grey backdrop",
+   "index": 8
+  },
+  {
+   "file": "studio2012b.webp",
+   "sha256": "15732abeca952d592d517ab4d2685b21d6cc41a602e30189e1a9c535cfcef51f",
+   "age": 50,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 50 years old, Black, short curly dark hair with some grey, pearl earrings, burgundy jacket, dark brown backdrop",
+   "index": 10
+  },
+  {
+   "file": "c102_06b.webp",
+   "sha256": "2f63e3f05e965a3a6d47f54dfd2ed2e0846e2d714fd8602cd8bf7ead44d27ea1",
+   "age": 60,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 60 years old, Black, dark curly hair with grey, black jacket over a black top, serious expression, dark brown backdrop",
+   "index": 11
+  },
+  {
+   "file": "cast133c.webp",
+   "sha256": "698f2d1db4e44406515de685973cea57028277d88a1ce218f3d9e84826be81f4",
+   "age": 60,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 60 years old, East Asian, black hair in a high ponytail, grey-blue jacket, warm smile, grey backdrop",
+   "index": 12
+  },
+  {
+   "file": "cast297c.webp",
+   "sha256": "c35500ba642cbe264b632f060151b79b6691264d5ca27afcbbbee5604b4f09fe",
+   "age": 60,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 60 years old, South Asian, long dark hair, black glasses, gold hoop earrings, burgundy blazer over a white blouse, taupe backdrop",
+   "index": 13
+  },
+  {
+   "file": "cast105d.webp",
+   "sha256": "789294d386809f616103eab6349e5bf16d8a0e0765053168768c770e22403611",
+   "age": 70,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 70 years old, Latina, grey chin-length bob, dark glasses, pearl earrings, burgundy sweater, soft smile, grey-brown backdrop",
+   "index": 14
+  },
+  {
+   "file": "cast161d.webp",
+   "sha256": "0f1b12438aed70c6c650f37b797fbdd9b2e5af2c5e2df68f365998e08ab0ee51",
+   "age": 70,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 70 years old, white, curly brown hair, dark glasses, olive green jacket over a white blouse, mottled beige backdrop",
+   "index": 16
+  },
+  {
+   "file": "cast095e.webp",
+   "sha256": "51439600b8aad6a38cea9fc4321e104e2595f4f647d44ff9027a6ddf8ede4bfc",
+   "age": 80,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 80 years old, East Asian, short grey hair, pearl earring, olive-brown jacket, deep wrinkles, mottled brown backdrop",
+   "index": 17
+  },
+  {
+   "file": "cast193e.webp",
+   "sha256": "a505a4e74b17fcdfc1da72d2fb8face27932f43ae2d28b8550d88e93287da28b",
+   "age": 80,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 80 years old, East Asian, grey hair in a loose bun, black glasses, red lipstick, dark jacket over a white shirt, grey backdrop",
+   "index": 18
+  },
+  {
+   "file": "cast215e.webp",
+   "sha256": "1ec62c41d53c21b3abd72926f3c874c4f45998e0d4565115ba0d58fb7bfcb480",
+   "age": 80,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 80 years old, East Asian, black and grey hair pulled back, small earring, grey-green jacket over a white wrap collar, deep lines, grey backdrop",
+   "index": 19
+  },
+  {
+   "file": "civic4301a.webp",
+   "sha256": "476dc31c8897a5d8bf844772749c89c5a21ef06e970c2ba05732cda47311071b",
+   "age": 22,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 22 years old, South Asian, short wavy black hair, dark suit jacket over an open cream shirt, olive-brown backdrop",
+   "index": 20
+  },
+  {
+   "file": "studio2041a.webp",
+   "sha256": "3a5709bd01150d29626a5e0cbe7421b0436f5c6f51c509bfe7077c1e06072047",
+   "age": 22,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 22 years old, white, blond swept hair, thin glasses, navy suit, light blue shirt and maroon tie, dark grey backdrop",
+   "index": 21
+  },
+  {
+   "file": "cast214a.webp",
+   "sha256": "b0aaaaba3371f80430ecd40b5909e6d245fa464e3cd634bfb8af414d0997708b",
+   "age": 30,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 30 years old, East Asian, short black hair, black suit, white shirt and black tie, grey backdrop",
+   "index": 23
+  },
+  {
+   "file": "cast308a.webp",
+   "sha256": "157197656701d10b1ab05e4293c4bb4340458383d7b64045949ab2ed54e6d4f8",
+   "age": 30,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 30 years old, white, short brown side-parted hair, navy blazer over an open white collar, light grey backdrop",
+   "index": 24
+  },
+  {
+   "file": "c102_01a.webp",
+   "sha256": "03c3b712565e6e30ac03a94f0fda7f951af3ea55c97d74b1c9e591186b8c0ea5",
+   "age": 40,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 40 years old, Mediterranean, dark wavy hair, dark suit, cream shirt and maroon tie, dark brown backdrop",
+   "index": 25
+  },
+  {
+   "file": "cast054b.webp",
+   "sha256": "24707033336037d32e07927f6058e01930dd25c1f049e0f21630d4685a677491",
+   "age": 40,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 40 years old, East Asian, short black hair, blue-grey work jacket over a cream collar and brown vest, taupe backdrop",
+   "index": 26
+  },
+  {
+   "file": "cast104b.webp",
+   "sha256": "98160ff3f08166aace38bb13ceff573985f1e9d3da723246a4f1ce2565f20641",
+   "age": 40,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 40 years old, white, dark brown swept-back hair, black suit, white shirt and brown tie, grey backdrop",
+   "index": 27
+  },
+  {
+   "file": "studio2002b.webp",
+   "sha256": "c7f8110b33a10334e372dace1fa9356ec58295e1fefaaad40f7c347d8d04d948",
+   "age": 50,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 50 years old, South Asian, dark hair with grey at the sides, navy suit, cream shirt and maroon tie, dark brown backdrop",
+   "index": 29
+  },
+  {
+   "file": "studio2026e.webp",
+   "sha256": "3608aeabc98a65a8396d2ea7cb562df164710aba3cd87fd11afa08c4cd608396",
+   "age": 50,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 50 years old, East Asian, grey-streaked black hair, brown jacket over an open beige shirt, warm orange-brown backdrop",
+   "index": 30
+  },
+  {
+   "file": "cast032c.webp",
+   "sha256": "92955ebfb1816072d42f138ca6a285c7a176140f7c187d272791450a777a648b",
+   "age": 60,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 60 years old, East Asian, black hair with grey, round dark glasses, thick moustache, brown jacket over a grey shirt, beige backdrop",
+   "index": 31
+  },
+  {
+   "file": "cast112c.webp",
+   "sha256": "e1854eeb610a8b7a944580372c12b39a646af41538d94ab78b370c9c2e6f029b",
+   "age": 60,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 60 years old, East Asian, black hair, moustache and goatee, dark suit, white shirt and burgundy tie, grey backdrop",
+   "index": 32
+  },
+  {
+   "file": "studio2021f.webp",
+   "sha256": "9f91492fbf7794d4aec98eb3f6c8d6cfcfbbc0481ed0f898f12892aa4d5ba877",
+   "age": 60,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 60 years old, East Asian, grey-brown swept hair, soft smile, dark brown suit, cream shirt and dark green tie, brown backdrop",
+   "index": 33
+  },
+  {
+   "file": "c102_22c.webp",
+   "sha256": "290ca3d4a00174ab9e4aa792ad0f879acc7259fb579972b6adcb8459e616f4c0",
+   "age": 70,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 70 years old, Black, curly grey hair, full grey beard, navy suit, white shirt and dotted tie, mottled grey-brown backdrop",
+   "index": 34
+  },
+  {
+   "file": "cast046d.webp",
+   "sha256": "b0fa110abb412fd23d585b65d72f0260fa2723b7a305dc3dcc359ab15f6ae4da",
+   "age": 70,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 70 years old, Middle Eastern, bald, round black glasses, grey suit, cream shirt and brown tie, mottled brown backdrop",
+   "index": 35
+  },
+  {
+   "file": "cast134d.webp",
+   "sha256": "81fa9e5f7b8479fd1634a965d227c918d71cd2bc1c91691a6f7caab2ea746a8b",
+   "age": 70,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 70 years old, East Asian, slicked-back black and grey hair, deep lines, black jacket over an open white shirt, grey backdrop",
+   "index": 36
+  },
+  {
+   "file": "cast156e.webp",
+   "sha256": "53f065c823c1002654a7679ed22162b76314779d004f0b14b68a63fd67bb162e",
+   "age": 80,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 80 years old, South Asian, bald, black glasses, white moustache and stubble, purple cardigan over a dark blue shirt, beige backdrop",
+   "index": 37
+  },
+  {
+   "file": "cast256e.webp",
+   "sha256": "175d624889e32f16c5f68b2a6648cedcfde6b3f42061c6ffc04be349f2ff7e7d",
+   "age": 80,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 80 years old, dark-skinned, curly dark grey hair, thick moustache, navy suit, light blue shirt and blue tie, dark grey backdrop",
+   "index": 39
+  }
+ ],
+ "holdout": [
+  {
+   "file": "cast093a.webp",
+   "sha256": "27590034bfb04b3983038a931d9673250307b36d2e235f7862cefff9784caae3",
+   "age": 30,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 30 years old, East Asian, shoulder-length dark brown hair, round tortoiseshell glasses, sage green blazer over a white blouse, taupe backdrop",
+   "index": 3
+  },
+  {
+   "file": "cast203b.webp",
+   "sha256": "c8fd4af14378c350457cee32f46d39e6c881b71aa4e2ba7e2bd6088b86d2a09b",
+   "age": 50,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 50 years old, white, shoulder-length brown bob, olive jacket over a crisp white shirt, calm expression, cool grey backdrop",
+   "index": 9
+  },
+  {
+   "file": "cast115d.webp",
+   "sha256": "d5369a3ce9ae50e16a6184b5aaa1b5689c77658b4dd0129fec2319f99e0b5bf5",
+   "age": 70,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, woman, 70 years old, East Asian, black hair with grey in a low bun, olive green jacket over a pale blue collar, grey backdrop",
+   "index": 15
+  },
+  {
+   "file": "cast028a.webp",
+   "sha256": "4aff7f566b8315557107f49056d14c429085f3baa87a1f022287e555e231f2ef",
+   "age": 30,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 30 years old, Black, short curly black hair, thin moustache, navy jacket over a white shirt and tan tie, warm grey-brown backdrop",
+   "index": 22
+  },
+  {
+   "file": "studio0018d.webp",
+   "sha256": "bc6489a1b85d7163e8a203ce74d5470404983ff5a34948d1ddf3a47483e42788",
+   "age": 50,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 50 years old, Mediterranean, curly grey hair, tan skin, olive suit, light blue shirt and paisley tie, golden-brown backdrop",
+   "index": 28
+  },
+  {
+   "file": "cast220e.webp",
+   "sha256": "d60336039c726cdf6519175fd8a1ee7dbff281ea244871245392c2770f7bf7e1",
+   "age": 80,
+   "caption": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, man, 80 years old, white, thinning grey hair, black glasses, freckled skin, black wool coat, white shirt and burgundy tie, beige backdrop",
+   "index": 38
+  }
+ ]
+}
