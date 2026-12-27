@@ -1747,7 +1747,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view:i
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view:is([data-screen="News"],[data-screen="History"]){background-image:linear-gradient(180deg,#8f5a3338 0,transparent 100%)}
 
 /* Office, bolder (round 15b): the room is the page; papers on the desk; glass panels; no frames */
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"]{background-image:linear-gradient(180deg,#080d1457 0,#080d1499 38%,#080d14e8 100%),var(--office-bg,none) !important;background-size:cover !important;background-position:center top !important;background-attachment:fixed !important;background-repeat:no-repeat !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"]{background-image:linear-gradient(180deg,#080d1400 0,#080d1466 36%,#080d14e6 78%),linear-gradient(90deg,#080d14c0 0,#080d1466 45%,#080d1400 75%),var(--office-bg,none) !important;background-size:cover !important;background-position:center top !important;background-attachment:fixed !important;background-repeat:no-repeat !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head{background:transparent !important;border:0 !important;box-shadow:none !important;min-height:300px !important;padding:8px 4px 18px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head::before,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head>.scene-paint{display:none !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-id h1{font-size:4rem !important;text-shadow:0 3px 20px #000d}
@@ -1781,7 +1781,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dist-map svg{width:100%;height:100%;display:block}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dist-map figcaption{position:absolute;left:10px;bottom:8px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#f1dfae;text-shadow:0 1px 8px #000}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dist-map{height:auto !important;padding:0}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dist-map svg{width:100% !important;max-width:none !important;height:170px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dist-map svg{width:100% !important;max-width:none !important;height:150px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dist-map .cp-map{width:100% !important;max-width:none !important;margin:0 !important;border:0 !important}
 @media (max-height:800px){
  html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head{min-height:0 !important;grid-template-columns:170px minmax(0,1fr) !important;padding-bottom:10px !important}
@@ -1791,3 +1791,20 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
  html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-figs dd{font-size:2.1rem}
  html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-figs{margin-top:8px;padding-top:8px}
 }
+
+/* Office: first paper and its buttons stay above the fold at 1440x900 */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head{min-height:0 !important;padding:0 4px 6px !important;grid-template-columns:200px minmax(0,1fr) !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-portrait,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-portrait img{width:200px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-portrait img{height:215px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-id h1{font-size:3.3rem !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-id .office-head-line{margin:4px 0 0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-figs{margin-top:8px !important;padding-top:8px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-head-figs dd{font-size:2.3rem !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .cp-career{padding-top:0 !important;padding-bottom:0 !important;margin:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .cp-career .cp-tl{min-height:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-desk .office-sec-head{margin-bottom:6px !important;padding:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-desk .office-desk-note{display:none}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-desk .it:first-of-type{padding:16px 24px 14px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-desk .it:first-of-type p{font-size:1.1rem !important;line-height:1.42 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-desk .it:first-of-type .pf img{width:76px !important;height:76px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dist-map figcaption{right:0;left:0;bottom:0;padding:18px 10px 6px;background:linear-gradient(0deg,#0b141ee0,transparent)}
