@@ -1,0 +1,42 @@
+[
+ {
+  "group": "age",
+  "id": "pilot3001b",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter), 24 years old, deep brown skin, Black, round natural afro of moderate size, faint warm smile, slight three-quarter turn toward the viewer, dark green satin collared blouse, warm brown mottled backdrop with a soft gold glow, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face",
+  "sec": 23.4,
+  "peak_vram_mib": 7359,
+  "min_free_ram_gb": 1.91,
+  "status": "success"
+ },
+ {
+  "group": "age",
+  "id": "pilot3004d",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a man (male sitter), 40 years old, medium brown skin, South Asian, black swept-back hair greying at the temples, a visible thin trimmed moustache above the lip, relaxed expression, slight three-quarter turn toward the viewer, burgundy blazer over an open white shirt, warm brown mottled backdrop with a soft gold glow, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face",
+  "sec": 23.4,
+  "peak_vram_mib": 7384,
+  "min_free_ram_gb": 1.52,
+  "status": "success"
+ },
+ {
+  "group": "age",
+  "id": "pilot3007f",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter), 66 years old, fair freckled lined skin, white, short swept silver hair, blue eyes, relaxed expression with a faint smile, slight three-quarter turn toward the viewer, navy blazer, warm brown mottled backdrop with a soft gold glow, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face",
+  "sec": 30.4,
+  "peak_vram_mib": 7324,
+  "min_free_ram_gb": 1.73,
+  "status": "success"
+ },
+ {
+  "group": "age",
+  "id": "pilot3010c",
+  "seed": 44004,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a man (male sitter), 27 years old, light warm skin, East Asian, black side-parted hair, thin round gold glasses, faint warm smile, slight three-quarter turn toward the viewer, dark suit, white shirt and navy patterned tie, warm brown mottled backdrop with a soft gold glow, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face",
+  "sec": 17.1,
+  "peak_vram_mib": 7134,
+  "min_free_ram_gb": 1.47,
+  "status": "ABORT_RAM_FLOOR"
+ }
+]
