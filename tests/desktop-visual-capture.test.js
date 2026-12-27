@@ -24,3 +24,24 @@ test("mature fixture coverage is explicit and may not silently alter the importe
  const H={startCareer:async()=>{throw Error("new game not allowed")}};
  try{await assert.rejects(captureVisualAtlas(p,H,dir,"pin",{specs,fixture:{sha256:"0".repeat(64)},startCareer:async()=>{started=true}}),/changed upon browser load/);assert.equal(started,true);assert.equal(fs.readdirSync(dir).length,0)}finally{fs.rmSync(dir,{recursive:true,force:true})}
 });
+test("natural mature view preparation permits only milestone and briefing dismissal",()=>{
+ const {viewPreparation}=require("../tools/cert/mature-visual-fixture.cjs");
+ const input={app:"republic",v:11,G:{off:2,n:{q:40},mm:[{k:"law7",title:"Passed law"},{k:"office2036pres",title:"Won presidency"}],intro:1,bills:[{t:"historic law"}],cash:20},R:123};
+ const original=JSON.stringify(input),prep=viewPreparation(original);
+ assert.deepEqual(prep.moments,["law7","office2036pres"]);assert.equal(prep.briefing,true);
+ assert.deepEqual(JSON.parse(prep.expectedSave),{...input,G:{...input.G,mm:[],intro:0}});
+ assert.equal(original,JSON.stringify(input));assert.throws(()=>viewPreparation('{"G":{"intro":1}}'),/moment queue missing/);
+ const already=JSON.stringify({...input,G:{...input.G,mm:[],intro:0}});
+ assert.equal(viewPreparation(already).expectedSave,already);
+});
+test("profile migration allows only new portrait metadata and rejects political or existing face changes",()=>{
+ const {assertPortraitMigration}=require("../tools/cert/mature-visual-fixture.cjs");
+ const raw={app:"republic",v:11,G:{off:2,n:{q:40},pf:{incumbent:1},cash:20,bills:[{t:"law"}]},R:123};
+ const migrated={...raw,G:{...raw.G,pf75:{v:1,init:1,m:{person:2}},cat102:1}};
+ const check=(a,b)=>assertPortraitMigration(JSON.stringify(a),JSON.stringify(b));
+ assert.doesNotThrow(()=>check(raw,migrated));
+ for(const change of [{cash:21},{off:-1},{pf:{incumbent:2}},{bills:[]}])assert.throws(()=>check(raw,{...migrated,G:{...migrated.G,...change}}),/unrelated career state/);
+ assert.throws(()=>check(raw,{...migrated,R:124}),/unrelated career state/);
+ assert.throws(()=>check(migrated,migrated),/already migrated/);
+ assert.throws(()=>check(raw,raw),/catalog not activated/);
+});

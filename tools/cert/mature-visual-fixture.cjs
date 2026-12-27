@@ -25,13 +25,54 @@ function fixtures(root){
  assert.deepEqual(results.map(x=>x.office),[-1,2],"natural fixture must exercise both citizen and presidential views");
  return results;
 }
+// Natural headless play can retain milestone dialogs which a human would
+// dismiss. Prepare an exact expected view-only change, never promote a
+// player or edit political data. The original save remains separately pinned.
+function viewPreparation(save){
+ const data=JSON.parse(save),g=data.G;
+ assert.ok(g&&Array.isArray(g.mm),"fixture moment queue missing");
+ assert.ok(g.intro===0||g.intro===1,"fixture briefing flag invalid");
+ const moments=g.mm.map(m=>m.k),briefing=!!g.intro;
+ g.mm=[];g.intro=0;
+ return {expectedSave:JSON.stringify(data),moments,briefing};
+}
+// Importing an all-off simulation save into the desktop profile activates the
+// existing portrait allocator. Derive the expected bytes independently in the
+// headless loader, and prove that only the two intentional new fields differ.
+function assertPortraitMigration(raw,migrated){
+ const before=JSON.parse(raw),after=JSON.parse(migrated);
+ assert.ok(!Object.hasOwn(before.G,"pf75")&&!Object.hasOwn(before.G,"cat102"),"fixture already migrated");
+ assert.equal(after.G.cat102,1,"desktop portrait catalog not activated");
+ assert.equal(after.G.pf75?.v,1,"desktop portrait allocation missing");
+ assert.equal(after.G.pf75.init,1);
+ assert.ok(Object.keys(after.G.pf75.m).length>0,"empty desktop portrait map");
+ delete after.G.pf75;delete after.G.cat102;
+ assert.equal(sha(JSON.stringify(after)),sha(JSON.stringify(before)),"portrait migration changed unrelated career state");
+}
+function profilePreparation(root,save,query){
+ const g=previewLoader(root)();
+ g.ctx.location.search=query;
+ assert.equal(g.run("loadText(__qaData)",save),true,"independent profile import failed");
+ const observed=g.run("({on:p75On(),error:P75.err,stats:pid75Stats()})");
+ assert.equal(observed.on,true,"desktop portrait allocator inactive");
+ assert.equal(observed.error,null,"desktop portrait allocation failed");
+ assert.equal(observed.stats.gaps,0,"desktop portrait allocation gaps");
+ const migrated=g.run("saveText()");
+ assertPortraitMigration(save,migrated);
+ return {migrated,sha256:sha(migrated),migrationFields:["G.pf75","G.cat102"]};
+}
 async function captureMatureVisualAtlases(p,H,root,dir,inventory){
  const results=fixtures(root);
  for(const {save,...fixture} of results){
   const widths=fixture.quarter===16?[[1280,720]]:[[1280,720],[1440,900]];
+  const rawSha256=fixture.sha256;
+  const preparedFixture={...fixture,rawSha256};
   await captureVisualAtlas(p,H,path.join(dir,"mature-q"+fixture.quarter),inventory,{
-   specs:plan(widths,false),fixture,
+   specs:plan(widths,false),fixture:preparedFixture,
    startCareer:async page=>{
+    const profile=profilePreparation(root,save,await page.evaluate(()=>location.search));
+    const preparation=viewPreparation(profile.migrated);
+    Object.assign(preparedFixture,{migratedSha256:profile.sha256,migrationFields:profile.migrationFields,sha256:sha(preparation.expectedSave),dismissedMoments:preparation.moments,briefingDismissed:preparation.briefing});
     const observed=await page.evaluate(text=>{
      if(!loadText(text))throw Error(msg||"could not load natural career fixture");
      MN.on=0;MNU=0;tab="Office";PRO=null;render();
@@ -39,8 +80,22 @@ async function captureMatureVisualAtlases(p,H,root,dir,inventory){
     },save);
     assert.deepEqual(observed,{quarter:fixture.quarter,office:fixture.office});
     await H.settle(page);
+    const imported=await page.evaluate(()=>saveText());
+    assertPortraitMigration(save,imported);
+    assert.equal(sha(imported),profile.sha256,"browser portrait migration differs from independent simulation");
+    for(const key of preparation.moments){
+     assert.equal(await page.evaluate(()=>G.mm[0]?.k),key,"unexpected milestone dialog");
+     await page.locator('.mm button[onclick="mmNext()"]').click();
+     await H.settle(page);
+    }
+    assert.equal(await page.evaluate(()=>G.mm.length),0,"milestone queue not dismissed");
+    if(preparation.briefing){
+     await page.locator('button[aria-label="Close the first-day briefing"]').click();
+     await H.settle(page);
+    }
+    assert.equal(sha(await page.evaluate(()=>saveText())),preparedFixture.sha256,"dialog dismissal changed unrelated career state");
    }
   });
  }
 }
-module.exports={fixtures,captureMatureVisualAtlases};
+module.exports={fixtures,viewPreparation,assertPortraitMigration,profilePreparation,captureMatureVisualAtlases};
