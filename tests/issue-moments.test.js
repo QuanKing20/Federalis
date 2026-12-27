@@ -11,7 +11,7 @@ function runtime(root) {
 const ROOT = path.join(__dirname, "..", "desktop-preview");
 function race() {
   const run = runtime(ROOT);
-  run("render=()=>{};startFresh();newGame(" + JSON.stringify({ st: "OH", pt: "D", sd: 44, nm: "Bal", start: "office", age: 40, se: "comp" }) + ");G.intro=0;MN.on=0;G.en=null");
+  run("render=()=>{};startFresh();newGame(" + JSON.stringify({ st: "MA", pt: "D", sd: 44, nm: "Bal", start: "office", age: 40, se: "comp" }) + ");G.intro=0;MN.on=0;G.en=null");
   for (let q = 0; q < 3; q++) run("tick(1)");
   run('G.cash=200;setRun("seat")');
   for (let q = 0; q < 6 && !run('G.camp&&G.camp.ph=="gen"'); q++) run("tick(1)");
