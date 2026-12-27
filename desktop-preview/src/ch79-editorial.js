@@ -14,7 +14,36 @@ const exact=new Map([
 const SKIP="script,style,svg,textarea,input,select,option,[contenteditable],template,[aria-hidden=true],.sr,.sr-only,.visually-hidden,.r80-list";
 const MAX_DIRTY=256,wide=matchMedia("(min-width:1000px)");
 let pending=false,full=true,lastView=null,lastScreen=null,dirty=new Set();
-function visit(n,screen,enlarge,rewrite,families,measured){
+const deferredPanels=new Set(),REVEAL_MARGIN=1000;
+let panelObserver=null;
+function clearPanels(view){
+ for(const panel of deferredPanels)if(!view||!panel.isConnected||!view.contains(panel)){
+  panelObserver?.unobserve(panel);deferredPanels.delete(panel);
+ }
+}
+// A freshly inserted content-visibility subtree can report visible before
+// Chromium's first layout marks it skipped. Check the outer placeholder once
+// per pass, never descendant geometry, and revisit near the viewport even if
+// no contentvisibilityautostatechange is delivered.
+function panelNear(panel,checked){
+ if(checked.has(panel))return checked.get(panel);
+ if(typeof IntersectionObserver!=="function"||!panel.getBoundingClientRect)return true;
+ const rect=panel.getBoundingClientRect();
+ const near=rect.bottom>=-REVEAL_MARGIN&&rect.top<=innerHeight+REVEAL_MARGIN;
+ checked.set(panel,near);
+ if(near&&deferredPanels.delete(panel))panelObserver?.unobserve(panel);
+ if(!near&&!deferredPanels.has(panel)){
+  if(!panelObserver)panelObserver=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting){
+    const el=entry.target;panelObserver.unobserve(el);deferredPanels.delete(el);
+    revealed({target:el});
+   }
+  },{rootMargin:REVEAL_MARGIN+"px 0px"});
+  deferredPanels.add(panel);panelObserver.observe(panel);
+ }
+ return near;
+}
+function visit(n,screen,enlarge,rewrite,families,measured,checkedPanels){
  const s=n.nodeValue.trim(),el=n.parentElement;
  if(!s||!el||el.ownerSVGElement||el.closest(SKIP))return;
  if((screen==="People"||screen==="Executive"||screen==="Justice")&&exact.has(s))rewrite.push([n,n.nodeValue.replace(s,exact.get(s))]);
@@ -27,8 +56,10 @@ function visit(n,screen,enlarge,rewrite,families,measured){
  for(let parent=el.closest("details:not([open])");parent;parent=parent.parentElement?.closest("details:not([open])")){
   if(!parent.querySelector(":scope > summary")?.contains(el))return;
  }
- if(screen==="Legislature"&&el.checkVisibility&&el.closest(".lgx-panel")&&
-    !el.checkVisibility({contentVisibilityAuto:true}))return;
+ if(screen==="Legislature"&&el.checkVisibility){
+  const panel=el.closest(".lgx-panel");
+  if(panel&&(!el.checkVisibility({contentVisibilityAuto:true})||!panelNear(panel,checkedPanels)))return;
+ }
  // Several adjacent text nodes can share one element. Read its styles/geometry only once per pass.
  if(measured.has(el))return;measured.add(el);
  const cs=getComputedStyle(el),f=parseFloat(cs.fontSize);
@@ -55,9 +86,10 @@ function textWalker(root){
 }
 function apply(){
  pending=false;
- if(!wide.matches){full=true;lastView=null;lastScreen=null;dirty.clear();return}
- const view=document.querySelector("main.view");if(!view){full=true;lastView=null;lastScreen=null;dirty.clear();return}
+ if(!wide.matches){full=true;lastView=null;lastScreen=null;dirty.clear();clearPanels(null);return}
+ const view=document.querySelector("main.view");if(!view){full=true;lastView=null;lastScreen=null;dirty.clear();clearPanels(null);return}
  const screen=view.dataset.screen||"";
+ clearPanels(screen==="Legislature"?view:null);
  if(view!==lastView||screen!==lastScreen)full=true;
  lastView=view;lastScreen=screen;
  const all=full;full=false;
@@ -73,12 +105,12 @@ function apply(){
    if(nav&&panel.parentElement!==section)nav.after(panel);
    if(kpi)panel.before(kpi);
  }
- const enlarge=new Set(),rewrite=[],families=new Map(),measured=new Set();
+ const enlarge=new Set(),rewrite=[],families=new Map(),measured=new Set(),checkedPanels=new Map();
  // One pass over the full view on screen change, or over only the added nodes after a list
  // or panel update; all reads precede writes to avoid per-node style/layout thrash.
  if(all){
   const walker=textWalker(view);
-  if(walker)for(let n=walker.nextNode();n;n=walker.nextNode())visit(n,screen,enlarge,rewrite,families,measured);
+  if(walker)for(let n=walker.nextNode();n;n=walker.nextNode())visit(n,screen,enlarge,rewrite,families,measured,checkedPanels);
  }else{
   const roots=[];
   for(const n of list){
@@ -88,10 +120,10 @@ function apply(){
   }
   const seen=new Set();
   for(const root of roots){
-   if(root.nodeType===3){if(!seen.has(root)){seen.add(root);visit(root,screen,enlarge,rewrite,families,measured)}continue}
+   if(root.nodeType===3){if(!seen.has(root)){seen.add(root);visit(root,screen,enlarge,rewrite,families,measured,checkedPanels)}continue}
    if(root.nodeType!==1)continue;
    const walker=textWalker(root);
-   if(walker)for(let n=walker.nextNode();n;n=walker.nextNode()){if(seen.has(n))continue;seen.add(n);visit(n,screen,enlarge,rewrite,families,measured)}
+   if(walker)for(let n=walker.nextNode();n;n=walker.nextNode()){if(seen.has(n))continue;seen.add(n);visit(n,screen,enlarge,rewrite,families,measured,checkedPanels)}
   }
  }
  for(const [n,v] of rewrite)n.nodeValue=v;
@@ -107,8 +139,9 @@ function enqueue(n,view){
 }
 function schedule(records){
  const view=document.querySelector("main.view");
- if(!view){full=true;lastView=null;lastScreen=null;dirty.clear();return}
+ if(!view){full=true;lastView=null;lastScreen=null;dirty.clear();clearPanels(null);return}
  if(view!==lastView||view.dataset.screen!==lastScreen){full=true;lastView=null;lastScreen=null;dirty.clear()}
+ if(records)clearPanels(view.dataset.screen==="Legislature"?view:null);
  if(records&&!full){
   for(const n of dirty)if(!n.isConnected)dirty.delete(n);
   for(const r of records){
