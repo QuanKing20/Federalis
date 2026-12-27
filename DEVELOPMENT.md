@@ -1683,3 +1683,7 @@ Deal payoff, batch 7: the player is told when a chair refuses a hearing on their
 
 ## Consent route and first-passage moment (first-hour pass, 2026-12-27)
 Minority-party sponsors of a small, pressed first bill that almost nobody opposes (at most 10% lean Nay, at least 80% lean Yea) now get the existing first-bill shortcuts (`consentOK`, congress.js); sources and simplification in `docs/research/first-bill-pace.md`. Ohio Democrat starter bills: law at quarter 7-8 (before the first election) instead of 9+; passes the State House in about quarter 4. The player's first chamber passage is a milestone plus moment ("Your bill passed"). Tests in `tests/first-bill-pace.test.js` (the old "split legislature" assertion now uses a contested bill, since a near-unopposed one qualifies). Open: Senate counts of a tenth of 33 seats are strict, so the second chamber often still takes a wait quarter.
+
+
+## Portrait casting (2026-12-27)
+Faces are cast to people when they enter the player's story, recycled after a 15-year cooldown, and everyone else shows a directory nameplate. See `docs/research/portrait-casting.md`, `src/casting.js`, `tests/casting.test.js`, `tools/casting/`. Part 2 (personalities) is planned, not built.
