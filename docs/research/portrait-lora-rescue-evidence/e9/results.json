@@ -1,0 +1,62 @@
+[
+ {
+  "group": "img",
+  "id": "a1_oldwording",
+  "seed": 55101,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman, 24 years old, deep brown skin, Black, round natural afro, slight closed-mouth smile, dark green satin collared blouse, warm brown backdrop with a soft gold glow, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 21.7,
+  "peak_vram_mib": 7374,
+  "min_free_ram_gb": 1.38,
+  "status": "success"
+ },
+ {
+  "group": "img",
+  "id": "a2_new_smile",
+  "seed": 55101,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 24 years old, deep brown skin, Black, round natural afro, slight closed-mouth smile, dark green satin collared blouse, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face",
+  "sec": 13.1,
+  "peak_vram_mib": 7378,
+  "min_free_ram_gb": 2.01,
+  "status": "success"
+ },
+ {
+  "group": "img",
+  "id": "a3_soft_lora60",
+  "seed": 55101,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 24 years old, deep brown skin, Black, round natural afro, (slight closed-mouth smile:0.8), dark green satin collared blouse, head and shoulders with the shoulders visible, smooth soft skin, soft diffuse light, a slightly narrow but natural face",
+  "sec": 16.1,
+  "peak_vram_mib": 7406,
+  "min_free_ram_gb": 2.01,
+  "status": "success"
+ },
+ {
+  "group": "img",
+  "id": "b1_oldwording",
+  "seed": 55102,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman, 21 years old, warm tan skin, Southeast Asian, shoulder-length wavy dark brown hair with highlights, slight closed-mouth smile, denim jacket over a cream knit sweater, warm brown backdrop with a soft gold glow, slim face, head and shoulders with the shoulders visible, matte skin, soft diffuse light",
+  "sec": 17.1,
+  "peak_vram_mib": 7342,
+  "min_free_ram_gb": 2.03,
+  "status": "success"
+ },
+ {
+  "group": "img",
+  "id": "b2_new_smile",
+  "seed": 55102,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 21 years old, warm tan skin, Southeast Asian, shoulder-length wavy dark brown hair with highlights, slight closed-mouth smile, denim jacket over a cream knit sweater, head and shoulders with the shoulders visible, matte skin, warm directional soft light, a slightly narrow but natural face",
+  "sec": 12.1,
+  "peak_vram_mib": 7405,
+  "min_free_ram_gb": 2.06,
+  "status": "success"
+ },
+ {
+  "group": "img",
+  "id": "b3_soft_lora60",
+  "seed": 55102,
+  "prompt": "rplcbrush, realistic oil on canvas, American civic portrait, nuanced brushwork, natural skin texture, a woman (female sitter) against a warm brown mottled backdrop with a soft gold glow, 21 years old, warm tan skin, Southeast Asian, shoulder-length wavy dark brown hair with highlights, (slight closed-mouth smile:0.8), denim jacket over a cream knit sweater, head and shoulders with the shoulders visible, smooth soft skin, soft diffuse light, a slightly narrow but natural face",
+  "sec": 18.2,
+  "peak_vram_mib": 7430,
+  "min_free_ram_gb": 2.02,
+  "status": "success"
+ }
+]
