@@ -74,7 +74,10 @@ function organize(ch){const M=members(ch);if(!M.length){G.ld[ch]=null;G.cm[ch]=[
  const pick1=p=>{const cau=M.filter(m=>m.p==p),sc=leadSc(M,p);return cau.slice().sort((a,b)=>sc(b)-sc(a)||a.id-b.id)[0]};
  const lm=G.lov&&G.lov[ch]&&M.find(m=>m.id==G.lov[ch]&&m.p==maj);if(G.lov&&G.lov[ch]&&!lm)delete G.lov[ch];
  const pv=G.ld[ch],ldr=(lm||pick1(maj)||M[0]).id,same=pv&&pv.lead==ldr&&pv.maj==maj&&pv.q0!=null;
- G.ld[ch]={maj,lead:ldr,min:(pick1(mn)||M[0]).id,seats:{D:cnt("D"),R:cnt("R")},q0:same?pv.q0:G.n.q,s0:same?pv.s0:+(cnt(maj)/M.length).toFixed(3),cq:pv?pv.cq:undefined};
+ const sur=m=>String(m.nm||"").trim().split(/\s+/).pop(),lmem=M.find(m=>m.id==ldr);
+ /* new games only (G.lsn, set by newGame): the two floor leaders never share a surname, which reads as a bug; saves made before keep their leaders */
+ const mnm=(()=>{const a=pick1(mn);if(!G.lsn||!a||!lmem||sur(a)!=sur(lmem))return a;const sc=leadSc(M,mn),alt=M.filter(m=>m.p==mn&&sur(m)!=sur(lmem)).sort((x,y)=>sc(y)-sc(x)||x.id-y.id)[0];return alt||a})();
+ G.ld[ch]={maj,lead:ldr,min:(mnm||M[0]).id,seats:{D:cnt("D"),R:cnt("R")},q0:same?pv.q0:G.n.q,s0:same?pv.s0:+(cnt(maj)/M.length).toFixed(3),cq:pv?pv.cq:undefined};
  const size=Math.max(5,Math.ceil(M.length/3)),ms=cnt(maj)/M.length,mq=Math.min(size-1,Math.max(1,Math.round(size*ms))),pc=G.pcm||[];
  const used={c:new Set(),r:new Set()};G.cm[ch]=COMS.map(([id,nm],ci)=>{const aff=m=>(CAT2COM[m.cat]==id?3:0)+(id=="fin"?.25*m.yrs+m.amb:.1*m.yrs)+1.5*hn(m.id,ci+7)+(m.P&&pc.includes(id)?20:0)-2.5*(m.bot||0),
    top=(p,n)=>M.filter(m=>m.p==p).sort((a,b)=>aff(b)-aff(a)||a.id-b.id).slice(0,n);

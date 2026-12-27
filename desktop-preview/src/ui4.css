@@ -1494,3 +1494,31 @@ html body .el-ops-group .el-op-row .el-op-copy small{font-size:.82rem}
 html body .el-ops-group .el-op-row>*{grid-column:1 !important;grid-row:auto !important}
 html body .el-ops-group .el-op-row>.el-op-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
 html body .el-ops-group .el-op-row>.el-op-meta{text-align:left;font-size:.78rem;opacity:.75}
+/* Head-to-head contest card at the top of a live race (round 14) */
+html body .el-vs{border:1px solid #33485b;border-radius:10px;background:linear-gradient(180deg,#14202c,#0e1620);padding:14px 20px 18px;margin-bottom:14px}
+html body .el-vs .vs-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+html body .el-vs .vs-kick{font:700 .74rem/1 var(--sans,inherit);letter-spacing:.14em;text-transform:uppercase;color:#d9bd88}
+html body .el-vs .vs-when{font-size:.9rem;color:#c6d3df}
+html body .el-vs .vs-row{display:grid;grid-template-columns:170px minmax(0,1fr) 170px;gap:18px;align-items:center}
+html body .el-vs .vs-c{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+html body .el-vs .vs-face{width:104px;height:104px;border-radius:50%;overflow:hidden;border:3px solid #7d8ca0;display:block;background:#0b121a}
+html body .el-vs .vs-face>*{width:100% !important;height:100% !important;display:block}
+html body .el-vs .vs-me .vs-face{border-color:#d9bd88}
+html body .el-vs .vs-name{font:600 1.1rem/1.2 var(--serif);color:#fff3d6;margin-top:6px}
+html body .el-vs .vs-c small{color:#c6d3df;font-size:.82rem}
+html body .el-vs .vs-fig{font:700 2rem/1.1 var(--serif);color:#fff}
+html body .el-vs .vs-fig small{font-size:1rem;color:#c6d3df}
+html body .el-vs .vs-mid{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center}
+html body .el-vs .vs-verdict{font:600 1.45rem/1.2 var(--serif);color:#fff3d6}
+html body .el-vs.is-behind .vs-verdict{color:#f0a9a0}
+html body .el-vs .vs-bar{position:relative;display:flex;height:20px;border-radius:10px;overflow:hidden;background:#0b121a;border:1px solid #33485b}
+html body .el-vs .vs-bar i{display:block;height:100%}
+html body .el-vs .vs-a{background:linear-gradient(90deg,#c9a45a,#e1c17f)}
+html body .el-vs .vs-b{background:linear-gradient(90deg,#5b6f86,#7d8ca0)}
+html body .el-vs .vs-bar u{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.85}
+html body .el-vs .vs-note{color:#aebccb;font-size:.82rem;line-height:1.4}
+html body .el-vs .vs-c{background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;min-height:0 !important;color:inherit;font:inherit}
+html body .el-vs .vs-c:hover .vs-name{text-decoration:underline}
+html body .el-vs .vs-c .vs-name{color:#fff3d6 !important}
+html body .el-vs .vs-c .vs-fig{color:#fff !important}
+html body .el-vs .vs-c small{color:#c6d3df !important}

@@ -180,6 +180,22 @@ function elOppData(C, c, pst, pr) {
   const s = cs(C, c), w = weak(C, c), known = C.rev > 0 || (typeof HQ === "function" && HQ().pol) || c.P, st = strengths(C, c);
   return { s, w, known, st, style: (typeof STRAT !== "undefined" && STRAT[s.st]) || "campaign", standing: pr && Number.isFinite(pst[c.id]) ? f1(pst[c.id]) + "%" : "" };
 }
+// Head-to-head: both candidates, the gap in the polls and the time left, from numbers the game already computes. Read-only.
+function elVersusH(C, d) {
+  if (!C || !d || C.ind || C.dead) return "";
+  const me = G.me, opp = d.opp;
+  if (!opp || opp === me || !Number.isFinite(d.sh)) return "";
+  const ph = typeof rkPhase === "function" ? rkPhase(C) : null, pr = C.ph === "prim" && C.ind !== me;
+  const mine = d.pres ? d.gp.ev : d.sh, theirs = d.pres ? d.gp.total - d.gp.ev : 100 - d.sh, tot = mine + theirs || 1, my = cl(mine / tot * 100, 0, 100);
+  const gap = d.pres ? Math.abs(d.gp.ev - (d.gp.total - d.gp.ev)) : Math.abs(2 * d.sh - 100), unit = d.pres ? "EV" : "points";
+  const ahead = d.pres ? d.gp.ev >= d.gp.majority : d.sh >= 50, even = gap < (d.pres ? 1 : 0.1);
+  const verdict = even ? "Dead even" : `${ahead ? "You lead" : esc(opp.nm.split(" ").pop()) + " leads"} by ${d.pres ? gap : f1(gap)} ${unit}`;
+  const left = ph ? ph.left : null, when = ph ? `${ph.left === 0 ? "This quarter" : nn(ph.left, "quarter") + " to go"} until ${ph.target}` : "";
+  const fig = (x) => d.pres ? `${x}<small> EV</small>` : `${f1(x)}<small>%</small>`;
+  const side = (c, v, cls, tag) => `<button type="button" class="vs-c ${cls}" onclick="openPro(${c.id})" aria-label="Open dossier for ${esc(c.nm)}"><span class="vs-face">${portrait(c, 104)}</span><span class="vs-name">${esc(c.nm)}</span><small>${pb2(c.p)} ${esc(tag)}</small><b class="vs-fig">${fig(v)}</b></button>`;
+  return `<section class="el-vs ${ahead && !even ? "is-ahead" : even ? "is-even" : "is-behind"}" aria-label="Head to head"><div class="vs-top"><span class="vs-kick">${pr ? "If you win the nomination" : "Head to head"}</span><span class="vs-when">${esc(when)}</span></div><div class="vs-row">${side(me, mine, "vs-me", "You")}<div class="vs-mid"><div class="vs-verdict">${verdict}</div><div class="vs-bar" role="img" aria-label="${esc(verdict)}"><i class="vs-a" style="width:${my.toFixed(1)}%"></i><i class="vs-b" style="width:${(100 - my).toFixed(1)}%"></i><u></u></div><small class="vs-note">${d.pres ? `${d.gp.majority} electoral votes to win · ${d.gp.tossups} in toss-up states` : `Polling estimate, ±${f1(d.moe)} points. It cannot see turnout or late deciders.`}</small></div>${side(opp, theirs, "vs-opp", C.seat === opp ? "Incumbent" : "Opponent")}</div></section>`;
+}
+function cpVersusTop() { try { const C = G.camp; return C && elLive(C) ? elVersusH(C, elPollData(C)) : ""; } catch (e) { return ""; } }
 function elOpponentsH(v, C) {
   if (!C || !elLive(C)) return "";
   const me = G.me, pr = C.ph === "prim", pe = C.ind === me;
@@ -653,7 +669,7 @@ function cpInsert(tab, html) {
   if (tab == "News") { let e = ""; try { e = cpPressH(); } catch (x) { e = ""; } const j = html.indexOf('<div class="mp-spread"'); return e && j >= 0 ? html.slice(0, j) + e + html.slice(j) : html; }
   if (tab == "Energy") { let e = ""; try { e = cpEnergyH(); } catch (x) { e = ""; } const j = html.indexOf('<div class="kpis">'); return e && j >= 0 ? html.slice(0, j) + e + html.slice(j) : html; }
   let add = "";
-  try { add = tab == "Elections" ? cpRoadH() : tab == "Office" ? cpCareerH() : tab == "Economy" ? cpEconH() : tab == "Executive" ? cpExecH() : tab == "Courts" ? cpCourtsH() : tab == "People" ? cpCircleH() : tab == "History" ? cpRecordH() : tab == "Laws" ? cpLawsH() : tab == "Stories" ? cpStoriesH() : ""; } catch (e) { add = ""; }
+  try { add = tab == "Elections" ? (cpVersusTop() + cpRoadH()) : tab == "Office" ? cpCareerH() : tab == "Economy" ? cpEconH() : tab == "Executive" ? cpExecH() : tab == "Courts" ? cpCourtsH() : tab == "People" ? cpCircleH() : tab == "History" ? cpRecordH() : tab == "Laws" ? cpLawsH() : tab == "Stories" ? cpStoriesH() : ""; } catch (e) { add = ""; }
   if (!add) return html;
   if (tab == "Economy" || tab == "People" || tab == "History" || tab == "Stories") return cpAfterFirst(html, add, "</header>");
   if (tab == "Executive") { const j = html.indexOf('<div class="xg-wrap'); if (j >= 0) return html.slice(0, j) + add + html.slice(j); }
