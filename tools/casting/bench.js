@@ -3,7 +3,7 @@
 const { runtime, ROOT } = require("../../tests/lib/desktop-runtime.js");
 const Q = +((process.argv.find(x => x.startsWith("--quarters=")) || "--quarters=120").slice(11));
 const run = runtime(ROOT);
-run(`location.search="?pid75=1&ch80=1&ch92=1&ch102=1";render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:7,nm:"Dana Whitfield",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0`);
+run(`location.search="?storage=idb&saveworker=1&tfui=1&pid75=1&ch80=1&ch79=on&ch76=on&ch70c=B&ch70h=A&ch67l=A&ch67s=B&ch59=on&ch59v=A&elx=1&ofx=1&ch89=1&ch57cat=1&ch92=1&ch94=1&ch95=1&ch96=1&ch97=1&ch98=1&ch100=1&ch101=1&ch102=1&ch103=1&ch104=1&ch105=1&ch106=1&ch107=1&ch109=1&techsave=1";render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:7,nm:"Dana Whitfield",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0`);
 const t = [];let tickMs = 0;
 for (let q = 1; q <= Q; q++) {
   const a = process.hrtime.bigint();

@@ -75,8 +75,14 @@ pid75Stats=function(){return castOn()&&!G.cast.lg?castStats():_castStats.apply(t
 pfPick=function(m){if(!castOn()||!m||m.P)return _castPick(m);const id=m.id;if(typeof id!=="number"||!(id>0))return null;const f=castFaceOf(id);return f&&pfIdx().has(f)?pfIdx().get(f):null};
 pfPick.memo=_castPick.memo;
 // Directory nameplate: initials, party, seat. Used wherever nobody has been cast yet. Escaped, no image, no allocation.
-function castSeat(m){for(const ch of CHALL){if(members(ch).includes(m)){const d=m.dist;return ch==="USS"?"Sen. "+(m.st||""):ch==="USH"?(m.st||"")+(d?"-"+d:""):ch==="SS"?"State Senate"+(d?" "+d:""):"State House"+(d?" "+d:"")}}return m.job?String(m.job):""}
-function castPlate(m,sz,cls){const s=Math.max(24,Math.min(1024,Number(sz)||64)),h=Math.round(s*1.2),nm=String(m.nm||"").replace(/<[^>]*>/g,""),w=nm.split(/\s+/).filter(Boolean),
- ini=((w[0]||"?")[0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase(),p=m.p==="D"||m.p==="R"?m.p:"I",seat=s>=56?castSeat(m):"";
- return`<span class="pt pf-plate pf-plate-${p} ${esc(cls||"")}" role="img" aria-label="${esc(nm+(m.p?", "+m.p:"")+(seat?", "+seat:""))}" style="--pw:${s}px;--ph:${h}px"><b>${esc(ini)}</b>${seat?`<i>${esc(seat)}</i>`:""}</span>`}
+function castSeat(m){for(const ch of CHALL){if(members(ch).includes(m)){const d=m.dist,st=m.st||G.home||"";return ch==="USS"?["U.S. Senate",st]:ch==="USH"?["U.S. House",st+(d?"-"+d:"")]:ch==="SS"?["State Senate",st+(d?" SD "+d:"")]:["State House",st+(d?" HD "+d:"")]}}return[(G.pool&&G.pool[m.id])?"Former":"",m.st||""]}
+const CAST_PARTY={D:"Dem",R:"Rep",I:"Ind"};
+function castPlate(m,sz,cls){const s=Math.max(16,Math.min(1024,Number(sz)||64)),h=Math.round(s*1.2),nm=String(m.nm||"").replace(/<[^>]*>/g,""),w=nm.split(/\s+/).filter(Boolean),
+ ini=((w[0]||"?")[0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase(),p=m.p==="D"||m.p==="R"?m.p:"I",seat=s>=40?castSeat(m):["",""];
+ return`<span class="pt pf-plate pf-plate-${p}${s<36?" pf-plate-xs":""} ${esc(cls||"")}" role="img" aria-label="${esc(nm+", "+(CAST_PARTY[p])+(seat[0]?", "+seat[0]:"")+(seat[1]?" "+seat[1]:""))}" style="--pw:${s}px;--ph:${h}px"><u>${CAST_PARTY[p]}</u><b>${esc(ini)}</b><i>${esc(seat[0])}</i><s>${esc(seat[1])}</s></span>`}
 portraitSvg=function(m,sz,cls){if(castOn()&&m&&!m.P&&pfOn()&&!pfPick(m))return castPlate(m,sz,cls);return _castSvg.apply(this,arguments)};
+// A dealing is an explicit action: the person it concerns is cast at once, so their painting shows on the same screen. Seat-only people wait for the quarter.
+const _castRemember=remember;
+remember=function(m){const r=_castRemember.apply(this,arguments);
+ try{if(castOn()&&!CAST.quiet&&m&&!m.P&&typeof m.id==="number"&&m.id>0&&G.cast.f[m.id]==null&&who(m.id)===m)castNow(m)}catch(e){}return r};
+function castNow(m){const C=G.cast,q=G.n.q;C.seen[m.id]=q;C.met[m.id]=1;const f=castPick(m,castHold(),new Map(),q);if(f){C.f[m.id]=f;castHold()}}

@@ -3,10 +3,10 @@
 // Usage: node tools/casting/measure.js [--seeds=1,2,3] [--quarters=40] [--json]
 // "Met" = everyone the player could see in their own story: leaders, the home delegation's committee members,
 // anyone with a remembered dealing, the campaign field and open story cast. Read-only on the game after setup.
-const { runtime, ROOT } = require("../../tests/lib/desktop-runtime.js");
+const { runtime, ROOT: R0 } = require("../../tests/lib/desktop-runtime.js"), ROOT = process.env.ROOT || R0;
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith("--" + k + "=")); return a ? a.slice(k.length + 3) : d; };
 const seeds = arg("seeds", "1,2,3").split(",").map(Number), Q = +arg("quarters", 40);
-const FLAGS = "?pid75=1&ch80=1&ch92=1&ch102=1";
+const FLAGS = "?storage=idb&saveworker=1&tfui=1&pid75=1&ch80=1&ch79=on&ch76=on&ch70c=B&ch70h=A&ch67l=A&ch67s=B&ch59=on&ch59v=A&elx=1&ofx=1&ch89=1&ch57cat=1&ch92=1&ch94=1&ch95=1&ch96=1&ch97=1&ch98=1&ch100=1&ch101=1&ch102=1&ch103=1&ch104=1&ch105=1&ch106=1&ch107=1&ch109=1&techsave=1"; // the shipped launcher's query (tools/runtime-profile/launch.cjs)
 function game(seed, where, st) {
   const run = runtime(ROOT);
   run(`location.search=${JSON.stringify(FLAGS)};render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt: "D", sd: seed, nm: "Dana Whitfield", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[]`);

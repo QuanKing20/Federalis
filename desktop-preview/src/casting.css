@@ -1,6 +1,15 @@
-html .pf-plate{display:inline-flex!important;width:var(--pw);height:var(--ph);container-type:size;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;border-radius:3px;overflow:hidden;text-align:center;line-height:1.05;color:#e8ecf1!important;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,#2b3340,#171c24);vertical-align:middle}
-.pf-plate b{font-weight:700;letter-spacing:.04em;font-size:36cqw;line-height:1}
-.pf-plate i{font-style:normal;font-size:max(9px,10cqw);margin-top:6cqw;opacity:.78;padding:0 4%;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase;letter-spacing:.06em}
-.pf-plate-D{background:linear-gradient(160deg,#27405f,#141d2b);border-bottom:3px solid #4a82c4}
-.pf-plate-R{background:linear-gradient(160deg,#5e2c2f,#2a1517);border-bottom:3px solid #c4524f}
-.pf-plate-I{background:linear-gradient(160deg,#454a50,#1d2024);border-bottom:3px solid #9aa3ad}
+/* Directory nameplate for people nobody has been cast as yet: party band, initials, chamber and seat. Sizes come from the plate itself (container queries). */
+html .pf-plate{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;width:var(--pw);height:var(--ph);container-type:size;box-sizing:border-box;overflow:hidden;text-align:center;vertical-align:middle;color:#e9edf2!important;border:1px solid rgba(255,255,255,.16);border-radius:3px;background:linear-gradient(180deg,#232b36,#141a22);--pc:#9aa3ad}
+html .pf-plate-D{--pc:#4f8bd0}html .pf-plate-R{--pc:#d0585a}
+.pf-plate u{display:block;width:100%;box-sizing:border-box;text-decoration:none;background:var(--pc);color:#0c1118;font:700 max(8px,9cqw)/1.5 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.pf-plate b{display:block;margin-top:14cqh;font:600 36cqw/1 Georgia,"Times New Roman",serif;letter-spacing:.02em}
+.pf-plate i,.pf-plate s{display:block;font:600 max(8px,8.5cqw)/1.25 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b8c0ca}
+.pf-plate i{margin-top:12cqh}.pf-plate s{color:#e9edf2;font-size:max(9px,10cqw)}
+.pf-plate i:empty,.pf-plate s:empty{display:none}
+@container (max-width:70px){.pf-plate i{display:none}.pf-plate b{margin-top:10cqh}}
+@container (max-width:55px){.pf-plate s{display:none}.pf-plate b{margin-top:10cqh;font-size:40cqw}}
+@container (max-width:35px){.pf-plate u{display:none}.pf-plate b{margin-top:0;font-size:44cqw;line-height:1;align-self:center;margin:auto}}
+html .pf-plate-xs{border:2px solid var(--pc)}
+/* Where the page frames the portrait (people cards, dossiers) the nameplate fills the frame at the painting's 5:6 shape. */
+html .person-art .pf-plate,html .profile-portrait .pf-plate{width:100%!important;height:auto!important;aspect-ratio:5/6}
+html .person-art:has(>.pf-plate),html .profile-portrait:has(>.pf-plate){align-self:stretch;width:100%}

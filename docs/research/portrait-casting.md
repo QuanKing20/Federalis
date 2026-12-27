@@ -33,6 +33,18 @@ Changed on purpose: pid75 rule 3 ("the map only grows") and rule 4 (gaps are cov
 
 Benchmark (`node --expose-gc tools/casting/bench.js --quarters=160`, Ohio): sync median 5 ms, p95 9 ms; `G.cast` 18 KB at 40 years; heap 41 MB; all 667 chamber portraits render in 5 ms. 124 pinned people and 133 cooling faces at quarter 160, 94 free.
 
+## Timing
+A dealing (`remember()`) casts the person at once, so the painting shows on the same screen. People who only sit in your chamber, and the quarter-end roster (leaders, chairs, campaign field, story cast), are cast at the explicit sync points (new game, quarter, load, filing). Rendering never casts.
+
+## Nameplate
+Directory style: party band (Dem, Rep, Ind) in the party colour, large serif initials, chamber and state-district (for example "U.S. House AL-2"). At 70 px or less the chamber line drops, at 55 px or less the seat drops, and under 36 px only initials with a party-coloured ring remain. Cards and dossiers fill the frame at 5:6.
+
+## Also fixed
+`ch80.css` hid every image in the People header, including the leader portraits in the strip (six empty circles in the base build too); it now hides only the scene paint.
+
+## Uncatalogued identities
+`cast301` to `cast312`: contact sheet and suggested catalog entries in the project files (`casting-1227/uncatalogued-12-*`). Not applied.
+
 ## Known limits
 - A very long career pins every leader forever; at about 200 pinned people the pool would run short and the nameplate takes over for the least important. Watch `pinned` in `pid75Stats()`.
 - A chamber larger than 160 seats (the U.S. House, New Hampshire) shows nameplates for members the player has not dealt with. That is the intended directory look.

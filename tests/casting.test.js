@@ -2,7 +2,7 @@
 // Portrait casting: a face belongs to a person while they matter, never to two known people at once, and returns only after a long cooldown.
 const test = require("node:test"), assert = require("node:assert/strict");
 const { runtime, ROOT } = require("./lib/desktop-runtime.js");
-const FLAGS = "?pid75=1&ch80=1&ch92=1&ch102=1";
+const FLAGS = "?storage=idb&saveworker=1&tfui=1&pid75=1&ch80=1&ch79=on&ch76=on&ch70c=B&ch70h=A&ch67l=A&ch67s=B&ch59=on&ch59v=A&elx=1&ofx=1&ch89=1&ch57cat=1&ch92=1&ch94=1&ch95=1&ch96=1&ch97=1&ch98=1&ch100=1&ch101=1&ch102=1&ch103=1&ch104=1&ch105=1&ch106=1&ch107=1&ch109=1&techsave=1"; // the shipped launcher's query (tools/runtime-profile/launch.cjs)
 function game(seed, q, flags = FLAGS, st = "OH") {
   const run = runtime(ROOT);
   run(`location.search=${JSON.stringify(flags)};render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt: "D", sd: seed, nm: "Dana Whitfield", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[]`);
@@ -87,4 +87,19 @@ test("a career saved before casting keeps every face it shows", () => {
   for (let i = 0; i < 12; i++) run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){}");
   const dup = J(run, `(()=>{const by={};for(const [id] of castKnown()){const e=pfPick(who(id));if(e)(by[e.i]=by[e.i]||[]).push(id)}return Object.values(by).filter(a=>a.length>1).length})()`);
   assert.ok(dup <= 2, "legacy sharing among known people is bounded: " + dup);
+});
+test("someone you deal with is painted at once, on the same screen, and rendering never casts", () => {
+  const run = game(2, 2);
+  const r = J(run, `(()=>{const K=castKnown();const m=members("USH").find(x=>!x.P&&!K.has(x.id));const before=!!pfPick(m);portrait(m,64);const still=!!pfPick(m);
+   remember(m,"help",8,"backed your bill");const after=pfPick(m);const again=pfPick(m);return{before,still,after:after&&after.i,again:again&&again.i}})()`);
+  assert.equal(r.before, false);
+  assert.equal(r.still, false, "drawing the card does not cast");
+  assert.ok(r.after, "the dealing casts the person immediately");
+  assert.equal(r.again, r.after);
+});
+test("the nameplate shows party, chamber and seat at card size and initials alone at circle size", () => {
+  const run = game(2, 2);
+  const [big, small] = J(run, `(()=>{const K=castKnown();const m=members("USH").find(x=>!x.P&&!K.has(x.id));return[portrait(m,120),portrait(m,28)]})()`);
+  assert.match(big, /<u>(Dem|Rep|Ind)<\/u>.*<i>U\.S\. House<\/i><s>[A-Z]{2}-?\d*<\/s>/);
+  assert.match(small, /pf-plate-xs/);
 });
