@@ -113,8 +113,10 @@ function mtMeet(){const A=wrS(),m=A.mt&&who(A.mt.id);if(!m||m.out?.how==="died")
 function mtEnd(why){const A=wrS();if(!A.mt)return;const m=who(A.mt.id);A.mt=null;if(why)digest(m?`${m.nm} is no longer your mentor: ${why}`:"Your mentor is no longer available. You can ask another colleague after the usual waiting period.")}
 // the junior colleague who asks you to take them on
 function wrMentee(it,oid,m,done){
- // Historical people remain resolvable by who(); an unavailable inviter cannot accept a new commitment.
- if(!m||m.P||m.out?.how==="died")return done("That mentorship invitation is no longer available.");
+ // An invitation to learn the chamber's work is a new tie, not an established mentorship.
+ // Historical people remain resolvable by who() after either side leaves the chamber.
+ const ch=pch();
+ if(!m||m.P||m.out?.how==="died"||G.off<0||!ch||!members(ch).some(x=>x.id===m.id&&!x.P))return done("That mentorship invitation is no longer available.");
  const A=wrS();if(oid=="yes"){if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.pr=(A.pr||[]).concat(m.id);remember(m,"mentor",4,"you agreed to mentor them",0);chron(m,`Was mentored by ${G.me.nm}`);return done(`You took ${m.nm} on. They will remember who gave them a start.`)}
  remember(m,"note",-.4,"you turned them down when they asked for guidance",0);done("You declined.")}
 function wrTick(){const me=G.me,A=me.al;if(A)A.xp=+(A.xp*.985).toFixed(2);
