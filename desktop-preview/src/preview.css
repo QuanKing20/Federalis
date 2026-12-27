@@ -1,0 +1,139 @@
+#designs{background:#131e25;color:#f4ecdc;border:1px solid #7e8b8d;border-radius:9px;width:480px;max-width:94vw;max-height:90vh;overflow:auto;padding:24px 28px;font:16px/1.5 "Segoe UI",sans-serif}
+#designs::backdrop{background:#050c13cc}
+#designs h2{font:36px/1.15 Georgia,serif;margin:10px 0}
+#designs p{font-size:14px;color:#c2cecf;margin:12px 0}
+#designs small,.rail .looks{color:#e8c789;letter-spacing:.06em}
+#designs label,#designs footer,#designs .choices{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+#designs button,#designs select,.baseline-look{background:#20313a;color:#e8eeec;padding:7px 13px;font:14.5px/1.3 "Segoe UI",sans-serif;border:1px solid #788787;border-radius:4px}
+#designs select{width:62%}
+#designs [value=apply]{background:#e8c789;color:#141d23}
+#designs :focus-visible,.rail .looks:focus-visible,.prev-slot:focus-visible{outline:3px solid #ffcc77;outline-offset:2px}
+#designs .prev-import{border-top:1px solid #3f5158;margin-top:14px;padding-top:12px}
+#designs #prev-import-btn{width:100%}
+#designs #prev-import-list{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+#designs #prev-import-list[hidden]{display:none}
+#designs .prev-import-note{font-size:13px;margin:0}
+#designs .prev-slot{text-align:left;width:100%}
+#designs .lanes{border-top:1px solid #3f5158;margin-top:12px;padding-top:10px}
+#designs .lanes p{font-size:12.5px;color:#c2cecf;margin:6px 0 0}
+html.proto .view[data-screen=News]:has(.mp)>header.scene{display:none!important}
+html.proto .view[data-screen=Executive] .scene,html.proto .view[data-screen=Executive] .scene-paint,html.proto .view[data-screen=Executive] .hero-folio{display:block!important}
+html.proto-b .rail nav{min-width:0;scrollbar-width:thin;overflow-y:hidden}
+html.proto-b .rail .foot{flex-shrink:0}
+html.proto-b .rail .looks{font-size:13px;padding-inline:6px}
+html.proto-b .rail .ng{display:none}
+html.proto .rail nav .nv{flex-shrink:0}
+html.proto-b .rail nav .nv{width:auto!important;padding-inline:8px}
+html.proto .rail nav .nv:focus-visible{outline-offset:-3px}
+@media(max-width:1670px){
+ html.proto-b .rail nav .nv .ic,html.proto-b .rail .brand{display:none!important}
+ html.proto-b .rail nav .nv{padding-inline:6px;font-size:13px}
+}
+html.proto .mp button,html.proto .mp summary{min-height:24px}
+html.proto .mp .mp-nav button{border-radius:0}
+html.proto .mp-native table:focus-visible{outline-offset:-3px}
+
+.rail nav .nb[data-count]::before{content:attr(data-count)}
+html.proto .top.dossier-ribbon .dossier-person h2{display:block;max-width:12ch;overflow:hidden;text-overflow:ellipsis}
+html.proto-b .top.dossier-ribbon{height:52px}
+html.proto .top.dossier-ribbon .who .pt{width:36px;height:36px;min-width:36px}
+@media(min-width:1500px){html.proto .top.dossier-ribbon .dossier-person h2{max-width:22ch}}
+
+#stp .rp-races{margin:14px 0;padding:12px;background:#101e30;border:1px solid #475568;border-radius:7px;color:#f5e8c6}
+#stp .rp-races div{display:grid;gap:5px;margin:8px 0}
+#stp .rp-races button{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:normal;background:#1c3046;color:#f0f4fb;font-size:15px;padding:8px 10px;border:1px solid #50667c;font-variant-numeric:tabular-nums}
+#stp .rp-races button[aria-pressed=true]{box-shadow:inset 4px 0 #e4bd73;border-color:#e4bd73}
+#stp .rp-races button:is(:hover,:focus-visible){outline:2px solid #f2cc83;outline-offset:1px}
+#stp .rp-races small{color:#c7d4e2;font-size:14px}
+#stp .rp-races .blue{color:#add4ff}#stp .rp-races .red{color:#ffbfb2}
+
+#stp .rp-promises{display:flex;flex-wrap:wrap;gap:6px;padding:12px;border:1px solid #546273;background:#121e2c;border-radius:8px}
+#stp .rp-promises button.cp{font-size:15px;line-height:1.4;white-space:normal;min-height:36px;color:#e5edf6;background:#1c3046;border:1px solid #52677c}
+#stp .rp-promises button.cp[aria-pressed=true]{color:#ffedbf;border-color:#dfb969;background:#403525}
+.wz #stp .rp-promises button.cp[aria-pressed=true]::before{content:"✓ ";color:#ffdf91}
+#stp .rp-promises button.cp:focus-visible{outline:2px solid #f5cd80;outline-offset:2px}
+
+#stp .rp-promises #platform-limit{flex-basis:100%;color:#ffe0a1;font-size:15px;line-height:1.45}
+#stp .rp-promises #platform-limit:empty{position:absolute;width:1px;height:1px;overflow:hidden}
+.op #stp .rp-promises.chips2 button.cp[aria-pressed=true]{color:#ffe3a5!important}
+
+/* Match the shortlisted states even where the opening theme resets stat colors. */
+#stp .stat3 b[data-lean="D"]{color:#add4ff!important}
+#stp .stat3 b[data-lean="R"]{color:#ffbfb2!important}
+
+/* The second action must not occupy Project vote's named grid cell. */
+main.view[data-screen="Legislature"] .lgx.cir-refined .lgx-biz-row > .lgx-btn ~ .lgx-btn {
+  grid-area: auto;
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+main.view[data-screen="Legislature"] .lgx.cir-refined .lgx-biz-row .lgx-stage,
+main.view[data-screen="Elections"] .el-sections-label,
+main.view[data-screen="Elections"] .el-panel .el-chip { font-size: 11px; }
+
+/* Keep the office and its eligibility visible while exploring later years. */
+html body main.view[data-screen="Elections"] .cp-road .cp-scroll:focus-visible {
+ outline:2px solid #e3ba68; outline-offset:2px;
+}
+html body main.view[data-screen="Elections"] .cp-road tbody th {
+ text-transform:none; letter-spacing:normal; font-size:14px;
+ white-space:normal; width:31%; min-width:185px; line-height:1.3;
+}
+html body main.view[data-screen="Elections"] .cp-road tbody th small {
+ font-size:13px; color:#b3c4d4; line-height:1.35; letter-spacing:normal;
+}
+html body main.view[data-screen="Elections"] .cp-road tr.cpr-fix th small {color:#e6bd78}
+html body main.view[data-screen="Elections"] .cp-road tbody tr:hover {background:#253442}
+html body main.view[data-screen="Elections"] .cp-road .cp-leg {line-height:1.45}
+html body main.view[data-screen="Elections"] .cp-road .cp-dot.cp-barred {
+ background:linear-gradient(135deg, transparent 43%,#afbdca 44% 56%,transparent 57%);
+ border-color:#98aaba;
+}
+@media(max-width:1100px){
+ html body main.view[data-screen="Elections"] .cp-road tbody th {
+  position:sticky; left:0; background:#14212d; z-index:1;
+  box-shadow:1px 0 #334456; min-width:160px;
+ }
+}
+
+/* Office and Elections share the same ballot schedule. */
+html body main.view[data-screen="Office"] .cp.cp-career {
+ display:flex; align-items:center; gap:18px; padding:11px 18px;
+ background:linear-gradient(110deg,#192d3a,#0f1e2b 64%,#172e36);
+ border:1px solid #385261; border-left:3px solid #d8ae61;
+}
+html body main.view[data-screen="Office"] .cp.cp-career .cp-tl{flex:1;min-width:0}
+html body main.view[data-screen="Office"] .cp.cp-career .cp-calendar-link {
+ background:#173b40!important; border:1px solid #46847f!important; color:#d7fff4!important;
+ font:600 14px/1.35 system-ui; padding:7px 16px; text-align:left; border-radius:5px;
+}
+html body main.view[data-screen="Office"] .cp.cp-career .cp-calendar-link span {display:block;color:#9eddd2;font-size:12px}
+html body main.view[data-screen="Office"] .cp.cp-career .cp-calendar-link:is(:focus-visible,:hover){outline:2px solid #efca82;outline-offset:2px}
+html body main.view[data-screen="Elections"] .cp-road .road-time {margin-top:10px;font-size:14px;color:#bbced9;line-height:1.45}
+html body main.view[data-screen="Elections"] .cp-road .road-time b {color:#93dbca}
+@media(min-width:1000px){
+ html body main.view[data-screen="Office"] .cp.cp-career .cp-tl:has(li:nth-child(2):last-child){align-items:center;gap:24px}
+ html body main.view[data-screen="Office"] .cp.cp-career .cp-tl:has(li:nth-child(2):last-child) li{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;padding:0;flex:1}
+ html body main.view[data-screen="Office"] .cp.cp-career .cp-tl:has(li:nth-child(2):last-child) li:before{display:none}
+ html body main.view[data-screen="Office"] .cp.cp-career .cp-tl:has(li:nth-child(2):last-child) li :is(.cp-face,.cp-dot){position:static;grid-row:1/3;grid-column:1}
+ html body main.view[data-screen="Office"] .cp.cp-career .cp-tl:has(li:nth-child(2):last-child) li time{grid-column:2;font-size:12px;font-weight:bold}
+ html body main.view[data-screen="Office"] .cp.cp-career .cp-tl:has(li:nth-child(2):last-child) li span:last-child{grid-column:2;font-size:15px}
+ html body main.view[data-screen="Office"] .cp.cp-career .cp-tl:has(li:nth-child(2):last-child) .cp-next{border-left:1px solid #455866;padding-left:24px}
+}
+@media(max-width:999px){
+ html body main.view[data-screen="Office"] .cp.cp-career{display:block}
+ html body main.view[data-screen="Office"] .cp.cp-career .cp-calendar-link{margin-top:10px}
+}
+
+html body main.view[data-screen="Elections"] .cp-road .road-brief {
+ background:#173941!important; border:1px solid #387875!important; color:#b9f4e7!important;
+ font:600 12px/1.15 system-ui; padding:6px 8px!important; min-height:30px!important;
+ white-space:nowrap; box-shadow:none!important; margin:4px 0 0;
+}
+html body main.view[data-screen="Elections"] .cp-road .road-brief:is(:hover,:focus-visible) {outline:2px solid #f4cd81;outline-offset:1px}
+@media(min-width:1200px){
+ html body main.view[data-screen="Elections"] .cp-road tbody th:has(.road-brief){position:relative;padding-right:76px}
+ html body main.view[data-screen="Elections"] .cp-road .road-brief{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0}
+}
+
+html body main.view[data-screen="Elections"] :is([data-office-brief],[data-office-confirm]) {scroll-margin-top:80px}
