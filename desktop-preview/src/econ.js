@@ -79,8 +79,8 @@ function ecStep(s,n,X,E){const ec=s.ec,dm=ec.dm,hs=ec.hs,Em=EL.m,q=.25,N={...NAT
  const wg=N.inf/400+ppq+.0012*(utn+.3-s.u)-.04*(ulc-1)+.0006*(E("edu")-1)+.006*lwE*mwE+cw*s.gcs*s.lw*.48*2080/(s.w*1000)*.25;
  s.w*=1+wg;s.rwg=wg*400-N.inf;
  // ---- 5. house prices (price-to-income ratio s.h) respond to inflation, migration, supply, rents, mortgage rates and housing-barrier laws
- const rwq=ec.rwq=(ec.rwq||0)*.7+.3*(wg-N.inf/400),h0=s.h,gp=N.inf/400+.85*rwq+1.2*mig-.004*(E("hou")-1)*Em-.0035*(N.mr-6.5)*Em+.01*(1-hs.st)*4*Em+.0012*(hs.rt-1)*4+.0006*(s.reg-5)+.5*hs.mom;
- hs.mom=.6*hs.mom+.1*(gp-N.inf/400);hs.gp=gp*400;
+ const rwq=ec.rwq=(ec.rwq||0)*.7+.3*(wg-N.inf/400),h0=s.h,gp=N.inf/400+.85*rwq+1.2*mig-.004*(E("hou")-1)*Em-.06*(N.mr-(ec.mr1==null?N.mr:ec.mr1))*Em+.01*(1-hs.st)*4*Em+.0012*(hs.rt-1)*4+.0006*(s.reg-5)+.5*hs.mom;
+ hs.mom=.6*hs.mom+.1*(gp-N.inf/400);hs.gp=gp*400;ec.mr1=N.mr;/* a change in mortgage rates moves prices once (about 6% a point); a rate that stays high does not keep pushing them down every quarter */
  X.wg=wg;s.h=cl(pol_h(s,h0,(h0*(1+gp-wg)+.002*((ec.h0||H0)-h0))*(1-X.hb),X),2,12);hs.pti=.8*s.h*(N.mr/100)*1.45;
  // ---- 6. households by income fifth: earnings, capital income, transfers, taxes, consumption, saving, debt, hardship
  const L=y(s),K=.5*y(s)*(.6+.4*s.inv)*(1+.6*(ig-1)),cpi=ec.cpi*=1+N.inf/400,hh=ec.hh,ssPc=ec.ssPc=dm.ol*24000*(s.w/ec.w0),welPc=.4*(s.sp.wel+s.fg.wel)*(1+.35*(E("wel")-1)),F=s.ftx;
