@@ -139,3 +139,12 @@ Evidence: `portrait-lora-rescue-evidence/e9/` on branch claude/portrait-e0-evide
 - Lower adapter strength (0.6) made skin shinier on sitter a, not softer. It does not help.
 - Backdrop for sitter b stays beige-tan in all three, even with the old wording; warm brown glow depends on the sitter. Prompted clothing (denim jacket) is replaced by a sweater in all three.
 - Conclusion: keep adapter 0.76, use the phrase "slight closed-mouth smile" (the originals' wording), try the (text:0.8) weight when it comes out too wide; no retrain justified yet. Next small test: 3 seeds per sitter to see how often the smile appears.
+
+## E10: production-style run (8 people x 3 seeds, 24 renders)
+Evidence: `portrait-lora-rescue-evidence/e10/` (24 JPEGs, sheet_e10_all24.jpg, corners_e10.jpg, results.json). Settings as E8/E9; the "slight closed-mouth smile" phrase on p03, p05, p10, p12; others relaxed/serious. 330 s wall time (10.6-19.2 s per image), peak VRAM 7.45 GB, min free RAM 1.25 GB. Judged by eye; corner marks are the least certain call.
+- Usable (correct sex and skin tone, plausible age, no mark, no obvious artifact): 20 of 24 (83%); every person had at least one usable image in 3 tries. The 4 failures were signature-like marks (p03 s1/s2, p08 s1/s2).
+- Sex 24/24, no face repeated across people, the 3 seeds of a person are the same sitter type but different faces.
+- Smiles: the smile phrase gave no real smile on any of the 4 smile-prompt people (12 images), so E9's sitter-b result does not generalize. Smiles are not reliable by wording; serious expressions are.
+- Ages now fit; backdrop warm brown in most (p08 partly, p12 grey-gold). Faces still read rougher and more serious than the idealized originals.
+- Cost: 13.75 s/image => 730 people x 3 tries = 2,190 images ~ 8.4 hours of PC time (plus model load), or ~2.8 hours for one try each (about 83% usable). Needs a mark detector or manual review of the bottom-right corner.
+- Still no go-ahead for bulk generation; DQuann must judge the best-of-3 sheet first.
