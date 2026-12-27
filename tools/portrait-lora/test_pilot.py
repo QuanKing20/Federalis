@@ -48,17 +48,63 @@ class Pilot(unittest.TestCase):
             for x in (0,0x7f80,0xffc1):
                 f.write_bytes(len(head).to_bytes(8,'little')+head+x.to_bytes(2,'little'))
                 with self.assertRaises(ValueError):p.weights(f)
+    def clean_observation(self):
+        return dict(flags=[],reason='All ages progress with the same identity.',brief_fidelity='matches',
+                    ages=[dict(target=a,min_apparent=a-4,max_apparent=a+4,confidence='medium',
+                               visual_cues='Visible age cues appropriate to stage.') for a in p.AGES])
+    def clean_reviews(self):
+        return [p.review_item(i,'token','local-vision',self.clean_observation()) for i in range(20)]
+    def test_age_holds(self):
+        clean=self.clean_observation()
+        self.assertEqual(p.review_flags(clean),[])
+        # An empty model flags array must not override visibly mature youth/young senior estimates.
+        clean['ages'][0].update(min_apparent=34,max_apparent=44)
+        clean['ages'][-1].update(min_apparent=55,max_apparent=65)
+        self.assertIn('age_mismatch',p.review_flags(clean))
+        self.assertIn('age_plateau',p.review_flags(clean))
+        clean['ages'][3]['confidence']='low';clean['brief_fidelity']='mismatch'
+        flags=p.review_flags(clean)
+        self.assertIn('uncertain',flags);self.assertIn('brief_mismatch',flags)
+    def test_invalid_and_reversed_age_observations(self):
+        v=self.clean_observation();v['ages'][2].update(min_apparent=70,max_apparent=80)
+        self.assertIn('age_reversal',p.review_flags(v))
+        v=self.clean_observation();v['ages'][2]['target']=50
+        with self.assertRaises(ValueError):p.review_flags(v)
+        v=self.clean_observation();v['ages'][0]['min_apparent']=True
+        with self.assertRaises(ValueError):p.review_flags(v)
+        v=self.clean_observation();v['flags']=['unknown']
+        with self.assertRaises(ValueError):p.review_flags(v)
+    def test_cached_receipt_revalidated(self):
+        r=p.review_item(0,'token','local-vision',self.clean_observation())
+        self.assertEqual(p.validate_review(r,0,'token','local-vision'),r)
+        for i,stamp,model in [(1,'token','local-vision'),(0,'wrong','local-vision'),(0,'token','different')]:
+            with self.assertRaises(ValueError):p.validate_review(r,i,stamp,model)
+        r['observation']['ages'][0].update(min_apparent=40,max_apparent=50)
+        with self.assertRaises(ValueError):p.validate_review(r,0,'token','local-vision')
     def test_scoring(self):
         with tempfile.TemporaryDirectory() as d,patch.object(p,'fileset',return_value='token'):
             w=Path(d);p.save(w/'answer-key.json',dict(stamp='token',sides=['A']*10+['B']*10))
-            clean=[dict(stamp='token',flags=[]) for _ in range(20)]
-            p.save(w/'vision.json',clean)
+            clean=self.clean_reviews()
+            p.save(w/'vision-v2.json',clean)
             for count in (11,12):
                 p.save(w/'ballot.json',dict(stamp='token',votes=['A']*10+['B']*(count-10)+['tie']*(20-count)))
                 p.score(w,w/'ballot.json')
-                self.assertEqual(json.loads((w/'decision.json').read_text())['eligible_for_independent_review'],count==12)
-            clean[0]['flags']=['uncertain'];p.save(w/'vision.json',clean);p.score(w,w/'ballot.json')
-            self.assertFalse(json.loads((w/'decision.json').read_text())['eligible_for_independent_review'])
+                self.assertEqual(json.loads((w/'decision-v2.json').read_text())['eligible_for_independent_review'],count==12)
+            observation=self.clean_observation();observation['ages'][0].update(min_apparent=40,max_apparent=50)
+            clean[0]=p.review_item(0,'token','local-vision',observation)
+            p.save(w/'vision-v2.json',clean);p.score(w,w/'ballot.json')
+            self.assertFalse(json.loads((w/'decision-v2.json').read_text())['eligible_for_independent_review'])
+            clean[1]=clean[0]
+            p.save(w/'vision-v2.json',clean)
+            with self.assertRaises(ValueError):p.score(w,w/'ballot.json')
+    def test_scoring_refuses_legacy_and_bad_balanced_key(self):
+        with tempfile.TemporaryDirectory() as d,patch.object(p,'fileset',return_value='token'):
+            w=Path(d);p.save(w/'answer-key.json',dict(stamp='token',sides=['A']*20))
+            p.save(w/'ballot.json',dict(stamp='token',votes=['A']*20))
+            p.save(w/'vision.json',[dict(stamp='token',flags=[]) for _ in range(20)])
+            with self.assertRaises(FileNotFoundError):p.score(w,w/'ballot.json')
+            p.save(w/'vision-v2.json',self.clean_reviews())
+            with self.assertRaises(ValueError):p.score(w,w/'ballot.json')
     def test_gallery_fixture(self):
         with tempfile.TemporaryDirectory() as d:
             w=Path(d);(w/'frames').mkdir()
