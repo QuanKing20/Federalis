@@ -179,5 +179,5 @@ b.big,span.big{font:600 28px/1 var(--serif);display:block;margin:3px 0}.mo.hi{co
  .cmd{padding:8px;gap:6px}
  .cmd .nx,.cmd button svg{display:none}
  .cmd .when{min-width:0;font-size:14px}
- .cmd button{flex:1;padding:8px 4px;white-space:normal;font-size:13px}
+ .cmd button.big,.cmd button.s{flex:1;align-self:stretch;min-height:44px;padding:6px 4px;white-space:normal;font-size:calc(13px * var(--ts))}
 }
