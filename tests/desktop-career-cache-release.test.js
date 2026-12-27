@@ -74,3 +74,14 @@ test("Executive lazy builders release on reveal, navigation, original view and c
  assert.ok(run(`XGCAREER.deref()===G&&XGV.tab===null&&XGV.ag===null&&Object.keys(XGV.open).length===0&&Object.keys(XGLAZY).length===0`));
  assert.equal(run("saveText()"),before);
 });
+
+test("historical belief caches cap both deterministic arrays and preserve exact recalculated values",()=>{
+ const run=setup(),before=run("saveText()"),rng=run("R");
+ assert.ok(run(`(()=>{beliefCacheReset();const m={id:123456,ideo:.3,p:"I",ar:"farm",cat:"edu"};const p=JSON.stringify(posOf(m)),s=JSON.stringify(salOf(m));for(let i=0;i<9000;i++){const a={id:200000+i,ideo:(i%21-10)/10,p:i%3?"D":"I",ar:"town",cat:"hlt"};posOf(a);salOf(a)}if(PSC.size!==4096||SSC.size!==4096||PSC.has(String(m.id))||SSC.has(String(m.id)))return false;if(JSON.stringify(posOf(m))!==p||JSON.stringify(salOf(m))!==s)return false;const original=posOf(m),sal=salOf(m);m.ideo=-.8;m.cat="wel";return posOf(m)!==original&&salOf(m)!==sal&&JSON.stringify(posOf(m))===JSON.stringify(posOf0(m))&&JSON.stringify(salOf(m))===JSON.stringify(salOf0(m))&&PSC.size===4096&&SSC.size===4096})()`));
+ assert.equal(run("saveText()"),before);assert.equal(run("R"),rng);
+});
+for(const idb of [false,true])test(`${idb?"IDB":"legacy"} failed save preserves belief caches and successful exit clears them`,async()=>{
+ const run=setup();run('posOf(G.leg[1]);salOf(G.leg[1]);');const before=run("saveText()"),sizes=run("JSON.stringify([PSC.size,SSC.size])");
+ if(idb)run("SB.enabled=true;saveBrowserWrite=async()=>false");else run("sv=()=>false");assert.equal(await run(idb?"saveBrowserExit()":"mnExit()"),false);assert.equal(run("JSON.stringify([PSC.size,SSC.size])"),sizes);assert.equal(run("saveText()"),before);
+ if(idb)run("let stored;saveBrowserWrite=async()=>{stored=saveText();return true}");else run("let stored;sv=()=>{stored=saveText();return true}");assert.equal(await run(idb?"saveBrowserExit()":"mnExit()"),true);assert.equal(run("stored"),before);assert.ok(run("G===null&&PSC.size===0&&SSC.size===0"));
+});
