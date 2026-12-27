@@ -92,3 +92,13 @@ The six paintings in E5 (cast093a, cast203b, cast115d, cast028a, studio0018d, ca
 ## Z-Image LoRA training on 8 GB: what is verified
 - OneTrainer's repository ships Z-Image presets named "z-image LoRA 8GB" and "z-image DeTurbo LoRA 8GB" (https://github.com/Nerogar/OneTrainer/tree/master/training_presets/Z-Image, listing read 2026-12-27). That proves an 8 GB preset exists, not that it works on this laptop with 16 GB RAM.
 - RunComfy's AI Toolkit page calls 8 GB training "configuration-dependent" with a conservative diagnostic starting point at 512 px and no tested timing, and notes SimpleTuner lists a 10 GB minimum. Musubi-tuner recommends 12 GB or more for images (secondary sources). Plausible but unproven: needs a 20-step probe like the SDXL one, at 512 px first.
+
+## E2 result: attribute-caption SDXL retrain (2026-12-27)
+Evidence: branch `claude/portrait-e0-evidence`, folder e2 (commit f68c412), training log in e2/training.
+- **Training:** kohya SDXL LoRA, 34 captioned paintings, 768x960, rank 16, 400 steps, 1.02 s/step (6 min 49 s). Wall time 23.4 min because latent caching took about 15 min under memory pressure. Peak VRAM 7.82 GB (4.7 GB shared), minimum free RAM 0.43 GB during the model load. Avg loss 0.08-0.16, no trend; loss does not indicate quality.
+- **Fair test on 6 reference paintings no adapter was trained on (sheet 1):** E2 and V3 come out very similar. Both reproduce the originals' warm brown backdrop and glow, hair and clothing colours from the captions. Both draw faces broader, older and with bigger smiles than the originals (a nominal "40" caption gave a middle-aged man where the original looks late 20s). Z-Image Turbo: rougher, three-quarter turn, but a canvas edge or border in all six.
+- **E2 vs V3 on the six E5 paintings (V3 had trained on these, E2 had not):** similar look; V3 was not visibly closer even though it had seen them.
+- **Signatures:** with a negative prompt naming signatures, none in the E2 renders (tiny dots at most); with the old negative and 28 steps, clear marks in several. V3 shows marks too at the old settings. Turbo shows none.
+- **Skin:** E2 still has warm highlights on forehead and cheeks, shiny on two sitters.
+- **Ageing:** c1_f28 at 28 and 62 stays the same person with E2.
+**Interpretation:** captions and retraining did not produce a clear gain over V3. Palette, lighting and identity variety are controlled well; the remaining gap is facial finish (younger, smoother, idealized in the originals). The nominal age stages are probably 10+ years above the originals' apparent age; calibrating age words down is an untested free fix.
