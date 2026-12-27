@@ -81,3 +81,17 @@ test("an expired attack only penalizes its original campaign",()=>{
     assert.equal(g.run("active.fav"),switchRace?0:-4);
   }
 });
+
+test("staff highlight restraint only when research reveals a likely backlash",()=>{
+  const g=race();
+  g.run(`opp.sc=0;opp.ideo=0;opp.yrs=4;opp.cash=50;C.dl=0;C.rev=0;HQ().pol=0;
+    const prompt=()=>{adOffer(C,opp,{sub:"gaf",opts:[{id:"high"}]},0,"Buy");return G.inbox.at(-1)}`);
+  assert.equal(g.run("prompt().opts[0].id"),"ad");
+  g.run("C.rev=1;const warning=prompt()");
+  assert.equal(g.run("warning.opts.map(o=>o.id).join()"),"high,ad");
+  assert.match(g.run("warning.why"),/backlash/);
+  g.run("C.rev=0;HQ().pol=1");
+  assert.equal(g.run("prompt().opts[0].id"),"high");
+  g.run("opp.sc=1");
+  assert.equal(g.run("prompt().opts[0].id"),"ad");
+});

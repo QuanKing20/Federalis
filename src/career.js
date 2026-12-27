@@ -75,7 +75,12 @@ function debateRun(C){const me=G.me;C.debated=1;const pf=(c,s,noise=gs())=>(c.in
 const activeAdOffer=(it,C)=>inRace(C)&&(it.contestId==null||it.contestId===C.id);
 function adOffer(C,opp,event,tier,label){
  const price=adAmt(C,tier,"nat");
- event.opts.unshift({id:"ad",l:label+" ($"+price+"k)"});
+ const ad={id:"ad",l:label+" ($"+price+"k)"};
+ // Only recommend restraint on evidence already available in headquarters.
+ if(event.sub=="gaf"&&(C.rev>0||HQ().pol)&&weak(C,opp)[0]<.4){
+  event.why="Your research found no strong line of attack. Running this ad risks a backlash. Your team recommends staying above it.";
+  event.opts.push(ad)
+ }else event.opts.unshift(ad);
  post("camp",{...event,contestId:C.id,opponentId:opp.id,price})
 }
 function campEvents(C){const me=G.me;if(!inRace(C)||rnd()>.38)return;const opp=mainOpp(C);if(!opp)return;
