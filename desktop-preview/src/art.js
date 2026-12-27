@@ -131,8 +131,18 @@ function donutH(parts,o={}){const tot=parts.reduce((s,p)=>s+Math.max(0,p[0]),0),
  const arcs=tot>0?parts.filter(p=>p[0]>0).map(p=>{const len=p[0]/tot*C,seg='<circle class="gv-arc" cx="60" cy="60" r="'+R+'" fill="none" stroke="'+esc(p[1])+'" stroke-width="15" stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-acc).toFixed(2)+'" transform="rotate(-90 60 60)"><title>'+esc(p[2])+': '+p[0]+'</title></circle>';acc+=len;return seg}).join(""):'<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="#33414d" stroke-width="15"/>';
  const lg=parts.map(p=>'<li><i style="background:'+esc(p[1])+'"></i><span>'+esc(p[2])+'</span><b>'+p[0]+'</b></li>').join("");
  return '<div class="gv-donut"><svg viewBox="0 0 120 120" role="img" aria-label="'+esc(o.title||"Breakdown")+'"><circle cx="60" cy="60" r="'+R+'" fill="none" stroke="#1d2833" stroke-width="15"/>'+arcs+'<text x="60" y="58" text-anchor="middle" class="gv-big">'+esc(String(o.center==null?tot:o.center))+'</text><text x="60" y="74" text-anchor="middle" class="gv-sub">'+esc(o.sub||"")+'</text></svg><ul class="gv-legend">'+lg+'</ul></div>'}
+// Use the warm foregrounds where they clear 4.5:1. On middle tones
+// switch to the higher-contrast endpoint, including narrow chart labels.
+function chartInk(fill){
+ const rgb=cssRgb(fill);
+ if(!rgb)return "#0f1720";
+ const L=relLum(rgb)+.05;
+ if(L/(relLum([15,23,32])+.05)>=4.5)return "#0f1720";
+ if((relLum([242,237,224])+.05)/L>=4.5)return "#f2ede0";
+ return L/.05 >= 1.05/L ? "#000" : "#fff";
+}
 function stackBarH(parts,o={}){const tot=parts.reduce((s,p)=>s+Math.max(0,p[0]),0)||1;
- return '<div class="gv-stack" role="img" aria-label="'+esc((o.title||"Shares")+": "+parts.map(p=>p[2]+" "+(o.fmt?o.fmt(p[0]):Math.round(p[0]/tot*100)+"%")).join(", "))+'">'+parts.map(p=>'<span style="flex:'+Math.max(.0001,p[0]/tot).toFixed(4)+';background:'+esc(p[1])+'" title="'+esc(p[2]+': '+(o.fmt?o.fmt(p[0]):Math.round(p[0]/tot*100)+'%'))+'">'+(p[0]/tot>.22?'<em style="color:'+((c=>c&&relLum(c)<.22)(cssRgb(p[1]))?'#f2ede0':'#0f1720')+'">'+esc(p[2])+'</em>':"")+'</span>').join("")+'</div>'}
+ return '<div class="gv-stack" role="img" aria-label="'+esc((o.title||"Shares")+": "+parts.map(p=>p[2]+" "+(o.fmt?o.fmt(p[0]):Math.round(p[0]/tot*100)+"%")).join(", "))+'">'+parts.map(p=>{const ink=chartInk(p[1]);return '<span style="flex:'+Math.max(.0001,p[0]/tot).toFixed(4)+';--chart-ink:'+ink+';background:'+esc(p[1])+'" title="'+esc(p[2]+': '+(o.fmt?o.fmt(p[0]):Math.round(p[0]/tot*100)+'%'))+'">'+(p[0]/tot>.22?'<em style="color:'+ink+'">'+esc(p[2])+'</em>':"")+'</span>'}).join("")+'</div>'}
 function barsH(items,o={}){const mx=Math.max(...items.map(i=>i.v),1e-9),W=60*items.length+20,H=130,T=18;
  return '<svg class="gv-bars" viewBox="0 0 '+W+' '+(T+H+34)+'" role="img" aria-label="'+esc(o.title||"Bars")+'">'+items.map((it,i)=>{const h=Math.max(2,it.v/mx*H),x=14+i*60;return '<rect x="'+x+'" y="'+(T+H-h)+'" width="40" height="'+h+'" rx="3" fill="'+esc(it.c||"#d9bb81")+'"><title>'+esc(it.l+': '+it.t)+'</title></rect><text x="'+(x+20)+'" y="'+(T+H-h-5)+'" text-anchor="middle" class="gv-val">'+esc(it.t)+'</text><text x="'+(x+20)+'" y="'+(T+H+14)+'" text-anchor="middle" class="gv-cat">'+esc(it.l)+'</text>'+(it.s?'<text x="'+(x+20)+'" y="'+(T+H+28)+'" text-anchor="middle" class="gv-sub2" fill="'+esc(it.sc||"#c4d1db")+'">'+esc(it.s)+'</text>':"")}).join("")+'</svg>'}
 
@@ -187,8 +197,8 @@ function cssRgb(s){
  if(m){const H=+m[1],S=+m[2]/100,L=+m[3]/100,k=n=>(n+H/30)%12,a=S*Math.min(L,1-L),f=n=>L-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return [f(0),f(8),f(4)].map(x=>x*255)}
  return null}
 const relLum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:rPower((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
-function mapInk(fill){const c=cssRgb(fill);if(!c)return "";const L=relLum(c),dark=relLum([0,0,0]),light=relLum([241,238,229]);
- return (light+.05)/(L+.05)>=(L+.05)/(dark+.05)?"":" dk"}
+function mapInk(fill){const c=cssRgb(fill);if(!c)return "";const L=relLum(c)+.05;
+ return 1.05/L>=L/.05?"":" dk"}
 
 // ---- US map (US Census cartographic boundaries via us-atlas; see src/mapdata.js)
 function usMap(o={}){

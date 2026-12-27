@@ -138,7 +138,7 @@ html[data-graphics-sprint="1"] main.view[data-screen="Elections"] .rkv .rk-hq {
     content: attr(title);
     font: 600 11px/1.08 var(--sans, sans-serif);
     padding: 2px 8px;
-    color: #0f1720;
+    color: var(--chart-ink,#0f1720);
   }
   html body .gv-stack em { padding: 2px 8px; text-align: left; }
   html body .gv-rank li { grid-template-columns: 10px minmax(0, 1fr) auto auto; gap: 6px; }
@@ -170,3 +170,111 @@ html[data-ch105="1"] .mp .c105-search input::placeholder { color:var(--dim,#acba
 .lg2-cap .lg-sw.ok { background:#86bba0; }
 .lg2-cap .lg-sw.un { background:#8c9aa7; }
 .lg2-cap .lg-sw.no { background:#d68b82; }
+
+/* Desktop color system. Keep light document surfaces and alternate themes local. */
+@media screen and (forced-colors: none) {
+  html[data-graphics-sprint="1"] {
+    --rp-deep:#091421; --rp-field:#102235; --rp-panel:#172d40;
+    --rp-edge:#435e72; --rp-ink:#f8efdc; --rp-muted:#bbcad6;
+    --rp-brass:#f4c779; --rp-light:#ffe1a8; --rp-dark:#241909;
+    --rp-positive:#91dfbc; --rp-negative:#ffa699; --rp-focus:#86e3ea;
+    --rp-d:#82baff; --rp-r:#ff988a; --rp-i:#cdb5fa;
+  }
+  html[data-graphics-sprint="1"] body[data-shell="a"] {
+    --sh-mute:var(--rp-muted); --sh-line:#374e60; --sh-text:var(--rp-ink);
+  }
+
+  /* The frame is shared by every desk. Office identity stays on the meters. */
+  html[data-graphics-sprint="1"] body[data-shell="a"] .shell .rail {
+    background:linear-gradient(165deg,#152b40,#0c1d2e 42%,#091522);
+    border-right-color:var(--rp-edge);
+  }
+  html[data-graphics-sprint="1"] .shell .rail .brand h1,
+  html[data-graphics-sprint="1"] .shell .rail nav .ng {color:var(--rp-brass)}
+  html[data-graphics-sprint="1"] body[data-shell="a"] .shell nav .nv:not(.on) {color:#ccdbe6}
+  html[data-graphics-sprint="1"] body[data-shell="a"] .shell nav .nv:not(.on):hover {
+    color:#fff4da; background:#284559!important;
+  }
+  html[data-graphics-sprint="1"] body[data-shell="a"] .shell .rail nav .nv[aria-current="page"] {
+    color:var(--rp-light)!important;
+    background:linear-gradient(95deg,#58452a,#36342c)!important;
+    border-color:#eebe6f!important; box-shadow:inset 3px 0 var(--rp-brass);
+  }
+  html[data-graphics-sprint="1"] body[data-shell="a"] .shell .rail nav .nv[aria-current="page"] .ic {color:var(--rp-brass)}
+  html[data-graphics-sprint="1"] body[data-shell="a"] .shell .top.dossier-ribbon {
+    background:linear-gradient(105deg,#182d40,#0e1c2c 64%,#152b3c);
+    border-bottom-color:#927443;
+  }
+  html[data-graphics-sprint="1"] body[data-shell="a"] .shell .dossier-resources {
+    background:#14273a; border-color:var(--rp-edge);
+  }
+  html[data-graphics-sprint="1"] .shell .dossier-metric {border-color:#3c566c}
+  html[data-graphics-sprint="1"] .shell .dossier-metric .dossier-label {color:var(--rp-muted)}
+  html[data-graphics-sprint="1"] body[data-shell="a"] #bar.cmd {
+    background:#0d1d2d; border-top-color:#88724e;
+  }
+  html[data-graphics-sprint="1"] body[data-shell="a"] #bar.cmd > button.big:not(:disabled) {
+    background:var(--rp-brass); border-color:var(--rp-light); color:var(--rp-dark);
+    box-shadow:inset 0 1px #fff0bf99;
+  }
+  html[data-graphics-sprint="1"] body[data-shell="a"] #bar.cmd > button.big:not(:disabled):hover {
+    background:var(--rp-light); filter:none;
+  }
+  html[data-graphics-sprint="1"] body[data-shell="a"] .shell main.view {
+    background:radial-gradient(ellipse 95% 470px at 62% 0,#23425a,transparent 91%) no-repeat 0 0 / 100% 470px,var(--rp-deep);
+  }
+
+  /* Structural accents, without recoloring illustrations or party-coded data. */
+  html[data-graphics-sprint="1"] .shell main.view :is(.scene,.report-hero,.cir-mast,.dk-id,.cp-road-h,.mp-mast) {
+    border-bottom-color:#ad8952;
+  }
+  html[data-graphics-sprint="1"] .shell main.view :is(.scene,.report-hero,.cir-mast,.dk-id) :is(h1,h2,h3) {color:#fff2d4}
+  html[data-graphics-sprint="1"] .shell main.view :is(.scene,.report-hero,.cir-mast) .eyebrow {color:var(--rp-brass)}
+  html[data-graphics-sprint="1"] .shell main.view :is(.c,.lgx-panel,.xg-sec,.r80-main,.rk-pane,.dk-list,.mp) {
+    border-color:#405668;
+  }
+  html[data-graphics-sprint="1"] .shell main.view :is(.gv-bars,.gv-donut) text {fill:#e7eff5}
+  html[data-graphics-sprint="1"] .shell main.view .gv-stack > span + span {box-shadow:inset 1px 0 #0a1624}
+  html[data-graphics-sprint="1"] .shell main.view .r80-party[data-party="D"] i {background:var(--rp-d)}
+  html[data-graphics-sprint="1"] .shell main.view .r80-party[data-party="R"] i {background:var(--rp-r)}
+  html[data-graphics-sprint="1"] .shell main.view .r80-party[data-party="I"] i {background:var(--rp-i)}
+  html[data-graphics-sprint="1"] .shell main.view .r80-party i {color:var(--rp-deep)}
+  html[data-graphics-sprint="1"] .shell main.view :is(.economic-report,.r80-ws,.lgx,.xg,.dkv,.cp,.rkv) {
+    --ok:var(--rp-positive); --no:var(--rp-negative); --warn:var(--rp-brass);
+  }
+
+  /* Career setup, files, settings, profiles and guide. */
+  html[data-graphics-sprint="1"] .op.op-C {
+    --accent:var(--rp-brass); --soft:#d4d9dc; --ink:var(--rp-ink); --inverse:var(--rp-dark);
+    --line:#5e7180; --panel:var(--rp-panel);
+  }
+  html[data-graphics-sprint="1"] .op-C :is(.op-head,.op-route,#wnav) {background:#0d1d2df7}
+  html[data-graphics-sprint="1"] .op-C #stp {background:#0b1927fa}
+  html[data-graphics-sprint="1"] .op-C .op-route button[aria-current="step"] {
+    color:var(--rp-light); background:#304252; border-color:var(--rp-brass);
+  }
+  html[data-graphics-sprint="1"] .op-C :is(#wnav,#stp,.pane,.op-route) button:disabled {
+    opacity:1!important; background:#253342!important; color:#b1bfcb!important;
+    box-shadow:none!important; border-color:#465565!important;
+  }
+  html[data-graphics-sprint="1"] :is(.mn .settings-pane,.drawer.nw) {
+    background:linear-gradient(145deg,#1b3346,#101f2f 58%); border-color:#806a47; color:var(--rp-ink);
+  }
+  html[data-graphics-sprint="1"] :is(.mn .settings-pane .ctl,.drawer.gdw .gn,.op-C .pane) button.s:not(:disabled) {
+    background:#20384a!important; color:#f6eddb!important; border-color:#668298!important;
+  }
+  html[data-graphics-sprint="1"] :is(.mn .settings-pane .ctl,.drawer.gdw .gn,.op-C .pane) button.s:not(:disabled):hover {
+    background:#32536a!important; border-color:var(--rp-brass)!important;
+  }
+  html[data-graphics-sprint="1"] .drawer.gdw .gl input::placeholder {color:#afc4d4!important;opacity:1}
+  html[data-graphics-sprint="1"] .drawer.gdw .gl .gi.on {background:#3b3425;color:var(--rp-light);border-color:var(--rp-brass)}
+  html[data-graphics-sprint="1"] :is(.shell,.drawer,.mn,.op-C,#bar.cmd) :is(button,a,select,input,textarea,summary):focus-visible {
+    outline:2px solid var(--rp-focus)!important; outline-offset:2px;
+    box-shadow:0 0 0 2px #071521!important;
+  }
+}
+
+@media screen and (forced-colors:none) {
+  .atlas-map .sl:not(.dk), .nv-tilemap :is(.nv-tid,.nv-tv):not(.dk) {fill:#fff}
+  .nv-tilemap .nv-tv {opacity:1}
+}
