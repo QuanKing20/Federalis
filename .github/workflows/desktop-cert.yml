@@ -6,6 +6,7 @@ on:
       - 'tools/cert/**'
       - 'candidate-qa/ch151-*.cjs'
       - 'candidate-qa/ch156-runtime-http.cjs'
+      - 'candidate-qa/desktop-record-accuracy.cjs'
       - '.github/workflows/desktop-cert.yml'
 permissions:
   contents: read
@@ -49,6 +50,8 @@ jobs:
           node tools/cert/verify.cjs receipts $env:REV WindowsExtract
       - name: Verify every HTTP resource and script policy
         run: node candidate-qa/ch156-runtime-http.cjs "receipts/Republic QA – Québec"
+      - name: Economy record comparison on extracted package
+        run: node candidate-qa/desktop-record-accuracy.cjs "receipts/Republic QA – Québec" "--out=receipts/record-accuracy.json"
       - name: Trusted pointer navigation with browser event timing
         run: node tools/cert/interaction.cjs "receipts/Republic QA – Québec" receipts/interaction.json
       - name: Transfer prior career across fresh profiles
