@@ -26,7 +26,7 @@ function elVariant() {
   return n === 1 ? "A" : n === 2 ? "B" : n === 3 ? "C" : "base";
 }
 function electionsPreviewActive() { if (typeof rkOn === 'function' && rkOn() > 0) return false; return elVariant() !== 'base'; }
-function electionsView() { const v = elVariant(); return v === "A" ? elDesignA() : v === "B" ? elDesignB() : v === "C" ? elDesignC() : vE(); }
+function electionsView() { const v = elVariant(), tide = typeof tideH === "function" ? tideH(G.camp, NEXTY()) : ""; return tide + (v === "A" ? elDesignA() : v === "B" ? elDesignB() : v === "C" ? elDesignC() : vE()); }
 function elMoney(k) { return typeof hqMoney === "function" ? hqMoney(k) : "$" + Math.round(Number(k) * 1000).toLocaleString("en-US"); }
 function elOfficeName(k) { try { return officeFor(k).t; } catch (e) { return k === "seat" ? "State legislative seat" : (typeof KN !== "undefined" && KN[k]) || k; } }
 function elLive(C) { return !!(C && !C.dead && typeof inRace === "function" && inRace(C)); }
