@@ -1406,3 +1406,47 @@ html body .cps-card .cps-clock{margin-top:2px}
 @media(max-height:800px){html body .cps-card .cps-who{display:none}}
 @media(max-height:800px){html body .cps-list{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);overflow-x:auto;padding-bottom:4px}}
 @media(max-height:800px){html body .cp-stories{margin:6px 0 4px}html body .cps-card{padding:6px 10px}}
+/* big moments: a cinematic card (round 14) */
+html body .mm .mmc.mmc-cine{max-width:min(1000px,94vw);padding:0;display:block;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,#18212f,#10161f)}
+html body .mm .mmh{position:relative;height:300px;overflow:hidden}
+html body .mm .mmh .scene{position:absolute;inset:0;margin:0;min-height:0;height:100%;border:0;border-radius:0;box-shadow:none}
+html body .mm .mmh .scene .cap{min-height:0;height:100%}
+html body .mm .mmh .scene .cap *{display:none}
+html body .mm .mmh-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,12,18,.92) 0%,rgba(8,12,18,.7) 45%,rgba(8,12,18,.15) 100%),linear-gradient(0deg,rgba(16,22,31,1) 0%,rgba(16,22,31,0) 40%)}
+html body .mm .mmh-t{position:absolute;left:44px;bottom:48px;right:240px}
+html body .mm .mmh-t .kick{display:block;font-size:.8rem;letter-spacing:.24em;margin:0 0 8px}
+html body .mm .mmh-t h2{font:700 clamp(34px,5vw,58px)/1.05 var(--serif);margin:0;text-shadow:0 2px 24px #000}
+html body .mm .mmh-face{position:absolute;right:48px;bottom:-18px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2}
+html body .mm .mmh-face svg,html body .mm .mmh-face img{width:132px;height:132px;border-radius:50%;border:3px solid var(--mm-c,#d9b765);box-shadow:0 8px 30px #000c,0 0 0 6px rgba(217,183,101,.15);background:#10161f}
+html body .mm .mmh-face small{font:600 .8rem var(--serif);color:#f3e7cc;text-shadow:0 1px 6px #000}
+html body .mm .mmh-seal{position:absolute;right:196px;top:26px;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font:700 32px var(--serif);color:#5a3b10;background:radial-gradient(circle at 35% 30%,#f6dc9a,#c9a24e 70%,#8f6a1e);box-shadow:0 6px 24px #000a;z-index:2}
+html body .mm[data-mood="veto"] .mmh-seal{font-size:15px;letter-spacing:.1em;color:#fbe4e0;background:radial-gradient(circle at 35% 30%,#d96f66,#a53f37 70%,#6e231e)}
+html body .mm[data-mood="lose"]{--mm-c:#8a7b84}html body .mm[data-mood="removed"]{--mm-c:#c4574f}html body .mm[data-mood="veto"]{--mm-c:#c4574f}
+html body .mm .mmc-cine::after{display:none !important}
+html body .mm .mmb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;padding:34px 44px 8px}
+html body .mm .mmt{border-top:1px solid rgba(201,162,78,.35);padding-top:10px}
+html body .mm .mmt p>b{display:block;font:600 .72rem var(--sans,inherit);letter-spacing:.18em;text-transform:uppercase;color:#c9a24e;margin-bottom:4px}
+html body .mm .mmt p{margin:0;font-size:1.02rem;line-height:1.45;color:#e9eef4}
+html body .mm .mmt-lead{grid-column:1/-1}
+html body .mm .mmt-lead p{font:500 1.35rem/1.4 var(--serif);color:#fff3d6}
+html body .mm .mmt-bar{display:block;height:8px;border-radius:4px;background:#8a3d37;margin-top:8px;overflow:hidden}
+html body .mm .mmt-bar i{display:block;height:100%;background:linear-gradient(90deg,#6fb07f,#9fd3a8)}
+html body .mm .mmf{padding:10px 44px 30px;text-align:right}
+html body .mm .mmf button{margin:0;padding:12px 34px;font-size:1.05rem}
+@media(max-width:820px){html body .mm .mmh-t{right:24px;left:24px}html body .mm .mmh-face{display:none}html body .mm .mmh-seal{right:24px}html body .mm .mmb{grid-template-columns:1fr;padding:24px}}
+@media(prefers-reduced-motion:no-preference){html body .mm .mmc-cine{animation:mm-rise .6s cubic-bezier(.2,.8,.2,1) both}html body .mm .mmh .scene{animation:mm-push 9s ease-out both}html body .mm .mmh-seal{animation:mm-seal .5s cubic-bezier(.2,1.5,.4,1) .6s both}html body .mm .mmh-face{animation:mm-rise .7s cubic-bezier(.2,.8,.2,1) .25s both}}
+@keyframes mm-push{from{transform:scale(1.08)}to{transform:scale(1)}}
+/* election night: faces and a split result bar (round 14) */
+html body .nva-face{display:inline-block;flex:none;border-radius:50%;overflow:hidden;border:2px solid #7d8ca0;background:#10161f;vertical-align:middle;margin-right:12px}
+html body .nva-face svg,html body .nva-face img{display:block;width:100%;height:100%}
+html body .nva-face-d{border-color:#5f8fd6}html body .nva-face-r{border-color:#d66a62}
+html body .nva-result-head{display:flex;align-items:center;gap:20px}
+html body .nva-result-head>div:first-child{flex:1;min-width:0}
+html body .nva-result-head>.nva-face{width:112px;height:112px;margin:0;border-width:3px;box-shadow:0 8px 30px #000a,0 0 0 6px rgba(217,183,101,.15);order:2}
+html body .nva-result-head>.nva-final-stamp{order:3}
+html body .nva-split{display:flex;height:44px;border-radius:6px;overflow:hidden;margin:6px 0 16px;box-shadow:0 0 0 1px #ffffff22}
+html body .nva-split i{display:flex;align-items:center;justify-content:center;font-style:normal;min-width:48px}
+html body .nva-split b{font:700 1.15rem var(--serif);color:#fff;text-shadow:0 1px 6px #0008}
+html body .nva-split-d{background:linear-gradient(180deg,#4c7fc9,#2f5aa0)}html body .nva-split-r{background:linear-gradient(180deg,#cd5c54,#9a3b35)}html body .nva-split-i{background:linear-gradient(180deg,#8c8f99,#62656f)}
+html body .nva-result h3{font-size:clamp(30px,4vw,48px);line-height:1.05}
+html body .nva-row-id{display:flex;align-items:center}

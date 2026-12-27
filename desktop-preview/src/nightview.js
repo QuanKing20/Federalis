@@ -115,6 +115,21 @@
     if (named != null && String(named).trim()) return String(named);
     return pnH(p);
   }
+  // A candidate's face: the player's own, or the person the race names (found by full name only, never guessed).
+  function faceFor(en, name, sz, p) {
+    if (typeof portrait !== "function" || typeof G === "undefined" || !G) return "";
+    let m = isPlayerCand(en, name) ? G.me : (typeof cpNamed === "function" ? cpNamed(String(name)) : null);
+    if (!m || (m.nm && m.nm !== String(name) && m !== G.me)) return "";
+    return '<span class="nva-face nva-face-' + pClass(p) + '" style="width:' + sz + 'px;height:' + sz + 'px">' + portrait(m, sz) + '</span>';
+  }
+  // The final shares as one bar split by party, so the margin is seen at a glance.
+  function shareSplit(list, en, env) {
+    const sh = finalSharePct(en, env.fr); if (!sh) return "";
+    const parts = list.map(function(c){ return [c, num(sh[c.p])]; }).filter(function(x){ return x[1] != null && x[1] > 0; });
+    if (parts.length < 2) return "";
+    return '<div class="nva-split" role="img" aria-label="' + escH(parts.map(function(x){ return x[0].n + " " + f1H(x[1]) + "%"; }).join(", ")) + '">' +
+      parts.map(function(x){ return '<i class="nva-split-' + pClass(x[0].p) + '" style="flex:' + x[1] + '"><b>' + f1H(x[1]) + '%</b></i>'; }).join("") + '</div>';
+  }
   function candidateList(en, fr) {
     const namedI = en.I || (en.names && en.names.I);
     const shares = en.shares && typeof en.shares === "object" ? en.shares : null;
@@ -277,7 +292,7 @@
       const you = isPlayerCand(en, c.n);
       const leads = !final && leadP === c.p;
       return '<div class="nva-row nva-p-' + pClass(c.p) + (win ? " is-winner" : "") + '">' +
-        '<div class="nva-row-id"><span class="nva-party" aria-hidden="true">' + c.p + '</span><div><b>' + escH(c.n) + '</b><small>' + escH(pnH(c.p)) +
+        '<div class="nva-row-id">' + (faceFor(en, c.n, 46, c.p) || '<span class="nva-party" aria-hidden="true">' + c.p + '</span>') + '<div><b>' + escH(c.n) + '</b><small>' + escH(pnH(c.p)) +
         (you ? " · Your campaign" : "") + (win ? " · Winner" : "") + (leads ? " · Leads count" : "") + '</small></div></div>' +
         '<div class="nva-row-bar" aria-hidden="true"><i style="width:' + (v == null ? 0 : clampPct(v)) + '%"></i></div>' +
         '<strong class="nva-row-share">' + (v == null ? "—" : f1H(v) + "%") + '</strong></div>';
@@ -402,11 +417,14 @@
     else if (kind === "other") personal = "Result of this race.";
     const shareLine = onBallot(en) ? '<span class="nva-your-share">Your final share: <b>' + f1H(en.myShare) + '%</b></span>' : "";
     const poll = pollNote(en);
+    const wl = list.filter(function(c){ return en.wp ? c.p === en.wp : c.n === en.w; })[0];
+    const hero = wl ? faceFor(en, wl.n, 112, wl.p) : "";
+    const fs = list.length ? shareSplit(list, en, env) : "";
     return '<div class="res broadcast-result nva-result nva-k-' + escH(kind) + ' nva-w-' + (party ? escH(party.charAt(0).toLowerCase()) : "x") + '"><div class="nva-result-head"><div><div class="broadcast-result-kicker">Official result' +
       (party ? ' · ' + escH(party) : '') + '</div><h3 id="broadcast-winner">' + escH(resultWins(en)) + '</h3>' +
       ((personal || shareLine) ? '<p class="nva-personal">' + escH(personal) + (personal && shareLine ? ' ' : '') + shareLine + '</p>' : '') +
-      '</div><div class="nva-final-stamp">FINAL' + (env.hasFrames ? ' · 100% REPORTING' : '') + '</div></div>' +
-      finalGraphicA(env, list) + (poll ? '<p class="nva-poll">' + escH(poll) + '</p>' : '') +
+      '</div>' + hero + '<div class="nva-final-stamp">FINAL' + (env.hasFrames ? ' · 100% REPORTING' : '') + '</div></div>' +
+      fs + finalGraphicA(env, list) + (poll ? '<p class="nva-poll">' + escH(poll) + '</p>' : '') +
       (cons ? '<div class="nva-outcome"><h4>Political outcome</h4><p>' + escH(cons) + '</p></div>' : '') +
       (items.length ? '<div class="nva-also"><h4>National and other results</h4>' + items.map(function(x){
         return '<details class="nva-detail"><summary>' + escH(x[0]) + '</summary><p>' + escH(x[1]) + '</p></details>';
