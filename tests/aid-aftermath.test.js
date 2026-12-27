@@ -5,7 +5,7 @@ const load = previewLoader();
 const mk = seed => { const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:${seed},nm:"QA",start:"office",age:50});G.intro=0;MN.on=0`);
   g.run("lbills=function(){};scandal=function(){};G.bills=[];render=function(){}");
   g.run(`(()=>{const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,"defeated");G.off=2})()`); g.run("tick(1);xNomAll('F')"); return g; };
-const request = (g, oid) => { g.run("G.S.MA.sh=4;exDisaster('MA','Flood',4)"); const it = g.run("openI().find(i=>i.sub=='fda')"); assert.ok(it, "a request is waiting"); g.run(`inboxAct(${it.id},'${oid}')`); return it.did; };
+const request = (g, oid) => { g.run("G.S.MA.sh=4;exDisaster('MA','Flood',4)"); const it = g.run("openI().find(i=>i.sub=='fda'&&i.did==G.ex.did)"); assert.ok(it, "a request is waiting"); g.run(`inboxAct(${it.id},'${oid}')`); return it.did; };
 const next = g => { for (let i = 0; i < 4 && !g.run("openI().find(i=>i.sub=='fra')"); i++) g.run("tick(1)"); return g.run("openI().find(i=>i.sub=='fra')"); };
 test("a refused request comes back with a choice: send late aid or stand firm", () => {
   const g = mk(24); request(g, "deny"); assert.equal(g.run("openI().find(i=>i.sub=='fra')"), undefined, "not on the day");
@@ -20,7 +20,8 @@ test("standing firm costs approval", () => {
 // The audit draw depends on the disaster id and the quarter, not on the seed, so the probe starts in different quarters.
 test("approved aid is audited later: either praised quietly or it raises a decision", () => {
   const seen = { waste: 0, ok: 0 };
-  for (let seed = 24; seed < 64 && (!seen.waste || !seen.ok); seed++) { const g = mk(seed); for (let k = 0; k < seed - 24; k++) g.run("tick(1)"); request(g, "full"); for (let i = 0; i < 4; i++) g.run("tick(1)"); const it = g.run("openI().find(i=>i.sub=='fra')");
+  // the audit draw depends on the disaster id and the quarter, so vary the disaster id (the opening world now has its own disasters before this one)
+  for (let k = 0; k < 80 && (!seen.waste || !seen.ok); k++) { const g = mk(24); g.run(`G.ex.did=${k}`); request(g, "full"); for (let i = 0; i < 4; i++) g.run("tick(1)"); const it = g.run("openI().find(i=>i.sub=='fra')");
     if (it) { seen.waste++; assert.deepEqual(it.opts.map(o => o.id), ["review", "defend"]); } else seen.ok++; }
   assert.ok(seen.waste && seen.ok, "both outcomes occur across seeds: " + JSON.stringify(seen));
 });
