@@ -1450,3 +1450,21 @@ html body .nva-split b{font:700 1.15rem var(--serif);color:#fff;text-shadow:0 1p
 html body .nva-split-d{background:linear-gradient(180deg,#4c7fc9,#2f5aa0)}html body .nva-split-r{background:linear-gradient(180deg,#cd5c54,#9a3b35)}html body .nva-split-i{background:linear-gradient(180deg,#8c8f99,#62656f)}
 html body .nva-result h3{font-size:clamp(30px,4vw,48px);line-height:1.05}
 html body .nva-row-id{display:flex;align-items:center}
+/* election night result: one dominant result, no repeated bars (round 14b) */
+html body .night.nv-a .nva-result{background:linear-gradient(135deg,rgba(18,28,44,.98),rgba(12,18,28,.98))}
+html body .night.nv-a .nva-w-d.nva-result{background:linear-gradient(110deg,rgba(40,86,168,.55),rgba(14,20,32,.97) 62%)}
+html body .night.nv-a .nva-w-r.nva-result{background:linear-gradient(110deg,rgba(176,64,56,.55),rgba(14,20,32,.97) 62%)}
+html body .night.nv-a .nva-result-head{padding:8px 4px 12px;gap:28px}
+html body .night.nv-a .nva-result-head>.nva-face{width:168px !important;height:168px !important;border-width:4px;box-shadow:0 12px 40px #000c,0 0 0 8px rgba(217,183,101,.18)}
+html body .night.nv-a .nva-result h3{font-size:clamp(40px,5.4vw,68px);line-height:1}
+html body .night.nv-a .nva-personal{font-size:1.15rem}
+html body .night.nv-a .nva-split{height:60px;margin:4px 0 12px}
+html body .night.nv-a .nva-split b{font-size:1.6rem}
+html body .night.nv-a .nva-result .nva-rows{display:none}
+html body .night.nv-a .nva-also-wrap>summary{cursor:pointer;font:650 11px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#d9bd88;padding:8px 0}
+html body .night.nv-a .nva-also-wrap>summary b{background:#d9bd8833;border-radius:9px;padding:1px 8px;margin-left:6px}
+html body .night.nv-a .nva-result .nva-outcome{margin-top:6px}
+/* moment card: seal moves to the title so it no longer crowds the portrait */
+html body .mm .mmh-seal{left:44px;right:auto;top:34px;width:60px;height:60px;font-size:28px}
+html body .night.nv-a .nva-desk:has(.nva-result) .nva-meter{margin:0}
+html body .night.nv-a .nva-desk:has(.nva-result) .nva-reporting,html body .night.nv-a .nva-desk:has(.nva-result) .nva-meterbox{padding-top:6px;padding-bottom:6px}

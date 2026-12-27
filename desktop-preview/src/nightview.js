@@ -426,9 +426,9 @@
       '</div>' + hero + '<div class="nva-final-stamp">FINAL' + (env.hasFrames ? ' · 100% REPORTING' : '') + '</div></div>' +
       fs + finalGraphicA(env, list) + (poll ? '<p class="nva-poll">' + escH(poll) + '</p>' : '') +
       (cons ? '<div class="nva-outcome"><h4>Political outcome</h4><p>' + escH(cons) + '</p></div>' : '') +
-      (items.length ? '<div class="nva-also"><h4>National and other results</h4>' + items.map(function(x){
+      (items.length ? '<details class="nva-also nva-also-wrap"><summary>National and other results <b>' + items.length + '</b></summary>' + items.map(function(x){
         return '<details class="nva-detail"><summary>' + escH(x[0]) + '</summary><p>' + escH(x[1]) + '</p></details>';
-      }).join("") + '</div>' : '') +
+      }).join("") + '</details>' : '') +
       '<div class="nva-result-foot"><p class="nva-final-note">' + escH(statusText(env)) + '</p><button type="button" class="nv-btn nv-primary" aria-describedby="broadcast-winner" onclick="enClose()">Continue</button></div></div>';
   }
   function nightA(en) {
