@@ -25,4 +25,17 @@ ok("the small flight raises recognition by a visible amount, 2.5 times the expos
 ok("both screens offer the no-money moves",()=>{
  assert.match(run("elActionBlocks(G.camp).filter(b=>b.id==='grass').map(b=>b.buttons).join('')"),/volunteerDrive\(\).*localPress\(\)/s);
  const ids=run("rkMoves(rkData(G.camp)).map(m=>m.k).join(',')");assert.match(ids,/vol/);assert.match(ids,/press/)});
-console.log(n+"/5 passed on "+root);
+ok("you cannot ask a candidate in your own race for an endorsement",()=>{
+ const ids=J("endTargets().map(t=>t.id)"),race=J("[...new Set([...G.camp.hop.D,...G.camp.hop.R,G.camp.ind,G.camp.seat].filter(x=>x&&x!==G.me).map(x=>x.id))]");
+ assert.ok(race.length>0);assert.deepEqual(ids.filter(i=>race.includes(i)),[]);
+ const gov=J("G.gov.id");assert.ok(race.includes(gov)&&!ids.includes(gov),"the sitting governor you run against is not offered")});
+ok("short on money, the free moves come before ads and buttons show their gain",()=>{
+ run("G.cr=20;G.n.q+=1");const ids=J("elActionBlocks(G.camp).map(b=>b.id)");
+ assert.ok(ids.indexOf("grass")<ids.indexOf("rec")&&ids.indexOf("halls")<ids.indexOf("rec"),ids.join());
+ const h=run("elActionBlocks(G.camp).find(b=>b.id==='grass').buttons");assert.match(h,/Volunteer weekend · \+\d/);assert.match(h,/Local press · \+\d/);
+ const rk=J("rkMoves(rkData(G.camp)).map(m=>m.k)");assert.ok(rk.indexOf("press")<rk.indexOf("rec"),rk.join());
+ const small=run("campaignAdButton(G.camp,'rec',3,mainOpp(G.camp))");
+ run("G.cr=380");const sm=run("campaignAdButton(G.camp,'rec',3,mainOpp(G.camp))");assert.match(sm,/\+\d\.\d recognition/);assert.ok(!/points<\/button>/.test(sm));
+ const pr=run("elActionBlocks(G.camp).find(b=>b.id==='grass').buttons.match(/Local press · \\+([\\d.]+)/)[1]");
+ run("G.n.q+=1");const a=S();run("localPress()");assert.ok(Math.abs((S().nid-a.nid)-Number(pr))<.11,"button promise "+pr+" vs "+(S().nid-a.nid))});
+console.log(n+"/7 passed on "+root);

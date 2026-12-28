@@ -118,7 +118,7 @@ function campaignAdButton(C,kind,t,opp,scope="nat",label=""){
  const stateArg=scope==="nat"?"":",'"+scope+"'";
  const after=G.cash-q.cost;
  const tip=(q.reason||`Funds after purchase: ${hqMoney(after)}`+(after+1e-9<hqPayroll(C)?" · Below quarterly payroll":""))+outlookTip(adOutlook(C,kind,t,scope,opp));
- return `<button type="button" class="s" onclick="adBuy('${kind}',${t}${stateArg})" title="${esc(tip)}" ${q.reason?"disabled":""}>${label}${mny(q.cost)}${q.reason?"":" · "+outlookShort(adOutlook(C,kind,t,scope,opp))+" points"}</button>`;
+ return `<button type="button" class="s" onclick="adBuy('${kind}',${t}${stateArg})" title="${esc(tip)}" ${q.reason?"disabled":""}>${label}${mny(q.cost)}${q.reason?"":t===3&&nidGain(C,kind,t,scope,opp)!=null?" · +"+f1(nidGain(C,kind,t,scope,opp))+" recognition":" · "+outlookShort(adOutlook(C,kind,t,scope,opp))+" points"}</button>`;
 }
 function campaignSchedule(C,s){
  const full=G.cap<1?"No schedule slots left this quarter.":"";

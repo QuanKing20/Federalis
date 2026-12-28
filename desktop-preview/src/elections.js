@@ -239,17 +239,20 @@ function elOpponentsH(v, C) {
 function elActionBlocks(C) {
   const me = G.me, s = cs(C, me), opp = mainOpp(C), locks = campaignSchedule(C, s);
   const oppName = opp ? (opp.nm.split(" ")[1] || opp.nm) : "your opponent";
-  return [
+  const blocks = [
     { id: "push", group: "Money", title: "Final push", copy: `In election week the account goes into ads at the rush rate. Choose how much to spend; the rest stays in your campaign account for later.`, buttons: [1, .5, .25, 0].map(v => `<button type="button" class="${Math.abs(fpShare(C) - v) < .001 ? "" : "s"}" onclick="fpSet(${v})">${Math.round(v * 100)}%</button>`).join(""), meta: `${Math.round(fpShare(C) * 100)}% of funds` },
     { id: "fund", group: "Money", title: "Fundraise", copy: "Calls and dinners · 1 slot. "+rushHint()+(typeof fundViab=="function"&&fundViab(contestOffice(C))<.6?` Donors give to names they know (${Math.round(pwNid())}% know you): appearances and town halls raise recognition, and the yield follows.`:""), buttons: `<button type="button" onclick="fund()"${locks.slot}>Raise money</button>`, meta: "1 slot" },
     { id: "rec", group: "Persuasion", title: "Record ads", copy: "Builds favorability; half fades each quarter. Each button shows the expected gain in points, now → on election day.", buttons: adTiers(C).map(t => campaignAdButton(C, "rec", t, opp)).join(""), meta: "Fades each quarter" },
     { id: "att", group: "Persuasion", title: "Contrast ads", copy: `Hits ${oppName}’s weak point; backfires if none.`, buttons: adTiers(C).map(t => campaignAdButton(C, "att", t, opp)).join(""), meta: "Target the opponent" },
     { id: "field", group: "Field", title: "Field organization", copy: "Immediate ground points; 35% fades each quarter, so late money counts most.", buttons: adTiers(C).map(t => fieldOfferButton(C,s,t)).join(""), meta: `${f1(s.gnd)} / 100 ground` },
-    { id: "grass", group: "Field", title: "No-money moves", copy: "For a campaign with little money. Volunteers build ground organization; local press builds recognition. One slot each, once a quarter.", buttons: `<button type="button" class="s" onclick="volunteerDrive()"${locks.slot}>Volunteer weekend</button><button type="button" class="s" onclick="localPress()"${locks.slot}>Local press</button>`, meta: "1 slot each" },
+    { id: "grass", group: "Field", title: "No-money moves", copy: "For a campaign with little money. Volunteers build ground organization; local press builds recognition. One slot each, once a quarter.", buttons: `<button type="button" class="s" onclick="volunteerDrive()"${locks.slot}>Volunteer weekend · +${f1(driveGain())} organization</button><button type="button" class="s" onclick="localPress()"${locks.slot}>Local press · +${f1(pressGain(s).dn)} recognition</button>`, meta: "1 slot each" },
     { id: "appear", group: "Schedule", title: "Appearances", copy: "A day on trail (1 slot); coverage shown.", buttons: ["u", "s", "r"].map(b => `<button type="button" class="s" onclick="appear('${b}')"${locks.slot}>${b === "u" ? "City" : b === "s" ? "Suburbs" : "Rural"} <span class="el-cov">${Math.round(s.pr[b] * 100)}%</span></button>`).join(""), meta: "Current coverage" },
     { id: "halls", group: "Schedule", title: "Town halls", copy: "1 slot: standing and concerns.", buttons: `<button type="button" class="s" onclick="outreach()"${locks.slot}>Hold town halls</button>`, meta: "Direct voter contact" },
     { id: "debate", group: "Schedule", title: "Debate preparation", copy: `${s.prep}/2 done; 1 slot each. Q3 debate.`, buttons: `<button type="button" class="s" onclick="prepDebate()"${locks.debate}>Prepare</button>`, meta: "Debates: Q3" }
   ];
+  // Short on money: the moves that cost only time come first, ads last.
+  if (adTiers(C)[0] === 3) { const ord = ["fund", "grass", "appear", "halls", "debate", "push", "field", "rec", "att"]; blocks.sort((x, y) => ord.indexOf(x.id) - ord.indexOf(y.id)); }
+  return blocks;
 }
 // The campaign message chooser: one button per issue worth running on, with what it would be worth in poll points. Pure rendering; the click calls setMessage().
 function elMsgH(C) {
