@@ -52,3 +52,10 @@ Found by searching `hn(` calls: the same draw was repeated in every career with 
 Margin of error on a lead: a lead has about twice the margin of one share. Primary and special-election text now says the lead is within or outside about +-2 x the share margin and that about one poll in twenty still misses by more; the earlier primary text compared the lead with a single share margin.
 
 Presidential state-by-state noise: the national swing `C.hid.sw` already varied by career (it uses the random stream), but the per-state offsets (+-1.7 points per state) came from `hn(state, C.hid.sd)` with `C.hid.sd` = contest id x 17 + year, identical in every career. `C.hid.sd` now includes `G.pws` for new careers (old saves keep the old pattern). `tests/governor-headlines.test.js` counted headlines from two pinned seeds and fell to 2 of the required 4 when the outcomes moved; it now uses five seeds with the same assertions and threshold (OH, TX, PA, GA, MI) so it checks the behavior (spacing, varied wording, named figure, the stories still happen) rather than two seeds' luck.
+
+## Balance: recognition-scaled fundraising for governor (measured 2026-12-28)
+`candidate-qa/campaign-money-balance.cjs`: 30 state representatives (8 years in office, 4 laws, 8 states, both parties) declare for governor three quarters before the vote, spend three slots a quarter on fundraising, and play to the election; "old" removes `fundViab`. Money spent by the campaign, in game units, and results (30 careers per cell, so counts of 1 and 4 are within noise):
+- recognition 22%: spent 40.5 old, 2.5 new; nominated 1/30 old, 1/30 new; won 1 and 1.
+- recognition 45%: spent 150.2 old, 31.9 new; nominated 4 and 4; won 1 and 1.
+- recognition 70%: spent 269.9 old, 137.9 new; nominated 7 and 7; won 1 and 1.
+So the change cuts fundraising for unknown candidates by 94%, 79% and 49% but, with this sample, did not change who wins the nomination or the office; a low-recognition legislator rarely wins the governor's nomination either way (3% at 22%, 13% at 45%, 23% at 70%). The sample cannot detect a change smaller than about 15 points in nomination rate.
