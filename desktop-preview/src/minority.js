@@ -30,8 +30,8 @@ function mcTick(){if(typeof mfTick=="function")mfTick();if(typeof mhTick=="funct
   const c=mcCands(b,chair);b.mcq=G.n.q;if(!c.length)continue;
   const line=m=>{const k=typeof chType=="function"?chType(m):"keeper",a=MCASK[k]||MCASK.keeper;return`${nm2(m)} (${m.p}) would carry it and wants ${a.ask}.`};
   post("chair",{key:"mc"+b.id,sub:"mccarry",tag:"Your bill",mid:c[0].id,bill:b.id,ch:b.ch,pri:13,dl:3,cands:c.map(m=>m.id),
-   t:`“${b.t}” needs a ${chair.p} member to carry it`,
-   body:`Chair ${chair.nm} (${chair.p}) will not hear a bill from the other party, and the committee is ${chair.p}-led. A ${chair.p} member who carries it as lead co-sponsor changes how the chair and the members of that party see it; you stay the author. ${c.map(line).join(" ")}`,
+   t:`“${b.t}” needs a member of the chair’s party to carry it`,
+   body:`Chair ${chair.nm} (${chair.p}) will not hear a bill from the other party, and the committee is ${chair.p}-led. A member of the chair’s party who carries it as lead co-sponsor changes how the chair and the members of that party see it; you stay the author. ${c.map(line).join(" ")}`,
    why:"Asking costs one schedule slot. The carrier gets the credit they asked for, may be criticized by their own caucus, and expects what they asked for.",
    opts:[...c.map((m,i)=>({id:"mc"+i,l:`Ask ${nm2(m)} to carry it (1 slot)`})),{id:"mcno",l:"Not now"}]})
   return}}catch(e){}}
