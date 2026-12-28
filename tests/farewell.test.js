@@ -121,3 +121,7 @@ test("the profile names every shade of a relationship, a cool one included", () 
   const r = J(game(), `[-60,-20,-8,0,20,50].map(w=>{const m=P[6];m.bt=0;m.mem=[{q:G.n.q,k:"note",w,t:"x"}];relOf(m);return relSent(m)})`);
   assert.equal(new Set(r).size, 6, r.join(" | ")); assert.ok(!r.includes("has not dealt with you")); assert.equal(r[2], "is cool toward you");
 });
+test("nobody in the chamber opens two meetings running with the same words", () => {
+  const r = J(game(), `P.map(m=>{m.mt=0;const a=chOpen(m);m.mt=1;const b=chOpen(m);m.mt=2;return a!==b&&b!==chOpen(m)})`);
+  assert.ok(r.length > 20); assert.ok(r.every(x => x), r.filter(x => !x).length + " repeat themselves");
+});
