@@ -23,8 +23,12 @@ test("every office that asks for signatures can be reached before filing closes,
       run('G.me.pet={};G.me.nid=0;G.stf=0'); let used = 0;
       const open = run("filingOpen"); run("filingOpen=()=>true");
       for (let i = 0; i < 400 && run(`petHave(balKey("${k}"))`) < need; i++) { run('G.cap=9'); run(`balDrive("${k}")`); used++; }
-      rows.push([st, k, need, yr, used, avail]);
-      if (used > avail) bad.push(`${st} ${k}: ${need} names need ${used} slots, ${avail} exist`);
+      // Volunteers add names each quarter on their own once the first drive has started the petition (balVolTick): the slots a candidate still needs are
+      // those the volunteers do not cover. Measured with the real functions: one drive's yield, and balVol() per quarter for the quarters after the first.
+      const yieldPer = need / used, vol = run(`balVol("${k}")`), covered = Math.max(0, quarters - 1) * vol, slots = Math.max(1, Math.ceil(Math.max(0, need - covered) / yieldPer));
+      rows.push([st, k, need, yr, used, avail, slots, vol]);
+      if (used > avail) bad.push(`${st} ${k}: ${need} names need ${used} slots alone, ${avail} exist`);
+      if (quarters > 1 && slots > avail * 0.5) bad.push(`${st} ${k}: ${slots} of ${avail} slots even with volunteers (limit half)`);
       run('filingOpen=function(){const ny=NEXTY();return G.n.q-(ny-2027)*4<=filQ(G.home,ny)}');
     }
   }
@@ -47,4 +51,14 @@ test("a citizen can collect the seat's signatures before filing closes in every 
     if (have() < need) bad.push(`${st}: ${have()} of ${need} names by the close of filing for ${yr}`);
   }
   assert.deepEqual(bad, [], "citizens who cannot qualify in time");
+});
+test("volunteers add names each quarter by themselves once a drive has started, and stop when the petition is complete or filing has closed", () => {
+  const run = runtime(ROOT);
+  run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "TX", pt: "D", sd: 83, nm: "Vol", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;G.inbox=[];G.me.pet={};G.stf=0;');
+  assert.equal(run('balVolTick(),petHave("ss")'), 0, "no names before the player has started collecting");
+  run('G.cap=9;balDrive("ss")'); const after = run('petHave("ss")'), per = run('balVol("ss")');
+  assert.ok(per > 0);
+  run("G.inbox=[];tick(1);G.inbox=[]"); assert.equal(run('petHave("ss")'), after + per, "one quarter adds the volunteers' names");
+  run('G.stf=2'); assert.ok(run('balVol("ss")') > per, "staff add names");
+  run('G.me.pet.ss=balOf(G.home,"ss").sig'); const full = run('petHave("ss")'); run("G.inbox=[];tick(1);G.inbox=[]"); assert.equal(run('petHave("ss")'), full, "nothing added once the petition is complete");
 });

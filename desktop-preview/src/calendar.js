@@ -20,13 +20,17 @@ const calOn=()=>!!(G&&G.cal);
 // every office (state offices can differ: a listed simplification). Elections in odd-numbered years (state offices only: KY, LA, MS, NJ, VA) keep the plain calendar: filing closes with the first quarter and the primary falls in the second. Alabama, Louisiana and Virginia use one date of a split or office-specific schedule (see the note). New games only (G.cal): older saves keep March and June.
 const FILEC=Object.fromEntries("AL:1/23,5/19 AK:6/1,8/18 AZ:3/23,7/21 AR:11/11*,3/3 CA:3/6,6/2 CO:3/18,6/30 CT:6/9,8/11 DE:7/14,9/15 FL:4/24,8/18 GA:3/6,5/19 HI:6/2,8/8 ID:2/27,5/19 IL:11/3*,3/17 IN:2/6,5/5 IA:3/13,6/2 KS:6/1,8/4 KY:1/9,5/19 LA:1/14,5/16 ME:3/16,6/9 MD:2/24,6/23 MA:6/2,9/1 MI:4/21,8/4 MN:6/2,8/11 MS:12/26*,3/10 MO:3/31,8/4 MT:3/4,6/2 NE:2/17,5/12 NV:3/13,6/9 NH:6/12,9/8 NJ:3/23,6/2 NM:2/3,6/2 NY:4/6,6/23 NC:12/19*,3/3 ND:4/6,6/9 OH:2/4,5/5 OK:4/3,6/16 OR:3/3,5/19 PA:3/10,5/19 RI:6/24,9/9 SC:3/30,6/9 SD:3/31,6/2 TN:3/10,8/6 TX:12/8*,3/3 UT:3/13,6/23 VT:5/28,8/11 VA:5/26,8/4 WA:5/8,8/4 WV:1/31,5/12 WI:6/1,8/11 WY:5/29,8/18".split(" ").map(x=>{const[a,b]=x.split(":");return[a,b.split(",")]}));
 const MONN=["January","February","March","April","May","June","July","August","September","October","November","December"],qOfM=m=>m<=3?0:m<=6?1:2;
-function filRaw(st){const e=FILEC[st];if(!e)return null;const pr=e[0].endsWith("*"),f=e[0].replace("*","").split("/").map(Number),p=e[1].split("/").map(Number);return{fm:f[0],fd:f[1],prior:pr,pm:p[0],pd:p[1]}}
+// Dates worked out from the statute for each year (docs/research/ballot-access-50-states.md, opened 2026-12-28). Ohio: the primary is the first Tuesday after the first Monday in May, and in presidential-primary years all primaries are the third Tuesday after the first Monday in March (ORC 3501.01(E)); filing closes at 4 p.m. on the 90th day before it (ORC 3513.05). Every other state has only the FEC dates of 2026 (FILEC): they are exact in 2026 and an approximate month in any other year, because copying them forward lands on the wrong weekday and on the wrong day of the month.
+const DAYMS=864e5,firstMon=(y,m)=>{let d=new Date(Date.UTC(y,m,1));while(d.getUTCDay()!==1)d=new Date(d.getTime()+DAYMS);return d};
+function filRule(st,yr){if(st!=="OH"||yr==null||yr%2!==0)return null;const pres=yr%4===0,pri=new Date(firstMon(yr,pres?2:4).getTime()+(pres?15:1)*DAYMS),fil=new Date(pri.getTime()-90*DAYMS);return{fm:fil.getUTCMonth()+1,fd:fil.getUTCDate(),prior:fil.getUTCFullYear()<yr,pm:pri.getUTCMonth()+1,pd:pri.getUTCDate(),exact:true}}
+// the exact-date rule for one state, or null where the game only knows the 2026 pattern
+function filRaw(st,yr){const o=filRule(st,yr);if(o)return o;const e=FILEC[st];if(!e)return null;const pr=e[0].endsWith("*"),f=e[0].replace("*","").split("/").map(Number),p=e[1].split("/").map(Number);return{fm:f[0],fd:f[1],prior:pr,pm:p[0],pd:p[1],exact:yr===2026}}
 // The primary is decided when the game enters its quarter (0 = first quarter of the election year). March primaries fall in the first quarter, July to September in the third.
-function priQ(st,yr){if(!calOn()||yr%2!==0&&yr!=null)return 1;const r=filRaw(st);return r?qOfM(r.pm):1}
+function priQ(st,yr){if(!calOn()||yr%2!==0&&yr!=null)return 1;const r=filRaw(st,yr);return r?qOfM(r.pm):1}
 // The last quarter, relative to the election year (-1 = the fourth quarter of the year before), in which a candidate can still file. The game works in quarters, so a deadline that falls in the primary's own quarter closes with the quarter before it.
-function filQ(st,yr){if(!calOn()||yr!=null&&yr%2!==0)return 0;const r=filRaw(st);if(!r)return 0;return Math.min(r.prior?-1:qOfM(r.fm),priQ(st,yr)-1)}
-function filTxt(st,yr){const r=filRaw(st);if(!calOn()||!r||yr%2!==0)return"the end of March "+yr;const q=filQ(st,yr);if(q===(r.prior?-1:qOfM(r.fm)))return MONN[r.fm-1]+" "+r.fd+", "+(yr-(r.prior?1:0));return"the end of "+["March","June","September"][q]+" "+yr}
-function priTxt(st,yr){const r=filRaw(st);return calOn()&&r&&yr%2===0?MONN[r.pm-1]+" "+r.pd+", "+yr:"Q2 "+yr}
+function filQ(st,yr){if(!calOn()||yr!=null&&yr%2!==0)return 0;const r=filRaw(st,yr);if(!r)return 0;return Math.min(r.prior?-1:qOfM(r.fm),priQ(st,yr)-1)}
+function filTxt(st,yr){const r=filRaw(st,yr);if(!calOn()||!r||yr%2!==0)return"the end of March "+yr;const q=filQ(st,yr);if(q===(r.prior?-1:qOfM(r.fm)))return r.exact?MONN[r.fm-1]+" "+r.fd+", "+(yr-(r.prior?1:0)):"around "+MONN[r.fm-1]+" "+(yr-(r.prior?1:0));return"the end of "+["March","June","September"][q]+" "+yr}
+function priTxt(st,yr){const r=filRaw(st,yr);return calOn()&&r&&yr%2===0?(r.exact?MONN[r.pm-1]+" "+r.pd+", "+yr:"around "+MONN[r.pm-1]+" "+yr):"Q2 "+yr}
 
 // G.cal 1 was written by games created before the South Carolina and South Dakota correction; changing their schedule mid-career would move an election a player already planned around, so they keep it.
 const calLegacy=()=>!!(G&&G.cal===1);
@@ -61,7 +65,16 @@ function nextBallotYr(k){if(!calOn())return null;const y0=NEXTY()+1;return calNe
 const CAL_BA={
  TX:{seat:{sig:500,fee:.75,v:0},ss:{sig:1000,fee:1.25,v:0}},
  NH:{seat:{sig:0,fee:.002,v:0},ss:{sig:0,fee:.01,v:0},ush:{sig:0,fee:.05,v:0},uss:{sig:0,fee:.1,v:0}},
- IL:{seat:{sig:500,fee:0,v:0}},WA:{seat:{sig:580,fee:0,v:0}},
+ IA:{seat:{sig:50,fee:0,v:1},ss:{sig:100,fee:0,v:1},ush:{sig:1726,fee:0,v:1},uss:{sig:3500,fee:0,v:1},gov:{sig:3500,fee:0,v:1}},
+ IL:{seat:{sig:500,fee:0,v:0}},
+ WA:{seat:{sig:0,fee:.725,v:1},ss:{sig:0,fee:.725,v:1},ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1},gov:{sig:0,fee:2.343,v:1}},
+ NE:{seat:{sig:0,fee:.12,v:1},ss:{sig:0,fee:.12,v:1},ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1},gov:{sig:0,fee:1.05,v:1}},
+ OK:{seat:{sig:0,fee:.5,v:1},ss:{sig:0,fee:.75,v:1},ush:{sig:0,fee:1,v:1},uss:{sig:0,fee:2,v:1},gov:{sig:0,fee:2,v:1}},
+ LA:{seat:{sig:0,fee:.6,v:1},ss:{sig:0,fee:.6,v:1},ush:{sig:0,fee:1.5,v:1},uss:{sig:0,fee:3.5,v:1},gov:{sig:0,fee:2.5,v:1}},
+ WI:{seat:{sig:200,fee:0,v:1},ss:{sig:400,fee:0,v:1},ush:{sig:1000,fee:0,v:1},uss:{sig:2000,fee:0,v:1},gov:{sig:2000,fee:0,v:1}},
+ CT:{seat:{sig:230,fee:0,v:1},ss:{sig:975,fee:0,v:1},ush:{sig:2800,fee:0,v:1},uss:{sig:14000,fee:0,v:1},gov:{sig:14000,fee:0,v:1}},
+ NM:{seat:{sig:54,fee:0,v:1},ush:{sig:865,fee:0,v:1},uss:{sig:2430,fee:0,v:1},gov:{sig:2430,fee:0,v:1}},
+ SD:{ush:{sig:1700,fee:0,v:1},uss:{sig:1700,fee:0,v:1},gov:{sig:1700,fee:0,v:1}},
  FL:{seat:{sig:0,fee:1.782,v:1},ush:{sig:0,fee:10.44,v:1},uss:{sig:0,fee:10.44,v:1},gov:{sig:0,fee:8.484,v:1}},
  NC:{ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1}},
  KS:{ush:{sig:0,fee:1.74,v:0},uss:{sig:0,fee:1.74,v:0},gov:{sig:0,fee:2.17,v:0}},
