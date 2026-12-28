@@ -503,7 +503,7 @@ function cpEnergyH() {
   const rows = pj.slice(0, 6).map(j => { const q = (j.st == "permit" ? j.tp + (j.tb || 0) : j.tb), y = Math.max(.5, Math.round(q / 4 * 10) / 10), pp = j.st == "permit" ? Math.round(j.tp / Math.max(1, q) * 100) : 0;
     return `<li><span class="cpe-nm"><i style="background:${ENC[j.src]}"></i>${esc(j.nm)}</span><span class="cpe-track"><b style="width:${Math.round(y / mx * 100)}%"><u style="width:${pp}%"></u></b></span><span class="cpe-y">${nn(y,"year")}</span><small>${f1(j.gw)} GW · ${j.st == "permit" ? (j.lit > 0 ? "in court" : "permitting") : "building"}</small></li>`; }).join("");
   return `<section class="cp cp-energy" aria-label="The grid at a glance"><div><h3>Capacity by source · ${f1(tot)} GW with what is coming</h3><div class="cpe-cap" role="img" aria-label="${esc(have.map(([k, v]) => ENN[k] + " " + f1(v) + " GW").join(", "))}">${seg}</div><div class="cpe-leg">${leg}</div></div>
-  <div><h3>Spare capacity at the summer peak</h3>${gauge}</div>
+  <div class="cpe-gaugebox"><h3>Spare capacity at the summer peak</h3>${gauge}<p class="cpe-verdict"><b>${rm}% spare.</b> ${rm < 15 ? "That is under the 15 to 20 percent planners want." : rm > 20 ? "That is above the 15 to 20 percent planners want." : "That is inside the 15 to 20 percent planners want."}</p></div>
   ${cpValMapH(k => G.S[k].en && G.S[k].en.p, v => f1(v) + "¢", "Retail electricity price by state", "Retail electricity price per kWh.")}
   <div class="cpe-pipe"><h3>${pj.length ? "When new plants come online" : "No plant is being permitted or built"}</h3>${pj.length ? `<ul>${rows}</ul><p class="cpe-note">Gold is time in permitting; blue is construction.</p>` : ""}</div></section>`;
 }
@@ -551,11 +551,14 @@ function cpEconSet(i) {
   ECI = i; const c = document.getElementById("cp-econ-chart"); if (c) c.innerHTML = cpEconChartH(i);
   document.querySelectorAll(".cp-econ .cp-tile").forEach((b, k) => { b.setAttribute("aria-pressed", k == i ? "true" : "false"); b.classList.toggle("on", k == i); });
 }
-// The verdict is a plain reading of the three headline numbers; the thresholds only choose the words.
+// The verdict is arithmetic on the national figures, not a rating: growth is "Growing" or "Shrinking" by its sign, inflation is set against
+// the Federal Reserve's stated 2 percent longer-run goal (federalreserve.gov/faqs/economy_14400.htm, read 2026-12-28), and unemployment
+// against the game's own recent quarters. No other real-world threshold is used. See docs/research/economy-verdict.md.
 function cpEconVerdict(H) {
-  const r = H[H.length - 1], g = r[2], inf = r[3], u = r[4];
-  const word = g < 0 ? "Contracting" : u > 6 ? "Growing, but jobs are scarce" : inf > 4 ? "Growing, but prices are climbing" : g < 1 ? "Barely growing" : "Healthy";
-  return [word, `Real growth ${f1(g)}%, inflation ${f1(inf)}%, unemployment ${f1(u)}%.`];
+  const r = H[H.length - 1], g = r[2], inf = r[3], u = r[4], us = H.map(x => x[4]);
+  const gw = Math.round(g * 10) / 10 < 0 ? "Shrinking" : "Growing", iw = Math.round(inf * 10) / 10 > 2 ? "inflation above the Fed's 2% goal" : "inflation at or under the Fed's 2% goal";
+  const uw = u >= Math.max(...us) - 1e-9 ? `unemployment is the highest in ${us.length} quarters` : u <= Math.min(...us) + 1e-9 ? `unemployment is the lowest in ${us.length} quarters` : "";
+  return [`${gw}, ${iw}`, `Real growth ${f1(g)}%, inflation ${f1(inf)}%, unemployment ${f1(u)}%${uw ? "; " + uw : ""}. National figures.`];
 }
 // Economy: the verdict, four measures to switch between, one large chart, and the state map, from the model's own quarterly history.
 function cpEconH() {
@@ -567,7 +570,7 @@ function cpEconH() {
     return `<button type="button" class="cp-tile cp-t-${tone}${k == ECI ? " on" : ""}" aria-pressed="${k == ECI}" onclick="cpEconSet(${k})"><span class="cp-tl-l">${l}</span><b>${f1(now)}%</b><span class="cp-tl-d">${dir == "flat" ? "Unchanged" : (dir == "up" ? "Up " : "Down ") + f1(Math.abs(d)) + " points"} since last quarter</span></button>`;
   }).join("");
   const vd = cpEconVerdict(H);
-  return `<section class="cp cp-econ" aria-labelledby="cp-econ-t"><header><span class="cp-kick">The economy now</span><h2 id="cp-econ-t">${esc(vd[0])}</h2><p class="cp-verdict-sub">${esc(vd[1])}</p></header><div class="cp-econ-main"><div class="cp-tiles" role="group" aria-label="Choose a measure">${tiles}</div><div id="cp-econ-chart" class="cp-econ-chart">${cpEconChartH(ECI)}</div><small class="cp-foot">Latest ${H.length} quarters. Choose a measure to chart it.</small></div><div class="cp-econ-map">${cpValMapH(k => G.S[k].u, v => f1(v) + "%", "Unemployment by state", "Unemployment rate by state.")}</div></section>`;
+  return `<section class="cp cp-econ" aria-labelledby="cp-econ-t"><header><span class="cp-kick">The U.S. economy now</span><h2 id="cp-econ-t">${esc(vd[0])}</h2><p class="cp-verdict-sub">${esc(vd[1])}</p></header><div class="cp-econ-main"><div class="cp-tiles" role="group" aria-label="Choose a measure">${tiles}</div><div id="cp-econ-chart" class="cp-econ-chart">${cpEconChartH(ECI)}</div><small class="cp-foot">Latest ${H.length} quarters. Choose a measure to chart it.</small></div><div class="cp-econ-map">${cpValMapH(k => G.S[k].u, v => f1(v) + "%", "Unemployment by state", "Unemployment rate by state.")}</div></section>`;
 }
 // Executive: every department on one board: its head, and how well it is performing.
 function cpExecH() {

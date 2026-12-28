@@ -105,4 +105,32 @@ test("Economy: a verdict, four measures that switch one large chart, a large map
     assert.equal(b.on, 1);
   } finally { await browser.close(); }
 });
+test("Economy verdict: sign of growth, the Fed's 2 percent goal, own-history unemployment; labelled national", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    const r = await p.evaluate(() => {
+      const row = (g, i, u) => [0, 0, g, i, u], H = [row(1, 2, 5), row(1, 2, 4), row(1, 2, 6)];
+      return { a: cpEconVerdict([row(1, 2, 5), row(-0.4, 3.1, 4)]), b: cpEconVerdict([row(1, 2, 5), row(0.2, 2.0, 4.5)]), c: cpEconVerdict(H), d: cpEconVerdict([row(1, 2, 5), row(2, 1.5, 4)]) };
+    });
+    assert.match(r.a[0], /^Shrinking, inflation above the Fed's 2% goal$/);
+    assert.match(r.b[0], /^Growing, inflation at or under the Fed's 2% goal$/);
+    assert.match(r.c[1], /unemployment is the highest in 3 quarters/);
+    assert.match(r.d[1], /unemployment is the lowest in 2 quarters/);
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "Economy"; render(); }); await p.waitForTimeout(500);
+    assert.match(await p.evaluate(() => document.querySelector(".cp-econ .cp-kick").textContent), /U\.S\. economy/);
+  } finally { await browser.close(); }
+});
+test("Energy: a big power mix, one spare-capacity gauge with a verdict in words, a large price map", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "Energy"; render(); }); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => { const cap = document.querySelector(".cpe-cap"), g = document.querySelectorAll(".cpe-gauge"), v = document.querySelector("p.cpe-verdict"), m = [...document.querySelectorAll(".cp-energy figure.cp-valmap svg")].map(e => e.getBoundingClientRect().width).sort((a, b) => b - a)[0]; return { ch: cap && cap.getBoundingClientRect().height, cw: cap && cap.getBoundingClientRect().width, gauges: g.length, v: v && v.textContent, mw: m }; });
+    assert.ok(r.ch >= 60 && r.cw >= 500, "power mix is large: " + r.cw + "x" + r.ch);
+    assert.equal(r.gauges, 1);
+    assert.match(r.v || "", /\d+% spare\. That is (under|above|inside) the 15 to 20 percent planners want\./);
+    assert.ok(r.mw >= 380, "price map is large: " + r.mw);
+  } finally { await browser.close(); }
+});
 
