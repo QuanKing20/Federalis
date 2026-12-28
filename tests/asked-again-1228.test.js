@@ -17,8 +17,8 @@ test("eight visits about one bill: every refusal is worded differently from the 
   }
 });
 test("whatever the reason is, no kind says the same thing twice in twenty visits, whether they lean against or toward it", () => {
-  const r = J(game(), `(()=>{const b=mb(),m=M0[0],out=[];for(const k of Object.keys(CHT))for(const key of ["fiscal","sponsor","issue","ideo","beliefs","faction","caucus","word","other"]){m.chr=k;out.push([k,key,Array.from({length:20},(_,i)=>vxStill(m,b,{key},false,i+1,false)),Array.from({length:4},(_,i)=>vxStill(m,b,{key},true,i+1,true))])}return out})()`);
-  assert.equal(r.length, 63); for (const [k, key, no, back] of r) { assert.equal(new Set(no).size, 20, `${k} ${key}`); assert.ok(new Set(back).size === 4, `${k} ${key} leaning`); [...no, ...back].forEach(t => assert.doesNotMatch(t, /%|undefined|—/)); if (k === "keeper") no.forEach(t => assert.doesNotMatch(t, /[a-z]’(s|t|re|ll|ve|d|m)\b/)); }
+  const r = J(game(), `(()=>{const b=mb(),m=M0[0],out=[];for(const k of Object.keys(CHT))for(const key of ["fiscal","split","sponsor","issue","ideo","beliefs","faction","caucus","word","other"]){m.chr=k;out.push([k,key,Array.from({length:20},(_,i)=>vxStill(m,b,{key},false,i+1,false)),Array.from({length:4},(_,i)=>vxStill(m,b,{key},true,i+1,true))])}return out})()`);
+  assert.equal(r.length, 70); for (const [k, key, no, back] of r) { assert.equal(new Set(no).size, 20, `${k} ${key}`); assert.ok(new Set(back).size === 4, `${k} ${key} leaning`); [...no, ...back].forEach(t => assert.doesNotMatch(t, /%|undefined|—/)); if (k === "keeper") no.forEach(t => assert.doesNotMatch(t, /[a-z]’(s|t|re|ll|ve|d|m)\b/)); }
 });
 test("every kind has its own words for being asked again, and a bill they now lean toward is not answered with a no", () => {
   const r = J(game(), `Object.keys(CHT).map(k=>[k,VXSTILL[k].no,VXSTILL[k].back,VXBROKE.ask[k],VXBROKE.give[k]])`), all = r.flatMap(x => x.slice(1).flat());
@@ -44,4 +44,8 @@ test("nobody starts a sentence with a small letter, in any objection or answer, 
     for (const [key, t] of L) { lines++; if (/^group/.test(key)) groups++; assert.doesNotMatch(t, /(^|: )“[a-z]|[.?!] [a-z]/, key + ": " + t); }
   }
   assert.ok(lines > 500 && groups > 20, `${lines} answers, ${groups} about a group`);
+});
+test("somebody who likes half of a mixed bill names the same half each time they are asked again", () => {
+  const r = J(game(), `(()=>{const b=mb("Mixed Act",[{t:"tax",k:"inc",d:-1.5},{t:"tax",k:"sal",d:1.5},{t:"sp",k:"hlt",d:8}]),m=M0.find(x=>V(x,bv(b,b.p))<-.1&&objOf(x,b,b.p).key=="split");if(!m)return null;const want=D(splitWorst(m,b.p),h0()).replace(/[.]+$/,"");return{want,L:Array.from({length:5},()=>{const t=meet(m,b);G.n.q++;return t})}})()`);
+  assert.ok(r, "scenario: a member pulled both ways"); assert.equal(new Set(r.L).size, 5); for (const t of r.L) assert.ok(t.includes(r.want), t);
 });

@@ -133,7 +133,7 @@ function cwDesc(e){const t=CW_TAG.get(e.i)||"",col={k:"dark ",r:"red ",b:"blond 
  return [hair,e.gl?"glasses":"",e.fh?"facial hair":""].filter(Boolean).join(", ").replace(/^./,c=>c.toUpperCase())}
 const cwPid=()=>ngHasPortrait()?NG.app.pid:null;
 function cwTile(m,i,cur){const on=m.find(e=>e.i===cur),e=on||m[0],k=m.length-1;
- return `<button type="button" class="cw-t${on?" on":""}" data-g="pid" data-v="${esc(e.i)}" data-n="${i}" tabindex="${on||(!i&&!cur)?0:-1}" aria-pressed="${!!on}" aria-label="${esc(cwDesc(e)+(k?", "+k+" similar "+(k>1?"faces":"face"):""))}" onclick="ngPid('${esc(e.i)}')">${pfThumb(e,NG.age,160)}${k?`<span class="cw-k" aria-hidden="true">+${k}</span>`:""}</button>`}
+ return `<button type="button" class="cw-t${on?" on":""}" data-g="pid" data-v="${esc(e.i)}" data-n="${i}" tabindex="${on||(!i&&!cur)?0:-1}" aria-pressed="${!!on}" aria-label="${esc(cwDesc(e)+(k?", "+k+" similar "+(k>1?"faces":"face"):""))}" onclick="ngPid('${esc(e.i)}')">${i<20?pfThumb(e,NG.age,160).replace('loading="lazy"','loading="eager"'):pfThumb(e,NG.age,160)}${k?`<span class="cw-k" aria-hidden="true">+${k}</span>`:""}</button>`}
 function pfFilterH(){const f=pffOf(),chip=(k,v,l)=>`<button type="button" class="cw-c${f[k]===v?" on":""}" data-k="cw-${k}${v}" aria-pressed="${f[k]===v}" onclick="pfFilter('${k}',${v})">${l}</button>`;
  return `<div class="cw-f" role="group" aria-label="Narrow the portraits">${chip("g",0,"Feminine")}${chip("g",2,"Masculine")}<i></i>
  <label class="cw-h"><select id="cw-hair" aria-label="Hair" class="${f.h?"on":""}" onchange="pfHair(this.value)"><option value="">Any hair</option>${Object.entries(CW_HAIR).map(([k,l])=>`<option value="${k}"${f.h===k?" selected":""}>${l}</option>`).join("")}</select></label>
@@ -159,12 +159,11 @@ const CW_AGES=[18,25,35,45,55,65,75];
 const cwAgeLab=i=>CW_AGES[i]+(i===6?"+":"–"+(CW_AGES[i+1]-1));
 function cwAge(i){CWV=i===pfBandOf(NG.age)?null:i;pvUp();if(hasDom())document.querySelector('[data-k="cw-age'+i+'"]')?.focus({preventScroll:true})}
 function cwYears(e,b){return `<div class="cw-years" role="group" aria-label="See this face at another age">${CW_AGES.map((a,i)=>`<button type="button" data-k="cw-age${i}" class="${i===b?"on":""}" aria-pressed="${i===b}" aria-label="Age ${cwAgeLab(i)}" onclick="cwAge(${i})">${pfThumb(e,a,64)}<small>${cwAgeLab(i)}</small></button>`).join("")}</div>`}
-// The big portrait beside the wall.
-function cwStage(){const e=cwPid()&&pfIdx().get(NG.app.pid);
- if(!e){const s=(cwLooks()[0]||[PFL[0]])[0];return `<div class="cw-stage cw-empty"><h2>Who will voters see?</h2><p>Pick anyone on the wall. Your face stays with you for the whole career, and it ages as the years pass.</p>
-  <div class="cw-demo" role="img" aria-label="An example: one person at six ages">${[18,30,40,50,60,80].map(a=>`<figure>${pfThumb(s,a,140)}<figcaption>${a}</figcaption></figure>`).join("")}</div><p class="cw-note">Your appearance has no effect on your politics.</p></div>`}
+// The big portrait beside the wall. Until someone is chosen it shows one person growing older, picture by picture (CSS only, still when motion is reduced).
+function cwStage(){const e=cwPid()&&pfIdx().get(NG.app.pid),big=(x,a,alt)=>pfThumb(x,a,640).replace('alt="Portrait option" loading="lazy"',`alt="${alt}" loading="eager"`);
+ if(!e){const s=(cwLooks()[0]||[PFL[0]])[0];return `<div class="cw-stage cw-empty"><div class="cw-big cw-demo" role="img" aria-label="An example: one person from 18 to 75" onclick="ngPid('${esc(s.i)}')">${CW_AGES.map(a=>big(s,a,"")).join("")}</div>
+  <div class="cw-info"><h2>Who will voters see?</h2><p>Pick a face. It stays yours for the whole career, and it grows older with you.</p></div></div>`}
  const b=CWV==null?pfBandOf(NG.age):CWV,fam=(CW_LOOKS.map(r=>r.split(" ").map(x=>x.split(":")[0])).find(r=>r.includes(e.i))||[]).map(i=>pfIdx().get(i)).filter(Boolean),now=CWV==null;
- return `<div class="cw-stage"><div class="cw-big">${pfThumb(e,CW_AGES[b],420).replace('alt="Portrait option" loading="lazy"','alt="Your portrait" loading="eager"')}<span>${now?"At the start, age "+NG.age:"Age "+cwAgeLab(b)}</span></div>
- <p class="cw-d">${esc(cwDesc(e))}</p><h3>Through the years</h3>${cwYears(e,b)}
- ${fam.length>1?`<h3>Similar faces</h3><div class="cw-like" role="group" aria-label="Similar faces">${fam.map(x=>`<button type="button" class="${x.i===e.i?"on":""}" data-k="cw-l${esc(x.i)}" aria-pressed="${x.i===e.i}" aria-label="${esc(cwDesc(x))}" onclick="cwLike('${esc(x.i)}')">${pfThumb(x,CW_AGES[b],72)}</button>`).join("")}</div>`:""}</div>`}
+ return `<div class="cw-stage"><div class="cw-big">${big(e,CW_AGES[b],"Your portrait")}</div><div class="cw-info"><p class="cw-d"><b>${now?"Age "+NG.age+", at the start":"Age "+cwAgeLab(b)}</b> ${esc(cwDesc(e))}</p>${cwYears(e,b)}
+ ${fam.length>1?`<h3>Similar faces</h3><div class="cw-like" role="group" aria-label="Similar faces">${fam.map(x=>`<button type="button" class="${x.i===e.i?"on":""}" data-k="cw-l${esc(x.i)}" aria-pressed="${x.i===e.i}" aria-label="${esc(cwDesc(x))}" onclick="cwLike('${esc(x.i)}')">${pfThumb(x,CW_AGES[b],72)}</button>`).join("")}</div>`:""}</div></div>`}
 function cwLike(i){ngPid(i);if(hasDom())document.querySelector('[data-k="cw-l'+i+'"]')?.focus({preventScroll:true})}

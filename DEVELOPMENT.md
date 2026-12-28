@@ -1,3 +1,9 @@
+## 2026-12-28: the opening, redesigned (everything before the first quarter)
+
+- The title, New career, the six steps of character creation and Load career are redrawn (`desktop-preview/src/prologue.js`, `prologue.css`; reasons and sources in docs/research/opening.md). With a career, the title is that person in their own office; without one it says what the game is and offers four ready-made people (one click to the review, a second to begin). In creation the portrait stands full height beside a painted room, pointing at a face shows it large, and a bar above the buttons says what each choice changes in the game, from the tables `newGame()` reads. The old preview designs A and B are unchanged.
+- Fault fixed: the newer paintings are only in the library while a career that uses them is open, so the first page of a new career (72 of the 269) and the title screen (36 of them) showed a stranger to anyone who had picked one (`pfKnown` in pface.js). Display only.
+- Fault fixed: a community organizer was meant to start with an ally from their first promise, but promises were recorded after the ally was chosen, so it was always the Labor Federation (`citizenStart` in stories.js). New careers only.
+- Known limits: 960×600 (150% on a small laptop) needs scrolling in most steps; the ready-made people are invented and their four starts are not measured for difficulty beyond the seat's lean. Tests: `tests/opening-prologue.test.js`.
 ## Dec 28 THREE PAPERS, THREE FRONT PAGES (`claude/project-thread-uqv9t8`, on graphics a5c585c1)
 
 - New `desktop-preview/src/pressdesk.js`: news judgment for the three papers. `pdDay(q)` shares out a quarter's reports (different leads unless one landmark story leads everywhere; every report is in at least one paper); `pdWrite(x,paper)` gives each paper its own headline and text from the recorded report; `pdPicture` draws a roll call, seats, vote shares, a figure or a state map, else a painted scene, and a face only when the story is about that person (`pdFace`). It replaces the old `pressOf` and `framed` in world.js.
@@ -24,6 +30,11 @@
 - Another panel can use the same forecast and receipt: register `CXP.<prefix>`, draw `chxWrap(...)`, apply with `chxAct(...)` (comments in `choices.js`).
 - Tests: `tests/choices.test.js` (four careers: stated facts all happen, nothing happens unsaid, looking changes nothing), `tests/choices-launcher.test.js` (real launcher).
 
+## Dec 28 DIFFERENT LOOKS FOR THE PEOPLE YOU DEAL WITH (`claude/project-thread-53dljc`)
+- 2026-12-28: `castApart` keeps look-alikes apart among the people the player deals with; five people age in the right order in new careers; long careers get more paintings back within the 15-year rule (docs/research/portrait-casting.md). A letter says how its sender stands with the player in a sentence (`relLine`). Tests: tests/looks-apart-1228.test.js, tests/meetings-and-career-1228.test.js.
+- 2026-12-28: the swing votes on the player's bill have faces when its campaign is opened (`castBill`). A party loyalist quotes the line their party's members really hold and says so when their own view differs (`chStand`); before, a Republican could give his own view on wages as "our side's line". Votes were never affected. Tests: tests/looks-apart-1228.test.js, tests/party-words-1228.test.js.
+- Open: from about year 14 some new acquaintances have no painting; the 15-year rule and 269 paintings do not allow more.
+
 ## Dec 28 PAINTINGS FOR EVERYONE THE PLAYER DEALS WITH, LATE IN A CAREER (`claude/project-thread-53dljc`)
 - 2026-12-28: women's paintings could run out after about 11 years because the reserve counted all paintings together. Men's and women's are now counted apart, and strangers on the front page stop using them earlier (docs/research/portrait-casting.md, rule 1). Tests: tests/casting.test.js, two more careers in tests/casting-careers.test.js.
 
@@ -31,7 +42,7 @@
 
 - 2026-12-28: after the review of PR 1097. Somebody the player has met is no longer called a stranger (`relMet`); a chair blocking the same bill every quarter leaves one line in a career; retirement rates and party balance measured over 240 careers and written into docs/research/npc-electoral-calibration.md; `tests/exec-decision-echo` gives its one temperament to voters who have since retired as well.
 - 2026-12-28: review notes on the voices. A refusal keeps its reason and is worded differently at each visit (`vxStill`), a broken promise returns when a new promise is on the table (`vxMoment`), a visit about a dead bill says what became of it (`billGone`), and about three in ten confided illnesses end badly (`cnFails`, SEER figure). Research: npc-character.md, "Asked again" and "In confidence".
-- 2026-12-28: measured what each kind of politician does, not only says (table and three gaps in docs/research/npc-character.md). Party loyalty now shows in roll calls on other politicians' bills (`ptyLine`, "party line" term in `V()`); party totals stay inside Congress's 81% to 99%. People who keep their word no longer trade favors (`gaveWord`), dealmakers are asked first, and each kind leaves office for a reason of its own (`mdLeave`, `m.out.why`). Tests: tests/party-line-1228.test.js.
+- 2026-12-28: measured what each kind of politician does, not only says (table and three gaps in docs/research/npc-character.md). Party loyalty now shows in roll calls on other politicians' bills (`ptyLine`, "party line" term in `V()`); party totals stay inside Congress's 81% to 99%. People who keep their word no longer trade favors (`gaveWord`), dealmakers are asked first, and each kind leaves office for a reason of its own (`mdLeave`, `m.out.why`). Tests: tests/party-words-1228.test.js.
 
 ## Dec 28 READING EVERYTHING PEOPLE SAY (`claude/project-thread-53dljc`)
 

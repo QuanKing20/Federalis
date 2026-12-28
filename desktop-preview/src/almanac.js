@@ -164,7 +164,7 @@ function stTick(){const gv=(G.sx&&G.sx.gv)||{},q=G.n.q;if(q%8==7)alElecState();
 const ALCH={ctax:["a coalition of utilities and manufacturers","the carbon charge exceeds the legislature’s taxing authority"],erps:["power producers","the standard burdens interstate commerce"],estd:["coal operators","closing plants without compensation is a taking"],erate:["the utility","a rate freeze is confiscatory"],rentcap:["landlords’ associations","the cap is a taking"],mw:["business associations","the wage floor oversteps"],sent:["a civil-liberties group","the sentencing rule violates due process"],mand:["a civil-liberties group","mandatory sentences violate due process"],divert:["prosecutors","diversion intrudes on prosecutors’ discretion"],decrim:["a prosecutors’ association","the law conflicts with federal drug law"],tax:["a taxpayers’ league","the tax is not uniform"],eenv:["power producers","the rules exceed the agency’s authority"]};
 function alChallenge(st,s){const L=alActive(st).filter(e=>e.lid&&e.r!="statement"&&!e.ch&&G.n.q-e.q>=2);if(!L.length)return false;
  const e=L[Math.floor(rnd()*L.length)],law=s.laws.find(l=>l.id==e.lid);if(!law||law.st=="repealed")return false;
- const it=law.items.find(i=>ALCH[i.p.t]&&CLB[i.p.t]);if(!it||rnd()>.5)return false;const w=CLB[it.p.t][1],court=s.lean>0?"D":"R",against=e.par&&e.par!=court,pr=cl(w*(against?.9:.35)+.04,.03,.55),struck=rnd()<pr;e.ch={q:G.n.q,r:struck?"struck":"upheld",by:ALCH[it.p.t][0]};
+ const it=law.items.find(i=>ALCH[i.p.t]&&CLB[i.p.t]&&ctSuit(i.p,"S"));if(!it||rnd()>.5)return false;const w=CLB[it.p.t][1],court=s.lean>0?"D":"R",against=e.par&&e.par!=court,pr=cl(w*(against?.9:.35)+.04,.03,.55),struck=rnd()<pr;e.ch={q:G.n.q,r:struck?"struck":"upheld",by:ALCH[it.p.t][0]};
  if(struck){repealLaw(s,e.lid);e.st="struck";e.rq=G.n.q}
  alog("state",`${sn(st)}: ${ALCH[it.p.t][0]} sue over the ${e.t}, arguing ${ALCH[it.p.t][1]}. The state’s courts ${struck?"strike it down":"uphold it"}.`,{w:struck?2:1,st});return true}
 // NPC politicians live with their own laws. Each quarter the conditions of every state are recorded (G.gb, sixteen quarters); six quarters after a governor signs a binding law the state's change in
@@ -294,7 +294,7 @@ function ctxLines(m,b,bb){const out=[],q=G.n.q,told=[];
  // the weightiest thing between you that they have not already told you. A story comes round again after four years, not at every meeting.
  {const best=told.sort((a,c)=>c.w-a.w).slice(0,5).map(x=>x.e).find(e=>!vxTold(m,e.t));if(best){vxTell(m,best.t);out.push(chMemLine(m,best,m.mt||0))}}
  const pv=bx(bb).pv,p=posOf(m),s=salOf(m);let ai=-1,sc=0;for(let a=0;a<POLN;a++){const c=Math.abs(pv[a])*s[a]*(.4+Math.abs(p[a])/2);if(c>sc){sc=c;ai=a}}
- if(ai>=0&&sc>.55&&Math.abs(p[ai])>=.8&&!vxTold(m,"on"+ai+(Math.sign(p[ai])*pv[ai]>0?"+":"-"))){const side=Math.sign(p[ai])*pv[ai]>0;vxTell(m,"on"+ai+(side?"+":"-"));out.push(side?chStand(m,POL[ai][1].toLowerCase(),stLab(ai,p[ai]).toLowerCase(),true):chStand(m,POL[ai][1].toLowerCase(),stLab(ai,p[ai]).toLowerCase(),false))}
+ if(ai>=0&&sc>.55&&Math.abs(p[ai])>=.8&&!vxTold(m,"on"+ai+(Math.sign(p[ai])*pv[ai]>0?"+":"-"))){const side=Math.sign(p[ai])*pv[ai]>0;vxTell(m,"on"+ai+(side?"+":"-"));out.push(side?chStand(m,POL[ai][1].toLowerCase(),stLab(ai,p[ai]).toLowerCase(),true,ai):chStand(m,POL[ai][1].toLowerCase(),stLab(ai,p[ai]).toLowerCase(),false,ai))}
  return out.slice(0,2)}
 
 // ---- Your record: votes, bills, laws and what they did, promises, relationships and the milestones of your career (the other half of the History tab)

@@ -3190,6 +3190,15 @@ html body .shell .mp .mp-lead .pd-body .press-why{display:flow-root}
 @media(max-width:839px){
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="News"] .hero-folio{display:none!important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Justice"] .cpj-s b{font-size:1.55rem!important;white-space:nowrap}
+/* a decision's deadline, choices and slots stay three separate figures; election night's faces shrink so both shares stay inside the panel */
+html body .shell main.view[data-screen="Stories"] .sx-decision-status{display:flex;flex-wrap:wrap;gap:8px 24px;margin:8px 0}
+html body .shell main.view[data-screen="Stories"] .sx-decision-status>span{display:flex;flex-direction:column;gap:2px}
+.night.nv-a .nva-stage .nva-st .nva-face{width:104px !important;height:104px !important}
+.night.nv-a .nva-stage .nva-st-row{gap:14px}
+.night.nv-a .nva-stage .nva-st{gap:14px}
+.night.nv-a .nva-stage .nva-st-pct{font-size:2.7rem}
+.night.nv-a .nva-actions{margin-bottom:14px}
+html body .shell #main-content#main-content[data-screen="History"] .history-report>.subnav{transform:translateY(10px)}
 }
 /* Two-row header (under 1100 pixels wide): messages open under it, never over Campaign funds; the count on Office sits on the icon instead of being cut by the rail */
 @media(max-width:1099px){
@@ -3267,7 +3276,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"] .rk-crew .rk-staff .g{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))!important}
 @media(max-width:1250px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"] .rkv-a .rk-board{grid-template-columns:minmax(0,1fr)}html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"] .rkv-a .rk-board>:is(.rk-moves,.rk-crew){grid-column:1;grid-row:auto}}
 /* In a narrow window the History tabs take their own line instead of sitting on the title */
-@media(max-width:1000px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"] .history-report>.subnav{margin:8px 0 10px!important}}
+@media(max-width:1000px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"] .history-report>.subnav{margin:8px 0 10px!important;transform:none!important}}
 /* Reading comfort (found with a design checker, Dec 28): no single word alone on a last line, no paragraph wider than about 80 characters, no body text under 12 pixels, room between lines and around the chamber's figures */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content :is(p,li,dd,small){text-wrap:pretty}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content :is(h2,h3,h4){text-wrap:balance}

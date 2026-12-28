@@ -2,7 +2,7 @@
 const { test: nodeTest } = require("node:test"); const assert = require("node:assert/strict"), path = require("path");
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
 let chromium; try { ({ chromium } = require("playwright")); } catch (e) { chromium = null; }
-nodeTest("launcher: in a narrow window the year report covers the page, Continue is on screen, and every page keeps its design", { skip: chromium ? false : "playwright is not installed", timeout: 120000 }, async () => {
+nodeTest("launcher: in a narrow window the year report covers the page, Continue is on screen, and every page keeps its design; story figures and election night stay in their places", { skip: chromium ? false : "playwright is not installed", timeout: 120000 }, async () => {
   const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30889, desktop: true }); await game.listen();
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
   try {
@@ -21,6 +21,17 @@ nodeTest("launcher: in a narrow window the year report covers the page, Continue
       assert.deepEqual({ pos: v.pos, left: v.left, wide: Math.round(v.wide), on: v.on }, { pos: "fixed", left: 0, wide: 0, on: true }, `${w}x${h}`); assert.ok(v.main > .8, `${w}: the page behind keeps its width ${v.main}`);
     }
     await p.locator("#qr-ok").click(); assert.equal(await p.evaluate(() => !!document.querySelector(".qr-back")), false);
+    await p.evaluate(() => { tab = "History"; render(); }); await p.waitForTimeout(200);
+    const hist = await p.evaluate(() => { const h = document.querySelector(".history-report h2, .history-report h1"), r = h.getBoundingClientRect(), c = document.createElement("canvas").getContext("2d"), st = getComputedStyle(h); c.font = st.font; const m = c.measureText(h.textContent), base = r.bottom - (r.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 - m.fontBoundingBoxDescent, b = document.querySelector(".history-report>.subnav button").getBoundingClientRect(), mast = document.querySelector(".history-report>.subnav").previousElementSibling.getBoundingClientRect(); return { title: h.textContent, gap: Math.round(b.top - base), foot: Math.round(mast.bottom - b.bottom) }; });
+    assert.equal(hist.title, "Personal political record"); assert.ok(hist.gap >= 2 && hist.foot >= 0, "the buttons stand below the title's letters, inside the heading: " + JSON.stringify(hist));
+    await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(200);
+    const row = await p.evaluate(() => { const a = [...document.querySelectorAll("#main-content .sx-decision-status")].find(e => e.offsetHeight); return a ? [...a.children].map(e => { const b = e.getBoundingClientRect(), s = e.querySelector("small").getBoundingClientRect(), v = e.querySelector("strong").getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, under: v.top >= s.bottom - 2 }; }) : null; });
+    assert.ok(row && row.length === 3, "a decision with its deadline, choices and slots is on the page"); assert.ok(row.every(r => r.under), "each figure sits under its name");
+    for (let i = 1; i < 3; i++) assert.ok(row[i].top > row[i - 1].top + 10 || row[i].left - row[i - 1].right >= 12, "the figures stand apart: " + JSON.stringify(row));
+    await p.evaluate(() => { tab = "History"; G.run = "seat"; for (let i = 0; i < 9 && !(G.en && !G.en.seen && G.en.fr && G.en.fr.length); i++) { G.inbox = []; tick(1); } G.mm = []; render(); }); await p.waitForSelector(".night .nva-st-pct"); await p.waitForTimeout(400);
+    const night = await p.evaluate(() => { const box = document.querySelector(".night .nva-stage").getBoundingClientRect(), desk = document.querySelector(".night .nva-desk").getBoundingClientRect(), right = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; }; return { shares: [...document.querySelectorAll(".night .nva-st-pct")].map(e => Math.round(box.right - right(e))), foot: Math.round(desk.bottom - document.querySelector(".night .nva-actions").getBoundingClientRect().bottom) }; });
+    assert.equal(night.shares.length, 2); assert.ok(night.shares.every(x => x >= 8), "both shares stay inside the panel: " + JSON.stringify(night)); assert.ok(night.foot >= 6, "the buttons stand clear of the panel's edge: " + JSON.stringify(night));
+    await p.evaluate(() => { G.en.seen = 1; render(); });
     // a message opens under the two-row header, the Office count is not cut by the rail, and people without a painting take the same room as the rest
     await p.setViewportSize({ width: 1038, height: 993 });
     const n = await p.evaluate(() => { for (let i = 0; i < 8; i++) { tick(1); if (G.en) G.en.seen = 1; } G.mm = []; QREP = null; tab = "Office"; msg = "Loaded autosave."; render(); const r = s => document.querySelector(s).getBoundingClientRect(), rail = r(".rail"), nb = r(".rail .nb"), t = r(".toast"); return { toast: t.top >= r("header.top").bottom, badge: nb.width > 12 && nb.right <= rail.right && nb.left >= rail.left && getComputedStyle(document.querySelector(".rail .nb")).position, kick: (() => { const k = document.querySelector(".dk-read>.dk-kick").textContent.split(" · ")[0]; return [...document.querySelectorAll(".dk-read small")].filter(e => e.textContent.split(" · ")[0] === k).length; })() }; });

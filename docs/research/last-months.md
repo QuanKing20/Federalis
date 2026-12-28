@@ -23,3 +23,10 @@ The player's own retiring seat, same districts and the same function: 10 or more
 
 ### Running for another office
 A player whose seat is on the ballot while they run for a different office leaves the seat the same way as one who retires: it is an open-seat race (`ltOpen` no longer requires sitting out, only that the player is not seeking the seat). Checked in `tests/last-term.test.js` (lopsided Democratic and Republican districts go to the party the district leans to). Simplification: the player's departing endorsement applies only when the player named a successor in the last-months card.
+
+## The transition briefing (2026-12-28)
+Every President or governor who leaves at an election gets one card once the results are in: retired, term-limited, beaten in the primary, beaten in November, or elected to another office. It names the person who now holds the office and counts what is handed on (departments, vacancies, orders in force, bills waiting, open cases). Giving the briefing is remembered by the successor. Before this it hung on the nominee of the player's own primary, so only a primary loser ever saw it.
+- Source, opened 2026-12-28: https://en.wikipedia.org/wiki/United_States_presidential_transition. The transition formally starts when an apparent winner is declared and runs until inauguration day, so the card comes after the election and is for the winner, not for a nominee.
+- A term-limited officeholder is now told which rule keeps them from running, not that they failed to file.
+- Simplifications: the 72 to 78 days of a transition are one quarter and one decision, because the game moves by quarters; governors get the same card. Someone convicted and removed from office gets no card, because they leave the same day.
+- Nominations, rules and budget papers of the lost office leave the desk on election night; before, a former President could still be asked to answer them for one quarter. A lawsuit over a measure stays until the court takes it up, as before.
