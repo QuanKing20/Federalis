@@ -41,3 +41,16 @@ for (const [w, h] of [[1440, 900], [1280, 720]]) test("launcher Chamber meeting 
     assert.ok(r.w >= 700 && r.h < 1400, JSON.stringify(r)); assert.ok(r.br <= r.right + 1 && r.bl >= 0, "button inside the room " + JSON.stringify(r));
   });
 });
+test("launcher: layout pickers are not on the page, Stories counts and Chamber columns sit on glass", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const vis = async (t, sel) => { await p.evaluate(t => { tab = t; render(); }, t); await p.waitForTimeout(600); return p.evaluate(sel => { const e = document.querySelector(sel); return e ? getComputedStyle(e).display : "missing"; }, sel); };
+    assert.equal(await vis("Office", ".dk-switch"), "none"); assert.equal(await vis("Elections", ".rk-switch"), "none");
+    await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(600);
+    const c = await p.evaluate(() => { const e = document.querySelector(".ch67-counts"); return e ? getComputedStyle(e).backgroundColor : "missing"; });
+    assert.notEqual(c, "missing", "Stories counts exist"); assert.notEqual(c, "rgba(0, 0, 0, 0)", "counts have a glass background " + c);
+    await p.evaluate(() => { tab = "Legislature"; render(); }); await p.waitForTimeout(600);
+    const g = await p.evaluate(() => [...document.querySelectorAll(".ch70-col > .lgx-biz, .ch70-col > .lgx-own, .ch70-col > section")].map(e => getComputedStyle(e).backgroundImage));
+    assert.ok(g.length >= 2 && g.every(x => /gradient/.test(x)), "Chamber columns have glass " + JSON.stringify(g));
+  });
+});

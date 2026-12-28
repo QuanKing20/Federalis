@@ -2259,3 +2259,12 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) b{color:#4a3510 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) button{background:#2b2416 !important;color:#f6ecd4 !important;border:1px solid #2b2416 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) button:nth-of-type(n+2){background:#fff9ea !important;color:#2b2416 !important;border-color:#8a7650 !important}
+
+/* Layout comparison pickers live in Settings, not on the page */
+html[data-graphics-sprint="1"] body .shell main.view .dk-switch,html[data-graphics-sprint="1"] body .shell main.view .rk-switch,html[data-graphics-sprint="1"] body .shell main.view .xg-switch{display:none !important}
+/* Flagged Stories and Chamber layouts: text over paintings sits on glass */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-counts{display:inline-flex;gap:14px;flex-wrap:wrap;background:#0a1119ec !important;border:1px solid #f0d28a33;border-radius:8px;padding:6px 12px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-counts *{color:#f2ead7 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] :is(.ch70-col,.cir-floor-main,.cir-floor-side) > :is(.lgx-panel,section,.lgx-own,.lgx-biz,.lgx-sign){background:linear-gradient(#0b121bee,#0b121bd6) !important;border:1px solid #f0d28a30 !important;border-radius:10px !important;padding:14px 16px !important;box-shadow:0 10px 26px #0006}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-card .stamp{background:#10161c !important;padding:2px 8px;border-radius:3px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] tr.cpr-held small{color:#c9d3df !important}
