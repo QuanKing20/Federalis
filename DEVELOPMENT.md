@@ -1,3 +1,7 @@
+## 2026-12-28: old enough to run, without surprises in old careers
+
+- The state minimum ages (`LEGAGE`, `GOVAGE`) apply to the player in new careers. A career begun before them (`G.cal` below 3) keeps the earlier 21 and 25 wherever the law asks for more (`plMin` in campaign.js), so nobody is barred from a race that was open the day before. The office card states the law and says so.
+
 ## 2026-12-28: posters on every page, and plain words for a veto
 
 - Every main page, meetings, signing sheets, election night and the quarter report were looked at at 1706x919 with the campaign posters on. Four things clashed and were fixed: members without a face now have a pale initials card in the poster colors (`castPlate` carries `data-pp`; the paintings setting keeps the dark card), two people at odds share a story picture half and half, coin-size faces zoom to the face, and names on People no longer touch the faces.

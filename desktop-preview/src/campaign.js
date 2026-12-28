@@ -227,8 +227,11 @@ function eligPerm(k){const me=G.me;if(tooYoung(k))return false;
  if(k=="gov"&&govLife(G.home)&&((me.gn||0)>=2||(G.off==1&&(me.tm||1)>=govCap(G.home))))return true;
  return false}
 // Someone already in the office is old enough for it: a career begun before the state ages were corrected is not put out of its own seat.
-const tooYoung=k=>plAge()<MINAGE[k]&&{seat:0,gov:1,pres:2,ss:3,ush:4,uss:5}[k]!==G.off;
-function eligP(k){const me=G.me;if(tooYoung(k))return`you must be ${MINAGE[k]} to run for ${kn(k)}`;
+// The player's own minimum. A career begun before the state ages were corrected (G.cal below 3) keeps the game's earlier age wherever the law asks for more, so nobody is barred mid-career
+// from a race that was open to them the day before; where the law asks for less, the law counts at once.
+const AGEOLD={seat:21,ss:25},plMin=k=>typeof G!=="undefined"&&G&&G.me&&!(G.cal>=3)&&AGEOLD[k]?Math.min(AGEOLD[k],MINAGE[k]):MINAGE[k];
+const tooYoung=k=>plAge()<plMin(k)&&{seat:0,gov:1,pres:2,ss:3,ush:4,uss:5}[k]!==G.off;
+function eligP(k){const me=G.me;if(tooYoung(k))return`you must be ${plMin(k)} to run for ${kn(k)}`;
  {const own=tlKey(k),T=own?tlState(own):null;
   if(T&&T.bar)return`${sn(G.home)} limits ${T.both?"state legislators":own=="SH"&&G.home!="NE"?"state representatives":"state senators"} to ${T.lim} years in office${T.both?`${T.life?"":" in a row"}, counting both chambers together`:T.life?" in a lifetime":G.home=="MT"?" in any sixteen years":" in a row"}, and ${T.yrs<T.lim-.01?`another ${tlLen(G.home,own)==2?"two":"four"}-year term would take you past that`:tlOffs(own).includes(G.off)?T.now>=T.lim-.01?"you have already served that long":"you will have served that long when this term ends":T.free?`you have served that long. You may run for the seat again in ${T.free}`:"you have served that long"}`}
  if(k=="pres"&&presTerms(me)>=2)return"the Twenty-Second Amendment bars a third presidential term";
