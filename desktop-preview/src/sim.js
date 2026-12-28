@@ -26,7 +26,7 @@ function govMeaning(yr){if(yr%4!==0||!G.prs||!G.ld.USH||!G.ld.USS)return;const P
  else news(prev&&prev!==reg?"Divided government returns":"Divided government continues",`${nm(P)} hold the White House but ${opp} control ${side}. Bills need votes from the other party, more of them end in a veto, and a Senate the President’s party does not control can refuse nominees. ${mine?"Your party holds the White House, so voters will judge it on what Washington manages to do.":`Your party controls ${side} and can block what the President sends.`}`)}
 function elect(yr){driftDist();const maj0=Object.fromEntries(CHALL.map(ch=>[ch,G.ld[ch]&&G.ld[ch].maj])),chair0=Object.fromEntries(CHALL.map(ch=>[ch,(G.cm[ch]||[]).filter(c=>c.chair==G.me.id).map(c=>c.nm)]));const h=G.S[G.home],n=G.n,me=G.me,mood=.6*h.mood+.4*n.mood,out=[],held=G.off,up0=seatUp(held,yr),C0=G.camp&&G.camp.yr==yr&&!G.camp.dead?G.camp:null,ran=C0?C0.k:G.run=="none"||sitOut(yr)?"none":"seat";
  const R=campElection(yr,out,mood);
- if(ran!="seat"&&G.off==held&&held!=1&&held!=2&&held>=0&&up0){G.off=-1;if(typeof milestone=="function")milestone("left"+G.n.q,ran=="none"?"Left office at the end of your term":"Out of office");out.push([ran=="none"?"You leave office":"You are out of office",ran=="none"?"You did not seek re-election, so your term ended and a successor was chosen. You can run again at the next election.":"Your seat was on the ballot while you ran for another office, so you no longer hold it."])}
+ if(ran!="seat"&&G.off==held&&held!=1&&held!=2&&held>=0&&up0){G.off=-1;if(typeof fundsClose=="function"&&(G.cash||0)>0)fundsClose({st:G.home,yr,id:"ret"+yr},held==4?"ush":held==5?"uss":"seat",false);if(typeof milestone=="function")milestone("left"+G.n.q,ran=="none"?"Left office at the end of your term":"Out of office");out.push([ran=="none"?"You leave office":"You are out of office",ran=="none"?"You did not seek re-election, so your term ended and a successor was chosen. You can run again at the next election.":"Your seat was on the ballot while you ran for another office, so you no longer hold it."])}
  // A sitting officeholder keeps a default re-election run; anyone who ends the election out of office (a defeated
  // incumbent or a challenger who lost) has no campaign for the next cycle until they declare again.
  G.run=G.off>=0?"seat":"none";if(G.me.nr&&G.me.nr.yr<=yr)delete G.me.nr;if(G.me.gr)G.me.gr.sig=0;G.me.pet={};G.me.fld={};G.E=out;IX=null;syncSeat();prunePool();officeStaffing();/* the office budget and staff end with the seat, not a quarter later; a new officeholder starts with the office's first quarter of budget, not $0 until the next quarter */
@@ -47,6 +47,7 @@ const ngDom=()=>({st:$("st").value,pt:$("pt").value,sd:$("sd").value,se:$("se").
 function newGame(c){SVWARN=0;SVFAIL="";c=c&&c.st?c:ngDom();const st=c.st,pt=c.pt;R=+c.sd||(Date.now()%99991);dfReset();
  const S={};RAW.split(",").forEach(a=>{const s=mk(a);S[s.id]=s});const h=S[st],N=SIZES[st][0];
  G={S,home:st,n:{q:0,gap:0,inf:2.5,r:3.8,u:4,h:5,tb:6.6,aw:65,mood:0,pp:"R",rec:0},leg:[],rl:1,off:0,yrs:0,cap:4,bud:8,stf:0,fl:0,met:{},cash:0,news:[],laws:[],floor:[],bid:1,lid:1,run:"seat",P:null,E:null,cal:2,lsn:1};settleStart();G.pws=Math.abs(R|0)%1000003; // poll sampling noise is keyed to this career (the random state at its start), not only to state, name and quarter
+ cashInit();
  // districts: the state is a mix of places; the player gets a real one (safe, competitive or uphill for their party), chosen on the setup screen
  const LW=legReal(st,"H",N),PF0=distBuild(h.lean,N,st),PF=LW?legShift(PF0,LW.D):PF0,sg=pt=="D"?1:-1,tgt=({safe:20,up:-10}[c.se])||0;let bi=0,bd=1e9;PF.forEach((x,i)=>{const d=Math.abs(x.dl*sg-tgt)+rnd()*3;if(d<bd){bd=d;bi=i}});const pp=PF.splice(bi,1)[0];
  G.leg.push({id:0,P:1,nm:esc(String(c.nm||"You").trim().slice(0,30)||"You"),p:pt,ideo:Number.isFinite(+c.ix)?+c.ix/100:0,amb:.7,loy:.5+(c.loy||0),int:.6,rsk:.5+(c.rsk||0),yrs:0,cash:0,rel:0,mem:[],cat:"edu",dl:pp.dl,sc:0,ar:pp.ar,dst:{...pp,no:1+Math.floor(rnd()*N)}});
@@ -113,7 +114,7 @@ function relinkNominees(){const P=G.pool||{};for(const n of (G.ex&&G.ex.nom)||[]
  if(n.nm&&Array.isArray(n.cands)&&n.pick!=null&&n.cands[n.pick]&&n.cands[n.pick].id===n.nm.id)n.cands[n.pick]=n.nm}}
 function loadText(t){const oG=G,oR=R,oIX=IX,oDR=DR,back=m=>{G=oG;R=oR;IX=oIX;DR=oDR;msg=m;return false};DR=null;
  try{const x=parseSave(t);if(!x||typeof x!="object")throw 0;const m=migrate(x);if(m.err)return back(m.err);if(!saveCore(m.G))return back("That save is damaged; your current game is untouched.");
-  G=m.G;R=m.R;IX=null;if(!G.inst)initInst();if(!G.of)initOffice();campInit();exInit();ctInit();if(!G.sx)sxInit();
+  G=m.G;R=m.R;IX=null;cashInit();if(!G.inst)initInst();if(!G.of)initOffice();campInit();exInit();ctInit();if(!G.sx)sxInit();
   if(!saveOk(G)||!Number.isFinite(R))throw 0;relinkMe();relinkSeatCareer();relinkNominees();dateCareer(true);refreshDist(1);vOf();dt();appr();openI();MN.on=0;dfReset();SVWARN=0;SVFAIL="";return true}catch(e){return back("That save could not be read; your current game is untouched.")}}
 // Long careers outgrow the browser's ~5 MB localStorage quota (a 35-year save is about 6 MB of JSON), so slots are stored
 // packed (src/pack.js) and read back transparently. Reads accept plain JSON too, so saves written before packing still load.
@@ -262,7 +263,7 @@ function nq(k){
  if(QREP&&QREP.g===G)setTimeout(()=>{const b=document.getElementById("qr-ok");if(b)b.focus({preventScroll:true})},60);
 }
 function stress(){const live=G,r0=R,dr0=DR;let lo=99,hi=0,rc=0,pp,n,h;
- try{G=JSON.parse(JSON.stringify(live));IX=null;relinkMe();pp=[G.n.pp];
+ try{G=JSON.parse(JSON.stringify(live));cashInit();IX=null;relinkMe();pp=[G.n.pp];
   for(let i=0;i<120;i++){const o=G.n.rec;tick(1);lo=Math.min(lo,G.n.u);hi=Math.max(hi,G.n.u);if(!o&&G.n.rec)rc++;if(G.n.pp!=pp[pp.length-1])pp.push(G.n.pp)}
   n=G.n;h=G.S[G.home];STX=`30 years from this save (your game is untouched): national unemployment ${f1(lo)} to ${f1(hi)}%, ${rc} recessions, inflation ends at ${f1(n.inf)}%, ${G.home} population ${f2(h.pop)}M, presidents ${pp.join(" then ")}.`}
  finally{G=live;R=r0;DR=dr0;IX=null}render()}
