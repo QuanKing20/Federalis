@@ -44,4 +44,8 @@ ok("a debate won without preparation does not claim preparation showed",()=>{
  const u=J("debateNote(1.2,G.me,G.me,true,true,'poverty and welfare',2).body");assert.match(u,/your preparation \(2 sessions\)/)});
 ok("the quarter report never says nothing needed you while decisions wait",()=>{
  const h=run("(()=>{const r=qrBuild(qrSnap(),1,7,[],'');QREP=r;ST.qr='full';return qrepH()})()");assert.ok(!/nothing needed you/.test(h)&&/7<\/b> decisions/.test(h),h.slice(0,300))});
+ok("the report groups leaders backing the sitting member and still reports a lost primary",()=>{
+ assert.ok(fixture(1,"OH","D")||fixture(2,"GA","R")||fixture(3,"OH","D"),"fixture");
+ const t=run("(()=>{const C=G.camp,q=G.n.q;C.log.unshift({q,t:'Ann Roe (U.S. House Speaker) endorses Silas Sutter, the sitting member'},{q,t:'Bo Lee (Senior colleague) endorses Silas Sutter, the sitting member'},{q,t:'Cy Fox (Senior colleague) endorses Silas Sutter, the sitting member'},{q,t:'you lose the Democratic primary to Silas Sutter'});C.out='primary';return qrCamp({q:q-1})})()");
+ assert.match(t,/3 party leaders back Silas Sutter, the sitting member: \w+ \w+ \([^)]+\) and \w+ \w+ \([^)]+\) and 1 more/);assert.match(t,/You lose the Democratic primary to Silas Sutter/);assert.equal((t.match(/Silas Sutter/g)||[]).length,2,t)});
 console.log(n+" checks passed");
