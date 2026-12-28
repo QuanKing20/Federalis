@@ -47,7 +47,7 @@ function wpStep(s){const d=s.d,f=frInit(),da=G.n.q-d.dq;if(d.wp===4||d.dq==null)
  if(da>=1){fxOneOff(d.c*.3);f.rd=cl(f.rd-1.2*d.sev,5,100)}
  if(!PLPRES()&&d.wp===1&&da>=1&&!d.seek){d.seek=1;if(wpVote(d.sev).ok)sxLog(s,wpAuthorize(s)); // a President asks only when the count is there (1991 and 2002 asked and won; Syria 2013 asked and backed away)
   else{d.wpd=1;sxLog(s,"The President continues on constitutional authority and files the required report.")}}
- if((d.wp===1||d.wp===3)&&da>=2){const opp=wpOpp(),k=d.wp===3?1.8:1;pub("foreign",-(.5+1*opp)*k,"The deployment has outlasted the War Powers Resolution's 60 days without authorization");
+ if((d.wp===1||d.wp===3)&&da>=2){const opp=wpOpp(),k=(d.wp===3?1.8:1)*(d.cons?.6:1);pub("foreign",-(.5+1*opp)*k,"The deployment has outlasted the War Powers Resolution's 60 days without authorization");
   // Funding limits must never undo an existing deeper deficit-deal cut.
   if(opp>0&&G.F)G.F.dfx=Math.min(G.F.dfx,Math.max(.6,G.F.dfx*(1-.012*opp*k)));
   if(!d.ovs){d.ovs=1;news("Lawmakers say the deployment has outrun the War Powers clock",`The 60 days have passed without an authorization. ${opp>0?"Opposition leaders in Congress threaten funding limits.":"Members of both parties ask for a vote."}`);sxLog(s,"Oversight begins: the clock has run without authorization.")}}}
@@ -64,7 +64,7 @@ STY.frc={title:s=>s.d.t,gap:8,
   if(!s.d.res&&!PLPRES()&&age>=2){const o=f.rd>=20&&(f.rd>=55||frH(f,3,G.n.q)<.35)?"deploy":"talks";sxLog(s,frFx(s,o))}
   if(!s.d.res&&PLPRES()&&age>=3){sxLog(s,frFx(s,"none"))}
   if(s.d.res=="deploy")wpStep(s);
-  if(s.d.res&&age>=4)sxEnd(s,f.tn<40?"Tension eased.":"The standoff continues but has stopped escalating.")},
+  if(s.d.res&&age>=4&&(s.d.truth==null||s.d.rev||!PLPRES()))sxEnd(s,f.tn<40?"Tension eased.":"The standoff continues but has stopped escalating.")},
  ask(s){const d=s.d;if(PLPRES()&&d.res==="deploy"&&!d.wpd&&(d.wp===1||d.wp===3)&&G.n.q>d.dq){const f=frInit(),ref=d.wp===3,opts=[];
   if(!ref)opts.push({id:"auth",l:"Ask Congress to authorize the deployment (1 slot)",lock:sxLock(G.cap>=1,"your schedule is full")});
   opts.push({id:"own",l:ref?"Continue without authorization":"Continue on your own constitutional authority"});opts.push({id:"recall",l:"Withdraw the forces"});
