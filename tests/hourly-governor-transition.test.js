@@ -6,7 +6,7 @@ const make=new Function(source+"\n"+ages+"\nlet events=[];\nfunction who(id){ret
 const old=x=>x.state.pool[50000],inc=x=>x.state.pool[x.state.sx.gv.VA];
 const has=(x,re)=>x.events.some(e=>re.test(e[1]));
 test("resigned governor cannot initiate a new attack in the replacement quarter",()=>{
- const x=make.trial(3);assert.equal(old(x).fs,undefined);assert.equal(has(x,/breaks with the White House/),false);assert.equal(inc(x).id,50001);assert.equal(old(x).out.how,"resigned");
+ const x=make.trial(3);assert.equal(old(x).fs,undefined);assert.equal(x.state.sx.gfq,undefined);assert.equal(x.state.sx.gft,undefined);assert.equal(has(x,/attacks the President|breaks with the White House|blames Washington|warns the White House|raising prices|asks Washington to ease|says federal debt/),false);assert.equal(inc(x).id,50001);assert.equal(old(x).out.how,"resigned");
 });
 test("resigned governor cannot acquire a fresh gubernatorial ethics investigation",()=>{
  const x=make.trial(177);assert.equal(old(x).sc,undefined);assert.equal(has(x,/Ethics investigation opened|Investigation opened/),false);assert.equal(inc(x).now,"Governor of VA");
@@ -18,7 +18,7 @@ test("legacy calendar resignation obeys the same officeholder gate",()=>{
  const x=make.trial(177,{cal:0});assert.equal(old(x).sc,undefined);assert.equal(inc(x).id,50001);
 });
 test("a sitting governor may still criticize the White House",()=>{
- const x=make.trial(4,{vac:false});assert.equal(old(x).fs,12);assert.equal(has(x,/breaks with the White House/),true);assert.equal(inc(x).id,50000);
+ const x=make.trial(4,{vac:false});assert.equal(old(x).fs,12);assert.equal(x.state.sx.gfq,12);assert.equal(x.state.sx.gfi,"tariffs");assert.equal(x.state.sx.gft,"Gov. Old of VA attacks the President’s tariffs");assert.ok(x.events.some(([kind,t])=>kind==="news"&&t===x.state.sx.gft));assert.equal(inc(x).id,50000);
 });
 test("a sitting governor may still face an ethics investigation",()=>{
  const x=make.trial(175,{vac:false});assert.equal(old(x).sc,1);assert.equal(has(x,/Ethics investigation opened/),true);assert.equal(inc(x).id,50000);

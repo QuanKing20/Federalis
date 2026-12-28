@@ -204,3 +204,14 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#777](https://github.com/QuanKing20/Republic/pull/777) | Losing a race becomes a moment (defeat card) | `tests/office-moment.test.js` |
 | [#780](https://github.com/QuanKing20/Republic/pull/780) | Data pass 2: real unemployment, minimum wage and primary runoffs | `tests/clemency.test.js`, `tests/governor-age.test.js`, `tests/court-selection.test.js`, `tests/emergency-duration.test.js`, `tests/law-baseline.test.js`, `tests/deal-chair.test.js`, `tests/relief-fund.test.js`, `tests/primary-runoff.test.js`, `tests/standing-staff.test.js`, `tests/stall-warning.test.js` |
 | [#796](https://github.com/QuanKing20/Republic/pull/796) | Line-item veto desk for player governors, with override | `tests/line-item-veto.test.js` |
+| [#1024](https://github.com/QuanKing20/Republic/pull/1024) | Fix dead buttons after a loss and in stalled-bill warnings | `tests/lost-seat-letters.test.js` |
+| [#1025](https://github.com/QuanKing20/Republic/pull/1025) | Vary and space out governor attack headlines | `tests/governor-headlines.test.js` |
+| [#819](https://github.com/QuanKing20/Republic/pull/819) | Chamber: who decides your next bill, as likelihoods | `tests/chair-outlook.test.js` |
+| [#831](https://github.com/QuanKing20/Republic/pull/831) | Justice, Nation and Press get their own centerpieces | `tests/centerpiece4-1225.test.js` |
+| [#843](https://github.com/QuanKing20/Republic/pull/843) | Faces and maps where they tell the player something (Laws, Press, Office, Economy, Energy) | `tests/faces2-1225.test.js` |
+| [#880](https://github.com/QuanKing20/Republic/pull/880) | Poll Watch • show the gap to the strongest rival and reject inconsistent ballot trends | `tests/desktop-poll-standing.test.js` |
+| [#891](https://github.com/QuanKing20/Republic/pull/891) | Energy • reconcile source shares and handle zero generation on the actual CH76 grid | `tests/desktop-generation-display.test.js` |
+| [#923](https://github.com/QuanKing20/Republic/pull/923) | Desktop • fix term-limit bypass, restore 50-state Justice and correct tied indicators | `tests/desktop-tenure-reports.test.js` |
+| [#966](https://github.com/QuanKing20/Republic/pull/966) | Faster first bills for pressed, widely backed majority-party bills | `tests/first-bill-pace.test.js` |
+| [#974](https://github.com/QuanKing20/Republic/pull/974) | Test budget formatting semantics, not the old implementation | `tests/grammar-helpers.test.js` |
+| [#982](https://github.com/QuanKing20/Republic/pull/982) | Model New Jersey's initial judicial term and reappointment | `tests/nj-court-reappointment.test.js` |
