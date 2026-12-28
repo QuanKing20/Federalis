@@ -44,6 +44,8 @@
     if (anchor) anchor.after(board); else root.prepend(board);
     // A live meeting is the main event: it takes the full width above the board, never a 300 px column.
     if (P.meet) board.before(P.meet);
+    // So is a bill you are working on: its people, count and offers need the page's width. The seating plan and the rest follow below it.
+    if (P.own && P.own.querySelector(".lgx-bill-card.focused")) { P.own.classList.add("ch70-work"); board.before(P.own); }
     // below the board: committees, then leaders/caucus/record, then routine business; unrecognised content stays after them
     board.after(...[P.comm, low, P.rout].filter(Boolean));
     // wrappers emptied by the move are hidden (kept in the DOM so nothing is dropped)
