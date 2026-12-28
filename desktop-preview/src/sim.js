@@ -72,6 +72,7 @@ function saveCore(g){return!!(g&&typeof g=="object"&&g.S&&g.home&&g.S[g.home]&&g
 // JSON.parse makes "__proto__" an ordinary own key, which every `for (id in map)` loop then treats as a person, a state or a bill. A game never writes one, so a file that has one is hostile or damaged: the key is dropped (values that merely contain the word are kept).
 const parseSave=t=>JSON.parse(t,/__proto__|\\u[0-9a-f]{4}/i.test(t)?(k,v)=>k==="__proto__"?undefined:v:undefined);
 // Version 11 predates the optional co-sponsorship ledger. Validate before replacing a live career.
+// The kind of a debt is only a label. Any plain word is accepted: until 2026-12-28 only "cosponsor" was, and a career in which the player owed a favor for a vote could not be opened again.
 function validObligations(g){
  const id=x=>Number.isSafeInteger(x)&&x>0;
  if(g.obId!==undefined&&(!Number.isSafeInteger(g.obId)||g.obId<0||g.obId===Number.MAX_SAFE_INTEGER))return false;
@@ -80,7 +81,7 @@ function validObligations(g){
  const ids=new Set(),open=new Set();
  for(const o of g.ob){
   if(!plainObj(o)||!id(o.id)||!(o.id<=g.obId)||ids.has(o.id)||!id(o.cr)||!(o.db===0||id(o.db))||o.db===o.cr||!id(o.bill))return false;
-  if(!["open","lapsed","kept","broken"].includes(o.st)||o.kind!=="cosponsor"||!Number.isSafeInteger(o.q)||o.q<0||o.q>g.n.q)return false;
+  if(!["open","lapsed","kept","broken"].includes(o.st)||typeof o.kind!=="string"||!/^[a-z]{2,24}$/.test(o.kind)||!Number.isSafeInteger(o.q)||o.q<0||o.q>g.n.q)return false;
   for(const q of [o.called,o.end])if(q!==undefined&&(!Number.isSafeInteger(q)||q<o.q||q>g.n.q))return false;
   ids.add(o.id);
   if(o.st==="open"){const pair=o.cr+"/"+o.db;if(open.has(pair))return false;open.add(pair)}

@@ -127,10 +127,10 @@ function govRises(g,to="the presidency"){const span=gvVacant();const l=ltOf(),n=
  news(`${n.nm} becomes governor of ${sn(G.home)}`,`${you?"You leave":`Governor ${g.nm} (${g.p}) leaves`} the governor’s office for ${to}. ${n.nm} (${n.p}), the ${was?T+(n.p!==g.p?", elected separately and of the other party,":""):"new appointee"}, takes over and ${span}.`,undefined,n);
  alog("exec",`${n.nm} becomes governor of ${sn(G.home)} as ${g.nm} leaves for ${to}.`,{w:3,ids:[n.id,...(you?[]:[g.id])],st:G.home})}
 function setExec(k,w,why){const old=k=="gov"?G.gov:G.prs,now=k=="gov"?"Governor":"President";if(k=="gov"&&w&&!w.P&&G.prs&&w!==G.gov&&(G.prs===w||G.prs.id===w.id)&&w.id)w=mkExec("Governor",w.p,h0().lean);/* the President cannot also be governor: the party fields someone else */
- if(old===w){if(!w.P){w.tm=(w.tm||1)+1;if(k=="pres")w.pt=(w.pt||0)+1;if(k=="gov")w.gn=(w.gn||0)+1;chron(w,`Re-elected ${now.toLowerCase()}`)}return}
+ if(old===w){if(!w.P){w.tm=(w.tm||1)+1;if(k=="pres")w.pt=presTerms(w)+1;if(k=="gov")w.gn=(w.gn||0)+1;chron(w,`Re-elected ${now.toLowerCase()}`)}return}
  if(k=="gov"&&old)gzMark(old);
  if(old&&!old.P){retire(old,w&&why?why:"defeated",`${now==="Governor"?"Governor":"President"} until ${Y0()}`)}
- if(w&&!w.P){w.tm=1;if(k=="pres")w.pt=(w.pt||0)+1;if(k=="gov")w.gn=(w.gn||0)+1;enthrone(w,now);chron(w,`Became ${now.toLowerCase()}`)}
+ if(w&&!w.P){w.tm=1;if(k=="pres")w.pt=presTerms(w)+1;if(k=="gov")w.gn=(w.gn||0)+1;enthrone(w,now);chron(w,`Became ${now.toLowerCase()}`)}
  alExec(k,w,old);if(k=="gov")G.gov=w;else{G.prs=w;if(w&&w!==old)vpMake(w,old&&old.P)}if(k=="pres"&&w&&G.gov===w)govRises(w);IX=null;
  // A player installed in an executive office answers to the state or the nation from that moment, exactly as a win at the
  // polls does (career.js applyContest). Without this a caller that sets G.off and then installs the player left a
@@ -162,7 +162,7 @@ const GVNL=new Set(["CT","ID","IL","IA","MA","MN","NH","NY","TX","UT","VT","WA",
  // has this person already used up the governorship in this state? A sitting governor is barred at the consecutive cap; in a lifetime-limit state anyone who has won twice is barred for good.
  govBar=(m,st)=>{const n=govCap(st);if(n>=99)return false;if(m.now=="Governor"&&(m.tm||1)>=n)return true;if(govLife(st)&&(m.gn||0)>=2)return true;return false};
 function eligible(m,k,hd){if(!m)return false;if(m.P||m===G.me)return !eligP(k);if(m.jlv)return false;/* judges and justices do not run for office: a sitting justice cannot also hold a legislative or executive seat */const age=ageOf(m);if(age<MINAGE[k])return false;if(m.out&&m.out.how=="died"||(age>COMEBACK_AGE&&!m.now&&!chOf(m)))return false;
- if(k=="pres"){if((m.pt||0)>=2||(m===G.prs&&(m.tm||1)>=2))return false}
+ if(k=="pres"){if(presTerms(m)>=2||(m===G.prs&&(m.tm||1)>=2))return false}
  if(k=="gov"){if(m===G.prs)return false;if(m===G.gov&&(m.tm||1)>=govCap(G.home))return false;if(m.now=="Governor"&&m!==G.gov)return false;if(/^Governor of /.test(m.now||""))return false;/* the sitting governor of another state cannot also run for this one */if(govLife(G.home)&&(m.gn||0)>=2)return false;if(govGapLeft(m,G.home))return false}
  return true}
 const yNow=()=>Y0()+(G.n.q%4)/4;
@@ -170,14 +170,14 @@ const yNow=()=>Y0()+(G.n.q%4)/4;
 function eligPerm(k){const me=G.me;if(plAge()<MINAGE[k])return false;
  const own=k=="seat"&&G.off==0?"SH":k=="ss"&&G.off==3?"SS":"",lim=own?tlimOf(G.home,own):0;
  if(lim&&((me.hy||{})[G.off]||0)+Math.max(0,NEXTY()+.85-yNow())>=lim-.01)return true;
- if(k=="pres"&&((me.pt||0)>=2||(G.off==2&&(me.tm||1)>=2)))return true;
+ if(k=="pres"&&(presTerms(me)>=2||(G.off==2&&(me.tm||1)>=2)))return true;
  if(k=="gov"&&govLife(G.home)&&((me.gn||0)>=2||(G.off==1&&(me.tm||1)>=govCap(G.home))))return true;
  return false}
 function eligP(k){const me=G.me;if(plAge()<MINAGE[k])return`you must be ${MINAGE[k]} to run for ${kn(k)}`;
  {const own=k=="seat"&&G.off==0?"SH":k=="ss"&&G.off==3?"SS":"",lim=own?tlimOf(G.home,own):0;
   // years served at the election, not today: the election comes before the end of the current term
   if(lim&&((me.hy||{})[G.off]||0)+Math.max(0,NEXTY()+.85-yNow())>=lim-.01)return`${G.home} limits state ${own=="SH"?"representatives":"senators"} to ${lim} years in office, and you will have served that long by the election`}
- if(k=="pres"&&(me.pt||0)>=2)return"the Twenty-Second Amendment bars a third presidential term";
+ if(k=="pres"&&presTerms(me)>=2)return"the Twenty-Second Amendment bars a third presidential term";
  if(k=="pres"&&G.off==2&&(me.tm||1)>=2)return"you have served two terms as President";
  if(k=="gov"&&G.off==1&&(me.tm||1)>=govCap(G.home))return govCap(G.home)==1?"Virginia does not let a governor succeed themself":`your state limits governors to ${govLife(G.home)?"two terms":"two consecutive terms"}`;
  if(k=="gov"&&govLife(G.home)&&(me.gn||0)>=2)return"your state limits governors to two terms in a lifetime";

@@ -2776,3 +2776,50 @@ html body .shell main.view select{padding-right:34px}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip{flex-wrap:nowrap !important;min-width:0 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps{flex:1 1 0 !important;width:auto !important;min-width:0 !important;max-width:112px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps *{min-width:0;overflow-wrap:anywhere}
+
+/* Energy: the control-room painting is framed on its wall screens and operators, not on the ceiling lights */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"][data-screen][data-screen]{background-size:auto 160% !important;background-position:50% 74% !important}
+
+/* History: the first and last markers carry your portrait at that age; the events between are medals */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen] .cpr-face.cpr-badge{width:38px;height:38px;display:grid;place-items:center;background:#111b26;margin-bottom:4px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen] .cpr-face.cpr-badge i{font-style:normal;font-weight:700;font-size:1.05rem;line-height:1;color:#d9b25f}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen] .cpr-w .cpr-face.cpr-badge i{color:#8fd6a8}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen] .cpr-l .cpr-face.cpr-badge i{color:#ff9d93}
+
+/* History: the story is the headline, markers hang on their own line down to the approval line, the page fits one screen */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen][data-screen] section.cp-record > header h2{font:600 2rem/1.15 Georgia,serif !important;margin:2px 0 4px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen][data-screen] section.cp-record > header .cpr-sub{margin:0 0 6px;color:#c9d4de;font-size:.92rem}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen][data-screen] section.cp-record{background:#0a111a99 !important;padding:12px 18px 8px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen][data-screen] .cpr-plot{--ph:130px;margin-top:4px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen][data-screen] .cpr-mk{--top:0px;left:var(--x) !important;display:flex;flex-direction:column;height:calc(var(--band) + var(--ph) * var(--yf) - var(--top));top:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen][data-screen] .cpr-mk.cpr-r1{--top:118px;top:118px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen][data-screen] .cpr-mk .cpr-ln{flex:1 1 auto;width:0;min-height:0;margin:3px auto 0;border-left:1px solid #f0d28acc}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen][data-screen] .cpr-mk.cpr-first{transform:none !important;margin-left:-32px;width:200px;text-align:left}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen][data-screen] .cpr-mk.cpr-first .cpr-face{margin-left:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen][data-screen] .cpr-mk.cpr-first .cpr-ln{margin-left:31px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen][data-screen] .cpr-mk.cpr-last{transform:none !important;margin-left:-168px;width:200px;text-align:right}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen][data-screen] .cpr-mk.cpr-last .cpr-face{margin-right:0;margin-left:auto}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen][data-screen] .cpr-mk.cpr-last .cpr-ln{margin-right:31px;margin-left:auto}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen][data-screen] i.cpr-pt::before{display:none !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen]{background-image:linear-gradient(180deg,#080d1400 0,#080d1426 40%,#080d1488 100%),var(--office-bg,none) !important}
+html body .shell main.view > .c[role="alert"]:not(#sb-status){display:flex;align-items:center;gap:12px;padding:6px 14px !important;margin:6px 12px !important;font-size:.9rem}
+html body .shell main.view[data-screen="History"] .cpr-mk{text-shadow:0 1px 3px #000,0 0 10px #000c}
+
+/* Energy: one stacked bar says where the electricity comes from */
+html body .shell main.view[data-screen="Energy"] .ch76-stack{margin:12px 0 10px}
+html body .shell main.view[data-screen="Energy"] .ch76-sbar{display:flex;height:46px;border-radius:10px;overflow:hidden;border:1px solid #ffffff30;box-shadow:0 4px 16px #0008}
+html body .shell main.view[data-screen="Energy"] .ch76-seg{display:flex;align-items:center;justify-content:center;min-width:2px;overflow:hidden;white-space:nowrap}
+html body .shell main.view[data-screen="Energy"] .ch76-seg b{font:700 .85rem system-ui,sans-serif;color:#10161d;padding:0 6px}
+html body .shell main.view[data-screen="Energy"] .ch76-stack small{display:block;margin-top:6px;color:#c9d4de;font-size:.82rem}
+/* Stories: story text in short paragraphs with a readable line length */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .decision-body{max-width:74ch;line-height:1.55;margin:0 0 8px !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .decision-body:first-of-type{font-size:1.04rem;color:#fff}
+/* A short window keeps the first choice clear of the quarter bar, in the layout index.html shows without the launcher too. */
+@media(max-height:760px){html[data-graphics-sprint="1"]:not([data-ch94]) body .shell main.view[data-screen="Stories"] .dec .sx-decision-status{margin:0 0 4px !important}html[data-graphics-sprint="1"]:not([data-ch94]) body .shell main.view[data-screen="Stories"] .story-columns .dec{padding-top:10px !important}}
+/* Stories: a page title the size of the other pages' titles, the deadline said once, choices in two even columns */
+@media (min-width:1100px){
+html body .shell #main-content#main-content[data-screen="Stories"] > header.scene h2{font:400 2.4rem/1.1 "Republic Serif",Georgia,serif !important;letter-spacing:0 !important;color:#fff3d6}
+html body .shell #main-content#main-content[data-screen="Stories"] .ch67-card .dec .opts{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px !important}
+html body .shell #main-content#main-content[data-screen="Stories"] .ch67-card .dec .opts > button{width:100% !important;max-width:none !important;margin:0 !important;text-align:left !important;justify-content:flex-start !important;white-space:normal !important}
+}
+html body .shell #main-content#main-content[data-screen="Stories"] .ch67-card .dec .decision-heading small{display:none}

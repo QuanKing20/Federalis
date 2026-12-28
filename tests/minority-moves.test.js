@@ -253,3 +253,16 @@ test("a hearing that is already set or held is not for sale", () => {
     assert.deepEqual([r.cap, r.gone, r.again, r.hfv], [2, 0, 0, true], f);
   }
 });
+
+test("a career that owes any of these debts saves and opens again, with the debt and the bill as they were", () => {
+  for (const [sub, act, kind] of [["mccarry", "mc0", "dealer"], ["mccarry", "mc0", "keeper"], ["mccarry", "mc0", "crusader"], ["mccarry", "mc0", "fighter"], ["mccarry", "mc0", "climber"], ["mccarry", "mc0", "homebody"], ["mccarry", "mc0", "loyalist"],
+    ["mhear", "mhyes", "dealer"], ["mhear", "mhyes", "keeper"], ["mhear", "mhyes", "climber"], ["mfold", "mfyes", ""]]) for (const trade of kind == "dealer" ? [0, 1] : [1]) {
+    const g = sub == "mfold" ? hostSetup() : setup();
+    g.run(`(()=>{const b=G.bills.find(x=>x.id==G.mnT),c=who(cmte(b.ch,b.cm).chair);c.rel=20;${sub == "mhear" ? `c.chr="${kind}";b.mcq=1;b.mfo=1` : sub == "mccarry" ? "b.mhq=1;b.mfo=1" : "b.mhq=1;b.mcq=1"};${trade ? "" : "tradeFor=()=>null;"}})()`);
+    assert.ok(tickTo(g, `G.inbox.some(i=>i.sub=="${sub}"&&i.st=="open")`), sub + " " + kind + " is offered");
+    const r = J(g, `(()=>{const it=G.inbox.find(i=>i.sub=="${sub}"&&i.st=="open"),id=it.bill;G.cap=3;${sub == "mccarry" ? `const m=who(it.cands[0]);m.chr="${kind}";m.cat=m.cat==null?0:m.cat;` : ""}
+      const t=${sub == "mccarry" ? "mcAct" : sub == "mhear" ? "mhAct" : "mfAct"}(it,"${act}");const see=()=>JSON.stringify([G.ob||[],G.dl||[],G.bills.map(b=>[b.id,b.st,b.mc,b.mcc,b.hfv,b.mhc,b.cred,b.cos])]);
+      const a=see(),s=saveText();const other=G.seed;newGame({st:"CA",pt:"R",sd:99,nm:"Other",start:"office",age:50});const err=loadText(s);return{t,err:err===undefined?null:err,msg:typeof msg=="string"?msg:"",same:see()===a,st:G.home}})()`);
+    assert.equal(r.st, "OH", `${sub} ${kind}: the career did not open: ` + JSON.stringify(r)); assert.equal(r.same, true, `${sub} ${kind}: debts and bills survive`);
+  }
+});

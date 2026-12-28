@@ -27,3 +27,7 @@ html body .cp-ag-f .cpf:has(.pf-plate){width:100%!important;height:100%!importan
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body header.scene .people-strip .ps .pf-plate{width:96px!important;height:96px!important;border-radius:50%!important;border:3px solid var(--pc)!important;flex:none}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body header.scene .people-strip .ps .pf-plate :is(u,i,s,.pf-state){display:none!important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body header.scene .people-strip .ps .pf-plate b{top:50%!important;font-size:38cqw!important}
+/* The profile side panel lays the picture beside the name (flex, not the People grid): the plate takes the same 128px as a painting there. */
+html body .drawer[aria-label="Profile"] .profile-portrait:has(>.pf-plate){width:auto;flex:none}
+html body .drawer[aria-label="Profile"] .profile-portrait>.pf-plate{width:128px!important}
+html body .profile-portrait>.pf-plate :is(#_,.pf-state){width:76%!important;height:46%!important}
