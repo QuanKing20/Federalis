@@ -54,3 +54,10 @@ test("launcher: layout pickers are not on the page, Stories counts and Chamber c
     assert.ok(g.length >= 2 && g.every(x => /gradient/.test(x)), "Chamber columns have glass " + JSON.stringify(g));
   });
 });
+test("launcher Elections: campaign headquarters hero with portrait, name recognition and funds", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Elections"; render(); }); await p.waitForTimeout(700);
+    const r = await p.evaluate(() => { const h = document.querySelector(".el-hero"), f = h && h.querySelector(".elh-face"); return { has: !!h, face: f && f.getBoundingClientRect().width, top: h && h.getBoundingClientRect().top, figs: h ? [...h.querySelectorAll(".elh-fig small")].map(x => x.textContent) : [], nid: h && /\d+%/.test(h.textContent) }; });
+    assert.ok(r.has && r.face >= 140 && r.top < 200, JSON.stringify(r)); assert.ok(r.figs.includes("name recognition") && r.figs.includes("campaign funds"), JSON.stringify(r.figs)); assert.ok(r.nid);
+  });
+});
