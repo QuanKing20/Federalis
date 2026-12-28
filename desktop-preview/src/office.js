@@ -160,7 +160,7 @@ function rivalLapse(){const open=new Set((G.sx&&sxOpen?sxOpen():[]).filter(s=>s.
   if(G.n.q-m.rvq>=8&&relOf(m)>-20){m.rv=0;delete m.rvq;chron(m,"The campaign rivalry with the player faded")}}}
 // ---- substantive amendments: each one edits real provisions (never just "scale the whole bill")
 const sc1=(p,f)=>scaleP([p],f)[0];
-function amendOpts(b,P){const s=h0(),o=[],name=p=>D(p,s).replace(/^./,c=>c.toUpperCase()),T=["program","credit","grant","housing","sp","exempt"];
+function amendOpts(b,P){const s=h0(),o=[],name=p=>D(p,s,b.lvl=="F").replace(/^./,c=>c.toUpperCase()),T=["program","credit","grant","housing","sp","exempt"];
  P.forEach((p,i)=>{const t=p.t,c=stat(s,[p]),dn=name(p);
   if(c>0||t=="rentcap"||t=="mw"){for(const f of[.75,.5])o.push({id:`sc${i}:${f}`,kind:"scale",i,l:`Reduce #${i+1} to ${f*100}% of its size`,d:`“${dn}” is cut to ${f*100}% of its size.`,fn:Q=>Q.map((q,j)=>j==i?sc1(q,f):q)})}
   if((t=="program"||t=="credit"||t=="exempt")&&(!p.cap||p.cap>30000)&&c>0)o.push({id:`mt${i}`,kind:"means",i,l:`Means-test #${i+1} (households under $40,000)`,d:`Eligibility for “${dn}” is limited to households earning under $40,000.`,fn:Q=>Q.map((q,j)=>j==i?{...q,cap:40000}:q)});
