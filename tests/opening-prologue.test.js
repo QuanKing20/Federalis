@@ -50,12 +50,12 @@ nodeTest("the player keeps their own painting while the newer sets are out of th
   const m = J(run, "metaOf()"), full = run("pfFile(G.me)"); assert.match(full, /^c102_25/);
   run("G=null;PFL=PFL.filter(e=>!/^c102_/.test(e.i))");
   assert.equal(run("pfIdx().has('c102_25')"), false);
-  assert.ok(run(`metaPort(${JSON.stringify(m)},640)`).includes(full + ".webp"), "the title and the save list show the chosen face");
+  assert.ok(run(`metaPort(${JSON.stringify(m)},640)`).includes("assets/posters/" + full + ".svg"), "the title and the save list show the chosen face");
   assert.equal(run("pfPick({id:9,P:0,p:'D'})&&!/^c102_/.test(pfPick({id:9,P:0,p:'D'}).i)"), true, "nobody else can be given a face that is not in the library");
 });
 nodeTest("on every page of the wizard a chosen painting is the same painting, for all of them and at every age", () => {
   const run = wiz();
-  assert.deepEqual(J(run, "(()=>{const bad=[];for(const e of PFL)for(const a of [20,30,40,50,60,70]){NG.age=a;ngPid(e.i);const f=e.i+pfBand(a,e)+'.webp';if(!cwStage().includes(f)||!prPersonH().includes(f)||!pfImg(ngMe(),100,'').includes(f))bad.push(f)}return bad})()"), []);
+  assert.deepEqual(J(run, "(()=>{const bad=[];for(const e of PFL)for(const a of [20,30,40,50,60,70]){NG.age=a;ngPid(e.i);const f=e.i+pfBand(a,e)+'.svg#N';if(!cwStage().includes(f)||!prPersonH().includes(f)||!pfImg(ngMe(),100,'').includes(f))bad.push(f)}return bad})()"), []);
 });
 nodeTest("looking at the opening changes nothing: no seeded random draw, no change to an open career", () => {
   const run = wiz(); run("ngPid('pilot3001');NG.nm='Dana Reyes';wzBegin();var before=JSON.stringify(G)");

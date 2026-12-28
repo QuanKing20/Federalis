@@ -199,7 +199,7 @@ test("when the library runs low the paper prints without a photograph and the fa
 });
 test("men's and women's paintings are counted apart, so one running out stops only the photographs that would use it", () => {
   const run = game(2, 2);
-  const r = J(run, `(()=>{const q=G.n.q,free=g=>PFL.filter(e=>e.g===g&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i]),M=members("USH").filter(x=>!x.P&&G.cast.f[x.id]==null),w=M.find(x=>lookOf(x).g===0),n=M.find(x=>lookOf(x).g===2);
+  const r = J(run, `(()=>{const q=G.n.q,free=g=>PFL.filter(e=>e.g===g&&!PF_OUT.has(e.i)&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i]),M=members("USH").filter(x=>!x.P&&G.cast.f[x.id]==null),w=M.find(x=>lookOf(x).g===0),n=M.find(x=>lookOf(x).g===2);
    const before=[castFree(0,999)===free(0).length,castFree(2,999)===free(2).length];for(const e of free(0).slice(20))G.cast.rel[e.i]=[q,0,60,-1];
    return{before,left:castFree(0,999),woman:castPrints(w.id),man:castPrints(n.id),total:castAvail()>=CAST.PRESS}})()`);
   assert.deepEqual(r, { before: [true, true], left: 20, woman: false, man: true, total: true });

@@ -1,0 +1,8 @@
+/* Campaign-poster portraits (posters.js). The colors are in the files; the small light corrections older sheets make to single paintings must not touch them. */
+img.pt.pf[data-pp]{filter:none!important}
+/* Somebody who has died is shown without color, as the painted portraits are. */
+html body .ch67-face.dead img.pt.pf[data-pp]{filter:grayscale(1) brightness(.75)!important}
+html body .op #stp .cw-f button:disabled{opacity:.35;cursor:not-allowed}
+/* The opening: readable line lengths, and no single word left alone on a last line. */
+html body .op #stp .ng-tide{max-width:60ch}
+html body .op :is(p,dd){text-wrap:pretty}
