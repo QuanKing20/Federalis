@@ -61,6 +61,8 @@ function fedNet(b){
  const h=natView(h0()),pop=h.pop,F=G.F,states=Object.values(G.S);
  let t=0,df=F?.dfx||1;
  if(!(pop>0))return 0;
+ // Track bounded grant changes locally, matching apF without mutating the live budget.
+ const grants=new Map(), taxRates=new Map();
  for(const p of b.p){
   if(p.t==="defense"){
    // Match nationalBounded activation: prior fiscal agreements can lie outside legislative bounds.
@@ -68,12 +70,30 @@ function fedNet(b){
    if(F&&Number.isFinite(F.gdp))t+=FSH.def*F.gdp*(next-df)*(1-.6*(F.cons||0))*1000/pop;
    df=next;continue;
   }
+  if(p.t==="sp"){
+   for(const s of states){
+    const base=s.fg0?.[p.k],rate=s.fg?.[p.k];
+    if(!Number.isFinite(base)||!Number.isFinite(rate))continue;
+    let rates=grants.get(s);if(!rates){rates=new Map();grants.set(s,rates)}
+    const before=rates.get(p.k)??rate,next=cl(before+(p.d||0),.5*base,1.7*base);
+    // Match the wage index and consolidation applied to grants in fedOut.
+    const wage=s.w0>0&&Number.isFinite(s.w)?s.w/s.w0:1;
+    t+=s.pop/pop*(next-before)*wage*(1-.5*Math.max(0,F?.cons||0));rates.set(p.k,next);
+   }
+   continue;
+  }
   if(p.t==="tax"){
    const k=FTK[p.k];
    // fedRev collects inc, pay, corp and exc; no separate property-tax receipt.
    if(["inc","corp","exc"].includes(k)){
-    for(const s of states){
-     const rate=s.ftx?.[k],v=Number.isFinite(rate)?cl(rate+p.d,0,60)-rate:0;
+    // Later provisions start from the rate left by earlier ones, including any cap.
+    if(!taxRates.has(k))taxRates.set(k,states.map(s=>s.ftx?.[k]));
+    const rates=taxRates.get(k);
+    for(let i=0;i<states.length;i++){
+     const s=states[i],rate=rates[i];
+     if(!Number.isFinite(rate))continue;
+     const next=cl(rate+p.d,0,60),v=next-rate;
+     rates[i]=next;
      t-=s.pop/pop*v/100*y(s)*FB[k]*(k==="corp"?s.inv:1);
     }
    }
