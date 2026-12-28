@@ -23,6 +23,11 @@ for (const [st, kinds] of [["GA", ["seat", "ss", "ush", "uss", "gov"]], ["MS", [
     assert.ok(c.g[0].includes("54.2%") && c.g[0].includes("45.8%"), at); }
 });
 
+test("the reason that decided your race is printed whichever reason comes first", () => {
+  start("GA"); const words = JSON.parse(run("JSON.stringify(Object.values(RW_WORD))"));
+  for (const w of words) for (const end of ["carried the campaign, while local factors pulled the other way.", "cost you the race, even with local factors on your side."]) { const s = run(`pdThird(${JSON.stringify("Georgia requires a majority. " + w[0].toUpperCase() + w.slice(1) + " and incumbency " + end)})`); assert.match(s, /carried the campaign|cost Dana Whitfield the race/, w); assert.doesNotMatch(s, /\b[Yy]ou(?:r)?\b/, s); }
+});
+
 test("a primary runoff, won or lost, gives both shares in every paper and a different sentence in each", () => {
   start("GA");
   for (const [h, b, w, l] of [["Dana Whitfield wins the Democratic runoff", "Dana Whitfield wins a runoff over Lee Moss for the Governor nomination, 54.2% to 45.8%.", "Dana Whitfield", "Lee Moss"], ["Lee Moss defeats Dana Whitfield in the Democratic runoff", "Lee Moss wins the nomination for Governor in a runoff with 54.2%; you finish with 45.8%. Your record weighed against you.", "Lee Moss", "Dana Whitfield"]]) {
