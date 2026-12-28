@@ -182,7 +182,8 @@ function advBrief(k=1){const v=[],a=[],g=[],o=[],st=[],ln=[],yr=k>1;
   else if(yr&&(it.k=="sto"||it.k=="sx"))st.push(it);else if(yr&&it.k=="con")ln.push(it);
   else if(yr&&((it.pri||0)>=4||it.k=="sign"||it.k=="hear"||it.k=="obj"))o.push(it)}
  // A single quarter stops only for what the player would notice: a vote, a person who asked, a group. A year also names story decisions and sums up letters.
- const all=[...v,...a,...g,...o,...st],n=all.length;if(!n)return null;const pl=(c,w)=>c+" "+w+(c==1?"":"s"),P=[];
+ // A vote cast "as you would vote yourself" and a polite endorsement request lapse at no cost the player would notice, so on their own they never stop the advance; they are named only when something else does.
+ const mild=i=>i.k=="ask"&&i.sub=="endorse",a2=a.filter(i=>!mild(i)),all=[...v,...a,...g,...o,...st],n=a2.length+g.length+o.length+st.length;if(!n)return null;const pl=(c,w)=>c+" "+w+(c==1?"":"s"),P=[];
  if(v.length)P.push(pl(v.length,"vote")+" will be cast as you would vote yourself");
  if(a.length)P.push(pl(a.length,"request")+" will lapse and "+(a.length==1?"the person who asked":"the people who asked")+" will remember");
  if(g.length)P.push(pl(g.length,"group request")+" will lapse, and "+(g.length==1?"the group":"the groups")+" will read "+(g.length==1?"it":"them")+" as a snub");

@@ -54,7 +54,7 @@ test("advancing with votes and requests open says what will happen and waits; sm
   assert.equal(g.run("G.n.q"), q0 + 1, "advance anyway goes ahead");
 });
 test("resolving the items clears the confirmation", () => {
-  const g = game(); g.run(`G.inbox=[];post("vote",{key:"vv",t:"V",body:"b",dl:1,opts:[{id:"yea",l:"Vote Yea"}]})`);
+  const g = game(); g.run(`G.inbox=[];post("grp",{key:"vv",t:"G",body:"b",dl:1,opts:[{id:"ign",l:"Ignore"}]})`);
   g.run("nq(1)"); assert.ok(g.run("advBar()").length > 0);
   g.run(`G.inbox.forEach(i=>i.st="done")`); assert.equal(g.run("advBar()"), "");
 });
@@ -97,4 +97,12 @@ test("a year names story decisions and sums up letters; one quarter stays quiet 
   assert.match(y.txt, /“The mill closes”/); assert.match(y.txt, /2 constituent letters will go unanswered/); assert.match(y.txt, /handled by your staff/);
   g.run(`G.inbox=[];post("con",{key:"c1",cid:G.con[0].id,t:"L",body:"b",dl:3,opts:[{id:"ign",l:"Don’t reply"}]})`);
   assert.equal(J(g, "advBrief(4)"), null, "letters alone never stop the advance");
+});
+
+test("a lone vote or a polite endorsement request does not stop the advance, but is named when something else does", () => {
+  const g = game();
+  g.run(`G.inbox=[];post("vote",{key:"v1",t:"Close vote next quarter: X",body:"b",dl:1,opts:[{id:"yea",l:"Vote Yea"}]});post("ask",{key:"e1",mid:members(pch())[1].id,sub:"endorse",t:"Wants your endorsement",body:"b",dl:1,opts:[{id:"yes",l:"Endorse them"}]})`);
+  assert.equal(J(g, "advBrief(1)"), null);
+  g.run(`post("grp",{key:"g1",t:"Group asks",body:"b",dl:1,opts:[{id:"ign",l:"Ignore"}]})`);
+  const b = J(g, "advBrief(1)"); assert.match(b.txt, /1 vote will be cast/); assert.match(b.txt, /snub/);
 });
