@@ -82,12 +82,12 @@ function sxOfficeH(){if(!G.sx)return"";const X=G.sx,home=sxOpen().filter(s=>s.sc
 
 // options may carry a group label (o.g): they are shown under small headings so a long menu reads as a few choices of different kinds.
 // A schedule slot or a dollar figure is a cost of the decision, so it is printed as a price on the key instead of hidden in the sentence.
-function sxOptsH(s,a){
+function sxOptsH(s,a){const was=typeof chxEarlierH=="function"?chxEarlierH(s)+cxaAskH(s):"";
  const split=l=>{const m=String(l).match(/[(]([^)]*slot[^)]*)[)] *$/i)||String(l).match(/[(]([$][^)]*)[)]/);return m?{t:l.replace(m[0]," ").trim(),c:m[1]}:{t:l,c:""}};
  const btn0=(o,i)=>{const q=split(o.l),cost=q.c?`<small class="opt-cost">${esc(q.c)}</small>`:"";// No option is primary by position: a bright key marks what the game recommends, and a story
  // option never is. Every live option reads as available, equally weighted.
  const rec=o.rec?" rec":"";return o.lock?`<button class="s lk" disabled title="${esc(o.lock)}">${esc(q.t)}${cost}<small>${esc(o.lock)}</small></button>`:`<button class="s av${rec}" onclick="sxDo(${s.id},'${o.id}',${s.stg},${s.due},${s.askId??'null'}${Number.isSafeInteger(o.actor)?','+o.actor:''})">${esc(q.t)}${cost}</button>`},btn=(o,i)=>o.lock||typeof chxWrap!="function"?btn0(o,i):chxWrap(btn0(o,i),"s:"+s.id+":"+o.id,o.l),foot=typeof chxSlot=="function"?chxSlot("s:"+s.id+":~")+(a.opts.some(o=>!o.lock&&/slot/i.test(o.l))?chxQuarterH("s"+s.id):""):"";
  const pk=a.opts.filter(o=>o.pick&&!o.lock&&typeof who=="function"&&who(o.pick.mid)),ph=pk.length>1&&typeof pickPeopleH=="function"?pickPeopleH(pk.map(o=>{const q=split(o.l);return{m:who(o.pick.mid),role:o.pick.role,want:o.pick.want,wantL:o.pick.wantL,btn:pickBtn(q.t,who(o.pick.mid)),cost:q.c,fx:typeof chxSlot=="function"?chxSlot("s:"+s.id+":"+o.id,o.l):"",go:`sxDo(${s.id},'${o.id}',${s.stg},${s.due},${s.askId??'null'})`}}),{label:a.t}):"",rest=ph?a.opts.filter(o=>!pk.includes(o)):a.opts;
- if(!rest.some(o=>o.g))return ph+`<div class="opts">${rest.map(btn).join(" ")}</div>`+foot;
+ if(!rest.some(o=>o.g))return was+ph+`<div class="opts">${rest.map(btn).join(" ")}</div>`+foot;
  const gs=[];rest.forEach((o,i)=>{const k=o.g||"Other";let g=gs.find(x=>x.k==k);if(!g)gs.push(g={k,o:[]});g.o.push([o,i])});
- return ph+gs.map(g=>`<div class="og"><small class="m decision-group-label">${esc(g.k)}</small><div class="opts">${g.o.map(x=>btn(x[0],x[1])).join(" ")}</div></div>`).join("")+foot}
+ return was+ph+gs.map(g=>`<div class="og"><small class="m decision-group-label">${esc(g.k)}</small><div class="opts">${g.o.map(x=>btn(x[0],x[1])).join(" ")}</div></div>`).join("")+foot}

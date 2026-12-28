@@ -195,7 +195,7 @@ function itemH(it){let chx=false;const m=it.mid?who(it.mid):null,left=it.due-G.n
  ${outside&&opts.length<it.opts.length?'<p class="m">Casework and legislative pledges require elected office.</p>':""}
  ${ad!=null?`<p class="m">Campaign funds ${hqMoney(G.cash)} · Ad cost ${hqMoney(ad)}${G.cash<ad?" · Insufficient funds":""}${it.sub==="atk"&&G.cap<1?" · No town hall slots":""}</p>`:""}
  ${(()=>{const pk=closed?[]:opts.filter(o=>o.pick&&who(o.pick.mid));const h=pickPeopleH(pk.map(o=>{const c=pickCost(optL(it,o)),pm=who(o.pick.mid);return{m:pm,role:o.pick.role,want:o.pick.want,wantL:o.pick.wantL,btn:pickBtn(c.t,pm),cost:c.c,fx:!CXISNAV(o.id)&&typeof chxSlot=="function"?chxSlot("i:"+it.id+":"+o.id,optL(it,o)):"",go:`inboxAct(${it.id},'${o.id}')`}}),{label:it.t});if(h){opts=opts.filter(o=>!pk.includes(o));havePk=1}return h})()}
- ${(()=>{const real=opts.filter(o=>!CXISNAV(o.id));chx=!closed&&!same&&typeof chxWrap=="function"&&real.length>1;return""})()}<div class="${chx?"chx-g":""}">${opts.map((o,i)=>{
+ ${!closed&&it.k=="vote"&&typeof chxNextH=="function"?chxNextH(it):""}${(()=>{const real=opts.filter(o=>!CXISNAV(o.id));chx=!closed&&!same&&typeof chxWrap=="function"&&real.length>1;return""})()}<div class="${chx?"chx-g":""}">${opts.map((o,i)=>{
   const blocked=(full&&o.id==="yes")||(ad!=null&&((o.id==="ad"&&G.cash<ad)||(o.id==="town"&&G.cap<1)));
   const lab=optL(it,o),b=`<button class="${i||havePk||same?"s":""}${havePk?" pp-out":""}" ${blocked?"disabled":""} onclick="inboxAct(${it.id},'${o.id}'${Number.isSafeInteger(o.actor)?','+o.actor:''})">${esc(lab)}</button>`;
   return chx&&!blocked&&!CXISNAV(o.id)?chxWrap(b,"i:"+it.id+":"+o.id,lab):b;
