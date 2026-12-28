@@ -95,3 +95,58 @@ test("a veto moment for the player's own bill names the people behind it", () =>
   assert.ok(r.m, "a veto moment was queued: " + r.st);
   assert.ok(r.m.some(l => /The people behind it/.test(l) && l.includes(r.car)), JSON.stringify(r.m));
 });
+function toCalendar(g, short) {
+  g.run("tick()");
+  return g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);if(b.st!="calendar")return b.st;let n=0;for(const m of members(b.ch)){if(!m.P&&n<${short}&&vote(m,bv(b,b.ver[b.ch]||b.p))>0){m.ideo=5;n++}}fbTick();return "ok"})()`);
+}
+test("a bill one vote short on the floor gets a decision naming the member within reach", () => {
+  const g = setup(0);
+  assert.equal(toCalendar(g, 4), "ok");
+  const c = CARDS(g, "fbhold");
+  assert.equal(c.length, 1);
+  assert.deepEqual(c[0].opts, ["fbhy", "fbhn", "talk"]);
+  assert.match(c[0].body, /will vote Yea if the bill carries this change/);
+  const before = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);return JSON.stringify(b.ver[b.ch])})()`);
+  g.run(`inboxAct(${c[0].id},"fbhy")`);
+  const after = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);return {v:JSON.stringify(b.ver[b.ch]),am:b.am,last:b.hist.slice(-1)[0].t}})()`);
+  assert.notEqual(after.v, before, "the text changed");
+  assert.match(after.last, /amendment/);
+});
+test("refusing the member's change keeps the text, and the offer is made once", () => {
+  const g = setup(0);
+  toCalendar(g, 4);
+  const c = CARDS(g, "fbhold")[0];
+  const before = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);return JSON.stringify(b.ver[b.ch])})()`);
+  g.run(`inboxAct(${c.id},"fbhn")`);
+  g.run("fbTick()");
+  assert.equal(J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);return JSON.stringify(b.ver[b.ch])})()`), before);
+  assert.equal(CARDS(g, "fbhold").length, 1, "no second offer");
+});
+test("a bill with a comfortable count gets no holdout offer", () => {
+  const g = setup(0);
+  toCalendar(g, 0);
+  assert.equal(CARDS(g, "fbhold").length, 0);
+});
+test("three bills in the other chamber share one card", () => {
+  const g = setup(0);
+  g.run(`(()=>{const c=pch();for(const t of ["Second Act","Third Act"]){const src=G.bills.find(x=>x.p&&x.p.length&&x.lvl=="S"&&x.id!=G.fbT);const b=mkB(t,JSON.parse(JSON.stringify(src.p)),{id:0,p:G.me.p},h0(),G.bid++);b.p=b.p.map((p,i)=>i?p:{...p});fileBill(b,c,false);b.pass[c]=1;b.ver[c]=b.p;afterPass(b,c,b.p)}})()`);
+  g.run("fbTick()");
+  const n = J(g, `G.bills.filter(fbOwn).length`);
+  assert.ok(n >= 2, "scenario: several bills followed, got " + n);
+  const open = J(g, `G.inbox.filter(i=>i.st=="open"&&(i.sub=="fb"||i.sub=="fbd")).map(i=>({sub:i.sub,body:i.body,t:i.t}))`);
+  assert.equal(open.length, 1, JSON.stringify(open));
+  assert.equal(open[0].sub, "fbd");
+  assert.equal(open[0].body.split("\n").length, n);
+});
+test("the executive card option leads to the existing price card, and accepting it commits a signature", () => {
+  const g = setup(0);
+  const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);G.cap=3;const x=G.gov;x.p=b.sp.p=="D"?"R":"D";x.ideo=bv(b,b.ver[b.ch]||b.p).i+3;G.inbox=G.inbox.filter(i=>i.key!="fb"+b.id);b.fbs=null;fbTick();
+   const c=G.inbox.find(i=>i.key=="fb"+b.id);return {opts:c&&c.opts.map(o=>o.id),id:c&&c.id,st:b.st}})()`);
+  assert.ok(r.opts && r.opts.includes("signask"), JSON.stringify(r));
+  g.run(`inboxAct(${r.id},"signask")`);
+  const s = J(g, `(()=>{const i=G.inbox.find(i=>i.k=="sign"&&i.st=="open");return i&&{id:i.id,opts:i.opts.map(o=>o.id)}})()`);
+  assert.ok(s, "the executive's price card was posted");
+  const pick = s.opts.find(o => /^a\d/.test(o)) || s.opts.find(o => o != "no");
+  g.run(`inboxAct(${s.id},"${pick}")`);
+  assert.equal(g.run(`G.dl.some(d=>d.st=="open"&&d.k=="sign"&&d.by=="them")`), true, "a promise to sign is on record");
+});

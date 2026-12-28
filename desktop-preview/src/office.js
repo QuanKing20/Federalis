@@ -383,7 +383,12 @@ function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="ope
  const done=t=>{it.st="done";it.res=t||res;it.end=G.n.q};
  const pending=b&&G.bills.includes(b)&&["committee","calendar","conference"].includes(b.st);
  if(it.sub=="fbam"&&typeof fbAmendAct=="function"&&(oid=="fbyes"||oid=="fbno")){done(pending?fbAmendAct(it,oid):"The committee has already acted on that bill.");msg=it.res;return render()}
- if(it.sub=="fb"&&oid=="ok"){done("Noted. The card returns when the bill reaches its next stage.");msg=it.res;return render()}
+ if(it.sub=="fbhold"&&typeof fbHoldAct=="function"&&(oid=="fbhy"||oid=="fbhn")){done(fbHoldAct(it,oid));msg=it.res;return render()}
+ if(it.sub=="fbd"&&/^[ts]\d+$/.test(oid)){const bb=G.bills.find(x=>x.id==+oid.slice(1));if(!bb||!FBL[bb.id]){done("That bill is no longer in the other chamber.");msg=it.res;return render()}
+  if(oid[0]=="t"){it.st="done";it.res="You went to speak with a member.";tab="Legislature";CHV=bb.ch;G.foc=bb.id;return talk(FBL[bb.id].mid,bb.id)}
+  it.st="done";it.res="You asked the executive’s office what it would take.";tab="Legislature";CHV=bb.ch;G.foc=bb.id;return signAsk(bb.id)}
+ if((it.sub=="fb"||it.sub=="fbd")&&oid=="ok"){done("Noted. The card returns when a bill reaches its next stage.");msg=it.res;return render()}
+ if(false&&it.sub=="fb"&&oid=="ok"){done("Noted. The card returns when the bill reaches its next stage.");msg=it.res;return render()}
  if(clotureOfferClosed(it,b)){done("That cloture compromise is no longer available.");msg=it.res;return render()}
  if((it.k==="vote"&&(!pending||b.st!=="calendar"||pch()!==b.ch||it.ch&&it.ch!==b.ch))||
     (it.k==="ask"&&it.sub==="trade"&&(!pending||!m||m.P||m.out?.how==="died"||pch()!==b.ch||it.ch&&it.ch!==b.ch))||
