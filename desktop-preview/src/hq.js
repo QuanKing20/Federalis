@@ -18,11 +18,32 @@ function primH(C,me,pst,pwhy){const p=me.p,field=(C.hop[p]||[]).slice().sort((a,
  ${rows}${lead?lead!==me?`<p class="m" style="margin:6px 0 0">${esc(lead.nm)} leads the field with ${pc(pst[lead.id]||0)}.${my>0&&my<1?" You are on the board, but not yet a threat.":""}</p>`:`<p class="m" style="margin:6px 0 0">${field.length<2?`No other candidate has filed in this primary. Nothing is decided until the votes are counted, so keep working the party.`:"You lead the field. Front-runners lose primaries when they stop working the party."}</p>`:""}
  ${gaps?`<h3 class="ch" style="margin-top:12px">Where the primary is decided</h3><p class="m" style="margin:2px 0 4px">Against <b>${esc(pwhy.lead.nm)}</b>, these are the largest differences the party weighs. Each figure is the share you would gain if you were level with them on that measure today.</p>${gaps}`:""}
  ${my<1?`<p class="m" style="margin-top:8px">Nothing here can be bought in a single quarter: recognition, organization and endorsements are built over several, and a challenger who does that becomes credible.</p>`:""}</div>`}
+const left0=(C,limit,q)=>Math.max(0,limit-q);
+// What changed in the race since last quarter, most pressing first, at most two sentences: the calendar, a rival's attack, new endorsements, states that changed hands.
+// It reads the campaign log and the stored projection only: no draws, no new people, nothing saved.
+function campNews(C,s,primary,left,gp){const q=G.n.q,b=(C.yr-2027)*4,L=(C.log||[]).filter(e=>e.q===q&&e.t),t=[],ln=x=>String(x).split(" ").pop(),opp=mainOpp(C);
+ let ask=null,few=0;try{const E=endTargets(),T=E.find(x=>{const m=who(x.id);return m&&endYes(m)});few=E.length;if(T)ask={id:T.id,nm:T.nm,t:T.t}}catch(e){}
+ if(primary&&C.k==="pres"&&left===2)t.push("The early states vote next quarter, and they will see the campaign you have built by then.");
+ else if(primary&&left===1)t.push(C.k==="pres"?"The early states vote this quarter, and the nomination is settled next. Ads count most now, and debate practice counts in the primary too.":"This is the last quarter before the primary, so ads count most now.");
+ else if(!primary&&!C.debated&&q<=b+1&&q>=b&&C.ind!==G.me)t.push(q===b+1?`The debate comes as this quarter ends. You have done ${s.prep||0} of 2 practice sessions.`:"The debate is next quarter.");
+ const N0=!primary&&gp&&C.nsnap,N=N0&&{up:Object.keys(N0.w).filter(id=>gp.states[id].win&&!N0.w[id]),dn:Object.keys(N0.w).filter(id=>!gp.states[id].win&&N0.w[id])};if(N&&(N.up.length||N.dn.length)){const say=a=>{const z=a.length>3?a.slice(0,2).map(sn).concat(`${a.length-2} more`):a.map(sn);return z.length>1?z.slice(0,-1).join(", ")+" and "+z[z.length-1]:z[0]};t.push(`Since last quarter${N.dn.length?` ${say(N.dn)} moved away from you`:""}${N.up.length?`${N.dn.length?", and":""} ${say(N.up)} moved to you`:""} in the projection.`)}
+ const end=L.map(e=>/^(.+?) \((.+?)\) endorses (.+?)(?:,|;|$)/.exec(e.t)).filter(Boolean),them=[...new Set(end.filter(m=>m[3]!=="you").map(m=>m[1]))],us=[...new Set(end.filter(m=>m[3]==="you").map(m=>m[1]))],lead=end.find(m=>m[3]!=="you");
+ if(primary&&them.length)t.push(`${them.length===1?them[0]+" endorsed "+lead[3]:them.length+" party figures endorsed your rivals"} last quarter${us.length?`; ${us.join(" and ")} endorsed you`:""}.${ask||!few||left<4?"":" No one else is ready to back you yet: win them over on the People page first."}`);
+ else if(primary&&us.length)t.push(`${us.join(" and ")} endorsed you last quarter.`);
+ const th=(C.log||[]).filter(e=>e.q===q-1).map(e=>/^(.+?) attacks you on (.+)$/.exec(e.t||"")).find(Boolean);
+ if(th)t.push(`${ln(th[1])} used your town hall against you: you have no record on ${th[2]} yet.`);
+ const at=C.hitBy;
+ if(at&&at.q===q&&!primary)t.push(at.back?`${ln(at.nm)} ran attack ads against you last quarter, and they looked petty.`:`${ln(at.nm)} ran attack ads on ${at.on} last quarter. Meeting voters wins back some of what they cost you.`);
+ const db=L.map(e=>/^debate: (.+?) is judged the winner/.exec(e.t)).find(Boolean);
+ if(db)t.unshift(db[1]===G.me.nm?"You were judged the winner of the debate.":`${db[1]} was judged the winner of the debate.`);
+ if(!primary&&left===1)t.push("This is the last quarter before the election, so ads count most now.");
+ if(primary&&!t.length&&(C.log||[]).some(e=>e.q<q))t.push(`A quiet quarter: no party figure chose a side.${ask?` ${ask.nm} would endorse you if you asked.`:""}`);
+ return{t:t.slice(0,2),ask}}
 // Campaign strategy is a briefing, not a hidden difficulty adjustment. All actions use existing handlers.
 function campaignBriefH(C,pwhy,gp){
  const s=C.cs&&C.cs[G.me.id];if(!s||!inRace(C))return "";
  const q=G.n.q,b=(C.yr-2027)*4,primary=C.ph==="prim"&&C.ind!==G.me,limit=primary?b+(typeof priQc=="function"?priQc(C):1):b+3;
- const gap=pwhy?.rows?.find(r=>["nid","fav","ad","gnd","end","party"].includes(r.k)),choices=[],add=(t,d,action,disabled=false)=>choices.push({t,d,action,disabled});
+ const news=campNews(C,s,primary,left0(C,limit,q),gp),gap=pwhy?.rows?.find(r=>["nid","fav","ad","gnd"].concat(news.ask?["end"]:[]).includes(r.k)),choices=[],add=(t,d,action,disabled=false)=>choices.push({t,d,action,disabled});
  // The advice names a buy only if it still counts on the day voters decide: the best one the account can pay for; else the cheapest and whether fundraising can reach it; else, early on, why the money should wait.
  const left=limit-q,end=primary?"the primary":"election day",buys=bestBuys(C,undefined,gp),best=buys.find(x=>x.ok),low=L=>L.reduce((a,x)=>!a||x.cost<a.cost?x:a,null),wait=!buys.length&&left>1?bestBuys(C,1,gp):[],later=wait.find(x=>x.ok)||low(wait),
   of=x=>x.st?" points in "+sn(x.st):x.prim?" points of your primary vote":" points",what=x=>x.kind==="field"?"paid organizers":"record ads"+(x.st?" in "+sn(x.st):""),say=x=>what(x)+", "+mny(x.cost)+", about "+sg(x.now)+of(x)+" now and "+sg(x.fin)+" by "+end,
@@ -35,26 +56,27 @@ function campaignBriefH(C,pwhy,gp){
   :"No buy within your reach would move the vote by "+end+". Spend your time on voters, endorsements and debate preparation.";
  if(C.k==="pres"&&!primary&&G.cash>0)fix+=" Money you keep buys ads in the last week at 50% higher rates"+(HQ().mgr?".":", spread across the whole country.");
  if(G.cap>0&&(!best||G.cash<best.cost+hqPayroll(C)))add("Raise campaign funds","Reserve enough money for field work and staff payroll.","fund()");
- if(best?.kind==="field")add("Strengthen field organization",`${mny(best.cost)} of paid organizers: ${sg(best.now)}${of(best)} now, ${sg(best.fin)} by ${end}; 35% fades each quarter.`,"fieldBuy("+best.t+")");
+ if(best?.kind==="field")add("Strengthen field organization",`${mny(best.cost)} of paid organizers: ${sg(best.now)}${of(best)} now, ${sg(best.fin)} by ${end}. ${fieldNote(C)}`,"fieldBuy("+best.t+")");
  if(primary&&gap?.k==="end")add("Pursue endorsements","Open campaign activities to ask available political and community backers.","jumpCamp()");
  if(best?.kind==="ad")add("Buy record advertising",`${mny(best.cost)}${best.st?" in "+sn(best.st):""}: ${sg(best.now)}${of(best)} now, ${sg(best.fin)} by ${end}; half fades each quarter.`,"adBuy('rec',"+best.t+(best.st?",'"+best.st+"'":"")+")");
  if(!C.debated&&q<=b+2&&q>=b&&s.prep<2)add("Prepare for the debate","Each preparation session costs one schedule slot.","prepDebate()",G.cap<1);
+ if(news.ask)add("Pursue endorsements",`${news.ask.nm} (${news.ask.t}) would endorse you if you asked.`,"askEnd("+news.ask.id+")",G.cap<1);
  add("Meet voters",outreachDesc(C,1),"outreach()",G.cap<1);
  add("Review your campaign","Compare activities, staff costs, endorsements and the current race.","jumpCamp()");
  const categories={"Raise campaign funds":"Fundraising","Strengthen field organization":"Field organization","Pursue endorsements":"Endorsements","Buy record advertising":"Advertising","Prepare for the debate":"Debate preparation","Meet voters":"Voter outreach","Review your campaign":"Campaign overview"};
  const rows=choices.slice(0,4).map(x=>`<div class="career-task"><div><b>${esc(categories[x.t]||x.t)}</b><small>${esc(x.d)}</small></div><button class="s" data-action-kind="${x.action==="jumpCamp()"?"inspect":"commit"}" onclick="${x.action}" ${x.disabled?"disabled":""}>${esc(x.t)}</button></div>`).join("");
- return `<section class="c career-brief"><div class="career-brief-head"><div><small class="command-kicker">Campaign strategy · ${esc(qlab(q))}</small><h3>${primary?"Win the nomination":"Build a winning coalition"}</h3><p>${gap?"Largest actionable primary gap: "+esc(gap.label)+(gap.gain>.05?" (worth +"+f1(gap.gain)+" points of your primary vote if you were level with "+esc(pwhy.lead.nm)+"). ":". "):""}${fix?esc(fix)+" ":""}${Math.max(0,limit-q)} quarter${Math.max(0,limit-q)===1?"":"s"} to the ${primary?"primary":"general election"}. These are suggestions, not guarantees.</p></div><div class="career-brief-stat"><b>${G.cap}</b><small>schedule slots</small><b>${esc(hqMoney(G.cash))}</b><small>campaign funds</small></div></div><div class="career-tasks">${rows}</div></section>`;
+ return `<section class="c career-brief"><div class="career-brief-head"><div><small class="command-kicker">Campaign strategy · ${esc(qlab(q))}</small><h3>${primary?"Win the nomination":"Build a winning coalition"}</h3><p>${news.t.length?"<b>"+esc(news.t.join(" "))+"</b> ":""}${gap?"Largest gap you can work on: "+esc(gap.label)+(gap.gain>.05?" (worth +"+f1(gap.gain)+" points of your primary vote if you were level with "+esc(pwhy.lead.nm)+"). ":". "):""}${fix?esc(fix)+" ":""}${Math.max(0,limit-q)} quarter${Math.max(0,limit-q)===1?"":"s"} to the ${primary?"primary":"general election"}. These are suggestions, not guarantees.</p></div><div class="career-brief-stat"><b>${G.cap}</b><small>schedule slots</small><b>${esc(hqMoney(G.cash))}</b><small>campaign funds</small></div></div><div class="career-tasks">${rows}</div></section>`;
 }
 // After the polls close a race is a result, not an estimate. The count is the one the model
 // already recorded: the winner, the shares, how each kind of area reported, and how far the
 // last published poll was from the outcome. Nothing here is recomputed or invented.
 function officialH(){const en=G.en;if(!en||en.none||!en.shares||!en.mine)return"";
- const BL={r:"Rural areas",s:"Suburban areas",u:"City precincts"},rk=en.k&&typeof KN!=="undefined"?KN[en.k]:"race",
+ const BL={r:"Rural areas",s:"Suburban areas",u:"City precincts"},rk=en.k&&typeof KN!=="undefined"?kr(en.k)+" election":"race",
  shares=[["D",en.shares.D],["R",en.shares.R],["I",en.shares.I]].filter(x=>Number.isFinite(x[1])&&x[1]>.0001),
  gap=Number.isFinite(en.myPoll)&&Number.isFinite(en.myShare)?en.myShare-en.myPoll:null,tot=en.bl?en.bl.reduce((a,b)=>a+(b.w||0),0):0;
  return`<section class="c official-result" aria-label="Official result"><header class="office-sec-head"><div><small class="command-kicker">Official result · ${esc(en.yr)} ${esc(rk)}</small><h2>${esc(en.w)} (${esc(en.wp)}) wins</h2><p class="office-desk-note">The count is final${en.fr&&en.fr.length?`, after ${en.fr.length} reporting batches`:""}. This is the result, not a projection.</p></div></header>
  <div class="official-shares">${shares.map(([p,v])=>`<div class="party-${p.toLowerCase()}"><small>${esc((en.names&&en.names[p])||PN(p))} (${p})</small><b>${f1(v*100)}%</b><span>${p===en.wp?"elected":""}</span></div>`).join("")}</div>
- ${gap!=null?`<p class="m">The last published poll before the vote had you at <b>${f1(en.myPoll)}%</b>; you finished at <b>${f1(en.myShare)}%</b> — ${Math.abs(gap)<1?"within a point of the polling":f1(Math.abs(gap))+" points "+(gap>0?"ahead of":"behind")+" the polling"}. ${esc(pollMoved(en)||"Polls cannot see turnout or voters who decide late.")} A poll\u2019s margin is for each candidate\u2019s share, so the lead can move by about twice that.</p>`:""}
+ ${gap!=null?`<p class="m">The last published poll before the vote had you at <b>${f1(en.myPoll)}%</b>; you finished at <b>${f1(en.myShare)}%</b> — ${Math.abs(gap)<1?"within a point of the polling":f1(Math.abs(gap))+" points "+(gap>0?"ahead of":"behind")+" the polling"}. ${esc(pollMoved(en)||"Polls cannot see turnout or voters who decide late.")}${en.map?" "+esc(en.map):""} A poll\u2019s margin is for each candidate\u2019s share, so the lead can move by about twice that.</p>`:""}
  ${en.bl?`<div class="official-areas">${en.bl.map(b=>`<div class="row n"><span>${esc(BL[b.k]||b.k)}</span><b>${f1(Number(b.D))}% Democratic${tot?` · ${Math.round(b.w/tot*100)}% of the vote`:""}</b></div>`).join("")}</div>`:""}
  <p style="margin:8px 0 0"><button class="s" onclick="G.en.seen=0;render()">Review the election night reporting</button></p></section>`}
 // The national environment for the next election, in the same numbers the vote model uses (natTide). Pure.
@@ -80,7 +102,7 @@ function vE(){const C=G.camp,me=G.me,nx=NEXTY(),o=runOpts(nx),ap=(G.apH||[]).sli
  <div class="k"><b>Fundraise</b><small class="m" style="display:block">A slot of calls and dinners. ${rushHint()}</small><button onclick="fund()"${locks.slot}>Raise money</button></div>
  <div class="k"><b>Record ads</b><small class="m" style="display:block">Build favorability on your record. Half of the exposure fades each quarter. Buttons show points gained now → on election day.</small>${[0,1,2].map(t=>campaignAdButton(C,"rec",t,opp)).join(" ")}</div>
  <div class="k"><b>Contrast ads</b><small class="m" style="display:block">Hit ${opp?esc(opp.nm.split(" ")[1]||opp.nm):"your opponent"}’s weak point; backfires if there is none.</small>${[0,1,2].map(t=>campaignAdButton(C,"att",t,opp)).join(" ")}</div>
- <div class="k"><b>Field organization</b><small class="m" style="display:block">Immediate ground points; 35% fades each quarter, so late money counts most.</small>${[0,1,2].map(t=>fieldOfferButton(C,s,t)).join(" ")}</div>
+ <div class="k"><b>Field organization</b><small class="m" style="display:block">${fieldNote(C)}</small>${[0,1,2].map(t=>fieldOfferButton(C,s,t)).join(" ")}</div>
  <div class="k"><b>Appearances</b><small class="m" style="display:block">A day on the trail (1 slot).</small>${["u","s","r"].map(b=>`<button class="s" onclick="appear('${b}')"${locks.slot}>${b=="u"?"City":b=="s"?"Suburbs":"Rural"} <span class="trail-coverage">${Math.round(s.pr[b]*100)}%</span></button>`).join(" ")}</div>
  <div class="k"><b>Town halls</b><small class="m" style="display:block">${esc(outreachDesc(C))}</small><button class="s" onclick="outreach()"${locks.slot}>Hold town halls</button></div>
  <div class="k"><b>Debate preparation</b><small class="m" style="display:block">${s.prep}/2 sessions (1 slot each). Sessions held before a contested primary count there too.</small><button class="s" onclick="prepDebate()"${locks.debate}>Prepare</button></div></div>
@@ -213,6 +235,7 @@ calendar=function(){const e=[],q=G.n.q;
   const ny=enterYr("seat")||ey+2;
   e.push([(ny-2027)*4+3,ny===ey?`General election, November ${ey}`:`Next election you can enter: State legislative seat, November ${ny}`,"elect"])}
  else e.push([(ey-2027)*4+3,`General election, November ${ey}`,"elect"]);
+ {const C=G.camp;if(C&&inRace(C)&&C.ph==="prim"&&C.k==="pres"&&C.ind!==G.me)e.push([(C.yr-2027)*4+priQc(C),"Your party’s presidential primaries","prim"])}
  for(const s of G.snap)if(!s.done)e.push([s.q+6,`Voters judge your ${s.t}`,"review"]);
  return e.sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>({q:x[0],t:x[1],k:x[2],lab:x[0]<=q?"this quarter":qlab(x[0])}))};
 

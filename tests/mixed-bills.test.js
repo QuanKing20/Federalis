@@ -50,8 +50,8 @@ test("the count says in plain words which part loses votes, and the number is wh
 });
 test("the drafting desk shows the explanation before the bill is filed", () => {
   const g = start("PA", "D", 3);
-  g.run(`TTL="";TXT=${JSON.stringify(CUT + " " + RISE)};DR=null;an()`); assert.match(g.run("rDside()"), /splitnote/);
-  g.run(`TXT=${JSON.stringify(CUT)};DR=null;an()`); assert.doesNotMatch(g.run("rDside()"), /splitnote/);
+  g.run(`TTL="";TXT=${JSON.stringify(CUT + " " + RISE)};DR=null;an()`); assert.equal((g.run("rD()+rDside()").match(/splitnote/g) || []).length, 1, "said once, with the vote count");
+  g.run(`TXT=${JSON.stringify(CUT)};DR=null;an()`); assert.doesNotMatch(g.run("rD()+rDside()"), /splitnote/);
 });
 
 // Brookings, Vital Statistics on Congress, Table 8-4 (party unity, 1993 to 2022, by party and chamber), opened 2026-12-28: 81 to 99 percent.
