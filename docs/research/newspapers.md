@@ -30,3 +30,6 @@ Written 2026-12-28 for `desktop-preview/src/pressdesk.js`.
 - Simplification: the quoted sentences are written for the game and picked by the kind of story.
 - Laws (after review): the Herald prints what a law does, which group gains and how Democrats voted; the Dispatch what it costs the state a year, which group loses, whose bill it is, how Republicans voted and the party leader who voted no. Cost and groups are the game's own estimates (`stat`, `gstance`), stored by `lawFacts` when the law is signed.
 - Election reports store whether the winner already held the office (`x.f.inc`). Reports from older saves, where that is not recorded, use words that fit both cases.
+
+## The yearly review (2026-12-28)
+The same year is told three ways. The Capitol Ledger prints the figures. The Commonwealth Herald sets pay against prices, then poverty and the cost of a home. The Free Dispatch reports the state's revenue, its tax rates and which industries added or lost jobs. Every number is the game's own that quarter and is stored with the report (`PFR.year`); the tax rates are the ones the Laws page shows. Simplification: in a career's first year the comparison starts at the first quarter played, because nothing earlier exists. Reports from older saves have no stored figures and keep their earlier wording.
