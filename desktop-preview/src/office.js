@@ -516,6 +516,11 @@ function inboxAct(id,oid,actor){const it=G.inbox.find(i=>i.id==id);if(!it||it.st
 function runPet(){const r=balRoute("seat");return r&&!r.ok&&r.b&&r.b.sig&&filingOpen()?{need:r.b.sig,have:r.have,plan:balPlan("seat")}:null}
 function runDress(it){const p=runPet();if(it.base==null)it.base=it.body;it.body=it.base+(p?` To get on the ballot you need ${p.need} valid petition signatures and have ${p.have}. ${p.plan}`:it.pet?" You have the signatures you need.":"");
  it.opts=it.opts.filter(o=>o.id!="pet");if(p){it.pet=1;it.opts.unshift({id:"pet",l:"Collect signatures (1 slot)"})}return it}
+const fileBase=(yr,on)=>`${on?"You are running, but your name is not on the ballot yet.":"You have not entered the race for your old seat."} Filing for the ${yr} election closes ${filQ(G.home,yr)-(G.n.q-(yr-2027)*4)>0?"next quarter":"after this quarter"}.`;
+// These cards can stay open for several quarters while signatures come in and filing gets closer, so their figures and answers are brought up to date; a card whose question is settled closes.
+function runFresh(){if(G.off>=0)return;for(const it of G.inbox){if(it.k!="run"||it.st!="open"||it.base==null)continue;const on=G.run=="seat",file=it.sub=="file";
+  if(on&&!runPet()){it.st="done";it.end=G.n.q;it.res=file?"You have the signatures you need, and your name goes on the ballot when filing closes.":"You are running for your old seat.";continue}
+  if(file)it.base=fileBase(it.yr,on);if(on)it.opts=it.opts.filter(o=>o.id!="yes").map(o=>o.id=="no"?{...o,l:"Withdraw from the race"}:o);runDress(it)}}
 function runAnswer(it,oid,done){
  if(G.off>=0){done("You hold office again.");return}
  if(oid=="pet"){const had=petHave("seat");balDrive("seat");if(petHave("seat")==had)return;runDress(it);if(!runPet()&&it.sub=="file"&&G.run=="seat")done(`You have the ${balOf(G.home,"seat").sig} signatures you need, and your name goes on the ballot when filing closes.`);return}
@@ -579,7 +584,7 @@ function genOut(){if(G.me.cit&&!G.me.held)return;if(G.n.q%2||rnd()<.35||G.inbox.
 function genFile(){if(G.off>=0||G.me.cit&&!G.me.held||eligP("seat"))return;const yr=NEXTY(),left=filQ(G.home,yr)-(G.n.q-(yr-2027)*4);if(left<0||left>1||G.inbox.some(i=>i.key=="file"+yr))return;
  const on=G.run=="seat"&&G.camp&&!G.camp.dead,asked=G.inbox.find(i=>i.k=="run"&&i.yr==yr&&i.st!="done");if(!on&&!asked||!avail("seat",yr).ok||!runPet())return;
  if(asked&&asked.st=="open"){asked.st="expired";asked.end=G.n.q;asked.res="Filing is about to close."}
- const it=post("run",{key:"file"+yr,sub:"file",yr,tag:"Filing deadline",t:"Filing for your old seat is about to close",body:`${on?"You are running, but your name is not on the ballot yet.":"You have not entered the race for your old seat."} Filing for the ${yr} election closes ${left?"next quarter":"after this quarter"}.`,
+ const it=post("run",{key:"file"+yr,sub:"file",yr,tag:"Filing deadline",t:"Filing for your old seat is about to close",body:fileBase(yr,on),
   why:"A candidate who misses the filing deadline is off the ballot, however well known. The next chance comes with the next election for the seat.",dl:left+1,opts:[...(on?[]:[{id:"yes",l:"Announce a run for your old seat"}]),{id:"no",l:on?"Withdraw from the race":"Sit this election out"}],pri:2});if(it)runDress(it)}
 // ---- a constituent answers the record, not only the weather
 // the player's own law on this resident's concern, with the six-quarter verdict the ledger recorded (pure read)
@@ -939,7 +944,7 @@ function officeTick(){closeOfficeItems();budgetTick();CHALL.flatMap(members).for
  for(const k of Object.keys(CATS))G.sal[k]=cl((G.sal[k]||0)*.85+Math.max(0,bump[k]||0)*1.2+(k=="hou"&&h.h>6?.15:0)+(k=="wel"&&h.pov>14?.15:0)+(k=="inf"&&h.u>6.5?.2:0),0,3);
  for(const b of G.bills)if(b.sp.id==0)b.att=(b.att||0)*.6;
  objTick();pledgesDue();rivalLapse();lawReview();npcLawReview();npcLawTwelve();expireInbox();storyTick();chTick();gbTick();hoTick();cnTick();
- if(G.off>=0){genAsk();wrAsk();caseTick();genCon();genGrp()}else{genOut();genFile()}
+ if(G.off>=0){genAsk();wrAsk();caseTick();genCon();genGrp()}else{genOut();genFile();runFresh()}
  const gm=members("SH").filter(m=>!m.P);if(pch()&&G.cm[pch()])for(const c of G.cm[pch()])if(c.chair==0)milestone("chair"+c.id,`You became chair of the ${c.nm} Committee`);
  if(G.ld[pch()]&&G.ld[pch()].lead==0)milestone("leader","You were chosen to lead your chamber");
  if(G.rep.k>=5)milestone("word5","Five promises kept: colleagues call you a person of your word")}
