@@ -92,3 +92,12 @@ Public repo security: no credentials, personal data, private local screenshots, 
 
 A substantive development turn ends with verifiable progress toward a better game, explicit remaining risks, a clear merge decision, separate updated assignments for both Claudes, and the owner's next action or an explicit statement that none is needed. Do not merely restate this handbook. Apply it.
 
+
+## Owner update, 2026-12-28: Claude Max
+
+The owner has Claude Max now, not Pro. This replaces any older advice, here or elsewhere, to ration sessions or to keep strong models back.
+
+- Do not cut work short or skip screens to save usage.
+- Use the strongest model available for design decisions and final reviews.
+- Several helpers may inspect and review screens at once, but only one may edit shared style files at a time.
+- No paid services, APIs, overages or credits. The spending rules in section 5 stay in force.
