@@ -1301,7 +1301,7 @@ html body .cps-card{display:flex;flex-direction:column;gap:4px;padding:10px 12px
 html body .cps-decide{background:rgba(60,45,20,.5);border-color:var(--k)}
 html body .cps-ic{color:var(--k);display:flex}
 html body .cps-kind{font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;opacity:.75}
-html body .cps-card b{font-size:.88rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body .cps-card b{font-size:.88rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 html body .cps-clock{display:flex;align-items:center;gap:8px;margin-top:auto;font-size:.74rem}
 html body .cps-pips{display:inline-flex;gap:3px}
 html body .cps-pips i{width:14px;height:6px;border-radius:2px;background:rgba(255,255,255,.15)}
@@ -2560,3 +2560,24 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body main.view[data-scr
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body main.view[data-screen="People"] .r80-ws .r80-grid{grid-template-columns:minmax(340px,400px) minmax(0,1fr) !important;grid-template-areas:"dossier list" "rail list" !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body main.view[data-screen="People"] .r80-ws .r80-doss{max-height:none !important}
 }
+
+/* People: one compact band (title, relationships, leaders with their paintings), roster starts right below */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene{display:grid !important;grid-template-columns:auto minmax(220px,360px) minmax(0,1fr) !important;grid-template-rows:auto !important;gap:0 22px !important;align-items:center !important;padding:10px 18px !important;min-height:0 !important;height:auto !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .cap{grid-column:1 !important;grid-row:1 !important;padding:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .cap :is(h2,h1){font-size:2.1rem !important;margin:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-head-sum{grid-column:2 !important;grid-row:1 !important;max-width:none !important;width:auto !important;padding:0 !important;margin:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-head-sum .people-summary{padding:8px 12px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-head-sum .command-kicker{display:none !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-head-sum h3{font-size:1.15rem !important;margin:0 0 4px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-head-sum .relationship-bar-note,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-head-sum p{display:none !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip{grid-column:3 !important;grid-row:1 !important;justify-self:end;align-self:center !important;display:flex !important;gap:6px !important;padding:6px 10px !important;max-width:100% !important;flex-wrap:nowrap}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps{width:104px !important;gap:1px !important;flex:0 1 104px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps img{display:block !important;width:58px !important;height:58px !important;border-width:2px !important;box-shadow:0 4px 12px #000a !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps b{font-size:.85rem !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps small{font-size:.6rem !important;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@container roster-shell (max-width:1160px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene{grid-template-columns:auto minmax(0,1fr) !important}html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip{grid-column:1/3 !important;grid-row:2 !important;justify-self:stretch;margin-top:8px}}
+.profile-identity .m .nw{white-space:nowrap}
+html body .drawer[aria-label="Profile"] .profile-identity
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body main.view[data-screen="People"] .r80-doss .drawer{padding-top:46px !important;position:relative}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body main.view[data-screen="People"] .r80-doss .drawer .x{position:absolute !important;float:none !important;top:8px !important;right:12px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body main.view[data-screen="People"] .r80-doss .drawer .profile-identity{margin-top:34px !important}

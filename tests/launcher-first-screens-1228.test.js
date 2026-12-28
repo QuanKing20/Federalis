@@ -357,6 +357,18 @@ for (const W of [1440, 1280]) test("launcher dossier in the People pane at " + W
     }
   });
 });
+for (const W of [1440, 1280]) test("launcher People page at " + W + ": one compact top band with the leaders' paintings, roster starts high, header has no stray dot or birth year", async () => {
+  await withGame(W, 900, async p => {
+    await newCareer(p);
+    await p.evaluate(() => { tab = "People"; render(); }); await p.waitForTimeout(1500);
+    const r = await p.evaluate(() => { const ps = [...document.querySelectorAll(".people-strip .ps img")].map(i => Math.round(i.getBoundingClientRect().width)), rs = document.querySelector(".r80-main, .r80-grid"), sc = document.querySelector('main.view[data-screen="People"] header.scene').getBoundingClientRect(); return { ps, scene: Math.round(sc.height), roster: Math.round(rs.getBoundingClientRect().top) }; });
+    assert.ok(r.ps.length >= 3 && r.ps.every(w => w >= 48), "leaders show their paintings: " + r.ps); assert.ok(r.scene <= 170, "top band is compact: " + r.scene); assert.ok(r.roster <= 440, "the list starts high: " + r.roster);
+    const id = await p.evaluate(() => members(pch()).filter(x => !x.P)[3].id); await p.evaluate(id => S80open(id), id); await p.waitForTimeout(700);
+    const h = await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer"), m = d.querySelector(".profile-identity .m"), x = d.querySelector(".x").getBoundingClientRect(), c = d.querySelector(".profile-identity").getBoundingClientRect(); const txt = m.textContent, lines = [...m.querySelectorAll(".nw")].map(e => Math.round(e.getBoundingClientRect().left)); return { txt, startDot: /^\s*·/.test(txt), born: /born/i.test(d.textContent.slice(0, 600)), overlap: !(x.right <= c.left || x.left >= c.right || x.bottom <= c.top || x.top >= c.bottom) }; });
+    assert.equal(h.born, false, "age only, no birth year"); assert.equal(h.startDot, false); assert.equal(h.overlap, false, "the close button does not cover the header card");
+    assert.doesNotMatch(await p.evaluate(() => document.querySelector(".r80-doss .pro-style").textContent), /record is below/, "the line says something true about the dealings");
+  });
+});
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
