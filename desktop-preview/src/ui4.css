@@ -2836,3 +2836,37 @@ html body .shell #main-content[data-screen="Energy"] .cpe-pipe :is(small,.cpe-no
 html body .shell #main-content[data-screen="Energy"] .cpe-pipe li{grid-template-columns:minmax(150px,1fr) minmax(120px,1.5fr) 64px minmax(210px,1.5fr)}
 @media(max-width:1100px){html body .shell #main-content[data-screen="Energy"] .cpe-pipe li{grid-template-columns:minmax(130px,1fr) minmax(90px,1fr) 60px minmax(190px,1.6fr)}}
 html body .shell #main-content#main-content[data-screen="History"] .cpr-plot{margin-right:34px}
+
+/* Nation: the title keeps its own row under the unsaved notice, the state record sits under the map it is chosen from, and the trend chart sits beside the measures that change it */
+@media(min-width:1000px){
+html body .shell #main-content#main-content[data-screen="State"] > .c{grid-column:1/-1;grid-row:1}
+html body .shell #main-content#main-content[data-screen="State"] > header.scene{grid-column:1/-1;grid-row:2}
+html body .shell #main-content#main-content[data-screen="State"] .nation-atlas{grid-column:1;grid-row:3;align-self:start}
+html body .shell #main-content#main-content[data-screen="State"] > .cp-nation{grid-column:2;grid-row:3;margin-top:150px !important}
+html body .shell #main-content#main-content[data-screen="State"] > .cols > .stack{display:contents}
+html body .shell #main-content#main-content[data-screen="State"] .nation-state-record{grid-column:1;grid-row:4 / span 2;margin:0 !important}
+html body .shell #main-content#main-content[data-screen="State"] .nation-budget{grid-column:2;grid-row:4;margin:0 !important}
+html body .shell #main-content#main-content[data-screen="State"] .nation-conditions{grid-column:2;grid-row:5;margin:0 !important}
+html body .shell #main-content#main-content[data-screen="State"] .nation-trend{grid-column:1;grid-row:6;margin:0 !important}
+html body .shell #main-content#main-content[data-screen="State"] .nation-metric-panel{grid-column:2;grid-row:6;margin:0 !important}
+}
+/* Press: the coverage comparison is dark ink on paper */
+html body .shell #main-content#main-content[data-screen="News"] .mp-A .c105-compare{background:#e4d9bd !important;border-color:#a8946a !important}
+html body .shell #main-content#main-content[data-screen="News"] .mp-A .c105-compare > summary{color:#2b2416 !important}
+/* Economy: the chart above already draws these four measures, so the cards keep only what it does not say */
+html body .shell #main-content#main-content[data-screen="Economy"] .ch76-workspace[aria-label="Economic trajectory"] .ch76-trend:not([data-ch76-count="1"]) :is(svg,.ch76-axis,.ch76-reading){display:none !important}
+html body .shell #main-content#main-content[data-screen="Economy"] .ch76-workspace[aria-label="Economic trajectory"] .ch76-four{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+html body .shell #main-content#main-content[data-screen="Economy"] .economic-year.ch59-merged{background:none !important;border:0 !important;box-shadow:none !important;padding:0 4px !important;min-height:0 !important}
+html body .shell #main-content#main-content[data-screen="Economy"] .economic-year.ch59-merged h3{display:none !important}
+@media(max-width:1100px){html body .shell #main-content#main-content[data-screen="Economy"] .ch76-workspace[aria-label="Economic trajectory"] .ch76-four{grid-template-columns:1fr 1fr !important}}
+
+/* Press: the "what moved the race" figures were black on navy; every line gets its own light ink. The archive search sits on paper, not grey. */
+html body .shell #main-content#main-content[data-screen="News"] .press-why :is(h4,.pw-t){color:#e9d9a8 !important}
+html body .shell #main-content#main-content[data-screen="News"] .press-why :is(h5,small){color:#b4c2cf !important}
+html body .shell #main-content#main-content[data-screen="News"] .press-why .pw-row,html body .shell #main-content#main-content[data-screen="News"] .press-why .pw-row > span{color:#e3eaf0 !important}
+html body .shell #main-content#main-content[data-screen="News"] .press-why b.up{color:#8fd1a6 !important}
+html body .shell #main-content#main-content[data-screen="News"] .press-why b.dn{color:#f0a09d !important}
+html body .shell #main-content#main-content[data-screen="News"] .c105-search{background:#e4d9bd !important;border-color:#a8946a !important}
+html body .shell #main-content#main-content[data-screen="News"] .c105-compare :is(section,.c105-outlets){background:transparent !important;border-color:#a8946a !important}
+html body .shell #main-content#main-content[data-screen="News"] .c105-compare :is(h3,h4,p,strong,small,span,summary){color:#2b2416 !important}
+html body .shell #main-content#main-content[data-screen="News"] .cpp-c{background:rgba(196,154,58,calc(.08 + var(--a) * .4)) !important;color:#f3f6f9 !important}
