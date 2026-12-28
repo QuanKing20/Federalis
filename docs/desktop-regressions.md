@@ -104,3 +104,13 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#1016](https://github.com/QuanKing20/Republic/pull/1016) | Prevent misinterpreted absolute regulation targets and no-op bills | `tests/hourly-regulation-target.test.js` |
 | [#1027](https://github.com/QuanKing20/Republic/pull/1027) | Enforce NPC wage uniformity agenda eligibility | `tests/hourly-wage-uniformity-eligibility.test.js` |
 | [#1035](https://github.com/QuanKing20/Republic/pull/1035) | Prevent renewal of unstarted sector relief programs | `tests/hourly-sector-aid-lifecycle.test.js` |
+| [#426](https://github.com/QuanKing20/Republic/pull/426) | Stop campaign activity and payroll after a missed filing deadline | `tests/hourly-filing-deadline.test.js` |
+| [#433](https://github.com/QuanKing20/Republic/pull/433) | Honor resting volunteers in community projects | `tests/hourly-project-crew-rest.test.js` |
+| [#435](https://github.com/QuanKing20/Republic/pull/435) | Respect volunteer rest in grassroots story decisions | `tests/hourly-crew-delegation-rest.test.js` |
+| [#436](https://github.com/QuanKing20/Republic/pull/436) | Enforce federal election calendar for House incumbents | `tests/hourly-federal-reelection-calendar.test.js` |
+| [#441](https://github.com/QuanKing20/Republic/pull/441) | Stop former governors receiving new gubernatorial events | `tests/hourly-governor-transition.test.js` |
+| [#450](https://github.com/QuanKing20/Republic/pull/450) | Preserve resolved federal budgets across fiscal-year rollover | `tests/hourly-player-federal-budget.test.js` |
+| [#451](https://github.com/QuanKing20/Republic/pull/451) | Preserve temporary federal tax expirations | `tests/hourly-tax-jurisdiction-expiry.test.js` |
+| [#496](https://github.com/QuanKing20/Republic/pull/496) | Preserve paid ballot access when returning to a filed campaign | `candidate-qa/hourly-filed-ballot-return.cjs` |
+| [#583](https://github.com/QuanKing20/Republic/pull/583) | Preserve incumbent campaigns after a refused race change | `candidate-qa/hourly-rejected-race-sitout.cjs` |
+| [#628](https://github.com/QuanKing20/Republic/pull/628) | Preserve federal tax rates when delayed relief expires | `candidate-qa/hourly-federal-tax-clamp.cjs` |
