@@ -14,6 +14,14 @@ const get = (st, k) => JSON.parse(run(`JSON.stringify(CAL_BA.${st}&&CAL_BA.${st}
 // [sig, fee in thousands] read from the statutes named in the research note
 const READ = {
   IA: { seat: [50, 0], ss: [100, 0], ush: [1726, 0], uss: [3500, 0], gov: [3500, 0] },
+  WA: { seat: [0, .725], ss: [0, .725], ush: [0, 1.74], uss: [0, 1.74], gov: [0, 2.343] },
+  NE: { seat: [0, .12], ss: [0, .12], ush: [0, 1.74], uss: [0, 1.74], gov: [0, 1.05] },
+  OK: { seat: [0, .5], ss: [0, .75], ush: [0, 1], uss: [0, 2], gov: [0, 2] },
+  LA: { seat: [0, .6], ss: [0, .6], ush: [0, 1.5], uss: [0, 3.5], gov: [0, 2.5] },
+  WI: { seat: [200, 0], ss: [400, 0], ush: [1000, 0], uss: [2000, 0], gov: [2000, 0] },
+  CT: { seat: [230, 0], ss: [975, 0], ush: [2800, 0], uss: [14000, 0], gov: [14000, 0] },
+  NM: { seat: [54, 0], ush: [865, 0], uss: [2430, 0], gov: [2430, 0] },
+  SD: { ush: [1700, 0], uss: [1700, 0], gov: [1700, 0] },
   CO: { seat: [1000, 0], ss: [1000, 0], ush: [1500, 0], uss: [12000, 0], gov: [12000, 0] },
   HI: { seat: [0, .25], ss: [0, .25], ush: [0, .075], uss: [0, .075], gov: [0, .75] },
   OH: { seat: [50, 0], ss: [50, 0], ush: [50, 0], uss: [1000, 0], gov: [1000, 0] },
@@ -50,7 +58,7 @@ test("every state marked checked is documented with a source, and the note lists
   for (const s of checked) assert.ok(doc.includes(names[s]) || early.includes(names[s]), `${names[s]} has a source note`);
   assert.ok(checked.length >= 34, "at least 34 states carry a checked figure: " + checked.length);
   const unchecked = doc.slice(doc.indexOf("## Not checked"), doc.indexOf("## Simplifications"));
-  for (const s of ["Alabama", "Arizona", "Wisconsin", "Tennessee"]) assert.ok(unchecked.includes(s), s + " is listed as unchecked");
+  for (const s of ["Alabama", "Arizona", "Kentucky", "Tennessee"]) assert.ok(unchecked.includes(s), s + " is listed as unchecked");
 });
 test("an unchecked office says it is an estimate; a checked one does not", () => {
   run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 7, nm: "Bal", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
