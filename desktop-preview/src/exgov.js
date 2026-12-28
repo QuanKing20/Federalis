@@ -89,7 +89,7 @@ function xgHero(X) {
   const scene = scenePaintH(show === "F" ? "president-office" : "governor-office");
   if (!l) return `<div class="xhero">${scene}${xheroFaceH(show)}<div class="ht"><div><small>${lvName(show)}</small><h2>${chN(show)} ${xgE(X.chief.nm)}</h2></div><div class="m">${nn(ags(show).filter(a => !headOf(a)).length,"department")} run by acting heads</div></div></div>`;
   // The status line carries facts the top bar and the lists below do not: standing orders, litigation and the budget.
-  const cases = G.ct.cs.filter(x => x.st != "closed").length, ord = X.E.ord.filter(o => o.st === "active" && o.l === l).length, B = X.E.bud;
+  const cases = G.ct.cs.filter(x => x.st != "closed" && x.lv === l).length, ord = X.E.ord.filter(o => o.st === "active" && o.l === l).length, B = X.E.bud;
   const facts = [`${ord} order${ord === 1 ? "" : "s"} in force`, `${cases} case${cases === 1 ? "" : "s"} before the courts`, B && B.st && B.l === l ? `FY${B.fy} budget ${B.st === "done" ? "settled" : "open"}` : "", (() => { const v = l == "F" ? (typeof vpOf == "function" && vpOf()) : (typeof ltOf == "function" && ltOf()); return v ? `${l == "F" ? "Vice President" : ltTitle()} ${xgE(v.nm)}` : ""; })()].filter(Boolean);
   return `<div class="xhero">${scene}<div class="ht"><div><small>At your desk</small><h2>${l == "F" ? "The Oval Office" : "The Governor’s Mansion"}</h2></div><div class="m">${facts.join(" · ")}</div></div></div>`;
 }
@@ -165,7 +165,7 @@ function xgItem(X, r, compact) {
 }
 function xgRowH(X, r, compact) {
   if (r.kind === "item" || r.kind === "cab") return xgItem(X, r, compact);
-  if (r.kind === "bill") return xgBillRow(X, r.b);
+  if (r.kind === "bill") return compact ? xgBillRow(X, r.b) : `<li class="xg-q xg-bill">${xgSafe("The bill", () => signH(r.b))}</li>`;
   if (r.kind === "nom") return `<li class="xg-q"><div class="xg-q-h"><div><small class="xg-tag">Cabinet · ${xgE((AGD.find(x => x[0] === r.n.ag) || [0, ""])[1])}</small><b>${xgE(AGT[X.l][r.n.ag])} needs a nominee</b></div><span class="xg-due">Open</span></div>${xgNomH(r.n, X.l, true)}</li>`;
   const e = r.em;
   return `<li class="xg-q hot"><div class="xg-q-h"><div><small class="xg-tag">Emergency</small><b>${xgE(e.k)}: emergency powers in force</b></div><span class="xg-due hot">Until ${qlab(e.q1)}</span></div><p>Orders issued under emergency powers end with the emergency unless the legislature extends it.</p></li>`;
@@ -197,12 +197,32 @@ function xgCabTable(X) {
     </tbody></table>${anyHist ? "" : '<p class="xg-foot">You have not dealt with these officials yet; their standing with you appears here once you do.</p>'}`;
 }
 // What a legislator's desk really covers: state legislators pass the state budget; the Senate alone confirms federal nominees; the House does not.
-function xgRole() { const o = G.off; return o == 4 ? "As a member of the House you pass the federal budget, can investigate and can impeach; the Senate confirms nominees." : o == 5 ? "As a senator you confirm nominees, pass the federal budget and can investigate." : "As a legislator you pass budgets and can investigate; confirmations depend on the state." }
+function xgRole() { const o = G.off; return o < 0 ? "You hold no office, so you can read how it is run but decide nothing here." : o == 4 ? "As a member of the House you pass the federal budget, can investigate and can impeach; the Senate confirms nominees." : o == 5 ? "As a senator you confirm nominees, pass the federal budget and can investigate." : "As a legislator you pass budgets and can investigate; confirmations depend on the state." }
+// Layout A: bills to sign first, side by side, then every other matter as a row that opens. The most urgent one is open until the player opens another.
+// A matter with a single way forward shows its button in the row. The rows use the same decision cards as the Office and Courts screens.
+const xgKey0 = r => r.kind + (r.it ? r.it.id : r.n ? r.n.id : "");
+const xgOneWay = r => r.kind === "item" && r.it.opts.length === 1 && !r.bill;
+function xgMatters(X) {
+  const bills = X.queue.filter(r => r.kind === "bill"), rest = X.queue.filter(r => r.kind !== "bill"), first = rest.find(r => !xgOneWay(r) && r.kind !== "em");
+  const cur = XGV.row !== undefined && (XGV.row === "" || rest.some(r => xgKey0(r) === XGV.row)) ? XGV.row : first ? xgKey0(first) : "";
+  const row = r => {
+    if (r.kind === "em") return xgRowH(X, r, false);
+    const it = r.it, k = xgKey0(r), m = it && it.mid ? who(it.mid) : null, hot = r.left <= 0;
+    const ag = it ? it.ag : r.n.ag, tag = `${it ? (it.tag || KIND[it.k]) || "Note" : "Cabinet"}${ag ? " · " + ((AGD.find(x => x[0] === ag) || [0, ""])[1]) : ""}`;
+    const head = `<span class="xg-r-f">${m ? portrait(m, 40) : `<i>${ic(r.kind === "nom" || r.kind === "cab" ? "people" : it.sub === "bud" ? "laws" : "draft", 20)}</i>`}</span><span class="xg-r-t"><small>${xgE(tag)}</small><b>${xgE(it ? it.t : AGT[X.l][r.n.ag] + " needs a nominee")}</b></span><span class="xg-due${hot ? " hot" : ""}">${it ? xgDue(r.left) : "Open"}</span>`;
+    if (xgOneWay(r)) return `<li class="xg-r xg-r-1"><div class="xg-r-h">${head}</div><p>${xgE(it.body)}${it.why ? " " + xgE(it.why) : ""}</p>${xgOpts(it)}</li>`;
+    const body = () => r.kind === "nom" ? xgNomH(r.n, X.l, true) : r.kind === "cab" || it.sub === "bud" ? `<ol class="xg-plain">${xgItem(X, r, false)}</ol>` : itemH(it);
+    return `<li class="xg-r"><details name="xgq" data-k="${k}"${cur === k ? " open" : ""}><summary class="xg-r-h" onclick="xgRowTog(event,'${k}')">${head}</summary>${cur === k ? `<div class="xg-r-b">${xgSafe("This matter", body)}</div>` : ""}</details></li>`;
+  };
+  return (bills.length ? `<section class="xg-sec xg-sign" aria-labelledby="xga-b"><div class="xg-sh"><h3 id="xga-b">Waiting for your signature <b>${bills.length}</b></h3></div><ol class="xg-list xg-sheets" data-n="${bills.length}">${bills.map(r => xgRowH(X, r, false)).join("")}</ol></section>` : "")
+    + (rest.length ? `<section class="xg-sec xg-rows" aria-labelledby="xga-q"><div class="xg-sh"><h3 id="xga-q">Needs your decision <b>${rest.length}</b></h3></div><ol class="xg-list">${rest.map(row).join("")}</ol></section>` : bills.length ? "" : `<section class="xg-sec xg-rows xg-quiet" aria-labelledby="xga-q"><div class="xg-sh"><h3 id="xga-q">Nothing is waiting</h3></div><p class="xg-none">Department heads bring matters to you when they need a decision. Use the quarter on the levers.</p></section>`);
+}
+// Drawn again rather than toggled, so only the open matter's cards are built.
+function xgRowTog(e, k) { e.preventDefault(); const d = e.currentTarget.parentElement; XGV.row = d.open ? "" : k; const top = d.getBoundingClientRect().top; render(); const n = document.querySelector(`.xg-r details[data-k="${k}"]`); if (n) { const s = n.querySelector("summary"); if (s) s.focus({ preventScroll: true }); window.scrollBy(0, n.getBoundingClientRect().top - top); } }
 function xgA(X) {
   const { l, show, rows } = X, E = X.E;
   const avg = Math.round(rows.reduce((s, r) => s + r.a.perf, 0) / rows.length), acting = rows.filter(r => !r.h).length;
-  const queue = l ? `<section class="xg-sec" aria-labelledby="xga-q"><div class="xg-sh"><h3 id="xga-q">${X.queue.length ? `Needs your decision <b>${X.queue.length}</b>` : "Nothing is waiting"}</h3></div>
-    ${X.queue.length ? `<ol class="xg-list">${X.queue.map(r => xgRowH(X, r, false)).join("")}</ol>` : `<p class="xg-none">Department heads bring matters to you when they need a decision. Use the quarter on the levers.</p>`}</section>`
+  const queue = l ? xgMatters(X)
     : `<section class="xg-sec"><div class="xg-sh"><h3>Your role</h3></div><p class="xg-none">${chN(show)} ${xgE(X.chief.nm)} (${X.chief.p}) runs the ${lvN(show)} government. ${xgRole()} Higher office puts these decisions on your desk.</p></section>`;
   const cab = `<section class="xg-sec" aria-labelledby="xga-c"><div class="xg-sh"><h3 id="xga-c">${l ? "Your cabinet" : "The cabinet"}</h3><small>Average performance ${avg} · ${acting} acting head${acting === 1 ? "" : "s"}</small></div>${xgCabTable(X)}</section>${l ? xgSafe("First in line", () => xgSuccH(l)) : ""}`;
   const nOrd = xgOrdersActive(X), nPr = X.probes.length;

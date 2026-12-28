@@ -39,7 +39,7 @@ function dkQueue(W){
  if(W.brk)q.push({k:"s"+W.brk.id,tag:"Breaking",t:W.brk.t,due:"",hi:1,h:officeStoryRow(W.brk)});
  for(const it of W.inbox)if(!cab.includes(it)){const left=it.due-G.n.q;q.push({k:"i"+it.id,tag:(it.tag||KIND[it.k])||"Note",t:it.t,due:left<=1?"before advancing":left+" quarters",h:itemH(it),face:it.mid?who(it.mid):null})}
  for(const s of W.dec)if(s!==W.brk)q.push({k:"s"+s.id,tag:(SXC[s.k]||SXC.gen)[2],t:s.t||(SXC[s.k]||SXC.gen)[2],due:"",h:officeStoryRow(s)});
- for(const b of W.sig)q.push({k:"b"+b.id,tag:"Signature",t:b.t,due:"",h:officeSignatureRow(b)});
+ for(const b of W.sig)q.push({k:"b"+b.id,tag:"Signature",t:b.t,due:"",h:G.off===1?signH(b):officeSignatureRow(b)});
  // most important first (deskRank in office.js); the sort is stable, so equal ranks keep their order
  const rk=x=>x.rawExec?90:x.k[0]=="s"&&W.brk&&x.k=="s"+W.brk.id?85:x.k[0]=="b"?80:x.k[0]=="i"?deskRank(W.inbox.find(i=>"i"+i.id==x.k)):x.k[0]=="s"?45:20;
  return q.map((x,i)=>({x,i,r:rk(x)})).sort((a,b)=>b.r-a.r||a.i-b.i).map(o=>o.x)}

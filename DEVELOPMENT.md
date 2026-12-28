@@ -32,6 +32,18 @@
 - The front page comes first and the archive search moves below it (on top under All stories). Rules and sources: `docs/research/newspapers.md`. Tests: `tests/press-desk.test.js`.
 - Known: the separate older build in root `src/` keeps the old press page.
 
+## Dec 28: THE HANDBOOK, AND WHAT A GOVERNOR OR PRESIDENT SIGNS
+
+Also in this round: two browser checks that failed online on f4f9637aa (the Elections page was 8 px over its height limit because sections doubled their gaps; the words "At stake:" were pale on cream on the Office), nominee initials dark on dark, bill sheets side by side now start level, and a vetoed bill is tagged Veto, not Law, in History.
+
+Found by playing a governor and a President for two years each with the shipped buttons (the office itself was set by script).
+
+- **Handbook** (`help.js`, `encyc.js`): the first page asks eight questions a new player has (`GASK`, topics `ask-*`, category "Your first hour"). Each answer is one lead line, one drawing or strip and at most four steps, with a button that opens the screen (`gOpen`) and links to the long topic. Every page has a room painting at its head and cream paper under it. An italic mention of another topic's exact title becomes a link. To add a question, add a row to `GASK` and a topic; the test limits it to 130 words and one page.
+- **Signing sheet** (`signH` in `screens.js`): one bill on the player's desk, used on Executive, in the Chamber and on a governor's Office. The facts come from `deskVotes`, `deskWord` and `deskDepts`, which the older text version `deskH` now uses too, so the two cannot disagree. The buttons are the shipped `setAct`.
+- **Executive, layout A** (`xgMatters` in `exgov.js`): bills first, then one row per matter. One row is open at a time (`XGV.row`); its body is the same decision card as Office and Courts, so stakes appear there as well. A matter with one way forward shows its button in the row.
+- **An executive's record** (`G.me.xr`, optional, written by `execRec` in `congress.js`): what was signed, signed by the office for want of an answer, vetoed or overridden. History and its tiles read it, with the orders in `G.ex.ord`. Decisions made before this change were not stored and are not invented.
+- Counts of court cases on the Executive banner and the Office line now cover the player's own government only; they used to add the other level's cases.
+
 ## Dec 28 THE EMPTY AND PLAIN SCREENS (graphics thread)
 - History before the first act shows one empty state (four kinds of entry, four ways to start) instead of a row of zeros and three empty boxes; the figures, voting record and milestones join once they have something in them (`chamber-ch70.js`, `history()`).
 - Elections, "What is moving the race": full width under the moves. `rkForces/rkForcesH` (raceview.js) draw the published poll's own terms from the player's side; `RKFORCE` holds the one-line note for each. Add a note there when a new term is added to `termsOf`. No total is shown, because the poll carries a margin of error.

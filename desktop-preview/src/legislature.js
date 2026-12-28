@@ -431,7 +431,7 @@ const LGX = (() => {
   function signatureBlock() {
     const pending = (G.bills || []).filter(b => b.st === "exec" && G.off === (b.lvl === "F" ? 2 : 1));
     if (!pending.length) return "";
-    return `<section class="lgx-panel lgx-sign" aria-label="Awaiting your signature"><header class="lgx-panel-head"><div><h2>Awaiting your signature</h2><p class="lgx-sub">Bills that have passed the legislature and now need your signature or veto.</p></div></header>${pending.map(b => bCard(b)).join("")}</section>`;
+    return `<section class="lgx-panel lgx-sign" aria-label="Awaiting your signature"><header class="lgx-panel-head"><div><h2>Awaiting your signature</h2><p class="lgx-sub">Bills that have passed the legislature and now need your signature or veto.</p></div></header><div class="lgx-sheets" data-n="${pending.length}">${pending.map(b => signH(b, histH(b))).join("")}</div></section>`;
   }
 
   function mastheadA(st) {
