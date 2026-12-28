@@ -17,3 +17,4 @@
 /* the dossier rebuild supplies its own heading for this section */
 [data-slot="personality"] .chr-box>.command-kicker{display:none}
 [data-slot="personality"] .chr-box{margin:0;padding:0;border:0;border-radius:0;background:none}[data-slot="personality"] .chr-box h3{margin:2px 0 6px}
+html body [data-slot="personality"] .chr-box>.command-kicker,html body [data-slot="personality"] .chr-box>small:first-child{display:none !important}
