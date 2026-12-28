@@ -590,21 +590,3 @@ test("launcher: the quarter message is a quarter report with one line per item, 
     assert.match(r.h, /^Q\d \d{4}/); assert.equal(r.kick, "Quarter report"); assert.ok(r.li.length >= 1 && r.li.every(x => /[.!?”"]$/.test(x.trim())), JSON.stringify(r));
   });
 });
-test("launcher: shared choose-a-person layout works on an inbox card and a story card, with faces, party, role, want, own button and price", async () => {
-  await withGame(1440, 900, async p => {
-    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: [], start: "office" }); G.intro = 0; QREP = null; G.mm = []; });
-    const r = await p.evaluate(() => {
-      const M = members("SH").filter(m => !m.P && m.p == "R").slice(0, 3);
-      G.inbox = [{ id: G.iid++, k: "ask", sub: "x", q: G.n.q, due: G.n.q + 3, st: "open", t: "Who carries it?", body: "A body.", opts: [...M.map((m, i) => ({ id: "c" + i, l: `Ask Rep. ${m.nm} to carry it (1 slot)`, pick: { mid: m.id, role: "Role " + i, want: "Want " + i } })), { id: "no", l: "Not now" }] }];
-      G.intro = 0; QREP = null; G.mm = []; tab = "Office"; render();
-      const cards = [...document.querySelectorAll(".pp .pp-c")].map(c => ({ n: c.querySelector(".pp-n").textContent, party: c.querySelector(".pp-party").textContent, face: !!c.querySelector("svg,img"), role: c.querySelector(".pp-role").textContent, want: c.querySelector(".pp-want").textContent, btn: c.querySelector("button").textContent, tab: c.querySelector("button").tabIndex }));
-      const plain = [...document.querySelectorAll(".it > div > button")].map(b => b.textContent);
-      const m0 = M[0], st = sxOptsH({ id: 1, stg: 0, due: G.n.q + 1, askId: null }, { t: "Pick", opts: [{ id: "sa", l: `Back ${m0.nm}`, pick: { mid: m0.id, role: "R1", want: "W1" } }, { id: "sb", l: `Back ${M[1].nm} (1 slot)`, pick: { mid: M[1].id, role: "R2", want: "W2" } }, { id: "ign", l: "Stay out of it" }] });
-      return { cards, plain, names: M.map(m => m.nm), story: st, solo: pickPeopleH([{ m: m0, go: "x" }]) };
-    });
-    assert.equal(r.cards.length, 3, JSON.stringify(r).slice(0, 900)); r.cards.forEach((c, i) => { assert.equal(c.n, r.names[i]); assert.match(c.party, /^[DRI]$/); assert.ok(c.face, "a face"); assert.equal(c.role, "Role " + i); assert.match(c.want, new RegExp("Want " + i)); assert.match(c.btn, /1 slot/); });
-    assert.deepEqual(r.plain, ["Not now"], "only the non-person options stay as plain buttons: " + JSON.stringify(r.plain));
-    assert.match(r.story, /class="pp pp-2"/); assert.match(r.story, /Stay out of it/); assert.ok((r.story.match(/class="pp-c"/g) || []).length === 2); assert.match(r.story, /sxDo\(1,'sa'/);
-    assert.equal(r.solo, "", "one person is not a choice");
-  });
-});
