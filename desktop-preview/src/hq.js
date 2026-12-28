@@ -46,6 +46,8 @@ function officialH(){const en=G.en;if(!en||en.none||!en.shares||!en.mine)return"
  ${gap!=null?`<p class="m">The last published poll before the vote had you at <b>${f1(en.myPoll)}%</b>; you finished at <b>${f1(en.myShare)}%</b> — ${Math.abs(gap)<1?"within a point of the polling":f1(Math.abs(gap))+" points "+(gap>0?"ahead of":"behind")+" the polling"}. Polls cannot see turnout, and turnout is what decided it.</p>`:""}
  ${en.bl?`<div class="official-areas">${en.bl.map(b=>`<div class="row n"><span>${esc(BL[b.k]||b.k)}</span><b>${f1(Number(b.D))}% Democratic${tot?` · ${Math.round(b.w/tot*100)}% of the vote`:""}</b></div>`).join("")}</div>`:""}
  <p style="margin:8px 0 0"><button class="s" onclick="G.en.seen=0;render()">Review the election night reporting</button></p></section>`}
+// The national environment for the next election, in the same numbers the vote model uses (natTide). Pure.
+function tideH(C,yr){const k=C&&C.k?C.k:"seat";return`<div class="c tide-note"><h3>National environment</h3><p class="m">${esc(tideNote(k,G.n,yr))} <small>(${yr} election)</small></p></div>`}
 function vE(){const C=G.camp,me=G.me,nx=NEXTY(),o=runOpts(nx),ap=(G.apH||[]).slice(-24),tr=theme(),h=HQ();
  const head=`${hqRetainedH(C)}${cdView()}${C&&!C.dead&&inRace(C)?`<div class="c">${phaseH(C)}</div>`:""}`;
  // A night that is over leads with its result, not with the office picker.

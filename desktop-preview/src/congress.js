@@ -64,7 +64,10 @@ function organize(ch){const M=members(ch);if(!M.length){G.ld[ch]=null;G.cm[ch]=[
  const pick1=p=>{const cau=M.filter(m=>m.p==p),sc=leadSc(M,p);return cau.slice().sort((a,b)=>sc(b)-sc(a)||a.id-b.id)[0]};
  const lm=G.lov&&G.lov[ch]&&M.find(m=>m.id==G.lov[ch]&&m.p==maj);if(G.lov&&G.lov[ch]&&!lm)delete G.lov[ch];
  const pv=G.ld[ch],ldr=(lm||pick1(maj)||M[0]).id,same=pv&&pv.lead==ldr&&pv.maj==maj&&pv.q0!=null;
- G.ld[ch]={maj,lead:ldr,min:(pick1(mn)||M[0]).id,seats:{D:cnt("D"),R:cnt("R")},q0:same?pv.q0:G.n.q,s0:same?pv.s0:+(cnt(maj)/M.length).toFixed(3),cq:pv?pv.cq:undefined};
+ const sur=m=>String(m.nm||"").trim().split(/\s+/).pop(),lmem=M.find(m=>m.id==ldr);
+ /* new games only (G.lsn, set by newGame): the two floor leaders never share a surname, which reads as a bug; saves made before keep their leaders */
+ const mnm=(()=>{const a=pick1(mn);if(!G.lsn||!a||!lmem||sur(a)!=sur(lmem))return a;const sc=leadSc(M,mn),alt=M.filter(m=>m.p==mn&&sur(m)!=sur(lmem)).sort((x,y)=>sc(y)-sc(x)||x.id-y.id)[0];return alt||a})();
+ G.ld[ch]={maj,lead:ldr,min:(mnm||M[0]).id,seats:{D:cnt("D"),R:cnt("R")},q0:same?pv.q0:G.n.q,s0:same?pv.s0:+(cnt(maj)/M.length).toFixed(3),cq:pv?pv.cq:undefined};
  const size=Math.max(5,Math.ceil(M.length/3)),ms=cnt(maj)/M.length,mq=Math.min(size-1,Math.max(1,Math.round(size*ms))),pc=G.pcm||[];
  const used={c:new Set(),r:new Set()};G.cm[ch]=COMS.map(([id,nm],ci)=>{const aff=m=>(CAT2COM[m.cat]==id?3:0)+(id=="fin"?.25*m.yrs+m.amb:.1*m.yrs)+1.5*hn(m.id,ci+7)+(m.P&&pc.includes(id)?20:0)-2.5*(m.bot||0),
    top=(p,n)=>M.filter(m=>m.p==p).sort((a,b)=>aff(b)-aff(a)||a.id-b.id).slice(0,n);
@@ -259,7 +262,10 @@ function myPledge(b){const d=(G.dl||[]).find(x=>x.st=="open"&&x.by=="me"&&x.bill
 // pressed this session and which most of the committee already backs after testimony, is marked up the day of its hearing, as uncontested bills are
 // in real committees. A bill nobody presses, a minority-party bill and any contested bill still wait a quarter.
 // Friendly = the sponsor's party runs both chambers. Small = at most two provisions; first = the player has no law of their own yet. Later and bigger bills keep the full pace.
-function easyBill(b,ch){const ld=G.ld[ch],oc={SH:"SS",SS:"SH",USH:"USS",USS:"USH"}[ch],lo=oc&&G.ld[oc];return !!(b.sp.id==0&&!b.req&&ld&&lo&&b.sp.p==ld.maj&&b.sp.p==lo.maj&&(b.p||[]).length<=2&&pressOK(b)&&!G.done.some(x=>x.sp.id==0&&!x.req&&x.st=="law"))}
+// Consent route: a small first bill that has cleared the committee-hearing gate and that almost nobody in the chamber opposes can be placed on a
+// consent calendar even for a minority-party sponsor (docs/research/first-bill-pace.md). Nays leaning against it must be at most a tenth of the chamber.
+function consentOK(b,ch){const w=whipN(b,ch),tot=w.tot||members(ch).length;return tot>0&&w.n<=Math.floor(tot*.1)&&w.y>=Math.ceil(tot*.8)}
+function easyBill(b,ch){const ld=G.ld[ch],oc={SH:"SS",SS:"SH",USH:"USS",USS:"USH"}[ch],lo=oc&&G.ld[oc];return !!(b.sp.id==0&&!b.req&&ld&&lo&&(b.p||[]).length<=2&&pressOK(b)&&!G.done.some(x=>x.sp.id==0&&!x.req&&x.st=="law")&&((b.sp.p==ld.maj&&b.sp.p==lo.maj)||consentOK(b,ch)))}
 function easyMark(b,ch,M){return easyBill(b,ch)&&yesN(M,b,b.ver[ch]||b.p)>=Math.ceil(M.length*.6)}
 function easyFloor(b,ch){if(!easyBill(b,ch))return false;const w=whipN(b,ch);return w.y>=Math.ceil((w.tot||members(ch).length)*.6)}
 function schedule(ch){const cal=G.bills.filter(b=>b.st=="calendar"&&b.ch==ch);if(!cal.length)return;const ld=G.ld[ch],L=who(ld.lead),M=members(ch),maj=M.filter(m=>m.p==ld.maj),out=[];
@@ -307,7 +313,7 @@ function floor(b){const ch=b.ch,V=b.ver[ch]||b.p,ld=G.ld[ch],path=fpath(b);b.sch
     if(b.cf>=3)kill(b,ch,`Abandoned after ${b.cf} failed cloture votes; the minority could block with 41 votes.`);return}}}
  relUpdate(r.M,b,r.yes,path==="susp",V);
  if(!pass){kill(b,ch,`Failed on the ${CHN[ch]} floor: Yeas ${r.y}, Nays ${r.n}${rcNote(r)} (${ts(r.t)}).${vpTie(ch,r,b)?` ${vpName()} voted Nay on the tie.`:quorum(r)||!isFedCh(ch)?"":" No quorum was present."}${b.sp.id==0?" Your colleagues rejected your bill.":""}`);return}
- log(b,ch,"passage",`Passed the ${CHN[ch]}${isFedCh(ch)?"":" on third reading"}${path=="susp"?" under suspension of the rules (40 minutes of debate, no amendments, two thirds needed)":path=="rule"?" under a special rule from the Rules Committee":""}: Yeas ${r.y}, Nays ${r.n}${rcNote(r)} (${ts(r.t)}).${tie&&!carried(ch,r)?" The Vice President voted Yea to break the tie.":""}${b.disch?(ch=="USH"?" Brought up by discharge petition.":" Brought up over the leadership’s objection."):""}`);afterPass(b,ch,V)}
+ log(b,ch,"passage",`Passed the ${CHN[ch]}${isFedCh(ch)?"":" on third reading"}${path=="susp"?" under suspension of the rules (40 minutes of debate, no amendments, two thirds needed)":path=="rule"?" under a special rule from the Rules Committee":""}: Yeas ${r.y}, Nays ${r.n}${rcNote(r)} (${ts(r.t)}).${tie&&!carried(ch,r)?" The Vice President voted Yea to break the tie.":""}${b.disch?(ch=="USH"?" Brought up by discharge petition.":" Brought up over the leadership’s objection."):""}`);if(b.sp.id==0&&!b.req&&ch==b.org){if(!G.ms.some(x=>x.k=="firstpass")){milestone("firstpass",`Your first bill passed the ${CHN[ch]}`);moment("pass"+b.id,"Your bill passed",b.t,[["The vote:",`Yeas ${r.y}, Nays ${r.n}${rcNote(r)}.`],["What it means:",`The ${CHN[ch]} has approved it. It is not law until ${oth(ch)?`the ${CHN[oth(ch)]} and `:""}the ${isFedCh(ch)?"President":"Governor"} act${oth(ch)?"":"s"}, and your sponsorship is on the record.`]])}}afterPass(b,ch,V)}
 function afterPass(b,ch,V){b.pass[ch]=1;b.ver[ch]=V;const o=oth(ch);
  if(ch==b.org&&o&&members(o).length){delete G.act["v"+b.id];b.ch=o;b.st="committee";b.age=0;b.hn=0;b.hd=0;b.fv=0;b.ix=0;b.clo=0;b.cf=0;b.ver[o]=V.map(p=>({...p}));b.cmt={};b.tst={};log(b,o,"transfer",`Sent to the ${CHN[o]}.`);if(typeof vetoNote=="function")vetoNote(b,o);
   // a companion bill with identical provisions already waiting in that chamber is set aside: the chamber takes up the bill the other chamber passed

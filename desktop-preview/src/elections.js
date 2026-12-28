@@ -26,7 +26,7 @@ function elVariant() {
   return n === 1 ? "A" : n === 2 ? "B" : n === 3 ? "C" : "base";
 }
 function electionsPreviewActive() { if (typeof rkOn === 'function' && rkOn() > 0) return false; return elVariant() !== 'base'; }
-function electionsView() { const v = elVariant(); return v === "A" ? elDesignA() : v === "B" ? elDesignB() : v === "C" ? elDesignC() : vE(); }
+function electionsView() { const v = elVariant(), tide = typeof tideH === "function" ? tideH(G.camp, NEXTY()) : ""; return tide + (v === "A" ? elDesignA() : v === "B" ? elDesignB() : v === "C" ? elDesignC() : vE()); }
 function elMoney(k) { return typeof hqMoney === "function" ? hqMoney(k) : "$" + Math.round(Number(k) * 1000).toLocaleString("en-US"); }
 function elOfficeName(k) { try { return officeFor(k).t; } catch (e) { return k === "seat" ? "State legislative seat" : (typeof KN !== "undefined" && KN[k]) || k; } }
 function elLive(C) { return !!(C && !C.dead && typeof inRace === "function" && inRace(C)); }
@@ -181,6 +181,22 @@ function elOppData(C, c, pst, pr) {
   const s = cs(C, c), w = weak(C, c), known = C.rev > 0 || (typeof HQ === "function" && HQ().pol) || c.P, st = strengths(C, c);
   return { s, w, known, st, style: (typeof STRAT !== "undefined" && STRAT[s.st]) || "campaign", standing: pr && Number.isFinite(pst[c.id]) ? f1(pst[c.id]) + "%" : "" };
 }
+// Head-to-head: both candidates, the gap in the polls and the time left, from numbers the game already computes. Read-only.
+function elVersusH(C, d) {
+  if (!C || !d || C.ind || C.dead) return "";
+  const me = G.me, opp = d.opp;
+  if (!opp || opp === me || !Number.isFinite(d.sh)) return "";
+  const ph = typeof rkPhase === "function" ? rkPhase(C) : null, pr = C.ph === "prim" && C.ind !== me;
+  const mine = d.pres ? d.gp.ev : d.sh, theirs = d.pres ? d.gp.total - d.gp.ev : 100 - d.sh, tot = mine + theirs || 1, my = cl(mine / tot * 100, 0, 100);
+  const gap = d.pres ? Math.abs(d.gp.ev - (d.gp.total - d.gp.ev)) : Math.abs(2 * d.sh - 100), unit = d.pres ? "EV" : "points";
+  const ahead = d.pres ? d.gp.ev >= d.gp.majority : d.sh >= 50, even = gap < (d.pres ? 1 : 0.1);
+  const verdict = even ? "Dead even" : `${ahead ? "You lead" : esc(opp.nm.split(" ").pop()) + " leads"} by ${d.pres ? gap : f1(gap)} ${unit}`;
+  const left = ph ? ph.left : null, when = ph ? `${ph.left === 0 ? "This quarter" : nn(ph.left, "quarter") + " to go"} until ${ph.target}` : "";
+  const fig = (x) => d.pres ? `${x}<small> EV</small>` : `${f1(x)}<small>%</small>`;
+  const side = (c, v, cls, tag) => `<button type="button" class="vs-c ${cls}" onclick="openPro(${c.id})" aria-label="Open dossier for ${esc(c.nm)}"><span class="vs-face">${portrait(c, 104)}</span><span class="vs-name">${esc(c.nm)}</span><small>${pb2(c.p)} ${esc(tag)}</small><b class="vs-fig">${fig(v)}</b></button>`;
+  return `<section class="el-vs ${ahead && !even ? "is-ahead" : even ? "is-even" : "is-behind"}" aria-label="Head to head"><div class="vs-top"><span class="vs-kick">${pr ? "If you win the nomination" : "Head to head"}</span><span class="vs-when">${esc(when)}</span></div><div class="vs-row">${side(me, mine, "vs-me", "You")}<div class="vs-mid"><div class="vs-verdict">${verdict}</div><div class="vs-bar" role="img" aria-label="${esc(verdict)}"><i class="vs-a" style="width:${my.toFixed(1)}%"></i><i class="vs-b" style="width:${(100 - my).toFixed(1)}%"></i><u></u></div><small class="vs-note">${d.pres ? `${d.gp.majority} electoral votes to win · ${d.gp.tossups} in toss-up states` : `Polling estimate, ±${f1(d.moe)} points. It cannot see turnout or late deciders.`}</small></div>${side(opp, theirs, "vs-opp", C.seat === opp ? "Incumbent" : "Opponent")}</div></section>`;
+}
+function cpVersusTop() { try { const C = G.camp; return C && elLive(C) ? elVersusH(C, elPollData(C)) : ""; } catch (e) { return ""; } }
 function elOpponentsH(v, C) {
   if (!C || !elLive(C)) return "";
   const me = G.me, pr = C.ph === "prim", pe = C.ind === me;
@@ -513,7 +529,7 @@ function cpElectionPlan() {
     const active = campaign && inRace(campaign);
     const closed = !ups[0] || active ? "" : campaign?.out === "primary" ? "Lost primary" :
       campaign?.out || campaign?.dead ? "Campaign over" : !filingOpen() ? "Filing closed" : "";
-    rows.push({ k, t: o.t, ups, st, lim, closed, active, capped, tl, succession, why: succession ? "You hold this office and cannot run for an immediate new term" : st == "held" ? (lim ? (tl ? `${esc(sn(G.home))} limits members to ${nn(tl,"year")}. You cannot serve another term.` : "You hold this office and cannot serve another term") : tl && capped.some(Boolean) ? `You hold this office; ${sn(G.home)} limits members to ${nn(tl,"year")}` : "You hold this office") : st == "open" ? "Open to you" : st == "barred" ? "Barred by law" : st == "fix" ? esc("Open once you have it: " + lg.bar.split(" (")[0]) : lg.bar ? esc("Cannot run yet: " + lg.bar.split(" (")[0]) : "Cannot run yet", full: lg.bar ? esc((st == "fix" ? (lg.sig ? "Petition required: " : "Open once you have it: ") : "Cannot run yet: ") + lg.bar) : "" });
+    rows.push({ k, t: o.t, ups, st, lim, closed, active, capped, tl, succession, why: succession ? "You hold this office and cannot run for an immediate new term" : st == "held" ? (lim ? (tl ? `${esc(sn(G.home))} limits members to ${nn(tl,"year")}. You cannot serve another term.` : "You hold this office and cannot serve another term") : tl && capped.some(Boolean) ? `You hold this office; ${sn(G.home)} limits members to ${nn(tl,"year")}` : "You hold this office") : st == "open" ? "Open to you" : st == "barred" ? "Barred by law" : st == "fix" ? esc("Within reach: " + lg.bar.split(" (")[0]) : lg.bar ? esc("Cannot run yet: " + lg.bar.split(" (")[0]) : "Cannot run yet", full: lg.bar ? esc((st == "fix" ? (lg.sig ? "Petition required: " : "Within reach: ") : "Cannot run yet: ") + lg.bar) : "" });
   }
   const first = rows.filter(r => r.st == "open" || r.st == "fix" || (r.st == "held" && !r.lim)).map(r => ({ r, y: ys[r.ups.findIndex((u, i) => u && (i > 0 || !r.closed) && !(r.capped && r.capped[i]))] })).filter(x => x.y).sort((a, b) => a.y - b.y || ({ held: 0, open: 1, fix: 2 }[a.r.st] - { held: 0, open: 1, fix: 2 }[b.r.st]))[0];
   return {ys,held,rows,first};
@@ -537,13 +553,13 @@ function cpRoadH(briefs=false) {
       const mark = up ? `<i class="cp-dot cp-${closed ? "wait" : capped ? "barred" : r.st}" title="${esc(r.t)}, ${ys[i]}: ${label}"></i><span class="cp-sr">${label}</span>` : "";
       return `<td class="${i === 0 ? "now" : ""}">${mark}</td>`;
     }).join("");
-    const note = r.closed && !r.lim && !r.succession ? ys[0]+" · "+r.closed : r.st === "fix" ? r.why.replace("Open once you have it: you need ", "Requires ") : r.why;
+    const note = r.closed && !r.lim && !r.succession ? ys[0]+" · "+r.closed : r.st === "fix" ? r.why.replace("Within reach: you need ", "Requires ") : r.why;
     // Only link to an actual current ballot. cdSel opens a brief without filing.
     const key = r.k === held && ["ss","ush","uss"].includes(held) ? "seat" : r.k;
     const review = briefs && r.ups[0] ? `<button class="road-brief" type="button" aria-label="Review ${esc(r.t)} for ${ys[0]}" onclick="cdSel('${key}')">Brief →</button>` : "";
     return `<tr class="cpr-${r.st}"><th scope="row">${esc(r.t)}<small>${note}</small>${review}</th>${cells}</tr>`;
   }).join("");
-  return `<section class="cp cp-road" aria-labelledby="cp-road-t"><header class="cp-road-h"><div><span class="cp-kick">The road ahead</span><h2 id="cp-road-t">${esc(head)}</h2>${first ? `<div class="road-time"><b>${elDay(first.y)}</b> · ${cpWait(first.y)} · ${first.y===ys[0]&&first.r.active ? "In the race" : first.r.st==="fix" ? first.r.why.replace("Open once you have it: you need ", "Requires ") : first.r.st==="held" ? "Your seat" : first.y>ys[0] ? "Eligible under current rules" : "Eligible today"}</div>` : ""}</div>${cpRoadMap(first)}</header><div class="cp-scroll" tabindex="0" role="region" aria-label="Ten-year election calendar"><table><caption class="cp-sr">Election years for each office over the next ten years. A dot is a general election.</caption><thead><tr><td></td>${th}</tr></thead><tbody>${body}</tbody></table></div><footer class="cp-leg"><span><i class="cp-dot cp-held"></i>You hold it</span><span><i class="cp-dot cp-open"></i>Open to you</span><span><i class="cp-dot cp-fix"></i>Open once you pay or collect signatures</span><span><i class="cp-dot cp-wait"></i>Cannot run yet</span><span><i class="cp-dot cp-barred"></i>Barred by law</span><small>Eligibility is shown as of today.</small></footer></section>`;
+  return `<section class="cp cp-road" aria-labelledby="cp-road-t"><header class="cp-road-h"><div><span class="cp-kick">The road ahead</span><h2 id="cp-road-t">${esc(head)}</h2>${first ? `<div class="road-time"><b>${elDay(first.y)}</b> · ${cpWait(first.y)} · ${first.y===ys[0]&&first.r.active ? "In the race" : first.r.st==="fix" ? first.r.why.replace("Within reach: you need ", "Requires ") : first.r.st==="held" ? "Your seat" : first.y>ys[0] ? "Eligible under current rules" : "Eligible today"}</div>` : ""}</div>${cpRoadMap(first)}</header><div class="cp-scroll" tabindex="0" role="region" aria-label="Ten-year election calendar"><table><caption class="cp-sr">Election years for each office over the next ten years. A dot is a general election.</caption><thead><tr><td></td>${th}</tr></thead><tbody>${body}</tbody></table></div><footer class="cp-leg"><span><i class="cp-dot cp-held"></i>You hold it</span><span><i class="cp-dot cp-open"></i>Open to you</span><span><i class="cp-dot cp-fix"></i>Open once you pay or collect signatures</span><span><i class="cp-dot cp-wait"></i>Cannot run yet</span><span><i class="cp-dot cp-barred"></i>Barred by law</span><small>Eligibility is shown as of today.</small></footer></section>`;
 }
 function cpCareerH() {
   const ms = G.ms || [], held = cpHeld(), me = G.me, yr = x => (String(x.q).match(/\d{4}/) || [""])[0];
@@ -772,7 +788,7 @@ function cpInsert(tab, html) {
     return e + html;
   }
   let add = "";
-  try { add = tab == "Elections" ? cpRoadH() : tab == "Office" ? cpCareerH() : tab == "Economy" ? cpEconH() : tab == "Executive" ? cpExecH() : tab == "Courts" ? cpCourtsH() : tab == "People" ? cpCircleH() : tab == "History" ? cpRecordH() : tab == "Laws" ? cpLawsH() : tab == "Stories" ? cpStoriesH() : ""; } catch (e) { add = ""; }
+  try { add = tab == "Elections" ? (cpVersusTop() + cpRoadH()) : tab == "Office" ? cpCareerH() : tab == "Economy" ? cpEconH() : tab == "Executive" ? cpExecH() : tab == "Courts" ? cpCourtsH() : tab == "People" ? cpCircleH() : tab == "History" ? cpRecordH() : tab == "Laws" ? cpLawsH() : tab == "Stories" ? cpStoriesH() : ""; } catch (e) { add = ""; }
   if (!add) return html;
   if (tab == "Economy" || tab == "People" || tab == "History" || tab == "Stories") return cpAfterFirst(html, add, "</header>");
   if (tab == "Executive") { const j = html.indexOf('<div class="xg-wrap'); if (j >= 0) return html.slice(0, j) + add + html.slice(j); }
