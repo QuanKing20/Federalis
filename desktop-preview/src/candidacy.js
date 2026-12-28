@@ -59,7 +59,7 @@ function balDeadline(C){if(balFile(C))return;C.dead=1;G.me.nr={yr:C.yr,q:G.n.q,m
 // A statewide or large-district drive runs through volunteer networks and paid circulators, so one schedule slot collects more names when the state asks for more (docs/research/ballot-access-50-states.md, simplification 3). Capped so no office is trivial.
 // What a player needs to know before the deadline: how many names, how fast they come in, and when filing closes. Pure: reads state only.
 function balPlan(k){const r=balRoute(k);if(!r||!r.b||!r.b.sig||r.ok)return"";const key=r.key,need=r.b.sig,have=r.have,left=Math.max(0,need-have);
- const pace=Math.max(1,key==="seat"&&typeof grCit==="function"&&grCit()?grFieldMoves()[0].n:Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(need))),slots=Math.ceil(left/pace);
+ const pace=Math.max(1,key==="seat"&&typeof grCit==="function"&&grCit()?grFieldMoves()[0].n:Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(need)*(typeof grRunUp==="function"?grRunUp():1))),slots=Math.ceil(left/pace);
  const yr=NEXTY(),when=typeof filTxt==="function"?` Filing closes ${filTxt(G.home,yr)}.`:"";
  return`${r.fee||r.b.fee?`You can instead pay the ${balMon(r.b.fee)} filing fee at filing. `:""}Each schedule slot spent collecting brings in about ${pace} valid signatures, so you need about ${nn(slots,"slot")} in all.${when}`}
 const balScale=sig=>Math.min(75,Math.max(1,sig/400));
@@ -69,7 +69,7 @@ function balDrive(k){k=k||CD.sel||"seat";const key=balKey(k);if(key==="seat"&&ty
  if(balRoute(k).route==="filed"){msg="Your filing for this election is already recorded.";return render()}
  if(petHave(key)>=b.sig){msg="You already have enough petition signatures.";return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}
- G.cap--;const n=Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(b.sig));if(key=="seat"){G.me.gr=G.me.gr||{sig:0};G.me.gr.sig=(G.me.gr.sig||0)+n}else{G.me.pet=G.me.pet||{};G.me.pet[key]=(G.me.pet[key]||0)+n}
+ G.cap--;const n=Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(b.sig)*(typeof grRunUp==="function"?grRunUp():1));if(key=="seat"){G.me.gr=G.me.gr||{sig:0};G.me.gr.sig=(G.me.gr.sig||0)+n}else{G.me.pet=G.me.pet||{};G.me.pet[key]=(G.me.pet[key]||0)+n}
  msg=`Your team collected ${n} valid signatures for the ${officeFor(k).t} petition (${petHave(key)} of ${b.sig}).`;render()}
 // legal eligibility only: nothing here depends on how much you have achieved
 function legal(k){const it=[],key=k=="seat"?({SS:"ss",USH:"ush",USS:"uss"}[pch()]||k):k,bar=eligP(key),age=plAge(),m=MINAGE[key]||0,ageBar=bar&&/must be/.test(bar);
