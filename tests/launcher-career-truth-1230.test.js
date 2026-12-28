@@ -80,13 +80,15 @@ test("at 1440, 1280 and 150% scaling: timeline labels never touch, titles show, 
   }
 });
 
-test("initials on the cream Secretary cards read on their dark plate, and leader titles on People never touch", async () => {
+test("initials on the cream Secretary cards read on their plate in both portrait styles, and leader titles on People never touch", async () => {
   const p = await open(1440, 900); await go(p, "People");
   const g = await p.evaluate(() => { const L = [...document.querySelectorAll(".people-strip .ps small")].map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }); return L.slice(1).map((r, i) => r.left - L[i].right); });
   assert.ok(g.length >= 3); for (const x of g) assert.ok(x >= 4, "gaps between titles " + g.map(Math.round));
   // whether a nominee has a painting depends on the career, so the game’s own initials plate is drawn for each of the three nominees on the desk
-  const c = await p.evaluate(async () => { startFresh(); newGame({ st: "OH", pt: "D", sd: 12, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; setExec("pres", { nm: G.me.nm, p: G.me.p, ideo: G.me.ideo, int: G.me.int, id: 0, P: 1 }, "defeated"); G.off = 2; tick(1); G.inbox = G.inbox.filter(i => i.sub === "cab"); EN = null; ELN = 0; tab = "Office"; render(); await new Promise(r => setTimeout(r, 900)); const N = G.ex.nom.find(n => n.l === "F" && n.st === "pick"); document.querySelectorAll(".office-choice").forEach((e, i) => { e.firstElementChild.outerHTML = castPlate(N.cands[i], 40, ""); }); await new Promise(r => setTimeout(r, 300)); return [...document.querySelectorAll(".office-choice .pf-plate b")].map(e => getComputedStyle(e).color.match(/\d+/g).slice(0, 3).map(Number)); });
-  assert.equal(c.length, 3, "three nominees on the desk"); for (const x of c) assert.ok(Math.min(...x) > 200, "light initials: " + x);
+  const c = await p.evaluate(async () => { startFresh(); newGame({ st: "OH", pt: "D", sd: 12, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; setExec("pres", { nm: G.me.nm, p: G.me.p, ideo: G.me.ideo, int: G.me.int, id: 0, P: 1 }, "defeated"); G.off = 2; tick(1); G.inbox = G.inbox.filter(i => i.sub === "cab"); EN = null; ELN = 0; tab = "Office"; render(); await new Promise(r => setTimeout(r, 900)); const N = G.ex.nom.find(n => n.l === "F" && n.st === "pick"); document.querySelectorAll(".office-choice").forEach((e, i) => { e.firstElementChild.outerHTML = castPlate(N.cands[i], 40, ""); }); await new Promise(r => setTimeout(r, 300)); const lum = c => c.match(/\d+/g).slice(0, 3).map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((a, x, i) => a + x * [.2126, .7152, .0722][i], 0);
+    const read = () => [...document.querySelectorAll(".office-choice .pf-plate")].map(e => { const a = lum(getComputedStyle(e).backgroundColor), b = lum(getComputedStyle(e.querySelector("b")).color); return { paper: a, ink: b, ratio: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) }; });
+    const poster = read(); ST.pst = "paint"; render(); await new Promise(r => setTimeout(r, 300)); document.querySelectorAll(".office-choice").forEach((e, i) => { e.firstElementChild.outerHTML = castPlate(N.cands[i], 40, ""); }); await new Promise(r => setTimeout(r, 300)); return { poster, paint: read() }; });
+  for (const k of ["poster", "paint"]) { assert.equal(c[k].length, 3, "three nominees on the desk, " + k); for (const x of c[k]) assert.ok(k === "poster" ? x.ratio >= 4.5 && x.paper > x.ink : x.ink > .6, `${k} initials read: ${JSON.stringify(x)}`); }
   await p.context().close();
 });
 

@@ -1,3 +1,11 @@
+## 2026-12-28: posters on every page, and plain words for a veto
+
+- Every main page, meetings, signing sheets, election night and the quarter report were looked at at 1706x919 with the campaign posters on. Four things clashed and were fixed: members without a face now have a pale initials card in the poster colors (`castPlate` carries `data-pp`; the paintings setting keeps the dark card), two people at odds share a story picture half and half, coin-size faces zoom to the face, and names on People no longer touch the faces.
+- With several bills waiting, the one opened from the desk is the first signing sheet (`signatureBlock` in legislature.js).
+- Bill history: "You vetoed the bill.", "Became law over the President’s veto.". Lines saved by older careers are translated when shown (`histT` in congress.js); the save is not changed. Use `histT` wherever a bill's saved history or a digest line is printed.
+- Known and not checked: none of this was looked at at 1280x720.
+- Tests: `launcher-posters-fit-1231`, `bill-history-wording`.
+
 ## 2026-12-28: the opening, redesigned (everything before the first quarter)
 
 - The title, New career, the six steps of character creation and Load career are redrawn (`desktop-preview/src/prologue.js`, `prologue.css`; reasons and sources in docs/research/opening.md). With a career, the title is that person in their own office; without one it says what the game is and offers four ready-made people (one click to the review, a second to begin). In creation the portrait stands full height beside a painted room, pointing at a face shows it large, and a bar above the buttons says what each choice changes in the game, from the tables `newGame()` reads. The old preview designs A and B are unchanged.

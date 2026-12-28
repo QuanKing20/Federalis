@@ -3500,3 +3500,16 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html body .night.nv-a .nva-desk.nva-desk{height:auto!important;max-height:none!important;flex:0 0 auto!important;margin-block:auto!important}
 html body .night.nv-a.nv-a{align-items:safe center!important;align-content:safe center!important}
 .mp .pd-nb{white-space:nowrap}
+/* ---- Campaign posters on every page ----
+   A member nobody has been cast as yet gets a printed card in the posters' own flat colors (PP_PAL in posters.js), so a list no longer switches between pale posters and dark plates. The paintings setting keeps the dark plate. */
+.pf-plate[data-pp]{--pb:#d6d0c6;--pi:#26222e;--pm:#605468}.pf-plate[data-pp="D"]{--pb:#c6d3d3;--pi:#0e243e;--pm:#2c5c86}.pf-plate[data-pp="R"]{--pb:#e5cdb7;--pi:#381218;--pm:#9c2c2c}
+.pf-plate[data-pp]:is(.pf-plate,#_#_#_){background:var(--pb)!important;border-color:var(--pm)!important;border-top-color:var(--pm)!important;box-shadow:none!important}
+.pf-plate[data-pp]:is(.pf-plate,#_#_#_) :is(b,u,i,s){color:var(--pi)!important;text-shadow:none!important}
+.pf-plate[data-pp]:is(.pf-plate,#_#_#_) .pf-state path{fill:color-mix(in srgb,var(--pm) 30%,var(--pb))!important;stroke:none!important}
+/* Stories: two people at odds share the frame, half each; they were two small stamps in a black box */
+html body .ch67-face.ch67-face .ch67-pair:is(.ch67-pair,#_#_#_){display:grid!important;grid-template-columns:1fr 1fr;gap:2px;width:100%;height:100%;min-height:100%;align-items:stretch;background:#0d141b}
+html body .ch67-face.ch67-face .ch67-pair>:is(img,svg,.pt):is(.pt,#_#_#_){width:100%!important;height:100%!important;min-width:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;object-fit:cover!important;object-position:50% 12%!important}
+/* A poster at the size of a coin keeps only the face: four flat tones cannot carry a whole bust in 26 pixels */
+#main-content#main-content .chx-p img.pt[data-pp]:is(.pt,#_#_#_){object-view-box:inset(4% 20% 42% 20%)!important;object-position:50% 50%!important}
+/* People: room between the face and the name under it */
+html[data-graphics-sprint="1"] body #main-content#main-content[data-screen="People"]>header.scene>.people-strip .ps:is(.ps,#_#_#_)>b{margin-top:7px!important}
