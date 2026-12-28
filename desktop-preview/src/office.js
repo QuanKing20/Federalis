@@ -689,7 +689,7 @@ function genCon(){if(G.off<0)return;if(G.inbox.filter(i=>i.k=="con"&&i.st=="open
  // Three letters per concern, chosen by the constituent's own id and the quarter: the tenth letter about
  // welfare must not be the first one printed again.
  const L={hou:[`Rents in ${c.town} keep climbing faster than pay (statewide housing cost ratio ${f2(h.h)}).`,`My landlord raised the rent again, and the lease says it can happen every year.`,`There is nowhere in ${c.town} that a nurse or a teacher can afford to live.`],
-  wel:[`Poverty in ${G.home} is ${f1(h.pov)}%, and I see it every shift.`,`I work two jobs and still cannot cover rent and food.`,`The food bank line is longer every month, and the official numbers say things are improving.`],
+  wel:[`Poverty in ${sn(G.home)} is ${f1(h.pov)}%, and I see it every shift.`,`I work two jobs and still cannot cover rent and food.`,`The food bank line is longer every month, and the official numbers say things are improving.`],
   edu:[`The schools here are stretched thin, and good teachers keep leaving.`,`My daughter's class has ${28+Math.floor(hn(c.id,3)*10)} children and one teacher.`,`The district cut the arts and the bus routes in the same year.`],
   hlt:[`My clinic has a waiting list for basic care, and people are going without.`,`I have a treatable condition and the appointment is eight months out.`,`The nearest emergency room is 40 minutes away since the hospital cut its wing.`],
   inf:[`Unemployment is ${f1(h.u)}% and the roads and bridges are falling apart.`,`The bridge on my route has been down to one lane for two years.`,`There is a pothole on my street that has bent two of my wheels.`]},

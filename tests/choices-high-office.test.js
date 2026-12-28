@@ -84,3 +84,13 @@ test("the cards state what each answer means before it is picked", () => {
   const L = J(g, `["full","part","deny"].map(o=>cxlOf("i:${id}:"+o))`); for (const l of L) assert.match(l, /\$[\d.,]+/); assert.equal(new Set(L).size, 3);
   for (const s of ["lay", "hou", "hot", "tar"]) { g.run(`G.inbox.forEach(i=>i.st="done");ecnPost("X","lab","${s}",${s == "lay" || s == "hot" ? 1 : null},"x")`); assert.match(g.run(`cxlOf("i:"+G.inbox.find(i=>i.k=="ecn"&&i.st=="open").id+":visit")`), /Neither side gets a promise/); }
 });
+
+test("cards, their answers and the news write out a state's name, never its two letters", () => {
+  const codes = Object.keys(J(load(), "STN")).filter(c => c !== "DC"), re = new RegExp(`(?<![\\w&(-])(${codes.join("|")})(?![\\w)-])`); assert.equal(codes.length, 50); assert.ok(re.test("says OH will not enforce")); const bad = new Set(); let n = 0;
+  for (const [st, off, sd] of [["OH", 0, 4], ["WI", 2, 9], ["CO", 1, 3]]) { const g = start(st, "D", sd);
+    if (off) g.run(`setExec("${off === 1 ? "gov" : "pres"}",${off === 1 ? "G.me" : "{nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1}"},"elected");G.off=${off};syncSeat()`);
+    for (let q = 0; q < 14; q++) { if (off === 2) g.run(`briefItem("F","dispF",null);if(${q}%4==0)exDisaster(["CO","MA","TX"][${q / 4 | 0}%3],"Flood",4)`); if (off === 1 && q % 5 === 0) g.run(`exDisaster(G.home,"Flood",4)`);
+      for (const [k, t] of J(g, `[...G.inbox.flatMap(i=>[i.t,i.body,i.why,i.res,...(i.opts||[]).map(o=>o.l)].map(t=>[i.k+"/"+(i.sub||""),t])),...G.news.flatMap(n=>[["news",n.h],["news",n.b]])].filter(x=>typeof x[1]=="string")`)) { n++; const m = re.exec(t); if (m) bad.add(`${k}: ${t.slice(Math.max(0, m.index - 40), m.index + 40)}`); }
+      g.run(`(()=>{for(const i of G.inbox.filter(i=>i.st=="open")){const o=i.opts[${q}%i.opts.length];if(o)inboxAct(i.id,o.id)}tick(1)})()`); } }
+  assert.ok(n > 2000, String(n)); assert.deepEqual([...bad], [], [...bad].join("\n"));
+});
