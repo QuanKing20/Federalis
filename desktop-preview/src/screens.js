@@ -512,15 +512,20 @@ function officePeopleH(){
  const role=m=>m.id===ld.lead?LEADN[ch]:m.id===ld.min?"Minority leader":(G.cm[ch]&&G.cm[ch].find(c=>c.chair===m.id)?"Committee chair":"");
  const byRel=M.slice().sort((a,b)=>((b.rel||0)-(a.rel||0)));
  const rows=[];
- const add=(m,why)=>{if(m&&!rows.some(r=>r.m.id===m.id))rows.push({m,why})};
+ const add=(m,why,ro)=>{if(m&&!m.P&&!rows.some(r=>r.m.id===m.id))rows.push({m,why,ro})};
  const exec=!pch();
  add(M.find(m=>m.id===ld.lead),exec?"sets the legislature's agenda; your requests live or die there":"schedules the floor; your bills wait on their calendar");
+ // the member carrying the player's own bill in the other chamber
+ const cb=G.bills.filter(b=>b.sp.id===0&&!b.req&&b.carry&&b.org&&b.ch!==b.org&&["committee","calendar"].includes(b.st)).slice(-1)[0];
+ if(cb)add(who(cb.carry),`carrying your ${cb.t} in the ${CHN[cb.ch]}`,["SS","USS"].includes(cb.ch)?"Senator":"Representative");
  add(byRel[0],exec?"your best working relationship in the legislature":"your strongest ally in the chamber");
  const rv=M.filter(m=>m.rv).sort((a,b)=>(a.rel||0)-(b.rel||0))[0];
  add(rv||byRel[byRel.length-1],rv?"is working against you":"the colleague who trusts you least");
- const mem=m=>{const e=vxWeigh(m);return e?e.t:""};
+ const mem=m=>{const e=vxWeigh(m);return e?e.t:""},last=rows.length-1;
+ // a vote or a courtesy says little about somebody: then the card adds what the two agree on, or, for the coolest one, what keeps them apart
+ const fact=m=>mem(m)&&!vxDull(mem(m))?"":chShared(m,rows[last].m===m);
  return`<section class="c office-people" aria-label="Relationships that matter"><header class="office-sec-head"><div><small class="command-kicker">Relationships</small><h3>The people who matter</h3></div><button class="s" onclick="tab='People';render()">Everyone</button></header>
-  ${rows.map(({m,why})=>`<div class="office-person">${portrait(m,64,"office-person-face")}<div class="office-person-body"><b><button class="lnk" onclick="openPro(${m.id})" aria-label="Open dossier for ${esc(role(m)||"Member")} · ${esc(m.nm)}">${esc(role(m)||"Member")} · ${esc(m.nm)}</button></b> <span class="office-person-party">${PB(m.p)}</span><p>${esc(why)}. Their view of you: ${esc(relLbl(m))}${mem(m)?` — ${esc(mem(m))}`:""}</p></div></div>`).join("")}
+  ${rows.map(({m,why,ro})=>`<div class="office-person">${portrait(m,64,"office-person-face")}<div class="office-person-body"><b><button class="lnk" onclick="openPro(${m.id})" aria-label="Open dossier for ${esc(ro||role(m)||"Member")} · ${esc(m.nm)}">${esc(ro||role(m)||"Member")} · ${esc(m.nm)}</button></b> <span class="office-person-party">${PB(m.p)}</span><p>${esc(why)}. ${esc(chDealSay(m))} Their view of you: ${esc(relLbl(m))}${mem(m)?` — ${esc(mem(m))}`:"."}${fact(m)?` ${esc(fact(m))}`:""}</p></div></div>`).join("")}
   ${howH(`Trust is built in the Chamber and remembered. A leader who will not schedule a bill cannot be argued with from the Office.`)}</section>`}
 // Constituent casework is real state: every letter is a named resident with a mood.
 // This panel counts what the office has actually done, never an invented approval bonus.

@@ -10,3 +10,13 @@ test("the Office card tells the story that weighs most, not the newest courtesy"
     remember(m,"slight",-30,"you called them a coward on the floor",0);const down=cards().find(x=>x.includes(m.nm));m.mem=m.mem.filter(e=>/stay in touch/.test(e.t));m.rel=2;const only=cards().find(x=>x.includes(m.nm));return{up,down,only}})()`);
   assert.match(r.up, /your vote passed their act/); assert.doesNotMatch(r.up, /stay in touch|hearing/); assert.match(r.down, /coward/); assert.match(r.only, /stay in touch/, "a courtesy is still better than nothing");
 });
+test("the Speaker and the member carrying the player's bill are people: what they share with the player, and how they deal once that is known", () => {
+  const run = start(), r = J(run, `(()=>{const sp=who(G.ld.SH.lead),ca=members("SS").find(m=>!m.P);sp.mem=[];sp.chk=0;sp.tip=0;const b=mkB("Small Clinics Act",[{t:"sp",k:"hlt",d:.4}],{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,"SH",false);b.org="SH";b.ch="SS";b.st="committee";b.ver.SS=b.ver.SH||b.p;b.pass=b.pass||{};b.carry=ca.id;G.bills=[b];
+    const agree=m=>chShared(m),before=JSON.stringify(G),a=cards(),same=before===JSON.stringify(G),note=fbLine(b).body;sp.tip=ca.tip=1;const k=cards(),L=members("SH").filter(m=>!m.P),lines=L.map(m=>[chShared(m),chShared(m,1)]);castSync("test");
+    return{sp:sp.nm,ca:ca.nm,a,k,note,same,s1:agree(sp),s2:agree(ca),say:[CHSAY[chType(sp)](sp.nm.split(" ")[0]),CHSAY[chType(ca)](ca.nm.split(" ")[0])],lines,truth:L.map(m=>{const t=chShared(m),i=POL.findIndex((p,i)=>t.includes("agree on "+p[1].toLowerCase()+":"));return i<0||stanceOf(posOf(m)[i])===stanceOf(posOf(G.me)[i])}),face:G.cast.f[ca.id]!=null}})()`);
+  assert.ok(r.same, "drawing the card changes nothing"); const find = (L, n) => L.find(x => x.includes(n));
+  assert.ok(r.s1 && r.s2); assert.ok(find(r.a, r.sp).includes(r.s1)); assert.match(find(r.a, r.ca), /Senator ·/); assert.match(find(r.a, r.ca), /carrying your Small Clinics Act in the State Senate/); assert.ok(find(r.a, r.ca).includes(r.s2)); assert.ok(r.note.includes(r.s2), r.note);
+  assert.ok(!find(r.a, r.sp).includes(r.say[0]), "how they deal is learned, not given"); assert.ok(find(r.k, r.sp).includes(r.say[0])); assert.ok(find(r.k, r.ca).includes(r.say[1]));
+  assert.ok(r.truth.every(Boolean), "an agreement is a real one"); assert.ok(r.lines.filter(x => x[0]).length > r.lines.length * .9); assert.ok(new Set(r.lines.map(x => x[0])).size > 20); assert.ok(!r.lines.flat().some(t => /undefined|NaN/.test(t)));
+  assert.ok(r.face, "the person carrying the bill has a face");
+});

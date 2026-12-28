@@ -33,6 +33,8 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
  {const p=castLead();if(p&&castPrints(p.id))put(p.id,"act")}
  // the Office shows the closest colleague and the coolest one at portrait size every time it is opened (officePeopleH, screens.js)
  {const ch=(typeof pch=="function"&&pch())||(G.off===2?"USH":G.off===1?"SH":null),M=ch?members(ch).filter(m=>m&&!m.P&&m.id!==0).sort((a,b)=>(b.rel||0)-(a.rel||0)):[];for(const m of M.length?[M[0],M[M.length-1]]:[])if(castPrints(m.id,CAST.OFFICE))put(m.id,"act")}
+ // whoever carries the player's bill in the other chamber is named on the Office and in every note about that bill
+ for(const b of G.bills||[])if(b.sp&&b.sp.id===0&&b.carry&&["committee","calendar"].includes(b.st)&&castReal(b.carry)&&castPrints(b.carry,CAST.OFFICE))put(b.carry,"act");
  for(const s of G.sto||[])if(s.st==="open")for(const id of [s.mid,s.lid])if(castReal(id))put(id,"act");
  // everyone running against the player for the nomination is somebody the player is up against; the other party's hopefuls wait until one of them is nominated
  const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");if(C.seat&&!C.seat.P)put(C.seat.id,"act");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[])])if(m&&!m.P){put(m.id,m.p===G.me.p?"act":"fill");if(!CAST.rank.has(m.id))CAST.rank.set(m.id,1)}}
