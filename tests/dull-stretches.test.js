@@ -187,6 +187,7 @@ for (const st of ["IL", "NY"]) test(st + ": the filing warning comes while the s
   for (let left = 3; left >= 0 && at === null; left--) { g = start(st); g.run(`G.off=-1;G.me.held=1;G.me.nid=8;G.camp=null;G.me.gr={sig:0};syncSeat();G.run="none";G.n.q=4+filQ(G.home,2028)-${left};G.cap=4;G.inbox=[{id:9001,k:"run",key:"run",yr:2028,st:"expired",q:G.n.q-2,opts:[]}]`);
     if (J(g, 'genFile();return G.inbox.some(i=>i.key=="file2028")')) at = left; }
   assert.ok(at >= 2, "warned " + at + " quarters before filing closes");
+  assert.match(J(g, 'return G.inbox.find(i=>i.key=="file2028").body'), new RegExp("closes in " + at + " quarters")); assert.match(J(g, 'return G.inbox.find(i=>i.key=="file2028").t'), /Start collecting now/);
   const id = J(g, 'return G.inbox.find(i=>i.key=="file2028").id');
   assert.doesNotMatch(J(g, `return G.inbox.find(i=>i.id==${id}).body`), /cannot be done in time/);
   for (let q = at; q >= 0; q--) { for (let n = 0; n < 4; n++) if (J(g, "return !!runPet()")) g.run('balDrive("seat")'); if (q) g.run("G.n.q++;balVolTick();G.cap=4"); }
@@ -359,4 +360,17 @@ test("a crew story carries its own title, so the desk and the quarter report can
 test("no kind of story is named twice in the registry", () => {
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/story.js"), "utf8"), reg = src.slice(src.indexOf("SXC={"), src.indexOf("OUTX={"));
   const keys = [...reg.matchAll(/(\w+):\["#/g)].map(m => m[1]); assert.ok(keys.length > 30, "read " + keys.length); assert.deepEqual(keys.filter((k, i) => keys.indexOf(k) !== i), []);
+});
+test("an open filing warning keeps up: its count, its deadline and its answers follow the game, and it closes once there is nothing left to do", () => {
+  const g = out("OH"); g.run(`G.inbox.push({id:901,k:"run",yr:NEXTY(),st:"expired",t:"",body:"",opts:[],q:G.n.q});G.n.q=(NEXTY()-2027)*4+filQ(G.home,NEXTY())-1;genFile()`);
+  const c = J(g, FILED); assert.ok(c, "the warning is up"); assert.match(c.b, /closes next quarter/); assert.deepEqual(c.o, ["pet", "yes", "no"]);
+  g.run("G.n.q++;G.me.gr={sig:20};runFresh()"); let n = J(g, FILED);
+  assert.match(n.b, /closes after this quarter/); assert.doesNotMatch(n.b, /next quarter/); assert.match(n.b, /have 20\b/); assert.deepEqual(n.o, ["pet", "yes", "no"]);
+  g.run("G.me.gr={sig:49};G.me.ptk='seat';if(G.me.pt==null)G.me.pt=presTerms(G.me);balVolTick()"); n = J(g, FILED); assert.ok(g.run('petHave("seat")') >= 50, "the volunteers finished the petition");
+  assert.deepEqual(n.o, ["yes", "no"], "no answer that would do nothing"); assert.match(n.b, /You have the signatures you need/);
+  g.run(`G.run="seat";runFresh()`); assert.equal(J(g, `return G.inbox.find(i=>i.id==${c.id}).st`), "done", "nothing left to decide");
+});
+test("the comeback card says how many signatures a slot brings, not that you only learn something", () => {
+  const g = out(), c = ask(g), t = J(g, `const o=chxNow("i:${c.id}:pet"),f=(o.sure||[]).find(f=>f.t=="sig"),had=petHave("seat");inboxAct(${c.id},"pet");return{w:f&&f.w,real:petHave("seat")-had,say:(o.sure||[]).map(f=>chxSay(f).h).join(" ")}`);
+  assert.ok(t.real > 0); assert.equal(t.w, t.real, "the promised number is the number collected"); assert.match(t.say, new RegExp(t.real + " valid signatures")); assert.doesNotMatch(t.say, /learn more/);
 });
