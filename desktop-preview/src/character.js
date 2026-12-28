@@ -83,7 +83,7 @@ const chCz=(m,t)=>typeof t=="string"?t.replace(/%c/g,CATS[m.cat]||"their lives")
 // each meeting opens with the next greeting, so two visits in a row never begin alike
 // "new" is for the first meeting only. Later ones start from the record when there is something new to say about it (chPast), and otherwise from one of five lines
 const chPool=m=>m.rel>=15?"warm":m.rel<=-15?"cold":!m.mt&&!chDeals(m)?"new":m.rel>=3?"warm":"back";
-function chOpen(m,plain){const h=plain?null:cnOpen(m)||chPast(m);if(h)return h.t;const L=CHV_[chType(m)][chPool(m)];return chCz(m,L[(L.indexOf(chPick(L,m,0))+(m.mt||0))%L.length])}
+function chOpen(m,plain){const h=plain?null:cnOpen(m)||chPast(m);if(h)return h.t;if(chPool(m)=="new")return vxNew(m).t;const L=CHV_[chType(m)][chPool(m)];return chCz(m,L[(L.indexOf(chPick(L,m,0))+(m.mt||0))%L.length])}
 // What has changed since the last meeting, read from what is already stored: %b your newest law, %n how many of your bills they voted for, %y how long it has been
 const CHPAST={
  keeper:{law:"I see that %b is law now. That took patience.",votes:"I have voted for %n of your bills. I looked it up before you came.",gap:"It has been %y since we last sat down. I noticed."},
