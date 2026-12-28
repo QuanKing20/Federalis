@@ -42,7 +42,7 @@ const GRD_WHY="A first-time candidate has to qualify for the ballot. The rule is
 const grWalkYield=org=>Math.round(22+org*1.4);
 const grTeamYield=org=>Math.round(org*3.2),grRallyYield=org=>Math.round(30+org*2);
 // A candidate whose filing closes within the opening quarter (the odd-year states) did not begin on day one: the winter before the game opens already counts, so that quarter's drives are one and a half times as productive.
-function grRunUp(){return typeof filingLeft==="function"&&G.n&&G.n.q===0&&filingLeft()===0?1.5:1}
+function grRunUp(){return typeof filingLeft==="function"&&G.n&&G.n.q===0&&filingLeft()===0?3:1}
 function grFieldMoves(){
  const org=oo().org,runUp=grRunUp();
  return [

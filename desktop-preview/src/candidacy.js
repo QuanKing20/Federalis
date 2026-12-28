@@ -64,7 +64,7 @@ function balDrive(k){k=k||CD.sel||"seat";const key=balKey(k);if(key==="seat"&&ty
  if(balRoute(k).route==="filed"){msg="Your filing for this election is already recorded.";return render()}
  if(petHave(key)>=b.sig){msg="You already have enough petition signatures.";return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}
- G.cap--;const n=Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(b.sig));if(key=="seat"){G.me.gr=G.me.gr||{sig:0};G.me.gr.sig=(G.me.gr.sig||0)+n}else{G.me.pet=G.me.pet||{};G.me.pet[key]=(G.me.pet[key]||0)+n}
+ G.cap--;const n=Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(b.sig)*(typeof grRunUp==="function"?grRunUp():1));if(key=="seat"){G.me.gr=G.me.gr||{sig:0};G.me.gr.sig=(G.me.gr.sig||0)+n}else{G.me.pet=G.me.pet||{};G.me.pet[key]=(G.me.pet[key]||0)+n}
  msg=`Your team collected ${n} valid signatures for the ${officeFor(k).t} petition (${petHave(key)} of ${b.sig}).`;render()}
 // legal eligibility only: nothing here depends on how much you have achieved
 function legal(k){const it=[],key=k=="seat"?({SS:"ss",USH:"ush",USS:"uss"}[pch()]||k):k,bar=eligP(key),age=plAge(),m=MINAGE[key]||0,ageBar=bar&&/must be/.test(bar);
