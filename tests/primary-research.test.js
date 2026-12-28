@@ -20,10 +20,10 @@ function primary(p) {
 for(const p of ["D","R"]){
   test(p+" primary uses the same ideological direction for attacks and nomination support",()=>{
     const g=primary(p);
-    g.run("const score=primScore(opp,opp.p)");
+    const alignedScore=g.run("primScore(opp,opp.p)");
     assert.equal(g.run("weak(C,opp)[0]"),.25);
     g.run("opp.ideo=-aligned");
-    assert.ok(g.run("primScore(opp,opp.p)<score"));
+    assert.ok(g.run("primScore(opp,opp.p)")<alignedScore);
     assert.deepEqual(Array.from(g.run("weak(C,opp)")),[.6,"positions out of step with primary voters"]);
     g.run("opp.ideo=-Math.sign(aligned)*.6");
     assert.equal(g.run("weak(C,opp)[0]"),.25);
