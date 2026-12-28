@@ -2426,3 +2426,7 @@ html body :is(.cpf,.cp-face,.cp-ag-f,.el-vs .vs-face,.xg-pf,.people-strip .ps,.n
 .qr-hit{outline:3px solid #e3c070 !important;outline-offset:3px;animation:qrhit 2.6s ease-out}
 @keyframes qrhit{0%{box-shadow:0 0 0 0 #e3c070aa}30%{box-shadow:0 0 0 14px #e3c07033}100%{box-shadow:0 0 0 0 #e3c07000}}
 @media(prefers-reduced-motion:reduce){.qr-hit{animation:none}}
+/* Stories: the stamp sits in the card header beside the category line, never over the title */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-card>header{display:flex !important;flex-wrap:wrap;align-items:flex-start;gap:6px 10px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-card .stamp{position:static !important;transform:none !important;float:none !important;margin:0 0 0 auto !important;flex:none}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-card>h3{clear:both;margin-top:6px !important}

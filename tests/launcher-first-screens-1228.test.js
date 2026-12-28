@@ -245,6 +245,13 @@ for (const kind of ["home", "other", "closed"]) test("launcher: the report's Ope
     assert.ok(r.found, "card for story " + sid + " is on the page"); assert.ok(r.top >= 0 && r.top < r.h - 40, "visible " + JSON.stringify(r));
   });
 });
+test("launcher Stories: the stamp never overlaps a long story title", async () => {
+  await withGame(1280, 720, async p => {
+    await newCareer(p); await p.evaluate(() => { G.sx.st.forEach(s => { if (s.sc === G.home) s.t = "A very long story title that runs across several lines of the card to test the stamp placement here"; }); tab = "Stories"; render(); }); await p.waitForTimeout(700);
+    const r = await p.evaluate(() => [...document.querySelectorAll(".ch67-card")].map(c => { const s = c.querySelector(".stamp"), h = c.querySelector("h3"); if (!s || !h) return null; const a = s.getBoundingClientRect(), t = h.getBoundingClientRect(); return !(a.bottom <= t.top || a.top >= t.bottom || a.right <= t.left || a.left >= t.right); }).filter(x => x !== null));
+    assert.ok(r.length >= 1, "cards with stamps exist"); assert.ok(r.every(x => x === false), JSON.stringify(r));
+  });
+});
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
