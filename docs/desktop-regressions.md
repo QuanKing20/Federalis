@@ -227,3 +227,13 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#1008](https://github.com/QuanKing20/Republic/pull/1008) | Make rebuild paths bank different campaign assets | `tests/comeback-continuity.test.js` |
 | [#1028](https://github.com/QuanKing20/Republic/pull/1028) | Choices that matter: costed casework, group follow-ups, decisive votes, notices | `tests/meaningful-choices.test.js` |
 | [#1029](https://github.com/QuanKing20/Republic/pull/1029) | Out of office: a named rival and a filing scoreboard | `tests/rival-out-of-office.test.js`, `tests/standing-staff.test.js` |
+| [#1002](https://github.com/QuanKing20/Republic/pull/1002) | Road chart: clearer wording for races within reach | `tests/centerpiece3-1225.test.js` |
+| [#1009](https://github.com/QuanKing20/Republic/pull/1009) | First-bill coach, consent route for minority first bills, first-passage moment | `tests/national-tide.test.js`, `tests/first-bill-coach.test.js`, `tests/first-bill-pace.test.js` |
+| [#1010](https://github.com/QuanKing20/Republic/pull/1010) | Make the big moments cinematic: moment cards and election night | `tests/moments-1227.test.js` |
+| [#1012](https://github.com/QuanKing20/Republic/pull/1012) | Chamber: put the seating plan first | `tests/leaders-surname-1227.test.js`, `tests/office-district-1227.test.js`, `tests/versus-1227.test.js` |
+| [#1014](https://github.com/QuanKing20/Republic/pull/1014) | Graphics: Laws leads with rules in force; Stories lead case and side-by-side closed cases | `tests/drafting-starters-1227.test.js`, `tests/screens2-1227.test.js` |
+| [#1015](https://github.com/QuanKing20/Republic/pull/1015) | Graphics: Drafting bill as a printed page with analysis beside it | `tests/bill-document-1227.test.js` |
+| [#1017](https://github.com/QuanKing20/Republic/pull/1017) | Graphics: History leads with your record in numbers | `tests/history-record-1227.test.js` |
+| [#1018](https://github.com/QuanKing20/Republic/pull/1018) | Graphics: Press front page on newsprint; People trust meters | `tests/press-people-1227.test.js`, `tests/bill-document-1227.test.js` |
+| [#1020](https://github.com/QuanKing20/Republic/pull/1020) | Nation scorecards and compact Courts bench cards | `tests/nation-courts-1227.test.js` |
+| [#1034](https://github.com/QuanKing20/Republic/pull/1034) | Fix Executive cabinet test: acting-head placeholder is not a missing face | `tests/screens2-1227.test.js` |

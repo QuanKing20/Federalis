@@ -12,8 +12,18 @@ const HQN={mgr:["Campaign manager","Spends your last dollars where they matter a
 const TWS={pres:1,uss:.85,ush:.85,gov:.6,ss:.5,seat:.45};
 // The national tide: the party holding the White House loses ground when the country is unhappy, and midterm elections cost
 // the president's party more. Returns the swing in points toward the party out of the White House. Pure (no random stream).
-function natTide(){const n=G.n,pp=n.pp||"R",un=cl((n.u-4.4)/1.1,-1,1.4),mo=cl(n.mood,-1.2,1.2),mid=Y0()%4===2?1:0,
- s=cl(1.2+1.8*mid+1.6*Math.max(0,un)+1.1*Math.max(0,-mo),0,7);return{s:+s.toFixed(1),pp,mid}};
+// Sizes (docs/research/national-tide.md): a midterm year costs the president's party 3.0 before the economy (state legislative seats:
+// the president's party has lost seats in all but two midterms since 1902; 2018 swing about 5% of seats up). A presidential year carries
+// no standing penalty: net seat swings were small and ran both ways (2020 +151 for the sitting president's party, 2024 +55 for the
+// challenger's), so only unhappiness (unemployment above 4.4%, a negative mood) moves it. `n` and `yr` default to the live game.
+const TIDE_MID=3.0;
+function natTide(n=G.n,yr=Y0()){const pp=n.pp||"R",un=cl((n.u-4.4)/1.1,-1,1.4),mo=cl(n.mood,-1.2,1.2),mid=yr%4===2?1:0,
+ s=cl((n===G?.n&&!G.tideVersion?1.2+1.8*mid:TIDE_MID*mid)+1.6*Math.max(0,un)+1.1*Math.max(0,-mo),0,7);return{s:+s.toFixed(1),pp,mid}};
+// One plain sentence for the player: who the environment favors and by how much in this kind of race. Uses the same numbers as the vote model.
+function tideNote(k="seat",n=G.n,yr=Y0()){const td=natTide(n,yr),pts=td.s*(TWS[k]||.45),to=td.pp==="R"?"Democrats":"Republicans",wh=td.pp==="R"?"Republicans":"Democrats",
+ race=k==="pres"?"presidential":k==="gov"?"governor’s":k==="uss"?"Senate":k==="ush"?"House":"legislative";
+ if(pts<.25)return`The national environment is about neutral for a ${race} race this year. It moves with unemployment and the national mood, and turns against the ${wh} (who hold the White House) in midterm years.`;
+ return`Voters are leaning toward ${to} this year: about ${pts.toFixed(1)} point${pts.toFixed(1)==="1.0"?"":"s"} in a ${race} race, against the ${wh} who hold the White House. It moves with unemployment and the national mood, and it is stronger in midterm years.`}
 const totPop=()=>Object.values(G.S).reduce((a,s)=>a+s.pop,0),A_=x=>2.2*Math.log10(1+x);
 // "seat" selects the held district. Rules follow the contest's recorded
 // chamber, even after a loss has cleared the player's current office.

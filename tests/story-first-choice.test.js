@@ -26,7 +26,8 @@ test("the first choice of a waiting story is on screen at 1280x720", { skip: pw 
     }
     assert.ok(n > 0, "this seed must reach a story that waits on the player");
     await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(400);
-    const r = await p.evaluate(() => { const b = document.querySelector(".view[data-screen=Stories] .case .dec .opts button").getBoundingClientRect(); return { top: b.top, bar: document.getElementById("bar").getBoundingClientRect().top }; });
+    const r = await p.evaluate(() => { const b = document.querySelector(".view[data-screen=Stories] .case .dec .opts button").getBoundingClientRect(); return { top: b.top, bottom: b.bottom, bar: document.getElementById("bar").getBoundingClientRect().top }; });
+    assert.ok(r.bottom <= r.bar, "The first story choice must be fully visible above the quarter bar");
     assert.ok(r.top < r.bar - 40, "first choice at " + Math.round(r.top) + " must sit above the quarter bar at " + Math.round(r.bar));
   } finally { await b.close(); }
 });

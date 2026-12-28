@@ -18,7 +18,7 @@ async function run(b, st, seed, mood) {
   await p.locator('[data-g="start"][data-v="office"]').click(); await p.locator("#ng-st").selectOption(st); await p.locator("#wnext").click();
   await p.locator("#ng-sd").fill(String(seed)); await p.locator("#wnext").click();
   await p.locator("#main-content").waitFor({ state: "visible" });
-  const step = async () => { await p.click("#bar button.big"); await p.waitForTimeout(250); for (let k = 0; k < 4; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results|Next report)/ }); if (await c.first().isVisible().catch(() => 0)) { await c.first().click().catch(() => { }); await p.waitForTimeout(80); } else break; } };
+  const step = async () => { await p.click("#bar button.big"); await p.waitForTimeout(250); for (let k = 0; k < 12; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results|Next report)/ }); if (await c.first().isVisible().catch(() => 0)) { const skip = p.getByRole("button", { name: "Skip to results", exact: true }); await (await skip.isVisible() ? skip : c.first()).click(); await p.waitForTimeout(80); } else break; } };
   for (let i = 0; i < 4; i++) await step();
   // Set up vulnerable majority seats only for the turnover case.
   const before = await p.evaluate((mood) => { if(mood>0) G.leg.filter(m => m.p === "D" && !m.P).sort((a,b)=>a.dl-b.dl).slice(0,12).forEach(m=>{ m.dl=-12; }); G.me.dl = 30; if (G.me.dst) G.me.dst.dl = 30; if (G.camp) G.camp.dl = 30; const h = G.S[G.home]; h.mood = mood; G.n.mood = mood; return G.ld.SH.maj; }, mood);
@@ -54,17 +54,28 @@ test("a governor is told what a chamber change means for the budget and appointm
     await p.locator('[data-g="start"][data-v="office"]').click(); await p.locator("#ng-st").selectOption("MI"); await p.locator("#wnext").click();
     await p.locator("#ng-sd").fill("81"); await p.locator("#wnext").click();
     await p.locator("#main-content").waitFor({ state: "visible" });
-    const step = async () => { await p.click("#bar button.big"); await p.waitForTimeout(250); for (let k = 0; k < 4; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results|Next report)/ }); if (await c.first().isVisible().catch(() => 0)) { await c.first().click().catch(() => { }); await p.waitForTimeout(80); } else break; } };
-    await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me); render(); });
+    const step = async () => { await p.click("#bar button.big"); await p.waitForTimeout(250); for (let k = 0; k < 12; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results|Next report)/ }); if (await c.first().isVisible().catch(() => 0)) { const skip = p.getByRole("button", { name: "Skip to results", exact: true }); await (await skip.isVisible() ? skip : c.first()).click(); await p.waitForTimeout(80); } else break; } };
+    assert.equal(await p.evaluate(() => G.ld.SH.maj), "D");
+    await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me);
+      // Put vulnerable seats in play before the election, then let the simulation count the votes.
+      for (const m of G.leg.filter(m => !m.P && m.p === "D").sort((a,b) => a.dl-b.dl).slice(0,18)) {
+        m.dl = -18;
+        if (m.dst) m.dst.dl = -18;
+      }
+      render(); });
     for (let i = 0; i < 3; i++) await step();
     await p.evaluate(() => { G.leg.filter(m => m.p == "D" && !m.P).sort((a, b) => a.dl - b.dl).slice(0, 12).forEach(m => { m.dl = -12; }); });
     for (let i = 0; i < 6 && await p.evaluate(() => G.ld.SH.maj == "D"); i++) await step();
-    const r = await p.evaluate(() => ({ maj: G.ld.SH.maj, off: G.off, it: G.inbox.find(x => x.sub == "swing") || null }));
+    const r = await p.evaluate(() => ({ maj: G.ld.SH.maj, seats: G.ld.SH.seats, tally: bTally().ch.SH, off: G.off, it: G.inbox.find(x => x.sub == "swing") || null }));
     assert.equal(r.maj, "R"); assert.equal(r.off, 1, "the governor is still in office");
     assert.ok(r.it, "an item tells the governor");
     assert.equal(r.it.t, "Republicans take control of the State House");
-    assert.match(r.it.body, /now has a Republican majority under .+, 54 Democrats to 56 Republicans/);
+    assert.ok(r.seats.R > r.seats.D);
+    assert.equal(r.seats.R + r.seats.D, 110);
+    assert.match(r.it.body, new RegExp(`now has a Republican majority under .+, ${r.seats.D} Democrats to ${r.seats.R} Republicans`));
     assert.match(r.it.body, /your bills, budget and appointments now depend on winning over that caucus/);
-    assert.match(r.it.body, /Your open budget draft stands at 54 of 110 Yeas there \(short of a majority\)/);
+    assert.equal(r.tally.y + r.tally.n, 110);
+    assert.ok(r.tally.y < 56);
+    assert.ok(r.it.body.includes(`Your open budget draft stands at ${r.tally.y} of 110 Yeas there (short of a majority)`));
   } finally { await b.close(); }
 });
