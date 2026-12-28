@@ -32,16 +32,18 @@
     if (V === "A") {
       // Floor board: the seating plan (with its numbers underneath) beside the live desk: meeting, signature, your bills, business, last division.
       const l = el("div", "ch70-col ch70-l"), r = el("div", "ch70-col ch70-r");
-      put(l, P.seat, P.fig); put(r, P.meet, P.sign, P.own, P.biz, P.div);
+      put(l, P.seat, P.fig); put(r, P.sign, P.own, P.biz, P.div);
       put(board, l, r); put(low, P.lead, P.cau, P.rec);
     } else {
       // Rail board: your desk on the left, the plan in the middle with its figures below, the floor (business and last division) on the right.
       const l = el("div", "ch70-col ch70-l"), m = el("div", "ch70-col ch70-m"), r = el("div", "ch70-col ch70-r");
-      put(l, P.meet, P.sign, P.own, P.lead); put(m, P.seat, P.fig); put(r, P.biz, P.div);
+      put(l, P.sign, P.own, P.lead); put(m, P.seat, P.fig); put(r, P.biz, P.div);
       put(board, l, m, r); put(low, P.cau, P.rec);
     }
     const anchor = P.mast || null;
     if (anchor) anchor.after(board); else root.prepend(board);
+    // A live meeting is the main event: it takes the full width above the board, never a 300 px column.
+    if (P.meet) board.before(P.meet);
     // below the board: committees, then leaders/caucus/record, then routine business; unrecognised content stays after them
     board.after(...[P.comm, low, P.rout].filter(Boolean));
     // wrappers emptied by the move are hidden (kept in the DOM so nothing is dropped)
@@ -53,7 +55,7 @@
   // =============================================== HISTORY =====================================================
   const qn = s => { const m = /Q([1-4])\s+(\d{4})/.exec(String(s)); return m ? (+m[2] - 2027) * 4 + (+m[1] - 1) : null; };
   const ql = n => typeof qlab === "function" ? qlab(n) : "Q" + (((n % 4) + 4) % 4 + 1) + " " + (2027 + Math.floor(n / 4));
-  const nextElection = () => { for (const e of document.querySelectorAll("body *")) if (!e.children.length && /^Next:/.test(e.textContent.trim())) return e.textContent.trim().replace(/^Next:\s*/, ""); return ""; };
+  const nextElection = () => (() => { try { const e = calendar().find(x => x.k === "elect"); return e ? e.t + " · " + e.lab : ""; } catch (err) { return ""; } })();
   // The record as stored: nothing is invented, a quarter is shown only where the engine stored one.
   function feed() {
     const me = G.me, out = [], seen = new Set();

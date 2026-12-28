@@ -4,7 +4,7 @@
   if (new URLSearchParams(location.search).get("ch76") !== "on") return;
   const e = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const finite = Number.isFinite;
-  const num = (v,d=1) => finite(v) ? v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}) : "Unavailable";
+  const num = (v,d=1) => finite(v) ? v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/^-/,"−") : "Unavailable";
   const money = v => finite(v) ? (v < 0 ? "−" : "") + "$" + (Math.abs(v)>=1000?num(Math.abs(v)/1000,2)+"T":num(Math.abs(v),0)+"B") : "Unavailable";
   const pct = v => num(v)+"%";
   const lab = q => qlab(q);
@@ -24,8 +24,8 @@
   const grid=(items,cls="")=>'<div class="ch76-grid '+cls+'">'+items.join("")+'</div>';
   function economy(){
     const n=G.n,F=G.F,s=G.S[G.home],H=(n.hist||[]).slice(-12);
-    if(ESUB==="ov")return group("Economic trajectory","Model history · includes opening baseline · latest 12",grid([series("Real growth",H,2,pct,"pp",color[0]),series("Inflation",H,3,pct,"pp",color[1]),series("Unemployment",H,4,pct,"pp",color[2]),series("Federal policy rate",H,5,pct,"pp",color[3])],"ch76-four"));
-    if(ESUB==="fed")return group("Federal fiscal position","Annual model totals · common dollar scale",grid([bars("Revenue and spending",[["Revenue",F.rev.tot],["Outlays",F.out.tot],["Deficit / surplus",F.out.tot-F.rev.tot]],money,Math.max(F.rev.tot,F.out.tot,Math.abs(F.out.tot-F.rev.tot)),"Positive gap = deficit; negative = surplus."),series("Annual deficit / GDP",H,7,pct,"pp",color[2]),series("Federal debt / GDP",H,8,pct,"pp",color[1])],"ch76-three"));
+    if(ESUB==="ov")return group("Economic trajectory","Model history · includes opening baseline · latest 12",grid([series("Real growth",H,2,pct,"points",color[0]),series("Inflation",H,3,pct,"points",color[1]),series("Unemployment",H,4,pct,"points",color[2]),series("Federal policy rate",H,5,pct,"points",color[3])],"ch76-four"));
+    if(ESUB==="fed")return group("Federal fiscal position","Annual model totals · common dollar scale",grid([bars("Revenue and spending",[["Revenue",F.rev.tot],["Outlays",F.out.tot],["Deficit / surplus",F.out.tot-F.rev.tot]],money,Math.max(F.rev.tot,F.out.tot,Math.abs(F.out.tot-F.rev.tot)),"Positive gap = deficit; negative = surplus."),series("Annual deficit / GDP",H,7,pct,"points",color[2]),series("Federal debt / GDP",H,8,pct,"points",color[1])],"ch76-three"));
     if(ESUB==="st"){
       const ind=s.ec.ind.map((r,i)=>[IND[i][1],r.sh*100]).sort((a,b)=>b[1]-a[1]);
       const hh=s.ec.hh.map((r,i)=>[QN5[i],r.hd*100]);
@@ -39,7 +39,9 @@
     // Opening grid data is generated in the original renderer on a clone. Read its displayed shares, never regenerate.
     const mix=E?ENS.map(k=>[ENN[k],enPct(E.g,[k])]):Array.from(sec.querySelectorAll("table.tb tbody tr")).map(r=>[r.cells[0]?.textContent.trim(),Number.parseFloat(r.cells[2]?.textContent)]).filter(r=>r[0]&&finite(r[1]));
     const H=E?(E.h||[]).slice(-12).map((r,i,a)=>[G.n.q-a.length+1+i,...r]):[];
-    return group("Grid performance",E?"Recorded quarterly measurements · latest 12":"Inherited modeled grid • not a recorded quarter",grid([bars("Power generation mix",mix,pct,100,"Share of actual modeled generation; rounded percentages."),series("Retail electricity price",H,7,v=>num(v)+"¢/kWh","¢",color[0]),series("Spare capacity",H,8,pct,"pp",color[1]),series("Carbon emissions",H,9,v=>num(v)+" Mt","Mt",color[2])],"ch76-energy"));
+    const top=[...mix].filter(r=>finite(r[1])).sort((a,b)=>b[1]-a[1])[0],rm=E&&E.rm!=null?Math.round(E.rm*100):null;
+    const lead=top?`<section class="ch76-lead" aria-label="The grid in one line"><small>The grid now</small><h3>${esc(top[0])} supplies ${Math.round(top[1])}% of ${esc(sn(G.home))}’s electricity${rm==null?"":rm<8?", and the reserve is dangerously thin":rm<15?", with a thin reserve":rm>20?", with a comfortable reserve":", with an adequate reserve"}.</h3>${rm==null?"":`<p>Spare capacity at the summer peak is ${rm}%; planners want 15 to 20%.${rm<15?" A hot summer or a plant outage could force rationing.":""}</p>`}</section>`:"";
+    return lead+group("Grid performance",E?"Recorded quarterly measurements · latest 12":"Inherited modeled grid • not a recorded quarter",grid([bars("Power generation mix",mix,pct,100,"Share of actual modeled generation; rounded percentages."),series("Retail electricity price",H,7,v=>num(v)+"¢/kWh","¢",color[0]),series("Spare capacity",H,8,pct,"points",color[1]),series("Carbon emissions",H,9,v=>num(v)+" Mt","Mt",color[2])],"ch76-energy"));
   }
   let scheduled=false;
   function apply(){

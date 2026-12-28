@@ -1,0 +1,123 @@
+"use strict";
+// Launcher robustness: the packaged inventory must list every file the page needs (a missing entry was a silent 404 in the casting preview),
+// a second start must explain itself and never touch saves, the status/stop endpoints must be safe, and the page must report a closed launcher.
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("fs"),path=require("path"),http=require("http");
+const root=path.join(__dirname,"..","desktop-preview"),prof=path.join(root,"tools","runtime-profile");
+const {start,INVENTORY_SHA}=require(path.join(prof,"launch.cjs")),D=require(path.join(prof,"desktop.cjs"));
+const walk=(d,base=d)=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name),base):[path.relative(base,path.join(d,e.name)).split(path.sep).join("/")]);
+test("inventory lists every file index.html loads and every shipped src and asset file",()=>{
+ const inv=JSON.parse(fs.readFileSync(path.join(prof,"inventory.json"),"utf8")),html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ const refs=[...html.matchAll(/(?:src|href)="((?:src|assets)\/[^"?#]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(refs.filter(f=>!(f in inv)),[],"loaded by index.html but not in inventory.json (it would 404 in the launcher)");
+ const shipped=[...walk(path.join(root,"src")).map(f=>"src/"+f),...walk(path.join(root,"assets")).map(f=>"assets/"+f)].filter(f=>f!=="assets/scenes/accuracy.json"); // accuracy.json is a source note, not loaded by the game
+ assert.deepEqual(shipped.filter(f=>!(f in inv)),[],"on disk but not in inventory.json: run node tools/qa/repin.js <file>");
+ assert.ok("src/session.js" in inv);
+});
+function listen(){const g=start(root,{desktop:true,testPort:0});return g.listen().then(()=>g)}
+const call=(port,route,{method="GET",headers={}}={})=>new Promise((res,rej)=>{const r=http.request({host:"127.0.0.1",port,path:route,method,headers},x=>{let b="";x.on("data",d=>b+=d);x.on("end",()=>res({status:x.statusCode,body:b}))});r.on("error",rej);r.end()});
+test("status names the build; stop refuses pages and plain requests, and obeys the second launcher",async()=>{
+ const g=start(root,{desktop:true,testPort:47931});await g.listen();
+ try{
+  const s=await call(47931,"/__republic/status",{headers:{host:"127.0.0.1:47931"}});assert.equal(s.status,200);assert.equal(JSON.parse(s.body).build,INVENTORY_SHA.slice(0,8));
+  assert.equal((await call(47931,"/__republic/stop",{method:"POST"})).status,403,"no header");
+  assert.equal((await call(47931,"/__republic/stop",{method:"POST",headers:{"x-republic-stop":"1",origin:"http://evil.example"}})).status,403,"web pages are refused");
+  assert.equal((await call(47931,"/__republic/stop",{method:"GET",headers:{"x-republic-stop":"1"}})).status,404,"stop is POST only");
+ }finally{g.server.close()}
+});
+test("a second start: same build is reused, an older one is switched only after a yes, and saves are never mentioned as moved",async()=>{
+ const logs=[],log=s=>logs.push(s);
+ const same=await D.handleBusy("abcd1234",{log,probeFn:async()=>({status:200,body:JSON.stringify({app:"republic",build:"abcd1234",stop:true})}),ask:async()=>assert.fail("must not ask"),stopOld:()=>assert.fail("must not stop")});
+ assert.equal(same,"same");assert.match(logs.join("\n"),/already running/);
+ logs.length=0;let up=true;const calls=[];
+ const probeFn=async(route,o={})=>{calls.push((o.method||"GET")+" "+route);if(route.endsWith("/stop")){up=false;return{status:200,body:"stopping"}}return up?{status:200,body:JSON.stringify({app:"republic",build:"old00000",stop:true})}:null};
+ // a running Republic is replaced without a question; the message says the saves are safe
+ assert.equal(await D.handleBusy("abcd1234",{log,probeFn,ask:async()=>assert.fail("must not ask for a known Republic"),stopOld:()=>false,wait:async()=>{}}),"switched");
+ assert.ok(calls.includes("POST /__republic/stop"));assert.match(logs.join("\n"),/already saved in your browser/);
+ // an unknown program on the port is only touched after a yes
+ up=true;calls.length=0;const unknown=async(route)=>route.includes("status")?(up?{status:200,body:"<html>other</html>"}:null):{status:404,body:""};
+ assert.equal(await D.handleBusy("abcd1234",{log,probeFn:unknown,ask:async()=>false,stopOld:()=>assert.fail("must not stop without a yes"),wait:async()=>{}}),"declined");
+ assert.match(logs.join("\n"),/NOT affected/);
+ // an older version has no status page: fall back to stopping its node.exe, and nothing else
+ up=true;const oldProbe=async(route)=>route.includes("status")?(up?{status:404,body:""}:null):{status:404,body:""};
+ assert.equal(await D.handleBusy("abcd1234",{log,probeFn:oldProbe,ask:async()=>true,stopOld:()=>{up=false;return true},wait:async()=>{}}),"switched");
+ assert.equal(await D.handleBusy("abcd1234",{log,probeFn:async()=>({status:404,body:""}),ask:async()=>true,stopOld:()=>false,wait:async()=>{}}),"declined");
+});
+test("Windows fallback only ever stops a node.exe that listens on the game port",()=>{
+ const net="  Proto  Local Address  Foreign Address  State  PID\r\n  TCP    127.0.0.1:47725   0.0.0.0:0   LISTENING   4321\r\n  TCP    0.0.0.0:3000   0.0.0.0:0   LISTENING   99\r\n";
+ assert.equal(D.parseNetstat(net),4321);assert.equal(D.parseNetstat(net,3001),null);
+ const ran=[];const mk=(name,cmd)=>(f,a)=>{ran.push(f);return f==="netstat"?net:f==="tasklist"?`"${name}","4321","Console","1","50,000 K"\r\n`:f==="powershell"?cmd:""};
+ const notes=[];
+ assert.equal(D.stopOldNode({platform:"win32",exec:mk("chrome.exe",""),note:m=>notes.push(m)}),false);assert.ok(!ran.includes("taskkill"));
+ assert.equal(D.stopOldNode({platform:"win32",exec:mk("node.exe","node C:\\other\\dev-server.js"),note:m=>notes.push(m)}),false,"another Node program is left alone");
+ assert.ok(!ran.includes("taskkill"));assert.match(notes.join(" "),/different Node program.*left alone/);
+ assert.equal(D.stopOldNode({platform:"win32",exec:mk("node.exe","node  C:\\R\\tools\\runtime-profile\\desktop.cjs --serve")}),true);assert.ok(ran.includes("taskkill"));
+ assert.equal(D.stopOldNode({platform:"linux",exec:()=>assert.fail("not on linux")}),false);
+});
+test("the page reports a closed launcher, a different running build, and a page opened as a file",async t=>{
+ let pw;try{pw=require("playwright")}catch(e){return t.skip("Playwright not installed")}
+ const g=start(root,{desktop:true,testPort:47932});await g.listen();
+ const b=await pw.chromium.launch();
+ try{
+  const p=await b.newPage();await p.goto("http://127.0.0.1:47932/");await p.waitForSelector("#rp-build",{state:"attached",timeout:8000});
+  assert.match(await p.evaluate(()=>document.getElementById("rp-build").shadowRoot.textContent.replace(/^[^]*}/,"").trim()),/^Build [0-9a-f]{8}$/);
+  g.server.close();g.server.closeAllConnections();
+  await p.waitForSelector("#rp-down",{state:"attached",timeout:15000});assert.match(await p.evaluate(()=>document.getElementById("rp-down").shadowRoot.querySelector(".n").textContent),/game window was closed.*PLAY-REPUBLIC\.cmd/s);
+  const f=await b.newPage();await f.goto("file://"+path.join(root,"index.html"));await f.waitForSelector("#rp-file",{state:"attached",timeout:8000});
+  assert.match(await f.evaluate(()=>document.getElementById("rp-file").shadowRoot.querySelector(".n").textContent),/opened directly from the folder.*PLAY-REPUBLIC\.cmd/s);
+ }finally{await b.close();try{g.server.close()}catch(e){}}
+});
+test("the background game ends by itself when no tab ever uses it, and leaves a plain trail",async t=>{
+ const cp=require("child_process"),os=require("os"),{probe}=D;
+ if(await probe("/__republic/status"))return t.skip("a game is already running on the fixed port");
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"rp-trail-")),log=path.join(dir,"launcher-log.txt");
+ // Copy only the launcher, with a one-file inventory, so the child starts fast and writes its trail into a scratch folder.
+ const prof2=path.join(dir,"tools","runtime-profile");fs.mkdirSync(prof2,{recursive:true});
+ for(const f of ["launch.cjs","desktop.cjs"])fs.copyFileSync(path.join(prof,f),path.join(prof2,f));
+ fs.writeFileSync(path.join(dir,"index.html"),"x");const crypto=require("crypto"),sha=b=>crypto.createHash("sha256").update(b).digest("hex");
+ const inv=JSON.stringify({"index.html":sha("x")},null,2)+"\n";fs.writeFileSync(path.join(prof2,"inventory.json"),inv);
+ let l=fs.readFileSync(path.join(prof2,"launch.cjs"),"utf8").replace(/const INVENTORY_SHA="[0-9a-f]{64}"/,'const INVENTORY_SHA="'+sha(inv)+'"');fs.writeFileSync(path.join(prof2,"launch.cjs"),l);
+ const child=cp.spawn(process.execPath,[path.join(prof2,"desktop.cjs"),"--serve"],{env:{...process.env,REPUBLIC_IDLE_MS:"1200"},stdio:"ignore"});
+ const exited=new Promise(r=>child.once("exit",r));
+ const code=await Promise.race([exited,new Promise(r=>setTimeout(()=>r("timeout"),15000))]);if(code==="timeout")child.kill();
+ assert.equal(code,0,"it must end by itself");
+ const text=fs.readFileSync(log,"utf8");assert.match(text,/started/);assert.match(text,/no game tab ever opened; ended on its own/);assert.match(text,/process ended \(code 0\)/);
+});
+test("the supervisor restarts a game that dies, and leaves when it ends normally",async()=>{
+ const codes=[1,null,0],trail=[],spawned=[];
+ const spawn=(exe,args)=>{spawned.push(args);const {EventEmitter}=require("events"),c=new EventEmitter(),code=codes.shift();setImmediate(()=>c.emit("exit",code,code==null?"SIGKILL":null));return c};
+ assert.equal(await D.supervise(["--serve"],{spawn,wait:async()=>{},trail:m=>trail.push(m)}),0);
+ assert.equal(spawned.length,3);assert.ok(spawned.every(a=>a.includes("--serve-child")));assert.equal(trail.filter(m=>/starting it again/.test(m)).length,2);
+ const crash=()=>{const {EventEmitter}=require("events"),c=new EventEmitter();setImmediate(()=>c.emit("exit",1,null));return c};
+ assert.equal(await D.supervise(["--serve"],{spawn:crash,wait:async()=>{},trail:()=>{},maxPerMinute:3}),1,"a game that keeps dying is not restarted forever");
+});
+test("fetch-node refuses a download that does not match the pinned checksum",async()=>{
+ const {fetchNode}=require("../tools/qa/fetch-node.js");
+ await assert.rejects(fetchNode(fs.mkdtempSync(require("os").tmpdir()+"/rp-fn-"),{get:async()=>Buffer.from("not node")}),/pinned checksum/);
+});
+test("the app window opens in the Chrome or Edge profile that holds the saves, and anything else gets a normal tab",()=>{
+ const env={ProgramFiles:"C:\\Program Files",LOCALAPPDATA:"C:\\Users\\x\\AppData\\Local"},url="http://127.0.0.1:47725/";
+ const stat=n=>{if(/Profile 1\\IndexedDB\\http_127\.0\.0\.1_47725/.test(n))return{mtimeMs:5};if(/Default\\IndexedDB\\http_127\.0\.0\.1_47725/.test(n))return{mtimeMs:9};throw Error("none")};
+ const readdir=()=>["Default","Profile 1","System Profile","Guest Profile"];
+ let c=D.appWindowCommand({platform:"win32",progId:"ChromeHTML",env,exists:f=>/Google\\Chrome/.test(f),readdir,stat},url);
+ assert.match(c.file,/chrome\.exe$/);assert.deepEqual(c.args,["--app="+url,"--profile-directory=Default"]);
+ c=D.appWindowCommand({platform:"win32",progId:"ChromeHTML",env,exists:f=>/Google\\Chrome/.test(f),readdir,stat:n=>{if(/Profile 1/.test(n))return{mtimeMs:5};throw Error("none")}},url);
+ assert.equal(c.args[1],"--profile-directory=Profile 1","the profile with the saves wins, not the last-used one");
+ assert.equal(D.appWindowCommand({platform:"win32",progId:"ChromeHTML",env,exists:f=>/Google\\Chrome/.test(f),readdir:()=>{throw Error("x")},stat},url).args[1],"--profile-directory=Default");
+ assert.match(D.appWindowCommand({platform:"win32",progId:"MSEdgeHTM",env,exists:f=>/msedge/.test(f),readdir,stat},url).file,/msedge\.exe$/);
+ assert.equal(D.appWindowCommand({platform:"win32",progId:"FirefoxURL-308046B0AF4A39CB",env,exists:()=>true,readdir,stat},url),null,"another browser: normal tab");
+ assert.equal(D.appWindowCommand({platform:"win32",progId:"ChromeHTML",env,exists:()=>false,readdir,stat},url),null,"not installed: normal tab");
+ assert.equal(D.appWindowCommand({platform:"linux",progId:"ChromeHTML",env,exists:()=>true,readdir,stat},url),null);
+ const opened=[];D.openApp(url,{detect:()=>"FirefoxURL",platform:"win32",env,exists:()=>true,open:u=>opened.push(u),spawn:()=>assert.fail("must not spawn")});assert.deepEqual(opened,[url]);
+});
+test("on Windows the hidden game is created through WMI so a tool that ends its child processes cannot take it down",()=>{
+ const c=D.wmiCommand("C:\\Program Files\\Republic\\runtime\\node.exe",["C:\\R x\\d.cjs","--serve"]);
+ assert.equal(c.file,"powershell.exe");const cmd=c.args[c.args.length-1];
+ assert.match(cmd,/Win32_Process/);assert.match(cmd,/Create/);assert.match(cmd,/--serve/);assert.match(cmd,/R x/);
+});
+test("launch starts the game and opens it once the right build answers (tab or app window)",async()=>{
+ const opened=[],spawned=[],logs=[];let up=false;const build=INVENTORY_SHA.slice(0,8);
+ const spawn=(f,a)=>{spawned.push(a);up=true;const {EventEmitter}=require("events"),c=new EventEmitter();c.unref=()=>{};return c};
+ const probeFn=async()=>up?{status:200,body:JSON.stringify({app:"republic",build,stop:true})}:null;
+ await D.launch(["--tab"],{spawn,probeFn,open:u=>opened.push(u),log:m=>logs.push(m),wait:async()=>{}});
+ assert.deepEqual(opened,["http://127.0.0.1:47725/"]);assert.ok(spawned[0].includes("--serve"));
+});

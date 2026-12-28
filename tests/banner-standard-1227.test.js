@@ -1,0 +1,71 @@
+"use strict";
+const nodeTest = require("node:test"), assert = require("node:assert/strict");
+const path = require("path"), { pathToFileURL } = require("url");
+let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
+const SKIP = chromium ? false : "playwright is not installed";
+const test = (n, f) => nodeTest(n, { skip: SKIP, timeout: 240000 }, f);
+async function open(browser) {
+  const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href); await p.waitForTimeout(600);
+  await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 8; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); });
+  return p;
+}
+
+async function go(tab){const browser=await chromium.launch({args:["--allow-file-access-from-files"]});const p=await open(browser);await p.evaluate(t=>{tab=t;render();},tab);await p.waitForTimeout(500);return [browser,p];}
+test("every main screen uses the same banner: painted pages are compact (Press is a thin strip), others about 200px, titles 40px or larger", async () => {
+  const [b, p] = await go("People");
+  try {
+    const bad = [];
+    for (const t of ["People", "Draft", "Laws", "State", "News", "Courts", "Justice", "Economy", "Energy", "History", "Legislature"]) {
+      await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(350);
+      const r = await p.evaluate(() => { const v = document.querySelector("main.view"), h = v.querySelector("header.scene,header.economic-mast,header.cir-mast"); if (!h) return null; const T = h.querySelector("h1,h2"); return { h: h.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(T).fontSize) }; });
+      if (!r || r.h < (t === "News" ? 40 : ["Draft", "Laws", "State", "Courts", "Justice", "Economy", "Energy", "History"].includes(t) ? 110 : 195) || r.h > (t === "People" ? 330 : 230) || r.fs < (t === "News" ? 20 : 40)) bad.push(t + ":" + JSON.stringify(r));
+    }
+    assert.deepEqual(bad, [], "banners differ: " + bad.join("; "));
+  } finally { await b.close(); }
+});
+test("Office: the room is the page background, decisions are papers, figures are new facts, the district has a map", async () => {
+  const [b, p] = await go("Office");
+  try {
+    await p.waitForTimeout(800);
+    const r = await p.evaluate(() => {
+      const v = document.querySelector("main.view[data-screen=Office]"), cs = getComputedStyle(v), it = document.querySelector(".office-desk .it"), ics = getComputedStyle(it), f = [...document.querySelectorAll(".office-head-figs dd")], m = document.querySelector(".dist-map svg"), fig = document.querySelector(".office-head-figs");
+      return { bgImg: cs.backgroundImage, att: cs.backgroundAttachment, paper: ics.backgroundImage, ink: ics.color, nf: f.length, fs: f.length ? parseFloat(getComputedStyle(f[0]).fontSize) : 0, mapW: m ? m.getBoundingClientRect().width : 0, labels: [...document.querySelectorAll(".office-head-figs dt")].map(e => e.textContent), repeats: /job approval|campaign funds|budget/i.test(fig ? fig.textContent : "") && !/since last quarter/i.test(fig.textContent) };
+    });
+    assert.match(r.bgImg, /assets\/scenes\/[a-z-]+\.webp/, "the scene painting is the page background: " + r.bgImg);
+    assert.equal(r.att, "fixed", "and stays fixed while the page scrolls");
+    assert.match(r.paper, /gradient/, "the first decision is a paper");
+    const lum = c => { const [a, b2, d] = c.match(/\d+/g).slice(0, 3).map(Number); return (0.2126 * a + 0.7152 * b2 + 0.0722 * d) / 255; };
+    assert.ok(lum(r.ink) < 0.2, "ink on the paper is dark: " + r.ink);
+    assert.ok(r.nf >= 1 && r.fs >= 36, "figures are large: " + r.nf + " at " + r.fs);
+    assert.ok(!r.repeats, "figures do not repeat the top bar: " + r.labels.join("; "));
+    assert.ok(r.mapW >= 380, "the district map fills its card: " + r.mapW);
+    await p.waitForTimeout(1200);
+    const settled = await p.evaluate(() => [...document.querySelectorAll(".office-head-figs dd[data-count]")].map(e => (e.dataset.pre || "") + e.dataset.count === e.textContent));
+    assert.ok(settled.every(Boolean), "counted figures settle on the stored value");
+  } finally { await b.close(); }
+});
+test("Office: the first request and its buttons are visible without scrolling at 1440x900 (the 1280x720 screen only has to render them)", async () => {
+  for (const [w, h] of [[1440, 900], [1280, 720]]) {
+    const [b, p] = await go("Office");
+    try {
+      await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(500);
+      const r = await p.evaluate(() => { const it = document.querySelector(".office-desk .it"), bt = it && it.querySelector("button:not(.lnk)"); const bar = document.querySelector(".statusbar,.command-bar,[class*=command]"); return { top: bt ? bt.getBoundingClientRect().bottom : null, ih: window.innerHeight }; });
+      assert.ok(r.top != null, "request has buttons");
+      if (w === 1440) assert.ok(r.top < r.ih - 60, `buttons end at ${r.top} of ${r.ih}`);
+      else assert.ok(r.top > 0, "buttons exist on the short screen");
+    } finally { await b.close(); }
+  }
+});
+test("Elections, Chamber, Drafting, Laws and People use their scene painting as a fixed page background", async () => {
+  const [b, p] = await go("Elections");
+  try {
+    const bad = [];
+    for (const t of ["Elections", "Legislature", "Draft", "Laws", "People", "Stories", "State", "News"]) {
+      await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(700);
+      const r = await p.evaluate(() => { const cs = getComputedStyle(document.querySelector("main.view")); return { img: cs.backgroundImage, att: cs.backgroundAttachment }; });
+      if (!/assets\/scenes\/[a-z-]+\.webp/.test(r.img) || r.att !== "fixed") bad.push(t + ": " + r.img.slice(0, 80) + " " + r.att);
+    }
+    assert.deepEqual(bad, [], bad.join("; "));
+  } finally { await b.close(); }
+});

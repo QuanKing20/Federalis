@@ -1935,3 +1935,24 @@ img.pt.pf[src$="/cast108b.webp"],
 img.pt.pf[src$="/cast108c.webp"],
 img.pt.pf[src$="/cast108d.webp"],
 img.pt.pf[src$="/cast108e.webp"]{object-view-box:inset(0%)}
+
+/* CH153: the rail digits are keyboard shortcuts, not counts: show them only while the rail is hovered or focused so they are not read as unread numbers. */
+body[data-shell="a"] .nv[data-key]:not([data-key=""])::after{opacity:0;transition:opacity .15s}
+body[data-shell="a"] .rail:hover .nv[data-key]:not([data-key=""])::after,body[data-shell="a"] .rail:focus-within .nv[data-key]:not([data-key=""])::after{opacity:.8}
+
+/* Campaign message chooser: the selected issue reads as pressed */
+.el-msg .s.on{border-color:#d9b36a;background:#2a2112;color:#f0d7a0}
+.el-msg .s.on:hover{border-color:#e6c27f}
+html body details.how{margin-top:8px}html body details.how summary{cursor:pointer;opacity:.7;font-size:.9em}html body details.how[open] summary{opacity:1}
+
+/* line-item veto on the governor's bill desk */
+.xg-ilv{margin:10px 0 6px;padding:8px 10px;border:1px solid rgba(214,177,92,.28);border-radius:6px;background:rgba(255,255,255,.02)}
+.xg-ilv .xg-tag{display:block;margin-bottom:6px}
+.xg-ilv-i{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
+.xg-ilv-i input{flex:none}
+.xg-ilv .m{display:block;margin-top:6px}
+/* First-bill coach on the drafting desk */
+.dfstart{margin:0 0 14px;border-left:3px solid #d8b45f}.dfstart-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.dfstart-card{display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:#152530;border:1px solid #2c4254;border-radius:4px;color:#e4e9ee}.dfstart-card b{font-size:15px;line-height:1.3;color:#f4efe0}.dfstart-card small{flex:1;color:#b9c6d2}.dfstart-card button{align-self:flex-start}
+@media(max-width:1000px){.dfstart-grid{grid-template-columns:1fr}}
+/* National environment note (setup party step and Elections tab) */
+.ng-tide{margin:10px 0 0;line-height:1.45}.tide-note{margin:0 0 12px}.tide-note h3{margin:0 0 6px}.tide-note p{margin:0}

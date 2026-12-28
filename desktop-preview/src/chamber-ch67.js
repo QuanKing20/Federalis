@@ -51,7 +51,7 @@
     return happened + stake + cast(s) + prior;
   }
   function empty(g) {
-    const nb = (G.bills || []).length, nx = (() => { for (const e of document.querySelectorAll("body *")) if (!e.children.length && /^Next:/.test(e.textContent.trim())) return e.textContent.trim().replace(/^Next:\s*/, ""); return ""; })();
+    const nb = (G.bills || []).length, nx = (() => { try { const e = calendar().find(x => x.k === "elect"); return e ? e.t + " · " + e.lab : ""; } catch (err) { return ""; } })();
     const box = el("div", "ch67-empty");
     box.innerHTML = `<h3>No situation in ${E(sn(G.home))} is open</h3><p>Nothing is waiting on you and no file is being tracked. New files open when the economy, courts, agencies or other people create them; advance a quarter to see what develops.</p><ul><li>${plural(nb, "bill is", "bills are")} before the legislature.</li><li>${E(slotsTxt())} actions are available this quarter.</li>${nx ? `<li>Next election: ${E(nx)}.</li>` : ""}<li>${plural(g.els.length, "file is", "files are")} open elsewhere in the country; ${plural(g.closed.length, "file closed", "files closed")} recently.</li></ul>`;
     const row = el("div", "ch67-actions"); row.append(go("Open the Chamber", "Legislature"), go("Draft a bill", "Draft"), go("Meet colleagues", "People")); box.append(row);
@@ -65,10 +65,10 @@
     const all = [...g.decide, ...g.wait, ...g.read, ...g.els, ...g.closed];
     let sel = SXV != null ? G.sx.st.find(s => s.id === SXV) : null;
     if (!sel) sel = g.decide[0] || g.home[0] || null;
-    ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">Situation room · ${E(Q(G.n.q))}</small></div>${counts(g)}</div>`;
+    ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">Briefing room · ${E(Q(G.n.q))}</small></div>${counts(g)}</div>`;
     const body = el("div", "ch67-sa-body"), list = el("nav", "ch67-list"); list.setAttribute("aria-label", "Files");
     const row = (s, st) => { const stt = sxStatus(s), b = el("button", "ch67-file" + (sel && sel.id === s.id ? " on" : ""));
-      b.type = "button"; b.style.setProperty("--k", kc(s)); if (sel && sel.id === s.id) b.setAttribute("aria-current", "true");
+      b.type = "button"; b.dataset.sid = s.id; b.style.setProperty("--k", kc(s)); if (sel && sel.id === s.id) b.setAttribute("aria-current", "true");
       b.innerHTML = `<small>${E(cat(s))} · ${E(where(s))}</small><b>${E(s.t || "")}</b><span class="${stt.k}">${E(stt.k === "decide" ? dueTxt(stt) : stt.k === "wait" ? "Awaiting response" : stt.k === "outcome" ? "Closed " + Q(s.end) : s.sc === G.home ? "Briefing" : "Following")}</span>`;
       b.addEventListener("click", () => { SXV = s.id; render(); }); return b; };
     const sect = (title, arr) => { if (!arr.length) return; const h = el("h3", "", E(title) + " <i>" + arr.length + "</i>"); list.append(h); arr.forEach(s => list.append(row(s))); };
@@ -94,8 +94,9 @@
     const g = groups(), ws = el("div", "ch67-ws ch67-sb");
     ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">Agenda · ${E(Q(G.n.q))}</small></div>${counts(g)}</div>`;
     const body = el("div", "ch67-sb-body"), agenda = el("section", "ch67-agenda"); agenda.setAttribute("aria-label", "Agenda");
-    const card = (s, open) => { const st = sxStatus(s), a = el("article", "ch67-card " + st.k); a.style.setProperty("--k", kc(s));
+    const card = (s, open) => { const st = sxStatus(s), a = el("article", "ch67-card " + st.k); a.style.setProperty("--k", kc(s)); a.dataset.sid = s.id;
       a.innerHTML = `<header><small>${E(cat(s))} · ${E(where(s))}</small><span class="stamp ${s.open ? "" : "res"}">${E(st.stamp)}</span></header><h3>${E(s.t || "")}</h3>${last(s).t ? `<p class="ch67-now"><small class="m">${E(last(s).d || "")}</small> ${E(last(s).t)}</p>` : ""}${st.k === "decide" ? `<div class="ch67-due">${E(dueTxt(st))}</div>` + sxDecH(s) : ""}${st.k === "wait" ? `<p class="m">You have made your move. The people involved will respond.</p>` : ""}${weigh(s)}`;
+      try { const pc = Object.values(s.cast || {}).find(c => c.k == "p" && who(c.id)), pm = pc ? who(pc.id) : null; if (pm) { a.classList.add("has-face"); const fb = el("button", "lnk ch67-face"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile")); fb.setAttribute("onclick", "openPro(" + pm.id + ")"); fb.innerHTML = portrait(pm, 150); if (pm.out && pm.out.how === "died") { fb.classList.add("dead"); fb.insertAdjacentHTML("beforeend", "<em class=\"ch67-dead\">Died</em>"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile") + " (deceased)"); } a.prepend(fb); } } catch (e) { /* the card still shows without a face */ }
       const d = el("details", "ch67-rec"); if (open) d.open = true; d.innerHTML = `<summary>The file: people, stakes, record</summary>${brief(s)}${sxPartH(s)}<h4>Chronology</h4>${chron(s)}`; a.append(d); return a; };
     const lane = (title, note, arr, open) => { if (!arr.length) return; const l = el("div", "ch67-lane"); l.append(el("h3", "", E(title) + " <small>" + E(note) + "</small>")); arr.forEach(s => l.append(card(s, open))); agenda.append(l); };
     lane("Decide", "a live choice with a real cost", g.decide, false); lane("Awaiting response", "you have acted", g.wait, false); lane("Briefings", "nothing to decide now", g.read, false);
@@ -209,7 +210,7 @@
     const body = el("div", "ch67-la-body"), reg = el("div", "ch67-reg"); reg.setAttribute("role", "group"); reg.setAttribute("aria-label", "Laws");
     reg.append(el("div", "ch67-reg-head", "<span>Law</span><span>Enacted</span><span>Level</span><span>Status</span>"));
     data.forEach(l => { const b = el("button", "ch67-row"); b.type = "button"; b.dataset.law = l.L.id;
-      b.innerHTML = `<span class="ch67-t">${E(l.L.title)}${l.L.ord ? " <small>(order)</small>" : ""}</span><span>${E(Q(l.L.q))}</span><span>${E(lvl(l.L).replace(" law", ""))}</span><span>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}${l.cats.length > 1 ? "" : ""}</span>`; reg.append(b); });
+      b.innerHTML = `<span class="ch67-t">${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}${l.L.ord ? " <small>(order)</small>" : ""}</span><span>${E(Q(l.L.q))}</span><span>${E(lvl(l.L).replace(" law", ""))}</span><span>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}${l.cats.length > 1 ? "" : ""}</span>`; reg.append(b); });
     reg.append(el("p", "m ch67-none", "No law matches. Clear the search or choose All laws.")); reg.querySelector(".ch67-none").hidden = true;
     const det = el("div", "ch67-detail-wrap");
     // The eager path is retained only as a paired browser benchmark control.

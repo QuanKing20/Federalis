@@ -115,6 +115,21 @@
     if (named != null && String(named).trim()) return String(named);
     return pnH(p);
   }
+  // A candidate's face: the player's own, or the person the race names (found by full name only, never guessed).
+  function faceFor(en, name, sz, p) {
+    if (typeof portrait !== "function" || typeof G === "undefined" || !G) return "";
+    let m = isPlayerCand(en, name) ? G.me : (typeof cpNamed === "function" ? cpNamed(String(name)) : null);
+    if (!m || (m.nm && m.nm !== String(name) && m !== G.me)) return "";
+    return '<span class="nva-face nva-face-' + pClass(p) + '" style="width:' + sz + 'px;height:' + sz + 'px">' + portrait(m, sz) + '</span>';
+  }
+  // The final shares as one bar split by party, so the margin is seen at a glance.
+  function shareSplit(list, en, env) {
+    const sh = finalSharePct(en, env.fr); if (!sh) return "";
+    const parts = list.map(function(c){ return [c, num(sh[c.p])]; }).filter(function(x){ return x[1] != null && x[1] > 0; });
+    if (parts.length < 2) return "";
+    return '<div class="nva-split" role="img" aria-label="' + escH(parts.map(function(x){ return x[0].n + " " + f1H(x[1]) + "%"; }).join(", ")) + '">' +
+      parts.map(function(x){ return '<i class="nva-split-' + pClass(x[0].p) + '" style="flex:' + x[1] + '"><b>' + f1H(x[1]) + '%</b><span class="nva-split-who">' + faceFor(en, x[0].n, 30, x[0].p) + '<em>' + escH(x[0].n) + ' · ' + escH(pnH(x[0].p)) + '</em></span></i>'; }).join("") + '</div>';
+  }
   function candidateList(en, fr) {
     const namedI = en.I || (en.names && en.names.I);
     const shares = en.shares && typeof en.shares === "object" ? en.shares : null;
@@ -152,7 +167,8 @@
     const rows = list.map(function(c){ return { c: c, v: num(shares[c.p]) }; }).filter(function(x){ return x.v != null; }).sort(function(a, b){ return b.v - a.v; });
     if (!rows.length) return null;
     const top = rows[0], second = rows[1];
-    return { c: top.c, v: top.v, margin: second ? top.v - second.v : null };
+    const r1 = function(x){ return Math.round(x * 10) / 10; };
+    return { c: top.c, v: top.v, margin: second ? Math.round((r1(top.v) - r1(second.v)) * 10) / 10 : null };
   }
   function evData(env) {
     const en = env.en;
@@ -238,10 +254,10 @@
       '</strong><small>' + escH(batchText(env)) + '</small></div><div class="nva-report-status"><span class="nva-flag">' +
       (env.fin ? "Race called" : "Live count") + '</span><p>' + escH(statusText(env)) + '</p></div></div>' + meterH(env, "nva-meter") + '</div>';
   }
-  function trendChart(env, list) {
+  function trendChart(env, list, wide) {
     if (env.T <= 0) return '<div class="nva-chart-empty"><span>Trend</span><p>Vote shares are plotted here as each real reporting batch arrives.</p></div>';
     const frames = env.fr.slice(0, env.T);
-    const W = 340, H = 156, L = 32, R = 12, TOP = 10, BOT = 24;
+    const W = wide ? 640 : 340, H = wide ? 130 : 156, L = 34, R = 12, TOP = 10, BOT = 24;
     const px = function(p){ return L + (clampPct(p) / 100) * (W - L - R); };
     const py = function(v){ return TOP + (1 - clampPct(v) / 100) * (H - TOP - BOT); };
     const colors = { D: "#82b5ee", R: "#e9968f", I: "#dcc38d" };
@@ -277,7 +293,7 @@
       const you = isPlayerCand(en, c.n);
       const leads = !final && leadP === c.p;
       return '<div class="nva-row nva-p-' + pClass(c.p) + (win ? " is-winner" : "") + '">' +
-        '<div class="nva-row-id"><span class="nva-party" aria-hidden="true">' + c.p + '</span><div><b>' + escH(c.n) + '</b><small>' + escH(pnH(c.p)) +
+        '<div class="nva-row-id">' + (faceFor(en, c.n, 46, c.p) || '<span class="nva-party" aria-hidden="true">' + c.p + '</span>') + '<div><b>' + escH(c.n) + '</b><small>' + escH(pnH(c.p)) +
         (you ? " · Your campaign" : "") + (win ? " · Winner" : "") + (leads ? " · Leads count" : "") + '</small></div></div>' +
         '<div class="nva-row-bar" aria-hidden="true"><i style="width:' + (v == null ? 0 : clampPct(v)) + '%"></i></div>' +
         '<strong class="nva-row-share">' + (v == null ? "—" : f1H(v) + "%") + '</strong></div>';
@@ -367,9 +383,37 @@
     const lead = leaderOf(list, shares);
     const leadP = (lead && (lead.margin == null || lead.margin >= 0.05)) ? lead.c.p : null;
     const rows = list.length ? rowsA(env, list, shares, false, leadP) : '<p class="nva-muted">Candidate returns are unavailable for this race.</p>';
+    const stage = stageA(env, list, shares, lead);
+    if (stage) return stage + '<div class="nva-grid nva-grid-solo"><section class="nva-chart-card"><header><h3>As the count came in</h3><span>' + (env.T > 0 ? 'Through batch ' + env.T + ' of ' + env.fr.length : 'Awaiting returns') + '</span></header>' +
+      trendChart(env, list, true) + '</section></div>';
     return '<div class="nva-grid"><section class="nva-board"><header><h3>Vote comparison</h3><span>Reported share</span></header>' + rows + marginLineA(env, list, shares, false) + '</section>' +
       '<section class="nva-chart-card"><header><h3>As the count came in</h3><span>' + (env.T > 0 ? 'Through batch ' + env.T + ' of ' + env.fr.length : 'Awaiting returns') + '</span></header>' +
       trendChart(env, list) + '<div class="nva-note"><span>Latest report</span><p>' + escH(statusText(env)) + '</p></div></section></div>';
+  }
+  // The live stage: the candidates facing each other, their running shares in large type, one wide bar that moves with each report.
+  function stageA(env, list, shares, lead) {
+    const c = list.slice(0, 3); if (c.length < 2) return "";
+    const vals = c.map(function(x){ return shares ? num(shares[x.p]) : null; });
+    const tot = vals.reduce(function(a, v){ return a + (v == null ? 0 : v); }, 0);
+    const cols = c.map(function(x, i){
+      const v = vals[i], leads = !!lead && lead.c.p === x.p && (lead.margin == null || lead.margin >= 0.05), you = isPlayerCand(env.en, x.n);
+      const face = faceFor(env.en, x.n, 176, x.p) || '<span class="nva-face nva-face-' + pClass(x.p) + '" style="width:176px;height:176px"><span class="nva-party" aria-hidden="true">' + escH(x.p) + '</span></span>';
+      return '<div class="nva-st nva-p-' + pClass(x.p) + (leads ? " is-leading" : "") + '">' + face + '<div class="nva-st-txt"><b class="nva-st-name">' + escH(x.n) + '</b><small>' + escH(pnH(x.p)) + (you ? " · Your campaign" : "") + (leads ? " · Leads the count" : "") + '</small>' +
+        '<strong class="nva-st-pct">' + (v == null ? "—" : f1H(v) + "<em>%</em>") + '</strong></div></div>';
+    });
+    const segs = c.map(function(x, i){ return '<i class="nva-p-' + pClass(x.p) + '" style="width:' + (tot > 0 && vals[i] != null ? (vals[i] / tot * 100).toFixed(2) : (100 / c.length).toFixed(2)) + '%"></i>'; }).join("");
+    const stat = lead && lead.margin != null && lead.margin >= 0.05 ? '<b>' + escH(lead.c.n) + '</b> leads by <b>' + f1H(lead.margin) + '</b> points' : (lead ? 'Level so far' : 'No votes have been reported yet');
+    return '<section class="nva-stage" aria-label="Candidates and running vote shares"><div class="nva-st-row">' + cols.join('<span class="nva-vs" aria-hidden="true">vs</span>') + '</div>' +
+      '<div class="nva-wide' + (tot > 0 ? "" : " is-empty") + '" role="img" aria-label="Share of the vote reported so far">' + segs + '</div><p class="nva-st-lead">' + stat + '</p></section>';
+  }
+  // Where the race is: the state, and for a seat the player's own district, from stored data only.
+  function placeA(en) {
+    try {
+      if (!en || en.k === "pres" || typeof sn !== "function") return "";
+      const st = (G.camp && G.camp.st) || G.home; if (!st) return "";
+      const d = en.mine && G.me && G.me.dst && G.me.dst.name && (en.k === "seat" || en.k === "ush") ? " · " + G.me.dst.name : "";
+      return '<p class="nva-place">' + escH(sn(st) + d) + '</p>';
+    } catch (e) { return ""; }
   }
   function finalGraphicA(env, list) {
     const en = env.en;
@@ -402,15 +446,18 @@
     else if (kind === "other") personal = "Result of this race.";
     const shareLine = onBallot(en) ? '<span class="nva-your-share">Your final share: <b>' + f1H(en.myShare) + '%</b></span>' : "";
     const poll = pollNote(en);
-    return '<div class="res broadcast-result nva-result"><div class="nva-result-head"><div><div class="broadcast-result-kicker">Official result' +
+    const wl = list.filter(function(c){ return en.wp ? c.p === en.wp : c.n === en.w; })[0];
+    const hero = wl ? faceFor(en, wl.n, 112, wl.p) : "";
+    const fs = list.length ? shareSplit(list, en, env) : "";
+    return '<div class="res broadcast-result nva-result nva-k-' + escH(kind) + ' nva-w-' + (party ? escH(party.charAt(0).toLowerCase()) : "x") + '"><div class="nva-result-head"><div><div class="broadcast-result-kicker">Official result' +
       (party ? ' · ' + escH(party) : '') + '</div><h3 id="broadcast-winner">' + escH(resultWins(en)) + '</h3>' +
       ((personal || shareLine) ? '<p class="nva-personal">' + escH(personal) + (personal && shareLine ? ' ' : '') + shareLine + '</p>' : '') +
-      '</div><div class="nva-final-stamp">FINAL' + (env.hasFrames ? ' · 100% REPORTING' : '') + '</div></div>' +
-      finalGraphicA(env, list) + (poll ? '<p class="nva-poll">' + escH(poll) + '</p>' : '') +
+      '</div>' + hero + '<div class="nva-final-stamp">FINAL' + (env.hasFrames ? ' · 100% REPORTING' : '') + '</div></div>' +
+      fs + finalGraphicA(env, list) + (poll ? '<p class="nva-poll">' + escH(poll) + '</p>' : '') +
       (cons ? '<div class="nva-outcome"><h4>Political outcome</h4><p>' + escH(cons) + '</p></div>' : '') +
-      (items.length ? '<div class="nva-also"><h4>National and other results</h4>' + items.map(function(x){
+      (items.length ? '<details class="nva-also nva-also-wrap"><summary>National and other results <b>' + items.length + '</b></summary>' + items.map(function(x){
         return '<details class="nva-detail"><summary>' + escH(x[0]) + '</summary><p>' + escH(x[1]) + '</p></details>';
-      }).join("") + '</div>' : '') +
+      }).join("") + '</details>' : '') +
       '<div class="nva-result-foot"><p class="nva-final-note">' + escH(statusText(env)) + '</p><button type="button" class="nv-btn nv-primary" aria-describedby="broadcast-winner" onclick="enClose()">Continue</button></div></div>';
   }
   function nightA(en) {
@@ -429,7 +476,7 @@
       '<header class="nva-mast"><div class="nva-brand"><span class="nva-live ' + live + '"><i aria-hidden="true"></i>' + (env.fin ? "FINAL" : "LIVE") + '</span>' +
       '<span class="nva-brandname">Republic Election Desk</span></div><span class="nva-edition">' + escH(String(en.yr == null ? "" : en.yr)) + (en.yr != null ? " · " : "") + 'Election night</span></header>' +
       '<div class="nva-race"><div><span class="nva-kicker">' + escH(raceKicker) + '</span>' +
-      '<h2 id="broadcast-race">' + escH(titleOf(en)) + '</h2></div><div class="nva-batch"><span>' + (env.fin ? "Count complete" : "Counting in progress") + '</span><b>' + escH(batchText(env)) + '</b></div></div>' +
+      '<h2 id="broadcast-race">' + escH(titleOf(en)) + '</h2>' + placeA(en) + '</div><div class="nva-batch"><span>' + (env.fin ? "Count complete" : "Counting in progress") + '</span><b>' + escH(batchText(env)) + '</b></div></div>' +
       reportingA(env) + body + '<div class="nv-sr" role="status" aria-live="polite">' + escH(statusText(env)) + '</div></div></div>';
   }
 

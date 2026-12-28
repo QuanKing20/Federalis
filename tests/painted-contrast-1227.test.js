@@ -1,0 +1,64 @@
+"use strict";
+const nodeTest = require("node:test"), assert = require("node:assert/strict");
+const path = require("path"), { pathToFileURL } = require("url");
+let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
+const SKIP = chromium ? false : "playwright is not installed";
+const test = (n, f) => nodeTest(n, { skip: SKIP, timeout: 240000 }, f);
+async function open(browser) {
+  const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href); await p.waitForTimeout(600);
+  await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 8; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); });
+  return p;
+}
+
+async function go(tab){const browser=await chromium.launch({args:["--allow-file-access-from-files"]});const p=await open(browser);await p.evaluate(t=>{tab=t;render();},tab);await p.waitForTimeout(500);return [browser,p];}
+
+const WCAG = `
+const R=(a,b)=>a>b?(a+.05)/(b+.05):(b+.05)/(a+.05);`;
+async function contrastFails(browser, p, tab) {
+  const items = await p.evaluate(() => {
+    const v = document.querySelector("main.view"), out = [], vh = window.innerHeight - 70, w = document.createTreeWalker(v, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) {
+      const s = n.textContent.trim(); if (s.length < 3) continue; const e = n.parentElement;
+      if (e.closest("svg,button,input,select,textarea,[aria-hidden=true]")) continue;
+      if (e.closest("details:not([open])") && !e.closest("summary")) continue;
+      const r = document.createRange(); r.selectNodeContents(n); const bb = r.getBoundingClientRect();
+      if (bb.width < 8 || bb.height < 6 || bb.bottom > vh || bb.top < 60 || bb.left < 210) continue;
+      const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none") continue;
+      out.push({ s: s.slice(0, 40), x: bb.left, y: bb.top, w: bb.width, h: bb.height, c: cs.color.match(/[\d.]+/g).map(Number), fs: parseFloat(cs.fontSize), fw: +cs.fontWeight });
+    }
+    return out.slice(0, 400);
+  });
+  await p.addStyleTag({ content: ":root:root:root:root:root:root:root:root:root:root body main.view *{-webkit-text-fill-color:transparent !important;color:transparent !important;text-shadow:none !important}" });
+  await p.waitForTimeout(200);
+  const png = (await p.screenshot()).toString("base64");
+  const q = await p.context().newPage(); await q.goto("about:blank");
+  const res = await q.evaluate(async ({ png, items }) => {
+    const img = new Image(); img.src = "data:image/png;base64," + png; await img.decode();
+    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0);
+    const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+    return items.map(it => { const d = x.getImageData(Math.max(0, Math.floor(it.x)), Math.max(0, Math.floor(it.y)), Math.max(1, Math.ceil(it.w)), Math.max(1, Math.ceil(it.h))).data; let mx = 0, mn = 1e9; for (let i = 0; i < d.length; i += 4) { const L = .2126 * f(d[i]) + .7152 * f(d[i + 1]) + .0722 * f(d[i + 2]); if (L > mx) mx = L; if (L < mn) mn = L; } return { mx, mn }; });
+  }, { png, items });
+  await q.close();
+  const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+  assert.ok(items.length >= 12, tab + ": only " + items.length + " text items measured");
+  const bad = [];
+  items.forEach((it, i) => {
+    const Lt = .2126 * f(it.c[0]) + .7152 * f(it.c[1]) + .0722 * f(it.c[2]), { mx, mn } = res[i], need = (it.fs >= 24 || (it.fs >= 18.66 && it.fw >= 700)) ? 3 : 4.5;
+    const worst = Math.min(R(Lt, mx), R(Lt, mn)); if (worst < need) bad.push(worst.toFixed(2) + " " + it.s);
+  });
+  return bad;
+}
+function R(a, b) { return a > b ? (a + .05) / (b + .05) : (b + .05) / (a + .05); }
+test("Painted screens: text has WCAG AA contrast against the brightest and darkest pixels actually behind it", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const all = [];
+    for (const t of ["Office", "Elections", "Legislature", "Draft", "Laws", "People", "Stories", "State", "News", "Executive", "Courts", "Justice", "Economy", "Energy", "History"]) {
+      const p = await open(browser); await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(1200);
+      const bad = await contrastFails(browser, p, t); if (bad.length) all.push(t + ": " + bad.slice(0, 5).join(" | "));
+      await p.context().close();
+    }
+    assert.deepEqual(all, [], all.join("\n"));
+  } finally { await browser.close(); }
+});
