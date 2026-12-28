@@ -115,7 +115,7 @@ function campTick(){const me=G.me,yr=Y0(),q=G.n.q;me.nid=cl((me.nid||fame())+(fa
   // Failed filing ends this campaign before polling, primaries or payroll.
   if(C.dead||G.camp!==C)return;
  }
- C.mv=moved(C);C.snap=snapTerms(C);(C.hist??=[]).push([G.n.q,pollOf(C,C.k=="pres"?{st:G.home,dl:G.S[G.home].lean}:{}).sh]);if(C.hist.length>14)C.hist.shift();
+ C.mv=moved(C);C.snap=snapTerms(C);(C.hist??=[]).push([G.n.q,pollAsMe(C,C.k=="pres"?{st:G.home,dl:G.S[G.home].lean}:{}).sh]);if(C.hist.length>14)C.hist.shift();
  if(C.ph==="prim"&&inRace(C))endMarket(C);
  if(C.ph=="prim"&&rel==priQ(G.home,C.yr))primResolve(C);
  if(C.ph=="gen"&&ey&&qy==2)debateRun(C);

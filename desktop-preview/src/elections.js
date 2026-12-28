@@ -59,10 +59,16 @@ function elPollData(C) {
       const gp = presPoll(C);
       return { pres: true, gp, p: null, sh: gp.nat, hist: [], moe: null, opp: mainOpp(C) };
     }
-    const p = pollOf(C), pe = C.ind === me;
+    const p = pollAsMe(C), pe = C.ind === me;
     const sh = C.ind ? 100 * (p.V[C.ind === me ? "I" : me.p] || 0) : cl(me.p === "D" ? p.sh : 100 - p.sh, 0, 100);
     const hist = !C.ind ? (C.hist || []).map(x => [x[0], me.p === "D" ? x[1] : 100 - x[1]]) : [];
-    return { pres: false, gp: null, p, sh, hist, moe: p.moe, opp: mainOpp(C), pe };
+    // In a primary the race being polled is the primary. The same published-poll model the Press tab uses (pwBallot) gives the player and the strongest
+    // rival of their own party; the November matchup above is a separate, clearly labelled what-if with the player as nominee.
+    let prim = null;
+    if (C.ph === "prim" && !pe && me.aff !== "I") {
+      try { const R = pwRace(), b = pwBallot(R, pwTrue()), you = b.field.find(c => c.you), rv = b.mainOpp, smp = pwSample(R); if (you && rv) prim = { you: you.sh, rival: rv.sh, und: b.und, moe: smp.moe, n: smp.n, rv: who(rv.id) || C.hop[me.p].find(x => x !== me) || null }; } catch (e) { prim = null; }
+    }
+    return { pres: false, gp: null, p, sh, hist, moe: p.moe, opp: mainOpp(C), genOpp: cand(C, me.p === "D" ? "R" : "D"), pe, prim };
   } catch (e) { return null; }
 }
 function elFilingStatusLine(nx) {
@@ -165,7 +171,7 @@ function elPollH(v, C, d = elPollData(C)) {
   const mv = (C.mv || []).map(m => `${esc(m[0])} ${sg(m[1])}`).join(" · ");
   let big, unit, sub, meter, label;
   if (d.pres) { big = d.gp.ev; unit = "EV"; label = C.ind ? "Three-way model: your electoral votes" : pr ? "If nominated: projected electoral votes for your party" : "Projected: your party’s electoral votes"; sub = `${d.gp.tossups} in toss-up states · ${d.gp.majority} to win · ${f1(d.gp.nat)}% of decided voters nationwide`; meter = cl(d.gp.ev / d.gp.total * 100, 0, 100); }
-  else { big = f1(d.sh) + "%"; unit = ""; label = C.ind ? "Three-way decided-voter model estimate" : pr ? "If you win the nomination: polling against the likely opponent" : "Polling estimate"; sub = C.ind ? "Three-way model · not a published poll" : `±${f1(d.moe)} points · two-party vote`; meter = cl(d.sh, 0, 100); }
+  else { big = f1(d.sh) + "%"; unit = ""; label = C.ind ? "Three-way decided-voter model estimate" : pr ? `If you win the nomination: November polling against ${d.genOpp ? d.genOpp.nm : "the likely opponent"}` : "Polling estimate"; sub = C.ind ? "Three-way model · not a published poll" : `±${f1(d.moe)} points · two-party vote`; meter = cl(d.sh, 0, 100); }
   const win = C.k === "pres" ? d.gp.ev >= d.gp.majority : C.ind ? d.sh >= 100 * Math.max(...Object.entries(d.p.V).filter(([k]) => k !== (pe ? "I" : me.p)).map(([, x]) => x)) : d.sh >= 50;
   let extra = "";
   if (!C.ind && d.hist.filter(x => Number.isFinite(x[1])).length > 1) { const chartH = lineChart([{ n: "Polling", c: "#e1c17f", d: d.hist }], { min: 30, max: 70, h: 118, labels: d.hist.map(x => qlab(x[0])), title: "Polling trend" }); if (chartH && !/class="(onept|m viz-empty)"/.test(chartH)) extra += chartH; }
@@ -186,6 +192,7 @@ function elVersusH(C, d) {
   const me = G.me, opp = d.opp;
   if (!opp || opp === me || !Number.isFinite(d.sh)) return "";
   const ph = typeof rkPhase === "function" ? rkPhase(C) : null, pr = C.ph === "prim" && C.ind !== me;
+  if (pr && d.prim && d.prim.rv) return elPrimaryVersusH(C, d, ph);
   const mine = d.pres ? d.gp.ev : d.sh, theirs = d.pres ? d.gp.total - d.gp.ev : 100 - d.sh, tot = mine + theirs || 1, my = cl(mine / tot * 100, 0, 100);
   const gap = d.pres ? Math.abs(d.gp.ev - (d.gp.total - d.gp.ev)) : Math.abs(2 * d.sh - 100), unit = d.pres ? "EV" : "points";
   const ahead = d.pres ? d.gp.ev >= d.gp.majority : d.sh >= 50, even = gap < (d.pres ? 1 : 0.1);
@@ -194,6 +201,18 @@ function elVersusH(C, d) {
   const fig = (x) => d.pres ? `${x}<small> EV</small>` : `${f1(x)}<small>%</small>`;
   const side = (c, v, cls, tag) => `<button type="button" class="vs-c ${cls}" onclick="openPro(${c.id})" aria-label="Open dossier for ${esc(c.nm)}"><span class="vs-face">${portrait(c, 104)}</span><span class="vs-name">${esc(c.nm)}</span><small>${pb2(c.p)} ${esc(tag)}</small><b class="vs-fig">${fig(v)}</b></button>`;
   return `<section class="el-vs ${ahead && !even ? "is-ahead" : even ? "is-even" : "is-behind"}" aria-label="Head to head"><div class="vs-top"><span class="vs-kick">${pr ? "If you win the nomination" : "Head to head"}</span><span class="vs-when">${esc(when)}</span></div><div class="vs-row">${side(me, mine, "vs-me", "You")}<div class="vs-mid"><div class="vs-verdict">${verdict}</div><div class="vs-bar" role="img" aria-label="${esc(verdict)}"><i class="vs-a" style="width:${my.toFixed(1)}%"></i><i class="vs-b" style="width:${(100 - my).toFixed(1)}%"></i><u></u></div><small class="vs-note">${d.pres ? `${d.gp.majority} electoral votes to win · ${d.gp.tossups} in toss-up states` : `Polling estimate, ±${f1(d.moe)} points. It cannot see turnout or late deciders.`}</small></div>${side(opp, theirs, "vs-opp", C.seat === opp ? "Incumbent" : "Opponent")}</div></section>`;
+}
+// The primary head-to-head: you and the strongest rival of your own party, from the primary poll (the model behind the Press tab and the vote),
+// with its sample, margin and undecided share, and the November matchup shown below it as a conditional.
+function elPrimaryVersusH(C, d, ph) {
+  const me = G.me, pm = d.prim, rv = pm.rv, tot = pm.you + pm.rival || 1, my = cl(pm.you / tot * 100, 0, 100), gap = Math.abs(pm.you - pm.rival), even = gap < 1;
+  const ahead = pm.you >= pm.rival, last = rv.nm.split(" ").pop();
+  const verdict = even ? "Too close to call" : `${ahead ? "You lead" : esc(last) + " leads"} by ${f1(gap)} points`;
+  const when = ph ? `${ph.left === 0 ? "This quarter" : nn(ph.left, "quarter") + " to go"} until ${ph.target}` : "";
+  const sure = gap <= pm.moe ? "Within the margin of error." : "Outside the margin of error.";
+  const side = (c, v, cls, tag) => `<button type="button" class="vs-c ${cls}" onclick="openPro(${c.id})" aria-label="Open dossier for ${esc(c.nm)}"><span class="vs-face">${portrait(c, 104)}</span><span class="vs-name">${esc(c.nm)}</span><small>${pb2(c.p)} ${esc(tag)}</small><b class="vs-fig">${f1(v)}<small>%</small></b></button>`;
+  const gen = d.genOpp && d.genOpp !== me ? `<p class="vs-cond">If you win the nomination, the November matchup against ${esc(d.genOpp.nm)} (${PN(d.genOpp.p)}) polls ${f1(d.sh)}% to ${f1(100 - d.sh)}% for you, ±${f1(d.moe)} points. That is a different race.</p>` : "";
+  return `<section class="el-vs is-primary ${ahead && !even ? "is-ahead" : even ? "is-even" : "is-behind"}" aria-label="Primary head to head"><div class="vs-top"><span class="vs-kick">Primary standing: ${PN(me.p)} nomination</span><span class="vs-when">${esc(when)}</span></div><div class="vs-row">${side(me, pm.you, "vs-me", "You")}<div class="vs-mid"><div class="vs-verdict">${verdict}</div><div class="vs-bar" role="img" aria-label="${esc(verdict)}"><i class="vs-a" style="width:${my.toFixed(1)}%"></i><i class="vs-b" style="width:${(100 - my).toFixed(1)}%"></i><u></u></div><small class="vs-note">Primary poll of ${pm.n} voters, ±${f1(pm.moe)} points; ${Math.round(pm.und)}% undecided. ${sure} It cannot see turnout or late deciders.</small></div>${side(rv, pm.rival, "vs-opp", C.seat === rv ? "Incumbent" : "Rival")}</div>${gen}</section>`;
 }
 function cpVersusTop() { try { const C = G.camp; return C && elLive(C) ? elVersusH(C, elPollData(C)) : ""; } catch (e) { return ""; } }
 function elOpponentsH(v, C) {

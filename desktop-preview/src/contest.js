@@ -129,7 +129,7 @@ const ageGap=(D,R)=>+(ageDoubt(R)-ageDoubt(D)).toFixed(2);
 function msgIssue(C,iss,k){const x=(iss||[]).find(y=>y.k==k);return x?x.sal:.3}
 function msgPts(C,D,R,iss,k){return msgIssue(C,iss,k)*(ISSD[k]*.9+recT(C,D,k)-recT(C,R,k))*.9}
 function msgTerms(C,D,R,iss,s1){if(!C.msg||!ISSN[C.msg])return[];const o=[["Campaign message ("+ISSN[C.msg]+")",+msgPts(C,D,R,iss,C.msg).toFixed(2)]];if(C.flip>0)o.push(["Message discipline",+(-s1*.4*C.flip).toFixed(2)]);return o}
-function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),D=cand(C,"D"),R=cand(C,"R"),d=cs(C,D),r=cs(C,R),fq=k=="pres"||k=="uss"||k=="ush",mood=fq?.6*S.mood+.4*G.n.mood:.6*h0().mood+.4*G.n.mood,ps=fq?G.n.pp:G.gov.p,dl=o.dl!=null?o.dl:C.dl,sa=C.sa[st]||{D:0,R:0},bl=blocsOf(st),iss=k=="pres"?issuesOf(st):C.iss,s1=G.me.p=="D"?1:-1;
+function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),D=o.nom&&o.nom.D||cand(C,"D"),R=o.nom&&o.nom.R||cand(C,"R"),d=cs(C,D),r=cs(C,R),fq=k=="pres"||k=="uss"||k=="ush",mood=fq?.6*S.mood+.4*G.n.mood:.6*h0().mood+.4*G.n.mood,ps=fq?G.n.pp:G.gov.p,dl=o.dl!=null?o.dl:C.dl,sa=C.sa[st]||{D:0,R:0},bl=blocsOf(st),iss=k=="pres"?issuesOf(st):C.iss,s1=G.me.p=="D"?1:-1;
  const pb=["u","s","r"].reduce((a,b)=>a+bl[b]*(d.pr[b]-r.pr[b]),0)*2.4,isT=iss.reduce((a,x)=>a+x.sal*(ISSD[x.k]*.9+recT(C,D,x.k)-recT(C,R,x.k))*.9,0);
  const ex=[["Name recognition",1.8*(d.nid-r.nid)/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0))],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];
  {const ag=ageGap(D,R);if(ag)ex.push(["Age and stamina",ag])}
@@ -153,6 +153,10 @@ const winP=V=>V.w?V.w:V.I>V.D&&V.I>V.R?"I":V.D>V.R?"D":"R";
 // An exact tie for first place is settled by a fair draw, as the law of most states provides (NCSL, "Resolving Tied Elections for Legislative Offices": drawing lots or a coin toss in many states, a recount first in some).
 // The draw is a fixed hash of the race, so it never consumes the random stream and a reloaded game draws the same name.
 function tieDraw(C,V){if(!V||V.w)return null;const e=["D","R","I"].filter(p=>V[p]>0).sort((a,b)=>V[b]-V[a]);if(e.length<2||V[e[0]]-V[e[1]]>1e-9)return null;const t=e.filter(p=>V[e[0]]-V[p]<=1e-9);return t[Math.floor(hn(C.id||1,(C.yr||0)*31+7)*t.length)]}
+// Before the nominations are settled `cand` names the party's likeliest hopeful, who may be a rival of the player. A poll of the player's own
+// race has to ask "you against their likeliest nominee", so the player stands in for their party's line. Pure; no new people, no random draws.
+function nomAsMe(C){const me=G.me;return C&&C.ph==="prim"&&!C.ind&&me&&me.p&&C.hop[me.p]&&C.hop[me.p].includes(me)&&!C.nom[me.p]?{[me.p]:me}:null}
+function pollAsMe(C,o={}){const nom=nomAsMe(C);return pollOf(C,nom?{...o,nom}:o)}
 function pollOf(C,o={}){const x=shareOf(C,{...o,poll:1}),moe=cl(6-(G.hq&&G.hq.pol?2.2:0)-Math.min(2,C.rev)*.5,2.2,7),sd=o.st?o.st.charCodeAt(0)+o.st.charCodeAt(1):0,noise=(hn(C.hid.sd*3+sd,G.n.q)-.5)*2*moe*.5;return{...x,sh:x.sh+noise,moe}}
 // ---- primaries and nominations
 // What holding the seat is worth inside the party: a clean freshman is a wall; a scandal-hit, long-serving member in a
