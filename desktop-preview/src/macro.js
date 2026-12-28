@@ -11,7 +11,7 @@ const NATX={mr:6.5,cr:1,tf:0,rt:.4,ex:1,pr:0,sk:0,tp:.5,bk:1,df:.1,gg:2,gdp:0,fs
 function natInit(n){for(const k in NATX)if(n[k]==null)n[k]=Array.isArray(NATX[k])?[]:NATX[k];if(!n.fsd)n.fsd=Math.abs(Math.floor(R))%100003+17; // fixed once per game: R itself is the live random state and changes with every draw
  if(!G.fed)G.fed=fedChair(0,"R");return n}
 // ---- the Federal Reserve: a persistent chair with a four-year term; the president nominates, the Fed sets rates
-function fedChair(q,party){const hawk=cl((party=="R"?.35:-.35)+gs()*.3,-1,1);return{nm:pick(FN)+" "+pick(LN),hawk:+hawk.toFixed(2),q0:q,end:q+16,by:party,row:[]}}
+function fedChair(q,party){const hawk=cl((party=="R"?.35:-.35)+gs()*.3,-1,1);return{nm:pick(FN)+" "+lastName(),hawk:+hawk.toFixed(2),q0:q,end:q+16,by:party,row:[]}}
 // Real record (Board membership table, CRS R48233): of 12 chair term-ends since 1979, 7 were reappointments (Volcker 1983; Greenspan 1991, 1996, 2000, 2004; Bernanke 2010; Powell 2022) and 5 were not (Volcker 1987, Greenspan 2006, Bernanke 2014, Yellen 2018, Powell 2026), and 5 of the 7 reappointments were by a president of the other party. Party does not predict it, so the model uses one rate.
 const FEDRE=7/12;
 // Senate consent (Federal Reserve Act s.10; chair confirmed by the Senate, four-year term). Confirmation is nearly always won but not always quickly: when a chair's term runs out before the Senate acts, the sitting chair keeps running the Fed

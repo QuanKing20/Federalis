@@ -87,3 +87,7 @@ test("everything here is the same on every run and survives a save", () => {
   const s = `[G.dl.length,G.buzz.slice(0,12).map(x=>x.t),G.inbox.map(i=>i.t)]`; assert.deepEqual(J(a, s), J(b, s));
   b.run(`loadText(saveText())`); a.run("tick(1)"); b.run("tick(1)"); assert.deepEqual(J(a, s), J(b, s));
 });
+test("a first visit lapses when the player leaves the chamber: nobody greets a President as a new member", () => {
+  const g = game(), r = J(g, `(()=>{const p=()=>G.inbox.filter(i=>i.sub=="hello"&&i.st=="open").length;G.inbox=[];G.me.fy=[];G.yrs=0;dlHello();const a=p();dlHello();const still=p();G.off=2;dlHello();return{a,still,b:p()}})()`);
+  assert.equal(r.a, 1); assert.ok(r.still >= 1); assert.equal(r.b, 0);
+});

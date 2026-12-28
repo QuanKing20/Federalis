@@ -29,12 +29,12 @@ function sxInit0(X){
  if(!X.biz.length){const ids=Object.keys(G.S),W=ids.map(i=>G.S[i].pop);for(let i=0;i<26;i++){let r=rnd()*W.reduce((a,b)=>a+b,0),st=ids[0];for(let k=0;k<ids.length;k++){r-=W[k];if(r<=0){st=ids[k];break}}
    const ind=pick([1,1,0,3,5,5,6,7,2]);sxNewBiz(st,ind)}}
  if(!X.jr.length){const outs=["led","her","dis","led","her","dis","led"],beats=["economy","labor","taxes","government","corruption","regulation","housing"];
-  outs.forEach((o,i)=>X.jr.push({id:"J"+(i+1),nm:pick(FN)+" "+pick(LN),out:o,beat:beats[i],skep:+(.3+.6*rnd()).toFixed(2),mem:[],log:[],scoops:0,reg:i%3}))}
+  outs.forEach((o,i)=>X.jr.push({id:"J"+(i+1),nm:pick(FN)+" "+lastName(),out:o,beat:beats[i],skep:+(.3+.6*rnd()).toFixed(2),mem:[],log:[],scoops:0,reg:i%3}))}
  for(const [i,j] of X.jr.entries())if(!Number.isInteger(j.birthYear))bornAt(j,24+hs(i+1,183)*34);
  for(const id in G.S){if(id==G.home||X.gv[id]&&who(X.gv[id]))continue;const s=G.S[id],p=rnd()<.5+s.lean/100?"D":"R",m=Object.assign(sxPerson(s.lean,p),{now:"Governor of "+id,st:id,ag:rnd(),hi:2,yrs:Math.floor(rnd()*6),gv:1,ap:50+gs()*8,gq:G.n.q+4*(1+Math.floor(rnd()*4)),cmp:.5});
   G.pool=G.pool||{};generationMember(m,"GOV");G.pool[m.id]=m;X.gv[id]=m.id;chron(m,`Took office as governor of ${id}`)}
  return X}
-function sxNewBiz(st,ind){const X=G.sx,s=G.S[st],b={id:"B"+X.bid++,nm:pick(BN1)+" "+pick(BN2[ind]||["Group"]),st,ind,emp:Math.round(s.pop*1e6*s.ls*.0006*(.4+rnd()*1.6)/10)*10,mood:0,mem:[],log:[],ceo:pick(FN)+" "+pick(LN),since:G.n.q};X.biz.push(b);return b}
+function sxNewBiz(st,ind){const X=G.sx,s=G.S[st],b={id:"B"+X.bid++,nm:pick(BN1)+" "+pick(BN2[ind]||["Group"]),st,ind,emp:Math.round(s.pop*1e6*s.ls*.0006*(.4+rnd()*1.6)/10)*10,mood:0,mem:[],log:[],ceo:pick(FN)+" "+lastName(),since:G.n.q};X.biz.push(b);return b}
 // ---- entities in a story cast
 const CAST_ICON={p:"people",b:"coin",j:"mic",g:"flag",a:"office"};
 function sxEnt(c){if(!c)return null;if(c.k=="p"){const m=who(c.id);return m?{nm:m.nm,o:m,rel:m.rel,sub:m.now||m.job||"",p:m.p}:{nm:c.nm||"a former official",sub:"",o:null}}

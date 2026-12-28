@@ -12,7 +12,7 @@ function legShift(PF,nD){const N=PF.length,d=PF.map(x=>x.dl).sort((a,b)=>b-a),s=
 function legParties(PF,nD){const o=[],ix=PF.map((x,i)=>i).sort((a,b)=>PF[b].dl-PF[a].dl);ix.forEach((i,r)=>{o[i]=r<nD?"D":"R"});PF.forEach((x,i)=>{if(o[i]=="D"&&x.dl<=0)x.dl=.3;if(o[i]=="R"&&x.dl>=0)x.dl=-.3});return o}
 // The real split for a state chamber when it fits the chamber's size, else null (the chamber is then built from the state's lean as before).
 const legReal=(st,ch,n)=>{const w=typeof legSeats=="function"&&G&&G.rl?legSeats(st,ch):null;return w&&w.D+w.R===n?w:null};
-function mem(h,id,fp,pf){pf=pf||distBuild(h.lean,1,h.id)[0];const dl=pf.dl,p=fp||partyOf(dl);return dec({id,nm:pick(FN)+" "+pick(LN),p,ideo:ideoFor(p,dl),amb:rnd(),loy:rnd(),int:rnd(),rsk:rnd(),yrs:Math.floor(rnd()*8),cash:20+rnd()*30,rel:0,mem:[],cat:pick(DK.find(k=>k.k==pf.ar).pri),dl,sc:0,ar:pf.ar})}
+function mem(h,id,fp,pf){pf=pf||distBuild(h.lean,1,h.id)[0];const dl=pf.dl,p=fp||partyOf(dl);return dec({id,nm:pick(FN)+" "+lastName(),p,ideo:ideoFor(p,dl),amb:rnd(),loy:rnd(),int:rnd(),rsk:rnd(),yrs:Math.floor(rnd()*8),cash:20+rnd()*30,rel:0,mem:[],cat:pick(DK.find(k=>k.k==pf.ar).pri),dl,sc:0,ar:pf.ar})}
 // Candidate-specific local factors in NPC chamber races (scandal, a strong challenger, a local issue). Measured against incumbents who ran: the sd of 1.6 produced
 // 1.6% general-election defeats; Ballotpedia reports 3.9% of state legislative incumbents lost general elections in 2022 and 94% of U.S. House
 // incumbents were re-elected (OpenSecrets), mean House tenure is 8.5 years (CRS R47470). 3.0 gives 3.3%. See docs/research/npc-electoral-calibration.md.
