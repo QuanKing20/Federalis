@@ -101,7 +101,7 @@ nodeTest("launcher: two clicks from the title to the first day, the same face th
     await page.evaluate(() => startFresh()); await page.waitForSelector(".cw-t");
     for (let i = 0, n = await page.locator(".cw-t").count(); i < n; i += 7) {
       const t = page.locator(".cw-t").nth(i); await t.click(); const src = await t.locator("img").getAttribute("src"); await page.locator("#wnext").click();
-      assert.equal(await page.locator("#pv img").first().getAttribute("src"), src); await page.locator(".op-prev").click();
+      assert.equal(await page.locator("#pv img").first().getAttribute("src"), src + "X", "the same picture, in the version made for a large view"); await page.locator(".op-prev").click();
     }
     assert.match(await page.evaluate(() => getComputedStyle(document.querySelector(".cw-t")).backgroundImage), /svg/, "a tile shows a figure until its painting has loaded");
     assert.deepEqual(errs, []);

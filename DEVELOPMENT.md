@@ -19,6 +19,7 @@
 - Settings, "Portrait style": Campaign posters or Paintings. Who has which face is the same in both, in old careers too.
 - Thirteen people are not used in new careers (`PF_OUT`, pface.js; `G.cast.out`). Careers that show one of them keep them. Reasons: docs/research/portrait-posters.md.
 - A new painting needs a poster (test) and a line in `CW_LOOKS`; run make.py for it, then `node tools/qa/repin.js`.
+- Opening: the large portrait is a framed poster, sharp at any size (`#DX` in the file address), with the character's name printed on it. Step 1 shows the chosen face in all three colors (`ppTrio`); a new party color is printed over the old one (`ppInk`).
 - Known limits: hair color is only light or dark on a poster, so the "Red" filter is there only with paintings; some paintings at 18 to 24 and 25 to 34 look nearly the same age. Tests: `tests/posters.test.js`.
 
 ## Dec 28 DIFFERENT LOOKS FOR THE PEOPLE YOU DEAL WITH (`claude/project-thread-53dljc`)

@@ -16,6 +16,9 @@ test("every painting has a poster, and every poster holds the three color sets o
     const f = new RegExp(`<filter id="${k.toLowerCase()}".*?</filter>`).exec(head)[0], T = [...f.matchAll(/tableValues="([^"]+)"/g)].map(m => m[1].split(" ").map(Number));
     c.slice(0, 4).forEach((hex, i) => [1, 3, 5].forEach((o, ch) => assert.ok(Math.abs(parseInt(hex.slice(o, o + 2), 16) / 255 - T[ch][i]) < .002, k + " tone " + i)));
     assert.ok(head.includes(c[4]), k + " background");
+    const x = new RegExp(`<filter id="${k.toLowerCase()}x".*?</filter>`).exec(head)[0], X = [...x.matchAll(/tableValues="([^"]+)"/g)].map(m => m[1].split(" ").map(Number));
+    for (let ch = 0; ch < 3; ch++) for (let i = 0; i < 4; i++) assert.equal(X[ch][i * 8], T[ch][i], k + ": the large version has the same tones");
+    assert.ok(head.includes(`#${k}X:target`) && head.includes(`<g id="${k}X"/>`));
   }
   for (const f of S) assert.equal(fs.readFileSync(path.join(ROOT, "assets/posters", f + ".svg"), "utf8").split("<image")[0], head, f + " has its own colors");
 });
@@ -74,4 +77,38 @@ test("no combination of filters leads to an empty wall", () => {
     for(const k of Object.keys(f))if(f[k]!==D[k]){NG.pff={...f,[k]:D[k]};if(pfList().length&&!cwNone(k,f[k]))bad.push(JSON.stringify(f)+" by pressing "+k)}}return bad})()`);
   assert.deepEqual(bad, []); run("NG.pff={g:0,sk:'d',gl:0,fh:0,h:''}"); assert.equal(run("cwNone('g',2)"), false, "a filter with people in it stays open");
   run("NG.pff=PFF_DEF();NG.pff.g=0"); assert.match(run("pfFilterH()"), /disabled[^>]*data-k="cw-fh1"/, "no beards among the women: the button is off");
+});
+
+test("the large portrait uses the sharp version, and the chosen face can be seen in all three colors before a party is chosen", () => {
+  const run = wiz(); run("ngPid('pilot3009');MN.step=0;NG.pa='D';NG.prm=null");
+  const big = () => /class="cw-big">.*?src="([^"]+)"/.exec(run("cwStage()"))[1], trio = [...run("cwStage()").split('class="pp-trio"')[1].split('class="cw-info"')[0].matchAll(/svg#(\w+)"/g)].map(m => m[1]);
+  assert.match(big(), /#NX$/); assert.deepEqual(trio, ["D", "R", "N"]);
+  const before = run("JSON.stringify(NG)"); run("ppLook('R')"); assert.match(big(), /#RX$/); assert.equal(run("JSON.stringify(NG)"), before, "looking is not choosing");
+  run("ppLook('N')"); assert.match(big(), /#NX$/); run("ST.pst='paint'"); assert.doesNotMatch(run("cwStage()"), /pp-trio/); run("ST.pst='poster'");
+});
+
+test("a new party is printed over the old color once; the name plate has the party's color", () => {
+  const run = wiz(); run("ngPid('pilot3009');NG.pa='D';MN.step=1"); assert.doesNotMatch(run("prPersonH()"), /pp-was/); assert.match(run("prPersonH()"), /pr-plate" data-pp="N"/);
+  run("MN.step=2"); const h = run("prPersonH()"); assert.match(h, /pp-was/); assert.match(h.split("pp-was")[1], /svg#NX/); assert.match(h, /pr-plate" data-pp="D"/);
+  assert.match(run("prPersonH()"), /pp-was/, "drawn again in the middle, it goes on"); run("PPI.at-=1000"); assert.doesNotMatch(run("prPersonH()"), /pp-was/);
+  run("ngPid('pilot3001')"); assert.doesNotMatch(run("prPersonH()"), /pp-was/, "another face is not a change of party");
+});
+
+test("everything beside the wall is about the face being pointed at, and pointing chooses nothing", () => {
+  const run = wiz(); run("ngPid('pilot3009');MN.step=0"); const before = run("JSON.stringify(NG)"), h = run("cwStage(pfIdx().get('pilot3001'))");
+  const shown = [...h.split("<h3")[0].matchAll(/posters\/(\w+)[a-g]\.svg/g)].map(m => m[1]);
+  assert.equal(shown.length, 11, "large, three colors, seven ages"); assert.deepEqual([...new Set(shown)], ["pilot3001"]);
+  assert.ok(h.includes(run("esc(cwDesc(pfIdx().get('pilot3001')))"))); assert.equal(run("JSON.stringify(NG)"), before);
+});
+
+test("the thirteen come off the reserve, so ordinary colleagues in a new career are painted as often as before", () => {
+  const run = career("pilot3009"), n = "members('SH').filter(m=>!m.P&&G.cast.f[m.id]).length", now = run(n);
+  assert.equal(run("castReserve()"), 202); assert.equal(run("castKeep()"), 8);
+  const old = wiz(); old("var set=[...PF_OUT];PF_OUT.clear();ngPid('pilot3009');NG.nm='Dana Reyes';NG.pa='D';wzBegin()"); assert.equal(now, old(n), "the same number as with every painting in use");
+  run("delete G.cast.out"); assert.equal(run("castReserve()"), 215); assert.equal(run("castKeep()"), 6, "a career from before keeps its limit");
+});
+
+test("the election-night panel grows with its contents, and its top can always be reached", () => {
+  const css = fs.readFileSync(path.join(ROOT, "src/ui4.css"), "utf8");
+  assert.match(css, /html body \.night\.nv-a>\.nbox\{max-height:none\}/); assert.match(css, /html body \.night\.nv-a\{align-content:safe center\}/);
 });
