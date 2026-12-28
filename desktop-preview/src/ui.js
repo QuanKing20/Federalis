@@ -71,7 +71,7 @@ function mapCol(id){const s=G.S[id];if(!s||!Number.isFinite(s[MET]))return "#394
 const selSt=id=>{SSEL=id;render()};
 // ---- laws
 const badge=p=>p.sup=="partial"?'<span title="Partially supported: simplified model">◐</span>':'<span title="Fully supported">●</span>';
-const SQ={pending:"scheduled",active:"in force",ended:"ended",done:"done",void:"struck down or canceled",enj:"suspended by a court"},OUTL={spent:"spent $",admin:"admin $",revenue:"revenue $",forgoneRevenue:"revenue forgone $",homesCompleted:"homes completed",started:"homes started",eligible:"eligible",enrolled:"enrolled",claims:"claims",suppressedPressure:"suppressed rent pressure",unitCost:"cost per home $",incomeShare:"income share covered"};
+const SQ={pending:"scheduled",active:"in force",ended:"ended",done:"done",void:"struck down or canceled",enj:"suspended by a court"},OUTL={spent:"spent $",admin:"admin $",revenue:"revenue $",forgoneRevenue:"revenue forgone $",homesCompleted:"homes completed",started:"homes started",eligible:"eligible",enrolled:"enrolled",claims:"claims",suppressedPressure:"suppressed rent pressure",unitCost:"cost per home $",incomeShare:"income share covered",level:"legal immigration level"};
 // Read-only policy record grounded in actual enactment and recorded outcome reviews.
 function policyOutcomeH(s,compact=false){
  const l=policyLaw(s,h0()),age=Math.max(0,G.n.q-s.q),reviews=s.lg||{},keys=[2,6,12],latest=keys.filter(k=>reviews[k]).at(-1),e=latest?reviews[latest]:null;
@@ -88,6 +88,18 @@ function policyOutcomeH(s,compact=false){
  if(!compact)html+='<p class="m">'+(Number.isFinite(s.w)?"Recorded voter reaction: "+sg(s.w)+". ":"")+(s.rx?.length?esc(s.rx.join("; "))+".":"")+'</p>';
  return html+'</section>';
 }
+// What one law changed, as a picture: the game's own review of it (lawLedger) set against the normal swing between states, with the state's figure then and now.
+// Unemployment, poverty and housing cost are the three measures the review keeps, and lower is better for each. Reads the record only.
+function lawChangedH(L){
+ const h=h0(),s=(G.snap||[]).concat(G.nlaws||[]).find(x=>(!x.state||x.state===G.home)&&policyLaw(x,h)===L),K=[2,6,12],R=s&&s.lg||{},k=K.filter(x=>R[x]).at(-1),e=k?R[k]:null,H=h.hist||[],a=H[H.length-1-(G.n.q-L.q)],b=H[H.length-1],here=esc(sn(G.home)),ago=G.n.q-L.q,idle=L.items.length>0&&L.items.every(it=>it.p.t==="tax"&&it.rt&&it.rt.taxDelta===0);
+ if(!e&&!ago)return`<p class="lc-none">Passed this quarter, so there is nothing to measure yet.${s?` The first review comes in ${esc(qlab(s.q+2))}.`:""}</p>`;
+ const M=[["Unemployment","du","u",0,v=>f1(v)+"%"," points",1],["Poverty","dp","p",3,v=>f1(v)+"%"," points",1],["Cost of a home","dh","h",4,v=>f1(v),"",2]];
+ const row=([n,f,m,i,fm,un,dg])=>{const v=e&&Number.isFinite(e[f])?e[f]:null,w=e&&e.bd&&Number.isFinite(e.bd[m])?e.bd[m]*.5:null,then=a&&b?`${fm(a[i])}${i===4?" years of income":""} then, ${fm(b[i])} now`:"";
+  if(v==null)return`<li><b>${n}</b><span class="lc-now">${then}</span></li>`;
+  const q=w!=null&&Math.abs(v)<w,mx=Math.max(Math.abs(v),w||0,.01)*1.35,x=t=>(50+t/mx*50).toFixed(1),amt=Math.abs(v).toFixed(Math.abs(v)<.1?2:dg),zero=+amt===0,say=q||zero?"No clear change":`${amt}${un}${i===4?" years":""} ${v<0?"lower":"higher"} than expected`;
+  return`<li class="${q||zero?"lc-q":v<0?"lc-g":"lc-b"}"><b>${n}</b><span class="lc-track" role="img" aria-label="${n}: ${say}">${w!=null?`<i class="lc-band" style="left:${x(-w)}%;width:${(w/mx*100).toFixed(1)}%"></i>`:""}<i class="lc-mid"></i><i class="lc-dot" style="left:${x(v)}%"></i></span><em>${say}</em><span class="lc-now">${then}</span></li>`};
+ const next=s?K.find(x=>!R[x]&&s.q+x>G.n.q):null,why=e&&e.ev&&e.ev.why||[];
+ return`${e?`<p class="lc-say">Checked ${k} quarters after it passed, against the other states.${next?` Next check: ${esc(qlab(s.q+next))}.`:""}${idle?" This law moved no tax rate, so any difference below has other causes.":""}</p>`:`<p class="lc-say">${s?`Not checked against the other states yet.${next?` First check: ${esc(qlab(s.q+next))}.`:""}`:"The game keeps no check of this law against other states."} Here is how ${here} has moved since it passed, for any reason.</p>`}<ul class="lc">${M.map(row).join("")}</ul>${e?`<p class="lc-key"><i class="lc-band"></i> normal swing between states <i class="lc-dot"></i> ${here}; left is lower, which is better</p>${why.length?`<details class="lc-why"><summary>How sure is this? ${["Not sure","Weak evidence","Fair evidence","Good evidence"][Math.max(0,Math.min(3,e.ev.n||0))]}</summary><ul>${why.map(t=>`<li>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</li>`).join("")}</ul></details>`:""}`:""}`}
 function npcLawsH(){const a=(G.nlaws||[]).filter(s=>!s.state||s.state===G.home).slice(-4).reverse();if(!a.length)return"";
  return '<section class="policy-portfolio npc-laws"><h2>Laws the legislature passed without you</h2><p class="m">Carried by other members. They change the state the same way your laws do, and are measured the same way: against the other states, with the normal swing shown as “±”. A law you voted for counts in your own record.</p>'+a.map(s=>policyOutcomeH(s)).join("")+'</section>'}
 function policyPortfolioH(){const a=(G.snap||[]).slice(-6).reverse();return a.length?'<section class="policy-portfolio"><h2>Your laws in practice</h2><p class="m">Follow implementation, court interruptions, measured outcomes and political reactions. Latest six accomplishments; all enacted laws remain below.</p>'+a.map(s=>policyOutcomeH(s)).join("")+'</section>':""}
@@ -126,6 +138,7 @@ function lawRecordBoundedNote(it){
   amount=r.boundedDelta;unit={mw:"dollars per hour",cmw:"dollars per hour",sp:"dollars per resident",reg:"regulation points",tariff:"percentage points",immig:"percentage points"}[p.t];
  }
  if(unit==null||!Number.isFinite(amount))return "";
+ if(p.t==="tax"&&!absolute&&amount===0)return `This changed nothing: the rate was already as ${p.d<0?"low":"high"} as it can go.`;
  const val=Math.abs(amount).toLocaleString("en-US",{maximumFractionDigits:2}),dir=amount>0?"up":amount<0?"down":"unchanged";
  const usd2=Math.abs(amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),money=unit==="dollars per resident"?"$"+usd2+" per resident":unit==="dollars per hour"?"$"+usd2+" an hour":unit==="%"?val+"%":val+" "+unit;
  return "Latest change: "+(amount===0?"none":dir+" "+money)+(absolute?", measured against the rate in force at the time.":", held to the most one provision can move this at once.");

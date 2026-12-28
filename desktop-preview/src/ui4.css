@@ -2957,3 +2957,34 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-band strong{text-align:left;margin:0 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-bench .jus h4 .lnk{font-size:1.06rem !important;line-height:1.25 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-bench .jus .judicial-profile-meta small{font-size:.8rem !important}
+/* Laws: one headline, only the filters that hold something, and what each law changed */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-lead{font:600 1.7rem/1.2 var(--serif) !important;color:#fff3d6 !important;margin:2px 0 4px !important;border:0 !important;padding:0 !important;text-transform:none !important;letter-spacing:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-row .ch67-gist{display:block;margin-top:3px;font-size:.84rem;line-height:1.35;color:#b9c5d0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-suit{border-left:3px solid #d9b25f;padding:2px 0 2px 12px;margin:0 0 10px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-suit .ct-eff{margin:4px 0;color:#dbe3ea;line-height:1.45}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-suit .ct-eff b{color:#f0d28a}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-suit small{color:#b9c5d0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-say,.lc-none{margin:0 0 10px !important;color:#dbe3ea;line-height:1.45}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc li > b{font-weight:600;color:#f2e6cf}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc em{font-style:normal;font-weight:600;color:#c3cdd7;grid-row:1;grid-column:2;text-align:right}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc .lc-g em{color:#8fd6aa}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc .lc-b em{color:#f0a196}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc .lc-track{grid-column:1/-1;position:relative;height:14px;border-radius:7px;background:#0b131c;overflow:hidden}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc .lc-now{grid-column:1/-1;font-size:.86rem;color:#b9c5d0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc .lc-track i{position:absolute;top:0;bottom:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-track .lc-band{background:#3d5063}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-track .lc-mid{left:50%;width:1px;background:#8d9baa}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-track .lc-dot{width:14px;margin-left:-7px;border-radius:50%;background:#c3cdd7}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc .lc-g .lc-dot{background:#8fd6aa}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc .lc-b .lc-dot{background:#f0a196}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-key{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:10px 0 0 !important;font-size:.84rem;color:#b9c5d0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-key i{display:inline-block;height:12px;border-radius:6px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-key .lc-band{width:26px;background:#3d5063}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-key .lc-dot{width:12px;margin-left:8px;background:#c3cdd7}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-why{margin-top:8px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-why summary{cursor:pointer;color:#e3c070;font-size:.88rem}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-why ul{margin:6px 0 0;padding-left:18px;color:#c9d3dc;font-size:.88rem;line-height:1.45}
+@media(min-width:1101px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-la-body > .ch67-detail-wrap{position:sticky !important}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-reg .ch67-detail{border-radius:0;border-left:0;border-right:0;margin:0}
