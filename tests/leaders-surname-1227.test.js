@@ -28,10 +28,11 @@ test("new careers: nobody shares the player's surname, and governor, President a
   for (const [i, nm] of ["Dana Whitfield", "Sam Mahoney", "Ana Garcia", "Lee Kim", "Jo Novak", "Pat Ortega", "Max Cole", "Kit Shaw"].entries()) {
     const run = runtime(ROOT);
     run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st: ["OH", "CA", "TX", "VT"][i % 4], pt: i % 2 ? "R" : "D", sd: 11 + i, nm, start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0`);
-    const r = JSON.parse(run(`JSON.stringify((()=>{const all=CHALL.flatMap(c=>members(c)).filter(m=>!m.P).concat([G.gov,G.prs],G.ct?[].concat(G.ct.sc.F,G.ct.sc.S):[],G.con||[]),lead=[G.gov,G.prs];for(const c of CHALL)if(G.ld[c])for(const id of[G.ld[c].lead,G.ld[c].min]){const m=members(c).find(x=>x.id==id);if(m)lead.push(m)}return{n:all.length,same:all.filter(m=>surOf(m)===surOf(G.me)).map(m=>m.nm),lead:lead.map(surOf)}})())`));
+    const r = JSON.parse(run(`JSON.stringify((()=>{const all=CHALL.flatMap(c=>members(c)).filter(m=>!m.P).concat([G.gov,G.prs],G.ct?[].concat(G.ct.sc.F,G.ct.sc.S):[],G.con||[]),lead=[G.gov,G.prs];for(const c of CHALL)if(G.ld[c])for(const id of[G.ld[c].lead,G.ld[c].min]){const m=members(c).find(x=>x.id==id);if(m)lead.push(m)}const hd=[...G.ex.ag.S,...G.ex.ag.F].map(a=>who(a.head)).filter(Boolean).concat([G.gov,G.prs]).map(surOf);return{n:all.length,hd,same:all.filter(m=>surOf(m)===surOf(G.me)).map(m=>m.nm),lead:lead.map(surOf)}})())`));
     assert.ok(r.n > 500, "looked at everyone: " + r.n); n++;
     assert.deepEqual(r.same, [], nm);
     assert.equal(new Set(r.lead).size, r.lead.length, nm + ": leaders " + r.lead.join(", "));
+    assert.ok(r.hd.length > 10); assert.equal(new Set(r.hd).size, r.hd.length, nm + ": department heads " + r.hd.join(", "));
   }
   assert.equal(n, 8);
 });
