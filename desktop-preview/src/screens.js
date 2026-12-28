@@ -320,11 +320,11 @@ function officeHeaderH(former=false){
 // Three figures for the hero, each read from state that already exists (nothing new is stored or invented).
 function officeFigsH(){try{const f=[],A=G.apH||[];
  // Only things the top bar does not already show: movement since last quarter and the warmest and coolest ties.
- if(typeof pwJob==="function"&&pwJob()&&A.length>=2){const d=Math.round((A[A.length-1]-A[A.length-2])*10)/10,ab=Math.abs(d);f.push(d===0?`<div class="ohf"><dd>Steady</dd><dt>approval since last quarter</dt></div>`:`<div class="ohf ${d>0?"up":"dn"}"><dd data-count="${ab}" data-pre="${d>0?"+":"\u2212"}">${d>0?"+":"\u2212"}${ab}</dd><dt>approval points since last quarter</dt></div>`)}
+ if(typeof pwJob==="function"&&pwJob()&&A.length>=2){const d=Math.round((A[A.length-1]-A[A.length-2])*10)/10,ab=Math.abs(d);f.push(d===0?`<div class="ohf ohf-flat"><dd>${Math.round(typeof appr==="function"?appr():A[A.length-1])}%</dd><dt>approval, unchanged since last quarter</dt></div>`:`<div class="ohf ${d>0?"up":"dn"}"><dd data-count="${ab}" data-pre="${d>0?"+":"\u2212"}">${d>0?"+":"\u2212"}${ab}</dd><dt>approval points since last quarter</dt></div>`)}
  const all=[];for(const c of (typeof CHALL!=="undefined"?CHALL:[]))for(const m of members(c))if(m&&m.id&&!m.P&&Number.isFinite(m.rel))all.push(m);
  const close=all.filter(m=>m.rel>=5).sort((a,b)=>b.rel-a.rel||a.id-b.id)[0],cold=all.filter(m=>m.rel<=-3).sort((a,b)=>a.rel-b.rel||a.id-b.id)[0],nm=m=>esc(String(m.nm||"").split(" ").slice(-1)[0]);
- if(close)f.push(`<div class="ohf"><dd>${nm(close)}</dd><dt>your warmest tie</dt></div>`);
- if(cold)f.push(`<div class="ohf"><dd>${nm(cold)}</dd><dt>your coolest tie</dt></div>`);
+ if(close)f.push(`<div class="ohf ohf-person"><button class="lnk ohf-face" onclick="openPro(${close.id})" aria-label="Open ${esc(close.nm||"")}'s dossier" title="${esc(close.nm||"")}">${portrait(close,52)}</button><dd>${nm(close)}</dd><dt>your warmest tie</dt></div>`);
+ if(cold)f.push(`<div class="ohf ohf-person"><button class="lnk ohf-face" onclick="openPro(${cold.id})" aria-label="Open ${esc(cold.nm||"")}'s dossier" title="${esc(cold.nm||"")}">${portrait(cold,52)}</button><dd>${nm(cold)}</dd><dt>your coolest tie</dt></div>`);
  if(!f.length)f.push(`<div class="ohf"><dd>${esc(dt())}</dd><dt>your first quarters</dt></div>`);
  return`<dl class="office-head-figs" aria-label="Where you stand">${f.join("")}</dl>`}catch(e){return""}}
 // Numbers count up once per quarter per screen; skipped when the player prefers reduced motion.

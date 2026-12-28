@@ -163,3 +163,16 @@ test("Energy gauge colour and verdict wording use the same rounded number", asyn
     }
   } finally { await browser.close(); }
 });
+
+test("Office: approval is a number, ties carry a face, career strip and rail share the page edges", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "Office"; render(); }); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => { const q = s => document.querySelector(s), b = e => e && e.getBoundingClientRect(); const figs = [...document.querySelectorAll(".office-head-figs .ohf")].map(e => e.textContent); return { figs, steady: /Steady/.test(document.querySelector(".office-head-figs").textContent), faces: document.querySelectorAll(".ohf-person .ohf-face .pt, .ohf-person .ohf-face svg, .ohf-person .ohf-face img").length, persons: document.querySelectorAll(".ohf-person").length, cl: b(q(".cp-career")).left, cr: b(q(".cp-career")).right, dl: b(q(".office-deskcol")) && b(q(".office-deskcol")).left, rr: b(q("aside.office-rail")) && b(q("aside.office-rail")).right }; });
+    assert.equal(r.steady, false, "no bare 'Steady' word");
+    assert.equal(r.faces, r.persons, "every tie has a face " + JSON.stringify(r));
+    assert.ok(r.dl !== null && r.rr !== null, "desk and rail exist " + JSON.stringify(r));
+    assert.ok(Math.abs(r.cl - r.dl) <= 3, "left edges " + JSON.stringify(r)); assert.ok(Math.abs(r.cr - r.rr) <= 3, "right edges " + JSON.stringify(r));
+  } finally { await browser.close(); }
+});
