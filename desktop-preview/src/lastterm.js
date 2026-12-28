@@ -88,7 +88,7 @@ function ltAfter(){const R=G.me&&G.me.lt;if(!R)return"";const a=[];
 
 // A general election lost: the seat changes hands on election night, so the weeks before the oath are compressed into one card, one decision about the last day.
 function ltLoss(C,w){try{const win=w&&!w.P&&w.id!=null?w:null;ltLast(C.yr,win,C.k=="gov"||C.k=="pres",true)}catch(e){}}
-function ltLast(k,win,ex,lost){try{const me=G.me,R=ltRec();if(R["L"+k])return;R["L"+k]=G.n.q;const other=win&&win.p!=me.p,fr=win&&win.p==me.p;
+function ltLast(k,win,ex,lost){try{const me=G.me,R=ltRec();if(R["L"+k])return;R["L"+k]=G.n.q;for(const i of G.inbox)if(i.st==="open"&&/^lt(bill|heir|fare|word)$/.test(i.sub||"")){i.st="expired";i.end=G.n.q;i.res="The seat has changed hands."}const other=win&&win.p!=me.p,fr=win&&win.p==me.p;
  post("lt",{key:"ltL"+k,sub:"ltlast",calm:lost?0:1,tag:"Your last day",mid:win?win.id:null,pri:lost?99:16,dl:1,t:lost?`Your last day in office, after losing to ${win?win.nm:"your opponent"}`:`Your last day in office, before ${win?win.nm:"your successor"} is sworn in`,
   body:`${win?`${win.nm} (${win.p}) won the ${ex?"office":"seat"}${other?`, from the other party, and will take it at the oath`:fr?` for your party and will take it at the oath`:" and will take it at the oath"}.`:`Your opponent takes the ${ex?"office":"seat"} at the oath.`} The keys are yours until then. You can spend this last day on ${win?(other?"the person from the other side who comes next, ":"the person who comes next, "):""}the people who worked for you, or on nothing.`,
   why:"Each choice is remembered by the people it touches, and the first story after you leave opens from it.",

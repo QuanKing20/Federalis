@@ -145,3 +145,9 @@ test("a governor who leaves at the end of the term gets the last day after the e
   assert.ok(c[0].mid != null && c[0].t.includes(J(g, `who(${c[0].mid}).nm`)), c[0].t);
   assert.match(c[0].body, /won the office/);
 });
+test("when the seat changes hands, the unanswered farewell and bill cards close and only the last day stays", () => {
+  const g = setup(); toWindow(g);
+  g.run(`(()=>{let n=0;while(ltOn()&&n++<12)tick()})()`);
+  const open = J(g, `G.inbox.filter(i=>i.st=="open"&&/^lt/.test(i.sub||"")).map(i=>i.sub)`);
+  assert.deepEqual(open, ["ltlast"], JSON.stringify(open));
+});
