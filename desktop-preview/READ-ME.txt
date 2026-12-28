@@ -1,7 +1,7 @@
 Republic Political Sandbox
-Desktop career preview | December 22, 2026
+Desktop career preview | December 28, 2026 (the build number is shown on the opening screen)
 
-Extract the entire ZIP once. With Node.js 22 or later installed, open START-REPUBLIC.cmd.
+Extract the entire ZIP once. With Node.js 22 or later installed, open PLAY-REPUBLIC.cmd.
 Keep the launcher running while playing. Use the same browser profile each time.
 Export existing careers before testing this preview. The preview shares the local
 save address on port 47725. Import older port 47724 exports into an empty slot.
@@ -10,3 +10,13 @@ ROLLBACK.cmd disables the retained renderer and background save worker.
 In History, open Your career to check upcoming promises, review outcomes,
 or search your roll calls. Clear filters restores the full voting list.
 The History examples in the automated checks use simulated careers.
+
+If the game shows a yellow bar at the top:
+- "The game window was closed": the black launcher window was closed. Your careers are safe in the browser. Double-click PLAY-REPUBLIC.cmd, then press F5.
+- "A different version of Republic is now running": press F5 to load it.
+- "This page was opened directly from the folder": close it and use PLAY-REPUBLIC.cmd.
+Starting again while an older version is running asks whether to switch. Saved careers are never moved or deleted.
+PLAY-REPUBLIC.cmd starts the game in the background and opens it in your browser. You can close its window at once; the game stops by itself ten minutes after you close the game tab.
+The build number (bottom right of the opening screen, and in the black window) tells you which version is open.
+
+launcher-log.txt (next to PLAY-REPUBLIC.cmd) records when the game started and why it stopped. It contains no personal information.
