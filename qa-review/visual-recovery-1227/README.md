@@ -2,7 +2,7 @@
 
 Branch: `freebuff2/desktop-visual-recovery-1227`
 
-Built on the latest graphics preview (`origin/claude/desktop-allscreens-1227` at `8710a12c`, merged as `b0456a5e`) and the casting preview (`origin/claude/casting-preview-1227b` at `987d5f97`). The branch head also merges the later Courts-only preview commit `f32f20e5`; the visual recovery files did not change after the audit capture below. The recovery layer is additive and keeps Claude's banner, People, Press, Stories, Nation, Drafting, Report-screen and Executive work intact.
+Built on the latest graphics preview (`origin/claude/desktop-allscreens-1227` at `8710a12c`, merged as `b0456a5e`) and the casting preview (`origin/claude/casting-preview-1227b` at `987d5f97`). The branch head also merges the later Courts-only preview commit `f32f20e5`; the refreshed after audit and Office screenshots below include that commit. The recovery layer is additive and keeps Claude's banner, People, Press, Stories, Nation, Drafting, Report-screen and Executive work intact.
 
 ## Changed files
 
@@ -18,7 +18,7 @@ Built on the latest graphics preview (`origin/claude/desktop-allscreens-1227` at
 | Screen | Change | Evidence (1440×900) |
 | --- | --- | --- |
 | Elections (race board) | Campaign HQ painting behind the road-ahead mast, glass title card, map backing, quiet preview-layout toolbar with underline on the selected button | [after](screens/after/1440x900/Elections-top.jpg) / [before](screens/before/1440x900/Elections-top.jpg), [bottom after](screens/after/1440x900/Elections-bottom.jpg) |
-| Office | Balanced two-column desk file at wide desktop, quiet preview-layout toolbar, clearer selected/hover/focus states | [after](screens/after/1440x900/Office-top.jpg) / [before](screens/before/1440x900/Office-top.jpg), [bottom after](screens/after/1440x900/Office-bottom.jpg) / [before](screens/before/1440x900/Office-bottom.jpg) |
+| Office | Balanced two-column desk file at wide desktop, quiet preview-layout toolbar, clearer selected/hover/focus states; the career strip gets dark glass backing and more room between the portrait ring and the “Now” label so its gold text clears AA | [after](screens/after/1440x900/Office-top.jpg) / [before](screens/before/1440x900/Office-top.jpg), [bottom after](screens/after/1440x900/Office-bottom.jpg) / [before](screens/before/1440x900/Office-bottom.jpg) |
 | Executive | 200px painted banner over Claude's new department-head hero, slim office ribbon, preview switcher toolbar, and painted cabinet portraits for all six seated heads (Commerce keeps the intended acting-head placeholder) | [after](screens/after/1440x900/Executive-top.jpg) / [before](screens/before/1440x900/Executive-top.jpg) |
 | Justice | Restored painted report masthead with emblem, readable issue date and a five-stage strip that no longer overlaps | [after](screens/after/1440x900/Justice-top.jpg) / [before](screens/before/1440x900/Justice-top.jpg), [bottom](screens/after/1440x900/Justice-bottom.jpg) |
 | Legislature / Chamber | Calmer dark glass panels over painting, readable mast strip and kicker, member list backing, focus ring | [after](screens/after/1440x900/Legislature-top.jpg) / [before](screens/before/1440x900/Legislature-top.jpg) |
@@ -32,22 +32,22 @@ Screenshots for every changed screen exist at 1366×768, 1440×900, 1920×1080 a
 
 ## Audit results
 
-Tool: existing `tools/qa/visual/{core,collect,png}.js` through a local audit script against the real preview launcher URL. State: Ohio State Representative, Dana Whitfield, 20 quarters, `pid75Sync("q")`; 15 tabs × 4 viewports, plus 1440×900 bottom views. Before is the same merged preview tree (`8710a12c`) with `visual-recovery-1227.css` and its link removed, the cabinet-head pin removed and the inventory re-pinned. After is this branch (`b0456a5e`).
+Tool: existing `tools/qa/visual/{core,collect,png}.js` through a local audit script against the real preview launcher URL. State: Ohio State Representative, Dana Whitfield, 20 quarters, `pid75Sync("q")`; 15 tabs × 4 viewports, plus 1440×900 bottom views. Before is the merged preview tree (`8710a12c`) with `visual-recovery-1227.css` and its link removed, the cabinet-head pin removed and the inventory re-pinned. After is the current branch head, which includes the later Courts-only preview commit `f32f20e5` and the Office career-strip fix.
 
 | Measure | Before | After |
 | --- | ---: | ---: |
-| Total findings | 858 | 684 |
+| Total findings | 858 | 656 |
 | High (all) | 427 | 375 |
 | High (real, excluding intentional clipped screen-reader labels, dossier ribbon, `#bar` timer and `.sr` table caption) | 51 | **0** |
-| Medium (all) | 125 | 105 |
-| Medium (real) | 35 | 15 |
-| `contrast.text` findings | 53 | **0** |
+| Medium (all) | 125 | 106 |
+| Medium (real) | 35 | 16 |
+| `contrast.text` findings | 53 | 1 |
 | `state.indistinct` findings | 10 | **0** |
 | `state.colour-only` findings | 25 | 25 |
-| `contrast.comfort` (low) | 233 | 130 |
+| `contrast.comfort` (low) | 233 | 98 |
 | `clip.text` (mostly intentional rail-foot screen-reader labels) | 474 | 465 |
 
-The remaining 15 real medium findings are pre-existing heuristics in the merged preview: People “Neutral” duplicate labels, Elections table cell heading “100.0%” flagged as empty, Legislature Caucuses flagged as empty (it has content), and Stories duplicate “What will you be known for?” heading. No contrast or clipping defect remains on the changed screens. Full data: [summary](evidence/summary.json), [before results](evidence/audit-before.json), [after results](evidence/audit-after.json).
+The remaining 16 real medium findings are one new inherited Courts item plus pre-existing heuristics: Claude's later Courts-only commit `f32f20e5` adds a `contrast.text` medium on the Courts disclosure “How a case moves through the courts” (3.89:1 at 1440×900); People has “Neutral” duplicate labels, Elections has the “100.0%” table cell flagged as empty, Legislature has Caucuses flagged as empty (it has content), and Stories has the duplicate “What will you be known for?” heading. The recovery layer itself has no contrast or clipping defect on its changed screens; the Office career-strip change clears AA and the painted-contrast test below passes. Full data: [summary](evidence/summary.json), [before results](evidence/audit-before.json), [after results](evidence/audit-after.json).
 
 ## Performance and memory
 
@@ -68,7 +68,7 @@ All measured interaction samples are below the 100 ms target. Across all viewpor
 
 Result on the branch head: **19 passed, 0 failed** (includes the casting suite, launcher inventory pin and mounted hash checks, banner standard, and the People/Nation/Stories/Press checks).
 
-`tests/painted-contrast-1227.test.js` still fails on Office (`1.11 Now`). The same failure is reproduced on the merged preview without this recovery layer (`base4` worktree with CSS and cabinet pin removed), so it is inherited from the graphics preview and was not weakened or waived here. The Stories failures from the earlier preview have been fixed by Claude's later commits.
+`tests/painted-contrast-1227.test.js` passes on the branch head (**1 passed, 0 failed**, test unchanged). The inherited Office failure (`1.11 Now`) came from the gold portrait ring touching the measured line box of the career “Now” label plus the translucent career card letting the painted desk show through. The additive Office rule in `visual-recovery-1227.css` gives the career strip a dark glass background and adds 5 px of gap between the portrait ring and the label. The Stories failures from the earlier preview were fixed by Claude's later commits.
 
 ## What was inspected manually and limits
 

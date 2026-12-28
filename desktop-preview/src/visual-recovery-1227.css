@@ -207,6 +207,13 @@ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .e
 html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .elw :is(button,summary):focus-visible{outline:2px solid #ffe0a6!important;outline-offset:2px}
 
 /* ---------- 6. Office: balance the desk file into two even columns ---------- */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .cp.cp-career.cp-career{
+  background:linear-gradient(160deg,rgba(17,31,44,.97) 0%,rgba(11,20,30,.98) 72%)!important;
+  border-color:rgba(132,157,179,.36)!important;
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .cp.cp-career .cp-tl li.cp-now{
+  gap:6px!important;
+}
 @media (min-width:1301px){
   html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dk-file-g{display:block!important;columns:2!important;column-gap:22px!important}
   html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dk-file-g > div{display:contents!important}

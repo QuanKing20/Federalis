@@ -1,8 +1,8 @@
 {
- "url": "http://127.0.0.1:51804/index.html?storage=idb&saveworker=1&tfui=1&pid75=1&ch80=1&ch79=on&ch76=on&ch70c=B&ch70h=A&ch67l=A&ch67s=B&ch59=on&ch59v=A&elx=1&ofx=1&ch89=1&ch57cat=1&ch92=1&ch94=1&ch95=1&ch96=1&ch97=1&ch98=1&ch100=1&ch101=1&ch102=1&ch103=1&ch104=1&ch105=1&ch106=1&ch107=1&ch109=1&techsave=1",
+ "url": "http://127.0.0.1:52233/index.html?storage=idb&saveworker=1&tfui=1&pid75=1&ch80=1&ch79=on&ch76=on&ch70c=B&ch70h=A&ch67l=A&ch67s=B&ch59=on&ch59v=A&elx=1&ofx=1&ch89=1&ch57cat=1&ch92=1&ch94=1&ch95=1&ch96=1&ch97=1&ch98=1&ch100=1&ch101=1&ch102=1&ch103=1&ch104=1&ch105=1&ch106=1&ch107=1&ch109=1&techsave=1",
  "receipt": {
   "files": 2099,
-  "hash": "f2f872bed6a7e5298e1ffe966bdef2d691ffd35338c63c3b868bd03c75258ea6"
+  "hash": "534cb198896350c02804fd96598276762861524821abf9b6b6f5307cfc0d2623"
  },
  "node": "v26.14.0",
  "browser": "159.0.8154.113",
@@ -11,12 +11,12 @@
    "vp": "1366x768",
    "tab": "Office",
    "view": "top",
-   "clickMs": 22.7,
+   "clickMs": 40.5,
    "metrics": {
     "tab": "Office",
-    "renderMedian": 12.8,
-    "renderMin": 12.3,
-    "heapMB": 40.7,
+    "renderMedian": 22.2,
+    "renderMin": 21.1,
+    "heapMB": 39.7,
     "dom": 846,
     "brokenImgs": 0,
     "imgs": 5,
@@ -50,18 +50,18 @@
     "mainOverflow": 0
    },
    "count": 7,
-   "texts": 86
+   "texts": 85
   },
   {
    "vp": "1366x768",
    "tab": "Stories",
    "view": "top",
-   "clickMs": 65.9,
+   "clickMs": 109.4,
    "metrics": {
     "tab": "Stories",
-    "renderMedian": 11,
-    "renderMin": 10.8,
-    "heapMB": 52.3,
+    "renderMedian": 21.2,
+    "renderMin": 20.3,
+    "heapMB": 51.2,
     "dom": 836,
     "brokenImgs": 0,
     "imgs": 13,
@@ -101,12 +101,12 @@
    "vp": "1366x768",
    "tab": "People",
    "view": "top",
-   "clickMs": 74.8,
+   "clickMs": 133.3,
    "metrics": {
     "tab": "People",
-    "renderMedian": 9.8,
-    "renderMin": 8.6,
-    "heapMB": 36.8,
+    "renderMedian": 16.4,
+    "renderMin": 16.1,
+    "heapMB": 35.5,
     "dom": 1245,
     "brokenImgs": 0,
     "imgs": 43,
@@ -146,12 +146,12 @@
    "vp": "1366x768",
    "tab": "Elections",
    "view": "top",
-   "clickMs": 60.1,
+   "clickMs": 101.2,
    "metrics": {
     "tab": "Elections",
-    "renderMedian": 25.3,
-    "renderMin": 24.1,
-    "heapMB": 34,
+    "renderMedian": 49.6,
+    "renderMin": 45.5,
+    "heapMB": 34.4,
     "dom": 2342,
     "brokenImgs": 0,
     "imgs": 7,
@@ -191,12 +191,12 @@
    "vp": "1366x768",
    "tab": "Legislature",
    "view": "top",
-   "clickMs": 74.6,
+   "clickMs": 173.3,
    "metrics": {
     "tab": "Legislature",
-    "renderMedian": 11.2,
-    "renderMin": 11,
-    "heapMB": 48.6,
+    "renderMedian": 21.1,
+    "renderMin": 18.6,
+    "heapMB": 48.9,
     "dom": 1535,
     "brokenImgs": 0,
     "imgs": 10,
@@ -236,12 +236,12 @@
    "vp": "1366x768",
    "tab": "Draft",
    "view": "top",
-   "clickMs": 44.5,
+   "clickMs": 58,
    "metrics": {
     "tab": "Draft",
-    "renderMedian": 6.3,
-    "renderMin": 6.2,
-    "heapMB": 20.4,
+    "renderMedian": 14.2,
+    "renderMin": 12.8,
+    "heapMB": 20.5,
     "dom": 600,
     "brokenImgs": 0,
     "imgs": 4,
@@ -281,11 +281,11 @@
    "vp": "1366x768",
    "tab": "Laws",
    "view": "top",
-   "clickMs": 50.3,
+   "clickMs": 79.6,
    "metrics": {
     "tab": "Laws",
-    "renderMedian": 11.5,
-    "renderMin": 10.7,
+    "renderMedian": 23.1,
+    "renderMin": 20.6,
     "heapMB": 32.1,
     "dom": 1053,
     "brokenImgs": 0,
@@ -326,11 +326,11 @@
    "vp": "1366x768",
    "tab": "Executive",
    "view": "top",
-   "clickMs": 44.5,
+   "clickMs": 91.2,
    "metrics": {
     "tab": "Executive",
-    "renderMedian": 11.8,
-    "renderMin": 11.2,
+    "renderMedian": 23,
+    "renderMin": 18.8,
     "heapMB": 42.9,
     "dom": 883,
     "brokenImgs": 0,
@@ -371,16 +371,16 @@
    "vp": "1366x768",
    "tab": "Courts",
    "view": "top",
-   "clickMs": 38.5,
+   "clickMs": 56,
    "metrics": {
     "tab": "Courts",
-    "renderMedian": 11.9,
-    "renderMin": 10.8,
-    "heapMB": 22.1,
-    "dom": 847,
+    "renderMedian": 17.5,
+    "renderMin": 15.1,
+    "heapMB": 22.2,
+    "dom": 856,
     "brokenImgs": 0,
     "imgs": 15,
-    "tinyCount": 11,
+    "tinyCount": 2,
     "tiny": [
      {
       "fs": 11,
@@ -389,39 +389,23 @@
      {
       "fs": 10,
       "text": "Reporting period"
-     },
-     {
-      "fs": 11,
-      "text": "Seats"
-     },
-     {
-      "fs": 10.5,
-      "text": "confirmed"
-     },
-     {
-      "fs": 11,
-      "text": "Docket"
-     },
-     {
-      "fs": 10.5,
-      "text": "cases pending"
      }
     ],
     "mainOverflow": 0
    },
-   "count": 14,
-   "texts": 93
+   "count": 7,
+   "texts": 63
   },
   {
    "vp": "1366x768",
    "tab": "Justice",
    "view": "top",
-   "clickMs": 45.5,
+   "clickMs": 85.9,
    "metrics": {
     "tab": "Justice",
-    "renderMedian": 13.7,
-    "renderMin": 13,
-    "heapMB": 20.6,
+    "renderMedian": 25.8,
+    "renderMin": 24.5,
+    "heapMB": 21.1,
     "dom": 1002,
     "brokenImgs": 0,
     "imgs": 1,
@@ -461,12 +445,12 @@
    "vp": "1366x768",
    "tab": "State",
    "view": "top",
-   "clickMs": 33,
+   "clickMs": 58.6,
    "metrics": {
     "tab": "State",
-    "renderMedian": 13.5,
-    "renderMin": 12.7,
-    "heapMB": 39.7,
+    "renderMedian": 25,
+    "renderMin": 19.7,
+    "heapMB": 29.6,
     "dom": 925,
     "brokenImgs": 0,
     "imgs": 1,
@@ -506,12 +490,12 @@
    "vp": "1366x768",
    "tab": "Economy",
    "view": "top",
-   "clickMs": 49.4,
+   "clickMs": 111.4,
    "metrics": {
     "tab": "Economy",
-    "renderMedian": 13,
-    "renderMin": 12.8,
-    "heapMB": 47.9,
+    "renderMedian": 24.7,
+    "renderMin": 21,
+    "heapMB": 37.8,
     "dom": 981,
     "brokenImgs": 0,
     "imgs": 1,
@@ -551,12 +535,12 @@
    "vp": "1366x768",
    "tab": "Energy",
    "view": "top",
-   "clickMs": 77,
+   "clickMs": 163.9,
    "metrics": {
     "tab": "Energy",
-    "renderMedian": 22,
-    "renderMin": 20.5,
-    "heapMB": 22.7,
+    "renderMedian": 35.9,
+    "renderMin": 34.7,
+    "heapMB": 21.9,
     "dom": 1456,
     "brokenImgs": 0,
     "imgs": 1,
@@ -580,12 +564,12 @@
    "vp": "1366x768",
    "tab": "News",
    "view": "top",
-   "clickMs": 58.4,
+   "clickMs": 100.9,
    "metrics": {
     "tab": "News",
-    "renderMedian": 15.5,
-    "renderMin": 15,
-    "heapMB": 31.5,
+    "renderMedian": 24.2,
+    "renderMin": 21.7,
+    "heapMB": 30.7,
     "dom": 812,
     "brokenImgs": 0,
     "imgs": 4,
@@ -625,11 +609,11 @@
    "vp": "1366x768",
    "tab": "History",
    "view": "top",
-   "clickMs": 34.2,
+   "clickMs": 56.6,
    "metrics": {
     "tab": "History",
-    "renderMedian": 11.4,
-    "renderMin": 10.7,
+    "renderMedian": 19.4,
+    "renderMin": 17.6,
     "heapMB": 20.4,
     "dom": 800,
     "brokenImgs": 0,
@@ -670,12 +654,12 @@
    "vp": "1440x900",
    "tab": "Office",
    "view": "top",
-   "clickMs": 24.1,
+   "clickMs": 51.8,
    "metrics": {
     "tab": "Office",
-    "renderMedian": 12,
-    "renderMin": 11.3,
-    "heapMB": 40.7,
+    "renderMedian": 19.2,
+    "renderMin": 14.4,
+    "heapMB": 38.8,
     "dom": 846,
     "brokenImgs": 0,
     "imgs": 5,
@@ -722,12 +706,12 @@
    "vp": "1440x900",
    "tab": "Stories",
    "view": "top",
-   "clickMs": 64.9,
+   "clickMs": 94.2,
    "metrics": {
     "tab": "Stories",
-    "renderMedian": 11.1,
-    "renderMin": 10.9,
-    "heapMB": 29.6,
+    "renderMedian": 18.1,
+    "renderMin": 12,
+    "heapMB": 29.7,
     "dom": 836,
     "brokenImgs": 0,
     "imgs": 13,
@@ -774,11 +758,11 @@
    "vp": "1440x900",
    "tab": "People",
    "view": "top",
-   "clickMs": 68.8,
+   "clickMs": 127.7,
    "metrics": {
     "tab": "People",
-    "renderMedian": 9.6,
-    "renderMin": 9.1,
+    "renderMedian": 13.5,
+    "renderMin": 10.1,
     "heapMB": 27,
     "dom": 1245,
     "brokenImgs": 0,
@@ -826,12 +810,12 @@
    "vp": "1440x900",
    "tab": "Elections",
    "view": "top",
-   "clickMs": 62.5,
+   "clickMs": 122.7,
    "metrics": {
     "tab": "Elections",
-    "renderMedian": 25.9,
-    "renderMin": 25.7,
-    "heapMB": 34.4,
+    "renderMedian": 42.7,
+    "renderMin": 36.2,
+    "heapMB": 47.4,
     "dom": 2342,
     "brokenImgs": 0,
     "imgs": 7,
@@ -878,12 +862,12 @@
    "vp": "1440x900",
    "tab": "Legislature",
    "view": "top",
-   "clickMs": 67.9,
+   "clickMs": 103,
    "metrics": {
     "tab": "Legislature",
-    "renderMedian": 11.2,
-    "renderMin": 10.9,
-    "heapMB": 21.7,
+    "renderMedian": 14,
+    "renderMin": 12,
+    "heapMB": 21.8,
     "dom": 1535,
     "brokenImgs": 0,
     "imgs": 10,
@@ -930,12 +914,12 @@
    "vp": "1440x900",
    "tab": "Draft",
    "view": "top",
-   "clickMs": 37.8,
+   "clickMs": 49.1,
    "metrics": {
     "tab": "Draft",
-    "renderMedian": 7.1,
-    "renderMin": 6.6,
-    "heapMB": 41.1,
+    "renderMedian": 9.8,
+    "renderMin": 8.5,
+    "heapMB": 20.2,
     "dom": 600,
     "brokenImgs": 0,
     "imgs": 4,
@@ -982,12 +966,12 @@
    "vp": "1440x900",
    "tab": "Laws",
    "view": "top",
-   "clickMs": 51.8,
+   "clickMs": 73.3,
    "metrics": {
     "tab": "Laws",
-    "renderMedian": 16.1,
-    "renderMin": 13.2,
-    "heapMB": 28.5,
+    "renderMedian": 19.3,
+    "renderMin": 15,
+    "heapMB": 34.7,
     "dom": 1053,
     "brokenImgs": 0,
     "imgs": 8,
@@ -1034,12 +1018,12 @@
    "vp": "1440x900",
    "tab": "Executive",
    "view": "top",
-   "clickMs": 48.2,
+   "clickMs": 75.8,
    "metrics": {
     "tab": "Executive",
-    "renderMedian": 12.5,
-    "renderMin": 12,
-    "heapMB": 30.9,
+    "renderMedian": 16.6,
+    "renderMin": 14,
+    "heapMB": 20.3,
     "dom": 883,
     "brokenImgs": 0,
     "imgs": 14,
@@ -1086,16 +1070,16 @@
    "vp": "1440x900",
    "tab": "Courts",
    "view": "top",
-   "clickMs": 36.6,
+   "clickMs": 57.5,
    "metrics": {
     "tab": "Courts",
-    "renderMedian": 11.8,
+    "renderMedian": 16.3,
     "renderMin": 11,
-    "heapMB": 21,
-    "dom": 847,
+    "heapMB": 35.4,
+    "dom": 856,
     "brokenImgs": 0,
     "imgs": 15,
-    "tinyCount": 11,
+    "tinyCount": 2,
     "tiny": [
      {
       "fs": 11,
@@ -1104,46 +1088,30 @@
      {
       "fs": 10,
       "text": "Reporting period"
-     },
-     {
-      "fs": 11,
-      "text": "Seats"
-     },
-     {
-      "fs": 10.5,
-      "text": "confirmed"
-     },
-     {
-      "fs": 11,
-      "text": "Docket"
-     },
-     {
-      "fs": 10.5,
-      "text": "cases pending"
      }
     ],
     "mainOverflow": 0
    },
-   "count": 14,
-   "texts": 95
+   "count": 7,
+   "texts": 70
   },
   {
    "vp": "1440x900",
    "tab": "Courts",
    "view": "bottom",
-   "count": 6,
-   "texts": 86
+   "count": 11,
+   "texts": 94
   },
   {
    "vp": "1440x900",
    "tab": "Justice",
    "view": "top",
-   "clickMs": 63.7,
+   "clickMs": 64.9,
    "metrics": {
     "tab": "Justice",
-    "renderMedian": 13.4,
-    "renderMin": 12.3,
-    "heapMB": 27.2,
+    "renderMedian": 20.9,
+    "renderMin": 16.8,
+    "heapMB": 20.8,
     "dom": 1002,
     "brokenImgs": 0,
     "imgs": 1,
@@ -1190,12 +1158,12 @@
    "vp": "1440x900",
    "tab": "State",
    "view": "top",
-   "clickMs": 32.7,
+   "clickMs": 50,
    "metrics": {
     "tab": "State",
-    "renderMedian": 12.9,
-    "renderMin": 12.2,
-    "heapMB": 31.9,
+    "renderMedian": 19.6,
+    "renderMin": 15.5,
+    "heapMB": 38.8,
     "dom": 925,
     "brokenImgs": 0,
     "imgs": 1,
@@ -1242,12 +1210,12 @@
    "vp": "1440x900",
    "tab": "Economy",
    "view": "top",
-   "clickMs": 44.5,
+   "clickMs": 62.3,
    "metrics": {
     "tab": "Economy",
-    "renderMedian": 14.1,
-    "renderMin": 12.9,
-    "heapMB": 46.2,
+    "renderMedian": 17.6,
+    "renderMin": 17.2,
+    "heapMB": 22.8,
     "dom": 981,
     "brokenImgs": 0,
     "imgs": 1,
@@ -1294,11 +1262,11 @@
    "vp": "1440x900",
    "tab": "Energy",
    "view": "top",
-   "clickMs": 67.3,
+   "clickMs": 81.9,
    "metrics": {
     "tab": "Energy",
-    "renderMedian": 18.7,
-    "renderMin": 18.4,
+    "renderMedian": 22.4,
+    "renderMin": 20.7,
     "heapMB": 30,
     "dom": 1456,
     "brokenImgs": 0,
@@ -1330,12 +1298,12 @@
    "vp": "1440x900",
    "tab": "News",
    "view": "top",
-   "clickMs": 59.7,
+   "clickMs": 84.9,
    "metrics": {
     "tab": "News",
-    "renderMedian": 11.6,
-    "renderMin": 11.1,
-    "heapMB": 28.8,
+    "renderMedian": 18.1,
+    "renderMin": 14.7,
+    "heapMB": 28.9,
     "dom": 812,
     "brokenImgs": 0,
     "imgs": 4,
@@ -1382,11 +1350,11 @@
    "vp": "1440x900",
    "tab": "History",
    "view": "top",
-   "clickMs": 32,
+   "clickMs": 47.6,
    "metrics": {
     "tab": "History",
-    "renderMedian": 11.7,
-    "renderMin": 11.3,
+    "renderMedian": 15.4,
+    "renderMin": 13.8,
     "heapMB": 43.6,
     "dom": 800,
     "brokenImgs": 0,
@@ -1434,16 +1402,16 @@
    "vp": "1920x1080",
    "tab": "Office",
    "view": "top",
-   "clickMs": 22.3,
+   "clickMs": 29.5,
    "metrics": {
     "tab": "Office",
-    "renderMedian": 12,
-    "renderMin": 11.9,
-    "heapMB": 39.2,
+    "renderMedian": 26.2,
+    "renderMin": 15,
+    "heapMB": 39.3,
     "dom": 846,
     "brokenImgs": 0,
     "imgs": 5,
-    "tinyCount": 11,
+    "tinyCount": 10,
     "tiny": [
      {
       "fs": 11,
@@ -1479,11 +1447,11 @@
    "vp": "1920x1080",
    "tab": "Stories",
    "view": "top",
-   "clickMs": 60.1,
+   "clickMs": 92.2,
    "metrics": {
     "tab": "Stories",
-    "renderMedian": 10.5,
-    "renderMin": 10,
+    "renderMedian": 13.2,
+    "renderMin": 12.8,
     "heapMB": 19.6,
     "dom": 836,
     "brokenImgs": 0,
@@ -1524,11 +1492,11 @@
    "vp": "1920x1080",
    "tab": "People",
    "view": "top",
-   "clickMs": 69.2,
+   "clickMs": 90.2,
    "metrics": {
     "tab": "People",
-    "renderMedian": 8.6,
-    "renderMin": 8.3,
+    "renderMedian": 11.9,
+    "renderMin": 11.3,
     "heapMB": 37.2,
     "dom": 1245,
     "brokenImgs": 0,
@@ -1569,11 +1537,11 @@
    "vp": "1920x1080",
    "tab": "Elections",
    "view": "top",
-   "clickMs": 65.3,
+   "clickMs": 107.8,
    "metrics": {
     "tab": "Elections",
-    "renderMedian": 27.1,
-    "renderMin": 25.6,
+    "renderMedian": 46,
+    "renderMin": 44.9,
     "heapMB": 47.5,
     "dom": 2342,
     "brokenImgs": 0,
@@ -1614,12 +1582,12 @@
    "vp": "1920x1080",
    "tab": "Legislature",
    "view": "top",
-   "clickMs": 73.6,
+   "clickMs": 151.1,
    "metrics": {
     "tab": "Legislature",
-    "renderMedian": 11.7,
-    "renderMin": 11.2,
-    "heapMB": 33.1,
+    "renderMedian": 19.2,
+    "renderMin": 16.3,
+    "heapMB": 33.6,
     "dom": 1535,
     "brokenImgs": 0,
     "imgs": 10,
@@ -1659,12 +1627,12 @@
    "vp": "1920x1080",
    "tab": "Draft",
    "view": "top",
-   "clickMs": 46.5,
+   "clickMs": 68.4,
    "metrics": {
     "tab": "Draft",
-    "renderMedian": 7.9,
-    "renderMin": 6.8,
-    "heapMB": 22.7,
+    "renderMedian": 10.9,
+    "renderMin": 7.4,
+    "heapMB": 22.2,
     "dom": 600,
     "brokenImgs": 0,
     "imgs": 4,
@@ -1704,12 +1672,12 @@
    "vp": "1920x1080",
    "tab": "Laws",
    "view": "top",
-   "clickMs": 53.1,
+   "clickMs": 66.5,
    "metrics": {
     "tab": "Laws",
-    "renderMedian": 12.7,
-    "renderMin": 11.7,
-    "heapMB": 34.8,
+    "renderMedian": 18.9,
+    "renderMin": 17.8,
+    "heapMB": 20.7,
     "dom": 1053,
     "brokenImgs": 0,
     "imgs": 8,
@@ -1749,12 +1717,12 @@
    "vp": "1920x1080",
    "tab": "Executive",
    "view": "top",
-   "clickMs": 46.9,
+   "clickMs": 58.2,
    "metrics": {
     "tab": "Executive",
-    "renderMedian": 11.9,
-    "renderMin": 11.6,
-    "heapMB": 30.8,
+    "renderMedian": 17.1,
+    "renderMin": 15.2,
+    "heapMB": 33.1,
     "dom": 883,
     "brokenImgs": 0,
     "imgs": 14,
@@ -1794,16 +1762,16 @@
    "vp": "1920x1080",
    "tab": "Courts",
    "view": "top",
-   "clickMs": 36.5,
+   "clickMs": 92.6,
    "metrics": {
     "tab": "Courts",
-    "renderMedian": 11.5,
-    "renderMin": 11,
-    "heapMB": 37.4,
-    "dom": 847,
+    "renderMedian": 18.1,
+    "renderMin": 17.8,
+    "heapMB": 19.5,
+    "dom": 856,
     "brokenImgs": 0,
     "imgs": 15,
-    "tinyCount": 11,
+    "tinyCount": 2,
     "tiny": [
      {
       "fs": 11,
@@ -1812,39 +1780,23 @@
      {
       "fs": 10,
       "text": "Reporting period"
-     },
-     {
-      "fs": 11,
-      "text": "Seats"
-     },
-     {
-      "fs": 10.5,
-      "text": "confirmed"
-     },
-     {
-      "fs": 11,
-      "text": "Docket"
-     },
-     {
-      "fs": 10.5,
-      "text": "cases pending"
      }
     ],
     "mainOverflow": 0
    },
-   "count": 16,
-   "texts": 104
+   "count": 7,
+   "texts": 70
   },
   {
    "vp": "1920x1080",
    "tab": "Justice",
    "view": "top",
-   "clickMs": 44.4,
+   "clickMs": 102.9,
    "metrics": {
     "tab": "Justice",
-    "renderMedian": 13.5,
-    "renderMin": 12.4,
-    "heapMB": 20.3,
+    "renderMedian": 20.3,
+    "renderMin": 19.8,
+    "heapMB": 27.5,
     "dom": 1002,
     "brokenImgs": 0,
     "imgs": 1,
@@ -1884,12 +1836,12 @@
    "vp": "1920x1080",
    "tab": "State",
    "view": "top",
-   "clickMs": 32.5,
+   "clickMs": 56.8,
    "metrics": {
     "tab": "State",
-    "renderMedian": 12.8,
-    "renderMin": 12.4,
-    "heapMB": 40.6,
+    "renderMedian": 21.6,
+    "renderMin": 18.2,
+    "heapMB": 32,
     "dom": 925,
     "brokenImgs": 0,
     "imgs": 1,
@@ -1929,12 +1881,12 @@
    "vp": "1920x1080",
    "tab": "Economy",
    "view": "top",
-   "clickMs": 54.7,
+   "clickMs": 70.1,
    "metrics": {
     "tab": "Economy",
-    "renderMedian": 13,
-    "renderMin": 12.1,
-    "heapMB": 21,
+    "renderMedian": 20.7,
+    "renderMin": 18.2,
+    "heapMB": 40.7,
     "dom": 981,
     "brokenImgs": 0,
     "imgs": 1,
@@ -1974,12 +1926,12 @@
    "vp": "1920x1080",
    "tab": "Energy",
    "view": "top",
-   "clickMs": 61.4,
+   "clickMs": 114.5,
    "metrics": {
     "tab": "Energy",
-    "renderMedian": 20.3,
-    "renderMin": 18,
-    "heapMB": 31.4,
+    "renderMedian": 32.8,
+    "renderMin": 30.4,
+    "heapMB": 22.7,
     "dom": 1456,
     "brokenImgs": 0,
     "imgs": 1,
@@ -2003,11 +1955,11 @@
    "vp": "1920x1080",
    "tab": "News",
    "view": "top",
-   "clickMs": 52.5,
+   "clickMs": 88.9,
    "metrics": {
     "tab": "News",
-    "renderMedian": 13.7,
-    "renderMin": 11.8,
+    "renderMedian": 20.5,
+    "renderMin": 16.1,
     "heapMB": 21.9,
     "dom": 812,
     "brokenImgs": 0,
@@ -2048,12 +2000,12 @@
    "vp": "1920x1080",
    "tab": "History",
    "view": "top",
-   "clickMs": 34,
+   "clickMs": 46.9,
    "metrics": {
     "tab": "History",
-    "renderMedian": 11,
-    "renderMin": 9.9,
-    "heapMB": 30.6,
+    "renderMedian": 18.2,
+    "renderMin": 13.3,
+    "heapMB": 30.7,
     "dom": 800,
     "brokenImgs": 0,
     "imgs": 1,
@@ -2093,12 +2045,12 @@
    "vp": "2560x1440",
    "tab": "Office",
    "view": "top",
-   "clickMs": 23.9,
+   "clickMs": 38,
    "metrics": {
     "tab": "Office",
-    "renderMedian": 12.2,
-    "renderMin": 11.6,
-    "heapMB": 39.2,
+    "renderMedian": 23.6,
+    "renderMin": 21.1,
+    "heapMB": 33.4,
     "dom": 846,
     "brokenImgs": 0,
     "imgs": 5,
@@ -2138,12 +2090,12 @@
    "vp": "2560x1440",
    "tab": "Stories",
    "view": "top",
-   "clickMs": 61,
+   "clickMs": 131.4,
    "metrics": {
     "tab": "Stories",
-    "renderMedian": 10.8,
-    "renderMin": 10.4,
-    "heapMB": 19.6,
+    "renderMedian": 15.5,
+    "renderMin": 14.2,
+    "heapMB": 45.3,
     "dom": 836,
     "brokenImgs": 0,
     "imgs": 13,
@@ -2183,12 +2135,12 @@
    "vp": "2560x1440",
    "tab": "People",
    "view": "top",
-   "clickMs": 69.3,
+   "clickMs": 116.7,
    "metrics": {
     "tab": "People",
-    "renderMedian": 9.1,
-    "renderMin": 8.9,
-    "heapMB": 36.7,
+    "renderMedian": 14.8,
+    "renderMin": 12.1,
+    "heapMB": 33.2,
     "dom": 1245,
     "brokenImgs": 0,
     "imgs": 43,
@@ -2228,12 +2180,12 @@
    "vp": "2560x1440",
    "tab": "Elections",
    "view": "top",
-   "clickMs": 65.1,
+   "clickMs": 86.5,
    "metrics": {
     "tab": "Elections",
-    "renderMedian": 29.3,
-    "renderMin": 25.6,
-    "heapMB": 46.5,
+    "renderMedian": 36.7,
+    "renderMin": 34.9,
+    "heapMB": 34.4,
     "dom": 2342,
     "brokenImgs": 0,
     "imgs": 7,
@@ -2273,12 +2225,12 @@
    "vp": "2560x1440",
    "tab": "Legislature",
    "view": "top",
-   "clickMs": 77,
+   "clickMs": 117.7,
    "metrics": {
     "tab": "Legislature",
-    "renderMedian": 12.5,
-    "renderMin": 11.2,
-    "heapMB": 30.4,
+    "renderMedian": 19.9,
+    "renderMin": 15,
+    "heapMB": 21.2,
     "dom": 1535,
     "brokenImgs": 0,
     "imgs": 10,
@@ -2318,12 +2270,12 @@
    "vp": "2560x1440",
    "tab": "Draft",
    "view": "top",
-   "clickMs": 36.2,
+   "clickMs": 47.2,
    "metrics": {
     "tab": "Draft",
-    "renderMedian": 6.9,
-    "renderMin": 6.3,
-    "heapMB": 42.7,
+    "renderMedian": 9.6,
+    "renderMin": 9,
+    "heapMB": 33.5,
     "dom": 600,
     "brokenImgs": 0,
     "imgs": 4,
@@ -2363,12 +2315,12 @@
    "vp": "2560x1440",
    "tab": "Laws",
    "view": "top",
-   "clickMs": 50.1,
+   "clickMs": 77.3,
    "metrics": {
     "tab": "Laws",
-    "renderMedian": 12.3,
-    "renderMin": 11.8,
-    "heapMB": 20.7,
+    "renderMedian": 16.5,
+    "renderMin": 14.4,
+    "heapMB": 42.8,
     "dom": 1053,
     "brokenImgs": 0,
     "imgs": 8,
@@ -2408,12 +2360,12 @@
    "vp": "2560x1440",
    "tab": "Executive",
    "view": "top",
-   "clickMs": 47.4,
+   "clickMs": 65.2,
    "metrics": {
     "tab": "Executive",
-    "renderMedian": 12.4,
-    "renderMin": 11.5,
-    "heapMB": 32.9,
+    "renderMedian": 20.8,
+    "renderMin": 16.8,
+    "heapMB": 30.7,
     "dom": 883,
     "brokenImgs": 0,
     "imgs": 14,
@@ -2453,16 +2405,16 @@
    "vp": "2560x1440",
    "tab": "Courts",
    "view": "top",
-   "clickMs": 35.3,
+   "clickMs": 51.5,
    "metrics": {
     "tab": "Courts",
-    "renderMedian": 11.1,
-    "renderMin": 10.6,
-    "heapMB": 19.2,
-    "dom": 847,
+    "renderMedian": 14.9,
+    "renderMin": 12.8,
+    "heapMB": 37.5,
+    "dom": 856,
     "brokenImgs": 0,
     "imgs": 15,
-    "tinyCount": 11,
+    "tinyCount": 2,
     "tiny": [
      {
       "fs": 11,
@@ -2471,39 +2423,23 @@
      {
       "fs": 10,
       "text": "Reporting period"
-     },
-     {
-      "fs": 11,
-      "text": "Seats"
-     },
-     {
-      "fs": 10.5,
-      "text": "confirmed"
-     },
-     {
-      "fs": 11,
-      "text": "Docket"
-     },
-     {
-      "fs": 10.5,
-      "text": "cases pending"
      }
     ],
     "mainOverflow": 0
    },
-   "count": 17,
-   "texts": 94
+   "count": 7,
+   "texts": 66
   },
   {
    "vp": "2560x1440",
    "tab": "Justice",
    "view": "top",
-   "clickMs": 44.8,
+   "clickMs": 78.9,
    "metrics": {
     "tab": "Justice",
-    "renderMedian": 11.5,
-    "renderMin": 11.4,
-    "heapMB": 28,
+    "renderMedian": 21,
+    "renderMin": 18.7,
+    "heapMB": 20.8,
     "dom": 1002,
     "brokenImgs": 0,
     "imgs": 1,
@@ -2543,12 +2479,12 @@
    "vp": "2560x1440",
    "tab": "State",
    "view": "top",
-   "clickMs": 33.3,
+   "clickMs": 39.4,
    "metrics": {
     "tab": "State",
-    "renderMedian": 13.1,
-    "renderMin": 12.2,
-    "heapMB": 32,
+    "renderMedian": 22.2,
+    "renderMin": 18.2,
+    "heapMB": 31.9,
     "dom": 925,
     "brokenImgs": 0,
     "imgs": 1,
@@ -2588,12 +2524,12 @@
    "vp": "2560x1440",
    "tab": "Economy",
    "view": "top",
-   "clickMs": 47.3,
+   "clickMs": 82.2,
    "metrics": {
     "tab": "Economy",
-    "renderMedian": 13.3,
-    "renderMin": 12.7,
-    "heapMB": 40.5,
+    "renderMedian": 21.4,
+    "renderMin": 17.5,
+    "heapMB": 40.3,
     "dom": 981,
     "brokenImgs": 0,
     "imgs": 1,
@@ -2633,11 +2569,11 @@
    "vp": "2560x1440",
    "tab": "Energy",
    "view": "top",
-   "clickMs": 62.7,
+   "clickMs": 107.5,
    "metrics": {
     "tab": "Energy",
-    "renderMedian": 18.7,
-    "renderMin": 18.4,
+    "renderMedian": 29.2,
+    "renderMin": 26.4,
     "heapMB": 22.7,
     "dom": 1456,
     "brokenImgs": 0,
@@ -2662,12 +2598,12 @@
    "vp": "2560x1440",
    "tab": "News",
    "view": "top",
-   "clickMs": 60.2,
+   "clickMs": 88.6,
    "metrics": {
     "tab": "News",
-    "renderMedian": 12.2,
-    "renderMin": 11.3,
-    "heapMB": 21.9,
+    "renderMedian": 22.2,
+    "renderMin": 14,
+    "heapMB": 21.3,
     "dom": 812,
     "brokenImgs": 0,
     "imgs": 4,
@@ -2707,12 +2643,12 @@
    "vp": "2560x1440",
    "tab": "History",
    "view": "top",
-   "clickMs": 30.8,
+   "clickMs": 50.9,
    "metrics": {
     "tab": "History",
-    "renderMedian": 10.8,
-    "renderMin": 10.3,
-    "heapMB": 30.7,
+    "renderMedian": 15.2,
+    "renderMin": 14.9,
+    "heapMB": 30.1,
     "dom": 800,
     "brokenImgs": 0,
     "imgs": 1,
@@ -2771,7 +2707,7 @@
    "text": "YOUR WORK IN MOTION",
    "rect": {
     "x": 578.7,
-    "y": 596.8,
+    "y": 606.8,
     "w": 742.3,
     "h": 21
    },
@@ -2790,7 +2726,7 @@
     "screenshot": null,
     "crop": {
      "x": 570,
-     "y": 588,
+     "y": 598,
      "w": 759,
      "h": 37
     }
@@ -7195,8 +7131,8 @@
    "view": "top"
   },
   {
-   "id": "contrast.comfort:bd51146200",
-   "check": "contrast.comfort",
+   "id": "target.small:42f62d9b5d",
+   "check": "target.small",
    "severity": "low",
    "scenario": "Courts",
    "state": {
@@ -7211,512 +7147,43 @@
      0
     ]
    },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(1) > span.ch79-readable",
-   "text": "confirmed",
+   "selector": "#main-content > section.economic-report.institutional-report > div.court-nav:nth-of-type(1) > details.court-rules > summary",
+   "text": "How these courts work",
    "rect": {
-    "x": 696.8,
-    "y": 376.6,
-    "w": 54.7,
-    "h": 15
+    "x": 1176.1,
+    "y": 221.8,
+    "w": 155.9,
+    "h": 20.4
    },
    "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 605,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
+    "metric": "min-side",
+    "value": 20.4,
+    "unit": "px"
    },
    "threshold": {
     "op": ">=",
-    "value": 7
+    "value": 24
    },
-   "standard": "Republic reading-comfort target",
-   "message": "\"confirmed\" meets AA but is below the 7:1 comfort target (5.88:1)",
+   "standard": "WCAG 2.2 2.5.8",
+   "message": "\"How these courts work\" is 156x20 px, below the 24 px target size",
    "evidence": {
     "screenshot": null,
     "crop": {
-     "x": 688,
-     "y": 368,
-     "w": 71,
-     "h": 31
+     "x": 1168,
+     "y": 213,
+     "w": 172,
+     "h": 37
     }
    },
    "source": null,
    "assertion": {
     "scenario": "Courts",
     "state": "1366x768 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(1) > span.ch79-readable",
-    "metric": "contrast",
+    "check": "target.small",
+    "selector": "#main-content > section.economic-report.institutional-report > div.court-nav:nth-of-type(1) > details.court-rules > summary",
+    "metric": "min-side",
     "op": ">=",
-    "value": 7
-   },
-   "vp": "1366x768",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:aee7a22b65",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1366x768 top",
-    "viewport": [
-     1366,
-     768
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(2) > span.ch79-readable",
-   "text": "cases pending",
-   "rect": {
-    "x": 855.8,
-    "y": 376.6,
-    "w": 77,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 830,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"cases pending\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 847,
-     "y": 368,
-     "w": 93,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1366x768 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(2) > span.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1366x768",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:3b53a89311",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1366x768 top",
-    "viewport": [
-     1366,
-     768
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > small.ch79-readable",
-   "text": "Precedent",
-   "rect": {
-    "x": 1014.9,
-    "y": 331.8,
-    "w": 69.7,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 708,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"Precedent\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1006,
-     "y": 323,
-     "w": 86,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1366x768 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > small.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1366x768",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:eeafacdf7b",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1366x768 top",
-    "viewport": [
-     1366,
-     768
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > span.ch79-readable",
-   "text": "binding rulings",
-   "rect": {
-    "x": 1014.9,
-    "y": 376.6,
-    "w": 79.2,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 473,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"binding rulings\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1006,
-     "y": 368,
-     "w": 96,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1366x768 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > span.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1366x768",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:36d5c22ead",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1366x768 top",
-    "viewport": [
-     1366,
-     768
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > small.ch79-readable",
-   "text": "Next ruling",
-   "rect": {
-    "x": 1173.9,
-    "y": 331.8,
-    "w": 79,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 810,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"Next ruling\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1165,
-     "y": 323,
-     "w": 95,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1366x768 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > small.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1366x768",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:f3871f9748",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1366x768 top",
-    "viewport": [
-     1366,
-     768
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > span.ch79-readable",
-   "text": "quarter away",
-   "rect": {
-    "x": 1173.9,
-    "y": 376.6,
-    "w": 70.5,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 747,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"quarter away\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1165,
-     "y": 368,
-     "w": 87,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1366x768 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > span.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1366x768",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:6f0c63bbe8",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1366x768 top",
-    "viewport": [
-     1366,
-     768
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "section.economic-report.institutional-report > section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3)",
-   "text": "conservative",
-   "rect": {
-    "x": 708.4,
-    "y": 665.7,
-    "w": 69.1,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 6.86,
-    "worst": 6.86,
-    "unit": ":1",
-    "fg": "#0f1720",
-    "worstBackground": "#d28f80",
-    "samples": 727,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"conservative\" meets AA but is below the 7:1 comfort target (6.86:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 700,
-     "y": 657,
-     "w": 86,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1366x768 top",
-    "check": "contrast.comfort",
-    "selector": "section.economic-report.institutional-report > section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3)",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1366x768",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:1e40f79ee6",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1366x768 top",
-    "viewport": [
-     1366,
-     768
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3) > b",
-   "text": "2",
-   "rect": {
-    "x": 694.4,
-    "y": 664.2,
-    "w": 9.1,
-    "h": 19
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 6.86,
-    "worst": 6.86,
-    "unit": ":1",
-    "fg": "#0f1720",
-    "worstBackground": "#d28f80",
-    "samples": 140,
-    "basis": "glyph-pixels",
-    "sizePx": 15,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"2\" meets AA but is below the 7:1 comfort target (6.86:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 686,
-     "y": 656,
-     "w": 26,
-     "h": 35
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1366x768 top",
-    "check": "contrast.comfort",
-    "selector": "section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3) > b",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
+    "value": 24
    },
    "vp": "1366x768",
    "tab": "Courts",
@@ -11064,7 +10531,7 @@
    "text": "YOUR WORK IN MOTION",
    "rect": {
     "x": 599.8,
-    "y": 596.8,
+    "y": 606.8,
     "w": 795.2,
     "h": 21
    },
@@ -11083,7 +10550,7 @@
     "screenshot": null,
     "crop": {
      "x": 591,
-     "y": 588,
+     "y": 598,
      "w": 812,
      "h": 37
     }
@@ -20273,8 +19740,8 @@
    "view": "bottom"
   },
   {
-   "id": "contrast.comfort:383eac6ab3",
-   "check": "contrast.comfort",
+   "id": "target.small:49b654335b",
+   "check": "target.small",
    "severity": "low",
    "scenario": "Courts",
    "state": {
@@ -20289,512 +19756,43 @@
      0
     ]
    },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(1) > span.ch79-readable",
-   "text": "confirmed",
+   "selector": "#main-content > section.economic-report.institutional-report > div.court-nav:nth-of-type(1) > details.court-rules > summary",
+   "text": "How these courts work",
    "rect": {
-    "x": 726.4,
-    "y": 376.6,
-    "w": 54.7,
-    "h": 15
+    "x": 1250.1,
+    "y": 221.8,
+    "w": 155.9,
+    "h": 20.4
    },
    "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 602,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
+    "metric": "min-side",
+    "value": 20.4,
+    "unit": "px"
    },
    "threshold": {
     "op": ">=",
-    "value": 7
+    "value": 24
    },
-   "standard": "Republic reading-comfort target",
-   "message": "\"confirmed\" meets AA but is below the 7:1 comfort target (5.88:1)",
+   "standard": "WCAG 2.2 2.5.8",
+   "message": "\"How these courts work\" is 156x20 px, below the 24 px target size",
    "evidence": {
     "screenshot": null,
     "crop": {
-     "x": 718,
-     "y": 368,
-     "w": 71,
-     "h": 31
+     "x": 1242,
+     "y": 213,
+     "w": 172,
+     "h": 37
     }
    },
    "source": null,
    "assertion": {
     "scenario": "Courts",
     "state": "1440x900 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(1) > span.ch79-readable",
-    "metric": "contrast",
+    "check": "target.small",
+    "selector": "#main-content > section.economic-report.institutional-report > div.court-nav:nth-of-type(1) > details.court-rules > summary",
+    "metric": "min-side",
     "op": ">=",
-    "value": 7
-   },
-   "vp": "1440x900",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:3b7099ca8a",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1440x900 top",
-    "viewport": [
-     1440,
-     900
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(2) > span.ch79-readable",
-   "text": "cases pending",
-   "rect": {
-    "x": 896.5,
-    "y": 376.6,
-    "w": 77,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 828,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"cases pending\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 888,
-     "y": 368,
-     "w": 93,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1440x900 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(2) > span.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1440x900",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:2bc034ef28",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1440x900 top",
-    "viewport": [
-     1440,
-     900
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > small.ch79-readable",
-   "text": "Precedent",
-   "rect": {
-    "x": 1066.7,
-    "y": 331.8,
-    "w": 69.7,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 708,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"Precedent\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1058,
-     "y": 323,
-     "w": 86,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1440x900 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > small.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1440x900",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:63f4cbd95a",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1440x900 top",
-    "viewport": [
-     1440,
-     900
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > span.ch79-readable",
-   "text": "binding rulings",
-   "rect": {
-    "x": 1066.7,
-    "y": 376.6,
-    "w": 79.2,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 466,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"binding rulings\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1058,
-     "y": 368,
-     "w": 96,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1440x900 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > span.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1440x900",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:f39ac6f4cf",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1440x900 top",
-    "viewport": [
-     1440,
-     900
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > small.ch79-readable",
-   "text": "Next ruling",
-   "rect": {
-    "x": 1236.8,
-    "y": 331.8,
-    "w": 79,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 810,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"Next ruling\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1228,
-     "y": 323,
-     "w": 95,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1440x900 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > small.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1440x900",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:2b10426442",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1440x900 top",
-    "viewport": [
-     1440,
-     900
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > span.ch79-readable",
-   "text": "quarter away",
-   "rect": {
-    "x": 1236.8,
-    "y": 376.6,
-    "w": 70.5,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 747,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"quarter away\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1228,
-     "y": 368,
-     "w": 87,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1440x900 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > span.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1440x900",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:b0942c4f6e",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1440x900 top",
-    "viewport": [
-     1440,
-     900
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "section.economic-report.institutional-report > section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3)",
-   "text": "conservative",
-   "rect": {
-    "x": 743,
-    "y": 665.7,
-    "w": 69.1,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 6.86,
-    "worst": 6.86,
-    "unit": ":1",
-    "fg": "#0f1720",
-    "worstBackground": "#d28f80",
-    "samples": 726,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"conservative\" meets AA but is below the 7:1 comfort target (6.86:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 735,
-     "y": 657,
-     "w": 86,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1440x900 top",
-    "check": "contrast.comfort",
-    "selector": "section.economic-report.institutional-report > section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3)",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1440x900",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:b3d6e76bb5",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1440x900 top",
-    "viewport": [
-     1440,
-     900
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3) > b",
-   "text": "2",
-   "rect": {
-    "x": 729,
-    "y": 664.2,
-    "w": 9.1,
-    "h": 19
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 6.86,
-    "worst": 6.86,
-    "unit": ":1",
-    "fg": "#0f1720",
-    "worstBackground": "#d28f80",
-    "samples": 139,
-    "basis": "glyph-pixels",
-    "sizePx": 15,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"2\" meets AA but is below the 7:1 comfort target (6.86:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 721,
-     "y": 656,
-     "w": 26,
-     "h": 35
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1440x900 top",
-    "check": "contrast.comfort",
-    "selector": "section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3) > b",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
+    "value": 24
    },
    "vp": "1440x900",
    "tab": "Courts",
@@ -21171,6 +20169,336 @@
    "vp": "1440x900",
    "tab": "Courts",
    "view": "top"
+  },
+  {
+   "id": "contrast.comfort:051e7abbd0",
+   "check": "contrast.comfort",
+   "severity": "low",
+   "scenario": "Courts",
+   "state": {
+    "label": "1440x900 bottom",
+    "viewport": [
+     1440,
+     900
+    ],
+    "scale": 1,
+    "scroll": [
+     0,
+     0
+    ]
+   },
+   "selector": "#main-content > section.economic-report.institutional-report > section.cp.cp-courts:nth-of-type(2) > div.cp-bench-faces:nth-of-type(1) > div.cp-bf:nth-of-type(2) > small.ch79-serif",
+   "text": "Banks",
+   "rect": {
+    "x": 464.5,
+    "y": 397.1,
+    "w": 51.4,
+    "h": 23
+   },
+   "measurement": {
+    "metric": "contrast",
+    "value": 5.6,
+    "worst": 5.45,
+    "unit": ":1",
+    "fg": "#a6b2c4",
+    "worstBackground": "#33393e",
+    "samples": 790,
+    "basis": "glyph-pixels",
+    "sizePx": 17.6,
+    "large": false
+   },
+   "threshold": {
+    "op": ">=",
+    "value": 7
+   },
+   "standard": "Republic reading-comfort target",
+   "message": "\"Banks\" meets AA but is below the 7:1 comfort target (5.6:1)",
+   "evidence": {
+    "screenshot": null,
+    "crop": {
+     "x": 456,
+     "y": 389,
+     "w": 68,
+     "h": 39
+    }
+   },
+   "source": null,
+   "assertion": {
+    "scenario": "Courts",
+    "state": "1440x900 bottom",
+    "check": "contrast.comfort",
+    "selector": "#main-content > section.economic-report.institutional-report > section.cp.cp-courts:nth-of-type(2) > div.cp-bench-faces:nth-of-type(1) > div.cp-bf:nth-of-type(2) > small.ch79-serif",
+    "metric": "contrast",
+    "op": ">=",
+    "value": 7
+   },
+   "vp": "1440x900",
+   "tab": "Courts",
+   "view": "bottom"
+  },
+  {
+   "id": "contrast.comfort:8d2e32cd23",
+   "check": "contrast.comfort",
+   "severity": "low",
+   "scenario": "Courts",
+   "state": {
+    "label": "1440x900 bottom",
+    "viewport": [
+     1440,
+     900
+    ],
+    "scale": 1,
+    "scroll": [
+     0,
+     0
+    ]
+   },
+   "selector": "#main-content > section.economic-report.institutional-report > section.cp.cp-courts:nth-of-type(2) > div.cp-bench-faces:nth-of-type(1) > div.cp-bf:nth-of-type(6) > small.ch79-serif",
+   "text": "Hughes",
+   "rect": {
+    "x": 1117.9,
+    "y": 397.1,
+    "w": 63.7,
+    "h": 23
+   },
+   "measurement": {
+    "metric": "contrast",
+    "value": 4.66,
+    "worst": 4.59,
+    "unit": ":1",
+    "fg": "#a6b2c4",
+    "worstBackground": "#3f4448",
+    "samples": 519,
+    "basis": "glyph-pixels",
+    "sizePx": 17.6,
+    "large": false
+   },
+   "threshold": {
+    "op": ">=",
+    "value": 7
+   },
+   "standard": "Republic reading-comfort target",
+   "message": "\"Hughes\" meets AA but is below the 7:1 comfort target (4.66:1)",
+   "evidence": {
+    "screenshot": null,
+    "crop": {
+     "x": 1109,
+     "y": 389,
+     "w": 80,
+     "h": 39
+    }
+   },
+   "source": null,
+   "assertion": {
+    "scenario": "Courts",
+    "state": "1440x900 bottom",
+    "check": "contrast.comfort",
+    "selector": "#main-content > section.economic-report.institutional-report > section.cp.cp-courts:nth-of-type(2) > div.cp-bench-faces:nth-of-type(1) > div.cp-bf:nth-of-type(6) > small.ch79-serif",
+    "metric": "contrast",
+    "op": ">=",
+    "value": 7
+   },
+   "vp": "1440x900",
+   "tab": "Courts",
+   "view": "bottom"
+  },
+  {
+   "id": "contrast.comfort:96bc16bc34",
+   "check": "contrast.comfort",
+   "severity": "low",
+   "scenario": "Courts",
+   "state": {
+    "label": "1440x900 bottom",
+    "viewport": [
+     1440,
+     900
+    ],
+    "scale": 1,
+    "scroll": [
+     0,
+     0
+    ]
+   },
+   "selector": "section.economic-report.institutional-report > section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3)",
+   "text": "conservative",
+   "rect": {
+    "x": 743,
+    "y": 491.7,
+    "w": 69.1,
+    "h": 15
+   },
+   "measurement": {
+    "metric": "contrast",
+    "value": 6.86,
+    "worst": 6.86,
+    "unit": ":1",
+    "fg": "#0f1720",
+    "worstBackground": "#d28f80",
+    "samples": 726,
+    "basis": "glyph-pixels",
+    "sizePx": 12,
+    "large": false
+   },
+   "threshold": {
+    "op": ">=",
+    "value": 7
+   },
+   "standard": "Republic reading-comfort target",
+   "message": "\"conservative\" meets AA but is below the 7:1 comfort target (6.86:1)",
+   "evidence": {
+    "screenshot": null,
+    "crop": {
+     "x": 735,
+     "y": 483,
+     "w": 86,
+     "h": 31
+    }
+   },
+   "source": null,
+   "assertion": {
+    "scenario": "Courts",
+    "state": "1440x900 bottom",
+    "check": "contrast.comfort",
+    "selector": "section.economic-report.institutional-report > section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3)",
+    "metric": "contrast",
+    "op": ">=",
+    "value": 7
+   },
+   "vp": "1440x900",
+   "tab": "Courts",
+   "view": "bottom"
+  },
+  {
+   "id": "contrast.comfort:7a8b100b60",
+   "check": "contrast.comfort",
+   "severity": "low",
+   "scenario": "Courts",
+   "state": {
+    "label": "1440x900 bottom",
+    "viewport": [
+     1440,
+     900
+    ],
+    "scale": 1,
+    "scroll": [
+     0,
+     0
+    ]
+   },
+   "selector": "section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3) > b",
+   "text": "2",
+   "rect": {
+    "x": 728.9,
+    "y": 490.2,
+    "w": 9.1,
+    "h": 19
+   },
+   "measurement": {
+    "metric": "contrast",
+    "value": 6.86,
+    "worst": 6.86,
+    "unit": ":1",
+    "fg": "#0f1720",
+    "worstBackground": "#d28f80",
+    "samples": 139,
+    "basis": "glyph-pixels",
+    "sizePx": 15,
+    "large": false
+   },
+   "threshold": {
+    "op": ">=",
+    "value": 7
+   },
+   "standard": "Republic reading-comfort target",
+   "message": "\"2\" meets AA but is below the 7:1 comfort target (6.86:1)",
+   "evidence": {
+    "screenshot": null,
+    "crop": {
+     "x": 720,
+     "y": 482,
+     "w": 26,
+     "h": 35
+    }
+   },
+   "source": null,
+   "assertion": {
+    "scenario": "Courts",
+    "state": "1440x900 bottom",
+    "check": "contrast.comfort",
+    "selector": "section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3) > b",
+    "metric": "contrast",
+    "op": ">=",
+    "value": 7
+   },
+   "vp": "1440x900",
+   "tab": "Courts",
+   "view": "bottom"
+  },
+  {
+   "id": "contrast.text:04bd53973a",
+   "check": "contrast.text",
+   "severity": "medium",
+   "scenario": "Courts",
+   "state": {
+    "label": "1440x900 bottom",
+    "viewport": [
+     1440,
+     900
+    ],
+    "scale": 1,
+    "scroll": [
+     0,
+     0
+    ]
+   },
+   "selector": "#main-content > section.economic-report.institutional-report > div.cols:nth-of-type(2) > div:nth-of-type(2) > details.court-route > summary.ch79-readable",
+   "text": "How a case moves through the courts",
+   "rect": {
+    "x": 249.7,
+    "y": 103.5,
+    "w": 252.7,
+    "h": 15
+   },
+   "measurement": {
+    "metric": "contrast",
+    "value": 3.89,
+    "worst": 3.61,
+    "unit": ":1",
+    "fg": "#d8c48f",
+    "worstBackground": "#616160",
+    "samples": 759,
+    "basis": "glyph-pixels",
+    "sizePx": 12,
+    "large": false
+   },
+   "threshold": {
+    "op": ">=",
+    "value": 4.5
+   },
+   "standard": "WCAG 2.2 1.4.3",
+   "message": "\"How a case moves through the courts\" has 3.89:1 contrast, below 4.5:1",
+   "evidence": {
+    "screenshot": null,
+    "crop": {
+     "x": 241,
+     "y": 95,
+     "w": 269,
+     "h": 31
+    }
+   },
+   "source": null,
+   "assertion": {
+    "scenario": "Courts",
+    "state": "1440x900 bottom",
+    "check": "contrast.text",
+    "selector": "#main-content > section.economic-report.institutional-report > div.cols:nth-of-type(2) > div:nth-of-type(2) > details.court-route > summary.ch79-readable",
+    "metric": "contrast",
+    "op": ">=",
+    "value": 4.5
+   },
+   "vp": "1440x900",
+   "tab": "Courts",
+   "view": "bottom"
   },
   {
    "id": "clip.text:11a9d4f91c",
@@ -27993,7 +27321,7 @@
    "text": "YOUR WORK IN MOTION",
    "rect": {
     "x": 745.6,
-    "y": 730.7,
+    "y": 740.7,
     "w": 1109.4,
     "h": 21
    },
@@ -28012,7 +27340,7 @@
     "screenshot": null,
     "crop": {
      "x": 737,
-     "y": 722,
+     "y": 732,
      "w": 1126,
      "h": 37
     }
@@ -32679,8 +32007,8 @@
    "view": "top"
   },
   {
-   "id": "contrast.comfort:a8612c7a1a",
-   "check": "contrast.comfort",
+   "id": "target.small:c03b88c6ca",
+   "check": "target.small",
    "severity": "low",
    "scenario": "Courts",
    "state": {
@@ -32695,644 +32023,43 @@
      0
     ]
    },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(1) > small.ch79-readable",
-   "text": "Seats",
+   "selector": "#main-content > section.economic-report.institutional-report > div.court-nav:nth-of-type(1) > details.court-rules > summary",
+   "text": "How these courts work",
    "rect": {
-    "x": 1436.2,
-    "y": 324,
-    "w": 36.6,
-    "h": 15
+    "x": 1710.1,
+    "y": 225.8,
+    "w": 155.9,
+    "h": 20.4
    },
    "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 444,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
+    "metric": "min-side",
+    "value": 20.4,
+    "unit": "px"
    },
    "threshold": {
     "op": ">=",
-    "value": 7
+    "value": 24
    },
-   "standard": "Republic reading-comfort target",
-   "message": "\"Seats\" meets AA but is below the 7:1 comfort target (5.88:1)",
+   "standard": "WCAG 2.2 2.5.8",
+   "message": "\"How these courts work\" is 156x20 px, below the 24 px target size",
    "evidence": {
     "screenshot": null,
     "crop": {
-     "x": 1428,
-     "y": 316,
-     "w": 53,
-     "h": 31
+     "x": 1702,
+     "y": 217,
+     "w": 172,
+     "h": 37
     }
    },
    "source": null,
    "assertion": {
     "scenario": "Courts",
     "state": "1920x1080 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(1) > small.ch79-readable",
-    "metric": "contrast",
+    "check": "target.small",
+    "selector": "#main-content > section.economic-report.institutional-report > div.court-nav:nth-of-type(1) > details.court-rules > summary",
+    "metric": "min-side",
     "op": ">=",
-    "value": 7
-   },
-   "vp": "1920x1080",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:56ab5f3634",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1920x1080 top",
-    "viewport": [
-     1920,
-     1080
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(1) > span.ch79-readable",
-   "text": "confirmed",
-   "rect": {
-    "x": 1436.2,
-    "y": 375.9,
-    "w": 54.7,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 604,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"confirmed\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1428,
-     "y": 367,
-     "w": 71,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1920x1080 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(1) > span.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1920x1080",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:921a1905d6",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1920x1080 top",
-    "viewport": [
-     1920,
-     1080
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(2) > small.ch79-readable",
-   "text": "Docket",
-   "rect": {
-    "x": 1544.4,
-    "y": 324,
-    "w": 47.4,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 576,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"Docket\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1536,
-     "y": 316,
-     "w": 64,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1920x1080 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(2) > small.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1920x1080",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:c835c56519",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1920x1080 top",
-    "viewport": [
-     1920,
-     1080
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(2) > span.ch79-readable",
-   "text": "cases pending",
-   "rect": {
-    "x": 1544.4,
-    "y": 375.9,
-    "w": 77,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 828,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"cases pending\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1536,
-     "y": 367,
-     "w": 93,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1920x1080 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(2) > span.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1920x1080",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:31fa05f145",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1920x1080 top",
-    "viewport": [
-     1920,
-     1080
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > small.ch79-readable",
-   "text": "Precedent",
-   "rect": {
-    "x": 1652.6,
-    "y": 324,
-    "w": 69.7,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 849,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"Precedent\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1644,
-     "y": 316,
-     "w": 86,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1920x1080 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > small.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1920x1080",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:7556a3589f",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1920x1080 top",
-    "viewport": [
-     1920,
-     1080
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > span.ch79-readable",
-   "text": "binding rulings",
-   "rect": {
-    "x": 1652.6,
-    "y": 375.9,
-    "w": 79.2,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 463,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"binding rulings\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1644,
-     "y": 367,
-     "w": 96,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1920x1080 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > span.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1920x1080",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:d90fbf4366",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1920x1080 top",
-    "viewport": [
-     1920,
-     1080
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > small.ch79-readable",
-   "text": "Next ruling",
-   "rect": {
-    "x": 1760.8,
-    "y": 324,
-    "w": 79,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 477,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"Next ruling\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1752,
-     "y": 316,
-     "w": 95,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1920x1080 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > small.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1920x1080",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:0c36f33fb6",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1920x1080 top",
-    "viewport": [
-     1920,
-     1080
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > span.ch79-readable",
-   "text": "quarter away",
-   "rect": {
-    "x": 1760.8,
-    "y": 375.9,
-    "w": 70.5,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 747,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"quarter away\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1752,
-     "y": 367,
-     "w": 87,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1920x1080 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > span.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1920x1080",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:3da37a9f9b",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1920x1080 top",
-    "viewport": [
-     1920,
-     1080
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "section.economic-report.institutional-report > section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3)",
-   "text": "conservative",
-   "rect": {
-    "x": 968.8,
-    "y": 677.1,
-    "w": 69.1,
-    "h": 15
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 6.86,
-    "worst": 6.86,
-    "unit": ":1",
-    "fg": "#0f1720",
-    "worstBackground": "#d28f80",
-    "samples": 726,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"conservative\" meets AA but is below the 7:1 comfort target (6.86:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 960,
-     "y": 669,
-     "w": 86,
-     "h": 31
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1920x1080 top",
-    "check": "contrast.comfort",
-    "selector": "section.economic-report.institutional-report > section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3)",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "1920x1080",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:4c3d2f69e3",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "1920x1080 top",
-    "viewport": [
-     1920,
-     1080
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3) > b",
-   "text": "2",
-   "rect": {
-    "x": 954.7,
-    "y": 675.6,
-    "w": 9.1,
-    "h": 19
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 6.86,
-    "worst": 6.86,
-    "unit": ":1",
-    "fg": "#0f1720",
-    "worstBackground": "#d28f80",
-    "samples": 140,
-    "basis": "glyph-pixels",
-    "sizePx": 15,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"2\" meets AA but is below the 7:1 comfort target (6.86:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 946,
-     "y": 667,
-     "w": 26,
-     "h": 35
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "1920x1080 top",
-    "check": "contrast.comfort",
-    "selector": "section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3) > b",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
+    "value": 24
    },
    "vp": "1920x1080",
    "tab": "Courts",
@@ -41553,666 +40280,6 @@
    "view": "top"
   },
   {
-   "id": "contrast.comfort:4e9b332ca7",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "2560x1440 top",
-    "viewport": [
-     2560,
-     1440
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(1) > small.ch79-readable",
-   "text": "Seats",
-   "rect": {
-    "x": 1914.3,
-    "y": 435.8,
-    "w": 48.7,
-    "h": 20
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 735,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"Seats\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1906,
-     "y": 427,
-     "w": 65,
-     "h": 36
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "2560x1440 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(1) > small.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "2560x1440",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:048e0f0afa",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "2560x1440 top",
-    "viewport": [
-     2560,
-     1440
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(1) > span.ch79-readable",
-   "text": "confirmed",
-   "rect": {
-    "x": 1914.3,
-    "y": 504.9,
-    "w": 72.9,
-    "h": 20
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 480,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"confirmed\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1906,
-     "y": 496,
-     "w": 89,
-     "h": 36
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "2560x1440 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(1) > span.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "2560x1440",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:ac84db56b7",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "2560x1440 top",
-    "viewport": [
-     2560,
-     1440
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(2) > small.ch79-readable",
-   "text": "Docket",
-   "rect": {
-    "x": 2058.1,
-    "y": 435.8,
-    "w": 63.2,
-    "h": 20
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 474,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"Docket\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 2050,
-     "y": 427,
-     "w": 80,
-     "h": 36
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "2560x1440 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(2) > small.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "2560x1440",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:d06a642210",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "2560x1440 top",
-    "viewport": [
-     2560,
-     1440
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(2) > span.ch79-readable",
-   "text": "cases pending",
-   "rect": {
-    "x": 2058.1,
-    "y": 504.9,
-    "w": 102.6,
-    "h": 20
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 660,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"cases pending\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 2050,
-     "y": 496,
-     "w": 119,
-     "h": 36
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "2560x1440 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(2) > span.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "2560x1440",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:86d5fd90d2",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "2560x1440 top",
-    "viewport": [
-     2560,
-     1440
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > small.ch79-readable",
-   "text": "Precedent",
-   "rect": {
-    "x": 2202,
-    "y": 435.8,
-    "w": 92.9,
-    "h": 20
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 688,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"Precedent\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 2194,
-     "y": 427,
-     "w": 109,
-     "h": 36
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "2560x1440 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > small.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "2560x1440",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:de0e223836",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "2560x1440 top",
-    "viewport": [
-     2560,
-     1440
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > span.ch79-readable",
-   "text": "binding rulings",
-   "rect": {
-    "x": 2202,
-    "y": 504.9,
-    "w": 105.5,
-    "h": 20
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 743,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"binding rulings\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 2194,
-     "y": 496,
-     "w": 122,
-     "h": 36
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "2560x1440 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(3) > span.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "2560x1440",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:54f46bd254",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "2560x1440 top",
-    "viewport": [
-     2560,
-     1440
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > small.ch79-readable",
-   "text": "Next ruling",
-   "rect": {
-    "x": 2345.8,
-    "y": 435.8,
-    "w": 105.3,
-    "h": 20
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 789,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"Next ruling\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 2337,
-     "y": 427,
-     "w": 122,
-     "h": 36
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "2560x1440 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > small.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "2560x1440",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:d46d451a8f",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "2560x1440 top",
-    "viewport": [
-     2560,
-     1440
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > span.ch79-readable",
-   "text": "quarter away",
-   "rect": {
-    "x": 2345.8,
-    "y": 504.9,
-    "w": 93.9,
-    "h": 20
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 5.88,
-    "worst": 5.88,
-    "unit": ":1",
-    "fg": "#8fa2b3",
-    "worstBackground": "#182630",
-    "samples": 588,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"quarter away\" meets AA but is below the 7:1 comfort target (5.88:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 2337,
-     "y": 496,
-     "w": 110,
-     "h": 36
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "2560x1440 top",
-    "check": "contrast.comfort",
-    "selector": "#main-content > section.economic-report.institutional-report > section.court-strip:nth-of-type(1) > div.court-strip-stats:nth-of-type(2) > div.cs-stat:nth-of-type(4) > span.ch79-readable",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "2560x1440",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:f236f21dd7",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "2560x1440 top",
-    "viewport": [
-     2560,
-     1440
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "section.economic-report.institutional-report > section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3)",
-   "text": "conservative",
-   "rect": {
-    "x": 1291.7,
-    "y": 906.3,
-    "w": 92.3,
-    "h": 20
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 6.86,
-    "worst": 6.86,
-    "unit": ":1",
-    "fg": "#0f1720",
-    "worstBackground": "#d28f80",
-    "samples": 577,
-    "basis": "glyph-pixels",
-    "sizePx": 12,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"conservative\" meets AA but is below the 7:1 comfort target (6.86:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1283,
-     "y": 898,
-     "w": 109,
-     "h": 36
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "2560x1440 top",
-    "check": "contrast.comfort",
-    "selector": "section.economic-report.institutional-report > section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3)",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "2560x1440",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
-   "id": "contrast.comfort:45f9408cfb",
-   "check": "contrast.comfort",
-   "severity": "low",
-   "scenario": "Courts",
-   "state": {
-    "label": "2560x1440 top",
-    "viewport": [
-     2560,
-     1440
-    ],
-    "scale": 1,
-    "scroll": [
-     0,
-     0
-    ]
-   },
-   "selector": "section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3) > b",
-   "text": "2",
-   "rect": {
-    "x": 1273,
-    "y": 903.3,
-    "w": 12.1,
-    "h": 25
-   },
-   "measurement": {
-    "metric": "contrast",
-    "value": 6.86,
-    "worst": 6.86,
-    "unit": ":1",
-    "fg": "#0f1720",
-    "worstBackground": "#d28f80",
-    "samples": 230,
-    "basis": "glyph-pixels",
-    "sizePx": 15,
-    "large": false
-   },
-   "threshold": {
-    "op": ">=",
-    "value": 7
-   },
-   "standard": "Republic reading-comfort target",
-   "message": "\"2\" meets AA but is below the 7:1 comfort target (6.86:1)",
-   "evidence": {
-    "screenshot": null,
-    "crop": {
-     "x": 1265,
-     "y": 895,
-     "w": 29,
-     "h": 41
-    }
-   },
-   "source": null,
-   "assertion": {
-    "scenario": "Courts",
-    "state": "2560x1440 top",
-    "check": "contrast.comfort",
-    "selector": "section.cp.cp-courts:nth-of-type(2) > div.cp-court-grid:nth-of-type(2) > div:nth-of-type(1) > div.cp-bench > span.cp-seg.cp-con:nth-of-type(3) > b",
-    "metric": "contrast",
-    "op": ">=",
-    "value": 7
-   },
-   "vp": "2560x1440",
-   "tab": "Courts",
-   "view": "top"
-  },
-  {
    "id": "clip.text:1e271a3a00",
    "check": "clip.text",
    "severity": "high",
@@ -45706,11 +43773,11 @@
  ],
  "metrics": {
   "1366x768:Office": {
-   "clickMs": 22.7,
+   "clickMs": 40.5,
    "tab": "Office",
-   "renderMedian": 12.8,
-   "renderMin": 12.3,
-   "heapMB": 40.7,
+   "renderMedian": 22.2,
+   "renderMin": 21.1,
+   "heapMB": 39.7,
    "dom": 846,
    "brokenImgs": 0,
    "imgs": 5,
@@ -45744,11 +43811,11 @@
    "mainOverflow": 0
   },
   "1366x768:Stories": {
-   "clickMs": 65.9,
+   "clickMs": 109.4,
    "tab": "Stories",
-   "renderMedian": 11,
-   "renderMin": 10.8,
-   "heapMB": 52.3,
+   "renderMedian": 21.2,
+   "renderMin": 20.3,
+   "heapMB": 51.2,
    "dom": 836,
    "brokenImgs": 0,
    "imgs": 13,
@@ -45782,11 +43849,11 @@
    "mainOverflow": 0
   },
   "1366x768:People": {
-   "clickMs": 74.8,
+   "clickMs": 133.3,
    "tab": "People",
-   "renderMedian": 9.8,
-   "renderMin": 8.6,
-   "heapMB": 36.8,
+   "renderMedian": 16.4,
+   "renderMin": 16.1,
+   "heapMB": 35.5,
    "dom": 1245,
    "brokenImgs": 0,
    "imgs": 43,
@@ -45820,11 +43887,11 @@
    "mainOverflow": 0
   },
   "1366x768:Elections": {
-   "clickMs": 60.1,
+   "clickMs": 101.2,
    "tab": "Elections",
-   "renderMedian": 25.3,
-   "renderMin": 24.1,
-   "heapMB": 34,
+   "renderMedian": 49.6,
+   "renderMin": 45.5,
+   "heapMB": 34.4,
    "dom": 2342,
    "brokenImgs": 0,
    "imgs": 7,
@@ -45858,11 +43925,11 @@
    "mainOverflow": 0
   },
   "1366x768:Legislature": {
-   "clickMs": 74.6,
+   "clickMs": 173.3,
    "tab": "Legislature",
-   "renderMedian": 11.2,
-   "renderMin": 11,
-   "heapMB": 48.6,
+   "renderMedian": 21.1,
+   "renderMin": 18.6,
+   "heapMB": 48.9,
    "dom": 1535,
    "brokenImgs": 0,
    "imgs": 10,
@@ -45896,11 +43963,11 @@
    "mainOverflow": 0
   },
   "1366x768:Draft": {
-   "clickMs": 44.5,
+   "clickMs": 58,
    "tab": "Draft",
-   "renderMedian": 6.3,
-   "renderMin": 6.2,
-   "heapMB": 20.4,
+   "renderMedian": 14.2,
+   "renderMin": 12.8,
+   "heapMB": 20.5,
    "dom": 600,
    "brokenImgs": 0,
    "imgs": 4,
@@ -45934,10 +44001,10 @@
    "mainOverflow": 0
   },
   "1366x768:Laws": {
-   "clickMs": 50.3,
+   "clickMs": 79.6,
    "tab": "Laws",
-   "renderMedian": 11.5,
-   "renderMin": 10.7,
+   "renderMedian": 23.1,
+   "renderMin": 20.6,
    "heapMB": 32.1,
    "dom": 1053,
    "brokenImgs": 0,
@@ -45972,10 +44039,10 @@
    "mainOverflow": 0
   },
   "1366x768:Executive": {
-   "clickMs": 44.5,
+   "clickMs": 91.2,
    "tab": "Executive",
-   "renderMedian": 11.8,
-   "renderMin": 11.2,
+   "renderMedian": 23,
+   "renderMin": 18.8,
    "heapMB": 42.9,
    "dom": 883,
    "brokenImgs": 0,
@@ -46010,15 +44077,15 @@
    "mainOverflow": 0
   },
   "1366x768:Courts": {
-   "clickMs": 38.5,
+   "clickMs": 56,
    "tab": "Courts",
-   "renderMedian": 11.9,
-   "renderMin": 10.8,
-   "heapMB": 22.1,
-   "dom": 847,
+   "renderMedian": 17.5,
+   "renderMin": 15.1,
+   "heapMB": 22.2,
+   "dom": 856,
    "brokenImgs": 0,
    "imgs": 15,
-   "tinyCount": 11,
+   "tinyCount": 2,
    "tiny": [
     {
      "fs": 11,
@@ -46027,32 +44094,16 @@
     {
      "fs": 10,
      "text": "Reporting period"
-    },
-    {
-     "fs": 11,
-     "text": "Seats"
-    },
-    {
-     "fs": 10.5,
-     "text": "confirmed"
-    },
-    {
-     "fs": 11,
-     "text": "Docket"
-    },
-    {
-     "fs": 10.5,
-     "text": "cases pending"
     }
    ],
    "mainOverflow": 0
   },
   "1366x768:Justice": {
-   "clickMs": 45.5,
+   "clickMs": 85.9,
    "tab": "Justice",
-   "renderMedian": 13.7,
-   "renderMin": 13,
-   "heapMB": 20.6,
+   "renderMedian": 25.8,
+   "renderMin": 24.5,
+   "heapMB": 21.1,
    "dom": 1002,
    "brokenImgs": 0,
    "imgs": 1,
@@ -46086,11 +44137,11 @@
    "mainOverflow": 0
   },
   "1366x768:State": {
-   "clickMs": 33,
+   "clickMs": 58.6,
    "tab": "State",
-   "renderMedian": 13.5,
-   "renderMin": 12.7,
-   "heapMB": 39.7,
+   "renderMedian": 25,
+   "renderMin": 19.7,
+   "heapMB": 29.6,
    "dom": 925,
    "brokenImgs": 0,
    "imgs": 1,
@@ -46124,11 +44175,11 @@
    "mainOverflow": 0
   },
   "1366x768:Economy": {
-   "clickMs": 49.4,
+   "clickMs": 111.4,
    "tab": "Economy",
-   "renderMedian": 13,
-   "renderMin": 12.8,
-   "heapMB": 47.9,
+   "renderMedian": 24.7,
+   "renderMin": 21,
+   "heapMB": 37.8,
    "dom": 981,
    "brokenImgs": 0,
    "imgs": 1,
@@ -46162,11 +44213,11 @@
    "mainOverflow": 0
   },
   "1366x768:Energy": {
-   "clickMs": 77,
+   "clickMs": 163.9,
    "tab": "Energy",
-   "renderMedian": 22,
-   "renderMin": 20.5,
-   "heapMB": 22.7,
+   "renderMedian": 35.9,
+   "renderMin": 34.7,
+   "heapMB": 21.9,
    "dom": 1456,
    "brokenImgs": 0,
    "imgs": 1,
@@ -46184,11 +44235,11 @@
    "mainOverflow": 0
   },
   "1366x768:News": {
-   "clickMs": 58.4,
+   "clickMs": 100.9,
    "tab": "News",
-   "renderMedian": 15.5,
-   "renderMin": 15,
-   "heapMB": 31.5,
+   "renderMedian": 24.2,
+   "renderMin": 21.7,
+   "heapMB": 30.7,
    "dom": 812,
    "brokenImgs": 0,
    "imgs": 4,
@@ -46222,10 +44273,10 @@
    "mainOverflow": 0
   },
   "1366x768:History": {
-   "clickMs": 34.2,
+   "clickMs": 56.6,
    "tab": "History",
-   "renderMedian": 11.4,
-   "renderMin": 10.7,
+   "renderMedian": 19.4,
+   "renderMin": 17.6,
    "heapMB": 20.4,
    "dom": 800,
    "brokenImgs": 0,
@@ -46267,11 +44318,11 @@
    "bad": 0
   },
   "1440x900:Office": {
-   "clickMs": 24.1,
+   "clickMs": 51.8,
    "tab": "Office",
-   "renderMedian": 12,
-   "renderMin": 11.3,
-   "heapMB": 40.7,
+   "renderMedian": 19.2,
+   "renderMin": 14.4,
+   "heapMB": 38.8,
    "dom": 846,
    "brokenImgs": 0,
    "imgs": 5,
@@ -46305,11 +44356,11 @@
    "mainOverflow": 0
   },
   "1440x900:Stories": {
-   "clickMs": 64.9,
+   "clickMs": 94.2,
    "tab": "Stories",
-   "renderMedian": 11.1,
-   "renderMin": 10.9,
-   "heapMB": 29.6,
+   "renderMedian": 18.1,
+   "renderMin": 12,
+   "heapMB": 29.7,
    "dom": 836,
    "brokenImgs": 0,
    "imgs": 13,
@@ -46343,10 +44394,10 @@
    "mainOverflow": 0
   },
   "1440x900:People": {
-   "clickMs": 68.8,
+   "clickMs": 127.7,
    "tab": "People",
-   "renderMedian": 9.6,
-   "renderMin": 9.1,
+   "renderMedian": 13.5,
+   "renderMin": 10.1,
    "heapMB": 27,
    "dom": 1245,
    "brokenImgs": 0,
@@ -46381,11 +44432,11 @@
    "mainOverflow": 0
   },
   "1440x900:Elections": {
-   "clickMs": 62.5,
+   "clickMs": 122.7,
    "tab": "Elections",
-   "renderMedian": 25.9,
-   "renderMin": 25.7,
-   "heapMB": 34.4,
+   "renderMedian": 42.7,
+   "renderMin": 36.2,
+   "heapMB": 47.4,
    "dom": 2342,
    "brokenImgs": 0,
    "imgs": 7,
@@ -46419,11 +44470,11 @@
    "mainOverflow": 0
   },
   "1440x900:Legislature": {
-   "clickMs": 67.9,
+   "clickMs": 103,
    "tab": "Legislature",
-   "renderMedian": 11.2,
-   "renderMin": 10.9,
-   "heapMB": 21.7,
+   "renderMedian": 14,
+   "renderMin": 12,
+   "heapMB": 21.8,
    "dom": 1535,
    "brokenImgs": 0,
    "imgs": 10,
@@ -46457,11 +44508,11 @@
    "mainOverflow": 0
   },
   "1440x900:Draft": {
-   "clickMs": 37.8,
+   "clickMs": 49.1,
    "tab": "Draft",
-   "renderMedian": 7.1,
-   "renderMin": 6.6,
-   "heapMB": 41.1,
+   "renderMedian": 9.8,
+   "renderMin": 8.5,
+   "heapMB": 20.2,
    "dom": 600,
    "brokenImgs": 0,
    "imgs": 4,
@@ -46495,11 +44546,11 @@
    "mainOverflow": 0
   },
   "1440x900:Laws": {
-   "clickMs": 51.8,
+   "clickMs": 73.3,
    "tab": "Laws",
-   "renderMedian": 16.1,
-   "renderMin": 13.2,
-   "heapMB": 28.5,
+   "renderMedian": 19.3,
+   "renderMin": 15,
+   "heapMB": 34.7,
    "dom": 1053,
    "brokenImgs": 0,
    "imgs": 8,
@@ -46533,11 +44584,11 @@
    "mainOverflow": 0
   },
   "1440x900:Executive": {
-   "clickMs": 48.2,
+   "clickMs": 75.8,
    "tab": "Executive",
-   "renderMedian": 12.5,
-   "renderMin": 12,
-   "heapMB": 30.9,
+   "renderMedian": 16.6,
+   "renderMin": 14,
+   "heapMB": 20.3,
    "dom": 883,
    "brokenImgs": 0,
    "imgs": 14,
@@ -46571,15 +44622,15 @@
    "mainOverflow": 0
   },
   "1440x900:Courts": {
-   "clickMs": 36.6,
+   "clickMs": 57.5,
    "tab": "Courts",
-   "renderMedian": 11.8,
+   "renderMedian": 16.3,
    "renderMin": 11,
-   "heapMB": 21,
-   "dom": 847,
+   "heapMB": 35.4,
+   "dom": 856,
    "brokenImgs": 0,
    "imgs": 15,
-   "tinyCount": 11,
+   "tinyCount": 2,
    "tiny": [
     {
      "fs": 11,
@@ -46588,32 +44639,16 @@
     {
      "fs": 10,
      "text": "Reporting period"
-    },
-    {
-     "fs": 11,
-     "text": "Seats"
-    },
-    {
-     "fs": 10.5,
-     "text": "confirmed"
-    },
-    {
-     "fs": 11,
-     "text": "Docket"
-    },
-    {
-     "fs": 10.5,
-     "text": "cases pending"
     }
    ],
    "mainOverflow": 0
   },
   "1440x900:Justice": {
-   "clickMs": 63.7,
+   "clickMs": 64.9,
    "tab": "Justice",
-   "renderMedian": 13.4,
-   "renderMin": 12.3,
-   "heapMB": 27.2,
+   "renderMedian": 20.9,
+   "renderMin": 16.8,
+   "heapMB": 20.8,
    "dom": 1002,
    "brokenImgs": 0,
    "imgs": 1,
@@ -46647,11 +44682,11 @@
    "mainOverflow": 0
   },
   "1440x900:State": {
-   "clickMs": 32.7,
+   "clickMs": 50,
    "tab": "State",
-   "renderMedian": 12.9,
-   "renderMin": 12.2,
-   "heapMB": 31.9,
+   "renderMedian": 19.6,
+   "renderMin": 15.5,
+   "heapMB": 38.8,
    "dom": 925,
    "brokenImgs": 0,
    "imgs": 1,
@@ -46685,11 +44720,11 @@
    "mainOverflow": 0
   },
   "1440x900:Economy": {
-   "clickMs": 44.5,
+   "clickMs": 62.3,
    "tab": "Economy",
-   "renderMedian": 14.1,
-   "renderMin": 12.9,
-   "heapMB": 46.2,
+   "renderMedian": 17.6,
+   "renderMin": 17.2,
+   "heapMB": 22.8,
    "dom": 981,
    "brokenImgs": 0,
    "imgs": 1,
@@ -46723,10 +44758,10 @@
    "mainOverflow": 0
   },
   "1440x900:Energy": {
-   "clickMs": 67.3,
+   "clickMs": 81.9,
    "tab": "Energy",
-   "renderMedian": 18.7,
-   "renderMin": 18.4,
+   "renderMedian": 22.4,
+   "renderMin": 20.7,
    "heapMB": 30,
    "dom": 1456,
    "brokenImgs": 0,
@@ -46745,11 +44780,11 @@
    "mainOverflow": 0
   },
   "1440x900:News": {
-   "clickMs": 59.7,
+   "clickMs": 84.9,
    "tab": "News",
-   "renderMedian": 11.6,
-   "renderMin": 11.1,
-   "heapMB": 28.8,
+   "renderMedian": 18.1,
+   "renderMin": 14.7,
+   "heapMB": 28.9,
    "dom": 812,
    "brokenImgs": 0,
    "imgs": 4,
@@ -46783,10 +44818,10 @@
    "mainOverflow": 0
   },
   "1440x900:History": {
-   "clickMs": 32,
+   "clickMs": 47.6,
    "tab": "History",
-   "renderMedian": 11.7,
-   "renderMin": 11.3,
+   "renderMedian": 15.4,
+   "renderMin": 13.8,
    "heapMB": 43.6,
    "dom": 800,
    "brokenImgs": 0,
@@ -46821,22 +44856,22 @@
    "mainOverflow": 0
   },
   "mem:1440x900": {
-   "nodeHeapMB": 24.7,
+   "nodeHeapMB": 23.5,
    "jsHeapMB": null,
    "nodes": null,
    "errors": 0,
    "bad": 0
   },
   "1920x1080:Office": {
-   "clickMs": 22.3,
+   "clickMs": 29.5,
    "tab": "Office",
-   "renderMedian": 12,
-   "renderMin": 11.9,
-   "heapMB": 39.2,
+   "renderMedian": 26.2,
+   "renderMin": 15,
+   "heapMB": 39.3,
    "dom": 846,
    "brokenImgs": 0,
    "imgs": 5,
-   "tinyCount": 11,
+   "tinyCount": 10,
    "tiny": [
     {
      "fs": 11,
@@ -46866,10 +44901,10 @@
    "mainOverflow": 0
   },
   "1920x1080:Stories": {
-   "clickMs": 60.1,
+   "clickMs": 92.2,
    "tab": "Stories",
-   "renderMedian": 10.5,
-   "renderMin": 10,
+   "renderMedian": 13.2,
+   "renderMin": 12.8,
    "heapMB": 19.6,
    "dom": 836,
    "brokenImgs": 0,
@@ -46904,10 +44939,10 @@
    "mainOverflow": 0
   },
   "1920x1080:People": {
-   "clickMs": 69.2,
+   "clickMs": 90.2,
    "tab": "People",
-   "renderMedian": 8.6,
-   "renderMin": 8.3,
+   "renderMedian": 11.9,
+   "renderMin": 11.3,
    "heapMB": 37.2,
    "dom": 1245,
    "brokenImgs": 0,
@@ -46942,10 +44977,10 @@
    "mainOverflow": 0
   },
   "1920x1080:Elections": {
-   "clickMs": 65.3,
+   "clickMs": 107.8,
    "tab": "Elections",
-   "renderMedian": 27.1,
-   "renderMin": 25.6,
+   "renderMedian": 46,
+   "renderMin": 44.9,
    "heapMB": 47.5,
    "dom": 2342,
    "brokenImgs": 0,
@@ -46980,11 +45015,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Legislature": {
-   "clickMs": 73.6,
+   "clickMs": 151.1,
    "tab": "Legislature",
-   "renderMedian": 11.7,
-   "renderMin": 11.2,
-   "heapMB": 33.1,
+   "renderMedian": 19.2,
+   "renderMin": 16.3,
+   "heapMB": 33.6,
    "dom": 1535,
    "brokenImgs": 0,
    "imgs": 10,
@@ -47018,11 +45053,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Draft": {
-   "clickMs": 46.5,
+   "clickMs": 68.4,
    "tab": "Draft",
-   "renderMedian": 7.9,
-   "renderMin": 6.8,
-   "heapMB": 22.7,
+   "renderMedian": 10.9,
+   "renderMin": 7.4,
+   "heapMB": 22.2,
    "dom": 600,
    "brokenImgs": 0,
    "imgs": 4,
@@ -47056,11 +45091,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Laws": {
-   "clickMs": 53.1,
+   "clickMs": 66.5,
    "tab": "Laws",
-   "renderMedian": 12.7,
-   "renderMin": 11.7,
-   "heapMB": 34.8,
+   "renderMedian": 18.9,
+   "renderMin": 17.8,
+   "heapMB": 20.7,
    "dom": 1053,
    "brokenImgs": 0,
    "imgs": 8,
@@ -47094,11 +45129,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Executive": {
-   "clickMs": 46.9,
+   "clickMs": 58.2,
    "tab": "Executive",
-   "renderMedian": 11.9,
-   "renderMin": 11.6,
-   "heapMB": 30.8,
+   "renderMedian": 17.1,
+   "renderMin": 15.2,
+   "heapMB": 33.1,
    "dom": 883,
    "brokenImgs": 0,
    "imgs": 14,
@@ -47132,15 +45167,15 @@
    "mainOverflow": 0
   },
   "1920x1080:Courts": {
-   "clickMs": 36.5,
+   "clickMs": 92.6,
    "tab": "Courts",
-   "renderMedian": 11.5,
-   "renderMin": 11,
-   "heapMB": 37.4,
-   "dom": 847,
+   "renderMedian": 18.1,
+   "renderMin": 17.8,
+   "heapMB": 19.5,
+   "dom": 856,
    "brokenImgs": 0,
    "imgs": 15,
-   "tinyCount": 11,
+   "tinyCount": 2,
    "tiny": [
     {
      "fs": 11,
@@ -47149,32 +45184,16 @@
     {
      "fs": 10,
      "text": "Reporting period"
-    },
-    {
-     "fs": 11,
-     "text": "Seats"
-    },
-    {
-     "fs": 10.5,
-     "text": "confirmed"
-    },
-    {
-     "fs": 11,
-     "text": "Docket"
-    },
-    {
-     "fs": 10.5,
-     "text": "cases pending"
     }
    ],
    "mainOverflow": 0
   },
   "1920x1080:Justice": {
-   "clickMs": 44.4,
+   "clickMs": 102.9,
    "tab": "Justice",
-   "renderMedian": 13.5,
-   "renderMin": 12.4,
-   "heapMB": 20.3,
+   "renderMedian": 20.3,
+   "renderMin": 19.8,
+   "heapMB": 27.5,
    "dom": 1002,
    "brokenImgs": 0,
    "imgs": 1,
@@ -47208,11 +45227,11 @@
    "mainOverflow": 0
   },
   "1920x1080:State": {
-   "clickMs": 32.5,
+   "clickMs": 56.8,
    "tab": "State",
-   "renderMedian": 12.8,
-   "renderMin": 12.4,
-   "heapMB": 40.6,
+   "renderMedian": 21.6,
+   "renderMin": 18.2,
+   "heapMB": 32,
    "dom": 925,
    "brokenImgs": 0,
    "imgs": 1,
@@ -47246,11 +45265,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Economy": {
-   "clickMs": 54.7,
+   "clickMs": 70.1,
    "tab": "Economy",
-   "renderMedian": 13,
-   "renderMin": 12.1,
-   "heapMB": 21,
+   "renderMedian": 20.7,
+   "renderMin": 18.2,
+   "heapMB": 40.7,
    "dom": 981,
    "brokenImgs": 0,
    "imgs": 1,
@@ -47284,11 +45303,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Energy": {
-   "clickMs": 61.4,
+   "clickMs": 114.5,
    "tab": "Energy",
-   "renderMedian": 20.3,
-   "renderMin": 18,
-   "heapMB": 31.4,
+   "renderMedian": 32.8,
+   "renderMin": 30.4,
+   "heapMB": 22.7,
    "dom": 1456,
    "brokenImgs": 0,
    "imgs": 1,
@@ -47306,10 +45325,10 @@
    "mainOverflow": 0
   },
   "1920x1080:News": {
-   "clickMs": 52.5,
+   "clickMs": 88.9,
    "tab": "News",
-   "renderMedian": 13.7,
-   "renderMin": 11.8,
+   "renderMedian": 20.5,
+   "renderMin": 16.1,
    "heapMB": 21.9,
    "dom": 812,
    "brokenImgs": 0,
@@ -47344,11 +45363,11 @@
    "mainOverflow": 0
   },
   "1920x1080:History": {
-   "clickMs": 34,
+   "clickMs": 46.9,
    "tab": "History",
-   "renderMedian": 11,
-   "renderMin": 9.9,
-   "heapMB": 30.6,
+   "renderMedian": 18.2,
+   "renderMin": 13.3,
+   "heapMB": 30.7,
    "dom": 800,
    "brokenImgs": 0,
    "imgs": 1,
@@ -47389,11 +45408,11 @@
    "bad": 0
   },
   "2560x1440:Office": {
-   "clickMs": 23.9,
+   "clickMs": 38,
    "tab": "Office",
-   "renderMedian": 12.2,
-   "renderMin": 11.6,
-   "heapMB": 39.2,
+   "renderMedian": 23.6,
+   "renderMin": 21.1,
+   "heapMB": 33.4,
    "dom": 846,
    "brokenImgs": 0,
    "imgs": 5,
@@ -47427,11 +45446,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Stories": {
-   "clickMs": 61,
+   "clickMs": 131.4,
    "tab": "Stories",
-   "renderMedian": 10.8,
-   "renderMin": 10.4,
-   "heapMB": 19.6,
+   "renderMedian": 15.5,
+   "renderMin": 14.2,
+   "heapMB": 45.3,
    "dom": 836,
    "brokenImgs": 0,
    "imgs": 13,
@@ -47465,11 +45484,11 @@
    "mainOverflow": 0
   },
   "2560x1440:People": {
-   "clickMs": 69.3,
+   "clickMs": 116.7,
    "tab": "People",
-   "renderMedian": 9.1,
-   "renderMin": 8.9,
-   "heapMB": 36.7,
+   "renderMedian": 14.8,
+   "renderMin": 12.1,
+   "heapMB": 33.2,
    "dom": 1245,
    "brokenImgs": 0,
    "imgs": 43,
@@ -47503,11 +45522,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Elections": {
-   "clickMs": 65.1,
+   "clickMs": 86.5,
    "tab": "Elections",
-   "renderMedian": 29.3,
-   "renderMin": 25.6,
-   "heapMB": 46.5,
+   "renderMedian": 36.7,
+   "renderMin": 34.9,
+   "heapMB": 34.4,
    "dom": 2342,
    "brokenImgs": 0,
    "imgs": 7,
@@ -47541,11 +45560,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Legislature": {
-   "clickMs": 77,
+   "clickMs": 117.7,
    "tab": "Legislature",
-   "renderMedian": 12.5,
-   "renderMin": 11.2,
-   "heapMB": 30.4,
+   "renderMedian": 19.9,
+   "renderMin": 15,
+   "heapMB": 21.2,
    "dom": 1535,
    "brokenImgs": 0,
    "imgs": 10,
@@ -47579,11 +45598,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Draft": {
-   "clickMs": 36.2,
+   "clickMs": 47.2,
    "tab": "Draft",
-   "renderMedian": 6.9,
-   "renderMin": 6.3,
-   "heapMB": 42.7,
+   "renderMedian": 9.6,
+   "renderMin": 9,
+   "heapMB": 33.5,
    "dom": 600,
    "brokenImgs": 0,
    "imgs": 4,
@@ -47617,11 +45636,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Laws": {
-   "clickMs": 50.1,
+   "clickMs": 77.3,
    "tab": "Laws",
-   "renderMedian": 12.3,
-   "renderMin": 11.8,
-   "heapMB": 20.7,
+   "renderMedian": 16.5,
+   "renderMin": 14.4,
+   "heapMB": 42.8,
    "dom": 1053,
    "brokenImgs": 0,
    "imgs": 8,
@@ -47655,11 +45674,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Executive": {
-   "clickMs": 47.4,
+   "clickMs": 65.2,
    "tab": "Executive",
-   "renderMedian": 12.4,
-   "renderMin": 11.5,
-   "heapMB": 32.9,
+   "renderMedian": 20.8,
+   "renderMin": 16.8,
+   "heapMB": 30.7,
    "dom": 883,
    "brokenImgs": 0,
    "imgs": 14,
@@ -47693,15 +45712,15 @@
    "mainOverflow": 0
   },
   "2560x1440:Courts": {
-   "clickMs": 35.3,
+   "clickMs": 51.5,
    "tab": "Courts",
-   "renderMedian": 11.1,
-   "renderMin": 10.6,
-   "heapMB": 19.2,
-   "dom": 847,
+   "renderMedian": 14.9,
+   "renderMin": 12.8,
+   "heapMB": 37.5,
+   "dom": 856,
    "brokenImgs": 0,
    "imgs": 15,
-   "tinyCount": 11,
+   "tinyCount": 2,
    "tiny": [
     {
      "fs": 11,
@@ -47710,32 +45729,16 @@
     {
      "fs": 10,
      "text": "Reporting period"
-    },
-    {
-     "fs": 11,
-     "text": "Seats"
-    },
-    {
-     "fs": 10.5,
-     "text": "confirmed"
-    },
-    {
-     "fs": 11,
-     "text": "Docket"
-    },
-    {
-     "fs": 10.5,
-     "text": "cases pending"
     }
    ],
    "mainOverflow": 0
   },
   "2560x1440:Justice": {
-   "clickMs": 44.8,
+   "clickMs": 78.9,
    "tab": "Justice",
-   "renderMedian": 11.5,
-   "renderMin": 11.4,
-   "heapMB": 28,
+   "renderMedian": 21,
+   "renderMin": 18.7,
+   "heapMB": 20.8,
    "dom": 1002,
    "brokenImgs": 0,
    "imgs": 1,
@@ -47769,11 +45772,11 @@
    "mainOverflow": 0
   },
   "2560x1440:State": {
-   "clickMs": 33.3,
+   "clickMs": 39.4,
    "tab": "State",
-   "renderMedian": 13.1,
-   "renderMin": 12.2,
-   "heapMB": 32,
+   "renderMedian": 22.2,
+   "renderMin": 18.2,
+   "heapMB": 31.9,
    "dom": 925,
    "brokenImgs": 0,
    "imgs": 1,
@@ -47807,11 +45810,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Economy": {
-   "clickMs": 47.3,
+   "clickMs": 82.2,
    "tab": "Economy",
-   "renderMedian": 13.3,
-   "renderMin": 12.7,
-   "heapMB": 40.5,
+   "renderMedian": 21.4,
+   "renderMin": 17.5,
+   "heapMB": 40.3,
    "dom": 981,
    "brokenImgs": 0,
    "imgs": 1,
@@ -47845,10 +45848,10 @@
    "mainOverflow": 0
   },
   "2560x1440:Energy": {
-   "clickMs": 62.7,
+   "clickMs": 107.5,
    "tab": "Energy",
-   "renderMedian": 18.7,
-   "renderMin": 18.4,
+   "renderMedian": 29.2,
+   "renderMin": 26.4,
    "heapMB": 22.7,
    "dom": 1456,
    "brokenImgs": 0,
@@ -47867,11 +45870,11 @@
    "mainOverflow": 0
   },
   "2560x1440:News": {
-   "clickMs": 60.2,
+   "clickMs": 88.6,
    "tab": "News",
-   "renderMedian": 12.2,
-   "renderMin": 11.3,
-   "heapMB": 21.9,
+   "renderMedian": 22.2,
+   "renderMin": 14,
+   "heapMB": 21.3,
    "dom": 812,
    "brokenImgs": 0,
    "imgs": 4,
@@ -47905,11 +45908,11 @@
    "mainOverflow": 0
   },
   "2560x1440:History": {
-   "clickMs": 30.8,
+   "clickMs": 50.9,
    "tab": "History",
-   "renderMedian": 10.8,
-   "renderMin": 10.3,
-   "heapMB": 30.7,
+   "renderMedian": 15.2,
+   "renderMin": 14.9,
+   "heapMB": 30.1,
    "dom": 800,
    "brokenImgs": 0,
    "imgs": 1,
@@ -47943,7 +45946,7 @@
    "mainOverflow": 0
   },
   "mem:2560x1440": {
-   "nodeHeapMB": 33.7,
+   "nodeHeapMB": 33.1,
    "jsHeapMB": null,
    "nodes": null,
    "errors": 0,
@@ -47954,19 +45957,20 @@
   "bySeverity": {
    "blocker": 0,
    "high": 375,
-   "medium": 105,
-   "low": 204,
+   "medium": 106,
+   "low": 175,
    "review": 0
   },
   "byCheck": {
-   "target.small": 20,
+   "target.small": 23,
    "clip.text": 465,
-   "contrast.comfort": 130,
+   "contrast.comfort": 98,
    "heading.duplicate": 9,
    "state.colour-only": 25,
    "section.empty": 7,
-   "occlusion.hit-test": 28
+   "occlusion.hit-test": 28,
+   "contrast.text": 1
   },
-  "total": 684
+  "total": 656
  }
 }

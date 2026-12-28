@@ -1,14 +1,15 @@
 {
   "beforeBase": "8710a12c (merged locally as b0456a5e); recovery stylesheet/link and cabinet-head pin removed",
+  "afterBase": "current branch head; includes the merged Courts-only preview commit f32f20e5",
   "after": {
-    "total": 684,
+    "total": 656,
     "blocker": 0,
     "high": 375,
-    "medium": 105,
-    "low": 204,
+    "medium": 106,
+    "low": 175,
     "realHigh": 0,
-    "realMedium": 15,
-    "contrastText": 0,
+    "realMedium": 16,
+    "contrastText": 1,
     "stateIndistinct": 0,
     "stateColourOnly": 25
   },
@@ -36,9 +37,10 @@
     "state.indistinct": 10
   },
   "afterChecks": {
-    "target.small": 20,
+    "target.small": 23,
     "clip.text": 465,
-    "contrast.comfort": 130,
+    "contrast.comfort": 98,
+    "contrast.text": 1,
     "heading.duplicate": 9,
     "state.colour-only": 25,
     "section.empty": 7,
