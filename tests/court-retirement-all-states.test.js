@@ -5,8 +5,8 @@
 // the age is reached; "life" is Rhode Island's good-behavior tenure; 0 means no mandatory retirement age.
 // Term lengths are the fixed terms in CTSEL; term 0 means no fixed term (MA, NH, RI).
 const test = require("node:test"), assert = require("node:assert/strict");
-const { previewLoader } = require("../tools/qa/play/preview-load");
-const load = previewLoader();
+const { runtime, ROOT } = require("./desktop-runtime");
+function load() { const run=runtime(ROOT); run("render=()=>{};startFresh()"); return {run}; }
 const mk = (st, pt, sd) => {
   const g = load();
   g.run(`newGame(${JSON.stringify({ st, pt, sd, nm: "QA", start: "office", age: 50 })});G.intro=0;MN.on=0;`);
@@ -96,7 +96,7 @@ for (const [st, want] of Object.entries(EXPECTED)) {
   });
 }
 
-test("Arkansas's text says what the age-70 rule does: benefits are lost, nobody is forced out", () => {
+test("Arkansas's text says what the age-70 rule does: benefits can be lost, nobody is forced out", () => {
   const g = load();
   g.run(`newGame(${JSON.stringify({ st: "AR", pt: "D", sd: 5, nm: "QA", start: "office", age: 50 })});G.intro=0;MN.on=0;`);
   const t = g.run("ctSelText()");
