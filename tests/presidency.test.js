@@ -351,5 +351,41 @@ test("a President can lobby a member of the chamber that holds a federal bill: o
 test("the member's page offers the lobby button to the President and not the old refusal", () => {
   const g = pres(45); g.run("G.en=null");
   const r = json(g, "(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req);if(!b)return null;b.st='committee';const m=members(b.ch).find(m=>m&&!m.P&&!m.out);return m?proActH(m):null})()");
-  assert.ok(r && /Lobby for a vote on/.test(r) && /onclick=\"PRO=null;talk\(/.test(r), "button missing: " + String(r).slice(0, 200));
+  assert.ok(r && /Call about/.test(r) && /onclick=\"PRO=null;talk\(/.test(r), "button missing: " + String(r).slice(0, 200));
+});
+
+// ---- Commit after bd262946: adviser card, lobbying detail, merged chronology
+test("the adviser card says each candidate's old job and how they would advise", () => {
+  const g = pres(); g.run("G.en=null;G.ex.nsa=null;sxOpen().filter(x=>x.k=='pns').forEach(x=>sxEnd(x));PDF=1;STY.pns.mk()");
+  const why = json(g, "sxOpen().find(x=>x.k=='pns').why"); assert.match(why, /would (press for a show of force|argue for talks|weigh each case)/);
+  const n = json(g, "sxOpen().find(x=>x.k=='pns').d.c.length"); assert.equal((why.match(/Whoever you name/g) || []).length, 1);
+  assert.ok((why.match(/formerly |a former officeholder/g) || []).length >= n, "each candidate has an old job: " + why);
+});
+test("the lobbying list says where the member stands and whether the vote matters, with one highlighted choice", () => {
+  const g = pres(45); g.run("G.en=null");
+  const r = json(g, "(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req);b.st='committee';const m=members(b.ch).find(m=>!m.P&&!m.out);return proActH(m)})()");
+  assert.match(r, /is (leaning Yea|undecided|leaning Nay|firmly opposed): /); assert.match(r, /Count: \d+ Yea, \d+ Nay, \d+ undecided; \d+ needed/);
+  assert.equal((r.match(/class="pro-talk"/g) || []).length <= 1, true, "gold only for the one worth doing");
+  assert.equal((r.match(/schedule slot/g) || []).length, 1, "the cost is said once");
+});
+test("one file in one quarter is one entry in the chronology, with the handover as its ending", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "../desktop-preview/src/chamber-ch67.js"), "utf8");
+  assert.match(src, /y\.s === x\.s && y\.q === x\.q/); assert.match(src, /x\.t\.map\(z => `<span>/);
+});
+
+// ---- Paying the price in a call
+test("a call alone moves no one; a visit or an ally can, modestly, and own-party members respond more", () => {
+  const tally = { call: 0, visit: 0, n: 0 };
+  for (const [sd, pt] of [[44, "D"], [46, "D"]]) { const g = pres(sd, pt);
+    const r = json(g, `(()=>{const R=[];for(const b of G.bills.filter(b=>b.lvl==='F'&&!b.req)){b.st='committee';for(const m of members(b.ch).filter(m=>!m.P&&!m.out)){if(!lobbyInfo(m,b).inPlay)continue;
+      const one=o=>{const mem=JSON.stringify(m.mem||[]),cmt=JSON.stringify(b.cmt||{}),dl=G.dl.length;G.met={};G.cap=4;G.cv=null;talk(m.id,b.id);let w=0,off=0;if(G.cv){if(o==='call')w=b.cmt&&b.cmt[m.id]>0?1:0;else if(G.cv.opts.some(x=>x.id===o)){off=1;cvAct(o);w=(G.cv&&G.cv.won)||(b.cmt&&b.cmt[m.id]>0)?1:0}}m.mem=JSON.parse(mem);b.cmt=JSON.parse(cmt);G.dl.length=dl;G.cv=null;return[w,off]};
+      const c=one('call'),v=one('lb:visit');R.push([c[0],v[0],v[1]]);if(R.length>=40)return R}}return R})()`);
+    for (const x of r) { tally.call += x[0]; tally.visit += x[1]; tally.n++; } }
+  assert.ok(tally.n >= 40, "enough members in play: " + tally.n); assert.equal(tally.call, 0, "a bare call moves no vote");
+  assert.ok(tally.visit >= 1, "a visit can move someone: " + tally.visit); assert.ok(tally.visit / tally.n <= .4, "modest: " + tally.visit + "/" + tally.n);
+});
+test("the crisis card keeps the War Powers paragraph whether or not the Attorney General is one of the two voices", () => {
+  const g = crisis(); const body = json(g, "sxOpen().find(x=>x.k=='frc')&&STY.frc.ask(sxOpen().find(x=>x.k=='frc')).body"); assert.match(body, /War Powers Resolution/);
+  g.run("(()=>{const s=sxOpen().find(x=>x.k=='frc');s.d.adv.l=null})()");
+  assert.match(json(g, "STY.frc.ask(sxOpen().find(x=>x.k=='frc')).body"), /The law: Sending forces in starts the clock under the War Powers Resolution/);
 });

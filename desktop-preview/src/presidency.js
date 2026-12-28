@@ -315,6 +315,8 @@ if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const r=
 // https://www.everycrsreport.com/reports/ZZZ377A38432C7C211B.html) says the National Security Advisor takes part in Council deliberations at the President's request and that most national security positions in the Executive Office of the President are not
 // subject to Senate advice and consent. Simplifications: the game has no State or Defense department, so this adviser stands in for that voice; only former officeholders already in the game are offered, and an active general's confirmation is not modelled.
 const PNL=p=>{const d=posOf(p)[POLX.defense]||0;return d>=.4?"hawk":d<=-.4?"dove":"pragmatist"};
+const pnJob=p=>{const j=p.job||(p.out&&p.out.job)||"";return j?`formerly ${/^[aeiou]/i.test(j)?"an":"a"} ${j}`:"a former officeholder"};
+const pnAdv=p=>({hawk:"A hawk on defense: would press for a show of force early and warn you that waiting looks weak.",dove:"A dove on defense: would argue for talks and sanctions first and warn you of a wider war.",pragmatist:"A pragmatist: would weigh each case on the facts and tell you plainly when the intelligence is thin."})[PNL(p)];
 function pnsCands(){const skip=new Set(),v=typeof vpOf==="function"?vpOf():null;if(v)skip.add(v.id);for(const a of ags("F")){const h=headOf(a);if(h)skip.add(h.id)}for(const ch of["USH","USS"])if((G.ld[ch]||{}).lead!=null)skip.add(G.ld[ch].lead);
  const all=Object.values(G.pool||{}).filter(p=>p&&!p.P&&p.out&&p.out.how!=="died"&&!skip.has(p.id)&&p.nm).sort((a,b)=>hn(careerSalt()+a.id,31)-hn(careerSalt()+b.id,31)||a.id-b.id),out=[];
  for(const k of["hawk","dove","pragmatist"]){const m=all.find(p=>PNL(p)===k&&!out.includes(p));if(m)out.push(m)}for(const m of all){if(out.length>=3)break;if(!out.includes(m))out.push(m)}return out}
@@ -323,7 +325,7 @@ const pnsNow=()=>G.ex&&G.ex.nsa&&G.ex.nsa.id!=null?who(G.ex.nsa.id):null;
 STY.pns={gap:99,title:()=>"Name your National Security Adviser",
  scan(){if(!PDF||!EXD()||EXL()!=="F"||(G.ex&&G.ex.nsa)||pnsCands().length<2)return[];return[{key:"pns",sc:G.home,w:9,cool:99,go:()=>STY.pns.mk()}]},
  mk(){const C=pnsCands(),cast={};C.forEach((p,i)=>cast["abc"[i]]={k:"p",id:p.id});
-  const t=sxMake("pns",G.home,cast,{c:C.map(p=>p.id),res:0},`The National Security Adviser runs no department and needs no vote of the Senate; the National Security Council’s statute names the Secretaries of State, Defense and Energy, and the adviser sits in when you ask. Three people you could name: ${C.map(p=>`${pnWho(p)}, ${p.job||"former official"}, a ${PNL(p)} on defense`).join("; ")}. Whoever you name is one of the two voices you hear when a crisis comes.`,{her:"The President has yet to name a National Security Adviser.",dis:"Critics ask who is advising the President on security."});
+  const t=sxMake("pns",G.home,cast,{c:C.map(p=>p.id),res:0},`The National Security Adviser runs no department and needs no vote of the Senate; the National Security Council’s statute names the Secretaries of State, Defense and Energy, and the adviser sits in when you ask. ${C.map(p=>`${pnWho(p)}, ${pnJob(p)}. ${pnAdv(p)}`).join(" ")} Whoever you name is one of the two voices you hear when a crisis comes.`,{her:"The President has yet to name a National Security Adviser.",dis:"Critics ask who is advising the President on security."});
   sxLog(t,"The President’s first appointment that needs no Senate vote.");return t},
  urgent:()=>false,
  step(s){if(!EXD()||EXL()!=="F"){sxEnd(s,"You left the office.");return}if(G.ex&&G.ex.nsa)sxEnd(s,"The post is filled.")},
@@ -360,13 +362,15 @@ function pcAdvisers(){const L=[],v=typeof vpOf==="function"?vpOf():null;if(v&&!v
 // What is really going on (0 the reports are accurate, 1 unclear, 2 overstated) and how confident the agencies sound, both from hashes of the career's own numbers.
 function pcTruth(s){const f=frInit(),u=hn(f.sd+s.id*3+careerSalt(),G.n.q+17),pg=cl(.32+.14*(s.d.sev-1),.15,.6),truth=u<pg?0:u<pg+.3?2:1,v=hn(f.sd+s.id*5+careerSalt(),G.n.q+29);
  const conf=truth===0?(v<.6?"high":v<.95?"moderate":"low"):truth===2?(v<.25?"high":v<.65?"moderate":"low"):(v<.2?"high":v<.8?"moderate":"low");return{truth,conf}}
+// The War Powers paragraph is law, not opinion, so it is always on the card: in the Attorney General's voice when the AG is not one of the two arguing, otherwise as the plain statement of the law.
+const PCWP=l=>{const t="Sending forces in starts the clock under the War Powers Resolution: a written report to Congress within 48 hours, and sixty days to win its authorization before they must come home. The law also asks you to consult Congress before sending forces in.",p=l!=null?who(l):null;return p?`Attorney General ${p.nm}: “${t}”`:`The law: ${t}`};
 if(typeof STY!=="undefined"&&STY.frc){
  const fm0=STY.frc.mk;STY.frc.mk=function(){const s=fm0.apply(this,arguments);if(!s||!PLPRES())return s;const d=s.d,A=pcAdvisers(),t=pcTruth(s);d.truth=t.truth;d.conf=t.conf;
   if(A){d.adv={h:A.hawk.p.id,d:A.dove.p.id,l:A.law?A.law.p.id:null};s.cast.h={k:"p",id:A.hawk.p.id};s.cast.d={k:"p",id:A.dove.p.id};if(A.law)s.cast.l={k:"p",id:A.law.p.id}}return s};
  const fa0=STY.frc.ask;STY.frc.ask=function(s){const r=fa0.apply(this,arguments),d=s.d;if(!r||!PLPRES()||d.res||d.truth==null)return r;
   const say=(id,k)=>{const p=id!=null&&who(id);return p?`${pcRole(p)} ${p.nm}: “${PCV[d.ty][k]}”`:""},
    know=d.know===1?(d.truth===0?"A fresh assessment finds the reports accurate.":d.truth===2?"A fresh assessment finds the original reports were overstated: key sources were unreliable.":""):d.know===2?"A fresh assessment could not settle the question.":`The intelligence agencies report ${d.conf} confidence in this account, and say they have been wrong before.`;
-  const adv=d.adv?[say(d.adv.h,0),say(d.adv.d,1),d.adv.l!=null&&who(d.adv.l)?`Attorney General ${who(d.adv.l).nm}: “Sending forces in starts the clock under the War Powers Resolution: a written report to Congress within 48 hours, and sixty days to win its authorization before they must come home. The law also asks you to consult Congress before sending forces in.”`:""].filter(Boolean):[];
+  const adv=d.adv?[say(d.adv.h,0),say(d.adv.d,1),PCWP(d.adv.l)].filter(Boolean):[PCWP(null)].filter(Boolean);
   r.body=`${r.body} ${know}${adv.length?" "+adv.join(" "):""}`;
   const wait=r.opts.findIndex(o=>o.id==="wait"),add=[];
   if(!d.cons)add.push({id:"cons",l:"Consult the leaders of Congress first (1 slot)",lock:sxLock(G.cap>=1,"your schedule is full")});
@@ -402,3 +406,39 @@ function pcReveal(s){const d=s.d,f=frInit(),sv=d.sev,A=d.adv||{},H=A.h!=null?who
 // Only members of the chamber that holds the bill, still in office, for bills at the executive's own level that have not yet reached the signing desk.
 const lobbyBills=m=>{const lv=G.off===2?"F":"S";return(G.bills||[]).filter(b=>b&&!b.req&&b.lvl===lv&&(b.st==="committee"||b.st==="calendar")&&b.ch&&b.ch===(typeof chOf==="function"?chOf(m):null)).slice(0,4)};
 function lobbyOk(m,b){return!!(m&&b&&!m.P&&!m.out&&(G.off===1||G.off===2)&&lobbyBills(m).some(x=>x.id===b.id))}
+
+// Where a member stands on a bill now, and whether the call can change the count (same vote model the conversation uses; reading it changes nothing).
+function lobbyInfo(m,b){const v=V(m,bv(b,(b.ver&&b.ver[b.ch])||b.p)),w=whipN(b,b.ch),lean=v>.3?"leaning Yea":v>-.1?"undecided":v>-.6?"leaning Nay":"firmly opposed",inPlay=v>-.6&&v<=.3,short=Math.max(0,w.need-w.y);
+ const why=v>.3?"already with you, so the call changes little":v<=-.6?"unlikely to move":short<=0?"the bill has its votes without them":inPlay?`${short} more Yea${short>1?"s":""} needed, and their vote is in play`:"in play";
+ return{v,lean,inPlay,short,w,why,gain:inPlay&&short>0?1-Math.abs(v-.1):0}}
+
+// ---- Paying the price in the call --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// A call that only reveals what a member wants, and gives no way to meet it, is a wasted slot. The executive can answer with what the game already tracks: promise to sign a bill of theirs (a `sign` deal that is kept or broken), have the sponsor
+// accept a change that answers the objection (only a sponsor of the President's party, or one who trusts you, will take it), call in a favor (existing), visit the district, or ask the member's own ally to speak first. Members of the President's party weigh
+// the call more (LW), an opponent less. Scale: presidential lobbying works at the margins. George C. Edwards III, "At the Margins: Presidential Leadership of Congress" (Yale University Press, 1989), argues that presidents work in an environment that sharply limits
+// their ability to direct Congress (read 2026-12-28 on https://en.wikipedia.org/wiki/George_C._Edwards_III and the publisher listing https://bookstore.uu.edu/ebook/9780300157307; I could not open the book or its text, so no figure is taken from it).
+// Simplification: only the order of magnitude is borrowed ("modest"); measured in this game (tools in docs/research/presidential-desk-1228.md) a bare call moves no one and a visit or an ally's word moves roughly one undecided member in ten to five.
+const LW=m=>{const c=typeof chief==="function"?chief(EXL()):null;return c&&c.p===m.p?1.5:.6};
+function lobbyOpts(cv,m,b){const P=b.ver[b.ch]||b.p,bb=bv(b,P),v=V(m,bb),o=objOf(m,b,P),O=[],sp=b.sp&&b.sp.id?who(b.sp.id):null;
+ const consent=!sp||sp.P||sp.p===chief(EXL()).p||(sp.rel||0)>=20;
+ const fx=fixesFor(m,b,P,o.key).filter(f=>f.ok);if(fx[0]&&consent)O.push({id:"lb:fix:"+fx[0].a.id,l:`Have your staff press ${sp&&!sp.P?sp.nm:"the sponsor"} to accept: ${fx[0].a.l}`});
+ const tb=typeof tradeFor==="function"?tradeFor(m):null;if(tb)O.push({id:"trade",l:`Promise to sign their “${tb.t.slice(0,40)}” if it reaches your desk`});
+ if(G.cap>=1){O.push({id:"lb:visit",l:`Visit ${m.nm.split(" ")[0]}’s district (uses another slot)`});const al=m.fd!=null?who(m.fd):allyOf(m,false);if(al&&!al.P&&!al.out&&al.id!==m.id)O.push({id:"lb:ally:"+al.id,l:`Ask ${al.nm}, someone they trust, to speak to them first (uses another slot)`})}
+ return O}
+if(typeof talk==="function"){const t0=talk;talk=function(mid,bid){const had=G.cv;t0.apply(this,arguments);try{const cv=G.cv,m=who(mid),b=(G.bills||[]).find(x=>x.id==bid);if(!cv||cv===had||!m||!b||!(G.off===1||G.off===2)||cv.mid!==mid||cv.lob)return;cv.lob=1;
+  const lw=LW(m);remember(m,"help",.5*lw,"you called them yourself about “"+b.t+"”",b.id);
+  if(cv.v>.45||!cv.opts.length)return;const add=lobbyOpts(cv,m,b),at=cv.opts.findIndex(o=>o.id==="leave");cv.opts.splice(at<0?cv.opts.length:at,0,...add.filter(a=>!cv.opts.some(o=>o.id===a.id)));render()}catch(e){}}}
+function lobbyCommit(cv,m,b,why){const P=b.ver[b.ch]||b.p,v=V(m,bv(b,P)),lw=LW(m),bar=lw>1?.05:.2;
+ if(v>bar){b.cmt=b.cmt||{};b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t,why});cv.lines.push(`${m.nm}: “${chVoice(m,"word",b.id)}”`);cv.opts=[];cv.won=1;return true}
+ cv.lines.push(`${m.nm}: “${why} I appreciate it. It is not enough. ${objOf(m,b,P).txt}”`);return false}
+if(typeof cvAct==="function"){const c0=cvAct;cvAct=function(oid,arg){const cv=G.cv;if(!cv||typeof oid!=="string"||oid.slice(0,3)!=="lb:")return c0.apply(this,arguments);
+ const b=G.bills.find(x=>x.id==cv.bid),m=who(cv.mid);if(!b||!m||!(G.off===1||G.off===2)){G.cv=null;return render()}if(!cv.opts.some(o=>o.id===oid))return render();
+ const P=()=>b.ver[b.ch]||b.p,lw=LW(m),first=m.nm.split(" ")[0],say=t=>cv.lines.push(t),sp=b.sp&&b.sp.id?who(b.sp.id):null;
+ if(oid.startsWith("lb:fix:")){const aid=oid.slice(7),a=amendOpts(b,P()).find(x=>x.id==aid);if(!a){say("(That change no longer applies.)");return render()}
+  say(`You: “My staff will ask the sponsor for this: ${a.d}”`);amend(b,aid,`Pressed for by the President’s staff, for ${m.nm}:`,m.id);if(sp&&!sp.P)remember(sp,"note",0,"the White House asked them to change their bill: "+a.l,b.id);
+  if(!lobbyCommit(cv,m,b,"The change helps."))cv.opts=cv.opts.filter(o=>o.id!==oid);else remember(m,"help",2*lw,`the White House worked a change into “${b.t}” for them`,b.id)}
+ else if(oid==="lb:visit"){if(!sxSlot())return render();say(`You: “I will come to your district and hear it from the people there.”`);remember(m,"help",2.5*lw,"you visited their district",b.id);cv.opts=cv.opts.filter(o=>o.id!==oid);lobbyCommit(cv,m,b,"A visit to my district means something.")}
+ else if(oid.startsWith("lb:ally:")){const al=who(+oid.slice(8)),v=al?V(al,bv(b,P())):-1;if(!sxSlot())return render();cv.opts=cv.opts.filter(o=>!o.id.startsWith("lb:ally:"));
+  if(!al||v<.2){say(`${al?al.nm:"Their friend"} will not argue for it: “I cannot tell them to vote for a bill I do not support myself.”`);remember(al,"slight",-.3,"you asked them to argue for a bill they do not support",b.id)}
+  else{say(`${al.nm} agrees to talk to ${first} before the vote.`);remember(al,"help",.5,"you asked them to speak for a bill they support",b.id);remember(m,"help",2*lw,`${al.nm} spoke for “${b.t}” at the President's request`,b.id);lobbyCommit(cv,m,b,`${al.nm} spoke to me.`)}}
+ render()}}
