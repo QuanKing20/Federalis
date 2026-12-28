@@ -2,7 +2,7 @@
 // Office layer: persistent relationships built from remembered behavior, factions, interest groups,
 // substantive amendments, negotiation (deals/commitments), hearings with testimony, inbox, stories, consequences.
 // ---- memory: every relationship is the decayed sum of things that actually happened
-const HL={vote:10,help:12,slight:12,betray:30,kept:20,sw:20,end:12,note:8,met:6,breach:14};
+const HL={vote:10,help:12,slight:12,betray:30,kept:20,sw:20,end:12,note:8,met:6,breach:14,honey:3,rally:2};
 // Relationship memories repeatedly use the same half-life exponent. Memoize
 // exact results only; no approximation, no save fields and bounded across careers.
 const memoryDecayPower=new Map(),MEMORY_DECAY_LIMIT=512;
@@ -421,7 +421,7 @@ function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="ope
  if(it.sub=="waver"){chWaverAct(it,oid,m,b,done);if(it.st=="done")msg=it.res;return render()}
  if(oid=="signask"&&b){it.st="done";it.res="You asked the executive’s office what it would take.";tab="Legislature";CHV=b.ch;G.foc=b.id;return signAsk(b.id)}
  if(oid=="talk"&&b&&it.mid&&who(it.mid)){it.st="done";it.res=`You went to speak with ${who(it.mid).nm}.`;tab="Legislature";CHV=b.ch;G.foc=b.id;return talk(it.mid,b.id)}
- if(oid=="go"){it.st="done";it.res="You took it up.";if(it.tab){tab=it.tab;return render()}if(b){tab="Legislature";CHV=b.ch;G.foc=b.id}return render()}
+ if(oid=="go"){if(it.sub!=="bud"){it.st="done";it.res="You took it up."}else if(typeof xgBudgetShow==="function")xgBudgetShow();/* the budget reminder stays until the budget is settled */if(it.tab){tab=it.tab;return render()}if(b){tab="Legislature";CHV=b.ch;G.foc=b.id}return render()}
  if(it.k=="hear"){if(oid=="staff")done("Your staff will choose witnesses.")}
  else if(it.k=="carry")done(carryAct(it,oid))
  else if(it.k=="sign")done(signAct(it,oid))

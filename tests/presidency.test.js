@@ -104,7 +104,7 @@ test("a pardon that goes wrong comes back to the desk as your decision; pausing 
   // find a quarter whose roll is bad, as exClemReport uses hn(q*13+srv,98)
   let found = false; for (let i = 0; i < 40 && !found; i++) { g.run(`for(let k=0;k<12;k++)G.ex.cr.push({k:'pdn',due:G.n.q+1,l:'F',pn:{nm:'Ora Vance',off:'wire fraud',vio:1,yrs:10,srv:3+k+${i}*12,good:false,vic:true},full:true});G.cap=4;tick(1)`);
     found = g.run("sxOpen().some(s=>s.k=='pcb')"); }
-  assert.ok(found, "a bad outcome reaches the desk"); assert.match(json(g, "sxOpen().find(s=>s.k=='pcb').t"), /Ora Vance, is back in court/);
+  assert.ok(found, "a bad outcome reaches the desk"); assert.match(json(g, "sxOpen().find(s=>s.k=='pcb').t"), /Ora Vance, whom you freed, is back in court/);
   assert.ok(JSON.parse(open(g, "pcb")).opts.includes("pause")); decide(g, "pcb", "pause");
   assert.ok(g.run("G.ex.clx>G.n.q"), "clemency is paused"); const before = json(g, "G.inbox.filter(i=>i.sub=='pdn').length");
   for (let i = 0; i < 4; i++) g.run("G.cap=4;tick(1)"); assert.equal(json(g, "G.inbox.filter(i=>i.sub=='pdn').length"), before, "no new petitions while paused");
@@ -543,7 +543,7 @@ test("every federal bill in a member's chamber can be raised in a call, the most
 });
 test("a rule you approved is not proposed again while it lasts, a shelved one waits two years, and an older save's rule in force is recognized; governors too", () => {
   for (const off of [2, 1]) { const l = off === 2 ? "F" : "S"; const g = pres(44); g.run("G.en=null"); if (off === 1) g.run("G.off=1;syncSeat();setExec('gov',G.me);xNomAll('S')");
-    const r = json(g, `(()=>{const a=agOf('${l}','edu'),R=RULES.edu,has=i=>exRules('${l}',a).includes(R[i]),o={a0:[has(0),has(1)]},q0=G.n.q;const it=i=>({id:900+i,sub:'rule',ag:'edu',mid:headOf(a).id,rule:R[i],q:G.n.q,l:'${l}'});exAct(it(0),'fin');exAct(it(1),'shelve');o.a1=[has(0),has(1)];const M=G.ex.rm;G.ex.rm={};o.old=has(0);G.ex.rm=M;G.ex.ord.forEach(x=>{if(/ule: /.test(x.nm))x.st='done'});G.n.q=q0+7;o.a7=[has(0),has(1)];G.n.q=q0+8;o.a8=[has(0),has(1)];G.n.q=q0+16;o.a16=[has(0),has(1)];return o})()`);
+    const r = json(g, `(()=>{const a=agOf('${l}','edu'),R=ruleSet('${l}','edu'),has=i=>exRules('${l}',a).includes(R[i]),o={a0:[has(0),has(1)]},q0=G.n.q;const it=i=>({id:900+i,sub:'rule',ag:'edu',mid:headOf(a).id,rule:R[i],q:G.n.q,l:'${l}'});exAct(it(0),'fin');exAct(it(1),'shelve');o.a1=[has(0),has(1)];const M=G.ex.rm;G.ex.rm={};o.old=has(0);G.ex.rm=M;G.ex.ord.forEach(x=>{if(/ule: /.test(x.nm))x.st='done'});G.n.q=q0+7;o.a7=[has(0),has(1)];G.n.q=q0+8;o.a8=[has(0),has(1)];G.n.q=q0+16;o.a16=[has(0),has(1)];return o})()`);
     assert.deepEqual(r, { a0: [true, true], a1: [false, false], old: false, a7: [false, false], a8: [false, true], a16: [true, true] }, l); }
 });
 test("in play, no department proposes the same approved rule twice within its life", () => {

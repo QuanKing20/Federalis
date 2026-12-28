@@ -100,7 +100,7 @@ STY.pcl={gap:8,title:s=>{const a=who(s.cast.a.id),b=who(s.cast.b.id);return`${a?
   const weak=(ha.cmp||.5)<=(hb.cmp||.5)?[A,ha]:[B,hb],opts=[{id:"a",l:`Back ${ha.nm}`},{id:"b",l:`Back ${hb.nm}`},{id:"split",l:"Split the money and make them share credit (1 slot)"},
    {id:"fire",l:`Replace ${weak[1].nm}, your ${AGT[EXL()][weak[0].id]}`},{id:"ign",l:"Stay out of it"}];
   return{t:s.stg===1?`The cabinet feud is in the papers`:`${ha.nm} and ${hb.nm} want a ruling`,body:s.stg===1?`${s.why} Reporters now ask whom you back.`:s.why,
-   why:`Backing a secretary puts staff and attention in that department and costs the other morale; both people remember whose side you took. Splitting takes a day of your time and leaves both secretaries a smaller win. Replacing one opens a nomination the Senate must confirm. Staying out lets the feud grow. The Constitution lets you require each department head’s written opinion (Art. II, sec. 2); it does not settle their quarrels for you.`,dl:2,opts}},
+   why:`Backing a secretary puts staff and attention in that department and costs the other morale; both people remember whose side you took. Splitting takes a day of your time and leaves both secretaries a smaller win. Replacing one opens a nomination the ${upN(EXL())} must confirm. Staying out lets the feud grow.${EXL()==="F"?" The Constitution lets you require each department head’s written opinion (Art. II, sec. 2); it does not settle their quarrels for you.":""}`,dl:2,opts}},
  act(s,oid){const d=s.d,A=agOf(EXL(),d.ag[0]),B=agOf(EXL(),d.ag[1]),ha=who(s.cast.a.id),hb=who(s.cast.b.id);if(!EXD()||!A||!B||!ha||!hb)return false;
   if(oid==="split"&&!sxSlot())return false;const pair={a:[A,ha,B,hb],b:[B,hb,A,ha]};
   if(oid==="a"||oid==="b"){const [W,hw,L,hl]=pair[oid];d.res=oid;d.rq=G.n.q;W.hx=(W.hx||0)+10;W.mor=Math.min(100,W.mor+3);L.mor=Math.max(0,L.mor-5);
@@ -190,7 +190,7 @@ if(typeof exClemReport==="function"){const c0=exClemReport;exClemReport=function
   const t=sxMake("pcb",G.home,{},{pn:{nm:pn.nm,off:pn.off},bad:bad?1:0,full:c.full?1:0,res:0},bad?`${pn.nm}, whom you ${c.full?"pardoned":"released early"} three quarters ago, was convicted of ${pn.off}, and is facing new charges. Reporters are asking who advised you.`:`${pn.nm}, whom you ${c.full?"pardoned":"released early"} three quarters ago, has a job and has had no trouble with the law.`,{});
   sxLog(t,bad?`${pn.nm}, whom you freed, was arrested again.`:`${pn.nm}, whom you freed, is working.`);t.t=STY.pcb.title(t)}}}
 if(typeof exClemency==="function"){const e0=exClemency;exClemency=function(){if(G.ex&&G.ex.clx!=null&&G.n.q<G.ex.clx)return;return e0.apply(this,arguments)}}
-STY.pcb={gap:99,title:s=>s.d.bad?`The man you freed, ${s.d.pn.nm}, is back in court`:`${s.d.pn.nm}, whom you freed, is working`,
+STY.pcb={gap:99,title:s=>s.d.bad?`${s.d.pn.nm}, whom you freed, is back in court`:`${s.d.pn.nm}, whom you freed, is working`,
  scan:()=>[],urgent:()=>false,
  step(s){if(!EXD()){sxEnd(s,"You left the Presidency.");return}if(s.d.res&&G.n.q-s.t0>=1)sxEnd(s);else if(!s.d.res&&G.n.q-s.t0>=3)sxEnd(s,"The story ran without you.")},
  ask(s){const d=s.d;if(!EXD()||d.res)return null;
@@ -199,7 +199,7 @@ STY.pcb={gap:99,title:s=>s.d.bad?`The man you freed, ${s.d.pn.nm}, is back in co
  act(s,oid){const d=s.d;if(!EXD())return false;
   if(oid==="stand"){d.res="stand";pub("ethics",-.8,`You stood by freeing ${d.pn.nm}`);return"You stood by your decision. Critics will keep quoting it."}
   if(oid==="admit"){d.res="admit";pub("ethics",-.4,`You admitted freeing ${d.pn.nm} was a mistake`);return"You said it was a mistake. The story lost some of its heat."}
-  if(oid==="pause"){if(!sxSlot())return false;d.res="pause";G.ex.clx=G.n.q+8;const a=agOf(EXL(),"jus");if(a)a.hx=(a.hx||0)+6;pub("ethics",-.3,"You paused clemency after a freed man was arrested again");return"You paused clemency for two years and sent the Justice Department to review the files."}
+  if(oid==="pause"){if(!sxSlot())return false;d.res="pause";G.ex.clx=G.n.q+8;const a=agOf(EXL(),"jus");if(a)a.hx=(a.hx||0)+6;pub("ethics",-.3,"You paused clemency after someone you freed was arrested again");return"You paused clemency for two years and sent the Justice Department to review the files."}
   if(oid==="meet"){if(!sxSlot())return false;d.res="meet";pub("ethics",.6,`You met ${d.pn.nm}, whom you freed`);return`You met ${d.pn.nm}. Photographs ran in the local paper.`}
   return""},
  auto:()=>"The story ran without a word from you."};
@@ -317,7 +317,7 @@ function pdHandoff(from){if(!G.sx)return;const line=from>=0&&from!==2?`Your succ
  // The district letters already in the inbox belong to the old seat too.
  // (and the requests, votes, group notes, leadership and platform cards of the legislator’s job)
  for(const it of G.inbox||[])if(it.st==="open"&&(["con","ask","vote","ecn"].includes(it.k)||it.k==="sto"&&/^(pl|ld)/.test(String(it.key||"")))){it.st="done";it.res=line;it.end=G.n.q}}
-if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const was=G.off,held=!!(G.prs&&G.prs.P),r=se0.apply(this,arguments);try{if((k==="pres"||k==="gov")&&w&&w.P&&G.ex&&typeof exTransition==="function")exTransition();if(k==="pres"&&w&&w.P&&!held)pdHandoff(was)}catch(e){}return r}}
+if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const was=G.off,held=!!(G.prs&&G.prs.P),r=se0.apply(this,arguments);try{if((k==="pres"||k==="gov")&&w&&w.P&&G.ex&&typeof exTransition==="function")exTransition();if(k==="pres"&&w&&w.P&&!held){pdHandoff(was);pub("honey",2,"Voters gave their new President the benefit of the doubt")}}catch(e){}return r}}
 // The outgoing party's department heads leave on the day the player is sworn in, not at the next quarter: before this the Office said every department had a head until the first quarter was advanced, then that seven did not (exec.js runs the same transition in exTick).
 
 
@@ -393,7 +393,7 @@ function pcTruth(s){const f=frInit(),u=hn(f.sd+s.id*3+careerSalt(),G.n.q+17),pg=
 // The War Powers paragraph is law, not opinion, so it is always on the card: in the Attorney General's voice when the AG is not one of the two arguing, otherwise as the plain statement of the law.
 const PCWP=l=>{const t="Sending forces in starts the clock under the War Powers Resolution: a written report to Congress within 48 hours, and sixty days to win its authorization before they must come home. The law also asks you to consult Congress before sending forces in.",p=l!=null?who(l):null;return p?`Attorney General ${p.nm}: “${t}”`:`The law: ${t}`};
 if(typeof STY!=="undefined"&&STY.frc){
- const fm0=STY.frc.mk;STY.frc.mk=function(){const s=fm0.apply(this,arguments);if(!s||!PLPRES())return s;const d=s.d,A=pcAdvisers(),t=pcTruth(s);d.truth=t.truth;d.conf=t.conf;
+ const fm0=STY.frc.mk;STY.frc.mk=function(){const s=fm0.apply(this,arguments);if(!s||!PLPRES())return s;/* the country closes ranks at first, for a quarter or two (presidential-approval.md) */pub("rally",Math.min(1.2,+(.6*s.d.sev).toFixed(2)),"The country closed ranks behind the President in a crisis");const d=s.d,A=pcAdvisers(),t=pcTruth(s);d.truth=t.truth;d.conf=t.conf;
   if(A){d.adv={h:A.hawk.p.id,d:A.dove.p.id,l:A.law?A.law.p.id:null};s.cast.h={k:"p",id:A.hawk.p.id};s.cast.d={k:"p",id:A.dove.p.id};if(A.law)s.cast.l={k:"p",id:A.law.p.id}}return s};
  const fa0=STY.frc.ask;STY.frc.ask=function(s){const r=fa0.apply(this,arguments),d=s.d;if(!r||!PLPRES()||d.res||d.truth==null)return r;
   const say=(id,k)=>{const p=id!=null&&who(id);return p?`${pcRole(p)} ${p.nm}: “${G.ex.nsa&&G.ex.nsa.id===id&&PNL(p)==="pragmatist"?(d.know?"":PCMC[d.conf]||"")+PCM[d.ty]:PCV[d.ty][k]}”`:""},
@@ -430,7 +430,7 @@ function pcReveal(s){const d=s.d,f=frInit(),sv=d.sev,A=d.adv||{},H=A.h!=null?who
   else{t="The reports were accurate and the crisis you waited on has escalated. Allies ask why Washington did nothing.";w=-1.2*sv;f.tn=cl(f.tn+7*sv/2,5,95);f.al=cl(f.al-5,0,100);right=[H,-1,"you did not act on their warning about the crisis and they were right"]}}
  else{t=hard?"The picture stayed unclear after the deployment. Supporters say it was prudent and critics say it was rushed.":"The picture stayed unclear. Supporters call your response prudent and critics call it timid.";w=hard?-.3*sv:0}
  if(follow&&follow[0])remember(follow[0],follow[1]>0?"help":"note",follow[1],follow[2],s.id);if(right&&right[0])remember(right[0],"slight",right[1],right[2],s.id);
- if(w)pub("foreign",w,t.split(".")[0]);sxLog(s,t);news("The crisis abroad: what the briefing got right and wrong",t);alog("foreign",`Looking back on the crisis: ${t}`,{w:2})}
+ if(w<0)w*=.35;/* losses are cut to fit how often real Presidents win again (docs/research/presidential-approval.md) */if(w)pub("foreign",+w.toFixed(2),t.split(".")[0]);sxLog(s,t);news("The crisis abroad: what the briefing got right and wrong",t);alog("foreign",`Looking back on the crisis: ${t}`,{w:2})}
 
 // ---- Lobbying for a vote ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // An executive cannot sponsor or amend, but Presidents and governors do telephone members before a vote. The existing conversation (`talk`) is reused: it costs a schedule slot unless the member already trusts you, records a memory, and moves their view through the vote model.

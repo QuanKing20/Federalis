@@ -67,3 +67,14 @@ test("a story's long text keeps a quotation whole and gives each speaker a parag
   const g = start(2); const r = J(g, 'sxParas("It happened. Allies want to know. More follows. Adviser Ann Lee: “We are not sure. Wait a day. Then act.” Vice President Bo Cruz: “Act now. Do not wait.” The law: Tell Congress.")');
   assert.deepEqual(r.slice(2), ["Adviser Ann Lee: “We are not sure. Wait a day. Then act.”", "Vice President Bo Cruz: “Act now. Do not wait.”", "The law: Tell Congress."]);
 });
+test("the first-day page counts what the desk counts, also when the letters are empty", () => {
+  for (const off of [1, 2]) { const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:5,nm:"QA",start:"office",age:50});MN.on=0;render=function(){};for(let i=0;i<8;i++){G.en=null;tick(1)}G.off=${off};syncSeat();setExec(${off === 2 ? '"pres"' : '"gov"'},G.me);G.intro=1;G.inbox=[]`);
+    const n = g.run("officeWork().total"); assert.ok(n >= 1, String(n)); const h = g.run("firstDay()"); assert.match(h, new RegExp(`${n} matter${n === 1 ? " is" : "s are"} waiting for you`)); assert.doesNotMatch(h, /Your inbox is empty/); }
+});
+test("a race with no poll yet is never pinned on a rival from your own party", () => {
+  const g = load(); g.run(`newGame({st:"GA",pt:"R",sd:21,nm:"QA",start:"office",age:50});G.intro=0;MN.on=0;render=function(){};G.off=1;syncSeat();setExec("gov",G.me)`);
+  g.run("for(let i=0;i<7;i++){G.en=null;tick(1)}"); const f = J(g, "(f=>({p:!!f.p,on:f.on,own:f.opp&&f.opp.p}))(seasonFacts(G.camp))"); assert.equal(f.own, "R", "the test needs a primary rival"); assert.equal(f.p, false); assert.equal(f.on, "the Democratic nominee");
+});
+test("a feud between a governor's departments does not quote the President's powers", () => {
+  const t = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/presidency.js"), "utf8"); assert.match(t, /EXL\(\)==="F"\?" The Constitution lets you require/); assert.match(t, /nomination the \$\{upN\(EXL\(\)\)\} must confirm/);
+});
