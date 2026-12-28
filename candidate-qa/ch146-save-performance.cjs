@@ -126,7 +126,7 @@ async function runOnce(r, run) {
         const t0 = performance.now();
         const b = document.querySelector('#bar button[onclick="nq(1)"]');
         if (!b) throw Error("Missing Advance button");
-        b.click(); { const y = document.querySelector('#bar button[onclick="advGo()"]'); if (y) y.click(); } // open requests: the bar asks once more
+        b.click(); { const g = document.querySelector('#bar button[onclick="advGo()"]'); if (g) g.click(); }
         const sync = performance.now() - t0;
         if (cur.savePromise) await cur.savePromise;
         while (!(SB.ready && !SB.busy && !SB.pending && G && G.n.q === expect)) await new Promise(r => setTimeout(r, 1));
