@@ -335,3 +335,14 @@ test("objections and the executive's price stand alone: the Following card and t
   assert.ok(open.some(k => /^obj/.test(k)), JSON.stringify(open));
   assert.ok(!open.some(k => /^fb\d|^wh/.test(k)), JSON.stringify(open));
 });
+test("the player sees every card about their bill in the other chamber on the desk, not only in the inbox data", () => {
+  const g = setup(0);
+  g.run("fbTick()");
+  turnAgainst(g, 8);
+  g.run("tick()");
+  const desk = J(g, `officeWork().inbox.map(i=>i.sub||i.k)`);
+  assert.ok(desk.includes("fbdoom"), "the loss warning is on the desk: " + desk.join(","));
+  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);G.inbox.forEach(i=>{if(i.bill==b.id&&i.st=="open"&&i.sub!="fbdoom")i.st="done"});b.st="calendar";b.cal=0;b.sched=0;b.idle=0;b.sc={lv:0,ym:0};b.fbq3=null;G.inbox.forEach(i=>{if(i.sub=="fbdoom")i.st="done"});b.fbs=null;fbTick()})()`);
+  const d2 = J(g, `officeWork().inbox.filter(i=>i.bill==G.fbT).map(i=>i.sub||i.k)`);
+  assert.ok(d2.some(x => x == "fb" || x == "fbstall"), "the Following card is on the desk: " + d2.join(","));
+});
