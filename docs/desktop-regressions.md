@@ -6,6 +6,8 @@ Run the desktop and standalone scenarios from the repository root with Node.
 node --test "tests/desktop*.test.js" "tests/hourly*.test.js"
 ```
 
+The following additional scenarios use the desktop runtime. Browser tests require Playwright with Chromium installed. Run the browser test files listed below with node --test. The shared launcher-inventory-pin test verifies all desktop inventory entries.
+
 The desktop runtime lives in `desktop-preview`. Older tests written before the directory split use that runtime here. The classic game at the repository root has separate behavior and tests.
 
 This batch adds Senate conference tie breaks, sequential federal tax and grant estimates, permit and regulation validation, and wage agenda eligibility. It tests previously integrated behavior including the live-offer changes in #1044. A source PR in the table identifies the original scenario. Its entire branch is not imported.
@@ -114,3 +116,32 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#496](https://github.com/QuanKing20/Republic/pull/496) | Preserve paid ballot access when returning to a filed campaign | `candidate-qa/hourly-filed-ballot-return.cjs` |
 | [#583](https://github.com/QuanKing20/Republic/pull/583) | Preserve incumbent campaigns after a refused race change | `candidate-qa/hourly-rejected-race-sitout.cjs` |
 | [#628](https://github.com/QuanKing20/Republic/pull/628) | Preserve federal tax rates when delayed relief expires | `candidate-qa/hourly-federal-tax-clamp.cjs` |
+| [#642](https://github.com/QuanKing20/Republic/pull/642) | CH153: desktop playtest fixes (People at short windows, Chamber Open profile) | `tests/people-short-window.test.js` |
+| [#650](https://github.com/QuanKing20/Republic/pull/650) | CH153: explain the empty crew panel for a new citizen | `tests/crew-empty-panel.test.js` |
+| [#653](https://github.com/QuanKing20/Republic/pull/653) | CH153: return to the top when the first-day briefing is dismissed | `tests/first-day-scroll.test.js` |
+| [#657](https://github.com/QuanKing20/Republic/pull/657) | CH153: show the first choice of a waiting story on short windows | `tests/story-first-choice.test.js` |
+| [#659](https://github.com/QuanKing20/Republic/pull/659) | CH153: show Volunteers as a whole number in the header | `tests/volunteers-chip.test.js` |
+| [#663](https://github.com/QuanKing20/Republic/pull/663) | Stories: say how much money is still cut when the federal dispute ends | `candidate-qa/hourly-story-outcomes.cjs` |
+| [#667](https://github.com/QuanKing20/Republic/pull/667) | Stories: the press profile ending says what you did | `candidate-qa/hourly-press-profile.cjs` |
+| [#669](https://github.com/QuanKing20/Republic/pull/669) | Stories: an unattended court ruling grows the agency backlog | `candidate-qa/hourly-ruling-guidance.cjs` |
+| [#672](https://github.com/QuanKing20/Republic/pull/672) | CH153: approving a proposed rule now finalizes it | `tests/rule-approve.test.js` |
+| [#674](https://github.com/QuanKing20/Republic/pull/674) | Stories: the housing ending names the steps you took | `candidate-qa/hourly-housing-ending.cjs`, `candidate-qa/hourly-waiting-not-acting.cjs` |
+| [#675](https://github.com/QuanKing20/Republic/pull/675) | CH153: signature desk shows the choice and what a veto will meet | `tests/signature-desk-feedback.test.js` |
+| [#676](https://github.com/QuanKing20/Republic/pull/676) | CH153: open the budget desk from its decision | `tests/budget-desk-open.test.js` |
+| [#680](https://github.com/QuanKing20/Republic/pull/680) | Stories: a legislator can hold a hearing on a failing structure | `candidate-qa/hourly-inspection-hearing.cjs` |
+| [#681](https://github.com/QuanKing20/Republic/pull/681) | Stories: a housing hearing acts on the Housing department backlog | `candidate-qa/hourly-housing-hearing.cjs` |
+| [#682](https://github.com/QuanKing20/Republic/pull/682) | CH153: unfunded budget steps weigh on deficit-minded members (balance, easy to drop) | `tests/budget-deficit.test.js` |
+| [#683](https://github.com/QuanKing20/Republic/pull/683) | CH153: outbreak mandates now cost jobs as the text says (balance fix) | `tests/outbreak-tradeoff.test.js` |
+| [#684](https://github.com/QuanKing20/Republic/pull/684) | Name and record the independent who steps aside on a ballot petition | `tests/independent-line.test.js` |
+| [#685](https://github.com/QuanKing20/Republic/pull/685) | Stories: the energy employer ending says why it stayed or left | `candidate-qa/hourly-energy-ending.cjs` |
+| [#687](https://github.com/QuanKing20/Republic/pull/687) | Stories: the grid story names your steps; legislators can hurry permits | `candidate-qa/hourly-grid-story.cjs` |
+| [#693](https://github.com/QuanKing20/Republic/pull/693) | Stories: the plant fight ending gives the opposition level and your steps | `candidate-qa/hourly-plant-ending.cjs` |
+| [#694](https://github.com/QuanKing20/Republic/pull/694) | Stories: the corruption ending states the outcome and your steps | `candidate-qa/hourly-corruption-ending.cjs` |
+| [#696](https://github.com/QuanKing20/Republic/pull/696) | Stories: the plant-closing ending says what the company did and what you did | `candidate-qa/hourly-closing-ending.cjs` |
+| [#699](https://github.com/QuanKing20/Republic/pull/699) | Campaign tile: shorten the town hall description so it fits three lines | `tests/town-hall-tile.test.js` |
+| [#702](https://github.com/QuanKing20/Republic/pull/702) | Election night: a legislator who lost their seat is no longer told they keep it | `tests/lost-seat-text.test.js` |
+| [#706](https://github.com/QuanKing20/Republic/pull/706) | Office desk: say why a rally is unavailable and where to raise funds | `tests/rally-funds-note.test.js` |
+| [#713](https://github.com/QuanKing20/Republic/pull/713) | Stories: an ally story that ends because someone left says who left | `candidate-qa/hourly-ally-ending.cjs` |
+| [#729](https://github.com/QuanKing20/Republic/pull/729) | A first-time US House candidate with some standing is an Underdog, not a Long shot | `tests/viability-label.test.js` |
+| [#730](https://github.com/QuanKing20/Republic/pull/730) | Settle endorsements by their election result | `tests/endorse-settle.test.js` |
+| [#736](https://github.com/QuanKing20/Republic/pull/736) | Economy explanation: leave out zero terms | `tests/econ-why-zero.test.js` |
