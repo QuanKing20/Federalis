@@ -58,8 +58,8 @@ function loadText(t){const oG=G,oR=R,oIX=IX,oDR=DR,back=m=>{G=oG;R=oR;IX=oIX;DR=
  try{const x=JSON.parse(t);if(!x||typeof x!="object")throw 0;const m=migrate(x);if(m.err)return back(m.err);if(!saveCore(m.G))return back("That save is damaged; your current game is untouched.");
   G=m.G;R=m.R;IX=null;MN.on=0;dfReset();if(!G.inst)initInst();if(!G.of)initOffice();campInit();exInit();ctInit();if(!G.sx)sxInit();
   if(!saveOk(G)||!Number.isFinite(R))throw 0;relinkMe();refreshDist(1);vOf();dt();appr();openI();return true}catch(e){return back("That save could not be read; your current game is untouched.")}}
-function sv(k,q){let text;try{text=saveText()}catch(e){return sgFail(k,e,q)}
- sgSave(k,text,metaOf(),(ok,w,e,ms)=>{if(!ok)return sgFail(k,e,q);const was=SG.err;SG.err=null;SG.last={k,n:text.length,where:w,ms,q:G&&G.n?G.n.q:0};if(!q){msg="Saved to slot "+k+".";render()}else if(was)render()})}
+function sv(k,q,afterSave){let text;try{text=saveText()}catch(e){return sgFail(k,e,q)}
+ sgSave(k,text,metaOf(),(ok,w,e,ms)=>{if(!ok)return sgFail(k,e,q);const was=SG.err;SG.err=null;SG.last={k,n:text.length,where:w,ms,q:G&&G.n?G.n.q:0};if(!q){msg="Saved to slot "+k+".";render()}else if(was)render();if(afterSave)afterSave()})}
 function ld(k){sgGet(k,t=>{if(t==null)msg="That slot is empty.";else if(loadText(t))msg="Loaded slot "+k+".";render()})}
 function exportSave(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([saveText()],{type:"application/json"}));a.download=`republic-${G.home}-${dt().replace(" ","-")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)}
 function importSave(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{if(loadText(r.result))msg="Imported "+f.name+".";render()};r.readAsText(f);inp.value=""}

@@ -65,5 +65,14 @@ test("a database slot remains visible when the optional description does not fit
   g.run("sgPut('1','saved',{},ok=>globalThis.savedOK=ok)");
   await wait(100);
   assert.equal(g.run("globalThis.savedOK"), true);
-  assert.equal(g.run("sgHas('1')"), true);
+  assert.equal(g.run("sgHas('1')"), true); assert.match(g.run("slotC('1','Load slot')"), /Load slot/);
+});
+
+test("a failed save keeps the current career open on exit and replacement", () => {
+  const g = fresh();
+  g.ctx.localStorage = { getItem: () => null, setItem() { throw Error("QuotaExceededError"); } };
+  g.run("globalThis.oldGame=G;MN.ask='replace';askSave()");
+  assert.ok(g.run("G===oldGame && SG.err"));
+  g.run("mnExit()");
+  assert.ok(g.run("G===oldGame && SG.err"));
 });

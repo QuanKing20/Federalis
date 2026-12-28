@@ -168,7 +168,7 @@ function newChoiceH(){const o=lastCfg();return`<div class="mn">${skySvg(7)}<butt
  <button class="opt" onclick="startReuse()" style="align-items:center;text-align:center;padding:26px 18px">${o?lkSvg(o.app,{age:o.age,sz:76,nm:o.nm,p:o.cp||o.pa}):""}<b style="font-size:20px">Reuse ${esc(o&&o.nm||"last character")}</b><small>Everything from your last setup, ready to change.</small></button></div></div></div>`}
 // confirmation screens for anything that would replace the career in progress
 function proceed(){const a=MN.ask;if(a=="replace")wzBegin(1);else if(a=="load")mnLoad(MN.arg,1);else if(a=="imp")impDo()}
-function askSave(){const k=(["1","2","3"].find(x=>!slotMeta(x))||"3");sv(k,1);proceed()}
+function askSave(){const k=(["1","2","3"].find(x=>!slotMeta(x))||"3");const current=G,action=MN.ask,arg=MN.arg;sv(k,1,()=>{if(G===current&&MN.ask===action&&MN.arg===arg)proceed()})}
 function askCancel(){MN.v=MN.ask=="replace"?"new":MN.ask=="load"||MN.ask=="imp"?"load":"main";MN.ask=null;MN.txt=null;render()}
 function askH(){if(!G)return mainH();const m=G.me,k=(["1","2","3"].find(x=>!slotMeta(x))||"3"),over=slotMeta(k),what=MN.ask=="replace"?"Begin a new career":MN.ask=="imp"?"Import this file":"Load that save";
  return`<div class="mn">${skySvg(8)}<div class="pane" style="width:min(640px,94vw)"><h2>Replace your current career?</h2><div class="slotc" style="margin-top:14px">${portrait(m,46)}<div class="t"><b>${esc(m.nm)}</b><small class="m">${esc(OFF())} · ${sn(G.home)} · ${dt()}</small></div></div>
@@ -180,15 +180,15 @@ function wzH(){return`<div class="wz">${skySvg(9).replace('class="sky"','class="
  <div class="main" id="stp">${stepH()}</div><aside class="pv" id="pv">${pvH()}</aside><div class="nav" id="wnav">${navH()}</div></div>`}
 // ---- main menu, load, settings
 function slotMeta(k){if(!sgHas(k))return null;let m=null;try{m=JSON.parse(localStorage.getItem("rpm"+k)||"null")}catch(e){}
- if(!m){const raw=localStorage.getItem("rps"+k);if(raw==null)return{bad:1};try{const g=JSON.parse(raw).G,me=g.me||g.leg.find(x=>x.P),q=g.n.q;m={nm:me.nm,off:"State legislator",home:g.home,when:"Q"+(q%4+1)+" "+(2027+Math.floor(q/4)),p:me.p,app:me.app||null,age:me.age0!=null?me.age0+Math.floor(q/4):null,ap:null}}catch(e){return{bad:1}}}return m}
+ if(!m){const raw=localStorage.getItem("rps"+k);if(!raw)return localStorage.getItem("rpw"+k)=="db"?{unlisted:1,nm:"Saved career"}:{bad:1};try{const g=JSON.parse(raw).G,me=g.me||g.leg.find(x=>x.P),q=g.n.q;m={nm:me.nm,off:"State legislator",home:g.home,when:"Q"+(q%4+1)+" "+(2027+Math.floor(q/4)),p:me.p,app:me.app||null,age:me.age0!=null?me.age0+Math.floor(q/4):null,ap:null}}catch(e){return{bad:1}}}return m}
 function metaOf(){const m=G.me;return{nm:m.nm,off:OFF(),home:G.home,when:dt(),p:m.p,app:m.app||null,age:ageFor(m),ap:appr(),ts:Date.now()}}
 function metaPort(m,sz){const pi=m.app&&pfImg({id:0,P:1,app:m.app,agx:m.age||45,p:m.p,nm:m.nm},sz,"");if(pi)return pi;return lkSvg(m.app||lkRand(3,2),{age:m.age||45,sz,p:m.p,nm:m.nm})}
-function slotC(k,btn){const m=slotMeta(k),lab=k=="A"?"Autosave":"Slot "+k;if(!m)return`<div class="slotc" style="opacity:.55"><div class="t"><b>${lab}</b><small class="m">Empty</small></div></div>`;if(m.bad)return`<div class="slotc"><div class="t"><b>${lab}</b><small class="m">This save could not be read.</small></div></div>`;
+function slotC(k,btn){const m=slotMeta(k),lab=k=="A"?"Autosave":"Slot "+k;if(!m)return`<div class="slotc" style="opacity:.55"><div class="t"><b>${lab}</b><small class="m">Empty</small></div>${btn||""}</div>`;if(m.unlisted)return`<div class="slotc"><div class="t"><b>${lab}</b><small class="m">Saved career · description unavailable</small></div>${btn||""}</div>`;if(m.bad)return`<div class="slotc"><div class="t"><b>${lab}</b><small class="m">This save could not be read.</small></div></div>`;
  return`<div class="slotc">${metaPort(m,46)}<div class="t"><b>${esc(m.nm)}</b><small class="m">${esc(m.off||"")} · ${sn(m.home)} · ${esc(m.when||"")}${m.ap!=null?" · "+m.ap+"% approval":""}</small><small class="m" style="display:block">${lab}${m.ts?" · saved "+new Date(m.ts).toLocaleDateString():""}</small></div>${btn}</div>`}
 const mnGo=v=>{MN.on=1;MN.v=v;render()};
 function mnClose(){if(G){MN.on=0}else MN.v="main";render()}
 function mnLoad(k,ok){if(G&&ok!==1){MN.v="ask";MN.ask="load";MN.arg=k;render();return}sgGet(k,t=>{if(t==null){msg="That slot is empty.";render();return}if(loadText(t)){MN.on=0;tab="Office";PRO=null;msg="Loaded "+(k=="A"?"autosave":"slot "+k)+"."}render()})}
-function mnExit(){if(G){sv("A",1);G=null}MN.on=1;MN.v="bye";render()}
+function mnExit(){const current=G;function finish(){if(G!==current)return;G=null;MN.on=1;MN.v="bye";render()}if(G)sv("A",1,finish);else finish()}
 function bestSlot(){let b=null;for(const k of["A","1","2","3"]){const m=slotMeta(k);if(m&&!m.bad&&(!b||(m.ts||0)>(b[1].ts||0)))b=[k,m]}return b}
 const mbtn=(ico,t,sub,on,cls)=>`<button class="${cls||"s"}" onclick="${on}">${ic(ico,22)}<span>${t}${sub?`<small>${sub}</small>`:""}</span></button>`;
 function mainH(){const b=bestSlot();
