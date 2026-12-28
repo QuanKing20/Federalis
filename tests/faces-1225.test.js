@@ -13,7 +13,7 @@ test("one person, one face: the shared face is the portrait itself, the same on 
   const run = game(5, 6);
   const same = run(`(()=>{const m=members(pch()).find(x=>!x.P);return [cpFace(m,40).includes(portrait(m,40)),portrait(m,40)===portrait(m,40),cpFace(m,40,"g")!==cpFace(m,40,"b"),cpFace(m,40).includes('data-pid="'+m.id+'"')]})()`);
   assert.deepEqual(JSON.parse(JSON.stringify(same)), [true, true, true, true]);
-  const exec = run("cpExecH()"), head = run("(()=>{const l=exLv()||'S';const a=ags(l).find(x=>headOf(x));const h=headOf(a);return [h.id,portrait(h,40)]})()");
+  const exec = run("cpExecH()"), head = run("(()=>{const l=exLv()||'S';const a=ags(l).find(x=>headOf(x));const h=headOf(a);return [h.id,portrait(h,76)]})()");
   assert.ok(exec.includes(`data-pid="${head[0]}"`) && exec.includes(head[1]), "the department head on the Executive board is the same face as everywhere else");
 });
 test("the people shown as could-go-either-way are the closest to the line, never the player, and the chair is the real chair", () => {

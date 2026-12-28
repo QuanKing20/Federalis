@@ -1,0 +1,178 @@
+"use strict";
+// People: the header summary and the results line count the same colleagues and leave out the player.
+// Nation: the map is the hero (large, above the fold, left of the scorecards). Stories: the lead story's painting is the page.
+// Press: the banner is a thin strip so the front page starts at the top.
+const nodeTest = require("node:test"), assert = require("node:assert/strict");
+const path = require("path"), { pathToFileURL } = require("url");
+let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
+const SKIP = chromium ? false : "playwright is not installed";
+const test = (n, f) => nodeTest(n, { skip: SKIP, timeout: 240000 }, f);
+async function open(browser) {
+  const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href); await p.waitForTimeout(600);
+  await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; });
+  return p;
+}
+test("People: header count and results count agree and exclude the player", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { tab = "People"; render(); }); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => {
+      const head = document.querySelector(".people-head-sum h3"), line = document.body.innerText.match(/of (\d+) matching colleagues/);
+      const ch = PCH, seats = members(ch).filter(m => !m.P).length, all = members(ch).length;
+      return { head: head && head.textContent, line: line && +line[1], seats, all };
+    });
+    assert.ok(r.head, "header summary exists");
+    assert.equal(r.head.trim(), r.seats + " colleagues", "header counts colleagues without the player");
+    assert.equal(r.line, r.seats, "results line agrees with the header");
+    assert.equal(r.all, r.seats + 1, "the player is in the chamber list, so the exclusion is real");
+  } finally { await browser.close(); }
+});
+test("Nation: map hero above the fold beside the scorecards; Press banner is a thin strip; Stories uses the lead painting", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { tab = "State"; render(); }); await p.waitForTimeout(500);
+    const n = await p.evaluate(() => { const m = [...document.querySelectorAll(".nation-atlas svg")].map(e => e.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0], s = document.querySelector(".cp-nation").getBoundingClientRect(); return { mw: m.width, mh: m.height, mTop: m.top, mBottom: m.bottom, sLeft: s.left, mRight: m.right }; });
+    assert.ok(n.mw >= 600 && n.mh >= 380, "map is large: " + n.mw + "x" + n.mh);
+    assert.ok(n.mBottom <= 840, "map fits above the fold, bottom " + n.mBottom);
+    assert.ok(n.sLeft >= n.mRight - 2, "scorecards sit beside the map");
+    await p.evaluate(() => { tab = "News"; render(); }); await p.waitForTimeout(500);
+    const pr = await p.evaluate(() => ({ h: document.querySelector("main.view > header.scene").getBoundingClientRect().height, paper: document.querySelector("section.mp-A").getBoundingClientRect().top }));
+    assert.ok(pr.h <= 60, "Press banner is thin: " + pr.h);
+    assert.ok(pr.paper <= 170, "front page starts near the top: " + pr.paper);
+    await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(500);
+    const st = await p.evaluate(() => { const v = document.querySelector("main.view"); return { bg: v.style.getPropertyValue("--office-bg"), art: !!document.querySelector(".story-columns article.case .case-art img") }; });
+    assert.ok(/assets\/scenes\//.test(st.bg), "page background is a scene painting: " + st.bg);
+    assert.ok(st.bg, "Stories has a painting as its page background");
+  } finally { await browser.close(); }
+});
+test("Report screens: painted page, short title strip, and the bench portraits are the Courts hero", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    const bad = [];
+    for (const t of ["Courts", "Justice", "Economy", "Energy", "History"]) {
+      await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(400);
+      const r = await p.evaluate(() => ({ bg: document.querySelector("main.view").style.getPropertyValue("--office-bg"), h: document.querySelector("header.economic-mast").getBoundingClientRect().height }));
+      if (!/assets\/scenes\//.test(r.bg) || r.h > 140) bad.push(t + ":" + JSON.stringify(r));
+    }
+    assert.deepEqual(bad, [], "report screens differ: " + bad.join("; "));
+    await p.evaluate(() => { tab = "Courts"; render(); }); await p.waitForTimeout(400);
+    const f = await p.evaluate(() => [...document.querySelectorAll(".cp-bench-faces .cp-bf")].map(e => Math.round(e.querySelector("img,svg").getBoundingClientRect().width)));
+    assert.ok(f.length >= 5, "bench faces shown, got " + f.length);
+    assert.ok(Math.min(...f) >= 80, "bench portraits are large: " + f.join(","));
+  } finally { await browser.close(); }
+});
+test("Executive: the governor has a large portrait, zero counters fold to one line, all departments sit above the fold", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { tab = "Executive"; render(); }); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => { const f = document.querySelector(".xhero .xhero-face"), q = document.querySelector(".cir-exec-record"), ag = [...document.querySelectorAll(".cp-exec .cp-ag")]; return { fw: f && f.getBoundingClientRect().width, quiet: q && q.classList.contains("cir-exec-quiet"), qh: q && q.getBoundingClientRect().height, n: ag.length, bottom: Math.max(...ag.map(e => e.getBoundingClientRect().bottom)) }; });
+    assert.ok(r.fw >= 140, "governor portrait is large: " + r.fw);
+    assert.ok(r.quiet && r.qh <= 50, "all-zero record is one line: " + r.qh);
+    assert.equal(r.n, 7);
+    assert.ok(r.bottom <= 850, "all seven departments are above the fold: " + r.bottom);
+  } finally { await browser.close(); }
+});
+test("Justice: five large stages and a weakest-link callout in words", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { tab = "Justice"; render(); }); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => ({ n: document.querySelectorAll(".cpj-s").length, fs: parseFloat(getComputedStyle(document.querySelector(".cpj-s b")).fontSize), call: (document.querySelector(".cpj-weak") || {}).textContent || "", top: document.querySelector(".cpj-row").getBoundingClientRect().bottom }));
+    assert.equal(r.n, 5);
+    assert.ok(r.fs >= 40, "stage value is large: " + r.fs);
+    assert.ok(/Weakest link: |No stage is under strain/.test(r.call), "callout names the weakest link: " + r.call);
+    assert.ok(r.top <= 760, "the flow is above the fold: " + r.top);
+  } finally { await browser.close(); }
+});
+test("Economy: a verdict, four measures that switch one large chart, a large map", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "Economy"; render(); }); await p.waitForTimeout(500);
+    const a = await p.evaluate(() => ({ verdict: document.querySelector("#cp-econ-t").textContent, tiles: document.querySelectorAll(".cp-econ button.cp-tile").length, label: document.querySelector(".cp-bigchart").getAttribute("aria-label"), cw: document.querySelector(".cp-bigchart").getBoundingClientRect().width, mw: [...document.querySelectorAll(".cp-econ-map svg")].map(e => e.getBoundingClientRect().width).sort((x, y) => y - x)[0] }));
+    assert.ok(a.verdict.length > 4, "verdict is a phrase: " + a.verdict);
+    assert.equal(a.tiles, 4);
+    assert.ok(a.cw >= 500 && a.mw >= 400, "chart and map are large: " + a.cw + " / " + a.mw);
+    await p.click(".cp-econ button.cp-tile:nth-child(3)");
+    const b = await p.evaluate(() => ({ label: document.querySelector(".cp-bigchart").getAttribute("aria-label"), on: document.querySelectorAll(".cp-econ button.cp-tile.on").length }));
+    assert.notEqual(b.label, a.label, "choosing a measure changes the chart");
+    assert.match(b.label, /^Unemployment/);
+    assert.equal(b.on, 1);
+  } finally { await browser.close(); }
+});
+test("Economy verdict: sign of growth, the Fed's 2 percent goal, own-history unemployment; labelled national", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    const r = await p.evaluate(() => {
+      const row = (g, i, u) => [0, 0, g, i, u], H = [row(1, 2, 5), row(1, 2, 4), row(1, 2, 6)];
+      return { a: cpEconVerdict([row(1, 2, 5), row(-0.4, 3.1, 4)]), b: cpEconVerdict([row(1, 2, 5), row(0.2, 2.0, 4.5)]), c: cpEconVerdict(H), d: cpEconVerdict([row(1, 2, 5), row(2, 1.5, 4)]) };
+    });
+    assert.match(r.a[0], /^Shrinking, inflation above the Fed's 2% goal$/);
+    assert.match(r.b[0], /^Growing, inflation at or under the Fed's 2% goal$/);
+    assert.match(r.c[1], /unemployment is the highest in 3 quarters/);
+    assert.match(r.d[1], /unemployment is the lowest in 2 quarters/);
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "Economy"; render(); }); await p.waitForTimeout(500);
+    assert.match(await p.evaluate(() => document.querySelector(".cp-econ .cp-kick").textContent), /U\.S\. economy/);
+  } finally { await browser.close(); }
+});
+test("Energy: a big power mix, one spare-capacity gauge with a verdict in words, a large price map", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "Energy"; render(); }); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => { const cap = document.querySelector(".cpe-cap"), g = document.querySelectorAll(".cpe-gauge"), v = document.querySelector("p.cpe-verdict"), m = [...document.querySelectorAll(".cp-energy figure.cp-valmap svg")].map(e => e.getBoundingClientRect().width).sort((a, b) => b - a)[0]; return { ch: cap && cap.getBoundingClientRect().height, cw: cap && cap.getBoundingClientRect().width, gauges: g.length, v: v && v.textContent, mw: m }; });
+    assert.ok(r.ch >= 60 && r.cw >= 500, "power mix is large: " + r.cw + "x" + r.ch);
+    assert.equal(r.gauges, 1);
+    assert.match(r.v || "", /\d+% spare\. That is (under|above|inside) the 15 to 20 percent planners want\./);
+    assert.ok(r.mw >= 380, "price map is large: " + r.mw);
+  } finally { await browser.close(); }
+});
+test("History: the approval in the headline is the live figure on the top bar; milestones carry an aged portrait and the quarter", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { for (let i = 0; i < 8; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "History"; render(); }); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => ({ head: document.querySelector("#cp-rec-t").textContent, bar: document.body.innerText.match(/Job approval\s*\n?\s*(\d+)%/), mk: [...document.querySelectorAll(".cpr-mk")].map(e => ({ face: !!e.querySelector(".cpr-face svg,.cpr-face img"), q: /Q\d \d{4}/.test(e.textContent), age: /age \d+/.test(e.textContent) })), pts: document.querySelectorAll("i.cpr-pt").length }));
+    assert.ok(r.bar, "top bar shows approval");
+    assert.match(r.head, new RegExp("Job approval is " + r.bar[1] + "% now"));
+    assert.ok(r.mk.length >= 1, "at least one milestone in the window");
+    assert.ok(r.mk.every(m => m.face && m.q && m.age), "each milestone has a face, a quarter and an age: " + JSON.stringify(r.mk));
+    assert.equal(r.pts, r.mk.length);
+  } finally { await browser.close(); }
+});
+
+
+test("Energy gauge colour and verdict wording use the same rounded number", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { for (let i = 0; i < 6; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); });
+    const out = [];
+    for (const rm of [.146, .1449, .0749, .0751, .15, .2]) {
+      const r = await p.evaluate(rm => { G.S[G.home].en.rm = rm; tab = "Energy"; render(); const g = document.querySelector(".cpe-mark"), v = document.querySelector(".cpe-verdict"); return { cls: g && g.className, txt: v && v.textContent, shown: Math.round(rm * 100) }; }, rm);
+      out.push(r);
+      const thin = /cpe-thin/.test(r.cls), bad = /cpe-bad/.test(r.cls);
+      assert.equal(bad, r.shown < 8, JSON.stringify(r)); assert.equal(thin, r.shown >= 8 && r.shown < 15, JSON.stringify(r));
+      assert.equal(/under the 15/.test(r.txt), r.shown < 15, JSON.stringify(r));
+    }
+  } finally { await browser.close(); }
+});
+
+test("Office: approval is a number, ties carry a face, career strip and rail share the page edges", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "Office"; render(); }); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => { const q = s => document.querySelector(s), b = e => e && e.getBoundingClientRect(); const figs = [...document.querySelectorAll(".office-head-figs .ohf")].map(e => e.textContent); return { figs, steady: /Steady/.test(document.querySelector(".office-head-figs").textContent), faces: document.querySelectorAll(".ohf-person .ohf-face .pt, .ohf-person .ohf-face svg, .ohf-person .ohf-face img").length, persons: document.querySelectorAll(".ohf-person").length, cl: b(q(".cp-career")).left, cr: b(q(".cp-career")).right, dl: b(q(".office-deskcol")) && b(q(".office-deskcol")).left, rr: b(q("aside.office-rail")) && b(q("aside.office-rail")).right }; });
+    assert.equal(r.steady, false, "no bare 'Steady' word");
+    assert.equal(r.faces, r.persons, "every tie has a face " + JSON.stringify(r));
+    assert.ok(r.dl !== null && r.rr !== null, "desk and rail exist " + JSON.stringify(r));
+    assert.ok(Math.abs(r.cl - r.dl) <= 3, "left edges " + JSON.stringify(r)); assert.ok(Math.abs(r.cr - r.rr) <= 3, "right edges " + JSON.stringify(r));
+  } finally { await browser.close(); }
+});

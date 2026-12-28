@@ -145,7 +145,7 @@ function elHeadB(C, poll) {
 }
 function elHeadC(C, poll) {
   const me = G.me, nx = NEXTY(), st = elStatus(C, nx), live = elLive(C), payroll = C && !C.dead ? hqPayroll(C) : 0;
-  return `<header class="el-head el-head-c">${scenePaintH("campaign-hq","scene-paint el-head-art")}<div class="el-c-headline"><div><div class="el-overline">Campaign operations · ${nx} cycle · ${esc(sn(G.home))}</div><h1>${live ? esc(elOfficeName(C.k)) : `The ${nx} election`}</h1><p class="el-sub">${esc(me.nm)} · ${live ? elPartyName() : esc(OFF())}</p></div><span class="el-status-pill ${st.tone === "ok" ? "is-live" : ""}"><i aria-hidden="true"></i>${esc(st.label)}</span></div><dl class="el-c-metrics"><div><dt>Cycle</dt><dd>${nx}</dd></div><div><dt>Filing</dt><dd>${filingOpen() ? "Open" : "Closed"}</dd></div><div><dt>Schedule</dt><dd>${G.cap}/${slotMax()}</dd></div><div><dt>Campaign funds</dt><dd>${elMoney(G.cash)}</dd></div><div><dt>Quarterly payroll</dt><dd>${live || payroll ? elMoney(payroll) : "—"}</dd></div><div><dt>${C && C.ph === "prim" && C.ind !== me ? "Polling if nominated" : "Polling"}</dt><dd>${poll ? (C.k === "pres" ? `${poll.gp.ev} EV` : f1(poll.sh) + "%") : "—"}</dd></div></dl></header>`;
+  return `<header class="el-head el-head-c">${scenePaintH("campaign-hq","scene-paint el-head-art")}<button type="button" class="el-head-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me,150,"priority")}</button><div class="el-c-headline"><div><div class="el-overline">Campaign operations · ${nx} cycle · ${esc(sn(G.home))}</div><h1>${live ? esc(elOfficeName(C.k)) : `The ${nx} election`}</h1><p class="el-sub">${esc(me.nm)} · ${live ? elPartyName() : esc(OFF())}</p></div><span class="el-status-pill ${st.tone === "ok" ? "is-live" : ""}"><i aria-hidden="true"></i>${esc(st.label)}</span></div><dl class="el-c-metrics"><div><dt>Cycle</dt><dd>${nx}</dd></div><div><dt>Filing</dt><dd>${filingOpen() ? "Open" : "Closed"}</dd></div><div><dt>Schedule</dt><dd>${G.cap}/${slotMax()}</dd></div><div><dt>Campaign funds</dt><dd>${elMoney(G.cash)}</dd></div><div><dt>Quarterly payroll</dt><dd>${live || payroll ? elMoney(payroll) : "—"}</dd></div><div><dt>${C && C.ph === "prim" && C.ind !== me ? "Polling if nominated" : "Polling"}</dt><dd>${poll ? (C.k === "pres" ? `${poll.gp.ev} EV` : f1(poll.sh) + "%") : "—"}</dd></div></dl></header>`;
 }
 function elNavH(v, live) {
   const links = [];
@@ -497,13 +497,13 @@ function cpEnergyH() {
   const tot = have.reduce((a, x) => a + x[1], 0) + Object.values(add).reduce((a, b) => a + b, 0) || 1;
   const seg = have.map(([k, v]) => `<i style="flex:${v};background:${ENC[k]}" data-t="${esc(ENN[k] + ": " + f1(v) + " GW")}"></i>`).join("") + Object.entries(add).map(([k, v]) => `<i class="cpe-new" style="flex:${v};--c:${ENC[k]}" data-t="${esc("Coming: " + ENN[k] + " " + f1(v) + " GW")}"></i>`).join("");
   const leg = have.map(([k, v]) => `<span><i style="background:${ENC[k]}"></i>${esc(ENN[k])} ${f1(v)} GW</span>`).join("") + (pj.length ? `<span><i class="cpe-new" style="--c:#aaa"></i>hatched = coming</span>` : "");
-  const rm = Math.round(E.rm * 100), pos = Math.max(0, Math.min(100, E.rm / .3 * 100)), tone = E.rm < .08 ? "bad" : E.rm < .15 ? "thin" : "ok";
+  const rm = Math.round(E.rm * 100), pos = Math.max(0, Math.min(100, E.rm / .3 * 100)), tone = rm < 8 ? "bad" : rm < 15 ? "thin" : "ok";
   const gauge = `<div class="cpe-gauge" role="img" aria-label="Spare capacity ${rm} percent of the summer peak; planners want 15 to 20 percent"><div class="cpe-band" style="left:50%;width:16.7%"></div><div class="cpe-mark cpe-${tone}" style="left:${pos}%"><b>${rm}%</b></div></div><div class="cpe-ticks"><span>0</span><span>15–20% wanted</span><span>30%</span></div>`;
   const mx = Math.max(4, ...pj.map(j => (j.st == "permit" ? j.tp + (j.tb || 0) : j.tb) / 4));
   const rows = pj.slice(0, 6).map(j => { const q = (j.st == "permit" ? j.tp + (j.tb || 0) : j.tb), y = Math.max(.5, Math.round(q / 4 * 10) / 10), pp = j.st == "permit" ? Math.round(j.tp / Math.max(1, q) * 100) : 0;
     return `<li><span class="cpe-nm"><i style="background:${ENC[j.src]}"></i>${esc(j.nm)}</span><span class="cpe-track"><b style="width:${Math.round(y / mx * 100)}%"><u style="width:${pp}%"></u></b></span><span class="cpe-y">${nn(y,"year")}</span><small>${f1(j.gw)} GW · ${j.st == "permit" ? (j.lit > 0 ? "in court" : "permitting") : "building"}</small></li>`; }).join("");
   return `<section class="cp cp-energy" aria-label="The grid at a glance"><div><h3>Capacity by source · ${f1(tot)} GW with what is coming</h3><div class="cpe-cap" role="img" aria-label="${esc(have.map(([k, v]) => ENN[k] + " " + f1(v) + " GW").join(", "))}">${seg}</div><div class="cpe-leg">${leg}</div></div>
-  <div><h3>Spare capacity at the summer peak</h3>${gauge}</div>
+  <div class="cpe-gaugebox"><h3>Spare capacity at the summer peak</h3>${gauge}<p class="cpe-verdict"><b>${rm}% spare.</b> ${rm < 15 ? "That is under the 15 to 20 percent planners want." : rm > 20 ? "That is above the 15 to 20 percent planners want." : "That is inside the 15 to 20 percent planners want."}</p></div>
   ${cpValMapH(k => G.S[k].en && G.S[k].en.p, v => f1(v) + "¢", "Retail electricity price by state", "Retail electricity price per kWh.")}
   <div class="cpe-pipe"><h3>${pj.length ? "When new plants come online" : "No plant is being permitted or built"}</h3>${pj.length ? `<ul>${rows}</ul><p class="cpe-note">Gold is time in permitting; blue is construction.</p>` : ""}</div></section>`;
 }
@@ -534,15 +534,43 @@ function cpSpark(vals, w, h) {
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="3" fill="currentColor"/></svg>`;
 }
 // Economy: four vital signs from the model's own quarterly history, each with its direction since last quarter.
+let ECI = 0;
+const ECT = [["Real growth", 2, 1], ["Inflation", 3, 0], ["Unemployment", 4, -1], ["Federal policy rate", 5, 0]];
+// One large chart of the chosen measure over the stored quarters. Pure: it reads G.n.hist and draws, nothing else.
+function cpEconChartH(i) {
+  const H = (G.n.hist || []).slice(-12), T = ECT[i] || ECT[0]; if (H.length < 2) return "";
+  const v = H.map(r => r[T[1]]), lo = Math.min(...v), hi = Math.max(...v), sp = hi - lo || 1, W = 680, Hh = 250, L = 52, R = 24, Tp = 20, Bt = 34;
+  const X = k => L + k / (v.length - 1) * (W - L - R), Y = x => Tp + (1 - (x - lo) / sp) * (Hh - Tp - Bt);
+  const pts = v.map((x, k) => `${X(k).toFixed(1)},${Y(x).toFixed(1)}`).join(" "), mid = (lo + hi) / 2;
+  const grid = [hi, mid, lo].map(g => `<line x1="${L}" x2="${W - R}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="#ffffff30" stroke-dasharray="4 5"/><text x="${L - 8}" y="${(Y(g) + 4).toFixed(1)}" text-anchor="end" fill="#e6edf3" font-size="13">${f1(g)}%</text>`).join("");
+  const xs = [0, Math.floor((v.length - 1) / 2), v.length - 1].map(k => `<text x="${X(k).toFixed(1)}" y="${Hh - 10}" text-anchor="${k == 0 ? "start" : k == v.length - 1 ? "end" : "middle"}" fill="#e6edf3" font-size="13">${esc(qlab(H[k][0]))}</text>`).join("");
+  const last = v.length - 1;
+  return `<svg class="cp-bigchart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(T[0])} over the last ${v.length} quarters, now ${f1(v[last])} percent">${grid}${xs}<polygon points="${L},${Hh - Bt} ${pts} ${X(last).toFixed(1)},${Hh - Bt}" fill="#d9b25f" opacity=".16"/><polyline points="${pts}" fill="none" stroke="#f0d28a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last).toFixed(1)}" cy="${Y(v[last]).toFixed(1)}" r="6" fill="#f0d28a"/><text x="${(X(last) - 10).toFixed(1)}" y="${(Y(v[last]) - 12).toFixed(1)}" text-anchor="end" fill="#fff" font-size="16" font-weight="700">${f1(v[last])}%</text></svg>`;
+}
+function cpEconSet(i) {
+  ECI = i; const c = document.getElementById("cp-econ-chart"); if (c) c.innerHTML = cpEconChartH(i);
+  document.querySelectorAll(".cp-econ .cp-tile").forEach((b, k) => { b.setAttribute("aria-pressed", k == i ? "true" : "false"); b.classList.toggle("on", k == i); });
+}
+// The verdict is arithmetic on the national figures, not a rating: growth is "Growing" or "Shrinking" by its sign, inflation is set against
+// the Federal Reserve's stated 2 percent longer-run goal (federalreserve.gov/faqs/economy_14400.htm, read 2026-12-28), and unemployment
+// against the game's own recent quarters. No other real-world threshold is used. See docs/research/economy-verdict.md.
+function cpEconVerdict(H) {
+  const r = H[H.length - 1], g = r[2], inf = r[3], u = r[4], us = H.map(x => x[4]);
+  const gw = Math.round(g * 10) / 10 < 0 ? "Shrinking" : "Growing", iw = Math.round(inf * 10) / 10 > 2 ? "inflation above the Fed's 2% goal" : "inflation at or under the Fed's 2% goal";
+  const uw = u >= Math.max(...us) - 1e-9 ? `unemployment is the highest in ${us.length} quarters` : u <= Math.min(...us) + 1e-9 ? `unemployment is the lowest in ${us.length} quarters` : "";
+  return [`${gw}, ${iw}`, `Real growth ${f1(g)}%, inflation ${f1(inf)}%, unemployment ${f1(u)}%${uw ? "; " + uw : ""}. National figures.`];
+}
+// Economy: the verdict, four measures to switch between, one large chart, and the state map, from the model's own quarterly history.
 function cpEconH() {
   const H = (G.n.hist || []).slice(-12); if (H.length < 2) return "";
-  const T = [["Real growth", 2, 1, "A quarter earlier"], ["Inflation", 3, 0, ""], ["Unemployment", 4, -1, ""], ["Federal policy rate", 5, 0, ""]];
-  const tiles = T.map(([l, i, good]) => {
+  if (ECI < 0 || ECI >= ECT.length) ECI = 0;
+  const tiles = ECT.map(([l, i, good], k) => {
     const v = H.map(r => r[i]), now = v[v.length - 1], d = now - v[v.length - 2];
     const dir = Math.abs(d) < 0.05 ? "flat" : d > 0 ? "up" : "down", tone = !good || dir == "flat" ? "n" : (d * good > 0 ? "g" : "b");
-    return `<div class="cp-tile cp-t-${tone}" role="listitem"><span class="cp-tl-l">${l}</span><b>${f1(now)}%</b><span class="cp-tl-d">${dir == "flat" ? "Unchanged" : (dir == "up" ? "Up " : "Down ") + f1(Math.abs(d)) + " points"} since last quarter</span>${cpSpark(v, 150, 36)}</div>`;
+    return `<button type="button" class="cp-tile cp-t-${tone}${k == ECI ? " on" : ""}" aria-pressed="${k == ECI}" onclick="cpEconSet(${k})"><span class="cp-tl-l">${l}</span><b>${f1(now)}%</b><span class="cp-tl-d">${dir == "flat" ? "Unchanged" : (dir == "up" ? "Up " : "Down ") + f1(Math.abs(d)) + " points"} since last quarter</span></button>`;
   }).join("");
-  return `<section class="cp cp-econ" aria-labelledby="cp-econ-t"><header><span class="cp-kick">Vital signs</span><h2 id="cp-econ-t">Where the economy stands</h2></header><div class="cp-tiles" role="list">${tiles}</div>${cpValMapH(k => G.S[k].u, v => f1(v) + "%", "Unemployment by state", "Unemployment rate by state.")}<small class="cp-foot">Latest ${H.length} quarters. Amber marks a change people would not want.</small></section>`;
+  const vd = cpEconVerdict(H);
+  return `<section class="cp cp-econ" aria-labelledby="cp-econ-t"><header><span class="cp-kick">The U.S. economy now</span><h2 id="cp-econ-t">${esc(vd[0])}</h2><p class="cp-verdict-sub">${esc(vd[1])}</p></header><div class="cp-econ-main"><div class="cp-tiles" role="group" aria-label="Choose a measure">${tiles}</div><div id="cp-econ-chart" class="cp-econ-chart">${cpEconChartH(ECI)}</div><small class="cp-foot">Latest ${H.length} quarters. Choose a measure to chart it.</small></div><div class="cp-econ-map">${cpValMapH(k => G.S[k].u, v => f1(v) + "%", "Unemployment by state", "Unemployment rate by state.")}</div></section>`;
 }
 // Executive: every department on one board: its head, and how well it is performing.
 function cpExecH() {
@@ -550,7 +578,7 @@ function cpExecH() {
   const avg = Math.round(L.reduce((s, a) => s + (a.perf || 0), 0) / L.length);
   const cells = L.map(a => {
     const h = headOf(a), p = Math.round(a.perf || 0), tone = p < 40 ? "b" : p < 60 ? "w" : "g", nm = agNm(l, a.id).replace("State Department of ", "").replace("Department of ", "");
-    return `<div class="cp-ag" role="listitem"><span class="cp-ag-f">${h ? cpFace(h, 40, tone) : `<i class="cp-vac" title="No confirmed head">?</i>`}</span><span class="cp-ag-t"><b>${esc(nm)}</b><small>${h ? esc(h.nm) : "Acting head only"}</small></span><span class="cp-ag-bar cp-t-${tone}" role="img" aria-label="Performance ${p} of 100"><i style="width:${p}%"></i></span><span class="cp-ag-n">${p}</span></div>`;
+    return `<div class="cp-ag" role="listitem"><span class="cp-ag-f">${h ? cpFace(h, 76, tone) : `<i class="cp-vac" title="No confirmed head">?</i>`}</span><span class="cp-ag-t"><b>${esc(nm)}</b><small>${h ? esc(h.nm) : "Acting head only"}</small></span><span class="cp-ag-bar cp-t-${tone}" role="img" aria-label="Performance ${p} of 100"><i style="width:${p}%"></i></span><span class="cp-ag-n">${p}</span></div>`;
   }).join("");
   return `<section class="cp cp-exec" aria-labelledby="cp-exec-t"><header class="cp-road-h"><div><span class="cp-kick">The administration</span><h2 id="cp-exec-t">How the departments are performing: ${avg} of 100 on average</h2></div>${l === "S" ? cpMapH([], { zoom: true, label: "The state you govern", cap: sn(G.home) }) : cpMapH("all", { label: "The nation you govern", cap: "The whole Union" })}</header><div class="cp-ags" role="list">${cells}</div></section>`;
 }
@@ -559,7 +587,7 @@ function cpExecH() {
 function cpBenchFaces(lv) {
   const B = (G.ct.sc[lv] || []).map(i => i ? who(i) : null); if (!B.length) return "";
   const tone = j => { const b = phBand(j.ph); return b == "lib" ? "d" : b == "con" ? "r" : "w"; };
-  return `<div class="cp-bench-faces" role="list" aria-label="The bench, seat by seat">${B.map(j => `<div class="cp-bf" role="listitem">${j ? cpFace(j, 46, tone(j), j.nm) : cpFace(null, 46)}<small>${j ? esc(String(j.nm).split(" ").pop()) : "Vacant"}</small></div>`).join("")}</div>`;
+  return `<div class="cp-bench-faces" role="list" aria-label="The bench, seat by seat">${B.map(j => `<div class="cp-bf" role="listitem">${j ? cpFace(j, 124, tone(j), j.nm) : cpFace(null, 124)}<small>${j ? esc(String(j.nm).split(" ").pop()) : "Vacant"}</small>${j ? `<em class="cp-lean">${tone(j) == "d" ? "Liberal" : tone(j) == "r" ? "Conservative" : "Moderate"}</em>` : ""}</div>`).join("")}</div>`;
 }
 function cpCourtsH() {
   if (!G.ct) return ""; const lv = (typeof CTV !== "undefined" && CTV) || (G.off == 0 || G.off == 1 ? "S" : "F"), cs = (G.ct.cs || []).filter(c => c.lv == lv);
@@ -585,16 +613,26 @@ function cpCircleH() {
   return `<section class="cp cp-circle" aria-labelledby="cp-circle-t"><header><span class="cp-kick">Your circle</span><h2 id="cp-circle-t">${close.length} close ties and ${strained.length} strained. The warmer the tie, the nearer to you.</h2></header><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Relationship map"><ellipse cx="${cx}" cy="${cy}" rx="340" ry="138" class="cp-ring"/><ellipse cx="${cx}" cy="${cy}" rx="250" ry="102" class="cp-ring"/><ellipse cx="${cx}" cy="${cy}" rx="140" ry="58" class="cp-ring"/>${dots}<circle cx="${cx}" cy="${cy}" r="14" class="cp-me"/><text x="${cx}" y="${cy + 32}" text-anchor="middle" class="cp-me-t">You</text></svg><small class="cp-foot">The ${pick.length} people who stand out among legislators: the closest and the most strained. Select a name to open their profile. Teal is close; red is strained.</small></section>`;
 }
 // History: how you have been rated, with your milestones planted on the line.
+// History: the career as a timeline. The approval line runs through the stored quarters; each milestone the game recorded stands on it
+// with your portrait at the age you were then (the same face, aged by the look system). Pure reading of G.apH, G.ms and the player's look.
 function cpRecordH() {
   const A = (G.apH || []).slice(-28); if (A.length < 3) return "";
-  const W = 760, H = 190, L = 34, R = 12, T = 14, B = 26, q0 = G.n.q - (A.length - 1), X = i => L + i / (A.length - 1) * (W - L - R), LO = Math.max(0, Math.floor((Math.min(...A) - 5) / 5) * 5), HI = Math.min(100, Math.max(LO + 20, Math.ceil((Math.max(...A) + 5) / 5) * 5)), Y = v => T + (1 - (v - LO) / (HI - LO)) * (H - T - B);
+  const n = A.length, q0 = G.n.q - (n - 1), LO = Math.max(0, Math.floor((Math.min(...A) - 5) / 5) * 5), HI = Math.min(100, Math.max(LO + 20, Math.ceil((Math.max(...A) + 5) / 5) * 5));
+  const live = typeof appr == "function" && typeof pwJob == "function" && pwJob() ? Math.round(appr()) : Math.round(A[n - 1]), lo = Math.min(...A), hi = Math.max(...A);
   const qOf = s => { const m = /^Q(\d) (\d{4})$/.exec(String(s)); return m ? (+m[2] - 2027) * 4 + (+m[1] - 1) : null; };
-  const pts = A.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" "), area = `${L},${H - B} ${pts} ${X(A.length - 1).toFixed(1)},${H - B}`;
-  const marks = (G.ms || []).map(m => ({ i: qOf(m.q) - q0, t: m.t, q: m.q })).filter(m => m.i >= 0 && m.i < A.length);
-  const mk = marks.map(m => { const x = X(m.i).toFixed(1), y = Y(A[m.i]).toFixed(1); return `<g class="cp-m"><line x1="${x}" y1="${y}" x2="${x}" y2="${H - B}"/><path d="M${x} ${(+y - 7).toFixed(1)} l6 7 l-6 7 l-6 -7z"/><title>${esc(m.q)}: ${esc(m.t)}</title></g>`; }).join("");
-  const grid = [0, 1, 2, 3, 4].map(k => LO + (HI - LO) * k / 4).map(v => `<line class="cp-g" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${Math.round(v)}</text>`).join("");
-  const now = A[A.length - 1], lo = Math.min(...A), hi = Math.max(...A);
-  return `<section class="cp cp-record" aria-labelledby="cp-rec-t"><header><span class="cp-kick">Your record</span><h2 id="cp-rec-t">Job approval is ${Math.round(now)}%, between ${Math.round(lo)}% and ${Math.round(hi)}% over these ${A.length} quarters</h2></header><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Job approval over ${A.length} quarters, from ${Math.round(A[0])} to ${Math.round(now)} percent, with ${marks.length} milestones marked">${grid}<polygon points="${area}" class="cp-area"/><polyline points="${pts}" class="cp-line"/>${mk}</svg><small class="cp-foot">Diamonds are milestones in your career; hover one to read it.${marks.length ? "" : " None fall in this window."}</small></section>`;
+  const X = i => i / (n - 1) * 100, Y = v => (1 - (v - LO) / (HI - LO)) * 100;
+  const pts = A.map((v, i) => `${X(i).toFixed(2)},${Y(v).toFixed(2)}`).join(" ");
+  const ticks = [0, 1, 2, 3, 4].map(k => LO + (HI - LO) * k / 4);
+  const grid = ticks.map(v => `<i class="cpr-g" style="--f:${(Y(v) / 100).toFixed(3)}"><b>${Math.round(v)}</b></i>`).join("");
+  const marks = (G.ms || []).map(m => ({ i: qOf(m.q) - q0, q: qOf(m.q), t: m.t, ql: m.q })).filter(m => m.i >= 0 && m.i < n).slice(-10);
+  let lastI = -99, row = 0;
+  const mk = marks.map(m => {
+    row = m.i - lastI < 3 ? 1 - row : 0; lastI = m.i;
+    const age = G.me && G.me.age0 != null ? G.me.age0 + Math.floor(m.q / 4) : null, tone = /^Won/i.test(m.t) ? "w" : /^Lost|Defeat/i.test(m.t) ? "l" : "n";
+    const face = typeof portrait == "function" && G.me ? portrait(Object.assign(Object.create(G.me), { agx: age != null ? age : undefined }), 64) : "";
+    return `<div class="cpr-mk cpr-${tone} cpr-r${row}" style="--x:${X(m.i).toFixed(2)}%"><span class="cpr-face">${face}</span><b>${esc(m.ql)}${age != null ? " · age " + age : ""}</b><span class="cpr-t">${esc(m.t)}</span></div><i class="cpr-pt cpr-${tone}" style="--x:${X(m.i).toFixed(2)}%;--yf:${(Y(A[m.i]) / 100).toFixed(3)};--r:${row}"></i>`;
+  }).join("");
+  return `<section class="cp cp-record" aria-labelledby="cp-rec-t"><header><span class="cp-kick">Your career</span><h2 id="cp-rec-t">Job approval is ${live}% now; over these ${n} quarters it ranged from ${Math.round(lo)}% to ${Math.round(hi)}% (quarter-end readings)</h2></header><div class="cpr-plot" style="--band:${marks.some((m, k) => k && m.i - marks[k - 1].i < 3) ? 300 : 175}px" role="img" aria-label="Job approval over ${n} quarters, from ${Math.round(A[0])} to ${Math.round(A[n - 1])} percent at the last quarter end, with ${marks.length} milestones marked">${grid}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${pts} 100,100" class="cp-area"/><polyline points="${pts}" class="cp-line" vector-effect="non-scaling-stroke"/></svg>${mk}</div><small class="cp-foot">Each portrait is you at the age you were then. Green marks a win, red a loss.${marks.length ? "" : " No milestone falls in this window."}</small></section>`;
 }
 function cpAfterFirst(html, add, tag) { tag = tag || "</section>"; const i = html.indexOf(tag); return i < 0 ? add + html : html.slice(0, i + tag.length) + add + html.slice(i + tag.length); }
 
@@ -641,7 +679,9 @@ function cpJusticeH() {
     ["In prison", Math.round(occ * 100) + "% full", Math.round(inm).toLocaleString("en-US") + " of " + Math.round(J.cap).toLocaleString("en-US") + " beds", Math.min(100, occ * 100), occ > 1.05 ? "bad" : occ > .92 ? "warn" : "ok", occ > 1 ? "Over capacity" : "Room to spare: " + Math.round((1 - occ) * 100) + "%", sp(4, 100, "#7fc79b")],
     ["Back within 3 years", Math.round(J.rr * 100) + "%", "of those released are re-arrested", J.rr * 100, J.rr > .5 ? "bad" : "ok", "Rehabilitation, crowding, sentence length and joblessness all move this", sp(5, 100, "#e0796f")]];
   const cells = stg.map((x, i) => `<li class="cpj-s cpj-${x[4]}"><small>${esc(x[0])}</small><b>${esc(x[1])}</b><span>${esc(x[2])}</span><div class="cpj-bar" aria-hidden="true"><i style="width:${Math.max(3, Math.min(100, x[3]))}%"></i></div><em>${esc(x[5])}</em>${x[6] || ""}</li>${i < stg.length - 1 ? '<li class="cpj-arr" aria-hidden="true">›</li>' : ""}`).join("");
-  return `<section class="cp cp-justice" aria-label="How the justice system is working"><h3>Where the system holds and where it strains</h3><ol class="cpj-row">${cells}</ol></section>`;
+  const bad = stg.filter(x => x[4] == "bad"), warn = stg.filter(x => x[4] == "warn"), weak = bad[0] || warn[0];
+  const call = weak ? `<p class="cpj-weak"><b>Weakest link: ${esc(weak[0])}.</b> ${esc(weak[1])} ${esc(weak[2])}. ${esc(weak[5])}.${bad.length + warn.length > 1 ? " Also under strain: " + esc(bad.concat(warn).filter(x => x !== weak).map(x => x[0]).join(", ")) + "." : ""}</p>` : `<p class="cpj-weak cpj-fine"><b>No stage is under strain.</b> Every step from offense to release is holding.</p>`;
+  return `<section class="cp cp-justice" aria-label="How the justice system is working"><h3>Where the system holds and where it strains</h3><ol class="cpj-row">${cells}</ol>${call}</section>`;
 }
 // ---- Nation: the home state against the other forty-nine on six measures (rank and spread), pure reading of G.S.
 function cpNationH() {
