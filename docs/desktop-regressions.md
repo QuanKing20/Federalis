@@ -344,3 +344,33 @@ The browser cases cover concurrent edits and stale confirmations, manual slots, 
 | [#427](https://github.com/QuanKing20/Republic/pull/427) | OVERNIGHT — Keep desktop saves and renderer active on view-only bookmarks | `tests/overnight-desktop-query.test.js` |
 | [#455](https://github.com/QuanKing20/Republic/pull/455) | OVER­NIGHT desktop v4 — confirm latest saved career across tabs | `candidate-qa/desktop-layout/v4-continue.cjs` |
 | [#619](https://github.com/QuanKing20/Republic/pull/619) | CH148 follow-up: two-tab same-slot save test on packaged desktop #610 | `candidate-qa/ch148-two-tab-save-review.cjs` |
+
+## Scene reviews and desktop behavior
+
+The deal tests cover promises after conference votes, explanations in the digest, committee refusals, stalled bills, favor eligibility and handing a bill to another sponsor. The desktop uses the session deadline in its stall warning and counts each settled promise once.
+
+Use the packaged desktop for the roster checks. Run ch153-people-roster-performance.cjs with the desktop directory and a receipt filename. Append --scaled for a 1152 by 720 viewport at 125% scaling. Both sizes must show all 435 members, allow filtering and opening the final profile, and leave the saved career and random state unchanged.
+
+The Energy banner uses the control room from #846. Justice and Press keep the paintings from #778 with their matching descriptions. The House artwork from #762 includes the earlier frame correction in #743. The scene tests compare every painting with the manifest and check the drawn flag. The governor tests use a state with Senate confirmation, and the law review tests use the packaged desktop model. Browser tests require Playwright.
+
+| Source | Scenario | Check |
+| --- | --- | --- |
+| [#645](https://github.com/QuanKing20/Republic/pull/645) | CH153 — skip off-screen People roster row paint | `candidate-qa/ch153-people-roster-performance.cjs` |
+| [#647](https://github.com/QuanKing20/Republic/pull/647) | Deals: conference-vote settlement and reshape-for-the-chair trade (draft, stacked on #644) | `tests/deal-conference.test.js`, `tests/deal-handoff.test.js`, `tests/deal-press.test.js` |
+| [#651](https://github.com/QuanKing20/Republic/pull/651) | Deals: the digest explains why each promise ended (draft, stacked on #647) | `tests/deal-explain.test.js` |
+| [#656](https://github.com/QuanKing20/Republic/pull/656) | Deals: tell the player when a chair refuses a hearing on their bill (draft, stacked on #654) | `tests/deal-chair.test.js` |
+| [#658](https://github.com/QuanKing20/Republic/pull/658) | Tell the player when a chair stalls a bill for lack of momentum | `tests/deal-chair.test.js` |
+| [#664](https://github.com/QuanKing20/Republic/pull/664) | Do not offer a favor call-in to a member who could never back the bill | `tests/deal-favor.test.js` |
+| [#670](https://github.com/QuanKing20/Republic/pull/670) | Warn before declaring that unsponsored bills die if you leave your chamber | `tests/deal-leave.test.js` |
+| [#673](https://github.com/QuanKing20/Republic/pull/673) | Let a player hand a chair-blocked bill to a colleague in the chair's party | `tests/deal-handover.test.js` |
+| [#689](https://github.com/QuanKing20/Republic/pull/689) | Let a governor facing a hostile Senate fill a court seat | `tests/court-consensus.test.js`, `tests/court-vacancy-outlook.test.js` |
+| [#690](https://github.com/QuanKing20/Republic/pull/690) | Law news: quote the review's own figures at six quarters | `tests/law-news-consistency.test.js` |
+| [#716](https://github.com/QuanKing20/Republic/pull/716) | CH153: apply CH79 editorial styling to added nodes after list updates | `candidate-qa/ch153-ch79-incremental.cjs`, `tests/desktop-editorial-bounded-work.test.js` |
+| [#722](https://github.com/QuanKing20/Republic/pull/722) | Say why a bill lost its sponsor: term ended or moved chamber | `tests/abandon-text.test.js` |
+| [#743](https://github.com/QuanKing20/Republic/pull/743) | House office painting: remove leftover frame outline | `tests/scene-accuracy.test.js` |
+| [#762](https://github.com/QuanKing20/Republic/pull/762) | Accuracy fixes, scene ledger with gate test, round 2 paintings | `tests/scene-accuracy.test.js` |
+| [#775](https://github.com/QuanKing20/Republic/pull/775) | Senate office: Russell-style suite with accuracy entry | `tests/scene-accuracy.test.js` |
+| [#778](https://github.com/QuanKing20/Republic/pull/778) | Justice lobby and newsroom paintings with accuracy entries | `tests/scene-accuracy.test.js`, `tests/first-day-steps.test.js`, `tests/law-baseline.test.js` |
+| [#846](https://github.com/QuanKing20/Republic/pull/846) | Paint the grid control room on the Energy banner | `tests/scene-accuracy.test.js` |
+| [#961](https://github.com/QuanKing20/Republic/pull/961) | State senator defaults for Economy and Courts | `tests/state-senator-defaults.test.js`, `tests/timeline-won-not-began.test.js` |
+| [#962](https://github.com/QuanKing20/Republic/pull/962) | Reconcile state senator jurisdiction and incumbent career timeline | `tests/state-senator-defaults.test.js`, `tests/timeline-won-not-began.test.js`, `tests/desktop-editorial-bounded-work.test.js` |
