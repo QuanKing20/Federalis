@@ -140,15 +140,19 @@ A party-line vote is one where most Democrats and most Republicans took opposite
 **The three biggest gaps.**
 
 1. *Loyalty did not show in votes.* Members of the lowest and the highest stored party loyalty broke with their party equally often (10.0% and 10.1%). Only ideology mattered. **Closed**, below.
-2. *Trading votes.* People who keep their word "never trade votes" with the player, yet trade favors with colleagues as often as dealmakers do. Open.
-3. *Leaving.* Every kind retires at much the same rate, apart from home first, and nobody leaves for a reason of their own. Open.
+2. *Trading votes.* People who keep their word "never trade votes" with the player, yet trade favors with colleagues as often as dealmakers do. **Closed**, below.
+3. *Leaving.* Every kind retires at much the same rate, apart from home first, and nobody leaves for a reason of their own. **Closed**, below.
 
 Also seen: no politician leaks to the press in the game, so that comparison could not be made. Endorsements of the player were too few to compare (8).
 
 **What changed.** On another politician's bill a member is pulled toward the side their party leader is on, by how loyal they are; someone who answers to nobody is pulled the other way (`ptyLine` and the "party line" term in `V()`, office.js). It appears among the reasons for a vote. It does not act on the player's own bills, where the leader's word already moves loyalists. Party loyalists now break on 6.4% of party-line votes and true believers on 16.8%; all politicians together went from 10.5% to 11.5%.
 
+**Trading votes.** Someone who keeps their word now gives a colleague a vote only when the bill is close to their own view, and nothing is owed for it (`gaveWord`, world.js); they do not offer favors for votes either. Sponsors with a favor to offer go to dealmakers first. In the three careers, favors sold per person over 64 quarters: dealmakers 0.69, true believers 0.24, climbers 0.19, others 0.13 or less, people of their word none.
+
+**Leaving.** Each kind has its own reason (`mdLeave`, mind.js), read by retirement and by whether an incumbent runs again: a person of their word reaches the 8 to 16 years they told voters they would serve; a loyalist or a dealmaker finds their party in the minority; a fighter holds a safe seat; a climber is past 58 with no higher office; a true believer has seen a law on their cause; someone who puts home first wants to live there again. The news and their goodbye give the reason. Retirements over 64 quarters now run from 0.52 (climber) to 0.87 (keeps their word); before, 0.57 to 0.78.
+
 **Real range.** Brookings, *Vital Statistics on Congress*, [Table 8-4](https://www.brookings.edu/wp-content/uploads/2024/11/8-4-Full.pdf), opened December 28, 2026: from 1993 to 2022 the average member voted with their party on 81% to 99% of party unity votes, across both parties and chambers. In the three careers Democrats average 89% and Republicans 87%. No range was recorded in the game before this. Test: `tests/party-line-1228.test.js`.
 
-**Side effects checked.** 48 worlds of ten years each: 778 laws by other politicians after the change, 747 before; 5,014 bills passed a chamber against 4,934.
+**Side effects checked.** 48 worlds of ten years each: 778 laws by other politicians after the change, 747 before; 5,014 bills passed a chamber against 4,934 (measured for the first change alone). 18 worlds of 25 years, with all three changes: retirements rose from 14,375 to 15,832; average tenure in the U.S. House went from 12.4 to 11.7 years and in the U.S. Senate from 8.6 to 8.3 (Congressional Research Service figures already in npc-electoral-calibration.md: 8.5 and 11.2).
 
-**Simplifications.** The same range is used for state legislatures, because no source for all states was found. How hard loyalty pulls (0.6 and 1.4) is the game's own tuning to stay in the range, not a measured value.
+**Simplifications.** The same range is used for state legislatures, because no source for all states was found. How hard loyalty pulls (0.6 and 1.4) is the game's own tuning to stay in the range, not a measured value. The reasons for leaving and how much each one counts are invented; no source was opened for how retirements divide by personality.

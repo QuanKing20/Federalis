@@ -1,6 +1,6 @@
 ## Dec 28 ACTING DIFFERENTLY (`claude/act-differently-1228`, on `claude/project-thread-53dljc`)
 
-- 2026-12-28: measured what each kind of politician does, not only says (table and three gaps in docs/research/npc-character.md). Party loyalty now shows in roll calls on other politicians' bills (`ptyLine`, "party line" term in `V()`); party totals stay inside Congress's 81% to 99%. Open: people who keep their word still trade favors as often as dealmakers, and every kind retires alike. Tests: tests/party-line-1228.test.js.
+- 2026-12-28: measured what each kind of politician does, not only says (table and three gaps in docs/research/npc-character.md). Party loyalty now shows in roll calls on other politicians' bills (`ptyLine`, "party line" term in `V()`); party totals stay inside Congress's 81% to 99%. People who keep their word no longer trade favors (`gaveWord`), dealmakers are asked first, and each kind leaves office for a reason of its own (`mdLeave`, `m.out.why`). Tests: tests/party-line-1228.test.js.
 
 ## Dec 28 READING EVERYTHING PEOPLE SAY (`claude/project-thread-53dljc`)
 

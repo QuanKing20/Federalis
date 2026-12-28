@@ -53,6 +53,10 @@ function favPrune(){if(!G.fav)return;for(const f of G.fav)if(f.called!=null&&!G.
 // The sponsor receives the commitment and owes the supporting colleague the return favor.
 function favOwed(b,sp,c,why){G.fav.push({c:sp.id,d:c.id,q:G.n.q,bill:b.id});G.favMade=(G.favMade||0)+1;if(G.fav.length>60)G.fav.shift();
  buzz("deal",`${nm2(sp)} won ${nm2(c)}’s vote for “${b.t}” and now owes a favor in return.${why?` ${why}`:""}`,[sp.id,c.id])}
+// a promise given on the merits: nothing is owed for it
+function gaveWord(b,sp,c){G.wordN=(G.wordN||0)+1;const k=Math.floor(hn(c.id,b.id)*3)%3,own=chType(c)=="keeper";
+ buzz("deal",own?[`${nm2(c)} read “${b.t}”, asked ${nm2(sp)} two questions and promised a vote. Nothing is owed for it.`,`${nm2(c)} will vote for ${nm2(sp)}’s “${b.t}” and turned down a favor in return.`,`${nm2(sp)} has ${nm2(c)}’s word on “${b.t}”. ${nm2(c)} does not take favors for votes.`][k]
+  :[`${nm2(sp)} asked ${nm2(c)} for a vote on “${b.t}” and offered nothing but the bill. It was enough.`,`${nm2(c)} will vote for “${b.t}”. ${nm2(sp)} made the case and made no promises.`,`${nm2(sp)} does not trade votes, and won ${nm2(c)} over to “${b.t}” without one.`][k],[sp.id,c.id])}
 function favPaid(f,b,sp,c){const i=G.fav.indexOf(f);if(i>=0)G.fav.splice(i,1);c.fv=(c.fv||0)+1;G.favPaid=(G.favPaid||0)+1;mdMark(sp,c,.35,"kept their word on a favor");mdMark(c,sp,.15,"was treated fairly");
  buzz("favor",`${nm2(c)} repays ${nm2(sp)} and backs “${b.t}”.`,[c.id,sp.id])}
 // ---- Co-sponsorship obligations (G.ob, optional saved field).
@@ -126,9 +130,11 @@ function worldTick(){try{vpEnsure();presExit()}catch(e){}try{ltEnsure();govExit(
   const cand=pool.slice(0,5);
   // a sponsor remembers who owes them: the whip round starts with a debtor when there is one, which is how a favor is collected
   const owing=pool.filter(x=>favDebt(x.m,sp));
-  const pick1=owing.length&&hs(b.id,G.n.q+3)<.7?owing[0]:cand[Math.floor(hs(b.id,G.n.q)*cand.length)],c=pick1.m,close=(c.p==sp.p?.25:-.15)+(c.fac==sp.fac?.2:0)+(b.ag!=null?.3-.18*Math.abs(posOf(c)[b.ag]-posOf(sp)[b.ag]):0)+(c.al==sp.id||sp.al==c.id?.3:0)+(c.int-.5)*.1+mdTie(c,sp)[0];
-  const debt=favDebt(c,sp),dw=dlWill(c,sp,b),willing=hs(c.id,b.id+G.n.q)<.45+close+dw[0];
-  if(willing||(debt&&hs(c.id,b.id+G.n.q+5)<dlHonor(c,b))){b.cmt=b.cmt||{};b.cmt[c.id]=1;n++;if(debt){debt.called=G.n.q;debt.bill=b.id;buzz("favor",`${nm2(sp)} calls in a favor from ${nm2(c)} on “${b.t}”.`,[sp.id,c.id])}else favOwed(b,sp,c,dw[1])}
+  const deal=chType(sp)!="keeper"&&hs(b.id,G.n.q+17)<.45?pool.slice(0,12).find(x=>chType(x.m)=="dealer"):null, // everyone knows whose vote can be had for a favor
+   pick1=owing.length&&hs(b.id,G.n.q+3)<.7?owing[0]:deal||cand[Math.floor(hs(b.id,G.n.q)*cand.length)],c=pick1.m,close=(c.p==sp.p?.25:-.15)+(c.fac==sp.fac?.2:0)+(b.ag!=null?.3-.18*Math.abs(posOf(c)[b.ag]-posOf(sp)[b.ag]):0)+(c.al==sp.id||sp.al==c.id?.3:0)+(c.int-.5)*.1+mdTie(c,sp)[0];
+  const debt=favDebt(c,sp),dw=dlWill(c,sp,b),merits=chType(c)=="keeper"||chType(sp)=="keeper", // someone who keeps their word neither sells a vote nor buys one: the bill has to be close to the other's own view
+   willing=(!merits||pick1.v>-.2&&chType(c)!="dealer")&&hs(c.id,b.id+G.n.q)<.45+close+dw[0];
+  if(willing||(debt&&hs(c.id,b.id+G.n.q+5)<dlHonor(c,b))){b.cmt=b.cmt||{};b.cmt[c.id]=1;n++;if(debt){debt.called=G.n.q;debt.bill=b.id;buzz("favor",`${nm2(sp)} calls in a favor from ${nm2(c)} on “${b.t}”.`,[sp.id,c.id])}else if(merits)gaveWord(b,sp,c);else favOwed(b,sp,c,dw[1])}
    else if(debt&&chType(c)!="keeper"&&hs(c.id,b.id+G.n.q+9)<.55)favBroken(debt,b,sp,c)}
 // (the ledger is pruned each quarter: an unused favor lapses after four years, so old debts stop mattering)
  // 1b) creditors collect: a favor is a vote the creditor can call in when their own bill needs it. The roll call decides

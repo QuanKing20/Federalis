@@ -33,3 +33,34 @@ test("the pull is a named reason, follows the leader's stated side, and never to
   assert.match(r.hi1[0][2], /party leader/); assert.match(r.lo1[0][2], /do not take orders/);
   assert.deepEqual(r.mine, []); assert.deepEqual(r.leader, []);
 });
+
+test("people who keep their word neither sell a vote nor buy one; dealmakers trade the most", () => {
+  const n = { dealer: 0 }; let word = 0, kSold = 0, kBought = 0;
+  for (const [st, sd] of [["OH", 21], ["TX", 22], ["WA", 23]]) {
+    const g = world(st, sd);
+    g.run(`globalThis.TD=[];globalThis.WD=0;const fo0=favOwed,gw0=gaveWord;favOwed=function(b,sp,c){TD.push([chType(sp),chType(c)]);return fo0.apply(this,arguments)};gaveWord=function(b,sp,c){WD++;return gw0.apply(this,arguments)}`);
+    for (let q = 0; q < 32; q++) g.run("try{if(G.en)enClose()}catch(e){}tick(1)");
+    for (const [a, b] of JSON.parse(g.run("JSON.stringify(TD)"))) { if (b === "keeper") kSold++; if (a === "keeper") kBought++; if (b === "dealer") n.dealer++; }
+    word += g.run("WD");
+  }
+  assert.equal(kSold, 0); assert.equal(kBought, 0);
+  assert.ok(n.dealer >= 15, `dealmakers sold ${n.dealer} votes`); assert.ok(word >= 5, `votes given on the merits: ${word}`);
+});
+
+test("each kind leaves office for a reason of its own, and the reason is true", () => {
+  const g = world("OH", 21);
+  const r = JSON.parse(g.run(`(()=>{const m=members("SH").find(m=>!m.P),o={},set=(k,x)=>{m.chr=k;Object.assign(m,{yrs:4,dl:20,cat:"hlt"},x||{});return mdLeave(m)},LD=G.ld.SH;const lim=mdTerm(m);
+    o.lim=lim;o.k0=set("keeper",{yrs:lim-1});o.k1=set("keeper",{yrs:lim});m.p=LD.maj;o.l0=set("loyalist");o.d0=set("dealer");m.p=LD.maj=="D"?"R":"D";o.l1=set("loyalist");o.d1=set("dealer");
+    o.f0=set("fighter",{dl:2});o.f1=set("fighter",{dl:20});const D=G.done;G.done=[];o.c0=set("crusader");const b=mkB("Clinic Act",[{t:"sp",k:"hlt",d:1}],{id:0,p:"D"},h0(),G.bid++);Object.assign(b,{st:"law",ch:"SH",lvl:"S",qn:G.n.q,ver:{SH:b.p}});G.done=[b];o.c1=set("crusader");G.done=D;
+    o.h0=set("homebody",{yrs:2});o.h1=set("homebody",{yrs:8});return JSON.stringify(o)})()`));
+  for (const [a, b, re] of [["k0", "k1", /told voters/], ["l0", "l1", /party/], ["d0", "d1", /minority/], ["f0", "f1", /safe/], ["c0", "c1", /healthcare/], ["h0", "h1", /home/]]) {
+    assert.equal(r[a][2], "", a); assert.match(r[b][2], re); assert.ok(r[b][0] > r[a][0], `${b} is likelier to leave than ${a}`);
+  }
+  assert.ok(r.k1[2].includes(`${r.lim} years`));
+});
+
+test("the reason a friend left is part of their goodbye", () => {
+  const g = world("OH", 21);
+  const body = g.run(`(()=>{const m=members("SH").find(m=>!m.P&&m.p==G.me.p);m.chr="homebody";m.yrs=9;const why=mdLeave(m)[2];for(let i=0;i<3;i++)remember(m,"help",5,"you put something for their district in your Clinic Act",i+1);retire(m,"retired","Retired from the State House");m.out.why=why;gbVisit(m,{neg:0,s:20});return G.inbox.find(i=>i.key=="bye"+m.id).body})()`);
+  assert.match(body, /wants to live at home again\./);
+});

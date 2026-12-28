@@ -82,7 +82,7 @@ function strengths(C,c){const o=[],s=cs(C,c);if(s.nid>60)o.push("well known");if
 // Does the sitting holder seek another term? The same test the NPC chamber elections use to retire a member, so an open seat
 // in the player's race and an open seat in the world are the same event. Pure: no random stream, so it is safe while rendering.
 function willRun(hd,k,yr,st){if(!hd||hd.P)return true;const amb=hd.amb==null?.5:hd.amb,
- pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):cl(.011*Math.max(0,(hd.yrs||0)-4)+(1-amb)*.05+(hd.sc?.1:0),0,.3);
+ pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):(w=>cl((.011*Math.max(0,(hd.yrs||0)-4)+(1-amb)*.05)*w[0]+w[1]+(hd.sc?.1:0),0,.5))(mdLeave(hd));
  return eligible(hd,k)&&hn(hd.id,yr)>pr}
 // The seat a newcomer contests. A party recruits for its own openings before it asks a first-time candidate to take on a
 // sitting member of the same party, and it recruits near where that candidate is already known (the last tie-break is the

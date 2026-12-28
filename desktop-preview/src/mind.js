@@ -49,7 +49,20 @@ function mdBest(m){let best=null;if((m.amb||0)<=.4)return null;for(const k of MD
 function mdPlan(m){const a=mdBest(m);if(!a)return[];const steps=[{k:a.k,u:a.u}];const nxt=(MDREACH[a.k]||[]).filter(k=>MDV[k]>MDV[a.k]+.5).map(k=>({k,u:mdUtil({...m,hi:(m.hi||0)+1,yrs:(m.yrs||0)+2,now:a.k=="gov"?"Governor":m.now},k,{any:1}).u*.6})).sort((x,y)=>y.u-x.u)[0];if(nxt&&nxt.u>.35)steps.push(nxt);return steps}
 // retirement: the chance a sitting member does not seek re-election this cycle, from age, years, scandal, ambition for nothing higher, and a legacy goal
 function mdRetire(m){const age=mdAge(m),y=m.yrs||0,L=mdGoals(m).find(g=>g.k=="legacy");
- return cl(.011*Math.max(0,y-4)+(1-(m.amb||0))*.05+(m.sc?.1:0)+Math.max(0,age-68)*.012+(L?L.w*.02:0),0,.35)}
+ const w=mdLeave(m);return cl((.011*Math.max(0,y-4)+(1-(m.amb||0))*.05+Math.max(0,age-68)*.012+(L?L.w*.02:0))*w[0]+w[1]+(m.sc?.1:0),0,.6)}
+// Why each kind of person leaves (character.js): [how much likelier than usual, an added chance, the reason as a sentence]. Pure; read by retirement, by willRun and by the news.
+// The factors are set so that members as a whole leave about as often as before (docs/research/npc-electoral-calibration.md).
+const mdTerm=m=>8+2*Math.floor(hn(m.id||0,41)*5); // the years a person of their word told voters they would serve
+function mdLeave(m){if(typeof chType!="function"||!m||m.P)return[1,0,""];const T=chType(m),y=m.yrs||0,ch=typeof chOf=="function"?chOf(m):"",ld=ch&&G.ld&&G.ld[ch],out=!!(ld&&ld.maj&&ld.maj!=m.p),n=m.nm;
+ if(T=="keeper"){const t=mdTerm(m);return y>=t?[1,.35,`${n} told voters it would be ${t} years at most, and is keeping to it.`]:[.6,0,""]}
+ if(T=="loyalist")return out?[1.4,.02,`${n} says it is time for someone else to carry the party’s seat.`]:[.75,0,""];
+ if(T=="dealer")return out?[1.4,.02,`${n} says there is not much to be done from the minority.`]:[.75,0,""];
+ if(T=="fighter")return Math.abs(m.dl||0)<6?[.4,0,""]:[1.15,0,`${n} says the seat is safe and the fight is somewhere else.`];
+ if(T=="climber")return y>=10&&mdAge(m)>=58?[1.7,.03,`${n} had hoped for higher office and says that time has passed.`]:[.7,0,""];
+ if(T=="crusader")return mdCauseWon(m,ch)?[1.3,.08,`${n} came to do something about ${CATS[m.cat]}, and there is a law now.`]:[.75,0,""];
+ return y>=6?[1.2,.02,`${n} wants to live at home again.`]:[.7,0,""]}
+// a law on the cause this person came for, filed within the last two and a half years
+function mdCauseWon(m,ch){return(G.done||[]).some(b=>b.st=="law"&&G.n.q-(b.qn==null?-99:b.qn)<10&&(!ch||(ch=="SH"||ch=="SS")==(b.lvl!="F"))&&chOnCause(m,b))}
 // "why" text for the dossier: the person's ambition in plain words, from their stored goal and plan (pure)
 function mdWhy(m){if(!m||m.P)return"";const g=mdGoals(m),off=g.find(x=>x.k=="office"),parts=[];
  if(off&&typeof eligible=="function"&&eligible(m,off.t))parts.push(`has their eye on ${MDN[off.t]}`);

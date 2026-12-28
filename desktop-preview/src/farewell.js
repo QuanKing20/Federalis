@@ -46,7 +46,7 @@ function gbFriends(m,n){const ch=pch()||"SH",own=(G.ob||[]).filter(o=>o.st=="ope
 const gbDebt=m=>(G.ob||[]).find(o=>o.cr===m.id&&o.db===0&&o.st=="open")||null,gbFavor=m=>(G.dl||[]).find(d=>d.k=="favor"&&d.by=="them"&&d.mid===m.id&&d.st=="open")||null;
 function gbVisit(m,h){G.bye=gbAll().filter(e=>e.id!==m.id);const e={id:m.id,q:G.n.q,oq:m.out.q,how:m.out.how,ch:m.lv||"",neg:h.neg,a:"",T:chType(m),n:0};{const L=G.bye.filter(x=>x.T===e.T);e.n=L.length?Math.max(...L.map(x=>x.n))+1:Math.floor(hn(m.id,11)*6)}G.bye.push(e);if(G.bye.length>GBMAX)G.bye.splice(0,G.bye.length-GBMAX);
  if(m.out.how=="died")return gbFuneral(m,e);
- const who_=`${m.nm} (${m.p}) ${gbHow(m,e)}.${gbLate(e)?" They came back today for the last of their boxes.":""}`,mem=gbLines(m,h.neg);
+ const who_=`${m.nm} (${m.p}) ${gbHow(m,e)}.${m.out.why&&m.out.how=="retired"?" "+m.out.why:""}${gbLate(e)?" They came back today for the last of their boxes.":""}`,mem=gbLines(m,h.neg);
  if(h.neg)return post("bye",{key:"bye"+m.id,mid:m.id,sub:"visit",t:`${m.nm} came to have a last word`,body:`${who_} ${gbSay(m,"cset")} “${gbSay(m,"c")} ${mem} ${gbSay(m,"ce")}”`,why:"People leave with the last thing you said to them. Some come back to politics, and the ones who stay hear about it.",dl:2,pri:1,
   opts:[{id:"hand",l:"Offer your hand"},{id:"last",l:"Tell them what you think of them"},{id:"none",l:"Let them say it, and say nothing"}]});
  const F=gbFriends(m,2),debt=G.off>=0&&F[0]&&gbDebt(m),fav=G.off>=0&&F[0]&&gbFavor(m),O=[];e.f=F.map(x=>x.id);let more="";
