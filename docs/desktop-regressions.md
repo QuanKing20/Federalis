@@ -290,3 +290,14 @@ Install Playwright Core and set `REPUBLIC_BROWSER` to your Chromium executable i
 | [#461](https://github.com/QuanKing20/Republic/pull/461) | OVERNIGHT desktop V8 — readable Energy and History reports | `candidate-qa/desktop-layout/v8-reports.cjs` |
 | [#465](https://github.com/QuanKing20/Republic/pull/465) | CH110 desktop • Align handbook search with Enter and fit enlarged displays | `candidate-qa/desktop-layout/handbook.cjs` |
 | [#478](https://github.com/QuanKing20/Republic/pull/478) | Draft: Elections density on V11 (state each metric once above the moves) | `candidate-qa/desktop-layout/density.cjs` |
+
+## Dispatch keyboard navigation and desktop package checks
+
+Run `node candidate-qa/desktop-layout/v9-dispatch.cjs desktop-preview` to check focus after closing Settings, Tab navigation, and the visibility of status values and controls.
+
+Run `npm run package:check` to verify the inventory and launcher without writing files. The regular Node test suite performs the same check on pull requests. After reviewing changes to existing desktop files, list every changed inventory path relative to `desktop-preview` in one command, for example `npm run package:repin -- src/career.js src/contest.js`. Review the resulting inventory and launcher diff before committing. This command cannot add new files.
+
+| Source | Scenario | Check |
+| --- | --- | --- |
+| [#462](https://github.com/QuanKing20/Republic/pull/462) | CH110 V9 • Keep Dispatch status readable at enlarged desktop scales | `candidate-qa/desktop-layout/v9-dispatch.cjs` |
+| [#938](https://github.com/QuanKing20/Republic/pull/938) | Engineering • prevent recurring stale desktop package inventory hashes | `tests/desktop-package-repin.test.js` |

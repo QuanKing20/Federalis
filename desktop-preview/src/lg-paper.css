@@ -357,21 +357,21 @@ body[data-shell="a"] .shell .cmd button.s:not(:disabled) { background: transpare
    ===================================================================================================== */
 body[data-shell="b"] { --rw: 60px; }
 body[data-shell="b"] .rail { width: var(--rw); padding: 8px 8px; background: #0a0d12; overflow: hidden; transition: width .16s ease, box-shadow .16s ease; border-right: 1px solid var(--sh-line); z-index: 40; }
-body[data-shell="b"] .rail:hover, body[data-shell="b"] .rail:focus-within { width: 218px; box-shadow: 14px 0 34px #000a; }
+body[data-shell="b"] .rail:hover, body[data-shell="b"] .rail:focus-within:not(:has([data-rail-return]:focus)) { width: 218px; box-shadow: 14px 0 34px #000a; }
 body[data-shell="b"] .rail .brand { padding: 4px 4px 8px; gap: 10px; margin-bottom: 2px; overflow: hidden; }
 body[data-shell="b"] .rail .brand .seal { width: 30px; height: 30px; flex: none; }
 body[data-shell="b"] .rail .brand h1 { font: 800 14px/1.1 var(--sans); letter-spacing: .24em; white-space: nowrap; }
 body[data-shell="b"] .rail .brand small { display: none; }
 body[data-shell="b"] .rail nav { gap: 1px; overflow-x: hidden; overflow-y: auto; min-block-size: 0; scrollbar-width: thin; }
 body[data-shell="b"] .rail .ng { height: 1px; margin: 6px 6px; padding: 0; font-size: 0; background: var(--sh-line); overflow: hidden; }
-body[data-shell="b"] .rail:hover .ng, body[data-shell="b"] .rail:focus-within .ng { height: auto; background: none; font: 700 12px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--sh-acc); margin: 8px 8px 2px; }
+body[data-shell="b"] .rail:hover .ng, body[data-shell="b"] .rail:focus-within:not(:has([data-rail-return]:focus)) .ng { height: auto; background: none; font: 700 12px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--sh-acc); margin: 8px 8px 2px; }
 body[data-shell="b"] .nv { min-block-size: 38px; padding: 0 11px; gap: 14px; border: 0; border-radius: 19px; color: #bcc7d2; font: 600 14px/1 var(--sans); white-space: nowrap; position: relative; }
 body[data-shell="b"] .nv svg { width: 19px; height: 19px; flex: none; }
 body[data-shell="b"] .nv:hover { background: #ffffff12; color: #fff; }
 body[data-shell="b"] .nv.on { background: var(--sh-acc); color: var(--sh-acc-ink); }
 body[data-shell="b"] .nv.on svg { color: var(--sh-acc-ink); }
 body[data-shell="b"] .nv .nb { position: absolute; top: 2px; left: 25px; margin: 0; min-width: 17px; height: 17px; background: #fff; color: #10151b; font-size: 12px; box-shadow: 0 0 0 2px #0a0d12; }
-body[data-shell="b"] .rail:hover .nv .nb, body[data-shell="b"] .rail:focus-within .nv .nb { position: static; margin-left: auto; box-shadow: none; background: var(--sh-acc); }
+body[data-shell="b"] .rail:hover .nv .nb, body[data-shell="b"] .rail:focus-within:not(:has([data-rail-return]:focus)) .nv .nb { position: static; margin-left: auto; box-shadow: none; background: var(--sh-acc); }
 body[data-shell="b"] .rail .foot { gap: 1px; padding-top: 6px; margin-top: 4px; overflow: hidden; flex: none; border-top: 1px solid var(--sh-line); }
 body[data-shell="b"] .rail .nv.rail-pin { color: var(--sh-mute); }
 body[data-shell="b"] .rail .nv.rail-pin[aria-pressed="true"] svg { color: var(--sh-acc); }
