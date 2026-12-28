@@ -47,7 +47,7 @@ test("every state marked checked is documented with a source, and the note lists
   const checked = JSON.parse(run(`JSON.stringify(Object.keys(CAL_BA).filter(s=>Object.values(CAL_BA[s]).some(o=>o.v)))`));
   const names = JSON.parse(run(`JSON.stringify(Object.fromEntries(Object.keys(CAL_BA).map(s=>[s,sn(s)])))`));
   for (const s of checked) assert.ok(doc.includes(names[s]) || early.includes(names[s]), `${names[s]} has a source note`);
-  assert.ok(checked.length >= 34, "at least 34 states carry a checked figure: " + checked.length);
+  assert.ok(checked.length >= 24, "at least 24 states carry a checked figure: " + checked.length);
   const unchecked = doc.slice(doc.indexOf("## Not checked"), doc.indexOf("## Simplifications"));
   for (const s of ["Alabama", "Arizona", "Wisconsin", "Tennessee"]) assert.ok(unchecked.includes(s), s + " is listed as unchecked");
 });
@@ -96,4 +96,9 @@ test("the research note lists the states that ask for both a fee and signatures,
   const sec = doc.slice(doc.indexOf("## Fee, petition, both or a choice"), doc.indexOf("## Not checked"));
   for (const s of ["Hawaii", "Ohio", "Pennsylvania", "Utah", "Virginia"]) assert.ok(/\*\*Both together\*\*[^\n]*/.exec(sec)[0].includes(s), s + " is listed as both");
   assert.match(sec, /How the game simplifies "both"/);
+});
+
+test("figures with no opened source stay estimates", () => {
+  for (const [st, k] of [["CA", "gov"], ["GA", "gov"], ["AK", "uss"], ["TX", "seat"], ["TX", "ss"], ["NH", "uss"], ["ID", "ush"], ["DE", "gov"], ["KS", "ush"], ["MT", "ush"]]) assert.equal(get(st, k).v, 0, st + " " + k + " is an estimate");
+  for (const [st, k] of [["FL", "gov"], ["NC", "uss"], ["WV", "ush"]]) assert.equal(get(st, k).v, 1, st + " " + k + " was read from the statute");
 });

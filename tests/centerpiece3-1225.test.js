@@ -46,7 +46,7 @@ test("the drafting verdict states the same cost, winners and vote as the analysi
 });
 test("the road ahead says what a blocked race needs, and a fixable bar is not 'Cannot run yet'", () => {
   const run = runtime(ROOT);
-  run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st: "OH", pt: "D", sd: 5, nm: "Dana Whitfield", start: "office", age: 55, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[];G.cash=0`);
+  run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st: "MO", pt: "D", sd: 5, nm: "Dana Whitfield", start: "office", age: 55, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[];G.cash=0`);
   const fee = run(`(()=>{const lg=legal("ush");return lg.ok?"":lg.bar})()`);
   assert.match(fee, /^you need /, "a state legislator with no funds is blocked on the filing fee");
   const html = run("cpRoadH()");
