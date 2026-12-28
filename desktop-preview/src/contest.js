@@ -121,7 +121,7 @@ function buildContest(k,yr,o={}){const me=G.me,h=h0(),C={id:G.cid=(G.cid||0)+1,k
   L.forEach(x=>regCand(C,x))}
  if(!o.npc&&me.aff=="I"){C.ind=me;C.indN="Independent";regCand(C,me)}
  if(hd&&runs&&hd.aff=="I"&&!hd.P){C.ind=hd;C.indN=hd.pl||"Independent";regCand(C,hd)}
- C.iss=issuesOf(C.st);C.bl=blocsOf(C.st);C.hid={nz:gs()*1.5,ld:gs()*.9,tu:gs()*.8,sw:gs()*1.3,sd:C.id*17+yr+(G.pws||0)};
+ C.iss=issuesOf(C.st);C.bl=blocsOf(C.st);C.hid={nz:cl(gs()*1.5,-LOCALCAP,LOCALCAP),ld:gs()*.9,tu:gs()*.8,sw:gs()*1.3,sd:C.id*17+yr+(G.pws||0)};
  [...C.hop.D,...C.hop.R].forEach(x=>cs(C,x));
  // Independent entrants also need a campaign stock at declaration, not on the first poll/read.
  if(C.ind)cs(C,C.ind);return C}
@@ -147,6 +147,8 @@ function lateAds(C,D,R){const k=contestOffice(C);if(k=="pres")return 0;const ad=
 // A sitting U.S. senator is known to about 78% of voters in the state: Marquette Law School Poll, Wisconsin, Oct 2021 (Johnson and Baldwin 22% did not know enough), Siena College Poll, New York, Sep 2021 (Schumer 85%, Gillibrand 67%). The game's own senators start a race between 67 and 81.
 const SENFLOOR=67;
 const nidV=x=>x>65?65+(x-65)*.25:x,APPRW=.3;
+// Hidden local factors are bounded: a swing the player could not have seen stays inside what late polls really miss by (about 5 points of margin).
+const LOCALCAP=3;
 function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),D=o.nom&&o.nom.D||cand(C,"D"),R=o.nom&&o.nom.R||cand(C,"R"),d=cs(C,D),r=cs(C,R),fq=k=="pres"||k=="uss"||k=="ush",mood=fq?.6*S.mood+.4*G.n.mood:.6*h0().mood+.4*G.n.mood,ps=fq?G.n.pp:G.gov.p,dl=o.dl!=null?o.dl:C.dl,sa=C.sa[st]||{D:0,R:0},bl=blocsOf(st),iss=k=="pres"?issuesOf(st):C.iss,s1=G.me.p=="D"?1:-1;
  const pb=["u","s","r"].reduce((a,b)=>a+bl[b]*(d.pr[b]-r.pr[b]),0)*2.4,isT=iss.reduce((a,x)=>a+x.sal*(ISSD[x.k]*.9+recT(C,D,x.k)-recT(C,R,x.k))*.9,0);
  const ex=[["Name recognition",1.8*(nidV(d.nid)-nidV(r.nid))/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0))],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];

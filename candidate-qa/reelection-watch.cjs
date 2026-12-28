@@ -34,7 +34,7 @@ ok("before a primary the poll line says it is a November poll, and the challenge
  run("G.pw=G.pw||[];G.pw.push({rk:[contestOffice(G.camp),G.camp.yr,pwScopeOf(contestOffice(G.camp),G.camp),'gen'].join('|'),q:G.n.q,n:800,moe:3.5,you:47,opp:44,und:9})");assert.equal(J("!!pwPub(G.camp)"),true);
  const d=J("dangerWatch(G.camp)");
  assert.ok(!d.rows.some(r=>/is the challenger|is a strong challenger/.test(r.t)),"no general-election challenger named in the primary");
- assert.ok(d.rows.some(r=>/^If you win the nomination, the last November poll against the likely opponent has you ahead by 3\.0, within the margin/.test(r.t)),JSON.stringify(d.rows))});
+ assert.ok(d.rows.some(r=>/^If you win the nomination, the last November poll against the likely opponent has you ahead by 3\.0 \(47\u201344, 9% undecided, margin \u00b13\.5\), within the margin/.test(r.t)),JSON.stringify(d.rows))});
 ok("a sitting governor drifts toward the 87% a state's voters know their governor (Marquette, Oct 2021), a senator toward 78%",()=>{
  run("render=()=>{};startFresh();newGame({st:'OH',pt:'D',sd:2,nm:'A B',start:'office',age:45})");
  run("G.yrs=8;G.n.q=(calNext('gov')-2027)*4-3;setExec('gov',G.me,'won');G.off=1;G.run='none';G.camp=null;G.me.hi=2;G.me.nid=56");

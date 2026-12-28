@@ -287,7 +287,11 @@ function dangerWatch(C) {
     if (op && C.ph !== "prim") { const so = cs(C, op), strong = so.nid >= 45 || so.fav >= 8; add(strong ? 2 : so.nid >= 30 ? 1 : 0, strong ? `${op.nm} is a strong challenger: ${Math.round(so.nid)}% know the name.` : `${op.nm} is the challenger (${Math.round(so.nid)}% know the name).`, strong ? "Do not coast: fundraise, run record ads, keep the ground game up." : ""); }
     const pp = typeof pwPub === "function" ? pwPub(C) : null;
     const pre = C.ph === "prim" ? "If you win the nomination, the last November poll against the likely opponent has you " : "Last poll: ";
-    if (pp) { const lead = pp.you - pp.opp; add(lead > 2 * pp.moe ? 0 : lead > 0 ? 1 : 2, lead > 0 ? `${pre}ahead by ${f1(lead)}${lead > 2 * pp.moe ? "" : ", within the margin"}.` : `${pre}behind by ${f1(-lead)}.`, lead > 2 * pp.moe ? "" : "Spend where it moves the poll: ads and the ground game."); }
+    if (pp) {
+      const lead = pp.you - pp.opp, big = lead > 2 * pp.moe, und = pp.und > 0 ? `, ${pp.und}% undecided` : "", mg = `${pp.you}\u2013${pp.opp}${und}, margin \u00b1${f1(pp.moe)}`;
+      add(big ? 0 : lead > 0 ? 1 : 2, lead > 0 ? `${pre}ahead by ${f1(lead)} (${mg})${big ? "" : ", within the margin"}.` : `${pre}behind by ${f1(-lead)} (${mg}).`,
+        !big ? "Spend where it moves the poll: ads and the ground game." : pp.und >= 5 ? `A poll is a snapshot: ${pp.und}% had not decided, and late polls for governor miss the final margin by about 5 points on average.` : "A poll is a snapshot: late polls for governor miss the final margin by about 5 points on average.");
+    }
     const worst = Math.max(...rows.map(r => r.lv));
     const shown = rows.map((r, i) => ({ ...r, i })).filter(r => r.a || r.lv).sort((a, b) => b.lv - a.lv || a.i - b.i).slice(0, 4);
     return { lv: worst, rows: shown, head: worst === 2 ? "In danger" : worst === 1 ? "Keep watching" : "Looking safe" };
