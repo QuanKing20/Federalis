@@ -1,0 +1,67 @@
+"use strict";
+// Following a bill all the way (docs/research/following-a-bill.md).
+// The machinery for the second chamber, conference and the executive's desk lives in congress.js and office.js. This file tells the player where their bill
+// stands and who is in the way, asks the one question a second-chamber chair really asks (will you take my amendment?), and recalls the people when the
+// executive signs or vetoes. It never creates people, never draws a random number and never changes a bill by rendering; every field it writes
+// (b.fbs, b.fbw, b.fba, b.fbh) is optional, so older saves load unchanged.
+
+// A bill of the player's that has left its first chamber and has not yet become law or died.
+function fbOwn(b){return !!b&&b.sp&&b.sp.id==0&&!b.req&&b.pass&&b.pass[b.org]&&["committee","calendar","conference","exec"].includes(b.st)&&(b.ch!=b.org||b.st=="conference"||b.st=="exec")}
+// The executive who will act on it, or null when the player is that executive (the signing desk is theirs then).
+function fbExec(b){const f=b.lvl=="F",x=f?G.prs:G.gov;if(!x||G.off==(f?2:1))return null;return x}
+// The member most within reach of a Yea: not for it yet, closest to it, with the longest service winning a tie. Pure; ties break on id, never on a random number.
+function fbHold(b,ch){try{const bb=bv(b,b.ver[ch]||b.p);let best=null;
+ for(const m of members(ch)){if(m.P)continue;const v=vote(m,bb);if(v>.12)continue;const k=[v,m.yrs||0,-m.id];if(!best||k[0]>best.k[0]||k[0]==best.k[0]&&(k[1]>best.k[1]||k[1]==best.k[1]&&k[2]>best.k[2]))best={m,k}}
+ return best&&best.m}catch(e){return null}}
+function fbVotes(b){const r=(b.rc||[]).filter(x=>x.kind!="override"&&b.org&&x.ch==b.org).slice(-1)[0];return r?`${r.y} to ${r.n}`:""}
+const fbNm=(m,ch)=>(["SS","USS"].includes(ch)?"Sen. ":"Rep. ")+m.nm;
+function fbLine(b){const o=b.ch,C=cmte(o,b.cm),chair=C&&who(C.chair),car=b.carry&&who(b.carry),first=CHN[b.org],second=CHN[b.ch],votes=fbVotes(b),
+ came=`“${b.t}” passed the ${first}${votes?", "+votes:""}.`,carry=car?`${fbNm(car,o)} (${car.p}) is carrying it.`:"Nobody in the other chamber has taken it up yet.";
+ if(b.st=="committee"){const ok=chair&&!chair.P&&chairOK(chair,b,0);
+  return{stage:"the "+second+" committee",head:`Your bill is in the ${second} committee`,mid:chair&&!chair.P&&!ok?chair.id:null,
+   body:`${came} It now sits in the ${second}${C?" "+C.nm+" Committee":""}. ${carry}${chair?` Chair ${chair.nm} (${chair.p}) ${chair.P?"is you":ok?"is willing to move it":"is not willing to hear it yet"}.`:""}`,
+   talk:chair&&!chair.P&&!ok?`Meet Chair ${chair.nm}`:null}}
+ if(b.st=="calendar"){const w=whipN(b,o),near=w.y<w.need+4,h=near?fbHold(b,o):null,L=G.ld[o]&&who(G.ld[o].lead);
+  return{stage:"the "+second+" floor",head:`Your bill is waiting for a ${second} vote`,mid:near&&h?h.id:null,
+   body:`${came} ${carry} The ${second} count is ${w.y} Yea, ${w.n} Nay, ${w.u} undecided; ${w.need} needed. ${near?(h?`${fbNm(h,o)} (${h.p}) is the vote within reach.`:"Nobody is within reach."):"The bill has the votes."}${L&&!L.P?` The leader, ${fbNm(L,o)}, sets the calendar.`:""}`,
+   talk:near&&h?`Talk to ${fbNm(h,o)}`:null}}
+ if(b.st=="conference")return{stage:"conference",head:"The two chambers passed different texts",mid:null,body:`${came} The ${second} amended it, so the two chambers must agree on one text before it can go to the ${b.lvl=="F"?"President":"Governor"}. ${carry}`,talk:null};
+ const x=fbExec(b);if(!x)return null;const f=b.lvl=="F",ex=f?"President":"Governor",bb=bv(b,b.fin||b.p),vt=vetoes(x,b,bb);
+ return{stage:"the "+ex+"’s desk",head:`Your bill is on the ${ex}’s desk`,mid:null,
+  body:`Both chambers passed “${b.t}”. ${ex} ${x.nm} (${x.p}) decides it next quarter and ${vt?"is expected to veto it: the bill sits far from the executive’s own position. A promise to sign can only be asked for before the executive acts.":"is expected to sign it."}${car?` ${fbNm(car,oth(b.org))} carried it through the ${CHN[oth(b.org)]}.`:""}`,talk:null}}
+function fbTick(){try{if(G.off<0||!G.bills)return;
+ for(const i of G.inbox)if(i.st==="open"&&(i.sub==="fb"||i.sub==="fbam")){const b=G.bills.find(x=>x.id===i.bill);if(!b||(i.sub==="fb"?!fbOwn(b):b.st!=="committee")){i.st="expired";i.end=G.n.q;i.res="That stage of the bill is over."}}
+ for(const b of G.bills){if(!fbOwn(b))continue;const L=fbLine(b);if(!L)continue;if(b.st=="calendar"&&L.mid)b.fbh=L.mid;const stage=b.st+":"+b.ch,open=G.inbox.find(i=>i.st==="open"&&i.key==="fb"+b.id);
+  const opts=[];if(L.mid&&L.talk)opts.push({id:"talk",l:L.talk});
+  const x=fbExec(b);if(x&&["committee","calendar","conference"].includes(b.st)&&vetoes(x,b,bv(b,b.ver[b.ch]||b.p))&&!G.dl.some(d=>d.st=="open"&&d.k=="sign"&&d.bill==b.id)&&!G.inbox.some(i=>i.st==="open"&&i.k==="sign"&&i.bill===b.id))opts.push({id:"signask",l:`Ask ${b.lvl=="F"?"the President":"the Governor"} what it would take`});
+  opts.push({id:"ok",l:"Noted"});
+  if(open){open.t=L.head;open.body=L.body;open.mid=L.mid;open.opts=opts;open.due=G.n.q+2;b.fbs=stage;continue}
+  if(b.fbs===stage)continue; // dealt with: it returns only when the bill reaches a new stage
+  b.fbs=stage;
+  post("chair",{key:"fb"+b.id,sub:"fb",mid:L.mid||undefined,bill:b.id,ch:b.ch,pri:8,dl:3,t:L.head,body:L.body,
+   why:"One card follows this bill from stage to stage. It names the people who decide each one; meeting a holdout or the chair is the same meeting the Legislature tab offers.",opts})}
+}catch(e){}}
+
+// The chair of the second chamber's committee will report the bill only if it carries an amendment. The player decides; with no decision the staff accepts,
+// which is what the committee did before this card existed. Returns "" (go on with the amended text), "hold" (the bill goes on as filed; the committee vote then decides) or "wait".
+function fbAmend(b,ch,c,chair,C,need,orig,M){
+ if(!(b.sp.id==0&&!b.req&&b.pass&&b.pass[b.org]&&ch!=b.org&&c&&c.names.length&&G.off>=0))return"";
+ if(yesN(M,b,c.P)<need)return""; // an amendment that would not win the committee is no offer: the existing markup rules decide
+ if(b.fba===1)return"";
+ if(b.fba===0)return"hold";
+ if(b.fbw==null){b.fbw=G.n.q;const what=c.names[0].replace(/^.*? offered an amendment: /,"").replace(/[.;]+$/,""),who0=c.names[0].replace(/ offered an amendment:.*$/,"");
+  post("chair",{key:"fa"+b.id,sub:"fbam",mid:chair.id,bill:b.id,ch,pri:12,dl:1,t:`The ${C.nm} Committee wants an amendment to “${b.t}”`,
+   body:`Chair ${chair.nm} (${chair.p}) will not report “${b.t}” as passed: it has ${orig} of the ${need} committee votes it needs. ${who0} would vote for it if the bill carried this change: ${what}. If you accept, the ${CHN[b.org]} has to agree to the changed text.${b.carry&&who(b.carry)?` ${fbNm(who(b.carry),ch)} will carry either answer.`:""}`,
+   why:"A bill that changes in the second chamber goes back to the first. Holding your text means the committee votes on it as it is, and a committee short of a majority kills it.",
+   opts:[{id:"fbyes",l:"Accept the amendment"},{id:"fbno",l:"Hold my text"}]});return"wait"}
+ if(G.n.q>b.fbw){b.fba=1;return""}return"wait"}
+function fbAmendAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(!b)return"That bill is no longer before the committee.";
+ const ch=who(it.mid);if(oid=="fbyes"){b.fba=1;if(ch&&!ch.P)remember(ch,"help",1,"you accepted the amendment they needed",b.id);return"You accepted the amendment. The committee can report the bill next quarter, and the "+CHN[b.org]+" must then agree to the new text."}
+ b.fba=0;return"You held your text. The committee votes on the bill as it is."}
+
+// The people behind a bill once the executive has acted: one row for the signing moment (lawOf) and the veto moment (deskMoment).
+function fbRow(b){try{if(!b||b.req||!b.sp||b.sp.id!=0||!b.org||!b.pass||!b.pass[b.org])return null;const second=b.ch!=b.org,car=b.carry&&who(b.carry),C=second?cmte(b.ch,b.cm):null,chair=C&&who(C.chair),h=b.fbh&&who(b.fbh),yea=!!(h&&b.rcl&&(b.rcl.y||[]).includes(h.id)),parts=[];
+ if(car)parts.push(`${fbNm(car,oth(b.org))} carried it through the ${CHN[oth(b.org)]}`);
+ if(chair&&!chair.P)parts.push(`Chair ${chair.nm} (${chair.p}) ${b.fba===1?"moved it with the amendment you accepted":"reported it from committee"}`);
+ if(h&&!h.P&&yea)parts.push(`${fbNm(h,oth(b.org))} was the vote within reach and voted Yea`);
+ return parts.length?["The people behind it:",parts.join("; ")+"."]:null}catch(e){return null}}
