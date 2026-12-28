@@ -626,12 +626,12 @@ function cpEconSet(i) {
   ECI = i; const c = document.getElementById("cp-econ-chart"); if (c) c.innerHTML = cpEconChartH(i);
   document.querySelectorAll(".cp-econ .cp-tile").forEach((b, k) => { b.setAttribute("aria-pressed", k == i ? "true" : "false"); b.classList.toggle("on", k == i); });
 }
-// The verdict is arithmetic on the national figures, not a rating: growth is "Growing" or "Shrinking" by its sign, inflation is set against
+// The verdict is arithmetic on the national figures, not a rating: "In recession" while the game's own recession label is on (natRec in macro.js, the one the briefing reads), else "Growing" or "Shrinking" by the sign of growth; inflation is set against
 // the Federal Reserve's stated 2 percent longer-run goal (federalreserve.gov/faqs/economy_14400.htm, read 2026-12-28), and unemployment
 // against the game's own recent quarters. No other real-world threshold is used. See docs/research/economy-verdict.md.
-function cpEconVerdict(H) {
+function cpEconVerdict(H, rec) {
   const r = H[H.length - 1], g = r[2], inf = r[3], u = r[4], us = H.map(x => x[4]);
-  const gw = Math.round(g * 10) / 10 < 0 ? "Shrinking" : "Growing", iw = Math.round(inf * 10) / 10 > 2 ? "inflation above the Fed's 2% goal" : "inflation at or under the Fed's 2% goal";
+  const gw = rec ? "In recession" : Math.round(g * 10) / 10 < 0 ? "Shrinking" : "Growing", iw = Math.round(inf * 10) / 10 > 2 ? "inflation above the Fed's 2% goal" : "inflation at or under the Fed's 2% goal";
   const uw = u >= Math.max(...us) - 1e-9 ? `unemployment is the highest in ${us.length} quarters` : u <= Math.min(...us) + 1e-9 ? `unemployment is the lowest in ${us.length} quarters` : "";
   return [`${gw}, ${iw}`, `Real growth ${f1(g)}%, inflation ${f1(inf)}%, unemployment ${f1(u)}%${uw ? "; " + uw : ""}. National figures.`];
 }
@@ -644,7 +644,7 @@ function cpEconH() {
     const dir = Math.abs(d) < 0.05 ? "flat" : d > 0 ? "up" : "down", tone = !good || dir == "flat" ? "n" : (d * good > 0 ? "g" : "b");
     return `<button type="button" class="cp-tile cp-t-${tone}${k == ECI ? " on" : ""}" aria-pressed="${k == ECI}" onclick="cpEconSet(${k})"><span class="cp-tl-l">${l}</span><b>${f1(now)}%</b><span class="cp-tl-d">${dir == "flat" ? "Unchanged" : (dir == "up" ? "Up " : "Down ") + f1(Math.abs(d)) + " points"} since last quarter</span></button>`;
   }).join("");
-  const vd = cpEconVerdict(H);
+  const vd = cpEconVerdict(H, G.n.rec);
   return `<section class="cp cp-econ" aria-labelledby="cp-econ-t"><header><span class="cp-kick">The U.S. economy now</span><h2 id="cp-econ-t">${esc(vd[0])}</h2><p class="cp-verdict-sub">${esc(vd[1])}</p></header><div class="cp-econ-main"><div class="cp-tiles" role="group" aria-label="Choose a measure">${tiles}</div><div id="cp-econ-chart" class="cp-econ-chart">${cpEconChartH(ECI)}</div><small class="cp-foot">Latest ${H.length} quarters. Choose a measure to chart it.</small></div><div class="cp-econ-map">${cpValMapH(k => G.S[k].u, v => f1(v) + "%", "Unemployment by state", "Unemployment rate by state.")}</div></section>`;
 }
 // Executive: every department on one board: its head, and how well it is performing.

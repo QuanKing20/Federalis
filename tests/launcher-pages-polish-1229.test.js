@@ -38,11 +38,15 @@ test("Press: every line of the front page is readable, the race figures and the 
     const px = c => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
     const L = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
     const over = (a, b) => ({ r: a.r * a.a + b.r * (1 - a.a), g: a.g * a.a + b.g * (1 - a.a), b: a.b * a.a + b.b * (1 - a.a), a: 1 });
-    const back = e => { const s = []; for (let n = e; n && !n.matches(".mp"); n = n.parentElement) { const c = px(getComputedStyle(n).backgroundColor); s.push(c); if (c.a === 1) break; } let c = { r: 238, g: 229, b: 208, a: 1 }; for (const x of s.reverse()) c = over(x, c); return c; };
+    const back = e => { const s = []; for (let n = e; n && !n.matches(".mp"); n = n.parentElement) { const st = getComputedStyle(n), g = n.matches(".pf-plate") && (st.backgroundImage.match(/rgba?\([^)]*\)/g) || []).map(px).sort((x, y) => L(y) - L(x))[0], c = g || px(st.backgroundColor); s.push(c); if (c.a === 1) break; } let c = { r: 238, g: 229, b: 208, a: 1 }; for (const x of s.reverse()) c = over(x, c); return c; };
     const out = []; document.querySelectorAll(".mp *").forEach(e => { if (e.closest("svg") || !e.getClientRects().length || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
       const bg = back(e), a = L(over(px(getComputedStyle(e).color), bg)), b = L(bg), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); if (k < 4.5) out.push(e.textContent.trim().slice(0, 40) + " " + k.toFixed(2)); });
     return out; });
   assert.deepEqual(bad, []);
+  const over = await p.evaluate(() => opinion("led", { h: "Gov. Riley Banks cleared in Washington", b: "The probe ended without charges.", k: "scandal", q: "Q3 2035" }));
+  assert.match(over, /probe is over/); assert.doesNotMatch(over, /investigation proceeds/);
+  const say = await p.evaluate(() => { const h = h0(), u = h.u, H = h.hist; h.u = 3.9; const s = JSON.stringify(H); H[H.length - 5][0] = 2.6; const up = opinion("led", null); H[H.length - 5][0] = 3.9; const flat = opinion("led", null); h.u = u; h.hist = JSON.parse(s); return { up, flat }; });
+  assert.match(say.up, /harder to find/i, "no 'jobs are plentiful' while joblessness climbs"); assert.match(say.flat, /plentiful/i);
   await p.context().close();
 });
 

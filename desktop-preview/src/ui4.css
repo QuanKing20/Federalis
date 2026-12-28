@@ -2870,3 +2870,7 @@ html body .shell #main-content#main-content[data-screen="News"] .c105-search{bac
 html body .shell #main-content#main-content[data-screen="News"] .c105-compare :is(section,.c105-outlets){background:transparent !important;border-color:#a8946a !important}
 html body .shell #main-content#main-content[data-screen="News"] .c105-compare :is(h3,h4,p,strong,small,span,summary){color:#2b2416 !important}
 html body .shell #main-content#main-content[data-screen="News"] .cpp-c{background:rgba(196,154,58,calc(.08 + var(--a) * .4)) !important;color:#f3f6f9 !important}
+html body .shell #main-content#main-content[data-screen="News"] .mp-search-wrap{background:#e4d9bd !important;border-color:#a8946a !important}
+html body .shell #main-content#main-content[data-screen="News"] .c105-search{background:transparent !important;border-color:transparent !important}
+html body .shell #main-content#main-content[data-screen="News"] .pf-plate b{color:#f4f1ea !important}
+html body .shell #main-content#main-content[data-screen="Economy"] .cp-econ > header h2{text-wrap:balance}

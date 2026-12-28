@@ -199,7 +199,8 @@ function actorByName(x){const h=String(x.h||""),b=String(x.b||""),gv=govNamed(h+
 // whose story it is, as news() stores it: the writer's word first, else the one person the text can mean
 function newsWho(m,x){if(m){if(m.P||m===G.me)return 0;if(m.id&&who(m.id)===m)return m.id;if(m!==G.gov&&m!==G.prs)return-1}const a=actorByName(x);return a?a.P||a===G.me?0:a.id&&who(a.id)===a?a.id:undefined:undefined}
 function opinion(o,lead,kindOverride){const a=appr(),h0_=h0(),mood=G.n.mood,l=OUT[o].lean;const t=G.off<0?"the political field open to challengers":a>58?"approval high":a<42?"approval falling":"opinion divided";
- const e=h0_.u>6?"unemployment is a worry":h0_.u<4.2?"jobs are plentiful":"the economy is steady";
+ const uy=h0_.hist&&h0_.hist.length>4?h0_.hist[h0_.hist.length-5][0]:h0_.u,e=h0_.u>6?"unemployment is a worry":h0_.u-uy>.8?"jobs are getting harder to find":h0_.u<4.2?"jobs are plentiful":"the economy is steady";
+ if(lead&&/\bcleared\b/.test(lead.h||"")&&/ended without charges/.test(lead.b||""))return "The probe is over and brought no charges. That settles the legal question; whether the public’s trust returns depends on what the office does next.";
  if(lead){const kind=kindOverride||nkind(lead),takes={
  law:["The next test is how the law affects public services and working households.","The next test is whether the law’s costs are justified and its obligations enforceable.","Enactment is only one milestone; implementation, legal challenges and measured outcomes matter."],
  fail:["Those who expected help from the proposal will want to know what lawmakers try next.","A defeated proposal is an opportunity to reconsider its costs and scope.","The outcome leaves open whether a narrower compromise could command a majority."],
