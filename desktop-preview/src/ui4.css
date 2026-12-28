@@ -3001,3 +3001,5 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-proj > summary{cursor:pointer;color:#f0d28a;font-weight:600;font-size:.95rem}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-proj[open] > summary{margin-bottom:10px}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-costs .row > span:last-child b{white-space:nowrap}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-costs .row > span:last-child{flex:0 0 auto;min-width:9rem !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-costs .row > span:first-child{min-width:0}

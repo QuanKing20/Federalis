@@ -588,11 +588,11 @@ function cpDraftH() {
   const grp = (A.ec && B.ec) ? B.ec.hh.map((z, c) => [QN5[c], (z.disp / Math.max(1, A.ec.hh[c].disp) - 1) * 100]) : [];
   const mx = Math.max(.5, ...grp.map(x => Math.abs(x[1])));
   const bars = grp.map(([n, v]) => { const w = Math.round(Math.abs(v) / mx * 50), up = v >= 0;
-    return `<li><span>${esc(n)}</span><span class="cpd-axis"><b class="${up ? "up" : "dn"}" style="${up ? "left:50%" : "right:50%"};width:${w}%"></b></span><span class="${up ? "up" : "dn"}">${sg(+v.toFixed(1))}%</span></li>`; }).join("");
+    return `<li><span>${esc(n)}</span><span class="cpd-axis"><b class="${up ? "up" : "dn"}" style="${up ? "left:50%" : "right:50%"};width:${w}%"></b></span><span class="${+v.toFixed(1) === 0 ? "m" : up ? "up" : "dn"}">${+v.toFixed(1) === 0 ? "0%" : sg(+v.toFixed(1)) + "%"}</span></li>`; }).join("");
   // A bill too small to move a statewide number says so, and never prints a signed zero ("-0.0", "+0.0k").
   const small = grp.length > 0 && grp.every(x => Math.abs(x[1]) < .05) && ["u", "w", "pov"].every(k => Math.abs(B[k] - A[k]) < .05), perRes = h.pop > 0 ? Math.abs(net) / h.pop : 0;
   const V = small ? `<div class="cpd-v cpd-n"><small>Unemployment, pay, poverty</small><b>No visible change</b><small>too small to move statewide numbers</small></div>` : [["Unemployment", "u", "pts", 1, -1], ["Average pay", "w", "k", 1, 1], ["Poverty", "pov", "pts", 1, -1]].map(([l, k, u, d, g]) => { const v = B[k] - A[k], r = +v.toFixed(d), ok = r === 0 ? "n" : (v * g > 0 ? "g" : "b");
-    return `<div class="cpd-v cpd-${ok}"><small>${l}</small><b>${r === 0 ? "No change" : (r > 0 ? "+" : "−") + (u == "k" ? "$" + Math.round(Math.abs(r) * 1000).toLocaleString("en-US") : Math.abs(r).toFixed(d))}</b><small>${u == "pts" ? "points" : "a year"} in two years</small></div>`; }).join("");
+    return `<div class="cpd-v cpd-${ok}"><small>${l}</small><b>${r === 0 ? "No change" : (r > 0 ? "+" : "−") + (u == "k" ? "$" + Math.round(Math.abs(r) * 1000).toLocaleString("en-US") : Math.abs(r).toFixed(d))}</b><small>${r === 0 ? "" : u == "pts" ? "points " : "a year "}in two years</small></div>`; }).join("");
   const mem = introOpts().length > 0, ch = DR.ch;
   let vote = "";
   if (ch) { const lean = bi(DR.P), VER = {}; VER[ch] = DR.P; const b = { id: DR.bid, p: DR.P, sp: { id: 0, p: G.me.p }, i: bi(DR.P), def: fed ? 0 : stat(h, DR.P) / rev(h), ver: VER }, w = whip(b, ch), pc = Math.round(w.yy / Math.max(1, w.tot) * 100);

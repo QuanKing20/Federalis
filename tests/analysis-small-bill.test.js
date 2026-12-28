@@ -17,7 +17,7 @@ test("a $10 million school grant says it is too small to move statewide numbers,
   assert.match(h.draft, /per resident a year/);
   assert.match(h.draft, /No visible change/);
   assert.doesNotMatch(h.draft, ZERO);
-  assert.match(h.impact, /Too small to move statewide numbers/);
+  assert.doesNotMatch(h.impact, /Better off|Worse off|Too small/, "said once, in the summary");
   assert.doesNotMatch(h.impact, ZERO);
   assert.doesNotMatch(h.impact, /Uncertainty:/);
 });
