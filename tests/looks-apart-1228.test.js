@@ -34,3 +34,11 @@ test("five people age in the corrected order in a new career, and as before in a
   for (const o of fixed) assert.equal([...o].sort().join(""), "abcdefg", "every painting is still used once");
   assert.equal(run("[...pfIdx().keys()].filter(i=>pfAgeFix.has(i)).length"), 5);
 });
+test("the swing votes on the player's bill are painted when its campaign is opened, and a low stock leaves them for the meeting", () => {
+  const run = start("TX", "D", 3), go = () => J(run, `(()=>{const b=mkB("Minimum Wage Act",[{t:"mw",d:2}],{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,pch(),false);G.foc=null;const L=()=>swing(b).map(x=>x.m.id),had=L().filter(id=>G.cast.f[id]!=null).length,was={...G.cast.f};
+    campaign(b);const drawn=L().filter(id=>G.cast.f[id]!=null).length;focusBill(b.id);const f=L().map(id=>G.cast.f[id]).filter(Boolean),r={n:L().length,had,drawn,now:f.length,own:new Set(f).size,moved:Object.keys(was).filter(id=>G.cast.f[id]!==was[id]).length,looks:new Set(f.map(castLook)).size};return r})()`);
+  const a = go(); assert.ok(a.n >= 4 && a.had < a.n, JSON.stringify(a)); assert.equal(a.drawn, a.had, "drawing the list paints nobody"); assert.equal(a.now, a.n); assert.equal(a.own, a.n, "no face twice"); assert.equal(a.moved, 0); assert.ok(a.looks >= a.n - 1, "different looks: " + JSON.stringify(a));
+  const run2 = start("TX", "R", 4); const b = J(run2, `(()=>{for(const g of [0,2])for(const e of PFL){if(castFree(g,999)<40)break;if(e.g===g&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i])G.cast.rel[e.i]=[G.n.q,0,60,-1]}
+    const b=mkB("Minimum Wage Act",[{t:"mw",d:2}],{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,pch(),false);G.foc=null;const L=swing(b).map(x=>x.m.id),had=L.filter(id=>G.cast.f[id]!=null).length;focusBill(b.id);const now=L.filter(id=>G.cast.f[id]!=null).length,u=L.find(id=>G.cast.f[id]==null);G.cap=4;talk(u,b.id);return{same:had===now,met:G.cast.f[u]!=null}})()`);
+  assert.deepEqual(b, { same: true, met: true });
+});
