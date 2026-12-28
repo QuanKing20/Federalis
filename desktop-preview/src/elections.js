@@ -107,7 +107,7 @@ function elOfficeDetail(v, k, nx) {
   const o = officeFor(k), a = avail(k, nx), lg = legal(k), vv = viab(k), inc = incOf(k, nx), fld = fieldOf(k, nx), X = G.exp && G.exp.k === k && G.exp.yr === nx ? G.exp : null, open = filingOpen();
   const live = !!(G.camp && !G.camp.dead && G.camp.k === k && inRace(G.camp)), over = !!(G.camp && !G.camp.dead && G.camp.k === k && !inRace(G.camp));
   const openSeat = !!(inc && !inc.P && k === "seat" && !willRun(inc, "seat", nx, G.home));
-  const who2 = inc ? `${inc === G.me ? "You" : esc(inc.nm)} ${inc === G.me ? "" : `<small>(${esc(PN(inc.p))}${inc.yrs != null ? `, ${inc.yrs} year${inc.yrs === 1 ? "" : "s"} in office` : ""})</small>`}${openSeat ? " <small>· not seeking re-election, so the seat is open</small>" : ""}` : `<small>No sitting incumbent; ${k === "seat" ? "the seat is open or contested" : "an open race"}.</small>`;
+  const who2 = inc ? `${inc === G.me ? "You" : esc(inc.nm)} ${inc === G.me ? "" : `<small>(${esc(PN(inc.p))}${inc.yrs != null ? `, ${inc.yrs} year${inc.yrs === 1 ? "" : "s"} in office` : ""})</small>`}${openSeat ? ` <small>· ${tlRace(inc, k, nx) ? "barred by the term limit" : "not seeking re-election"}, so the seat is open</small>` : ""}` : `<small>No sitting incumbent; ${k === "seat" ? "the seat is open or contested" : "an open race"}.</small>`;
   const nxy = calOn() && !a.ok ? calNext(k) : null;
   const dates = !a.ok && nxy ? `<div><span>Next election for this office</span><b>${esc(elDay(nxy))}</b></div>` : `<div><span>Filing</span><b>${filingOpen() ? `Open until ${filTxt(G.home,nx,filKey(k))}` : `Closed · ended ${filTxt(G.home,nx,filKey(k))}`}</b></div><div><span>Primary</span><b>${priTxt(G.home,nx)}</b></div><div><span>General election</span><b>${esc(elDay(nx))}</b></div>`;
   let act = "";
@@ -535,7 +535,7 @@ function lawSponsorH(l, sz) {
 function cpRoadH() {
   const y0 = NEXTY(), ys = Array.from({ length: 10 }, (_, i) => y0 + i), held = cpHeld(), rows = [];
   for (const k of ["seat", "ss", "ush", "uss", "gov", "pres"]) {
-    if (k == "ss" && pch() != "SS" && held != "ss") continue;
+    if (k == "ss" && pch() != "SS" && held != "ss" && !(pch() == "SH" && G.sen.length && ltLimit())) continue; // a term-limited representative is shown the other chamber too
     if (k == "seat" && ["SS", "USH", "USS"].includes(pch())) continue;
     let o, lg, ups;
     try { o = officeFor(k); lg = legal(k); ups = ys.map(y => calNext(k, null, y) === y); } catch (e) { continue; }
@@ -543,7 +543,9 @@ function cpRoadH() {
     const fixable = !lg.ok && !lg.perm && /^you need /.test(lg.bar || ""), st = k === held ? "held" : lg.ok ? "open" : lg.perm ? "barred" : fixable ? "fix" : "wait";
     const own = k == "seat" && G.off == 0 && pch() == "SH" ? "SH" : k == "ss" && G.off == 3 ? "SS" : "", tl = st == "held" && own ? tlimOf(G.home, own) : 0;
     // years in office at each election (the same rule eligP uses): past the limit, the seat can no longer be run for
-    const capped = ys.map(y => !!tl && (((G.me.hy || {})[G.off] || 0) + Math.max(0, y + .85 - yNow())) >= tl - .01);
+    const cap0 = tl ? ys.find(y => tlState(own, y).bar) : null, back = TLBACK[G.home] || 99;
+    // barred from the first election past the limit until the state lets a former member return
+    const capped = ys.map(y => cap0 != null && y >= cap0 && y < cap0 + back);
     const lim = st == "held" && (lg.perm || capped[0]);
     rows.push({ k, t: o.t, ups, st, lim, capped, tl, why: st == "held" ? (lim ? "You hold this office; the law bars another term" : tl && capped.some(Boolean) ? `You hold this office; ${sn(G.home)} limits members to ${nn(tl,"year")}` : "You hold this office") : st == "open" ? "Open to you" : st == "barred" ? "Barred by law" : st == "fix" ? esc("Within reach: " + lg.bar.split(" (")[0]) : lg.bar ? esc("Cannot run yet: " + lg.bar.split(" (")[0]) : "Cannot run yet", full: lg.bar ? esc((st == "fix" ? "Within reach: " : "Cannot run yet: ") + lg.bar) : "" });
   }
@@ -554,7 +556,7 @@ function cpRoadH() {
   const run = G.camp && elLive(G.camp) ? G.camp : null, runK = run ? contestOffice(run) : first ? first.r.k : "";
   const head = run ? `You are running for ${klObj(runK)}, ${run.yr}` : first ? `Your next chance: ${first.r.t}, ${first.y}` : "No race is open to you in the next ten years";
   const th = ys.map((y, i) => `<th scope="col" class="${i == 0 ? "now" : ""}">${y}</th>`).join("");
-  const body = rows.map(r => `<tr class="cpr-${r.st}"><th scope="row">${esc(r.t)}<small>${r.why}</small></th>${r.ups.map((u, i) => `<td class="${i == 0 ? "now" : ""}">${u && shut && i == 0 && r.st != "held" ? `<i class="cp-dot cp-wait" title="${esc(r.t)}, ${ys[0]}: filing has closed"></i><span class="cp-sr">Filing has closed</span>` : u ? `<i class="cp-dot cp-${r.capped && r.capped[i] ? "barred" : r.st}" title="${esc(r.t)}, ${ys[i]}: ${r.capped && r.capped[i] ? "term limit reached" : r.full || r.why}"></i><span class="cp-sr">${r.why}</span>` : ""}</td>`).join("")}</tr>`).join("");
+  const body = rows.map(r => `<tr class="cpr-${r.st}"><th scope="row">${esc(r.t)}<small>${r.why}</small></th>${r.ups.map((u, i) => `<td class="${i == 0 ? "now" : ""}">${u && shut && i == 0 && r.st != "held" ? `<i class="cp-dot cp-wait" title="${esc(r.t)}, ${ys[0]}: filing has closed"></i><span class="cp-sr">Filing has closed</span>` : u ? `<i class="cp-dot cp-${r.capped && r.capped[i] ? "barred" : r.st == "held" && r.capped && r.capped.slice(0, i).some(Boolean) ? "open" : r.st}" title="${esc(r.t)}, ${ys[i]}: ${r.capped && r.capped[i] ? "term limit reached" : r.full || r.why}"></i><span class="cp-sr">${r.why}</span>` : ""}</td>`).join("")}</tr>`).join("");
   return `<section class="cp cp-road" aria-labelledby="cp-road-t"><header class="cp-road-h"><div><span class="cp-kick">The road ahead</span><h2 id="cp-road-t">${esc(head)}</h2></div>${cpMapH(runK == "pres" ? "all" : [], { zoom: runK != "pres", label: "Where your next race is held", cap: runK ? (runK == "pres" ? "A presidential race is national" : sn(G.home) + (run ? " is where you are running" : " is where you would run")) : sn(G.home) })}</header><div class="cp-scroll"><table><caption class="cp-sr">Election years for each office over the next ten years. A dot is a general election.</caption><thead><tr><td></td>${th}</tr></thead><tbody>${body}</tbody></table></div><footer class="cp-leg"><span><i class="cp-dot cp-held"></i>You hold it</span><span><i class="cp-dot cp-open"></i>Open to you</span><span><i class="cp-dot cp-fix"></i>Open once you pay or collect signatures</span><span><i class="cp-dot cp-wait"></i>Cannot run yet</span><span><i class="cp-dot cp-barred"></i>Barred by law</span><small>${shut ? `Filing for ${y0} has closed. ` : ""}Eligibility is shown as of today.</small></footer></section>`;
 }
 function cpCareerH() {

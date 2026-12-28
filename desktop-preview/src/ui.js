@@ -339,7 +339,7 @@ function qrBuild(s0,k,desk,headlines,msgText){if(!s0)return null;const s1=qrSnap
    // "X is cleared." followed by "X was cleared. You took no action." says one thing twice
    tx=tx.filter((t,i)=>!tx.some((z,j)=>j>i&&z.replace(/ is /g," was ").startsWith(t.replace(/ is /g," was "))));
    let out="";for(const t of tx){if((out+" "+t).length>230&&out)break;out+=(out?" ":"")+t}
-   ev.push({sid:st.id,t:st.t||"A development",x:out,id:pc?pc.id:null,nm:pc?"":String(st.d&&st.d.pn&&st.d.pn.nm||""),w:(ent.some(e=>e.y)?3:0)+ent.length+(st.sc==G.home?1:0)})}}catch(e){}
+   ev.push({sid:st.id,t:st.t||(SXC[st.k]||SXC.gen)[2],x:out,id:pc?pc.id:null,nm:pc?"":String(st.d&&st.d.pn&&st.d.pn.nm||""),w:(ent.some(e=>e.y)?3:0)+ent.length+(st.sc==G.home?1:0)})}}catch(e){}
  const own=qrOwn(s0,s1),top=[];came=came.filter(c=>!own.L.some(o=>String(o.t).includes(c.on)));/* a bill of the player's own is told once */for(let n=0;n<Math.max(1,3-own.L.length)&&ev.length;n++){let bi=0;for(let j=1;j<ev.length;j++)if(ev[j].w>ev[bi].w)bi=j;top.push(ev.splice(bi,1)[0])}
 
  const also=[],sn0=new Set();for(const h of headlines||[]){const t=String(h).trim().replace(/^./,c=>c.toUpperCase());if(t.length<12||/no longer applicable\.$/.test(t)||sn0.has(t)||own.used.includes(String(h))||own.used.includes(t)||top.some(e=>t.includes(e.t)))continue;sn0.add(t);also.push(t)}
@@ -368,7 +368,7 @@ function toastH(m){if(typeof chxHas=="function"&&chxHas()&&CXR.msg===m&&(tab=="O
 function ownElecLab(nxt){try{if(!G||!nxt||nxt.k!=="elect"||typeof calNext!=="function")return"";const k=G.off==1?"gov":G.off==2?"pres":({0:"seat",3:"ss",4:"ush",5:"uss"})[G.off];if(!k)return"";const y=calNext(k,null,NEXTY());if(!y||y===NEXTY())return"";
  const lg=typeof legal=="function"?legal(k):null;if(lg&&lg.perm)return"";
  const own=k=="seat"&&G.off==0&&pch()=="SH"?"SH":k=="ss"&&G.off==3?"SS":"",tl=own&&typeof tlimOf=="function"?tlimOf(G.home,own):0;
- if(tl&&(((G.me.hy||{})[G.off]||0)+Math.max(0,y+.85-yNow()))>=tl-.01)return"";
+ if(tl&&tlState(own,y).bar)return"";
  return qlab((y-2027)*4+3)}catch(e){return""}}
 function render0(){const a=$("app"),b=$("bar");
  if(typeof SB!=="undefined"&&SB.enabled&&SB.busy){tfShellReset();a.innerHTML=saveBrowserBusyH();b.style.display="none";LT=null;return}

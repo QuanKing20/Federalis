@@ -64,8 +64,12 @@ function balDeadline(C){if(balFile(C))return;C.dead=1;G.me.nr={yr:C.yr,q:G.n.q,m
 // What a player needs to know before the deadline: how many names, how fast they come in, and when filing closes. Pure: reads state only.
 function balPlan(k){const r=balRoute(k);if(!r||!r.b||!r.b.sig||r.ok)return"";const key=r.key,need=r.b.sig,have=r.have,left=Math.max(0,need-have);
  const pace=Math.max(1,key==="seat"&&typeof grCit==="function"&&grCit()?grFieldMoves()[0].n:Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(need)*(typeof grRunUp==="function"?grRunUp():1))),slots=Math.ceil(left/pace);
- const yr=NEXTY(),when=typeof filTxt==="function"?` Filing closes ${filTxt(G.home,yr,key)}.`:"";
+ const yr=NEXTY(),reach=balReach(key,pace,balLeft(yr),G.cap),when=(typeof filTxt==="function"?` Filing closes ${filTxt(G.home,yr,key)}.`:"")+(reach<left&&!r.fee&&!r.b.fee?` That cannot be done in time: every slot from now until then would bring in about ${reach} of the ${left} you still need. Signatures do not carry over to the next election, so your slots are better spent elsewhere until then.`:"");
  return`${r.fee||r.b.fee?`You can instead pay the ${balMon(r.b.fee)} filing fee at filing. `:""}Each schedule slot spent collecting brings in about ${pace} valid signatures, so you need about ${nn(slots,"slot")} in all.${balVol(key)?` Once you have started collecting, your volunteers and staff add about ${balVol(key)} more each quarter on their own.`:""}${when}`}
+// Signatures still within reach before filing closes: every slot of this quarter and of the `left` quarters after it, and the volunteers who join once collecting has begun. Pure.
+function balReach(key,pace,left,now=slotMax()){return now*pace+Math.max(0,left)*(slotMax()*pace+balVol(key))}
+const balPace=need=>Math.max(1,Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(need)*(typeof grRunUp==="function"?grRunUp():1)));
+const balLeft=yr=>filQ(G.home,yr)-(G.n.q-(yr-2027)*4); // whole quarters after this one in which filing is still open
 const balScale=sig=>Math.min(75,Math.max(1,sig/400));
 // Volunteers and staff collect names between the player's own drives (a real candidate does not gather 10,000 signatures alone). Per quarter a base of local supporters (60),
 // the organization built so far (3 per point, `oo().org`) and each staff member (30) bring in names, scaled like a drive by the size of the requirement.
@@ -219,7 +223,7 @@ function detailH(k,nx){const o=officeFor(k),a=avail(k,nx),lg=legal(k),v=viab(k),
  live=!!(G.camp&&!G.camp.dead&&G.camp.k==k&&inRace(G.camp)),over=!!(G.camp&&!G.camp.dead&&G.camp.k==k&&!inRace(G.camp));
  const ck=i=>`<div class="n"><small class="${i.ok?"up":"dn"}">${i.ok?"✓":"✗"}</small> ${esc(i.t)} <small class="m">${i.need?`${esc(String(i.have))} / ${esc(String(i.need))}`:esc(String(i.have))}${i.note?" — "+esc(i.note):""}</small></div>`;
  const openSeat=!!(inc&&!inc.P&&k=="seat"&&!willRun(inc,"seat",nx,G.home));
- const who2=inc?`${inc===G.me?"You":esc(inc.nm)} ${inc===G.me?"":`<small class="m">(${esc(PN(inc.p))}${inc.yrs!=null?`, ${inc.yrs} year${inc.yrs==1?"":"s"} in office`:""})</small>`}${openSeat?` <small class="m">· not seeking re-election, so the seat is open</small>`:""}`:`<small class="m">No sitting incumbent; ${k=="seat"?"the seat is open or contested":"an open race"}.</small>`;
+ const who2=inc?`${inc===G.me?"You":esc(inc.nm)} ${inc===G.me?"":`<small class="m">(${esc(PN(inc.p))}${inc.yrs!=null?`, ${inc.yrs} year${inc.yrs==1?"":"s"} in office`:""})</small>`}${openSeat?` <small class="m">· ${tlRace(inc,k,nx)?"barred by the term limit":"not seeking re-election"}, so the seat is open</small>`:""}`:`<small class="m">No sitting incumbent; ${k=="seat"?"the seat is open or contested":"an open race"}.</small>`;
  const nxy=calOn()&&(!a.ok||over)?(over?nextBallotYr(k):calNext(k)):null,dates=(!a.ok||over)&&nxy?`<div class="n"><b>Next election for this office:</b> ${esc(elDay(nxy))}</div>`:k=="seat"&&G.off>=0&&!a.ok?"":`<div class="n"><b>Filing:</b> ${filingOpen()?`open until ${filTxt(G.home,nx,filKey(k))}`:`<span class="dn">closed — it ended ${filTxt(G.home,nx,filKey(k))}</span>`}</div><div class="n"><b>Primary:</b> ${priTxt(G.home,nx)} <small class="m">· Debates: third quarter</small></div><div class="n"><b>General election:</b> ${esc(elDay(nx))}</div>`;
  let act="",split="";
  if(over){const nom=G.camp.nom[G.me.p],nxo=calOn()?nextBallotYr(k):null;

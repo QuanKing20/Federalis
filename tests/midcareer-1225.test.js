@@ -219,14 +219,17 @@ test("the road-ahead and career centerpieces draw real state without changing it
 });
 
 test("the editors' note on an election gives a view tied to the paper, and the road ahead honours term limits", () => {
-  const run = career("OH", 5, 24);
+  let run = null;
+  for (let sd = 5; sd < 25 && !run; sd++) { const r = career("OH", sd, 24); if (r("G.off===0&&G.me.hy&&G.me.hy[0]===6")) run = r; } // a member re-elected three times
+  assert.ok(run, "a career in twenty reached a fourth term");
   const lead = JSON.parse(run(`JSON.stringify(G.news.filter(x=>x.rk&&G.rwl[x.rk]&&G.rwl[x.rk].who)[0]||null)`));
   assert.ok(lead, "an election story exists");
   const her = run(`opinion("her",${JSON.stringify(lead)})`), dis = run(`opinion("dis",${JSON.stringify(lead)})`);
   assert.doesNotMatch(her, /On today’s lead|“/);
   assert.notEqual(her, dis, "a progressive and a conservative paper do not write the same note");
   const road = run(`(G.off=0,cpRoadH())`);
-  assert.match(road, /limits members to \d+ years/);
+  // six years served, so the term now running ends at eight: Ohio allows no other (Ohio Constitution, Article II, Section 2)
+  assert.match(road, /the law bars another term/);
   assert.match(road, /class="cp-dot cp-barred"/);
 });
 

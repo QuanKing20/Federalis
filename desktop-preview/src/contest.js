@@ -86,7 +86,9 @@ function strengths(C,c){const o=[],s=cs(C,c);if(s.nid>60)o.push("well known");if
 // in the player's race and an open seat in the world are the same event. Pure: no random stream, so it is safe while rendering.
 function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(typeof cnLast=="function"&&cnLast(hd))return false;const amb=hd.amb==null?.5:hd.amb,
  pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):(w=>cl((.011*Math.max(0,(hd.yrs||0)-4)+(1-amb)*.05)*w[0]+w[1]+(hd.sc?.1:0),0,.5))(mdLeave(hd));
- return eligible(hd,k)&&hn(hd.id,yr)>pr}
+ return eligible(hd,k)&&!tlRace(hd,k,yr)&&hn(hd.id,yr)>pr}
+// the sitting state legislator is barred by the state's term limit from running again in year yr
+function tlRace(hd,k,yr){const c=k=="ss"?"SS":k=="seat"?chOf(hd):"";return(c=="SH"||c=="SS")&&tlOut(hd,c,yr)}
 // The seat a newcomer contests. A party recruits for its own openings before it asks a first-time candidate to take on a
 // sitting member of the same party, and it recruits near where that candidate is already known (the last tie-break is the
 // distance from the candidate's own district). Pure, so the candidacy screen shows the race that will actually be run.
@@ -95,7 +97,8 @@ function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(typeof cnLast=="functio
 // The person who beat you for an office is still in it. When you run for that office again and they will be on the ballot, the race is for their seat:
 // a comeback is a rematch, not a different district (so what you did to them out of office, stories.js rvPressed/rvTruceWith, applies).
 function nemSeat(k,L,yr){const n=G.me&&G.me.nem;if(!n||n.k!==k)return null;const m=(L||[]).find(x=>x.id===n.id&&!x.P);return m&&willRun(m,k,yr,G.home)?m:null}
-function recruitSeat(me,yr){const M=G.leg.filter(m=>!m.P);if(!M.length)return null;const p=me.p,dl=me.dl==null?0:me.dl,
+// In a state that elects half its house at a time (North Dakota), only a seat on this year's ballot can be recruited for.
+function recruitSeat(me,yr){const A=G.leg.filter(m=>!m.P);if(!A.length)return null;const up=A.filter(m=>seatUpC(G.home,"SH",yr,m)),M=up.length?up:A;const p=me.p,dl=me.dl==null?0:me.dl,
  rank=m=>{const open=!willRun(m,"seat",yr,G.home),own=m.p==p;return open?(own?0:1):(own?2:3)};
  return nemSeat("seat",M,yr)||M.slice().sort((a,b)=>rank(a)-rank(b)||Math.abs(a.dl-dl)-Math.abs(b.dl-dl)||a.id-b.id)[0]}
 // ---- building a contest

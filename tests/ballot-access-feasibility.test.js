@@ -62,3 +62,10 @@ test("volunteers add names each quarter by themselves once a drive has started, 
   run('G.stf=2'); assert.ok(run('balVol("ss")') > per, "staff add names");
   run('G.me.pet.ss=balOf(G.home,"ss").sig'); const full = run('petHave("ss")'); run("G.inbox=[];tick(1);G.inbox=[]"); assert.equal(run('petHave("ss")'), full, "nothing added once the petition is complete");
 });
+test("a newcomer in North Dakota, which elects half its House at a time, is recruited for a seat on that year's ballot", () => {
+  const run = runtime(ROOT);
+  for (const sd of [81, 82, 83, 84]) {
+    run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "ND", pt: "D", sd, nm: "Cit", start: "citizen", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;G.inbox=[];');
+    for (const y of [2028, 2030, 2032]) assert.equal(run(`seatUpC("ND","SH",${y},recruitSeat(G.me,${y}))`), true, sd + " " + y);
+  }
+});

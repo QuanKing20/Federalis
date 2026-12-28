@@ -112,6 +112,7 @@ const CXL={
  "grb/0:ign":"Keep your distance for now. The party moves on to other business.",
  "hou/0:sup":"Get more homes built, which takes years. This opens a draft for you to finish.","hou/0:cap":"Hold down rent increases by law. This opens a draft for you to finish.","hou/0:ign":"Spend nothing on it now. If prices keep climbing, voters hold it against you.",
  "lt/ltword:ltnoword":"Go quietly. The agencies take their lead from the next administration.",
+ "lt/ltlimit:ltroad":"Look at the offices the law still leaves open, and what each race asks for.","lt/ltlimit:ltstay":(s,it)=>/^ltG/.test(it.key||"")?"Run this race as planned. If you win, that term is your last in this office.":"Finish this term first. Any other race open to you waits under Elections.",
  "out/0:fund":"Bring in a little money for your next campaign. More volunteers and allies mean more of it.","out/0:ign":"Rest. The volunteer group you have built shrinks a little.",
  "pag/0:ign":"Leave it for now. Nothing moves on it until you act.","pcb/0:ign":"Say nothing. The story runs without you.","pns/0:ign":"Leave the post empty for now.",
  "pcl/0:ign":"Keep out of it. If nobody settles it, it becomes public and both departments suffer.","pcl/1:ign":"Keep out of it. Without a ruling, one of them quits.",

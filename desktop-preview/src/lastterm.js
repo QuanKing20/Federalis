@@ -5,15 +5,13 @@
 // Each choice is remembered by the people it touches (remember()) and is written to G.me.lt (optional field, so older saves load unchanged).
 // It never creates people, never draws a random number, and never changes state while rendering.
 
-const LTOPS=new Set(["ltpress","ltcarry","ltride","ltbrief","ltsay","ltrefuse","ltspeech","ltquiet","ltscore","ltwalk","ltstaff","ltsilent","ltword","ltnoword","ltnone"]);
+const LTOPS=new Set(["ltpress","ltcarry","ltride","ltbrief","ltsay","ltrefuse","ltspeech","ltquiet","ltscore","ltwalk","ltstaff","ltsilent","ltword","ltnoword","ltnone","ltroad","ltstay"]);
 // {yr, eq, left, why}: the player holds office, is leaving it at the election of year yr, and the election is no more than 4 quarters away.
 function ltOn(){try{const me=G.me;if(!me||G.off<0||G.off>5||!me.id&&me.id!==0)return null;
  const yr=typeof seatYr=="function"?seatYr():NEXTY(),eq=(yr-2027)*4+3,left=eq-G.n.q,C=G.camp&&!G.camp.dead&&G.camp.yr==yr?G.camp:null;
- let why=null;if(C&&C.out==="primary")why="primary";else if(!C&&ltBar())why="term";else if(me.nr&&me.nr.yr==yr&&!(C&&C.ph))why="sit";
+ let why=null;if(ltLimit())why="limit";else if(C&&C.out==="primary")why="primary";else if(me.nr&&me.nr.yr==yr&&!(C&&C.ph))why="sit";
  else if(!C&&!me.nr&&typeof filingOpen=="function"&&!filingOpen()&&G.n.q>(yr-2027)*4+filQ(G.home,yr))why="late"; // filing closed and nothing was filed
  if(!why||left<0||left>4)return null;return{yr,eq,left,why}}catch(e){return null}}
-// the rule that keeps the player from seeking the office they hold again (a term limit), in the words of eligP, or "" when they may run
-function ltBar(){const k=["seat","gov","pres","ss","ush","uss"][G.off];if(!k||plAge()<MINAGE[k])return"";return eligP(k)||""}
 // the member from the player's party who would take the seat if the party holds it: the nominee of an open contest, else null
 function ltHeir(L){try{const C=G.camp;if(!C||C.yr!=L.yr||!C.nom)return null;const w=C.nom[G.me.p];return w&&!w.P&&w.id!=null?w:null}catch(e){return null}}
 // the live bill of the player's that is closest to passing in its own chamber, and the member who would carry it on
@@ -21,15 +19,30 @@ function ltBill(){const c=typeof pch=="function"?pch():null;if(!c)return null;le
  for(const b of G.bills){if(b.sp.id!=0||b.req||b.org!=c||["law","dead","exec"].includes(b.st))continue;let s=0;try{const w=whipN(b,b.ch);s=w&&w.need?w.y/w.need:0}catch(e){}if(b.st=="calendar")s+=.3;if(s>bs||s==bs&&b.id<best.id){bs=s;best=b}}
  if(!best)return null;const ms=members(best.org),cos=(best.cos||[]).map(id=>ms.find(m=>m.id==id&&!m.P)).filter(Boolean).sort((x,y)=>((y.p==G.me.p)-(x.p==G.me.p))||(y.rel||0)-(x.rel||0)||x.id-y.id);
  return{b:best,heir:cos[0]||null}}
+// The law bars another term in the office the player holds: the rule in words, or "" (an age bar is not a limit). Pure.
+function ltLimit(){const k=ltKey();if(!k)return"";const b=eligP(k);return b&&!/must be/.test(b)?b:""}
+const ltKey=()=>({0:"seat",1:"gov",2:"pres",3:"ss",4:"ush",5:"uss"})[G.off]||"";
+// the other offices the player may still seek, with the first election for each. Pure.
+function ltOpenTo(){const own=ltKey(),out=[];for(const k of["ss","ush","uss","gov"]){if(k==own||k=="ss"&&!["SH"].includes(pch())||k=="ush"&&["USH","USS"].includes(pch())||k=="ush"&&ltExec()||k=="uss"&&pch()=="USS"||G.off==2||eligP(k))continue;
+ const y=calNext(k,calSeatM(k,NEXTY()));if(y)out.push({k,y,t:officeFor(k).t})}return out}
+function ltLimitCard(){const old=G.me.tlo?" Earlier versions of the game counted this limit one term too long.":"";
+ if(G.me.tlg&&!(G.me.lt||{}).tlg){ltRec().tlg=1;post("lt",{key:"ltG"+G.me.tlg,sub:"ltlimit",tag:"Term limit",pri:16,dl:3,t:"If you win this race, the next term is your last",
+  body:`${sn(G.home)} limits members of your chamber to ${nn(tlimOf(G.home,G.me.tlg.slice(0,2)),"year")} in office.${old} You had already filed for the ${G.me.tlg.slice(2)} election, so this race stands. You cannot run for the seat again after it.`,
+  why:"Your filing was accepted, so nothing you have paid for or collected is lost. Plan now for the office after this one.",opts:[{id:"ltroad",l:"See the offices open to you"},{id:"ltstay",l:"Go on with the race"}]});return}
+ const why=ltLimit();if(!why)return;const R=ltRec(),k=ltKey(),yr=typeof seatYr=="function"?seatYr():NEXTY();if(R["t"+k]!=null&&G.n.q-R["t"+k]<32)return;R["t"+k]=G.n.q;const o=ltOpenTo(),end=qlab((yr-2027)*4+3);
+ post("lt",{key:"ltT"+k+yr,sub:"ltlimit",tag:"Term limit",pri:16,dl:3,t:"This is your last term in this office",
+  body:`${why[0].toUpperCase()+why.slice(1)}.${old} You stay in office until the winner of the ${yr} election takes over.${o.length?` The law still lets you run for: ${o.map(x=>`${x.t} (${x.y})`).join("; ")}.`:""}`,
+  why:"What you do now decides whether this is an ending. A race for another office needs money, allies and, in many states, signatures before filing closes.",
+  opts:[...(o.length?[{id:"ltroad",l:"See the offices open to you"}]:[]),{id:"ltstay",l:"Give this term to the work at hand"}]})}
 function ltRec(){const me=G.me;return me.lt||(me.lt={})}
 function ltNm(m){return m?(typeof fbNm=="function"?fbNm(m,m.ch||"SH"):m.nm):"a colleague"}
 const LTWHY={primary:"You lost the primary, so you are not on the November ballot.",sit:"You decided not to run again.",late:"Filing for your seat has closed and you did not file, so you are not on the November ballot."};
-function ltWhy(L){if(L.why=="sit"){const n=G.me.nr||{};if(n.missed)return"You missed the filing deadline, so you are not on the November ballot.";const f=typeof filingOpen=="function"&&filingOpen();if(f)return"You have said you will not run again. Filing is still open, so you can change your mind until it closes.";}if(L.why=="term"){const b=ltBar();return b?`You cannot run for this office again: ${b}.`:"You cannot run for this office again."}return LTWHY[L.why]}
+function ltWhy(L){if(L.why=="sit"){const n=G.me.nr||{};if(n.missed)return"You missed the filing deadline, so you are not on the November ballot.";const f=typeof filingOpen=="function"&&filingOpen();if(f)return"You have said you will not run again. Filing is still open, so you can change your mind until it closes.";}if(L.why=="limit"){const b=ltLimit();return b?`You cannot run for this office again: ${b}.`:"You cannot run for this office again."}return LTWHY[L.why]}
 const ltExec=()=>G.off==1||G.off==2;
 // what is handed on, in the words of the office: only a legislator has a seat and a district file; a President or governor hands on an office and a briefing
 const ltJob=()=>G.off==2?"President":"governor",ltFile=()=>ltExec()?"the transition briefing":"the district file";
 const ltWhere=()=>G.off==2?"the nation":G.off==1?"the state":"the chamber";
-function ltTick(){const L=ltOn();if(!L)return;const me=G.me,R=ltRec(),k=L.yr;
+function ltTick(){ltLimitCard();const L=ltOn();if(!L)return;const me=G.me,R=ltRec(),k=L.yr;
  if(!R["a"+k]){R["a"+k]=G.n.q;const x=ltBill();
   if(x){const{b,heir}=x;post("lt",{key:"ltA"+k,sub:"ltbill",tag:"Your last bill",bill:b.id,hid:heir?heir.id:null,pri:18,dl:3,
    t:`Your last bill: “${b.t}”`,body:`${ltWhy(L)} The election is ${L.left>1?`${L.left} quarters`:"a quarter"} away, and the ${ltExec()?"office":"seat"} is yours until the winner is sworn in. “${b.t}” is the bill of yours closest to passing. ${heir?`${ltNm(heir)} (${heir.p}) is a co-sponsor and would carry it if you left it behind.`:"No co-sponsor would carry it, so it dies when your term ends."}`,
@@ -81,6 +94,7 @@ function ltBackPrimary(m,a,b){try{const R=ltRec(),id=R.back;if(!id)return null;c
  if(R.pri!="won")return null;o.cash=o.cash||35;if(m.p=="D")a.w=o,a.back=1,a.from=undefined;else b.w=o,b.back=1,b.from=undefined;return{w:o,pts:.5}}catch(e){return null}}
 function ltOpenDone(m,w,bk){try{const R=ltRec();R.res={id:w.w.id,flip:w.w.p!=m.p,backed:!!bk&&w.w===bk.w}}catch(e){}}
 function ltAct(it,oid){const me=G.me,R=ltRec(),L=ltOn()||{yr:Y0()};
+ if(it.sub=="ltlimit"){if(oid=="ltroad"){tab="Elections";return"The offices you may still seek, and what each one asks of you, are under Elections."}return"You carry on. The other offices stay open to you under Elections."}
  if(it.sub=="ltbill"){const b=G.bills.find(x=>x.id==it.bill);if(!b||["law","dead"].includes(b.st))return"That bill is no longer waiting.";
   if(oid=="ltpress"){if(G.cap<1)return"Your schedule is full this quarter.";G.cap--;b.idle=0;b.att=Math.max(b.att||0,.45);b.pq=G.n.q;log(b,b.ch,"press","The sponsor, who is leaving office, pressed for a vote before the session ends.");R.bill="pressed";
    const c=b.st=="committee"?who((cmte(b.ch,b.cm)||{}).chair):G.ld[b.ch]&&who(G.ld[b.ch].lead);if(c&&!c.P)remember(c,"note",0,"you asked them to move your last bill",b.id);return`You pressed for “${b.t}”. The ${b.st=="committee"?"chair":"leader"} knows it is your last chance and will weigh it with the count.`}

@@ -24,7 +24,7 @@ test("losing a race names the winner as the rival, and the comeback desk says wh
   assert.match(a.body, new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ".* holds the .*seat you lost"));
   assert.match(a.body, /(Filing|Rematch for .+, filing) for \d{4}: /);
   assert.doesNotMatch(a.body, /seat seat/);
-  assert.ok(a.opts.some(o => o.id === "rv_meet" && o.g === "Your rival"));
+  assert.ok(a.opts.some(o => o.id === "rv_meet" && ["Your rival", "What fits now"].includes(o.g)), "meeting the rival is offered, under its own heading or among the three that fit now");
 });
 test("pointing to the rival's record needs a real vote to point to, and cites it", () => {
   const g = lostGame();
