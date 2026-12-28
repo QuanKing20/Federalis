@@ -2771,3 +2771,8 @@ html body .shell main.view .people-filter{min-width:max-content !important}
 html[data-ch57] .ch57-toolbar .people-filters,html body .shell main.view[data-screen="People"] .people-filters{display:flex !important;flex-wrap:wrap !important;gap:8px 14px !important;align-items:end}
 html body .shell main.view[data-screen="People"] .people-filters button{white-space:nowrap !important;flex:none}
 html body .shell main.view select{padding-right:34px}
+
+/* People strip: six leaders always share the strip's width instead of running past it */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip{flex-wrap:nowrap !important;min-width:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps{flex:1 1 0 !important;width:auto !important;min-width:0 !important;max-width:112px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps *{min-width:0;overflow-wrap:anywhere}
