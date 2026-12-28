@@ -2838,7 +2838,7 @@ html body .shell #main-content[data-screen="Energy"] .cpe-pipe li{grid-template-
 html body .shell #main-content#main-content[data-screen="History"] .cpr-plot{margin-right:34px}
 
 /* Nation: the title keeps its own row under the unsaved notice, the state record sits under the map it is chosen from, and the trend chart sits beside the measures that change it */
-@media(min-width:1000px){
+@media(min-width:840px){
 html body .shell #main-content#main-content[data-screen="State"] > .c{grid-column:1/-1;grid-row:1}
 html body .shell #main-content#main-content[data-screen="State"] > header.scene{grid-column:1/-1;grid-row:2}
 html body .shell #main-content#main-content[data-screen="State"] .nation-atlas{grid-column:1;grid-row:3;align-self:start}
@@ -2874,3 +2874,19 @@ html body .shell #main-content#main-content[data-screen="News"] .mp-search-wrap{
 html body .shell #main-content#main-content[data-screen="News"] .c105-search{background:transparent !important;border-color:transparent !important}
 html body .shell #main-content#main-content[data-screen="News"] .pf-plate b{color:#f4f1ea !important}
 html body .shell #main-content#main-content[data-screen="Economy"] .cp-econ > header h2{text-wrap:balance}
+
+/* Scorecards print a unit beside the figure, smaller */
+html body .shell #main-content#main-content[data-screen="State"] .cp-nation li b .cpn-u{font-size:.9rem;font-weight:400;font-family:var(--sans,sans-serif);opacity:.9}
+html body .shell #main-content#main-content[data-screen="Energy"] .ch76-energy{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+html body .shell #main-content#main-content[data-screen="Energy"] .cpe-pipe li{grid-template-columns:minmax(150px,1fr) minmax(90px,1.4fr) 76px minmax(200px,1.5fr)}
+html body .shell #main-content#main-content[data-screen="History"] .cpr-mk.cpr-r2{--top:236px;top:236px !important}
+/* 150% scaling (a 960px-wide window): nothing cut off, every page keeps its title */
+@media(max-width:1100px){
+html body .shell #main-content#main-content[data-screen="Economy"] .cp-tile .cp-tl-l{letter-spacing:0 !important;font-size:.66rem !important;overflow-wrap:anywhere}
+html body .shell #main-content#main-content[data-screen="News"] > header.scene h2{font-size:2rem !important;white-space:nowrap}
+html body .shell #main-content#main-content[data-screen="News"] > header.scene,html body .shell #main-content#main-content[data-screen="News"] > header.scene .cap{height:auto !important;min-height:0 !important}
+html body .shell #main-content#main-content[data-screen="News"] > header.scene small{white-space:nowrap}
+html body .shell #main-content#main-content[data-screen="Stories"] > header.scene .scene-heading h2{display:block !important;font-size:2rem !important}
+html body .shell #main-content#main-content[data-screen="Stories"] > header.scene .scene-heading{display:block !important}
+html body .shell #main-content#main-content[data-screen="Energy"] .cpe-pipe li{grid-template-columns:minmax(120px,1fr) minmax(70px,.8fr) 72px minmax(180px,1.6fr)}
+}

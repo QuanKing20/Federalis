@@ -177,7 +177,7 @@ function worldTick(){try{vpEnsure();presExit()}catch(e){}try{ltEnsure();govExit(
 }
 // ---- the press: three outlets cover the same events differently
 const OUT={led:{n:"The Capitol Ledger",s:"Independent · Since the first session",c:"var(--br)",lean:0},her:{n:"Commonwealth Herald",s:"Progressive daily",c:"var(--D)",lean:-1},dis:{n:"The Free Dispatch",s:"Conservative weekly",c:"var(--R)",lean:1}};
-function nkind(x){const h=x.h;return/Federal law|State law|adopts/.test(h)?"law":/dies|vetoed/.test(h)?"fail":/Ethics|resigns|cleared|scandal/i.test(h)?"scandal":/Hurricane|Wildfire|Flood|Tornado/.test(h)?"disaster":/elections|wins|ousts|challenges|switches|clash/.test(h)?"politics":/budget|in review|working/.test(h)?"econ":"misc"}
+function nkind(x){const h=x.h;return/Federal law|State law|adopts|\benacts\b|\bbecomes law\b|^New law in |^Congress sends|clears Congress/.test(h)||/^(?:Gov\.|President) .+ (?:signs|signed) the .+\d+[–-]\d+/.test(x.b||"")?"law":/dies|vetoed/.test(h)?"fail":/Ethics|resigns|cleared|scandal/i.test(h)?"scandal":/Hurricane|Wildfire|Flood|Tornado/.test(h)?"disaster":/elections|wins|ousts|challenges|switches|clash/.test(h)?"politics":/budget|in review|working|^Recession|^Recovery|^Jobless|^Layoffs|^Paychecks|^Fed (?:raises|cuts)|^Debt passes|^Deficit tops|[Hh]ousing costs|is hiring across|cannot find workers|^Trade partners|[Bb]anking stress|[Gg]lobal slowdown/.test(h)?"econ":"misc"}
 function framed(x,o,kind=nkind(x)){const k=kind,l=OUT[o].lean,pt=(x.b.match(/\((D|R)\)/)||x.h.match(/\((D|R)\)/)||[])[1]||(/Democratic/.test(x.b)?"D":/Republican/.test(x.b)?"R":""),side=pt=="D"?-1:pt=="R"?1:0;
  if(!l||k=="disaster"||k=="misc")return{h:x.h,d:""};
  const ally=side==l,foe=side==-l;
@@ -201,6 +201,7 @@ function newsWho(m,x){if(m){if(m.P||m===G.me)return 0;if(m.id&&who(m.id)===m)ret
 function opinion(o,lead,kindOverride){const a=appr(),h0_=h0(),mood=G.n.mood,l=OUT[o].lean;const t=G.off<0?"the political field open to challengers":a>58?"approval high":a<42?"approval falling":"opinion divided";
  const uy=h0_.hist&&h0_.hist.length>4?h0_.hist[h0_.hist.length-5][0]:h0_.u,e=h0_.u>6?"unemployment is a worry":h0_.u-uy>.8?"jobs are getting harder to find":h0_.u<4.2?"jobs are plentiful":"the economy is steady";
  if(lead&&/\bcleared\b/.test(lead.h||"")&&/ended without charges/.test(lead.b||""))return "The probe is over and brought no charges. That settles the legal question; whether the public’s trust returns depends on what the office does next.";
+ if(lead&&/\bresigns\b/.test(lead.h||""))return "A resignation answers one question and leaves others open. The public is owed a full account of what happened, and a successor who can restore confidence in the office.";
  if(lead){const kind=kindOverride||nkind(lead),takes={
  law:["The next test is how the law affects public services and working households.","The next test is whether the law’s costs are justified and its obligations enforceable.","Enactment is only one milestone; implementation, legal challenges and measured outcomes matter."],
  fail:["Those who expected help from the proposal will want to know what lawmakers try next.","A defeated proposal is an opportunity to reconsider its costs and scope.","The outcome leaves open whether a narrower compromise could command a majority."],

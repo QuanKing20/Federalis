@@ -29,6 +29,6 @@ test("per-person budget amounts carry thousands separators", () => {
   // Verify actual budget wording and rounding/separator behavior, not the formatter implementation.
   for (const [input, expected] of [[0,"0"],[999.49,"999"],[999.5,"1,000"],[1234.56,"1,235"],[-1234.56,"-1,235"],[1234567,"1,234,567"]])
     assert.equal(vm.runInContext(`pdl(${input})`, economy), expected);
-  assert.equal(vm.runInContext("resTxt(1234.6)", economy), "reserve $1,235");
+  assert.equal(vm.runInContext("resTxt(1234.6)", economy), "$1,235 in savings");
   assert.equal(vm.runInContext("resTxt(-1234.6)", economy), "arrears of $1,235");
 });
