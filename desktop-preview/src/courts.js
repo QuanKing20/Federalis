@@ -59,7 +59,7 @@ function ctOpen(x,ord){const C=CT(),lv=x.lv=="F"?"F":"S",c={id:C.cid++,lv,src:x.
  c.nm=`${c.pl} v. ${c.df}`;c.sub=x.t;c.judge=mkJudge(lv,0);const s=storyOpen({id:G.iid++,k:"case",cid:c.id,q:G.n.q,st:"open",lines:[{q:dt(),t:`${c.pl} sues over “${x.t}”, arguing ${CLAIM[c.claim][1]}.`}]});c.sid=s.id;C.cs.push(c);
  // Three ways to report the same filing: a court docket that says "lawsuit challenges" every time reads like a template.
  const lh=[`Lawsuit challenges ${x.t}`,`Suit filed over ${x.t}`,`Court test for ${x.t}`,`${c.pl} takes ${x.t} to court`,`${x.t} draws ${aAn(ctCl(c))} ${ctCl(c)} challenge`][c.id%5];
- if(ctTell(c))news(lh,`${c.nm}: the plaintiff argues it involves ${CLAIM[c.claim][1]}. A preliminary hearing is set for next quarter.`);ctDefence(c);return c}
+ if(ctTell(c))news(lh,`${c.nm}: the plaintiff argues it involves ${CLAIM[c.claim][1]}. A preliminary hearing is set for next quarter.`,undefined,undefined,ctFacts(c));ctDefence(c);return c}
 const PGRP={tax:["tpa","cha"],mw:["cha","rea"],reg:["rea","cha","tpa"],rentcap:["rea"],sp:["tpa"],housing:["tpa","rea"],grant:["tpa"],program:["tpa","sen"]};
 function pickGroup(x,ord){const g=ord&&ord.g&&ord.g.filter(a=>a[1]<0)[0];if(g)return GNAME(g[0]);const P=x.P||[],o=[];for(const p of P)(PGRP[p.t]||[]).forEach(k=>o.push(k));const k=o.length?pick(o):pick(GROUPS)[0];return GNAME(k)}
 function mkJudge(lv,lvl){const m={nm:"Judge "+newName(),ph:cl(h0().lean/80*-1*(lv=="S"?1:0)+gs()*.4,-.9,.9),me:pick(["text","purp","prec","def"]),rs:cl(.45+gs()*.2,0,1),pr:cl(.5+gs()*.2,0,1),fd:cl(.5+gs()*.2,0,1),ed:cl(.5+gs()*.2,0,1),id:-1-Math.floor(rnd()*9999)};return m}
@@ -81,7 +81,7 @@ function ctSettlePrompt(c){for(const it of G.inbox){if(it.sub!=="ctarg"||it.cid!
  if(ctPromptStage(it,c)===c.st)ctAct(it,"auto",true);
  else {it.st="expired";it.end=G.n.q;it.res="That hearing had already ended."}}}
 // what the papers may need about a case: what the measure does, who sued and on what ground
-function ctFacts(c){const f={does:c.provs.filter(p=>p.desc!==c.t).map(p=>p.desc).join("; "),cl:CLAIM[c.claim][1]};if(c.pl)f.pl=typeof c.pl=="string"?c.pl:c.pl.nm;return f}
+function ctFacts(c){const f={does:c.provs.filter(p=>p.desc!==c.t).map(p=>p.desc).join("; "),cl:CLAIM[c.claim][1],cls:ctCl(c).replace("commerce-clause","interstate commerce").replace("-"," ")};if(c.pl)f.pl=typeof c.pl=="string"?c.pl:c.pl.nm;return f}
 function ctAdv(c){ctSettlePrompt(c);const C=CT(),q=G.n.q,L=ln=>c.lines.push({q:dt(),t:ln});c.lines=c.lines||[];const s=G.sto.find(x=>x.id==c.sid),add=t=>{if(s)s.lines.push({q:dt(),t})};
  if(c.st=="inj"){const r=ctRule(c,0,.45),inv=r.vt.filter(x=>x.inv).map(x=>x.pv.i);c.hist.push({tier:0,k:"Preliminary injunction",inv,vt:r.vt.map(x=>({d:x.pv.desc,y:x.y,n:x.n}))});ctSet(c,inv,"enj");c.inv=inv;
   const t=inv.length?`${c.judge.nm} suspends ${inv.length==c.provs.length?"the measure":inv.length+" provision"+(inv.length>1?"s":"")} pending trial.`:`${c.judge.nm} refuses to suspend the measure while the case proceeds.`;add(t);

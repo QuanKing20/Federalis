@@ -397,6 +397,10 @@ function ilvApply(b,x,struck,R,P,mine){const cs=chs(false).filter(c=>members(c).
  return !ovr}
 // the spending items in a bill awaiting the player governor's signature that a line-item veto could strike (indices into the bill's provisions)
 const ilvItems=b=>b.lvl=="F"||!hasILV(G.home)||(b.fin||[]).length<2?[]:b.fin.map((p,i)=>APPR.includes(p.t)?i:-1).filter(i=>i>=0);
+// what the papers may need about a new law: what it costs the state a year after the money it raises, which groups gained or lost, and the best-known member who voted no (never the player)
+function lawFacts(b,f,P){const o={},h=h0(),gs=bx(bv(b,P)).gs,by=s=>GROUPS.map(g=>[g[0],gs[g[0]]*s]).filter(z=>z[1]>=.5).sort((a,c)=>c[1]-a[1])[0],c=f?0:stat(h,P)*h.pop,r=b.rcl;
+ const up=by(1),dn=by(-1);if(up)o.up=GNAME(up[0]);if(dn)o.dn=GNAME(dn[0]);if(Math.abs(c)>=10)o.cost=[c>0?1:-1,usdM(Math.abs(c))];
+ if(r&&r.ch&&G.ld&&G.ld[r.ch]){const L=G.ld[r.ch],m=[L.lead,L.min].filter(i=>i&&(r.n||[]).includes(i)).map(who)[0];if(m&&!m.P&&m!==G.me&&m.nm)o.no=[m.nm,m.p,m.id===L.lead?"majority":"minority",CHN[r.ch]]}return o}
 // what the papers may need about a vetoed bill: what it would have done, whose it was, and the chamber where the override fell short
 function vetoFacts(b,f,x,rs,cs){const sp=b.sp.id==0?G.me:who(b.sp.id),i=rs.findIndex((r,i)=>!overrides(cs[i],r)),o={prov:b.fin.map(p=>D(p,h0(),f)).join("; "),x:[x.nm,x.p]};if(sp&&sp.nm)o.sp=[sp.nm,sp.p];if(i>=0)o.v=[CHN[cs[i]],rs[i].y,rs[i].n];return o}
 function execStep(b){const f=b.lvl=="F",x=exOf(b),P=b.fin,bb=bv(b,P),mine=G.off==(f?2:1),a=G.act["x"+b.id];let sign;
@@ -431,7 +435,7 @@ function lawOf(b,ov){if(b.cos)wrLaw(b);const f=b.lvl=="F",P=b.fin,bill={...b,p:P
    digest(`${f?"Federal":"State"} law enacted: ${b.t}`);
   // The law is the same event; the headline is not. Three established phrasings, chosen deterministically.
   const lh=f?[`Federal law: ${b.t}`,`Congress sends “${b.t}” to the president`,`“${b.t}” clears Congress`][b.id%3]:[`State law: ${b.t}`,`${sn(G.home)} enacts “${b.t}”`,`“${b.t}” becomes law in ${sn(G.home)}`][b.id%3];
-  news(lh,`Sponsor ${nmOf(b.sp.id)} (${b.sp.p}). ${capFirst(P.map(p=>D(p,h0(),f)).join("; "))}. ${b.hist.filter(e=>/passage|cloture|conference|reconciliation/.test(e.ev)).map(e=>e.t).join(" ")}`,undefined,who(b.sp.id))}
+  news(lh,`Sponsor ${nmOf(b.sp.id)} (${b.sp.p}). ${capFirst(P.map(p=>D(p,h0(),f)).join("; "))}. ${b.hist.filter(e=>/passage|cloture|conference|reconciliation/.test(e.ev)).map(e=>e.t).join(" ")}`,undefined,who(b.sp.id),lawFacts(b,f,P))}
 // Preserve law records needed by an unresolved court proceeding, including queued challenges.
 function pruneOtherStateLaws(){
  const refs=new Map(),keep=x=>{for(const [sid,lid] of x.refs||[]){if(!refs.has(sid))refs.set(sid,new Set());refs.get(sid).add(lid)}};

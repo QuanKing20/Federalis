@@ -6,7 +6,7 @@
 //  - Nothing here uses rnd() or changes the game.
 const PFN = p => p === "D" ? "Democrats" : p === "R" ? "Republicans" : "independents";
 const pfM = m => typeof usdM === "function" ? usdM(m) : "$" + Math.round(m) + " million";
-function pfState(id) { const s = G.S[id], a = s.hist && s.hist.length > 4 ? s.hist[s.hist.length - 5] : null, o = { u: f1(s.u), pov: f1(s.pov) }; if (a) o.u1 = f1(a[0]); o.res = s.res > 0 ? pfM(s.res * s.pop) : ""; return o; }
+function pfState(id) { const s = G.S[id], a = s.hist && s.hist.length > 4 ? s.hist[s.hist.length - 5] : null, o = { u: f1(s.u), pov: f1(s.pov) }; if (a) o.u1 = f1(a[0]); o.res = s.res > 0 ? pfM(s.res * s.pop) : ""; if (!/[1-9]/.test(o.res)) o.res = ""; return o; }
 // the leader of a party in a chamber, never the player: nobody puts words in the player's mouth
 function pfLead(ch, p) { const L = G.ld && G.ld[ch], m = L && who(L.maj === p ? L.lead : L.min); return !m || m.P || m === G.me || m.p !== p ? null : [m.nm, `${p === "D" ? "Democratic" : "Republican"} leader in the ${CHN[ch]}`]; }
 const pfTalk = f => { const a = pfLead("USH", "D"), b = pfLead("USH", "R"); if (a) f.qD = a; if (b) f.qR = b; return f; };
@@ -58,11 +58,11 @@ const PFT = {
     her: `Federal workers are sent home without pay and contractors are told to stop until a deal passes.${pfSay("shut", f, "her", k)}`,
     dis: `${f.pr ? `President ${f.pr} and Congress` : "The President and Congress"} could not agree on what to spend.${f.dpt ? ` The government already owes ${f.dpt}% of GDP and runs a deficit of ${f.def}%.` : ""}${pfSay("shut", f, "dis", k)}` }),
   pres: (e, y, f) => { const r = pfRace(y.b); return {
-    her: `${f.hs ? `${f.P} ${f.hw === e.p ? "went with the winner" : "voted the other way"}: ${PFN(f.hw)} took ${f.hs}% of the vote shared by the two parties there. ` : ""}The winner takes over with national unemployment at ${f.nu}% and ${f.pov}% of people in ${f.P} living in poverty.`,
-    dis: `${r ? `The margin over ${r.o} was ${r.m} points. ` : ""}${f.dpt ? `The next president inherits a federal debt of ${f.dpt}% of GDP and a deficit of ${f.def}%. ` : ""}${f.cg ? `In Congress, ${pfCong(f.cg, "the House", "the Senate")}.` : ""}`.trim() }; },
+    her: `${f.hs ? `${f.P} ${f.hw === e.p ? "went with the winner" : "voted the other way"}: ${PFN(f.hw)} took ${f.hs}% of the vote shared by the two parties there. ` : ""}${e.inc === 1 ? `${pdLast(e.nm)} already holds the office and begins another term` : e.inc === 0 ? "The winner takes over" : "The winner starts the term"} with national unemployment at ${f.nu}% and ${f.pov}% of people in ${f.P} living in poverty.`,
+    dis: `${r ? `The margin over ${r.o} was ${r.m} points. ` : ""}${f.dpt ? `${e.inc === 1 ? `On ${pdOwn(pdLast(e.nm))} watch so far, Washington has` : "The next president inherits"} a federal debt of ${f.dpt}% of GDP and a deficit of ${f.def}%. ` : ""}${f.cg ? `In Congress, ${pfCong(f.cg, "the House", "the Senate")}.` : ""}`.trim() }; },
   govw: (e, y, f) => { const r = pfRace(y.b), S = pdThird(y.b).match(/([^.]+ did the most for the winner\.)/); return {
-    her: `${e.nm} takes over a state where unemployment is ${f.u}% and ${f.pov}% of people live in poverty.${f.cg ? ` In the legislature, ${pfCong(f.cg, "the House", "the Senate")}.` : ""}`,
-    dis: `${r ? `The margin over ${r.o} was ${r.m} points.` : ""}${S ? " " + S[1].trim() : ""}${f.res ? ` The new governor finds ${f.res} in the state’s reserve.` : " The new governor finds the state’s reserve empty."}`.trim() }; },
+    her: `${e.inc === 1 ? `${e.nm} stays in charge of` : e.inc === 0 ? `${e.nm} takes over` : `${e.nm} will govern`} a state where unemployment is ${f.u}% and ${f.pov}% of people live in poverty.${f.cg ? ` In the legislature, ${pfCong(f.cg, "the House", "the Senate")}.` : ""}`,
+    dis: `${r ? `The margin over ${r.o} was ${r.m} points.` : ""}${S ? " " + S[1].trim() : ""}${f.res ? ` The state has ${f.res} in reserve.` : " The state’s reserve is empty."}`.trim() }; },
   me: (e, y, f) => { const b = pdThird(y.b), r = pfRace(b), S = b.match(/%\. (.+)$/); if (!r) return null; const nm = G.me.nm, l = pdLast(nm); return {
     her: `${e.won ? `${nm} won the ${e.r} race against ${r.o}. ` : `The winner is ${r.w}. `}${S ? S[1] + " " : ""}Unemployment in ${f.P} is ${f.u}%, and ${f.pov}% of people live in poverty.${/legislative/.test(e.r) && f.dst ? ` ${e.won ? `${l} will speak for` : `${pdLast(r.w)} will speak for`} ${f.dst}.` : ""}`,
     dis: `${r.w} beat ${r.o} by ${r.m} points, ${r.ws}% to ${r.os}%.${f.res ? ` The state has ${f.res} in reserve, and the winner will help decide what becomes of it.` : ""}` }; },
@@ -97,8 +97,10 @@ const PFB = {
   casting: (e, y) => { const m = y.b.match(/(passed|failed) (\d+)–(\d+) in the ([^;]+);/); return m ? { her: `The ${e.T} ${m[1]} in the ${m[4]} by a single vote. Had ${pdLast(G.me.nm)} voted the other way, it would have ${m[1] === "passed" ? "failed" : "passed"}.`, dis: `The count was ${m[2]}–${m[3]}. The bill ${m[1]}.` } : null; },
   censusx: (e, y) => { const [a, b] = y.b.split("; "), z = b && b.split(/(?<=\.) /); if (!(z && z.length > 1)) return null;
     // the home state is news at home, whichever half of the count a paper prints
-    const H = sn(G.home), at = L => (pfSeats(L).find(v => v[0] === H) || [])[1], up = at(a), dn = at(z[0]), say = n => `${pfNum(n)} House seat${n === 1 ? "" : "s"}`, rest = z.slice(1).join(" ");
-    return { her: `${up ? `${H} gains ${say(up)}. ` : ""}${pdUp(z[0])} ${rest}`, dis: `${dn ? `${H} loses ${say(dn)}. ` : ""}${a}. ${rest}` }; },
+    const H = sn(G.home), at = L => (pfSeats(L).find(v => v[0] === H) || [])[1], up = at(a), dn = at(z[0]), say = n => `${pfNum(n)} House seat${n === 1 ? "" : "s"}`, A = pfSeats(a), B = pfSeats(z[0]), yr = (z.slice(1).join(" ").match(/from the (\d+) elections/) || [])[1]; if (!A.length || !B.length) return null;
+    // the drawing lists every state; each paper's text is about one side of the count
+    const most = (L, v) => { const n = Math.max(...L.map(s => s[1])), T = L.filter(s => s[1] === n).map(s => s[0]); return `${pfNames(T)} ${T.length === 1 ? v : v.slice(0, -1)} ${say(n)}${T.length === 1 ? ", the most of any state" : " each"}. ${pdUp(pfNum(L.length))} state${L.length === 1 ? "" : "s"} ${L.length === 1 ? v : v.slice(0, -1)} at least one.`; };
+    return { her: `${up ? `${H} gains ${say(up)}. ` : ""}${dn ? `${H} loses ${say(dn)}. ` : ""}${most(B, "loses")}${yr ? ` The change applies from the ${yr} elections.` : ""}`, dis: `${dn ? `${H} loses ${say(dn)}. ` : ""}${up ? `${H} gains ${say(up)}. ` : ""}${most(A, "gains")}${yr ? ` The new lines count from the ${yr} elections.` : ""}` }; },
   jobless: (e, y) => e.b ? { her: `A year ago ${e.a}% of the workforce was unemployed. Now it is ${e.b}%.`, dis: e.w || undefined } : null,
   rateh: (e, y) => { const m = y.b.match(/approved (\d+%) of the (.+?) requested; bills rise about ([\d.]+%)/); return m ? { her: `Households will pay about ${m[3]} more for the same electricity.`, dis: `The company asked for ${m[2]}. The commission gave it ${m[1]} of that.` } : null; },
   jret: (e, y) => { const m = y.b.match(/\((.+?)\) leaves the (.+?) at (\d+)\. (.+?) \((\w)\) will name/); return m ? { her: `${m[4]}, a ${pdParty(m[5])}, will choose the next justice.`, dis: `${e.nm} leaves at ${m[3]}. The justice was ${m[1]}.` } : null; },
@@ -142,10 +144,10 @@ const PFNUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eig
 const pfNames = L => L.length < 2 ? L.join("") : L.slice(0, -1).join(", ") + " and " + L[L.length - 1];
 const pfSome = (L, n) => L.length > n ? L.slice(0, n).join(", ") + ` and ${pfNum(L.length - n)} other${L.length - n === 1 ? "" : "s"}` : pfNames(L);
 const PFMANY = {
-  rejn: { min: 2, key: c => c.e.ch, h: (n, c) => `${c.e.ch} turns down ${pfNum(n)} nominees` }, retire: { min: 3, h: n => `${pdUp(pfNum(n))} lawmakers retire` },
+  rejn: { min: 2, key: c => c.e.court || !c.e.ch ? null : c.e.ch.replace(/^U\.S\. /, ""), h: (n, c) => `${c.e.ch} turns down ${pfNum(n)} nominees` }, retire: { min: 3, h: n => `${pdUp(pfNum(n))} lawmakers retire` },
   lost: { min: 3, h: n => `${pdUp(pfNum(n))} sitting lawmakers lose their seats` }, conf: { min: 3, h: n => `${pdUp(pfNum(n))} department heads are confirmed` }, oust: { min: 3, h: n => `${pdUp(pfNum(n))} governors are voted out` } };
 function pfGroup(N) {
-  const G1 = new Map(); for (const x of N) { const c = pdRead(x), M = c.R && PFMANY[c.R.t]; if (!M || c.me || c.R.t === "oust" && c.home) continue; const k = c.R.t + "|" + (M.key ? M.key(c) : ""); if (!G1.has(k)) G1.set(k, []); G1.get(k).push(x); }
+  const G1 = new Map(); for (const x of N) { const c = pdRead(x), M = c.R && PFMANY[c.R.t]; if (!M || c.me || c.R.t === "oust" && c.home) continue; const kk = M.key ? M.key(c) : ""; if (kk === null) continue; const k = c.R.t + "|" + kk; if (!G1.has(k)) G1.set(k, []); G1.get(k).push(x); }
   let out = N; for (const [k, L] of G1) { const c = pdRead(L[0]), M = PFMANY[c.R.t]; if (L.length < M.min) continue;
     const r = { q: L[0].q, h: M.h(L.length, c), b: L.map(x => { const y = pdRead(x).x; return c.R.t === "conf" ? y.b : c.R.t === "retire" || c.R.t === "lost" ? y.b : y.h + "."; }).join(" "), grp: L };
     out = out.map(x => x === L[0] ? r : x).filter(x => !L.includes(x)); }
@@ -153,7 +155,7 @@ function pfGroup(N) {
 }
 // round-ups are read before every other rule: their text quotes the reports inside them
 const pfMany = (t, re, i, w, look, f) => PDR.unshift({ t, on: "h", re, i, w, look, tell: (e, x) => f(e, x), read: (m, x) => x.raw && x.raw.grp ? { L: x.raw.grp.map(z => { const c = pdRead(z); return Object.assign({}, c.e, { y: c.x }); }), n: x.raw.grp.length } : null });
-pfMany("mrejn", /^.+ turns down \w+ nominees$/, 5, [3, 2, 2.2], { ic: "people", sc: "legislative-chamber" }, e => { const ch = e.L[0].ch, g = /The president must/.test(e.L[0].y.b) ? "president" : "governor", b = [...new Set(e.L.map(z => (z.y.b.match(/with (.+? \(\w\)) leading the opposition/) || [])[1]))], n = pfNum(e.n);
+pfMany("mrejn", /^.+ turns down \w+ nominees$/, 5, [3, 2, 2.2], { ic: "people", sc: "legislative-chamber" }, e => { const ch = e.L[0].ch, g = /The president must/.test(e.L[0].y.b) || ch === "Senate" ? "president" : "governor", b = [...new Set(e.L.map(z => (z.y.b.match(/with (.+? \(\w\)) leading the opposition/) || [])[1]))], n = pfNum(e.n);
   return { led: [`${ch} rejects ${n} nominees`, `${e.L.every(z => /^another/.test(z.nm)) ? `Earlier choices were refused as well. The posts: ${pfNames(e.L.map(z => z.j))}` : `Refused: ${pfNames(e.L.map(z => /^another/.test(z.nm) ? `another choice for ${z.j}` : `${z.nm} (${z.j})`))}`}. Acting heads run the departments until the ${g} names other people.`],
     her: [`${pdUp(n)} departments are left without a confirmed head`, `The jobs still open are ${pfNames(e.L.map(z => z.j))}. People who depend on those departments will deal with an acting head for now.`],
     dis: [`${ch} tells the ${g} no, ${n} times`, `${b.length === 1 && b[0] ? `${b[0]} led the opposition each time. ` : ""}The ${g} will have to come back with names that can win a majority.`] }; });
@@ -186,7 +188,7 @@ const PFV = {
   storm: (e, y) => { const k = pdLow(e.k); return { led: [], her: [`${e.P} picks up the pieces after ${k}`, `After the ${k}, ${e.P} counts its losses`], dis: /closures/.test(y.b) ? [`${k === "drought" ? "Drought" : pdUp(k)} shuts businesses across ${e.P}`, `${e.P} employers close their doors after ${k}`] : [] }; },
   stuck: e => ({ led: [], her: [`${e.nm} has waited ${e.n} months for an answer`, `Still waiting after ${e.n} months: ${e.nm}`], dis: [`${e.n} months, one form, no decision`] }),
   gprobe: e => ({ led: [`Gov. ${e.nm} of ${e.P} is under investigation`], her: [`Donors, a contract and the governor of ${e.P}`], dis: [] }),
-  rejn: e => !e.ch ? null : ({ led: [], her: [`${e.nm} will not run the department after ${e.ch} vote`], dis: [`${pdLast(e.nm)} is turned down, and the ${e.j} job stays open`] }),
+  rejn: e => !e.ch || e.court ? null : ({ led: [], her: [`${e.nm} will not run the department after ${e.ch} vote`], dis: [`${pdLast(e.nm)} is turned down, and the ${e.j} job stays open`] }),
   lost: e => ({ led: [], her: [], dis: [`${e.a} is voted out of the ${e.ch}`, `No new term for ${e.a}`] })
 };
 function pfVary(c, o, h) { const V = PFV[c.R.t] && PFV[c.R.t](c.e, c.x), L = V && V[o]; return L && L.length ? [h, ...L][pdHash(o + c.x.h + c.x.q) % (L.length + 1)] : h; }
@@ -226,6 +228,9 @@ for (const T of PDL) { const X = PFLAW[T.k]; if (X) { T.h = [T.h, ...X.h]; T.d =
 
 // ---- Reports whose record is one or two bare facts: the case, the law or the people behind it fill the other papers.
 Object.assign(PFT, {
+  suit: (e, y, f) => { const T = /^the order/.test(e.T) ? e.T : "the " + e.T; return f.pl && f.cls ? {
+    her: `${f.does ? `${pdUp(T)} would ${pdWill(f.does)}. ` : ""}${f.pl} wants a judge to stop it.`,
+    dis: `The case turns on ${f.cls}. ${pdUp(T)} stays in force at least until the first hearing, next quarter.` } : null; },
   ruling: (e, y, f) => { const T = pdUp(/^the order/.test(e.T) ? e.T : "the " + e.T), go = { up: "It stays in force.", down: "It no longer applies.", hold: "It is on hold until the case is decided.", go: "It applies while the case goes on.", part: "Only part of it still applies." }[e.k], V = (y.b.match(/The vote on the lead provision was (\d+–\d+)/) || [])[1]; return {
     her: `${f.does ? `${T} would ${pdWill(f.does)}. ` : ""}${go}`, dis: `${f.pl && f.cl ? `${f.pl} argues that it involves ${f.cl}. ` : ""}${e.k === "down" || e.k === "hold" ? "The judges sided with the challenge" : e.k === "part" ? "The judges agreed in part" : "The judges were not persuaded"}${V ? `, ${V}` : ""}.` }; },
   steer: (e, y, f) => ({ her: `The contracts were padded, invoices show${f.ag ? `, under the ${f.ag}` : ""}. ${f.by ? `${f.by} broke the story.` : ""}`.trim(), dis: `${f.p ? `${pdLast(e.nm)} is a ${pdParty(f.p)}. ` : ""}The bill for the overcharging, ${e.m}, falls on taxpayers.` })
@@ -277,8 +282,8 @@ const PFG = {
   retire: c => pfYears(c.e.y, c.e.ch), died: c => { const m = c.x.b.match(/(\d+) years? in the (.+?)(?: and|,)/); return m ? pfYears(m[1], m[2]) : null; },
   lost: c => { const m = c.x.b.match(/an? (\d+)-year member/); return m ? pfYears(m[1], c.e.ch) : null; },
   mretire: c => pdNumG(String(c.e.n), "lawmakers leave"), mlost: c => { const d = c.e.L.filter(z => /defeats .+? \(D\)/.test(z.y.b)).length, r = c.e.L.filter(z => /defeats .+? \(R\)/.test(z.y.b)).length; return d + r ? [pdSvg(300, 112, pdTx(12, 20, "Seats their holders lost", 14, "start", 700) + [["Democrats", d, PDI.D], ["Republicans", r, PDI.R]].map(([nm, n, k], i) => { const y = 48 + i * 32; return pdTx(12, y, nm, 13, "start", 600, k) + Array.from({ length: Math.min(n, 14) }, (_, j) => `<rect x="${104 + j * 13}" y="${y - 12}" width="10" height="15" fill="${k}"/>`).join(""); }).join(""), `Seats lost: ${d} by Democrats, ${r} by Republicans`), ""] : null; },
-  mrejn: c => { const V = c.e.L.map(z => { const m = z.y.b.match(/The vote was (\d+)–(\d+)/); return m ? [pdLast(z.nm), +m[1], +m[2]] : null; }).filter(Boolean).slice(0, 4); return V.length ? pfTally(V, "") : null; },
-  rejn: c => { const m = c.x.b.match(/The vote was (\d+)–(\d+)/); return m ? pfTally([[c.e.nm, +m[1], +m[2]]], "") : null; },
+  mrejn: c => { const V = c.e.L.map(z => { const m = z.y.b.match(/The vote was (\d+)–(\d+)/); if (m) return [pdLast(z.nm), +m[1], +m[2]]; const o = z.y.b.match(/voted (\d+)–(\d+) against/); return o ? [pdLast(z.nm), +o[2], +o[1]] : null; }).filter(Boolean).slice(0, 4); return V.length ? pfTally(V, "") : null; },
+  rejn: c => { const m = c.x.b.match(/The vote was (\d+)–(\d+)/), o = c.x.b.match(/voted (\d+)–(\d+) against/); if (o) return pfTally([[c.e.nm, +o[2], +o[1]]], ""); return m ? pfTally([[c.e.nm, +m[1], +m[2]]], "") : null; },
   conf: c => { const m = c.x.b.match(/was confirmed (\d+)–(\d+)/); return m ? pfTally([[c.e.nm, +m[1], +m[2]]], "") : null; },
   moust: c => { const L = c.e.L.map(z => [z.P, z.p]); return [pdSvg(300, 34 + L.length * 22, pdTx(12, 20, "Governors’ offices that changed hands", 13, "start", 700) + L.map(([P, p], i) => `<rect x="12" y="${32 + i * 22}" width="13" height="13" fill="${PDI[p] || PDI.s}"/>` + pdTx(32, 43 + i * 22, `${P}: ${pdParty(p)}`, 12.5, "start", 500)).join(""), L.map(z => `${z[0]}: ${pdParty(z[1])}`).join(", ")), ""]; },
   stcut: c => { const p = (c.x.b.match(/cut programs ([\d.]+%)/) || [])[1]; return p ? pdNumG("−" + p, "from every state program") : null; }, cutsq: c => { const p = (c.x.b.match(/another ([\d.]+%)/) || [])[1]; return p ? pdNumG("−" + p, "more, from every state program") : null; },

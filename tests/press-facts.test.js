@@ -54,3 +54,37 @@ test("careers from older builds, without stored facts, still open with full stor
   const r = J(RUNS[1], `(()=>{const a=saveText();for(const x of G.news)delete x.f;PDD.clear();PDC.clear();const b=saveText(),d=JSON.stringify(R),q=[...new Set(G.news.map(x=>x.q))],T=q.flatMap(k=>PDO.flatMap(o=>pdDay(k)[o].map(x=>{pdPicture(x,o);return framed(x,o)}))),same=saveText()===b&&JSON.stringify(R)===d;loadText(a);return{n:T.length,bad:T.filter(x=>!x.h||x.b.length<20||/undefined|NaN|null/.test(x.h+x.b)),same}})()`);
   assert.ok(r.n > 20, "stories: " + r.n); assert.deepEqual(r.bad, []); assert.equal(r.same, true);
 });
+
+// ---- Long careers in every office: nothing blank, nothing broken
+const BROKEN = /[Uu]ndefined|\bNaN\b|\bnull\b|\[object|\(\s*\)|\$0(?![\d.])|\s{2,}|\s[.,;](?:\s|$)|“”|^\s*$/;
+function office(sd, st, pt, off, n) { // off: 0 legislator, 1 governor, 2 president, -1 out of office. The player nominates, and some nominees are refused.
+  const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt, sd, nm: "Dana Whitfield", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[];globalThis.OUTP=[];globalThis.INC=[];
+    globalThis.seat1=()=>{if(${off}>0&&G.off!==${off}){setExec("${off === 1 ? "gov" : "pres"}",G.me,"retired");G.off=${off}}if(${off}<0)G.off=-1};seat1()`);
+  for (let i = 0; i < n; i++) run(`seat1();if(G.en)enClose();G.mm=[];G.inbox=[];globalThis.HELD={gov:G.gov&&G.gov.id,pres:G.prs&&G.prs.id};tick(1);
+    if(${off}>0&&${i}%6===2){const l=${off}===2?"F":"S",A=Object.keys(AGT[l]).slice(0,${i}%12===2?2:3);for(const a of A){const ag=agOf(l,a);if(!ag)continue;G.ex.nom=G.ex.nom.filter(n=>!(n.l==l&&n.ag==a));openNom(l,ag);const n=G.ex.nom[G.ex.nom.length-1];nFail(n,n.cands[0],{y:20,n:28,opp:[]});n.st="done"}}
+    (()=>{const q=G.news[0].q;for(const o of PDO)for(const x of pdDay(q)[o]){const c=pdRead(x),f=framed(x,o);OUTP.push({q,o,off:G.off,t:(c.R||{t:""}).t,src:x.h,h:f.h,b:f.b,ed:pdEditorial(o,x,nkind(x)),pic:pdPicture(x,o).replace(/<[^>]*>/g," ").replace(/\\s+/g," ")});
+      if(o==="led"&&/^(?:pres|govw)$/.test((c.R||{}).t)){const w=c.R.t==="pres"?G.prs:G.gov;INC.push({t:c.R.t,was:HELD[c.R.t==="pres"?"pres":"gov"]===(w&&w.id),f:PDO.map(k=>framed(x,k)).map(z=>z.h+" "+z.b)})}}})()`);
+  return run;
+}
+const TERMS = [office(12, "OH", "D", 0, 40), office(33, "TX", "R", 1, 40), office(7, "PA", "D", 1, 40), office(18, "GA", "R", 2, 40), office(21, "CA", "D", 2, 24), office(5, "NE", "R", 1, 24), office(9, "FL", "D", -1, 40)];
+const ALL = TERMS.flatMap(r => J(r, "OUTP")), INC = TERMS.flatMap(r => J(r, "INC"));
+test("no printed story has a blank, a broken value or an empty name, in any office", () => {
+  assert.ok(ALL.length > 2500, "stories read: " + ALL.length); for (const o of [0, 1, 2, -1]) assert.ok(ALL.filter(x => x.off === o).length > 150, "office " + o);
+  const bad = ALL.filter(x => [x.h, x.b, x.ed].some(t => BROKEN.test(t)) || /[Uu]ndefined|NaN|null|\[object/.test(x.pic)).map(x => `${x.q} ${x.o} [${x.t}] ${x.h} | ${x.b}`); assert.deepEqual(bad.slice(0, 5), []);
+});
+test("a player's own refused nominees make one proper story, as governor and as president", () => {
+  const M = ALL.filter(x => x.t === "mrejn"), g = M.filter(x => x.off === 1), p = M.filter(x => x.off === 2); assert.ok(g.length >= 3 && p.length >= 3, `governor ${g.length}, president ${p.length}`);
+  for (const x of p) { assert.match(x.src, /^(?:U\.S\. )?Senate turns down/); assert.doesNotMatch(x.b, /governor/, x.b); } for (const x of g) assert.match(x.src, /^(?:State Senate|Senate|Nebraska Legislature) turns down/);
+  for (const x of g.concat(p).filter(x => x.o === "led")) assert.match(x.b, /[A-Z][\w’-]+ [A-Z][\w’-]+ \((?:[A-Z][\w’&-]+ ?)/, x.b);
+});
+test("a leader who is re-elected is never reported as new, and a new one never as re-elected", () => {
+  const old = INC.filter(x => x.was), nw = INC.filter(x => !x.was); assert.ok(old.length >= 3 && nw.length >= 3, `re-elected ${old.length}, new ${nw.length}`);
+  for (const x of old) for (const f of x.f) assert.doesNotMatch(f, /takes over|[Tt]he new (?:governor|president)|next president|will be governor|takes the governor’s office|is elected President|wins the White House/, f);
+  for (const x of nw) for (const f of x.f) assert.doesNotMatch(f, /re-elected|stays|[Ff]our more years|keeps|already holds/, f);
+});
+test("a new law is told from different angles: what it does and who gains, or what it costs and who voted no", () => {
+  const L = ALL.filter(x => x.t === "law"), her = L.filter(x => x.o === "her"), dis = L.filter(x => x.o === "dis"); let n = 0, alike = 0;
+  for (const a of her) for (const b of dis.filter(b => b.q === a.q && b.src === a.src)) { n++; const A = sent(a.b), B = sent(b.b); if (B.some(s => A.includes(s))) alike++; }
+  assert.ok(n >= 5, "laws in both: " + n); assert.equal(alike, 0); assert.ok(her.some(x => /stands to gain/.test(x.b))); assert.ok(dis.some(x => /a year (?:worse|better) off/.test(x.b))); assert.ok(dis.some(x => /leader in the .+ voted no/.test(x.b)));
+  for (const x of L) assert.doesNotMatch(x.b, /Dana Whitfield, the \w+ leader/, x.b);
+});

@@ -28,3 +28,5 @@ Written 2026-12-28 for `desktop-preview/src/pressdesk.js`.
 - Two or more nominees refused by one chamber, or three or more retirements, defeats, confirmations or ousted governors in one quarter, are one story (`pfGroup`).
 - Drawings (`PFG`) use figures from the report: census seats by state, override votes with the line they needed, jobs at stake, margins. Gains and losses in the census are not in party colors, because seats moved between states and not between parties.
 - Simplification: the quoted sentences are written for the game and picked by the kind of story.
+- Laws (after review): the Herald prints what a law does, which group gains and how Democrats voted; the Dispatch what it costs the state a year, which group loses, whose bill it is, how Republicans voted and the party leader who voted no. Cost and groups are the game's own estimates (`stat`, `gstance`), stored by `lawFacts` when the law is signed.
+- Election reports store whether the winner already held the office (`x.f.inc`). Reports from older saves, where that is not recorded, use words that fit both cases.
