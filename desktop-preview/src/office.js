@@ -507,7 +507,7 @@ function expireInbox(){staleInbox();const said=[];
   else if(it.k=="hear"){it.res="Your staff chose the witnesses."}
   else if(it.k=="vote"){it.res=b?`You left the vote on ${bt} to your own judgment; the roll call records it as you would have voted.`:"You left the vote to your own judgment; the roll call records it."}
   else if(it.k=="obj"){it.res=b?`You went into the markup of ${bt} with the votes you had.`:"You went into the markup with the votes you had."}
-  else if(it.k=="floor"){if(clotureOfferClosed(it,b)){it.res="That cloture compromise is no longer available.";continue}it.res=b?`You let ${bt} ride; the floor vote is held on the schedule you left it with.`:"You let it ride; the vote is held on schedule."}
+  else if(it.k=="floor"){if(clotureOfferClosed(it,b)){it.res="That cloture compromise is no longer available.";continue}it.res=b?`You let ${bt} ride without working the count. Whether the vote goes ahead is up to the leader.`:"You let it ride. Whether the vote goes ahead is up to the leader."}
   else if(it.k=="fail"){it.res=b?`You did not act on ${bt}. It stays dead, and the failure stays on your record.`:"You did not act, and the failure stays on your record."}
   else if(it.k=="carry"){it.res=b?`You did not take up carrying ${bt}; it stays with its sponsor.`:"You left the bill with its sponsor."}
   else if(it.k=="sign"){it.res=b?`You did not decide on ${bt} in time; it is signed or vetoed under the ordinary rule, and the record shows it as yours.`:"You did not decide in time; the ordinary rule decides."}
