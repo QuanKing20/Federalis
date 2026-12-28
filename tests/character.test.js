@@ -145,3 +145,11 @@ test("spoken lines follow the style guide: no em dashes, no exclamation-mark hyp
   for (const l of k) assert.ok(!/’(t|m|re|ve|ll|d)\b/.test(l), l);
   assert.equal(new Set(KINDS.flatMap(T => J(g, `[].concat(CHV_.${T}.warm,CHV_.${T}.new,CHV_.${T}.cold,CHV_.${T}.word)`))).size, KINDS.length * 8, "no line is shared between kinds");
 });
+test("one vote is one vote, and a job from before politics is told apart from the greeting", () => {
+  const g = game(), r = J(g, `(()=>{B.st="calendar";const O=members(pch()).filter(m=>!m.P),m=O[0],out={};m.chr="climber";const V0=V;G.act["v"+B.id]=0;
+    for(const n of[0,1,2,3]){const yes=new Set(O.slice(1,1+n).map(x=>x.id));V=(x,b,o)=>yes.has(x.id)?2:-2;const y=whipN(B,B.ch).y,s=chShaky(m,B,{q:0});if(s)out[y]=s.say}V=V0;
+    const j=members(pch()).find(x=>!x.P&&x.job&&chJobLine(x));j.chk=0;const lines=meet(j).lines.join("|");return{out,job:chJobLine(j),inTalk:lines.includes(chJobLine(j))}})()`);
+  assert.ok(Object.keys(r.out).length >= 3 && r.out[1] && r.out[2], JSON.stringify(r.out));
+  assert.match(r.out[1], /hearing 1 vote\. You need \d+/); assert.match(r.out[2], /hearing 2 votes\. You need \d+/); if (r.out[0]) assert.match(r.out[0], /not heard one vote/);
+  assert.ok(r.job.length > 5 && !r.job.startsWith(" ")); assert.equal(r.inTalk, false);
+});
