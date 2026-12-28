@@ -28,3 +28,4 @@ html body .r80-row>.lv-card .lv-want{font-weight:400!important}html body .r80-ro
 @container roster-shell (max-width:600px){
  html[data-ch80][data-ch92] main.view[data-screen="People"] .r80-ws .r80-grid.r80-grid.r80-grid.r80-grid{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"dossier" "list" "rail"!important;grid-template-rows:auto!important}
 }
+.lv-file .lv-line+dl{margin-top:10px}
