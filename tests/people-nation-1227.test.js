@@ -48,7 +48,7 @@ test("Nation: map hero above the fold beside the scorecards; Press banner is a t
     assert.ok(st.bg, "Stories has a painting as its page background");
   } finally { await browser.close(); }
 });
-test("Report screens: painted page, short title strip, and the bench portraits are the Courts hero", async () => {
+test("Report screens: painted page, short title strip, and Courts shows every judge once, with a face, under the right heading", async () => {
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const p = await open(browser);
@@ -60,9 +60,11 @@ test("Report screens: painted page, short title strip, and the bench portraits a
     }
     assert.deepEqual(bad, [], "report screens differ: " + bad.join("; "));
     await p.evaluate(() => { tab = "Courts"; render(); }); await p.waitForTimeout(400);
-    const f = await p.evaluate(() => [...document.querySelectorAll(".cp-bench-faces .cp-bf")].map(e => Math.round(e.querySelector("img,svg").getBoundingClientRect().width)));
-    assert.ok(f.length >= 5, "bench faces shown, got " + f.length);
-    assert.ok(Math.min(...f) >= 80, "bench portraits are large: " + f.join(","));
+    // the reviewed Courts redesign (c54fda293) replaced the strip of large portraits with one roll of the bench, grouped by philosophy
+    const f = await p.evaluate(() => { const cards = [...document.querySelectorAll(".judicial-bench .jus")], L = ["F", "S"].map(lv => benchOf(lv).filter(Boolean)).find(B => cards.some(e => e.innerText.includes(B[0].nm)));
+      return { want: L.map(m => m.nm + "|" + { lib: "Liberal", mid: "Centrist", con: "Conservative" }[phBand(m.ph)]).sort(), got: cards.map(e => e.querySelector("h4").innerText.replace(/^(Chief )?Justice /, "") + "|" + e.closest(".jb-cards").previousElementSibling.querySelector("span").textContent).sort(), w: cards.map(e => { const i = e.querySelector(".pf img, .pf .pt"); return i ? Math.round(i.getBoundingClientRect().width) : 0; }) }; });
+    assert.ok(f.want.length >= 5, "a full bench: " + f.want.length); assert.deepEqual(f.got, f.want, "every judge once, under their own heading");
+    assert.ok(f.w.every(w => w >= 56 && w <= 80), "every judge has a painted face of 56 to 80 px: " + f.w);
   } finally { await browser.close(); }
 });
 test("Executive: the governor has a large portrait, zero counters fold to one line, all departments sit above the fold", async () => {

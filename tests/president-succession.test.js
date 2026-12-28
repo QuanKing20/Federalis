@@ -27,7 +27,7 @@ test("it never fires in an election year and never for the player", () => {
 
 const QS = "[0,1,2,3,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]";
 test("a death with a bill waiting for the executive leaves it to resolve under the successor", () => {
-  const run = setup(9);
+  const run = setup(11);
   const r = JSON.parse(run(`(()=>{let found=[];for(let q=0;q<14&&!found.length;q++){tick(1);found=G.bills.filter(b=>b.st=="exec").map(b=>b.id)}
     const old=G.prs,q0=G.n.q;old.birthYear=Y0()-99;let died=false;for(const q of ${QS}){G.n.q=q;presExit();if(G.prs!==old){died=true;break}}G.n.q=q0;
     for(let q=0;q<8;q++)tick(1);
