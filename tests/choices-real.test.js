@@ -9,11 +9,12 @@ const CAREERS = [["OH", "R", 3], ["OH", "R", 5], ["PA", "D", 11], ["GA", "R", 21
 const next = "tick();if(G.en)G.en.seen=1";
 const ALLBILLS = `()=>G.bills.filter(b=>b.sp.id>0&&b.ch==pch()&&["committee","calendar"].includes(b.st))`;
 
-for (const c of [["PA", "D", 11], ["GA", "R", 21]]) test(`a vote called settled is settled, and only a close one is called close: ${c.join(" ")}`, () => {
-  const g = start(...c); g.run(`var ZW={},ZO=[],zp=post,zd=decisiveVote;post=function(k,o){if(k=="vote"&&o.bill){const b=G.bills.find(x=>x.id==o.bill);ZW[o.bill]={k:voteLook(b,o.ch,whipN(b,o.ch)).k,t:o.t,b:o.body,w:o.why}}return zp(k,o)};
+for (const c of [["PA", "D", 11], ["GA", "R", 21]]) test(`a vote called settled is settled, and only a close one is called close: ${c.slice(0, 2).join(" ")}`, () => {
+  const O = []; // an idle member may lose the seat early, so careers are read until enough votes were announced
+  for (let sd = c[2]; sd < c[2] + 8 && !(O.length >= 4 && O.some(o => o.k !== "close")); sd++) { const g = start(c[0], c[1], sd); g.run(`var ZW={},ZO=[],zp=post,zd=decisiveVote;post=function(k,o){if(k=="vote"&&o.bill){const b=G.bills.find(x=>x.id==o.bill);ZW[o.bill]={k:voteLook(b,o.ch,whipN(b,o.ch)).k,t:o.t,b:o.body,w:o.why}}return zp(k,o)};
    decisiveVote=function(M,b){const w=ZW[b.id];if(w){delete ZW[b.id];ZO.push({...w,y:M.filter(m=>!m.P&&m.v===1).length,need:Math.floor(M.length/2)+1})}return zd(M,b)}`);
-  for (let q = 0; q < 30; q++) g.run(next);
-  const O = J(g, "ZO"), S = O.filter(o => o.k !== "close"); assert.ok(O.length >= 4 && S.length >= 1, `${O.length} votes, ${S.length} settled`);
+  for (let q = 0; q < 30; q++) g.run(next); O.push(...J(g, "ZO")); }
+  const S = O.filter(o => o.k !== "close"); assert.ok(O.length >= 4 && S.length >= 1, `${O.length} votes, ${S.length} settled`);
   for (const o of O) { assert.equal(/^Close vote/.test(o.t), o.k === "close", o.t); assert.match(o.b, o.k === "close" ? /your vote decides it|a few members changing their minds would flip it/ : o.k === "pass" ? /likely to pass without you/ : /likely to fail whatever you do/); }
   // the player's vote could not have changed any roll call that was said to be settled, and it went the way that was said
   for (const o of S) { if (o.k === "pass") assert.ok(o.y >= o.need, JSON.stringify(o)); else assert.ok(o.y < o.need - 1, JSON.stringify(o)); }

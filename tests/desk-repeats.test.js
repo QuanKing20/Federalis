@@ -67,7 +67,7 @@ test("supporters do not ask an out-of-office player to run again every other qua
 
 test("a group states its position on a bill of the same title at most once a year", () => {
   let n = 0;
-  for (const sd of [301, 303, 304]) {
+  for (let sd = 301; sd < 313 && (n < 15 || sd < 304); sd++) { // routine positions stay off a busy desk, so more careers are read until fifteen are seen
     const L = career("leg", "OH", sd, 80).filter(x => /position on/.test(x.t)), last = {};
     for (const x of L) { n++; if (last[x.t] != null) assert.ok(x.q - last[x.t] >= 12, "same group and title after " + (x.q - last[x.t]) + " quarters: " + x.t); last[x.t] = x.q; }
   }

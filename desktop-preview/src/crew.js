@@ -70,7 +70,7 @@ function crewEv(){const c=crewS(),q=G.n.q;if(sxOpen().some(s=>s.k=="crw"))return
  const t=sxMake("crw",G.home,{},d,crewWhy(d));d.tt=t.t=crewTitle(t);sxLog(t,t.why);sxAsk(t,0)}
 // Someone from a neighborhood meeting comes back one quarter later: a person who liked what they heard wants to help, a person who did not wants an answer. c.fu is optional ({q, ok, me, pk}).
 function crewBack(){const c=crewS(),f=c.fu;delete c.fu;if(G.n.q-f.q>3)return;const free=PRGO.find(p=>!crewOf(p))||"door",v=crewMk("fri",free);v.job="a neighbor who was at the meeting on "+CATS[f.pk];if(f.ok)v.loy=Math.max(v.loy,.8);
- const d={kd:"back",ok:f.ok?1:0,went:f.went,pk:f.pk,vol:v},t=sxMake("crw",G.home,{v:{k:"p",id:v.m.id,nm:v.m.nm}},d,crewWhy(d));d.tt=crewTitle(t);sxLog(t,t.why);sxAsk(t,0)}
+ const d={kd:"back",ok:f.ok?1:0,went:f.went,pk:f.pk,vol:v},t=sxMake("crw",G.home,{v:{k:"p",id:v.m.id,nm:v.m.nm}},d,crewWhy(d));d.tt=t.t=crewTitle(t);sxLog(t,t.why);sxAsk(t,0)}
 const crewRoom=x=>crewS().ld.length<crewMax()&&!crewOf(x.pr);
 // Rival receipts belong to a live organizer, not a retired candidate or their successor.
 // Old saves without rid retain their existing active rival until normal story expiry.
