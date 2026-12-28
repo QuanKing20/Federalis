@@ -16,3 +16,4 @@ html body .shell main.view .ch67-card[data-sk="pns"] .sx-decision-status{display
 
 /* what a choice costs or changes, under its name on the button */
 .cho button .cv-n{display:block;margin-top:3px;font-weight:400;font-size:.8rem;line-height:1.35;opacity:.92;white-space:normal}
+.pro-act .pro-more summary{cursor:pointer;padding:8px 2px;color:#e9c46a;font-weight:600}
