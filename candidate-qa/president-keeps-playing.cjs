@@ -4,14 +4,14 @@
 // Then the career plays on: every quarter must finish, the save must reopen to the same state, and the next quarter must run from it.
 const { runtime, ROOT } = require("../tests/lib/desktop-runtime.js"), path = require("node:path");
 const root = process.argv[2] && !process.argv[2].startsWith("--") ? path.resolve(process.argv[2]) : ROOT, QUARTERS = 12;
-function winner(seed, drive) {
+function winner(seed, drive, st = "OH") {
   const run = runtime(root);
-  run(`render=()=>{};startFresh();newGame({st:"OH",pt:"${seed % 2 ? "D" : "R"}",sd:${seed},nm:"Tester",start:"office",age:48,se:"comp"});G.intro=0;MN.on=0;G.inbox=[];
+  run(`render=()=>{};startFresh();newGame({st:"${st}",pt:"${seed % 2 ? "D" : "R"}",sd:${seed},nm:"Tester",start:"office",age:48,se:"comp"});G.intro=0;MN.on=0;G.inbox=[];${st === "OH" ? "" : "for(let i=0;i<4;i++){if(G.en)enClose();G.inbox=[];tick(1)}if(G.en)enClose();G.en=null;"}
     (()=>{const me=G.me;me.acc=[1,2,3,4,5,6,7,8].map(i=>({q:0,t:"Law "+i,iss:["edu"],ch:"SH"}));G.yrs=16;me.hi=2;me.nid=95;
     G.off=1;syncSeat();setExec("gov",me);CHALL.flatMap(members).filter(m=>!m.P&&m.p==me.p).forEach(m=>remember(m,"help",90,"t",0));
     me.pet={pres:9999999,gov:9999999};${drive ? 'me.pt="gov";' : ""}G.cr=9e6;G.cash=9e6;G.run="pres";G.camp=null;ensureCamp()})()`);
   if (run("G.camp&&G.camp.k") !== "pres") return null;
-  for (let i = 0; i < 10 && !run("!!G.en"); i++) run(`G.cap=4;G.cash=9e6;try{adBuy("rec",3);fieldBuy(3);appear("s");outreach()}catch(e){}G.inbox=[];tick(1);G.inbox=[]`);
+  for (let i = 0; i < 10 && run("G.off") !== 2; i++) run(`if(G.en)enClose();G.cap=4;G.cash=9e6;try{adBuy("rec",3);fieldBuy(3);appear("s");outreach()}catch(e){}G.inbox=[];tick(1);G.inbox=[]`);
   return run("G.off") === 2 ? run : null;
 }
 // With --write FILE the script only saves two damaged careers (the state left behind when the quarter after the win stops half way); with --damaged FILE it opens them.
@@ -32,6 +32,15 @@ for (const drive of [false, true]) {
   ok(QUARTERS + " quarters play on " + label, !err && run("G.n.q") === q0 + QUARTERS, "stopped after " + q + ": " + err);
   let same = false; try { const s = run("saveText()"); run(`loadText(${JSON.stringify(s)})`); same = run("G.n.q") === q0 + QUARTERS; run("if(G.en)enClose();tick(1)"); same = same && run("G.n.q") === q0 + QUARTERS + 1; } catch (e) { err = String(e.message || e); same = false; }
   ok("the save reopens and the next quarter runs " + label, same, err);
+}
+// Virginia, New Jersey and Mississippi vote for governor in odd years, inside a presidential term: the quarter must run and the election must be held.
+for (const [st, yr] of [["VA", 2029], ["NJ", 2029], ["MS", 2031]]) {
+  let run = null; for (let s = 1; s <= 40 && !run; s++) run = winner(s, false, st);
+  ok(`a president from ${st} was elected from a clean start`, !!run); if (!run) continue;
+  const before = run("G.gov.id+'/'+(G.gov.tm||1)"); let err = "", held = 0;
+  try { while (!(run("Y0()") === yr + 1)) { run("G.E=null;if(G.en)enClose();G.inbox=[];const y=Y0(),qq=G.n.q%4;tick(1)".replace("const y=Y0(),qq=G.n.q%4;", "")); if (run("!!G.E") && run("G.n.q") === (yr - 2027) * 4 + 3) held = 1; } } catch (e) { err = String(e.message || e); }
+  const after = err ? "" : run("G.gov.id+'/'+(G.gov.tm||1)");
+  ok(`${st} elects its governor in November ${yr} while its president serves`, !err && held === 1 && after !== before, err || `held ${held}, governor ${before} then ${after}`);
 }
 if (arg("--damaged")) for (const d of JSON.parse(fs.readFileSync(arg("--damaged"), "utf8"))) {
   const run = runtime(root); let err = "", q = -1;
