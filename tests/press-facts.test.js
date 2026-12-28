@@ -66,7 +66,9 @@ function office(sd, st, pt, off, n) { // off: 0 legislator, 1 governor, 2 presid
       if(o==="led"&&/^(?:pres|govw)$/.test((c.R||{}).t)){const w=c.R.t==="pres"?G.prs:G.gov;INC.push({t:c.R.t,was:HELD[c.R.t==="pres"?"pres":"gov"]===(w&&w.id),f:PDO.map(k=>framed(x,k)).map(z=>z.h+" "+z.b)})}}})()`);
   return run;
 }
-const TERMS = [office(12, "OH", "D", 0, 40), office(33, "TX", "R", 1, 40), office(7, "PA", "D", 1, 40), office(18, "GA", "R", 2, 40), office(21, "CA", "D", 2, 24), office(5, "NE", "R", 1, 24), office(9, "FL", "D", -1, 40)];
+// an idle legislator may lose the seat early, so more careers are read until there is enough of that office
+const LEGS = []; for (let sd = 12, n = 0; sd < 20 && n <= 150; sd++) { LEGS.push(office(sd, "OH", "D", 0, 40)); n += J(LEGS[LEGS.length - 1], "OUTP.filter(x=>x.off===0).length"); }
+const TERMS = [...LEGS, office(33, "TX", "R", 1, 40), office(7, "PA", "D", 1, 40), office(18, "GA", "R", 2, 40), office(21, "CA", "D", 2, 24), office(5, "NE", "R", 1, 24), office(9, "FL", "D", -1, 40)];
 const ALL = TERMS.flatMap(r => J(r, "OUTP")), INC = TERMS.flatMap(r => J(r, "INC"));
 test("no printed story has a blank, a broken value or an empty name, in any office", () => {
   assert.ok(ALL.length > 2500, "stories read: " + ALL.length); for (const o of [0, 1, 2, -1]) assert.ok(ALL.filter(x => x.off === o).length > 150, "office " + o);
