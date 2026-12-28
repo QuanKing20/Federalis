@@ -5,7 +5,7 @@
 // Each choice is remembered by the people it touches (remember()) and is written to G.me.lt (optional field, so older saves load unchanged).
 // It never creates people, never draws a random number, and never changes state while rendering.
 
-const LTOPS=new Set(["ltpress","ltcarry","ltride","ltbrief","ltsay","ltrefuse","ltspeech","ltquiet","ltscore","ltwalk","ltstaff","ltsilent","ltword","ltnoword"]);
+const LTOPS=new Set(["ltpress","ltcarry","ltride","ltbrief","ltsay","ltrefuse","ltspeech","ltquiet","ltscore","ltwalk","ltstaff","ltsilent","ltword","ltnoword","ltnone"]);
 // {yr, eq, left, why}: the player holds office, is leaving it at the election of year yr, and the election is no more than 4 quarters away.
 function ltOn(){try{const me=G.me;if(!me||G.off<0||G.off>5||!me.id&&me.id!==0)return null;
  const yr=typeof seatYr=="function"?seatYr():NEXTY(),eq=(yr-2027)*4+3,left=eq-G.n.q,C=G.camp&&!G.camp.dead&&G.camp.yr==yr?G.camp:null;
@@ -28,7 +28,7 @@ const ltWhere=()=>G.off==2?"the nation":G.off==1?"the state":"the chamber";
 function ltTick(){const L=ltOn();if(!L)return;const me=G.me,R=ltRec(),k=L.yr;
  if(!R["a"+k]){R["a"+k]=G.n.q;const x=ltBill();
   if(x){const{b,heir}=x;post("lt",{key:"ltA"+k,sub:"ltbill",tag:"Your last bill",bill:b.id,hid:heir?heir.id:null,pri:18,dl:3,
-   t:`Your last bill: “${b.t}”`,body:`${ltWhy(L)} You hold the seat until the winner is sworn in, ${L.left>1?`${L.left} quarters`:"one quarter"} before the election, and “${b.t}” is the bill of yours closest to passing. ${heir?`${ltNm(heir)} (${heir.p}) is a co-sponsor and would carry it if you left it behind.`:"No co-sponsor would carry it, so it dies when your term ends."}`,
+   t:`Your last bill: “${b.t}”`,body:`${ltWhy(L)} The election is ${L.left>1?`${L.left} quarters`:"a quarter"} away, and the seat is yours until the winner is sworn in. “${b.t}” is the bill of yours closest to passing. ${heir?`${ltNm(heir)} (${heir.p}) is a co-sponsor and would carry it if you left it behind.`:"No co-sponsor would carry it, so it dies when your term ends."}`,
    why:"Pressing costs one schedule slot and makes the chair and the leader weigh it now. Handing it on keeps it alive but it is no longer yours: the colleague who carries it gets the credit.",
    opts:[{id:"ltpress",l:"Press it to a vote before you leave"},...(heir?[{id:"ltcarry",l:`Hand it to ${heir.nm}`}]:[]),{id:"ltride",l:"Let it ride"}]})}
   else R.a0=1;
@@ -40,6 +40,11 @@ function ltTick(){const L=ltOn();if(!L)return;const me=G.me,R=ltRec(),k=L.yr;
    why:"A briefing costs one schedule slot. A public endorsement is free but is only worth what your own standing is worth in the district.",
    opts:[{id:"ltbrief",l:`Brief ${H.nm} and hand over the district file`},{id:"ltsay",l:"Endorse publicly, nothing more"},{id:"ltrefuse",l:"Give no help"}]})}
  else if(!H&&!R["b"+k])R["b"+k]=-1;
+ if(!H&&!R["bb"+k]&&R["a"+k]&&G.n.q>=R["a"+k]+1){R["bb"+k]=-1;const cs=ltCands();if(cs.length){R["bb"+k]=G.n.q;
+  post("lt",{key:"ltK"+k,sub:"ltback",tag:"Your successor",mid:cs[0].id,cands:cs.map(m=>m.id),pri:17,dl:3,t:"Who should take your seat?",
+   body:`The party will field someone for your seat in November. ${cs.map(m=>`${m.nm} (${m.p}) held office for ${m.yrs||1} years${m.out&&m.out.how=="defeated"?" and lost a race":m.out&&m.out.how=="retired"?" and retired":""}, and is willing to come back for it.`).join(" ")} Someone you back is remembered as your choice, and the seat goes to them when you leave; without a choice the party's newcomer takes it.`,
+   why:"Backing someone costs one schedule slot and puts your name on the choice. They will remember it, and so will the people who wanted the seat for someone else.",
+   opts:[...cs.map(m=>({id:"ltb"+m.id,l:`Back ${m.nm} (1 slot)`})),{id:"ltnone",l:"Stay out of it"}]})}}
  if(L.left<=1&&!R["c"+k]&&R["a"+k]){R["c"+k]=G.n.q;
   post("lt",{key:"ltC"+k,sub:"ltfare",tag:"Farewell",pri:19,dl:2,t:ltExec()?"Your last weeks in office":"Your last weeks in the chamber",body:`${ltWhy(L)} You will not be here when the next term begins. ${ltExec()?`Last orders and last petitions are yours to decide until the oath. Leaders decide how they are remembered: some address ${ltWhere()}, some leave without a word, and a few use the last day to settle accounts.`:"Members decide how they are remembered: some speak, some walk out without a word, and a few use the last day to settle accounts."}`,
    why:"What you say is judged against your record. Settling a score costs you with the people who watch it.",
@@ -55,12 +60,17 @@ function ltWordCard(L){try{const k=L.yr,R=ltRec();if(!ltExec()||R["w"+k])return;
   body:`${hs.length} agency heads will be replaced or reconfirmed by your successor. You can gather them and say what you want kept, and what you were proud of, or you can leave without instruction.`,
   why:"Telling them is free. The agencies you name keep their morale through the handover, and the heads remember it. Leaving without a word costs nothing and means nothing.",
   opts:[{id:"ltword",l:"Gather them and say what must not be undone"},{id:"ltnoword",l:"Leave without instruction"}]})}catch(e){}}
+// Pure: former officeholders of the player's party and state who would come back for this seat (it creates nobody).
+function ltCands(){try{const k={0:"seat",3:"ss",4:"ush",5:"uss"}[G.off];if(!k||typeof hopefuls!="function")return[];return Object.values(pool()).filter(m=>m&&!m.P&&m.p==G.me.p&&m.aff!="I"&&m.st==G.home&&!(m.out&&m.out.q>=G.n.q-1)&&m.id!=G.me.id&&(m.amb||0)>.3&&eligible(m,k)).sort((a,b)=>hopeScore(b)-hopeScore(a)||a.id-b.id).slice(0,3)}catch(e){return[]}}
+// When the seat changes hands, the person the player backed takes it (called by seatSH/unseat); false when nobody was backed or they are no longer available.
+function ltBacked(M,i,old,ch){try{const R=G.me&&G.me.lt;if(!R||!R.back||R.backed)return false;const o=pool()[R.back];if(!o||o.P)return false;R.backed=R.back;seatIn(M,i,{w:o,back:1},{st:old.st,dist:old.dist,cls:old.cls,dl:old.dl},ch);return true}catch(e){return false}}
 function ltAct(it,oid){const me=G.me,R=ltRec(),L=ltOn()||{yr:Y0()};
  if(it.sub=="ltbill"){const b=G.bills.find(x=>x.id==it.bill);if(!b||["law","dead"].includes(b.st))return"That bill is no longer waiting.";
   if(oid=="ltpress"){if(G.cap<1)return"Your schedule is full this quarter.";G.cap--;b.idle=0;b.att=Math.max(b.att||0,.45);b.pq=G.n.q;log(b,b.ch,"press","The sponsor, who is leaving office, pressed for a vote before the session ends.");R.bill="pressed";
    const c=b.st=="committee"?who((cmte(b.ch,b.cm)||{}).chair):G.ld[b.ch]&&who(G.ld[b.ch].lead);if(c&&!c.P)remember(c,"note",0,"you asked them to move your last bill",b.id);return`You pressed for “${b.t}”. The ${b.st=="committee"?"chair":"leader"} knows it is your last chance and will weigh it with the count.`}
   if(oid=="ltcarry"){const m=who(it.hid);if(!m||m.P||!handOff(b))return"No colleague can carry it now.";R.bill="handed";remember(m,"help",5,"you trusted them with your last bill",b.id);return`${m.nm} now carries “${b.t}”. It stays alive after you leave, and the credit is theirs.`}
   R.bill="ride";return"You left it where it stands. If it has not passed by the election, it dies with your term unless a co-sponsor carries it."}
+ if(it.sub=="ltback"){if(oid=="ltnone"){R.back=0;return"You left it to the party. Its newcomer will take the seat."}const id=Number(String(oid).replace(/^ltb/,"")),m=pool()[id];if(!m||!(it.cands||[]).includes(id))return"That person is no longer available.";if(G.cap<1)return"Your schedule is full this quarter.";G.cap--;R.back=id;remember(m,"help",5,"you backed them to take your seat",0);pub("press",.3,`You backed ${m.nm} to take your seat`);return`You backed ${m.nm}. When you leave, the seat goes to them, and they will remember whose choice it was.`}
  if(it.sub=="ltheir"){const H=who(it.mid);if(!H||H.P)return"The nominee is no longer on the ballot.";
   if(oid=="ltbrief"){if(G.cap<1)return"Your schedule is full this quarter.";G.cap--;R.heir="briefed";remember(H,"help",6,"you briefed them and gave them your district file",0);pub("press",.4,`You briefed ${H.nm}, your party's nominee`);return`You spent an afternoon with ${H.nm} and handed over the file. ${H.nm} will remember it, whether they win or not.`}
   if(oid=="ltsay"){R.heir="endorsed";remember(H,"help",2,"you endorsed them publicly",0);pub("press",.2,`You endorsed ${H.nm}`);return`You endorsed ${H.nm} in public and left the rest to them.`}

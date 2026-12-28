@@ -380,3 +380,10 @@ test("the carrier note closes a quarter after the carrier agreed; the Following 
   g.run("tick()");
   assert.equal(J(g, `G.inbox.filter(i=>i.k=="carry"&&i.bill==G.fbT&&i.st=="open").length`), 0, "closed a quarter later");
 });
+test("the carrier card is titled by what is true: the member who agreed is carrying the bill, and the player may still switch", () => {
+  const g = setup(0);
+  const r = J(g, `(()=>{const i=G.inbox.find(i=>i.k=="carry"&&i.bill==G.fbT);return i&&{t:i.t,keep:i.opts.some(o=>o.id=="staff")}})()`);
+  assert.ok(r, "the carrier card exists after the bill reaches the second chamber");
+  assert.match(r.t, /is carrying your .* in the State Senate/);
+  assert.ok(!/needs a carrier/.test(r.t) && r.keep, JSON.stringify(r));
+});
