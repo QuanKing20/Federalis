@@ -30,7 +30,7 @@ function lkHairParts(a,w,t,uid,hc,hh){
  return{hv,hy,back,front}}
 function lkPaint(a,o={}){
  a=Object.assign({},lkRand(1),a||{});
- const age=lkClamp(o.age||a.age||40,21,95),sz=o.sz||64,lite=sz<84,uid="k"+lkHash(JSON.stringify([a,Math.round(age),o.p,lite?1:0])),
+ const age=lkClamp(o.age||a.age||40,21,95),sz=o.sz||64,lite=sz<84,uid="k"+lkHash(JSON.stringify([a,Math.round(age),o.p,sz])),
   S=LK.skin[a.sk%8],f=lkFace(a.face),fem=a.g==0,mas=a.g==2,P=o.p,
   grey=lkClamp((age-46)/32+(a.gr-.5)*.35,0,1),hc0=LK.hair[a.hairC%10],hc=a.hairC>=8?hc0[0]:lkBlend(hc0[0],"#a9acb0",grey*.95),hh=a.hairC>=8?hc0[1]:lkBlend(hc0[1],"#e6e8ea",grey*.95),
   cc=LK.cloth[a.clothC%10][0],cd=lkBlend(cc,"#000000",.38),ec=LK.eye[a.eyeC%6][0],tie=P=="D"?"#2f5d9e":P=="R"?"#b13a30":"#8a7a4a",

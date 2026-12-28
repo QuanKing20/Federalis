@@ -42,7 +42,7 @@ const PAGE_AUDIT = `(() => {
         // only the part of the control that a person can see right now is judged: inside every scrolling container it sits in (a menu that scrolls is reached by scrolling it)
         const box = { l: 0, t: 0, r: W, b: H }; for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const ps = getComputedStyle(p); if (!/(auto|scroll|hidden|clip)/.test(ps.overflowX + ps.overflowY)) continue; const q = p.getBoundingClientRect(); box.l = Math.max(box.l, q.left); box.t = Math.max(box.t, q.top); box.r = Math.min(box.r, q.right); box.b = Math.min(box.b, q.bottom) }
         px.splice(0, px.length, ...px.filter(([x, y]) => x >= box.l && x < box.r && y >= box.t && y < box.b)); if (px.length < 3) return;
-        const hit = px.map(([x, y]) => document.elementFromPoint(x, y)), blocked = hit.filter(h => h && !related(e, h) && !behind(e, h)); if (blocked.length >= 3) cands.add(e) } 
+        const hit = px.map(([x, y]) => document.elementFromPoint(x, y)), blocked = hit.filter(h => h && !related(e, h) && !behind(e, h)); if (blocked.length >= 3) cands.add(e) }
     });
     const y0 = scrollY, cands = new Set(); check(0); const max = document.documentElement.scrollHeight - H; if (max > 40) { scrollTo(0, max); check(1); }
     // a control that is covered where it first stood may only be under a sticky or fixed bar that scrolling moves away from: bring it to the middle of the window and judge again

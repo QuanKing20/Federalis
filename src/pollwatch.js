@@ -14,7 +14,7 @@ function pwHead(){return`<div class="tabs"><button class="${PWV?"":"on"}" onclic
 const pwCard=(lab,val,sub,tip,cls)=>`<div class="pwc ${cls||""}" data-t="${esc(tip)}" tabindex="0"><small>${lab}</small><b>${val}</b><span>${sub}</span></div>`;
 const pwStack=(L)=>`<div class="stk" role="img" aria-label="${L.map(x=>x[2]+" "+Math.round(x[0])+"%").join(", ")}">${L.map(x=>`<i style="width:${Math.max(0,x[0])}%;background:${x[1]}" data-t="${esc(x[2]+": "+Math.round(x[0])+"%")}" tabindex="0"></i>`).join("")}</div><div class="legend">${L.map(x=>`<span><i style="background:${x[1]}"></i>${x[2]} ${Math.round(x[0])}%</span>`).join("")}</div>`;
 const pwPhase=ph=>ph=="prim"?"primary":ph=="gen"?"general election":"election";
-const pwRaceName=R=>(R.k=="seat"?(G.off>=0&&pwKey()=="seat"?"your legislative seat":"the legislative seat in your district"):KN[R.k])+", "+R.yr+" "+pwPhase(R.ph);
+const pwRaceName=R=>{const k=RK(R);return(k=="seat"?(G.off>=0&&pwKey()=="seat"?"your legislative seat":"the legislative seat in your district"):KN[k])+", "+R.yr+" "+pwPhase(R.ph)};
 const pwWho=(m)=>m?esc(m.nm)+" ("+m.p+")":"an unnamed opponent";
 function pollWatchH(){const me=G.me,h=h0(),job=pwJob(),P=G.pw||[],L=P[P.length-1],t=pwTrue(),B=pwBallot(),rt=pwRating(),R=pwRace(),sm=pwSample(),
  H=(G.apH||[]).slice(-40),dr=pwDrivers(),mx=Math.max(1,...dr.map(x=>Math.abs(x[1]))),ev=(G.pub||[]).filter(e=>Math.abs(wt(e))>=.4&&e.t).slice(0,6),

@@ -87,7 +87,7 @@ function mdVuln(h){if(!h)return 0;let v=0;
 // Returns {w,from:{ch}} like nominee(), or null when no one with a real appetite exists (then an unknown runs).
 function mdChallenger(ch,p,inc){const k=MDCH[ch],low=ch=="SS"?[["SH",G.leg]]:ch=="USH"&&(!inc||!inc.st||inc.st==G.home)?[["SH",G.leg],["SS",G.sen]]:ch=="USS"&&(!inc||!inc.st||inc.st==G.home)?[["USH",G.USH.filter(m=>m.st==G.home)],["SS",G.sen]]:[];
  const v=mdVuln(inc);let best=null;
- for(const[lc,L]of low)for(const m of L){if(m.P||m.p!=p||m.yrs<2||m.mv==Y0()||m.cq==Y0()||m===inc||!eligible(m,k))continue;const r=mdUtil(m,k,{open:false,inc:v,dl:inc?inc.dl:null});if(r.u>.55&&(m.amb||0)>.4&&(!best||r.u>best.u))best={w:m,u:r.u,from:{ch:lc},T:r.T}}
+ for(const[lc,L]of low)for(const m of L){if(m.P||m.p!=p||m.yrs<2||m.mv==Y0()||m.cq==Y0()||m===inc||reservedSeat(m)||!eligible(m,k))continue;const r=mdUtil(m,k,{open:false,inc:v,dl:inc?inc.dl:null});if(r.u>.55&&(m.amb||0)>.4&&(!best||r.u>best.u))best={w:m,u:r.u,from:{ch:lc},T:r.T}}
  if(best)best.w.q=best.w.q||+(.4+best.w.amb*.4).toFixed(2);return best}
 // who fills a seat that falls vacant between elections (a resignation after a scandal). Not a stranger: a governor appoints a U.S. Senator from his or her own party (the Seventeenth
 // Amendment lets a state legislature authorize this, and most do; docs/research/npc-decision.md), choosing the member of the rung below who wants the step most and whom they trust;

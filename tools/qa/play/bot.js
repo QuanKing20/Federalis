@@ -119,8 +119,8 @@ class Bot {
   }
   /** end-of-run: law results and bill outcomes */
   finish() {
-    const b = this.call("bills", "(()=>{const d=G.done.concat(G.arch||[]).filter(b=>b.sp&&b.sp.id==0&&!b.req);return{enacted:Math.max((G.me.acc||[]).length,d.filter(b=>b.st=='law').length),died:d.filter(b=>b.st=='dead').length,live:G.bills.filter(b=>b.sp&&b.sp.id==0).length}})()");
-    if (b) { this.m.bills.enacted = b.enacted; this.m.bills.died = b.died; this.m.bills.live = b.live; }
+    const b = this.call("bills", "(()=>{const d=G.done.concat(G.arch||[]).filter(b=>b.sp&&b.sp.id==0&&!b.req);return{enacted:Math.max((G.me.acc||[]).length,d.filter(b=>b.st=='law').length),died:d.filter(b=>b.st=='dead').length,sponsorLost:d.filter(b=>b.st=='dead'&&b.why=='The bill lost its sponsor when you left that chamber.').length,live:G.bills.filter(b=>b.sp&&b.sp.id==0).length}})()");
+    if (b) { this.m.bills.enacted = b.enacted; this.m.bills.died = b.died; this.m.bills.live = b.live; this.m.bills.sponsorLost = b.sponsorLost; }
     const seen = new Map(); for (const t of this.m.texts) seen.set(t, (seen.get(t) || 0) + 1);
     const total = this.m.texts.length, uniq = seen.size, top = [...seen].sort((a, b) => b[1] - a[1]).slice(0, 5);
     this.m.repeat = { total, unique: uniq, ratio: total ? +(uniq / total).toFixed(3) : 1, top }; delete this.m.texts;
