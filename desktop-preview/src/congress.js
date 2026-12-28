@@ -45,7 +45,7 @@ function reapp2030(){G.rb=1;if(!G.ap||!G.USH||!G.USH.length)return;const have={}
  const pm=G.USH.find(m=>m.P);
  if(pm&&have[pm.st]!==G.ap[pm.st]){const nm=typeof sn=="function"?sn(pm.st):pm.st,dn=G.ap[pm.st]-have[pm.st],d1=pm.dist,old=d0;
   if(pm.dst)pm.dst.no=d1;const body=`${nm} ${dn>0?"gains":"loses"} ${Math.abs(dn)} House seat${Math.abs(dn)==1?"":"s"} and now has ${G.ap[pm.st]}. Your district is kept${d1!==old?`; the new map numbers it District ${d1} (it was District ${old})`:` as District ${d1}`}. ${dn<0?"Members whose districts were eliminated leave the House at the 2032 election, and the map is redrawn around them. The game keeps your own district’s makeup as it was.":"The new districts go to the other members of the delegation."}`;
-  if(typeof post=="function")post("camp",{key:"census2030",sub:"info",t:"The new congressional map takes effect",body});
+  if(typeof post=="function")post("camp",{key:"census2030",sub:"info",t:"The new congressional map takes effect",body,nt:1});
   if(typeof news=="function")news(`${nm} redraws its House districts`,body)}
  IX=null;if(typeof organize=="function")organize("USH");
  if(typeof alog=="function")alog("census","The new House map is used for the 2032 elections: "+ch.join(", ")+".",{w:3,st:G.home})}
@@ -124,7 +124,28 @@ function ballots(M,bb,b){const yes=new Set(),L={y:[],n:[],p:[],nv:[]},V=[];
 function notable(b){return b.sp.id==0||b.lvl=="F"&&b.req}
 // a favor called in (world.js) is settled by the vote itself: a Yea keeps the debtor's word, a Nay breaks it
 function favSettle(M,b){for(const f of (G.fav||[]).slice()){if(f.bill!=b.id||f.called==null)continue;const m=M.find(z=>z.id==f.c),sp=who(f.d);if(!m||m.v==3||!sp)continue;if(m.v==1)favPaid(f,b,sp,m);else if(m.v==0)favBroken(f,b,sp,m)}}
-function relUpdate(M,b,yes){settle(M,b,yes);recVote(M,b,yes);favSettle(M,b);cauVote(M,b,yes);grpVote(M,bv(b,b.ver[b.ch]||b.p),yes);
+// A vote that decides the result is said so: if the player had voted the other way the outcome would have flipped. Allies who stood with the player, rivals who lost, the sponsor and the district all remember it.
+// Evaluate both tallies under the rule in force for this vote, even if
+// the failed suspension already sent the bill back to the calendar.
+function floorResult(ch,r,suspension,breakTie){
+ if(suspension)return suspOK(r);
+ return carried(ch,r)||(vpTie(ch,r)&&breakTie());
+}
+function decisiveVote(M,b,suspension=false,V){const me=M.find(m=>m.P);if(!me||(me.v!==0&&me.v!==1)||b.ch!==pch())return;
+ const c=v=>M.filter(m=>m.v===v).length,r0={M,y:c(1),n:c(0),p:c(2),nv:c(3)},yea=me.v===1,r1=yea?{...r0,y:r0.y-1,n:r0.n+1}:{...r0,y:r0.y+1,n:r0.n-1};
+ const result=r=>floorResult(b.ch,r,suspension,()=>vpYea(b,bv(b,V||b.p)));
+ const won=result(r0);if(won===result(r1))return;
+ const w=yea?"Yea":"Nay",res=`${b.t} ${won?"passed":"failed"} ${r0.y}–${r0.n}`;
+ digest(`Your ${w} decided it: ${res}.`);
+ // the record follows how the vote sits at home: a pledge kept or broken on this bill decides it, otherwise the district's own lean against the bill
+ {const dl=G.me.dl||0,di=(dl>0?-1:1)*(.22+.5*Math.min(1,Math.abs(dl)/45)),ds=.5*(1-1.1*Math.abs(di-b.i)),like=ds>.1?1:ds<-.1?-1:0,pl=G.dl.filter(d=>d.by=="me"&&d.bill==b.id&&d.end==G.n.q&&(d.st=="kept"||d.st=="broken")).reduce((a,d)=>a+(d.st=="kept"?1:-1),0),
+  sg=pl?Math.sign(pl):(yea?like:-like);if(sg)pub("decisive",.8*sg,`Your ${w} decided ${b.t}${pl?(sg>0?", as you had promised":", against your word"):sg>0?", as your district would want":", against what your district wants"}`)}
+ news(`${G.me.nm}’s vote decides ${b.t}`,`${res} in the ${CHN[b.ch]}; one vote the other way and the result flips.`);
+ const sp=b.sp&&b.sp.id>0?who(b.sp.id):null;if(sp&&!sp.P&&yea&&won)remember(sp,"help",5,`your Yea carried their ${b.t}`,b.id);
+ for(const m of M){if(m.P||m.v>1)continue;const same=(m.v===1)===yea;
+  if(same&&(m.rel||0)>=10)remember(m,"help",1.5,`stood with you on ${b.t}, a vote that came down to one`,b.id);
+  else if(!same&&m.rv)remember(m,"slight",-2,`lost ${b.t} because of your ${w}`,b.id)}}
+function relUpdate(M,b,yes,suspension,V){settle(M,b,yes);decisiveVote(M,b,suspension,V);recVote(M,b,yes);favSettle(M,b);cauVote(M,b,yes);grpVote(M,bv(b,b.ver[b.ch]||b.p),yes);{const me0=M.find(m=>m.P);if(me0&&typeof grpFollow=="function")grpFollow(me0,b)}
  // Not Voting means no position was taken; Present is a position, but it is neither support nor opposition
  if(b.sp.id==0){for(const m of M)if(!m.P&&m.v!==3){const y=m.v===1,pr=m.v===2,close=Math.abs(m.ideo-b.i)<.6;
   if(b.cmt&&b.cmt[m.id]>0&&!y){remember(m,"betray",0,"",b.id);brokeBy(m,b)}
@@ -267,14 +288,14 @@ function chamberVote(b,ch,P,kind,need){const M=members(ch),bb=bv(b,P),yes=ballot
 // House floor paths (CRS 98-314, House Practice): broadly supported bills move under suspension of the rules (40 minutes, no amendments, two thirds of those voting); the rest need a special rule from the Rules Committee and then a majority
 const suspOK=r=>quorum(r)&&r.y+r.n>0&&r.y*3>=(r.y+r.n)*2,fpath=b=>b.ch=="USH"&&!b.disch?(b.sc&&b.sc.all>=.7&&!b.susp?"susp":"rule"):null;
 function floor(b){const ch=b.ch,V=b.ver[ch]||b.p,ld=G.ld[ch],path=fpath(b);b.sched=0;const r=chamberVote(b,ch,V,path=="susp"?"suspension":"passage"),tie=path=="susp"?false:vpTie(ch,r,b)&&vpYea(b,bv(b,V)),pass=path=="susp"?suspOK(r):carried(ch,r)||tie;
- if(path=="susp"&&!pass){b.susp=1;relUpdate(r.M,b,r.yes);log(b,ch,"calendar",`Failed under suspension of the rules: Yeas ${r.y}, Nays ${r.n}${rcNote(r)} (${ts(r.t)}); two thirds of those voting were needed. The bill returns to the calendar and may come up again under a special rule from the Rules Committee, which needs only a majority.`);b.st="calendar";return}
+ if(path=="susp"&&!pass){b.susp=1;relUpdate(r.M,b,r.yes,path==="susp",V);log(b,ch,"calendar",`Failed under suspension of the rules: Yeas ${r.y}, Nays ${r.n}${rcNote(r)} (${ts(r.t)}); two thirds of those voting were needed. The bill returns to the calendar and may come up again under a special rule from the Rules Committee, which needs only a majority.`);b.st="calendar";return}
  if(ch=="USS"&&r.y<60&&!b.clo){const nays=r.M.filter(m=>m.v===0),np=nays.filter(m=>m.p=="D").length*2>=nays.length?"D":"R";
   {
    if(r.y>=60){b.clo=1;log(b,ch,"cloture",`Cloture invoked, Yeas ${r.y}, Nays ${r.n}${rcNote(r)} (60 Yeas needed).`)}
    else{b.cf++;log(b,ch,"cloture",`Cloture failed, Yeas ${r.y}, Nays ${r.n}${rcNote(r)}: 60 Yeas were needed and ${r.n} senators (${np}) sustained a filibuster (${ts(r.t)}).`);
     const fisc=V.filter(p=>FISC.includes(p.t));
     if(pass&&fisc.length&&b.p.some(p=>FISC.includes(p.t))/* a budget vehicle as filed: a grant added later to win cloture does not make a defense or regulatory bill reconcilable */&&b.sp.p==ld.maj&&G.n.q-G.recon>=4&&!(ld.lead==0&&G.act["r"+b.id]===0)){const R=chamberVote(b,ch,fisc,"reconciliation");
-     const rtie=vpTie(ch,R,b)&&vpYea(b,bv(b,fisc));if(carried(ch,R)||rtie){G.recon=G.n.q;const st=V.filter(p=>!FISC.includes(p.t)).map(p=>p.t);relUpdate(R.M,b,R.yes);
+     const rtie=vpTie(ch,R,b)&&vpYea(b,bv(b,fisc));if(carried(ch,R)||rtie){G.recon=G.n.q;const st=V.filter(p=>!FISC.includes(p.t)).map(p=>p.t);relUpdate(R.M,b,R.yes,false,fisc);
       log(b,ch,"reconciliation",`Budget reconciliation avoids the filibuster (simple majority). The Byrd rule ${st.length?"struck non-budget provisions ("+st.join(", ")+")":"left every provision intact"}; passed, Yeas ${R.y}, Nays ${R.n}.${rtie&&!carried(ch,R)?" The Vice President voted Yea to break the tie.":""}`);return afterPass(b,ch,fisc)}}
     // Rule XXII in practice: a leader who is short of 60 can still find the last votes by accepting an amendment the
     // holdouts want (a time agreement in the real Senate does the same work). compromise() returns the smallest amendment
@@ -284,7 +305,7 @@ function floor(b){const ch=b.ch,V=b.ver[ch]||b.p,ld=G.ld[ch],path=fpath(b);b.sch
       if(b.sp.id==0&&!b.req){for(const it of G.inbox)if(it.k==="floor"&&it.sub==="clot"&&it.bill===b.id&&it.st==="open"){it.st="expired";it.end=G.n.q;it.res="A newer cloture proposal replaced this offer."}b.cdoffer={P:d.P,names:clean,attempt:b.cf,base:JSON.stringify(V)};post("floor",{key:"clot"+b.id+":"+b.cf,sub:"clot",bill:b.id,attempt:b.cf,pri:2,dl:3,why:`Cloture failed, Yeas ${r.y}, Nays ${r.n}.`,t:"An amendment could win cloture on your bill",body:`${nm0}. The majority leader can hold the Senate long enough to vote again if the bill is amended to this text. Accepting changes what you filed; holding leaves the filibuster standing and the bill short of 60 Yeas.`,opts:[{id:"take",l:"Accept the amendment"},{id:"hold",l:"Hold the text"}]})}
       else{b.cdeal=1;b.ver[ch]=d.P.map(p=>({...p}));log(b,ch,"cloture",`The majority leader accepted an amendment to win cloture: ${clean.join("; ")}.`);pub("floor",.3,`Senate leaders amended ${b.t} to break a filibuster`)}}}
     if(b.cf>=3)kill(b,ch,`Abandoned after ${b.cf} failed cloture votes; the minority could block with 41 votes.`);return}}}
- relUpdate(r.M,b,r.yes);
+ relUpdate(r.M,b,r.yes,path==="susp",V);
  if(!pass){kill(b,ch,`Failed on the ${CHN[ch]} floor: Yeas ${r.y}, Nays ${r.n}${rcNote(r)} (${ts(r.t)}).${vpTie(ch,r,b)?` ${vpName()} voted Nay on the tie.`:quorum(r)||!isFedCh(ch)?"":" No quorum was present."}${b.sp.id==0?" Your colleagues rejected your bill.":""}`);return}
  log(b,ch,"passage",`Passed the ${CHN[ch]}${isFedCh(ch)?"":" on third reading"}${path=="susp"?" under suspension of the rules (40 minutes of debate, no amendments, two thirds needed)":path=="rule"?" under a special rule from the Rules Committee":""}: Yeas ${r.y}, Nays ${r.n}${rcNote(r)} (${ts(r.t)}).${tie&&!carried(ch,r)?" The Vice President voted Yea to break the tie.":""}${b.disch?(ch=="USH"?" Brought up by discharge petition.":" Brought up over the leadership’s objection."):""}`);afterPass(b,ch,V)}
 function afterPass(b,ch,V){b.pass[ch]=1;b.ver[ch]=V;const o=oth(ch);
