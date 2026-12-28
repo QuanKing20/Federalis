@@ -89,8 +89,6 @@ jobs:
           "start with a foreign program on the port said: $out"
           $f1 = Get-Page "http://127.0.0.1:47725/"; if ($foreign.HasExited -or -not $f1 -or $f1.Content -ne 'foreign') { throw "the launcher killed another program that was using the port" }
           Stop-Process -Id $foreign.Id -Force
-          if ($LASTEXITCODE -notin 0,1) { throw "Unexpected launcher exit $LASTEXITCODE" }
-          exit 0 # The launcher can return 1 when it refuses an occupied port.
       - name: Check every picture, font and script in a real browser on the extracted folder
         shell: pwsh
         run: |
