@@ -1,7 +1,7 @@
 // Republic — Milestone 12: main menu, character creation, load screen, settings, keyboard shortcuts, scroll/focus-safe rendering.
 // Classic script; shares the global scope. Everything here is offline and procedural.
 // ---- settings (kept in localStorage "rpsSet"; applied to <body> and CSS variables)
-const STD={sc:100,ts:100,rm:0,nt:"urgent",toast:1,qr:"full",fx:1,au:1,pf:1,ex2:0,lg:0,nat:0,elx:0,ofx:0};
+const STD={sc:100,ts:100,rm:0,nt:"urgent",toast:1,qr:"full",fx:1,au:1,pf:1,ex2:0,lg:0,nat:0,elx:0,ofx:0,pst:"poster"};
 let ST=(()=>{try{return Object.assign({},STD,JSON.parse(localStorage.getItem("rpsSet")||"{}"))}catch(e){return{...STD}}})();
 function stApply(){const d=typeof document!="undefined"?document:null;if(!d||!d.documentElement||!d.documentElement.style||!d.body)return;
  const r=d.documentElement;r.style.setProperty("--ts",ST.ts/100);const w=typeof window!="undefined"&&window.innerWidth||1920,auto=ST.au?Math.max(1,Math.min(1.4,w/1920)):1;const z=+(ST.sc/100*auto).toFixed(3);d.body.style.zoom=z;r.style.setProperty("--z",z);d.body.classList.toggle("rm",!!ST.rm||!ST.fx)}
@@ -120,7 +120,7 @@ function ngSeat(k){NG.se=k;stpUp();pvUp()}
 function ngStart(k){if(k==="office"&&NG.age<MINAGE.seat)return;NG.start=k;stpUp();pvUp();render()}
 const STARTS=[["office","Sitting legislator","You already hold a seat in the state legislature and begin with a desk, a budget, staff and a chamber to work. The traditional path."],["organizer","Community organizer","No office, but you have a volunteer base and a coalition that backs you. You build standing, then run for a seat that belongs to someone else."],["citizen","Private citizen","Nobody knows your name and nobody owes you anything. You build a network, win allies and money, and earn a place on the ballot from the ground up."]];
 // ---- the preview side-panel
-function ngMe(yrs){return{id:0,P:1,app:NG.app,agx:NG.age+(yrs||0),p:effP(),nm:NG.nm}}
+function ngMe(yrs){return{id:0,P:1,app:NG.app,agx:NG.age+(yrs||0),p:effP(),pp:ppNew(),nm:NG.nm}}
 // Painted career setup is portrait-first; the chosen ID is authoritative.
 const ngHasPortrait=()=>!!(NG.pl&&pfIdx().has(NG.app.pid));
 function ngPort(sz,yrs,named){if(pfOn()&&!ngHasPortrait())return `<div class="pfempty" role="img" aria-label="No portrait selected" style="width:${sz}px;max-width:100%;aspect-ratio:4/5">Choose a portrait</div>`;const m=ngMe(yrs),pi=pfImg(m,sz,"");return pi||portraitUnavailable({sz,nm:NG.nm})}
@@ -128,7 +128,7 @@ const PFKEYS={g:1,sk:1,hairC:1,facial:1,glasses:1};
 function ngPid(i){const e=pfIdx().get(i);if(!e)return;const a=NG.app;Object.assign(a,{pid:e.i,g:e.g,sk:e.sk[0],hairC:Math.max(0,PFHC.indexOf(e.hc)),facial:e.fh?1:0,glasses:e.gl?1:0});NG.pl=1;MN.wip=1;cwMark();pvUp();navUp()}
 const PFF_DEF=()=>({g:-1,gl:0,fh:0,h:"",sk:""});
 const pffOf=()=>Object.assign(PFF_DEF(),NG&&NG.pff||{});
-function pfList(){const f=pffOf();return PFL.filter(e=>(f.g<0||e.g===f.g)&&(!f.gl||e.gl)&&(!f.fh||e.fh)&&cwHairOk(e,f.h)&&(!f.sk||(CW_TAG.get(e.i)||"")[1]===f.sk))}
+function pfList(f=pffOf()){return PFL.filter(e=>!PF_OUT.has(e.i)&&(f.g<0||e.g===f.g)&&(!f.gl||e.gl)&&(!f.fh||e.fh)&&cwHairOk(e,f.h)&&(!f.sk||(CW_TAG.get(e.i)||"")[1]===f.sk))}
 const pfAny=()=>{const f=pffOf(),d=PFF_DEF();return Object.keys(d).some(k=>f[k]!==d[k])};
 function pfFilter(k,v){const f=pffOf();f[k]=f[k]===v?PFF_DEF()[k]:v;NG.pff=f;render()}
 function pfHair(v){NG.pff=Object.assign(pffOf(),{h:CW_HAIR[v]?v:""});render()}
@@ -218,7 +218,7 @@ function wzBegin(ok){if(keptFullNote()){msg=keptFullNote();render();return}if(wz
  MN.on=0;MN.v="main";MN.step=0;MN.wip=0;newGame(cfgOf())}
 function lastCfg(){try{return JSON.parse(localStorage.getItem("rpsLast")||"null")}catch(e){return null}}
 function startFresh(){if(typeof p102Ensure==="function")p102Ensure(true);NG=NGD();MN.step=0;MN.tab="Face";MN.wip=0;mnGo("new")}
-function startReuse(){if(typeof p102Ensure==="function")p102Ensure(true);const o=lastCfg();if(!o)return startFresh();NG=Object.assign(NGD(),o,{sd:""});NG.app0={...NG.app};if(pfOn()&&pfIdx().has(NG.app.pid)){NG.pl=1}NG.seed0=o.seed0||NG.seed0;MN.step=0;MN.tab="Face";MN.wip=1;mnGo("new")}
+function startReuse(){if(typeof p102Ensure==="function")p102Ensure(true);const o=lastCfg();if(!o)return startFresh();NG=Object.assign(NGD(),o,{sd:""});NG.app0={...NG.app};NG.keep=NG.app.pid;if(pfOn()&&pfIdx().has(NG.app.pid)){NG.pl=1}NG.seed0=o.seed0||NG.seed0;MN.step=0;MN.tab="Face";MN.wip=1;mnGo("new")}
 function mnNew(){if(lastCfg())mnGo("newchoice");else startFresh()}
 function newChoiceH(){const o=lastCfg();return`<div class="mn"><button class="s back" onclick="mnGo('main')">← Back</button><div class="pane" style="width:min(760px,94vw)"><h2>New career</h2><p class="m">Start from a blank page, or begin again from the character you created last time.</p>
  <div class="fgrid g2" style="margin-top:18px"><button class="opt" onclick="startFresh()" style="align-items:center;text-align:center;padding:26px 18px"><div style="font-size:42px;color:#c9a24e">✦</div><b style="font-size:20px">Create a new character</b><small>A new face, a blank name and default beliefs.</small></button>
@@ -316,6 +316,7 @@ function setH(){return`<div class="mn set-mn"><button class="s back" onclick="mn
  <div class="set-cols"><section><h3 class="settings-group">Display and readability</h3>${setRow("Interface scale","Makes everything larger or smaller. Try 125% on high-resolution screens.",`<input type="range" min="75" max="150" step="5" value="${ST.sc}" style="--p:${(ST.sc-75)/75*100}%" aria-label="Interface scale" oninput="stRange('sc',this)"><b id="sv-sc" style="min-width:48px">${ST.sc}%</b>`)}
  ${setRow("Fit large screens","On screens wider than 1920 pixels, enlarge the interface automatically so text stays comfortable.",swc(ST.au,"stSet('au',"+(ST.au?0:1)+")"))}
  ${setRow("Text size","Scales text on top of the interface scale.",`<input type="range" min="85" max="140" step="5" value="${ST.ts}" style="--p:${(ST.ts-85)/55*100}%" aria-label="Text size" oninput="stRange('ts',this)"><b id="sv-ts" style="min-width:48px">${ST.ts}%</b>`)}
+ ${setRow("Portrait style","Campaign posters in party colors, or the original paintings. Everybody keeps the same face.",`<select id="pst-view" aria-label="Portrait style" onchange="stSet('pst',this.value)">${[["poster","Campaign posters"],["paint","Paintings"]].map(([v,l])=>`<option value="${v}" ${(ppOn()?"poster":"paint")===v?"selected":""}>${l}</option>`).join("")}</select>`)}
  ${setRow("Animations","Interface transitions and subtle visual effects.",swc(ST.fx,"stSet('fx',"+(ST.fx?0:1)+")"))}
 
  ${setRow("Reduce motion","Turns off all animation and transitions, whatever the setting above.",swc(ST.rm,"stSet('rm',"+(ST.rm?0:1)+")"))}
