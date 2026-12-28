@@ -60,7 +60,7 @@ for (const c of CAREERS) test(`the quarter report names only choices that were m
 
 test("every line about what an answer is for belongs to an answer the game still offers", () => {
   const g = load(), dir = path.join(__dirname, "../desktop-preview/src"), src = fs.readdirSync(dir).filter(f => f.endsWith(".js") && f !== "outlook.js").map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
-  const gone = J(g, "Object.keys(CXL)").filter(k => !k.endsWith(":~")).filter(k => { const [, kd, sub, id] = /^(\w+)\/(\w*):(.+)$/.exec(k); const has = src.includes(`{id:"${id}"`) || src.includes(`id:"${id}",`) || /^a_/.test(id) && src.includes(`id:"a_"+a`); return !has || !(g.run(`!!STY["${kd}"]`) || ["exec", "sto", "ask", "run", "bye", "camp", "lt"].includes(kd)); });
+  const gone = J(g, "Object.keys(CXL)").filter(k => !k.endsWith(":~")).filter(k => { const [, kd, sub, id] = /^(\w+)\/(\w*):(.+)$/.exec(k); const has = src.includes(`{id:"${id}"`) || src.includes(`id:"${id}",`) || /^a_/.test(id) && src.includes(`id:"a_"+a`); return !has || !(g.run(`!!STY["${kd}"]`) || ["exec", "sto", "ask", "run", "bye", "camp", "lt", "ecn"].includes(kd)); });
   assert.deepEqual(gone, []);
 });
 

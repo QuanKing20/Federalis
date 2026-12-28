@@ -414,7 +414,7 @@ function expiredInvitation(it,m){
  return it.k==="ask"&&["mentee","stump","endorse"].includes(it.sub)&&(!m||m.P||m.out?.how==="died");
 }
 // The price of a response in schedule slots, printed on the button. "Meet the chair" is free once the chair already trusts you (talk() charges below 30).
-function optL(it,o){const l=String(o.l);if(it.k=="ask"&&it.sub=="trade"&&o.id=="swap"&&!/slot\)/i.test(l))return l+" (1 slot)";if(it.k=="con"&&!it.sub){const c=G.con.find(x=>x.id==it.cid);if(o.id=="pledge"&&!/six quarters/.test(l))return l+" (a promise due in six quarters)";if(o.id=="ign"&&c)return l+(c.let?" (they had your word once)":(G.sal[c.iss]||0)>1?" (costs standing: it is a live issue here)":" (nothing rides on this one)")}
+function optL(it,o){const l=String(o.l);if(it.k=="ask"&&it.sub=="trade"&&o.id=="swap"&&!/slot\)/i.test(l))return l+" (1 slot)";if(it.k=="con"&&!it.sub){const c=G.con.find(x=>x.id==it.cid);if(o.id=="pledge"&&!/six quarters/.test(l))return l+" (a promise due in six quarters)";if(o.id=="ign"&&c)return l+(c.let?" (they had your word once)":(G.sal[c.iss]||0)>1?" (costs standing: it is a live issue here)":" (few people here ask about it)")}
  if(it.k=="grp"&&o.id=="pledge"&&!/vote\)/.test(l))return l+" (a public pledge, judged at the vote)";
  if(it.k=="con"&&o.id=="help"&&!it.sub)return`Have your office take their case (${G.stf>0?"staff time, "+omny(4):"1 slot"})`;if(/slot\)/i.test(l))return l;
  if(o.id==="talk"&&it.k!=="exec"&&it.mid&&it.bill){const m=who(it.mid);if(m&&!m.P&&m.rel<30&&(G.met||{})[m.id]!==G.n.q)return l+" (1 slot)"}
@@ -494,7 +494,7 @@ function inboxAct(id,oid,actor){const it=G.inbox.find(i=>i.id==id);if(!it||it.st
  else if(it.k=="con"){const c=G.con.find(x=>x.id==it.cid);if(!c){done("That constituent request is no longer available.");msg=it.res;return render()}
   if(oid=="pledge"&&G.off<0){done("You hold no office and cannot take up this request.");msg=it.res;render();return}
   if(oid=="pledge"){const w=c.let?0:plWorth(c.iss),plPub=(w,t)=>{if(w)pub("pledge",w,t)},sv=it.lawId!=null?(G.snap||[]).concat(G.nlaws||[]).find(x=>x.id==it.lawId):null;
-   if(sv){mkDeal({k:"pledge",by:"me",mid:0,cid:c.id,iss:c.iss,t:`amend the ${sv.t} for ${c.nm}`,due:G.n.q+6});plPub(w,`You promised ${c.nm} to amend the ${sv.t}`);c.mood+=c.let?.2:.5;done(`You promised to amend the ${sv.t} within a year and a half.`);if(typeof lgFollow=="function")return lgFollow(sv.id,"amend")}
+   if(sv){mkDeal({k:"pledge",by:"me",mid:0,cid:c.id,iss:c.iss,law:sv.id,t:`amend the ${sv.t} for ${c.nm}`,due:G.n.q+6});plPub(w,`You promised ${c.nm} to amend the ${sv.t}`);c.mood+=c.let?.2:.5;done(`You promised to amend the ${sv.t} within a year and a half.`);if(typeof lgFollow=="function")return lgFollow(sv.id,"amend")}
    else{mkDeal({k:"pledge",by:"me",mid:0,cid:c.id,iss:c.iss,t:`act on ${CATS[c.iss]} for ${c.nm}`,due:G.n.q+6});plPub(w,`You promised ${c.nm} action on ${CATS[c.iss]}`);c.mood+=c.let?.3:1;done(c.let?`You gave ${c.nm} your word again. They will believe it when they see it, within a year and a half.`:`You pledged action on ${CATS[c.iss]} within a year and a half.`)}}
   else if(oid=="help"){if(G.off<0){done("You hold no office, so there is no office to take the case.");msg="No office to act.";render();return}if(c.cs){done("Your office is already working on their case.");msg=it.res;return render()}
    // Casework is work: a caseworker's time comes out of the office budget, and with no staff the member does it personally with a schedule slot.
@@ -603,11 +603,16 @@ function endorseStake(m){const e=endorseOdds(m);if(!e)return"";const o=e.i==0&&e
 function endorseSays(m){const e=endorseMinds(m),o=[];if(e.cross)o.push(`They are in the other party.${e.L?` ${e.L.nm}, who leads your side here, would take it badly.`:""} ${e.like>0?"Your district leans their way, so many voters would not mind.":"Many of the voters who sent you here would mind."}`);if(e.rv)o.push(`${e.rv.nm} wants the same office and would take it as a choice against them.`);return o.length?" "+o.join(" "):""}
 function endorseHeard(m,rid){const e=endorseMinds(m),rv=rid&&who(rid)||e.rv;if(e.L)remember(e.L,"slight",-4,`you endorsed ${m.nm}, from the other party`,0);if(e.like)pub("endorse",e.like>0?.4:-.8,`You endorsed ${m.nm}, from the other party`);if(!e.cross&&rv&&rv!==m&&!rv.P)remember(rv,"slight",-4,`you endorsed ${m.nm} for the office they wanted`,0)}
 // What one more promise to a resident is worth with the public. The first word on an issue is news; saying it again while the first is still open is not, and people discount someone whose recent promises were broken.
-const plOpen=iss=>(G.dl||[]).filter(d=>d.st=="open"&&d.by=="me"&&d.k=="pledge"&&d.cid&&(iss==null||d.iss==iss));
+const plOpen=iss=>(G.dl||[]).filter(d=>d.st=="open"&&d.by=="me"&&d.k=="pledge"&&(d.cid||d.grp&&d.iss)&&(iss==null||d.iss==iss));
 function plWorth(iss){return plOpen(iss).length?0:+(.6*Math.min(1,2*credOf().c)).toFixed(2)}
-function plSays(iss,c){const n=plOpen().length,same=plOpen(iss)[0],cr=credOf(),bill=G.bills.some(b=>b.sp.id==0&&!b.req&&(b.p||[]).some(p=>(p.k||p.area)==iss||iss=="hou"&&["housing","rentcap","reg"].includes(p.t)||iss=="wel"&&["mw","credit","program","exempt"].includes(p.t))),o=[];
- o.push(`To keep a pledge, your bill on ${CATS[iss]} must reach a committee vote in six quarters; you have ${bill?"one filed":"none"}.`);
- if(same)o.push(`You already have an open pledge on this, due ${qlab(same.due)}, so voters gain nothing new from another.`);else if(n)o.push(`You have ${nn(n,"other open pledge")} to residents.`);
+// What keeps a promise on an issue. A member of a legislature needs a bill of their own in committee. A governor or a President can also act alone, so an order or a bigger budget line counts; a promise to amend one law still needs the bill.
+const plMine=d=>d.st=="open"&&d.by=="me"&&d.k=="pledge"&&!!d.iss&&!!(d.cid||d.grp);
+const plBill=iss=>G.bills.some(b=>b.sp.id==0&&!b.req&&(b.p||[]).some(p=>(p.k||p.area)==iss||iss=="hou"&&["housing","rentcap","reg"].includes(p.t)||iss=="wel"&&["mw","credit","program","exempt"].includes(p.t)));
+function plKeep(iss,bill){return exLv()?`To keep a pledge, act on ${CATS[iss]} within six quarters: sign an order, raise its budget, or send a request that reaches a committee vote.`:`To keep a pledge, your bill on ${CATS[iss]} must reach a committee vote in six quarters; you have ${bill?"one filed":"none"}.`}
+function plActed(d){const l=exLv();if(!l||d.law)return false;return d.bud!=null&&d.bud>=d.q||(G.ex.ord||[]).some(o=>o.l==l&&!o.by&&o.q>=d.q&&o.st!="void"&&ordHas(o,d.iss))}
+function plSays(iss,c){const n=plOpen().length,same=plOpen(iss)[0],cr=credOf(),bill=plBill(iss),o=[];
+ o.push(plKeep(iss,bill));
+ if(same)o.push(`You already have an open pledge on this, due ${qlab(same.due)}, so voters gain nothing new from another.`);else if(n)o.push(`You have ${nn(n,"other open pledge")}.`);
  if(cr.b&&!(c&&c.let))o.push(`You broke your word ${cr.b==1?"once":cr.b+" times"} in the last six years, and people discount what you say.`);
  return o.join(" ")}
 function genAsk(){const c=pch();if(!c||G.off>=1&&G.off<=2||G.inbox.filter(i=>i.k=="ask"&&i.st=="open").length>=2)return;const M=members(c).filter(m=>!m.P);if(!M.length)return;
@@ -791,13 +796,13 @@ function endorseSettle(yr){for(const d of G.dl||[]){if(d.st!="open"||d.k!="endor
   else if(pinned&&yr>d.yr){d.st="void";d.end=G.n.q;d.why="The election ended without a recorded result for this endorsement."}
   else if(G.n.q>=d.q+20||(d.yr>offeredYear&&yr>d.yr)){d.st="void";d.end=G.n.q;d.why=`${m.nm} never entered a recorded race for this endorsement.`}}}
 // Leaving office (defeat, resignation, retirement) makes a promise that needs a seat impossible to keep: the promise closes as void, with the reason, instead of counting as a lie.
-function pledgesLapse(){if(G.off>=0)return;const ended=[];for(const d of G.dl){if(d.st!="open"||d.by!="me"||!(d.cid||d.bill))continue;d.st="void";d.end=G.n.q;d.why="You left office before this promise came due, so it could not be kept or broken.";ended.push(d)}voidNote(ended)}
+function pledgesLapse(){if(G.off>=0)return;const ended=[];for(const d of G.dl){if(d.st!="open"||d.by!="me"||!(d.cid||d.bill||d.grp&&d.iss))continue;d.st="void";d.end=G.n.q;d.why="You left office before this promise came due, so it could not be kept or broken.";ended.push(d)}voidNote(ended)}
 function pledgesDue(){
  pledgesLapse();voidDeals();endorseSettle(2027+Math.floor(G.n.q/4));
- for(const d of G.dl){if(d.st!="open"||d.k!="pledge"||!d.cid)continue;
-  const qualifies=b=>b.sp.id==0&&!b.req&&(b.qn||0)>=d.q-1&&(b.p||[]).some(p=>(p.k||p.area)==d.iss||(d.iss=="hou"&&["housing","rentcap","reg"].includes(p.t))||(d.iss=="wel"&&["mw","credit","program","exempt"].includes(p.t)))&&(b.hist||[]).some(e=>/markup|passage|law/.test(e.ev)&&pledgeEventInWindow(d,e)&&!(e.ev==="markup"&&/ refused to hold a markup\.$/.test(e.t||"")));
-  const hit=G.bills.some(qualifies)||G.done.some(qualifies);
-  const c=G.con.find(x=>x.id==d.cid);if(hit){closeDeal(d,true);if(c){c.mood+=1.5;delete c.let;delete c.lt}}else if(G.n.q>=d.due){closeDeal(d,false,"no bill on the issue reached markup in time");if(c){c.mood-=2;c.let=1;delete c.lt}}}
+ for(const d of G.dl){if(!plMine(d))continue;
+  const xl=exLv(),qualifies=b=>(b.sp.id==0&&!b.req||b.req&&xl&&b.lvl==xl)&&(b.qn||0)>=d.q-1&&(b.p||[]).some(p=>(p.k||p.area)==d.iss||(d.iss=="hou"&&["housing","rentcap","reg"].includes(p.t))||(d.iss=="wel"&&["mw","credit","program","exempt"].includes(p.t)))&&(b.hist||[]).some(e=>/markup|passage|law/.test(e.ev)&&pledgeEventInWindow(d,e)&&!(e.ev==="markup"&&/ refused to hold a markup\.$/.test(e.t||"")));
+  const hit=G.bills.some(qualifies)||G.done.some(qualifies)||plActed(d);
+  const c=G.con.find(x=>x.id==d.cid);if(hit){closeDeal(d,true);if(c){c.mood+=1.5;delete c.let;delete c.lt}}else if(G.n.q>=d.due){closeDeal(d,false,xl&&!d.law?"no order, budget increase or request on the issue came in time":"no bill on the issue reached markup in time");if(c){c.mood-=2;c.let=1;delete c.lt}}}
 }
 // Interest groups answer what the player enacts, twice: when it passes (by the stance each group holds on the text) and six quarters later (by whether the thing they care about actually got better or worse).
 // Labor and business judge by unemployment, tenants by housing costs. A group that backed a law that failed its own test turns on the sponsor; one that opposed a law that worked says so.

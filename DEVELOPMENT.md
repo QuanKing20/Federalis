@@ -20,6 +20,18 @@
 - The front page comes first and the archive search moves below it (on top under All stories). Rules and sources: `docs/research/newspapers.md`. Tests: `tests/press-desk.test.js`.
 - Known: the separate older build in root `src/` keeps the old press page.
 
+## CHOICES FOR GOVERNORS, CONGRESS AND PRESIDENTS (2026-12-28)
+Tests: `tests/choices-high-office.test.js`, `tests/clemency.test.js`. The list this came from: worst-ten-high-office.md in the project files.
+- **Clemency follows each state** (`CLEM`, exec.js; sources, dates and simplifications in `docs/research/clemency.md`): some governors decide alone, some need a board's yes, some have one vote on a board, and where a board decides alone the news reports it and there is no card. In a governor's last months the card is a file the board has already sent on.
+- **A dismissed official's open business closes** (`vacate`): their proposed rule is withdrawn with a line that says why.
+- **Promises** (`plKeep`, `plActed`, `plMine`): a governor or President keeps a promise on an issue with an order, a bigger budget line (`d.bud`) or a request that reaches a committee vote. A promise to amend one law (`d.law`) still needs a bill. A pledge to an interest group is now a counted promise with a due date; before, nothing ever checked it.
+- **Interest groups in trouble** (`ecnPost`, `ecnHeard`): the visit brings in the other side and tells you what is behind the trouble, read from the economy model.
+- **Expedite a case**: adds two points to that department's backlog (about 24 people) and its head remembers being overruled.
+- **Failing departments** (`agfSays`): one card at a time, how many cases are stuck and the main reason, and it names the other departments in trouble.
+- **Dismissed officials who talk** (`FIREDFX`, `firedOdds`): the reason on record sets the chance of being believed and what silence costs. Fixed the sentence "whom you dismissed over you replaced them".
+- **Disaster aid**: the part Washington refuses comes out of that state's reserve (late aid returns it), and its governor and two senators remember.
+- **Simplifications**: a point of backlog stands for about 12 cases; the chances 0.30, 0.55 and 0.85, the size of the grudges and the six quarters are judgments, not research; a state pays the whole refused share at once.
+
 ## WEAK CARDS MADE REAL, THIRD GROUP (2026-12-28)
 - **Plant search** (`siteWhy/siteSays`, stories.js): the card names the state in front, the two biggest reasons (the same terms `sxSite` adds up), and about how much more money it would take. A state legislator gets "Draft a bill", aimed at the biggest gap a law can close, else at roads. "Not as things stand" is now "almost no chance for now".
 - **Out of office** (`ooFit`): four choices that fit where the player is come first; the others are folded under "Other ways to spend the time". Nothing was removed.
