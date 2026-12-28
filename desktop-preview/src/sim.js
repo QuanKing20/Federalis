@@ -302,7 +302,9 @@ function intro(){const d=DR;if(!d||!d.P.length)return;const opts=introOpts(),ch=
  if(!canFile())return render();
  // one rule for every way a bill enters a chamber (NPC bills, reintroduction, drafting desk): an identical bill that is live there, as introduced or as amended,
  // including one that has passed and waits for the executive, is refused with its name, whoever sponsors it. A dead, failed or enacted bill may be filed again.
- {const dup=liveTwin(ch,d.P);
+ {const gone=ownTwin(ch,d.P);
+  if(gone&&!liveTwin(ch,d.P)){msg=`You already have “${gone.t}” ${gone.st=="exec"?"on the executive's desk":gone.st=="conference"?"in conference":`in the ${CHN[gone.ch]}`}. Wait for a decision on it before filing the same provisions again, or change what this bill does.`;return render()}
+  const dup=liveTwin(ch,d.P);
   if(dup){const own=dup.sp.id==0&&!dup.req,where=dup.st=="committee"?"in committee":dup.st=="exec"?"on the executive's desk":dup.st=="conference"?"in conference":"in the floor queue";
    msg=own?`You already have “${dup.t}” moving through the ${CHN[ch]}: it is ${where}. Amend that bill, or wait for a decision before filing the same provisions again.`:`“${dup.t}” (bill ${dup.id}) already does exactly this in the ${CHN[ch]}: it is ${where}. Amend that bill, or wait for a decision before filing the same provisions again.`;return render()}}
  G.fl=(G.fl||0)+1;const h=G.S[G.home],ex=G.off==1||G.off==2,me=G.me,ld=G.ld[ch],sid=ex?(ld.maj==me.p?ld.lead:ld.min):0,

@@ -594,7 +594,7 @@ function genGrp(){const c=pch();if(!c||G.inbox.some(i=>i.k=="grp"&&i.st=="open")
 // reintroduce a failed bill (BL-033). Returns the result line that closes the prompt, or null when the schedule has no room (the prompt stays open and nothing is filed).
 // An identical bill that is already live in that chamber is refused with its name, whoever sponsors it; an amended text is a new bill and is welcome.
 function refile(b){const opts=introOpts();if(!opts.includes(b.org)){msg="You no longer sit in that chamber.";return"You no longer sit in that chamber, so the bill could not be reintroduced."}
- const tw=liveTwin(b.org,b.p);if(tw){msg=`“${tw.t}” is already moving through that chamber${tw.sp.id==0?" as your own bill":""}.`;return`Not reintroduced: “${tw.t}” (bill ${tw.id}) already does exactly this in the ${CHN[b.org]}.`}
+ const tw=liveTwin(b.org,b.p)||ownTwin(b.org,b.p);if(tw){msg=`“${tw.t}” is already moving through the ${CHN[tw.ch]}${tw.sp.id==0?" as your own bill":""}.`;return`Not reintroduced: “${tw.t}” (bill ${tw.id}) already does exactly this in the ${CHN[tw.ch]}.`}
  if(!canFile())return null;
  G.fl=(G.fl||0)+1;const nb=mkB(b.t,b.p.map(p=>({...p})),{id:0,p:G.me.p},h0(),G.bid++);nb.wit=b.wit;fileBill(nb,b.org,false);nb.att=.8;nb.pq=G.n.q;nb.lesson=b.why;msg="You reintroduced the bill.";tab="Legislature";CHV=b.org;return`You reintroduced “${b.t}” (bill ${nb.id}).`}
 // ---- stories: threads that emerge from simulation events and carry consequences
