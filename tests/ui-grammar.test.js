@@ -4,7 +4,7 @@ const test = require("node:test"), assert = require("node:assert/strict"), path 
 const { pathToFileURL } = require("node:url");
 let pw = null; try { pw = require("playwright"); } catch (e) { }
 const ROOT = path.join(__dirname, "..");
-const URL = pathToFileURL(path.join(ROOT, "desktop-preview/index.html")).href;
+const URL = pathToFileURL(path.join(ROOT, "desktop-preview/index.html")).href + "?plain=1";
 const RULES = [
   ["doubled word", /\b([A-Za-z]{3,})\s+\1\b/i],
   ["a before vowel sound", /\ba (?!us|uni|one|eu|use|ubi|ura|uti|U\.S|euro|ewe)[aeiou]\w+/],

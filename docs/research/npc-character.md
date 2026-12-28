@@ -96,7 +96,18 @@ homebody   544        56%       158   96%    4%       5       2%         46%    
 - **What it leaves.** No weight in any memory, so Trust, votes, prices, endorsements and press do not move (tested). It is said back once at the next meeting, on their last day, and when the player loses office: the first person at the door is one the player was there for.
 - **No exploit.** There is no option to use or repeat what was said, no reward to collect, and nobody can be asked for a confidence.
 
-Simplifications: the illness never kills and does not keep the member from voting, because the game has no leave of absence. Staff, executives and family do not confide. No real-world rule or number is used here.
+- **How an illness ends (added after review, 2026-12-28).** It used to end well every time. Now 29.5% end badly, because five-year relative survival for all cancers together is 70.5% (National Cancer Institute, SEER Cancer Stat Facts, https://seer.cancer.gov/statfacts/html/all.html, 2016-2022 cases, opened 2026-12-28). Which it is follows from the person and the quarter they spoke, never from what the player does. Someone who will not recover tells the player first (if the player was there for them), does not run again, and dies at home at least half a year after leaving. The public reason is only that they are going home to be with family, and the family writes to the player. Someone who got no answer leaves without telling the player why.
+- **Wording.** The card no longer says that it has to be this quarter, and the choices name the day given up instead of a slot. The Handbook still says that it takes one slot.
+
+Simplifications: one survival figure is used for every illness in the texts, the heart conditions included, and for every age and stage, because the game stores no diagnosis. The time from the news to a death is a game choice, so that the person can finish the term and say goodbye. The illness does not keep the member from voting, because the game has no leave of absence. Staff, executives and family do not confide.
+
+## Asked again (2026-12-28, after review)
+
+- A refusal on a second and later visit about the same bill keeps its reason and says it in other words, with an opening that shows they were asked before and how many times (`vxStill`, `VXSTILL`, `VXREASON` in voices.js). No pair repeats within twenty visits. A change that would not win them over is explained twice, then left to the list of changes on the card.
+- A broken promise is thrown at the player once, as before, and then comes back only when a promise is on the table: when the player asks this person for a firm commitment, or offers one of their own (`vxMoment`). Each of the two happens once for one broken promise, and only from someone it was made to or who heard about it.
+- A visit about a bill that has ended says what became of it and costs no slot (`billGone` in office.js).
+
+Tests: `tests/asked-again-1228.test.js`, `tests/confide.test.js`.
 
 ## Reading everything people say (2026-12-28)
 
@@ -120,3 +131,39 @@ Simplifications: the illness never kills and does not keep the member from votin
 Also: "My side hasn't forgotten that I heard that you broke your word" is now said directly; a member turned away as a pupil does not ask again; a request to campaign together is spoken in the person's own words and comes from the same person at most once in three years.
 
 **What stays repeated.** Bill and law names; greetings, which already had five per kind; and the lines the player says. Nothing here changes a vote, a price or Trust. No real-world rule or number is used.
+
+## Acting differently (2026-12-28)
+
+**Question.** Do the seven kinds act differently, or only talk differently? Three scripted careers of 64 quarters (Ohio, Texas, Washington; the same ones as above) recorded what about 3,900 politicians did. Rates per person over 64 quarters in office, before any change:
+
+| Kind | Votes against own party, % of party-line votes | Favors traded with colleagues | Bills sponsored | In a race against the player | Retired |
+|---|---|---|---|---|---|
+| Keeps their word | 10.3 | 0.24 | 0.37 | 0.01 | 0.60 |
+| Dealmaker | 9.9 | 0.25 | 0.39 | 0.03 | 0.60 |
+| Fighter | 11.5 | 0.26 | 0.27 | 0.02 | 0.64 |
+| Party loyalist | 9.4 | 0.18 | 0.29 | 0.02 | 0.67 |
+| Climber | 11.8 | 0.28 | 0.60 | 0.05 | 0.57 |
+| True believer | 9.8 | 0.23 | 0.24 | 0.03 | 0.67 |
+| Home first | 10.3 | 0.30 | 0.14 | 0.02 | 0.78 |
+
+A party-line vote is one where most Democrats and most Republicans took opposite sides.
+
+**The three biggest gaps.**
+
+1. *Loyalty did not show in votes.* Members of the lowest and the highest stored party loyalty broke with their party equally often (10.0% and 10.1%). Only ideology mattered. **Closed**, below.
+2. *Trading votes.* People who keep their word "never trade votes" with the player, yet trade favors with colleagues as often as dealmakers do. **Closed**, below.
+3. *Leaving.* Every kind retires at much the same rate, apart from home first, and nobody leaves for a reason of their own. **Closed**, below.
+
+Also seen: no politician leaks to the press in the game, so that comparison could not be made. Endorsements of the player were too few to compare (8).
+
+**What changed.** On another politician's bill a member is pulled toward the side their party leader is on, by how loyal they are; someone who answers to nobody is pulled the other way (`ptyLine` and the "party line" term in `V()`, office.js). It appears among the reasons for a vote. It does not act on the player's own bills, where the leader's word already moves loyalists. Party loyalists now break on 6.4% of party-line votes and true believers on 16.8%; all politicians together went from 10.5% to 11.5%.
+
+**Trading votes.** Someone who keeps their word now gives a colleague a vote only when the bill is close to their own view, and nothing is owed for it (`gaveWord`, world.js); they do not offer favors for votes either. Sponsors with a favor to offer go to dealmakers first. In the three careers, favors sold per person over 64 quarters: dealmakers 0.69, true believers 0.24, climbers 0.19, others 0.13 or less, people of their word none.
+
+**Leaving.** Each kind has its own reason (`mdLeave`, mind.js), read by retirement and by whether an incumbent runs again: a person of their word reaches the 8 to 16 years they told voters they would serve; a loyalist or a dealmaker finds their party in the minority; a fighter holds a safe seat; a climber is past 58 with no higher office; a true believer has seen a law on their cause; someone who puts home first wants to live there again. The news and their goodbye give the reason. Retirements over 64 quarters now run from 0.52 (climber) to 0.87 (keeps their word); before, 0.57 to 0.78.
+
+**Real range.** Brookings, *Vital Statistics on Congress*, [Table 8-4](https://www.brookings.edu/wp-content/uploads/2024/11/8-4-Full.pdf), opened December 28, 2026: from 1993 to 2022 the average member voted with their party on 81% to 99% of party unity votes, across both parties and chambers. In the three careers Democrats average 89% and Republicans 87%. No range was recorded in the game before this. Test: `tests/party-line-1228.test.js`.
+
+**Side effects checked.** 48 worlds of ten years each: 778 laws by other politicians after the change, 747 before; 5,014 bills passed a chamber against 4,934 (measured for the first change alone). What it did to turnover, and a mistake in how years of service were counted, are in npc-electoral-calibration.md ("Correction: years of service").
+
+**Simplifications.** The same range is used for state legislatures, because no source for all states was found. How hard loyalty pulls (0.6 and 1.4) is the game's own tuning to stay in the range, not a measured value. The reasons for leaving and how much each one counts are invented; no source was opened for how retirements divide by personality.

@@ -72,3 +72,21 @@ test("the session clock kills a bill that never had a hearing", () => {
 test("a bill that already had its hearing is carried through the end-of-session rush", () => {
   assert.notEqual(SESS(1).st, "dead");
 });
+// The notice used to be written before the committee acted, so the quarter a hearing was held it still said none had been scheduled.
+test("no 'has not scheduled a hearing' notice while a hearing is set, or in the quarter it is held", () => {
+  const start = () => { const g = load(); g.run('newGame({st:"OH",pt:"D",sd:21,nm:"Heard QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}'); return g; };
+  const go = extra => SC(start(), `(()=>{const ch=pch(),C=G.cm[ch].find(c=>!who(c.chair).P),chair=who(C.chair),b=mkB("Heard Act",parse("Spend $5 million on police.",h0(),false).P,{id:0,p:G.me.p},h0(),G.bid++);
+    fileBill(b,ch,false);b.cm=C.id;b.age=6;b.att=.6;b.hfv=chair.id;${extra};for(const x of G.bills)if(x!==b)x.st="dead";const n=()=>G.inbox.filter(i=>i.key=="cx"+b.id).length;
+    G.n.q++;procTick();return{hn:b.hn||0,hd:b.hd||0,q:G.n.q,st:b.st,n:n(),why:(G.inbox.find(i=>i.key=="cx"+b.id)||{}).body||""}})()`);
+  const held = go("b.hd=G.n.q+1"), set = go(""), none = go("delete b.hfv;chair.ideo=b.i>0?-9:9;b.hs=3;chairOK(chair,b,0)&&(()=>{throw Error('chair must refuse')})()");
+  assert.equal(held.hn, 1, "the hearing was held"); assert.equal(held.n, 0, "no notice that quarter: " + held.why);
+  assert.ok(set.hd > set.q, "a hearing was set"); assert.equal(set.n, 0, "no notice when one was just set: " + set.why);
+  assert.equal(none.n, 1, "a bill the chair refuses is still warned about"); assert.match(none.why, /declined to schedule a hearing/);
+});
+// A bill carried over a session boundary because it had just moved was told it had a whole new session left, and died the next quarter.
+test("the quarters left agree with the quarter the clock kills the bill, whenever it was filed and last moved", () => {
+  const g = load(); g.run('newGame({st:"OH",pt:"D",sd:21,nm:"Left QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}');
+  const r = SC(g, `(()=>{const bad=[];let n=0;for(const st of ["OH","FL","NJ"]){G.home=st;for(let qn=1;qn<=9;qn++)for(let lm=qn;lm<=qn+9;lm++)for(let q=lm;q<=lm+3;q++){const b={lvl:"S",qn,lm};
+    G.n.q=q;if(sessEnded(b))continue;const left=sessLeft(b);let d=q;while(!sessEnded(b))G.n.q=++d;n++;if(d-q!==left)bad.push([st,qn,lm,q,left,d-q])}}return{n,bad:bad.slice(0,3)}})()`);
+  assert.ok(r.n > 300); assert.deepEqual(r.bad, []);
+});

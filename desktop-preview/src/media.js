@@ -4,7 +4,7 @@
   const original = vN;
   let mode = Preview.press;
   
-  let filter="edition", index=0, period="", series="you", section="overview", limit=7;
+  let filter="edition", index=0, period="", series="you", section="overview", limit=10;
   const fmt = v => Number.isFinite(v) ? Math.round(v)+"%" : "—";
   const safe = v => esc(v??"");
   const quarter = x => Number.isInteger(x?.q) ? qlab(x.q) : "Date unavailable";
@@ -66,12 +66,12 @@
   }
   document.addEventListener("submit",e=>{
     const form=e.target.closest(".c105-search");if(!c105On()||!form||tab!=="News"||MN.on)return;
-    e.preventDefault();const f=new FormData(form);c105Query=String(f.get("query")||"");c105Category=String(f.get("category")||"");c105Date=String(f.get("date")||"");c105Order=String(f.get("order")||"new");filter="all";index=0;limit=7;c105Selected=null;
+    e.preventDefault();const f=new FormData(form);c105Query=String(f.get("query")||"");c105Category=String(f.get("category")||"");c105Date=String(f.get("date")||"");c105Order=String(f.get("order")||"new");filter="all";index=0;limit=10;c105Selected=null;
     c105Refresh(form,'.c105-search button[type=submit]');
   });
   document.addEventListener("click",e=>{
     const b=e.target.closest("[data-c105-clear]");if(!c105On()||!b||tab!=="News"||MN.on)return;
-    c105Reset();filter="all";index=0;limit=7;c105Refresh(b,'.c105-search input');
+    c105Reset();filter="all";index=0;limit=10;c105Refresh(b,'.c105-search input');
   });
 
   function stories(){
@@ -241,7 +241,7 @@
   function page(){
     mode=Preview.press;if(mode==="original")return original();
     const now=G.n.q+"|"+G.home+"|"+G.me.nm;
-    if(period!==now){index=0;limit=7;period=now;if(c105On())c105Reset()}
+    if(period!==now){index=0;limit=10;period=now;if(c105On())c105Reset()}
     const d=read();
     return `<section class="mp mp-${mode}" data-paper="${PWV?"watch":pub()}" aria-label="Press">${top()}${mast()}${PWV?polling(d):front(d)}</section>`;
   }
@@ -259,7 +259,7 @@
       case "view":Preview.press=mode=v;break;
       case "outlet":NWS=v;PWV=0;break;
       case "poll":PWV=1;section="overview";break;
-      case "filter":filter=v;index=0;limit=7;if(c105On())c105Reset();break;
+      case "filter":filter=v;index=0;limit=10;if(c105On())c105Reset();break;
       case "story":index=Number(v);if(c105On()){const x=stories()[index];c105Selected=x?c105Key(x):null;}break;
       case "more":limit+=10;break;
       case "section":section=v;break;

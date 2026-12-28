@@ -24,6 +24,11 @@ function fedOut(r){const F=G.F,n=G.n,A=Object.values(G.S),GDP=r.GDP;let ss=0,mc=
  o.tot=o.ss+o.mc+o.gr+o.def+o.om+o.nd+o.pol+o.int+o.bp;return o}
 // a one-off federal cost of $c billion (deployment, cyber recovery, a corruption loss): booked as outlays of the next quarterly step, so the deficit, outlays and debt all show it. Writing to F.debt directly moved the debt while the deficit never recorded the borrowing.
 const fxOneOff=c=>{if(G.F&&c>0)G.F.bp=(G.F.bp||0)+4*c};
+// Money coming in to the federal government on one occasion (a settlement or a court-ordered penalty), in $ billion. It lowers the next quarter's net outlays instead of touching any state's reserves. Law: an official "receiving money for the Government from any source
+// shall deposit the money in the Treasury" (31 U.S.C. 3302(b), read 2026-12-28 at https://www.law.cornell.edu/uscode/text/31/3302). Simplification: shown as lower net outlays, not as a receipts line, because the ledger's receipts are only the taxes and tariffs households and firms pay.
+const fxReceipt=c=>{if(G.F&&c>0)G.F.bp=(G.F.bp||0)-4*c};
+// An executive decision that costs money draws on the government that made it. perHead is dollars per resident: a governor's comes out of the state's reserves (kept per resident), a President's is spent for the whole country through the federal ledger.
+const exPay=(l,s,perHead)=>{if(l=="F")fxOneOff(perHead*Object.values(G.S).reduce((a,x)=>a+x.pop,0)/1000);else s.res-=perHead};
 const fedSust=d=>d<90?"comfortable":d<120?"watchful":d<160?"strained":"unsustainable";
 function fedInit(){const A=Object.values(G.S),r=fedRev(),F=G.F={ar:FSH.ar0,tar:0,tpx:0,dfx:1,ndx:1,bp:0,debt:FSH.debt0*r.GDP,gdp0:r.GDP,nd0:0,mcu:0,def:FSH.def0,def0:FSH.def0,dpt:FSH.debt0*100,deals:0,yr:{}};
  let old=0;for(const s of A)old+=s.pop*s.ec.dm.ol*(s.w/s.w0);F.mcu=FSH.mc*r.GDP/old;

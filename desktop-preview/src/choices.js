@@ -158,9 +158,9 @@ function chxSettle(){const p=CXPRE;if(!p||p.g!==G||!CXW)return;let res="",ok=fal
  if(p.src=="s"){const s=G.sx.st.find(x=>x.id==p.id),a=s&&s.act[s.act.length-1];ok=!!(s&&s.act.length>p.n);res=ok?a.r||"":""}
  else{const it=G.inbox.find(i=>i.id==p.id)||p.it;ok=it.st!="open";res=ok?it.res||"":""}
  if(!ok)return;CXR={...p,res,facts:chxFacts(p.snap,CXW,p.sid),msg};delete CXR.snap}
-inboxAct=function(id,oid){if(CXDRY||CXPRE||CXNAV.has(oid))return _chxInbox(id,oid);const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="open")return _chxInbox(id,oid);
- const o=(it.opts||[]).find(x=>x.id==oid);if(it.k=="sx"){const s=G.sx.st.find(x=>x.id==it.sid);if(!s)return _chxInbox(id,oid);chxOpen("s",s.id,oid,o?o.l:"",s.t||it.t,s.id,it);CXPRE.n=s.act.length}else chxOpen("i",id,oid,o?optL(it,o):"",it.t,null,it);
- try{return _chxInbox(id,oid)}finally{chxDone()}};
+inboxAct=function(id,oid,...rest){/* rest: the helper an option names (projects.js) */if(CXDRY||CXPRE||CXNAV.has(oid))return _chxInbox(id,oid,...rest);const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="open")return _chxInbox(id,oid,...rest);
+ const o=(it.opts||[]).find(x=>x.id==oid);if(it.k=="sx"){const s=G.sx.st.find(x=>x.id==it.sid);if(!s)return _chxInbox(id,oid,...rest);chxOpen("s",s.id,oid,o?o.l:"",s.t||it.t,s.id,it);CXPRE.n=s.act.length}else chxOpen("i",id,oid,o?optL(it,o):"",it.t,null,it);
+ try{return _chxInbox(id,oid,...rest)}finally{chxDone()}};
 sxDo=function(sid,oid){if(CXDRY||CXPRE)return _chxSx.apply(this,arguments);const s=G.sx.st.find(x=>x.id==sid);if(!s)return _chxSx.apply(this,arguments);const a=sxAskOf(s),o=a&&a.opts.find(x=>x.id==oid);
  chxOpen("s",sid,oid,o?o.l:"",s.t||"",sid,null);CXPRE.n=s.act.length;try{return _chxSx.apply(this,arguments)}finally{chxDone()}};
 render=function(){if(CXPRE&&!CXDRY)chxSettle();return _chxRender.apply(this,arguments)};

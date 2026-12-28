@@ -1,0 +1,73 @@
+// index.html opened by double-click is the same game as PLAY-REPUBLIC: one list of settings, the same 15 pages, and careers begun there
+// before the settings existed keep their faces. "?plain=1" is that older page.
+const test = require("node:test"), assert = require("node:assert/strict"), path = require("node:path"), fs = require("node:fs"), os = require("node:os");
+const { pathToFileURL } = require("node:url");
+let chromium; try { ({ chromium } = require("playwright")); } catch (e) { }
+const root = path.join(__dirname, "../desktop-preview"), FILE = pathToFileURL(path.join(root, "index.html")).href;
+const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs"), { PLAY_SETTINGS } = require("../desktop-preview/src/play-settings.js");
+const ready = p => p.waitForFunction(() => typeof SB === "undefined" || !SB.enabled || SB.ready && !SB.busy && !SB.pending);
+const open = async (c, url, errs) => { const p = await c.newPage(); p.on("pageerror", e => errs.push(e.message)); await p.goto(url); await ready(p); return p; };
+const begin = (p, cfg, n) => p.evaluate(([cfg, n]) => {
+  MN.on = 0; startFresh(); newGame({ se: "comp", age: 40, bg: "teacher", pri: ["edu", "hlt"], start: "office", ...cfg }); G.intro = 0;
+  for (let i = 0; i < n; i++) { if (G.en) enClose(); G.inbox = []; tick(1); }
+  if (G.en) enClose(); G.mm = []; render();
+}, [cfg, n]);
+const faces = p => p.evaluate(() => {
+  const o = {}; for (const m of [G.me, ...CHALL.flatMap(members), G.gov, G.prs].filter(Boolean)) { const h = portrait(m, 64), x = /src="([^"]+)"/.exec(h); o[m.id] = x ? x[1].split("/").pop() : /<svg|<canvas/.test(h) ? "drawn" : "plate"; }
+  return o;
+});
+
+test("PLAY-REPUBLIC and index.html read the same list of settings, and the list is loaded before every other script", () => {
+  const url = new URL(start(root, { desktop: true, testPort: 28161 }).url);
+  assert.equal(url.search, "?" + PLAY_SETTINGS);
+  assert.ok(new URLSearchParams(PLAY_SETTINGS).size > 30);
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.equal(/<script[^>]*>/.exec(html)[0], '<script src="src/play-settings.js">');
+  assert.ok(!/storage=idb&/.test(fs.readFileSync(path.join(root, "tools/runtime-profile/launch.cjs"), "utf8")), "the launcher holds a second copy of the list");
+});
+
+test("a career moved from PLAY-REPUBLIC by Export and Import shows the same 15 pages in index.html", { skip: !chromium }, async () => {
+  const g = start(root, { desktop: true, testPort: 28162 }); await g.listen(); const b = await chromium.launch(), errs = [];
+  try {
+    const c = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }), L = await open(c, g.url, errs), F = await open(c, FILE, errs);
+    assert.equal(await L.locator(".op-unopened").count(), 0);
+    const note = await F.locator(".op-unopened").innerText();
+    for (const words of ["No career is saved here yet", "your careers are safe there", "Save & load", "Export career to file", "Load career", "Import save file"]) assert.ok(note.includes(words), words);
+    await begin(L, { st: "OH", pt: "D", sd: 5, nm: "Dana Whitfield" }, 5);
+    // exactly the steps the notice gives
+    await L.getByRole("button", { name: "Main menu" }).first().click(); await L.getByRole("button", { name: /^Save & load/ }).first().click();
+    const [d] = await Promise.all([L.waitForEvent("download"), L.getByRole("button", { name: "Export career to file" }).click()]);
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "rp-move-")), "career.json"); await d.saveAs(file);
+    await F.getByRole("button", { name: /^Load career/ }).first().click();
+    const [ch] = await Promise.all([F.waitForEvent("filechooser"), F.getByRole("button", { name: "Import save file" }).click()]); await ch.setFiles(file);
+    await F.waitForFunction(() => typeof G !== "undefined" && G && G.me.nm === "Dana Whitfield");
+    assert.deepEqual(await faces(F), await faces(L));
+    const page = async (p, t) => {
+      await p.evaluate(t => { G.mm = []; MN.on = 0; if (typeof qrClose === "function") qrClose(); msg = ""; tab = t; render(); }, t); await p.waitForTimeout(400);
+      return p.evaluate(() => {
+        const v = document.querySelector("main.view");
+        return { html: v.innerHTML.replace(/\b(id|for|aria-labelledby|aria-describedby)="[^"]*"/g, "").replace(/(http|file):\/\/[^"')]*?\/(assets|src)/g, "$2").replace(/url\([^)]*\)/g, ""),
+          data: Object.entries(document.documentElement.dataset).sort().join(" "), boxes: [...v.querySelectorAll("*")].slice(0, 80).map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); }).join(" ") };
+      });
+    };
+    const tabs = await L.evaluate(() => TABS.map(t => t[0])); assert.equal(tabs.length, 15);
+    for (const t of tabs) { const [x, y] = [await page(L, t), await page(F, t)]; assert.ok(x.html.length > 500, t + " is empty"); for (const k of ["html", "data", "boxes"]) assert.ok(x[k] === y[k], `${t}: ${k} differs between PLAY-REPUBLIC and index.html`); }
+    assert.deepEqual(errs, []);
+  } finally { await b.close(); g.server.close(); g.server.closeAllConnections(); }
+});
+
+test("a career begun in the older index.html keeps every face, and a new career there is cast", { skip: !chromium }, async () => {
+  const c = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), "rp-old-")), { viewport: { width: 1440, height: 900 } }), errs = [];
+  try {
+    let p = await open(c, FILE + "?plain=1", errs); await begin(p, { st: "OH", pt: "D", sd: 5, nm: "Old Page" }, 4);
+    await p.evaluate(() => sv("A")); const before = await faces(p); await p.close();
+    p = await open(c, FILE, errs); await p.getByRole("button", { name: /^Continue/ }).first().click(); await p.waitForFunction(() => typeof G !== "undefined" && G && !SB.busy);
+    assert.equal(await p.evaluate(() => G.me.nm), "Old Page"); assert.deepEqual(await faces(p), before);
+    await p.evaluate(async () => { G.inbox = []; tick(1); await saveBrowserWrite("A", true); }); const played = await faces(p); await p.close();
+    p = await open(c, FILE, errs); await p.getByRole("button", { name: /^Continue/ }).first().click(); await p.waitForFunction(() => typeof G !== "undefined" && G && !SB.busy);
+    assert.deepEqual(await faces(p), played); assert.deepEqual(Object.keys(before).filter(k => played[k] && played[k] !== before[k]), []);
+    await begin(p, { st: "VT", pt: "D", sd: 3, nm: "New Page" }, 1);
+    assert.ok(await p.evaluate(() => !G.pf0 && G.cast && !G.cast.off && Object.keys(G.cast.f).length > 20), "a new career is not cast");
+    assert.deepEqual(errs, []);
+  } finally { await c.close(); }
+});
