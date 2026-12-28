@@ -132,7 +132,7 @@ test("a large nameplate draws the outline of the state its member represents; a 
   assert.ok(vb.every(Number.isFinite) && vb[2] > 10 && vb[3] > 10, "a real frame: " + vb);
 });
 test("a face the player could have seen stays with its person: no changes and no reuse inside 15 years, seat-only colleagues included", () => {
-  for (const [st, seed, keep] of [["OH", 2, 0], ["TX", 7, 0], ["OH", 7, 1], ["CA", 5, 2]]) { // out of office after the first term, kept in the state House, kept in the U.S. House
+  for (const [st, seed, keep] of [["OH", 4, 0], ["TX", 7, 0], ["OH", 7, 1], ["CA", 5, 2]]) { // out of office after the first term, kept in the state House, kept in the U.S. House
     const run = game(seed, 0, FLAGS, st), first = {}, last = {}, bad = [];
     let missing = 0, promoted = 0; const seatOnly = new Set();
     run(`globalThis.__me=G.leg.find(m=>m.P)`);
@@ -166,7 +166,7 @@ test("when the pool runs dry a new acquaintance waits behind a nameplate, and le
    const L=[...members("USH"),...members("SH")].filter(m=>!m.P&&C.f[m.id]==null&&!C.old[m.id]&&(lookOf(m).g||0)===g),a=L[0],b=L[1];
    remember(a,"help",3,"you helped them");const plain=C.f[a.id]==null&&portraitSvg(a,64,"").includes("pf-plate");b.rv=1;pid75Sync("t");
    return{kept:keep.length,plain,rival:C.f[b.id]!=null,still:C.f[a.id]==null}})()`);
-  assert.deepEqual(r, { kept: 12, plain: true, rival: true, still: true });
+  assert.deepEqual(r, { kept: 6, plain: true, rival: true, still: true });
 });
 test("the state's department heads have faces from the first quarter, although they are never met", () => {
   const run = game(2, 0), H = J(run, `G.ex.ag.S.map(a=>who(a.head)).filter(Boolean).map(m=>({id:m.id,f:(pfPick(m)||{}).i||null,html:portrait(m,96).includes("pf-plate")}))`);
@@ -207,4 +207,11 @@ test("somebody out of office is owed no paintings of committee chairs they do no
   const r = J(run, `(()=>{const ids=G.cm[pch()].map(c=>c.chair).filter(id=>id>0),face=id=>G.cast.f[id],was=ids.map(face),K=castKnown(),inn=ids.filter(id=>K.get(id)==="act").length;G.off=-1;const k=castKnown(),
    only=ids.filter(id=>{const m=who(id);return!castRecent(m,G.n.q)&&!m.rv&&Math.abs(relPeek(m))<40&&!pfProminent().includes(id)&&G.met[id]!==G.n.q}),left=only.filter(id=>k.has(id)).length;castSync("test");return{inn,only:only.length,left,same:JSON.stringify(was)===JSON.stringify(ids.map(face))}})()`);
   assert.ok(r.inn > 0 && r.only > 0, JSON.stringify(r)); assert.equal(r.left, 0); assert.equal(r.same, true);
+});
+test("the 15 years do not run while the first owner holds a post, and start again when they leave it", () => {
+  const r = J(game(4, 1), `(()=>{const m=members("USS").find(x=>!x.P&&G.cast.f[x.id]==null),f=PFL.find(e=>!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i]&&e.i!==castPlayerFace()).i,q0=G.n.q,out=[];const age=n=>{G.n.q=n;castSync("test");return n-castGone(f)};
+    G.cast.rel[f]=[q0,1,60,m.id];out.push(age(q0+70));/* still a senator */const L=members("USS"),i=L.indexOf(m);retire(m,"retired");L[i]=heir(m,"USS");out.push(age(q0+71),age(q0+130));
+    m.now="Governor of Illinois";const o=m.out;delete m.out;out.push(age(q0+140),age(q0+150));delete m.now;m.out={q:q0+151,how:"defeated"};out.push(age(q0+152),age(q0+210),age(q0+211));m.out=o;
+    G.cast.rel[f]=[q0,1,60,m.id];m.now="Governor of Illinois";const old=G.n.q-castGone(f);return{out,old,kept:!!G.cast.rel[f]}})()`);
+  assert.deepEqual(r.out, [0, 1, 60, 0, 0, 1, 59, 60]); assert.equal(r.old, 0, "a save from before the rule: the post itself is enough"); assert.ok(r.kept);
 });

@@ -15,8 +15,8 @@ for(const [order,names] of [
   ["fabcgde", "cast025 cast046 cast057 cast066 cast099 cast103 cast105 cast110 cast124 cast130 cast135 cast138 cast151 cast169 cast173 cast176 cast179 cast184 cast194 cast196 cast208 cast230 cast241 cast242 cast243 cast255 cast256 cast257 cast265 cast272 cast277 cast286 cast292 cast307 cast308 cast311 cast312 cast235 cast225 cast137 cast097 cast140 cast134"],
   ["deabfcg", "studio0001 studio0002 studio2001 studio2002 studio2003 studio2004 studio2006 studio2007 studio2008 studio2009 studio2011 studio2012 studio2013 studio2015 studio2016 c102_01 c102_02 c102_03 c102_04 c102_05 c102_08 c102_10 c102_12 c102_13 c102_14 c102_15 c102_16 c102_17 c102_18 c102_19 c102_21 c102_22 c102_23 c102_24 c102_26 c102_27 c102_28 c102_31 c102_32 c102_33 c102_34 c102_35 c102_36"],
   ["deafbcg", "studio2005 studio2010 studio2014 c102_06 c102_07 c102_09 c102_11 c102_20 c102_25 c102_29 c102_30"],
-  ["abcdfeg", "studio2017 studio2018 studio2020 studio2021 studio2022"],
-  ["abcdefg", "civic4201 civic4202 studio0015 studio0018 studio0019 studio0020 studio0022 studio0023 studio0024 studio2061 studio2062 studio2063 studio2064 civic4203 pilot3001 pilot3002 pilot3003 pilot3004 pilot3005 pilot3006 pilot3007 pilot3008 pilot3009 pilot3010 pilot3011 pilot3012 pilot3013 pilot3014 pilot3015 pilot3016 pilot3017 pilot3018 pilot3019 pilot3020 studio2019 studio2023 studio2024 studio2025 studio2027 studio2031 studio2032 studio2033 studio2034 studio2035 studio2036 studio2037 studio2038 studio2039 studio2040 studio0017 studio0028 studio2041 studio2042 studio2043 studio2044 studio2142 studio4101"],
+  ["abcdfeg", "studio2017 studio2018 studio2020 studio2021 studio2022 studio2032"],
+  ["abcdefg", "civic4201 civic4202 studio0015 studio0018 studio0019 studio0020 studio0022 studio0023 studio0024 studio2061 studio2062 studio2063 studio2064 civic4203 pilot3001 pilot3002 pilot3003 pilot3004 pilot3005 pilot3006 pilot3007 pilot3008 pilot3009 pilot3010 pilot3011 pilot3012 pilot3013 pilot3014 pilot3015 pilot3016 pilot3017 pilot3018 pilot3019 pilot3020 studio2019 studio2023 studio2024 studio2025 studio2027 studio2031 studio2033 studio2034 studio2035 studio2036 studio2037 studio2038 studio2039 studio2040 studio0017 studio0028 studio2041 studio2042 studio2043 studio2044 studio2142 studio4101"],
 ])for(const id of names.split(" "))pfChronology.set(id,order);
 pfChronology.set("civic4301","abcdefg");
 pfChronology.set("unique05","fgabcde");
@@ -24,7 +24,11 @@ pfChronology.set("studio2026","abcedfg");
 pfChronology.set("studio2028","abcedfg");
 pfChronology.set("studio2029","abcedfg");
 pfChronology.set("studio2030","abcedfg");
-const pfStages=e=>pfChronology.get(e.i)||(e.n===7?"abcdefg":e.n===5?"fabgcde":"deafbcg");
+// Five people whose paintings looked younger again at a later age (all 269 looked at side by side at 55, 65 and 75, 2026-12-28). Careers begun from now on use the corrected order;
+// a career that already showed them in the old order keeps it (G.cast.ag is set only in a brand-new career), so nobody in a save changes age. No painting is altered.
+const pfAgeFix=new Map([["cast071","fabgced"],["cast299","fabgced"],["studio2018","abcdefg"],["studio2032","abcdefg"],["studio2019","abdcfeg"]]);
+const pfAgeNew=()=>typeof MN!="undefined"&&MN.on&&MN.v==="new"?typeof castFresh==="function"&&p75On():typeof G!="undefined"&&!!G&&!!G.cast&&G.cast.ag===1;
+const pfStages=e=>pfAgeFix.has(e.i)&&pfAgeNew()&&pfAgeFix.get(e.i)||pfChronology.get(e.i)||(e.n===7?"abcdefg":e.n===5?"fabgcde":"deafbcg");
 // People a new career does not use: six taken out by the owner (2026-12-28) and seven who, when older, look like a real well-known person. Their pictures stay in the game,
 // and every career that already shows one of them keeps them (docs/research/portrait-posters.md).
 const PF_OUT=new Set("studio0015 studio0017 studio0018 studio0019 studio0024 studio0028 cast101 cast131 cast207 cast251 cast309 cast168 studio2009".split(" "));

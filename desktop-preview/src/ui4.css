@@ -2237,7 +2237,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .people-strip{grid-column:2;grid-row:1/3;align-self:start;margin:0 !important;position:static !important;max-width:100%;width:auto !important;min-width:0}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .people-strip{gap:8px !important;padding:8px 10px !important;max-width:640px;justify-self:end}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .people-strip .ps{width:96px !important}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .people-strip .ps img,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .people-strip .ps svg{width:70px !important;height:70px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .people-strip .ps img,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .people-strip .ps .pf-plate,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .people-strip .ps svg{width:70px !important;height:70px !important}
 }
 
 /* Office desk: the open request lies on the desk as a cream paper */
@@ -2560,7 +2560,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-head-sum .relationship-bar-note,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-head-sum p{display:none !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip{grid-column:3 !important;grid-row:1 !important;justify-self:end;align-self:center !important;display:flex !important;gap:6px !important;padding:6px 10px !important;max-width:100% !important;flex-wrap:nowrap}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps{width:104px !important;gap:1px !important;flex:0 1 104px}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps img{display:block !important;width:58px !important;height:58px !important;border-width:2px !important;box-shadow:0 4px 12px #000a !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps img,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps .pf-plate{display:block !important;width:58px !important;height:58px !important;border-width:2px !important;box-shadow:0 4px 12px #000a !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps b{font-size:.85rem !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps small{font-size:.75rem !important;line-height:1.2;text-transform:none !important;letter-spacing:0 !important;width:96px;padding:0 !important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 @container roster-shell (max-width:1160px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene{grid-template-columns:auto minmax(0,1fr) !important}html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip{grid-column:1/3 !important;grid-row:2 !important;justify-self:stretch;margin-top:8px}}
@@ -2576,7 +2576,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 /* People banner meets the shared banner standard: title 40px, band about 200px */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene{min-height:198px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .cap :is(h2,h1){font-size:2.5rem !important}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps img{width:72px !important;height:72px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps img,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps .pf-plate{width:72px !important;height:72px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps{width:112px !important;flex-basis:112px}
 
 /* Courts: the docket (the part you can act on) comes first; the bench is a compact roll with small round portraits */
@@ -3054,6 +3054,59 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-costs .row > span:last-child{flex:0 0 auto;min-width:9rem !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-costs .row > span:first-child{min-width:0}
 
+/* Chamber: a bill you are working on gets the width of the page (it used to be a 330 px column beside an empty page) */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work{background:linear-gradient(#0b121bf2,#0b121be6);border:1px solid #f0d28a45;border-radius:10px;padding:16px 20px 18px;margin:0 0 16px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .lgx-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .lgx-bill-card.focused{grid-column:1/-1;order:-1}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .focused>.bc{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px 24px;align-items:start;padding:14px 18px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .focused>.bc>*{grid-column:2;margin:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .focused>.bc>:is(.row:first-child,.stg,.cmp,details,small.m){grid-column:1/-1}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .focused>.bc>.path{grid-column:1;grid-row:4/span 3;max-width:none}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .focused>.bc>button{justify-self:start}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .focused>.bc>.row:first-child b{font-size:20px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .focused>.bc>.stg{display:flex;flex-wrap:nowrap;gap:6px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .focused>.bc>.stg>span{flex:1}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 22px;align-items:start;border-top:1px solid #f0d28a30;padding-top:14px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work :is(.cmp-top,.cmp-foot){grid-column:1/-1}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp-count .whip{height:14px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp-count small{font-size:15px;color:#f1ead9}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp-col>.n:first-child{border-top:0;margin-top:0;padding-top:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp-col{background:#111c28cc;border:1px solid #8fa6bd33;border-radius:8px;padding:14px 16px;min-width:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .cmp-p{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-col .cmp-p{grid-template-columns:40px minmax(0,1fr)}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-col .cmp-p>button{grid-column:2;justify-self:start}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp-top>.n{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:8px 14px;margin-top:12px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp-top>.n>:is(b,small,p):not(.wt *){grid-column:1/-1}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp-top .wt{background:#111c28cc;border:1px solid #8fa6bd40;border-radius:8px;padding:10px 12px;margin:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp-top .wt:has(input:checked){border-color:#f0d28a;background:#2a2518}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .lgx-path{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .cmp-p .lnk+small{display:block;margin:2px 0 1px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .cmp-p br{display:none}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .cmp-p small.m{display:block}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"][data-screen][data-screen][data-screen] header.cir-mast{min-height:0 !important}
+/* The lower half of the Chamber page sat straight on the painting, where the bright windows hid its words */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"] .lgx:has(>.ch70-board)>:is(.lgx-committees,.ch70-low,.lgx-routine){background:linear-gradient(#0b121bf2,#0b121be0);border:1px solid #f0d28a30;border-radius:10px;padding:16px 20px;margin:0 0 14px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"] .ch70-low>*{border-top:0;padding-top:0;margin-top:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"] .ch70-empty-low{display:none}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .lgx-committees .lgx-comm-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .lgx-committees .lgx-committee{border:1px solid #8fa6bd33;border-radius:8px;background:#111c28cc;padding:12px 14px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .lgx-committees .lgx-chair{display:flex;align-items:center;gap:10px;margin:8px 0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .lgx-bill-card.focused{container:bill-work/inline-size}
+@container bill-work (max-width:1075px) and (min-width:720px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr}
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp-col:nth-child(3):not(:nth-last-child(2)){grid-column:2;grid-row:2/span 2}
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp-col:nth-child(4){grid-column:1;grid-row:3}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .lgx-committees .lgx-chair{flex-wrap:nowrap}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .lgx-committees .lgx-chair>span:last-child{min-width:0}
+
+/* Quarter report: your own bills and elections lead, and the buttons are always on screen */
+.qr-back .qr{width:min(820px,100%);padding-bottom:0}
+.qr-back .qr footer{position:sticky;bottom:0;margin:14px -26px 0;padding:12px 26px 14px;background:linear-gradient(#0b141f00,#0b141f 22%)}
+.qr-ev .qr-own{border-color:#c8a24c99;background:#c8a24c1c}
+.qr-ev .qr-own.own-win{border-color:#7fe3a0aa;background:#7fe3a01a}.qr-ev .qr-own:is(.own-loss,.own-dead){border-color:#ff9a8c99;background:#ff9a8c17}
+.qr-ic{display:grid;place-items:center;border-color:#c8a24c;color:#ffe2a0}
+.qr-ic svg{transform:none!important;width:26px;height:26px}
+.qr-bill{background:#c8a24c;color:#1a1305;border:1px solid #c8a24c;border-radius:8px;padding:7px 12px;font:700 .9rem var(--sans);cursor:pointer;white-space:nowrap}
+@media(max-width:600px){.qr-bill{grid-column:1/-1}}
 /* Laws: the verdict on a law comes before its figures */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-verdict{margin:0 0 12px;padding:10px 12px;border-radius:8px;border:1px solid #8fa6bd55;border-left:4px solid #c3cdd7;background:#111c28}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-verdict b{display:block;color:#f2e6cf;font-size:1.05rem}
@@ -3062,10 +3115,94 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-v-bad{border-left-color:#f0a196}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] :is(.lc-v-mixed,.lc-v-hint){border-left-color:#e3c070}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-share{margin:4px 0 0 !important;font-size:.84rem;color:#b9c5d0}
+/* The note on a bill whose parts pull apart uses the whole row */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp-top ul{display:grid;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 28px;max-width:none;width:auto;margin:8px 0;padding-left:20px}
+
+/* Economy, your state: each industry and each income group once */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb th,html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb td{padding:6px 8px;text-align:right;border-bottom:1px solid #ffffff14;color:#cdd6de;font-weight:400;background:none}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb thead th{font-size:.8rem;color:#b3c0cb;letter-spacing:0;text-transform:none;vertical-align:bottom}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb :is(th:first-child){text-align:left;padding-left:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb tbody th{color:#eef0f2;font-weight:600;text-transform:none;letter-spacing:0;font-size:.95rem}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb tbody th i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb td.up{color:#86d0a4}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb td.dn{color:#f0a196}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-rest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:stretch;margin-top:12px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-rest>.c{margin:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb td{white-space:nowrap}
+@media(max-width:1400px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .gv-row:has(.ec-tb){grid-template-columns:minmax(0,1fr)}}
+
+/* The cabinet: a face beside a name, the department beside its score, so the whole cabinet fits one screen */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tbody{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))!important;gap:10px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px 12px;align-items:center;align-content:start;text-align:left;padding:12px!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>:is(td,th){text-align:left!important;width:auto!important;order:0!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>td:nth-of-type(1){grid-column:1/-1;grid-row:1}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>th[scope="row"]{grid-column:1;grid-row:2}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>td:has(.xg-perf){grid-column:2;grid-row:2;min-width:104px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl .xg-who{flex-direction:row!important;align-items:center;text-align:left;gap:12px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl .xg-who button.xg-pf{width:76px!important;height:76px!important;min-width:76px!important;flex:0 0 76px!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl .xg-who>div{min-width:0;text-align:left!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl :is(small,.xg-perf){margin-left:0!important;margin-right:0!important;text-align:left!important;justify-content:flex-start!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl td:has(>.xg-calm){display:none!important}
+
+/* Justice: the stages hold the figures, so the brief and the bills take the full width */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Justice"] .ch59-top.ch59-wide{grid-template-columns:minmax(0,1fr)}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Justice"] .ch59-top.ch59-wide>*{grid-column:1;grid-row:auto}
+/* History: laws and allies sit under the record instead of leaving the left half empty */
+.ch70-left{display:grid;gap:12px;min-width:0;align-content:start}.ch70-left>.c{margin:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"] .history-report>.subnav{order:0!important}
+/* Energy on day one: no trend to lead with, so the figures take the whole row and the plants and projects sit side by side */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Energy"] .ch59-etop:not(:has([data-ch59-lead]))>.kpis{grid-column:1/-1!important;grid-row:1!important;margin:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Energy"] .ch59-etop:not(:has([data-ch59-lead]))>.c{grid-column:auto!important;grid-row:2!important;align-self:stretch}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>td:has(.xg-perf){min-width:0;align-self:start}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>td:has(.xg-perf) small{white-space:normal;display:block}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>td:nth-of-type(n+3){grid-column:1/-1}
+/* Elections: the first pane takes only the height it needs, so the opponents and staff follow it without a gap */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"] .rkv-a .rk-board{grid-template-rows:auto 1fr}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"] .rk-staff .g{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(min-width:1301px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tbody{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl .xg-who button.xg-pf{width:92px!important;height:92px!important;min-width:92px!important;flex:0 0 92px!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr{gap:6px 12px;padding:10px 12px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl :is(tr>td,tr>th){padding:0!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>th[scope="row"]{grid-column:1/-1}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>td:has(.xg-perf){grid-column:1/-1;grid-row:3;display:grid!important;grid-template-columns:minmax(90px,auto) minmax(0,1fr);gap:0 10px;align-items:center}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet{background:#0a111ae0;border-radius:12px;padding:10px 14px 14px}
+/* Seen from a legislature the side column is background reading, so it follows the cabinet and the cards get the full width */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .xg-wrap:has(.graphics-exec-role){display:block!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .xg-wrap:has(.graphics-exec-role)>.xg-side{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;width:auto!important;max-width:none!important;margin:14px 0 0!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .xg-wrap:has(.graphics-exec-role)>.xg-side>*{margin:0!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl th[scope="row"] :is(b,small){display:inline!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl th[scope="row"] small::before{content:" \00b7 "}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl th[scope="row"] small::before{content:"\00b7";margin:0 5px 0 2px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr{gap:4px 12px;padding:8px 12px}
+/* The table's caption is for screen readers only; it sits in the empty part of the panel's title row, never across a portrait */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet{position:relative}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl>caption.sr{top:14px;left:34%}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"] .lgx-leader-t em{color:#eef3f7}
+@media(max-width:1600px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .xg-wrap:not(:has(.graphics-exec-role)) .graphics-cabinet table.xg-tbl tr>td:has(.xg-perf){grid-template-columns:minmax(0,1fr)}}
+/* History: the two tabs share the title row, so the career chart still fits the first screen under them */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"] .history-report>.subnav{margin:-62px 16px 22px auto!important;width:max-content!important;position:relative;z-index:2;justify-content:flex-end}
+@media(min-width:1301px) and (max-width:1600px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .xg-wrap:not(:has(.graphics-exec-role)) .graphics-cabinet table.xg-tbl tbody{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 /* the "Why you won" chart stands beside the story's picture, never behind it */
 html body .shell .mp .mp-lead .pd-body .press-why{display:flow-root}
 /* Under 840 pixels wide (a window at 200% scaling): the edition label drops under the Press title, and the five Justice figures keep each number on one line */
 @media(max-width:839px){
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="News"] .hero-folio{display:none!important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Justice"] .cpj-s b{font-size:1.55rem!important;white-space:nowrap}
+/* a decision's deadline, choices and slots stay three separate figures; election night's faces shrink so both shares stay inside the panel */
+html body .shell main.view[data-screen="Stories"] .sx-decision-status{display:flex;flex-wrap:wrap;gap:8px 24px;margin:8px 0}
+html body .shell main.view[data-screen="Stories"] .sx-decision-status>span{display:flex;flex-direction:column;gap:2px}
+.night.nv-a .nva-stage .nva-st .nva-face{width:104px !important;height:104px !important}
+.night.nv-a .nva-stage .nva-st-row{gap:14px}
+.night.nv-a .nva-stage .nva-st{gap:14px}
+.night.nv-a .nva-stage .nva-st-pct{font-size:2.7rem}
+.night.nv-a .nva-actions{margin-bottom:14px}
+html body .shell #main-content#main-content[data-screen="History"] .history-report>.subnav{transform:translateY(10px)}
+}
+/* Two-row header (under 1100 pixels wide): messages open under it, never over Campaign funds; the count on Office sits on the icon instead of being cut by the rail */
+@media(max-width:1099px){
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .toasts{top:114px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body[data-shell="a"] .shell .rail .nv{position:relative}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body[data-shell="a"] .shell .rail .nv .nb{position:absolute;top:0;left:auto;right:0;margin:0;min-width:16px;height:16px;padding:0 4px}
 }

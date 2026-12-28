@@ -22,3 +22,6 @@ DQuann: the portrait menu "needs an utter and complete rework" and people lookin
 - This does not make new faces. Across a whole legislature the same 111 looks still have to serve everyone.
 - Hair and glasses can change with age; tags describe the painting at about 40.
 - Adding a painting: it appears by itself at the end of the wall; add it to `CW_LOOKS` to place it (the test fails until then).
+
+## 2026-12-28, later: posters
+- The wall shows campaign posters (docs/research/portrait-posters.md). 256 of the 269 people are offered; a filter that would leave nobody is switched off; "Red" hair is a filter only with the paintings on, and "Blond" is called "Light" with posters.

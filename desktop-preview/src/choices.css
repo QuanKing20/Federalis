@@ -28,8 +28,24 @@
 #main-content#main-content .chx-pips i.on{background:currentColor;opacity:1}
 #main-content#main-content .pp-c>.chx-f{padding:6px 0 0}
 
-/* room kept for the answer, so the buttons below do not move while the lines are filled in */
-#main-content#main-content :is(.chx-g,.opts):has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-f{min-height:9.4em}
+/* what it does in the world: the first line under an answer, with a five-step gauge that repeats the word */
+#main-content#main-content :is(.chx-f,.chr) .chx-aim{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 8px!important;padding:0!important;max-width:none!important;font-size:calc(14.5px*var(--ts,1))!important;line-height:1.4!important}
+#main-content#main-content .chx-mt{display:inline-flex;gap:3px;flex:none}
+#main-content#main-content .chx-mt i{display:block;width:16px;height:6px;border-radius:1px;border:1px solid currentColor;opacity:.6}
+#main-content#main-content .chx-mt i.on{background:currentColor;opacity:1}
+#main-content#main-content .chr .chx-aim{margin:14px 0 0!important;font-size:calc(16px*var(--ts,1))!important}
+#main-content#main-content .chx-e{margin:12px 0 0!important;max-width:80ch;font-size:calc(14.5px*var(--ts,1))!important;line-height:1.5!important}
+#main-content#main-content :is(.it,.dk-done) .chx-e b{color:inherit!important}
+#main-content#main-content[data-screen="Stories"] .dec .chx-e{color:#d5dee6!important}
+#main-content#main-content[data-screen="Stories"] .dec .chx-e b{color:#fff3d6!important}
+.qr-came li{border-color:#f0c86966;background:#f0c86914}
+.qr-came small{display:block;color:#e3c070;font-size:.86rem;line-height:1.4}
+#main-content#main-content .chx-w0{margin:0 0 7px!important;padding:0!important;max-width:none!important;font-size:calc(13.5px*var(--ts,1))!important;line-height:1.45!important}
+@media (max-height:640px){#main-content#main-content .dec .chx-e{margin:0!important;line-height:1.25!important}#main-content#main-content .dec .chx-e+.opts{margin-top:4px!important}}
+#main-content#main-content .dec .chx-aim{flex-direction:column;align-items:flex-start}
+/* room kept for an answer that was not read yet when the card was drawn, so the buttons below do not move while the lines are filled in */
+#main-content#main-content :is(.chx-g,.opts):has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:12.6em}
+#main-content#main-content .it .chx-g:has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:7em}
 #main-content#main-content .chx-d{position:relative;z-index:1;margin:6px 0 0;padding:0;border:0;background:none;width:auto}
 #main-content#main-content .chx-d>summary{display:list-item;width:fit-content;list-style:disclosure-closed inside;min-height:24px;padding:2px 0;cursor:pointer;color:inherit!important;background:none!important;border:0!important;font:600 calc(13px*var(--ts,1))/1.5 var(--go-sans,var(--sans))!important;letter-spacing:0!important;text-transform:none!important;text-decoration:underline;text-underline-offset:3px}
 #main-content#main-content .chx-d[open]>summary{list-style-type:disclosure-open;margin-bottom:6px}

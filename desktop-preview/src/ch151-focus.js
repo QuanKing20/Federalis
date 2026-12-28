@@ -13,7 +13,7 @@
 
   var SCREENS = { Draft: true, Laws: true, Legislature: true };
   var VIEW = 'main.view[data-screen]';
-  var pending = null, drawerOpener = null, mo = null, timer = null, raf = 0;
+  var pending = null, roomSince = 0, drawerOpener = null, mo = null, timer = null, raf = 0;
 
   function view() { return document.querySelector(VIEW); }
   function screen() { var v = view(); return v ? v.dataset.screen : null; }
@@ -40,6 +40,25 @@
     catch (e) { try { el.scrollIntoView({ block: "start" }); } catch (x) {} }
   }
 
+  /* The part of the window between the top bar and the bottom bar. */
+  function band() {
+    var a = document.querySelector("header.top"), b = document.querySelector("#bar");
+    var top = a ? a.getBoundingClientRect().bottom : 0, foot = b ? b.getBoundingClientRect().top : innerHeight;
+    return { top: Math.max(0, top) + 8, bottom: (foot > top ? foot : innerHeight) - 8 };
+  }
+  function showRoom(t) {
+    var m = document.querySelector(".main"), z = band(), r = t.room.getBoundingClientRect(), k;
+    if (!m) return;
+    if (t.keep) {
+      k = t.keep.getBoundingClientRect();
+      /* All of the talk fits: leave it where it is if it is all showing. Otherwise show its end: the reply and the choices. */
+      if (k.top >= z.top - 1 && k.bottom <= z.bottom + 1) return;
+      m.scrollTop += r.height <= z.bottom - z.top ? r.top - z.top : k.bottom - z.bottom;
+      return;
+    }
+    if (Math.abs(r.top - z.top) > 2) m.scrollTop += r.top - z.top;
+  }
+
   /* A control is described the way it can be found again after render. */
   function describe(el) {
     if (!el || el === document.body || el.nodeType !== 1) return null;
@@ -49,6 +68,9 @@
     if (el.id) d.id = el.id;
     var oc = el.getAttribute("onclick");
     if (oc) d.onclick = oc;
+    /* A box to tick or a list to pick from has no id and no press handler, so it is known by what it changes. */
+    var ch = el.getAttribute("onchange");
+    if (ch) d.onchange = ch;
     return d;
   }
 
@@ -69,6 +91,10 @@
     if (!v || v.dataset.screen !== desc.screen) return null;
     if (desc.id) { e = document.getElementById(desc.id); if (e && v.contains(e) && visible(e)) return e; }
     if (desc.onclick) { e = findByOnclick(desc); if (e) return e; }
+    if (desc.onchange) {
+      list = v.querySelectorAll("input[onchange],select[onchange]");
+      for (i = 0; i < list.length; i++) if (list[i].getAttribute("onchange") === desc.onchange && visible(list[i])) return list[i];
+    }
     if (desc.aria) {
       list = v.querySelectorAll("button[aria-label],a[aria-label]");
       for (i = 0; i < list.length; i++) if (visible(list[i]) && list[i].getAttribute("aria-label") === desc.aria) return list[i];
@@ -79,6 +105,13 @@
   /* The target for a rebuilt view: an intentional replacement when the action
      opened or closed a panel, otherwise the same control, otherwise the view. */
   function targetFor(before, closing) {
+    /* A meeting is shown above the chamber. When one opens, the page goes to it; after an answer, the reply and the next choices stay in view.
+       (It used to go back to the button behind it, which left the player looking at an empty part of the page.) */
+    var room = view() && view().querySelector(".meeting-room");
+    if (room && before && (closing || before.room !== "on" || /^cvAct\s*\(/.test(before.onclick || ""))) {
+      var next = room.querySelector(".meeting-response button, .meeting-offers button") || room.querySelector(".meeting-heading button");
+      return next ? { el: next, keep: before.room === "on" ? room.querySelector(".meeting-dialogue") : null, room: room } : null;
+    }
     if (closing) {
       var opener = find(before);
       return opener ? { el: opener, scroll: true } : null;
@@ -132,8 +165,14 @@
         })[0];
         if (e) return { el: e, scroll: false };
       }
+      /* The meeting is over: back to the bill it was about. */
+      if (before.room === "on") {
+        e = v.querySelector('button[onclick^="focusBill("]');
+        if (e) return { el: e, scroll: true, anchor: e.closest(".bc") || e };
+      }
+      /* The control is gone, for instance a request that was answered. Focus is parked, and the page stays where the player was reading. */
       e = v.querySelector("#lgx-filter");
-      if (e) return { el: e, scroll: false };
+      if (e) return { el: e, scroll: false, still: true };
     }
     if (s === "Draft") {
       e = v.querySelector("#dbtn, #ttl");
@@ -157,7 +196,9 @@
     if (!t || !t.el) { if (Date.now() > pending.until - 500) cancel(); return; }
     var a = document.activeElement;
     if (a === t.el && a.isConnected) {
-      if (t.anchor) {
+      if (t.room) showRoom(t);
+      else if (t.still) { /* leave the page alone */ }
+      else if (t.anchor) {
         if (!inViewport(t.anchor)) scrollStart(t.anchor);
       } else if (!inViewport(a)) {
         try { a.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
@@ -166,11 +207,12 @@
       return;
     }
     if (a && a !== document.body && a.isConnected) { cancel(); return; }
-    var scroll = t.scroll || !inViewport(t.el);
+    var scroll = !t.room && !t.still && (t.scroll || !inViewport(t.el));
     pending.el = t.el;
     if (focusQuiet(t.el, scroll)) {
       pending.focused = true; pending.scrolled = true;
-      if (t.top) scrollStart(t.el);
+      if (t.room) showRoom(t);
+      else if (t.top) scrollStart(t.el);
       else if (t.anchor) scrollStart(t.anchor);
     }
   }
@@ -206,16 +248,22 @@
   /* Once the player presses a key or clicks, stop repairing focus. */
   document.addEventListener("keydown", function () { cancel(); }, true);
   document.addEventListener("pointerdown", function () { cancel(); }, true);
+  document.addEventListener("wheel", function () { cancel(); }, { capture: true, passive: true });
 
   var baseRender = window.render;
   if (typeof baseRender !== "function") return;
   window.render = function () {
     var before = describe(document.activeElement);
+    /* Opening a meeting draws the page twice, so for half a second it still counts as opening. */
+    var inRoom = !!document.querySelector(VIEW + " .meeting-room");
+    if (before && inRoom && Date.now() - roomSince > 500) before.room = "on";
     var drawerBefore = !!document.querySelector(".drawer");
     var r = baseRender.apply(this, arguments);
+    if (!inRoom && document.querySelector(VIEW + " .meeting-room")) roomSince = Date.now();
     var drawerAfter = !!document.querySelector(".drawer");
     if (drawerBefore && !drawerAfter) {
       if (drawerOpener) schedule(drawerOpener, true);
+      else if (document.querySelector(VIEW + " .meeting-room")) schedule({ screen: screen() }, true);
       drawerOpener = null;
     } else {
       if (!drawerAfter) drawerOpener = null;
