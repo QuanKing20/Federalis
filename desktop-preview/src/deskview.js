@@ -121,7 +121,7 @@ function dkResults(){
  const add=(q,t,hi)=>{const k=String(t);if(!k||seen.has(k))return;seen.add(k);rows.push({q,t,hi})};
  (G.ms||[]).slice(-3).reverse().forEach(m=>add(m.q,m.t,1));
  (G.inbox||[]).filter(i=>i.st!="open"&&i.res).sort((a,b)=>(b.end||0)-(a.end||0)).slice(0,4).forEach(i=>add(qlab(i.end!=null?i.end:i.q),`${i.t}: ${i.res}`,0));
- (G.dig||[]).slice(0,6).forEach(x=>{if(/did not answer/i.test(String(x.t)))return;if(/(you|your)/i.test(String(x.t))||String(x.t).includes(G.me.nm))add(x.q,x.t,0)});
+ (G.dig||[]).slice(0,6).forEach(x=>{if(/did not answer/i.test(String(x.t)))return;if(/(you|your)/i.test(String(x.t))||String(x.t).includes(G.me.nm))add(x.q,histT(x.t),0)});
  return rows.slice(0,6)}
 function dkC(W){
  const Q=dkQueue(W),res=dkResults(),pw=dkPowers();
