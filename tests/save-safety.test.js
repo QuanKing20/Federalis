@@ -1,0 +1,208 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const {newGame} = require("./harness");
+
+function career(){
+  const g = newGame("OH", "D", 7);
+  g.run('G.me.nm="In progress";MN.on=1;MN.v="load"');
+  return g;
+}
+function occupy(g,k){
+  const old=JSON.parse(g.run("saveText()"));
+  old.G.me.nm="Archive "+k;
+  g.store["rps"+k]=JSON.stringify(old);
+}
+function slowWrites(g){
+  const work=[];
+  g.ctx.delayWrite=(k,text,meta,cb)=>work.push(ok=>{
+    if(ok)g.store["rps"+k]=text;
+    cb(ok,"ls",ok?null:new Error("quota"));
+  });
+  g.run("sgPut=delayWrite");
+  return (ok=true)=>{assert.ok(work.length,"a write is pending");work.shift()(ok)};
+}
+
+test("all three archives survive save-before-load even when Slot 3 is the target",()=>{
+  const g=career();
+  for(const k of ["1","2","3"])occupy(g,k);
+  g.run("mnLoad('3')");
+  const html=g.run("askH()");
+  assert.doesNotMatch(html,/onclick="askSave\(/);
+  assert.match(html,/Export/);
+  g.run("askSave('3')");
+  assert.equal(g.run("G.me.nm"),"In progress");
+  for(const k of ["1","2","3"])assert.equal(JSON.parse(g.store["rps"+k]).G.me.nm,"Archive "+k);
+  g.run("proceed()");
+  assert.equal(g.run("G.me.nm"),"Archive 3");
+});
+
+test("a displayed free slot is rechecked without switching to a different one",()=>{
+  const g=career();
+  occupy(g,"2");
+  g.run("mnLoad('2')");
+  assert.match(g.run("askH()"),/Save this career to Slot 1/);
+  occupy(g,"1");
+  g.run("askSave('1')");
+  assert.equal(JSON.parse(g.store.rps1).G.me.nm,"Archive 1");
+  assert.equal(g.store.rps3,undefined);
+  assert.equal(g.run("G.me.nm"),"In progress");
+  assert.match(g.els.app.innerHTML,/no longer|unavailable/i);
+  g.run("askSave('3')");
+  assert.equal(JSON.parse(g.store.rps3).G.me.nm,"In progress");
+  assert.equal(g.run("G.me.nm"),"Archive 2");
+});
+
+test("unreadable, unlisted and queued slots are occupied",()=>{
+  const g=career(),finish=slowWrites(g);
+  g.store.rps1="{";
+  g.store.rpw2="db";
+  g.run("sv('A',1);sv('3',1);mnLoad('2')");
+  assert.doesNotMatch(g.run("askH()"),/onclick="askSave\(/);
+  finish();finish();
+  assert.equal(JSON.parse(g.store.rps3).G.me.nm,"In progress");
+});
+
+test("an immediate load waits for the latest queued save to the same slot",()=>{
+  const g=career(),finish=slowWrites(g);
+  occupy(g,"1");
+  g.run("sv('A',1);sv('1',1);G.me.nm='Newest';sv('1',1);G.me.nm='Working';ld('1')");
+  assert.equal(g.run("G.me.nm"),"Working");
+  finish();
+  assert.equal(g.run("G.me.nm"),"Working");
+  finish();
+  assert.equal(g.run("G.me.nm"),"Newest");
+});
+
+test("a failed write never satisfies a waiting load from a stale archive",()=>{
+  const g=career(),finish=slowWrites(g);
+  occupy(g,"1");
+  g.run("sv('1',1);mnLoad('1');proceed()");
+  finish(false);
+  assert.equal(g.run("G.me.nm"),"In progress");
+  assert.ok(g.run("SG.err"));
+  assert.match(g.els.app.innerHTML,/Export/i);
+});
+
+test("leaving or reopening a prompt invalidates a delayed save-and-continue",()=>{
+  const g=career(),finish=slowWrites(g);
+  occupy(g,"1");
+  g.run("mnLoad('1');askSave('2');askCancel();mnLoad('1')");
+  finish();
+  assert.equal(g.run("G.me.nm"),"In progress");
+  assert.equal(g.run("MN.v"),"ask");
+  assert.equal(JSON.parse(g.store.rps2).G.me.nm,"In progress");
+  g.run("askSave('3');mnClose()");
+  finish();
+  assert.equal(g.run("G.me.nm"),"In progress");
+});
+
+test("save and quit preserves a career resumed or changed during a slow write",()=>{
+  const g=career(),finish=slowWrites(g);
+  g.run("mnGo('main');mnExit();mnClose()");
+  finish();
+  assert.equal(g.run("G&&G.me.nm"),"In progress");
+  g.run("mnGo('main');mnExit();G.me.nm='Changed'");
+  finish();
+  assert.equal(g.run("G&&G.me.nm"),"Changed");
+  g.run("mnExit()");
+  finish();
+  assert.equal(g.run("G"),null);
+  assert.equal(JSON.parse(g.store.rpsA).G.me.nm,"Changed");
+});
+
+test("cancelled and out-of-order reads cannot replace a newer selection",()=>{
+  const g=career(),reads=[];
+  occupy(g,"1");occupy(g,"2");
+  g.ctx.defer=(k,cb)=>reads.push(()=>cb(g.store["rps"+k]));
+  g.run("sgGet=defer;mnLoad('1');proceed();askCancel()");
+  reads.shift()();
+  assert.equal(g.run("G.me.nm"),"In progress");
+  g.run("mnLoad('1');proceed();mnLoad('2');proceed()");
+  reads.pop()();reads.pop()();
+  assert.equal(g.run("G.me.nm"),"Archive 2");
+});
+
+test("a rejected import preserves the menu, draft, selection and random stream",()=>{
+  const g=career();
+  g.run("globalThis.oldGame=G;globalThis.oldR=R;TXT='Keep this draft';TTL='Title';DFID=11;CHV='USS';MN.v='ask';MN.ask='imp'");
+  const bad=JSON.parse(g.run("saveText()"));
+  delete bad.G.USH;
+  g.ctx.badText=JSON.stringify(bad);
+  assert.equal(g.run("loadText(badText)"),false);
+  assert.ok(g.run("G===oldGame&&R===oldR&&TXT==='Keep this draft'&&TTL==='Title'&&DFID===11&&CHV==='USS'"));
+  assert.ok(g.run("MN.on&&MN.v==='ask'"));
+  g.run("MN.txt=badText;MN.fname='test.json';impDo()");
+  assert.equal(g.run("MN.v"),"load");
+  assert.match(g.els.app.innerHTML,/damaged|could not|invalid/i);
+  assert.equal(g.run("G.me.nm"),"In progress");
+});
+
+test("manual overwrite requires a fresh confirmation for the same archive",()=>{
+  const g=career();
+  occupy(g,"1");occupy(g,"2");
+  g.run("mnSave('1')");
+  assert.equal(g.run("MN.v"),"overwrite");
+  assert.match(g.els.app.innerHTML,/Archive 1/);
+  const copy=JSON.parse(g.store.rps1);copy.G.me.nm="Another tab";
+  g.store.rps1=JSON.stringify(copy);
+  g.run("mnSave('1',true)");
+  assert.equal(JSON.parse(g.store.rps1).G.me.nm,"Another tab");
+  assert.match(g.els.app.innerHTML,/Another tab/);
+  g.run("mnSave('1',true)");
+  assert.equal(JSON.parse(g.store.rps1).G.me.nm,"In progress");
+  assert.equal(JSON.parse(g.store.rps2).G.me.nm,"Archive 2");
+  assert.match(g.run("menuH()"),/mnLoad\(/);
+});
+
+test("a uniqueness conflict never falls back to overwriting the slot locally",()=>{
+  const g=career(),tx={objectStore(){return {add(){return {}}}}};
+  g.ctx.tx=tx;
+  occupy(g,"2");
+  g.run("SG.db={transaction(){return tx}};mnLoad('2');askSave('1')");
+  tx.onerror({target:{error:{name:"ConstraintError"}}});
+  tx.onabort();
+  assert.ok(g.run("SG.err&&!SG.busy"));
+  assert.equal(g.store.rps1,undefined);
+  assert.equal(g.run("G.me.nm"),"In progress");
+  assert.match(g.els.app.innerHTML,/no longer available/);
+  assert.equal(g.run("slotMeta('1').unlisted"),1);
+});
+
+test("a late file read cannot replace a different career or reopen a closed prompt",()=>{
+  const g=career();
+  let reader;
+  g.ctx.FileReader=class{constructor(){reader=this}readAsText(){}};
+  g.run("impPick({files:[{name:'a.json'}]});mnClose()");
+  reader.result=g.run("saveText()");reader.onload();
+  assert.equal(g.run("MN.on"),0);
+  g.run("mnGo('load');impPick({files:[{name:'b.json'}]})");
+  reader.onerror();
+  assert.match(g.els.app.innerHTML,/could not be read/);
+  assert.equal(g.run("G.me.nm"),"In progress");
+});
+
+test("zero RNG state round trips, and invalid modern envelopes cannot replace live play",()=>{
+  const g=career();
+  g.run("R=0;globalThis.zero=saveText();R=123");
+  assert.equal(g.run("loadText(zero)"),true);
+  assert.equal(g.run("R"),0);
+  g.run("globalThis.game=G");
+  for(const invalid of [{app:"other"},{v:-1},{v:2.5},{R:null},{R:"17"}]){
+    g.ctx.bad=invalid;
+    assert.equal(g.run("loadText(JSON.stringify({...JSON.parse(zero),...bad}))"),false);
+    assert.ok(g.run("G===game&&R===0"));
+  }
+});
+
+test("a saved row with a missing pointer is recoverable in the load menu",()=>{
+  const g=career();g.ctx.areas={};
+  g.run("SG.db={transaction(){return{objectStore(){return{getAllKeys(){return areas}}}}}};sgDiscover()");
+  g.ctx.areas.result=["1","bad-key","2"];
+  g.ctx.areas.onsuccess();
+  assert.equal(g.run("slotMeta('1').unlisted"),1);
+  assert.equal(g.run("askSlotEmpty('1')"),false);
+  assert.equal(g.run("sgHas('bad-key')"),false);
+  assert.match(g.els.app.innerHTML,/description unavailable/);
+  assert.equal(g.run("G.me.nm"),"In progress");
+});

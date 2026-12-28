@@ -42,7 +42,15 @@ function newGame(c){c=c&&c.st?c:ngDom();const st=c.st,pt=c.pt;R=+c.sd||(Date.now
  const gp=rnd()<.5+h.lean/100?"D":"R";G.gov={nm:pick(FN)+" "+pick(LN),p:gp,ideo:(gp=="D"?-.4:.4)+gs()*.15,int:.5};
  initInst();initOffice();campInit();exInit();ctInit();const bg=BGS.find(b=>b.id==c.bg);if(c.app){G.me.app=c.app;G.me.age0=c.age||40}if(c.pos&&c.pos.length==POLN){G.me.pos=c.pos.slice();G.me.idn=c.idn}if(c.aff=="I"){G.me.aff="I";G.me.ind=1;G.me.pl="Independent";G.me.cau=pt}if(bg){G.me.bg=bg.id;G.me.exp=bg.x;G.me.cat=bg.x;G.me.job=bg.job;for(const k in bg.g)G.grp[k].rel=bg.g[k]}MN.on=0;DR=null;DRC=0;DFID=0;TTL="";TTLX=0;G.intro=1;if(c.start=="citizen"||c.start=="organizer")citizenStart(c.start);G.plat=(c.pri||[]).filter(k=>CATS[k]).slice(0,3);if(c.grp)for(const k in c.grp)if(G.grp[k])G.grp[k].rel=cl(G.grp[k].rel+c.grp[k],-100,100);tab="Office";PRO=null;for(const id in G.S)econBase(G.S[id]);natInit(G.n);fedInit();natAgg();agg();sxInit();lbills();if(G.me.cit){const t0=STY.out.mk();if(t0)sxAsk(t0,0);grStart()}refreshDist();try{pwRecord()}catch(e){}news("Welcome to "+(STN[st]||st),G.me.cit?`You are a private citizen of the district the ${N}-member ${st=="NE"?"unicameral Legislature":"State House"} counts as its own, and the seat belongs to ${G.leg[0].nm} (${G.leg[0].p}). Nobody has heard of you yet. Build a base, win allies, and run when the filing window opens.`:`You hold a seat in the ${N}-member ${st=="NE"?"unicameral Legislature":"State House"} (a ${st=="NE"?"":SIZES[st][1]+"-member State Senate and "}full Congress also sit). Governor ${G.gov.nm} (${gp}) can veto. Draft a bill, build trust, then advance time.`);render()}
 const SAVE_VER=11,MIGR={10:g=>{g.cau=g.cau||[]},9:g=>{const G0=G;G=g;g.cmo=g.cmo||{};try{sxInit()}finally{G=G0}},8:g=>{for(const id in g.S)if(!g.S[id].ec)ecInit(g.S[id]);const G0=G;G=g;natInit(g.n);fedInit();G=G0},7:g=>{g.ex=null;g.ct=null},6:g=>{g.pool={};g.hq={mgr:0,pol:0,fld:0,com:0};g.cid=0;g.camp=null;const me=g.me||g.leg.find(m=>m.P);if(me)me.acc=(g.done||[]).concat(g.arch||[]).filter(b=>b.sp&&b.sp.id==0&&b.st=="law").map(b=>({q:b.qn||0,t:b.t,iss:[],ch:b.ch}))},5:g=>{g.stf=0;g.fl=0;g.met={};g.bud=OFFB[g.off]||0;g.cap=Math.min(g.cap||4,4)},4:g=>{},3:g=>{g.floor=[]},2:g=>{g.lid=g.lid||1;for(const id in g.S){const s=g.S[id];s.laws=s.laws||[];if(s.pend&&s.pend.length){s.laws.push({id:g.lid++,title:"Earlier scheduled provisions",q:g.n.q,st:"active",items:s.pend.map(x=>({p:x.p,st:"pending",start:x.due,end:null,rt:{qa:0},out:{}}))});s.pend=[]}}},1:g=>{g.laws=g.laws||[];g.news=g.news||[];g.floor=g.floor||[];for(const id in g.S){const s=g.S[id];s.pend=s.pend||[];s.hist=s.hist||[];s.why=s.why||{};s.mn=s.mn||{}}}};
-function migrate(x){if(!x||typeof x!="object"||!x.G||!x.G.S||!x.G.leg||!x.G.n||!x.G.S[x.G.home])return{err:"That save is damaged."};let v=x.v||1;if(v>SAVE_VER)return{err:"That save is from a newer version of the game."};for(;v<SAVE_VER;v++)MIGR[v](x.G);return{G:x.G,R:+x.R||1}}
+function migrate(x){
+ if(!x||typeof x!=="object"||(x.app!=null&&x.app!=="republic")||!x.G||!x.G.S||!x.G.leg||!x.G.n||!Object.hasOwn(x.G.S,x.G.home))return{err:"That save is damaged."};
+ let v=x.v==null?1:x.v;
+ if(!Number.isSafeInteger(v)||v<1)return{err:"That save has an invalid version."};
+ if(v>SAVE_VER)return{err:"That save is from a newer version of the game."};
+ if(v===SAVE_VER&&!Number.isFinite(x.R))return{err:"That save is damaged."};
+ for(;v<SAVE_VER;v++)MIGR[v](x.G);
+ return{G:x.G,R:x.R==null?1:+x.R}
+}
 
 const saveText=()=>JSON.stringify({app:"republic",v:SAVE_VER,G,R});
 // loading is transactional: the new game is built and smoke-tested on the side, and the current career is only replaced when everything works
@@ -54,15 +62,48 @@ function relinkMe(){const me=G.me,seen=new Set(),walk=o=>{if(!o||typeof o!="obje
  // A federal or state-senate seat is built as a copy of the player ({...me}), so in a running game its record lists (votes, relationships, finances, campaign state...) are the very same objects as the
  // player's. JSON stores them twice; re-tie the copies that are still equal, so a reloaded career keeps recording the player's votes on the player (it used to lose them after a reload).
  for(const c of CHALL)for(const m of members(c)){if(!m||!m.P||m===me)continue;for(const k in m){const v=m[k];if(k!="mem"&&v&&typeof v=="object"&&me[k]&&typeof me[k]=="object"&&v!==me[k]&&JSON.stringify(v)===JSON.stringify(me[k]))m[k]=me[k]}}}
-function loadText(t){const oG=G,oR=R,oIX=IX,oDR=DR,back=m=>{G=oG;R=oR;IX=oIX;DR=oDR;msg=m;return false};DR=null;
- try{const x=JSON.parse(t);if(!x||typeof x!="object")throw 0;const m=migrate(x);if(m.err)return back(m.err);if(!saveCore(m.G))return back("That save is damaged; your current game is untouched.");
-  G=m.G;R=m.R;IX=null;MN.on=0;dfReset();if(!G.inst)initInst();if(!G.of)initOffice();campInit();exInit();ctInit();if(!G.sx)sxInit();
-  if(!saveOk(G)||!Number.isFinite(R))throw 0;relinkMe();refreshDist(1);vOf();dt();appr();openI();return true}catch(e){return back("That save could not be read; your current game is untouched.")}}
-function sv(k,q,afterSave){let text;try{text=saveText()}catch(e){return sgFail(k,e,q)}
- sgSave(k,text,metaOf(),(ok,w,e,ms)=>{if(!ok)return sgFail(k,e,q);const was=SG.err;SG.err=null;SG.last={k,n:text.length,where:w,ms,q:G&&G.n?G.n.q:0};if(!q){msg="Saved to slot "+k+".";render()}else if(was)render();if(afterSave)afterSave()})}
-function ld(k){sgGet(k,t=>{if(t==null)msg="That slot is empty.";else if(loadText(t))msg="Loaded slot "+k+".";render()})}
+function loadText(t){
+ const oG=G,oR=R,oIX=IX,oDR=DR,back=m=>{G=oG;R=oR;IX=oIX;DR=oDR;msg=m;return false};
+ DR=null;
+ try{
+  const m=migrate(JSON.parse(t));
+  if(m.err)return back(m.err);
+  if(!saveCore(m.G))return back("That save is damaged. Your current game is untouched.");
+  G=m.G;R=m.R;IX=null;
+  if(!G.inst)initInst();if(!G.of)initOffice();campInit();exInit();ctInit();if(!G.sx)sxInit();
+  if(!saveOk(G)||!Number.isFinite(R))throw Error("Invalid career");
+  relinkMe();refreshDist(1);vOf();dt();appr();openI()
+ }catch(e){return back("That save could not be read. Your current game is untouched.")}
+ // Leave the draft and menu alone until the candidate has passed every check.
+ dfReset();MN.on=0;SG.intent=null;SG.err=null;return true
+}
+function sv(k,q,afterSave,createOnly=false){
+ let text,meta;
+ try{text=saveText();meta=metaOf()}catch(e){return sgFail(k,e,q)}
+ const game=G,quarter=G.n.q;
+ sgSave(k,text,meta,(ok,w,e,ms)=>{
+  if(G!==game)return;
+  if(!ok)return sgFail(k,e,q);
+  const was=SG.err;SG.err=null;SG.last={k,n:text.length,where:w,ms,q:quarter};
+  if(!q){msg="Saved to slot "+k+".";render()}else if(was)render();
+  if(afterSave){
+   // A changed career must stay open even if it is still in the same quarter.
+   if(saveText()!==text){MN.notice=msg="Your career changed while saving. Save again to include your latest changes.";render();return}
+   afterSave()
+  }
+ },createOnly)
+}
+function ld(k){
+ const current=sgIntent();
+ sgGet(k,(t,failed)=>{
+  if(!current())return;
+  if(t==null)msg=failed?"The save failed. Your current game is untouched.":"That slot is empty.";
+  else if(loadText(t))msg="Loaded slot "+k+".";
+  render()
+ })
+}
 function exportSave(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([saveText()],{type:"application/json"}));a.download=`republic-${G.home}-${dt().replace(" ","-")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)}
-function importSave(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{if(loadText(r.result))msg="Imported "+f.name+".";render()};r.readAsText(f);inp.value=""}
+function importSave(inp){impPick(inp)}
 // events that need the player stop a multi-quarter advance: a decision with a deadline, a vote or hearing on your business, an emergency, a campaign or court moment
 function nqStop(){const all=typeof ST!="undefined"&&ST.nt=="all",it=openI().find(i=>i.q==G.n.q&&(all||(i.pri||0)>=4||i.k=="vote"||i.k=="floor"||i.k=="hear")&&i.k!="sx");return it?{t:it.t||it.sub||"something needs your decision"}:null}
 function nq(k){G.intro=0;const n0=openI().length,d0=(G.dig||[]).length,en0=G.en;let stop=null;/* one autosave after the last quarter, not one per quarter: serializing the whole world is the single most expensive step of a tick */try{for(let i=0;i<k;i++){tick(1);if(i<k-1){if(G.en&&G.en!==en0&&!G.en.seen&&!G.en.none){stop={t:"election night: your result is in"};break}if(G.sx&&G.sx.halt){stop=G.sx.halt;break}const ev=nqStop();if(ev){stop=ev;break}}}}finally{sv("A",1)}if(stop)k=Math.max(1,k);const nd=Math.min(5,(G.dig||[]).length-d0+(G.dig.length>=40?5:0)),ev=(G.dig||[]).slice(0,k>1?4:Math.max(0,nd));msg=stop?`${dt()}: advance stopped — ${stop.t}`:`${dt()}${k>1?" (after "+k+" quarters)":""}: ${ev.length?ev.map(x=>x.t).join(" ")+" ":""}${openI().length?`${openI().length} item${openI().length>1?"s":""} in your inbox.`:"Your inbox is clear."}`;render()}

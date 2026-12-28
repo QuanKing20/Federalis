@@ -156,9 +156,9 @@ function wzSet(n){if(n>0&&!NG.nm.trim()){MN.step=0;render();return}MN.step=n;ren
 const partyLab=()=>NG.pa=="I"?"Independent":NG.pa=="D"?"Democrat":"Republican";
 function cfgOf(){const pos=NG.pos.slice();return{start:NG.start||"office",st:NG.st,pt:effP(),aff:NG.pa=="I"?"I":"",sd:NG.sd,se:NG.se,nm:NG.nm,ix:ixOf(pos),bg:NG.bg,app:{...NG.app,...(pfOn()?{pid:(ngMe(),NG.app.pid)}:{})},age:NG.age,pos,idn:NG.idn,pri:NG.pri.slice(),grp:grpOf(pos),loy:-NG.sty*.12,rsk:NG.sty*.12}}
 // starting a career never silently replaces a running one: the player is asked, and can save it first
-function wzBegin(ok){if(G&&ok!==1){MN.on=1;MN.v="ask";MN.ask="replace";render();return}
+function wzBegin(ok){SG.intent=null;if(G&&ok!==1){mnAsk("replace");return}
  try{localStorage.setItem("rpsLast",JSON.stringify({...NG,app0:null}))}catch(e){}
- MN.on=0;MN.v="main";MN.step=0;MN.wip=0;newGame(cfgOf())}
+ mnForget();MN.on=0;MN.v="main";MN.step=0;MN.wip=0;newGame(cfgOf())}
 function lastCfg(){try{return JSON.parse(localStorage.getItem("rpsLast")||"null")}catch(e){return null}}
 function startFresh(){NG=NGD();MN.step=0;MN.tab="Face";MN.wip=0;mnGo("new")}
 function startReuse(){const o=lastCfg();if(!o)return startFresh();NG=Object.assign(NGD(),o,{sd:""});NG.app0={...NG.app};NG.seed0=o.seed0||NG.seed0;MN.step=0;MN.tab="Face";MN.wip=1;mnGo("new")}
@@ -167,37 +167,127 @@ function newChoiceH(){const o=lastCfg();return`<div class="mn">${skySvg(7)}<butt
  <div class="fgrid g2" style="margin-top:18px"><button class="opt" onclick="startFresh()" style="align-items:center;text-align:center;padding:26px 18px"><div style="font-size:42px;color:#c9a24e">✦</div><b style="font-size:20px">Create a new character</b><small>A new face, a blank name and default beliefs.</small></button>
  <button class="opt" onclick="startReuse()" style="align-items:center;text-align:center;padding:26px 18px">${o?lkSvg(o.app,{age:o.age,sz:76,nm:o.nm,p:o.cp||o.pa}):""}<b style="font-size:20px">Reuse ${esc(o&&o.nm||"last character")}</b><small>Everything from your last setup, ready to change.</small></button></div></div></div>`}
 // confirmation screens for anything that would replace the career in progress
-function proceed(){const a=MN.ask;if(a=="replace")wzBegin(1);else if(a=="load")mnLoad(MN.arg,1);else if(a=="imp")impDo()}
-function askSave(){const k=(["1","2","3"].find(x=>!slotMeta(x))||"3");const current=G,action=MN.ask,arg=MN.arg;sv(k,1,()=>{if(G===current&&MN.ask===action&&MN.arg===arg)proceed()})}
-function askCancel(){MN.v=MN.ask=="replace"?"new":MN.ask=="load"||MN.ask=="imp"?"load":"main";MN.ask=null;MN.txt=null;render()}
-function askH(){if(!G)return mainH();const m=G.me,k=(["1","2","3"].find(x=>!slotMeta(x))||"3"),over=slotMeta(k),what=MN.ask=="replace"?"Begin a new career":MN.ask=="imp"?"Import this file":"Load that save";
- return`<div class="mn">${skySvg(8)}<div class="pane" style="width:min(640px,94vw)"><h2>Replace your current career?</h2><div class="slotc" style="margin-top:14px">${portrait(m,46)}<div class="t"><b>${esc(m.nm)}</b><small class="m">${esc(OFF())} · ${sn(G.home)} · ${dt()}</small></div></div>
- <p style="margin-top:14px">${what} and this career goes away. Autosave slot A is overwritten the next time a quarter passes, so anything since then is lost unless you save it now.</p>
- <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px"><button onclick="askSave()">Save this career to Slot ${k}${over?" (replaces "+esc(over.nm||"an older save")+")":""}, then continue</button><button class="s" onclick="proceed()">${what} without saving</button><button class="s" onclick="askCancel()">Cancel: keep my career</button></div></div></div>`}
-function impPick(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{MN.txt=r.result;MN.fname=f.name;if(G){MN.v="ask";MN.ask="imp";render()}else impDo()};r.readAsText(f);inp.value=""}
-function impDo(){if(loadText(MN.txt)){MN.on=0;tab="Office";PRO=null;msg="Imported "+MN.fname+"."}MN.txt=null;MN.ask=null;render()}
+function mnForget(){
+ SG.intent=null;MN.ask=null;MN.arg=null;MN.txt=null;MN.fname=null;MN.notice="";MN.replaceStamp=null
+}
+function mnAsk(action,arg){
+ mnForget();MNU=0;MN.on=1;MN.v="ask";MN.ask=action;MN.arg=arg;render()
+}
+function proceed(){
+ const a=MN.ask;
+ if(a==="replace")wzBegin(1);
+ else if(a==="load")mnLoad(MN.arg,1);
+ else if(a==="imp")impDo()
+}
+function askSlotEmpty(k){
+ return ["1","2","3"].includes(k)&&!(MN.ask==="load"&&String(MN.arg)===k)&&!sgPending(k)&&sgVacant(k)
+}
+function askSave(k=["1","2","3"].find(askSlotEmpty)){
+ if(!G||!MN.ask)return;
+ if(!askSlotEmpty(k)){
+  MN.notice="That slot is no longer available. Check the other slots or export your career.";render();return
+ }
+ MN.notice="";const current=sgIntent();
+ sv(k,1,()=>{if(current())proceed()},true)
+}
+function askCancel(){
+ const dest=MN.ask==="replace"?"new":MN.ask?"load":"main";
+ mnGo(dest)
+}
+function saveNotice(){return sgAlert()+(MN.notice?`<p role="alert">${esc(MN.notice)}</p>`:"")}
+function askH(){
+ if(!G)return mainH();
+ const m=G.me,k=["1","2","3"].find(askSlotEmpty);
+ const what=MN.ask==="replace"?"Begin a new career":MN.ask==="imp"?"Import this file":"Load "+(MN.arg==="A"?"autosave":"Slot "+MN.arg);
+ return`<div class="mn">${skySvg(8)}<div class="pane" style="width:min(640px,94vw)"><h2>Replace your current career?</h2>
+ ${saveNotice()}
+ <div class="slotc" style="margin-top:14px">${portrait(m,46)}<div class="t"><b>${esc(m.nm)}</b><small class="m">${esc(OFF())} · ${sn(G.home)} · ${dt()}</small></div></div>
+ <p style="margin-top:14px">Continuing will close this career. The next quarter will replace the autosave.</p>
+ <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+ ${k?`<button onclick="askSave('${k}')">Save this career to Slot ${k}, then continue</button>`:
+ `<p role="status">No empty manual save slot is available. Export this career to keep it without replacing an archive.</p>`}
+ <button class="s" onclick="exportSave()">Export career to file</button>
+ <button class="s" onclick="proceed()">${esc(what)} without saving</button>
+ <button class="s" onclick="askCancel()">Cancel and keep this career</button></div></div></div>`
+}
+function impPick(inp){
+ const f=inp.files[0];if(!f)return;
+ const current=sgIntent(),r=new FileReader();
+ r.onload=()=>{
+  if(!current())return;
+  mnForget();MNU=0;MN.on=1;MN.txt=r.result;MN.fname=f.name;
+  if(G){MN.v="ask";MN.ask="imp";render()}else impDo()
+ };
+ r.onerror=r.onabort=()=>{if(current()){msg="The file could not be read. Your career is untouched.";mnGo("load")}};
+ try{r.readAsText(f)}catch(e){r.onerror()}
+ inp.value=""
+}
+function impDo(){
+ if(loadText(MN.txt)){
+  tab="Office";PRO=null;msg="Imported "+MN.fname+".";mnForget();render()
+ }else mnGo("load")
+}
 function wzH(){return`<div class="wz">${skySvg(9).replace('class="sky"','class="bgart"')}<aside class="steps"><div class="brand" style="border:0">${sealSvg()}<div><h1>Republic</h1><small>New career</small></div></div>${WST.map((t,i)=>`<button class="stp-i${i==MN.step?" on":""}${i<MN.step?" ok":""}" onclick="wzSet(${i})"><i>${i<MN.step?"✓":i+1}</i><span>${t}</span></button>`).join("")}</aside>
  <div class="main" id="stp">${stepH()}</div><aside class="pv" id="pv">${pvH()}</aside><div class="nav" id="wnav">${navH()}</div></div>`}
 // ---- main menu, load, settings
-function slotMeta(k){if(!sgHas(k))return null;let m=null;try{m=JSON.parse(localStorage.getItem("rpm"+k)||"null")}catch(e){}
+function slotMeta(k){if(!sgHas(k))return null;if(SG.recovered.has(k))return{unlisted:1,nm:"Saved career"};let m=null;try{m=JSON.parse(localStorage.getItem("rpm"+k)||"null")}catch(e){}
  if(!m){const raw=localStorage.getItem("rps"+k);if(!raw)return localStorage.getItem("rpw"+k)=="db"?{unlisted:1,nm:"Saved career"}:{bad:1};try{const g=JSON.parse(raw).G,me=g.me||g.leg.find(x=>x.P),q=g.n.q;m={nm:me.nm,off:"State legislator",home:g.home,when:"Q"+(q%4+1)+" "+(2027+Math.floor(q/4)),p:me.p,app:me.app||null,age:me.age0!=null?me.age0+Math.floor(q/4):null,ap:null}}catch(e){return{bad:1}}}return m}
 function metaOf(){const m=G.me;return{nm:m.nm,off:OFF(),home:G.home,when:dt(),p:m.p,app:m.app||null,age:ageFor(m),ap:appr(),ts:Date.now()}}
 function metaPort(m,sz){const pi=m.app&&pfImg({id:0,P:1,app:m.app,agx:m.age||45,p:m.p,nm:m.nm},sz,"");if(pi)return pi;return lkSvg(m.app||lkRand(3,2),{age:m.age||45,sz,p:m.p,nm:m.nm})}
-function slotC(k,btn){const m=slotMeta(k),lab=k=="A"?"Autosave":"Slot "+k;if(!m)return`<div class="slotc" style="opacity:.55"><div class="t"><b>${lab}</b><small class="m">Empty</small></div>${btn||""}</div>`;if(m.unlisted)return`<div class="slotc"><div class="t"><b>${lab}</b><small class="m">Saved career · description unavailable</small></div>${btn||""}</div>`;if(m.bad)return`<div class="slotc"><div class="t"><b>${lab}</b><small class="m">This save could not be read.</small></div></div>`;
+function slotC(k,btn){const m=slotMeta(k),lab=k=="A"?"Autosave":"Slot "+k;if(!m)return`<div class="slotc" style="opacity:.55"><div class="t"><b>${lab}</b><small class="m">Empty</small></div>${btn||""}</div>`;if(m.unlisted)return`<div class="slotc"><div class="t"><b>${lab}</b><small class="m">Saved career · description unavailable</small></div>${btn||""}</div>`;if(m.bad)return`<div class="slotc"><div class="t"><b>${lab}</b><small class="m">This save could not be read.</small></div>${btn||""}</div>`;
  return`<div class="slotc">${metaPort(m,46)}<div class="t"><b>${esc(m.nm)}</b><small class="m">${esc(m.off||"")} · ${sn(m.home)} · ${esc(m.when||"")}${m.ap!=null?" · "+m.ap+"% approval":""}</small><small class="m" style="display:block">${lab}${m.ts?" · saved "+new Date(m.ts).toLocaleDateString():""}</small></div>${btn}</div>`}
-const mnGo=v=>{MN.on=1;MN.v=v;render()};
-function mnClose(){if(G){MN.on=0}else MN.v="main";render()}
-function mnLoad(k,ok){if(G&&ok!==1){MN.v="ask";MN.ask="load";MN.arg=k;render();return}sgGet(k,t=>{if(t==null){msg="That slot is empty.";render();return}if(loadText(t)){MN.on=0;tab="Office";PRO=null;msg="Loaded "+(k=="A"?"autosave":"slot "+k)+"."}render()})}
-function mnExit(){const current=G;function finish(){if(G!==current)return;G=null;MN.on=1;MN.v="bye";render()}if(G)sv("A",1,finish);else finish()}
+function mnGo(v){mnForget();MNU=0;MN.on=1;MN.v=v;render()}
+function mnClose(){mnForget();if(G){MN.on=0}else MN.v="main";render()}
+function mnLoad(k,ok){
+ k=String(k);
+ if(G&&ok!==1){mnAsk("load",k);return}
+ const current=sgIntent();
+ sgGet(k,(t,failed)=>{
+  if(!current())return;
+  if(t==null)msg=failed?"The save failed. Your current game is untouched.":"That slot could not be read.";
+  else if(loadText(t)){
+   mnForget();tab="Office";PRO=null;msg="Loaded "+(k==="A"?"autosave":"slot "+k)+".";render();return
+  }
+  mnGo("load")
+ })
+}
+function mnExit(){
+ const current=sgIntent();
+ function finish(){if(!current())return;MN.bye=!!G;G=null;mnGo("bye")}
+ if(G)sv("A",1,finish);else finish()
+}
+// Only an explicit manual overwrite can replace an existing archive.
+function slotStamp(k){
+ try{return localStorage.getItem("rpm"+k)||localStorage.getItem("rps"+k)||localStorage.getItem("rpw"+k)}
+ catch(e){return null}
+}
+function mnSave(k,confirmOverwrite=false){
+ if(!G||!["A","1","2","3"].includes(k))return;
+ if(sgPending(k)){msg="That slot is still being saved. Please try again.";mnGo("load");return}
+ const empty=sgVacant(k);
+ if(!empty&&(!confirmOverwrite||MN.v!=="overwrite"||MN.arg!==k||MN.replaceStamp!==slotStamp(k))){
+  mnForget();MNU=0;MN.on=1;MN.v="overwrite";MN.arg=k;MN.replaceStamp=slotStamp(k);render();return
+ }
+ if(confirmOverwrite)mnGo("load");
+ sv(k,0,null,empty)
+}
+function overwriteH(){
+ const k=MN.arg,m=slotMeta(k);
+ return `<div class="mn">${skySvg(8)}<div class="pane" style="width:min(640px,94vw)">
+  <h2>Replace ${k==="A"?"autosave":"Slot "+esc(k)}?</h2>
+  <p>${esc(m&&m.nm||"The saved career")} will be replaced by ${esc(G.me.nm)}.</p>
+  <button class="s" onclick="mnGo('load')">Cancel</button>
+  <button onclick="mnSave('${k}',true)">Replace save</button></div></div>`
+}
 function bestSlot(){let b=null;for(const k of["A","1","2","3"]){const m=slotMeta(k);if(m&&!m.bad&&(!b||(m.ts||0)>(b[1].ts||0)))b=[k,m]}return b}
 const mbtn=(ico,t,sub,on,cls)=>`<button class="${cls||"s"}" onclick="${on}">${ic(ico,22)}<span>${t}${sub?`<small>${sub}</small>`:""}</span></button>`;
 function mainH(){const b=bestSlot();
  return`<div class="mn">${skySvg(5)}<div class="box"><div><svg class="seal" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#c9a24e" stroke-width="1.600"/><circle cx="20" cy="20" r="14" fill="#151d28" stroke="#c9a24e" stroke-width=".8"/><path d="M20 9l2.700 6.500 7 .6-5.300 4.600 1.600 6.900L20 24l-6 3.600 1.600-6.900-5.300-4.600 7-.6z" fill="#c9a24e"/></svg><h1>Republic</h1><div class="tag-l">A political career, one quarter at a time.</div><p class="m" style="max-width:44ch;line-height:1.55">Build a name in a state legislature, win a seat in Congress, and perhaps one day the White House. Every promise is remembered; every rival has a memory of their own.</p></div>
- <div class="menu">${G?mbtn("office","Resume career",esc(G.me.nm)+" · "+esc(OFF())+" · "+dt(),"mnClose()","")+mbtn("save","Save game","Slots A, 1, 2 and 3","mnGo('load')"):b?mbtn("office","Continue",esc(b[1].nm)+" · "+esc(b[1].off||"")+" · "+esc(b[1].when||""),"mnLoad('"+b[0]+"')",""):""}
- ${(MN.wip?mbtn("quill","Resume character creation",esc(NG.nm||"Unnamed character")+" · step "+(MN.step+1)+" of 6","mnGo('new')","s"):"")+mbtn("flag","New career","Create a character and enter politics","mnNew()",G||b?"s":"")}${mbtn("laws","Load career","Slots, autosave and save files","mnGo('load')")}${mbtn("fire","Settings","Display, accessibility, notifications, shortcuts","mnGo('set')")}${G?mbtn("save","Save and quit","Saves your career and ends the session","mnExit()"):mbtn("clock","Exit","Saves your career and says goodbye","mnExit()")}</div></div><div class="ver">Republic · political sandbox · plays offline in your browser</div></div>`}
-function byeH(){return`<div class="mn">${skySvg(2)}<div class="box" style="grid-template-columns:1fr;text-align:center;justify-items:center"><div><h1 style="font-size:clamp(30px,4vw,52px)">Until next time</h1><div class="tag-l">Your career has been saved. You can close this tab.</div><button class="big" onclick="mnGo('main')">Return to the menu</button></div></div></div>`}
-function loadH(){return`<div class="mn">${skySvg(4)}<button class="s back" onclick="mnGo('main')">← Back</button><div class="pane"><h2>Load career</h2><p class="m">Saves live in this browser. Export a file to keep or move a career; imports keep your character’s look.</p>
- ${["A","1","2","3"].map(k=>slotC(k,`<span style="display:flex;gap:8px">${G?`<button class="s" onclick="sv('${k}')">Save here</button>`:""}<button onclick="mnLoad('${k}')" ${slotMeta(k)&&!slotMeta(k).bad?"":"disabled"}>Load</button></span>`)).join("")}
+ <div class="menu">${saveNotice()}${G?mbtn("office","Resume career",esc(G.me.nm)+" · "+esc(OFF())+" · "+dt(),"mnClose()","")+mbtn("save","Save game","Slots A, 1, 2 and 3","mnGo('load')"):b?mbtn("office","Continue",esc(b[1].nm)+" · "+esc(b[1].off||"")+" · "+esc(b[1].when||""),"mnLoad('"+b[0]+"')",""):""}
+ ${(MN.wip?mbtn("quill","Resume character creation",esc(NG.nm||"Unnamed character")+" · step "+(MN.step+1)+" of 6","mnGo('new')","s"):"")+mbtn("flag","New career","Create a character and enter politics","mnNew()",G||b?"s":"")}${mbtn("laws","Load career","Slots, autosave and save files","mnGo('load')")}${mbtn("fire","Settings","Display, accessibility, notifications, shortcuts","mnGo('set')")}${G?mbtn("save","Save and quit","Saves your career and ends the session","mnExit()"):mbtn("clock","Exit","Close this session","mnExit()")}</div></div><div class="ver">Republic · political sandbox · plays offline in your browser</div></div>`}
+function byeH(){return`<div class="mn">${skySvg(2)}<div class="box" style="grid-template-columns:1fr;text-align:center;justify-items:center"><div><h1 style="font-size:clamp(30px,4vw,52px)">Until next time</h1><div class="tag-l">${MN.bye?"Your career has been saved. ":""}You can close this tab.</div><button class="big" onclick="mnGo('main')">Return to the menu</button></div></div></div>`}
+function loadH(){return`<div class="mn">${skySvg(4)}<button class="s back" onclick="mnGo('main')">← Back</button><div class="pane"><h2>Load career</h2>${saveNotice()}<p class="m">Saves live in this browser. Export a file to keep or move a career; imports keep your character’s look.</p>
+ ${["A","1","2","3"].map(k=>slotC(k,`<span style="display:flex;gap:8px">${G?`<button class="s" onclick="mnSave('${k}')">Save here</button>`:""}<button onclick="mnLoad('${k}')" ${slotMeta(k)&&!slotMeta(k).bad?"":"disabled"}>Load</button></span>`)).join("")}
  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">${G?`<button class="s" onclick="exportSave()">Export career to file</button>`:""}<button class="s" onclick="$('imp').click()">Import save file</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="impPick(this)"></div><small class="m" style="display:block;margin-top:10px">${esc(msg)}</small></div></div>`}
 const setRow=(t,sub,ctl)=>`<div class="setr"><div><b>${t}</b><small>${sub}</small></div><div class="ctl">${ctl}</div></div>`;
 const swc=(on,fn)=>`<button class="sw2${on?" on":""}" role="switch" aria-checked="${!!on}" onclick="${fn}"></button>`;
@@ -214,7 +304,7 @@ function setH(){return`<div class="mn">${skySvg(6)}<button class="s back" onclic
  ${setRow("Stop advancing time for","Multi-quarter advances always stop for votes, hearings and elections. Choose how much else interrupts you.",`<select aria-label="Interruptions" onchange="stSet('nt',this.value)"><option value="urgent"${ST.nt=="urgent"?" selected":""}>Only urgent matters</option><option value="all"${ST.nt=="all"?" selected":""}>Any new inbox item</option></select>`)}
  ${setRow("Audio","Republic has no sound yet, so there is nothing to adjust.",`<small>Not available</small>`)}
  <h3 style="margin:24px 0 4px">Keyboard shortcuts</h3>${SHORT.map(s=>`<div class="setr" style="padding:8px 0"><div><small style="color:var(--tx)">${s[1]}</small></div><div class="ctl" style="min-width:0">${s[0].split(" ").map(k=>/^(or|–)$/.test(k)?k:`<span class="kbd">${k}</span>`).join(" ")}</div></div>`).join("")}</div></div>`}
-function menuScreen(){const v=MN.v;return v=="ask"?askH():v=="newchoice"?newChoiceH():v=="new"?wzH():v=="load"?loadH():v=="set"?setH():v=="bye"?byeH():mainH()}
+function menuScreen(){const v=MN.v;return v==="overwrite"&&G?overwriteH():v=="ask"?askH():v=="newchoice"?newChoiceH():v=="new"?wzH():v=="load"?loadH():v=="set"?setH():v=="bye"?byeH():mainH()}
 // ---- keyboard shortcuts
 // Tab stays inside an open dialog; Shift+Tab from its first control wraps to its last.
 function dwTrap(e){const dr=hasDom()&&document.querySelector("aside.drawer");if(!dr||e.key!="Tab")return false;
@@ -222,7 +312,7 @@ function dwTrap(e){const dr=hasDom()&&document.querySelector("aside.drawer");if(
  const f=F[0],l=F[F.length-1],a=document.activeElement,out=!dr.contains(a);
  if(out||(e.shiftKey&&a===f)||(!e.shiftKey&&a===l)){e.preventDefault();(e.shiftKey&&!out?l:f).focus();return true}return false}
 function onKey(e){if(dwTrap(e))return;if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,tn=t&&t.tagName,typing=tn=="INPUT"&&!/^(range|checkbox|radio|button)$/.test(t.type)||tn=="TEXTAREA"||tn=="SELECT";
- if(e.key=="Escape"){if(MN.on){if(MN.v=="new")mnGo("main");else if(MN.v!="main")mnClose();else if(G)mnClose();return}if(G){if(PRO!=null||HLP||MNU)closeDw();else mnGo("main")}return}
+ if(e.key=="Escape"){if(MN.on){if(MN.v==="ask")askCancel();else if(MN.v==="overwrite")mnGo("load");else if(MN.v=="new")mnGo("main");else if(MN.v!="main")mnClose();else if(G)mnClose();return}if(G){if(PRO!=null||HLP||MNU)closeDw();else mnGo("main")}return}
  if(typing||MN.on||!G)return;const k=e.key,i="1234567890".indexOf(k);
  if(i>=0&&i<TABS.length){tab=TABS[i][0];PRO=null;render();return}
  if(k=="["||k=="]"){const j=Math.max(0,TABS.findIndex(x=>x[0]==tab)),n=(j+(k=="]"?1:-1)+TABS.length)%TABS.length;tab=TABS[n][0];PRO=null;render();return}
