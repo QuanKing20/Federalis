@@ -185,10 +185,18 @@ function nextBallotYr(k){if(!calOn())return null;const y0=NEXTY()+1;return calNe
 // v: 1 if the figure was read from a source, 0 if it is a typical value that has not been checked against the statute.
 // Fees stated as a share of the office's salary (1 percent of a $174,000 House salary is $1,740) are converted into dollars.
 const CAL_BA={
- TX:{seat:{sig:500,fee:.75,v:0},ss:{sig:1000,fee:1.25,v:0}},
+ TX:{seat:{sig:500,fee:.75,v:1},ss:{sig:500,fee:1.25,v:1},ush:{sig:500,fee:3.125,v:1},uss:{sig:5000,fee:5,v:1},gov:{sig:5000,fee:3.75,v:1}},
  NH:{seat:{sig:0,fee:.002,v:0},ss:{sig:0,fee:.01,v:0},ush:{sig:0,fee:.05,v:0},uss:{sig:0,fee:.1,v:0}},
  IA:{seat:{sig:50,fee:0,v:1},ss:{sig:100,fee:0,v:1},ush:{sig:1726,fee:0,v:1},uss:{sig:3500,fee:0,v:1},gov:{sig:3500,fee:0,v:1}},
- IL:{seat:{sig:500,fee:0,v:0}},
+ // Illinois U.S. House: 0.5 percent of the party's primary voters, 232 to 1,555 by district; 825 is the middle of the 34 figures for 2026
+ IL:{seat:{sig:500,fee:0,v:1},ss:{sig:1000,fee:0,v:1},ush:{sig:825,fee:0,v:1},uss:{sig:5000,fee:0,v:1},gov:{sig:5000,fee:0,v:1}},
+ TN:{seat:{sig:25,fee:0,v:1},ss:{sig:25,fee:0,v:1},ush:{sig:25,fee:0,v:1},uss:{sig:25,fee:0,v:1},gov:{sig:25,fee:0,v:1}},
+ SC:{seat:{sig:0,fee:.208,v:1},ss:{sig:0,fee:.416,v:1},ush:{sig:0,fee:3.48,v:1},uss:{sig:0,fee:10.44,v:1},gov:{sig:0,fee:4.24312,v:1}},
+ AL:{seat:{sig:0,fee:1.33318,v:1},ss:{sig:0,fee:1.33318,v:1},ush:{sig:0,fee:3.48,v:1},uss:{sig:0,fee:3.48,v:1},gov:{sig:0,fee:2.6956,v:1}},
+ // Arizona's rule is law (signatures only, a share of the voters who may sign); the number of such voters is not from an official page, so the counts stay estimates
+ AZ:{seat:{sig:500,fee:0,v:0},ss:{sig:500,fee:0,v:0},ush:{sig:1700,fee:0,v:0},uss:{sig:7500,fee:0,v:0},gov:{sig:7500,fee:0,v:0}},
+ // Arkansas parties set their own fees; these come from one news report, so they stay estimates
+ AR:{seat:{sig:0,fee:.7,feeR:3,v:0},ss:{sig:0,fee:1.5,feeR:7.5,v:0},ush:{sig:0,fee:1.75,feeR:30,v:0},uss:{sig:0,fee:5.2,feeR:40,v:0},gov:{sig:0,fee:5,feeR:40,v:0}},
  WA:{seat:{sig:0,fee:.725,v:1},ss:{sig:0,fee:.725,v:1},ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1},gov:{sig:0,fee:2.343,v:1}},
  NE:{seat:{sig:0,fee:.12,v:1},ss:{sig:0,fee:.12,v:1},ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1},gov:{sig:0,fee:1.05,v:1}},
  OK:{seat:{sig:0,fee:.5,v:1},ss:{sig:0,fee:.75,v:1},ush:{sig:0,fee:1,v:1},uss:{sig:0,fee:2,v:1},gov:{sig:0,fee:2,v:1}},
@@ -219,7 +227,7 @@ const CAL_BA={
  // second pass, same day
  IN:{seat:{sig:0,fee:0,v:1},ss:{sig:0,fee:0,v:1},ush:{sig:0,fee:0,v:1},uss:{sig:4500,fee:0,v:1},gov:{sig:4500,fee:0,v:1}},
  MD:{seat:{sig:0,fee:.05,v:1},ss:{sig:0,fee:.05,v:1},ush:{sig:0,fee:.1,v:1},uss:{sig:0,fee:.29,v:1},gov:{sig:0,fee:.29,v:1}},
- // feeR: Mississippi is the one checked state where the two parties set different fees
+ // feeR: Mississippi and Arkansas are the states here where the two parties set different fees
  MS:{seat:{sig:0,fee:.25,v:1},ss:{sig:0,fee:.25,v:1},ush:{sig:0,fee:.5,feeR:2.5,v:1},uss:{sig:0,fee:1,feeR:5,v:1},gov:{sig:0,fee:1,feeR:5,v:1}},
  NY:{seat:{sig:500,fee:0,v:1},ss:{sig:1000,fee:0,v:1},ush:{sig:1250,fee:0,v:1},uss:{sig:15000,fee:0,v:1},gov:{sig:15000,fee:0,v:1}},
  ND:{ush:{sig:300,fee:0,v:1},uss:{sig:300,fee:0,v:1},gov:{sig:300,fee:0,v:1}},
@@ -234,6 +242,6 @@ const balOf=(st,k)=>{const o=(CAL_BA[st]||{})[k||"seat"];if(o&&o.feeR&&G&&G.me&&
 const balMon=f=>"$"+Math.round(f*1000).toLocaleString("en-US");
 // signatures that qualify a candidate are kept apart from signatures on community petitions: only the first count toward the ballot
 function balNeed(k){return balOf(G.home,k).sig||0}
-function balText(k){const b=balOf(G.home,k),fee=b.fee?balMon(b.fee):"",sg=b.sig?b.sig+" valid petition signatures":"",fl=b.v?`a ${fee} filing fee`:`a filing fee of about ${fee}`;
+function balText(k){const b=balOf(G.home,k),fee=b.fee?balMon(b.fee):"",sg=b.sig?(b.v?"":"about ")+b.sig.toLocaleString("en-US")+" valid petition signatures":"",fl=b.v?`a ${fee} filing fee`:`a filing fee of about ${fee}`;
  return b.sig&&b.fee?`${sg} or ${fl}`:b.sig?sg:b.fee?fl:"no filing fee or petition"}
 function balOk(have,k){const b=balOf(G.home,k);return b.sig>0&&have>=b.sig||b.fee>0&&G.cr>=b.fee}

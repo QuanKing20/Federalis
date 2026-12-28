@@ -309,6 +309,7 @@ function qrStand(){const C=G.camp,me=G.me;if(!C||C.dead||typeof inRace!=="functi
 let QRL=null;
 function qrCamp(s0){try{const C=G.camp;if(!C||C.dead)return"";const L0=C.log||[],mark=QRL&&QRL.g===G&&QRL.c===C.id?L0.indexOf(QRL.e):-1;QRL={g:G,c:C.id,e:L0[0]};const raw=(mark>=0?L0.slice(0,mark):L0).filter(e=>e.q>=s0.q&&e.t).map(e=>String(e.t)).filter((t,i,a)=>a.indexOf(t)===i).reverse(),out=[],back={};
  for(const t of raw){const m=t.match(/^(.+?) \((.+?)\) endorses (.+), the sitting member$/);if(m){(back[m[3]]=back[m[3]]||[]).push(m[1]+(m[2]?" ("+m[2]+")":""));if(back[m[3]].length===1)out.push({b:m[3]});continue}out.push(t)}
+ const res=x=>typeof x==="string"&&/^you (win|lose) the .+ (nomination|primary|runoff)/.test(x)?0:1;out.sort((x,y)=>res(x)-res(y));// the nomination comes first: only five lines fit
  const L=out.map(x=>{if(typeof x==="string")return x.charAt(0).toUpperCase()+x.slice(1);const v=back[x.b],sh=v.slice(0,2).join(" and ");return v.length+" party leader"+(v.length>1?"s":"")+" back"+(v.length>1?"":"s")+" "+x.b+", the sitting member: "+sh+(v.length>2?" and "+(v.length-2)+" more":"")}).slice(0,5);
  return L.length?L.join(". ")+".":""}catch(e){return""}}
 // ---- Quarter report: what changed (old to new), the few events that mattered, one count for the desk. Built once when time advances, read-only afterwards.

@@ -263,7 +263,8 @@ let INCSUP=.9;
 let INCEND=.1;
 function endAff(C,m,c){const s=C.cs[c.id];return .9-1.4*Math.abs((m.ideo||0)-(c.ideo||0))+(C.seat===c?INCSUP:0)+.3*(c.int??.5)+.12*(c.hi||0)+.2*(s.nid||0)/100+.15*(s.gnd||0)/100+(c.P?cl((m.rel||0)/40,-.6,.8):(hn(m.id*7+c.id,3)-.5)*.5)-(c.sc?.6:0)}
 function endMarket(C){endLedger(C);if(C.depth!==1||C.ph!=="prim")return;
- for(const {m,t,v} of endorsers(C)){if(endBacking(C,m.id)!=null)continue;const L=(C.hop[m.p]||[]).filter(c=>c&&c.id!==m.id&&C.cs[c.id]);if(L.length<2)continue;
+ const field=new Set([...C.hop.D,...C.hop.R,C.ind].filter(Boolean).map(c=>c.id));
+ for(const {m,t,v} of endorsers(C)){if(endBacking(C,m.id)!=null||field.has(m.id))continue;/* someone running in this race backs nobody else in it */const L=(C.hop[m.p]||[]).filter(c=>c&&c.id!==m.id&&C.cs[c.id]);if(L.length<2)continue;
   const scores=L.map(c=>[c,endAff(C,m,c)]).sort((a,b)=>b[1]-a[1]||a[0].id-b[0].id),best=scores[0][0];
   if(scores[0][1]<.2||hn(m.id*3+7,C.id*29+G.n.q)>.5)continue;
   // A leader backs a challenger to a sitting member only with a reason: someone who owes the challenger (relationship 8 or more, the same line as "would back you"). Leaders backing the incumbent are logged like any other endorsement.

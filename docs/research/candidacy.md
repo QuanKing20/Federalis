@@ -54,4 +54,4 @@ Governor: 30, except 31 in OK; 25 in AZ, IL, KS, LA, MN, MT, NV; 21 in SD; 18 in
 
 Conflicts: Wikipedia's table differs for the Hawaii, Louisiana, Idaho, Massachusetts and West Virginia legislatures. The constitution, statute or official guide was followed each time.
 
-Simplifications: the age is checked when the player files, although some states count it on election day or when the term begins. Residency is always met, because the player has lived in the home state for life and in the district. A person already in the seat keeps it, so an older career is never put out of office by the correction.
+Simplifications: the age is checked when the player files, although some states count it on election day or when the term begins. Residency is always met, because the player has lived in the home state for life and in the district (state by state: [residency.md](residency.md)). A person already in the seat keeps it, so an older career is never put out of office by the correction.

@@ -59,14 +59,14 @@ test("every state marked checked is documented with a source, and the note lists
   for (const s of checked) assert.ok(doc.includes(names[s]) || early.includes(names[s]), `${names[s]} has a source note`);
   assert.ok(checked.length >= 24, "at least 24 states carry a checked figure: " + checked.length);
   const unchecked = doc.slice(doc.indexOf("## Not checked"), doc.indexOf("## Simplifications"));
-  for (const s of ["Alabama", "Arizona", "Kentucky", "Tennessee"]) assert.ok(unchecked.includes(s), s + " is listed as unchecked");
+  for (const s of ["Alabama", "Arizona", "Arkansas"]) assert.ok(unchecked.includes(s), s + " is listed as unchecked");
 });
 test("an unchecked office says it is an estimate; a checked one does not", () => {
   run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 7, nm: "Bal", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
   const t = (st, k) => run(`(()=>{G.home="${st}";return balText("${k}")})()`);
-  assert.match(t("AZ", "gov"), /filing fee of about \$/); assert.doesNotMatch(t("AZ", "gov"), /\(estimate\)|checked/);
+  assert.match(t("AZ", "gov"), /^about 7,500 valid petition signatures$/); assert.match(t("AR", "gov"), /filing fee of about \$/); assert.doesNotMatch(t("AZ", "gov"), /\(estimate\)|checked/);
   assert.doesNotMatch(t("MO", "uss"), /estimate/);
-  assert.match(t("MO", "uss"), /\$500 filing fee/); assert.match(t("MN", "ush"), /1000 valid petition signatures or a \$300 filing fee/);
+  assert.match(t("MO", "uss"), /\$500 filing fee/); assert.match(t("MN", "ush"), /1,000 valid petition signatures or a \$300 filing fee/);
   assert.doesNotMatch(t("AZ", "gov"), /typical figure/);
 });
 test("a first-time candidate can still collect the signatures any state asks for within two quarters", () => {
@@ -128,7 +128,7 @@ test("the plan names an exact filing day only where the date is sourced, and the
 });
 
 test("figures with no opened source stay estimates", () => {
-  for (const [st, k] of [["CA", "gov"], ["GA", "gov"], ["AK", "uss"], ["TX", "seat"], ["TX", "ss"], ["NH", "uss"], ["ID", "ush"], ["DE", "gov"]]) assert.equal(get(st, k).v, 0, st + " " + k + " is an estimate");
+  for (const [st, k] of [["CA", "gov"], ["GA", "gov"], ["AK", "uss"], ["AR", "gov"], ["AZ", "seat"], ["NH", "uss"], ["ID", "ush"], ["DE", "gov"]]) assert.equal(get(st, k).v, 0, st + " " + k + " is an estimate");
   for (const [st, k] of [["FL", "gov"], ["NC", "uss"], ["WV", "ush"]]) assert.equal(get(st, k).v, 1, st + " " + k + " was read from the statute");
 });
 

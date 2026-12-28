@@ -58,3 +58,38 @@ test("Georgia, and Mississippi for governor, need a majority in November", () =>
 test("Mississippi charges each party's own fee", () => {
   start("MS"); assert.equal(run('balText("gov")'), "a $1,000 filing fee"); start("MS", { pt: "R" }); assert.equal(run('balText("gov")'), "a $5,000 filing fee"); assert.equal(run('balText("ush")'), "a $2,500 filing fee");
 });
+
+test("fees and signatures read on 2026-12-28: Alabama, Illinois, South Carolina, Tennessee, Texas; Arizona and Arkansas stay marked as estimates", () => {
+  const want = { AL: [[0, 1333.18], [0, 1333.18], [0, 3480], [0, 3480], [0, 2695.6]], IL: [[500, 0], [1000, 0], [825, 0], [5000, 0], [5000, 0]], SC: [[0, 208], [0, 416], [0, 3480], [0, 10440], [0, 4243.12]],
+    TN: [[25, 0], [25, 0], [25, 0], [25, 0], [25, 0]], TX: [[500, 750], [500, 1250], [500, 3125], [5000, 5000], [5000, 3750]] };
+  for (const [st, L] of Object.entries(want)) { start(st);
+    ["seat", "ss", "ush", "uss", "gov"].forEach((k, i) => { const b = JSON.parse(run(`JSON.stringify(balOf("${st}","${k}"))`)); assert.deepEqual([b.sig, Math.round(b.fee * 1e5) / 100, b.v], [...L[i], 1], st + " " + k); }); }
+  start("AZ"); for (const k of ["seat", "ss", "ush", "uss", "gov"]) { const b = JSON.parse(run(`JSON.stringify(balOf("AZ","${k}"))`)); assert.equal(b.v, 0); assert.equal(b.fee, 0, "A.R.S. 16-322: signatures, no fee"); }
+  assert.equal(run('balText("gov")'), "about 7,500 valid petition signatures");
+  start("AR"); assert.equal(run('balText("gov")'), "a filing fee of about $5,000"); start("AR", { pt: "R" }); assert.equal(run('balText("gov")'), "a filing fee of about $40,000");
+});
+
+// A Mississippi primary for governor with three candidates; the player's strength is set so that the first ballot is known.
+const runoff = (sd, b) => { start("MS", { pt: "R", sd, nm: "Pat Vale", age: 44 }); run(`G.cash=900;G.me.nid=80;cdFile("gov");var rs=cs(G.camp,G.me);rs.nid=80;rs.end=${b};rs.gnd=60;rs.mo=${b};G.mm=[];tick(1);QRL=null`); return JSON.parse(run("JSON.stringify(G.camp.prim.R)")); };
+const seen = () => run("JSON.stringify([G.mm,G.inbox.map(i=>[i.t,i.body]),G.camp.log,qrCamp({q:0})])");
+
+test("a runoff is told as a runoff, to the leader and to the second candidate", () => {
+  let lead = 0, second = 0;
+  for (let sd = 1; sd <= 25; sd++) for (const b of [2, 3, 4]) {
+    const pr = runoff(sd, b), id = run("G.me.id"); if (pr.rounds.length < 2) continue;
+    const at = pr.rounds[0].res.findIndex(x => x.id === id); if (at > 1) continue;
+    assert.ok(pr.rounds[0].res[0].sh < 50, "a majority needs no runoff"); assert.equal(pr.rounds[1].res.length, 2);
+    const t = seen(), won = pr.win === id; at ? second++ : lead++;
+    assert.match(t, /Nobody won a majority on the first ballot/); assert.match(t, /Mississippi law sent the top two to a runoff/);
+    assert.match(t, at ? /You came second on the first ballot/ : /You led the first ballot/); assert.match(t, won ? /You won the Republican runoff/ : /Lost the runoff/);
+    run("QRL=null"); assert.match(run("qrCamp({q:0})"), won ? /^You win the Republican nomination in a runoff/ : /^You lose the Republican runoff/, "the quarter report leads with it");
+  }
+  assert.ok(lead >= 3 && second >= 1, `both seats were tried: leader ${lead}, second ${second}`);
+});
+
+test("someone running in the race does not endorse a rival in it", () => {
+  let n = 0;
+  for (let sd = 1; sd <= 25; sd++) { start("MS", { pt: "R", sd, nm: "Pat Vale", age: 44 }); run('G.cash=900;cdFile("gov");tick(1)');
+    const [en, ids] = JSON.parse(run("JSON.stringify([Object.keys(G.camp.en||{}),[...G.camp.hop.D,...G.camp.hop.R].map(c=>String(c.id))])")); n += en.length; for (const e of en) assert.ok(!ids.includes(e), "seed " + sd); }
+  assert.ok(n > 20, "endorsements were made: " + n);
+});
