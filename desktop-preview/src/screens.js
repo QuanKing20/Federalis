@@ -327,7 +327,7 @@ function officeSituation(){
  if(G.off>=0){const mine=G.bills.filter(b=>b.sp.id==0&&!b.req),ch=pch(),nxt2=calendar().find(e=>e.k=="elect"),ten=G.yrs>=1?`${Math.floor(G.yrs)} year${Math.floor(G.yrs)==1?"":"s"} in office`:"In your first year in office";
   return`${ten}${nxt2?`; the next general election is ${nxt2.lab}`:""}. ${mine.length?`${mine.length} of your bill${mine.length==1?" is":"s are"} moving through the ${CHN[ch]||"legislature"}.`: "No bill of yours is moving yet."}`}
  if(G.me&&G.me.cit)return`You hold no office. ${nxt?`The next election is ${nxt.lab}.`:"Build a base and watch for the next opening."}`;
- return`You hold no office. ${nxt?`The next election is ${nxt.lab}.`:"Watch the calendar for the next opening."}`}
+ const L=G.me&&G.me.loss;return`${L?(L.prim?`You lost the ${L.of} primary; ${L.w} won the nomination.`:`You lost the ${L.of} race to ${L.w}${L.ws==null?"":`, ${f1(L.ws)}% to ${f1(L.sh)}%`}.`)+" ":""}You hold no office. ${nxt?`The next election is ${nxt.lab}.`:"Watch the calendar for the next opening."}`}
 function officeHeaderH(former=false){
  const me=G.me,fed=G.off===2,party=me.aff==="I"?`Independent, caucusing with the ${me.p==="D"?"Democrats":"Republicans"}`:me.p==="D"?"Democrat":"Republican",art=officeSceneH(G.off,"",((G.home||"OH").charCodeAt(0)+G.off+3));
  return`<section class="office-head${art?" has-art":""}${former?" office-head-comeback":""}" data-office="${G.off}" aria-label="Your office">${art}

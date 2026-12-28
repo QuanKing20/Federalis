@@ -79,12 +79,12 @@ const Opening = (() => {
   // Retain the original controls and bindings, including the alternate procedural editor.
   function step(){
     const i=MN.step, index=`<div class="op-index">Career &nbsp; / &nbsp; ${num(i+1)} &nbsp; ${labels()[i]}</div>`;
-    const titles=["Choose a portrait","Sign your name","Set your politics","Life before politics","Choose your starting point","On the record"];
+    const titles=["Choose a portrait","Sign your name","Set your politics","Life before politics","Choose your starting point","Review your candidacy"];
     const subtitles=["Select a face to see your candidate. You can change it before you begin.",
       "This is the name voters will see on the ballot.", "Choose a party and a starting outlook. Fine-tune individual issues below.",
       "Your profession introduces allies and a policy specialty. Choose up to three promises below.",
       "Enter office now or earn your first seat. Then pick a state and district.",
-      "Check your record. Select any step to revise it."];
+      "Check the file below. Select any step above to change it."];
     if(pfOn()&&i===0){
       const n=Math.max(1,Math.ceil(pfList().length/PF_PAGE));
       const pages=repeat(n,j=>`<option value="${j}" ${j===(NG.pgp||0)?"selected":""}>${j+1}</option>`);
@@ -136,7 +136,7 @@ const Opening = (() => {
         find(".dossier h3").remove();
         find(".lede").textContent="Career edition   /   "+sn(NG.st)+"   /   First quarter";
       }
-      if(mode==="C")find("h2").textContent="The first quarter";
+      if(mode==="C")find("h2").textContent="Review your candidacy";
       find("#ng-sd").setAttribute("aria-label","World seed (optional)");
       const lead=document.createElement("div");lead.className="op-brief";
       lead.textContent=NG.start==="office"?"Quarter one · Meet your colleagues and decide which issue to bring to the floor.":NG.start==="organizer"?"Quarter one · Turn your volunteer base into a coalition for your first race.":"Quarter one · Build name recognition and raise money before seeking office.";

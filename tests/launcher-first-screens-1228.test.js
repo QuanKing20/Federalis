@@ -479,6 +479,31 @@ test("launcher: after a real defeat the desk says who won, by how much and what 
     assert.ok(!/the game starts your term/i.test(JSON.stringify(r)));
   });
 });
+test("launcher: the review step is a titled file (beliefs table, platform chips, first office with the state) and its seat promise matches the district the game deals", async () => {
+  await withGame(1440, 900, async p => {
+    const r = await p.evaluate(() => { MN.on = 1; MN.v = "new"; MN.step = 5; NG.nm = "Marcus Hale"; NG.st = "OH"; NG.pa = "D"; NG.pri = ["edu", "hlt"]; NG.start = "office"; NG.se = "up"; render(); return { h: document.querySelector("#stp h2").textContent, dt: [...document.querySelectorAll("#stp .wz-tbl dt")].map(x => x.textContent), dd: document.querySelector("#stp .wz-tbl dd").textContent, chips: document.querySelectorAll("#stp .wz-chips .plat-chip").length, map: !!document.querySelector("#stp .wz-map svg path"), txt: document.querySelector("#stp .wz-office").innerText }; });
+    assert.match(r.h, /^Review your candidacy$/); assert.ok(r.dt.length >= 5 && r.dt.every(x => /^[A-Z]/.test(x)), "capital labels " + r.dt); assert.match(r.dd, /^[A-Z]/); assert.equal(r.chips, 2); assert.ok(r.map, "the state is drawn");
+    assert.match(r.txt, /uphill seat, leaning about 10 points against your party/);
+    // the wording is true: the game deals the district it promises
+    const lean = await p.evaluate(() => { const o = {}; for (const se of ["safe", "comp", "up"]) { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 4, ix: -40, se, nm: "A B", age: 40, bg: "teacher", pri: [], start: "office" }); o[se] = G.me.dl; } return o; });
+    assert.ok(lean.safe > 15 && lean.safe < 26, "safe about +20: " + lean.safe); assert.ok(Math.abs(lean.comp) < 3, "competitive close to even: " + lean.comp); assert.ok(lean.up < -7 && lean.up > -13, "uphill about -10: " + lean.up);
+  });
+});
+test("launcher: a lost primary is announced in the quarter it happens, and November only says who won; the Office hero names the winner after a defeat", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const r = await p.evaluate(() => {
+      render = (o => o)(render); G.bills = []; G.me.acc = G.me.acc || []; G.cash = 900; G.run = "ush"; G.camp = null; ensureCamp();
+      const C = G.camp, pp = G.me.p, rv = freshFor("USH", C.dl, pp); regCand(C, rv); C.hop[pp] = [G.me, rv]; cs(C, rv).nid = 99; cs(C, rv).gnd = 90; cs(C, rv).end = 3; cs(C, G.me).nid = 5; cs(C, G.me).gnd = 2; C.ph = "prim"; G.mm = []; primResolve(C);
+      const m = (G.mm || []).find(x => /^primlose/.test(x.k));
+      const out = { m: m ? m.kicker + "|" + m.lines.map(l => l.join(" ")).join(" ") : null, outk: G.camp && G.camp.out, win: rv.nm };
+      G.me.loss = { yr: 2028, ok: "seat", w: "Opal Keane", wp: "R", prim: false, ws: 56.2, sh: 43.8, of: "state legislative" }; G.off = -1; QREP = null; G.mm = []; tab = "Office"; render();
+      out.hero = (document.querySelector(".office-head-line") || document.querySelector(".dk-hero") || {}).innerText || ""; return out;
+    });
+    assert.ok(r.m, "the primary loss has its own card at the primary: " + JSON.stringify(r)); assert.match(r.m, /^Lost the primary\|/); assert.ok(r.m.includes(r.win), "names the winner of the nomination");
+    assert.match(r.hero, /You lost the state legislative race to Opal Keane, 56\.2% to 43\.8%/, r.hero);
+  });
+});
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
