@@ -115,6 +115,8 @@ function buildContest(k,yr,o={}){const me=G.me,h=h0(),C={id:G.cid=(G.cid||0)+1,k
   // An open seat draws a field: a first-time candidate is not simply handed the party's nomination because the seat is
   // vacant. One credible rival joins the player's own primary (and only that: a sitting incumbent is not given a primary
   // opponent just to make the race look busy).
+  // A Senate nomination is not handed to a first-time statewide candidate either: the party that does not hold the seat draws a credible rival in its primary, as governor races already do.
+  if(!o.npc&&k=="uss"&&p===me.p&&L.includes(me)&&L.length<2){const rv=freshFor(C.ch,C.dl,p);rv.q=.35+rnd()*.4;L.push(rv)}
   if(!o.npc&&k=="seat"&&!runs&&p===me.p&&L.includes(me)&&L.length<2){const rv=freshFor(C.ch,C.dl,p);rv.q=.35+rnd()*.4;L.push(rv)}
   L.forEach(x=>regCand(C,x))}
  if(!o.npc&&me.aff=="I"){C.ind=me;C.indN="Independent";regCand(C,me)}
