@@ -65,6 +65,8 @@ test("Report screens: painted page, short title strip, and Courts shows every ju
       return { want: L.map(m => m.nm + "|" + { lib: "Liberal", mid: "Centrist", con: "Conservative" }[phBand(m.ph)]).sort(), got: cards.map(e => e.querySelector("h4").innerText.replace(/^(Chief )?Justice /, "") + "|" + e.closest(".jb-cards").previousElementSibling.querySelector("span").textContent).sort(), w: cards.map(e => { const i = e.querySelector(".pf img, .pf .pt"); return i ? Math.round(i.getBoundingClientRect().width) : 0; }) }; });
     assert.ok(f.want.length >= 5, "a full bench: " + f.want.length); assert.deepEqual(f.got, f.want, "every judge once, under their own heading");
     assert.ok(f.w.every(w => w >= 56 && w <= 80), "every judge has a painted face of 56 to 80 px: " + f.w);
+    const over = await p.evaluate(() => [...document.querySelectorAll(".judicial-bench .jus")].filter(j => j.querySelector(".pf").getBoundingClientRect().right > j.querySelector("h4").getBoundingClientRect().left).length);
+    assert.equal(over, 0, "a portrait never covers the judge's name");
   } finally { await browser.close(); }
 });
 test("Executive: the governor has a large portrait, zero counters fold to one line, all departments sit above the fold", async () => {
@@ -72,7 +74,7 @@ test("Executive: the governor has a large portrait, zero counters fold to one li
   try {
     const p = await open(browser);
     await p.evaluate(() => { tab = "Executive"; render(); }); await p.waitForTimeout(500);
-    const r = await p.evaluate(() => { const f = document.querySelector(".xhero .xhero-face"), q = document.querySelector(".cir-exec-record"), ag = [...document.querySelectorAll(".cp-exec .cp-ag")]; return { fw: f && f.getBoundingClientRect().width, quiet: q && q.classList.contains("cir-exec-quiet"), qh: q && q.getBoundingClientRect().height, n: ag.length, bottom: Math.max(...ag.map(e => e.getBoundingClientRect().bottom)) }; });
+    const r = await p.evaluate(() => { const f = document.querySelector(".xhero .xhero-face"), q = document.querySelector(".cir-exec-record"), ag = [...document.querySelectorAll(".graphics-cabinet table.xg-tbl tbody tr")]; return { fw: f && f.getBoundingClientRect().width, quiet: q && q.classList.contains("cir-exec-quiet"), qh: q && q.getBoundingClientRect().height, n: ag.length, bottom: Math.max(...ag.map(e => e.getBoundingClientRect().bottom)) }; });
     assert.ok(r.fw >= 140, "governor portrait is large: " + r.fw);
     assert.ok(r.quiet && r.qh <= 50, "all-zero record is one line: " + r.qh);
     assert.equal(r.n, 7);

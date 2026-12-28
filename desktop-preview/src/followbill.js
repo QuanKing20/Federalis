@@ -26,7 +26,7 @@ function fbLead(b,L){if(b.lda&&b.ch!=b.org){const A=fbAnswer(b);if(A&&A.k=="no")
  const sc=b.sc||{},ym=sc.ym||0,pct=Math.round(ym*100);
  return(b.idle?"nobody has pressed for it lately, so it sits behind the leader’s own priorities.":ym<.05?`nobody in the leader’s caucus backs it yet${b.sp.p!=G.ld[b.ch].maj?", and you are in the minority party":""}.`:`${pct} percent of the leader’s caucus back it, which is not yet enough for the leader to risk floor time.`)}
 function fbLine(b){const o=b.ch,C=cmte(o,b.cm),chair=C&&who(C.chair),car=b.carry&&who(b.carry),first=CHN[b.org],second=CHN[b.ch],votes=fbVotes(b),
- came=`“${b.t}” passed the ${first}${votes?", "+votes:""}.`,carry=car?`${fbNm(car,o)} (${car.p}) is carrying it.`:"Nobody in the other chamber has taken it up yet.";
+ came=`“${b.t}” passed the ${first}${votes?", "+votes:""}.`,carry=car?`${fbNm(car,o)} (${car.p}) is carrying it.${car.P||b.st!="committee"?"":[chDealSay(car),chShared(car)].filter(Boolean).map(t=>" "+t).join("")}`:"Nobody in the other chamber has taken it up yet.";
  if(b.st=="committee"){const ok=chair&&!chair.P&&chairOK(chair,b,0);
   return{short:`in the ${second} ${C?C.nm+" ":""}committee${chair&&!chair.P?`, Chair ${chair.nm} (${chair.p}) ${ok?"willing":"not yet willing"}`:""}`,stage:"the "+second+" committee",head:`Your bill is in the ${second} committee`,mid:chair&&!chair.P&&!ok?chair.id:null,
    body:`${came} It now sits in the ${second}${C?" "+C.nm+" Committee":""}. ${carry}${chair?` Chair ${chair.nm} (${chair.p}) ${chair.P?"is you":ok?"is willing to move it":"is not willing to hear it yet"}.`:""}`,

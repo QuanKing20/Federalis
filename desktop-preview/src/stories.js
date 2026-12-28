@@ -2,7 +2,7 @@
 // Story templates for the engine in story.js. Every template reads real simulation numbers to spawn, every option changes the real
 // simulation (jobs, reserves, agencies, laws, relationships), and the cast are persistent entities that remember what the player did.
 const sxDraft=txt=>{TTL="";DFID=0;TXT=txt;ICH=introOpts()[0]||"";DR=null;tab="Draft";return`The drafting desk is open with “${txt}”. Nothing changes until a bill passes.`},
- sxJobs=(st,i,d)=>{const s=G.S[st],z=s.ec.ind[i],emp=Math.max(1000,s.pop*1e6*s.ls*(1-s.u/100)*z.sh),f=Math.max(.05,1+d/emp);z.f=cl(z.f*rPower(f,1/.35),30,200)},
+ sxJobs=(st,i,d)=>{if(CXW)CXW.push({jobs:d,st});const s=G.S[st],z=s.ec.ind[i],emp=Math.max(1000,s.pop*1e6*s.ls*(1-s.u/100)*z.sh),f=Math.max(.05,1+d/emp);z.f=cl(z.f*rPower(f,1/.35),30,200)},
  sxPay=(st,M)=>{const s=G.S[st];s.res-=M/s.pop},sxRes=st=>G.S[st].res*G.S[st].pop,
  sxAct=s=>s.act.filter(a=>a.r&&a.id!=="ign").length;
 // the main reason an industry in a state is struggling, from the same numbers the economy uses
@@ -356,7 +356,7 @@ STY.con={gap:3,title:s=>{const a=s.cast.a,d=a&&AGD.find(x=>x[0]==a.id),nm=sxWho(
   if(oid=="staff"){G.bud=(G.bud||0)-10;return ok(.62-a.bk/220,"your staff chased it")?"Your caseworker found a missing form and walked it through.":"Your caseworker could not move it; the delay is systemic."}
   if(oid=="hear"){if(!sxSlot())return false;a.ov=(a.ov||0)+2;a.hx=(a.hx||0)+2;if(h)remember(h,"slight",-2,"you used a hearing over a single case",0);pub("service",.2,"You pressed an agency on caseloads");return ok(.6-a.bk/250,"after the hearing")?"The agency’s head promised answers and the file moved that week.":"The head blamed staffing; the file did not move."}
   if(oid=="order"){a.hx=(a.hx||0)+3;d.res=1;d.how="by your order";remember(c,"help",7,"you ordered their case expedited",0);if(rnd()<.35){sxCover(s,"Executive’s office bumped one constituent ahead of the line",`${jr.nm} reports that ${c.nm} was moved to the front of the queue after contacting the chief executive.`,"Advocates ask why others waiting months got no such help.","");pub("integrity",-.6,"You jumped one constituent ahead of the line");remember(jr,"note",-1,"",0)}return`${AGT[d.l][d.aid]} processed the file within days.`}
-  if(oid=="press"){const real=hidden(a.perf<52||a.bk>14);remember(jr,"help",2,"brought them a case",0);if(real){a.hx=(a.hx||0)+3;if(h)remember(h,"slight",-3,"you took a case to the press first",0);ok(.8,"after press attention");sxCover(s,`${c.nm} vs. ${AGT[d.l][d.aid]}`,`${jr.nm} documents long waits at ${AGT[d.l][d.aid]}.`,"","");return"The story ran; the agency suddenly found the file."}
+  if(oid=="press"){const real=hidden(a.perf<52||a.bk>14);remember(jr,"help",2,"brought them a case",0);if(real){a.hx=(a.hx||0)+3;if(h)remember(h,"slight",-3,"you took a case to the press first",0);const got=ok(.8,"after press attention");sxCover(s,`${c.nm} vs. ${AGT[d.l][d.aid]}`,`${jr.nm} documents long waits at ${AGT[d.l][d.aid]}.`,"","");return got?"The story ran; the agency suddenly found the file.":"The story ran. The agency said it is looking into it, and the file has not moved."}
    remember(jr,"note",-1,"the case was already moving",0);pub("integrity",-.5,"You went to the press before asking the agency");d.res=1;d.how="a decision letter had already gone out";remember(c,"note",2,"",0);return"The reporter found a decision letter had already been mailed. You look hasty."}
   return""},auto:s=>"The case sat in the queue."};
 
@@ -438,23 +438,27 @@ function ooTick(){const me=G.me;if(!me||!me.oo)return;const o=me.oo;o.org*=.94;o
  if(G.off>=0){o.adv=null;o.brd=null}}
 // ---- starting from nothing (UI completion pass): the player begins as a private citizen with no office, no budget and little name recognition.
 // The seat in the player's own district belongs to an incumbent; standing is earned through the same out-of-office work as a comeback (oo*), then a real candidacy.
-function citizenStart(k){const me=G.me,h=G.S[G.home],i=G.leg.indexOf(me),pp=me.dst;if(i<0)return;
+// `pri`: the promises chosen at creation. G.plat is filled only after this runs, so reading it here always gave the labor federation, whatever the player had promised.
+// What a citizen or organizer begins with; character creation quotes the same table (prStartMoney in prologue.js). Cash is in the game's campaign units, not dollars.
+const CITSTART={organizer:{cash:4,nid:13},citizen:{cash:1,nid:5}};
+function citizenStart(k,pri){const me=G.me,h=G.S[G.home],i=G.leg.indexOf(me),pp=me.dst;if(i<0)return;
  const inc=Object.assign(mem(h,G.pid++,null,{...pp}),{yrs:2+Math.floor(rnd()*7)});G.leg[i]=retainSeatClass(inc,me,"SH");delete me.calClass;
- G.off=-1;G.run="none";G.intro=0;G.bud=0;G.stf=0;G.cap=slotMax();IX=null;organize("SH");me.cit=k=="organizer"?2:1;me.hi=0;me.nid=k=="organizer"?13:5;me.fav=0;me.lost=0;
- const o=oo(),dk=DK.find(x=>x.k==(pp&&pp.ar))||DK[1],pk=(G.plat||[]).map(x=>OOG[x]).filter(Boolean)[0]||"lab";
+ G.off=-1;G.run="none";G.intro=0;G.bud=0;G.stf=0;G.cap=slotMax();IX=null;organize("SH");me.cit=k=="organizer"?2:1;me.hi=0;me.nid=(CITSTART[k]||CITSTART.citizen).nid;me.fav=0;me.lost=0;
+ const o=oo(),dk=DK.find(x=>x.k==(pp&&pp.ar))||DK[1],pk=(pri||G.plat||[]).map(x=>OOG[x]).filter(Boolean)[0]||"lab";
  if(k=="organizer"){o.org=9;o.adv={g:pk,n:0};G.grp[pk].rel=cl(G.grp[pk].rel+14,-100,100)}
- G.cash=k=="organizer"?4:1}
-// The three choices that fit the player's situation now, each with the fact that makes it fit. Everything else stays in the case file. What was done in the last year ranks lower, because the
-// same work repeated brings less (ooRec). Pure: no random draw, ties by id.
-function ooFit(s,opts,st){const me=G.me,o=oo(),nid=Math.round(me.nid!=null?me.nid:fame()),yr=NEXTY(),elec=yr===Y0(),pol=o.org<3?"almost nothing":o.org<9?"small":"solid",r=nemOf(),c=me.crew,
+ G.cash=(CITSTART[k]||CITSTART.citizen).cash}
+// Why each open choice suits the player's situation now: {id,k,sc,w}, best first, w the fact that makes it fit. What was done in the last year ranks lower, because the same work repeated brings
+// less (ooRec). Pure: no random draw, ties by id.
+function ooWhy(s,opts,st){const me=G.me,o=oo(),nid=Math.round(me.nid!=null?me.nid:fame()),yr=NEXTY(),elec=yr===Y0(),pol=o.org<3?"almost nothing":o.org<9?"small":"solid",r=nemOf(),c=me.crew,
   S={door:[o.org<9?2.6:1.2,`Your volunteer organization is ${pol}, and it starts with neighbors.`],meet:[nid<25?2.2:1.1,`About ${nid}% of voters know your name; a room of neighbors is where that starts.`],fund:[G.cash<8?2.1:.9,`You have ${mny(G.cash)} to your name for a race.`],
    party:[st.al<4?2.3:1,`${st.al?`Only ${nn(st.al,"party colleague")} back${st.al==1?"s":""} you`:"No party colleague backs you yet"}, and they are the ones who endorse.`],
    chair:[2.5,"The county committee would hear you: you have the volunteers or the colleagues for it."],camp:[elec?2.7:1.1,elec?`It is an election year, and colleagues in hard races remember who came.`:`The next election is in ${yr}; colleagues in hard seats have already started.`],
    adv:[nid<45?2.2:1.4,"A group already works on your issue, and its members would hear your name for two years."],proj:[2,"Nothing in the district carries your name yet."],brd:[2.4,`Governor ${G.gov?G.gov.nm:""} is from your party and knows your record.`],
    paper:[nid<45?2.1:1,`About ${nid}% of voters know your name, and a column reaches the rest.`],crew:[c&&(c.ld||[]).some(l=>l.fat>1.5)?2.6:1,c&&(c.ld||[]).some(l=>l.fat>1.5)?"One of your crew leaders is worn out.":"Your crew leaders have not heard from you lately."]};
  const last=id=>{const a=(s.act||[]).filter(a=>a.id===id).slice(-1)[0];return a?G.n.q-a.q:99},kind=id=>/^rc\d+$/.test(id)?"rc":/^rv_/.test(id)?"rv":id;
- const L=opts.filter(x=>!x.lock&&x.id!=="ign").map(x=>{const k=kind(x.id),v=k==="rc"?[2.5,"They offered, and it frees your own evenings."]:k==="rv"?[rvOnBallot()?2.6:1.3,rvOnBallot()?`${r?r.m.nm:"The person who beat you"} is on the ballot in ${yr}.`:`${r?r.m.nm:"The person who beat you"} still remembers the race.`]:S[k],d=last(x.id);return v&&{id:x.id,k,sc:v[0]-(d<2?1.6:d<4?.8:0),w:v[1]}}).filter(Boolean).sort((a,b)=>b.sc-a.sc||(a.id<b.id?-1:1));
- const out=[];for(const x of L){if(out.length>=3)break;if(out.some(y=>y.k===x.k))continue;out.push(x)}return out}
+ return opts.filter(x=>!x.lock&&x.id!=="ign").map(x=>{const k=kind(x.id),v=k==="rc"?[2.5,"They offered, and it frees your own evenings."]:k==="rv"?[rvOnBallot()?2.6:1.3,rvOnBallot()?`${r?r.m.nm:"The person who beat you"} is on the ballot in ${yr}.`:`${r?r.m.nm:"The person who beat you"} still remembers the race.`]:S[k],d=last(x.id);return v&&{id:x.id,k,sc:v[0]-(d<2?1.6:d<4?.8:0),w:v[1]}}).filter(Boolean).sort((a,b)=>b.sc-a.sc||(a.id<b.id?-1:1))}
+// The three that fit best, one of a kind. Everything else stays in the case file.
+const ooTop=L=>{const out=[];for(const x of L){if(out.length>=3)break;if(out.some(y=>y.k===x.k))continue;out.push(x)}return out};
 STY.out={gap:2,once:0,title:s=>"Out of office: what now?",
  scan(){if(G.off>=0||sxOpen().some(x=>x.k=="out"))return[];return[{key:"out",sc:G.home,w:3,cool:2,go:()=>STY.out.mk()}]},
  mk(){const ex=sxOpen().find(x=>x.k=="out");if(ex)return null;oo().eps=(oo().eps||0)+1;const lost=G.me.lost||0,cit=G.me.cit&&!G.me.held,j=G.sx.jr.find(x=>x.beat=="government")||G.sx.jr[0];
@@ -475,7 +479,7 @@ STY.out={gap:2,once:0,title:s=>"Out of office: what now?",
   opts.push({id:"brd",l:o.brd?"You already hold a board seat":"Ask the governor for a board appointment (1 slot)",lock:sxLock(!o.brd&&okb&&!(o.tried&&G.n.q-(o.tried.brd||-9)<4),o.brd?"you already hold a seat":(o.tried&&G.n.q-(o.tried.brd||-9)<4)?"the governor’s staff gave you an answer this year; ask again next year":"the governor must be of your party and you need some record or years of service")});
   opts.push({id:"paper",l:"Write for the local paper (1 slot)"});rvOpts(opts);opts.push({id:"ign",l:"Take the quarter off"});
   {const GR={door:"Your base",meet:"Your base",fund:"Your base",crew:"Your crew",party:"Your party",chair:"Your party",camp:"Your party",adv:"In the community",proj:"In the community",paper:"In the community",brd:"In the community",ign:"Rest"};opts.forEach(o=>{o.g=o.g||(/^rc\d+$/.test(o.id)?"Your crew":GR[o.id]||"Other")})}
-  const fit=ooFit(s,opts,st),top=fit.map(x=>x.id);for(const x of fit){const o=opts.find(o=>o.id===x.id);o.g="What fits now";o.w=x.w}
+  const fit=ooTop(ooWhy(s,opts,st)),top=fit.map(x=>x.id);for(const x of fit){const o=opts.find(o=>o.id===x.id);o.g="What fits now";o.w=x.w}
   opts.sort((a,b)=>(top.includes(b.id)-top.includes(a.id))||(top.includes(a.id)?top.indexOf(a.id)-top.indexOf(b.id):0));
   return{t:me.cit&&!me.held?"Build your base":"Rebuild while out of office",body:`${ooLead(s)}\n${st.txt}${[ooRivalLine(),ooKnownLine(),ooFilingLine()].filter(Boolean).map(x=>"\n"+x).join("")}`,top,why:"Each choice builds a different resource: committee work and campaigns build colleagues who will endorse and give; chairing builds an organization that knocks on doors; coalitions bring groups and name recognition; a board seat brings visibility but also blame if the agency fails; a district project builds trust back home but can fail. Nothing buys votes directly and the quarter’s slots are limited.",dl:3,opts}},
  act(s,oid){const me=G.me,o=oo(),st=ooStand();

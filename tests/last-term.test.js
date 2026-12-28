@@ -208,3 +208,40 @@ test("a player who runs for another office leaves a real open-seat race behind: 
     assert.equal(r.p != "D", flip, "the old seat is held by the party the district leans to: " + JSON.stringify(r));
   }
 });
+// ---- the transition briefing reaches every President and governor who leaves at an election (docs/research/last-months.md)
+function leave(off, how, st = "PA") {
+  const g = load();
+  g.run(`newGame({st:"${st}",pt:"D",sd:23,nm:"Lt Gov",start:"office",age:50});G.intro=0;MN.on=0;render=function(){}`);
+  g.run(`(()=>{G.off=${off};syncSeat();setExec("${off == 2 ? "pres" : "gov"}",G.me,"elected");const me=G.me,y=seatYr();
+    ${how == "term" ? `me.tm=2;${off == 2 ? "me.pt=2" : "me.gn=2"}` : how == "retire" ? "me.nr={yr:y,q:G.n.q}" : ""};
+    let n=0;while(NEXTY()<y&&n++<20){tick();G.en=null}
+    ${how == "primary" || how == "general" ? "ensureCamp(true);if(!G.camp)throw new Error('no campaign');" : ""}})()`);
+  if (how == "general") g.run("{const r0=resolve;resolve=function(C){const x=r0(C);if(C.player){const w=C.nom.R;C.res.winner=w;C.res.w='R'}return x}}");
+  g.run(`(()=>{let n=0;while(G.off==${off}&&n++<20){${how == "primary" ? "if(G.camp&&!G.camp.dead&&G.camp.player&&!G.camp.out){if(G.camp.ph==='prim')primResolve(G.camp);const o=G.camp.hop[G.me.p].find(x=>x!==G.me)||mkExec('',G.me.p,0);G.camp.nom[G.me.p]=o;G.camp.out='primary';G.camp.ph='gen'}" : ""}tick();G.en=null}})()`);
+  return g;
+}
+test("a President or governor who retires, is term-limited, loses the primary or loses in November gets the transition briefing, names the successor, and the successor remembers it", () => {
+  for (const off of [1, 2]) for (const how of ["term", "retire", "primary", "general"]) {
+    const g = leave(off, how), at = off + " " + how;
+    const c = J(g, `officeWork().inbox.filter(i=>i.sub=="ltlast").map(i=>({id:i.id,mid:i.mid,t:i.t,body:i.body,l:i.opts.map(o=>o.l),ids:i.opts.map(o=>o.id)}))`);
+    assert.deepEqual(J(g, `officeWork().inbox.filter(i=>i.k==="exec"&&i.sub!=="ctarg").map(i=>i.t)`), [], at + ": no decision of the lost office is left on the desk (a lawsuit runs on the court docket)"); assert.equal(J(g, "G.off"), -1, at); assert.equal(c.length, 1, at + ": one card on the desk");
+    assert.equal(c[0].mid, J(g, off == 2 ? "G.prs.id" : "G.gov.id"), at + ": the person who now holds the office");
+    assert.match(c[0].body, /The transition briefing is ready for them: \d+ departments/, at); assert.match(c[0].l[0], /^Give .+ the transition briefing$/, at);
+    if (how != "general") assert.doesNotMatch(c[0].t, /after losing/, at);
+    const r = J(g, `(()=>{const t=ltAct(G.inbox.find(i=>i.id==${c[0].id}),"ltwalk");return{t,mem:who(${c[0].mid}).mem.some(e=>/transition briefing/.test(e.t)),after:ltAfter()}})()`);
+    assert.match(r.t, /You gave .+ the transition briefing/, at); assert.ok(r.mem, at); assert.match(r.after, /transition briefing/, at);
+  }
+});
+test("a term-limited President is told why they cannot run, before filing closes and never as a missed filing", () => {
+  const g = load();
+  g.run(`newGame({st:"PA",pt:"D",sd:23,nm:"Lt Gov",start:"office",age:50});G.intro=0;MN.on=0;render=function(){};G.off=2;syncSeat();setExec("pres",G.me);G.me.tm=2;G.me.pt=2;let n=0;while(!ltOn()&&n++<20){tick();G.en=null}`);
+  const r = J(g, "{w:ltOn().why,t:ltWhy(ltOn())}"); assert.equal(r.w, "limit"); assert.match(r.t, /cannot run for this office again: .*(Twenty-Second|two terms)/); assert.doesNotMatch(r.t, /file/);
+});
+test("a governor elected to another office still hands on the state, and the card offers no staff send-off", () => {
+  const g = load();
+  g.run(`newGame({st:"PA",pt:"D",sd:23,nm:"Lt Gov",start:"office",age:50});G.intro=0;MN.on=0;render=function(){};G.off=1;syncSeat();setExec("gov",G.me);govRises(G.gov,"Congress");G.off=5;ltLeft(2028,1)`);
+  const c = J(g, `officeWork().inbox.filter(i=>i.sub=="ltlast").map(i=>({mid:i.mid,ids:i.opts.map(o=>o.id),body:i.body}))`);
+  assert.equal(c.length, 1); assert.equal(c[0].mid, J(g, "G.gov.id")); assert.deepEqual(c[0].ids, ["ltwalk", "ltsilent"]);
+  const g2 = load(); g2.run(`newGame({st:"PA",pt:"D",sd:23,nm:"Lt Gov",start:"office",age:50});G.off=1;syncSeat();setExec("gov",G.me);ltLeft(2028,1)`);
+  assert.equal(J(g2, `G.inbox.filter(i=>i.sub=="ltlast").length`), 0, "still governor: no card");
+});

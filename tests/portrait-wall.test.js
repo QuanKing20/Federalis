@@ -68,7 +68,7 @@ nodeTest("launcher: choose from the wall by mouse and keyboard, swap to a simila
     assert.equal(await p.locator(".cw-t.on").count(), 1);
     const one = await p.evaluate(() => NG.app.pid); await p.click(".cw-like button:not(.on)");
     const two = await p.evaluate(() => NG.app.pid); assert.notEqual(two, one); assert.equal(await p.getAttribute(".cw-t.on", "data-v"), two, "the wall shows the similar face that was taken");
-    await p.click('[data-k="cw-age6"]'); assert.match(await p.innerText(".cw-big"), /Age 75\+/);
+    await p.click('[data-k="cw-age6"]'); assert.match(await p.innerText(".cw-stage"), /Age 75\+/);
     await p.focus(".cw-t.on"); const n0 = await p.evaluate(() => +document.activeElement.dataset.n); await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowDown");
     const n1 = await p.evaluate(() => +document.activeElement.dataset.n); assert.ok(n1 > n0 + 3, "arrow keys move across and down"); await p.keyboard.press("Enter");
     assert.equal(await p.evaluate(() => +document.querySelector(".cw-t.on").dataset.n), n1);

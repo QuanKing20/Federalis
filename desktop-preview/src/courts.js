@@ -42,9 +42,32 @@ function ctQueue(x){const C=CT();if(!C)return;C.pend.push({...x,q:G.n.q});if(C.p
 function ctLaw(b,refs,P,lvl){ctQueue({src:"law",lv:lvl,t:b.t,P,refs,sp:b.sp&&b.sp.id,par:b.sp&&b.sp.p,law:1})}
 const CLB={ctax:["commerce",.2],erps:["commerce",.18],estd:["taking",.25],epermit:["approp",.05],eplant:["approp",.08],erate:["taking",.4],eenv:["commerce",.15],ecredit:["approp",.1],egrid:["approp",.08],eeff:["approp",.08],jus:["approp",.1],prison:["approp",.2],sent:["dueproc",.3],mand:["dueproc",.35],decrim:["fed",.12],divert:["eqprot",.15],rentcap:["taking",.6],mw:["commerce",.28],tax:["commerce",.14],program:["eqprot",.24],credit:["eqprot",.2],exempt:["eqprot",.2],bracket:["eqprot",.2],housing:["approp",.18],grant:["approp",.15],sp:["approp",.12],repeal:["approp",.05]};
 function provClaim(p,c){if(c.src=="order"&&c.doc&&p.t!="mw"||c.src=="order"&&p.t=="mw"&&c.doc)return[c.doc,.22+(1-(c.au||.4))*.5];if(p.t=="reg")return p.d>0?["taking",.34]:["commerce",.18];const x=CLB[p.t]||["commerce",.15];return x}
+// ---- who can sue over a law, and on what ground (docs/research/lawsuits.md). A plaintiff needs an injury of its own: a taxpayer's dislike of spending is not one, and nobody is injured by a tax cut, more defense or fewer rules.
+// Each entry: the people the provision burdens, the ground that fits, how strong the claim is, and the chance that someone files over a law with only that provision. No entry means no lawsuit.
+const SUIT={
+ rentcap:()=>[["rea"],"taking",.52,.8],
+ reg:p=>p.d>0?[["cha"],"taking",.55,.5]:null,
+ mw:(p,lv)=>p.d>0?lv=="F"?[["cha"],"commerce",.3,.15]:[["cha"],"commerce",.52,.5]:[["lab"],"eqprot",.5,.4],
+ cmw:p=>p.d>0?[["cha"],"commerce",.48,.25]:null,
+ tax:(p,lv)=>p.d>0?[["tpa","cha"],"eqprot",.55,lv=="F"?.05:.2]:null,
+ bracket:(p,lv)=>p.d>0?[["tpa"],"eqprot",.55,lv=="F"?.08:.35]:null,
+ sp:(p,lv)=>p.d<0&&lv!="F"&&p.k=="edu"?[["tea"],"eqprot",.56,.3]:null,
+ ctax:()=>[["cha"],"commerce",.52,.45],erps:()=>[["Independent Power Producers"],"commerce",.5,.35],
+ estd:()=>[["Independent Power Producers"],"taking",.54,.5],eenv:p=>p.d>0?[["Independent Power Producers"],"commerce",.52,.4]:null,
+ erate:()=>[["Electric Utilities Association"],"taking",.56,.5],
+ sent:p=>p.m>1?[["Public Defenders Association"],"dueproc",.52,.25]:null,mand:p=>p.rm?null:[["Public Defenders Association"],"dueproc",.54,.35],
+ decrim:()=>[["Prosecutors Association"],"fed",.5,.2],divert:()=>[["Prosecutors Association"],"approp",.48,.12]};
+function ctSuit(p,lv){const f=SUIT[p&&p.t],r=f&&f(p,lv);return r?{who:r[0],cl:r[1],m:r[2],f:r[3]}:null}
+// The suit a law draws: led by the provision most likely to be fought over, joined by any other provision the same plaintiff is burdened by. Null when nobody has standing.
+function ctGround(P,lv){let best=null;const L=(P||[]).map((p,i)=>({i,s:ctSuit(p,lv)})).filter(x=>x.s);for(const x of L)if(!best||x.s.f>best.s.f)best=x;
+ return best?{lead:best.i,who:best.s.who,at:L.filter(x=>x.s.who.some(w=>best.s.who.includes(w))).map(x=>x.i),pf:1-L.reduce((a,x)=>a*(1-x.s.f),1)}:null}
+// A taxpayer cannot sue the federal government for spending money; the states whose programs it touches can. The largest state governed by the other party leads the case (Pure).
+function ctStateFor(par){let b=null;for(const id in G.S){if(id==G.home)continue;const g=who((G.sx&&G.sx.gv||{})[id]);if(g&&g.p&&g.p!=par&&(!b||G.S[id].pop>G.S[b].pop))b=id}return b}
 function ctTick(){const C=CT(),q=G.n.q;if(!C)return;
  for(const x of C.pend.splice(0)){if(q-x.q>2)continue;const ord=x.src=="order"?G.ex.ord.find(o=>o.id==x.ord):null;if(x.src=="order"&&ord&&ord.st!="active"&&!x.own)continue;
-  const lean=(x.P||[]).reduce((a,p)=>a+Math.abs((PROV[p.t]||{lean:()=>0}).lean(p)),0),pf=x.own?1:cl(.1+(x.src=="order"?(1-(x.au||.4))*.6+.15:.35*lean),.05,.9);if(rnd()>pf){C.pend.push(x);continue}ctOpen(x,ord)}
+  // A law waits up to three quarters for a plaintiff; the chance each quarter adds up to the chance over all three.
+  const gr=x.src=="law"&&!x.own?ctGround(x.P,x.lv):null;if(x.src=="law"&&!x.own&&!gr)continue;
+  const pf=x.own?1:gr?1-rPower(1-gr.pf,1/3):cl(.25+(1-(x.au||.4))*.6,.05,.9);if(rnd()>pf){C.pend.push(x);continue}ctOpen(x,ord)}
  for(const c of C.cs)if(c.st!="closed"&&q>=c.due)ctAdv(c);
  C.cs=C.cs.filter(c=>c.st!="closed"||q-c.end<24).slice(-40);ctBench();ctStand()}
 // Court news is for what matters to the player: their own laws and orders, strong claims, their party's laws, and any ruling that blocks or strikes something or comes from a higher court.
@@ -52,15 +75,17 @@ function ctTick(){const C=CT(),q=G.n.q;if(!C)return;
 function ctTell(c,big){if(c.own||c.sp===0||big)return true;if(c.src=="order"&&c.ord){const o=G.ex&&G.ex.ord.find(x=>x.id==c.ord);if(o&&o.by===0)return true}return c.sal>=.6||(!!c.par&&c.par===G.me.p&&c.sal>=.4)}
 const ctCl=c=>({ultra:"executive-authority",approp:"spending-power",taking:"property-rights",commerce:"commerce-clause",eqprot:"equal-protection",fed:"federalism",dueproc:"due-process"})[c.claim]||"constitutional";
 function ctOpen(x,ord){const C=CT(),lv=x.lv=="F"?"F":"S",c={id:C.cid++,lv,src:x.src,ord:x.ord||null,t:x.t,claim:null,provs:[],refs:ord?ord.refs:x.refs||[],tier:0,st:"inj",due:G.n.q+1,q:G.n.q,inv:[],arg:null,hist:[],own:x.own?1:0,par:x.par,sp:x.sp,au:x.au,doc:x.doc,ag:x.ag,jus:agOf(lv,"jus")?agOf(lv,"jus").perf:60};
- const P=x.P||(ord&&ordP(ord))||[{t:"x",d:0}];c.provs=P.map((p,i)=>{const cl2=p.t&&PROV[p.t]?provClaim(p,c):[x.claim||"fed",.4];return{i,t:p.t||"sp",k:p.k,desc:PROV[p.t]?D(p,h0()):x.t,ln:PROV[p.t]?cl((PROV[p.t].lean||(()=>0))(p),-.7,.7):0,cl:cl2[0],m:cl(cl2[1]+(rnd()-.5)*.14,.03,.95)}});
- c.claim=c.provs.slice().sort((a,b)=>b.m-a.m)[0].cl;if(x.claim&&x.own)c.claim=x.claim;c.sal=cl(.2+Math.max(...c.provs.map(p=>p.m))*.8+(x.src=="order"?.15:0),.1,1);
- const f=x.src=="order"&&ord?G.grp:null,gnm=pickGroup(x,ord);const stN="State of "+sn(x.pk||G.home);c.pl=x.pl=="state"&&lv=="F"?stN:x.pl=="fed"?"United States":gnm;c.df=x.src=="order"?(x.pl=="fed"?`State of ${sn(x.pk||G.home)}`:lv=="F"?"United States":"State of "+sn(G.home)):lv=="F"?"United States":"State of "+sn(G.home);
+ const P=x.P||(ord&&ordP(ord))||[{t:"x",d:0}];const gr=x.src=="law"&&!x.own?ctGround(P,lv):null;if(gr&&gr.at.length<P.length)c.tot=P.length;
+ c.provs=P.map((p,i)=>{const su=gr&&gr.at.includes(i)?ctSuit(p,lv):null,cl2=su?[su.cl,su.m]:p.t&&PROV[p.t]?provClaim(p,c):[x.claim||"fed",.4];return{i,t:p.t||"sp",k:p.k,desc:PROV[p.t]?D(p,h0()):x.t,ln:PROV[p.t]?cl((PROV[p.t].lean||(()=>0))(p),-.7,.7):0,cl:cl2[0],m:cl(cl2[1]+(rnd()-.5)*.14,.03,.95)}});if(c.tot)c.provs=c.provs.filter(p=>gr.at.includes(p.i));
+ c.claim=gr?ctSuit(P[gr.lead],lv).cl:c.provs.slice().sort((a,b)=>b.m-a.m)[0].cl;if(x.claim&&x.own)c.claim=x.claim;c.sal=cl(.2+Math.max(...c.provs.map(p=>p.m))*.8+(x.src=="order"?.15:0),.1,1);
+ const f=x.src=="order"&&ord?G.grp:null,gnm=gr?ctName(pick(gr.who)):pickGroup(x,ord),sst=x.src=="order"&&lv=="F"&&!x.own&&c.claim=="approp"?ctStateFor(x.par):null;const stN="State of "+sn(x.pk||G.home);c.pl=x.pl=="state"&&lv=="F"?stN:x.pl=="fed"?"United States":sst?"State of "+sn(sst):gnm;c.df=x.src=="order"?(x.pl=="fed"?`State of ${sn(x.pk||G.home)}`:lv=="F"?"United States":"State of "+sn(G.home)):lv=="F"?"United States":"State of "+sn(G.home);
  if(c.pl===c.df)c.pl=gnm;
  c.nm=`${c.pl} v. ${c.df}`;c.sub=x.t;c.judge=mkJudge(lv,0);const s=storyOpen({id:G.iid++,k:"case",cid:c.id,q:G.n.q,st:"open",lines:[{q:dt(),t:`${c.pl} sues over “${x.t}”, arguing ${CLAIM[c.claim][1]}.`}]});c.sid=s.id;C.cs.push(c);
  // Three ways to report the same filing: a court docket that says "lawsuit challenges" every time reads like a template.
  const lh=[`Lawsuit challenges ${x.t}`,`Suit filed over ${x.t}`,`Court test for ${x.t}`,`${c.pl} takes ${x.t} to court`,`${x.t} draws ${aAn(ctCl(c))} ${ctCl(c)} challenge`][c.id%5];
- if(ctTell(c))news(lh,`${c.nm}: the plaintiff argues it involves ${CLAIM[c.claim][1]}. A preliminary hearing is set for next quarter.`);ctDefence(c);return c}
+ if(ctTell(c))news(lh,`${c.nm}: the plaintiff argues it involves ${CLAIM[c.claim][1]}. A preliminary hearing is set for next quarter.`,undefined,undefined,ctFacts(c));ctDefence(c);return c}
 const PGRP={tax:["tpa","cha"],mw:["cha","rea"],reg:["rea","cha","tpa"],rentcap:["rea"],sp:["tpa"],housing:["tpa","rea"],grant:["tpa"],program:["tpa","sen"]};
+const ctName=k=>GROUPS.some(g=>g[0]===k)?GNAME(k):k;
 function pickGroup(x,ord){const g=ord&&ord.g&&ord.g.filter(a=>a[1]<0)[0];if(g)return GNAME(g[0]);const P=x.P||[],o=[];for(const p of P)(PGRP[p.t]||[]).forEach(k=>o.push(k));const k=o.length?pick(o):pick(GROUPS)[0];return GNAME(k)}
 function mkJudge(lv,lvl){const m={nm:"Judge "+newName(),ph:cl(h0().lean/80*-1*(lv=="S"?1:0)+gs()*.4,-.9,.9),me:pick(["text","purp","prec","def"]),rs:cl(.45+gs()*.2,0,1),pr:cl(.5+gs()*.2,0,1),fd:cl(.5+gs()*.2,0,1),ed:cl(.5+gs()*.2,0,1),id:-1-Math.floor(rnd()*9999)};return m}
 // ---- the legal merits: every judge's vote on every provision is a sum of named terms
@@ -80,17 +105,19 @@ function ctPromptStage(it,c){return it.stage||((it.key||"").endsWith("a")?"inj":
 function ctSettlePrompt(c){for(const it of G.inbox){if(it.sub!=="ctarg"||it.cid!==c.id||it.st!=="open")continue;
  if(ctPromptStage(it,c)===c.st)ctAct(it,"auto",true);
  else {it.st="expired";it.end=G.n.q;it.res="That hearing had already ended."}}}
+// what the papers may need about a case: what the measure does, who sued and on what ground
+function ctFacts(c){const f={does:c.provs.filter(p=>p.desc!==c.t).map(p=>p.desc).join("; "),cl:CLAIM[c.claim][1],cls:ctCl(c).replace("commerce-clause","interstate commerce").replace("-"," ")};if(c.pl)f.pl=typeof c.pl=="string"?c.pl:c.pl.nm;return f}
 function ctAdv(c){ctSettlePrompt(c);const C=CT(),q=G.n.q,L=ln=>c.lines.push({q:dt(),t:ln});c.lines=c.lines||[];const s=G.sto.find(x=>x.id==c.sid),add=t=>{if(s)s.lines.push({q:dt(),t})};
  if(c.st=="inj"){const r=ctRule(c,0,.45),inv=r.vt.filter(x=>x.inv).map(x=>x.pv.i);c.hist.push({tier:0,k:"Preliminary injunction",inv,vt:r.vt.map(x=>({d:x.pv.desc,y:x.y,n:x.n}))});ctSet(c,inv,"enj");c.inv=inv;
-  const t=inv.length?`${c.judge.nm} suspends ${inv.length==c.provs.length?"the measure":inv.length+" provision"+(inv.length>1?"s":"")} pending trial.`:`${c.judge.nm} refuses to suspend the measure while the case proceeds.`;add(t);
+  const t=inv.length?`${c.judge.nm} suspends ${inv.length==(c.tot||c.provs.length)?"the measure":inv.length+" provision"+(inv.length>1?"s":"")} pending trial.`:`${c.judge.nm} refuses to suspend the measure while the case proceeds.`;add(t);
   const ih=inv.length?[`Judge blocks ${c.sub}`,`${c.judge.nm} pauses ${c.sub}`,`Court halts ${c.sub}`,`${c.sub} put on hold`,`Injunction against ${c.sub}`][c.id%5]:[`Judge allows ${c.sub} to take effect`,`${c.judge.nm} lets ${c.sub} stand for now`,`${c.sub} survives its first court test`,`${c.sub} stays in force while the case proceeds`,`Court declines to stop ${c.sub}`][c.id%5];
-  if(ctTell(c,inv.length>0))news(ih,t);c.st="trial";c.due=q+2;return}
+  if(ctTell(c,inv.length>0))news(ih,t,undefined,undefined,ctFacts(c));c.st="trial";c.due=q+2;return}
  if(c.st=="trial"||c.st=="appeal"||c.st=="sc"){const tier=c.st=="trial"?0:c.st=="appeal"?1:2,prev=c.inv.slice(),r=ctRule(c,tier,0),tie=tier==2&&r.vt.some(x=>x.y==x.n),inv=r.vt.filter(x=>tier==2&&x.y==x.n?prev.includes(x.pv.i):x.inv).map(x=>x.pv.i);
   c.hist.push({tier,k:["Trial ruling","Appeals ruling","Supreme Court ruling"][tier],inv,vt:r.vt.map(x=>({d:x.pv.desc,y:x.y,n:x.n,j:tier==2?x.v.map(z=>({id:z.j.id,nm:z.j.nm,s:z.s,T:z.T,inv:z.s>0})):null}))});ctSet(c,c.provs.map(p=>p.i).filter(i=>!inv.includes(i)),"act");ctSet(c,inv,"void");c.inv=inv;
-  const nm=tier==0?c.judge.nm:tier==1?"The appeals panel":CTN(c.lv),all=inv.length==c.provs.length,none=!inv.length,txt=none?`${nm} upholds ${c.sub} in full.`:all?`${nm} strikes down ${c.sub}.`:`${nm} strikes ${inv.length} of ${c.provs.length} provisions of ${c.sub} and leaves the rest in force: ${inv.map(i=>c.provs[i].desc).join("; ")}.`;
+  const nm=tier==0?c.judge.nm:tier==1?"The appeals panel":CTN(c.lv),N=c.tot||c.provs.length,all=inv.length==N,none=!inv.length,txt=none?`${nm} upholds ${c.sub} in full.`:all?`${nm} strikes down ${c.sub}.`:`${nm} strikes ${inv.length} of ${N} provisions of ${c.sub} and leaves the rest in force: ${c.provs.filter(p=>inv.includes(p.i)).map(p=>p.desc).join("; ")}.`;
   add(txt);
   const rh=none?[`${nm} upholds ${c.sub}`,`${nm} leaves ${c.sub} in force`,`${nm} backs ${c.sub}`,`${c.sub} stands after ${tier==0?"trial":tier==1?"appeal":"the final ruling"}`][c.id%4]:all?[`${nm} strikes down ${c.sub}`,`${nm} voids ${c.sub}`,`${c.sub} is struck down`,`${c.sub} falls to ${aAn(ctCl(c))} ${ctCl(c)} challenge`][c.id%4]:[`${nm} partly strikes ${c.sub}`,`${nm} trims ${c.sub}`,`${c.sub} survives in part`,`${c.sub} is cut back by the court`][c.id%4];
-  if(ctTell(c,inv.length>0||tier>=1))news(rh,txt+(tier==2?` The vote on the lead provision was ${r.vt[0].y}–${r.vt[0].n}.`:""));
+  if(ctTell(c,inv.length>0||tier>=1))news(rh,txt+(tier==2?` The vote on the lead provision was ${r.vt[0].y}–${r.vt[0].n}.`:""),undefined,undefined,ctFacts(c));
   // A higher court's ruling replaces the lower ruling in the same case, so a reversed appeals ruling stops shaping later cases.
   if(tier>=1){C.pr=C.pr.filter(p=>p.cid!==c.id);C.pr.push({cid:c.id,claim:c.claim,lv:c.lv,dir:inv.length?"struck":"upheld",t:c.sub,q,tier,v:r.vt[0]?`${r.vt[0].y}–${r.vt[0].n}`:""})}
   if(tier==2||c.st=="appeal"&&!(c.sal>.5||tie||JSON.stringify(inv)!=JSON.stringify(prev)&&rnd()<.8)){return ctClose(c,inv)}
@@ -108,7 +135,7 @@ function ctSet(c,idx,mode){for(const[sid,lid]of c.refs){const s=G.S[sid],L=s&&(s
    it.blk=it.blk.filter(x=>x.c!=c.id);it.blk.push({c:c.id,m:mode});it.st=blkSt(it)}}
   // A mixed law may have expired while one provision was void on appeal. Restore its scheduler status with its live provisions.
   if(L.st!="repealed"){if(L.items.length&&L.items.every(x=>x.st=="void"))L.st="struck";else if(L.items.some(x=>x.st=="active"||x.st=="pending"||x.st=="enj"))L.st="active";else if(L.items.length&&L.items.every(x=>x.st=="ended"||x.st=="done"||x.st=="void"))L.st="expired"}}}
-function ctClose(c,inv){c.st="closed";c.end=G.n.q;c.res=inv.length?(inv.length==c.provs.length?"struck":"partial"):"upheld";
+function ctClose(c,inv){c.st="closed";c.end=G.n.q;c.res=inv.length?(inv.length==(c.tot||c.provs.length)?"struck":"partial"):"upheld";
  if(c.src=="order"){const o=G.ex.ord.find(x=>x.id==c.ord);if(o&&inv.length){o.st=inv.length==c.provs.length?"struck":"limited";o.end=G.n.q;const a=o.ag?agOf(o.l,o.ag):null;if(a){a.ov=(a.ov||0)+1.5;a.err=Math.min(1,a.err+.12)}CT().ov[o.l]=(CT().ov[o.l]||0)+1;if(o.l!="F"){const s=G.S[G.home];s.res-=rev(s)*.002}
    // Personal career consequences follow the recorded issuer, not the current officeholder.
    if(o.by===0){pub("court",-2.2,`A court ruled your order exceeded the law: ${o.nm}`);milestone("ovr"+c.id,`A court struck an order you issued`)}}}

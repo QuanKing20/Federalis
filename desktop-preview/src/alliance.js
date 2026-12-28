@@ -109,7 +109,7 @@ function mtMeet(){const A=wrS(),m=A.mt&&who(A.mt.id);if(!m||m.out?.how==="died")
  const ch=pch();
  if(A.mt.n%2==0&&ch&&G.cm&&Array.isArray(G.cm[ch])){const ld=G.ld&&G.ld[ch],ids=[ld&&ld.lead,ld&&ld.min,...G.cm[ch].map(c=>c.chair)].filter(id=>id!=null&&id!=0&&id!=m.id),pool=[...ids.map(who),...members(ch).filter(x=>!x.P&&(x.yrs||0)>=4)].filter(x=>x&&!x.P&&x.id!=m.id&&x.p==G.me.p&&!A.mt.in.includes(x.id)&&relPeek(x)<20),c=pool.sort((a,b)=>(ids.includes(b.id)-ids.includes(a.id))||relPeek(a)-relPeek(b)||a.id-b.id)[0];
   if(c){A.mt.in.push(c.id);remember(c,"note",2.5,`${m.nm} vouched for you`,0);t=` ${m.nm} also made a call to ${c.nm} on your behalf.`}}
- t+=dlTip(m);msg=`You spent an afternoon with ${m.nm}.${t}`;render()}
+ const said=vxQ(m,1);const tip=dlTip(m);t+=said?tip.replace(`${m.nm}: “`,"Before you left: “"):tip;msg=`You spent an afternoon with ${m.nm}.${said}${t}`;render()}
 function mtEnd(why){const A=wrS();if(!A.mt)return;const m=who(A.mt.id);A.mt=null;if(why)digest(m?`${m.nm} is no longer your mentor: ${why}`:"Your mentor is no longer available. You can ask another colleague after the usual waiting period.")}
 // the junior colleague who asks you to take them on
 function wrMentee(it,oid,m,done){
@@ -142,7 +142,7 @@ function wrTerms(C,s1){const A=G.me.al,k=C.k,ex=[];const xp=A?cl(A.xp,0,6):0;
 function coH(b){if(!["committee","calendar"].includes(b.st)||pch()!=b.ch||G.off<0)return"";
  const have=(b.cos||[]).map(who).filter(Boolean),names=have.map(m=>m.P?"you":`${PB(m.p)} ${esc(m.nm)}`).join(", ");
  if(b.sp.id==0&&!b.req){const C=b.cos&&b.cos.length>=COSMAX?[]:cosCands(b);
-  return`${splitH(b)}<div class="n"><b>Co-sponsors</b> <small>(${have.length} of ${COSMAX}; a request takes a slot unless they already trust you. Colleagues of a signer’s party take the cue; each signature is remembered, and more if the bill becomes law${b.hs?"; a chair of the other party answers to their own side, so signatures from the chair’s party count most":""})</small>${have.length?`<div class="row"><span>${names}</span></div>`:""}${C.map(x=>`<div class="row"><span>${PB(x.m.p)} <button class="lnk" onclick="openPro(${x.m.id})">${esc(x.m.nm)}</button> <small>${FNAME(x.m.fac)} · ${relLbl(x.m)}${x.x?" · other party":""}</small><br><small class="m">${x.ok?(x.x?"Open to crossing the aisle on this.":"Likely to sign on."):esc(String(x.why||"").replace(/^./,c=>c.toUpperCase()))+(/[.!?]$/.test(x.why||"")?"":".")}</small></span><button class="s" onclick="cosAsk(${b.id},${x.m.id})">Ask${relOf(x.m)<30?" (1 slot)":""}</button></div>`).join("")}</div>`}
+  return`${splitH(b)}<div class="n"><b>Co-sponsors</b> <small>(${have.length} of ${COSMAX}; a request takes a slot unless they already trust you. Colleagues of a signer’s party take the cue; each signature is remembered, and more if the bill becomes law${b.hs?"; a chair of the other party answers to their own side, so signatures from the chair’s party count most":""})</small>${have.length?`<div class="row"><span>${names}</span></div>`:""}${C.map(x=>`<div class="row cmp-p">${portrait(x.m,40)}<span>${PB(x.m.p)} <button class="lnk" onclick="openPro(${x.m.id})">${esc(x.m.nm)}</button> <small>${FNAME(x.m.fac)} · ${relLbl(x.m)}${x.x?" · other party":""}</small><br><small class="m">${x.ok?(x.x?"Open to crossing the aisle on this.":"Likely to sign on."):esc(String(x.why||"").replace(/^./,c=>c.toUpperCase()))+(/[.!?]$/.test(x.why||"")?"":".")}</small></span><button class="s" onclick="cosAsk(${b.id},${x.m.id})">Ask${relOf(x.m)<30?" (1 slot)":""}</button></div>`).join("")}</div>`}
  const sp=b.sp.id?who(b.sp.id):null;if(!sp||sp.P)return"";
  return`<div class="n"><b>Co-sponsors</b> <small>${have.length?`${names} and the sponsor ${esc(sp.nm)}. `:""}Putting your name on ${esc(sp.nm)}’s bill (1 slot) earns their lasting goodwill${sp.p!=G.me.p?`; it is a visible step across the aisle, and your own leaders will not like it`:""}.</small> ${have.includes(G.me)?"<small class='m'>You are a co-sponsor.</small>":`<button class="s" onclick="cosJoin(${b.id})">Sign on as a co-sponsor (1 slot)</button>`}</div>`}
 // the People tab card: the service record, the mentor, protégés and the cross-party record
@@ -175,13 +175,14 @@ function wrReach(mid){const m=who(mid);if(!m||m.P||G.off<0)return;if(m.out?.how=
  if(A.rc[mid]!=null&&G.n.q-A.rc[mid]<4){msg=`You were in touch with ${m.nm} recently; calling again so soon would feel forced.`;return render()}
  if(m.rv&&relOf(m)<-30){msg=`${m.nm} will not take your call while the rivalry stands.`;return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.rc[mid]=G.n.q;
- const r=relOf(m),w=+(2.6*cl(1-r/45,.2,1)).toFixed(2);remember(m,"ally",w,"you made time for them",0);msg=`You spent an hour with ${m.nm}${r>=25?"; the friendship needs little more than that":"; the tie is warmer for it"}.`;render()}
+ const r=relOf(m),w=+(2.6*cl(1-r/45,.2,1)).toFixed(2);remember(m,"ally",w,"you made time for them",0);msg=`You spent an hour with ${m.nm}${r>=25?"; the friendship needs little more than that":"; the tie is warmer for it"}.${vxQ(m)}`;render()}
 // one slot, three calls: the cheap way to keep a network warm, at about two-thirds of the effect of a personal visit
 function wrRound(){const A=wrS();if(G.off<0)return;if(A.rd==G.n.q){msg="You already made your round of calls this quarter.";return render()}
  const L=wrTies().filter(x=>!x.cool&&!(x.m.rv&&x.r<-30)).slice(0,3);if(!L.length){msg="Nobody needs a call right now.";return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.rd=G.n.q;A.rc=A.rc||{};
- for(const x of L){A.rc[x.m.id]=G.n.q;remember(x.m,"ally",+(1.7*cl(1-x.r/45,.2,1)).toFixed(2),"you called to stay in touch",0)}
- msg=`You spent the afternoon on the phone: ${L.map(x=>x.m.nm).join(", ")}.`;render()}
+ const S=[];for(const x of L){A.rc[x.m.id]=G.n.q;remember(x.m,"ally",+(1.7*cl(1-x.r/45,.2,1)).toFixed(2),"you called to stay in touch",0);S.push([x.m.nm,vxVisit(x.m)])}
+ const quiet=S.filter(x=>!x[1]).map(x=>x[0]);
+ msg=`You spent the afternoon on the phone.${S.filter(x=>x[1]).map(([n,t])=>` ${n}: “${t}”`).join("")}${quiet.length?` ${quiet.length==S.length?"You spoke with":"You also spoke with"} ${quiet.join(" and ").replace(/ and (?=.* and )/g,", ")}.`:""}`;render()}
 // opportunities that arrive on their own: an old colleague asks you to appear with them, the party's governors meet, the delegation wants a meeting
 function wrAsk(){const me=G.me;if(G.off<0||hn((me.id||1)+(G.pws||0),G.n.q+311)>.24||G.inbox.filter(i=>i.k=="ask"&&i.st=="open").length>=2)return;
  const T=wrTies(),exec=G.off>=1&&G.off<=2,k=hn(me.id||1,G.n.q*3+7);

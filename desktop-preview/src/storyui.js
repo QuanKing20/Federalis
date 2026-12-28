@@ -19,7 +19,7 @@ function sxDecisionBody(s,a){return a.body===s.why?"":sxParas(a.body).map(q=>`<p
 // A decision is the page's headline, not a footnote under a timeline: what is being decided,
 // the deadline, the body, and every option with its real cost printed on the key.
 function sxDecH(s){const st=sxStatus(s),a=st.a;if(!a)return st.k==="outcome"?"":`<p class="m dec0">${st.k==="wait"?"You have made your move. The people involved will respond; watch the file and the papers.":st.k==="read"&&s.sc!=G.home?"This is not your state's case. You can follow it here and weigh in below.":"Nothing needs your decision right now. The case is developing, and you will be told when it does."}</p>`;
- const left=st.left,available=a.opts.filter(o=>!o.lock).length;return`<div class="dec" style="--k:${sxKc(s)}">${s.k=="out"?"":`<div class="row decision-heading"><b>${esc(a.t)}</b></div>`}<div class="sx-decision-status"><span><small>Deadline</small><strong>${esc(qlab(s.due))}${left<=0?", this quarter":left==1?", next quarter":", in "+left+" quarters"}</strong></span><span><small>Available choices</small><strong>${available} of ${a.opts.length}</strong></span><span><small>Schedule slots</small><strong>${G.cap}</strong></span></div>${sxDecisionBody(s,a)}${sxOptsH(s,a)}</div>`}
+ const left=st.left,available=a.opts.filter(o=>!o.lock).length;return`<div class="dec" style="--k:${sxKc(s)}">${s.k=="out"?"":`<div class="row decision-heading"><b>${esc(a.t)}</b></div>`}<div class="sx-decision-status"><span><small>Deadline</small> <strong>${esc(qlab(s.due))}${left<=0?", this quarter":left==1?", next quarter":", in "+left+" quarters"}</strong></span><span><small>Available choices</small> <strong>${available} of ${a.opts.length}</strong></span><span><small>Schedule slots</small> <strong>${G.cap}</strong></span></div>${sxDecisionBody(s,a)}${sxOptsH(s,a)}</div>`}
 // The record of what the player actually chose, with the consequence the model returned.
 function sxPartH(s){return s.act.length?`<div class="case-part"><small class="command-kicker">Your part, recorded</small>${s.act.map(x=>`<div class="n"><small class="m">${esc(x.d||qlab(x.q||G.n.q))}</small> ${esc(x.t)}${x.r?` — ${esc(x.r)}`:""}</div>`).join("")}</div>`:""}
 
@@ -82,12 +82,12 @@ function sxOfficeH(){if(!G.sx)return"";const X=G.sx,home=sxOpen().filter(s=>s.sc
 
 // options may carry a group label (o.g): they are shown under small headings so a long menu reads as a few choices of different kinds.
 // A schedule slot or a dollar figure is a cost of the decision, so it is printed as a price on the key instead of hidden in the sentence.
-function sxOptsH(s,a){
+function sxOptsH(s,a){const was=typeof chxEarlierH=="function"?chxEarlierH(s)+cxaAskH(s):"";
  const split=l=>{const m=String(l).match(/[(]([^)]*slot[^)]*)[)] *$/i)||String(l).match(/[(]([$][^)]*)[)]/);return m?{t:l.replace(m[0]," ").trim(),c:m[1]}:{t:l,c:""}};
  const btn0=(o,i)=>{const q=split(o.l),cost=q.c?`<small class="opt-cost">${esc(q.c)}</small>`:"";// No option is primary by position: a bright key marks what the game recommends, and a story
  // option never is. Every live option reads as available, equally weighted.
  const rec=o.rec?" rec":"";return o.lock?`<button class="s lk" disabled title="${esc(o.lock)}">${esc(q.t)}${cost}<small>${esc(o.lock)}</small></button>`:`<button class="s av${rec}" onclick="sxDo(${s.id},'${o.id}',${s.stg},${s.due},${s.askId??'null'}${Number.isSafeInteger(o.actor)?','+o.actor:''})">${esc(q.t)}${cost}${o.w?`<small>${esc(o.w)}</small>`:""}</button>`},btn=(o,i)=>o.lock||typeof chxWrap!="function"?btn0(o,i):chxWrap(btn0(o,i),"s:"+s.id+":"+o.id,o.l),foot=typeof chxSlot=="function"?chxSlot("s:"+s.id+":~")+(a.opts.some(o=>!o.lock&&/slot/i.test(o.l))?chxQuarterH("s"+s.id):""):"";
  const pk=a.opts.filter(o=>o.pick&&!o.lock&&typeof who=="function"&&who(o.pick.mid)),ph=pk.length>1&&typeof pickPeopleH=="function"?pickPeopleH(pk.map(o=>{const q=split(o.l);return{m:who(o.pick.mid),role:o.pick.role,want:o.pick.want,wantL:o.pick.wantL,btn:pickBtn(q.t,who(o.pick.mid)),cost:q.c,fx:typeof chxSlot=="function"?chxSlot("s:"+s.id+":"+o.id,o.l):"",go:`sxDo(${s.id},'${o.id}',${s.stg},${s.due},${s.askId??'null'})`}}),{label:a.t}):"",rest=ph?a.opts.filter(o=>!pk.includes(o)):a.opts;
- if(!rest.some(o=>o.g))return ph+`<div class="opts">${rest.map(btn).join(" ")}</div>`+foot;
+ if(!rest.some(o=>o.g))return was+ph+`<div class="opts">${rest.map(btn).join(" ")}</div>`+foot;
  const gs=[];rest.forEach((o,i)=>{const k=o.g||"Other";let g=gs.find(x=>x.k==k);if(!g)gs.push(g={k,o:[]});g.o.push([o,i])});
- return ph+gs.map(g=>`<div class="og"><small class="m decision-group-label">${esc(g.k)}</small><div class="opts">${g.o.map(x=>btn(x[0],x[1])).join(" ")}</div></div>`).join("")+foot}
+ return was+ph+gs.map(g=>`<div class="og"><small class="m decision-group-label">${esc(g.k)}</small><div class="opts">${g.o.map(x=>btn(x[0],x[1])).join(" ")}</div></div>`).join("")+foot}
