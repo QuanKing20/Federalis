@@ -3275,8 +3275,6 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"] .rkv-a .rk-board{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr auto}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"] .rk-crew .rk-staff .g{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))!important}
 @media(max-width:1250px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"] .rkv-a .rk-board{grid-template-columns:minmax(0,1fr)}html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"] .rkv-a .rk-board>:is(.rk-moves,.rk-crew){grid-column:1;grid-row:auto}}
-/* In a narrow window the History tabs take their own line instead of sitting on the title */
-@media(max-width:1000px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"] .history-report>.subnav{margin:8px 0 10px!important;transform:none!important}}
 /* Reading comfort (found with a design checker, Dec 28): no single word alone on a last line, no paragraph wider than about 80 characters, no body text under 12 pixels, room between lines and around the chamber's figures */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content :is(p,li,dd,small){text-wrap:pretty}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content :is(h2,h3,h4){text-wrap:balance}
