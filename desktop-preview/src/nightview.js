@@ -622,7 +622,9 @@
     let en = null;
     try { en = (typeof G !== "undefined" && G) ? G.en : null; } catch (e) {}
     const v = activeVariant();
-    if (!v || !en || en.seen || en.none) return BASE();
-    return v === "A" ? nightA(en) : nightB(en);
+    const html = !v || !en || en.seen || en.none ? BASE() : v === "A" ? nightA(en) : nightB(en);
+    // Each batch redraws the page. A night already on screen must not play its opening fade again, nor a result that is already up its entrance (night.css).
+    const up = typeof document !== "undefined" && document.querySelector ? document.querySelector(".night") : null;
+    return html && up ? html.replace('class="night', 'class="night nv-up' + (up.querySelector && up.querySelector(".nva-result") ? " nv-told" : "")) : html;
   };
 })(typeof window !== "undefined" ? window : globalThis);
