@@ -33,6 +33,8 @@ function storySceneH(s){const key={crt:"judicial-chamber",int:"news-room",chr:"c
 // the page reads as one situation instead of a wall of panels.
 const SXHOME={grd:{line:"The signatures, your state's rule and the filing deadline are tracked on Elections. This file reports the situation; the drive itself runs there.",btn:"Open the petition drive",fn:"grOpenDrive()"}};
 function sxHomeH(s){const h=SXHOME[s.k];if(!h||G.off>=0)return"";return `<div class="case-home"><small class="command-kicker">Where this is handled</small><p>${esc(h.line)}</p><button class="s" onclick="${h.fn}">${esc(h.btn)}</button></div>`}
+// A closing action by the player already contains the result written by sxEnd, so that line is not shown twice.
+function sxTimeline(s){return s.log.filter((e,i)=>{const n=s.log[i+1];return e.y||!n?.y||e.q!==n.q||!n.t.endsWith(" — "+e.t)})}
 function sxCaseH(s,full){const c=SXC[s.k]||SXC.gen,st=sxStatus(s),a=st.a,last=s.log[s.log.length-1]||{};
  return`<article class="case ${s.open?"":"closed"}" style="--k:${c[0]}" data-kind="${esc(s.k)}"><div class="story-case-meta"><div class="tab">${ic(c[1],13)} ${c[2]}</div><span class="stamp ${s.open?"":"res"}">${st.stamp}</span></div>
 
@@ -44,7 +46,7 @@ function sxCaseH(s,full){const c=SXC[s.k]||SXC.gen,st=sxStatus(s),a=st.a,last=s.
  <details class="case-record"${!full&&s.open?" open":""}><summary>The record</summary>${sxPartH(s)}
  <div class="story-label">How this started</div><p class="cause">${esc(s.why)}</p>
  ${s.prior?`<aside class="case-history"><small class="command-kicker">Earlier case involving the same participants</small><b>${esc(s.prior.t)}</b><small class="m">${esc(qlab(s.prior.end))} · ${esc(s.prior.out)}</small><p class="m">Related history, not necessarily the cause of this new development.</p></aside>`:""}
- <div class="story-label">Developments</div><ol class="tl">${s.log.map(e=>`<li class="${e.y?"you":""}"><small class="m">${esc(e.d)}</small> ${esc(e.t)}</li>`).join("")}</ol>
+ <div class="story-label">Developments</div><ol class="tl">${sxTimeline(s).map(e=>`<li class="${e.y?"you":""}"><small class="m">${esc(e.d)}</small> ${esc(e.t)}</li>`).join("")}</ol>
  ${full?sxPressH(s):""}</details>
  ${!full&&s.open?`<button class="s" onclick="SXV=${s.id};tab='Stories';render()">Open the file</button>`:""}${full&&s.open&&s.sc!=G.home&&G.off>=0?(s.oth?`<p class="m"><small>You have weighed in.</small></p>`:`<div class="dec" style="--k:${c[0]}"><b>Not your state, but you can weigh in</b><div class="opts"><button class="s" ${!sxOtherGov(s)||G.cap<1?'disabled title="'+(!sxOtherGov(s)?'No governor available':'Schedule is full')+'"':''} onclick="sxOther(${s.id},'call')">Call the governor (1 slot)</button> <button class="s" onclick="sxOther(${s.id},'say')">Make a statement</button></div></div>`):""}</article>`}
 
@@ -74,7 +76,7 @@ function sxOptsH(s,a){
  const split=l=>{const m=String(l).match(/[(]([^)]*slot[^)]*)[)] *$/i)||String(l).match(/[(]([$][^)]*)[)]/);return m?{t:l.replace(m[0]," ").trim(),c:m[1]}:{t:l,c:""}};
  const btn=(o,i)=>{const q=split(o.l),cost=q.c?`<small class="opt-cost">${esc(q.c)}</small>`:"";// No option is primary by position: a bright key marks what the game recommends, and a story
  // option never is. Every live option reads as available, equally weighted.
- const rec=o.rec?" rec":"";return o.lock?`<button class="s lk" disabled title="${esc(o.lock)}">${esc(q.t)}${cost}<small>${esc(o.lock)}</small></button>`:`<button class="s av${rec}" onclick="sxDo(${s.id},'${o.id}',${s.stg},${s.due},${s.askId??'null'})">${esc(q.t)}${cost}</button>`};
+ const rec=o.rec?" rec":"";return o.lock?`<button class="s lk" disabled title="${esc(o.lock)}">${esc(q.t)}${cost}<small>${esc(o.lock)}</small></button>`:`<button class="s av${rec}" onclick="sxDo(${s.id},'${o.id}',${s.stg},${s.due},${s.askId??'null'}${Number.isSafeInteger(o.actor)?','+o.actor:''})">${esc(q.t)}${cost}</button>`};
  const pk=a.opts.filter(o=>o.pick&&!o.lock&&typeof who=="function"&&who(o.pick.mid)),ph=pk.length>1&&typeof pickPeopleH=="function"?pickPeopleH(pk.map(o=>{const q=split(o.l);return{m:who(o.pick.mid),role:o.pick.role,want:o.pick.want,btn:pickBtn(q.t,who(o.pick.mid)),cost:q.c,go:`sxDo(${s.id},'${o.id}',${s.stg},${s.due},${s.askId??'null'})`}}),{label:a.t}):"",rest=ph?a.opts.filter(o=>!pk.includes(o)):a.opts;
  if(!rest.some(o=>o.g))return ph+`<div class="opts">${rest.map(btn).join(" ")}</div>`;
  const gs=[];rest.forEach((o,i)=>{const k=o.g||"Other";let g=gs.find(x=>x.k==k);if(!g)gs.push(g={k,o:[]});g.o.push([o,i])});

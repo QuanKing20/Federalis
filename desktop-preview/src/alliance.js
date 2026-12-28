@@ -96,6 +96,7 @@ function mtCands(){const me=G.me,ch=pch();if(G.off<0||!ch)return[];const A=G.me.
  return members(ch).filter(m=>!m.P&&m.p==me.p&&(m.yrs||0)>=6&&!m.rv&&relPeek(m)>-10&&Math.abs(m.ideo-me.ideo)<.5&&!(A.mt&&A.mt.id==m.id)).map(m=>{const ld=G.ld[ch],leader=ld&&(m.id==ld.lead||m.id==ld.min);return{m,s:.4*m.yrs+3*m.amb+2*(m.int||.5)-2*Math.abs(m.ideo-me.ideo)+.05*relPeek(m)+(leader?3:0)}}).sort((a,b)=>b.s-a.s||a.m.id-b.m.id).slice(0,4)}
 function mtP(m){const me=G.me;return cl(.28+.02*relPeek(m)+.2*(1-Math.abs(m.ideo-me.ideo))+(m.cat==me.exp?.1:0)+.001*(me.nid||0)-.12*(m.amb>.7?1:0),.1,.85)}
 function mtAsk(mid){const A=wrS(),m=who(mid);if(!m||m.P||m.out?.how==="died"||G.off<0)return;if(A.mt){const prior=who(A.mt.id);if(!prior||prior.out?.how==="died")mtEnd(prior?"they have died":"they are no longer available")}if(A.mt){msg="You already have a mentor.";return render()}
+ if(!mtCands().some(c=>c.m.id===mid)){msg="That mentorship request is no longer available.";return render()}
  if(G.n.q-A.mq<4){msg="You asked recently; a request that keeps coming back looks needy. Wait a year.";return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.mq=G.n.q;
  if(hn(mid,G.n.q*7+3)<mtP(m)){A.mt={id:mid,q:G.n.q,n:0,mq:-9,in:[]};remember(m,"mentor",3,"agreed to mentor you",0);chron(m,`Took ${G.me.nm} under their wing`);digest(`${m.nm} agrees to be your mentor.`);msg=`${m.nm} agrees to mentor you. Meet them each quarter; they will vouch for you with people who do not know you yet.`}
@@ -110,6 +111,7 @@ function mtMeet(){const A=wrS(),m=A.mt&&who(A.mt.id);if(!m||m.out?.how==="died")
 function mtEnd(why){const A=wrS();if(!A.mt)return;const m=who(A.mt.id);A.mt=null;if(why)digest(m?`${m.nm} is no longer your mentor: ${why}`:"Your mentor is no longer available. You can ask another colleague after the usual waiting period.")}
 // the junior colleague who asks you to take them on
 function wrMentee(it,oid,m,done){
+ if(oid!=="yes"&&oid!=="no")return;
  // Historical people remain resolvable by who(); an unavailable inviter cannot accept a new commitment.
  if(!m||m.P||m.out?.how==="died")return done("That mentorship invitation is no longer available.");
  const A=wrS();if(oid=="yes"){if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.pr=(A.pr||[]).concat(m.id);remember(m,"mentor",4,"you agreed to mentor them",0);chron(m,`Was mentored by ${G.me.nm}`);return done(`You took ${m.nm} on. They will remember who gave them a start.`)}
