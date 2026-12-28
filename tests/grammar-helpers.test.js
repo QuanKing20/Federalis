@@ -3,7 +3,7 @@ const test = require("node:test"), assert = require("node:assert/strict"), fs = 
 const src = fs.readFileSync(path.join(__dirname, "..", "desktop-preview/src/util.js"), "utf8");
 const grab = name => { const m = new RegExp("^(?:const " + name + "=.*|\\/\\*[^\\n]*\\*\\/\\nconst " + name + "=.*)$", "m").exec(src); assert.ok(m, name + " not found"); return m[0]; };
 const ctx = vm.createContext({});
-vm.runInContext([grab("nn"), grab("capFirst"), grab("aAn")].join("\n"), ctx);
+vm.runInContext([grab("sfmt"), grab("nn"), grab("capFirst"), grab("aAn")].join("\n"), ctx);
 const run = c => vm.runInContext(c, ctx);
 test("nn agrees a noun with its number", () => {
   assert.equal(run('nn(1,"seat")'), "1 seat");
@@ -31,4 +31,13 @@ test("per-person budget amounts carry thousands separators", () => {
     assert.equal(vm.runInContext(`pdl(${input})`, economy), expected);
   assert.equal(vm.runInContext("resTxt(1234.6)", economy), "reserve $1,235");
   assert.equal(vm.runInContext("resTxt(-1234.6)", economy), "arrears of $1,235");
+});
+test("sfmt signs numbers with a true minus and never shows negative zero", () => {
+  assert.equal(run('sfmt(1.2)'), "+1.2");
+  assert.equal(run('sfmt(-0.4)'), "−0.4");
+  assert.equal(run('sfmt(0)'), "0.0");
+  assert.equal(run('sfmt(-0.04)'), "0.0");
+  assert.equal(run('sfmt(0.04)'), "0.0");
+  assert.equal(run('sfmt(1.2,0)'), "+1");
+  assert.equal(run('sfmt(-0.4,0)'), "0");
 });
