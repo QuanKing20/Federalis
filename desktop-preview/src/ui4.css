@@ -2584,3 +2584,9 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body main.view[data-screen="People"] .r80-doss .drawer{position:relative !important;transform:none !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body main.view[data-screen="People"] .r80-doss .r80-dossbody,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body main.view[data-screen="People"] .r80-doss{overflow:visible}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body main.view[data-screen="People"] > header.scene .people-strip .ps small{-webkit-line-clamp:unset !important;display:block !important;overflow:visible !important}
+
+/* People banner meets the shared banner standard: title 40px, band about 200px */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene{min-height:198px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .cap :is(h2,h1){font-size:2.5rem !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps img{width:72px !important;height:72px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps{width:112px !important;flex-basis:112px}

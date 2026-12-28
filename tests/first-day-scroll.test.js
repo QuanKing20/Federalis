@@ -19,8 +19,13 @@ test("dismissing the first-day briefing returns to the top of the Office page", 
     await p.locator("#ng-sd").fill("52"); await p.locator("#wnext").click();
     await p.locator("#main-content").waitFor({ state: "visible" });
     const btn = p.getByRole("button", { name: "Continue to your desk" });
+    // The welcome page now fits the first screen, so the button is no longer below the fold. Scroll the page down by hand
+    // so the test still proves that closing the briefing returns a player who has scrolled to the top.
+    await btn.waitFor({ state: "visible" });
+    assert.ok(await btn.evaluate(b => b.getBoundingClientRect().bottom <= innerHeight), "the first-day button fits on the first screen at 1280x720");
+    await p.evaluate(() => { document.querySelector(".main").scrollTop = 300; });
+    assert.ok(await p.evaluate(() => document.querySelector(".main").scrollTop) > 100, "the page must be scrolled for this test to mean anything");
     await btn.scrollIntoViewIfNeeded();
-    assert.ok(await p.evaluate(() => document.querySelector(".main").scrollTop) > 100, "the button must be below the fold for this test to mean anything");
     await btn.click(); await p.waitForTimeout(300);
     assert.equal(await p.evaluate(() => document.querySelector(".main").scrollTop), 0);
   } finally { await b.close(); }
