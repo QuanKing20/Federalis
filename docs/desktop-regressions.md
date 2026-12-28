@@ -277,3 +277,16 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#833](https://github.com/QuanKing20/Republic/pull/833) | Shared faces and maps, proven on Chamber, Elections and Executive | `tests/faces-1225.test.js`, `tests/bill-path-1225.test.js` |
 | [#835](https://github.com/QuanKing20/Republic/pull/835) | Guide sweep: fix stale text, merge overlapping topics | `tests/guide-governing.test.js`, `tests/grammar-helpers.test.js`, `tests/encyc.test.js` |
 | [#843](https://github.com/QuanKing20/Republic/pull/843) | Faces and maps where they tell the player something (Laws, Press, Office, Economy, Energy) | `tests/faces2-1225.test.js` |
+
+## Desktop layout checks
+
+Install Playwright Core and set `REPUBLIC_BROWSER` to your Chromium executable if you use a local browser. Run each script below from the repository root with `desktop-preview` as its first argument. For example, `node candidate-qa/desktop-layout/density.cjs desktop-preview` checks four election layouts at two scales and four widths in two states. It also verifies that browsing keeps the save unchanged and a campaign action survives reloading.
+
+| Source | Scenario | Browser check |
+| --- | --- | --- |
+| [#457](https://github.com/QuanKing20/Republic/pull/457) | OVER­NIGHT desktop V5 — restore all Chamber graphics choices | `candidate-qa/desktop-layout/v5-layout.cjs` |
+| [#458](https://github.com/QuanKing20/Republic/pull/458) | OVERNIGHT desktop V6 — keep Justice state comparisons readable at large scale | `candidate-qa/desktop-layout/v6-justice.cjs` |
+| [#459](https://github.com/QuanKing20/Republic/pull/459) | OVERNIGHT desktop V7 — responsive Ledger career and command bars | `candidate-qa/desktop-layout/v7-shell.cjs` |
+| [#461](https://github.com/QuanKing20/Republic/pull/461) | OVERNIGHT desktop V8 — readable Energy and History reports | `candidate-qa/desktop-layout/v8-reports.cjs` |
+| [#465](https://github.com/QuanKing20/Republic/pull/465) | CH110 desktop • Align handbook search with Enter and fit enlarged displays | `candidate-qa/desktop-layout/handbook.cjs` |
+| [#478](https://github.com/QuanKing20/Republic/pull/478) | Draft: Elections density on V11 (state each metric once above the moves) | `candidate-qa/desktop-layout/density.cjs` |

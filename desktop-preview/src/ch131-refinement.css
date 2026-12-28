@@ -428,3 +428,20 @@ html[data-graphics-sprint="1"] .shell main.view[data-screen="Stories"] .ch67-fee
     display: block !important;
   }
 }
+
+/* Give the race title its own row when enlarged controls fill the header. */
+@container campaign (max-width: 780px) {
+  html[data-graphics-sprint="1"] main.view[data-screen="Elections"] .rkv-a .rk-bar-head {
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    grid-template-areas: "kick kick" "title title" "left wallet";
+  }
+  html[data-graphics-sprint="1"] main.view[data-screen="Elections"] .rkv-a .rk-bar-head > div:first-child > small {
+    white-space: normal;
+  }
+}
+
+/* Let the commitment label move below the issue in narrow sidebars. */
+main.view[data-screen="Elections"] .rk-none aside.rk-pane .c > .row.n {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}

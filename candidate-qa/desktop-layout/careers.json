@@ -1,0 +1,134 @@
+{
+  "cases": [
+    {
+      "wizard": {
+        "config": {
+          "home": "OH"
+        },
+        "actions": [
+          [
+            "click",
+            "button[onclick=\"mnNew()\"]"
+          ],
+          [
+            "click",
+            "button[data-g=\"pid\"][data-v=\"unique05\"]"
+          ],
+          [
+            "click",
+            "#wnext"
+          ],
+          [
+            "fill",
+            "#ng-nm",
+            "Explorer North"
+          ],
+          [
+            "fill",
+            "#ng-age",
+            "40"
+          ],
+          [
+            "click",
+            "#wnext"
+          ],
+          [
+            "click",
+            "#wnext"
+          ],
+          [
+            "click",
+            "#wnext"
+          ],
+          [
+            "click",
+            "button[data-g=\"start\"][data-v=\"office\"]"
+          ],
+          [
+            "select",
+            "#ng-st",
+            "OH"
+          ],
+          [
+            "click",
+            "#wnext"
+          ],
+          [
+            "fill",
+            "#ng-sd",
+            "173"
+          ],
+          [
+            "click",
+            "#wnext"
+          ]
+        ]
+      }
+    },
+    {
+      "wizard": {
+        "config": {
+          "home": "CA"
+        },
+        "actions": [
+          [
+            "click",
+            "button[onclick=\"mnNew()\"]"
+          ],
+          [
+            "click",
+            "button[data-g=\"pid\"][data-v=\"new09\"]"
+          ],
+          [
+            "click",
+            "#wnext"
+          ],
+          [
+            "fill",
+            "#ng-nm",
+            "Explorer West"
+          ],
+          [
+            "fill",
+            "#ng-age",
+            "38"
+          ],
+          [
+            "click",
+            "#wnext"
+          ],
+          [
+            "click",
+            "#wnext"
+          ],
+          [
+            "click",
+            "#wnext"
+          ],
+          [
+            "click",
+            "button[data-g=\"start\"][data-v=\"organizer\"]"
+          ],
+          [
+            "select",
+            "#ng-st",
+            "CA"
+          ],
+          [
+            "click",
+            "#wnext"
+          ],
+          [
+            "fill",
+            "#ng-sd",
+            "299"
+          ],
+          [
+            "click",
+            "#wnext"
+          ]
+        ]
+      }
+    }
+  ]
+}
