@@ -590,3 +590,12 @@ test("launcher: the quarter message is a quarter report with one line per item, 
     assert.match(r.h, /^Q\d \d{4}/); assert.equal(r.kick, "Quarter report"); assert.ok(r.li.length >= 1 && r.li.every(x => /[.!?”"]$/.test(x.trim())), JSON.stringify(r));
   });
 });
+
+test("launcher Energy page: the control-room painting is framed on its wall screens, not the ceiling lights", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(700);
+    const r = await p.evaluate(() => { const m = document.querySelector('main.view[data-screen="Energy"]'), c = getComputedStyle(m); return { pos: c.backgroundPositionY, size: c.backgroundSize, bg: c.backgroundImage.includes("power-grid") || (m.style.getPropertyValue("--office-bg") || "").includes("power-grid") }; });
+    assert.ok(r.bg, "Energy uses the power-grid painting " + JSON.stringify(r));
+    assert.ok(parseFloat(r.pos) >= 60 && /auto 1[2-9]\d%|auto [2-9]\d\d%/.test(r.size.replace(/\s+/g, " ").replace("auto", "auto ").replace("  ", " ")) || /1[2-9]\d%/.test(r.size), JSON.stringify(r));
+  });
+});

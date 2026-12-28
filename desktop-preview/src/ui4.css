@@ -2776,3 +2776,6 @@ html body .shell main.view select{padding-right:34px}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip{flex-wrap:nowrap !important;min-width:0 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps{flex:1 1 0 !important;width:auto !important;min-width:0 !important;max-width:112px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps *{min-width:0;overflow-wrap:anywhere}
+
+/* Energy: the control-room painting is framed on its wall screens and operators, not on the ceiling lights */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"][data-screen][data-screen]{background-size:auto 160% !important;background-position:50% 74% !important}
