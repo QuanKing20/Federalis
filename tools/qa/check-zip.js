@@ -41,7 +41,7 @@ async function main() {
   let dir = arg;
   if (/\.zip$/i.test(arg)) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "republic-zip-")); process.platform === "win32" ? cp.execFileSync(path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe"), ["-xf", path.resolve(arg), "-C", tmp]) : cp.execFileSync("unzip", ["-q", path.resolve(arg), "-d", tmp]);
-    dir = fs.existsSync(path.join(tmp, "Republic")) ? path.join(tmp, "Republic") : tmp;
+    dir = tmp; for (let i = 0; i < 3 && !fs.existsSync(path.join(dir, "tools", "runtime-profile")); i++) { const sub = fs.readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()); if (sub.length !== 1) break; dir = path.join(dir, sub[0].name); } // the one folder inside the zip, whatever it is called
   }
   const problems = await checkDir(path.resolve(dir));
   if (problems.length) { console.error("FAIL (" + problems.length + "):\n" + [...new Set(problems)].slice(0, 40).join("\n")); process.exit(1); }
