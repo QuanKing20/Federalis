@@ -21,6 +21,7 @@ async function contrastFails(browser, p, tab) {
     while ((n = w.nextNode())) {
       const s = n.textContent.trim(); if (s.length < 3) continue; const e = n.parentElement;
       if (e.closest("svg,button,input,select,textarea,[aria-hidden=true]")) continue;
+      if (e.closest("details:not([open])") && !e.closest("summary")) continue;
       const r = document.createRange(); r.selectNodeContents(n); const bb = r.getBoundingClientRect();
       if (bb.width < 8 || bb.height < 6 || bb.bottom > vh || bb.top < 60 || bb.left < 210) continue;
       const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none") continue;
@@ -53,7 +54,7 @@ test("Painted screens: text has WCAG AA contrast against the brightest and darke
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const all = [];
-    for (const t of ["Office", "Elections", "Legislature", "Draft", "Laws", "People", "Stories", "State", "News"]) {
+    for (const t of ["Office", "Elections", "Legislature", "Draft", "Laws", "People", "Stories", "State", "News", "Executive", "Courts", "Justice", "Economy", "Energy", "History"]) {
       const p = await open(browser); await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(1200);
       const bad = await contrastFails(browser, p, t); if (bad.length) all.push(t + ": " + bad.slice(0, 5).join(" | "));
       await p.context().close();
