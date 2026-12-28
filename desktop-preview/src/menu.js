@@ -14,7 +14,8 @@ const WST=["Identity","Appearance","Beliefs","Background","Constituency","Summar
 // ---- character creation data
 const STYL=[["inst","Institutionalist","Works through party and committee; trusted by the whips.",-1],["prag","Pragmatist","Inside when it helps, outside when it must.",0],["insg","Insurgent","Runs against the system: bolder, less loyal, louder.",1]];
 const ixOf=p=>Math.round(100*posIdeo(p));
-function wzFac(pt,ix,pa){if(pa=="I")return"Independent, caucusing with the "+(pt=="D"?"Democrats":"Republicans");return pt=="D"?(ix<-60?"Progressive Caucus":ix<-25?"Mainstream Democrats":ix<=10?"Blue Dog Coalition":"Maverick Democrat"):(ix>60?"Freedom Caucus":ix>25?"Mainstream Republicans":ix>=-10?"Moderate Republicans":"Maverick Republican")}
+// The caucus the career really assigns: the same rule as the game (facOf, office.js).
+function wzFac(pt,ix,pa){if(pa=="I")return"Independent, caucusing with the "+(pt=="D"?"Democrats":"Republicans");return FACS[facOf({p:pt,ideo:ix/100})][0]}
 const IXL=v=>v<-70?"Far left":v<-30?"Liberal":v<-10?"Center-left":v<=10?"Centrist":v<30?"Center-right":v<70?"Conservative":"Far right";
 // the stances that define a person, strongest first
 const posTop=(p,n=4)=>POL.map((a,i)=>[i,Math.abs(p[i])*POLW[i]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
@@ -109,8 +110,8 @@ function bsumH(){const ix=ixOf(NG.pos),pp=effP(),f=wzFac(pp,ix,NG.pa),nr=nearest
  return`<div class="stat3"><div><small>Overall</small><b>${IXL(ix)}</b></div><div><small>You sit with</small><b style="font-size:calc(15px*var(--ts))">${f}</b></div><div><small>Closest identity</small><b style="font-size:calc(15px*var(--ts))">${nr.d<.34?nr.nm:"Your own mix"}</b></div></div>
  <p class="m" style="margin:10px 0 0">${brk.length&&NG.pa!="I"?`<b style="color:#e0a050">Breaks with your party on:</b> ${brk.join(", ")}. Expect friction in primaries and with leadership. `:NG.pa=="I"?`As an independent you have no party machine or primary, but nobody owes you a vote either. `:""}${top.length?`Starting goodwill: ${top.join(" · ")}.`:"You start with no strong group ties."}</p>`}
 // ---- background and platform
-function ngBg(id){NG.bg=id;const b=BGS.find(x=>x.id==id);if(b&&!NG.pri.includes(b.x)){NG.pri=[b.x].concat(NG.pri.filter(x=>x!=b.x)).slice(0,3)}stpUp();pvUp()}
-function ngPri(k){const i=NG.pri.indexOf(k);if(i>=0)NG.pri.splice(i,1);else if(NG.pri.length<3)NG.pri.push(k);else{msg="Pick at most three: a platform is a promise you will be held to.";render();return}wzMark("pri",k);const n=$("pri-n");if(n)n.textContent=NG.pri.length+" of 3 chosen";document.querySelectorAll&&document.querySelectorAll('[data-g="pri"]').forEach(b=>b.classList.toggle("on",NG.pri.includes(b.dataset.v)));pvUp()}
+function ngBg(id){NG.bg=id;stpUp();pvUp()}
+function ngPri(k){const i=NG.pri.indexOf(k);if(i>=0)NG.pri.splice(i,1);else if(NG.pri.length<3)NG.pri.push(k);else{const w=$("pri-n");if(w&&w.closest&&w.closest(".pz")){w.textContent="Three is the limit. Take one off first.";w.classList.add("lim");return}msg="Pick at most three: a platform is a promise you will be held to.";render();return}wzMark("pri",k);const n=$("pri-n");if(n){n.textContent=NG.pri.length+" of 3 chosen";n.classList&&n.classList.remove("lim")}document.querySelectorAll&&document.querySelectorAll('[data-g="pri"]').forEach(b=>b.setAttribute("aria-pressed",b.classList.toggle("on",NG.pri.includes(b.dataset.v))));pvUp()}
 // ---- constituency
 const ngEc={};
 function ngEcon(st){if(ngEc[st])return ngEc[st];const R0=R;R=17;let s;try{s=mk(st)}finally{R=R0}const e0=typeof ECOSTART!=="undefined"?ECOSTART[st]:null;if(e0)s.u=e0[0];const ind=s.ec.ind.map((x,i)=>[IND[i][1],x.e]).sort((a,b)=>b[1]-a[1]).slice(0,3);return ngEc[st]={ind,u:s.u,pov:s.pov}}
@@ -209,7 +210,7 @@ function keptNoteText(){if(G||typeof SB==='undefined'||!SB.enabled)return '';con
 function navH(){const s=MN.step,ok=pfOn()?(ngHasPortrait()&&(s===0||!!NG.nm.trim())):!!NG.nm.trim();return`<button class="s" onclick="${s?"wzGo(-1)":"mnGo('main')"}">${s?"← Back":"← Menu"}</button><span class="sp"></span><small>Step ${s+1} of ${WST.length}${s===WST.length-1?esc(keptNoteText()):""}</small>${s<WST.length-1?`<button id="wnext" onclick="wzGo(1)"${ok?"":" disabled"}>Continue →</button>`:`<button class="big" id="wnext" onclick="wzBegin()"${ok&&!keptFullNote()?"":" disabled"}>Begin your career</button>`}${s===WST.length-1&&keptFullNote()?`<small class="m" role="alert" style="flex-basis:100%">${esc(keptFullNote())} <button class="s" onclick="mnGo('load')">Open Load career</button></small>`:""}`}
 function wzAllowed(n){if(pfOn()){if(n>0&&!ngHasPortrait())return 0;if(n>1&&!NG.nm.trim())return 1}else if(n>0&&!NG.nm.trim())return 0;return n}
 function wzGo(d){MN.wip=1;const n=MN.step+d;if(n<0||n>=WST.length)return;wzSet(n)}
-function wzSet(n){n=wzAllowed(n);const e=n!==MN.step&&hasDom()&&$("stp");if(e)e.scrollTop=0;MN.step=n;render()} // a new page opens at its top
+function wzSet(n){n=wzAllowed(n);const e=n!==MN.step&&hasDom()&&$("stp");if(e)e.scrollTop=0;MN.step=n;if(n===5)MN.rv=0;render()} // a new page opens at its top
 const partyLab=()=>NG.pa=="I"?"Independent":NG.pa=="D"?"Democrat":"Republican";
 function cfgOf(){const pos=NG.pos.slice();return{start:NG.start||"office",st:NG.st,pt:effP(),aff:NG.pa=="I"?"I":"",sd:NG.sd,se:NG.se,nm:NG.nm,ix:ixOf(pos),bg:NG.bg,app:{...NG.app,...(pfOn()?{pid:(ngMe(),NG.app.pid)}:{})},age:NG.age,pos,idn:NG.idn,pri:NG.pri.slice(),grp:grpOf(pos),loy:-NG.sty*.12,rsk:NG.sty*.12}}
 // starting a career never silently replaces a running one: the player is asked, and can save it first

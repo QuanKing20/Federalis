@@ -28,14 +28,29 @@ test("the pages say what is true: years, ages, seats and the ballot's own rules"
   assert.equal(J(run, "PZ_SE.map(x=>x[1])").join(), "20,0,-10", "the same leans as seatLean and sim.js");
   run("NG.age=40;NG.start='office';NG.st='NE'"); assert.match(run("pzReview()"), /State senator in the unicameral Legislature/); assert.doesNotMatch(run("pzHome()"), /undefined|NaN/);
 });
-test("a maverick is not said to join a caucus", () => {
-  const run = wiz();
-  run('NG.pa="R"');
-  const at = ix => run(`wzJoin("R",${ix})`);
-  assert.match(at(-50), /^You would sit as a <b>Maverick/);
-  assert.match(at(80), /^You would join the <b>Freedom Caucus/);
+test("the caucus on the page is the caucus the career gives, for every identity", () => {
+  for (const pa of ["D", "R"]) for (const id of J(wiz(), `IDN.${pa}.map(x=>x[0])`)) {
+    const run = wiz(); run(`NG.nm="Dana Reyes";ngParty("${pa}");ngIdn("${id}")`); const said = run(`wzFac(effP(),ixOf(NG.pos),NG.pa)`); assert.ok(run("prEffects(2)[1][0]").includes(said)); assert.ok(run("pzReview()").includes("Caucus you would join: " + said));
+    run("wzBegin()"); assert.equal(said, run("FACS[facOf(G.me)][0]"), id);
+  }
 });
-
+test("trying an identity keeps the answers given by hand", () => {
+  const run = wiz(); run("NG.idn='custom';NG.pos=NG.pos.map((v,i)=>i%2?2:-2);var mine=NG.pos.slice();pzIdn('prog')"); assert.equal(run("NG.idn"), "prog"); assert.match(run("pzPolitics()"), /Your earlier answers are kept here/);
+  run("pzMix()"); assert.equal(run("NG.idn+(''+NG.pos===''+mine)"), "customtrue");
+});
+test("what the player promised is theirs: another job never changes it, and a fourth is refused", () => {
+  const run = wiz(); run("NG.pri=['edu','hlt']");
+  for (const b of J(run, "BGS.map(b=>b.id)")) { run(`ngBg("${b}")`); assert.deepEqual(J(run, "NG.pri"), ["edu", "hlt"], b); }
+  run("NG.pri=['edu','hlt','inf'];ngPri('wel')"); assert.deepEqual(J(run, "NG.pri"), ["edu", "hlt", "inf"]);
+  assert.ok(parseFloat(run('pzNmSize("Bo Li")')) > parseFloat(run('pzNmSize("Montgomeryfeatherstonehaughwhit")')), "a long word is printed smaller");
+});
+test("the Politics page counts beliefs alone, and the parties' figures come from the game's chambers", () => {
+  const run = wiz(); run("NG.st='TX'"); const at = () => run("prEffects(2)[1].join('|')"), was = at(); run("NG.bg='broker'"); assert.equal(at(), was, "the job is not counted before it is chosen");
+  assert.match(at(), /Goodwill, out of 100/); const split = J(run, "Object.entries(LEGSPLIT).filter(x=>x[0]!=='NE').map(x=>x[1].H).filter(Boolean)");
+  for (const p of ["D", "R"]) assert.ok(run("pzPolitics()").includes(`Leads ${split.filter(h => h[0] === p && h[1] > h[2]).length} state houses.`));
+  assert.match(require("node:fs").readFileSync(path.join(ROOT, "src/sim.js"), "utf8"), /G=\{S,home:st,n:\{q:0,[^}]*pp:"R"/, "a career opens with a Republican president");
+  assert.match(run("prEffects(4)[1][0]"), /Democrats hold.*82 of 150/, "Texas elected a Democratic House in 2026"); assert.match(run("pzHome()"), /leans for president/, "so the map says what its colors mean");
+});
 test("drawing the pages changes nothing: no seeded random draw, no change to an open career", () => {
   const run = wiz(); run("NG.nm='Dana Reyes';wzBegin();var before=JSON.stringify(G),ng=JSON.stringify(NG)"); run("for(let i=1;i<6;i++)pzStep(i)");
   assert.equal(run("JSON.stringify(G)===before&&JSON.stringify(NG)===ng"), true);
@@ -49,6 +64,7 @@ test("launcher: the whole way by mouse and keyboard, readable and inside the win
     const look = async () => { await p.waitForTimeout(350); return p.evaluate(() => {
       const st = document.querySelector("#stp"), out = [], box = st.getBoundingClientRect();
       const lum = c => { const v = c.map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+      if (document.documentElement.scrollHeight > innerHeight) out.push("the window itself scrolls");
       if (st.scrollWidth > st.clientWidth + 1) out.push("the page scrolls sideways");
       for (const e of st.querySelectorAll("*")) { if (e.closest("svg,option") || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const r = e.getBoundingClientRect(); if (!r.width) continue;
         if (r.right > box.right + 1) out.push("outside: " + e.textContent.slice(0, 40)); if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== "inline") out.push("cut: " + e.textContent.slice(0, 40));
@@ -69,6 +85,10 @@ test("launcher: the whole way by mouse and keyboard, readable and inside the win
       await p.locator("#wnext").click(); await p.locator("#ng-st").selectOption("TX"); await p.locator('[data-g="se"][data-v="up"]').click(); await p.locator('[data-g="start"][data-v="organizer"]').click(); assert.equal(await p.evaluate(() => NG.st + NG.se + NG.start), "TXuporganizer"); assert.deepEqual(await look(), [], at + " home");
       await p.locator("#wnext").click(); assert.match(await p.locator(".pz-fly").innerText(), /Alexandria Montgomery-Whitfiel[\s\S]*Texas/); assert.deepEqual(await look(), [], at + " review");
       await p.locator('[data-k="rv-life"]').click(); assert.equal(await p.evaluate(() => MN.step), 3, "Change goes to the page it names");
+      const pr = p.locator('[data-g="pri"]'); await p.evaluate(() => { NG.pri = []; stpUp(); }); for (let i = 0; i < 4; i++) await pr.nth(i).click(); assert.match(await p.locator("#pri-n").textContent(), /Three is the limit/); assert.equal(await p.locator('[data-g="pri"][aria-pressed="true"]').count(), 3);
+      await p.locator(".op-rv").click(); assert.equal(await p.evaluate(() => MN.step), 5, "one button leads back to the review"); assert.equal(await p.locator(".op-rv").count(), 0);
+      for (let i = 1; i < 6; i++) { await p.evaluate(i => wzSet(i), i); await p.waitForTimeout(120); const [more, sign] = await p.evaluate(() => { const s = $("stp"), f = s.querySelector(".pz-fly"); return [f ? f.getBoundingClientRect().bottom > s.getBoundingClientRect().bottom : s.scrollHeight - s.clientHeight >= 30, !$("pz-down").hidden]; }); assert.equal(sign, more, at + " step " + (i + 1) + ": the sign tells whether the page goes on"); }
+      await p.evaluate(() => wzSet(4)); await p.waitForTimeout(120); if (width > 1000 && height > 700) assert.equal(await p.locator("#pz-down").isVisible(), false, at + ": the seat is in view without scrolling");
     }
     assert.deepEqual(errs, []);
   } finally { await browser.close(); game.server.close(); if (game.server.closeAllConnections) game.server.closeAllConnections(); }

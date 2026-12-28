@@ -9,8 +9,8 @@
 
 - Identity, Politics, Background, Home state and Review are redrawn to match the portrait step (`desktop-preview/src/steps.js`, `printart.js`, `steps.css`; docs/research/opening.md): a ballot, party posters, job prints, a state sheet and a campaign flyer, in the player's party colors. Same choices and same rules as before; no save change, no `rnd()`.
 - Ten new drawings are code (`PA_ART`), four flat tones each. No picture was generated.
-- Fixed: a new step opened scrolled to where the last one was; a politician without a caucus was told they would "join the Maverick Republican".
-- Known limits: at 1280x720 and smaller most steps scroll; the ballot is a generic sample. Tests: `tests/creation-steps.test.js`.
+- Fixed: a new step opened scrolled to where the last one was; the pages named the wrong caucus for Blue Dog, Reform Democrat and Fiscal Conservative (`wzFac` now uses `facOf`); trying another job replaced promises already chosen; the hidden save note made the window 67 px too tall, so the wheel slid the page up.
+- Known limits: Politics is long; Review scrolls at 1280x720, and a "More below" sign says so; smaller windows scroll more; the ballot is a generic sample. Tests: `tests/creation-steps.test.js`.
 
 ## 2026-12-28: the opening, redesigned (everything before the first quarter)
 
