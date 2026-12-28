@@ -20,7 +20,7 @@ const calOn=()=>!!(G&&G.cal);
 // every office (state offices can differ: a listed simplification). Elections in odd-numbered years (state offices only: KY, LA, MS, NJ, VA) keep the plain calendar: filing closes with the first quarter and the primary falls in the second. Alabama, Louisiana and Virginia use one date of a split or office-specific schedule (see the note). New games only (G.cal): older saves keep March and June.
 const FILEC=Object.fromEntries("AL:1/23,5/19 AK:6/1,8/18 AZ:3/23,7/21 AR:11/11*,3/3 CA:3/6,6/2 CO:3/18,6/30 CT:6/9,8/11 DE:7/14,9/15 FL:4/24,8/18 GA:3/6,5/19 HI:6/2,8/8 ID:2/27,5/19 IL:11/3*,3/17 IN:2/6,5/5 IA:3/13,6/2 KS:6/1,8/4 KY:1/9,5/19 LA:1/14,5/16 ME:3/16,6/9 MD:2/24,6/23 MA:6/2,9/1 MI:4/21,8/4 MN:6/2,8/11 MS:12/26*,3/10 MO:3/31,8/4 MT:3/4,6/2 NE:2/17,5/12 NV:3/13,6/9 NH:6/12,9/8 NJ:3/23,6/2 NM:2/3,6/2 NY:4/6,6/23 NC:12/19*,3/3 ND:4/6,6/9 OH:2/4,5/5 OK:4/3,6/16 OR:3/3,5/19 PA:3/10,5/19 RI:6/24,9/9 SC:3/30,6/9 SD:3/31,6/2 TN:3/10,8/6 TX:12/8*,3/3 UT:3/13,6/23 VT:5/28,8/11 VA:5/26,8/4 WA:5/8,8/4 WV:1/31,5/12 WI:6/1,8/11 WY:5/29,8/18".split(" ").map(x=>{const[a,b]=x.split(":");return[a,b.split(",")]}));
 const MONN=["January","February","March","April","May","June","July","August","September","October","November","December"],qOfM=m=>m<=3?0:m<=6?1:2;
-// Dates worked out from the statute for each year (docs/research/ballot-access-50-states.md, opened 2026-12-28). Ohio: the primary is the first Tuesday after the first Monday in May, and in presidential-primary years all primaries are the third Tuesday after the first Monday in March (ORC 3501.01(E)); filing closes at 4 p.m. on the 90th day before it (ORC 3513.05). States with no rule below have only the FEC dates of 2026 (FILEC): they are exact in 2026 and an approximate month in any other year, because copying them forward lands on the wrong weekday and on the wrong day of the month.
+// Dates worked out from the statute for each year (docs/research/ballot-access-50-states.md, opened 2026-12-28). Ohio: the primary is the first Tuesday after the first Monday in May, and in presidential-primary years all primaries are the third Tuesday after the first Monday in March (ORC 3501.01(E)); filing closes at 4 p.m. on the 90th day before it (ORC 3513.05). Mississippi is the one state with no rule below: it has only the FEC dates of 2026 (FILEC): they are exact in 2026 and an approximate month in any other year, because copying them forward lands on the wrong weekday and on the wrong day of the month.
 const DAYMS=864e5,firstMon=(y,m)=>{let d=new Date(Date.UTC(y,m,1));while(d.getUTCDay()!==1)d=new Date(d.getTime()+DAYMS);return d};
 const nthDow=(y,m,dow,n)=>{let d=new Date(Date.UTC(y,m,1));while(d.getUTCDay()!==dow)d=new Date(d.getTime()+DAYMS);return new Date(d.getTime()+(n-1)*7*DAYMS)};
 // Texas: the general primary is the first Tuesday in March of every even year (Election Code 41.007(a)); the filing deadline is 6 p.m. on the second Monday in December of the odd year before it (172.023(a)). Read on texas.public.law, "verified May 26, 2025", opened 2026-12-28; the official statutes site would not load.
@@ -64,7 +64,72 @@ const FILDATES={
  MN:y=>{const p=nthDow(y,7,2,2);return[p,dayAdd(p,-70)]},
  // Massachusetts: papers by the last Tuesday in May for the legislature and the first Tuesday in June for statewide and federal offices (G.L. c. 53, s. 48). The primary is the seventh Tuesday before the general election, but the state secretary moves it when a religious holiday is near (s. 28; September 1 in 2026), so only the month is shown for later years.
  MA:(y,k)=>[y===2026?new Date(Date.UTC(y,8,1)):dayAdd(nthDow(y,10,1,1),1-49),k==="seat"||k==="ss"?lastDow(y,4,2):nthDow(y,5,2,1),y!==2026]};
-function filDates(st,yr,k){const [p,f,about]=FILDATES[st](yr,k);return{fm:f.getUTCMonth()+1,fd:f.getUTCDate(),prior:f.getUTCFullYear()<yr,pm:p.getUTCMonth()+1,pd:p.getUTCDate(),exact:true,priAbout:!!about}}
+// Fifth batch, read the same day (same note). Moves a day off a weekend, and off Presidents' Day where `hol` is set.
+const offWk=(d,hol)=>{const pd=nthDow(d.getUTCFullYear(),1,1,3).getTime();while(d.getUTCDay()%6===0||hol&&d.getTime()===pd)d=dayAdd(d,1);return d},
+ bizJan=(y,n)=>{let d=new Date(Date.UTC(y,0,new Date(Date.UTC(y,0,1)).getUTCDay()===0?3:2));for(;;){d=offWk(d);if(!--n)return d;d=dayAdd(d,1)}},
+ // Is the player asking about the office they already hold? Oregon and Nebraska close filing earlier for incumbents.
+ filInc=k=>!!(G&&G.me&&G.off>=0&&(!k||k===balKey(G.off===1?"gov":"seat"))),
+ bef=(p,n)=>[p,dayAdd(p,-n)],tueAfterMon=(y,m,n)=>dayAdd(nthDow(y,m,1,n),1);
+Object.assign(FILDATES,{
+ // Alabama: the Tuesday in May before Memorial Day, and the first Tuesday in March of a presidential year (Ala. Code 17-13-3); declarations 116 days before (17-13-5(a)).
+ AL:y=>bef(y%4===0?nthDow(y,2,2,1):dayAdd(lastDow(y,4,1),-6),116),
+ // Alaska: third Tuesday in August (AS 15.25.020); June 1, or June 2 when it is a Sunday (15.25.040(a),(b)).
+ AK:y=>{const f=new Date(Date.UTC(y,5,1));return[nthDow(y,7,2,3),f.getUTCDay()===0?dayAdd(f,1):f]},
+ // Arkansas: first Tuesday after the first Monday in March in every even year since Act 405 of 2025 (A.C.A. 7-7-203); party filing closes at noon on the eighth day after the first Monday in November before it.
+ AR:y=>[tueAfterMon(y,2,1),dayAdd(nthDow(y-1,10,1,1),8)],
+ // Connecticut: second Tuesday in August (C.G.S. 9-423); primary petitions by the 63rd day before it (9-400).
+ CT:y=>bef(nthDow(y,7,2,2),63),
+ // Delaware: second Tuesday after the first Monday in September; notice of candidacy by noon on the second Tuesday in July (15 Del. C. 3101).
+ DE:y=>[dayAdd(tueAfterMon(y,8,1),7),nthDow(y,6,2,2)],
+ // Hawaii: second Saturday in August (HRS 12-2); first Tuesday in June (12-6).
+ HI:y=>[nthDow(y,7,6,2),nthDow(y,5,2,1)],
+ // Idaho: third Tuesday in May (I.C. 34-601); federal, state and legislative candidates by the twelfth Friday before it (34-704(2)).
+ ID:y=>bef(nthDow(y,4,2,3),81),
+ // Iowa: first Tuesday after the first Monday in June (Iowa Code 43.7); 81st day before it (43.11(2)).
+ IA:y=>bef(tueAfterMon(y,5,1),81),
+ // Kansas: first Tuesday in August (K.S.A. 25-203); noon on June 1, moved off a weekend (25-205).
+ KS:y=>[nthDow(y,7,2,1),offWk(new Date(Date.UTC(y,5,1)))],
+ // Kentucky: first Tuesday after the third Monday in May (KRS 118.025(3)); first Friday after the first Monday in January (118.165).
+ KY:y=>[tueAfterMon(y,4,3),dayAdd(nthDow(y,0,1,1),4)],
+ // Louisiana party primary: last Saturday in March of a presidential year, otherwise the third Saturday in April, moved a week when it meets Easter or Passover (R.S. 18:402); filing closes on the Friday after the third Wednesday in December, or the second Wednesday in January (18:467, 468). 2026 had its own dates. Only 2028 was checked against the religious holidays, so later primaries show the month.
+ LA:y=>y===2026?null:y%4===0?[lastDow(y,2,6),dayAdd(nthDow(y-1,11,3,3),2),y!==2028]:[nthDow(y,3,6,3),dayAdd(nthDow(y,0,3,2),2),true],
+ // Maine: second Tuesday in June (21-A M.R.S. 339); March 15 (335(8)), moved off a weekend as in 2026.
+ ME:y=>[nthDow(y,5,2,2),offWk(new Date(Date.UTC(y,2,15)))],
+ // Montana: first Tuesday after the first Monday in June (MCA 13-1-107); 90 days before it (13-10-201(7)).
+ MT:y=>bef(tueAfterMon(y,5,1),90),
+ // Nebraska: first Tuesday after the second Monday in May (Neb. Rev. Stat. 32-401); anyone who holds an elective office by February 15, everyone else by March 1 (32-606), moved off a weekend or Presidents' Day as in 2026.
+ NE:y=>[tueAfterMon(y,4,2),offWk(G&&G.off<0?new Date(Date.UTC(y,2,1)):new Date(Date.UTC(y,1,15)),true)],
+ // Nevada: second Tuesday in June (NRS 293.175); second Friday after the first Monday in March (293.177(1)(b)).
+ NV:y=>[nthDow(y,5,2,2),dayAdd(nthDow(y,2,1,1),11)],
+ // New Hampshire: second Tuesday in September (RSA 653:8); Friday of the week after the first Wednesday in June (655:14).
+ NH:y=>[nthDow(y,8,2,2),dayAdd(nthDow(y,5,3,1),9)],
+ // New Jersey: Tuesday after the first Monday in June (N.J.S.A. 19:2-1); 71st day before it (19:23-14).
+ NJ:y=>bef(tueAfterMon(y,5,1),71),
+ // New Mexico: first Tuesday after the first Monday in June (NMSA 1-8-11); first Tuesday in February for statewide and U.S. House candidates, second Tuesday in March for the legislature (1-8-26).
+ NM:(y,k)=>[tueAfterMon(y,5,1),k==="seat"||k==="ss"?nthDow(y,2,2,2):nthDow(y,1,2,1)],
+ // North Dakota: second Tuesday in June (N.D.C.C. 16.1-11-01); 64th day before it (16.1-11-06).
+ ND:y=>bef(nthDow(y,5,2,2),64),
+ // Oklahoma: third Tuesday in June (26 O.S. 1-102); Friday after the first Wednesday in April (5-110).
+ OK:y=>[nthDow(y,5,2,3),dayAdd(nthDow(y,3,3,1),2)],
+ // Oregon: third Tuesday in May (ORS 254.056(2)); 70th day before it (249.037), and a week earlier for an elected incumbent seeking the same office (Secretary of State, March 3, 2026).
+ OR:(y,k)=>bef(nthDow(y,4,2,3),filInc(k)?77:70),
+ // Rhode Island: eighth Tuesday before the general election, or the Wednesday when that is the day after Labor Day (R.I.G.L. 17-15-1); the last Monday, Tuesday and Wednesday in a row in June (17-14-1).
+ RI:y=>{const p=dayAdd(tueAfterMon(y,10,1),-56),lab=nthDow(y,8,1,1),w=lastDow(y,5,3);return[p.getTime()===lab.getTime()+DAYMS?dayAdd(p,1):p,w]},
+ // South Carolina: second Tuesday in June (S.C. Code 7-13-40); from 2027, noon on March 25, moved off a weekend (7-11-15). 2026 closed on March 30.
+ SC:y=>[nthDow(y,5,2,2),offWk(new Date(Date.UTC(y,2,y<2027?30:25)))],
+ // South Dakota: first Tuesday after the first Monday in June (SDCL 12-2-1); third Tuesday in March since a 2026 law (12-6-4). 2026 closed on March 31.
+ SD:y=>y===2026?null:[tueAfterMon(y,5,1),nthDow(y,2,2,3)],
+ // Utah: fourth Tuesday in June (Utah Code 20A-1-201.5); fifth business day in January (20A-9-201.5). 2026 had its own window for U.S. House.
+ UT:y=>y===2026?null:[nthDow(y,5,2,4),bizJan(y,5)],
+ // Vermont: second Tuesday in August (17 V.S.A. 2351); fourth Thursday after the first Monday in May (2356).
+ VT:y=>[nthDow(y,7,2,2),dayAdd(nthDow(y,4,1,1),24)],
+ // Virginia: third Tuesday in June (Va. Code 24.2-515); 75th day before it (24.2-522). 2026 was held on August 4.
+ VA:y=>y===2026?null:bef(nthDow(y,5,2,3),75),
+ // West Virginia: second Tuesday in May (W. Va. Code 3-5-1); last Saturday in January (3-5-7).
+ WV:y=>[nthDow(y,4,2,2),lastDow(y,0,6)],
+ // Wyoming: first Tuesday after the third Monday in August (W.S. 22-2-104(b)); 81 days before it (22-5-209).
+ WY:y=>bef(tueAfterMon(y,7,3),81)});
+function filDates(st,yr,k){const r=FILDATES[st](yr,k);if(!r)return null;const[p,f,about]=r;return{fm:f.getUTCMonth()+1,fd:f.getUTCDate(),prior:f.getUTCFullYear()<yr,pm:p.getUTCMonth()+1,pd:p.getUTCDate(),exact:true,priAbout:!!about}}
 // The office a filing date is asked for: Florida and Massachusetts set different days for different offices, so every screen that names a day passes the office. "seat" means the office the player holds; a presidential run uses the state's federal date.
 const filKey=k=>{const b=k?balKey(k):k;return b==="pres"||b==="none"?undefined:b};
 function filRule(st,yr,k){if(FILDATES[st])return yr==null||yr%2!==0?null:filDates(st,yr,k);if(st==="PA")return filPA(yr);if(st==="IL")return filIL(yr);if(st==="GA")return filGA(yr);if(st==="MI")return filMI(yr);if(st==="NC")return filNC(yr);if(st==="NY")return filNY(yr);if(st==="FL")return filFL(yr,k);if(st==="TX")return filTX(yr);if(st==="CA")return filCA(yr);if(st!=="OH"||yr==null||yr%2!==0)return null;const pres=yr%4===0,pri=new Date(firstMon(yr,pres?2:4).getTime()+(pres?15:1)*DAYMS),fil=new Date(pri.getTime()-90*DAYMS);return{fm:fil.getUTCMonth()+1,fd:fil.getUTCDate(),prior:fil.getUTCFullYear()<yr,pm:pri.getUTCMonth()+1,pd:pri.getUTCDate(),exact:true}}

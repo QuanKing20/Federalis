@@ -120,8 +120,8 @@ test("a first-time Ohio U.S. House candidate is told the count, the pace and the
 
 test("the plan names an exact filing day only where the date is sourced, and the docs say where", () => {
   run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 80, nm: "Dana", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
-  assert.match(run('filTxt("WY",2028)'), /^around /, "Wyoming's 2028 date is not sourced");
-  assert.match(run('filTxt("WY",2026)'), /^[A-Z][a-z]+ \d+, 2026$/, "its 2026 date is the FEC date");
+  assert.match(run('filTxt("MS",2028)'), /^around /, "Mississippi's 2028 date is not sourced");
+  assert.match(run('filTxt("MS",2026)'), /^[A-Z][a-z]+ \d+, 2025$/, "its 2026 date is the FEC date");
   const doc = fs.readFileSync(path.join(__dirname, "..", "docs", "research", "ballot-access-50-states.md"), "utf8");
   assert.match(doc, /3501\.01/); assert.match(doc, /\$3,480/); assert.match(doc, /\$3,500/); assert.match(doc, /\$352\.80/);
 });
@@ -140,8 +140,8 @@ test("Ohio's presidential-year primary and its 90-day filing deadline are worked
   assert.equal(run('priQ("OH",2028)'), 0, "and holds the primary in the first quarter of 2028");
   assert.equal(run('filTxt("OH",2030)'), "February 6, 2030", "May 7, 2030 is the first Tuesday after the first Monday in May; 90 days before it");
   // a state without a sourced rule shows a month, not a day
-  run('G.home="WY"');
-  assert.match(run('filTxt("WY",2028)'), /^around May 2028$/);
+  run('G.home="MS"');
+  assert.match(run('filTxt("MS",2028)'), /^around December 2027$/);
 });
 
 test("every date worked out from a rule falls on the weekday the rule names, 2026 to 2040", () => {
@@ -309,4 +309,34 @@ test("the screens name the filing day of the office itself, not the federal one"
     assert.match(run(`filTxt(G.home,${y},filKey("pres"))`), new RegExp(fed), "a presidential run shows the federal day");
     assert.match(run(`elFilingStatusLine(${y})`), new RegExp(state), st + " status line for a state house member");
   }
+});
+
+// Fifth batch, rules opened 2026-12-28 (links in docs/research/ballot-access-50-states.md). [filing month, day, primary month, day]; "p" means the filing day is in the year before.
+test("the other states' dates follow their statutes, and every rule gives the FEC 2026 date", () => {
+  run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 80, nm: "Dana", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
+  const got = (st, y) => { const r = JSON.parse(run(`JSON.stringify(filRaw("${st}",${y}))`)); return [r.fm, r.fd, r.pm, r.pd, ...(r.prior ? ["p"] : [])]; };
+  const expect = {
+    2028: { AL: [11, 12, 3, 7, "p"], AK: [6, 1, 8, 15], AR: [11, 9, 3, 7, "p"], CT: [6, 6, 8, 8], DE: [7, 11, 9, 12], HI: [6, 6, 8, 12], ID: [2, 25, 5, 16], IA: [3, 17, 6, 6], KS: [6, 1, 8, 1], KY: [1, 7, 5, 16], LA: [12, 17, 3, 25, "p"], ME: [3, 15, 6, 13], MT: [3, 8, 6, 6], NE: [2, 15, 5, 9], NV: [3, 17, 6, 13], NH: [6, 16, 9, 12], NJ: [3, 27, 6, 6], NM: [2, 1, 6, 6], ND: [4, 10, 6, 13], OK: [4, 7, 6, 20], OR: [2, 29, 5, 16], RI: [6, 28, 9, 12], SC: [3, 27, 6, 13], SD: [3, 21, 6, 6], UT: [1, 7, 6, 27], VT: [5, 25, 8, 8], VA: [4, 6, 6, 20], WV: [1, 29, 5, 9], WY: [6, 2, 8, 22] },
+    2030: { AL: [1, 25, 5, 21], AR: [11, 13, 3, 5, "p"], ID: [3, 1, 5, 21], KS: [6, 3, 8, 6], SC: [3, 25, 6, 11], UT: [1, 8, 6, 25], WY: [5, 31, 8, 20] },
+  };
+  for (const y of Object.keys(expect)) for (const st of Object.keys(expect[y])) assert.deepEqual(got(st, y), expect[y][st], st + " " + y);
+  // every state, 2026: the rule must reproduce the FEC table, which is a separate source
+  assert.equal(run(`Object.keys(FILEC).filter(st=>{const r=filRaw(st,2026);return(r.fm+"/"+r.fd+(r.prior?"*":""))+","+r.pm+"/"+r.pd!==FILEC[st].join(",")}).join()`), "");
+  assert.equal(run(`Object.keys(FILEC).filter(st=>!filRule(st,2028)).join()`), "MS", "Mississippi is the only state still without a rule");
+  for (let y = 2026; y <= 2040; y += 2) assert.equal(run(`Object.keys(FILEC).filter(st=>!(filQ(st,${y})<priQ(st,${y}))).join()`), "", y + ": filing closes before the primary everywhere");
+});
+
+test("presidential-year primaries move: Alabama and Louisiana vote in March 2028 and close filing in 2027; Virginia is back in June", () => {
+  assert.deepEqual(JSON.parse(run('JSON.stringify(["AL","LA","VA"].map(s=>[filQ(s,2028),priQ(s,2028)]))')), [[-1, 0], [-1, 0], [0, 1]]);
+  assert.equal(run('filTxt("AL",2028)'), "November 12, 2027"); assert.equal(run('priTxt("LA",2028)'), "March 25, 2028");
+  assert.match(run('priTxt("LA",2032)'), /^around March 2032$/, "Easter and Passover can move it");
+});
+
+test("days that depend on the candidate: New Mexico's legislature, and incumbents in Oregon and Nebraska", () => {
+  assert.equal(run('filTxt("NM",2028,"seat")'), "March 14, 2028"); assert.equal(run('filTxt("NM",2028,"ush")'), "February 1, 2028");
+  const start = (st, how) => run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st, pt: "D", sd: 5, nm: "Inc", start: how, age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
+  start("OR", "office"); assert.equal(run('filTxt("OR",2028,"seat")'), "February 29, 2028"); assert.equal(run('filTxt("OR",2028,"ush")'), "March 7, 2028", "a different office is not an incumbent's filing");
+  start("OR", "citizen"); assert.equal(run('filTxt("OR",2028,"seat")'), "March 7, 2028");
+  start("NE", "office"); assert.equal(run('filTxt("NE",2028,"ush")'), "February 15, 2028");
+  start("NE", "citizen"); assert.equal(run('filTxt("NE",2028,"seat")'), "March 1, 2028");
 });
