@@ -197,12 +197,19 @@ PROV.eplant={sup:"full",stat:(s,p)=>p.own=="pub"?p.gw*1e3*ENP[p.src].bc/1e3/Math
 // ---------------------------------------------------------------------------------------------------- parser
 const ENSRC=c=>{const o=[];if(/\b(solar|photovoltaic)\b/.test(c))o.push("sol");if(/\bwind\b/.test(c))o.push("win");if(/\b(nuclear|reactors?|atomic)\b/.test(c))o.push("nuc");if(/\b(natural gas|gas)\b/.test(c))o.push("gas");if(/\bcoal\b/.test(c))o.push("coal");if(/\b(hydro\w*)\b/.test(c))o.push("hyd");
  if(/\brenewables?\b/.test(c))for(const k of["win","sol","hyd"])if(!o.includes(k))o.push(k);if(/\b(clean (?:energy|electricity|power)|zero.carbon|carbon.free)\b/.test(c))for(const k of["win","sol","hyd","nuc"])if(!o.includes(k))o.push(k);if(/\bfossil\b/.test(c))for(const k of["coal","gas"])if(!o.includes(k))o.push(k);return ENS.filter(k=>o.includes(k))};
-const ENW=/\b(electric\w*|power plants?|power stations?|generat\w*|utilit\w*|nuclear|reactors?|solar|wind|coal|natural gas|renewables?|clean (?:energy|electricity|power)|carbon|emissions?|power grid|the grid|transmission|energy|megawatt\w*|gigawatt\w*|air.pollution|scrubbers?)\b/;
+const ENW=/\b(electric\w*|power plants?|power stations?|power (?:rates?|prices?|bills?)|generat\w*|utilit\w*|nuclear|reactors?|solar|wind|coal|natural gas|renewables?|clean (?:energy|electricity|power)|carbon|emissions?|power grid|the grid|transmission|energy|megawatt\w*|gigawatt\w*|air.pollution|scrubbers?)\b/;
 PARSERS.unshift(function energy(c,ctx){const{cur}=ctx;if(!ENW.test(c))return null;const src=ENSRC(c),yrm=c.match(/\b(?:by|target)\s+(20\d\d)\b/),yr=yrm?+yrm[1]:null,dn=ctx.dn,fed=!!cur.$fed;
  if(/\b(repeal|rescind|revoke|amend|modify|revise|replace)\b/.test(c)&&/\b(act|law|statute|ordinance)\b/.test(c))return null;
  const isCt=/\b(carbon|co2|greenhouse)\b.*\b(tax|price|fee|charge)\b|\b(tax|price|fee|charge)\b.*\b(carbon|co2|emissions?)\b/.test(c),amtT=c.match(/\$\s?(\d+(?:\.\d+)?)\s*(?:per|a|\/)\s*(?:metric\s+)?ton/);
  if(isCt){if(!amtT)return{why:"give the carbon price per ton, e.g., “a carbon tax of $30 per ton on power plants”"};return{P:[{t:"ctax",d:+amtT[1]}],W:["The price applies to electricity generation only; other sectors are not modeled."]}}
  if(/\b(rates?|bills?|prices?)\b/.test(c)&&/\b(electric\w*|utility|utilities|power)\b/.test(c)&&/\b(freeze|cap|limit|hold|cut|reduce|lower)\b/.test(c)){if(fed)return{why:"retail electricity rates are set by state utility commissions; Congress cannot cap them"};
+  // The model takes a ceiling on increases, never a reduction relative to the current rate.
+  if(/\b(cut|reduce|lower)\b/.test(c)){
+   const target=c.match(/\b(?:to|at)\s+(\d+(?:\.\d+)?)\s*(?:percent|percentage points?|points?|pts?)\b/);
+   if(!target||!/\b(?:increases?|caps?|limits?)\b/.test(c.slice(0,target.index))||/\bby\b/.test(c.slice(0,target.index)))
+    return{why:"direct electricity rate cuts are not modeled; specify a limit on annual rate increases instead"};
+   return{P:[{t:"erate",cap:+target[1]}],W:[]}
+  }
   if(/\b(freeze|hold)\b/.test(c))return{P:[{t:"erate",cap:0}],W:[]};const pc=pctOf(c);if(!pc||pc.v==null)return{why:"give the cap as a percentage a year, e.g., “limit increases in electricity rates to 3 percent a year”"};return{P:[{t:"erate",cap:+pc.v}],W:[]}}
  const subm=/\b(tax credits?|subsid\w*|production credits?|incentives?|rebates?)\b/.test(c);
  if(subm&&src.length){const m=c.match(/\$\s?(\d+(?:\.\d+)?)\s*(?:per|a|\/)\s*(?:megawatt.?hours?|mwh)/),k=c.match(/(\d+(?:\.\d+)?)\s*(?:cents?|¢)\s*(?:per|a|\/)\s*(?:kilowatt.?hours?|kwh)/),m2=c.match(/\$\s?(\d+(?:\.\d+)?)\s*(?:per|a|\/)\s*(?:kilowatt.?hours?|kwh)/);const d=m?+m[1]:k?+k[1]*10:m2?+m2[1]*1000:null;

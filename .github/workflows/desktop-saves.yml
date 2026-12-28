@@ -1,0 +1,53 @@
+name: Desktop save recovery
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/desktop-saves.yml'
+      - 'candidate-qa/ch151-*.cjs'
+      - 'candidate-qa/overnight-*.cjs'
+      - 'desktop-preview/src/save-*.js'
+      - 'desktop-preview/src/menu.js'
+      - 'desktop-preview/src/pack.js'
+      - 'desktop-preview/src/sim.js'
+      - 'desktop-preview/tools/runtime-profile/desktop.cjs'
+permissions:
+  contents: read
+concurrency:
+  group: desktop-saves-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Prepare isolated Chromium
+        run: |
+          npm install --ignore-scripts --no-save --no-audit --no-fund playwright@1.65.2
+          npx --no-install playwright install chromium
+      - name: Verify the committed desktop package
+        run: npm run package:check
+      - name: Verify upgrades, interrupted writes, concurrent tabs and backup transfer
+        shell: bash
+        run: |
+          set -euo pipefail
+          for check in save-upgrades interrupted-saves two-tab-slots backup-transfer; do
+            node "candidate-qa/ch151-$check.cjs" desktop-preview
+          done
+      - name: Verify desktop and rollback with isolated browsers
+        shell: bash
+        run: |
+          set -euo pipefail
+          for check in legacy-conflict import-status continue-order worker-recovery unsaved-quarter; do
+            node "candidate-qa/overnight-$check.cjs"
+          done
