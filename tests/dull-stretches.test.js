@@ -56,7 +56,7 @@ test("an open filing warning keeps up: its count, its deadline and its answers f
   const c = J(g, FILED); assert.ok(c, "the warning is up"); assert.match(c.b, /closes next quarter/); assert.deepEqual(c.o, ["pet", "yes", "no"]);
   g.run("G.n.q++;G.me.gr={sig:20};runFresh()"); let n = J(g, FILED);
   assert.match(n.b, /closes after this quarter/); assert.doesNotMatch(n.b, /next quarter/); assert.match(n.b, /have 20\b/); assert.deepEqual(n.o, ["pet", "yes", "no"]);
-  g.run("G.me.gr={sig:500};runFresh()"); n = J(g, FILED);
+  g.run("G.me.gr={sig:49};G.me.ptk='seat';if(G.me.pt==null)G.me.pt=presTerms(G.me);balVolTick()"); n = J(g, FILED); assert.ok(g.run('petHave("seat")') >= 50, "the volunteers finished the petition");
   assert.deepEqual(n.o, ["yes", "no"], "no answer that would do nothing"); assert.match(n.b, /You have the signatures you need/);
   g.run(`G.run="seat";runFresh()`); assert.equal(J(g, `return G.inbox.find(i=>i.id==${c.id}).st`), "done", "nothing left to decide");
 });
