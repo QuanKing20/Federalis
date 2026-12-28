@@ -83,9 +83,9 @@ function ngTimeline(){
  return ages.map((age,i)=>`<figure class="${i===band?"age-current":""}" ${i===band?'aria-current="true"':""}>${ngPort(104,age-NG.age,1)}<figcaption>${age}${i===6?"+":"–"+(ages[i+1]-1)}</figcaption></figure>`).join("");
 }
 function ngAgeHelp(){
- return NG.age<MINAGE.seat?"Begin as a citizen or organizer. You can run for a state legislative seat at "+MINAGE.seat+".":"Your portrait ages with you. You can start in office or build support first.";
+ return NG.age<legAge("seat",NG.st)?"Begin as a citizen or organizer. You can run for a state legislative seat at "+legAge("seat",NG.st)+".":"Your portrait ages with you. You can start in office or build support first.";
 }
-function ngAge(el){NG.age=+el.value;if(NG.age<MINAGE.seat&&NG.start==="office")NG.start="citizen";
+function ngAge(el){NG.age=+el.value;if(NG.age<legAge("seat",NG.st)&&NG.start==="office")NG.start="citizen";
  const strip=$("ng-timeline");if(strip)strip.innerHTML=ngTimeline();const hint=$("ng-age-help");if(hint)hint.textContent=ngAgeHelp();const l=$("ng-agev");if(l)l.textContent=NG.age;el.style.setProperty("--p",(el.value-el.min)/(el.max-el.min)*100+"%");pvUp();if(pfOn()){pfgUp();const p=$("pf-identity-preview");if(p)p.innerHTML=ngPort(112,0,1)}}
 function ngNm(el){MN.wip=1;NG.nm=el.value;const b=$("wnext");if(b)b.disabled=!NG.nm.trim();pvUp()}
 function ngName(){NG.n++;NG.nm=rndName(NG.app.g,NG.n);const i=$("ng-nm");if(i)i.value=NG.nm;navUp();pvUp()}
@@ -114,10 +114,10 @@ function ngPri(k){const i=NG.pri.indexOf(k);if(i>=0)NG.pri.splice(i,1);else if(N
 // ---- constituency
 const ngEc={};
 function ngEcon(st){if(ngEc[st])return ngEc[st];const R0=R;R=17;let s;try{s=mk(st)}finally{R=R0}const e0=typeof ECOSTART!=="undefined"?ECOSTART[st]:null;if(e0)s.u=e0[0];const ind=s.ec.ind.map((x,i)=>[IND[i][1],x.e]).sort((a,b)=>b[1]-a[1]).slice(0,3);return ngEc[st]={ind,u:s.u,pov:s.pov}}
-function ngState(id){if(RAW.split(",").some(a=>a.split(":")[0]==id)){NG.st=id;stpUp();pvUp()}}
+function ngState(id){if(RAW.split(",").some(a=>a.split(":")[0]==id)){NG.st=id;if(NG.age<legAge("seat",NG.st)&&NG.start==="office")NG.start="citizen";stpUp();pvUp()}}
 const suState=ngState;
 function ngSeat(k){NG.se=k;stpUp();pvUp()}
-function ngStart(k){if(k==="office"&&NG.age<MINAGE.seat)return;NG.start=k;stpUp();pvUp();render()}
+function ngStart(k){if(k==="office"&&NG.age<legAge("seat",NG.st))return;NG.start=k;stpUp();pvUp();render()}
 const STARTS=[["office","Sitting legislator","You already hold a seat in the state legislature and begin with a desk, a budget, staff and a chamber to work. The traditional path."],["organizer","Community organizer","No office, but you have a volunteer base and a coalition that backs you. You build standing, then run for a seat that belongs to someone else."],["citizen","Private citizen","Nobody knows your name and nobody owes you anything. You build a network, win allies and money, and earn a place on the ballot from the ground up."]];
 // ---- the preview side-panel
 function ngMe(yrs){return{id:0,P:1,app:NG.app,agx:NG.age+(yrs||0),p:effP(),nm:NG.nm}}
@@ -179,7 +179,7 @@ if(s==2){const pa=NG.pa,themes=[["Economy",[0,1,2,12]],["Society",[3,4,5,6,7,8]]
 function conH(){const row=RAW.split(",").map(a=>a.split(":")).find(a=>a[0]==NG.st)||RAW.split(",")[0].split(":"),pop=+row[1],ln=+row[2],N=SIZES[NG.st],u=URB[NG.st]||70,w=dkw(u/100),T=w.reduce((a,b)=>a+b,0),ec=ngEcon(NG.st),
   home=(effP()=="D")==(ln>0),opp=effP()=="D"?"Republican":"Democratic";
  return`<h2>Where will you serve?</h2><p class="lede">Choose a state and how your career begins. Every start is a real path with its own early game.</p>
-${fl("How does your career begin?")}<div class="fgrid g3">${STARTS.map(x=>`<button class="opt${NG.start==x[0]?" on":""}" ${x[0]==="office"&&NG.age<MINAGE.seat?'disabled title="Available at age 21"':""} data-g="start" data-v="${x[0]}" onclick="ngStart('${x[0]}')"><b>${x[1]}</b><small>${x[0]==="office"&&NG.age<MINAGE.seat?"You can hold this seat from age 21.":x[2]}</small></button>`).join("")}</div>
+${fl("How does your career begin?")}<div class="fgrid g3">${STARTS.map(x=>`<button class="opt${NG.start==x[0]?" on":""}" ${x[0]==="office"&&NG.age<legAge("seat",NG.st)?'disabled title="Available at age '+legAge("seat",NG.st)+'"':""} data-g="start" data-v="${x[0]}" onclick="ngStart('${x[0]}')"><b>${x[1]}</b><small>${x[0]==="office"&&NG.age<legAge("seat",NG.st)?"You must be "+legAge("seat",NG.st)+" to hold a seat in "+esc(sn(NG.st))+". Start another way and run when you are old enough.":x[2]}</small></button>`).join("")}</div>
  <div class="fgrid" style="grid-template-columns:minmax(240px,340px) minmax(0,1fr);align-items:start"><div><div class="c" style="margin:0;padding:10px">${usMap({fill:id=>col(+((RAW.split(",").map(a=>a.split(":")).find(a=>a[0]==id)||[0,0,0])[2])*1.6,"lean"),sel:NG.st,click:"ngState",labels:false,tip:id=>sn(id)})}</div>
   <select id="ng-st" style="width:100%;margin-top:10px" onchange="ngState(this.value)" aria-label="State">${RAW.split(",").map(a=>a.split(":")[0]).sort((a,b)=>sn(a).localeCompare(sn(b))).map(id=>`<option value="${id}"${id==NG.st?" selected":""}>${sn(id)}</option>`).join("")}</select></div>
  <div><h3 style="margin:0 0 4px;font-size:26px">${sn(NG.st)}</h3><div class="stat3"><div><small>People</small><b>${pop}M</b></div><div><small>State leans</small><b style="color:${ln>=0?"#7fa6e0":"#e08a82"}">${ln>=0?"D +"+Math.round(ln):"R +"+Math.round(-ln)}</b></div><div><small>Urban</small><b>${u}%</b></div><div><small>Legislature</small><b>${NG.st=="NE"?"Unicameral":N[0]+" seats"}</b></div></div>

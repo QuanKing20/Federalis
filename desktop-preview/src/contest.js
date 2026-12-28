@@ -171,7 +171,7 @@ function indT(C,x,D,R,st=C.st){const I=C.ind,i=cs(C,I),sa=C.k==="pres"?(C.sa?.[s
 const CORE=.4;
 function indV(a,z){const wD=z.wD,wa=wD*a,wr=(1-wD)*(1-a),sD=wa/Math.max(1e-9,wa+wr);let lD=Math.min(z.t*sD,a*(1-CORE)),lR=Math.min(z.t*(1-sD),(1-a)*(1-CORE));return{D:a-lD,R:1-a-lR,I:lD+lR}}
 function shareOf(C,o={}){const T=termsOf(C,o),d=cl(T.x.sh,.5,99.5),P=T.x.P.filter(p=>p[0]!="Campaign money"&&Math.abs(p[1])>.001);let V={D:d/100,R:1-d/100,I:0};
- if(C.ind){const z=indT(C,T.x,T.D,T.R,o.st),a=cl(d/100,.005,.995),V0=indV(a,z);V=V0;if(V.I>0&&rcvOn(C,o.st||C.st)&&C.nom.D&&C.nom.R&&C.ind)V.w=rcvWin(V,z,C)}return{sh:d,P,V,D:T.D,R:T.R}}
+ if(C.ind){const z=indT(C,T.x,T.D,T.R,o.st),a=cl(d/100,.005,.995),V0=indV(a,z);V=V0;if(V.I>0&&(rcvOn(C,o.st||C.st)||genRunOn(C,o.st||C.st))&&C.nom.D&&C.nom.R&&C.ind)V.w=rcvWin(V,z,C)}return{sh:d,P,V,D:T.D,R:T.R}}
 const winP=V=>V.w?V.w:V.I>V.D&&V.I>V.R?"I":V.D>V.R?"D":"R";
 // An exact tie for first place is settled by a fair draw, as the law of most states provides (NCSL, "Resolving Tied Elections for Legislative Offices": drawing lots or a coin toss in many states, a recount first in some).
 // The draw is a fixed hash of the race, so it never consumes the random stream and a reloaded game draws the same name.
@@ -223,7 +223,11 @@ function rcvOn(C,st){const l=RCVG[st||C.st];return !!l&&l.includes(contestOffice
 function rcvWin(V,z,C){const m=["R","D","I"].sort((a,b)=>V[b]-V[a]);/* an exact tie after the transfers is drawn by lot (tieDraw) */if(V[m[0]]>.5)return m[0];const lo=m[2],a=m[0],b=m[1],id=x=>x=="I"?C.ind.ideo:C.nom[x].ideo;
  let w;if(lo=="I"){w=a=="D"?z.wD:1-z.wD}else{const pa=1/(.2+Math.abs(id(lo)-id(a))),pb=1/(.2+Math.abs(id(lo)-id(b)));w=pa/(pa+pb)}
  const x=V[a]+V[lo]*w,y=V[b]+V[lo]*(1-w);return Math.abs(x-y)<1e-9?tieDraw(C,{[a]:1,[b]:1}):x>y?a:b}
-const RUNOFF={AL:50,AR:50,GA:50,MS:50,NC:30,OK:50,SC:50,SD:35,TX:50};
+// South Dakota's runoff (SDCL 12-6-51.1) and Louisiana's party primaries (R.S. 18:410.7) cover only these offices.
+const RUNONLY={SD:["ush","uss","gov"],LA:["ush","uss"]},runTh=C=>{const o=RUNONLY[C.st];return o&&!o.includes(contestOffice(C))?0:RUNOFF[C.st]||0};
+// A November election that itself needs a majority: every Georgia office here (O.C.G.A. 21-2-501) and the Mississippi governor (Const. s. 140, since 2021). With no majority the top two meet again.
+const GENRUN={GA:["seat","ss","ush","uss","gov"],MS:["gov"]},genRunOn=(C,st)=>(GENRUN[st||C.st]||[]).includes(contestOffice(C));
+const RUNOFF={AL:50,AR:50,GA:50,MS:50,LA:50,NC:30,OK:50,SC:50,SD:35,TX:50};
 // Unmeasured primary-day swing for each candidate (score points): low turnout, late deciders, local feeling. Calibrated so a challenger to a sitting member of their own party
 // wins about as rarely as real ones (Brookings Vital Statistics Table 2-7: 34 of 1,945 House incumbents seeking renomination lost 2012-2020; docs/research/campaign-money.md).
 let PRNOISE=1.6;
@@ -233,7 +237,7 @@ function primStage(C){C.prim={};for(const p of["D","R"]){const L=C.hop[p];if(!L.
    rounds.push({n:nR>1?["Early states","Super Tuesday","Convention"][r]:psys(C)=="t2"?"Top-two primary":psys(C)=="t4"?"Top-four primary":"Primary",res});const w=alive.find(c=>c.id==res[0].id);w.mo=(w.mo||0)+.7;cs(C,w).nid=cl(cs(C,w).nid+6,0,100);
    if(r<nR-1&&alive.length>2){const drop=alive.filter(c=>c.id==res[res.length-1].id)[0];alive=alive.filter(c=>c!==drop);rounds[r].drop=[drop.id]}}
   // Runoff states: without a majority (or the state's lower threshold) on the first ballot the top two meet again. docs/research/primary-rules.md
-  if(nR==1&&alive.length>2&&C.k!="pres"){const th=RUNOFF[C.st],r0=rounds[0].res;if(th&&r0[0].sh<th){const two=r0.slice(0,2).map(x=>alive.find(c=>c.id==x.id)),sc2=two.map(c=>[c,pScore(C,c,p)+(hn(c.id,C.hid.sd+31)-.5)*PRNOISE]),T2=sc2.reduce((a,x)=>a+Math.exp(x[1]/1.5),0),res2=sc2.map(x=>({id:x[0].id,sh:100*Math.exp(x[1]/1.5)/T2})).sort((a,b)=>b.sh-a.sh);
+  if(nR==1&&alive.length>2&&C.k!="pres"){const th=runTh(C),r0=rounds[0].res;if(th&&r0[0].sh<th){const two=r0.slice(0,2).map(x=>alive.find(c=>c.id==x.id)),sc2=two.map(c=>[c,pScore(C,c,p)+(hn(c.id,C.hid.sd+31)-.5)*PRNOISE]),T2=sc2.reduce((a,x)=>a+Math.exp(x[1]/1.5),0),res2=sc2.map(x=>({id:x[0].id,sh:100*Math.exp(x[1]/1.5)/T2})).sort((a,b)=>b.sh-a.sh);
    rounds[0].drop=r0.slice(2).map(x=>x.id);rounds[0].n="First ballot";rounds.push({n:"Runoff",res:res2});const rw=two.find(c=>c.id==res2[0].id);rw.mo=(rw.mo||0)+.4}}
   const w=alive.find(c=>c.id==rounds[rounds.length-1].res[0].id);C.nom[p]=w;C.prim[p]={rounds,win:w.id};
   for(const c of L)if(c!==w){if(!c.P){chron(c,`Lost the ${PN(p)} nomination for ${kn(contestOffice(C))}`);if(c.rsk>.8&&c.amb>.7&&!C.ind&&C.k!="seat"&&rnd()<.04){C.ind=c;C.indN="Independent";c.mnr=0}}else C.out="primary"}}

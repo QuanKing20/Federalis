@@ -35,7 +35,8 @@ const READ = {
   NV: { seat: [0, .1], ss: [0, .1], ush: [0, .3], uss: [0, .5], gov: [0, .3] },
   IN: { seat: [0, 0], ss: [0, 0], ush: [0, 0], uss: [4500, 0], gov: [4500, 0] },
   MD: { seat: [0, .05], ss: [0, .05], ush: [0, .1], uss: [0, .29], gov: [0, .29] },
-  MS: { seat: [0, .25], ss: [0, .25] },
+  MS: { seat: [0, .25], ss: [0, .25], ush: [0, .5], uss: [0, 1], gov: [0, 1] },
+  KY: { seat: [0, .2], ss: [0, .2], ush: [0, .5], uss: [0, .5], gov: [0, .5] },
   NY: { seat: [500, 0], ss: [1000, 0], ush: [1250, 0], uss: [15000, 0], gov: [15000, 0] },
   ND: { ush: [300, 0], uss: [300, 0], gov: [300, 0] },
   PA: { seat: [300, 0], ss: [500, 0], ush: [1000, 0], uss: [2000, 0], gov: [2000, 0] },
@@ -120,14 +121,14 @@ test("a first-time Ohio U.S. House candidate is told the count, the pace and the
 
 test("the plan names an exact filing day only where the date is sourced, and the docs say where", () => {
   run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 80, nm: "Dana", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
-  assert.match(run('filTxt("MS",2028)'), /^around /, "Mississippi's 2028 date is not sourced");
-  assert.match(run('filTxt("MS",2026)'), /^[A-Z][a-z]+ \d+, 2025$/, "its 2026 date is the FEC date");
+  assert.equal(run('filTxt("MS",2028)'), "December 30, 2027", "75 days before March 14, 2028 (H.B. 293 of 2025)");
+  assert.match(run('filTxt("MS",2026)'), /^December 26, 2025$/, "Christmas is the 75th day, so the next business day, as in the FEC table");
   const doc = fs.readFileSync(path.join(__dirname, "..", "docs", "research", "ballot-access-50-states.md"), "utf8");
   assert.match(doc, /3501\.01/); assert.match(doc, /\$3,480/); assert.match(doc, /\$3,500/); assert.match(doc, /\$352\.80/);
 });
 
 test("figures with no opened source stay estimates", () => {
-  for (const [st, k] of [["CA", "gov"], ["GA", "gov"], ["AK", "uss"], ["TX", "seat"], ["TX", "ss"], ["NH", "uss"], ["ID", "ush"], ["DE", "gov"], ["KS", "ush"], ["MT", "ush"]]) assert.equal(get(st, k).v, 0, st + " " + k + " is an estimate");
+  for (const [st, k] of [["CA", "gov"], ["GA", "gov"], ["AK", "uss"], ["TX", "seat"], ["TX", "ss"], ["NH", "uss"], ["ID", "ush"], ["DE", "gov"]]) assert.equal(get(st, k).v, 0, st + " " + k + " is an estimate");
   for (const [st, k] of [["FL", "gov"], ["NC", "uss"], ["WV", "ush"]]) assert.equal(get(st, k).v, 1, st + " " + k + " was read from the statute");
 });
 
@@ -139,9 +140,9 @@ test("Ohio's presidential-year primary and its 90-day filing deadline are worked
   assert.equal(run('filQ("OH",2028)'), -1, "the game closes filing in the last quarter of 2027, the quarter that holds December 22");
   assert.equal(run('priQ("OH",2028)'), 0, "and holds the primary in the first quarter of 2028");
   assert.equal(run('filTxt("OH",2030)'), "February 6, 2030", "May 7, 2030 is the first Tuesday after the first Monday in May; 90 days before it");
-  // a state without a sourced rule shows a month, not a day
+  // Mississippi: 75 days before the second Tuesday in March
   run('G.home="MS"');
-  assert.match(run('filTxt("MS",2028)'), /^around December 2027$/);
+  assert.match(run('filTxt("MS",2028)'), /^December 30, 2027$/);
 });
 
 test("every date worked out from a rule falls on the weekday the rule names, 2026 to 2040", () => {
@@ -322,7 +323,7 @@ test("the other states' dates follow their statutes, and every rule gives the FE
   for (const y of Object.keys(expect)) for (const st of Object.keys(expect[y])) assert.deepEqual(got(st, y), expect[y][st], st + " " + y);
   // every state, 2026: the rule must reproduce the FEC table, which is a separate source
   assert.equal(run(`Object.keys(FILEC).filter(st=>{const r=filRaw(st,2026);return(r.fm+"/"+r.fd+(r.prior?"*":""))+","+r.pm+"/"+r.pd!==FILEC[st].join(",")}).join()`), "");
-  assert.equal(run(`Object.keys(FILEC).filter(st=>!filRule(st,2028)).join()`), "MS", "Mississippi is the only state still without a rule");
+  assert.equal(run(`Object.keys(FILEC).filter(st=>!filRule(st,2028)).join()`), "", "every state has a rule");
   for (let y = 2026; y <= 2040; y += 2) assert.equal(run(`Object.keys(FILEC).filter(st=>!(filQ(st,${y})<priQ(st,${y}))).join()`), "", y + ": filing closes before the primary everywhere");
 });
 

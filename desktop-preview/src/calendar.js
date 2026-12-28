@@ -8,8 +8,9 @@
 const CAL_LOW4={AL:"m",MD:"m",LA:"o3",MS:"o3",ND:"s"},               // lower houses with four-year terms (Ballotpedia: AL, LA, MD, MS, ND)
  CAL_LOWODD=["NJ","VA"],                                              // two-year lower houses elected in odd-numbered years
  CAL_UP2="AZ CT GA ID ME MA NH NY NC RI VT SD".split(" "),            // senates with two-year terms (South Dakota: the whole Legislature serves two years)
- CAL_UPALL={AL:"m",MD:"m",MI:"m",LA:"o3",MS:"o3",VA:"o3",NJ:"o3",SC:"p"}, // senates elected all at once (South Carolina: 4-year terms, all 46 seats in presidential years)
+ CAL_UPALL={AL:"m",MD:"m",MI:"m",LA:"o3",MS:"o3",VA:"o3",NJ:"o3",SC:"p",KS:"p",NM:"p",MN:"t0",NJ:"t1"}, // senates elected all at once: South Carolina, Kansas and New Mexico in presidential years; Minnesota ("t0": years ending in 0, 2 and 6) and New Jersey ("t1": years ending in 1, 3 and 7), where the term before new district maps lasts two years (Minn. Const. art. IV s. 4; N.J. Const. art. IV s. II para. 2)
  CAL_LEG={SC:[2,"e"],SD:[4,"s"]},                                    // careers created before the SC/SD correction (G.cal === 1) keep the schedule they were given
+ CAL_LEG2={KS:[4,"s"],NM:[4,"s"],MN:[4,"s"],NJ:[4,"o3"]},            // careers created before 2026-12-28 (G.cal below 3) keep these
  CAL_GP="DE IN MO MT NH NC ND UT VT WA WV".split(" "),                // governors elected in presidential years
  CAL_GODD={KY:"o3",LA:"o3",MS:"o3",NJ:"o1",VA:"o1"},                  // governors elected in odd-numbered years
  CAL_GOV2=["NH","VT"],                                                 // two-year governors
@@ -20,7 +21,7 @@ const calOn=()=>!!(G&&G.cal);
 // every office (state offices can differ: a listed simplification). Elections in odd-numbered years (state offices only: KY, LA, MS, NJ, VA) keep the plain calendar: filing closes with the first quarter and the primary falls in the second. Alabama, Louisiana and Virginia use one date of a split or office-specific schedule (see the note). New games only (G.cal): older saves keep March and June.
 const FILEC=Object.fromEntries("AL:1/23,5/19 AK:6/1,8/18 AZ:3/23,7/21 AR:11/11*,3/3 CA:3/6,6/2 CO:3/18,6/30 CT:6/9,8/11 DE:7/14,9/15 FL:4/24,8/18 GA:3/6,5/19 HI:6/2,8/8 ID:2/27,5/19 IL:11/3*,3/17 IN:2/6,5/5 IA:3/13,6/2 KS:6/1,8/4 KY:1/9,5/19 LA:1/14,5/16 ME:3/16,6/9 MD:2/24,6/23 MA:6/2,9/1 MI:4/21,8/4 MN:6/2,8/11 MS:12/26*,3/10 MO:3/31,8/4 MT:3/4,6/2 NE:2/17,5/12 NV:3/13,6/9 NH:6/12,9/8 NJ:3/23,6/2 NM:2/3,6/2 NY:4/6,6/23 NC:12/19*,3/3 ND:4/6,6/9 OH:2/4,5/5 OK:4/3,6/16 OR:3/3,5/19 PA:3/10,5/19 RI:6/24,9/9 SC:3/30,6/9 SD:3/31,6/2 TN:3/10,8/6 TX:12/8*,3/3 UT:3/13,6/23 VT:5/28,8/11 VA:5/26,8/4 WA:5/8,8/4 WV:1/31,5/12 WI:6/1,8/11 WY:5/29,8/18".split(" ").map(x=>{const[a,b]=x.split(":");return[a,b.split(",")]}));
 const MONN=["January","February","March","April","May","June","July","August","September","October","November","December"],qOfM=m=>m<=3?0:m<=6?1:2;
-// Dates worked out from the statute for each year (docs/research/ballot-access-50-states.md, opened 2026-12-28). Ohio: the primary is the first Tuesday after the first Monday in May, and in presidential-primary years all primaries are the third Tuesday after the first Monday in March (ORC 3501.01(E)); filing closes at 4 p.m. on the 90th day before it (ORC 3513.05). Mississippi is the one state with no rule below: it has only the FEC dates of 2026 (FILEC): they are exact in 2026 and an approximate month in any other year, because copying them forward lands on the wrong weekday and on the wrong day of the month.
+// Dates worked out from the statute for each year (docs/research/ballot-access-50-states.md, opened 2026-12-28). Ohio: the primary is the first Tuesday after the first Monday in May, and in presidential-primary years all primaries are the third Tuesday after the first Monday in March (ORC 3501.01(E)); filing closes at 4 p.m. on the 90th day before it (ORC 3513.05). The other states have their own rules below; FILEC is the FEC table for 2026, used for a year a rule leaves out and for older careers.
 const DAYMS=864e5,firstMon=(y,m)=>{let d=new Date(Date.UTC(y,m,1));while(d.getUTCDay()!==1)d=new Date(d.getTime()+DAYMS);return d};
 const nthDow=(y,m,dow,n)=>{let d=new Date(Date.UTC(y,m,1));while(d.getUTCDay()!==dow)d=new Date(d.getTime()+DAYMS);return new Date(d.getTime()+(n-1)*7*DAYMS)};
 // Texas: the general primary is the first Tuesday in March of every even year (Election Code 41.007(a)); the filing deadline is 6 p.m. on the second Monday in December of the odd year before it (172.023(a)). Read on texas.public.law, "verified May 26, 2025", opened 2026-12-28; the official statutes site would not load.
@@ -95,6 +96,8 @@ Object.assign(FILDATES,{
  LA:y=>y===2026?null:y%4===0?[lastDow(y,2,6),dayAdd(nthDow(y-1,11,3,3),2),y!==2028]:[nthDow(y,3,6,3),dayAdd(nthDow(y,0,3,2),2),true],
  // Maine: second Tuesday in June (21-A M.R.S. 339); March 15 (335(8)), moved off a weekend as in 2026.
  ME:y=>[nthDow(y,5,2,2),offWk(new Date(Date.UTC(y,2,15)))],
+ // Mississippi: second Tuesday in March for Congress, in a presidential year with the presidential preference primary (Miss. Code 23-15-1031 as amended by H.B. 293 of 2025, 23-15-1081); fees and papers by 5 p.m. on the 75th day before it, or the next business day (23-15-299(3)(a)). State offices are elected in odd years.
+ MS:y=>{const p=nthDow(y,2,2,2);let f=dayAdd(p,-75);while(f.getUTCDay()%6===0||f.getUTCDate()===25)f=dayAdd(f,1);return[p,f]},
  // Montana: first Tuesday after the first Monday in June (MCA 13-1-107); 90 days before it (13-10-201(7)).
  MT:y=>bef(tueAfterMon(y,5,1),90),
  // Nebraska: first Tuesday after the second Monday in May (Neb. Rev. Stat. 32-401); anyone who holds an elective office by February 15, everyone else by March 1 (32-606), moved off a weekend or Presidents' Day as in 2026.
@@ -150,7 +153,7 @@ function priTxt(st,yr){const r=filRaw(st,yr);return calOn()&&r&&yr%2===0?(r.exac
 
 // G.cal 1 was written by games created before the South Carolina and South Dakota correction; changing their schedule mid-career would move an election a player already planned around, so they keep it.
 const calLegacy=()=>!!(G&&G.cal===1);
-function calOf(st){const lo=CAL_LOW4[st]?[4,CAL_LOW4[st]]:CAL_LOWODD.includes(st)?[2,"o"]:[2,"e"],up=calLegacy()&&CAL_LEG[st]?CAL_LEG[st]:CAL_UP2.includes(st)?[2,"e"]:CAL_UPALL[st]?[4,CAL_UPALL[st]]:[4,"s"],gv=CAL_GOV2.includes(st)?[2,"e"]:[4,CAL_GODD[st]||(CAL_GP.includes(st)?"p":"m")];return{lo,up,gv,odd:CAL_ODD.includes(st)}}
+function calOf(st){const lo=CAL_LOW4[st]?[4,CAL_LOW4[st]]:CAL_LOWODD.includes(st)?[2,"o"]:[2,"e"],up=calLegacy()&&CAL_LEG[st]?CAL_LEG[st]:G&&G.cal<3&&CAL_LEG2[st]?CAL_LEG2[st]:CAL_UP2.includes(st)?[2,"e"]:CAL_UPALL[st]?[4,CAL_UPALL[st]]:[4,"s"],gv=CAL_GOV2.includes(st)?[2,"e"]:[4,CAL_GODD[st]||(CAL_GP.includes(st)?"p":"m")];return{lo,up,gv,odd:CAL_ODD.includes(st)}}
 // the class (0 or 1) of a seat in a staggered chamber: fixed by the member's id and the state
 // Untagged careers keep the class already implied by the current seat holder.
 // Once that NPC seat changes hands, retain its class instead of recalculating from the new identity.
@@ -158,7 +161,7 @@ const calCls=(m,st)=>m&&(m.calClass===0||m.calClass===1)?m.calClass:(((m&&m.id)|
 function calSeatClass(m,ch){if(!calOn()||(ch!=="SH"&&ch!=="SS"))return undefined;const c=calOf(G.home);return (ch==="SH"?c.lo:c.up)[1]==="s"?calCls(m,G.home):undefined}
 // Transfer the calendar identity of the seat, not of its incoming occupant.
 function retainSeatClass(target,source,ch){const sc=calSeatClass(source,ch);if(sc===undefined)delete target.calClass;else target.calClass=sc;return target}
-const calPat=(p,yr,cls)=>p=="e"?yr%2==0:p=="m"?yr%4==2:p=="p"?yr%4==0:p=="o"?yr%2!=0:p=="o3"?yr%4==3:p=="o1"?yr%4==1:yr%2!=0?false:(cls==0?yr%4==0:yr%4==2);
+const calPat=(p,yr,cls)=>p=="e"?yr%2==0:p=="m"?yr%4==2:p=="p"?yr%4==0:p=="o"?yr%2!=0:p=="o3"?yr%4==3:p=="o1"?yr%4==1:p=="t0"?[0,2,6].includes(yr%10):p=="t1"?[1,3,7].includes(yr%10):yr%2!=0?false:(cls==0?yr%4==0:yr%4==2);
 // does this state hold any state-level election in the odd-numbered year yr? (federal races are never held in odd years)
 const calOdd=(st,yr)=>{if(!calOn()||yr%2==0)return false;const c=calOf(st);return calPat(c.lo[1],yr,0)||calPat(c.up[1],yr,0)||calPat(c.gv[1],yr,0)};
 // is this member's seat on the ballot in yr? (legacy calendar: House every even year, Senate in presidential years)
@@ -169,9 +172,9 @@ function chUpC(st,ch,yr){if(!calOn())return ch=="SS"?yr%4==0:true;const c=calOf(
 function govRegC(st,yr){if(!calOn())return yr%4==2;return calPat(calOf(st).gv[1],yr,0)}
 const govRest=(st,yr)=>!!(typeof G!=="undefined"&&G&&G.gvx&&G.gvx.st==st&&G.gvx.yr==yr);
 function govUpC(st,yr){return govRegC(st,yr)||govRest(st,yr)}
-const calTerm=(st,k)=>{if(!calOn())return null;if(k=="gov"&&G.gvx&&G.gvx.st==st&&G.gvx.yr>=Y0()){let y=G.gvx.yr+1;while(!govRegC(st,y))y++;return`Rest of the current term, to January ${y+1}`}const c=calOf(st),n=k=="seat"?c.lo[0]:k=="ss"?c.up[0]:k=="gov"?c.gv[0]:null;return n?(n==2?"Two":"Four")+"-year term":null};
+const calTerm=(st,k)=>{if(!calOn())return null;if(k=="gov"&&G.gvx&&G.gvx.st==st&&G.gvx.yr>=Y0()){let y=G.gvx.yr+1;while(!govRegC(st,y))y++;return`Rest of the current term, to January ${y+1}`}const c=calOf(st);if(k=="ss"&&(c.up[1]=="t0"&&NEXTY()%10==0||c.up[1]=="t1"&&NEXTY()%10==1))return"Two-year term, until new district maps";const n=k=="seat"?c.lo[0]:k=="ss"?c.up[0]:k=="gov"?c.gv[0]:null;return n?(n==2?"Two":"Four")+"-year term":null};
 // how the schedule reads to a player (also used by the handbook and the Elections screen)
-function calNote(st){const c=calOf(st),w={e:"every even-numbered year",m:"in midterm years (2030, 2034, …)",p:"in presidential years (2028, 2032, …)",s:"in staggered halves, one class each even-numbered year",o:"every odd-numbered year",o3:"in the odd-numbered year before a presidential election (2027, 2031, …)",o1:"in the odd-numbered year after a presidential election (2029, 2033, …)"},y=n=>n+"-year";
+function calNote(st){const c=calOf(st),w={e:"every even-numbered year",m:"in midterm years (2030, 2034, …)",p:"in presidential years (2028, 2032, …)",s:"in staggered halves, one class each even-numbered year",o:"every odd-numbered year",o3:"in the odd-numbered year before a presidential election (2027, 2031, …)",o1:"in the odd-numbered year after a presidential election (2029, 2033, …)",t0:"all at once in years ending in 0, 2 and 6 (the term won in a year ending in 0 lasts two years, until new district maps)",t1:"all at once in years ending in 1, 3 and 7 (the term won in a year ending in 1 lasts two years, until new district maps)"},y=n=>n+"-year";
  return`${sn(st)}: lower house ${y(c.lo[0])} terms, elected ${w[c.lo[1]]}; senate ${y(c.up[0])} terms, elected ${w[c.up[1]]}; governor ${y(c.gv[0])} terms, elected ${w[c.gv[1]]}.`+(c.odd?" Some of these offices are on the ballot in odd-numbered years, when no federal election is held.":"")}
 // the next year (from the coming election) in which an office is on the ballot, or null within 12 years
 function calNext(k,m,minYr){const y0=Math.max(NEXTY(),minYr||0);for(let y=y0;y<y0+12;y++){if(k=="seat"&&seatUpC(G.home,"SH",y,m||G.me)||k=="ss"&&seatUpC(G.home,"SS",y,m||G.me)||k=="gov"&&govUpC(G.home,y)||k=="ush"&&y%2==0||k=="pres"&&y%4==0||k=="uss"&&raceSeat("uss",y))return y}return null}
@@ -196,10 +199,11 @@ const CAL_BA={
  SD:{ush:{sig:1700,fee:0,v:1},uss:{sig:1700,fee:0,v:1},gov:{sig:1700,fee:0,v:1}},
  FL:{seat:{sig:0,fee:1.782,v:1},ush:{sig:0,fee:10.44,v:1},uss:{sig:0,fee:10.44,v:1},gov:{sig:0,fee:8.484,v:1}},
  NC:{ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1}},
- KS:{ush:{sig:0,fee:1.74,v:0},uss:{sig:0,fee:1.74,v:0},gov:{sig:0,fee:2.17,v:0}},
- MT:{ush:{sig:0,fee:1.74,v:0}},WV:{ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1}},
+ KS:{seat:{sig:0,fee:.05,v:1},ss:{sig:0,fee:.075,v:1},ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1},gov:{sig:0,fee:2.17,v:0}},
+ MT:{seat:{sig:0,fee:.015,v:1},ss:{sig:0,fee:.015,v:1},ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1}},WV:{ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1}},
  DE:{ush:{sig:0,fee:3.48,v:0},uss:{sig:0,fee:10.44,v:0},gov:{sig:0,fee:7.404,v:0}},
- ID:{ush:{sig:500,fee:.3,v:0}},CA:{gov:{sig:0,fee:4.919,v:0}},GA:{gov:{sig:0,fee:5.25,v:0}},AK:{uss:{sig:0,fee:.1,v:0}},
+ KY:{seat:{sig:0,fee:.2,v:1},ss:{sig:0,fee:.2,v:1},ush:{sig:0,fee:.5,v:1},uss:{sig:0,fee:.5,v:1},gov:{sig:0,fee:.5,v:1}},
+ ID:{seat:{sig:0,fee:.03,v:1},ss:{sig:0,fee:.03,v:1},uss:{sig:0,fee:.5,v:1},gov:{sig:0,fee:.3,v:1},ush:{sig:500,fee:.3,v:0}},CA:{gov:{sig:0,fee:4.919,v:0}},GA:{gov:{sig:0,fee:5.25,v:0}},AK:{uss:{sig:0,fee:.1,v:0}},
  // read from statute or the state election office in the audit of 2026-12-28 (docs/research/ballot-access-50-states.md); where a state asks for a fee and signatures together the game keeps the one that is the real obstacle
  CO:{seat:{sig:1000,fee:0,v:1},ss:{sig:1000,fee:0,v:1},ush:{sig:1500,fee:0,v:1},uss:{sig:12000,fee:0,v:1},gov:{sig:12000,fee:0,v:1}},
  HI:{seat:{sig:0,fee:.25,v:1},ss:{sig:0,fee:.25,v:1},ush:{sig:0,fee:.075,v:1},uss:{sig:0,fee:.075,v:1},gov:{sig:0,fee:.75,v:1}},
@@ -215,7 +219,8 @@ const CAL_BA={
  // second pass, same day
  IN:{seat:{sig:0,fee:0,v:1},ss:{sig:0,fee:0,v:1},ush:{sig:0,fee:0,v:1},uss:{sig:4500,fee:0,v:1},gov:{sig:4500,fee:0,v:1}},
  MD:{seat:{sig:0,fee:.05,v:1},ss:{sig:0,fee:.05,v:1},ush:{sig:0,fee:.1,v:1},uss:{sig:0,fee:.29,v:1},gov:{sig:0,fee:.29,v:1}},
- MS:{seat:{sig:0,fee:.25,v:1},ss:{sig:0,fee:.25,v:1}},
+ // feeR: Mississippi is the one checked state where the two parties set different fees
+ MS:{seat:{sig:0,fee:.25,v:1},ss:{sig:0,fee:.25,v:1},ush:{sig:0,fee:.5,feeR:2.5,v:1},uss:{sig:0,fee:1,feeR:5,v:1},gov:{sig:0,fee:1,feeR:5,v:1}},
  NY:{seat:{sig:500,fee:0,v:1},ss:{sig:1000,fee:0,v:1},ush:{sig:1250,fee:0,v:1},uss:{sig:15000,fee:0,v:1},gov:{sig:15000,fee:0,v:1}},
  ND:{ush:{sig:300,fee:0,v:1},uss:{sig:300,fee:0,v:1},gov:{sig:300,fee:0,v:1}},
  PA:{seat:{sig:300,fee:0,v:1},ss:{sig:500,fee:0,v:1},ush:{sig:1000,fee:0,v:1},uss:{sig:2000,fee:0,v:1},gov:{sig:2000,fee:0,v:1}},
@@ -225,7 +230,7 @@ const CAL_BA={
  VT:{seat:{sig:50,fee:0,v:1},ss:{sig:100,fee:0,v:1},ush:{sig:500,fee:0,v:1},uss:{sig:500,fee:0,v:1},gov:{sig:500,fee:0,v:1}},
  WY:{seat:{sig:0,fee:.1,v:1},ss:{sig:0,fee:.1,v:1},ush:{sig:0,fee:.75,v:1},uss:{sig:0,fee:.75,v:1},gov:{sig:0,fee:.3,v:1}}},
  CAL_BAD={seat:{sig:100,fee:0,v:0},ss:{sig:150,fee:0,v:0},ush:{sig:0,fee:1.74,v:0},uss:{sig:0,fee:1.74,v:0},gov:{sig:0,fee:3.5,v:0},pres:{sig:0,fee:0,v:1}};
-const balOf=(st,k)=>{const o=(CAL_BA[st]||{})[k||"seat"];return o||CAL_BAD[k||"seat"]||CAL_BAD.seat};
+const balOf=(st,k)=>{const o=(CAL_BA[st]||{})[k||"seat"];if(o&&o.feeR&&G&&G.me&&G.me.p==="R"&&G.me.aff!=="I")return{...o,fee:o.feeR};return o||CAL_BAD[k||"seat"]||CAL_BAD.seat};
 const balMon=f=>"$"+Math.round(f*1000).toLocaleString("en-US");
 // signatures that qualify a candidate are kept apart from signatures on community petitions: only the first count toward the ballot
 function balNeed(k){return balOf(G.home,k).sig||0}

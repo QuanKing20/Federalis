@@ -1,12 +1,16 @@
 "use strict";
 // Candidacy (M16): offices are pathways. Legal eligibility (Constitution, statute, term limits) is kept apart from political viability (what voters and your party see),
 // and a campaign begins with a deliberate declaration that states what it will cost you. Inexperience lowers viability; it never locks a legally eligible person out.
+// The legal line of a state office, for the home state: the age the state sets, and the governor's term limit.
+const stLaw=k=>{const st=typeof G!=="undefined"&&G&&G.home,age=MINAGE[k],who=st?sn(st)+" law":"State law";
+ if(k!=="gov")return`${who}: minimum age ${age}; resident of the state and district.`;
+ const n=st?govCap(st):2;return`${who}: minimum age ${age}; `+(n>=99?"no limit on terms.":st&&govLife(st)?"two terms in a lifetime.":n===1?"no two terms in a row.":"no more than two terms in a row.")};
 const OFC={
- seat:{t:"State legislative seat",term:"Two-year term",el:"One legislative district",pw:["Vote on state law and the state budget.","Sit on committees, file bills and serve your district.","Confirm or override the governor through the chamber."],law:"State constitution: minimum age 21; resident of the state and district."},
- ss:{t:"State Senate",term:"Four-year term",el:"One Senate district, larger than a House district",pw:["Vote on state law, the budget and gubernatorial appointments.","Longer terms and a smaller chamber give each member more influence.","Often the step before Congress or a statewide race."],law:"State constitution: minimum age 25; resident of the state and district."},
+ seat:{t:"State legislative seat",term:"Two-year term",el:"One legislative district",pw:["Vote on state law and the state budget.","Sit on committees, file bills and serve your district.","Confirm or override the governor through the chamber."],get law(){return stLaw("seat")}},
+ ss:{t:"State Senate",term:"Four-year term",el:"One Senate district, larger than a House district",pw:["Vote on state law, the budget and gubernatorial appointments.","Longer terms and a smaller chamber give each member more influence.","Often the step before Congress or a statewide race."],get law(){return stLaw("ss")}},
  ush:{t:"U.S. House",term:"Two-year term",el:"One congressional district",pw:["Vote on federal taxes, spending, tariffs and war powers.","Originate revenue bills; impeach federal officials.","Run every two years, so campaigning never stops."],law:"Article I, Section 2: at least 25 years old, a citizen for seven years, an inhabitant of the state."},
  uss:{t:"U.S. Senate",term:"Six-year term",el:"The whole state",pw:["Vote on federal law, treaties and the budget.","Confirm Cabinet officers, judges and ambassadors; try impeachments.","One of two senators for the state; a statewide profile is expected."],law:"Article I, Section 3: at least 30 years old, a citizen for nine years, an inhabitant of the state."},
- gov:{t:"Governor",term:"Four-year term",el:"The whole state",pw:["Sign or veto state bills; propose the budget.","Issue executive orders and run the state agencies.","Appoint state officials and, with the legislature, shape the courts."],law:"State constitution (the game applies a minimum age of 30) and a two-consecutive-term limit."},
+ gov:{t:"Governor",term:"Four-year term",el:"The whole state",pw:["Sign or veto state bills; propose the budget.","Issue executive orders and run the state agencies.","Appoint state officials and, with the legislature, shape the courts."],get law(){return stLaw("gov")}},
  pres:{t:"President",term:"Four-year term",el:"The nation, through the Electoral College (270 of 538 to win)",pw:["Sign or veto federal law and issue executive orders.","Lead the executive branch, nominate Cabinet officers and judges.","Command the armed forces and conduct foreign policy."],law:"Article II, Section 1, and the Twenty-Second Amendment: natural-born citizen, at least 35 years old, 14 years a resident, no more than two elected terms."}};
 // the incumbent whose seat class decides whether a district seat is up (staggered chambers), without creating anyone
 const calSeatM=(k,nx)=>{try{return(k=="ss"?raceSeat("ss",nx):incOf("seat",nx))||{id:0}}catch(e){return{id:0}}};
@@ -86,7 +90,7 @@ function balDrive(k){k=k||CD.sel||"seat";const key=balKey(k);if(key==="seat"&&ty
  msg=`Your team collected ${n} valid signatures for the ${officeFor(k).t} petition (${petHave(key)} of ${b.sig}).`;render()}
 // legal eligibility only: nothing here depends on how much you have achieved
 function legal(k){const it=[],key=k=="seat"?({SS:"ss",USH:"ush",USS:"uss"}[pch()]||k):k,bar=eligP(key),age=plAge(),m=MINAGE[key]||0,ageBar=bar&&/must be/.test(bar);
- it.push({t:"Minimum age",have:`${age}`,need:`${m}`,ok:age>=m});
+ it.push({t:"Minimum age",have:`${age}`,need:`${m}`,ok:!ageBar});
  it.push({t:key=="pres"?"Natural-born citizen, 14 years a resident":key=="uss"?"Citizen for nine years, resident of "+sn(G.home):key=="ush"?"Citizen for seven years, resident of "+sn(G.home):"Resident of "+sn(G.home),have:"met",need:"",ok:true,note:"Your character is a lifelong resident of "+sn(G.home)+"."});
  if(k=="pres"||k=="gov")it.push({t:"Term limits",have:bar&&!ageBar?"barred":"none reached",need:"",ok:!(bar&&!ageBar),note:bar&&!ageBar?bar:""});
  const ba=balRoute(k);if(ba.route==="filed"){it.push({t:"Ballot access",have:"already filed",need:"",ok:true,note:"Your filing for this election is already recorded; no new fee or petition is required."});return{ok:!bar,bar,perm:!!bar&&eligPerm(key),items:it}}

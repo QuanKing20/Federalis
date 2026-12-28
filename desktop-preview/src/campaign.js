@@ -140,8 +140,11 @@ function setExec(k,w,why){const old=k=="gov"?G.gov:G.prs,now=k=="gov"?"Governor"
  // governor reading their old legislative district until an election, and a save taken then did not load the same.
  if(w&&w===G.me&&(k==="gov"?G.off===1:G.off===2))refreshDist()}
 // eligibility: constitutional age, executive term limits (two terms as governor in a row; two elected presidential terms for life), one executive office at a time
-// Minimum age for governor by state (Wikipedia, "Age of candidacy laws in the United States", wikitext read 2026-12-25; to verify against each constitution). Vermont has none (18 used, the age of majority). Default 30.
-const GOVAGE={AZ:25,CA:18,IL:25,KS:25,MA:25,MN:25,MT:25,NV:25,OH:18,OK:31,RI:18,SD:21,VT:18,WI:18};
+// Minimum ages by state, read in each state constitution and, for Idaho and Nevada legislators, Kansas governors and Massachusetts, in statute or the state's candidate guide (docs/research/candidacy.md, 2026-12-28). A state that only asks for a qualified voter is 18; Vermont sets no age for governor, and the game uses 18.
+const GOVAGE={AZ:25,CA:18,IL:25,KS:25,LA:25,MA:18,MN:25,MT:25,NV:25,OH:18,OK:31,RI:18,SD:21,VT:18,WA:18,WI:18};
+const LEGAGE=Object.fromEntries("AZ:25,25 CA:18,18 CO:25,25 CT:18,18 DE:24,27 FL:21,21 HI:18,18 ID:21,21 IL:21,21 KS:18,18 KY:24,30 LA:18,18 MA:18,18 MI:21,21 MN:21,21 MO:24,30 MT:18,18 NE:21,21 NV:21,21 NH:18,30 NJ:21,30 NY:18,18 ND:18,18 OH:18,18 OR:21,21 RI:18,18 SD:21,21 TN:21,30 TX:21,26 UT:25,25 VT:18,18 VA:21,21 WA:18,18 WV:18,25 WI:18,18".split(" ").map(x=>{const[a,b]=x.split(":");return[a,b.split(",").map(Number)]}));
+// lower house, then state senate; the states not listed all use 21 and 25
+const legAge=(k,st)=>(LEGAGE[st]||[21,25])[k==="ss"?1:0];
 // State legislative term limits in force (years in a chamber: [lower, upper]); Wikipedia "Term limits in the United States" (read 2026-12-25) citing NCSL: limits repealed or struck
 // down in ID, UT, MA, WA, WY, OR; Illinois limits only Senate leaders; Nebraska is unicameral (game: lower chamber). Montana's 8 years run within any 16-year period and
 // California, Michigan, Oklahoma, Nevada, Arkansas and Louisiana count the years across chambers: the game counts years in the current chamber (documented simplification).
@@ -150,7 +153,7 @@ const tlimOf=(st,ch)=>(TLIM[st]||[])[ch=="SH"?0:ch=="SS"?1:2]||0;
 // years completed in the chamber at an election: from the year the member took the seat when known, else the years they have served
 const tlYears=m=>m.mv!=null?Y0()-m.mv:(m.yrs||0);
 const tlOut=(m,ch)=>{const lim=tlimOf(G.home,ch);return !!lim&&!m.P&&tlYears(m)>=lim};
-const MINAGE={seat:21,ss:25,ush:25,uss:30,get gov(){return GOVAGE[typeof G!=="undefined"&&G&&G.home]||30},pres:35},plAge=()=>ageOf({...G.me,yrs:G.yrs});
+const MINAGE={get seat(){return legAge("seat",typeof G!=="undefined"&&G&&G.home)},get ss(){return legAge("ss",typeof G!=="undefined"&&G&&G.home)},ush:25,uss:30,get gov(){return GOVAGE[typeof G!=="undefined"&&G&&G.home]||30},pres:35},plAge=()=>ageOf({...G.me,yrs:G.yrs});
 // Governors' terms (Ballotpedia, "States with gubernatorial term limits", read 2026-12-04): thirteen states set no limit; the others limit consecutive terms, which the game
 // simplifies to two in a row everywhere (docs/research/candidacy.md). The same rule applies to the player and to every NPC governor.
 const GVNL=new Set(["CT","ID","IL","IA","MA","MN","NH","NY","TX","UT","VT","WA","WI"]),
@@ -164,19 +167,21 @@ const GVNL=new Set(["CT","ID","IL","IA","MA","MN","NH","NY","TX","UT","VT","WA",
  gzMark=m=>{if(m)m.gz={q:G.n.q,tm:m.tm||1,st:G.home}},
  // has this person already used up the governorship in this state? A sitting governor is barred at the consecutive cap; in a lifetime-limit state anyone who has won twice is barred for good.
  govBar=(m,st)=>{const n=govCap(st);if(n>=99)return false;if(m.now=="Governor"&&(m.tm||1)>=n)return true;if(govLife(st)&&(m.gn||0)>=2)return true;return false};
-function eligible(m,k,hd){if(!m)return false;if(m.P||m===G.me)return !eligP(k);if(m.jlv)return false;/* judges and justices do not run for office: a sitting justice cannot also hold a legislative or executive seat */const age=ageOf(m);if(age<MINAGE[k])return false;if(m.out&&m.out.how=="died"||(age>COMEBACK_AGE&&!m.now&&!chOf(m)))return false;
+function eligible(m,k,hd){if(!m)return false;if(m.P||m===G.me)return !eligP(k);if(m.jlv)return false;/* judges and justices do not run for office: a sitting justice cannot also hold a legislative or executive seat */const age=ageOf(m);if(age<MINAGE[k]&&MDCH[chOf(m)]!==k&&!(k==="gov"&&m===G.gov))return false;/* a member already seated keeps the seat */if(m.out&&m.out.how=="died"||(age>COMEBACK_AGE&&!m.now&&!chOf(m)))return false;
  if(k=="pres"){if(presTerms(m)>=2||(m===G.prs&&(m.tm||1)>=2))return false}
  if(k=="gov"){if(m===G.prs)return false;if(m===G.gov&&(m.tm||1)>=govCap(G.home))return false;if(m.now=="Governor"&&m!==G.gov)return false;if(/^Governor of /.test(m.now||""))return false;/* the sitting governor of another state cannot also run for this one */if(govLife(G.home)&&(m.gn||0)>=2)return false;if(govGapLeft(m,G.home))return false}
  return true}
 const yNow=()=>Y0()+(G.n.q%4)/4;
 // True when waiting cannot lift the bar: a term limit reached, the Twenty-Second Amendment, a lifetime governor limit. Rules, not message text.
-function eligPerm(k){const me=G.me;if(plAge()<MINAGE[k])return false;
+function eligPerm(k){const me=G.me;if(tooYoung(k))return false;
  const own=k=="seat"&&G.off==0?"SH":k=="ss"&&G.off==3?"SS":"",lim=own?tlimOf(G.home,own):0;
  if(lim&&((me.hy||{})[G.off]||0)+Math.max(0,NEXTY()+.85-yNow())>=lim-.01)return true;
  if(k=="pres"&&(presTerms(me)>=2||(G.off==2&&(me.tm||1)>=2)))return true;
  if(k=="gov"&&govLife(G.home)&&((me.gn||0)>=2||(G.off==1&&(me.tm||1)>=govCap(G.home))))return true;
  return false}
-function eligP(k){const me=G.me;if(plAge()<MINAGE[k])return`you must be ${MINAGE[k]} to run for ${kn(k)}`;
+// Someone already in the office is old enough for it: a career begun before the state ages were corrected is not put out of its own seat.
+const tooYoung=k=>plAge()<MINAGE[k]&&{seat:0,gov:1,pres:2,ss:3,ush:4,uss:5}[k]!==G.off;
+function eligP(k){const me=G.me;if(tooYoung(k))return`you must be ${MINAGE[k]} to run for ${kn(k)}`;
  {const own=k=="seat"&&G.off==0?"SH":k=="ss"&&G.off==3?"SS":"",lim=own?tlimOf(G.home,own):0;
   // years served at the election, not today: the election comes before the end of the current term
   if(lim&&((me.hy||{})[G.off]||0)+Math.max(0,NEXTY()+.85-yNow())>=lim-.01)return`${G.home} limits state ${own=="SH"?"representatives":"senators"} to ${lim} years in office, and you will have served that long by the election`}
