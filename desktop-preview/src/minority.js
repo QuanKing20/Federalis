@@ -6,7 +6,7 @@
 // It never creates people, never draws a random number (chances use hn) and never changes state while rendering. Fields it writes
 // (b.mc, b.mcq, b.mca) are optional, so older saves load unchanged.
 
-const MCOPS=new Set(["mcno","mc0","mc1","mc2","mc3","mc4","mc5"]);
+const MCOPS=new Set(["mcno","mc0","mc1","mc2","mc3","mc4","mc5","mfno","mfyes"]);
 // the majority member who carries the player's bill in its own chamber, if still serving
 function mcOf(b){const m=b&&b.mc!=null?who(b.mc):null;return m&&!m.P&&!(m.out&&m.out.how)&&members(b.org||b.ch).some(x=>x.id===m.id)?m:null}
 // What each kind of member asks for carrying a bill of the other party, in plain words. kind comes from character.js (chType).
@@ -23,7 +23,7 @@ function mcCands(b,chair){const ch=b.org||b.ch,bb=bv(b,b.ver[ch]||b.p),C=cmte(ch
  const L=members(ch).filter(m=>!m.P&&m.p==chair.p&&m.id!==chair.id&&V(m,bb)>.05&&!(m.out&&m.out.how));
  const ok=m=>{const k=typeof chType=="function"?chType(m):"keeper";return k!=="loyalist"||(m.rel||0)>=10}; // a loyalist will not cross the caucus for a stranger
  return L.filter(ok).sort((x,y)=>(on(y)-on(x))||((y.rel||0)-(x.rel||0))||((y.yrs+2*y.amb)-(x.yrs+2*x.amb))||x.id-y.id).slice(0,3)}
-function mcTick(){try{if(G.off<0||G.off>5||G.off==1||G.off==2||!G.bills)return;
+function mcTick(){if(typeof mfTick=="function")mfTick();try{if(G.off<0||G.off>5||G.off==1||G.off==2||!G.bills)return;
  if(G.inbox.some(i=>i.st==="open"&&i.sub==="mccarry"))return; // one offer at a time
  for(const b of G.bills){if(b.sp.id!=0||b.req||b.st!="committee"||b.mc!=null||b.mcq||b.ch!=b.org)continue;
   const C=cmte(b.ch,b.cm),chair=C&&who(C.chair);if(!chair||chair.P||chair.p==G.me.p||chairOK(chair,b,0))continue;if(!(b.hs>=1||b.age>=2))continue;
@@ -55,3 +55,36 @@ function mcAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(oid=="mcno")ret
  const hit=hn(b.id*7+m.id,31)<.12+.4*(m.loy||.5);
  if(hit){remember(m,"slight",-2,"carrying your bill cost them with their own caucus",b.id);buzz("leader",`${nm} took criticism from colleagues for carrying ${G.me.nm}’s ${b.t}.`,[m.id]);price+=` Their caucus did not like it, and ${m.nm} knows who asked.`}
  return`${nm} will carry “${b.t}” with you. ${price}`.trim()}
+
+// ---- Move 2: your idea goes into a majority member's bill. Real minority members get the credit by amendment (Volden and Wiseman count the bills whose language
+// "was substantially incorporated" into laws that others passed). The host's own vote model must accept the added provision, so nothing is free.
+// the same ground: the bills share an issue area or a kind of provision
+const mfGround=(a,b)=>{const ia=bx(a).iss,ib=bx(b).iss;if(ia&&ib)for(const i of ia)if(ib.has(i))return true;const ta=new Set((a.p||[]).map(p=>p.t));return(b.p||[]).some(p=>ta.has(p.t))};
+function mfHost(b,chair){const ch=b.ch;
+ for(const x of G.bills.slice().sort((a,c)=>a.id-c.id)){if(x===b||x.req||x.sp.id==0||x.ch!=ch||!["committee","calendar"].includes(x.st)||x.sp.p!=chair.p)continue;
+  if(x.st=="committee"&&!(x.hn||x.hd))continue; // the host bill must be moving
+  const m=who(x.sp.id);if(!m||m.P||(m.out&&m.out.how))continue;const P=x.ver[ch]||x.p;if(!mfGround(b,bv(x,P)))continue;
+  const v0=V(m,bv(x,P));if(v0<=0)continue;
+  for(const q of b.p){const Q=P.concat([q]),v1=V(m,bv(x,Q));if(v1<=0||v1<v0-.12)continue;const M=members(ch),y0=yesN(M,x,P),y1=yesN(M,x,Q);if(y1<Math.floor(M.length/2)+1||y1<y0-Math.ceil(M.length*.12))continue;/* the host bill must still pass, and the new text may not cost it more than an eighth of the chamber */return{x,m,q,Q,desc:D(q,h0())}}}
+ return null}
+function mfTick(){try{if(G.off<0||G.off>5||G.off==1||G.off==2)return;if(G.inbox.some(i=>i.st==="open"&&(i.sub==="mfold"||i.sub==="mccarry")))return;
+ for(const b of G.bills){if(b.sp.id!=0||b.req||b.st!="committee"||b.ch!=b.org||b.mfq||b.mc!=null)continue;
+  const C=cmte(b.ch,b.cm),chair=C&&who(C.chair);if(!chair||chair.P||chair.p==G.me.p||chairOK(chair,b,0)||!(b.hs>=1||b.age>=2))continue;
+  const h=mfHost(b,chair);b.mfq=G.n.q;if(!h)continue;
+  post("chair",{key:"mf"+b.id,sub:"mfold",tag:"Your bill",mid:h.m.id,bill:b.id,ch:b.ch,pri:12,dl:3,host:h.x.id,
+   t:`${nm2(h.m)}’s bill covers the same ground as “${b.t}”`,
+   body:`${nm2(h.m)} (${h.m.p}) has a bill in the ${CHN[b.ch]} that is moving: “${h.x.t}”. The chair will not hear yours, but ${h.m.nm} would take one change from it by amendment: ${h.desc.replace(/[.]+$/,"")}. Your bill would be set aside, with no failure on your record, and the provision would ride on theirs. ${h.m.nm} gets the bill; you get your name on that provision in the law, if it passes.`,
+   why:"This is how a member of the minority gets an idea into law. It costs one schedule slot and the bill itself: if theirs fails, your provision fails with it.",
+   opts:[{id:"mfyes",l:`Ask ${h.m.nm} to take it (1 slot)`},{id:"mfno",l:"Keep my own bill"}]});return}}catch(e){}}
+function mfAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(oid=="mfno")return"You kept your own bill.";
+ if(!b||b.st!="committee")return"The bill has moved on.";const C=cmte(b.ch,b.cm),chair=C&&who(C.chair);const h=chair?mfHost(b,chair):null;if(!h||h.x.id!=it.host)return"The other bill has moved on, and the offer has lapsed.";
+ if(G.cap<1)return"Your schedule is full this quarter.";G.cap--;const x=h.x,m=h.m,ch=x.ch;
+ x.ver[ch]=h.Q;x.am=(x.am||0)+1;x.cred=(x.cred||[]).concat([{by:0,t:h.desc,q:G.n.q}]);x.cos=(x.cos||[]).filter(i=>i!==0).concat([0]);
+ log(x,ch,"amend",`${G.me.nm} (${G.me.p}) amendment, accepted by the sponsor: ${h.desc}`);
+ b.st="dead";b.why=`Folded into “${x.t}”: ${nm2(m)} took your provision as an amendment, so your own bill was set aside with no loss on the record.`;b.end=G.n.q;b.fold=x.id;log(b,ch,"dead",b.why);if(typeof learnFrom=="function")learnFrom(b);
+ for(const i of G.inbox)if(i.st==="open"&&i.bill===b.id&&i!==it){i.st="expired";i.end=G.n.q;i.res="Your provision went into another bill."}
+ remember(m,"help",5,"you brought them an amendment that made their bill stronger and asked for nothing else",x.id);
+ news(`${nm2(m)} takes ${G.me.nm}’s idea into ${x.t}`,`${m.nm} (${m.p}) accepted an amendment from ${G.me.nm} (${G.me.p}): ${h.desc}`);
+ return`${m.nm} took your provision into “${x.t}”. Your own bill is set aside with no loss on the record; if theirs becomes law, the law record names you.`}
+// a line for the signing moment when a minority member's provision rode on the bill
+function mfRow(b){const c=(b&&b.cred||[]).filter(x=>x.by===0);return c.length?["Your idea in the law:",`${c.map(x=>x.t.replace(/[.]+$/,"")).join("; ")}, added at your request by amendment. You are named as a co-sponsor.`]:null}

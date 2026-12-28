@@ -50,6 +50,27 @@ test("a player who ignores the offer sees no change", () => {
   assert.deepEqual(s(a), s(b));
   assert.ok(BILLQ(a, "b.mc==null"));
 });
+function hostSetup() {
+  const g = load();
+  g.run('newGame({st:"OH",pt:"D",sd:3,nm:"Mn QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){};elect=function(){}');
+  g.run(`(()=>{const c=pch(),h0_=h0(),P1=parse("Spend $10 million on infrastructure.",h0_,false).P,P2=parse("Spend $40 million on infrastructure.",h0_,false).P;
+   const b=mkB("Mn Roads",P1,{id:0,p:G.me.p},h0_,G.bid++);fileBill(b,c,false);G.mnT=b.id;const C=cmte(b.ch,b.cm),ch=who(C.chair);ch.ideo=ch.p=="R"?5:-5;
+   const m=members(c).find(z=>!z.P&&z.p==ch.p&&z.id!=ch.id);const h=mkB("Host Roads",P2,{id:m.id,p:m.p},h0_,G.bid++);fileBill(h,c,false);h.hn=1;h.hd=G.n.q;m.ideo=h.i;m.loy=.4;G.mnH=h.id;G.mnM=m.id})()`);
+  return g;
+}
+test("a minority bill that the chair will not hear can ride on a majority member's bill, with credit", () => {
+  const g = hostSetup();
+  assert.ok(tickTo(g, `G.inbox.some(i=>i.sub=="mfold"&&i.st=="open")`), "the offer appears");
+  const r = J(g, `(()=>{const it=G.inbox.find(i=>i.sub=="mfold"),h=G.bills.find(x=>x.id==it.host),before=(h.ver[h.ch]||h.p).length;G.cap=2;const t=mfAct(it,"mfyes");const mine=G.bills.concat(G.done,G.arch||[]).find(x=>x.id==G.mnT);
+    return{t,cap:G.cap,hostId:h.id,after:(h.ver[h.ch]||h.p).length,before,cred:(h.cred||[]).length,cos:h.cos.includes(0),mineSt:mine.st,why:mine.why,mem:(who(G.mnM).mem||[]).some(x=>/amendment that made their bill stronger/.test(x.t||"")),row:mfRow(h)}})()`);
+  assert.equal(r.hostId, J(g, "G.mnH")); assert.equal(r.after, r.before + 1, "the host's text gained the provision"); assert.equal(r.cap, 1);
+  assert.equal(r.mineSt, "dead"); assert.match(r.why, /no loss on the record/); assert.ok(r.cred === 1 && r.cos && r.mem);
+  assert.match(r.row[1], /added at your request/);
+});
+test("no host bill, no offer: a lone minority bill gets no folding card", () => {
+  const g = setup(); for (let i = 0; i < 6; i++) g.run("tick()");
+  assert.equal(J(g, `G.inbox.filter(i=>i.sub=="mfold").length`), 0);
+});
 test("shipped: script tag, inventory entry and research note", () => {
   assert.match(fs.readFileSync("desktop-preview/index.html", "utf8"), /src\/minority\.js/);
   assert.ok(JSON.parse(fs.readFileSync("desktop-preview/tools/runtime-profile/inventory.json", "utf8"))["src/minority.js"]);
