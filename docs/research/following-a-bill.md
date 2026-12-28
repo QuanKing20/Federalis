@@ -18,8 +18,10 @@ Status: sources opened 2026-12-28. Code: `desktop-preview/src/followbill.js` (st
 1. **Passage in the first chamber** sends the bill to the other chamber, where a member agrees to carry it (`carryPick`). That existed before this work.
 2. **One "Following" card per stage** (second-chamber committee, second-chamber floor, conference, executive's desk). It names the carrier, the committee chair, the count, the one member within reach of a Yea (`fbHold`: closest to Yea, longest service wins a tie, never random) and the executive's likely action. It is updated in place while open and returns only when the bill reaches a new stage.
 3. **The chair's amendment.** When the second chamber's committee is short of a majority and one amendment would win it, the chair offers it as a decision. Accepting sends the changed text back to the first chamber (conference), as in the Constitution's requirement that both chambers pass the same bill. Holding the text lets the committee vote on it as filed. With no answer after one quarter the staff accepts, which is what the game did before the card existed. An amendment that would not win the committee is never offered.
-4. **Asking the executive.** While the bill is in the legislature and the executive is expected to veto, the card offers the existing "what would it take" meeting (`signAsk`).
-5. **The signing.** A governor or President signing the player's own bill now gets a moment (like the veto already had) naming the people behind it; both moments carry a row of who carried it, who chaired, and the member who was the last vote within reach if they voted Yea.
+4. **The holdout.** A bill one vote short on the second chamber's floor offers the member closest to a Yea one concrete change (`fbHoldAsk`), once per bill. Real floor managers trade exactly this: a change for a vote.
+5. **Several bills.** Two or more followed bills share one card.
+6. **Asking the executive.** While the bill is in the legislature and the executive is expected to veto, the card offers the existing "what would it take" meeting (`signAsk`).
+7. **The signing, the veto and the death.** A governor or President signing the player's own bill now gets a moment (like the veto already had) naming the people behind it; both moments carry a row of who carried it, who chaired, and the member who was the last vote within reach if they voted Yea.
 
 ## Deliberate simplifications
 

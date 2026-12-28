@@ -136,7 +136,7 @@ test("three bills in the other chamber share one card", () => {
   const open = J(g, `G.inbox.filter(i=>i.st=="open"&&(i.sub=="fb"||i.sub=="fbd")).map(i=>({sub:i.sub,body:i.body,t:i.t}))`);
   assert.equal(open.length, 1, JSON.stringify(open));
   assert.equal(open[0].sub, "fbd");
-  assert.equal(open[0].body.split("\n").length, n);
+  assert.equal((open[0].body.match(/“[^”]+”: /g) || []).length, n);
 });
 test("the executive card option leads to the existing price card, and accepting it commits a signature", () => {
   const g = setup(0);
@@ -149,4 +149,17 @@ test("the executive card option leads to the existing price card, and accepting 
   const pick = s.opts.find(o => /^a\d/.test(o)) || s.opts.find(o => o != "no");
   g.run(`inboxAct(${s.id},"${pick}")`);
   assert.equal(g.run(`G.dl.some(d=>d.st=="open"&&d.k=="sign"&&d.by=="them")`), true, "a promise to sign is on record");
+});
+test("the launcher serves the new file (it is in the runtime inventory)", () => {
+  const inv = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "desktop-preview", "tools", "runtime-profile", "inventory.json"), "utf8"));
+  assert.ok(inv["src/followbill.js"], "src/followbill.js is listed");
+});
+test("a bill that dies in the other chamber says who carried it and who chaired the committee that stopped it", () => {
+  const g = setup(12);
+  g.run("tick()"); g.run("tick()");
+  const r = J(g, `(()=>{const b=G.bills.concat(G.done).find(x=>x.id==G.fbT);const i=G.inbox.find(i=>i.k=="fail"&&i.bill==b.id);return {st:b.st,body:i&&i.body,car:who(b.carry).nm,chair:who(cmte(b.ch,b.cm).chair).nm}})()`);
+  assert.equal(r.st, "dead");
+  assert.ok(r.body.includes(r.car), r.body);
+  assert.match(r.body, /Chair /); assert.ok(r.body.includes(r.chair), r.body);
+  assert.match(r.body, /It had passed the State House/);
 });
