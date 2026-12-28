@@ -11,6 +11,7 @@ const SC={
  "state legislator re-election":{pre:"G.run='seat'",nid:null},
  "first U.S. House run":{pre:"G.run='ush'",nid:15},
  "governor re-election":{pre:"G.n.q=(calNext('gov')-2027)*4-3;setExec('gov',G.me,'won');G.off=1;G.run='gov'",nid:70},
+ "U.S. Senate run, recognition 22":{pre:"G.n.q=(calNext('uss')-2027)*4-3;G.run='uss'",nid:22},
  "governor challenger, recognition 22":{pre:"G.n.q=(calNext('gov')-2027)*4-3;G.run='gov'",nid:22}};
 for(const [name,sc] of Object.entries(SC)){if(ONLY&&!name.includes(ONLY))continue;for(const arm of["old","new"]){let n=0,won=0,nid=0,sp=0,err=0;
  for(let sd=1;sd<=N;sd++){const g=runtime(root),run=s=>g(s);

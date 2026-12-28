@@ -43,6 +43,12 @@ const MNYG={seat:37,ss:92,ush:63,uss:180/11.8,gov:193/11.8,pres:560};
 function mreal(k,st){const h=G.S[st||G.home],P=h.pop*1e6,z=SIZES[h.id]||[100,40],sq=Math.pow(h.pop/6.7,.47);
  return k=="seat"?1.7*P/z[0]/1000:k=="ss"?1.4*P/z[1]/1000:k=="ush"?2790:k=="uss"?26530*sq:k=="gov"?26800*sq:1074000}
 function mfac(k,st){const h=G.S[st||G.home],game=k=="uss"||k=="gov"?MNYG[k]*h.pop:MNYG[k];return mreal(k,st)/game}
+// The campaign account is kept in real dollars (G.cr, thousands of dollars) and G.cash is a view of it in the units of the office being run (moneyK), so a dollar stays a dollar when the office changes.
+// Old saves have only G.cash: it is converted once, keeping the dollar amount the player last saw. docs/research/campaign-money.md.
+function cashF(){try{return mfac(moneyK(),G.home)||1}catch(e){return 1}}
+function cashInit(g){g=g||G;if(!g||!g.S)return;const had=g.cr!=null&&Number.isFinite(+g.cr),cr0=had?+g.cr:(Number.isFinite(+g.cash)?+g.cash:0)*cashF();
+ Object.defineProperty(g,"cr",{value:cr0,writable:true,enumerable:true,configurable:true});
+ Object.defineProperty(g,"cash",{get(){return this.cr/cashF()},set(v){this.cr=(Number.isFinite(+v)?+v:0)*cashF()},enumerable:true,configurable:true})}
 function moneyK(){if(G.camp)return contestOffice(G.camp);return MNYG[G.run]!=null?G.run:"seat"}
 // One money format for the whole game: usdM (util.js, takes millions) when it exists; the older local spelling is only the fallback for a build without it.
 function mnyF(d){if(typeof usdM==="function"&&Math.abs(d)>=1e6)return usdM(d/1e6);const a=Math.abs(d),t=(v,n)=>String(+v.toFixed(n));return a>=1e9?"$"+t(d/1e9,2)+" billion":a>=1e6?"$"+t(d/1e6,a>=1e7?1:2)+" million":a>=1e3?"$"+Math.round(d/1e3)+"k":"$"+Math.round(d)}

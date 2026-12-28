@@ -75,4 +75,4 @@ const balMon=f=>"$"+Math.round(f*1000).toLocaleString("en-US");
 function balNeed(k){return balOf(G.home,k).sig||0}
 function balText(k){const b=balOf(G.home,k),fee=b.fee?balMon(b.fee):"",sg=b.sig?b.sig+" valid petition signatures":"";
  return(b.sig&&b.fee?`${sg} or a ${fee} filing fee`:b.sig?sg:b.fee?`a ${fee} filing fee`:"no filing fee or petition")+(b.v?"":" (a typical figure; the statute has not yet been checked)")}
-function balOk(have,k){const b=balOf(G.home,k);return b.sig>0&&have>=b.sig||b.fee>0&&G.cash>=b.fee}
+function balOk(have,k){const b=balOf(G.home,k);return b.sig>0&&have>=b.sig||b.fee>0&&G.cr>=b.fee}
