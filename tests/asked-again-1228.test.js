@@ -37,3 +37,11 @@ test("a visit about a bill that has ended says what became of it and costs nothi
   assert.match(r.dead[0], /“Night Bus Act” failed, so there is no vote left to ask for\. You can file it again from Drafting\./); assert.ok(r.dead[0].includes(r.nm)); assert.match(r.end[0], /died when the session ended/); assert.match(r.law[0], /is already law/); assert.doesNotMatch(r.law[0], /file it again/); assert.match(r.gone, /no longer before the chamber/);
   for (const k of ["dead", "end", "law"]) assert.deepEqual(r[k].slice(1), [3, false]);
 });
+test("nobody starts a sentence with a small letter, in any objection or answer, over two years of meetings", () => {
+  let groups = 0, lines = 0;
+  for (const sd of [21, 7]) {
+    const L = J(game(sd), `(()=>{const P=[[{t:"tax",k:"inc",d:1.5}],[{t:"sp",k:"edu",d:14}],[{t:"sp",k:"hlt",d:3}]],out=[];for(let i=0;i<P.length;i++){const b=mb("Care Act "+i,P[i]);for(let q=0;q<2;q++){for(const m of M0){const key=objOf(m,b,b.p).key,t=meet(m,b);out.push([key,t]);if(G.cv){const o=G.cv.opts.find(o=>!["leave","counter"].includes(o.id));if(o){cvAct(o.id);if(G.cv)out.push(["",G.cv.lines.slice(1).join(" ")])}}}G.n.q++}}return out})()`);
+    for (const [key, t] of L) { lines++; if (/^group/.test(key)) groups++; assert.doesNotMatch(t, /(^|: )“[a-z]|[.?!] [a-z]/, key + ": " + t); }
+  }
+  assert.ok(lines > 500 && groups > 20, `${lines} answers, ${groups} about a group`);
+});

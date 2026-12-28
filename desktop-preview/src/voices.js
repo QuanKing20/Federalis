@@ -188,6 +188,8 @@ const VXREASON={
  people:["It’s the same people telling me no.","I’d be crossing the same people I’d have been crossing last time.","The ones who are against it haven’t moved, and I need them.","I can’t do this to the people I stand with."],
  word:["The bill isn’t the trouble. I told you what the trouble is.","It comes down to whether I can count on it, and I don’t know that I can.","I’d still be taking your word for the rest of it, and that’s the hard part.","It’s about promises, not about the bill."],
  other:["Nothing I told you last time has changed.","My reason is the one I gave you.","What stopped me then still stops me.","I haven’t found a way around it."]};
+// a group at home is against it: "The Chamber of Commerce opposes a tax increase" and then this
+const VXGROUP={keeper:", and I told them that I would hear them first.",dealer:", and I’ve got a tab open with them.",fighter:". I don’t scare easily, but those are my people.",loyalist:", and I can’t cross them.",climber:", and they print their scorecard in October.",crusader:", and they’ve stood with me when nobody else did.",homebody:", and I see them at the diner every week."};
 // a person who keeps their word does not shorten it
 const vxFull=t=>t.replace(/isn’t/g,"is not").replace(/doesn’t/g,"does not").replace(/hasn’t/g,"has not").replace(/haven’t/g,"have not").replace(/don’t/g,"do not").replace(/It’s/g,"It is").replace(/it’s/g,"it is").replace(/I’m/g,"I am").replace(/I’d/g,"I would").replace(/There’s/g,"There is").replace(/that’s/g,"that is").replace(/can’t/g,"cannot");
 const vxAsks=(m,b)=>m.vxb&&m.vxb[0]===b.id?m.vxb[3]||0:0;
