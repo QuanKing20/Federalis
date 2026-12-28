@@ -288,11 +288,11 @@ function alStateH(x){const m=x.m,pos=posOf(m),sig=signature(m,3);
  <div class="n"><small class="m">Economy</small><br>Unemployment ${f1(x.s.u)}% · homes ${f2(x.s.h)}× income · top income tax rate ${f1(x.s.tx.inc)}% · minimum wage $${f2(x.s.mw)}</div></div>`}
 // ---------- conversation context: what a politician says first comes from what really happened between you ----------
 function ctxLines(m,b,bb){const out=[],q=G.n.q,told=[];
- for(const e of m.mem||[]){if(!e.t||q-e.q>28||e.b&&e.b==b.id&&0)continue;const w=Math.abs(wt(e))*(1+(e.b&&e.b!=b.id?.15:0));if(w>=1.6&&!told.some(x=>x.e.t===e.t))told.push({e,w})}
- // the weightiest things between you, a different one in each meeting: someone who has three stories about you does not tell the same one every time
- if(told.length){const best=told.sort((a,c)=>c.w-a.w).slice(0,3)[(m.mt||0)%Math.min(3,told.length)].e;out.push(chMemLine(m,best,(m.mt||0)))}
+ for(const e of m.mem||[]){if(!e.t||q-e.q>28||e.b&&e.b==b.id&&0)continue;if(vxDull(e.t))continue;const w=Math.abs(wt(e))*(1+(e.b&&e.b!=b.id?.15:0));if(w>=1.6&&!told.some(x=>x.e.t===e.t))told.push({e,w})}
+ // the weightiest thing between you that they have not already told you. A story comes round again after four years, not at every meeting.
+ {const best=told.sort((a,c)=>c.w-a.w).slice(0,5).map(x=>x.e).find(e=>!vxTold(m,e.t));if(best){vxTell(m,best.t);out.push(chMemLine(m,best,m.mt||0))}}
  const pv=bx(bb).pv,p=posOf(m),s=salOf(m);let ai=-1,sc=0;for(let a=0;a<POLN;a++){const c=Math.abs(pv[a])*s[a]*(.4+Math.abs(p[a])/2);if(c>sc){sc=c;ai=a}}
- if(ai>=0&&sc>.55&&Math.abs(p[ai])>=.8){const side=Math.sign(p[ai])*pv[ai]>0;out.push(side?chStand(m,POL[ai][1].toLowerCase(),stLab(ai,p[ai]).toLowerCase(),true):chStand(m,POL[ai][1].toLowerCase(),stLab(ai,p[ai]).toLowerCase(),false))}
+ if(ai>=0&&sc>.55&&Math.abs(p[ai])>=.8&&!vxTold(m,"on"+ai+(Math.sign(p[ai])*pv[ai]>0?"+":"-"))){const side=Math.sign(p[ai])*pv[ai]>0;vxTell(m,"on"+ai+(side?"+":"-"));out.push(side?chStand(m,POL[ai][1].toLowerCase(),stLab(ai,p[ai]).toLowerCase(),true):chStand(m,POL[ai][1].toLowerCase(),stLab(ai,p[ai]).toLowerCase(),false))}
  return out.slice(0,2)}
 
 // ---- Your record: votes, bills, laws and what they did, promises, relationships and the milestones of your career (the other half of the History tab)
