@@ -130,3 +130,23 @@ for (const [sd, won] of [[6, true], [20, false]]) test(`a governor's race settle
   const h = JSON.parse(run('JSON.stringify(G.al.ev.filter(e=>/in a runoff on November 23/.test(e.t)))')); assert.equal(h.length, 1); assert.ok(h[0].ids.includes(0), "in the player's own history");
   if (!won) { const mm = run('JSON.stringify(G.mm)'); assert.equal(run("G.me.loss.ws>G.me.loss.sh"), true); assert.doesNotMatch(mm, /You remain State Representative/, "the seat was up too, so the term ends"); }
 });
+
+// The papers read the story the campaign writes. These use the real raceStory() text, so a change of wording on either side fails here.
+test("the papers recognise a ranked-choice count as the game writes it, and as older careers wrote it", () => {
+  start("ME", { nm: "Dana Whitfield" });
+  const mk = (who, wD) => run(`(()=>{const me=G.me,P=(id,nm,p,ideo)=>({id,nm,p,ideo}),C={st:"ME",k:"uss",ch:"USS",yr:2030,nom:{D:${who === "D" ? "Object.assign(me,{ideo:-.5})" : 'P(1,"Dee Dunn","D",-.5)'},R:P(2,"Ray Ames","R",.5)},ind:P(3,"Ivy Lowe","I",.2)},V={D:.40,R:.38,I:.22};me.p="D";V.w=rcvWin(V,{wD:${wD}},C);return raceStory(C,{V,w:V.w,P:[]},V.w=="D",${who === "D"})})()`);
+  const read = b => JSON.parse(run(`(()=>{const x={b:pdThird(${JSON.stringify(b)})};return JSON.stringify([pfRanked(x.b),pfRace(x.b),pdShareG({b:${JSON.stringify(b)}})])})()`));
+  for (const [who, wD, w, o, ws, os] of [["", .15, "Ray Ames", "Dee Dunn", "56.7", "43.3"], ["", .85, "Dee Dunn", "Ray Ames", "58.7", "41.3"], ["D", .85, "Dana Whitfield", "Ray Ames", "58.7", "41.3"], ["D", .15, "Ray Ames", "Dana Whitfield", "56.7", "43.3"]]) {
+    const b = mk(who, wD), [k, r, g] = read(b); assert.ok(k, b); assert.deepEqual([k.w, k.o, k.ws, k.os], [w, o, ws, os], b); assert.equal(r.t, k.t); assert.match(k.t, /ranked-choice/); assert.doesNotMatch(k.t, /undefined|\b[Yy]ou\b/, k.t);
+    assert.ok(g[0].includes(`${w} ${+ws}%, ${o} ${+os}%`), g[0]); assert.match(g[1], /last count/);
+  }
+  const old = "Ann Lee (D) won the U.S. Senate race on ranked-choice transfers. Bob Roe (R) led the first count with 44.0% but fell short of a majority, and once the last-place candidate's ballots were redistributed, Ann Lee (D) finished ahead. First-round results: Bob Roe (R) 44.0%, Ann Lee (D) 41.0% and Cy Poe (independent) 15.0%.";
+  const [k, , g] = read(old); assert.equal(k.w, "Ann Lee"); assert.match(g[1], /First count/);
+});
+
+test("the papers recognise every runoff the game writes, and a third-place finish reads properly", () => {
+  start("GA", { nm: "Rae Alder" });
+  const b = run(`(()=>{const me=G.me,P=(id,nm,p,ideo)=>({id,nm,p,ideo}),C={st:"GA",k:"uss",ch:"USS",yr:2028,nom:{D:P(1,"Dee Dunn","D",-.5),R:P(2,"Ray Ames","R",.5)},ind:Object.assign(me,{ideo:.2})},V={D:.40,R:.38,I:.22};V.w=rcvWin(V,{wD:.15},C);return raceStory(C,{V,w:V.w,P:[]},false,true)})()`);
+  const t = run(`pdThird(${JSON.stringify(b)})`); assert.match(t, /Rae Alder finished third and missed the runoff\./); assert.doesNotMatch(t, /Alder were|\b[Yy]ou\b/);
+  assert.equal(run(`pdRo(${JSON.stringify(b)}).d`), "December 5"); assert.equal(run(`pfRace(${JSON.stringify(b)}).ws`), "56.7");
+});

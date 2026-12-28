@@ -3228,3 +3228,4 @@ html body .night.nv-a .nva-result.nva-ro .nva-first{font-size:1rem}
 .night.nv-a .nva-stage:has(+.nva-second) .nva-st-row .nva-st-pct{font-size:2rem!important}
 .night.nv-a .nva-second{padding:8px 14px;margin-bottom:8px}.night.nv-a .nva-second .nva-face{width:40px !important;height:40px !important}.night.nv-a .nva-second-row{margin:4px 0}
 html body .night.nv-a .nva-result.nva-ro .nva-result-head .nva-face{width:104px !important;height:104px !important}html body .night.nv-a .nva-ro .nva-split{min-height:74px}html body .night.nv-a .nva-ro .nva-split i{padding:6px 8px;gap:2px}}
+.mp .pd-nb{white-space:nowrap}
