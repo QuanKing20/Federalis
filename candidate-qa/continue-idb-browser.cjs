@@ -1,7 +1,7 @@
 "use strict";
 const {chromium}=require("playwright"),assert=require("node:assert/strict"),path=require("node:path");
 const root=path.resolve(process.argv[2]||"desktop-preview");
-const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:47971});
+const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:31971});
 (async()=>{
  await server.listen();
  let browser;

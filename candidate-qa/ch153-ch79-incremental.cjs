@@ -8,7 +8,7 @@
 const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict"), { chromium } = require("playwright");
 const root = path.resolve(process.argv[2] || "desktop-preview");
 const out = process.argv[3] ? path.resolve(process.argv[3]) : null;
-const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 48058 });
+const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 32058 });
 (async () => {
   await server.listen();
   const browser = await chromium.launch({ headless: true });

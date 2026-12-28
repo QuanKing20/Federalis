@@ -3,7 +3,7 @@ const path=require("node:path"),fs=require("node:fs"),assert=require("node:asser
 const root=path.resolve(process.argv[2]||"desktop-preview");
 const cases=[["OH","D",7],["OH","R",19],["TX","R",43],["TX","D",55],["CA","D",17],["CA","R",71],["NE","R",43],["AL","D",95]];
 const tabs=["Office","Stories","People","Elections","Legislature","Draft","Laws","Executive","Courts","Justice","State","Economy","Energy","News","History"], report={portraits:[],tabs:[],errors:[]};
-const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:47997});
+const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:31997});
 (async()=>{await server.listen();const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:["--no-sandbox"]});
 try{
  const open=async (cfg,width=1440,height=900)=>{const c=await browser.newContext({viewport:{width,height}}),p=await c.newPage();

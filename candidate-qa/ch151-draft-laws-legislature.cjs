@@ -10,7 +10,7 @@ const fs = require("node:fs"), path = require("node:path"), { chromium } = requi
 const root = path.resolve(process.argv[2] || "desktop-preview");
 const out = path.resolve(process.argv[3] || "docs/ch151-draft-laws-legislature/shots");
 const receiptPath = path.resolve(process.argv[4] || "docs/ch151-draft-laws-legislature/receipt.json");
-const PORT = Number(process.env.CH151_PORT || 48051);
+const PORT = Number(process.env.CH151_PORT || 32051);
 const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: PORT });
 const CONFIGS = [
   { W: 1280, H: 720, ts: 100 },

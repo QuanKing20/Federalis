@@ -2,7 +2,7 @@
 const {chromium}=require("playwright"),assert=require("node:assert/strict"),path=require("node:path");
 const root=path.resolve(process.argv[2]||"desktop-preview"),n=Number(process.argv[3]||16),st=process.argv[4]||"OH";
 assert(Number.isSafeInteger(n)&&n>0);
-const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:47959});
+const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:31959});
 (async()=>{
  await server.listen();
  let browser;
