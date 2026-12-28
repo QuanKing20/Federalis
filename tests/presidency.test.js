@@ -355,11 +355,13 @@ test("the member's page offers the lobby button to the President and not the old
 });
 
 // ---- Commit after bd262946: adviser card, lobbying detail, merged chronology
-test("the adviser card says each candidate's old job and how they would advise", () => {
+test("the adviser card gives each candidate's old job and how they would advise, as people to choose between", () => {
   const g = pres(); g.run("G.en=null;G.ex.nsa=null;sxOpen().filter(x=>x.k=='pns').forEach(x=>sxEnd(x));PDF=1;STY.pns.mk()");
-  const why = json(g, "sxOpen().find(x=>x.k=='pns').why"); assert.match(why, /would (press for a show of force|argue for talks|weigh each case)/);
-  const n = json(g, "sxOpen().find(x=>x.k=='pns').d.c.length"); assert.equal((why.match(/Whoever you name/g) || []).length, 1);
-  assert.ok((why.match(/formerly |a former officeholder/g) || []).length >= n, "each candidate has an old job: " + why);
+  const a = json(g, "(()=>{const s=sxOpen().find(x=>x.k=='pns');const r=STY.pns.ask(s);return{opts:r.opts.filter(o=>o.pick).map(o=>o.pick),n:s.d.c.length,why:r.body}})()");
+  assert.equal(a.opts.length, a.n); assert.ok(a.n >= 2);
+  for (const k of a.opts) { assert.match(k.want, /would (press for a show of force|argue for talks|weigh each case)/); assert.match(k.role, /^(Formerly|A former officeholder)/); }
+  assert.equal((a.why.match(/Whoever you name/g) || []).length, 1);
+  assert.match(g.run("sxOptsH({id:1,stg:0,due:G.n.q+1,askId:null},STY.pns.ask(sxOpen().find(x=>x.k=='pns')))"), /class="pp pp-/);
 });
 test("the lobbying list says where the member stands and whether the vote matters, with one highlighted choice", () => {
   const g = pres(45); g.run("G.en=null");
