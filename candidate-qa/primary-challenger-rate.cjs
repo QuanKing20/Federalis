@@ -12,7 +12,7 @@ for(let sd=1+S0;sd<=N+S0;sd++){const g=runtime(root),run=s=>g(s);
   run("G.yrs=2;G.n.q=1;G.me.pet={ush:99999,uss:99999,gov:99999};G.cash=2000;G.me.hi=0;setRun('"+OFF+"')");
   const vv=run("(G.camp&&G.camp.k==='"+OFF+"'&&G.camp.ph==='prim'&&G.camp.seat&&G.camp.seat!==G.me&&G.camp.seat.p===G.me.p&&G.camp.hop[G.me.p].length>1)?1:0");if(process.env.DBG)console.error("seed",sd,st,pt,vv);if(vv!=1)continue;
   run("globalThis.CC=G.camp;globalThis.PRX=null;const o=primStage;globalThis.primStage=function(C){if(C===CC&&!PRX){const L=C.hop[G.me.p],sh=primShares(C,L,G.me.p),en=Object.fromEntries(L.map(c=>[c.id,C.cs[c.id].end]));PRX={sh:sh[G.me.id],inc:sh[C.seat.id],end:en[G.me.id],endInc:en[C.seat.id],seatEnd:en}}return o.apply(this,arguments)}");
-  if(process.env.PRN)run("PRNOISE="+process.env.PRN);if(process.env.INC)run("INCSUP="+process.env.INC);
+  if(process.env.PRN)run("PRNOISE="+process.env.PRN);if(process.env.INC)run("INCSUP="+process.env.INC);if(process.env.INCHB)run("INCHB="+process.env.INCHB);
   for(let q=0;q<8;q++){if(run("CC.ph==='gen'||CC.dead?1:0")==1)break;
    run("G.cap=3;if(G.camp===CC&&!CC.dead){fundRaise();volunteerDrive();localPress()}");if(process.env.STRONG==="1"||process.env.STRONG==="2")run("(()=>{const s=CC.cs[G.me.id];s.nid=Math.max(s.nid,35);s.fav=Math.max(s.fav,8);s.gnd=Math.max(s.gnd,30);s.ad=Math.max(s.ad,6)})()");if(process.env.STRONG==="2")run("(()=>{CC.seat.mo=-1;CC.cs[CC.seat.id].fav=Math.min(CC.cs[CC.seat.id].fav,-8)})()");
    run("globalThis.LASTSH=(()=>{try{return primShares(CC,CC.hop[G.me.p],G.me.p)[G.me.id]}catch(e){return null}})()");

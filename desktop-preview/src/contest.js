@@ -182,7 +182,9 @@ function pollOf(C,o={}){const x=shareOf(C,{...o,poll:1}),moe=cl(6-(G.hq&&G.hq.po
 // ---- primaries and nominations
 // What holding the seat is worth inside the party: a clean freshman is a wall; a scandal-hit, long-serving member in a
 // hostile year is not. mdVuln is +1 when an incumbent looks weak, -1 when strong. Pure.
-function incHold(c){const v=cl(typeof mdVuln=="function"?mdVuln(c):0,-1,1);return +cl(.5-.45*v,.05,.95).toFixed(2)}
+// A sitting member's primary advantage (score points). Calibrated with challenger strength: weak challengers win ~0-2%, moderately strong ones ~8%, strong ones against a weakened incumbent ~60% (a judgment, not a sourced rate; the only sourced anchor is 34 of 1,945 House incumbents losing renomination, 2012-2020: Brookings Table 2-7).
+let INCHB=1.5;
+function incHold(c){const v=cl(typeof mdVuln=="function"?mdVuln(c):0,-1,1);return +cl(INCHB-.9*INCHB*v,.1*INCHB/.5*.5,1.9*INCHB/.5*.5).toFixed(2)}
 // Party leaders and primary voters read the same checklist the candidacy screen shows (years in office, laws, allies, standing with leaders, a higher office or a national
 // profile); viab() already caps the score at the weakest requirement plus one half, so the label the player sees is the standing used here. The screen promises that an unready run "will be uphill"; this is where that is true. Only the player is judged this way (NPC hopefuls carry their office in
 // `hi` and their record in primScore). Statewide and presidential nominations weigh it most. Cached per quarter because the checklist scans every chamber.
