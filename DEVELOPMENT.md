@@ -5,6 +5,12 @@
 - A promise at least 12 quarters old can come back in that person's words (`lvOld`), at most one in 6 quarters.
 - Six paintings DQuann retired are never given out in new careers (`CAST_RETIRED`, casting.js); people who have them keep them.
 - Optional saved fields only (`m.nk m.pb m.hb m.wnt m.oq G.lv`), no save-version change. Rules and simplifications: docs/research/npc-character.md, last section. Tests: tests/living-1228.test.js.
+## 2026-12-28: the other five steps of making a character
+
+- Identity, Politics, Background, Home state and Review are redrawn to match the portrait step (`desktop-preview/src/steps.js`, `printart.js`, `steps.css`; docs/research/opening.md): a ballot, party posters, job prints, a state sheet and a campaign flyer, in the player's party colors. Same choices and same rules as before; no save change, no `rnd()`.
+- Ten new drawings are code (`PA_ART`), four flat tones each. No picture was generated.
+- Fixed: a new step opened scrolled to where the last one was; a politician without a caucus was told they would "join the Maverick Republican".
+- Known limits: at 1280x720 and smaller most steps scroll; the ballot is a generic sample. Tests: `tests/creation-steps.test.js`.
 
 ## 2026-12-28: the opening, redesigned (everything before the first quarter)
 

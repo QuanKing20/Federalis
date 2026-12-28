@@ -51,11 +51,13 @@ const prChip=(t,v)=>`<li>${t}${v==null?"":` <b class="${v<0?"neg":"pos"}">${v<0?
 // The campaign account on the first day, in dollars. A seat costs more in a state with larger districts, so the same start is worth more there; the career's own conversion is used.
 const prStartMoney=(k,st)=>mnyF(CITSTART[k].cash*1000*mfac("seat",st,{id:st,pop:+RAW.split(",").find(a=>a.split(":")[0]===st).split(":")[1]}));
 const prAt=(min)=>NG.age>=min?"now":"from "+(2027+min-NG.age);
+// A maverick belongs to no caucus, so nobody "joins" that one.
+function wzJoin(pp,ix){const f=wzFac(pp,ix,NG.pa);return`${NG.pa==="I"?"You sit as an":/^Maverick/.test(f)?"You would sit as a":"You would join the"} <b>${esc(f)}</b>`}
 function prEffects(i){
  if(i===0)return["Your look",["Only your picture. It never changes a vote.","It ages with you for the whole career."].map(t=>prChip(t))];
  if(i===1)return["When you may run",[["State House",MINAGE.seat],["U.S. House",MINAGE.ush],["U.S. Senate",MINAGE.uss],["President",MINAGE.pres]].map(([n,a])=>prChip(`${n} <b>${prAt(a)}</b>`))];
  if(i===2){const pp=effP(),sg=pp==="D"?-1:1,brk=NG.pa==="I"?[]:POL.map((a,k)=>[a[1],NG.pos[k]*sg]).filter(x=>x[1]<=-1.5).map(x=>x[0].toLowerCase());
-  return["What your beliefs change",[prChip(`${NG.pa==="I"?"You sit as an":"You would join the"} <b>${esc(wzFac(pp,ixOf(NG.pos),NG.pa))}</b>`),...prGoodwill().slice(0,4).map(x=>prChip(x[0],x[1])),brk.length?prChip(`Your party will fight you on <b class="neg">${esc(brk.slice(0,3).join(", "))}</b>`):""]]}
+  return["What your beliefs change",[prChip(wzJoin(pp,ixOf(NG.pos))),...prGoodwill().slice(0,4).map(x=>prChip(x[0],x[1])),brk.length?prChip(`Your party will fight you on <b class="neg">${esc(brk.slice(0,3).join(", "))}</b>`):""]]}
  if(i===3){const b=BGS.find(x=>x.id===NG.bg)||BGS[0],n=NG.pri.length;
   return["What your past changes",[...prGoodwill().slice(0,3).map(x=>prChip(x[0],x[1])),prChip(`Your <b>${esc(CATS[b.x])}</b> bills start with more trust`),prChip(n?`Voters will check <b>${n} promise${n>1?"s":""}</b>`:"No promises to keep, or to run on")]]}
  if(i===4){const st=NG.start,L=typeof LEGSPLIT!=="undefined"&&LEGSPLIT[NG.st]&&LEGSPLIT[NG.st].H,pw=L?(L[0]==="D"?"Democrats":"Republicans"):"",mine=L&&L[0]===effP();

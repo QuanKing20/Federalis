@@ -97,6 +97,7 @@ const Opening = (() => {
     if(pfOn()&&i===0){
       return index+`<h2>${titles[0]}</h2><p class="lede">${C?`Point at a face to see it large. A number means more faces like that one, ${pfList(PFF_DEF()).length} in all.`:subtitles[0]}</p><div id="pfg">${pfGridH()}</div>`;
     }
+    if(C)return pzStep(i); // steps 2 to 6 of the default opening: steps.js
     if(i===4)return index+conH()
       .replace("Where will you serve?",titles[4])
       .replace("Choose a state and how your career begins. Every start is a real path with its own early game.",subtitles[4])
@@ -142,14 +143,7 @@ const Opening = (() => {
         find(".rv-name").remove();
         find(".lede").textContent="Career edition   /   "+sn(NG.st)+"   /   First quarter";
       }
-      if(mode==="C")find("h2").textContent="Review your candidacy";
       find("#ng-sd").setAttribute("aria-label","World seed (optional)");
-    }
-    if(C){
-      // The bar under the page (prEffects) carries these facts now, live.
-      find("#bsum")?.remove();find(".op-brief")?.remove();
-      const tide=find(".ng-tide");if(tide){const d=document.createElement("details"),t=document.createElement("summary");t.textContent="The national mood on day one";d.append(t,tide);host.append(d)}
-      const ready=i===5&&prChosen();if(ready){find("h2").textContent="Meet "+ready.nm;find(".lede").textContent=ready.hook+" Begin now, or change anything first."}
     }
     find("#ng-nm")?.setAttribute("aria-label","Full name");
     find("#ng-age")?.setAttribute("aria-label","Starting age");
@@ -208,7 +202,7 @@ const Opening = (() => {
         document.querySelectorAll(".op-route button").forEach((b,i)=>b.disabled=wzAllowed(i)!==i);
       if(button.dataset.g==="pri")
         document.querySelectorAll('.op [data-g="pri"]').forEach(b=>b.setAttribute("aria-pressed",b.classList.contains("on")));
-      if((button.id==="wnext"||button.classList.contains("op-prev")||key?.startsWith("op-step"))&&$("stp")){ $("stp").scrollTop=0; $("stp").focus(); }
+      if((button.id==="wnext"||button.classList.contains("op-prev")||key?.startsWith("op-step")||key?.startsWith("rv-"))&&$("stp")){ $("stp").scrollTop=0; $("stp").focus(); }
       else if(!button.isConnected&&document.activeElement===document.body)
         (document.querySelector(".op #stp")||document.querySelector(".op .op-act"))?.focus();
     });
