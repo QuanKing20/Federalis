@@ -42,4 +42,20 @@ Time actually served in the chamber, 18 worlds after 25 years:
 | U.S. Senate | 18.5 | 17.9 | 13.1 | 11.2 |
 | House members not running, per cycle | 10.4% | 11.4% | 13.3% | 9.6% to 14.3% (2018 to 2022) |
 
-The Senate average is still about two years high. Lowering it further would need more than a fifth of senators to leave at each election, and no source for that rate was opened, so it was left.
+The Senate average is still about two years high.
+
+### Who leaves at each election, against the published counts
+
+Both tables below were opened on 2026-12-28. Brookings, Vital Statistics on Congress: [table 2-7, House](https://www.brookings.edu/wp-content/uploads/2022/11/2-7-Full.pdf) (retired, excluding deaths and resignations) and [table 2-8, Senate](https://www.brookings.edu/wp-content/uploads/2022/11/2-8-Full.pdf) (retired, including deaths and resignations). State legislatures: Ballotpedia, [open seats, 2010 to 2024](https://news.ballotpedia.org/2024/05/01/early-filing-deadlines-show-fewer-state-legislative-incumbents-retiring-than-in-previous-years/).
+
+120 idle careers of 40 quarters on each version (seeds 2000 to 2119, ten states, both player parties), share of the seats up that the incumbent left:
+
+| Per election | Before | After | Real |
+|---|---|---|---|
+| U.S. House | 6.6% | 9.6% | 8.9% (1990 to 2020), range 6.2% to 14.9% |
+| U.S. Senate | 6.1% | 12.8% | 20.0% (1990 to 2020), 18.7% (2000 to 2020), range 8.6% to 38.2% |
+| State House | 9.4% | 13.3% | 18.8% (2010 to 2024), range 14.6% to 23.8% |
+
+The game's counts include deaths in office and, where a state has them, term limits. State and Senate rates are still below the real averages. The 13.3% for the House in the table above is from 25-year worlds, where members are older on average than in the first ten years.
+
+The change does not move which party wins. Same careers, Democratic share, before and after, with the standard error of each mean: presidency 12.6 and 11.1 quarters of 40 (1.1 each), home governor 21.1 and 23.1 (1.5 each), U.S. House 59.1% and 58.8% (0.2), U.S. Senate 53.4% and 53.2% (0.2), State House 60.4% and 60.4% (1.2). No difference is larger than 1.2 times its own error.
