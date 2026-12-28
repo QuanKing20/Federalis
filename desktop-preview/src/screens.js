@@ -393,7 +393,7 @@ function officeFigsH(){try{const f=[],A=G.apH||[];
 function officeStoryRow(s){
  const st=sxStatus(s),category=(SXC[s.k]||SXC.gen)[2];
  const cp=Object.values(s.cast||{}).find(x=>x&&x.k=="p"),tf=typeof cpTitleFace==="function"?cpTitleFace(s.t,cp?who(cp.id):null):null,pp=tf?tf.m:null;
- return`<div class="office-row office-story">${pp?`<span class="office-face">${cpFace(pp,40,"",pp.nm+(pp.job?", "+pp.job:""))}<small class="cps-who">${esc(pp.nm)}</small></span>`:""}<div><small class="tag">${esc(category)}</small><b>${esc(s.t||category)}</b><p>${esc((s.log[s.log.length-1]||{}).t||"")}</p></div><button onclick="sxOpenFile(${s.id})">${esc(st.lbl)}</button></div>`}
+ return`<div class="office-row office-story">${pp?`<span class="office-face">${cpFace(pp,40,"",pp.nm+(pp.job?", "+pp.job:""))}<small class="cps-who">${esc(pp.nm)}</small></span>`:""}<div><small class="tag">${esc(category)}</small><b>${esc(s.t||category)}</b><p>${esc((l=>l.replace(/\.$/,"")===s.t&&s.why?s.why:l)((s.log[s.log.length-1]||{}).t||""))}</p></div><button onclick="sxOpenFile(${s.id})">${esc(st.lbl)}</button></div>`}
 function officeSignatureRow(b){
  let line="",diff="",st=null;try{line=finText(b);diff=finDiff(b)}catch(e){}
  // The bill's own story (call the sponsor, explain yourself) opens from this row, so the desk never lists the same bill twice.
