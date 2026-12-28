@@ -6,12 +6,12 @@
 // chVote and chWaverAct change the game. No random numbers: choices of wording use hn(). See docs/research/npc-character.md.
 const CHT={
  keeper:{n:"Keeps their word",want:"Your record. They promise only to people who keep promises, and they never trade votes.",mem:"A broken word stays with them for decades.",brk:"They release themselves if you break your word to anyone."},
- dealer:{n:"Dealmaker",want:"Something in return. They will take an IOU or a swap, but never promise for free.",mem:"They shrug off slights, even a string of them. Unpaid debts are another matter.",brk:"They walk if you vote against their bills while they are holding a promise to you."},
- fighter:{n:"Fighter",want:"A straight question and a bill that is not watered down. You can press them hard.",mem:"They flare up fast and cool down fast, unless you make a habit of it.",brk:"They walk if the bill is amended after they sign on."},
+ dealer:{n:"Dealmaker",want:"Something in return. They will take an IOU or a swap, but will not promise for free.",mem:"They shrug off slights, even several in a row. Unpaid debts are another matter.",brk:"They walk if you vote against their bills while they are holding a promise to you."},
+ fighter:{n:"Fighter",want:"A straight question and a bill that is not watered down. You can press them hard.",mem:"They flare up fast. They cool down just as fast, unless you make a habit of it.",brk:"They walk if the bill is amended after they sign on."},
  loyalist:{n:"Party loyalist",want:"Their party leader’s blessing. Win the leader and they follow.",mem:"They keep track of votes and of who stood with whom.",brk:"They walk if their leader turns against the bill."},
  climber:{n:"Climber",want:"The spotlight. They want to announce it with you and share the credit.",mem:"Last year is old news to them, good or bad. Being crossed again and again is not.",brk:"They walk if the bill looks like a loser."},
  crusader:{n:"True believer",want:"Their cause, and only their cause.",mem:"What you do on their cause counts double.",brk:"They walk if you vote against their cause."},
- homebody:{n:"Home first",want:"Something they can point to back home.",mem:"They remember a kindness for years, and let a wrong go sooner.",brk:"They walk if the part that helps their district is taken out."}
+ homebody:{n:"Home first",want:"Something they can point to back home.",mem:"They remember a kindness for years. They let a wrong go sooner.",brk:"They walk if the part that helps their district is taken out."}
 };
 // ---- who is what: the strongest of the stored traits, with a small fixed personal lean so that near-ties do not all fall the same way
 function chScore(m){const a=m.amb??.5,l=m.loy??.5,i=m.int??.5,r=m.rsk??.5,j=k=>(hs(m.id||0,900+k)-.5)*.22;

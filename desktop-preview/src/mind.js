@@ -204,4 +204,4 @@ function mdEnemies(){const o={};for(const c of CHALL)for(const m of members(c)){
 
 // the dossier line "Remembers": the strongest living grudges and debts of gratitude this person holds toward colleagues (pure; names escaped)
 function mdRemembers(m){const L=Object.keys(m.gr||{}).map(k=>({w:mdLedger(m,k),p:who(+k),why:mdLedgerWhy(m,k)})).filter(x=>x.p&&Math.abs(x.w)>.1).sort((a,b)=>Math.abs(b.w)-Math.abs(a.w)).slice(0,3);
- return L.length?`<small class="command-kicker">Remembers</small>${L.map(x=>`<p style="margin:2px 0">${x.w<0?"Holds a grudge against":"Is grateful to"} ${esc(x.p.nm)}: ${esc(x.why)}.</p>`).join("")}`:""}
+ return L.length?`<small class="command-kicker">Remembers</small>${L.map(x=>`<p style="margin:2px 0">${x.w<0?"Holds a grudge against":"Is grateful to"} ${esc(x.p.nm)}: ${esc(heT(x.p,x.why))}.</p>`).join("")}`:""}

@@ -13,3 +13,18 @@ html body .r80-row>.lv-card .lv-want{font-weight:400!important}html body .r80-ro
 .lv-file dl{margin:0;display:grid;gap:2px}.lv-file dt{margin-top:10px;font-size:13px;color:#d8c9a0}.lv-file dd{margin:0;font-size:14.5px;line-height:1.45}
 .meeting-fact .lv-card{margin-top:6px}
 .lv-file dt:first-child{margin-top:0}
+/* A roster too narrow for columns: the name gets a line of its own and no word is broken. */
+@container roster (max-width:430px){
+ html[data-ch80][data-ch92] .r80-ws .r80-row.r80-row{grid-template-columns:76px minmax(0,1fr) 28px!important;align-items:start;row-gap:4px}
+ html[data-ch80][data-ch92] .r80-ws .r80-row.r80-row>.r80-face{grid-column:1;grid-row:1/4;align-self:start}
+ html[data-ch80][data-ch92] .r80-ws .r80-row.r80-row>.r80-who{grid-column:2;grid-row:1}
+ html[data-ch80][data-ch92] .r80-ws .r80-row.r80-row>.r80-party{grid-column:3;grid-row:1}
+ html[data-ch80][data-ch92] .r80-ws .r80-row.r80-row>.r80-role{grid-column:2/-1;grid-row:2}
+ html[data-ch80][data-ch92] .r80-ws .r80-row.r80-row>.r80-rel{grid-column:2/-1;grid-row:3}
+ html[data-ch80][data-ch79="on"][data-ch92] .r80-ws .r80-row.r80-row :is(b,small,.r80-role,.r80-badge,.r80-dim,.r80-rel){overflow-wrap:break-word!important;word-break:normal}
+ html[data-ch80][data-ch92] .r80-ws .r80-cols.r80-cols{display:flex;flex-wrap:wrap;gap:4px 14px}
+}
+/* No room for the file beside the roster: the file goes above it. */
+@container roster-shell (max-width:600px){
+ html[data-ch80][data-ch92] main.view[data-screen="People"] .r80-ws .r80-grid.r80-grid.r80-grid.r80-grid{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"dossier" "list" "rail"!important;grid-template-rows:auto!important}
+}
