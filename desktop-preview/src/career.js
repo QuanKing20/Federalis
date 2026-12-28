@@ -552,7 +552,7 @@ function applyContest(C,out){const me=G.me,res=C.res,w=res.winner,pl=C.player,wo
   if(pl&&!won&&C.seat&&C.seat.P)G.off=-1}
  else{setExec(k,w&&w.P?me:w,"defeated");/* the office holds the player themself, never a partial copy: a copy diverged from the real record until the next load re-linked it (independent playtest 01) */
   if(pl){if(won){me.tm=G.off==(k=="gov"?1:2)?(me.tm||1)+1:1;if(k=="pres")me.pt=(me.pt||0)+1;if(k=="gov")me.gn=(me.gn||0)+1;G.off=k=="gov"?1:2}else if(G.off==(k=="gov"?1:2)){if(k=="gov")gzMark(me);G.off=-1}}
-  else if(G.off==(k=="gov"?1:2)&&!(w&&w.P)){if(k=="gov")gzMark(me);G.off=-1}
+  else if(G.off==(k=="gov"?1:2)&&!(w&&w.P)){if(k=="gov")gzMark(me);G.off=-1;if(typeof ltExit=="function")ltExit(C.yr,{ex:1},w)}
   if(k=="pres"){const n=G.n,v=Object.fromEntries(Object.entries(res.st).map(x=>[x[0],x[1].V.D*100/(1-x[1].V.I||1)]));n.pp=res.w=="I"?(w.p):res.w;G.P={yr:C.yr,res:v,eD:res.ev.D,eR:res.ev.R,eI:res.ev.I,w:n.pp}}}
  if(pl&&won)refreshDist();
  if(pl){fundsClose(C,k,won);G.me.nid=cs(C,me).nid;G.me.fav=0;G.me.acc=G.me.acc||[];if(won){milestone("won"+k+C.yr,`Won the ${kr(k)} race`);if(me.lost){milestone("back"+C.yr,`Comeback: back in office after ${me.lost} defeat${me.lost>1?"s":""}`);me.lost=0}}else{pchron(`Lost the ${C.yr} race for ${kl(k)}`);me.lost=(me.lost||0)+1;if(typeof milestone=="function")milestone("lost"+k+C.yr,`Lost the ${kr(k)} race`)}if(won)pchron(`Elected: ${kn(k)}, ${C.yr}`)}
@@ -576,7 +576,7 @@ function campElection(yr,out,mood){if(yr>=2032&&G.rb==null&&G.rc==1&&typeof reap
  const ex=[];
  if(C){aiAct(C,.4);blitz(C);resolve(C);if(C.k=="gov"||C.k=="pres")done[C.k]=1}
  for(const k of[...(govUpC(hs,yr)?["gov"]:[]),...(yr%4==0?["pres"]:[])])if(!done[k]){const N=npcRun(k,yr);applyContest(N,out);ex.push(N)}
- let pt=null;if(C){const prevOff=G.off,won=applyContest(C,out),me=G.me;pt=won;const r=C.res,w=r.winner;
+ let pt=null;if(C){const prevOff=G.off,won=applyContest(C,out),me=G.me;pt=won;const r=C.res,w=r.winner;if(C.player&&!won&&prevOff>=0&&G.off<0&&typeof ltLoss=="function")ltLoss(C,w);
   const v=ctLine(C,r);
   const pv=contestPopularShares(C,r),mine=C.nom[me.p]===me||C.ind===me,sh=C.ind===me?pv.I*100:me.p=="D"?pv.D*100:pv.R*100;
   if(!won&&C.player&&typeof OFC!=="undefined"&&OFC[contestOffice(C)]){const ok=contestOffice(C),prim=!mine,pl=w.p=="D"?"D":w.p=="R"?"R":"ind.";
