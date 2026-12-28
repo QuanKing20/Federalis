@@ -264,17 +264,19 @@ SXC.pnf=["#7a8fb5","people","The Senate"];
 // story.js lets two or three stories be open at home, and those places were always taken by the vice president, an inquiry or a jobs decision, so the presidential matters rarely arrived.
 // They now come from their own spawner: at most two of them open at once, one new matter a quarter (two from the fifth quarter on, when the first has been dealt with), chosen by a hashed weight, never by a random draw.
 // They no longer count against the other home stories either, so nothing else is crowded out. The cabinet clash is the smaller matter; the big ones are the governor's call, the count on your bill, a bill on your desk and the Senate.
-const PDK=["pgv","pcl","pcn","pag","pvs","pnf","pcb","frc"];
+const PDK=["pgv","pcl","pcn","pag","pvs","pnf","pcb","frc","pns"];
 let PDF=0;
 const pdH=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%100003;return h};
 // Each presidency has its own salt (from the story stream's starting state, kept on first use) so the order and timing of matters differ between careers: every kind has an earliest quarter of its own, and some quarters bring nothing new.
 // The quarter this office was taken up (reset when the player moves between offices), so "first quarter" means the first quarter of this presidency.
 function pdStart(){const X=G.sx;if(!X.pq||X.pq[0]!==G.off)X.pq=[G.off,G.n.q];return X.pq[1]}
-const PDE={pgv:[0,3],pcl:[1,3],pcn:[0,2],pag:[0,4],pvs:[0,2],pnf:[0,3],pcb:[0,0],frc:[3,7]};
-function pdSpawn(){if(!EXD()||G.n.q<2||!G.sx)return;const X=G.sx,q=G.n.q;const SALT=careerSalt();const rel=q-pdStart();if(rel>0&&hn(SALT,q*17+3)<.18)return;if(sxOpen().filter(s=>PDK.includes(s.k)&&s.sc===G.home).length>=2)return;
+const PDE={pgv:[0,3],pcl:[1,3],pcn:[0,2],pag:[0,4],pvs:[0,2],pnf:[0,3],pcb:[0,0],frc:[3,7],pns:[0,1]};
+function pdSpawn(){if(!EXD()||G.n.q<2||!G.sx)return;const X=G.sx,q=G.n.q;const SALT=careerSalt();const rel=q-pdStart();if(rel>0&&hn(SALT,q*17+3)<.18)return;if(sxOpen().filter(s=>PDK.includes(s.k)&&s.k!=="pns"&&s.sc===G.home).length>=2)return;
  const cand=[];PDF=1;try{for(const k of PDK){const T=STY[k];if(!T||typeof T.scan!=="function")continue;const e=PDE[k]||[0,0];if(rel<e[0]+Math.floor(hn(SALT,pdH(k))*(e[1]-e[0]+1)))continue;for(const x of T.scan()){if(X.cl[x.key]!=null&&q-X.cl[x.key]<(x.cool||10))continue;if(X.cl["k:"+k]!=null&&q-X.cl["k:"+k]<(T.gap||4))continue;cand.push({...x,k,r:x.w*(k==="pcl"?1.7:1)*(.5+hn(pdH(x.key)+SALT,q+907))})}}}finally{PDF=0}
- if(!cand.length)return;cand.sort((a,b)=>b.r-a.r||(a.key<b.key?-1:1));
- const take=[cand[0]];if(q>=5){const c2=cand.find(c=>c.k!==cand[0].k&&c.k!=="pcl");if(c2&&sxOpen().filter(s=>PDK.includes(s.k)&&s.sc===G.home).length<1)take.push(c2)}
+ // The National Security Adviser is a one-time appointment, not one of the matters competing for attention: it is offered alongside them.
+ const nsC=cand.filter(c=>c.k==="pns");for(let i=cand.length-1;i>=0;i--)if(cand[i].k==="pns")cand.splice(i,1);
+ if(!cand.length&&!nsC.length)return;cand.sort((a,b)=>b.r-a.r||(a.key<b.key?-1:1));
+ const take=cand.length?[cand[0]]:[];take.push(...nsC.slice(0,1));if(cand.length&&q>=5){const c2=cand.find(c=>c.k!==cand[0].k&&c.k!=="pcl");if(c2&&sxOpen().filter(s=>PDK.includes(s.k)&&s.k!=="pns"&&s.sc===G.home).length<1)take.push(c2)}
  for(const c of take){X.cl[c.key]=q;X.cl["k:"+c.k]=q;const s=c.go();if(s)s.t=s.t||STY[c.k].title(s)}}
 if(typeof sxSpawn==="function"){const sp0=sxSpawn;sxSpawn=function(){const r=sp0.apply(this,arguments);pdSpawn();return r}}
 if(typeof sxCount==="function"){const sc0=sxCount;sxCount=function(sc){const n=sc0.apply(this,arguments);return sc==="home"&&EXD()?n-sxOpen().filter(s=>PDK.includes(s.k)&&s.sc===G.home).length:n}}
@@ -301,9 +303,36 @@ const PDHAND=["clo","site","hou","con"];
 function pdHandoff(){if(!G.sx)return;const v=typeof vpOf==="function"?vpOf():null,by=v&&!v.P?`The office of Vice President ${v.nm}`:"The transition staff",line=`${by} took this file over from your old office when you were sworn in.`;
  for(const s of sxOpen().filter(x=>PDHAND.includes(x.k)))sxEnd(s,line);
  // The district letters already in the inbox belong to the old seat too.
- for(const it of G.inbox||[])if(it.k==="con"&&it.st==="open"){it.st="done";it.res=line;it.end=G.n.q}}
+ // (and the requests, votes, group notes, leadership and platform cards of the legislator’s job)
+ for(const it of G.inbox||[])if(it.st==="open"&&(["con","ask","vote","ecn"].includes(it.k)||it.k==="sto"&&/^(pl|ld)/.test(String(it.key||"")))){it.st="done";it.res=line;it.end=G.n.q}}
 if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const r=se0.apply(this,arguments);try{if((k==="pres"||k==="gov")&&w&&w.P&&G.ex&&typeof exTransition==="function")exTransition();if(k==="pres"&&w&&w.P)pdHandoff()}catch(e){}return r}}
 // The outgoing party's department heads leave on the day the player is sworn in, not at the next quarter: before this the Office said every department had a head until the first quarter was advanced, then that seven did not (exec.js runs the same transition in exTick).
+
+
+// ---- The National Security Adviser ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// The President names the adviser alone. Sources opened 2026-12-28: 50 U.S.C. 3021 (https://www.law.cornell.edu/uscode/text/50/3021) makes the Secretaries of State, Defense and Energy members of the National Security Council and gives it a staff headed by a civilian
+// executive secretary "appointed by the President"; the CRS memo "Precedent for the Service of Active Duty Three-Star Generals and Flag Officers as the Assistant to the President for National Security Affairs" (2 March 2017,
+// https://www.everycrsreport.com/reports/ZZZ377A38432C7C211B.html) says the National Security Advisor takes part in Council deliberations at the President's request and that most national security positions in the Executive Office of the President are not
+// subject to Senate advice and consent. Simplifications: the game has no State or Defense department, so this adviser stands in for that voice; only former officeholders already in the game are offered, and an active general's confirmation is not modelled.
+const PNL=p=>{const d=posOf(p)[POLX.defense]||0;return d>=.4?"hawk":d<=-.4?"dove":"pragmatist"};
+function pnsCands(){const skip=new Set(),v=typeof vpOf==="function"?vpOf():null;if(v)skip.add(v.id);for(const a of ags("F")){const h=headOf(a);if(h)skip.add(h.id)}for(const ch of["USH","USS"])if((G.ld[ch]||{}).lead!=null)skip.add(G.ld[ch].lead);
+ const all=Object.values(G.pool||{}).filter(p=>p&&!p.P&&p.out&&p.out.how!=="died"&&!skip.has(p.id)&&p.nm).sort((a,b)=>hn(careerSalt()+a.id,31)-hn(careerSalt()+b.id,31)||a.id-b.id),out=[];
+ for(const k of["hawk","dove","pragmatist"]){const m=all.find(p=>PNL(p)===k&&!out.includes(p));if(m)out.push(m)}for(const m of all){if(out.length>=3)break;if(!out.includes(m))out.push(m)}return out}
+function pnsSet(p,auto){G.ex.nsa={id:p.id,q:G.n.q,lean:PNL(p),auto:auto?1:0};remember(p,"help",auto?.4:1.5,auto?"the White House staff put them forward as National Security Adviser":"you named them National Security Adviser",0);chron(p,"National Security Adviser")}
+const pnsNow=()=>G.ex&&G.ex.nsa&&G.ex.nsa.id!=null?who(G.ex.nsa.id):null;
+STY.pns={gap:99,title:()=>"Name your National Security Adviser",
+ scan(){if(!PDF||!EXD()||EXL()!=="F"||(G.ex&&G.ex.nsa)||pnsCands().length<2)return[];return[{key:"pns",sc:G.home,w:9,cool:99,go:()=>STY.pns.mk()}]},
+ mk(){const C=pnsCands(),cast={};C.forEach((p,i)=>cast["abc"[i]]={k:"p",id:p.id});
+  const t=sxMake("pns",G.home,cast,{c:C.map(p=>p.id),res:0},`The National Security Adviser runs no department and needs no vote of the Senate; the National Security Council’s statute names the Secretaries of State, Defense and Energy, and the adviser sits in when you ask. Three people you could name: ${C.map(p=>`${pnWho(p)}, ${p.job||"former official"}, a ${PNL(p)} on defense`).join("; ")}. Whoever you name is one of the two voices you hear when a crisis comes.`,{her:"The President has yet to name a National Security Adviser.",dis:"Critics ask who is advising the President on security."});
+  sxLog(t,"The President’s first appointment that needs no Senate vote.");return t},
+ urgent:()=>false,
+ step(s){if(!EXD()||EXL()!=="F"){sxEnd(s,"You left the office.");return}if(G.ex&&G.ex.nsa)sxEnd(s,"The post is filled.")},
+ ask(s){if(!EXD()||EXL()!=="F"||(G.ex&&G.ex.nsa))return null;const C=s.d.c.map(who).filter(Boolean);
+  return{t:"Name your National Security Adviser",body:s.why,why:"There is no confirmation: the choice takes effect at once and shapes the advice you get in a crisis. A hawk will argue for force, a dove for restraint, and a pragmatist weighs each case. If you leave the post empty the White House staff will put someone forward when the first crisis comes.",dl:3,
+   opts:C.map((p,i)=>({id:"n"+i,l:`Name ${p.nm}, a ${PNL(p)} on defense`})).concat([{id:"ign",l:"Leave it for now"}])}},
+ act(s,oid){const i=/^n(\d)$/.exec(oid);if(!i||!EXD()||(G.ex&&G.ex.nsa))return false;const p=who(s.d.c[+i[1]]);if(!p)return false;pnsSet(p,0);s.d.res=1;return`${p.nm} is your National Security Adviser. The appointment needs no vote of the Senate.`},
+ auto:()=>"The post stayed empty for now."};
+SXC.pns=["#7a8fb5","people","The White House"];
 
 // ---- A crisis abroad -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // The foreign crisis (foreign.js `STY.frc`) already has the responses and the War Powers machinery (docs/research/war-powers.md). For a President it now has a shape of its own: advisers who disagree (the most hawkish and the most dovish of the Vice President and
@@ -315,12 +344,18 @@ const PCV={border:["The ally will not wait for us, and the rival will learn that
  cyber:["An attack on our grid cannot go unanswered. Respond in kind and say so in public.","Strike back and we may start a war we do not understand. Find them, fix the grid and press for sanctions."],
  oil:["Escort the tankers and reopen the route. Prices will not fall by themselves.","Warships near a closed route risk a bigger war. Use the reserve, work the producers and wait."],
  ally:["An ally that asks and is refused will remember it for a generation. Send the ships.","A show of force on their border can be read as a threat. Send a delegation first."]};
-function pcRole(p){const v=typeof vpOf==="function"?vpOf():null;if(v&&v.id===p.id)return"Vice President";const a=ags("F").find(x=>headOf(x)&&headOf(x).id===p.id);if(a)return AGT.F[a.id];for(const ch of["USH","USS"])if((G.ld[ch]||{}).lead===p.id)return LEADN[ch]||"Congressional leader";return"Adviser"}
+function pcRole(p){if(G.ex&&G.ex.nsa&&G.ex.nsa.id===p.id)return"National Security Adviser";const v=typeof vpOf==="function"?vpOf():null;if(v&&v.id===p.id)return"Vice President";const a=ags("F").find(x=>headOf(x)&&headOf(x).id===p.id);if(a)return AGT.F[a.id];for(const ch of["USH","USS"])if((G.ld[ch]||{}).lead===p.id)return LEADN[ch]||"Congressional leader";return"Adviser"}
 function pcAdvisers(){const L=[],v=typeof vpOf==="function"?vpOf():null;if(v&&!v.P)L.push({p:v,role:"Vice President"});
+ let nsa=pnsNow();if(!nsa&&G.ex&&EXL()==="F"){const C=pnsCands();if(C[0]){pnsSet(C[0],1);nsa=C[0]}}
  for(const a of ags("F")){const h=headOf(a);if(h&&!h.P)L.push({p:h,role:AGT.F[a.id],ag:a.id})}
  // Early in a term the cabinet may not be confirmed yet; the leaders of Congress then advise, as they do in practice.
  if(L.length<3)for(const ch of["USH","USS"]){const m=who((G.ld[ch]||{}).lead);if(m&&!m.P&&!L.some(x=>x.p.id===m.id))L.push({p:m,role:LEADN[ch]||"Congressional leader"})}
- if(L.length<2)return null;const dv=x=>posOf(x.p)[POLX.defense]||0,S=L.slice().sort((a,b)=>dv(b)-dv(a)||a.p.id-b.p.id),hawk=S[0],dove=S[S.length-1];if(hawk===dove)return null;
+ const dv=x=>posOf(x.p)[POLX.defense]||0,S=L.slice().sort((a,b)=>dv(b)-dv(a)||a.p.id-b.p.id);
+ if(nsa&&!nsa.P){ // the National Security Adviser is always one of the two voices, the other is the member of the circle furthest the other way
+  const me={p:nsa,role:"National Security Adviser"},lean=PNL(nsa),hawkish=lean==="hawk"||lean==="pragmatist"&&hn(careerSalt()+nsa.id,G.n.q)<.5;
+  if(S.length<1)return null;const opp=hawkish?S[S.length-1]:S[0];if(opp.p.id===nsa.id)return null;
+  return hawkish?{hawk:me,dove:opp,law:L.find(x=>x.ag==="jus"&&x!==opp)||null}:{hawk:opp,dove:me,law:L.find(x=>x.ag==="jus"&&x!==opp)||null}}
+ if(L.length<2)return null;const hawk=S[0],dove=S[S.length-1];if(hawk===dove)return null;
  return{hawk,dove,law:L.find(x=>x.ag==="jus"&&x!==hawk&&x!==dove)||null}}
 // What is really going on (0 the reports are accurate, 1 unclear, 2 overstated) and how confident the agencies sound, both from hashes of the career's own numbers.
 function pcTruth(s){const f=frInit(),u=hn(f.sd+s.id*3+careerSalt(),G.n.q+17),pg=cl(.32+.14*(s.d.sev-1),.15,.6),truth=u<pg?0:u<pg+.3?2:1,v=hn(f.sd+s.id*5+careerSalt(),G.n.q+29);
@@ -345,9 +380,12 @@ if(typeof STY!=="undefined"&&STY.frc){
     return d.know===1?(d.truth===0?"The reassessment is firm: the reports are accurate.":"The reassessment finds the original reports were overstated. Key sources were unreliable."):"The reassessment cannot settle it. The picture is still unclear, and the crisis moved while you waited."}}
   const r=fx0.apply(this,arguments);if(PLPRES()&&d.truth!=null&&d.res&&d.rq==null)d.rq=G.n.q;return r};
  const fs0=STY.frc.step;STY.frc.step=function(s){const d=s.d;if(s.open&&PLPRES()&&d.truth!=null&&d.res&&d.rq!=null&&!d.rev&&G.n.q-d.rq>=3){d.rev=1;pcReveal(s)}return fs0.apply(this,arguments)};
- // Pacing: a President meets a crisis abroad through the presidency's own spawner (never in the last four quarters of the term, so the farewell stays quiet); a governor, a legislator and an AI President keep the old tension gate.
- const sc0=STY.frc.scan;STY.frc.scan=function(){if(G.off===2&&G.sx){if(!PDF)return[];const f=frInit(),left=(typeof NEXTY==="function"?(NEXTY()-2027)*4+3:99)-G.n.q;if(left<4||G.n.q-f.last<6||sxOpen().some(x=>x.k==="frc"))return[];
+ // Pacing: a President meets a crisis abroad through the presidency's own spawner (never in the last six quarters before the presidential election, so the decision and the reveal three quarters later still happen in the term, so the farewell stays quiet); a governor, a legislator and an AI President keep the old tension gate.
+ const sc0=STY.frc.scan;STY.frc.scan=function(){if(G.off===2&&G.sx){if(!PDF)return[];const f=frInit(),left=pdTermLeft();if(left<6||G.n.q-f.last<6||sxOpen().some(x=>x.k==="frc"))return[];
    return[{key:"fr"+Math.floor(G.n.q/4),sc:G.home,w:4,cool:6,go:()=>STY.frc.mk()}]}return sc0.apply(this,arguments)}}
+// Quarters left until the quarter of the next presidential election (U.S. Const. art. II, sec. 1: four-year terms; the game's presidential elections fall in 2028, 2032 ... in November, the fourth quarter). NEXTY() is the next general election of any kind, and
+// after November it jumps to the next one, which is why a crisis could open in the very last quarter of a term.
+function pdTermLeft(){let y=2027+Math.floor(G.n.q/4);while((y-2028)%4)y++;return(y-2027)*4+3-G.n.q}
 function pcReveal(s){const d=s.d,f=frInit(),sv=d.sev,A=d.adv||{},H=A.h!=null?who(A.h):null,D=A.d!=null?who(A.d):null,res=d.res,hard=res==="deploy",soft=res==="talks"||res==="sanction";let t,w=0,follow=null,right=null;
  if(d.truth===2){if(hard){t="The intelligence behind the deployment proved overstated: the sources were unreliable and the threat was smaller than briefed.";w=-1.3*sv;f.al=cl(f.al-4,0,100);follow=[H,-.8,"the advice they gave you on the crisis proved wrong"];right=[D,-1,"you overruled them on the crisis and they were right"]}
   else{t=soft?"The reports behind the crisis were overstated. Your restraint looks wise now.":"The reports behind the crisis were overstated, and the crisis faded on its own.";w=soft?.5*sv:.2*sv;follow=soft?[D,1.2,"you followed their advice on the crisis and it held up"]:null}}

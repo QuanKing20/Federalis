@@ -264,10 +264,12 @@ test("the reveal comes three quarters after the decision and follows the truth a
   assert.match(json(g, "G.sx.st.find(x=>x.k=='frc').log.map(l=>l.t).join(' ')"), /intelligence behind the deployment proved overstated/);
   assert.ok(json(g, `(who(${adv}).mem||[]).some(m=>/the advice they gave you on the crisis proved wrong/.test(JSON.stringify(m)))`), "the hawk's advice is remembered as wrong");
 });
-test("a President's crisis never opens in the last four quarters of the term, and other offices keep the old gate", () => {
-  const g = pres(77); g.run("PDF=1");
-  g.run("G.n.q=(NEXTY()-2027)*4+3-3;G.fr=G.fr||{};G.fr.last=-9"); assert.equal(g.run("STY.frc.scan().length"), 0, "three quarters before the election");
-  g.run("G.n.q=(NEXTY()-2027)*4+3-6"); assert.equal(g.run("STY.frc.scan().length"), 1, "six quarters before it");
+test("a President's crisis never opens in the six quarters before the presidential election, including the last quarter of a term", () => {
+  const g = pres(77); g.run("PDF=1;G.fr=G.fr||{};G.fr.last=-9");
+  const at = (y, qq) => g.run(`G.n.q=${(y - 2027) * 4 + qq};STY.frc.scan().length`);
+  assert.equal(at(2032, 3), 0, "the election quarter itself (after November the old gate looked ahead to the next election)");
+  assert.equal(at(2032, 2), 0); assert.equal(at(2031, 3), 0, "five quarters before the election"); assert.equal(at(2031, 1), 1, "seven quarters before it");
+  assert.equal(at(2030, 3), 1, "a midterm year is not the end of a presidential term");
   g.run("PDF=0"); assert.equal(g.run("STY.frc.scan().length"), 0, "the original spawner offers nothing to a President");
 });
 test("the cabinet is the same before and after the first quarter: the outgoing party's heads leave when the player is sworn in", () => {
@@ -290,4 +292,42 @@ test("with no confirmed cabinet yet, the leaders of Congress still advise on a c
   const g = pres(77); g.run("G.ex.ag.F.forEach(a=>{a.head=null})"); g.run("G.cap=4");
   g.run(`(()=>{sxOpen().filter(x=>x.k=='frc').forEach(x=>sxEnd(x));const s=STY.frc.mk();s.t=STY.frc.title(s);return s.id})()`);
   const a = askOf(g); assert.ok(a.d.adv && a.d.adv.h !== a.d.adv.d, "two advisers"); assert.match(a.body, /(Speaker|Majority Leader|Vice President) .+: “/);
+});
+
+// ---- The National Security Adviser (50 U.S.C. 3021; CRS memo of 2 March 2017, both opened 2026-12-28)
+test("the President is offered two or three people with leanings, and the one named is a voice in the crisis", () => {
+  const g = pres(); g.run("G.en=null;G.ex.nsa=null;sxOpen().filter(x=>x.k=='pns').forEach(x=>sxEnd(x));PDF=1");
+  const c = json(g, "pnsCands().map(p=>({id:p.id,l:PNL(p)}))"); assert.ok(c.length >= 2 && c.length <= 3, "candidates " + c.length);
+  assert.ok(new Set(c.map(x => x.l)).size >= 2, "different leanings: " + JSON.stringify(c));
+  assert.equal(json(g, "pnsCands().filter(p=>p.P||!p.out).length"), 0, "only people already in the game and out of office");
+  g.run("sxOpen().filter(x=>x.k=='pns').forEach(x=>sxEnd(x));STY.pns.mk()");
+  const o = JSON.parse(open(g, "pns")); assert.ok(o.opts.includes("ign") && o.opts.includes("n0") && o.opts.includes("n1"));
+  const res = decide(g, "pns", "n0"); assert.match(res, /needs no vote of the Senate/);
+  const id = json(g, "G.ex.nsa.id"); assert.equal(id, c[0].id);
+  assert.equal(g.run("pcRole(who(" + id + "))"), "National Security Adviser");
+  g.run(`(()=>{sxOpen().filter(x=>x.k=='frc').forEach(x=>sxEnd(x));const s=STY.frc.mk();s.t=STY.frc.title(s)})()`);
+  const a = json(g, "(()=>{const A=pcAdvisers();return[A.hawk.p.id,A.dove.p.id,A.hawk.role,A.dove.role]})()");
+  assert.ok(a.slice(0, 2).includes(id), "the adviser is one of the two voices"); assert.ok(a.slice(2).includes("National Security Adviser"));
+  assert.notEqual(a[0], a[1]);
+});
+test("a crisis with no adviser named gets one put forward by the staff, and the secretary of health is no longer the hawk", () => {
+  const g = pres(33); g.run("G.ex.nsa=null"); g.run(`(()=>{sxOpen().filter(x=>x.k=='frc').forEach(x=>sxEnd(x));const s=STY.frc.mk();s.t=STY.frc.title(s)})()`);
+  assert.ok(json(g, "G.ex.nsa&&G.ex.nsa.auto===1"), "auto-appointed");
+  const roles = json(g, "(()=>{const A=pcAdvisers();return[A.hawk.role,A.dove.role]})()"); assert.ok(roles.includes("National Security Adviser"));
+  const h = json(g, "(()=>{const a=ags('F').find(a=>a.id==='hhs');const h=a&&headOf(a);const A=pcAdvisers();return h?[A.hawk.p.id===h.id,A.dove.p.id===h.id]:[false,false]})()"); assert.deepEqual(h, [false, false]);
+});
+test("a National Security Adviser from an old save is kept; the post is optional and costs no schedule slot", () => {
+  const g = pres(); const cap = g.run("G.cap"); g.run("G.ex.nsa=null;sxOpen().filter(x=>x.k=='pns').forEach(x=>sxEnd(x));STY.pns.mk()"); decide(g, "pns", "ign");
+  assert.equal(g.run("G.cap"), cap, "no slot spent"); assert.equal(json(g, "G.ex.nsa||null"), null);
+});
+// ---- Signature sheet feedback and old-seat items
+test("the Executive-tab signature sheet shows which way you decided", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "../desktop-preview/src/exdesk.js"), "utf8");
+  assert.match(src, /aria-pressed/); assert.match(src, /You will sign this when the quarter ends/); assert.match(src, /You will veto this when the quarter ends/);
+});
+test("at swearing-in the old seat's requests, votes, group notes and platform cards are closed", () => {
+  const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:77,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
+  g.run(`G.inbox.push({k:'ask',sub:'trade',st:'open',t:'x',key:'trx',q:G.n.q},{k:'vote',st:'open',t:'v',key:'vx',q:G.n.q},{k:'ecn',st:'open',t:'e',key:'ex',q:G.n.q},{k:'sto',st:'open',t:'p',key:'pl1',q:G.n.q})`);
+  g.run("G.off=2;syncSeat();setExec('pres',G.me)");
+  assert.equal(json(g, "G.inbox.filter(i=>i.st=='open'&&['ask','vote','ecn'].includes(i.k)||i.st=='open'&&i.k=='sto'&&/^(pl|ld)/.test(i.key)).length"), 0);
 });

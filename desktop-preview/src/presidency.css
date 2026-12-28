@@ -2,3 +2,7 @@
 .ch67-pair{display:flex;align-items:flex-start;width:100%;overflow:hidden}
 .ch67-pair :is(img,svg,.pt){width:64px!important;height:64px!important;flex:none;border-radius:50%}
 .ch67-pair > :nth-child(2){margin-left:-36px;box-shadow:-3px 0 0 #0c1219}
+
+/* the bill on the signature sheet shows the decision at once */
+.sig-actions button.on,.sig-actions button[aria-pressed="true"]{box-shadow:0 0 0 2px #e9c46a;font-weight:700}
+.sig-decided{margin:.5em 0 0;padding-left:.6em;border-left:3px solid #e9c46a;font-size:.92em}
