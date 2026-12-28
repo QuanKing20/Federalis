@@ -263,19 +263,44 @@ function elMsgH(C) {
   const tip = x => `${ISSN[x.k]}: ${lab(x)} in this race. ${x.own > .1 ? "Your party owns the issue." : x.own < -.1 ? "The other party owns the issue." : "Neither party owns the issue."} Your record: ${x.n ? x.n + " law" + (x.n > 1 ? "s" : "") : x.e ? "effort only" : "nothing yet"}. Opponent's record: ${x.rec > .2 ? "established" : "none"}. Worth ${sg(x.pts)} points of vote share${C.msg && !x.on ? "; switching costs 0.4 points of credibility, net " + sg(x.gain) : ""}.`;
   return `<div class="el-note el-msg" role="group" aria-label="Campaign message" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b>Run on</b>${o.map(x => `<button type="button" class="s${x.on ? " on" : ""}" aria-pressed="${x.on}" data-t="${esc(tip(x))}" onclick="setMessage('${x.k}')">${esc(x.l)} · ${sg(x.pts)}</button>`).join("")}${C.msg ? "" : "<small>Choose the issue you want voters to hear about. It is worth more where your party owns it and you have a record.</small>"}</div>`;
 }
+// Re-election danger watch. Reads the same numbers the vote model uses (approval, national tide, your word, platform promises, the challenger, the published poll) and names what the player can do about each. Pure: no state changes, no random numbers.
+// Basis: governors seeking re-election won 498 of 668 races, 74.6% (Rutgers Eagleton, opened 2026-12-28; 89% since 2014), so a safe incumbent has real exposure and most of it is visible.
+function dangerWatch(C) {
+  try {
+    const me = G.me, k = contestOffice(C), def = C && (C.seat === me || (G.off >= 0 && C.seat && C.seat.P));
+    if (!C || C.dead || !def) return null;
+    const rows = [], add = (lv, t, a) => rows.push({ lv, t, a });
+    const ap = appr(), td = natTide(), tide = (me.p === td.pp ? -1 : 1) * td.s * (TWS[k] || .45), w = word(), pr = promises().filter(x => x.st === "nothing");
+    add(ap >= 55 ? 0 : ap >= 45 ? 1 : 2, `Job approval ${ap}%.`, ap >= 55 ? "Voters are with you." : "Laws that work and kept deals lift it; failed bills and fights pull it down.");
+    add(tide > -.6 ? 0 : tide > -1.6 ? 1 : 2, tide > -.6 ? "The national mood is not working against you." : `The national tide runs against your party, about ${f1(-tide)} points in this race.`, tide > -.6 ? "" : "You cannot change it. Offset it with ground game and name recognition at home.");
+    add(w >= .6 ? 0 : w >= .45 ? 1 : 2, w >= .6 ? "Your word is good with colleagues." : `Colleagues remember deals you broke (word ${Math.round(w * 100)}%).`, w >= .6 ? "" : "Colleagues who were let down recruit and fund challengers. Keep the next deals you make.");
+    if (pr.length) add(1, `${pr.length} platform promise${pr.length > 1 ? "s" : ""} with nothing behind ${pr.length > 1 ? "them" : "it"}: ${pr.map(x => CATS[x.k] || x.k).join(", ")}.`, "A challenger can run an ad on it. File a bill or hold a town hall on the issue before election season.");
+    const op = mainOpp(C);
+    if (op) { const so = cs(C, op), strong = so.nid >= 45 || so.fav >= 8; add(strong ? 2 : so.nid >= 30 ? 1 : 0, strong ? `${op.nm} is a strong challenger: ${Math.round(so.nid)}% know the name.` : `${op.nm} is the challenger (${Math.round(so.nid)}% know the name).`, strong ? "Do not coast: fundraise, run record ads, keep the ground game up." : ""); }
+    const pp = typeof pwPub === "function" ? pwPub(C) : null;
+    if (pp) { const lead = pp.you - pp.opp; add(lead > 2 * pp.moe ? 0 : lead > 0 ? 1 : 2, lead > 0 ? `Last poll: ahead by ${f1(lead)}${lead > 2 * pp.moe ? "" : ", within the margin"}.` : `Last poll: behind by ${f1(-lead)}.`, lead > 2 * pp.moe ? "" : "Spend where it moves the poll: ads and the ground game."); }
+    const worst = Math.max(...rows.map(r => r.lv));
+    return { lv: worst, rows: rows.filter(r => r.a || r.lv), head: worst === 2 ? "In danger" : worst === 1 ? "Keep watching" : "Looking safe" };
+  } catch (x) { return null; }
+}
+function elWatchH(C) {
+  const d = dangerWatch(C); if (!d) return "";
+  return `<section class="el-panel el-watch" aria-label="Re-election watch"><header class="el-ph"><div class="el-ph-t"><span class="el-kicker">Re-election watch</span><h2>${esc(d.head)}</h2></div></header>${d.rows.length ? `<ul class="el-note" style="margin:0;padding-left:18px">${d.rows.map(r => `<li><b>${["", "Watch: ", "Danger: "][r.lv]}</b>${esc(r.t)}${r.a ? ` <small>${esc(r.a)}</small>` : ""}</li>`).join("")}</ul>` : `<p class="el-note">Nothing in the numbers threatens you now. Keep the account and the schedule in order.</p>`}</section>`;
+}
 function elActionsH(v, C) {
   const tr = theme(), blocks = elActionBlocks(C);
+  const watch = elWatchH(C);
   const trKind = tr.kind === "delivered" ? "you delivered it" : tr.kind === "tried" ? "you only tried" : "nothing behind it";
   const intro = `<p class="el-note el-action-note">Ad money fades with time, field work builds lasting standing, and every day on the trail keeps you from your office${C.abs ? ` (${nn(C.abs, "day")} so far)` : ""}. Message: <b>${esc(tr.t)}</b> <small>(${trKind})</small>.</p>${elMsgH(C)}`;
   const meta = `${mnyF(G.cr*1000)} in hand · ${G.cap} slot${G.cap == 1 ? "" : "s"} left`;
   if (v === "C") {
     const groups = ["Money", "Persuasion", "Field", "Schedule"];
-    return `<section id="campaign" class="el-panel el-c-ops el-actions el-v-c" aria-labelledby="campaign-title"><header class="el-ph"><div class="el-ph-t"><span class="el-kicker">Deployment console</span><h2 id="campaign-title">Campaign operations</h2></div><span class="el-ph-meta">${esc(meta)}</span></header>${intro}<div class="el-ops-groups">${groups.map(g => `<div class="el-ops-group"><h3 class="el-subhead">${g}</h3><div class="el-ops-rows">${blocks.filter(b => b.group === g).map(b => `<div class="el-op-row"><div class="el-op-copy"><b>${esc(b.title)}</b><small>${esc(b.copy)}</small></div><div class="el-op-ctl">${b.buttons}</div><small class="el-op-meta">${esc(b.meta)}</small></div>`).join("")}</div></div>`).join("")}</div></section>`;
+    return watch + `<section id="campaign" class="el-panel el-c-ops el-actions el-v-c" aria-labelledby="campaign-title"><header class="el-ph"><div class="el-ph-t"><span class="el-kicker">Deployment console</span><h2 id="campaign-title">Campaign operations</h2></div><span class="el-ph-meta">${esc(meta)}</span></header>${intro}<div class="el-ops-groups">${groups.map(g => `<div class="el-ops-group"><h3 class="el-subhead">${g}</h3><div class="el-ops-rows">${blocks.filter(b => b.group === g).map(b => `<div class="el-op-row"><div class="el-op-copy"><b>${esc(b.title)}</b><small>${esc(b.copy)}</small></div><div class="el-op-ctl">${b.buttons}</div><small class="el-op-meta">${esc(b.meta)}</small></div>`).join("")}</div></div>`).join("")}</div></section>`;
   }
   if (v === "B") {
-    return `<section id="campaign" class="el-panel el-actions el-v-b" aria-labelledby="campaign-title">${elPanelOpen(v, "campaign", "Campaign desk", "Order of business", esc(meta))}${intro}<div class="el-ledger">${blocks.map(b => `<div class="el-ledger-row"><div class="el-ledger-copy"><b>${esc(b.title)}</b><small>${esc(b.copy)}</small></div><div class="el-ledger-ctl">${b.buttons}</div><small class="el-ledger-meta">${esc(b.meta)}</small></div>`).join("")}</div></section>`;
+    return watch + `<section id="campaign" class="el-panel el-actions el-v-b" aria-labelledby="campaign-title">${elPanelOpen(v, "campaign", "Campaign desk", "Order of business", esc(meta))}${intro}<div class="el-ledger">${blocks.map(b => `<div class="el-ledger-row"><div class="el-ledger-copy"><b>${esc(b.title)}</b><small>${esc(b.copy)}</small></div><div class="el-ledger-ctl">${b.buttons}</div><small class="el-ledger-meta">${esc(b.meta)}</small></div>`).join("")}</div></section>`;
   }
-  return `<section id="campaign" class="el-panel el-actions el-v-a" aria-labelledby="campaign-title">${elPanelOpen(v, "campaign", "Campaign desk", "Campaign actions", esc(meta))}${intro}<div class="el-act-grid">${blocks.map(b => `<div class="el-act-item"><div class="el-act-line"><b>${esc(b.title)}</b><span class="el-act-row">${b.buttons}</span></div><small>${esc(b.copy)}</small></div>`).join("")}</div></section>`;
+  return watch + `<section id="campaign" class="el-panel el-actions el-v-a" aria-labelledby="campaign-title">${elPanelOpen(v, "campaign", "Campaign desk", "Campaign actions", esc(meta))}${intro}<div class="el-act-grid">${blocks.map(b => `<div class="el-act-item"><div class="el-act-line"><b>${esc(b.title)}</b><span class="el-act-row">${b.buttons}</span></div><small>${esc(b.copy)}</small></div>`).join("")}</div></section>`;
 }
 function elBriefFoldH(v, C, pwhy) {
   const brief = typeof campaignBriefH === "function" ? campaignBriefH(C, pwhy) : "";
