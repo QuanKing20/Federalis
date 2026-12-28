@@ -40,8 +40,9 @@
     if (!(s.open && s.sc !== G.home && G.off >= 0)) return "";
     return s.oth ? `<p class="m"><small>You have weighed in.</small></p>` : `<div class="dec" style="--k:${kc(s)}"><b>Not your state, but you can weigh in</b><div class="opts"><button class="s" onclick="sxOther(${s.id},'call')">Call the governor (1 slot)</button> <button class="s" onclick="sxOther(${s.id},'say')">Make a statement</button></div></div>`;
   }
+  const timeline = s => typeof sxTimeline === "function" ? sxTimeline(s) : s.log;
   function chron(s) {
-    const rows = s.log.slice().reverse().map(e => `<li class="${e.y ? "you" : ""}"><time>${E(e.d || Q(e.q))}</time><span>${E(e.t)}${e.y ? " <em>(your move)</em>" : ""}</span></li>`).join("");
+    const rows = timeline(s).slice().reverse().map(e => `<li class="${e.y ? "you" : ""}"><time>${E(e.d || Q(e.q))}</time><span>${E(e.t)}${e.y ? " <em>(your move)</em>" : ""}</span></li>`).join("");
     return `<ol class="ch67-chron">${rows}<li class="origin"><time>${E(Q(s.q))}</time><span>Opened: ${E(s.why)}</span></li></ol>`;
   }
   function brief(s) {
@@ -110,8 +111,8 @@
     if (!g.home.length) agenda.append(empty(g));
     if (g.els.length) { const l = el("div", "ch67-lane"); l.append(el("h3", "", "Elsewhere <small>other states and the nation</small>")); g.els.forEach(s => l.append(card(s, false))); agenda.append(l); }
     if (g.closed.length) { const l = el("details", "ch67-lane ch67-closed"); l.append(el("summary", "", "Recently closed (" + g.closed.length + ")")); g.closed.forEach(s => l.append(card(s, false))); agenda.append(l); }
-    // world chronology: every stored log entry of every file, newest first (stored quarter numbers only)
-    const ev = []; for (const s of G.sx.st) for (const e of s.log) ev.push({ q: e.q, s, e });
+    // Use the same visible events as the file history, keeping saved log entries intact.
+    const ev = []; for (const s of G.sx.st) for (const e of timeline(s)) ev.push({ q: e.q, s, e });
     ev.sort((a, b) => b.q - a.q || b.s.id - a.s.id); const feed = el("aside", "ch67-feed"); feed.setAttribute("aria-label", "Chronology of all files");
     feed.append(el("h3", "", "Chronology <small>all files, newest first</small>"));
     const ol = el("ol"); ev.slice(0, 14).forEach(x => { const li = el("li", x.e.y ? "you" : ""); li.style.setProperty("--k", kc(x.s)); li.innerHTML = `<time>${E(x.e.d || Q(x.q))}</time><b>${E(x.s.t || "")}</b><span>${E(x.e.t)}</span>`; ol.append(li); });
