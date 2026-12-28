@@ -228,9 +228,11 @@ function rcvOn(C,st){const l=RCVG[st||C.st];return !!l&&l.includes(contestOffice
 // Instant runoff among three candidates: with no majority the weakest is eliminated and its voters go to the other two in proportion to how close each stands to them (ideology; the independent's own pull on both parties is z.wD).
 function rcvWin(V,z,C){const m=["R","D","I"].sort((a,b)=>V[b]-V[a]);/* an exact tie after the transfers is drawn by lot (tieDraw) */if(V[m[0]]>.5)return m[0];const lo=m[2],a=m[0],b=m[1],id=x=>x=="I"?C.ind.ideo:C.nom[x].ideo;
  let w;if(lo=="I"){w=a=="D"?z.wD:1-z.wD}else{const pa=1/(.2+Math.abs(id(lo)-id(a))),pb=1/(.2+Math.abs(id(lo)-id(b)));w=pa/(pa+pb)}
- const x=V[a]+V[lo]*w,y=V[b]+V[lo]*(1-w);return Math.abs(x-y)<1e-9?tieDraw(C,{[a]:1,[b]:1}):x>y?a:b}
+ const x=V[a]+V[lo]*w,y=V[b]+V[lo]*(1-w),wn=Math.abs(x-y)<1e-9?tieDraw(C,{[a]:1,[b]:1}):x>y?a:b;/* the second count, kept so every screen can show its own percentages */V.ro={w:wn,l:wn==a?b:a,o:lo,ws:100*Math.max(x,y)/(x+y),ls:100*Math.min(x,y)/(x+y)};return wn}
 // South Dakota's runoff (SDCL 12-6-51.1) and Louisiana's party primaries (R.S. 18:410.7) cover only these offices.
 const RUNONLY={SD:["ush","uss","gov"],LA:["ush","uss"]},runTh=C=>{const o=RUNONLY[C.st];return o&&!o.includes(contestOffice(C))?0:RUNOFF[C.st]||0};
+// Days from the November election to its runoff: Georgia the twenty-eighth day (O.C.G.A. 21-2-501(a)(1), S.B. 202 of 2021), Mississippi three weeks (Miss. Code 23-15-193(2)); docs/research/primary-rules.md
+const RODAYS={GA:28,MS:21};
 // A November election that itself needs a majority: every Georgia office here (O.C.G.A. 21-2-501) and the Mississippi governor (Const. s. 140, since 2021). With no majority the top two meet again.
 const GENRUN={GA:["seat","ss","ush","uss","gov"],MS:["gov"]},genRunOn=(C,st)=>(GENRUN[st||C.st]||[]).includes(contestOffice(C));
 const RUNOFF={AL:50,AR:50,GA:50,MS:50,LA:50,NC:30,OK:50,SC:50,SD:35,TX:50};

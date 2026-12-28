@@ -52,7 +52,7 @@ test("Georgia, and Mississippi for governor, need a majority in November", () =>
   start("GA"); run('var C=buildContest("uss",2028,{npc:1});C.hop.D=C.hop.D.slice(0,1);C.hop.R=C.hop.R.slice(0,1);primStage(C);if(!C.ind){C.ind=Object.assign(freshFor("USS",0,"D"),{p:"I",ideo:0});C.indN="Independent";cs(C,C.ind)}');
   run("var i0=indT;indT=function(){const z=i0.apply(null,arguments);return z};var iv=indV;indV=()=>({D:.42,R:.45,I:.13});C.nom.D.ideo=-.1;C.nom.R.ideo=.9;C.ind.ideo=-.1;var r=resolve(C);indV=iv");
   assert.ok(["D", "R"].includes(run("r.V.w")), "the top two meet again and one of them wins");
-  assert.match(run('r.V.w="D";r.w="D";raceStory(C,r,false,false)'), /in a runoff\. .*Georgia requires a majority, so the top two met again/);
+  assert.match(run("raceStory(C,r,false,false)"), /in a runoff on December 5 with 5\d\.\d% of the vote, ahead of .+ at 4\d\.\d%\. Nobody passed half on November 7: .*Georgia requires a majority, so the top two met again/);
 });
 
 test("Mississippi charges each party's own fee", () => {
@@ -106,4 +106,27 @@ test("a citizen in North Dakota is told one year for the district's House seat",
   for (let sd = 1; sd <= 12; sd++) { start("ND", { sd, start: "citizen" }); const y = run('calNext("seat")'); years.add(y);
     assert.equal(y, run('calNext("seat",calSeatM("seat",NEXTY()))'), "seed " + sd); assert.equal(run("seatOffCycle()"), y !== 2028, "seed " + sd); }
   assert.ok(years.size === 2, "both halves of the House were seen: " + [...years]);
+});
+
+test("November runoffs are held on the day the law sets: four weeks later in Georgia, three in Mississippi", () => {
+  // O.C.G.A. 21-2-501(a)(1): the twenty-eighth day after the election. Miss. Code 23-15-193(2): three weeks later. Real dates: Georgia voted on 6 December 2022, 28 days after 8 November.
+  assert.equal(run('JSON.stringify(RODAYS)'), '{"GA":28,"MS":21}'); assert.equal(run("elDay(2022,28)"), "December 6, 2022"); assert.equal(run("elDay(2027,21)"), "November 23, 2027"); assert.equal(run("elDay(2028)"), "November 7, 2028");
+  for (const st of run("Object.keys(GENRUN).join()").split(",")) assert.ok(run(`RODAYS.${st}`), st);
+});
+
+// Two whole Mississippi campaigns for governor that nobody wins outright: seed 6 wins the runoff, seed 20 loses it.
+const played = sd => { run('window.__NIGHT_VARIANT__="A"'); start("MS", { pt: "R", sd, nm: "Pat Vale", age: 44 }); run('G.mm=[];G.cash=900;G.me.nid=60;cdFile("gov");G.camp.hop.R=[G.me];cs(G.camp,G.me).nid=60;var k9=0;while(!G.en&&k9++<9)tick()'); };
+for (const [sd, won] of [[6, true], [20, false]]) test(`a governor's race settled in a runoff is told as one on election night, in the papers and in History (${won ? "won" : "lost"})`, () => {
+  played(sd); const en = JSON.parse(run("JSON.stringify(G.en)")), ro = en.ro; assert.ok(ro, "nobody passed half"); assert.equal(ro.k, "run"); assert.equal(ro.day, "November 23, 2027");
+  assert.ok(Object.values(en.shares).every(x => x <= .5)); assert.ok(Math.abs(ro.ws + ro.ls - 100) < 1e-6 && ro.ws > 50); assert.equal(en.w === "Pat Vale", won);
+  const at = t => { run(`G.en.t=${t}`); return run("nightH()").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "); }, n = en.fr.length;
+  const hold = at(n - 1), fin = at(n), f = x => x.toFixed(1) + "%";
+  assert.match(hold, /Nobody reached half/i); assert.match(hold, /Mississippi requires a majority, so the top two meet again on November 23/); assert.match(hold, /finished third and is out/); assert.match(hold, /Go to the runoff, November 23/); assert.doesNotMatch(hold, /wins the runoff/, "the result is not given away");
+  assert.ok(fin.includes(en.w + " wins the runoff")); assert.ok(fin.includes(f(ro.ws)) && fin.includes(f(ro.ls))); assert.match(fin, /First vote, November 2/); assert.match(fin, won ? /You won the runoff/ : /You lost the runoff/); assert.doesNotMatch(fin, /leads by/);
+  run(`G.en.t=${n - 1}`); assert.equal(run("enHeld(G.en)"), true, "the night waits for the player before the runoff");
+  const x = `G.news.find(x=>/^You (win|lose) the .+ race in a runoff$/.test(x.h))`, heads = run(`(()=>{const c=pdRead(${x}),t=c.R.tell(c.e,c.x,a=>a[0]);return JSON.stringify([t.led,t.her,t.dis])})()`), T = JSON.parse(heads);
+  for (const [h, b] of T) assert.match(h + " " + b, /runoff|second vote/i); assert.equal(new Set(T.map(t => t[0])).size, 3); assert.doesNotMatch(heads, /\byou\b/i, "papers name the player");
+  const g = run(`pdShareG(pdRead(${x}).x)[0]`); assert.ok(g.includes(f(ro.ws)) && g.includes(f(ro.ls)) && !g.includes(f(en.shares.I * 100)), "the drawing shows the runoff");
+  const h = JSON.parse(run('JSON.stringify(G.al.ev.filter(e=>/in a runoff on November 23/.test(e.t)))')); assert.equal(h.length, 1); assert.ok(h[0].ids.includes(0), "in the player's own history");
+  if (!won) { const mm = run('JSON.stringify(G.mm)'); assert.equal(run("G.me.loss.ws>G.me.loss.sh"), true); assert.doesNotMatch(mm, /You remain State Representative/, "the seat was up too, so the term ends"); }
 });
