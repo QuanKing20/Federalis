@@ -38,7 +38,7 @@ function mcFar(b,chair,m){const ch=b.ch,k=b.hn?-.3:0,cos=(b.cos||[]).filter(i=>i
 const mcFarT=(b,chair,f)=>{const act=b.hn?"call the bill up for a vote":"schedule the hearing",n=chair.nm;return f.k=="yes"?`With a carrier, ${n} would ${act}.`:
  f.k=="cos"?`A carrier alone is not enough: ${n} is close, and would ${act} if one more ${chair.p=="R"?"Republican":"Democrat"} also co-sponsored it. ${nm2(f.m)} is one who might.`:
  f.k=="amend"?`A carrier alone is not enough: ${n} would ${act} only if the text changed too. The smallest change that would do it: ${f.a.d}`:
- `A carrier will not be enough: ${n} would still refuse, even with a second co-sponsor or any single amendment.${f.o&&f.o.txt?` The objection: “${f.o.txt}”`:""} What a carrier would still bring is a better hearing from the members of that party.`};
+ `A carrier will not be enough: ${n} would still refuse, even with a second co-sponsor or any single amendment.${f.o&&f.o.txt?` The objection: “${f.o.txt}”`:""} A carrier would still bring votes from that party.`};
 // one way around the chair at a time for a bill: a carrier, a fold or a hearing offer already on the desk holds the others back until it is answered
 const mOpen=b=>G.inbox.some(i=>i.st==="open"&&i.bill===b.id&&/^(mccarry|mfold|mhear)$/.test(i.sub||""));
 function mcBody(b,chair,c){const line=m=>{const k=typeof chType=="function"?chType(m):"keeper",a=MCASK[k]||MCASK.keeper;return`${nm2(m)} (${m.p}) would carry it and wants ${a.ask}.`};
