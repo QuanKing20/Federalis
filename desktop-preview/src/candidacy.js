@@ -103,6 +103,22 @@ const VADV=[[/^Years/,"Only time raises this. Every year in office counts."],
 function viabAdvice(k){const v=viab(k),low=(v.items||[]).filter(i=>(i.fr||0)<1).sort((a,b)=>(a.fr||0)-(b.fr||0));if(!low.length)return null;
  const w=low[0],a=VADV.find(x=>x[0].test(w.t));return{item:w.t,have:w.have,need:w.need,text:a?a[1]:"Build this up before you declare.",more:low.slice(1).map(i=>i.t)}}
 function viabAdviceH(k,cls){const a=viabAdvice(k);return a?`<div class="n"><small class="${cls}"><b>Holding you back: ${esc(a.item)}</b> (${esc(String(a.have))}${a.need?" of "+esc(String(a.need)):""}). ${esc(a.text)}${a.more.length?" Also short: "+a.more.map(esc).join("; ")+".":""}</small></div>`:""}
+function filingTargetYear(k,yr=NEXTY()){
+ const key=balKey(k);
+ if(k==="seat"&&G.off>=0&&pch())return seatYr();
+ return calNext(key,key==="seat"||key==="ss"?calSeatM(key,yr):null)
+}
+function lockedNomination(C){
+ return !!(C&&C.ph==="gen"&&inRace(C))
+}
+function withdrawalText(C){
+ if(lockedNomination(C))return "Your place on the November ballot is fixed. You cannot withdraw or switch races.";
+ return filingOpen()?"You can return to this campaign until the filing deadline. Any fee already paid is nonrefundable.":"The filing deadline has passed. If you withdraw, you cannot return to this race."
+}
+function pendingFilingText(C){
+ if(!filingOpen())return "The filing deadline has passed.";
+ return balRoute(C.k).ok?"You qualify for automatic filing at the deadline.":"You still need to qualify before the filing deadline."
+}
 function filingOpen(){const ny=NEXTY();return G.n.q-(ny-2027)*4<=filQ(G.home,ny)}
 // The seat this race will actually be run for: buildContest picks it with recruitSeat, so the screen must show the same
 // holder (an incumbent, or the member whose retirement leaves the seat open) rather than a different one.
@@ -181,7 +197,7 @@ function detailH(k,nx){const o=officeFor(k),a=avail(k,nx),lg=legal(k),v=viab(k),
  const ck=i=>`<div class="n"><small class="${i.ok?"up":"dn"}">${i.ok?"✓":"✗"}</small> ${esc(i.t)} <small class="m">${i.need?`${esc(String(i.have))} / ${esc(String(i.need))}`:esc(String(i.have))}${i.note?" — "+esc(i.note):""}</small></div>`;
  const openSeat=!!(inc&&!inc.P&&k=="seat"&&!willRun(inc,"seat",nx,G.home));
  const who2=inc?`${inc===G.me?"You":esc(inc.nm)} ${inc===G.me?"":`<small class="m">(${esc(PN(inc.p))}${inc.yrs!=null?`, ${inc.yrs} year${inc.yrs==1?"":"s"} in office`:""})</small>`}${openSeat?` <small class="m">· not seeking re-election, so the seat is open</small>`:""}`:`<small class="m">No sitting incumbent; ${k=="seat"?"the seat is open or contested":"an open race"}.</small>`;
- const nxy=calOn()&&(!a.ok||over)?(over?nextBallotYr(k):calNext(k)):null,dates=(!a.ok||over)&&nxy?`<div class="n"><b>Next election for this office:</b> ${esc(elDay(nxy))}</div>`:k=="seat"&&G.off>=0&&!a.ok?"":`<div class="n"><b>Filing:</b> ${filingOpen()?`open until ${filTxt(G.home,nx)}`:`<span class="dn">closed — it ended ${filTxt(G.home,nx)}</span>`}</div><div class="n"><b>Primary:</b> ${priTxt(G.home,nx)} <small class="m">· Debates: third quarter</small></div><div class="n"><b>General election:</b> ${esc(elDay(nx))}</div>`;
+ const nxy=calOn()&&(!a.ok||over)?(over?nextBallotYr(k):filingTargetYear(k,nx)):null,dates=(!a.ok||over)&&nxy?`<div class="n"><b>Next election for this office:</b> ${esc(elDay(nxy))}</div>`:k=="seat"&&G.off>=0&&!a.ok?"":`<div class="n"><b>Filing:</b> ${filingOpen()?`open until ${filTxt(G.home,nx)}`:`<span class="dn">closed — it ended ${filTxt(G.home,nx)}</span>`}</div><div class="n"><b>Primary:</b> ${priTxt(G.home,nx)} <small class="m">· Debates: third quarter</small></div><div class="n"><b>General election:</b> ${esc(elDay(nx))}</div>`;
  let act="";
  if(over){const nom=G.camp.nom[G.me.p],nxo=calOn()?nextBallotYr(k):null;
   act=`<p class="m"><b>Your campaign for this office is over.</b> ${G.camp.out=="primary"?`You lost the ${PN(G.me.p)} primary, so you are not on the November ballot${nom?`; ${esc(nom.nm)} is the party’s nominee`:""}.`:"You are not on this election’s ballot."}</p><p class="m">${G.off>=0?`You keep your ${esc(OFFN())} seat.`:"You hold no office."} The campaign tools are closed for this race${nxo?`; this office is next on the ballot in ${nxo}`:""}. Use the rest of the year for your record and relationships.</p>`}
@@ -210,18 +226,18 @@ function filedH(nx){const C=G.camp,k=C?contestOffice(C):G.run&&OFC[G.run]?G.run:
   return`<div class="c"><h3>${ic("ballot",14)} ${prim?"Not on the November ballot":`Campaign over: ${esc(OFC[k].t)}`}</h3><p class="m" style="margin-top:0">${prim?`You lost the ${PN(G.me.p)} primary for ${esc(kn(k))}.`:`You are not a candidate for ${esc(kn(k))} in the ${nx} election.`}${nom?` ${esc(nom.nm)} is the ${PN(G.me.p)} nominee.`:""} You are not on the ballot, so the campaign tools are closed.</p>
   <p class="m" style="margin:0"><button class="s" onclick="cdOpen()">Explore another office</button></p><p class="m" style="margin:6px 0 0">${G.off>=0?`You keep your ${esc(OFFN())} seat.`:"You hold no office."} ${prim?"The primary result is on your record; your relationships and name recognition carry into the next race.":"Your record and relationships carry into the next campaign."}${nxo?` This office is next on the ballot in ${nxo}.`:""}</p></div>`}
  const heldKind={0:"seat",3:"ss",1:"gov",2:"pres",4:"ush",5:"uss"}[G.off];
- if(C&&!C.dead&&inRace(C)&&!C.fl&&C.yr===nx) return `<div class="c"><h3>${ic("ballot",14)} ${k===heldKind?"Re-election campaign open":"Campaign open"}: ${esc(OFC[k].t)}</h3><p class="m" style="margin-top:0">You have not filed for the ${nx} election. ${!filingOpen()?"The filing deadline has passed.":balRoute(C.k).ok?"You qualify for automatic filing at the deadline.":"You still need to qualify before the filing deadline."}</p>
+ if(C&&!C.dead&&inRace(C)&&!C.fl&&C.yr===nx) return `<div class="c"><h3>${ic("ballot",14)} ${k===heldKind?"Re-election campaign open":"Campaign open"}: ${esc(OFC[k].t)}</h3><p class="m" style="margin-top:0">You have not filed for the ${nx} election. ${pendingFilingText(C)}</p>
  <p class="m" style="margin:0"><button class="s" onclick="cdOpen()">Exploring another office</button> <button class="s" onclick="cdAsk('none')">Withdraw from the race</button></p><p class="m" style="margin:6px 0 0">${k===heldKind?"Withdrawing records that you will not seek re-election and ends this campaign.":"Withdrawing sets aside this campaign."}</p></div>`;
  return `<div class="c"><h3>${ic("ballot",14)} On the ballot: ${esc(OFC[k].t)}</h3><p class="m" style="margin-top:0">You filed for the ${nx} election. ${C&&C.dead?"The race is over; your record and relationships carry forward.":"Filing is behind you; the campaign below decides the result."}</p>
- <p class="m" style="margin:0"><button class="s" onclick="cdOpen()">Exploring another office</button> ${C&&!C.dead?`<button class="s" onclick="cdAsk('none')">Withdraw from the race</button>`:""}</p>${C&&!C.dead?`<p class="m" style="margin:6px 0 0">Setting aside your filed campaign for the ${esc(kn(k))} ends this race; petition signatures and any filing fee are not returned.</p>`:""}</div>`}
+ <p class="m" style="margin:0"><button class="s" onclick="cdOpen()">Exploring another office</button> ${C&&!C.dead&&!lockedNomination(C)?`<button class="s" onclick="cdAsk('none')">Withdraw from the race</button>`:""}</p>${C&&!C.dead?`<p class="m" style="margin:6px 0 0">${withdrawalText(C)}</p>`:""}</div>`}
 function cdOpen(){CD.open=!CD.open;render()}
 function cdView(){const nx=NEXTY();if(!CD.sel||!OFC[CD.sel])CD.sel=G.run&&G.run!="none"?G.run:G.off==2?"pres":G.off==1?"gov":"seat";
  const dec=G.off>=0&&G.me.nr,C=G.camp&&!G.camp.dead?G.camp:null,
  // A campaign that ended in a lost primary has nothing left to withdraw, and a sit-out card would record a decision
  // about the *next* election that the player did not make. Neither card is offered once the race is over.
  outC=!!(C&&!inRace(C)),
- none=outC?"":`<button class="k s cdc${G.run=="none"||dec?" on":""}" onclick="cdAsk('none')" style="text-align:left"><b>${G.off>=0?"Not seeking re-election":G.run=="none"?"Not running":"Withdraw from the race"}</b> <span class="tag" style="color:var(--mu)">${G.run=="none"||dec?"Your decision":C?"Withdraw":"Sit out"}</span><small class="m" style="display:block">${dec?`Decided in ${esc(qlab(G.me.nr.q))}: you will not run in ${G.me.nr.yr}.`:C?`Set aside your campaign for the ${esc(kn(contestOffice(C)))}.`:"Build your record and relationships instead."}</small></button>`;
- const conf=CD.ask=="none"?`<div class="c" style="background:var(--p2)"><h3>${ic("ballot",14)} Sitting out the ${G.off>=0?seatYr():nx} election</h3>${consequences("none").map(t=>`<div class="n">• ${esc(t)}</div>`).join("")}<p><button onclick="cdFile('none')">${C?"Withdraw and sit out":"Confirm"}</button> <button class="s" onclick="cdCancel()">Not yet</button></p></div>`:"";
+ none=outC||lockedNomination(C)?"":`<button class="k s cdc${G.run=="none"||dec?" on":""}" onclick="cdAsk('none')" style="text-align:left"><b>${G.off>=0?"Not seeking re-election":G.run=="none"?"Not running":"Withdraw from the race"}</b> <span class="tag" style="color:var(--mu)">${G.run=="none"||dec?"Your decision":C?"Withdraw":"Sit out"}</span><small class="m" style="display:block">${dec?`Decided in ${esc(qlab(G.me.nr.q))}: you will not run in ${G.me.nr.yr}.`:C?`Set aside your campaign for the ${esc(kn(contestOffice(C)))}.`:"Build your record and relationships instead."}</small></button>`;
+ const conf=CD.ask=="none"&&!lockedNomination(C)?`<div class="c" style="background:var(--p2)"><h3>${ic("ballot",14)} Sitting out the ${G.off>=0?seatYr():nx} election</h3>${consequences("none").map(t=>`<div class="n">• ${esc(t)}</div>`).join("")}<p><button onclick="cdFile('none')">${C?"Withdraw and sit out":"Confirm"}</button> <button class="s" onclick="cdCancel()">Not yet</button></p></div>`:"";
  if(G.camp&&!G.camp.dead&&!CD.open)return filedH(nx)+conf;
  return`<div class="c"><h3>${ic("ballot",14)} The ${nx} election</h3><p class="m">Choose a path. You may explore offices freely. Eligibility, election timing and filing deadlines govern declaration; how far you get depends on the campaign you build.</p>
  ${calOn()?`<p class="m"><small>${esc(calNote(G.home))}</small></p>`:""}

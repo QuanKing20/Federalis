@@ -187,6 +187,8 @@ test("opening a campaign and filing are distinct on every election card",()=>{
   assert.doesNotMatch(run("filedH(NEXTY())"),/On the ballot|Re-election/);
   run('CD.open=1;CD.sel="seat"');
   assert.match(run("cdView()"),/have not filed/);
+  assert.match(run('elFilingH("A",NEXTY())'),/have not filed/);
+  assert.doesNotMatch(run('elFilingH("A",NEXTY())'),/Your filed campaign|declared candidate/);
   assert.doesNotMatch(run("cdView()"),/Your filed campaign|declared candidate/);
   run('cdFile("seat")');
   assert.match(run("filedH(NEXTY())"),/You filed/);
@@ -209,4 +211,57 @@ test("an unavailable chair leaves the meeting invitation open without a phantom 
   assert.equal(run("G.cap"),1);
   assert.match(run("msg"),/refuses/);
   assert.ok(!run("G.cv"));
+});
+
+test("a staggered North Dakota return invitation matches the actual district and filing",()=>{
+  const {run}=desktop({st:"ND",start:"citizen"});
+  run(`
+    G.me.held=1;G.n.q=8;G.cash=100;G.me.gr.sig=9999;
+    const randomBefore=rnd;
+    try{rnd=()=>.9;genOut()}finally{rnd=randomBefore}
+    const invitation=G.inbox.find(i=>i.k==="run");
+  `);
+  assert.equal(run('calNext("seat",G.me)'),2032);
+  assert.equal(run("seatNextYr()"),2030);
+  assert.equal(run("invitation.yr"),2030);
+  assert.match(run("invitation.body"),/2030/);
+  run('inboxAct(invitation.id,"yes")');
+  assert.equal(run("G.camp.yr"),run("invitation.yr"));
+  assert.equal(run("G.camp.fl"),1);
+});
+
+test("old letters naming a different year cannot enter or withdraw the current race",()=>{
+  const {run}=desktop({st:"ND",start:"citizen"});
+  run(`
+    G.me.held=1;G.n.q=8;G.me.gr.sig=9999;G.cash=10;
+    const oldOffer=()=>post("run",{yr:2032,t:"Old offer"});
+    const mismatch=oldOffer();
+    inboxAct(mismatch.id,"yes");
+  `);
+  assert.match(run("mismatch.res"),/different election/);
+  assert.ok(!run("G.camp"));
+  run('setRun("seat");const current=G.camp;inboxAct(oldOffer().id,"no");const stale=oldOffer();staleInbox()');
+  assert.ok(run('G.camp&&G.camp===current&&G.run==="seat"'));
+  assert.equal(run("stale.st"),"expired");
+});
+
+test("the petition deadline, primary date, filing cost and nomination lock agree across election views",()=>{
+  const {run}=desktop({st:"TX",start:"citizen"});
+  assert.ok(run("grPetitionH().includes(filTxt(G.home,2028))"));
+  run("G.n.q=3");
+  assert.match(run("elFilingStatusLine(2028)"),/last quarter/i);
+  run('G.cash=1;setRun("seat");CD.open=0;const receipt=elFilingH("A",2028)');
+  assert.ok(run("receipt.includes(priTxt(G.home,2028))"));
+  assert.match(run("receipt"),/Campaign paid \$750/);
+  run('G.camp.nom[G.me.p]=G.me;G.camp.ph="gen";CD.ask="none"');
+  for(const markup of ['elFilingH("A",2028)','cdView()']){
+    assert.match(run(markup),/cannot withdraw/);
+    assert.doesNotMatch(run(markup),/Withdraw from the race|Confirm sitting out/);
+  }
+  run("CD.open=1");
+  for(const markup of ['elFilingH("A",2028)','cdView()']){
+    assert.doesNotMatch(run(markup),/Withdraw from the race|Confirm sitting out/);
+  }
+  assert.match(run('setRun("none")'),/nomination/);
+  assert.equal(run("G.run"),"seat");
 });

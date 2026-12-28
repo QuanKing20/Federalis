@@ -101,6 +101,8 @@ test("only a working manager improves other field programs, regardless of order"
       const team=crewS(),manager=crewMk("vet","press"),worker=crewMk("fri","fund");
       worker.sk=.83;worker.m.birthYear=1990;manager.m.birthYear=state==="retired"?1952:1985;
       manager.rest=state==="rest"?1:0;
+      manager.fat=state==="exhausted"?6.25:state==="tired"?6.24:0;
+      if(state==="deceased")manager.m.out={how:"died",q:0};
       team.ld=state==="missing"?[worker]:first?[manager,worker]:[worker,manager];
       team.cm=state==="none"?0:manager.m.id;
       let amount;const before=crewYield;
@@ -112,10 +114,12 @@ test("only a working manager improves other field programs, regardless of order"
   `);
   assert.ok(run("solo>0"));
   for(const first of [true,false]){
-    for(const state of ["missing","retired","rest"]){
+    for(const state of ["missing","retired","rest","exhausted","deceased"]){
       assert.equal(run(`programOutput("${state}",${first})`),run("solo"),state);
     }
-    assert.equal(run(`programOutput("active",${first})`),run("solo*1.15"));
+    for(const state of ["active","tired"]){
+      assert.equal(run(`programOutput("${state}",${first})`),run("solo*1.15"));
+    }
   }
 });
 
@@ -168,4 +172,24 @@ test("letting renewal lapse closes the offer even on the next quarter's story sc
   assert.equal(run("slump.open"),0);
   assert.equal(run("openI().some(it=>it.sid===slump.id&&it.k==='sx')"),false);
   assert.equal(run("sxRes(G.home)"),run("priorReserves"));
+});
+
+test("exhausted volunteers cannot answer the press or be sent to a neighborhood meeting",()=>{
+  const {run}=desktop({start:"organizer"});
+  run(`
+    const fieldTeam=crewS(),press=crewMk("fri","press"),alternate=crewMk("fri","door");
+    press.fat=7;fieldTeam.ld=[press];fieldTeam.riv={m:alternate.m,str:3};
+    const pressFile={d:{kd:"forum"}},meetingFile={d:{kd:"fight",pk:"edu"}};
+    const button=(s,id)=>crewAsk(s).opts.find(o=>o.id===id);
+    const oldStrength=fieldTeam.riv.str;
+  `);
+  assert.ok(run('button(pressFile,"pr").lock'));
+  assert.ok(run('button(meetingFile,"send").lock'));
+  assert.equal(run('crewAct(pressFile,"pr")'),false);
+  assert.equal(run('crewAct(meetingFile,"send")'),false);
+  assert.equal(run("fieldTeam.riv.str"),run("oldStrength"));
+  run("fieldTeam.ld.push(alternate)");
+  assert.equal(run('button(meetingFile,"send").l'),"Send "+run("alternate.m.nm"));
+  run("press.fat=0");
+  assert.ok(!run('button(pressFile,"pr").lock'));
 });

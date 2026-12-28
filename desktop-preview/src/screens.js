@@ -531,7 +531,7 @@ function citSteps(){const v=viab("seat"),pl=(G.plat||[]).length>=1,base=v.s>=.65
 function citizenBriefH(){
  const yr=NEXTY(),a=avail("seat",yr),lg=legal("seat"),ba=balRoute("seat"),C=G.camp,active=C&&!C.dead&&inRace(C);
  const tasks=[],add=(label,detail,action,disabled=false)=>tasks.push({label,detail,action,disabled});
- if(active)add("Open campaign headquarters","Your filed campaign has its own strategy, budget and opponents.","jumpCamp()");
+ if(active)add("Open campaign headquarters",C.fl?"Your filed campaign has its own strategy, budget and opponents.":pendingFilingText(C),"jumpCamp()");
  else if(a.ok&&filingOpen()){
   if(!ba.ok&&ba.b.sig)add("Collect ballot signatures",ba.have+" of "+ba.b.sig+" required signatures. One schedule slot.","balDrive('seat')",G.cap<1);
   if(!ba.ok&&ba.b.fee)add("Raise campaign funds","The filing fee is "+balMon(ba.b.fee)+". Fundraising takes one schedule slot.","fund()",G.cap<1);
@@ -539,7 +539,7 @@ function citizenBriefH(){
   else if(ba.ok)add("Review eligibility",lg.bar||"Review the requirements for this office.","CD.sel='seat';CD.ask=null;tab='Elections';render()");
  }else{
   // When the seat is not on this cycle's ballot the first real step is local work, not the Elections screen for a year it cannot be entered.
-  const ny=!a.ok&&typeof calNext==="function"?calNext("seat"):null;
+  const ny=!a.ok?filingTargetYear("seat",yr):null;
   if(ny&&ny>yr)add("Build local relationships","Your seat is next up in "+ny+". Choose a community project, meet voters or work with local organizations.","tab='Stories';render()");
   add(ny&&ny>yr?"Plan for the "+ny+" election":"Plan the next election",a.ok?"The filing window has closed. Build your reputation for the next cycle.":a.why,"CD.sel='seat';CD.ask=null;tab='Elections';render()");
  }
