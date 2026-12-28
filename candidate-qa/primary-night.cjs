@@ -48,4 +48,9 @@ ok("the report groups leaders backing the sitting member and still reports a los
  assert.ok(fixture(1,"OH","D")||fixture(2,"GA","R")||fixture(3,"OH","D"),"fixture");
  const t=run("(()=>{const C=G.camp,q=G.n.q;C.log.unshift({q,t:'Ann Roe (U.S. House Speaker) endorses Silas Sutter, the sitting member'},{q,t:'Bo Lee (Senior colleague) endorses Silas Sutter, the sitting member'},{q,t:'Cy Fox (Senior colleague) endorses Silas Sutter, the sitting member'},{q,t:'you lose the Democratic primary to Silas Sutter'});C.out='primary';return qrCamp({q:q-1})})()");
  assert.match(t,/3 party leaders back Silas Sutter, the sitting member: \w+ \w+ \([^)]+\) and \w+ \w+ \([^)]+\) and 1 more/);assert.match(t,/You lose the Democratic primary to Silas Sutter/);assert.equal((t.match(/Silas Sutter/g)||[]).length,2,t)});
+ok("every ad tier shows what it would buy, including the ones the player cannot afford yet",()=>{
+ assert.ok(fixture(1,"OH","D")||fixture(2,"GA","R")||fixture(3,"OH","D"),"fixture");run("G.cr=0.5");
+ const labs=J("(()=>{const m=rkMoves(rkData()).find(x=>x.k==='rec');return m.tiers.map(t=>[t.lab,t.off])})()");
+ assert.ok(labs.length>=2&&labs.some(l=>l[1]===true),"some tier should be unaffordable: "+JSON.stringify(labs));
+ for(const [lab] of labs)assert.match(lab,/ · (\+[\d.]+ recognition|[+−-]?[\d.]+ → [+−-]?[\d.]+ points)/,lab)});
 console.log(n+" checks passed");

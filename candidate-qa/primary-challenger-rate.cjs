@@ -14,7 +14,7 @@ for(let sd=1+S0;sd<=N+S0;sd++){const g=runtime(root),run=s=>g(s);
   run("globalThis.CC=G.camp;globalThis.PRX=null;const o=primStage;globalThis.primStage=function(C){if(C===CC&&!PRX){const L=C.hop[G.me.p],sh=primShares(C,L,G.me.p),en=Object.fromEntries(L.map(c=>[c.id,C.cs[c.id].end]));PRX={sh:sh[G.me.id],inc:sh[C.seat.id],end:en[G.me.id],endInc:en[C.seat.id],seatEnd:en}}return o.apply(this,arguments)}");
   if(process.env.PRN)run("PRNOISE="+process.env.PRN);if(process.env.INC)run("INCSUP="+process.env.INC);
   for(let q=0;q<8;q++){if(run("CC.ph==='gen'||CC.dead?1:0")==1)break;
-   run("G.cap=3;if(G.camp===CC&&!CC.dead){fundRaise();volunteerDrive();localPress()}");
+   run("G.cap=3;if(G.camp===CC&&!CC.dead){fundRaise();volunteerDrive();localPress()}");if(process.env.STRONG==="1"||process.env.STRONG==="2")run("(()=>{const s=CC.cs[G.me.id];s.nid=Math.max(s.nid,35);s.fav=Math.max(s.fav,8);s.gnd=Math.max(s.gnd,30);s.ad=Math.max(s.ad,6)})()");if(process.env.STRONG==="2")run("(()=>{CC.seat.mo=-1;CC.cs[CC.seat.id].fav=Math.min(CC.cs[CC.seat.id].fav,-8)})()");
    run("globalThis.LASTSH=(()=>{try{return primShares(CC,CC.hop[G.me.p],G.me.p)[G.me.id]}catch(e){return null}})()");
    run("tick(1)")}
   const r=JSON.parse(run("JSON.stringify({win:CC.nom[G.me.p]===G.me,res:(CC.prim&&CC.prim[G.me.p])?CC.prim[G.me.p].rounds[0].res.find(x=>x.id==G.me.id).sh:null,pre:PRX,last:LASTSH})")||"null");
