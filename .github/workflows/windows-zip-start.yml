@@ -1,0 +1,77 @@
+name: windows-zip-start
+# What a player does: extract the zip, double-click START-REPUBLIC.cmd with no Node on the PATH, see the game, start it a second time, stop it.
+on:
+  pull_request:
+    paths:
+      - 'desktop-preview/**'
+      - 'tools/qa/check-zip.js'
+      - 'tools/qa/fetch-node.js'
+      - '.github/workflows/windows-zip-start.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-zip-start-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  windows-zip-start:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 22}
+      - name: Package like a release (zip with bundled Node)
+        shell: pwsh
+        run: |
+          node tools/qa/fetch-node.js desktop-preview
+          Compress-Archive -Path desktop-preview -DestinationPath "$env:RUNNER_TEMP\Republic.zip"
+      - name: Extract to a folder with a space and an accent, as a player's PC may have
+        shell: pwsh
+        run: |
+          $dest = "$env:RUNNER_TEMP\Mes jeux é"
+          Expand-Archive -LiteralPath "$env:RUNNER_TEMP\Republic.zip" -DestinationPath $dest
+          "REPUBLIC_DIR=$dest\desktop-preview" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - name: Start from the .cmd with no Node on the PATH, load the game, start again, stop
+        shell: pwsh
+        run: |
+          # Remove every Node directory from PATH so only the bundled runtime\node.exe can be used.
+          $env:PATH = (($env:PATH -split ';') | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'node.exe')) }) -join ';'
+          if (Get-Command node -ErrorAction SilentlyContinue) { throw "node is still on the PATH" }
+          $d = $env:REPUBLIC_DIR
+          function Get-Page($u) { try { (Invoke-WebRequest -UseBasicParsing -Uri $u -TimeoutSec 10) } catch { $null } }
+          cmd /c "`"$d\START-REPUBLIC.cmd`" --no-open"
+          $ok = $false
+          for ($i = 0; $i -lt 40 -and -not $ok; $i++) { Start-Sleep 1; $r = Get-Page "http://127.0.0.1:47725/index.html"; if ($r -and $r.StatusCode -eq 200) { $ok = $true } }
+          if (-not $ok) { Get-Content "$d\launcher-log.txt" -ErrorAction SilentlyContinue; throw "the game did not answer after start" }
+          # every script, stylesheet and scene the page names must load
+          $html = $r.Content
+          $refs = [regex]::Matches($html, '(?:src|href)="([^"?#]+\.(?:js|css|webp|png|jpg|svg))') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+          $bad = @(); foreach ($f in $refs) { $x = Get-Page "http://127.0.0.1:47725/$f"; if (-not $x -or $x.StatusCode -ne 200) { $bad += $f } }
+          if ($bad) { throw "did not load: $($bad -join ', ')" }
+          "page references loaded: $($refs.Count)"
+          # second start must not break the running game
+          cmd /c "`"$d\START-REPUBLIC.cmd`" --no-open"
+          Start-Sleep 3
+          $r2 = Get-Page "http://127.0.0.1:47725/index.html"; if (-not $r2 -or $r2.StatusCode -ne 200) { throw "game stopped answering after a second start" }
+          # stop
+          & "$d\runtime\node.exe" "$d\tools\runtime-profile\desktop.cjs" --stop
+          Start-Sleep 3
+          $r3 = Get-Page "http://127.0.0.1:47725/index.html"; if ($r3) { throw "the game still answers after stop" }
+          "start, second start and stop all behaved"
+      - name: Check every picture, font and script in a real browser on the extracted folder
+        shell: pwsh
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install chromium
+          node tools/qa/check-zip.js "$env:RUNNER_TEMP\Republic.zip"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-zip-start-log
+          path: ${{ env.REPUBLIC_DIR }}\launcher-log.txt
+          if-no-files-found: ignore
+          retention-days: 7
