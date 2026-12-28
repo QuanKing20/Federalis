@@ -51,7 +51,7 @@ const Opening = (() => {
     const play=`<div class="op-play">
       ${m?action(G?"Resume career":"Continue",G?"mnClose()":typeof SB!=="undefined"&&SB.enabled?"saveBrowserContinue()":`mnLoad('${b[0]}')`,[m.nm,m.off,m.when].filter(Boolean).map(esc).join(" · ")):""}
       ${MN.wip?action("Resume character creation","mnGo('new')",esc(NG.nm||"New candidate")+" · "+(MN.step+1)+" of 6"):""}
-      ${action("New career","mnNew()")}${action(G?"Save & load":"Load career","mnGo('load')")}
+      ${action("New career","mnNew()",!G&&typeof keptHint==="function"?esc(keptHint()):"")}${action(G?"Save & load":"Load career","mnGo('load')")}
       </div>`;
     const foot=`<footer class="op-foot"><span>Political sandbox</span><button onclick="mnGo('set')">${ic("fire",17)} Settings</button><button onclick="mnExit()">${G?"Save and quit":"Exit"}</button></footer>`;
     const content=mode==="A"?`<div class="op-civic"><div>${wings}<h1>Republic</h1><p>From your first vote to the highest office.</p></div>${play}</div>`:
@@ -71,10 +71,10 @@ const Opening = (() => {
       `<dl>${facts.slice(1).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl><p>${NG.pri.map(k=>CATS[k]).join(" · ")||"No promises yet"}</p>`}`;
   }
   function nav(){
-    const i=MN.step,locked=wzAllowed(i+1)!==i+1;
+    const i=MN.step,locked=wzAllowed(i+1)!==i+1,full=i===5&&typeof keptFullNote==="function"?keptFullNote():"",hint=i===5&&!full&&typeof keptHint==="function"?keptHint():"";
     return `<button class="op-prev" onclick="${i?"wzGo(-1)":"mnGo('main')"}">← ${i?"Back":"Menu"}</button>
-      <span role="status">${locked?(i===0&&pfOn()?"Select a portrait to continue":"Enter a name to continue"):`Step ${i+1} of 6`}</span>
-      <button id="wnext" onclick="${i===5?"Opening.begin()":"wzGo(1)"}" ${locked?"disabled":""}>${i===5?"Begin your career":labels()[i+1]} →</button>`;
+      <span role="status">${full?`<b>${esc(full)}</b> <button type="button" onclick="mnGo('load')">Open Load career</button>`:locked?(i===0&&pfOn()?"Select a portrait to continue":"Enter a name to continue"):`Step ${i+1} of 6`+(hint?" · "+esc(hint):"")}</span>
+      <button id="wnext" onclick="${i===5?"Opening.begin()":"wzGo(1)"}" ${locked||full?"disabled":""}>${i===5?"Begin your career":labels()[i+1]} →</button>`;
   }
   // Retain the original controls and bindings, including the alternate procedural editor.
   function step(){
@@ -161,7 +161,7 @@ const Opening = (() => {
     const title=load?{A:"Your careers",B:"The archives",C:"Continue your career"}[mode]:"New career";
     pane.querySelector("h2").textContent=title;
     slots.forEach((slot,i)=>{
-      const name=i?"slot "+i:"autosave";
+      const lab=slot.querySelector("b"),name=lab?lab.textContent.toLowerCase():(i?"slot "+i:"autosave");
       slot.querySelectorAll("button").forEach(b=>b.setAttribute("aria-label",b.textContent+" · "+name));
     });
     return heading()+host.innerHTML;

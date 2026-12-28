@@ -38,6 +38,7 @@ function balRoute(k,reuse=true){const key=balKey(k),b=balOf(G.home,key),ind=G.me
  // A filed campaign remains qualified when temporarily set aside in the same cycle.
  // Do not require a second payment or allow an unrelated, ended or unfiled contest to qualify.
  if(reuse){const yr=NEXTY(),valid=C=>C&&C.k===k&&C.yr===yr&&C.fl&&!C.dead&&!C.out&&contestOffice(C)===key&&inRace(C);if(valid(G.camp)||valid((G.cst||{})[yr+k]))return R({ok:true,route:"filed"})}
+ if(!b.sig&&!(b.fee>0))return R({ok:true,route:"none"});
  if(!est){if(b.sig&&have>=b.sig)return R({ok:true,route:"petition"});if(b.fee>0&&G.cash>=b.fee)return R({ok:true,route:"fee",fee:b.fee});return R({ok:false,route:null,fee:b.fee})}
  if(b.fee>0){const short=Math.max(0,b.fee-Math.max(0,G.cash));
   // Independent incumbents cannot draw party funds, but the statutory petition alternative is still available.
@@ -55,13 +56,15 @@ function balDeadline(C){if(balFile(C))return;C.dead=1;G.me.nr={yr:C.yr,q:G.n.q,m
 // signatures for a candidate petition: one slot of door-to-door and desk work; staff and name recognition make a slot go further
 // A citizen collecting for their own State House seat drives the same count Elections shows,
 // so there is one implementation of the petition work instead of two counters.
+// A statewide or large-district drive runs through volunteer networks and paid circulators, so one schedule slot collects more names when the state asks for more (docs/research/ballot-access-50-states.md, simplification 3). Capped so no office is trivial.
+const balScale=sig=>Math.min(75,Math.max(1,sig/400));
 function balDrive(k){k=k||CD.sel||"seat";const key=balKey(k);if(key==="seat"&&typeof grCit==="function"&&grCit())return grPetition("walk");const b=balOf(G.home,key);if(!b.sig){msg="This office takes a filing fee, not signatures.";return render()}
  // Do not spend a schedule slot on a closed or already-qualified petition drive.
  if(!filingOpen()){msg="The filing period is closed.";return render()}
  if(balRoute(k).route==="filed"){msg="Your filing for this election is already recorded.";return render()}
  if(petHave(key)>=b.sig){msg="You already have enough petition signatures.";return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}
- G.cap--;const n=Math.round(30+(G.stf||0)*18+(G.me.nid||0)*.5);if(key=="seat"){G.me.gr=G.me.gr||{sig:0};G.me.gr.sig=(G.me.gr.sig||0)+n}else{G.me.pet=G.me.pet||{};G.me.pet[key]=(G.me.pet[key]||0)+n}
+ G.cap--;const n=Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(b.sig));if(key=="seat"){G.me.gr=G.me.gr||{sig:0};G.me.gr.sig=(G.me.gr.sig||0)+n}else{G.me.pet=G.me.pet||{};G.me.pet[key]=(G.me.pet[key]||0)+n}
  msg=`Your team collected ${n} valid signatures for the ${officeFor(k).t} petition (${petHave(key)} of ${b.sig}).`;render()}
 // legal eligibility only: nothing here depends on how much you have achieved
 function legal(k){const it=[],key=k=="seat"?({SS:"ss",USH:"ush",USS:"uss"}[pch()]||k):k,bar=eligP(key),age=plAge(),m=MINAGE[key]||0,ageBar=bar&&/must be/.test(bar);
@@ -69,6 +72,7 @@ function legal(k){const it=[],key=k=="seat"?({SS:"ss",USH:"ush",USS:"uss"}[pch()
  it.push({t:key=="pres"?"Natural-born citizen, 14 years a resident":key=="uss"?"Citizen for nine years, resident of "+sn(G.home):key=="ush"?"Citizen for seven years, resident of "+sn(G.home):"Resident of "+sn(G.home),have:"met",need:"",ok:true,note:"Your character is a lifelong resident of "+sn(G.home)+"."});
  if(k=="pres"||k=="gov")it.push({t:"Term limits",have:bar&&!ageBar?"barred":"none reached",need:"",ok:!(bar&&!ageBar),note:bar&&!ageBar?bar:""});
  const ba=balRoute(k);if(ba.route==="filed"){it.push({t:"Ballot access",have:"already filed",need:"",ok:true,note:"Your filing for this election is already recorded; no new fee or petition is required."});return{ok:!bar,bar,perm:!!bar&&eligPerm(key),items:it}}
+ if(ba.b&&ba.key!="pres"&&!ba.b.sig&&!(ba.b.fee>0)){it.push({t:"Ballot access",have:"nothing to file",need:"",ok:true,note:`${sn(G.home)} asks a major-party candidate for this office for neither a filing fee nor a petition. You file a declaration of candidacy.`});return{ok:!bar,bar,perm:!!bar&&eligPerm(key),items:it}}
  if(ba.b&&ba.key!="pres"){const t=ba.first?(ba.b.sig&&!ba.b.fee?"Candidate petition signatures":ba.b.fee&&!ba.b.sig?"Filing fee":"Ballot access: petition or fee"):ba.b.fee>0?"Filing fee":ba.b.sig?"Candidate petition":"Ballot access";
   if(ba.first||ba.ind)it.push({t,have:ba.b.sig?`${ba.have} signatures`+(ba.b.fee?`, ${balMon(Math.max(0,G.cash))} in campaign funds`:""):balMon(Math.max(0,G.cash))+" in campaign funds",need:ba.b.sig?`${ba.b.sig} signatures`+(ba.b.fee?` or ${balMon(ba.b.fee)}`:""):balMon(ba.b.fee),ok:ba.ok,note:ba.ok?(ba.route=="petition"?"Your signatures qualify you for the ballot.":`The ${balMon(ba.fee)} fee will be paid from your own campaign funds when you file.`):`${ba.ind?"An independent":"A first-time candidate for this office"} in ${sn(G.home)} qualifies with ${balText(ba.key)}, on their own.${ba.b.sig?" Names on a community petition do not count; only names on your own candidate petition do.":""}`});
   if(!(ba.first||ba.ind)&&(ba.b.fee>0||ba.b.sig))it.push({t,have:ba.b.fee>0?balMon(Math.max(0,G.cash))+" in campaign funds":"party petition",need:ba.b.fee>0?balMon(ba.b.fee):String(ba.b.sig)+" signatures",ok:true,note:ba.b.fee>0?(ba.short>0&&!ba.ind?`Your funds fall short by ${balMon(ba.short)}; your state party committee covers the difference.`:`The ${balMon(ba.fee)} filing fee is paid from your campaign funds when you file.`):(ba.ind?"Your own staff gathers the signatures an incumbent needs.":"Your party organization gathers the signatures for an established candidate.")});

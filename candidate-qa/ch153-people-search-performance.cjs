@@ -235,7 +235,7 @@ const median = a => { const s = [...a].sort((x, y) => x - y); return +s[Math.flo
       return res;
     });
     assert.equal(switching.drawers, 1, "switching colleague keeps one pinned drawer");
-    assert.equal(switching.glance, String(switching.b), "switching colleague shows the new glance");
+    assert.ok(switching.glance == null, "the dossier no longer repeats its facts in a second table; the label below names the new colleague");
     assert.equal(switching.role, "region", "the pinned dossier stays a region");
     assert.ok(/^Pinned dossier: /.test(switching.label || ""), `the pinned dossier label names the person (${switching.label})`);
     assert.equal(switching.aOn, false, "the first colleague is no longer marked selected");

@@ -99,6 +99,40 @@ jobs:
             throw "Expected the occupied-port refusal with exit 1, received $refusal"
           }
           exit 0 # Both ownership probes and the expected rejection passed.
+      - name: A program that is not a web server holds the port, and the launcher only ever stops a Republic it can recognize
+        shell: pwsh
+        run: |
+          $d = $env:REPUBLIC_DIR; $node = "$d\runtime\node.exe"
+          function Get-Page($u) { try { (Invoke-WebRequest -UseBasicParsing -Uri $u -TimeoutSec 3) } catch { $null } }
+          function Listening { (netstat -ano -p tcp | Select-String '127\.0\.0\.1:47725\s+\S+\s+LISTENING') -ne $null }
+          # 1) a plain TCP listener (not HTTP): the player must be told, the program must survive, nothing may start
+          Set-Content -Path "$env:RUNNER_TEMP\tcp.js" -Value 'require("net").createServer().listen(47725,"127.0.0.1")'
+          $tcp = Start-Process -FilePath $node -ArgumentList "`"$env:RUNNER_TEMP\tcp.js`"" -PassThru -WindowStyle Hidden
+          for ($i = 0; $i -lt 20 -and -not (Listening); $i++) { Start-Sleep -Milliseconds 500 }
+          if (-not (Listening)) { throw "test setup: the TCP program is not listening" }
+          $out = cmd /c "`"$d\START-REPUBLIC.cmd`" --no-open < nul 2>&1" | Out-String
+          "start with a non-web program on the port said: $out"
+          if ($tcp.HasExited) { throw "the launcher closed a program it did not start" }
+          if ($out -notmatch 'Another program is already using the address Republic needs') { throw "no plain message about the taken port" }
+          Stop-Process -Id $tcp.Id -Force; Start-Sleep 1
+          # 2) the Windows commands the launcher uses to recognize an old Republic: a stranger is left alone, an old Republic is stopped
+          $probe = "$env:RUNNER_TEMP\stop-probe.js"
+          Set-Content -Path $probe -Value 'const D=require(process.argv[2]);const notes=[];const r=D.stopOldNode({note:m=>notes.push(m)});console.log(JSON.stringify({stopped:r,notes}));'
+          Set-Content -Path "$env:RUNNER_TEMP\listen.js" -Value 'require("net").createServer().listen(47725,"127.0.0.1")'
+          $stranger = Start-Process -FilePath $node -ArgumentList "`"$env:RUNNER_TEMP\listen.js`"" -PassThru -WindowStyle Hidden
+          for ($i = 0; $i -lt 20 -and -not (Listening); $i++) { Start-Sleep -Milliseconds 500 }
+          $res = & $node $probe "$d\tools\runtime-profile\desktop.cjs"
+          "stranger: $res"
+          if ($stranger.HasExited -or $res -notmatch '"stopped":false') { throw "a different Node program was stopped" }
+          Stop-Process -Id $stranger.Id -Force; Start-Sleep 1
+          # an old-style Republic: a Node process whose command line names runtime-profile and desktop.cjs
+          $old = Start-Process -FilePath $node -ArgumentList "`"$env:RUNNER_TEMP\listen.js`" runtime-profile desktop.cjs" -PassThru -WindowStyle Hidden
+          for ($i = 0; $i -lt 20 -and -not (Listening); $i++) { Start-Sleep -Milliseconds 500 }
+          $res = & $node $probe "$d\tools\runtime-profile\desktop.cjs"
+          "old-style Republic: $res"
+          Start-Sleep 1
+          if ($res -notmatch '"stopped":true') { Stop-Process -Id $old.Id -Force -ErrorAction SilentlyContinue; throw "an old Republic was not recognized and stopped" }
+          if (-not $old.HasExited) { Stop-Process -Id $old.Id -Force; throw "the old Republic process is still running" }
       - name: Check every picture, font and script in a real browser on the extracted folder
         shell: pwsh
         run: |

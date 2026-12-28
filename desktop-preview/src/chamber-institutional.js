@@ -160,7 +160,7 @@
       const html = original.apply(this, arguments);
       if (!enabled() || (variant !== "A" && variant !== "B")) return html;
       try {
-        const t = parse(html), root = t.content.firstElementChild;
+        const t = parse(html), root = t && t.content && t.content.firstElementChild;
         if (!root) return html;
         if (variant === "A") refineA(root); else refineB(root);
         return t.innerHTML;

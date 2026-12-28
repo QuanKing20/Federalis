@@ -26,7 +26,7 @@ function govMeaning(yr){if(yr%4!==0||!G.prs||!G.ld.USH||!G.ld.USS)return;const P
  else news(prev&&prev!==reg?"Divided government returns":"Divided government continues",`${nm(P)} hold the White House but ${opp} control ${side}. Bills need votes from the other party, more of them end in a veto, and a Senate the President’s party does not control can refuse nominees. ${mine?"Your party holds the White House, so voters will judge it on what Washington manages to do.":`Your party controls ${side} and can block what the President sends.`}`)}
 function elect(yr){driftDist();const maj0=Object.fromEntries(CHALL.map(ch=>[ch,G.ld[ch]&&G.ld[ch].maj])),chair0=Object.fromEntries(CHALL.map(ch=>[ch,(G.cm[ch]||[]).filter(c=>c.chair==G.me.id).map(c=>c.nm)]));const h=G.S[G.home],n=G.n,me=G.me,mood=.6*h.mood+.4*n.mood,out=[],held=G.off,up0=seatUp(held,yr),C0=G.camp&&G.camp.yr==yr&&!G.camp.dead?G.camp:null,ran=C0?C0.k:G.run=="none"||sitOut(yr)?"none":"seat";
  const R=campElection(yr,out,mood);
- if(ran!="seat"&&G.off==held&&held!=1&&held!=2&&held>=0&&up0){G.off=-1;out.push([ran=="none"?"You leave office":"You are out of office",ran=="none"?"You did not seek re-election, so your term ended and a successor was chosen. You can run again at the next election.":"Your seat was on the ballot while you ran for another office, so you no longer hold it."])}
+ if(ran!="seat"&&G.off==held&&held!=1&&held!=2&&held>=0&&up0){G.off=-1;if(typeof milestone=="function")milestone("left"+G.n.q,ran=="none"?"Left office at the end of your term":"Out of office");out.push([ran=="none"?"You leave office":"You are out of office",ran=="none"?"You did not seek re-election, so your term ended and a successor was chosen. You can run again at the next election.":"Your seat was on the ballot while you ran for another office, so you no longer hold it."])}
  // A sitting officeholder keeps a default re-election run; anyone who ends the election out of office (a defeated
  // incumbent or a challenger who lost) has no campaign for the next cycle until they declare again.
  G.run=G.off>=0?"seat":"none";if(G.me.nr&&G.me.nr.yr<=yr)delete G.me.nr;if(G.me.gr)G.me.gr.sig=0;G.me.pet={};G.me.fld={};G.E=out;IX=null;syncSeat();prunePool();officeStaffing();/* the office budget and staff end with the seat, not a quarter later; a new officeholder starts with the office's first quarter of budget, not $0 until the next quarter */
@@ -122,7 +122,25 @@ const saveStored=()=>{const t=saveText();try{return t.length>=SAVE_PACK_AT?(pack
 const slotRaw=k=>localStorage.getItem("rps"+k);
 // plain JSON text of a slot, or null when the slot is empty or its packed data is damaged (callers check slotRaw first)
 function slotText(k){const raw=slotRaw(k);return raw==null?null:unpackText(raw)}
-function sv(k,q){if(typeof SB!=="undefined"&&SB.enabled)return saveBrowserWrite(k,q);try{localStorage.setItem("rps"+k,saveStored());if(k==="A"){SVWARN=0;SVFAIL=""}try{localStorage.setItem("rpm"+k,JSON.stringify(metaOf()))}catch(e){
+// File and rollback storage (no IndexedDB): the same promise as saveBrowserKeepEarlier. A different career never silently replaces the autosave; the stored one
+// is first copied to the first empty manual slot or kept slot (R1-R8). Returns false when it cannot be kept, and then the autosave is left as it was.
+function svKeepEarlier(){
+ try{
+  const cid=typeof careerIdOf==="function"?careerIdOf(G,true):null;
+  const raw=localStorage.getItem("rpsA");if(raw==null)return true;
+  let meta=null;try{meta=JSON.parse(localStorage.getItem("rpmA")||"null")}catch(e){}
+  if(!meta){const t=unpackText(raw);if(t==null)return true;meta=saveMetaFrom(t,null)}
+  if(meta.bad||(cid&&meta.careerId===cid))return true;
+  const label=Object.assign({},meta,{kept:1,keptWhen:dt(),keptFrom:"autosave"});
+  for(const k of ["1","2","3",...(typeof SB_KEPT!=="undefined"?SB_KEPT:[])]){
+   if(localStorage.getItem("rps"+k)!==null||localStorage.getItem("rpm"+k)!==null)continue;
+   localStorage.setItem("rps"+k,raw);try{localStorage.setItem("rpm"+k,JSON.stringify(label))}catch(e){try{localStorage.removeItem("rpm"+k)}catch(_){}}
+   msg="Your earlier career, "+meta.nm+", was kept automatically in "+(/^R/.test(k)?"a kept slot":"slot "+k)+". Find it under Load career.";return true;
+  }
+  return false;
+ }catch(e){return false}
+}
+function sv(k,q){if(typeof SB!=="undefined"&&SB.enabled)return saveBrowserWrite(k,q);if(k==="A"&&!svKeepEarlier()){const reason="Your earlier career could not be kept (storage may be full), so the autosave was not replaced. Use Save & load → Export to keep a file copy, then free some space.";SVFAIL=reason;SVWARN=1;if(!q){msg=reason;render()}return false}try{localStorage.setItem("rps"+k,saveStored());if(k==="A"){SVWARN=0;SVFAIL=""}try{localStorage.setItem("rpm"+k,JSON.stringify(metaOf()))}catch(e){
  // The slot committed, but its previous label now describes another save.
  // Drop only the derived index. slotMeta can read the committed payload.
  try{localStorage.removeItem("rpm"+k)}catch(ignore){}

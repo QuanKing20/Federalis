@@ -1,0 +1,104 @@
+"use strict";
+// Ballot access audit (docs/research/ballot-access-50-states.md): checked figures match the statutes read on 2026-12-28,
+// every checked state is documented, unchecked ones say so, and a normal candidate can still qualify.
+const test = require("node:test"), assert = require("node:assert/strict"), vm = require("node:vm"), fs = require("node:fs"), path = require("node:path");
+function runtime(root) {
+  const noop = () => {}, node = { style: { setProperty: noop }, dataset: {}, classList: { add: noop, remove: noop, toggle: noop, contains: () => false }, setAttribute: noop, removeAttribute: noop, getAttribute: () => null, addEventListener: noop, querySelector: () => null, querySelectorAll: () => [], appendChild: noop, append: noop };
+  const ctx = vm.createContext({ MutationObserver: class { observe() {} disconnect() {} }, console, URL, URLSearchParams, TextEncoder, TextDecoder, structuredClone, performance, location: { search: "", protocol: "http:", href: "http://localhost/" }, document: { documentElement: node, body: node, addEventListener: noop, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], createElement: () => ({ ...node }) }, localStorage: { getItem: () => null, setItem: noop, removeItem: noop }, setTimeout: noop, clearTimeout: noop, requestAnimationFrame: noop, addEventListener: noop, innerWidth: 1600, innerHeight: 1000, navigator: {}, matchMedia: () => ({ matches: false, addListener: noop, addEventListener: noop }) });
+  ctx.window = ctx;
+  for (const m of fs.readFileSync(path.join(root, "index.html"), "utf8").matchAll(/<script src="([^"]+)"/g)) { if (["src/main.js", "src/install.js"].includes(m[1])) continue; vm.runInContext(fs.readFileSync(path.join(root, m[1]), "utf8"), ctx, { filename: m[1] }); }
+  return (s) => vm.runInContext(s, ctx);
+}
+const ROOT = path.join(__dirname, "..", "desktop-preview"), run = runtime(ROOT), O = ["seat", "ss", "ush", "uss", "gov"];
+const get = (st, k) => JSON.parse(run(`JSON.stringify(CAL_BA.${st}&&CAL_BA.${st}.${k}||null)`));
+// [sig, fee in thousands] read from the statutes named in the research note
+const READ = {
+  CO: { seat: [1000, 0], ss: [1000, 0], ush: [1500, 0], uss: [12000, 0], gov: [12000, 0] },
+  HI: { seat: [0, .25], ss: [0, .25], ush: [0, .075], uss: [0, .075], gov: [0, .75] },
+  OH: { seat: [50, 0], ss: [50, 0], ush: [50, 0], uss: [1000, 0], gov: [1000, 0] },
+  MN: { seat: [500, .1], ss: [500, .1], ush: [1000, .3], uss: [2000, .4], gov: [2000, .3] },
+  MI: { seat: [0, .1], ss: [0, .1], ush: [1000, 0], uss: [15000, 0] },
+  MO: { seat: [0, .15], ss: [0, .3], ush: [0, .3], uss: [0, .5], gov: [0, .5] },
+  ME: { seat: [25, 0], ss: [100, 0], ush: [1000, 0], uss: [2000, 0], gov: [2000, 0] },
+  VA: { seat: [125, 0], ss: [250, 0], ush: [1000, 0], uss: [10000, 0], gov: [10000, 0] },
+  MA: { seat: [150, 0], ss: [300, 0], ush: [2000, 0], uss: [10000, 0], gov: [10000, 0] },
+  OR: { seat: [0, .025], ss: [0, .025], ush: [1000, .1], uss: [1000, .15], gov: [1000, .1] },
+  NV: { seat: [0, .1], ss: [0, .1], ush: [0, .3], uss: [0, .5], gov: [0, .3] },
+  IN: { seat: [0, 0], ss: [0, 0], ush: [0, 0], uss: [4500, 0], gov: [4500, 0] },
+  MD: { seat: [0, .05], ss: [0, .05], ush: [0, .1], uss: [0, .29], gov: [0, .29] },
+  MS: { seat: [0, .25], ss: [0, .25] },
+  NY: { seat: [500, 0], ss: [1000, 0], ush: [1250, 0], uss: [15000, 0], gov: [15000, 0] },
+  ND: { ush: [300, 0], uss: [300, 0], gov: [300, 0] },
+  PA: { seat: [300, 0], ss: [500, 0], ush: [1000, 0], uss: [2000, 0], gov: [2000, 0] },
+  RI: { seat: [50, 0], ss: [100, 0], ush: [500, 0], uss: [1000, 0], gov: [1000, 0] },
+  UT: { seat: [1000, 0], ss: [2000, 0], ush: [7000, 0], uss: [28000, 0], gov: [28000, 0] },
+  NJ: { seat: [250, 0], ss: [250, 0], ush: [500, 0], uss: [2500, 0], gov: [2500, 0] },
+  VT: { seat: [50, 0], ss: [100, 0], ush: [500, 0], uss: [500, 0], gov: [500, 0] },
+  WY: { seat: [0, .1], ss: [0, .1], ush: [0, .75], uss: [0, .75], gov: [0, .3] }
+};
+test("figures read from statutes in the 2026-12-28 audit match the table", () => {
+  for (const [st, offs] of Object.entries(READ)) for (const [k, [sig, fee]] of Object.entries(offs)) {
+    const b = get(st, k); assert.ok(b, `${st} ${k} is in the table`);
+    assert.equal(b.sig, sig, `${st} ${k} signatures`); assert.ok(Math.abs(b.fee - fee) < 1e-9, `${st} ${k} fee ${b.fee} vs ${fee}`); assert.equal(b.v, 1, `${st} ${k} is marked checked`);
+  }
+});
+test("every state marked checked is documented with a source, and the note lists the unchecked states", () => {
+  const doc = fs.readFileSync(path.join(__dirname, "..", "docs", "research", "ballot-access-50-states.md"), "utf8"), early = fs.readFileSync(path.join(__dirname, "..", "docs", "research", "state-calendars.md"), "utf8");
+  const checked = JSON.parse(run(`JSON.stringify(Object.keys(CAL_BA).filter(s=>Object.values(CAL_BA[s]).some(o=>o.v)))`));
+  const names = JSON.parse(run(`JSON.stringify(Object.fromEntries(Object.keys(CAL_BA).map(s=>[s,sn(s)])))`));
+  for (const s of checked) assert.ok(doc.includes(names[s]) || early.includes(names[s]), `${names[s]} has a source note`);
+  assert.ok(checked.length >= 24, "at least 24 states carry a checked figure: " + checked.length);
+  const unchecked = doc.slice(doc.indexOf("## Not checked"), doc.indexOf("## Simplifications"));
+  for (const s of ["Alabama", "Arizona", "Wisconsin", "Tennessee"]) assert.ok(unchecked.includes(s), s + " is listed as unchecked");
+});
+test("an unchecked office says it is an estimate; a checked one does not", () => {
+  run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 7, nm: "Bal", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
+  const t = (st, k) => run(`(()=>{G.home="${st}";return balText("${k}")})()`);
+  assert.match(t("AZ", "gov"), /\(estimate\)/);
+  assert.doesNotMatch(t("MO", "uss"), /estimate/);
+  assert.match(t("MO", "uss"), /\$500 filing fee/); assert.match(t("MN", "ush"), /1000 valid petition signatures or a \$300 filing fee/);
+  assert.doesNotMatch(t("AZ", "gov"), /typical figure/);
+});
+test("a first-time candidate can still collect the signatures any state asks for within two quarters", () => {
+  // one slot yields (30 + 18*staff + .5*name recognition) x balScale(sig); four slots a quarter
+  const per = sig => Math.round((30 + 18 + 10) * JSON.parse(run(`balScale(${sig})`)));
+  const worst = [];
+  for (const st of JSON.parse(run("JSON.stringify(Object.keys(CAL_BA))"))) for (const k of O) {
+    const b = JSON.parse(run(`JSON.stringify(balOf("${st}","${k}"))`)); if (!b.sig || b.fee) continue;
+    worst.push([Math.ceil(b.sig / per(b.sig)), st, k]);
+  }
+  worst.sort((a, b) => b[0] - a[0]);
+  assert.ok(worst.length > 10, "there are petition-only offices to check");
+  assert.ok(worst[0][0] <= 8, "the hardest petition-only office takes more than two quarters of slots: " + JSON.stringify(worst[0]));
+});
+test("a citizen's petition drive gets the same scale, so a 1,000-name state house petition is reachable in one cycle", () => {
+  run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "CO", pt: "D", sd: 5, nm: "Cit", start: "citizen", age: 35, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
+  assert.equal(run("grSigNeed()"), 1000);
+  let have = 0;
+  for (let q = 0; q < 12 && run("filingLeft()") !== -1; q++) {
+    const left = run("filingLeft()");
+    if (left != null && left >= 0) for (let i = 0; i < 4; i++) { const mv = JSON.parse(run("JSON.stringify(grFieldMoves())")).filter(m => !m.lock).sort((a, b) => b.n - a.n); if (!mv.length) break; run(`grPetition('${mv[0].id}')`); }
+    have = run("petHave('seat')"); if (have >= 1000) break; run("tick(1)");
+  }
+  assert.ok(have >= 1000, "collected " + have + " of 1000 in Colorado");
+});
+
+test("a state that asks for neither a fee nor a petition lets a first-time candidate file", () => {
+  run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "IN", pt: "D", sd: 7, nm: "Ind", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
+  assert.equal(run('balRoute("seat").ok'), true);
+  assert.equal(run('balRoute("seat").route'), "none");
+  assert.equal(run('legal("seat").ok'), true);
+  assert.match(run('balText("seat")'), /no filing fee or petition/);
+});
+
+test("the research note lists the states that ask for both a fee and signatures, and how the game simplifies them", () => {
+  const doc = fs.readFileSync(path.join(__dirname, "..", "docs", "research", "ballot-access-50-states.md"), "utf8");
+  const sec = doc.slice(doc.indexOf("## Fee, petition, both or a choice"), doc.indexOf("## Not checked"));
+  for (const s of ["Hawaii", "Ohio", "Pennsylvania", "Utah", "Virginia"]) assert.ok(/\*\*Both together\*\*[^\n]*/.exec(sec)[0].includes(s), s + " is listed as both");
+  assert.match(sec, /How the game simplifies "both"/);
+});
+
+test("figures with no opened source stay estimates", () => {
+  for (const [st, k] of [["CA", "gov"], ["GA", "gov"], ["AK", "uss"], ["TX", "seat"], ["TX", "ss"], ["NH", "uss"], ["ID", "ush"], ["DE", "gov"], ["KS", "ush"], ["MT", "ush"]]) assert.equal(get(st, k).v, 0, st + " " + k + " is an estimate");
+  for (const [st, k] of [["FL", "gov"], ["NC", "uss"], ["WV", "ush"]]) assert.equal(get(st, k).v, 1, st + " " + k + " was read from the statute");
+});
