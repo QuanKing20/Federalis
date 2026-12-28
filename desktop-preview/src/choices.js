@@ -170,13 +170,14 @@ function chxMay(f){const up=f.w>0;switch(f.t){case"who":return`${esc(chxNm(f))} 
 
 // ---------- on the page ----------
 const chxLive=()=>typeof document!="undefined"&&!!document.body&&typeof document.body.appendChild=="function"&&typeof structuredClone=="function"&&typeof setTimeout=="function";
-function chxSlot(key,lab){if(CXDRY||!chxLive())return"";const c=CXC.get(key),o=c&&CXSIG===chxSig()?c.out:null;chxSoon();return`<div class="chx-f${o?"":" chx-r"}" data-chx="${esc(key)}" data-lab="${esc(lab||"")}" aria-live="off"${o?' data-done="1"':""}>${o?chxFillH(key,o,lab):`<span class="chx-w">Reading who this touches…</span>`}</div>`}
+const CXH=new Map(); // room kept per answer while nothing has changed
+function chxSlot(key,lab){if(CXDRY||!chxLive())return"";const c=CXC.get(key),o=c&&CXSIG===chxSig()?c.out:null;chxSoon();return`<div class="chx-f${o?"":" chx-r"}" data-chx="${esc(key)}" data-lab="${esc(lab||"")}" aria-live="off"${o?' data-done="1"':""}${o&&CXH.has(key)&&CXH.get(key)[0]===CXSIG?` style="min-height:${CXH.get(key)[1]}px"`:""}>${o?chxFillH(key,o,lab):`<span class="chx-w">Reading who this touches…</span>`}</div>`}
 function chxFillH(key,o,lab){if(!/:~$/.test(key))return chxBodyH(o,lab);if(!o||o.none)return"";const am=o.aim&&o.aim.lv!=null?` ${esc(o.aim.q)}: ${CXAW[o.aim.lv]}.`:"",S=chxOrder(chxCrowd(chxFold(o.sure).filter(f=>f.t!="cap"&&f.t!="set"),2).F).slice(0,2),x=S.map(f=>chxSay(f,0,{brief:1})).filter(Boolean);
  return`<p><b>If you give no answer:</b> ${o.why?esc(o.why):x.length?x.map(z=>z.h.replace(/^<b>(.*?)<\/b>/,"$1")).join(" "):am?"":"nobody holds it against you right away."}${am}</p>`}
 function chxSoon(){if(CXT||!chxLive())return;CXT=setTimeout(chxWork,90)}
 function chxWork(){CXT=0;if(!G||!G.me||MN.on||CXDRY)return;const L=[...document.querySelectorAll("[data-chx]:not([data-done])")].filter(e=>e.offsetParent!==null||e.offsetHeight>0);if(!L.length)return chxAhead();
  const key=L[0].dataset.chx,o=chxStep(key);
- if(o)for(const e of L)if(e.dataset.chx===key){e.dataset.done="1";e.innerHTML=chxFillH(key,o,e.dataset.lab)}
+ if(o)for(const e of L)if(e.dataset.chx===key){if(e.classList.contains("chx-r")&&innerHeight>700){const h=e.offsetHeight;CXH.set(key,[CXSIG,h]);e.style.minHeight=h+"px"}/* the room kept stays, so the rows below never jump up */e.dataset.done="1";e.innerHTML=chxFillH(key,o,e.dataset.lab)}
  CXT=setTimeout(chxWork,o?12:4)}
 // Nothing on the page is waiting: read the other open cards ahead while the player is idle, so they open with their lines in place and no room has to be kept for them.
 let CXIN=0;const chxAheadKeys=()=>{const K=[];if(G.en&&!G.en.seen)return K;for(const it of G.inbox)if(it.st=="open"&&it.k!="sx"&&!it.even&&it.opts.length>1&&officeInboxItem(it))for(const o of it.opts)if(!CXNAV.has(o.id))K.push("i:"+it.id+":"+o.id);
