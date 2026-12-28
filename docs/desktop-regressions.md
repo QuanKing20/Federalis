@@ -324,3 +324,23 @@ This group also retains negotiation and cabinet tests from #703 and #719, the lo
 | [#804](https://github.com/QuanKing20/Republic/pull/804) | Graphics review fixes: press face, banners, cards, charts, brief | `tests/midcareer-1225.test.js` |
 | [#828](https://github.com/QuanKing20/Republic/pull/828) | Grammar read-through 2: veto voice, race names, rivalry counts, campaign copy | `tests/guide-governing.test.js`, `candidate-qa/generated-text.cjs` |
 | [#840](https://github.com/QuanKing20/Republic/pull/840) | Grammar: true minus signs, points wording and health care across preview text | `tests/grammar-helpers.test.js`, `tests/ad-outlook.test.js`, `tests/law-review-accuracy.test.js`, `candidate-qa/ui-grammar.cjs` |
+
+## Save recovery and concurrent windows
+
+With Playwright Core installed, run these checks from the repository root using disposable browser profiles.
+
+```sh
+node --test candidate-qa/autosave-keeps-career.cjs
+node candidate-qa/ch148-two-tab-save-review.cjs desktop-preview
+node candidate-qa/desktop-layout/v4-continue.cjs desktop-preview
+```
+
+The desktop archive builds on #1065 and the save drawer changes in #1079. When you replay a quarter from an older save, the game keeps the newer autosave before replacing it. Two saves in the same quarter can contain different decisions. The desktop checks the actual saved content before reusing a backup. When no space is available, the game keeps the existing autosave and warns you to export your current career.
+
+The browser cases cover concurrent edits and stale confirmations, manual slots, storage failures, archive capacity, exact recovery and the file storage fallback. The bookmark test checks normal and rollback launches, including the current launcher’s normalization of incomplete profile URLs.
+
+| Source | Scenario | Check |
+| --- | --- | --- |
+| [#427](https://github.com/QuanKing20/Republic/pull/427) | OVERNIGHT — Keep desktop saves and renderer active on view-only bookmarks | `tests/overnight-desktop-query.test.js` |
+| [#455](https://github.com/QuanKing20/Republic/pull/455) | OVER­NIGHT desktop v4 — confirm latest saved career across tabs | `candidate-qa/desktop-layout/v4-continue.cjs` |
+| [#619](https://github.com/QuanKing20/Republic/pull/619) | CH148 follow-up: two-tab same-slot save test on packaged desktop #610 | `candidate-qa/ch148-two-tab-save-review.cjs` |

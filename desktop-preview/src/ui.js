@@ -207,7 +207,23 @@ const dKey=()=>PRO+"|"+HLP+"|"+MNU;
 function drawerH(){const nw=dKey()!=LD?" nw":"";if(PRO!=null){const m=who(PRO);if(m)return`<div class="scrim${nw}" onclick="closeDw()"></div><div class="drawer${nw}" role="dialog" aria-modal="true" aria-label="Profile"><button class="x" onclick="closeDw()" aria-label="Close">×</button>${proH(m)}</div>`}
  if(HLP)return`<div class="scrim${nw}" onclick="closeDw()"></div><div class="drawer gdw${nw}" role="dialog" aria-modal="true" aria-label="How to Play"><button class="x" onclick="closeDw()" aria-label="Close">×</button>${helpH()}</div>`;
  if(MNU)return`<div class="scrim${nw}" onclick="closeDw()"></div><div class="drawer${nw}" role="dialog" aria-modal="true" aria-label="Game menu"><button class="x" onclick="closeDw()" aria-label="Close">×</button>${menuH()}</div>`;return""}
-function menuH(){return`<div class="pane-eyebrow">Career archive</div><h2>Save &amp; load</h2><p class="m">Saves live in this browser. Export a file to keep or move your career.</p><p><select id="sl" aria-label="Career save slot"><option>A</option><option>1</option><option>2</option><option>3</option></select> <button id="career-save-submit" onclick="sv($('sl').value)">Save</button> <button class="s" onclick="ld($('sl').value)">Load</button></p><p><button class="s" onclick="exportSave()">Export file</button> <button class="s" onclick="$('imp').click()">Import file</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="importSave(this)"></p><p class="m">Autosave runs every quarter in slot A.</p>`}
+// Hand saves go to slots 1-3 only: slot A is the autosave and is rewritten every quarter, so a save made there is gone next quarter.
+function svSlotPick(){const id=typeof careerIdOf==="function"?careerIdOf(G):null;let own=null,empty=null;for(const k of ["1","2","3"]){const m=slotMeta(k);if(!m){if(!empty)empty=k}else if(id&&m.careerId===id&&!own)own=k}return own||empty||""}
+function svSlotLabel(k){const m=slotMeta(k);return "Slot "+k+" · "+(!m?"empty":m.bad?"unreadable":esc(m.nm||"career")+(m.when?", "+esc(m.when):""))}
+function svDrawer(){const el=$("sv-sl"),k=el&&el.value;if(!["1","2","3"].includes(k)){msg="Choose a slot for this career first.";render();return}
+ const m=slotMeta(k),id=typeof careerIdOf==="function"?careerIdOf(G):null;
+ if(m&&(m.bad||!id||m.careerId!==id)&&(MNCONF!==k||!svConfirmationCurrent())){MNCONF=k;MNSV=k;svConfirmation={owner:id,slot:JSON.stringify(m)};render();return}
+ MNCONF="";MNSV="";sv(k)}
+let MNCONF="",MNSV="",svConfirmation=null;
+// A stale confirmation must never authorize replacing a different saved career.
+function svConfirmationCurrent(){
+ const id=typeof careerIdOf==="function"?careerIdOf(G):null;
+ return svConfirmation&&id===svConfirmation.owner&&JSON.stringify(slotMeta(MNCONF))===svConfirmation.slot;
+}
+function menuH(){if(MNCONF&&!svConfirmationCurrent()){MNCONF="";MNSV=""}const pick=svSlotPick(),c=MNCONF,cm=c?slotMeta(c):null;return`<div class="pane-eyebrow">Career archive</div><h2>Save &amp; load</h2><p class="m">Saves live in this browser. Export a file to keep or move your career.</p>
+ <p><select id="sv-sl" aria-label="Save to slot" onchange="MNSV=this.value;MNCONF='';render()"><option value=""${pick?"":" selected"}>Choose a slot…</option>${["1","2","3"].map(k=>`<option value="${k}"${(MNSV||pick)===k?" selected":""}>${svSlotLabel(k)}</option>`).join("")}</select> <button id="career-save-submit" onclick="svDrawer()">${c?"Replace it":"Save"}</button></p>
+ ${c?`<p class="m" role="alert">Slot ${c} holds ${cm&&!cm.bad?esc(cm.nm||"another career")+(cm.when?" ("+esc(cm.when)+")":""):"a save that could not be read"}. Saving here replaces it. Choose another slot to keep it.</p>`:""}
+ <p><select id="sl" aria-label="Load from slot"><option>A</option><option>1</option><option>2</option><option>3</option></select> <button class="s" onclick="ld($('sl').value)">Load</button></p><p><button class="s" onclick="exportSave()">Export file</button> <button class="s" onclick="$('imp').click()">Import file</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="importSave(this)"></p><p class="m">Autosave runs every quarter in slot A.</p>`}
 let LT=null,LD=null;
 /* Shared shell variants (ST.shell: 0 current, 1 Ledger, 2 Dispatch). Presentation only: reads state, never writes G. */
 const SHELLS=["Current","Ledger (labelled rail, slim bars)","Dispatch (icon rail, command strip)"];
