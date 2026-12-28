@@ -168,7 +168,7 @@ function vLaws(){const h=G.S[G.home],qn=q=>qlab(q),big=n=>n>=1e6?(n/1e6).toFixed
  const base=lawBaselineH(h);if(!L.length)return base+head+empty+reports;return overlay?reports+head+base+docs:head+docs+base+reports;
 }
 // ---- drafting desk
-const TPL=[["Raise sales tax by 0.5 points.","Sales tax"],["Raise the income tax by 1 point on incomes over $200,000.","Income tax"],["Spend $200 million on education.","Spending"],["Pay $500 a year to every veteran.","Targeted program"],["Create a $1,000 child tax credit.","Tax credit"],["Build 20,000 homes over 5 years at $200,000 each.","Housing"],["Raise the minimum wage by $1.","Minimum wage"],["Cap rent increases at 3%.","Rent cap"],["Grant $100 million to schools over 3 years.","Grant"],["This program expires in 5 years.","Sunset"]];
+const TPL=[["Raise sales tax by 0.5 points.","Sales tax"],["Raise the income tax by 1 point on incomes over $200,000.","Income tax"],["Spend $200 million on education.","Fund a service"],["Pay $500 a year to every veteran.","Pay a group"],["Create a $1,000 child tax credit.","Tax credit"],["Build 20,000 homes over 5 years at $200,000 each.","Build homes"],["Raise the minimum wage by $1.","Minimum wage"],["Cap rent increases at 3%.","Limit rents"],["Grant $100 million to schools over 3 years.","Give a grant"],["This program expires in 5 years.","Set an end date"]];
 const PIC={tax:"coin",bracket:"coin",credit:"coin",exempt:"coin",program:"coin",grant:"coin",sp:"coin",mw:"clock",reg:"gavel",rentcap:"gavel",repeal:"gavel",housing:"office"};
 // ---- elections
 // ---- press
