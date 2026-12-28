@@ -45,13 +45,13 @@ test("the count says in plain words which part loses votes, and the number is wh
   const r = J(g, `(()=>{const P=MXP(${JSON.stringify(CUT)}).concat([{t:"tax",k:"inc",d:.5,dl:0,sup:"full"}]),b=mkB("Mx",P,{id:0,p:G.me.p},h0(),900001);b.ver={};const ch=pch(),before=saveText(),L=splitNote(b,ch,P),h=splitNoteH(b,ch,P),same=saveText()===before;
     const y=Q=>new Set(members(ch).filter(m=>!m.P&&V(m,bv(b,Q))>0).map(m=>m.id)),a=y(P),c=y([P[0]]);return{L,h,same,lost:[...c].filter(i=>!a.has(i)).length,net:c.size-a.size,clean:splitNoteH(b,ch,[P[0]]),pair:splitNoteH(b,ch,MXP("Spend $20 million on public schools. Raise the minimum wage by $1."))}})()`);
   const tax = r.L.find(x => /raise income tax/i.test(x.d)); assert.ok(tax, JSON.stringify(r.L)); assert.equal(tax.lost, r.lost); assert.equal(tax.lost - tax.kept, r.net); assert.ok(tax.lost > 5);
-  assert.match(r.h, /pull against each other/); assert.match(r.h, new RegExp("Raise income tax by 0.5 points:</b> " + tax.lost + " members would switch to Yea without it, and " + tax.kept + " member"));
+  assert.ok(r.net > 0); assert.match(r.h, /<b>One part of this bill is costing it votes: raise income tax by 0.5 points\.<\/b>/); assert.match(r.h, new RegExp("Raise income tax by 0.5 points:</b> " + tax.lost + " members would switch to Yea without it, and " + tax.kept + " member"));
   assert.equal(r.same, true, "reading it changes nothing"); assert.equal(r.clean, ""); assert.equal(r.pair, "", "nothing to explain when the parts agree");
 });
 test("the drafting desk shows the explanation before the bill is filed", () => {
   const g = start("PA", "D", 3);
-  g.run(`TTL="";TXT=${JSON.stringify(CUT + " " + RISE)};DR=null;an()`); assert.match(g.run("rDside()"), /pull against each other/);
-  g.run(`TXT=${JSON.stringify(CUT)};DR=null;an()`); assert.doesNotMatch(g.run("rDside()"), /pull against each other/);
+  g.run(`TTL="";TXT=${JSON.stringify(CUT + " " + RISE)};DR=null;an()`); assert.match(g.run("rDside()"), /splitnote/);
+  g.run(`TXT=${JSON.stringify(CUT)};DR=null;an()`); assert.doesNotMatch(g.run("rDside()"), /splitnote/);
 });
 
 // Brookings, Vital Statistics on Congress, Table 8-4 (party unity, 1993 to 2022, by party and chamber), opened 2026-12-28: 81 to 99 percent.
@@ -60,4 +60,14 @@ test("party unity on votes that split the parties stays inside the real range", 
     if((c.D[1]>c.D[0])!==(c.R[1]>c.R[0]))for(const p of ["D","R"]){MXU[0]+=Math.max(...c[p]);MXU[1]+=c[p][0]+c[p][1]}}return r}`);
   for (let q = 0; q < 10; q++) g.run("tick();G.en&&(G.en.seen=1);G.mm=[]");
   const [w, n] = J(g, "MXU"); assert.ok(n > 2000, "votes seen: " + n); assert.ok(w / n >= .81 && w / n <= .99, (100 * w / n).toFixed(1));
+});
+
+test("the heading over the count matches the numbers under it, in every kind of trade", () => {
+  const seen = {}, T = ["Cut the sales tax by 0.1 points. Spend $20 million on public schools.", "Raise the minimum wage by $1. Cut the sales tax by 0.5 points.", "Cut the sales tax by 1 point. Raise the minimum wage by $3.", "Cut the sales tax by 0.5 points. Raise the property tax by 0.2 points.", CUT + " " + RISE, "Cut the corporate tax by 0.5 points. Raise the sales tax by 0.5 points."];
+  for (const [st, pt, sd] of [["OH", "D", 3], ["OH", "D", 12], ["PA", "D", 3], ["CA", "D", 3], ["FL", "D", 8]]) { const g = start(st, pt, sd);
+    for (const r of J(g, `${JSON.stringify(T)}.map(t=>{let P;try{P=MXP(t)}catch(e){return null}const b=mkB("Mx",P,{id:0,p:G.me.p},h0(),900001);b.ver={};const n=Q=>members(pch()).filter(m=>!m.P&&V(m,bv(b,Q))>0).length,all=n(P);return{t,h:splitNoteH(b,pch(),P),net:P.map((_,i)=>n(P.filter((q,j)=>j!=i))-all)}}).filter(x=>x&&x.h)`)) {
+      const up = r.net.filter(x => x > 0).length, k = up === 1 ? "one" : up ? "both" : r.net.every(x => x < 0) ? "holds" : "even"; seen[k] = (seen[k] || 0) + 1;
+      assert.match(r.h, { one: /<b>One part of this bill is costing it votes: /, both: /and each costs it votes\.<\/b>/, holds: /<b>This trade is holding the bill together/, even: /would not gain votes\.<\/b>/ }[k], st + " " + r.t + " " + r.net);
+      if (k === "holds" || k === "even") assert.doesNotMatch(r.h, /cost(s|ing)? it votes|costs votes|Taking it out gains/); } }
+  assert.ok(seen.holds && seen.one, "a winning trade and a losing part were both seen: " + JSON.stringify(seen));
 });

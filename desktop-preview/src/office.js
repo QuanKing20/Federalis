@@ -935,12 +935,14 @@ const whipN=(b,ch)=>{const M=members(ch),P=b.ver[ch]||b.p,bb=bv(b,P);let y=0,n=0
 // Why a count fell: for a bill whose provisions pull against each other, which part loses members who would otherwise be there. Each count is the bill voted again
 // without that part, so the words on the screen are what taking it out would do today. Pure; null when nothing in the bill is opposed or no member turns on it.
 function splitNote(b,ch,P){P=P||b.ver[ch]||b.p;const bb=bv(b,P),x=bx(bb);if(P.length<2||!(x.mix||x.cf))return null;
- const M=members(ch).filter(m=>!m.P).map(m=>{const o=[],v=V(m,bb,o);return{m,y:v>0,s:o.some(t=>t[0]=="split")}}),L=[];
+ let any=0;const M=members(ch).filter(m=>!m.P).map(m=>{const o=[],v=V(m,bb,o);return{m,y:v>0,s:o.some(t=>t[0]=="split")}}),L=[];
  P.forEach((q,i)=>{const r=bv(b,P.filter((_,j)=>j!=i));let lost=0,kept=0,s=0;for(const z of M){const y=V(z.m,r)>0;if(y&&!z.y){lost++;if(z.s)s++}else if(!y&&z.y)kept++}
-  if(s)L.push({d:D(q,h0()).replace(/^./,c=>c.toUpperCase()).replace(/[.]+$/,""),lost,kept})});
- return L.length?L.sort((a,c)=>(c.lost-c.kept)-(a.lost-a.kept)).slice(0,3):null}
-function splitNoteH(b,ch,P){const L=splitNote(b,ch,P);if(!L)return"";const n=k=>`${k} member${k==1?"":"s"}`;
- return`<div class="n splitnote"><b>Parts of this bill pull against each other, and that costs votes.</b><ul>${L.map(x=>`<li><b>${esc(x.d)}:</b> ${n(x.lost)} would switch to Yea without it, ${x.kept?`and ${n(x.kept)} would switch to Nay`:"and nobody would leave"}. ${x.lost>x.kept?`Taking it out gains ${x.lost-x.kept} vote${x.lost-x.kept==1?"":"s"}.`:x.lost<x.kept?`Taking it out loses ${x.kept-x.lost} vote${x.kept-x.lost==1?"":"s"}.`:"Taking it out changes nothing overall."}</li>`).join("")}</ul></div>`}
+  any+=s;L.push({d:D(q,h0()).replace(/^./,c=>c.toUpperCase()).replace(/[.]+$/,""),lost,kept})});
+ return any?L.sort((a,c)=>(c.lost-c.kept)-(a.lost-a.kept)):null}
+function splitNoteH(b,ch,P){const L=splitNote(b,ch,P);if(!L)return"";const n=k=>`${k} member${k==1?"":"s"}`,net=x=>x.lost-x.kept,cost=L.filter(x=>net(x)>0);
+ // the heading follows the numbers under it: a trade that is winning is not described as losing
+ const head=cost.length==1?`One part of this bill is costing it votes: ${esc(cost[0].d.replace(/^./,c=>c.toLowerCase()))}.`:cost.length?`Parts of this bill pull against each other, and ${cost.length==L.length?"each":cost.length+" of them"} cost${cost.length==L.length?"s":""} it votes.`:L.every(x=>net(x)<0)?"This trade is holding the bill together: taking out any part would lose votes.":"The parts of this bill pull against each other, but taking one out would not gain votes.";
+ return`<div class="n splitnote"><b>${head}</b><ul>${L.slice(0,3).map(x=>`<li><b>${esc(x.d)}:</b> ${n(x.lost)} would switch to Yea without it, ${x.kept?`and ${n(x.kept)} would switch to Nay`:"and nobody would leave"}. ${x.lost>x.kept?`Taking it out gains ${x.lost-x.kept} vote${x.lost-x.kept==1?"":"s"}.`:x.lost<x.kept?`Taking it out loses ${x.kept-x.lost} vote${x.kept-x.lost==1?"":"s"}.`:"Taking it out changes nothing overall."}</li>`).join("")}</ul></div>`}
 // ---- player actions on a bill campaign
 const myBill=id=>G.bills.find(x=>x.id==id&&x.sp.id==0);
 // An executive warns the legislature that a bill will be vetoed. Members of the executive's party weigh the threat; the sponsor remembers it. Signing the bill
