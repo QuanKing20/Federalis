@@ -142,6 +142,7 @@
    const id=JSON.stringify([x.h,x.b]);if(seen.has(id))return false;
    seen.add(id);
    if(caState.filter==="all")return true;
+   if(!pdRan(x,pub))return false;
    const text=x.h+" "+x.b;
    if(caState.filter==="national")return caFed.test(text);
    return text.toLowerCase().includes(loc)||text.split(/[^A-Za-z]+/).includes(G.home);
@@ -277,7 +278,7 @@
   const count=items.length;
   return `<section class="ca-index ${mode==="D"?"ca-index-folio":""}">
    <div class="ca-index-head"><h3>${mode==="D"?"The order paper":"In this edition"}</h3><span>${count} ${count===1?"story":"stories"}</span></div>
-   ${caState.filter==="home"||caState.filter==="national"?'<p class="ca-note">Matched by mentions in the headline or report. Coverage can overlap.</p>':""}
+   ${caState.filter==="home"||caState.filter==="national"?'<p class="ca-note">Stories this paper has run that mention the subject.</p>':""}
    ${items.slice(0,caState.limit).map((x,i)=>`<button type="button" class="ca-story" data-ca="story" data-v="${i}" aria-pressed="${i===caState.index}"><span class="ca-story-no">${String(i+1).padStart(2,"0")}</span><span><span class="ca-kicker">${caByline(x)}</span><strong>${safe(framed(x,caPub()).h)}</strong></span></button>`).join("")}
    ${count>caState.limit?`<button type="button" class="ca-more" data-ca="more">Show more ↓</button>`:""}
   </section>`;
@@ -294,9 +295,8 @@
   if(!x){
    return `${scope}<div class="ca-panel ca-empty"><h3>${G.news.length?"No matching reports":"No news yet"}</h3><p>${G.news.length?"This selection has no matching reports in the current news archive.":"Advance the simulation to follow new developments."}</p>${G.news.length?'<button type="button" data-ca="filter" data-v="all">Browse all stories →</button>':""}</div>${caNotebookH()}`;
   }
-  const line=framed(x,pub),person=actorOf(x);
-  const face=person&&pressPhoto(person)?`<figure class="ca-lead-face">${portrait(person,208,"priority")}<figcaption>${safe(person.nm)} · ${safe(person.p)}</figcaption></figure>`:"";
-  const lead=`<article class="ca-lead"><div class="ca-lead-copy"><div class="ca-kicker">${caByline(x)}</div><h3 tabindex="-1" id="ca-headline">${safe(line.h)}</h3><p>${safe(x.b)}${safe(line.d)}</p></div>${isGallery?face:""}</article>`;
+  const line=framed(x,pub);
+  const lead=`<article class="ca-lead"><div class="ca-lead-copy"><div class="ca-kicker">${caByline(x)}</div><h3 tabindex="-1" id="ca-headline">${safe(line.h)}</h3>${isGallery?pdPicture(x,pub):""}<p>${safe(line.b)}</p></div></article>`;
   const comment=`<aside class="ca-opinion"><b>${isGallery?"From the editors":"Analysis"} · ${safe(OUT[pub].n)}</b><p>${safe(opinion(pub,x).replace(/^On today’s lead: /,""))}</p></aside>`;
   const pollBrief=`<section class="ca-poll-brief ${isGallery?"ca-panel":""}"><div class="ca-row"><h3>Poll Watch</h3>${jump}</div><p>${safe(G.me.nm)} · ${pwJob()?"Job approval "+fmt(appr()):"Name recognition "+fmt(pwTrue().nid)+" · No office held"}</p>${isGallery?caChartH(d,pwJob()?"job":"nid",true):caBallotH(d)}</section>`;
   if(isGallery){

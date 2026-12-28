@@ -3,6 +3,14 @@
 // anything not understood goes to `bad` with a reason; modeling gaps go to `warn`/p.note.
 // Mechanism-specific parsers live in policy.js (PARSERS); this file handles text, numbers, dates and validation.
 const LIM={tax:STATE_TAX_POLICY_RANGE,taxStep:10,mw:MW_POLICY_RANGE,mwStep:15,regStep:5,spMult:3,maxProv:12,progPC:1200,maxQ:40,maxLen:2000},LIMF={inc:[5,45],sal:[0,10],corp:[5,40],prop:[0,5]},LIMT=(s,k)=>s.$fed?LIMF[k]:LIM.tax[k];
+// States whose constitution bars a tax on personal income. Only states whose text was read are listed (docs/research/income-tax-bans.md, 2026-12-28); a state that merely has no income tax can still pass one.
+const NOINC={FL:["Article VII, Section 5(a)","a state tax on the income of residents"],NV:["Article 10, Section 1(9)","an income tax on wages or personal income"],
+ TX:["Article VIII, Section 24-a","a tax on the net incomes of individuals"],TN:["Article II, Section 28","a tax on payroll or earned personal income"]};
+const incBarred=s=>!!s&&!s.$fed&&!!NOINC[s.id];
+// the reason a provision cannot be enacted under the state's constitution, or null
+const banWhy=(s,p)=>incBarred(s)&&(p.t=="tax"||p.t=="bracket")&&(p.k||"inc")=="inc"&&p.d>0?`the ${sn(s.id)} Constitution bars ${NOINC[s.id][1]} (${NOINC[s.id][0]}), and an ordinary law cannot override it`:null;
+// the same act as a legislature there could write it: the money comes from the sales tax instead
+const lawfulTax=(s,P)=>P.map(p=>banWhy(s,p)?{...p,t:"tax",k:"sal"}:p);
 const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100,"twenty-five":25,"seventy-five":75};
 const NEG=/\b(do not|does not|did not|don't|doesn't|shall not|must not|should not|cannot|can't|never|no longer|not|without|except|unless|prohibit\w*|forbid\w*|forbidden|outlaw\w*|disallow\w*|halt|prevent\w*|moratorium|ban|bans|banned|stop)\b|\bno (?:new|more|further)\b/;
 const MONTHS="january february march april may june july august september october november december".split(" ");
@@ -86,7 +94,8 @@ function vld(p,x,s,n){ // validate one provision against the running bill state 
  if(n>=LIM.maxProv)return`a bill may contain at most ${LIM.maxProv} provisions`;
  if(p.until!=null&&p.until<=(p.dl||0))return"the expiration date is not after the effective date";
  if(p.len!=null&&(p.len<1||p.len>LIM.maxQ*2))return"duration must be between 1 quarter and 20 years";
- if(p.t=="tax"){const[lo,hi]=LIMT(s,p.k),nv=x.tx[p.k]+p.d;if(Math.abs(nv-s.tx[p.k])>LIM.taxStep+1e-9)return`a single bill may not change a tax by more than ${LIM.taxStep} points`;if(nv<lo-1e-9||nv>hi+1e-9)return`${TX[p.k]} tax would be ${f1(nv)}%, outside the allowed ${lo}–${hi}% range`;x.tx[p.k]=nv;return null}
+ {const why=banWhy(s,p);if(why)return why}
+ if(p.t=="tax"){if(s.$fed&&p.k=="prop")return"the federal government levies no property tax; property taxes are set by states and local governments";const[lo,hi]=LIMT(s,p.k),nv=x.tx[p.k]+p.d;if(Math.abs(nv-s.tx[p.k])>LIM.taxStep+1e-9)return`a single bill may not change a tax by more than ${LIM.taxStep} points`;if(nv<lo-1e-9||nv>hi+1e-9)return`${TX[p.k]} tax would be ${f1(nv)}%, outside the allowed ${lo}–${hi}% range`;x.tx[p.k]=nv;return null}
  if(p.t=="mw"){const nv=x.mw+p.d;if(Math.abs(nv-s.mw)>LIM.mwStep+1e-9)return`a single bill may not change the minimum wage by more than $${LIM.mwStep}`;if(nv<LIM.mw[0]-1e-9||nv>LIM.mw[1]+1e-9)return`minimum wage would be $${f2(nv)}, outside the allowed $${LIM.mw[0]}–$${LIM.mw[1]} range`;x.mw=nv;return null}
  if(p.t=="reg"){const nv=x.reg+p.d;if(Math.abs(nv-s.reg)>LIM.regStep+1e-9)return`regulation can change by at most ${LIM.regStep} points per bill`;if(nv<-1e-9||nv>10+1e-9)return"regulation would leave the 0–10 scale";x.reg=nv;return null}
  if(p.t=="sp"){const nv=x.sp[p.k]+p.d;if(nv<-1e-9)return`cannot cut ${CATS[p.k]} by more than its current funding ($${Math.round(x.sp[p.k])} per person)`;if(nv>LIM.spMult*s.b[p.k])return`${CATS[p.k]} spending may not exceed ${LIM.spMult}× its original level ($${Math.round(LIM.spMult*s.b[p.k])} per person)`;x.sp[p.k]=nv;return null}

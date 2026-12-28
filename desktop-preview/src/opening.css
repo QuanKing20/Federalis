@@ -235,3 +235,4 @@
 @media (min-width: 1050px){
  .op #stp .pfidentity:not(:has(>#pf-identity-preview)){display:block;margin:clamp(16px,2.5vh,30px) 0}
 }
+.op .op-unopened{margin:0 0 16px;padding:12px 14px;border-left:3px solid #e0a458;background:rgba(10,15,24,.86);color:#f4ead6;font:normal .95rem/1.5 var(--sans)}

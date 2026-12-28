@@ -7,8 +7,8 @@ test("zero terms are not printed in the unemployment explanation", () => {
   g.run(`newGame({st:"OH",pt:"D",sd:21,nm:"QA",start:"office",age:40});G.intro=0;MN.on=0;tick();`);
   const calm = g.run(`(()=>{const s=G.S[G.home];s.inv=1;s.sh=0;stepS(s);return s.why.u})()`);
   assert.doesNotMatch(calm, /-?\+?0\.0 from/);
-  assert.doesNotMatch(calm, /weak investment|disasters/);
-  assert.match(calm, /^Target [\d.]+% = structural /);
+  assert.doesNotMatch(calm, /[Ww]eak business investment|disasters/);
+  assert.match(calm, /Unemployment should (stay near|rise toward|fall toward) \d+%\./);
   const hit = g.run(`(()=>{const s=G.S[G.home];s.inv=.8;s.sh=1.5;stepS(s);return s.why.u})()`);
-  assert.match(hit, /from weak investment/);
+  assert.match(hit, /Weak business investment is costing jobs/);
 });

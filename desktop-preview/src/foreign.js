@@ -11,7 +11,7 @@ const FRK={
 // all chance here comes from hashes of a per-game seed and the quarter, so it never consumes (or disturbs) any random stream
 function frInit(){return G.fr||(G.fr={tn:38,rd:50,al:60,n:0,last:-9,sd:Math.abs(Math.floor(R))%100003})}
 const frH=(f,a,b)=>hn(f.sd+a,b);
-const frLine=()=>{const f=G.fr||{tn:38,rd:50,al:60};return`Readiness ${Math.round(f.rd)}/100 · allied confidence ${Math.round(f.al)}/100 · world tension ${Math.round(f.tn)}/100.`};
+const frLine=()=>{const f=G.fr||{tn:38,rd:50,al:60};const w=(v,a,b,c)=>v>=62?a:v>=42?b:c;return`The armed forces are ${w(f.rd,"well prepared","reasonably prepared","poorly prepared")}, allies ${w(f.al,"trust us","have some doubts","are losing faith in us")}, and the world is ${w(f.tn,"tense","uneasy","calm")}.`};
 function frTick(){const f=frInit(),F=G.F,n=G.n;if(!F)return;
  const tgt=cl(50+55*((F.dfx||1)-1),10,95);f.rd=cl(f.rd+.08*(tgt-f.rd),5,100);
  f.al=cl(f.al+.05*(58-f.al)-.04*Math.max(0,(n.tf||0)-4),0,100);

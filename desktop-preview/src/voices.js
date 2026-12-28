@@ -137,8 +137,10 @@ const vxBroken=m=>(G.dl||[]).filter(d=>d.by=="me"&&d.st=="broken"&&d.end!=null&&
 function vxObj(m,key,left){const T=chType(m);if(key=="ideo")return vxPool(m,left?"L":"R").map(t=>chCz(m,t));const O=VXOBJ[key];if(!O)return null;if(key!="word")return O[T];
  const d=vxBroken(m);if(!d)return["Your record on keeping commitments worries me."];const w=chWhy(d.t).replace(/ \([^)]*\)$/,"");return O[T].map(t=>t.replace("%d",()=>w))}
 // A story is told once. It may be told again after four years; until then they say something else, or nothing.
-const vxTold=(m,k)=>(m.tl||[]).some(x=>x[0]===k&&G.n.q-x[1]<16),vxTell=(m,k)=>{m.tl=[...(m.tl||[]).filter(x=>x[0]!==k),[k,G.n.q]].slice(-14)};
-const vxDull=t=>/^(thanked you|you thanked|gave you a commitment|served with you|joined you|voted for your|you made time for them)\b/.test(t);
+const vxTold=(m,k)=>(m.tl||[]).some(x=>x[0]===k&&G.n.q-x[1]<16),vxTell=(m,k)=>{m.tl=[...(m.tl||[]).filter(x=>x[0]!==k),[k,G.n.q]].slice(-24)};
+const vxDull=t=>/^(thanked you|you thanked|gave you a commitment|served with you|joined you|voted for your|you made time for them|you called to stay in touch|met with you for advice)\b/.test(t);
+// The memory that weighs most in how this person sees the player: not the newest, and not a courtesy unless there is nothing else. When they lean one way, a story that explains it comes first. (pure)
+function vxWeigh(m){const L=(m&&m.mem||[]).filter(e=>e&&e.t),k=e=>(vxDull(e.t)?0:4)+(Math.abs(m.rel||0)>=5&&wt(e)*m.rel>0?2:0)+Math.min(1,Math.abs(wt(e))/60);let b=null;for(const e of L)if(!b||k(e)>=k(b))b=e;return b}
 // the last request between you, for the next time they ask. Each answer is brought up once.
 function vxAgain(m){const L=(m.mem||[]).filter(e=>e.t&&G.n.q-e.q<=48&&/^you (declined (their request|to campaign)|broke your word|kept your word|endorsed their campaign|campaigned at their side)/.test(e.t)),e=L[L.length-1];if(!e||m.ak===e.q)return"";m.ak=e.q;
  const k=/^you declined/.test(e.t)?"no":/^you broke/.test(e.t)?"broke":"yes",T=chType(m);return vxTurn(m,"g:"+k,[VXAGAIN[k][T],...VXAGAIN2[k][T]],0)}
@@ -168,6 +170,43 @@ const VXSAME={keeper:[["You asked me about this one the last time. My answer was
  climber:[["Didn’t we do this one already? I remember, because I left early.","You asked me about this last time. The numbers haven’t moved, so neither have I."],["You touched it up since we talked. It photographs better. It’s still not for me."]],
  crusader:[["You asked me this last time, and I went home and thought about it. I ended up in the same place.","I’ve already told them I’m against this. You’re asking me to call them back."],["You changed it. I read the new one twice, looking for them. I’m still looking."]],
  homebody:[["Oh, this one again. I did ask around at home, like I said I might. They still don’t care for it.","We talked about this one. I felt bad about it then, too."],["I heard you fixed it up some. That was good of you. I’m still not sold."]]};
+// The third time and after, about a bill that has not changed: they know the player has been here before, and the reason is the same reason in other words.
+// back is for someone who is leaning yes; %n is how many times this makes ("three").
+const VXSTILL={
+ keeper:{no:["This makes %n times that you have asked me. I will tell you what I told you then.","You are patient. I respect that, and it does not change my reason.","I have looked at it again since we spoke, because you asked me to."],back:["You are back about this one. I said I was close, and I still am.","I remember where we left this."]},
+ dealer:{no:["That’s %n times now. I ought to charge rent.","You keep coming back to the same counter.","I like that you don’t quit. I’d like it more if something had changed."],back:["Back again. Good, we weren’t far apart.","Where were we? Close, as I remember."]},
+ fighter:{no:["%N times. You’re stubborn. I like that, and it’s still no.","You again, with this again.","Go on, swing. You know what I’m going to say."],back:["Back for more? We were nearly there.","I remember. One more push."]},
+ loyalist:{no:["That’s %n times we’ve talked about this. People have started to ask what about.","I said I’d raise it again, and I did.","I know you want a different answer. I’d like to have one for you."],back:["We left this in a good place, I thought.","I told my side you’d be back about this."]},
+ climber:{no:["%N meetings about one bill. Somebody will write about that.","I had my staff check whether anything was new. Nothing was.","You’re persistent. It’s a good quality on camera."],back:["Ah, this one. I’d almost talked myself into it.","I was wondering when you’d follow up."]},
+ crusader:{no:["You’ve asked me %n times now. I wish they’d been asked once.","I keep hoping you’ll walk in with a different bill.","You believed in it last time, too. I never doubted that."],back:["I’ve been thinking about this one since you left.","I nearly called you about this."]},
+ homebody:{no:["That’s %n times you’ve come all this way about it. I do feel bad.","Oh, dear. This one again.","You’re good company. I wish it were about something else."],back:["I’ve been chewing on this one.","I told them at home you’d be back about it."]}};
+// the reason itself, by what stands in the way; %c is what their district asks for
+const VXREASON={
+ fiscal:["It still isn’t paid for.","Nobody has shown me where the money comes from yet.","The money was the trouble last time, and it’s the trouble now.","Somebody still has to pay for it, and it doesn’t say who."],
+ sponsor:["I still don’t see it holding together.","I’m still not sure it gets to the end in one piece.","What worried me then was how it’s being run, and that hasn’t changed.","I look at it and still can’t tell who is steering."],
+ L:["It still goes further than I can.","It was too much for me then, and it’s too much now.","There’s more in it than I can vote for.","Cut it down and I’d look again. As it is, it’s too much."],
+ R:["It still does too little.","It was too small for me then, and it hasn’t grown.","I wanted more than this, and I still do.","It stops well short of what I’d vote for."],
+ issue:["There’s still nothing in it about %c.","I looked for %c again, and it isn’t there.","People at home ask me about %c, and this doesn’t give me an answer.","It does a good many things, and %c isn’t one of them."],
+ people:["It’s the same people telling me no.","I’d be crossing the same people I’d have been crossing last time.","The ones who are against it haven’t moved, and I need them.","I can’t do this to the people I stand with."],
+ split:["It still asks me to vote for this: %x.","Part of it I want. This is the part I don’t: %x.","The good half still comes tied to this: %x.","Take one thing out and I could look again. It’s this: %x."],
+ word:["The bill isn’t the trouble. I told you what the trouble is.","It comes down to whether I can count on it, and I don’t know that I can.","I’d still be taking your word for the rest of it, and that’s the hard part.","It’s about promises, not about the bill."],
+ other:["Nothing I told you last time has changed.","My reason is the one I gave you.","What stopped me then still stops me.","I haven’t found a way around it."]};
+// a group at home is against it: "The Chamber of Commerce opposes a tax increase" and then this
+const VXGROUP={keeper:", and I told them that I would hear them first.",dealer:", and I’ve got a tab open with them.",fighter:". I don’t scare easily, but those are my people.",loyalist:", and I can’t cross them.",climber:", and they print their scorecard in October.",crusader:", and they’ve stood with me when nobody else did.",homebody:", and I see them at the diner every week."};
+// a person who keeps their word does not shorten it
+const vxFull=t=>t.replace(/isn’t/g,"is not").replace(/doesn’t/g,"does not").replace(/hasn’t/g,"has not").replace(/haven’t/g,"have not").replace(/don’t/g,"do not").replace(/It’s/g,"It is").replace(/it’s/g,"it is").replace(/I’m/g,"I am").replace(/I’d/g,"I would").replace(/There’s/g,"There is").replace(/that’s/g,"that is").replace(/can’t/g,"cannot");
+const vxAsks=(m,b)=>m.vxb&&m.vxb[0]===b.id?m.vxb[3]||0:0;
+function vxStill(m,b,o,left,n,lean){const T=chType(m),k=o.key=="fiscal"||o.key=="sponsor"||o.key=="word"||o.key=="issue"||o.key=="split"?o.key:/^(faction|group|caucus)/.test(o.key)?"people":["ideo","beliefs"].includes(o.key)?left?"L":"R":"other",num=CHNUM[n+1]||String(n+1),cap=num.replace(/^./,c=>c.toUpperCase()),
+  z=Math.floor(hn((m.id||0)*1.7+3,b.id+.5)*30),same=VXSAME[T][0],no=VXSTILL[T].no,R3=VXREASON[k],s=z%2,
+  // the first repeat uses the lines for "you asked me last time"; later ones go through all five in turn, against four wordings of the reason, so a pair does not come round for years
+  w=(lean?VXSTILL[T].back[(z+n)%2]:n<2?same[s]:[no[z%3],no[(z+1)%3],no[(z+2)%3],same[1-s],same[s]][(n-2)%5]).replace("%n",num).replace("%N",cap),S=m.vxu=m.vxu||{},c=S["n:"+k]=[((S["n:"+k]||[])[0]??z)+1]/* counted for the person, not the bill */,r=R3[c[0]%R3.length].replace("%c",CATS[m.cat]||"what matters at home").replace("%x",()=>k=="split"&&typeof splitWorst=="function"?D(splitWorst(m,b.ver&&b.ver[b.ch]||b.p),h0()).replace(/[.]+$/,""):"");
+ return`${w} ${T=="keeper"?vxFull(r):r}`}
+// ---- a broken promise comes back when it matters: when the player asks this person for their word, or offers them the player's own. Each kind of moment uses it once.
+const VXBROKE={
+ ask:{keeper:"Before I answer. You told people that you would %d, and you did not. I would like you to know that I weighed it.",dealer:"You want it in writing? Fine. I’d have liked it in writing when you said you’d %d.",fighter:"You want my word. I’m thinking about yours, and how you were going to %d.",loyalist:"I’ll have to tell my side I gave you my word. They’ll bring up how you were going to %d.",climber:"If I say yes, somebody will ask me whether you’re the one who was going to %d. You are.",crusader:"There are people who still believe you’re going to %d. I had to tell them.",homebody:"I want to. It’s only that you said you’d %d, and folks remember."},
+ give:{keeper:"You are offering me a promise. The last one I know of was to %d. I will hold you to this one.",dealer:"I’ll take it. But I’ve seen your paper before. You were going to %d.",fighter:"A promise. Like the one to %d? This time I’m watching.",loyalist:"I’ll tell my side you promised. I hope it goes better than when you said you’d %d.",climber:"Let’s not make this one like the time you were going to %d. I’d be in the picture.",crusader:"You said you’d %d, too. Please don’t make me tell them that again.",homebody:"All right. But you did say you’d %d, and I’d hate to have that between us."}};
+function vxMoment(m,kind){const d=vxBroken(m);if(!d||kind=="give"&&d.end===G.n.q)return"";const k="b"+kind+d.id;if((m.tl||[]).some(x=>x[0]===k))return"";
+ const heard=d.mid==m.id||(m.mem||[]).some(e=>e.k=="breach"||/broke your word/.test(e.t||""));if(!heard)return"";vxTell(m,k);return VXBROKE[kind][chType(m)].replace("%d",()=>chWhy(d.t).replace(/ \([^)]*\)$/,""))}
 // "You do not always follow through", when several promises have been broken
 const VXCRED={keeper:["I like the bill. I do not like what I hear about your promises. Keep a few, and then ask me again."],dealer:["I’d deal, but your credit’s no good right now."],fighter:["I’m with you on this one. I’m not with you on trust. Go and do what you said you’d do, and then come get me.","You want my vote on your word? Which word? You’ve broken a few."],
  loyalist:["I like where this is going. My side doesn’t like where your last few promises went. Show us first.","I can’t take your word back to the caucus until it’s worth more there."],climber:["I like it. But if you drop this one like you dropped the others, I’m the one left on the stage. Show me first.","People have been keeping a list of the things you said you’d do. I’d like to see it get shorter."],
@@ -182,3 +221,127 @@ const VXCON={broken:["You wrote back last time and said you would act on this. T
 // Changes only the resident's own note of what they have brought up; called when a letter is posted.
 function vxConPast(c){const d=(G.dl||[]).filter(x=>x.cid===c.id&&x.by=="me"&&["open","kept","broken"].includes(x.st)&&G.n.q>x.q).slice(-1)[0],pick=k=>VXCON[k][(c.id+(c.lc||0))%VXCON[k].length]+" ";
  if(d){const k=d.id+d.st;if(c.pm!==k){c.pm=k;return pick(d.st)}}if(c.ck){delete c.ck;return pick("solved")}return""}
+// ---- visits, calls and talks with a mentor: the person says one thing, taken from what the game has on record about them. %b is their own bill, %s where it is, %c the cause they came for, %m the committee they want.
+const VXVISIT={
+ keeper:{bill:["My own bill, %b, is still %s. I told people I would see it through, and I will.","I have %b %s. It is taking longer than I said it would, and I do not like that."],
+  cause:["I ran on %c. I reread what I said about it now and then, to be sure that I still mean it.","People ask me about %c, and I tell them what I have done, not what I hope.","If I leave here having done one thing, I would like it to be %c."],
+  higher:["I am thinking about a larger office. If I run, you will hear it from me, not from a newspaper.","I have been asked whether I will run for something else. I said I would answer when I had an answer."],
+  chair:["I would like to chair the %m Committee someday. I would rather say so than have you guess.","I want the %m Committee. I have not asked anyone for it, because I do not want to owe anyone for it."],
+  policy:["I promised reform on %c, and I put a year on it. I look at that calendar every morning.","I would trade every title in this building for one good law on %c. I do not trade, but you see what I mean."],
+  safe:["I am not looking for another job. I would like to do this one properly.","I promised to bring something home each year. I keep the list in my desk."]},
+ dealer:{bill:["I’ve got %b %s, and I’m still shopping for votes. Keep your ears open.","If you hear anybody say a kind word about %b, get their name for me. It’s %s."],
+  cause:["Everything’s negotiable with me. Well, %c is a little less negotiable.","You want to know what I collect? Votes on %c.","I’ve given away a lot of things to get a little for %c. Good trades, most of them."],
+  higher:["I’m looking at a bigger store, if you know what I mean. Nothing signed yet.","Someday I’ll need a few friends in a bigger race. I’m opening accounts early."],
+  chair:["Between us? I want the %m gavel. That’s where the good trades get made.","Whoever hands me the %m Committee will never pay full price again."],
+  policy:["Most of what I own is for sale. My %c bill isn’t.","I’d swap you ten favors for one real vote on %c."],
+  safe:["I bring something home every session. That’s the whole business.","No big plans. Keep the doors open, keep the customers happy."]},
+ fighter:{bill:["They’ve got %b stuck %s, and I’m about done being polite about it.","Ask me about %b. No, don’t. It’s %s, and I’ll start yelling."],
+  cause:["I’ll fight anybody in this building about %c. I’ve made a list.","You know what makes me mad? %C. Every single day.","Nobody ever gave us anything on %c. We took it."],
+  higher:["I’m going to run for something bigger. Somebody has to scare them.","They tell me I’m too loud for higher office. We’ll see."],
+  chair:["Give me the %m Committee for one year. One. They’d hear it across the street.","I want the %m gavel, mostly so I can bang it."],
+  policy:["I came here to fix %c, and I’m not leaving with half of it.","They’ve been ducking me on %c. The building isn’t that big."],
+  safe:["I like the seat I’ve got. Let them come and try to take it.","I don’t need a bigger job. This one’s got plenty of people to argue with."]},
+ loyalist:{bill:["The caucus knows about %b. It’s %s, and I’m told to be patient, so I’m patient.","My bill, %b, is %s. When our leaders say it’s time, it’ll be time."],
+  cause:["I’m the one they send when somebody asks our side about %c.","I bring up %c at every caucus lunch. They save me a chair for it now.","If our side ever gets one thing right, I hope it’s %c."],
+  higher:["If the party asked me to run for something bigger, I wouldn’t say no. They haven’t asked yet.","I’ve let the right people know that I’m available. You didn’t hear it from me."],
+  chair:["I’ve waited my turn for the %m Committee. That’s how it’s supposed to work.","Leadership knows I’d like %m. I’ve only mentioned it the once. Twice."],
+  policy:["I don’t ask our side for much. I ask for %c.","I’ve voted for everybody’s bill but my own. Mine’s going to be about %c."],
+  safe:["I do my part, and the party looks after the district. It’s worked so far.","Somebody has to stay put and count the votes. I don’t mind that it’s me."]},
+ climber:{bill:["You’ll be hearing about %b. It’s %s. The press release is already written.","I need %b to move. It’s %s, and I can’t hold a signing ceremony in there."],
+  cause:["When they write about %c, they call me first. I’ve worked at that.","I’ve given the speech on %c forty times. It still gets them.","%C polls well, and I happen to believe it, too. That’s a lucky thing."],
+  higher:["You’ve probably guessed that I don’t plan to retire from this office.","I took a picture in front of a bigger building last week. Just to see."],
+  chair:["Chair of the %m Committee. Say it out loud. It sounds good, doesn’t it?","There’s a camera in the %m hearing room. I’ve noticed where the chair sits."],
+  policy:["I want my name on a %c law. In the title, if they’ll let me.","Somebody’s going to be remembered for %c. I’d like to be early."],
+  safe:["I used to talk about higher office. These days I cut ribbons, and I’m good at it.","You’d be surprised how far a new bridge and a big pair of scissors will take you."]},
+ crusader:{bill:["%B is %s. I don’t count the days. The people waiting for it do.","I wrote %b for people I could name. It’s %s, and I still can’t tell them when."],
+  cause:["A letter about %c came this morning. I read it before I took my coat off.","I didn’t come here for the building. I came for %c.","Some nights I think we’re getting nowhere on %c. Then somebody writes to me, and I get up again."],
+  higher:["If I ever ran for something bigger, it would be so that more people got helped. I tell myself that a lot.","People say I could do more from a higher office. I wonder who would answer the letters here."],
+  chair:["I’d like the %m Committee, because that’s where good bills go to be forgotten.","If I had the %m gavel, the people who wait in the hall would get to speak first."],
+  policy:["I promised somebody I’d fix %c. She’s not alive to see it, so I’d better do it right.","One real law on %c. After that they can have the office back."],
+  safe:["I’ll stay as long as there’s one more thing I can bring home to them.","I don’t need to be anybody else. I need another year, and then another."]},
+ homebody:{bill:["My little bill, %b, is %s. They ask me about it at the diner, bless them.","I’ve got %b %s. The neighbors have told the whole street about it."],
+  cause:["At home it’s all %c, all the time. Even at church.","I got stopped twice at the gas station about %c. That’s how I know it matters.","I’m not much of a speaker, but get me going on %c."],
+  higher:["Some folks want me to run for something bigger. I said I’d have to think about the drive.","My family laughed when I told them I might run for a bigger office. Then they saw my face."],
+  chair:["I’d sort of like to have the %m Committee someday. Don’t tell anybody I said it out loud.","If they ever gave me the %m Committee, I’d bring a pie to every hearing."],
+  policy:["I told the neighbors I’d do something about %c. They wave at me now. They’re waiting.","I don’t care about much up here, but I do care about %c."],
+  safe:["I’m happy where I am. Friday night, my boots are by my own door.","They got their road fixed, and somebody waved at me with all five fingers. That’s a good year."]}};
+// a mentor who has said all of that talks about the work instead
+const VXMENTOR={
+ keeper:["Say no early. People forgive a no in January. They do not forgive one in May.","Write down what you promise. Then promise less.","If you change your mind, go and tell them yourself, that same day.","Nobody here remembers a clever speech. They remember whether you did it."],
+ dealer:["Never ask for anything on an empty stomach, theirs or yours.","Find out what they need before you say what you want.","Leave something on the table. You’ll be back at the same table.","If it feels like you got everything, count again."],
+ fighter:["Pick one fight at a time, and pick it out loud.","If they’re not mad at you by June, you haven’t asked for enough.","Hit the bill, not the family. Everything else is fair.","Don’t apologize for the volume. Apologize when you’re wrong."],
+ loyalist:["Sit with your own side at lunch. You learn more there than on the floor.","Never surprise your leader. Not even with good news.","Vote with your people when it’s easy, and they’ll let you go when it’s hard.","The whip’s job is to count. Your job is to be countable."],
+ climber:["Say it short. They’ll only use the first eight seconds anyway.","Always know where the door is, and where the camera is.","Share the credit. It makes people think you have extra.","Be nice to the young reporters. They get older."],
+ crusader:["Keep one letter in your pocket. Read it before you vote.","They’ll tell you to wait. Ask them who’s doing the waiting.","You’ll lose most of them. Go back the next morning.","Learn the rules better than they do. That’s how the small bills live."],
+ homebody:["Go home every weekend. The answers aren’t up here.","Learn the names of the people who clean the building. They know everything.","Eat with people. You can’t stay mad at somebody over pie.","Call your family before the vote, not after."]};
+const VXTIP2={
+ keeper:["Go and see %s. What you hear in that room will be true, whether you like it or not.","If %s says yes, stop counting that vote. It is counted."],
+ dealer:["%s is open for business. Go in knowing your price.","Talk to %s, and don’t take the first offer. I never do."],
+ fighter:["%s yells. Yell back. You’ll be friends by supper.","You want %s next to you? Then don’t blink."],
+ loyalist:["%s votes the way our side votes. Win the room, and you’ve won that one.","If you want %s, get it onto the caucus agenda first."],
+ climber:["%s likes a good story with %s in it.","Tell %s who else is coming. That’s the whole pitch."],
+ crusader:["Before you see %s, learn something about %c. Something true.","%s came here for %c, same as I came for mine. Start there."],
+ homebody:["Ask %s about home first. The bill can wait ten minutes.","%s will want to know what it does for %c back in the district."]};
+const vxCap=c=>c.replace(/^./,x=>x.toUpperCase());
+// where they stand on something they care about: %a is the issue, %p their stored position
+const VXVIEW={keeper:["On %a I have held one position for years: %p. I have not found a reason to move.","If anyone asks you where I stand on %a, tell them this: %p.","I wrote down my view on %a before my first term: %p. I still have the page.","You should hear it from me. On %a, my view is this: %p.","I’ve cast a good many votes on %a. They all point the same way: %p."],
+ dealer:["My opening price on %a is %p. I’ve come down before. Not far.","People keep offering me things to move on %a. I’m still at this: %p.","You want to trade with me, so here’s my shelf. On %a: %p.","I’ll deal on nearly anything. On %a I start here: %p.","Know what a thing costs before you ask for it. My price on %a starts at %p."],
+ fighter:["I got into it with somebody over %a this morning. I’m for this: %p.","Put me down for this on %a: %p. In ink.","Go ahead, ask me about %a. I’ll save you the trouble: %p.","Half this building hates my view on %a. Here it is: %p.","I’ve been thrown out of a meeting over %a. I said what I’d say now: %p."],
+ loyalist:["On %a I’ve told the caucus where I am: %p.","They know my view on %a at the caucus lunch: %p. I say it once a month.","I don’t make speeches about %a. My view is this: %p.","If our side holds a meeting on %a, they know what I’ll say: %p.","I was asked to speak for a few of us on %a. I kept it short: %p."],
+ climber:["I’m on the record on %a: %p. It was a good clip.","If they ask you about %a on television, I’ve already said this: %p.","I had my view on %a printed on a card: %p. It fits.","There’s an interview of mine about %a. The short version: %p.","I’ve tried a few ways of saying it on %a. This one gets applause: %p."],
+ crusader:["People tell me to go quiet on %a. Here’s what I want: %p.","When I’m tired I remind myself what I want on %a: %p.","Some days I’m the only one in the room who says this on %a: %p.","I lost friends over %a. I’d say it again: %p.","Ask me about %a when you have an hour. If you don’t, it comes down to this: %p."],
+ homebody:["My view on %a is a plain one: %p. I can say it at the feed store.","Somebody asked me about %a after church. I told them: %p.","On %a I think what I thought before I came here: %p.","My neighbors and I argue about %a over the fence. I’m for this: %p.","Nobody back home is surprised by my view on %a: %p."]};
+// a mentor looks at the player's own bill: %b is the bill, %n the colleague closest to coming over
+const VXWATCH={keeper:["You are not finished with %b. Go and see %n, and listen before you speak.","On %b, %n has not decided. Ask plainly."],
+ dealer:["%n is still for sale on %b. Find out the price.","If I needed one more on %b, I’d start with %n."],
+ fighter:["%n is sitting on the fence about %b. Go and shake the fence.","Want to win %b? Corner %n."],
+ loyalist:["I hear that %n hasn’t made up their mind on %b. Somebody should sit with them.","Count %b again. Your count is soft at %n."],
+ climber:["%n is the story on %b right now. Get there before somebody else does.","If %n comes over on %b, people will notice. Make it happen."],
+ crusader:["%n could be reached on %b. Tell them who it’s for.","Don’t give up on %n over %b. I’ve seen harder hearts than that."],
+ homebody:["I had coffee with %n. They’re still chewing on %b.","You might drop in on %n about %b. Bring something to eat."]};
+// A sentence about somebody's own life belongs to the first person who says it: nobody else in the career may use it (G.vx.$o). null when others have taken them all.
+function vxMine(m,key,L){const X=G.vx=G.vx||{},O=X.$o=X.$o||{},T=chType(m),at=Math.floor(hn((m.id||0)*1.7+3,L.length+.5)*L.length),I=L.map((_,i)=>(at+i)%L.length),k=i=>T+key+i,i=I.find(i=>O[k(i)]===m.id)??I.find(i=>O[k(i)]==null);if(i==null)return null;O[k(i)]=m.id;return L[i]}
+// A way of putting things that rests for two years after anybody has used it. null while all of them rest.
+function vxRest(m,key,L){const X=G.vx=G.vx||{},O=X.$r=X.$r||{},T=chType(m),at=Math.floor(hn((m.id||0)*1.9+7,G.n.q+.5)*L.length),i=L.map((_,i)=>(at+i)%L.length).find(i=>{const q=O[key+T+i];return q==null||G.n.q-q>8});if(i==null)return null;O[key+T+i]=G.n.q;return L[i]}
+// Their weightiest story about the player, their own bill, what they want, their old job, the cause they came for, where they stand: the first they have not told the player in four years.
+// Called while the player acts, never by a screen.
+function vxVisit(m,mentor){if(!m||m.P)return"";const T=chType(m),B=VXVISIT[T],c=CATS[m.cat],o=m.obj||{},seat=!!chOf(m),C=[],law=t=>vxLawOf(t)?"law"+vxLawOf(t):t; // two memories of one law are one story
+ const e=(m.mem||[]).filter(x=>x.t&&!vxDull(x.t)&&!/^agreed to mentor/.test(x.t)&&G.n.q-x.q<=28&&Math.abs(wt(x))>=1.6&&!vxTold(m,law(x.t))).sort((a,b)=>Math.abs(wt(b))-Math.abs(wt(a)))[0];if(e)C.push([law(e.t),()=>chMemLine(m,e,m.mt||0)]);
+ const b=seat&&G.bills.find(x=>x.sp.id===m.id&&["committee","calendar"].includes(x.st));if(b)C.push(["vb"+b.id,()=>vxFill(vxTurn(m,"v:bill",B.bill).replace("%s",b.st=="calendar"?"waiting for a vote":"in committee"),b.t)]);
+ const w=mentor&&dlMine()[0],u=w&&dlUndecided(w);if(u)C.push(["vu"+w.id+"."+u.id,()=>vxFill(vxTurn(m,"v:watch",VXWATCH[T]).replace("%n",()=>u.nm),w.t)]);
+ if(B[o.k]&&(seat||o.k=="higher"||o.k=="policy")&&(o.k!="policy"||c))C.push(["vg"+o.k,()=>{const t=vxMine(m,"v:"+o.k,B[o.k]);return t&&t.replace("%m",()=>cmName(o.com)).replace("%c",CATS[o.cat]||c)}]);
+ C.push(["vj",()=>vxJob(m)]);
+ if(c)C.push(["vc",()=>{const t=vxMine(m,"v:cause",B.cause);return t&&t.replace("%c",c).replace("%C",vxCap(c))}]);
+ const p=posOf(m);for(const i of signature(m,3))if(Math.abs(p[i])>=.8)C.push(["vw"+i,()=>{const t=vxRest(m,"w:",VXVIEW[T]);return t&&t.replace("%a",POL[i][1].toLowerCase()).replace("%p",stLab(i,p[i]).toLowerCase())}]);
+ if(mentor)VXMENTOR[T].forEach((t,i)=>C.push(["vm"+i,()=>t]));
+ for(const[k,f]of C){if(vxTold(m,k))continue;const t=f();if(t){vxTell(m,k);return t}}return""}
+const vxQ=(m,mentor)=>{const t=vxVisit(m,mentor);return t?` “${t}”`:""};
+// ---- the first meeting: nobody greets the player with words somebody else has already used on them, and a job story is told once in a career. These add to CHV_[kind].new.
+const VXNEW={
+ keeper:["How do you do. I have read your platform, so you may skip that part.","I do not believe we have met. I would rather begin with the truth than with a compliment.","You are new to me, and I am new to you. Let us both be careful what we promise.","I keep this door open and my word shut. Come in.","Thank you for being on time. It tells me something.","I will remember this conversation, so let us have a good one."],
+ dealer:["So you’re the one people keep mentioning. What are you selling?","First one’s free. After that we talk.","I don’t know you, so your credit’s fine so far.","Sit anywhere. The expensive chair is the one across from me.","New customer. I like new customers.","Before you start: is this a favor or a trade? I charge the same."],
+ fighter:["You’re smaller than you sound. Sit down.","I don’t do introductions. Who are we mad at?","I heard you were polite. Don’t be.","You’ve got five minutes, and I’ve already used one.","Everybody warned you about me, right? Good.","So you came yourself. Most of them send somebody."],
+ loyalist:["We haven’t talked yet, but your name has come up at our lunch.","I asked around about you before I said yes to this. You’d have done the same.","My door’s open to everybody. My vote goes through the caucus.","Nice to put a face to the name on the whip sheet.","You’ll find I’m easy to read. Look at where my side is sitting.","Before you begin, you should know that I’ll be telling my side about this."],
+ climber:["Finally. I’ve been telling people we already know each other.","Let’s get a picture before we get into it. No? Later, then.","I looked you up. You looked me up too, didn’t you?","You get good press. I’d like to hear how.","I have a few minutes before an interview. Walk with me?","People say that we should be friends. Smart people."],
+ crusader:["If you’re here to be nice to me, you can skip it. Tell me who you’re here for.","I don’t know you yet. I know what I’d like to ask you.","Mind the boxes. Those are letters, and I’m behind.","I’ve got one question for everybody who’s new to me. What would you lose your seat over?","People told me you listen. Let’s see.","You’re early. I was on the phone with somebody who needs both of us."],
+ homebody:["You found me. It took me a year to find this office myself.","Hi there. Those are my grandmother’s curtains. This place needed something.","Have you eaten? I’ve got half a sandwich and no plans for it.","Oh, good, somebody who knocks. Come in.","I don’t think we’ve been introduced. My folks would be ashamed of me.","Sorry about the mud. I came straight from home."]};
+for(const k in VXNEW)VX[k].new=VXNEW[k];
+// Used words are kept for the whole career (G.vx.$). vxFresh only looks, so a screen may call it; vxSpent writes, and is for things said while the player acts or a quarter passes.
+const vxGone=k=>((G.vx||{}).$||{})[k]||[];
+const vxSpent=(k,t)=>{const X=G.vx=G.vx||{},S=X.$=X.$||{};if(!(S[k]||[]).includes(t))S[k]=[...(S[k]||[]),t].slice(-90)};
+function vxNew(m){const T=chType(m),L=vxPool(m,"new"),from=Math.floor(hn((m.id||0)*1.7+3,61)*L.length),u=vxGone("new"),O=L.map((_,i)=>(from+i)%L.length),i=O.find(i=>!u.includes(T+i));return i!=null?{k:T+i,t:L[i]}:{k:"",t:`I’m ${m.nm}. You’ll hear my name again when somebody brings up ${CATS[m.cat]||"the people at home"}.`}} // all eight used: they give their name and their cause
+const vxNewSaid=(m,t)=>{const n=vxNew(m);if(n.k&&n.t===t)vxSpent("new",n.k)};
+function vxJob(m){const t=chJobLine(m);if(!t||vxGone("job").includes(m.job))return"";vxSpent("job",m.job);return t}
+// the same people when they are the visitor and the office is the player's
+const VXHI={keeper:["I wanted to introduce myself. I will tell you what I think, and I hope that you will do the same.","I will not keep you. I like to know the people I vote beside."],
+ dealer:["Welcome to the building. Everybody here wants something. What do you want?","I come by early, while people still owe each other nothing."],
+ fighter:["I’m not here to be nice. I’m here to see if you’ve got a spine.","So you’re the new one. Who are you planning to fight?"],
+ loyalist:["The caucus likes to look after its new people. You’ll want to know where we stand on things.","I save a seat at the caucus lunch for new members. It’s yours, if you want it."],
+ climber:["Great to finally meet you. I hear you’re someone to watch. So am I.","I like to know the people who are going places. Are you going places?"],
+ crusader:["I ask every new member the same thing. Who are you here for?","I didn’t come up here to make friends. I came to see if you can help."],
+ homebody:["I brought you a jar of jam. It’s what we do at home when somebody moves in.","I got lost four times my first week, so I thought I’d come and say hello."]};
+const vxHi=m=>vxPick(VXHI[chType(m)],m,G.pws||1);
+const VXCALL=["is making the rounds of the new members.","sticks their head in while you are still unpacking.","catches up with you on the stairs and walks you back to your office.","is waiting by your door when you come back from the floor.","sits down across from you in the cafeteria without asking.","stops at your desk on the way out of the chamber.","holds the elevator for you and then rides along to your floor."];
+// how a fighter gets a promise of opposition withdrawn. %n is the fighter, %x the member, %b the bill
+const VXBRAWL=["%n went after %x in front of everybody until %x dropped a promise to oppose %b.","%n asked %x across a full hallway to name one thing wrong with %b, and kept asking. %x has dropped the promise to oppose it.","%n read %x’s own campaign mailer back to them, slowly, until the promise to oppose %b was off the table.","%x had promised to oppose %b. Then %n took the next seat at lunch and did not talk about lunch. %x is undecided again.","%n told %x to say it into the microphone or stop saying it. %x stopped saying it, and the promise to oppose %b is gone.","%n followed %x all the way to the parking garage about %b. By the second level, %x had taken back the promise to oppose it."];
+const VXBRAWLT=["%n picked a fight for you","%n got loud on your behalf","%n went and had a word with somebody"];

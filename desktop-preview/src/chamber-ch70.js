@@ -44,6 +44,8 @@
     if (anchor) anchor.after(board); else root.prepend(board);
     // A live meeting is the main event: it takes the full width above the board, never a 300 px column.
     if (P.meet) board.before(P.meet);
+    // So is a bill you are working on: its people, count and offers need the page's width. The seating plan and the rest follow below it.
+    if (P.own && P.own.querySelector(".lgx-bill-card.focused")) { P.own.classList.add("ch70-work"); board.before(P.own); }
     // below the board: committees, then leaders/caucus/record, then routine business; unrecognised content stays after them
     board.after(...[P.comm, low, P.rout].filter(Boolean));
     // wrappers emptied by the move are hidden (kept in the DOM so nothing is dropped)
@@ -60,8 +62,8 @@
   function feed() {
     const me = G.me, out = [], seen = new Set();
     const add = (q, k, t, d) => { if (q == null || !t) return; const key = q + "|" + k + "|" + t; if (seen.has(key)) return; seen.add(key); out.push({ q, k, t: String(t), d: d || "" }); };
-    for (const x of (G.ms || [])) add(qn(x.q), "ms", x.t);
-    for (const x of (me.car || [])) add(x.q, "ms", x.t);
+    for (const x of msTrue(G.ms || [])) add(qn(x.q), "ms", x.t);
+    for (const x of carTrue(me.car)) add(x.q, "ms", x.t);
     for (const a of (me.acc || [])) add(a.q, "law", a.t, "Law you sponsored" + (typeof CHN === "object" && CHN[a.ch] ? " · " + CHN[a.ch] : ""));
     for (const d of (G.dl || [])) if (d.by === "me" && d.t) {
       const label = typeof wordStatus === "function" ? wordStatus(d) : d.st;
@@ -76,7 +78,7 @@
   const KINDS = { ms: "Milestone", law: "Law", word: "Pledge", vote: "Key vote" };
   const entry = f => `<li class="ch70-ev k-${f.k}" data-kind="${f.k}"><time>${E(ql(f.q))}</time><span class="ch70-badge">${E(f.k==="word"&&f.d.startsWith("Endorsement")?"Backing":KINDS[f.k])}</span><p><b>${E(f.t)}</b>${f.d ? `<small>${E(f.d)}</small>` : ""}</p></li>`;
   function facts() {
-    const me = G.me, off = typeof OFFN === "function" ? OFFN() : "", yrs = Math.floor(G.yrs || 0), ne = nextElection(), nb = (G.bills || []).length;
+    const me = G.me, off = typeof OFFN === "function" ? OFFN() : "", yrs = pubYrs(), ne = nextElection(), nb = (G.bills || []).length;
     return `<li>${E(off || "Public life")} · ${plural(yrs, "year")} in public life.</li><li>${plural(nb, "bill is", "bills are")} before the legislature.</li>${ne ? `<li>Next election: ${E(ne)}.</li>` : ""}`;
   }
   function emptyRecord() {
@@ -138,14 +140,14 @@
       ledger.append(el("p", "m ch70-note", "Only dated entries the game stored appear here. The full roll-call list, with search, is in Voting record."));
     }
     const side = el("div", "ch70-side"), low = el("div", "ch70-low");
-    if (V === "A") { for (const c of [word, votes, allies, laws]) if (c) side.append(c); }
+    if (V === "A") { for (const c of [votes, word]) if (c) side.append(c); }
     else { for (const c of [word, votes, laws, allies]) if (c) low.append(c); }
     // the untouched timeline survives, collapsed, so the production record is complete in both designs
-    if (tl) { const d = el("details", "c ch70-oldtl"); d.innerHTML = `<summary>Production timeline (latest 14 events)</summary>`; d.append(tl.querySelector("ol, p") || tl); (V === "A" ? side : low).append(d); }
+    if (tl) { const d = el("details", "c ch70-oldtl"); d.innerHTML = `<summary>Milestones and career moves (latest 14)</summary>`; d.append(tl.querySelector("ol, p") || tl); (V === "A" ? side : low).append(d); }
     const row = el("div", "ch70-actions"); row.append(go("Open the Chamber", "Legislature"), go("Draft a bill", "Draft"), go("Open Laws", "Laws"), go("Meet colleagues", "People"));
     sheet.classList.add("ch70-sheet");
     ws.append(sheet);
-    if (V === "A") { const grid = el("div", "ch70-grid"); grid.append(ledger, side); ws.append(grid); } else { ws.append(ledger, low); }
+    if (V === "A") { const grid = el("div", "ch70-grid"); const left = el("div", "ch70-left"); left.append(ledger); for (const c of [laws, allies]) if (c) left.append(c); grid.append(left, side); ws.append(grid); } else { ws.append(ledger, low); }
     ws.append(row);
     // empty originals are removed from the page flow (kept hidden so nothing is dropped)
     const orig = el("div", "ch70-orig"); orig.hidden = true; orig.append(cols); ws.append(orig);

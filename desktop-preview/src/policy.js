@@ -169,7 +169,7 @@ PROV.bracket={sup:"partial",note:"income distribution approximated (lognormal); 
   const t=x.dbr+p.d;if(Math.abs(t)>LIM.taxStep)return`brackets in one bill may not change rates by more than ${LIM.taxStep} points in total`;{const[lo,hi]=LIMT(s,"inc");if(x.tx.inc+Math.max(0,t)>hi+1e-9||x.tx.inc+Math.min(0,t)<lo-1e-9)return`bracket rates would leave the allowed ${lo}–${hi}% range`};x.dbr=t;return null},
  tk(s,it,X,rat,P){const p=it.p,sh=brSh(s,p),r=p.d/100*(it.fed?FB.inc:RF.inc)*y(s)*sh;X.rev+=r;addRi(X,0,r,brW(s,p));X.inv+=.01*p.d*sh;X.adm+=Math.abs(r)*.005;rec(it,"revenue",r*P/4);it.out.incomeShare=+sh.toFixed(3)},
  msg:(p,s,A,B)=>`${p.above&&!p.below?`Taxpayers above ${usd(p.above)} earn roughly ${Math.round(incA(s,p.above)*100)}% of income`:`Covered incomes are roughly ${Math.round((p.below?incB(s,p.below):1)*100)}% of income`}; revenue ${sg((rev(B)-rev(A)))} $/person, investment ${sg(B.inv-A.inv)}.`};
-PROV.credit={sup:"partial",note:"refundable credit; recipient counts approximate population shares",stat:(s,p)=>.9*p.amt*elig(s,p),lean:()=>.3,
+PROV.credit={sup:"partial",note:"paid in full even to people who owe no tax; how many people get it is an estimate",stat:(s,p)=>.9*p.amt*elig(s,p),lean:()=>.3,
  desc:p=>`${usd(p.amt)} ${TX[p.k]}-tax credit for ${elDesc(p)}`,
  val:p=>p.amt<1||p.amt>20000?"credit must be $1–$20,000 per recipient":null,
  tk(s,it,X,rat,P){const p=it.p,qa=it.rt.qa++,tk=.9*(1-rPower(.4,qa+1)),el=elig(s,p),c=p.amt*el*tk*rat;const lk=p.aud?.01:.06;X.rev-=c;X.adm+=c*(p.aud?.06:.03);{const pf=poorFrac(s,p);X.cp+=c*(1-lk)*pf;X.co+=c*(1-lk)*(1-pf)}rec(it,"forgoneRevenue",c*P/4);rec(it,"improper",c*lk*P/4);it.out.claims=Math.round(el*P*tk)},

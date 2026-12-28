@@ -40,9 +40,10 @@ const MNYG={seat:37,ss:92,ush:63,uss:180/11.8,gov:193/11.8,pres:560};
 // Senate and governor: $26.5 million at the average state (6.7 million people) times (population / 6.7 million) to the power 0.47. The exponent is a fit to FEC disbursements of the 59 Senate winners with data in 2022 and 2024
 // (docs/research/campaign-money.md): cost grows with the square root of population, not in proportion, so California is about $61 million (Schiff 2024: $62.8 million) and Wyoming about $8 million (Barrasso: $6.9 million).
 // The governor curve reuses the shape (ESTIMATE) and the $4 per resident anchor at the average state.
-function mreal(k,st){const h=G.S[st||G.home],P=h.pop*1e6,z=SIZES[h.id]||[100,40],sq=Math.pow(h.pop/6.7,.47);
+function mreal(k,st,h=G.S[st||G.home]){const P=h.pop*1e6,z=SIZES[h.id]||[100,40],sq=Math.pow(h.pop/6.7,.47);
  return k=="seat"?1.7*P/z[0]/1000:k=="ss"?1.4*P/z[1]/1000:k=="ush"?2790:k=="uss"?26530*sq:k=="gov"?26800*sq:1074000}
-function mfac(k,st){const h=G.S[st||G.home],game=k=="uss"||k=="gov"?MNYG[k]*h.pop:MNYG[k];return mreal(k,st)/game}
+// `h` is passed only by character creation, which shows the opening balance before there is a game.
+function mfac(k,st,h=G.S[st||G.home]){const game=k=="uss"||k=="gov"?MNYG[k]*h.pop:MNYG[k];return mreal(k,st,h)/game}
 // The campaign account is kept in real dollars (G.cr, thousands of dollars) and G.cash is a view of it in the units of the office being run (moneyK), so a dollar stays a dollar when the office changes.
 // Old saves have only G.cash: it is converted once, keeping the dollar amount the player last saw. docs/research/campaign-money.md.
 function cashF(){try{return mfac(moneyK(),G.home)||1}catch(e){return 1}}
@@ -86,8 +87,8 @@ function strengths(C,c){const o=[],s=cs(C,c);if(s.nid>60)o.push("well known");if
 // How often members of Congress leave on their own: 9.9% of House seats (258 of 2,610) and 17% of Senate seats on the ballot (36 of 208) had no sitting member running for them in 2012 to 2022 (Brookings Vital Statistics, tables 2-7
 // and 2-8, opened 2026-12-28; docs/research/moving-up.md). The base brings the player's own state to those rates.
 const LEAVEB={ush:.055,uss:.14};
-function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(hd.rt===yr)return false;const amb=hd.amb==null?.5:hd.amb,
- pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):cl((LEAVEB[k]||0)+.011*Math.max(0,(hd.yrs||0)-4)+(1-amb)*.05+(hd.sc?.1:0),0,.35);
+function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(hd.rt===yr||typeof cnLast=="function"&&cnLast(hd))return false;const amb=hd.amb==null?.5:hd.amb,
+ pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):(w=>cl((LEAVEB[k]||0)+(.011*Math.max(0,(hd.yrs||0)-4)+(1-amb)*.05)*w[0]+w[1]+(hd.sc?.1:0),0,.5))(mdLeave(hd));
  return eligible(hd,k)&&hn(hd.id,yr)>pr}
 // The seat a newcomer contests. A party recruits for its own openings before it asks a first-time candidate to take on a
 // sitting member of the same party, and it recruits near where that candidate is already known (the last tie-break is the

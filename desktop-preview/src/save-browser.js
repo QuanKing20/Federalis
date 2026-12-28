@@ -17,7 +17,7 @@ const SBUnsavedImports=new WeakSet();
 // protection. Only an equally recent or newer commit for this career counts.
 const SBUnsavedAutosaves=new WeakMap();
 function saveBrowserBusyH(){return '<div class="mn"><div class="pane" role="status" aria-live="polite"><h2>'+esc(SB.busy)+'</h2><p>Waiting for browser storage. Do not close this tab.</p></div></div>'}
-function saveBrowserPendingText(pending){return "Large-career storage preview · IndexedDB"+(pending?" · "+pending+" save"+(pending===1?"":"s")+" pending":" · No pending writes")}
+function saveBrowserPendingText(pending){return pending?`Saving your career (${pending} ${pending===1?"save":"saves"} to finish). Keep this window open.`:Object.keys(SB.errors).length?"Part of your progress could not be saved.":"Nothing is waiting to be saved."}
 function saveBrowserStatusH(){const problems=Object.entries(SB.errors),pending=SB.pending;
  const unsaved=SBUnsavedImports.has(G);
  const refreshed=SB.continueNotice?'<p role="status">'+esc(SB.continueNotice)+'</p>':"";
@@ -50,6 +50,12 @@ function saveBrowserRejectLoad(k,reason){
   MN.v="load";MN.ask=null;MN.saveError="";
  }
  return false;
+}
+// A career that is stored but could not be opened is named on the title screen. Until 2026-12-28 Continue just disappeared and nothing on that screen said why.
+const SBUnopened=Object.create(null);
+function saveBrowserUnopenedH(){
+ return Object.keys(SBUnopened).filter(k=>SB.metas[k]&&SB.metas[k].bad).map(k=>{const m=SBUnopened[k],who=m.nm?`The career of <b>${esc(m.nm)}</b>${m.off||m.when?" ("+[m.off,m.when].filter(Boolean).map(esc).join(", ")+")":""}`:"A saved career";
+  return`<p class="op-unopened" role="alert">${who} is still stored on this computer, but this version of the game could not open it. Nothing was deleted. ${k==="A"&&m.nm?(saveBrowserRoom()?"If you start a new career, this one is kept under Load career.":"All save slots are full, so a new career cannot be autosaved until you delete a kept career under Load career."):"If you start a new career now, save it to an empty slot; the stored one stays where it is."}</p>`}).join("");
 }
 async function saveBrowserInit(){
  if(!SB.enabled)return;
@@ -192,6 +198,11 @@ function saveBrowserSameCareer(stored,career){
  if(stored.careerId)return stored.careerId===careerIdOf(career);
  return SBLoadedFrom.get(career)==="A"; // an older autosave without an id: the same career only if this one was loaded from it
 }
+// The browser keeps careers saved by a double-clicked index.html apart from careers saved by PLAY-REPUBLIC. With nothing saved here, the title screen says so.
+function saveBrowserElsewhereH(){
+ if(typeof location==="undefined"||location.protocol!=="file:"||!SB.enabled||!SB.ready||SB.busy||Object.values(SB.metas).some(Boolean))return"";
+ return`<p class="op-unopened" role="note">No career is saved here yet. If you have been playing with <b>PLAY-REPUBLIC</b>, your careers are safe there; this page keeps its own. To bring one here, open it with PLAY-REPUBLIC, go to the main menu, then <b>Save &amp; load</b>, and choose <b>Export career to file</b>. Then come back to this page and choose <b>Load career</b> and <b>Import save file</b>.</p>`;
+}
 async function saveBrowserKeepEarlier(meta){
  const career=G;if(!career||!SB.store||typeof SB.store.keep!=="function")return null;
  const known=SB.metas.A;
@@ -318,7 +329,7 @@ async function saveBrowserWrite(k,q){
   if(SB.latest[k]===request){
    let reason="Save failed. The previous committed save is preserved. Export the current career or retry.";
    if(e?.name==="SaveConflictError")reason="This slot may have changed in another tab. Your current career is still open. Export it or save to another slot before loading the newer save; retrying this slot will not overwrite it.";
-   if(e?.name==="SaveKeepError"&&e.message==="no room")reason=saveBrowserFullText().replace("before you begin.","then try again. Your current career is still open.");
+   if(e?.name==="SaveKeepError"&&e.message==="no room")reason="This career is not being autosaved. All save slots are full, so the earlier career in the autosave cannot be kept, and the game will not replace it. Export this career to a file now to be safe. Then open Save and load, delete a kept career you no longer need, come back and choose Retry autosave.";
    else if(e?.name==="SaveKeepError")reason="Your earlier career could not be kept (storage may be full), so the autosave was not replaced. Free some space or export the earlier career, then try again. Your current career is still open.";
    if(e?.name==="SaveWorkerError")reason="Save failed. Background saving is unavailable. Retry to save the current career directly in this tab.";
    SB.errors[k]=reason;
@@ -385,8 +396,12 @@ async function saveBrowserLoad(k,expected){
    return saveBrowserRejectLoad(k,"This slot changed. Check the updated career and choose Load again. Nothing was replaced.");
   }
   if(!loadText(record.text)){
-   SB.store.forget(k);
+   const m=saveMetaFrom(record.text,record.meta);
+   // A refused autosave whose label reads: note its revision, so that the next career begun in this window can autosave. saveBrowserKeepEarlier copies the
+   // refused career to a free or kept slot first, or stops the autosave when there is no room. Any other refused slot stays blocked against writing.
+   if(k==="A"&&!m.bad&&m.nm)SB.store.acknowledge(k,record);else SB.store.forget(k);
    if(Number.isSafeInteger(record.revision))SBUnreadable[k]=record.revision;
+   SBUnopened[k]=m.bad?{}:{nm:m.nm,off:m.off,when:m.when};
    SB.metas[k]={bad:1};
    return saveBrowserRejectLoad(k,"That save could not be opened. It is still stored. Choose a different save or import a backup.");
   }

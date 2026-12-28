@@ -10,10 +10,12 @@ function svRec(){const me=G.me;if(!me.sv){const run=G.off>=0?Math.round((me.yrs|
 function svPeek(){const s=G.me.sv||{tot:Math.round((G.yrs||0)*4),run:G.off>=0?Math.round((G.me.yrs||0)*4):0,gap:0,lq:null,d:G.me.lost||0};return{tot:s.tot/4,run:s.run/4,gap:s.gap,lq:s.lq,d:s.d||0}}
 // the recognition a former officeholder keeps: it fades but is not erased
 function svFloor(s){return s.tot>0?Math.min(38,5+.4*s.tot)*rPower(.96,s.gap):0}
+// Whole years in public life, the one figure every page prints. A term is recorded a quarter short (the first quarter is the oath), so four years in office reads as four.
+const pubYrs=()=>Math.floor((G.yrs||0)+.25);
 // tick() has already advanced G.yrs; a newly seeded total includes this quarter.
 function svTick(){const me=G.me,fresh=!me.sv,s=svRec(),pc=G.off>=0&&[0,3,4,5].includes(G.off)?pch():null;if(s.pc&&s.pc!=pc)wrBonds(s.pc);s.pc=pc;
  if(G.off>=0){if(!fresh)s.tot++;s.run++;s.gap=0;if([0,3,4,5].includes(G.off))me.yrs=+(s.run/4).toFixed(2)}
- else{if(s.run>0){s.lq=G.n.q;s.run=0;s.d=(me.lost||0);me.yrs=0;pchron(`Left office after ${(G.yrs||0).toFixed(0)} year${Math.round(G.yrs||0)==1?"":"s"} in public life`)}s.gap++;const f=svFloor(s);if(f>(me.nid||0))me.nid=+f.toFixed(1)}}
+ else{if(s.run>0){s.lq=G.n.q;s.run=0;s.d=(me.lost||0);me.yrs=0;pchron(`Left office after ${pubYrs()} year${pubYrs()==1?"":"s"} in public life`)}s.gap++;const f=svFloor(s);if(f>(me.nid||0))me.nid=+f.toFixed(1)}}
 const defeatFade=()=>{const s=G.me.sv;if(!s||s.lq==null||G.off>=0&&s.run>4)return 0;return Math.max(0,1-(G.n.q-s.lq)/12)};
 // ---- co-sponsorship
 const bOf=id=>G.bills.find(x=>x.id==id);
@@ -96,6 +98,7 @@ function mtCands(){const me=G.me,ch=pch();if(G.off<0||!ch)return[];const A=G.me.
  return members(ch).filter(m=>!m.P&&m.p==me.p&&(m.yrs||0)>=6&&!m.rv&&relPeek(m)>-10&&Math.abs(m.ideo-me.ideo)<.5&&!(A.mt&&A.mt.id==m.id)).map(m=>{const ld=G.ld[ch],leader=ld&&(m.id==ld.lead||m.id==ld.min);return{m,s:.4*m.yrs+3*m.amb+2*(m.int||.5)-2*Math.abs(m.ideo-me.ideo)+.05*relPeek(m)+(leader?3:0)}}).sort((a,b)=>b.s-a.s||a.m.id-b.m.id).slice(0,4)}
 function mtP(m){const me=G.me;return cl(.28+.02*relPeek(m)+.2*(1-Math.abs(m.ideo-me.ideo))+(m.cat==me.exp?.1:0)+.001*(me.nid||0)-.12*(m.amb>.7?1:0),.1,.85)}
 function mtAsk(mid){const A=wrS(),m=who(mid);if(!m||m.P||m.out?.how==="died"||G.off<0)return;if(A.mt){const prior=who(A.mt.id);if(!prior||prior.out?.how==="died")mtEnd(prior?"they have died":"they are no longer available")}if(A.mt){msg="You already have a mentor.";return render()}
+ if(!mtCands().some(c=>c.m.id===mid)){msg="That mentorship request is no longer available.";return render()}
  if(G.n.q-A.mq<4){msg="You asked recently; a request that keeps coming back looks needy. Wait a year.";return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.mq=G.n.q;
  if(hn(mid,G.n.q*7+3)<mtP(m)){A.mt={id:mid,q:G.n.q,n:0,mq:-9,in:[]};remember(m,"mentor",3,"agreed to mentor you",0);chron(m,`Took ${G.me.nm} under their wing`);digest(`${m.nm} agrees to be your mentor.`);msg=`${m.nm} agrees to mentor you. Meet them each quarter; they will vouch for you with people who do not know you yet.`}
@@ -106,10 +109,11 @@ function mtMeet(){const A=wrS(),m=A.mt&&who(A.mt.id);if(!m||m.out?.how==="died")
  const ch=pch();
  if(A.mt.n%2==0&&ch&&G.cm&&Array.isArray(G.cm[ch])){const ld=G.ld&&G.ld[ch],ids=[ld&&ld.lead,ld&&ld.min,...G.cm[ch].map(c=>c.chair)].filter(id=>id!=null&&id!=0&&id!=m.id),pool=[...ids.map(who),...members(ch).filter(x=>!x.P&&(x.yrs||0)>=4)].filter(x=>x&&!x.P&&x.id!=m.id&&x.p==G.me.p&&!A.mt.in.includes(x.id)&&relPeek(x)<20),c=pool.sort((a,b)=>(ids.includes(b.id)-ids.includes(a.id))||relPeek(a)-relPeek(b)||a.id-b.id)[0];
   if(c){A.mt.in.push(c.id);remember(c,"note",2.5,`${m.nm} vouched for you`,0);t=` ${m.nm} also made a call to ${c.nm} on your behalf.`}}
- t+=dlTip(m);msg=`You spent an afternoon with ${m.nm}.${t}`;render()}
+ const said=vxQ(m,1);const tip=dlTip(m);t+=said?tip.replace(`${m.nm}: “`,"Before you left: “"):tip;msg=`You spent an afternoon with ${m.nm}.${said}${t}`;render()}
 function mtEnd(why){const A=wrS();if(!A.mt)return;const m=who(A.mt.id);A.mt=null;if(why)digest(m?`${m.nm} is no longer your mentor: ${why}`:"Your mentor is no longer available. You can ask another colleague after the usual waiting period.")}
 // the junior colleague who asks you to take them on
 function wrMentee(it,oid,m,done){
+ if(oid!=="yes"&&oid!=="no")return;
  // Historical people remain resolvable by who(); an unavailable inviter cannot accept a new commitment.
  if(!m||m.P||m.out?.how==="died")return done("That mentorship invitation is no longer available.");
  const A=wrS();if(oid=="yes"){if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.pr=(A.pr||[]).concat(m.id);remember(m,"mentor",4,"you agreed to mentor them",0);chron(m,`Was mentored by ${G.me.nm}`);return done(`You took ${m.nm} on. They will remember who gave them a start.`)}
@@ -138,7 +142,7 @@ function wrTerms(C,s1){const A=G.me.al,k=C.k,ex=[];const xp=A?cl(A.xp,0,6):0;
 function coH(b){if(!["committee","calendar"].includes(b.st)||pch()!=b.ch||G.off<0)return"";
  const have=(b.cos||[]).map(who).filter(Boolean),names=have.map(m=>m.P?"you":`${PB(m.p)} ${esc(m.nm)}`).join(", ");
  if(b.sp.id==0&&!b.req){const C=b.cos&&b.cos.length>=COSMAX?[]:cosCands(b);
-  return`${splitH(b)}<div class="n"><b>Co-sponsors</b> <small>(${have.length} of ${COSMAX}; a request takes a slot unless they already trust you. Colleagues of a signer’s party take the cue; each signature is remembered, and more if the bill becomes law${b.hs?"; a chair of the other party answers to their own side, so signatures from the chair’s party count most":""})</small>${have.length?`<div class="row"><span>${names}</span></div>`:""}${C.map(x=>`<div class="row"><span>${PB(x.m.p)} <button class="lnk" onclick="openPro(${x.m.id})">${esc(x.m.nm)}</button> <small>${FNAME(x.m.fac)} · ${relLbl(x.m)}${x.x?" · other party":""}</small><br><small class="m">${x.ok?(x.x?"Open to crossing the aisle on this.":"Likely to sign on."):esc(String(x.why||"").replace(/^./,c=>c.toUpperCase()))+(/[.!?]$/.test(x.why||"")?"":".")}</small></span><button class="s" onclick="cosAsk(${b.id},${x.m.id})">Ask${relOf(x.m)<30?" (1 slot)":""}</button></div>`).join("")}</div>`}
+  return`${splitH(b)}<div class="n"><b>Co-sponsors</b> <small>(${have.length} of ${COSMAX}; a request takes a slot unless they already trust you. Colleagues of a signer’s party take the cue; each signature is remembered, and more if the bill becomes law${b.hs?"; a chair of the other party answers to their own side, so signatures from the chair’s party count most":""})</small>${have.length?`<div class="row"><span>${names}</span></div>`:""}${C.map(x=>`<div class="row cmp-p">${portrait(x.m,40)}<span>${PB(x.m.p)} <button class="lnk" onclick="openPro(${x.m.id})">${esc(x.m.nm)}</button> <small>${FNAME(x.m.fac)} · ${relLbl(x.m)}${x.x?" · other party":""}</small><br><small class="m">${x.ok?(x.x?"Open to crossing the aisle on this.":"Likely to sign on."):esc(String(x.why||"").replace(/^./,c=>c.toUpperCase()))+(/[.!?]$/.test(x.why||"")?"":".")}</small></span><button class="s" onclick="cosAsk(${b.id},${x.m.id})">Ask${relOf(x.m)<30?" (1 slot)":""}</button></div>`).join("")}</div>`}
  const sp=b.sp.id?who(b.sp.id):null;if(!sp||sp.P)return"";
  return`<div class="n"><b>Co-sponsors</b> <small>${have.length?`${names} and the sponsor ${esc(sp.nm)}. `:""}Putting your name on ${esc(sp.nm)}’s bill (1 slot) earns their lasting goodwill${sp.p!=G.me.p?`; it is a visible step across the aisle, and your own leaders will not like it`:""}.</small> ${have.includes(G.me)?"<small class='m'>You are a co-sponsor.</small>":`<button class="s" onclick="cosJoin(${b.id})">Sign on as a co-sponsor (1 slot)</button>`}</div>`}
 // the People tab card: the service record, the mentor, protégés and the cross-party record
@@ -171,13 +175,14 @@ function wrReach(mid){const m=who(mid);if(!m||m.P||G.off<0)return;if(m.out?.how=
  if(A.rc[mid]!=null&&G.n.q-A.rc[mid]<4){msg=`You were in touch with ${m.nm} recently; calling again so soon would feel forced.`;return render()}
  if(m.rv&&relOf(m)<-30){msg=`${m.nm} will not take your call while the rivalry stands.`;return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.rc[mid]=G.n.q;
- const r=relOf(m),w=+(2.6*cl(1-r/45,.2,1)).toFixed(2);remember(m,"ally",w,"you made time for them",0);msg=`You spent an hour with ${m.nm}${r>=25?"; the friendship needs little more than that":"; the tie is warmer for it"}.`;render()}
+ const r=relOf(m),w=+(2.6*cl(1-r/45,.2,1)).toFixed(2);remember(m,"ally",w,"you made time for them",0);msg=`You spent an hour with ${m.nm}${r>=25?"; the friendship needs little more than that":"; the tie is warmer for it"}.${vxQ(m)}`;render()}
 // one slot, three calls: the cheap way to keep a network warm, at about two-thirds of the effect of a personal visit
 function wrRound(){const A=wrS();if(G.off<0)return;if(A.rd==G.n.q){msg="You already made your round of calls this quarter.";return render()}
  const L=wrTies().filter(x=>!x.cool&&!(x.m.rv&&x.r<-30)).slice(0,3);if(!L.length){msg="Nobody needs a call right now.";return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.rd=G.n.q;A.rc=A.rc||{};
- for(const x of L){A.rc[x.m.id]=G.n.q;remember(x.m,"ally",+(1.7*cl(1-x.r/45,.2,1)).toFixed(2),"you called to stay in touch",0)}
- msg=`You spent the afternoon on the phone: ${L.map(x=>x.m.nm).join(", ")}.`;render()}
+ const S=[];for(const x of L){A.rc[x.m.id]=G.n.q;remember(x.m,"ally",+(1.7*cl(1-x.r/45,.2,1)).toFixed(2),"you called to stay in touch",0);S.push([x.m.nm,vxVisit(x.m)])}
+ const quiet=S.filter(x=>!x[1]).map(x=>x[0]);
+ msg=`You spent the afternoon on the phone.${S.filter(x=>x[1]).map(([n,t])=>` ${n}: “${t}”`).join("")}${quiet.length?` ${quiet.length==S.length?"You spoke with":"You also spoke with"} ${quiet.join(" and ").replace(/ and (?=.* and )/g,", ")}.`:""}`;render()}
 // opportunities that arrive on their own: an old colleague asks you to appear with them, the party's governors meet, the delegation wants a meeting
 function wrAsk(){const me=G.me;if(G.off<0||hn((me.id||1)+(G.pws||0),G.n.q+311)>.24||G.inbox.filter(i=>i.k=="ask"&&i.st=="open").length>=2)return;
  const T=wrTies(),exec=G.off>=1&&G.off<=2,k=hn(me.id||1,G.n.q*3+7);

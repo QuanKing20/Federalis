@@ -5,9 +5,7 @@ const { pathToFileURL } = require("node:url");
 let pw = null; try { pw = require("playwright"); } catch (e) { }
 const ROOT = path.join(__dirname, "..");
 async function startCareer(p) {
-    await p.goto(pathToFileURL(path.join(ROOT, "desktop-preview/index.html")).href);
-    // Opened straight from the folder, the page shows a fixed warning at the top that overlaps the top-right corner; a player dismisses it first.
-    await p.locator("#rp-file-x").click();
+    await p.goto(pathToFileURL(path.join(ROOT, "desktop-preview/index.html")).href + "?plain=1");
     await p.locator('button[onclick="mnNew()"]').click();
     const fresh = p.locator('button[onclick="startFresh()"]');
     await p.locator('button[onclick="startFresh()"], #pfg, #ng-nm').first().waitFor({ state: "visible" });

@@ -56,10 +56,11 @@ test("an endorsement request from the same person is not repeated within four ye
 
 test("supporters do not ask an out-of-office player to run again every other quarter", () => {
   const run = runtime(ROOT);
-  run("render=()=>{};startFresh();newGame(" + JSON.stringify({ st: "TX", pt: "D", sd: 305, nm: "Out", start: "office", age: 40, se: "safe" }) + ");G.intro=0;MN.on=0;G.off=-1;G.run='none';syncSeat();var __s=new Set(),__Q=[]");
-  for (let q = 0; q < 60; q++) run(`tick(1);for(const it of G.inbox){if(it.k=="run"&&!__s.has(it.id)){__s.add(it.id);__Q.push(G.n.q);if(it.st=="open")try{inboxAct(it.id,"no")}catch(e){}}}`);
+  run("render=()=>{};startFresh();newGame(" + JSON.stringify({ st: "TX", pt: "D", sd: 305, nm: "Out", start: "office", age: 40, se: "safe" }) + ");G.intro=0;MN.on=0;G.off=-1;G.run='none';syncSeat();var __s=new Set(),__Q=[],__M=0");
+  // the filing warning (sub "file") is a different message that takes the place of an unanswered request, so the player never has both open
+  for (let q = 0; q < 60; q++) run(`tick(1);__M=Math.max(__M,G.inbox.filter(it=>it.k=="run"&&it.st=="open").length);for(const it of G.inbox){if(it.k=="run"&&it.sub!="file"&&!__s.has(it.id)){__s.add(it.id);__Q.push(G.n.q);if(it.st=="open")try{inboxAct(it.id,"no")}catch(e){}}}`);
   const Q = JSON.parse(run("JSON.stringify(__Q)"));
-  assert.ok(Q.length >= 3, "the request appears: " + Q.length);
+  assert.ok(Q.length >= 3, "the request appears: " + Q.length); assert.equal(run("__M"), 1, "never two of these cards open at once");
   for (let i = 1; i < Q.length; i++) assert.ok(Q[i] - Q[i - 1] >= 6, "asked again after " + (Q[i] - Q[i - 1]) + " quarters");
 });
 

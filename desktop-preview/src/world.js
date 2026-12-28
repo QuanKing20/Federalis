@@ -12,7 +12,7 @@ function bioOf(m){const f=isF(m),first=m.nm.split(" ")[0],town=homeTown(m),v=Mat
  const gone=!!m.out,job2=String(m.job||"").replace(/^retired /,"");return`${gone||/^retired /.test(m.job||"")?o.split(m.job).join(job2).replace(/ worked as (an?) /," was $1 "):o} ${sub} first won office in ${yr} and ${gone?"was":"is"} ${ideoW(m.ideo)} in the ${FNAME(m.fac)}${tr.length?`, ${tr.join(" and ")}`:""}. ${CATS[m.cat]?`${sub==="She"?"Her":"His"} district ${gone?"cared":"cares"} most about ${CATS[m.cat]}.`:""}`}
 function careerOf(m){const out=[],ch=chOf(m),y0=2027+Math.floor(G.n.q/4)-(m.yrs||0);out.push([(y0-2027)*4,`First elected${m.st?" to represent "+m.st:""}`+(m.dist?`, district ${m.dist}`:"")]);
  if(ch){const ld=G.ld[ch];if(ld.lead==m.id)out.push([G.n.q-1,`${CHN[ch]} ${LEADN[ch]}`]);else if(ld.min==m.id)out.push([G.n.q-1,`${CHN[ch]} minority leader`]);for(const c of G.cm[ch||"SH"]||[]){if(c.chair==m.id)out.push([G.n.q-1,`Chairs the ${c.nm} committee`]);else if(c.rank==m.id)out.push([G.n.q-1,`Ranking member, ${c.nm}`]);else if(c.mem.includes(m.id)&&out.length<7)out.push([G.n.q-2,`Sits on ${c.nm}`])}}
- (m.car||[]).forEach(e=>out.push([e.q,e.t]));for(const s of G.sto||[])if(s.mid==m.id&&s.lines&&s.lines[0])out.push([s.q||0,s.lines[0].t]);return out.sort((a,b)=>b[0]-a[0]).slice(0,9)}
+ {const seen=new Set();(m.car||[]).forEach(e=>{const t=String(e.t||"");if(/^Chair .* held up “/.test(t)){if(seen.has(t))return;seen.add(t)}/* careers saved before 2026-12-28 hold the same line up to six times */out.push([e.q,e.t])})}for(const s of G.sto||[])if(s.mid==m.id&&s.lines&&s.lines[0])out.push([s.q||0,s.lines[0].t]);return out.sort((a,b)=>b[0]-a[0]).slice(0,9)}
 function chron(m,t){if(!m||m.P)return;m.car=m.car||[];m.car.push({q:G.n.q,t});if(m.car.length>8)m.car.shift()}
 // Voting record: rows [quarter, bill id, code, title] with code 1 Yea / 0 Nay / 2 Present / 3 Not Voting (older saves hold 0/1 only). Legislators keep their last 120 roll calls,
 // the player keeps 800 (rows carry the bill title because old bills leave the archive); every person also keeps lifetime totals m.vs=[Yeas,Nays,Present,Not Voting].
@@ -52,7 +52,11 @@ function favPrune(){if(!G.fav)return;for(const f of G.fav)if(f.called!=null&&!G.
  G.fav=G.fav.filter(f=>G.n.q-(f.q||0)<FAVAGE&&f.c!=null&&f.d!=null&&who(f.c)&&who(f.d))}
 // The sponsor receives the commitment and owes the supporting colleague the return favor.
 function favOwed(b,sp,c,why){G.fav.push({c:sp.id,d:c.id,q:G.n.q,bill:b.id});G.favMade=(G.favMade||0)+1;if(G.fav.length>60)G.fav.shift();
- buzz("deal",`${nm2(sp)} won ${nm2(c)}’s vote for “${b.t}” and now owes a favor in return.${why?` ${why}`:""}`,[sp.id,c.id])}
+ buzz("deal",`${[`${nm2(sp)} won ${nm2(c)}’s vote for “${b.t}” and now owes a favor in return.`,`${nm2(c)} will vote for “${b.t}”, and ${nm2(sp)} owes a favor for it.`,`${nm2(sp)} got ${nm2(c)} on “${b.t}” by promising a favor later.`][Math.floor(hn(c.id+sp.id,b.id)*3)%3]}${why?` ${why}`:""}`,[sp.id,c.id])}
+// a promise given on the merits: nothing is owed for it
+function gaveWord(b,sp,c){G.wordN=(G.wordN||0)+1;const k=Math.floor(hn(c.id,b.id)*3)%3,own=chType(c)=="keeper";
+ buzz("deal",own?[`${nm2(c)} read “${b.t}”, asked ${nm2(sp)} two questions and promised a vote. Nothing is owed for it.`,`${nm2(c)} will vote for ${nm2(sp)}’s “${b.t}” and turned down a favor in return.`,`${nm2(sp)} has ${nm2(c)}’s word on “${b.t}”. ${nm2(c)} does not take favors for votes.`][k]
+  :[`${nm2(sp)} asked ${nm2(c)} for a vote on “${b.t}” and offered nothing but the bill. It was enough.`,`${nm2(c)} will vote for “${b.t}”. ${nm2(sp)} made the case and made no promises.`,`${nm2(sp)} does not trade votes, and won ${nm2(c)} over to “${b.t}” without one.`][k],[sp.id,c.id])}
 function favPaid(f,b,sp,c){const i=G.fav.indexOf(f);if(i>=0)G.fav.splice(i,1);c.fv=(c.fv||0)+1;G.favPaid=(G.favPaid||0)+1;mdMark(sp,c,.35,"kept their word on a favor");mdMark(c,sp,.15,"was treated fairly");
  buzz("favor",`${nm2(c)} repays ${nm2(sp)} and backs “${b.t}”.`,[c.id,sp.id])}
 // ---- Co-sponsorship obligations (G.ob, optional saved field).
@@ -126,9 +130,11 @@ function worldTick(){try{vpEnsure();presExit()}catch(e){}try{ltEnsure();govExit(
   const cand=pool.slice(0,5);
   // a sponsor remembers who owes them: the whip round starts with a debtor when there is one, which is how a favor is collected
   const owing=pool.filter(x=>favDebt(x.m,sp));
-  const pick1=owing.length&&hs(b.id,G.n.q+3)<.7?owing[0]:cand[Math.floor(hs(b.id,G.n.q)*cand.length)],c=pick1.m,close=(c.p==sp.p?.25:-.15)+(c.fac==sp.fac?.2:0)+(b.ag!=null?.3-.18*Math.abs(posOf(c)[b.ag]-posOf(sp)[b.ag]):0)+(c.al==sp.id||sp.al==c.id?.3:0)+(c.int-.5)*.1+mdTie(c,sp)[0];
-  const debt=favDebt(c,sp),dw=dlWill(c,sp,b),willing=hs(c.id,b.id+G.n.q)<.45+close+dw[0];
-  if(willing||(debt&&hs(c.id,b.id+G.n.q+5)<dlHonor(c,b))){b.cmt=b.cmt||{};b.cmt[c.id]=1;n++;if(debt){debt.called=G.n.q;debt.bill=b.id;buzz("favor",`${nm2(sp)} calls in a favor from ${nm2(c)} on “${b.t}”.`,[sp.id,c.id])}else favOwed(b,sp,c,dw[1])}
+  const deal=chType(sp)!="keeper"&&hs(b.id,G.n.q+17)<.45?pool.slice(0,12).find(x=>chType(x.m)=="dealer"):null, // everyone knows whose vote can be had for a favor
+   pick1=owing.length&&hs(b.id,G.n.q+3)<.7?owing[0]:deal||cand[Math.floor(hs(b.id,G.n.q)*cand.length)],c=pick1.m,close=(c.p==sp.p?.25:-.15)+(c.fac==sp.fac?.2:0)+(b.ag!=null?.3-.18*Math.abs(posOf(c)[b.ag]-posOf(sp)[b.ag]):0)+(c.al==sp.id||sp.al==c.id?.3:0)+(c.int-.5)*.1+mdTie(c,sp)[0];
+  const debt=favDebt(c,sp),dw=dlWill(c,sp,b),merits=chType(c)=="keeper"||chType(sp)=="keeper", // someone who keeps their word neither sells a vote nor buys one: the bill has to be close to the other's own view
+   willing=(!merits||pick1.v>-.2&&chType(c)!="dealer")&&hs(c.id,b.id+G.n.q)<.45+close+dw[0];
+  if(willing||(debt&&hs(c.id,b.id+G.n.q+5)<dlHonor(c,b))){b.cmt=b.cmt||{};b.cmt[c.id]=1;n++;if(debt){debt.called=G.n.q;debt.bill=b.id;buzz("favor",`${nm2(sp)} calls in a favor from ${nm2(c)} on “${b.t}”.`,[sp.id,c.id])}else if(merits)gaveWord(b,sp,c);else favOwed(b,sp,c,dw[1])}
    else if(debt&&chType(c)!="keeper"&&hs(c.id,b.id+G.n.q+9)<.55)favBroken(debt,b,sp,c)}
 // (the ledger is pruned each quarter: an unused favor lapses after four years, so old debts stop mattering)
  // 1b) creditors collect: a favor is a vote the creditor can call in when their own bill needs it. The roll call decides
@@ -177,14 +183,8 @@ function worldTick(){try{vpEnsure();presExit()}catch(e){}try{ltEnsure();govExit(
 }
 // ---- the press: three outlets cover the same events differently
 const OUT={led:{n:"The Capitol Ledger",s:"Independent · Since the first session",c:"var(--br)",lean:0},her:{n:"Commonwealth Herald",s:"Progressive daily",c:"var(--D)",lean:-1},dis:{n:"The Free Dispatch",s:"Conservative weekly",c:"var(--R)",lean:1}};
-function nkind(x){const h=x.h;return/Federal law|State law|adopts/.test(h)?"law":/dies|vetoed/.test(h)?"fail":/Ethics|resigns|cleared|scandal/i.test(h)?"scandal":/Hurricane|Wildfire|Flood|Tornado/.test(h)?"disaster":/elections|wins|ousts|challenges|switches|clash/.test(h)?"politics":/budget|in review|working/.test(h)?"econ":"misc"}
-function framed(x,o,kind=nkind(x)){const k=kind,l=OUT[o].lean,pt=(x.b.match(/\((D|R)\)/)||x.h.match(/\((D|R)\)/)||[])[1]||(/Democratic/.test(x.b)?"D":/Republican/.test(x.b)?"R":""),side=pt=="D"?-1:pt=="R"?1:0;
- if(!l||k=="disaster"||k=="misc")return{h:x.h,d:""};
- const ally=side==l,foe=side==-l;
- const T={law:[ally?"Lawmakers deliver: ":foe?"Critics warn as ":"",ally?" — a win for voters.":foe?" — opponents promise a fight.":""],fail:[foe?"Setback: ":ally?"Stalled again: ":"","" ],scandal:[ally?"Questions mount: ":foe?"Smear or substance? ":"",""],politics:[ally?"Momentum: ":"",""],econ:["",l<0?" Workers feel it first.":" Taxpayers are watching."]}[k]||["",""];
- return{h:T[0]+x.h,d:T[1]}}
-function pressOf(o){const seen=new Set(),arr=G.news.filter(x=>{const k=JSON.stringify([x.h,x.b]);if(seen.has(k))return false;seen.add(k);return true}).map(x=>({...x,k:nkind(x)})),pri={law:5,scandal:5,politics:4,fail:4,econ:3,disaster:4,misc:1};
- const sc=x=>(pri[x.k]||1)+(x.h.includes(G.home)||x.b.includes(G.home)?3:0)+(x.h.includes(G.me.nm)||x.b.includes(G.me.nm)?4:0)-(/ adopts:/.test(x.h)&&!x.h.startsWith(G.home)?3:0),lead=arr.slice(0,14).sort((a,b)=>sc(b)-sc(a))[0];return{lead,rest:arr.filter(x=>x!==lead).slice(0,9)}}
+function nkind(x){const h=x.h;return/Federal law|State law|adopts|\benacts\b|\bbecomes law\b|^New law in |^Congress sends|clears Congress/.test(h)||/^(?:Gov\.|President) .+ (?:signs|signed) the .+\d+[–-]\d+/.test(x.b||"")?"law":/dies|vetoed/.test(h)?"fail":/Ethics|resigns|cleared|scandal/i.test(h)?"scandal":/Hurricane|Wildfire|Flood|Tornado/.test(h)?"disaster":/elections|wins|ousts|challenges|switches|clash/.test(h)?"politics":/budget|in review|working|^Recession|^Recovery|^Jobless|^Layoffs|^Paychecks|^Fed (?:raises|cuts)|^Debt passes|^Deficit tops|[Hh]ousing costs|is hiring across|cannot find workers|^Trade partners|[Bb]anking stress|[Gg]lobal slowdown/.test(h)?"econ":"misc"}
+// What each paper runs, leads with and says is worked out in pressdesk.js (pressOf, framed, pdEditorial).
 // The person a story is about: a name in the headline wins, then "You …" means the player, then whoever is named first in the text.
 // (It used to take the first member in chamber order, so "You win the Governor race" carried the defeated rival's face.)
 // "Gov. Taylor Yoder cleared in Kansas" is about the governor of Kansas, not a namesake in the House. Governors of other states are known by their state.
@@ -199,20 +199,16 @@ function actorByName(x){const h=String(x.h||""),b=String(x.b||""),gv=govNamed(h+
 // whose story it is, as news() stores it: the writer's word first, else the one person the text can mean
 function newsWho(m,x){if(m){if(m.P||m===G.me)return 0;if(m.id&&who(m.id)===m)return m.id;if(m!==G.gov&&m!==G.prs)return-1}const a=actorByName(x);return a?a.P||a===G.me?0:a.id&&who(a.id)===a?a.id:undefined:undefined}
 function opinion(o,lead,kindOverride){const a=appr(),h0_=h0(),mood=G.n.mood,l=OUT[o].lean;const t=G.off<0?"the political field open to challengers":a>58?"approval high":a<42?"approval falling":"opinion divided";
- const e=h0_.u>6?"unemployment is a worry":h0_.u<4.2?"jobs are plentiful":"the economy is steady";
- if(lead){const kind=kindOverride||nkind(lead),takes={
- law:["The next test is how the law affects public services and working households.","The next test is whether the law’s costs are justified and its obligations enforceable.","Enactment is only one milestone; implementation, legal challenges and measured outcomes matter."],
- fail:["Those who expected help from the proposal will want to know what lawmakers try next.","A defeated proposal is an opportunity to reconsider its costs and scope.","The outcome leaves open whether a narrower compromise could command a majority."],
- scandal:["Public office requires accountability even when it is politically inconvenient.","The same evidentiary standard should apply regardless of party.","Distinguish established findings from allegations as the investigation proceeds."],
- politics:["Look beyond the personalities to what their choices mean for public services and voters.","The campaign should be judged on its record and the commitments it can afford to keep.","Watch which coalitions form and what their participants ask for in return."],
- disaster:["The first concern is whether households can recover and basic services are restored.","Emergency resources should reach those affected without losing fiscal oversight.","Recovery and the effectiveness of public decisions will be the next developments to track."],
- econ:["The household impact matters as much as national aggregates.","Revenue, borrowing costs and the durability of growth matter alongside the headline.","Compare the latest figures with prior quarters and separate observed changes from policy claims."]};
+ const uy=h0_.hist&&h0_.hist.length>4?h0_.hist[h0_.hist.length-5][0]:h0_.u,e=h0_.u>6?"unemployment is a worry":h0_.u-uy>.8?"jobs are getting harder to find":h0_.u<4.2?"jobs are plentiful":"the economy is steady";
+ if(lead&&/\bcleared\b/.test(lead.h||"")&&/ended without charges/.test(lead.b||""))return "The probe is over and brought no charges. That settles the legal question; whether the public’s trust returns depends on what the office does next.";
+ if(lead&&/\bresigns\b/.test(lead.h||""))return "A resignation answers one question and leaves others open. The public is owed a full account of what happened, and a successor who can restore confidence in the office.";
+ if(lead){const kind=kindOverride||nkind(lead);
  const R=G.rwl&&lead.rk&&G.rwl[lead.rk];
  if(R&&R.p&&(R.who||R.won)){const win=R.who||"You",d=R.p=="D",r=R.p=="R",off=R.k=="pres"?"the presidency":R.k=="gov"?"the governorship":R.k=="seat"?"the seat":"the office",own=l<0?d:l>0?r:null;
   if(own===true)return `${R.who?R.who+" wins":"You win"} ${off}, and this paper’s readers will say it was earned. A mandate is only a promise to deliver: the first budget and the first appointments will show whether it is kept.`;
   if(own===false)return `This paper did not back ${R.who||"the winner"}, and says so plainly. The result is the voters’ to give. ${R.who?"The winner":"You"} will now be judged on the budget and the appointments, not the campaign.`;
   return `The voters have chosen, and the paper’s job now is to hold the result to account. ${R.who?"The winner":"You"} will be measured by the first budget, the first appointments and whether campaign promises survive contact with the legislature.`}
- if(takes[kind])return `On today’s lead: “${lead.h}”. ${takes[kind][l<0?0:l>0?1:2]} ${kind==="econ"?sn(G.home)+" unemployment is "+f1(h0_.u)+"%.":""}`.trim();
+ return pdEditorial(o,lead,kind);
  }
  return l<0?`Working families will judge ${G.home}’s leaders on whether ${e}. With ${t}, the question is who gets the benefit of the doubt.`:l>0?`The budget office keeps score even when politicians do not. ${e[0].toUpperCase()+e.slice(1)}. With ${t}, the bills now moving will show who is serious about spending.`:`${e[0].toUpperCase()+e.slice(1)}. With ${t}, the next session will test whether the parties can still cut deals.`}
 

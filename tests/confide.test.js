@@ -27,7 +27,7 @@ test("nothing the player does moves Trust, a vote, a price, an endorsement or th
 });
 test("being there costs one slot, and a full schedule still leaves something to say", () => {
   const r = J(game(), `(()=>{const m=bond(P[0]),it=tell(m,"parent");G.cap=0;inboxAct(it.id,"go");const st=it.st,cap=G.cap,full=msg;inboxAct(it.id,"listen");const n=bond(P[1]),j=tell(n,"ill");G.cap=2;inboxAct(j.id,"go");return{st,cap,full,after:it.st,a:cnOf(m.id).a,left:G.cap,due:j.due-j.q,labels:j.opts.map(o=>o.l)}})()`);
-  assert.deepEqual([r.st, r.cap, r.after, r.a, r.left, r.due], ["open", 0, "done", "yes", 1, 1]); assert.match(r.full, /schedule is full/); assert.match(r.labels[0], /\(1 slot\)$/); r.labels.slice(1).forEach(l => assert.doesNotMatch(l, /slot/));
+  assert.deepEqual([r.st, r.cap, r.after, r.a, r.left, r.due], ["open", 0, "done", "yes", 1, 1]); assert.match(r.full, /no day left/); assert.match(r.labels[0], /^(Clear|Give up) /, "the cost is said the way a person would say it"); r.labels.forEach(l => assert.doesNotMatch(l, /slot/));
 });
 test("the right word depends on the person, and exactly one of the three is right for each kind", () => {
   const r = J(game(), `Object.keys(CHT).map((k,i)=>["listen","carry","other"].map((o,j)=>{const m=bond(P[i*3+j],k),it=tell(m,"parent");inboxAct(it.id,o);return[cnOf(m.id).a,it.res]}))`);
@@ -64,11 +64,30 @@ test("advancing with it unanswered names the person, and silence ends the confid
   assert.ok(r.w.includes(`${r.nm}, who told you something in confidence, will hear nothing from you`)); assert.deepEqual([r.stop, r.a, r.again], [true, "no", false]);
 });
 test("a career saved before this feature, and one saved with a matter open, load and go on", () => {
-  const r = J(game(), `(()=>{delete G.cn;cnTick();const old=G.cn.L.length;const m=bond(P[0]);const it=tell(m,"ill");const t=JSON.stringify(G);G=JSON.parse(t);const n=who(m.id);inboxAct(G.inbox.find(i=>i.id==it.id).id,"go");G.n.q+=3;cnTick();return{old,a:cnOf(n.id).a,dig:G.dig.some(d=>d.t.startsWith(n.nm+" stopped you in the hallway. The doctors are pleased"))}})()`);
+  const r = J(game(), `(()=>{delete G.cn;cnTick();const old=G.cn.L.length;const m=bond(P[0]);for(G.n.q=28;cnFails({id:m.id,q:G.n.q,k:"ill"});G.n.q++);const it=tell(m,"ill");const t=JSON.stringify(G);G=JSON.parse(t);const n=who(m.id);inboxAct(G.inbox.find(i=>i.id==it.id).id,"go");G.n.q+=3;cnTick();return{old,a:cnOf(n.id).a,dig:G.dig.some(d=>d.t.startsWith(n.nm+" stopped you in the hallway. “The scan was clear."))}})()`);
   assert.deepEqual(r, { old: 0, a: "go", dig: true });
 });
 test("the card says why they came and when, leaves the rest to be found out, and marks no answer as the right one", () => {
   const r = J(game(), `(()=>{const it=tell(bond(P[0]),"parent"),h=itemH(it),other=itemH(post("ask",{key:"z",mid:P[1].id,sub:"hello",t:"x",body:"y",opts:[{id:"a",l:"A"},{id:"b",l:"B"}]}));const cls=t=>[...t.matchAll(/<button class="([^"]*)" *(?:disabled)? onclick="inboxAct/g)].map(x=>x[1]);return{why:it.why,c:cls(h),n:it.opts.length,o:cls(other)}})()`);
-  assert.equal(r.why, "They told you because of the years behind you, and nobody else here needs to know. It has to be this quarter.");
+  assert.equal(r.why, "They told you because of the years behind you, and nobody else here knows.");
   assert.equal(r.c.length, 4); assert.equal(r.n, 4); assert.equal(new Set(r.c).size, 1); assert.match(require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/ui4.css"), "utf8"), /\.it\.even button\{background:#fff9ea !important/, "the desk colors the first answer unless the card is marked even"); assert.deepEqual(r.o, ["", "s"], "an ordinary request still has a main answer");
+});
+test("an illness can end badly: they say so first to the player, stand down, die at home, and the family writes", () => {
+  const run = (a, k = "keeper") => J(game(), `(()=>{const m=bond(P[0],"${k}");for(G.n.q=28;!cnFails({id:m.id,q:G.n.q,k:"ill"});G.n.q++);const it=tell(m,"ill");if("${a}"=="none"){it.st="expired";cnExpire(it,m)}else inboxAct(it.id,"${a}");
+    const pr0=retirePr(m)<1,run0=willRun({...m,chr:m.chr},pch(),2029,G.home);G.n.q+=3;cnTick();cnTick();const w=G.inbox.filter(i=>i.sub=="worse"),dig=G.dig.filter(d=>d.t.includes(m.nm)).length,cap=G.cap=2,V0=m.rel;if(w[0])inboxAct(w[0].id,"sit");
+    const o={a:cnOf(m.id).a,n:w.length,body:w[0]&&w[0].body,why:w[0]&&w[0].why,cap:G.cap,rel:m.rel===V0,pr0,pr:retirePr(m),stand:willRun(m,pch(),2029,G.home),pub:mdLeave(m)[2],when:cnWhen(m,"ill"),news0:G.news.filter(n=>JSON.stringify(n).includes(m.nm)).length,dig};
+    G.n.q+=9;cnTick();o.alive=!m.out;retire(m,"retired","Retired");cnTick();o.how1=m.out.how;G.n.q+=2;cnTick();cnTick();o.how=m.out.how;const L=G.inbox.filter(i=>i.sub=="end");o.letters=L.length;o.letter=L[0]&&L[0].body;o.news=G.news.filter(n=>JSON.stringify(n).includes("dies at")&&JSON.stringify(n).includes(m.nm)).length;return o})()`);
+  const y = run("go"); assert.deepEqual([y.n, y.cap, y.rel, y.pr0, y.pr, y.stand, y.alive, y.how1, y.how, y.letters, y.news], [1, 1, true, true, 1, false, true, "retired", "died", 1, 1]);
+  assert.match(y.body, /did not do what they had hoped/); assert.match(y.pub, /are going home to be with family\.$/); assert.doesNotMatch(y.pub, /ill/, "the public is not told"); assert.equal(y.news0, 0); assert.equal(y.when, "when I told you that I was ill"); assert.match(y.letter, /The family wrote to you by hand\. “We knew that you knew\. We heard about the afternoon you gave up\./);
+  const n = run("none"); assert.deepEqual([n.n, n.dig, n.letters, n.how, n.pr], [0, 0, 0, "died", 1], "someone who got no answer goes home without telling the player");
+});
+test("about three in ten illnesses end badly, as the cited survival figure says, and nothing the player does decides which", () => {
+  const r = J(game(), `(()=>{let n=0;for(let i=0;i<4000;i++)n+=cnFails({id:1000+i,q:20+i%60,k:"ill"});return{s:n/4000,c:CNWORSE,p:cnFails({id:5,q:30,k:"parent"}),same:[1,2,3,4,5,6].every(i=>cnFails({id:i,q:30,k:"ill",a:"go"})===cnFails({id:i,q:30,k:"ill",a:"no"}))}})()`);
+  assert.equal(r.c, .295); assert.ok(Math.abs(r.s - (1 - .705)) < .025, r.s); assert.equal(r.p, false); assert.ok(r.same);
+});
+test("each kind has its own words for how it ends, and none of them is the same good news", () => {
+  const r = J(game(), `Object.keys(CHT).map(k=>[k,CNILL[k].well,CNILL[k].worse,CNEND[k]])`);
+  for (const f of [1, 2, 3]) assert.equal(new Set(r.map(x => x[f])).size, 7);
+  for (const x of r) for (const t of x.slice(1)) { assert.ok(t.length > 40); assert.doesNotMatch(t, /doctors are pleased|undefined|—|%/); }
+  r.find(x => x[0] === "keeper").slice(1).forEach(t => assert.doesNotMatch(t, /[a-z]’(s|t|re|ll|ve|d|m)\b/));
 });

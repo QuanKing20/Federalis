@@ -25,7 +25,7 @@ test("the energy picture adds up to the grid's own capacity and pipeline, sits b
   run("ENSUB='st'");
   assert.equal(run("JSON.stringify(G)"), before);
 });
-test("the drafting verdict states the same cost, winners and vote as the analysis below it, and only for a fresh analysis", () => {
+test("the drafting verdict states the cost, winners and vote of the analysis, and an edited draft keeps it only under an out-of-date notice", () => {
   const run = game(5, 4);
   assert.equal(run("cpDraftH()"), "", "nothing before an analysis");
   run(`TXT=${JSON.stringify(TXT)};an()`);
@@ -38,11 +38,12 @@ test("the drafting verdict states the same cost, winners and vote as the analysi
   assert.equal((html.match(/<li><span>/g) || []).length, 5, "five income groups");
   const w = JSON.parse(run(`(()=>{const V={};V[DR.ch]=DR.P;const h=G.S[G.home];const b={id:DR.bid,p:DR.P,sp:{id:0,p:G.me.p},i:bi(DR.P),def:DR.fed?0:stat(h,DR.P)/rev(h),ver:V};return JSON.stringify(whip(b,DR.ch))})()`));
   assert.match(html, new RegExp(`${w.yy} of ${w.tot} would vote Yea`));
-  assert.match(html, /A practice count, not a promise/);
+  assert.match(html, /Members can still change their minds/);
   assert.match(run("rD()"), /cp-draft/, "it is part of the analysis page");
   assert.equal(run("JSON.stringify(G)"), before);
   run(`TXT=TXT+" Spend $1 million on parks."`);
-  assert.equal(run("cpDraftH()"), "", "an edited draft has no verdict until it is analysed again");
+  const old = run("rD()"), note = old.indexOf("This analysis is out of date"), at = old.indexOf("cp-draft");
+  assert.ok(note >= 0 && at > note, "an edited draft shows the old verdict only below the out-of-date notice");
 });
 test("the road ahead says what a blocked race needs, and a fixable bar is not 'Cannot run yet'", () => {
   const run = runtime(ROOT);

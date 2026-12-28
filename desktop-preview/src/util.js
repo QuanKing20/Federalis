@@ -15,8 +15,11 @@ const sg=(x,d=1)=>{const r=+x.toFixed(d);return msign(r)+Math.abs(r).toFixed(d)}
 const capFirst=s=>{s=String(s);return s.charAt(0).toUpperCase()+s.slice(1)};
 const esc=s=>String(s).replace(/&(?!(?:amp|lt|gt|quot|#39);)|[<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]),$=i=>document.getElementById(i),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),f1=x=>x.toFixed(1),f2=x=>x.toFixed(2);
 const cnt=(n,w,m)=>`${n} ${n==1?w:m||w+"s"}`;
-let R=1,G=null,tab="Office",kp="u",sel=null,msg="",MET="u",DR=null,TTL="",DFID=0,DRC=0,ICH="",CHV="SH",STX="",TXT="Raise the minimum wage by $2. Spend $400 million on education. Raise the income tax by 0.5 points. In 1 year.";
-function rnd(){let t=R=(R+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
+// CXW records what an answer does while it is applied, CXREV counts such records, hnK reloads hn() on a copy (all three: choices.js). rndB loads every die low (-1) or high (1) there; after 400 dice they are fair again, so no search can hang. hnK and rndB are 0 in the real game.
+// hidden(c): a judgement the player cannot see (would this member take the trade, does this reporter check). On a copy with loaded dice it goes both ways, so a card can only say what may happen; in the real game it is c itself.
+let CXW=null,CXREV=0,hnK=0,rndB=0,rndH=0,rndN=0;const hidden=c=>rndH?rndH<0:!!c;const rndL=u=>!rndB||rndN++>400?u:rndB<0?u*.05:.95+u*.05;
+let R=1,G=null,tab="Office",kp="u",sel=null,msg="",MET="u",DR=null,TTL="",DFID=0,DRC=0,ICH="",CHV="SH",STX="",TXT="Raise the minimum wage by $2. Spend $400 million on education. Raise the income tax by 0.5 points. This law takes effect in 1 year.";
+function rnd(){let t=R=(R+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return rndL(((t^t>>>14)>>>0)/4294967296)}
 const gs=()=>{let a=0;for(let i=0;i<6;i++)a+=rnd();return(a-3)*1.4142},pick=a=>a[Math.floor(rnd()*a.length)];
 // Surnames. Nobody the game invents shares the player's surname, which would read as family; the same single draw is used, so careers without a clash are unchanged.
 const surOf=m=>String(m&&m.nm||"").trim().split(/\s+/).pop().toLowerCase(),notMine=n=>G&&G.me&&surOf(G.me)===n.toLowerCase()?LN[(LN.indexOf(n)+1)%LN.length]:n;
@@ -118,7 +121,9 @@ const RULE_RAW_POWER = (function () {
     const q = ddScale([k, 0], y);
     const yl = ddScale(log2m, y);
     const zt = ddAdd(q, yl);
-    if (!Number.isFinite(zt[0]) || Math.abs(zt[0]) > 1100) throw RangeError("power output exponent");
+    // Permanent policies can outlive the representable tail of their decay.
+    if (zt[0] < -1075) return negativeBase && y % 2 !== 0 ? -0 : 0;
+    if (!Number.isFinite(zt[0]) || zt[0] > 1100) throw RangeError("power output exponent");
     let n = Math.round(zt[0]);
     const frac = (zt[0] - n) + zt[1];
     if (frac > 0.5) n += 1; else if (frac < -0.5) n -= 1;
@@ -139,10 +144,11 @@ const RULE_RAW_POWER = (function () {
       if (!(ad < 2)) throw RangeError("power overflow");
       result = ad * TWO_1023;
       if (!Number.isFinite(result)) throw RangeError("power overflow");
-    } else if (n === -1022) {
-      if (ad < 1) throw RangeError("power subnormal output");
-      result = ad * MIN_NORMAL;
-      if (!(result >= MIN_NORMAL) || !Number.isFinite(result)) throw RangeError("power output exponent");
+    } else if (n <= -1022) {
+      // Form 2^(n+1022) first, leaving only the final product to round into the subnormal range.
+      dv.setUint32(0, (n + 1022 + 1023) << 20);
+      dv.setUint32(4, 0);
+      result = ad * dv.getFloat64(0) * MIN_NORMAL;
     } else if (n >= -1021 && n <= 1022) {
       dv.setUint32(0, (n + 1023) << 20);
       dv.setUint32(4, 0);

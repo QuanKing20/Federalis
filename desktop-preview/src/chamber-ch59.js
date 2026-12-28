@@ -57,7 +57,7 @@
     const sec = main.querySelector(".economic-report"); if (!sec || sec.dataset.ch59) return;
     const k = sec.querySelector(":scope > .justice-kpis"), br = sec.querySelector(":scope > .just-brief"), dr = sec.querySelector(".just-draft");
     if (!k || !br || !dr) return;
-    const top = el("div", "ch59-top"); k.before(top); top.append(k, br, dr); sec.dataset.ch59 = "1";
+    const top = el("div", "ch59-top"); k.before(top); if (sec.querySelector(":scope > .cp-justice")) { k.remove(); top.classList.add("ch59-wide"); } else top.append(k); /* the stages above already hold these six figures */ top.append(br, dr); sec.dataset.ch59 = "1";
   }
   function shell() {
     const dec = document.querySelector("button.dec");

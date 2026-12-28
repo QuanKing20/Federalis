@@ -8,7 +8,7 @@ const test = (n, f) => nodeTest(n, { skip: SKIP, timeout: 240000 }, f);
 const SHIPPED = new URL(require("../desktop-preview/tools/runtime-profile/launch.cjs").start(path.join(__dirname, "..", "desktop-preview"), { testPort: 47865, desktop: true }).url).search;
 async function open(browser, q = "") {
   const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
-  await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href + q); await p.waitForTimeout(600);
+  await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href + (q || "?plain=1")); await p.waitForTimeout(600);
   await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 8; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); });
   return p;
 }
@@ -21,7 +21,7 @@ test("every main screen uses the same banner: painted pages are compact (Press i
     for (const t of ["People", "Draft", "Laws", "State", "News", "Courts", "Justice", "Economy", "Energy", "History", "Legislature"]) {
       await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(350);
       const r = await p.evaluate(() => { const v = document.querySelector("main.view"), h = v.querySelector("header.scene,header.economic-mast,header.cir-mast"); if (!h) return null; const T = h.querySelector("h1,h2"); return { h: h.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(T).fontSize) }; });
-      if (!r || r.h < (t === "News" ? 40 : ["Draft", "Laws", "State", "Courts", "Justice", "Economy", "Energy", "History"].includes(t) ? 110 : 195) || r.h > (t === "People" ? 330 : 230) || r.fs < (t === "News" ? 20 : 40)) bad.push(t + ":" + JSON.stringify(r));
+      if (!r || r.h < (t === "News" ? 40 : ["Draft", "Laws", "State", "Courts", "Justice", "Economy", "Energy", "History", "Legislature"].includes(t) ? 110 : 195) || r.h > (t === "People" ? 330 : 230) || r.fs < (t === "News" ? 20 : 40)) bad.push(t + ":" + JSON.stringify(r));
     }
     assert.deepEqual(bad, [], "banners differ: " + bad.join("; "));
   } finally { await b.close(); }
