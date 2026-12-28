@@ -58,8 +58,8 @@ test("each kind leaves office for a reason of its own, and the reason is true", 
   }
   assert.ok(r.k1[2].includes(`${r.lim} years`));
   // in the news of one election, people of one kind do not all give the same sentence, and nobody who overstayed a promise is said to have kept it to the day
-  const v = JSON.parse(g.run(`(()=>{const m=members("SH").find(m=>!m.P),id=m.id,o={};for(const k of ["fighter","homebody"]){m.chr=k;m.yrs=8;m.dl=20;o[k]=new Set();for(let i=0;i<40;i++){m.id=9000+i;o[k].add(mdLeave(m)[2])}o[k]=[...o[k]]}m.id=id;m.chr="keeper";m.yrs=mdTerm(m)+2;o.late=mdLeave(m)[2];return JSON.stringify(o)})()`));
-  assert.equal(v.fighter.length, 4); assert.equal(v.homebody.length, 4); assert.match(v.late, /stayed only to finish the term/);
+  const v = JSON.parse(g.run(`(()=>{const m=members("SH").find(m=>!m.P),id=m.id,o={};for(const k of ["fighter","homebody"]){m.chr=k;m.yrs=8;m.dl=20;o[k]=new Set();for(let i=0;i<40;i++){m.id=9000+i;o[k].add(mdLeave(m)[2])}o[k]=[...o[k]]}m.id=id;m.chr="keeper";m.yrs=mdTerm(m)+2;o.late=mdLeave(m)[2];m.yrs=mdTerm(m)+7;o.long=mdLeave(m)[2];return JSON.stringify(o)})()`));
+  assert.equal(v.fighter.length, 4); assert.equal(v.homebody.length, 4); assert.match(v.late, /stayed only to finish the term/); assert.match(v.long, /promise to leave after \d+ years\. It took them \d+\.$/, "seven years past a promise is not a finished term");
 });
 
 test("the reason a friend left is part of their goodbye", () => {
