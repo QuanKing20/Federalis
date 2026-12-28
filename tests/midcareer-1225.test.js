@@ -219,7 +219,9 @@ test("the road-ahead and career centerpieces draw real state without changing it
 });
 
 test("the editors' note on an election gives a view tied to the paper, and the road ahead honours term limits", () => {
-  const run = career("OH", 5, 24);
+  let run = null;
+  for (let sd = 5; sd < 25 && !run; sd++) { const r = career("OH", sd, 24); if (r("G.off===0&&G.me.hy&&G.me.hy[0]===6")) run = r; } // a member re-elected three times
+  assert.ok(run, "a career in twenty reached a fourth term");
   const lead = JSON.parse(run(`JSON.stringify(G.news.filter(x=>x.rk&&G.rwl[x.rk]&&G.rwl[x.rk].who)[0]||null)`));
   assert.ok(lead, "an election story exists");
   const her = run(`opinion("her",${JSON.stringify(lead)})`), dis = run(`opinion("dis",${JSON.stringify(lead)})`);
