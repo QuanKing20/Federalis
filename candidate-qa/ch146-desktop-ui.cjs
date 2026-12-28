@@ -9,7 +9,7 @@ const fs = require("node:fs"), path = require("node:path"), assert = require("no
 const root = path.resolve(process.argv[2] || "desktop-preview");
 const out = path.resolve(process.argv[3] || "studio-shots/ch146");
 const receiptPath = path.resolve(process.argv[4] || "ch146-desktop-ui-receipt.json");
-const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 48005 });
+const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 32005 });
 const configs = [[1440, 900, 100, 100], [1440, 900, 100, 125], [1440, 900, 125, 125], [1280, 720, 100, 100], [1280, 720, 100, 125], [1280, 720, 125, 125]];
 const tabs = ["Office", "Elections", "Legislature", "News", "History"];
 const rows = [], keyRows = [];

@@ -7,7 +7,7 @@ const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs")
 let GAME = null;
 // Advancing with decisions open first shows a warning (PR 1049); these tests mean to advance, so they press "Advance anyway" when it shows.
 async function withGame(w, h, fn) {
-  if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47862, desktop: true }); await GAME.listen(); }
+  if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30862, desktop: true }); await GAME.listen(); }
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();

@@ -239,3 +239,24 @@ test("Michigan: primary on the Tuesday after the first Monday in August; petitio
     assert.equal(fil.getUTCDay(), 2, y + " Tuesday"); assert.equal((pri - fil) / 864e5, 105);
   }
 });
+
+test("Pennsylvania, Illinois and Georgia: dates worked out from the rules and equal to the FEC 2026 dates", () => {
+  const fr = (st, y) => JSON.parse(run(`JSON.stringify(filRaw("${st}",${y}))`));
+  const dt = (st, y) => { const r = fr(st, y); return [new Date(Date.UTC(y, r.pm - 1, r.pd)), new Date(Date.UTC(r.prior ? y - 1 : y, r.fm - 1, r.fd))]; };
+  // 2026: FEC dates (PA 3/10 and 5/19; IL 11/3/2025 and 3/17; GA 3/6 and 5/19)
+  assert.deepEqual([fr("PA", 2026).fm, fr("PA", 2026).fd, fr("PA", 2026).pm, fr("PA", 2026).pd], [3, 10, 5, 19]);
+  assert.deepEqual([fr("IL", 2026).fm, fr("IL", 2026).fd, fr("IL", 2026).pm, fr("IL", 2026).pd], [11, 3, 3, 17]);
+  assert.deepEqual([fr("GA", 2026).fm, fr("GA", 2026).fd, fr("GA", 2026).pm, fr("GA", 2026).pd], [3, 6, 5, 19]);
+  // 2028: PA's presidential-year primary is the fourth Tuesday of April
+  assert.equal(run('priTxt("PA",2028)'), "April 25, 2028"); assert.equal(run('priTxt("PA",2030)'), "May 21, 2030");
+  assert.equal(run('priTxt("IL",2028)'), "March 21, 2028"); assert.equal(run('filTxt("IL",2028)'), "November 8, 2027");
+  assert.equal(run('priTxt("GA",2028)'), "May 23, 2028"); assert.deepEqual([fr("GA", 2028).fm, fr("GA", 2028).fd], [3, 10]);
+  for (let y = 2026; y <= 2040; y += 2) {
+    let [p, f] = dt("PA", y); assert.equal(p.getUTCDay(), 2); assert.equal(f.getUTCDay(), 2, "PA " + y + " tenth Tuesday"); assert.equal((p - f) / 864e5, 70);
+    assert.equal(p.getUTCMonth(), y % 4 === 0 ? 3 : 4); assert.ok(y % 4 === 0 ? p.getUTCDate() >= 22 : p.getUTCDate() >= 15 && p.getUTCDate() <= 21);
+    [p, f] = dt("IL", y); assert.equal(p.getUTCDay(), 2); assert.equal(p.getUTCMonth(), 2); assert.ok(p.getUTCDate() >= 15 && p.getUTCDate() <= 21); assert.equal((p - f) / 864e5, 134);
+    [p, f] = dt("GA", y); assert.equal(p.getUTCDay(), 2); assert.equal(f.getUTCDay(), 5, "GA " + y + " qualifying closes on a Friday"); assert.equal((p - f) / 864e5, 74);
+    const gen = new Date(Date.UTC(y, 10, 1)); while (gen.getUTCDay() !== 1) gen.setUTCDate(gen.getUTCDate() + 1); gen.setUTCDate(gen.getUTCDate() + 1);
+    assert.equal((gen - p) / 864e5, 168, "GA " + y + " primary is 24 weeks before the general election");
+  }
+});

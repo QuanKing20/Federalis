@@ -1,6 +1,6 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),{chromium}=require("playwright");
-const root=path.resolve(process.argv[2]||"desktop-preview"),server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:48053});
+const root=path.resolve(process.argv[2]||"desktop-preview"),server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:32053});
 const rows=[],errors=[];
 (async()=>{await server.listen();const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 try{for(const [width,height,scale,text] of [[1280,800,100,100],[1440,900,125,120],[1920,1080,100,100]]){
