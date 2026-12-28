@@ -21,6 +21,7 @@ async function contrastFails(browser, p, tab) {
     while ((n = w.nextNode())) {
       const s = n.textContent.trim(); if (s.length < 3) continue; const e = n.parentElement;
       if (e.closest("svg,button,input,select,textarea,[aria-hidden=true]")) continue;
+      if (e.closest("details:not([open])") && !e.closest("summary")) continue;
       const r = document.createRange(); r.selectNodeContents(n); const bb = r.getBoundingClientRect();
       if (bb.width < 8 || bb.height < 6 || bb.bottom > vh || bb.top < 60 || bb.left < 210) continue;
       const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none") continue;
