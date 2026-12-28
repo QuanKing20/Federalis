@@ -399,7 +399,7 @@ test("a save made before the lobbying term reads the same votes", () => {
 // ---- the price of a promised signature
 const TRADE = `${FLOOR}const find=ok=>{for(const b of bills())for(const m of members(b.ch).filter(m=>!m.P&&!m.out&&m.id!==b.sp.id)){const t=tradeFor(m);if(!t||t.id===b.id)continue;const v=tx(m,b);if(v<LEAN&&ok(m,b,t,v))return{m,b,t}}return null};`;
 test("a promised signature is refused by a member too far away, asks more with each promise open, and cannot be sold twice", () => {
-  let far = 0, near = 0; for (const [sd, pt] of [[44, "D"], [46, "D"], [12, "D"], [7, "R"]]) { const g = pres(sd, pt); g.run("G.en=null");
+  let far = 0, near = 0; for (const [sd, pt] of [[44, "D"], [46, "D"], [12, "D"], [7, "R"], [5, "D"], [21, "D"]]) { const g = pres(sd, pt); g.run("G.en=null");
     const r = json(g, `(()=>{${TRADE}const go=x=>{G.met={};G.cap=4;G.cv=null;talk(x.m.id,x.b.id);cvAct('trade');return!!(x.b.cmt&&x.b.cmt[x.m.id]>0)};const o={};
       const f=find((m,b,t,v)=>v<-.55&&v>-.85);if(f)o.far=go(f);const n=find((m,b,t,v)=>m.p===chief('F').p&&v>-.3);if(n){o.b0=pmBar(n.m,n.t);o.near=go(n);G.met={};G.cv=null;talk(n.m.id,n.b.id);const b2=bills().find(b=>b.id!==n.b.id&&b.ch===n.b.ch&&b.sp.id!==n.m.id);o.again=b2?lobbyOpts({},n.m,b2).some(x=>x.id==='trade'):false;G.dl.push({st:'open',k:'sign',by:'me',bill:-5});o.b1=pmBar(n.m,n.t)}return o})()`);
     if ("far" in r) { far++; assert.equal(r.far, false, "too far: declined"); }
@@ -407,7 +407,7 @@ test("a promised signature is refused by a member too far away, asks more with e
   assert.ok(far > 0 && near > 0, `both cases met: ${far}, ${near}`);
 });
 test("own-party opponents of the promised bill remember the promise, and again when it is signed; the button says so first", () => {
-  let n = 0; for (const [sd, pt] of [[44, "D"], [46, "D"], [12, "D"], [7, "R"]]) { const g = pres(sd, pt); g.run("G.en=null");
+  let n = 0; for (const [sd, pt] of [[44, "D"], [46, "D"], [12, "D"], [7, "R"], [5, "D"], [21, "D"]]) { const g = pres(sd, pt); g.run("G.en=null");
     const r = json(g, `(()=>{${TRADE}const x=find((m,b,t,v)=>m.p===chief('F').p&&v>-.3&&pmAgainst(t).length>=3);if(!x)return null;const A=pmAgainst(x.t),top=A[0].m,rel0=top.rel;G.met={};G.cap=4;G.cv=null;talk(x.m.id,x.b.id);const h=convoH(),cap=G.cap;cvAct('trade');const mem=()=>(top.mem||[]).filter(e=>/signature|objection/.test(e.t||'')).length;const m1=mem(),rel1=top.rel;x.t.fin=x.t.p;deskTell(x.t,true);return{n:A.length,h,m1,m2:mem(),rel0,rel1,rel2:top.rel,free:G.cap===cap,kept:G.dl.some(d=>d.k==='sign'&&d.st==='kept')}})()`);
     if (!r) continue; n++; assert.ok(r.h.includes(`${r.n} in your own party lean Nay on it`), "the price is on the button"); assert.ok(r.free); assert.equal(r.m1, 1); assert.equal(r.m2, 2); assert.ok(r.kept); assert.ok(r.rel1 < r.rel0 && r.rel2 < r.rel1 - 1, `standing falls twice: ${r.rel0} ${r.rel1} ${r.rel2}`); }
   assert.ok(n > 0, "a promise with a price was made");
@@ -521,4 +521,40 @@ test("temperament still decides who trades: a member who does not trade votes is
     const r = json(g, `(()=>{const B=G.bills.filter(b=>b.lvl==='F'&&!b.req&&b.ch==='USH'&&(b.st==='committee'||b.st==='calendar'));const M=members('USH').filter(m=>!m.P&&!m.out),out={};const [b,t]=B;for(const k of ['keeper','dealer','fighter']){const m=M.find(m=>chType(m)===k&&m.id!==b.sp.id);const sp=t.sp;t.sp={id:m.id,p:m.p};t.st='calendar';out[k]=[!!tradeFor(m),lobbyOpts({},m,b).some(o=>o.id==='trade')];t.sp=sp}return out})()`);
     assert.deepEqual(r.keeper, [true, false]); for (const k of ["dealer", "fighter"]) { assert.deepEqual(r[k], [true, true], k); other++; } }
   assert.equal(other, 4);
+});
+// ---- second round of the reviewer's findings
+test("every federal bill in a member's chamber can be raised in a call, the most useful first and the rest under a fold", () => {
+  const g = pres(44); g.run("G.en=null"); let most = 0;
+  for (let i = 0; i < 6; i++) { const r = json(g, `(()=>['USH','USS'].map(ch=>{const B=G.bills.filter(b=>b.lvl==='F'&&!b.req&&b.ch===ch&&(b.st==='committee'||b.st==='calendar')),m=members(ch).find(m=>!m.P&&!m.out&&!B.some(b=>b.sp.id===m.id)),h=proActH(m);return{n:B.length,ok:B.filter(b=>lobbyOk(m,b)).length,btn:(h.match(/talk\\(/g)||[]).length,fold:/more bills? you can raise/.test(h)}}))()`);
+    for (const x of r) { assert.equal(x.ok, x.n); assert.equal(x.btn, x.n); assert.equal(x.fold, x.n > 4); most = Math.max(most, x.n); } g.run("G.en=null;G.cap=4;tick(1);if(G.off!==2){G.off=2;syncSeat();setExec('pres',G.me)}"); }
+  assert.ok(most > 4, "a chamber with more than four bills was met: " + most);
+});
+test("a rule you approved is not proposed again while it lasts, a shelved one waits two years, and an older save's rule in force is recognized; governors too", () => {
+  for (const off of [2, 1]) { const l = off === 2 ? "F" : "S"; const g = pres(44); g.run("G.en=null"); if (off === 1) g.run("G.off=1;syncSeat();setExec('gov',G.me);xNomAll('S')");
+    const r = json(g, `(()=>{const a=agOf('${l}','edu'),R=RULES.edu,has=i=>exRules('${l}',a).includes(R[i]),o={a0:[has(0),has(1)]},q0=G.n.q;const it=i=>({id:900+i,sub:'rule',ag:'edu',mid:headOf(a).id,rule:R[i],q:G.n.q,l:'${l}'});exAct(it(0),'fin');exAct(it(1),'shelve');o.a1=[has(0),has(1)];const M=G.ex.rm;G.ex.rm={};o.old=has(0);G.ex.rm=M;G.ex.ord.forEach(x=>{if(/ule: /.test(x.nm))x.st='done'});G.n.q=q0+7;o.a7=[has(0),has(1)];G.n.q=q0+8;o.a8=[has(0),has(1)];G.n.q=q0+16;o.a16=[has(0),has(1)];return o})()`);
+    assert.deepEqual(r, { a0: [true, true], a1: [false, false], old: false, a7: [false, false], a8: [false, true], a16: [true, true] }, l); }
+});
+test("in play, no department proposes the same approved rule twice within its life", () => {
+  for (const [off, sd] of [[2, 12], [1, 7]]) { const g = pres(sd); if (off === 1) g.run("G.off=1;syncSeat();setExec('gov',G.me);xNomAll('S')");
+    const seen = {}; let n = 0; for (let q = 0; q < 14; q++) { const L = json(g, `(()=>{const o=[];G.en=null;for(const i of G.inbox.filter(i=>i.st==='open'&&i.sub==='rule')){o.push(i.ag+':'+i.rule[0]);exAct(i,'fin')}return o})()`);
+      for (const k of L) { n++; assert.ok(!(k in seen), `${k} proposed in quarter ${seen[k]} and again in ${q}`); seen[k] = q; }
+      g.run(`G.cap=4;tick(1);if(G.off!==${off}){G.off=${off};syncSeat();setExec('${off === 2 ? "pres" : "gov"}',G.me)}`); }
+    assert.ok(n >= 2, "rules were proposed: " + n); }
+});
+test("Congress files no sales or property tax cut, raises no property tax, and words a sales item as the federal excise tax", () => {
+  // IRS, Understanding Taxes, https://apps.irs.gov/app/understandingTaxes/teacher/whys_thm04_les01.jsp and https://en.wikipedia.org/wiki/Property_tax_in_the_United_States (read 2026-12-28)
+  const g = pres(44);
+  const r = json(g, `(()=>{const F={},S={};for(const T of BL)for(const [lv,o] of [['F',F],['S',S]]){const b=genBill(h0(),T[1],{id:-1,p:'R'},new Set(BL.filter(c=>c!==T).map(c=>c[0])),null,lv);if(!b)continue;o[b.t]=1;if(b.p.some(p=>p.t==='tax'&&p.k==='prop'))o.prop=1}
+    return{F,S,ex:D({t:'tax',k:'sal',d:.25},h0(),true),pf:parse('Raise the property tax by 0.1 points',natView(h0())).bad.length,ps:parse('Raise the property tax by 0.1 points',h0()).bad.length}})()`);
+  assert.ok(!r.F.prop && !r.F["Property Tax Relief Act"] && !r.F["Sales Tax Relief Act"]); assert.ok(r.S["Property Tax Relief Act"] && r.S["Sales Tax Relief Act"], "states still do"); assert.ok(r.F["Health Access Act"]);
+  assert.match(r.ex, /federal excise taxes/); assert.deepEqual([r.pf, r.ps], [1, 0]);
+  const o = json(g, `(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req);const P=[{t:'sp',k:'edu',d:150}];return[amendOpts({...b,lvl:'F'},P),amendOpts({...b,lvl:'S'},P)].map(L=>L.filter(a=>a.kind==='offset').map(a=>a.l).join('|'))})()`);
+  assert.match(o[0], /federal excise tax/); assert.doesNotMatch(o[0], /sales/); assert.match(o[1], /sales tax/);
+});
+test("a President or governor hands on a briefing, not a district file; a legislator still hands on the file", () => {
+  for (const [off, w] of [[2, "President"], [1, "governor"], [3, null]]) { const g = pres(44); g.run("G.en=null");
+    const r = json(g, `(()=>{G.off=${off};return[ltFile(),ltJob()]})()`); if (w) assert.deepEqual(r, ["the transition briefing", w]); else assert.equal(r[0], "the district file"); }
+});
+test("adviser cards call it an approach, not a want", () => {
+  const g = pres(44); const o = json(g, "(()=>{const s=STY.pns.mk();return s?STY.pns.ask(s).opts.filter(o=>o.pick).map(o=>o.pick.wantL):null})()"); assert.ok(o && o.length >= 2); for (const x of o) assert.equal(x, "Approach");
 });

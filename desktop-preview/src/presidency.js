@@ -331,7 +331,7 @@ STY.pns={gap:99,title:()=>"National Security Adviser",
  step(s){if(!EXD()||EXL()!=="F"){sxEnd(s,"You left the office.");return}if(G.ex&&G.ex.nsa)sxEnd(s,"The post is filled.")},
  ask(s){if(!EXD()||EXL()!=="F"||(G.ex&&G.ex.nsa))return null;const C=s.d.c.map(who).filter(Boolean);
   return{t:"Who will advise you on security?",body:s.why,why:"There is no confirmation: the choice takes effect at once and shapes the advice you get in a crisis. A hawk will argue for force, a dove for restraint, and a pragmatist weighs each case. If you leave the post empty the White House staff will put someone forward when the first crisis comes.",dl:3,
-   opts:C.map((p,i)=>({id:"n"+i,l:`Name ${p.nm}`,pick:{mid:p.id,role:pnJob(p).replace(/^./,c=>c.toUpperCase()),want:pnAdv(p)}})).concat([{id:"ign",l:"Leave it for now"}])}},
+   opts:C.map((p,i)=>({id:"n"+i,l:`Name ${p.nm}`,pick:{mid:p.id,role:pnJob(p).replace(/^./,c=>c.toUpperCase()),wantL:"Approach",want:pnAdv(p)}})).concat([{id:"ign",l:"Leave it for now"}])}},
  act(s,oid){const i=/^n(\d)$/.exec(oid);if(!i||!EXD()||(G.ex&&G.ex.nsa))return false;const p=who(s.d.c[+i[1]]);if(!p)return false;pnsSet(p,0);s.d.res=1;return`${p.nm} is your National Security Adviser. The appointment needs no vote of the Senate.`},
  auto:()=>"The post stayed empty for now."};
 SXC.pns=["#7a8fb5","people","The White House"];
@@ -404,7 +404,7 @@ function pcReveal(s){const d=s.d,f=frInit(),sv=d.sev,A=d.adv||{},H=A.h!=null?who
 // ---- Lobbying for a vote ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // An executive cannot sponsor or amend, but Presidents and governors do telephone members before a vote. The existing conversation (`talk`) is reused: it costs a schedule slot unless the member already trusts you, records a memory, and moves their view through the vote model.
 // Only members of the chamber that holds the bill, still in office, for bills at the executive's own level that have not yet reached the signing desk.
-const lobbyBills=m=>{const lv=G.off===2?"F":"S";return(G.bills||[]).filter(b=>b&&!b.req&&!(b.sp&&b.sp.id===m.id)&&b.lvl===lv&&(b.st==="committee"||b.st==="calendar")&&b.ch&&b.ch===(typeof chOf==="function"?chOf(m):null)).slice(0,4)};
+const lobbyBills=m=>{const lv=G.off===2?"F":"S";return(G.bills||[]).filter(b=>b&&!b.req&&!(b.sp&&b.sp.id===m.id)&&b.lvl===lv&&(b.st==="committee"||b.st==="calendar")&&b.ch&&b.ch===(typeof chOf==="function"?chOf(m):null))};
 function lobbyOk(m,b){return!!(m&&b&&!m.P&&!m.out&&(G.off===1||G.off===2)&&lobbyBills(m).some(x=>x.id===b.id))}
 
 // Where a member stands on a bill now, and whether the call can change the count (same vote model the conversation uses; reading it changes nothing).
