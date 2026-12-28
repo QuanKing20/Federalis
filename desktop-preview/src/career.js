@@ -213,6 +213,11 @@ function seasonTick(){try{const C=G.camp,me=G.me;if(!C||C.dead||!me||G.off<0||G.
   why:"One card follows this race: it is updated when the standing changes, and it returns after you have dealt with it only if the race moves.",
   opts:[{id:"hq",l:"Open campaign headquarters"},{id:"later",l:"Not now"}]})
 }catch(e){}}
+// After a lost primary the player still holds the seat until the winner of the November election takes it. This says so, and says which of their bills would outlive them (leaveRisk: a co-sponsor still serving carries a bill on; without one it dies with the term). Pure: it reads state and changes nothing.
+function lastMonths(){try{const C=G.camp;if(!C||C.out!=="primary"||!G.me||![0,3,4,5].includes(G.off))return null;
+ const e=calendar().find(x=>x.k=="elect"),R=leaveRisk(),n=R.n,safe=R.safe,lost=R.lost,own=lost.slice(0,2).map(t=>"“"+t+"”").join(" and ");
+ const bills=!n?"None of your bills is moving, so nothing is left unfinished.":`${n==1?"Your one live bill":"Your "+n+" live bills"}: ${safe?`${safe} ${safe==1?"has a co-sponsor who would carry it on":"have co-sponsors who would carry them on"}`:"none has a co-sponsor who would carry it on"}${lost.length?`; ${lost.length==1?own+" dies":own+(lost.length>2?" and "+(lost.length-2)+" more die":" die")} with your term unless ${lost.length==1?"it":"they"} pass${lost.length==1?"es":""} first`:""}.`;
+ return`You lost the ${PN(G.me.p)} primary, so you are not on the November ballot. You remain ${OFF()} until the winner takes the seat after the ${e?e.lab:"November"} election. ${bills}`}catch(err){return null}}
 function seasonAct(it,oid){const done=t=>{it.st="done";it.res=t;it.end=G.n.q};
  if(oid=="hq"){done("You opened campaign headquarters.");tab="Elections";PRO=null;return render()}
  if(oid=="later"){done("You left the campaign for now. Campaign work only counts in the quarter you do it.");return render()}}
