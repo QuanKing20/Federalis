@@ -115,6 +115,12 @@ test("every state with a limit gets the last-term card and never 'you did not fi
     if (r.both) assert.doesNotMatch(r.b, /State Senate/, st); else assert.match(r.b, /State Senate/, st);
   }
 });
+test("each answer on the term-limit card says what it is for", () => {
+  const g = start("OH"); g.run("G.n.q=28"); serve(g, 0, 7.25);
+  const said = () => J(g, 'G.inbox=[];G.me.lt={};ltTick();const i=G.inbox.find(i=>i.sub=="ltlimit");return i.opts.map(o=>cxlOf("i:"+i.id+":"+o.id))');
+  const a = said(); assert.equal(a.length, 2); assert.match(a[0], /offices the law still leaves open/); assert.match(a[1], /Finish this term first/);
+  g.run('G.me.tlg="SH2034"'); assert.match(said()[1], /Run this race as planned\. If you win, that term is your last/);
+});
 test("a governor at the limit is told the rule; a member who simply missed filing still hears that", () => {
   const g = start("OH"); g.run(`G.off=1;G.gov=G.me;G.me.now="Governor";G.me.tm=2;G.run="none";G.camp=null;G.n.q=46`);
   assert.equal(J(g, "const L=ltOn();return L&&L.why"), "limit"); assert.match(J(g, "return ltWhy(ltOn())"), /two consecutive terms/);
