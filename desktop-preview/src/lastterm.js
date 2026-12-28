@@ -47,7 +47,7 @@ function ltTick(){const L=ltOn();if(!L)return;const me=G.me,R=ltRec(),k=L.yr;
  ltCalm(L);if(L.left<=2&&R["a"+k])ltWordCard(L)}
 // The calmer last day: someone who is leaving by choice (or lost a primary) still has a last day, and a successor to show around if the party has a nominee.
 function ltCalm(L){try{const k=L.yr,R=ltRec();if(R["L"+k]||!R["a"+k]||L.left>1)return;R["L"+k]=G.n.q;const H=ltHeir(L),ex=ltExec();
- post("lt",{key:"ltL"+k,sub:"ltlast",calm:1,tag:"Your last day",mid:H?H.id:null,pri:16,dl:2,t:H?`Your last day in office, before ${H.nm} takes over`:"Your last day in office",
+ post("lt",{key:"ltL"+k,sub:"ltlast",calm:1,tag:"Your last day",mid:H?H.id:null,pri:16,dl:2,t:H?`Your last day in office, with ${H.nm} your party’s nominee`:"Your last day in office",
   body:`${ltWhy(L)} The keys are yours until the oath. ${H?`${H.nm} (${H.p}) is your party's nominee. ${ex?"The transition is the part of the job nobody sees, and it is the first thing a new term is judged on.":"A colleague who has been shown the committee rooms and the people who return calls starts a term ahead."}`:"You can spend this last day on the people who worked for you, or on nothing."}`,
   why:"Each choice is remembered by the people it touches, and the first story after you leave opens from it.",
   opts:[...(H?[{id:"ltwalk",l:`Walk ${H.nm} through the office`}]:[]),{id:"ltstaff",l:"Spend the day placing your staff"},{id:"ltsilent",l:"Clear your desk and say nothing"}]})}catch(e){}}
