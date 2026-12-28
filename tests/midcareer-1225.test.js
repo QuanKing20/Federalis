@@ -196,7 +196,7 @@ test("an election story reads as a newspaper and the numbers go to a Why-you-won
   assert.ok(items.length >= 1);
   for (const x of items) {
     assert.doesNotMatch(x.b, /Biggest factors|points, from your side|Circumstances:|[+−-]\d+\.\d \(/, "no spreadsheet text in " + x.h);
-    assert.match(x.b, /won the .* race with \d+\.\d% of the vote/);
+    assert.match(x.b, /won the .* race with (\d+\.\d% of the vote|\d+ electoral votes, despite finishing second in the popular vote: \d+\.\d% to \d+\.\d%)/);
   }
   const h = JSON.parse(run(`JSON.stringify(G.news.filter(x=>x.rk&&G.rwl[x.rk]).map(x=>[x.h,pressWhyH(x)]))`)).find(a => a[1]);
   assert.ok(h, "a front-page story gets the chart");
