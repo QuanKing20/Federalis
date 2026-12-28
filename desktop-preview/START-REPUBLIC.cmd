@@ -1,6 +1,9 @@
 @echo off
 setlocal
-where node.exe >nul 2>nul
+rem Uses the Node.js that ships with the game (runtime\node.exe) when present, otherwise one installed on this computer.
+set "NODE_EXE=%~dp0runtime\node.exe"
+if not exist "%NODE_EXE%" set "NODE_EXE=node.exe"
+"%NODE_EXE%" --version >nul 2>nul
 if errorlevel 1 (
   echo Republic needs Node.js 22 or newer, which is not installed on this computer.
   echo Download the LTS version from https://nodejs.org , install it, then double-click this file again.
@@ -8,7 +11,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-node "%~dp0tools\runtime-profile\desktop.cjs" %*
+"%NODE_EXE%" "%~dp0tools\runtime-profile\desktop.cjs" %*
 set "REPUBLIC_EXIT=%ERRORLEVEL%"
 if not "%REPUBLIC_EXIT%"=="0" pause
 exit /b %REPUBLIC_EXIT%

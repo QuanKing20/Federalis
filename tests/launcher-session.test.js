@@ -30,9 +30,13 @@ test("a second start: same build is reused, an older one is switched only after 
  assert.equal(same,"same");assert.match(logs.join("\n"),/already running/);
  logs.length=0;let up=true;const calls=[];
  const probeFn=async(route,o={})=>{calls.push((o.method||"GET")+" "+route);if(route.endsWith("/stop")){up=false;return{status:200,body:"stopping"}}return up?{status:200,body:JSON.stringify({app:"republic",build:"old00000",stop:true})}:null};
- assert.equal(await D.handleBusy("abcd1234",{log,probeFn,ask:async()=>false,stopOld:()=>false,wait:async()=>{}}),"declined");assert.ok(!calls.some(c=>/stop/.test(c)),"no stop without a yes");
+ // a running Republic is replaced without a question; the message says the saves are safe
+ assert.equal(await D.handleBusy("abcd1234",{log,probeFn,ask:async()=>assert.fail("must not ask for a known Republic"),stopOld:()=>false,wait:async()=>{}}),"switched");
+ assert.ok(calls.includes("POST /__republic/stop"));assert.match(logs.join("\n"),/already saved in your browser/);
+ // an unknown program on the port is only touched after a yes
+ up=true;calls.length=0;const unknown=async(route)=>route.includes("status")?(up?{status:200,body:"<html>other</html>"}:null):{status:404,body:""};
+ assert.equal(await D.handleBusy("abcd1234",{log,probeFn:unknown,ask:async()=>false,stopOld:()=>assert.fail("must not stop without a yes"),wait:async()=>{}}),"declined");
  assert.match(logs.join("\n"),/NOT affected/);
- assert.equal(await D.handleBusy("abcd1234",{log,probeFn,ask:async()=>true,stopOld:()=>false,wait:async()=>{}}),"switched");assert.ok(calls.some(c=>c==="POST /__republic/stop"));
  // an older version has no status page: fall back to stopping its node.exe, and nothing else
  up=true;const oldProbe=async(route)=>route.includes("status")?(up?{status:404,body:""}:null):{status:404,body:""};
  assert.equal(await D.handleBusy("abcd1234",{log,probeFn:oldProbe,ask:async()=>true,stopOld:()=>{up=false;return true},wait:async()=>{}}),"switched");
@@ -74,4 +78,26 @@ test("the background game ends by itself when no tab ever uses it, and leaves a 
  const code=await Promise.race([exited,new Promise(r=>setTimeout(()=>r("timeout"),15000))]);if(code==="timeout")child.kill();
  assert.equal(code,0,"it must end by itself");
  const text=fs.readFileSync(log,"utf8");assert.match(text,/started/);assert.match(text,/no game tab ever opened; ended on its own/);assert.match(text,/process ended \(code 0\)/);
+});
+test("the supervisor restarts a game that dies, and leaves when it ends normally",async()=>{
+ const codes=[1,null,0],trail=[],spawned=[];
+ const spawn=(exe,args)=>{spawned.push(args);const {EventEmitter}=require("events"),c=new EventEmitter(),code=codes.shift();setImmediate(()=>c.emit("exit",code,code==null?"SIGKILL":null));return c};
+ assert.equal(await D.supervise(["--serve"],{spawn,wait:async()=>{},trail:m=>trail.push(m)}),0);
+ assert.equal(spawned.length,3);assert.ok(spawned.every(a=>a.includes("--serve-child")));assert.equal(trail.filter(m=>/starting it again/.test(m)).length,2);
+ const crash=()=>{const {EventEmitter}=require("events"),c=new EventEmitter();setImmediate(()=>c.emit("exit",1,null));return c};
+ assert.equal(await D.supervise(["--serve"],{spawn:crash,wait:async()=>{},trail:()=>{},maxPerMinute:3}),1,"a game that keeps dying is not restarted forever");
+});
+test("fetch-node refuses a download that does not match the pinned checksum",async()=>{
+ const {fetchNode}=require("../tools/qa/fetch-node.js");
+ await assert.rejects(fetchNode(fs.mkdtempSync(require("os").tmpdir()+"/rp-fn-"),{get:async()=>Buffer.from("not node")}),/pinned checksum/);
+});
+test("the optional app window uses only Chrome or Edge when that is the default browser, and never changes the browser profile",()=>{
+ const env={ProgramFiles:"C:\\Program Files",LOCALAPPDATA:"C:\\Users\\x\\AppData\\Local"},url="http://127.0.0.1:47725/";
+ const c=D.appWindowCommand({platform:"win32",progId:"ChromeHTML",env,exists:f=>/Google\\Chrome/.test(f)},url);
+ assert.match(c.file,/chrome\.exe$/);assert.deepEqual(c.args,["--app="+url],"no --user-data-dir or profile option");
+ assert.match(D.appWindowCommand({platform:"win32",progId:"MSEdgeHTM",env,exists:f=>/msedge/.test(f)},url).file,/msedge\.exe$/);
+ assert.equal(D.appWindowCommand({platform:"win32",progId:"FirefoxURL-308046B0AF4A39CB",env,exists:()=>true},url),null,"another browser: normal tab");
+ assert.equal(D.appWindowCommand({platform:"win32",progId:"ChromeHTML",env,exists:()=>false},url),null,"not installed: normal tab");
+ assert.equal(D.appWindowCommand({platform:"linux",progId:"ChromeHTML",env,exists:()=>true},url),null);
+ const opened=[];D.openApp(url,{detect:()=>"FirefoxURL",platform:"win32",env,exists:()=>true,open:u=>opened.push(u),spawn:()=>assert.fail("must not spawn")});assert.deepEqual(opened,[url]);
 });

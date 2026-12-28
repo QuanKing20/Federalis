@@ -1,10 +1,10 @@
 "use strict";
 // Normal desktop entrypoint for the qualified repository runtime. No git or browser changes.
-const path=require("node:path"),cp=require("node:child_process"),assert=require("node:assert/strict");
+const fs=require("node:fs"),path=require("node:path"),cp=require("node:child_process"),assert=require("node:assert/strict");
 const {start,INVENTORY_SHA}=require("./launch.cjs");
 function parseDesktopArgs(args){
- assert.ok(args.length===new Set(args).size&&args.every(x=>["--no-open","--rollback","--help","--serve","--foreground","--stop"].includes(x)),"Options: --no-open, --rollback, --help");
- return {noOpen:args.includes("--no-open"),rollback:args.includes("--rollback"),help:args.includes("--help"),serve:args.includes("--serve"),stop:args.includes("--stop"),foreground:args.includes("--foreground")};
+ assert.ok(args.length===new Set(args).size&&args.every(x=>["--no-open","--rollback","--help","--serve","--serve-child","--foreground","--stop","--window"].includes(x)),"Options: --no-open, --rollback, --help");
+ return {noOpen:args.includes("--no-open"),rollback:args.includes("--rollback"),help:args.includes("--help"),serve:args.includes("--serve"),window:args.includes("--window"),child:args.includes("--serve-child"),stop:args.includes("--stop"),foreground:args.includes("--foreground")};
 }
 function browserCommand(platform,url){
  // Open only the fixed local root, without shell-meaningful query arguments.
@@ -21,6 +21,22 @@ function openBrowser(url,{platform=process.platform,spawn=cp.spawn,warn=console.
   child.once("exit",code=>{if(code!==0)warn("Browser opener did not confirm success. Open "+url+" manually.")});
   child.unref();
  }catch(e){warn(e.message)}
+}
+// Optional app window (--window): the browser the person already uses, opened chromeless with --app=<url>. It is given no profile option, so it uses the
+// browser's normal profile and sees the same saves as a tab. Only Chrome and Edge, only when one of them is the default browser; otherwise a normal tab.
+function appWindowCommand({platform=process.platform,progId="",env=process.env,exists=fs.existsSync}={},url){
+ if(platform!=="win32")return null;
+ const pf=[env.ProgramFiles,env["ProgramFiles(x86)"],env.LOCALAPPDATA].filter(Boolean),find=rel=>pf.map(b=>path.win32.join(b,rel)).find(exists);
+ const exe=/^ChromeHTML/i.test(progId)?find("Google\\Chrome\\Application\\chrome.exe"):/^MSEdgeHTM/i.test(progId)?find("Microsoft\\Edge\\Application\\msedge.exe"):null;
+ return exe?{file:exe,args:["--app="+url]}:null;
+}
+function defaultBrowserId(exec=(f,a)=>cp.execFileSync(f,a,{encoding:"utf8",windowsHide:true})){
+ try{const m=/ProgId\s+REG_SZ\s+(\S+)/.exec(exec("reg",["query","HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https\\UserChoice","/v","ProgId"]));return m?m[1]:""}catch(e){return ""}
+}
+function openApp(url,{open=openBrowser,spawn=cp.spawn,warn=console.warn,detect=defaultBrowserId,env=process.env,platform=process.platform,exists=fs.existsSync}={}){
+ const c=appWindowCommand({platform,progId:detect(),env,exists},url);
+ if(!c)return open(url,{platform,spawn,warn});
+ try{const child=spawn(c.file,c.args,{stdio:"ignore",detached:true,windowsHide:false});child.once("error",()=>open(url,{platform,spawn,warn}));child.unref()}catch(e){open(url,{platform,spawn,warn})}
 }
 function startDesktop(root,options){return start(root,{...options,desktop:true,trail:path.join(root,"launcher-log.txt")})}
 // ---- A second start finds the fixed port taken: say what is running, and offer to switch without touching saves (saves live in the browser).
@@ -58,7 +74,10 @@ async function handleBusy(build,{probeFn=probe,stopOld=stopOldNode,ask=askYesNo,
  if(info&&info.app==="republic"&&info.build===build){log("Republic (build "+build+") is already running. Opening it again. Nothing was changed.");return "same"}
  const what=info&&info.app==="republic"?"another version of Republic (build "+info.build+"; this one is build "+build+")":"an older version of Republic, or another program,";
  log("\n"+what.charAt(0).toUpperCase()+what.slice(1)+" is still running in a different black window.\nYour saved careers are NOT affected: they live in your browser, not in this window.");
- const yes=await ask("Close the running one and start this version instead?");
+ // A running Republic can be replaced without asking: the game server holds no saves (careers live in the browser), and the open tab says so and reloads on F5.
+ const known=info&&info.app==="republic"&&info.stop;
+ if(known)log("Switching to this version now. The old tab will tell you to press F5; its careers were already saved in your browser.");
+ const yes=known||await ask("Close the running one and start this version instead?");
  if(!yes){log("Nothing was changed. Close the other black window (or press Ctrl+C in it), then start this again.");return "declined"}
  let stopped=false;
  if(info&&info.stop){const s=await probeFn("/__republic/stop",{method:"POST",headers:{"x-republic-stop":"1"}});stopped=!!(s&&s.status===200)}
@@ -80,18 +99,33 @@ async function run(args,{root=path.resolve(__dirname,"../.."),startRuntime=start
   game=startRuntime(root,opt.rollback?{ui:false,worker:false}:{});await game.listen();
  }
  const url=game.origin+"/";
- if(opt.serve){if(game.idle)game.idle(idleMs,idleMs);return game}
+ if(opt.child){if(game.idle)game.idle(idleMs,idleMs);return game}
  log("Republic: Political Sandbox — desktop candidate, build "+game.receipt.hash.slice(0,8)+"\n"+(opt.rollback?"Rollback: IndexedDB + synchronous saves, original renderer.":"Default: IndexedDB + save worker + retained renderer; original arithmetic.")+"\n"+url+"\nSnapshot "+game.receipt.hash+" ("+game.receipt.files+" files)\nUse the same browser profile for Continue. Leave this window open while playing. Ctrl+C closes the server.\nExisting file:// or other-origin saves are NOT moved automatically: export/import explicitly.");
  if(!opt.noOpen)open(url);
  return game;
 }
+// The hidden game is watched by a small supervisor: if the game process dies for any reason except Exit, --stop or the idle end, it is started again.
+async function supervise(args,{spawn=cp.spawn,wait=sleep,trail=()=>{},maxPerMinute=5,file=__filename}={}){
+ const rest=args.filter(a=>a!=="--serve"),times=[];
+ for(;;){
+  const child=spawn(process.execPath,[file,"--serve-child",...rest],{stdio:"ignore",windowsHide:true});
+  const code=await new Promise(r=>{child.once("error",()=>r(1));child.once("exit",(c,sg)=>r(c===0?0:(c==null?1:c)))});
+  if(code===0){trail("game ended normally");return 0}
+  trail("game process died (code "+code+"); starting it again");
+  times.push(Date.now());while(times.length&&Date.now()-times[0]>60000)times.shift();
+  if(times.length>maxPerMinute){trail("giving up: it kept dying");return 1}
+  await wait(1000);
+ }
+}
 // Normal start: the game runs in a hidden background process, so closing this window by accident never breaks an open tab. It ends by itself when
 // the tab has been gone for ten minutes, when Exit is used in the game, or with PLAY-REPUBLIC.cmd --stop. Saves live in the browser and are never touched.
-async function launch(args,{root=path.resolve(__dirname,"../.."),spawn=cp.spawn,probeFn=probe,open=openBrowser,log=console.log,busy=b=>handleBusy(b,{log}),wait=sleep,tries=60}={}){
+async function launch(args,{root=path.resolve(__dirname,"../.."),spawn=cp.spawn,probeFn=probe,open=null,log=console.log,busy=b=>handleBusy(b,{log}),wait=sleep,tries=60}={}){
  const opt=parseDesktopArgs(args);
- if(opt.help||opt.serve||opt.foreground)return run(args.filter(a=>a!=="--foreground"),{root,open,log,busy});
+ if(opt.serve){const t=m=>{try{fs.appendFileSync(path.join(root,"launcher-log.txt"),new Date().toISOString()+"  supervisor  "+m+"\n")}catch(e){}};process.exitCode=await supervise(args,{trail:t});return null}
+ if(opt.help||opt.child||opt.foreground)return run(args.filter(a=>a!=="--foreground"),{root,open,log,busy});
  if(opt.stop){const r=await probeFn("/__republic/stop",{method:"POST",headers:{"x-republic-stop":"1"}});log(r&&r.status===200?"Republic was stopped. Your saved careers are untouched.":"No Republic game is running (or it is an older version: close its black window).");return null}
  const build=INVENTORY_SHA.slice(0,8),url="http://127.0.0.1:"+PORT+"/";
+ if(!open)open=opt.window?openApp:openBrowser;
  assert.ok(Number(process.versions.node.split(".")[0])>=22,"Node 22+ required");
  if(await probeFn("/__republic/status")){
   const outcome=await busy(build);
@@ -107,4 +141,4 @@ async function launch(args,{root=path.resolve(__dirname,"../.."),spawn=cp.spawn,
  return {url,build};
 }
 if(require.main===module)launch(process.argv.slice(2)).catch(e=>{console.error(e.message);process.exitCode=1});
-module.exports={parseDesktopArgs,browserCommand,openBrowser,run,launch,probe,parseNetstat,stopOldNode,handleBusy};
+module.exports={appWindowCommand,openApp,supervise,parseDesktopArgs,browserCommand,openBrowser,run,launch,probe,parseNetstat,stopOldNode,handleBusy};
