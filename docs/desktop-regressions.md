@@ -215,3 +215,11 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#966](https://github.com/QuanKing20/Republic/pull/966) | Faster first bills for pressed, widely backed majority-party bills | `tests/first-bill-pace.test.js` |
 | [#974](https://github.com/QuanKing20/Republic/pull/974) | Test budget formatting semantics, not the old implementation | `tests/grammar-helpers.test.js` |
 | [#982](https://github.com/QuanKing20/Republic/pull/982) | Model New Jersey's initial judicial term and reappointment | `tests/nj-court-reappointment.test.js` |
+| [#878](https://github.com/QuanKing20/Republic/pull/878) | CH160A: desktop graphics and interaction polish (draft) | `tests/ch160a-desktop-polish.test.js` |
+| [#879](https://github.com/QuanKing20/Republic/pull/879) | CH161C — integrate Buff 1 campaign-first layout, Justice strip and desktop zoom polish | `tests/ch160a-desktop-polish.test.js` |
+| [#970](https://github.com/QuanKing20/Republic/pull/970) | Apply verified state supreme court retirement and term rules for all 50 states | `tests/court-retirement-all-states.test.js` |
+| [#982](https://github.com/QuanKing20/Republic/pull/982) | Model New Jersey's initial judicial term and reappointment | `tests/nj-court-reappointment.test.js` |
+| [#1005](https://github.com/QuanKing20/Republic/pull/1005) | Judge retirement rules: second source check and Arkansas benefit text | `tests/court-retirement-all-states.test.js` |
+| [#852](https://github.com/QuanKing20/Republic/pull/852) | Restore three missing desktop resources and catch incomplete launcher inventories | `candidate-qa/preview-resource-coverage.cjs` |
+| [#854](https://github.com/QuanKing20/Republic/pull/854) | CH154 — runtime resource repair + resilient Senate appointment decisions (combined QA candidate) | `tests/hourly-senate-appointee.test.js`, `tests/ch154-senate-stale-shortlist.test.js`, `tests/ch154-runtime-dependencies.test.js` |
+| [#865](https://github.com/QuanKing20/Republic/pull/865) | CH157 — correct lawbook chart accuracy, compact layout and browser confirmation fixture | `candidate-qa/ch157-lawbook-geometry.cjs` |
