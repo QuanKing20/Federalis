@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "kind": "republic-kaggle-collector",
-  "observedAt": "2026-12-27T21:03:52.608370+00:00",
+  "observedAt": "2026-12-28T01:06:45.765612+00:00",
   "source": "hosted",
   "jobs": {
     "office-art-v1": {
@@ -68,7 +68,7 @@
           },
           "scoreSource": {
             "type": "archived",
-            "commit": "27f756bdd01f21bb0dbd4f144824a6ac944cb657"
+            "commit": "7e25fb5b8ef3c7287b7870b0912069dc64571626"
           }
         }
       }
@@ -86,7 +86,7 @@
           },
           "scoreSource": {
             "type": "archived",
-            "commit": "27f756bdd01f21bb0dbd4f144824a6ac944cb657"
+            "commit": "7e25fb5b8ef3c7287b7870b0912069dc64571626"
           }
         },
         "gpt-6.2-astra": {
@@ -117,7 +117,7 @@
           },
           "scoreSource": {
             "type": "archived",
-            "commit": "27f756bdd01f21bb0dbd4f144824a6ac944cb657"
+            "commit": "7e25fb5b8ef3c7287b7870b0912069dc64571626"
           }
         },
         "claude-opus-5-5-default": {
@@ -148,7 +148,7 @@
           },
           "scoreSource": {
             "type": "archived",
-            "commit": "27f756bdd01f21bb0dbd4f144824a6ac944cb657"
+            "commit": "7e25fb5b8ef3c7287b7870b0912069dc64571626"
           }
         }
       }
@@ -204,9 +204,9 @@
     "missing": []
   },
   "provenance": {
-    "runId": 52170971753,
+    "runId": 52199583421,
     "runAttempt": 1,
-    "commitSha": "e6459072c0d87743348e33d1cc35dfd09bd99887",
+    "commitSha": "73f17ab179c967a971a3b4889f164f5bf1589645",
     "event": "schedule"
   }
 }
