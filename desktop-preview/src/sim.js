@@ -58,8 +58,17 @@ function newGame(c){SVWARN=0;SVFAIL="";c=c&&c.st?c:ngDom();const st=c.st,pt=c.pt
 // What the office hands its holder on the day they are sworn in: the end of the seat ends the budget and staff; a new seat starts with at least its first quarter of budget, and an executive office with its standing staff.
 function officeStaffing(){if(G.off<0){G.bud=0;G.stf=0;return}if(typeof OFFB!=="undefined")G.bud=Math.max(G.bud||0,OFFB[G.off]||0);if(typeof OFFSTF!=="undefined")G.stf=Math.max(G.stf||0,OFFSTF[G.off]||0)}
 const SAVE_VER=11,MIGR={10:g=>{g.cau=g.cau||[]},9:g=>{const G0=G;G=g;g.cmo=g.cmo||{};try{sxInit()}finally{G=G0}},8:g=>{for(const id in g.S)if(!g.S[id].ec)ecInit(g.S[id]);const G0=G;G=g;natInit(g.n);fedInit();G=G0},7:g=>{g.ex=null;g.ct=null},6:g=>{g.pool={};g.hq={mgr:0,pol:0,fld:0,com:0};g.cid=0;g.camp=null;const me=g.me||g.leg.find(m=>m.P);if(me)me.acc=(g.done||[]).concat(g.arch||[]).filter(b=>b.sp&&b.sp.id==0&&b.st=="law").map(b=>({q:b.qn||0,t:b.t,iss:[],ch:b.ch}))},5:g=>{g.stf=0;g.fl=0;g.met={};g.bud=OFFB[g.off]||0;g.cap=Math.min(g.cap||4,4)},4:g=>{},3:g=>{g.floor=[]},2:g=>{g.lid=g.lid||1;for(const id in g.S){const s=g.S[id];s.laws=s.laws||[];if(s.pend&&s.pend.length){s.laws.push({id:g.lid++,title:"Earlier scheduled provisions",q:g.n.q,st:"active",items:s.pend.map(x=>({p:x.p,st:"pending",start:x.due,end:null,rt:{qa:0},out:{}}))});s.pend=[]}}},1:g=>{g.laws=g.laws||[];g.news=g.news||[];g.floor=g.floor||[];for(const id in g.S){const s=g.S[id];s.pend=s.pend||[];s.hist=s.hist||[];s.why=s.why||{};s.mn=s.mn||{}}}};
-function migrate(x){if(!x||typeof x!="object"||!x.G||!x.G.S||!x.G.leg||!x.G.n||!x.G.S[x.G.home])return{err:"That save is damaged."};// A missing version is ambiguous, and guessing can erase the current person's history.
- if(!Number.isSafeInteger(x.v)||x.v<1)return{err:"That save has no valid version number. Your current game is untouched."};let v=x.v;if(v>SAVE_VER)return{err:"That save is from a newer version of the game."};for(;v<SAVE_VER;v++)MIGR[v](x.G);return{G:x.G,R:+x.R||1}}
+function migrate(x){if(!x||typeof x!="object"||(x.app!=null&&x.app!=="republic")||!x.G||!x.G.S||!x.G.leg||!x.G.n||!x.G.S[x.G.home])return{err:"That save is damaged."};// A missing version is ambiguous, and guessing can erase the current person's history.
+ // The original {G,R} snapshot has neither marker; a current one is restored as it is, with its retired people (ported from main's save-safety work).
+ const bare=!Object.hasOwn(x,"app")&&!Object.hasOwn(x,"v")&&x.G.pool&&x.G.hq&&x.G.ct&&x.G.ex;
+ if(!bare&&(!Number.isSafeInteger(x.v)||x.v<1))return{err:"That save has no valid version number. Your current game is untouched."};let v=bare?SAVE_VER:x.v;if(v>SAVE_VER)return{err:"That save is from a newer version of the game."};
+ // A current save already has its institutions; rebuilding them would erase bills, replace retired people or generate a new executive and court.
+ if(v===SAVE_VER&&(!Number.isFinite(x.R)||!saveInstitutions(x.G)))return{err:"That save is damaged. Its current records are incomplete."};
+ for(;v<SAVE_VER;v++)MIGR[v](x.G);return{G:x.G,R:x.R==null||!Number.isFinite(+x.R)?1:+x.R}}
+function saveInstitutions(g){const rec=o=>!!o&&typeof o=="object"&&!Array.isArray(o);
+ if(!g.inst||!g.of||!Array.isArray(g.floor)||!["pool","hq","ct","ex","sx","act","cm","ld","ap"].every(k=>rec(g[k])))return false;
+ if(!Object.keys(SIZES).every(id=>Number.isFinite(g.ap[id])))return false;
+ return CHALL.every(ch=>ch==="SS"&&!g.sen?.length||g.cm[ch]&&g.ld[ch])}
 let SVWARN=0,SVFAIL=""; // transient UI status, never part of the saved simulation
 const saveText=()=>JSON.stringify({app:"republic",v:SAVE_VER,G,R});
 // loading is transactional: the new game is built and smoke-tested on the side, and the current career is only replaced when everything works
@@ -88,7 +97,7 @@ function validObligations(g){
  }
  return true;
 }
-function saveOk(g){const A=Array.isArray;return!!(saveCore(g)&&validObligations(g)&&A(g.sen)&&A(g.USH)&&A(g.USS)&&A(g.bills)&&A(g.done)&&A(g.inbox)&&g.gov&&g.prs&&g.grp&&Number.isFinite(g.cap)&&Number.isFinite(g.off))}
+function saveOk(g){const A=Array.isArray;return!!(saveCore(g)&&validObligations(g)&&A(g.sen)&&(SIZES[g.home][1]===0||g.sen.length>0)&&A(g.USH)&&A(g.USS)&&A(g.bills)&&A(g.done)&&A(g.inbox)&&g.gov&&g.prs&&g.grp&&Number.isFinite(g.cap)&&Number.isFinite(g.off))}
 // JSON writes the player once per place they appear (chamber seat, candidate list, executive office...). After loading, every copy must be the one live object again,
 // otherwise votes, campaigns and the chamber read a stale player that no longer changes (this was the source of saved games drifting from the same game played straight through).
 function relinkMe(){const me=G.me,seen=new Set(),walk=o=>{if(!o||typeof o!="object"||seen.has(o))return;seen.add(o);for(const k in o){const v=o[k];if(v&&typeof v=="object"){if(v!==me&&v.P&&v.id===0&&v.nm===me.nm&&v.st==null&&v.cls==null&&v.dist==null)o[k]=me;else walk(v)/* a federal or state-senate seat is its own record (it carries st, dist and cls: a state senator has no st but has cls and dist); only plain duplicates of the player are re-linked */}}};walk(G)}
@@ -294,7 +303,9 @@ function intro(){const d=DR;if(!d||!d.P.length)return;const opts=introOpts(),ch=
  if(!canFile())return render();
  // one rule for every way a bill enters a chamber (NPC bills, reintroduction, drafting desk): an identical bill that is live there, as introduced or as amended,
  // including one that has passed and waits for the executive, is refused with its name, whoever sponsors it. A dead, failed or enacted bill may be filed again.
- {const dup=liveTwin(ch,d.P);
+ {const gone=ownTwin(ch,d.P);
+  if(gone&&!liveTwin(ch,d.P)){msg=`You already have “${gone.t}” ${gone.st=="exec"?"on the executive's desk":gone.st=="conference"?"in conference":`in the ${CHN[gone.ch]}`}. Wait for a decision on it before filing the same provisions again, or change what this bill does.`;return render()}
+  const dup=liveTwin(ch,d.P);
   if(dup){const own=dup.sp.id==0&&!dup.req,where=dup.st=="committee"?"in committee":dup.st=="exec"?"on the executive's desk":dup.st=="conference"?"in conference":"in the floor queue";
    msg=own?`You already have “${dup.t}” moving through the ${CHN[ch]}: it is ${where}. Amend that bill, or wait for a decision before filing the same provisions again.`:`“${dup.t}” (bill ${dup.id}) already does exactly this in the ${CHN[ch]}: it is ${where}. Amend that bill, or wait for a decision before filing the same provisions again.`;return render()}}
  G.fl=(G.fl||0)+1;const h=G.S[G.home],ex=G.off==1||G.off==2,me=G.me,ld=G.ld[ch],sid=ex?(ld.maj==me.p?ld.lead:ld.min):0,

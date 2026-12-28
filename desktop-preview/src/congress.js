@@ -283,6 +283,9 @@ function schedule(ch){const cal=G.bills.filter(b=>b.st=="calendar"&&b.ch==ch);if
   // Momentum fades each quarter, but the fact that the sponsor has pressed the bill does not: a bill that was worked once must not
   // be treated as abandoned because the member spent the next quarter on something else.
   const mine=b.sp.id==0&&!b.req,idle=mine&&!pressOK(b)&&(b.att||0)<.3&&L.rel<25&&b.sp.id!=ld.lead;b.idle=idle?1:0;const ok=a!==undefined?a==1:(b.lref||(lv>-.1&&(ym>=.5||b.req)))&&!idle;b.sc={ym:+ym.toFixed(2),all:+all.toFixed(2),lv:+lv.toFixed(2)};
+  // A close vote on a colleague's bill, announced to the player for this quarter, is held within the usual slots unless a player leader blocks it: their ballot card promised it.
+  // The player's own bill is different on purpose: its card warns that the leader pulls a vote nobody presses for.
+  if(!mine&&b.fv&&b.fv===G.n.q&&a!==0){out.push([1e6,b]);continue}
   if(disch&&!ok)b.disch=1;if(ok||disch)out.push([disch&&!ok?9:(ym+lv+(b.req?.4:0)+(b.sp.id==ld.lead?.3:0)),b])}
  out.sort((a,b)=>b[0]-a[0]||a[1].id-b[1].id).slice(0,SLOTS[ch]).forEach(x=>{const b=x[1];
   const w0=b.sp.id!=0&&pch()==ch&&!b.fv&&!b.disch?whipN(b,ch):null,contested=w0&&w0.y>=w0.tot*.38&&w0.y<=w0.tot*.62&&G.inbox.filter(i=>i.k=="vote"&&i.st=="open").length<2;
@@ -472,6 +475,10 @@ function mergeTwins(){const seen=[],late=b=>b.st=="conference"||b.st=="exec",own
 // a bill identical to one already moving through the chamber (as introduced or as amended, including one that has passed and waits for the executive) adds nothing: no one files it
 const LIVE_ST=["committee","calendar","conference","exec"];
 function liveTwin(ch,P,skip){return G.bills.find(b=>b!==skip&&b.ch==ch&&LIVE_ST.includes(b.st)&&(provNear(b.p,P)||provNear((b.ver&&b.ver[b.ch])||b.p,P)))||null}
+// The player's own live bill that began in this chamber and has gone on to the other one: its sponsor cannot start a second copy behind it.
+// Another member's bill, and a companion that began in the other chamber, are not affected.
+function ownTwin(ch,P){const ex=G.off==1||G.off==2;
+ return G.bills.find(b=>(ex?!!b.req:b.sp.id==0&&!b.req)&&b.org==ch&&b.ch!=ch&&LIVE_ST.includes(b.st)&&(provNear(b.p,P)||provNear((b.ver&&b.ver[b.ch])||b.p,P)))||null}
 function billDup(ch,P,skip){return!!liveTwin(ch,P,skip)}
 // a sponsor whose bill failed remembers it (m.try): a few quarters later the same sponsor may bring back a narrower version, the way real members do, scaled down each time (at most three tries)
 // why a bill failed decides what its sponsor takes from it (BL-037): a bill that never got a hearing is not a bad bill, a few votes short is not a reason to shrink it, and a veto is about the executive, not the text
