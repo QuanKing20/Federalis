@@ -52,6 +52,8 @@ test("Press: every line of the front page is readable, the race figures and the 
 
 test("Economy: each national measure is charted once, and the value label never sits on the line", async () => {
   const p = await page(1440, 900); await p.evaluate(() => { ESUA = G; ESUB = "ov"; }); await go(p, "Economy");
+  // The charts are added a frame after the page; on a busy computer that can take over a second.
+  await p.waitForSelector('.ch76-workspace[aria-label="Economic trajectory"]', { state: "attached", timeout: 15000 }); await p.waitForSelector(".cp-bigchart circle", { state: "attached", timeout: 15000 });
   const r = await p.evaluate(() => { const vis = e => e.getClientRects().length > 0, sec = document.querySelector('.ch76-workspace[aria-label="Economic trajectory"]'), svg = document.querySelector(".cp-bigchart");
     const c = svg.querySelector("circle").getBoundingClientRect(), t = [...svg.querySelectorAll("text")].pop().getBoundingClientRect();
     return { extra: [...sec.querySelectorAll("svg")].filter(vis).length, ranges: [...sec.querySelectorAll(".ch76-range")].filter(vis).length, big: [...document.querySelectorAll(".cp-bigchart")].filter(vis).length, gap: t.left - c.right, year: [...document.querySelectorAll(".economic-year")].filter(vis).map(e => e.innerText).join(" "), over: t.right - svg.getBoundingClientRect().right }; });
