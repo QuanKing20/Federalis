@@ -68,6 +68,18 @@ test("when the friend loses, the party rival who became governor holds it agains
   if (own) { assert.ok(r.t.includes(`you backed ${r.nm} against me for governor`), r.t); assert.equal(r.after, 0); } else assert.equal(r.t, "");
  }
 });
+test("the race is remembered with its own year, though the winner takes office the year after", () => {
+  const r = J(game(), `(()=>{const a=P[0],w=P[3];w.mem=[];relOf(w);bond(a);G.ho.run={id:a.id,yr:2030,g:G.gov.id,e:.4};G.n.q=16;setExec("gov",w,"defeated");hoTick();return call(w).body})()`);
+  assert.match(r, /In 2030, you backed/); assert.doesNotMatch(r, /2031/);
+});
+test("a former President who already governs faces a contested election, and leaves at the term limit", () => {
+  const r = J(game(), `(()=>{const x=nmem(0,"D");Object.assign(x,{hi:3,pt:1,yrs:12,amb:.95,cash:90});bornAt(x,55);G.pool[x.id]=x;setExec("gov",x,"defeated");const go=(tm)=>{x.tm=tm;const C=buildContest("gov",2030,{npc:1});return{runs:C.runs,inn:C.hop.D.includes(x),n:C.hop.D.length+C.hop.R.length}};const cap=govCap(G.home);return{cap,a:go(1),b:go(cap)}})()`);
+  assert.equal(r.cap, 2); assert.deepEqual([r.a.runs, r.a.inn], [true, true]); assert.ok(r.a.n >= 4, String(r.a.n)); assert.deepEqual([r.b.runs, r.b.inn], [false, false]);
+});
+test("the card says what is at stake before the player chooses", () => {
+  const r = J(game(), `(()=>{G.n.q=12;G.gov.tm=2;G.gov.p=G.me.p;const a=P.find(m=>eligible(m,"gov"));P.forEach(m=>{m.mem=[];relOf(m)});bond(a);a.yrs=6;a.amb=.8;a.sc=0;hoRunAsk();return itemH(G.inbox.find(i=>i.sub=="run"))})()`);
+  assert.match(r, /the slots are gone whoever wins/); assert.match(r, /rival from your own party becomes governor, they will hold it against you/); assert.match(r, /If the other party wins, you lose only the slots/);
+});
 test("campaigning beside the friend costs three slots and counts for more", () => {
   const r = J(game(), `(()=>{G.n.q=12;G.gov.tm=2;G.gov.p=G.me.p;const a=P.find(m=>eligible(m,"gov"));P.forEach(m=>{m.mem=[];relOf(m)});bond(a);a.yrs=6;a.amb=.8;a.sc=0;hoRunAsk();const it=G.inbox.find(i=>i.sub=="run");G.cap=2;inboxAct(it.id,"road");const no=it.st;G.cap=4;inboxAct(it.id,"road");return{no,cap:G.cap,e:G.ho.run.e}})()`);
   assert.deepEqual(r, { no: "open", cap: 1, e: .8 });

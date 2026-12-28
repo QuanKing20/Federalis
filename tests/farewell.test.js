@@ -117,9 +117,14 @@ test("one person does not tell the same story in two meetings running, and an al
     const tell=()=>{G.inbox=[];G.ob=[];MY.cmt={};return dlAlly(m)?G.inbox.find(i=>i.k=="sto").body:""};V=(x,bb)=>x===P[5]&&!(MY.cmt||{})[P[5].id]?0:x===m?.5:-2;const x=tell(),y=tell();return{a,b,x,y}})()`);
   assert.notEqual(r.a[0], r.b[0]); assert.notEqual(r.a[1], r.b[1]); assert.ok(r.x && r.y); assert.notEqual(r.x, r.y); assert.match(r.y, /debt/);
 });
-test("nobody in the chamber opens two meetings running with the same words", () => {
-  const r = J(game(), `P.map(m=>{m.mt=0;const a=chOpen(m);m.mt=1;const b=chOpen(m);m.mt=2;return a!==b&&b!==chOpen(m)})`);
-  assert.ok(r.length > 20); assert.ok(r.every(x => x), r.filter(x => !x).length + " repeat themselves");
+test("first-meeting words are said once; five more meetings open five different ways, whatever the kind and the mood", () => {
+  const r = J(game(), `(()=>{const out=[];for(const T of Object.keys(CHV_))for(const w of [0,6,30,-30]){const m=P[4];m.chr=T;m.mem=[];m.chk=0;delete m.mt;delete m.mq;delete m.op;relOf(m);const first=chOpen(m),F=CHV_[T].new.includes(first);m.chk=1;m.mt=1;m.mq=G.n.q;if(w)m.mem=[{q:G.n.q,k:"help",w,t:"x",b:0}];relOf(m);const L=[];for(let i=0;i<5;i++){L.push(chOpen(m));m.mt++}out.push([T,w,F,new Set(L).size,L.some(x=>CHV_[T].new.includes(x))])}return out})()`);
+  assert.equal(r.length, 28); for (const [T, w, first, n, again] of r) { assert.equal(first, true, T); assert.equal(n, 5, T + " " + w); assert.equal(again, false, T + " " + w); }
+});
+test("a later meeting starts from the record: a new law, their votes, the time gone by, each said once", () => {
+  const r = J(game(), `(()=>{fileBill(MY,CH,false);const m=P[4];m.chr="keeper";m.mem=[];m.mt=1;m.chk=1;m.mq=G.n.q;relOf(m);const open=()=>{G.met={};G.cap=5;talk(m.id,MY.id);const l=G.cv.lines[0];G.cv=null;return l},out=[];
+    G.n.q++;G.me.acc=[{q:G.n.q,t:"Bridge Act",iss:["inf"]}];out.push(open(),open());m.mem.push({q:G.n.q,k:"vote",w:3,t:"voted for your Bridge Act",b:91},{q:G.n.q,k:"vote",w:3,t:"voted for your Road Act",b:92});out.push(open(),open());G.n.q+=9;out.push(open(),open());return out})()`);
+  assert.match(r[0], /Bridge Act is law now/); assert.doesNotMatch(r[1], /Bridge Act is law/); assert.match(r[2], /voted for two of your bills/); assert.doesNotMatch(r[3], /two of your bills/); assert.match(r[4], /been two years since/); assert.doesNotMatch(r[5], /two years since/);
 });
 test("the lines follow the style guide, differ between people, and careful speakers do not clip their words", () => {
   const g = load(), all = J(g, `Object.entries(GBV).flatMap(([k,v])=>Object.values(v).flat().map(t=>[k,t])).concat(Object.entries(GBN).flatMap(([k,L])=>L.map(x=>[k,x[1]])))`);
