@@ -149,3 +149,8 @@ test("somebody appointed gets no campaign story and no seat to keep", () => {
   const g = start(), r = J(g, `(()=>{const m=${M}[4];m.wnt=1;m.mt=3;const why=LVB.why.length,full=lvBio(m).split(". ").length;globalThis.apptd=x=>x===m;const all=${M}.slice(0,150).map(x=>{const h=globalThis.apptd;globalThis.apptd=()=>true;const t=lvBio(x);globalThis.apptd=h;return t}).join(" ");const o=[lvBio(m)+all,lvWant(m),lvCardH(m).includes("Wants")];delete globalThis.apptd;return{full,o,again:lvBio(m).split(". ").length}})()`);
   assert.doesNotMatch(r.o[0], /\b(?:ran (?:for|because|on|against|after|to)|to run|candidate|race|campaign sign|opponent|yard sign|filing fee|politician|politics|office after|campaign)\b/); assert.equal(r.o[1], ""); assert.equal(r.o[2], false); assert.equal(r.again, r.full);
 });
+test("somebody who has died is written about in the past, and the living keep the biography they had", () => {
+  const g = start(), r = J(g, `(()=>{const L=${M}.slice(0,150),a=L.map(m=>lvBio(m));for(const m of L)m.out={q:1,how:"died"};const d=L.map(m=>lvBio(m)),full=bioOf(L[0]);for(const m of L)delete m.out;return{d,full,same:JSON.stringify(a)===JSON.stringify(L.map(m=>lvBio(m))),kept:a.filter((x,i)=>x===d[i]).length}})()`);
+  for (const t of [...r.d, r.full]) { assert.ok(t.length > 60); assert.doesNotMatch(t, /\b(?:still|is|are|has|have|says|does|denies|answers)\b/, t); }
+  assert.ok(r.same); assert.ok(r.kept > 20, "unchanged where nothing was in the present: " + r.kept);
+});

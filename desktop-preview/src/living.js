@@ -148,9 +148,11 @@ const lvAt=(m,k,L)=>{let h=2166136261^k;for(const c of `${m.id||0}|${m.nm||""}|$
 const LVJOB={"public school teacher":"teacher","school tutor":"teacher","student organizer":"community organizer","small-business founder":"small-business owner","accountant":"county accountant","tenant advocate":"tenant lawyer","real-estate developer":"homebuilder","nurse and hospital manager":"nurse practitioner"};
 // somebody appointed, who never ran for anything: no campaign story and no seat to keep. apptd() is in exec.js.
 function lvAppt(m){return typeof apptd=="function"&&!!apptd(m)}
-function lvBio(m){const f=isF(m),first=m.nm.split(" ")[0],j=String(m.job||"").replace(/^retired /,""),a=/^(?!uni)[aeiou]/i.test(j)?"an":"a",c=CATS[m.cat]||"the budget",at=(L,k)=>lvAt(m,k,L),
+function lvBio(m){const f=isF(m),first=m.nm.split(" ")[0],j=String(m.job||"").replace(/^retired /,""),a=/^(?!uni)[aeiou]/i.test(j)?"an":"a",c=CATS[m.cat]||"the budget",dead=!!(m.out&&/^died/i.test(String(m.out.how||""))),now=/\b(?:still|is|are|has|have|says|does|do|will|can|keeps?|remembers?|knows?|talks?|slows?|wakes?|tells?|reads?|answers?|denies)\b/,
+ at=(L,k,say)=>{const x=lvAt(m,k,L);if(!dead||!now.test(say(x)))return x;const P=L.filter(y=>!now.test(say(y)));return P.length?lvAt(m,k,P):x}, // somebody who has died is written about in the past
+
  p={f:first,t:homeTown(m),j,a,A:a[0].toUpperCase()+a.slice(1),o:f?"her":"him",S:f?"She":"He"},fill=t=>t.replace(/%S/g,p.S).replace(/%s/g,f?"she":"he").replace(/%P/g,f?"Her":"His").replace(/%p/g,f?"her":"his").replace(/%o/g,p.o).replace(/%x/g,f?"herself":"himself").replace(/%c/g,c),J=LVB.job[LVJOB[j]||j];
- return[j?at(lvAppt(m)?[0,3,5,7,8,9].map(i=>LVB.from[i]):LVB.from,23)(p):`${first} comes from ${p.t}.`,J?fill(at(J,24)):"",lvAppt(m)?"":fill(at(LVB.why,25))].filter(Boolean).join(" ")}
+ return[j?at(lvAppt(m)?[0,3,5,7,8,9].map(i=>LVB.from[i]):LVB.from,23,f=>f(p))(p):`${first} comes from ${p.t}.`,J?fill(at(J,24,fill)):"",lvAppt(m)?"":fill(at(LVB.why,25,fill))].filter(Boolean).join(" ")}
 const lvMet=m=>!!(m&&!m.P&&(m.mt||m.chk||(m.mem||[]).some(e=>e.t&&e.k!="vote"&&e.k!="note")));
 // The habit is given out once, at the end of the quarter in which the two of you first dealt (m.hbt), and is the one fewest people around there have: nobody in a chamber shares one until all are used.
 const lvNotice=m=>m&&!m.P&&m.hbt!=null&&LVB.note[m.hbt]?heT(m,LVB.note[m.hbt]):"";

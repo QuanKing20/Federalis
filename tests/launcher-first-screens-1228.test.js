@@ -289,7 +289,7 @@ test("launcher dossier: who, where you stand, what they want (full sentence), al
     await newCareer(p);
     const j0 = await p.evaluate(() => JSON.stringify(G));
     await p.evaluate(() => { const m = members(pch()).find(x => !x.P); openPro(m.id); }); await p.waitForTimeout(900);
-    const r = await p.evaluate(() => { const d = document.querySelector('.drawer[aria-label="Profile"]'), q = s => d.querySelector(s); return { style: !!q('[data-slot="personality"]'), stand: !!q(".pro-meter"), want: q(".pro-want p") && q(".pro-want p").textContent, act: !!q(".pro-act"), more: !!q("details.pro-more"), nm: d.querySelector("h2").textContent, faces: d.querySelectorAll(".pro-face").length, votes: /Recent votes/i.test(d.textContent), mem: /What they remember about you/i.test(d.textContent) }; });
+    const r = await p.evaluate(() => { const d = document.querySelector('.drawer[aria-label="Profile"]'), q = s => d.querySelector(s); return { style: !!q('[data-slot="personality"]'), stand: !!q(".pro-meter"), want: q(".pro-want p") && q(".pro-want p").textContent, act: !!q(".pro-act"), more: !!q("details.pro-more"), nm: d.querySelector("h2").textContent, faces: d.querySelectorAll(".pro-face").length, votes: /Recent votes/i.test(d.textContent), mem: /What (?:she|he) remembers about you/i.test(d.textContent) }; });
     assert.ok(r.style && r.stand && r.act && r.more && r.votes && r.mem, JSON.stringify(r)); assert.ok(r.want.startsWith(r.nm.split(" ")[0] + " "), "full sentence: " + r.want);
     if (r.faces) { await p.locator(".pro-face").first().click(); await p.waitForTimeout(500); assert.notEqual(await p.evaluate(() => document.querySelector('.drawer[aria-label="Profile"] h2').textContent), r.nm, "clicking an ally opens that person"); }
     await p.evaluate(() => { PRO = null; render(); }); assert.equal(await p.evaluate(() => JSON.stringify(G)), j0, "opening dossiers changed the career");
@@ -342,8 +342,8 @@ test("launcher dossier: readable ink for a friend, a rival, a stranger, someone 
     const before = await p.evaluate(id => { const c = G.cap; const b = G.bills[0]; talk(id, b ? b.id : 1); return { c, c2: G.cap }; }, ids.d); assert.equal(before.c, before.c2, "talking to the dead spent a schedule slot");
     const fonts = await p.evaluate(id => { openPro(id); const d = document.querySelector('.drawer[aria-label="Profile"]'); const ff = e => e ? getComputedStyle(e).fontFamily : "none"; return { drawer: ff(d.querySelector("h2")), bio: ff(d.querySelector(".profile-identity + p, .pro-bio, .profile-bio") || d.querySelectorAll("p")[0]), stand: ff(d.querySelector(".pro-stand h3")), page: ff(document.querySelector(".shell main h1, .shell main h2")) }; }, ids.d);
     assert.equal(fonts.drawer, fonts.page, "dossier heading uses the page serif"); assert.equal(fonts.stand, fonts.page, "dossier standing line uses the page serif"); assert.equal(fonts.bio, fonts.page, "dossier biography uses the page serif");
-    const bio = await p.evaluate(() => (document.querySelector('.drawer[aria-label="Profile"]').textContent.match(/Before politics[^]*?(?=How they deal)/) || [""])[0]);
-    assert.doesNotMatch(bio, /\b(is a|is an|cares most|worked as a retired)\b/, "biography of someone who died is past tense: " + bio);
+    const bio = await p.evaluate(() => document.querySelector('.drawer[aria-label="Profile"] p.memo').textContent);
+    assert.ok(bio.length > 80, "a biography was read: " + bio); assert.doesNotMatch(bio, /\b(still|says|is a|is an|cares most|worked as a retired)\b/, "biography of someone who died is past tense: " + bio);
     assert.doesNotMatch(await p.evaluate(() => document.querySelector(".pro-act").textContent), /Nothing can be asked/);
     await p.evaluate(() => { G.off = 1; PRO = null; render(); }); await p.evaluate(id => openPro(id), ids.a); await p.waitForTimeout(600);
     assert.doesNotMatch(await p.evaluate(() => document.querySelector(".pro-act").textContent), /no bill before the chamber|Write one in the Drafting desk/, "an executive is not told to draft a bill");
@@ -392,7 +392,7 @@ test("launcher dossier: a broken promise of yours shows next to theirs", async (
     const id = await p.evaluate(() => { const m = members(pch()).filter(x => !x.P)[5]; remember(m, "betray", -14, "you broke your word: Schools Investment Act"); remember(m, "kept", 6, "you kept your word: Roads Bill"); remember(m, "kept", 6, "you kept your word: Water Bill"); return m.id; });
     await p.evaluate(id => openPro(id), id); await p.waitForTimeout(600);
     const txt = await p.evaluate(() => [...document.querySelectorAll('.drawer[aria-label="Profile"] .pro-kept')].map(e => e.textContent.replace(/\s+/g, " ")).join(" | "));
-    assert.match(txt, /Their promises, to you and to colleagues: 0 kept · 0 broken/); assert.match(txt, /Your promises to them: 2 kept · 1 broken/);
+    assert.match(txt, /(?:His|Her) promises, to you and to colleagues: 0 kept · 0 broken/); assert.match(txt, /Your promises to (?:him|her): 2 kept · 1 broken/);
   });
 });
 for (const W of [1440, 1280]) test("launcher Courts at " + W + ": the bench is a compact roll with small round paintings and the docket comes first when cases are pending", async () => {
