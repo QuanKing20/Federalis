@@ -60,11 +60,14 @@ function parseNetstat(text,port=PORT){
  return null;
 }
 // Windows only, and only for a process that is node.exe. Returns true when it was stopped.
-function stopOldNode({platform=process.platform,exec=(f,a)=>cp.execFileSync(f,a,{encoding:"utf8",windowsHide:true}),port=PORT}={}){
+function stopOldNode({platform=process.platform,exec=(f,a)=>cp.execFileSync(f,a,{encoding:"utf8",windowsHide:true}),port=PORT,note=()=>{}}={}){
  if(platform!=="win32")return false;
  try{
   const pid=parseNetstat(exec("netstat",["-ano","-p","tcp"]),port);if(!pid)return false;
-  const name=exec("tasklist",["/FI","PID eq "+pid,"/FO","CSV","/NH"]);if(!/^"node\.exe"/i.test(String(name).trim()))return false;
+  const name=exec("tasklist",["/FI","PID eq "+pid,"/FO","CSV","/NH"]);if(!/^"node\.exe"/i.test(String(name).trim())){note("The program on the game's address is not Node, so it was left alone.");return false}
+  // Other Node programs may run on this computer: stop it only if its command line shows it is Republic's launcher.
+  const line=String(exec("powershell",["-NoProfile","-Command","(Get-CimInstance Win32_Process -Filter 'ProcessId="+pid+"').CommandLine"]));
+  if(!(/runtime-profile/i.test(line)&&/desktop\.cjs/i.test(line))){note("A different Node program is using the game's address, so it was left alone. Close that program, or restart the computer, then start Republic again.");return false}
   exec("taskkill",["/PID",String(pid),"/F"]);return true;
  }catch(e){return false}
 }
@@ -77,7 +80,7 @@ function askYesNo(q){
  });
 }
 // Returns "switched" (port free, start again), "same" (this build already runs), or "declined".
-async function handleBusy(build,{probeFn=probe,stopOld=stopOldNode,ask=askYesNo,log=console.log,wait=sleep}={}){
+async function handleBusy(build,{probeFn=probe,stopOld=a=>stopOldNode(a),ask=askYesNo,log=console.log,wait=sleep}={}){
  const r=await probeFn("/__republic/status");let info=null;try{info=r&&r.status===200?JSON.parse(r.body):null}catch(e){}
  if(info&&info.app==="republic"&&info.build===build){log("Republic (build "+build+") is already running. Opening it again. Nothing was changed.");return "same"}
  const what=info&&info.app==="republic"?"another version of Republic (build "+info.build+"; this one is build "+build+")":"an older version of Republic, or another program,";
@@ -89,8 +92,8 @@ async function handleBusy(build,{probeFn=probe,stopOld=stopOldNode,ask=askYesNo,
  if(!yes){log("Nothing was changed. Close the other black window (or press Ctrl+C in it), then start this again.");return "declined"}
  let stopped=false;
  if(info&&info.stop){const s=await probeFn("/__republic/stop",{method:"POST",headers:{"x-republic-stop":"1"}});stopped=!!(s&&s.status===200)}
- if(!stopped)stopped=stopOld();
- if(!stopped){log("Could not close it automatically. Close the other black window by hand (click it, press Ctrl+C), then start this again.");return "declined"}
+ if(!stopped)stopped=stopOld({note:m=>log(m)});
+ if(!stopped){log("Nothing was closed. If it is an older Republic window, close that black window by hand (click it, press Ctrl+C), then start this again.");return "declined"}
  for(let i=0;i<20;i++){await wait(250);if(!(await probeFn("/__republic/status")))return "switched"}
  log("The old window is still shutting down. Wait a few seconds and start this again.");return "declined";
 }
@@ -148,13 +151,15 @@ async function launch(args,{root=path.resolve(__dirname,"../.."),spawn=cp.spawn,
   if(outcome!=="switched")throw Error("Republic was not started. No browser opened, and no other save address was chosen.");
  }
  const sargs=[__filename,"--serve",...(opt.rollback?["--rollback"]:[])];
- // On Windows, a tool that started this launcher may end all of its child processes (a job object). A process created through WMI belongs to no such job, so the game outlives it.
- const viaWmi=process.platform==="win32"&&!process.env.REPUBLIC_NO_WMI?wmiStart(process.execPath,sargs,spawn):null;
- if(!viaWmi){const child=spawn(process.execPath,sargs,{detached:true,stdio:"ignore",windowsHide:true});child.unref()}
- let up=false;
- const waitUp=async()=>{for(let i=0;i<tries&&!up;i++){await wait(250);const r=await probeFn("/__republic/status");try{up=!!(r&&r.status===200&&JSON.parse(r.body).build===build)}catch(e){}}};
- await waitUp();
- if(!up&&viaWmi){const child=spawn(process.execPath,sargs,{detached:true,stdio:"ignore",windowsHide:true});child.unref();await waitUp()}
+ log("Starting Republic…");
+ let up=false,died=false;
+ const waitUp=async n=>{for(let i=0;i<n&&!up&&!died;i++){await wait(250);const r=await probeFn("/__republic/status");try{up=!!(r&&r.status===200&&JSON.parse(r.body).build===build)}catch(e){}}};
+ // 1) plain detached start; 2) only if the game has not answered in about 3 seconds (or its process died), on Windows start it through WMI, which belongs to no job a calling tool could end.
+ const child=spawn(process.execPath,sargs,{detached:true,stdio:"ignore",windowsHide:true});
+ if(child.once){child.once("exit",()=>{if(!up)died=true});child.once("error",()=>{died=true})}child.unref();
+ await waitUp(12);
+ if(!up&&process.platform==="win32"&&!process.env.REPUBLIC_NO_WMI){died=false;wmiStart(process.execPath,sargs,spawn);await waitUp(tries)}
+ else if(!up&&!died)await waitUp(tries);
  if(!up)throw Error("The game did not start. Run PLAY-REPUBLIC.cmd --foreground to see the reason.");
  log("Republic is running (build "+build+") at "+url+"\nYou can close this window: the game keeps running in the background. It stops by itself ten minutes after you close the game tab,\nwhen you use Exit in the game, or with PLAY-REPUBLIC.cmd --stop. Your saved careers live in your browser and are never moved.");
  if(!opt.noOpen)open(url);

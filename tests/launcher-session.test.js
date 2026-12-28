@@ -45,9 +45,12 @@ test("a second start: same build is reused, an older one is switched only after 
 test("Windows fallback only ever stops a node.exe that listens on the game port",()=>{
  const net="  Proto  Local Address  Foreign Address  State  PID\r\n  TCP    127.0.0.1:47725   0.0.0.0:0   LISTENING   4321\r\n  TCP    0.0.0.0:3000   0.0.0.0:0   LISTENING   99\r\n";
  assert.equal(D.parseNetstat(net),4321);assert.equal(D.parseNetstat(net,3001),null);
- const ran=[];const mk=name=>(f,a)=>{ran.push(f);return f==="netstat"?net:f==="tasklist"?`"${name}","4321","Console","1","50,000 K"\r\n`:""};
- assert.equal(D.stopOldNode({platform:"win32",exec:mk("chrome.exe")}),false);assert.ok(!ran.includes("taskkill"));
- assert.equal(D.stopOldNode({platform:"win32",exec:mk("node.exe")}),true);assert.ok(ran.includes("taskkill"));
+ const ran=[];const mk=(name,cmd)=>(f,a)=>{ran.push(f);return f==="netstat"?net:f==="tasklist"?`"${name}","4321","Console","1","50,000 K"\r\n`:f==="powershell"?cmd:""};
+ const notes=[];
+ assert.equal(D.stopOldNode({platform:"win32",exec:mk("chrome.exe",""),note:m=>notes.push(m)}),false);assert.ok(!ran.includes("taskkill"));
+ assert.equal(D.stopOldNode({platform:"win32",exec:mk("node.exe","node C:\\other\\dev-server.js"),note:m=>notes.push(m)}),false,"another Node program is left alone");
+ assert.ok(!ran.includes("taskkill"));assert.match(notes.join(" "),/different Node program.*left alone/);
+ assert.equal(D.stopOldNode({platform:"win32",exec:mk("node.exe","node  C:\\R\\tools\\runtime-profile\\desktop.cjs --serve")}),true);assert.ok(ran.includes("taskkill"));
  assert.equal(D.stopOldNode({platform:"linux",exec:()=>assert.fail("not on linux")}),false);
 });
 test("the page reports a closed launcher, a different running build, and a page opened as a file",async t=>{
