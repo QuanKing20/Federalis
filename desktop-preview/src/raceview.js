@@ -58,7 +58,7 @@ function rkMoves(d){
  add({k:"fund",grp:"Money",t:"Fundraise",d:"A slot of calls and dinners; raises campaign funds. "+rushHint(),price:"1 slot",act:"fund()",off:cap<1,why:slotWhy});
  for(const [k,t0,dsc] of [["rec","Record ads","Build favorability on your record; half of the exposure fades each quarter. Buttons show points gained now → "+(d.primary?"by the primary":"on election day")+"."],["att","Contrast ads",`Hit ${d.opp?esc(d.opp.nm.split(" ").slice(-1)[0]):"your opponent"}’s weak point; it backfires if there is none.`],["fld","Field organization",fieldNote(C)]]){
   const blocked=k==="att"&&!d.opp;
-  const row=adTiers(C).map(t=>{if(k==="fld"){const p=fieldOffer(C,s,t);return {lab:fieldOfferLabel(p,fieldOutlook(C,t)),act:`fieldBuy(${t})`,off:!!p.reason,why:p.reason,tip:p.reason?"":outlookTip(fieldOutlook(C,t)).trim()}}return {lab:mny(d.A(t))+(blocked?"":t===3&&nidGain(C,k,t,"nat",d.opp)!=null?" · +"+f1(nidGain(C,k,t,"nat",d.opp))+" recognition":" · "+outlookShort(adOutlook(C,k,t,"nat",d.opp))+" points"),act:`adBuy('${k}',${t})`,off:blocked||cash<d.A(t),why:blocked?"No opponent to target.":cash<d.A(t)?`You have ${mny(cash)} in hand.`:"",tip:blocked?"":outlookTip(adOutlook(C,k,t,"nat",d.opp)).trim()}});
+  const row=adTiers(C).map(t=>{if(k==="fld"){const p=fieldOffer(C,s,t);return {cost:mny(p.cost),see:fieldOutlook(C,t),lab:fieldOfferLabel(p,fieldOutlook(C,t)),act:`fieldBuy(${t})`,off:!!p.reason,why:p.reason,tip:p.reason?"":outlookTip(fieldOutlook(C,t)).trim()}}return {cost:mny(d.A(t)),see:blocked?null:adOutlook(C,k,t,"nat",d.opp),lab:mny(d.A(t))+(blocked?"":t===3&&nidGain(C,k,t,"nat",d.opp)!=null?" · +"+f1(nidGain(C,k,t,"nat",d.opp))+" recognition":" · "+outlookShort(adOutlook(C,k,t,"nat",d.opp))+" points"),act:`adBuy('${k}',${t})`,off:blocked||cash<d.A(t),why:blocked?"No opponent to target.":cash<d.A(t)?`You have ${mny(cash)} in hand.`:"",tip:blocked?"":outlookTip(adOutlook(C,k,t,"nat",d.opp)).trim()}});
   add({k,grp:"Money",t:t0,d:blocked?"No opponent to target.":dsc,price:"money",tiers:row})}
  if(s){
   add({k:"vol",grp:"Time",t:"Volunteer weekend",d:"No money needed: volunteers knock doors. Ground organization rises now and "+(gndKeep(C)>.9?"stays until the primary":"fades by about a third each quarter")+". Once a quarter.",price:"1 slot · +"+f1(driveGain())+" organization",act:"volunteerDrive()",off:cap<1||s.gv===G.n.q,why:s.gv===G.n.q?"Done this quarter.":slotWhy});
@@ -76,7 +76,9 @@ const rkBtn=(x,cls="s")=>`<button class="${cls}" onclick="${x.act}" ${x.off?`dis
 function rkFace(c,sz){return c?portrait(c,sz):""}
 function rkCandInfo(d,c){const w=weak(d.C,c),st=strengths(d.C,c);
  return{st:st.length?"Strengths: "+st.join(", "):"",wk:d.known?(w[1]?"Weak point: "+w[1]:"No obvious weakness"):"Weak point unknown (town halls or a pollster reveal it)"}}
-function rkJob(c){return[c.job||"",c.st&&c.st!=G.home?c.st:"",(c.hi||0)>=2?"statewide figure":(c.yrs||0)>0?c.yrs+(c.yrs==1?" year":" years")+" in office":"political newcomer"].filter(Boolean).join(" · ")}
+// Someone who sits in a chamber gets the chamber by name; anyone else has years in public life (the same words the dossiers use), not in an office.
+function rkYears(c){const y=Math.floor(c.yrs||0),ch=CHALL.find(x=>members(x).includes(c)),n=y+(y==1?" year":" years");return ch?(y?n+" in the ":"first year in the ")+CHN[ch]:y?n+" in public life, holds no office now":"political newcomer"}
+function rkJob(c){return[c.job||"",c.st&&c.st!=G.home?c.st:"",(c.hi||0)>=2?"statewide figure":rkYears(c)].filter(Boolean).join(" · ")}
 const rkRaceName=C=>`${C.yr} ${kr(contestOffice(C))} race`;
 // CH68: the CH56 views show the filed-status card (production cdView) with phase-accurate wording in a primary.
 const rkCdView=()=>{const h=typeof cdView==="function"?cdView():"";const C=G.camp;return !C||C.ph!=="prim"?h:h.replace("On the ballot:","On the primary ballot:").replace(/You filed for the (\d{4}) election\./,"You filed for the $1 primary.")};
@@ -124,9 +126,24 @@ function rkRoot(v){
 
 // The race's result when it is over for the player: the same wording as the shipped tab.
 function rkOut(d){const C=d.C;return`<section class="rk-pane rk-out"><header><small>${esc(rkRaceName(C))}</small><h2>${C.out==="primary"?"You lost the primary.":"You are not on the November ballot."}</h2></header><p class="m">${C.nom[d.me.p]?esc(C.nom[d.me.p].nm)+" carries your party.":"The race goes on without you."}</p></section>`}
-function rkTrend(d,h){const C=d.C;if(C.ind||!(C.hist&&C.hist.length>1))return"";return lineChart([{n:"Polling",c:"var(--br)",d:C.hist.map(x=>d.me.p=="D"?x[1]:100-x[1])}],{min:30,max:70,h:h||120,labels:C.hist.map(x=>qlab(x[0])),title:"Polling trend"})}
+function rkTrend(d,h){const C=d.C;if(C.ind||!(C.hist&&C.hist.length>1))return"";
+ // The line ends on the figure printed at the top of the page: the readings are taken as each quarter ends, so today's estimate is its own last point.
+ const pub=d.pub&&d.pub.rows&&d.pub.rows.length>1,L=pub?d.pub.rows.map(x=>[x.q,x.two]):C.hist.map(x=>[x[0],d.me.p=="D"?x[1]:100-x[1]]);
+ if(!pub&&!d.pres){if(L[L.length-1][0]===G.n.q)L.pop();L.push([G.n.q,d.sh])}
+ const v=L.map(x=>x[1]);
+ return lineChart([{n:pub?"Published polls, your share of the two-party vote":d.pres?"Polling in "+sn(G.home):d.pub?"Campaign estimate":"Polling estimate",c:"var(--br)",d:v}],{min:Math.min(30,...v),max:Math.max(70,...v),h:h||120,labels:L.map(x=>qlab(x[0])),title:"Polling trend"})}
 function rkWhy(d){const C=d.C,mv=(C.mv||[]).map(m=>`${esc(m[0])} ${sg(m[1])}`).join(" · ");
  return`${!C.ind?(mv?`Since last quarter: ${mv}${nomAsMe(C)?" (points of your primary share)":""}.`:"Little has moved since last quarter."):""} ${C.ind?"See Poll Watch for all candidates and undecided voters.":nomAsMe(C)?"":esc(why((C.k=="pres"?shareOf(C,{st:G.home,dl:G.S[G.home].lean,poll:1}):d.p).P,d.me.p=="D"?1:-1))}`}
+// What moves the race, one bar per measured term of the published poll, from the player's side. The names and points are the poll's own terms (termsOf with poll:1);
+// the note says what the term reads and what can change it. The bars never print a total: a poll has a margin of error, and the difference would give away the exact count.
+const RKFORCE={"Partisan lean":"How the voters here usually vote. Campaigning does not change it.","Economic mood":"How the economy feels to voters. The party in power gets the credit or the blame.","Ideology fit":"How close your politics are to these voters, against your opponent’s.","Incumbency":"What holding the seat is worth.","Name recognition":"Local press raises it.","Favorability":"What voters who know you think. Town halls and record ads move it.","Advertising":"Ads on both sides so far. They fade each quarter.","Ground game":"Volunteers and field organization, yours against theirs.","Local presence":"Days spent with city, suburban and rural voters.","Endorsements":"Officials and groups on each side.","Local issues":"Records and positions on what voters here care about.","National tide":"The country’s mood toward the president’s party.","Incumbent’s record":"How the sitting member’s record looks to voters.","Job approval":"Yours in office. Laws that work and kept deals lift it.","Debate":"How the debate went.","Public record":"The votes and laws voters connect with you.","Interest groups":"How organized groups feel about you.","Experience":"Your years in office. It grows with time.","Money still to spend":"Cash each side can still put into election-week ads.","Age and stamina":"Voters’ doubts about an older candidate.","Recent defeat":"A loss voters still remember. It fades."};
+function rkForces(d){const C=d.C;if(C.ind||nomAsMe(C))return null;
+ const s=d.me.p=="D"?1:-1,P=(C.k=="pres"?shareOf(C,{st:G.home,dl:G.S[G.home].lean,poll:1}):d.p).P.map(x=>[x[0],x[1]*s]).filter(x=>Math.abs(x[1])>=.05).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+ return P.length?P:null}
+function rkForcesH(d){const P=rkForces(d);if(!P)return"";
+ const top=P.slice(0,5),rest=P.slice(5),mx=Math.max(...top.map(x=>Math.abs(x[1]))),mv=d.C.mv||[],up=P.filter(x=>x[1]>0).length;
+ const row=x=>{const t=mv.find(m=>m[0]===x[0]);return`<li class="${x[1]>0?"rf-up":"rf-dn"}"><b>${esc(x[0])}${t&&Math.abs(t[1])>=.05?` <em>${esc(sg(t[1]))} since last quarter</em>`:""}</b><span class="rf-bar" aria-hidden="true"><i style="--w:${(Math.abs(x[1])/mx*50).toFixed(1)}%"></i></span><strong>${esc(sg(x[1]))}</strong><small>${esc(RKFORCE[x[0]]||"")}</small></li>`};
+ return`<div class="rk-forces"><p class="rf-h"><span>◀ Hurting you</span><b>Points of the vote${d.C.k=="pres"?" in "+esc(sn(G.home)):""}</b><span>Helping you ▶</span></p><ul>${top.map(row).join("")}</ul>${rest.length?`<details><summary>${rest.length} smaller ${rest.length===1?"factor":"factors"}</summary><ul>${rest.map(row).join("")}</ul></details>`:""}<p class="m rk-fine">${up} of ${P.length} measures help you. A poll has a margin of error, so the bars do not add up to it exactly.</p></div>`}
 const rkTrack=d=>{const ph=d.ph;return`<ol class="rk-track" aria-label="Race calendar">${ph.steps.map((s,i)=>`<li class="${i<ph.cur?"dn":i===ph.cur?"on":""}" ${i===ph.cur?'aria-current="step"':""}><span class="rk-dot"></span><b>${s[0]}</b><small>${i===0?"now":qlab(s[1])}</small></li>`).join("")}</ol>`};
 const rkSlots=()=>{const m=slotMax();return`<span class="rk-pips" role="img" aria-label="${G.cap} of ${m} schedule slots left">${Array.from({length:m},(_,i)=>`<i class="${i<G.cap?"on":""}"></i>`).join("")}</span>`};
 const rkWallet=()=>`<div class="rk-wallet"><span><small>Campaign funds</small><b>${esc(hqMoney(G.cash))}</b></span><span><small>Schedule</small>${rkSlots()}</span></div>`;
@@ -141,7 +158,37 @@ function rkField(d){
  const head=d.pr?"Standing in the party":"Candidate";
  return`<table class="rk-tbl"><caption class="sr">${d.pr?"Primary field":"Candidates"}</caption><thead><tr><th scope="col">${esc(head)}</th><th scope="col">Party</th><th scope="col" class="r">${d.pr?"Primary":"Role"}</th></tr></thead><tbody>${rows.map(c=>{const you=c===d.me,i=rkCandInfo(d,c);
   return`<tr class="${you?"you":""}"><td><span class="rk-who">${rkFace(c,46)}<span><button class="lnk" onclick="openPro(${c.id})"><b>${esc(c.nm)}</b></button>${you?" <small>(you)</small>":d.C.seat===c?" <small>incumbent</small>":""}<small>${esc(rkJob(c))}</small>${you?"":`${rkStyle(d,c)?`<small class="rk-fine">${esc(rkStyle(d,c))}</small>`:""}<small class="rk-fine">${esc((i.st?i.st+". ":"")+i.wk)}</small>`}</span></span></td><td>${pb2(c.p)}</td><td class="r">${d.pr&&Number.isFinite(d.pst[c.id])?`<b>${rkPct(d.pst[c.id])}</b><span class="rk-bar"><i style="width:${cl(d.pst[c.id],0,100)}%"></i></span>`:`<small>${you?"you":d.C.seat===c?"incumbent":"challenger"}</small>`}</td></tr>`}).join("")}</tbody></table>`}
-function rkMoveRows(d){return rkMoves(d).map(m=>`<div class="rk-mv"><span><b>${esc(m.t)}</b><small>${m.d}</small></span><span class="rk-mv-b"><small class="rk-price">${esc(m.price)}</small>${m.tiers?m.tiers.map(x=>rkBtn(x)).join(""):rkBtn({lab:m.t==="Fundraise"?"Raise money":m.t==="Town halls"?"Hold":m.t==="Debate preparation"?"Prepare":"Go",act:m.act,off:m.off,why:m.why})}</span></div>`).join("")}
+// ---------- the moves as cards (same look as the campaign plans in the file below) ----------
+// Every figure is the move tried on a copy of the race (campaignOutlook), so it is what the button does. Nothing here changes G, creates people or draws rnd().
+const RKART={fund:"coin",vol:"home",press:"news",town:"people",debate:"mic",rec:"star",att:"target",fld:"pin"};
+function rkTry(d,k){const C=d.C,id=d.me.id;
+ if(k==="vol")return campaignOutlook(C,X=>{const s=X.cs[id];s.gnd=cl(s.gnd+driveGain(),0,100)});
+ if(k==="press")return campaignOutlook(C,X=>{const s=X.cs[id],g=pressGain(s);s.nid=cl(s.nid+g.dn,0,100);s.fav=cl(s.fav+g.df,-60,60)});
+ return null}
+const rkPts=v=>Math.abs(v)>=.05?sg(v):v>0?"&lt;0.1":"0";
+function rkCard(d,m,top){
+ const C=d.C,by=d.primary?"by the primary":"by election day",o=rkTry(d,m.k);let line=m.d,gain="",also="";
+ const fig=(l,v,u,c,cls,bar)=>`<dl class="${cls}"><dt>${l}</dt><dd>${v}${u?` <i>${u}</i>`:""}</dd>${c?`<dd class="cp-l">${c}</dd>`:""}${bar!=null?`<dd class="cp-bar" aria-hidden="true"><span style="width:${cl(bar,0,100).toFixed(0)}%"></span></dd>`:""}</dl>`;
+ if(o)gain=fig("Your share",rkPts(o.fin),"points",`${by}${Math.abs(o.now-o.fin)>=.05?`; ${rkPts(o.now)} today`:""}`,o.fin<-.05?"cp-dn":"cp-up",o.fin>0?o.fin/top*100:0);
+ if(m.k==="fund"){const k=contestOffice(C),lo=fundAmt(k,0),hi=fundAmt(k,1);line="Calls and dinners with donors. "+rushHint();gain=fig("You raise",mny(lo)+(mny(lo)===mny(hi)?"":" to "+mny(hi)),"","depends on who picks up","cp-up");also=fig("In hand",esc(hqMoney(G.cash)),"","","cp-na")}
+ else if(m.k==="vol"){line="Volunteers knock on doors. No money needed.";also=fig("Organization","+"+f1(Math.min(driveGain(),100-d.s.gnd)),"",`now ${f1(d.s.gnd)} of 100`,"cp-na")}
+ else if(m.k==="press"){line="Pitch local papers, radio and stations. No money needed.";also=fig("Know your name","+"+f1(pressGain(d.s).dn),"points",`now ${Math.round(d.s.nid)}% of voters`,"cp-na")}
+ else if(m.k==="town"){const t=townPlan(C),nm=esc(CATS[t.k]);line=`They will ask about ${nm}.`;/* an evening also moves what voters care about, so the card gives the part that is certain */gain=fig("Favorability",sg(t.f),"points",t.f<0?"voters expected an answer":t.laws?"you can point to a result":t.filed?"credit for trying":"for showing up",t.f<0?"cp-dn":"cp-up");also=fig("Your answer",t.laws?"A law":t.filed?"A bill":t.pledged?"A promise":"Nothing yet","",t.laws?`${t.laws} you got passed`:t.filed?"nothing enacted yet":t.pledged?"with no bill behind it":"you can only listen","cp-na")}
+ else if(m.k==="rec")line="Tell voters about your record. Half of an ad fades each quarter.";
+ else if(m.k==="debate"){const shut=debateClosed(C);line=shut||"Practice against a stand-in. What you practice counts on the night.";const p=[0,1].map(i=>`<i class="${i<d.s.prep?"on":""}"></i>`).join("");gain=`<dl class="cp-na"><dt>Sessions done</dt><dd>${d.s.prep} <i>of 2</i></dd><dd class="rk-ses" aria-hidden="true">${p}</dd></dl>`;also=shut?"":fig("Debate",d.ph.steps.some(s=>s[0]==="Debate")?esc(qlab(d.ph.b+2)):"—","",C.ph==="prim"?"counts in the primary too":"","cp-na")}
+ const doIt={fund:"Raise money",vol:"Send volunteers",press:"Call reporters",town:"Hold a town hall",debate:"Prepare"}[m.k]||"Go";
+ const btn=m.tiers?`<div class="rk-tier">${m.tiers.map((x,i)=>{const T=m.see[i],off=x.off;return`<button class="s" onclick="${x.act}" ${off?`disabled title="${esc(x.why)}"`:x.tip?`title="${esc(x.tip)}"`:""}><b>${esc(x.cost)}</b><span>${T?`${rkPts(T.fin)} points`:"no target yet"}</span><i class="cp-bar" aria-hidden="true"><span style="width:${T?cl(T.fin/top*100,0,100).toFixed(0):0}%"></span></i></button>`}).join("")}</div>`
+  :`<button class="s" onclick="${m.act}" ${m.off?`disabled title="${esc(m.why)}"`:""}>${m.off&&m.why&&!/slot is left/.test(m.why)?esc(m.why.replace(/\.$/,"")):m.off?"No slot left":doIt+" · 1 slot"}</button>`;
+ return`<article class="rk-op camp-plan" data-move="${m.k}"><header><span class="rk-op-i" aria-hidden="true">${ic(RKART[m.k],20)}</span><b>${esc(m.t)}</b></header><small>${line}</small>${gain||also?`<div class="cp-fig">${gain}${also}</div>`:""}${m.tiers?`<small class="rk-tier-h">What it adds to your share ${by}</small>`:""}${btn}</article>`}
+function rkOps(d){
+ const L=rkMoves(d),C=d.C;
+ for(const m of L)if(m.tiers)m.see=m.tiers.map(x=>x.see);
+ // one scale for every bar on the page
+ const all=L.flatMap(m=>m.tiers?m.see:[rkTry(d,m.k)]).filter(Boolean).map(o=>o.fin),top=Math.max(.5,...all);
+ const time=L.filter(m=>!m.tiers),cash=L.filter(m=>m.tiers);
+ return`<section class="rk-ops" id="campaign" aria-label="This quarter’s moves"><header class="rk-ops-h"><h3 class="rk-h">This quarter’s moves</h3><p>${d.ph.left===0?"The last quarter before "+esc(d.ph.target):nn(d.ph.left,"quarter")+" to go until "+esc(d.ph.target)}. Your message is <b>${esc(d.tr.t)}</b> (${d.tr.kind=="delivered"?"you delivered it":d.tr.kind=="tried"?"you only tried":"nothing behind it"}).</p>${rkWallet()}</header>
+ <h4 class="rk-ops-g">Spend your time</h4><div class="rk-ops-r rk-ops-time">${time.map(m=>rkCard(d,m,top)).join("")}</div>
+ <h4 class="rk-ops-g">Spend your money <small>${esc(hqMoney(G.cash))} in hand. What you keep buys ads in election week.</small></h4><div class="rk-ops-r rk-ops-cash">${cash.map(m=>rkCard(d,m,top)).join("")}</div></section>`}
 function rkBattle(d){if(!d.pres)return"";return`<h3 class="rk-h">Battleground states <small>${d.C.ind?"your decided-voter share":"your party’s polling"}</small></h3>${d.gp.close.map(x=>`<div class="rk-mv"><span><b>${esc(sn(x[0]))}</b><small>${f1(d.C.ind?x[1]:d.me.p=="D"?x[1]:100-x[1])}% · ${G.S[x[0]]?ev(G.S[x[0]]):3} EV</small></span><span class="rk-mv-b">${campaignAdButton(d.C,"rec",1,d.opp,x[0],"Ads ")} ${campaignAdButton(d.C,"att",0,d.opp,x[0],"Attack ")}</span></div>`).join("")}`}
 // A 100-mark share gauge. Each mark is one percentage point, not a seat.
 function precinctGauge(share,other){
@@ -177,15 +224,17 @@ function precinctMatch(d){
 }
 function rkA(d){
  const {C}=d;if(!d.inR)return rkOut(d);
- const ph=d.ph;
+ const ph=d.ph,F=rkForcesH(d);
  return`<header class="rk-bar-head"><div><small>${esc(rkRaceName(C))}${d.pr?" · "+PN(d.me.p)+" nomination":""}</small><h2>${d.primary?"Win the nomination":"Win the general election"}</h2></div><div class="rk-bar-left"><b>${ph.left}</b><small>quarter${ph.left===1?"":"s"} to ${ph.target}</small></div></header>
  ${rkTrack(d)}
  ${rkVsShown()?"":precinctMatch(d)}
  ${rkTerrain(d)}
+ ${rkOps(d)}
  <div class="rk-board">
-  <section class="rk-pane rk-stand"><h3 class="rk-h">${rkVsShown()&&!d.primary&&!d.pres?"What is moving the race":"Where you stand"}</h3>${rkVsShown()&&!d.primary&&!d.pres?"":rkStandH(d)}${rkTrend(d,110)}<p class="m rk-why">${rkWhy(d)}</p>${rkGaps(d)}</section>
-  <section class="rk-pane rk-fieldp"><h3 class="rk-h">${d.primary?"Your rivals for the nomination":"Your opponents"}</h3>${d.riv.length?rkField(d):`<p class="m">No named opponent yet; the field settles after the primary.</p>`}${d.primary?`<p class="m rk-fine">${C.k=="pres"?"Delegates are decided round by round. ":"The nomination is decided in one round. "}Your standing in the party, not the general-election poll, is what you have to move.</p>`:""}${C.prim&&C.prim[d.me.p]?`<h3 class="rk-h">${PN(d.me.p)} primary result</h3>${C.prim[d.me.p].rounds.map(r=>`<div class="rk-fine">${esc(r.n)}: ${r.res.map(x=>`${esc((who(x.id)||{nm:"?"}).nm)} ${f1(x.sh)}%`).join(" · ")}${r.drop?` (${esc((who(r.drop[0])||{nm:""}).nm)} withdraws)`:""}</div>`).join("")}`:""}<div class="rk-staff">${hqStaffH(C)}</div>${C.log.length?`<h3 class="rk-h">Campaign log</h3>${C.log.slice(0,8).map(l=>`<div class="rk-log"><small>${qlab(l.q)}</small> ${esc(l.t)}</div>`).join("")}`:""}</section>
-  <section class="rk-pane rk-moves" id="campaign">${typeof elWatchH=="function"?elWatchH(d.C):""}<h3 class="rk-h">This quarter’s moves</h3>${rkMoveRows(d)}<h3 class="rk-h">Endorsements <small>${f1(d.s?d.s.end:0)} points banked</small></h3>${rkEndBlock(d)}${rkBattle(d)}<p class="m rk-fine">Your message: <b>${esc(d.tr.t)}</b> (${d.tr.kind=="delivered"?"you delivered it":d.tr.kind=="tried"?"you only tried":"nothing behind it"}).</p></section>
+  <section class="rk-pane rk-stand${F?" rk-wide":""}"><h3 class="rk-h">${rkVsShown()&&!d.primary&&!d.pres?"What is moving the race":"Where you stand"}</h3>${rkVsShown()&&!d.primary&&!d.pres?"":rkStandH(d)}${F?`<div class="rk-two rf-two"><div class="rf-poll">${rkTrend(d,215)}</div>${F}</div>`:`${rkTrend(d,110)}<p class="m rk-why">${rkWhy(d)}</p>`}${rkGaps(d)}</section>
+  <section class="rk-pane rk-moves">${typeof elWatchH=="function"?elWatchH(d.C):""}${C.log.length?`<h3 class="rk-h">Campaign log</h3>${C.log.slice(0,8).map(l=>`<div class="rk-log"><small>${qlab(l.q)}</small> ${esc(l.t)}</div>`).join("")}`:""}</section>
+  <section class="rk-pane rk-fieldp"><h3 class="rk-h">${d.primary?"Your rivals for the nomination":"Your opponents"}</h3>${d.riv.length?rkField(d):`<p class="m">No named opponent yet; the field settles after the primary.</p>`}${d.primary?`<p class="m rk-fine">${C.k=="pres"?"Delegates are decided round by round. ":"The nomination is decided in one round. "}Your standing in the party, not the general-election poll, is what you have to move.</p>`:""}${C.prim&&C.prim[d.me.p]?`<h3 class="rk-h">${PN(d.me.p)} primary result</h3>${C.prim[d.me.p].rounds.map(r=>`<div class="rk-fine">${esc(r.n)}: ${r.res.map(x=>`${esc((who(x.id)||{nm:"?"}).nm)} ${f1(x.sh)}%`).join(" · ")}${r.drop?` (${esc((who(r.drop[0])||{nm:""}).nm)} withdraws)`:""}</div>`).join("")}`:""}<h3 class="rk-h">Endorsements <small>${f1(d.s?d.s.end:0)} points banked</small></h3>${rkEndBlock(d)}${rkBattle(d)}</section>
+  <section class="rk-pane rk-crew"><div class="rk-staff">${hqStaffH(C)}</div></section>
  </div>`}
 
 // ================= B · Standings sheet (muted ballot-style paper) =================

@@ -80,7 +80,7 @@
       `<span class="r80-party" data-party="${p}"><i>${p}</i>${partyWord(p)}</span>` +
       `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}">${safe(ro.t)}</em>` : `<span class="r80-dim">${st.length ? st.length + " committee" + (st.length === 1 ? "" : "s") : "No committee seat"}</span>`}</span>` +
       `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m))}</span>` +
-      `${relCell(m)}</button></li>`;
+      `${relCell(m)}${lvCardH(m, { row: 1 })}</button></li>`;
   }
   const cnt = list => { const c = { D: 0, R: 0, I: 0 }; list.forEach(m => c[party(m)]++); return c; };
   function splitBar(c) { const n = (c.D + c.R + c.I) || 1; return `<span class="r80-split" role="img" aria-label="Democratic ${c.D}, Republican ${c.R}, Independent ${c.I}"><i class="d" style="width:${c.D / n * 100}%"></i><i class="i" style="width:${c.I / n * 100}%"></i><i class="r" style="width:${c.R / n * 100}%"></i></span>`; }

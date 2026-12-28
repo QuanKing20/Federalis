@@ -71,7 +71,7 @@ test("whoever votes with or against the player because of their history says whi
   assert.deepEqual(r.map(x => x[0]), ["a", "b"]); assert.match(r[0][1], /You signed my bridge bill/); assert.match(r[1][1], /You killed my bridge bill/);
 });
 test("the label comes after about two dealings; before that a hint, and the biography keeps quiet", () => {
-  const g = game(), r = J(g, `(()=>{const m=others()[5];only([[m,"keeper"]]);m.mem=[];m.chk=0;m.int=.99;const s=()=>[chBoxH(m).includes("Keeps their word"),chBoxH(m).includes("You will find that I say the same thing twice"),bioOf(m).includes("keeping their word"),chTagH(m)!=""];const a=s();m.chk=1;const b=s();m.chk=2;return[a,b,s()]})()`);
+  const g = game(), r = J(g, `(()=>{const m=others()[5];only([[m,"keeper"]]);m.mem=[];m.chk=0;m.int=.99;const w=heT(m,"their word"),s=()=>[chBoxH(m).includes("Keeps their word"),chBoxH(m).includes("You will find that I say the same thing twice"),bioOf(m).includes("keeping "+w),chTagH(m)!=""];const a=s();m.chk=1;const b=s();m.chk=2;return[a,b,s()]})()`);
   assert.deepEqual(r, [[false, false, false, false], [false, true, false, false], [true, false, true, true]]);
 });
 test("a new member meets every kind or nearly every kind within two years, two at a time, and drawing changes nothing", () => {

@@ -4,8 +4,63 @@
 const GCAT=[["start","Getting started"],["path","Your career"],["res","Time and resources"],["law","Making law"],["ppl","People and politics"],["elec","Elections and campaigns"],["gov","Government"],["eco","Economy and public policy"],["scr","Screen by screen"],["ref","Reference"]];
 const GTAB={Office:"s-office",Stories:"s-stories",People:"s-people",Elections:"s-elections",Legislature:"s-chamber",Draft:"s-draft",Laws:"s-laws",Executive:"s-exec",Courts:"s-courts",Justice:"s-justice",State:"s-nation",Economy:"s-economy",Energy:"s-energy",News:"s-press",History:"s-history"};
 const GU=(s)=>s.trim();
+// The first-hour pages: one question each, a short answer, one picture and at most four steps. The pictures are the game's own room paintings
+// and small drawings of the real screen; nothing here reads or changes a career.
+const GASK=[["ask-screen","What am I looking at?","The five parts of the screen","legislative-office"],["ask-do","What should I do first?","Four things for your first quarter","citizen-office"],["ask-time","What happens when I advance?","Three months pass, in this order","press-desk"],["ask-law","How do I pass a law?","Six stops from idea to law","legislative-chamber"],
+ ["ask-vote","How do I win someone over?","Votes come from people, one at a time","people-hall"],["ask-time-left","Why is a button gray?","What limits you each quarter","drafting-room"],["ask-run","How do I win an election?","From filing to election night","campaign-hq"],["ask-save","Will I lose my game?","It saves itself. Here is where","archives"]];
+function gAskGrid(){return`<div class="gask" role="group" aria-label="First questions">${GASK.map(([id,q,s,art])=>`<button class="gaskb" data-ask="${id}" onclick="gGo('${id}',0)"><img src="assets/scenes/${art}.webp" alt=""><b>${q}</b><small>${s}</small></button>`).join("")}</div>`}
+const gSteps=(...a)=>`<ol class="gst">${a.map(([t,x])=>`<li><b>${t}</b><span>${x}</span></li>`).join("")}</ol>`;
+const gRoad=(...a)=>`<ol class="grd">${a.map(([t,x])=>`<li><b>${t}</b><small>${x}</small></li>`).join("")}</ol>`;
+const gOn=(scr,l)=>`<button class="p ggo" data-go="${scr}" onclick="gOpen('${scr}')">${l}</button>`;
+const gMore=(...ids)=>`<p class="gmr">Read more: ${ids.map(([id,l])=>`<button class="glk" onclick="gGo('${id}',0)">${l}</button>`).join(" ")}</p>`;
+// Closes the handbook and opens a screen. The buttons are hidden by CSS when no career is open.
+function gOpen(scr){if(!G||MN.on||!GTAB[scr])return;HLP=0;PRO=null;MNU=0;tab=scr;render();if(typeof window!=="undefined"&&window.scrollTo)window.scrollTo(0,0)}
 const GT=[
+{id:"ask-screen",c:"ask",t:"What am I looking at?",k:"screen parts layout where begin new player first hour rail top bar bottom bar",h:GU(`
+<p class="glead">Every screen has the same five parts.</p>
+<div class="gmap" role="img" aria-label="Drawing of the screen: 1, the list of screens on the left; 2, your limits along the top; 3, the page in the middle; 4, matters waiting for you, at the bottom; 5, the green button that moves time, at the bottom right."><div class="gm1"><i>1</i></div><div class="gm2"><i>2</i></div><div class="gm3"><i>3</i></div><div class="gm4"><i>4</i></div><div class="gm5"><i>5</i></div></div>
+<ol class="gst"><li><b>Screens</b><span>The list on the left opens each part of the game. Start on Office.</span></li><li><b>What you have</b><span>Job approval, open schedule slots, office budget, staff and campaign funds.</span></li><li><b>The page</b><span>Dark cards hold controls. Cream paper is a document, such as a bill or a newspaper.</span></li><li><b>Waiting for you</b><span>How many matters need a decision. Press it to go to your desk.</span></li><li><b>Move time</b><span>Nothing happens until you press Advance a quarter.</span></li></ol>
+${gOn("Office","Open my office")}${gMore(["interface","The screen and its controls"],["legend","Icons and indicators"])}`)},
+{id:"ask-do",c:"ask",t:"What should I do first?",k:"begin start first steps new player what now goal checklist citizen legislator",h:GU(`
+<p class="glead">Answer what is waiting, start one thing of your own, then advance.</p>
+<div class="gtwo"><section><h3>If you hold a seat</h3>${gSteps(["Answer your desk","Matters with a deadline come first."],["Pick your issues","Up to three. Voters judge you by them."],["File one small bill","Use a ready-made text on Drafting."],["Meet the chair","The committee chair decides whether it is heard."])}${gOn("Office","Open my office")}</section>
+<section><h3>If you hold no office</h3>${gSteps(["Get known","Knock on doors and host meetings."],["Find people","Volunteers and party allies carry a first race."],["Collect signatures","Many states ask for a petition before you file."],["Watch the filing dates","You can file only in the months before the election."])}${gOn("Elections","See the races")}</section></div>
+${gMore(["first","Your first quarter"],["cit-map","The whole route from nothing"])}`)},
+{id:"ask-time",c:"ask",t:"What happens when I advance?",k:"advance quarter year time turn next end turn report",h:GU(`
+<p class="glead">Three months pass. Until you press the button, nothing moves.</p>
+${gRoad(["You act","Use your slots"],["You advance","Three months pass"],["The world moves","Bills, money, rivals, news"],["You read","The quarter report"],["You decide","New matters arrive"])}
+${gSteps(["Before you press it","Look at the number waiting on your desk. An unanswered request is noticed."],["After you press it","Read the quarter report. Press a story in it to open the matter."],["Moving faster","Advance a year goes up to four quarters and stops early if something needs you."])}
+${gMore(["time","How time passes"],["elec-cal","The election calendar"])}`)},
+{id:"ask-law",c:"ask",t:"How do I pass a law?",k:"law bill pass first bill stages committee floor governor sign how",h:GU(`
+<p class="glead">Write it, then win over the people at each stop.</p>
+${gRoad(["Write","Drafting"],["Committee","The chair decides"],["Your chamber","A majority"],["Other chamber","A second vote"],["The desk","Signed or vetoed"],["Law","Effects begin"])}
+${gSteps(["Write and check","Press Analyze bill. It shows the cost and the likely vote."],["File it","Press Review for introduction, then File this bill."],["Win the votes","Open the bill on Chamber. It names what blocks it and the best next step."],["Give a little","Changing the text usually wins more than asking again."])}
+<p class="m">Governors and Presidents send a request instead, and a member of the legislature carries it.</p>
+${gOn("Draft","Write a bill")}${gMore(["walk-law","Passing your first law"],["floor","From committee to law"])}`)},
+{id:"ask-vote",c:"ask",t:"How do I win someone over?",k:"vote trust persuade member meet promise relationship friend why no",h:GU(`
+<p class="glead">Everyone votes for their own reasons. Find the reason, then answer it.</p>
+${gSteps(["Open their file","Press a seat on Chamber or a name on People. It says what they care about and how they will probably vote."],["Meet them","A meeting takes one slot. It is free with someone who already trusts you."],["Answer the reason","Change the bill, offer something they want, or help them first."],["Keep your word","A broken promise is remembered far longer than a favor."])}
+<div class="gbars" role="img" aria-label="Drawing of trust bars: growing right in green means they trust you, growing left in red means they do not."><span><b>Trusts you</b><i class="gr"></i></span><span><b>Does not know you</b><i></i></span><span><b>Distrusts you</b><i class="rd"></i></span></div>
+${gOn("People","See the people")}${gMore(["approval","Approval, trust and your word"],["deals","Deals and amendments"])}`)},
+{id:"ask-time-left",c:"ask",t:"Why is a button gray?",k:"gray grey greyed disabled button cannot slot slots schedule budget limit unavailable",h:GU(`
+<p class="glead">Something is missing. Hold the pointer over the button and it says what.</p>
+<div class="gslots" role="img" aria-label="Drawing of a schedule with four slots: two open and two used."><i class="on"></i><i class="on"></i><i></i><i></i><span>2 of 4 slots open</span></div>
+${gSteps(["No slot left","Meetings and events use up your schedule. It refills when you advance."],["Not enough money","Office money pays staff. Campaign money pays for a race. They never mix."],["Not your power","A legislator cannot give orders, and a governor cannot file a bill."],["Not yet, or already done","Some things have a date, and most answers can be given once."])}
+<p class="m">A staffer adds one slot every quarter, for a salary.</p>
+${gMore(["slots","Schedule, budget and staff"],["faq","Questions and troubleshooting"])}`)},
+{id:"ask-run",c:"ask",t:"How do I win an election?",k:"win election campaign run office candidate votes primary money",h:GU(`
+<p class="glead">Be known, be liked, and file on time.</p>
+${gRoad(["File","In the filing months"],["Campaign","Money and people"],["Primary","Your party chooses"],["General","Everyone votes"],["Election night","Seat by seat"])}
+${gSteps(["Pick the race","Elections lists every office and what you still need."],["Raise and spend","Money buys attention that fades each quarter. It never buys votes directly."],["Read the race","The race page shows what helps you and what hurts you, largest first."],["Losing is not the end","You can rebuild and run again."])}
+${gOn("Elections","See the races")}${gMore(["candidacy","Running for office"],["elec-out","Out of office and comebacks"])}`)},
+{id:"ask-save",c:"ask",t:"Will I lose my game?",k:"save load lose game autosave export backup close quit",h:GU(`
+<p class="glead">No. The game saves itself every quarter, in slot A.</p>
+${gSteps(["Keep more than one","Open Save &amp; Load and press Save here on another slot. Each card shows who and when."],["Keep a copy outside the game","Export file puts a copy on your computer. Import file brings it back."],["Go back in","Press Load on a save card, or Load career in the main menu."],["One warning","Clearing your browser’s data can erase the slots. An exported file is safe."])}
+<button class="p ggo" onclick="HLP=0;PRO=null;MNU=1;render()">Open Save &amp; Load</button>${gMore(["faq","My save disappeared, and other problems"])}`)},
 {id:"welcome",c:"start",t:"What this game is",k:"overview goal premise sandbox",h:GU(`
+<p class="glead">You play one politician’s whole career. There is no score: you decide what to aim for.</p>
+${gAskGrid()}
+<h3 class="gsh">More about the game</h3>
 <p>Republic is a political career sandbox. You play one person from a first run for office through the legislature, executive office, the courts and the national stage, if you can get there. Nothing is scripted: the other politicians are persistent individuals with memories, beliefs and ambitions, and the economy, the other 49 states and the press keep moving whether or not you act.</p>
 <p>There is no score and no required path. Your goals are whatever you decide: pass a law you believe in, win a seat, hold a coalition together, or simply survive a bad year.</p>
 <details open><summary>How time works</summary><p>The game runs in <b>quarters</b> (three months). Press <b>Advance a quarter</b> at the bottom of the screen to move time forward. Elections, hearings, scandals, budgets and the economy all happen on the calendar. <b>Advance a year</b> moves four quarters and stops early if something needs you.</p></details>
@@ -184,8 +239,9 @@ const GT=[
 {id:"s-exec",c:"scr",t:"Executive",k:"executive agencies cabinet orders budget crises oversight",h:GU(`
 <p>The executive branch: agencies, the cabinet, executive orders, budgets, crises and oversight.</p>
 <details><summary>If you hold executive office</summary><p>You can appoint and dismiss leaders, issue orders where the law gives you authority, and propose a budget. Each action states its legal authority first. Courts can overturn orders without one.</p></details>
+<details><summary>Bills and matters waiting for you</summary><p>Each bill sent to you is a sheet with the final votes, how many votes would override a veto, the departments’ advice, and the buttons to sign or veto it. Everything else is a row; open a row to see the choices. What you signed, vetoed and ordered is kept under <b>Your career</b> in History.</p></details>
 <details><summary>If you do not</summary><p>You can still read how the government is run: who leads each agency, how it is performing and what the governor or president has ordered.</p></details>
-<details><summary>The preview desk</summary><p>In <b>Settings</b>, under Display, <b>Executive desk (preview)</b> draws this tab as a working desk: decisions as memoranda, the cabinet as a roster, and the queue of business in a column beside it. The Executive screen also has a layout switch: <b>A · Briefing</b>, <b>B · Cabinet room</b> or <b>Original</b>. Original is the classic screen, and every control on a layout is the same action as on the original.</p></details>
+<details><summary>The preview desk</summary><p>In <b>Settings</b>, under Other page layouts, <b>Executive desk (preview)</b> draws this tab as a working desk: decisions as memoranda, the cabinet as a roster, and the queue of business in a column beside it. The Executive screen also has a layout switch: <b>A · Briefing</b>, <b>B · Cabinet room</b> or <b>Original</b>. Original is the classic screen, and every control on a layout is the same action as on the original.</p></details>
 <details><summary>Why an action is unavailable</summary><p>The button says why: not your office, no statutory authority, already used this quarter, or no schedule slot.</p></details>`)},
 {id:"s-courts",c:"scr",t:"Courts",k:"courts justices cases rulings precedent",h:GU(`
 <p>Justices, pending cases, rulings and precedents.</p>
@@ -212,8 +268,9 @@ const GT=[
 <details><summary>Newspapers</summary><p>Each paper has its own lead, its own choice of stories and its own angle. The box “On the other front pages” shows what the other two put first. Coverage affects how people see you.</p></details>
 <details><summary>Poll Watch</summary><p>Published polls with pollster, sample and margin of error. See <i>The press and Poll Watch</i>.</p></details>`)},
 {id:"s-history",c:"scr",t:"History",k:"history almanac archive world events",h:GU(`
-<p>The almanac of the world: notable and landmark events from all 50 states, with the people involved.</p>
-<details><summary>Using it</summary><p>Filter by kind of event, search names, laws and places, pick a state, or show notable events only. Landmark entries are kept permanently.</p></details>`)},
+<p>Two books in one: your own career, and the almanac of the country.</p>
+<details><summary>Your career</summary><p>Your offices, the votes you cast, your milestones and what your laws did. On the first day it is short, and it fills as you serve.</p></details>
+<details><summary>The almanac</summary><p>Notable and landmark events from all 50 states, with the people involved. Filter by kind of event, search names, laws and places, pick a state, or show notable events only. Landmark entries are kept permanently.</p></details>`)},
 
 {id:"legend",c:"ref",t:"Icons and indicators",k:"icons indicators legend badge dots pips bars colors gold red green",h:GU(`
 <table class="gt"><tr><td><b>Gold number on Office</b></td><td>That many matters are waiting on your desk.</td></tr>
@@ -287,15 +344,19 @@ function gListH(){if(gNorm(GQ))return gResultsH(GQ);return GCAT.map(c=>{const ts
 function gTog(e){if(!GQ.trim())GOPEN[e.dataset.c]=e.open}
 function gBodyH(id,mode){const t=GT.find(x=>x.id==id)||GT[0],c=GCAT.find(x=>x[0]==t.c)[1],i=GT.indexOf(t),pv=GT[i-1],nx=GT[i+1],w=gNorm(GQ).split(/\s+/).filter(Boolean);
  const body=t.h.replace(/<details( open)?>([\s\S]*?)<\/details>/g,(m,o,inner)=>{const open=mode=="ctx"||(mode=="search"&&(!w.length||w.some(a=>gPlain(inner).includes(a))));return`<details${open?" open":""}>${inner}</details>`});
- return`<div class="gk">${c}</div><h2>${t.t}</h2><div class="gbd">${body}</div><div class="gn">${pv?`<button class="s" onclick="gGo('${pv.id}')">← ${pv.t}</button>`:"<span></span>"}${nx?`<button class="s" onclick="gGo('${nx.id}')">${nx.t} →</button>`:""}</div>`}
+ const art=(GASK.find(a=>a[0]==t.id)||[])[3]||GART[t.c]||"archives",ref=body.replace(/<i>([^<]{3,80})<\/i>/g,(m,x)=>{const r=GT.find(y=>y.t==x&&y.id!=t.id);return r?`<button class="glk" onclick="gGo('${r.id}')">${x}</button>`:m});
+ return`<header class="gph"><img src="assets/scenes/${art}.webp" alt=""><div><div class="gk">${c}</div><h2>${t.t}</h2></div></header><div class="gbd">${ref}</div><div class="gn">${pv?`<button class="s" onclick="gGo('${pv.id}')">← ${pv.t}</button>`:"<span></span>"}${nx?`<button class="s" onclick="gGo('${nx.id}')">${nx.t} →</button>`:""}</div>`}
 function gGo(id,mode){GCUR=id;if(mode===undefined)mode=GQ.trim()?"search":0;GMODE=mode;if(mode)GOPEN[gCatOf(id)]=true;const b=$("gb");if(b){b.innerHTML=gBodyH(id,mode);b.scrollTop=0}const l=$("gl");if(l){const d=l.querySelector&&l.querySelector('.gcd[data-c="'+gCatOf(id)+'"]');if(d)d.open=true;l.querySelectorAll?l.querySelectorAll(".gi").forEach(e=>e.classList.toggle("on",e.dataset.id==id)):0}}
+function gHome(){GQ="";const q=$("gq");if(q)q.value="";const l=$("gl");GOPEN={};if(l)l.innerHTML=gListH();gGo("welcome",0)}
 function gSearch(v){GQ=v;const l=$("gl");if(l){l.innerHTML=gListH();l.scrollTop=0}}
 function gEnter(e){
  if(e.key!="Enter"||e.isComposing||!gNorm(GQ))return;
  const first=gResults(GQ)[0];
  if(first){gGo(first.id,"search");const l=$("gl");if(l)l.scrollTop=0}
 }
-function helpH(){return`<h2 class="gh">Republic Handbook</h2><div class="gw"><nav class="gl" aria-label="Guide topics"><input id="gq" type="search" placeholder="Search the handbook" aria-label="Search the handbook" value="${esc(GQ)}" oninput="gSearch(this.value)" onkeydown="gEnter(event)" autocomplete="off"><div id="gl">${gListH()}</div></nav><article id="gb" class="gb">${gBodyH(GCUR,GMODE)}</article></div>`}
+function helpH(){return`<h2 class="gh">Republic Handbook</h2><button class="s ghome" onclick="gHome()">First page</button><div class="gw${!G||MN.on?" gnog":""}"><nav class="gl" aria-label="Guide topics"><input id="gq" type="search" placeholder="Search the handbook" aria-label="Search the handbook" value="${esc(GQ)}" oninput="gSearch(this.value)" onkeydown="gEnter(event)" autocomplete="off"><div id="gl">${gListH()}</div></nav><article id="gb" class="gb">${gBodyH(GCUR,GMODE)}</article></div>`}
+// The room painting at the head of a page, by category.
+const GART={ask:"archives",start:"archives",path:"people-hall",cit:"citizen-office",res:"drafting-room",law:"legislative-chamber",ppl:"people-hall",poll:"news-room",elec:"campaign-hq",proc:"law-library",gov:"governor-office",eco:"economic-office",scr:"legislative-office",ref:"law-library"};
 let GMODE=0;
 // openGuide() is contextual help for the current screen (its sections open); openGuide("welcome",0) is the plain handbook index (everything closed)
 function openGuide(id,mode){HLP=1;PRO=null;MNU=0;GQ="";GMODE=mode===undefined?(id?0:"ctx"):mode;GCUR=id||GTAB[tab]||GCUR;GOPEN={};if(GMODE)GOPEN[gCatOf(GCUR)]=true;render();if(typeof setTimeout=="function")setTimeout(()=>{const e=document.querySelector&&document.querySelector(".gi.on");if(e&&e.scrollIntoView)e.scrollIntoView({block:"center"})},30)}

@@ -217,7 +217,7 @@ function exAct(it,oid,exp){if(it.sub==="cvote"){const n=G.ex.nom.find(x=>x.id===
  if(sub=="out")return exOutAct(it,oid,done);
  if(sub=="disp"){const o=E.ord.find(x=>x.id==it.oid);if(!o||o.st!=="active"||o.l!=="F")return done("The disputed order is no longer in force.");if(oid=="sue"){ctFile({lv:"F",src:"order",ord:o.id,t:o.nm,pl:"state",by:0,claim:"fed",P:null,doc:o.doc,au:o.au,par:chief("F").p,own:1});return done("Your attorney general filed suit in federal court.")}
   if(oid=="talk"){if(!slot())return;const p=chief("F"),ok=hn((p.id||1)+(G.pws||0),q+9)<.3+.004*(p.rel||0);if(ok){const ref=o.refs.find(r=>r[0]==G.home);if(ref)repealLaw(G.S[G.home],ref[1]);return done("The administration granted an exemption.")}return done("The talks went nowhere.")}return done("You told your agencies to comply.")}
- if(sub=="dispF"){if(oid=="sue"){ctFile({lv:"F",src:"order",ord:null,t:`United States v. ${G.home}`,pl:"fed",by:0,claim:"fed",P:null,doc:"fed",au:.5,par:G.gov.p,own:1,pk:G.home});return done("Justice filed suit to compel compliance.")}
+ if(sub=="dispF"){if(oid=="auto")return done("You did not respond, and the state went on refusing.");if(oid=="sue"){ctFile({lv:"F",src:"order",ord:null,t:`United States v. ${G.home}`,pl:"fed",by:0,claim:"fed",P:null,doc:"fed",au:.5,par:G.gov.p,own:1,pk:G.home});return done("Justice filed suit to compel compliance.")}
   if(oid=="cut"){const r=mkOrder("F",{nm:`Withhold federal housing and welfare grants from ${G.home}`,doc:"fed",key:"hou",only:G.home,P:s=>[{t:"sp",k:"hou",d:-Math.round(s.b.hou*.08),len:4,o:1},{t:"sp",k:"wel",d:-Math.round(s.b.wel*.04),len:4,o:1}],dir:.3,g:[["ten",-4]],ag:"hou"});remember(G.gov,"slight",-9,"you withheld federal grants from their state",0);return done("Grants are withheld; the state will feel it. Expect a lawsuit.")}
   if(!slot())return;const ok=hn(G.gov.id,q+3)<.35+.004*(G.gov.rel||0);if(ok)remember(G.gov,"help",5,"you negotiated rather than punished",0);return done(ok?"A compromise was reached.":"The governor stonewalled.")}
  if(sub=="probe")return exProbeAct(it,oid,done);
@@ -270,6 +270,7 @@ function exAidAct(it,oid,done){const E=G.ex,d=E.dis.find(x=>x.id==it.did);if(!d|
  if(oid=="late"){s.sh=Math.max(0,s.sh-d.a*.25);drfSpend(d,1);if(d.unp){s.res+=d.unp/s.pop;d.unp=0}pub("crisis",.7,`You sent late aid to ${d.st}`);news(`Washington sends late aid to ${d.st}`,`The White House reversed course and released disaster money.`);return done("You sent late aid; the criticism eased.")}
  if(oid=="firm"){pub("crisis",-.9,`You stood by refusing aid to ${d.st}`);return done("You stood by the decision; the criticism continues.")}
  if(oid=="review"){if(G.cap<1){msg="Your schedule is full this quarter.";it.st="open";return}G.cap--;const a=agOf("F","jus");if(a)a.mor=Math.min(100,a.mor+2);pub("crisis",.4,`You ordered a review of ${d.st} disaster aid`);return done("You ordered a review; the committee noted the response.")}
+ if(oid=="auto"){pub("crisis",-.8,`You did not answer questions about disaster aid to ${d.st}`);return done("You did not answer; the story keeps running.")}
  pub("crisis",-.8,`You defended spending the audit questioned in ${d.st}`);return done("You defended the spending; the story keeps running.")}
 // ---- a dismissed official's reaction arrives two quarters later
 function exFiredReport(c){const h=who(c.hid);if(!h||exLv()!==c.l||!chief(c.l).P)return;const q=G.n.q,pub_=hn(c.hid*13,q)<.2+.45*(1-(h.int==null?.5:h.int));
@@ -292,8 +293,8 @@ const CLEM={AL:"n",CT:"n",GA:"n",SC:"n",UT:"n",ID:"i",AZ:"r",DE:"r",LA:"r",MA:"r
 const CLEMN={AL:"Board of Pardons and Paroles",CT:"Board of Pardons and Paroles",GA:"State Board of Pardons and Paroles",SC:"Board of Probation, Parole and Pardon Services",UT:"Board of Pardons and Parole",ID:"Commission of Pardons and Parole",AZ:"Board of Executive Clemency",DE:"Board of Pardons",LA:"Board of Pardons",MA:"Governor’s Council",NH:"Executive Council",OK:"Pardon and Parole Board",PA:"Board of Pardons",RI:"State Senate",TX:"Board of Pardons and Paroles",FL:"clemency board",MN:"Board of Pardons",NE:"Board of Pardons",NV:"State Board of Pardons Commissioners"};
 // Seats beside the governor's: how many, how many of them must agree when the governor votes yes, how many without the governor (0: nothing passes without the governor), and who they are.
 const CLEMB={f:[3,2,0,"the three other members of the Cabinet"],m:[2,1,0,"the attorney general and the chief justice"],b:[2,1,2,"the attorney general and the secretary of state"],v:[8,4,5,"the seven justices and the attorney general"]};
-// States where the governor must hear a board first but may decide the other way.
-const CLEMA=new Set(["AK","AR","IA","KS","MI","MO","MT","OH","WA"]);
+// States where the governor must hear a board first but may decide the other way. Not Iowa: its governor may ask the board, but need not.
+const CLEMA=new Set(["AK","AR","KS","MI","MO","MT","OH","WA"]);
 const clemOf=l=>l=="F"?"g":CLEM[G.home]||"g";
 const clemRisk=(pn,full)=>(pn.vio?.2:.1)*(pn.good?.6:1.4)*(full?1:1.15);
 const clemWord=(pn,full)=>{const p=clemRisk(pn,full);return p<.1?"A new arrest is unlikely, but it would be yours to explain.":p<.2?"There is some risk of a new arrest, and it would be yours to explain.":"The risk of a new arrest is real, and it would be yours to explain."};
@@ -315,13 +316,18 @@ function exClemency(force){const l=exLv();if(!l||!chief(l).P)return;const q=G.n.
   m=clemOf(l),bd=CLEMN[G.home],lean=(good?.68:.3)-(vic?.2:0)-(o[1]?.1:0),/* the last months bring what is already on the desk: in a state where a board must say yes first, that is a file it has sent on */yes=force&&(m=="r"||m=="i")||hn(q+8+careerSalt()*1.37,101)<lean,pn={nm,off:o[0],vio:o[1],yrs,srv,good,vic};
  // Where a board decides alone, or refuses to send a name on, there is nothing for the governor to decide. It is reported, not asked.
  if(m=="n"||m=="i"&&o[0]!="armed robbery"||(m=="r"||m=="i")&&!yes){if(!force)news(`Clemency in ${sn(G.home)}: ${nm} ${yes?"goes free":"will not be freed"}`,`The ${bd} ${yes?"shortened the sentence of":"refused clemency to"} ${nm}, who has served ${srv} of ${yrs} years for ${o[0]}. ${m=="r"?"The governor cannot act without its yes.":"In this state the board decides, not the governor."}`);return}
- if(CLEMB[m]){const B=CLEMB[m];let n=0;for(let i=0;i<B[0];i++)if(hn(q+11+i+careerSalt()*1.37,103)<lean+.08)n++;pn.oth=n;pn.mode=m}
- else if(l=="S"&&CLEMA.has(G.home))pn.adv=yes?1:-1;
  const J=headOf(agOf(l,"jus"));if(J){pn.ag=J.id;pn.agv=(good?.5:-.4)-(vic?.5:0)-(o[1]?.25:0)-(J.ideo||0)*.45>0?1:-1}
+ // The attorney general sits on all four boards (Florida's as a Cabinet member): the first seat is theirs, and they vote as they say.
+ if(CLEMB[m]){const B=CLEMB[m];let n=0;for(let i=0;i<B[0];i++)if(!i&&J?pn.agv>0:hn(q+11+i+careerSalt()*1.37,103)<lean+.08)n++;pn.oth=n;pn.mode=m}
+ else if(l=="S"&&CLEMA.has(G.home))pn.adv=yes?1:-1;
  const say=clemSays(l,m,pn);
  post("exec",{key:"pd"+q+l,sub:"pdn",l,pn,t:`Clemency petition: ${nm}, serving ${yrs} years for ${o[0]}`,body:`${nm} has served ${srv} of ${yrs} years for ${o[0]}. ${good?"The prison reports a clean record and completed training and education programs.":"The prison reports a mixed record, with two disciplinary findings."} ${[`${["The prison chaplain","The person’s attorney","A retired judge","The person’s mother","Three former jurors"][Math.floor(hn(z+9,99)*5)]} wrote to ask for release.`,""][0]} ${vic?["The victims’ family has written to oppose any release.","The victim’s brother spoke against release at the last parole hearing.","The county prosecutor and the victim’s family both oppose it."][Math.floor(hn(z+10,100)*3)]:["No victim has objected.","No victim has objected, but the sheriff who made the arrest wants the sentence to stand.","The family has not been heard from; the county prosecutor asks that the sentence stand."][Math.floor(hn(z+10,100)*3)]} ${say}`,why:"A pardon forgives the crime. A commutation only ends the sentence. Voters remember the cases that go wrong more than the ones that go right.",opts:[...(m=="i"?[]:[{id:"pardon",l:pn.mode?"Vote for a full pardon":"Grant a full pardon"}]),{id:"commute",l:pn.mode?"Vote to end the sentence now":m=="i"?"Approve the release":"Commute the sentence to time served"},{id:"deny",l:pn.mode?"Vote no":"Deny the petition"}],dl:3})}
 function exClemAct(it,oid,done){const l=it.l,pn=it.pn;if(!pn||exLv()!==l||!chief(l).P)return done("You no longer hold the office that decides this petition.");
  const J=pn.ag&&who(pn.ag),free=oid!="deny",st=pn.mode?clemSeats(pn.mode,pn):1;
+ // No answer frees nobody. Where the other members have the votes without the governor, the board goes ahead alone.
+ if(oid=="auto"){if(J&&!J.out&&pn.agv>0)remember(J,"slight",-1,`you never answered ${pn.nm}’s petition`,0);
+  if(pn.mode&&st==2){news(`Board grants clemency to ${pn.nm}`,`${chN(l)} ${chief(l).nm} did not vote; the other members had enough votes without the governor.`,undefined,chief(l));return done(`You did not vote. The others freed ${pn.nm} without you.`)}
+  pub("ethics",-.2,`You left ${pn.nm}’s petition unanswered`);return done(`You never answered, so ${pn.nm} stays in prison.`)}
  if(J&&!J.out)remember(J,free==(pn.agv>0)?"help":"slight",free==(pn.agv>0)?1.5:-2.5,free==(pn.agv>0)?`you took their advice on ${pn.nm}`:free?`you freed ${pn.nm} against their advice`:`you refused to free ${pn.nm} against their advice`,0);
  if(pn.adv&&free!=(pn.adv>0))pub("ethics",-.3,`You went against the parole board on ${pn.nm}`);
  // One vote on a board: a vote that loses is still a public vote, but nobody goes free and nobody can offend again.

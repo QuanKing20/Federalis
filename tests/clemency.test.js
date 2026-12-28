@@ -36,7 +36,7 @@ const inState = (st, seed = 24) => { const g = load(); g.run(`MN.on=0;newGame({s
 test("each state gives its governor the clemency power its own law gives", () => {
   const g = load(); g.run("MN.on=0"); for (const k in RULE) for (const st of RULE[k]) assert.equal(g.run(`CLEM.${st}`), k, st);
   assert.equal(g.run("Object.keys(CLEM).length"), 19); assert.ok(g.run("Object.keys(CLEM).every(k=>CLEMN[k])"));
-  assert.deepEqual([...g.run("[...CLEMA].sort()")], ["AK", "AR", "IA", "KS", "MI", "MO", "MT", "OH", "WA"]);
+  assert.deepEqual([...g.run("[...CLEMA].sort()")], ["AK", "AR", "KS", "MI", "MO", "MT", "OH", "WA"]);
 });
 test("a governor without the power gets no petition, and the board's own decisions are in the news", () => {
   for (const st of ["GA", "UT"]) { const g = inState(st); assert.ok(!petition(g, 80), st); assert.ok(g.run(`G.news.some(n=>/In this state the board decides, not the governor/.test(JSON.stringify(n)))`), st); }
@@ -69,4 +69,23 @@ test("when an official leaves, the rule they proposed leaves with them", () => {
 test("in the last months a governor who needs a board's yes gets files the board has sent on, and one with no power gets none", () => {
   const n = st => { const g = load(); g.run(`newGame({st:"${st}",pt:"D",sd:23,nm:"QA",start:"office",age:50});G.intro=0;render=function(){};setExec("gov",G.me,"elected");G.off=1;syncSeat();G.inbox=[];G.news=[];exClemency(1);exClemency(2)`); return g.run(`G.inbox.filter(i=>i.sub=="pdn").length`); };
   assert.deepEqual(["PA", "ID", "GA"].map(n), [2, 1, 0]);
+});
+
+test("on the four boards the attorney general votes the way the card says they think", () => {
+  for (const st of ["FL", "MN", "NE", "NV"]) { let n = 0, tight = 0; const seen = new Set();
+    for (const seed of [24, 7, 51]) { const g = inState(st, seed);
+      for (let i = 0; i < 250; i++) { g.run("G.n.q++;exClemency()"); const it = g.run("openI().find(i=>i.sub=='pdn')"); if (!it) continue; g.run(`inboxAct(${it.id},"deny")`); if (!it.pn.ag) continue;
+        n++; const yes = it.pn.agv > 0, seats = g.run(`CLEMB[clemOf("S")][0]`); seen.add(yes); assert.match(it.body, yes ? /Attorney General .+ would let them out\./ : /Attorney General .+ wants the sentence to stand\./);
+        assert.ok(yes ? it.pn.oth >= 1 : it.pn.oth <= seats - 1, `${st}: ${it.body}`); if (it.pn.oth === (yes ? 1 : seats - 1)) tight++; } }
+    assert.ok(n >= 40 && seen.size === 2 && (tight || st === "NV"), `${st} ${n} ${[...seen]} ${tight}`); }
+});
+
+test("a petition or a governor's defiance left unanswered never does what the player did not choose", () => {
+  for (const st of ["OH", "MN", "NE"]) { const g = inState(st); let stay = 0, went = 0;
+    for (let i = 0; i < 200; i++) { g.run("G.n.q++;exClemency()"); const it = g.run("openI().find(i=>i.sub=='pdn')"); if (!it) continue; const alone = it.pn.mode && g.run(`clemSeats("${it.pn.mode}",openI().find(i=>i.id==${it.id}).pn)`) === 2;
+      const r = JSON.parse(g.run(`G.ex.cr=[];(()=>{const it=G.inbox.find(i=>i.id==${it.id});it.st="open";exAct(it,"auto",1);return JSON.stringify([it.res,G.ex.cr.filter(c=>c.k=="pdn").length])})()`));
+      assert.equal(r[1], 0, st); assert.match(r[0], alone ? /You did not vote\. The others freed/ : /You never answered, so .+ stays in prison\./); alone ? went++ : stay++; }
+    assert.ok(stay >= 5 && (st !== "NE" || went >= 1), `${st} ${stay} ${went}`); }
+  const g = mk("pres", 24), r = JSON.parse(g.run(`(()=>{G.inbox.forEach(i=>i.st="done");briefItem("F","dispF",null);const it=openI().find(i=>i.sub=="dispF"),c=G.cap=4,n=(G.gov.mem||[]).length;exAct(it,"auto",1);return JSON.stringify([it.res,G.cap-c,(G.gov.mem||[]).length-n])})()`));
+  assert.deepEqual(r, ["You did not respond, and the state went on refusing.", 0, 0]);
 });

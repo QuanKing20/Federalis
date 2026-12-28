@@ -98,6 +98,7 @@ html[data-ch70on] .history-report:has(.ch70-hist) > .subnav { margin: 10px 0; }
 .ch70-ev p small { display: block; color: var(--ch70-soft); font-size: 12px; margin-top: 1px; }
 .ch70-badge { font: 700 10px var(--ch-sans, sans-serif); letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; border: 1px solid var(--ch70-line); text-align: center; color: var(--ch70-soft); }
 .ch70-ev.k-law .ch70-badge { border-color: #4b8b6a; color: #bfe8cc; }
+.ch70-ev.k-veto .ch70-badge { border-color: #b0605c; color: #f6c6c2; }
 .ch70-ev.k-word .ch70-badge { border-color: #8a62a0; color: #ecd0fa; }
 .ch70-ev.k-vote .ch70-badge { border-color: #5c7ea8; color: #c3dafa; }
 .ch70-ev.k-ms .ch70-badge { border-color: #a98530; color: #f4d98e; }

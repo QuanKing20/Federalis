@@ -8,7 +8,7 @@ const start = () => { const run = runtime(ROOT, FLAGS); run(`render=()=>{};start
 test("the Office card tells the story that weighs most, not the newest courtesy", () => {
   const r = J(start(), `(()=>{const m=who(G.ld.SH.lead);m.mem=[];remember(m,"help",8,"your vote passed their act",0);G.n.q++;remember(m,"slight",-2,"you missed their hearing",0);remember(m,"ally",2,"you called to stay in touch",0);const up=cards().find(x=>x.includes(m.nm));
     remember(m,"slight",-30,"you called them a coward on the floor",0);const down=cards().find(x=>x.includes(m.nm));m.mem=m.mem.filter(e=>/stay in touch/.test(e.t));m.rel=2;const only=cards().find(x=>x.includes(m.nm));return{up,down,only}})()`);
-  assert.match(r.up, /your vote passed their act/); assert.doesNotMatch(r.up, /stay in touch|hearing/); assert.match(r.down, /coward/); assert.match(r.only, /stay in touch/, "a courtesy is still better than nothing");
+  assert.match(r.up, /your vote passed (?:his|her) act/); assert.doesNotMatch(r.up, /stay in touch|hearing/); assert.match(r.down, /coward/); assert.match(r.only, /stay in touch/, "a courtesy is still better than nothing");
 });
 test("the Speaker and the member carrying the player's bill are people: what they share with the player, and how they deal once that is known", () => {
   const run = start(), r = J(run, `(()=>{const sp=who(G.ld.SH.lead),ca=members("SS").find(m=>!m.P);sp.mem=[];sp.chk=0;sp.tip=0;const b=mkB("Small Clinics Act",[{t:"sp",k:"hlt",d:.4}],{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,"SH",false);b.org="SH";b.ch="SS";b.st="committee";b.ver.SS=b.ver.SH||b.p;b.pass=b.pass||{};b.carry=ca.id;G.bills=[b];
