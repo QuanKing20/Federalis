@@ -1,3 +1,6 @@
+## Dec 28 PAINTINGS FOR EVERYONE THE PLAYER DEALS WITH, LATE IN A CAREER (`claude/project-thread-53dljc`)
+- 2026-12-28: women's paintings could run out after about 11 years because the reserve counted all paintings together. Men's and women's are now counted apart, and strangers on the front page stop using them earlier (docs/research/portrait-casting.md, rule 1). Tests: tests/casting.test.js, two more careers in tests/casting-careers.test.js.
+
 ## Dec 28 ACTING DIFFERENTLY (`claude/act-differently-1228`, on `claude/project-thread-53dljc`)
 
 - 2026-12-28: after the review of PR 1097. Somebody the player has met is no longer called a stranger (`relMet`); a chair blocking the same bill every quarter leaves one line in a career; retirement rates and party balance measured over 240 careers and written into docs/research/npc-electoral-calibration.md; `tests/exec-decision-echo` gives its one temperament to voters who have since retired as well.
@@ -1809,3 +1812,4 @@ Update: `ltLoss` (called from `campElection`) posts one "Your last day" card whe
 ## Open seat of a retiring player (2026-12-28)
 A retiring player's seat is now a real open-seat race (district lean, tide, primary for a backed former officeholder); measured flip rates by lean and sources in docs/research/last-months.md. Still simplified: a player who runs for another office leaves a newcomer of their own party in the old seat.
 - Mixed bills: opposing provisions no longer cancel out. `V()` has a `split` reason (zero for bills that pull one way), the drafting desk and the bill's count say which part loses votes (`splitNoteH`), and a sponsor always backs the bill as filed (`own`). Research and before/after numbers: `docs/research/mixed-bills.md`; tests `tests/mixed-bills.test.js`, `tests/sponsor-own-bill.test.js`; tool `tools/qa/mixed-bills-measure.js`.
+- Enlarged screens (2026-12-28): on Stories the lead headline shrinks and the chronology moves below in small windows, so the first choice of a waiting story shows whole at 960x600 (150%), 1024x640, 1152x720, 1280x720 and 1440x900; bill desk samples share rows (`tests/launcher-stories-enlarged-1230.test.js`). `tools/qa/check-zip.js` now loads every person at every painted age.
