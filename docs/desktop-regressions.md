@@ -400,3 +400,18 @@ The desktop career workflow runs the current launcher on Linux and Windows. It c
 | [#662](https://github.com/QuanKing20/Republic/pull/662) | CH153: keep People roster and search responsive on the CH80 desk | `candidate-qa/ch153-people-search-performance.cjs` |
 | [#703](https://github.com/QuanKing20/Republic/pull/703) | Balance: NPC executives name cabinet nominees the chamber can confirm | `tests/first-day-scroll.test.js`, `tests/deal-conference.test.js`, `tests/deal-chair.test.js`, `tests/deal-handoff.test.js` |
 | [#719](https://github.com/QuanKing20/Republic/pull/719) | Desk: repeated warnings, rulings, endorsements, group stances and run prompts | `tests/first-day-scroll.test.js`, `tests/deal-leave.test.js`, `tests/vice-president.test.js`, `tests/rule-approve.test.js` |
+
+## Save recovery and energy proposals
+
+The desktop save workflow checks disposable profiles in Chromium. All scenarios use synthetic careers. The upgrade, interruption, transfer and two-tab checks verify the package inventory and exercise both successful saves and failures. The legacy conflict test uses the QA launcher so one tab can still access local storage. The rollback test reuses one origin across launches and checks that the same save store is served.
+
+The electricity proposal checks build on #1084. A cut to a bill or to an existing rate is different from a ceiling on future increases. A relative reduction cannot become a positive cap. When a proposal lowers an increase cap from five percent to two percent, the parser uses two percent. The Ohio and Texas tests repeat the parse after a save and reload.
+
+| Source | Scenario | Check |
+| --- | --- | --- |
+| [#428](https://github.com/QuanKing20/Republic/pull/428) | OVERNIGHT — Protect newer legacy careers and honor desktop rollback on restored tabs | `candidate-qa/overnight-legacy-conflict.cjs`, `tests/overnight-rollback-profile.test.js` |
+| [#434](https://github.com/QuanKing20/Republic/pull/434) | OVERNIGHT — Protect imported careers until a desktop save succeeds | `candidate-qa/overnight-import-status.cjs`, `tests/overnight-import-status.test.js` |
+| [#437](https://github.com/QuanKing20/Republic/pull/437) | OVERNIGHT — Keep Continue on the newest save when the clock moves backward | `candidate-qa/overnight-continue-order.cjs`, `tests/overnight-continue-order.test.js` |
+| [#440](https://github.com/QuanKing20/Republic/pull/440) | OVERNIGHT — Recover Retry autosave when the desktop worker cannot load | `candidate-qa/overnight-worker-recovery.cjs`, `tests/overnight-worker-recovery.test.js` |
+| [#443](https://github.com/QuanKing20/Republic/pull/443) | OVERNIGHT — Warn before reloading an unsaved quarter after autosave fails | `candidate-qa/overnight-unsaved-quarter.cjs`, `tests/overnight-unsaved-quarter.test.js` |
+| [#637](https://github.com/QuanKing20/Republic/pull/637) | CH151 — Independent desktop save-upgrade and two-tab regression audit (tests only) | `candidate-qa/ch151-backup-transfer.cjs`, `candidate-qa/ch151-save-helpers.cjs`, `candidate-qa/ch151-two-tab-slots.cjs`, `candidate-qa/ch151-interrupted-saves.cjs`, `candidate-qa/ch151-save-upgrades.cjs` |
