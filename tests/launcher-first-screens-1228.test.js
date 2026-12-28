@@ -508,11 +508,11 @@ test("launcher: a lost primary is announced in the quarter it happens, and Novem
       render = (o => o)(render); G.bills = []; G.me.acc = G.me.acc || []; G.cash = 900; G.run = "ush"; G.camp = null; ensureCamp();
       const C = G.camp, pp = G.me.p, rv = freshFor("USH", C.dl, pp); regCand(C, rv); C.hop[pp] = [G.me, rv]; cs(C, rv).nid = 99; cs(C, rv).gnd = 90; cs(C, rv).end = 3; cs(C, G.me).nid = 5; cs(C, G.me).gnd = 2; C.ph = "prim"; G.mm = []; primResolve(C);
       const m = (G.mm || []).find(x => /^primlose/.test(x.k));
-      const out = { m: m ? m.kicker + "|" + m.lines.map(l => l.join(" ")).join(" ") : null, outk: G.camp && G.camp.out, win: rv.nm };
+      const out = { m: m ? m.kicker + "|" + m.lines.map(l => l.join(" ")).join(" ") : null, outk: G.camp && G.camp.out, win: rv.nm, ms: (G.ms || []).filter(x => /^primlose/.test(x.k)).map(x => x.t) };
       G.me.loss = { yr: 2028, ok: "seat", w: "Opal Keane", wp: "R", prim: false, ws: 56.2, sh: 43.8, of: "state legislative" }; G.off = -1; QREP = null; G.mm = []; tab = "Office"; render();
       out.hero = (document.querySelector(".office-head-line") || document.querySelector(".dk-hero") || {}).innerText || ""; return out;
     });
-    assert.ok(r.m, "the primary loss has its own card at the primary: " + JSON.stringify(r)); assert.match(r.m, /^Lost the primary\|/); assert.ok(r.m.includes(r.win), "names the winner of the nomination");
+    assert.ok(r.m, "the primary loss has its own card at the primary: " + JSON.stringify(r)); assert.match(r.m, /^Lost the primary\|/); assert.equal(r.ms.length, 1, "the history records the lost primary once: " + JSON.stringify(r.ms)); assert.match(r.ms[0], /^Lost the (Democratic|Republican) primary for the U\.S\. House$/, r.ms[0]); assert.ok(r.m.includes(r.win), "names the winner of the nomination");
     assert.match(r.hero, /You lost the state legislative race to Opal Keane, 56\.2% to 43\.8%/, r.hero);
   });
 });
@@ -588,5 +588,86 @@ test("launcher: the quarter message is a quarter report with one line per item, 
     await p.evaluate(() => stSet("qr", "brief")); await calm(p); await advQ(p); await p.waitForSelector(".toast-q", { timeout: 8000 });
     const r = await p.evaluate(() => ({ h: document.querySelector(".toast-q h3").textContent, li: [...document.querySelectorAll(".toast-q li")].map(x => x.textContent), kick: document.querySelector(".toast-q small").textContent }));
     assert.match(r.h, /^Q\d \d{4}/); assert.equal(r.kick, "Quarter report"); assert.ok(r.li.length >= 1 && r.li.every(x => /[.!?”"]$/.test(x.trim())), JSON.stringify(r));
+  });
+});
+
+test("launcher Energy page: the control-room painting is framed on its wall screens, not the ceiling lights", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(700);
+    const r = await p.evaluate(() => { const m = document.querySelector('main.view[data-screen="Energy"]'), c = getComputedStyle(m); return { pos: c.backgroundPositionY, size: c.backgroundSize, bg: c.backgroundImage.includes("power-grid") || (m.style.getPropertyValue("--office-bg") || "").includes("power-grid") }; });
+    assert.ok(r.bg, "Energy uses the power-grid painting " + JSON.stringify(r));
+    assert.ok(parseFloat(r.pos) >= 60 && /auto 1[2-9]\d%|auto [2-9]\d\d%/.test(r.size.replace(/\s+/g, " ").replace("auto", "auto ").replace("  ", " ")) || /1[2-9]\d%/.test(r.size), JSON.stringify(r));
+  });
+});
+
+test("launcher History: only the first and last markers carry your portrait; events in between are medals", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { for (let i = 0; i < 24; i++) tick(); G.ms = G.ms || []; G.ms.push({ q: qlab(G.n.q - 14), t: "Won the state legislative race" }, { q: qlab(G.n.q - 8), t: "Lost the primary" }); tab = "History"; render(); }); await p.waitForTimeout(800);
+    const r = await p.evaluate(() => { const m = [...document.querySelectorAll(".cpr-mk")]; return { n: m.length, faces: m.filter(e => e.querySelector(".cpr-face img, .cpr-face svg") && !e.querySelector(".cpr-badge")).length, badges: m.filter(e => e.querySelector(".cpr-badge i")).length }; });
+    assert.ok(r.n >= 4, JSON.stringify(r)); assert.equal(r.faces, 2, JSON.stringify(r)); assert.equal(r.badges, r.n - 2, JSON.stringify(r));
+    const g = await p.evaluate(() => {
+      const h2 = document.querySelector("#cp-rec-t").textContent, sub = document.querySelector(".cpr-sub").textContent, sec = document.querySelector(".cp-record").getBoundingClientRect();
+      const pts = [...document.querySelectorAll(".cpr-pt")], lines = [...document.querySelectorAll(".cpr-ln")], mk = [...document.querySelectorAll(".cpr-mk")];
+      const gaps = lines.map((l, i) => { const a = l.getBoundingClientRect(), b = pts[i].getBoundingClientRect(); return { dy: Math.round(b.top + b.height / 2 - a.bottom), dx: Math.round((b.left + b.width / 2) - (a.left + a.width / 2)), h: Math.round(a.height) }; });
+      return { h2, sub, bottom: Math.round(sec.bottom), gaps, n: mk.length };
+    });
+    assert.ok(!/job approval/i.test(g.h2) && /lost|win|defeat|milestone|race/i.test(g.h2), "headline tells the career: " + g.h2);
+    assert.ok(/Job approval is/.test(g.sub), g.sub);
+    assert.ok(g.bottom <= 850, "timeline and chart fit the first screen at 1440x900, bottom at " + g.bottom);
+    for (const q of g.gaps) assert.ok(Math.abs(q.dx) <= 2 && q.dy >= -2 && q.dy <= 8 && q.h >= 6, "each caption hangs on a line that reaches its point: " + JSON.stringify(g.gaps));
+  });
+});
+
+test("launcher Energy page: one stacked bar of the grid's own mix, same shares as the bars, with its EIA source", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(900);
+    const r = await p.evaluate(() => {
+      const segs = [...document.querySelectorAll(".ch76-sbar .ch76-seg")].map(e => Math.round(parseFloat(e.style.flexGrow || e.style.flex)));
+      const bars = [...document.querySelectorAll(".ch76-bars .ch76-bar b")].map(e => Math.round(parseFloat(e.textContent)));
+      return { segs, bars, sum: segs.reduce((a, b) => a + b, 0), note: (document.querySelector(".ch76-stack small") || {}).textContent || "", labelled: document.querySelectorAll(".ch76-seg b").length };
+    });
+    assert.ok(r.segs.length >= 3, JSON.stringify(r)); assert.ok(r.sum >= 98 && r.sum <= 102, "segments add to 100: " + JSON.stringify(r));
+    assert.deepEqual(r.segs, r.bars.filter(x => x > 0), "the stacked bar shows the same shares as the bars");
+    assert.match(r.note, /Energy Information Administration.*2024.*25 December 2026/); assert.ok(r.labelled >= 3, JSON.stringify(r));
+    const w = await p.evaluate(() => { const h = G.home; const seat = klObj("seat"), gov = klObj("gov"); G.home = "HI"; render(); return { seat, gov, h }; }); await p.waitForTimeout(900);
+    const hi = await p.evaluate(() => (document.querySelector(".ch76-stack small") || {}).textContent || "");
+    assert.match(hi, /Hawaii’s oil-fired power is counted under natural gas/); assert.ok(!/Hawaii/.test(r.note)); assert.equal(w.seat, "a state legislative seat"); assert.equal(w.gov, "governor");
+  });
+});
+
+test("launcher Stories: long story text reads as short paragraphs and never breaks inside an abbreviation", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const r = await p.evaluate(() => ({
+      a: sxParas("Your successor is settling in. Nothing here is automatic. Where you stand: about 15% of voters know your name. They are on the ballot in 2036. A run is a rematch."),
+      b: sxParas("Sen. Ada Cole of the U.S. Senate said no. Dr. Lee agreed. The vote is Tuesday."),
+      c: sxParas("One short sentence with no end"), d: sxParas(""),
+      html: sxDecisionBody({ why: "x" }, { body: "First <b>sentence</b> here. Second one there. Third sentence now." })
+    }));
+    assert.equal(r.a.length, 3, JSON.stringify(r.a)); assert.ok(r.a[1].startsWith("Where you stand:"), "a label starts its own paragraph: " + JSON.stringify(r.a));
+    assert.ok(r.a.every(q => q.split(/(?<=[.!?])\s+(?=[A-Z])/).length <= 3), JSON.stringify(r.a));
+    assert.ok(r.b.join(" ").includes("Sen. Ada Cole of the U.S. Senate") && r.b[0].includes("U.S. Senate said no."), JSON.stringify(r.b));
+    assert.equal(r.c.length, 1); assert.deepEqual(r.d, []);
+    assert.equal((r.html.match(/<p class="decision-body">/g) || []).length, 2); assert.ok(!r.html.includes("<b>sentence") && r.html.includes("&lt;b&gt;"), "player text stays escaped: " + r.html);
+  });
+});
+
+test("launcher: the 'not saved' warning is visible on every page, Stories and Laws included", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.waitForTimeout(1200); const bad = [];
+    for (const t of ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "Laws", "Executive", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"]) {
+      await p.evaluate(t => { tab = t; PRO = null; QREP = null; G.mm = []; SB.pending = 0; SBUnsavedAutosaves.set(G, 99); render(); }, t); await p.waitForTimeout(350);
+      const h = await p.evaluate(() => { const e = [...document.querySelectorAll('[role="alert"]')].find(e => /not saved/.test(e.textContent) && e.offsetParent); return e ? e.getBoundingClientRect().height : 0; });
+      if (!(h > 20 && h <= 56)) bad.push(t + " " + h);
+    }
+    assert.deepEqual(bad, []);
+  });
+});
+
+test("launcher Stories: deadline, choices and slots stay three separate boxes at 150% scaling", async () => {
+  await withGame(960, 600, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => { const c = document.querySelector("#main-content .ch67-ws"); const d = document.createElement("div"); d.className = "dec"; d.innerHTML = '<div class="sx-decision-status"><span><small>Deadline</small><strong>Q2 2035</strong></span><span><small>Available choices</small><strong>11 of 14</strong></span><span><small>Schedule slots</small><strong>4</strong></span></div>'; c.append(d); const s = d.firstChild, k = [...s.children].map(e => e.getBoundingClientRect()); return { disp: getComputedStyle(s).display, w: k.map(q => Math.round(q.width)), stacked: [...s.children].every(e => e.children[1].getBoundingClientRect().top >= e.children[0].getBoundingClientRect().bottom - 1) }; });
+    assert.equal(r.disp, "grid"); assert.ok(r.stacked && Math.min(...r.w) > 100, JSON.stringify(r));
   });
 });

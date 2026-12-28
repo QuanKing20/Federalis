@@ -5,7 +5,15 @@ const sxKc=s=>(SXC[s.k]||SXC.gen)[0],sxBdg=(k,c)=>`<span class="bdg" style="--k:
 function sxCastH(s){return Object.values(s.cast).map(c=>{const e=sxEnt(c);if(!e)return"";const m=c.k=="p"?who(c.id):null,rel=e.o?relLbl(e.o):c.k=="g"?(e.rel>=20?"friendly":e.rel<=-20?"hostile":"neutral"):"";
   return`<div class="cc">${m?`<button class="lnk" onclick="openPro(${m.id})" aria-label="${typeof document!=="undefined"&&document.documentElement.dataset.ch100==="1"?"Open profile of "+esc(e.nm):"Open profile"}">${portrait(m,38)}</button>`:sxBdg(c.k,sxKc(s))}<span><b>${esc(e.nm)}</b><br><small class="m">${esc(e.sub)}${rel?" · "+esc(rel):""}</small></span></div>`}).join("")}
 // Avoid printing the exact same case introduction twice; preserve all unique wording.
-function sxDecisionBody(s,a){return a.body===s.why?"":`<p class="decision-body">${esc(a.body)}</p>`}
+/* A story's long text reads as short paragraphs: break after a sentence, never inside an abbreviation, two sentences at most, and a "Label:" sentence starts its own paragraph. */
+function sxParas(t){
+  const w=String(t).split(/\s+/),AB=/^(?:Mr|Mrs|Ms|Dr|St|No|Gov|Sen|Rep|Jr|Sr|Inc|Co|vs|U\.S|D\.C|Lt|Col|Gen|Pres|Hon|Mt|Ft)\.$/,out=[];let cur=[];
+  for(let i=0;i<w.length;i++){cur.push(w[i]);const x=w[i],nx=w[i+1];if(nx&&/[.!?”"]$/.test(x)&&/^[A-Z“"]/.test(nx)&&!AB.test(x)&&x.replace(/[^A-Za-z0-9]/g,"").length>=3){out.push(cur.join(" "));cur=[]}}
+  if(cur.length)out.push(cur.join(" "));
+  const P=[];let n=0;for(const z of out){if(!P.length||n>=2||/^[A-Z][A-Za-z ]{2,24}:\s/.test(z)){P.push([z]);n=1}else{P[P.length-1].push(z);n++}}
+  return P.map(q=>q.join(" ")).filter(Boolean);
+}
+function sxDecisionBody(s,a){return a.body===s.why?"":sxParas(a.body).map(q=>`<p class="decision-body">${esc(q)}</p>`).join("")}
 // A decision is the page's headline, not a footnote under a timeline: what is being decided,
 // the deadline, the body, and every option with its real cost printed on the key.
 function sxDecH(s){const st=sxStatus(s),a=st.a;if(!a)return st.k==="outcome"?"":`<p class="m dec0">${st.k==="wait"?"You have made your move. The people involved will respond; watch the file and the papers.":st.k==="read"&&s.sc!=G.home?"This is not your state's case. You can follow it here and weigh in below.":"Nothing needs your decision right now. The case is developing, and you will be told when it does."}</p>`;
