@@ -41,15 +41,42 @@ function kindFor(yr){if(missedFiling(yr))return"none";let k=G.run;if(sitOut(yr)&
 function ensureCamp(explicit){const yr=NEXTY();let k=kindFor(yr);if(k=="none"||!G.me){if(missedFiling(yr))G.run="none";campStaffEnd();G.camp=null;return}if(G.camp&&G.camp.yr==yr&&G.camp.k==k&&!G.camp.dead)return;campStaffEnd();if(eligP(k)){G.run=k=G.off==0||G.off<0?"seat":"none";if(k=="none"||eligP(k)){G.camp=null;G.run="none";return}}
  G.camp=buildContest(k,yr);const C=G.camp;crewRivalEnter(C);const s=cs(C,G.me);s.nid=cl(G.me.nid||fame(),4,97);wrSlate(C,s);s.cash=0;s.fav=cl(G.me.fav||0,-60,60);if(G.me.oo){s.gnd=cl(s.gnd+(G.me.oo.gnd||0),0,100);s.end=Math.min(3,s.end+(G.me.oo.end||0));G.me.oo.gnd=0;G.me.oo.end=0}G.me.eff=G.me.eff||{};C.hist=[];C.snap=null;C.fl=0;C.log.unshift({q:G.n.q,t:`you open a campaign for ${kn(contestOffice(C))}`});if(explicit)balFile(C);[...C.hop.D,...C.hop.R].forEach(c=>{if(c!==G.me&&c.out&&c.out.how=="defeated")C.log.push({q:G.n.q,t:`${c.nm}, who lost office in ${2027+Math.floor(c.out.q/4)}, is running again`})})}
 // Returns the refusal reason (empty string when accepted) because render0() clears msg after showing the toast.
-function setRun(k){const cur=G.camp,same=cur&&!cur.dead&&cur.k==k&&cur.yr==NEXTY()&&G.run==k;if(k!="none"){if(!OFC[k]){const why="Unknown office.";msg=why;render();return why}const a=avail(k,NEXTY());if(!a.ok){const why=a.why;msg=why;render();return why}}if(!same&&NEXTY()==Y0()&&(typeof filingOpen=="function"?!filingOpen():G.n.q%4>=1)&&k!="none"){const why="The filing deadline for this year’s election has passed.";msg=why;render();return why}if(k!="none"&&!legal(k).ok){const why=`You cannot run: ${legal(k).bar}.`;msg=why;render();return why}
+function setRun(k){
+ const yr=NEXTY(),cur=G.camp,refuse=why=>{msg=why;render();return why};
+ const matches=c=>!!(c&&!c.dead&&c.k===k&&c.yr===yr&&contestOffice(c)===balKey(k));
+ const same=G.run===k&&matches(cur),saved=G.cst?.[yr+k],old=matches(saved)?saved:null;
+ if(k!=="none"){
+  if(!Object.hasOwn(OFC,k))return refuse("Unknown office.");
+  const a=avail(k,yr);if(!a.ok)return refuse(a.why);
+  // Keeping a live filing is different from entering or reopening a race.
+  if(missedFiling(yr)||(!(same&&cur.fl)&&!filingOpen()))return refuse("The filing deadline for this year’s election has passed.");
+  if((same&&!inRace(cur))||(!same&&old&&!inRace(old)))return refuse("Your campaign for this office is over.");
+  const requirement=legal(k);
+  if(!requirement.ok)return refuse(`You cannot run: ${requirement.bar}.`)
+ }
  // Refused nominations must not change the dated sit-out choice before the next campaign tick.
- if(!same&&cur&&!cur.dead&&cur.ph=="gen"&&inRace(cur)){const why=`You already hold the ${PN(G.me.p)} nomination for ${kn(cur.k)}; you cannot switch races now.`;msg=why;render();return why}
- if(G.off>=0){if(k=="none")G.me.nr={yr:seatYr(),q:G.n.q};else if(k=="seat"||k==({1:"gov",2:"pres"}[G.off]))delete G.me.nr}
- if(same){render();return ""}
- G.cst=G.cst||{};if(cur&&!cur.dead)G.cst[cur.yr+cur.k]=cur;campStaffEnd();G.run=k;const old=G.cst[NEXTY()+k];if(old&&!old.dead){G.camp=old;delete G.cst[NEXTY()+k]}else{G.camp=null;ensureCamp(1)}
+ if(!same&&cur&&!cur.dead&&cur.ph==="gen"&&inRace(cur))return refuse(`You already hold the ${PN(G.me.p)} nomination for ${kn(cur.k)}. You cannot switch races now.`);
+ if(G.off>=0&&!missedFiling(yr)){
+  if(k==="none")G.me.nr={yr:seatYr(),q:G.n.q};
+  else if(k==="seat"||k===({1:"gov",2:"pres"}[G.off]))delete G.me.nr
+ }
+ if(!same){
+  G.cst=G.cst||{};
+  if(cur&&!cur.dead)G.cst[cur.yr+cur.k]=cur;
+  campStaffEnd();G.run=k;
+  if(old){G.camp=old;delete G.cst[yr+k]}
+  else{G.camp=null;ensureCamp(1)}
+ }
+ // Automatic campaigns start unfiled. An explicit declaration files once,
+ // including when the player returns to a campaign they set aside.
+ if((same||old)&&G.camp&&!G.camp.fl)balFile(G.camp);
  if(G.camp&&typeof p75Safe==="function")p75Safe("filing");
- if(k!="none"&&cur&&G.cash>0){const mv=committeeMove(cur,G.camp,G.cash);if(mv){G.cash=mv.cash;msg=mv.note}}
- render();return ""}
+ if(!same&&k!=="none"&&cur&&G.cash>0){
+  const mv=committeeMove(cur,G.camp,G.cash);
+  if(mv){G.cash=mv.cash;msg=mv.note}
+ }
+ render();return ""
+}
 // Moving to a race at another scale opens a new campaign committee. Real dollars never multiply. Federal committees may transfer funds between federal races (House,
 // Senate, President) and a state candidate may redesignate a state fund for another state office, so in those moves the same real dollars carry across (and are worth less in
 // a bigger race). State money cannot go into a federal race, nor federal money into a state race: the old committee closes, its money goes back to donors, and the new one opens

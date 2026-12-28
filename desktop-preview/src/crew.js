@@ -36,10 +36,13 @@ function crewYield(l,f){const o=oo(),pk=((G.plat||[]).map(k=>OOG[k]).filter(Bool
  else{const g=G.grp[pk];if(g)g.rel=cl(g.rel+1.2*f,-100,100);ooC("nid",.4*f);t=crewV(l,[`${n0} kept up the ${GNAME(pk)} relationship`,`${n0} sat in on two ${GNAME(pk)} meetings for you`,`${n0} brought the ${GNAME(pk)}’s concerns back to you`])}
  return t}
 function crewQuarter(){const c=crewS(),o=oo(),out=[];
+ // Fix availability for the whole quarter before rest clocks and retirements change.
+ const manager=c.cm&&c.ld.find(l=>l.m.id===c.cm);
+ const coordinating=manager&&!(manager.rest>0)&&!(typeof ageOf==="function"&&ageOf(manager.m)>=75);
  for(const l of [...c.ld]){
   if(typeof ageOf==="function"&&ageOf(l.m)>=75){crewLose(l,"retired from organizing");continue}
   if(l.rest>0){l.rest--;l.fat=Math.max(0,l.fat-1.5);l.y=`${l.m.nm} is resting`;continue}
-  const f=l.sk*Math.max(0,1-.16*l.fat)*cl(1.15-o.org/40,.45,1.1)*(l.push?1.5:1)*(c.cm&&c.cm!=l.m.id?1.15:1);l.y=f>0?crewYield(l,f):`${l.m.nm} is too exhausted to run the ${PRG[l.pr].n.toLowerCase()}`;out.push(l.y);
+  const f=l.sk*Math.max(0,1-.16*l.fat)*cl(1.15-o.org/40,.45,1.1)*(l.push?1.5:1)*(coordinating&&l!==manager?1.15:1);l.y=f>0?crewYield(l,f):`${l.m.nm} is too exhausted to run the ${PRG[l.pr].n.toLowerCase()}`;out.push(l.y);
   l.fat=+(l.fat+.45+(l.push?.5:0)).toFixed(2);l.push=0;l.sk=+Math.min(.97,l.sk+.015).toFixed(3);l.loy=+cl(l.loy-.02,0,1).toFixed(2)}
  if(out.length)digest(out.join("; ")+".")}
 function crewLose(l,why){const c=crewS();c.ld.splice(c.ld.indexOf(l),1);if(c.cm==l.m.id)c.cm=0;c.hist.unshift({q:G.n.q,t:`${l.m.nm} left your ${PRG[l.pr].n.toLowerCase()}: ${why}`});c.hist.length=Math.min(c.hist.length,30);digest(`${l.m.nm} left your ${PRG[l.pr].n.toLowerCase()}: ${why}.`)}
