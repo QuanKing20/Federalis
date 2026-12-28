@@ -68,13 +68,13 @@ function castPick(m,hold,legN,q,tier,K){const a=lookOf(m),id=m.id,C=G.cast,pe=ca
  const prev=C.old[id];if(prev&&ix.has(prev)&&!hold.has(prev)&&prev!==pe&&gate({i:prev}))return prev; // whatever they were first matched on, it is their face
  const bandPen=e=>{const r=C.rel[e.i];return r&&Math.abs(r[1]-band)<2?12:0};
  const score=e=>pfCost(a,e)+pfHash(id,e.i)*.9+(legN.get(e.i)||0)*2.5+bandPen(e);
- let L=PFL.filter(e=>e.i!==pe&&!hold.has(e.i)&&gate(e)&&pfCompatible(a,e)).map(e=>({e,c:score(e)}));
+ let L=castLib().filter(e=>e.i!==pe&&!hold.has(e.i)&&gate(e)&&pfCompatible(a,e)).map(e=>({e,c:score(e)}));
  // Two different paintings can still read as the same person (dark hair and glasses, say). Prefer the general appearance least used so far among the people already cast.
  if(L.length){const used=new Map();for(const [f,h] of hold){const e=ix.get(f);if(e)used.set(castType(e),(used.get(castType(e))||0)+(C.met[h]?1:CAST.WF))}
   const low=Math.min(...L.map(x=>used.get(castType(x.e))||0));for(const x of L)x.c+=Math.min(CAST.CAP,3*((used.get(castType(x.e))||0)-low))}
  castApart(L,hold,pe,tier,K);
  if(!L.length){ // widen skin tone before giving up; never share, never break the cooldown
-  L=PFL.filter(e=>e.i!==pe&&!hold.has(e.i)&&gate(e)&&e.g===(a.g==null?0:a.g)).map(e=>({e,c:score(e)+40}));castApart(L,hold,pe,tier,K)}
+  L=castLib().filter(e=>e.i!==pe&&!hold.has(e.i)&&gate(e)&&e.g===(a.g==null?0:a.g)).map(e=>({e,c:score(e)+40}));castApart(L,hold,pe,tier,K)}
  if(!L.length)return null;
  L.sort((x,y)=>x.c-y.c||(x.e.i<y.e.i?-1:1));const top=L[0].c;let n=1;while(n<L.length&&n<6&&L[n].c<=top+2.5)n++;return L[Math.floor(pfHash(id,"pick")*n)].e.i}
 // Look-alikes stay apart: a look already worn by somebody the player deals with, or by the player, counts heavily against a painting; somebody who is out of the story by now or only holds a seat counts little (GONE, SAT), a leader, rival or ally counts more (PINW).
@@ -82,7 +82,10 @@ function castPick(m,hold,legN,q,tier,K){const a=lookOf(m),id=m.id,C=G.cast,pe=ca
 function castApart(L,hold,pe,tier,K){if(!L.length)return;K=K||castKnown();const on=new Map(),room=new Map(),C=G.cast;for(const [f,h] of hold){const k=castLook(f);on.set(k,(on.get(k)||0)+({pin:CAST.PINW,act:1}[K.get(h)]||(C.met[h]||C.pin[h]?CAST.GONE:CAST.SAT)))}
  if(pe)on.set(castLook(pe),(on.get(castLook(pe))||0)+1);if(tier==="fill")for(const x of L){const k=castLook(x.e.i);room.set(k,(room.get(k)||0)+1)}
  for(const x of L){const k=castLook(x.e.i);x.c+=CAST.LOOK*(on.get(k)||0)-CAST.ROOM*Math.min(6,room.get(k)||0)}}
-function castFresh(){return{v:1,ag:1,lg:0,f:{},pin:{},met:{},seen:{},rel:{},old:{}}}
+// Paintings DQuann retired on 2026-12-28. New careers (rt) never hand them out; a career that already uses one keeps it.
+const CAST_RETIRED=new Set(["studio0015","studio0017","studio0018","studio0019","studio0024","studio0028"]);
+let castLibN=0,castLibL=null;const castLib=()=>{if(!(G.cast&&G.cast.rt))return PFL;if(castLibN!==PFL.length||!castLibL){castLibN=PFL.length;castLibL=PFL.filter(e=>!CAST_RETIRED.has(e.i))}return castLibL};
+function castFresh(){return{v:1,ag:1,rt:1,lg:0,f:{},pin:{},met:{},seen:{},rel:{},old:{}}}
 function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
  for(const [id,t] of K){C.seen[id]=q;if(t==="pin")C.pin[id]=1;if(t!=="fill")C.met[id]=1}
  // release: out of the story for a while, not permanent
@@ -101,8 +104,8 @@ function castSpare(m,hold){const C=G.cast;return!!C.old[m.id]&&!hold.has(C.old[m
 // they start again whenever somebody comes back to office and leaves (rel[f][4], written by castSync, is the last quarter they were seen in one). A holder of whom nothing is known counts from the day it was put away.
 function castGone(f){const C=G.cast,r=C.rel[f];if(!r)return-1e9;const m=who(r[3]),p=r[4]==null?-1e9:r[4];if(!m)return r[0];if(m.now||!m.out&&r[4]==null&&chOf(m))return G.n.q;return m.out&&Number.isFinite(m.out.q)?castMax(p,castMax(m.out.q,C.seen[r[3]]||0)):castMax(p,r[0])}
 // How many paintings that could suit this presentation (men's and women's are separate stocks) can be given out now; stops counting at `most`.
-function castFree(g,most,hold){const C=G.cast,q=G.n.q,h=hold||castHold();let n=0;g=g==null?0:g;for(const e of PFL)if(e.g===g&&!h.has(e.i)&&!(C.rel[e.i]&&q-castGone(e.i)<CAST.GAP)&&++n>=most)break;return n}
-function castAvail(){const C=G.cast,held=new Set(Object.values(C.f)),pe=castPlayerFace();let cool=0;for(const f of Object.keys(C.rel))if(!held.has(f)&&f!==pe&&G.n.q-castGone(f)<CAST.GAP)cool++;return PFL.length-held.size-cool-(pe&&!held.has(pe)?1:0)}
+function castFree(g,most,hold){const C=G.cast,q=G.n.q,h=hold||castHold();let n=0;g=g==null?0:g;for(const e of castLib())if(e.g===g&&!h.has(e.i)&&!(C.rel[e.i]&&q-castGone(e.i)<CAST.GAP)&&++n>=most)break;return n}
+function castAvail(){const C=G.cast,held=new Set(Object.values(C.f)),pe=castPlayerFace();let cool=0;for(const f of Object.keys(C.rel))if(!held.has(f)&&f!==pe&&G.n.q-castGone(f)<CAST.GAP)cool++;return castLib().length-held.size-cool-(pe&&!held.has(pe)?1:0)}
 function castStats(){const C=G.cast,R=pid75Roster(),K=castKnown(),by=new Map();let painted=0,known=0,kPainted=0,fill=0,fillPainted=0;
  for(const [,id,m] of R){const f=castFaceOf(id);if(f){painted++;by.set(f,(by.get(f)||0)+1)}}
  const kb=new Map();for(const [id,t] of K){const f=castFaceOf(id);if(t==='fill'){fill++;if(f)fillPainted++}else{known++;if(f)kPainted++}if(f)kb.set(f,(kb.get(f)||0)+1)}

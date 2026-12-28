@@ -152,7 +152,7 @@ function chTalk(cv,m,b,v){const T=chType(m),i=cv.opts.findIndex(o=>o.id=="leave"
   if(["dealer","climber","crusader"].includes(T)){const p=chPrice(m,b,v),o=(p.opts||[]).filter(x=>x.id.startsWith("ch:"));if(o.length&&(T!="climber"||v>.05)){extra.push(...o);if(!cv.again||T!="crusader")cv.lines.push(`${m.nm}: “${T=="dealer"||T=="climber"?vxTurn(m,"alt",VX[T].alt,b.id):p.say}”`)}}
   extra.push({id:"ch:push",l:"Press for a yes, right now"})}
  if(extra.length){const j=cv.opts.findIndex(o=>o.id=="leave");cv.opts.splice(j<0?cv.opts.length:j,0,...extra)}
- if((m.chk||0)<2)m.chk=(m.chk||0)+1;{const v=cnOpen(m),h=v?null:chPast(m);if(v)cnOf(m.id).op=1;if(h)m.op=[...(m.op||[]),h.k].slice(-8)}m.mt=(m.mt||0)+1;m.mq=G.n.q;if(!m.chr)m.chr=T}
+ if((m.chk||0)<2)m.chk=(m.chk||0)+1;{const v=cnOpen(m),h=v?null:chPast(m);if(v)cnOf(m.id).op=1;if(h)m.op=[...(m.op||[]),h.k].slice(-8);if(h&&h.old)lvSpend(m,h.old)}m.mt=(m.mt||0)+1;m.mq=G.n.q;if(!m.chr)m.chr=T}
 // answers to a button; returns true when it handled it
 function chAct(oid,cv,m,b){const say=t=>cv.lines.push(t),them=t=>say(`${m.nm}: “${t}”`),P=()=>b.ver[b.ch]||b.p,v=()=>V(m,bv(b,P())),T=chType(m),done=()=>{cv.opts=[];cv.pick=0};
  if(oid=="ask"){say("You: “Can I count on your vote?”");const p=chPrice(m,b,v());them(p.say);

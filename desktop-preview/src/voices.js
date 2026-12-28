@@ -307,6 +307,7 @@ function vxRest(m,key,L){const X=G.vx=G.vx||{},O=X.$r=X.$r||{},T=chType(m),at=Ma
 // Called while the player acts, never by a screen.
 function vxVisit(m,mentor){if(!m||m.P)return"";const T=chType(m),B=VXVISIT[T],c=CATS[m.cat],o=m.obj||{},seat=!!chOf(m),C=[],law=t=>vxLawOf(t)?"law"+vxLawOf(t):t; // two memories of one law are one story
  const e=(m.mem||[]).filter(x=>x.t&&!vxDull(x.t)&&!/^agreed to mentor/.test(x.t)&&G.n.q-x.q<=28&&Math.abs(wt(x))>=1.6&&!vxTold(m,law(x.t))).sort((a,b)=>Math.abs(wt(b))-Math.abs(wt(a)))[0];if(e)C.push([law(e.t),()=>chMemLine(m,e,m.mt||0)]);
+ const op=lvOld(m);if(op)C.unshift(["vo"+op.e.q,()=>{lvSpend(m,op);return lvOldSay(m,op)}]);const gs=lvGossip(m);if(gs)C.push([gs.k,()=>gs.t]);
  const b=seat&&G.bills.find(x=>x.sp.id===m.id&&["committee","calendar"].includes(x.st));if(b)C.push(["vb"+b.id,()=>vxFill(vxTurn(m,"v:bill",B.bill).replace("%s",b.st=="calendar"?"waiting for a vote":"in committee"),b.t)]);
  const w=mentor&&dlMine()[0],u=w&&dlUndecided(w);if(u)C.push(["vu"+w.id+"."+u.id,()=>vxFill(vxTurn(m,"v:watch",VXWATCH[T]).replace("%n",()=>u.nm),w.t)]);
  if(B[o.k]&&(seat||o.k=="higher"||o.k=="policy")&&(o.k!="policy"||c))C.push(["vg"+o.k,()=>{const t=vxMine(m,"v:"+o.k,B[o.k]);return t&&t.replace("%m",()=>cmName(o.com)).replace("%c",CATS[o.cat]||c)}]);
@@ -314,7 +315,7 @@ function vxVisit(m,mentor){if(!m||m.P)return"";const T=chType(m),B=VXVISIT[T],c=
  if(c)C.push(["vc",()=>{const t=vxMine(m,"v:cause",B.cause);return t&&t.replace("%c",c).replace("%C",vxCap(c))}]);
  const p=posOf(m);for(const i of signature(m,3))if(Math.abs(p[i])>=.8)C.push(["vw"+i,()=>{const t=vxRest(m,"w:",VXVIEW[T]);return t&&t.replace("%a",POL[i][1].toLowerCase()).replace("%p",stLab(i,p[i]).toLowerCase())}]);
  if(mentor)VXMENTOR[T].forEach((t,i)=>C.push(["vm"+i,()=>t]));
- for(const[k,f]of C){if(vxTold(m,k))continue;const t=f();if(t){vxTell(m,k);return t}}return""}
+ for(const[k,f]of C){if(vxTold(m,k))continue;const t=f();if(t){vxTell(m,k);if(k.startsWith("vg"))m.wnt=1;return t}}return""}
 const vxQ=(m,mentor)=>{const t=vxVisit(m,mentor);return t?` “${t}”`:""};
 // ---- the first meeting: nobody greets the player with words somebody else has already used on them, and a job story is told once in a career. These add to CHV_[kind].new.
 const VXNEW={
