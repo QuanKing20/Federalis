@@ -1,7 +1,7 @@
 "use strict";
 // Screens for the office layer: Office (inbox, calendar, commitments), Legislature (bill campaigns), People.
 const STG={committee:"in committee",calendar:"on the calendar",conference:"in conference",exec:"awaiting signature",dead:"failed",law:"became law"},LEADN={SH:"Speaker",USH:"Speaker",SS:"Majority Leader",USS:"Majority Leader"};
-const KIND={chair:"Committee chair",vetow:"Veto warning",hear:"Hearing",obj:"Objections",floor:"Floor vote",ask:"Request",con:"Constituent",grp:"Interest group",vote:"Your vote",sto:"Developing story",fail:"Setback",run:"Comeback",exec:"Executive",camp:"Campaign",sx:"Developing story",bye:"Goodbye",high:"High office",sign:"Signature"};
+const KIND={chair:"Committee chair",vetow:"Veto warning",hear:"Hearing",obj:"Objections",floor:"Floor vote",ask:"Request",con:"Constituent",grp:"Interest group",vote:"Your vote",sto:"Developing story",fail:"Setback",run:"Comeback",exec:"Executive",camp:"Campaign",sx:"Developing story",bye:"Goodbye",high:"High office",priv:"In confidence",sign:"Signature"};
 const PB=p=>`<span class="pb p${p}">${p}</span>`;
 const trustValue=r=>`Trust ${sg(r,0)}`;
 const trustLabel=r=>`${trustValue(r)} on a scale from −100 to +100`;
@@ -164,7 +164,7 @@ function vL(){const all=CHALL.filter(c=>members(c).length);chvSync(all,pch());co
 function resolvedH(DN){return`<div class="c"><h3>Recently resolved</h3>${DN.length?DN.map(b=>`<div class="n"><b>${esc(b.t)}</b> <small class="m">${STG[b.st]} · ${b.sp.id==0?"yours":esc(nmOf(b.sp.id))+" ("+b.sp.p+")"}</small><p class="m">${esc(b.why||"")}</p>${histH(b)}</div>`).join(""):"<p class='m'>None yet.</p>"}
  <details><summary class="m">Full legislative record (${G.done.length+G.arch.length} bill${G.done.length+G.arch.length==1?"":"s"})</summary>${G.done.slice(8).concat(G.arch).slice(0,200).map(b=>`<div class="n"><b>${esc(b.t)}</b> <small class="m">${esc(b.q0||"")} · ${esc(STG[b.st]||b.st)} · ${b.sp.id==0?"yours":esc(nmOf(b.sp.id))}</small><br><small class="m">${esc(b.why||"")}</small>${b.slim?"":histH(b)}</div>`).join("")}</details></div>`}
 // ---- Office
-const KT={chair:"var(--br)",vetow:"var(--R)",ask:"var(--br)",con:"var(--ok)",grp:"var(--D)",sto:"var(--R)",hear:"var(--ok)",obj:"var(--br)",floor:"var(--R)",fail:"var(--mut)",vote:"var(--R)",exec:"var(--ac)",sx:"var(--br)",bye:"var(--br)",high:"var(--ac)"};
+const KT={chair:"var(--br)",vetow:"var(--R)",ask:"var(--br)",con:"var(--ok)",grp:"var(--D)",sto:"var(--R)",hear:"var(--ok)",obj:"var(--br)",floor:"var(--R)",fail:"var(--mut)",vote:"var(--R)",exec:"var(--ac)",sx:"var(--br)",bye:"var(--br)",high:"var(--ac)",priv:"var(--br)"};
 // What to call the person on a card: a department head acting in office is named by the post, not by the job they held before.
 function itemRole(it,m){const post=it.k==="exec"&&it.ag&&!m.P&&(G.off===1||G.off===2)?((typeof AGT!=="undefined"&&AGT[G.off===2?"F":"S"])||{})[it.ag]:"";return post||m.job}
 /* Shared "choose a person" layout (two to four people side by side). One entry per person:
@@ -186,9 +186,9 @@ function itemH(it){const m=it.mid?who(it.mid):null,left=it.due-G.n.q;
  const ad=campaign&&!stale&&["atk","gaf"].includes(it.sub)?campaignAdCost(it,G.camp):null;
  const clot=it.k==="floor"&&it.sub==="clot"&&clotureOfferClosed(it,G.bills.find(b=>b.id===it.bill));
  const closed=stale||clot||expiredInvitation(it,m),full=!closed&&slotInvitation(it)&&G.cap<1;
- const outside=it.k==="con"&&G.off<0;
+ const outside=it.k==="con"&&G.off<0,same=it.k==="priv"&&it.sub==="tell"; // no answer to a private matter is marked as the right one
  let havePk=0,opts=closed?[{id:"dismiss",l:"Dismiss"}]:it.opts.filter(o=>!(outside&&(o.id==="help"||o.id==="pledge")));
- return`<div class="it" style="border-left-color:${KT[it.k]||"var(--br)"}"><div class="row"><span class="pf" style="gap:10px;align-items:flex-start">${m?`<button class="lnk" onclick="openPro(${m.id})" aria-label="Open profile">${portrait(m,40)}</button>`:""}<span><small class="tag">${(it.tag||KIND[it.k])||"Note"}</small><b>${esc(it.t)}</b></span></span><small class="m">${left<=1?"Decide before advancing":left+" quarters left"}</small></div>
+ return`<div class="it${same?" even":""}" style="border-left-color:${KT[it.k]||"var(--br)"}"><div class="row"><span class="pf" style="gap:10px;align-items:flex-start">${m?`<button class="lnk" onclick="openPro(${m.id})" aria-label="Open profile">${portrait(m,40)}</button>`:""}<span><small class="tag">${(it.tag||KIND[it.k])||"Note"}</small><b>${esc(it.t)}</b></span></span><small class="m">${left<=1?"Decide before advancing":left+" quarters left"}</small></div>
  <p>${esc(it.body)}</p>${m?`<small class="m">${String(it.body||"").includes(itemRole(it,m))?"":esc(itemRole(it,m))+" · "}${relLbl(m)}${m.rv?" · your rival":""}</small>`:""}${it.why?`<p class="why"><b>Why it matters:</b> ${esc(it.why)}</p>`:""}
  ${stale?'<p class="m">This campaign request no longer applies. Dismiss it at no cost.</p>':clot?'<p class="m">This cloture compromise no longer applies. Dismiss it at no cost.</p>':closed?'<p class="m">This invitation is no longer available. Dismissing it has no cost.</p>':full?'<p class="m">Your schedule is full. You can still choose a free response.</p>':""}
  ${outside&&opts.length<it.opts.length?'<p class="m">Casework and legislative pledges require elected office.</p>':""}
@@ -196,7 +196,7 @@ function itemH(it){const m=it.mid?who(it.mid):null,left=it.due-G.n.q;
  ${(()=>{const pk=closed?[]:opts.filter(o=>o.pick&&who(o.pick.mid));const h=pickPeopleH(pk.map(o=>{const c=pickCost(optL(it,o)),pm=who(o.pick.mid);return{m:pm,role:o.pick.role,want:o.pick.want,btn:pickBtn(c.t,pm),cost:c.c,go:`inboxAct(${it.id},'${o.id}')`}}),{label:it.t});if(h){opts=opts.filter(o=>!pk.includes(o));havePk=1}return h})()}
  <div>${opts.map((o,i)=>{
   const blocked=(full&&o.id==="yes")||(ad!=null&&((o.id==="ad"&&G.cash<ad)||(o.id==="town"&&G.cap<1)));
-  return `<button class="${i||havePk?"s":""}${havePk?" pp-out":""}" ${blocked?"disabled":""} onclick="inboxAct(${it.id},'${o.id}')">${esc(optL(it,o))}</button>`;
+  return `<button class="${i||havePk||same?"s":""}${havePk?" pp-out":""}" ${blocked?"disabled":""} onclick="inboxAct(${it.id},'${o.id}')">${esc(optL(it,o))}</button>`;
  }).join(" ")}${!closed&&it.bill&&(G.bills.some(x=>x.id==it.bill)||G.done.some(x=>x.id==it.bill))?` <button class="s" data-t="Open the bill in the chamber without deciding anything." onclick="inboxAct(${it.id},'bill')">Read the bill</button>`:""}</div></div>`}
 function briefSource(){if(G.off<0)return G.me.cit===2?"from your organizing notes":"from your own notes";if(G.off===2)return G.stf?"from your chief of staff":"from your own desk";if(G.off===1)return G.stf?"from your chief of staff":"from your own desk";return G.stf?"from your legislative director":"from your own desk"}
 function briefing(){const h=h0(),H=h.hist||[],pv=H.length>1?H[H.length-2]:null,du=pv?h.u-pv[0]:0,P=[],mine=G.bills.filter(b=>b.sp.id==0&&!b.req),fed=G.off===2;

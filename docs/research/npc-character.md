@@ -85,3 +85,38 @@ homebody   544        56%       158   96%    4%       5       2%         46%    
 - New people never take a full name already in the game, nor the player's surname (`newName`, `freeName` in `util.js`): the first name stays and the surname moves to the next free one. 63 first names by 70 surnames give 4,410 names; a career holds roughly 750 people at the start and more later. Nobody in a save is renamed. In new careers floor leaders, the governor, the President and department heads do not share a surname either.
 - Deliberate simplification: real chambers do have members who share a surname. The game avoids it among leaders because a reader cannot tell a coincidence from a mistake.
 - A news item stores the id of the person it is about (`pid`). Older items are matched by name and show no face when the name fits two people. Tests: `tests/news-person-1228.test.js`, `tests/leaders-surname-1227.test.js`.
+
+## In confidence (2026-12-28)
+
+`src/confide.js`, state `G.cn` (optional, no migration). A few times in a career a long-standing colleague tells the player something outside politics.
+
+- **Who.** A sitting member of any chamber the player shares or shared a history with: at least three shared events, the first at least four years old, on good terms (12 or more), not a rival. One matter per person, ever. At most four in a career, two years apart, about one chance in eight a quarter once somebody qualifies. In eight scripted careers of 16 years there were one to four, the first in the fifth year or later.
+- **What.** A parent's death (35 to 66), an illness (50 and over), a marriage ending (42 to 66), a child's graduation (42 to 64). These are invented for the character and follow only from their age.
+- **Choices.** Be there (one schedule slot), or one of three free things to say: listen, take the work off their mind, or talk about something else. Each kind of person needs one of them, and their own words hint at which. A well-meant wrong word is taken kindly. Silence is noticed.
+- **What it leaves.** No weight in any memory, so Trust, votes, prices, endorsements and press do not move (tested). It is said back once at the next meeting, on their last day, and when the player loses office: the first person at the door is one the player was there for.
+- **No exploit.** There is no option to use or repeat what was said, no reward to collect, and nobody can be asked for a confidence.
+
+Simplifications: the illness never kills and does not keep the member from voting, because the game has no leave of absence. Staff, executives and family do not confide. No real-world rule or number is used here.
+
+## Reading everything people say (2026-12-28)
+
+`src/voices.js`, state `G.vx` (which lines a kind has used), `m.vxu`, `m.tl`, `m.vxb`, `m.ak` on a person and `c.pm`, `c.ck` on a constituent. All optional; no migration.
+
+**Method.** Three scripted careers of 64 quarters (Ohio, staying in the State House; Texas, trying for governor; Washington, trying for Congress) wrote down every line said to the player, in order. The transcripts were read, and the same three careers were played again after the change. The script meets the same few people far more often than most players would, so the counts are a worst case.
+
+**The ten worst, and what was done.**
+
+1. *One line for every occasion.* A no, a maybe, a refusal to stay quiet, a thank-you, a reply to pressure: each kind of person had a single line for each. They now have three or four, and a person uses all of them before repeating one (`vxTurn`).
+2. *The same story at every meeting.* People opened each meeting with one of three memories, for years. A story is now told once and comes round again after four years. Small courtesies and roll calls are no longer told as stories.
+3. *One goodbye for everybody.* Twenty-three people said "I stood with you to pass" the same law. Each kind now tells a shared law its own way, and what only the two of you did comes first.
+4. *"Put me in front of a room."* Sixteen former colleagues made the same campaign offer, up to 22 times in a career. At most two offer in one campaign, in their own words, and someone who has done it before says so.
+5. *Asking as if for the first time.* A colleague who had been refused, helped or let down asked again without a word about it. They now bring it up once (`vxAgain`).
+6. *Forgetting the last meeting.* Asked about the same bill quarter after quarter, nobody mentioned it. They now say so, and notice when the bill has changed.
+7. *"Your record on keeping commitments worries me."* Fifteen people said this. They now name the promise that was broken, in their own voice. Doubts about the money and the count are voiced too.
+8. *Asked twice for a promise already made.* A favor could be called in on a bill the player had already promised to support. It no longer can, and neither can an ordinary request.
+9. *Constituents who forget the reply.* A resident who had been promised action wrote the same letter again. They now say what became of the promise, once, and there are more ways to end a letter.
+10. *One reason for wavering and one for helping.* "It was good for both of us", "My people have run the numbers". Each kind has three or more of each.
+
+Also: "My side hasn't forgotten that I heard that you broke your word" is now said directly; a member turned away as a pupil does not ask again; a request to campaign together is spoken in the person's own words and comes from the same person at most once in three years.
+
+**What stays repeated.** Bill and law names; greetings, which already had five per kind; and the lines the player says. Nothing here changes a vote, a price or Trust. No real-world rule or number is used.
