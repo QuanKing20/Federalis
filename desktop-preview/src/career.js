@@ -178,7 +178,30 @@ function campaignMessageClosed(it,C=G.camp){
 function campaignAdCost(it,C){
  return Math.round(TIERS[it.sub==="atk"?1:0]*UNT(contestOffice(C),C.st)*(C.k==="pres"?totPop()*.12:1));
 }
-function campAct(it,oid){if(it.st!=="open")return;const C=G.camp,me=G.me,done=t=>{it.st="done";it.res=t;it.end=G.n.q};
+// ---- campaign season: re-election does not arrive silently. Posted once when the election year begins and again, at most one open at a time,
+// whenever the latest published poll has you trailing with time to act. Reads the public poll only (G.pw), never the hidden election terms.
+function seasonFacts(C){const R=pwRace(),rows=pwHere(R),p=rows.length?rows[rows.length-1]:null,opp=mainOpp(C),qy=G.n.q%4,left=3-qy;
+ return{p,opp,left,qy,k:contestOffice(C),on:opp?`${opp.nm} (${PN(opp.p)})`:"your opponent"}}
+function seasonPoll(f){const p=f.p;if(!p)return`No public poll has been published yet; your name is known to about ${Math.round(pwNid())}% of voters.`;
+ return p.opp<10&&p.und>25?`Latest published poll: you ${p.you}% with ${p.und}% undecided; no challenger has broken through yet (margin of error ±${p.moe} points, ${p.n} voters).`:`Latest published poll: you ${p.you}%, ${f.on} ${p.opp}%, ${p.und}% undecided (margin of error ±${p.moe} points, ${p.n} voters).`}
+function seasonTick(){try{const C=G.camp,me=G.me;if(!C||C.dead||!me||G.off<0||G.run==="none"||!inRace(C)||C.yr!==Y0())return;
+ const f=seasonFacts(C),yr=C.yr,k=f.k,when=f.left>=1?`The general election is in Q4, ${f.left} quarter${f.left==1?"":"s"} after this one.`:"The general election is this quarter: it is the last chance to act.",
+  sl=slotMax(),slots=`You have ${sl} schedule slot${sl==1?"":"s"} this quarter and ${mny(G.cash)} in the campaign fund.`;
+ if(!C.sn){C.sn=1;
+  post("camp",{key:"season"+C.id,sub:"season",race:C.id,pri:11,dl:1,t:`Campaign season: ${yr} ${KN[k]||"election"}`,
+   body:`${yr} is an election year and your seat is on the ballot. ${C.ph==="prim"?"A primary comes first. ":""}${when}\n${seasonPoll(f)}\nAt stake: another term. A loss ends your time as ${OFF()} when the new term begins. ${slots}${G.cash<=0?" The fund is empty, so raising money comes first.":""}`,
+   why:"Campaign work happens in the quarters before the election and does not carry over. Headquarters shows the poll, the race and every campaign action.",
+   opts:[{id:"hq",l:"Open campaign headquarters"},{id:"later",l:"Not now"}]});return}
+ const p=f.p;if(p&&p.you+0.5<p.opp){
+  post("camp",{key:"behind"+C.id,sub:"behind",race:C.id,pri:11,dl:1,t:`You trail ${f.on}: ${p.you}% to ${p.opp}%`,
+   body:`${seasonPoll(f)}\n${when} ${slots} Campaign work still moves the numbers; it only counts while there is time.`,
+   why:"Warnings stop once the latest published poll has you level or ahead.",
+   opts:[{id:"hq",l:"Open campaign headquarters"},{id:"later",l:"Not now"}]})}
+}catch(e){}}
+function seasonAct(it,oid){const done=t=>{it.st="done";it.res=t;it.end=G.n.q};
+ if(oid=="hq"){done("You opened campaign headquarters.");tab="Elections";PRO=null;return render()}
+ if(oid=="later"){done("You left the campaign for now. Campaign work only counts in the quarter you do it.");return render()}}
+function campAct(it,oid){if(it.st!=="open")return;if(it.sub==="season"||it.sub==="behind")return seasonAct(it,oid);const C=G.camp,me=G.me,done=t=>{it.st="done";it.res=t;it.end=G.n.q};
  if(campaignMessageClosed(it,C)){
   done("This campaign message is no longer applicable. No campaign resources or standing changed.");return render()}
  const options={atk:["ad","town","ign"],eg:["yes","no"],gaf:["ad","high"],ind:["yes","no"],iss:["stay","pivot"]};

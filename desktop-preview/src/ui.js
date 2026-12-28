@@ -283,7 +283,7 @@ function render0(){const a=$("app"),b=$("bar");
  // The bar has room for one short line: the quarter already carries the year, so the date is not repeated in the
  // visible label (it was ellipsized under the primary key at 200 % zoom) and the full wording stays on the tooltip.
  const nxW=nxLabel,nxtT=nxt?nxW(nxt.t).split(",")[0]:null, own=ownElecLab(nxt),nxtFull=nxt?`Next: ${nxW(nxt.t)} · ${nxt.lab}${own?` · Your election: ${own}`:""}`:"Nothing scheduled";
- shellAttrs(ni);b.className="cmd";tfBar(b,`<span class="when">${dt()}</span>${shellDecH(ni)}<span class="nx" data-t="${esc(nxtFull)}" title="${esc(nxtFull)}">${nxt?`Next: ${esc(nxtT)} · ${esc(nxt.lab)}${own?` · Your election: ${esc(own)}`:""}`:"Nothing scheduled"}</span><button onclick="nq(1)" class="big">${ic("clock",16)} Advance a quarter</button><button class="s" onclick="nq(4)"${+ST.shell==2?` aria-label="Advance a year" data-t="Advance a year (Y)"`:""}>${+ST.shell==2?"+1 year":"Advance a year"}</button>`)}
+ shellAttrs(ni);b.className="cmd";tfBar(b,`<span class="when">${dt()}</span>${shellDecH(ni)}${(typeof advBar==="function"&&advBar())||`<span class="nx" data-t="${esc(nxtFull)}" title="${esc(nxtFull)}">${nxt?`Next: ${esc(nxtT)} · ${esc(nxt.lab)}${own?` · Your election: ${esc(own)}`:""}`:"Nothing scheduled"}</span><button onclick="nq(1)" class="big">${ic("clock",16)} Advance a quarter</button><button class="s" onclick="nq(4)"${+ST.shell==2?` aria-label="Advance a year" data-t="Advance a year (Y)"`:""}>${+ST.shell==2?"+1 year":"Advance a year"}</button>`}`)}
 /* Settings row for the shell choice: wraps setH() (defined later in menu.js) at first use, so menu.js stays untouched. */
 let shellRowDone=0;
 (function () {

@@ -15,7 +15,7 @@ function tick(sim){const n=G.n,S=G.S,h=S[G.home];
  const yr=2027+Math.floor(n.q/4);
  if(n.q%4==3){const o=h.hist[h.hist.length-5]||h.hist[0];news(`${yr} in review: ${sn(G.home)}`,`Unemployment ${f1(o[0])}% to ${f1(h.u)}%, pay $${f1(o[1])}k to $${f1(h.w)}k (inflation ${f1(n.inf)}%), poverty ${f1(o[3])}% to ${f1(h.pov)}%, housing ratio ${f2(o[4])} to ${f2(h.h)}. ${h.why.u}`);if(yr%2==0||calOdd(G.home,yr))elect(yr)}
  if(G.me.cit&&G.off>=0&&!G.me.held){G.me.held=1;try{grSworn()}catch(e){}}
- campTick();
+ campTick();seasonTick();
  lbills();G.cap=slotMax();if(!sim)sv("A",1)}
 const seatUp=(o,yr)=>(o==0&&seatUpC(G.home,"SH",yr,G.me))||(o==4&&yr%2==0)||(o==3&&seatUpC(G.home,"SS",yr,G.me))||(o==5&&((members("USS").find(m=>m.P)||{}).cls==clsOf(yr)));
 function driftDist(){const seen=new Set(),f=m=>{if(!m||seen.has(m)||m.dl==null||!m.ar||(m.dst&&m.dst.sw))return;seen.add(m);const t=DK.find(k=>k.k==m.ar);if(!t)return;m.dl=cl(m.dl+t.tr*.7+(rnd()-.5)*.5,-85,85);if(m.dst)m.dst.dl=m.dl};for(const c of CHALL)members(c).forEach(f);f(G.me)}
@@ -171,8 +171,26 @@ function nqStop(onlyDue=false){
 }
 /* "Democrats net +3 seats", "Democrats net −1 seat", or no net change */
 function seatNet(x){return x==0?"Democrats gain no seats on net":`Democrats net ${x>0?"+":"−"}${nn(Math.abs(x),"seat")}`}
+// ---- advancing with decisions open: say what the ordinary rule will do with them, and let the player choose.
+// Small items (letters, notices, group chatter that costs nothing) never trigger this; votes, requests and urgent decisions do.
+let ADV=null;
+function advBrief(){const v=[],a=[],g=[],o=[];
+ for(const it of G.inbox){if(it.st!="open"||!officeInboxItem(it)||it.due>G.n.q+1)continue;
+  if(it.k=="vote"||it.k=="floor")v.push(it);else if(it.k=="ask")a.push(it);else if(it.k=="grp"||it.k=="ecn")g.push(it);
+  else if(it.k=="camp"&&(it.sub=="season"||it.sub=="behind"))continue;else if((it.pri||0)>=4||it.k=="sign"||it.k=="hear"||it.k=="obj")o.push(it)}
+ const n=v.length+a.length+g.length+o.length;if(!n)return null;const pl=(c,w)=>c+" "+w+(c==1?"":"s"),P=[];
+ if(v.length)P.push(pl(v.length,"vote")+" will be cast as you would vote yourself");
+ if(a.length)P.push(pl(a.length,"request")+" will lapse and "+(a.length==1?"the person who asked":"the people who asked")+" will remember");
+ if(g.length)P.push(pl(g.length,"group request")+" will lapse");
+ if(o.length)P.push(pl(o.length,"other decision")+" will be settled by the ordinary rule");
+ return{sig:[...v,...a,...g,...o].map(i=>i.id).join(","),txt:P.join("; ")+".",n}}
+function advBar(){if(!ADV||!G||MN.on)return"";const br=advBrief();if(!br||br.sig!==ADV.sig||ADV.go)return"";
+ return`<span class="nx adv" data-t="${esc(br.txt)}" title="${esc(br.txt)}" role="status">${esc(br.txt)}</span><button onclick="advGo()" class="big">Advance anyway</button><button class="s" onclick="advReview()">Review first</button>`}
+function advGo(){if(!ADV)return;const k=ADV.k;ADV.go=1;nq(k);ADV=null}
+function advReview(){ADV=null;tab="Office";PRO=null;render()}
 function nq(k){
  if(typeof saveBrowserQueueFull==="function"&&saveBrowserQueueFull()){saveBrowserQueueNotice();return}
+ if(!(ADV&&ADV.go)){const br=advBrief();if(br){ADV={sig:br.sig,k};render();return}}
  // A year skip should not silently expire an urgent item that is already
  // on its final playable quarter. A deliberate one-quarter advance remains.
  const warning=k>1?nqStop(true):null;
