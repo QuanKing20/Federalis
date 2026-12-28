@@ -100,3 +100,92 @@ test("the Elections timeline agrees with the card: the State Senate is shown, an
   assert.deepEqual(dots.slice(0, 2), ["barred", "barred"], "2034 and 2036"); assert.equal(dots[2], "open", "2038");
   assert.ok(rows.some(r => /State Senate/.test(r)), "the State Senate row");
 });
+
+// ---- a career saved before the count was corrected (no G.me.tls), and the same rule for other politicians
+// CONTROLLED: an Ohio representative in office since 2027; q = quarters served, saved by the older version and loaded again.
+function oldSave(q, filed) {
+  const g = start("OH");
+  g.run(`G.n.q=${q};G.cal=1;G.yrs=${q}/4;G.me.yrs=G.yrs;G.me.hy={0:${q}/4};G.me.sv={tot:${q},run:${q},gap:0,lq:null,d:0};delete G.me.tls;G.cr=50;G.run="seat";G.camp=null`);
+  if (filed) g.run(`{G.me.tls={0:{y:1,l:${q}}};ensureCamp();G.camp.fl=1;delete G.me.tls}`);
+  const h = load(); h.run("render=function(){}"); assert.equal(h.run(`loadText(${JSON.stringify(g.run("saveText()"))})`), true, "the older save opens");
+  return h;
+}
+const cards = g => J(g, `return G.inbox.filter(i=>i.sub=="ltlimit").map(i=>({t:i.t,b:i.body}))`);
+test("an older career already in a fifth Ohio term opens, keeps the term and is told why it is the last", () => {
+  const g = oldSave(33, false);
+  assert.equal(J(g, "return G.off"), 0); assert.match(J(g, 'return eligP("seat")'), /8 years in office in a row, and you have already served that long/);
+  g.run("tick()");
+  const c = cards(g); assert.equal(c.length, 1); assert.match(c[0].t, /last term/); assert.match(c[0].b, /Earlier versions of the game counted this limit one term too long/); assert.match(c[0].b, /State Senate/);
+  for (let i = 0; i < 4; i++) g.run("tick()");
+  assert.equal(J(g, "return G.off"), 0, "the term is finished, not cut short"); assert.equal(cards(g).length, 1, "told once");
+});
+test("an older career that had filed for a fifth term keeps that race, and only that race", () => {
+  const g = oldSave(29, true), yr = J(g, "return G.camp.yr");
+  assert.equal(yr, 2034); assert.equal(J(g, 'return eligP("seat")'), "", "the filing stands on loading");
+  g.run("tick()"); assert.equal(J(g, "return G.me.tlg"), "SH2034"); assert.equal(J(g, 'return eligP("seat")'), "", "and after the first quarter");
+  const c = cards(g); assert.equal(c.length, 1); assert.match(c[0].t, /the next term is your last/); assert.match(c[0].b, /already filed for the 2034 election, so this race stands/);
+  assert.equal(J(g, "return tlState('SH',2036).bar"), true, "the term after it is barred");
+});
+test("an older career that had not filed is stopped by the limit instead", () => {
+  const g = oldSave(28, false); assert.match(J(g, 'return eligP("seat")'), /when this term ends/);
+  g.run("tick()"); assert.equal(J(g, "return G.me.tlg||0"), 0); assert.match(cards(g)[0].b, /You stay in office until the winner of the 2034 election/);
+});
+test("an older career out of office gets the seat back after the break the state asks for", () => {
+  const g = start("OH"); g.run("delete G.me.tls;G.n.q=40;G.off=-1;G.me.hy={0:8};G.me.sv={tot:32,run:0,gap:8,lq:32,d:1}");
+  assert.equal(J(g, "return tlState('SH',2036).bar"), true); assert.equal(J(g, "return tlState('SH',2038).bar"), false);
+});
+test("other politicians get four Ohio House terms, like the player, and never a fifth", () => {
+  const g = start("OH");
+  const r = J(g, `const m=members("SH").find(x=>!x.P);const o={};delete m.mv;m.yrs=0;o.term=[];for(let e=2028,y=0;e<=2034;e+=2,y+=2){m.yrs=y;o.term.push(tlOut(m,"SH",e))}m.mv=2028;o.won=[2034,2036].map(y=>tlOut(m,"SH",y));m.yrs=6;delete m.mv;o.runs=willRun(m,"seat",2028,"OH");o.why=tlRace(m,"seat",2028);return o`);
+  assert.deepEqual(r.term, [false, false, false, true], "first elected 2026: out in 2034 after four terms");
+  assert.deepEqual(r.won, [false, true], "first elected 2028: out in 2036"); assert.equal(r.runs, false); assert.equal(r.why, true);
+});
+test("a term-limited member cannot come straight back, and Michigan's total follows them to the Senate", () => {
+  const g = start("OH");
+  const r = J(g, `const m=members("SH").find(x=>!x.P);m.mv=Y0()-8;const y=Y0();retire(m,"retired");const o={now:tlBar(m,"SH",y+2),later:tlBar(m,"SH",y+4),sen:tlBar(m,"SS",y+2)};
+    G.home="MI";const k=members("SH").find(x=>!x.P&&x!==m);k.mv=Y0()-12;o.mi=tlBar(k,"SS");k.mv=Y0()-6;o.mi6=tlBar(k,"SS");return o`);
+  assert.deepEqual(r, { now: true, later: false, sen: false, mi: true, mi6: false });
+});
+test("over twenty Ohio years no other member sits past eight years in a row", () => {
+  const g = start("OH"); g.run("G.off=-1;syncSeat()");
+  let bad = 0, seen = 0;
+  for (let i = 0; i < 80; i++) { g.run("tick()"); if (i % 8 == 1 && i > 16) { const r = J(g, `const L=G.leg.concat(G.sen).filter(m=>!m.P&&m.mv!=null).map(m=>Y0()-1-m.mv);return[L.filter(y=>y>=8).length,L.length]`); bad += r[0]; seen += r[1]; } }
+  assert.ok(seen > 300, "members checked " + seen); assert.equal(bad, 0);
+});
+
+// Illinois and New York ask for 500 names: the usual warning came when two quarters of slots could no longer collect them.
+for (const st of ["IL", "NY"]) test(st + ": the filing warning comes while the signatures can still be collected, and says so plainly when they cannot", () => {
+  let g = null, at = null;
+  for (let left = 3; left >= 0 && at === null; left--) { g = start(st); g.run(`G.off=-1;G.me.held=1;G.me.nid=8;G.camp=null;G.me.gr={sig:0};syncSeat();G.run="none";G.n.q=4+filQ(G.home,2028)-${left};G.cap=4;G.inbox=[{id:9001,k:"run",key:"run",yr:2028,st:"expired",q:G.n.q-2,opts:[]}]`);
+    if (J(g, 'genFile();return G.inbox.some(i=>i.key=="file2028")')) at = left; }
+  assert.ok(at >= 2, "warned " + at + " quarters before filing closes");
+  const id = J(g, 'return G.inbox.find(i=>i.key=="file2028").id');
+  assert.doesNotMatch(J(g, `return G.inbox.find(i=>i.id==${id}).body`), /cannot be done in time/);
+  for (let q = at; q >= 0; q--) { for (let n = 0; n < 4; n++) if (J(g, "return !!runPet()")) g.run('balDrive("seat")'); if (q) g.run("G.n.q++;balVolTick();G.cap=4"); }
+  assert.ok(J(g, 'return petHave("seat")') >= J(g, 'return balOf(G.home,"seat").sig'), "every slot from the warning on is enough");
+  g.run('G.me.gr.sig=0;G.cap=1'); assert.match(J(g, 'return balPlan("seat")'), /cannot be done in time: every slot from now until then would bring in about \d+ of the 500/);
+});
+
+// ---- how each state counts (docs/research/term-limits.md, every constitution opened 2026-12-28)
+const inState = (st, c) => { const g = start("OH"); return J(g, `G.home="${st}";G.n.q=0;${c}`); };
+test("a term that would pass the limit is barred where the text says so, and allowed elsewhere", () => {
+  // ten years in the House, then a Senate term of four; the Ohio-style alternative is a state that counts each chamber alone
+  const ask = st => inState(st, `G.off=0;G.n.q=36;G.me.hy={0:9};G.me.tls={0:{y:9,l:36}};G.run="none";G.camp=null;const T=tlState("SS",2036);return{bar:T.bar,why:eligP("ss")}`);
+  for (const st of ["MI", "CA", "OK"]) { const r = ask(st); assert.equal(r.bar, true, st); assert.match(r.why, /12 years in office, counting both chambers together, and another four-year term would take you past that/); }
+  assert.equal(ask("AR").bar, false, "Arkansas lets a member finish the term"); assert.equal(ask("NV").bar, false, "Nevada counts each chamber alone");
+  assert.equal(inState("MI", `G.off=0;G.n.q=32;G.me.hy={0:8};G.me.tls={0:{y:8,l:32}};return tlState("SH",2034).bar`), false, "a two-year term that ends at twelve is allowed");
+  assert.equal(inState("ND", `const m=members("SH").find(x=>!x.P);m.mv=Y0()-5;const a=tlOut(m,"SH");G.home="NV";return[a,tlOut(m,"SH")]`)[0], true, "North Dakota bars a four-year term after five years");
+});
+test("Arkansas restarts the count after any break, and asks for four years out only after twelve", () => {
+  const r = inState("AR", `G.off=-1;G.n.q=30;G.me.hy={0:6};G.me.tls={0:{y:6,l:25}};const a=tlState("SH",2034);G.off=0;tlServe();const y=G.me.tls[0].y;
+    G.off=-1;G.me.hy={0:12};G.me.tls={0:{y:12,l:47}};G.n.q=50;return{a:a.yrs,y,soon:tlState("SH",2040).bar,later:tlState("SH",2042).bar}`);
+  assert.deepEqual(r, { a: 0, y: .25, soon: true, later: false });
+  assert.equal(inState("OH", `G.off=-1;G.n.q=30;G.me.hy={0:6};G.me.tls={0:{y:6,l:25}};G.off=0;tlServe();return G.me.tls[0].y`), 6.25, "Ohio keeps counting through a short break");
+});
+test("Montana's limit is described as years in any sixteen, never in a row", () => {
+  const w = inState("MT", `G.off=0;G.n.q=31;G.me.hy={0:7.75};G.me.tls={0:{y:7.75,l:31}};return eligP("seat")`);
+  assert.match(w, /8 years in office in any sixteen years/); assert.doesNotMatch(w, /in a row/);
+});
+test("Louisiana's governor is limited to two terms for life", () => {
+  assert.deepEqual(inState("LA", `G.off=-1;G.me.gn=2;const a=!!eligP("gov"),l=govLife("LA");G.me.gn=1;return[l,a,eligPerm("gov")]`), [true, true, false]);
+});

@@ -83,7 +83,9 @@ function strengths(C,c){const o=[],s=cs(C,c);if(s.nid>60)o.push("well known");if
 // in the player's race and an open seat in the world are the same event. Pure: no random stream, so it is safe while rendering.
 function willRun(hd,k,yr,st){if(!hd||hd.P)return true;const amb=hd.amb==null?.5:hd.amb,
  pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):cl(.011*Math.max(0,(hd.yrs||0)-4)+(1-amb)*.05+(hd.sc?.1:0),0,.3);
- return eligible(hd,k)&&hn(hd.id,yr)>pr}
+ return eligible(hd,k)&&!tlRace(hd,k,yr)&&hn(hd.id,yr)>pr}
+// the sitting state legislator is barred by the state's term limit from running again in year yr
+function tlRace(hd,k,yr){const c=k=="ss"?"SS":k=="seat"?chOf(hd):"";return(c=="SH"||c=="SS")&&tlOut(hd,c,yr)}
 // The seat a newcomer contests. A party recruits for its own openings before it asks a first-time candidate to take on a
 // sitting member of the same party, and it recruits near where that candidate is already known (the last tie-break is the
 // distance from the candidate's own district). Pure, so the candidacy screen shows the race that will actually be run.

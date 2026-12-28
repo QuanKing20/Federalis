@@ -30,7 +30,7 @@ test("election night retires a term-limited incumbent in a limited state only", 
 });
 test("the player is barred from another term once they will have served the limit by the election", () => {
   const g = world();
-  const r = J(g, `(()=>{delete G.me.tls;G.home="AZ";G.off=0;G.me.hy={0:2};const early=eligP("seat");G.me.hy={0:8};const late=eligP("seat");G.home="TX";const free=eligP("seat");return {early,late,free}})()`);
+  const r = J(g, `(()=>{delete G.me.tls;delete G.me.sv;G.home="AZ";G.off=0;G.me.hy={0:2};const early=eligP("seat");G.me.hy={0:8};const late=eligP("seat");G.home="TX";const free=eligP("seat");return {early,late,free}})()`);
   assert.equal(r.early, "");
   assert.match(r.late, /limits state representatives to 8 years/);
   assert.equal(r.free, "");

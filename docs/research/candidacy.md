@@ -13,6 +13,7 @@ Status: constitutional age and residency rules read from the Constitution; state
 Constitutional qualifications: verified from the Constitution text. State filing rules, resign-to-run specifics: **to verify** per state.
 
 ## Governors' term limits (2026-12-05)
+**All 37 states were checked in their constitution or statute on 2026-12-28, and Louisiana now has a lifetime limit: see [term-limits.md](term-limits.md), which replaces the notes below where they differ.**
 Source: Ballotpedia, [States with gubernatorial term limits](https://ballotpedia.org/States_with_gubernatorial_term_limits) (37 states limit governors; nine of them by lifetime limit), cross-read with World Population Review's lifetime list and the NGA roster. The sitting-governor constitutional clauses were not read one by one: *to verify* per state.
 | Rule | States |
 |---|---|
@@ -31,7 +32,7 @@ Verified 2026-12-05: **Indiana** Constitution Art. 5 §1 ([Justia](https://law.j
 | Alabama | Amendment 282: may succeed himself, but "no person shall be eligible to succeed himself for more than one additional term" = two consecutive terms | [Ballotpedia](https://ballotpedia.org/States_with_gubernatorial_term_limits) |
 | Virginia | Art. V §1: a governor may not succeed himself; may serve again after a break | [Virginia LIS](https://law.lis.virginia.gov/constitution/article5/section1), [Ballotpedia](https://ballotpedia.org/Virginia_Governor) |
 | Mississippi, Nevada | lifetime two-term limits (Art. 5 §116; Art. 5 §3, 1970 amendment) | [Ballotpedia](https://ballotpedia.org/Mississippi_Governor), [Nevada Question 3 (1970)](https://ballotpedia.org/Nevada_Question_3,_Governor_Term_Limits_Amendment_(1970)) |
-| Oklahoma | **Sources conflict.** Ballotpedia lists a lifetime limit (eight years); Wikipedia and the Oklahoma Historical Society describe two consecutive terms after the 1966 amendment (State Question 436). The game follows Ballotpedia (lifetime); official Art. VI §4 text still *to verify* | [Justia §VI-4](https://law.justia.com/constitution/oklahoma/VI-4.html), [OHS](https://www.okhistory.org/publications/enc/entry?entry=TE028) |
+| Oklahoma | Settled 2026-12-28 from the text of Art. VI §4: eight years, which "need not be consecutive", so a lifetime limit ([term-limits.md](term-limits.md)). Wikipedia and the Oklahoma Historical Society describe two consecutive terms | [Justia §VI-4](https://law.justia.com/constitution/oklahoma/VI-4.html), [OHS](https://www.okhistory.org/publications/enc/entry?entry=TE028) |
 | Indiana, Oregon | eight years in any twelve, constitution text read (see above) | |
 | Montana, Wyoming | eight in sixteen: Montana by constitutional initiative, Wyoming by statute; verbatim text not read | |
 

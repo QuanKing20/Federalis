@@ -25,9 +25,13 @@ const ltKey=()=>({0:"seat",1:"gov",2:"pres",3:"ss",4:"ush",5:"uss"})[G.off]||"";
 // the other offices the player may still seek, with the first election for each. Pure.
 function ltOpenTo(){const own=ltKey(),out=[];for(const k of["ss","ush","uss","gov"]){if(k==own||k=="ss"&&!["SH"].includes(pch())||k=="ush"&&["USH","USS"].includes(pch())||k=="ush"&&ltExec()||k=="uss"&&pch()=="USS"||G.off==2||eligP(k))continue;
  const y=calNext(k,calSeatM(k,NEXTY()));if(y)out.push({k,y,t:officeFor(k).t})}return out}
-function ltLimitCard(){const why=ltLimit();if(!why)return;const R=ltRec(),k=ltKey(),yr=typeof seatYr=="function"?seatYr():NEXTY();if(R["t"+k]!=null&&G.n.q-R["t"+k]<32)return;R["t"+k]=G.n.q;const o=ltOpenTo(),end=qlab((yr-2027)*4+3);
+function ltLimitCard(){const old=G.me.tlo?" Earlier versions of the game counted this limit one term too long.":"";
+ if(G.me.tlg&&!(G.me.lt||{}).tlg){ltRec().tlg=1;post("lt",{key:"ltG"+G.me.tlg,sub:"ltlimit",tag:"Term limit",pri:16,dl:3,t:"If you win this race, the next term is your last",
+  body:`${sn(G.home)} limits members of your chamber to ${nn(tlimOf(G.home,G.me.tlg.slice(0,2)),"year")} in office.${old} You had already filed for the ${G.me.tlg.slice(2)} election, so this race stands. You cannot run for the seat again after it.`,
+  why:"Your filing was accepted, so nothing you have paid for or collected is lost. Plan now for the office after this one.",opts:[{id:"ltroad",l:"See the offices open to you"},{id:"ltstay",l:"Go on with the race"}]});return}
+ const why=ltLimit();if(!why)return;const R=ltRec(),k=ltKey(),yr=typeof seatYr=="function"?seatYr():NEXTY();if(R["t"+k]!=null&&G.n.q-R["t"+k]<32)return;R["t"+k]=G.n.q;const o=ltOpenTo(),end=qlab((yr-2027)*4+3);
  post("lt",{key:"ltT"+k+yr,sub:"ltlimit",tag:"Term limit",pri:16,dl:3,t:"This is your last term in this office",
-  body:`${why[0].toUpperCase()+why.slice(1)}. You stay in office until the winner of the ${yr} election takes over.${o.length?` The law still lets you run for: ${o.map(x=>`${x.t} (${x.y})`).join("; ")}.`:""}`,
+  body:`${why[0].toUpperCase()+why.slice(1)}.${old} You stay in office until the winner of the ${yr} election takes over.${o.length?` The law still lets you run for: ${o.map(x=>`${x.t} (${x.y})`).join("; ")}.`:""}`,
   why:"What you do now decides whether this is an ending. A race for another office needs money, allies and, in many states, signatures before filing closes.",
   opts:[...(o.length?[{id:"ltroad",l:"See the offices open to you"}]:[]),{id:"ltstay",l:"Give this term to the work at hand"}]})}
 function ltRec(){const me=G.me;return me.lt||(me.lt={})}
@@ -83,7 +87,7 @@ function ltBackPrimary(m,a,b){try{const R=ltRec(),id=R.back;if(!id)return null;c
  if(R.pri!="won")return null;o.cash=o.cash||35;if(m.p=="D")a.w=o,a.back=1,a.from=undefined;else b.w=o,b.back=1,b.from=undefined;return{w:o,pts:.5}}catch(e){return null}}
 function ltOpenDone(m,w,bk){try{const R=ltRec();R.res={id:w.w.id,flip:w.w.p!=m.p,backed:!!bk&&w.w===bk.w}}catch(e){}}
 function ltAct(it,oid){const me=G.me,R=ltRec(),L=ltOn()||{yr:Y0()};
- if(it.sub=="ltlimit"){if(oid=="ltroad"){tab="Elections";return"The offices you may still seek, and what each one asks of you, are under Elections."}return"You will finish the term. The other offices stay open to you under Elections."}
+ if(it.sub=="ltlimit"){if(oid=="ltroad"){tab="Elections";return"The offices you may still seek, and what each one asks of you, are under Elections."}return"You carry on. The other offices stay open to you under Elections."}
  if(it.sub=="ltbill"){const b=G.bills.find(x=>x.id==it.bill);if(!b||["law","dead"].includes(b.st))return"That bill is no longer waiting.";
   if(oid=="ltpress"){if(G.cap<1)return"Your schedule is full this quarter.";G.cap--;b.idle=0;b.att=Math.max(b.att||0,.45);b.pq=G.n.q;log(b,b.ch,"press","The sponsor, who is leaving office, pressed for a vote before the session ends.");R.bill="pressed";
    const c=b.st=="committee"?who((cmte(b.ch,b.cm)||{}).chair):G.ld[b.ch]&&who(G.ld[b.ch].lead);if(c&&!c.P)remember(c,"note",0,"you asked them to move your last bill",b.id);return`You pressed for “${b.t}”. The ${b.st=="committee"?"chair":"leader"} knows it is your last chance and will weigh it with the count.`}
