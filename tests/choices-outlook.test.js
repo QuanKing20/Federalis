@@ -60,7 +60,7 @@ for (const c of CAREERS) test(`the quarter report names only choices that were m
 
 test("every line about what an answer is for belongs to an answer the game still offers", () => {
   const g = load(), dir = path.join(__dirname, "../desktop-preview/src"), src = fs.readdirSync(dir).filter(f => f.endsWith(".js") && f !== "outlook.js").map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
-  const gone = J(g, "Object.keys(CXL)").filter(k => { const [, kd, sub, id] = /^(\w+)\/(\w*):(.+)$/.exec(k); const has = src.includes(`{id:"${id}"`) || src.includes(`id:"${id}",`) || /^a_/.test(id) && src.includes(`id:"a_"+a`); return !has || !(g.run(`!!STY["${kd}"]`) || ["exec", "sto", "ask"].includes(kd)); });
+  const gone = J(g, "Object.keys(CXL)").filter(k => { const [, kd, sub, id] = /^(\w+)\/(\w*):(.+)$/.exec(k); const has = src.includes(`{id:"${id}"`) || src.includes(`id:"${id}",`) || /^a_/.test(id) && src.includes(`id:"a_"+a`); return !has || !(g.run(`!!STY["${kd}"]`) || ["exec", "sto", "ask", "run"].includes(kd)); });
   assert.deepEqual(gone, []);
 });
 
@@ -74,4 +74,12 @@ test("money from the state reserve is the amount the story names, and power, emp
         assert.ok(r.w, `${k}:${o.id} has no line`); if (m) { paid++; assert.ok(Math.abs(-r.res - +m[1]) <= 1, `${k}:${o.id} says ${m[1]}, the reserve moves ${r.res}`); } return words(r.h); });
       assert.equal(new Set(T).size, T.length, k); } 
     assert.ok(paid >= (off ? 3 : 1), `${paid} priced answers`); }
+});
+
+test("a card for an office you lost, or for a seat you just won back, closes on election day", () => {
+  for (const [c, n] of [[["OH", "R", 6, 2], 8], [["OH", "R", 3, 0], 24], [["TX", "D", 9, 0], 24]]) { const g = start(...c); let elections = 0;
+    for (let q = 0; q < n; q++) { g.run(next); if (g.run("G.n.q%4") === 0) elections++;
+      assert.deepEqual(J(g, `G.inbox.filter(i=>i.st=="open"&&(i.k=="run"&&G.off>=0||i.k=="con"&&!i.sub&&G.off<0||i.k=="exec"&&i.sub!="cvote"&&i.sub!="ctarg"&&(!exLv()||exMessageLevel(i)&&exMessageLevel(i)!==exLv()))).map(i=>[G.n.q,i.k,i.sub||"",i.t])`), []);
+      for (const k of J(g, CARDS)) { const o = k.o[(q + k.k.length + +k.k.slice(2)) % k.o.length]; if (o) g.run(k.k[0] === "s" ? `sxDo(${k.k.slice(2)},"${o.id}")` : `inboxAct(${k.k.slice(2)},"${o.id}")`); } }
+    assert.ok(elections >= 1); }
 });
