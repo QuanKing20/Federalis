@@ -16,12 +16,12 @@ test("inventory lists every file index.html loads and every shipped src and asse
 function listen(){const g=start(root,{desktop:true,testPort:0});return g.listen().then(()=>g)}
 const call=(port,route,{method="GET",headers={}}={})=>new Promise((res,rej)=>{const r=http.request({host:"127.0.0.1",port,path:route,method,headers},x=>{let b="";x.on("data",d=>b+=d);x.on("end",()=>res({status:x.statusCode,body:b}))});r.on("error",rej);r.end()});
 test("status names the build; stop refuses pages and plain requests, and obeys the second launcher",async()=>{
- const g=start(root,{desktop:true,testPort:47931});await g.listen();
+ const g=start(root,{desktop:true,testPort:30931});await g.listen();
  try{
-  const s=await call(47931,"/__republic/status",{headers:{host:"127.0.0.1:47931"}});assert.equal(s.status,200);assert.equal(JSON.parse(s.body).build,INVENTORY_SHA.slice(0,8));
-  assert.equal((await call(47931,"/__republic/stop",{method:"POST"})).status,403,"no header");
-  assert.equal((await call(47931,"/__republic/stop",{method:"POST",headers:{"x-republic-stop":"1",origin:"http://evil.example"}})).status,403,"web pages are refused");
-  assert.equal((await call(47931,"/__republic/stop",{method:"GET",headers:{"x-republic-stop":"1"}})).status,404,"stop is POST only");
+  const s=await call(30931,"/__republic/status",{headers:{host:"127.0.0.1:30931"}});assert.equal(s.status,200);assert.equal(JSON.parse(s.body).build,INVENTORY_SHA.slice(0,8));
+  assert.equal((await call(30931,"/__republic/stop",{method:"POST"})).status,403,"no header");
+  assert.equal((await call(30931,"/__republic/stop",{method:"POST",headers:{"x-republic-stop":"1",origin:"http://evil.example"}})).status,403,"web pages are refused");
+  assert.equal((await call(30931,"/__republic/stop",{method:"GET",headers:{"x-republic-stop":"1"}})).status,404,"stop is POST only");
  }finally{g.server.close()}
 });
 test("a second start: same build is reused, an older one is switched only after a yes, and saves are never mentioned as moved",async()=>{
@@ -55,10 +55,10 @@ test("Windows fallback only ever stops a node.exe that listens on the game port"
 });
 test("the page reports a closed launcher, a different running build, and a page opened as a file",async t=>{
  let pw;try{pw=require("playwright")}catch(e){return t.skip("Playwright not installed")}
- const g=start(root,{desktop:true,testPort:47932});await g.listen();
+ const g=start(root,{desktop:true,testPort:30932});await g.listen();
  const b=await pw.chromium.launch();
  try{
-  const p=await b.newPage();await p.goto("http://127.0.0.1:47932/");await p.waitForSelector("#rp-build",{state:"attached",timeout:8000});
+  const p=await b.newPage();await p.goto("http://127.0.0.1:30932/");await p.waitForSelector("#rp-build",{state:"attached",timeout:8000});
   assert.match(await p.evaluate(()=>document.getElementById("rp-build").shadowRoot.textContent.replace(/^[^]*}/,"").trim()),/^Build [0-9a-f]{8}$/);
   g.server.close();g.server.closeAllConnections();
   await p.waitForSelector("#rp-down",{state:"attached",timeout:15000});assert.match(await p.evaluate(()=>document.getElementById("rp-down").shadowRoot.querySelector(".n").textContent),/game window was closed.*PLAY-REPUBLIC\.cmd/s);
