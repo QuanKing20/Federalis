@@ -26,11 +26,13 @@ function enDisplayMix(g){
  const shares=enShares(g);
  return Object.fromEntries(ENS.map((k,i)=>[k,shares[i]]));
 }
-function enMixH(E){const g=(E&&E.g)||{},n=enGWh(g);if(!(n>0))return`<p class="m en-no-gen">No electricity generation is recorded for the measured period.</p>`;const shares=enShares(g),parts=ENS.map((k,i)=>[shares[i],ENC[k],ENN[k]]).filter(p=>p[0]>0);
+function enHasReadings(g){return ENS.some(k=>Number.isFinite(g[k])&&g[k]>=0)}
+function enMixH(E){const g=(E&&E.g)||{},n=enGWh(g);if(!(n>0)&&!enHasReadings(g))return "";if(!(n>0))return`<p class="m en-no-gen">No electricity generation is recorded for the measured period.</p>`;const shares=enShares(g),parts=ENS.map((k,i)=>[shares[i],ENC[k],ENN[k]]).filter(p=>p[0]>0);
  return typeof donutH==="function"&&parts.length?'<div class="gv-row gv-mix">'+donutH(parts,{center:Math.round(n),sub:"TWh a year",title:"Electricity generation by source"}).replace(/<b>(\d+)<\/b>/g,"<b>$1%</b>")+'</div>':""}
 function enBrief(s){const E=s.en,g=E.g||{},n=enGWh(g),sh=enShares(g),shOf=ks=>ks.reduce((a,k)=>a+sh[ENS.indexOf(k)],0),cl_=shOf(["coal"]),gs_=shOf(["gas"]),nu=shOf(["nuc"]),rn=shOf(["win","sol"]),hy=shOf(["hyd"]),pj=(E.pj||[]).filter(j=>j&&j.st!="dead"),bits=[];
  const mixT=[["Coal",cl_],["gas",gs_],["nuclear",nu],["wind and solar",rn],["hydro",hy]].filter(x=>x[1]>0).map(x=>`${x[0]} ${x[1]}%`).join(", ").replace(/^./,c=>c.toUpperCase());
- bits.push(`${sn(s.id)} generates ${Math.round(n)} TWh a year.${mixT?` ${mixT}.`:""} Households pay ${f1(E.p)}¢ per kWh ($${Math.round(E.bill).toLocaleString("en-US")} a year).`);
+ const generation=n>0||enHasReadings(g)?`${sn(s.id)} generates ${Math.round(n)} TWh a year.${mixT?` ${mixT}.`:""}`:`No electricity generation readings are available for ${sn(s.id)}.`;
+ bits.push(`${generation} Households pay ${f1(E.p)}¢ per kWh ($${Math.round(E.bill).toLocaleString("en-US")} a year).`);
  const rmPct=Math.round(enNum(E.rm)*100),imp=enNum(E.imp),ue=Math.max(0,enNum(E.ue));
  bits.push(rmPct<0?`Spare peak capacity is ${rmPct}%: the grid is short of capacity at peak even after importing power.`:rmPct===0?`Spare peak capacity is 0%: there is no spare margin at peak.`:E.rm<.04?`Spare peak capacity is only ${rmPct}%: heat waves now mean blackouts.`:E.rm<.12?`Spare peak capacity is ${rmPct}%, below the 15–20% planners want; a hot summer or a plant outage could cause shortages.`:`Spare peak capacity is ${rmPct}%.`);
  const shortage=[];
