@@ -97,7 +97,7 @@ test("a veto moment for the player's own bill names the people behind it", () =>
 });
 function toCalendar(g, short) {
   g.run("tick()");
-  return g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);if(b.st!="calendar")return b.st;let n=0;for(const m of members(b.ch)){if(!m.P&&n<${short}&&vote(m,bv(b,b.ver[b.ch]||b.p))>0){m.ideo=5;n++}}fbTick();return "ok"})()`);
+  return g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);if(b.st!="calendar")return b.st;const o=b.ch;if(${short}){for(const m of members(o)){const w=whipN(b,o);if(w.y<=w.need-1)break;if(!m.P&&vote(m,bv(b,b.ver[o]||b.p))>0)m.ideo=5}const w=whipN(b,o);if(w.y!=w.need-1)return "scenario: wanted one vote short, got "+w.y+" of "+w.need}fbTick();return "ok"})()`);
 }
 test("a bill one vote short on the floor gets a decision naming the member within reach", () => {
   const g = setup(0);
