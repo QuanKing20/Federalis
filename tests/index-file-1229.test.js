@@ -45,10 +45,12 @@ test("a career moved from PLAY-REPUBLIC by Export and Import shows the same 15 p
     const page = async (p, t) => {
       await p.evaluate(t => { G.mm = []; MN.on = 0; if (typeof qrClose === "function") qrClose(); msg = ""; tab = t; render(); }, t); await p.waitForTimeout(400);
       // a decision card fills in what each answer would do a moment after it is drawn (choices.js); compare the finished page
+      // the other open cards are read ahead while the player is idle: let both pages finish that, then draw once more
+      if (t === "Office" || t === "Stories") { await p.waitForFunction(() => chxAheadKeys().every(k => (CXC.get(k) || {}).out), null, { timeout: 60000 }); await p.evaluate(() => render()); await p.waitForTimeout(400); }
       await p.waitForFunction(() => [...document.querySelectorAll("[data-chx]")].every(e => e.dataset.done || !e.offsetParent), null, { timeout: 30000 });
       return p.evaluate(() => {
         const v = document.querySelector("main.view");
-        return { html: v.innerHTML.replace(/\b(id|for|aria-labelledby|aria-describedby)="[^"]*"/g, "").replace(/(http|file):\/\/[^"')]*?\/(assets|src)/g, "$2").replace(/url\([^)]*\)/g, ""),
+        return { html: v.innerHTML.replace(/ chx-r"/g, '"')/* room kept for an answer not read yet when drawn: a matter of time, not of build */.replace(/\b(id|for|aria-labelledby|aria-describedby)="[^"]*"/g, "").replace(/(http|file):\/\/[^"')]*?\/(assets|src)/g, "$2").replace(/url\([^)]*\)/g, ""),
           data: Object.entries(document.documentElement.dataset).sort().join(" "), boxes: [...v.querySelectorAll("*")].slice(0, 80).map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); }).join(" ") };
       });
     };

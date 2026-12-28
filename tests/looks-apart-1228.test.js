@@ -34,11 +34,24 @@ test("five people age in the corrected order in a new career, and as before in a
   for (const o of fixed) assert.equal([...o].sort().join(""), "abcdefg", "every painting is still used once");
   assert.equal(run("[...pfIdx().keys()].filter(i=>pfAgeFix.has(i)).length"), 5);
 });
-test("the swing votes on the player's bill are painted when its campaign is opened, and a low stock leaves them for the meeting", () => {
-  const run = start("TX", "D", 3), go = () => J(run, `(()=>{const b=mkB("Minimum Wage Act",[{t:"mw",d:2}],{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,pch(),false);G.foc=null;const L=()=>swing(b).map(x=>x.m.id),had=L().filter(id=>G.cast.f[id]!=null).length,was={...G.cast.f};
-    campaign(b);const drawn=L().filter(id=>G.cast.f[id]!=null).length;focusBill(b.id);const f=L().map(id=>G.cast.f[id]).filter(Boolean),r={n:L().length,had,drawn,now:f.length,own:new Set(f).size,moved:Object.keys(was).filter(id=>G.cast.f[id]!==was[id]).length,looks:new Set(f.map(castLook)).size};return r})()`);
-  const a = go(); assert.ok(a.n >= 4 && a.had < a.n, JSON.stringify(a)); assert.equal(a.drawn, a.had, "drawing the list paints nobody"); assert.equal(a.now, a.n); assert.equal(a.own, a.n, "no face twice"); assert.equal(a.moved, 0); assert.ok(a.looks >= a.n - 1, "different looks: " + JSON.stringify(a));
-  const run2 = start("TX", "R", 4); const b = J(run2, `(()=>{for(const g of [0,2])for(const e of PFL){if(castFree(g,999)<40)break;if(e.g===g&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i])G.cast.rel[e.i]=[G.n.q,0,60,-1]}
-    const b=mkB("Minimum Wage Act",[{t:"mw",d:2}],{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,pch(),false);G.foc=null;const L=swing(b).map(x=>x.m.id),had=L.filter(id=>G.cast.f[id]!=null).length;focusBill(b.id);const now=L.filter(id=>G.cast.f[id]!=null).length,u=L.find(id=>G.cast.f[id]==null);G.cap=4;talk(u,b.id);return{same:had===now,met:G.cast.f[u]!=null}})()`);
+const BILL = `(()=>{const b=mkB("Minimum Wage Act",[{t:"mw",d:2}],{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,pch(),false);return b})()`;
+test("the swing votes on the player's bill are painted when it is introduced, and a low stock leaves them for the meeting", () => {
+  const run = start("TX", "D", 11), a = J(run, `(()=>{const was={...G.cast.f},b=${BILL},f=swing(b).map(x=>G.cast.f[x.m.id]).filter(Boolean);return{n:swing(b).length,had:swing(b).filter(x=>was[x.m.id]!=null).length,now:f.length,own:new Set(f).size,looks:new Set(f.map(castLook)).size,moved:Object.keys(was).filter(id=>G.cast.f[id]!==was[id]).length,met:swing(b).some(x=>was[x.m.id]==null&&G.cast.met[x.m.id])}})()`);
+  assert.ok(a.n >= 4 && a.had < a.n, JSON.stringify(a)); assert.equal(a.now, a.n); assert.equal(a.own, a.n, "no face twice"); assert.equal(a.moved, 0); assert.ok(a.looks >= a.n - 1, "different looks: " + JSON.stringify(a)); assert.equal(a.met, false, "being listed is not a meeting");
+  const run2 = start("TX", "R", 4), b = J(run2, `(()=>{for(const g of [0,2])for(const e of PFL){if(castFree(g,999)<40)break;if(e.g===g&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i])G.cast.rel[e.i]=[G.n.q,0,60,-1]}
+    const was={...G.cast.f},b=${BILL},L=swing(b).map(x=>x.m.id),u=L.find(id=>G.cast.f[id]==null),same=L.every(id=>G.cast.f[id]===was[id]);G.cap=4;talk(u,b.id);return{same,met:G.cast.f[u]!=null}})()`);
   assert.deepEqual(b, { same: true, met: true });
+});
+test("opening the bill's campaign and other screens changes no vote, election, event or face", () => {
+  const play = open => { const run = start("TX", "D", 11), seen = {}; let moved = 0; run("document.getElementById=()=>document.body;globalThis.queueMicrotask=()=>{}");
+    for (let q = 0; q < 12; q++) { run(`{if(pch()&&!G.bills.some(b=>b.sp.id===0&&!b.req&&b.ch===pch()))${BILL};if(G.en)enClose();G.mm=[]}`);
+      if (open) run(`{const L=G.bills.filter(b=>b.ch===pch()).slice(0,6);for(const b of ${q % 2}?L:L.reverse()){G.foc=null;focusBill(b.id);if(b.st==="committee"||b.st==="calendar")campaign(b)}G.foc=null;for(const t of ${q % 2 ? '["People","Elections","Legislature","Office"]' : '["Office","Legislature","Elections","People"]'}){tab=t;render0()}G.inbox=G.inbox}`);
+      run("tick(1)"); const f = JSON.parse(run("JSON.stringify(G.cast.f)")); for (const id in f) { if (seen[id] && seen[id] !== f[id]) moved++; seen[id] = f[id]; } }
+    return { moved, faces: seen, game: run("(()=>{const c={...G};delete c.foc;return JSON.stringify(c)+JSON.stringify(R)})()") } };
+  const a = play(false), b = play(true); assert.equal(a.moved + b.moved, 0); assert.ok(Object.keys(a.faces).length > 60);
+  assert.deepEqual(b.faces, a.faces, "the same people have the same faces"); assert.ok(a.game === b.game, "the whole game, votes, elections and events included, is the same byte for byte");
+});
+test("everyone running against the player for the nomination has a face from the day the campaign is filed", () => {
+  let checked = 0; for (const sd of [1, 2, 3, 4]) { const run = start("TX", "D", sd), r = J(run, `(()=>{const C=buildContest("pres",2028);G.camp=C;p75Safe("filing");const L=[...C.hop[G.me.p]].filter(m=>m&&!m.P);return{n:L.length,bare:L.filter(m=>!G.cast.f[m.id]).map(m=>m.nm),faces:new Set(L.map(m=>G.cast.f[m.id])).size}})()`); checked += r.n; assert.deepEqual(r.bare, []); assert.equal(r.faces, r.n); }
+  assert.ok(checked >= 4, "rivals looked at: " + checked);
 });
