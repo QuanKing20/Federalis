@@ -400,7 +400,7 @@ function cpHeld() { return G.off == 1 ? "gov" : G.off == 2 ? "pres" : ({ 0: "sea
 // never from the tab. cpFace rings it with a tone; cpMapH draws the real map with the home state and the states in play marked.
 // The person a line of text names, if it names anyone (earliest full name in the text); never a guess from context.
 function cpNamed(text) {
-  const t = String(text || ""); let best = null, bi = 1e9;
+  const t = String(text || ""), gv = typeof govNamed === "function" ? govNamed(t) : null; if (gv) return gv; let best = null, bi = 1e9;
   const look = m => { if (!m || !m.nm || m.nm.length <= 5) return; const i = t.indexOf(m.nm); if (i >= 0 && i < bi) { best = m; bi = i; } };
   for (const c of CHALL) for (const m of members(c)) look(m);
   const pl = G.pool || {}; for (const id in pl) look(pl[id]);
@@ -617,7 +617,7 @@ function cpCircleH() {
 // with your portrait at the age you were then (the same face, aged by the look system). Pure reading of G.apH, G.ms and the player's look.
 function cpRecordH() {
   const A = (G.apH || []).slice(-28); if (A.length < 3) return "";
-  const n = A.length, q0 = G.n.q - (n - 1), LO = Math.max(0, Math.floor((Math.min(...A) - 5) / 5) * 5), HI = Math.min(100, Math.max(LO + 20, Math.ceil((Math.max(...A) + 5) / 5) * 5));
+  const n = A.length, q0 = G.n.q - (n - 1), LO = Math.max(0, Math.floor((Math.min(...A) - 5) / 5) * 5), HI = Math.min(100, Math.max(LO + 16, Math.ceil((Math.max(...A) + 5) / 5) * 5));
   const live = typeof appr == "function" && typeof pwJob == "function" && pwJob() ? Math.round(appr()) : Math.round(A[n - 1]), lo = Math.min(...A), hi = Math.max(...A);
   const qOf = s => { const m = /^Q(\d) (\d{4})$/.exec(String(s)); return m ? (+m[2] - 2027) * 4 + (+m[1] - 1) : null; };
   const X = i => i / (n - 1) * 100, Y = v => (1 - (v - LO) / (HI - LO)) * 100;
@@ -625,6 +625,7 @@ function cpRecordH() {
   const ticks = [0, 1, 2, 3, 4].map(k => LO + (HI - LO) * k / 4);
   const grid = ticks.map(v => `<i class="cpr-g" style="--f:${(Y(v) / 100).toFixed(3)}"><b>${Math.round(v)}</b></i>`).join("");
   const marks = (G.ms || []).map(m => ({ i: qOf(m.q) - q0, q: qOf(m.q), t: m.t, ql: m.q })).filter(m => m.i >= 0 && m.i < n).slice(-10);
+  if (!marks.some(m => m.i === 0)) marks.unshift({ i: 0, q: q0, t: "Your record begins", ql: qlab(q0) });
   let lastI = -99, row = 0;
   const mk = marks.map(m => {
     row = m.i - lastI < 3 ? 1 - row : 0; lastI = m.i;
@@ -673,7 +674,7 @@ function cpJusticeH() {
   const cf = J.cf != null ? J.cf : J.cr, inm = jsum(J.inm), occ = J.oc, clr = J.clr.v;
   const H = (J.h || []).slice(-40), sp = (i, mul, col) => typeof jSpark == "function" ? jSpark(H.map(x => x[i] != null ? x[i] * mul : null), col) : "";
   const stg = [
-    ["Offenses", f1(J.O.v), "violent, per 100,000 residents", Math.min(100, J.O.v / Math.max(1, J.V0) * 50), J.O.v > J.V0 * 1.1 ? "bad" : "ok", `${J.O.v > J.V0 ? "Up" : "Down"} ${Math.abs(Math.round((J.O.v / J.V0 - 1) * 100))}% since the start · property crime ${Math.round(J.O.p)}`, sp(0, 1, "#e0796f")],
+    ["Offenses", f1(J.O.v), "violent, per 100,000 residents", Math.min(100, J.O.v / Math.max(1, J.V0) * 50), J.O.v > J.V0 * 1.1 ? "bad" : "ok", `${Math.abs(Math.round((J.O.v / J.V0 - 1) * 100)) === 0 ? "No change yet" : (J.O.v > J.V0 ? "Up " : "Down ") + Math.abs(Math.round((J.O.v / J.V0 - 1) * 100)) + "% since the start"} · property crime ${Math.round(J.O.p)}`, sp(0, 1, "#e0796f")],
     ["Cleared by police", Math.round(clr * 100) + "%", "of violent offenses", clr * 100, clr < .4 ? "bad" : "ok", f1(J.po) + " officers per 1,000 residents"],
     ["Convicted", Math.round(cf * 100) + "%", "of cases filed", cf * 100, J.bl > .25 ? "bad" : "ok", J.bl > .25 ? "Courts are backlogged" : "Courts are keeping up", sp(9, 100, "#c9a24e")],
     ["In prison", Math.round(occ * 100) + "% full", Math.round(inm).toLocaleString("en-US") + " of " + Math.round(J.cap).toLocaleString("en-US") + " beds", Math.min(100, occ * 100), occ > 1.05 ? "bad" : occ > .92 ? "warn" : "ok", occ > 1 ? "Over capacity" : "Room to spare: " + Math.round((1 - occ) * 100) + "%", sp(4, 100, "#7fc79b")],

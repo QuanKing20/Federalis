@@ -171,6 +171,7 @@ function nqStop(onlyDue=false){
 }
 /* "Democrats net +3 seats", "Democrats net −1 seat", or no net change */
 function seatNet(x){return x==0?"Democrats gain no seats on net":`Democrats net ${x>0?"+":"−"}${nn(Math.abs(x),"seat")}`}
+let QREP=null; // the report of the last advance: drawn from here, never saved, never changes the career
 function nq(k){
  if(typeof saveBrowserQueueFull==="function"&&saveBrowserQueueFull()){saveBrowserQueueNotice();return}
  // A year skip should not silently expire an urgent item that is already
@@ -180,6 +181,7 @@ function nq(k){
  G.intro=0;
  // The digest prepends entries and drops old ones at 40. Its length can stay flat.
  const previous=(G.dig||[])[0],en0=G.en;
+ const QS0=typeof qrSnap==="function"?qrSnap():null;
  let stop=null,advanced=0;
  try{
   for(let i=0;i<k;i++){
@@ -193,6 +195,8 @@ function nq(k){
  }finally{sv("A",1)}
  if(stop){
   msg=dt()+": advance stopped — "+stop.t+" ("+advanced+" of "+k+" quarters).";
+  try{const hl=[];for(const entry of G.dig||[]){if(entry===previous)break;hl.push(entry.t);if(hl.length===4)break}
+   QREP=typeof qrBuild==="function"&&advanced>0?qrBuild(QS0,advanced,0,hl,msg):null;if(QREP)QREP.stop=stop.t.replace(/^./,c=>c.toUpperCase())+" ("+advanced+" of "+k+" quarters)."}catch(e){QREP=null}
  }else{
   const headlines=[];
   for(const entry of G.dig||[]){
@@ -209,8 +213,10 @@ function nq(k){
   const wait=desk>count?(count?" "+desk+" decisions are waiting in all.":desk+(desk===1?" decision is":" decisions are")+" waiting on your desk."):"";
   const inbox=count?count+" item"+(count===1?"":"s")+" in your inbox."+(last?" "+last+" will expire on advance.":"")+wait:wait||"Your inbox is clear.";
   msg=dt()+(k>1?" (after "+k+" quarters)":"")+": "+[...headlines,inbox].join(" ");
+  try{QREP=typeof qrBuild==="function"?qrBuild(QS0,k,desk,headlines,msg):null}catch(e){QREP=null}
  }
  render();
+ if(QREP&&QREP.g===G)setTimeout(()=>{const b=document.getElementById("qr-ok");if(b)b.focus({preventScroll:true})},60);
 }
 function stress(){const live=G,r0=R,dr0=DR;let lo=99,hi=0,rc=0,pp,n,h;
  try{G=JSON.parse(JSON.stringify(live));IX=null;relinkMe();pp=[G.n.pp];

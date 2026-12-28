@@ -1,7 +1,7 @@
 // Republic — Milestone 12: main menu, character creation, load screen, settings, keyboard shortcuts, scroll/focus-safe rendering.
 // Classic script; shares the global scope. Everything here is offline and procedural.
 // ---- settings (kept in localStorage "rpsSet"; applied to <body> and CSS variables)
-const STD={sc:100,ts:100,rm:0,nt:"urgent",toast:1,fx:1,au:1,pf:1,ex2:0,lg:0,nat:0,elx:0,ofx:0};
+const STD={sc:100,ts:100,rm:0,nt:"urgent",toast:1,qr:"full",fx:1,au:1,pf:1,ex2:0,lg:0,nat:0,elx:0,ofx:0};
 let ST=(()=>{try{return Object.assign({},STD,JSON.parse(localStorage.getItem("rpsSet")||"{}"))}catch(e){return{...STD}}})();
 function stApply(){const d=typeof document!="undefined"?document:null;if(!d||!d.documentElement||!d.documentElement.style||!d.body)return;
  const r=d.documentElement;r.style.setProperty("--ts",ST.ts/100);const w=typeof window!="undefined"&&window.innerWidth||1920,auto=ST.au?Math.max(1,Math.min(1.4,w/1920)):1;const z=+(ST.sc/100*auto).toFixed(3);d.body.style.zoom=z;r.style.setProperty("--z",z);d.body.classList.toggle("rm",!!ST.rm||!ST.fx)}
@@ -313,6 +313,7 @@ function setH(){return`<div class="mn"><button class="s back" onclick="mnClose()
  ${setRow("Executive desk (preview)","Draw the Executive tab with the new desk design. The current screen stays the default; switch this off to return to it immediately.",swc(ST.ex2,"stSet('ex2',"+(ST.ex2?0:1)+")"))}
  ${setRow("Opening screen designs (preview)","Show the A, B and C opening-screen switches and the Designs page at the top of the title and character screens. Off by default; the game does not need them.",swc(ST.dsg,"stSet('dsg',"+(ST.dsg?0:1)+")")+(ST.dsg?`<button class="s" style="margin-left:10px" onclick="Preview.open()">Open Designs</button>`:""))}
  <h3 class="settings-group">Gameplay and notifications</h3>${setRow("Pop-up notices","Show short notices in the corner after actions.",swc(ST.toast,"stSet('toast',"+(ST.toast?0:1)+")"))}
+ ${setRow("Report after advancing","A full report with what changed and what mattered, or just a short notice in the corner.",`<select aria-label="Report after advancing" onchange="stSet('qr',this.value)"><option value="full"${ST.qr!="brief"?" selected":""}>Full report</option><option value="brief"${ST.qr=="brief"?" selected":""}>Short notice</option></select>`)}
  ${setRow("Stop advancing time for","Multi-quarter advances always stop for votes, hearings and elections. Choose how much else interrupts you.",`<select aria-label="Interruptions" onchange="stSet('nt',this.value)"><option value="urgent"${ST.nt=="urgent"?" selected":""}>Only urgent matters</option><option value="all"${ST.nt=="all"?" selected":""}>Any new inbox item</option></select>`)}
  ${setRow("Audio","Republic has no sound yet, so there is nothing to adjust.",`<small>Not available</small>`)}
  <h3 style="margin:24px 0 4px">Keyboard shortcuts</h3>${SHORT.map(s=>`<div class="setr" style="padding:8px 0"><div><small style="color:var(--tx)">${s[1]}</small></div><div class="ctl" style="min-width:0">${s[0].split(" ").map(k=>/^(or|–)$/.test(k)?k:`<span class="kbd">${k}</span>`).join(" ")}</div></div>`).join("")}</div></div>`}

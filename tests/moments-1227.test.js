@@ -26,8 +26,8 @@ test("election night shows the player's own face and the named opponent's, and t
   run(`globalThis.__NIGHT_VARIANT__="A"`); // the variant the shipped game starts on (install.js Preview.night)
   const live = run("nightH()");
   assert.ok(live.length > 1000, "election night drew");
-  assert.ok(live.includes(run("portrait(G.me,46)")), "the player's own portrait is the face beside the player's name");
-  const opp = run("G.en.R"), oppFace = run(`(()=>{const m=cpNamed(G.en.R);return m?portrait(m,46):""})()`);
+  assert.ok(live.includes(run("portrait(G.me,176)")), "the player's own portrait is the face beside the player's name");
+  const opp = run("G.en.R"), oppFace = run(`(()=>{const m=cpNamed(G.en.R);return m?portrait(m,176):""})()`);
   assert.ok(oppFace && live.includes(oppFace), "the named opponent's own face is shown (" + opp + ")");
   assert.equal(run(`faceForProbe=(typeof cpNamed==="function"&&cpNamed("Nobody Atall"))||null`), null, "a name nobody holds gets no face");
   run("enSkip()");
