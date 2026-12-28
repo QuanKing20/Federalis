@@ -48,6 +48,8 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
    else{if(castRecent(m,q))put(m.id,"act");
     else if(G.off>=0&&pch()){const r=ch===mine?castNear(m,mine,home,myCm,big):FEDQ(ch)&&FEDQ(mine)&&m.st===home?0:null;if(r!=null){put(m.id,"fill");const o=CAST.rank.get(m.id);if(o==null||r<o)CAST.rank.set(m.id,r)}}}}}
  for(const m of Object.values(G.pool||{})){if(!m||m.P)continue;if(m.rv||m.bt>0||Math.abs(relPeek(m))>=40)put(m.id,"pin");else{if(castRecent(m,q))put(m.id,"act")}}
+ // somebody who has earned a name (living.js) is worth a face, for as long as there is a free painting that suits them
+ for(const ch of CHALL)for(const m of members(ch))if(!m.P&&m.nk&&!K.has(m.id)||m.nk&&K.get(m.id)==="fill")if(castPrints(m.id,CAST.KEEP+1))put(m.id,"act");
  return K}
 // Who the player is likely to deal with next, in fixed order: home delegation (0), own committees (1), own party caucus in a big chamber (2), everyone in a small chamber (3).
 function castNear(m,mine,home,myCm,big){if(FEDQ(mine)&&m.st===home)return 0;if(myCm.has(m.id))return 1;if(!big)return 3;return m.p===G.me.p?2:null}

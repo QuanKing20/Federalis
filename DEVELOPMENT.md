@@ -1,3 +1,11 @@
+## Dec 28 PEOPLE YOU REMEMBER (`claude/project-thread-53dljc`)
+
+- 2026-12-28: new `desktop-preview/src/living.js` and `living.css`. Cards, rows and files show one line about the player taken from that person's recorded memories (`lvLine`), what they want once the player has learned it (`lvWant`), and an earned nickname (`lvNames`: nine names, each counted from votes, laws, favors, promises or a return to office; at most one new name in a chamber per quarter and one sitting holder of each). A dossier says how they got the name and one small habit. Papers and colleagues use the names (`pdRule("nick")`, `lvGossip`).
+- Biographies (`lvBio`) are put together from 12 openings and lists of job details, reasons and habits, fixed by the person's id and name; before, `bioOf` used one of four sentences. A new job in `art.js` needs six lines in `LVB.job` or an entry in `LVJOB`; a test fails otherwise.
+- A promise at least 12 quarters old can come back in that person's words (`lvOld`), at most one in 6 quarters.
+- Six paintings DQuann retired are never given out in new careers (`CAST_RETIRED`, casting.js); people who have them keep them.
+- Optional saved fields only (`m.nk m.pb m.hb m.wnt m.oq G.lv`), no save-version change. Rules and simplifications: docs/research/npc-character.md, last section. Tests: tests/living-1228.test.js.
+
 ## 2026-12-28: the opening, redesigned (everything before the first quarter)
 
 - The title, New career, the six steps of character creation and Load career are redrawn (`desktop-preview/src/prologue.js`, `prologue.css`; reasons and sources in docs/research/opening.md). With a career, the title is that person in their own office; without one it says what the game is and offers four ready-made people (one click to the review, a second to begin). In creation the portrait stands full height beside a painted room, pointing at a face shows it large, and a bar above the buttons says what each choice changes in the game, from the tables `newGame()` reads. The old preview designs A and B are unchanged.
@@ -43,7 +51,6 @@
 - Simplification: a likelihood moves only the one story (for a bill, only the roll call in the chamber it is in), so elections, new laws or the economy are not foreseen. In eight test careers "likely" and better came true at least 7 times in 10 for casework (`tests/choices-outlook.test.js`); the other kinds have not been measured that way.
 - Another panel can use the same forecast and receipt: register `CXP.<prefix>`, draw `chxWrap(...)`, apply with `chxAct(...)` (comments in `choices.js`).
 - Tests: `tests/choices.test.js` (four careers: stated facts all happen, nothing happens unsaid, looking changes nothing), `tests/choices-launcher.test.js` (real launcher).
-
 
 ## Dec 28 PAINTINGS FOR EVERYONE THE PLAYER DEALS WITH, LATE IN A CAREER (`claude/project-thread-53dljc`)
 - 2026-12-28: women's paintings could run out after about 11 years because the reserve counted all paintings together. Men's and women's are now counted apart, and strangers on the front page stop using them earlier (docs/research/portrait-casting.md, rule 1). Tests: tests/casting.test.js, two more careers in tests/casting-careers.test.js.

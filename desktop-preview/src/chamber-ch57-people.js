@@ -84,6 +84,7 @@
     let t = typeof relLbl === "function" ? relLbl(m) : (r >= 15 ? "friendly" : r <= -15 ? "wary" : "neutral");
     if (m.mem && m.mem.length) t += ` · trust ${r > 0 ? "+" : ""}${r}`;
     if (m.rv) t += " · rival";
+    const l = lvLine(m, 1); if (l) t += " · " + l;
     return t;
   }
   function countsOf(list) {

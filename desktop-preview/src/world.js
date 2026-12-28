@@ -6,18 +6,21 @@ const chOf=m=>CHALL.find(c=>members(c).includes(m))||"";
 const ideoW=v=>v<-.55?"a committed liberal":v<-.2?"a liberal":v<.2?"a moderate":v<.55?"a conservative":"a hard-line conservative";
 // how someone deals is for the player to find out; once it is known (chKnown, character.js) the biography says it
 const BIOK={keeper:"known for keeping their word",dealer:"known for never giving a vote away",fighter:"quick to pick a fight",loyalist:"a dependable party vote",climber:"openly ambitious",crusader:"here for one cause above all",homebody:"happiest close to home"};
-function traits(m){return chKnown(m)?[BIOK[chType(m)]]:[]}
-function bioOf(m){const f=isF(m),first=m.nm.split(" ")[0],town=homeTown(m),v=Math.floor(hs(m.id,23)*4),tr=traits(m),sub=f?"She":"He",yr=2027+Math.floor(G.n.q/4)-(m.yrs||0);
- const an=/^[aeiou]/i.test(m.job)?"an":"a",o=[`${first} grew up in ${town} and spent years as ${an} ${m.job} before running for office.`,`${an[0].toUpperCase()+an.slice(1)} ${m.job} from ${town}, ${first} entered politics after a fight over a local ${CATS[m.cat]} decision.`,`${first} is ${an} ${m.job} from ${town} who was recruited to run by neighbors.`,`Before politics, ${first} worked as ${an} ${m.job} in ${town}.`][v];
- const gone=!!m.out,job2=String(m.job||"").replace(/^retired /,"");return`${gone||/^retired /.test(m.job||"")?o.split(m.job).join(job2).replace(/ worked as (an?) /," was $1 "):o} ${sub} first won office in ${yr} and ${gone?"was":"is"} ${ideoW(m.ideo)} in the ${FNAME(m.fac)}${tr.length?`, ${tr.join(" and ")}`:""}. ${CATS[m.cat]?`${sub==="She"?"Her":"His"} district ${gone?"cared":"cares"} most about ${CATS[m.cat]}.`:""}`}
-function careerOf(m){const out=[],ch=chOf(m),y0=2027+Math.floor(G.n.q/4)-(m.yrs||0);out.push([(y0-2027)*4,`First elected${m.st?" to represent "+m.st:""}`+(m.dist?`, district ${m.dist}`:"")]);
+function traits(m){return chKnown(m)?[heT(m,BIOK[chType(m)])]:[]}
+// The year of the first win. Years in office count only years served, so the first year is kept (m.fw) when somebody leaves; careers saved before that read the gap from the record.
+function firstYr(m){if(m.fw!=null)return m.fw;let y=2027+Math.floor((m.out?m.out.q+1:G.n.q)/4)-(m.yrs||0),out=null;for(const e of m.car||[]){if(/^(?:Lost the .+ seat to|Retired from the) /.test(e.t||""))out=e.q;else if(out!=null&&/^Comeback: won /.test(e.t||"")){y-=Math.floor((e.q+1)/4)-Math.floor((out+1)/4);out=null}}return y}
+function bioOf(m){const f=isF(m),first=m.nm.split(" ")[0],tr=traits(m),sub=f?"She":"He",yr=firstYr(m);
+ const o=lvBio(m);
+ const gone=!!m.out;return`${o} ${sub} first won office in ${yr} and ${gone?"was":"is"} ${ideoW(m.ideo)} ${FNAME(m.fac)==="Independent"?"and an independent":"in the "+FNAME(m.fac)}${tr.length?`, ${tr.join(" and ")}`:""}. ${CATS[m.cat]?`${sub==="She"?"Her":"His"} district ${gone?"cared":"cares"} most about ${CATS[m.cat]}.`:""}`}
+function careerOf(m){const out=[],ch=chOf(m),y0=firstYr(m);out.push([(y0-2027)*4,`First elected${m.st?" to represent "+m.st:""}`+(m.dist?`, district ${m.dist}`:"")]);
  if(ch){const ld=G.ld[ch];if(ld.lead==m.id)out.push([G.n.q-1,`${CHN[ch]} ${LEADN[ch]}`]);else if(ld.min==m.id)out.push([G.n.q-1,`${CHN[ch]} minority leader`]);for(const c of G.cm[ch||"SH"]||[]){if(c.chair==m.id)out.push([G.n.q-1,`Chairs the ${c.nm} committee`]);else if(c.rank==m.id)out.push([G.n.q-1,`Ranking member, ${c.nm}`]);else if(c.mem.includes(m.id)&&out.length<7)out.push([G.n.q-2,`Sits on ${c.nm}`])}}
  {const seen=new Set();(m.car||[]).forEach(e=>{const t=String(e.t||"");if(/^Chair .* held up “/.test(t)){if(seen.has(t))return;seen.add(t)}/* careers saved before 2026-12-28 hold the same line up to six times */out.push([e.q,e.t])})}for(const s of G.sto||[])if(s.mid==m.id&&s.lines&&s.lines[0])out.push([s.q||0,s.lines[0].t]);return out.sort((a,b)=>b[0]-a[0]).slice(0,9)}
 function chron(m,t){if(!m||m.P)return;m.car=m.car||[];m.car.push({q:G.n.q,t});if(m.car.length>8)m.car.shift()}
 // Voting record: rows [quarter, bill id, code, title] with code 1 Yea / 0 Nay / 2 Present / 3 Not Voting (older saves hold 0/1 only). Legislators keep their last 120 roll calls,
 // the player keeps 800 (rows carry the bill title because old bills leave the archive); every person also keeps lifetime totals m.vs=[Yeas,Nays,Present,Not Voting].
 function recVote(M,b,yes){const pm={};for(const m of M){if(!pm[m.p])pm[m.p]=[0,0];if(m.v===1)pm[m.p][0]++;else if(m.v===0)pm[m.p][1]++}
- for(const m of M){const c=m.v===0||m.v===1||m.v===2||m.v===3?m.v:yes.has(m.id)?1:0,r=m.vr=m.vr||[],vs=m.vs=m.vs||[0,0,0,0];vs[c===1?0:c===0?1:c]++;
+ const sd=p=>pm[p]&&pm[p][0]!==pm[p][1]?pm[p][0]>pm[p][1]:null,pl=sd("D")!=null&&sd("R")!=null&&sd("D")!==sd("R")?{D:sd("D"),R:sd("R")}:null; // a party-line vote: most Democrats on one side, most Republicans on the other
+ for(const m of M){const c=m.v===0||m.v===1||m.v===2||m.v===3?m.v:yes.has(m.id)?1:0,r=m.vr=m.vr||[],vs=m.vs=m.vs||[0,0,0,0];vs[c===1?0:c===0?1:c]++;if(pl&&!m.P&&c<2&&(m.p==="D"||m.p==="R")){const z=m.pb=m.pb||[0,0];z[1]++;if((c===1)!==(pl[m.p]))z[0]++}
   if(m.P){const t=pm[m.p]||[0,0],maj=t[0]>t[1]?1:t[1]>t[0]?0:-1,u=c>1||maj<0?2:c===maj?1:0;m.vu=m.vu||[0,0];if(u<2)m.vu[u?0:1]++;r.push([G.n.q,b.id,c,String(b.t).slice(0,70),u])}else r.push([G.n.q,b.id,c]);
   const cap=m.P?800:120;if(r.length>cap)r.splice(0,r.length-cap)}}
 function billBy(id){return G.bills.find(b=>b.id==id)||G.done.find(b=>b.id==id)||(G.arch||[]).find(b=>b.id==id)}
