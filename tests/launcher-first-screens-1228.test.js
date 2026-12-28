@@ -370,6 +370,15 @@ for (const W of [1440, 1280]) test("launcher People page at " + W + ": one compa
     assert.doesNotMatch(await p.evaluate(() => document.querySelector(".r80-doss .pro-style").textContent), /record is below/, "the line says something true about the dealings");
   });
 });
+test("launcher dossier: a broken promise of yours shows next to theirs", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const id = await p.evaluate(() => { const m = members(pch()).filter(x => !x.P)[5]; remember(m, "betray", -14, "you broke your word: Schools Investment Act"); remember(m, "kept", 6, "you kept your word: Roads Bill"); remember(m, "kept", 6, "you kept your word: Water Bill"); return m.id; });
+    await p.evaluate(id => openPro(id), id); await p.waitForTimeout(600);
+    const txt = await p.evaluate(() => [...document.querySelectorAll('.drawer[aria-label="Profile"] .pro-kept')].map(e => e.textContent.replace(/\s+/g, " ")).join(" | "));
+    assert.match(txt, /Their promises to you: 0 kept · 0 broken/); assert.match(txt, /Your promises to them: 2 kept · 1 broken/);
+  });
+});
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
