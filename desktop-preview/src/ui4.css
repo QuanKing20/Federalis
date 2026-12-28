@@ -2266,7 +2266,7 @@ html[data-graphics-sprint="1"] body .shell main.view .dk-switch,html[data-graphi
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-counts{display:inline-flex;gap:14px;flex-wrap:wrap;background:#0a1119ec !important;border:1px solid #f0d28a33;border-radius:8px;padding:6px 12px}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-counts *{color:#f2ead7 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] :is(.ch70-col,.cir-floor-main,.cir-floor-side) > :is(.lgx-panel,section,.lgx-own,.lgx-biz,.lgx-sign){background:linear-gradient(#0b121bee,#0b121bd6) !important;border:1px solid #f0d28a30 !important;border-radius:10px !important;padding:14px 16px !important;box-shadow:0 10px 26px #0006}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-card .stamp{background:#10161c !important;padding:2px 8px;border-radius:3px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-card .stamp{background:#10161c !important;color:#ffe2a0 !important;border-color:#ffe2a0 !important;padding:2px 8px;border-radius:3px}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] tr.cpr-held small{color:#c9d3df !important}
 
 /* Elections: campaign headquarters hero */
@@ -2280,7 +2280,6 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen] .el-hero .elh-figs{grid-column:2/4;grid-row:2;display:flex;gap:34px;border-top:1px solid #f0d28a44;padding-top:10px}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen] .el-hero .elh-fig b{display:block;font:600 2.3rem/1 Georgia,serif;color:#fff3d6}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen] .el-hero .elh-fig small{font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#d7dfe8}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen][data-screen]{background-image:linear-gradient(180deg,#080d1400 0,#080d1426 38%,#080d14a8 92%),linear-gradient(90deg,#080d1470 0,#080d1420 50%,#080d1400 100%),var(--office-bg,none) !important}
 
 /* Stories agenda: each file carries its person's face; the lead file is large */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"][data-screen][data-screen] .ch67-card.has-face{display:grid;grid-template-columns:92px minmax(0,1fr);column-gap:18px;align-items:start}
@@ -2291,3 +2290,21 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"][data-screen][data-screen] .ch67-lane:first-of-type .ch67-card.has-face:first-of-type > .ch67-face{width:150px;aspect-ratio:150/188}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"][data-screen][data-screen] .ch67-lane:first-of-type .ch67-card:first-of-type h3{font-size:2.5rem !important;line-height:1.08}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) :is(.pb,.bdg){color:#fff !important;border-color:#6b4f12 !important}
+/* Laws register: the Level column showed "Federa" and overlapped the status chip; give it room for "Federal" */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] main.view[data-screen="Laws"] .ch67-reg-head,
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] main.view[data-screen="Laws"] .ch67-row{grid-template-columns:minmax(0,2fr) 64px 62px minmax(118px,1.1fr) !important;gap:8px !important}
+/* Justice: five stages as a plain five-column grid (the flex row collapsed to 90px tiles with text spilling out of them) */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"][data-screen][data-screen] .cpj-row{display:grid !important;grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:10px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"][data-screen][data-screen] .cpj-arr{display:none !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"][data-screen][data-screen] .cpj-s b{font-size:2.6rem !important;overflow-wrap:break-word}
+/* Justice (ch59 variant): the report was split into two newspaper columns, which tore the stage tiles apart; and its emptied masthead left a dark block */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"][data-screen][data-screen] .economic-report{columns:1 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"][data-screen][data-screen] .economic-report > header.report-hero{height:auto !important;min-height:128px !important;overflow:visible !important;display:grid !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"][data-screen][data-screen] .economic-report > header.report-hero > :not(img){display:revert !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"][data-screen][data-screen] .economic-report > header.report-hero > img{display:none !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"][data-screen][data-screen] .economic-report > header.report-hero .report-hero-heading{display:block !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"][data-screen][data-screen] .economic-report > header.report-hero h2{position:static !important;width:auto !important;height:auto !important;overflow:visible !important;clip-path:none !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"][data-screen][data-screen] .economic-report > .ch59-dateline{display:none !important}
+/* Press archive search: labels and count were pale on the grey panel (contrast 1.0) */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="News"][data-screen][data-screen] .c105-search label,
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="News"][data-screen][data-screen] .c105-search .c105-count{color:#1f1a10 !important}
