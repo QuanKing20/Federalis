@@ -27,7 +27,7 @@ test("campaign season opens once, in the election year, with the poll, the stake
   assert.equal(J(g, `G.inbox.filter(i=>i.sub=="season").length`), 1, "never posted twice in the same year");
 });
 test("a trailing poll warns once with the quarters left, and nothing is posted when ahead", () => {
-  const g = game("TX", "R", 3); toElectionYear(g);
+  const g = game("TX", "R", 3); toElectionYear(g); g.run("seasonEst=()=>({you:55,opp:45,gap:10})");
   const w = (you, opp) => J(g, `(()=>{G.inbox=G.inbox.filter(i=>i.sub!="behind");const r=pwHere(pwRace());const p=r[r.length-1]||(G.pw.push({q:G.n.q,you:50,opp:40,und:10,moe:4,n:400,k:G.camp.k,rk:pwRace().rk}),G.pw[G.pw.length-1]);p.you=${you};p.opp=${opp};p.und=100-${you}-${opp};seasonTick();return G.inbox.filter(i=>i.sub=="behind").map(i=>i.t+"|"+i.body)})()`);
   const none = w(48, 40); assert.deepEqual(none, []);
   const bh = w(38, 44); assert.equal(bh.length, 1);
@@ -57,4 +57,35 @@ test("resolving the items clears the confirmation", () => {
   const g = game(); g.run(`G.inbox=[];post("vote",{key:"vv",t:"V",body:"b",dl:1,opts:[{id:"yea",l:"Vote Yea"}]})`);
   g.run("nq(1)"); assert.ok(g.run("advBar()").length > 0);
   g.run(`G.inbox.forEach(i=>i.st="done")`); assert.equal(g.run("advBar()"), "");
+});
+
+test("without a poll, a weak estimate still warns, and the same card is updated rather than repeated", () => {
+  const g = game("TX", "R", 3); toElectionYear(g);
+  g.run(`G.inbox=G.inbox.filter(i=>i.sub!="behind");G.pw=[];G.camp.bw=null;G.camp.bq=null;seasonEst=()=>({you:46,opp:54,gap:-8})`);
+  g.run("seasonTick()");
+  const a = J(g, `G.inbox.filter(i=>i.sub=="behind"&&i.st=="open").map(i=>[i.id,i.t,i.body])`);
+  assert.equal(a.length, 1); assert.match(a[0][1], /You trail/); assert.match(a[0][2], /early estimate/i);
+  g.run(`seasonEst=()=>({you:48,opp:52,gap:-4});G.n.q++;seasonTick()`);
+  const b = J(g, `G.inbox.filter(i=>i.sub=="behind"&&i.st=="open").map(i=>[i.id,i.t,i.body])`);
+  assert.equal(b.length, 1, "one card"); assert.equal(b[0][0], a[0][0], "the same card");
+  assert.match(b[0][2], /Since last quarter: your standing is up 4\.0 points/);
+  g.run(`G.inbox.find(i=>i.id==${a[0][0]}).st="done";G.n.q++;seasonTick()`);
+  assert.equal(J(g, `G.inbox.filter(i=>i.sub=="behind"&&i.st=="open").length`), 0, "a card you dealt with does not come straight back");
+});
+test("the season card does not claim to be urgent, and a close race warns too", () => {
+  const g = game("TX", "R", 3); toElectionYear(g);
+  const it = J(g, `G.inbox.find(i=>i.sub=="season")`);
+  assert.ok(it.due - J(g, "G.n.q") >= 2, "not tagged before advancing");
+  g.run(`G.inbox=G.inbox.filter(i=>i.sub!="behind");G.pw=[];G.camp.bw=null;G.camp.bq=null;seasonEst=()=>({you:51,opp:49,gap:2})`);
+  g.run("seasonTick()");
+  assert.match(J(g, `G.inbox.find(i=>i.sub=="behind").t`), /^Close race against/);
+});
+test("each request is described once, a year covers the whole year, and groups are told they read it as a snub", () => {
+  const g = game();
+  g.run(`G.inbox=[];post("ask",{key:"aa",mid:members(pch())[1].id,sub:"trade",t:"Asks",body:"b",dl:3,opts:[{id:"no",l:"Decline"}]});post("grp",{key:"gg",t:"Group asks",body:"b",dl:3,opts:[{id:"no",l:"Decline"}]})`);
+  assert.equal(J(g, "advBrief(1)"), null, "nothing falls due next quarter");
+  const y = J(g, "advBrief(4)"); assert.equal(y.n, 2);
+  assert.match(y.txt, /read it as a snub/); assert.match(y.txt, /over the next 4 quarters/);
+  g.run("nq(4)"); g.run("advGo()");
+  const later = J(g, "advBrief(4)"); assert.ok(!later || !later.ids.some(i => y.ids.includes(i)), "asked once, then quiet about those items");
 });

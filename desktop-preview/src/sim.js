@@ -174,23 +174,24 @@ function seatNet(x){return x==0?"Democrats gain no seats on net":`Democrats net 
 // ---- advancing with decisions open: say what the ordinary rule will do with them, and let the player choose.
 // Small items (letters, notices, group chatter that costs nothing) never trigger this; votes, requests and urgent decisions do.
 let ADV=null;
-function advBrief(){const v=[],a=[],g=[],o=[];
- for(const it of G.inbox){if(it.st!="open"||!officeInboxItem(it)||it.due>G.n.q+1)continue;
+// What advancing k quarters will settle on its own. Each item is described once: after the player advances anyway, the item is marked (it.bd) and the bar stays quiet about it.
+function advBrief(k=1){const v=[],a=[],g=[],o=[];
+ for(const it of G.inbox){if(it.st!="open"||it.bd||!officeInboxItem(it)||it.due>G.n.q+Math.max(1,k))continue;
   if(it.k=="vote"||it.k=="floor")v.push(it);else if(it.k=="ask")a.push(it);else if(it.k=="grp"||it.k=="ecn")g.push(it);
   else if(it.k=="camp"&&(it.sub=="season"||it.sub=="behind"))continue;else if((it.pri||0)>=4||it.k=="sign"||it.k=="hear"||it.k=="obj")o.push(it)}
- const n=v.length+a.length+g.length+o.length;if(!n)return null;const pl=(c,w)=>c+" "+w+(c==1?"":"s"),P=[];
+ const all=[...v,...a,...g,...o],n=all.length;if(!n)return null;const pl=(c,w)=>c+" "+w+(c==1?"":"s"),P=[];
  if(v.length)P.push(pl(v.length,"vote")+" will be cast as you would vote yourself");
  if(a.length)P.push(pl(a.length,"request")+" will lapse and "+(a.length==1?"the person who asked":"the people who asked")+" will remember");
- if(g.length)P.push(pl(g.length,"group request")+" will lapse");
+ if(g.length)P.push(pl(g.length,"group request")+" will lapse, and "+(g.length==1?"the group":"the groups")+" will read "+(g.length==1?"it":"them")+" as a snub");
  if(o.length)P.push(pl(o.length,"other decision")+" will be settled by the ordinary rule");
- return{sig:[...v,...a,...g,...o].map(i=>i.id).join(","),txt:P.join("; ")+".",n}}
-function advBar(){if(!ADV||!G||MN.on)return"";const br=advBrief();if(!br||br.sig!==ADV.sig||ADV.go)return"";
+ return{sig:all.map(i=>i.id).join(","),ids:all.map(i=>i.id),txt:P.join("; ")+(k>1?" over the next "+k+" quarters":"")+".",n}}
+function advBar(){if(!ADV||!G||MN.on)return"";const br=advBrief(ADV.k);if(!br||br.sig!==ADV.sig||ADV.go)return"";
  return`<span class="nx adv" data-t="${esc(br.txt)}" title="${esc(br.txt)}" role="status">${esc(br.txt)}</span><button onclick="advGo()" class="big">Advance anyway</button><button class="s" onclick="advReview()">Review first</button>`}
-function advGo(){if(!ADV)return;const k=ADV.k;ADV.go=1;nq(k);ADV=null}
+function advGo(){if(!ADV)return;const k=ADV.k,br=advBrief(k);if(br)for(const it of G.inbox)if(br.ids.includes(it.id))it.bd=1;ADV.go=1;nq(k);ADV=null}
 function advReview(){ADV=null;tab="Office";PRO=null;render()}
 function nq(k){
  if(typeof saveBrowserQueueFull==="function"&&saveBrowserQueueFull()){saveBrowserQueueNotice();return}
- if(!(ADV&&ADV.go)){const br=advBrief();if(br){ADV={sig:br.sig,k};render();return}}
+ if(!(ADV&&ADV.go)){const br=advBrief(k);if(br){ADV={sig:br.sig,k};render();return}}
  // A year skip should not silently expire an urgent item that is already
  // on its final playable quarter. A deliberate one-quarter advance remains.
  const warning=k>1?nqStop(true):null;

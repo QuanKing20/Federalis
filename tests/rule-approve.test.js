@@ -1,4 +1,5 @@
 // CH153: "Approve as drafted" on a department's proposed rule was caught by the generic "go" handler:
+const { advClick } = require("./_adv");
 // the item closed with "You took it up." and the rule was never finalized.
 const test = require("node:test"), assert = require("node:assert/strict"), path = require("path");
 const { pathToFileURL } = require("node:url");
@@ -24,7 +25,7 @@ test("approving a proposed rule finalizes it", { skip: pw ? false : "playwright 
     for (let i = 0; i < 12 && id == null; i++) {
       id = await p.evaluate(() => { const it = G.inbox.find(x => x.st == "open" && x.sub == "rule" && Math.abs(x.rule[1]) > .15); return it ? it.id : null; });
       if (id != null) break;
-      await p.click("#bar button.big"); await p.waitForTimeout(300);
+      await advClick(p); await p.waitForTimeout(300);
       for (let k = 0; k < 3; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results)/ }); if (await c.first().isVisible().catch(() => 0)) { await c.first().click().catch(() => { }); await p.waitForTimeout(100); } else break; }
     }
     assert.notEqual(id, null, "a proposed rule must reach the desk within 12 quarters");

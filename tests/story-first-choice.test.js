@@ -1,4 +1,5 @@
 // CH153: on a short desktop window the first choice of a story waiting on the player was below the fold (y=768 at 720 px). Skips without Playwright.
+const { advClick } = require("./_adv");
 const test = require("node:test"), assert = require("node:assert/strict"), path = require("path");
 const { pathToFileURL } = require("node:url");
 let pw = null; try { pw = require("playwright"); } catch (e) { }
@@ -22,7 +23,7 @@ test("the first choice of a waiting story is on screen at 1280x720", { skip: pw 
     let n = 0;
     for (let i = 0; i < 16 && !n; i++) {
       n = await p.evaluate(() => sxOpen().filter(s => s.sc == G.home && sxStatus(s).k === "decide").length);
-      if (!n) { await p.click("#bar button.big"); await p.waitForTimeout(250); }
+      if (!n) { await advClick(p); await p.waitForTimeout(250); }
     }
     assert.ok(n > 0, "this seed must reach a story that waits on the player");
     await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(400);

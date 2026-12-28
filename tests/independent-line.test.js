@@ -1,4 +1,5 @@
 // CH153: a defeated primary candidate who petitions onto the ballot as an independent used to overwrite
+const { advClick } = require("./_adv");
 // another independent already on the ballot without a word. The offer now names the person who holds the
 // line, and accepting records that they stepped aside.
 const test = require("node:test"), assert = require("node:assert/strict"), path = require("path");
@@ -20,7 +21,7 @@ test("petitioning as an independent names and records the candidate who steps as
     await p.locator('[data-g="start"][data-v="office"]').click(); await p.locator("#ng-st").selectOption("TX"); await p.locator("#wnext").click();
     await p.locator("#ng-sd").fill("80"); await p.locator("#wnext").click();
     await p.locator("#main-content").waitFor({ state: "visible" });
-    const step = async () => { await p.click("#bar button.big"); await p.waitForTimeout(250); for (let k = 0; k < 3; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results|Next report)/ }); if (await c.first().isVisible().catch(() => 0)) { await c.first().click().catch(() => { }); await p.waitForTimeout(80); } else break; } };
+    const step = async () => { await advClick(p); await p.waitForTimeout(250); for (let k = 0; k < 3; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results|Next report)/ }); if (await c.first().isVisible().catch(() => 0)) { await c.first().click().catch(() => { }); await p.waitForTimeout(80); } else break; } };
     for (let i = 0; i < 3; i++) await step();
     const r = await p.evaluate(() => {
       const r0 = render; render = () => { };

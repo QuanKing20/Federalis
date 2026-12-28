@@ -1,4 +1,5 @@
 // CH153: a signed order stayed on the desk with a Sign button, and signing again stacked another copy of the same order and law.
+const { advClick } = require("./_adv");
 const test = require("node:test"), assert = require("node:assert/strict"), path = require("path");
 const { pathToFileURL } = require("node:url");
 let pw = null; try { pw = require("playwright"); } catch (e) { }
@@ -19,7 +20,7 @@ test("a signed order is not signable again until revoked", { skip: pw ? false : 
     await p.locator("#ng-sd").fill("80"); await p.locator("#wnext").click();
     await p.locator("#main-content").waitFor({ state: "visible" });
     await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me); G.cap = 9; render(); });
-    await p.click("#bar button.big"); await p.waitForTimeout(500);
+    await advClick(p); await p.waitForTimeout(500);
     await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(300);
     const count = () => p.evaluate(() => ({ ords: G.ex.ord.filter(o => o.st == "active").length, laws: (G.S[G.home].laws || []).length, sign: [...document.querySelectorAll(".main button")].filter(b => /^Sign/.test(b.textContent.trim())).length }));
     const before = await count();

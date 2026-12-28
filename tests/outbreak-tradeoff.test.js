@@ -1,4 +1,5 @@
 // CH153: in an outbreak the mandates option had the lowest economic cost as well as the lowest spread, because the job-cost multiplier was inverted; the text says a mandate "costs jobs".
+const { advClick } = require("./_adv");
 const test = require("node:test"), assert = require("node:assert/strict"), path = require("path");
 const { pathToFileURL } = require("node:url");
 let pw = null; try { pw = require("playwright"); } catch (e) { }
@@ -18,7 +19,7 @@ async function game(browser, st, party, seed) {
   await p.locator("#ng-sd").fill(String(seed)); await p.locator("#wnext").click();
   await p.locator("#main-content").waitFor({ state: "visible" });
   await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me); render(); });
-  await p.click("#bar button.big"); await p.waitForTimeout(400);
+  await advClick(p); await p.waitForTimeout(400);
   for (let k = 0; k < 3; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results)/ }); if (await c.first().isVisible().catch(() => 0)) { await c.first().click().catch(() => { }); await p.waitForTimeout(100); } else break; }
   return p;
 }
@@ -34,7 +35,7 @@ test("mandates are not free: their economic shock is close to the funded respons
     for (const oid of ["man", "fund", "min"]) {
       await p.evaluate(t => { loadText(t); G.cap = 6; }, txt);
       await p.evaluate(oid => { const it = G.inbox.find(x => x.sub === "out" && x.st === "open"), r0 = render; render = () => { }; try { inboxAct(it.id, oid); } finally { render = r0; } }, oid);
-      for (let i = 0; i < 2; i++) { await p.click("#bar button.big"); await p.waitForTimeout(300); for (let k = 0; k < 3; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results)/ }); if (await c.first().isVisible().catch(() => 0)) { await c.first().click().catch(() => { }); await p.waitForTimeout(100); } else break; } }
+      for (let i = 0; i < 2; i++) { await advClick(p); await p.waitForTimeout(300); for (let k = 0; k < 3; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results)/ }); if (await c.first().isVisible().catch(() => 0)) { await c.first().click().catch(() => { }); await p.waitForTimeout(100); } else break; } }
       after[oid] = await p.evaluate(() => G.S[G.home].sh);
     }
     assert.ok(after.man / after.fund > 0.8, "mandates must not cut the shock to well under the funded response: " + JSON.stringify(after));
