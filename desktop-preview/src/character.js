@@ -26,6 +26,12 @@ const CHHINT={keeper:"You will find that I say the same thing twice, on purpose.
 const chHint=m=>CHHINT[chType(m)];
 // how someone deals, as a sentence about them
 const CHSAY={keeper:n=>`${n} expects people to keep their word, and keeps their own.`,dealer:n=>`${n} never gives a vote away for free.`,fighter:n=>`${n} likes a straight fight and hates to see a bill watered down.`,loyalist:n=>`${n} goes where the party leader goes.`,climber:n=>`${n} likes to be on the winning side.`,crusader:n=>`${n} came here for one cause and measures everyone by it.`,homebody:n=>`${n} thinks first about what people at home will say.`};
+// Two sentences about somebody who is otherwise only a job title: how they deal, once the player has learned it, and one fact the two share. (pure)
+const chDealSay=m=>chKnown(m)?CHSAY[chType(m)](m.nm.split(" ")[0]):"";
+function chShared(m,apart){const me=G.me;if(!me||!m||m.P)return"";const a=posOf(m),b=posOf(me),n=m.nm.split(" ")[0],sa=salOf(m),sb=salOf(me),L=i=>POL[i][1].toLowerCase(),S=(i,p)=>stLab(i,p[i]).toLowerCase(),top=f=>{const L=a.map((v,i)=>[i,f(v,b[i],i)]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]||x[0]-y[0]).slice(0,3);return L[Math.floor(G.n.q/4)%(L.length||1)]}; // a different one of the three strongest each year
+ if(apart){const w=top((v,u,i)=>Math.abs(v-u)>=1?Math.abs(v-u)*sa[i]:0);return w?`You and ${n} are furthest apart on ${L(w[0])}. What ${n} wants there: ${S(w[0],a)}.`:""}
+ const w=top((v,u,i)=>v*u>0&&Math.abs(v)>=.5&&stanceOf(v)===stanceOf(u)?Math.min(Math.abs(v),Math.abs(u))*(sa[i]+sb[i]):0);if(w)return`You and ${n} agree on ${L(w[0])}: ${S(w[0],a)}.`;
+ return CATS[m.cat]?`${n} is best known here for work on ${CATS[m.cat]}.`:""}
 // The leader a member answers to in a chamber (null when nobody holds the post).
 function chLeader(m,ch){const ld=G.ld&&G.ld[ch];return ld?who(m.p==ld.maj?ld.lead:ld.min)||null:null}
 const chWhy=t=>String(t||"").trim().replace(/[.]+$/,"").replace(/^[A-Z](?=[a-z ])/,c=>c.toLowerCase());
@@ -77,7 +83,7 @@ const chCz=(m,t)=>typeof t=="string"?t.replace(/%c/g,CATS[m.cat]||"their lives")
 // each meeting opens with the next greeting, so two visits in a row never begin alike
 // "new" is for the first meeting only. Later ones start from the record when there is something new to say about it (chPast), and otherwise from one of five lines
 const chPool=m=>m.rel>=15?"warm":m.rel<=-15?"cold":!m.mt&&!chDeals(m)?"new":m.rel>=3?"warm":"back";
-function chOpen(m,plain){const h=plain?null:cnOpen(m)||chPast(m);if(h)return h.t;const L=CHV_[chType(m)][chPool(m)];return chCz(m,L[(L.indexOf(chPick(L,m,0))+(m.mt||0))%L.length])}
+function chOpen(m,plain){const h=plain?null:cnOpen(m)||chPast(m);if(h)return h.t;if(chPool(m)=="new")return vxNew(m).t;const L=CHV_[chType(m)][chPool(m)];return chCz(m,L[(L.indexOf(chPick(L,m,0))+(m.mt||0))%L.length])}
 // What has changed since the last meeting, read from what is already stored: %b your newest law, %n how many of your bills they voted for, %y how long it has been
 const CHPAST={
  keeper:{law:"I see that %b is law now. That took patience.",votes:"I have voted for %n of your bills. I looked it up before you came.",gap:"It has been %y since we last sat down. I noticed."},

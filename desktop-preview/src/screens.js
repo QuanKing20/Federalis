@@ -195,7 +195,7 @@ function itemH(it){let chx=false;const m=it.mid?who(it.mid):null,left=it.due-G.n
  ${outside&&opts.length<it.opts.length?'<p class="m">Casework and legislative pledges require elected office.</p>':""}
  ${ad!=null?`<p class="m">Campaign funds ${hqMoney(G.cash)} · Ad cost ${hqMoney(ad)}${G.cash<ad?" · Insufficient funds":""}${it.sub==="atk"&&G.cap<1?" · No town hall slots":""}</p>`:""}
  ${(()=>{const pk=closed?[]:opts.filter(o=>o.pick&&who(o.pick.mid));const h=pickPeopleH(pk.map(o=>{const c=pickCost(optL(it,o)),pm=who(o.pick.mid);return{m:pm,role:o.pick.role,want:o.pick.want,wantL:o.pick.wantL,btn:pickBtn(c.t,pm),cost:c.c,fx:!CXISNAV(o.id)&&typeof chxSlot=="function"?chxSlot("i:"+it.id+":"+o.id,optL(it,o)):"",go:`inboxAct(${it.id},'${o.id}')`}}),{label:it.t});if(h){opts=opts.filter(o=>!pk.includes(o));havePk=1}return h})()}
- ${(()=>{const real=opts.filter(o=>!CXISNAV(o.id));chx=!closed&&!same&&typeof chxWrap=="function"&&real.length>1;return""})()}<div class="${chx?"chx-g":""}">${opts.map((o,i)=>{
+ ${!closed&&it.k=="vote"&&typeof chxNextH=="function"?chxNextH(it):""}${(()=>{const real=opts.filter(o=>!CXISNAV(o.id));chx=!closed&&!same&&typeof chxWrap=="function"&&real.length>1;return""})()}<div class="${chx?"chx-g":""}">${opts.map((o,i)=>{
   const blocked=(full&&o.id==="yes")||(ad!=null&&((o.id==="ad"&&G.cash<ad)||(o.id==="town"&&G.cap<1)));
   const lab=optL(it,o),b=`<button class="${i||havePk||same?"s":""}${havePk?" pp-out":""}" ${blocked?"disabled":""} onclick="inboxAct(${it.id},'${o.id}'${Number.isSafeInteger(o.actor)?','+o.actor:''})">${esc(lab)}</button>`;
   return chx&&!blocked&&!CXISNAV(o.id)?chxWrap(b,"i:"+it.id+":"+o.id,lab):b;
@@ -514,15 +514,22 @@ function officePeopleH(){
  const role=m=>m.id===ld.lead?LEADN[ch]:m.id===ld.min?"Minority leader":(G.cm[ch]&&G.cm[ch].find(c=>c.chair===m.id)?"Committee chair":"");
  const byRel=M.slice().sort((a,b)=>((b.rel||0)-(a.rel||0)));
  const rows=[];
- const add=(m,why)=>{if(m&&!rows.some(r=>r.m.id===m.id))rows.push({m,why})};
+ const add=(m,why,ro)=>{if(m&&!m.P&&!rows.some(r=>r.m.id===m.id))rows.push({m,why,ro})};
  const exec=!pch();
  add(M.find(m=>m.id===ld.lead),exec?"sets the legislature's agenda; your requests live or die there":"schedules the floor; your bills wait on their calendar");
+ // the member carrying the player's own bill in the other chamber
+ const cb=G.bills.filter(b=>b.sp.id===0&&!b.req&&b.carry&&b.org&&b.ch!==b.org&&["committee","calendar"].includes(b.st)).slice(-1)[0];
+ if(cb)add(who(cb.carry),`carrying your ${cb.t} in the ${CHN[cb.ch]}`,["SS","USS"].includes(cb.ch)?"Senator":"Representative");
  add(byRel[0],exec?"your best working relationship in the legislature":"your strongest ally in the chamber");
  const rv=M.filter(m=>m.rv).sort((a,b)=>(a.rel||0)-(b.rel||0))[0];
  add(rv||byRel[byRel.length-1],rv?"is working against you":"the colleague who trusts you least");
- const mem=m=>{const e=(m.mem||[]).slice().reverse().find(x=>x&&x.t);return e?e.t:""};
+ const mem=m=>{const e=vxWeigh(m);return e?e.t:""},last=rows.length-1;
+ // a vote or a courtesy says little about somebody: then the card adds what the two agree on, or, for the coolest one, what keeps them apart
+ const fact=m=>m!==rows[last].m&&mem(m)&&!vxDull(mem(m))?"":chShared(m,rows[last].m===m);
+ // what the coolest one holds against the player's bill in this chamber, in their own words
+ const cool=rows[last].m,my=exec||last<1?null:dlMine()[0],no=my&&V(cool,dlBv(my))<0?objOf(cool,my,my.ver[my.ch]||my.p).txt:"";
  return`<section class="c office-people" aria-label="Relationships that matter"><header class="office-sec-head"><div><small class="command-kicker">Relationships</small><h3>The people who matter</h3></div><button class="s" onclick="tab='People';render()">Everyone</button></header>
-  ${rows.map(({m,why})=>`<div class="office-person">${portrait(m,64,"office-person-face")}<div class="office-person-body"><b><button class="lnk" onclick="openPro(${m.id})" aria-label="Open dossier for ${esc(role(m)||"Member")} · ${esc(m.nm)}">${esc(role(m)||"Member")} · ${esc(m.nm)}</button></b> <span class="office-person-party">${PB(m.p)}</span><p>${esc(why)}. Their view of you: ${esc(relLbl(m))}${mem(m)?` — ${esc(mem(m))}`:""}</p></div></div>`).join("")}
+  ${rows.map(({m,why,ro})=>`<div class="office-person">${portrait(m,64,"office-person-face")}<div class="office-person-body"><b><button class="lnk" onclick="openPro(${m.id})" aria-label="Open dossier for ${esc(ro||role(m)||"Member")} · ${esc(m.nm)}">${esc(ro||role(m)||"Member")} · ${esc(m.nm)}</button></b> <span class="office-person-party">${PB(m.p)}</span><p>${esc(vxCap(why))}. ${esc(chDealSay(m))} Their view of you: ${esc(relLbl(m))}${mem(m)?`; ${esc(mem(m).replace(/[.]+$/,""))}`:""}.${m===cool&&no?` On your ${esc(my.t)}: “${esc(no)}”`:fact(m)?` ${esc(fact(m))}`:""}</p></div></div>`).join("")}
   ${howH(`Trust is built in the Chamber and remembered. A leader who will not schedule a bill cannot be argued with from the Office.`)}</section>`}
 // Constituent casework is real state: every letter is a named resident with a mood.
 // This panel counts what the office has actually done, never an invented approval bonus.
@@ -688,7 +695,7 @@ function proStyleH(m){if(m.P)return"";
  return`<section class="pro-style" data-slot="personality" aria-label="How this person deals with people"><small class="command-kicker">How they deal with people</small><p>${met?(()=>{const L=(m.mem||[]).filter(e=>e&&e.t),up=L.filter(e=>wt(e)>0).length,dn=L.filter(e=>wt(e)<0).length,f=esc(m.nm.split(" ")[0]);return`You and ${f} have ${L.length} ${L.length==1?"dealing":"dealings"} on record: ${up} raised their opinion of you, ${dn} lowered it.`})():`You have not dealt with ${esc(m.nm.split(" ")[0])} yet. How they deal with people shows in how they answer you.`}</p></section>`}
 // The line under a letter: who the sender is, if the letter does not say, and how they stand with the player, as a sentence. A first meeting has no standing to report. Escaped HTML.
 function relLine(m,role){if(!m)return"";const s=relSent(m),t=[role?role[0].toUpperCase()+role.slice(1):"",m.rv?`${m.nm} ${s==="has not dealt with you"?"is":s+" and is"} your rival.`:s==="has not dealt with you"?"":`${m.nm} ${s}.`].filter(Boolean).join(" · ");return t?`<small class="m">${esc(t)}</small>`:""}
-function relSent(m){const l=relLbl(m);return l=="close ally"?"is a close ally":l=="friendly"?"is friendly toward you":l=="cordial"?"is cordial with you":l=="cool toward you"?"is cool toward you":l=="wary of you"?"is wary of you":l=="hostile to you"?"is hostile to you":l=="feels betrayed by you"?"feels betrayed by you":relMet(m)||"has not dealt with you"}
+function relSent(m){const l=relLbl(m);return l=="close ally"?"is a close ally":l=="friendly"?"is friendly toward you":l=="cordial"?"is cordial with you":l=="cool toward you"?"is cool toward you":l=="wary of you"?"is wary of you":l=="hostile to you"?"is hostile to you":l=="feels betrayed by you"?"feels betrayed by you":/^uneasy/.test(l)?"is "+l:relMet(m)||"has not dealt with you"}
 function proHistSvg(mem){const pts=[];let c=0;for(const e of [...mem].reverse()){if(!e.t)continue;c+=wt(e);pts.push(c)}if(pts.length<2)return"";const W=520,H=70,hi=Math.max(1,...pts,0),lo=Math.min(-1,...pts,0),X=i=>8+i*(W-16)/(pts.length-1),Y=v=>8+(hi-v)/(hi-lo)*(H-16),Z=Y(0);
  return`<svg class="pro-hist" viewBox="0 0 ${W} ${H}" role="img" aria-label="How their opinion of you has moved with each remembered event"><line x1="8" x2="${W-8}" y1="${Z.toFixed(1)}" y2="${Z.toFixed(1)}" stroke="#ffffff33" stroke-dasharray="3 4"/><polyline fill="none" stroke="#e3c070" stroke-width="2.5" points="${pts.map((v,i)=>X(i).toFixed(1)+","+Y(v).toFixed(1)).join(" ")}"/>${pts.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.2" fill="${v>=0?"#7fe3a0":"#ff9a8c"}"/>`).join("")}</svg>`}
 function proStandH(m,mem){const r=cl(m.rel||0,-100,100),pct=(r+100)/2,tone=r>=15?"up":r<=-15?"down":"mid";
