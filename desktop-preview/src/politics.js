@@ -45,6 +45,9 @@ const BL=[["Minimum Wage Act",-.9,s=>s.mw<11*rPower(1.025,G.n.q/4)?1.3:-1.2,s=>[
  ["Trade Enforcement Act",.6,s=>s.inv<1?.9:.4,s=>[{t:"tariff",d:5}],"F"],
  ["Open Markets Act",-.3,()=>.3,s=>[{t:"tariff",d:-4}],"F"],
  ["Legal Immigration Act",-.5,s=>s.u<4.5?1.1:.35,s=>[{t:"immig",d:15}],"F"]];
+// Congress levies no general sales tax and no property tax, so it does not file bills to cut them, and a federal health bill is paid for with the federal income tax at about the same yield. A "sales" item in a federal bill is the federal excise tax (policy.js FBK) and is worded so.
+// Source: IRS, Understanding Taxes, "Federal/State/Local Taxes" ("most federal revenue comes from income taxes"; transaction and property taxes are listed as state and local sources), https://apps.irs.gov/app/understandingTaxes/teacher/whys_thm04_les01.jsp, read 2026-12-28.
+const STATE_TAX_TITLES=["Property Tax Relief Act","Sales Tax Relief Act"],fedParts=p=>p.map(x=>x.t==="tax"&&x.k==="prop"?{...x,k:"inc",d:.2}:x);
 const mkB=(t,p,sp,s,id)=>({id:id??G.bid++,t,p,sp:{id:sp.id,p:sp.p},i:bi(p),def:stat(s,p)/rev(s),dl:0});
 // a named politician files the bill their own beliefs favor (their strongest areas first), not just the one that matches their left-right number
 // ex: titles that may not be filed again yet (the same law is already in force or was enacted recently)
@@ -55,14 +58,14 @@ function genBill(s,i,sp,ex,hard,lv){let best,bs=-9,ba=-1;const mm=sp&&sp.id>0&&s
  for(let x=0;x<STANDING;x++){const c=BL[x];if(ex&&ex.has(c[0]))continue;const[v,a]=score(c);
   if(hard&&hard.has(c[0]))continue;if(c[4]&&lv&&c[4]!=lv)continue;
   // Preserve the standing score draw, but an ineligible rollback cannot win the agenda.
-  if(c[0]==="Wage Uniformity Act"&&!wageUniformityEligible(s))continue;
+  if(c[0]==="Wage Uniformity Act"&&!wageUniformityEligible(s))continue;if(lv==="F"&&STATE_TAX_TITLES.includes(c[0]))continue;
   if(v>bs){bs=v;best=c;ba=a}}
  // every standing title is already in force or moving through this chamber: the chamber turns to the wider reservoir, which
  // is filed on the same judgment (conditions first, beliefs second), so years of legislation no longer end in silence.
  // The recent-title exclusion still applies here: a title already in force is not a label that can be reused. If every
  // title is excluded, no bill is written and the caller skips the chamber this quarter.
- if(!best)for(let x=0;x<BL.length;x++){const c=BL[x];if(ex&&ex.has(c[0]))continue;if(hard&&hard.has(c[0]))continue;if(c[4]&&lv&&c[4]!=lv)continue;const[v,a]=score(c);if(c[0]==="Wage Uniformity Act"&&!wageUniformityEligible(s))continue;if(v>bs){bs=v;best=c;ba=a}}
- if(!best)return null;const b=mkB(best[0],lawfulTax(s,best[3](s)),sp,s);if(ba>=0)b.ag=ba;return b}
+ if(!best)for(let x=0;x<BL.length;x++){const c=BL[x];if(ex&&ex.has(c[0]))continue;if(hard&&hard.has(c[0]))continue;if(c[4]&&lv&&c[4]!=lv)continue;const[v,a]=score(c);if(c[0]==="Wage Uniformity Act"&&!wageUniformityEligible(s))continue;if(lv==="F"&&STATE_TAX_TITLES.includes(c[0]))continue;if(v>bs){bs=v;best=c;ba=a}}
+ if(!best)return null;const b=mkB(best[0],lawfulTax(s,lv==="F"?fedParts(best[3](s)):best[3](s)),sp,s);if(ba>=0)b.ag=ba;return b}
 // Every bill that reaches a hearing asks for a projection, and each call replays the same eight quarters for the
 // no-bill baseline. The baseline is kept for the state and quarter, validated against the full state text: if a law
 // was enacted, a ruling applied or a budget changed between two hearings the text differs and it is recomputed, so a
