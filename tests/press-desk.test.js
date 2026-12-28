@@ -96,3 +96,26 @@ nodeTest("the page shows the paper's own stories, what the rivals lead with, and
     assert.deepEqual(err, []);
   } finally { await B.close(); G1.server.close(); if (G1.server.closeAllConnections) G1.server.closeAllConnections(); }
 });
+
+// Every place in the source that prints a news report, turned into sample headlines (tests/lib/news-sites.js).
+const { sites, samples } = require("./lib/news-sites.js"), EX = require("./lib/news-examples.js"), SITES = sites(path.join(ROOT, "src")), HOW = "Add a pdRule for it in desktop-preview/src/pressdesk.js, or all three papers tell it in nearly the same words.";
+const examplesOf = s => EX[s.file + ":" + s.h] || EX[s.h] || (samples(s.h) || []).map(h => [h, (samples(s.b) || ["The report follows."])[0]]);
+const plain = (h, b) => JSON.parse(CAREERS[0](`(()=>{const x=${JSON.stringify({ q: "Q1 2041", h, b })};return JSON.stringify({t:(pdRead(x).R||{}).t||"",p:PDO.map(o=>pdWrite(x,o))})})()`));
+test("every headline the game can print has its own coverage in the three papers", () => {
+  assert.ok(SITES.length >= 230, "places that print news were found: " + SITES.length); const bad = []; let n = 0;
+  for (const s of SITES) {
+    const L = examplesOf(s), at = `${s.file}:${s.line}`; if (!L.length) { bad.push(`${at} prints a headline this test cannot read (${s.h.slice(0, 60)}). Add an example of it to tests/lib/news-examples.js.`); continue; }
+    for (const [h, b] of L) { n++; const r = plain(h, b); if (!r.t) bad.push(`${at} “${h}” has no rule. ${HOW}`); else if (new Set(r.p.map(x => x.h)).size < 3 && r.t !== "cham") bad.push(`${at} “${h}”: two papers print the same headline (rule ${r.t}).`);
+      for (const p of r.p) if (/undefined|\bNaN\b|\bnull\b|\$\{|\b(\w{3,}) \1\b|\byour?\b/i.test(p.h.replace(/Watch your wallet|your own money|Where your money goes/, ""))) bad.push(`${at} “${h}” comes out as “${p.h}”.`); }
+  }
+  assert.ok(n >= 290, "headlines tried: " + n); assert.deepEqual([...new Set(bad)], [], "\n" + [...new Set(bad)].join("\n") + "\n");
+});
+test("the check above notices a headline nobody wrote a rule for", () => {
+  const dir = require("fs").mkdtempSync(path.join(require("os").tmpdir(), "news-")); require("fs").writeFileSync(path.join(dir, "new.js"), 'function f(m){news(`${m.nm} opens a lemonade stand in ${sn(m.st)}`,"It sells lemonade.");news(zz,"x")}');
+  const S = sites(dir); assert.equal(S.length, 2); const [h] = examplesOf(S[0])[0]; assert.match(h, /^[A-Z]\w+ [A-Z]\w+ opens a lemonade stand in Ohio$/); assert.equal(plain(h, "It sells lemonade.").t, ""); assert.equal(examplesOf(S[1]).length, 0, "a bare variable asks for an example");
+});
+test("a story without a rule still prints properly in all three papers", () => {
+  const L = [["Maria Alvarez opens a lemonade stand in Ohio", "The stand opened on Monday morning in Columbus. Neighbors bought 40 cups by noon. It closes in October."], ["State fair breaks a record", "It drew 90,000 visitors."], ["You win a pie contest", "You baked an apple pie. Judges gave the pie 9 points out of 10 at the fair."], ["A quiet week", ""]];
+  for (const [h, b] of L) { const r = plain(h, b); assert.equal(r.t, "", h); assert.equal(new Set(r.p.map(x => x.h)).size, 3, h + ": " + r.p.map(x => x.h).join(" / "));
+    for (const p of r.p) { assert.equal(p.wire, true); assert.doesNotMatch(p.h + " " + p.b, /undefined|\byour?\b|\.\./i); assert.ok(p.h.length > 5 && !/[.:]$/.test(p.h), p.h); for (const f of (p.h + " " + p.b).match(/\d[\d,]*/g) || []) assert.ok((h + b).includes(f), f); } }
+});

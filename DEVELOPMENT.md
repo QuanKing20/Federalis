@@ -1,7 +1,7 @@
 ## Dec 28 THREE PAPERS, THREE FRONT PAGES (`claude/project-thread-uqv9t8`, on graphics a5c585c1)
 
 - New `desktop-preview/src/pressdesk.js`: news judgment for the three papers. `pdDay(q)` shares out a quarter's reports (different leads unless one landmark story leads everywhere; every report is in at least one paper); `pdWrite(x,paper)` gives each paper its own headline and text from the recorded report; `pdPicture` draws a roll call, seats, vote shares, a figure or a state map, else a painted scene, and a face only when the story is about that person (`pdFace`). It replaces the old `pressOf` and `framed` in world.js.
-- Everything is computed from `G.news` when drawn: no save change, no `rnd()`, old saves read normally. When you add a new `news()` headline, add a `pdRule` for it, or all three papers print the same words.
+- Everything is computed from `G.news` when drawn: no save change, no `rnd()`, old saves read normally. When you add a new `news()` headline, add a `pdRule` for it; `tests/press-desk.test.js` reads every `news()`/`sxCover()` call in the source and fails with the file, line and headline when a rule is missing (headlines held in a variable need an example in `tests/lib/news-examples.js`). Until then the story prints a plain version in each paper (`pdPlain`), marked Wire report. The first run of that check found about 90 rare headlines without coverage (impeachment, emergencies, disaster aid, endorsements); all are covered now.
 - The front page comes first and the archive search moves below it (on top under All stories). Rules and sources: `docs/research/newspapers.md`. Tests: `tests/press-desk.test.js`.
 - Known: the separate older build in root `src/` keeps the old press page.
 
