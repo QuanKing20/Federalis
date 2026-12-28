@@ -137,7 +137,7 @@ function chxMay(f){const up=f.w>0;switch(f.t){case"who":return`${esc(chxNm(f))} 
 
 // ---------- on the page ----------
 const chxLive=()=>typeof document!="undefined"&&!!document.body&&typeof document.body.appendChild=="function"&&typeof structuredClone=="function"&&typeof setTimeout=="function";
-function chxSlot(key,lab){if(CXDRY||!chxLive())return"";const c=CXC.get(key),o=c&&CXSIG===chxSig()?c.out:null;chxSoon();return`<div class="chx-f" data-chx="${esc(key)}" data-lab="${esc(lab||"")}"${o?' data-done="1"':""} aria-live="off">${o?chxFillH(key,o,lab):`<span class="chx-w">Reading who this touches…</span>`}</div>`}
+function chxSlot(key,lab){if(CXDRY||!chxLive())return"";const c=CXC.get(key),o=c&&CXSIG===chxSig()?c.out:null;chxSoon();return`<div class="chx-f" data-chx="${esc(key)}" data-lab="${esc(lab||"")}" aria-live="off"${o?' data-done="1"':""}>${o?chxFillH(key,o,lab):`<span class="chx-w">Reading who this touches…</span>`}</div>`}
 function chxFillH(key,o,lab){if(!/:~$/.test(key))return chxBodyH(o,lab);if(!o||o.none)return"";const S=chxOrder(chxCrowd(o.sure.filter(f=>f.t!="cap"&&f.t!="set"),2).F).slice(0,2),x=S.map(f=>chxSay(f,0,{brief:1})).filter(Boolean);
  return`<p><b>If you give no answer:</b> ${x.length?x.map(z=>z.h.replace(/^<b>(.*?)<\/b>/,"$1")).join(" "):"nobody holds it against you right away."}</p>`}
 function chxSoon(){if(CXT||!chxLive())return;CXT=setTimeout(chxWork,90)}
