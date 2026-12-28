@@ -105,7 +105,7 @@ test("a bill one vote short on the floor gets a decision naming the member withi
   const c = CARDS(g, "fbhold");
   assert.equal(c.length, 1);
   assert.deepEqual(c[0].opts, ["fbhy", "fbhn", "talk"]);
-  assert.match(c[0].body, /will vote Yea if the bill carries this change/);
+  assert.match(c[0].body, /will vote Yea if the provision to .* were /);
   const before = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);return JSON.stringify(b.ver[b.ch])})()`);
   g.run(`inboxAct(${c[0].id},"fbhy")`);
   const after = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);return {v:JSON.stringify(b.ver[b.ch]),am:b.am,last:b.hist.slice(-1)[0].t}})()`);
@@ -162,4 +162,80 @@ test("a bill that dies in the other chamber says who carried it and who chaired 
   assert.ok(r.body.includes(r.car), r.body);
   assert.match(r.body, /Chair /); assert.ok(r.body.includes(r.chair), r.body);
   assert.match(r.body, /It had passed the State House/);
+});
+
+function toExec(g, veto) {
+  return J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);b.fin=JSON.parse(JSON.stringify(b.p));b.st="exec";b.ch=chs(false)[1];const x=G.gov;G.cap=4;
+   ${veto ? 'x.p=b.sp.p=="D"?"R":"D";x.ideo=bv(b,b.fin).i+3;b.rc=chs(false).map(ch=>{const n=members(ch).length;return{q:dt(),ch,kind:"passage",y:Math.ceil(n*.52),n:Math.floor(n*.48),p:0,nv:0}});' : 'x.p=b.sp.p;x.ideo=bv(b,b.fin).i;'}
+   G.dl=G.dl.filter(d=>!(d.k=="sign"&&d.bill==b.id));fbTick();const c=G.inbox.find(i=>i.sub=="fbdesk"&&i.bill==b.id);return c&&{id:c.id,opts:c.opts.map(o=>o.id),t:c.t,body:c.body}})()`);
+}
+test("amendment wording reads as a sentence, not an editor label", () => {
+  const g = setup(3);
+  g.run("tick()");
+  const c = CARDS(g, "fbam")[0];
+  assert.doesNotMatch(c.body, /of its size|is cut to \d+%|“[^”]+” expires/, c.body);
+  assert.match(c.body, /would vote for it if the provision to .+ were /, c.body);
+});
+test("every bill that reaches the executive's desk gets a choice, with the odds in words", () => {
+  const g = setup(0);
+  const veto = toExec(g, true);
+  assert.ok(veto, "a card at the desk");
+  assert.deepEqual(veto.opts, ["dkcall", "dkword", "dkpub", "ok"]);
+  const lab = J(g, `G.inbox.find(i=>i.id==${veto.id}).opts.map(o=>o.l).join(" | ")`);
+  assert.match(lab, /(good chance|even odds|long shot|very unlikely)/);
+  const g2 = setup(0);
+  const sign = toExec(g2, false);
+  assert.deepEqual(sign.opts, ["dkcer", "ok"]);
+});
+test("a call to the executive costs a slot, is decided by a fixed roll, and can only turn a veto into a promise to sign", () => {
+  const out = [];
+  for (let i = 0; i < 2; i++) {
+    const g = setup(0); const v = toExec(g, true);
+    const cap0 = g.run("G.cap");
+    g.run(`inboxAct(${v.id},"dkcall")`);
+    out.push({ cap: cap0 - g.run("G.cap"), deal: g.run(`G.dl.some(d=>d.st=="open"&&d.k=="sign"&&d.by=="them")`) });
+  }
+  assert.equal(out[0].cap, 1);
+  assert.deepEqual(out[0], out[1], "same game, same answer");
+});
+test("a bill headed for a lopsided loss warns the player, and pulling it leaves no recorded loss", () => {
+  const g = setup(0);
+  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);const C=cmte(b.ch,b.cm);for(const id of C.mem){const m=who(id);if(m&&!m.P&&id!=C.chair)m.ideo=9}fbTick()})()`);
+  const c = CARDS(g, "fbdoom");
+  assert.equal(c.length, 1, "the warning appears");
+  assert.ok(c[0].opts.includes("fbpull") && c[0].opts.includes("fbfight"));
+  assert.match(c[0].body, /would vote to report it; \d+ are needed/);
+  const trk0 = g.run("G.trk||0"), pubs0 = g.run("(G.pub||[]).filter(p=>p.k=='fail').length");
+  g.run(`inboxAct(${c[0].id},"fbpull")`);
+  assert.equal(BILL(g).st, "dead");
+  assert.equal(g.run("(G.pub||[]).filter(p=>p.k=='fail').length"), pubs0, "no failure on the public record");
+  assert.equal(g.run("G.trk||0"), trk0);
+});
+test("letting it lose on the record is remembered by the carrier", () => {
+  const g = setup(0);
+  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);const C=cmte(b.ch,b.cm);for(const id of C.mem){const m=who(id);if(m&&!m.P&&id!=C.chair)m.ideo=9}fbTick()})()`);
+  const c = CARDS(g, "fbdoom")[0];
+  g.run(`inboxAct(${c.id},"fbfight")`);
+  g.run("tick()"); g.run("tick()");
+  const r = J(g, `(()=>{const b=G.bills.concat(G.done).find(x=>x.id==G.fbT);const m=who(b.carry);return {st:b.st,fight:b.fbfight,mem:(m.mem||[]).some(e=>/kept fighting/.test(e.why||e.t||JSON.stringify(e)))}})()`);
+  assert.equal(r.st, "dead");
+  assert.equal(r.mem, true, "the carrier remembers");
+});
+test("asking another member to carry a doomed bill costs a slot and changes the carrier", () => {
+  const g = setup(0);
+  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);const C=cmte(b.ch,b.cm);for(const id of C.mem){const m=who(id);if(m&&!m.P&&id!=C.chair)m.ideo=9}G.cap=3;fbTick()})()`);
+  const c = CARDS(g, "fbdoom")[0];
+  assert.ok(c.opts.includes("fbcarry"), "an alternative carrier exists: " + c.opts);
+  const before = g.run(`G.bills.find(x=>x.id==G.fbT).carry`);
+  g.run(`inboxAct(${c.id},"fbcarry")`);
+  assert.notEqual(g.run(`G.bills.find(x=>x.id==G.fbT).carry`), before);
+  assert.equal(g.run("G.cap"), 2);
+});
+test("a word from a trusted colleague and going public both resolve with a stated result", () => {
+  for (const op of ["dkword", "dkpub"]) {
+    const g = setup(0); const v = toExec(g, true);
+    g.run(`inboxAct(${v.id},"${op}")`);
+    const res = g.run(`G.inbox.find(i=>i.id==${v.id}).res`);
+    assert.ok(res && res.length > 20, op + ": " + res);
+  }
 });
