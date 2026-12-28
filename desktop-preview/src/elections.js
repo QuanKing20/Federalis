@@ -183,9 +183,11 @@ function elOppData(C, c, pst, pr) {
 // Head-to-head: both candidates, the gap in the polls and the time left, from numbers the game already computes. Read-only.
 function elVersusH(C, d) {
   if (!C || !d || C.ind || C.dead) return "";
-  const me = G.me, opp = d.opp;
-  if (!opp || opp === me || !Number.isFinite(d.sh)) return "";
-  const ph = typeof rkPhase === "function" ? rkPhase(C) : null, pr = C.ph === "prim" && C.ind !== me;
+  const me = G.me, pr = C.ph === "prim" && C.ind !== me;
+  // Before the primary the poll is against the likely nominee of the other party, never against a rival inside the player's own party (d.opp is that rival).
+  let opp = d.opp; if (pr && me.aff !== "I") { try { opp = cand(C, me.p === "D" ? "R" : "D") || null; } catch (e) { opp = null; } }
+  if (!opp || opp === me || !Number.isFinite(d.sh) || (!C.ind && opp.p === me.p)) return "";
+  const ph = typeof rkPhase === "function" ? rkPhase(C) : null;
   const mine = d.pres ? d.gp.ev : d.sh, theirs = d.pres ? d.gp.total - d.gp.ev : 100 - d.sh, tot = mine + theirs || 1, my = cl(mine / tot * 100, 0, 100);
   const gap = d.pres ? Math.abs(d.gp.ev - (d.gp.total - d.gp.ev)) : Math.abs(2 * d.sh - 100), unit = d.pres ? "EV" : "points";
   const ahead = d.pres ? d.gp.ev >= d.gp.majority : d.sh >= 50, even = gap < (d.pres ? 1 : 0.1);

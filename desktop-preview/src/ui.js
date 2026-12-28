@@ -126,7 +126,7 @@ function lawRecordBoundedNote(it){
  }
  if(unit==null||!Number.isFinite(amount))return "";
  const val=Math.abs(amount).toLocaleString("en-US",{maximumFractionDigits:2}),dir=amount>0?"up":amount<0?"down":"unchanged";
- const money=unit==="dollars per resident"?"$"+val+" per resident":unit==="dollars per hour"?"$"+val+" an hour":unit==="%"?val+"%":val+" "+unit;
+ const usd2=Math.abs(amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),money=unit==="dollars per resident"?"$"+usd2+" per resident":unit==="dollars per hour"?"$"+usd2+" an hour":unit==="%"?val+"%":val+" "+unit;
  return "Latest change: "+(amount===0?"none":dir+" "+money)+(absolute?", measured against the rate in force at the time.":", held to the most one provision can move this at once.");
 }
 function lawRecordCounts(L){const counts={};for(const it of L.items){const k=lawRecordInfo(L,it)[0];counts[k]=(counts[k]||0)+1}return counts}

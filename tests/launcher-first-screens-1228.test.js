@@ -437,6 +437,11 @@ test("launcher: governor years read correctly: no state sues itself, Laws shows 
     assert.deepEqual(L.lower, [], "provisions start with a capital"); assert.ok(L.h2.every(x => !/^\[Federal\]/.test(x)), "no [Federal] repeated in the title");
     assert.ok(L.notes.every(x => !/policy bounds|Last activation/.test(x)), "receipts in plain words: " + L.notes.join("|"));
     await p.evaluate(() => { tab = "Elections"; render(); }); await p.waitForTimeout(600);
+    const vs = await p.evaluate(() => { const C = G.camp, d = elPollData(C), h = d ? elVersusH(C, d) : "", other = cand(C, G.me.p === "D" ? "R" : "D"); return { ph: C && C.ph, has: !!h, otherName: other && other.nm, inHtml: !!other && h.includes(other.nm.replace(/&/g, "&amp;")), sameParty: [...h.matchAll(/vs-c vs-(?!me)/g)].length };
+    });
+    assert.equal(vs.ph, "prim", "the staged race is in its primary"); assert.ok(vs.has, "head to head is shown"); assert.ok(vs.inHtml, "before the primary the head-to-head names the other party's likely nominee: " + vs.otherName);
+    const wd = await p.evaluate(() => ({ fed: D({ t: "tax", k: "sal", d: .25 }, G.S[G.home], true), st: D({ t: "tax", k: "sal", d: .25 }, G.S[G.home], false), note: lawRecordBoundedNote({ p: { t: "sp" }, rt: { boundedDelta: 52.1 } }) }));
+    assert.match(wd.fed, /federal excise taxes/); assert.ok(!/sales/.test(wd.fed)); assert.match(wd.st, /sales tax/); assert.match(wd.note, /\$52\.10 per resident/);
     const el = await p.evaluate(() => { const a = s => { const e = document.querySelector(s); return e ? +(getComputedStyle(e).backgroundColor.match(/[\d.]+/g)[3] ?? 1) : null; }; const c = document.querySelector(".rk-cd > .c"); return { road: a(".cp-road"), box: c ? getComputedStyle(c).borderTopWidth : "none" }; });
     assert.ok(el.road >= .9, "the road-ahead table sits on a solid panel, not the photograph: " + el.road); assert.ok(el.box === "none" || el.box === "0px", "no frame inside a frame on the campaign box");
     await p.evaluate(() => { tab = "Draft"; render(); }); await p.waitForTimeout(500);

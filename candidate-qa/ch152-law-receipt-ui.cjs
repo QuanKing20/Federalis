@@ -7,7 +7,7 @@ const notes=[
  [{p:{t:"prison"},rt:{bedDelta:-1234}},"down 1,234 beds"],
  [{p:{t:"defense"},rt:{boundedRatio:1.125}},"up 12.5%"],
  [{p:{t:"mw"},rt:{boundedDelta:0}},"none"],
- [{p:{t:"sp"},rt:{boundedDelta:2.5}},"up $2.5 per resident"],
+ [{p:{t:"sp"},rt:{boundedDelta:2.5}},"up $2.50 per resident"],
  [{p:{t:"reg"},rt:{boundedDelta:1.5}},"up 1.5 regulation points"],
  [{p:{t:"tariff"},rt:{boundedDelta:-2.5}},"down 2.5 percentage points"],
  [{p:{t:"immig"},rt:{boundedDelta:10}},"up 10 percentage points"],
