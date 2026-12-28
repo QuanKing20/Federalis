@@ -23,7 +23,7 @@ const hoTie=x=>{if(!x||x.P)return 0;const h=gbHist(x);return h&&h.neg||hoOpp(x)?
 const hoOpp=x=>{const M=x.mem||[],e=M.find(e=>/^you backed .+ against them for governor$/.test(e.t)&&G.n.q-e.q<16);return !!e&&relPeek(x)<=-2&&!M.some(o=>o.q>=e.q&&/^you came to see them and admitted/.test(o.t))};
 // what the player's word is worth in a primary: the scale endorsers() uses in contest.js (a colleague .4, a leader of a chamber .8); a year of joint appearances is worth another .4
 const hoWord=()=>CHALL.some(c=>{const l=G.ld&&G.ld[c];return l&&(l.lead===0||l.min===0)&&members(c).some(m=>m.P)})?.8:.4;
-const hoWasPres=m=>!!m&&!m.P&&((m.pt||0)>0||(m.hi||0)>=3)&&!(G.prs&&G.prs.id===m.id);
+const hoWasPres=m=>!!m&&!m.P&&(presTerms(m)>0||(m.hi||0)>=3)&&!(G.prs&&G.prs.id===m.id);
 // ---- the run: a friend who wants to be governor asks before saying so in public
 function hoRunner(){if(!G.me||G.off<0||G.off==1||G.run=="gov"||G.me.aff=="I"||!pch())return null;const yr=Y0();if(G.n.q%4>1||!govUpC(G.home,yr))return null;const g=G.gov;if(!g||g.P||g.p===G.me.p&&g.aff!="I"&&willRun(g,"gov",yr,G.home))return null;
  return[...G.leg,...G.sen,...G.USH.filter(m=>m.st==G.home),...G.USS.filter(m=>m.st==G.home)].filter(m=>!m.P&&m.p===G.me.p&&m.aff!="I"&&(m.yrs||0)>=3&&(m.amb||0)>.45&&!m.sc&&!m.rv&&eligible(m,"gov")).map(m=>({m,h:gbHist(m)})).filter(x=>x.h&&!x.h.neg).map(x=>({m:x.m,s:hopeScore(x.m)+Math.min(1,x.h.s/20)})).sort((a,b)=>b.s-a.s||a.m.id-b.m.id).map(x=>x.m)[0]||null}
