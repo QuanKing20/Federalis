@@ -56,3 +56,24 @@ test("someone the player let down declines to endorse the next run and says why"
   assert.equal(r.id, g.run("window.__m")); assert.ok(r.e1 < r.e0, "the lost endorsement costs the campaign");
   assert.match(r.t, /will not back you/); assert.match(r.b, /“You told me to wait my turn\. (Do not ask me to stand with you now|I have not forgotten it|You will have to win without me)\.”/);
 });
+test("after the ending: an ally comes back for a favor, and a rival is followed through the race", () => {
+  const g = setup(11, .3);
+  const f = J(g, `(()=>{const id=window.__m;G.me.rs=G.me.rs||{};G.me.rs[id]={out:"ally",q:G.n.q-6,yr:2028};rsTick();const it=G.inbox.find(i=>i.sub=="rsfav");return it&&{id:it.id,t:it.t,opts:it.opts.map(o=>o.id)}})()`);
+  assert.match(f.t, /asks for a favor/); assert.deepEqual(f.opts, ["yes", "no"]);
+  const before = J(g, "[G.cap,relOf(who(window.__m))]");
+  g.run(`G.cap=2;inboxAct(${f.id},"yes")`);
+  const after = J(g, "[G.cap,relOf(who(window.__m)),G.inbox.find(i=>i.sub=='rsfav').st]");
+  assert.equal(after[0], 1); assert.ok(after[1] > before[1]); assert.equal(after[2], "done");
+  assert.equal(J(g, `(()=>{rsTick();return G.inbox.filter(i=>i.sub=="rsfav").length})()`), 1, "asked once");
+  const h = setup(1, .9);
+  const r = J(h, `(()=>{const id=window.__m;G.me.rs=G.me.rs||{};G.me.rs[id]={out:"rival",q:G.n.q,yr:2026};rsTick();const it=G.inbox.find(i=>/^rsr/.test(i.key));return it&&it.t})()`);
+  assert.match(r, /took the seat/);
+});
+test("the mentor invitation does not pick retired people", () => {
+  const fs = require("fs"), path = require("path"), a = fs.readFileSync(path.join(__dirname, "..", "desktop-preview", "src", "alliance.js"), "utf8");
+  assert.match(a, /!\/\^retired\/\.test\(m\.job\|\|""\)/);
+  const g = setup(11, .3);
+  g.run(`who(window.__m).job="retired teacher"`);
+  const it = J(g, `(()=>{const C=buildContest("seat",NEXTY());G.me.rs={};risingStarEnter(C);const i=G.inbox.find(x=>/^rs/.test(x.key));return i&&i.body})()`);
+  assert.doesNotMatch(it, /retired/);
+});

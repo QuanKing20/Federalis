@@ -23,7 +23,7 @@ async function startCareer(p) {
 }
 async function advance(p, n = 1) {
   for (let i = 0; i < n; i++) {
-    const expect = await p.evaluate(() => { const b = document.querySelector('#bar button[onclick="nq(1)"]'), q0 = G.n.q; if (!b) throw Error("Missing Advance button"); b.click(); return q0 + 1; });
+    const expect = await p.evaluate(() => { const b = document.querySelector('#bar button[onclick="nq(1)"]'), q0 = G.n.q; if (!b) throw Error("Missing Advance button"); b.click(); { const g = document.querySelector('#bar button[onclick="advGo()"]'); if (g) g.click(); } return q0 + 1; });
     await p.waitForFunction(q => G.n.q >= q && SB.ready && !SB.busy && !SB.pending, expect);
     await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   }
@@ -57,7 +57,7 @@ async function scenarioDeterministic(server) {
     const stored = await p.evaluate(() => __rawGet("A"));
     assert.equal(stored.revision, 12, "twelve committed autosaves"); assert.equal(stored.text, q12.text, "stored autosave equals live save text");
     // replay from the Q6 checkpoint in the same live page
-    const replay = await p.evaluate(async ({ text6 }) => { const ok = loadText(text6); if (!ok) return { ok: false }; for (let i = 0; i < 6; i++) { document.querySelector('#bar button[onclick="nq(1)"]').click(); await new Promise(resolve => { const chk = () => (SB.ready && !SB.busy && !SB.pending) ? requestAnimationFrame(resolve) : requestAnimationFrame(chk); chk(); }); } return { ok: true, q: G.n.q, r: R, text: saveText() }; }, { text6: q6.text });
+    const replay = await p.evaluate(async ({ text6 }) => { const ok = loadText(text6); if (!ok) return { ok: false }; for (let i = 0; i < 6; i++) { { document.querySelector('#bar button[onclick="nq(1)"]').click(); const g = document.querySelector('#bar button[onclick="advGo()"]'); if (g) g.click(); } await new Promise(resolve => { const chk = () => (SB.ready && !SB.busy && !SB.pending) ? requestAnimationFrame(resolve) : requestAnimationFrame(chk); chk(); }); } return { ok: true, q: G.n.q, r: R, text: saveText() }; }, { text6: q6.text });
     assert.equal(replay.ok, true, "checkpoint loads"); assert.equal(replay.q, 12); assert.equal(replay.text, q12.text, "six-quarter replay is byte-identical"); assert.equal(replay.r, q12.r, "RNG state is identical");
     results.replayFromQ6Exact = replay.text === q12.text && replay.r === q12.r && replay.q === 12;
     // reload the page and Continue from the committed Q12 autosave
@@ -96,7 +96,7 @@ async function scenarioQuotaAndAbort(server) {
     const failure = await p.evaluate(async () => {
       const orig = IDBObjectStore.prototype.put, state = { armed: true, calls: 0 };
       IDBObjectStore.prototype.put = function (...a) { state.calls++; if (state.armed) { state.armed = false; const e = Error("quota exceeded"); e.name = "QuotaExceededError"; throw e; } return orig.apply(this, a); };
-      document.querySelector('#bar button[onclick="nq(1)"]').click();
+      { document.querySelector('#bar button[onclick="nq(1)"]').click(); const g = document.querySelector('#bar button[onclick="advGo()"]'); if (g) g.click(); }
       await new Promise(resolve => { const chk = () => (G.n.q === 2 && SB.ready && !SB.busy && !SB.pending) ? resolve() : requestAnimationFrame(chk); chk(); });
       IDBObjectStore.prototype.put = orig;
       const ev = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(ev);
