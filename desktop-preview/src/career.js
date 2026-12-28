@@ -433,6 +433,20 @@ function bestBuys(C,left,gp0){const L=[],add=(kind,t,q,o,st,w=1)=>{if(o&&Math.ro
  for(const t of[0,1,2]){add("ad",t,campaignAdQuote(C,"rec",t,"nat",null),adOutlook(C,"rec",t,"nat",null,left),null);add("field",t,fieldOffer(C,cs(C,G.me),t),fieldOutlook(C,t,left),null)}
  if(C.k==="pres"&&C.ph!=="prim"){const gp=gp0||presPoll(C);for(const x of gp.close){const st=x[0],g=C.ind?x[2]/2:x[1]-50,n=(gp.states[st]||{}).ev||3;if(Math.abs(g)<=4)for(const t of[0,1,2])add("ad",t,campaignAdQuote(C,"rec",t,st,null),adOutlook(C,"rec",t,st,null,left),st,n/538*Math.exp(-g*g/8)*4)}}
  return L.sort((a,b)=>b.w-a.w||a.cost-b.cost)}
+// What `cost` is worth as ads in the last quarter before the vote, on top of the rest of the account and of what the campaign can expect to raise by then (two calls a quarter): each further buy adds less.
+function lateWorth(C,cost,left){const pot=Math.max(0,G.cash-cost)+fundAmt(contestOffice(C),.5)*2*left,w=a=>{const o=campaignOutlook(C,X=>adEffect(X,"rec",a*adEffK(C,"nat"),"nat",null),null,1);return o?o.fin:0};return w(pot+cost)-w(pot)}
+// What an hour of the candidate can do: every schedule move open this quarter, with its effect on the day voters decide, best first. Raising money counts as what that money would buy on top of the account:
+// organizers now or ads in the last quarter, whichever is worth more. Forecasts run on a copy of the race (campaignOutlook), so this is as pure as they are.
+function slotMoves(C){const me=G.me,s=cs(C,me),left=quartersToElection(C),L=[],mine=X=>cs(X,me),out=f=>{const o=campaignOutlook(C,f,null,left);return o&&Number.isFinite(o.fin)?o:null},add=(k,o,action,x={})=>{if(o)L.push({k,fin:o.fin,now:o.now,prim:o.prim,action,...x})};
+ if(s.gv!==G.n.q)add("drive",out(X=>{const c=mine(X);c.gnd=cl(c.gnd+driveGain(),0,100)}),"volunteerDrive()");
+ if(s.lp!==G.n.q){const g=pressGain(s);add("press",out(X=>{const c=mine(X);c.nid=cl(c.nid+g.dn,0,100);c.fav=cl(c.fav+g.df,-60,60)}),"localPress()")}
+ if((s.prep||0)<2&&!debateClosed(C)&&(C.ph==="prim"||!C.debated))add("prep",out(X=>{const c=mine(X);c.prep=(c.prep||0)+1;if(C.ph==="gen")c.deb=(c.deb||0)+.6*(HQ().com?1.3:1)}),"prepDebate()");
+ try{const T=endTargets().filter(x=>{const m=who(x.id);return m&&endYes(m)}).sort((a,b)=>b.v-a.v)[0];if(T)add("ask",out(X=>{const c=mine(X);c.end=Math.min(3,c.end+T.v)}),"askEnd("+T.id+")",{who:T,free:who(T.id).rel>=30})}catch(e){}
+ const t=outreachNext(C),opp=mainOpp(C);if(t)add("town",out(X=>{const c=mine(X);c.fav=cl(c.fav+t.f,-60,60);if(t.laws)c.nid=cl(c.nid+1,0,100);if(t.f<=1&&opp&&X.cs[opp.id])X.cs[opp.id].fav=cl(X.cs[opp.id].fav+1.2,-60,60)}),"outreach()");
+ const call=fundAmt(contestOffice(C),.5),gain=(f,n)=>{const w=a=>{const o=campaignOutlook(C,X=>f(X,a),null,n);return o?o.fin:0};return w(G.cash+call)-w(G.cash)},eff=adEffK(C,"nat");
+ const v=Math.max(gain((X,a)=>{if(a>0)adEffect(X,"rec",a*eff,"nat",null)},Math.min(left,1)),gain((X,a)=>{if(a>0)buyField(X,me,a*fldEffK(C),HQ().fld?.4:0)},left));
+ add("fund",{fin:v,now:0,prim:contestedPrimary(C)},"fund()",{call});
+ return L.sort((a,b)=>b.fin-a.fin)}
 const outlookShort=o=>o?`${sg(o.now)} → ${sg(o.fin)}`:"";
 const outlookTip=o=>o?` · Expected gain: ${sg(o.now)} points ${o.prim?"of the primary vote ":""}now, ${sg(o.fin)} by ${o.prim?"the primary":"election day"}; each further buy adds less.`:"";
 // Read-only quote: marginal gain of buyField, including director and 100-point ceiling.
