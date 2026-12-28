@@ -8,10 +8,14 @@ async function saveManual(p,slot){
  await p.getByRole("button",{name:"Main menu",exact:true}).click();
  await p.waitForFunction(()=>MN.on);
  await p.getByRole("button",{name:/^(Save & load|Save game)/}).first().click();
+ const expected=await p.evaluate(()=>saveText());
  await p.locator("button[onclick=\"sv('"+slot+"')\"]").click();
  await idle(p);
+ const stored=await p.evaluate(async key=>(await SB.store.read(key))?.text,slot);
+ assert.equal(stored===expected,true,"manual record must match the state at the Save click");
  await p.keyboard.press("Escape");
  await p.waitForFunction(()=>!MN.on);
+ return expected;
 }
 async function resume(p){
  await p.reload();
@@ -41,8 +45,9 @@ async function exercise(browser,game,rollback){
    else throw Error(action);
   }
   await idle(p);
-  const q0=await p.evaluate(()=>saveText());
-  await saveManual(p,"1");
+  await p.waitForFunction(()=>G?.n?.q===0&&!MN.on);
+  const q0=await saveManual(p,"1");
+  assert.equal(JSON.parse(q0).G.n.q,0);
   await p.clock.setFixedTime(new Date(earlier));
   await p.locator('button[onclick="nq(1)"]').click();
   await idle(p);
@@ -52,11 +57,11 @@ async function exercise(browser,game,rollback){
   assert.deepEqual(await resume(p),{selected:"A",q:1});
   assert.equal(await p.evaluate(()=>saveText())===q1,true);
   // A manual save at the identical time must now outrank autosave.
-  await saveManual(p,"2");
+  assert.equal(await saveManual(p,"2")===q1,true,"tied manual record must be the exact Q1 state");
   assert.deepEqual(await p.evaluate(()=>[SB.metas.A.ts,SB.metas[2].ts]),[earlier,earlier]);
   assert.deepEqual(await resume(p),{selected:"2",q:1});
   assert.equal(await p.evaluate(()=>saveText())===q1,true);
-  assert.equal(await p.evaluate(async()=> (await SB.store.read("1")).text)===q0,true);
+  assert.equal(await p.evaluate(async()=> (await SB.store.read("1")).text)===q0,true,"slot 1 must still match the exact original Q0 write");
   assert.deepEqual(errors,[]);
   console.log(rollback?"Rollback":"Worker","clock correction and tie restored latest slot, original Q0 preserved");
  }finally{await ctx.close()}
