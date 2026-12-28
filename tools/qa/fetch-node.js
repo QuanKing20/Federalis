@@ -12,13 +12,7 @@ async function fetchNode(dest, { get = download, expected = SHA256 } = {}) {
   const zip = await get(DL_URL);
   if (sha(zip) !== expected) throw Error("Node download does not match the pinned checksum; nothing was added.");
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rp-node-")), zf = path.join(tmp, FILE); fs.writeFileSync(zf, zip);
-  if (process.platform === "win32") {
-    // Avoid loading PowerShell 7's Archive module in Windows PowerShell.
-    // A fresh directory and the two-argument framework API need no overwrite flag.
-    cp.execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
-      "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory($env:RP_NODE_ZIP, $env:RP_NODE_DIR)"],
-      { windowsHide: true, env: { ...process.env, RP_NODE_ZIP: zf, RP_NODE_DIR: tmp } });
-  }
+  if (process.platform === "win32") cp.execFileSync("powershell", ["-NoProfile", "-Command", "Expand-Archive -LiteralPath '" + zf + "' -DestinationPath '" + tmp + "'"]);
   else cp.execFileSync("unzip", ["-q", zf, "-d", tmp]);
   const root = path.join(tmp, FILE.replace(/\.zip$/, "")), out = path.join(dest, "runtime"); fs.mkdirSync(out, { recursive: true });
   fs.copyFileSync(path.join(root, "node.exe"), path.join(out, "node.exe"));
