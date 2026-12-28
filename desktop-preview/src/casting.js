@@ -58,7 +58,7 @@ function castFaceOf(id){const f=G.cast.f[id];return f==null?null:f}
 function castPlayerFace(){return typeof pid75Player=="function"?pid75Player():null}
 const castType=e=>[e.g,e.hc,e.gl?1:0,e.fh?1:0].join(); // the general appearance of a painting: presentation, hair color, glasses, beard
 function castPick(m,hold,legN,q){const a=lookOf(m),id=m.id,C=G.cast,pe=castPlayerFace(),band=pfBandOf(ageFor(m)),ix=pfIdx();
- const gate=e=>{const r=C.rel[e.i];return!r||String(r[3])===String(id)||q-r[0]>=CAST.GAP};
+ const gate=e=>{const r=C.rel[e.i];return!(C.out&&PF_OUT.has(e.i))&&(!r||String(r[3])===String(id)||q-r[0]>=CAST.GAP)};
  const prev=C.old[id];if(prev&&ix.has(prev)&&!hold.has(prev)&&prev!==pe&&gate({i:prev}))return prev; // whatever they were first matched on, it is their face
  const bandPen=e=>{const r=C.rel[e.i];return r&&Math.abs(r[1]-band)<2?12:0};
  const score=e=>pfCost(a,e)+pfHash(id,e.i)*.9+(legN.get(e.i)||0)*2.5+bandPen(e);
@@ -70,7 +70,7 @@ function castPick(m,hold,legN,q){const a=lookOf(m),id=m.id,C=G.cast,pe=castPlaye
   L=PFL.filter(e=>e.i!==pe&&!hold.has(e.i)&&gate(e)&&e.g===(a.g==null?0:a.g)).map(e=>({e,c:score(e)+40}))}
  if(!L.length)return null;
  L.sort((x,y)=>x.c-y.c||(x.e.i<y.e.i?-1:1));const top=L[0].c;let n=1;while(n<L.length&&n<6&&L[n].c<=top+2.5)n++;return L[Math.floor(pfHash(id,"pick")*n)].e.i}
-function castFresh(){return{v:1,lg:0,f:{},pin:{},met:{},seen:{},rel:{},old:{}}}
+function castFresh(){return{v:1,out:1,lg:0,f:{},pin:{},met:{},seen:{},rel:{},old:{}}}
 function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
  for(const [id,t] of K){C.seen[id]=q;if(t==="pin")C.pin[id]=1;if(t!=="fill")C.met[id]=1}
  // release: out of the story for a while, not permanent

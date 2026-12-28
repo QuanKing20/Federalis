@@ -89,13 +89,13 @@ const Opening = (() => {
   function step(){
     const i=MN.step, C=staged(), index=C?"":`<div class="op-index">Career &nbsp; / &nbsp; ${num(i+1)} &nbsp; ${labels()[i]}</div>`;
     const titles=["Choose your face","Sign your name","Set your politics","Life before politics","Choose your starting point","Review your candidacy"];
-    const subtitles=[`Select a face to see it large, at every age. A number means there are more faces like that one, ${PFL.length} portraits in all.`,
+    const subtitles=[`Select a face to see it large, at every age. A number means there are more faces like that one, ${pfList(PFF_DEF()).length} portraits in all.`,
       "This is the name voters will see on the ballot.", "Choose a party and a starting outlook. Fine-tune individual issues below.",
       "Your old job brings allies and a subject you know. Your promises are below.",
       "Enter office now or earn your first seat. Then pick a state and district.",
       "This is who you will be on day one. Change anything before you begin."];
     if(pfOn()&&i===0){
-      return index+`<h2>${titles[0]}</h2><p class="lede">${C?`Point at a face to see it large. A number means more faces like that one, ${PFL.length} in all.`:subtitles[0]}</p><div id="pfg">${pfGridH()}</div>`;
+      return index+`<h2>${titles[0]}</h2><p class="lede">${C?`Point at a face to see it large. A number means more faces like that one, ${pfList(PFF_DEF()).length} in all.`:subtitles[0]}</p><div id="pfg">${pfGridH()}</div>`;
     }
     if(i===4)return index+conH()
       .replace("Where will you serve?",titles[4])
