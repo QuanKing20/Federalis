@@ -43,6 +43,11 @@ test("an old save’s false dismissal is dropped, and a real one is kept", () =>
   const r = J(game(), `["corruption finding","you replaced them"].map((why,i)=>{const m=P[i];leave(m,"dismissed");m.mem=[{q:G.n.q,k:"slight",w:-9,t:"you dismissed them",b:0}];m.car=[{q:G.n.q,t:"Dismissed as Attorney General ("+why+")"}];relOf(m);const r0=m.rel;gbTick();return{n:m.mem.length,up:m.rel>r0,how:gbHow(m,{how:"dismissed",q:G.n.q,oq:G.n.q,ch:""})}})`);
   assert.deepEqual(r, [{ n: 0, up: true, how: "was dismissed, and is out of a job" }, { n: 1, up: false, how: "is out of a job, because you dismissed them" }]);
 });
+test("an older save with the false dismissal is loaded, and the memory is gone a quarter later; a real dismissal stays", () => {
+  const r = J(game(), `(()=>{const ids=["corruption finding","you replaced them"].map(why=>{const a=G.ex.ag.S.find(x=>headOf(x)),h=headOf(a);vacate("S",a,"dismissed",why);h.mem=[{q:G.n.q,k:"slight",w:-9,t:"you dismissed them",b:0}];relOf(h);return h.id}),ok=loadText(saveText()),had=ids.map(id=>who(id).mem.length);tick(1);
+    return{ok:!!ok,had,now:ids.map(id=>who(id).mem.filter(e=>e.t=="you dismissed them").length),rel:ids.map(id=>Math.sign(who(id).rel)),visit:ids.map(id=>G.inbox.some(i=>i.k=="bye"&&i.mid==id))}})()`);
+  assert.deepEqual(r, { ok: true, had: [1, 1], now: [0, 1], rel: [0, -1], visit: [false, true] });
+});
 test("two people of one kind never use the same lines or end up in the same job", () => {
   const r = J(game(), `Object.keys(CHT).map((k,i)=>{G.bye=[];G.inbox=[];G.n.q+=3;const a=P[2*i],b=P[2*i+1],A=G.me.p;[a,b].forEach(m=>{bond(m,k);m.p=A;leave(m)});gbTick();const x=visit(a).body,y=visit(b).body,w=s=>s.slice(s.indexOf(".")+1).split("In 20")[0];return{k,same:w(x)===w(y),job:gbNow(a,0)===gbNow(b,0),letter:gbNow(a,1)===gbNow(b,1),bad:/undefined|%c/.test(x+y+gbNow(a,0)+gbNow(b,1))}})`);
   assert.equal(r.length, 7); for (const x of r) assert.deepEqual(x, { k: x.k, same: false, job: false, letter: false, bad: false });
@@ -112,6 +117,15 @@ test("one person does not tell the same story in two meetings running, and an al
     const tell=()=>{G.inbox=[];G.ob=[];MY.cmt={};return dlAlly(m)?G.inbox.find(i=>i.k=="sto").body:""};V=(x,bb)=>x===P[5]&&!(MY.cmt||{})[P[5].id]?0:x===m?.5:-2;const x=tell(),y=tell();return{a,b,x,y}})()`);
   assert.notEqual(r.a[0], r.b[0]); assert.notEqual(r.a[1], r.b[1]); assert.ok(r.x && r.y); assert.notEqual(r.x, r.y); assert.match(r.y, /debt/);
 });
+test("first-meeting words are said once; five more meetings open five different ways, whatever the kind and the mood", () => {
+  const r = J(game(), `(()=>{const out=[];for(const T of Object.keys(CHV_))for(const w of [0,6,30,-30]){const m=P[4];m.chr=T;m.mem=[];m.chk=0;delete m.mt;delete m.mq;delete m.op;relOf(m);const first=chOpen(m),F=CHV_[T].new.includes(first);m.chk=1;m.mt=1;m.mq=G.n.q;if(w)m.mem=[{q:G.n.q,k:"help",w,t:"x",b:0}];relOf(m);const L=[];for(let i=0;i<5;i++){L.push(chOpen(m));m.mt++}out.push([T,w,F,new Set(L).size,L.some(x=>CHV_[T].new.includes(x))])}return out})()`);
+  assert.equal(r.length, 28); for (const [T, w, first, n, again] of r) { assert.equal(first, true, T); assert.equal(n, 5, T + " " + w); assert.equal(again, false, T + " " + w); }
+});
+test("a later meeting starts from the record: a new law, their votes, the time gone by, each said once", () => {
+  const r = J(game(), `(()=>{fileBill(MY,CH,false);const m=P[4];m.chr="keeper";m.mem=[];m.mt=1;m.chk=1;m.mq=G.n.q;relOf(m);const open=()=>{G.met={};G.cap=5;talk(m.id,MY.id);const l=G.cv.lines[0];G.cv=null;return l},out=[];
+    G.n.q++;G.me.acc=[{q:G.n.q,t:"Bridge Act",iss:["inf"]}];out.push(open(),open());m.mem.push({q:G.n.q,k:"vote",w:3,t:"voted for your Bridge Act",b:91},{q:G.n.q,k:"vote",w:3,t:"voted for your Road Act",b:92});out.push(open(),open());G.n.q+=9;out.push(open(),open());return out})()`);
+  assert.match(r[0], /Bridge Act is law now/); assert.doesNotMatch(r[1], /Bridge Act is law/); assert.match(r[2], /voted for two of your bills/); assert.doesNotMatch(r[3], /two of your bills/); assert.match(r[4], /been two years since/); assert.doesNotMatch(r[5], /two years since/);
+});
 test("the lines follow the style guide, differ between people, and careful speakers do not clip their words", () => {
   const g = load(), all = J(g, `Object.entries(GBV).flatMap(([k,v])=>Object.values(v).flat().map(t=>[k,t])).concat(Object.entries(GBN).flatMap(([k,L])=>L.map(x=>[k,x[1]])))`);
   assert.equal(new Set(all.map(x => x[1])).size, all.length, "no line is used twice"); assert.ok(all.length > 120);
@@ -120,4 +134,8 @@ test("the lines follow the style guide, differ between people, and careful speak
 test("the profile names every shade of a relationship, a cool one included", () => {
   const r = J(game(), `[-60,-20,-8,0,20,50].map(w=>{const m=P[6];m.bt=0;m.mem=[{q:G.n.q,k:"note",w,t:"x"}];relOf(m);return relSent(m)})`);
   assert.equal(new Set(r).size, 6, r.join(" | ")); assert.ok(!r.includes("has not dealt with you")); assert.equal(r[2], "is cool toward you");
+});
+test("nobody in the chamber opens two meetings running with the same words", () => {
+  const r = J(game(), `P.map(m=>{m.mt=0;const a=chOpen(m);m.mt=1;const b=chOpen(m);m.mt=2;return a!==b&&b!==chOpen(m)})`);
+  assert.ok(r.length > 20); assert.ok(r.every(x => x), r.filter(x => !x).length + " repeat themselves");
 });

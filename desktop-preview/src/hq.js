@@ -63,7 +63,7 @@ function vE(){const C=G.camp,me=G.me,nx=NEXTY(),o=runOpts(nx),ap=(G.apH||[]).sli
  ${C.ind&&C.ind!==me?`<div class="c"><h3>Third-party candidate</h3>${candH(C,C.ind)}<small class="m">An independent splits the vote${C.ind.ideo*(me.p=="D"?-1:1)>0?" against your party’s side":""}.</small></div>`:""}
  ${C.prim&&C.prim[me.p]?`<div class="c"><h3>${PN(me.p)} primary result</h3>${C.prim[me.p].rounds.map(r=>`<div class="n"><small class="m">${esc(r.n)}</small> ${r.res.map(x=>`${esc((who(x.id)||{nm:"?"}).nm)} ${f1(x.sh)}%`).join(" · ")}${r.drop?` <small class="m">(${esc((who(r.drop[0])||{nm:""}).nm)} withdraws)</small>`:""}</div>`).join("")}</div>`:""}
  <div class="c"><h3>${ic("people",14)} ${pr&&!pe?"Your rivals for the nomination":"Your opponents"}</h3>${riv.length?riv.map(c=>candH(C,c,{prim:pr&&Number.isFinite(pst[c.id])?f1(pst[c.id])+"%":""})).join(""):`<p class="m">No named opponent yet; the field settles after the primary.</p>`}</div>
- ${inR?`<div class="c" id="campaign"><h3>${ic("coin",14)} Campaign activities <small class="m">— ${mny(Math.round(G.cash))} in hand · ${G.cap} slot${G.cap==1?"":"s"} left</small></h3>
+ ${inR?`<div class="c" id="campaign"><h3>${ic("coin",14)} Campaign activities <small class="m">— ${mnyF(G.cr*1000)} in hand · ${G.cap} slot${G.cap==1?"":"s"} left</small></h3>
  <p class="m">Money buys exposure that fades each quarter; time in the field builds lasting standing but takes you away from your office${C.abs?` (${C.abs} campaign day${C.abs>1?"s":""} so far)`:""}. Your message: <b>${esc(tr.t)}</b> <small>(${tr.kind=="delivered"?"you delivered it":tr.kind=="tried"?"you only tried":"nothing behind it"})</small>.</p>
  <div class="g" style="grid-template-columns:repeat(auto-fill,minmax(215px,1fr))">
  <div class="k"><b>Fundraise</b><small class="m" style="display:block">A slot of calls and dinners. ${rushHint()}</small><button onclick="fund()"${locks.slot}>Raise money</button></div>
@@ -111,12 +111,14 @@ function presPoll(C){
 function campaignLock(why){
  return why?` disabled title="${esc(why)}"`:"";
 }
+// Tiers 0-2 are a modest, heavy and saturation buy; tier 3 is a small flight (radio, digital and mail) shown instead of the saturation buy when the account cannot cover a modest one.
+function adTiers(C){try{return G.cash<adAmt(C,0,"nat")?[3,0,1]:[0,1,2]}catch(e){return[0,1,2]}}
 function campaignAdButton(C,kind,t,opp,scope="nat",label=""){
  const q=campaignAdQuote(C,kind,t,scope,opp);
  const stateArg=scope==="nat"?"":",'"+scope+"'";
  const after=G.cash-q.cost;
  const tip=(q.reason||`Funds after purchase: ${hqMoney(after)}`+(after+1e-9<hqPayroll(C)?" · Below quarterly payroll":""))+outlookTip(adOutlook(C,kind,t,scope,opp));
- return `<button type="button" class="s" onclick="adBuy('${kind}',${t}${stateArg})" title="${esc(tip)}" ${q.reason?"disabled":""}>${label}${mny(q.cost)}${q.reason?"":" · "+outlookShort(adOutlook(C,kind,t,scope,opp))+" points"}</button>`;
+ return `<button type="button" class="s" onclick="adBuy('${kind}',${t}${stateArg})" title="${esc(tip)}" ${q.reason?"disabled":""}>${label}${mny(q.cost)}${q.reason?"":t===3&&nidGain(C,kind,t,scope,opp)!=null?" · +"+f1(nidGain(C,kind,t,scope,opp))+" recognition":" · "+outlookShort(adOutlook(C,kind,t,scope,opp))+" points"}</button>`;
 }
 function campaignSchedule(C,s){
  const full=G.cap<1?"No schedule slots left this quarter.":"";

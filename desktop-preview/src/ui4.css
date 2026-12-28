@@ -2574,7 +2574,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps{width:104px !important;gap:1px !important;flex:0 1 104px}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps img{display:block !important;width:58px !important;height:58px !important;border-width:2px !important;box-shadow:0 4px 12px #000a !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps b{font-size:.85rem !important}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps small{font-size:.6rem !important;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps small{font-size:.75rem !important;line-height:1.2;text-transform:none !important;letter-spacing:0 !important;width:96px;padding:0 !important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 @container roster-shell (max-width:1160px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene{grid-template-columns:auto minmax(0,1fr) !important}html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip{grid-column:1/3 !important;grid-row:2 !important;justify-self:stretch;margin-top:8px}}
 .profile-identity .m .nw{white-space:nowrap}
 html body .drawer[aria-label="Profile"] .profile-identity
@@ -2591,6 +2591,124 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps img{width:72px !important;height:72px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps{width:112px !important;flex-basis:112px}
 
+/* Courts: the docket (the part you can act on) comes first; the bench is a compact roll with small round portraits */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .cols > div:first-child{display:flex !important;flex-direction:column;gap:14px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .court-docket.has-cases{order:-1}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .bench{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(300px,1fr)) !important;gap:8px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus{display:grid !important;grid-template-columns:64px minmax(0,1fr);column-gap:12px;align-items:center;padding:8px 12px !important;min-height:0 !important;height:auto !important;text-align:left !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .pf{grid-row:1/4;width:64px !important;height:64px !important;border-radius:50% !important;overflow:hidden;padding:0 !important;margin:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .pf :is(img,.pt,svg){width:100% !important;height:100% !important;object-fit:cover;border-radius:0 !important;transform:scale(1.07);transform-origin:50% 42%}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus h4{margin:0 !important;font-size:1rem !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .judicial-profile-meta{margin:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .jus-more{grid-column:2}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .jus-more summary{cursor:pointer;color:#e3c070;font-size:.8rem;margin-top:2px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus.vac{display:block !important;padding:12px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .pf{grid-column:1 !important;grid-row:1/4 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus :is(h4,.judicial-profile-meta,.jus-more){grid-column:2 !important;grid-row:auto !important;justify-self:start !important;width:auto !important;max-width:100% !important;text-align:left !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus h4 .lnk{display:inline !important;width:auto !important;border:0 !important;padding:0 !important;white-space:normal !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .judicial-profile-meta small{border:0 !important;padding:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus :is(h4,.judicial-profile-meta,.jus-more,h4 .lnk,.judicial-profile-meta small){margin-left:0 !important;margin-right:0 !important;padding-left:0 !important;justify-self:stretch !important;text-align:left !important;transform:none !important;position:static !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .pf{margin:0 !important;position:static !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus{grid-template-columns:64px minmax(0,1fr) !important;grid-template-rows:auto auto auto !important;gap:2px 12px !important}
+/* Every heading that names Georgia (many page titles and card headings do) gets the game's own serif, so a PC without Georgia, or a browser that falls back to Times, shows the same lettering as the rest of the page. */
+@font-face{font-family:Georgia;src:url("../assets/ch79-fonts/Lora_400Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Georgia;src:url("../assets/ch79-fonts/Lora_700Bold.ttf") format("truetype");font-style:normal;font-weight:600 900;font-display:swap}
+@font-face{font-family:Georgia;src:url("../assets/ch79-fonts/Lora_400Regular_Italic.ttf") format("truetype");font-style:italic;font-weight:400;font-display:swap}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .jus-rec{grid-column:2 !important;margin:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .judicial-bench .jus .jus-rec small{color:#f1dfae !important;font-size:.82rem !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Laws"][data-screen][data-screen] .law-pending{padding:16px 20px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Laws"][data-screen][data-screen] .law-pending h3 small{margin-left:10px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Laws"][data-screen][data-screen] .law-pending-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid #ffffff14}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Laws"][data-screen][data-screen] .law-pending-row span{display:grid;gap:2px;min-width:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Laws"][data-screen][data-screen] .law-pending-row b{font:600 1.05rem "Republic Serif",Georgia,serif;color:#f2e6cf}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Laws"][data-screen][data-screen] .law-pending-row small{color:#d6dde4;font-size:.85rem}
+.draft-actions{color:#eadfc4 !important}
+html body main.view[data-screen="News"] :is(h3,h4,h5,h6),html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] :is(h3,h4,h5,h6){font-family:"Republic Sans","Segoe UI",sans-serif !important}
+html body main.view :is(.report-hero,.economic-mast) .report-hero-emblem{display:grid !important;place-items:center !important}
+html body main.view :is(.report-hero,.economic-mast) .report-hero-emblem :is(svg,.ic){display:block !important;margin:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen] :is(.report-hero,.economic-mast) > .report-hero-emblem{display:grid !important;place-items:center !important;padding:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen] :is(.report-hero,.economic-mast) > .report-hero-emblem :is(svg,.ic){display:block !important;margin:0 !important;position:static !important;transform:none !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"][data-screen][data-screen][data-screen] .economic-report > header.report-hero > .report-hero-emblem{display:grid !important;place-items:center !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"][data-screen][data-screen][data-screen] .economic-report > header.report-hero > .report-hero-emblem :is(svg,.ic){display:block !important;margin:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc .draft-actions{color:#eadfc4 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .court-docket{padding:14px 20px 18px !important}
+html body .lgx-sign .path>div:not(.nx){margin:0 0 9px;padding-bottom:9px;border-bottom:1px solid #ffffff14}html body .lgx-sign .path>div:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+html body .lgx-a-desc,html body .lgx-visitor{color:#f1f5f9 !important;text-shadow:0 1px 6px #000d}
+html body .cir-mast-row>p{background:#0a111ab8;padding:2px 10px;border-radius:6px;color:#f1f5f9}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene .people-strip .ps:is(:hover,:focus,:focus-visible,:active) :is(b,small){color:#fff6dc !important;text-shadow:0 1px 8px #000}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene .people-strip .ps:is(:hover,:focus-visible) img{outline:2px solid #e3c070;outline-offset:2px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Laws"][data-screen][data-screen] .ch67-left{display:grid;gap:14px;align-content:start;min-width:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Laws"][data-screen][data-screen] .law-pending{margin:0 !important;background:#0a111aee !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .court-docket article.judicial-case{padding:12px 4px 12px 18px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen] .cp-road{background:#0a111af0 !important;padding:16px 22px 14px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen] .cp-road .cp-road-h{align-items:flex-start !important;margin-bottom:2px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen] .cp-road .cp-road-h figure.cp-map{height:112px !important;width:190px !important;margin:0 !important;flex:none}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen] .cp-road .cp-road-h figure.cp-map svg{height:84px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen] .cp-road .cp-road-h h2{font-size:1.7rem !important;margin-top:8px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen] .cp-road table{margin-top:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen] .rk-cd{background:#0a111af0 !important;border-width:1px !important;border-radius:8px;padding:6px 20px 8px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen] .rk-cd > .c{border:0 !important;padding:12px 0 8px !important;background:none !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen] .rk-cd > .c p{max-width:none}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen][data-screen] section.cp.cp-road.cp-road,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen][data-screen] div.rk-cd.rk-cd{background:#0a111af2 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen] .cp-road tbody th small{color:#dfe6ec !important;font-size:.84rem !important;letter-spacing:.02em !important;text-transform:none !important;font-weight:500 !important;line-height:1.35}
+html body .dk-read.dk-clear h4{font:700 .78rem/1.2 var(--sans,"Republic Sans",sans-serif) !important;letter-spacing:.12em;text-transform:uppercase;color:#d9b866 !important;margin:18px 0 6px !important;border:0 !important}
+
+/* Popups (moments) use the game's own faces, like the pages behind them */
+html body .mm,html body .mm .mmc,html body .mm .mmc button,html body .mm .kick,html body .mm .mmc b{font-family:"Republic Sans","Segoe UI",Arial,sans-serif}
+html body .mm .mmc h2,html body .mm .mmc p{font-family:"Republic Serif",Georgia,serif}
+/* First-day steps: buttons in one tidy column, left edges aligned */
+.arrival .ar-step .big{display:block;margin:0 0 8px 0}
+.arrival .ar-step .big:last-child{margin-bottom:0}
+
+/* Review step: beliefs as a compact table, platform as chips, first office with the state on the map */
+html body #stp .wz-tbl{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:4px 0 0}
+html body #stp .wz-tbl>div{padding:6px 0;border-top:1px solid #ffffff1f}
+html body #stp .wz-tbl dt{color:#e3c070;font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+html body #stp .wz-tbl dd{margin:1px 0 0;color:#eef0f2;font-size:.98rem;line-height:1.3}
+html body #stp .wz-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+html body #stp .wz-chips .plat-chip{display:inline-block;padding:5px 14px;border-radius:999px;border:1px solid #e3c070;background:#e3c0701f;color:#ffeab3;font-weight:600;font-size:.92rem}
+html body #stp .wz-office{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:18px;align-items:start}
+html body #stp .wz-office p{margin-top:4px!important}
+html body #stp .wz-map{border:1px solid #ffffff26;border-radius:8px;background:#0d1822;padding:6px;text-align:center}
+html body #stp .wz-map svg{display:block;width:100%;height:64px}
+html body #stp .wz-map small{display:block;color:#dfe6ec;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+html body #stp .fgrid+p.m{margin-top:12px!important}
+html body #stp .fgrid[style*="minmax(240px"]{margin-top:20px}
+html body #stp .fgrid[style*="minmax(240px"] h3{margin-bottom:10px!important}
+
+/* Wizard polish: professions say what they give, last card fills its row, filters line up, state tiles four across, seed folded away */
+html body .op #stp .op-jobs .opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:72px}
+html body .op #stp .op-jobs .op-line{display:block;font-size:.8rem;line-height:1.3;color:#d9b765;font-weight:500}
+html body .op #stp .op-jobs .opt:last-child:nth-child(3n+1){grid-column:1/-1}
+html body .op #stp .pf-filters{align-items:center!important}
+html body .op #stp .pf-filters>*{margin-top:0!important;margin-bottom:0!important;align-self:center!important}
+html body .op #stp .pf-filters button{min-height:42px;box-sizing:border-box}
+html body #stp .stat3{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body #stp details.wz-adv{margin-top:12px}
+html body #stp details.wz-adv summary{cursor:pointer;color:#dfe6ec;font-size:.9rem;padding:4px 0}
+html body #stp details.wz-adv[open] summary{margin-bottom:6px}
+html body #stp .stat3>div{padding:10px 12px!important}
+html body #stp .stat3 small{letter-spacing:.05em!important;font-size:.72rem!important;white-space:nowrap}
+html body #stp .dossier .kk{margin-top:10px!important}
+html body #stp .wz-tbl>div{padding:4px 0}
+html body #stp .wz-map svg{height:52px}
+html body #stp .dossier+.op-brief{margin-top:10px!important;padding-top:8px!important;padding-bottom:8px!important}
+html body #stp details.wz-adv{margin-top:6px}
+/* Laptop widths (1280 wide, or 1440 wide at 125% and 150% Windows scaling): the six leaders drop to their own row under the title so none runs past the edge. */
+@media (max-width:1399px){
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen] > header.scene{grid-template-columns:auto minmax(0,1fr) !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip{grid-column:1 / -1 !important;grid-row:2 !important;justify-self:stretch !important;flex-wrap:wrap !important;justify-content:center !important;margin-top:8px !important;max-width:none !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps{flex:0 1 104px !important}
+}
+/* Below 1000 px (1440 or 1280 wide at 150% Windows scaling) the hero picture must stay a backdrop, never a flex item that pushes the portrait and name off screen. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen][data-screen] header.dk-hero{position:relative !important;overflow:hidden !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen][data-screen] header.dk-hero > img.scene-paint{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;max-width:none !important;object-fit:cover !important;z-index:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen][data-screen] header.dk-hero > :not(img.scene-paint){position:relative !important;z-index:1}
+@media (max-width:1399px){
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene{row-gap:0 !important;padding-top:10px !important;padding-bottom:6px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip{margin-top:0 !important;padding-top:0 !important;padding-bottom:0 !important}
+}
+
 /* Shared "choose a person" layout: pickPeopleH() in screens.js. Dark by default (stories), paper inks inside an inbox card. */
 .pp{--pp-ink:#eef0f2;--pp-mut:#c9d1da;--pp-bg:#ffffff0d;--pp-line:#ffffff33;--pp-gold:#e3c070;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0 10px}
 .pp.pp-2{grid-template-columns:repeat(2,minmax(0,1fr))}.pp.pp-3{grid-template-columns:repeat(3,minmax(0,1fr))}.pp.pp-4{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -2598,7 +2716,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 .it .pp{--pp-ink:#2a2218;--pp-mut:#4e4330;--pp-bg:#fffaf0;--pp-line:#c9b98f;--pp-gold:#7a5a12}
 .pp-c{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--pp-line);border-radius:10px;background:var(--pp-bg);color:var(--pp-ink)}
 .pp-top{display:flex;align-items:center;gap:10px}
-.pp-top svg,.pp-top img{flex:none;border-radius:50%;border:2px solid var(--pp-gold)}
+.pp-top>img,.pp-top>svg{flex:none;border-radius:50%;border:2px solid var(--pp-gold)}
 .pp-n{display:block;font-size:1.05rem;line-height:1.2;color:var(--pp-ink)}
 .pp-party{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;font-size:.74rem;font-weight:700;letter-spacing:.06em;color:#fff}
 .pp-party.pp-D{background:#2f5f9e}.pp-party.pp-R{background:#a83a34}.pp-party.pp-I{background:#6b5a8c}
@@ -2616,3 +2734,45 @@ html body .shell main.view .it .pp .pp-c button.pp-go small.opt-cost,html body .
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pp-c button.pp-go small,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pp-c button.pp-go small.opt-cost{color:#ffe9b0 !important;-webkit-text-fill-color:#ffe9b0 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pp-c button.pp-go{margin:auto 0 0 0 !important;width:100% !important;box-sizing:border-box}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pp-c .pp-want{margin-bottom:10px !important}
+
+/* The build number sits in the opening header, clear of the candidate panel and its facts */
+html body:has(.op) #rp-build{--rp-bx:20px;--rp-by:calc(100vh - 52px)}
+/* Wizard route: all six tabs stay visible beside the candidate panel on small windows */
+@media (max-width:1200px){
+html body .op .op-route{padding:0 12px!important;gap:0}
+html body .op .op-route button{flex:1 1 0!important;min-width:0!important;padding:12px 2px!important;font-size:.7rem!important;letter-spacing:.01em!important;white-space:nowrap}
+html body .op .op-route button span{display:none!important}
+}
+@media (max-height:640px){
+html body .op .op-stage{min-height:0!important;height:100vh!important}
+html body .op .op-stage #stp{overflow:auto;min-height:0}
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pf-plate b{color:#f4f1ea !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pf-plate u{color:var(--pc) !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pf-plate s,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pf-plate i{color:#f4f1ea !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pp-top .pb{margin-top:3px;display:inline-block}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-desk .it .pp ~ div > button:first-of-type:not(.lnk){background:#fffaf0 !important;color:#2a2418 !important;border:1px solid #2a241866 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-desk .it .pp-c button.pp-go:not(.lnk){background:#2a2418 !important;color:#f7f0de !important;border-color:#2a2418 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen] .pp .pb{color:#fff !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .it button.pp-out:not(.lnk){background:#fffaf0 !important;color:#2a2418 !important;border:1px solid #2a241866 !important}
+
+/* Filter boxes are never narrower than their longest option ("All relationshi" was cut off at 150%) */
+html body .shell main.view select{min-width:max-content !important;width:auto;box-sizing:border-box;padding-right:28px}
+/* Choose-a-person: names break between words, never inside one; a narrow column turns the row of cards into a list */
+html body .pp .pp-n{overflow-wrap:normal !important;word-break:normal !important;hyphens:none !important}
+.pp-wrap{container-type:inline-size;container-name:pp}
+@container pp (max-width:640px){
+ .pp,.pp.pp-2,.pp.pp-3,.pp.pp-4{grid-template-columns:1fr !important}
+ .pp-c{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
+ .pp-c .pp-top,.pp-c .pp-role,.pp-c .pp-want{grid-column:1}
+ .pp-c .pp-go,.pp-c .pp-lock{grid-column:2;grid-row:1 / span 3;width:auto !important;min-width:150px;align-self:center}
+}
+html body .shell main.view .people-filter{min-width:max-content !important}
+html[data-ch57] .ch57-toolbar .people-filters,html body .shell main.view[data-screen="People"] .people-filters{display:flex !important;flex-wrap:wrap !important;gap:8px 14px !important;align-items:end}
+html body .shell main.view[data-screen="People"] .people-filters button{white-space:nowrap !important;flex:none}
+html body .shell main.view select{padding-right:34px}
+
+/* People strip: six leaders always share the strip's width instead of running past it */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip{flex-wrap:nowrap !important;min-width:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps{flex:1 1 0 !important;width:auto !important;min-width:0 !important;max-width:112px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps *{min-width:0;overflow-wrap:anywhere}

@@ -20,7 +20,7 @@ const wt=e=>e.w*decay(e);
 function relPeek(m){let s=0;for(const e of m.mem||[])s+=wt(e);return cl(Math.round(s),-100,100)}
 function relOf(m){let s=0;for(const e of m.mem||[])s+=wt(e);m.rel=cl(Math.round(s),-100,100);return m.rel}
 function remember(m,k,w,t,b){if(!m||m.P)return;if(!t){if(!w)return;t=w<0?"something that went badly between you":"something you did for them"} // a memory with no text cannot be shown or explained (BL-009)
- m.mem=m.mem||[];const e={q:G.n.q,k,w,t,b:b||0};chImprint(m,e);m.mem.push(e);
+ m.mem=m.mem||[];const e={q:G.n.q,k,w,t,b:b||0};chImprint(m,e);m.mem.push(e);chHarden(m,e);
  if(m.mem.length>100){m.mem.sort((a,c)=>Math.abs(wt(c))-Math.abs(wt(a)));m.mem.length=70;m.mem.sort((a,c)=>a.q-c.q)}if(k=="betray"&&w<0)m.bt=(m.bt||0)+1;relOf(m)}
 const relLbl=m=>m.bt&&m.rel<0?"feels betrayed by you":m.rel>=40?"close ally":m.rel>=15?"friendly":m.rel>-15?(m.rel<=-5?"cool toward you":m.mem&&m.mem.length?"cordial":"has not dealt with you"):m.rel>-40?"wary of you":"hostile to you";
 function pub(k,w,t){G.pub=G.pub||[];G.pub.unshift({q:G.n.q,k,w,t});if(G.pub.length>150)G.pub.length=150}
@@ -223,7 +223,7 @@ function talk(mid,bid){const b=G.bills.find(x=>x.id==bid),m=who(mid);if(!b||!m||
  if(m.rel<30){if(G.cap<1){msg="Your schedule is full this quarter. Only people who already trust you take your calls.";return render()}G.cap--}
    G.met[m.id]=G.n.q;if(b.sp.id==0){b.att=cl((b.att||0)+.3,0,1);b.pq=G.n.q}
  const P=b.ver[b.ch]||b.p,bb=bv(b,P),parts=[],v=V(m,bb,parts),hasC=b.cmt&&b.cmt[m.id]>0,cv={mid,bid,lines:[],opts:[],v:+v.toFixed(2),q:G.n.q};
- const say=t=>cv.lines.push(t);say(`${m.nm}: “${chOpen(m,b.id+G.n.q)}”`);
+ const say=t=>cv.lines.push(t);say(`${m.nm}: “${chOpen(m)}”`);
  if(hasC){say(`${m.nm}: “${chVoice(m,"end",b.id)}”`);cv.opts.push({id:"thanks",l:"Thank them"})}
  else if(v>.45){say(`${m.nm}: “${chVoice(m,"yes",b.id)}${m.cat&&bx(bb).iss.has(m.cat)?` It speaks to ${CATS[m.cat]}, too.`:""}”`);cv.opts.push({id:"ask",l:"Ask for a firm commitment"},{id:"thanks",l:"Just thank them"})}
  else{const o=objOf(m,b,P),fx=fixesFor(m,b,P,o.key);cv.obj=o;
@@ -273,7 +273,7 @@ function dyingNote(b,chair,C){if(G.off<0||!chair||chair.P||b.st!="committee")ret
  return post("chair",{key:"cx"+b.id,mid:chair.id,bill:b.id,ch:b.ch,t:`“${b.t}” will die in committee`,
   body:`${why}. Your ${b.t} dies in ${left} quarter${left==1?"":"s"}${b.hn?"":" when the "+sessName(b)+" ends"} if it is still in the ${C.nm} Committee, and a bill that dies must be filed again from the start.`,
   why:"Meeting the chair, winning members of the committee, or amending the bill toward what the chair will accept are the ways to keep it alive.",dl:3,opts:[{id:"talk",l:"Meet the chair"},{id:"ok",l:"Noted"}],pri:2})}
-function calendarNote(b){if(G.off<0||b.sp.id!==0||b.req)return null;const L=who(G.ld[b.ch].lead);if(!L||L.P)return null;const left=Math.max(1,9-(b.cal||0));
+function calendarNote(b){if(G.off<0||b.sp.id!==0||b.req)return null;if(typeof fbOwn=="function"&&fbOwn(b))return null;const L=who(G.ld[b.ch].lead);if(!L||L.P)return null;const left=Math.max(1,9-(b.cal||0));
  return post("chair",{key:"cc"+b.id,mid:L.id,bill:b.id,ch:b.ch,t:`“${b.t}” is waiting for a floor vote`,
   body:`${L.nm} (${L.p}), who sets the ${CHN[b.ch]} floor calendar, has not scheduled your ${b.t}. Nobody has pressed for it lately, so it sits behind the leader's own priorities. It dies after about ${left} more quarters on the calendar.`,
   why:"The leader schedules the bills members are asking about, and a meeting costs only a schedule slot. A leader who is against the bill will still not schedule it; the meeting tells you.",dl:3,opts:[{id:"talk",l:`Meet ${L.nm}`},{id:"ok",l:"Noted"}]})}
@@ -348,7 +348,7 @@ function initOffice(){G.me=G.me||G.leg.find(m=>m.P)||G.leg[0];Object.assign(G,{p
   m.mem=(m.mem||[]).map(e=>typeof e=="string"?{q:G.n.q,k:"old",w:0,t:e,b:0}:e);if(m.mem.length)relOf(m)}
  G.of=1}
 // ---- the inbox: only things that need a decision are posted; routine business happens by itself
-const OFFK=["ask","grp","obj","vote","hear","floor","fail","sto","carry","sign","chair","vetow"];
+const OFFK=["ask","grp","obj","vote","hear","floor","fail","sto","carry","sign","chair","vetow","con"];
 function post(k,o){if(G.off<0&&OFFK.includes(k))return null;if(o.key&&G.inbox.some(i=>i.key==o.key&&i.st=="open"))return null;const it={id:G.iid++,k,q:G.n.q,due:G.n.q+(o.dl||2),st:"open",...o};if(k==="exec"&&it.l==null&&it.sub!=="cvote"&&it.sub!=="ctarg"&&typeof exLv==="function")it.l=exLv();if(!Array.isArray(it.opts)||!it.opts.length)it.opts=[{id:"ok",l:"Noted"}];if(it.why==null)it.why="";
  // A notice has nothing to decide: it is filed on arrival, kept in the history and written to the digest, and never counts as a decision waiting.
  if(o.nt){it.st="done";it.res=o.res||String(it.body||"");it.end=G.n.q;digest(`${it.t}. ${String(it.body||"").split(/(?<=[.!?])\s/)[0]}`)}
@@ -362,7 +362,7 @@ const DKRANK={exec:70,vote:65,floor:65,hear:55,obj:55,chair:50,camp:45,ask:40,ru
  inboxOrder=(a,b)=>deskRank(b)-deskRank(a)||a.due-b.due;
 // A whip story about a bill nobody can vote on yet is noise: once the chair has declined a hearing, or the bill has left the floor stages, there is nothing left to whip.
 const whipDead=i=>{if(!(i.k=="sto"&&/^wh/.test(i.key||"")))return false;const b=G.bills.find(x=>x.id==i.bill);return!b||!["committee","calendar"].includes(b.st)||(b.st=="committee"&&!b.hn&&!!b.hs)};
-const officeInboxItem=i=>visibleOpenItem(i)&&i.k!="sx"&&!whipDead(i)&&!(i.k=="vote"&&!pch())&&!(i.ch&&i.ch!==pch()&&i.k!=="carry")&&!(i.k=="run"&&G.off>=0)&&!(i.off!=null&&i.off!==G.off);
+const officeInboxItem=i=>visibleOpenItem(i)&&i.k!="sx"&&!whipDead(i)&&!(i.k=="vote"&&!pch())&&!(i.ch&&i.ch!==pch()&&i.k!=="carry"&&!/^fb/.test(i.sub||""))&&!(i.k=="run"&&G.off>=0)&&!(i.off!=null&&i.off!==G.off);
 const openI=()=>G.inbox.filter(visibleOpenItem).sort(inboxOrder);
 function expiredInvitation(it,m){
  return it.k==="ask"&&["mentee","stump","endorse"].includes(it.sub)&&(!m||m.P||m.out?.how==="died");
@@ -386,6 +386,14 @@ function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="ope
  const done=t=>{it.st="done";it.res=t||res;it.end=G.n.q};
  if(it.sub==="rsfav"){rsFavor(it,oid,m,done);if(it.st==="done"){msg=it.res;render()}return}
  const pending=b&&G.bills.includes(b)&&["committee","calendar","conference"].includes(b.st);
+ if(it.sub=="fbam"&&typeof fbAmendAct=="function"&&(oid=="fbyes"||oid=="fbno")){done(pending?fbAmendAct(it,oid):"The committee has already acted on that bill.");msg=it.res;return render()}
+ if(typeof ltAct=="function"&&/^lt/.test(it.sub||"")&&(LTOPS.has(oid)||/^ltb\d+$/.test(oid))){done(ltAct(it,oid));msg=it.res;return render()}
+ if(typeof fbAct=="function"&&/^fb/.test(it.sub||"")&&FBOPS.has(oid)){done(fbAct(it,oid));msg=it.res;return render()}
+ if(it.sub=="fbd"&&/^[ts]\d+$/.test(oid)){const bb=G.bills.find(x=>x.id==+oid.slice(1));if(!bb||!FBL[bb.id]){done("That bill is no longer in the other chamber.");msg=it.res;return render()}
+  if(oid[0]=="t"){it.st="done";it.res="You went to speak with a member.";tab="Legislature";CHV=bb.ch;G.foc=bb.id;return talk(FBL[bb.id].mid,bb.id)}
+  it.st="done";it.res="You asked the executive’s office what it would take.";tab="Legislature";CHV=bb.ch;G.foc=bb.id;return signAsk(bb.id)}
+ if((it.sub=="fb"||it.sub=="fbd")&&oid=="ok"){done("Noted. The card returns when a bill reaches its next stage.");msg=it.res;return render()}
+ if(false&&it.sub=="fb"&&oid=="ok"){done("Noted. The card returns when the bill reaches its next stage.");msg=it.res;return render()}
  if(clotureOfferClosed(it,b)){done("That cloture compromise is no longer available.");msg=it.res;return render()}
  if((it.k==="vote"&&(!pending||b.st!=="calendar"||pch()!==b.ch||it.ch&&it.ch!==b.ch))||
     (it.k==="ask"&&it.sub==="trade"&&(!pending||!m||m.P||m.out?.how==="died"||pch()!==b.ch||it.ch&&it.ch!==b.ch))||
@@ -394,6 +402,7 @@ function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="ope
  if(it.k=="sx"){return sxInbox(it,oid,done)}
  if(it.sub=="hello"||it.sub=="gap"){(it.sub=="gap"?dlGapAct:dlHelloAct)(it,oid,m,b,done);if(it.st=="done")msg=it.res;return render()}
  if(it.k=="bye"){gbAct(it,oid,m,done);if(it.st=="done")msg=it.res;return render()}
+ if(it.k=="high"){hoAct(it,oid,m,done);if(it.st=="done")msg=it.res;return render()}
  if(it.sub=="waver"){chWaverAct(it,oid,m,b,done);if(it.st=="done")msg=it.res;return render()}
  if(oid=="signask"&&b){it.st="done";it.res="You asked the executive’s office what it would take.";tab="Legislature";CHV=b.ch;G.foc=b.id;return signAsk(b.id)}
  if(oid=="talk"&&b&&it.mid&&who(it.mid)){it.st="done";it.res=`You went to speak with ${who(it.mid).nm}.`;tab="Legislature";CHV=b.ch;G.foc=b.id;return talk(it.mid,b.id)}
@@ -482,6 +491,7 @@ function expireInbox(){staleInbox();const said=[];
   const b=it.bill?(G.bills.find(x=>x.id==it.bill)||G.done.find(x=>x.id==it.bill)||(G.arch||[]).find(x=>x.id==it.bill)):null,bt=b?`“${b.t}”`:"the bill";
   if(it.k=="ask"&&it.sub=="waver"){const m=who(it.mid),d=G.dl.find(x=>x.id==it.did);if(m&&d&&d.st=="open"){chLose(it,b,m);it.res=`You did not answer, and ${m.nm} took the promise back. “${chVoice(m,"bye")}”`}else it.res="That promise is already settled.";continue}
   if(it.k=="bye"){it.res=gbExpire(it,who(it.mid));continue}
+  if(it.k=="high"){it.res=hoExpire(it,who(it.mid));continue}
   if(it.k=="ask"&&(it.sub=="hello"||it.sub=="gap")){it.res=it.sub=="gap"?"You did not answer, and they looked for votes elsewhere.":"You never found the time, and they moved on to the next new member.";continue}
   if(it.k=="ask"){const m=who(it.mid);if(expiredInvitation(it,m)){it.res="That invitation is no longer available.";continue}if(m)remember(m,"slight",-1,`you never answered their request (${it.t})`,0);if(it.ob){const ob=(G.ob||[]).find(x=>x.id==it.ob);if(ob&&ob.st=="open")ob.st="lapsed"}it.res="You never answered; they noticed."}
   else if(it.k=="con"&&it.sub=="res")it.res="Filed without comment.";
@@ -857,11 +867,13 @@ function letGo(){if(G.stf>0){G.stf--;G.cap=Math.min(G.cap,slotMax());msg="You le
 function budgetTick(){const a=OFFB[G.off]||0;G.bud=Math.min(a*2,(G.bud||0)+a);if(!a)G.stf=0;const sal=SAL*(G.stf||0);
  if(G.bud>=sal)G.bud-=sal;else if(G.stf){G.stf--;G.cap=Math.min(G.cap,slotMax());post("sto",{key:"lay"+G.n.q,t:"A staffer resigned",body:"The office budget could not cover everyone’s salary, so one of your staff left for a better-funded office.",why:"Fewer staff means fewer meetings and fewer bills you can prepare each quarter.",dl:2,opts:[{id:"ok",l:"Understood"}],pri:1})}
  G.fl=0;G.met={}}
-function officeTick(){if(G.off<0)G.inbox.forEach(i=>{if(i.st=="open"&&OFFK.includes(i.k)){i.st="expired";i.res="You no longer hold the seat."}});budgetTick();CHALL.flatMap(members).forEach(m=>{if(!m.P&&m.mem&&m.mem.length)relOf(m)});for(const g in G.grp)G.grp[g].rel*=.97;
+// Whatever waited on an office the player no longer holds closes at once, not at the next quarter: a defeated member must not open the Office tab to a constituent's letter.
+function closeOfficeItems(){if(G.off<0)G.inbox.forEach(i=>{if(i.st=="open"&&OFFK.includes(i.k)){i.st="expired";i.res="You no longer hold the seat."}})}
+function officeTick(){closeOfficeItems();budgetTick();CHALL.flatMap(members).forEach(m=>{if(!m.P&&m.mem&&m.mem.length)relOf(m)});for(const g in G.grp)G.grp[g].rel*=.97;
  const h=h0(),old=h.hist[h.hist.length-5]||h.hist[0],bump={hou:h.h-old[4],wel:(h.pov-old[3])/2,inf:h.u-old[0]};
  for(const k of Object.keys(CATS))G.sal[k]=cl((G.sal[k]||0)*.85+Math.max(0,bump[k]||0)*1.2+(k=="hou"&&h.h>6?.15:0)+(k=="wel"&&h.pov>14?.15:0)+(k=="inf"&&h.u>6.5?.2:0),0,3);
  for(const b of G.bills)if(b.sp.id==0)b.att=(b.att||0)*.6;
- objTick();pledgesDue();rivalLapse();lawReview();npcLawReview();npcLawTwelve();expireInbox();storyTick();chTick();gbTick();
+ objTick();pledgesDue();rivalLapse();lawReview();npcLawReview();npcLawTwelve();expireInbox();storyTick();chTick();gbTick();hoTick();
  if(G.off>=0){genAsk();wrAsk();caseTick();genCon();genGrp()}else genOut()
  const gm=members("SH").filter(m=>!m.P);if(pch()&&G.cm[pch()])for(const c of G.cm[pch()])if(c.chair==0)milestone("chair"+c.id,`You became chair of the ${c.nm} Committee`);
  if(G.ld[pch()]&&G.ld[pch()].lead==0)milestone("leader","You were chosen to lead your chamber");
@@ -942,17 +954,18 @@ function signAsk(bid){const b=myBill(bid);if(!b||b.req)return;
  if(!vetoes(x,b,bb)){msg=`The ${f?"President":"Governor"} is expected to sign it as it stands. There is nothing to negotiate.`;return render()}
  G.cap--;
  const gap=xgap(x,bb),obj=`the bill is ${bb.iz<0?"well to the left":"well to the right"} of where ${x.nm} is willing to go, by ${f2(gap)} on the chamber’s own scale`;
- const alts=amendOpts(b,P).map(a=>{const Q=a.fn(P),q=bv(b,Q);return{a:a.id,l:a.l,d:a.d,Q,gap:xgap(x,q)}})
+ const friend=hoSignOpt(x,b,gap),alts=hoStiff(x,amendOpts(b,P).map(a=>{const Q=a.fn(P),q=bv(b,Q);return{a:a.id,l:a.l,d:a.d,Q,gap:xgap(x,q)}})
   .filter(o=>gap-o.gap>.1).sort((p,q)=>(gap-p.gap)-(gap-q.gap)||dist(b,P,p.Q)-dist(b,P,q.Q)).slice(0,2)
-  .map(o=>({a:o.a,l:o.l,d:o.d,gain:+(gap-o.gap).toFixed(2)}));
- if(!alts.length){msg=`The ${f?"President":"Governor"}’s office says no amendment legislative counsel can draft from this bill would earn a signature.`;
+  .map(o=>({a:o.a,l:o.l,d:o.d,gain:+(gap-o.gap).toFixed(2)})));
+ if(!alts.length&&!(friend&&friend.ok)){msg=`The ${f?"President":"Governor"}’s office says no amendment legislative counsel can draft from this bill would earn a signature.`;
   post("sto",{key:"sgx"+b.id,bill:b.id,t:`The ${f?"President":"Governor"} will veto “${b.t}”`,body:`The executive’s office says ${obj}. The bill can still be voted on: a veto may be overridden, and the roll call shows who will fight with you.`,why:"A veto threat is not the end of a bill. Two thirds can override it, and the vote itself is a record that the next campaign can use.",dl:2,opts:[{id:"ok",l:"Noted"}],pri:2});return render()}
- post("sign",{key:"sg"+b.id,bill:b.id,lv:b.lvl,offerCh:b.ch,offerText:JSON.stringify(P),offerExec:x.id,t:`The ${f?"President":"Governor"}’s price for “${b.t}”`,body:`${x.nm} (${x.p}) will not sign “${b.t}” as it stands: ${obj}. The executive’s office will accept one of the changes below and will sign the bill once it is in the text. ${ovHint(b,b.org||b.ch,f?"President":"Governor")}`,why:"A signature is paid for with policy, not with a promise. The amendment changes what the law does; the offer lapses if the bill is rewritten again.",alts,opts:alts.map((a,i)=>({id:"a"+i,l:a.l})).concat([{id:"no",l:"Withdraw the request"}]),dl:2,pri:3});
+ post("sign",{key:"sg"+b.id,bill:b.id,lv:b.lvl,offerCh:b.ch,offerText:JSON.stringify(P),offerExec:x.id,t:`The ${f?"President":"Governor"}’s price for “${b.t}”`,body:`${x.nm} (${x.p}) will not sign “${b.t}” as it stands: ${obj}. ${friend?friend.ok?`You worked together once, and ${x.nm} still owes you a favor. `:`You tried the favor they owe you. “${hoSay(x,"no")}” `:hoTie(x)<0?`${x.nm} has not forgotten what is between you, and the office names only its highest price. `:""}${alts.length?`The executive’s office will accept ${alts.length>1?"one of the changes below":"the change below"} and will sign the bill once it is in the text. `:""}${ovHint(b,b.org||b.ch,f?"President":"Governor")}`,why:"A signature is paid for with policy, not with a promise. The amendment changes what the law does; the offer lapses if the bill is rewritten again.",alts,opts:(friend&&friend.ok?[{id:"old",l:"Call in the favor: ask them to sign it as it stands"}]:[]).concat(alts.map((a,i)=>({id:"a"+i,l:/^Strike #/.test(a.l)&&/^“(.+)” is struck/.test(a.d)?`Strike “${/^“(.+)” is struck/.exec(a.d)[1]}”`:a.l})),[{id:"no",l:"Withdraw the request"}]),dl:2,pri:14});
  msg=`You asked the ${f?"President":"Governor"}’s office what a signature would take.`;render()}
 function signAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(!b||!["committee","calendar","conference"].includes(b.st))return"The bill is no longer pending.";
  const x=b.lvl==="F"?G.prs:G.gov;
  if(it.offerCh&&it.offerCh!==b.ch||it.offerText!=null&&it.offerText!==JSON.stringify(b.ver[b.ch]||b.p)||it.offerExec!=null&&it.offerExec!==x?.id)return"The executive’s offer no longer matches the bill or administration. Ask for a new offer.";
  if(oid=="no")return"You left the executive’s condition unanswered.";
+ if(oid=="old")return hoSignDo(b,x);
  const a=(it.alts||[])[Number(String(oid).slice(1))];if(!a)return"That condition no longer applies.";
  const r=amend(b,a.a,"Executive-condition",0);if(!r)return"That amendment no longer fits the bill.";
  const f=b.lvl=="F";mkDeal({k:"sign",by:"them",mid:null,exec:b.lvl,bill:b.id,t:`sign ${b.t}`});

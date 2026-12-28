@@ -9,7 +9,7 @@ const original=fs.readFileSync(path.join(root,"src/graphics-office.css"),"utf8")
 const marker="/* STUDIO-2026 EXECUTIVE PORTRAIT READABILITY";
 assert.equal(original.split(marker).length,2,"one comparison boundary");
 const before=original.split(marker)[0].replace(/\n\n$/,"\n");
-const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:47994});
+const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:31994});
 const cases=[[1280,800,100,100],[1440,900,100,100],[1920,1080,100,100],[1440,900,125,120]];
 const result={rows:[],errors:[]};
 (async()=>{

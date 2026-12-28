@@ -14,7 +14,7 @@ const run = () => new Promise(done => { const f = files[next++]; if (!f) return 
     const isKnown = r.f in known, ok = r.code === 0 && r.fail === 0;
     if (r.pass === 0 && r.skipped) skippedAll++;
     console.log((ok ? "ok   " : isKnown ? "KNOWN" : "FAIL ") + " " + r.f + "  pass " + r.pass + " fail " + r.fail + " skipped " + r.skipped + " (" + r.secs + " s)" + (isKnown && !ok ? "  " + known[r.f] : ""));
-    if (!ok && !isKnown) { bad++; console.log(r.out.split("\n").filter(l => /not ok|error:|expected|actual/.test(l)).slice(0, 8).join("\n")); }
+    if (!ok && !isKnown) { bad++; console.log(r.out.split("\n").filter(l => /^not ok|error:|expected|actual|^ +[+-] /.test(l)).map(l => l.slice(0, 300)).slice(0, 40).join("\n")); }
     if (ok && isKnown) console.log("  note: " + r.f + " passes now; remove it from tests/browser-known-failures.json");
   }
   if (skippedAll) { console.log(skippedAll + " file(s) skipped everything: playwright is missing"); process.exit(1); }

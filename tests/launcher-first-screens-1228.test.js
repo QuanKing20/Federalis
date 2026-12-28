@@ -7,7 +7,7 @@ const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs")
 let GAME = null;
 // Advancing with decisions open first shows a warning (PR 1049); these tests mean to advance, so they press "Advance anyway" when it shows.
 async function withGame(w, h, fn) {
-  if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47862, desktop: true }); await GAME.listen(); }
+  if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30862, desktop: true }); await GAME.listen(); }
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();
@@ -375,11 +375,202 @@ for (const W of [1440, 1280]) test("launcher People page at " + W + ": one compa
     await p.evaluate(() => { tab = "People"; render(); }); await p.waitForTimeout(1500);
     const r = await p.evaluate(() => { const ps = [...document.querySelectorAll(".people-strip .ps img")].map(i => Math.round(i.getBoundingClientRect().width)), rs = document.querySelector(".r80-main, .r80-grid"), sc = document.querySelector('main.view[data-screen="People"] header.scene').getBoundingClientRect(); return { ps, scene: Math.round(sc.height), roster: Math.round(rs.getBoundingClientRect().top) }; });
     assert.ok(r.ps.length >= 3 && r.ps.every(w => w >= 48), "leaders show their paintings: " + r.ps); assert.ok(r.scene <= 230, "top band is compact: " + r.scene); assert.ok(r.roster <= 480, "the list starts high: " + r.roster);
+    const ink = () => p.evaluate(() => { const e = document.querySelector(".people-strip .ps b"), c = getComputedStyle(e).color.match(/[\d.]+/g).map(Number); return Math.min(c[0], c[1], c[2]); });
+    assert.ok(await ink() >= 200, "leader name readable at rest");
+    await p.hover(".people-strip .ps"); await p.waitForTimeout(250); assert.ok(await ink() >= 200, "leader name readable on hover");
+    await p.mouse.move(2, 2); await p.focus(".people-strip .ps"); await p.waitForTimeout(250); assert.ok(await ink() >= 200, "leader name readable on keyboard focus");
     const id = await p.evaluate(() => members(pch()).filter(x => !x.P)[3].id); await p.evaluate(id => S80open(id), id); await p.waitForTimeout(700);
     const h = await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer"), m = d.querySelector(".profile-identity .m"), x = d.querySelector(".x").getBoundingClientRect(), c = d.querySelector(".profile-identity").getBoundingClientRect(); const txt = m.textContent, lines = [...m.querySelectorAll(".nw")].map(e => Math.round(e.getBoundingClientRect().left)); return { txt, startDot: /^\s*·/.test(txt), born: /born/i.test(d.textContent.slice(0, 600)), overlap: !(x.right <= c.left || x.left >= c.right || x.bottom <= c.top || x.top >= c.bottom) }; });
     assert.equal(h.born, false, "age only, no birth year"); assert.equal(h.startDot, false); assert.equal(await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer").getBoundingClientRect(), x = document.querySelector(".r80-doss .drawer .x").getBoundingClientRect(); return x.left >= d.left && x.right <= d.right + 1 && x.top >= d.top && x.bottom <= d.bottom; }), true, "the close button sits inside the pane");
     assert.equal(await p.evaluate(() => [...document.querySelectorAll(".people-strip .ps small")].every(s => s.scrollHeight <= s.clientHeight + 1)), true, "no leader title is cut off"); assert.equal(h.overlap, false, "the close button does not cover the header card");
     assert.doesNotMatch(await p.evaluate(() => document.querySelector(".r80-doss .pro-style").textContent), /record is below/, "the line says something true about the dealings");
+  });
+});
+test("launcher dossier: a broken promise of yours shows next to theirs", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const id = await p.evaluate(() => { const m = members(pch()).filter(x => !x.P)[5]; remember(m, "betray", -14, "you broke your word: Schools Investment Act"); remember(m, "kept", 6, "you kept your word: Roads Bill"); remember(m, "kept", 6, "you kept your word: Water Bill"); return m.id; });
+    await p.evaluate(id => openPro(id), id); await p.waitForTimeout(600);
+    const txt = await p.evaluate(() => [...document.querySelectorAll('.drawer[aria-label="Profile"] .pro-kept')].map(e => e.textContent.replace(/\s+/g, " ")).join(" | "));
+    assert.match(txt, /Their promises to you: 0 kept · 0 broken/); assert.match(txt, /Your promises to them: 2 kept · 1 broken/);
+  });
+});
+for (const W of [1440, 1280]) test("launcher Courts at " + W + ": the bench is a compact roll with small round paintings and the docket comes first when cases are pending", async () => {
+  await withGame(W, 720, async p => {
+    await newCareer(p);
+    const geo = async () => p.evaluate(() => { const b = document.querySelector(".judicial-bench"), d = document.querySelector(".court-docket"), im = [...b.querySelectorAll(".jus .pf img, .jus .pf .pt")].map(i => Math.round(i.getBoundingClientRect().width)), seats = [...b.querySelectorAll(".jus-more")].length, br = b.getBoundingClientRect(), dr = d.getBoundingClientRect(); return { bh: Math.round(br.height), bt: Math.round(br.top), dt: Math.round(dr.top), im, seats, hasCases: d.classList.contains("has-cases"), cols: getComputedStyle(b.querySelector(".bench")).gridTemplateColumns.split(" ").length }; });
+    await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me); tab = "Courts"; PRO = null; render(); }); await p.waitForTimeout(800);
+    const a = await geo();
+    assert.ok(a.bh <= 640, "the bench is compact: " + a.bh); assert.ok(a.im.length >= 5 && a.im.every(w => w >= 56 && w <= 80), "round paintings 56-80px: " + a.im); assert.ok(a.seats >= 5, "how each justice was seated is still there"); assert.ok(a.cols >= 2, "judges sit in columns");
+    assert.equal(a.hasCases, false); assert.ok(a.bt < a.dt, "with no case pending the bench stays first");
+    await p.evaluate(() => { ctOpen({ lv: "S", src: "law", t: "Fast-track permits", claim: "fed", own: 1, pl: "state" }, null); render(); }); await p.waitForTimeout(600);
+    const c = await geo();
+    assert.equal(c.hasCases, true); assert.ok(c.dt < c.bt, "with a case pending the docket comes first: " + JSON.stringify(c));
+    await p.evaluate(() => { const B = benchOf("S").filter(Boolean); G.ct.cs.push({ id: 9001, lv: "S", st: "closed", own: 1, nm: "Test v. State", sub: "Fast-track permits", claim: "fed", q: G.n.q, provs: [], hist: [{ tier: 2, k: "Supreme Court ruling", inv: [], vt: [{ d: "x", y: 1, n: 1, j: [{ id: B[0].id, inv: true }, { id: B[1].id, inv: false }] }, { d: "y", y: 2, n: 0, j: [{ id: B[0].id, inv: false }, { id: B[1].id, inv: false }] }] }] }); window.__J = [B[0].id, B[1].id, B[2].id]; render(); }); await p.waitForTimeout(500);
+    const rec = await p.evaluate(() => [...document.querySelectorAll(".judicial-bench .jus")].map(j => (j.querySelector(".jus-rec") || {}).textContent || ""));
+    assert.match(rec[0], /voted to strike 1 provision, to uphold 1/); assert.match(rec[1], /voted to strike 0 provisions, to uphold 2/); assert.equal(rec[2], "", "a justice with no vote on your laws gets no line");
+  });
+});
+test("launcher: every heading on every page is in the game's own fonts, the Georgia name draws as the game's serif, icons sit in the middle of their circles, the drafting label is readable and Laws shows what is before the legislature", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me); QREP = null; });
+    const bad = [], icon = [];
+    for (const t of ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "Laws", "Executive", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"]) {
+      await p.evaluate(t => { PRO = null; QREP = null; tab = t; render(); }, t); await p.waitForTimeout(450);
+      const r = await p.evaluate(() => { const o = []; for (const h of document.querySelectorAll("main.view h1, main.view h2, main.view h3, main.view h4")) { if (!h.offsetParent) continue; const f = getComputedStyle(h).fontFamily; if (!/^"?(Republic (Serif|Sans)|IBM Plex|Georgia)/.test(f)) o.push(f.slice(0, 30) + " " + h.textContent.trim().slice(0, 24)); } const em = document.querySelector(".report-hero-emblem"), c = em && em.querySelector("svg, .ic"); let off = 0; if (em && c) { const a = em.getBoundingClientRect(), b = c.getBoundingClientRect(); off = Math.max(Math.abs((a.left + a.width / 2) - (b.left + b.width / 2)), Math.abs((a.top + a.height / 2) - (b.top + b.height / 2))); } return { o, off }; });
+      bad.push(...r.o.map(x => t + ": " + x)); if (r.off > 2.5) icon.push(t + " " + r.off.toFixed(1));
+    }
+    assert.deepEqual(bad, [], "headings outside the game's fonts"); assert.deepEqual(icon, [], "icon off centre in its circle");
+    const alias = await p.evaluate(async () => { await document.fonts.ready; const f = [...document.fonts].filter(x => x.family.replace(/"/g, "") === "Georgia"); return { n: f.length, ok: document.fonts.check("20px Georgia"), loaded: f.some(x => x.status === "loaded") }; });
+    assert.ok(alias.n >= 2, "Georgia is mapped to the game's serif faces"); assert.ok(alias.loaded, "the serif faces behind the Georgia name load");
+    await p.evaluate(() => { tab = "Draft"; render(); }); await p.waitForTimeout(500);
+    const lab = await p.evaluate(() => { const rgb = c => (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number), lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, e = document.querySelector(".draft-actions"), f = rgb(getComputedStyle(e).color); let n = e, b = [22, 35, 46]; for (; n && n !== document.body; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length < 4 || c[3] > .5) { b = c; break; } } const L1 = lum(f), L2 = lum(b); return (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); });
+    assert.ok(lab >= 4.5, "drafting label contrast " + lab.toFixed(1));
+    await p.evaluate(() => { tab = "Laws"; render(); }); await p.waitForTimeout(600);
+    const pend = await p.evaluate(() => ({ n: document.querySelectorAll(".law-pending .law-pending-row").length, bills: G.bills.filter(b => ["exec", "conference", "calendar", "committee"].includes(b.st)).length }));
+    assert.ok(pend.bills > 0 && pend.n > 0 && pend.n <= 6, "Laws lists bills before the legislature: " + JSON.stringify(pend));
+  });
+});
+test("launcher: governor years read correctly: no state sues itself, Laws shows bills beside the lawbook, plain receipts, named roles on a bill, a request goes through a member, prison sparkline matches its load", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me); QREP = null; G.bud = Math.max(G.bud || 0, OFFB[G.off] || 0);
+      ctOpen({ lv: "S", src: "law", t: "Fast-track permits", claim: "fed", own: 1, pl: "state" }, null); ctOpen({ lv: "S", src: "law", t: "Safe Streets Act", claim: "dueproc", own: 1, pl: "state" }, null); });
+    const cs = await p.evaluate(() => G.ct.cs.map(c => c.nm));
+    assert.ok(cs.length >= 2); for (const n of cs) { const [a, b] = n.split(" v. "); assert.notEqual(a, b, "a state cannot sue itself: " + n); assert.ok(!/\bTX\b/.test(n), "state written in full: " + n); }
+    const cl = await p.evaluate(() => { const mk = (id, res, y, n) => ({ id, lv: "S", st: "closed", res, own: 1, nm: "Test Group v. State of Texas", sub: "Act " + id, claim: "commerce", q: G.n.q - 3, end: G.n.q - 1, claim_: 1, provs: [{ i: 0, desc: "x", t: "sp" }], inv: [], lines: [], hist: [{ tier: 2, k: "Supreme Court ruling", inv: y > n ? [0] : [], vt: [{ d: "x", y, n }] }] });
+      G.ct.cs.push(mk(9101, "upheld", 0, 7), mk(9102, "struck", 5, 2), mk(9103, "partial", 2, 5)); tab = "Courts"; render();
+      const x = document.body.innerText; return { up: /Upheld 7–0/.test(x), st: /Struck down 5–2/.test(x), pa: /Partly struck down · lead provision upheld 5–2/.test(x), old: /lead vote|measure upheld/.test(x) }; });
+    assert.deepEqual(cl, { up: true, st: true, pa: true, old: false }, "the winning side's number comes first in every closed ruling");
+    await p.evaluate(() => { const s = G.S[G.home], text = "raise minimum wage by $1", r = parse(text, s, false); enact(s, { t: "Minimum Wage Act", p: r.P, dl: r.dl }, text, G.n.q); tab = "Laws"; render(); }); await p.waitForTimeout(700);
+    const L = await p.evaluate(() => { const pe = document.querySelector(".ch67-left .law-pending"); const q = [...document.querySelectorAll(".ch67-prov p")].map(x => x.textContent.trim()); return { inLeft: !!pe, rows: document.querySelectorAll(".law-pending-row").length, fedInState: /U\.S\./.test(pe ? pe.textContent : ""), lower: q.filter(x => /^[a-z]/.test(x)), h2: [...document.querySelectorAll(".ch67-detail h2")].map(x => x.textContent), notes: [...document.querySelectorAll(".law-record-applied")].map(x => x.textContent) }; });
+    assert.ok(L.inLeft, "bills before the legislature sit under the lawbook list, not below the fold"); assert.ok(L.rows >= 1); assert.ok(!L.fedInState, "a governor sees the state's bills");
+    assert.deepEqual(L.lower, [], "provisions start with a capital"); assert.ok(L.h2.every(x => !/^\[Federal\]/.test(x)), "no [Federal] repeated in the title");
+    assert.ok(L.notes.every(x => !/policy bounds|Last activation/.test(x)), "receipts in plain words: " + L.notes.join("|"));
+    await p.evaluate(() => { tab = "Elections"; render(); }); await p.waitForTimeout(600);
+    const vs = await p.evaluate(() => { const C = G.camp, d = elPollData(C), h = d ? elVersusH(C, d) : "", other = cand(C, G.me.p === "D" ? "R" : "D"); return { ph: C && C.ph, has: !!h, otherName: other && other.nm, inHtml: !!other && h.includes(other.nm.replace(/&/g, "&amp;")), sameParty: [...h.matchAll(/vs-c vs-(?!me)/g)].length };
+    });
+    assert.equal(vs.ph, "prim", "the staged race is in its primary"); assert.ok(vs.has, "head to head is shown"); assert.ok(vs.inHtml, "before the primary the head-to-head names the other party's likely nominee: " + vs.otherName);
+    const wd = await p.evaluate(() => ({ fed: D({ t: "tax", k: "sal", d: .25 }, G.S[G.home], true), st: D({ t: "tax", k: "sal", d: .25 }, G.S[G.home], false), note: lawRecordBoundedNote({ p: { t: "sp" }, rt: { boundedDelta: 52.1 } }) }));
+    assert.match(wd.fed, /federal excise taxes/); assert.ok(!/sales/.test(wd.fed)); assert.match(wd.st, /sales tax/); assert.match(wd.note, /\$52\.10 per resident/);
+    const el = await p.evaluate(() => { const a = s => { const e = document.querySelector(s); return e ? +(getComputedStyle(e).backgroundColor.match(/[\d.]+/g)[3] ?? 1) : null; }; const c = document.querySelector(".rk-cd > .c"); return { road: a(".cp-road"), box: c ? getComputedStyle(c).borderTopWidth : "none" }; });
+    assert.ok(el.road >= .9, "the road-ahead table sits on a solid panel, not the photograph: " + el.road); assert.ok(el.box === "none" || el.box === "0px", "no frame inside a frame on the campaign box");
+    await p.evaluate(() => { tab = "Draft"; render(); }); await p.waitForTimeout(500);
+    const d = await p.evaluate(() => document.querySelector(".dfstart") ? document.querySelector(".dfstart").textContent : "");
+    if (d) { assert.ok(!/You have not filed a bill yet/.test(d)); assert.match(d, /files it for you/); assert.ok(!/your district/.test(d)); }
+    const desk = await p.evaluate(() => { const b = G.bills.find(x => x.st === "committee" && x.sp && x.sp.id); b.st = "exec"; b.lvl = "S"; b.carry = (members("SS").find(m => !m.P && m.id !== b.sp.id) || {}).id; return deskH(b).join ? deskH(b).join(" ") : String(deskH(b)); });
+    assert.match(desk, /Introduced by .*carried in the other chamber by/s, "sponsor and second-chamber carrier named as different roles");
+    const tone = await p.evaluate(() => { const s = G.S[G.home], J = s.jx; J.oc = .98; return /#e6b45c/.test(jMine(s, J)); });
+    assert.ok(tone, "a prison at 98% full draws in amber");
+  });
+});
+test("launcher: after a defeat the office closes its letters at once and the desk offers a comeback, not the chamber", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const r = await p.evaluate(() => { G.inbox.push({ id: G.iid++, k: "con", q: G.n.q, due: G.n.q + 3, st: "open", t: "Letter from Test", body: "x" }); G.off = -1; G.bud = 0; closeOfficeItems(); QREP = null; tab = "Office"; render(); const open = G.inbox.filter(i => i.k === "con" && i.st === "open").length; return { open, txt: document.body.innerText }; });
+    assert.equal(r.open, 0, "a letter to a seat the player no longer holds is closed immediately");
+    assert.match(r.txt, /You are out of office\./); assert.match(r.txt, /Plan your comeback/); assert.ok(!/Open the Chamber/.test(r.txt), "no chamber shortcut without a seat");
+    assert.match(r.txt, /of voters know your name/i); assert.ok(!/your first quarters/i.test(r.txt), "not labelled as a first quarter");
+  });
+});
+test("launcher: after a real defeat the desk says who won, by how much and what the player leaves behind; popups use the game's own faces; the signed bill lists every provision", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const r = await p.evaluate(() => {
+      G.me.acc = [{ q: 1, t: "Safe Streets Act", iss: [], ch: "SH" }]; G.me.loss = { yr: 2028, ok: "seat", w: "Luis Yoder", wp: "R", prim: false, ws: 54.2, sh: 45.8, of: "state legislative" }; G.off = -1; G.bud = 0; closeOfficeItems(); QREP = null; tab = "Office"; render();
+      const t = document.querySelector(".dk-clear") ? document.querySelector(".dk-clear").innerText : "";
+      G.off = 1; G.mm = []; G.me.loss = null;
+      moment("law9", "You signed it into law", "Safe Streets Act", [["What it does:", provSent([{ t: "jus", k: "police", d: .14 }, { t: "sent", cat: "v", m: 1.2 }], false)], ["Your term:", `x`]]); render();
+      const mm = document.querySelector(".mmc"), f = s => getComputedStyle(mm.querySelector(s)).fontFamily, shell = getComputedStyle(document.querySelector(".shell")).fontFamily;
+      return { t, txt: mm.innerText, kick: f(".kick"), btn: f("button"), shell, h2: f(".mmh-t h2") };
+    });
+    assert.match(r.t, /You lost the state legislative race to Luis Yoder/); assert.match(r.t, /54\.2% to your 45\.8%, a margin of 8\.4 points/); assert.match(r.t, /Safe Streets Act/);
+    assert.match(r.txt, /Increase funding for policing[^.]*\. Lengthen sentences for violent crime by 20%\./, "every provision, each starting with a capital: " + r.txt);
+    assert.equal(r.kick, r.shell, "popup labels use the page's sans"); assert.equal(r.btn, r.shell); assert.match(r.h2, /Republic Serif/);
+    assert.ok(!/the game starts your term/i.test(JSON.stringify(r)));
+  });
+});
+test("launcher: the review step is a titled file (beliefs table, platform chips, first office with the state) and its seat promise matches the district the game deals", async () => {
+  await withGame(1440, 900, async p => {
+    const r = await p.evaluate(() => { MN.on = 1; MN.v = "new"; MN.step = 5; NG.nm = "Marcus Hale"; NG.st = "OH"; NG.pa = "D"; NG.pri = ["edu", "hlt"]; NG.start = "office"; NG.se = "up"; render(); return { h: document.querySelector("#stp h2").textContent, dt: [...document.querySelectorAll("#stp .wz-tbl dt")].map(x => x.textContent), dd: document.querySelector("#stp .wz-tbl dd").textContent, chips: document.querySelectorAll("#stp .wz-chips .plat-chip").length, map: !!document.querySelector("#stp .wz-map svg path"), txt: document.querySelector("#stp .wz-office").innerText }; });
+    assert.match(r.h, /^Review your candidacy$/); assert.ok(r.dt.length >= 5 && r.dt.every(x => /^[A-Z]/.test(x)), "capital labels " + r.dt); assert.match(r.dd, /^[A-Z]/); assert.equal(r.chips, 2); assert.ok(r.map, "the state is drawn");
+    assert.match(r.txt, /uphill seat, leaning about 10 points against your party/);
+    // the wording is true: the game deals the district it promises
+    const lean = await p.evaluate(() => { const o = {}; for (const se of ["safe", "comp", "up"]) { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 4, ix: -40, se, nm: "A B", age: 40, bg: "teacher", pri: [], start: "office" }); o[se] = G.me.dl; } return o; });
+    assert.ok(lean.safe > 15 && lean.safe < 26, "safe about +20: " + lean.safe); assert.ok(Math.abs(lean.comp) < 3, "competitive close to even: " + lean.comp); assert.ok(lean.up < -7 && lean.up > -13, "uphill about -10: " + lean.up);
+  });
+});
+test("launcher: a lost primary is announced in the quarter it happens, and November only says who won; the Office hero names the winner after a defeat", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const r = await p.evaluate(() => {
+      render = (o => o)(render); G.bills = []; G.me.acc = G.me.acc || []; G.cash = 900; G.run = "ush"; G.camp = null; ensureCamp();
+      const C = G.camp, pp = G.me.p, rv = freshFor("USH", C.dl, pp); regCand(C, rv); C.hop[pp] = [G.me, rv]; cs(C, rv).nid = 99; cs(C, rv).gnd = 90; cs(C, rv).end = 3; cs(C, G.me).nid = 5; cs(C, G.me).gnd = 2; C.ph = "prim"; G.mm = []; primResolve(C);
+      const m = (G.mm || []).find(x => /^primlose/.test(x.k));
+      const out = { m: m ? m.kicker + "|" + m.lines.map(l => l.join(" ")).join(" ") : null, outk: G.camp && G.camp.out, win: rv.nm };
+      G.me.loss = { yr: 2028, ok: "seat", w: "Opal Keane", wp: "R", prim: false, ws: 56.2, sh: 43.8, of: "state legislative" }; G.off = -1; QREP = null; G.mm = []; tab = "Office"; render();
+      out.hero = (document.querySelector(".office-head-line") || document.querySelector(".dk-hero") || {}).innerText || ""; return out;
+    });
+    assert.ok(r.m, "the primary loss has its own card at the primary: " + JSON.stringify(r)); assert.match(r.m, /^Lost the primary\|/); assert.ok(r.m.includes(r.win), "names the winner of the nomination");
+    assert.match(r.hero, /You lost the state legislative race to Opal Keane, 56\.2% to 43\.8%/, r.hero);
+  });
+});
+test("launcher: wizard polish — professions say what they give, the state map is tinted by lean, side facts start with capitals, the seed is folded under Advanced", async () => {
+  await withGame(1440, 900, async p => {
+    const r = await p.evaluate(() => { MN.on = 1; MN.v = "new"; MN.step = 3; NG.nm = "Marcus Hale"; NG.pl = 1; NG.app.pid = [...pfIdx().keys()][0]; render(); const lines = [...document.querySelectorAll("#stp .op-jobs .opt .op-line")].map(x => x.textContent); const side = document.querySelector("#pv").innerText;
+      MN.step = 4; render(); const fills = new Set([...document.querySelectorAll("#stp .usmap path[data-id]")].map(e => e.getAttribute("fill"))).size, tiles = document.querySelectorAll("#stp .stat3>div").length;
+      MN.step = 5; render(); const adv = document.querySelector("#stp details.wz-adv"), sd = !!document.querySelector("#ng-sd"); return { lines, side, fills, tiles, adv: !!adv && !adv.open, sd }; });
+    assert.ok(r.lines.length >= 7 && r.lines.every(l => /expertise/.test(l)), "each profession names its expertise " + JSON.stringify(r.lines)); assert.match(r.side, /Public school teacher/); assert.ok(r.fills > 10, "the state map is tinted by lean, not one grey");
+    assert.equal(r.tiles, 4); assert.ok(r.adv && r.sd, "world seed is in a closed Advanced section");
+  });
+});
+test("launcher: shared choose-a-person layout works on an inbox card and a story card, with faces, party, role, want, own button and price", async () => {
+  await withGame(1440, 900, async p => {
+    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: [], start: "office" }); G.intro = 0; QREP = null; G.mm = []; });
+    const r = await p.evaluate(() => {
+      const M = members("SH").filter(m => !m.P && m.p == "R").slice(0, 3);
+      G.inbox = [{ id: G.iid++, k: "ask", sub: "x", q: G.n.q, due: G.n.q + 3, st: "open", t: "Who carries it?", body: "A body.", opts: [...M.map((m, i) => ({ id: "c" + i, l: `Ask Rep. ${m.nm} to carry it (1 slot)`, pick: { mid: m.id, role: "Role " + i, want: "Want " + i } })), { id: "no", l: "Not now" }] }];
+      G.intro = 0; QREP = null; G.mm = []; tab = "Office"; render();
+      const cards = [...document.querySelectorAll(".pp .pp-c")].map(c => ({ n: c.querySelector(".pp-n").textContent, party: c.querySelector(".pb").textContent, face: !!c.querySelector("svg,img"), role: c.querySelector(".pp-role").textContent, want: c.querySelector(".pp-want").textContent, btn: c.querySelector("button").textContent, tab: c.querySelector("button").tabIndex }));
+      const plain = [...document.querySelectorAll(".it > div > button")].map(b => b.textContent);
+      const m0 = M[0], st = sxOptsH({ id: 1, stg: 0, due: G.n.q + 1, askId: null }, { t: "Pick", opts: [{ id: "sa", l: `Back ${m0.nm}`, pick: { mid: m0.id, role: "R1", want: "W1" } }, { id: "sb", l: `Back ${M[1].nm} (1 slot)`, pick: { mid: M[1].id, role: "R2", want: "W2" } }, { id: "ign", l: "Stay out of it" }] });
+      return { auto: pickRole(M[0]), outLight: !!document.querySelector(".it button.pp-out"), cards, plain, names: M.map(m => m.nm), story: st, solo: pickPeopleH([{ m: m0, go: "x" }]) };
+    });
+    assert.equal(r.cards.length, 3, JSON.stringify(r).slice(0, 900)); r.cards.forEach((c, i) => { assert.equal(c.n, r.names[i]); assert.match(c.party, /^[DRI]$/); assert.ok(c.face, "a face"); assert.equal(c.role, "Role " + i); assert.match(c.want, new RegExp("Want " + i)); assert.match(c.btn, /1 slot/); assert.ok(!c.btn.includes(r.names[i]) && /^Ask to carry it/.test(c.btn), "the name is above, the button keeps the action: " + c.btn); });
+    assert.match(r.auto, /^[A-Z].* · \d+ years? in the State House$/, "default role is job and years, no party letter: " + r.auto); assert.ok(r.outLight, "the way out is the light button");
+    assert.deepEqual(r.plain, ["Not now"], "only the non-person options stay as plain buttons: " + JSON.stringify(r.plain));
+    assert.match(r.story, /class="pp pp-2"/); assert.match(r.story, /Stay out of it/); assert.ok((r.story.match(/class="pp-c"/g) || []).length === 2); assert.match(r.story, /sxDo\(1,'sa'/);
+    assert.equal(r.solo, "", "one person is not a choice");
+  });
+});
+test("launcher: the first-day page describes the district the player really got (safe, competitive, uphill), and a governor who loses the primary for their own seat is told when the term ends", async () => {
+  await withGame(1440, 900, async p => {
+    const r = await p.evaluate(() => { const o = {}; for (const pt of ["D", "R"]) for (const se of ["safe", "comp", "up"]) { MN.on = 0; startFresh(); newGame({ st: "OH", pt, sd: 4, ix: pt == "D" ? -40 : 40, se, nm: "A B", age: 40, bg: "teacher", pri: [], start: "office" }); G.intro = 1; const t = firstDay().replace(/<[^>]+>/g, " "); o[pt + se] = { dl: +(G.me.dl * (pt == "D" ? 1 : -1)).toFixed(1), t: (t.match(/where [^.]*\./) || [""])[0] }; } return o; });
+    for (const pt of ["D", "R"]) {
+      assert.match(r[pt + "safe"].t, /a safe seat for your party/, JSON.stringify(r[pt + "safe"])); assert.match(r[pt + "comp"].t, /nearly even/, JSON.stringify(r[pt + "comp"])); assert.match(r[pt + "up"].t, /against your party, so every win has to be earned/, JSON.stringify(r[pt + "up"]));
+      assert.ok(!/which is against your party/.test(r[pt + "safe"].t), "a safe seat is never called against the party");
+    }
+    const g = await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "safe", nm: "G G", age: 50, bg: "teacher", pri: [], start: "office" }); G.off = 1; syncSeat(); setExec("gov", G.me); G.mm = [];
+      G.cash = 900; G.off = 4; G.run = "ush"; G.camp = null; ensureCamp(); const C = G.camp, pp = G.me.p, rv = freshFor("USH", C.dl, pp); C.k = "gov"; G.off = 1; regCand(C, rv); C.hop[pp] = [G.me, rv]; cs(C, rv).nid = 99; cs(C, rv).gnd = 90; cs(C, rv).end = 3; cs(C, G.me).nid = 5; cs(C, G.me).gnd = 2; C.ph = "prim"; primResolve(C); const m = (G.mm || []).find(x => /^primlose/.test(x.k)); return { k: C.k, t: m ? m.lines.map(l => l.join(" ")).join(" ") : null }; });
+    assert.ok(g.t, JSON.stringify(g)); assert.match(g.t, /You remain Governor until your term ends in January \d{4}; you are not on the November ballot/, g.t);
+  });
+});
+test("launcher: choose-a-person never breaks a name inside a word, with the longest name in the game, in a wide card and in a narrow column (which becomes a list)", async () => {
+  await withGame(1280, 720, async p => {
+    const r = await p.evaluate(() => {
+      MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: [], start: "office" }); G.intro = 0; QREP = null; G.mm = [];
+      const all = []; for (const c of CHALL) for (const m of members(c)) if (m && !m.P && m.nm) all.push(m); all.sort((a, b) => b.nm.length - a.nm.length);
+      const longest = all[0], two = all.filter(m => m !== longest).slice(0, 2), people = [longest, ...two].map(m => ({ m, role: "Formerly a county accountant", want: "a dove on defense", btn: "Name them" }));
+      const out = {}; tab = "Stories"; render();
+      for (const w of [330, 420, 900]) { const host = document.createElement("div"); host.className = "dec"; host.style.cssText = "position:fixed;left:10px;top:80px;width:" + w + "px;z-index:99999;background:#101820"; host.innerHTML = pickPeopleH(people); document.body.append(host);
+        const pp = host.querySelector(".pp"), bad = []; host.querySelectorAll(".pp-n").forEach(n => { const tn = n.firstChild, txt = tn.textContent; let i = 0; for (const wd of txt.split(" ")) { const rg = document.createRange(); rg.setStart(tn, i); rg.setEnd(tn, i + wd.length); if (rg.getClientRects().length > 1) bad.push(wd); i += wd.length + 1; } if (n.scrollWidth > n.clientWidth + 1) bad.push("overflow " + txt); });
+        const cols = getComputedStyle(pp).gridTemplateColumns.split(" ").length, cards = [...host.querySelectorAll(".pp-c")].map(c => { const q = c.getBoundingClientRect(); return q.right <= host.getBoundingClientRect().right + 1 && q.left >= host.getBoundingClientRect().left - 1; });
+        out[w] = { bad, cols, inside: cards.every(Boolean), name: longest.nm }; host.remove(); }
+      return out;
+    });
+    for (const w of [330, 420, 900]) { assert.deepEqual(r[w].bad, [], "no word is split at " + w + " px: " + JSON.stringify(r[w])); assert.ok(r[w].inside, "cards inside the column at " + w); }
+    assert.equal(r[330].cols, 1, "a narrow column is a list"); assert.equal(r[420].cols, 1); assert.equal(r[900].cols, 3, "a wide card keeps three side by side");
   });
 });
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
