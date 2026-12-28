@@ -139,6 +139,8 @@ function vxObj(m,key,left){const T=chType(m);if(key=="ideo")return vxPool(m,left
 // A story is told once. It may be told again after four years; until then they say something else, or nothing.
 const vxTold=(m,k)=>(m.tl||[]).some(x=>x[0]===k&&G.n.q-x[1]<16),vxTell=(m,k)=>{m.tl=[...(m.tl||[]).filter(x=>x[0]!==k),[k,G.n.q]].slice(-14)};
 const vxDull=t=>/^(thanked you|you thanked|gave you a commitment|served with you|joined you|voted for your|you made time for them|you called to stay in touch|met with you for advice)\b/.test(t);
+// The memory that weighs most in how this person sees the player: not the newest, and not a courtesy unless there is nothing else. When they lean one way, a story that explains it comes first. (pure)
+function vxWeigh(m){const L=(m&&m.mem||[]).filter(e=>e&&e.t),k=e=>(vxDull(e.t)?0:4)+(Math.abs(m.rel||0)>=5&&wt(e)*m.rel>0?2:0)+Math.min(1,Math.abs(wt(e))/60);let b=null;for(const e of L)if(!b||k(e)>=k(b))b=e;return b}
 // the last request between you, for the next time they ask. Each answer is brought up once.
 function vxAgain(m){const L=(m.mem||[]).filter(e=>e.t&&G.n.q-e.q<=48&&/^you (declined (their request|to campaign)|broke your word|kept your word|endorsed their campaign|campaigned at their side)/.test(e.t)),e=L[L.length-1];if(!e||m.ak===e.q)return"";m.ak=e.q;
  const k=/^you declined/.test(e.t)?"no":/^you broke/.test(e.t)?"broke":"yes",T=chType(m);return vxTurn(m,"g:"+k,[VXAGAIN[k][T],...VXAGAIN2[k][T]],0)}
