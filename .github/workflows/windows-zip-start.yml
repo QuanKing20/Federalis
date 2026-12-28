@@ -84,9 +84,10 @@ jobs:
           # another Node program is holding the port: it must be left alone and the player told
           $foreign = Start-Process -FilePath "$d\runtime\node.exe" -ArgumentList '-e','require("http").createServer((q,r)=>r.end("foreign")).listen(47725,"127.0.0.1")' -PassThru -WindowStyle Hidden
           Start-Sleep 2
+          $f0 = Get-Page "http://127.0.0.1:47725/"; if (-not $f0 -or $f0.Content -ne 'foreign') { throw "test setup: the foreign program is not answering on the port before the launcher starts (exited: $($foreign.HasExited))" }
           $out = cmd /c "`"$d\START-REPUBLIC.cmd`" --no-open < nul 2>&1" | Out-String
           "start with a foreign program on the port said: $out"
-          if ($foreign.HasExited) { throw "the launcher killed another program that was using the port" }
+          $f1 = Get-Page "http://127.0.0.1:47725/"; if ($foreign.HasExited -or -not $f1 -or $f1.Content -ne 'foreign') { throw "the launcher killed another program that was using the port" }
           Stop-Process -Id $foreign.Id -Force
       - name: Check every picture, font and script in a real browser on the extracted folder
         shell: pwsh
