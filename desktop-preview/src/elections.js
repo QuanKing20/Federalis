@@ -173,8 +173,8 @@ function elPollH(v, C, d = elPollData(C)) {
   const mv = (C.mv || []).map(m => `${esc(m[0])} ${sg(m[1])}`).join(" · ");
   let big, unit, sub, meter, label;
   if (d.pres) { big = d.gp.ev; unit = "EV"; label = C.ind ? "Three-way model: your electoral votes" : pr ? "If nominated: projected electoral votes for your party" : "Projected: your party’s electoral votes"; sub = `${d.gp.tossups} in toss-up states · ${d.gp.majority} to win · ${f1(d.gp.nat)}% of decided voters nationwide`; meter = cl(d.gp.ev / d.gp.total * 100, 0, 100); }
-  else { big = d.pub ? `${d.pub.you}–${d.pub.opp}%` : f1(d.sh) + "%"; unit = ""; label = d.pub ? `Last published poll · ${qlab(d.pub.q)}` : C.ind ? "Three-way decided-voter model estimate" : pr ? `If you win the nomination: November polling against ${d.genOpp ? d.genOpp.nm : "the likely opponent"}` : "Polling estimate"; sub = d.pub ? `Poll of ${d.pub.n} likely voters: you ${d.pub.you}%, ${d.opp ? d.opp.nm : "your opponent"} ${d.pub.opp}%, ${d.pub.und}% undecided · ±${f1(d.pub.moe)} points per share, about ±${f1(2 * d.pub.moe)} on the lead` : C.ind ? "Three-way model · not a published poll" : `±${f1(d.moe)} points · two-party vote`; meter = cl(d.pub ? d.pub.two : d.sh, 0, 100); }
-  const win = d.pub ? d.pub.two >= 50 : C.k === "pres" ? d.gp.ev >= d.gp.majority : C.ind ? d.sh >= 100 * Math.max(...Object.entries(d.p.V).filter(([k]) => k !== (pe ? "I" : me.p)).map(([, x]) => x)) : d.sh >= 50;
+  else { big = d.pub ? `${d.pub.you}–${d.pub.opp}%` : f1(d.sh) + "%"; unit = ""; label = d.pub ? `Last published poll · ${qlab(d.pub.q)}` : C.ind ? "Three-way decided-voter model estimate" : pr ? `If you win the nomination: November polling against ${d.genOpp ? d.genOpp.nm : "the likely opponent"}` : "Polling estimate"; sub = d.pub ? `Poll of ${d.pub.n} likely voters: you ${d.pub.you}%, ${d.opp ? d.opp.nm : "your opponent"} ${d.pub.opp}%${d.pub.ind ? `, ${d.pub.indN || "the independent"} ${d.pub.ind}%` : ""}, ${d.pub.und}% undecided · ±${f1(d.pub.moe)} points per share, about ±${f1(2 * d.pub.moe)} on the lead` : C.ind ? "Three-way model · not a published poll" : `±${f1(d.moe)} points · two-party vote`; meter = cl(d.pub ? d.pub.two : d.sh, 0, 100); }
+  const win = d.pub ? d.pub.lead : C.k === "pres" ? d.gp.ev >= d.gp.majority : C.ind ? d.sh >= 100 * Math.max(...Object.entries(d.p.V).filter(([k]) => k !== (pe ? "I" : me.p)).map(([, x]) => x)) : d.sh >= 50;
   let extra = "";
   if (d.pub) extra += `<p class="el-note el-est"><small><b>Campaign estimate today: ${f1(d.sh)}% of decided voters</b> (the poll works out to ${f1(d.pub.two)}%). This is the game\u2019s own model of the race now, without sampling error. It can differ from the poll because the poll was taken ${d.pub.age <= 0 ? "this quarter" : nn(d.pub.age, "quarter") + " ago"}, is a sample of ${d.pub.n} voters, and cannot see what has changed since: advertising, field work and the money each side still has to spend.</small></p>`;
   if (!C.ind && d.hist.filter(x => Number.isFinite(x[1])).length > 1) { const chartH = lineChart([{ n: "Polling", c: "#e1c17f", d: d.hist }], { min: 30, max: 70, h: 118, labels: d.hist.map(x => qlab(x[0])), title: "Polling trend" }); if (chartH && !/class="(onept|m viz-empty)"/.test(chartH)) extra += chartH; }
@@ -271,7 +271,7 @@ function dangerWatch(C) {
   try {
     const me = G.me, k = contestOffice(C), def = C && (C.seat === me || (G.off >= 0 && C.seat && C.seat.P));
     if (!C || C.dead || !def) return null;
-    const rows = [], add = (lv, t, a) => rows.push({ lv, t, a });
+    const rows = [], add = (lv, t, a, poll) => rows.push({ lv, t, a, ...(poll ? { poll: 1 } : {}) });
     // The nomination comes first: a sitting officeholder can lose the primary before the general election.
     if (C.ph === "prim" && (C.hop[me.p] || []).length > 1) {
       const L = C.hop[me.p], sh = primShares(C, L, me.p), mine = sh[me.id] || 0, top = Math.max(...L.filter(x => x !== me).map(x => sh[x.id] || 0)), rv = L.filter(x => x !== me).sort((a, b) => (sh[b.id] || 0) - (sh[a.id] || 0))[0];
@@ -288,12 +288,14 @@ function dangerWatch(C) {
     const pp = typeof pwPub === "function" ? pwPub(C) : null;
     const pre = C.ph === "prim" ? "If you win the nomination, the last November poll against the likely opponent has you " : "Last poll: ";
     if (pp) {
-      const lead = pp.you - pp.opp, big = lead > 2 * pp.moe, und = pp.und > 0 ? `, ${pp.und}% undecided` : "", mg = `${pp.you}\u2013${pp.opp}${und}, margin \u00b1${f1(pp.moe)}`;
+      const lead = pp.you - pp.rival, big = lead > 2 * pp.moe, und = pp.und > 0 ? `, ${pp.und}% undecided` : "", mg = `${pp.you}\u2013${pp.opp}${pp.ind ? `, ${pp.indN || "the independent"} ${pp.ind}%` : ""}${und}, margin \u00b1${f1(pp.moe)} on each share`;
       add(big ? 0 : lead > 0 ? 1 : 2, lead > 0 ? `${pre}ahead by ${f1(lead)} (${mg})${big ? "" : ", within the margin"}.` : `${pre}behind by ${f1(-lead)} (${mg}).`,
-        !big ? "Spend where it moves the poll: ads and the ground game." : pp.und >= 5 ? `A poll is a snapshot: ${pp.und}% had not decided, and real polls in the last weeks typically miss by about 3.5 points, roughly twice their stated margin.` : "A poll is a snapshot: real polls in the last weeks typically miss by about 3.5 points, roughly twice their stated margin.");
+        !big ? "Spend where it moves the poll: ads and the ground game." : pp.und >= 5 ? `A poll is a snapshot: ${pp.und}% had not decided, and real polls in the last weeks typically miss by about 3.5 points on each candidate\u2019s share, roughly twice their stated margin, so a lead can move by about twice that.` : "A poll is a snapshot: real polls in the last weeks typically miss by about 3.5 points on each candidate\u2019s share, roughly twice their stated margin, so a lead can move by about twice that.", true);
     }
     const worst = Math.max(...rows.map(r => r.lv));
-    const shown = rows.map((r, i) => ({ ...r, i })).filter(r => r.a || r.lv).sort((a, b) => b.lv - a.lv || a.i - b.i).slice(0, 4);
+    const ranked = rows.map((r, i) => ({ ...r, i })).filter(r => r.a || r.lv || r.poll).sort((a, b) => b.lv - a.lv || a.i - b.i), shown = ranked.slice(0, 4), pr0 = ranked.find(r => r.poll);
+    // The published poll is the one number the player can check the others against: it always stays, taking the place of the lowest-ranked other row.
+    if (pr0 && !shown.includes(pr0)) shown[shown.length - 1] = pr0;
     return { lv: worst, rows: shown, head: worst === 2 ? "In danger" : worst === 1 ? "Keep watching" : "Looking safe" };
   } catch (x) { return null; }
 }

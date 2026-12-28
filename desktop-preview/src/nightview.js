@@ -213,7 +213,7 @@
     if (share == null || poll == null) return "";
     const gap = share - poll, abs = Math.abs(gap);
     return "Last published poll: " + f1H(poll) + "%. Final share: " + f1H(share) + "% — " +
-      (abs < 1 ? "within a point of the polling" : f1H(abs) + " points " + (gap > 0 ? "ahead of" : "behind") + " the polling") + ".";
+      (abs < 1 ? "within a point of the polling" : f1H(abs) + " points " + (gap > 0 ? "ahead of" : "behind") + " the polling") + "." + (typeof pollMoved === "function" && pollMoved(en) ? " " + pollMoved(en) : "");
   }
   function blocs(en) {
     if (!Array.isArray(en.bl)) return [];

@@ -36,7 +36,7 @@ function rkData(){
  const primary=pr&&inR&&!pe;
  const pub=pres||pr?null:pwPub(C);
  return{C,me,pr,inR,pe,pres,p,gp,s,sh,opp,riv,pst,pwhy,known,primary,ph:rkPhase(C),pub,
-  lead:pub?pub.two>=50:pres?(gp.ev>=gp.majority):C.ind?sh>=100*Math.max(...Object.entries(p.V).filter(([k])=>k!==(pe?"I":me.p)).map(([,v])=>v)):sh>=50,
+  lead:pub?pub.lead:pres?(gp.ev>=gp.majority):C.ind?sh>=100*Math.max(...Object.entries(p.V).filter(([k])=>k!==(pe?"I":me.p)).map(([,v])=>v)):sh>=50,
   tr:theme(),A:t=>adAmt(C,t,"nat")}}
 // Primary standing first; the general-election figure is a separate, labelled party projection.
 function rkStand(d){
@@ -45,11 +45,13 @@ function rkStand(d){
   out.prim={v,rank,n:rows.length,lead:rows[0],youLead:rows[0]===d.me,txt:rows.length<2?"No other candidate has filed in the "+PN(d.me.p)+" primary.":rows[0]===d.me?"You lead the field.":esc(rows[0].nm)+" leads with "+rkPct(d.pst[rows[0].id])+"."}}
  out.gen=d.pres
   ?{lab:d.C.ind?"General election · three-way model":"General election · your party’s projection",big:d.gp.ev+"",unit:" EV",sub:`${d.gp.tossups} EV in toss-up states · ${d.gp.majority} to win`,note:d.primary?"A projection for your party from state polling if it is nominated. It says nothing about whether you win the nomination.":d.C.ind?"A model estimate, not a published poll.":"A projection from state polling, not a count."}
-  :{lab:d.C.ind?"General election · three-way model":d.primary?"General election · if you win the nomination":d.pub?"General election · last published poll":"General election · polling estimate",big:d.pub?`${d.pub.you}–${d.pub.opp}%`:rkPct(d.sh),unit:"",sub:d.pub?`Published poll, ${qlab(d.pub.q)}: ${d.pub.und}% undecided · ±${f1(2*d.pub.moe)} on the lead. Campaign estimate today: ${rkPct(d.sh)}.`:d.C.ind?"Three-way model, not a published poll":`±${f1(d.p.moe)} points · two-party vote`,note:d.primary?"Polling against the likely opponent. It cannot be moved until the nomination is settled.":"Polls carry a margin of error and cannot see turnout or late deciders."};
+  :{lab:d.pub?"General election · last published poll":d.C.ind?"General election · three-way model":d.primary?"General election · if you win the nomination":"General election · polling estimate",big:d.pub?`${d.pub.you}–${d.pub.opp}%`:rkPct(d.sh),unit:"",sub:d.pub?`Published poll, ${qlab(d.pub.q)}: ${d.pub.ind?`${d.pub.indN||"the independent"} ${d.pub.ind}%, `:""}${d.pub.und}% undecided · ±${f1(2*d.pub.moe)} on the lead. Campaign estimate today: ${rkPct(d.sh)}.`:d.C.ind?"Three-way model, not a published poll":`±${f1(d.p.moe)} points · two-party vote`,note:d.primary?"Polling against the likely opponent. It cannot be moved until the nomination is settled.":"Polls carry a margin of error and cannot see turnout or late deciders."};
  return out}
 function rkStandH(d,big){const s=rkStand(d),P=s.prim;
  return`<div class="rk-stand-pair${big?" big":""}">${P?`<div class="rk-stat prim"><small>Primary standing · ${esc(PN(d.me.p))} nomination</small><b class="rk-num">${rkPct(P.v)}</b><span class="rk-verdict">${rkOrd(P.rank)} of ${P.n} · ${P.youLead?"leading":"behind"}</span><small class="rk-fine">${P.txt}</small></div>`:""}
  <div class="rk-stat gen ${d.lead?"ahead":"behind"}${P?" sub":""}"><small>${esc(s.gen.lab)}</small><b class="rk-num">${esc(s.gen.big)}<i>${esc(s.gen.unit)}</i></b>${P?"":`<span class="rk-verdict">${d.lead?"Ahead":"Behind"}</span>`}<small class="rk-fine">${esc(s.gen.sub)}</small><small class="rk-fine">${esc(s.gen.note)}</small></div></div>`}
+// The figure a candidate has in the last published poll, or null when there is none: every panel prints the poll before the model.
+const rkPub=(d,c)=>!d.pub||!c?null:c===d.me?d.pub.you:c===d.C.ind?d.pub.ind:d.pub.opp;
 // The moves a campaign can make this quarter, with their real price. One list, three presentations.
 function rkMoves(d){
  const {C,s}=d,out=[],cash=G.cash,cap=G.cap,add=(o)=>out.push(o),slotWhy=cap<1?"No schedule slot is left this quarter.":"";
@@ -150,17 +152,17 @@ function precinctGauge(share,other){
 function precinctMatch(d){
  const candidate=(c,side,label,value)=>`<div class="pc-person ${side}">${c?rkFace(c,82):""}<div><small>${label}</small>${c?`<button class="lnk" onclick="openPro(${c.id})">${esc(c.nm)}</button>`:""}<strong>${value}</strong></div></div>`;
  const electoral=d.pres&&!d.primary;
- const mine=d.primary?d.pst[d.me.id]:electoral?100*d.gp.ev/d.gp.total:d.sh;
+ const mine=d.primary?d.pst[d.me.id]:electoral?100*d.gp.ev/d.gp.total:d.pub?d.pub.you:d.sh;
  let rival=null,other=0;
  if(d.primary){
   rival=d.riv.slice().sort((a,b)=>d.pst[b.id]-d.pst[a.id])[0];
   if(rival)other=d.pst[rival.id]
  }else if(!d.pres&&!d.pr){
-  const value=c=>d.C.ind?100*(d.p.V[c===d.C.ind?"I":c.p]||0):100-mine;
+  const value=c=>d.pub?rkPub(d,c):d.C.ind?100*(d.p.V[c===d.C.ind?"I":c.p]||0):100-mine;
   rival=d.riv.slice().sort((a,b)=>value(b)-value(a))[0];
   if(rival)other=value(rival)
  }
- const label=d.primary?"Primary standing":d.pres?"Electoral vote share":d.C.ind?"Three-way estimate":"General election poll";
+ const label=d.primary?"Primary standing":d.pres?"Electoral vote share":d.pub?"Last published poll":d.C.ind?"Three-way estimate":"Polling estimate";
  const gap=mine-other,verdict=!rival?d.primary?"Unopposed":d.pres?d.gp.ev+" of "+d.gp.total+" EV":"Projected share":Math.abs(gap)<.05?"Level":f1(Math.abs(gap))+" points "+(gap>0?"ahead":"behind");
  const fallback=d.primary?"No challenger":d.pres?"Winning threshold":"Other candidates";
  return `<section class="pc-match" aria-label="Race standings">
@@ -186,7 +188,7 @@ function rkA(d){
 function rkB(d){
  const {C}=d;if(!d.inR)return rkOut(d);
  const field=d.pr?(d.pe?d.riv:C.hop[d.me.p].slice()):[C.nom.D,C.nom.R,C.ind].filter(Boolean);
- const share=c=>d.pr?d.pst[c.id]:(()=>{if(d.pres||!d.p)return NaN;if(!C.ind)return c.p===d.me.p?d.sh:100-d.sh;const V=d.p.V;return 100*(V[c===C.ind?"I":c.p]||0)})();
+ const share=c=>d.pr?d.pst[c.id]:(()=>{if(d.pres||!d.p)return NaN;if(d.pub)return rkPub(d,c);if(!C.ind)return c.p===d.me.p?d.sh:100-d.sh;const V=d.p.V;return 100*(V[c===C.ind?"I":c.p]||0)})();
  const sorted=field.slice().sort((a,b)=>(share(b)||0)-(share(a)||0));
  const mx=Math.max(1,...sorted.map(c=>share(c)||0));
  const ballot=sorted.map((c,ix)=>{const you=c===d.me,v=share(c),i=rkCandInfo(d,c);

@@ -526,7 +526,7 @@ function hqHire(r,on){const C=G.camp,q=hqQuote(r,C);if(!q||!C||C.dead){msg="Staf
 // Patel $86k, Holt $19k, Johnson $3.9k, Taylor $1k: contenders raise millions, long shots a few thousand to under $100k, 0.01 to 0.3% of a typical Senate race's cost.
 // The final push: how much of the account goes into election-week ads (at the rush rate) and how much is kept for the next campaign. The player chooses; the default spends everything
 // unless an incumbent is clearly ahead in the last published poll (lead beyond twice the margin of error), when half is kept. The choice belongs to one contest (a new campaign resets it).
-function fpShare(C){if(!C)return 1;if(G.fp&&G.fp.cid===C.id)return G.fp.v;const p=typeof pwPub=="function"?pwPub(C):null;return C.seat===G.me&&p&&p.you-p.opp>2*p.moe?.5:1}
+function fpShare(C){if(!C)return 1;if(G.fp&&G.fp.cid===C.id)return G.fp.v;const p=typeof pwPub=="function"?pwPub(C):null;return C.seat===G.me&&p&&p.you-p.rival>2*p.moe?.5:1}
 function fpSet(v){const C=G.camp;if(!C||C.dead)return;G.fp={cid:C.id,v:cl(+v||0,0,1)};render()}
 function fundRatio(k){const C=G.camp;if(!C||C.dead||!C.k||contestOffice(C)!==k||!inRace(C))return 1;try{const b=pwBallot(pwRace(),pwTrue()),me=b.field.find(c=>c.you),top=Math.max(0,...b.field.filter(c=>!c.you).map(c=>c.sh));return me&&top>0?cl(me.sh/top,0,1):1}catch(e){return 1}}
 // Fundraising in real dollars (docs/research/campaign-money.md). A household-name candidate who spends twelve schedule slots on calls raises about 70% of what the race costs in total (mreal);
@@ -626,7 +626,8 @@ function mkNight(C,ex,R,yr,out){const en={yr,fr:[],sum:[],seen:0,t:0},c=C||ex.fi
  en.mine=mine;en.myShare=onBallot?(ind?pv.I:pv[me.p])*100:null;
  // The history stores the Democratic share. Presidential entries are home-state polls,
  // and a three-way race cannot infer Republican or independent support from that share.
- en.myPoll=onBallot&&c.k!=="pres"&&(me.p==="D"&&!ind||me.p==="R"&&!c.ind)&&Number.isFinite(poll)?(pubP&&mine?pubP.two:(me.p==="D"?poll:100-poll)):null;
+ en.myPoll=!onBallot||c.k==="pres"||ind?null:pubP&&mine?pubP.two:!c.ind&&Number.isFinite(poll)?(me.p==="D"?poll:100-poll):null;
+ try{if(c.k!=="pres"&&c.snap&&c.snap.t&&r.P&&onBallot){const sg=me.p==="D"?1:-1;en.mv=r.P.map(x=>[x[0],(x[1]-(c.snap.t[x[0]]||0))*sg]).filter(x=>Math.abs(x[1])>=.8).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(x=>[x[0],+x[1].toFixed(1)])}}catch(e){}
  en.cons=consq(C,r);return en}
 // The player's own result separates what the campaign controlled from circumstances, so a loss says what to change.
 // Shown only after the race is decided; the terms are the published model terms, the hidden ones are not listed.
@@ -640,6 +641,9 @@ function whyRace(P,s,won){
 const RW_WORD={"Partisan lean":"the state’s partisan lean","Incumbency":"incumbency","Economic mood":"the mood of the economy","Ideology fit":"how closely your views match the voters’","Name recognition":"your name recognition","Favorability":"how voters regard you","Advertising":"your advertising","Ground game":"your field organization","Endorsements":"your endorsements","Debate":"your debate performance"};
 const rwList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 function rwStore(h,o){G.rwl=G.rwl||{};G.rwl[h]=o;const ks=Object.keys(G.rwl);while(ks.length>6)delete G.rwl[ks.shift()]}
+// What moved between the last published poll and the count, in the model's own terms (the quarter's snapshot against the result), for the election-night line. Pure.
+function pollMoved(en){const mv=en&&en.mv;if(!mv||!mv.length)return"";const w=x=>x==="Local factors"?"local factors no poll could see":x==="Late deciders"?"voters who decided late":x==="Turnout"?"turnout":(RW_WORD[x]||x.toLowerCase());
+ return "After that poll: "+mv.map(x=>`${w(x[0])} ${x[1]>0?"+":"\u2212"}${f1(Math.abs(x[1]))}`).join(", ")+" (points of share)."}
 function raceTerms(P,s){return (P||[]).map(x=>[x[0],x[1]*s]).filter(x=>Math.abs(x[1])>=.05).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))}
 function raceStory(C,r,won,mine){
  const pv=contestPopularShares(C,r),c=[[C.nom.D,"D"],[C.nom.R,"R"],...(C.ind?[[C.ind,"I"]]:[])].filter(x=>x[0]),pt=p=>p=="I"?"independent":p;

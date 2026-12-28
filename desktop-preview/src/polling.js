@@ -41,9 +41,12 @@ function pwRace(){const C=G.camp;if(C&&!C.dead&&C.k&&inRace(C)){const k=contestO
 // the polls that belong to the race now being measured (records saved before this existed fall back to the office)
 // The published polls of this contest's general election, newest last, each as the player's two-party share. This is the one number every screen shows as "the poll":
 // Elections, the race view, the desk warning and election night's "last poll" all read it, so two screens can never print different polls for the same race.
-// Reads G.pw only (never records, never draws a random number). Null for the presidency, independents, primaries and before the first poll.
-function pwPubRows(C){if(!C||!C.k||C.k==="pres"||C.ind||G.me.aff==="I")return[];const k=contestOffice(C),rk=[k,C.yr,pwScopeOf(k,C),"gen"].join("|");
- return(G.pw||[]).filter(x=>x.rk===rk&&x.you>0&&x.opp>0).map(x=>({q:x.q,n:x.n,moe:x.moe,you:x.you,opp:x.opp,und:x.und,two:100*x.you/(x.you+x.opp)}))}
+// Reads G.pw only (never records, never draws a random number). Null for the presidency, a player running as an independent, primaries and before the first poll.
+// With an independent in the race `two` is the player's share of everyone who has decided (three-way), `ind`/`indN` the independent's figure and name, and `rival` the strongest other candidate.
+function pwPubRows(C){if(!C||!C.k||C.k==="pres"||C.ind===G.me||G.me.aff==="I")return[];const k=contestOffice(C),rk=[k,C.yr,pwScopeOf(k,C),"gen"].join("|");
+ return(G.pw||[]).filter(x=>x.rk===rk&&x.you>0&&x.opp>0).map(x=>{
+  const i=C.ind&&Array.isArray(x.f)?x.f.find(c=>c[1]==="I"&&!c[3]&&Number.isFinite(c[2])):null,ind=i?i[2]:0,rival=Math.max(x.opp,ind);
+  return{q:x.q,n:x.n,moe:x.moe,you:x.you,opp:x.opp,und:x.und,ind,indN:i?i[0]:"",rival,lead:x.you>=rival,two:100*x.you/(x.you+x.opp+ind)}})}
 function pwPub(C){const r=pwPubRows(C);return r.length?{...r[r.length-1],age:G.n.q-r[r.length-1].q,rows:r}:null}
 const pwHere=(R)=>(G.pw||[]).filter(x=>x.rk?x.rk==R.rk:x.k==R.k);
 // Match the election result’s population-weighted popular-vote model, without revealing hidden election-day noise.
