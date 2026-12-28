@@ -4,10 +4,12 @@
 //   and the ballot test (who would they vote for). They move independently; a private citizen has no job approval.
 // Everything here is deterministic (hn) and never consumes rnd() or creates people, so it is safe to call while rendering.
 const PWF=[["Tri-County Research",1.2],["Capitol Survey Group",-1.0],["Midlands Institute",.4],["Granite Opinion Lab",-.5],["Voter Panel Network",.9]];
-const pwSeed=()=>G.home.charCodeAt(0)*31+G.home.charCodeAt(1)*7+((G.me&&G.me.nm)||"").length;
+const pwSeed=()=>G.home.charCodeAt(0)*31+G.home.charCodeAt(1)*7+((G.me&&G.me.nm)||"").length+(G.pws||0);
 const pwJob=()=>G.off>=0;
 const pwNum=(k)=>{const q=G.n.q,s=pwSeed();return hn(s+k,q*3.1)+hn(s+k*2,q*5.7+1)-1};
-const pwStock=()=>{const C=G.camp;return C&&C.k&&inRace(C)?C.cs?.[G.me.id]:null};
+// The campaign\'s recognition stock keeps counting after a lost primary, until the result is applied and written back to the person (applyContest); otherwise the
+// months after a loss showed the old, lower figure from before the campaign.
+const pwStock=()=>{const C=G.camp;return C&&C.k&&!C.dead&&!C.res&&(inRace(C)||C.out==="primary")?C.cs?.[G.me.id]:null};
 function pwNid(){const me=G.me,s=pwStock();return cl(s?s.nid:(me.nid!=null?me.nid:fame()),1,99)}
 // favorability among those who know you: reputation, groups, the district's partisanship, and (for office holders) job performance
 function pwFavAmong(){const me=G.me,s=pwStock(),f=s?s.fav:(me.fav||0),gr=Object.values(G.grp||{}),mean=gr.length?gr.reduce((a,g)=>a+g.rel,0)/gr.length:0,dl=me.dst&&Number.isFinite(me.dst.dl)?me.dst.dl:h0().lean,al=cl((me.p=="D"?1:-1)*dl*.1,-3,3);
@@ -37,6 +39,12 @@ function pwIncumbent(k,yr){let i=null;try{i=incOf(k||pwKey(),yr||pwYear(k||pwKey
 function pwRace(){const C=G.camp;if(C&&!C.dead&&C.k&&inRace(C)){const k=contestOffice(C),scope=pwScopeOf(k,C);return{k,C,opp:mainOpp(C),yr:C.yr,ph:C.ph,scope,rk:[k,C.yr,scope,C.ph].join("|")}}
  const k=pwKey(),yr=pwYear(k);return{k,C:null,opp:pwIncumbent(k,yr),yr,ph:"pre",scope:pwScopeOf(k),rk:[k,yr,pwScopeOf(k),"pre"].join("|")}}
 // the polls that belong to the race now being measured (records saved before this existed fall back to the office)
+// The published polls of this contest's general election, newest last, each as the player's two-party share. This is the one number every screen shows as "the poll":
+// Elections, the race view, the desk warning and election night's "last poll" all read it, so two screens can never print different polls for the same race.
+// Reads G.pw only (never records, never draws a random number). Null for the presidency, independents, primaries and before the first poll.
+function pwPubRows(C){if(!C||!C.k||C.k==="pres"||C.ind||G.me.aff==="I")return[];const k=contestOffice(C),rk=[k,C.yr,pwScopeOf(k,C),"gen"].join("|");
+ return(G.pw||[]).filter(x=>x.rk===rk&&x.you>0&&x.opp>0).map(x=>({q:x.q,n:x.n,moe:x.moe,you:x.you,opp:x.opp,und:x.und,two:100*x.you/(x.you+x.opp)}))}
+function pwPub(C){const r=pwPubRows(C);return r.length?{...r[r.length-1],age:G.n.q-r[r.length-1].q,rows:r}:null}
 const pwHere=(R)=>(G.pw||[]).filter(x=>x.rk?x.rk==R.rk:x.k==R.k);
 // Match the election result’s population-weighted popular-vote model, without revealing hidden election-day noise.
 function pwNationalShares(C){const st={};for(const id of Object.keys(G.S))if(id!=="DC")st[id]=shareOf(C,{st:id,dl:G.S[id].lean,poll:1});st.DC=shareOf(C,{st:"DC",dl:78,poll:1});return contestPopularShares(C,{st})}
