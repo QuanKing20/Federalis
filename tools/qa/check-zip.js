@@ -49,7 +49,10 @@ async function main() {
         { windowsHide: true, env: { ...process.env, RP_GAME_ZIP: path.resolve(arg), RP_GAME_DIR: tmp } });
     }
     else cp.execFileSync("unzip", ["-q", path.resolve(arg), "-d", tmp]);
-    dir = fs.existsSync(path.join(tmp, "Republic")) ? path.join(tmp, "Republic") : tmp;
+    const roots = [tmp, path.join(tmp, "Republic"), path.join(tmp, "desktop-preview")]
+      .filter(root => fs.existsSync(path.join(root, "tools", "runtime-profile", "inventory.json")));
+    if (roots.length !== 1) throw Error("Expected exactly one game inventory in the ZIP, found " + roots.length);
+    dir = roots[0];
   }
   const problems = await checkDir(path.resolve(dir));
   if (problems.length) { console.error("FAIL (" + problems.length + "):\n" + [...new Set(problems)].slice(0, 40).join("\n")); process.exit(1); }
