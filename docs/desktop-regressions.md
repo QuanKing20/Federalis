@@ -1,0 +1,206 @@
+# Desktop gameplay regressions
+
+Run the desktop and standalone scenarios from the repository root with Node.
+
+```sh
+node --test "tests/desktop*.test.js" "tests/hourly*.test.js"
+```
+
+The following additional scenarios use the desktop runtime. Browser tests require Playwright with Chromium installed. Run the browser test files listed below with node --test. The shared launcher-inventory-pin test verifies all desktop inventory entries.
+
+The desktop runtime lives in `desktop-preview`. Older tests written before the directory split use that runtime here. The classic game at the repository root has separate behavior and tests.
+
+This batch adds Senate conference tie breaks, sequential federal tax and grant estimates, permit and regulation validation, and wage agenda eligibility. It tests previously integrated behavior including the live-offer changes in #1044. A source PR in the table identifies the original scenario. Its entire branch is not imported.
+
+| Source | Scenario | Regression file |
+| --- | --- | --- |
+| [#430](https://github.com/QuanKing20/Republic/pull/430) | Release unavailable mentors so careers can recover | `tests/hourly-mentor-lifecycle.test.js` |
+| [#431](https://github.com/QuanKing20/Republic/pull/431) | Charge NPC campaigns only for actual purchases | `tests/hourly-npc-campaign-budget.test.js` |
+| [#432](https://github.com/QuanKing20/Republic/pull/432) | Use defense beliefs for military appropriations | `tests/hourly-defense-beliefs.test.js` |
+| [#438](https://github.com/QuanKing20/Republic/pull/438) | Honor temporary immigration policy expiry in legislative forecasts | `tests/hourly-immigration-projection-expiry.test.js` |
+| [#439](https://github.com/QuanKing20/Republic/pull/439) | Prevent duplicate county committee endorsements | `tests/hourly-county-endorsement.test.js` |
+| [#442](https://github.com/QuanKing20/Republic/pull/442) | Honor individual Supreme Court provision votes | `tests/hourly-court-provision-ties.test.js` |
+| [#444](https://github.com/QuanKing20/Republic/pull/444) | Reconcile prison population after court-ordered releases | `tests/hourly-court-release-accounting.test.js` |
+| [#445](https://github.com/QuanKing20/Republic/pull/445) | Preserve NPC disaster relief outside player executive decisions | `tests/hourly-npc-disaster-relief.test.js` |
+| [#446](https://github.com/QuanKing20/Republic/pull/446) | Honor minimum military readiness in NPC crisis responses | `tests/hourly-foreign-readiness.test.js` |
+| [#448](https://github.com/QuanKing20/Republic/pull/448) | Preserve repeated provisions in conference reports | `tests/hourly-conference-provision-multiplicity.test.js` |
+| [#452](https://github.com/QuanKing20/Republic/pull/452) | Correct debtor direction in legislative favors | `tests/hourly-favor-direction.test.js` |
+| [#453](https://github.com/QuanKing20/Republic/pull/453) | Prevent double penalties for broken vote commitments | `tests/hourly-vote-promise-penalty.test.js` |
+| [#456](https://github.com/QuanKing20/Republic/pull/456) | Fix independent NPC caucus creating fictitious player goodwill | `tests/hourly-independent-caucus-memory.test.js` |
+| [#460](https://github.com/QuanKing20/Republic/pull/460) | Preserve deferred court ruling follow-ups | `tests/hourly-court-story-selection.test.js` |
+| [#466](https://github.com/QuanKing20/Republic/pull/466) | Honor explicit quarter legislative sunsets | `tests/hourly-quarter-sunset.test.js` |
+| [#487](https://github.com/QuanKing20/Republic/pull/487) | Enforce co-sponsor cap on NPC bills | `candidate-qa/hourly-cosponsor-cap.cjs` |
+| [#490](https://github.com/QuanKing20/Republic/pull/490) | Correct nationwide presidential ballot estimates | `candidate-qa/hourly-national-ballot.cjs` |
+| [#491](https://github.com/QuanKing20/Republic/pull/491) | Correct NPC campaign strategy in three-way elections | `candidate-qa/hourly-three-way-strategy.cjs` |
+| [#492](https://github.com/QuanKing20/Republic/pull/492) | Restore rival organizer renewal after retirement | `candidate-qa/hourly-rival-renewal.cjs` |
+| [#493](https://github.com/QuanKing20/Republic/pull/493) | End endorsement interviews when a campaign exits its race | `candidate-qa/hourly-endorsement-race-lifecycle.cjs` |
+| [#494](https://github.com/QuanKing20/Republic/pull/494) | End private community project decisions upon taking office | `candidate-qa/hourly-project-office-lifecycle.cjs` |
+| [#495](https://github.com/QuanKing20/Republic/pull/495) | Validate independent ballot petitions at acceptance | `candidate-qa/hourly-independent-petition.cjs` |
+| [#497](https://github.com/QuanKing20/Republic/pull/497) | Remove stale caucus influence after policy amendments | `candidate-qa/hourly-caucus-amendment.cjs` |
+| [#500](https://github.com/QuanKing20/Republic/pull/500) | Reserve named opponents until the election count | `candidate-qa/hourly-comeback-eligibility.cjs` |
+| [#503](https://github.com/QuanKing20/Republic/pull/503) | Lapse emergency orders after a refused legislative extension | `candidate-qa/hourly-emergency-refusal.cjs` |
+| [#504](https://github.com/QuanKing20/Republic/pull/504) | Preserve independent NPC policy positions across caucus membership | `candidate-qa/hourly-independent-beliefs.cjs` |
+| [#506](https://github.com/QuanKing20/Republic/pull/506) | Allow NPC states to renew expired laws | `candidate-qa/hourly-npc-law-expiry.cjs` |
+| [#507](https://github.com/QuanKing20/Republic/pull/507) | Prevent War Powers funding limits from increasing defense spending | `candidate-qa/hourly-war-powers-funding.cjs` |
+| [#509](https://github.com/QuanKing20/Republic/pull/509) | Honor vice-presidential tie breaks in Senate reconciliation | `candidate-qa/hourly-reconciliation-vp.cjs` |
+| [#511](https://github.com/QuanKing20/Republic/pull/511) | End private crew decisions when taking office | `candidate-qa/hourly-crew-office-lifecycle.cjs` |
+| [#518](https://github.com/QuanKing20/Republic/pull/518) | Require sitting chamber colleagues for co-sponsorship | `candidate-qa/hourly-cosponsor-eligibility.cjs` |
+| [#523](https://github.com/QuanKing20/Republic/pull/523) | Correct federal legislative cost estimates at rate bounds | `candidate-qa/hourly-federal-tax-sequence.cjs` |
+| [#524](https://github.com/QuanKing20/Republic/pull/524) | End active legislative feuds when rivals leave office | `candidate-qa/hourly-feud-lifecycle.cjs` |
+| [#530](https://github.com/QuanKing20/Republic/pull/530) | Restore law scheduler status after appellate reversal | `candidate-qa/hourly-court-restoration-expiry.cjs` |
+| [#538](https://github.com/QuanKing20/Republic/pull/538) | Conserve prison stock during extreme release quarters | `candidate-qa/hourly-prison-release-bounds.cjs` |
+| [#547](https://github.com/QuanKing20/Republic/pull/547) | Rank campaign record ads by strongest legislative record | `candidate-qa/hourly-campaign-theme-ranking.cjs` |
+| [#550](https://github.com/QuanKing20/Republic/pull/550) | Poll active legislative re-elections by actual office | `candidate-qa/hourly-poll-race-office.cjs` |
+| [#558](https://github.com/QuanKing20/Republic/pull/558) | Honor valid petitions for independent incumbent ballot access | `candidate-qa/hourly-independent-incumbent-petition.cjs` |
+| [#560](https://github.com/QuanKing20/Republic/pull/560) | Count first public-service quarter once | `candidate-qa/hourly-service-record.cjs` |
+| [#561](https://github.com/QuanKing20/Republic/pull/561) | Prevent exhausted press teams from reversing forum response benefits | `candidate-qa/hourly-crew-press-fatigue.cjs` |
+| [#562](https://github.com/QuanKing20/Republic/pull/562) | Preserve accepted promises after a declined vote trade | `candidate-qa/hourly-declined-trade.cjs` |
+| [#563](https://github.com/QuanKing20/Republic/pull/563) | Honor vice-presidential tie breaks on War Powers authorization | `candidate-qa/hourly-war-powers-vp.cjs` |
+| [#564](https://github.com/QuanKing20/Republic/pull/564) | End candidate forums when their election campaign ends | `candidate-qa/hourly-candidate-forum-race.cjs` |
+| [#565](https://github.com/QuanKing20/Republic/pull/565) | Keep zero-emissions standards numerically stable | `candidate-qa/hourly-zero-emissions.cjs` |
+| [#566](https://github.com/QuanKing20/Republic/pull/566) | Honor vice-presidential tie breaks on Fed chair confirmations | `candidate-qa/hourly-fed-confirmation-tie.cjs` |
+| [#567](https://github.com/QuanKing20/Republic/pull/567) | Honor legislative confirmation votes for NPC cabinet nominees | `candidate-qa/hourly-confirmation-player-vote.cjs` |
+| [#568](https://github.com/QuanKing20/Republic/pull/568) | Attribute court penalties to executive order authors | `candidate-qa/hourly-order-attribution.cjs` |
+| [#569](https://github.com/QuanKing20/Republic/pull/569) | Settle returned legislative favors at the actual vote | `candidate-qa/hourly-favor-rollcall.cjs` |
+| [#586](https://github.com/QuanKing20/Republic/pull/586) | End active mentorship after a mentor dies | `candidate-qa/hourly-deceased-mentor.cjs` |
+| [#588](https://github.com/QuanKing20/Republic/pull/588) | Prevent deceased sponsors from participating in community projects | `candidate-qa/hourly-project-sponsor-lifecycle.cjs` |
+| [#589](https://github.com/QuanKing20/Republic/pull/589) | End crew rival decisions when their organizer retires | `candidate-qa/hourly-crew-rival-receipts.cjs` |
+| [#590](https://github.com/QuanKing20/Republic/pull/590) | Prevent spending on closed or completed citizen petition drives | `candidate-qa/hourly-petition-action-window.cjs` |
+| [#591](https://github.com/QuanKing20/Republic/pull/591) | Prevent spending schedule slots on closed higher-office petitions | `candidate-qa/hourly-higher-petition-window.cjs` |
+| [#596](https://github.com/QuanKing20/Republic/pull/596) | Prevent committee refusals from fulfilling constituent pledges | `candidate-qa/hourly-pledge-markup.cjs` |
+| [#605](https://github.com/QuanKing20/Republic/pull/605) | Bound justice clearance under cumulative police funding | `candidate-qa/hourly-justice-clearance.cjs` |
+| [#611](https://github.com/QuanKing20/Republic/pull/611) | Prevent stale mentorship and campaign invitations after NPC death | `candidate-qa/hourly-network-invitation-lifecycle.cjs` |
+| [#618](https://github.com/QuanKing20/Republic/pull/618) | Prevent duplicate interest-group endorsements in grassroots campaigns | `candidate-qa/hourly-grassroots-endorsement.cjs` |
+| [#624](https://github.com/QuanKing20/Republic/pull/624) | Preserve staggered state legislative seat classes after NPC turnover | `candidate-qa/hourly-npc-seat-class.cjs` |
+| [#626](https://github.com/QuanKing20/Republic/pull/626) | Correct prison spending signals in legislative voting | `candidate-qa/hourly-prison-spending-belief.cjs` |
+| [#627](https://github.com/QuanKing20/Republic/pull/627) | Cancel stale special elections after seat turnover | `candidate-qa/hourly-special-election-vacancy.cjs` |
+| [#629](https://github.com/QuanKing20/Republic/pull/629) | Prevent NPC fiscal deals from reversing tax direction | `candidate-qa/hourly-npc-tax-direction.cjs` |
+| [#630](https://github.com/QuanKing20/Republic/pull/630) | Prevent courts from restoring expired delayed laws | `candidate-qa/hourly-expired-court-restoration.cjs` |
+| [#631](https://github.com/QuanKing20/Republic/pull/631) | End co-sponsorship debts when a participant dies | `candidate-qa/hourly-deceased-cosponsor-debts.cjs` |
+| [#635](https://github.com/QuanKing20/Republic/pull/635) | Prevent visits and calls to deceased political contacts | `candidate-qa/hourly-deceased-network-contact.cjs` |
+| [#639](https://github.com/QuanKing20/Republic/pull/639) | Stop passive petition gains after filing closes or qualification | `candidate-qa/hourly-passive-petition-window.cjs` |
+| [#853](https://github.com/QuanKing20/Republic/pull/853) | Prevent duplicate Senate appointees after chamber changes | `tests/hourly-senate-appointee.test.js` |
+| [#862](https://github.com/QuanKing20/Republic/pull/862) | Correct community project opening credit and sponsor attendance | `tests/hourly-project-opening-credit.test.js` |
+| [#904](https://github.com/QuanKing20/Republic/pull/904) | Poll the officeholder's actual re-election cycle | `tests/hourly-held-seat-poll.test.js` |
+| [#911](https://github.com/QuanKing20/Republic/pull/911) | Resolve crew poaching decisions directly from the story inbox | `tests/hourly-story-inbox-options.test.js` |
+| [#922](https://github.com/QuanKing20/Republic/pull/922) | Price federal grant proposals at their actual bounded rates | `tests/hourly-federal-grant-estimate.test.js` |
+| [#928](https://github.com/QuanKing20/Republic/pull/928) | Gameplay • honor deterministic presidential electoral ties | `tests/hourly-presidential-tie.test.js` |
+| [#932](https://github.com/QuanKing20/Republic/pull/932) | Forecast campaign investments through the actual primary date | `tests/hourly-primary-forecast-calendar.test.js` |
+| [#933](https://github.com/QuanKing20/Republic/pull/933) | Honor legislative election of state justices | `tests/hourly-legislative-justice-selection.test.js` |
+| [#940](https://github.com/QuanKing20/Republic/pull/940) | Gameplay • close late co-sponsorship requests when obligation lapses | `tests/hourly-cosponsor-expiry.test.js` |
+| [#941](https://github.com/QuanKing20/Republic/pull/941) | Gameplay • retire executive invitations when the player leaves executive office | `tests/hourly-executive-invitation-office.test.js` |
+| [#943](https://github.com/QuanKing20/Republic/pull/943) | Prevent stale vice presidential ambition decisions | `tests/hourly-vp-lifecycle.test.js` |
+| [#948](https://github.com/QuanKing20/Republic/pull/948) | Prevent local fight requests to deceased representatives | `tests/hourly-local-fight-contact.test.js` |
+| [#968](https://github.com/QuanKing20/Republic/pull/968) | Exclude active electoral rivals from endorsement targets | `tests/hourly-active-candidate-endorsement.test.js` |
+| [#975](https://github.com/QuanKing20/Republic/pull/975) | Prevent new personal co-sponsorship with deceased sponsors | `tests/hourly-deceased-cosponsor.test.js` |
+| [#983](https://github.com/QuanKing20/Republic/pull/983) | Do not charge the state twice for the initiating insurance storm | `tests/hourly-insurance-second-storm.test.js` |
+| [#988](https://github.com/QuanKing20/Republic/pull/988) | Honor Senate tie breaks on conference reports | `tests/hourly-conference-vp-tie.test.js` |
+| [#994](https://github.com/QuanKing20/Republic/pull/994) | Honor campaign manager rest and retirement during quarterly programs | `tests/hourly-crew-manager-availability.test.js` |
+| [#995](https://github.com/QuanKing20/Republic/pull/995) | Keep welfare pledges tied to their actual program area | `tests/hourly-pledge-program-area.test.js` |
+| [#997](https://github.com/QuanKing20/Republic/pull/997) | Credit signature issues only for enacted provisions | `tests/hourly-signature-final-text.test.js` |
+| [#998](https://github.com/QuanKing20/Republic/pull/998) | Attribute War Powers approval to the President, not unrelated officeholders | `tests/hourly-foreign-accountability.test.js` |
+| [#1000](https://github.com/QuanKing20/Republic/pull/1000) | Direct crisis calls to the sitting governor | `tests/hourly-crisis-governor.test.js` |
+| [#1001](https://github.com/QuanKing20/Republic/pull/1001) | Reject stale junior mentorship invitations outside the current chamber | `tests/hourly-mentee-chamber.test.js` |
+| [#1006](https://github.com/QuanKing20/Republic/pull/1006) | Prevent attacks on unavailable candidate forum opponents | `tests/hourly-forum-opponent.test.js` |
+| [#1013](https://github.com/QuanKing20/Republic/pull/1013) | Reject explicit zero-percent permitting reforms | `tests/hourly-energy-permit-zero.test.js` |
+| [#1016](https://github.com/QuanKing20/Republic/pull/1016) | Prevent misinterpreted absolute regulation targets and no-op bills | `tests/hourly-regulation-target.test.js` |
+| [#1027](https://github.com/QuanKing20/Republic/pull/1027) | Enforce NPC wage uniformity agenda eligibility | `tests/hourly-wage-uniformity-eligibility.test.js` |
+| [#1035](https://github.com/QuanKing20/Republic/pull/1035) | Prevent renewal of unstarted sector relief programs | `tests/hourly-sector-aid-lifecycle.test.js` |
+| [#426](https://github.com/QuanKing20/Republic/pull/426) | Stop campaign activity and payroll after a missed filing deadline | `tests/hourly-filing-deadline.test.js` |
+| [#433](https://github.com/QuanKing20/Republic/pull/433) | Honor resting volunteers in community projects | `tests/hourly-project-crew-rest.test.js` |
+| [#435](https://github.com/QuanKing20/Republic/pull/435) | Respect volunteer rest in grassroots story decisions | `tests/hourly-crew-delegation-rest.test.js` |
+| [#436](https://github.com/QuanKing20/Republic/pull/436) | Enforce federal election calendar for House incumbents | `tests/hourly-federal-reelection-calendar.test.js` |
+| [#441](https://github.com/QuanKing20/Republic/pull/441) | Stop former governors receiving new gubernatorial events | `tests/hourly-governor-transition.test.js` |
+| [#450](https://github.com/QuanKing20/Republic/pull/450) | Preserve resolved federal budgets across fiscal-year rollover | `tests/hourly-player-federal-budget.test.js` |
+| [#451](https://github.com/QuanKing20/Republic/pull/451) | Preserve temporary federal tax expirations | `tests/hourly-tax-jurisdiction-expiry.test.js` |
+| [#496](https://github.com/QuanKing20/Republic/pull/496) | Preserve paid ballot access when returning to a filed campaign | `candidate-qa/hourly-filed-ballot-return.cjs` |
+| [#583](https://github.com/QuanKing20/Republic/pull/583) | Preserve incumbent campaigns after a refused race change | `candidate-qa/hourly-rejected-race-sitout.cjs` |
+| [#628](https://github.com/QuanKing20/Republic/pull/628) | Preserve federal tax rates when delayed relief expires | `candidate-qa/hourly-federal-tax-clamp.cjs` |
+| [#642](https://github.com/QuanKing20/Republic/pull/642) | CH153: desktop playtest fixes (People at short windows, Chamber Open profile) | `tests/people-short-window.test.js` |
+| [#650](https://github.com/QuanKing20/Republic/pull/650) | CH153: explain the empty crew panel for a new citizen | `tests/crew-empty-panel.test.js` |
+| [#653](https://github.com/QuanKing20/Republic/pull/653) | CH153: return to the top when the first-day briefing is dismissed | `tests/first-day-scroll.test.js` |
+| [#657](https://github.com/QuanKing20/Republic/pull/657) | CH153: show the first choice of a waiting story on short windows | `tests/story-first-choice.test.js` |
+| [#659](https://github.com/QuanKing20/Republic/pull/659) | CH153: show Volunteers as a whole number in the header | `tests/volunteers-chip.test.js` |
+| [#663](https://github.com/QuanKing20/Republic/pull/663) | Stories: say how much money is still cut when the federal dispute ends | `candidate-qa/hourly-story-outcomes.cjs` |
+| [#667](https://github.com/QuanKing20/Republic/pull/667) | Stories: the press profile ending says what you did | `candidate-qa/hourly-press-profile.cjs` |
+| [#669](https://github.com/QuanKing20/Republic/pull/669) | Stories: an unattended court ruling grows the agency backlog | `candidate-qa/hourly-ruling-guidance.cjs` |
+| [#672](https://github.com/QuanKing20/Republic/pull/672) | CH153: approving a proposed rule now finalizes it | `tests/rule-approve.test.js` |
+| [#674](https://github.com/QuanKing20/Republic/pull/674) | Stories: the housing ending names the steps you took | `candidate-qa/hourly-housing-ending.cjs`, `candidate-qa/hourly-waiting-not-acting.cjs` |
+| [#675](https://github.com/QuanKing20/Republic/pull/675) | CH153: signature desk shows the choice and what a veto will meet | `tests/signature-desk-feedback.test.js` |
+| [#676](https://github.com/QuanKing20/Republic/pull/676) | CH153: open the budget desk from its decision | `tests/budget-desk-open.test.js` |
+| [#680](https://github.com/QuanKing20/Republic/pull/680) | Stories: a legislator can hold a hearing on a failing structure | `candidate-qa/hourly-inspection-hearing.cjs` |
+| [#681](https://github.com/QuanKing20/Republic/pull/681) | Stories: a housing hearing acts on the Housing department backlog | `candidate-qa/hourly-housing-hearing.cjs` |
+| [#682](https://github.com/QuanKing20/Republic/pull/682) | CH153: unfunded budget steps weigh on deficit-minded members (balance, easy to drop) | `tests/budget-deficit.test.js` |
+| [#683](https://github.com/QuanKing20/Republic/pull/683) | CH153: outbreak mandates now cost jobs as the text says (balance fix) | `tests/outbreak-tradeoff.test.js` |
+| [#684](https://github.com/QuanKing20/Republic/pull/684) | Name and record the independent who steps aside on a ballot petition | `tests/independent-line.test.js` |
+| [#685](https://github.com/QuanKing20/Republic/pull/685) | Stories: the energy employer ending says why it stayed or left | `candidate-qa/hourly-energy-ending.cjs` |
+| [#687](https://github.com/QuanKing20/Republic/pull/687) | Stories: the grid story names your steps; legislators can hurry permits | `candidate-qa/hourly-grid-story.cjs` |
+| [#693](https://github.com/QuanKing20/Republic/pull/693) | Stories: the plant fight ending gives the opposition level and your steps | `candidate-qa/hourly-plant-ending.cjs` |
+| [#694](https://github.com/QuanKing20/Republic/pull/694) | Stories: the corruption ending states the outcome and your steps | `candidate-qa/hourly-corruption-ending.cjs` |
+| [#696](https://github.com/QuanKing20/Republic/pull/696) | Stories: the plant-closing ending says what the company did and what you did | `candidate-qa/hourly-closing-ending.cjs` |
+| [#699](https://github.com/QuanKing20/Republic/pull/699) | Campaign tile: shorten the town hall description so it fits three lines | `tests/town-hall-tile.test.js` |
+| [#702](https://github.com/QuanKing20/Republic/pull/702) | Election night: a legislator who lost their seat is no longer told they keep it | `tests/lost-seat-text.test.js` |
+| [#706](https://github.com/QuanKing20/Republic/pull/706) | Office desk: say why a rally is unavailable and where to raise funds | `tests/rally-funds-note.test.js` |
+| [#713](https://github.com/QuanKing20/Republic/pull/713) | Stories: an ally story that ends because someone left says who left | `candidate-qa/hourly-ally-ending.cjs` |
+| [#729](https://github.com/QuanKing20/Republic/pull/729) | A first-time US House candidate with some standing is an Underdog, not a Long shot | `tests/viability-label.test.js` |
+| [#730](https://github.com/QuanKing20/Republic/pull/730) | Settle endorsements by their election result | `tests/endorse-settle.test.js` |
+| [#736](https://github.com/QuanKing20/Republic/pull/736) | Economy explanation: leave out zero terms | `tests/econ-why-zero.test.js` |
+| [#692](https://github.com/QuanKing20/Republic/pull/692) | Announce a chamber that changes hands and what it means for the player | `tests/chamber-swing.test.js` |
+| [#710](https://github.com/QuanKing20/Republic/pull/710) | Comeback episodes: no repeated openers, name why you are out and your last move | `tests/comeback-text.test.js` |
+| [#715](https://github.com/QuanKing20/Republic/pull/715) | Chair offers must pass the chair's own test; say plainly when none will | `tests/chair-honest-offer.test.js` |
+| [#754](https://github.com/QuanKing20/Republic/pull/754) | Issue moments: another issue becomes the story of the race | `tests/issue-moments.test.js` |
+| [#756](https://github.com/QuanKing20/Republic/pull/756) | Executive orders are reviewed two quarters later | `tests/order-followup.test.js` |
+| [#783](https://github.com/QuanKing20/Republic/pull/783) | Opening: portrait filters and Pick for me, design switches in Settings | `tests/opening-1225.test.js` |
+| [#797](https://github.com/QuanKing20/Republic/pull/797) | Wide screens: candidates side by side, story pairs, two-column provisions | `tests/midcareer-1225.test.js` |
+| [#884](https://github.com/QuanKing20/Republic/pull/884) | Desktop integration • eligible State House districts, state colors and Poll Watch | `tests/hourly-staggered-recruitment.test.js` |
+| [#939](https://github.com/QuanKing20/Republic/pull/939) | Desktop • preserve report scroll while sticky dossier metric retains focus | `tests/desktop-header-focus-scroll.test.js` |
+| [#951](https://github.com/QuanKing20/Republic/pull/951) | Desktop • prepare Chamber, Justice and Courts on entry and correct incumbent election timing | `tests/bar-own-election.test.js` |
+| [#956](https://github.com/QuanKing20/Republic/pull/956) | Reconcile bounded belief caches with roster lifecycle and Windows packaging | `tests/desktop-career-cache-release.test.js` |
+| [#814](https://github.com/QuanKing20/Republic/pull/814) | Vary shared stories by state, record and verdict | `tests/office-law-evidence.test.js`, `tests/storylines.test.js` |
+| [#1055](https://github.com/QuanKing20/Republic/pull/1055) | Check eligibility before delegating a community project | `tests/hourly-project-crew-availability.test.js` |
+| [#640](https://github.com/QuanKing20/Republic/pull/640) | Stories: correct next-election label and special-election win text | `candidate-qa/hourly-filing-off-cycle.cjs`, `candidate-qa/hourly-stories-election-label.cjs`, `candidate-qa/hourly-legacy-void-promise.cjs` |
+| [#644](https://github.com/QuanKing20/Republic/pull/644) | Deals: stop offering trades and pledges on bills the chair will never hear (draft) | `tests/deal-payoff.test.js` |
+| [#648](https://github.com/QuanKing20/Republic/pull/648) | CH153: Elections race card shows its brief when clicked | `tests/elections-card-reveal.test.js`, `tests/state-default-tabs.test.js` |
+| [#649](https://github.com/QuanKing20/Republic/pull/649) | Elections: explain your result as circumstances versus campaign levers | `candidate-qa/hourly-race-explanation.cjs` |
+| [#652](https://github.com/QuanKing20/Republic/pull/652) | Office: lead with local work when the seat is off-cycle; advance message matches the desk | `candidate-qa/hourly-first-steps.cjs` |
+| [#665](https://github.com/QuanKing20/Republic/pull/665) | CH153: open Chamber and People on the chamber that fits the office | `tests/home-chamber.test.js` |
+| [#666](https://github.com/QuanKing20/Republic/pull/666) | CH153: do not let an order in force be signed again | `tests/order-no-duplicate.test.js` |
+| [#668](https://github.com/QuanKing20/Republic/pull/668) | CH153: say why the Senate rejected a nominee | `tests/confirmation-reason.test.js` |
+| [#671](https://github.com/QuanKing20/Republic/pull/671) | CH153: report a veto override as an override | `tests/override-news-text.test.js` |
+| [#677](https://github.com/QuanKing20/Republic/pull/677) | CH153: budget desk explains why a chamber would not pass the draft | `tests/budget-why.test.js` |
+| [#678](https://github.com/QuanKing20/Republic/pull/678) | Stories: waiting no longer counts as acting | `candidate-qa/hourly-waiting-not-acting.cjs` |
+| [#686](https://github.com/QuanKing20/Republic/pull/686) | Law outcome review: match the true effect and say when a result is within the normal swing | `tests/law-review-accuracy.test.js` |
+| [#691](https://github.com/QuanKing20/Republic/pull/691) | Warn the player when the executive would veto their bill | `tests/veto-notice.test.js` |
+| [#695](https://github.com/QuanKing20/Republic/pull/695) | Let a scaled-back or pilot bill ask less of an executive who would veto it | `tests/size-aware-signature.test.js` |
+| [#697](https://github.com/QuanKing20/Republic/pull/697) | Remember a governor's or President's decision on a bill | `tests/exec-decision-echo.test.js` |
+| [#698](https://github.com/QuanKing20/Republic/pull/698) | Expire a governor's briefings when the player becomes President | `tests/stale-exec-items.test.js` |
+| [#701](https://github.com/QuanKing20/Republic/pull/701) | Tell the player what low experience costs in the presidential race | `tests/experience-note.test.js` |
+| [#717](https://github.com/QuanKing20/Republic/pull/717) | Letters: spread constituent letters across writers | `candidate-qa/hourly-letter-rotation.cjs` |
+| [#718](https://github.com/QuanKing20/Republic/pull/718) | Executives pick fewer fights: fewer vetoes of override-proof bills | `tests/veto-fights.test.js` |
+| [#720](https://github.com/QuanKing20/Republic/pull/720) | Stories: a decision you put off says so when it comes back | `candidate-qa/hourly-story-return.cjs` |
+| [#723](https://github.com/QuanKing20/Republic/pull/723) | Casework: report back on cases the office takes | `tests/casework-result.test.js` |
+| [#724](https://github.com/QuanKing20/Republic/pull/724) | Campaign buttons forecast a purchase and say early money fades | `tests/ad-outlook.test.js` |
+| [#725](https://github.com/QuanKing20/Republic/pull/725) | Law review news: remove the doubled 'but' in the six-quarter line | `candidate-qa/hourly-review-wording.cjs` |
+| [#726](https://github.com/QuanKing20/Republic/pull/726) | Wording: one year, and a level debate is a draw | `candidate-qa/hourly-small-wording.cjs` |
+| [#727](https://github.com/QuanKing20/Republic/pull/727) | Wording: run-together bill titles, equal-number comparison, Next: Next | `tests/wording-sweep.test.js` |
+| [#728](https://github.com/QuanKing20/Republic/pull/728) | Executive desk card: stop showing two Your desk headings | `tests/exec-desk-kicker.test.js` |
+| [#740](https://github.com/QuanKing20/Republic/pull/740) | New officeholders start with the office budget | `tests/new-office-budget.test.js` |
+| [#660](https://github.com/QuanKing20/Republic/pull/660) | Calendar: show one correct next election for players with no seat | `candidate-qa/hourly-next-election-date.cjs` |
+| [#688](https://github.com/QuanKing20/Republic/pull/688) | Show each nominee's confirmation outlook on the court vacancy item | `tests/court-vacancy-outlook.test.js` |
+| [#704](https://github.com/QuanKing20/Republic/pull/704) | First day: honest inbox step, step buttons, rail shortcuts not read as counts | `tests/first-day-steps.test.js` |
+| [#836](https://github.com/QuanKing20/Republic/pull/836) | Executives: first-day briefing, department-head roles and chamber summary written for a governor or President | `tests/exec-first-day.test.js` |
+| [#838](https://github.com/QuanKing20/Republic/pull/838) | Cabinet keeps its own party; dispute cards show cost and legal risk | `tests/dispute-costs.test.js`, `tests/cabinet-own-party.test.js` |
+| [#849](https://github.com/QuanKing20/Republic/pull/849) | Court fixes from Freebuff (nominee age, precedent, tenure rules, elected justices) | `tests/court-consensus-vm.test.js`, `tests/court-nominee-age.test.js`, `tests/chamber-swing-vm.test.js`, `tests/court-elected-justice-text.test.js`, `tests/court-legislative-election-text.test.js`, `tests/court-precedent-reversal.test.js`, `tests/court-initial-elected-bench.test.js`, `tests/court-retirement-age.test.js` |
+| [#855](https://github.com/QuanKing20/Republic/pull/855) | CH154 — combined runtime, Senate and court correctness candidate with legacy-save guard | `tests/ch154-court-consensus-vm.test.js`, `tests/ch154-confirmation-wording.test.js`, `tests/ch154-runtime-dependencies.test.js`, `tests/ch154-court-legacy-precedent.test.js`, `tests/ch154-senate-stale-shortlist.test.js` |
+| [#858](https://github.com/QuanKing20/Republic/pull/858) | CH155 — legacy save packing performance and exact determinism checks | `tests/ch155-pack-checksum.test.js`, `tests/ch155-deterministic-power.test.js` |
+| [#860](https://github.com/QuanKing20/Republic/pull/860) | Integrate six regression fixes on the combined desktop candidate and preserve package pins | `tests/integration-court-consensus.test.js`, `tests/court-consensus.test.js`, `tests/lieutenant-governor.test.js`, `tests/integration-chamber-swing.test.js` |
+| [#750](https://github.com/QuanKing20/Republic/pull/750) | President disaster-aid aftermath and audit | `tests/aid-aftermath.test.js` |
+| [#753](https://github.com/QuanKing20/Republic/pull/753) | Dismissed officials react two quarters later | `tests/fired-official.test.js` |
+| [#762](https://github.com/QuanKing20/Republic/pull/762) | Accuracy fixes, scene ledger with gate test, round 2 paintings | `tests/scene-accuracy.test.js` |
+| [#765](https://github.com/QuanKing20/Republic/pull/765) | Election night: the call (party light, win/loss tone, reduced-motion safe) | `tests/election-night-agreement.test.js`, `tests/election-night-call.test.js` |
+| [#770](https://github.com/QuanKing20/Republic/pull/770) | Correct election-night wording about taking the oath | `tests/handover-wording.test.js` |
+| [#771](https://github.com/QuanKing20/Republic/pull/771) | Taking office becomes a moment (sworn in / re-elected) | `tests/office-moment.test.js` |
+| [#776](https://github.com/QuanKing20/Republic/pull/776) | Make the approved-aid audit differ between worlds | `tests/aid-aftermath.test.js` |
+| [#777](https://github.com/QuanKing20/Republic/pull/777) | Losing a race becomes a moment (defeat card) | `tests/office-moment.test.js` |
+| [#780](https://github.com/QuanKing20/Republic/pull/780) | Data pass 2: real unemployment, minimum wage and primary runoffs | `tests/clemency.test.js`, `tests/governor-age.test.js`, `tests/court-selection.test.js`, `tests/emergency-duration.test.js`, `tests/law-baseline.test.js`, `tests/deal-chair.test.js`, `tests/relief-fund.test.js`, `tests/primary-runoff.test.js`, `tests/standing-staff.test.js`, `tests/stall-warning.test.js` |
+| [#796](https://github.com/QuanKing20/Republic/pull/796) | Line-item veto desk for player governors, with override | `tests/line-item-veto.test.js` |
