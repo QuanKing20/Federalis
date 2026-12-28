@@ -4,6 +4,8 @@ let chromium = null; try { chromium = require("playwright").chromium; } catch (e
 const test = (n, f) => nodeTest(n, { skip: chromium ? false : "playwright is not installed", timeout: 300000 }, f);
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
 let GAME = null;
+// Advancing with decisions open first shows a warning (PR 1049); these tests mean to advance, so they press "Advance anyway" when it shows.
+async function advQ(p) { await p.click("text=Advance a quarter"); await p.waitForTimeout(150); const go = p.locator("#bar button.big", { hasText: "Advance anyway" }); if (await go.count()) await go.first().click(); }
 async function withGame(w, h, fn) {
   if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47862, desktop: true }); await GAME.listen(); }
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
@@ -210,20 +212,20 @@ const calm = p => p.waitForFunction(() => !saveBrowserQueueFull(), null, { timeo
 test("launcher: the quarter report is its own panel with old to new numbers, one count, dismissed by click or Escape, and drawing it changes nothing", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
-    await p.click("text=Advance a quarter"); await p.waitForSelector(".qr", { timeout: 8000 });
+    await advQ(p); await p.waitForSelector(".qr", { timeout: 8000 });
     const r = await p.evaluate(() => ({ kick: document.querySelector(".qr .qr-ht small").textContent, figs: [...document.querySelectorAll(".qr-fig")].map(x => x.textContent), desk: document.querySelector(".qr-desk").textContent, toast: !!document.querySelector(".toast-q"), box: document.querySelector(".qr").getBoundingClientRect().toJSON() }));
     assert.equal(r.kick, "Quarter report"); assert.ok(r.figs.length >= 1 && r.figs.every(x => /was /.test(x) || /unchanged/.test(x)), JSON.stringify(r.figs));
     assert.ok(!r.toast, "no second overlay"); assert.match(r.desk, /decisions? (is|are) waiting|desk is clear/);
     const a = await p.evaluate(() => { const j = JSON.stringify(G); render(); render(); return j === JSON.stringify(G); }); assert.ok(a, "drawing the report changed G");
     await p.keyboard.press("Escape"); await p.waitForTimeout(200); assert.equal(await p.locator(".qr").count(), 0, "Escape closes it");
-    await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".qr"); await p.click("#qr-ok"); assert.equal(await p.locator(".qr").count(), 0, "Continue closes it");
-    await p.evaluate(() => stSet("qr", "brief")); await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".toast-q", { timeout: 8000 }); assert.equal(await p.locator(".qr").count(), 0, "short notice setting");
+    await calm(p); await advQ(p); await p.waitForSelector(".qr"); await p.click("#qr-ok"); assert.equal(await p.locator(".qr").count(), 0, "Continue closes it");
+    await p.evaluate(() => stSet("qr", "brief")); await calm(p); await advQ(p); await p.waitForSelector(".toast-q", { timeout: 8000 }); assert.equal(await p.locator(".qr").count(), 0, "short notice setting");
   });
 });
 test("launcher: report numbers equal the top bar, Tab stays inside the panel, Open goes to that exact story, focus returns", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
-    await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".qr");
+    await calm(p); await advQ(p); await p.waitForSelector(".qr");
     const r = await p.evaluate(() => { const bar = [...document.querySelectorAll(".ribbon *, header *, .topbar *")].map(x => x.textContent.trim()); const top = document.body.innerText; const out = {}; for (const f of document.querySelectorAll(".qr-fig")) out[f.querySelector("small").textContent] = f.querySelector("b").textContent; return { out, budTop: omny(G.bud || 0), cashTop: mny(Math.round(G.cash)), appr: Math.round(appr()) + "%" }; });
     if (r.out["Office budget"]) assert.equal(r.out["Office budget"], r.budTop); if (r.out["Campaign funds"]) assert.equal(r.out["Campaign funds"], r.cashTop); assert.equal(r.out["Job approval"], r.appr);
     const bar = await p.evaluate(() => document.querySelector(".ribbon, .topbar, header.top")?.innerText || ""); if (r.out["Office budget"]) assert.ok(bar.includes(r.out["Office budget"]), "top bar shows " + r.out["Office budget"] + ": " + bar.slice(0, 200));
@@ -238,7 +240,7 @@ test("launcher: report numbers equal the top bar, Tab stays inside the panel, Op
 for (const kind of ["home", "other", "closed"]) test("launcher: the report's Open button shows the clicked " + kind + " story on screen", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
-    await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".qr");
+    await calm(p); await advQ(p); await p.waitForSelector(".qr");
     const sid = await p.evaluate(kind => { const st = G.sx.st.filter(s => s.sc === G.home); const s = st[st.length - 1]; if (kind === "other") s.sc = G.home === "OH" ? "CA" : "OH"; if (kind === "closed") { s.open = false; s.end = G.n.q; } QREP.ev = [{ sid: s.id, t: s.t || "x", x: "", id: null, w: 1 }]; render(); return s.id; }, kind);
     await p.locator(".qr-open").first().click(); await p.waitForTimeout(500);
     const r = await p.evaluate(sid => { const c = document.querySelector('main.view [data-sid="' + sid + '"]'); if (!c) return { found: false }; const b = c.getBoundingClientRect(); return { found: true, top: b.top, bottom: b.bottom, h: innerHeight, sel: SXV, hit: c.classList.contains("qr-hit") || !!c.closest(".qr-hit") }; }, sid);
@@ -257,7 +259,7 @@ test("launcher Elections: 'Exploring another office' opens a readable panel (no 
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
-    await calm(p); await p.evaluate(() => { G.inbox = []; nq(4); }); await p.waitForTimeout(800);
+    await calm(p); await p.evaluate(() => { G.inbox = []; nq(4); }); await p.waitForTimeout(500); /* PR 1049: a year skip stops once when the election year begins (campaign season); the second skip is the one that must give a single multi-quarter report */ await p.evaluate(() => { if (QREP && QREP.k === 1 && /Campaign season/.test(QREP.stop || "")) { QREP = null; G.inbox = []; nq(4); } }); await p.waitForTimeout(800);
     const r = await p.evaluate(() => ({ k: QREP && QREP.k, title: QREP && QREP.title, night: !!nightH(), n: document.querySelectorAll(".qr").length }));
     assert.ok(r.k >= 2, "one report object covering several quarters " + JSON.stringify(r)); assert.match(r.title, / to /);
     assert.equal(r.n, r.night ? 0 : 1, "exactly one report on screen unless election night is showing " + JSON.stringify(r));
@@ -266,7 +268,7 @@ test("launcher: Advance a year gives one report covering the year (election nigh
 test("launcher: the quarter message is a quarter report with one line per item, never cut short", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
-    await p.evaluate(() => stSet("qr", "brief")); await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".toast-q", { timeout: 8000 });
+    await p.evaluate(() => stSet("qr", "brief")); await calm(p); await advQ(p); await p.waitForSelector(".toast-q", { timeout: 8000 });
     const r = await p.evaluate(() => ({ h: document.querySelector(".toast-q h3").textContent, li: [...document.querySelectorAll(".toast-q li")].map(x => x.textContent), kick: document.querySelector(".toast-q small").textContent }));
     assert.match(r.h, /^Q\d \d{4}/); assert.equal(r.kick, "Quarter report"); assert.ok(r.li.length >= 1 && r.li.every(x => /[.!?”"]$/.test(x.trim())), JSON.stringify(r));
   });
