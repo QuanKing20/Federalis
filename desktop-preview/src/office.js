@@ -216,6 +216,9 @@ function objOf(m,b,P){const bb=bv(b,P),parts=[],v=V(m,bb,parts),neg=parts.filter
  else if(!bx(bb).iss.has(m.cat)&&m.obj.k=="safe"){k="local";txt=`There’s nothing in it for my district, where ${CATS[m.cat]} is the concern.`}
  return{mid:m.id,k,key:neg?neg[0]:(k=="local"?"issue":"ideo"),txt,v:+v.toFixed(2)}}
 function talk(mid,bid){const b=G.bills.find(x=>x.id==bid),m=who(mid);if(!b||!m||m.P)return;
+ if(m.out){msg=m.out.how=="died"?`${m.nm} died in ${qlab(m.out.q)}.`:`${m.nm} no longer holds office.`;return render()}
+ if(G.off>=1&&G.off<=2){msg="As an executive you do not bargain bill by bill; use the veto, orders and the budget.";return render()}
+ {const c=typeof chOf=="function"?chOf(m):null;if(!c||(b.ch&&b.ch!==c)){msg=`${m.nm} does not sit in the chamber where that bill is.`;return render()}}
  if(m.rv&&m.rel<-30){msg=`${m.nm} refuses to meet you; the rivalry has to be dealt with first.`;return render()}
  G.met=G.met||{};if(G.met[m.id]==G.n.q){if(G.cv&&G.cv.mid==mid&&G.cv.bid==bid)return render();msg=`${m.nm} has already given you time this quarter and will not go over it again until next quarter.`;return render()}
  if(m.rel<30){if(G.cap<1){msg="Your schedule is full this quarter. Only people who already trust you take your calls.";return render()}G.cap--}

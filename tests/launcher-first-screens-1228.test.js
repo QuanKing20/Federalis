@@ -316,6 +316,24 @@ test("launcher: someone without a painting shows readable initials; paper headin
     assert.ok(r, "fallback appears"); assert.equal(r.txt, "LR"); assert.ok(r.ratio >= 4.5, "initials contrast " + JSON.stringify(r)); assert.equal(r.sh, "none"); assert.equal(r.ksh, "none");
   });
 });
+const DOSSIER_INK = () => { const d = document.querySelector('.drawer[aria-label="Profile"]'); if (!d) return ["no drawer"]; const rgb = c => (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number), lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const bg = e => { for (let n = e; n && n !== document.body; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length < 4 || c[3] > .5) return c; } return [22, 35, 46, 1]; };
+  const bad = []; for (const e of d.querySelectorAll("*")) { if (!e.offsetParent && e !== d) continue; let own = ""; for (const n of e.childNodes) if (n.nodeType === 3) own += n.textContent; own = own.trim(); if (own.length < 2) continue; const f = rgb(getComputedStyle(e).color), b = bg(e), L1 = lum(f), L2 = lum(b), r = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); if (r < 4.5) bad.push(e.tagName + "." + (e.className + "").slice(0, 24) + " " + r.toFixed(1) + " “" + own.slice(0, 22) + "”"); } return bad; };
+test("launcher dossier: readable ink for a friend, a rival, a stranger, someone who died and yourself; nothing to ask of the dead; an executive is not told to draft a bill", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const ids = await p.evaluate(() => { const M = members(pch()).filter(x => !x.P), a = M[3], r = M[7], s = M[12], d = M[15]; remember(a, "help", 12, "You backed their bill"); a.kept = 2; remember(r, "hurt", -14, "You voted against their amendment"); r.rv = 1; r.wb = 2; d.out = { q: G.n.q, how: "died" }; const ag = (G.ex && G.ex.ag || [])[0]; return { a: a.id, r: r.id, s: s.id, d: d.id }; });
+    for (const [k, id] of Object.entries(ids)) { await p.evaluate(id => { openPro(id); }, id); await p.waitForTimeout(700); const bad = await p.evaluate(DOSSIER_INK); assert.deepEqual(bad, [], "unreadable ink in the " + k + " dossier"); const hov = p.locator(".pro-face").first(); if (await hov.count()) { await hov.hover(); await p.waitForTimeout(150); assert.deepEqual(await p.evaluate(DOSSIER_INK), [], "unreadable ink while hovering an ally in " + k); } await p.evaluate(() => { PRO = null; render(); }); }
+    await p.evaluate(id => openPro(id), ids.d); await p.waitForTimeout(600);
+    const dead = await p.evaluate(() => { const d = document.querySelector('.drawer[aria-label="Profile"]'); return { tag: !!d.querySelector(".pro-gone"), talk: d.querySelectorAll(".pro-talk").length, txt: d.querySelector(".pro-act").textContent }; });
+    assert.ok(dead.tag, "says they died near the name"); assert.equal(dead.talk, 0); assert.match(dead.txt, /died/);
+    const before = await p.evaluate(id => { const c = G.cap; const b = G.bills[0]; talk(id, b ? b.id : 1); return { c, c2: G.cap }; }, ids.d); assert.equal(before.c, before.c2, "talking to the dead spent a schedule slot");
+    await p.evaluate(() => { G.off = 1; PRO = null; render(); }); await p.evaluate(id => openPro(id), ids.a); await p.waitForTimeout(600);
+    assert.doesNotMatch(await p.evaluate(() => document.querySelector(".pro-act").textContent), /no bill before the chamber|Write one in the Drafting desk/, "an executive is not told to draft a bill");
+    await p.evaluate(() => { PRO = null; G.off = 0; render(); });
+    await p.evaluate(() => openPro(0)); await p.waitForTimeout(500); assert.deepEqual(await p.evaluate(DOSSIER_INK), [], "unreadable ink in your own dossier");
+  });
+});
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
