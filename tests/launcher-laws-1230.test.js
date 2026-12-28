@@ -10,7 +10,8 @@ async function laws(w, h) {
   if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30877, desktop: true }); await GAME.listen(); B = await chromium.launch({ args: ["--disable-gpu"] }); }
   const p = await (await B.newContext({ viewport: { width: w, height: h } })).newPage();
   await p.goto(GAME.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(600);
-  if (!SAVE) SAVE = await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 14, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 14; i++) tick(1); return saveText(); });
+  if (!SAVE) SAVE = await p.evaluate(() => { /* laws, a lawsuit and a tax law, as the tests below read; the first career that has them all */ for (let sd = 12; sd < 24; sd++) { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 14; i++) tick(1);
+    const L = h0().laws; if (L.length >= 5 && L.some(l => l.items.length === 1 && l.items[0].p.t === "tax") && L.some(l => G.ct.cs.some(c => c.st !== "closed" && c.refs.some(x => x[0] === G.home && x[1] === l.id)))) break; } return saveText(); });
   await p.evaluate(s => { MN.on = 0; if (!loadText(s)) throw Error("load"); G.intro = 0; QREP = null; if (G.en) G.en.seen = 1; G.mm = []; tab = "Laws"; render(); }, SAVE); await p.waitForTimeout(700); return p;
 }
 const pick = (p, id) => p.locator(`.ch67-row[data-law="${id}"]`).click();
