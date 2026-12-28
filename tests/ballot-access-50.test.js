@@ -56,7 +56,7 @@ test("every state marked checked is documented with a source, and the note lists
   const checked = JSON.parse(run(`JSON.stringify(Object.keys(CAL_BA).filter(s=>Object.values(CAL_BA[s]).some(o=>o.v)))`));
   const names = JSON.parse(run(`JSON.stringify(Object.fromEntries(Object.keys(CAL_BA).map(s=>[s,sn(s)])))`));
   for (const s of checked) assert.ok(doc.includes(names[s]) || early.includes(names[s]), `${names[s]} has a source note`);
-  assert.ok(checked.length >= 34, "at least 34 states carry a checked figure: " + checked.length);
+  assert.ok(checked.length >= 24, "at least 24 states carry a checked figure: " + checked.length);
   const unchecked = doc.slice(doc.indexOf("## Not checked"), doc.indexOf("## Simplifications"));
   for (const s of ["Alabama", "Arizona", "Kentucky", "Tennessee"]) assert.ok(unchecked.includes(s), s + " is listed as unchecked");
 });
@@ -123,4 +123,9 @@ test("the plan names an exact filing day only for 2026, the year the dates were 
   assert.match(src, /yr===2026\|\|!raw/, "balPlan must fall back to a month for years the FEC calendar does not cover");
   const doc = fs.readFileSync(path.join(__dirname, "..", "docs", "research", "ballot-access-50-states.md"), "utf8");
   assert.match(doc, /3501\.01/); assert.match(doc, /\$3,480/); assert.match(doc, /\$3,500/); assert.match(doc, /\$352\.80/);
+});
+
+test("figures with no opened source stay estimates", () => {
+  for (const [st, k] of [["CA", "gov"], ["GA", "gov"], ["AK", "uss"], ["TX", "seat"], ["TX", "ss"], ["NH", "uss"], ["ID", "ush"], ["DE", "gov"], ["KS", "ush"], ["MT", "ush"]]) assert.equal(get(st, k).v, 0, st + " " + k + " is an estimate");
+  for (const [st, k] of [["FL", "gov"], ["NC", "uss"], ["WV", "ush"]]) assert.equal(get(st, k).v, 1, st + " " + k + " was read from the statute");
 });

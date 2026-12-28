@@ -59,8 +59,8 @@ function nextBallotYr(k){if(!calOn())return null;const y0=NEXTY()+1;return calNe
 // v: 1 if the figure was read from a source, 0 if it is a typical value that has not been checked against the statute.
 // Fees stated as a share of the office's salary (1 percent of a $174,000 House salary is $1,740) are converted into dollars.
 const CAL_BA={
- TX:{seat:{sig:500,fee:.75,v:1},ss:{sig:1000,fee:1.25,v:1}},
- NH:{seat:{sig:0,fee:.002,v:1},ss:{sig:0,fee:.01,v:1},ush:{sig:0,fee:.05,v:1},uss:{sig:0,fee:.1,v:1}},
+ TX:{seat:{sig:500,fee:.75,v:0},ss:{sig:1000,fee:1.25,v:0}},
+ NH:{seat:{sig:0,fee:.002,v:0},ss:{sig:0,fee:.01,v:0},ush:{sig:0,fee:.05,v:0},uss:{sig:0,fee:.1,v:0}},
  IA:{seat:{sig:50,fee:0,v:1},ss:{sig:100,fee:0,v:1},ush:{sig:1726,fee:0,v:1},uss:{sig:3500,fee:0,v:1},gov:{sig:3500,fee:0,v:1}},
  IL:{seat:{sig:500,fee:0,v:0}},
  WA:{seat:{sig:0,fee:.725,v:1},ss:{sig:0,fee:.725,v:1},ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1},gov:{sig:0,fee:2.343,v:1}},
@@ -73,10 +73,10 @@ const CAL_BA={
  SD:{ush:{sig:1700,fee:0,v:1},uss:{sig:1700,fee:0,v:1},gov:{sig:1700,fee:0,v:1}},
  FL:{seat:{sig:0,fee:1.782,v:1},ush:{sig:0,fee:10.44,v:1},uss:{sig:0,fee:10.44,v:1},gov:{sig:0,fee:8.484,v:1}},
  NC:{ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1}},
- KS:{ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1},gov:{sig:0,fee:2.17,v:1}},
- MT:{ush:{sig:0,fee:1.74,v:1}},WV:{ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1}},
- DE:{ush:{sig:0,fee:3.48,v:1},uss:{sig:0,fee:10.44,v:1},gov:{sig:0,fee:7.404,v:1}},
- ID:{ush:{sig:500,fee:.3,v:1}},CA:{gov:{sig:0,fee:4.919,v:1}},GA:{gov:{sig:0,fee:5.25,v:1}},AK:{uss:{sig:0,fee:.1,v:1}},
+ KS:{ush:{sig:0,fee:1.74,v:0},uss:{sig:0,fee:1.74,v:0},gov:{sig:0,fee:2.17,v:0}},
+ MT:{ush:{sig:0,fee:1.74,v:0}},WV:{ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1}},
+ DE:{ush:{sig:0,fee:3.48,v:0},uss:{sig:0,fee:10.44,v:0},gov:{sig:0,fee:7.404,v:0}},
+ ID:{ush:{sig:500,fee:.3,v:0}},CA:{gov:{sig:0,fee:4.919,v:0}},GA:{gov:{sig:0,fee:5.25,v:0}},AK:{uss:{sig:0,fee:.1,v:0}},
  // read from statute or the state election office in the audit of 2026-12-28 (docs/research/ballot-access-50-states.md); where a state asks for a fee and signatures together the game keeps the one that is the real obstacle
  CO:{seat:{sig:1000,fee:0,v:1},ss:{sig:1000,fee:0,v:1},ush:{sig:1500,fee:0,v:1},uss:{sig:12000,fee:0,v:1},gov:{sig:12000,fee:0,v:1}},
  HI:{seat:{sig:0,fee:.25,v:1},ss:{sig:0,fee:.25,v:1},ush:{sig:0,fee:.075,v:1},uss:{sig:0,fee:.075,v:1},gov:{sig:0,fee:.75,v:1}},
