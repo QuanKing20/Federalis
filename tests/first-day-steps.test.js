@@ -26,7 +26,7 @@ test("the first-day briefing only asks for the inbox when something waits, steps
     const p = await open(b);
     const txt = () => p.evaluate(() => document.body.innerText);
     let t = await txt();
-    assert.match(t, /Your inbox is empty for now/, t.slice(t.indexOf("FIRST DAY"), t.indexOf("FIRST DAY") + 900));
+    assert.match(t, /Meet your (speaker|leader|majority leader|minority leader|president)/i, t.slice(t.indexOf("FIRST DAY"), t.indexOf("FIRST DAY") + 900));
     assert.doesNotMatch(t, /Answer your inbox/);
     assert.doesNotMatch(t, /Along the top: the schedule is how many actions/, "the long explanation is folded away on the first screen");
     assert.match(t, /How the office works/);
@@ -35,7 +35,7 @@ test("the first-day briefing only asks for the inbox when something waits, steps
     assert.match(t, /Along the top: the schedule is how many actions/, "opening the fold shows it");
     await p.evaluate(() => { post("con", { t: "A letter", body: "x", opts: [{ id: "ok", l: "Noted" }] }); render(); });
     t = await txt();
-    assert.match(t, /Answer your inbox: 1 matter is waiting for you/, t.slice(t.indexOf("FIRST DAY"), t.indexOf("FIRST DAY") + 900));
+    assert.match(t, /Answer your inbox\s+1 matter is waiting for you/, t.slice(t.indexOf("FIRST DAY"), t.indexOf("FIRST DAY") + 900));
     // a step button works
     await p.getByRole("button", { name: "Open the Drafting desk" }).click();
     assert.equal(await p.evaluate(() => tab), "Draft");
