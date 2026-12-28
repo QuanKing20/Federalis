@@ -179,6 +179,19 @@ const RepublicSaveStore=(()=>{
     }finally{db.close()}
    });
   }
+  // Refresh a kept career (R1-R8) with newer progress of the same career. Kept slots only; the game's own copies, never a hand save.
+  async function refreshKept(k,snapshot){
+   k=validSlot(k);if(!/^R[1-8]$/.test(k))throw Error("Only a kept career can be refreshed");
+   if(!snapshot||typeof snapshot.text!=="string"||!snapshot.text.length)throw Error("Invalid save snapshot");
+   const snap={format:1,text:snapshot.text,meta:snapshot.meta==null?null:JSON.parse(JSON.stringify(snapshot.meta))};
+   return queue(async()=>{
+    const db=await open();
+    try{
+     await new Promise((resolve,reject)=>{let tx;try{tx=begin(db,"readwrite");tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error||Error("Save transaction aborted"));tx.onerror=()=>{};const st=tx.objectStore("slots"),r=st.get(k);r.onsuccess=()=>{const rev=r.result&&Number.isSafeInteger(r.result.revision)?r.result.revision:0;st.put({...snap,revision:rev+1},k)}}catch(e){if(tx)try{tx.abort()}catch(_){}reject(e)}});
+     pendingReads.delete(k);observed.delete(k);return true;
+    }finally{db.close()}
+   });
+  }
   // Batch read keeps the same per-slot validation and observation semantics as read().
   function readBatch(keys,{observe=true}={}){
    const ks=batchKeys(keys);
@@ -226,7 +239,7 @@ const RepublicSaveStore=(()=>{
    return seen.revision===(record.revision===undefined?0:record.revision);
   }
   function forget(k){k=validSlot(k);pendingReads.delete(k);observed.delete(k)}
-  return {write,keep,discard,canReplace,read,peek,readBatch,peekBatch,readLegacy,acknowledge,forget};
+  return {write,keep,refreshKept,discard,canReplace,read,peek,readBatch,peekBatch,readLegacy,acknowledge,forget};
  }
  return {create};
 })();
