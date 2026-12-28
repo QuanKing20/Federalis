@@ -224,7 +224,7 @@ function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="ope
  else if(it.k=="obj"||it.k=="floor"){done("Noted.")}
  else if(it.k=="vote"){if(oid=="y"||oid=="n"||oid=="p")G.act["v"+it.bill]=oid=="y"?1:oid=="p"?2:0;done(oid=="auto"?"You left it to your own judgment.":`You decided to vote ${oid=="y"?"Yea":oid=="p"?"Present":"Nay"}.`)}
  else if(it.k=="ask"){
-  if(it.sub=="mentee")return wrMentee(it,oid,m,done);
+  if(it.sub=="mentee"){wrMentee(it,oid,m,done);return render()}
   if(["stump","summit","deleg"].includes(it.sub))return wrAskAct(it,oid,m,done);
   if(oid=="yes"){if(it.sub=="trade"&&b){mkDeal({k:"trade",by:"me",mid:m.id,bill:b.id,t:`vote for ${b.t}`,side:1});remember(m,"help",3,`you agreed to back their ${b.t}`,b.id);done(`You promised to vote for ${b.t}.`)}
     else if(it.sub=="endorse"){mkDeal({k:"endorse",by:"me",mid:m.id,t:`endorse ${m.nm}`});remember(m,"help",5,"you endorsed their campaign",0);done("You endorsed them.")}}
@@ -250,7 +250,7 @@ function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="ope
 // when you do nothing, the item resolves by default (and sometimes that has a cost)
 // a decision about an election ends with that election, and a prompt to win office back ends when office is held again (CLAUDE.md audit 4: decision items must not outlive their cause)
 const otherCampaign=()=>G.camp&&!G.camp.dead&&G.camp.k!="seat";
-function staleInbox(){for(const it of G.inbox){if(it.st!="open")continue;const gone=it.yr&&NEXTY()>it.yr?"That election has passed.":it.k=="run"&&G.off>=0?"You hold office again.":it.k=="run"&&missedFiling(NEXTY())?"The filing deadline has passed.":it.k=="run"&&otherCampaign()?"You chose another race.":"";if(gone){it.st="expired";it.end=G.n.q;it.res=gone}}}
+function staleInbox(){for(const it of G.inbox){if(it.st!="open")continue;const gone=it.k==="ask"&&it.sub==="mentee"&&!currentMentee(who(it.mid))?"That mentorship invitation is no longer available.":it.yr&&NEXTY()>it.yr?"That election has passed.":it.k=="run"&&G.off>=0?"You hold office again.":it.k=="run"&&missedFiling(NEXTY())?"The filing deadline has passed.":it.k=="run"&&otherCampaign()?"You chose another race.":"";if(gone){it.st="expired";it.end=G.n.q;it.res=gone}}}
 function expireInbox(){staleInbox();for(const it of G.inbox){if(it.st!="open"||it.due>G.n.q)continue;it.st="expired";it.end=G.n.q;
   if(it.k=="ask"){const m=who(it.mid);if(m)remember(m,"slight",-1,`you never answered their request (${it.t})`,0);it.res="You never answered; they noticed."}
   else if(it.k=="con"){const c=G.con.find(x=>x.id==it.cid);if(c&&(G.sal[c.iss]||0)>1)pub("silence",-.5,`${c.nm} wrote about ${CATS[c.iss]} and heard nothing`);it.res="Left unanswered."}
@@ -370,16 +370,32 @@ function lawLedger(s,k){const h=h0(),nat=G.n,o=othersAvg(),sl=s.pt,nz=trNoise(),
  if(s.ie)e.se=sideFx(s);(s.lg=s.lg||{})[k]=e;if(k>=6)lgRemember(s,k);return e}
 // the colleagues who voted for the law remember how it turned out (through remember(), so the vote model sees it): a law that worked is credit, one that backfired is blame; a verdict that changes at twelve quarters is felt again at half strength
 // how far a measured outcome may be pinned on this law (0-1): the evidence score of the latest ledger entry (overlapping laws, implementation, court action, national shocks, missing trend history), shared among laws that took effect in the same window
-function lgConf(s){const L=s&&s.lg;if(!L)return{n:0,w:0};const k=[12,6,2].find(x=>L[x]);if(!k)return{n:0,w:0};const e=L[k],n=e.ev?e.ev.n:0,ov=e.cx&&e.cx.ov?e.cx.ov.length:0;return{n,w:+([0,.25,.6,1][Math.min(3,n)]/(1+ov*.5)).toFixed(2)}}
+function lgConf(s){const L=s&&s.lg;if(!L)return{n:0,w:0};const k=[12,6,2].find(x=>L[x]);if(!k)return{n:0,w:0};const e=L[k],n=e.ev?e.ev.n:0,ov=e.cx?(e.cx.ovn!=null?e.cx.ovn:(e.cx.ov?e.cx.ov.length:0)):0;return{n,w:+([0,.25,.6,1][Math.min(3,n)]/(1+ov*.5)).toFixed(2)}}
 // colleagues who voted for the law remember how it turned out, in proportion to how far the ledger can pin the outcome on the law; with thin evidence the verdict is "inconclusive" and nothing is remembered
 function lgRemember(s,k){const st=lgStory(s);if(!st||st.early||st.thin||!s.vy||!s.vy.length)return;const c=st.v.k=='good'?1:st.v.k=='bad'?-1:0;if(!c||s.vc===c)return;const f=lgConf(s);if(f.n<2)return;const w=(s.vc?c*.75:c*1.5)*Math.max(.4,f.w);s.vc=c;const t=c>0?`voted for ${s.t}, and it worked`:`voted for ${s.t}, and it backfired`;for(const id of s.vy){const m=who(id);if(m&&!m.P)remember(m,c>0?'help':'slight',w,t,s.id||0)}}
 function sideFx(s0){if(!s0.ie)return[];const n=indNow(),out=[];IND.forEach((r,i)=>{if(r[0]=="gov"||s0.ie.h[i]<.02)return;const pc=100*(((n.h[i]-s0.ie.h[i])-(n.o[i]-s0.ie.o[i]))/s0.ie.h[i]);if(Math.abs(pc)>=4)out.push([r[1],+pc.toFixed(1)])});
  return out.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,2)}
 function grpLaw(x,xr){const gs={},rx=[];for(const[g]of GROUPS){const v=x.gs[g];if(Math.abs(v)<.25)continue;gs[g]=+v.toFixed(2);G.grp[g].rel=cl(G.grp[g].rel+v*(xr?4:7),-100,100);rx.push(`${GNAME(g)} ${v>0?"welcomed":"opposed"} it`)}
  if(rx.length)digest(`${rx.slice(0,3).join("; ")}.`);return gs}
-function grpJudge(s,m){const rx=[],cf=.4+.6*lgConf(s).w;for(const g in (s.gs||{})){const c=GCON[g];if(!c)continue;const v=s.gs[g];if(Math.abs(v)<.3)continue;const o=cl(-m[c[0]]/c[1],-1,1);if(Math.abs(o)<.2)continue;
-  const d=Math.abs(v)*o*(v>0?4:2)*cf;G.grp[g].rel=cl(G.grp[g].rel+d,-100,100);rx.push(`${GNAME(g)} ${v>0?(o>0?"credits you with delivering":"says it is not delivering"):(o>0?"concedes it worked":"says it warned you")}`)}
- s.rx=rx;if(rx.length)digest(`${s.t}: ${rx.join("; ")}.`);return rx}
+function grpJudge(s,m){
+ const rx=[],{n,w}=lgConf(s),cf=.4+.6*w;
+ for(const g in (s.gs||{})){
+  const c=GCON[g],v=s.gs[g];
+  if(!c||!Number.isFinite(v)||Math.abs(v)<.3||!Number.isFinite(m[c[0]]))continue;
+  const o=cl(-m[c[0]]/c[1],-1,1);
+  if(Math.abs(o)<.2)continue;
+  // Changes in the local economy can be real without showing that this
+  // law caused them. Keep the group's original stance until there is evidence.
+  if(!s.lg?.[6]||!(n>=2&&w>=.4)){
+   rx.push(`${GNAME(g)} says it is too soon to tell what the law changed`);
+   continue
+  }
+  const d=Math.abs(v)*o*(v>0?4:2)*cf;
+  G.grp[g].rel=cl(G.grp[g].rel+d,-100,100);
+  rx.push(`${GNAME(g)} ${v>0?(o>0?"credits you with delivering":"says it is not delivering"):(o>0?"concedes it worked":"says it warned you")}`)
+ }
+ s.rx=rx;if(rx.length)digest(`${s.t}: ${rx.join("; ")}.`);return rx
+}
 function lawReview(){trRec();for(const s of G.snap){for(const k of[2,12])if(!(s.lg&&s.lg[k])&&G.n.q>=s.q+k)lawLedger(s,k);if(s.done||G.n.q<s.q+6)continue;s.done=1;lawLedger(s,6);const h=h0(),nat=G.n,du=(h.u-s.u)-(nat.u-s.nu),dp=h.pov-s.pov,dh=h.h-s.h;s.res={du:+du.toFixed(2),dp:+dp.toFixed(2),dh:+dh.toFixed(2)};grpJudge(s,{du,dp,dh});s.se=sideFx(s);if(s.se.length)digest(`${s.t}: ${s.se.map(x=>`${x[0].toLowerCase()} jobs ${x[1]>0?"up":"down"} ${Math.abs(Math.round(x[1]))}% against other states`).join("; ")}.`);
   const cf=lgConf(s),good=s.iss.includes("hou")?-dh:s.iss.includes("wel")?-dp:-du,w=cl(good*(s.iss.includes("hou")?4:s.iss.includes("wel")?.9:1.2),-4,4)*(.3+.7*cf.w);/* voters do reward and punish conditions, but a law they cannot be sure caused them counts for less */
   const txt=`${s.t}, ${6} quarters on: unemployment ${sg(du)} points against the national trend, poverty ${sg(dp)}, housing costs ${sg(dh)}.`;
