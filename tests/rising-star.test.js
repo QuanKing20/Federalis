@@ -7,7 +7,7 @@ const J = (g, code) => JSON.parse(g.run(`JSON.stringify(${code})`));
 function setup(rel, amb) {
   const g = load();
   g.run(`newGame({st:"OH",pt:"D",sd:5,nm:"QA",start:"office",age:40});G.intro=0;MN.on=0;
-   const m=members(pch()).find(x=>!x.P&&x.p==="D");G.me.al=G.me.al||{};G.me.al.pr=[m.id];m.amb=${amb};m.mem=[];
+   const m=members(pch()).find(x=>!x.P&&x.p==="D");G.me.al=G.me.al||{};G.me.al.pr=[m.id];m.amb=${amb};m.chr=${amb >= .7 ? '"climber"' : '"keeper"'};m.mem=[];
    ${rel > 0 ? `remember(m,"help",${rel},"test",0)` : rel < 0 ? `remember(m,"slight",${rel},"test",0)` : ""};window.__m=m.id;`);
   return g;
 }
@@ -20,16 +20,18 @@ test("a protégé who owes the player endorses the next run", () => {
 });
 test("an ambitious protégé with a weak tie files for the same higher office, and only for a higher office", () => {
   const g = setup(1, .9);
-  const seat = J(g, `(()=>{const C=buildContest("seat",NEXTY());return !!risingStarEnter(C)})()`);
+  const seat = J(g, `(()=>{const C=buildContest("seat",NEXTY());risingStarEnter(C);return C.hop.D.some(m=>m.id==window.__m)})()`);
   assert.equal(seat, false, "nobody runs for the player's own seat");
-  const r = J(g, `(()=>{const C=buildContest("gov",NEXTY());C.ph="prim";const m=risingStarEnter(C);return {id:m&&m.id,inHop:!!m&&C.hop.D.includes(m),log:C.log[0]&&C.log[0].t}})()`);
-  assert.equal(r.id, g.run("window.__m")); assert.ok(r.inHop);
+  const g2 = setup(1, .9);
+  const r = J(g2, `(()=>{const C=buildContest("gov",NEXTY());C.ph="prim";const m=risingStarEnter(C);return {id:m&&m.id,inHop:!!m&&C.hop.D.includes(m),log:C.log[0]&&C.log[0].t}})()`);
+  assert.equal(r.id, g2.run("window.__m")); assert.ok(r.inHop);
   assert.match(r.log, /files for the same office/);
 });
-test("someone the player did not help, or a loyal low-ambition protégé, never turns into a rival", () => {
+test("someone the player did not help, or a loyal protégé, never turns into a rival", () => {
   const g = setup(-3, .2);
-  assert.equal(J(g, `(()=>{const C=buildContest("gov",NEXTY());C.ph="prim";return !!risingStarEnter(C)})()`), false);
+  assert.equal(J(g, `(()=>{const C=buildContest("gov",NEXTY());C.ph="prim";risingStarEnter(C);return C.hop.D.some(m=>m.id==window.__m)})()`), false);
   const h = setup(11, .95);
+  h.run(`who(window.__m).chr="loyalist"`);
   assert.equal(J(h, `(()=>{const C=buildContest("gov",NEXTY());C.ph="prim";const m=risingStarEnter(C);return !!m&&C.hop.D.includes(m)})()`), false, "a loyal protégé endorses, not runs");
 });
 test("bill requests are worded in more than one way, and a first missed platform year with other bills filed is not a desk card", () => {
@@ -42,7 +44,7 @@ test("the ending recalls what the player did and says it on the desk", () => {
   const g = setup(11, .3);
   g.run(`rsNote(window.__m,"you stood with me on my first bill")`);
   const r = J(g, `(()=>{const C=buildContest("seat",NEXTY());const m=risingStarEnter(C);const it=G.inbox.find(i=>/^rs/.test(i.key));return {t:it&&it.t,b:it&&it.body,opts:it&&it.opts.map(o=>o.id)}})()`);
-  assert.match(r.t, /backs your campaign/); assert.match(r.b, /“You stood with me on my first bill\. (I have not forgotten it|You can count on me|That is why I am here)\.”/);
+  assert.match(r.t, /backs your campaign/); assert.match(r.b, /“You stood with me on my first bill\. [^”]+”/);
   assert.deepEqual(r.opts, ["go", "ok"]);
   const h = setup(1, .9);
   h.run(`rsNote(window.__m,"you told me to wait my turn")`);
@@ -54,12 +56,12 @@ test("someone the player let down declines to endorse the next run and says why"
   g.run(`rsNote(window.__m,"you told me to wait my turn")`);
   const r = J(g, `(()=>{const C=buildContest("seat",NEXTY());const e0=cs(C,G.me).end;const m=risingStarEnter(C);const it=G.inbox.find(i=>/^rs/.test(i.key));return {id:m&&m.id,e0,e1:cs(C,G.me).end,t:it&&it.t,b:it&&it.body}})()`);
   assert.equal(r.id, g.run("window.__m")); assert.ok(r.e1 < r.e0, "the lost endorsement costs the campaign");
-  assert.match(r.t, /will not back you/); assert.match(r.b, /“You told me to wait my turn\. (Do not ask me to stand with you now|I have not forgotten it|You will have to win without me)\.”/);
+  assert.match(r.t, /will not back you/); assert.match(r.b, /“You told me to wait my turn\. [^”]+”/);
 });
 test("after the ending: an ally comes back for a favor, and a rival is followed through the race", () => {
   const g = setup(11, .3);
   const f = J(g, `(()=>{const id=window.__m;G.me.rs=G.me.rs||{};G.me.rs[id]={out:"ally",q:G.n.q-6,yr:2028};rsTick();const it=G.inbox.find(i=>i.sub=="rsfav");return it&&{id:it.id,t:it.t,opts:it.opts.map(o=>o.id)}})()`);
-  assert.match(f.t, /asks for a favor/); assert.deepEqual(f.opts, ["yes", "no"]);
+  assert.match(f.t, /keep a promise/); assert.deepEqual(f.opts, ["yes", "no"]);
   const before = J(g, "[G.cap,relOf(who(window.__m))]");
   g.run(`G.cap=2;inboxAct(${f.id},"yes")`);
   const after = J(g, "[G.cap,relOf(who(window.__m)),G.inbox.find(i=>i.sub=='rsfav').st]");
