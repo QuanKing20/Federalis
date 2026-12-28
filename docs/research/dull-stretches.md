@@ -27,7 +27,7 @@ Same careers, seeds and script; the before build is #1087 with #1094, the after 
 | Ohio Republican legislator | 40 | 1, now 1 | 13, now 4 | 6, now 3 |
 | North Carolina Democratic legislator | 40 | 3, now 2 | 28, now 20 | 4, now 4 |
 | U.S. House, minority | 28 | 1, now 1 | 20, now 5 | 3, now 3 |
-| Ohio Democrat, out of office | 17 of 25 | 3 in a row, now 0 | 0, now 0 | 0 |
+| Ohio Democrat, 17 quarters out of office | 28 before, 25 after | 3 in a row while out, now 0 | 5, now 2 | 0, now 0 |
 | Ohio Republican, played to win (new) | 40 | 2 | 11 | 3 |
 
 North Carolina keeps more group cards because that chamber's counts really are close. The played-to-win career filed 13 bills where the rotating one filed 6. One run per career, so a difference of one or two is not a trend.
