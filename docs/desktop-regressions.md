@@ -156,3 +156,5 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#939](https://github.com/QuanKing20/Republic/pull/939) | Desktop • preserve report scroll while sticky dossier metric retains focus | `tests/desktop-header-focus-scroll.test.js` |
 | [#951](https://github.com/QuanKing20/Republic/pull/951) | Desktop • prepare Chamber, Justice and Courts on entry and correct incumbent election timing | `tests/bar-own-election.test.js` |
 | [#956](https://github.com/QuanKing20/Republic/pull/956) | Reconcile bounded belief caches with roster lifecycle and Windows packaging | `tests/desktop-career-cache-release.test.js` |
+| [#814](https://github.com/QuanKing20/Republic/pull/814) | Vary shared stories by state, record and verdict | `tests/office-law-evidence.test.js`, `tests/storylines.test.js` |
+| [#1055](https://github.com/QuanKing20/Republic/pull/1055) | Check eligibility before delegating a community project | `tests/hourly-project-crew-availability.test.js` |
