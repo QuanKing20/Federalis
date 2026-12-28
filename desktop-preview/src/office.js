@@ -386,7 +386,8 @@ const officeInboxItem=i=>visibleOpenItem(i)&&i.k!="sx"&&!whipDead(i)&&!(i.k=="vo
 const openI=()=>G.inbox.filter(visibleOpenItem).sort(inboxOrder);
 function staleExecutiveInvitation(it){return it.k==="ask"&&(it.sub==="summit"||it.sub==="deleg")&&G.off!==1&&G.off!==2}
 function expiredInvitation(it,m){
- return staleExecutiveInvitation(it)||it.k==="ask"&&["mentee","stump","endorse"].includes(it.sub)&&(!m||m.P||m.out?.how==="died");
+ if(it.k==="ask"&&it.sub==="mentee")return !currentMentee(m);
+ return staleExecutiveInvitation(it)||it.k==="ask"&&["stump","endorse"].includes(it.sub)&&(!m||m.P||m.out?.how==="died");
 }
 function invitationUnavailable(it){return staleExecutiveInvitation(it)?"That executive invitation is no longer available because you no longer hold executive office.":"That invitation is no longer available."}
 // The price of a response in schedule slots, printed on the button. "Meet the chair" is free once the chair already trusts you (talk() charges below 30).
@@ -411,6 +412,20 @@ function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="ope
   done("This legislative decision is no longer available.");msg=it.res;return render()}
  if(it.k=="sx"){return sxInbox(it,oid,done)}
  if(oid=="signask"&&b){it.st="done";it.res="You asked the executive’s office what it would take.";tab="Legislature";CHV=b.ch;G.foc=b.id;return signAsk(b.id)}
+ if(it.k==="chair"){
+  if(oid==="ok"){done(b?.t?`You noted the update on “${b.t}”.`:"You noted the update.");msg=it.res;return render()}
+  if(oid==="talk"){
+   if(!pending||!m||m.P||m.out?.how==="died"||!members(b.ch).includes(m)||it.ch&&it.ch!==b.ch){
+    done("This meeting is no longer available.");msg=it.res;return render()
+   }
+   // Keep the offer until a conversation actually starts.
+   talk(m.id,b.id);
+   if(G.cv?.mid===m.id&&G.cv.bid===b.id&&G.cv.q===G.n.q){
+    done("You met with "+m.nm+".");tab="Legislature";CHV=b.ch;G.foc=b.id;render()
+   }
+   return
+  }
+ }
  if(oid=="talk"&&b&&it.mid&&who(it.mid)){it.st="done";it.res=`You went to speak with ${who(it.mid).nm}.`;tab="Legislature";CHV=b.ch;G.foc=b.id;return talk(it.mid,b.id)}
  if(oid=="go"&&!(it.k==="exec"&&it.sub==="rule")){it.st="done";it.res="You took it up.";if(it.tab){tab=it.tab;return render()}if(b){tab="Legislature";CHV=b.ch;G.foc=b.id}return render()}
  if(it.k=="hear"){if(oid=="staff")done("Your staff will choose witnesses.")}
@@ -465,13 +480,25 @@ function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="ope
 // when you do nothing, the item resolves by default (and sometimes that has a cost)
 // The answer to "Supporters urge you to run again". Both answers go through the same rules as the Elections tab (setRun/legal/filing deadline),
 // and say what actually happened: a nominee cannot leave the race, a live primary is withdrawn from, and nothing is promised that did not happen.
+function comebackClosed(it){
+ if(G.off>=0)return "You hold office again.";
+ const yr=NEXTY();
+ if(it.yr!=null&&it.yr!==yr)return it.yr<yr?"That election has passed.":"That invitation is for a different election.";
+ if(!filingOpen()||missedFiling(yr))return "The filing deadline for this year’s election has passed.";
+ const seat=avail("seat",yr);
+ return seat.ok?"":seat.why
+}
 function runAnswer(it,oid,done){
- if(G.off>=0){done("You hold office again.");return}
+ const closed=comebackClosed(it);
+ if(closed){done(closed);return}
  const C=G.camp&&!G.camp.dead?G.camp:null,nominee=!!(C&&C.ph=="gen"&&inRace(C));
  if(oid=="yes"){if(nominee){done(C.k!="seat"?`You hold the ${PN(G.me.p)} nomination for ${kn(contestOffice(C))}, so you cannot enter another race this year.`:`You hold the ${PN(G.me.p)} nomination for ${kn(contestOffice(C))}, so your name stays on the November ballot.`);return}
   const other=C&&C.k!="seat"&&C.ph=="prim"&&G.run!="none"&&inRace(C)?C:null;
   msg="";const why=setRun("seat")||"";const c=G.camp&&!G.camp.dead?G.camp:null;
-  if(G.run=="seat"&&c&&c.k=="seat"&&inRace(c)){done(other?`You announced your candidacy. Your campaign for ${kn(other.k)} is set aside.${filingOpen()?" You may return to it until the filing deadline.":" After the filing deadline you cannot return to it."}`:"You announced your candidacy.");digest("You announced a comeback campaign.")}
+  if(why&&(!c||c.k!=="seat"||inRace(c))&&filingOpen()&&avail("seat",NEXTY()).ok&&!eligP("seat")&&!balRoute("seat").ok){
+   msg=why+" You can still qualify under Elections and retry while this invitation is open.";return
+  }
+  if(!why&&G.run=="seat"&&c?.fl&&c.k=="seat"&&inRace(c)){done(other?`You announced your candidacy. Your campaign for ${kn(other.k)} is set aside.${filingOpen()?" You may return to it until the filing deadline.":" After the filing deadline you cannot return to it."}`:"You announced your candidacy.");digest("You announced a comeback campaign.")}
   else{msg=why;done(why||"You are not a candidate for your old seat this year.");}
   return}
  if(nominee){done(`You hold the ${PN(G.me.p)} nomination for ${kn(contestOffice(C))}, so your name stays on the November ballot.`);return}
@@ -480,7 +507,7 @@ function runAnswer(it,oid,done){
  const live=C&&G.run!="none"?C:null;if(G.run!="none")setRun("none");
  done(live?`You withdrew from the race for ${kn(live.k)}.`:"You stayed out of it.")}
 // a decision about an election ends with that election, and a prompt to win office back ends when office is held again (CLAUDE.md audit 4: decision items must not outlive their cause)
-function staleInbox(){for(const it of G.inbox){if(it.st!="open")continue;const gone=it.yr&&NEXTY()>it.yr?"That election has passed.":it.k=="run"&&G.off>=0?"You hold office again.":it.k=="run"&&(it.yr==null||it.yr===NEXTY())&&NEXTY()==Y0()&&G.n.q%4>=1?"The filing deadline for this year’s election has passed.":"";if(gone){it.st="expired";it.end=G.n.q;it.res=gone}}}
+function staleInbox(){for(const it of G.inbox){if(it.st!="open")continue;const gone=it.k==="run"?comebackClosed(it):it.yr&&NEXTY()>it.yr?"That election has passed.":"";if(gone){it.st="expired";it.end=G.n.q;it.res=gone}}}
 // When you do nothing the item still resolves, and the resolution is the truth of what the office
 // did by default. Each kind states its own outcome; "passed without action" is used only when the
 // chamber really acted without you. Decisions the player could have taken are also written to the
@@ -513,8 +540,8 @@ function genAsk(){const c=pch();if(!c||G.off>=1&&G.off<=2||G.inbox.filter(i=>i.k
  const bs=G.bills.filter(b=>b.sp.id!=0&&b.sp.id>0&&b.ch==c&&!G.inbox.some(i=>i.mid==b.sp.id&&i.st=="open")&&b.st!="dead"&&b.st!="law"&&!bottled(b)&&who(b.sp.id)&&!who(b.sp.id).P&&!G.inbox.some(i=>i.bill==b.id&&i.k=="ask"));
  if(bs.length&&rnd()<.55){const b=bs.sort((p,q)=>(who(q.sp.id).amb)-(who(p.sp.id).amb))[0],m=who(b.sp.id),own=V(G.me,bv(b,b.ver[b.ch]||b.p));
   post("ask",{key:"tr"+b.id,mid:m.id,bill:b.id,ch:b.ch,sub:"trade",t:`${m.nm} asks you to back “${b.t}”`,body:`${m.nm} (${m.p}, ${FNAME(m.fac)}) is sponsoring “${b.t}” (${b.p.map(p=>D(p,h0(),b.lvl=="F")).join("; ")}) and is counting votes. Your own instinct: ${own>.3?"you like it":own>-.2?"you’re undecided":"you’d normally oppose it"}.`,why:`A promise to vote Yea is binding: keep it and ${m.nm} remembers; break it and word gets around. You can also ask for a trade on your own bills.`,dl:2,opts:[{id:"yes",l:"Promise your vote"},{id:"swap",l:"Agree if they back your bill"},{id:"no",l:"Decline"}]})}}
-function genOut(){if(G.me.cit&&!G.me.held)return;if(G.n.q%2||rnd()<.35||G.inbox.some(i=>i.k=="run"&&(i.st=="open"||G.n.q-i.q<6)))return;if(!filingOpen())return;const h=h0();
- post("run",{key:"run",yr:calNext("seat")||NEXTY(),t:"Supporters urge you to run again",body:`${["Local party members and a few of your old constituents say","A group of former volunteers has started asking around whether","Two county chairs have quietly asked whether"][Math.floor(hn(G.n.q,13)*3)%3]} ${sn(G.home)} deserves better${["",", and whether you would carry their banner again",", and who else could win the seat"][Math.floor(hn(G.n.q,17)*3)%3]}. The next election for your seat is ${calNext("seat")||NEXTY()}. ${h.u>5.5?"Unemployment is high and voters are restless.":h.mood>0?"Voters feel good about the economy, which favors the party in power.":"The mood is sour."}`,why:"You can only return to office by winning an election. Declare early, raise money, and keep your name in the news.",dl:3,opts:[{id:"yes",l:"Announce a run for your old seat"},{id:"no",l:"Stay out of politics for now"}],pri:1})}
+function genOut(){if(G.me.cit&&!G.me.held)return;if(G.n.q%2||rnd()<.35||G.inbox.some(i=>i.k=="run"&&(i.st=="open"||G.n.q-i.q<6)))return;const yr=NEXTY();if(comebackClosed({yr}))return;const h=h0();
+ post("run",{key:"run",yr,t:"Supporters urge you to run again",body:`${["Local party members and a few of your old constituents say","A group of former volunteers has started asking around whether","Two county chairs have quietly asked whether"][Math.floor(hn(G.n.q,13)*3)%3]} ${sn(G.home)} deserves better${["",", and whether you would carry their banner again",", and who else could win the seat"][Math.floor(hn(G.n.q,17)*3)%3]}. The next election for your seat is ${yr}. ${h.u>5.5?"Unemployment is high and voters are restless.":h.mood>0?"Voters feel good about the economy, which favors the party in power.":"The mood is sour."}`,why:"You can only return to office by winning an election. Declare early, raise money, and keep your name in the news.",dl:3,opts:[{id:"yes",l:"Announce a run for your old seat"},{id:"no",l:"Stay out of politics for now"}],pri:1})}
 // ---- a constituent answers the record, not only the weather
 // the player's own law on this resident's concern, with the six-quarter verdict the ledger recorded (pure read)
 // the law on this resident's concern that has a six-quarter verdict: the player's own, or one the legislature passed in the
@@ -676,7 +703,7 @@ function pledgesLapse(){if(G.off>=0)return;const ended=[];for(const d of G.dl){i
 function pledgesDue(){
  pledgesLapse();voidDeals();endorseSettle(2027+Math.floor(G.n.q/4));
  for(const d of G.dl){if(d.st!="open"||d.k!="pledge"||!d.cid)continue;
-  const qualifies=b=>b.sp.id==0&&!b.req&&(b.qn||0)>=d.q-1&&(b.p||[]).some(p=>(p.k||p.area)==d.iss||(d.iss=="hou"&&["housing","rentcap","reg"].includes(p.t))||(d.iss=="wel"&&["mw","credit","program","exempt"].includes(p.t)))&&(b.hist||[]).some(e=>/markup|passage|law/.test(e.ev)&&pledgeEventInWindow(d,e)&&!(e.ev==="markup"&&/ refused to hold a markup\.$/.test(e.t||"")));
+  const qualifies=b=>b.sp.id==0&&!b.req&&(b.qn||0)>=d.q-1&&(b.p||[]).some(p=>(p.k||p.area)==d.iss||(d.iss=="hou"&&["housing","rentcap","reg"].includes(p.t))||(d.iss=="wel"&&(["mw","credit","exempt"].includes(p.t)||p.t==="program"&&!(p.k||p.area))))&&(b.hist||[]).some(e=>/markup|passage|law/.test(e.ev)&&pledgeEventInWindow(d,e)&&!(e.ev==="markup"&&/ refused to hold a markup\.$/.test(e.t||"")));
   const hit=G.bills.some(qualifies)||G.done.some(qualifies);
   const c=G.con.find(x=>x.id==d.cid);if(hit){closeDeal(d,true);if(c)c.mood+=1.5}else if(G.n.q>=d.due){closeDeal(d,false,"no bill on the issue reached markup in time");if(c)c.mood-=2}}
 }

@@ -90,7 +90,7 @@ const PLLG=()=>[0,3,4,5].includes(G.off),
  SIGK={hou:{nm:"housing costs",pol:"housing",g:s=>s.h,law:["rentcap","housing"],txt:()=>"Cap rent increases at 4 percent",lo:1},
   cri:{nm:"violent crime",pol:"crime",g:s=>s.jx&&s.jx.O?s.jx.O.v:null,law:["jus","prison","sent","mand","decrim","divert"],txt:()=>(posOf(G.me)[POLX.crime]||0)>0?"Increase sentences for violent offenses by 20 percent":"Divert drug offenses to treatment and drug courts",lo:1},
   job:{nm:"jobs and wages",pol:"reg",g:s=>s.u,law:["mw","cmw","tax","reg","credit","exempt"],txt:()=>(posOf(G.me)[POLX.reg]||0)>0?"Loosen business regulation by 2 points":"Raise the minimum wage by $1",lo:1}},
- sigLaws=k=>(G.done||[]).filter(b=>b.sp&&b.sp.id===0&&b.st==="law"&&(b.p||[]).some(p=>SIGK[k].law.includes(p.t))).length,
+ sigLaws=k=>(G.done||[]).filter(b=>b.sp&&b.sp.id===0&&b.st==="law"&&(b.fin??b.p??[]).some(p=>SIGK[k].law.includes(p.t))).length,
  sigVal=k=>{const v=SIGK[k].g(G.S[G.home]);return v==null?null:+v};
 function slTick(){if(!G.sx||!G.me||G.off<0)return;const q=G.n.q;insMarket();budTick();indTick();
  // signature issue: a legislator one year in whose beliefs point at an area the game can measure
@@ -234,21 +234,42 @@ function indTick(){if(G.off!==1||G.n.q<6||sxOpen().some(s=>s.k==="sec")||G.n.q-(
  sxJobs(G.home,b.i,-jobs);sxLog(s,`About ${jobs.toLocaleString()} jobs are at risk in ${I.n}.`)}
 // What the aid costs follows the state's size: about $10,000 for each job at risk, and never more than 2% of a year's revenue, so Wyoming is not priced like Texas.
 function secM(d){const z=G.S[G.home];return Math.max(5,Math.min(Math.round(d.jobs*.01),Math.round(rev(z)*z.pop*.02)))}
+// Tax relief and retraining have different prices. The reserve check and
+// the debit must use the very same whole-million amount.
+function sectorCost(d,aid){
+ const full=secM(d);
+ return aid===2?Math.round(full*.6):full
+}
+const sectorFunded=d=>d.aid===1||d.aid===2;
 STY.sec={gap:99,title:s=>`${sn(s.sc)}’s ${INDS[s.d.k].n} under strain`,scan:()=>[],urgent:()=>false,
  step(s){const d=s.d,age=G.n.q-s.t0;if(G.off!==1||s.sc!==G.home){sxEnd(s,"You left the governor’s office; the problem passed to your successor.");return}
   if(s.stg===0&&d.aid&&age>=4){sxStage(s,1)}else if(s.stg===1&&age>=6)sxEnd(s,`The industry has found its footing. ${d.aid===2?"Retrained workers filled new jobs, but the relief you wrote ran out.":d.aid===1?"The tax relief stopped as promised.":"It recovered on its own."}`);else if(s.stg===0&&age>=7)sxEnd(s,"The slump ran its course without a decision from you.")},
- ask(s){const d=s.d,I=INDS[d.k],M=secM(d);if(s.sc!==G.home||G.off!==1)return null;
-  if(s.stg===0&&!d.aid)return{t:`${sn(s.sc)}’s ${I.n} under strain`,body:s.why,why:`Tax relief is quick and benefits employers whether or not they keep staff. Retraining is slower and reaches workers directly. Doing nothing saves money and leaves a slump to run.${sxRes(s.sc)<M*.6?` The state’s reserves are ${sxM(Math.max(0,sxRes(s.sc)))}, which cannot pay for either program; only a rebuilt reserve would let you help.`:""}`,opts:[
-   {id:"tax",l:`Offer tax relief to ${I.tag} (${sxM(M)})`,lock:sxLock(sxRes(s.sc)>=M,"reserves are too thin")},{id:"train",l:`Fund retraining (${sxM(Math.round(M*.6))})`,lock:sxLock(sxRes(s.sc)>=M*.6,"reserves are too thin")},{id:"none",l:"Let it run its course"}]};
-  if(s.stg===1)return{t:`${I.n}: extend your help?`,body:`${d.aid===1?"The tax relief is about to end.":"The retraining program has placed some workers."} Employers and unions want it renewed.`,why:"Extending costs the same again. Ending it on schedule keeps your word.",opts:[{id:"ext",l:`Extend it (${sxM(M)})`,lock:sxLock(sxRes(s.sc)>=M,"reserves are too thin")},{id:"end",l:"End it on schedule"}]};
+ ask(s){if(!s.open||s.sc!==G.home||G.off!==1)return null;
+  const d=s.d,I=INDS[d.k],M=sectorCost(d,1),training=sectorCost(d,2);
+  if(s.stg===0&&!d.aid)return{t:`${sn(s.sc)}’s ${I.n} under strain`,body:s.why,why:`Tax relief is quick and benefits employers whether or not they keep staff. Retraining is slower and reaches workers directly. Doing nothing saves money and leaves a slump to run.${sxRes(s.sc)<training?` The state’s reserves are ${sxM(Math.max(0,sxRes(s.sc)))}, which cannot pay for either program; only a rebuilt reserve would let you help.`:""}`,opts:[
+   {id:"tax",l:`Offer tax relief to ${I.tag} (${sxM(M)})`,lock:sxLock(sxRes(s.sc)>=M,"reserves are too thin")},{id:"train",l:`Fund retraining (${sxM(training)})`,lock:sxLock(sxRes(s.sc)>=training,"reserves are too thin")},{id:"none",l:"Let it run its course"}]};
+  if(s.stg===1&&sectorFunded(d)){
+   const renewal=sectorCost(d,d.aid);
+   return{t:`${I.n}: extend your help?`,body:`${d.aid===1?"The tax relief is about to end.":"The retraining program has placed some workers."} Employers and unions want it renewed.`,why:"Renewal uses the current program cost. Ending it on schedule keeps your word.",opts:[{id:"ext",l:`Extend it (${sxM(renewal)})`,lock:sxLock(sxRes(s.sc)>=renewal,"reserves are too thin")},{id:"end",l:"End it on schedule"}]}
+  }
   return null},
- act(s,oid){const d=s.d,I=INDS[d.k],M=secM(d);
-  if(s.stg===0){if(oid==="tax"){d.aid=1;sxPay(s.sc,M);sxJobs(s.sc,d.i,Math.round(d.jobs*.5));G.grp.cha.rel=cl(G.grp.cha.rel+3,-100,100);pub("service",.5,`You gave tax relief to ${I.tag}`);return`Relief of ${sxM(M)} keeps about half the jobs at risk.`}
-   if(oid==="train"){d.aid=2;sxPay(s.sc,Math.round(M*.6));sxJobs(s.sc,d.i,Math.round(d.jobs*.2));pub("service",.6,"You funded retraining for laid-off workers");return"Retraining begins. It will take a few quarters to show."}
+ act(s,oid){
+  const option=STY.sec.ask(s)?.opts.find(o=>o.id===oid);
+  if(!option||option.lock)return false;
+  const d=s.d,I=INDS[d.k];
+  if(s.stg===0){if(oid==="tax"){const M=sectorCost(d,1);d.aid=1;sxPay(s.sc,M);sxJobs(s.sc,d.i,Math.round(d.jobs*.5));G.grp.cha.rel=cl(G.grp.cha.rel+3,-100,100);pub("service",.5,`You gave tax relief to ${I.tag}`);return`Relief of ${sxM(M)} keeps about half the jobs at risk.`}
+   if(oid==="train"){d.aid=2;sxPay(s.sc,sectorCost(d,2));sxJobs(s.sc,d.i,Math.round(d.jobs*.2));pub("service",.6,"You funded retraining for laid-off workers");return"Retraining begins. It will take a few quarters to show."}
    d.aid=-1;pub("service",-.5,`You left ${I.n} to the market`);return"No help is coming from the state."}
-  if(oid==="ext"){sxPay(s.sc,M);sxJobs(s.sc,d.i,Math.round(d.jobs*(d.aid===2?.3:.15)));sxEnd(s,"You extended the help. The industry stabilized, at a price.");return"Extended."}
+  if(oid==="ext"){sxPay(s.sc,sectorCost(d,d.aid));sxJobs(s.sc,d.i,Math.round(d.jobs*(d.aid===2?.3:.15)));sxEnd(s,"You extended the help. The industry stabilized, at a price.");return"Extended."}
   sxEnd(s,"You ended the help on schedule.");pub("service",-.2,"You ended help for a struggling industry");return"The help ends as promised."},
- auto:s=>s.stg===0?(s.d.aid=-1,"The slump continued without a decision from you."):"The help lapsed."};
+ auto(s){
+  if(s.stg===0){
+   if(s.d.aid)return "The original decision stands.";
+   s.d.aid=-1;return "The slump continued without a decision from you."
+  }
+  const outcome=sectorFunded(s.d)?"The aid ended on schedule.":"There was no aid to extend.";
+  sxEnd(s,outcome);return outcome
+ }};
 
 // A governor is shown a plant search only when the state is a plausible site for it: the plant's industry is at least about as common in the state as nationally (location quotient 0.95 or more).
 // Other governors' states still compete for it off screen; the player is just not shown a contest they could not win.

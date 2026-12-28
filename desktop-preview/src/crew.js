@@ -35,11 +35,19 @@ function crewYield(l,f){const o=oo(),pk=((G.plat||[]).map(k=>OOG[k]).filter(Bool
  else if(l.pr=="press"){const n=Math.max(0,Math.round(1+f*6));ooC("nid",1.6*f);ooC("fav",.7*f);t=crewV(l,[`${n} letters and op-eds from ${n0}’s team ran in local papers`,`${n0} placed ${n} pieces with local reporters and the weekly paper`,`${n0}’s team got your name into ${n} local stories`])}
  else{const g=G.grp[pk];if(g)g.rel=cl(g.rel+1.2*f,-100,100);ooC("nid",.4*f);t=crewV(l,[`${n0} kept up the ${GNAME(pk)} relationship`,`${n0} sat in on two ${GNAME(pk)} meetings for you`,`${n0} brought the ${GNAME(pk)}’s concerns back to you`])}
  return t}
+const crewCapacity=l=>l.sk*Math.max(0,1-.16*l.fat);
+function crewAvailable(l){
+ return !!(l&&!(l.rest>0)&&l.m.out?.how!=="died"&&!(typeof ageOf==="function"&&ageOf(l.m)>=75)&&crewCapacity(l)>0)
+}
 function crewQuarter(){const c=crewS(),o=oo(),out=[];
+ // Fix availability for the whole quarter before rest clocks and retirements change.
+ const manager=c.cm&&c.ld.find(l=>l.m.id===c.cm);
+ const coordinating=crewAvailable(manager);
  for(const l of [...c.ld]){
+  if(l.m.out?.how==="died"){crewLose(l,"died");continue}
   if(typeof ageOf==="function"&&ageOf(l.m)>=75){crewLose(l,"retired from organizing");continue}
   if(l.rest>0){l.rest--;l.fat=Math.max(0,l.fat-1.5);l.y=`${l.m.nm} is resting`;continue}
-  const f=l.sk*Math.max(0,1-.16*l.fat)*cl(1.15-o.org/40,.45,1.1)*(l.push?1.5:1)*(c.cm&&c.cm!=l.m.id?1.15:1);l.y=f>0?crewYield(l,f):`${l.m.nm} is too exhausted to run the ${PRG[l.pr].n.toLowerCase()}`;out.push(l.y);
+  const f=crewCapacity(l)*cl(1.15-o.org/40,.45,1.1)*(l.push?1.5:1)*(coordinating&&l!==manager?1.15:1);l.y=f>0?crewYield(l,f):`${l.m.nm} is too exhausted to run the ${PRG[l.pr].n.toLowerCase()}`;out.push(l.y);
   l.fat=+(l.fat+.45+(l.push?.5:0)).toFixed(2);l.push=0;l.sk=+Math.min(.97,l.sk+.015).toFixed(3);l.loy=+cl(l.loy-.02,0,1).toFixed(2)}
  if(out.length)digest(out.join("; ")+".")}
 function crewLose(l,why){const c=crewS();c.ld.splice(c.ld.indexOf(l),1);if(c.cm==l.m.id)c.cm=0;c.hist.unshift({q:G.n.q,t:`${l.m.nm} left your ${PRG[l.pr].n.toLowerCase()}: ${why}`});c.hist.length=Math.min(c.hist.length,30);digest(`${l.m.nm} left your ${PRG[l.pr].n.toLowerCase()}: ${why}.`)}
@@ -90,9 +98,9 @@ function crewAsk(s){if(!crewOn())return null;const d=s.d,c=G.me.crew,l=crewLd(d)
  if(k=="feud"){o.push({id:"med",l:"Sit them down together (1 slot)"});o.push({id:"sa",l:`Back ${l.m.nm}`});o.push({id:"sb",l:`Back ${b.m.nm}`});o.push({id:"ign",l:"Stay out of it"})}
  if(k=="ask"){o.push({id:"mgr",l:`Make ${l.m.nm} your campaign manager (1 slot)`,lock:sxLock(!c.cm,"you already have a campaign manager")});o.push({id:"run",l:`Encourage ${l.m.nm} to run for local office`});o.push({id:"wait",l:"Ask them to wait"})}
  if(k=="poach"){o.push({id:"keep",l:`Make a personal appeal to ${l.m.nm} (1 slot)`});o.push({id:"go",l:"Wish them well"})}
- if(k=="forum"){o.push({id:"resp",l:"Answer in person at the next forum (1 slot)"});const p=crewOf("press");o.push({id:"pr",l:p?`Have ${p.m.nm}’s team answer in the press`:"Have your press team answer",lock:sxLock(!!p&&!(p.rest>0),p?"your press leader is resting":"you have no press program")});o.push({id:"ign",l:"Let it go"})}
+ if(k=="forum"){o.push({id:"resp",l:"Answer in person at the next forum (1 slot)"});const p=crewOf("press");o.push({id:"pr",l:p?`Have ${p.m.nm}’s team answer in the press`:"Have your press team answer",lock:sxLock(crewAvailable(p),!p?"you have no press program":p.rest>0?"your press leader is resting":"your press leader is unavailable")});o.push({id:"ign",l:"Let it go"})}
  if(k=="riv0"){o.push({id:"meet",l:`Meet ${r.m.nm} (1 slot)`});o.push({id:"ign",l:"Keep your head down and your volunteers busy"})}
- if(k=="fight"){const p=c.ld.find(l=>!(l.rest>0));o.push({id:"me",l:"Go and speak yourself (1 slot)"});o.push({id:"send",l:p?`Send ${p.m.nm}`:"Send a volunteer",lock:sxLock(!!p,c.ld.length?"your volunteers are resting":"you have no one to send")});o.push({id:"ign",l:"Stay away"})}
+ if(k=="fight"){const p=c.ld.find(crewAvailable);o.push({id:"me",l:"Go and speak yourself (1 slot)"});o.push({id:"send",l:p?`Send ${p.m.nm}`:"Send a volunteer",lock:sxLock(!!p,c.ld.length?"no volunteer is available":"you have no one to send")});o.push({id:"ign",l:"Stay away"})}
  return{t:d.tt,body:s.why,why:"Crew decisions have lasting effects: the people you handle well stay and work harder; the ones you ignore burn out, quarrel, and eventually leave, often to the other side.",dl:2,opts:o}}
 function crewAct(s,oid){if(!crewOn())return false;const d=s.d,c=G.me.crew,l=crewLd(d),b=crewLd(d,"j"),r=c.riv,k=d.kd,me=G.me,rm=(m,w,t)=>m&&remember(m,w>0?"help":"slight",w,t,0),end=t=>{sxEnd(s,t);return t};
  if(crewRivalStory(d)&&!crewStoryRival(d))return false;
@@ -111,13 +119,13 @@ function crewAct(s,oid){if(!crewOn())return false;const d=s.d,c=G.me.crew,l=crew
   const x=l;crewLose(x,`they took a place with ${r.m.nm}`);if(r)r.str+=1.2;return end(`${x.m.nm} left on good terms for ${r.m.nm}’s organization. The rival is stronger and you have a vacancy.`)}
  if(k=="forum"){if(oid=="resp"){if(!sxSlot())return false;const p=cl(.4+.012*(me.nid||fame())+.02*oo().org,.2,.85);if(rnd()<p){ooC("nid",3);ooC("fav",2);r.str=Math.max(0,r.str-1.5);return end(`You went to the next forum and answered directly, with the names of the people you had worked with. ${r.m.nm} did not repeat the line.`)}
    ooC("fav",-2);r.str+=1;return end(`You went to the forum and the answer came out wrong. ${r.m.nm}’s supporters shared the clip.`)}
-  if(oid=="pr"){const p=crewOf("press");if(!p||p.rest>0)return false;const q=p.sk*Math.max(0,1-.16*p.fat);ooC("nid",1.5*q+.3);r.str=Math.max(0,r.str-.5*q);return end(`${p.m.nm}’s team put out a letter and got it printed. It did not settle the matter, but it was seen.`)}
+  if(oid=="pr"){const p=crewOf("press");if(!crewAvailable(p))return false;const q=crewCapacity(p);ooC("nid",1.5*q+.3);r.str=Math.max(0,r.str-.5*q);return end(`${p.m.nm}’s team put out a letter and got it printed. It did not settle the matter, but it was seen.`)}
   r.str+=1;ooC("fav",-.5);return end(`You let it go. ${r.m.nm}’s line was repeated at the next three meetings.`)}
  if(k=="riv0"){if(oid=="meet"){if(!sxSlot())return false;r.met=1;remember(r.m,"note",2,"you reached out to them as a colleague",0);const ally=rnd()<.35;if(ally){r.str=Math.max(0,r.str-2.5);return end(`You and ${r.m.nm} talked for an hour. They are not going to stand aside, but they say they would rather argue about ideas than names.`)}return end(`${r.m.nm} was polite and noncommittal. You now know their face, and they know yours.`)}
   return end(`You kept your head down. ${r.m.nm} kept holding meetings.`)}
  if(k=="fight"){const pk=d.pk,g=G.grp[OOG[pk]],nm=CATS[pk];if(oid=="me"){if(!sxSlot())return false;const p=cl(.5+.012*(me.nid||fame()),.3,.85);if(rnd()<p){ooC("nid",3);ooC("fav",2.5);ooOrg(1.2);if(g)g.rel=cl(g.rel+3,-100,100);c.ld.forEach(x=>{x.loy=+cl(x.loy+.04,0,1).toFixed(2)});return end(`You spoke on ${nm} and took questions for an hour. People left knowing where you stand, and your volunteers noticed you came yourself.`)}
    ooC("nid",1.5);ooC("fav",-1);return end(`The meeting on ${nm} got heated and you did not have the answers. Some people stayed to help; more left.`)}
-  if(oid=="send"){const p=c.ld.find(l=>!(l.rest>0));if(!p)return false;const q=p.sk*(1-.16*p.fat);if(rnd()<.35+.5*q){ooC("nid",1.5);ooC("fav",1);ooOrg(.6);if(g)g.rel=cl(g.rel+1,-100,100);p.loy=+cl(p.loy+.07,0,1).toFixed(2);rm(p.m,1,"you trusted them to speak for you");return end(`${p.m.nm} spoke well on ${nm} and said you would follow up. People noted that you have a team.`)}
+  if(oid=="send"){const p=c.ld.find(crewAvailable);if(!p)return false;const q=crewCapacity(p);if(rnd()<.35+.5*q){ooC("nid",1.5);ooC("fav",1);ooOrg(.6);if(g)g.rel=cl(g.rel+1,-100,100);p.loy=+cl(p.loy+.07,0,1).toFixed(2);rm(p.m,1,"you trusted them to speak for you");return end(`${p.m.nm} spoke well on ${nm} and said you would follow up. People noted that you have a team.`)}
    p.loy=+cl(p.loy-.04,0,1).toFixed(2);ooC("fav",-.5);return end(`${p.m.nm} was put on the spot at the meeting on ${nm}. It did not go well, and some asked why you were not there.`)}
   ooC("fav",-.4);return end(`You stayed away. The meeting on ${nm} went ahead without you.`)}
  return""}
