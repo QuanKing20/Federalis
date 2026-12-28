@@ -248,7 +248,6 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#877](https://github.com/QuanKing20/Republic/pull/877) | Career setup • explain the three-promise limit without losing focus | `candidate-qa/desktop-platform-limit.cjs` |
 | [#900](https://github.com/QuanKing20/Republic/pull/900) | Desktop • keep full campaign outreach consequences readable in the expanded file | `candidate-qa/desktop-campaign-tiles.cjs` |
 | [#902](https://github.com/QuanKing20/Republic/pull/902) | Desktop • keep orders available during nominations and stop repeat signing prompts | `tests/order-no-duplicate.test.js` |
-| [#1021](https://github.com/QuanKing20/Republic/pull/1021) | Start every state at its real relative average pay | `tests/campaign-message.test.js`, `tests/housing-story-rate.test.js`, `tests/issue-moments.test.js`, `tests/storylines.test.js`, `tests/rivals-surface.test.js`, `tests/state-starting-pay.test.js` |
 | [#1064](https://github.com/QuanKing20/Republic/pull/1064) | Preserve existing federal deficit cuts in annual NPC appropriations | `tests/hourly-npc-appropriation-bounds.test.js` |
 | [#1070](https://github.com/QuanKing20/Republic/pull/1070) | Reject fractional prison bed counts in state legislation | `tests/hourly-prison-bed-count.test.js` |
 | [#881](https://github.com/QuanKing20/Republic/pull/881) | Career setup • match state lean colors and verify keyboard focus | `candidate-qa/desktop-state-focus.cjs` |

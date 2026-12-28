@@ -43,7 +43,7 @@ const NATD=()=>({gap:0,inf:2.5,r:3.8,u:4,h:5,tb:6.6,aw:65,mr:6.5,cr:1,tf:0,rt:.6
 function ecStep(s,n,X,E){const ec=s.ec,dm=ec.dm,hs=ec.hs,Em=EL.m,q=.25,N={...NATD(),...n},cw=X.cw||s.cmw||0,sdn=G&&G.ex&&G.ex.sd,sdF=sdn&&sdn.l=="F",sdS=sdn&&sdn.l=="S"&&G.home==s.id,R={};
  // ---- 1. demography: births, deaths, ageing and migration move people between three age groups
  const afford=cl(1-.05*(s.h-H0)+.02*(E("wel")-1),.8,1.1),br=dm.br*afford/1000*q,dY=.0006*q,dW=.004*q*(1-.08*(E("hlt")-1)),dO=.05*q*(1-.12*(E("hlt")-1));
- const tb=rev(s)/y(s)*100,mig=cl(.0025*(s.w/N.aw-1)-.0007*(s.u-N.u)-.0008*(s.h-N.h*(ec.hr0==null?(ec.hr0=N.h>0?s.h/N.h:1):ec.hr0))-.00012*(tb-N.tb)*Em+dm.imm*(1+(N.im||0)/100),-.004,.006);
+ const tb=rev(s)/y(s)*100,mig=cl(.0025*(s.w/N.aw-1)-.0007*(s.u-N.u)-.0008*(s.h-N.h)-.00012*(tb-N.tb)*Em+dm.imm*(1+(N.im||0)/100),-.004,.006);
  const yo0=dm.yo,wk0=dm.wk,ol0=dm.ol,fYW=yo0*q/18,fWO=wk0*q/47;
  const yo1=yo0+br-fYW-yo0*dY+.12*mig,wk1=wk0+fYW-fWO-wk0*dW+.88*mig,ol1=ol0+fWO-ol0*dO,tt=yo1+wk1+ol1,gr=tt-1;
  s.pop*=tt;dm.yo=yo1/tt;dm.wk=wk1/tt;dm.ol=ol1/tt;dm.nat=(br-yo0*dY-wk0*dW-ol0*dO)*400;dm.mig=mig*400;s.mig=mig*400;
@@ -79,9 +79,9 @@ function ecStep(s,n,X,E){const ec=s.ec,dm=ec.dm,hs=ec.hs,Em=EL.m,q=.25,N={...NAT
  const wg=N.inf/400+ppq+.0012*(utn+.3-s.u)-.04*(ulc-1)+.0006*(E("edu")-1)+.006*lwE*mwE+cw*s.gcs*s.lw*.48*2080/(s.w*1000)*.25;
  s.w*=1+wg;s.rwg=wg*400-N.inf;
  // ---- 5. house prices (price-to-income ratio s.h) respond to inflation, migration, supply, rents, mortgage rates and housing-barrier laws
- const rwq=ec.rwq=(ec.rwq||0)*.7+.3*(wg-N.inf/400),h0=s.h,gp=N.inf/400+.85*rwq+1.2*mig-.004*(E("hou")-1)*Em-.06*(N.mr-(ec.mr1==null?N.mr:ec.mr1))*Em+.01*(1-hs.st)*4*Em+.0012*(hs.rt-1)*4+.0006*(s.reg-5)+.5*hs.mom;
- hs.mom=.6*hs.mom+.1*(gp-N.inf/400);hs.gp=gp*400;ec.mr1=N.mr;/* a change in mortgage rates moves prices once (about 6% a point); a rate that stays high does not keep pushing them down every quarter */
- X.wg=wg;s.h=cl(pol_h(s,h0,(h0*(1+gp-wg)+.002*((ec.h0||H0)-h0))*(1-X.hb),X),2,12);hs.pti=.8*s.h*(N.mr/100)*1.45;
+ const rwq=ec.rwq=(ec.rwq||0)*.7+.3*(wg-N.inf/400),h0=s.h,gp=N.inf/400+.85*rwq+1.2*mig-.004*(E("hou")-1)*Em-.0035*(N.mr-6.5)*Em+.01*(1-hs.st)*4*Em+.0012*(hs.rt-1)*4+.0006*(s.reg-5)+.5*hs.mom;
+ hs.mom=.6*hs.mom+.1*(gp-N.inf/400);hs.gp=gp*400;
+ X.wg=wg;s.h=cl(pol_h(s,h0,(h0*(1+gp-wg)+.002*(H0-h0))*(1-X.hb),X),2,12);hs.pti=.8*s.h*(N.mr/100)*1.45;
  // ---- 6. households by income fifth: earnings, capital income, transfers, taxes, consumption, saving, debt, hardship
  const L=y(s),K=.5*y(s)*(.6+.4*s.inv)*(1+.6*(ig-1)),cpi=ec.cpi*=1+N.inf/400,hh=ec.hh,ssPc=ec.ssPc=dm.ol*24000*(s.w/ec.w0),welPc=.4*(s.sp.wel+s.fg.wel)*(1+.35*(E("wel")-1)),F=s.ftx;
  const incR=s.tx.inc/100*RF.inc*eIn(s),salR=s.tx.sal/100*RF.sal*(s.cf||1)*eSa(s),propR=s.tx.prop/100*RF.prop,corpR=s.tx.corp/100*RF.corp*s.inv*eCo(s),irh=.55*N.mr+.45*(N.r+7),hci=(.5*(s.h/ec.h0)+.5*hs.rt)*(1+.2*(N.mr-6.5)/6.5);

@@ -6,7 +6,7 @@ const previewLoader=()=>()=>{const run=runtime(ROOT);run("render=()=>{};startFre
 const load = previewLoader();
 const J = (g, c) => JSON.parse(g.run(`JSON.stringify(${c})`));
 const game = () => { const g = load(); g.run('newGame({st:"OH",pt:"D",sd:22,nm:"Rival QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}'); g.run("for(let i=0;i<10;i++)tick()"); return g; };
-test("a full story list preserves its active files until a rival can join them", () => {
+test("a ready rival cannot displace active stories when the list is full", () => {
   const g = game();
   const r = J(g, `(()=>{
     const m=members(pch()).find(x=>!x.P&&x.p!=G.me.p);
@@ -23,9 +23,9 @@ test("a full story list preserves its active files until a rival can join them",
     return {before,early,after:ids(),first,opened:sxOpen().some(s=>s.k==="rvl")};
   })()`);
   assert.equal(r.first,10);
-  assert.equal(r.before.length,2);
+  assert.equal(r.before.length,3);
   assert.deepEqual(r.early,[r.before,r.before]);
-  assert.equal(r.opened,true);
+  assert.equal(r.opened,false);
   assert.equal(r.after.length,3);
   assert.ok(r.before.every(id=>r.after.includes(id)));
 });
