@@ -100,3 +100,165 @@ test("launcher Laws: the Level column shows the whole word, Press archive labels
     const m = c.match(/\d+/g).map(Number); assert.ok(m[0] < 80 && m[1] < 80 && m[2] < 60, "label ink must be dark on the grey panel, got " + c);
   });
 });
+// Form fields, placeholders, selects and buttons (disabled ones too) must read on their own background on every screen.
+test("launcher: controls and placeholders are readable on every screen (4.5:1 where the fill is solid)", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); const bad = []; let checked = 0;
+    for (const t of ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "Laws", "Executive", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"]) {
+      await p.evaluate(t => { tab = t; render(); }, t); await p.waitForTimeout(700);
+      const r = await p.evaluate(() => {
+        const rgb = c => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+        const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
+        const solid = e => { for (let n = e; n && n.tagName !== "HTML"; n = n.parentElement) { const cs = getComputedStyle(n), c = rgb(cs.backgroundColor); if (cs.backgroundImage !== "none") return null; if (c.a > .95) return c; if (c.a > 0) return null; } return null; };
+        const out = []; window.__chk = 0;
+        for (const e of document.querySelectorAll("main.view button, main.view input, main.view select, main.view textarea")) {
+          const b = e.getBoundingClientRect(); if (b.width < 8 || b.height < 8 || getComputedStyle(e).visibility === "hidden") continue;
+          const bg = solid(e); if (!bg) continue;
+          const cs = getComputedStyle(e); let col = rgb(cs.color); const txt = (e.value && e.tagName !== "SELECT" ? e.value : e.textContent || "").trim();
+          let c = col; if (e.tagName === "INPUT" && !e.value && e.placeholder) { c = rgb(getComputedStyle(e, "::placeholder").color); }
+          else if (!txt && e.tagName !== "SELECT") continue;
+          const a = c.a < 1 ? { r: c.r * c.a + bg.r * (1 - c.a), g: c.g * c.a + bg.g * (1 - c.a), b: c.b * c.a + bg.b * (1 - c.a) } : c;
+          const L1 = lum(a), L2 = lum(bg), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
+          window.__chk++; if (cr < 4.5) out.push(e.tagName + "." + String(e.className).slice(0, 30) + " " + cr.toFixed(2) + " '" + (txt || e.placeholder || "").slice(0, 24) + "'");
+        }
+        return out;
+      });
+      r.forEach(x => bad.push(t + ": " + x)); checked += await p.evaluate(() => window.__chk);
+    }
+    assert.deepEqual(bad, [], "low-contrast controls"); assert.ok(checked >= 40, "the check really looked at controls: " + checked);
+  });
+});
+test("launcher: dead people are marked on their story's face; Elections headquarters wording fits the career; Justice says 'No change yet'", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const found = await p.evaluate(() => { for (let i = 0; i < 12; i++) { const s = G.sx.st.find(x => Object.values(x.cast || {}).some(c => c.k == "p" && who(c.id))); if (s) { const c = Object.values(s.cast).find(c => c.k == "p" && who(c.id)); who(c.id).out = { how: "died", q: G.n.q }; return true; } tick(1); } return false; });
+    assert.ok(found, "a story with a person turned up");
+    await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(800);
+    const d = await p.evaluate(() => { const f = document.querySelector(".ch67-face.dead"); return f ? f.textContent.trim() : "none"; });
+    assert.equal(d, "Died");
+    await p.evaluate(() => { G.run = "none"; tab = "Elections"; render(); }); await p.waitForTimeout(700);
+    const h = await p.evaluate(() => document.querySelector(".el-hero .elh-t") ? document.querySelector(".el-hero .elh-t").textContent : "none");
+    assert.ok(/No campaign declared|You hold no office/.test(h) && !/legislative seat\./.test(h), h);
+    await p.evaluate(() => { tab = "Justice"; render(); }); await p.waitForTimeout(700);
+    const j = await p.evaluate(() => document.querySelector(".cpj-s").textContent);
+    assert.ok(!/Down 0%|Up 0%/.test(j), j);
+  });
+});
+test("launcher Elections: rendering the headquarters never changes game state, and wording follows office", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const before = await p.evaluate(() => { G.run = "none"; delete G.me.oo; const s = JSON.stringify(G.me.oo === undefined); tab = "Elections"; render(); return s; });
+    await p.waitForTimeout(600);
+    const r = await p.evaluate(() => ({ oo: G.me.oo === undefined, t: document.querySelector(".el-hero .elh-t").textContent }));
+    assert.equal(before, "true"); assert.ok(r.oo, "rendering must not create G.me.oo"); assert.ok(/No campaign declared/.test(r.t) && !/hold no office/.test(r.t), r.t);
+    await p.evaluate(() => { G.off = -1; render(); }); await p.waitForTimeout(500);
+    const t2 = await p.evaluate(() => document.querySelector(".el-hero .elh-t").textContent);
+    assert.ok(/You hold no office/.test(t2), t2);
+  });
+});
+// Drawing a screen must never change the game: compare the saved game text before and after, for four careers on all 15 screens.
+const CAREERS = [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;tick(1);"], ["out of office", "G.off=-1;G.run='none';"]];
+for (const [label, setup] of CAREERS) test("launcher: drawing all 15 screens leaves the game unchanged for a " + label, async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    await p.evaluate(s => { if (s) (0, eval)("(()=>{" + s + "})()"); tab = "Office"; render(); }, setup); await p.waitForTimeout(600);
+    const changed = [];
+    for (const t of ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "Laws", "Executive", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"]) {
+      await p.evaluate(t => { tab = t; render(); }, t); await p.waitForTimeout(450);
+      const r = await p.evaluate(t => { const a = JSON.stringify(G); const seed = typeof rnd === "function" ? 0 : 0; render(); const b = JSON.stringify(G); if (a === b) return null; let i = 0; while (a[i] === b[i]) i++; return t + " @" + a.slice(Math.max(0, i - 40), i + 40) + " => " + b.slice(Math.max(0, i - 40), i + 40); }, t);
+      if (r) changed.push(r);
+    }
+    assert.deepEqual(changed, [], "rendering changed G");
+  });
+});
+test("launcher first year: History shows your portrait milestone on the chart; Energy opens with a one-sentence verdict", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    await p.evaluate(() => { tab = "History"; render(); }); await p.waitForTimeout(800);
+    const h = await p.evaluate(() => { const m = document.querySelector(".cpr-plot .cpr-mk"); return m ? { face: !!m.querySelector(".cpr-face svg,.cpr-face img"), t: m.textContent } : null; });
+    assert.ok(h && h.face && /Your record begins|Won|Took/.test(h.t), JSON.stringify(h));
+    await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(800);
+    const e = await p.evaluate(() => { const l = document.querySelector(".ch76-lead h3"); return l ? l.textContent : "none"; });
+    assert.ok(/supplies \d+% of Ohio’s electricity/.test(e) || /supplies \d+% of Texas’s electricity/.test(e), e);
+  });
+});
+test("launcher Elections: the headquarters panel shows for a governor who ticked on and for bare out-of-office, even when the race object has no campaign", async () => {
+  await withGame(1440, 900, async p => {
+    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; G.inbox = []; tick(1); const r0 = render; render = function () { }; (0, eval)("(()=>{G.off=1;syncSeat();setExec('gov',G.me);})()"); for (let i = 0; i < 4; i++) { if (G.en) enClose(); G.inbox = []; tick(1); } render = r0; tab = "Elections"; render(); });
+    await p.waitForTimeout(800);
+    assert.ok(await p.evaluate(() => !!document.querySelector(".el-hero .elh-face")), "governor has the headquarters panel");
+    await p.evaluate(() => { G.off = -1; render(); }); await p.waitForTimeout(500);
+    assert.ok(await p.evaluate(() => !!document.querySelector(".el-hero .elh-face")), "out of office has the headquarters panel");
+  });
+});
+test("launcher election night: live stage with both candidates and running shares; final margin equals the difference of the shown shares; place is named", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    await p.evaluate(() => { let n = 0; while (!G.en && n < 20) { G.inbox = []; tick(1); n++; } render(); }); await p.waitForTimeout(900);
+    const live = await p.evaluate(() => ({ st: document.querySelectorAll(".nva-stage .nva-st").length, big: parseFloat(getComputedStyle(document.querySelector(".nva-st-pct")).fontSize), place: (document.querySelector(".nva-place") || {}).textContent, fit: document.querySelector(".nva-desk").getBoundingClientRect().height }));
+    assert.equal(live.st, 2); assert.ok(live.big >= 40, JSON.stringify(live)); assert.equal(live.place, "Texas"); assert.ok(live.fit <= 900, "the live desk fits a 900px window " + live.fit);
+    await p.click("text=Next report"); await p.waitForTimeout(500);
+    const mid = await p.evaluate(() => [...document.querySelectorAll(".nva-st-pct")].map(e => e.textContent));
+    assert.ok(mid.every(t => /^\d+\.\d%$/.test(t)), JSON.stringify(mid));
+    await p.click("text=Skip to results"); await p.waitForSelector(".nva-split-d", { timeout: 8000 });
+    const fin = await p.evaluate(() => { const sh = [...document.querySelectorAll(".nva-split-d, .nva-split-r")].map(e => parseFloat(e.textContent)); const m = document.querySelector(".nva-margin b:last-of-type"); return { sh, m: m ? parseFloat(m.textContent) : null }; });
+    assert.ok(fin.m !== null && fin.sh.length >= 2, JSON.stringify(fin));
+    const top = fin.sh.slice(0, 2); assert.ok(Math.abs(Math.abs(top[0] - top[1]) - fin.m) < 0.051, "margin " + fin.m + " vs shown shares " + top);
+  });
+});
+const calm = p => p.waitForFunction(() => !saveBrowserQueueFull(), null, { timeout: 30000 });
+test("launcher: the quarter report is its own panel with old to new numbers, one count, dismissed by click or Escape, and drawing it changes nothing", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
+    await p.click("text=Advance a quarter"); await p.waitForSelector(".qr", { timeout: 8000 });
+    const r = await p.evaluate(() => ({ kick: document.querySelector(".qr .qr-ht small").textContent, figs: [...document.querySelectorAll(".qr-fig")].map(x => x.textContent), desk: document.querySelector(".qr-desk").textContent, toast: !!document.querySelector(".toast-q"), box: document.querySelector(".qr").getBoundingClientRect().toJSON() }));
+    assert.equal(r.kick, "Quarter report"); assert.ok(r.figs.length >= 1 && r.figs.every(x => /was /.test(x) || /unchanged/.test(x)), JSON.stringify(r.figs));
+    assert.ok(!r.toast, "no second overlay"); assert.match(r.desk, /decisions? (is|are) waiting|desk is clear/);
+    const a = await p.evaluate(() => { const j = JSON.stringify(G); render(); render(); return j === JSON.stringify(G); }); assert.ok(a, "drawing the report changed G");
+    await p.keyboard.press("Escape"); await p.waitForTimeout(200); assert.equal(await p.locator(".qr").count(), 0, "Escape closes it");
+    await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".qr"); await p.click("#qr-ok"); assert.equal(await p.locator(".qr").count(), 0, "Continue closes it");
+    await p.evaluate(() => stSet("qr", "brief")); await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".toast-q", { timeout: 8000 }); assert.equal(await p.locator(".qr").count(), 0, "short notice setting");
+  });
+});
+test("launcher: report numbers equal the top bar, Tab stays inside the panel, Open goes to that exact story, focus returns", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
+    await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".qr");
+    const r = await p.evaluate(() => { const bar = [...document.querySelectorAll(".ribbon *, header *, .topbar *")].map(x => x.textContent.trim()); const top = document.body.innerText; const out = {}; for (const f of document.querySelectorAll(".qr-fig")) out[f.querySelector("small").textContent] = f.querySelector("b").textContent; return { out, budTop: omny(G.bud || 0), cashTop: mny(Math.round(G.cash)), appr: Math.round(appr()) + "%" }; });
+    if (r.out["Office budget"]) assert.equal(r.out["Office budget"], r.budTop); if (r.out["Campaign funds"]) assert.equal(r.out["Campaign funds"], r.cashTop); assert.equal(r.out["Job approval"], r.appr);
+    const bar = await p.evaluate(() => document.querySelector(".ribbon, .topbar, header.top")?.innerText || ""); if (r.out["Office budget"]) assert.ok(bar.includes(r.out["Office budget"]), "top bar shows " + r.out["Office budget"] + ": " + bar.slice(0, 200));
+    for (let i = 0; i < 14; i++) { await p.keyboard.press("Tab"); assert.ok(await p.evaluate(() => !!document.activeElement.closest(".qr")), "Tab escaped the panel at press " + i); }
+    for (let i = 0; i < 14; i++) { await p.keyboard.press("Shift+Tab"); assert.ok(await p.evaluate(() => !!document.activeElement.closest(".qr")), "Shift+Tab escaped at press " + i); }
+    const sid = await p.evaluate(() => { const e = QREP.ev.find(x => x.sid != null); return e ? e.sid : null; });
+    if (sid != null) { await p.locator(".qr-open").first().click(); assert.equal(await p.evaluate(() => SXV), sid, "Open selects that story"); assert.equal(await p.evaluate(() => tab), "Stories"); assert.equal(await p.locator(".qr").count(), 0); }
+    else { await p.keyboard.press("Escape"); }
+    assert.ok(await p.evaluate(() => !document.activeElement.closest(".qr")), "focus left the panel");
+  });
+});
+for (const kind of ["home", "other", "closed"]) test("launcher: the report's Open button shows the clicked " + kind + " story on screen", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
+    await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".qr");
+    const sid = await p.evaluate(kind => { const st = G.sx.st.filter(s => s.sc === G.home); const s = st[st.length - 1]; if (kind === "other") s.sc = G.home === "OH" ? "CA" : "OH"; if (kind === "closed") { s.open = false; s.end = G.n.q; } QREP.ev = [{ sid: s.id, t: s.t || "x", x: "", id: null, w: 1 }]; render(); return s.id; }, kind);
+    await p.locator(".qr-open").first().click(); await p.waitForTimeout(500);
+    const r = await p.evaluate(sid => { const c = document.querySelector('main.view [data-sid="' + sid + '"]'); if (!c) return { found: false }; const b = c.getBoundingClientRect(); return { found: true, top: b.top, bottom: b.bottom, h: innerHeight, sel: SXV, hit: c.classList.contains("qr-hit") || !!c.closest(".qr-hit") }; }, sid);
+    assert.ok(r.found, "card for story " + sid + " is on the page"); assert.ok(r.top >= 0 && r.top < r.h - 40, "visible " + JSON.stringify(r));
+  });
+});
+test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
+    await calm(p); await p.evaluate(() => { G.inbox = []; nq(4); }); await p.waitForTimeout(800);
+    const r = await p.evaluate(() => ({ k: QREP && QREP.k, title: QREP && QREP.title, night: !!nightH(), n: document.querySelectorAll(".qr").length }));
+    assert.ok(r.k >= 2, "one report object covering several quarters " + JSON.stringify(r)); assert.match(r.title, / to /);
+    assert.equal(r.n, r.night ? 0 : 1, "exactly one report on screen unless election night is showing " + JSON.stringify(r));
+  });
+});
+test("launcher: the quarter message is a quarter report with one line per item, never cut short", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
+    await p.evaluate(() => stSet("qr", "brief")); await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".toast-q", { timeout: 8000 });
+    const r = await p.evaluate(() => ({ h: document.querySelector(".toast-q h3").textContent, li: [...document.querySelectorAll(".toast-q li")].map(x => x.textContent), kick: document.querySelector(".toast-q small").textContent }));
+    assert.match(r.h, /^Q\d \d{4}/); assert.equal(r.kick, "Quarter report"); assert.ok(r.li.length >= 1 && r.li.every(x => /[.!?”"]$/.test(x.trim())), JSON.stringify(r));
+  });
+});
