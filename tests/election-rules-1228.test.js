@@ -104,11 +104,16 @@ test("a senate card gives one next election, not two", () => {
   assert.ok(n >= 4, "off-year senate seats were seen: " + n);
 });
 
-test("a citizen in North Dakota is told one year for the district's House seat", () => {
-  const years = new Set();
-  for (let sd = 1; sd <= 12; sd++) { start("ND", { sd, start: "citizen" }); const y = run('calNext("seat")'); years.add(y);
-    assert.equal(y, run('calNext("seat",calSeatM("seat",NEXTY()))'), "seed " + sd); assert.equal(run("seatOffCycle()"), y !== 2028, "seed " + sd); }
-  assert.ok(years.size === 2, "both halves of the House were seen: " + [...years]);
+// North Dakota elects half its House at a time. A newcomer is recruited for a seat on this year's ballot (PR 1100); a sitting member keeps the year of the seat they hold.
+test("a citizen in North Dakota is told one year for the House seat, and it is a seat on that year's ballot", () => {
+  for (let sd = 1; sd <= 12; sd++) { start("ND", { sd, start: "citizen" }); const y = run('calNext("seat")');
+    assert.equal(y, run('calNext("seat",calSeatM("seat",NEXTY()))'), "seed " + sd); assert.equal(y, 2028, "seed " + sd); assert.equal(run("seatOffCycle()"), false, "seed " + sd);
+    assert.equal(run('seatUpC("ND","SH",2028,incOf("seat",2028))'), true, "the seat is up in 2028, seed " + sd);
+    assert.equal(run('seatUpC("ND","SH",2030,incOf("seat",2030))'), true, "a run in 2030 is for a seat up in 2030, seed " + sd); }
+});
+test("a sitting North Dakota representative is told the year of their own seat, in both halves of the House", () => {
+  start("ND"); assert.equal(run("G.off"), 0);
+  for (const [half, y] of [[0, 2028], [1, 2030]]) { run(`G.me.calClass=${half};G.leg.find(m=>m.P).calClass=${half}`); assert.equal(run('calNext("seat")'), y); assert.equal(run("seatOffCycle()"), y !== 2028); }
 });
 
 test("November runoffs are held on the day the law sets: four weeks later in Georgia, three in Mississippi", () => {
