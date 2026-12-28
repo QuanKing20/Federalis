@@ -69,6 +69,12 @@ test("Ohio: the State Senate stays open, and the House reopens four years after 
   const at = y => J(g, `G.n.q=(${y}-2027)*4;return eligP("seat")`);
   assert.match(at(2036), /again in 2038/); assert.equal(at(2038), "");
 });
+test("an invitation to run is not replaced by the filing warning in the quarter it arrives", () => {
+  const g = out(); ask(g); g.run("G.n.q=(NEXTY()-2027)*4+filQ(G.home,NEXTY())-1");
+  const kinds = () => J(g, 'genFile();return G.inbox.filter(i=>i.k=="run"&&i.st=="open").map(i=>i.key=="run"?"run":"file")');
+  g.run('G.inbox.find(i=>i.key=="run").q=G.n.q'); assert.deepEqual(kinds(), ["run"]);
+  g.run("G.n.q++"); assert.deepEqual(kinds(), ["file"], "still unanswered a quarter later");
+});
 test("a state that counts both chambers together, or for life, says so and stays closed", () => {
   const g = start("CA"); g.run("G.n.q=44"); serve(g, 0, 11);
   assert.match(J(g, `return eligP("seat")`), /counting both chambers together/); assert.match(J(g, `return eligP("ss")`), /counting both chambers together/);
@@ -265,18 +271,18 @@ test("every larger idea is a bill the desk can read, at its own level of governm
 
 // ---- item 5: a group's position comes to the desk when it matters
 // CONTROLLED: one colleague's bill that business groups care about, with the count, the standing and the rest of the desk set by hand.
-function group({ y = 80, rel = 0, desk = 1, own = 0, deal = "" } = {}) {
+function group({ y = 80, rel = 0, desk = 1, own = 0, deal = "", ago = 1 } = {}) {
   const g = start("OH");
   return J(g, `const P=parse("Raise the minimum wage by $3.",h0()).P,m=members("SH").find(x=>!x.P);G.bills=[];const b=mkB("Wage Act",P,{id:${own}?0:m.id,p:m.p},h0(),G.bid++);fileBill(b,"SH",false);b.st="calendar";b.ver.SH=b.p;
-    for(const k in G.grp)G.grp[k].rel=${rel};G.dl=[];if("${deal}")for(const k in G.grp)G.dl.push({k:"pledge",by:"me",mid:0,bill:-1,grp:k,st:"${deal}",t:"x"});G.gpq={};
+    for(const k in G.grp)G.grp[k].rel=${rel};G.dl=[];if("${deal}")for(const k in G.grp)G.dl.push({k:"pledge",by:"me",mid:0,bill:-1,grp:k,st:"${deal}",q:G.n.q-${ago},t:"x"});G.gpq={};
     G.inbox=${desk}?[{id:9001,k:"ask",st:"open",q:G.n.q,opts:[{id:"a"},{id:"b"}]}]:[];const ids=new Set(members('SH').filter(x=>!x.P).slice(0,${y}).map(x=>x.id));V=x=>ids.has(x.id)?1:-1;const r=rnd;rnd=()=>.1;try{genGrp()}finally{rnd=r}const i=G.inbox.find(i=>i.k=="grp");return i?i.body:null`);
 }
 test("a routine group position stays off a desk that already has something to decide", () => { assert.equal(group(), null); });
 test("the same position comes when the quarter would otherwise be empty", () => { assert.match(group({ desk: 0 }), /Wage Act/); });
 test("a close count, a history or your own bill brings the group to the desk, and the card says which", () => {
-  assert.match(group({ y: 47 }), /The count is close, 47 of the 50 Yeas it needs, so your vote may decide it/);
+  assert.match(group({ y: 47 }), /The count is close, 47 of the 50 Yeas it needs, so a few votes, yours included, may decide it/); assert.equal(group({ y: 54 }), null, "four over is not close");
   assert.match(group({ rel: 30 }), /count you as a friend/); assert.match(group({ rel: -30 }), /have been against you/);
-  assert.match(group({ deal: "broken" }), /broke your last pledge/); assert.match(group({ deal: "kept" }), /kept your last pledge/); assert.match(group({ own: 1 }), /It is your bill/);
+  assert.match(group({ deal: "broken" }), /broke your last pledge/); assert.match(group({ deal: "kept" }), /kept your last pledge/); assert.match(group({ own: 1 }), /It is your bill/); assert.equal(group({ deal: "broken", ago: 9 }), null, "an old pledge is not news forever");
 });
 
 // ---- item 6: the Rebuilding card

@@ -558,6 +558,7 @@ function genFile(){if(G.off>=0||G.me.cit&&!G.me.held||eligP("seat"))return;const
  // normally the quarter before filing closes; earlier in a state that asks for more names than two quarters can bring in (Illinois and New York, 500)
  if(left>1){const b=balOf(G.home,"seat"),miss=(b.sig||0)-petHave("seat");if(!b.sig||balReach("seat",balPace(b.sig),left-1)>=miss)return}
  const on=G.run=="seat"&&G.camp&&!G.camp.dead,asked=G.inbox.find(i=>i.k=="run"&&i.yr==yr&&i.st!="done");if(!on&&!asked||!avail("seat",yr).ok||!runPet())return;
+ if(!on&&asked&&asked.st=="open"&&asked.q==G.n.q)return; /* the invitation arrived this quarter and already gives the number, the pace and the date */
  if(asked&&asked.st=="open"){asked.st="expired";asked.end=G.n.q;asked.res="Filing is about to close."}
  const it=post("run",{key:"file"+yr,sub:"file",yr,tag:"Filing deadline",t:left>1?"Start collecting now to get on the ballot":"Filing for your old seat is about to close",body:`${on?"You are running, but your name is not on the ballot yet.":"You have not entered the race for your old seat."} Filing for the ${yr} election closes ${left>1?`in ${left} quarters, and the signatures will take that long`:left?"next quarter":"after this quarter"}.`,
   why:"A candidate who misses the filing deadline is off the ballot, however well known. The next chance comes with the next election for the seat.",dl:left+1,opts:[...(on?[]:[{id:"yes",l:"Announce a run for your old seat"}]),{id:"no",l:on?"Withdraw from the race":"Sit this election out"}],pri:2});if(it)runDress(it)}
@@ -627,8 +628,8 @@ function grpBody(g,nm,b,x){const relW=G.grp[g].rel>=20?"strong":G.grp[g].rel<=-2
 // Why a group writes to you about this bill: the vote is close, the bill is yours, or there is a history between you (a standing that is not neutral, a pledge kept or broken). "" means a routine
 // position, which stays on the bill's own page and does not come to the desk. Pure.
 function grpCause(g,b,w){if(b.sp.id===0&&!b.req)return"It is your bill, so they came to you first.";
- const old=(G.dl||[]).filter(d=>d.grp===g&&(d.st==="kept"||d.st==="broken")).slice(-1)[0];
- if(Math.abs(w.y-w.need)<=Math.max(2,Math.round((w.tot||0)*.06)))return`The count is close, ${w.y} of the ${w.need} Yeas it needs, so your vote may decide it.`;
+ const old=(G.dl||[]).filter(d=>d.grp===g&&(d.st==="kept"||d.st==="broken")&&d.q>=G.n.q-8).slice(-1)[0];
+ if(Math.abs(w.y-w.need)<=3)return`The count is close, ${w.y} of the ${w.need} Yeas it needs, so a few votes, yours included, may decide it.`;
  if(old)return old.st==="kept"?"They remember that you kept your last pledge to them.":"They remember that you broke your last pledge to them.";
  const r=G.grp[g].rel;return r>=20?"They count you as a friend and expect to hear from you.":r<=-20?"They have been against you, and this is a chance to change that.":""}
 function genGrp(){const c=pch();if(!c||G.inbox.some(i=>i.k=="grp"&&i.st=="open"))return;const busy=G.inbox.some(i=>i.st=="open"&&(i.opts||[]).length>1),bs=G.bills.filter(b=>b.ch==c&&(b.st=="committee"||b.st=="calendar")&&!bottled(b)&&!G.dl.some(d=>d.bill==b.id&&d.grp)&&!G.inbox.some(i=>i.bill==b.id&&i.k=="grp"));
