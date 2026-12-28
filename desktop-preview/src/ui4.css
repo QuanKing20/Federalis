@@ -2254,7 +2254,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 
 /* Office desk: the open request lies on the desk as a cream paper */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear){background:linear-gradient(#f0e6cf,#e5d7b8) !important;border:1px solid #b9a77f !important;border-top:4px solid #8a6d2f !important;border-radius:4px;box-shadow:0 18px 34px #000a,0 2px 0 #fff8 inset;color:#2b2416 !important;transform:rotate(-.25deg)}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) :is(h3,h4,p,span,b,strong,em,li,div,small){color:#2b2416 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) :is(h2,h3,h4,p,span,b,strong,em,li,div,small){color:#2b2416 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) .dk-kick{color:#6b4f12 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) b{color:#4a3510 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) button{background:#2b2416 !important;color:#f6ecd4 !important;border:1px solid #2b2416 !important}
@@ -2268,3 +2268,5 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[d
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] :is(.ch70-col,.cir-floor-main,.cir-floor-side) > :is(.lgx-panel,section,.lgx-own,.lgx-biz,.lgx-sign){background:linear-gradient(#0b121bee,#0b121bd6) !important;border:1px solid #f0d28a30 !important;border-radius:10px !important;padding:14px 16px !important;box-shadow:0 10px 26px #0006}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-card .stamp{background:#10161c !important;padding:2px 8px;border-radius:3px}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] tr.cpr-held small{color:#c9d3df !important}
+
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) :is(.pty,.party,.pb,[class*="party"],[class*="pty"],.bdg){color:#1f180a !important;border-color:#6b4f12 !important}

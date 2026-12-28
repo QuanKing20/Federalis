@@ -54,3 +54,24 @@ test("launcher: layout pickers are not on the page, Stories counts and Chamber c
     assert.ok(g.length >= 2 && g.every(x => /gradient/.test(x)), "Chamber columns have glass " + JSON.stringify(g));
   });
 });
+// Every text colour on the cream request paper must read on it (WCAG AA 4.5), for a legislator, a governor and a president.
+for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;"]]) test("launcher Office paper is readable for a " + label, async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    await p.evaluate(s => { if (s) { new Function(s)(); } }, "");
+    await p.evaluate(s => { (0, eval)("(()=>{" + s + "})()"); tab = "Office"; render(); }, setup); await p.waitForTimeout(900);
+    const r = await p.evaluate(() => {
+      const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+      const papers = [...document.querySelectorAll(".dk-main .dk-read:not(.dk-clear)")], bad = [];
+      for (const pp of papers) for (const e of pp.querySelectorAll("*")) {
+        if (!(e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))) continue;
+        const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none") continue;
+        let bg = null, n = e; while (n && n !== pp && !bg) { const b = getComputedStyle(n).backgroundColor; if (b && !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(b)) bg = b; n = n.parentElement; }
+        if (!bg) bg = "rgb(229, 215, 184)"; /* the paper is a gradient from #f0e6cf to #e5d7b8: test against the darker end */ const a = lum(cs.color), b2 = lum(bg), cr = (Math.max(a, b2) + .05) / (Math.min(a, b2) + .05);
+        if (cr < 4.5) bad.push(e.tagName + "." + e.className + " " + cr.toFixed(2) + " '" + e.textContent.trim().slice(0, 30) + "'");
+      }
+      return { n: papers.length, bad };
+    });
+    assert.ok(r.n >= 1, "request paper present for " + "a " + JSON.stringify(r)); assert.deepEqual(r.bad, [], "low-contrast text on the paper");
+  });
+});
