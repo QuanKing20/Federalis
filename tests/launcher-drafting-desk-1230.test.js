@@ -6,7 +6,7 @@ const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs")
 let GAME = null, B = null;
 nodeTest.after(async () => { if (B) await B.close(); if (GAME) { GAME.server.close(); if (GAME.server.closeAllConnections) GAME.server.closeAllConnections(); } });
 async function desk(w, h, kind) {
-  if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47869, desktop: true }); await GAME.listen(); B = await chromium.launch({ args: ["--disable-gpu"] }); }
+  if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30871, desktop: true }); await GAME.listen(); B = await chromium.launch({ args: ["--disable-gpu"] }); }
   const p = await (await B.newContext({ viewport: { width: w, height: h } })).newPage();
   await p.goto(GAME.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(600);
   await p.evaluate(kind => { MN.on = 0; startFresh(); newGame({ st: "AL", pt: "D", sd: 12, ix: -40, se: "comp", nm: "Hugo Murphy", age: 40, bg: "teacher", pri: ["edu", "hlt"], start: kind }); G.intro = 0; tab = "Draft"; render(); }, kind);
