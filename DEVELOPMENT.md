@@ -1797,3 +1797,6 @@ Update: `ltLoss` (called from `campElection`) posts one "Your last day" card whe
 ## Open seat of a retiring player (2026-12-28)
 A retiring player's seat is now a real open-seat race (district lean, tide, primary for a backed former officeholder); measured flip rates by lean and sources in docs/research/last-months.md. Still simplified: a player who runs for another office leaves a newcomer of their own party in the old seat.
 - Mixed bills: opposing provisions no longer cancel out. `V()` has a `split` reason (zero for bills that pull one way), the drafting desk and the bill's count say which part loses votes (`splitNoteH`), and a sponsor always backs the bill as filed (`own`). Research and before/after numbers: `docs/research/mixed-bills.md`; tests `tests/mixed-bills.test.js`, `tests/sponsor-own-bill.test.js`; tool `tools/qa/mixed-bills-measure.js`.
+
+## Dull stretches (2026-12-28)
+Research, causes and counts in docs/research/dull-stretches.md; tests in `tests/dull-stretches.test.js`. Comeback: the supporters' card collects the signatures itself (`runDress`, `runAnswer` "pet") and `genFile` warns before filing closes.
