@@ -26,7 +26,7 @@ function fbLine(b){const o=b.ch,C=cmte(o,b.cm),chair=C&&who(C.chair),car=b.carry
   return{short:`in the ${second} ${C?C.nm+" ":""}committee${chair&&!chair.P?`, Chair ${chair.nm} (${chair.p}) ${ok?"willing":"not yet willing"}`:""}`,stage:"the "+second+" committee",head:`Your bill is in the ${second} committee`,mid:chair&&!chair.P&&!ok?chair.id:null,
    body:`${came} It now sits in the ${second}${C?" "+C.nm+" Committee":""}. ${carry}${chair?` Chair ${chair.nm} (${chair.p}) ${chair.P?"is you":ok?"is willing to move it":"is not willing to hear it yet"}.`:""}`,
    talk:chair&&!chair.P&&!ok?`Meet Chair ${chair.nm}`:null}}
- if(b.st=="calendar"){const w=whipN(b,o),near=w.y<=w.need,h=near?fbHold(b,o):null,L=G.ld[o]&&who(G.ld[o].lead),lead=!b.sched&&(b.idle||b.cal>=1)&&L&&!L.P,gap=w.need-w.y;
+ if(b.st=="calendar"){const w=whipN(b,o),near=w.y<=w.need,h=near?fbHold(b,o):null,L=G.ld[o]&&who(G.ld[o].lead),lead=!b.sched&&L&&!L.P,gap=w.need-w.y;
   return{short:`waiting for a ${second} vote, ${w.y} Yea of ${w.need} needed${near&&h?`; ${fbNm(h,o)} is ${gap>1?"the closest":"within reach"}`:""}`,stage:"the "+second+" floor",head:`Your bill is waiting for a ${second} vote`,mid:lead?L.id:near&&h?h.id:null,
    body:`${came} ${carry} The ${second} count is ${w.y} Yea, ${w.n} Nay, ${w.u} undecided; ${w.need} needed. ${near?(h?`${fbNm(h,o)} (${h.p}) is ${gap>1?"the closest to a Yea":"the vote within reach"}.`:"Nobody is within reach."):"The bill has the votes."} ${b.sched?"The vote is set for next quarter.":L&&!L.P?`The leader, ${fbNm(L,o)}, has not put it on the schedule: ${fbLead(b,L)}`:""}`,
    talk:lead?`Meet ${fbNm(L,o)}`:near&&h?`Talk to ${fbNm(h,o)}`:null,press:!!lead&&b.ch!=b.org}}
@@ -107,7 +107,7 @@ function fbRow(b){try{if(!b||b.req||!b.sp||b.sp.id!=0||!b.org||!b.pass||!b.pass[
 function fbEnd(b,ch){try{if(!b||b.req||!b.sp||b.sp.id!=0||!b.org||ch==b.org||!b.pass||!b.pass[b.org])return"";const car=b.carry&&who(b.carry);if(b.fbfight&&car&&!car.P)remember(car,"help",2,"you kept fighting for the bill to a vote",b.id);const C=cmte(ch,b.cm),chair=C&&who(C.chair),v=fbVotes(b),parts=[];
  parts.push(`It had passed the ${CHN[b.org]}${v?", "+v:""}${car?`, and ${fbNm(car,ch)} (${car.p}) carried it in the ${CHN[ch]}`:""}.`);
  if(b.hist.some(h=>h.ev=="markup"||h.ev=="calendar")&&b.hist.some(h=>h.ev=="passage"&&h.ch==ch))return"";
- if(/Committee/.test(b.why||"")&&chair&&!chair.P){if(car&&car.id==chair.id)parts.splice(1,1,`It had passed the ${CHN[b.org]}${v?", "+v:""}. Chair ${chair.nm} (${chair.p}) carried it, and the ${C.nm} Committee that ${chair.nm} chairs voted it down anyway.`);else parts.push(`Chair ${chair.nm} (${chair.p}) led the ${C.nm} Committee that stopped it.`)}
+ if(/Committee/.test(b.why||"")&&chair&&!chair.P){if(car&&car.id==chair.id)parts.splice(0,1,`It had passed the ${CHN[b.org]}${v?", "+v:""}. Chair ${chair.nm} (${chair.p}) carried it, and the ${C.nm} Committee that ${chair.nm} chairs voted it down anyway.`);else parts.push(`Chair ${chair.nm} (${chair.p}) led the ${C.nm} Committee that stopped it.`)}
  else{const h=b.fbh&&who(b.fbh);if(h&&!h.P)parts.push(`${fbNm(h,ch)} (${h.p}) was the vote within reach and did not come.`)}
  return" "+parts.join(" ")}catch(e){return""}}
 
@@ -129,13 +129,16 @@ function fbAmendOf(b,P,name){return amendOpts(b,P).find(a=>name.endsWith(a.d))||
 // ---- A bill that is headed for a loss: the player is told while something can still be done (once per bill and stage).
 // Three honest ways out: pull it and refile (no recorded loss), ask a different member to carry it (a slot; the carrier's standing with the chair is the gate), or let it
 // go to the vote and lose on the record (allies remember who kept fighting).
+// The objections and the executive's price stand on their own; the Following card and the opposition's whip card step aside. Runs last in the quarter, after the cards that other systems post.
+function fbCover(){try{if(G.off<0||!G.bills)return;for(const b of G.bills.filter(fbOwn)){if(!G.inbox.some(i=>i.st==="open"&&i.bill===b.id&&(i.key==="obj"+b.id||i.key==="sg"+b.id)))continue;
+ for(const i of G.inbox)if(i.st==="open"&&i.bill===b.id&&(i.key==="fb"+b.id||i.key==="wh"+b.id)){i.st="expired";i.end=G.n.q;i.res="A more specific card covers this bill.";b.fbs=b.st+":"+b.ch}}}catch(e){}}
 function fbDoomCheck(b){if(b.fbq3===b.st+":"+b.ch||G.off<0||b.ch==b.org)return;const o=b.ch;let msg=null;
  if(b.st=="committee"&&b.hn&&!b.fbq5){const C=cmte(o,b.cm),chair=C&&who(C.chair);
   if(chair&&!chair.P&&!chairOK(chair,b,-.3)){b.fbq5=1;
-   return post("chair",{key:"fz"+b.id,sub:"fbdoom",tag:"Your bill",mid:chair.id,bill:b.id,ch:o,pri:12,dl:2,t:`Chair ${chair.nm} will not take up “${b.t}”`,
+   post("chair",{key:"fz"+b.id,sub:"fbdoom",tag:"Your bill",mid:chair.id,bill:b.id,ch:o,pri:12,dl:2,t:`Chair ${chair.nm} will not take up “${b.t}”`,
     body:`“${b.t}” has passed the ${CHN[b.org]}, but Chair ${chair.nm} (${chair.p}) of the ${CHN[o]} ${C.nm} Committee refuses to bring it to a markup, so the committee never votes. ${b.carry&&who(b.carry)?fbNm(who(b.carry),o)+" is carrying it.":""}`.trim(),
     why:"A chair who refuses to schedule a markup can only be moved by trust or by a change that answers the objection. Meeting the chair is one slot. Pulling the bill leaves no recorded loss; waiting lets the session clock decide.",
-    opts:[{id:"talk",l:`Meet Chair ${chair.nm} (1 slot)`},{id:"fbpull",l:"Pull it and refile next session"},{id:"ok",l:"Wait and see"}]})}}
+    opts:[{id:"talk",l:`Meet Chair ${chair.nm} (1 slot)`},{id:"fbpull",l:"Pull it and refile next session"},{id:"ok",l:"Wait and see"}]});return true}}
  if(b.st=="committee"){const C=cmte(o,b.cm);if(!C)return;const M=C.mem.map(who).filter(Boolean),need=Math.floor(M.length/2)+1,V0=b.ver[o]||b.p,orig=yesN(M,b,V0);if(orig>=need)return;
   const c=compromise(b,V0,M,need);if(yesN(M,b,c.P)>=need)return; // a winnable amendment is the chair's offer instead
   const chair=who(C.chair);msg={t:`“${b.t}” is headed for a loss in the ${CHN[o]}`,body:`${orig} of the ${M.length} members of the ${CHN[o]} ${C.nm} Committee would vote to report it; ${need} are needed, and no amendment gets it there.${chair&&!chair.P?` Chair ${chair.nm} (${chair.p}) is not going to move it.`:""} ${b.carry&&who(b.carry)?fbNm(who(b.carry),o)+" is carrying it.":""}`}}
@@ -143,7 +146,7 @@ function fbDoomCheck(b){if(b.fbq3===b.st+":"+b.ch||G.off<0||b.ch==b.org)return;c
  if(!msg)return;b.fbq3=b.st+":"+b.ch;
  const alt=fbAltCarrier(b),opts=[{id:"fbpull",l:"Pull it and refile next session"}];if(alt)opts.push({id:"fbcarry",l:`Ask ${fbNm(alt,o)} to carry it instead (1 slot)`});opts.push({id:"fbfight",l:"Let it go to the vote and lose on the record"});
  post("chair",{key:"fd"+b.id,sub:"fbdoom",tag:"Your bill",bill:b.id,ch:o,pri:12,dl:2,t:msg.t,body:msg.body.trim(),
-  why:"Pulling a bill costs no recorded loss, and the lessons carry over to the next filing. A different carrier changes who speaks to the chair. Losing on the record costs the bill, but the members who fought beside you remember it.",opts})}
+  why:"Pulling a bill costs no recorded loss, and the lessons carry over to the next filing. A different carrier changes who speaks to the chair. Losing on the record costs the bill, but the members who fought beside you remember it.",opts});return true}
 // The next-best supporter in the second chamber who is not already carrying it (same ordering as carryPick).
 function fbAltCarrier(b){const o=b.ch,bb=bv(b,b.ver[o]||b.p),C=cmte(o,b.cm),onC=m=>!!(C&&C.mem.includes(m.id));
  return members(o).filter(m=>!m.P&&m.id!=b.carry&&vote(m,bb)>.05).sort((x,y)=>(onC(y)-onC(x))||((y.yrs+2*y.amb)-(x.yrs+2*x.amb))||x.id-y.id)[0]||null}
