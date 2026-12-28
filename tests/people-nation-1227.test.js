@@ -48,7 +48,7 @@ test("Nation: map hero above the fold beside the scorecards; Press banner is a t
     assert.ok(st.bg, "Stories has a painting as its page background");
   } finally { await browser.close(); }
 });
-test("Report screens: painted page, short title strip, and every judge on the bench has a portrait", async () => {
+test("Report screens: painted page, short title strip, and Courts shows every judge once, with a face, under the right heading", async () => {
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const p = await open(browser);
@@ -60,11 +60,12 @@ test("Report screens: painted page, short title strip, and every judge on the be
     }
     assert.deepEqual(bad, [], "report screens differ: " + bad.join("; "));
     await p.evaluate(() => { tab = "Courts"; render(); }); await p.waitForTimeout(400);
-    const f = await p.evaluate(() => [...document.querySelectorAll(".judicial-bench .pf")].map(e => Math.round(e.getBoundingClientRect().width)));
-    assert.ok(f.length >= 5, "bench faces shown, got " + f.length);
-    // The redesigned bench is a compact roll: same 56-80px range as nation-courts-1227 and launcher-first-screens-1228.
-    assert.ok(Math.min(...f) >= 56 && Math.max(...f) <= 80, "bench portraits are 56-80px: " + f.join(","));
-    const over = await p.evaluate(() => [...document.querySelectorAll(".judicial-bench .jus")].filter(j => { const f = j.querySelector(".pf"), h = j.querySelector("h4"); return !f || !h || f.getBoundingClientRect().right > h.getBoundingClientRect().left; }).length);
+    // the reviewed Courts redesign (c54fda293) replaced the strip of large portraits with one roll of the bench, grouped by philosophy
+    const f = await p.evaluate(() => { const cards = [...document.querySelectorAll(".judicial-bench .jus")], L = ["F", "S"].map(lv => benchOf(lv).filter(Boolean)).find(B => cards.some(e => e.innerText.includes(B[0].nm)));
+      return { want: L.map(m => m.nm + "|" + { lib: "Liberal", mid: "Centrist", con: "Conservative" }[phBand(m.ph)]).sort(), got: cards.map(e => e.querySelector("h4").innerText.replace(/^(Chief )?Justice /, "") + "|" + e.closest(".jb-cards").previousElementSibling.querySelector("span").textContent).sort(), w: cards.map(e => { const i = e.querySelector(".pf img, .pf .pt"); return i ? Math.round(i.getBoundingClientRect().width) : 0; }) }; });
+    assert.ok(f.want.length >= 5, "a full bench: " + f.want.length); assert.deepEqual(f.got, f.want, "every judge once, under their own heading");
+    assert.ok(f.w.every(w => w >= 56 && w <= 80), "every judge has a painted face of 56 to 80 px: " + f.w);
+    const over = await p.evaluate(() => [...document.querySelectorAll(".judicial-bench .jus")].filter(j => j.querySelector(".pf").getBoundingClientRect().right > j.querySelector("h4").getBoundingClientRect().left).length);
     assert.equal(over, 0, "a portrait never covers the judge's name");
   } finally { await browser.close(); }
 });
