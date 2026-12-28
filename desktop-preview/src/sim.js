@@ -13,7 +13,7 @@ function tick(sim){const n=G.n,S=G.S,h=S[G.home];
  if(!G.sto.some(s=>s.k=="scandal"&&s.st=="open")&&rnd()<.09){const en=mdEnemies(),pool=CHALL.flatMap(c=>members(c).filter(m=>!m.P&&!m.sc).map(m=>[m,c,(1.3-m.int)*(.5+m.rsk)*(FEDQ(c)?.5:1)*(1+Math.min(2,.5*(en[m.id]||0)))])),T=pool.reduce((a,x)=>a+x[2],0);let r=rnd()*T;for(const x of pool){r-=x[2];if(r<=0){scandal(x[0],x[1],en[x[0].id]||0);break}}}
  if(n.q%4==0)for(const id in S){if(id==G.home||rnd()>.12)continue;const s=S[id],b=genBill(s,-s.lean/45+gs()*.3,{id:-1,p:s.lean>0?"D":"R"},null,null,"S");if(!b)continue;if(b.p.some(p=>p.t=="mw"&&p.d>0)&&s.mw>=14)continue;if(!alBg(id,s,b))continue;if(b.p.some(p=>p.t=="mw"))news(`${sn(id)} adopts: ${b.t}`,b.p.map(p=>D(p,s)).join("; ")+".")}
  const yr=2027+Math.floor(n.q/4);
- if(n.q%4==3){const o=h.hist[h.hist.length-5]||h.hist[0];news(`${yr} in review: ${sn(G.home)}`,`Unemployment ${f1(o[0])}% to ${f1(h.u)}%, pay $${f1(o[1])}k to $${f1(h.w)}k (inflation ${f1(n.inf)}%), poverty ${f1(o[3])}% to ${f1(h.pov)}%, a home costs ${f1(o[4])} to ${f1(h.h)} years of income. ${h.why.u}`);if(yr%2==0||calOdd(G.home,yr))elect(yr)}
+ if(n.q%4==3){const o=h.hist[h.hist.length-5]||h.hist[0];news(`${yr} in review: ${sn(G.home)}`,`Unemployment ${f1(o[0])}% to ${f1(h.u)}%, pay $${f1(o[1])}k to $${f1(h.w)}k (inflation ${f1(n.inf)}%), poverty ${f1(o[3])}% to ${f1(h.pov)}%, a home costs ${f1(o[4])} to ${f1(h.h)} years of income. ${h.why.u}`);servTick();if(yr%2==0||calOdd(G.home,yr))elect(yr)}
  if(G.me.cit&&G.off>=0&&!G.me.held){G.me.held=1;try{grSworn()}catch(e){}}
  campTick();seasonTick();rsTick();
  lbills();G.cap=slotMax();if(!sim)sv("A",1)}
@@ -211,7 +211,7 @@ let ADV=null;
 // What advancing k quarters will settle on its own. Each item is described once: after the player advances anyway, the item is marked (it.bd) and the bar stays quiet about it.
 function advBrief(k=1){const v=[],a=[],g=[],o=[],st=[],ln=[],pv=[],yr=k>1;
  for(const it of G.inbox){if(it.st!="open"||it.bd||!officeInboxItem(it)||it.due>G.n.q+Math.max(1,k))continue;
-  if(it.k=="vote"||it.k=="floor")v.push(it);else if(it.k=="ask")a.push(it);else if(it.k=="grp"||it.k=="ecn")g.push(it);else if(it.k=="priv"&&it.sub=="tell")pv.push(it);
+  if(it.k=="vote"||it.k=="floor")v.push(it);else if(it.k=="ask")a.push(it);else if(it.k=="grp"||it.k=="ecn")g.push(it);else if(it.k=="priv"&&(it.sub=="tell"||it.sub=="worse"))pv.push(it);
   else if(it.k=="camp"&&(it.sub=="season"||it.sub=="behind"))continue;
   else if(yr&&(it.k=="sto"||it.k=="sx"))st.push(it);else if(yr&&it.k=="con")ln.push(it);
   else if(yr&&((it.pri||0)>=4||it.k=="sign"||it.k=="hear"||it.k=="obj"))o.push(it)}
