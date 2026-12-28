@@ -307,6 +307,15 @@ for (const [kind, setup] of KINDS) test("launcher behind the buttons: every tab 
     assert.deepEqual([...new Set(bad)], [], "squeezed or oversized text behind buttons");
   });
 });
+test("launcher: someone without a painting shows readable initials; paper headings have no dark glow", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { G.off = 2; tab = "Office"; render(); }); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => new Promise(res => { const m = document.querySelector("main.view"); m.insertAdjacentHTML("afterbegin", '<section class="c office-desk office-decide"><header class="office-sec-head"><div><small class="command-kicker">Executive desk</small><h2>Name your Secretary</h2></div></header><div class="office-choice"><img class="pt pf" src="assets/portraits/nope999a.webp" width="40" height="48" alt="Portrait of Lee Ramirez" onerror="pfRecover(this)"><div><b>Lee Ramirez</b></div></div></section>');
+      setTimeout(() => { const f = document.querySelector(".office-choice > .portrait-error"), b = f && f.querySelector("b"), h = document.querySelector(".office-decide h2"), k = document.querySelector(".office-decide .command-kicker"); const lum = c => { const v = c.match(/\d+/g).slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+        res(f ? { txt: b.textContent, fg: getComputedStyle(b).color, bg: getComputedStyle(f).backgroundColor, ratio: (Math.max(lum(getComputedStyle(b).color), lum(getComputedStyle(f).backgroundColor)) + .05) / (Math.min(lum(getComputedStyle(b).color), lum(getComputedStyle(f).backgroundColor)) + .05), sh: getComputedStyle(h).textShadow, ksh: getComputedStyle(k).textShadow } : null); }, 600); }));
+    assert.ok(r, "fallback appears"); assert.equal(r.txt, "LR"); assert.ok(r.ratio >= 4.5, "initials contrast " + JSON.stringify(r)); assert.equal(r.sh, "none"); assert.equal(r.ksh, "none");
+  });
+});
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);

@@ -2487,3 +2487,10 @@ html body .doc.arrival{position:relative;overflow:hidden;padding:0;border-radius
 .pro-talk{display:grid;gap:2px;text-align:left;background:#e3c070;color:#1a1305;border:0;border-radius:10px;padding:11px 14px;cursor:pointer}
 .pro-talk small{color:#3b2e0c;font-size:.82rem;line-height:1.35}
 .pro-more{margin:14px 0}.pro-more>summary{cursor:pointer;color:#e3c070;font-weight:700;padding:6px 0}
+
+/* Someone without a painting: the initials must read on every background, dark or paper */
+html body .pt.portrait-error{display:inline-grid;place-items:center;box-sizing:border-box;background:#2a3b4c !important;border:1px solid #c8a24c88;border-radius:6px;color:#fff8e4 !important;overflow:hidden}
+html body .pt.portrait-error b{font:700 clamp(11px,38%,40px)/1 var(--sans);color:#fff8e4 !important;letter-spacing:.04em;text-shadow:none}
+/* Paper never keeps the dark-theme glow behind its headings */
+html body :is(.paper,.memo,.doc:not(.arrival),.office-decide,.dossier) :is(h1,h2,h3,h4,small,p,span,b,.command-kicker,.office-desk-note){text-shadow:none !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-decide :is(.office-sec-head h2,.command-kicker,.office-desk-note){text-shadow:none !important}

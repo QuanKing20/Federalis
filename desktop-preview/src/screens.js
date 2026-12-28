@@ -650,12 +650,11 @@ function vPc(){const r=peopleResults(),{all,ch,chamber}=r;
 
 // ---- Person dossier, rebuilt around four questions: who is this, where do we stand, what do they want, what can I do now. Pure: reads the model, creates nothing.
 // proStyleH is the place for how this person deals with people; the personality work fills it (a fallback from the stored traits is shown until then).
-function proStyleH(m){if(m.P)return"";const a=m.amb||0,i=m.int||0,l=m.loy||0,r=m.rsk||0,bits=[];
- bits.push(i>.65?"keeps their word":i<.35?"bends promises when it suits them":"keeps most promises");
- bits.push(l>.65?"votes with the party leadership":l<.35?"breaks with their party often":"follows the party on most votes");
- bits.push(a>.65?"is driven by ambition":a<.35?"is content where they are":"")
- bits.push(r>.65?"will take a political gamble":r<.35?"avoids risk":"");
- return`<section class="pro-style" data-slot="personality" aria-label="How this person deals with people"><small class="command-kicker">How they deal with people</small><p>${esc(m.nm.split(" ")[0])} ${esc(bits.filter(Boolean).slice(0,3).join(", ").replace(/, ([^,]*)$/," and $1"))}.</p></section>`}
+function proStyleH(m){if(m.P)return"";
+ // The personality work provides chBoxH(m): a line when never met, a hint after one meeting, the full profile once known. Until it is loaded the slot only says whether you have met; it never reveals traits the player has not discovered.
+ if(typeof chBoxH==="function"){try{const h=chBoxH(m);if(h)return`<section class="pro-style" data-slot="personality" aria-label="How this person deals with people"><small class="command-kicker">How they deal with people</small>${h}</section>`}catch(e){}}
+ const met=(m.mem||[]).some(e=>e&&e.t);
+ return`<section class="pro-style" data-slot="personality" aria-label="How this person deals with people"><small class="command-kicker">How they deal with people</small><p>${met?`You have dealt with ${esc(m.nm.split(" ")[0])} before; the record is below.`:`You have not dealt with ${esc(m.nm.split(" ")[0])} yet. How they deal with people shows in how they answer you.`}</p></section>`}
 function proHistSvg(mem){const pts=[];let c=0;for(const e of [...mem].reverse()){if(!e.t)continue;c+=wt(e);pts.push(c)}if(pts.length<2)return"";const W=520,H=70,mx=Math.max(1,...pts.map(Math.abs)),X=i=>8+i*(W-16)/(pts.length-1),Y=v=>H/2-v/mx*(H/2-8);
  return`<svg class="pro-hist" viewBox="0 0 ${W} ${H}" role="img" aria-label="How their opinion of you has moved with each remembered event"><line x1="8" x2="${W-8}" y1="${H/2}" y2="${H/2}" stroke="#ffffff33" stroke-dasharray="3 4"/><polyline fill="none" stroke="#e3c070" stroke-width="2.5" points="${pts.map((v,i)=>X(i).toFixed(1)+","+Y(v).toFixed(1)).join(" ")}"/>${pts.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.2" fill="${v>=0?"#7fe3a0":"#ff9a8c"}"/>`).join("")}</svg>`}
 function proStandH(m,mem){const r=cl(m.rel||0,-100,100),pct=(r+100)/2,tone=r>=15?"up":r<=-15?"down":"mid";
