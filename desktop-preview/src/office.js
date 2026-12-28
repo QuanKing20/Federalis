@@ -96,7 +96,7 @@ function V(m,b,out){const x=bx(b),sp=b.sp;_v=0;_o=out||null;
  add("ideo",.5*(1-1.1*Math.abs(m.ideo-b.i)),"how close the bill is to their overall ideology");
  if(_o){const bt=beliefTerm(m,x.pv);if(bt[0])add("beliefs",bt[0],()=>`their position on ${POL[bt[1]][1].toLowerCase()} (${stLab(bt[1],posOf(m)[bt[1]]).toLowerCase()})`)}
  else{const value=beliefValue(m,x.pv);if(value)add("beliefs",value,null)}
- if(sp.id==0){add("sponsor",.005*m.rel+(m.p==sp.p?.3*m.loy:-.1*m.loy),m.rel<-10?"their strained relationship with you":m.rel>10?"their trust in you":"party ties to you");{const c=typeof mcOf=="function"?mcOf(b):null;if(c&&m.p==c.p&&m.p!=sp.p)add("carrier",.2*(.5+m.loy/2),()=>`${c.nm} of their own party carries it`)}const w=word();if(w<.45)add("word",(w-.5)*.8,"your record of broken commitments")}
+ if(sp.id==0){add("sponsor",.005*m.rel+(m.p==sp.p?.3*m.loy:-.1*m.loy),m.rel<-10?"their strained relationship with you":m.rel>10?"their trust in you":"party ties to you");{const c=typeof mcOf=="function"?mcOf(b):null;if(c&&m.p==c.p&&m.p!=sp.p)add("carrier",.1*(.5+m.loy/2),()=>`${c.nm} of their own party carries it`)}const w=word();if(w<.45)add("word",(w-.5)*.8,"your record of broken commitments")}
  else add("sponsor",(m.p==sp.p?.25:-.25)*(.5+m.loy/2)*(m.aff=="I"?.35:1),m.p==sp.p?"loyalty to the sponsor’s party":"party opposition");
  if(m.id==sp.id)add("author",1,"authorship");
  if(b.cos&&b.cos.length)cosTerm(m,b,sp,add);

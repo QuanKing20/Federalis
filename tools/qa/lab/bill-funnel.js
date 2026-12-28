@@ -27,8 +27,9 @@ function run(c) {
   const ctl = bot.g.run(`JSON.stringify((()=>{const o={};for(const ch of ["SH","SS"])o[ch]=G.ld[ch]&&G.ld[ch].maj;return o})())`);
   if (MODE.startsWith("copy") || process.env.KEEP) bot.g.run("elect=function(){}"); // the player keeps the seat, so deaths show the bill process and not a lost election
   for (let i = 0; i < Q; i++) {
-    if (MODE.startsWith("copy")) { try { if (i % 4 == 0 && i < 28) bot.g.run(`(()=>{const c=pch(),seen=new Set(G.bills.concat(G.done,G.arch||[]).filter(b=>b.sp.id==0).map(b=>b.t));let n=0;for(const src of G.bills.concat(G.done).filter(x=>x.p&&x.p.length&&x.lvl=="S"&&x.sp.id!=0&&!x.req)){if(n>=2)break;const t="Copy "+src.t.slice(0,30)+" "+G.n.q+n;const b=mkB(t,JSON.parse(JSON.stringify(src.p)),{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,c,false);n++}})()`);
-        if (MODE == "copy") bot.negotiate(2); } catch (e) {} }
+    if (MODE.startsWith("copy")) { try { /* MODE copywait: files copies and waits; copy: also negotiates; a trailing "mv" also takes the minority moves offered on the desk */ if (i % 4 == 0 && i < 28) bot.g.run(`(()=>{const c=pch(),seen=new Set(G.bills.concat(G.done,G.arch||[]).filter(b=>b.sp.id==0).map(b=>b.t));let n=0;for(const src of G.bills.concat(G.done).filter(x=>x.p&&x.p.length&&x.lvl=="S"&&x.sp.id!=0&&!x.req)){if(n>=2)break;const t="Copy "+src.t.slice(0,30)+" "+G.n.q+n;const b=mkB(t,JSON.parse(JSON.stringify(src.p)),{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,c,false);n++}})()`);
+        if (MODE.endsWith("mv")) bot.g.run(`(()=>{for(const it of G.inbox.filter(i=>i.st=="open"&&["mccarry","mfold","mhear"].includes(i.sub))){if(G.cap<1)break;inboxAct(it.id,it.sub=="mccarry"?"mc0":it.sub=="mfold"?"mfyes":"mhyes")}})()`);
+        if (MODE == "copy" || MODE == "copymv") bot.negotiate(2); } catch (e) {} }
     else if (MODE.startsWith("starter")) { try { if (i % 4 == 0) { const xs = JSON.parse(bot.g.run(`JSON.stringify(typeof starterIdeas=="function"?starterIdeas().map(x=>x.text):[])`)); for (const t of xs.slice(0, 1)) bot.file(t); }
         if (MODE == "starter") bot.negotiate(2); } catch (e) {} }
     else { try { S.quarter(bot, i); } catch (e) {} }
