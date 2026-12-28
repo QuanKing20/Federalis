@@ -11,7 +11,7 @@
       if (!active()) return html;
       const office = typeof G !== "undefined" && G ? G.off : 0;
       const art = office === 2 ? "president" : office === 1 ? "governor" : office < 0 ? "citizen" : "legislative";
-      return html.replace('<header class="dk-id">', '<header class="dk-id" data-office-art="' + art + '">');
+      return html.replace(/<header class="dk-id([^"]*)">/, '<header class="dk-id$1" data-office-art="' + art + '">');
     };
     enhancedIdentity.graphicsOffice = true;
     window.dkIdentity = enhancedIdentity;
