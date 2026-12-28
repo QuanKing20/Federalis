@@ -31,3 +31,9 @@ A first tuning (carrier effect 0.2 and chair relief 0.3) gave ratios of 0.85; ha
 - Bill counts are small (10 to 12 careers); the ratios carry about plus or minus 0.1.
 - The effect sizes were tuned to the pooled ratio, not state by state.
 - Amendments add a provision whole; real amendments are drafted, and the sponsor's acceptance here is the vote model, not a negotiation.
+
+## Play-review fixes (2026-12-28)
+- An unanswered "return the favor" request from a creditor is now a broken promise (`obSettle(id,false)`: betrayal memory, debt broken), not a lapse. Simplification: only debts the player owes.
+- The fold was never offered because `mfTick` marked a bill as checked once; it now looks every quarter until one offer has been made (`b.mfo`). Offers are one at a time, so a carrier offer for the same bill comes first and the fold follows once it is set aside.
+- The hearing price follows the chair's type: dealer = a vote on a named bill of theirs, keeper = your word, climber = the credit.
+- One card per stall: "will not schedule" / "is waiting" cards close when a carrier, fold or hearing offer, or the last-chance notice, covers the same bill.

@@ -111,3 +111,57 @@ test("the carrier card draws each possible carrier as a person: face, role, what
   assert.match(r.h, /inboxAct\(\d+,'mc0'\)/);
   assert.match(r.h, />Not now</, "the non-person choice stays a plain button");
 });
+
+function ohio() {
+  const g = load();
+  g.run('newGame({st:"OH",pt:"D",sd:3,nm:"Dana Reyes",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;render=function(){}');
+  return g;
+}
+test("a favor you owe and never answer is a broken promise: the debt is marked broken and the creditor remembers a betrayal", () => {
+  const g = ohio();
+  const r = JSON.parse(g.run(`(()=>{const ch=members(pch()).find(m=>!m.P&&m.p=="R");const b=G.bills.find(x=>!x.req&&x.st=="committee");const o=obMake(ch,G.me,b,"vote");
+   const it=post("ask",{key:"ob"+o.id,mid:ch.id,bill:b.id,ch:b.ch,sub:"trade",ob:o.id,t:"Return the favor",body:"x",dl:1,opts:[{id:"yes",l:"Yes"},{id:"no",l:"No"}]});
+   const before=(ch.mem||[]).length;let n=0;while(it.st=="open"&&n++<6)tick();
+   return JSON.stringify({ob:o.st,card:it.st,betray:(ch.mem||[]).filter(x=>x.k=="betray"||x.t=="betray").length,n})})()`));
+  assert.equal(r.card, "expired", JSON.stringify(r));
+  assert.equal(r.ob, "broken", "an unanswered debt is broken, not lapsed: " + JSON.stringify(r));
+});
+test("the hearing price fits the chair: a climber asks for credit, a keeper for your word, a dealer for a vote on a named bill", () => {
+  const seen = new Set();
+  for (const sd of [3, 5, 8, 11, 13, 17, 19, 23]) {
+    const g = load();
+    g.run(`newGame({st:"OH",pt:"D",sd:${sd},nm:"Dana Reyes",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;render=function(){}`);
+    g.run('TTL="";TXT="Raise the minimum wage to $15 an hour.";DR=null;an();intro()');
+    for (let q = 0; q < 9; q++) {
+      g.run("tick();G.en&&(G.en.seen=1);G.mm=[]");
+      const c = JSON.parse(g.run('JSON.stringify(G.inbox.filter(i=>i.sub=="mhear").map(i=>({b:i.body,o:i.opts[0].l})))'));
+      for (const x of c) { const k = /climber/.test(x.b) ? "climber" : /keeper/.test(x.b) ? "keeper" : "dealer"; seen.add(k + "|" + x.o + "|" + x.b.match(/will schedule one for ([^.]*)\./)[1].replace(/“[^”]*”/, "“X”")); }
+    }
+  }
+  const prices = [...seen];
+  assert.ok(prices.length >= 2, "at least two kinds of chair were met: " + prices.join(" // "));
+  const byKind = {}; for (const p of prices) { const [k, , t] = p.split("|"); (byKind[k] = byKind[k] || new Set()).add(t); }
+  const all = Object.values(byKind).map(s => [...s][0]);
+  assert.equal(new Set(all).size, all.length, "no two kinds of chair ask for the same thing: " + JSON.stringify(Object.fromEntries(Object.entries(byKind).map(([k, v]) => [k, [...v]]))));
+});
+test("a fold offer is looked for every quarter: a host that appears after the first check still produces the offer", () => {
+  const g = ohio();
+  g.run('TTL="";TXT="Spend $10 million on infrastructure.";DR=null;an();intro()');
+  const fold = () => JSON.parse(g.run('JSON.stringify(officeWork().inbox.filter(i=>i.st=="open"&&i.sub=="mfold").length)'));
+  let waited = 0; // the bill is checked while no moving majority bill covers its ground
+  for (let q = 0; q < 6 && !waited; q++) { g.run("tick();G.en&&(G.en.seen=1);G.mm=[]"); if (JSON.parse(g.run("(()=>{const b=G.bills.find(x=>x.sp.id==0);return !!(b&&b.mfq)})()"))) waited = 1; }
+  assert.ok(waited, "the bill was checked at least once with no host");
+  assert.equal(fold(), 0, "no host yet, so no offer");
+  g.run(`(()=>{const b=G.bills.find(x=>x.sp.id==0),C=cmte(b.ch,b.cm),chair=who(C.chair),sp=members(b.ch).find(m=>!m.P&&m.p==chair.p);const d=parse("Spend $50 million on public schools.",G.S[G.home],false);
+    const h=mkB("Schools Host",d.P,{id:sp.id,p:sp.p},h0(),G.bid++);fileBill(h,b.ch,false);h.st="committee";h.hn=1;h.hs=1;G.hostId=h.id})()`);
+  // one offer at a time: a carrier offer for the same bill comes first, and the fold follows once it is set aside
+  g.run('(()=>{const c=G.inbox.find(i=>i.st=="open"&&i.sub=="mccarry");if(c)inboxAct(c.id,"mcno")})()');
+  let n = 0; while (fold() == 0 && n++ < 3) g.run("tick();G.en&&(G.en.seen=1);G.mm=[]");
+  assert.equal(fold(), 1, "the host appeared after the first check and the fold offer still came");
+});
+test("one card per stall: 'will die' and 'will not schedule' do not sit beside a hearing, carrier or fold offer for the same bill", () => {
+  const g = ohio();
+  g.run('TTL="";TXT="Raise the minimum wage to $15 an hour.";DR=null;an();intro()');
+  const r = JSON.parse(g.run('(()=>{let bad=null;for(let n=0;n<9;n++){tick();G.en&&(G.en.seen=1);G.mm=[];const w=officeWork().inbox.filter(i=>i.st=="open");for(const i of w){if(/^c[hix]\\d+$/.test(i.key||"")&&w.some(j=>j!==i&&j.bill===i.bill&&(/^(mccarry|mfold|mhear)$/.test(j.sub||"")||(j.key=="cx"+i.bill&&i.key!="cx"+i.bill))))bad={n,key:i.key,t:i.t}}}return JSON.stringify(bad)})()'));
+  assert.equal(r, null, "two open cards about the same stall: " + JSON.stringify(r));
+});

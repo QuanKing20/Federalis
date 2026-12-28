@@ -68,9 +68,9 @@ function mfHost(b,chair){const ch=b.ch;
   for(const q of b.p){const Q=P.concat([q]),v1=V(m,bv(x,Q));if(v1<=0||v1<v0-.12)continue;const M=members(ch),y0=yesN(M,x,P),y1=yesN(M,x,Q);if(y1<Math.floor(M.length/2)+1||y1<y0-Math.ceil(M.length*.12))continue;/* the host bill must still pass, and the new text may not cost it more than an eighth of the chamber */return{x,m,q,Q,desc:D(q,h0())}}}
  return null}
 function mfTick(){try{if(G.off<0||G.off>5||G.off==1||G.off==2)return;if(G.inbox.some(i=>i.st==="open"&&(i.sub==="mfold"||i.sub==="mccarry")))return;
- for(const b of G.bills){if(b.sp.id!=0||b.req||b.st!="committee"||b.ch!=b.org||b.mfq||b.mc!=null)continue;
+ for(const b of G.bills){if(b.sp.id!=0||b.req||b.st!="committee"||b.ch!=b.org||b.mfo||b.mc!=null)continue;
   const C=cmte(b.ch,b.cm),chair=C&&who(C.chair);if(!chair||chair.P||chair.p==G.me.p||chairOK(chair,b,0)||!(b.hs>=1||b.age>=2))continue;
-  const h=mfHost(b,chair);b.mfq=G.n.q;if(!h)continue;
+  const h=mfHost(b,chair);b.mfq=G.n.q;if(!h)continue;b.mfo=G.n.q; // a host may appear later, so a bill is looked at every quarter until it has been offered once
   post("chair",{key:"mf"+b.id,sub:"mfold",tag:"Your bill",mid:h.m.id,bill:b.id,ch:b.ch,pri:12,dl:3,host:h.x.id,
    t:`${nm2(h.m)}’s bill covers the same ground as “${b.t}”`,
    body:`${nm2(h.m)} (${h.m.p}) has a bill in the ${CHN[b.ch]} that is moving: “${h.x.t}”. The chair will not hear yours, but ${h.m.nm} would take one change from it by amendment: ${h.desc.replace(/[.]+$/,"")}. Your bill would be set aside, with no failure on your record, and the provision would ride on theirs. ${h.m.nm} gets the bill; you get your name on that provision in the law, if it passes.`,
@@ -97,17 +97,18 @@ function mhTick(){try{if(G.off<0||G.off>5||G.off==1||G.off==2)return;if(G.inbox.
  for(const b of G.bills){if(b.sp.id!=0||b.req||b.st!="committee"||b.ch!=b.org||b.mhq||b.hfv!=null)continue;
   const C=cmte(b.ch,b.cm),chair=C&&who(C.chair);if(!chair||chair.P||chair.p==G.me.p||chairOK(chair,b,0)||!(b.hs>=2||b.age>=3))continue;
   const k=typeof chType=="function"?chType(chair):"keeper";b.mhq=G.n.q;if(!MHKIND.has(k)||(k=="keeper"&&(chair.rel||0)<0))continue;
-  const tb=typeof tradeFor=="function"?tradeFor(chair):null,price=tb?`your vote on their “${tb.t}”`:"your vote on their next bill";
+  const tb=k=="dealer"&&typeof tradeFor=="function"?tradeFor(chair):null,price=k=="climber"?"the credit: the news will name them as the chair who gave your bill its hearing":k=="keeper"?"your word to vote for their next bill":tb?`your vote on their “${tb.t}”`:"a vote on one of their bills when they call it in";
   post("chair",{key:"mh"+b.id,sub:"mhear",tag:"Your bill",mid:chair.id,bill:b.id,ch:b.ch,pri:11,dl:3,tb:tb?tb.id:null,
    t:`Chair ${chair.nm} will hear “${b.t}” for a price`,
-   body:`Chair ${chair.nm} (${chair.p}) has not scheduled a hearing on your bill and is ${k=="dealer"?"a dealer":k=="keeper"?"a keeper of accounts":"a climber"}. ${chair.nm} will schedule one if you promise ${price}. A hearing is not a vote: the committee still decides.`,
+   body:`Chair ${chair.nm} (${chair.p}) has not scheduled a hearing on your bill and is ${k=="dealer"?"a dealer":k=="keeper"?"a keeper of accounts":"a climber"}. ${chair.nm} will schedule one for ${price}. A hearing is not a vote: the committee still decides.`,
    why:"A promise goes on the ledger. Keep it and the chair remembers; break it and the chair, and the people they talk to, will say so. It costs one schedule slot to ask.",
-   opts:[{id:"mhyes",l:`Promise ${price} (1 slot)`},{id:"mhno",l:"No deal"}]});return}}catch(e){}}
+   opts:[{id:"mhyes",l:`${k=="climber"?"Give them the credit":"Promise "+(k=="keeper"?"your word":"a vote")} (1 slot)`},{id:"mhno",l:"No deal"}]});return}}catch(e){}}
 function mhAct(it,oid){const b=G.bills.find(x=>x.id==it.bill),chair=who(it.mid);if(oid=="mhno")return"You made no promise.";
  if(!b||b.st!="committee"||b.hfv!=null||!chair||chair.P)return"The bill has moved on.";if(G.cap<1)return"Your schedule is full this quarter.";G.cap--;
- const tb=it.tb!=null?G.bills.find(x=>x.id==it.tb&&!["dead","law"].includes(x.st)):null;let paid="";
- if(tb){mkDeal({k:"trade",by:"me",mid:chair.id,bill:tb.id,t:`vote for ${tb.t}`,side:1});paid=`You promised your vote on “${tb.t}”.`}
- else if(typeof obMake=="function"&&obMake(chair,G.me,b,"vote"))paid="You owe the chair a vote on their next bill.";else paid="You promised a vote, and the chair will hold you to it.";
+ const tb=it.tb!=null?G.bills.find(x=>x.id==it.tb&&!["dead","law"].includes(x.st)):null;let paid="";const ck=typeof chType=="function"?chType(chair):"keeper";
+ if(ck=="climber"){b.mhc=1;pub("press",-.15,`${chair.nm} took the credit for giving your bill its hearing`);news(`${nm2(chair)} schedules ${G.me.nm}’s ${b.t}`,`Chair ${chair.nm} (${chair.p}) announced a hearing on ${G.me.nm}’s bill and took the credit for it.`);paid="They will be named as the one who gave it a hearing."}
+ else if(tb){mkDeal({k:"trade",by:"me",mid:chair.id,bill:tb.id,t:`vote for ${tb.t}`,side:1});paid=`You promised your vote on “${tb.t}”.`}
+ else if(typeof obMake=="function"&&obMake(chair,G.me,b,"vote"))paid=ck=="keeper"?"You gave your word: your vote on their next bill.":"You owe the chair a vote on one of their bills.";else paid="You promised a vote, and the chair will hold you to it.";
  b.hfv=chair.id;b.hfq=G.n.q;b.att=Math.max(b.att||0,.45);b.pq=G.n.q;remember(chair,"help",3,`you promised a vote in return for a hearing on “${b.t}”`,b.id);
  log(b,b.ch,"hearing",`Chair ${chair.nm} (${chair.p}) agreed to schedule a hearing in return for a promised vote.`);
  for(const i of G.inbox)if(i.st==="open"&&i.bill===b.id&&i!==it&&(i.sub==="chair"||/^c/.test(i.key||""))&&i.k==="chair"){i.st="expired";i.end=G.n.q;i.res="The chair agreed to a hearing."}
