@@ -2,7 +2,7 @@
 // Regression: pending invitations must not grant benefits after an inviter dies.
 // Run: node candidate-qa/hourly-network-invitation-lifecycle.cjs desktop-preview
 function run(read){
- const src=["util.js","data.js","helpers.js","policy.js","economy.js","econ.js","politics.js","congress.js","office.js","alliance.js","world.js","campaign.js","art.js","character.js"].map(read).join("\n");
+ const src=["util.js","data.js","helpers.js","policy.js","economy.js","econ.js","politics.js","congress.js","office.js","alliance.js","world.js","campaign.js","art.js","character.js","voices.js"].map(read).join("\n");
  return new Function(src+"\nlet paints=0;function render(){paints++}\n"+(function suite(){
   const results=[],controls=[],metrics=[];
   const check=(name,fn)=>{try{if(!fn())throw Error("assertion failed");results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:String(e)})}};
