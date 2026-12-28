@@ -1,11 +1,12 @@
 // The Handbook as a player opens it from the packaged game: the first page asks a new player's questions, each answer is short, its buttons work, and every word on the cream page can be read.
-const test = require("node:test"), assert = require("node:assert/strict"), path = require("node:path");
-const { chromium } = require("playwright");
+const nodeTest = require("node:test"), assert = require("node:assert/strict"), path = require("node:path");
+let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skipped below, as in the other browser tests */ }
+const SKIP = chromium ? false : "playwright is not installed", test = (name, run) => nodeTest(name, { skip: SKIP }, run);
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
 const ROOT = path.join(__dirname, "../desktop-preview");
 let game, browser;
-test.before(async () => { game = start(ROOT, { testPort: 30893, desktop: true }); await game.listen(); browser = await chromium.launch(); });
-test.after(async () => { await browser?.close(); game?.server.close(); });
+nodeTest.before(async () => { if (SKIP) return; game = start(ROOT, { testPort: 30893, desktop: true }); await game.listen(); browser = await chromium.launch(); });
+nodeTest.after(async () => { await browser?.close(); game?.server.close(); });
 async function open(career, viewport = { width: 1706, height: 919 }) {
   const p = await browser.newPage({ viewport }), errs = []; p.on("pageerror", e => errs.push(e.message)); p.errs = errs;
   await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof openGuide === "function");

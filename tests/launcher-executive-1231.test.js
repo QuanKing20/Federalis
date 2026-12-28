@@ -1,11 +1,12 @@
 // The signing sheet, the matters that open on Executive and the executive's own record, as a governor or President sees them in the packaged game.
-const test = require("node:test"), assert = require("node:assert/strict"), path = require("node:path");
-const { chromium } = require("playwright");
+const nodeTest = require("node:test"), assert = require("node:assert/strict"), path = require("node:path");
+let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skipped below, as in the other browser tests */ }
+const SKIP = chromium ? false : "playwright is not installed", test = (name, run) => nodeTest(name, { skip: SKIP }, run);
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
 const ROOT = path.join(__dirname, "../desktop-preview");
 let game, browser;
-test.before(async () => { game = start(ROOT, { testPort: 30894, desktop: true }); await game.listen(); browser = await chromium.launch(); });
-test.after(async () => { await browser?.close(); game?.server.close(); });
+nodeTest.before(async () => { if (SKIP) return; game = start(ROOT, { testPort: 30894, desktop: true }); await game.listen(); browser = await chromium.launch(); });
+nodeTest.after(async () => { await browser?.close(); game?.server.close(); });
 // A governor or President with two bills that really passed both chambers by a recorded vote (moved to the desk by the test, decided by the shipped buttons).
 async function exec(off, viewport = { width: 1706, height: 919 }) {
   const p = await browser.newPage({ viewport }), errs = []; p.on("pageerror", e => errs.push(e.message)); p.errs = errs;
