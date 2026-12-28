@@ -23,9 +23,11 @@ function mcCands(b,chair){const ch=b.org||b.ch,bb=bv(b,b.ver[ch]||b.p),C=cmte(ch
  const L=members(ch).filter(m=>!m.P&&m.p==chair.p&&m.id!==chair.id&&V(m,bb)>.05&&!(m.out&&m.out.how));
  const ok=m=>{const k=typeof chType=="function"?chType(m):"keeper";return k!=="loyalist"||(m.rel||0)>=10}; // a loyalist will not cross the caucus for a stranger
  return L.filter(ok).sort((x,y)=>(on(y)-on(x))||((y.rel||0)-(x.rel||0))||((y.yrs+2*y.amb)-(x.yrs+2*x.amb))||x.id-y.id).slice(0,3)}
+// one way around the chair at a time for a bill: a carrier, a fold or a hearing offer already on the desk holds the others back until it is answered
+const mOpen=b=>G.inbox.some(i=>i.st==="open"&&i.bill===b.id&&/^(mccarry|mfold|mhear)$/.test(i.sub||""));
 function mcTick(){if(typeof mfTick=="function")mfTick();if(typeof mhTick=="function")mhTick();try{if(G.off<0||G.off>5||G.off==1||G.off==2||!G.bills)return;
  if(G.inbox.some(i=>i.st==="open"&&i.sub==="mccarry"))return; // one offer at a time
- for(const b of G.bills){if(b.sp.id!=0||b.req||b.st!="committee"||b.mc!=null||b.mcq||b.ch!=b.org)continue;
+ for(const b of G.bills){if(b.sp.id!=0||b.req||b.st!="committee"||b.mc!=null||b.mcq||b.ch!=b.org||mOpen(b))continue;
   const C=cmte(b.ch,b.cm),chair=C&&who(C.chair);if(!chair||chair.P||chair.p==G.me.p||chairOK(chair,b,0))continue;if(!(b.hs>=1||b.age>=2))continue;
   const c=mcCands(b,chair);b.mcq=G.n.q;if(!c.length)continue;
   const line=m=>{const k=typeof chType=="function"?chType(m):"keeper",a=MCASK[k]||MCASK.keeper;return`${nm2(m)} (${m.p}) would carry it and wants ${a.ask}.`};
@@ -60,15 +62,24 @@ function mcAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(oid=="mcno")ret
 // "was substantially incorporated" into laws that others passed). The host's own vote model must accept the added provision, so nothing is free.
 // the same ground: the bills share an issue area or a kind of provision
 const mfGround=(a,b)=>{const ia=bx(a).iss,ib=bx(b).iss;if(ia&&ib)for(const i of ia)if(ib.has(i))return true;const ta=new Set((a.p||[]).map(p=>p.t));return(b.p||[]).some(p=>ta.has(p.t))};
+// A sponsor refuses text that pulls against their own bill or their known positions, however the votes would add up. Measured provision by
+// provision: a net score would let a tax cut and a tax rise cancel out and look harmless. Below MFMIN a provision only grazes an area.
+const MFMIN=.15;
+function mfPulls(m,P,q){const pc=p=>stat(h0(),[p]),qv=pvOf([q],pc),pos=posOf(m),own=P.map(p=>pvOf([p],pc));
+ if(P.some(p=>p.t===q.t&&(p.k||p.area)===(q.k||q.area)&&Math.sign(p.d||0)*Math.sign(q.d||0)<0))return true;
+ for(let a=0;a<POLN;a++){if(Math.abs(qv[a])<MFMIN)continue;
+  if(own.some(v=>Math.abs(v[a])>=MFMIN&&v[a]*qv[a]<0))return true;          // the host bill moves the same area the other way
+  if(!own.some(v=>v[a]*qv[a]>0&&Math.abs(v[a])>=MFMIN)&&stanceOf(pos[a])!==2&&pos[a]*qv[a]<0)return true} // new ground for the bill, and the sponsor's profile states the opposite view
+ return false}
 function mfHost(b,chair){const ch=b.ch;
  for(const x of G.bills.slice().sort((a,c)=>a.id-c.id)){if(x===b||x.req||x.sp.id==0||x.ch!=ch||!["committee","calendar"].includes(x.st)||x.sp.p!=chair.p)continue;
   if(x.st=="committee"&&!(x.hn||x.hd))continue; // the host bill must be moving
   const m=who(x.sp.id);if(!m||m.P||(m.out&&m.out.how))continue;const P=x.ver[ch]||x.p;if(!mfGround(b,bv(x,P)))continue;
   const v0=V(m,bv(x,P));if(v0<=0)continue;
-  for(const q of b.p){const Q=P.concat([q]),v1=V(m,bv(x,Q));if(v1<=0||v1<v0-.12)continue;const M=members(ch),y0=yesN(M,x,P),y1=yesN(M,x,Q);if(y1<Math.floor(M.length/2)+1||y1<y0-Math.ceil(M.length*.12))continue;/* the host bill must still pass, and the new text may not cost it more than an eighth of the chamber */return{x,m,q,Q,desc:D(q,h0())}}}
+  for(const q of b.p){if(mfPulls(m,P,q))continue;const Q=P.concat([q]),v1=V(m,bv(x,Q));if(v1<=0||v1<v0-.12)continue;const M=members(ch),y0=yesN(M,x,P),y1=yesN(M,x,Q);if(y1<Math.floor(M.length/2)+1||y1<y0-Math.ceil(M.length*.12))continue;/* the host bill must still pass, and the new text may not cost it more than an eighth of the chamber */return{x,m,q,Q,desc:D(q,h0())}}}
  return null}
 function mfTick(){try{if(G.off<0||G.off>5||G.off==1||G.off==2)return;if(G.inbox.some(i=>i.st==="open"&&(i.sub==="mfold"||i.sub==="mccarry")))return;
- for(const b of G.bills){if(b.sp.id!=0||b.req||b.st!="committee"||b.ch!=b.org||b.mfo||b.mc!=null)continue;
+ for(const b of G.bills){if(mOpen(b)||b.sp.id!=0||b.req||b.st!="committee"||b.ch!=b.org||b.mfo||b.mc!=null)continue;
   const C=cmte(b.ch,b.cm),chair=C&&who(C.chair);if(!chair||chair.P||chair.p==G.me.p||chairOK(chair,b,0)||!(b.hs>=1||b.age>=2))continue;
   const h=mfHost(b,chair);b.mfq=G.n.q;if(!h)continue;b.mfo=G.n.q; // a host may appear later, so a bill is looked at every quarter until it has been offered once
   post("chair",{key:"mf"+b.id,sub:"mfold",tag:"Your bill",mid:h.m.id,bill:b.id,ch:b.ch,pri:12,dl:3,host:h.x.id,
@@ -79,15 +90,22 @@ function mfTick(){try{if(G.off<0||G.off>5||G.off==1||G.off==2)return;if(G.inbox.
 function mfAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(oid=="mfno")return"You kept your own bill.";
  if(!b||b.st!="committee")return"The bill has moved on.";const C=cmte(b.ch,b.cm),chair=C&&who(C.chair);const h=chair?mfHost(b,chair):null;if(!h||h.x.id!=it.host)return"The other bill has moved on, and the offer has lapsed.";
  if(G.cap<1)return"Your schedule is full this quarter.";G.cap--;const x=h.x,m=h.m,ch=x.ch;
- x.ver[ch]=h.Q;x.am=(x.am||0)+1;x.cred=(x.cred||[]).concat([{by:0,t:h.desc,q:G.n.q}]);x.cos=(x.cos||[]).filter(i=>i!==0).concat([0]);
+ x.ver[ch]=h.Q;x.am=(x.am||0)+1;x.cred=(x.cred||[]).concat([{by:0,t:h.desc,q:G.n.q,p:{t:h.q.t,k:h.q.k||h.q.area||null,s:Math.sign(h.q.d||0)}}]);x.cos=(x.cos||[]).filter(i=>i!==0).concat([0]);
  log(x,ch,"amend",`${G.me.nm} (${G.me.p}) amendment, accepted by the sponsor: ${h.desc}`);
  b.st="dead";b.why=`Folded into “${x.t}”: ${nm2(m)} took your provision as an amendment, so your own bill was set aside with no loss on the record.`;b.end=G.n.q;b.fold=x.id;log(b,ch,"dead",b.why);if(typeof learnFrom=="function")learnFrom(b);
  for(const i of G.inbox)if(i.st==="open"&&i.bill===b.id&&i!==it){i.st="expired";i.end=G.n.q;i.res="Your provision went into another bill."}
  remember(m,"help",5,"you brought them an amendment that made their bill stronger and asked for nothing else",x.id);
  news(`${nm2(m)} takes ${G.me.nm}’s idea into ${x.t}`,`${m.nm} (${m.p}) accepted an amendment from ${G.me.nm} (${G.me.p}): ${h.desc}`);
  return`${m.nm} took your provision into “${x.t}”. Your own bill is set aside with no loss on the record; if theirs becomes law, the law record names you.`}
-// a line for the signing moment when a minority member's provision rode on the bill
-function mfRow(b){const c=(b&&b.cred||[]).filter(x=>x.by===0);return c.length?["Your idea in the law:",`${c.map(x=>x.t.replace(/[.]+$/,"")).join("; ")}, added at your request by amendment. You are named as a co-sponsor.`]:null}
+// The payoff: the host bill is somebody else's, so the signing moment for the player's own bills never opens for it. This one does.
+const mfKept=(c,P)=>!c.p||(P||[]).some(p=>p.t===c.p.t&&(p.k||p.area||null)===c.p.k&&Math.sign(p.d||0)===c.p.s);
+function mfRow(b,P){const c=(b&&b.cred||[]).filter(x=>x.by===0&&(!P||mfKept(x,P)));return c.length?["Your idea in the law:",`${c.map(x=>x.t.replace(/[.]+$/,"")).join("; ")}, added at your request by amendment. You are named as a co-sponsor.`]:null}
+function mfLaw(b,P,ov){const c=(b.cred||[]).filter(x=>x.by===0);if(!c.length)return;const f=b.lvl==="F",sp=nmOf(b.sp.id),row=mfRow(b,P);
+ if(!row){news(`${b.t} becomes law without your provision`,`${sp}’s bill was signed, but the provision you brought to it was taken out along the way: ${c.map(x=>x.t.replace(/[.]+$/,"")).join("; ")}.`);return}
+ const rcs=(b.rc||[]).filter(r=>r.kind!="override").slice(-3);milestone("mfl"+b.id,`Your idea became law inside ${sp}’s ${b.t}`);
+ moment("law"+b.id,"Your idea became law",b.t,[row,["Whose bill:",`${sp} sponsored it and gets the bill. You gave up your own to put this in it.`],["What the whole law does:",provSent(P,f)],
+  rcs.length?["The vote:",rcs.map(r=>`${CHN[r.ch]} ${r.y}–${r.n}`).join("; ")+(ov?" (veto overridden)":"")+"."]:null,["What next:","It is in force like any other law. Watch the Laws tab to see what it does."]])}
+function mfDead(b){const c=(b.cred||[]).filter(x=>x.by===0);if(c.length)news(`Your provision falls with ${b.t}`,`${nmOf(b.sp.id)}’s bill died, and the provision you put into it died with it: ${c.map(x=>x.t.replace(/[.]+$/,"")).join("; ")}. You can file it again as a bill of your own.`)}
 
 // ---- Move 3: a hearing for a vote. A chair of the other party who will not hear a bill for free will sometimes hear it for a promise. Only chairs who keep accounts
 // make this trade (dealers, keepers, climbers); a fighter or a crusader will not sell a hearing. The promise goes on the favors ledger (a trade deal on one of their bills, or

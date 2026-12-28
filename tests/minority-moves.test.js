@@ -165,3 +165,40 @@ test("one card per stall: 'will die' and 'will not schedule' do not sit beside a
   const r = JSON.parse(g.run('(()=>{let bad=null;for(let n=0;n<9;n++){tick();G.en&&(G.en.seen=1);G.mm=[];const w=officeWork().inbox.filter(i=>i.st=="open");for(const i of w){if(/^c[hix]\\d+$/.test(i.key||"")&&w.some(j=>j!==i&&j.bill===i.bill&&(/^(mccarry|mfold|mhear)$/.test(j.sub||"")||(j.key=="cx"+i.bill&&i.key!="cx"+i.bill))))bad={n,key:i.key,t:i.t}}}return JSON.stringify(bad)})()'));
   assert.equal(r, null, "two open cards about the same stall: " + JSON.stringify(r));
 });
+
+test("a sponsor refuses a provision that pulls against their own bill or their positions, even when it would add votes", () => {
+  const g = load();
+  g.run('newGame({st:"OH",pt:"D",sd:12,nm:"Dana Reyes",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;render=function(){}');
+  const r = J(g, `(()=>{const s=h0(),P=t=>parse(t,s,false).P,m=members(pch()).filter(x=>!x.P&&x.p=="R").sort((a,b)=>b.ideo-a.ideo)[0],inc=P("Raise the income tax by 0.5 points.")[0];
+    const x=mkB("Relief",P("Cut the sales tax by 0.5 points."),{id:m.id,p:"R"},s,G.bid++),M=members(pch());
+    return{tax:mfPulls(m,x.p,inc),bySales:mfPulls(m,x.p,P("Raise the sales tax by 0.2 points.")[0]),same:mfPulls(m,x.p,P("Cut the income tax by 0.2 points.")[0]),
+      against:mfPulls(m,P("Spend $20 million on infrastructure."),inc),roads:mfPulls(m,P("Spend $40 million on infrastructure."),P("Spend $10 million on infrastructure.")[0]),
+      y0:yesN(M,x,x.p),y1:yesN(M,x,x.p.concat([inc]))}})()`);
+  assert.ok(r.y1 > r.y0, "the vote count alone would have welcomed the tax: " + JSON.stringify(r));
+  assert.equal(r.tax, true, "a sales tax relief bill does not take an income tax rise"); assert.equal(r.bySales, true);
+  assert.equal(r.against, true, "a conservative does not take a tax rise into an unrelated bill either");
+  assert.equal(r.same, false, "another tax cut fits"); assert.equal(r.roads, false, "more of the same fits");
+});
+function foldedLaw(edit) {
+  const g = hostSetup(); tickTo(g, `G.inbox.some(i=>i.sub=="mfold"&&i.st=="open")`);
+  g.run(`G.cap=2;mfAct(G.inbox.find(i=>i.sub=="mfold"&&i.st=="open"),"mfyes");G.mm=[]`);
+  return J(g, `(()=>{const h=G.bills.find(x=>x.id==G.mnH);h.fin=(${edit || "P=>P"})(h.ver[h.ch]||h.p);h.st="exec";G.gov.ideo=h.i;mkDeal({k:"sign",by:"them",mid:G.gov.id,bill:h.id,t:"sign it",side:1});execStep(h);
+    const m=G.mm.find(x=>x.k=="law"+h.id);return{st:h.st,kick:m&&m.kicker,row:m&&m.lines[0],html:m?momentH():"",ms:G.ms.some(x=>x.k=="mfl"+h.id),news:G.news.map(n=>n.t||n.h||JSON.stringify(n)).slice(0,8)}})()`);
+}
+test("when the host bill is signed, the player is told their idea became law", () => {
+  const r = foldedLaw();
+  assert.equal(r.st, "law"); assert.equal(r.kick, "Your idea became law");
+  assert.equal(r.row[0], "Your idea in the law:"); assert.match(r.row[1], /infrastructure/); assert.match(r.html, /Your idea in the law/); assert.equal(r.ms, true);
+});
+test("no false credit: when the provision was taken out before signing, the news says so and no moment opens", () => {
+  const r = foldedLaw('P=>[{t:"tax",k:"sal",d:-.1}]');
+  assert.equal(r.st, "law"); assert.equal(r.kick, undefined); assert.equal(r.ms, false);
+  assert.ok(r.news.some(t => /without your provision/.test(JSON.stringify(t))), JSON.stringify(r.news));
+});
+test("an open hearing offer holds back the carrier and fold offers for the same bill, and only for that bill", () => {
+  const g = setup();
+  const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.mnT);b.hs=2;b.age=3;post("chair",{key:"mh"+b.id,sub:"mhear",mid:cmte(b.ch,b.cm).chair,bill:b.id,ch:b.ch,t:"x",body:"x",dl:3,opts:[{id:"mhno",l:"No"}]});
+    mcTick();const held=G.inbox.filter(i=>i.st=="open"&&i.bill==b.id&&/^(mccarry|mfold|mhear)$/.test(i.sub||"")).length;
+    G.inbox.find(i=>i.sub=="mhear").st="done";mcTick();return{held,after:G.inbox.some(i=>i.st=="open"&&i.bill==b.id&&i.sub=="mccarry")}})()`);
+  assert.equal(r.held, 1, "one card for the stall"); assert.equal(r.after, true, "the carrier offer comes once the hearing offer is answered");
+});

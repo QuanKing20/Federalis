@@ -37,3 +37,9 @@ A first tuning (carrier effect 0.2 and chair relief 0.3) gave ratios of 0.85; ha
 - The fold was never offered because `mfTick` marked a bill as checked once; it now looks every quarter until one offer has been made (`b.mfo`). Offers are one at a time, so a carrier offer for the same bill comes first and the fold follows once it is set aside.
 - The hearing price follows the chair's type: dealer = a vote on a named bill of theirs, keeper = your word, climber = the credit.
 - One card per stall: "will not schedule" / "is waiting" cards close when a carrier, fold or hearing offer, or the last-chance notice, covers the same bill.
+
+## Second play review (2026-12-28)
+- **Hosts refuse text that pulls against them** (`mfPulls`): judged provision by provision, because the bill's net score lets a tax cut and a tax rise cancel out. A sponsor refuses when any provision of their bill moves the same policy area the other way, or when the provision opens a new area and their profile states the opposite view. In Florida seed 8 a corporate tax cut had taken an income tax rise and gone from 68 to 104 votes.
+- Measured cost of the rule: over 24 minority careers (Ohio and Florida Democrats, 9 quarters) 3 of 241 stalled bill-quarters had a willing host. Most rival bills are on other ground or have not had a hearing.
+- **The payoff is shown**: `mfLaw` opens the "Your idea became law" moment when the host bill is signed, and says so when the provision was removed first; `mfDead` reports a host bill that dies. The row had been attached only to the player's own bills, which never carry another member's credit.
+- **One card per stall**: `mOpen` holds a carrier, fold or hearing offer back while another is open for the same bill.
