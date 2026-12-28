@@ -231,3 +231,42 @@ test("a career from before the per-career number still gets casework as Presiden
   assert.equal(drawn(old), true, "an old save still draws its casework letter");
   assert.equal(drawn(fresh), false, "a new career draws nothing for it");
 });
+
+// ---- A crisis abroad
+const crisis = (sd = 77, ty = "border") => { const g = pres(sd); g.run("G.cap=4;G.F&&(G.F.dfx=1)");
+  g.run(`(()=>{sxOpen().filter(x=>x.k=='frc').forEach(x=>sxEnd(x));const s=STY.frc.mk();s.t=STY.frc.title(s);return s.id})()`); return g; };
+const askOf = g => json(g, "(()=>{const s=sxOpen().find(x=>x.k=='frc');const a=STY.frc.ask(s);return{t:a.t,body:a.body,opts:a.opts.map(o=>o.id),d:s.d}})()");
+test("a crisis abroad names advisers who disagree, the agencies' confidence, and the law on sending forces", () => {
+  const g = crisis(); const a = askOf(g);
+  assert.ok(a.d.adv && a.d.adv.h !== a.d.adv.d, "two different advisers, one hawk and one dove");
+  assert.match(a.body, /intelligence agencies report (high|moderate|low) confidence/);
+  assert.match(a.body, /Attorney General .+ within 48 hours, and sixty days/);
+  assert.match(a.body, /consult Congress before sending forces/);
+  assert.ok(a.opts.includes("cons") && a.opts.includes("intel") && a.opts.includes("deploy"));
+  const hawk = json(g, `who(${a.d.adv.h}).nm`), dove = json(g, `who(${a.d.adv.d}).nm`); assert.ok(a.body.includes(hawk) && a.body.includes(dove) && hawk !== dove);
+});
+test("consulting Congress costs a slot, is remembered by the leaders, and softens a later dispute", () => {
+  const g = crisis(); const cap0 = g.run("G.cap"); decide(g, "frc", "cons");
+  assert.equal(g.run("G.cap"), cap0 - 1); assert.equal(g.run("sxOpen().find(x=>x.k=='frc').d.cons"), 1);
+  const lead = g.run("G.ld.USH.lead"); assert.ok(json(g, `(who(${lead}).mem||[]).some(m=>/consulted them before deciding on a foreign crisis/.test(m.t||m.txt||JSON.stringify(m)))`), "the Speaker remembers being consulted");
+  assert.equal(askOf(g).opts.includes("cons"), false, "it is single use");
+});
+test("asking for a fresh assessment settles it or admits it cannot, and costs a quarter of tension", () => {
+  const g = crisis(); const tn0 = g.run("G.fr.tn"); decide(g, "frc", "intel");
+  assert.ok(g.run("G.fr.tn") > tn0, "waiting made it worse"); const k = g.run("sxOpen().find(x=>x.k=='frc').d.know"); assert.ok(k === 1 || k === 2);
+  assert.match(askOf(g).body, /A fresh assessment/);
+});
+test("the reveal comes three quarters after the decision and follows the truth and what you chose", () => {
+  const g = crisis(); g.run("sxOpen().find(x=>x.k=='frc').d.truth=2"); const adv = json(g, "sxOpen().find(x=>x.k=='frc').d.adv.h");
+  g.run("pub('ethics',0,'x')"); const ap0 = g.run("G.ap"); decide(g, "frc", "deploy");
+  for (let i = 0; i < 2; i++) g.run("G.en=null;G.cap=4;try{tick(1)}catch(e){}"); assert.equal(g.run("sxOpen().find(x=>x.k=='frc').d.rev||0"), 0, "not yet");
+  for (let i = 0; i < 2; i++) g.run("G.en=null;G.cap=4;try{tick(1)}catch(e){}");
+  assert.match(json(g, "G.sx.st.find(x=>x.k=='frc').log.map(l=>l.t).join(' ')"), /intelligence behind the deployment proved overstated/);
+  assert.ok(json(g, `(who(${adv}).mem||[]).some(m=>/the advice they gave you on the crisis proved wrong/.test(JSON.stringify(m)))`), "the hawk's advice is remembered as wrong");
+});
+test("a President's crisis never opens in the last four quarters of the term, and other offices keep the old gate", () => {
+  const g = pres(77); g.run("PDF=1");
+  g.run("G.n.q=(NEXTY()-2027)*4+3-3;G.fr=G.fr||{};G.fr.last=-9"); assert.equal(g.run("STY.frc.scan().length"), 0, "three quarters before the election");
+  g.run("G.n.q=(NEXTY()-2027)*4+3-6"); assert.equal(g.run("STY.frc.scan().length"), 1, "six quarters before it");
+  g.run("PDF=0"); assert.equal(g.run("STY.frc.scan().length"), 0, "the original spawner offers nothing to a President");
+});

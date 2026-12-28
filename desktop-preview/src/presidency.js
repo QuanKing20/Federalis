@@ -264,15 +264,15 @@ SXC.pnf=["#7a8fb5","people","The Senate"];
 // story.js lets two or three stories be open at home, and those places were always taken by the vice president, an inquiry or a jobs decision, so the presidential matters rarely arrived.
 // They now come from their own spawner: at most two of them open at once, one new matter a quarter (two from the fifth quarter on, when the first has been dealt with), chosen by a hashed weight, never by a random draw.
 // They no longer count against the other home stories either, so nothing else is crowded out. The cabinet clash is the smaller matter; the big ones are the governor's call, the count on your bill, a bill on your desk and the Senate.
-const PDK=["pgv","pcl","pcn","pag","pvs","pnf","pcb"];
+const PDK=["pgv","pcl","pcn","pag","pvs","pnf","pcb","frc"];
 let PDF=0;
 const pdH=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%100003;return h};
 // Each presidency has its own salt (from the story stream's starting state, kept on first use) so the order and timing of matters differ between careers: every kind has an earliest quarter of its own, and some quarters bring nothing new.
 // The quarter this office was taken up (reset when the player moves between offices), so "first quarter" means the first quarter of this presidency.
 function pdStart(){const X=G.sx;if(!X.pq||X.pq[0]!==G.off)X.pq=[G.off,G.n.q];return X.pq[1]}
-const PDE={pgv:[0,3],pcl:[1,3],pcn:[0,2],pag:[0,4],pvs:[0,2],pnf:[0,3],pcb:[0,0]};
+const PDE={pgv:[0,3],pcl:[1,3],pcn:[0,2],pag:[0,4],pvs:[0,2],pnf:[0,3],pcb:[0,0],frc:[3,7]};
 function pdSpawn(){if(!EXD()||G.n.q<2||!G.sx)return;const X=G.sx,q=G.n.q;const SALT=careerSalt();const rel=q-pdStart();if(rel>0&&hn(SALT,q*17+3)<.18)return;if(sxOpen().filter(s=>PDK.includes(s.k)&&s.sc===G.home).length>=2)return;
- const cand=[];PDF=1;try{for(const k of PDK){const T=STY[k];if(!T||typeof T.scan!=="function")continue;const e=PDE[k]||[0,0];if(rel<e[0]+Math.floor(hn(SALT,pdH(k))*(e[1]-e[0]+1)))continue;for(const x of T.scan()){if(X.cl[x.key]!=null&&q-X.cl[x.key]<(x.cool||10))continue;if(X.cl["k:"+k]!=null&&q-X.cl["k:"+k]<(T.gap||4))continue;cand.push({...x,k,r:x.w*(.5+hn(pdH(x.key)+SALT,q+907))})}}}finally{PDF=0}
+ const cand=[];PDF=1;try{for(const k of PDK){const T=STY[k];if(!T||typeof T.scan!=="function")continue;const e=PDE[k]||[0,0];if(rel<e[0]+Math.floor(hn(SALT,pdH(k))*(e[1]-e[0]+1)))continue;for(const x of T.scan()){if(X.cl[x.key]!=null&&q-X.cl[x.key]<(x.cool||10))continue;if(X.cl["k:"+k]!=null&&q-X.cl["k:"+k]<(T.gap||4))continue;cand.push({...x,k,r:x.w*(k==="pcl"?1.7:1)*(.5+hn(pdH(x.key)+SALT,q+907))})}}}finally{PDF=0}
  if(!cand.length)return;cand.sort((a,b)=>b.r-a.r||(a.key<b.key?-1:1));
  const take=[cand[0]];if(q>=5){const c2=cand.find(c=>c.k!==cand[0].k&&c.k!=="pcl");if(c2&&sxOpen().filter(s=>PDK.includes(s.k)&&s.sc===G.home).length<1)take.push(c2)}
  for(const c of take){X.cl[c.key]=q;X.cl["k:"+c.k]=q;const s=c.go();if(s)s.t=s.t||STY[c.k].title(s)}}
@@ -301,3 +301,54 @@ const PDHAND=["clo","site","hou","con"];
 function pdHandoff(){if(!G.sx)return;const v=typeof vpOf==="function"?vpOf():null,by=v&&!v.P?`${typeof vpName==="function"?vpName():"The Vice President"}’s office`:"The transition staff";
  for(const s of sxOpen().filter(x=>PDHAND.includes(x.k)))sxEnd(s,`${by} took this file over from your old office when you were sworn in.`)}
 if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const r=se0.apply(this,arguments);try{if(k==="pres"&&w&&w.P)pdHandoff()}catch(e){}return r}}
+
+// ---- A crisis abroad -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// The foreign crisis (foreign.js `STY.frc`) already has the responses and the War Powers machinery (docs/research/war-powers.md). For a President it now has a shape of its own: advisers who disagree (the most hawkish and the most dovish of the Vice President and
+// cabinet heads, by their own defense beliefs, and the Attorney General on the law), intelligence of uncertain quality that you can pay a quarter to re-check, a choice to consult Congress first, and a reveal three quarters later that says whether the briefing was right.
+// Sources opened 2026-12-28 (https://www.law.cornell.edu/uscode/text/50/1542, /1543, /1544): sec. 1542, the President "in every possible instance shall consult with Congress before introducing United States Armed Forces into hostilities" and regularly afterwards;
+// sec. 1543(a)(1), a written report to the Speaker and the President pro tempore within 48 hours; sec. 1544(b), forces to be terminated within sixty calendar days unless Congress has declared war, specifically authorized the use, or extended the period.
+// Simplifications: countries are not named; the game has no State or Defense department, so the advisers come from the Vice President and the departments that exist; consulting is one decision, not an ongoing duty; the 30-day withdrawal extension is folded into the quarter.
+const PCV={border:["The ally will not wait for us, and the rival will learn that we blink. Move ships and aircraft now.","We have seen this kind of exchange before. An envoy and a quiet word to both sides will do more than a fleet."],
+ cyber:["An attack on our grid cannot go unanswered. Respond in kind and say so in public.","Strike back and we may start a war we do not understand. Find them, fix the grid and press for sanctions."],
+ oil:["Escort the tankers and reopen the route. Prices will not fall by themselves.","Warships near a closed route risk a bigger war. Use the reserve, work the producers and wait."],
+ ally:["An ally that asks and is refused will remember it for a generation. Send the ships.","A show of force on their border can be read as a threat. Send a delegation first."]};
+function pcAdvisers(){const L=[],v=typeof vpOf==="function"?vpOf():null;if(v&&!v.P)L.push({p:v,role:"Vice President"});
+ for(const a of ags("F")){const h=headOf(a);if(h&&!h.P)L.push({p:h,role:AGT.F[a.id],ag:a.id})}
+ if(L.length<2)return null;const dv=x=>posOf(x.p)[POLX.defense]||0,S=L.slice().sort((a,b)=>dv(b)-dv(a)||a.p.id-b.p.id),hawk=S[0],dove=S[S.length-1];if(hawk===dove)return null;
+ return{hawk,dove,law:L.find(x=>x.ag==="jus"&&x!==hawk&&x!==dove)||null}}
+// What is really going on (0 the reports are accurate, 1 unclear, 2 overstated) and how confident the agencies sound, both from hashes of the career's own numbers.
+function pcTruth(s){const f=frInit(),u=hn(f.sd+s.id*3+careerSalt(),G.n.q+17),pg=cl(.32+.14*(s.d.sev-1),.15,.6),truth=u<pg?0:u<pg+.3?2:1,v=hn(f.sd+s.id*5+careerSalt(),G.n.q+29);
+ const conf=truth===0?(v<.6?"high":v<.95?"moderate":"low"):truth===2?(v<.25?"high":v<.65?"moderate":"low"):(v<.2?"high":v<.8?"moderate":"low");return{truth,conf}}
+if(typeof STY!=="undefined"&&STY.frc){
+ const fm0=STY.frc.mk;STY.frc.mk=function(){const s=fm0.apply(this,arguments);if(!s||!PLPRES())return s;const d=s.d,A=pcAdvisers(),t=pcTruth(s);d.truth=t.truth;d.conf=t.conf;
+  if(A){d.adv={h:A.hawk.p.id,d:A.dove.p.id,l:A.law?A.law.p.id:null};s.cast.h={k:"p",id:A.hawk.p.id};s.cast.d={k:"p",id:A.dove.p.id};if(A.law)s.cast.l={k:"p",id:A.law.p.id}}return s};
+ const fa0=STY.frc.ask;STY.frc.ask=function(s){const r=fa0.apply(this,arguments),d=s.d;if(!r||!PLPRES()||d.res||d.truth==null)return r;
+  const say=(id,k)=>{const p=id!=null&&who(id);return p?`${p.id===(typeof vpOf==="function"&&vpOf()||{}).id?"Vice President":(()=>{const a=ags("F").find(x=>headOf(x)&&headOf(x).id===p.id);return a?AGT.F[a.id]:"Adviser"})()} ${p.nm}: “${PCV[d.ty][k]}”`:""},
+   know=d.know===1?(d.truth===0?"A fresh assessment finds the reports accurate.":d.truth===2?"A fresh assessment finds the original reports were overstated: key sources were unreliable.":""):d.know===2?"A fresh assessment could not settle the question.":`The intelligence agencies report ${d.conf} confidence in this account, and say they have been wrong before.`;
+  const adv=d.adv?[say(d.adv.h,0),say(d.adv.d,1),d.adv.l!=null&&who(d.adv.l)?`Attorney General ${who(d.adv.l).nm}: “Sending forces in starts the clock under the War Powers Resolution: a written report to Congress within 48 hours, and sixty days to win its authorization before they must come home. The law also asks you to consult Congress before sending forces in.”`:""].filter(Boolean):[];
+  r.body=`${r.body} ${know}${adv.length?" "+adv.join(" "):""}`;
+  const wait=r.opts.findIndex(o=>o.id==="wait"),add=[];
+  if(!d.cons)add.push({id:"cons",l:"Consult the leaders of Congress first (1 slot)",lock:sxLock(G.cap>=1,"your schedule is full")});
+  if(!d.know)add.push({id:"intel",l:"Ask for a fresh intelligence assessment (1 slot; the crisis does not wait)",lock:sxLock(G.cap>=1,"your schedule is full")});
+  r.opts.splice(wait<0?r.opts.length:wait,0,...add);return r};
+ const fx0=STY.frc.act;STY.frc.act=function(s,oid){const d=s.d;
+  if(PLPRES()&&!d.res&&d.truth!=null){const f=frInit();
+   if(oid==="cons"){if(!sxSlot())return false;d.cons=1;const hs=who((G.ld.USH||{}).lead),ss=who((G.ld.USS||{}).lead),L=[hs,ss].filter(x=>x&&!x.P);for(const p of L)remember(p,"help",1.4,"you consulted them before deciding on a foreign crisis",s.id);
+    return L.length?`${L.map(x=>x.nm).join(" and ")} heard you out before you decided. Consulting first does not bind anyone, but a later dispute over the deployment will cost you less.`:"You consulted the leaders of Congress before deciding."}
+   if(oid==="intel"){if(!sxSlot())return false;f.tn=cl(f.tn+2*d.sev,5,95);const u=hn(f.sd+s.id*7+careerSalt(),G.n.q+41);d.know=d.truth!==1&&u<.75?1:2;
+    return d.know===1?(d.truth===0?"The reassessment is firm: the reports are accurate.":"The reassessment finds the original reports were overstated. Key sources were unreliable."):"The reassessment cannot settle it. The picture is still unclear, and the crisis moved while you waited."}}
+  const r=fx0.apply(this,arguments);if(PLPRES()&&d.truth!=null&&d.res&&d.rq==null)d.rq=G.n.q;return r};
+ const fs0=STY.frc.step;STY.frc.step=function(s){const d=s.d;if(s.open&&PLPRES()&&d.truth!=null&&d.res&&d.rq!=null&&!d.rev&&G.n.q-d.rq>=3){d.rev=1;pcReveal(s)}return fs0.apply(this,arguments)};
+ // Pacing: a President meets a crisis abroad through the presidency's own spawner (never in the last four quarters of the term, so the farewell stays quiet); a governor, a legislator and an AI President keep the old tension gate.
+ const sc0=STY.frc.scan;STY.frc.scan=function(){if(G.off===2&&G.sx){if(!PDF)return[];const f=frInit(),left=(typeof NEXTY==="function"?(NEXTY()-2027)*4+3:99)-G.n.q;if(left<4||G.n.q-f.last<6||sxOpen().some(x=>x.k==="frc"))return[];
+   return[{key:"fr"+Math.floor(G.n.q/4),sc:G.home,w:4,cool:6,go:()=>STY.frc.mk()}]}return sc0.apply(this,arguments)}}
+function pcReveal(s){const d=s.d,f=frInit(),sv=d.sev,A=d.adv||{},H=A.h!=null?who(A.h):null,D=A.d!=null?who(A.d):null,res=d.res,hard=res==="deploy",soft=res==="talks"||res==="sanction";let t,w=0,follow=null,right=null;
+ if(d.truth===2){if(hard){t="The intelligence behind the deployment proved overstated: the sources were unreliable and the threat was smaller than briefed.";w=-1.3*sv;f.al=cl(f.al-4,0,100);follow=[H,-.8,"the advice they gave you on the crisis proved wrong"];right=[D,-1,"you overruled them on the crisis and they were right"]}
+  else{t=soft?"The reports behind the crisis were overstated. Your restraint looks wise now.":"The reports behind the crisis were overstated, and the crisis faded on its own.";w=soft?.5*sv:.2*sv;follow=soft?[D,1.2,"you followed their advice on the crisis and it held up"]:null}}
+ else if(d.truth===0){if(hard){t="The reports were accurate. The deployment steadied the ally and the rival backed off.";w=.7*sv;f.tn=cl(f.tn-3,5,95);follow=[H,1.2,"you followed their advice on the crisis and it held up"]}
+  else if(res==="sanction"){t="The reports were accurate. Sanctions did not stop it, and the ally wants more than sanctions.";w=-.3*sv;f.tn=cl(f.tn+2,5,95)}
+  else if(res==="talks"){t="The reports were accurate. Diplomacy bought time but not an answer, and critics say the weeks were wasted.";w=-.5*sv;f.tn=cl(f.tn+3,5,95)}
+  else{t="The reports were accurate and the crisis you waited on has escalated. Allies ask why Washington did nothing.";w=-1.2*sv;f.tn=cl(f.tn+7*sv/2,5,95);f.al=cl(f.al-5,0,100);right=[H,-1,"you did not act on their warning about the crisis and they were right"]}}
+ else{t=hard?"The picture stayed unclear after the deployment. Supporters say it was prudent and critics say it was rushed.":"The picture stayed unclear. Supporters call your response prudent and critics call it timid.";w=hard?-.3*sv:0}
+ if(follow&&follow[0])remember(follow[0],follow[1]>0?"help":"note",follow[1],follow[2],s.id);if(right&&right[0])remember(right[0],"slight",right[1],right[2],s.id);
+ if(w)pub("foreign",w,t.split(".")[0]);sxLog(s,t);news("The crisis abroad: what the briefing got right and wrong",t);alog("foreign",`Looking back on the crisis: ${t}`,{w:2})}
