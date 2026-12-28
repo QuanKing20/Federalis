@@ -176,14 +176,14 @@ function itemH(it){const m=it.mid?who(it.mid):null,left=it.due-G.n.q;
  const outside=it.k==="con"&&G.off<0;
  const opts=closed?[{id:"dismiss",l:"Dismiss"}]:it.opts.filter(o=>!(outside&&(o.id==="help"||o.id==="pledge")));
  return`<div class="it" style="border-left-color:${KT[it.k]||"var(--br)"}"><div class="row"><span class="pf" style="gap:10px;align-items:flex-start">${m?`<button class="lnk" onclick="openPro(${m.id})" aria-label="Open profile">${portrait(m,40)}</button>`:""}<span><small class="tag">${KIND[it.k]||"Note"}</small><b>${esc(it.t)}</b></span></span><small class="m">${left<=1?"Decide before advancing":left+" quarters left"}</small></div>
- <p>${esc(it.body)}</p>${m?`<small class="m">${esc(itemRole(it,m))} · ${relLbl(m)}${m.rv?" · your rival":""}</small>`:""}${it.why?`<p class="why"><b>Why it matters:</b> ${esc(it.why)}</p>`:""}
+ <p>${esc(it.body)}</p>${m?`<small class="m">${String(it.body||"").includes(itemRole(it,m))?"":esc(itemRole(it,m))+" · "}${relLbl(m)}${m.rv?" · your rival":""}</small>`:""}${it.why?`<p class="why"><b>Why it matters:</b> ${esc(it.why)}</p>`:""}
  ${stale?'<p class="m">This campaign request no longer applies. Dismiss it at no cost.</p>':clot?'<p class="m">This cloture compromise no longer applies. Dismiss it at no cost.</p>':closed?'<p class="m">This invitation is no longer available. Dismissing it has no cost.</p>':full?'<p class="m">Your schedule is full. You can still choose a free response.</p>':""}
  ${outside&&opts.length<it.opts.length?'<p class="m">Casework and legislative pledges require elected office.</p>':""}
  ${ad!=null?`<p class="m">Campaign funds ${hqMoney(G.cash)} · Ad cost ${hqMoney(ad)}${G.cash<ad?" · Insufficient funds":""}${it.sub==="atk"&&G.cap<1?" · No town hall slots":""}</p>`:""}
  <div>${opts.map((o,i)=>{
   const blocked=(full&&o.id==="yes")||(ad!=null&&((o.id==="ad"&&G.cash<ad)||(o.id==="town"&&G.cap<1)));
   return `<button class="${i?"s":""}" ${blocked?"disabled":""} onclick="inboxAct(${it.id},'${o.id}')">${esc(optL(it,o))}</button>`;
- }).join(" ")}</div></div>`}
+ }).join(" ")}${!closed&&it.bill&&(G.bills.some(x=>x.id==it.bill)||G.done.some(x=>x.id==it.bill))?` <button class="s" data-t="Open the bill in the chamber without deciding anything." onclick="inboxAct(${it.id},'bill')">Read the bill</button>`:""}</div></div>`}
 function briefSource(){if(G.off<0)return G.me.cit===2?"from your organizing notes":"from your own notes";if(G.off===2)return G.stf?"from your chief of staff":"from your own desk";if(G.off===1)return G.stf?"from your chief of staff":"from your own desk";return G.stf?"from your legislative director":"from your own desk"}
 function briefing(){const h=h0(),H=h.hist||[],pv=H.length>1?H[H.length-2]:null,du=pv?h.u-pv[0]:0,P=[],mine=G.bills.filter(b=>b.sp.id==0&&!b.req),fed=G.off===2;
  if(fed){const n=G.n||{};P.push(`Nationally, unemployment is ${f1(n.u)}%, inflation ${f1(n.inf)}% and growth ${f1(n.gg)}% a year. ${n.u>=6?"Jobs are the country’s first complaint.":n.inf>=4?"Prices are the country’s first complaint.":"The economy is steady enough that other questions dominate Washington."}`)}
@@ -304,6 +304,7 @@ function officeSituation(){
  const nxt=calendar().find(e=>e.k=="elect");
  if(G.off===1||G.off===2){const l=G.off===1?"S":"F",A=ags(l),vac=A.filter(a=>!headOf(a)).length,cs=G.ct.cs.filter(x=>x.st!="closed").length,ord=(G.ex?G.ex.ord:[]).filter(o=>o.l==l&&o.st=="active").length;
   return`${vac?`${vac} department${vac>1?"s":""} without a confirmed head.`:"Every department has a confirmed head."} ${cs?`${cs} case${cs>1?"s":""} before the courts.`:"No case is before the courts."} ${ord?`${ord} order${ord>1?"s":""} in force.`:"No orders in force."}`}
+ if(G.off>=0&&typeof lastMonths=="function"){const lm=lastMonths();if(lm)return lm}
  if(G.off>=0){const mine=G.bills.filter(b=>b.sp.id==0&&!b.req),ch=pch(),nxt2=calendar().find(e=>e.k=="elect"),ten=G.yrs>=1?`${Math.floor(G.yrs)} year${Math.floor(G.yrs)==1?"":"s"} in office`:"In your first year in office";
   return`${ten}${nxt2?`; the next general election is ${nxt2.lab}`:""}. ${mine.length?`${mine.length} of your bill${mine.length==1?" is":"s are"} moving through the ${CHN[ch]||"legislature"}.`: "No bill of yours is moving yet."}`}
  if(G.me&&G.me.cit)return`You hold no office. ${nxt?`The next election is ${nxt.lab}.`:"Build a base and watch for the next opening."}`;

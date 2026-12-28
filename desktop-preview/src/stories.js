@@ -325,10 +325,12 @@ STY.ald={gap:10,title:s=>`${sxWho(s,"a").nm} is under attack for backing you`,
   if(oid=="away"){d.st=2;remember(a,"slight",-4,"you kept your distance when they were attacked for backing you",0);return`You stayed out of it.`}
   return""},auto:s=>{return"The moment passed without you."}};
 // ============================================================ a constituent with a real problem at a real agency (the human scale of government)
-const CON_JOB=["retired machinist","home health aide","small-bakery owner","night-shift nurse","veteran","community college student","truck driver","widowed schoolteacher","dairy farmer","line cook"],
+const CON_JOB=["retired machinist","home health aide","small-bakery owner","night-shift nurse","veteran","community college student","truck driver","widowed schoolteacher","dairy farmer","line cook","warehouse supervisor","school bus driver","laid-off paper-mill worker","hospice volunteer","church secretary","long-haul dispatcher","dental hygienist","retired postal carrier","single father of three","apple grower","hotel housekeeper","army reservist","food-bank coordinator","roofer"],
  CON_ISS={wel:["a disability benefit appeal","benefits"],hlt:["a health coverage renewal","coverage"],hou:["a rent-assistance application","housing aid"],edu:["a student-aid hearing","student aid"],inf:["a driveway and road-access permit","permits"]};
 const jr0=()=>G.sx.jr.find(j=>j.beat=="labor")||G.sx.jr[0];
-STY.con={gap:3,title:s=>{const a=s.cast.a,d=a&&AGD.find(x=>x[0]==a.id);return`${sxWho(s,"c").nm} is stuck in the ${d?d[1]:"state"} department`},
+STY.con={gap:3,title:s=>{const a=s.cast.a,d=a&&AGD.find(x=>x[0]==a.id),nm=sxWho(s,"c").nm,ag=s.d&&agOf(s.d.l,s.d.aid),iss=ag&&CON_ISS[ag.iss]?CON_ISS[ag.iss]:null,dn=d?d[1]:"state",v=(s.id||0)%4;
+  // The same kind of case reads differently from one to the next; the wording follows the case id, so a reloaded game reads the same.
+  return v==0||!iss?`${nm} is stuck in the ${dn} department`:v==1?`${nm} has been waiting on ${iss[0]}`:v==2?`${nm} asks your office to chase ${iss[1]}`:`${nm}: ${iss[0]} has gone nowhere`},
  scan(){if(!G.ex||G.off<0)return[];const l=sxLv()=="F"?"F":"S",o=[];for(const a of G.ex.ag[l]){if(!CON_ISS[a.iss]||a.id=="com"||a.id=="jus")continue;const bad=(70-a.perf)/40+a.bk/60;o.push({key:"con"+l+a.id,sc:G.home,w:.7+Math.max(0,bad)*1.5,cool:5,go:()=>STY.con.mk(l,a)})}return o},
  mk(l,a){const X=G.sx,S=G.S[G.home];X.cs=X.cs||[];const old=X.cs.map(id=>who(id)).filter(m=>m&&m.cn&&Math.abs(relOf(m))>=2&&!m.cb);
   let c=old.length&&rnd()<.4?pick(old):null;const again=!!c;if(!c){c=Object.assign(sxPerson(S.lean,rnd()<.5+S.lean/100?"D":"R"),{job:pick(CON_JOB),now:"constituent",cn:1});G.pool[c.id]=c;X.cs.push(c.id)}
