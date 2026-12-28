@@ -31,9 +31,9 @@ function mcTick(){if(typeof mfTick=="function")mfTick();if(typeof mhTick=="funct
   const line=m=>{const k=typeof chType=="function"?chType(m):"keeper",a=MCASK[k]||MCASK.keeper;return`${nm2(m)} (${m.p}) would carry it and wants ${a.ask}.`};
   post("chair",{key:"mc"+b.id,sub:"mccarry",tag:"Your bill",mid:c[0].id,bill:b.id,ch:b.ch,pri:13,dl:3,cands:c.map(m=>m.id),
    t:`“${b.t}” needs a member of the chair’s party to carry it`,
-   body:`Chair ${chair.nm} (${chair.p}) will not hear a bill from the other party, and the committee is ${chair.p}-led. A member of the chair’s party who carries it as lead co-sponsor changes how the chair and the members of that party see it; you stay the author. ${c.map(line).join(" ")}`,
+   body:`Chair ${chair.nm} (${chair.p}) will not hear a bill from the other party, and the committee is ${chair.p}-led. A member of the chair’s party who carries it as lead co-sponsor changes how the chair and the members of that party see it; you stay the author. ${c.length>1?"Each of these members would carry it, for a price.":c.map(line).join(" ")}`,
    why:"Asking costs one schedule slot. The carrier gets the credit they asked for, may be criticized by their own caucus, and expects what they asked for.",
-   opts:[...c.map((m,i)=>({id:"mc"+i,l:`Ask ${nm2(m)} to carry it (1 slot)`})),{id:"mcno",l:"Not now"}]})
+   opts:[...c.map((m,i)=>({id:"mc"+i,l:`Ask ${nm2(m)} to carry it (1 slot)`,pick:{mid:m.id,role:`${m.job||"Member"}${typeof chType=="function"?", a "+chType(m):""}`,want:(MCASK[typeof chType=="function"?chType(m):"keeper"]||MCASK.keeper).ask}})),{id:"mcno",l:"Not now"}]})
   return}}catch(e){}}
 function mcAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(oid=="mcno")return"You left the bill where it is.";
  if(!b||b.st!="committee"||b.mc!=null)return"The bill has moved on.";const i=+oid.slice(2),id=(it.cands||[])[i],m=id!=null?who(id):null;if(!m||m.P||(m.out&&m.out.how))return"That member is no longer in the chamber.";

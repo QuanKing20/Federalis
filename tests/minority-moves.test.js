@@ -98,3 +98,16 @@ test("when a carrier offer opens for a stalled bill, the chair's 'will not sched
   assert.ok(r, "a carrier offer opened within four quarters");
   assert.equal(r.ch, 0, "the chair-stall card for the same bill is closed: " + JSON.stringify(r));
 });
+
+test("the carrier card draws each possible carrier as a person: face, role, what they want and their own button", () => {
+  const g = load();
+  g.run('newGame({st:"OH",pt:"D",sd:3,nm:"Dana Reyes",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;render=function(){}');
+  g.run('TTL="";TXT="Raise the minimum wage to $15 an hour.";DR=null;an();intro();tick()');
+  const r = JSON.parse(g.run('(()=>{const it=G.inbox.find(i=>i.st=="open"&&i.sub=="mccarry");if(!it)return JSON.stringify(null);return JSON.stringify({h:itemH(it),n:it.opts.filter(o=>o.pick).length})})()'));
+  assert.ok(r, "a carrier card opened");
+  const cards = (r.h.match(/class="pp-c"/g) || []).length;
+  assert.ok(cards >= 2 && cards === r.n, "one person card per carrier: " + cards + " of " + r.n);
+  assert.match(r.h, /<span>Wants<\/span>/);
+  assert.match(r.h, /inboxAct\(\d+,'mc0'\)/);
+  assert.match(r.h, />Not now</, "the non-person choice stays a plain button");
+});
