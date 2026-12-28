@@ -239,3 +239,17 @@ html[data-graphics-sprint="1"] .shell main.view[data-screen="News"] .ca-press[da
 @media(max-height:650px){
   html[data-graphics-sprint="1"] .shell main.view[data-screen="News"]:has(.mp[data-paper="watch"],.ca-press[data-ca-poll="1"])>header.scene.editorial-hero{display:none!important}
 }
+
+/* Keep a full row of agenda actions above the quarter bar on short desktops. */
+@media (max-height: 760px) and (min-width: 1200px) {
+  html[data-graphics-sprint="1"] body main.view[data-screen="Office"] .dkv {
+    & .dk-triage .dk-clear { padding-block: 9px !important; }
+    & .dk-triage .dk-clear > h3 { display: inline-block; margin: 2px 14px 6px 0; }
+    & .dk-triage .dk-clear > p { display: inline-block; margin: 2px 0 6px; }
+    & .dk-triage .dk-clear > .dk-powers {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)) !important;
+    }
+    & .dk-id { padding-block: 8px !important; }
+    & .dk-meters:not(.dk-inline) > div { padding-block: 5px; }
+  }
+}

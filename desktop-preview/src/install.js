@@ -106,13 +106,34 @@ ${Preview.fields.map((f, i) => `<label>${labels[i]}<select name="${f}">${f === "
           note.textContent = result.reason === "full" ? "No empty manual save slot. Nothing was overwritten. Open the earlier preview to export that career to a file, then use Import save file in the career archive." : result.reason === "invalid" ? "That earlier save is damaged or unsupported. Nothing was changed." : "The earlier save could not be copied. Existing saves are untouched.";
           return;
         }
-        note.textContent = (result.already ? "Already copied into Slot " : "Copied into Slot ") + result.slot + ". Your current career and all existing saves are unchanged. Open the archive to load it.";
-        b.disabled = true;
-        if (!prevList.querySelector(".prev-open-archive")) {
-          const open = document.createElement("button"); open.type = "button"; open.className = "prev-open-archive"; open.textContent = "Open career archive";
-          open.onclick = () => { dialog.close(); mnGo("load"); };
-          prevList.append(open);
-        }
+        // Comparison copies live outside the regular archive. Import the selected
+        // copy through the same confirmation as a file, without touching the active slot.
+        const key = "rps" + result.slot;
+        let copy;
+        try { copy = comparisonStorage.getItem(key); } catch {}
+        if (!copy) { note.textContent = "The preview copy is unavailable. Choose the save again."; return; }
+        note.textContent = "Preview copy in Slot " + result.slot + ". Your current career and regular saves are unchanged.";
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "prev-open-archive";
+        open.textContent = "Load preview copy from Slot " + result.slot;
+        open.onclick = () => {
+          if (SB.enabled && (!SB.ready || SB.busy || SB.pending)) {
+            note.textContent = "Wait for saving to finish before loading this copy.";
+            return;
+          }
+          let text;
+          try { if (comparisonStorage.getItem(key) === copy) text = unpackText(copy); } catch {}
+          if (!text) { note.textContent = "The preview copy changed or is unavailable. Choose the save again."; return; }
+          dialog.close();
+          ++importGeneration;
+          MNU = 0; MN.on = 1; MN.importError = ""; MN.txt = text;
+          MN.fname = "preview copy from Slot " + result.slot;
+          if (G) { MN.v = "ask"; MN.ask = "imp"; render(); }
+          else impDo();
+        };
+        prevList.querySelector(".prev-open-archive")?.remove();
+        prevList.append(open);
       };
       prevList.append(b);
     }

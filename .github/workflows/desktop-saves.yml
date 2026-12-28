@@ -6,6 +6,10 @@ on:
       - '.github/workflows/desktop-saves.yml'
       - 'candidate-qa/ch151-*.cjs'
       - 'candidate-qa/overnight-*.cjs'
+      - 'candidate-qa/ch85-import-test.cjs'
+      - 'candidate-qa/ch88-confirm-test.cjs'
+      - 'desktop-preview/src/install.js'
+      - 'desktop-preview/src/preview.js'
       - 'desktop-preview/src/save-*.js'
       - 'desktop-preview/src/menu.js'
       - 'desktop-preview/src/pack.js'
@@ -51,3 +55,10 @@ jobs:
           for check in legacy-conflict import-status continue-order worker-recovery unsaved-quarter; do
             node "candidate-qa/overnight-$check.cjs"
           done
+      - name: Check historical preview imports and confirmations in isolated browser profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          node candidate-qa/ch85-import-test.cjs desktop-preview/index.html previous-local
+          node candidate-qa/ch85-import-test.cjs desktop-preview/index.html previous-idb safe idb
+          node candidate-qa/ch88-confirm-test.cjs desktop-preview/index.html save-confirm

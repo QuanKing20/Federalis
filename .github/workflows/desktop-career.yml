@@ -18,8 +18,20 @@ on:
       - 'desktop-preview/src/campaign.js'
       - 'desktop-preview/src/contest.js'
       - 'desktop-preview/src/career.js'
+      - 'candidate-qa/ch149-interface-refinement.cjs'
+      - 'candidate-qa/verify-ch149.cjs'
+      - 'candidate-qa/ch152-*.cjs'
+      - 'candidate-qa/desktop-*.cjs'
+      - 'candidate-qa/ch106-*.cjs'
+      - 'candidate-qa/ch98-*'
+      - 'candidate-qa/campaign-payroll-browser.cjs'
+      - 'candidate-qa/hourly-campaign-staff.cjs'
+      - 'candidate-qa/hourly-office-deadlines.cjs'
+      - 'candidate-qa/advance-summary.cjs'
+      - 'candidate-qa/ch154b-852-browser-audit.cjs'
+      - 'desktop-preview/src/ch152-desktop-density.css'
+      - 'desktop-preview/src/hq.js'
       - 'candidate-qa/ch161-*.cjs'
-      - 'candidate-qa/desktop-energy-display.cjs'
       - 'desktop-preview/src/ch107-energy.css'
       - 'desktop-preview/src/energy*.js'
       - 'desktop-preview/src/ch144*.css'
@@ -56,6 +68,15 @@ jobs:
         run: |
           set -euo pipefail
           checks=(
+            hourly-campaign-staff hourly-office-deadlines advance-summary
+            campaign-payroll-browser ch154b-852-browser-audit
+            ch152-refile-levels ch152-law-receipt-ui ch152-absolute-repeal
+            ch152-policy-clamps ch152-advance-preflight ch152-wage-schedule
+            ch152-prison-capacity ch152-defense-fiscal-floor
+            ch152-state-rate-overlap ch152-contractor-wage
+            ch152-desktop-density ch152-lawbook-performance
+            desktop-incumbency desktop-judicial-arguments desktop-judicial-arguments-browser
+            desktop-law-register desktop-federal-ledger desktop-field-drive
             ch161-keyboard ch161-energy-probe desktop-energy-display
             ch132-poll-save ch133-pollwatch-scope ch136-poll-district
             ch147-independent-save-purity hourly-independent-contest-init
@@ -71,3 +92,7 @@ jobs:
             node "candidate-qa/$check.cjs" desktop-preview
             echo "::endgroup::"
           done
+          node candidate-qa/ch106-unit.cjs desktop-preview/src/polling.js allocations.json
+          node candidate-qa/ch106-edge.cjs desktop-preview/index.html ballot.json
+          node candidate-qa/ch98-info-audit.cjs desktop-preview/index.html candidate-qa/ch98-panel.json routes.json
+          node candidate-qa/ch98-history-test.cjs desktop-preview/index.html desktop-preview/index.html candidate-qa/ch98-panel.json history.json
