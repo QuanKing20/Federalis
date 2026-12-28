@@ -107,3 +107,8 @@ test("the thirteen come off the reserve, so ordinary colleagues in a new career 
   const old = wiz(); old("var set=[...PF_OUT];PF_OUT.clear();ngPid('pilot3009');NG.nm='Dana Reyes';NG.pa='D';wzBegin()"); assert.equal(now, old(n), "the same number as with every painting in use");
   run("delete G.cast.out"); assert.equal(run("castReserve()"), 215, "a career from before keeps its limit");
 });
+
+test("the election-night panel grows with its contents, and its top can always be reached", () => {
+  const css = fs.readFileSync(path.join(ROOT, "src/ui4.css"), "utf8");
+  assert.match(css, /html body \.night\.nv-a>\.nbox\{max-height:none\}/); assert.match(css, /html body \.night\.nv-a\{align-content:safe center\}/);
+});
