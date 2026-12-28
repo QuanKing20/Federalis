@@ -30,8 +30,8 @@ function stages(b){const bi2=chs(FEDQ(b.org)).length>1,S=["Hearing","Markup","Fl
 function buzzMix(){const all=(G.buzz||[]).slice(0,30),n={},shown=[];let more=0;for(const b of all){n[b.k]=(n[b.k]||0)+1;if(n[b.k]>(b.k=="deal"?2:3)){if(b.k=="deal")more++;continue}if(shown.length<6)shown.push(b)}return{shown,more}}
 function statusOf(b){const C=b.cm&&G.cm[b.ch]?cmte(b.ch,b.cm):null,chair=C?who(C.chair):null;
  if(b.st=="dead")return b.why||"Failed.";if(b.st=="law")return"Became law.";if(b.st=="exec")return"Awaiting the signature.";if(b.st=="conference")return"A conference committee will reconcile the two versions.";
- if(b.st=="calendar")return b.fv&&b.fv>G.n.q?`A floor vote is set for next quarter.`:b.idle?"No momentum: the leader sees no urgency. Press the bill.":b.cal>0?leaderWhy(b):"Awaiting scheduling by the leader.";
- if(b.hd&&!b.hn)return`Hearing set for ${qlab(b.hd)}; choose your witnesses now.`;if(!b.hn)return b.ix?`No momentum: Chair ${chair.nm} has not scheduled a hearing because you have not pressed it.`:b.hs?`Chair ${chair.nm} (${chair.p}) has declined to schedule a hearing.`:"Awaiting the chair.";return"Markup is next; committee members are weighing objections."}
+ if(b.st=="calendar")return b.fv&&b.fv>G.n.q?`A floor vote is set for next quarter.`:b.idle?"No momentum: the leader sees no urgency. Press the bill: meet a member about it, or ask colleagues to co-sponsor.":b.cal>0?leaderWhy(b):"Awaiting scheduling by the leader.";
+ if(b.hd&&!b.hn)return`Hearing set for ${qlab(b.hd)}; choose your witnesses now.`;if(!b.hn)return b.ix?`No momentum: Chair ${chair.nm} has not scheduled a hearing because you have not pressed it. Meet the chair or a committee member, or ask colleagues to co-sponsor.`:b.hs?`Chair ${chair.nm} (${chair.p}) has declined to schedule a hearing.`:"Awaiting the chair.";return"Markup is next; committee members are weighing objections."}
 // "Where it stands and what to do next" for the player's own bills and executive requests: the blocker, the count, the objections members actually cite, and the
 // most useful move available now. Pure: reads state, creates nothing, uses no random numbers.
 function objTally(M,b,P,raw){const bb=bv(b,P),c={};for(const m of M){if(m.P)continue;const parts=[];const v=V(m,bb,parts);if(v>=0)continue;const neg=parts.filter(p=>p[1]<-.1&&p[0]!="ideo"&&p[0]!="noise").sort((a,z)=>a[1]-z[1])[0];if(neg&&neg[2]){const t=raw?String(neg[2]):String(neg[2]).replace(/^their /,"");c[t]=(c[t]||0)+1}}
@@ -52,7 +52,7 @@ function pathOf(b){const ch=b.ch,C=b.cm&&G.cm[ch]?cmte(ch,b.cm):null,P=b.ver[ch]
  else if(b.st=="calendar"){const ld=G.ld[ch],M=members(ch),w=whipN(b,ch);L.push(`Floor count: ${w.y} lean Yea of ${w.tot} (${w.need} needed; ${w.u} within a hair of the line).`);
   if(b.fv&&b.fv>G.n.q)nx.push("A floor vote is set for next quarter. Check your promises and whip the swing members now.");
   else{if(!b.sched)L.push(`Not yet scheduled: ${leaderWhy(b).replace(/^[A-Z]/,c=>c)}`);
-   if(w.y<w.need){const ob=objTally(M,b,P);if(ob.length)L.push(`Most cited objections: ${ob.map(x=>`“${x[0]}” (${x[1]})`).join("; ")}.`);nx.push(`You are short by ${more(w.need-w.y)}. Work the swing members or offer an amendment; leaders do not schedule a bill that will fail.`)}
+   if(w.y<w.need){const ob=objTally(M,b,P);if(ob.length)L.push(`Most cited objections: ${ob.map(x=>`“${x[0]}” (${x[1]})`).join("; ")}.`);nx.push(`You are short by ${more(w.need-w.y)}. Work the swing members, ask colleagues to co-sponsor, or offer an amendment; leaders do not schedule a bill that will fail.`)}
    else nx.push(me&&ld&&ld.lead!=0?"You have the votes. Press the leader to schedule it, or file a discharge petition if the leadership stalls.":"You have the votes. The leader should schedule it soon.")}}
  else if(b.st=="exec")nx.push(`It has passed both chambers and awaits the ${b.lvl=="F"?"President":"Governor"}’s signature.`);
  else if(b.st=="conference")nx.push("The chambers passed different versions. A conference committee will reconcile them; there is little left for you to do but keep your promises.");
@@ -140,13 +140,25 @@ function legislativeDeskH(ch,mine){
  return `<section class="c career-brief"><div class="career-brief-head"><div><small class="command-kicker">Legislative agenda · ${esc(qlab(G.n.q))}</small><h3>Make your record in the chamber</h3><p>Work the legislation you have introduced, or draft a new proposal. A vote or signature is never guaranteed.</p></div><div class="career-brief-stat"><b>${list.length}</b><small>active bills here</small><b>${G.cap}</b><small>schedule slots</small></div></div><div class="career-tasks">${rows}<div class="career-task"><div><b>Draft legislation</b><small>Write a proposal and review its fiscal and policy effects before filing.</small></div><button onclick="tab='Draft';render()">Draft a bill</button></div></div></section>`;
 }
 // Recorded votes are historical, not predictions or a second simulation.
+// The VP is not a senator; keep member totals intact. Only display a
+// documented outcome from the same dated Senate conference adoption log.
+function rollcallTieH(b){
+ const rc=b.rcl,q=(b.rc||[]).at(-1)?.q;
+ if(rc?.ch!=="USS"||rc.kind!=="conference report"||!q||!Array.isArray(rc.y)||!Array.isArray(rc.n)||!rc.y.length||rc.y.length!==rc.n.length)return "";
+ return (b.hist||[]).some(e=>e.ch==="USS"&&e.q===q&&e.ev==="conference vote"&&typeof e.t==="string"&&e.t.includes("The Vice President voted Yea to break the tie."))?'<p class="rollcall-tiebreak"><strong>Conference report adopted</strong><span>The Vice President voted Yea to break the tie. The vote is separate from the member totals above.</span></p>':"";
+}
 function rollcallDeskH(ch){
- const list=[...G.bills,...G.done].filter(b=>b.rcl?.ch===ch&&Array.isArray(b.rcl.y)&&Array.isArray(b.rcl.n));
- const time=b=>{const q=String((b.rc||[]).at(-1)?.q||""),m=q.match(/Q([1-4])\s+(\d{4})/);return m?+m[2]*4+ +m[1]:0};
- const b=list.sort((a,b)=>time(b)-time(a)||b.id-a.id)[0];
+ // Select the same newest recorded quarter and highest bill ID in one pass.
+ // Do not sort the entire resolved archive or parse the same date repeatedly.
+ let b=null,bestTime=-1;
+ for(const bills of [G.bills,G.done])for(const candidate of bills){
+  const rc=candidate.rcl;if(rc?.ch!==ch||!Array.isArray(rc.y)||!Array.isArray(rc.n))continue;
+  const q=String((candidate.rc||[]).at(-1)?.q||""),m=q.match(/Q([1-4])\s+(\d{4})/),time=m?+m[2]*4+ +m[1]:0;
+  if(!b||time>bestTime||(time===bestTime&&candidate.id>b.id)){b=candidate;bestTime=time}
+ }
  if(!b)return '<section class="c rollcall-desk" aria-label="Recorded roll call"><small class="command-kicker">Chamber record</small><h3>Recorded roll call</h3><p class="m">No completed roll call is available for this chamber yet. The seating chart above shows the current alignment, not a recorded vote.</p></section>';
  const rc=b.rcl,groups=[["y","Yea",rc.y],["n","Nay",rc.n],["p","Present",rc.p||[]],["nv","Not voting",rc.nv||[]]],total=groups.reduce((n,x)=>n+x[2].length,0),q=(b.rc||[]).at(-1)?.q||"";
- return '<section class="c rollcall-desk" aria-label="Recorded roll call"><div class="rollcall-mast"><div><small class="command-kicker">Chamber record · '+esc(CHN[ch])+'</small><h3>'+esc(b.t)+'</h3><small class="m">'+esc(rc.kind)+' · '+esc(q)+'</small></div><span class="rollcall-stamp">Recorded vote</span></div><div class="rollcall-totals">'+groups.map(([k,label,ids])=>'<div class="rollcall-total vote-'+k+'" data-vote="'+k+'" data-count="'+ids.length+'"><small>'+label+'</small><strong>'+ids.length+'</strong></div>').join("")+'</div><div class="rollcall-bar" aria-hidden="true">'+groups.map(([k,label,ids])=>'<i class="vote-'+k+'" style="flex:'+ids.length+'"></i>').join("")+'</div><p class="m">'+total+' recorded members · Grouped by recorded choice, not current party or predicted support.</p><details class="rollcall-breakdown"><summary>View individual recorded votes</summary>'+groups.map(([k,label,ids])=>'<div class="rollcall-group"><b>'+label+' · '+ids.length+'</b><div class="rollcall-members">'+ids.map((id,i)=>{const m=who(id);return '<span class="rollcall-member vote-'+k+'" data-member="'+id+'" title="'+esc((m?.nm||"Member "+id)+" · "+label)+'" style="--reveal:'+Math.min(i,30)*12+'ms">'+esc(m?.nm||"Member "+id)+'</span>'}).join("")+'</div></div>').join("")+'</details></section>';
+ return '<section class="c rollcall-desk" aria-label="Recorded roll call"><div class="rollcall-mast"><div><small class="command-kicker">Chamber record · '+esc(CHN[ch])+'</small><h3>'+esc(b.t)+'</h3><small class="m">'+esc(rc.kind)+' · '+esc(q)+'</small></div><span class="rollcall-stamp">Recorded vote</span></div><div class="rollcall-totals">'+groups.map(([k,label,ids])=>'<div class="rollcall-total vote-'+k+'" data-vote="'+k+'" data-count="'+ids.length+'"><small>'+label+'</small><strong>'+ids.length+'</strong></div>').join("")+'</div><div class="rollcall-bar" aria-hidden="true">'+groups.map(([k,label,ids])=>'<i class="vote-'+k+'" style="flex:'+ids.length+'"></i>').join("")+'</div>'+rollcallTieH(b)+'<p class="m">'+total+' recorded members · Grouped by recorded choice, not current party or predicted support.</p><details class="rollcall-breakdown"><summary>View individual recorded votes</summary>'+groups.map(([k,label,ids])=>'<div class="rollcall-group"><b>'+label+' · '+ids.length+'</b><div class="rollcall-members">'+ids.map((id,i)=>{const m=who(id);return '<span class="rollcall-member vote-'+k+'" data-member="'+id+'" title="'+esc((m?.nm||"Member "+id)+" · "+label)+'" style="--reveal:'+Math.min(i,30)*12+'ms">'+esc(m?.nm||"Member "+id)+'</span>'}).join("")+'</div></div>').join("")+'</details></section>';
 }
 // Follow the player’s chamber on an office transition; preserve manual selection otherwise.
 let CHVO=null;
@@ -253,7 +265,7 @@ function distH(){const me=G.me,d=me.dst;if(!d||G.off<0||!me.P)return"";const k=D
 const fdOK=()=>{const pl=Math.min(3,(G.plat||[]).length),ans=(G.inbox||[]).some(i=>i.st!="open"),bill=[...G.bills,...G.done].some(b=>b.sp&&b.sp.id==0&&!b.req);return[pl>=3,ans,bill]};
 function fdSteps(){const ok=fdOK(),ni=typeof openI==="function"?openI().length:0,go=(t,l)=>` <button class="s" style="margin-left:8px;padding:2px 10px" onclick="G.intro=0;tab='${t}';PRO=null;render()">${l}</button>`,
  inbox=ok[1]?["Answer your <b>inbox</b>: constituents, groups and colleagues are asking for things, and answering well builds standing.",true]:ni?[`Answer your <b>inbox</b>: ${ni} matter${ni==1?" is":"s are"} waiting for you. Constituents, groups and colleagues ask for things, and answering well builds standing.${go("Office","Open your desk")}`,false]:["Your <b>inbox</b> is empty for now. Constituents, groups and colleagues will write as quarters pass; the number beside Office in the left rail shows what is waiting.","w"],
- np=(G.plat||[]).length,T=[[np&&np<3?`Your <b>platform</b> has ${np} of 3 issues. You may add ${3-np} more below, or continue as it is. Voters will hold you to what you file.`:"Choose your <b>platform</b> below (up to three issues). Voters will hold you to them.",np&&np<3?"w":ok[0]],inbox,(G.off===1||G.off===2)?[`Open the <b>Executive</b> tab to meet your cabinet and see which department needs you first.${go("Executive","Open the Executive tab")}`,null]:[`Open the <b>Drafting</b> desk, write your first bill (the desk offers three starter bills checked against your chamber), then work it through committee in the Chamber.${ok[2]?"":go("Draft","Open the Drafting desk")}`,ok[2]],[`Click any <b>${G.off===1||G.off===2?"department head":"seat"}</b> or portrait to read a politician’s dossier before you ask them for anything.${G.off===1||G.off===2?"":go("Legislature","Open the Chamber")}`,null]];
+ np=(G.plat||[]).length,T=[[np&&np<3?`Your <b>platform</b> has ${np} of 3 issues. You may add ${3-np} more below, or continue as it is. Voters will hold you to what you file.`:"Choose your <b>platform</b> below (up to three issues). Voters will hold you to them.",np&&np<3?"w":ok[0]],inbox,(G.off===1||G.off===2)?[`Open the <b>Executive</b> tab to meet your cabinet and see which department needs you first.${go("Executive","Open the Executive tab")}`,null]:[`Open the <b>Drafting</b> desk, write your first bill (the desk offers three starter bills checked against your chamber), then work it through committee in the Chamber: meet the chair and ask colleagues to co-sponsor, because a bill nobody presses stalls.${ok[2]?"":go("Draft","Open the Drafting desk")}`,ok[2]],[`Click any <b>${G.off===1||G.off===2?"department head":"seat"}</b> or portrait to read a politician’s dossier before you ask them for anything.${G.off===1||G.off===2?"":go("Legislature","Open the Chamber")}`,null]];
  return T.map((t,i)=>`<div class="step ${t[1]===true?"done":""}"><i>${t[1]===true?"✓":t[1]===null?"i":t[1]==="w"?"…":i+1}</i><span>${t[0]}${t[1]===true?' <small class="m">Done.</small>':""}</span></div>`).join("")}
 function fdDone(){const n=(G.plat||[]).length;return n>=3?`<div class="fdd"><span>${ic("flag",14)} Platform filed: ${G.plat.map(k=>CATS[k]).join(", ")}.</span><button class="big" onclick="G.intro=0;msg='Platform filed. Your first term begins.';render()">Continue to your desk</button></div>`:n?`<div class="fdd"><span>You may add ${3-n} more issue${3-n==1?"":"s"}, or continue now.</span><button class="s" onclick="G.intro=0;render()">Continue with ${n}</button></div>`:""}
 // The governor and the President open on their own briefing: they run a government and answer to a legislature, they do not sit in a district.
@@ -588,15 +600,31 @@ function personCardH(m,title,former=false,priority=false){const tr=personTrust(m
 // each end of it, the alliances on the books, the rivalries, and the dated memories that
 // produced them. Nothing is inflated to make the chart look fuller than the state is.
 function peopleCoalitionH(M){
- const dealt=M.filter(m=>(m.mem||[]).length).sort((a,b)=>(b.rel||0)-(a.rel||0)),best=dealt[0],worst=dealt[dealt.length-1],
-  rivals=M.filter(m=>m.rv),allies=M.filter(m=>m.al!=null),mem=[];
- for(const m of M)for(const e of m.mem||[])if(e.t)mem.push({m,e});
- const last=mem.sort((a,b)=>b.e.q-a.e.q).slice(0,4);
+ // Keep only the four dated records we render. Stable ties retain roster
+ // order; the old full sorts allocated a wrapper for every remembered event.
+ let best=null,worst=null,rivals=0,allies=0;
+ const last=[];
+ for(const m of M){
+  if(m.rv)rivals++;if(m.al!=null)allies++;
+  let dealt=false;
+  for(const e of m.mem||[]){
+   if(!e?.t)continue;
+   dealt=true;
+   const q=e.q;
+   if(q!==(q|0)||(last.length===4&&q<=last[3].e.q))continue;
+   let i=0;while(i<last.length&&last[i].e.q>=q)i++;
+   if(i<4){if(last.length===4)last.pop();last.splice(i,0,{m,e})}
+  }
+  if(dealt){
+   if(!best||(m.rel||0)>(best.rel||0))best=m;
+   if(!worst||(m.rel||0)<=(worst.rel||0))worst=m;
+  }
+ }
  return `<div class="people-coalition" aria-label="Coalition and opposition">
-  ${dealt.length?`<div><small class="command-kicker">${best.rel>=15?"Most trusted":"Closest so far"}</small><b>${esc(best.nm)}</b><small class="m">${esc(relLbl(best))} · ${best.rel>0?"+":""}${Number(best.rel)||0}</small></div>
+  ${best?`<div><small class="command-kicker">${best.rel>=15?"Most trusted":"Closest so far"}</small><b>${esc(best.nm)}</b><small class="m">${esc(relLbl(best))} · ${best.rel>0?"+":""}${Number(best.rel)||0}</small></div>
   <div><small class="command-kicker">Coolest toward you</small><b>${esc(worst.nm)}</b><small class="m">${esc(relLbl(worst))} · ${Number(worst.rel)||0}</small></div>`:`<div class="people-coalition-empty"><small class="command-kicker">No record yet</small><p class="m">Nobody in this chamber has dealt with you. Trust stays neutral until a bill, a promise or a favor is actually on the record.</p></div>`}
-  <div><small class="command-kicker">Alliances</small><b>${allies.length?allies.length:"None"}</b><small class="m">${allies.length?`declared ally${allies.length==1?"":"ies"}`:"no alliance declared"}</small></div>
-  <div><small class="command-kicker">Rivalries</small><b>${rivals.length?rivals.length:"None"}</b><small class="m">${rivals.length?`rival${rivals.length==1?"":"s"} working against your bills`:"no open rivalry"}</small></div>
+  <div><small class="command-kicker">Alliances</small><b>${allies||"None"}</b><small class="m">${allies?`declared ${allies===1?"ally":"allies"}`:"no alliance declared"}</small></div>
+  <div><small class="command-kicker">Rivalries</small><b>${rivals||"None"}</b><small class="m">${rivals?`rival${rivals===1?"":"s"} working against your bills`:"no open rivalry"}</small></div>
  </div>
  ${last.length?`<div class="people-ledger"><small class="command-kicker">What this chamber remembers</small>${last.map(x=>`<div class="n"><small class="m">${esc(qlab(x.e.q))}</small> <b>${esc(x.m.nm)}</b> ${esc(x.e.t)}${x.e.w<0?` <small class="dn">${f1(x.e.w)}</small>`:""}</div>`).join("")}</div>`:""}`}
 // The bar used to be a single grey block on a screen that had 98 neutral colleagues and nobody else: it read as progress
@@ -605,19 +633,22 @@ function peopleCoalitionH(M){
 function peopleSummaryH(M,ch){const counts={friendly:0,neutral:0,wary:0};M.forEach(m=>counts[personTrust(m)]++);const n=M.length||1,
  share=k=>Math.round(counts[k]/n*100),top=["friendly","neutral","wary"].sort((a,b)=>counts[b]-counts[a])[0],
  label=`Friendly ${counts.friendly}, neutral ${counts.neutral}, wary ${counts.wary} of ${M.length} colleague${M.length===1?"":"s"}`;
- return `<div class="people-summary c" aria-label="Chamber relationships"><div><small class="command-kicker">Relationships · ${esc(CHN[ch])}</small><h3>${M.length} colleagues</h3><div class="relationship-distribution" role="img" aria-label="${esc(label)}">${["friendly","neutral","wary"].map(k=>`<span class="${k}" style="width:${counts[k]/n*100}%"></span>`).join("")}${M.length?`<b class="relationship-bar-read" aria-hidden="true">${share(top)}% ${top}</b>`:""}</div><div class="relationship-labels">${["friendly","neutral","wary"].map(k=>`<span><i class="${k}"></i>${k[0].toUpperCase()+k.slice(1)} ${counts[k]} <small>${share(k)}%</small></span>`).join("")}</div><p class="relationship-bar-note">${M.length?(counts[top]===M.length?`Nobody in this chamber is a friend or a rival yet. The bar fills only as you deal with people.`:`The bar shows the share of each kind of relationship, not progress toward a goal.`):"No colleagues yet."}</p></div><div class="people-summary-note">Relationships reflect actual trust. Friendly ≥15 · wary ≤−15. Open a dossier to learn what each politician remembers.</div></div>`}
+ return `<div class="people-summary c" aria-label="Chamber relationships"><div><small class="command-kicker">Relationships · ${esc(CHN[ch])}</small><h3>${M.length} colleagues</h3><div class="relationship-distribution" role="img" aria-label="${esc(label)}">${["friendly","neutral","wary"].map(k=>`<span class="${k}" style="width:${counts[k]/n*100}%"></span>`).join("")}${M.length?`<b class="relationship-bar-read" aria-hidden="true">${share(top)}% ${top}</b>`:""}</div><div class="relationship-labels">${["friendly","neutral","wary"].map(k=>`<span><i class="${k}"></i>${k[0].toUpperCase()+k.slice(1)} ${counts[k]} <small>${share(k)}%</small></span>`).join("")}</div><p class="relationship-bar-note">${M.length?(counts[top]===M.length?`All colleagues in this chamber are ${top}. The bar shows the share of each relationship type, not progress toward a goal.`:`The bar shows the share of each kind of relationship, not progress toward a goal.`):"No colleagues yet."}</p></div><div class="people-summary-note">Relationships reflect actual trust. Friendly ≥15 · wary ≤−15. Open a dossier to learn what each politician remembers.</div></div>`}
 function peopleChamber(){const all=CHALL.filter(c=>members(c).length),ch=PCH&&all.includes(PCH)?PCH:(homeCh()&&all.includes(homeCh())?homeCh():all[0]);PCH=ch;
  return {all,ch,chamber:members(ch).filter(m=>!m.P)}}
 function peopleResults(){const {all,ch,chamber}=peopleChamber(),q=PQ.trim().toLowerCase(),cats=G.cm[ch],ld=G.ld[ch];
  const role=m=>m.id==ld.lead?LEADN[ch]:m.id==ld.min?"Minority leader":(cats.find(c=>c.chair==m.id)?"Chair, "+esc(cats.find(c=>c.chair==m.id).nm):"");
  const matches=chamber.filter(m=>(PPF==="all"||(m.aff==="I"?"I":m.p)===PPF)&&(PRF==="all"||personTrust(m)===PRF)&&(!q||m.nm.toLowerCase().includes(q)||(m.job||"").toLowerCase().includes(q)||FNAME(m.fac).toLowerCase().includes(q)));
  const compare=(a,b)=>PSORT==="trust"?b.rel-a.rel:PSORT==="seniority"?b.yrs-a.yrs:PSORT==="name"?a.nm.localeCompare(b.nm):(b.id==ld.lead)-(a.id==ld.lead)||(!!role(b)-!!role(a))||Math.abs(b.rel)-Math.abs(a.rel)||b.yrs-a.yrs;
- const M=matches.slice().sort(compare).slice(0,q?60:36);return {all,ch,chamber,matches,M,role};}
+ const M=matches.slice().sort(compare).slice(0,PALL?matches.length:q?60:36);return {all,ch,chamber,matches,M,role};}
+let PALL=false;
+// The grid shows the top of the list first; one button shows everyone (or goes back), so no colleague is out of reach.
+function peopleMoreH(r){const cap=PQ.trim()?60:36;return r.matches.length>r.M.length?`<button class="s" onclick="PALL=true;peopleRefresh()">Show all ${r.matches.length}</button>`:PALL&&r.matches.length>cap?`<button class="s" onclick="PALL=false;peopleRefresh()">Show fewer</button>`:""}
 function peopleCountH(r){return `Showing ${r.M.length} of ${r.matches.length} matching colleagues. Select a portrait to open their dossier.`}
 function peopleGridH(r){return r.M.map((m,i)=>personCardH(m,r.role(m)||FNAME(m.fac),false,i<6)).join("")||"<p class='m'>No one matches.</p>"}
 // Recompute the full chamber, not just the previously rendered shortlist.
 // Only replace results; preserve input focus, shell, scroll and current dossier.
-function peopleRefresh(){if(!G||tab!=="People")return;const box=$("people-cards"),count=$("people-count");if(!box||!count||typeof box.querySelectorAll!=="function")return;const r=peopleResults();box.innerHTML=peopleGridH(r);count.textContent=peopleCountH(r)}
+function peopleRefresh(){if(!G||tab!=="People")return;const box=$("people-cards"),count=$("people-count");if(!box||!count||typeof box.querySelectorAll!=="function")return;const r=peopleResults();box.innerHTML=peopleGridH(r);const more=$("people-more");if(more)more.innerHTML=peopleMoreH(r);count.textContent=peopleCountH(r)}
 function vPc(){
  // The enhanced People desk provides its own roster, totals and sort.
  // Preserve the original fallback and the shared controls and ledger.
@@ -626,7 +657,7 @@ function vPc(){
  const select=(label,id,val,opts,handler)=>`<label class="people-filter"><span>${label}</span><select id="${id}" aria-label="${label}" onchange="${handler}=this.value;peopleRefresh()">${opts.map(([v,t])=>`<option value="${v}" ${val===v?"selected":""}>${t}</option>`).join("")}</select></label>`;
  return `<div class="people-directory">${enhanced?"":peopleSummaryH(chamber,ch)}<div class="tabs people-tabs">${all.map(c=>`<button class="${c==ch?"on":""}" onclick="PCH='${c}';render()">${CHN[c]}</button>`).join("")}<input placeholder="Search name, job or wing" id="people-search" aria-label="Search people" value="${esc(PQ)}" oninput="PQ=this.value;peopleRefresh()"></div>
  <div class="people-filters">${select("Party","people-party",PPF,[["all","All parties"],["D","Democratic"],["R","Republican"],["I","Independent"]],"PPF")}${select("Relationship","people-trust",PRF,[["all","All relationships"],["friendly","Friendly"],["neutral","Neutral"],["wary","Wary"]],"PRF")}${select("Sort by","people-sort",PSORT,[["role","Leadership first"],["trust","Trust"],["seniority","Seniority"],["name","Name"]],"PSORT")}<button class="s" onclick="PPF='all';PRF='all';PSORT='role';PQ='';render()">Clear filters</button></div>
- <div class="cols people-layout"><div><p class="m people-count" id="people-count" role="status">${enhanced?"":peopleCountH(r)}</p><div class="g people-grid" id="people-cards">${enhanced?"":peopleGridH(r)}</div></div>
+ <div class="cols people-layout"><div><p class="m people-count" id="people-count" role="status">${enhanced?"":peopleCountH(r)}</p>${enhanced?"":`<p class="m" id="people-more">${peopleMoreH(r)}</p>`}<div class="g people-grid" id="people-cards">${enhanced?"":peopleGridH(r)}</div></div>
  <div>${peopleCoalitionH(chamber)}${wrCard()}<div class="c"><h3>Interest groups</h3>${GROUPS.map(g=>`<div class="row n"><span><b>${g[1]}</b> <small class="m">${rbar(G.grp[g[0]].rel)}</small></span><small class="m">${G.grp[g[0]].rel>=20?"supports you":G.grp[g[0]].rel<=-20?"opposes you":"neutral"}</small></div>`).join("")}</div>
  <div class="c"><h3>Constituents who wrote</h3>${G.con.map(c=>`<div class="row n"><span>${esc(c.nm)} <small class="m">${esc(c.job)}, ${esc(c.town)} · cares about ${CATS[c.iss]}</small></span><small class="m">${c.mood>=1?"satisfied":c.mood<=-1?"disappointed":"waiting"}</small></div>`).join("")}</div></div></div></div>`}
 
