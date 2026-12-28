@@ -12,6 +12,7 @@ const COL = require(path.join(ROOT, "tools/qa/visual/collect"));
 const PNG = require(path.join(ROOT, "tools/qa/visual/png"));
 const OUT = path.resolve(arg("out") && arg("out") !== true ? arg("out") : path.resolve(__dirname, "../evidence/audit-current.json"));
 const VPS = [[1366, 768], [1440, 900], [1920, 1080], [2560, 1440]];
+const SCALE = (() => { const s = parseFloat(arg("scale")); return s > 0 ? s : 1; })();
 const TABS = ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "Laws", "Executive", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"];
 const freePort = () => new Promise((res, rej) => { const s = net.createServer(); s.once("error", rej); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => res(p)); }); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -20,7 +21,7 @@ console.log(`audit root=${ROOT} out=${OUT}`);
 async function auditView(page, core, label, [w, h]) {
   await page.evaluate(COL.freeze);
   const facts = await page.evaluate(COL.collect);
-  const ctx = { scenario: core.tab, state: { label: `${core.vp}${label}`, viewport: facts.viewport, scale: 1, scroll: facts.scroll } };
+  const ctx = { scenario: core.tab, state: { label: `${core.vp}${label}`, viewport: facts.viewport, scale: core.scale || 1, scroll: facts.scroll } };
   const imgText = PNG.decode(await page.screenshot({ type: "png" }));
   await page.evaluate(COL.hideText); const imgHidden = PNG.decode(await page.screenshot({ type: "png" })); await page.evaluate(COL.showText);
   for (const c of facts.controls) if ((c.hits.length && c.hits.filter(x => x.hit === "self").length / c.hits.length < 1 && c.vis > 0.3) || (c.vis < 0.98 && c.vis > 0.05)) c.reach = await page.evaluate(COL.reach, c.sel);
@@ -58,7 +59,10 @@ async function metrics(page) {
   const version = browser.version(), views = [], findings = [], allMetrics = {};
   try {
     for (const [w, h] of VPS) {
-      const vp = `${w}x${h}`, ctxb = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+      // OS scaling shrinks the CSS viewport. Audit screenshots stay at DPR 1 so pixel
+      // sampling uses the same coordinate space as element boxes (DPR 1.25 sampling is
+      // covered by the 100% pass; sampling physical pixels against CSS boxes is a false positive).
+      const vp = SCALE === 1 ? `${w}x${h}` : `${w}x${h}@${Math.round(SCALE * 100)}%`, ctxb = await browser.newContext({ viewport: { width: Math.round(w / SCALE), height: Math.round(h / SCALE) }, deviceScaleFactor: 1 });
       const page = await ctxb.newPage(); const errs = []; page.on("pageerror", e => errs.push(e.message));
       await page.goto(srv.url); await page.waitForFunction(() => typeof newGame === "function" && typeof render === "function", null, { timeout: 20000 });
       await page.evaluate(() => {
@@ -80,7 +84,7 @@ async function metrics(page) {
         await page.evaluate(COL.pageTo, 0);
         await page.evaluate(async () => { if (document.fonts && document.fonts.ready) await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); });
         await sleep(800);
-        const core = { vp, tab: await page.evaluate(() => tab) };
+        const core = { vp, tab: await page.evaluate(() => tab), scale: SCALE };
         // repeated render timing
         const timing = await page.evaluate(t => { const xs = []; for (let i = 0; i < 5; i++) { const a = performance.now(); tab = t; render(); xs.push(performance.now() - a); } xs.sort((a, b) => a - b); return { renderMedian: Math.round(xs[2] * 10) / 10, renderMin: Math.round(xs[0] * 10) / 10 }; }, core.tab);
         const m = await metrics(page); m.clickMs = clickMs; m.renderMedian = timing.renderMedian; m.renderMin = timing.renderMin;

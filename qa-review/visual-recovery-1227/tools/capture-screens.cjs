@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 "use strict";
-// Capture the changed desktop screens through the runtime launcher.
-// node qa-review/visual-recovery-1227/tools/capture-screens.cjs --root=<repo> --out=<dir> [--prefix=after|before]
+// Capture desktop screens through the runtime launcher.
+// node qa-review/visual-recovery-1227/tools/capture-screens.cjs --root=<repo> --out=<dir> [--scale=1.25] [--screens=News,Courts] [--bottoms=1]
 const fs = require("fs"), path = require("path"), net = require("net");
 const argv = process.argv.slice(2);
-const val = (n, d) => { const i = argv.indexOf("--" + n); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
+const val = (n, d) => { const i = argv.indexOf("--" + n); if (i >= 0) { const v = argv[i + 1]; if (v && !v.startsWith("--")) return v; } const eq = argv.find(x => x.startsWith("--" + n + "=")); return eq ? eq.slice(n.length + 3) : d; };
 const ROOT = path.resolve(val("root", path.resolve(__dirname, "../../..")));
 const OUT = path.resolve(val("out", path.resolve(__dirname, "../screens/after")));
+const SCALE = (() => { const s = parseFloat(val("scale", "1")); return s > 0 ? s : 1; })();
 const PREVIEW = path.join(ROOT, "desktop-preview");
 const L = require(path.join(PREVIEW, "tools/runtime-profile/launch.cjs"));
 const COL = require(path.join(ROOT, "tools/qa/visual/collect"));
 const VPS = [[1366, 768], [1440, 900], [1920, 1080], [2560, 1440]];
-const SCREENS = ["Draft", "Elections", "Executive", "History", "Justice", "Laws", "Legislature", "News", "Office", "Stories", "Courts", "People"];
-const BOTTOMS = new Set(["Draft", "Elections", "History", "Justice", "Legislature", "News", "Office", "Courts", "People"]);
+const ALL = ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "Laws", "Executive", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"];
+const pick = val("screens", "");
+const SCREENS = pick ? pick.split(",").map(s => s.trim()).filter(s => ALL.includes(s)) : ALL;
+const BOTTOMS = new Set(SCREENS);
 const freePort = () => new Promise((res, rej) => { const s = net.createServer(); s.once("error", rej); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => res(p)); }); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
@@ -21,8 +24,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files", "--force-color-profile=srgb", "--font-render-hinting=none"] });
   try {
     for (const [w, h] of VPS) {
-      const vp = `${w}x${h}`, dir = path.join(OUT, vp); fs.mkdirSync(dir, { recursive: true });
-      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+      const vp = SCALE === 1 ? `${w}x${h}` : `${w}x${h}@${Math.round(SCALE * 100)}%`, dir = path.join(OUT, vp); fs.mkdirSync(dir, { recursive: true });
+      const ctx = await browser.newContext({ viewport: { width: Math.round(w / SCALE), height: Math.round(h / SCALE) }, deviceScaleFactor: SCALE });
       const page = await ctx.newPage();
       await page.goto(srv.url); await page.waitForTimeout(700);
       await page.evaluate(() => {
@@ -48,5 +51,5 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await ctx.close();
     }
   } finally { await browser.close(); await new Promise(r => srv.server.close(r)); }
-  console.log("captured", SCREENS.length, "screens x", VPS.length, "viewports ->", OUT);
+  console.log("captured", SCREENS.length, "screens x", VPS.length, "viewports scale", SCALE, "->", OUT);
 })().catch(e => { console.error(e); process.exit(1); });

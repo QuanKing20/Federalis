@@ -367,6 +367,17 @@ html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp :is
 @media (max-width:1199px){
   html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"]:has(.xg.cir-exec):not(:has(.xhero-face)) > header.scene[data-k="office"] .scene-heading h2{font-size:30px!important}
 }
+/* ---------- 12. Phase 2: 125% scaling, contrast and summary target sizes ---------- */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .lgx-panel > :not(summary){content-visibility:visible!important;contain-intrinsic-size:auto!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .cp-bench-faces .cp-bf > small{color:#f4f8fc!important;background:rgba(8,15,23,.84)!important;padding:1px 9px!important;border-radius:4px!important;text-shadow:none!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dk-more > summary,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-rec > summary,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-lane > summary,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .court-rules > summary{min-height:24px!important;padding-top:2px!important;padding-bottom:2px!important;box-sizing:border-box!important}
+@media (max-width:1399px){
+  html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="News"][data-screen][data-screen][data-screen] > header.scene .scene-heading{background:rgba(8,14,21,.86)!important;padding:3px 12px!important;border-radius:5px!important}
+  html[data-graphics-sprint="1"] body .shell main.view[data-screen="Executive"] .cp-exec .cp-ag-t b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15!important}
+}
 @media (prefers-reduced-motion:reduce){
   html[data-graphics-sprint="1"] body .shell main.view button,
   html[data-graphics-sprint="1"] body .shell main.view a{transition:none!important}
