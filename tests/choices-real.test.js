@@ -134,3 +134,27 @@ test("a legislator's stand moves the state's offer, and changing sides is quoted
   const g = start("OH", "D", 5), r = J(g, `(()=>{const f=p=>siteBid({pos:p,jobs:1000},100);G.me.ssd=null;const d={};siteStand(d,"opp");const n=G.pub.length;G.n.q+=4;const past=sitePast();siteStand({},"back");return{o:f("opp"),n:f(null),b:f("back"),flip:G.pub.length-n,t:G.pub[0].t,past}})()`);
   assert.deepEqual([r.o, r.n, r.b], [40, 100, 110]); assert.equal(r.flip, 1); assert.match(r.t, /corporate welfare/); assert.match(r.past, /In 20\d\d you called deals like this corporate welfare/);
 });
+
+test("a plant search says who is in front and why, and the law it offers really closes part of the gap", () => {
+  const g = start("PA", "D", 5); g.run("for(let i=0;i<4;i++)tick()"); let way = 0, front = 0, bill = 0;
+  for (let i = 0; i < 40; i++) { const r = J(g, `(()=>{const b=sxNewBiz(Object.keys(G.S)[${i}],[1,3,5,7][${i}%4]),s=sxRng(()=>STY.site.mk(b));if(!s.d.fin.includes(G.home)||s.sc!=G.home){s.open=0;return null}sxRng(()=>sxAsk(s,0));
+    const a=sxStatus(s).a,w=siteWhy(s),o=a.opts.find(o=>o.id=="bill"),z=G.S[G.home];let up=null;if(o){const c=sxSite(G.home,b,0,s.d.jobs),e=structuredClone(z);for(const p of parse(w.fix,z).P)ap(z,p,1);up=sxSite(G.home,b,0,s.d.jobs)-c;G.S[G.home]=e}s.open=0;return{gap:w.gap,body:a.body,o:!!o,fix:w.fix,up,top:sn(w.top)}})()`);
+    if (!r) continue; assert.doesNotMatch(r.body, /degree/);
+    if (r.gap > .03) { way++; assert.ok(r.body.includes(`In the way: ${r.top} is in front`)); assert.match(r.body, /Money alone would have to be about \$/); assert.ok(r.o, "a way to act"); bill++; assert.ok(r.up > .02, r.fix + " " + r.up); } else { front++; assert.match(r.body, /Where it stands: Pennsylvania is/); assert.ok(!r.o); } }
+  assert.ok(way >= 3 && front >= 1 && bill >= 3, `${way} ${front}`);
+});
+
+test("out of office only four fitting choices are shown, none of them locked, and the rest are one click away", () => {
+  const g = start("PA", "D", 21); g.run(`G.off=-1;G.run="none";G.me.held=1;syncSeat();oo()`); g.run(next);
+  const r = J(g, `(()=>{const s=sxOpen().find(x=>x.k=="out"),a=sxStatus(s).a,h=sxOptsH(s,a),F=[...ooFit(a.opts)];return{F,lock:a.opts.filter(o=>o.lock).map(o=>o.id),all:a.opts.map(o=>o.id),h}})()`);
+  assert.equal(r.F.length, 4); for (const id of r.F) assert.ok(!r.lock.includes(id)); const [top, rest] = r.h.split('<details class="ox-more"');
+  for (const id of r.F) assert.ok(top.includes(`'${id}'`)); for (const id of r.all) assert.ok(r.h.includes(`'${id}'`) || r.lock.includes(id), id); assert.match(rest, /Other ways to spend the time/);
+});
+
+test("a promised vote costs you the colleague who is counting against the bill", () => {
+  const g = start("OH", "R", 3); let n = 0;
+  for (let q = 0; q < 26 && !n; q++) { g.run(next); for (const it of J(g, `G.inbox.filter(i=>i.st=="open"&&i.sub=="trade"&&!i.ob&&i.op&&i.q==G.n.q)`)) { n++;
+    assert.ok(it.body.includes(g.run(`who(${it.op}).nm`) + " (")); const no = J(g, `(()=>{const c=chxNow("i:${it.id}:no");return (c.sure||[]).filter(f=>f.id==${it.op}).map(f=>f.w)})()`); assert.ok(no.length && no[0] > 0, "staying out is what they asked for");
+    const r = J(g, `(()=>{const m=who(${it.op}),b=G.bills.find(x=>x.id==${it.bill}),v=V(m,bv(b,b.ver[b.ch]||b.p)),r0=m.rel;inboxAct(${it.id},"yes");return{v,mem:m.mem.some(e=>/asked you to stay out/.test(e.t)),hurt:relOf(m)<r0}})()`); assert.ok(r.v < 0 && r.mem); } }
+  assert.ok(n >= 1);
+});

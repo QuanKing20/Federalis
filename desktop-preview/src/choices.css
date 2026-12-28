@@ -133,3 +133,8 @@ body.rm #main-content#main-content .chr>*{animation:none}
 
 /* stories: an answer left alone at the end of its rows takes the whole row, like on the desk */
 @media (min-width:1100px){html body .shell #main-content#main-content[data-screen="Stories"] .ch67-card .dec .opts>:last-child:nth-child(odd):not(:first-child){grid-column:1/-1}}
+
+/* out of office: the choices that do not fit yet are folded */
+#main-content#main-content .ox-more{margin:12px 0 4px;border-top:1px solid #ffffff2e;padding-top:8px}
+#main-content#main-content .ox-more>summary{cursor:pointer;min-height:32px;padding:4px 0;font:600 calc(15px*var(--ts,1))/1.5 var(--go-sans,var(--sans));color:#f2dfae}
+#main-content#main-content .opts.ox-fit:has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:9em}

@@ -12,7 +12,7 @@
 const CXA={
  con:{s:"Decision",q:s=>`${sxWho(s,"c").nm} gets a decision`,r:s=>s.d.res?1:s.open?null:0},
  clo:{s:"Jobs stay",q:s=>s.d.res?null:`${sxWho(s,"b").nm} keeps all ${s.d.jobs.toLocaleString("en-US")} jobs in ${sn(s.sc)}`,r:s=>s.d.res?(s.d.res.k=="stay"?1:0):s.open?null:0},
- site:{s:"Comes here",q:s=>`${sxWho(s,"b").nm} builds in ${sn(G.home)}`,r:s=>s.d.win?(s.d.win==G.home?1:0):s.open?null:0},
+ site:{s:"Comes here",q:(s,o)=>o=="bill"?null:`${sxWho(s,"b").nm} builds in ${sn(G.home)}`,r:s=>s.d.win?(s.d.win==G.home?1:0):s.open?null:0},
  chr:{s:"You win",q:s=>s.d.cand.includes(0)?"You win the chair":null,r:s=>s.d.win!=null?(s.d.win===0?1:0):s.open?null:0},
  fed:{s:"Money back",q:(s,o)=>`${sn(G.home)} gets the money back`,base:s=>G.S[G.home].fg[s.d.k],r:(s,b)=>G.S[G.home].fg[s.d.k]>b+1e-6?1:s.open?null:0},
  inf:{s:"Repaired in time",q:s=>`${s.d.nm} is repaired before it fails`,r:s=>s.d.fail?0:s.d.fix?1:s.open?null:0},
@@ -33,7 +33,7 @@ function cxaPassed(b,ch,path,r){if(path=="susp")return suspOK(r)?1:0;if(ch=="USS
 function cxaCase(cid){const c=(G.con||[]).find(x=>x.id==cid);return c?{q:`${c.nm}’s case is closed next quarter`,num:false,cid,read:()=>{const z=G.con.find(x=>x.id==cid);if(!z||!z.cs)return null;delete z.ck;G.n.q++;caseTick();return z.ck?1:0}}:null}
 
 // low, high: the answer with every die loaded; fair: the honest tries. Settled only when all of them agree.
-const CXAW=["not as things stand","a long shot","unlikely","could go either way","likely","very likely","yes, as things stand"];
+const CXAW=["almost no chance for now","a long shot","unlikely","could go either way","likely","very likely","almost certain for now"];
 function cxaLevel(low,high,fair){const f=fair.filter(v=>v!=null);if(f.length<fair.length/2||!f.length)return null;const p=f.reduce((a,b)=>a+b,0)/f.length;if((p==0||p==1)&&low===p&&high===p)return p?6:0;const e=cxaEst(f);return p<=.1&&e<.2?1:e<=.35?2:e<.65?3:p>=.9&&e>.8?5:4}
 // How sure a handful of tries can make anyone: a known chance is taken as it is, a count of yes and no is drawn toward even until there are enough tries to say more.
 const cxaKnown=f=>f.some(v=>v>0&&v<1),cxaEst=f=>{const k=f.reduce((a,b)=>a+b,0);return cxaKnown(f)?k/f.length:(k+2)/(f.length+4)};
@@ -117,6 +117,7 @@ const CXL={
  "grb/0:ign":"Keep your distance for now. The party moves on to other business.",
  "hou/0:sup":"Get more homes built, which takes years. This opens a draft for you to finish.","hou/0:cap":"Hold down rent increases by law. This opens a draft for you to finish.","hou/0:ign":"Spend nothing on it now. If prices keep climbing, voters hold it against you.",
  "lt/ltword:ltnoword":"Go quietly. The agencies take their lead from the next administration.",
+ "out/0:paper":()=>`About ${Math.round(G.me.nid!=null?G.me.nid:fame())}% of voters know your name. A column changes that a little at a time.`,"out/0:party":()=>oo().org<8?"You have few volunteers. This is where they come from.":"Keep the volunteers you have, and stay in colleagues’ minds.","out/0:chair":"You have enough support to try. The committee votes once a year, and you can lose.","out/0:camp":()=>{const n=ooStand().al;return`${n?nn(n,"party colleague")+" would back you today":"No party colleague would back you yet"}. This earns the thanks of one more.`},"out/0:adv":"Borrow a group’s members and stage for two years. You are expected to stay on message.","out/0:door":"Meet voters in person. Some of them become volunteers.","out/0:meet":"Meet a room of neighbors at a time, on an issue you chose.",
  "out/0:fund":"Bring in a little money for your next campaign. More volunteers and allies mean more of it.","out/0:ign":"Rest. The volunteer group you have built shrinks a little.","out/0:replan":"Pick something else for the coming quarters. What you have built stays.",
  "pag/0:ign":"Leave it for now. Nothing moves on it until you act.","pcb/0:ign":"Say nothing. The story runs without you.","pns/0:ign":"Leave the post empty for now.",
  "pcl/0:ign":"Keep out of it. If nobody settles it, it becomes public and both departments suffer.","pcl/1:ign":"Keep out of it. Without a ruling, one of them quits.",
@@ -129,7 +130,7 @@ const CXL={
  "ins/1:ign":"Spend nothing now. A bad storm season would fall on the plan.","pcb/0:meet":"Say in public that the decision was right.",
  "clo/0:bill":"Go after the reason they want to leave. This opens a draft, and a new law takes time.","clo/0:meet":"Hear what it would take to keep them.","clo/0:union":"Put pressure on the company, and be on the workers’ side either way.","clo/0:urge":"Say it in public. It costs nothing and settles little.","clo/0:inc":"Pay to keep the plant. The state pays now, before the company decides.",
  "crw/0:ign":s=>s.d.kd=="fight"?"Keep your slot for something else. Someone there may ask where you were.":"","crw/0:bthx":"Be polite and keep your time. They may not call again.","crw/0:brun":"Gain a leader who believes in you but is still learning the work.",
- "site/0:back":"Get the state to offer more, out of its reserve. If the jobs do not come, people will remember you wanted it.","site/0:opp":"Shrink the state’s offer. The plant may go elsewhere, and you will hear about it.",
+ "site/0:bill":"Take away what stands in the way, for this company and the next. It counts here only if it is law before they choose.","site/0:back":"Get the state to offer more, out of its reserve. If the jobs do not come, people will remember you wanted it.","site/0:opp":"Shrink the state’s offer. The plant may go elsewhere, and you will hear about it.",
  "con/0:press":s=>{const c=who(s.cast.c.id);return c&&conPriv(c)?"Put pressure on the department by breaking a confidence. It will take your calls less readily for two years.":"Put pressure on the department in public. It will take your calls less readily for two years."},"site/0:term":"Make sure any deal pays off in local jobs, or gets the money back.",
  "rate/0:bill":"Change the rules for later cases. This opens a draft for you to finish.",
  "plant/0:fast":"Get the power sooner. Opponents are more likely to sue.","plant/0:meet":"Buy peace with the neighbors. It adds a little to the cost.","plant/0:side":"Stop the plant, and give up the power it would have made.","plant/0:ign":"Let the permit office decide."};
@@ -141,7 +142,7 @@ for(const k of["inc","ign"])for(let i=1;i<4;i++)CXL[`gra/${i}:${k}`]=CXL["gra/0:
 for(let i=1;i<4;i++)CXL[`grb/${i}:ign`]=CXL["grb/0:ign"];
 // When the seat is next on the ballot after the coming election.
 function cxlNext(){const y=nextBallotYr("seat");return y?`The next chance is the ${y} election.`:"The next chance is the next election for the seat."}
-for(const k of["back","opp","term"])CXL["site/1:"+k]=CXL["site/0:"+k];
+for(const k of["back","opp","term","bill"])CXL["site/1:"+k]=CXL["site/0:"+k];
 // The issues of an annual address, a cause or a community project differ in how much voters care about them now.
 function cxlCare(k){const L=Object.keys(CATS).sort((a,b)=>((G.sal||{})[b]||0)-((G.sal||{})[a]||0)),i=L.indexOf(k),v=(G.sal||{})[k]||0;return v<.05?"few voters are asking about it now":i==0?"it is what voters raise most":i<3?"it is among the things voters raise most":"some voters raise it, more raise other things"}
 const CXL_PJ={edu:"Free tutoring for local children.",hlt:"Care closer to home for people who go without.",wel:"Help for people who miss out on benefits they are owed.",hou:"Warmer, safer homes for older neighbors.",inf:"A safer way across for people on foot."};

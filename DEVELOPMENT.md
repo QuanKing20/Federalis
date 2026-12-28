@@ -20,6 +20,12 @@
 - The front page comes first and the archive search moves below it (on top under All stories). Rules and sources: `docs/research/newspapers.md`. Tests: `tests/press-desk.test.js`.
 - Known: the separate older build in root `src/` keeps the old press page.
 
+## WEAK CARDS MADE REAL, THIRD GROUP (2026-12-28)
+- **Plant search** (`siteWhy/siteSays`, stories.js): the card names the state in front, the two biggest reasons (the same terms `sxSite` adds up), and about how much more money it would take. A state legislator gets "Draft a bill", aimed at the biggest gap a law can close, else at roads. "Not as things stand" is now "almost no chance for now".
+- **Out of office** (`ooFit`): four choices that fit where the player is come first; the others are folded under "Other ways to spend the time". Nothing was removed.
+- **"Vote on my bill"** (`tradeFoe`): a named colleague who opposes the bill asked you to stay out. Yes costs you with them, no pleases them.
+- Known simplification: `ec.dm.edu` (trained workers) is a made-up starting number per state, not a census figure, so the plant card calls it the company's preference and never states it as a fact about a state.
+
 ## Dec 28 WEAK CARDS MADE REAL, SECOND GROUP (`claude/project-thread-fs6228`, on top of 8d8f81f23)
 Tests: `tests/choices-real.test.js` (last four), `tests/dealings.test.js`. Five careers of ten years replayed before and after, picking the same way: cards with one clearly best answer 130 of 562 to 78 of 463; out-of-office cards 74 to 31; a first visit 35 of 35 to 0 of 15; stuck cases 22 of 22 to 0 of 17.
 - **Endorsements count**: the person endorsed stands higher in line for the nomination (`nomLine` x1.25) and gets a little in the primary (`ENPRIM`); the race is written on the endorsement (`d.ran`), so a lost one is settled as lost. Before, about nine in ten ended with no result. `endorseStake` says the place in line and "a fair chance" or "a long shot"; counted over 448 endorsements, the first two in line won about 4 in 10, the fourth about 2 in 10.
