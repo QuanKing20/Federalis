@@ -2377,3 +2377,11 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 .night.nv-a .nva-grid-solo .nva-chart-card{display:block}
 .night.nv-a .nva-grid-solo .nva-chart-card svg{max-height:none !important;width:100%;height:auto}
 @media (max-height:960px){.night.nv-a .nva-stage .nva-st .nva-face{width:150px !important;height:150px !important}.night.nv-a .nva-st-pct{font-size:3.2rem}.night.nv-a .nva-vs{padding-bottom:0}}
+
+/* Quarter report toast */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .toasts .toast.toast-q{max-width:440px !important;padding:14px 18px 12px !important;background:#0b141ff2 !important;border:1px solid #f0d28a55 !important;border-left:5px solid #f0d28a !important;border-radius:10px !important;box-shadow:0 14px 34px #000a !important;color:#eef3f8 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .toasts .toast.toast-q small{display:block;font:700 11px var(--sans) !important;letter-spacing:.16em !important;text-transform:uppercase;color:#f0d28a !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .toasts .toast.toast-q h3{margin:2px 0 8px !important;font:600 1.6rem/1.1 Georgia,serif !important;color:#fff8e4 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .toasts .toast.toast-q ul{margin:0 !important;padding:0 !important;list-style:none !important;display:grid;gap:7px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .toasts .toast.toast-q li{position:relative;padding-left:16px !important;font-size:.95rem !important;line-height:1.4 !important;list-style:none !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .toasts .toast.toast-q li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:#f0d28a}

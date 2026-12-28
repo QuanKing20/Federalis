@@ -206,3 +206,11 @@ test("launcher election night: live stage with both candidates and running share
     const top = fin.sh.slice(0, 2); assert.ok(Math.abs(Math.abs(top[0] - top[1]) - fin.m) < 0.051, "margin " + fin.m + " vs shown shares " + top);
   });
 });
+test("launcher: the quarter message is a quarter report with one line per item, never cut short", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
+    await p.click("text=Advance a quarter"); await p.waitForSelector(".toast-q", { timeout: 8000 });
+    const r = await p.evaluate(() => ({ h: document.querySelector(".toast-q h3").textContent, li: [...document.querySelectorAll(".toast-q li")].map(x => x.textContent), kick: document.querySelector(".toast-q small").textContent }));
+    assert.match(r.h, /^Q\d \d{4}/); assert.equal(r.kick, "Quarter report"); assert.ok(r.li.length >= 1 && r.li.every(x => /[.!?”"]$/.test(x.trim())), JSON.stringify(r));
+  });
+});
