@@ -318,3 +318,7 @@ test("after one choice the desk card still lists only what fits", () => {
 test("a crew story carries its own title, so the desk and the quarter report can name it", () => {
   const g = out(), t = J(g, `const s=sxMake("crw",G.home,{},{tt:"A neighborhood meeting"},"x");const a=STY.crw.ask;STY.crw.ask=()=>null;sxAsk(s);STY.crw.ask=a;return s.t`); assert.equal(t, "A neighborhood meeting");
 });
+test("no kind of story is named twice in the registry", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/story.js"), "utf8"), reg = src.slice(src.indexOf("SXC={"), src.indexOf("OUTX={"));
+  const keys = [...reg.matchAll(/(\w+):\["#/g)].map(m => m[1]); assert.ok(keys.length > 30, "read " + keys.length); assert.deepEqual(keys.filter((k, i) => keys.indexOf(k) !== i), []);
+});

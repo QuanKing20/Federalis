@@ -18,7 +18,7 @@ const STY={},BN1=["Apex","Harbor","Meridian","Liberty","Granite","Summit","Prair
   // meaning (a special election used to be filed under "Employer").
   // Every kind has a name of its own (tests/dull-stretches.test.js checks the registry).
   gra:["#5b9a6a","people","Neighborhood"],grb:["#7aa7d9","ballot","County party"],grc:["#b55a5a","fire","Opposition research"],grd:["#c9a24e","ballot","Petition drive"],gre:["#7aa7d9","mic","Candidate forum"],grf:["#9a8ac9","people","Endorsements"],
-  crw:["#5b9a6a","people","Your crew"],prj:["#5b9a6a","office","Community project"],pro:["#9a8ac9","people","Your protégé"],sig:["#c9a24e","laws","Signature issue"],bur:["#b55a5a","book","Unfinished business"],
+  pro:["#9a8ac9","people","Your protégé"],sig:["#c9a24e","laws","Signature issue"],bur:["#b55a5a","book","Unfinished business"],
   ins:["#d9a441","chart","Insurance"],bud:["#d9a441","coin","State budget"],sec:["#c9863e","chart","Industry"],vpa:["#7aa7d9","people","Vice President"],
   gen:["#8a93a6","book","Developing situation"]},
  OUTX={led:{beat:["economy","government"],aud:"the whole state",w:{clo:1,site:1,hou:1,cor:1,agf:1,inf:1,crt:1,fed:1,int:1}},her:{beat:["labor","housing","corruption"],aud:"cities and union halls",w:{clo:1.4,site:.7,hou:1.5,cor:1.3,agf:1.3,inf:1,crt:1,fed:.9,int:1}},dis:{beat:["taxes","regulation","spending"],aud:"small towns and business owners",w:{clo:.9,site:1.3,hou:.7,cor:1.3,agf:1.2,inf:.9,crt:1,fed:1.3,int:1}}};
