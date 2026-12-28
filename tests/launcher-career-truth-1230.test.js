@@ -89,3 +89,17 @@ test("initials on the cream Secretary cards read on their dark plate, and leader
   assert.equal(c.length, 3, "three nominees on the desk"); for (const x of c) assert.ok(Math.min(...x) > 200, "light initials: " + x);
   await p.context().close();
 });
+
+test("savings just below zero read as $0, and a loaded older save says its reasons in plain words at once", async () => {
+  const p = await open(1440, 900);
+  const r = await p.evaluate(() => {
+    const zero = [-.3, 0, .3].map(resTxt), t0 = saveText(), whys = () => JSON.stringify(Object.values(G.S).map(s => s.why)), now = whys();
+    if (!loadText(t0)) throw Error("load"); const same = whys() === now, x = JSON.parse(saveText()), g = x.G || x;
+    const old = { u: "Target 4.9% = structural 4.6 (jobs demanded are 99.1% of baseline across 11 industries).", w: "Pay grows 3.1% a year", p: "Net migration +0.2% a year", h: "Prices run 2.4% inflation", pov: "Poverty 12.1%: the bottom fifths", b: "Revenue $4,120 vs. spending $4,100 per person; reserve $-0." };
+    for (const s of Object.values(g.S)) s.why = { ...old }; if (!loadText(JSON.stringify(x))) throw Error("load old");
+    return { zero, same, old: whys(), n: Object.keys(G.S).length, u: h0().why.u, b: h0().why.b };
+  });
+  assert.deepEqual(r.zero, ["$0 in savings", "$0 in savings", "$0 in savings"]); assert.equal(r.same, true, "today's saves load with their words untouched"); assert.equal(r.n, 50);
+  assert.doesNotMatch(r.old, /structural|Revenue \$|\$-0|Net migration/); assert.match(r.u, /^Employers want/); assert.match(r.b, /^The state takes in \$/);
+  await p.context().close();
+});
