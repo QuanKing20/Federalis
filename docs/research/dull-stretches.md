@@ -18,3 +18,17 @@ Pressing the leader cost a slot and returned no answer; one House bill with 95 Y
 
 ## 6. The same long Rebuilding list every quarter
 The desk card now shows three choices (`ooFit`), each with the fact that makes it fit: how many colleagues back the player, how many voters know them, an election year, a rival on the ballot. What was done in the last year ranks lower, because the same work repeated brings less. Every other choice stays in the case file. Fifteen kinds of story that all read "Developing situation" have names (`SXC`). "Take the quarter off" now lasts one quarter; it used to silence the card for four, which left whole seasons out of office empty.
+
+## Before and after
+Same careers, seeds and script; the before build is #1087 with #1094, the after build is this branch before its last merge with the shared line and before ideas were kept for the whole career. "Nothing worth deciding" is a judgment: no cards, or only letters, goodbyes, introductions, group positions or the standing Rebuilding card. The first quarter of every career is one of these.
+
+| Career | Quarters | Nothing worth deciding | Interest-group cards | "Has not scheduled your bill" cards |
+|---|---|---|---|---|
+| Ohio Republican legislator | 40 | 1, now 1 | 13, now 4 | 6, now 3 |
+| North Carolina Democratic legislator | 40 | 3, now 2 | 28, now 20 | 4, now 4 |
+| U.S. House, minority | 28 | 1, now 1 | 20, now 5 | 3, now 3 |
+| Ohio Democrat, out of office | 17 of 25 | 3 in a row, now 0 | 0, now 0 | 0 |
+| Ohio Republican, played to win (new) | 40 | 2 | 11 | 3 |
+
+North Carolina keeps more group cards because that chamber's counts really are close. The played-to-win career filed 13 bills where the rotating one filed 6. One run per career, so a difference of one or two is not a trend.
+

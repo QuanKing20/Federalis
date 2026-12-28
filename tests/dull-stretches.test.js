@@ -295,7 +295,7 @@ test("a close count, a history or your own bill brings the group to the desk, an
 const rebuild = (g, c = "") => J(g, `G.sx.st=G.sx.st.filter(x=>x.k!="out");${c};const s=STY.out.mk();sxAsk(s);const a=sxAskOf(s),i=G.inbox.find(i=>i.sid==s.id&&i.st=="open");return{sid:s.id,top:a.top,opts:a.opts.map(o=>({id:o.id,g:o.g,w:o.w||"",lock:!!o.lock})),desk:i.opts.map(o=>o.id),body:i.body}`);
 test("the Rebuilding card puts three choices that can be taken now on the desk, each with its reason, and keeps the rest in the file", () => {
   const g = out(), r = rebuild(g); assert.equal(r.top.length, 3); assert.deepEqual(r.desk, [...r.top, "go"]);
-  assert.deepEqual(r.opts.slice(0, 3).map(o => o.id), r.top); for (const o of r.opts.slice(0, 3)) { assert.equal(o.lock, false); assert.equal(o.g, "What fits now"); assert.ok(o.w.length > 20); assert.ok(r.body.includes(o.w)); }
+  assert.deepEqual(r.opts.slice(0, 3).map(o => o.id), r.top); for (const o of r.opts.slice(0, 3)) { assert.equal(o.lock, false); assert.equal(o.g, "What fits now"); assert.ok(o.w.length > 20); assert.ok(!r.body.includes(o.w), "the reason stands once, on its own button"); }
   assert.ok(r.opts.length > 6, "the other choices are still in the case file"); assert.ok(r.opts.slice(3).every(o => o.g !== "What fits now"));
 });
 test("the three choices follow the situation and what was just done", () => {
