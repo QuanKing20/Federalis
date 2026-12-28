@@ -2814,6 +2814,8 @@ html body .shell main.view[data-screen="Energy"] .ch76-stack small{display:block
 /* Stories: story text in short paragraphs with a readable line length */
 html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .decision-body{max-width:74ch;line-height:1.55;margin:0 0 8px !important}
 html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .decision-body:first-of-type{font-size:1.04rem;color:#fff}
+/* A short window keeps the first choice clear of the quarter bar, in the layout index.html shows without the launcher too. */
+@media(max-height:760px){html[data-graphics-sprint="1"]:not([data-ch94]) body .shell main.view[data-screen="Stories"] .dec .sx-decision-status{margin:2px 0 4px !important}}
 /* Stories: a page title the size of the other pages' titles, the deadline said once, choices in two even columns */
 @media (min-width:1100px){
 html body .shell #main-content#main-content[data-screen="Stories"] > header.scene h2{font:400 2.4rem/1.1 "Republic Serif",Georgia,serif !important;letter-spacing:0 !important;color:#fff3d6}
