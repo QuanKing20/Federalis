@@ -23,8 +23,8 @@ function rkSel(id){RKS=id;render()}
 const rkPct=v=>Number.isFinite(v)?f1(v)+"%":"—";
 const rkOrd=n=>n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||"th");
 function rkPhase(C){if(C.sp){const q=G.n.q;return{steps:[["Special election called",C.q0],["Election",C.eq]],cur:q>=C.eq?1:0,b:C.eq-3,left:Math.max(0,C.eq-q),target:"the special election"}}
- const q=G.n.q,b=(C.yr-2027)*4,steps=[["Campaign",b-4],["Primary",b+1],["Debate",b+2],["Election",b+3]],cur=q>=b+3?3:q>=b+2?2:q>=b+1?1:0,prim=C.ph==="prim"&&C.ind!==G.me;
- return{steps,cur,b,left:Math.max(0,(prim?b+1:b+3)-q),target:prim?"the primary":"the general election"}}
+ const q=G.n.q,b=(C.yr-2027)*4,pq=b+(typeof priQ=="function"?priQ(G.home,C.yr):1),steps=[["Campaign",b-4],["Primary",pq],["Debate",b+2],["Election",b+3]],cur=q>=b+3?3:q>=b+2?2:q>=pq?1:0,prim=C.ph==="prim"&&C.ind!==G.me;
+ return{steps,cur,b,left:Math.max(0,(prim?pq:b+3)-q),target:prim?"the primary":"the general election"}}
 function rkData(){
  const C=G.camp,me=G.me;if(!C)return null;
  const pr=C.ph=="prim",inR=!!inRace(C),pe=C.ind===me,pres=C.k=="pres",p=pres?null:pollAsMe(C),gp=pres?presPoll(C):null,s=C.cs&&C.cs[me.id]||null;

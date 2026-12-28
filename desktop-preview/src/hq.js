@@ -6,7 +6,8 @@ function candH(C,c,o={}){const s=cs(C,c),w=weak(C,c),known=C.rev>0||HQ().pol||c.
  <small class="m" style="display:block">${esc(c.job||"")}${c.st&&c.st!=G.home?", "+c.st:""} · ${(c.hi||0)>=2?"statewide figure":(c.yrs||0)>0?c.yrs+(c.yrs==1?" year":" years")+" in office":"political newcomer"}</small>
  <small style="display:block;margin-top:3px">Style: ${esc(STRAT[s.st])}. ${st.length?"Strengths: "+esc(st.join(", "))+".":""}</small>
  <small class="m" style="display:block">${known?(w[1]?"Weak point: "+esc(w[1])+".":"No obvious weakness."):"Weak point: unknown (hold town halls or hire a pollster)."}${o.prim?` Standing in the party: ${o.prim}`:""}</small></span></button>`}
-function phaseH(C){if(!inRace(C))return"";const q=G.n.q,b=(C.yr-2027)*4,steps=[["Campaign",b-4],["Primary",b+1],["Debate",b+2],["Election",b+3]],cur=q>=b+3?3:q>=b+2?2:q>=b+1?1:0;
+function phaseH(C){if(!inRace(C))return"";const q=G.n.q,b=(C.yr-2027)*4,pq=b+(typeof priQ=="function"?priQ(G.home,C.yr):1),steps=[["Campaign",b-4],["Primary",pq],["Debate",b+2],["Election",b+3]],cur=q>=b+3?3:q>=b+2?2:q>=pq?1:0; // the primary is shown in the quarter the engine resolves it (the home state's calendar), never a fixed Q2
+
  return`<div class="phase">${steps.map((s,i)=>`<span class="${i<cur?"dn":i==cur?"on":""}">${s[0]}<small>${i==0?"now":qlab(s[1])}</small></span>`).join("")}</div>`}
 // The primary as the player faces it: where you stand, who leads, and the measures that decide it (whyPrimary, contest.js).
 function primH(C,me,pst,pwhy){const p=me.p,field=(C.hop[p]||[]).slice().sort((a,b)=>(pst[b.id]||0)-(pst[a.id]||0)),my=pst[me.id]||0,pc=v=>Number.isFinite(v)?v>0&&v<1?"<1%":f1(v)+"%":"—";
@@ -20,7 +21,7 @@ function primH(C,me,pst,pwhy){const p=me.p,field=(C.hop[p]||[]).slice().sort((a,
 // Campaign strategy is a briefing, not a hidden difficulty adjustment. All actions use existing handlers.
 function campaignBriefH(C,pwhy){
  const s=C.cs&&C.cs[G.me.id];if(!s||!inRace(C))return "";
- const q=G.n.q,b=(C.yr-2027)*4,primary=C.ph==="prim"&&C.ind!==G.me,limit=primary?b+1:b+3;
+ const q=G.n.q,b=(C.yr-2027)*4,primary=C.ph==="prim"&&C.ind!==G.me,limit=primary?b+(typeof priQ=="function"?priQ(G.home,C.yr):1):b+3;
  const cost=adAmt(C,0,"nat"),gap=pwhy?.rows?.find(r=>["nid","fav","ad","gnd","end","party"].includes(r.k));
  const choices=[],add=(t,d,action,disabled=false)=>choices.push({t,d,action,disabled});
  if(G.cap>0&&G.cash<cost+ hqPayroll(C))add("Raise campaign funds","Reserve enough money for field work and staff payroll.","fund()");

@@ -257,6 +257,7 @@ function endMarket(C){endLedger(C);if(C.depth!==1||C.ph!=="prim")return;
   if(C.seat&&best!==C.seat&&L.includes(C.seat)&&best.P&&(m.rel||0)<8)continue;
   C.en[m.id]=best.id;const s=C.cs[best.id];s.end=Math.min(3,s.end+v*(best===C.seat?INCEND:.5));
   if(best.P){s.el=(s.el||[]).concat(m.id);remember(m,"help",2,"endorsed your campaign",0)}
+  if(C.player&&G.me.p&&m.p!==G.me.p)continue; // the other party's primary is not the player's news: no log line, no quarter-report line
   C.log.unshift({q:G.n.q,t:m.nm+" ("+t+") endorses "+(best.P?"you":best.nm)+(C.seat===best&&!best.P?", the sitting member":best.P&&C.seat&&best!==C.seat?", who they owe a favor":"")})}}
 function endSettle(C,w){if(!C.player||C.endSettled)return;endLedger(C);C.endSettled=1;
  for(const id of Object.keys(C.en)){const m=who(+id),cid=C.en[id];if(!m||m.P)continue;
