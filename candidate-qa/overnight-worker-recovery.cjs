@@ -34,6 +34,7 @@ async function resume(p,game){
    else throw Error(action);
   }
   await idle(p);
+  await p.waitForFunction(()=>G?.n?.q===0&&!MN.on);
   assert.equal(await p.evaluate(()=>sv("A",1)),true);
   const prior=await record(p);
   await stop(rollback);
