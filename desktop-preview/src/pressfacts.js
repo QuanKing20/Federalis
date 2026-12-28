@@ -46,8 +46,10 @@ const PFQ = {
 function pfSay(t, f, o, k) { const p = o === "her" ? "D" : "R", q = f["q" + p], L = PFQ[t]; return q && L ? ` ${q[0]}, the ${q[1]}, said: “${L[p][k % L[p].length]}”` : ""; }
 // a president who wins the electoral votes and loses the popular vote: the winner's share comes first, then the rival who had more votes
 const pfSplit = b => { const m = b.match(/^(.+?) (?:\((\w+)\) )?won .+? race with (\d+) electoral votes, despite finishing second in the popular vote: ([\d.]+)% to ([\d.]+)% for (.+?)(?: \((D|R|independent)\))?\./); return m && { w: m[1], wp: m[2], ev: m[3], ws: m[4], os: m[5], o: m[6], op: m[7], m: f1(m[5] - m[4]), split: 1 }; };
-const pfSplitT = r => `${r.w} won with ${r.ev} electoral votes, but ${r.o} had more of the popular vote${r.os === r.ws ? `, by less than a tenth of a point` : `, ${r.os}% to ${r.ws}%`}.`;
-const pfRace = b => { const s = pfSplit(b); if (s) return s; const w = b.match(/^(.+?) (?:\((\w)\) )?won .+? with ([\d.]+)% of the vote/), o = b.match(/ahead of (.+?) (?:\((D|R|independent)\) )?at ([\d.]+)%/); return w && o ? { w: w[1], ws: w[3], o: o[1], os: o[3], m: f1(+w[3] - +o[3]) } : null; };
+// ranked choice: the winner may not be the candidate who led the first count
+const pfRanked = b => { const m = b.match(/^(.+?) (?:\((\w+)\) )?won .+? race on ranked-choice transfers\. (.+?) (?:\((\w+)\) )?led the first count with ([\d.]+)%/); return m && { w: m[1], wp: m[2], o: m[3], op: m[4], os: m[5], split: 1, t: `${m[3]} led the first count with ${m[5]}%, but ${m[1]} won once the last-place candidate’s ballots were transferred.` }; };
+const pfSplitT = r => r.t || `${r.w} won with ${r.ev} electoral votes, but ${r.o} had more of the popular vote${r.os === r.ws ? `, by less than a tenth of a point` : `, ${r.os}% to ${r.ws}%`}.`;
+const pfRace = b => { const s = pfSplit(b) || pfRanked(b); if (s) return s; const w = b.match(/^(.+?) (?:\((\w+)\) )?won .+? with ([\d.]+)% of the vote/), o = b.match(/ahead of (.+?) (?:\((D|R|independent)\) )?at ([\d.]+)%/); return w && o ? { w: w[1], ws: w[3], o: o[1], os: o[3], m: f1(+w[3] - +o[3]) } : null; };
 const pfCong = (cg, a, b) => cg[0] === cg[1] ? `${PFN(cg[0])} control both chambers` : `${PFN(cg[0])} control ${a} and ${PFN(cg[1])} control ${b}`;
 const PFT = {
   rec: (e, y, f, k) => ({
@@ -68,7 +70,7 @@ const PFT = {
     dis: `${r ? `The margin over ${r.o} was ${r.m} points.` : ""}${S ? " " + S[1].trim() : ""}${f.res ? ` The state has ${f.res} in reserve.` : " The state’s reserve is empty."}`.trim() }; },
   me: (e, y, f) => { const b = pdThird(y.b), r = pfRace(b), S = b.match(/%\. (.+)$/); if (!r) return null; const nm = G.me.nm, l = pdLast(nm); return {
     her: `${e.won ? `${nm} won the ${e.r} race against ${r.o}. ` : `The winner is ${r.w}. `}${S ? S[1] + " " : ""}Unemployment in ${f.P} is ${f.u}%, and ${f.pov}% of people live in poverty.${/legislative/.test(e.r) && f.dst ? ` ${e.won ? `${l} will speak for` : `${pdLast(r.w)} will speak for`} ${f.dst}.` : ""}`,
-    dis: `${r.split ? pfSplitT(r) : `${r.w} beat ${r.o} by ${r.m} points, ${r.ws}% to ${r.os}%.`}${f.res ? ` The state has ${f.res} in reserve, and the winner will help decide what becomes of it.` : ""}` }; },
+    dis: `${r.split ? pfSplitT(r) : `${r.w} beat ${r.o} by ${r.m} points, ${r.ws}% to ${r.os}%.`}${f.res && /legislative|governor/.test(e.r) ? ` The state has ${f.res} in reserve, and the winner will help decide what becomes of it.` : ""}` }; },
   storm: (e, y, f) => { const d = (y.b.match(/about ([\d.]+) points/) || [])[1]; return d ? {
     led: `${y.b}${f.g ? ` The governor of ${e.P} is ${f.g[0]}, a ${pdParty(f.g[1])}.` : ""}`,
     her: `Unemployment in ${e.P} was already ${f.u}%, and ${f.pov}% of people there live in poverty. Those with the least to rebuild with will need the most help.`,
