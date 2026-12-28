@@ -95,7 +95,7 @@
   function leadH(x){
     if(!x)return `<div class="mp-empty"><h3>${G.news.length?"No matching reports":"No news yet"}</h3><p>${G.news.length?"This selection has no matching reports in the current news archive.":"Advance the simulation to follow new developments."}</p>${G.news.length?ctrl("filter","all","Browse all stories →"):""}</div>`;
     const line=c105Frame(x,pub()),person=actorOf(x);
-    const face=person?`<figure>${portrait(person,208,"priority")}<figcaption>${safe(person.nm)} · ${safe(person.p)}</figcaption></figure>`:"";
+    const face=person&&pressPhoto(person)?`<figure>${portrait(person,208,"priority")}<figcaption>${safe(person.nm)} · ${safe(person.p)}</figcaption></figure>`:"";
     return `<article class="mp-lead"><div class="mp-copy"><div class="mp-kicker">${byline(x)}</div>
       <h3 tabindex="-1" id="mp-headline">${safe(line.h)}</h3>
       <p>${safe(x.b)}${c105On()?"":safe(line.d)}</p>${typeof pressWhyH==="function"?pressWhyH(x):""}${c105On()&&line.d?`<p class="c105-framing"><strong>Editorial framing:</strong> ${safe(line.d.trim())}</p>`:""}</div>${face}</article>`;

@@ -400,7 +400,7 @@ function cpHeld() { return G.off == 1 ? "gov" : G.off == 2 ? "pres" : ({ 0: "sea
 // never from the tab. cpFace rings it with a tone; cpMapH draws the real map with the home state and the states in play marked.
 // The person a line of text names, if it names anyone (earliest full name in the text); never a guess from context.
 function cpNamed(text) {
-  const t = String(text || ""); let best = null, bi = 1e9;
+  const t = String(text || ""), gv = typeof govNamed === "function" ? govNamed(t) : null; if (gv) return gv; let best = null, bi = 1e9;
   const look = m => { if (!m || !m.nm || m.nm.length <= 5) return; const i = t.indexOf(m.nm); if (i >= 0 && i < bi) { best = m; bi = i; } };
   for (const c of CHALL) for (const m of members(c)) look(m);
   const pl = G.pool || {}; for (const id in pl) look(pl[id]);
