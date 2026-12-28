@@ -457,8 +457,8 @@ function pdWorth(x, o) {
   if (!c.R && G.sx && G.sx.pr && G.sx.pr.some(p => qlab(p.q) === x.q && p.h === x.h) && !pdStory(x, o)) s -= 4;
   return s + (pdHash(o + x.h) % 100) / 200;
 }
-const pdBig = x => { const c = pdRead(x); return !!c.R && (c.R.i >= 9 || c.R.t === "storm" && c.home || c.R.t === "shut"); };  // every paper has to run it
-const pdFront = x => { const c = pdRead(x); return !!c.R && (c.R.i >= 10 || c.R.t === "storm" && c.home); };                  // and lead with it
+const pdBig = x => { const c = pdRead(x); return !!c.R && (c.R.i >= 9 || c.R.t === "peach" && c.R.i > 8 || c.R.t === "storm" && c.home || c.R.t === "shut"); };  // every paper has to run it
+const pdFront = x => { const c = pdRead(x); return !!c.R && (c.R.i >= 10 || c.R.t === "storm" && c.home || c.R.t === "peach" && /^(?:House impeaches President|President .+ is acquitted)/.test(c.x.h)); };                  // and lead with it
 
 // ---- One quarter's papers. Every report goes to at least one paper; a big one goes to all three.
 const PDSIZE = { led: 9, her: 7, dis: 6 }, PDD = new Map();
