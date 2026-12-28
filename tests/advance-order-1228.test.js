@@ -12,11 +12,12 @@ test("advance: warning first, then the advance, then the quarter report; season 
     const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
     p.on("pageerror", e => errs.push(String(e.message).slice(0, 160)));
     await p.goto(g.url); await p.waitForTimeout(800);
-    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; G.inbox = []; for (let i = 0; i < 4; i++) { if (G.en) enClose(); G.inbox = []; tick(1); } render(); });
+    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; G.inbox = []; for (let i = 0; i < 4; i++) { if (G.en) enClose(); G.inbox = []; tick(1); } for (let i = 0; i < 3 && !advBrief(1); i++) { if (G.en) enClose(); tick(1); } render(); });
     await p.waitForTimeout(600);
     const q0 = await p.evaluate(() => G.n.q);
-    const open = await p.evaluate(() => G.inbox.filter(i => i.st === "open" && (i.k === "vote" || i.k === "floor" || i.k === "ask")).length);
-    assert.ok(open > 0, "the fixture needs an open vote or request, found " + open);
+    // PR 1049 (newer head): a lone polite endorsement request no longer stops the advance, so the fixture needs something that does.
+    const open = await p.evaluate(() => { const b = advBrief(1); return b ? b.ids.length : 0; });
+    assert.ok(open > 0, "the fixture needs a decision that stops the advance, found " + open);
     // 1. the first press only warns: no quarter passes, no report appears
     await p.click("#bar button.big"); await p.waitForTimeout(500);
     assert.equal(await p.evaluate(() => G.n.q), q0, "the warning must not advance the quarter");

@@ -16,7 +16,7 @@ test("lost primary: the desk names the remaining term and the bills that would d
   assert.doesNotMatch(t0, /next general election is/);
   g.run(`const b=fileBill?0:0`);
   g.run(`G.bills.push({id:9001,t:"Library Act",sp:{id:0,p:"D"},cos:[],org:pch(),ch:pch(),st:"committee",ver:{},req:0})`);
-  assert.match(g.run("lastMonths()"), /Your one live bill: none has a co-sponsor who would carry it on; “Library Act” dies with your term unless it passes first\./);
+  assert.match(g.run("lastMonths()"), /Your one live bill: none has a co-sponsor who can carry it on; “Library Act” dies with your term unless it passes first\. A bill that has not become law when its session ends is dead and must be filed again, whoever carries it\./);
   assert.equal(g.run("saveText()").length > 0, true);
   g.run(`G.bills=G.bills.filter(b=>b.id!=9001)`);
   assert.equal(g.run("saveText()"), before, "reading the text changes nothing");
