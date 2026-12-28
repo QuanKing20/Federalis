@@ -44,7 +44,10 @@ const PFQ = {
   stcut: { D: ["A formula cannot tell a classroom from a ribbon cutting.", "The families who use these programs did not write this budget."], R: ["The state promised more than it collects. This is what that looks like.", "A budget that has to be cut in the middle of the year was never balanced."] }
 };
 function pfSay(t, f, o, k) { const p = o === "her" ? "D" : "R", q = f["q" + p], L = PFQ[t]; return q && L ? ` ${q[0]}, the ${q[1]}, said: “${L[p][k % L[p].length]}”` : ""; }
-const pfRace = b => { const w = b.match(/^(.+?) (?:\((\w)\) )?won .+? with ([\d.]+)% of the vote/), o = b.match(/ahead of (.+?) (?:\((D|R|independent)\) )?at ([\d.]+)%/); return w && o ? { w: w[1], ws: w[3], o: o[1], os: o[3], m: f1(+w[3] - +o[3]) } : null; };
+// a president who wins the electoral votes and loses the popular vote: the winner's share comes first, then the rival who had more votes
+const pfSplit = b => { const m = b.match(/^(.+?) (?:\((\w+)\) )?won .+? race with (\d+) electoral votes, despite finishing second in the popular vote: ([\d.]+)% to ([\d.]+)% for (.+?)(?: \((D|R|independent)\))?\./); return m && { w: m[1], wp: m[2], ev: m[3], ws: m[4], os: m[5], o: m[6], op: m[7], m: f1(m[5] - m[4]), split: 1 }; };
+const pfSplitT = r => `${r.w} won with ${r.ev} electoral votes, but ${r.o} had more of the popular vote${r.os === r.ws ? `, by less than a tenth of a point` : `, ${r.os}% to ${r.ws}%`}.`;
+const pfRace = b => { const s = pfSplit(b); if (s) return s; const w = b.match(/^(.+?) (?:\((\w)\) )?won .+? with ([\d.]+)% of the vote/), o = b.match(/ahead of (.+?) (?:\((D|R|independent)\) )?at ([\d.]+)%/); return w && o ? { w: w[1], ws: w[3], o: o[1], os: o[3], m: f1(+w[3] - +o[3]) } : null; };
 const pfCong = (cg, a, b) => cg[0] === cg[1] ? `${PFN(cg[0])} control both chambers` : `${PFN(cg[0])} control ${a} and ${PFN(cg[1])} control ${b}`;
 const PFT = {
   rec: (e, y, f, k) => ({
@@ -59,13 +62,13 @@ const PFT = {
     dis: `${f.pr ? `President ${f.pr} and Congress` : "The President and Congress"} could not agree on what to spend.${f.dpt ? ` The government already owes ${f.dpt}% of GDP and runs a deficit of ${f.def}%.` : ""}${pfSay("shut", f, "dis", k)}` }),
   pres: (e, y, f) => { const r = pfRace(y.b); return {
     her: `${f.hs ? `${f.P} ${f.hw === e.p ? "went with the winner" : "voted the other way"}: ${PFN(f.hw)} took ${f.hs}% of the vote shared by the two parties there. ` : ""}${e.inc === 1 ? `${pdLast(e.nm)} already holds the office and begins another term` : e.inc === 0 ? "The winner takes over" : "The winner starts the term"} with national unemployment at ${f.nu}% and ${f.pov}% of people in ${f.P} living in poverty.`,
-    dis: `${r ? `The margin over ${r.o} was ${r.m} points. ` : ""}${f.dpt ? `${e.inc === 1 ? `On ${pdOwn(pdLast(e.nm))} watch so far, Washington has` : "The next president inherits"} a federal debt of ${f.dpt}% of GDP and a deficit of ${f.def}%. ` : ""}${f.cg ? `In Congress, ${pfCong(f.cg, "the House", "the Senate")}.` : ""}`.trim() }; },
+    dis: `${r && r.split ? pfSplitT(r) + " " : r ? `The margin over ${r.o} was ${r.m} points. ` : ""}${f.dpt ? `${e.inc === 1 ? `On ${pdOwn(pdLast(e.nm))} watch so far, Washington has` : "The next president inherits"} a federal debt of ${f.dpt}% of GDP and a deficit of ${f.def}%. ` : ""}${f.cg ? `In Congress, ${pfCong(f.cg, "the House", "the Senate")}.` : ""}`.trim() }; },
   govw: (e, y, f) => { const r = pfRace(y.b), S = pdThird(y.b).match(/([^.]+ did the most for the winner\.)/); return {
     her: `${e.inc === 1 ? `${e.nm} stays in charge of` : e.inc === 0 ? `${e.nm} takes over` : `${e.nm} will govern`} a state where unemployment is ${f.u}% and ${f.pov}% of people live in poverty.${f.cg ? ` In the legislature, ${pfCong(f.cg, "the House", "the Senate")}.` : ""}`,
     dis: `${r ? `The margin over ${r.o} was ${r.m} points.` : ""}${S ? " " + S[1].trim() : ""}${f.res ? ` The state has ${f.res} in reserve.` : " The state’s reserve is empty."}`.trim() }; },
   me: (e, y, f) => { const b = pdThird(y.b), r = pfRace(b), S = b.match(/%\. (.+)$/); if (!r) return null; const nm = G.me.nm, l = pdLast(nm); return {
     her: `${e.won ? `${nm} won the ${e.r} race against ${r.o}. ` : `The winner is ${r.w}. `}${S ? S[1] + " " : ""}Unemployment in ${f.P} is ${f.u}%, and ${f.pov}% of people live in poverty.${/legislative/.test(e.r) && f.dst ? ` ${e.won ? `${l} will speak for` : `${pdLast(r.w)} will speak for`} ${f.dst}.` : ""}`,
-    dis: `${r.w} beat ${r.o} by ${r.m} points, ${r.ws}% to ${r.os}%.${f.res ? ` The state has ${f.res} in reserve, and the winner will help decide what becomes of it.` : ""}` }; },
+    dis: `${r.split ? pfSplitT(r) : `${r.w} beat ${r.o} by ${r.m} points, ${r.ws}% to ${r.os}%.`}${f.res ? ` The state has ${f.res} in reserve, and the winner will help decide what becomes of it.` : ""}` }; },
   storm: (e, y, f) => { const d = (y.b.match(/about ([\d.]+) points/) || [])[1]; return d ? {
     led: `${y.b}${f.g ? ` The governor of ${e.P} is ${f.g[0]}, a ${pdParty(f.g[1])}.` : ""}`,
     her: `Unemployment in ${e.P} was already ${f.u}%, and ${f.pov}% of people there live in poverty. Those with the least to rebuild with will need the most help.`,

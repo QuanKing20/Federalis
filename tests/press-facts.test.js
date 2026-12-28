@@ -90,3 +90,10 @@ test("a new law is told from different angles: what it does and who gains, or wh
   assert.ok(n >= 5, "laws in both: " + n); assert.equal(alike, 0); assert.ok(her.some(x => /stands to gain/.test(x.b))); assert.ok(dis.some(x => /a year (?:worse|better) off/.test(x.b))); assert.ok(dis.some(x => /leader in the .+ voted no/.test(x.b)));
   for (const x of L) assert.doesNotMatch(x.b, /Dana Whitfield, the \w+ leader/, x.b);
 });
+
+test("a president who loses the popular vote: every candidate is in the drawing and no paper claims a winning margin", () => {
+  const b = "Beth Yoder (R) won the presidential race with 283 electoral votes, despite finishing second in the popular vote: 45.1% to 46.7% for Walter Kim (D). Also on the ballot: Opal Dunn (independent) at 8.2%.", h = "2032 presidential election: Republican Beth Yoder wins with 283 electoral votes";
+  const r = J(RUNS[0], `(()=>{const f=(b,h)=>PDO.map(o=>{const x={q:"Q8 2099",h,b,f:{P:"Ohio",u:"4.0",pov:"12.0",nu:"4.0",dpt:"110",def:"6.0",hw:"R",hs:"55.0",inc:1}};G.news.unshift(x);PDD.clear();const r=[framed(x,o),pdPicture(x,o)];G.news.shift();PDD.clear();return r});return{a:f(${JSON.stringify(b)},${JSON.stringify(h)}),y:f(${JSON.stringify(b)}.replace("Beth Yoder (R)","You"),"You win the presidential race"),t:f(${JSON.stringify(b)}.replace("46.7","45.1"),${JSON.stringify(h)})}})()`);
+  for (const k of ["a", "y"]) for (const [f, pic] of r[k]) { for (const n of ["Walter Kim", "Opal Dunn"]) if (/Share of the vote/.test(pic)) assert.ok(pic.includes(n), n); assert.doesNotMatch(f.h + f.b, /undefined|NaN|beat|margin/); }
+  assert.match(r.a[0][1], /Beth Yoder 45\.1%, Walter Kim 46\.7%, Opal Dunn 8\.2%/); assert.match(r.a[2][0].b, /Walter Kim had more of the popular vote, 46\.7% to 45\.1%/); assert.match(r.y[2][0].b, /Dana Whitfield won with 283 electoral votes, but Walter Kim/); assert.match(r.t[2][0].b, /by less than a tenth of a point/);
+});
