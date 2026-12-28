@@ -28,7 +28,7 @@ test("reading what every answer would do changes neither the game nor its dice",
 
 // Once, drawing a bill-signing card signed and then vetoed the real bill (GA governor, 2026-12-28), because one lookup reached the real game. Every answer of every kind of card, the save compared after each card.
 const VIEW = `JSON.stringify([tab,msg,DR,TTL,TXT,DFID,DRC,ICH,CHV,CHVO,STC,CD,SXV,PRO,TTLX,HM,DKS,HSUB,XSEL,CTV,CTC,CTA,NWS,RKS,ESUB,ENSUB,JSUB,SVWARN,SVFAIL,ADV,ST,sxActing,hnK,rndB,rndN,CXDRY,CXW])`;
-for (const c of [["GA", "R", 21, 1], ["OH", "R", 6, 2], ["TX", "D", 9, 0], ["PA", "D", 11, 0]]) test(`drawing any card, with every answer tried, leaves the save and the desk as they were: ${c.join(" ")}`, () => {
+for (const c of [["GA", "R", 21, 1], ["OH", "R", 4, 2], ["TX", "D", 9, 0], ["PA", "D", 11, 0]]) test(`drawing any card, with every answer tried, leaves the save and the desk as they were: ${c.join(" ")}`, () => {
   const g = start(...c), kinds = new Set(), bad = []; let n = 0;
   for (let q = 0; q < 22; q++) {
     g.run("tick();if(G.en)G.en.seen=1");
