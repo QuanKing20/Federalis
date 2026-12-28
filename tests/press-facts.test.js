@@ -34,6 +34,7 @@ test("many alike reports in one quarter are one story, with everybody still in i
 test("the drawing belongs to the story: seats for the census, votes for a veto, a tally for a round-up", () => {
   const by = t => PIX.filter(p => p.t === t); for (const t of ["censusx", "veto", "mretire"]) assert.ok(by(t).length, t + " was played");
   for (const p of by("censusx")) { assert.match(p.s, /Gain seats[\s\S]*Lose seats/); for (const m of p.b.split(". ")[0].matchAll(/([A-Z][a-z]+(?: [A-Z][a-z]+)*) (?:gains|loses) (\w+)/g)) assert.ok(p.s.includes(m[1]), m[1]); assert.doesNotMatch(p.s, /pd-scene/); }
+  for (const [d, x] of DAYS.flatMap(d => d.papers.flat().filter(x => x.t === "censusx").map(x => [d, x]))) if (/loses[^.]*Pennsylvania/.test(x.b) && d === DAYS.slice(20).find(z => z.q === d.q)) assert.match(x.f.b, /Pennsylvania/, "the home state is named in every paper");
   for (const p of by("veto")) { const v = p.b.match(/Yeas (\d+), Nays (\d+)/); if (v) assert.ok(p.s.includes(`${v[1]} Yea · ${v[2]} Nay`), p.h); }
   for (const t of ["retire", "mretire", "mlost", "mrejn"]) for (const p of by(t)) assert.doesNotMatch(p.s, /data-scene="people-hall"/, p.h);
 });

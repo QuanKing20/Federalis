@@ -95,7 +95,10 @@ const PFB = {
     led: y.b + tie, her: `${l ? `${l} is the new leader. ` : ""}Every committee gets a new chair, and the new chairs decide which bills are heard.`,
     dis: `${PFN(e.p === "D" ? "R" : "D")} lost control. ${e.d === e.r ? `Each party has ${e.d} seats.${tie}` : `The count is now ${Math.max(e.d, e.r)} to ${Math.min(e.d, e.r)}.`}` }; },
   casting: (e, y) => { const m = y.b.match(/(passed|failed) (\d+)–(\d+) in the ([^;]+);/); return m ? { her: `The ${e.T} ${m[1]} in the ${m[4]} by a single vote. Had ${pdLast(G.me.nm)} voted the other way, it would have ${m[1] === "passed" ? "failed" : "passed"}.`, dis: `The count was ${m[2]}–${m[3]}. The bill ${m[1]}.` } : null; },
-  censusx: (e, y) => { const [a, b] = y.b.split("; "), z = b && b.split(/(?<=\.) /); return z && z.length > 1 ? { her: `${pdUp(z[0])} ${z.slice(1).join(" ")}`, dis: `${a.replace(/, and ([A-Z])/, ", and $1")}. ${z.slice(1).join(" ")}` } : null; },
+  censusx: (e, y) => { const [a, b] = y.b.split("; "), z = b && b.split(/(?<=\.) /); if (!(z && z.length > 1)) return null;
+    // the home state is news at home, whichever half of the count a paper prints
+    const H = sn(G.home), at = L => (pfSeats(L).find(v => v[0] === H) || [])[1], up = at(a), dn = at(z[0]), say = n => `${pfNum(n)} House seat${n === 1 ? "" : "s"}`, rest = z.slice(1).join(" ");
+    return { her: `${up ? `${H} gains ${say(up)}. ` : ""}${pdUp(z[0])} ${rest}`, dis: `${dn ? `${H} loses ${say(dn)}. ` : ""}${a}. ${rest}` }; },
   jobless: (e, y) => e.b ? { her: `A year ago ${e.a}% of the workforce was unemployed. Now it is ${e.b}%.`, dis: e.w || undefined } : null,
   rateh: (e, y) => { const m = y.b.match(/approved (\d+%) of the (.+?) requested; bills rise about ([\d.]+%)/); return m ? { her: `Households will pay about ${m[3]} more for the same electricity.`, dis: `The company asked for ${m[2]}. The commission gave it ${m[1]} of that.` } : null; },
   jret: (e, y) => { const m = y.b.match(/\((.+?)\) leaves the (.+?) at (\d+)\. (.+?) \((\w)\) will name/); return m ? { her: `${m[4]}, a ${pdParty(m[5])}, will choose the next justice.`, dis: `${e.nm} leaves at ${m[3]}. The justice was ${m[1]}.` } : null; },
@@ -284,3 +287,6 @@ const PFG = {
   recov: c => c.x.raw && c.x.raw.f && c.x.raw.f.gg ? pdNumG("+" + c.x.raw.f.gg + "%", "output over the past year") : null,
   law: (c, o) => o === "her" && c.e.L.length ? pfSubject(c, o) : null, stlaw: (c, o) => c.e.L.length ? pfSubject(c, o) : null, adopt: (c, o) => c.e.L.length ? pfSubject(c, o) : null
 };
+
+PDEDT.censusx = { led: ["A count every ten years moves more power than most elections do."], her: ["A seat in the House should mean the same voice for everyone counted. The new maps will show whether it does."], dis: ["Americans choose a state with a moving truck. States that lose people should ask why."] };
+PDEDT.mrejn = { led: ["The chamber may refuse a nominee. Somebody still has to run the department."], her: ["An empty office serves nobody. Both sides should settle on names."], dis: ["Consent is a check, and a check sometimes says no."] };
