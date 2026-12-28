@@ -4,9 +4,10 @@ const test = require("node:test"), assert = require("node:assert/strict"), fs = 
 const { previewLoader } = require("../tools/qa/play/preview-load");
 const load = previewLoader();
 const J = (g, code) => JSON.parse(g.run(`JSON.stringify(${code})`));
-function setup(hostile) {
+// The world is picked so that every scene below happens in it; a different first quarter in Congress moves which one that is.
+function setup(hostile, sd = 30) {
   const g = load();
-  g.run('newGame({st:"PA",pt:"D",sd:23,nm:"Fb QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}');
+  g.run(`newGame({st:"PA",pt:"D",sd:${sd},nm:"Fb QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}`);
   for (let i = 0; i < 4; i++) g.run("tick()");
   g.run(`(()=>{const c=pch(),src=G.bills.find(x=>x.p&&x.p.length&&x.lvl=="S");const b=mkB("Fb Act",JSON.parse(JSON.stringify(src.p)),{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,c,false);
    b.pass[c]=1;b.ver[c]=b.p;G.fbT=b.id;afterPass(b,c,b.p);const C=cmte(b.ch,b.cm);let n=0;
@@ -336,7 +337,7 @@ test("objections and the executive's price stand alone: the Following card and t
   assert.ok(!open.some(k => /^fb\d|^wh/.test(k)), JSON.stringify(open));
 });
 test("the player sees every card about their bill in the other chamber on the desk, not only in the inbox data", () => {
-  const g = setup(0);
+  const g = setup(0, 21);
   g.run("fbTick()");
   turnAgainst(g, 8);
   g.run("tick()");
