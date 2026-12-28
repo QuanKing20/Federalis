@@ -61,6 +61,7 @@ function nextBallotYr(k){if(!calOn())return null;const y0=NEXTY()+1;return calNe
 const CAL_BA={
  TX:{seat:{sig:500,fee:.75,v:1},ss:{sig:1000,fee:1.25,v:1}},
  NH:{seat:{sig:0,fee:.002,v:1},ss:{sig:0,fee:.01,v:1},ush:{sig:0,fee:.05,v:1},uss:{sig:0,fee:.1,v:1}},
+ IA:{seat:{sig:50,fee:0,v:1},ss:{sig:100,fee:0,v:1},ush:{sig:1726,fee:0,v:1},uss:{sig:3500,fee:0,v:1},gov:{sig:3500,fee:0,v:1}},
  IL:{seat:{sig:500,fee:0,v:0}},WA:{seat:{sig:580,fee:0,v:0}},
  FL:{seat:{sig:0,fee:1.782,v:1},ush:{sig:0,fee:10.44,v:1},uss:{sig:0,fee:10.44,v:1},gov:{sig:0,fee:8.484,v:1}},
  NC:{ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1}},

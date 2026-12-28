@@ -13,6 +13,7 @@ const ROOT = path.join(__dirname, "..", "desktop-preview"), run = runtime(ROOT),
 const get = (st, k) => JSON.parse(run(`JSON.stringify(CAL_BA.${st}&&CAL_BA.${st}.${k}||null)`));
 // [sig, fee in thousands] read from the statutes named in the research note
 const READ = {
+  IA: { seat: [50, 0], ss: [100, 0], ush: [1726, 0], uss: [3500, 0], gov: [3500, 0] },
   CO: { seat: [1000, 0], ss: [1000, 0], ush: [1500, 0], uss: [12000, 0], gov: [12000, 0] },
   HI: { seat: [0, .25], ss: [0, .25], ush: [0, .075], uss: [0, .075], gov: [0, .75] },
   OH: { seat: [50, 0], ss: [50, 0], ush: [50, 0], uss: [1000, 0], gov: [1000, 0] },
@@ -103,7 +104,15 @@ test("a first-time Ohio U.S. House candidate is told the count, the pace and the
   assert.match(run('legal("ush").bar'), /you need 50 valid petition signatures and have 0 signatures/);
   const plan = run('balPlan("ush")');
   assert.match(plan, /about \d+ valid signatures, so you need about \d+ slots? in all/);
-  assert.match(plan, /Filing closes February 4, 2028\./);
+  assert.match(plan, /Filing closes around February \(the 2026 calendar; primaries often move earlier in presidential years/);
+  assert.doesNotMatch(plan, /February 4/);
   run('G.me.pet={ush:50}');
   assert.equal(run('balPlan("ush")'), "", "nothing to explain once the signatures are in");
+});
+
+test("the plan names an exact filing day only for 2026, the year the dates were sourced", () => {
+  const src = fs.readFileSync(path.join(ROOT, "src", "candidacy.js"), "utf8");
+  assert.match(src, /yr===2026\|\|!raw/, "balPlan must fall back to a month for years the FEC calendar does not cover");
+  const doc = fs.readFileSync(path.join(__dirname, "..", "docs", "research", "ballot-access-50-states.md"), "utf8");
+  assert.match(doc, /3501\.01/); assert.match(doc, /\$3,480/); assert.match(doc, /\$3,500/); assert.match(doc, /\$352\.80/);
 });
