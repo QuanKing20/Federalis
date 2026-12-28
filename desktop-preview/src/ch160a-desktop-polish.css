@@ -452,3 +452,24 @@ html[data-graphics-sprint="1"] .shell main#main-content.view[data-screen="Histor
     font-size: calc(13px * var(--ts, 1));
   }
 }
+.trend-table {
+  background: #111e2bd9;
+  border: 1px solid #455666;
+  color: #edf0ee;
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-radius: 5px;
+  text-align: left;
+  font: 14px/1.5 var(--sans);
+}
+.trend-table summary { cursor: pointer; color: #f4d494; font-weight: 600; }
+.trend-table { grid-column: 1/-1; overflow: auto; }
+.trend-table table { width: 100%; font-variant-numeric: tabular-nums; text-align: right; }
+.trend-table th, .trend-table td { padding: 6px; border-bottom: 1px solid #344554; }
+.trend-table tr > :first-child { text-align: left; white-space: nowrap; }
+.trend-table td { white-space: nowrap; }
+.trend-table thead th { color: #f3d9a6; vertical-align: bottom; }
+/* A recorded tie-breaking VP vote is a separate decision, not a senator. */
+.rollcall-tiebreak { border-left: 3px solid #e4c58b; background: #a78c591c; padding: 9px 12px; color: #ecd9b6; line-height: 1.45; }
+.rollcall-tiebreak strong, .rollcall-tiebreak span { display: block; }
+.rollcall-tiebreak span { color: #dce6ed; font-size: .9rem; }

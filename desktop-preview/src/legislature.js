@@ -274,7 +274,7 @@ const LGX = (() => {
       <h3 class="lgx-div-title">${E(b.t)}</h3>
       <p class="lgx-sub">${E(st.records[0].date)} · ${total} members recorded · ${E(votingText(y.length, n.length, p.length, nv.length))} · grouped by the vote, not by party.</p>
       <div class="lgx-vote-totals">${groups.map(([k, label, ids]) => `<div class="lgx-vote-total v-${k}"><small>${label}</small><b>${ids.length}</b></div>`).join("")}</div>
-      ${personalVote(groups)}${full ? voteDetails(b) : ""}
+      ${rollcallTieH(b)}${personalVote(groups)}${full ? voteDetails(b) : ""}
       ${prev.length ? `<div class="lgx-div-recent">
         <label>Earlier recorded divisions
           <select class="lgx-previous" data-ch="${E(ch)}" onchange="LGX.previous(this)">
@@ -635,7 +635,7 @@ const LGX = (() => {
       box.innerHTML = `<div role="status"><h3 class="lgx-div-title">${E(b.t)}</h3>
         <p class="lgx-sub">${E(qOfLast(b))} · ${E(b.rcl.kind || "Roll call")}</p>
         <p class="lgx-sub">${groups.map(([, label, ids]) => label + " " + ids.length).join(" · ")}</p>
-        ${personalVote(groups)}</div>${voteDetails(b)}`;
+        ${rollcallTieH(b)}${personalVote(groups)}</div>${voteDetails(b)}`;
     },
     filterVotes(el) {
       const body = el.closest("[data-lgx-body]"), query = el.value.trim().toLowerCase();

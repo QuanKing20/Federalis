@@ -237,3 +237,11 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#1018](https://github.com/QuanKing20/Republic/pull/1018) | Graphics: Press front page on newsprint; People trust meters | `tests/press-people-1227.test.js`, `tests/bill-document-1227.test.js` |
 | [#1020](https://github.com/QuanKing20/Republic/pull/1020) | Nation scorecards and compact Courts bench cards | `tests/nation-courts-1227.test.js` |
 | [#1034](https://github.com/QuanKing20/Republic/pull/1034) | Fix Executive cabinet test: acting-head placeholder is not a missing face | `tests/screens2-1227.test.js` |
+| [#894](https://github.com/QuanKing20/Republic/pull/894) | Elections • show the correct seats, filing requirements and term limits | `tests/desktop-election-road.test.js` |
+| [#896](https://github.com/QuanKing20/Republic/pull/896) | Combined desktop • correct election calendars on the roster and power grid audit | `tests/desktop-election-road.test.js` |
+| [#899](https://github.com/QuanKing20/Republic/pull/899) | Desktop • exclude barred governor races from recommendations and eliminate roster label reflows | `tests/desktop-election-road.test.js` |
+| [#905](https://github.com/QuanKing20/Republic/pull/905) | Desktop • show live chamber majorities, committee peers, payroll risk and election briefs | `tests/desktop-career-paths.test.js` |
+| [#920](https://github.com/QuanKing20/Republic/pull/920) | Small polish from a new player's seat | `tests/stories-header-honest.test.js`, `tests/laws-singular.test.js`, `tests/people-show-all.test.js`, `tests/stalled-bill-guidance.test.js` |
+| [#936](https://github.com/QuanKing20/Republic/pull/936) | Court polish: bench card label once, state confirmation wording | `tests/court-bench-card-label.test.js`, `tests/confirmation-reason.test.js` |
+| [#989](https://github.com/QuanKing20/Republic/pull/989) | Desktop integration: insurance recurrence, record accuracy and bounded coalition rendering | `tests/desktop-record-accuracy-1227.test.js` |
+| [#990](https://github.com/QuanKing20/Republic/pull/990) | Integrate Senate conference tie-break and truthful recorded-division displays | `tests/desktop-rollcall-record-1227.test.js` |
