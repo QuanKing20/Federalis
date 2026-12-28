@@ -1,0 +1,86 @@
+"use strict";
+// Cards that come to governors, members of Congress and presidents: each answer must do something of its own, and the card must describe what the game then does.
+const test = require("node:test"), assert = require("node:assert/strict");
+const { previewLoader } = require("../tools/qa/play/preview-load");
+const load = previewLoader(), J = (g, code) => JSON.parse(g.run(`JSON.stringify(${code})`));
+const start = (st, pt, sd) => { const g = load(); g.run(`MN.on=0;newGame({st:"${st}",pt:"${pt}",sd:${sd},nm:"QA",start:"office",age:50});G.intro=0;render=function(){}`); return g; };
+const gov = (st = "OH", sd = 4) => { const g = start(st, "D", sd); g.run(`setExec("gov",G.me,"elected");G.off=1;syncSeat();tick();G.inbox.forEach(i=>{if(i.st=="open")i.st="done"})`); return g; };
+const pres = () => { const g = start("OH", "D", 24); g.run(`(()=>{setExec("pres",{nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1},"defeated");G.off=2})();tick(1);xNomAll("F")`); return g; };
+const due = `G.n.q+=6;pledgesDue()`;
+
+test("a governor keeps a promise with an order or a bigger budget, and breaks it by doing nothing", () => {
+  const g = gov(), mk = k => g.run(`G.dl=[];mkDeal({k:"pledge",by:"me",mid:0,cid:G.con[0].id,iss:"${k}",t:"act on ${k}",due:G.n.q+6})`), st = () => g.run("G.dl[0].st");
+  assert.match(g.run(`plSays("edu",G.con[0])`), /sign an order, raise its budget, or send a request/);
+  g.run("G.bills=[];G.done=[];G.ex.ord=[]");
+  mk("edu"); g.run(`G.ex.bud={l:"S",fy:2099,st:"open",rd:0,req:Object.fromEntries(BAREA.map(k=>[k,k=="edu"?1:0]))};bEnact(0);pledgesDue()`); assert.equal(st(), "kept", "a bigger budget line");
+  mk("hlt"); g.run(`G.ex.bud={l:"S",fy:2100,st:"open",rd:0,req:Object.fromEntries(BAREA.map(k=>[k,k=="hlt"?-1:0]))};bEnact(0);pledgesDue()`); assert.equal(st(), "open", "a cut keeps nothing");
+  g.run(due); assert.equal(st(), "broken"); assert.match(g.run("G.dl[0].why"), /no order, budget increase or request/);
+  mk("wel"); g.run(`(()=>{const s=G.S[G.home],id="tx";(s.laws=s.laws||[]).push({id,t:"x",items:[{p:{t:"mw",v:9}}]});G.ex.ord.push({l:"S",q:G.n.q,st:"act",refs:[[G.home,id]]})})()`);
+  assert.equal(g.run(`ordHas(G.ex.ord[0],"wel")`), true, "the fixture is an order on the issue"); g.run("pledgesDue()"); assert.equal(st(), "kept", "an order on the issue");
+  // a promise to amend one law is about that law, so an order on the issue does not settle it
+  mk("wel"); g.run(`G.dl[0].law="L9";${due}`); assert.equal(st(), "broken");
+});
+
+test("a legislator still needs a bill of their own", () => {
+  const g = start("OH", "D", 3); assert.match(g.run(`plSays("edu",G.con[0])`), /your bill on education must reach a committee vote/);
+  g.run(`G.bills=[];G.done=[];G.dl=[];mkDeal({k:"pledge",by:"me",mid:0,cid:G.con[0].id,iss:"edu",t:"x",due:G.n.q+6});G.dl[0].bud=G.n.q;${due}`); assert.equal(g.run("G.dl[0].st"), "broken");
+});
+
+test("a promise to an interest group is counted, comes due, and ends if you leave office", () => {
+  const g = start("OH", "D", 3); g.run(`G.inbox=[];G.dl=[];ecnPost("Housing","ten","hou",null,"Rents are up.")`);
+  const id = g.run(`G.inbox[0].id`); assert.match(g.run(`G.inbox[0].opts[0].l`), /a promise due in six quarters/);
+  g.run(`inboxAct(${id},"pledge")`); assert.equal(g.run("G.dl.length"), 1); const r = g.run("G.grp.ten.rel");
+  g.run(`ecnPost("Housing","ten","hou",null,"Again.");inboxAct(G.inbox.find(i=>i.st=="open").id,"pledge")`); assert.equal(g.run("G.dl.length"), 1, "saying it twice makes no second promise"); assert.ok(g.run("G.grp.ten.rel") <= r + 1);
+  const r1 = g.run("G.grp.ten.rel"); g.run(`G.bills=[];G.done=[];${due}`); assert.equal(g.run("G.dl[0].st"), "broken"); assert.ok(g.run("G.grp.ten.rel") < r1 - 8, "the group turns on you");
+  g.run(`G.dl=[];mkDeal({k:"pledge",by:"me",mid:0,grp:"ten",iss:"hou",t:"x",due:G.n.q+6});G.off=-1;pledgesLapse()`); assert.equal(g.run("G.dl[0].st"), "void");
+  const c = start("OH", "D", 3); c.run(`G.off=-1;G.dl=[];G.inbox=[];ecnPost("Housing","ten","hou",null,"x")`); assert.doesNotMatch(c.run("G.inbox[0].opts[0].l"), /due in six quarters/); c.run(`inboxAct(G.inbox[0].id,"pledge")`); assert.equal(c.run("G.dl.length"), 0, "no office, nothing to come due");
+});
+
+test("sitting down with a group brings in the other side and says what is really wrong", () => {
+  const g = start("OH", "D", 3), out = z => g.run(`(()=>{const x=h0().ec.ind[1];Object.assign(x,${z});G.inbox=[];G.cap=3;ecnPost("Manufacturing","lab","lay",1,"x");let o="";ecnAns(G.inbox[0],"visit",t=>o=t);return o})()`);
+  const c0 = g.run("G.grp.cha.rel"); assert.match(out("{d:.9,m:0}"), /Orders are the problem.*10% less/); assert.ok(g.run("G.grp.cha.rel") > c0);
+  assert.match(out("{d:1.05,m:0}"), /costs eat the profit/); assert.match(out("{d:1.05,m:99}"), /worst seems to be over/);
+  g.run("G.cap=0"); const w = g.run(`(()=>{let o="";ecnAns(G.inbox[0],"visit",t=>o=t);return o})()`); assert.match(w, /schedule was full/);
+});
+
+test("moving one case to the front makes the others wait longer, and the head remembers", () => {
+  const g = gov(); const r = J(g, `(()=>{const a=G.ex.ag.S[0];a.bk=10;const s=STY.con.mk("S",a),h=headOf(a),r0=relOf(h);const t=STY.con.act(s,"order");return{bk:a.bk,dr:relOf(h)-r0,t,res:s.d.res}})()`);
+  assert.equal(r.bk, 12); assert.ok(r.dr < 0); assert.equal(r.res, 1); assert.match(r.t, /everyone else waits longer/);
+});
+
+test("one failing department at a time, in plain words, naming the others", () => {
+  const g = gov(); g.run(`for(const i of[0,1,2])Object.assign(G.ex.ag.S[i],{perf:25,bk:20,stf:35,mor:60})`);
+  assert.ok(g.run("STY.agf.scan().length") >= 3); const b = g.run(`STY.agf.ask(STY.agf.mk("S",G.ex.ag.S[0])).body`);
+  assert.match(b, /About 240 student aid cases are stuck at the State Department of Education/); assert.match(b, /Only 35 of every 100 jobs/); assert.match(b, /The State Department of [^.]* and the State Department of [^.]* are in trouble too/); assert.doesNotMatch(b, /\/100|points? of backlog|undefined/);
+  assert.equal(g.run("STY.agf.scan().length"), 0, "no second card while one is open");
+  assert.match(g.run(`(()=>{const a=G.ex.ag.S[0];a.stf=70;a.mor=20;return agfSays("S",a)})()`), /worn out/); assert.match(g.run(`(()=>{const a=G.ex.ag.S[0];a.head=null;return agfSays("S",a)})()`), /Nobody is in charge/);
+});
+
+test("the stronger the reason for a dismissal, the better an answer works and the less silence costs", () => {
+  const g = gov(), r = J(g, `[0,1,2].map(fx=>{const h={int:.5};G.pub=[];const m=headOf(G.ex.ag.S[0]);exFiredAct({hid:m.id,fx,l:"S"},"ignore",()=>{});return{p:firedOdds(fx,h),w:G.pub[0].w}})`);
+  assert.ok(r[0].p < r[1].p && r[1].p < r[2].p); assert.ok(r[0].w < r[1].w && r[1].w < r[2].w && r[2].w < 0, JSON.stringify(r));
+  const t = J(g, `["you replaced them","corruption finding","performance","ethics complaint","a cabinet dispute"].map((why,i)=>{G.inbox=[];const m=headOf(G.ex.ag.S[i]);m.int=0;for(let q=0;q<60&&!G.inbox.length;q++){G.n.q=q;exFiredReport({hid:m.id,l:"S",ag:G.ex.ag.S[i].id,why})}const x=G.inbox[0];return x&&{b:x.body,fx:x.fx}})`);
+  const w = J(g, `[0,2].map(fx=>{G.cap=3;G.inbox=[];const m=headOf(G.ex.ag.S[0]);m.int=.5;post("exec",{key:"f"+fx,sub:"frd",hid:m.id,l:"S",ag:"edu",fx,t:"x",body:"x",opts:[{id:"rebut",l:"x"},{id:"ignore",l:"y"}],dl:2});return chxNow("i:"+G.inbox[0].id+":rebut").aim})`);
+  assert.ok(w[0] && w[1] && w[0].lv < w[1].lv && w[1].lv >= 4, "the word follows the record: " + JSON.stringify(w));
+  assert.deepEqual(t.map(x => x.fx), [0, 2, 1, 0, 0]); for (const x of t) assert.doesNotMatch(x.b, /over you replaced|undefined/); assert.match(t[0].b, /never said in public why/); assert.match(t[1].b, /finding against them is public/);
+});
+
+test("a dismissal over real ethics findings carries the finding with it, one on a thin complaint does not", () => {
+  const g = gov(), r = J(g, `[1,0].map(bad=>{const a=G.ex.ag.S[bad?0:1],h=headOf(a);let n=0;h.int=bad?0:1;a.err=bad?1:0;G.ex.cr=[];post("exec",{key:"e"+bad,sub:"eth",l:"S",ag:a.id,mid:h.id,t:"x",body:"x",why:"x",opts:[{id:"fire",l:"x"}],dl:2});const it=G.inbox.find(i=>i.key=="e"+bad);exAct(it,"fire",t=>{it.res=t});return{fx:(G.ex.cr.find(c=>c.k=="fired")||{}).fx,res:it.res}})`);
+  assert.deepEqual(r.map(x => x.fx), [2, 0], JSON.stringify(r));
+  for (const x of r) assert.equal(x.fx, /had accepted gifts/.test(x.res) ? 2 : 0, JSON.stringify(x));
+});
+
+test("disaster aid: what Washington leaves out, the state pays, and its governor and senators remember", () => {
+  const r = {}; for (const oid of ["full", "part", "deny"]) { const g = pres(); g.run("G.S.MA.sh=4;exDisaster('MA','Flood',4)");
+    r[oid] = J(g, `(()=>{const it=openI().find(i=>i.sub=="fda"&&i.did==G.ex.did),s=G.S.MA,gv=sxGov("MA"),se=members("USS").filter(m=>m.st=="MA"&&!m.P),d=G.ex.dis.find(x=>x.id==it.did),b={res:s.res,g:relOf(gv),s:se.map(relOf)},full=drfCost(d,1);G.pub=[];inboxAct(it.id,"${oid}");const o={paid:Math.round((b.res-s.res)*s.pop),full,g:relOf(gv)-b.g,s:se.map((m,i)=>relOf(m)-b.s[i]),w:G.pub[0].w,res:it.res};if("${oid}"=="deny"){exAidAct({did:d.id},"late",()=>{});o.back=Math.round((b.res-s.res)*s.pop)}return o})()`); }
+  assert.equal(r.full.paid, 0); assert.ok(Math.abs(r.part.paid - r.part.full / 2) <= 1); assert.ok(Math.abs(r.deny.paid - r.deny.full) <= 1); assert.equal(r.deny.back, 0, "late aid gives it back");
+  assert.ok(r.full.g > 0 && r.part.g < 0 && r.deny.g < r.part.g, JSON.stringify(r)); assert.equal(r.deny.s.length, 2); assert.ok(r.deny.s.every(x => x < 0)); assert.ok(r.full.w > r.part.w && r.part.w > r.deny.w);
+  assert.match(r.part.res, /pays the other \$/);
+});
+
+test("the cards state what each answer means before it is picked", () => {
+  const g = pres(); g.run("exDisaster('MA','Flood',4)"); const id = g.run("openI().find(i=>i.sub=='fda'&&i.did==G.ex.did).id");
+  const L = J(g, `["full","part","deny"].map(o=>cxlOf("i:${id}:"+o))`); for (const l of L) assert.match(l, /\$[\d.,]+/); assert.equal(new Set(L).size, 3);
+  for (const s of ["lay", "hou", "hot", "tar"]) { g.run(`G.inbox.forEach(i=>i.st="done");ecnPost("X","lab","${s}",${s == "lay" || s == "hot" ? 1 : null},"x")`); assert.match(g.run(`cxlOf("i:"+G.inbox.find(i=>i.k=="ecn"&&i.st=="open").id+":visit")`), /Neither side gets a promise/); }
+});

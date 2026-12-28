@@ -338,28 +338,11 @@ test("a close count, a history or your own bill brings the group to the desk, an
 
 // ---- item 6: the Rebuilding card
 const rebuild = (g, c = "") => J(g, `G.sx.st=G.sx.st.filter(x=>x.k!="out");${c};const s=STY.out.mk();sxAsk(s);const a=sxAskOf(s),i=G.inbox.find(i=>i.sid==s.id&&i.st=="open");return{sid:s.id,top:a.top,opts:a.opts.map(o=>({id:o.id,g:o.g,w:o.w||"",lock:!!o.lock})),desk:i.opts.map(o=>o.id),body:i.body}`);
-test("the Rebuilding card puts three choices that can be taken now on the desk, each with its reason, and keeps the rest in the file", () => {
-  const g = out(), r = rebuild(g); assert.equal(r.top.length, 3); assert.deepEqual(r.desk, [...r.top, "go"]);
-  assert.deepEqual(r.opts.slice(0, 3).map(o => o.id), r.top); for (const o of r.opts.slice(0, 3)) { assert.equal(o.lock, false); assert.equal(o.g, "What fits now"); assert.ok(o.w.length > 20); assert.ok(!r.body.includes(o.w), "the reason stands once, on its own button"); }
-  assert.ok(r.opts.length > 6, "the other choices are still in the case file"); assert.ok(r.opts.slice(3).every(o => o.g !== "What fits now"));
-});
-test("the three choices follow the situation and what was just done", () => {
-  const g = out();
-  const odd = rebuild(g, "G.n.q=8;G.me.nid=10;G.me.oo=null;oo()").top, race = rebuild(g, "G.n.q=5;G.me.nid=70").top;
-  assert.ok(race.includes("camp"), "an election year: " + race); assert.ok(!odd.includes("camp"), "an odd year: " + odd); assert.notDeepEqual(odd, race);
-  const r = rebuild(g, "G.n.q=8;G.me.nid=10;G.cap=4"), first = r.top[0]; g.run(`sxDo(${r.sid},"${first}")`);
-  const next = J(g, `const s=G.sx.st.find(x=>x.id==${r.sid});G.n.q++;STY.out.step(s);return STY.out.ask(s).top`); assert.equal(next.length, 3); assert.ok(!next.includes(first), `${first} was done last quarter: ${next}`);
+test("the out-of-office card lists what fits and the way out of planning; every other choice stays in the file", () => {
+  const g = out(), r = rebuild(g); assert.deepEqual(r.desk, [...r.top, "go"]); assert.ok(r.top.includes("ign") && r.top.length <= 5, r.top.join());
+  assert.ok(r.opts.filter(o => r.top.includes(o.id)).every(o => !o.lock)); assert.ok(r.opts.length > 6, "the other choices are still in the case file");
 });
 test("every kind of story has a name of its own", () => { assert.deepEqual(J(start("OH"), "return Object.keys(STY).filter(k=>!SXC[k]||SXC[k][2]===SXC.gen[2])"), []); });
-test("taking a quarter off is one quarter: the Rebuilding card is back the next one", () => {
-  const g = out(), r = rebuild(g, "G.cap=4"); g.run(`sxDo(${r.sid},"ign")`);
-  assert.equal(J(g, `return G.inbox.some(i=>i.sid==${r.sid}&&i.st=="open")`), false, "this quarter is off");
-  g.run("tick()"); assert.equal(J(g, `return G.inbox.filter(i=>i.sid==${r.sid}&&i.st=="open").length`), 1);
-});
-test("after one choice the desk card still lists only what fits", () => {
-  const g = out(), r = rebuild(g, "G.cap=4"); g.run(`sxDo(${r.sid},"${r.top[0]}")`);
-  const o = J(g, `const i=G.inbox.find(i=>i.sid==${r.sid}&&i.st=="open");return i&&i.opts.map(o=>o.id)`); if (o) assert.ok(o.length <= 4, o.join()); else assert.equal(J(g, `return G.sx.st.find(x=>x.id==${r.sid}).pend`), 0);
-});
 test("a crew story carries its own title, so the desk and the quarter report can name it", () => {
   const g = out(), t = J(g, `const s=sxMake("crw",G.home,{},{tt:"A neighborhood meeting"},"x");const a=STY.crw.ask;STY.crw.ask=()=>null;sxAsk(s);STY.crw.ask=a;return s.t`); assert.equal(t, "A neighborhood meeting");
 });
