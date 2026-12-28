@@ -87,9 +87,14 @@ jobs:
           Start-Sleep 2
           $f0 = $null; for ($k = 0; $k -lt 20 -and -not $f0; $k++) { $f0 = Get-Page "http://127.0.0.1:47725/"; if (-not $f0) { Start-Sleep -Milliseconds 500 } }; if (-not $f0 -or ([Text.Encoding]::UTF8.GetString([byte[]]$f0.RawContentStream.ToArray())) -ne 'foreign') { throw "test setup: the foreign program is not answering on the port before the launcher starts (exited: $($foreign.HasExited))" }
           $out = cmd /c "`"$d\START-REPUBLIC.cmd`" --no-open < nul 2>&1" | Out-String
+          $refusal = $LASTEXITCODE
           "start with a foreign program on the port said: $out"
           $f1 = Get-Page "http://127.0.0.1:47725/"; if ($foreign.HasExited -or -not $f1 -or ([Text.Encoding]::UTF8.GetString([byte[]]$f1.RawContentStream.ToArray())) -ne 'foreign') { throw "the launcher killed another program that was using the port" }
           Stop-Process -Id $foreign.Id -Force
+          if ($refusal -ne 1 -or $out -notmatch 'Republic was not started' -or $out -notmatch 'Nothing was changed') {
+            throw "Expected the occupied-port refusal with exit 1, received $refusal"
+          }
+          exit 0 # Both ownership probes and the expected rejection passed.
       - name: Check every picture, font and script in a real browser on the extracted folder
         shell: pwsh
         run: |
