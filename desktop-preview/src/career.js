@@ -465,7 +465,7 @@ function campElection(yr,out,mood){if(yr>=2032&&G.rb==null&&G.rc==1&&typeof reap
  const ex=[];
  if(C){aiAct(C,.4);blitz(C);resolve(C);if(C.k=="gov"||C.k=="pres")done[C.k]=1}
  for(const k of[...(govUpC(hs,yr)?["gov"]:[]),...(yr%4==0?["pres"]:[])])if(!done[k]){const N=npcRun(k,yr);applyContest(N,out);ex.push(N)}
- let pt=null;if(C){const prevOff=G.off,won=applyContest(C,out),me=G.me;pt=won;const r=C.res,w=r.winner;
+ let pt=null;if(C){const prevOff=G.off,won=applyContest(C,out),me=G.me;pt=won;const r=C.res,w=r.winner;if(C.player&&!won&&prevOff>=0&&G.off<0&&typeof ltLoss=="function")ltLoss(C,w);
   const v=ctLine(C,r);
   const pv=contestPopularShares(C,r),mine=C.nom[me.p]===me||C.ind===me,sh=C.ind===me?pv.I*100:me.p=="D"?pv.D*100:pv.R*100;
   if(!won&&C.player&&typeof OFC!=="undefined"&&OFC[contestOffice(C)]){const ok=contestOffice(C),prim=!mine,pl=w.p=="D"?"D":w.p=="R"?"R":"ind.";

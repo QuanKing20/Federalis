@@ -52,6 +52,28 @@ test("the farewell choices differ in what the chamber remembers, and the first s
   assert.notEqual(out.ltspeech.after, out.ltscore.after);
   assert.match(out.ltscore.after, /attack/); assert.match(out.ltquiet.after, /quietly/);
 });
+test("a general election lost gives one last-day card whose choice changes who remembers", () => {
+  const out = {};
+  for (const o of ["ltwalk", "ltstaff", "ltsilent"]) {
+    const g = load();
+    g.run('newGame({st:"PA",pt:"D",sd:23,nm:"Lt QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}');
+    g.run(`(()=>{const C={yr:2028,k:"seat",player:1};const w=members("SH").find(m=>!m.P&&m.p!="D");G.off=-1;ltLoss(C,w);G.ltW=w.id})()`);
+    const c = CARDS(g, "ltlast"); assert.equal(c.length, 1, "one last-day card");
+    assert.ok(c[0].opts.includes("ltwalk") && c[0].opts.includes("ltstaff") && c[0].opts.includes("ltsilent"));
+    out[o] = J(g, `(()=>{const it=G.inbox.find(i=>i.sub=="ltlast");const t=ltAct(it,"${o}");const w=who(G.ltW);return{t,mem:(w.mem||[]).some(x=>/walked them through/.test(x.t||"")),after:ltAfter(),org:(G.me.oo||{}).org||0}})()`);
+  }
+  assert.ok(out.ltwalk.mem && !out.ltstaff.mem && !out.ltsilent.mem, "only walking the winner through is remembered by the winner");
+  assert.ok(out.ltstaff.org > 0 && out.ltwalk.org == 0, "placing staff builds organization");
+  assert.match(out.ltwalk.after, /walked/); assert.match(out.ltstaff.after, /staff/); assert.match(out.ltsilent.after, /without a word/);
+});
+test("a governor in the last quarters gets two clemency petitions to decide, and no bill card", () => {
+  const g = load();
+  g.run('newGame({st:"PA",pt:"D",sd:23,nm:"Lt Gov",start:"office",age:50});G.intro=0;MN.on=0;render=function(){}');
+  g.run('(()=>{G.off=1;setExec("gov",G.me,"elected");G.me.nr={yr:seatYr(),q:G.n.q};let n=0;while(!ltOn()&&n++<30)tick();ltTick()})()');
+  const pdn = J(g, `G.inbox.filter(i=>i.sub=="pdn"&&i.st=="open").length`);
+  assert.ok(pdn >= 2, "at least two petitions are waiting");
+  assert.equal(CARDS(g, "ltbill").length, 0);
+});
 test("shipped: script tag, inventory entry and research note exist", () => {
   assert.match(fs.readFileSync("desktop-preview/index.html", "utf8"), /src\/lastterm\.js/);
   assert.ok(JSON.parse(fs.readFileSync("desktop-preview/tools/runtime-profile/inventory.json", "utf8"))["src/lastterm.js"]);
