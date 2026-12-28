@@ -170,3 +170,72 @@ test("playing to Ohio's 2028 filing: the last quarter that accepts a filing is t
   assert.deepEqual(seen.map(s => s[1]), [true, true, true, true, false, false], "filing is accepted through the last quarter of 2027 and not after");
   assert.deepEqual(seen.map(s => s[2]).slice(0, 5), ["prim", "prim", "prim", "prim", "gen"], "the primary is decided in the first quarter of 2028");
 });
+
+test("Texas: first Tuesday in March primary and second Monday in December filing deadline, worked out by year (Election Code 41.007, 172.023)", () => {
+  const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const parse = (t) => { const m = /^(\w+) (\d+), (\d+)$/.exec(t); assert.ok(m, "an exact date: " + t); return new Date(Date.UTC(+m[3], MON.indexOf(m[1]), +m[2])); };
+  assert.equal(run('priTxt("TX",2026)'), "March 3, 2026"); assert.equal(run('filTxt("TX",2026)'), "December 8, 2025", "agrees with the FEC 2026 dates");
+  assert.equal(run('priTxt("TX",2028)'), "March 7, 2028"); assert.equal(run('filTxt("TX",2028)'), "December 13, 2027");
+  for (let y = 2026; y <= 2040; y += 2) {
+    const pri = parse(run(`priTxt("TX",${y})`)), fil = parse(run(`filTxt("TX",${y})`));
+    assert.equal(pri.getUTCDay(), 2); assert.equal(pri.getUTCMonth(), 2); assert.ok(pri.getUTCDate() <= 7, y + " first Tuesday");
+    assert.equal(fil.getUTCDay(), 1); assert.equal(fil.getUTCMonth(), 11); assert.equal(fil.getUTCFullYear(), y - 1); assert.ok(fil.getUTCDate() >= 8 && fil.getUTCDate() <= 14, y + " second Monday");
+  }
+  assert.equal(run('filQ("TX",2028)'), -1, "December 13, 2027 falls in the last quarter of 2027");
+});
+
+test("California: March primary in presidential years, June otherwise; nomination papers due 88 days before it (Elections Code 1001(b), 8020(b))", () => {
+  const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const parse = (t) => { const m = /^(\w+) (\d+), (\d+)$/.exec(t); assert.ok(m, "an exact date: " + t); return new Date(Date.UTC(+m[3], MON.indexOf(m[1]), +m[2])); };
+  assert.equal(run('priTxt("CA",2026)'), "June 2, 2026"); assert.equal(run('filTxt("CA",2026)'), "March 6, 2026", "agrees with the FEC 2026 dates");
+  assert.equal(run('priTxt("CA",2028)'), "March 7, 2028", "the Secretary of State's Election Dates page, opened 2026-12-28");
+  assert.equal(run('filTxt("CA",2028)'), "December 10, 2027");
+  assert.equal(run('filQ("CA",2028)'), -1); assert.equal(run('priQ("CA",2028)'), 0);
+  for (let y = 2026; y <= 2040; y += 2) {
+    const pri = parse(run(`priTxt("CA",${y})`)), fil = parse(run(`filTxt("CA",${y})`));
+    assert.equal(pri.getUTCDay(), 2, y + " Tuesday"); assert.equal(pri.getUTCMonth(), y % 4 === 0 ? 2 : 5, y + " month"); assert.ok(pri.getUTCDate() >= 2 && pri.getUTCDate() <= 8, y + " first Tuesday after the first Monday");
+    assert.equal((pri - fil) / 864e5, 88, y + " filing closes 88 days before");
+  }
+});
+
+test("Florida: primary 11 weeks before the general election; qualifying closes 116 days (federal) or 67 days (state) before it (s. 100.061, 99.061)", () => {
+  assert.equal(run('priTxt("FL",2026)'), "August 18, 2026"); assert.equal(run('filTxt("FL",2026)'), "April 24, 2026", "agrees with the FEC 2026 dates");
+  assert.equal(run('filTxt("FL",2026,"gov")'), "June 12, 2026", "state offices qualify in June");
+  assert.equal(run('priTxt("FL",2028)'), "August 22, 2028"); assert.equal(run('filTxt("FL",2028,"ush")'), "April 28, 2028"); assert.equal(run('filTxt("FL",2028,"ss")'), "June 16, 2028");
+  assert.equal(run('filQ("FL",2028)'), 1); assert.equal(run('priQ("FL",2028)'), 2);
+  for (let y = 2026; y <= 2040; y += 2) { const m = /^(\w+) (\d+), (\d+)$/.exec(run(`priTxt("FL",${y})`)); const d = new Date(Date.UTC(+m[3], ["January","February","March","April","May","June","July","August","September","October","November","December"].indexOf(m[1]), +m[2])); assert.equal(d.getUTCDay(), 2, y + " Tuesday"); }
+});
+
+test("New York: fourth Tuesday in June primary; petitions close on the twelfth Thursday before it (Election Law 8-100, 6-158; 2026 alone uses the twelfth Monday)", () => {
+  assert.equal(run('priTxt("NY",2026)'), "June 23, 2026"); assert.deepEqual(JSON.parse(run('JSON.stringify([filRaw("NY",2026).fm,filRaw("NY",2026).fd])')), [4, 6], "agrees with the FEC 2026 dates");
+  assert.equal(run('priTxt("NY",2028)'), "June 27, 2028"); assert.deepEqual(JSON.parse(run('JSON.stringify([filRaw("NY",2028).fm,filRaw("NY",2028).fd])')), [4, 6]);
+  assert.equal(run('filTxt("NY",2028)'), "the end of March 2028", "April 6 falls in the primary's own quarter, so the game closes filing with the quarter before it");
+  for (let y = 2028; y <= 2040; y += 2) {
+    const g = (t) => { const m = /^(\w+) (\d+), (\d+)$/.exec(t); return new Date(Date.UTC(+m[3], ["January","February","March","April","May","June","July","August","September","October","November","December"].indexOf(m[1]), +m[2])); };
+    const pri = g(run(`priTxt("NY",${y})`)), fr = JSON.parse(run(`JSON.stringify(filRaw("NY",${y}))`)), fil = new Date(Date.UTC(y, fr.fm - 1, fr.fd));
+    assert.equal(pri.getUTCDay(), 2); assert.equal(pri.getUTCMonth(), 5); assert.ok(pri.getUTCDate() >= 22 && pri.getUTCDate() <= 28, y + " fourth Tuesday");
+    assert.equal(fil.getUTCDay(), 4, y + " Thursday"); assert.equal((pri - fil) / 864e5, 82, y + " twelfth Thursday before");
+  }
+});
+
+test("North Carolina: primary on the Tuesday after the first Monday in March; filing closes at noon on the third Friday in December (G.S. 163-1(b), 163-106.2)", () => {
+  assert.equal(run('priTxt("NC",2026)'), "March 3, 2026"); assert.equal(run('filTxt("NC",2026)'), "December 19, 2025", "agrees with the FEC 2026 dates");
+  assert.equal(run('priTxt("NC",2028)'), "March 7, 2028"); assert.equal(run('filTxt("NC",2028)'), "December 17, 2027");
+  for (let y = 2026; y <= 2040; y += 2) {
+    const g = (t) => { const m = /^(\w+) (\d+), (\d+)$/.exec(t); return new Date(Date.UTC(+m[3], ["January","February","March","April","May","June","July","August","September","October","November","December"].indexOf(m[1]), +m[2])); };
+    const pri = g(run(`priTxt("NC",${y})`)), fil = g(run(`filTxt("NC",${y})`));
+    assert.equal(pri.getUTCDay(), 2); assert.ok(pri.getUTCDate() >= 2 && pri.getUTCDate() <= 8, y + " Tuesday after the first Monday");
+    assert.equal(fil.getUTCDay(), 5); assert.ok(fil.getUTCDate() >= 15 && fil.getUTCDate() <= 21, y + " third Friday");
+  }
+});
+
+test("Michigan: primary on the Tuesday after the first Monday in August; petitions close at 4 p.m. on the fifteenth Tuesday before it (MCL 168.534, 168.133, 168.163)", () => {
+  const fr = (y) => JSON.parse(run(`JSON.stringify(filRaw("MI",${y}))`));
+  assert.equal(run('priTxt("MI",2026)'), "August 4, 2026"); assert.deepEqual([fr(2026).fm, fr(2026).fd], [4, 21], "agrees with the FEC 2026 dates");
+  assert.equal(run('priTxt("MI",2028)'), "August 8, 2028"); assert.deepEqual([fr(2028).fm, fr(2028).fd], [4, 25]);
+  for (let y = 2026; y <= 2040; y += 2) {
+    const r = fr(y), pri = new Date(Date.UTC(y, r.pm - 1, r.pd)), fil = new Date(Date.UTC(y, r.fm - 1, r.fd));
+    assert.equal(pri.getUTCDay(), 2); assert.equal(r.pm, 8); assert.ok(r.pd >= 2 && r.pd <= 8, y);
+    assert.equal(fil.getUTCDay(), 2, y + " Tuesday"); assert.equal((pri - fil) / 864e5, 105);
+  }
+});

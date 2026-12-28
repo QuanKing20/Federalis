@@ -60,7 +60,7 @@ function balDeadline(C){if(balFile(C))return;C.dead=1;G.me.nr={yr:C.yr,q:G.n.q,m
 // What a player needs to know before the deadline: how many names, how fast they come in, and when filing closes. Pure: reads state only.
 function balPlan(k){const r=balRoute(k);if(!r||!r.b||!r.b.sig||r.ok)return"";const key=r.key,need=r.b.sig,have=r.have,left=Math.max(0,need-have);
  const pace=Math.max(1,key==="seat"&&typeof grCit==="function"&&grCit()?grFieldMoves()[0].n:Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(need)*(typeof grRunUp==="function"?grRunUp():1))),slots=Math.ceil(left/pace);
- const yr=NEXTY(),when=typeof filTxt==="function"?` Filing closes ${filTxt(G.home,yr)}.`:"";
+ const yr=NEXTY(),when=typeof filTxt==="function"?` Filing closes ${filTxt(G.home,yr,key)}.`:"";
  return`${r.fee||r.b.fee?`You can instead pay the ${balMon(r.b.fee)} filing fee at filing. `:""}Each schedule slot spent collecting brings in about ${pace} valid signatures, so you need about ${nn(slots,"slot")} in all.${balVol(key)?` Once you have started collecting, your volunteers and staff add about ${balVol(key)} more each quarter on their own.`:""}${when}`}
 const balScale=sig=>Math.min(75,Math.max(1,sig/400));
 // Volunteers and staff collect names between the player's own drives (a real candidate does not gather 10,000 signatures alone). Per quarter a base of local supporters (60),
