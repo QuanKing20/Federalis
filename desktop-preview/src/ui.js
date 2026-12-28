@@ -358,7 +358,7 @@ if(typeof document!=="undefined")document.addEventListener("keydown",e=>{if(e.ke
 // any other message keeps the plain toast.
 function toastH(m){if(typeof chxHas=="function"&&chxHas()&&CXR.msg===m&&(tab=="Office"||tab=="Stories"||CXR.src=="x"))return"";if(typeof QREP!=="undefined"&&QREP&&QREP.g===G&&ST.qr!=="brief"&&QREP.msg===m)return"";const q=/^(Q\d \d{4}(?: \(after \d+ quarters\))?): ([\s\S]*)$/.exec(String(m));
  if(q){const parts=q[2].split(/(?<=[.!?])\s+(?=[A-Z\u201c"0-9])/).map(x=>x.trim()).filter(x=>x.length>8).map(x=>x[0].toUpperCase()+x.slice(1));if(parts.length)return`<div class="toast toast-q" role="status"><small>Quarter report</small><h3>${esc(q[1])}</h3><ul>${parts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`}
- return`<div class="toast">${esc(m).slice(0,420)}</div>`}
+ return`<div class="toast">${esc(String(m).slice(0,900))}</div>`}
 function ownElecLab(nxt){try{if(!G||!nxt||nxt.k!=="elect"||typeof calNext!=="function")return"";const k=G.off==1?"gov":G.off==2?"pres":({0:"seat",3:"ss",4:"ush",5:"uss"})[G.off];if(!k)return"";const y=calNext(k,null,NEXTY());if(!y||y===NEXTY())return"";
  const lg=typeof legal=="function"?legal(k):null;if(lg&&lg.perm)return"";
  const own=k=="seat"&&G.off==0&&pch()=="SH"?"SH":k=="ss"&&G.off==3?"SS":"",tl=own&&typeof tlimOf=="function"?tlimOf(G.home,own):0;
