@@ -149,7 +149,7 @@ STY.cor={gap:9,title:s=>`Questions about ${sxWho(s,"o").nm}’s ${sxWho(s,"a").n
   return""},auto:s=>"The allegations ran without a response from you."};
 // ============================================================ agency failure: real backlogs hurt real people
 STY.agf={title:s=>`${sxWho(s,"a").nm} is failing`,
- scan(){if(!G.ex)return[];const o=[];for(const l of["S"])for(const a of G.ex.ag[l]){const bad=(55-a.perf)/30+a.bk/40;if(bad<.35)continue;o.push({key:"agf"+l+a.id,sc:G.home,w:bad*2,cool:12,go:()=>STY.agf.mk(l,a)})}return o},
+ scan(){if(!G.ex||sxLv()=="F")return[];/* a state agency is not the business of a president or a member of Congress */const o=[];for(const l of["S"])for(const a of G.ex.ag[l]){const bad=(55-a.perf)/30+a.bk/40;if(bad<.35)continue;o.push({key:"agf"+l+a.id,sc:G.home,w:bad*2,cool:12,go:()=>STY.agf.mk(l,a)})}return o},
  mk(l,a){const h=headOf(a),GM={edu:"tea",hlt:"hos",wel:"sen",hou:"ten",inf:"cha"},nm=AGT[l][a.id],t=sxMake("agf",G.home,{a:{k:"a",id:a.id,l},...(h?{o:{k:"p",id:h.id}}:{}),g:{k:"g",id:GM[a.iss]||"cha"}},{l,aid:a.id,p0:a.perf,bk0:a.bk},`${nm} performs at ${Math.round(a.perf)}/100 with ${Math.round(a.bk)} points of backlog: staffing ${Math.round(a.stf)}%, morale ${Math.round(a.mor)}.`,{her:"Advocates say budget cuts left the agency unable to serve people.",dis:"Critics say the agency is bloated and badly run."});
   sxLog(t,`Residents report long waits at ${nm}.`);sxCover(t,`Long lines and lost files at ${nm}`,t.why,"",""); return t},
  urgent:s=>false,
@@ -370,7 +370,7 @@ function ooRec(k){const o=oo(),L=o.last||(o.last={}),d=L[k]==null?9:G.n.q-L[k];L
 function ooEndorse(){const m=G.me;if(!m||!m.oo||!(m.oo.eps||m.lost))return 0;return Math.min(1.5,ooStand().al*.2)}
 function ooOrg(v){const o=oo();o.org=cl(o.org+v,0,40);ooC("gnd",v)}
 function ooStand(){const me=G.me,o=oo(),own=CHALL.flatMap(members).filter(m=>!m.P&&m.p==me.p),al=own.filter(m=>m.rel>=8).length;let poll="";
- try{const C=G.camp;if(C&&!C.dead&&inRace(C)){const x=pollOf(C),mine=C.ind?100*x.V[C.ind===me?"I":me.p]:me.p=="D"?x.sh:100-x.sh;poll=` A poll today would put you at ${Math.round(mine)}% in the race for ${C.k=="gov"?"governor":C.k=="pres"?"president":"the "+kn(contestOffice(C))}.`}}catch(e){}
+ try{const C=G.camp;if(C&&!C.dead&&inRace(C)){const x=pollAsMe(C),mine=C.ind?100*x.V[C.ind===me?"I":me.p]:me.p=="D"?x.sh:100-x.sh;poll=` A poll today would put you at ${Math.round(mine)}% in the race for ${C.k=="gov"?"governor":C.k=="pres"?"president":"the "+kn(contestOffice(C))}.`}}catch(e){}
  return{al,own,txt:`Where you stand: about ${Math.round(me.nid!=null?me.nid:fame())}% of voters know your name, ${al} party colleague${al==1?"":"s"} back you, your volunteer organization is ${o.org<3?"almost nothing":o.org<9?"small":o.org<18?"solid":"formidable"}${o.roles.length?`, you are ${o.roles.map(r=>r=="chair"?"county party chair":r).join(" and ")}`:""}${o.adv?`, you work with the ${GNAME(o.adv.g)}`:""}${o.brd?`, you sit on the ${AGT[o.brd.l][o.brd.ag]} board`:""}.${poll}`}}
 // ---- the rival out of office: the person who beat you stays a character. Their real record, their seat and your standing with them drive the options.
 // me.nem = {id, q, k} is set when a race is lost (career.js); it is optional, so old saves simply have no rival until the next loss.
