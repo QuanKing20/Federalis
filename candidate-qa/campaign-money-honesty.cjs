@@ -32,4 +32,7 @@ ok("fundraising yield follows name recognition: a 22% candidate for governor rai
  const lo=y(22),mid=y(50),hi=y(95);assert.ok(lo/hi<.08&&lo/hi>.03,"22% vs 95%: "+lo/hi);assert.ok(mid/hi>.2&&mid/hi<.35,"50% vs 95%: "+mid/hi)});
 ok("fundraising yield for a state seat is not reduced by recognition",()=>{
  run("G.run='seat';G.camp=null;ensureCamp(1);G.camp.cs[G.me.id].nid=5");const a=run("fundAmt('seat',.5)");run("G.camp.cs[G.me.id].nid=90");assert.equal(run("fundAmt('seat',.5)"),a)});
-console.log(n+"/8 passed on "+root);
+ok("the presidential state-by-state noise differs between careers (it was the same in every career)",()=>{
+ const sd=x=>{const gg=runtime(root),rr=q=>gg(q);rr("render=()=>{};startFresh();newGame("+JSON.stringify({st:"WA",pt:"D",sd:x,nm:"Avery Reed",start:"office",age:42})+")");return JSON.parse(rr("JSON.stringify(buildContest('pres',2028,{npc:1}).hid.sd)"))};
+ const a=sd(3),b=sd(9),c=sd(3);assert.notEqual(a,b);assert.equal(a,c,"the same career seed gives the same noise")});
+console.log(n+"/9 passed on "+root);
