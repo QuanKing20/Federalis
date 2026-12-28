@@ -53,6 +53,12 @@
   function restore(saved) {
     if (!saved) return;
     var el = saved.el && saved.el.isConnected ? saved.el : resolve(saved.desc);
+    // Restoring the opener should not reopen the Dispatch rail over the status bar.
+    // Keep the focus ring and let the next keyboard move expand the rail normally.
+    if (el && el.closest('body[data-shell="b"] .rail') && !el.hasAttribute("data-rail-return")) {
+      el.setAttribute("data-rail-return", "");
+      el.addEventListener("blur", function () { el.removeAttribute("data-rail-return"); }, { once: true });
+    }
     focusQuiet(el);
   }
   function remember(el) {
