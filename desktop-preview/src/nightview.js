@@ -77,7 +77,7 @@
   }
   function resultWins(en) {
     const w = en.w != null && String(en.w).trim() ? String(en.w) : "";
-    return w ? w + " wins" + (en.ro ? (en.ro.k === "run" ? " the runoff" : " the final count") : "") : "Result recorded";
+    return w ? w + " wins" + (en.ro ? (en.ro.k === "run" ? " the runoff" : " the count") : "") : "Result recorded";
   }
   function statusText(env) {
     const note = env.T > 0 && env.cur.note ? String(env.cur.note) : "";
