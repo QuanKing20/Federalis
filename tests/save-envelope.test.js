@@ -44,3 +44,27 @@ test("the original unwrapped {G,R} snapshot of a current game keeps its retired 
   assert.ok(run("loadText(plain)"));
   assert.equal(run("G.pool[99999].nm"), "Retired");
 });
+
+test("a save without its news, laws or desk records is refused before it replaces the career, and the message says the current game is safe", () => {
+  const run = career("OH", "tick(1)");
+  run("globalThis.current=G;globalThis.original=saveText()");
+  for (const field of ["news", "laws", "sto", "arch", "ms", "con", "sal"]) for (const bad of ["missing", "null", "text"]) {
+    assert.equal(run(`(()=>{const o=JSON.parse(original);if("${bad}"==="missing")delete o.G["${field}"];else o.G["${field}"]="${bad}"==="null"?null:"x";return loadText(JSON.stringify(o))})()`), false, `${field} ${bad}`);
+    assert.ok(run("G===current&&saveText()===original"), `${field} ${bad} left the live career intact`);
+    assert.match(run("msg"), /current game is (safe|untouched)/, `${field} ${bad}`);
+  }
+  for (const bad of ["{}", "[]", '{"app":"other"}', '{"app":"republic","v":99,"G":{}}', "not json"]) { assert.equal(run(`loadText(${JSON.stringify(bad)})`), false, bad); assert.match(run("msg"), /current game is (safe|untouched)/, bad); }
+  assert.match(run("(loadText(JSON.stringify({...JSON.parse(original),v:SAVE_VER+1})),msg)"), /newer version.*current game is safe/);
+  run("tick(1)"); assert.ok(run("G===current"), "the career plays on");
+});
+
+test("saves from before the office, or from its first versions, still open with empty records and play on", () => {
+  const run = career("OH", "tick(1)");
+  run("globalThis.original=saveText()");
+  // version 1 had no news, laws or office at all; version 5 is the first with the office
+  assert.equal(run('(()=>{const o=JSON.parse(original);o.v=1;for(const k of ["news","laws","sto","arch","ms","con","sal","of"])delete o.G[k];return loadText(JSON.stringify(o))})()'), true, run("msg"));
+  assert.ok(run("Array.isArray(G.news)&&Array.isArray(G.laws)&&Array.isArray(G.sto)&&Array.isArray(G.arch)&&G.con.length>0"));
+  run("tick(1)");
+  assert.equal(run("(()=>{const o=JSON.parse(original);o.v=5;return loadText(JSON.stringify(o))})()"), true, run("msg"));
+  run("tick(1)");
+});
