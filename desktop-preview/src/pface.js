@@ -29,6 +29,9 @@ pfChronology.set("studio2030","abcedfg");
 const pfAgeFix=new Map([["cast071","fabgced"],["cast299","fabgced"],["studio2018","abcdefg"],["studio2032","abcdefg"],["studio2019","abdcfeg"]]);
 const pfAgeNew=()=>typeof MN!="undefined"&&MN.on&&MN.v==="new"?typeof castFresh==="function"&&p75On():typeof G!="undefined"&&!!G&&!!G.cast&&G.cast.ag===1;
 const pfStages=e=>pfAgeFix.has(e.i)&&pfAgeNew()&&pfAgeFix.get(e.i)||pfChronology.get(e.i)||(e.n===7?"abcdefg":e.n===5?"fabgcde":"deafbcg");
+// People a new career does not use: six taken out by the owner (2026-12-28) and seven who, when older, look like a real well-known person. Their pictures stay in the game,
+// and every career that already shows one of them keeps them (docs/research/portrait-posters.md).
+const PF_OUT=new Set("studio0015 studio0017 studio0018 studio0019 studio0024 studio0028 cast101 cast131 cast207 cast251 cast309 cast168 studio2009".split(" "));
 const pfHash=(a,b)=>{let h=2166136261;const s=a+"|"+b;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0)/4294967296};
 const pfIdx=()=>{if(pfIdx.src!==PFL){pfIdx.src=PFL;pfIdx.m=new Map(PFL.map(e=>[e.i,e]));for(const e of PFL)pfKnown.seen.set(e.i,e);if(typeof pfPick==="function"&&pfPick.memo)pfPick.memo.clear()}return pfIdx.m};
 // how far an identity is from what a look asks for; 0 is a perfect match. Presentation and skin tone matter most, then hair colour, beard and glasses.
@@ -68,14 +71,14 @@ function pfFile(m){const own=m&&m.P&&lookOf(m).pid,e=(own&&pfKnown(own))||pfPick
 // Retry the nearest other age stage of the same painted identity only.
 function pfRecover(img){
  if(!img||!img.parentNode)return;
- const file=img.getAttribute("src")||"",match=/^assets\/portraits\/([A-Za-z][A-Za-z0-9_-]+)([a-g])\.webp$/.exec(file);
+ const file=img.getAttribute("src")||"",match=/^assets\/(?:portraits|posters)\/([A-Za-z][A-Za-z0-9_-]+)([a-g])(\.webp|\.svg#[DRN])$/.exec(file);
  const e=match&&pfIdx().get(match[1]),tried=new Set((img.dataset.pfTried||"").split(","));
  if(e){
   tried.add(match[2]);img.dataset.pfTried=[...tried].join(",");
   const stages=pfStages(e),target=stages.indexOf(img.dataset.pfOrigin ||= match[2]);
   const order=[...stages].sort((a,b)=>Math.abs(stages.indexOf(a)-target)-Math.abs(stages.indexOf(b)-target));
   const next=order.find(b=>!tried.has(b));
-  if(next){img.src="assets/portraits/"+e.i+next+".webp";return}
+  if(next){img.src=file.slice(0,file.lastIndexOf("/")+1)+e.i+next+match[3];return}
  }
  img.removeAttribute("onerror");
  img.outerHTML=portraitUnavailable({sz:img.getAttribute("width"),nm:img.alt,cls:"pf-fallback"})
@@ -89,7 +92,7 @@ function pfFrame(file,size){
  return 'style="object-view-box:inset('+top+'% '+inset/2+'% '+(inset-top)+'% '+inset/2+'%)" ';
 }
 function pfImg(m,sz,cls){if(!pfOn()||!m)return null;const f=pfFile(m);if(!f)return null;const mir=!(m.P||(typeof G!="undefined"&&G&&G.pf&&G.pf[m.id]))&&pfHash(m.id||0,"mirror")>.5;
- return`<img ${pfFrame(f,sz)}class="pt pf ${esc(cls||"")}${mir?" pfm":""}" src="assets/portraits/${f}.webp" width="${sz}" height="${Math.round(sz*1.2)}" alt="${esc(m.nm?"Portrait of "+m.nm:"Portrait")}" loading="${/(^|\s)priority(\s|$)/.test(cls||"")?"eager":"lazy"}" decoding="async" draggable="false" onerror="pfRecover(this)">`}
+ return`<img ${pfFrame(f,sz)}class="pt pf ${esc(cls||"")}${mir?" pfm":""}" ${ppAttr(ppPal(m))}src="${ppSrc(f,ppPal(m))}" width="${sz}" height="${Math.round(sz*1.2)}" alt="${esc(m.nm?"Portrait of "+m.nm:"Portrait")}" loading="${/(^|\s)priority(\s|$)/.test(cls||"")?"eager":"lazy"}" decoding="async" draggable="false" onerror="pfRecover(this)">`}
 // People who are seen by everyone (leaders, governors, the President, justices, department heads) get distinct faces. Assignments are recorded once in G.pf, so a
 // face never changes later. Called at the start of each quarter; uses no random numbers.
 function pfProminent(){const ids=[];const add=x=>{if(x!=null&&typeof x!="object")ids.push(x);else if(x&&x.id!=null)ids.push(x.id)};
@@ -102,4 +105,4 @@ function pfAssign(){if(!PFL.length||typeof G=="undefined"||!G||!G.me)return;G.pf
 // The identities that suit a look, for the character creator: what you see is what you will have for the whole career.
 function pfChoices(a,n){const R=PFL.filter(e=>pfCompatible(a,e)).map(e=>({e,c:pfCost(a,e)}));R.sort((x,y)=>x.c-y.c||(x.e.i<y.e.i?-1:1));return R.slice(0,n||8).map(x=>x.e)}
 // One identity's image at an age band, for the creator's grid.
-function pfThumb(e,age,sz){const f=e.i+pfBand(age,e);return`<img ${pfFrame(f,sz)}class="pt pf" src="assets/portraits/${f}.webp" width="${sz}" height="${Math.round(sz*1.25)}" alt="Portrait option" loading="lazy" decoding="async" draggable="false" onerror="pfRecover(this)">`}
+function pfThumb(e,age,sz,pal){const f=e.i+pfBand(age,e);return`<img ${pfFrame(f,sz)}class="pt pf" ${ppAttr(pal||ppNew())}src="${ppSrc(f,pal||ppNew())}" width="${sz}" height="${Math.round(sz*1.25)}" alt="Portrait option" loading="lazy" decoding="async" draggable="false" onerror="pfRecover(this)">`}
