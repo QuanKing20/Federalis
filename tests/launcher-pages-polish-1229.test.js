@@ -52,6 +52,8 @@ test("Press: every line of the front page is readable, the race figures and the 
 
 test("Economy: each national measure is charted once, and the value label never sits on the line", async () => {
   const p = await page(1440, 900); await p.evaluate(() => { ESUA = G; ESUB = "ov"; }); await go(p, "Economy");
+  // The charts are added a frame after the page; on a busy computer that can take over a second.
+  await p.waitForSelector('.ch76-workspace[aria-label="Economic trajectory"]', { state: "attached", timeout: 15000 }); await p.waitForSelector(".cp-bigchart circle", { state: "attached", timeout: 15000 });
   const r = await p.evaluate(async () => { const SEL = '.ch76-workspace[aria-label="Economic trajectory"]';
     // each redraw (a finished save causes one) puts this section back a frame later, so wait for it in the page itself and measure in the same step
     for (const t = Date.now(); !document.querySelector(SEL) && Date.now() - t < 20000;) await new Promise(f => setTimeout(f, 10));
