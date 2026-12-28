@@ -126,3 +126,10 @@ test("money from the state reserve is the amount the story names, not the amount
   const r = J(g, `(()=>{G.S[G.home].res=1000;let s;sxRng(()=>{s=STY.grid.mk()});sxAsk(s,0);const o=chxNow("s:"+s.id+":imp");return{cost:s.d.cost,res:((o.sure||[]).find(f=>f.t=="res")||{}).w}})()`);
   assert.ok(r.cost > 20 && Math.abs(-r.res - r.cost) <= 1, JSON.stringify(r));
 });
+test("a campaign plan says what it does to the organization, the name and the debate practice, and only that", () => {
+  const g = start("OH", "R", 3); g.run("while(!filingOpen()||G.n.q<4){tick();if(G.en)G.en.seen=1}setRun('seat');G.cap=4;G.cash=5000"); assert.ok(g.run("!!(G.camp&&!G.camp.dead&&G.camp.cs[G.me.id])"));
+  g.run(`CXP.camp=r=>()=>{const s=cs(G.camp,G.me);if(r=="org")s.gnd+=6;if(r=="name")s.nid+=4;if(r=="prep")s.prep++;if(r=="class")G.camp.vl=(G.camp.vl||0)+1;CXREV++}`);
+  const all = g.run("saveText()"), say = r => g.run(`chxBodyH(chxNow("camp:${r}"),"")`).replace(/<[^>]+>/g, "");
+  assert.match(say("org"), /Your campaign organization grows\./); assert.match(say("name"), /More voters in this race will know your name\./); assert.match(say("prep"), /Debate practice: 1 of 2 sessions done\./); assert.match(say("class"), /A class of volunteer leaders will be trained\./);
+  assert.doesNotMatch(say("org"), /know your name|Debate|class/); assert.equal(g.run("saveText()"), all);
+});

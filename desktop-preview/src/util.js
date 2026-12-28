@@ -17,7 +17,7 @@ const esc=s=>String(s).replace(/&(?!(?:amp|lt|gt|quot|#39);)|[<>"']/g,c=>({"&":"
 const cnt=(n,w,m)=>`${n} ${n==1?w:m||w+"s"}`;
 // CXW records what an answer does while it is applied, CXREV counts such records, hnK reloads hn() on a copy (all three: choices.js). rndB loads every die low (-1) or high (1) there; after 400 dice they are fair again, so no search can hang. hnK and rndB are 0 in the real game.
 // hidden(c): a judgement the player cannot see (would this member take the trade, does this reporter check). On a copy with loaded dice it goes both ways, so a card can only say what may happen; in the real game it is c itself.
-let CXW=null,CXREV=0,hnK=0,rndB=0,rndN=0;const hidden=c=>rndB?rndB<0:!!c;const rndL=u=>!rndB||rndN++>400?u:rndB<0?u*.05:.95+u*.05;
+let CXW=null,CXREV=0,hnK=0,rndB=0,rndH=0,rndN=0;const hidden=c=>rndH?rndH<0:!!c;const rndL=u=>!rndB||rndN++>400?u:rndB<0?u*.05:.95+u*.05;
 let R=1,G=null,tab="Office",kp="u",sel=null,msg="",MET="u",DR=null,TTL="",DFID=0,DRC=0,ICH="",CHV="SH",STX="",TXT="Raise the minimum wage by $2. Spend $400 million on education. Raise the income tax by 0.5 points. This law takes effect in 1 year.";
 function rnd(){let t=R=(R+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return rndL(((t^t>>>14)>>>0)/4294967296)}
 const gs=()=>{let a=0;for(let i=0;i<6;i++)a+=rnd();return(a-3)*1.4142},pick=a=>a[Math.floor(rnd()*a.length)];

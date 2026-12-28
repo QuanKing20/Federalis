@@ -47,3 +47,14 @@ test("answers do not move under the pointer while their lines are filled in", ()
   }
   assert.ok(rows >= 4, `${rows} answers`);
 }));
+test("a choice comes back: the quarter report names what was chosen and what came of it", () => play(1440, 900, async p => {
+  let text = "";
+  for (let q = 0; q < 6 && !text; q++) {
+    for (const id of await p.evaluate(() => sxOpen().filter(s => s.sc === G.home && sxStatus(s).k === "decide").map(s => s.id))) { await p.evaluate(id => sxOpenFile(id), id); await p.waitForTimeout(200); const b = p.locator(`button[onclick*="sxDo(${id},"]:not([disabled])`).first(); if (await b.count()) { await b.click(); await p.waitForTimeout(200); } }
+    await p.getByRole("button", { name: /^Advance a quarter/ }).first().click(); await p.waitForTimeout(400);
+    const any = p.getByRole("button", { name: "Advance anyway" }); if (await any.count()) await any.first().click(); await p.waitForTimeout(900);
+    text = await p.evaluate(() => { const e = document.querySelector(".qr-came"); return e && e.offsetParent && e.scrollWidth <= e.clientWidth + 1 ? e.innerText : ""; });
+    await p.evaluate(() => { QREP = null; if (G.en) G.en.seen = 1; G.mm = []; render(); });
+  }
+  assert.match(text, /Q\d 20\d\d, you chose: |You voted /);
+}));
