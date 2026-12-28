@@ -10,7 +10,7 @@
 const fs = require("node:fs"), path = require("node:path"), { chromium } = require("playwright");
 const root = path.resolve(process.argv[2] || "desktop-preview");
 const out = process.argv[3] ? path.resolve(process.argv[3]) : null;
-const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 48053 });
+const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 32053 });
 const SCENARIOS = [
   { screen: "People", sel: "main .people-tabs button, main .tabs button", steps: ["State Senate", "U.S. House", "U.S. Senate", "Former & candidates", "State House"] },
   { screen: "Economy", sel: "main .subnav button", steps: ["Your state", "Federal budget", "The nation"] },

@@ -7,7 +7,7 @@
 const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict"), { chromium } = require("playwright");
 const root = path.resolve(process.argv[2] || "desktop-preview");
 const out = process.argv[3] ? path.resolve(process.argv[3]) : null;
-const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 48052 });
+const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 32052 });
 const median = a => { const s = [...a].sort((x, y) => x - y); return +s[Math.floor(s.length / 2)].toFixed(2); };
 (async () => {
   await server.listen();

@@ -7,7 +7,7 @@
 const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict"), { chromium } = require("playwright");
 const root = path.resolve(process.argv[2] || "desktop-preview");
 const receipt = path.resolve(process.argv[3] || "candidate-qa/ch131-refinement/receipt.json");
-const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 48052 });
+const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 32052 });
 const configs = [[1280, 800, 100, 100], [1440, 900, 100, 100], [1920, 1080, 100, 100], [1280, 800, 125, 120], [1440, 900, 125, 120], [1920, 1080, 125, 120]];
 const tabs = ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "Laws", "Executive", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"];
 const priority = ["Office", "Stories", "People", "Elections", "Executive", "Economy"];

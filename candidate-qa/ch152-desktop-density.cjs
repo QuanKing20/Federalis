@@ -1,7 +1,7 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),crypto=require("node:crypto"),{chromium}=require("playwright");
 const root=path.resolve(process.argv[2]||"desktop-preview"),out=path.resolve(process.argv[3]||"ch152-shots");
-const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:48026});
+const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:32026});
 const digest=s=>crypto.createHash("sha256").update(s).digest("hex");
 const configs=[{w:1280,h:720,sc:100,ts:100},{w:1280,h:720,sc:100,ts:125},{w:1280,h:720,sc:125,ts:125},{w:1440,h:900,sc:125,ts:125},{w:1920,h:1080,sc:100,ts:125}];
 async function settle(p,screen){await p.evaluate(async t=>{
