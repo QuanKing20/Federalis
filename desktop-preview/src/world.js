@@ -103,7 +103,7 @@ function favBroken(f,b,sp,c){const i=G.fav.indexOf(f);if(i>=0)G.fav.splice(i,1);
  G.fd=G.fd||[];
  if(c.fd==null&&sp.fd==null){c.fd=sp.id;sp.fd=c.id;G.fd.push({a:c.id,b:sp.id,q:G.n.q});
   buzz("broke",`${nm2(c)} refused ${nm2(sp)} a vote on “${b.t}” despite a favor owed. ${nm2(sp)} will not forget it, and colleagues will ask what ${c.nm.split(" ")[0]}’s word is worth.`,[c.id,sp.id]);
-  news(`${c.nm} and ${sp.nm} fall out over a broken promise`,`${c.nm} owed ${sp.nm} a favor and voted the other way on “${b.t}”. Neither will work with the other again soon.`)}
+  news(`${c.nm} and ${sp.nm} fall out over a broken promise`,`${c.nm} owed ${sp.nm} a favor and voted the other way on “${b.t}”. Neither will work with the other again soon.`,undefined,c)}
  else buzz("broke",`${nm2(c)} refused ${nm2(sp)} a vote on “${b.t}” despite a favor owed.`,[c.id,sp.id]);
  chron(c,`Refused ${sp.nm} a vote despite owing a favor`)}
 function allyOf(m,persist=true){if(m.al!=null){const a=who(m.al);if(a&&a!==m&&!a.P&&chOf(a)&&chOf(a)===chOf(m)&&a.p===m.p)return a}const ch=chOf(m);if(!ch)return null;let best=null,bd=9;for(const o of members(ch)){if(o===m||o.P||o.p!=m.p)continue;const d=Math.abs(o.ideo-m.ideo)+(o.fac==m.fac?0:.25)+hs(m.id*7+o.id,3)*.18;if(d<bd){bd=d;best=o}}if(persist){if(best)m.al=best.id;else delete m.al}return best}
@@ -171,7 +171,7 @@ function worldTick(){try{vpEnsure();presExit()}catch(e){}try{ltEnsure();govExit(
  if(G.fd.length<3&&hs(G.n.q,77)<.22){const ch=CHALL[Math.floor(hs(G.n.q,78)*4)];const M=members(ch).filter(m=>!m.P&&m.amb>.55&&m.fd==null);const a=M[Math.floor(hs(G.n.q,79)*M.length)];
   if(a){const rv=mdRival(a),b2=rv?rv.o:M.filter(o=>o!==a&&o.fac!=a.fac&&(o.p!=a.p||Math.abs(o.ideo-a.ideo)>.35)).sort((x,y)=>hs(x.id,G.n.q)-hs(y.id,G.n.q))[0];
    if(b2){a.fd=b2.id;b2.fd=a.id;G.fd.push({a:a.id,b:b2.id,q:G.n.q});mdMark(a,b2,-.5,"a public feud");mdMark(b2,a,-.5,"a public feud");chron(a,`Feud with ${b2.nm}`);chron(b2,`Feud with ${a.nm}`);buzz("feud",`${nm2(a)} and ${nm2(b2)} are feuding over ${CATS[a.cat]}. Expect them to vote against each other’s bills.`,[a.id,b2.id]);
-    news(`${a.nm} and ${b2.nm} clash`,`The ${CHN[ch]} members, ${a.p==b2.p?"both "+PTYN[a.p][1]+" but of rival wings":PTYN[a.p][0]+" and "+PTYN[b2.p][0]}, are in a public feud over ${CATS[a.cat]}. Colleagues say it is now personal.`)}}}
+    news(`${a.nm} and ${b2.nm} clash`,`The ${CHN[ch]} members, ${a.p==b2.p?"both "+PTYN[a.p][1]+" but of rival wings":PTYN[a.p][0]+" and "+PTYN[b2.p][0]}, are in a public feud over ${CATS[a.cat]}. Colleagues say it is now personal.`,undefined,a)}}}
 }
 // ---- the press: three outlets cover the same events differently
 const OUT={led:{n:"The Capitol Ledger",s:"Independent · Since the first session",c:"var(--br)",lean:0},her:{n:"Commonwealth Herald",s:"Progressive daily",c:"var(--D)",lean:-1},dis:{n:"The Free Dispatch",s:"Conservative weekly",c:"var(--R)",lean:1}};
@@ -187,8 +187,15 @@ function pressOf(o){const seen=new Set(),arr=G.news.filter(x=>{const k=JSON.stri
 // (It used to take the first member in chamber order, so "You win the Governor race" carried the defeated rival's face.)
 // "Gov. Taylor Yoder cleared in Kansas" is about the governor of Kansas, not a namesake in the House. Governors of other states are known by their state.
 function govNamed(t){if(typeof G==="undefined"||!G)return null;const G1=(G.sx&&G.sx.gv)||{};if(!/\bGov(\.|ernor)/.test(t))return null;let hit=null;for(const st in G1){const m=who(G1[st]);if(!m||!m.nm||!(t.includes("Gov. "+m.nm)||t.includes("Governor "+m.nm)))continue;if(t.includes(sn(st)))return m;hit=hit||m}if(!hit&&G.gov&&G.gov.nm&&(t.includes("Gov. "+G.gov.nm)||t.includes("Governor "+G.gov.nm)))hit=G.gov;return hit}
-function actorOf(x){const h=String(x.h||""),b=String(x.b||""),gv=govNamed(h+" ")&&govNamed(h+" "+b);if(gv)return gv;const pick=(txt)=>{let best=null,bi=1e9;for(const c of CHALL)for(const m of members(c)){if(!m||!m.nm||m.nm.length<=5)continue;const i=txt.indexOf(m.nm);if(i>=0&&i<bi){best=m;bi=i}}return best};
- const fromH=pick(h)||(()=>{let best=null,bi=1e9;const pl=(typeof G!=="undefined"&&G&&G.pool)||{};for(const id in pl){const m=pl[id];if(!m||!m.nm||m.nm.length<=5)continue;const i=h.indexOf(m.nm);if(i>=0&&i<bi){best=m;bi=i}}for(const m of [G.gov,G.prs]){if(m&&m.nm&&m.nm.length>5){const i=h.indexOf(m.nm);if(i>=0&&i<bi){best=m;bi=i}}}return best})();if(fromH)return fromH;if(/^You\b/.test(h)&&typeof G!=="undefined"&&G&&G.me)return G.me;return pick(b)}
+// A story keeps the id of the person it is about (`pid`, stored by news()), so a namesake never gets their face; -1 is somebody who is not a person of the game with a portrait (a Fed chair, a petitioner).
+// Stories written before that are matched by name, and show nobody when the name fits more than one person.
+function actorOf(x){if(x.pid!=null)return x.pid===0?G.me:x.pid<0?null:who(x.pid)||null;return actorByName(x)}
+function actorByName(x){const h=String(x.h||""),b=String(x.b||""),gv=govNamed(h+" ")&&govNamed(h+" "+b);if(gv)return gv;if(typeof G==="undefined"||!G)return null;
+ const pick=(txt,all)=>{let best=null,bi=1e9,two=0;const look=m=>{if(!m||!m.nm||m.nm.length<=5)return;const i=txt.indexOf(m.nm);if(i<0||i>bi)return;if(i<bi){best=m;bi=i;two=0}else if(m!==best&&!(m.id!=null&&m.id===best.id)){if(m.nm===best.nm)two=1;else if(m.nm.length>best.nm.length){best=m;two=0}}};
+  for(const c of CHALL)for(const m of members(c))look(m);if(best||all){const pl=G.pool||{};for(const id in pl)look(pl[id]);look(G.gov);look(G.prs)}return best?{m:two?null:best}:null};
+ const fh=pick(h,1);if(fh)return fh.m;if(/^You\b/.test(h)&&G.me)return G.me;const fb=pick(b);return fb&&fb.m}
+// whose story it is, as news() stores it: the writer's word first, else the one person the text can mean
+function newsWho(m,x){if(m){if(m.P||m===G.me)return 0;if(m.id&&who(m.id)===m)return m.id;if(m!==G.gov&&m!==G.prs)return-1}const a=actorByName(x);return a?a.P||a===G.me?0:a.id&&who(a.id)===a?a.id:undefined:undefined}
 function opinion(o,lead,kindOverride){const a=appr(),h0_=h0(),mood=G.n.mood,l=OUT[o].lean;const t=G.off<0?"the political field open to challengers":a>58?"approval high":a<42?"approval falling":"opinion divided";
  const e=h0_.u>6?"unemployment is a worry":h0_.u<4.2?"jobs are plentiful":"the economy is steady";
  if(lead){const kind=kindOverride||nkind(lead),takes={
@@ -218,7 +225,7 @@ function cauTick(){G.cau=G.cau||[];const ch=pch(),q=G.n.q;if(!ch)return;const M=
   if(ks.length&&hn(q,91)<.7){const k=ks[0],set=cnt[k].slice().sort((a,b)=>(b.yrs+3*b.amb)-(a.yrs+3*a.amb)||a.id-b.id).slice(0,9),L=set[0],bip=new Set(set.map(m=>m.p)).size>1;
    const c={id:(G.cid=(G.cid||0)+1),k,nm:`${cauUp(CATS[k])} Caucus`,lead:L.id,mem:set.map(m=>m.id),q,bip};G.cau.push(c);
    set.forEach(m=>chron(m,m===L?`Founded the ${c.nm}`:`Joined the ${c.nm}`));buzz("caucus",`${nm2(L)} founds the ${c.nm}, ${bip?"a bipartisan group of":"made up of"} ${set.length} members who share a concern for ${CATS[k]}.`,[L.id]);
-   news(`${c.nm} formed in the ${CHN[ch]}`,`${L.nm} (${L.p}) and ${set.length-1} colleagues${bip?" from both parties":""} will push ${CATS[k]} bills and tell the chamber which ones the caucus backs.`)}}
+   news(`${c.nm} formed in the ${CHN[ch]}`,`${L.nm} (${L.p}) and ${set.length-1} colleagues${bip?" from both parties":""} will push ${CATS[k]} bills and tell the chamber which ones the caucus backs.`,undefined,L)}}
  cauEval(ch)}
 // the chair reads each live bill on the caucus's subject; stance +1 backs, -1 opposes, 0 neutral. Re-read every quarter so an amendment can win the caucus over.
 function cauEval(ch){for(const c of G.cau){const L=who(c.lead);if(!L)continue;for(const b of G.bills){if(b.ch!=ch||b.req||!["committee","calendar","floor"].includes(b.st))continue;const P=b.ver[b.ch]||b.p,bb=bv(b,P);const relevant=bx(bb).iss.has(c.k);
