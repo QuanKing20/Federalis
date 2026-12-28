@@ -139,3 +139,7 @@ test("nobody in the chamber opens two meetings running with the same words", () 
   const r = J(game(), `P.map(m=>{m.mt=0;const a=chOpen(m);m.mt=1;const b=chOpen(m);m.mt=2;return a!==b&&b!==chOpen(m)})`);
   assert.ok(r.length > 20); assert.ok(r.every(x => x), r.filter(x => !x).length + " repeat themselves");
 });
+test("a friend offers once in a race, and stops offering after being left waiting twice", () => {
+  const r = J(game(), `(()=>{const m=P.find(x=>x.p===G.me.p);bond(m);leave(m);gbTick();inboxAct(visit(m).id,"well");G.n.q+=3;G.run="ss";const n=()=>G.inbox.filter(i=>i.sub=="stump").length,out=[];for(let race=0;race<4;race++){G.camp=buildContest("ss",Y0()+1);G.camp.id=900+race;const C=G.camp;C.hop[G.me.p]=C.hop[G.me.p].concat(G.me).filter((x,i,a)=>a.indexOf(x)===i);for(let q=0;q<4;q++){gbTick();G.n.q++;expireInbox()}out.push(n())}return out})()`);
+  assert.deepEqual(r, [1, 2, 2, 2]);
+});
