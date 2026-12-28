@@ -273,7 +273,7 @@ function dyingNote(b,chair,C){if(G.off<0||!chair||chair.P||b.st!="committee")ret
  return post("chair",{key:"cx"+b.id,mid:chair.id,bill:b.id,ch:b.ch,t:`“${b.t}” will die in committee`,
   body:`${why}. Your ${b.t} dies in ${left} quarter${left==1?"":"s"}${b.hn?"":" when the "+sessName(b)+" ends"} if it is still in the ${C.nm} Committee, and a bill that dies must be filed again from the start.`,
   why:"Meeting the chair, winning members of the committee, or amending the bill toward what the chair will accept are the ways to keep it alive.",dl:3,opts:[{id:"talk",l:"Meet the chair"},{id:"ok",l:"Noted"}],pri:2})}
-function calendarNote(b){if(G.off<0||b.sp.id!==0||b.req)return null;const L=who(G.ld[b.ch].lead);if(!L||L.P)return null;const left=Math.max(1,9-(b.cal||0));
+function calendarNote(b){if(G.off<0||b.sp.id!==0||b.req)return null;if(typeof fbOwn=="function"&&fbOwn(b))return null;const L=who(G.ld[b.ch].lead);if(!L||L.P)return null;const left=Math.max(1,9-(b.cal||0));
  return post("chair",{key:"cc"+b.id,mid:L.id,bill:b.id,ch:b.ch,t:`“${b.t}” is waiting for a floor vote`,
   body:`${L.nm} (${L.p}), who sets the ${CHN[b.ch]} floor calendar, has not scheduled your ${b.t}. Nobody has pressed for it lately, so it sits behind the leader's own priorities. It dies after about ${left} more quarters on the calendar.`,
   why:"The leader schedules the bills members are asking about, and a meeting costs only a schedule slot. A leader who is against the bill will still not schedule it; the meeting tells you.",dl:3,opts:[{id:"talk",l:`Meet ${L.nm}`},{id:"ok",l:"Noted"}]})}
@@ -362,7 +362,7 @@ const DKRANK={exec:70,vote:65,floor:65,hear:55,obj:55,chair:50,camp:45,ask:40,ru
  inboxOrder=(a,b)=>deskRank(b)-deskRank(a)||a.due-b.due;
 // A whip story about a bill nobody can vote on yet is noise: once the chair has declined a hearing, or the bill has left the floor stages, there is nothing left to whip.
 const whipDead=i=>{if(!(i.k=="sto"&&/^wh/.test(i.key||"")))return false;const b=G.bills.find(x=>x.id==i.bill);return!b||!["committee","calendar"].includes(b.st)||(b.st=="committee"&&!b.hn&&!!b.hs)};
-const officeInboxItem=i=>visibleOpenItem(i)&&i.k!="sx"&&!whipDead(i)&&!(i.k=="vote"&&!pch())&&!(i.ch&&i.ch!==pch()&&i.k!=="carry")&&!(i.k=="run"&&G.off>=0)&&!(i.off!=null&&i.off!==G.off);
+const officeInboxItem=i=>visibleOpenItem(i)&&i.k!="sx"&&!whipDead(i)&&!(i.k=="vote"&&!pch())&&!(i.ch&&i.ch!==pch()&&i.k!=="carry"&&!/^fb/.test(i.sub||""))&&!(i.k=="run"&&G.off>=0)&&!(i.off!=null&&i.off!==G.off);
 const openI=()=>G.inbox.filter(visibleOpenItem).sort(inboxOrder);
 function expiredInvitation(it,m){
  return it.k==="ask"&&["mentee","stump","endorse"].includes(it.sub)&&(!m||m.P||m.out?.how==="died");
@@ -386,6 +386,13 @@ function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="ope
  const done=t=>{it.st="done";it.res=t||res;it.end=G.n.q};
  if(it.sub==="rsfav"){rsFavor(it,oid,m,done);if(it.st==="done"){msg=it.res;render()}return}
  const pending=b&&G.bills.includes(b)&&["committee","calendar","conference"].includes(b.st);
+ if(it.sub=="fbam"&&typeof fbAmendAct=="function"&&(oid=="fbyes"||oid=="fbno")){done(pending?fbAmendAct(it,oid):"The committee has already acted on that bill.");msg=it.res;return render()}
+ if(typeof fbAct=="function"&&/^fb/.test(it.sub||"")&&FBOPS.has(oid)){done(fbAct(it,oid));msg=it.res;return render()}
+ if(it.sub=="fbd"&&/^[ts]\d+$/.test(oid)){const bb=G.bills.find(x=>x.id==+oid.slice(1));if(!bb||!FBL[bb.id]){done("That bill is no longer in the other chamber.");msg=it.res;return render()}
+  if(oid[0]=="t"){it.st="done";it.res="You went to speak with a member.";tab="Legislature";CHV=bb.ch;G.foc=bb.id;return talk(FBL[bb.id].mid,bb.id)}
+  it.st="done";it.res="You asked the executive’s office what it would take.";tab="Legislature";CHV=bb.ch;G.foc=bb.id;return signAsk(bb.id)}
+ if((it.sub=="fb"||it.sub=="fbd")&&oid=="ok"){done("Noted. The card returns when a bill reaches its next stage.");msg=it.res;return render()}
+ if(false&&it.sub=="fb"&&oid=="ok"){done("Noted. The card returns when the bill reaches its next stage.");msg=it.res;return render()}
  if(clotureOfferClosed(it,b)){done("That cloture compromise is no longer available.");msg=it.res;return render()}
  if((it.k==="vote"&&(!pending||b.st!=="calendar"||pch()!==b.ch||it.ch&&it.ch!==b.ch))||
     (it.k==="ask"&&it.sub==="trade"&&(!pending||!m||m.P||m.out?.how==="died"||pch()!==b.ch||it.ch&&it.ch!==b.ch))||
@@ -947,7 +954,7 @@ function signAsk(bid){const b=myBill(bid);if(!b||b.req)return;
   .map(o=>({a:o.a,l:o.l,d:o.d,gain:+(gap-o.gap).toFixed(2)}));
  if(!alts.length){msg=`The ${f?"President":"Governor"}’s office says no amendment legislative counsel can draft from this bill would earn a signature.`;
   post("sto",{key:"sgx"+b.id,bill:b.id,t:`The ${f?"President":"Governor"} will veto “${b.t}”`,body:`The executive’s office says ${obj}. The bill can still be voted on: a veto may be overridden, and the roll call shows who will fight with you.`,why:"A veto threat is not the end of a bill. Two thirds can override it, and the vote itself is a record that the next campaign can use.",dl:2,opts:[{id:"ok",l:"Noted"}],pri:2});return render()}
- post("sign",{key:"sg"+b.id,bill:b.id,lv:b.lvl,offerCh:b.ch,offerText:JSON.stringify(P),offerExec:x.id,t:`The ${f?"President":"Governor"}’s price for “${b.t}”`,body:`${x.nm} (${x.p}) will not sign “${b.t}” as it stands: ${obj}. The executive’s office will accept one of the changes below and will sign the bill once it is in the text. ${ovHint(b,b.org||b.ch,f?"President":"Governor")}`,why:"A signature is paid for with policy, not with a promise. The amendment changes what the law does; the offer lapses if the bill is rewritten again.",alts,opts:alts.map((a,i)=>({id:"a"+i,l:a.l})).concat([{id:"no",l:"Withdraw the request"}]),dl:2,pri:3});
+ post("sign",{key:"sg"+b.id,bill:b.id,lv:b.lvl,offerCh:b.ch,offerText:JSON.stringify(P),offerExec:x.id,t:`The ${f?"President":"Governor"}’s price for “${b.t}”`,body:`${x.nm} (${x.p}) will not sign “${b.t}” as it stands: ${obj}. The executive’s office will accept one of the changes below and will sign the bill once it is in the text. ${ovHint(b,b.org||b.ch,f?"President":"Governor")}`,why:"A signature is paid for with policy, not with a promise. The amendment changes what the law does; the offer lapses if the bill is rewritten again.",alts,opts:alts.map((a,i)=>({id:"a"+i,l:a.l})).concat([{id:"no",l:"Withdraw the request"}]),dl:2,pri:14});
  msg=`You asked the ${f?"President":"Governor"}’s office what a signature would take.`;render()}
 function signAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(!b||!["committee","calendar","conference"].includes(b.st))return"The bill is no longer pending.";
  const x=b.lvl==="F"?G.prs:G.gov;
