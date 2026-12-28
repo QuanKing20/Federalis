@@ -38,10 +38,10 @@ test("filing quotes the national price and warns only about pending sponsor-depe
 
 test("election night reflects a simultaneous seat loss after losing the primary", () => {
   const b = new Bot({st:"OH",pt:"D",sd:108,start:"office",se:"comp"}, {label:"seat expiry",controlled:false});
-  for (let i=0;i<7;i++) {
-    STRATEGIES.climber.quarter(b,i);
-    b.tick();
-  }
+  // Set up the reported situation directly: a sitting State House member running for President.
+  b.g.run("setRun('pres')");
+  assert.equal(b.state().camp, "pres");
+  for (let i=0;i<7;i++) b.tick();
   assert.deepEqual(b.errors,[]);
   assert.equal(b.state().off,-1);
   const message=b.g.run("G.en.cons");

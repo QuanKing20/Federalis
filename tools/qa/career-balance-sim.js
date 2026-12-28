@@ -5,7 +5,7 @@
 // the same matrix can run before and after a fix.  Run from the repository root:
 //   node tools/qa/career-balance-sim.js --jobs=8 --quarters=40 --out=docs/career-balance/before.json
 //   node tools/qa/career-balance-sim.js --jobs=8 --quarters=40 --out=docs/career-balance/after.json
-const fs = require("node:fs"), path = require("node:path"), cp = require("node:child_process");
+const fs = require("node:fs"), path = require("node:path"), cp = require("node:child_process"), crypto = require("node:crypto");
 const { Worker, isMainThread, parentPort, workerData } = require("node:worker_threads");
 const ROOT = path.resolve(__dirname, "../..");
 const STRATS = ["idle", "cautious", "legislator", "statesman", "networker", "climber"];
@@ -35,8 +35,18 @@ function loadReplays(quarters) {
   ];
 }
 
+// Select the classic src/ harness or the shipped desktop-preview runtime before Bot loads its harness binding.
+function useRuntime(rt) {
+  const harness = require("../../tests/harness.js");
+  if (rt === "desktop") {
+    const { runtime, ROOT: DESKTOP } = require("../../tests/desktop-runtime.js");
+    harness.load = () => { const run = runtime(DESKTOP); run("render=()=>{};startFresh();MN.on=0"); return { run }; };
+  }
+}
+
 // One career with cheap instrumentation. The strategy is never modified.
 function playCareer(spec) {
+  useRuntime(spec.runtime || "root");
   const { Bot } = require("./play/bot");
   const { STRATEGIES } = require("./play/strategies");
   const S = STRATEGIES[spec.strategy];
@@ -50,7 +60,8 @@ function playCareer(spec) {
     strategy: spec.strategy, st: spec.st, pt: spec.pt, se: spec.se, sd: spec.sd,
     races: 0, wins: 0, primaryWins: 0, losses: 0, maxLossStreak: 0, lossStreak: 0,
     firstWinQ: null, maxLevel: level(0), finalOff: -1, maxOff: -1, offices: new Set(),
-    missedFilings: 0, missedYears: new Set(), zeroCashQuarters: 0, payrollFailures: 0, peakCash: 0, zeroBeforeElection: 0, campaignBroke: false,
+    missedFilings: 0, missedYears: new Set(), lowCashQuarters: 0, missPayrollEvents: 0, peakCash: 0, insolvencyEvents: 0,
+    lastPayKey: "",
     minAppr: 100, finalAppr: 50, laws: 0, billsFiled: 0, exceptions: 0, crashed: false, quarters: 0,
     approvalByQuarter: [], elections: [],
   };
@@ -61,11 +72,13 @@ function playCareer(spec) {
     b.tick();
     if (b.crashed) { m.crashed = true; break; }
     const s = b.g.run(`(()=>{const me=G.me,C=G.camp,en=G.en;let missed=0;if(me&&me.nr&&me.nr.missed)missed=me.nr.yr||-1;const nr=G.inbox?G.inbox.some(i=>i.k=='camp'&&i.sub=='info'&&/missed the filing deadline/i.test(i.t||'')):false;
-      const pay=C&&C.log?C.log.some(x=>/could not cover salaries/.test(x.t||'')):false;
+      const payLog=C&&C.log?C.log.find(x=>/could not cover salaries/.test(x.t||'')):null;
+      const payKey=payLog?String(payLog.q)+'|'+payLog.t:'';
       const active=!!(C&&!C.dead), pre=active&&(C.yr!==Y0()||G.n.q%4<2);
+      const debt=(me&&Number(me.debt)>0)||(C&&Number(C.debt)>0)||Number(G.cash)<-1e-9;
       return {q:G.n.q,off:G.off,appr:appr(),cash:G.cash,cap:G.cap,camp:active,activeC:active?C.k:null,qcash:pre&&G.cash<=0,
-        pay:pay,missed:missed,nr:nr,laws:(me&&me.acc?me.acc.length:0),acc:me&&me.acc?me.acc.length:0,
-        en:en?{yr:en.yr,k:en.k,title:en.title,w:en.w,pl:en.pl}:null}})()`);
+        payKey:payKey,missed:missed,nr:nr,laws:(me&&me.acc?me.acc.length:0),acc:me&&me.acc?me.acc.length:0,
+        insolvent:debt,en:en?{yr:en.yr,k:en.k,title:en.title,w:en.w,pl:en.pl,mine:en.mine,myShare:en.myShare}:null}})()`);
     if (!s) continue;
     m.quarters++;
     m.minAppr = Math.min(m.minAppr, s.appr); m.finalAppr = s.appr;
@@ -73,8 +86,12 @@ function playCareer(spec) {
     m.finalOff = s.off; m.offices.add(OFFICE[s.off] || "?");
     const lv = level(s.off); if (lv > m.maxLevel) m.maxLevel = lv; if (lv > m.maxOff) m.maxOff = lv;
     if (s.camp) m.peakCash = Math.max(m.peakCash, s.cash);
-    if (s.qcash && m.peakCash > 0) m.zeroCashQuarters++;
-    if (s.pay) m.payrollFailures++;
+    // Temporary low cash: an active campaign that had raised money is at zero before the election. This is a
+    // cash-flow squeeze, not bankruptcy and not overdue payroll.
+    if (s.qcash && m.peakCash > 0) m.lowCashQuarters++;
+    // Count each payroll shortfall once, not every quarter the old log line remains visible.
+    if (s.payKey && s.payKey !== m.lastPayKey) { m.lastPayKey = s.payKey; m.missPayrollEvents++; }
+    if (s.insolvent) m.insolvencyEvents++;
     if (s.missed) {
       if (!m.missedYears.has(s.missed)) { m.missedYears.add(s.missed); m.missedFilings++; }
     } else if (s.nr) {
@@ -87,6 +104,9 @@ function playCareer(spec) {
       if (key !== lastEnKey) {
         lastEnKey = key;
         const won = s.en.w === nm;
+        // Desktop election nights record myShare only when the player reached the November ballot.
+        // It is null after a primary loss, so a primary elimination is not counted as a general-election loss.
+        const onBallot = s.en.mine != null ? !!(s.en.mine && s.en.myShare != null) : undefined;
         m.races++;
         if (won) {
           m.wins++; m.primaryWins++;
@@ -95,17 +115,19 @@ function playCareer(spec) {
         } else {
           m.losses++; m.lossStreak++; if (m.lossStreak > m.maxLossStreak) m.maxLossStreak = m.lossStreak;
         }
-        m.elections.push({ yr: s.en.yr, q: s.q, office: s.en.k, title: s.en.title, won, off: s.off });
+        m.elections.push({ yr: s.en.yr, q: s.q, office: s.en.k, title: s.en.title, won, off: s.off, ...(onBallot !== undefined ? { onBallot } : {}) });
       }
     }
   }
-  m.campaignBroke = m.zeroCashQuarters > 0 || m.payrollFailures > 0;
+  m.lowCashCareer = m.lowCashQuarters > 0;
+  m.missedPayrollCareer = m.missPayrollEvents > 0;
+  m.insolventCareer = m.insolvencyEvents > 0;
   m.neverWon = m.wins === 0;
   m.noProgression = m.maxLevel <= 1;
   m.higherOffice = m.maxLevel > 1;
   m.stagnant = m.neverWon || (m.finalOff < 0 && m.maxLossStreak >= 3);
   m.outAtEnd = m.finalOff < 0;
-  delete m.missedYears; m.offices = [...m.offices];
+  delete m.missedYears; delete m.lastPayKey; m.offices = [...m.offices];
   if (!spec.keepElections) delete m.elections;
   return m;
 }
@@ -116,14 +138,14 @@ if (!isMainThread) {
   parentPort.postMessage(out);
 } else {
   const args = process.argv.slice(2), opt = Object.fromEntries(args.filter(a => a.startsWith("--")).map(a => { const [k, v] = a.slice(2).split("="); return [k, v === undefined ? true : v]; }));
-  const quarters = +(opt.quarters || 40), jobs = +(opt.jobs || Math.min(8, require("node:os").cpus().length)), out = opt.out || "career-balance.json";
+  const quarters = +(opt.quarters || 40), jobs = +(opt.jobs || Math.min(8, require("node:os").cpus().length)), out = opt.out || "career-balance.json", runtime = opt.runtime === "desktop" ? "desktop" : "root";
   const sel = { strategies: list(opt.strategies, STRATS), states: list(opt.states, STATES), parties: list(opt.parties, PARTIES), diffs: list(opt.diffs, DIFFS), seeds: numList(opt.seeds).length ? numList(opt.seeds) : SEEDS };
   const replaysOnly = !!opt["replays-only"];
   const t0 = Date.now();
   (async () => {
     let results = [];
     if (!replaysOnly) {
-      let tasks = buildMatrix(quarters, sel); if (opt.limit) tasks = tasks.slice(0, +opt.limit); if (opt.strategy) tasks = tasks.filter(t => t.strategy === opt.strategy);
+      let tasks = buildMatrix(quarters, sel).map(t => ({ ...t, runtime })); if (opt.limit) tasks = tasks.slice(0, +opt.limit); if (opt.strategy) tasks = tasks.filter(t => t.strategy === opt.strategy);
       const n = Math.max(1, Math.min(jobs, tasks.length)), chunks = Array.from({ length: n }, () => []);
       tasks.forEach((t, i) => chunks[i % n].push(t));
       const parts = await Promise.all(chunks.map((tc, idx) => new Promise((res, rej) => {
@@ -132,7 +154,7 @@ if (!isMainThread) {
       })));
       results = parts.flat();
     }
-    const replaySpecs = opt["skip-replays"] ? [] : loadReplays(quarters).map(r => ({ ...r, keepElections: true }));
+    const replaySpecs = opt["skip-replays"] ? [] : loadReplays(quarters).map(r => ({ ...r, runtime, keepElections: true }));
     const replayRes = replaySpecs.map(r => ({ ...playCareer(r), label: r.label }));
     const agg = rows => {
       const n = rows.length || 1, sum = f => rows.reduce((a, x) => a + f(x), 0);
@@ -146,7 +168,11 @@ if (!isMainThread) {
         neverWonRate: +(sum(x => x.neverWon) / n).toFixed(4),
         stagnantRate: +(sum(x => x.stagnant) / n).toFixed(4),
         outAtEndRate: +(sum(x => x.outAtEnd) / n).toFixed(4),
-        bankruptRate: +(sum(x => x.campaignBroke) / n).toFixed(4),
+        lowCashRate: +(sum(x => x.lowCashCareer) / n).toFixed(4),
+        lowCashQuartersPerCareer: +(sum(x => x.lowCashQuarters) / n).toFixed(2),
+        missedPayrollCareerRate: +(sum(x => x.missedPayrollCareer) / n).toFixed(4),
+        missedPayrollEventsPerCareer: +(sum(x => x.missPayrollEvents) / n).toFixed(2),
+        insolvencyRate: +(sum(x => x.insolventCareer) / n).toFixed(4),
         missedFilingCareerRate: +(sum(x => x.missedFilings > 0) / n).toFixed(4),
         missedFilingsPerCareer: +(sum(x => x.missedFilings) / n).toFixed(2),
         avgMaxLossStreak: +(sum(x => x.maxLossStreak) / n).toFixed(2),
@@ -164,7 +190,7 @@ if (!isMainThread) {
       return o;
     };
     const summary = {
-      meta: { when: new Date().toISOString(), durationSec: +((Date.now() - t0) / 1000).toFixed(1), commit: (() => { try { return cp.execSync("git rev-parse --short HEAD", { cwd: ROOT, encoding: "utf8" }).trim(); } catch (e) { return "unknown"; } })(), quarters, matrix: { strategies: sel.strategies, states: sel.states, parties: sel.parties, difficulties: sel.diffs, seeds: sel.seeds } },
+      meta: { when: new Date().toISOString(), durationSec: +((Date.now() - t0) / 1000).toFixed(1), runtime, inventoryHash: runtime === "desktop" ? crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "desktop-preview/tools/runtime-profile/inventory.json"))).digest("hex") : undefined, commit: (() => { try { return cp.execSync("git rev-parse --short HEAD", { cwd: ROOT, encoding: "utf8" }).trim(); } catch (e) { return "unknown"; } })(), quarters, matrix: { strategies: sel.strategies, states: sel.states, parties: sel.parties, difficulties: sel.diffs, seeds: sel.seeds } },
       overall: agg(results),
       byStrategy: group("strategy"), byDifficulty: group("se"), byParty: group("pt"), byState: group("st"),
       byStrategyDifficulty: Object.fromEntries(sel.strategies.map(s => [s, Object.fromEntries(sel.diffs.map(d => [d, agg(results.filter(x => x.strategy === s && x.se === d))]))])),

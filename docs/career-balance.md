@@ -4,8 +4,8 @@ Evidence for the 40-year California zero-win replay and the campaign/progression
 
 - Base: `7e86a6a5a2` (PR #1032, `codex/california-career`). PR #1032's national ad-price/reach fixes are included below this work.
 - Fix checkpoint: `8d096262f5` (source, regression tests, simulation tool and baseline evidence).
-- Evidence files: `docs/career-balance/before.json` (base `7e86a6a5a2`), `docs/career-balance/after.json` (fix `8d096262f5`), and the 40-year expansion check: `docs/career-balance/long-before.json` (base `7e86a6a5a2`) and `docs/career-balance/long-after.json` (fixed source `73d296aec0`, source logic same as `8d096262f5`).
-- No production merge. No changes to `tools/qa/play/` strategies or Bot, and no opponent weakening.
+- Evidence files: `docs/career-balance/before.json` (base `7e86a6a5a2`), `docs/career-balance/after.json` (fix `8d096262f5`), and the 40-year expansion check: `docs/career-balance/long-before.json` (base `7e86a6a5a2`) and `docs/career-balance/long-after.json` (fixed source `73d296aec0`, source logic same as `8d096262f5`). Desktop-runtime evidence for the combined-runtime mission: `docs/career-balance/desktop-before.json`, `desktop-after.json`, `desktop-long-after.json` and `desktop-replays-after.json` (see section 6).
+- No production merge. No opponent weakening. Sections 1–5 did not change Bot, strategies or vote formulas. Section 6 only changes the `climber` QA strategy's office targeting (prepare a viable office; otherwise keep or recover the seat) and restores desktop runtime parity; the original CA R seed 159 root comparison is unchanged.
 
 ## 1. Reported replay and root causes
 
@@ -288,3 +288,166 @@ Checks run on the fix checkpoint `8d096262f5`:
 - Scripted strategies are not people. `idle` and `cautious` still perform poorly at adverse difficulty because doing nothing or declining every ask is genuinely weak; the fixes do not guarantee wins, weaken opponents or alter strategies.
 - Campaign "bankruptcy" here means an unfunded active campaign after funds were raised, not a formal bankruptcy mechanic; it is unchanged because it is largely a strategy behavior (stopping fundraising after a defeat), not a simulation bug.
 - The `networker` replay shows slightly fewer wins by rate (same 50%) despite a much higher approval floor; long-run outcomes remain seed- and office-dependent.
+
+## 6. Desktop runtime reconciliation and combined-runtime mission
+
+This section continues PR #1038 for the mission **“Career Progression and Combined Runtime Reconciliation”**. It explains the reported CA Republican seed 159 `climber` difference (3 wins / 17 races on the root simulation, 0 wins / 20 races on the combined desktop build), fixes the confirmed desktop runtime defects, improves the QA strategy’s realistic office targeting and recovery, separates the old “bankruptcy” metric, and adds desktop evidence. Draft PR only; no production merge.
+
+### 6.1 Why the root and desktop results differed
+
+Root tests and the earlier root `career-balance-sim.js` loaded the classic `src/` runtime. The desktop app loads `desktop-preview/src/` (181 source files; some game rules differ). Two confirmed desktop defects broke former officeholders after a loss:
+
+1. **Ballot-access estimate (`balEst`) dropped prior experience.** Root `balEst` treats a former state legislator as eligible for the State House seat (`G.me.fld` / `!G.me.cit`). Desktop `balEst` only counted the office currently held; its own comment still said former representatives and prior filers should qualify. After a loss, a former representative was treated like a first-time citizen and could not file for the seat without a new petition.
+2. **Default campaign reset (`sim.js`) went to `none`.** At an election reset desktop set `G.run = G.off < 0 ? "none" : "seat"`. Root restored the default seat campaign for former officeholders/legislators. On desktop, a former representative who had lost had no campaign and no ballot route, so the old `climber` strategy kept declaring for president or governor and losing primaries.
+3. **The old `climber` strategy ignored viability.** It picked the highest legally open office every cycle. On the root simulation three late runs happened to win; on the stricter desktop primary model (with `stdTerm` and a realistic primary field) those unready runs were not competitive. The 3/17 root result was not evidence that a first-quarter House member should run for president.
+
+Additional desktop behaviour that is intentional and kept: the desktop primary model is stricter than the root model. The fix does not weaken primaries or lower win thresholds.
+
+### 6.2 Changes
+
+- `desktop-preview/src/candidacy.js`: `balEst(key)` now accepts the current office, any prior filed candidacy (`G.me.fld[key]`), and the State House seat for a former state legislator (`key == "seat" && !G.me.cit`). This matches the root rule and the desktop comment.
+- `desktop-preview/src/sim.js`: after an election, reset `G.run` to `seat` when the player held office or is a former officeholder; only a true first-time citizen goes to `none`. New citizens still need a petition for the State House.
+- `desktop-preview/src/career.js` and `src/career.js`: the out-of-office fundraising penalty (0.7×) now applies only to a citizen who has never held office; former officials keep their donor network (ally and group relationships), so a comeback is funded realistically rather than blocked.
+- `tools/qa/play/strategies.js`: `climber` now picks the highest office that is available, filing is open, eligibility is not barred, and `viab(k).s >= .65` (competitive). It prepares ballot access, then runs for that office. If no viable higher office is open, it keeps or recovers the State House seat with `b.climb(["seat"])`. Strategy id, seeds, and all vote/primary formulas are unchanged.
+- `tools/qa/career-balance-sim.js`: added `--runtime=desktop` (loads `tests/desktop-runtime.js` before `Bot`, because `Bot` captures `harness.load` at require time); split finance metrics; records `onBallot` and `myShare` in desktop snapshots and election records.
+- `tests/desktop-runtime.js`: reusable desktop runtime loader. `tests/desktop-career-balance.test.js`: five desktop regression tests (former representative filing; donor network; climber seat recovery after the 2028 loss; payroll shortfall vs negative cash; old save compatibility).
+- `tests/qa-classic-followup.test.js` and `tests/consistent-careers.test.js`: expectations updated for the new `climber` targeting and former-official seat recovery.
+- `desktop-preview/tools/runtime-profile/inventory.json` and `launch.cjs`: refreshed hashes for the three changed desktop source files and the new inventory pin (`9117c086e8dbb45699880a23b3ea869ba3f4b79da0f3bdda334b193ae360a726`).
+- Relationships are not given a new artificial bonus. The existing relationship system (donor allies/groups, word, endorsements, viability) now works for former officials because the desktop runtime no longer wipes their seat eligibility or campaign; recovering a seat campaign is what lets them rebuild relationships and run again.
+
+### 6.3 Metric split: temporary low cash, missed payroll and insolvency
+
+The old “bankruptcy” metric was misleading. It combined a campaign reaching $0 before an election with a payroll failure. On the 1,080-career desktop baseline, 553 rows had temporary zero cash but **zero** payroll failures and **zero** negative-cash/debt careers. The new fields are:
+
+- **Temporary low cash (career)** (`lowCashCareer`): an active campaign reached cash ≤ 0 after the campaign had raised money before the election. This is mostly normal cash-flow timing (strategies spend down funds near the election). It is not insolvency.
+- **Missed payroll (career)** (`missedPayrollCareer`): at least one distinct payroll-shortfall event (`could not cover salaries`, or staff released for lack of funds). Repeated quarters of the same shortfall are counted once; `missedPayrollEventsPerCareer` counts events. When payroll cannot be covered, staff leave and cash stays clamped at 0.
+- **Genuine insolvency (career)** (`insolvencyCareer`): negative cash (`G.cash < -1e-9` or campaign debt > 0). The game clamps cash at 0, so this should normally be 0; if a future debt mechanic allows negative balances, it will be counted here, not as low cash.
+
+### 6.4 Desktop 1,080-career matrix results
+
+Baseline: owner combined desktop build inventory `27f63da64e081b100ba9b60a57a4daa00f4605292ed13e993e529f1a96cd5304` (`docs/career-balance/desktop-before.json`, mapped from the combined run; old `campaignBroke` fields mapped to the separated fields). After: branch desktop-preview inventory `9117c086e8dbb45699880a23b3ea869ba3f4b79da0f3bdda334b193ae360a726` (`docs/career-balance/desktop-after.json`, 1,508 s, 1,080 careers × 40 quarters + 4 replays, 0 crashes, 0 exceptions, 0 missed filings). The matrix is 6 strategies × 10 states × 2 parties × 3 difficulties × 3 seeds × 40 quarters.
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Careers / races / wins | 1080 / 3980 / 2366 | 1080 / 4778 / 3140 |
+| Win rate | 59.5% | 65.7% |
+| Careers with a win | 65.6% | 88.7% |
+| Reached higher office | 18.1% | 22.4% |
+| No progression above State House | 81.9% | 77.6% |
+| Never won | 34.4% | 11.3% |
+| Stagnant | 37.0% | 15.5% |
+| Out of office at end | 55.9% | 43.0% |
+| Temporary low cash (career) | 51.2% | 66.7% |
+| Missed payroll (career) | 0.0% | 0.0% |
+| Genuine insolvency (career) | 0.0% | 0.0% |
+| Missed filing (career) | 0.0% | 0.0% |
+| Avg final approval | 55.4 | 42.3 |
+| Avg lowest approval | 47.9 | 39.0 |
+| Avg laws enacted | 1.24 | 1.45 |
+| Crashes / exceptions | 0 / 0 | 0 / 0 |
+
+**By strategy**
+
+| Group | Before win | After win | Before higher office | After higher office | Before never won | After never won | Before final approval | After final approval |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| idle | 73.3% | 52.6% | 0.0% | 0.0% | 53.3% | 17.2% | 48.2 | 47.3 |
+| cautious | 73.4% | 69.8% | 0.0% | 0.0% | 52.8% | 46.7% | 52.7 | 52.2 |
+| legislator | 84.3% | 74.7% | 0.0% | 0.0% | 13.3% | 2.2% | 62.2 | 43.9 |
+| statesman | 72.8% | 65.8% | 63.3% | 59.4% | 1.7% | 0.6% | 57.2 | 36.4 |
+| networker | 74.3% | 68.0% | 42.2% | 37.2% | 9.4% | 1.1% | 57.9 | 38.1 |
+| climber | 5.4% | 65.6% | 2.8% | 37.8% | 76.1% | 0.0% | 54.0 | 35.7 |
+
+**By difficulty**
+
+| Group | Before win | After win | Before higher office | After higher office | Before never won | After never won |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| safe | 76.8% | 88.6% | 25.6% | 35.6% | 13.1% | 0.0% |
+| comp | 55.5% | 62.8% | 20.0% | 23.9% | 37.2% | 14.4% |
+| up | 37.6% | 44.1% | 8.6% | 7.8% | 53.1% | 19.4% |
+
+**By party**
+
+| Group | Before win | After win | Before higher office | After higher office | Before never won | After never won |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| D | 63.0% | 71.2% | 20.6% | 26.3% | 30.0% | 8.0% |
+| R | 55.6% | 60.4% | 15.6% | 18.5% | 38.9% | 14.6% |
+
+Reading the table:
+
+- **Climber is repaired without becoming dominant.** Win rate rises 5.4% → 65.6%, higher-office reach 2.8% → 37.8%, never-won 76.1% → 0%, and average longest losing streak falls below the baseline. It is still behind `statesman` for higher office and rank-and-file win rate is similar to `networker`; difficulty still separates outcomes strongly (safe 88.6%, comp 62.8%, up 44.1% wins; higher office 35.6%, 23.9%, 7.8%).
+- **All active strategies recover campaigns after losses**, not only climber: final out-of-office falls 55.9% → 43.0%, and `statesman` / `networker` / `legislator` replays now contest 12 / 14 / 19 races instead of 8 / 1 / 2. `idle` and `cautious` remain weak; `legislator` and `statesman` remain the strongest lanes.
+- **Approval is not like-for-like.** The combined owner build has 2,125 files; the branch desktop-preview has 2,114 and a different approval baseline. This mission changes no approval formula, but the after runtime produces lower approval (42.3 vs 55.4); within the after run, approval floors vary by strategy and difficulty and no strategy reaches a ceiling. Do not read the approval column as an effect of the career fixes.
+- **Temporary low cash rises** (51.2% → 66.7%) because more strategies keep active campaigns alive; it is still 100% cash timing, with 0 missed payroll, 0 insolvency and 0 missed filings.
+
+### 6.5 Forty-year desktop expansion (200+ careers)
+
+`docs/career-balance/desktop-long-after.json` (desktop runtime inventory `9117c086e8dbb45699880a23b3ea869ba3f4b79da0f3bdda334b193ae360a726`, 551.9 s): **216 careers × 160 quarters** = 6 strategies × 6 states (OH, TX, NE, CA, VT, FL) × 2 parties × 3 difficulties × seed 159. Total: 2,482 races, 1,748 wins, 0 crashes, 0 exceptions, 0 missed filings, 0 missed payroll, 0 insolvencies. This is an after-only expansion; the baseline combined run has four 160-quarter replays, not a 200+ baseline matrix.
+
+| Measure | 216-career 40-year result |
+| --- | ---: |
+| Careers / races / wins | 216 / 2482 / 1748 |
+| Win rate | 70.4% |
+| Careers with at least one win | 94.0% |
+| Reached higher office | 41.2% |
+| No progression above State House | 58.8% |
+| Never won | 6.0% |
+| Stagnant | 16.7% |
+| Out of office at end | 61.1% |
+| Temporary low cash (career) | 66.7% |
+| Missed payroll / insolvency / missed filing | 0.0% / 0.0% / 0.0% |
+| Avg longest losing streak / 5+ loss streak | 1.83 / 8.3% |
+| Avg final approval / avg lowest approval | 42.1 / 28.5 |
+| Avg laws enacted / bills filed | 4.32 / 16.69 |
+
+**By strategy (36 careers each)**
+
+| Strategy | Win rate | Higher office | Never won | Out of office at end | Avg final approval | Avg laws |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| idle | 54.3% | 0.0% | 0.0% | 75.0% | 48.9 | 0.00 |
+| cautious | 74.9% | 0.0% | 36.1% | 83.3% | 51.8 | 3.31 |
+| legislator | 82.0% | 0.0% | 0.0% | 66.7% | 53.6 | 11.64 |
+| statesman | 76.2% | 88.9% | 0.0% | 47.2% | 24.2 | 2.36 |
+| networker | 68.5% | 75.0% | 0.0% | 69.4% | 45.1 | 5.17 |
+| climber | 69.6% | 83.3% | 0.0% | 25.0% | 29.2 | 3.44 |
+
+**By difficulty (72 careers each)**
+
+| Difficulty | Win rate | Higher office | Never won | Stagnant | Out of office at end |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| safe | 85.9% | 48.6% | 0.0% | 2.8% | 51.4% |
+| comp | 67.9% | 41.7% | 6.9% | 19.4% | 62.5% |
+| up | 56.6% | 33.3% | 11.1% | 27.8% | 69.4% |
+
+State win rates range from CA 54.9% to TX 77.5% (OH 65.2%, NE 69.3%, VT 74.8%, FL 72.9%); party D 72.8% / R 68.3%; higher-office reach D 39.8% / R 42.6%. Long-run results keep real spread: no strategy reaches 90% wins, `climber` reaches higher office often (83.3%) but keeps a 2.64 average longest losing streak and 19.4% with a 5+ loss streak, and uphill still loses 43.4% of races. `legislator` is the safe incumbent lane (82.0% wins, 11.64 laws) but never seeks higher office; `statesman` reaches higher office most (88.9%) but ends with lower approval.
+
+### 6.6 Replays and ballot evidence
+
+`docs/career-balance/desktop-replays-after.json` (desktop runtime, 4 replays × 160 quarters, 153 s, 0 errors):
+
+| Replay (CA, R, seed 159, comp) | Before races / wins | After races / wins | After on November ballot | After max loss streak | After low-cash quarters / missed payroll / insolvent |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| climber | 20 / 0 | 20 / 7 | 20 / 20 | 5 | 22 / 0 / no |
+| statesman | 8 / 4 | 12 / 5 | 12 / 12 | 2 | 10 / 0 / no |
+| networker | 1 / 0 | 14 / 8 | 14 / 14 | 2 | 13 / 0 / no |
+| legislator | 2 / 0 | 19 / 5 | 19 / 19 | 9 | 57 / 0 / no |
+
+- Before, `climber` ran for president/governor every cycle (2028–2066) and lost all 20 races; on desktop its record is 0 wins. After, it begins with the State House seat, loses in 2028/2030, wins the seat in 2032, builds a record, then moves to viable U.S. House and governor races: 7 wins in 20 races (seat 2032/2038/2040/2042, U.S. House 2044/2048/2056; losses are competitive general elections, not primary no-shows). Every one of the 20 elections reached the November ballot (`onBallot: true`).
+- The root simulation comparison is preserved as reported: original root CA R 159 `climber` had 3 wins / 17 races before this mission; the root sim after the strategy update has 17 races / 9 wins with the same seeds and no engine vote changes. The desktop after result (7/20) is the actual desktop runtime result.
+- Save compatibility: the desktop save test loads a save missing newer optional `me.sv` / `me.fld` fields and restores a former representative’s eligibility. No save keys were added or removed by the game changes; only optional derived fields are tolerated.
+
+### 6.7 Regression tests and checks
+
+- `node --test tests/desktop-career-balance.test.js` — 5/5 pass (former representative filing, first-time citizen still petitions, donor network 15 vs 21, climber stays in seat and recovers campaign after 2028, payroll shortfall vs negative cash, old-save load).
+- `node --test tests/desktop-career-balance.test.js tests/consistent-careers.test.js tests/qa-classic-followup.test.js tests/filing-calendar.test.js tests/career-balance-recovery.test.js` — 26/26 pass.
+- `npm test` — 799/799 pass (full suite, 416 s), including the desktop and root career tests.
+- `node tools/qa/qa.js static` — clean.
+- Desktop matrix and 4 replays — 0 crashes, 0 exceptions.
+- Root matrix and prior tests from sections 1–5 remain unchanged; `desktop-preview/tools/runtime-profile/launch.cjs` pin updated to the refreshed inventory hash.
+
+### 6.8 Limitations
+
+- The combined baseline was run on the owner’s combined desktop build, not on the branch before-fix preview; the owner build has different extra files and approval baseline. The 1,080-career before/after comparison is therefore directional for approval, while the specific defects and fixes are verified by regression tests and the exact replay traces.
+- The 40-year expansion was run on the fixed desktop runtime only; the combined baseline contains four 160-quarter replays, not a 200+ baseline matrix.
+- The game has no formal bankruptcy/debt mechanic: it clamps cash at 0. `insolvencyRate` is a guard for a future debt balance; today the honest result is 0% and the old “bankruptcy” label is split into temporary low cash and missed payroll.
+- Relationships were repaired indirectly (donor network preserved for former officials, seat recovery reachable, viability uses existing relationship data). No new relationship bonus or targeted relationship AI was added, to avoid artificial career boosts.
+- Scripted QA strategies are not voters. The desktop after-run still has difficulty separation, general-election losses and state/party variation; no promotion or victory is guaranteed.
