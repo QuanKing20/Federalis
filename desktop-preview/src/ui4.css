@@ -2694,3 +2694,13 @@ html body #stp .wz-tbl>div{padding:4px 0}
 html body #stp .wz-map svg{height:52px}
 html body #stp .dossier+.op-brief{margin-top:10px!important;padding-top:8px!important;padding-bottom:8px!important}
 html body #stp details.wz-adv{margin-top:6px}
+/* Laptop widths (1280 wide, or 1440 wide at 125% and 150% Windows scaling): the six leaders drop to their own row under the title so none runs past the edge. */
+@media (max-width:1399px){
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen] > header.scene{grid-template-columns:auto minmax(0,1fr) !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip{grid-column:1 / -1 !important;grid-row:2 !important;justify-self:stretch !important;flex-wrap:wrap !important;justify-content:center !important;margin-top:8px !important;max-width:none !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps{flex:0 1 104px !important}
+}
+/* Below 1000 px (1440 or 1280 wide at 150% Windows scaling) the hero picture must stay a backdrop, never a flex item that pushes the portrait and name off screen. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen][data-screen] header.dk-hero{position:relative !important;overflow:hidden !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen][data-screen] header.dk-hero > img.scene-paint{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;max-width:none !important;object-fit:cover !important;z-index:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen][data-screen] header.dk-hero > :not(img.scene-paint){position:relative !important;z-index:1}
