@@ -132,7 +132,11 @@ function V(m,b,out){const x=bx(b),sp=b.sp;_v=0;_o=out||null;
  if(b.tst&&b.tst[m.id])add("hearing",b.tst[m.id],"testimony at the hearing");
  if(m.rv&&sp.id==0)add("rival",-.5*rivalHeat(m),()=>(m.rel||0)<=-20?"their rivalry with you":"a lingering rivalry from the campaign");
  add("noise",(hn(m.id,b.id)-.5)*.3,"personal judgment");
+ // Nobody files a bill they would vote against. Whatever else pulls at them, a sponsor stands behind the text they filed; only a changed text can turn them.
+ if(m.id&&sp.id===m.id&&_v<OWNMIN&&asFiled(b))add("own",OWNMIN-_v,"they wrote it, and it is still the bill they filed");
  return _v}
+// the text being voted on is the one the sponsor filed: nothing amended, no cloture deal, and not a changed version that is only being tried out
+const OWNMIN=.5,asFiled=b=>{if(b.am||b.cdeal)return false;const v=b.ver?Object.values(b.ver):[];return!v.length||v.includes(b.p)};
 const vote=(m,b)=>V(m,b);
 // A rivalry is as hot as the relationship under it. A campaign opponent starts as a rival, but the mark is only a grudge: it cools with the
 // memory behind it (rel), lapses after two years once nothing hostile is left (rivalLapse), and never outlasts a repaired relationship.

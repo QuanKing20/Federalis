@@ -52,3 +52,6 @@ Brookings, Vital Statistics on Congress:
 - The game's 16.6% is far above the real 2% to 6%, and this change moves it closer. It is meant to stay higher: Congress files thousands of bills that nobody expects to move, and the game files only bills with a sponsor who works them.
 - No source was found that measures how much a member discounts a bill for a part they oppose. The weights (0.6 overall, 1 in a policy area) are a design choice, set before measuring and not tuned since (the size rule above was added after checking small riders): a trade in which each side gets something should pass, and an unrelated opposite should not add votes.
 - The executive's decision to sign and the budget cost still use the whole bill.
+
+## A sponsor supports the bill they filed
+In 6 of 144 sampled bills the sponsor's own vote came out against the bill they had filed (reported from the presidency work: Family Support Act and Health Access Act, Republican sponsors). `own` in `V()` now holds a sponsor at Yea while the text is the one they filed. After an amendment or a cloture deal, or when a changed version is being weighed, the ordinary reasons decide.
