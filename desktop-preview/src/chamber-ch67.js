@@ -247,7 +247,9 @@
   function mount(main, fn) {
     if (main.querySelector(":scope > .ch67-ws")) return;
     const scene = main.querySelector(":scope > header.scene"), orig = el("div", "ch67-orig"); orig.hidden = true;
-    for (const c of [...main.children]) if (c !== scene) orig.append(c);
+    // Save warnings are not part of the replaced layout: they stay visible above it (a hidden "not saved" warning loses careers).
+    const notice = c => c.matches(".c[role=alert], .c[role=status]:not(#sb-status)");
+    for (const c of [...main.children]) if (c !== scene && !notice(c)) orig.append(c);
     let ws; try { ws = fn(main, orig); } catch (e) { if (console.warn) console.warn("CH67 failed; V8.4.4 shown.", e); for (const c of [...orig.children]) main.append(c); return; }
     main.append(ws, orig);
   }

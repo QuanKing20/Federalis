@@ -512,7 +512,7 @@ test("launcher: a lost primary is announced in the quarter it happens, and Novem
       G.me.loss = { yr: 2028, ok: "seat", w: "Opal Keane", wp: "R", prim: false, ws: 56.2, sh: 43.8, of: "state legislative" }; G.off = -1; QREP = null; G.mm = []; tab = "Office"; render();
       out.hero = (document.querySelector(".office-head-line") || document.querySelector(".dk-hero") || {}).innerText || ""; return out;
     });
-    assert.ok(r.m, "the primary loss has its own card at the primary: " + JSON.stringify(r)); assert.match(r.m, /^Lost the primary\|/); assert.equal(r.ms.length, 1, "the history records the lost primary once: " + JSON.stringify(r.ms)); assert.match(r.ms[0], /^Lost the (Democratic|Republican) primary for .+/, r.ms[0]); assert.ok(r.m.includes(r.win), "names the winner of the nomination");
+    assert.ok(r.m, "the primary loss has its own card at the primary: " + JSON.stringify(r)); assert.match(r.m, /^Lost the primary\|/); assert.equal(r.ms.length, 1, "the history records the lost primary once: " + JSON.stringify(r.ms)); assert.match(r.ms[0], /^Lost the (Democratic|Republican) primary for the U\.S\. House$/, r.ms[0]); assert.ok(r.m.includes(r.win), "names the winner of the nomination");
     assert.match(r.hero, /You lost the state legislative race to Opal Keane, 56\.2% to 43\.8%/, r.hero);
   });
 });
@@ -615,5 +615,59 @@ test("launcher History: only the first and last markers carry your portrait; eve
     assert.ok(/Job approval is/.test(g.sub), g.sub);
     assert.ok(g.bottom <= 850, "timeline and chart fit the first screen at 1440x900, bottom at " + g.bottom);
     for (const q of g.gaps) assert.ok(Math.abs(q.dx) <= 2 && q.dy >= -2 && q.dy <= 8 && q.h >= 6, "each caption hangs on a line that reaches its point: " + JSON.stringify(g.gaps));
+  });
+});
+
+test("launcher Energy page: one stacked bar of the grid's own mix, same shares as the bars, with its EIA source", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(900);
+    const r = await p.evaluate(() => {
+      const segs = [...document.querySelectorAll(".ch76-sbar .ch76-seg")].map(e => Math.round(parseFloat(e.style.flexGrow || e.style.flex)));
+      const bars = [...document.querySelectorAll(".ch76-bars .ch76-bar b")].map(e => Math.round(parseFloat(e.textContent)));
+      return { segs, bars, sum: segs.reduce((a, b) => a + b, 0), note: (document.querySelector(".ch76-stack small") || {}).textContent || "", labelled: document.querySelectorAll(".ch76-seg b").length };
+    });
+    assert.ok(r.segs.length >= 3, JSON.stringify(r)); assert.ok(r.sum >= 98 && r.sum <= 102, "segments add to 100: " + JSON.stringify(r));
+    assert.deepEqual(r.segs, r.bars.filter(x => x > 0), "the stacked bar shows the same shares as the bars");
+    assert.match(r.note, /Energy Information Administration.*2024.*25 December 2026/); assert.ok(r.labelled >= 3, JSON.stringify(r));
+    const w = await p.evaluate(() => { const h = G.home; const seat = klObj("seat"), gov = klObj("gov"); G.home = "HI"; render(); return { seat, gov, h }; }); await p.waitForTimeout(900);
+    const hi = await p.evaluate(() => (document.querySelector(".ch76-stack small") || {}).textContent || "");
+    assert.match(hi, /Hawaii’s oil-fired power is counted under natural gas/); assert.ok(!/Hawaii/.test(r.note)); assert.equal(w.seat, "a state legislative seat"); assert.equal(w.gov, "governor");
+  });
+});
+
+test("launcher Stories: long story text reads as short paragraphs and never breaks inside an abbreviation", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const r = await p.evaluate(() => ({
+      a: sxParas("Your successor is settling in. Nothing here is automatic. Where you stand: about 15% of voters know your name. They are on the ballot in 2036. A run is a rematch."),
+      b: sxParas("Sen. Ada Cole of the U.S. Senate said no. Dr. Lee agreed. The vote is Tuesday."),
+      c: sxParas("One short sentence with no end"), d: sxParas(""),
+      html: sxDecisionBody({ why: "x" }, { body: "First <b>sentence</b> here. Second one there. Third sentence now." })
+    }));
+    assert.equal(r.a.length, 3, JSON.stringify(r.a)); assert.ok(r.a[1].startsWith("Where you stand:"), "a label starts its own paragraph: " + JSON.stringify(r.a));
+    assert.ok(r.a.every(q => q.split(/(?<=[.!?])\s+(?=[A-Z])/).length <= 3), JSON.stringify(r.a));
+    assert.ok(r.b.join(" ").includes("Sen. Ada Cole of the U.S. Senate") && r.b[0].includes("U.S. Senate said no."), JSON.stringify(r.b));
+    assert.equal(r.c.length, 1); assert.deepEqual(r.d, []);
+    assert.equal((r.html.match(/<p class="decision-body">/g) || []).length, 2); assert.ok(!r.html.includes("<b>sentence") && r.html.includes("&lt;b&gt;"), "player text stays escaped: " + r.html);
+  });
+});
+
+test("launcher: the 'not saved' warning is visible on every page, Stories and Laws included", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.waitForTimeout(1200); const bad = [];
+    for (const t of ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "Laws", "Executive", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"]) {
+      await p.evaluate(t => { tab = t; PRO = null; QREP = null; G.mm = []; SB.pending = 0; SBUnsavedAutosaves.set(G, 99); render(); }, t); await p.waitForTimeout(350);
+      const h = await p.evaluate(() => { const e = [...document.querySelectorAll('[role="alert"]')].find(e => /not saved/.test(e.textContent) && e.offsetParent); return e ? e.getBoundingClientRect().height : 0; });
+      if (!(h > 20 && h <= 56)) bad.push(t + " " + h);
+    }
+    assert.deepEqual(bad, []);
+  });
+});
+
+test("launcher Stories: deadline, choices and slots stay three separate boxes at 150% scaling", async () => {
+  await withGame(960, 600, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => { const c = document.querySelector("#main-content .ch67-ws"); const d = document.createElement("div"); d.className = "dec"; d.innerHTML = '<div class="sx-decision-status"><span><small>Deadline</small><strong>Q2 2035</strong></span><span><small>Available choices</small><strong>11 of 14</strong></span><span><small>Schedule slots</small><strong>4</strong></span></div>'; c.append(d); const s = d.firstChild, k = [...s.children].map(e => e.getBoundingClientRect()); return { disp: getComputedStyle(s).display, w: k.map(q => Math.round(q.width)), stacked: [...s.children].every(e => e.children[1].getBoundingClientRect().top >= e.children[0].getBoundingClientRect().bottom - 1) }; });
+    assert.equal(r.disp, "grid"); assert.ok(r.stacked && Math.min(...r.w) > 100, JSON.stringify(r));
   });
 });
