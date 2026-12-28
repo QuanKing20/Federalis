@@ -138,7 +138,7 @@ function senAppDo(it,oid){const ch="USS",m=who(it.mid2),done=t=>{it.st=it.st=="e
  if(pick.x){for(const x of members("SS").concat(G.USH.filter(y=>y.st==G.home))){if(!x.P&&x.p==G.me.p&&(x.amb||0)>.3)remember(x,"slight",-1.2,"you gave the Senate seat to the other party",0)}pub("press",-.6,`You gave the Senate seat to ${w.nm} of the other party`)}
  else pub("press",.3,`You named ${w.nm} to the Senate`);
  alog("vacancy",`${w.nm} (${w.p}) takes the Senate seat ${m.nm} vacated, ${how}.`,{w:3,ids:[w.id,m.id],st:G.home});
- news(`${w.nm} named to the Senate`,`Governor ${G.me.nm} appointed ${w.nm} (${w.p}) to the seat ${m.nm} left. ${it.cands.length>1?`${it.cands.length-1} others were on the shortlist.`:""}`,undefined,w);
+ news(`${w.nm} named to the Senate`,`Governor ${G.me.nm} appointed ${w.nm} (${w.p}) to the seat ${m.nm} left. ${it.cands.length>1?`${it.cands.length-1} other${it.cands.length==2?" was":"s were"} on the shortlist.`:""}`,undefined,w);
  IX=null;organize(ch);done(`You named ${w.nm} (${w.p}). ${w.nm} was sworn in; the others on the list noted that you passed them over.`)}
 
 // ---- NPC political memory (docs/research/npc-politics.md): who kept faith and who broke it, remembered by the person wronged.

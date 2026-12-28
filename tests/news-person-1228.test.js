@@ -33,3 +33,15 @@ test("nobody in a save is renamed, and a newcomer avoids the names in it", () =>
     const w=G.leg[5].nm.split(" "),R0=R;return{same:JSON.stringify(before)===JSON.stringify(after),fresh:freeName(w[0],w[1])!==G.leg[5].nm&&freeName(w[0],w[1]).startsWith(w[0]+" "),free:freeName("Zebulon","Hart"),draws:R===R0}})()`);
   assert.equal(r.same, true); assert.equal(r.fresh, true); assert.equal(r.free, "Zebulon Hart"); assert.equal(r.draws, true);
 });
+test("an old save that already has two people of the same name: the front page shows the right one or nobody, before and after more quarters", () => {
+  const run = game(6); step(run, 6);
+  const r = J(run, `(()=>{const [a,b]=G.leg.filter(m=>!m.P).slice(2,4),c=G.USH.find(m=>!m.P);b.nm=a.nm;c.nm=a.nm;G.news=G.news.map(({pid,...x})=>x); // as an older version saved it
+    G.news.unshift({q:dt(),h:"Ethics probe targets "+a.nm+" ("+a.p+")",b:"Reports allege undisclosed donor ties."});const ids=[a.id,b.id,c.id],nm=a.nm,t=saveText();loadText(t);
+    const lead=pressOf("led").lead,old={isIt:lead.h.includes(nm),face:actorOf(lead)};const names=ids.map(i=>who(i).nm);let bad=[],fresh=0;
+    const x=who(ids[1]);news("Ethics probe targets "+x.nm+" ("+x.p+")","A second story.",undefined,x);const now=actorOf(G.news[0]).id===ids[1];
+    for(let i=0;i<8;i++){G.mm=[];if(G.en)enClose();G.inbox=[];tick(1);for(const n of G.news){const f=actorOf(n);if(n.pid!=null)fresh++;else if(f&&String(n.h).includes(nm))bad.push(n.h)}
+      const all=CHALL.flatMap(c=>members(c)).concat(Object.values(G.pool)).filter(m=>m.nm===nm);if(new Set(all.map(m=>m.id)).size>3)bad.push("a newcomer took the name")}
+    return{old,names,nm,now,bad,fresh}})()`);
+  assert.equal(r.old.isIt, true, "the ambiguous story leads the page"); assert.equal(r.old.face, null, "nobody rather than the wrong person"); assert.deepEqual(r.names, [r.nm, r.nm, r.nm], "loading renames nobody");
+  assert.equal(r.now, true, "a story written after loading has the right person"); assert.deepEqual(r.bad, []); assert.ok(r.fresh > 10);
+});
