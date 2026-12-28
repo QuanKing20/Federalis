@@ -11,7 +11,7 @@
 //  5. State is G.cast only: {v,f:{id:face},pin:{id:1},seen:{id:q},rel:{face:[q,band]},old:{id:face}}. G.cast is optional in saves (no SAVE_VER change).
 // RESERVE: people who are only seated are painted from spare capacity and stop being painted while fewer faces than this are castable, so everyone the player deals with can always get one.
 // WF, CAP: how strongly a general appearance already in use counts against a painting (a seat-only holder counts WF of a known one).
-const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:70,WF:.2,CAP:40,KEEP:12,HOME_MAX:160,quiet:0,rank:new Map()};
+const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:85,OFFICE:35,WF:.2,CAP:40,KEEP:12,HOME_MAX:160,quiet:0,rank:new Map()};
 const castOn=()=>typeof p75On=="function"&&p75On()&&typeof G!="undefined"&&!!G&&!!G.cast&&G.cast.v===1&&!G.cast.off;
 const castMax=(a,b)=>a>b?a:b;
 function castHold(){const C=G.cast;if(C._k===C.f&&C._n===Object.keys(C.f).length&&C._h)return C._h;const h=new Map();for(const id of Object.keys(C.f).map(Number).sort((a,b)=>a-b))if(!h.has(C.f[id]))h.set(C.f[id],id);
@@ -24,14 +24,15 @@ function castRecent(m,q){for(const e of m.mem||[])if(castSig(e)&&q-e.q<=CAST.LEA
 function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fill:0,act:1,pin:2},put=(id,t)=>{if(typeof id!=="number"||!(id>0))return;if(!K.has(id)||rk[t]>rk[K.get(id)])K.set(id,t)};
  for(const id of pfProminent())put(id,"pin");
  const mine=(typeof pch=="function"?pch():null)||"SH",cms=(G.cm&&G.cm[mine])||[],home=G.home,myCm=new Set();for(const c of cms)if((c.mem||[]).includes(0))for(const id of c.mem)myCm.add(id);
- for(const c of cms)put(c.chair,"act");
+ // the committee chairs of the chamber the player works in or governs beside; somebody out of office (G.off<0) deals with none of them
+ if(!(G.off<0))for(const c of cms)put(c.chair,"act");
  try{const A=typeof wrS=="function"?wrS():null;if(A&&A.mt)put(A.mt.id,"pin")}catch(e){}
  // the heads of the player's own state departments, or of the federal ones when the player is President (the Executive screen shows one or the other). (pfProminent means to list them but reads G.ex.ag as a
  // list, so it never did; it is left alone because careers without casting depend on what it returns.) They keep the painting while they serve.
  {const A=G.ex&&G.ex.ag||{};for(const l of ["S","F"])if(l===(G.off===2?"F":"S"))for(const a of A[l]||[])if(a.head!=null&&castReal(a.head))put(a.head,"act")}
  {const p=castLead();if(p&&castPrints(p.id))put(p.id,"act")}
  // the Office shows the closest colleague and the coolest one at portrait size every time it is opened (officePeopleH, screens.js)
- {const ch=(typeof pch=="function"&&pch())||(G.off===2?"USH":G.off===1?"SH":null),M=ch?members(ch).filter(m=>m&&!m.P&&m.id!==0).sort((a,b)=>(b.rel||0)-(a.rel||0)):[];for(const m of M.length?[M[0],M[M.length-1]]:[])if(castPrints(m.id))put(m.id,"act")}
+ {const ch=(typeof pch=="function"&&pch())||(G.off===2?"USH":G.off===1?"SH":null),M=ch?members(ch).filter(m=>m&&!m.P&&m.id!==0).sort((a,b)=>(b.rel||0)-(a.rel||0)):[];for(const m of M.length?[M[0],M[M.length-1]]:[])if(castPrints(m.id,CAST.OFFICE))put(m.id,"act")}
  for(const s of G.sto||[])if(s.st==="open")for(const id of [s.mid,s.lid])if(castReal(id))put(id,"act");
  const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");if(C.seat&&!C.seat.P)put(C.seat.id,"act");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[])])if(m&&!m.P){put(m.id,"fill");if(!CAST.rank.has(m.id))CAST.rank.set(m.id,1)}}
  // a meeting this quarter, or an open matter on the desk that this person brought: the player is looking at them
@@ -49,8 +50,8 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
 function castNear(m,mine,home,myCm,big){if(FEDQ(mine)&&m.st===home)return 0;if(myCm.has(m.id))return 1;if(!big)return 3;return m.p===G.me.p?2:null}
 // The person the front page is about: every edition leads with the same story, so there is one of them at a time. Pure.
 function castLead(){try{const x=G.news&&G.news.length?pressOf("led").lead:null,m=x&&actorOf(x);return m&&castReal(m.id)&&who(m.id)===m?m:null}catch(e){return null}}
-// When the library runs low (late in a very long career) the paper prints without a photograph, the Office shows a plate for a stranger, and what is left goes to people the player deals with.
-const castPrints=id=>G.cast.f[id]!=null||castAvail()>=CAST.PRESS;
+// PRESS, OFFICE: men's and women's paintings are separate stocks and run out at different times, so each is counted by itself. When the one that suits a person runs low the paper prints without a photograph, the Office shows a plate for a stranger, and what is left goes to people the player deals with.
+const castPrints=(id,least)=>G.cast.f[id]!=null||castFree(lookOf(who(id)).g,least||CAST.PRESS)>=(least||CAST.PRESS);
 const castReal=id=>{if(typeof id!=="number"||!(id>0))return false;const m=who(id);return!!m&&!m.P};
 function castDealt(){return new Map([...castKnown()].filter(([,t])=>t!=="fill"))}
 function castFaceOf(id){const f=G.cast.f[id];return f==null?null:f}
@@ -82,7 +83,9 @@ function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
  for(const f of Object.keys(C.rel))if(q-C.rel[f][0]>CAST.GAP*2)delete C.rel[f];
  return castStats()}
 // The last few faces that could suit a person are kept for the people who matter for good (rivals, allies, mentors, leaders). Their own old face is always theirs.
-function castSpare(m,hold){const C=G.cast,a=lookOf(m),g=a.g==null?0:a.g,q=G.n.q;if(C.old[m.id]&&!hold.has(C.old[m.id]))return true;let n=0;for(const e of PFL)if(e.g===g&&!hold.has(e.i)&&!(C.rel[e.i]&&q-C.rel[e.i][0]<CAST.GAP)&&++n>CAST.KEEP)return true;return false}
+function castSpare(m,hold){const C=G.cast;return!!C.old[m.id]&&!hold.has(C.old[m.id])||castFree(lookOf(m).g,CAST.KEEP+1,hold)>CAST.KEEP}
+// How many paintings that could suit this presentation (men's and women's are separate stocks) can be given out now; stops counting at `most`.
+function castFree(g,most,hold){const C=G.cast,q=G.n.q,h=hold||castHold();let n=0;g=g==null?0:g;for(const e of PFL)if(e.g===g&&!h.has(e.i)&&!(C.rel[e.i]&&q-C.rel[e.i][0]<CAST.GAP)&&++n>=most)break;return n}
 function castAvail(){const C=G.cast,held=new Set(Object.values(C.f)),pe=castPlayerFace();let cool=0;for(const f of Object.keys(C.rel))if(!held.has(f)&&f!==pe&&G.n.q-C.rel[f][0]<CAST.GAP)cool++;return PFL.length-held.size-cool-(pe&&!held.has(pe)?1:0)}
 function castStats(){const C=G.cast,R=pid75Roster(),K=castKnown(),by=new Map();let painted=0,known=0,kPainted=0,fill=0,fillPainted=0;
  for(const [,id,m] of R){const f=castFaceOf(id);if(f){painted++;by.set(f,(by.get(f)||0)+1)}}

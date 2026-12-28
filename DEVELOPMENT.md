@@ -1,3 +1,6 @@
+## Dec 28 PAINTINGS FOR EVERYONE THE PLAYER DEALS WITH, LATE IN A CAREER (`claude/project-thread-53dljc`)
+- 2026-12-28: women's paintings could run out after about 11 years because the reserve counted all paintings together. Men's and women's are now counted apart, and strangers on the front page stop using them earlier (docs/research/portrait-casting.md, rule 1). Tests: tests/casting.test.js, two more careers in tests/casting-careers.test.js.
+
 ## Dec 28 ACTING DIFFERENTLY (`claude/act-differently-1228`, on `claude/project-thread-53dljc`)
 
 - 2026-12-28: after the review of PR 1097. Somebody the player has met is no longer called a stranger (`relMet`); a chair blocking the same bill every quarter leaves one line in a career; retirement rates and party balance measured over 240 careers and written into docs/research/npc-electoral-calibration.md; `tests/exec-decision-echo` gives its one temperament to voters who have since retired as well.
