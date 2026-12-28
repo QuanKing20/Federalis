@@ -100,3 +100,47 @@ test("launcher Laws: the Level column shows the whole word, Press archive labels
     const m = c.match(/\d+/g).map(Number); assert.ok(m[0] < 80 && m[1] < 80 && m[2] < 60, "label ink must be dark on the grey panel, got " + c);
   });
 });
+// Form fields, placeholders, selects and buttons (disabled ones too) must read on their own background on every screen.
+test("launcher: controls and placeholders are readable on every screen (4.5:1 where the fill is solid)", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); const bad = []; let checked = 0;
+    for (const t of ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "Laws", "Executive", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"]) {
+      await p.evaluate(t => { tab = t; render(); }, t); await p.waitForTimeout(700);
+      const r = await p.evaluate(() => {
+        const rgb = c => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+        const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
+        const solid = e => { for (let n = e; n && n.tagName !== "HTML"; n = n.parentElement) { const cs = getComputedStyle(n), c = rgb(cs.backgroundColor); if (cs.backgroundImage !== "none") return null; if (c.a > .95) return c; if (c.a > 0) return null; } return null; };
+        const out = []; window.__chk = 0;
+        for (const e of document.querySelectorAll("main.view button, main.view input, main.view select, main.view textarea")) {
+          const b = e.getBoundingClientRect(); if (b.width < 8 || b.height < 8 || getComputedStyle(e).visibility === "hidden") continue;
+          const bg = solid(e); if (!bg) continue;
+          const cs = getComputedStyle(e); let col = rgb(cs.color); const txt = (e.value && e.tagName !== "SELECT" ? e.value : e.textContent || "").trim();
+          let c = col; if (e.tagName === "INPUT" && !e.value && e.placeholder) { c = rgb(getComputedStyle(e, "::placeholder").color); }
+          else if (!txt && e.tagName !== "SELECT") continue;
+          const a = c.a < 1 ? { r: c.r * c.a + bg.r * (1 - c.a), g: c.g * c.a + bg.g * (1 - c.a), b: c.b * c.a + bg.b * (1 - c.a) } : c;
+          const L1 = lum(a), L2 = lum(bg), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
+          window.__chk++; if (cr < 4.5) out.push(e.tagName + "." + String(e.className).slice(0, 30) + " " + cr.toFixed(2) + " '" + (txt || e.placeholder || "").slice(0, 24) + "'");
+        }
+        return out;
+      });
+      r.forEach(x => bad.push(t + ": " + x)); checked += await p.evaluate(() => window.__chk);
+    }
+    assert.deepEqual(bad, [], "low-contrast controls"); assert.ok(checked >= 40, "the check really looked at controls: " + checked);
+  });
+});
+test("launcher: dead people are marked on their story's face; Elections headquarters wording fits the career; Justice says 'No change yet'", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const found = await p.evaluate(() => { for (let i = 0; i < 12; i++) { const s = G.sx.st.find(x => Object.values(x.cast || {}).some(c => c.k == "p" && who(c.id))); if (s) { const c = Object.values(s.cast).find(c => c.k == "p" && who(c.id)); who(c.id).out = { how: "died", q: G.n.q }; return true; } tick(1); } return false; });
+    assert.ok(found, "a story with a person turned up");
+    await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(800);
+    const d = await p.evaluate(() => { const f = document.querySelector(".ch67-face.dead"); return f ? f.textContent.trim() : "none"; });
+    assert.equal(d, "Died");
+    await p.evaluate(() => { G.run = "none"; tab = "Elections"; render(); }); await p.waitForTimeout(700);
+    const h = await p.evaluate(() => document.querySelector(".el-hero .elh-t") ? document.querySelector(".el-hero .elh-t").textContent : "none");
+    assert.ok(/No campaign declared|You hold no office/.test(h) && !/legislative seat\./.test(h), h);
+    await p.evaluate(() => { tab = "Justice"; render(); }); await p.waitForTimeout(700);
+    const j = await p.evaluate(() => document.querySelector(".cpj-s").textContent);
+    assert.ok(!/Down 0%|Up 0%/.test(j), j);
+  });
+});
