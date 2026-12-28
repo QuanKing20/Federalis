@@ -160,3 +160,13 @@ test("every date worked out from a rule falls on the weekday the rule names, 202
   }
   assert.equal(run('priTxt("OH",2030)'), "May 7, 2030");
 });
+
+test("playing to Ohio's 2028 filing: the last quarter that accepts a filing is the one that holds the date shown", () => {
+  run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 80, nm: "Dana", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;G.inbox=[];G.me.pet={ush:999};G.cash=900;setRun("ush")');
+  assert.equal(run("filTxt(G.home,NEXTY())"), "December 22, 2027"); assert.equal(run("priTxt(G.home,NEXTY())"), "March 21, 2028");
+  const seen = [];
+  for (let i = 0; i < 6; i++) { seen.push([run("G.n.q"), run("filingOpen()"), run("G.camp.ph")]); run("G.inbox=[];tick(1);G.inbox=[]"); }
+  // quarters 0-3 are 2027 (December 22 falls in quarter 3), quarter 4 is the first quarter of 2028 (the primary, March 21)
+  assert.deepEqual(seen.map(s => s[1]), [true, true, true, true, false, false], "filing is accepted through the last quarter of 2027 and not after");
+  assert.deepEqual(seen.map(s => s[2]).slice(0, 5), ["prim", "prim", "prim", "prim", "gen"], "the primary is decided in the first quarter of 2028");
+});
