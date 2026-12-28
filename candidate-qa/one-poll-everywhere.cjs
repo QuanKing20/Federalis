@@ -15,7 +15,8 @@ ok("Elections shows the published poll as the main number and the estimate secon
  assert.match(h,/Campaign estimate today: [\d.]+%/);assert.match(h,/can differ from the poll because/);
  assert.ok(h.indexOf("Last published poll")<h.indexOf("Campaign estimate today"))});
 ok("the head-to-head shows the published lead, not the model's",()=>{const p=J("pwPub(G.camp)"),h=run("elVersusH(G.camp,elPollData(G.camp))"),lead=Math.abs(p.you-p.opp).toFixed(1);
- assert.ok(h.includes(p.you.toFixed(1)+'<small>%')&&h.includes(p.opp.toFixed(1)+'<small>%'),"figures "+p.you+" "+p.opp);assert.ok(h.includes(lead+" points"),"lead "+lead);assert.match(h,/Last published poll, Q\d \d{4}: you \d+%/);assert.match(h,/Campaign estimate today/)});
+ assert.ok(h.includes(p.you.toFixed(1)+'<small>%')&&h.includes(p.opp.toFixed(1)+'<small>%'),"figures "+p.you+" "+p.opp);assert.ok(h.includes("by "+lead),"lead "+lead);assert.match(h,/Last published poll, Q\d \d{4}: \d+% undecided/);assert.match(h,/How sure is this\?/);assert.match(h,/Campaign estimate today/);assert.ok(h.indexOf("How sure is this?")<h.indexOf("Campaign estimate today"));
+ const inM=lead<=2*p.moe;assert.match(h,inM?/(Ahead|Behind) by [\d.]+, but within the margin/:/You lead by|leads by/)});
 ok("the race view shows the same published figure",()=>{const p=J("pwPub(G.camp)"),h=run("rkStandH(rkData(G.camp),1)");assert.match(h,/last published poll/);assert.ok(h.includes(p.you+"–"+p.opp),"figure "+p.you+"–"+p.opp)});
 ok("election night's last poll is the same published poll",()=>{const p=J("pwPub(G.camp)");let t=0;run("globalThis.LC=G.camp");while(run("LC.res?0:1")==1&&t++<6)run("tick(1)");
  const en=J("G.en"),lp=J("pwPub(LC)");assert.ok(en&&Number.isFinite(en.myPoll),"night poll "+JSON.stringify(en&&en.myPoll));assert.ok(Math.abs(en.myPoll-lp.two)<1e-9,en.myPoll+" vs "+lp.two)});
