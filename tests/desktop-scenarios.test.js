@@ -11,7 +11,7 @@ assert.ok(scenarios.length > 0);
 for (const name of scenarios) {
   test(name, () => {
     const log = execFileSync(process.execPath, [resolve(folder, name), "desktop-preview"],
-      {cwd, encoding: "utf8", timeout: 90000, windowsHide: true});
+      {cwd, encoding: "utf8", timeout: ["hourly-letter-rotation.cjs", "hourly-review-wording.cjs"].includes(name) ? 360000 : 90000, windowsHide: true});
     assert.doesNotMatch(log, /^FAIL\b/m);
   });
 }

@@ -158,3 +158,30 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#956](https://github.com/QuanKing20/Republic/pull/956) | Reconcile bounded belief caches with roster lifecycle and Windows packaging | `tests/desktop-career-cache-release.test.js` |
 | [#814](https://github.com/QuanKing20/Republic/pull/814) | Vary shared stories by state, record and verdict | `tests/office-law-evidence.test.js`, `tests/storylines.test.js` |
 | [#1055](https://github.com/QuanKing20/Republic/pull/1055) | Check eligibility before delegating a community project | `tests/hourly-project-crew-availability.test.js` |
+| [#640](https://github.com/QuanKing20/Republic/pull/640) | Stories: correct next-election label and special-election win text | `candidate-qa/hourly-filing-off-cycle.cjs`, `candidate-qa/hourly-stories-election-label.cjs`, `candidate-qa/hourly-legacy-void-promise.cjs` |
+| [#644](https://github.com/QuanKing20/Republic/pull/644) | Deals: stop offering trades and pledges on bills the chair will never hear (draft) | `tests/deal-payoff.test.js` |
+| [#648](https://github.com/QuanKing20/Republic/pull/648) | CH153: Elections race card shows its brief when clicked | `tests/elections-card-reveal.test.js`, `tests/state-default-tabs.test.js` |
+| [#649](https://github.com/QuanKing20/Republic/pull/649) | Elections: explain your result as circumstances versus campaign levers | `candidate-qa/hourly-race-explanation.cjs` |
+| [#652](https://github.com/QuanKing20/Republic/pull/652) | Office: lead with local work when the seat is off-cycle; advance message matches the desk | `candidate-qa/hourly-first-steps.cjs` |
+| [#665](https://github.com/QuanKing20/Republic/pull/665) | CH153: open Chamber and People on the chamber that fits the office | `tests/home-chamber.test.js` |
+| [#666](https://github.com/QuanKing20/Republic/pull/666) | CH153: do not let an order in force be signed again | `tests/order-no-duplicate.test.js` |
+| [#668](https://github.com/QuanKing20/Republic/pull/668) | CH153: say why the Senate rejected a nominee | `tests/confirmation-reason.test.js` |
+| [#671](https://github.com/QuanKing20/Republic/pull/671) | CH153: report a veto override as an override | `tests/override-news-text.test.js` |
+| [#677](https://github.com/QuanKing20/Republic/pull/677) | CH153: budget desk explains why a chamber would not pass the draft | `tests/budget-why.test.js` |
+| [#678](https://github.com/QuanKing20/Republic/pull/678) | Stories: waiting no longer counts as acting | `candidate-qa/hourly-waiting-not-acting.cjs` |
+| [#686](https://github.com/QuanKing20/Republic/pull/686) | Law outcome review: match the true effect and say when a result is within the normal swing | `tests/law-review-accuracy.test.js` |
+| [#691](https://github.com/QuanKing20/Republic/pull/691) | Warn the player when the executive would veto their bill | `tests/veto-notice.test.js` |
+| [#695](https://github.com/QuanKing20/Republic/pull/695) | Let a scaled-back or pilot bill ask less of an executive who would veto it | `tests/size-aware-signature.test.js` |
+| [#697](https://github.com/QuanKing20/Republic/pull/697) | Remember a governor's or President's decision on a bill | `tests/exec-decision-echo.test.js` |
+| [#698](https://github.com/QuanKing20/Republic/pull/698) | Expire a governor's briefings when the player becomes President | `tests/stale-exec-items.test.js` |
+| [#701](https://github.com/QuanKing20/Republic/pull/701) | Tell the player what low experience costs in the presidential race | `tests/experience-note.test.js` |
+| [#717](https://github.com/QuanKing20/Republic/pull/717) | Letters: spread constituent letters across writers | `candidate-qa/hourly-letter-rotation.cjs` |
+| [#718](https://github.com/QuanKing20/Republic/pull/718) | Executives pick fewer fights: fewer vetoes of override-proof bills | `tests/veto-fights.test.js` |
+| [#720](https://github.com/QuanKing20/Republic/pull/720) | Stories: a decision you put off says so when it comes back | `candidate-qa/hourly-story-return.cjs` |
+| [#723](https://github.com/QuanKing20/Republic/pull/723) | Casework: report back on cases the office takes | `tests/casework-result.test.js` |
+| [#724](https://github.com/QuanKing20/Republic/pull/724) | Campaign buttons forecast a purchase and say early money fades | `tests/ad-outlook.test.js` |
+| [#725](https://github.com/QuanKing20/Republic/pull/725) | Law review news: remove the doubled 'but' in the six-quarter line | `candidate-qa/hourly-review-wording.cjs` |
+| [#726](https://github.com/QuanKing20/Republic/pull/726) | Wording: one year, and a level debate is a draw | `candidate-qa/hourly-small-wording.cjs` |
+| [#727](https://github.com/QuanKing20/Republic/pull/727) | Wording: run-together bill titles, equal-number comparison, Next: Next | `tests/wording-sweep.test.js` |
+| [#728](https://github.com/QuanKing20/Republic/pull/728) | Executive desk card: stop showing two Your desk headings | `tests/exec-desk-kicker.test.js` |
+| [#740](https://github.com/QuanKing20/Republic/pull/740) | New officeholders start with the office budget | `tests/new-office-budget.test.js` |
