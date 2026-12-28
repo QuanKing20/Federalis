@@ -10,7 +10,7 @@ function career({ st, seed, pt, mode, quarters }) {
   for (let i = 0; i <= quarters; i++) {
     if (i) {
       if (mode === "keep") run(`if(!G.leg.includes(__me)){const i=G.leg.findIndex(m=>!m.P);retire(G.leg[i],"left");G.leg[i]=__me}G.off=0`);
-      if (mode === "cong") run(`if(!G.USH.includes(__me))G.USH[0]=__me;G.off=4`);
+      if (mode === "cong") run(`if(!G.USH.includes(__me)){retire(G.USH[0],"left");G.USH[0]=__me}G.off=4`);
       run("try{G.mm=[];if(G.en)enClose();G.inbox=G.inbox.filter(i=>i.q>=G.n.q);tick(1)}catch(e){__er++}");
       // sit down with one colleague nobody has painted yet
       const r = mode === "free" ? null : J(`(()=>{const ch=pch(),b=ch&&G.bills.find(x=>x.ch===ch&&!x.req);if(!b)return null;const m=members(ch).find(x=>!x.P&&G.cast.f[x.id]==null&&!(x.rv&&x.rel<-30));if(!m)return null;G.cap=4;G.cv=null;talk(m.id,b.id);return G.cv?{ok:G.cast.f[m.id]!=null}:null})()`);
