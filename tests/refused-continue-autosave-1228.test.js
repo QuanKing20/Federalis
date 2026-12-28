@@ -23,7 +23,8 @@ async function refused(fill) {
     const before = await p.evaluate(async () => (await SB.store.peek("A")).text);
     await p.getByRole("button", { name: /^Continue/ }).first().click(); await settle();
     const title = await p.evaluate(() => ({ game: !!G, note: (document.querySelector(".op-unopened") || {}).innerText || "" }));
-    title.list = await p.evaluate(() => { mnGo("load"); const t = document.querySelector(".slotc").innerText; mnGo("main"); return t; });
+    await p.getByRole("button", { name: /^Load career/ }).first().click(); await p.locator(".slotc").first().waitFor(); await settle();
+    title.list = await p.locator(".slotc").first().innerText(); if (process.env.SHOT && !fill) await p.screenshot({ path: process.env.SHOT });
     await p.evaluate(async () => {
       MN.on = 0; startFresh(); newGame({ st: "VT", pt: "D", sd: 8, nm: "New Career", age: 40, bg: "teacher", pri: ["edu"], start: "office" });
       G.intro = 0; tick(1); await saveBrowserWrite("A", true);
