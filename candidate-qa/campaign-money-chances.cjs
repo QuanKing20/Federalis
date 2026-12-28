@@ -22,4 +22,11 @@ ok("a leftover account after the final push triggers the leftover-money decision
 ok("retiring with money in the account raises the leftover-money decision",()=>{
  run("G.run='none';G.camp=null;G.left=null;G.cash=60;G.inbox=G.inbox.filter(i=>i.sub!=='left')");
  const src=run("String(elect)");assert.match(src,/fundsClose\(\{st:G\.home,yr/,"elect() closes the account when the player leaves office without running")});
-console.log(n+"/5 passed on "+root);
+ok("a little-known candidate is told plainly before declaring for a statewide race, and a well-known one is not",()=>{
+ run("G.run='none';G.camp=null;G.me.nid=22");assert.match(run("consequences('gov').join(' ')"),/Few voters know you yet: about 22%/);
+ run("G.me.nid=80");assert.doesNotMatch(run("consequences('gov').join(' ')"),/Few voters know you/);
+ run("G.me.nid=22");assert.doesNotMatch(run("consequences('seat').join(' ')"),/Few voters know you/)});
+ok("after a lost statewide race the out-of-office brief says how to rebuild recognition",()=>{
+ run("G.me.nid=30;G.me.lost=1;G.me.nem={id:1,q:G.n.q,k:'gov'}");assert.match(run("ooKnownLine()"),/about 30% of voters know you/);
+ run("G.me.nid=80");assert.equal(run("ooKnownLine()"),"");run("G.me.lost=0");run("G.me.nid=30");assert.equal(run("ooKnownLine()"),"")});
+console.log(n+"/7 passed on "+root);
