@@ -39,7 +39,7 @@ test("the deadline text names the state's own date", () => {
   assert.equal(run('filTxt("TX",2028)'), "December 13, 2027", "second Monday in December, worked out from the rule");
   assert.equal(run('filTxt("AZ",2028)'), "March 20, 2028");
   assert.equal(run('filTxt("MA",2028)'), "June 6, 2028");
-  assert.match(run('filTxt("NY",2028)'), /^the end of March 2028$/);
+  assert.equal(run('filTxt("NY",2028)'), "April 6, 2028, so file by the end of March");
   assert.equal(run('priTxt("AZ",2028)'), "July 18, 2028");
 });
 

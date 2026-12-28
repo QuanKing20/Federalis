@@ -209,7 +209,7 @@ test("Florida: primary 11 weeks before the general election; qualifying closes 1
 test("New York: fourth Tuesday in June primary; petitions close on the twelfth Thursday before it (Election Law 8-100, 6-158; 2026 alone uses the twelfth Monday)", () => {
   assert.equal(run('priTxt("NY",2026)'), "June 23, 2026"); assert.deepEqual(JSON.parse(run('JSON.stringify([filRaw("NY",2026).fm,filRaw("NY",2026).fd])')), [4, 6], "agrees with the FEC 2026 dates");
   assert.equal(run('priTxt("NY",2028)'), "June 27, 2028"); assert.deepEqual(JSON.parse(run('JSON.stringify([filRaw("NY",2028).fm,filRaw("NY",2028).fd])')), [4, 6]);
-  assert.equal(run('filTxt("NY",2028)'), "the end of March 2028", "April 6 falls in the primary's own quarter, so the game closes filing with the quarter before it");
+  assert.equal(run('filTxt("NY",2028)'), "April 6, 2028, so file by the end of March", "April 6 falls in the primary's own quarter, so the game closes filing with the quarter before it");
   for (let y = 2028; y <= 2040; y += 2) {
     const g = (t) => { const m = /^(\w+) (\d+), (\d+)$/.exec(t); return new Date(Date.UTC(+m[3], ["January","February","March","April","May","June","July","August","September","October","November","December"].indexOf(m[1]), +m[2])); };
     const pri = g(run(`priTxt("NY",${y})`)), fr = JSON.parse(run(`JSON.stringify(filRaw("NY",${y}))`)), fil = new Date(Date.UTC(y, fr.fm - 1, fr.fd));
@@ -339,4 +339,38 @@ test("days that depend on the candidate: New Mexico's legislature, and incumbent
   start("OR", "citizen"); assert.equal(run('filTxt("OR",2028,"seat")'), "March 7, 2028");
   start("NE", "office"); assert.equal(run('filTxt("NE",2028,"ush")'), "February 15, 2028");
   start("NE", "citizen"); assert.equal(run('filTxt("NE",2028,"seat")'), "March 1, 2028");
+});
+
+// A campaign begun when the game still used the later 2026 pattern for these states, saved on entering 2028 and opened now: its primary quarter may already be over.
+for (const st of ["AL", "LA", "VA"]) test(`${st}: a U.S. House campaign saved on the older dates holds its missed primary once, at the next quarter`, () => {
+  const run = require("./lib/desktop-runtime.js").runtime(require("./lib/desktop-runtime.js").ROOT);
+  run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st, pt: "D", sd: 80, nm: "Dana", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;G.inbox=[]');
+  run('var newQ=priQ,newF=filQ;' + (st === "VA" ? 'priQ=()=>2;filQ=()=>1' : 'priQ=()=>1;filQ=()=>0')); // the older line's quarters
+  const next = () => run("G.inbox=[];G.cash=Math.max(G.cash,900);tick(1);if(G.en)G.en.seen=1;G.inbox=[]");
+  while (run("NEXTY()") !== 2028) next();
+  run('G.me.pet={ush:99999};G.cash=900;G.cr=99999;setRun("ush")');
+  const saveAt = st === "VA" ? 5 : 4; // the primary's new quarter
+  while (run("G.n.q") < saveAt) next();
+  assert.equal(run("G.camp&&G.camp.k+G.camp.ph"), "ushprim", "the older dates have not held the primary yet");
+  const text = run("saveText()"); run("priQ=newQ;filQ=newF"); assert.equal(run("loadText(" + JSON.stringify(text) + ")"), true);
+  assert.equal(run("priQ(G.home,2028)"), saveAt - 4); assert.equal(run("G.camp.ph"), "prim");
+  run("var held=0,pr0=primResolve;primResolve=C=>{held++;return pr0(C)}");
+  next(); assert.equal(run("G.camp.ph"), "gen", "the primary is held at the next quarter, not on election night"); assert.equal(run("held"), 1);
+  while (run("G.n.q") < 8) next();
+  assert.equal(run("held"), 1, "and never a second time");
+});
+
+test("a player who finds filing closed early is told why, and Virginia names the day in the law", () => {
+  for (const [st, mon, day] of [["AL", "March", "November 12, 2027"], ["LA", "March", "December 17, 2027"]]) {
+    run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st, pt: "D", sd: 80, nm: "Dana", start: "citizen", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
+    while (run("G.n.q") < 4) run("G.inbox=[];tick(1);if(G.en)G.en.seen=1;G.inbox=[]");
+    assert.equal(run("filingOpen()"), false);
+    assert.ok(!/Your next chance: [^<]*2028/.test(run("cpRoadH()")), "the road ahead does not offer a race whose filing has closed"); assert.match(run("cpRoadH()"), /Filing for 2028 has closed/);
+    assert.ok(run("cdView()").includes("in presidential election years, so filing closed on " + day), "the candidacy card says why");
+    const why = `${run("sn(G.home)")} holds its primary in ${mon} in presidential election years, so filing closed on ${day}.`;
+    assert.ok(run("elFilingStatusLine(2028)").endsWith(why)); assert.ok(run('G.run="none",setRun("ush")').includes("deadline for this year’s election has passed. " + why));
+  }
+  assert.equal(run('filWhy("TX",2028)'), "", "Texas votes in March every time, so nothing changed"); assert.equal(run('filWhy("AL",2030)'), "");
+  run('G.home="VA";G.n.q=4'); assert.equal(run('filTxt("VA",2028)'), "April 6, 2028, so file by the end of March");
+  run("G.n.q=5"); assert.equal(run('filTxt("VA",2028)'), "April 6, 2028", "once closed, only the law's day");
 });

@@ -210,6 +210,12 @@ Every rule gives the FEC's 2026 dates ([2026 primary dates, PDF](https://www.fec
 
 **What changes for the player.** In 2028 and other presidential years Alabama and Louisiana vote in March, so filing closes in the last quarter of the year before. Virginia's June primary (even years, federal offices) closes filing one quarter earlier than the August date used in 2026.
 
+**Virginia's later day.** From January 1, 2027, 24.2-522(A) (read 2026-12-28) gives everyone but the incumbent until the 70th day before the primary (April 11 in 2028) when an incumbent has not filed by the 75th. The game does not have this second day: it falls in the same quarter as the first, so it would not change when a player can act.
+
+**How a deadline inside the primary's quarter is shown.** Virginia (April 6, 2028), New York, North Dakota, Oklahoma and Delaware: the game moves in quarters and must close filing before the primary's quarter, so the screens name the law's day and the end of the quarter to act by.
+
+**Campaigns saved on the older dates.** A campaign that was still waiting for its primary when the quarter moved holds it at the next quarter (`campTick`, `career.js`).
+
 **One-time dates in 2026**, kept from the FEC table and not repeated: Louisiana (May 16, filing January 14), South Dakota (filing March 31), Utah (U.S. House filing March 13), Virginia (August 4, filing May 26).
 
 **Mississippi** has no rule. Its code section 23-15-1031 was not found on a page that would open; the state's 2026 qualifying guide gives only the 2026 dates. It stays at the exact 2026 dates and an approximate month after that.

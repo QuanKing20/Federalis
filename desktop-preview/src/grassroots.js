@@ -27,7 +27,7 @@ function grTick(){if(typeof balVolTick==="function")balVolTick();if(!grCit())ret
  if(q>=2&&filingSoon()&&grCanCollect())go("grd",0,1);
  const C=G.camp;if(C&&!C.dead&&inRace(C)&&G.run=="seat"){if(!g.ev["gre"+C.yr]&&!open("gre")&&C.ph=="gen"){g.ev["gre"+C.yr]=1;const t=STY.gre.mk();if(t)sxAsk(t,0)}
   if(!g.ev["grf"+C.yr]&&!open("grf")){g.ev["grf"+C.yr]=1;const t=STY.grf.mk();if(t)sxAsk(t,0)}}}
-// quarters left before the filing deadline (the end of the first quarter of the election year); null when no window is open
+// quarters left before the filing deadline (filQ, the state's own deadline); null when no window is open
 // The state legislative seat can be off the ballot in the coming cycle while filing is open for other offices; say which.
 function seatOffCycle(){return filingOpen()&&!seatUpC(G.home,"SH",NEXTY(),calSeatM("seat",NEXTY()))}
 function seatNextYr(){try{return calNext("seat")}catch(e){return null}}
@@ -91,7 +91,7 @@ function grPetitionH(){
  const {b,have,route}=balRoute("seat"),need=b.sig;
  if(!need||route==="filed"||G.run==="seat")return "";
  const left=filingLeft(),gap=Math.max(0,need-have),pct=Math.min(100,100*have/need);
- const timing=seatOffCycle()&&seatNextYr()?"Next on the ballot "+seatNextYr():left==null||left<0?"Filing closed":left===0?"Last quarter to file":"File by Q1 "+NEXTY();
+ const timing=seatOffCycle()&&seatNextYr()?"Next on the ballot "+seatNextYr():left==null||left<0?"Filing closed":left===0?"Last quarter to file":"File by "+(filQ(G.home,NEXTY())<0?"Q4 "+(NEXTY()-1):"Q"+(filQ(G.home,NEXTY())+1)+" "+NEXTY());
  const moves=grFieldMoves();
  const row=m=>{
   const cost=[m.slots?"1 slot":"",m.cash?balMon(m.cash):""].filter(Boolean).join(" + ");

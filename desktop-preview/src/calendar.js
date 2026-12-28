@@ -141,7 +141,11 @@ function priQ(st,yr){if(!calOn()||yr%2!==0&&yr!=null)return 1;const r=filRaw(st,
 function priQc(C){return C&&C.k==="pres"?1:priQ(G.home,C&&C.yr)}
 // The last quarter, relative to the election year (-1 = the fourth quarter of the year before), in which a candidate can still file. The game works in quarters, so a deadline that falls in the primary's own quarter closes with the quarter before it.
 function filQ(st,yr){if(!calOn()||yr!=null&&yr%2!==0)return 0;const r=filRaw(st,yr);if(!r)return 0;return Math.min(r.prior?-1:qOfM(r.fm),priQ(st,yr)-1)}
-function filTxt(st,yr,k){const r=filRaw(st,yr,k);if(!calOn()||!r||yr%2!==0)return"the end of March "+yr;const q=filQ(st,yr);if(q===(r.prior?-1:qOfM(r.fm)))return r.exact?MONN[r.fm-1]+" "+r.fd+", "+(yr-(r.prior?1:0)):"around "+MONN[r.fm-1]+" "+(yr-(r.prior?1:0));return"the end of "+["March","June","September"][q]+" "+yr}
+function filTxt(st,yr,k){const r=filRaw(st,yr,k);if(!calOn()||!r||yr%2!==0)return"the end of March "+yr;const q=filQ(st,yr);if(q===(r.prior?-1:qOfM(r.fm)))return r.exact?MONN[r.fm-1]+" "+r.fd+", "+(yr-(r.prior?1:0)):"around "+MONN[r.fm-1]+" "+(yr-(r.prior?1:0));
+ // The game moves in quarters, so a deadline inside the primary's own quarter (Virginia, New York) has to be met a quarter early: name the law's day and the day to act by. Once filing has closed, only the law's day.
+ const by="the end of "+["March","June","September"][q];if(!r.exact)return by+" "+yr;const law=MONN[r.fm-1]+" "+r.fd+", "+yr;return st===G.home&&G.n&&G.n.q-(yr-2027)*4>q?law:law+", so file by "+by}
+// One sentence for a player who finds filing already closed because a presidential-year primary comes early (Alabama, California, Louisiana, Ohio); empty anywhere else.
+function filWhy(st,yr){if(!calOn()||yr%4!==0)return"";const r=filRaw(st,yr),m=filRaw(st,yr-2);if(!r||!m||!r.prior||m.prior)return"";return` ${sn(st)} holds its primary in ${MONN[r.pm-1]} in presidential election years, so filing closed on ${filTxt(st,yr)}.`}
 function priTxt(st,yr){const r=filRaw(st,yr);return calOn()&&r&&yr%2===0?(r.exact&&!r.priAbout?MONN[r.pm-1]+" "+r.pd+", "+yr:"around "+MONN[r.pm-1]+" "+yr):"Q2 "+yr}
 
 // G.cal 1 was written by games created before the South Carolina and South Dakota correction; changing their schedule mid-career would move an election a player already planned around, so they keep it.
