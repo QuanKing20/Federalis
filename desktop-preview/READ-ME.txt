@@ -4,8 +4,8 @@ HOW TO PLAY
 1. Extract the whole ZIP (right-click the ZIP, then "Extract All").
 2. Double-click PLAY-REPUBLIC.cmd.
 The game opens in its own window (or in your browser if Chrome or Edge is missing). Nothing needs to be installed and no internet is needed.
-You can close the small black window at once. The game keeps running in the background and stops by itself
-ten minutes after you close the game window.
+A small black window may flash for a second and closes by itself. The game keeps running in the background
+and stops by itself ten minutes after you close the game window.
 
 YOUR CAREERS
 Careers are saved in your browser on this computer. Use the same PC user and the same browser each time.
