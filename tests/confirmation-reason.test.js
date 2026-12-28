@@ -18,13 +18,19 @@ test("a rejected nominee's message gives the reason, and the odds are unchanged"
     await p.locator('[data-g="start"][data-v="office"]').click(); await p.locator("#ng-st").selectOption("OH"); await p.locator("#wnext").click();
     await p.locator("#ng-sd").fill("101"); await p.locator("#wnext").click();
     await p.locator("#main-content").waitFor({ state: "visible" });
-    const r = await p.evaluate(() => {
+    // Which nominees the Senate rejects depends on the random path of the career, so look for the first of a few seeds where it rejects someone.
+    let r = null;
+    for (const sd of [101, 102, 103, 104, 105, 106, 107, 108]) {
+      r = await p.evaluate(sd => {
+      if (sd !== 101) { newGame({ st: "OH", pt: "D", sd, nm: "Dana Whitfield", start: "office", age: 40 }); MN.on = 0; G.intro = 0; }
       G.off = 2; syncSeat(); setExec("pres", G.me); G.cap = 99;
       Object.keys(AGT.F).forEach(id => { const a = agOf("F", id); if (a) openNom("F", a); });
       const msgs = []; let rej = 0, ok = 0; const r0 = render; render = () => { };
       try { for (const n of G.ex.nom.filter(n => n.l == "F" && n.st == "pick" && !n.jud && n.cands && n.cands.length)) { const m = appoint(n.id, 0); if (/was rejected/.test(m)) { rej++; msgs.push(m); } else ok++; } } finally { render = r0; }
       return { rej, ok, msgs, why: cfWhy(G.ex.nom[0].cands[0], "F", false) };
-    });
+      }, sd);
+      if (r.rej > 0) break;
+    }
     assert.ok(r.rej > 0, "this seed must reject at least one nominee for the test to mean anything");
     for (const m of r.msgs) assert.match(m, /(Senators|State senators|Legislators) objected mainly to [^.]+\./, "rejection must state a reason: " + m);
     assert.ok(r.msgs.every(m => !/\s{2,}/.test(m)), "no doubled spaces");

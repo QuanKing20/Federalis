@@ -22,7 +22,8 @@ function rkSel(id){RKS=id;render()}
 // ---------- the facts every composition shares (read-only) ----------
 const rkPct=v=>Number.isFinite(v)?f1(v)+"%":"—";
 const rkOrd=n=>n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||"th");
-function rkPhase(C){const q=G.n.q,b=(C.yr-2027)*4,steps=[["Campaign",b-4],["Primary",b+1],["Debate",b+2],["Election",b+3]],cur=q>=b+3?3:q>=b+2?2:q>=b+1?1:0,prim=C.ph==="prim"&&C.ind!==G.me;
+function rkPhase(C){if(C.sp){const q=G.n.q;return{steps:[["Special election called",C.q0],["Election",C.eq]],cur:q>=C.eq?1:0,b:C.eq-3,left:Math.max(0,C.eq-q),target:"the special election"}}
+ const q=G.n.q,b=(C.yr-2027)*4,steps=[["Campaign",b-4],["Primary",b+1],["Debate",b+2],["Election",b+3]],cur=q>=b+3?3:q>=b+2?2:q>=b+1?1:0,prim=C.ph==="prim"&&C.ind!==G.me;
  return{steps,cur,b,left:Math.max(0,(prim?b+1:b+3)-q),target:prim?"the primary":"the general election"}}
 function rkData(){
  const C=G.camp,me=G.me;if(!C)return null;
@@ -55,11 +56,14 @@ function rkMoves(d){
  add({k:"fund",grp:"Money",t:"Fundraise",d:"A slot of calls and dinners; raises campaign funds. "+rushHint(),price:"1 slot",act:"fund()",off:cap<1,why:slotWhy});
  for(const [k,t0,dsc] of [["rec","Record ads","Build favorability on your record; half of the exposure fades each quarter. Buttons show points gained now → on election day."],["att","Contrast ads",`Hit ${d.opp?esc(d.opp.nm.split(" ").slice(-1)[0]):"your opponent"}’s weak point; it backfires if there is none.`],["fld","Field organization","Ground points gained immediately; 35% of organization fades each quarter, so late money counts most."]]){
   const blocked=k==="att"&&!d.opp;
-  const row=[0,1,2].map(t=>{if(k==="fld"){const p=fieldOffer(C,s,t);return {lab:fieldOfferLabel(p,fieldOutlook(C,t)),act:`fieldBuy(${t})`,off:!!p.reason,why:p.reason,tip:p.reason?"":outlookTip(fieldOutlook(C,t)).trim()}}return {lab:"$"+d.A(t)+"k"+(blocked||cash<d.A(t)?"":" · "+outlookShort(adOutlook(C,k,t,"nat",d.opp))+" points"),act:`adBuy('${k}',${t})`,off:blocked||cash<d.A(t),why:blocked?"No opponent to target.":cash<d.A(t)?`You have ${Math.round(cash)}k in hand.`:"",tip:blocked?"":outlookTip(adOutlook(C,k,t,"nat",d.opp)).trim()}});
+  const row=adTiers(C).map(t=>{if(k==="fld"){const p=fieldOffer(C,s,t);return {lab:fieldOfferLabel(p,fieldOutlook(C,t)),act:`fieldBuy(${t})`,off:!!p.reason,why:p.reason,tip:p.reason?"":outlookTip(fieldOutlook(C,t)).trim()}}return {lab:mny(d.A(t))+(blocked||cash<d.A(t)?"":t===3&&nidGain(C,k,t,"nat",d.opp)!=null?" · +"+f1(nidGain(C,k,t,"nat",d.opp))+" recognition":" · "+outlookShort(adOutlook(C,k,t,"nat",d.opp))+" points"),act:`adBuy('${k}',${t})`,off:blocked||cash<d.A(t),why:blocked?"No opponent to target.":cash<d.A(t)?`You have ${mny(cash)} in hand.`:"",tip:blocked?"":outlookTip(adOutlook(C,k,t,"nat",d.opp)).trim()}});
   add({k,grp:"Money",t:t0,d:blocked?"No opponent to target.":dsc,price:"money",tiers:row})}
  if(s){
+  add({k:"vol",grp:"Time",t:"Volunteer weekend",d:"No money needed: volunteers knock doors. Ground organization rises now and fades by about a third each quarter. Once a quarter.",price:"1 slot · +"+f1(driveGain())+" organization",act:"volunteerDrive()",off:cap<1||s.gv===G.n.q,why:s.gv===G.n.q?"Done this quarter.":slotWhy});
+  add({k:"press",grp:"Time",t:"Local press",d:"No money needed: pitch local papers, radio and stations. Raises name recognition, more when you have a record to show. Once a quarter.",price:"1 slot · +"+f1(pressGain(s).dn)+" recognition",act:"localPress()",off:cap<1||s.lp===G.n.q,why:s.lp===G.n.q?"Done this quarter.":slotWhy});
   add({k:"town",grp:"Time",t:"Town halls",d:"Listen to voters; standing, and what they care about.",price:"1 slot",act:"outreach()",off:cap<1,why:slotWhy});
   add({k:"debate",grp:"Time",t:"Debate preparation",d:debateClosed(C)||`${s.prep}/2 sessions done.`,price:"1 slot each",act:"prepDebate()",off:!!debateClosed(C)||cap<1||s.prep>=2,why:debateClosed(C)||(s.prep>=2?"Your team says you are as ready as you can be.":slotWhy)})}
+ if(adTiers(C)[0]===3){const ord=["fund","vol","press","town","debate","fld","rec","att"];out.sort((x,y)=>{const f=k=>{const i=ord.indexOf(k);return i<0?99:i};return f(x.k)-f(y.k)})}
  return out}
 // Every endorsement the shipped screen offers: the first four are visible, the rest are one disclosure away.
 function rkEnds(d){try{return endTargets().map(t=>{const m=who(t.id);return{t,m,line:m?relLbl(m)+" · "+endStatus(m):""}})}catch(e){return[]}}
@@ -175,7 +179,7 @@ function rkA(d){
  <div class="rk-board">
   <section class="rk-pane rk-stand"><h3 class="rk-h">Where you stand</h3>${rkStandH(d)}${rkTrend(d,110)}<p class="m rk-why">${rkWhy(d)}</p>${rkGaps(d)}</section>
   <section class="rk-pane rk-fieldp"><h3 class="rk-h">The field</h3>${rkField(d)}${C.prim&&C.prim[d.me.p]?`<h3 class="rk-h">${PN(d.me.p)} primary result</h3>${C.prim[d.me.p].rounds.map(r=>`<div class="rk-fine">${esc(r.n)}: ${r.res.map(x=>`${esc((who(x.id)||{nm:"?"}).nm)} ${f1(x.sh)}%`).join(" · ")}</div>`).join("")}`:""}${C.log.length?`<h3 class="rk-h">Campaign log</h3>${C.log.slice(0,5).map(l=>`<div class="rk-log"><small>${qlab(l.q)}</small> ${esc(l.t)}</div>`).join("")}`:""}</section>
-  <section class="rk-pane rk-moves" id="campaign"><h3 class="rk-h">This quarter’s moves</h3>${rkMoveRows(d)}<h3 class="rk-h">Endorsements <small>${f1(d.s?d.s.end:0)} points banked</small></h3>${rkEndBlock(d)}${rkBattle(d)}<p class="m rk-fine">Your message: <b>${esc(d.tr.t)}</b> (${d.tr.kind=="delivered"?"you delivered it":d.tr.kind=="tried"?"you only tried":"nothing behind it"}).</p></section>
+  <section class="rk-pane rk-moves" id="campaign">${typeof elWatchH=="function"?elWatchH(d.C):""}<h3 class="rk-h">This quarter’s moves</h3>${rkMoveRows(d)}<h3 class="rk-h">Endorsements <small>${f1(d.s?d.s.end:0)} points banked</small></h3>${rkEndBlock(d)}${rkBattle(d)}<p class="m rk-fine">Your message: <b>${esc(d.tr.t)}</b> (${d.tr.kind=="delivered"?"you delivered it":d.tr.kind=="tried"?"you only tried":"nothing behind it"}).</p></section>
  </div>`}
 
 // ================= B · Standings sheet (muted ballot-style paper) =================
@@ -284,7 +288,7 @@ function rkTerrain(d){
    <button class="s" onclick="appear('${k}')" data-t="One slot. Meet voters here in person: builds recognition and coverage, with a risk of a gaffe." ${full?"disabled":""}>Visit <span>raises coverage to ${Math.round(Math.min(1,at+.4)*100)}%</span></button>
    <button class="s" onclick="trailShift('${k}')" data-t="One slot. Knock on doors: raises coverage and your ground game, which fades each quarter unless a field team holds it." ${full||max?"disabled":""}>Canvass <span>coverage ${Math.round(n.presence*100)}%, ground game +${f1(n.ground-s.gnd)}</span></button>
    </div>
-   <button class="pc-team${team.left?" active":""}" onclick="precinctTeam('${k}')" ${team.reason?"disabled":""}>${team.left?`Team active through ${qlab(s.precinctUntil[k])}`:`Field team · ${balMon(team.cost)}${team.reason?" · "+team.reason:""}`}</button>
+   <button class="pc-team${team.left?" active":""}" onclick="precinctTeam('${k}')" ${team.reason?"disabled":""}>${team.left?`Team active through ${qlab(s.precinctUntil[k])}`:`Field team · ${mny(team.cost)}${team.reason?" · "+team.reason:""}`}</button>
    </div>`
  }).join("")}</div>
  <p>${full?"Schedule full. ":""}Each action takes one slot. Visits build recognition but risk a gaffe. A field team adds up to 3 ground and 15 coverage points. It retains 85% instead of 60% each quarter for up to two quarters.</p></section>`

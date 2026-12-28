@@ -63,7 +63,7 @@ async function capture(p,screen,mode,cfg){
   }
   if(screen==="Laws"){
     assert.ok(after.receipt.visible&&after.receipt.overflow<=2,label+" visible applied receipt");
-    assert.match(after.receiptText,/Last activation: 0 dollars per hour/,label+" real clipped law receipt");
+    assert.match(after.receiptText,/Latest change: none/,label+" real clipped law receipt");
     const normal=p.locator(".ch67-row").filter({hasText:"raise minimum wage by $10"}).filter({hasNotText:"for 2 quarters"});await normal.click();
     assert.equal(await p.locator(".ch67-detail:not([hidden]) .law-record-applied").count(),0,label+" ordinary law has no invented receipt");
     await p.evaluate(()=>CH67.setLaws("B"));await settle(p,"Laws");
@@ -71,7 +71,7 @@ async function capture(p,screen,mode,cfg){
     assert.equal(await clipped.count(),1,label+" statute-book variant law");
     if(!await clipped.evaluate(e=>e.open))await clipped.locator("summary").click();
     const note=clipped.locator(".law-record-applied");assert.ok(await note.isVisible(),label+" statute-book variant receipt");
-    assert.match(await note.textContent(),/Last activation: 0 dollars per hour/);
+    assert.match(await note.textContent(),/Latest change: none/);
     assert.equal(digest(await p.evaluate(()=>saveText())),after.saveHash,label+" variants preserve save bytes");
     assert.equal(await p.evaluate(()=>R),after.rng,label+" variants preserve RNG");
     await p.evaluate(()=>CH67.setLaws("A"));

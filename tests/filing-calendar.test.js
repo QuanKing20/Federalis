@@ -36,7 +36,7 @@ test("the deadline text names the state's own date", () => {
   assert.equal(run('filTxt("AZ",2026)'), "March 23, 2026");
   assert.equal(run('filTxt("MA",2026)'), "June 2, 2026");
   assert.equal(run('priTxt("AZ",2026)'), "July 21, 2026");
-  assert.equal(run('filTxt("TX",2028)'), "around December 2027");
+  assert.equal(run('filTxt("TX",2028)'), "December 13, 2027", "second Monday in December, worked out from the rule");
   assert.equal(run('filTxt("AZ",2028)'), "around March 2028");
   assert.equal(run('filTxt("MA",2028)'), "around June 2028");
   assert.match(run('filTxt("NY",2028)'), /^the end of March 2028$/);
@@ -67,7 +67,7 @@ test("a primary is decided in the state's own quarter", () => {
     out[st] = first;
   }
   assert.equal(out.TX, 4, "Texas decides its primary on entering the first quarter of 2028");
-  assert.equal(out.CA, 5, "California on entering the second quarter");
+  assert.equal(out.CA, 4, "California holds its presidential-year primary on March 7, 2028, so it is decided on entering the first quarter");
   assert.equal(out.AZ, 6, "Arizona on entering the third quarter");
 });
 
@@ -87,8 +87,8 @@ test("a player who starts in a state with a deadline in the year before still ge
       assert.equal(run("filingOpen()"), true, `${st} ${start}: the window is open on day one`);
       const left = run("filingLeft()");
       assert.ok(left === null || left >= (st === "MS" ? 0 : 3), `${st} ${start}: enough quarters remain (got ${left})`);
-      assert.match(run('filTxt(G.home,NEXTY())'), st === "MS" ? /^the end of March 2027$/ : /^around (November|December) 2027$/, st + ": Mississippi's first election is the 2027 state one, which keeps the plain calendar");
-      assert.match(run('filTxt(G.home,2028)'), /^around (November|December) 2027$/, st + ": the 2028 election closes in the year before");
+      assert.match(run('filTxt(G.home,NEXTY())'), st === "MS" ? /^the end of March 2027$/ : /^(around (November|December) 2027|(November|December) \d+, 2027)$/, st + ": Mississippi's first election is the 2027 state one, which keeps the plain calendar");
+      assert.match(run('filTxt(G.home,2028)'), /^(around (November|December) 2027|(November|December) \d+, 2027)$/, st + ": the 2028 election closes in the year before");
     }
   }
   // the early deadline closes the window when the election year begins, not before

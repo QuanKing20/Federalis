@@ -22,10 +22,11 @@ test("election night retires a term-limited incumbent in a limited state only", 
   for (const st of ["AZ", "TX"]) {
     const g = world();
     out[st] = J(g, `(()=>{G.home="${st}";const m=members("SH").find(x=>!x.P&&x.id);m.mv=Y0()-9;m.yrs=9;const id=m.id;
-      chamberRace("SH",()=>0,0,x=>x===m);const n=who(id);return {how:n&&n.out&&n.out.how,seated:members("SH").some(x=>x.id==id)}})()`);
+      const limited=members("SH").filter(x=>!x.P&&x.id).some(x=>{const y=x.yrs;x.yrs=9;x.mv=Y0()-9;const r=tlOut(x,"SH");x.yrs=y;return r});chamberRace("SH",()=>0,0,x=>x===m);const n=who(id);return {limited,how:n&&n.out&&n.out.how,seated:members("SH").some(x=>x.id==id)}})()`);
   }
-  assert.deepEqual(out.AZ, { how: "retired", seated: false }, "the Arizona incumbent was term-limited out");
-  assert.equal(out.TX.seated, true, "the same years in Texas, which has no limit, do not end the member's career here");
+  assert.deepEqual(out.AZ, { limited: true, how: "retired", seated: false }, "the Arizona incumbent was term-limited out");
+  // Whether a Texas member leaves an election night is random (age, a challenger), so what must hold is that the limit is not the reason: nobody in Texas is term-limited out at 9 years.
+  assert.equal(out.TX.limited, false, "the same years in Texas, which has no limit, are not a reason to end the member's career");
 });
 test("the player is barred from another term once they will have served the limit by the election", () => {
   const g = world();

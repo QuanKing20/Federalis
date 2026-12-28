@@ -20,11 +20,11 @@ test("a softer rule earns less than the full rule", () => {
 test("an unanswered rule costs the author less than a shelved one", () => {
   // Regard is a whole number, so on one seed the two can tie; across seeds an unanswered rule never costs more and is cheaper on some.
   let cheaper = 0;
-  for (const [sd, st] of [[818, "CA"], [820, "CA"], [823, "TX"], [824, "CA"], [825, "WA"]]) {
+  for (const [sd, st] of [[818, "CA"], [820, "CA"], [823, "TX"], [824, "CA"], [825, "WA"], [811, "OH"], [812, "TX"], [813, "WA"], [814, "OH"], [815, "CA"]]) {
     const a = probe(ruleGame(sd, st, "D"), "shelve"), b = probe(ruleGame(sd, st, "D"), "auto");
     assert.ok(b.dr < 0, "an unanswered rule is still remembered against the department: " + sd); assert.ok(b.dr >= a.dr, "never worse than shelving: seed " + sd); if (b.dr > a.dr) cheaper++;
   }
-  assert.ok(cheaper >= 3, "cheaper than shelving on most seeds: " + cheaper + " of 5");
+  assert.ok(cheaper >= 6, "cheaper than shelving on most seeds: " + cheaper + " of 10");
 });
 const leave = (grudge) => { const g = ruleGame(811, "OH", "D"); return g.run(`(()=>{const it=openI().find(i=>i.sub=='rule'),h=who(it.mid),a=agOf(exLv(),it.ag);${grudge ? "for(let i=0;i<6;i++)remember(h,'slight',-4,'test slight',0);" : ""}a.mor=40;agStep=function(){};for(let q=0;q<40;q++){G.n.q++;exStale();exTick()}return JSON.stringify(G.news.map(n=>n.h+' '+n.b))})()`); };
 test("a department head who feels ignored may resign, saying so", () => { assert.ok(/no longer feels heard/.test(leave(true))); });

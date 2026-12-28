@@ -125,3 +125,23 @@ Kept as checked because the statute pages were opened on 2026-12-28: **Florida**
 - **Volunteers and staff (modeled).** Once a candidate has started collecting for an office (first drive), volunteers and staff add names every quarter on their own until the petition is complete or filing closes: `(60 + 3 x organization + 30 x staff) x size factor`, the same size factor (`balScale`) as a drive. The Elections tab and Office desk plan sentence names the amount. A typical new career needs roughly a third to a half of its schedule slots on signatures; `tests/ballot-access-feasibility.test.js` fails above half (except where filing closes in the opening quarter and there is no time for volunteers).
 - **Paid circulators (not modeled).** Rules on paying circulators differ by state (some ban pay per signature, some require registration) and I have not opened a state source for them, so the game does not offer them for candidates. Per the project's accuracy rule they stay out until sourced. Citizens already have the petition-firm option, which is not state-specific; that is a known simplification.
 - The figures 60/3/30 are game-balance choices, not real-world data.
+
+## Primary and filing dates worked out by year (second batch, opened 2026-12-28)
+
+Each rule is in `calendar.js` (`filTX`, `filCA`, `filFL`, `filNY`, `filNC`, `filMI`, Ohio's `filRule`) and has a weekday/day-count test in `tests/ballot-access-50.test.js`. Every rule reproduces the FEC 2026 date for that state.
+
+| State | Primary | Filing closes | Source opened |
+|---|---|---|---|
+| TX | first Tuesday in March, even years (Elec. Code 41.007(a)) | 6 p.m., second Monday in December of the odd year before (172.023(a)) | texas.public.law mirror, "Verified May 26, 2025". The official statutes site (statutes.capitol.texas.gov) returns only a menu; sos.texas.gov guide pages 404. A mirror, not the official text. |
+| CA | first Tuesday after the first Monday in March in years divisible by four, June in other even years (Elec. Code 1001(b)) | 5 p.m., 88th day before the primary (8020(b)) | california.public.law mirror, "Verified Dec. 21, 2026"; Secretary of State, Election Dates page: March 7, 2028. The weekday rule ("first Tuesday after the first Monday") is checked only against the 2026 and 2028 dates; leginfo.legislature.ca.gov refused (403). |
+| FL | Tuesday 11 weeks before the general election (100.061) | noon, 116th day before it for federal offices; 67th day for state and county offices (99.061(1)-(2)) | leg.state.fl.us, 2026 Statutes. In a year when the Legislature apportions the state, federal offices qualify on the 67th day (99.061(9)); 2032 is such a year and is not modeled. The game's quarter is the same for both dates; the date shown depends on the office. |
+| NY | fourth Tuesday in June (Election Law 8-100(1)(a)) | twelfth Thursday before it (6-158(1)); 2026 only, twelfth Monday (6-158(1-a), repealed 31 Dec 2026) | nysenate.gov. The presidential-delegate primary (8-100) is not modeled. |
+| NC | Tuesday next after the first Monday in March (G.S. 163-1(b); (d) lets the legislature move legislative primaries in a year) | noon, third Friday in December before it (163-106.2) | ncleg.gov |
+| MI | Tuesday after the first Monday in August (MCL 168.534, paraphrased by the fetch tool) | 4 p.m., fifteenth Tuesday before it (168.133 for U.S. House, 168.163 for the legislature) | legislature.mi.gov. Governor's and U.S. Senate sections were not opened; the 2026 FEC date agrees. |
+
+Quarter note: the game works in quarters. A deadline that falls inside the primary's own quarter (New York's April 6 with a June primary) closes with the quarter before, as already documented for the calendar.
+
+### Not resolved, attempts logged
+- **PA**: pa.gov election-calendar page 404; palegis.us consolidated statutes redirect (the Election Code, 25 P.S. 2753 and 2873, is not in the consolidated text). A search summary says the presidential-year primary is the fourth Tuesday in April and petitions close the tenth Tuesday before the primary, but that is not an opened source. Stays on the 2026 pattern (month shown).
+- **IL**: ilga.gov (10 ILCS 5/7-12, 5/2A-1.1) returns 403. A search summary gives 141/134 days before the primary for state and federal offices, which agrees with November 3, 2025 for the March 17, 2026 primary, but it was not opened. Stays on the 2026 pattern.
+- **GA**: law.justia.com 403, sos.ga.gov 403 (earlier). No source for the qualifying week or the primary rule. Stays on the 2026 pattern.

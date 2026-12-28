@@ -35,27 +35,30 @@ test("the internal units are untouched: an ad buy costs the same game units as b
   assert.equal(run('Math.round(TIERS[1]*UNT("ush","OH"))'), 96);
   assert.equal(run('Math.round(TIERS[1]*UNT("seat","OH"))'), 29);
 });
-test("moving to a race at another scale never multiplies real dollars: same-level moves carry them, cross-level moves open a new committee in launch pledges", () => {
+test("moving to a race at another scale never multiplies real dollars: the account is kept in real dollars and every move carries them", () => {
   const run = game("OH", 5);
   const mv = (a, b, c) => JSON.parse(run(`JSON.stringify(committeeMove(${JSON.stringify(a)},${JSON.stringify(b)},${c}))`));
   const ush = { k: "seat", ch: "USH", st: "OH" }, uss = { k: "seat", ch: "USS", st: "OH" }, st = { k: "seat", ch: "SH", st: "OH" }, gov = { k: "gov", st: "OH" };
-  const real = (c, k) => Number(run(`${c}*1000*mfac("${k}","OH")`));
+  // committeeMove no longer converts units: G.cash already reads in the new race's units because the account is kept in real dollars (G.cr).
   const fed = mv(ush, uss, 96);
-  assert.ok(Math.abs(real(fed.cash, "uss") - real(96, "ush")) < 1, "House to Senate keeps the real dollars");
+  assert.equal(fed.cash, 96, "units are not rescaled by the move");
   assert.match(fed.note, /Federal committees may transfer funds between federal races/);
   const down = mv(uss, ush, 96), down2 = mv(gov, st, 96);
-  assert.ok(down.cash <= 96 && down2.cash <= 96, `moving to a smaller race never turns a fund into more game money: ${down.cash}, ${down2.cash}`);
-  assert.match(down.note, /surplus goes back to its donors/);
+  assert.equal(down.cash, 96); assert.equal(down2.cash, 96);
+  assert.match(down.note, /the same money goes further/);
   const sta = mv(st, gov, 96);
-  assert.ok(Math.abs(real(sta.cash, "gov") - real(96, "seat")) < 1, "state house to governor keeps the real dollars");
-  assert.ok(real(sta.cash, "gov") < 1e6, "a state-house fund is under a million dollars as a governor's fund");
-  assert.doesNotMatch(sta.note, /\$\d+(\.\d+)? million.*\$\d+k/, "no old balance shown beside a bigger one");
+  assert.match(sta.note, /redesignate a campaign fund for another state office/);
+  assert.match(sta.note, /a small start in a race this size/);
   const cross = mv(st, ush, 96);
-  assert.equal(cross.cash, 96, "launch pledges keep the game's own units");
-  assert.match(cross.note, /new campaign committee opens for the .* race with \$[\d.]+ million in launch pledges/);
-  assert.match(cross.note, /State campaign money cannot be used in a federal race.*goes back to its donors/);
+  assert.match(cross.note, /new campaign committee opens for the .* race\. State campaign money cannot be used in a federal race.*goes back to donors, who pledge the same \$/);
   assert.match(mv(uss, gov, 96).note, /Federal campaign money cannot be used in a state race/);
   assert.equal(mv(ush, ush, 96), null, "the same race opens no new committee");
+  // the account itself: the same real dollars read as different units in different races, and moving the office never changes them
+  run("G.run='none';G.camp=null;G.cr=360");
+  const a = Number(run("G.cash"));
+  run("G.run='gov'");
+  assert.ok(Number(run("G.cash")) < a / 10, "a bigger race counts the same dollars in fewer units");
+  assert.ok(Math.abs(Number(run("G.cr")) - 360) < 1e-9, "dollars unchanged");
 });
 test("office funds, salaries and campaign money print as dollars on one scale (a staffer-quarter about $19k, a House fund under campaign scale)", () => {
   const run = game("OH", 5);

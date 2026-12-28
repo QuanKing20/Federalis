@@ -197,10 +197,12 @@ function elSureH(d, inM) {
 }
 function elVersusH(C, d) {
   if (!C || !d || C.ind || C.dead) return "";
-  const me = G.me, opp = d.opp;
-  if (!opp || opp === me || !Number.isFinite(d.sh)) return "";
-  const ph = typeof rkPhase === "function" ? rkPhase(C) : null, pr = C.ph === "prim" && C.ind !== me;
-  if (pr && d.prim && d.prim.rv) return elPrimaryVersusH(C, d, ph);
+  const me = G.me, pr = C.ph === "prim" && C.ind !== me;
+  const ph = typeof rkPhase === "function" ? rkPhase(C) : null;
+  if (pr && d.prim && d.prim.rv && d.opp && d.opp !== me && Number.isFinite(d.sh)) return elPrimaryVersusH(C, d, ph);
+  // Before the primary the poll is against the likely nominee of the other party, never against a rival inside the player's own party (d.opp is that rival).
+  let opp = d.opp; if (pr && me.aff !== "I") { try { opp = cand(C, me.p === "D" ? "R" : "D") || null; } catch (e) { opp = null; } }
+  if (!opp || opp === me || !Number.isFinite(d.sh) || (!C.ind && opp.p === me.p)) return "";
   const S = d.pub ? d.pub.two : d.sh, mine = d.pres ? d.gp.ev : d.pub ? d.pub.you : S, theirs = d.pres ? d.gp.total - d.gp.ev : d.pub ? d.pub.opp : 100 - S, tot = mine + theirs || 1, my = cl(mine / tot * 100, 0, 100);
   const gap = d.pres ? Math.abs(d.gp.ev - (d.gp.total - d.gp.ev)) : d.pub ? Math.abs(d.pub.you - d.pub.opp) : Math.abs(2 * S - 100), unit = d.pres ? "EV" : "points";
   const ahead = d.pres ? d.gp.ev >= d.gp.majority : S >= 50, even = gap < (d.pres ? 1 : 0.1);
@@ -239,15 +241,20 @@ function elOpponentsH(v, C) {
 function elActionBlocks(C) {
   const me = G.me, s = cs(C, me), opp = mainOpp(C), locks = campaignSchedule(C, s);
   const oppName = opp ? (opp.nm.split(" ")[1] || opp.nm) : "your opponent";
-  return [
-    { id: "fund", group: "Money", title: "Fundraise", copy: "Calls and dinners · 1 slot. "+rushHint(), buttons: `<button type="button" onclick="fund()"${locks.slot}>Raise money</button>`, meta: "1 slot" },
-    { id: "rec", group: "Persuasion", title: "Record ads", copy: "Builds favorability; half fades each quarter. Each button shows the expected gain in points, now → on election day.", buttons: [0, 1, 2].map(t => campaignAdButton(C, "rec", t, opp)).join(""), meta: "Fades each quarter" },
-    { id: "att", group: "Persuasion", title: "Contrast ads", copy: `Hits ${oppName}’s weak point; backfires if none.`, buttons: [0, 1, 2].map(t => campaignAdButton(C, "att", t, opp)).join(""), meta: "Target the opponent" },
-    { id: "field", group: "Field", title: "Field organization", copy: "Immediate ground points; 35% fades each quarter, so late money counts most.", buttons: [0, 1, 2].map(t => fieldOfferButton(C,s,t)).join(""), meta: `${f1(s.gnd)} / 100 ground` },
+  const blocks = [
+    { id: "push", group: "Money", title: "Final push", copy: `In election week the account goes into ads at the rush rate. Choose how much to spend; the rest stays in your campaign account for later.`, buttons: [1, .5, .25, 0].map(v => `<button type="button" class="${Math.abs(fpShare(C) - v) < .001 ? "" : "s"}" onclick="fpSet(${v})">${Math.round(v * 100)}%</button>`).join(""), meta: `${Math.round(fpShare(C) * 100)}% of funds` },
+    { id: "fund", group: "Money", title: "Fundraise", copy: "Calls and dinners · 1 slot. "+rushHint()+(typeof fundViab=="function"&&fundViab(contestOffice(C))<.6?` Donors give to names they know (${Math.round(pwNid())}% know you): appearances and town halls raise recognition, and the yield follows.`:""), buttons: `<button type="button" onclick="fund()"${locks.slot}>Raise money</button>`, meta: "1 slot" },
+    { id: "rec", group: "Persuasion", title: "Record ads", copy: "Builds favorability; half fades each quarter. Each button shows the expected gain in points, now → on election day.", buttons: adTiers(C).map(t => campaignAdButton(C, "rec", t, opp)).join(""), meta: "Fades each quarter" },
+    { id: "att", group: "Persuasion", title: "Contrast ads", copy: `Hits ${oppName}’s weak point; backfires if none.`, buttons: adTiers(C).map(t => campaignAdButton(C, "att", t, opp)).join(""), meta: "Target the opponent" },
+    { id: "field", group: "Field", title: "Field organization", copy: "Immediate ground points; 35% fades each quarter, so late money counts most.", buttons: adTiers(C).map(t => fieldOfferButton(C,s,t)).join(""), meta: `${f1(s.gnd)} / 100 ground` },
+    { id: "grass", group: "Field", title: "No-money moves", copy: "For a campaign with little money. Volunteers build ground organization; local press builds recognition. One slot each, once a quarter.", buttons: `<button type="button" class="s" onclick="volunteerDrive()"${locks.slot}>Volunteer weekend · +${f1(driveGain())} organization</button><button type="button" class="s" onclick="localPress()"${locks.slot}>Local press · +${f1(pressGain(s).dn)} recognition</button>`, meta: "1 slot each" },
     { id: "appear", group: "Schedule", title: "Appearances", copy: "A day on trail (1 slot); coverage shown.", buttons: ["u", "s", "r"].map(b => `<button type="button" class="s" onclick="appear('${b}')"${locks.slot}>${b === "u" ? "City" : b === "s" ? "Suburbs" : "Rural"} <span class="el-cov">${Math.round(s.pr[b] * 100)}%</span></button>`).join(""), meta: "Current coverage" },
     { id: "halls", group: "Schedule", title: "Town halls", copy: "1 slot: standing and concerns.", buttons: `<button type="button" class="s" onclick="outreach()"${locks.slot}>Hold town halls</button>`, meta: "Direct voter contact" },
     { id: "debate", group: "Schedule", title: "Debate preparation", copy: `${s.prep}/2 done; 1 slot each. Q3 debate.`, buttons: `<button type="button" class="s" onclick="prepDebate()"${locks.debate}>Prepare</button>`, meta: "Debates: Q3" }
   ];
+  // Short on money: the moves that cost only time come first, ads last.
+  if (adTiers(C)[0] === 3) { const ord = ["fund", "grass", "appear", "halls", "debate", "push", "field", "rec", "att"]; blocks.sort((x, y) => ord.indexOf(x.id) - ord.indexOf(y.id)); }
+  return blocks;
 }
 // The campaign message chooser: one button per issue worth running on, with what it would be worth in poll points. Pure rendering; the click calls setMessage().
 function elMsgH(C) {
@@ -258,19 +265,51 @@ function elMsgH(C) {
   const tip = x => `${ISSN[x.k]}: ${lab(x)} in this race. ${x.own > .1 ? "Your party owns the issue." : x.own < -.1 ? "The other party owns the issue." : "Neither party owns the issue."} Your record: ${x.n ? x.n + " law" + (x.n > 1 ? "s" : "") : x.e ? "effort only" : "nothing yet"}. Opponent's record: ${x.rec > .2 ? "established" : "none"}. Worth ${sg(x.pts)} points of vote share${C.msg && !x.on ? "; switching costs 0.4 points of credibility, net " + sg(x.gain) : ""}.`;
   return `<div class="el-note el-msg" role="group" aria-label="Campaign message" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b>Run on</b>${o.map(x => `<button type="button" class="s${x.on ? " on" : ""}" aria-pressed="${x.on}" data-t="${esc(tip(x))}" onclick="setMessage('${x.k}')">${esc(x.l)} · ${sg(x.pts)}</button>`).join("")}${C.msg ? "" : "<small>Choose the issue you want voters to hear about. It is worth more where your party owns it and you have a record.</small>"}</div>`;
 }
+// Re-election danger watch. Reads the same numbers the vote model uses (approval, national tide, your word, platform promises, the challenger, the published poll) and names what the player can do about each. Pure: no state changes, no random numbers.
+// Basis: governors seeking re-election won 498 of 668 races, 74.6% (Rutgers Eagleton, opened 2026-12-28; 89% since 2014), so a safe incumbent has real exposure and most of it is visible.
+function dangerWatch(C) {
+  try {
+    const me = G.me, k = contestOffice(C), def = C && (C.seat === me || (G.off >= 0 && C.seat && C.seat.P));
+    if (!C || C.dead || !def) return null;
+    const rows = [], add = (lv, t, a) => rows.push({ lv, t, a });
+    // The nomination comes first: a sitting officeholder can lose the primary before the general election.
+    if (C.ph === "prim" && (C.hop[me.p] || []).length > 1) {
+      const L = C.hop[me.p], sh = primShares(C, L, me.p), mine = sh[me.id] || 0, top = Math.max(...L.filter(x => x !== me).map(x => sh[x.id] || 0)), rv = L.filter(x => x !== me).sort((a, b) => (sh[b.id] || 0) - (sh[a.id] || 0))[0];
+      add(mine >= top + 10 ? 0 : mine >= top ? 1 : 2, mine >= top ? `You lead the primary, ${f1(mine)}% to ${f1(top)}% for ${rv.nm}.` : `You trail ${rv.nm} in the primary, ${f1(mine)}% to ${f1(top)}%. Losing the nomination ends the campaign.`, mine >= top + 10 ? "" : "Win the nomination first: recognition, endorsements and appearances count in a primary.");
+    }
+    const ap = appr(), td = natTide(), tide = (me.p === td.pp ? -1 : 1) * td.s * (TWS[k] || .45), pr = promises().filter(x => x.st === "nothing");
+    add(ap >= 55 ? 0 : ap >= 45 ? 1 : 2, `Job approval ${ap}%.`, ap >= 55 ? "" : "Laws that work and kept deals lift it; failed bills and fights pull it down.");
+    if (tide <= -.6) add(tide > -1.6 ? 1 : 2, `The national tide runs against your party, about ${f1(-tide)} points in this race.`, "You cannot change it. Offset it with ground game and name recognition at home.");
+    const br = (G.dl || []).filter(d => d.by === "me" && d.st === "broken" && G.n.q - (d.end != null ? d.end : d.q) <= 24);
+    if (br.length) add(br.length >= 3 ? 2 : 1, `You broke your word on ${br.length} deal${br.length > 1 ? "s" : ""}, such as your promise to ${String(br[br.length - 1].t || "a colleague").replace(/[.]+$/, "")}.`, "Colleagues who were let down recruit and fund challengers. Keep the next deals you make.");
+    if (pr.length) add(1, `${pr.length} platform promise${pr.length > 1 ? "s" : ""} with nothing behind ${pr.length > 1 ? "them" : "it"}: ${pr.map(x => CATS[x.k] || "an issue you named").join(", ")}.`, "A challenger can run an ad on it. File a bill or hold a town hall on the issue before election season.");
+    const op = mainOpp(C);
+    if (op && C.ph !== "prim") { const so = cs(C, op), strong = so.nid >= 45 || so.fav >= 8; add(strong ? 2 : so.nid >= 30 ? 1 : 0, strong ? `${op.nm} is a strong challenger: ${Math.round(so.nid)}% know the name.` : `${op.nm} is the challenger (${Math.round(so.nid)}% know the name).`, strong ? "Do not coast: fundraise, run record ads, keep the ground game up." : ""); }
+    const pp = typeof pwPub === "function" ? pwPub(C) : null;
+    if (pp) { const lead = pp.you - pp.opp; add(lead > 2 * pp.moe ? 0 : lead > 0 ? 1 : 2, lead > 0 ? `Last poll: ahead by ${f1(lead)}${lead > 2 * pp.moe ? "" : ", within the margin"}.` : `Last poll: behind by ${f1(-lead)}.`, lead > 2 * pp.moe ? "" : "Spend where it moves the poll: ads and the ground game."); }
+    const worst = Math.max(...rows.map(r => r.lv));
+    const shown = rows.map((r, i) => ({ ...r, i })).filter(r => r.a || r.lv).sort((a, b) => b.lv - a.lv || a.i - b.i).slice(0, 4);
+    return { lv: worst, rows: shown, head: worst === 2 ? "In danger" : worst === 1 ? "Keep watching" : "Looking safe" };
+  } catch (x) { return null; }
+}
+function elWatchH(C) {
+  const d = dangerWatch(C); if (!d) return "";
+  return `<div class="c el-watch" role="region" aria-label="Re-election watch"><h3 class="ch">Re-election watch · ${esc(d.head)}</h3>${d.rows.length ? d.rows.map(r => `<div class="row n"><span><b>${["", "Watch", "Danger"][r.lv] || "Fine"}</b> ${esc(r.t)}${r.a ? `<br><small class="m">${esc(r.a)}</small>` : ""}</span></div>`).join("") : `<small class="m">Nothing in the numbers threatens you now. Keep the account and the schedule in order.</small>`}</div>`;
+}
 function elActionsH(v, C) {
   const tr = theme(), blocks = elActionBlocks(C);
+  const watch = elWatchH(C);
   const trKind = tr.kind === "delivered" ? "you delivered it" : tr.kind === "tried" ? "you only tried" : "nothing behind it";
   const intro = `<p class="el-note el-action-note">Ad money fades with time, field work builds lasting standing, and every day on the trail keeps you from your office${C.abs ? ` (${nn(C.abs, "day")} so far)` : ""}. Message: <b>${esc(tr.t)}</b> <small>(${trKind})</small>.</p>${elMsgH(C)}`;
-  const meta = `${mny(Math.round(G.cash))} in hand · ${G.cap} slot${G.cap == 1 ? "" : "s"} left`;
+  const meta = `${mnyF(G.cr*1000)} in hand · ${G.cap} slot${G.cap == 1 ? "" : "s"} left`;
   if (v === "C") {
     const groups = ["Money", "Persuasion", "Field", "Schedule"];
-    return `<section id="campaign" class="el-panel el-c-ops el-actions el-v-c" aria-labelledby="campaign-title"><header class="el-ph"><div class="el-ph-t"><span class="el-kicker">Deployment console</span><h2 id="campaign-title">Campaign operations</h2></div><span class="el-ph-meta">${esc(meta)}</span></header>${intro}<div class="el-ops-groups">${groups.map(g => `<div class="el-ops-group"><h3 class="el-subhead">${g}</h3><div class="el-ops-rows">${blocks.filter(b => b.group === g).map(b => `<div class="el-op-row"><div class="el-op-copy"><b>${esc(b.title)}</b><small>${esc(b.copy)}</small></div><div class="el-op-ctl">${b.buttons}</div><small class="el-op-meta">${esc(b.meta)}</small></div>`).join("")}</div></div>`).join("")}</div></section>`;
+    return watch + `<section id="campaign" class="el-panel el-c-ops el-actions el-v-c" aria-labelledby="campaign-title"><header class="el-ph"><div class="el-ph-t"><span class="el-kicker">Deployment console</span><h2 id="campaign-title">Campaign operations</h2></div><span class="el-ph-meta">${esc(meta)}</span></header>${intro}<div class="el-ops-groups">${groups.map(g => `<div class="el-ops-group"><h3 class="el-subhead">${g}</h3><div class="el-ops-rows">${blocks.filter(b => b.group === g).map(b => `<div class="el-op-row"><div class="el-op-copy"><b>${esc(b.title)}</b><small>${esc(b.copy)}</small></div><div class="el-op-ctl">${b.buttons}</div><small class="el-op-meta">${esc(b.meta)}</small></div>`).join("")}</div></div>`).join("")}</div></section>`;
   }
   if (v === "B") {
-    return `<section id="campaign" class="el-panel el-actions el-v-b" aria-labelledby="campaign-title">${elPanelOpen(v, "campaign", "Campaign desk", "Order of business", esc(meta))}${intro}<div class="el-ledger">${blocks.map(b => `<div class="el-ledger-row"><div class="el-ledger-copy"><b>${esc(b.title)}</b><small>${esc(b.copy)}</small></div><div class="el-ledger-ctl">${b.buttons}</div><small class="el-ledger-meta">${esc(b.meta)}</small></div>`).join("")}</div></section>`;
+    return watch + `<section id="campaign" class="el-panel el-actions el-v-b" aria-labelledby="campaign-title">${elPanelOpen(v, "campaign", "Campaign desk", "Order of business", esc(meta))}${intro}<div class="el-ledger">${blocks.map(b => `<div class="el-ledger-row"><div class="el-ledger-copy"><b>${esc(b.title)}</b><small>${esc(b.copy)}</small></div><div class="el-ledger-ctl">${b.buttons}</div><small class="el-ledger-meta">${esc(b.meta)}</small></div>`).join("")}</div></section>`;
   }
-  return `<section id="campaign" class="el-panel el-actions el-v-a" aria-labelledby="campaign-title">${elPanelOpen(v, "campaign", "Campaign desk", "Campaign actions", esc(meta))}${intro}<div class="el-act-grid">${blocks.map(b => `<div class="el-act-item"><div class="el-act-line"><b>${esc(b.title)}</b><span class="el-act-row">${b.buttons}</span></div><small>${esc(b.copy)}</small></div>`).join("")}</div></section>`;
+  return watch + `<section id="campaign" class="el-panel el-actions el-v-a" aria-labelledby="campaign-title">${elPanelOpen(v, "campaign", "Campaign desk", "Campaign actions", esc(meta))}${intro}<div class="el-act-grid">${blocks.map(b => `<div class="el-act-item"><div class="el-act-line"><b>${esc(b.title)}</b><span class="el-act-row">${b.buttons}</span></div><small>${esc(b.copy)}</small></div>`).join("")}</div></section>`;
 }
 function elBriefFoldH(v, C, pwhy) {
   const brief = typeof campaignBriefH === "function" ? campaignBriefH(C, pwhy) : "";
