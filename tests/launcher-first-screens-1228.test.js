@@ -156,3 +156,38 @@ test("launcher Elections: rendering the headquarters never changes game state, a
     assert.ok(/You hold no office/.test(t2), t2);
   });
 });
+// Drawing a screen must never change the game: compare the saved game text before and after, for four careers on all 15 screens.
+const CAREERS = [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;tick(1);"], ["out of office", "G.off=-1;G.run='none';"]];
+for (const [label, setup] of CAREERS) test("launcher: drawing all 15 screens leaves the game unchanged for a " + label, async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    await p.evaluate(s => { if (s) (0, eval)("(()=>{" + s + "})()"); tab = "Office"; render(); }, setup); await p.waitForTimeout(600);
+    const changed = [];
+    for (const t of ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "Laws", "Executive", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"]) {
+      await p.evaluate(t => { tab = t; render(); }, t); await p.waitForTimeout(450);
+      const r = await p.evaluate(t => { const a = JSON.stringify(G); const seed = typeof rnd === "function" ? 0 : 0; render(); const b = JSON.stringify(G); if (a === b) return null; let i = 0; while (a[i] === b[i]) i++; return t + " @" + a.slice(Math.max(0, i - 40), i + 40) + " => " + b.slice(Math.max(0, i - 40), i + 40); }, t);
+      if (r) changed.push(r);
+    }
+    assert.deepEqual(changed, [], "rendering changed G");
+  });
+});
+test("launcher first year: History shows your portrait milestone on the chart; Energy opens with a one-sentence verdict", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    await p.evaluate(() => { tab = "History"; render(); }); await p.waitForTimeout(800);
+    const h = await p.evaluate(() => { const m = document.querySelector(".cpr-plot .cpr-mk"); return m ? { face: !!m.querySelector(".cpr-face svg,.cpr-face img"), t: m.textContent } : null; });
+    assert.ok(h && h.face && /Your record begins|Won|Took/.test(h.t), JSON.stringify(h));
+    await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(800);
+    const e = await p.evaluate(() => { const l = document.querySelector(".ch76-lead h3"); return l ? l.textContent : "none"; });
+    assert.ok(/supplies \d+% of Ohio’s electricity/.test(e) || /supplies \d+% of Texas’s electricity/.test(e), e);
+  });
+});
+test("launcher Elections: the headquarters panel shows for a governor who ticked on and for bare out-of-office, even when the race object has no campaign", async () => {
+  await withGame(1440, 900, async p => {
+    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; G.inbox = []; tick(1); const r0 = render; render = function () { }; (0, eval)("(()=>{G.off=1;syncSeat();setExec('gov',G.me);})()"); for (let i = 0; i < 4; i++) { if (G.en) enClose(); G.inbox = []; tick(1); } render = r0; tab = "Elections"; render(); });
+    await p.waitForTimeout(800);
+    assert.ok(await p.evaluate(() => !!document.querySelector(".el-hero .elh-face")), "governor has the headquarters panel");
+    await p.evaluate(() => { G.off = -1; render(); }); await p.waitForTimeout(500);
+    assert.ok(await p.evaluate(() => !!document.querySelector(".el-hero .elh-face")), "out of office has the headquarters panel");
+  });
+});

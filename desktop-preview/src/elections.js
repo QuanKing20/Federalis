@@ -617,7 +617,7 @@ function cpCircleH() {
 // with your portrait at the age you were then (the same face, aged by the look system). Pure reading of G.apH, G.ms and the player's look.
 function cpRecordH() {
   const A = (G.apH || []).slice(-28); if (A.length < 3) return "";
-  const n = A.length, q0 = G.n.q - (n - 1), LO = Math.max(0, Math.floor((Math.min(...A) - 5) / 5) * 5), HI = Math.min(100, Math.max(LO + 20, Math.ceil((Math.max(...A) + 5) / 5) * 5));
+  const n = A.length, q0 = G.n.q - (n - 1), LO = Math.max(0, Math.floor((Math.min(...A) - 5) / 5) * 5), HI = Math.min(100, Math.max(LO + 16, Math.ceil((Math.max(...A) + 5) / 5) * 5));
   const live = typeof appr == "function" && typeof pwJob == "function" && pwJob() ? Math.round(appr()) : Math.round(A[n - 1]), lo = Math.min(...A), hi = Math.max(...A);
   const qOf = s => { const m = /^Q(\d) (\d{4})$/.exec(String(s)); return m ? (+m[2] - 2027) * 4 + (+m[1] - 1) : null; };
   const X = i => i / (n - 1) * 100, Y = v => (1 - (v - LO) / (HI - LO)) * 100;
@@ -625,6 +625,7 @@ function cpRecordH() {
   const ticks = [0, 1, 2, 3, 4].map(k => LO + (HI - LO) * k / 4);
   const grid = ticks.map(v => `<i class="cpr-g" style="--f:${(Y(v) / 100).toFixed(3)}"><b>${Math.round(v)}</b></i>`).join("");
   const marks = (G.ms || []).map(m => ({ i: qOf(m.q) - q0, q: qOf(m.q), t: m.t, ql: m.q })).filter(m => m.i >= 0 && m.i < n).slice(-10);
+  if (!marks.some(m => m.i === 0)) marks.unshift({ i: 0, q: q0, t: "Your record begins", ql: qlab(q0) });
   let lastI = -99, row = 0;
   const mk = marks.map(m => {
     row = m.i - lastI < 3 ? 1 - row : 0; lastI = m.i;

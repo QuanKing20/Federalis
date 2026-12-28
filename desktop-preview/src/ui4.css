@@ -2324,3 +2324,9 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"][data-screen][data-screen] .ch67-face.dead{position:relative}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"][data-screen][data-screen] .ch67-face.dead :is(img,svg,.pt){filter:grayscale(1) brightness(.75)}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"][data-screen][data-screen] .ch67-face .ch67-dead{position:absolute;left:0;right:0;bottom:0;background:#000000d0;color:#fff;font:700 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;text-align:center;padding:4px 0;font-style:normal}
+
+/* Energy lead: one sentence about the grid, in the same voice as the Economy verdict */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"][data-screen][data-screen] .ch76-lead{margin:14px 0 6px;padding:18px 22px;border-radius:12px;background:#0a1119d8;border-left:5px solid #f0d28a}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"][data-screen][data-screen] .ch76-lead small{display:block;font:700 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#f0d28a;margin-bottom:6px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"][data-screen][data-screen] .ch76-lead h3{margin:0;font:600 2.1rem/1.15 Georgia,serif;color:#fff8e4}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"][data-screen][data-screen] .ch76-lead p{margin:8px 0 0;font-size:1.05rem;color:#e6edf5}
