@@ -44,6 +44,8 @@
     if (anchor) anchor.after(board); else root.prepend(board);
     // A live meeting is the main event: it takes the full width above the board, never a 300 px column.
     if (P.meet) board.before(P.meet);
+    // Bills waiting for the player's signature are the reason a governor or a President opens this page.
+    if (P.sign) board.before(P.sign);
     // So is a bill you are working on: its people, count and offers need the page's width. The seating plan and the rest follow below it.
     if (P.own && P.own.querySelector(".lgx-bill-card.focused")) { P.own.classList.add("ch70-work"); board.before(P.own); }
     // below the board: committees, then leaders/caucus/record, then routine business; unrecognised content stays after them
@@ -70,12 +72,15 @@
       const due = typeof wordDeadline === "function" ? wordDeadline(d) : "";
       add(d.q, "word", d.t, [label, due, d.end == null ? "" : "Closed " + ql(d.end), d.why].filter(Boolean).join(" · "));
     }
+    // What an executive leaves behind: the bills decided at the desk (execRec, congress.js) and the orders signed while in office.
+    for (const x of (me.xr || [])) add(x.q, x.k === "v" || x.k === "w" ? "veto" : "law", x.t, { s: "You signed it into law", o: "Your office signed it in your name", v: "You vetoed it", w: "You vetoed it, and the legislature overrode you" }[x.k]);
+    for (const o of (G.ex && G.ex.ord || [])) if (o.by === 0) add(o.q, "ord", o.nm, (o.kind === "rule" ? "Rule your administration issued" : "Order you signed") + (o.st === "active" ? " · in force" : " · no longer in force"));
     let rec = []; try { rec = typeof recOf === "function" ? recOf(me) : []; } catch (e) {}
     for (const r of rec) if (r.own || r.st === "law") add(r.q, "vote", r.t, ["Nay", "Yea", "Present", "Not Voting"][r.y] + (r.own ? " · your bill" : "") + (r.st === "law" ? " · became law" : ""));
     out.sort((a, b) => b.q - a.q);
     return out;
   }
-  const KINDS = { ms: "Milestone", law: "Law", word: "Pledge", vote: "Key vote" };
+  const KINDS = { ms: "Milestone", law: "Law", veto: "Veto", ord: "Order", word: "Pledge", vote: "Key vote" };
   const entry = f => `<li class="ch70-ev k-${f.k}" data-kind="${f.k}"><time>${E(ql(f.q))}</time><span class="ch70-badge">${E(f.k==="word"&&f.d.startsWith("Endorsement")?"Backing":KINDS[f.k])}</span><p><b>${E(f.t)}</b>${f.d ? `<small>${E(f.d)}</small>` : ""}</p></li>`;
   function facts() {
     const me = G.me, off = typeof OFFN === "function" ? OFFN() : "", yrs = pubYrs(), ne = nextElection(), nb = (G.bills || []).length;
@@ -89,7 +94,7 @@
   }
   function chips(ws, list) {
     const n = k => list.filter(f => f.k === k).length, bar = el("div", "ch70-chips"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Show in the record");
-    const defs = [["all", "All", list.length], ["ms", "Milestones", n("ms")], ["law", "Laws", n("law")], ["word", "Commitments", n("word")], ["vote", "Key votes", n("vote")]];
+    const defs = [["all", "All", list.length], ["ms", "Milestones", n("ms")], ["law", "Laws", n("law")], ...(n("veto") ? [["veto", "Vetoes", n("veto")]] : []), ["ord", "Orders", n("ord")], ["word", "Commitments", n("word")], ["vote", "Key votes", n("vote")]];
     for (const [k, lab, c] of defs) { const b = el("button", "s ch70-chip" + (k === "all" ? " on" : "")); b.type = "button"; b.dataset.k = k; b.setAttribute("aria-pressed", k === "all"); b.innerHTML = `${E(lab)} <i>${c}</i>`;
       if (k !== "all" && !c) b.disabled = true;
       b.addEventListener("click", () => { for (const x of bar.querySelectorAll("button")) { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }
