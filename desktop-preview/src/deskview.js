@@ -51,6 +51,9 @@ function dkPowers(){
   if(mine&&ch==="USH"&&mine.st==="calendar"&&!(G.act||{})["d"+mine.id])add("Discharge petition","Pull the bill past the leadership.",`discharge(${mine.id})`,"1 slot",cap<1,"")}
  if(OFFB[G.off]!=null&&G.off>=0)add("Hire a staffer",`Adds a schedule slot; ${omny(SAL)} a quarter.`,"hire()",omny(SAL)+"/qtr",G.stf>=STAFFMAX||!OFFB[G.off],G.stf>=STAFFMAX?"Your office is fully staffed.":"");
  if(G.off===1||G.off===2)add("Run the government","Agencies, orders and the courts.","tab='Executive';render()","free");
+ if(G.off<0){add("Plan your comeback","When you can run again, what filing takes and who stands in the way.","tab='Elections';render()","free");
+  add("See who remembers you","Former colleagues, groups and voters, and where you stand with each.","tab='People';render()","free");
+  add("Read what is happening","The stories you can still take part in outside office.","tab='Stories';render()","free");return out}
  add("Open the Chamber","Committees, the calendar and the floor.","tab='Legislature';render()","free");
  add("Elections","Your seat, the cycle and the campaign.","tab='Elections';render()","free");
  return out}
@@ -80,7 +83,7 @@ function dkA(W){
  const cur=Q.find(x=>x.k===DKS);
  const list=Q.length?Q.map(x=>`<li><button class="dk-q${x.k===DKS?" on":""}${x.hi?" hi":""}" aria-pressed="${x.k===DKS}" onclick="dkSel('${x.k}')">${x.face?portrait(x.face,36):`<span class="dk-qi" aria-hidden="true">${dk89On()?dk89Icon(x.tag):""}</span>`}<span><small>${esc(x.tag)}</small><b>${esc(x.t)}</b>${x.due?`<em>${esc(x.due)}</em>`:""}</span></button></li>`).join(""):"";
  const read=cur?`<div class="dk-read" aria-live="polite"><small class="dk-kick">${esc(cur.tag)}${Q.length>1?` · ${Q.indexOf(cur)+1} of ${Q.length}`:""}</small>${cur.h}</div>`
-  :`<div class="dk-read dk-clear"><small class="dk-kick">Desk clear</small><h3>Nothing waits on your answer.</h3><p class="m">${G.off<0?"You hold no office; use the time to build a base.":G.stf>=1?"Your staff handles the routine. This is the work you can start.":"No staff yet, so the routine is yours. This is the work you can start."}</p><div class="dk-powers">${dkPowers().map(dkPowerBtn).join("")}</div>${W.other.length?`<h4>Files to read</h4>${dkOthers(W,3)}`:""}</div>`;
+  :`<div class="dk-read dk-clear"><small class="dk-kick">Desk clear</small><h3>${G.off<0?"You are out of office.":"Nothing waits on your answer."}</h3><p class="m">${G.off<0?"Nothing waits on your answer. Use the time to build a base for the next race.":G.stf>=1?"Your staff handles the routine. This is the work you can start.":"No staff yet, so the routine is yours. This is the work you can start."}</p><div class="dk-powers">${dkPowers().map(dkPowerBtn).join("")}</div>${W.other.length?`<h4>Files to read</h4>${dkOthers(W,3)}`:""}</div>`;
  return`${dkIdentity()}${dkMeters()}
  <div class="dk-triage"><nav class="dk-list" aria-label="Waiting on you"><h3>Waiting on you <b>${Q.length}</b></h3>${list?`<ul>${list}</ul>`:`<p class="m">Nothing needs a decision this quarter. Routine business runs itself.</p>`}<h3>Next on the calendar</h3>${dkAhead()}</nav>
   <div class="dk-main">${read}${Q.length?`<details class="dk-more"><summary>Your work in motion</summary>${dkBillRows(3)||`<p class="m">No bill of yours is moving.</p>`}${dkOthers(W,2)}${G.off===1||G.off===2?officeExecH():""}</details>`:""}

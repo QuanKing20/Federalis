@@ -345,6 +345,7 @@ function officeFigsH(){try{const f=[],A=G.apH||[];
  const close=all.filter(m=>m.rel>=5).sort((a,b)=>b.rel-a.rel||a.id-b.id)[0],cold=all.filter(m=>m.rel<=-3).sort((a,b)=>a.rel-b.rel||a.id-b.id)[0],nm=m=>esc(String(m.nm||"").split(" ").slice(-1)[0]);
  if(close)f.push(`<div class="ohf ohf-person"><button class="lnk ohf-face" onclick="openPro(${close.id})" aria-label="Open ${esc(close.nm||"")}'s dossier" title="${esc(close.nm||"")}">${portrait(close,52)}</button><dd>${nm(close)}</dd><dt>your warmest tie</dt></div>`);
  if(cold)f.push(`<div class="ohf ohf-person"><button class="lnk ohf-face" onclick="openPro(${cold.id})" aria-label="Open ${esc(cold.nm||"")}'s dossier" title="${esc(cold.nm||"")}">${portrait(cold,52)}</button><dd>${nm(cold)}</dd><dt>your coolest tie</dt></div>`);
+ if(!f.length&&G.off<0&&typeof pwNid==="function"){f.push(`<div class="ohf"><dd>${Math.round(pwNid())}%</dd><dt>of voters know your name</dt></div>`);try{f.push(`<div class="ohf"><dd>${NEXTY()}</dd><dt>the next general election</dt></div>`)}catch(e){}}
  if(!f.length)f.push(`<div class="ohf"><dd>${esc(dt())}</dd><dt>your first quarters</dt></div>`);
  return`<dl class="office-head-figs" aria-label="Where you stand">${f.join("")}</dl>`}catch(e){return""}}
 // Numbers count up once per quarter per screen; skipped when the player prefers reduced motion.
