@@ -298,9 +298,12 @@ if(typeof STY!=="undefined"&&STY.clo&&typeof STY.clo.scan==="function"){const c0
 // ---- Taking office: the old job's files change hands -----------------------------------------------------------------------------------------------------------------------------------------------
 // Company closings, site fights, housing files and casework that belonged to the seat the player has just left do not carry over onto the President's desk: each is closed with a line saying who took it over, so the first quarter belongs to the presidency.
 const PDHAND=["clo","site","hou","con"];
-function pdHandoff(){if(!G.sx)return;const v=typeof vpOf==="function"?vpOf():null,by=v&&!v.P?`${typeof vpName==="function"?vpName():"The Vice President"}’s office`:"The transition staff";
- for(const s of sxOpen().filter(x=>PDHAND.includes(x.k)))sxEnd(s,`${by} took this file over from your old office when you were sworn in.`)}
-if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const r=se0.apply(this,arguments);try{if(k==="pres"&&w&&w.P)pdHandoff()}catch(e){}return r}}
+function pdHandoff(){if(!G.sx)return;const v=typeof vpOf==="function"?vpOf():null,by=v&&!v.P?`The office of Vice President ${v.nm}`:"The transition staff",line=`${by} took this file over from your old office when you were sworn in.`;
+ for(const s of sxOpen().filter(x=>PDHAND.includes(x.k)))sxEnd(s,line);
+ // The district letters already in the inbox belong to the old seat too.
+ for(const it of G.inbox||[])if(it.k==="con"&&it.st==="open"){it.st="done";it.res=line;it.end=G.n.q}}
+if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const r=se0.apply(this,arguments);try{if((k==="pres"||k==="gov")&&w&&w.P&&G.ex&&typeof exTransition==="function")exTransition();if(k==="pres"&&w&&w.P)pdHandoff()}catch(e){}return r}}
+// The outgoing party's department heads leave on the day the player is sworn in, not at the next quarter: before this the Office said every department had a head until the first quarter was advanced, then that seven did not (exec.js runs the same transition in exTick).
 
 // ---- A crisis abroad -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // The foreign crisis (foreign.js `STY.frc`) already has the responses and the War Powers machinery (docs/research/war-powers.md). For a President it now has a shape of its own: advisers who disagree (the most hawkish and the most dovish of the Vice President and

@@ -270,3 +270,19 @@ test("a President's crisis never opens in the last four quarters of the term, an
   g.run("G.n.q=(NEXTY()-2027)*4+3-6"); assert.equal(g.run("STY.frc.scan().length"), 1, "six quarters before it");
   g.run("PDF=0"); assert.equal(g.run("STY.frc.scan().length"), 0, "the original spawner offers nothing to a President");
 });
+test("the cabinet is the same before and after the first quarter: the outgoing party's heads leave when the player is sworn in", () => {
+  const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:80,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
+  g.run("G.en=null;G.off=1;syncSeat();setExec('gov',G.me)");
+  const vac = () => g.run("ags('S').filter(a=>!headOf(a)).length"), sit = () => g.run("officeSituation()").split(".")[0];
+  const v0 = vac(), s0 = sit(); assert.ok(v0 > 0, "the other party's heads have left: " + v0);
+  g.run("exTransition()"); assert.equal(vac(), v0, "the quarter's own transition changes nothing more"); assert.equal(sit(), s0);
+  assert.match(s0, /department.* without a confirmed head/);
+});
+test("district letters from the old seat are closed with a line when the player is sworn in, and the line names no party letter", () => {
+  const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:91,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
+  for (let i = 0; i < 8 && !g.run("G.inbox.some(i=>i.k=='con'&&i.st=='open')"); i++) g.run("G.en=null;G.cap=4;try{tick(1)}catch(e){}");
+  assert.ok(g.run("G.inbox.some(i=>i.k=='con'&&i.st=='open')"), "an open district letter exists");
+  g.run("G.off=2;syncSeat();setExec('pres',G.me)");
+  assert.equal(g.run("G.inbox.filter(i=>i.k=='con'&&i.st=='open').length"), 0);
+  const line = json(g, "G.inbox.filter(i=>i.k=='con').map(i=>i.res).find(Boolean)"); assert.match(line, /^The (office of Vice President [A-Z][^()]+|transition staff) took this file over from your old office/); assert.doesNotMatch(line, /\([DRI]\)/);
+});
