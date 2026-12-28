@@ -26,7 +26,7 @@ pfChronology.set("studio2029","abcedfg");
 pfChronology.set("studio2030","abcedfg");
 const pfStages=e=>pfChronology.get(e.i)||(e.n===7?"abcdefg":e.n===5?"fabgcde":"deafbcg");
 const pfHash=(a,b)=>{let h=2166136261;const s=a+"|"+b;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0)/4294967296};
-const pfIdx=()=>{if(pfIdx.src!==PFL){pfIdx.src=PFL;pfIdx.m=new Map(PFL.map(e=>[e.i,e]));if(typeof pfPick==="function"&&pfPick.memo)pfPick.memo.clear()}return pfIdx.m};
+const pfIdx=()=>{if(pfIdx.src!==PFL){pfIdx.src=PFL;pfIdx.m=new Map(PFL.map(e=>[e.i,e]));for(const e of PFL)pfKnown.seen.set(e.i,e);if(typeof pfPick==="function"&&pfPick.memo)pfPick.memo.clear()}return pfIdx.m};
 // how far an identity is from what a look asks for; 0 is a perfect match. Presentation and skin tone matter most, then hair colour, beard and glasses.
 function pfCost(a,e){let c=0;const g=a.g==null?0:a.g;if(e.g!==g)c+=100;
  const sk=a.sk==null?3:a.sk;if(!e.sk.includes(sk))c+=6*Math.min(...e.sk.map(x=>Math.abs(x-sk)));
@@ -56,7 +56,11 @@ function pfPick(m){if(!PFL.length)return null;const a=lookOf(m),ix=pfIdx();
  const k=(m.id||0)+"|"+a.g+a.sk+a.hairC+a.facial+a.glasses;let e=pfPick.memo.get(k);if(e===undefined){e=pfBest(a,m.id||0,null)||pfCoverage(a,m.id||m.nm);if(pfPick.memo.size>3000)pfPick.memo.clear();pfPick.memo.set(k,e)}return e}
 pfPick.memo=new Map();
 function pfBand(age,e){return pfStages(e)[pfBandOf(age)]}
-function pfFile(m){const e=pfPick(m);return e?e.i+pfBand(ageFor(m),e):null}
+// The player's own painting by id, even while the newer sets are out of the library (they are added only while a career that uses them is open). Without this the title
+// screen and the first page of a new career showed a stranger to anyone who had picked one of those paintings. Display only: who owns which face is never read from here.
+const pfKnown=id=>{const x=pfIdx().get(id);if(x)return x;const late=typeof CH102_ART!="undefined"&&CH102_ART.find(e=>e.i===id);return late||pfKnown.seen.get(id)||null};
+pfKnown.seen=new Map();
+function pfFile(m){const own=m&&m.P&&lookOf(m).pid,e=(own&&pfKnown(own))||pfPick(m);return e?e.i+pfBand(ageFor(m),e):null}
 // Retry the nearest other age stage of the same painted identity only.
 function pfRecover(img){
  if(!img||!img.parentNode)return;

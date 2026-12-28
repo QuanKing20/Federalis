@@ -1,3 +1,10 @@
+## 2026-12-28: the opening, redesigned (everything before the first quarter)
+
+- The title, New career, the six steps of character creation and Load career are redrawn (`desktop-preview/src/prologue.js`, `prologue.css`; reasons and sources in docs/research/opening.md). With a career, the title is that person in their own office; without one it says what the game is and offers four ready-made people (one click to the review, a second to begin). In creation the portrait stands full height beside a painted room, pointing at a face shows it large, and a bar above the buttons says what each choice changes in the game, from the tables `newGame()` reads. The old preview designs A and B are unchanged.
+- Fault fixed: the newer paintings are only in the library while a career that uses them is open, so the first page of a new career (72 of the 269) and the title screen (36 of them) showed a stranger to anyone who had picked one (`pfKnown` in pface.js). Display only.
+- Fault fixed: a community organizer was meant to start with an ally from their first promise, but promises were recorded after the ally was chosen, so it was always the Labor Federation (`citizenStart` in stories.js). New careers only.
+- Known limits: 960×600 (150% on a small laptop) needs scrolling in most steps; the ready-made people are invented and their four starts are not measured for difficulty beyond the seat's lean. Tests: `tests/opening-prologue.test.js`.
+
 ## Dec 28 PAINTINGS FOR EVERYONE THE PLAYER DEALS WITH, LATE IN A CAREER (`claude/project-thread-53dljc`)
 - 2026-12-28: women's paintings could run out after about 11 years because the reserve counted all paintings together. Men's and women's are now counted apart, and strangers on the front page stop using them earlier (docs/research/portrait-casting.md, rule 1). Tests: tests/casting.test.js, two more careers in tests/casting-careers.test.js.
 

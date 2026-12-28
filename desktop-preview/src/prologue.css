@@ -1,0 +1,164 @@
+/* Everything before the first quarter (prologue.js): title, new career, the stage of character creation, Load career. Own class names, so no older opening rule reaches it. */
+html body .op:has(.pr,.pr-title){background:#0a0e15}
+.pr-room{position:absolute;inset:0;overflow:hidden;z-index:0;background:#0a0e15}
+.pr-room .pr-paint{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html body .op .pr-title{position:relative;z-index:0;min-height:100%;box-sizing:border-box;padding:0 clamp(28px,5vw,110px);display:grid;color:var(--ink)}
+.pr-title>:not(.pr-room){position:relative;z-index:1}
+.pr-title .pr-room:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#080c13f2,#080c13b8 42%,#080c1340 78%),linear-gradient(0deg,#080c13f5,transparent 46%)}
+.pr-new .pr-room:after{background:linear-gradient(90deg,#080c13e6,#080c1399 45%,#080c1326 80%),linear-gradient(0deg,#080c13fa 12%,#080c1399 42%,transparent 70%)}
+.pr-title .pr-brand{display:flex;align-items:center;gap:14px;min-height:clamp(54px,9vh,92px)}
+.pr-title .pr-brand h1{font:400 1.7rem/1 var(--serif);letter-spacing:.12em;text-transform:uppercase}
+.pr-title .pr-brand .op-switch{margin-left:auto}
+.pr-title .op-foot{min-height:54px;border:0;justify-content:flex-start;gap:6px;margin-left:-14px}
+.pr-title .op-foot button{font-size:.92rem}
+html body .op .pr-title .op-play{max-width:430px;margin-top:clamp(14px,2.6vh,30px)}
+html body .op .pr-title .op-act{font:400 1.22rem/1.25 var(--serif);padding:13px 12px;text-shadow:0 1px 6px #000}
+html body .op .pr-title .op-act:first-child{padding:16px 22px;font-size:1.42rem;border-radius:4px;text-shadow:none;box-shadow:0 14px 34px #0009}
+html body .op .pr-title .op-act:first-child small{color:#3d2f18}
+html body .op .pr-title .op-act small{font:500 .88rem/1.4 var(--sans)}
+/* a career is saved: the player, in their own office */
+.pr-has{grid-template-rows:auto minmax(0,1fr) auto}
+.pr-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(26px,4vw,76px);align-items:center}
+.pr-heroface img,.pr-heroface svg{display:block;width:auto!important;height:min(calc(var(--high)*.68),620px)!important;aspect-ratio:4/5;object-fit:cover;border:0!important;border-radius:6px!important;box-shadow:0 0 0 1px #f4cd8577,0 30px 70px #000c}
+.pr-title .pr-kick{color:var(--accent);font:700 .92rem var(--sans);letter-spacing:.08em}
+html body .op .pr-hero h2{font:400 clamp(2.3rem,calc(var(--u)*68),4.8rem)/1.04 var(--serif);margin:8px 0 10px;overflow-wrap:anywhere;text-shadow:0 2px 14px #000}
+html body .op .pr-title .pr-off{font:italic 400 1.5rem/1.3 var(--serif);color:var(--ink)}
+html body .op .pr-title .pr-facts{margin-top:4px;color:var(--soft);font-size:1.02rem}
+/* nobody yet: what the game is, and four people to be */
+.pr-new{grid-template-rows:auto minmax(0,1fr) auto auto}
+.pr-choice{grid-template-rows:auto minmax(0,1fr) auto;padding-bottom:28px!important}
+.pr-new .pr-pitch,.pr-choice .pr-pitch{align-self:center;padding:6px 0 16px}
+html body .op .pr-new .pr-brand h1{font-size:clamp(2.4rem,calc(var(--u)*62),4.4rem);letter-spacing:.06em}
+.pr-new .pr-brand{padding-top:clamp(8px,2vh,24px)}
+html body .op .pr-title .pr-tag{font:400 clamp(1.6rem,calc(var(--u)*38),2.7rem)/1.18 var(--serif);color:var(--ink);max-width:22ch;text-shadow:0 2px 12px #000}
+html body .op .pr-title .pr-what{margin-top:10px;max-width:52ch;font-size:1.06rem;color:#e6dcc9;text-shadow:0 1px 8px #000}
+html body .op .pr-choice h2{font:400 clamp(2.2rem,calc(var(--u)*56),4rem)/1.1 var(--serif)}
+html body .op .pr-title .pr-ready h2{font:400 1.32rem/1.2 var(--serif);margin:0 0 12px;color:var(--ink)}
+.pr-people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,20px)}
+html body .op .pr-pp{display:grid;grid-template-columns:clamp(86px,8.6vw,170px) minmax(0,1fr);align-items:stretch;text-align:left;padding:0;border-radius:6px;overflow:hidden;background:#10161fe8;box-shadow:0 0 0 1px #ffffff1c,0 14px 30px #0008;transition:transform .18s ease,box-shadow .18s ease}
+html body .op .pr-pp:hover:not(:disabled){background:#171f2b;color:var(--ink);transform:translateY(-4px);box-shadow:0 0 0 2px var(--accent),0 20px 40px #000b}
+html body .op .pr-pp img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 20%;border:0!important;border-radius:0!important}
+html body .op .pr-ppt{display:flex;flex-direction:column;gap:2px;padding:12px 14px 14px;min-width:0}
+.pr-ppt b{font:600 1.2rem/1.2 var(--serif);color:var(--ink)}
+.pr-ppt small{font:500 .86rem/1.35 var(--sans);color:var(--soft)}
+.pr-ppt .pr-hard{color:var(--accent);font-weight:700}
+.pr-ppt em{font:400 .95rem/1.4 var(--sans);color:#e9e0cf;margin-top:6px}
+html body .op .pr-title .pr-back{padding:8px 14px 8px 0;font-weight:600}
+html body .op .pr-title .pr-reuse{padding:10px 12px}
+.pr-reuse img{width:46px!important;height:56px!important;object-fit:cover;border-radius:4px}
+.pr-reuse>span:first-of-type{flex:1}
+@media(max-width:1180px){html body .op .pr-pp{grid-template-columns:88px minmax(0,1fr)}html body .op .pr-ppt{padding:9px 9px 11px 11px}.pr-ppt b{font-size:1.06rem}.pr-ppt em{display:none}}
+@media(max-height:760px){html body .op .pr-title .pr-what{display:none}html body .op .pr-title .op-act{padding-block:8px}html body .op .pr-title .op-act:first-child{padding-block:12px}}
+/* ---- the stage: portrait left, page right, one painted room behind both */
+html body .op .pr{position:relative;height:var(--high);width:100%;display:grid;overflow:hidden;grid-template-columns:minmax(300px,38%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"bio route" "bio form" "bio fx" "bio nav";--gap:clamp(20px,calc(44*var(--u)),64px)}
+.pr>:not(.pr-room){z-index:1}
+.pr .pr-room{left:30%}
+.pr .pr-room:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a0e15 9%,transparent 40%),linear-gradient(0deg,#0a0e15 30%,#0a0e15d9 58%,#0a0e1573)}
+html body .op .pr #pv{position:relative;grid-area:bio;padding:0;margin:0;border:0;background:#0a0e15;overflow:hidden;text-align:left}
+html body .op .pr #pv .cw-stage{position:static}
+html body .op .pr #pv :is(.pr-face,.cw-big,.cw-peek){position:absolute;inset:0;margin:0;height:100%;width:100%!important;border-radius:0;box-shadow:none;-webkit-mask:linear-gradient(90deg,#000 80%,transparent);mask:linear-gradient(90deg,#000 80%,transparent)}
+html body .op .pr #pv :is(.pr-face,.cw-big,.cw-peek)>img{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;max-width:none;aspect-ratio:auto;object-fit:cover;object-position:50% 12%;border:0!important;outline:0!important;border-radius:0;box-shadow:none;margin:0}
+html body .op .pr #pv :is(.pr-plate,.cw-info){position:absolute;inset:auto 0 0;z-index:3;padding:110px clamp(18px,2.2vw,42px) clamp(16px,2.4vh,30px);background:linear-gradient(transparent,#0a0e15c9 38%,#0a0e15f2 80%)}
+html body .op .pr #pv .pr-plate h2{font:400 clamp(1.8rem,calc(var(--u)*50),3.6rem)/1.05 var(--serif);margin:0 0 6px;text-shadow:0 2px 12px #000}
+.pr .pr-plate .un{color:#fff4d999!important}
+html body .op .pr #pv .pr-plate p{font-size:1.06rem;color:#eadfcb;margin:0}
+html body .op .pr #pv .pr-plate .pr-life{color:var(--soft)}
+/* step 1 */
+html body .op .pr #pv .cw-peek{z-index:4;-webkit-mask:none;mask:none;background:#0a0e15}
+html body .op .pr #pv .cw-peek p{position:absolute;inset:auto 0 0;margin:0;padding:80px clamp(18px,2.2vw,42px) 26px;background:linear-gradient(transparent,#0a0e15f2);color:var(--ink);font-size:1.06rem}
+html body .op .pr #pv .cw-info h2{font:400 clamp(1.6rem,calc(var(--u)*40),2.8rem)/1.1 var(--serif);margin:0 0 8px;text-align:left}
+html body .op .pr #pv .cw-info p{margin:0;max-width:none;font-size:1.04rem;color:#eadfcb}
+html body .op .pr #pv .cw-info .cw-d{margin-bottom:10px}
+.pr .cw-d b{color:var(--accent);margin-right:6px}
+html body .op .pr #pv .cw-info h3{margin:12px 0 6px;font:600 .92rem/1.3 var(--sans);text-transform:none;letter-spacing:0;color:var(--soft)}
+html body .op .pr #pv .cw-years small{font-size:12px;color:#e6dcc9}
+html body .op .pr #pv .cw-demo{display:block;gap:0;margin:0;width:100%}
+html body .op .pr #pv .cw-demo>img{opacity:0}
+html body .op .pr #pv .cw-demo>img:first-child{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.rm) .op .pr #pv .cw-demo>img:not(:first-child){animation:pr-age 21s linear infinite}
+ body:not(.rm) .op .pr #pv .cw-demo>img:nth-child(2){animation-delay:2.4s}
+ body:not(.rm) .op .pr #pv .cw-demo>img:nth-child(3){animation-delay:4.8s}
+ body:not(.rm) .op .pr #pv .cw-demo>img:nth-child(4){animation-delay:7.2s}
+ body:not(.rm) .op .pr #pv .cw-demo>img:nth-child(5){animation-delay:9.6s}
+ body:not(.rm) .op .pr #pv .cw-demo>img:nth-child(6){animation-delay:12s}
+ body:not(.rm) .op .pr #pv .cw-demo>img:nth-child(7){animation-delay:14.4s}
+ body:not(.rm) .op .pr-in :is(#stp,#prfx){animation:pr-page .38s ease-out}
+ body:not(.rm) .op .pr-in .pr-room{animation:pr-fade .7s ease-out}
+ body:not(.rm) .op .pr-title :is(.pr-hero,.pr-pitch,.pr-ready){animation:pr-page .5s ease-out}
+}
+@keyframes pr-age{0%{opacity:0}4%{opacity:1}17%{opacity:1}21%,100%{opacity:0}}
+@keyframes pr-page{from{opacity:0;translate:14px 0}}
+@keyframes pr-fade{from{opacity:0}}
+/* the route */
+html body .op .pr .op-route{grid-area:route;display:flex;align-items:stretch;gap:clamp(4px,.7vw,14px);padding:clamp(10px,1.8vh,20px) var(--gap) 0!important;border:0;background:none;padding-right:clamp(120px,10vw,170px)!important}
+html body .op .pr .op-route button{flex:1 1 0!important;min-width:0!important;min-height:34px;padding:0 0 4px!important;border:0;text-align:left;color:#d8cfbe;font:600 .9rem/1.2 var(--sans)!important;letter-spacing:0!important;white-space:nowrap;text-shadow:0 1px 4px #000}
+.pr .op-route button i{display:block;height:4px;border-radius:2px;background:#ffffff3d;margin-bottom:7px}
+.pr .op-route button.done i{background:#f4cd8599}
+html body .op .pr .op-route button[aria-current]{color:var(--accent)}
+.pr .op-route button[aria-current] i{background:var(--accent)}
+html body:has(.op .pr) #rp-build{--rp-bx:20px;--rp-by:calc(100vh - 34px)}
+html body .op:has(.pr,.pr-title,.pr-room) button:disabled{background:none!important;border-color:transparent!important;color:#cfc6b6!important;opacity:.62}
+html body .op .pr #wnav #wnext:disabled{background:#2a303a!important;color:#cfc6b6!important;opacity:1}
+/* the page */
+html body .op .pr #stp{grid-area:form;background:none!important;padding:clamp(12px,2.6vh,30px) var(--gap) 22px;scrollbar-color:#8d7c5c transparent;scrollbar-width:thin}
+html body .op .pr #stp h2{font:400 clamp(2rem,calc(var(--u)*54),3.9rem)/1.06 var(--serif);margin:0 0 6px;text-shadow:0 2px 12px #000}
+html body .op .pr #stp .lede{font-size:1.06rem;color:#eadfcb;margin-bottom:16px;text-shadow:0 1px 6px #000}
+html body .op .pr #stp .fld2{font:600 1rem/1.3 var(--sans);text-transform:none;letter-spacing:0;margin:18px 0 8px}
+html body .op .pr #stp :is(.opt,.pol){background:#141b25eb!important;border:1px solid #ffffff1f;border-radius:6px;padding:14px 16px}
+html body .op .pr #stp .opt:hover:not(:disabled){background:#1c2532!important;border-color:#f4cd8599;color:var(--ink)}
+html body .op .pr #stp .opt b{font:600 1.08rem/1.25 var(--sans)}
+html body .op .pr #stp .opt small{font-size:.95rem;line-height:1.42;color:#d6cdbd!important}
+html body .op .pr #stp button.on:is(.opt,.cp){background:#2c2719!important;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 10px 26px #0007}
+html body .op .pr #stp .cp{background:#141b25eb;border-radius:20px;padding:9px 26px 9px 18px;font-size:1rem}
+/* what this changes */
+.pr .pr-fx{grid-area:fx;margin:0 var(--gap);padding:12px 0 11px;border-top:1px solid #f4cd8547;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;min-height:44px;box-sizing:border-box}
+.pr .pr-fxt{color:var(--accent);font:600 1rem/1.4 var(--sans)}
+.pr .pr-fx ul{display:contents;list-style:none}
+.pr .pr-fx li{list-style:none;font-size:1rem;line-height:1.4;color:#eadfcb}
+.pr .pr-fx b.pos{color:#8fd6a4}.pr .pr-fx b.neg{color:#f0a08c}
+html body .op .pr #wnav{grid-area:nav;background:none!important;border:0!important;padding:0 var(--gap) clamp(12px,2.2vh,24px)}
+html body .op .pr #wnav #wnext{min-width:210px;padding:14px 24px;border-radius:4px;font-size:1.06rem}
+html body .op .pr #wnav .op-prev{padding-left:0}
+/* step 1: wall */
+html body .op .pr #stp .cw-f{top:calc(-1*clamp(12px,2.6vh,30px));background:#0a0e15f2;margin:0 -8px 12px;padding:8px}
+html body .op .pr #stp .cw-wall{grid-template-columns:repeat(auto-fill,minmax(clamp(112px,9.6vw,230px),1fr));gap:12px}
+html body .op .pr #stp .cw-f{gap:7px}
+html body .op .pr #stp .cw-f select{width:112px;min-width:0}
+html body .op .pr #stp .cw-f button:not(.sw):not([aria-label]){padding-inline:13px}
+/* step 2: name */
+html body .op .pr #stp .pfidentity{margin:18px 0!important;max-width:760px}
+html body .op .pr #ng-nm{font-size:2.1rem;padding:12px 18px;background:#0f151ef2!important;border-radius:6px}
+/* step 4: professions */
+html body .op .pr #stp .op-jobs{grid-template-columns:repeat(4,minmax(0,1fr))}
+html body .op .pr #stp .op-jobs .opt{min-height:0}
+html body .op .pr #stp .op-jobs .opt small:nth-of-type(1){display:block}
+html body .op .pr #stp .op-jobs .opt:last-child{grid-column:span 2}
+html body .op .pr #stp .op-jobs .op-line{font-size:.92rem;margin-top:auto;padding-top:6px}
+/* step 5: the map leads */
+html body .op .pr.op-step-4 #stp .fgrid[style]{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;gap:20px;margin-top:16px}
+html body .op .pr #stp .c{background:#0f151ee6;border-radius:6px}
+html body .op .pr #stp .stat3{grid-template-columns:1fr 1fr!important}
+html body .op .pr #stp .stat3>div{background:#141b25eb;border-radius:6px;padding:10px 12px}
+/* step 6 */
+html body .op .pr #stp .rv-c{background:#141b25eb}
+html body .op .pr #stp .rv-c h3{font:600 1rem/1.4 var(--sans);text-transform:none;letter-spacing:0}
+html body .op .pr #stp .rv-who{margin-bottom:12px;color:#eadfcb}
+@media(max-width:1180px){html body .op .pr #stp .g3{grid-template-columns:repeat(3,minmax(0,1fr))}html body .op .pr #stp .op-jobs{grid-template-columns:repeat(2,minmax(0,1fr))}html body .op .pr .op-route{gap:8px}html body .op .pr .op-route button{flex:1 1 auto!important;font-size:.8rem!important}.pr .pr-fx{gap:1px 14px}.pr :is(.pr-fx li,.pr-fxt){font-size:.92rem}html body .op .pr #stp .opt{padding:10px 12px!important}}
+@media(max-height:700px){html body .op .pr #stp .lede{margin-bottom:10px}html body .op .pr.op-step-0 #stp .lede{display:none}html body .op .pr #stp h2{font-size:1.9rem}.pr .pr-fx{padding:7px 0 6px}html body .op .pr #wnav #wnext{padding:10px 20px}html body .op .pr #pv :is(.pr-plate,.cw-info){padding-top:70px}}
+/* ---- Load career */
+html body .op-load .pr-room:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#080c13e6,#080c1399 60%,#080c134d)}
+html body .op-load>:not(.pr-room){position:relative;z-index:1}
+html body .op-load .op-head{background:none;border:0;padding:0 clamp(28px,5vw,110px)}
+html body .op-load .mn>button:first-child,html body .op-load .mn .back{margin-left:clamp(0px,1vw,20px)}
+html body .op-load:has(.pr-room) .mn .pane{background:none;border:0;box-shadow:none;margin-right:auto;margin-left:clamp(0px,3vw,70px);width:min(860px,92vw)}
+html body .op-load:has(.pr-room) .mn .pane h2{font:400 clamp(2.2rem,calc(var(--u)*56),4rem)/1.08 var(--serif)}
+html body .op-load:has(.pr-room) .pane-eyebrow{display:none}
+html body .op-load:has(.pr-room) .slotc{background:#10161fed;border:1px solid #ffffff1f;border-radius:6px;padding:0 18px 0 0;overflow:hidden;gap:18px;min-height:112px}
+html body .op-load:has(.pr-room) .slotc>:is(img,svg){width:96px!important;height:120px!important;object-fit:cover;object-position:50% 15%;border:0!important;border-radius:0!important;flex:none}
+html body .op-load:has(.pr-room) .slotc .t b{font:400 1.6rem/1.2 var(--serif)}
+html body .op-load:has(.pr-room) .slotc .t small{font-size:1rem}
+html body .op-load:has(.pr-room) .slotc:not(:has(>:is(img,svg))){padding-left:18px}
+html body .op-load:has(.pr-room) .slotc.empty{min-height:52px;background:#10161f99;box-shadow:none}
+html body .op-load:has(.pr-room) .slotc.empty .t{display:flex;gap:12px;align-items:baseline}
+html body .op-load:has(.pr-room) .slotc.empty .t b{font:600 1rem var(--sans)}
