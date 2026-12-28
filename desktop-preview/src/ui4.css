@@ -2946,8 +2946,8 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .court-stages .court-stage i{display:none !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .court-recent .judicial-case{padding-left:14px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .ct-lead{order:0}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-bench .bench{grid-template-columns:150px minmax(0,1fr) !important;gap:10px 12px !important;align-items:stretch}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-bench .jb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;align-items:start;min-width:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-bench .bench{grid-template-columns:138px minmax(0,1fr) !important;gap:10px 12px !important;align-items:stretch}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-bench .jb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:8px;align-items:start;min-width:0}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-bench .jb-cards > p{margin:0;align-self:center;color:#b9c5d0 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-band{display:flex !important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:0 !important;padding:8px 12px !important;border:0 !important;border-left:4px solid #8d99a6 !important;border-radius:4px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-band.lib{border-left-color:#6ea5e6 !important}
@@ -2955,3 +2955,5 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-band.mid{border-left-color:#c9ad72 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-band span{font:600 1rem/1.2 var(--serif) !important;text-align:left}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-band strong{text-align:left;margin:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-bench .jus h4 .lnk{font-size:1.06rem !important;line-height:1.25 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-bench .jus .judicial-profile-meta small{font-size:.8rem !important}
