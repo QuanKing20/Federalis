@@ -11,7 +11,7 @@ function erosionPower(excess){
  erosionPowers.set(excess,value);
  return value;
 }
-const CUTCAP=.25,pdl=n=>Math.round(n).toLocaleString("en-US"),resTxt=r=>Math.round(r)<0?`$${pdl(-r)} in unpaid bills`:`$${pdl(r)} in savings`,y=s=>s.w*1000*(s.ls||.48)*(1-s.u/100),// base erosion (avoidance, relocation, cross-border shopping, profit shifting) makes very high rates raise less than their face value: a Laffer curve
+const CUTCAP=.25,pdl=n=>(Math.round(n)||0).toLocaleString("en-US"),resTxt=r=>Math.round(r)<0?`$${pdl(-r)} in unpaid bills`:`$${pdl(r)} in savings`,y=s=>s.w*1000*(s.ls||.48)*(1-s.u/100),// base erosion (avoidance, relocation, cross-border shopping, profit shifting) makes very high rates raise less than their face value: a Laffer curve
 base=(r,k,x)=>Math.max(.3,1-k*erosionPower(r-x)),eIn=s=>base(s.tx.inc,.02,6),eSa=s=>base(s.tx.sal,.025,5),eCo=s=>base(s.tx.corp,.03,7),
 rev=s=>y(s)*(s.tx.inc/100*RF.inc*eIn(s)+s.tx.sal/100*RF.sal*(s.cf||1)*eSa(s)+s.tx.corp/100*RF.corp*s.inv*eCo(s)+s.tx.prop/100*RF.prop)+(s.px?s.px.rev:0),ev=s=>G&&G.ev?G.ev[s.id]:Math.max(3,Math.round(2+s.pop*1.3));
 // ---- state creditworthiness (calibrated to Illinois 2015-2017; see docs/research/sim-fiscal-fed-review.md section 6)
@@ -75,6 +75,8 @@ function stepS(s,n){n={...NATD(),...n};
 // Where unemployment is heading, from the engine's own target (R.ut2), as a whole percent a person can picture.
 const uHead=(s,R)=>{const t=R&&R.ut2;if(!Number.isFinite(t))return"";const d=t-s.u,r=Math.round(t);return Math.abs(d)<.4||r===Math.round(s.u)?`stay near ${Math.round(s.u)}%`:d>0?`rise toward ${r}%`:`fall toward ${r}%`};
 const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+// Saves from before the plain words keep the old formula text until the next quarter; say the same quarter again from the engine terms stored with it. Newer text is left exactly as saved.
+function whyFresh(g){for(const s of Object.values(g.S)){const R=s.ec&&s.ec.R;if(!s.why||!/^Target -?[\d.]+% = structural/.test(s.why.u||"")||!R||!Number.isFinite(R.Dn)||!Number.isFinite(s.rv)||!Number.isFinite(s.tot))continue;try{s.why=whyWords(s,g.n,R,s.rv,s.tot)}catch(e){}}}
 // Plain-language reasons for a state's figures. Each phrase is switched on by the engine term that moves the figure; formula parts and index numbers stay out of the player's text (docs/research/plain-words.md).
 function whyWords(s,n,R,rv,tot){const ec=s.ec,hs=ec.hs,ws=[],inv=4*(1-s.inv),up=[],dn=[],pull=[],push=[];
  ws.push(R.Dn>=1.01?"Employers want more workers than usual.":R.Dn>=.985?"Employers want about as many workers as usual.":"Employers want fewer workers than usual.");

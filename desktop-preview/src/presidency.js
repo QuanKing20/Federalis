@@ -142,14 +142,14 @@ STY.pcn={gap:4,title:s=>{const b=pnBill(s.d.bid);return`The count on ${b?`“${b
   return{t:`Whip count: “${b.t}”`,body:s.why,why:"A call is remembered; a member who can be moved commits a vote, one who cannot says so. A promise to sign their bill is a real promise: it is kept or broken when their bill reaches your desk. Asking the leader raises their regard for you, which is how they weigh the bill; going public raises the issue in members’ districts. Nothing here guarantees a vote."+(tr?` What the signature costs: ${pmNote(tr[1])}`:""),dl:2,opts}},
  act(s,oid){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b)return false;const ld=s.cast.l&&who(s.cast.l.id),bb=bv(b,(b.ver&&b.ver[b.ch])||b.p);
   if(oid!=="ign"&&!sxSlot())return false;
-  const commit=(m,why,paid)=>{if(paid||vote(m,bb)>(LW(m)>1?-.25:-.05)){b.cmt=b.cmt||{};b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t,why});return true}return false};
+  const commit=(m,why,paid)=>{if(paid||hidden(vote(m,bb)>(LW(m)>1?-.25:-.05))){b.cmt=b.cmt||{};b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t,why});return true}return false};
   if(oid==="ca"||oid==="cb"){const m=who(s.cast[oid==="ca"?"a":"b"].id);remember(m,"help",1.5,`you called them yourself about ${b.t}`,b.id);
    if(commit(m,"they agreed on your call"))return`${m.nm} said yes.`;remember(m,"note",.5,`you asked for their vote on ${b.t}`,b.id);return`${m.nm} heard you out and said it is a no.`}
   if(oid==="ta"||oid==="tb"){const m=who(s.cast[oid==="ta"?"a":"b"].id),tb=tradeFor(m);if(!tb){sxLog(s,`${m.nm} no longer has a bill to trade.`);return false}
    const deal=mkDeal({k:"sign",by:"me",mid:m.id,bill:tb.id,t:`sign ${tb.t}`});
-   if(vote(m,bb)>pmBar(m,tb)&&commit(m,"the signing promise settled it",1)){pmHeard(tb);remember(m,"help",3,`you promised to sign their ${tb.t} in return for their support`,b.id);return`${m.nm} agreed: you now owe them your signature on “${tb.t}”.`}
+   if(hidden(vote(m,bb)>pmBar(m,tb))&&commit(m,"the signing promise settled it",1)){pmHeard(tb);remember(m,"help",3,`you promised to sign their ${tb.t} in return for their support`,b.id);return`${m.nm} agreed: you now owe them your signature on “${tb.t}”.`}
    deal.st="void";deal.end=G.n.q;deal.why="The member declined the trade.";remember(m,"note",.5,"you offered a trade they could not take",b.id);return`${m.nm} could not vote for it even so. The offer was withdrawn.`}
-  if(oid==="ld"){if(!ld)return false;remember(ld,"help",3,`you came to them about ${b.t}`,b.id);const lv=vote(ld,bb);if(lv>-.1){b.lref=1;log(b,b.ch,"calendar",`${ld.nm} agreed, after meeting the President, to bring the bill up.`);return`${ld.nm} will bring it up.`}return`${ld.nm} listened and did not move: the calendar is still theirs.`}
+  if(oid==="ld"){if(!ld)return false;remember(ld,"help",3,`you came to them about ${b.t}`,b.id);const lv=vote(ld,bb);if(hidden(lv>-.1)){b.lref=1;log(b,b.ch,"calendar",`${ld.nm} agreed, after meeting the President, to bring the bill up.`);return`${ld.nm} will bring it up.`}return`${ld.nm} listened and did not move: the calendar is still theirs.`}
   if(oid==="pub"){const x=bx(bb);x.iss.forEach(k=>G.sal[k]=cl((G.sal[k]||0)+1.2,0,3));b.att=cl((b.att||0)+.35,0,1);b.pq=G.n.q;log(b,b.ch,"rally","The President took the case to the public; members hear from constituents in their districts.");pub("press",.4,`You took “${b.t}” to the public`);return"You took the case to the public. Attention will fade over several quarters."}
   return""},
  auto:()=>"The whips were left to count on their own."};
@@ -173,7 +173,7 @@ STY.pag={gap:8,title:s=>`Your agenda in ${s.d.l==="F"?"Congress":"the legislatur
   if(H||S)opts.push({id:"meet",l:`Meet the leaders${H&&S?` (${H.nm} and ${S.nm})`:""} first (1 slot)`});
   opts.push({id:"pub",l:`Make ${CATS[d.k]} the theme of your next speeches (1 slot)`});opts.push({id:"ign",l:"Not now"});
   return{t:`Your agenda: ${CATS[d.k]}`,body:s.why,why:"A bill you send is carried by a member of the legislature and still has to pass the committees and both chambers. Meeting the leaders first earns their regard before you ask. Speeches raise the issue but pass nothing.",dl:3,opts}},
- act(s,oid){const d=s.d;if(!EXD()||EXL()!==d.l)return false;
+ act(s,oid){const d=s.d;if(!EXD()||EXL()!==d.l)return false;if(oid==="ign")return"You left the agenda for now.";
   if(oid==="bill"){d.res="bill";return sxDraft(`Increase ${CATS[d.k]} spending by 5%`)}
   if(!sxSlot())return false;
   if(oid==="meet"){d.res="meet";for(const k of["h","s"])if(s.cast[k]){const m=who(s.cast[k].id);remember(m,"help",2,"you came to them before sending a bill",0)}return"You met the leaders before sending anything. They will remember that you asked."}
@@ -223,7 +223,7 @@ STY.pvs={gap:3,title:s=>{const b=pnBill(s.d.bid)||(G.done||[]).find(x=>x.id===s.
   opts.push({id:"sign",l:cur===1?"Sign it (your current decision)":"Sign it",rep:1});opts.push({id:"veto",l:cur===0?"Veto it (your current decision)":"Veto it",rep:1});
   if(sp)opts.push({id:"call",l:`Call ${sp.nm}, who carried it (1 slot)`});opts.push({id:"pub",l:"Explain your decision to the public (1 slot)"});opts.push({id:"ign",l:"Decide later this quarter"});
   return{t:`Decision: “${b.t}”`,body:s.why,why:"The decision is applied when the quarter ends and you can change it until then. A signature earns the sponsor’s goodwill and a veto is remembered by the members who voted for the bill. Calling the sponsor and explaining yourself publicly cost a day each.",dl:1,opts}},
- act(s,oid){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b)return false;
+ act(s,oid){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b)return false;if(oid==="ign")return"You will decide before the quarter ends.";
   if(oid==="sign"){xSet(b.id,1);return"You will sign it when the quarter ends."}
   if(oid==="veto"){xSet(b.id,0);return"You will veto it when the quarter ends."}
   if(!sxSlot())return false;
@@ -251,7 +251,7 @@ STY.pnf={gap:4,title:s=>{const a=agOf(s.d.l,s.d.ag);return`The Senate and your $
   if(ok.length)opts.push({id:"pick",l:`Nominate ${n.cands[ok[0]].nm}, whom the Senate would confirm`});
   opts.push({id:"first",l:`Nominate ${n.cands[0].nm} anyway`});opts.push({id:"pub",l:"Take the fight to the public (1 slot)"});opts.push({id:"ign",l:"Leave the department with an acting head"});
   return{t:`Nominee: ${AGT[d.l][d.ag]}`,body:s.why,why:"A call raises a senator’s regard for you, which counts in their vote (“Your standing with them”) but does not guarantee it. Naming someone the Senate would confirm ends the vacancy at once; naming a nominee who cannot be confirmed risks a defeat that costs a quarter and some standing. Going public pressures the majority and is remembered.",dl:2,opts}},
- act(s,oid){const d=s.d,n=(G.ex.nom||[]).find(x=>x.id===d.nid);if(!EXD()||EXL()!==d.l||!n||n.st!=="pick")return false;
+ act(s,oid){if(oid==="ign")return"An acting head runs the department for now.";const d=s.d,n=(G.ex.nom||[]).find(x=>x.id===d.nid);if(!EXD()||EXL()!==d.l||!n||n.st!=="pick")return false;
   if(oid==="pick"){projOf(n);const i=n.proj.findIndex(r=>r.ok);return i<0?false:(appoint(n.id,i)||`${n.cands[i].nm} was nominated.`)}
   if(oid==="first")return appoint(n.id,0)||`${n.cands[0].nm} was nominated.`;
   if(!sxSlot())return false;
@@ -332,7 +332,7 @@ STY.pns={gap:99,title:()=>"National Security Adviser",
  ask(s){if(!EXD()||EXL()!=="F"||(G.ex&&G.ex.nsa))return null;const C=s.d.c.map(who).filter(Boolean);
   return{t:"Who will advise you on security?",body:s.why,why:"There is no confirmation: the choice takes effect at once and shapes the advice you get in a crisis. A hawk will argue for force, a dove for restraint, and a pragmatist weighs each case. If you leave the post empty the White House staff will put someone forward when the first crisis comes.",dl:3,
    opts:C.map((p,i)=>({id:"n"+i,l:`Name ${p.nm}`,pick:{mid:p.id,role:pnJob(p).replace(/^./,c=>c.toUpperCase()),wantL:"Approach",want:pnAdv(p)}})).concat([{id:"ign",l:"Leave it for now"}])}},
- act(s,oid){const i=/^n(\d)$/.exec(oid);if(!i||!EXD()||(G.ex&&G.ex.nsa))return false;const p=who(s.d.c[+i[1]]);if(!p)return false;pnsSet(p,0);s.d.res=1;return`${p.nm} is your National Security Adviser. The appointment needs no vote of the Senate.`},
+ act(s,oid){if(oid==="ign")return"You left the post open for now.";const i=/^n(\d)$/.exec(oid);if(!i||!EXD()||(G.ex&&G.ex.nsa))return false;const p=who(s.d.c[+i[1]]);if(!p)return false;pnsSet(p,0);s.d.res=1;return`${p.nm} is your National Security Adviser. The appointment needs no vote of the Senate.`},
  auto:()=>"The post stayed empty for now."};
 SXC.pns=["#7a8fb5","people","The White House"];
 

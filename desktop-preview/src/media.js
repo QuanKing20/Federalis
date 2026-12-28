@@ -32,6 +32,7 @@
   const c105Beds={...beds,court:"Courts",exec:"Executive",energy:"Energy"};
   // Presentation-only classification of known generated templates; unmatched reports remain News.
   function c105Kind(x){
+    const k=pdKind(x);if(k)return k;
     const h=x.h||"",b=x.b||"";
     if(/^(?:New law in )|\benacts\b|\bbecomes law in\b/i.test(h)||/^(?:Gov\.|President) .+ (?:signs|signed) the .+\d+[–-]\d+/i.test(b))return "law";
     if(/\b(?:suit filed|court rules|court strikes|court upholds|injunction|justice .+ (?:dies|retires))\b/i.test(h))return "court";
@@ -41,22 +42,28 @@
     if(/\bbecomes governor\b/i.test(h))return "politics";
     return nkind(x);
   }
-  const c105Frame=(x,o)=>c105On()?framed(x,o,c105Kind(x)):framed(x,o);
+  const c105Frame=(x,o)=>framed(x,o);
   const c105Opinion=(o,x)=>c105On()?opinion(o,x,c105Kind(x)):opinion(o,x);
   const c105Rows=()=>{const seen=new Set();return G.news.filter(x=>{const k=c105Key(x);if(seen.has(k))return false;seen.add(k);return true}).map(x=>({...x,k:c105Kind(x)}))};
   const c105Norm=s=>String(s??"").toLocaleLowerCase("en-US");
   function c105FilterRows(rows){
     const q=c105Norm(c105Query).trim();
-    let r=rows.filter(x=>(!c105Category||x.k===c105Category)&&(!c105Date||x.q===c105Date)&&(!q||c105Norm(x.h+" "+x.b).includes(q)));
+    let r=rows.filter(x=>(!c105Category||x.k===c105Category)&&(!c105Date||x.q===c105Date)&&(!q||c105Norm(x.h+" "+x.b+" "+c105Frame(x,pub()).h).includes(q)));
     return c105Order==="old"?r.slice().reverse():r;
   }
   function c105Controls(items){
     const rows=c105Rows(), dates=[...new Set(rows.map(x=>x.q))], opts=(arr,current)=>arr.map(([v,t])=>'<option value="'+safe(v)+'"'+(v===current?' selected':'')+'>'+safe(t)+'</option>').join("");
-    return '<form class="c105-search" aria-label="Search press reports"><label>Search reports<input name="query" type="search" value="'+safe(c105Query)+'" placeholder="Headline or report" autocomplete="off"></label><label>Category<select name="category">'+opts([["","All categories"],...Object.entries(c105Beds).map(([k,v])=>[k,k==="law"?"Enacted legislation":k==="fail"?"Stalled legislation":v])],c105Category)+'</select></label><label>Quarter<select name="date">'+opts([["","All quarters"],...dates.map(v=>[v,v])],c105Date)+'</select></label><label>Order<select name="order">'+opts([["new","Newest first"],["old","Oldest first"]],c105Order)+'</select></label><button type="submit">Search archive</button><button type="button" data-c105-clear>Clear</button><p class="c105-count" role="status">'+items.length+(filter==="edition"?" in this edition":" matching "+(items.length===1?"report":"reports"))+' · '+rows.length+' distinct retained reports. Search covers original report text.</p></form>';
+    return '<form class="c105-search" aria-label="Search press reports"><label>Search reports<input name="query" type="search" value="'+safe(c105Query)+'" placeholder="Headline or report" autocomplete="off"></label><label>Category<select name="category">'+opts([["","All categories"],...Object.entries(c105Beds).map(([k,v])=>[k,k==="law"?"Enacted legislation":k==="fail"?"Stalled legislation":v])],c105Category)+'</select></label><label>Quarter<select name="date">'+opts([["","All quarters"],...dates.map(v=>[v,v])],c105Date)+'</select></label><label>Order<select name="order">'+opts([["new","Newest first"],["old","Oldest first"]],c105Order)+'</select></label><button type="submit">Search archive</button><button type="button" data-c105-clear>Clear</button><p class="c105-count" role="status">'+items.length+(items.length===1?" story ":" stories ")+(filter==="edition"?"in this edition":filter==="all"?(c105Query||c105Category||c105Date?"found":"in the archive"):"from this paper")+(filter==="all"?"":". The archive holds "+rows.length+(rows.length===1?" report":" reports")+" you can search")+'.</p></form>';
   }
+  // The same event in all three papers: what each one printed, or that it left the story out.
   function c105Compare(x){
     if(!x)return "";
-    return '<details class="c105-compare"><summary>Compare coverage of this report</summary><section><h3>Recorded report</h3><strong>'+safe(x.h)+'</strong><p>'+safe(x.b)+'</p></section><div class="c105-outlets">'+Object.entries(OUT).map(([k,o])=>{const f=c105Frame(x,k);return '<section><h3>'+safe(o.n)+'</h3><p class="c105-head">'+safe(f.h)+'</p>'+(f.d?'<p>'+safe(f.d.trim())+'</p>':'')+'<p class="c105-editorial">'+safe(c105Opinion(k,x).replace(/^On today’s lead: /,""))+'</p></section>'}).join("")+'</div><p class="mp-note">These are simulated editorial interpretations of the same recorded event, not separate reports or independent corroboration.</p></details>';
+    const ran=Object.keys(OUT).filter(k=>pdRan(x,k)).length;
+    return '<details class="c105-compare"><summary>How the three papers handled this ('+ran+' of 3 ran it)</summary><div class="c105-outlets">'+Object.entries(OUT).map(([k,o])=>{
+      if(!pdRan(x,k))return '<section class="c105-skipped"><h3>'+safe(o.n)+'</h3><p>Did not run this story.</p></section>';
+      const f=c105Frame(x,k);
+      return '<section><h3>'+safe(o.n)+'</h3><p class="c105-head">'+safe(f.h)+'</p><p>'+safe(f.b)+'</p><p class="c105-editorial"><b>Its editors:</b> '+safe(c105Opinion(k,x).replace(/^On today’s lead: /,""))+'</p></section>';
+    }).join("")+'</div><section class="c105-record"><h3>What happened, as recorded</h3><strong>'+safe(x.h)+'</strong><p>'+safe(x.b)+'</p></section></details>';
   }
   function c105Reset(){c105Query="";c105Category="";c105Date="";c105Order="new";c105Selected=null;}
   function c105Refresh(form,focus){
@@ -83,6 +90,7 @@
       const id=key(x);if(seen.has(id))return false;
       seen.add(id);
       if(filter==="all")return true;
+      if(!pdRan(x,pub()))return false;
       const text=x.h+" "+x.b;
       if(filter==="national")return federal.test(text);
       return text.toLowerCase().includes(loc)||text.split(/[^A-Za-z]+/).includes(G.home);
@@ -90,15 +98,20 @@
   }
   const filters=()=>`<nav class="mp-filter" aria-label="Story selection">${[["edition","Front page"],["home",sn(G.home)],["national","National"],["all","All stories"]].map(([k,t])=>ctrl("filter",k,safe(t),filter===k)).join("")}</nav>`;
   function byline(x){
-    return `<span class="mp-tag">${(c105On()?c105Beds:beds)[x.k]||"News"}</span> <time>${safe(x.q)}</time>`;
+    return `<span class="mp-tag">${(c105On()?c105Beds:beds)[x.k]||"News"}</span> <time>${safe(x.q)}</time>${pdRan(x,pub())?"":' <span class="pd-wire">Wire report</span>'}`;
   }
   function leadH(x){
     if(!x)return `<div class="mp-empty"><h3>${G.news.length?"No matching reports":"No news yet"}</h3><p>${G.news.length?"This selection has no matching reports in the current news archive.":"Advance the simulation to follow new developments."}</p>${G.news.length?ctrl("filter","all","Browse all stories →"):""}</div>`;
-    const line=c105Frame(x,pub()),person=actorOf(x);
-    const face=person&&pressPhoto(person)?`<figure>${portrait(person,208,"priority")}<figcaption>${safe(person.nm)} · ${safe(person.p)}</figcaption></figure>`:"";
+    const line=c105Frame(x,pub());
     return `<article class="mp-lead"><div class="mp-copy"><div class="mp-kicker">${byline(x)}</div>
       <h3 tabindex="-1" id="mp-headline">${safe(line.h)}</h3>
-      <p>${safe(x.b)}${c105On()?"":safe(line.d)}</p>${typeof pressWhyH==="function"?pressWhyH(x):""}${c105On()&&line.d?`<p class="c105-framing"><strong>Editorial framing:</strong> ${safe(line.d.trim())}</p>`:""}</div>${face}</article>`;
+      <div class="pd-body">${pdPicture(x,pub())}<p>${safe(line.b)}</p>${typeof pressWhyH==="function"?pressWhyH(x):""}</div></div></article>`;
+  }
+  // What the other two papers put on top this quarter; choosing one opens that paper.
+  function others(){
+    if(filter!=="edition")return "";
+    const L=Object.keys(OUT).filter(k=>k!==pub()).map(k=>[k,pressOf(k).lead]).filter(z=>z[1]);
+    return L.length?`<section class="pd-others"><h3>On the other front pages</h3>${L.map(([k,x])=>`<button type="button" data-k="mp-front-${k}" data-mp="outlet" data-value="${k}"><span class="mp-kicker">${safe(OUT[k].n)}</span><strong>${safe(c105Frame(x,k).h)}</strong></button>`).join("")}</section>`:"";
   }
   function comment(x){
     if(!x)return "";
@@ -107,8 +120,8 @@
   function list(items){
     const count=items.length;
     return `<section class="mp-index"><div class="mp-row"><h3>${mode==="A"?"In this edition":"News desk"}</h3><span>${count} ${count===1?"story":"stories"}</span></div>
-      ${filter==="home"||filter==="national"?'<p class="mp-note">Matched by mentions in the headline or report. Coverage can overlap.</p>':""}
-      ${items.slice(0,limit).map((x,i)=>ctrl("story",i,`${(()=>{const a=typeof cpNamed==="function"?cpNamed(c105Frame(x,pub()).h):null;return a?cpFace(a,34,"",a.nm):(c105On()?"":`<span class="mp-no">${String(i+1).padStart(2,"0")}</span>`)})()}<span><span class="mp-kicker">${byline(x)}</span><strong>${safe(c105Frame(x,pub()).h)}</strong></span>`,i===index)).join("")}
+      ${filter==="home"||filter==="national"?`<p class="mp-note">Stories this paper has run that mention ${filter==="home"?safe(sn(G.home)):"national affairs"}.</p>`:""}
+      ${items.slice(0,limit).map((x,i)=>ctrl("story",i,`<span class="pd-ico" aria-hidden="true">${ic(pdIcon(x,pub()),18)}</span><span><span class="mp-kicker">${byline(x)}</span><strong>${safe(c105Frame(x,pub()).h)}</strong></span>`,i===index)).join("")}
       ${count>limit?ctrl("more",0,"Show more ↓"):""}</section>`;
   }
   function wire(){
@@ -226,17 +239,18 @@
     const x=items[index],line=leadH(x);
     const scope=`<div class="mp-context mp-row">${filters()}<span>${mode==="B"?safe(OUT[pub()].n)+" · "+safe(OUT[pub()].s):safe(G.me.nm)+" · "+safe(G.home)}</span></div>`;
     const jump=ctrl("poll","open","Open Poll Watch →");
-    const search=c105On()?`<div class="mp-search-wrap">${c105Controls(items)}</div>`:"";
-    if(mode==="A")return scope+search+`<div class="mp-spread"><div>${line}${comment(x)}${c105On()?c105Compare(x):""}
+    // The archive search sits on top only when the archive is open; otherwise the front page comes first.
+    const all=filter==="all",search=c105On()?`<div class="mp-search-wrap${all?"":" pd-last"}">${c105Controls(items)}</div>`:"",first=all?search:"",last=all?"":search;
+    if(mode==="A")return scope+first+`<div class="mp-spread"><div>${line}${comment(x)}${c105On()?c105Compare(x):""}
       <section class="mp-brief"><div class="mp-row"><h3>Poll Watch</h3>${jump}</div>
       <p>${safe(G.me.nm)} · ${pwJob()?"Job approval "+fmt(appr()):"Name recognition "+fmt(pwTrue().nid)+" · No office held"}</p>
-      ${chart(d,pwJob()?"job":"nid",true)}</section></div>${list(items)}</div>${wire()}`;
+      ${chart(d,pwJob()?"job":"nid",true)}</section></div><div class="pd-col">${list(items)}${others()}</div></div>${last}${wire()}`;
     const enough=d.here.length>1;
-    return scope+search+`<div class="mp-studio"><div class="mp-desk">
+    return scope+first+`<div class="mp-studio"><div class="mp-desk">
       <div class="mp-ribbon"><span>${index===0&&filter==="edition"?"Top story":"Briefing"}</span><b>${safe(OUT[pub()].n)}</b></div>
       ${line}${comment(x)}${c105On()?c105Compare(x):""}</div><div class="mp-side">
       <div class="mp-row"><h3>Poll Watch</h3>${jump}</div>${ballot(d)}</div></div>
-      <div class="mp-below">${list(items)}<div>${chart(d,enough?"you":"nid",true)}${wire()}</div></div>`;
+      <div class="mp-below"><div class="pd-col">${list(items)}${others()}</div><div>${chart(d,enough?"you":"nid",true)}${wire()}</div></div>${last}`;
   }
   function page(){
     mode=Preview.press;if(mode==="original")return original();

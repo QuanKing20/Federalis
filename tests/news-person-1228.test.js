@@ -37,11 +37,12 @@ test("an old save that already has two people of the same name: the front page s
   const run = game(6); step(run, 6);
   const r = J(run, `(()=>{const [a,b]=G.leg.filter(m=>!m.P).slice(2,4),c=G.USH.find(m=>!m.P);b.nm=a.nm;c.nm=a.nm;G.news=G.news.map(({pid,...x})=>x); // as an older version saved it
     G.news.unshift({q:dt(),h:"Ethics probe targets "+a.nm+" ("+a.p+")",b:"Reports allege undisclosed donor ties."});const ids=[a.id,b.id,c.id],nm=a.nm,t=saveText();loadText(t);
-    const lead=pressOf("led").lead,old={isIt:lead.h.includes(nm),face:actorOf(lead)};const names=ids.map(i=>who(i).nm);let bad=[],fresh=0;
+    const lead=PDO.flatMap(o=>{const p=pressOf(o);return[p.lead,...p.rest]}).find(x=>x&&x.h.includes(nm)),old={isIt:!!lead,face:lead&&(pdFace(lead)||actorOf(lead))}; // papers choose their own leads now, so look in every edition
+    const names=ids.map(i=>who(i).nm);let bad=[],fresh=0;
     const x=who(ids[1]);news("Ethics probe targets "+x.nm+" ("+x.p+")","A second story.",undefined,x);const now=actorOf(G.news[0]).id===ids[1];
     for(let i=0;i<8;i++){G.mm=[];if(G.en)enClose();G.inbox=[];tick(1);for(const n of G.news){const f=actorOf(n);if(n.pid!=null)fresh++;else if(f&&String(n.h).includes(nm))bad.push(n.h)}
       const all=CHALL.flatMap(c=>members(c)).concat(Object.values(G.pool)).filter(m=>m.nm===nm);if(new Set(all.map(m=>m.id)).size>3)bad.push("a newcomer took the name")}
     return{old,names,nm,now,bad,fresh}})()`);
-  assert.equal(r.old.isIt, true, "the ambiguous story leads the page"); assert.equal(r.old.face, null, "nobody rather than the wrong person"); assert.deepEqual(r.names, [r.nm, r.nm, r.nm], "loading renames nobody");
+  assert.equal(r.old.isIt, true, "the ambiguous story is in one of the papers"); assert.equal(r.old.face, null, "nobody rather than the wrong person"); assert.deepEqual(r.names, [r.nm, r.nm, r.nm], "loading renames nobody");
   assert.equal(r.now, true, "a story written after loading has the right person"); assert.deepEqual(r.bad, []); assert.ok(r.fresh > 10);
 });
