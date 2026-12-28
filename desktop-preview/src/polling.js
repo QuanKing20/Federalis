@@ -39,6 +39,12 @@ function pwIncumbent(k,yr){let i=null;try{i=incOf(k||pwKey(),yr||pwYear(k||pwKey
 function pwRace(){const C=G.camp;if(C&&!C.dead&&C.k&&inRace(C)){const k=contestOffice(C),scope=pwScopeOf(k,C);return{k,C,opp:mainOpp(C),yr:C.yr,ph:C.ph,scope,rk:[k,C.yr,scope,C.ph].join("|")}}
  const k=pwKey(),yr=pwYear(k);return{k,C:null,opp:pwIncumbent(k,yr),yr,ph:"pre",scope:pwScopeOf(k),rk:[k,yr,pwScopeOf(k),"pre"].join("|")}}
 // the polls that belong to the race now being measured (records saved before this existed fall back to the office)
+// The published polls of this contest's general election, newest last, each as the player's two-party share. This is the one number every screen shows as "the poll":
+// Elections, the race view, the desk warning and election night's "last poll" all read it, so two screens can never print different polls for the same race.
+// Reads G.pw only (never records, never draws a random number). Null for the presidency, independents, primaries and before the first poll.
+function pwPubRows(C){if(!C||!C.k||C.k==="pres"||C.ind||G.me.aff==="I")return[];const k=contestOffice(C),rk=[k,C.yr,pwScopeOf(k,C),"gen"].join("|");
+ return(G.pw||[]).filter(x=>x.rk===rk&&x.you>0&&x.opp>0).map(x=>({q:x.q,n:x.n,moe:x.moe,you:x.you,opp:x.opp,und:x.und,two:100*x.you/(x.you+x.opp)}))}
+function pwPub(C){const r=pwPubRows(C);return r.length?{...r[r.length-1],age:G.n.q-r[r.length-1].q,rows:r}:null}
 const pwHere=(R)=>(G.pw||[]).filter(x=>x.rk?x.rk==R.rk:x.k==R.k);
 // Match the election result’s population-weighted popular-vote model, without revealing hidden election-day noise.
 function pwNationalShares(C){const st={};for(const id of Object.keys(G.S))if(id!=="DC")st[id]=shareOf(C,{st:id,dl:G.S[id].lean,poll:1});st.DC=shareOf(C,{st:"DC",dl:78,poll:1});return contestPopularShares(C,{st})}

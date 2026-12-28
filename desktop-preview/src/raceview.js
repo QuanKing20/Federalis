@@ -33,8 +33,9 @@ function rkData(){
  const pst=pr?primShares(C,C.hop[me.p],me.p):{},pwhy=pr&&inR&&!pe?whyPrimary(C,me.p):null;
  const known=C.rev>0||(HQ()&&HQ().pol);
  const primary=pr&&inR&&!pe;
- return{C,me,pr,inR,pe,pres,p,gp,s,sh,opp,riv,pst,pwhy,known,primary,ph:rkPhase(C),
-  lead:pres?(gp.ev>=gp.majority):C.ind?sh>=100*Math.max(...Object.entries(p.V).filter(([k])=>k!==(pe?"I":me.p)).map(([,v])=>v)):sh>=50,
+ const pub=pres||pr?null:pwPub(C);
+ return{C,me,pr,inR,pe,pres,p,gp,s,sh,opp,riv,pst,pwhy,known,primary,ph:rkPhase(C),pub,
+  lead:pub?pub.two>=50:pres?(gp.ev>=gp.majority):C.ind?sh>=100*Math.max(...Object.entries(p.V).filter(([k])=>k!==(pe?"I":me.p)).map(([,v])=>v)):sh>=50,
   tr:theme(),A:t=>adAmt(C,t,"nat")}}
 // Primary standing first; the general-election figure is a separate, labelled party projection.
 function rkStand(d){
@@ -43,7 +44,7 @@ function rkStand(d){
   out.prim={v,rank,n:rows.length,lead:rows[0],youLead:rows[0]===d.me,txt:rows.length<2?"No other candidate has filed in the "+PN(d.me.p)+" primary.":rows[0]===d.me?"You lead the field.":esc(rows[0].nm)+" leads with "+rkPct(d.pst[rows[0].id])+"."}}
  out.gen=d.pres
   ?{lab:d.C.ind?"General election · three-way model":"General election · your party’s projection",big:d.gp.ev+"",unit:" EV",sub:`${d.gp.tossups} EV in toss-up states · ${d.gp.majority} to win`,note:d.primary?"A projection for your party from state polling if it is nominated. It says nothing about whether you win the nomination.":d.C.ind?"A model estimate, not a published poll.":"A projection from state polling, not a count."}
-  :{lab:d.C.ind?"General election · three-way model":d.primary?"General election · if you win the nomination":"General election · polling estimate",big:rkPct(d.sh),unit:"",sub:d.C.ind?"Three-way model, not a published poll":`±${f1(d.p.moe)} points · two-party vote`,note:d.primary?"Polling against the likely opponent. It cannot be moved until the nomination is settled.":"Polls carry a margin of error and cannot see turnout or late deciders."};
+  :{lab:d.C.ind?"General election · three-way model":d.primary?"General election · if you win the nomination":d.pub?"General election · last published poll":"General election · polling estimate",big:d.pub?`${d.pub.you}–${d.pub.opp}%`:rkPct(d.sh),unit:"",sub:d.pub?`Published poll, ${qlab(d.pub.q)}: ${d.pub.und}% undecided · ±${f1(2*d.pub.moe)} on the lead. Campaign estimate today: ${rkPct(d.sh)}.`:d.C.ind?"Three-way model, not a published poll":`±${f1(d.p.moe)} points · two-party vote`,note:d.primary?"Polling against the likely opponent. It cannot be moved until the nomination is settled.":"Polls carry a margin of error and cannot see turnout or late deciders."};
  return out}
 function rkStandH(d,big){const s=rkStand(d),P=s.prim;
  return`<div class="rk-stand-pair${big?" big":""}">${P?`<div class="rk-stat prim"><small>Primary standing · ${esc(PN(d.me.p))} nomination</small><b class="rk-num">${rkPct(P.v)}</b><span class="rk-verdict">${rkOrd(P.rank)} of ${P.n} · ${P.youLead?"leading":"behind"}</span><small class="rk-fine">${P.txt}</small></div>`:""}
