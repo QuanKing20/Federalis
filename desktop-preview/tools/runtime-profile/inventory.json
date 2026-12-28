@@ -2060,6 +2060,8 @@
   "src/legview.js": "1eb2288a3f926b81e0ff6a53462bd18a7cb4c4d51d0aeb6b8f6c08658c30bd08",
   "src/lg-floor.css": "8aa3f7bb109e896096ac0418a01aff1133cbd749d1e6576ef797bd8fb9e53db3",
   "src/lg-paper.css": "0af3c0db7772dfdd462c935bfaeff774364256fd850f58dfa13ab16c7adfc7fa",
+  "src/living.css": "503e4ba4e80563583f14a8b8f3b03c9514f543af67fd46c25119b0f3dea6999e",
+  "src/living.js": "bf37646e7f745bce3ada782496dda20c684bd63ac8ae8e3caf3eb0ab197bd30f",
   "src/look.js": "c9a69d8178efd8efed3a63336f2fec78ee007588a7af90deb3e28b8978807927",
   "src/macro.js": "b567177e8818a62102759be259c2bd22744aaad5c05704f7175f232fbc0e67f9",
   "src/main.js": "355cb835ad92c074a614ed08872931127b2b0d1c23f21feb658e37d6a4fca903",
