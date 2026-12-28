@@ -12,7 +12,7 @@ assert.equal(g("elStatus(null,NEXTY()).detail"),"Seat next up in 2030");
 assert.equal(g("grPetitionH()"),"","Alabama charges a fee and takes no petition");
 assert.equal(g("saveText()"),before);assert.equal(g("R"),seed);
 // ND: a petition state with four-year House terms; a district outside the 2028 class.
-g=mk("ND");g("calSeatM=()=>({id:0,calClass:1})".replace("calSeatM=","incOf="));
+g=mk("ND");g("incOf=()=>({id:0,calClass:1})");
 const h=g("grPetitionH()");
 assert.match(h,/not on the ballot in 2028\. It is next up in 2030/);
 assert(!/Collection is closed|Filing closed/.test(h),"no closed wording for an off-cycle seat");
