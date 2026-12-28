@@ -288,8 +288,19 @@ function donorFactor(C,c,gen,poll){if(C.depth!==1)return 1;let sd=0;if(gen&&poll
 // One polling snapshot serves a whole spending round, with the sampling error of public polls: a later buyer cannot react to purchases made in the same round or see exact shares. `own` uses the player's own pollster.
 function adTargets(C,own){const rows=Object.keys(G.S).map(id=>{const x=pollOf(C,{st:id,dl:G.S[id].lean,...(own?{}:{pub:1})}),I=C.ind&&x.V?x.V.I||0:0,D=cl(x.sh/100,0,1)*(1-I);return[id,{D,R:1-I-D,I}]});
  return c=>{const k=C.ind===c?"I":c.p;return rows.map(([id,v])=>[id,Math.abs(v[k]-Math.max(...["D","R","I"].filter(z=>z!==k).map(z=>v[z])))]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])}}
+// Rivals run campaigns too. In a race the player is in, the nominee they face practices for the debate (twice when behind), and a rival who is losing ground to the player answers the player's strongest suit
+// with a quarter of their own time: volunteers against a better organization, a press tour against a better-known name, otherwise a contrast on the player's record. In a primary only the strongest rival answers, and only once the player leads.
+// The same sizes as the player's own moves; no random draw, so no other seed changes. The answer is logged, and the panel tells the player (campNews).
+function rivalAnswer(C,c,poll){const me=G.me;if(C.depth!==1||!C.player||!inRace(C)||c===me||c===C.ind)return;const s=cs(C,c),m=cs(C,me),gen=C.ph==="gen";let hot;
+ if(gen){if(C.ind===me||C.nom[me.p]!==me)return;const own=campaignOwnShare(C,c,poll),was=C.ro;if(!C.debated)s.prep=own<50?2:1;C.ro=+own.toFixed(2);hot=own<50||was!=null&&own<was-1}
+ else{const L=C.hop[me.p]||[];if(!L.includes(me)||L.length<2||!L.includes(c)||L.some(x=>!C.cs[x.id]))return;const sh=primShares(C,L,me.p),top=L.filter(x=>x!==me).sort((a,b)=>sh[b.id]-sh[a.id]||a.id-b.id)[0];hot=c===top&&sh[me.id]>sh[c.id]}
+ if(!hot)return;const nm=c.nm;let k,t;
+ if(m.gnd-s.gnd>10){k="gnd";s.gnd=cl(s.gnd+8,0,100);t=`${nm} answers your organization with a volunteer drive`}
+ else if(m.nid-s.nid>8){k="nid";s.nid=cl(s.nid+4,0,100);t=`${nm} answers your publicity with a press tour`}
+ else{const z=hit(C,c,me,.6);k="con";t=z.back?`${nm} attacks you, and it looks petty`:`${nm} attacks you on ${z.w[1]||"your record"}`}
+ C.ans={q:G.n.q,k,nm};C.log.unshift({q:G.n.q,t})}
 function aiAct(C,f){const targets=C.k=="pres"?adTargets(C):null,gen=C.ph=="gen",all=gen?[C.nom.D,C.nom.R,C.ind]:[...C.hop.D,...C.hop.R],poll=gen?shareOf(C,{poll:1}):null;
- for(const c of all){if(!c||c.P)continue;const s=cs(C,c),inc=C.seat===c;
+ for(const c of all){if(!c||c.P)continue;const s=cs(C,c),inc=C.seat===c;rivalAnswer(C,c,poll);
   if(gen&&poll){const own=campaignOwnShare(C,c,poll);s.st=aiStyle(own,s.cash,s.gnd,s.st,C.depth===1?persona(c):undefined)}
   s.cash+=Math.round((6+rnd()*8)*FS[contestOffice(C)]*(.6+c.amb*.6)*(inc?1.3:1)*(f>.2?1:.5)*donorFactor(C,c,gen,poll));
   // The purchase helpers debit actual NPC spending; reserving amt here would charge the campaign twice.

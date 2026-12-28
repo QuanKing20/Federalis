@@ -1,3 +1,9 @@
+## Dec 28 REAL CHOICES IN CAMPAIGNS (`claude/campaign-choices-next`)
+- The ranked advice list is now plans side by side (`campPlans`, career.js; cards in `campaignBriefH`, hq.js), each with what it gains, gives up and the facts of the race. New moves: training volunteer leaders (`trainLeaders`) and private meetings with party leaders (`courtLeader`).
+- Rivals answer (`rivalAnswer`, contest.js): the November opponent practices for the debate, and a rival losing ground runs a drive, a press tour or a contrast. A governor's national recognition starts at 53%, not 85% (`natKnown`).
+- Sources, sizes that are judgments, and the measured odds: docs/research/presidential-campaign-choices.md. Test: candidate-qa/advice-worth-following.cjs.
+- Known: a presidential primary has two rivals, fewer than most real ones, so nominations are easier than in life.
+
 ## Dec 28 READING EVERYTHING PEOPLE SAY (`claude/project-thread-53dljc`)
 
 - 2026-12-28: three 16-year careers read line by line, and the ten worst repeats and lapses of memory fixed (`src/voices.js`, about 500 new lines; list in docs/research/npc-character.md). `vxTurn` hands out lines and writes to the game, so it is only for things said while the player acts or a quarter passes; anything a screen draws uses `vxPick`. Add new lines to the tables there, never a second table with one line in it. Tests: `tests/voices.test.js`.
