@@ -30,9 +30,9 @@ function avail(k,nx){const c=pch(),o=G.off;
 // whatever their record. Nothing here depends on how much the candidate has achieved.
 const balKey=k=>k=="seat"?({SS:"ss",USH:"ush",USS:"uss"}[pch()]||"seat"):k;
 const petHave=key=>Math.round(key=="seat"?(G.me.gr&&G.me.gr.sig)||0:((G.me.pet||{})[key])||0);
-// Only the office the player holds now makes them an established candidate. A past filing or a former seat does not:
-// a defeated challenger must qualify again with fresh signatures or a fee in the new cycle.
-function balEst(key){const held={0:"seat",3:"ss",4:"ush",5:"uss",1:"gov",2:"pres"}[G.off];return held==key}
+// Established candidates: the office held now, an office previously filed for, or a former state legislator seeking the state House.
+// A newcomer or a first-time candidate for a higher office must qualify with their own petition or fee.
+function balEst(key){const held={0:"seat",3:"ss",4:"ush",5:"uss",1:"gov",2:"pres"}[G.off];return held==key||!!(G.me.fld&&G.me.fld[key])||(key=="seat"&&!G.me.cit)}
 function balRoute(k,reuse=true){const key=balKey(k),b=balOf(G.home,key),ind=G.me.aff=="I",est=balEst(key),have=petHave(key),R=o=>({b,key,first:!est,ind,est,have,fee:0,...o});
  if(key=="pres")return R({ok:true,route:"party"});
  // A filed campaign remains qualified when temporarily set aside in the same cycle.

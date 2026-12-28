@@ -2,6 +2,8 @@
 // Milestone 6: permanent political identities, real elections, campaign management and the career ladder.
 // People keep one id for life. A defeated or retired politician moves to G.pool (still resolvable by who()) and can come back.
 const SCL={seat:1,ss:1.5,ush:2.5,uss:4,gov:4,pres:15},KN={seat:"State legislative seat",ss:"State Senate",ush:"U.S. House",uss:"U.S. Senate",gov:"Governor",pres:"President"},TIER={seat:0,ss:1,ush:1,uss:2,gov:2,pres:3};
+// "seat" is the automatic re-election alias for whichever chamber the player holds. Use the actual office kind for pricing, reach, labels and the federal election environment.
+const RK=C=>C&&C.k=="seat"&&C.ch?({SH:"seat",SS:"ss",USH:"ush",USS:"uss"}[C.ch]||"seat"):C&&C.k;
 const pool=()=>G.pool||(G.pool={}),Y0=()=>2027+Math.floor(G.n.q/4),sgn=p=>p=="D"?1:-1,kn=k=>k=="seat"?"legislative seat":KN[k],PN=p=>p=="D"?"Democratic":p=="R"?"Republican":"Independent";
 // ---- identities
 function tierOf(m){const c=chOf(m);return m.now=="President"?3:m.now=="Governor"?2:c=="USS"?2:c=="SS"||c=="USH"?1:0}

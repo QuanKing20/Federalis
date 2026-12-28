@@ -27,14 +27,14 @@ test("withdrawing a bill ends its conversation before the next render", () => {
   })()`), null);
 });
 
-test("a climber can replace automatic re-election without changing the candidate's age", () => {
+test("a climber does not abandon a seat campaign for an unwinnable presidential primary and keeps the same age", () => {
   const b = new Bot({st:"OH",pt:"D",sd:108,start:"office",se:"comp"}, {label:"climb",controlled:false});
   b.g.run("ensureCamp()");
   assert.equal(b.state().camp, "seat");
   const age = b.state().age;
   for (let i=0;i<4;i++) {
     STRATEGIES.climber.quarter(b,i);
-    if (!i) assert.equal(b.state().camp, "pres");
+    if (!i) assert.equal(b.state().camp, "seat");
     b.tick();
   }
   assert.deepEqual(b.errors, []);

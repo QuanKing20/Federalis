@@ -22,14 +22,27 @@ const STRATEGIES = {
       const s = b.state(); if (s.off >= 0 && i % 2 === 0) { const [t, x] = BILLS[(i / 2 + b.cfg.sd) % BILLS.length | 0]; b.file(x, t); }
       if (s.cap > 0 && s.off >= 0) b.act("fund", "(()=>{try{fund()}catch(e){throw e}})()");
     } },
-  climber: { label: "Climber: legislator who runs for the highest office legally open every cycle", controlled: false, start: "office",
+  climber: { label: "Climber: legislator who runs for the highest office the game rates competitive or better, qualifying for the ballot and otherwise rebuilding at the State House", controlled: false, start: "office",
     quarter(b, i) {
       b.answerInbox(it => pickOpt(it, AFFIRM)); b.answerStories(storyPick(SXPRI));
       const s = b.state(); if (s.off >= 0 && i % 3 === 0) { const [t, x] = BILLS[(i + b.cfg.sd) % BILLS.length]; b.file(x, t); }
       if (s.cap > 0) b.act("fund", "(()=>{try{fund()}catch(e){throw e}})()");
       if (s.camp) b.call("campaign", `(()=>{for(const f of [()=>adBuy("rec",1),()=>fieldBuy(1),()=>outreach(),()=>prepDebate()])try{if(G.cap>=1)f()}catch(e){throw e}})()`);
-      // An automatic re-election campaign can be replaced while filing is open.
-      if ((!s.camp || s.camp === "seat") && i % 4 === 0) b.climb();
+      // An automatic re-election campaign can be replaced while filing is open. Seek the highest office the game itself
+      // rates competitive or better, and qualify for its ballot; if no higher rung is competitive, keep or recover the
+      // State House seat instead of losing an unwinnable primary.
+      if ((!s.camp || s.camp === "seat") && i % 4 === 0) {
+        let climbed = false;
+        for (const k of ["pres", "gov", "uss", "ush", "ss"]) {
+          const ok = b.call("cand", `(()=>{const nx=NEXTY();return avail(${JSON.stringify(k)},nx).ok&&!eligP(${JSON.stringify(k)})&&filingOpen()&&viab(${JSON.stringify(k)}).s>=.65})()`);
+          if (!ok) continue;
+          const pr = b.prepare(k) || {};
+          if (!pr.ready) continue;
+          const r = b.climb([k]);
+          if (r && r.ok) { climbed = true; break; }
+        }
+        if (!climbed && !s.camp) b.climb(["seat"]);
+      }
     } },
   networker: { label: "Networker: the climber who also works relationships — asks supportive colleagues (and one from the other party) to co-sponsor, joins a colleague's bill, finds a mentor, meets the mentor each quarter (BL-100)", controlled: false, start: "office",
     quarter(b, i) {

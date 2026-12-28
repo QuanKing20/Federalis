@@ -348,7 +348,7 @@ function fundAmt(k,r){
  // Count directly. Relations can change between actions within the same quarter.
  let ally=0;
  for(const ch of CHALL)for(const m of members(ch))if(!m.P&&m.rel>20)ally++;
- const gs2=GROUPS.reduce((a,g)=>a+Math.max(0,G.grp[g[0]].rel)/25,0);return Math.round((12+r*18+ally*1.2+gs2)*FS[k]*(G.off<0?.7:1)*(G.n.pp==G.me.p&&k=="pres"?1.1:1)*(1+instLead().pts*.025))}
+ const gs2=GROUPS.reduce((a,g)=>a+Math.max(0,G.grp[g[0]].rel)/25,0);return Math.round((12+r*18+ally*1.2+gs2)*FS[k]*(G.off<0&&G.me.cit&&!G.me.held?.7:1)*(G.n.pp==G.me.p&&k=="pres"?1.1:1)*(1+instLead().pts*.025))}
 // The Office desk's election forecast (pure: reads state, draws no random numbers, changes nothing). A sitting official is a candidate by default, so the question is whether the money will be there on election day.
 // Cost benchmark = the game's own "well funded" line (UNT x 8, in $k, see strengths()); rate = the average yield of one fundraising slot.
 function electionPrep(){

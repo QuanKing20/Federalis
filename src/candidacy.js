@@ -39,12 +39,12 @@ function balRoute(k){const key=balKey(k),b=balOf(G.home,key),ind=G.me.aff=="I",e
  return R({ok:true,route:b.sig?(ind?"staff":"party"):"none"})}
 // the moment of filing: the fee leaves the campaign account (and only that account); a petition costs nothing here
 function balFile(C){if(!C||C.fl||C.dead)return false;const r=balRoute(C.k);if(!r.ok)return false;C.fl=1;C.how=r.route;C.fee=0;C.pty=0;G.me.fld=G.me.fld||{};G.me.fld[r.key]=1;
- if(r.route=="fee"){const pay=Math.min(Math.max(0,G.cash),r.fee);G.cash=Math.max(0,G.cash-pay);C.fee=pay;C.pty=r.est&&!r.ind?Math.max(0,r.fee-pay):0;C.log&&C.log.unshift({q:G.n.q,t:C.pty>0?`you file for ${kn(C.k)}: ${balMon(pay)} filing fee paid from your campaign funds, ${balMon(C.pty)} covered by your party committee`:`you file for ${kn(C.k)} and pay the ${balMon(pay)} filing fee`})}
- else if(r.route=="petition"&&C.log)C.log.unshift({q:G.n.q,t:`you file for ${kn(C.k)} with ${r.have} valid petition signatures`});
- else if(C.log)C.log.unshift({q:G.n.q,t:`you file for ${kn(C.k)}`});
+ if(r.route=="fee"){const pay=Math.min(Math.max(0,G.cash),r.fee);G.cash=Math.max(0,G.cash-pay);C.fee=pay;C.pty=r.est&&!r.ind?Math.max(0,r.fee-pay):0;C.log&&C.log.unshift({q:G.n.q,t:C.pty>0?`you file for ${kn(RK(C))}: ${balMon(pay)} filing fee paid from your campaign funds, ${balMon(C.pty)} covered by your party committee`:`you file for ${kn(RK(C))} and pay the ${balMon(pay)} filing fee`})}
+ else if(r.route=="petition"&&C.log)C.log.unshift({q:G.n.q,t:`you file for ${kn(RK(C))} with ${r.have} valid petition signatures`});
+ else if(C.log)C.log.unshift({q:G.n.q,t:`you file for ${kn(RK(C))}`});
  return true}
 // an automatic campaign (an incumbent's default run for re-election) is filed when the filing period closes; if the candidate cannot qualify, the filing deadline is missed
-function balDeadline(C){if(balFile(C))return;C.dead=1;G.run="none";G.me.nr={yr:C.yr,q:G.n.q,missed:1};G.camp=null;staleInbox();post("camp",{key:"miss"+C.yr,sub:"info",t:"You missed the filing deadline",body:`You did not qualify for the ballot for ${kn(C.k)} before the filing period closed. ${balText(balKey(C.k))}. You can try again at the next election.`,why:"Ballot access is decided by the filing deadline, not by how well you were polling. Nothing is lost except the chance to run this time.",opts:[{id:"ok",l:"Noted"}]});news("Filing deadline passes",`${G.me.nm} did not file for ${kn(C.k)} in ${C.yr}.`)}
+function balDeadline(C){if(balFile(C))return;C.dead=1;G.run="none";G.me.nr={yr:C.yr,q:G.n.q,missed:1};G.camp=null;staleInbox();post("camp",{key:"miss"+C.yr,sub:"info",t:"You missed the filing deadline",body:`You did not qualify for the ballot for ${kn(RK(C))} before the filing period closed. ${balText(balKey(C.k))}. You can try again at the next election.`,why:"Ballot access is decided by the filing deadline, not by how well you were polling. Nothing is lost except the chance to run this time.",opts:[{id:"ok",l:"Noted"}]});news("Filing deadline passes",`${G.me.nm} did not file for ${kn(RK(C))} in ${C.yr}.`)}
 // signatures for a candidate petition: one slot of door-to-door and desk work; staff and name recognition make a slot go further
 function balDrive(k){const key=balKey(k||CD.sel||"seat"),b=balOf(G.home,key);if(!b.sig){msg="This office takes a filing fee, not signatures.";return render()}if(G.cap<1){msg="Your schedule is full this quarter.";return render()}
  G.cap--;const n=Math.round(30+(G.stf||0)*18+(G.me.nid||0)*.5);if(key=="seat"){G.me.gr=G.me.gr||{sig:0};G.me.gr.sig=(G.me.gr.sig||0)+n}else{G.me.pet=G.me.pet||{};G.me.pet[key]=(G.me.pet[key]||0)+n}
@@ -75,7 +75,7 @@ function distOf(k,nx){const h=G.S[G.home];
  if(k=="ss"||k=="ush"){const s=raceSeat(k,nx);return s?`A district near yours (${cdLean(s.dl)}), in ${sn(G.home)}`:"A district in "+sn(G.home)}
  if(k=="pres")return"The nation: 538 electoral votes";return`All of ${sn(G.home)} (${cdLean(h.lean)})`}
 function consequences(k){const nx=NEXTY(),o=[],c=pch(),C=G.camp,up=G.off>=0&&seatUp(G.off,nx),r=viab(k);
- if(C&&!C.dead&&C.k!=k&&k!="none"&&inRace(C))o.push(`Your campaign for ${kn(C.k)} is set aside.${filingOpen()?" You may return to it until the filing deadline.":" After the filing deadline you cannot return to it."}`);
+ if(C&&!C.dead&&C.k!=k&&k!="none"&&inRace(C))o.push(`Your campaign for ${kn(RK(C))} is set aside.${filingOpen()?" You may return to it until the filing deadline.":" After the filing deadline you cannot return to it."}`);
  if(c&&k!="seat"){
   const bills=G.bills.filter(b=>b.org==c&&needsSponsor(b));
   if(bills.length){
