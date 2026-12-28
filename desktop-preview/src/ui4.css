@@ -3499,3 +3499,4 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 /* Election night: the frame grows with the result inside it, and the page scrolls; it used to stop short in a low window */
 html body .night.nv-a .nva-desk.nva-desk{height:auto!important;max-height:none!important;flex:0 0 auto!important;margin-block:auto!important}
 html body .night.nv-a.nv-a{align-items:safe center!important;align-content:safe center!important}
+.mp .pd-nb{white-space:nowrap}

@@ -6,7 +6,7 @@ const J = (run, s) => JSON.parse(run(`JSON.stringify(${s})`));
 function game(sd, st, pt = "D", n = 0) {
   const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt, sd, nm: "Dana Whitfield", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[]`);
   // every quarter's reports, kept with the paper that ran them, because the game itself keeps only the newest
-  run(`globalThis.DAYS=[];globalThis.take=()=>{const q=G.news[0].q;DAYS.push({q,home:sn(G.home),n:pdNews().filter(x=>x.q===q).length,top:pdNews().some(x=>x.q===q&&pdFront(x)),papers:PDO.map(o=>pdDay(q)[o].map(x=>({k:pdKey(x),src:x.h+" "+x.b,big:pdBig(x),t:(pdRead(x).R||{t:""}).t,f:framed(x,o),ed:pdEditorial(o,x,nkind(x))})))})}`);
+  run(`globalThis.DAYS=[];globalThis.take=()=>{const q=G.news[0].q;DAYS.push({q,home:sn(G.home),n:pdNews().filter(x=>x.q===q).length,top:pdNews().some(x=>x.q===q&&pdFront(x)),papers:PDO.map(o=>pdDay(q)[o].map(x=>({k:pdKey(x),in:(x.grp||[x]).map(pdKey),src:x.h+" "+x.b+(x.f?" "+Object.values(x.f).join(" "):""),big:pdBig(x),t:(pdRead(x).R||{t:""}).t,f:framed(x,o),ed:pdEditorial(o,x,nkind(x))})))})}`);
   for (let i = 0; i < n; i++) run("G.mm=[];if(G.en)enClose();G.inbox=[];tick(1);take()");
   return run;
 }
@@ -23,7 +23,7 @@ test("three papers, three front pages: different leads unless the day has one st
 test("each paper leaves stories out, every report is carried somewhere, and all three run the biggest", () => {
   let runs = 0, shared = 0;
   for (const d of DAYS) {
-    const sets = d.papers.map(p => new Set(p.map(x => x.k))), all = new Set(sets.flatMap(s => [...s])); assert.equal(all.size, d.n, d.q + ": every report is in at least one paper");
+    const sets = d.papers.map(p => new Set(p.map(x => x.k))), all = new Set(sets.flatMap(s => [...s])), told = new Set(d.papers.flatMap(p => p.flatMap(x => x.in))); assert.equal(told.size, d.n, d.q + ": every report is in at least one paper");
     if (d.n >= 6) for (const s of sets) assert.ok(s.size < d.n, d.q + ": no paper runs everything");
     for (const p of d.papers) for (const x of p) if (x.big) for (const s of sets) assert.ok(s.has(x.k), d.q + ": " + x.src.slice(0, 60) + " is in all three");
     for (const k of all) { runs++; if (sets.every(s => s.has(k))) shared++; }
@@ -37,8 +37,8 @@ test("when papers do share a story they do not print the same headline, or for a
 });
 test("no paper prints a figure or a name the record does not hold", () => {
   const states = CAREERS.map(r => J(r, "Object.values(STN).join(' ')+' '+G.me.nm")).join(" "); let n = 0;
-  // two sums the papers do: $3091 million is $3.1 billion, and three quarters are nine months
-  const known = (d, src) => src.includes(d) || (src.match(/\$(\d{4,}) million/g) || []).some(m => (m.match(/\d+/)[0] / 1000).toFixed(1) === d) || (src.match(/(\d) quarters/g) || []).some(m => String(parseInt(m) * 3) === d);
+  // the sums the papers do: 53 and 47 seats are 100 and a majority of 6, 54.0% beats 46.0% by 8.0 points, $3091 million is $3.1 billion, and three quarters are nine months
+  const known = (d, src) => src.includes(d) || (src.match(/\$(\d{4,}) million/g) || []).some(m => (m.match(/\d+/)[0] / 1000).toFixed(1) === d) || (src.match(/D (\d+), R (\d+)/g) || []).some(m => { const [a, b] = m.match(/\d+/g); return [+a + +b, Math.abs(a - b)].map(String).includes(d); }) || (src.match(/[\d.]+(?=%)/g) || []).some((a, i, L) => L.some(b => (a - b).toFixed(1) === d)) || (src.match(/(\d) quarters/g) || []).some(m => String(parseInt(m) * 3) === d);
   for (const d of DAYS) for (const p of d.papers) for (const x of p) {
     n++; for (const t of [x.f.h, x.f.b, x.ed]) {
       for (const f of t.match(/\d[\d,.]*\d|\d/g) || []) assert.ok(known(f, x.src), `${f} in "${t}" is not in the record "${x.src}"`);
