@@ -1,13 +1,12 @@
 {
   "schema": 2,
   "kind": "republic-kaggle-collector",
-  "observedAt": "2026-12-27T23:59:21.154563+00:00",
+  "observedAt": "2026-12-28T00:25:04.772138+00:00",
   "source": "local",
   "jobs": {
     "office-art-v1": {
       "version": 1,
-      "status": "error",
-      "errorClass": "unclassified"
+      "status": "unavailable"
     }
   },
   "benchmarks": {
