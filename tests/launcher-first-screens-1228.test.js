@@ -203,6 +203,7 @@ test("launcher election night: live stage with both candidates and running share
     await p.click("text=Skip to results"); await p.waitForSelector(".nva-split-d", { timeout: 8000 });
     const fin = await p.evaluate(() => { const sh = [...document.querySelectorAll(".nva-split-d, .nva-split-r")].map(e => parseFloat(e.textContent)); const m = document.querySelector(".nva-margin b:last-of-type"); return { sh, m: m ? parseFloat(m.textContent) : null }; });
     assert.ok(fin.m !== null && fin.sh.length >= 2, JSON.stringify(fin));
+    for (let i = 0; i < 12; i++) { const st = await p.evaluate(() => { const s = document.querySelector(".nva-final-stamp"), c = s && s.closest(".nva-result, .nva-card, .night > *"); if (!s) return null; const a = s.getBoundingClientRect(), b = (s.closest("[class*=nva-]:not(.nva-result-head):not(.nva-final-stamp)") || document.body).getBoundingClientRect(); return { r: a.right, lim: document.querySelector(".night .nva-result, .night .nva-final, .nva-result-head").parentElement.getBoundingClientRect().right }; }); if (st) assert.ok(st.r <= st.lim + 1, "the FINAL stamp stays inside its card " + JSON.stringify(st)); await p.waitForTimeout(120); }
     const top = fin.sh.slice(0, 2); assert.ok(Math.abs(Math.abs(top[0] - top[1]) - fin.m) < 0.051, "margin " + fin.m + " vs shown shares " + top);
   });
 });
@@ -260,6 +261,50 @@ test("launcher dossier: wider drawer, large portrait, close button clear of the 
     const r = await p.evaluate(() => { const d = document.querySelector('.drawer[aria-label="Profile"]'), x = d.querySelector(".x").getBoundingClientRect(), h = d.querySelector(".profile-identity").getBoundingClientRect(), pt = d.querySelector(".profile-portrait img, .profile-portrait svg, .profile-portrait .pt").getBoundingClientRect(); return { w: d.getBoundingClientRect().width, xb: x.bottom, ht: h.top, pw: pt.width }; });
     assert.ok(r.w >= 580, JSON.stringify(r)); assert.ok(r.xb <= r.ht + 1, "close button above the header " + JSON.stringify(r)); assert.ok(r.pw >= 120, "portrait " + JSON.stringify(r));
     assert.equal(await p.evaluate(() => JSON.stringify(G)), j0, "opening the dossier changed the career");
+  });
+});
+test("launcher arrival: portrait and place first, two sentences, three first steps, platform still choosable, detail folded", async () => {
+  await withGame(1440, 900, async p => {
+    await p.evaluate(() => 0); await newCareer(p); await p.evaluate(() => { G.intro = 1; tab = "Office"; render(); }); await p.waitForTimeout(700);
+    const r = await p.evaluate(() => { const a = document.querySelector(".arrival"); if (!a) return null; return { steps: a.querySelectorAll(".ar-step").length, lede: a.querySelector(".ar-lede").textContent, face: a.querySelector(".ar-face").getBoundingClientRect().width, chips: a.querySelectorAll(".ar-plat button").length, more: a.querySelector(".fd-more").open, h: a.getBoundingClientRect().height, name: a.querySelector("h2").textContent, hasScene: !!a.querySelector(".ar-scene .scene, .ar-scene svg, .ar-scene img, .ar-scene *") }; });
+    assert.ok(r, "arrival card exists"); assert.equal(r.steps, 3); assert.ok(r.face >= 100, "portrait " + r.face); assert.ok(r.chips >= 5, "platform issues can still be chosen " + r.chips); assert.equal(r.more, false);
+    assert.ok((r.lede.match(/[.!?](\s|$)/g) || []).length <= 2, "two sentences: " + r.lede); assert.match(r.name, /Dana Whitfield/); assert.ok(r.h < 660, "compact " + r.h);
+    await p.getByRole("button", { name: "Open the Drafting desk" }).click(); assert.equal(await p.evaluate(() => tab), "Draft");
+  });
+});
+test("launcher dossier: who, where you stand, what they want (full sentence), allies as faces, what you can do, a place for how they deal with people", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const j0 = await p.evaluate(() => JSON.stringify(G));
+    await p.evaluate(() => { const m = members(pch()).find(x => !x.P); openPro(m.id); }); await p.waitForTimeout(900);
+    const r = await p.evaluate(() => { const d = document.querySelector('.drawer[aria-label="Profile"]'), q = s => d.querySelector(s); return { style: !!q('[data-slot="personality"]'), stand: !!q(".pro-meter"), want: q(".pro-want p") && q(".pro-want p").textContent, act: !!q(".pro-act"), more: !!q("details.pro-more"), nm: d.querySelector("h2").textContent, faces: d.querySelectorAll(".pro-face").length, votes: /Recent votes/i.test(d.textContent), mem: /What they remember about you/i.test(d.textContent) }; });
+    assert.ok(r.style && r.stand && r.act && r.more && r.votes && r.mem, JSON.stringify(r)); assert.ok(r.want.startsWith(r.nm.split(" ")[0] + " "), "full sentence: " + r.want);
+    if (r.faces) { await p.locator(".pro-face").first().click(); await p.waitForTimeout(500); assert.notEqual(await p.evaluate(() => document.querySelector('.drawer[aria-label="Profile"] h2').textContent), r.nm, "clicking an ally opens that person"); }
+    await p.evaluate(() => { PRO = null; render(); }); assert.equal(await p.evaluate(() => JSON.stringify(G)), j0, "opening dossiers changed the career");
+  });
+});
+// What is behind the buttons: every tab and fold reachable from the 15 screens, for each kind of office, must stay readable.
+const SQ = () => [...document.querySelectorAll("main.view p, main.view li, main.view h3, main.view h4, main.view td, main.view span, main.view div, main.view small")].filter(e => {
+  if (!e.offsetParent) return false; let own = ""; for (const n of e.childNodes) if (n.nodeType === 3) own += n.textContent; own = own.trim(); if (own.length < 24) return false;
+  const b = e.getBoundingClientRect(); if (b.width === 0 || b.height > 1100) return true; const cs = getComputedStyle(e), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35, lines = Math.max(1, Math.round(b.height / lh)); return b.width < 200 && own.length / lines < 9;
+}).map(e => { const b = e.getBoundingClientRect(); return e.tagName + "." + (e.className + "").slice(0, 30) + " w" + Math.round(b.width) + " h" + Math.round(b.height) + " “" + e.textContent.trim().slice(0, 28) + "”"; });
+const KINDS = [["seat", p => 0], ["governor", p => p.evaluate(() => { G.off = 1; })], ["president", p => p.evaluate(() => { G.off = 2; })], ["out of office", p => p.evaluate(() => { G.off = -1; })]];
+for (const [kind, setup] of KINDS) test("launcher behind the buttons: every tab and fold stays readable (" + kind + ")", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await setup(p); const bad = [];
+    for (const t of ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "State", "Laws", "Executive", "Courts", "Justice", "Nation", "Economy", "Energy", "News", "History"]) {
+      const ok = await p.evaluate(t => { if (!TABS.some(x => x[0] === t)) return false; tab = t; PRO = null; render(); return true; }, t); if (!ok) continue; await p.waitForTimeout(450);
+      await p.evaluate(() => document.querySelectorAll("main.view details").forEach(d => { d.open = true; })); await p.waitForTimeout(150);
+      for (const m of await p.evaluate(SQ)) bad.push(kind + "/" + t + ": " + m);
+      const n = await p.evaluate(() => document.querySelectorAll("main.view .tabs button, main.view [role=tab]").length);
+      for (let i = 0; i < Math.min(n, 8); i++) {
+        const clicked = await p.evaluate(i => { const b = [...document.querySelectorAll("main.view .tabs button, main.view [role=tab]")][i]; if (!b || b.disabled) return false; b.click(); return true; }, i); if (!clicked) continue; await p.waitForTimeout(350);
+        await p.evaluate(() => document.querySelectorAll("main.view details").forEach(d => { d.open = true; }));
+        for (const m of await p.evaluate(SQ)) bad.push(kind + "/" + t + "/tab" + i + ": " + m);
+      }
+      if (t === "Elections") { const opened = await p.evaluate(() => { if (typeof cdOpen !== "function") return false; cdOpen(); return true; }); if (opened) { await p.waitForTimeout(500); for (const m of await p.evaluate(SQ)) bad.push(kind + "/Elections/explore: " + m); } }
+    }
+    assert.deepEqual([...new Set(bad)], [], "squeezed or oversized text behind buttons");
   });
 });
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
