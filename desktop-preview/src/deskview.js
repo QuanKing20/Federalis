@@ -21,7 +21,8 @@ function dkSel(k){DKS=k;render()}
 // ---------- shared pieces ----------
 function dkIdentity(){
  const me=G.me,fed=G.off===2,party=me.aff==="I"?"Independent":me.p==="D"?"Democrat":"Republican";
- return`<header class="dk-id"><button class="lnk dk-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me,64,"priority")}</button><div class="dk-id-t"><small>${esc(officeRoom())} · ${esc(dt())}</small><h2>${esc(me.nm)} <span>${PB(me.p)} ${esc(party)}</span></h2><p>${esc(fed?"President of the United States":OFF())}${!fed?" · "+esc(sn(G.home)):""}. ${esc(officeSituation())}</p></div></header>`}
+ const art=typeof officeSceneH==="function"?officeSceneH(G.off,"",((G.home||"OH").charCodeAt(0)+G.off+3)):"";
+ return`<header class="dk-id dk-hero${art?" has-art":""}">${art}<button class="lnk dk-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me,170,"priority")}</button><div class="dk-id-t"><small>${esc(officeRoom())} · ${esc(dt())}</small><h2>${esc(me.nm)} <span>${PB(me.p)} ${esc(party)}</span></h2><p>${esc(fed?"President of the United States":OFF())}${!fed?" · "+esc(sn(G.home)):""}. ${esc(officeSituation())}</p></div>${typeof officeFigsH==="function"?officeFigsH():""}</header>`}
 function dkPips(){const m=slotMax();return`<span class="dk-pips" role="img" aria-label="${G.cap} of ${m} schedule slots left">${Array.from({length:m},(_,i)=>`<i class="${i<G.cap?"on":""}"></i>`).join("")}</span>`}
 function dkMeters(){
  const inc=OFFB[G.off]||0;

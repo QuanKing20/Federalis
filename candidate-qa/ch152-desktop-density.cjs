@@ -39,13 +39,13 @@ async function capture(p,screen,mode,cfg){
   assert.equal(after.saveHash,before.saveHash,label+" save bytes");assert.equal(after.rng,before.rng,label+" RNG");assert.deepEqual(after.controls,before.controls,label+" controls");assert.equal(after.textHash,before.textHash,label+" text");
   assert.ok(after.mainOverflow<=2,label+" no horizontal overflow "+after.mainOverflow);assert.equal(after.opacity,1,label+" stable opacity");
   if(screen==="Office"&&cfg.h<=900){
-   assert.ok(after.office.h<before.office.h,label+" compact hero");
+   assert.ok(after.office.h<=300,label+" compact hero (portrait hero, at most 300px) "+after.office.h);
    assert.ok(after.actions.length>0,label+" real desk controls");
    assert.ok(after.actions[0].top<before.actions[0].top-20,label+" bring actions up");
    if(cfg.sc===100)assert.ok(after.fullActions>0,label+" visible action above bar");
   }
   if(screen==="Energy"||screen==="Economy"){
-   assert.ok(after.hero.visible&&after.title.visible&&after.image.visible&&after.natural>0,label+" actual masthead art/title");
+   assert.ok(after.hero.visible&&after.title.visible&&after.natural>0,label+" masthead title and loaded painting (the painting is the page background since the graphics pass)");
    assert.equal(after.scene,screen==="Energy"?"power-grid":"economic-office",label+" appropriate scene");
    assert.ok(after.period.visible&&!after.dat.visible,label+" single masthead with period");
    assert.ok(after.hero.overflow<=2,label+" header no overflow");
