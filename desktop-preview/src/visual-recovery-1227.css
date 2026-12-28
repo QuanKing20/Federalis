@@ -1,0 +1,400 @@
+/* Visual recovery pass, 1227. Loaded last: scopes only the launcher preview layouts, keeps all existing markup and art. */
+:root{
+  --vr-gold:#e2c383;
+  --vr-gold-soft:#f1ddb4;
+  --vr-ink:#f4ead7;
+  --vr-body:#dbe5ee;
+  --vr-muted:#b9c7d3;
+  --vr-panel:#13212d;
+  --vr-line:rgba(136,160,181,.32);
+}
+
+/* ---------- 1. Shared preview-layout controls: one quiet toolbar instead of loose developer buttons ---------- */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .rkv > .rk-switch,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv > .dk-switch{
+  display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:3px;
+  align-self:stretch;width:100%;box-sizing:border-box;margin:0;padding:4px 6px 4px 12px;
+  border:1px solid #354754;border-radius:6px;
+  background:linear-gradient(90deg,#0b151e 0%,#101c27 55%,#0d1721 100%);
+  box-shadow:inset 0 1px 0 #ffffff0a;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .rkv > .rk-switch::before,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv > .dk-switch::before{
+  content:"Preview layout";margin-right:auto;padding-right:8px;
+  color:var(--vr-muted);font:700 11px/1.3 var(--sans,Segoe UI,Arial,sans-serif);letter-spacing:.11em;text-transform:uppercase;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .rkv > .rk-switch button,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv > .dk-switch button{
+  min-height:32px;padding:5px 13px;border:1px solid transparent!important;border-radius:4px!important;
+  background:transparent!important;color:#c3ced8!important;
+  font:600 calc(12px * var(--ts,1))/1.3 var(--sans,Segoe UI,Arial,sans-serif)!important;letter-spacing:.01em!important;
+  box-shadow:none!important;opacity:1!important;cursor:pointer;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .rkv > .rk-switch button:hover:not(:disabled),
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv > .dk-switch button:hover:not(:disabled){
+  background:#1d2c38!important;color:#fff5df!important;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .rkv > .rk-switch button.on,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .rkv > .rk-switch button[aria-pressed="true"],
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv > .dk-switch button.on,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv > .dk-switch button[aria-pressed="true"]{
+  background:linear-gradient(180deg,#e6ce99,#c9a96f)!important;border-color:#f0dbad!important;color:#191610!important;
+  font-weight:700!important;box-shadow:inset 0 1px 0 #ffffff52!important;
+  text-decoration:underline!important;text-underline-offset:4px;text-decoration-thickness:2px;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .rkv > .rk-switch button:focus-visible,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv > .dk-switch button:focus-visible{
+  outline:2px solid #ffe0a6!important;outline-offset:2px!important;
+}
+
+/* ---------- 2. Justice: restore the full painted masthead and fit the five-stage strip ---------- */
+@media (min-width:1000px){
+  html[data-ch59="on"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] .economic-report > .report-hero{
+    display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;
+    height:200px!important;min-height:200px!important;max-height:200px!important;
+    column-span:all!important;margin:0 0 12px!important;padding:20px 28px!important;gap:22px!important;
+    position:relative!important;overflow:hidden!important;border:1px solid #6d6148!important;border-radius:10px!important;
+    background:#0c141d!important;color:var(--vr-ink)!important;
+  }
+  html[data-ch59="on"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] .economic-report > .report-hero > img.scene-paint{
+    display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+    max-width:none!important;object-fit:cover!important;object-position:50% 78%!important;opacity:.96!important;
+    filter:saturate(.96) contrast(1.04) brightness(1.02)!important;z-index:0;
+  }
+  html[data-ch59="on"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] .economic-report > .report-hero::after{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(90deg,rgba(7,13,20,.95) 0%,rgba(8,15,23,.84) 42%,rgba(8,15,23,.28) 74%,rgba(8,15,23,.10) 100%),linear-gradient(0deg,rgba(7,13,20,.68) 0%,transparent 52%);
+  }
+  html[data-ch59="on"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] .economic-report > .report-hero > .report-hero-emblem{
+    display:grid!important;place-items:center!important;position:relative!important;z-index:2;
+    width:54px!important;height:54px!important;border-radius:50%!important;
+    border:1px solid #b39a67!important;background:rgba(9,16,24,.72)!important;color:var(--vr-gold)!important;
+  }
+  html[data-ch59="on"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] .report-hero-emblem svg{width:26px!important;height:26px!important}
+  html[data-ch59="on"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] .economic-report > .report-hero > .report-hero-heading{
+    display:block!important;position:relative!important;z-index:2;min-width:0!important;
+  }
+  html[data-ch59="on"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] .report-hero-heading small{
+    display:block!important;color:#e6c98f!important;letter-spacing:.12em;text-transform:uppercase;
+    font:700 calc(11px * var(--ts,1))/1.35 var(--sans,Segoe UI,Arial,sans-serif)!important;
+  }
+  html[data-ch59="on"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] .report-hero h2{
+    display:block!important;position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;
+    margin:4px 0 2px!important;font:600 clamp(34px,3.2vw,44px)/1.08 var(--serif,Georgia,"Times New Roman",serif)!important;
+    color:var(--vr-ink)!important;text-shadow:0 2px 10px #000b!important;letter-spacing:-.01em;
+  }
+  html[data-ch59="on"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] .report-hero-heading p{display:block!important;margin:0!important;color:var(--vr-body)!important;font:400 calc(14px * var(--ts,1))/1.45 var(--sans,Segoe UI,Arial,sans-serif)!important;text-shadow:0 1px 4px #000a}
+  html[data-ch59="on"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] .report-hero .report-issue{
+    display:flex!important;position:static!important;flex-direction:column;gap:2px;max-width:none;margin-top:8px;
+    border:0;border-left:1px solid #8f7955;padding:2px 0 2px 12px;background:none!important;
+  }
+  html[data-ch59="on"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] .report-issue small{display:block!important;color:#c9d6e0!important;font:700 calc(10px * var(--ts,1))/1.35 var(--sans,Segoe UI,Arial,sans-serif)!important;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+  html[data-ch59="on"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] .report-issue time{font:600 calc(17px * var(--ts,1))/1.2 var(--serif,Georgia,serif)!important;color:#f0e2c6!important;white-space:nowrap}
+  html[data-ch59="on"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] .report-issue span{display:none!important}
+  html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .economic-report > .ch59-dateline{display:none!important}
+}
+html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .economic-report > .cp-justice{column-span:all!important;margin:0 0 14px!important;background:rgba(13,22,32,.86)!important;border:1px solid var(--vr-line)!important;border-radius:8px;padding:16px 18px!important}
+html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .cp-justice h3{color:var(--vr-gold-soft)!important;font-size:12px!important;letter-spacing:.1em;margin:0 0 12px!important;opacity:1!important}
+html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .cpj-row{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important;margin:0!important;padding:0!important;width:100%!important;overflow:visible!important}
+html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .cpj-s{min-width:0!important;padding:12px 13px!important;border:1px solid #2d404f!important;border-top:3px solid #4f9a6a!important;border-radius:6px!important;background:rgba(9,17,26,.72)!important;gap:4px!important;overflow:hidden}
+html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .cpj-s.cpj-warn{border-top-color:#d9a441!important}
+html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .cpj-s.cpj-bad{border-top-color:#c25e4b!important}
+html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .cpj-s small{font-size:10.5px!important;letter-spacing:.07em;color:#b9c8d6!important;opacity:1!important;white-space:normal;overflow-wrap:anywhere}
+html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .cpj-s b{font-size:1.45rem!important;color:#fff7e8!important;white-space:normal;overflow-wrap:anywhere}
+html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .cpj-s span{font-size:12px!important;color:#d6e0e9!important;opacity:1!important;min-height:2.2em;line-height:1.35}
+html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .cpj-s em{font-size:11.5px!important;line-height:1.4;color:#cfdae4!important;opacity:1!important}
+html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .cpj-arr{display:none!important}
+html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .cpj-s .spark,html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .cpj-s svg{max-width:100%;height:auto}
+@media (max-width:1199px){
+  html[data-ch59="on"] body .shell main.view[data-screen="Justice"] .cpj-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+
+/* ---------- 4. Executive: standard 200px painted banner; the office strip becomes a slim ribbon ---------- */
+@media (min-width:1000px){
+  html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"]:has(.xg.cir-exec):not(:has(.xhero-face)) > header.scene[data-k="office"]{
+    position:relative!important;display:block!important;overflow:hidden!important;
+    height:200px!important;min-height:200px!important;max-height:200px!important;
+    margin:0 0 12px!important;padding:0!important;border:1px solid #6d6148!important;border-radius:10px!important;background:#0c141d!important;
+  }
+  html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"]:has(.xg.cir-exec):not(:has(.xhero-face)) > header.scene[data-k="office"] > img.scene-paint{
+    display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;
+    object-fit:cover!important;object-position:50% 48%!important;opacity:.95!important;z-index:0;
+    filter:saturate(.96) contrast(1.04) brightness(1.03)!important;
+  }
+  html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"]:has(.xg.cir-exec):not(:has(.xhero-face)) > header.scene[data-k="office"]::after{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(90deg,rgba(7,13,20,.95) 0%,rgba(8,15,23,.82) 44%,rgba(8,15,23,.26) 76%,rgba(8,15,23,.08) 100%),linear-gradient(0deg,rgba(7,13,20,.68) 0%,transparent 55%);
+  }
+  html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"]:has(.xg.cir-exec):not(:has(.xhero-face)) > header.scene[data-k="office"] > .cap{
+    position:absolute!important;inset:0!important;display:flex!important;align-items:flex-end!important;
+    height:auto!important;min-height:0!important;padding:24px 30px 26px!important;background:none!important;z-index:2;
+  }
+  html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"]:has(.xg.cir-exec):not(:has(.xhero-face)) > header.scene[data-k="office"] .scene-heading{
+    display:grid!important;gap:4px!important;max-width:64%;min-width:0;
+  }
+  html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"]:has(.xg.cir-exec):not(:has(.xhero-face)) > header.scene[data-k="office"] .scene-heading small{
+    margin:0!important;color:#e8c98b!important;font:700 calc(11px * var(--ts,1))/1.4 var(--sans,Segoe UI,Arial,sans-serif)!important;letter-spacing:.16em!important;text-transform:uppercase;
+  }
+  html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"]:has(.xg.cir-exec):not(:has(.xhero-face)) > header.scene[data-k="office"] .scene-heading h2{
+    margin:0!important;color:var(--vr-ink)!important;font:600 clamp(34px,3.2vw,44px)/1.06 var(--serif,Georgia,"Times New Roman",serif)!important;line-height:1.08!important;letter-spacing:-.01em;text-shadow:0 2px 10px #000b;
+  }
+  html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"]:has(.xg.cir-exec):not(:has(.xhero-face)) > header.scene[data-k="office"] .scene-heading p{
+    margin:0!important;color:var(--vr-body)!important;font:400 calc(14px * var(--ts,1))/1.45 var(--sans,Segoe UI,Arial,sans-serif)!important;line-height:1.45!important;text-shadow:0 1px 4px #000a;
+  }
+}
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec:not(:has(.xhero-face)) .xhero,
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec:not(:has(.xhero-face)) .xhero:has(>.scene-paint.is-ready){
+  min-height:0!important;height:auto!important;margin:0 0 12px!important;padding:11px 18px!important;
+  border:1px solid #4b5c69!important;border-radius:8px!important;overflow:hidden!important;
+  background:linear-gradient(95deg,#172733 0%,#101b24 100%)!important;
+}
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec:not(:has(.xhero-face)) .xhero > .scene-paint{display:none!important}
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec:not(:has(.xhero-face)) .xhero::after{display:none!important}
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec:not(:has(.xhero-face)) .xhero .ht{
+  position:static!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;text-shadow:none!important;
+}
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec:not(:has(.xhero-face)) .xhero .ht h2{
+  margin:2px 0 0!important;font:600 calc(23px * var(--ts,1))/1.15 var(--serif,Georgia,serif)!important;color:#f4ead7!important;letter-spacing:0!important;
+}
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec:not(:has(.xhero-face)) .xhero .ht small{
+  color:#e0c58e!important;font:700 calc(10.5px * var(--ts,1))/1.4 var(--sans,Segoe UI,Arial,sans-serif)!important;letter-spacing:.14em!important;
+}
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec:not(:has(.xhero-face)) .xhero .ht .m{
+  max-width:none!important;padding:5px 11px;border:1px solid #5d6b5c;border-radius:999px;background:rgba(8,14,20,.45);
+  color:#dee7ee!important;font:500 calc(12.5px * var(--ts,1))/1.4 var(--sans,Segoe UI,Arial,sans-serif)!important;
+}
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec .cp-exec{margin-bottom:12px!important}
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec .xg-switch{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:3px!important;width:100%;box-sizing:border-box;
+  margin:12px 0 12px!important;padding:4px 6px 4px 12px!important;border:1px solid #354754!important;border-radius:6px!important;
+  background:linear-gradient(90deg,#0b151e 0%,#101c27 55%,#0d1721 100%)!important;box-shadow:inset 0 1px 0 #ffffff0a;
+}
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec .xg-switch span{
+  margin-right:auto!important;color:var(--vr-muted)!important;
+  font:700 11px/1.3 var(--sans,Segoe UI,Arial,sans-serif)!important;letter-spacing:.11em!important;text-transform:uppercase;
+}
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec .xg-switch .s{
+  min-height:32px!important;padding:5px 13px!important;border:1px solid transparent!important;border-radius:4px!important;
+  background:transparent!important;color:#c3ced8!important;font:600 calc(12px * var(--ts,1))/1.3 var(--sans,Segoe UI,Arial,sans-serif)!important;box-shadow:none!important;
+}
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec .xg-switch .s:hover{
+  background:#1d2c38!important;color:#fff5df!important;
+}
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec .xg-switch .s.on{
+  background:linear-gradient(180deg,#e6ce99,#c9a96f)!important;border-color:#f0dbad!important;color:#191610!important;font-weight:700!important;
+  text-decoration:underline!important;text-underline-offset:4px;text-decoration-thickness:2px;
+}
+
+/* ---------- 5. Elections: campaign-hq painting behind the road-ahead mast ---------- */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"]:has(> .rkv) .cp.cp-road{
+  position:relative;overflow:hidden;border:1px solid #5d5b50!important;border-left:4px solid #b9904e!important;border-radius:10px!important;
+  padding:20px 24px!important;
+  background:linear-gradient(180deg,rgba(7,13,20,.24) 0px,rgba(7,13,20,.32) 88px,rgba(7,13,20,.88) 152px,rgba(7,13,20,.96) 100%),url(../assets/scenes/campaign-hq.webp) center 36%/cover no-repeat!important;
+  box-shadow:0 6px 20px rgba(0,0,0,.28);
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"]:has(> .rkv) .cp.cp-road .cp-road-h > div:first-child{
+  padding:14px 18px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(8,15,23,.78);backdrop-filter:blur(3px);box-shadow:0 5px 16px rgba(0,0,0,.35);
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"]:has(> .rkv) .cp.cp-road .cp-road-h h2{color:var(--vr-ink)!important;font:600 clamp(23px,2.15vw,31px)/1.16 var(--serif,Georgia,"Times New Roman",serif)!important;text-shadow:0 2px 10px #000b;max-width:74ch;text-wrap:balance}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"]:has(> .rkv) .cp.cp-road .cp-kick{color:#e8c98b!important;text-shadow:0 1px 4px #000a}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"]:has(> .rkv) .cp.cp-road .cp-map{filter:drop-shadow(0 5px 12px rgba(0,0,0,.55))}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"]:has(> .rkv) .cp.cp-road .cp-map svg{background:rgba(9,16,25,.86);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:4px}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"]:has(> .rkv) .cp.cp-road .cp-map figcaption{color:#d5e0ea!important;opacity:1!important}
+
+/* Campaign HQ / elections cards: readable disabled controls and clearer card edges */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .elw :is(.c,.el-card,.card){border-color:#3f5263!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .elw button:disabled{color:#c4ced8!important;border-color:#526172!important;background:rgba(21,32,44,.72)!important;opacity:.82!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .elw :is(button,summary):focus-visible{outline:2px solid #ffe0a6!important;outline-offset:2px}
+
+/* ---------- 6. Office: balance the desk file into two even columns ---------- */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .cp.cp-career.cp-career{
+  background:linear-gradient(160deg,rgba(17,31,44,.97) 0%,rgba(11,20,30,.98) 72%)!important;
+  border-color:rgba(132,157,179,.36)!important;
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .cp.cp-career .cp-tl li.cp-now{
+  gap:6px!important;
+}
+@media (min-width:1301px){
+  html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dk-file-g{display:block!important;columns:2!important;column-gap:22px!important}
+  html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dk-file-g > div{display:contents!important}
+  html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dk-file-g > div > *{break-inside:avoid!important;margin-block:0 14px!important}
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv button:focus-visible{outline:2px solid #ffe0a6!important;outline-offset:2px}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv .dk-q:hover{background:#1b2a37!important;border-color:#7b8796!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv .dk-q.on{border-color:#e2c383!important;box-shadow:inset 3px 0 0 #e2c383}
+
+/* ---------- 7. Press: make the archive search desk and compare box read on the cream print page ---------- */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .mp-search-wrap{
+  background:#efe6d2!important;border:1px solid #b6a57d!important;border-radius:6px!important;padding:14px 16px 12px!important;
+  box-shadow:inset 0 1px 0 #fffdf7,0 1px 2px rgba(60,45,20,.18)!important;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-search label{
+  color:#3a3325!important;font:700 calc(11px * var(--ts,1))/1.35 var(--sans,Segoe UI,Arial,sans-serif)!important;letter-spacing:.08em!important;text-transform:uppercase!important;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-search :is(input,select){
+  background:#fffdf8!important;color:#1b1812!important;border:1px solid #8d8064!important;
+  box-shadow:inset 0 1px 2px rgba(30,20,5,.12)!important;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-search input::placeholder{color:#6b6252!important;opacity:1!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-search button{
+  background:#f8f2e3!important;color:#2a2317!important;border:1px solid #8d8064!important;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-search button:hover{
+  background:#e7dcc4!important;color:#14110b!important;border-color:#6c5f46!important;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-search button[type="submit"]{
+  background:#1c1a14!important;border-color:#1c1a14!important;color:#f8f2e3!important;font-weight:700!important;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-search button[type="submit"]:hover{
+  background:#393225!important;border-color:#393225!important;color:#fff9ea!important;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-search :is(input,select,button):focus-visible{
+  outline:2px solid #7b4e0e!important;outline-offset:2px!important;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-search .c105-count{color:#463e2e!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-compare{
+  background:#f2ebdc!important;border:1px solid #b6a57d!important;border-radius:6px!important;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-compare > summary{color:#1c1a14!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-compare :is(h3,.c105-editorial){color:#4a4232!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-compare :is(strong,.c105-head){color:#14120c!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-compare .c105-outlets{border-top-color:#c6b790!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .c105-compare :is(section,div) {border-color:#c6b790}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .mp-index button[aria-pressed="true"]{
+  background:#e4d9bd!important;box-shadow:inset 3px 0 0 #8a5a12!important;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp.mp-A:has(>.mp-spread) .mp-index button[aria-pressed="true"] strong{color:#14120c!important}
+
+/* ---------- 8. Chamber: stronger glass so text always has a calm ground over the painting ---------- */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .lgx-panel,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .lgx-committee,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .ch70-low > section,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .lgx-routine{
+  background:linear-gradient(160deg,rgba(18,33,46,.95) 0%,rgba(12,22,32,.97) 72%)!important;
+  border-color:rgba(132,157,179,.36)!important;
+  backdrop-filter:blur(2px);
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .cir-mast .cir-mast-row p{
+  color:#fff5e0!important;text-shadow:0 1px 4px #000b;
+  background:rgba(9,15,23,.66);border:1px solid rgba(255,255,255,.13);border-radius:4px;padding:3px 9px;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .cir-mast .cir-kicker{
+  display:inline-block;color:#f8e7bb!important;background:rgba(9,15,23,.68);border:1px solid rgba(255,255,255,.13);border-radius:3px;padding:2px 7px;line-height:1.4;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Laws"] > header.scene .scene-heading{padding-top:5px!important}
+html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"] .xg.cir-exec .cp-exec .cp-ag-t b{line-height:1.36!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .lgx-panel-head h2,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .lgx-panel h2{color:#f6e8cb!important;text-shadow:0 1px 3px #0008}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .lgx-sub,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .lgx-comp-leg{color:#d5e1ec!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .lgx-member-list{
+  background:rgba(9,17,26,.86)!important;border:1px solid rgba(132,157,179,.34)!important;border-radius:6px;padding:7px 10px;color:#dbe6ef!important;margin-top:6px;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .lgx-member-list summary{color:#f4e0b7!important;font-weight:700}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .lgx-member-list :is(button,a){color:#e2edf5!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .lgx-btn:focus-visible,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx :is(button,summary,a):focus-visible{outline:2px solid #ffe0a6!important;outline-offset:2px}
+
+/* ---------- 9. Draft: the action row is dark, so its label must not inherit paper ink ---------- */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc .draft-actions{color:#f2e8d5!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc .draft-actions :is(label,strong,span){color:#f2e8d5!important}
+
+/* ---------- 9b. Draft paper form: darker field labels so small caps clear AA on cream ---------- */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc label.dfl{color:#463716!important}
+
+/* ---------- 10. History: unmistakable selected and disabled filter chips ---------- */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .history-report > section.cp-record{padding-bottom:6px!important;margin-bottom:2px!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .history-report > .subnav{margin:6px 0 6px!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .ch70-chips .ch70-chip{
+  background:rgba(10,19,28,.64)!important;border:1px solid #64727f!important;color:#e9f0f6!important;border-radius:999px!important;
+  padding:5px 12px!important;font-weight:600!important;opacity:1!important;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .ch70-chips .ch70-chip:hover:not(:disabled){
+  background:rgba(226,195,131,.16)!important;border-color:#e2c383!important;color:#fff5df!important;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .ch70-chips .ch70-chip.on,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .ch70-chips .ch70-chip[aria-pressed="true"]{
+  background:linear-gradient(180deg,#f0dba9,#d7ba80)!important;border-color:#f4e2b8!important;color:#1a1710!important;font-weight:700!important;
+  box-shadow:inset 0 1px 0 #ffffff70!important;
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .ch70-chips .ch70-chip:disabled{opacity:.52!important;color:#b8c4cf!important;border-style:dashed!important;cursor:not-allowed}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .ch70-chips .ch70-chip:focus-visible{outline:2px solid #ffe0a6!important;outline-offset:2px}
+
+/* ---------- 10b. Stories: status counts get a dark pill over the painting page ---------- */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-bar .ch67-counts{
+  background:rgba(8,15,23,.88)!important;border:1px solid rgba(132,157,179,.34)!important;border-radius:999px!important;
+  padding:5px 14px!important;gap:14px!important;color:#dbe5ee!important;box-shadow:0 3px 12px rgba(0,0,0,.42);
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-bar .ch67-counts span{color:#e3ecf3!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-bar .ch67-counts b{color:#ffe4a8!important}
+
+/* ---------- 10c. Legislature: bill rows with two actions keep both buttons clickable ---------- */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx.cir-refined .lgx-biz-row{
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:"main main" "stage proj" "btn btn2"!important;
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx.cir-refined .lgx-biz-row > .lgx-btn:nth-of-type(1){grid-area:btn!important;justify-self:start!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx.cir-refined .lgx-biz-row > .lgx-btn:nth-of-type(2){grid-area:btn2!important;justify-self:end!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .lgx-caucus > .lgx-caucus-list{content-visibility:visible!important}
+
+/* ---------- 10d. Courts: readable rules disclosure over the painting ---------- */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] details.court-route > summary.ch79-readable{
+  background:rgba(8,15,23,.9)!important;color:#f6e7c4!important;
+  border:1px solid rgba(132,157,179,.42)!important;border-radius:6px;
+}
+
+/* ---------- 10e. Executive: the governor hero keeps its full title line ---------- */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"][data-screen][data-screen]:has(.xhero-face) > header.scene{min-height:40px!important}
+
+/* ---------- 10f. People and Elections: value labels stay values, not headings ---------- */
+html[data-ch80] .r80-rel > span > .r80-trust{font-weight:600!important;color:#b6c1ca!important}
+html[data-ch80] .r80-rel[data-trust="rival"] > span > .r80-trust{color:#f0a090!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .rk-fieldp .rk-tbl .r > .rk-pct{font-weight:700}
+
+/* ---------- 10g. Selected controls also carry a non-colour cue (underline) ---------- */
+html[data-ch80] .r80-seg button[aria-pressed="true"],
+html[data-ch80] .r80-ws .r80-seg button[aria-pressed="true"]{text-decoration:underline!important;text-underline-offset:3px;text-decoration-thickness:2px}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Laws"] .ch67-chips .ch67-fc[aria-pressed="true"]{text-decoration:underline!important;text-underline-offset:3px;text-decoration-thickness:2px}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="News"] .mp :is(.mp-nav,.mp-context) [aria-pressed="true"]{text-decoration:underline!important;text-underline-offset:3px;text-decoration-thickness:2px}
+
+/* ---------- 11. Responsive guards for the narrower desktop widths ---------- */
+@media (max-width:1399px){
+  html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .rkv > .rk-switch,
+  html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv > .dk-switch{flex-wrap:wrap!important;row-gap:3px!important}
+  html[data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] .rkv > .rk-switch::before,
+  html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dkv > .dk-switch::before{flex:1 0 auto}
+}
+@media (max-width:1199px){
+  html[data-graphics-sprint="1"] body[data-pp] .shell main.view[data-screen="Executive"]:has(.xg.cir-exec):not(:has(.xhero-face)) > header.scene[data-k="office"] .scene-heading h2{font-size:30px!important}
+}
+/* ---------- 12. Phase 2: 125% scaling, contrast and summary target sizes ---------- */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Legislature"] .lgx .lgx-panel > :not(summary){content-visibility:visible!important;contain-intrinsic-size:auto!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .cp-bench-faces .cp-bf > small{color:#f4f8fc!important;background:rgba(8,15,23,.84)!important;padding:1px 9px!important;border-radius:4px!important;text-shadow:none!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .dk-more > summary,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-rec > summary,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-lane > summary,
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .court-rules > summary{min-height:24px!important;padding-top:2px!important;padding-bottom:2px!important;box-sizing:border-box!important}
+@media (max-width:1399px){
+  html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="News"][data-screen][data-screen][data-screen] > header.scene .scene-heading{background:rgba(8,14,21,.86)!important;padding:3px 12px!important;border-radius:5px!important}
+  html[data-graphics-sprint="1"] body .shell main.view[data-screen="Executive"] .cp-exec .cp-ag-t b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-graphics-sprint="1"] body .shell main.view button,
+  html[data-graphics-sprint="1"] body .shell main.view a{transition:none!important}
+}
+
+/* Reserve title space and let the relationship summary span the full roster. */
+@media (max-width:1450px), (max-height:800px) {
+ html body .shell main#main-content.view[data-screen="People"] > header.scene:has(.people-strip .ps b) {
+  grid-template-columns:minmax(190px,1fr) minmax(0,3fr)!important;gap:8px 12px!important
+ }
+ html body .shell main#main-content.view[data-screen="People"] > header.scene .people-strip:has(.ps b) {
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;grid-area:1/2!important;width:100%!important;box-sizing:border-box!important;padding:8px!important
+ }
+ html body .shell main#main-content.view[data-screen="People"] > header.scene .people-strip .ps:has(b){width:100%!important;min-width:0!important;max-width:none!important}
+ html body .shell main#main-content.view[data-screen="People"] > header.scene .people-strip .ps:has(b) img.pf {width:58px!important;height:58px!important;margin-inline:auto}
+ html body .shell main#main-content.view[data-screen="People"] > header.scene:has(.people-strip .ps b) .people-summary {grid-column:1/-1!important;grid-row:2!important;width:100%!important;box-sizing:border-box}
+ html body .shell main#main-content.view[data-screen="People"] > header.scene:has(.people-strip .ps b) .scene-heading h2 {font-size:2.5rem!important;word-break:normal!important;overflow-wrap:normal!important}
+ html body .shell main#main-content.view[data-screen="People"] > header.scene:has(.people-strip .ps b) > .people-head-sum {grid-column:1/-1!important;max-width:none!important;min-width:0!important;width:100%!important}
+ html body .shell main#main-content.view[data-screen="People"] > header.scene .people-head-sum .relationship-labels {display:flex!important;flex-wrap:wrap!important;gap:6px 20px!important}
+}

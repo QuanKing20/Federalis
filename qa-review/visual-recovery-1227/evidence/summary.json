@@ -1,0 +1,95 @@
+{
+  "beforeBase": "origin/claude/desktop-allscreens-1227 at aedb3de0 (clean preview base, recovery layer absent)",
+  "afterBase": "merged branch head after Phase 2 fixes: starts from 235aa4e2 (resolved launch.cjs conflict, includes a8adbf89) and merges upstream 905dea77 People short-desktop fix and dbc79701 CI setup",
+  "after": {
+    "total": 557,
+    "blocker": 0,
+    "high": 376,
+    "medium": 90,
+    "low": 91,
+    "realHigh": 0,
+    "realMedium": 0,
+    "contrastText": 0,
+    "stateIndistinct": 0,
+    "stateColourOnly": 0
+  },
+  "before": {
+    "total": 805,
+    "blocker": 17,
+    "high": 419,
+    "medium": 126,
+    "low": 243,
+    "realHigh": 43,
+    "realMedium": 36,
+    "contrastText": 52,
+    "stateIndistinct": 10,
+    "stateColourOnly": 30
+  },
+  "beforeChecks": {
+    "target.small": 32,
+    "clip.text": 474,
+    "contrast.comfort": 166,
+    "contrast.text": 52,
+    "heading.duplicate": 4,
+    "state.colour-only": 30,
+    "section.empty": 5,
+    "occlusion.hit-test": 32,
+    "state.indistinct": 10
+  },
+  "afterChecks": {
+    "target.small": 9,
+    "clip.text": 466,
+    "contrast.comfort": 71,
+    "occlusion.hit-test": 11
+  },
+  "scale125": {
+    "beforePhase2": {
+      "total": 461,
+      "blocker": 0,
+      "high": 302,
+      "medium": 78,
+      "low": 81,
+      "realHigh": 2,
+      "realMedium": 2,
+      "contrastText": 2,
+      "sectionEmpty": 2,
+      "clipTruncated": 2
+    },
+    "after": {
+      "total": 440,
+      "blocker": 0,
+      "high": 301,
+      "medium": 75,
+      "low": 64,
+      "realHigh": 0,
+      "realMedium": 0,
+      "contrastText": 0,
+      "sectionEmpty": 0,
+      "clipTruncated": 0
+    },
+    "afterChecks": {
+      "clip.text": 376,
+      "contrast.comfort": 50,
+      "occlusion.hit-test": 6,
+      "target.small": 6,
+      "occlusion.edge-strip": 2
+    }
+  },
+  "states": {
+    "states": 38,
+    "total": 156,
+    "blocker": 0,
+    "high": 100,
+    "medium": 20,
+    "low": 36,
+    "realHigh": 0,
+    "realMedium": 0,
+    "keyboardFocusFailures": 0,
+    "hoverFeedback": true
+  },
+  "tests": {
+    "files": 7,
+    "passed": 33,
+    "failed": 0
+  }
+}

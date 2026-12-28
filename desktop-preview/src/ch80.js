@@ -44,7 +44,7 @@
     if (!n && !m.rv) return `<span class="r80-rel r80-norec" data-trust="none"><i class="r80-track" aria-hidden="true"></i><span>No dealings yet</span></span>`;
     const lab = m.rv ? "Rival" : tr === "friendly" ? "Friendly" : tr === "wary" ? "Wary" : "Neutral";
     const fill = r >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
-    return `<span class="r80-rel" data-trust="${m.rv ? "rival" : tr}"><i class="r80-track" aria-hidden="true"><b style="${fill}"></b></i><span><b>${lab}</b> ${r > 0 ? "+" : ""}${r}<small> · ${n} on record</small></span></span>`;
+    return `<span class="r80-rel" data-trust="${m.rv ? "rival" : tr}"><i class="r80-track" aria-hidden="true"><b style="${fill}"></b></i><span><span class="r80-trust">${lab}</span> ${r > 0 ? "+" : ""}${r}<small> · ${n} on record</small></span></span>`;
   }
   function results() {
     const r = peopleResults(), ch = r.ch, q = String(PQ || "").trim().toLowerCase();

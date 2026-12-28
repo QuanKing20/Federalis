@@ -32,6 +32,14 @@ jobs:
           node tools/ci/shard.js plan --of=4 | sed -n 1,8p
           mapfile -t FILES < <(node tools/ci/shard.js files --shard=${{ matrix.shard }} --of=4)
           echo "shard ${{ matrix.shard }}/4 runs ${#FILES[@]} files"
+          # The Chamber meeting test imports Playwright at module load.
+          # Keep dependencies outside the tree used for source integrity checks.
+          if printf '%s\n' "${FILES[@]}" | grep -Fxq 'tests/meeting-narrow-1228.test.js'; then
+            pw_dir="$RUNNER_TEMP/meeting-browser"
+            npm install --prefix "$pw_dir" --no-save --no-audit --no-fund playwright@1.66.1
+            "$pw_dir/node_modules/.bin/playwright" install chromium
+            export NODE_PATH="$pw_dir/node_modules${NODE_PATH:+:$NODE_PATH}"
+          fi
           gate=0
           if printf '%s\n' "${FILES[@]}" | grep -qE '^tests/chamber-(ch71-combined|ch73)\.test\.js$'; then
             gate=1
