@@ -8,7 +8,7 @@ nodeTest("History: the career timeline comes first, then the record strip with l
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
-    await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href); await p.waitForTimeout(600);
+    await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href + "?plain=1"); await p.waitForTimeout(600);
     await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 8; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "History"; render(); });
     await p.waitForTimeout(500);
     const r = await p.evaluate(() => { const t = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top : null; }; const v = document.querySelector(".history-report .vrtile-v"); return { rec: t(".history-report>.c .vrtiles"), chart: t(".history-report>.cp-record"), hero: t(".history-report>header"), size: v ? parseFloat(getComputedStyle(v).fontSize) : 0, n: document.querySelectorAll(".history-report .vrtile-v").length }; });

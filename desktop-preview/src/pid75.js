@@ -15,7 +15,9 @@
 //  6. Synthetic people (name only) get a negative id (`pid75Syn`) that can never equal a real id and are never given a painted face.
 const P75={v:1,err:null,fails:0,last:null};
 const p75Q=()=>{try{return typeof location!=="undefined"&&location&&location.search?new URLSearchParams(location.search).get("pid75"):null}catch(e){return null}};
-const p75On=()=>{const q=p75Q();return(q==="1"||q==="full"||(typeof ST!="undefined"&&ST&&ST.p75===1))&&typeof pfOn=="function"&&pfOn()};
+// A career begun in index.html before 2026-12-28, when a double-clicked page had no settings, was dealt its faces the original way. It is marked G.pf0=1 when it is opened and keeps them for good.
+const p75Own=()=>{try{return typeof G!="undefined"&&!!G&&G.pf0===1}catch(e){return false}};
+const p75On=()=>{if(p75Own())return false;const q=p75Q();return(q==="1"||q==="full"||(typeof ST!="undefined"&&ST&&ST.p75===1))&&typeof pfOn=="function"&&pfOn()};
 const p75Full=()=>p75Q()==="full";
 const p75Valid=v=>!!v&&v!=="-"&&pfIdx().has(v);
 const _pfPick=pfPick,_portraitSvg=portraitSvg;
@@ -186,7 +188,8 @@ function p102Prioritize(pend,R,field){
 function p75Safe(w){try{p102Ensure();pid75Sync(w);P75.err=null}catch(e){P75.err=String(e&&e.message||e);P75.fails=(P75.fails||0)+1;P75.last=w}}
 newGame=function(){const r=_newGame.apply(this,arguments);if(p75On()&&typeof location!=="undefined"&&new URLSearchParams(location.search).get("ch102")==="1")G.cat102=1;p75Safe("new");return r};
 tick=function(){const r=_tick.apply(this,arguments);p75Safe("quarter");return r};
-loadText=function(){const r=_loadText.apply(this,arguments);if(r){p75Safe("load");p102Upgrade()}return r};
+// On a page opened as a file, a stored career without the newer record of faces (G.pf75) can only have begun there without settings.
+loadText=function(){const r=_loadText.apply(this,arguments);if(r){if(!G.pf75&&!G.pf0&&p75On()&&typeof location!=="undefined"&&location.protocol==="file:"){G.pf0=1;pfPick.memo.clear()}p75Safe("load");p102Upgrade()}return r};
 // After approved art is added to assets/portraits/index.js: grow PFL, then call this once. Existing identities are untouched; gaps fill in roster order.
 // Validated, de-duplicated import. Rejects (with a reason, never silently) malformed entries, ids already in the library and repeats inside the batch; the first valid occurrence wins.
 const P75ENT=e=>{if(!e||typeof e!="object"||Array.isArray(e))return"not an object";if(typeof e.i!="string"||!/^[A-Za-z][A-Za-z0-9_-]{1,31}$/.test(e.i))return"bad id";

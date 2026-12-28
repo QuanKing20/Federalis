@@ -3,7 +3,7 @@ const nodeTest = require("node:test"), assert = require("node:assert/strict"), p
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
 nodeTest("launcher: a picked desk item and the story it opens are both brought into view", { skip: chromium ? false : "playwright is not installed", timeout: 120000 }, async () => {
-  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47866, desktop: true }); await game.listen();
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30866, desktop: true }); await game.listen();
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
@@ -16,7 +16,11 @@ nodeTest("launcher: a picked desk item and the story it opens are both brought i
     assert.ok(n < 24, "a normal career reaches a full desk");
     for (const [w, h] of [[1440, 900], [960, 600]]) {
       await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => { SXV = null; DKS = null; tab = "Office"; render(); scrollTo(0, 0); }); await p.waitForTimeout(300);
-      const items = p.locator(".dk-q"), at = await p.evaluate(() => { const Q = dkQueue(officeWork()); return Q.map((x, i) => [x.k, i]).filter(x => x[0][0] === "s").pop(); });
+      const items = p.locator(".dk-q"), top = await (async () => { // the story tested is the lowest in the list that is not already the first card on the Stories page
+        await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(400); const id = await p.evaluate(() => (document.querySelector(".ch67-card") || { dataset: {} }).dataset.sid);
+        await p.evaluate(() => { SXV = null; tab = "Office"; render(); scrollTo(0, 0); }); await p.waitForTimeout(300); return id; })(),
+        at = await p.evaluate(top => { const Q = dkQueue(officeWork()); return Q.map((x, i) => [x.k, i]).filter(x => x[0][0] === "s" && x[0].slice(1) !== top).pop(); }, top);
+      assert.ok(top, "the Stories page has a first card");
       await items.nth(at[1]).click(); await p.waitForTimeout(300);
       const card = await p.evaluate(() => { const r = document.querySelector(".dk-read").getBoundingClientRect(), a = document.querySelector(".top").getBoundingClientRect().bottom, b = document.querySelector(".dk-read button").getBoundingClientRect(); return { top: Math.round(r.top), head: Math.round(a), btn: Math.round(b.bottom), h: innerHeight, sel: DKS }; });
       assert.equal(card.sel, at[0]); assert.ok(card.top >= card.head - 1 && card.top < card.h * .6 && card.btn < card.h - 40, `${w}: the picked card and its button are on screen ${JSON.stringify(card)}`);

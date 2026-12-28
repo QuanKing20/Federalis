@@ -5,7 +5,7 @@ const path = require("path"), { pathToFileURL } = require("url");
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
 const SKIP = chromium ? false : "playwright is not installed";
 const test = (n, f) => nodeTest(n, { skip: SKIP, timeout: 240000 }, f);
-const URL_ = pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href;
+const URL_ = pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href + "?plain=1";
 async function page(browser) {
   const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   await p.goto(URL_); await p.waitForTimeout(600);

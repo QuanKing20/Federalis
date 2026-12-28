@@ -1,6 +1,7 @@
 "use strict";
 // Local-only development profile. Historical root source/evidence remains untouched.
 const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto"),http=require("node:http"),cp=require("node:child_process"),assert=require("node:assert/strict");
+const {PLAY_SETTINGS}=require("../../src/play-settings.js"); // the one list, shared with index.html opened by double-click
 const MANIFEST_PIN="5fc111229b987c3ad87436100008113d411da6b7692ce77fc16cfc612a8ac5bc";
 const IMPORT_PIN="6af981a84ba3616018970466fd823d3dfa6f8650774416a1e44c5df6ee6f36ae";
 const sha=b=>crypto.createHash("sha256").update(b).digest("hex");
@@ -21,7 +22,7 @@ function readSafe(root,relative){
  const rel=path.relative(root,fs.realpathSync(p));if(!rel||rel.startsWith(".."+path.sep)||path.isAbsolute(rel)||!fs.statSync(p).isFile())throw Error("Unsafe profile file: "+relative);
  return fs.readFileSync(p)
 }
-const INVENTORY_SHA="13939c4e40657b79d7d021edaba7af67826eab320971edc7d8dd5478a4ab9c23";
+const INVENTORY_SHA="23ac4d0561d1f9af8c23388a977bb6ab9775c7d4c06f09b9a7cd6beaaa26e0bf";
 // Included in the portable launcher at build time. All runtime bytes are
 // allowlisted at build time, then rechecked before binding the loopback port.
 function snapshot(root, profileDir) {
@@ -41,7 +42,7 @@ if(desktop)assert.equal(power,"off","Desktop uses original arithmetic");
  if(baseLine)assert.ok(ui&&worker&&power==="off","Baseline uses unmodified file/storage behaviour");
  const snap=snapshot(root,profileDir,{baseline:baseLine}),port=testPort??(baseLine?snap.m.baselinePort:snap.m.port);
  assert.ok(Number.isInteger(port)&&port>=1024&&port<=65535,"Invalid port");
- const host="127.0.0.1:"+port,origin="http://"+host,query=baseLine?"":"?storage=idb&saveworker="+(worker?"1":"0")+(ui?"&tfui=1":"")+"&pid75=1&ch80=1&ch79=on&ch76=on&ch70c=B&ch70h=A&ch67l=A&ch67s=B&ch59=on&ch59v=A&elx=1&ofx=1&ch89=1&ch57cat=1&ch92=1&ch94=1&ch95=1&ch96=1&ch97=1&ch98=1&ch100=1&ch101=1&ch102=1&ch103=1&ch104=1&ch105=1&ch106=1&ch107=1&ch109=1&techsave=1",url=origin+"/index.html"+query;
+ const host="127.0.0.1:"+port,origin="http://"+host,query=baseLine?"":"?"+PLAY_SETTINGS.replace("saveworker=1","saveworker="+(worker?"1":"0")).replace(ui?"":"&tfui=1",""),url=origin+"/index.html"+query;
  const security={"X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Cache-Control":"no-store","Content-Security-Policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"};
  // A background game ends by itself when the tab that used it has been gone for a while, so closing the black window never matters and nothing is left behind.
  // A small local trail (time, event, build, reason; nothing personal) so a stopped game can always be explained afterwards.

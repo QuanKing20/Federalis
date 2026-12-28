@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path');
 const {ROOT,runtime}=require('./desktop-runtime');
 const util=fs.readFileSync(path.join(ROOT,'src','util.js'),'utf8');
 const source=fs.readFileSync(path.join(ROOT,'src','politics.js'),'utf8');
-const make=new Function(util+'\nconst bi=()=>0,stat=()=>0,rev=()=>100,beliefTerm=()=>[.3,0],pvOf=()=>[];'+source+`
+const make=new Function(util+'\nconst bi=()=>0,stat=()=>0,rev=()=>100,beliefTerm=()=>[.3,0],pvOf=()=>[],lawfulTax=(s,P)=>P;'+source+`
 return (seed,q,offset,mode,named)=>{
  G={n:{q},bid:1};R=seed;const floor=MWFLOOR(),mw=offset==='lower'?1.15*floor:floor+offset;
  const names=mode==='wider'?['Wage Uniformity Act','Rural Broadband Act']:mode==='other'?['Rural Broadband Act']:['Wage Uniformity Act'];

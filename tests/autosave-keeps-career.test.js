@@ -111,7 +111,7 @@ test("file storage (no IndexedDB) keeps the earlier career too, or leaves the au
   if (!pw) return t.skip("Playwright not installed");
   const b = await pw.chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   try {
-    await p.goto("file://" + path.join(root, "index.html")); await p.waitForTimeout(2000);
+    await p.goto("file://" + path.join(root, "index.html") + "?plain=1"); await p.waitForTimeout(2000);
     assert.ok(await begin(p, "Alma Rivera"));
     await p.evaluate(() => sv("A", 1));
     await p.evaluate(() => { G = null; MN.on = 1; MN.v = "main"; render() });
