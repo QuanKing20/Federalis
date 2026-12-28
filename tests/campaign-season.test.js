@@ -89,3 +89,12 @@ test("each request is described once, a year covers the whole year, and groups a
   g.run("nq(4)"); g.run("advGo()");
   const later = J(g, "advBrief(4)"); assert.ok(!later || !later.ids.some(i => y.ids.includes(i)), "asked once, then quiet about those items");
 });
+test("a year names story decisions and sums up letters; one quarter stays quiet about them", () => {
+  const g = game();
+  g.run(`G.inbox=[];post("sto",{key:"s1",t:"The mill closes",body:"b",dl:3,opts:[{id:"ok",l:"Noted"}]});post("con",{key:"c1",cid:G.con[0].id,t:"L",body:"b",dl:3,opts:[{id:"ign",l:"Don’t reply"}]});post("con",{key:"c2",cid:G.con[1].id,t:"L2",body:"b",dl:3,opts:[{id:"ign",l:"Don’t reply"}]})`);
+  assert.equal(J(g, "advBrief(1)"), null);
+  const y = J(g, "advBrief(4)");
+  assert.match(y.txt, /“The mill closes”/); assert.match(y.txt, /2 constituent letters will go unanswered/); assert.match(y.txt, /handled by your staff/);
+  g.run(`G.inbox=[];post("con",{key:"c1",cid:G.con[0].id,t:"L",body:"b",dl:3,opts:[{id:"ign",l:"Don’t reply"}]})`);
+  assert.equal(J(g, "advBrief(4)"), null, "letters alone never stop the advance");
+});

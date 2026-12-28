@@ -175,16 +175,21 @@ function seatNet(x){return x==0?"Democrats gain no seats on net":`Democrats net 
 // Small items (letters, notices, group chatter that costs nothing) never trigger this; votes, requests and urgent decisions do.
 let ADV=null;
 // What advancing k quarters will settle on its own. Each item is described once: after the player advances anyway, the item is marked (it.bd) and the bar stays quiet about it.
-function advBrief(k=1){const v=[],a=[],g=[],o=[];
+function advBrief(k=1){const v=[],a=[],g=[],o=[],st=[],ln=[],yr=k>1;
  for(const it of G.inbox){if(it.st!="open"||it.bd||!officeInboxItem(it)||it.due>G.n.q+Math.max(1,k))continue;
   if(it.k=="vote"||it.k=="floor")v.push(it);else if(it.k=="ask")a.push(it);else if(it.k=="grp"||it.k=="ecn")g.push(it);
-  else if(it.k=="camp"&&(it.sub=="season"||it.sub=="behind"))continue;else if((it.pri||0)>=4||it.k=="sign"||it.k=="hear"||it.k=="obj")o.push(it)}
- const all=[...v,...a,...g,...o],n=all.length;if(!n)return null;const pl=(c,w)=>c+" "+w+(c==1?"":"s"),P=[];
+  else if(it.k=="camp"&&(it.sub=="season"||it.sub=="behind"))continue;
+  else if(yr&&(it.k=="sto"||it.k=="sx"))st.push(it);else if(yr&&it.k=="con")ln.push(it);
+  else if(yr&&((it.pri||0)>=4||it.k=="sign"||it.k=="hear"||it.k=="obj"))o.push(it)}
+ // A single quarter stops only for what the player would notice: a vote, a person who asked, a group. A year also names story decisions and sums up letters.
+ const all=[...v,...a,...g,...o,...st],n=all.length;if(!n)return null;const pl=(c,w)=>c+" "+w+(c==1?"":"s"),P=[];
  if(v.length)P.push(pl(v.length,"vote")+" will be cast as you would vote yourself");
  if(a.length)P.push(pl(a.length,"request")+" will lapse and "+(a.length==1?"the person who asked":"the people who asked")+" will remember");
  if(g.length)P.push(pl(g.length,"group request")+" will lapse, and "+(g.length==1?"the group":"the groups")+" will read "+(g.length==1?"it":"them")+" as a snub");
+ if(st.length)P.push((st.length==1?"this story decision":"these story decisions")+" will pass without you: "+st.slice(0,3).map(i=>"“"+String(i.t||"a decision").replace(/[.!?]$/,"")+"”").join("; ")+(st.length>3?" and "+(st.length-3)+" more":""));
  if(o.length)P.push(pl(o.length,"other decision")+" will be settled by the ordinary rule");
- return{sig:all.map(i=>i.id).join(","),ids:all.map(i=>i.id),txt:P.join("; ")+(k>1?" over the next "+k+" quarters":"")+".",n}}
+ if(ln.length)P.push(pl(ln.length,"constituent letter")+" will go unanswered");
+ return{sig:[...all,...ln].map(i=>i.id).join(","),ids:[...all,...ln].map(i=>i.id),txt:P.join("; ")+(yr?" over the next "+k+" quarters. Matters that arrive later in the year will be handled by your staff":"")+".",n}}
 function advBar(){if(!ADV||!G||MN.on)return"";const br=advBrief(ADV.k);if(!br||br.sig!==ADV.sig||ADV.go)return"";
  return`<span class="nx adv" data-t="${esc(br.txt)}" title="${esc(br.txt)}" role="status">${esc(br.txt)}</span><button onclick="advGo()" class="big">Advance anyway</button><button class="s" onclick="advReview()">Review first</button>`}
 function advGo(){if(!ADV)return;const k=ADV.k,br=advBrief(k);if(br)for(const it of G.inbox)if(br.ids.includes(it.id))it.bd=1;ADV.go=1;nq(k);ADV=null}
