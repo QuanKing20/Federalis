@@ -1804,3 +1804,4 @@ Term limits: `tlState` (campaign.js) is the rule for the player and `tlOut`/`tlB
 Pressing a leader: `fbAnswer`, `fbSetVote`, `fbPriceAct` (followbill.js) and `ldp`/`ldw` in `schedule()` (congress.js).
 Bill ideas: `starterOpen`, `starterMine`, `STARTERS2` (drafting.js).
 Group cards: `grpCause`, `genGrp` (office.js).
+Rebuilding: `ooFit` (stories.js), `SXC` names (story.js).

@@ -278,3 +278,19 @@ test("a close count, a history or your own bill brings the group to the desk, an
   assert.match(group({ rel: 30 }), /count you as a friend/); assert.match(group({ rel: -30 }), /have been against you/);
   assert.match(group({ deal: "broken" }), /broke your last pledge/); assert.match(group({ deal: "kept" }), /kept your last pledge/); assert.match(group({ own: 1 }), /It is your bill/);
 });
+
+// ---- item 6: the Rebuilding card
+const rebuild = (g, c = "") => J(g, `G.sx.st=G.sx.st.filter(x=>x.k!="out");${c};const s=STY.out.mk();sxAsk(s);const a=sxAskOf(s),i=G.inbox.find(i=>i.sid==s.id&&i.st=="open");return{sid:s.id,top:a.top,opts:a.opts.map(o=>({id:o.id,g:o.g,w:o.w||"",lock:!!o.lock})),desk:i.opts.map(o=>o.id),body:i.body}`);
+test("the Rebuilding card puts three choices that can be taken now on the desk, each with its reason, and keeps the rest in the file", () => {
+  const g = out(), r = rebuild(g); assert.equal(r.top.length, 3); assert.deepEqual(r.desk, [...r.top, "go"]);
+  assert.deepEqual(r.opts.slice(0, 3).map(o => o.id), r.top); for (const o of r.opts.slice(0, 3)) { assert.equal(o.lock, false); assert.equal(o.g, "What fits now"); assert.ok(o.w.length > 20); assert.ok(r.body.includes(o.w)); }
+  assert.ok(r.opts.length > 6, "the other choices are still in the case file"); assert.ok(r.opts.slice(3).every(o => o.g !== "What fits now"));
+});
+test("the three choices follow the situation and what was just done", () => {
+  const g = out();
+  const odd = rebuild(g, "G.n.q=8;G.me.nid=10;G.me.oo=null;oo()").top, race = rebuild(g, "G.n.q=5;G.me.nid=70").top;
+  assert.ok(race.includes("camp"), "an election year: " + race); assert.ok(!odd.includes("camp"), "an odd year: " + odd); assert.notDeepEqual(odd, race);
+  const r = rebuild(g, "G.n.q=8;G.me.nid=10;G.cap=4"), first = r.top[0]; g.run(`sxDo(${r.sid},"${first}")`);
+  const next = J(g, `const s=G.sx.st.find(x=>x.id==${r.sid});G.n.q++;STY.out.step(s);return STY.out.ask(s).top`); assert.equal(next.length, 3); assert.ok(!next.includes(first), `${first} was done last quarter: ${next}`);
+});
+test("every kind of story has a name of its own", () => { assert.deepEqual(J(start("OH"), "return Object.keys(STY).filter(k=>!SXC[k]||SXC[k][2]===SXC.gen[2])"), []); });

@@ -15,3 +15,6 @@ Pressing the leader cost a slot and returned no answer; one House bill with 95 Y
 
 ## 5. Interest-group cards that were always the same
 57 of 61 cards came from groups with no history with the player. A position now comes to the desk when the count is close (within six percent of the chamber), the bill is the player's own, or there is a history: a standing that is not neutral, or a pledge kept or broken (`grpCause`). The card says which. A routine position appears only when the desk has nothing else to decide, so no quarter is emptied by this change.
+
+## 6. The same long Rebuilding list every quarter
+The desk card now shows three choices (`ooFit`), each with the fact that makes it fit: how many colleagues back the player, how many voters know them, an election year, a rival on the ballot. What was done in the last year ranks lower, because the same work repeated brings less. Every other choice stays in the case file. Fifteen kinds of story that all read "Developing situation" have names (`SXC`).
