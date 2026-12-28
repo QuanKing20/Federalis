@@ -38,3 +38,21 @@ test("bill requests are worded in more than one way, and a first missed platform
   const w = fs.readFileSync(path.join(__dirname, "..", "desktop-preview", "src", "world.js"), "utf8");
   assert.match(w, /if\(run<2&&mine\.length\)return;/);
 });
+test("the ending recalls what the player did and says it on the desk", () => {
+  const g = setup(11, .3);
+  g.run(`rsNote(window.__m,"you stood with me on my first bill")`);
+  const r = J(g, `(()=>{const C=buildContest("seat",NEXTY());const m=risingStarEnter(C);const it=G.inbox.find(i=>/^rs/.test(i.key));return {t:it&&it.t,b:it&&it.body,opts:it&&it.opts.map(o=>o.id)}})()`);
+  assert.match(r.t, /backs your campaign/); assert.match(r.b, /“You stood with me on my first bill\. (I have not forgotten it|You can count on me|That is why I am here)\.”/);
+  assert.deepEqual(r.opts, ["go", "ok"]);
+  const h = setup(1, .9);
+  h.run(`rsNote(window.__m,"you told me to wait my turn")`);
+  const q = J(h, `(()=>{const C=buildContest("gov",NEXTY());C.ph="prim";risingStarEnter(C);const it=G.inbox.find(i=>/^rs/.test(i.key));return it&&it.body})()`);
+  assert.match(q, /“You told me to wait my turn\. (It is my turn now|I learned how this works from you|I am not waiting any longer)\.”/);
+});
+test("someone the player let down declines to endorse the next run and says why", () => {
+  const g = setup(-6, .3);
+  g.run(`rsNote(window.__m,"you told me to wait my turn")`);
+  const r = J(g, `(()=>{const C=buildContest("seat",NEXTY());const e0=cs(C,G.me).end;const m=risingStarEnter(C);const it=G.inbox.find(i=>/^rs/.test(i.key));return {id:m&&m.id,e0,e1:cs(C,G.me).end,t:it&&it.t,b:it&&it.body}})()`);
+  assert.equal(r.id, g.run("window.__m")); assert.ok(r.e1 < r.e0, "the lost endorsement costs the campaign");
+  assert.match(r.t, /will not back you/); assert.match(r.b, /“You told me to wait my turn\. (Do not ask me to stand with you now|I have not forgotten it|You will have to win without me)\.”/);
+});

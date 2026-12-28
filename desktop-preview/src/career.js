@@ -247,12 +247,25 @@ function lastMonths(){try{const C=G.camp;if(!C||C.out!=="primary"||!G.me||![0,3,
 function risingStars(){const ids=new Set(((G.me&&G.me.al&&G.me.al.pr)||[]).slice());for(const d of G.dl||[])if(d.k==="endorse"&&d.by==="me"&&d.st==="won")ids.add(d.mid);
  return[...ids].map(id=>who(id)).filter(m=>m&&!m.P&&!(m.out&&m.out.how==="died"))}
 function risingStarEnter(C){try{const me=G.me;if(!C||C.rs||!me||me.aff==="I")return null;const L=risingStars();if(!L.length)return null;me.rs=me.rs||{};
- const kind=m=>typeof chType==="function"?chType(m):null,climber=m=>kind(m)?kind(m)==="climber":(m.amb||0)>=.7,ally=L.find(m=>!me.rs[m.id]&&relOf(m)>=9&&!climber(m)),k=C.k,age=k==="pres"?35:30;
- if(ally){const s=cs(C,me);s.end=Math.min(3,s.end+.4);remember(ally,"help",2,"backed you when you ran again",0);C.rs=1;me.rs[ally.id]={yr:C.yr,out:"ally"};
-  const cz=typeof dlCause==="function"?dlCause(ally,1):null;C.log.unshift({q:G.n.q,t:`${ally.nm}, whom you helped early in their career, endorses you${cz&&cz.t?`, remembering that ${cz.t}`:""}`});alog("campaign",`${ally.nm} endorses ${me.nm}, who helped them early`,{w:1,ids:[ally.id]});return ally}
- const riv=C.ph==="prim"&&k!=="seat"?L.find(m=>!me.rs[m.id]&&m.p===me.p&&climber(m)&&kind(m)!=="keeper"&&relOf(m)<9&&typeof ageOf==="function"&&ageOf(m)>=age&&!C.hop[me.p].includes(m)):null;
- if(riv){regCand(C,riv);C.hop[me.p].push(riv);riv.cash=Math.max(riv.cash||0,30);C.rs=1;me.rs[riv.id]={yr:C.yr,out:"rival"};
-  C.log.unshift({q:G.n.q,t:`${riv.nm}, whom you helped early in their career, files for the same office`});alog("campaign",`${riv.nm} runs against ${me.nm}, who had helped them early`,{w:2,ids:[riv.id]});return riv}
+ const done=m=>!!(me.rs[m.id]&&me.rs[m.id].out),kind=m=>typeof chType==="function"?chType(m):null,climber=m=>kind(m)?kind(m)==="climber":(m.amb||0)>=.7,
+  ally=L.find(m=>!done(m)&&relOf(m)>=9&&!climber(m)),k=C.k,age=k==="pres"?35:30,rec=m=>(me.rs[m.id]=me.rs[m.id]||{}),
+  // the thing the player did that they remember: the protégé story's record first, otherwise the strongest memory the personalities build keeps
+  recall=(m,good)=>{const r=rec(m),ph=(r.ph||[]).filter(x=>good?/stood with|advised|let me disagree/.test(x):/wait|pressed|not there|said nothing/.test(x));if(ph.length)return ph[0];const cz=typeof dlCause==="function"?dlCause(m,good?1:0):null;return cz&&cz.t?cz.t.replace(/^you /,"you "):""};
+ if(ally){const s=cs(C,me);s.end=Math.min(3,s.end+.4);remember(ally,"help",2,"backed you when you ran again",0);C.rs=1;Object.assign(rec(ally),{yr:C.yr,out:"ally"});
+  const w=recall(ally,true),q=w?`“${capFirst(w)}. ${["I have not forgotten it.","You can count on me.","That is why I am here."][Math.floor(hn(ally.id,C.yr)*3)%3]}”`:"“You helped me early. I have not forgotten it.”";
+  C.log.unshift({q:G.n.q,t:`${ally.nm}, whom you helped early in their career, endorses you`});alog("campaign",`${ally.nm} endorses ${me.nm}, who helped them early`,{w:1,ids:[ally.id]});
+  post("sto",{key:"rs"+ally.id+C.yr,tab:"Elections",t:`${ally.nm} backs your campaign`,body:`${ally.nm}, ${aAn(ally.job)} ${ally.job} whom you took on early, has endorsed you. ${q}`,why:"People you helped early remember what you did when they come to repay it. Their endorsement feeds your campaign.",dl:3,opts:[{id:"go",l:"See the race"},{id:"ok",l:"Noted"}],pri:2});return ally}
+ const riv=C.ph==="prim"&&k!=="seat"?L.find(m=>!done(m)&&m.p===me.p&&climber(m)&&kind(m)!=="keeper"&&relOf(m)<9&&typeof ageOf==="function"&&ageOf(m)>=age&&!C.hop[me.p].includes(m)):null;
+ if(riv){regCand(C,riv);C.hop[me.p].push(riv);riv.cash=Math.max(riv.cash||0,30);C.rs=1;Object.assign(rec(riv),{yr:C.yr,out:"rival"});
+  const w=recall(riv,false),q=w?`“${capFirst(w)}. ${["It is my turn now.","I learned how this works from you.","I am not waiting any longer."][Math.floor(hn(riv.id,C.yr)*3)%3]}”`:"“You taught me how this works. It is my turn now.”";
+  C.log.unshift({q:G.n.q,t:`${riv.nm}, whom you helped early in their career, files for the same office`});alog("campaign",`${riv.nm} runs against ${me.nm}, who had helped them early`,{w:2,ids:[riv.id]});
+  post("sto",{key:"rs"+riv.id+C.yr,tab:"Elections",t:`${riv.nm}, whom you mentored, files against you`,body:`${riv.nm}, ${aAn(riv.job)} ${riv.job}, is in the same primary. ${q}`,why:"Someone you helped early knows how you work. They are ambitious and the tie is not close enough to hold them back.",dl:3,opts:[{id:"go",l:"See the race"},{id:"ok",l:"Noted"}],pri:3});return riv}
+ // someone the player let down does not come back as an ally: they decline to endorse, and say why
+ const cold=L.find(m=>!done(m)&&(relOf(m)<=-4||(me.rs[m.id]&&me.rs[m.id].lean==="rival")));
+ if(cold){const s=cs(C,me);s.end=Math.max(-3,s.end-.3);C.rs=1;Object.assign(rec(cold),{yr:C.yr,out:"cold"});
+  const w=recall(cold,false),q=w?`“${capFirst(w)}. ${["Do not ask me to stand with you now.","I have not forgotten it.","You will have to win without me."][Math.floor(hn(cold.id,C.yr)*3)%3]}”`:"“I will not stand with you now.”";
+  C.log.unshift({q:G.n.q,t:`${cold.nm}, whom you helped early in their career, will not back you`});alog("campaign",`${cold.nm} declines to back ${me.nm}, who had mentored them`,{w:1,ids:[cold.id]});
+  post("sto",{key:"rs"+cold.id+C.yr,tab:"Elections",t:`${cold.nm}, whom you mentored, will not back you`,body:`${cold.nm}, ${aAn(cold.job)} ${cold.job}, has told reporters they will stay out of your race. ${q}`,why:"How you treated someone early decides whether they stand with you later. This costs you an endorsement, not a vote.",dl:3,opts:[{id:"go",l:"See the race"},{id:"ok",l:"Noted"}],pri:2});return cold}
  return null}catch(e){return null}}
 // Whether the player, who holds a seat, can still step back from a campaign for another office to their own seat: filing for it must still be open.
 function ownSeatOpen(C){try{return!!(C&&C.k!=="seat"&&[0,3,4,5].includes(G.off)&&typeof filingOpen==="function"&&filingOpen()&&(avail("seat",C.yr)||{}).ok)}catch(e){return false}}
