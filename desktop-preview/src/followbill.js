@@ -17,6 +17,9 @@ function fbHold(b,ch){try{const bb=bv(b,b.ver[ch]||b.p);let best=null;
  return best&&best.m}catch(e){return null}}
 function fbVotes(b){const r=(b.rc||[]).filter(x=>x.kind!="override"&&b.org&&x.ch==b.org).slice(-1)[0];return r?`${r.y} to ${r.n}`:""}
 const fbNm=(m,ch)=>(["SS","USS"].includes(ch)?"Sen. ":"Rep. ")+m.nm;
+// The leader's reason in plain words (the game's own numbers stay out of the text).
+function fbLead(b,L){const sc=b.sc||{},ym=sc.ym||0,pct=Math.round(ym*100);
+ return(b.idle?"nobody has pressed for it lately, so it sits behind the leader’s own priorities.":ym<.05?`nobody in the leader’s caucus backs it yet${b.sp.p!=G.ld[b.ch].maj?", and you are in the minority party":""}.`:`${pct} percent of the leader’s caucus back it, which is not yet enough for the leader to risk floor time.`)}
 function fbLine(b){const o=b.ch,C=cmte(o,b.cm),chair=C&&who(C.chair),car=b.carry&&who(b.carry),first=CHN[b.org],second=CHN[b.ch],votes=fbVotes(b),
  came=`“${b.t}” passed the ${first}${votes?", "+votes:""}.`,carry=car?`${fbNm(car,o)} (${car.p}) is carrying it.`:"Nobody in the other chamber has taken it up yet.";
  if(b.st=="committee"){const ok=chair&&!chair.P&&chairOK(chair,b,0);
@@ -25,8 +28,8 @@ function fbLine(b){const o=b.ch,C=cmte(o,b.cm),chair=C&&who(C.chair),car=b.carry
    talk:chair&&!chair.P&&!ok?`Meet Chair ${chair.nm}`:null}}
  if(b.st=="calendar"){const w=whipN(b,o),near=w.y<=w.need,h=near?fbHold(b,o):null,L=G.ld[o]&&who(G.ld[o].lead),lead=!b.sched&&(b.idle||b.cal>=1)&&L&&!L.P,gap=w.need-w.y;
   return{short:`waiting for a ${second} vote, ${w.y} Yea of ${w.need} needed${near&&h?`; ${fbNm(h,o)} is ${gap>1?"the closest":"within reach"}`:""}`,stage:"the "+second+" floor",head:`Your bill is waiting for a ${second} vote`,mid:lead?L.id:near&&h?h.id:null,
-   body:`${came} ${carry} The ${second} count is ${w.y} Yea, ${w.n} Nay, ${w.u} undecided; ${w.need} needed. ${near?(h?`${fbNm(h,o)} (${h.p}) is ${gap>1?"the closest to a Yea":"the vote within reach"}.`:"Nobody is within reach."):"The bill has the votes."} ${b.sched?"The vote is set for next quarter.":L&&!L.P?`The leader, ${fbNm(L,o)}, has not put it on the schedule: ${leaderWhy(b)}`:""}`,
-   talk:lead?`Meet ${fbNm(L,o)}`:near&&h?`Talk to ${fbNm(h,o)}`:null}}
+   body:`${came} ${carry} The ${second} count is ${w.y} Yea, ${w.n} Nay, ${w.u} undecided; ${w.need} needed. ${near?(h?`${fbNm(h,o)} (${h.p}) is ${gap>1?"the closest to a Yea":"the vote within reach"}.`:"Nobody is within reach."):"The bill has the votes."} ${b.sched?"The vote is set for next quarter.":L&&!L.P?`The leader, ${fbNm(L,o)}, has not put it on the schedule: ${fbLead(b,L)}`:""}`,
+   talk:lead?`Meet ${fbNm(L,o)}`:near&&h?`Talk to ${fbNm(h,o)}`:null,press:!!lead&&b.ch!=b.org}}
  if(b.st=="conference")return{short:"in conference, the chambers must agree on one text",stage:"conference",head:"The two chambers passed different texts",mid:null,body:`${came} The ${second} amended it, so the two chambers must agree on one text before it can go to the ${b.lvl=="F"?"President":"Governor"}. ${carry}`,talk:null};
  const x=fbExec(b);if(!x)return null;const f=b.lvl=="F",ex=f?"President":"Governor",bb=bv(b,b.fin||b.p),vt=vetoes(x,b,bb);
  return{short:`on the ${ex}’s desk, ${vt?"a veto is expected":"a signature is expected"}`,stage:"the "+ex+"’s desk",head:`Your bill is on the ${ex}’s desk`,mid:null,
@@ -35,7 +38,11 @@ function fbTick(){try{if(G.off<0||!G.bills)return;
  for(const i of G.inbox)if(i.st==="open"&&(i.sub==="fb"||i.sub==="fbam"||i.sub==="fbhold"||i.sub==="fbdoom"||i.sub==="fbdesk"||i.sub==="fbstall")){const b=G.bills.find(x=>x.id===i.bill);if(!b||(i.sub==="fb"?!fbOwn(b):i.sub==="fbam"?b.st!=="committee":i.sub==="fbhold"?b.st!=="calendar":i.sub==="fbdoom"?!["committee","calendar"].includes(b.st):i.sub==="fbstall"?(b.st!=="calendar"||b.sched):b.st!=="exec")){i.st="expired";i.end=G.n.q;i.res="That stage of the bill is over."}}
  const live=G.bills.filter(fbOwn),many=live.length>1;
  for(const b of live){const L=fbLine(b);if(!L)continue;if(b.st=="calendar"&&L.mid)b.fbh=L.mid;fbHoldAsk(b);fbDoomCheck(b);fbStallCheck(b);fbDeskCheck(b);
+  for(const i of G.inbox)if(i.st==="open"&&i.key==="cc"+b.id){i.st="expired";i.end=G.n.q;i.res="The Following card covers this bill."} // one card per stall: the older calendar notice is replaced
+  const urgent=G.inbox.some(i=>i.st==="open"&&i.bill===b.id&&["fbstall","fbdoom","fbam","fbhold","fbdesk"].includes(i.sub));
+  if(urgent){const o=G.inbox.find(i=>i.st==="open"&&i.key==="fb"+b.id);if(o){o.st="expired";o.end=G.n.q;o.res="The card about this bill's problem covers it."}b.fbs=b.st+":"+b.ch}
   FBL[b.id]=L; // read by the digest below; never saved with meaning (rebuilt every quarter)
+  if(urgent)continue;
   if(many){const o=G.inbox.find(i=>i.st==="open"&&i.key==="fb"+b.id);if(o){o.st="expired";o.end=G.n.q;o.res="This bill is now in the combined card."}continue}
   const stage=b.st+":"+b.ch,open=G.inbox.find(i=>i.st==="open"&&i.key==="fb"+b.id),opts=fbOpts(b,L);
   if(open){open.t=L.head;open.body=L.body;open.mid=L.mid;open.opts=opts;open.due=G.n.q+2;b.fbs=stage;continue}
@@ -56,7 +63,7 @@ function fbTick(){try{if(G.off<0||!G.bills)return;
  if(!changed)return;
  post("chair",{key:"fbd",sub:"fbd",tag:"Your bills",pri:8,dl:3,t:head,body,why:"One card follows every bill that has left your chamber. A bill that needs a decision, such as an amendment, gets its own card.",opts})
 }catch(e){}}
-function fbOpts(b,L){const opts=[];if(L.mid&&L.talk)opts.push({id:"talk",l:L.talk});
+function fbOpts(b,L){const opts=[];if(L.mid&&L.talk)opts.push({id:"talk",l:L.talk});if(L.press&&L.mid)opts.push({id:"fbpress",l:`Press ${L.talk.replace(/^Meet /,"")} for a vote (1 slot)`});
  const x=fbExec(b);if(x&&["committee","calendar","conference"].includes(b.st)&&vetoes(x,b,bv(b,b.ver[b.ch]||b.p))&&!G.dl.some(d=>d.st=="open"&&d.k=="sign"&&d.bill==b.id)&&!G.inbox.some(i=>i.st==="open"&&i.k==="sign"&&i.bill===b.id))opts.push({id:"signask",l:`Ask ${b.lvl=="F"?"the President":"the Governor"} what it would take (1 slot)`});
  opts.push({id:"ok",l:"Noted"});return opts}
 // A bill that is short of a majority on the second chamber's floor, with a member within reach: that member would vote Yea if the bill carried one change.
@@ -100,7 +107,7 @@ function fbRow(b){try{if(!b||b.req||!b.sp||b.sp.id!=0||!b.org||!b.pass||!b.pass[
 function fbEnd(b,ch){try{if(!b||b.req||!b.sp||b.sp.id!=0||!b.org||ch==b.org||!b.pass||!b.pass[b.org])return"";const car=b.carry&&who(b.carry);if(b.fbfight&&car&&!car.P)remember(car,"help",2,"you kept fighting for the bill to a vote",b.id);const C=cmte(ch,b.cm),chair=C&&who(C.chair),v=fbVotes(b),parts=[];
  parts.push(`It had passed the ${CHN[b.org]}${v?", "+v:""}${car?`, and ${fbNm(car,ch)} (${car.p}) carried it in the ${CHN[ch]}`:""}.`);
  if(b.hist.some(h=>h.ev=="markup"||h.ev=="calendar")&&b.hist.some(h=>h.ev=="passage"&&h.ch==ch))return"";
- if(/Committee/.test(b.why||"")&&chair&&!chair.P)parts.push(`Chair ${chair.nm} (${chair.p}) led the ${C.nm} Committee that stopped it.`);
+ if(/Committee/.test(b.why||"")&&chair&&!chair.P){if(car&&car.id==chair.id)parts.splice(1,1,`It had passed the ${CHN[b.org]}${v?", "+v:""}. Chair ${chair.nm} (${chair.p}) carried it, and the ${C.nm} Committee that ${chair.nm} chairs voted it down anyway.`);else parts.push(`Chair ${chair.nm} (${chair.p}) led the ${C.nm} Committee that stopped it.`)}
  else{const h=b.fbh&&who(b.fbh);if(h&&!h.P)parts.push(`${fbNm(h,ch)} (${h.p}) was the vote within reach and did not come.`)}
  return" "+parts.join(" ")}catch(e){return""}}
 
@@ -129,7 +136,7 @@ function fbDoomCheck(b){if(b.fbq3===b.st+":"+b.ch||G.off<0||b.ch==b.org)return;c
     body:`“${b.t}” has passed the ${CHN[b.org]}, but Chair ${chair.nm} (${chair.p}) of the ${CHN[o]} ${C.nm} Committee refuses to bring it to a markup, so the committee never votes. ${b.carry&&who(b.carry)?fbNm(who(b.carry),o)+" is carrying it.":""}`.trim(),
     why:"A chair who refuses to schedule a markup can only be moved by trust or by a change that answers the objection. Meeting the chair is one slot. Pulling the bill leaves no recorded loss; waiting lets the session clock decide.",
     opts:[{id:"talk",l:`Meet Chair ${chair.nm} (1 slot)`},{id:"fbpull",l:"Pull it and refile next session"},{id:"ok",l:"Wait and see"}]})}}
- if(b.st=="committee"){const C=cmte(o,b.cm);if(!C)return;const M=C.mem.map(who).filter(Boolean),need=Math.floor(M.length/2)+1,V0=b.ver[o]||b.p,orig=yesN(M,b,V0);if(orig>=need-2)return;
+ if(b.st=="committee"){const C=cmte(o,b.cm);if(!C)return;const M=C.mem.map(who).filter(Boolean),need=Math.floor(M.length/2)+1,V0=b.ver[o]||b.p,orig=yesN(M,b,V0);if(orig>=need)return;
   const c=compromise(b,V0,M,need);if(yesN(M,b,c.P)>=need)return; // a winnable amendment is the chair's offer instead
   const chair=who(C.chair);msg={t:`“${b.t}” is headed for a loss in the ${CHN[o]}`,body:`${orig} of the ${M.length} members of the ${CHN[o]} ${C.nm} Committee would vote to report it; ${need} are needed, and no amendment gets it there.${chair&&!chair.P?` Chair ${chair.nm} (${chair.p}) is not going to move it.`:""} ${b.carry&&who(b.carry)?fbNm(who(b.carry),o)+" is carrying it.":""}`}}
  else if(b.st=="calendar"){const w=whipN(b,o);if(w.y>=w.need-4)return;msg={t:`“${b.t}” is headed for a loss in the ${CHN[o]}`,body:`The ${CHN[o]} count is ${w.y} Yea, ${w.n} Nay, ${w.u} undecided; ${w.need} are needed. ${b.carry&&who(b.carry)?fbNm(who(b.carry),o)+" is carrying it.":""}`}}
@@ -167,7 +174,7 @@ function fbDeskAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(!b||b.st!="
  if(oid=="dkpub"){if(hit){promise();return`The public pressure worked. ${x.nm} will sign “${b.t}”.`}
   pub("press",-.6,`The ${ex} dug in on ${b.t} after public pressure`);return`${x.nm} did not like being pushed in public and dug in. The veto stands as expected.`}
  return"Noted."}
-function fbAct(it,oid){if(it.sub=="fbam"||it.sub=="fbhold")return it.sub=="fbam"?fbAmendAct(it,oid):fbHoldAct(it,oid);
+function fbAct(it,oid){if(it.sub=="fb"&&oid=="fbpress")return fbPressAct(it);if(it.sub=="fbam"||it.sub=="fbhold")return it.sub=="fbam"?fbAmendAct(it,oid):fbHoldAct(it,oid);
  if(it.sub=="fbdesk")return fbDeskAct(it,oid);
  if(it.sub=="fbstall")return oid=="fbpress"?fbPressAct(it):"You let it wait. The session clock keeps running.";
  const b=G.bills.find(x=>x.id==it.bill);if(!b||!["committee","calendar"].includes(b.st))return"The bill is no longer waiting in the other chamber.";
