@@ -288,7 +288,7 @@ function tfBar(b,html){
 function qrStand(){const C=G.camp,me=G.me;if(!C||C.dead||typeof inRace!=="function"||!inRace(C)||C.k==="pres"||C.ind===me)return null;
  if(C.ph==="prim"&&C.hop&&C.hop[me.p]&&C.hop[me.p].length>1){const v=primShares(C,C.hop[me.p],me.p)[me.id];return Number.isFinite(v)?{lab:"Primary standing",v}:null}
  if(C.ph==="prim")return null;const x=pollAsMe(C),v=me.p==="D"?x.sh:100-x.sh;return Number.isFinite(v)?{lab:"Race standing",v}:null}
-function qrCamp(s0){try{const C=G.camp;if(!C||C.dead||!inRace(C))return"";const L=(C.log||[]).filter(e=>e.q>=s0.q&&e.t).map(e=>String(e.t)).filter((t,i,a)=>a.indexOf(t)===i).slice(0,4);
+function qrCamp(s0){try{const C=G.camp;if(!C||C.dead||!inRace(C))return"";const L=(C.log||[]).filter(e=>e.q>=s0.q&&e.t).map(e=>String(e.t)).filter((t,i,a)=>a.indexOf(t)===i).slice(0,4).reverse();
  return L.length?L.map(t=>t.charAt(0).toUpperCase()+t.slice(1)).join(". ")+".":""}catch(e){return""}}
 // ---- Quarter report: what changed (old to new), the few events that mattered, one count for the desk. Built once when time advances, read-only afterwards.
 function qrSnap(){const o={q:G.n.q,off:G.off,cash:G.cash,bud:G.bud};try{o.cp=qrStand()}catch(e){}try{o.ap=Math.round(appr())}catch(e){}try{o.nid=Math.round(pwNid())}catch(e){}
