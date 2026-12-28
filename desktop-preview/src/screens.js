@@ -523,9 +523,11 @@ function officePeopleH(){
  add(rv||byRel[byRel.length-1],rv?"is working against you":"the colleague who trusts you least");
  const mem=m=>{const e=vxWeigh(m);return e?e.t:""},last=rows.length-1;
  // a vote or a courtesy says little about somebody: then the card adds what the two agree on, or, for the coolest one, what keeps them apart
- const fact=m=>mem(m)&&!vxDull(mem(m))?"":chShared(m,rows[last].m===m);
+ const fact=m=>m!==rows[last].m&&mem(m)&&!vxDull(mem(m))?"":chShared(m,rows[last].m===m);
+ // what the coolest one holds against the player's bill in this chamber, in their own words
+ const cool=rows[last].m,my=exec||last<1?null:dlMine()[0],no=my&&V(cool,dlBv(my))<0?objOf(cool,my,my.ver[my.ch]||my.p).txt:"";
  return`<section class="c office-people" aria-label="Relationships that matter"><header class="office-sec-head"><div><small class="command-kicker">Relationships</small><h3>The people who matter</h3></div><button class="s" onclick="tab='People';render()">Everyone</button></header>
-  ${rows.map(({m,why,ro})=>`<div class="office-person">${portrait(m,64,"office-person-face")}<div class="office-person-body"><b><button class="lnk" onclick="openPro(${m.id})" aria-label="Open dossier for ${esc(ro||role(m)||"Member")} · ${esc(m.nm)}">${esc(ro||role(m)||"Member")} · ${esc(m.nm)}</button></b> <span class="office-person-party">${PB(m.p)}</span><p>${esc(why)}. ${esc(chDealSay(m))} Their view of you: ${esc(relLbl(m))}${mem(m)?` — ${esc(mem(m))}`:"."}${fact(m)?` ${esc(fact(m))}`:""}</p></div></div>`).join("")}
+  ${rows.map(({m,why,ro})=>`<div class="office-person">${portrait(m,64,"office-person-face")}<div class="office-person-body"><b><button class="lnk" onclick="openPro(${m.id})" aria-label="Open dossier for ${esc(ro||role(m)||"Member")} · ${esc(m.nm)}">${esc(ro||role(m)||"Member")} · ${esc(m.nm)}</button></b> <span class="office-person-party">${PB(m.p)}</span><p>${esc(why)}. ${esc(chDealSay(m))} Their view of you: ${esc(relLbl(m))}${mem(m)?` — ${esc(mem(m))}`:"."}${m===cool&&no?` On your ${esc(my.t)}: “${esc(no)}”`:fact(m)?` ${esc(fact(m))}`:""}</p></div></div>`).join("")}
   ${howH(`Trust is built in the Chamber and remembered. A leader who will not schedule a bill cannot be argued with from the Office.`)}</section>`}
 // Constituent casework is real state: every letter is a named resident with a mood.
 // This panel counts what the office has actually done, never an invented approval bonus.

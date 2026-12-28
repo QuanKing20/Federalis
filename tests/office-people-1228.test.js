@@ -20,3 +20,9 @@ test("the Speaker and the member carrying the player's bill are people: what the
   assert.ok(r.truth.every(Boolean), "an agreement is a real one"); assert.ok(r.lines.filter(x => x[0]).length > r.lines.length * .9); assert.ok(new Set(r.lines.map(x => x[0])).size > 20); assert.ok(!r.lines.flat().some(t => /undefined|NaN/.test(t)));
   assert.ok(r.face, "the person carrying the bill has a face");
 });
+test("the coolest colleague says what is wrong with the player's bill, and without a bill the card says what keeps the two apart", () => {
+  const r = J(start(), `(()=>{const M=members("SH").filter(m=>!m.P&&m.id!==G.ld.SH.lead);M.forEach(m=>{m.rel=0;m.rv=0});const mk=()=>{const b=mkB("Big Housing Act",[{t:"sp",k:"hou",d:40}],{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,"SH",false);return b};G.bills=[];const b=mk();
+    const m=M.map(x=>[V(x,dlBv(b)),x]).sort((a,c)=>a[0]-c[0])[0][1];m.mem=[];m.rel=-9;const before=JSON.stringify(G),L=cards(),same=before===JSON.stringify(G),o=objOf(m,b,b.ver.SH||b.p).txt;const f=M.map(x=>[V(x,dlBv(b)),x]).sort((a,c)=>c[0]-a[0])[0][1];m.rel=0;f.rel=-9;f.mem=[];const forIt=cards().pop();G.bills=[];const none=cards().pop();return{nm:m.nm,v:V(m,dlBv(b)),L,o,same,forIt,f:f.nm,none,apart:chShared(f,1)}})()`);
+  assert.ok(r.v < 0 && r.same); const c = r.L.pop(); assert.ok(c.includes(r.nm)); assert.ok(c.includes(`On your Big Housing Act: “${r.o}”`), c); assert.ok(r.o.length > 10); assert.ok(!r.L.some(x => /On your Big/.test(x)), "only the coolest one");
+  assert.ok(r.forIt.includes(r.f)); assert.doesNotMatch(r.forIt, /On your Big/, "somebody who is for it raises nothing"); assert.ok(r.apart && r.none.includes(r.apart), r.none);
+});
