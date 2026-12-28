@@ -5,6 +5,7 @@
 - Plan cards are readable at a glance (one line, gain and cost in large figures, the rest under Why); the opening is one sentence. Test: tests/campaign-plans-glance.test.js.
 - After a lost primary the desk names the nominee of the player's own party and the November winner separately (`me.loss.nw`, `primLossT`).
 - Moving up (`docs/research/moving-up.md`, sources and odds before and after): a House district picker with a cost for running away from home, open seats at real rates and announced early, rivals with records, laws that add less each time, up to five in a presidential primary. "The road ahead" never offers an office below the one held. Tests: tests/open-seat-step-up.test.js, tests/road-ahead-next-chance.test.js.
+- Small races (`docs/research/small-races.md`): a candidate for a legislature knocks on doors in person (`driveOn`, term "Voters you met"); cards say what a move adds up to if kept up (`campKeep`). Elections shows plans first and the single moves in a fold (`rkPlansFirst`). Test: tests/small-race-doors.test.js.
 - Known: a well-played sitting President wins 34 of 36 (measured before the merge); a State House seat lost in a district that leans the other way was never won back in 94 tries.
 
 ## 2026-12-28: the opening, redesigned (everything before the first quarter)

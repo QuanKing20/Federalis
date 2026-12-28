@@ -877,3 +877,16 @@
 #main-content .hd-row small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#c3cfda}
 #main-content .hd-row button{flex:none;min-width:112px}
 #main-content .hd-more{margin-top:8px}#main-content .hd-more>summary{cursor:pointer;font-size:13px;color:#e8c78c}
+
+/* Plans first, single moves below them in a fold (raceview.js rkPlansFirst) */
+#main-content#main-content .rk-plans{margin:14px 0 0}
+#main-content#main-content .rk-fold{margin:12px 0 0}
+#main-content#main-content .rk-fold>summary{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:13px 18px;background:#0a111ae0;border:1px solid #2f4152;border-radius:5px;cursor:pointer;color:#f2ead8;list-style:none}
+#main-content#main-content .rk-fold>summary::-webkit-details-marker{display:none}
+#main-content#main-content .rk-fold>summary::before{content:"\25B8";color:#f4cf80}
+#main-content#main-content .rk-fold[open]>summary::before{content:"\25BE"}
+#main-content#main-content .rk-fold>summary b{font:600 calc(17px*var(--ts,1))/1.3 var(--serif)}
+#main-content#main-content .rk-fold>summary small{margin-left:auto;font-size:calc(14px*var(--ts,1));color:#dbe4ec}
+#main-content#main-content .rk-fold>summary:focus-visible{outline:2px solid #f4cf80;outline-offset:2px}
+/* The receipt after a plan sits on a panel, not on the painted background */
+#main-content#main-content .rk-plans>:not(.camp-brief){padding:16px 18px!important;margin:0 0 12px!important;background:#0a111aeb!important;border:1px solid #2f4152!important;border-radius:5px}

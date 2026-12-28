@@ -171,9 +171,15 @@ const LOCALCAP=3;
 function natCap(C){if(C.k==="pres"&&C.hid){const h=C.hid;h.ld=cl(h.ld,-LOCALCAP,LOCALCAP);h.sw=cl(h.sw,-LOCALCAP-h.ld,LOCALCAP-h.ld)}}
 // The terms of a presidential race averaged over the country, weighted by population: what a national result is made of, where one state's terms would mislead. Pure.
 function natTerms(C,o={}){const T={};let W=0;for(const id in G.S){const w=G.S[id].pop;W+=w;for(const p of termsOf(C,{st:id,dl:G.S[id].lean,...o}).x.P)T[p[0]]=(T[p[0]]||0)+p[1]*w}return Object.keys(T).map(k=>[k,T[k]/W]).filter(x=>Math.abs(x[1])>.001)}
+// A candidate for a legislature can meet a real share of the voters in person. Voters a candidate met at the door were about 21 points likelier to vote for that candidate (Barton, Castillo and Petrie 2014, one local race,
+// large margin of error); studies in Britain and Italy found less, so the game uses 10. What a visit adds fades, so half is gone each quarter. Sources and the arithmetic: docs/research/small-races.md.
+const DOORPTS=10,DOORN=600,DOORMAX=.25,VOTESHARE=.45;
+const doorRace=C=>{const k=contestOffice(C);return k==="seat"||k==="ss"};
+function doorVoters(C){const h=G.S[C.st]||h0(),z=SIZES[h.id]||[100,40];return Math.max(500,h.pop*1e6*VOTESHARE/z[contestOffice(C)==="ss"?1:0])}
+const doorShare=(C,s)=>s&&s.met&&doorRace(C)?Math.min(DOORMAX,s.met/doorVoters(C)):0;
 function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),D=o.nom&&o.nom.D||cand(C,"D"),R=o.nom&&o.nom.R||cand(C,"R"),d=cs(C,D),r=cs(C,R),fq=k=="pres"||k=="uss"||k=="ush",mood=fq?.6*S.mood+.4*G.n.mood:.6*h0().mood+.4*G.n.mood,ps=fq?G.n.pp:G.gov.p,dl=o.dl!=null?o.dl:C.dl,sa=C.sa[st]||{D:0,R:0},bl=blocsOf(st),iss=k=="pres"?issuesOf(st):C.iss,s1=G.me.p=="D"?1:-1;
  const pb=["u","s","r"].reduce((a,b)=>a+bl[b]*(d.pr[b]-r.pr[b]),0)*2.4,isT=iss.reduce((a,x)=>a+x.sal*(ISSD[x.k]*.9+recT(C,D,x.k)-recT(C,R,x.k))*.9,0);
- const ex=[["Name recognition",1.8*(nidV(d.nid)-nidV(r.nid))/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0))],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];if(C.away&&(D.P||R.P))ex.push(["Local roots",(D.P?-1:1)*AWAYPTS]);
+ const ex=[["Name recognition",1.8*(nidV(d.nid)-nidV(r.nid))/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0))],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];{const dm=doorShare(C,d)-doorShare(C,r);if(dm)ex.push(["Voters you met",DOORPTS*dm])}if(C.away&&(D.P||R.P))ex.push(["Local roots",(D.P?-1:1)*AWAYPTS]);
  {const ag=ageGap(D,R);if(ag)ex.push(["Age and stamina",ag])}
  if(D&&R){const td=natTide();ex.push(["National tide",+((D.p===td.pp?-1:1)*td.s*(TWS[k]||.45)).toFixed(2)]);
   const ic=C.seat&&(C.seat===D||C.seat===R)?C.seat:null;

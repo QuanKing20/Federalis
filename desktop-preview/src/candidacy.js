@@ -217,7 +217,7 @@ function revealWorkspaceSection(id){
  if(e.scrollIntoView)e.scrollIntoView({block:"start",behavior:"instant"});
  return true;
 }
-function jumpCamp(){tab="Elections";render();if(typeof setTimeout==="function")setTimeout(()=>{revealWorkspaceSection("campaign")},0)}
+function jumpCamp(){tab="Elections";if(typeof RKF==="object")RKF={q:G.n.q,o:1};render();if(typeof setTimeout==="function")setTimeout(()=>{revealWorkspaceSection("campaign")},0)}
 // exploratory step: spend a schedule slot sounding out your party's leaders. Their answers come from their real relationship with you.
 function sound(k){const nx=NEXTY();if(G.cap<1){msg="Your schedule is full this quarter.";return render()}
  const L=CHALL.map(c=>G.ld[c]).filter(Boolean).map(l=>who(l.maj==G.me.p?l.lead:l.min)).filter(m=>m&&!m.P);if(!L.length){msg="There are no party leaders to ask.";return render()}

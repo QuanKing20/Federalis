@@ -58,10 +58,10 @@ function rkMoves(d){
  add({k:"fund",grp:"Money",t:"Fundraise",d:"A slot of calls and dinners; raises campaign funds. "+rushHint(),price:"1 slot",act:"fund()",off:cap<1,why:slotWhy});
  for(const [k,t0,dsc] of [["rec","Record ads","Build favorability on your record; half of the exposure fades each quarter. Buttons show points gained now → "+(d.primary?"by the primary":"on election day")+"."],["att","Contrast ads",`Hit ${d.opp?esc(d.opp.nm.split(" ").slice(-1)[0]):"your opponent"}’s weak point; it backfires if there is none.`],["fld","Field organization",fieldNote(C)]]){
   const blocked=k==="att"&&!d.opp;
-  const row=adTiers(C).map(t=>{if(k==="fld"){const p=fieldOffer(C,s,t);return {cost:mny(p.cost),see:fieldOutlook(C,t),lab:fieldOfferLabel(p,fieldOutlook(C,t)),act:`fieldBuy(${t})`,off:!!p.reason,why:p.reason,tip:p.reason?"":outlookTip(fieldOutlook(C,t)).trim()}}return {cost:mny(d.A(t)),see:blocked?null:adOutlook(C,k,t,"nat",d.opp),lab:mny(d.A(t))+(blocked?"":t===3&&nidGain(C,k,t,"nat",d.opp)!=null?" · +"+f1(nidGain(C,k,t,"nat",d.opp))+" recognition":" · "+outlookShort(adOutlook(C,k,t,"nat",d.opp))+" points"),act:`adBuy('${k}',${t})`,off:blocked||cash<d.A(t),why:blocked?"No opponent to target.":cash<d.A(t)?`You have ${mny(cash)} in hand.`:"",tip:blocked?"":outlookTip(adOutlook(C,k,t,"nat",d.opp)).trim()}});
+  const row=adTiers(C).map(t=>{if(k==="fld"){const p=fieldOffer(C,s,t);return {cost:mny(p.cost),see:fieldOutlook(C,t),lab:fieldOfferLabel(p,fieldOutlook(C,t)),act:`fieldBuy(${t})`,off:!!p.reason,why:p.reason,tip:p.reason?"":outlookTip(fieldOutlook(C,t)).trim()}}return {cost:mny(d.A(t)),see:blocked?null:adOutlook(C,k,t,"nat",d.opp),lab:mny(d.A(t))+(blocked?"":t===3&&nidGain(C,k,t,"nat",d.opp)!=null?" · +"+f1(nidGain(C,k,t,"nat",d.opp))+" recognition":adTail(adOutlook(C,k,t,"nat",d.opp))),act:`adBuy('${k}',${t})`,off:blocked||cash<d.A(t),why:blocked?"No opponent to target.":cash<d.A(t)?`You have ${mny(cash)} in hand.`:"",tip:blocked?"":outlookTip(adOutlook(C,k,t,"nat",d.opp)).trim()}});
   add({k,grp:"Money",t:t0,d:blocked?"No opponent to target.":dsc,price:"money",tiers:row})}
  if(s){
-  add({k:"vol",grp:"Time",t:"Volunteer weekend",d:"No money needed: volunteers knock doors. Ground organization rises now and "+(gndKeep(C)>.9?"stays until the primary":"fades by about a third each quarter")+". Once a quarter.",price:"1 slot · +"+f1(driveGain())+" organization",act:"volunteerDrive()",off:cap<1||s.gv===G.n.q,why:s.gv===G.n.q?"Done this quarter.":slotWhy});
+  add({k:"vol",grp:"Time",t:doorRace(C)?"Knock on doors":"Volunteer weekend",d:"No money needed: "+(doorRace(C)?"you and your volunteers":"volunteers")+" knock doors. Ground organization rises now and "+(gndKeep(C)>.9?"stays until the primary":"fades by about a third each quarter")+". Once a quarter.",price:"1 slot · +"+f1(driveGain())+" organization",act:"volunteerDrive()",off:cap<1||s.gv===G.n.q,why:s.gv===G.n.q?"Done this quarter.":slotWhy});
   add({k:"press",grp:"Time",t:"Local press",d:"No money needed: pitch local papers, radio and stations. Raises name recognition, more when you have a record to show. Once a quarter.",price:"1 slot · +"+f1(pressGain(s).dn)+" recognition",act:"localPress()",off:cap<1||s.lp===G.n.q,why:s.lp===G.n.q?"Done this quarter.":slotWhy});
   add({k:"town",grp:"Time",t:"Town halls",d:"Listen to voters; standing, and what they care about.",price:"1 slot",act:"outreach()",off:cap<1,why:slotWhy});
   add({k:"debate",grp:"Time",t:"Debate preparation",d:debateClosed(C)||`${s.prep}/2 sessions done.${C.ph==="prim"?" They count in the primary and again in the fall debate.":""}`,price:"1 slot each",act:"prepDebate()",off:!!debateClosed(C)||cap<1||s.prep>=2,why:debateClosed(C)||(s.prep>=2?"Your team says you are as ready as you can be.":slotWhy)})}
@@ -107,7 +107,7 @@ function rkFrame(v,body){
 // board: the race board above already holds the field, the primary result, the staff and the log, so the file does not print them again.
 function rkFull(d,board){
  const {C,me}=d,ap=(G.apH||[]).slice(-24),mv=[],bits=[];
- if(d.inR){const b=campaignBriefH(C,d.pwhy,d.gp);if(b)bits.push(b)}
+ if(d.inR&&!board){const b=campaignBriefH(C,d.pwhy,d.gp);if(b)bits.push(b)}
  if(d.primary&&!board)bits.push(primH(C,me,d.pst,d.pwhy));
  if(C.ind&&C.ind!==me)bits.push(`<div class="c"><h3>Third-party candidate</h3>${candH(C,C.ind)}<small class="m">An independent splits the vote${C.ind.ideo*(me.p=="D"?-1:1)>0?" against your party’s side":""}.</small></div>`);
  if(C.prim&&C.prim[me.p]&&!board)bits.push(`<div class="c"><h3>${PN(me.p)} primary result</h3>${C.prim[me.p].rounds.map(r=>`<div class="n"><small class="m">${esc(r.n)}</small> ${r.res.map(x=>`${esc((who(x.id)||{nm:"?"}).nm)} ${f1(x.sh)}%`).join(" · ")}${r.drop?` <small class="m">(${esc((who(r.drop[0])||{nm:""}).nm)} withdraws)</small>`:""}</div>`).join("")}</div>`);
@@ -151,30 +151,33 @@ function rkField(d){
 // ---------- the moves as cards (same look as the campaign plans in the file below) ----------
 // Every figure is the move tried on a copy of the race (campaignOutlook), so it is what the button does. Nothing here changes G, creates people or draws rnd().
 const RKART={fund:"coin",vol:"home",press:"news",town:"people",debate:"mic",rec:"star",att:"target",fld:"pin"};
-function rkTry(d,k){const C=d.C,id=d.me.id;
- if(k==="vol")return campaignOutlook(C,X=>{const s=X.cs[id];s.gnd=cl(s.gnd+driveGain(),0,100)});
- if(k==="press")return campaignOutlook(C,X=>{const s=X.cs[id],g=pressGain(s);s.nid=cl(s.nid+g.dn,0,100);s.fav=cl(s.fav+g.df,-60,60)});
- return null}
+const RKDO={vol:id=>X=>driveOn(X,X.cs[id]),press:id=>X=>{const s=X.cs[id],g=pressGain(s);s.nid=cl(s.nid+g.dn,0,100);s.fav=cl(s.fav+g.df,-60,60)}};
+function rkTry(d,k){return RKDO[k]?campaignOutlook(d.C,RKDO[k](d.me.id)):null}
+// One quarter of a move is small in most districts. What it adds up to when it is kept up until the vote is what a player is really choosing.
+function rkKeep(d,k){if(!RKDO[k]||d.ph.left<1)return null;const t=campKeep(d.C,RKDO[k](d.me.id));return t==null||t<.05?null:t}
+// Ads and organizers fade, so the same money is worth more in the last quarter. The card says how much, because holding the money is a choice too.
+function rkLate(d,m){const C=d.C;if(d.ph.left<2||(m.k==="att"&&!d.opp))return"";const o=m.k==="fld"?fieldOutlook(C,2,1):adOutlook(C,m.k,2,"nat",d.opp,1),now=m.see&&m.see[2];return o&&now&&o.fin>=now.fin+.1?`. In the last quarter, ${esc(m.tiers[2].cost)} would add ${rkPts(o.fin)}`:""}
 const rkPts=v=>Math.abs(v)>=.05?sg(v):v>0?"&lt;0.1":"0";
 function rkCard(d,m,top){
  const C=d.C,by=d.primary?"by the primary":"by election day",o=rkTry(d,m.k);let line=m.d,gain="",also="";
  const fig=(l,v,u,c,cls,bar)=>`<dl class="${cls}"><dt>${l}</dt><dd>${v}${u?` <i>${u}</i>`:""}</dd>${c?`<dd class="cp-l">${c}</dd>`:""}${bar!=null?`<dd class="cp-bar" aria-hidden="true"><span style="width:${cl(bar,0,100).toFixed(0)}%"></span></dd>`:""}</dl>`;
- if(o)gain=fig("Your share",rkPts(o.fin),"points",`${by}${Math.abs(o.now-o.fin)>=.05?`; ${rkPts(o.now)} today`:""}`,o.fin<-.05?"cp-dn":"cp-up",o.fin>0?o.fin/top*100:0);
+ const keep=o?rkKeep(d,m.k):null;
+ if(o)gain=keep!=null?fig("If you keep it up",rkPts(keep),"points",`every quarter ${by.replace("by ","until ")}; this quarter alone ${rkPts(o.fin)}`,"cp-up",keep/top*100):fig("Your share",rkPts(o.fin),"points",`${by}${Math.abs(o.now-o.fin)>=.05?`; ${rkPts(o.now)} today`:""}`,o.fin<-.05?"cp-dn":"cp-up",o.fin>0?o.fin/top*100:0);
  if(m.k==="fund"){const k=contestOffice(C),lo=fundAmt(k,0),hi=fundAmt(k,1);line="Calls and dinners with donors. "+rushHint();gain=fig("You raise",mny(lo)+(mny(lo)===mny(hi)?"":" to "+mny(hi)),"","depends on who picks up","cp-up");also=fig("In hand",esc(hqMoney(G.cash)),"","","cp-na")}
- else if(m.k==="vol"){line="Volunteers knock on doors. No money needed.";also=fig("Organization","+"+f1(Math.min(driveGain(),100-d.s.gnd)),"",`now ${f1(d.s.gnd)} of 100`,"cp-na")}
+ else if(m.k==="vol"){line=doorRace(C)?`You and your volunteers meet about ${Math.round(Math.min(DOORN,doorVoters(C)*DOORMAX))} voters. No money needed.`:"Volunteers knock on doors. No money needed.";also=fig("Organization","+"+f1(Math.min(driveGain(),100-d.s.gnd)),"",`now ${f1(d.s.gnd)} of 100`,"cp-na")}
  else if(m.k==="press"){line="Pitch local papers, radio and stations. No money needed.";also=fig("Know your name","+"+f1(pressGain(d.s).dn),"points",`now ${Math.round(d.s.nid)}% of voters`,"cp-na")}
  else if(m.k==="town"){const t=townPlan(C),nm=esc(CATS[t.k]);line=`They will ask about ${nm}.`;/* an evening also moves what voters care about, so the card gives the part that is certain */gain=fig("Favorability",sg(t.f),"points",t.f<0?"voters expected an answer":t.laws?"you can point to a result":t.filed?"credit for trying":"for showing up",t.f<0?"cp-dn":"cp-up");also=fig("Your answer",t.laws?"A law":t.filed?"A bill":t.pledged?"A promise":"Nothing yet","",t.laws?`${t.laws} you got passed`:t.filed?"nothing enacted yet":t.pledged?"with no bill behind it":"you can only listen","cp-na")}
  else if(m.k==="rec")line="Tell voters about your record. Half of an ad fades each quarter.";
  else if(m.k==="debate"){const shut=debateClosed(C);line=shut||"Practice against a stand-in. What you practice counts on the night.";const p=[0,1].map(i=>`<i class="${i<d.s.prep?"on":""}"></i>`).join("");gain=`<dl class="cp-na"><dt>Sessions done</dt><dd>${d.s.prep} <i>of 2</i></dd><dd class="rk-ses" aria-hidden="true">${p}</dd></dl>`;also=shut?"":fig("Debate",d.ph.steps.some(s=>s[0]==="Debate")?esc(qlab(d.ph.b+2)):"—","",C.ph==="prim"?"counts in the primary too":"","cp-na")}
- const doIt={fund:"Raise money",vol:"Send volunteers",press:"Call reporters",town:"Hold a town hall",debate:"Prepare"}[m.k]||"Go";
+ const doIt={fund:"Raise money",vol:doorRace(C)?"Knock on doors":"Send volunteers",press:"Call reporters",town:"Hold a town hall",debate:"Prepare"}[m.k]||"Go";
  const btn=m.tiers?`<div class="rk-tier">${m.tiers.map((x,i)=>{const T=m.see[i],off=x.off;return`<button class="s" onclick="${x.act}" ${off?`disabled title="${esc(x.why)}"`:x.tip?`title="${esc(x.tip)}"`:""}><b>${esc(x.cost)}</b><span>${T?`${rkPts(T.fin)} points`:"no target yet"}</span><i class="cp-bar" aria-hidden="true"><span style="width:${T?cl(T.fin/top*100,0,100).toFixed(0):0}%"></span></i></button>`}).join("")}</div>`
   :`<button class="s" onclick="${m.act}" ${m.off?`disabled title="${esc(m.why)}"`:""}>${m.off&&m.why&&!/slot is left/.test(m.why)?esc(m.why.replace(/\.$/,"")):m.off?"No slot left":doIt+" · 1 slot"}</button>`;
- return`<article class="rk-op camp-plan" data-move="${m.k}"><header><span class="rk-op-i" aria-hidden="true">${ic(RKART[m.k],20)}</span><b>${esc(m.t)}</b></header><small>${line}</small>${gain||also?`<div class="cp-fig">${gain}${also}</div>`:""}${m.tiers?`<small class="rk-tier-h">What it adds to your share ${by}</small>`:""}${btn}</article>`}
+ return`<article class="rk-op camp-plan" data-move="${m.k}"><header><span class="rk-op-i" aria-hidden="true">${ic(RKART[m.k],20)}</span><b>${esc(m.t)}</b></header><small>${line}</small>${gain||also?`<div class="cp-fig">${gain}${also}</div>`:""}${m.tiers?`<small class="rk-tier-h">What it adds to your share ${by}${rkLate(d,m)}</small>`:""}${btn}</article>`}
 function rkOps(d){
  const L=rkMoves(d),C=d.C;
  for(const m of L)if(m.tiers)m.see=m.tiers.map(x=>x.see);
  // one scale for every bar on the page
- const all=L.flatMap(m=>m.tiers?m.see:[rkTry(d,m.k)]).filter(Boolean).map(o=>o.fin),top=Math.max(.5,...all);
+ const all=L.flatMap(m=>m.tiers?m.see:[rkTry(d,m.k),{fin:rkKeep(d,m.k)||0}]).filter(Boolean).map(o=>o.fin),top=Math.max(.5,...all);
  const time=L.filter(m=>!m.tiers),cash=L.filter(m=>m.tiers);
  return`<section class="rk-ops" id="campaign" aria-label="This quarter’s moves"><header class="rk-ops-h"><h3 class="rk-h">This quarter’s moves</h3><p>${d.ph.left===0?"The last quarter before "+esc(d.ph.target):nn(d.ph.left,"quarter")+" to go until "+esc(d.ph.target)}. Your message is <b>${esc(d.tr.t)}</b> (${d.tr.kind=="delivered"?"you delivered it":d.tr.kind=="tried"?"you only tried":"nothing behind it"}).</p>${rkWallet()}</header>
  <h4 class="rk-ops-g">Spend your time</h4><div class="rk-ops-r rk-ops-time">${time.map(m=>rkCard(d,m,top)).join("")}</div>
@@ -212,6 +215,13 @@ function precinctMatch(d){
  ${candidate(rival,"pc-away",rival?(d.riv.length>1?"Top rival":"Opponent"):fallback,rival?rkPct(other):d.primary?"—":d.pres?d.gp.majority+" EV":rkPct(100-mine))}
  </section>`
 }
+// Plans first, because a plan spends half a quarter; the single moves sit below, closed until the player asks for them, starts spending the quarter move by move, or has no plan left to choose.
+// Once opened or closed by hand the fold stays that way for the quarter, because every move redraws the page. A view state only: never saved.
+let RKF={q:-1,o:0};
+function rkFold(e){RKF={q:G.n.q,o:e.open?1:0}}
+function rkPlansFirst(d){const b=campaignBriefH(d.C,d.pwhy,d.gp),ops=rkOps(d);if(!b)return ops;
+ const plan=/onclick="campPlan\([^"]*"\s*>/.test(b),open=RKF.q===G.n.q?RKF.o:!plan||G.cap<slotMax();
+ return`<div class="rk-plans">${b}</div><details class="rk-fold" ${open?"open":""} ontoggle="rkFold(this)"><summary><b>Or choose each move yourself</b> <small>${G.cap} of ${slotMax()} schedule slots · ${esc(hqMoney(G.cash))} left</small></summary>${ops}</details>`}
 function rkA(d){
  const {C}=d;if(!d.inR)return rkOut(d);
  const ph=d.ph;
@@ -219,7 +229,7 @@ function rkA(d){
  ${rkTrack(d)}
  ${rkVsShown()?"":precinctMatch(d)}
  ${rkTerrain(d)}
- ${rkOps(d)}
+ ${rkPlansFirst(d)}
  <div class="rk-board">
   <section class="rk-pane rk-stand"><h3 class="rk-h">${rkVsShown()&&!d.primary&&!d.pres?"What is moving the race":"Where you stand"}</h3>${rkVsShown()&&!d.primary&&!d.pres?"":rkStandH(d)}${rkTrend(d,110)}<p class="m rk-why">${rkWhy(d)}</p>${rkGaps(d)}</section>
   <section class="rk-pane rk-fieldp"><h3 class="rk-h">${d.primary?"Your rivals for the nomination":"Your opponents"}</h3>${d.riv.length?rkField(d):`<p class="m">No named opponent yet; the field settles after the primary.</p>`}${d.primary?`<p class="m rk-fine">${C.k=="pres"?"Delegates are decided round by round. ":"The nomination is decided in one round. "}Your standing in the party, not the general-election poll, is what you have to move.</p>`:""}${C.prim&&C.prim[d.me.p]?`<h3 class="rk-h">${PN(d.me.p)} primary result</h3>${C.prim[d.me.p].rounds.map(r=>`<div class="rk-fine">${esc(r.n)}: ${r.res.map(x=>`${esc((who(x.id)||{nm:"?"}).nm)} ${f1(x.sh)}%`).join(" · ")}${r.drop?` (${esc((who(r.drop[0])||{nm:""}).nm)} withdraws)`:""}</div>`).join("")}`:""}</section>

@@ -164,7 +164,7 @@ function campTick(){const me=G.me,yr=Y0(),q=G.n.q;me.nid=cl((me.nid||fame())+(fa
  aiAct(C,ey?[.12,.2,.28,.4][qy]:.05);campEvents(C);
  // staff are paid from campaign funds
  hqPay(C);
- const gk=gndKeep(C);for(const id in C.cs){const s=C.cs[id];s.ad*=.5;s.gnd*=gk;s.fav*=.85;precinctDecay(s,q)}
+ const gk=gndKeep(C);for(const id in C.cs){const s=C.cs[id];s.ad*=.5;s.gnd*=gk;if(s.met)s.met*=.5;s.fav*=.85;precinctDecay(s,q)}
  decayStock(C)
  if(C.log.length>30)C.log.length=30}
 // each state's advertising stock fades once per quarter, however many candidates there are
@@ -430,7 +430,7 @@ function campaignOutlook(C,buy,scope,left=quartersToElection(C)){
   const mk=()=>{const X={...C,cs:{...C.cs},sa:C.sa?structuredClone(C.sa):C.sa};for(const id of ids)X.cs[id]=structuredClone(C.cs[id]);return X};
   const at=scope&&scope!=="nat"?scope:G.home,o=C.k=="pres"?{st:at,dl:G.S[at].lean,poll:1}:{poll:1},A=mk(),B=mk(),prim=contestedPrimary(C),sh=prim?(X=>primShares(X,X.hop[me.p],me.p)[me.id]):(X=>{const x=shareOf(X,o);return C.ind?100*x.V[C.ind===me?"I":me.p]:me.p==="D"?x.sh:100-x.sh});
   const b0=sh(A);buy(B);const now=sh(B)-b0;
-  const gk=gndKeep(C);for(let i=0;i<left;i++)for(const X of[A,B]){decayStock(X);for(const id of ids){const c=X.cs[id];c.ad*=.5;c.gnd*=gk;c.fav*=.85}}
+  const gk=gndKeep(C);for(let i=0;i<left;i++)for(const X of[A,B]){decayStock(X);for(const id of ids){const c=X.cs[id];c.ad*=.5;c.gnd*=gk;c.fav*=.85;if(c.met)c.met*=.5}}
   return{now,fin:sh(B)-sh(A),prim}}catch(e){return null}}
 function adOutlook(C,kind,t,scope,target,left){const q=campaignAdQuote(C,kind,t,scope,target);if(q.reason&&!/fundraise first/i.test(q.reason))return null;
  return campaignOutlook(C,X=>adEffect(X,kind,(t===3?q.cost*SMALLEFF:q.cost)*adEffK(C,scope),scope,target),scope,left)}
@@ -459,8 +459,8 @@ const roadStop=C=>{const p=cs(C,G.me).pr||{};return["s","u","r"].reduce((a,b)=>(
 function campPlans(C){const me=G.me,s=cs(C,me),left=quartersToElection(C),q=G.n.q,gk=gndKeep(C),mine=X=>cs(X,me),out=f=>{const o=campaignOutlook(C,f,null,left);return o&&Number.isFinite(o.fin)?o:{now:0,fin:0}},
   done=k=>!!(C.pl&&C.pl.q===q&&C.pl.d[k]),L=[],add=(k,parts,f,x={})=>{const P=parts.slice(0,Math.min(2,Math.max(1,G.cap))),o=f(P.map(p=>p.k));L.push({k,parts:P,cost:P.filter(p=>!p.free).length,now:o.now,fin:o.fin,done:done(k)||!P.length,none:k==="party"&&!P.length&&!done(k),...x})};
  const g=driveGain();
- add("org",[s.gv!==q&&s.gnd<100?{k:"drive",f:volunteerDrive}:0,s.vt!==q&&leadersOf(C)<LEADMAX&&left>0&&G.cash>=leadCost(C)?{k:"lead",f:trainLeaders}:0].filter(Boolean),K=>{const dr=X=>{if(K.includes("drive")){const c=mine(X);c.gnd=cl(c.gnd+g,0,100)}},o=out(dr);
-  if(!K.includes("lead"))return o;let later=0;for(let i=1;i<=left;i++)later+=LEADGAIN*Math.pow(gk,-i);return{now:o.now,fin:out(X=>{dr(X);const c=mine(X);c.gnd=cl(c.gnd+later,0,100/Math.pow(gk,left))}).fin}},{gnd:s.gv!==q?g:0});
+ add("org",[s.gv!==q&&s.gnd<100?{k:"drive",f:volunteerDrive}:0,s.vt!==q&&leadersOf(C)<LEADMAX&&left>0&&G.cash>=leadCost(C)?{k:"lead",f:trainLeaders}:0].filter(Boolean),K=>{const dr=X=>{if(K.includes("drive"))driveOn(X,mine(X),g)},o=out(dr);
+  if(!K.includes("lead"))return o;let later=0;for(let i=1;i<=left;i++)later+=LEADGAIN*Math.pow(gk,-i);return{now:o.now,fin:out(X=>{dr(X);const c=mine(X);c.gnd=cl(c.gnd+later,0,100/Math.pow(gk,left));if(doorRace(C))c.met=(c.met||0)+Math.min(DOORN,doorVoters(C)*DOORMAX)*(Math.pow(2,left+1)-2)}).fin}},{gnd:s.gv!==q?g:0});
  const call=fundAmt(contestOffice(C),.5),n=Math.min(2,Math.max(1,G.cap)),gain=(f,l)=>{const w=a=>{const o=campaignOutlook(C,X=>f(X,a),null,l);return o?o.fin:0};return w(G.cash+call*n)-w(G.cash)},eff=adEffK(C,"nat");
  const late=gain((X,a)=>{if(a>0)adEffect(X,"rec",a*eff,"nat",null)},Math.min(left,1)),field=gain((X,a)=>{if(a>0)buyField(X,me,a*fldEffK(C),HQ().fld?.4:0)},left);
  add("fund",[{k:"fund",f:fund},{k:"fund",f:fund}],()=>({now:0,fin:Math.max(late,field)}),{call,done:false,late:late>=field});
@@ -482,6 +482,8 @@ function campPlan(k,label){planJoin();if(typeof chxAct==="function")return chxAc
 // The shared "who this touches" and "what changed" cards (choices.js), where the build has them.
 function planJoin(){if(typeof CXP==="object"&&CXP&&!CXP.plan)CXP.plan=k=>()=>campPlanDo(k)}
 const outlookShort=o=>o?`${sg(o.now)} → ${sg(o.fin)}`:"";
+// The end of an ad button: what the buy adds, or that this small audience has already heard it this quarter.
+const adTail=o=>o?" · "+outlookShort(o)+" points":" · used this quarter";
 const outlookTip=o=>o?` · Expected gain: ${sg(o.now)} points ${o.prim?"of the primary vote ":""}now, ${sg(o.fin)} by ${o.prim?"the primary":"election day"}; each further buy adds less.`:"";
 // Read-only quote: marginal gain of buyField, including director and 100-point ceiling.
 function fieldOffer(C,s,t){
@@ -528,9 +530,14 @@ function trainLeaders(){const C=inC();if(!C)return;const s=cs(C,G.me);if(leaders
  C.vl=leadersOf(C)+1;s.vt=G.n.q;C.log.unshift({q:G.n.q,t:"you train volunteers to lead their own neighborhoods"});msg=`Volunteer leaders trained: each later volunteer weekend brings ${LEADGAIN} more organization (now ${f1(driveGain())}).`;render()}
 function pressGain(s){const rec=(G.me.acc||[]).length;return{dn:2+2*(1-s.nid/100),df:1+Math.min(3,rec*.7)}}
 function nidGain(C,kind,t,scope,target){try{const q=campaignAdQuote(C,kind,t,scope,target);if(q.reason&&!/fundraise first/i.test(q.reason))return null;const me=G.me,X={...C,cs:{...C.cs}};X.cs[me.id]=structuredClone(C.cs[me.id]);if(target&&C.cs[target.id])X.cs[target.id]=structuredClone(C.cs[target.id]);const n0=X.cs[me.id].nid;adEffect(X,kind,t===3?q.cost*SMALLEFF:q.cost,scope,target);return X.cs[me.id].nid-n0}catch(e){return null}}
+// One weekend at the doors: volunteers build the organization, and in a race for a legislature the candidate goes too and meets voters. Applies it to the real race, or to a copy for a forecast.
+function driveOn(C,s,g=driveGain()){s.gnd=cl(s.gnd+g,0,100);if(doorRace(C))s.met=(s.met||0)+Math.min(DOORN,doorVoters(C)*DOORMAX)}
+const doorRound=C=>(Math.round(doorVoters(C)/100)*100).toLocaleString("en-US");
+// What a move adds up to if it is made now and in every quarter left before the vote. A forecast on copies of the race, so it changes nothing.
+function campKeep(C,f){let t=0;for(let l=quartersToElection(C);l>=0;l--){const o=campaignOutlook(C,f,null,l);if(!o||!Number.isFinite(o.fin))return null;t+=o.fin}return t}
 function volunteerDrive(){const C=inC();if(!C)return;const s=cs(C,G.me);if(s.gv===G.n.q){msg="Your volunteers already turned out this quarter; a second drive would only tire them.";return render()}if(!campSlot(C))return;
- const g=driveGain(),b=s.gnd;s.gnd=cl(s.gnd+g,0,100);s.gv=G.n.q;C.log.unshift({q:G.n.q,t:"volunteers knock doors for you"});
- msg=`A volunteer weekend: ground organization +${f1(s.gnd-b)} (now ${f1(s.gnd)} of 100). ${primPm(C,"nat")?"Volunteers stay on until the primary, so early drives keep working.":"Door-knocking fades by about a third each quarter, so late drives count most."}`;render()}
+ const g=driveGain(),b=s.gnd,m0=s.met||0;driveOn(C,s,g);s.gv=G.n.q;const met=Math.round((s.met||0)-m0);C.log.unshift({q:G.n.q,t:met?`you and your volunteers knock on doors; you meet about ${met} voters`:"volunteers knock doors for you"});
+ msg=`${met?`You met about ${met} voters at their doors, out of about ${doorRound(C)} who vote in this district. Half of what a visit wins fades each quarter. `:"A volunteer weekend: "}${met?"Ground":"ground"} organization +${f1(s.gnd-b)} (now ${f1(s.gnd)} of 100). ${primPm(C,"nat")?"Volunteers stay on until the primary, so early drives keep working.":"Door-knocking fades by about a third each quarter, so late drives count most."}`;render()}
 function localPress(){const C=inC();if(!C)return;const s=cs(C,G.me);if(s.lp===G.n.q){msg="Reporters have already heard your story this quarter; there is no new angle until next quarter.";return render()}if(!campSlot(C))return;
  const me=G.me,rec=(me.acc||[]).length,pq=pressGain(s),dn=pq.dn,df=pq.df,n0=s.nid,f0=s.fav;s.nid=cl(s.nid+dn,0,100);s.fav=cl(s.fav+df,-60,60);s.lp=G.n.q;C.log.unshift({q:G.n.q,t:"you pitch local papers, radio and stations"});
  msg=`Local press: name recognition +${f1(s.nid-n0)} (now ${f1(s.nid)}%), favorability +${f1(s.fav-f0)}.${rec?` Your record of ${rec} law${rec>1?"s":""} gave reporters something to print.`:" With little record to show, the stories stay short."}`;render()}
@@ -721,14 +728,14 @@ function mkNight(C,ex,R,yr,out){const en={yr,fr:[],sum:[],seen:0,t:0},c=C||ex.fi
  en.cons=consq(C,r);return en}
 // The player's own result separates what the campaign controlled from circumstances, so a loss says what to change.
 // Shown only after the race is decided; the terms are the published model terms, the hidden ones are not listed.
-const CAMP_TERMS=["Name recognition","Favorability","Advertising","Ground game","Endorsements","Debate"];
+const CAMP_TERMS=["Name recognition","Favorability","Advertising","Ground game","Voters you met","Endorsements","Debate"];
 function whyRace(P,s,won){
  const t=(P||[]).map(x=>[x[0],x[1]*s]).filter(x=>Math.abs(x[1])>=.05),camp=t.filter(x=>CAMP_TERMS.includes(x[0])),rest=t.filter(x=>!CAMP_TERMS.includes(x[0])).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3);
  if(!camp.length)return why(P||[],s);
  const net=camp.reduce((a,x)=>a+x[1],0),weak=camp.slice().sort((a,b)=>a[1]-b[1])[0],f=x=>`${x[0]} ${sg(x[1])}`;
  return `${rest.length?`Circumstances: ${rest.map(f).join(", ")}. `:""}Your campaign: ${camp.map(f).join(", ")}, ${sg(net)} in all (points, from your side).${!won&&weak[1]<0?` Your weakest lever was ${weak[0].toLowerCase()}.`:""}`}
 // The front page tells the race as a newspaper would; the numbers behind it go to the small "Why you won" chart (G.rw, read by pressWhyH).
-const RW_WORD={"Partisan lean":"the state’s partisan lean","Incumbency":"incumbency","Economic mood":"the mood of the economy","Ideology fit":"how closely your views match the voters’","Name recognition":"your name recognition","Favorability":"how voters regard you","Advertising":"your advertising","Ground game":"your field organization","Endorsements":"your endorsements","Debate":"your debate performance"};
+const RW_WORD={"Voters you met":"the voters you met at their doors","Partisan lean":"the state’s partisan lean","Incumbency":"incumbency","Economic mood":"the mood of the economy","Ideology fit":"how closely your views match the voters’","Name recognition":"your name recognition","Favorability":"how voters regard you","Advertising":"your advertising","Ground game":"your field organization","Endorsements":"your endorsements","Debate":"your debate performance"};
 const rwList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 function rwStore(h,o){G.rwl=G.rwl||{};G.rwl[h]=o;const ks=Object.keys(G.rwl);while(ks.length>6)delete G.rwl[ks.shift()]}
 // What moved between the last published poll and the count, in the model's own terms (the quarter's snapshot against the result), for the election-night line. Pure.
