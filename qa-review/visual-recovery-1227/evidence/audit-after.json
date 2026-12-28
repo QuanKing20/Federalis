@@ -1,8 +1,8 @@
 {
- "url": "http://127.0.0.1:58427/index.html?storage=idb&saveworker=1&tfui=1&pid75=1&ch80=1&ch79=on&ch76=on&ch70c=B&ch70h=A&ch67l=A&ch67s=B&ch59=on&ch59v=A&elx=1&ofx=1&ch89=1&ch57cat=1&ch92=1&ch94=1&ch95=1&ch96=1&ch97=1&ch98=1&ch100=1&ch101=1&ch102=1&ch103=1&ch104=1&ch105=1&ch106=1&ch107=1&ch109=1&techsave=1",
+ "url": "http://127.0.0.1:50432/index.html?storage=idb&saveworker=1&tfui=1&pid75=1&ch80=1&ch79=on&ch76=on&ch70c=B&ch70h=A&ch67l=A&ch67s=B&ch59=on&ch59v=A&elx=1&ofx=1&ch89=1&ch57cat=1&ch92=1&ch94=1&ch95=1&ch96=1&ch97=1&ch98=1&ch100=1&ch101=1&ch102=1&ch103=1&ch104=1&ch105=1&ch106=1&ch107=1&ch109=1&techsave=1",
  "receipt": {
   "files": 2099,
-  "hash": "be9a372aaac3ef5bebfbb28b9cadd6b93c78867ea1f70b2c833509d4a1d4bc56"
+  "hash": "1ba6bf128353c426a6336d738522655a2b80dc6d2a88b4f89cb3957f61aff990"
  },
  "node": "v26.14.0",
  "browser": "161.0.8219.4",
@@ -11,11 +11,11 @@
    "vp": "1366x768",
    "tab": "Office",
    "view": "top",
-   "clickMs": 97.9,
+   "clickMs": 63.1,
    "metrics": {
     "tab": "Office",
-    "renderMedian": 28.9,
-    "renderMin": 25.2,
+    "renderMedian": 17.2,
+    "renderMin": 16.5,
     "heapMB": 57.5,
     "dom": 879,
     "brokenImgs": 0,
@@ -36,11 +36,11 @@
    "vp": "1366x768",
    "tab": "Stories",
    "view": "top",
-   "clickMs": 143.9,
+   "clickMs": 83.4,
    "metrics": {
     "tab": "Stories",
-    "renderMedian": 23.7,
-    "renderMin": 23,
+    "renderMedian": 14.8,
+    "renderMin": 14.6,
     "heapMB": 57.5,
     "dom": 1310,
     "brokenImgs": 0,
@@ -54,18 +54,18 @@
     ],
     "mainOverflow": 0
    },
-   "count": 8,
+   "count": 10,
    "texts": 99
   },
   {
    "vp": "1366x768",
    "tab": "People",
    "view": "top",
-   "clickMs": 145.2,
+   "clickMs": 94.7,
    "metrics": {
     "tab": "People",
-    "renderMedian": 14.3,
-    "renderMin": 13.7,
+    "renderMedian": 11.5,
+    "renderMin": 10.6,
     "heapMB": 57.5,
     "dom": 2985,
     "brokenImgs": 0,
@@ -100,17 +100,17 @@
     "mainOverflow": 0
    },
    "count": 8,
-   "texts": 106
+   "texts": 105
   },
   {
    "vp": "1366x768",
    "tab": "Elections",
    "view": "top",
-   "clickMs": 141.2,
+   "clickMs": 80.1,
    "metrics": {
     "tab": "Elections",
-    "renderMedian": 62.9,
-    "renderMin": 59.6,
+    "renderMedian": 35.6,
+    "renderMin": 34.1,
     "heapMB": 57.5,
     "dom": 2342,
     "brokenImgs": 0,
@@ -139,11 +139,11 @@
    "vp": "1366x768",
    "tab": "Legislature",
    "view": "top",
-   "clickMs": 182,
+   "clickMs": 106,
    "metrics": {
     "tab": "Legislature",
-    "renderMedian": 58,
-    "renderMin": 42.2,
+    "renderMedian": 32.3,
+    "renderMin": 23.7,
     "heapMB": 57.5,
     "dom": 1540,
     "brokenImgs": 0,
@@ -159,11 +159,11 @@
    "vp": "1366x768",
    "tab": "Draft",
    "view": "top",
-   "clickMs": 88.4,
+   "clickMs": 43.8,
    "metrics": {
     "tab": "Draft",
-    "renderMedian": 17.9,
-    "renderMin": 13.7,
+    "renderMedian": 9.5,
+    "renderMin": 9.1,
     "heapMB": 57.5,
     "dom": 600,
     "brokenImgs": 0,
@@ -179,11 +179,11 @@
    "vp": "1366x768",
    "tab": "Laws",
    "view": "top",
-   "clickMs": 132.5,
+   "clickMs": 73.5,
    "metrics": {
     "tab": "Laws",
-    "renderMedian": 28.3,
-    "renderMin": 23.2,
+    "renderMedian": 16.1,
+    "renderMin": 15.5,
     "heapMB": 57.5,
     "dom": 1239,
     "brokenImgs": 0,
@@ -199,11 +199,11 @@
    "vp": "1366x768",
    "tab": "Executive",
    "view": "top",
-   "clickMs": 129.9,
+   "clickMs": 66.8,
    "metrics": {
     "tab": "Executive",
-    "renderMedian": 26.8,
-    "renderMin": 25.8,
+    "renderMedian": 16.8,
+    "renderMin": 15.1,
     "heapMB": 57.5,
     "dom": 874,
     "brokenImgs": 0,
@@ -228,11 +228,11 @@
    "vp": "1366x768",
    "tab": "Courts",
    "view": "top",
-   "clickMs": 84.4,
+   "clickMs": 51.1,
    "metrics": {
     "tab": "Courts",
-    "renderMedian": 27.5,
-    "renderMin": 23.1,
+    "renderMedian": 15.4,
+    "renderMin": 15.1,
     "heapMB": 57.5,
     "dom": 856,
     "brokenImgs": 0,
@@ -257,11 +257,11 @@
    "vp": "1366x768",
    "tab": "Justice",
    "view": "top",
-   "clickMs": 133.8,
+   "clickMs": 66.7,
    "metrics": {
     "tab": "Justice",
-    "renderMedian": 28.4,
-    "renderMin": 27,
+    "renderMedian": 17.3,
+    "renderMin": 16.8,
     "heapMB": 57.5,
     "dom": 1009,
     "brokenImgs": 0,
@@ -302,11 +302,11 @@
    "vp": "1366x768",
    "tab": "State",
    "view": "top",
-   "clickMs": 76.3,
+   "clickMs": 43.7,
    "metrics": {
     "tab": "State",
-    "renderMedian": 28.6,
-    "renderMin": 26.8,
+    "renderMedian": 17.5,
+    "renderMin": 16,
     "heapMB": 57.5,
     "dom": 925,
     "brokenImgs": 0,
@@ -347,11 +347,11 @@
    "vp": "1366x768",
    "tab": "Economy",
    "view": "top",
-   "clickMs": 97,
+   "clickMs": 66.8,
    "metrics": {
     "tab": "Economy",
-    "renderMedian": 22.9,
-    "renderMin": 20.2,
+    "renderMedian": 17.4,
+    "renderMin": 16.6,
     "heapMB": 57.5,
     "dom": 1072,
     "brokenImgs": 0,
@@ -392,11 +392,11 @@
    "vp": "1366x768",
    "tab": "Energy",
    "view": "top",
-   "clickMs": 152,
+   "clickMs": 91.7,
    "metrics": {
     "tab": "Energy",
-    "renderMedian": 40.8,
-    "renderMin": 29.2,
+    "renderMedian": 25.9,
+    "renderMin": 24.8,
     "heapMB": 57.5,
     "dom": 1458,
     "brokenImgs": 0,
@@ -437,11 +437,11 @@
    "vp": "1366x768",
    "tab": "News",
    "view": "top",
-   "clickMs": 139,
+   "clickMs": 71.7,
    "metrics": {
     "tab": "News",
     "renderMedian": 16.5,
-    "renderMin": 14.5,
+    "renderMin": 15.6,
     "heapMB": 57.5,
     "dom": 812,
     "brokenImgs": 0,
@@ -466,11 +466,11 @@
    "vp": "1366x768",
    "tab": "History",
    "view": "top",
-   "clickMs": 86.1,
+   "clickMs": 48.8,
    "metrics": {
     "tab": "History",
-    "renderMedian": 24.5,
-    "renderMin": 22.9,
+    "renderMedian": 16.4,
+    "renderMin": 14.8,
     "heapMB": 57.5,
     "dom": 805,
     "brokenImgs": 0,
@@ -511,12 +511,12 @@
    "vp": "1440x900",
    "tab": "Office",
    "view": "top",
-   "clickMs": 104.6,
+   "clickMs": 72.3,
    "metrics": {
     "tab": "Office",
-    "renderMedian": 18,
-    "renderMin": 17.2,
-    "heapMB": 48.1,
+    "renderMedian": 28.1,
+    "renderMin": 25.8,
+    "heapMB": 42.6,
     "dom": 879,
     "brokenImgs": 0,
     "imgs": 6,
@@ -543,12 +543,12 @@
    "vp": "1440x900",
    "tab": "Stories",
    "view": "top",
-   "clickMs": 133.7,
+   "clickMs": 125.5,
    "metrics": {
     "tab": "Stories",
-    "renderMedian": 23.3,
-    "renderMin": 20.9,
-    "heapMB": 48.1,
+    "renderMedian": 22.4,
+    "renderMin": 22.1,
+    "heapMB": 42.6,
     "dom": 1310,
     "brokenImgs": 0,
     "imgs": 22,
@@ -575,12 +575,12 @@
    "vp": "1440x900",
    "tab": "People",
    "view": "top",
-   "clickMs": 124.4,
+   "clickMs": 150.7,
    "metrics": {
     "tab": "People",
-    "renderMedian": 18.2,
-    "renderMin": 17.6,
-    "heapMB": 48.1,
+    "renderMedian": 19.1,
+    "renderMin": 17.2,
+    "heapMB": 42.6,
     "dom": 2985,
     "brokenImgs": 0,
     "imgs": 144,
@@ -614,7 +614,7 @@
     "mainOverflow": 0
    },
    "count": 6,
-   "texts": 121
+   "texts": 119
   },
   {
    "vp": "1440x900",
@@ -627,12 +627,12 @@
    "vp": "1440x900",
    "tab": "Elections",
    "view": "top",
-   "clickMs": 146.9,
+   "clickMs": 116.1,
    "metrics": {
     "tab": "Elections",
-    "renderMedian": 54.1,
-    "renderMin": 50.3,
-    "heapMB": 48.1,
+    "renderMedian": 54.3,
+    "renderMin": 52.1,
+    "heapMB": 42.6,
     "dom": 2342,
     "brokenImgs": 0,
     "imgs": 8,
@@ -667,12 +667,12 @@
    "vp": "1440x900",
    "tab": "Legislature",
    "view": "top",
-   "clickMs": 242.7,
+   "clickMs": 161.9,
    "metrics": {
     "tab": "Legislature",
-    "renderMedian": 55.4,
-    "renderMin": 49.4,
-    "heapMB": 48.1,
+    "renderMedian": 43.5,
+    "renderMin": 39,
+    "heapMB": 42.6,
     "dom": 1540,
     "brokenImgs": 0,
     "imgs": 11,
@@ -694,12 +694,12 @@
    "vp": "1440x900",
    "tab": "Draft",
    "view": "top",
-   "clickMs": 91.8,
+   "clickMs": 63.3,
    "metrics": {
     "tab": "Draft",
-    "renderMedian": 19.7,
-    "renderMin": 13.2,
-    "heapMB": 48.1,
+    "renderMedian": 14.3,
+    "renderMin": 13.6,
+    "heapMB": 42.6,
     "dom": 600,
     "brokenImgs": 0,
     "imgs": 5,
@@ -721,12 +721,12 @@
    "vp": "1440x900",
    "tab": "Laws",
    "view": "top",
-   "clickMs": 129.1,
+   "clickMs": 96.9,
    "metrics": {
     "tab": "Laws",
-    "renderMedian": 27,
-    "renderMin": 26.3,
-    "heapMB": 48.1,
+    "renderMedian": 29.4,
+    "renderMin": 16,
+    "heapMB": 42.6,
     "dom": 1239,
     "brokenImgs": 0,
     "imgs": 9,
@@ -748,12 +748,12 @@
    "vp": "1440x900",
    "tab": "Executive",
    "view": "top",
-   "clickMs": 101.3,
+   "clickMs": 93.3,
    "metrics": {
     "tab": "Executive",
-    "renderMedian": 28.2,
-    "renderMin": 27.8,
-    "heapMB": 48.1,
+    "renderMedian": 24.6,
+    "renderMin": 23.9,
+    "heapMB": 42.6,
     "dom": 874,
     "brokenImgs": 0,
     "imgs": 16,
@@ -784,12 +784,12 @@
    "vp": "1440x900",
    "tab": "Courts",
    "view": "top",
-   "clickMs": 123.8,
+   "clickMs": 77.2,
    "metrics": {
     "tab": "Courts",
-    "renderMedian": 30,
-    "renderMin": 23.7,
-    "heapMB": 48.1,
+    "renderMedian": 22.8,
+    "renderMin": 22.1,
+    "heapMB": 42.6,
     "dom": 856,
     "brokenImgs": 0,
     "imgs": 16,
@@ -820,12 +820,12 @@
    "vp": "1440x900",
    "tab": "Justice",
    "view": "top",
-   "clickMs": 119.5,
+   "clickMs": 99.7,
    "metrics": {
     "tab": "Justice",
-    "renderMedian": 21.6,
-    "renderMin": 20.4,
-    "heapMB": 48.1,
+    "renderMedian": 28.4,
+    "renderMin": 25.5,
+    "heapMB": 42.6,
     "dom": 1009,
     "brokenImgs": 0,
     "imgs": 2,
@@ -872,12 +872,12 @@
    "vp": "1440x900",
    "tab": "State",
    "view": "top",
-   "clickMs": 115.5,
+   "clickMs": 66.7,
    "metrics": {
     "tab": "State",
-    "renderMedian": 22.6,
-    "renderMin": 19.1,
-    "heapMB": 48.1,
+    "renderMedian": 25.6,
+    "renderMin": 24.3,
+    "heapMB": 42.6,
     "dom": 925,
     "brokenImgs": 0,
     "imgs": 2,
@@ -924,12 +924,12 @@
    "vp": "1440x900",
    "tab": "Economy",
    "view": "top",
-   "clickMs": 165,
+   "clickMs": 109.2,
    "metrics": {
     "tab": "Economy",
-    "renderMedian": 30.1,
-    "renderMin": 20.4,
-    "heapMB": 48.1,
+    "renderMedian": 27.1,
+    "renderMin": 26.2,
+    "heapMB": 42.6,
     "dom": 1072,
     "brokenImgs": 0,
     "imgs": 2,
@@ -976,12 +976,12 @@
    "vp": "1440x900",
    "tab": "Energy",
    "view": "top",
-   "clickMs": 121.1,
+   "clickMs": 170.4,
    "metrics": {
     "tab": "Energy",
-    "renderMedian": 47.1,
-    "renderMin": 35.9,
-    "heapMB": 48.1,
+    "renderMedian": 37,
+    "renderMin": 32.8,
+    "heapMB": 42.6,
     "dom": 1458,
     "brokenImgs": 0,
     "imgs": 2,
@@ -1028,12 +1028,12 @@
    "vp": "1440x900",
    "tab": "News",
    "view": "top",
-   "clickMs": 116.9,
+   "clickMs": 103,
    "metrics": {
     "tab": "News",
-    "renderMedian": 26.9,
-    "renderMin": 25.7,
-    "heapMB": 48.1,
+    "renderMedian": 25.7,
+    "renderMin": 24.9,
+    "heapMB": 42.6,
     "dom": 812,
     "brokenImgs": 0,
     "imgs": 5,
@@ -1064,12 +1064,12 @@
    "vp": "1440x900",
    "tab": "History",
    "view": "top",
-   "clickMs": 92.3,
+   "clickMs": 86.3,
    "metrics": {
     "tab": "History",
-    "renderMedian": 30.8,
-    "renderMin": 25.3,
-    "heapMB": 48.1,
+    "renderMedian": 24.8,
+    "renderMin": 22.8,
+    "heapMB": 42.6,
     "dom": 805,
     "brokenImgs": 0,
     "imgs": 4,
@@ -1116,12 +1116,12 @@
    "vp": "1920x1080",
    "tab": "Office",
    "view": "top",
-   "clickMs": 110.4,
+   "clickMs": 89.1,
    "metrics": {
     "tab": "Office",
-    "renderMedian": 18.6,
-    "renderMin": 18.3,
-    "heapMB": 33.5,
+    "renderMedian": 26.8,
+    "renderMin": 22.1,
+    "heapMB": 42.6,
     "dom": 879,
     "brokenImgs": 0,
     "imgs": 6,
@@ -1141,12 +1141,12 @@
    "vp": "1920x1080",
    "tab": "Stories",
    "view": "top",
-   "clickMs": 87.8,
+   "clickMs": 136.9,
    "metrics": {
     "tab": "Stories",
-    "renderMedian": 25.7,
-    "renderMin": 23.6,
-    "heapMB": 33.5,
+    "renderMedian": 23.4,
+    "renderMin": 22.4,
+    "heapMB": 42.6,
     "dom": 1310,
     "brokenImgs": 0,
     "imgs": 22,
@@ -1166,12 +1166,12 @@
    "vp": "1920x1080",
    "tab": "People",
    "view": "top",
-   "clickMs": 166.1,
+   "clickMs": 151.9,
    "metrics": {
     "tab": "People",
-    "renderMedian": 17.8,
-    "renderMin": 16.8,
-    "heapMB": 33.5,
+    "renderMedian": 19.4,
+    "renderMin": 18.2,
+    "heapMB": 42.6,
     "dom": 2985,
     "brokenImgs": 0,
     "imgs": 144,
@@ -1211,12 +1211,12 @@
    "vp": "1920x1080",
    "tab": "Elections",
    "view": "top",
-   "clickMs": 136.7,
+   "clickMs": 122.6,
    "metrics": {
     "tab": "Elections",
-    "renderMedian": 58.4,
-    "renderMin": 54.8,
-    "heapMB": 33.5,
+    "renderMedian": 55,
+    "renderMin": 51.2,
+    "heapMB": 42.6,
     "dom": 2342,
     "brokenImgs": 0,
     "imgs": 8,
@@ -1244,12 +1244,12 @@
    "vp": "1920x1080",
    "tab": "Legislature",
    "view": "top",
-   "clickMs": 176.2,
+   "clickMs": 150.2,
    "metrics": {
     "tab": "Legislature",
-    "renderMedian": 48.8,
-    "renderMin": 43.4,
-    "heapMB": 33.5,
+    "renderMedian": 45.2,
+    "renderMin": 43.2,
+    "heapMB": 42.6,
     "dom": 1540,
     "brokenImgs": 0,
     "imgs": 11,
@@ -1264,12 +1264,12 @@
    "vp": "1920x1080",
    "tab": "Draft",
    "view": "top",
-   "clickMs": 124.6,
+   "clickMs": 69.4,
    "metrics": {
     "tab": "Draft",
-    "renderMedian": 16.5,
-    "renderMin": 11.7,
-    "heapMB": 33.5,
+    "renderMedian": 15.5,
+    "renderMin": 14.1,
+    "heapMB": 42.6,
     "dom": 600,
     "brokenImgs": 0,
     "imgs": 5,
@@ -1284,12 +1284,12 @@
    "vp": "1920x1080",
    "tab": "Laws",
    "view": "top",
-   "clickMs": 115.1,
+   "clickMs": 69,
    "metrics": {
     "tab": "Laws",
-    "renderMedian": 25.7,
-    "renderMin": 25.4,
-    "heapMB": 33.5,
+    "renderMedian": 26.1,
+    "renderMin": 24.7,
+    "heapMB": 42.6,
     "dom": 1239,
     "brokenImgs": 0,
     "imgs": 9,
@@ -1304,12 +1304,12 @@
    "vp": "1920x1080",
    "tab": "Executive",
    "view": "top",
-   "clickMs": 106.1,
+   "clickMs": 97.5,
    "metrics": {
     "tab": "Executive",
-    "renderMedian": 24.6,
-    "renderMin": 17,
-    "heapMB": 33.5,
+    "renderMedian": 27.1,
+    "renderMin": 23.4,
+    "heapMB": 42.6,
     "dom": 874,
     "brokenImgs": 0,
     "imgs": 16,
@@ -1333,12 +1333,12 @@
    "vp": "1920x1080",
    "tab": "Courts",
    "view": "top",
-   "clickMs": 93.6,
+   "clickMs": 64.6,
    "metrics": {
     "tab": "Courts",
-    "renderMedian": 23.8,
-    "renderMin": 22.8,
-    "heapMB": 33.5,
+    "renderMedian": 24.1,
+    "renderMin": 21.1,
+    "heapMB": 42.6,
     "dom": 856,
     "brokenImgs": 0,
     "imgs": 16,
@@ -1362,12 +1362,12 @@
    "vp": "1920x1080",
    "tab": "Justice",
    "view": "top",
-   "clickMs": 102,
+   "clickMs": 88.2,
    "metrics": {
     "tab": "Justice",
-    "renderMedian": 35.3,
-    "renderMin": 28.7,
-    "heapMB": 33.5,
+    "renderMedian": 26.2,
+    "renderMin": 26,
+    "heapMB": 42.6,
     "dom": 1009,
     "brokenImgs": 0,
     "imgs": 2,
@@ -1407,12 +1407,12 @@
    "vp": "1920x1080",
    "tab": "State",
    "view": "top",
-   "clickMs": 71.1,
+   "clickMs": 85.7,
    "metrics": {
     "tab": "State",
-    "renderMedian": 30.5,
-    "renderMin": 28.3,
-    "heapMB": 33.5,
+    "renderMedian": 27.5,
+    "renderMin": 26,
+    "heapMB": 42.6,
     "dom": 925,
     "brokenImgs": 0,
     "imgs": 2,
@@ -1452,12 +1452,12 @@
    "vp": "1920x1080",
    "tab": "Economy",
    "view": "top",
-   "clickMs": 573.5,
+   "clickMs": 134.6,
    "metrics": {
     "tab": "Economy",
-    "renderMedian": 28.4,
-    "renderMin": 25.6,
-    "heapMB": 33.5,
+    "renderMedian": 26,
+    "renderMin": 25.4,
+    "heapMB": 42.6,
     "dom": 1072,
     "brokenImgs": 0,
     "imgs": 2,
@@ -1497,12 +1497,12 @@
    "vp": "1920x1080",
    "tab": "Energy",
    "view": "top",
-   "clickMs": 357.2,
+   "clickMs": 159.4,
    "metrics": {
     "tab": "Energy",
-    "renderMedian": 48.3,
-    "renderMin": 43.3,
-    "heapMB": 33.5,
+    "renderMedian": 35.8,
+    "renderMin": 33.2,
+    "heapMB": 42.6,
     "dom": 1458,
     "brokenImgs": 0,
     "imgs": 2,
@@ -1542,12 +1542,12 @@
    "vp": "1920x1080",
    "tab": "News",
    "view": "top",
-   "clickMs": 144.5,
+   "clickMs": 74.5,
    "metrics": {
     "tab": "News",
-    "renderMedian": 27.2,
-    "renderMin": 25,
-    "heapMB": 33.5,
+    "renderMedian": 25.6,
+    "renderMin": 25.1,
+    "heapMB": 42.6,
     "dom": 812,
     "brokenImgs": 0,
     "imgs": 5,
@@ -1571,12 +1571,12 @@
    "vp": "1920x1080",
    "tab": "History",
    "view": "top",
-   "clickMs": 82.9,
+   "clickMs": 68.9,
    "metrics": {
     "tab": "History",
-    "renderMedian": 29.8,
-    "renderMin": 16.3,
-    "heapMB": 33.5,
+    "renderMedian": 22.8,
+    "renderMin": 21.4,
+    "heapMB": 42.6,
     "dom": 805,
     "brokenImgs": 0,
     "imgs": 4,
@@ -1616,12 +1616,12 @@
    "vp": "2560x1440",
    "tab": "Office",
    "view": "top",
-   "clickMs": 64.2,
+   "clickMs": 56.8,
    "metrics": {
     "tab": "Office",
-    "renderMedian": 19,
-    "renderMin": 17.3,
-    "heapMB": 33.5,
+    "renderMedian": 17.7,
+    "renderMin": 16.9,
+    "heapMB": 35.6,
     "dom": 879,
     "brokenImgs": 0,
     "imgs": 6,
@@ -1641,12 +1641,12 @@
    "vp": "2560x1440",
    "tab": "Stories",
    "view": "top",
-   "clickMs": 98.2,
+   "clickMs": 73.7,
    "metrics": {
     "tab": "Stories",
-    "renderMedian": 17,
-    "renderMin": 16.3,
-    "heapMB": 33.5,
+    "renderMedian": 16,
+    "renderMin": 15,
+    "heapMB": 35.6,
     "dom": 1310,
     "brokenImgs": 0,
     "imgs": 22,
@@ -1666,28 +1666,40 @@
    "vp": "2560x1440",
    "tab": "People",
    "view": "top",
-   "clickMs": 98,
+   "clickMs": 98.2,
    "metrics": {
     "tab": "People",
-    "renderMedian": 13,
-    "renderMin": 12.1,
-    "heapMB": 33.5,
+    "renderMedian": 13.4,
+    "renderMin": 11.7,
+    "heapMB": 35.6,
     "dom": 2985,
     "brokenImgs": 0,
     "imgs": 144,
-    "tinyCount": 3,
+    "tinyCount": 15,
     "tiny": [
      {
       "fs": 11,
-      "text": "Colleague"
+      "text": "Chair Stan Shaw"
      },
      {
       "fs": 11,
-      "text": "Standing"
+      "text": "Chair Casey Lombardi"
+     },
+     {
+      "fs": 10,
+      "text": "your seat"
      },
      {
       "fs": 11,
-      "text": "Relationship"
+      "text": "Chair Elena Walker"
+     },
+     {
+      "fs": 11,
+      "text": "Chair Ray Dietrich"
+     },
+     {
+      "fs": 11,
+      "text": "Chair Ray Moreno"
      }
     ],
     "mainOverflow": 0
@@ -1699,12 +1711,12 @@
    "vp": "2560x1440",
    "tab": "Elections",
    "view": "top",
-   "clickMs": 199.9,
+   "clickMs": 75.7,
    "metrics": {
     "tab": "Elections",
-    "renderMedian": 44.5,
-    "renderMin": 41.6,
-    "heapMB": 33.5,
+    "renderMedian": 35.7,
+    "renderMin": 31,
+    "heapMB": 35.6,
     "dom": 2342,
     "brokenImgs": 0,
     "imgs": 8,
@@ -1732,12 +1744,12 @@
    "vp": "2560x1440",
    "tab": "Legislature",
    "view": "top",
-   "clickMs": 131.9,
+   "clickMs": 108.3,
    "metrics": {
     "tab": "Legislature",
-    "renderMedian": 34.5,
-    "renderMin": 33.1,
-    "heapMB": 33.5,
+    "renderMedian": 30.2,
+    "renderMin": 27.2,
+    "heapMB": 35.6,
     "dom": 1540,
     "brokenImgs": 0,
     "imgs": 11,
@@ -1752,12 +1764,12 @@
    "vp": "2560x1440",
    "tab": "Draft",
    "view": "top",
-   "clickMs": 53.4,
+   "clickMs": 74.5,
    "metrics": {
     "tab": "Draft",
-    "renderMedian": 10.4,
-    "renderMin": 9.2,
-    "heapMB": 33.5,
+    "renderMedian": 10.2,
+    "renderMin": 9.1,
+    "heapMB": 35.6,
     "dom": 600,
     "brokenImgs": 0,
     "imgs": 5,
@@ -1772,12 +1784,12 @@
    "vp": "2560x1440",
    "tab": "Laws",
    "view": "top",
-   "clickMs": 114.7,
+   "clickMs": 69.7,
    "metrics": {
     "tab": "Laws",
-    "renderMedian": 17,
-    "renderMin": 15.4,
-    "heapMB": 33.5,
+    "renderMedian": 14.9,
+    "renderMin": 14.7,
+    "heapMB": 35.6,
     "dom": 1239,
     "brokenImgs": 0,
     "imgs": 9,
@@ -1792,12 +1804,12 @@
    "vp": "2560x1440",
    "tab": "Executive",
    "view": "top",
-   "clickMs": 78.8,
+   "clickMs": 57.5,
    "metrics": {
     "tab": "Executive",
-    "renderMedian": 22.1,
-    "renderMin": 18,
-    "heapMB": 33.5,
+    "renderMedian": 16.7,
+    "renderMin": 16.1,
+    "heapMB": 35.6,
     "dom": 874,
     "brokenImgs": 0,
     "imgs": 16,
@@ -1821,12 +1833,12 @@
    "vp": "2560x1440",
    "tab": "Courts",
    "view": "top",
-   "clickMs": 71.4,
+   "clickMs": 43,
    "metrics": {
     "tab": "Courts",
-    "renderMedian": 17.2,
-    "renderMin": 15.6,
-    "heapMB": 33.5,
+    "renderMedian": 15.7,
+    "renderMin": 15.5,
+    "heapMB": 35.6,
     "dom": 856,
     "brokenImgs": 0,
     "imgs": 16,
@@ -1850,12 +1862,12 @@
    "vp": "2560x1440",
    "tab": "Justice",
    "view": "top",
-   "clickMs": 63.8,
+   "clickMs": 59.5,
    "metrics": {
     "tab": "Justice",
-    "renderMedian": 24.4,
-    "renderMin": 15.1,
-    "heapMB": 33.5,
+    "renderMedian": 16.9,
+    "renderMin": 15.8,
+    "heapMB": 35.6,
     "dom": 1009,
     "brokenImgs": 0,
     "imgs": 2,
@@ -1895,12 +1907,12 @@
    "vp": "2560x1440",
    "tab": "State",
    "view": "top",
-   "clickMs": 50.3,
+   "clickMs": 45.4,
    "metrics": {
     "tab": "State",
-    "renderMedian": 18.5,
-    "renderMin": 16.2,
-    "heapMB": 33.5,
+    "renderMedian": 26.3,
+    "renderMin": 18.4,
+    "heapMB": 35.6,
     "dom": 925,
     "brokenImgs": 0,
     "imgs": 2,
@@ -1940,12 +1952,12 @@
    "vp": "2560x1440",
    "tab": "Economy",
    "view": "top",
-   "clickMs": 480.4,
+   "clickMs": 169.4,
    "metrics": {
     "tab": "Economy",
-    "renderMedian": 17.9,
-    "renderMin": 16.6,
-    "heapMB": 33.5,
+    "renderMedian": 19.4,
+    "renderMin": 16.2,
+    "heapMB": 35.6,
     "dom": 1072,
     "brokenImgs": 0,
     "imgs": 2,
@@ -1985,12 +1997,12 @@
    "vp": "2560x1440",
    "tab": "Energy",
    "view": "top",
-   "clickMs": 1260.8,
+   "clickMs": 90.6,
    "metrics": {
     "tab": "Energy",
-    "renderMedian": 28.1,
-    "renderMin": 24.3,
-    "heapMB": 33.5,
+    "renderMedian": 27.3,
+    "renderMin": 26.9,
+    "heapMB": 35.6,
     "dom": 1458,
     "brokenImgs": 0,
     "imgs": 2,
@@ -2030,12 +2042,12 @@
    "vp": "2560x1440",
    "tab": "News",
    "view": "top",
-   "clickMs": 82.9,
+   "clickMs": 63.6,
    "metrics": {
     "tab": "News",
     "renderMedian": 17.2,
-    "renderMin": 16.2,
-    "heapMB": 33.5,
+    "renderMin": 16.6,
+    "heapMB": 35.6,
     "dom": 812,
     "brokenImgs": 0,
     "imgs": 5,
@@ -2059,12 +2071,12 @@
    "vp": "2560x1440",
    "tab": "History",
    "view": "top",
-   "clickMs": 48.9,
+   "clickMs": 45.1,
    "metrics": {
     "tab": "History",
-    "renderMedian": 15.4,
-    "renderMin": 15.1,
-    "heapMB": 33.5,
+    "renderMedian": 16.7,
+    "renderMin": 15.6,
+    "heapMB": 35.6,
     "dom": 805,
     "brokenImgs": 0,
     "imgs": 4,
@@ -2472,6 +2484,138 @@
    },
    "vp": "1366x768",
    "tab": "Office",
+   "view": "top"
+  },
+  {
+   "id": "contrast.comfort:f72e0b9e0b",
+   "check": "contrast.comfort",
+   "severity": "low",
+   "scenario": "Stories",
+   "state": {
+    "label": "1366x768 top",
+    "viewport": [
+     1366,
+     768
+    ],
+    "scale": 1,
+    "scroll": [
+     0,
+     0
+    ]
+   },
+   "selector": "#main-content > div.ch67-ws.ch67-sb:nth-of-type(1) > div.ch67-bar:nth-of-type(1) > div:nth-of-type(1) > small.ch67-kick",
+   "text": "Agenda · Q1 2032",
+   "rect": {
+    "x": 226,
+    "y": 128.3,
+    "w": 129,
+    "h": 15
+   },
+   "measurement": {
+    "metric": "contrast",
+    "value": 6.64,
+    "worst": 5.28,
+    "unit": ":1",
+    "fg": "#f4cd85",
+    "worstBackground": "#4e524c",
+    "samples": 711,
+    "basis": "glyph-pixels",
+    "sizePx": 12,
+    "large": false
+   },
+   "threshold": {
+    "op": ">=",
+    "value": 7
+   },
+   "standard": "Republic reading-comfort target",
+   "message": "\"Agenda · Q1 2032\" meets AA but is below the 7:1 comfort target (6.64:1)",
+   "evidence": {
+    "screenshot": null,
+    "crop": {
+     "x": 218,
+     "y": 120,
+     "w": 145,
+     "h": 31
+    }
+   },
+   "source": null,
+   "assertion": {
+    "scenario": "Stories",
+    "state": "1366x768 top",
+    "check": "contrast.comfort",
+    "selector": "#main-content > div.ch67-ws.ch67-sb:nth-of-type(1) > div.ch67-bar:nth-of-type(1) > div:nth-of-type(1) > small.ch67-kick",
+    "metric": "contrast",
+    "op": ">=",
+    "value": 7
+   },
+   "vp": "1366x768",
+   "tab": "Stories",
+   "view": "top"
+  },
+  {
+   "id": "contrast.comfort:95b51004db",
+   "check": "contrast.comfort",
+   "severity": "low",
+   "scenario": "Stories",
+   "state": {
+    "label": "1366x768 top",
+    "viewport": [
+     1366,
+     768
+    ],
+    "scale": 1,
+    "scroll": [
+     0,
+     0
+    ]
+   },
+   "selector": "div.ch67-ws.ch67-sb:nth-of-type(1) > div.ch67-sb-body:nth-of-type(2) > section.ch67-agenda > div.ch67-lane:nth-of-type(1) > h3 > small",
+   "text": "a live choice with a real cost",
+   "rect": {
+    "x": 286.7,
+    "y": 179.6,
+    "w": 156.9,
+    "h": 15
+   },
+   "measurement": {
+    "metric": "contrast",
+    "value": 6.35,
+    "worst": 5.26,
+    "unit": ":1",
+    "fg": "#d3cabb",
+    "worstBackground": "#4b4d49",
+    "samples": 629,
+    "basis": "glyph-pixels",
+    "sizePx": 12,
+    "large": false
+   },
+   "threshold": {
+    "op": ">=",
+    "value": 7
+   },
+   "standard": "Republic reading-comfort target",
+   "message": "\"a live choice with a real cost\" meets AA but is below the 7:1 comfort target (6.35:1)",
+   "evidence": {
+    "screenshot": null,
+    "crop": {
+     "x": 278,
+     "y": 171,
+     "w": 173,
+     "h": 31
+    }
+   },
+   "source": null,
+   "assertion": {
+    "scenario": "Stories",
+    "state": "1366x768 top",
+    "check": "contrast.comfort",
+    "selector": "div.ch67-ws.ch67-sb:nth-of-type(1) > div.ch67-sb-body:nth-of-type(2) > section.ch67-agenda > div.ch67-lane:nth-of-type(1) > h3 > small",
+    "metric": "contrast",
+    "op": ">=",
+    "value": 7
+   },
+   "vp": "1366x768",
+   "tab": "Stories",
    "view": "top"
   },
   {
@@ -2999,7 +3143,7 @@
    "text": "Party",
    "rect": {
     "x": 775.7,
-    "y": 530.6,
+    "y": 554.6,
     "w": 35.9,
     "h": 15
    },
@@ -3025,7 +3169,7 @@
     "screenshot": null,
     "crop": {
      "x": 767,
-     "y": 522,
+     "y": 546,
      "w": 52,
      "h": 31
     }
@@ -3065,7 +3209,7 @@
    "text": "Wing",
    "rect": {
     "x": 1038.2,
-    "y": 530.6,
+    "y": 554.6,
     "w": 32.3,
     "h": 15
    },
@@ -3091,7 +3235,7 @@
     "screenshot": null,
     "crop": {
      "x": 1030,
-     "y": 522,
+     "y": 546,
      "w": 49,
      "h": 31
     }
@@ -10744,7 +10888,7 @@
    "text": "Trust +14 on a scale from −100 to +100",
    "rect": {
     "x": 351.3,
-    "y": 93.2,
+    "y": 92.3,
     "w": 84,
     "h": 8
    },
@@ -10763,7 +10907,7 @@
     "screenshot": null,
     "crop": {
      "x": 343,
-     "y": 85,
+     "y": 84,
      "w": 100,
      "h": 24
     }
@@ -10803,7 +10947,7 @@
    "text": "Trust +6 on a scale from −100 to +100",
    "rect": {
     "x": 358.3,
-    "y": 133.2,
+    "y": 132.3,
     "w": 84,
     "h": 8
    },
@@ -10822,7 +10966,7 @@
     "screenshot": null,
     "crop": {
      "x": 350,
-     "y": 125,
+     "y": 124,
      "w": 100,
      "h": 24
     }
@@ -10862,7 +11006,7 @@
    "text": "Trust −16 on a scale from −100 to +100",
    "rect": {
     "x": 396.7,
-    "y": 173.2,
+    "y": 172.3,
     "w": 84,
     "h": 8
    },
@@ -10881,7 +11025,7 @@
     "screenshot": null,
     "crop": {
      "x": 388,
-     "y": 165,
+     "y": 164,
      "w": 100,
      "h": 24
     }
@@ -10921,7 +11065,7 @@
    "text": "Trust +4 on a scale from −100 to +100",
    "rect": {
     "x": 373.6,
-    "y": 213.2,
+    "y": 212.3,
     "w": 84,
     "h": 8
    },
@@ -10940,7 +11084,7 @@
     "screenshot": null,
     "crop": {
      "x": 365,
-     "y": 205,
+     "y": 204,
      "w": 100,
      "h": 24
     }
@@ -10980,7 +11124,7 @@
    "text": "Trust −6 on a scale from −100 to +100",
    "rect": {
     "x": 393.7,
-    "y": 253.2,
+    "y": 252.3,
     "w": 84,
     "h": 8
    },
@@ -10999,7 +11143,7 @@
     "screenshot": null,
     "crop": {
      "x": 385,
-     "y": 245,
+     "y": 244,
      "w": 100,
      "h": 24
     }
@@ -11039,7 +11183,7 @@
    "text": "Trust 0 on a scale from −100 to +100",
    "rect": {
     "x": 419.5,
-    "y": 293.2,
+    "y": 292.3,
     "w": 84,
     "h": 8
    },
@@ -11058,7 +11202,7 @@
     "screenshot": null,
     "crop": {
      "x": 411,
-     "y": 285,
+     "y": 284,
      "w": 100,
      "h": 24
     }
@@ -11098,7 +11242,7 @@
    "text": "Trust +1 on a scale from −100 to +100",
    "rect": {
     "x": 356.7,
-    "y": 333.2,
+    "y": 332.3,
     "w": 84,
     "h": 8
    },
@@ -11117,7 +11261,7 @@
     "screenshot": null,
     "crop": {
      "x": 348,
-     "y": 325,
+     "y": 324,
      "w": 100,
      "h": 24
     }
@@ -11157,7 +11301,7 @@
    "text": "Trust +2 on a scale from −100 to +100",
    "rect": {
     "x": 340.1,
-    "y": 373.2,
+    "y": 372.3,
     "w": 84,
     "h": 8
    },
@@ -11176,7 +11320,7 @@
     "screenshot": null,
     "crop": {
      "x": 332,
-     "y": 365,
+     "y": 364,
      "w": 100,
      "h": 24
     }
@@ -36817,10 +36961,10 @@
  ],
  "metrics": {
   "1366x768:Office": {
-   "clickMs": 97.9,
+   "clickMs": 63.1,
    "tab": "Office",
-   "renderMedian": 28.9,
-   "renderMin": 25.2,
+   "renderMedian": 17.2,
+   "renderMin": 16.5,
    "heapMB": 57.5,
    "dom": 879,
    "brokenImgs": 0,
@@ -36835,10 +36979,10 @@
    "mainOverflow": 0
   },
   "1366x768:Stories": {
-   "clickMs": 143.9,
+   "clickMs": 83.4,
    "tab": "Stories",
-   "renderMedian": 23.7,
-   "renderMin": 23,
+   "renderMedian": 14.8,
+   "renderMin": 14.6,
    "heapMB": 57.5,
    "dom": 1310,
    "brokenImgs": 0,
@@ -36853,10 +36997,10 @@
    "mainOverflow": 0
   },
   "1366x768:People": {
-   "clickMs": 145.2,
+   "clickMs": 94.7,
    "tab": "People",
-   "renderMedian": 14.3,
-   "renderMin": 13.7,
+   "renderMedian": 11.5,
+   "renderMin": 10.6,
    "heapMB": 57.5,
    "dom": 2985,
    "brokenImgs": 0,
@@ -36891,10 +37035,10 @@
    "mainOverflow": 0
   },
   "1366x768:Elections": {
-   "clickMs": 141.2,
+   "clickMs": 80.1,
    "tab": "Elections",
-   "renderMedian": 62.9,
-   "renderMin": 59.6,
+   "renderMedian": 35.6,
+   "renderMin": 34.1,
    "heapMB": 57.5,
    "dom": 2342,
    "brokenImgs": 0,
@@ -36917,10 +37061,10 @@
    "mainOverflow": 0
   },
   "1366x768:Legislature": {
-   "clickMs": 182,
+   "clickMs": 106,
    "tab": "Legislature",
-   "renderMedian": 58,
-   "renderMin": 42.2,
+   "renderMedian": 32.3,
+   "renderMin": 23.7,
    "heapMB": 57.5,
    "dom": 1540,
    "brokenImgs": 0,
@@ -36930,10 +37074,10 @@
    "mainOverflow": 0
   },
   "1366x768:Draft": {
-   "clickMs": 88.4,
+   "clickMs": 43.8,
    "tab": "Draft",
-   "renderMedian": 17.9,
-   "renderMin": 13.7,
+   "renderMedian": 9.5,
+   "renderMin": 9.1,
    "heapMB": 57.5,
    "dom": 600,
    "brokenImgs": 0,
@@ -36943,10 +37087,10 @@
    "mainOverflow": 0
   },
   "1366x768:Laws": {
-   "clickMs": 132.5,
+   "clickMs": 73.5,
    "tab": "Laws",
-   "renderMedian": 28.3,
-   "renderMin": 23.2,
+   "renderMedian": 16.1,
+   "renderMin": 15.5,
    "heapMB": 57.5,
    "dom": 1239,
    "brokenImgs": 0,
@@ -36956,10 +37100,10 @@
    "mainOverflow": 0
   },
   "1366x768:Executive": {
-   "clickMs": 129.9,
+   "clickMs": 66.8,
    "tab": "Executive",
-   "renderMedian": 26.8,
-   "renderMin": 25.8,
+   "renderMedian": 16.8,
+   "renderMin": 15.1,
    "heapMB": 57.5,
    "dom": 874,
    "brokenImgs": 0,
@@ -36978,10 +37122,10 @@
    "mainOverflow": 0
   },
   "1366x768:Courts": {
-   "clickMs": 84.4,
+   "clickMs": 51.1,
    "tab": "Courts",
-   "renderMedian": 27.5,
-   "renderMin": 23.1,
+   "renderMedian": 15.4,
+   "renderMin": 15.1,
    "heapMB": 57.5,
    "dom": 856,
    "brokenImgs": 0,
@@ -37000,10 +37144,10 @@
    "mainOverflow": 0
   },
   "1366x768:Justice": {
-   "clickMs": 133.8,
+   "clickMs": 66.7,
    "tab": "Justice",
-   "renderMedian": 28.4,
-   "renderMin": 27,
+   "renderMedian": 17.3,
+   "renderMin": 16.8,
    "heapMB": 57.5,
    "dom": 1009,
    "brokenImgs": 0,
@@ -37038,10 +37182,10 @@
    "mainOverflow": 0
   },
   "1366x768:State": {
-   "clickMs": 76.3,
+   "clickMs": 43.7,
    "tab": "State",
-   "renderMedian": 28.6,
-   "renderMin": 26.8,
+   "renderMedian": 17.5,
+   "renderMin": 16,
    "heapMB": 57.5,
    "dom": 925,
    "brokenImgs": 0,
@@ -37076,10 +37220,10 @@
    "mainOverflow": 0
   },
   "1366x768:Economy": {
-   "clickMs": 97,
+   "clickMs": 66.8,
    "tab": "Economy",
-   "renderMedian": 22.9,
-   "renderMin": 20.2,
+   "renderMedian": 17.4,
+   "renderMin": 16.6,
    "heapMB": 57.5,
    "dom": 1072,
    "brokenImgs": 0,
@@ -37114,10 +37258,10 @@
    "mainOverflow": 0
   },
   "1366x768:Energy": {
-   "clickMs": 152,
+   "clickMs": 91.7,
    "tab": "Energy",
-   "renderMedian": 40.8,
-   "renderMin": 29.2,
+   "renderMedian": 25.9,
+   "renderMin": 24.8,
    "heapMB": 57.5,
    "dom": 1458,
    "brokenImgs": 0,
@@ -37152,10 +37296,10 @@
    "mainOverflow": 0
   },
   "1366x768:News": {
-   "clickMs": 139,
+   "clickMs": 71.7,
    "tab": "News",
    "renderMedian": 16.5,
-   "renderMin": 14.5,
+   "renderMin": 15.6,
    "heapMB": 57.5,
    "dom": 812,
    "brokenImgs": 0,
@@ -37174,10 +37318,10 @@
    "mainOverflow": 0
   },
   "1366x768:History": {
-   "clickMs": 86.1,
+   "clickMs": 48.8,
    "tab": "History",
-   "renderMedian": 24.5,
-   "renderMin": 22.9,
+   "renderMedian": 16.4,
+   "renderMin": 14.8,
    "heapMB": 57.5,
    "dom": 805,
    "brokenImgs": 0,
@@ -37212,18 +37356,18 @@
    "mainOverflow": 0
   },
   "mem:1366x768": {
-   "nodeHeapMB": 43.7,
+   "nodeHeapMB": 57.6,
    "jsHeapMB": null,
    "nodes": null,
    "errors": 0,
    "bad": 0
   },
   "1440x900:Office": {
-   "clickMs": 104.6,
+   "clickMs": 72.3,
    "tab": "Office",
-   "renderMedian": 18,
-   "renderMin": 17.2,
-   "heapMB": 48.1,
+   "renderMedian": 28.1,
+   "renderMin": 25.8,
+   "heapMB": 42.6,
    "dom": 879,
    "brokenImgs": 0,
    "imgs": 6,
@@ -37237,11 +37381,11 @@
    "mainOverflow": 0
   },
   "1440x900:Stories": {
-   "clickMs": 133.7,
+   "clickMs": 125.5,
    "tab": "Stories",
-   "renderMedian": 23.3,
-   "renderMin": 20.9,
-   "heapMB": 48.1,
+   "renderMedian": 22.4,
+   "renderMin": 22.1,
+   "heapMB": 42.6,
    "dom": 1310,
    "brokenImgs": 0,
    "imgs": 22,
@@ -37255,11 +37399,11 @@
    "mainOverflow": 0
   },
   "1440x900:People": {
-   "clickMs": 124.4,
+   "clickMs": 150.7,
    "tab": "People",
-   "renderMedian": 18.2,
-   "renderMin": 17.6,
-   "heapMB": 48.1,
+   "renderMedian": 19.1,
+   "renderMin": 17.2,
+   "heapMB": 42.6,
    "dom": 2985,
    "brokenImgs": 0,
    "imgs": 144,
@@ -37293,11 +37437,11 @@
    "mainOverflow": 0
   },
   "1440x900:Elections": {
-   "clickMs": 146.9,
+   "clickMs": 116.1,
    "tab": "Elections",
-   "renderMedian": 54.1,
-   "renderMin": 50.3,
-   "heapMB": 48.1,
+   "renderMedian": 54.3,
+   "renderMin": 52.1,
+   "heapMB": 42.6,
    "dom": 2342,
    "brokenImgs": 0,
    "imgs": 8,
@@ -37319,11 +37463,11 @@
    "mainOverflow": 0
   },
   "1440x900:Legislature": {
-   "clickMs": 242.7,
+   "clickMs": 161.9,
    "tab": "Legislature",
-   "renderMedian": 55.4,
-   "renderMin": 49.4,
-   "heapMB": 48.1,
+   "renderMedian": 43.5,
+   "renderMin": 39,
+   "heapMB": 42.6,
    "dom": 1540,
    "brokenImgs": 0,
    "imgs": 11,
@@ -37332,11 +37476,11 @@
    "mainOverflow": 0
   },
   "1440x900:Draft": {
-   "clickMs": 91.8,
+   "clickMs": 63.3,
    "tab": "Draft",
-   "renderMedian": 19.7,
-   "renderMin": 13.2,
-   "heapMB": 48.1,
+   "renderMedian": 14.3,
+   "renderMin": 13.6,
+   "heapMB": 42.6,
    "dom": 600,
    "brokenImgs": 0,
    "imgs": 5,
@@ -37345,11 +37489,11 @@
    "mainOverflow": 0
   },
   "1440x900:Laws": {
-   "clickMs": 129.1,
+   "clickMs": 96.9,
    "tab": "Laws",
-   "renderMedian": 27,
-   "renderMin": 26.3,
-   "heapMB": 48.1,
+   "renderMedian": 29.4,
+   "renderMin": 16,
+   "heapMB": 42.6,
    "dom": 1239,
    "brokenImgs": 0,
    "imgs": 9,
@@ -37358,11 +37502,11 @@
    "mainOverflow": 0
   },
   "1440x900:Executive": {
-   "clickMs": 101.3,
+   "clickMs": 93.3,
    "tab": "Executive",
-   "renderMedian": 28.2,
-   "renderMin": 27.8,
-   "heapMB": 48.1,
+   "renderMedian": 24.6,
+   "renderMin": 23.9,
+   "heapMB": 42.6,
    "dom": 874,
    "brokenImgs": 0,
    "imgs": 16,
@@ -37380,11 +37524,11 @@
    "mainOverflow": 0
   },
   "1440x900:Courts": {
-   "clickMs": 123.8,
+   "clickMs": 77.2,
    "tab": "Courts",
-   "renderMedian": 30,
-   "renderMin": 23.7,
-   "heapMB": 48.1,
+   "renderMedian": 22.8,
+   "renderMin": 22.1,
+   "heapMB": 42.6,
    "dom": 856,
    "brokenImgs": 0,
    "imgs": 16,
@@ -37402,11 +37546,11 @@
    "mainOverflow": 0
   },
   "1440x900:Justice": {
-   "clickMs": 119.5,
+   "clickMs": 99.7,
    "tab": "Justice",
-   "renderMedian": 21.6,
-   "renderMin": 20.4,
-   "heapMB": 48.1,
+   "renderMedian": 28.4,
+   "renderMin": 25.5,
+   "heapMB": 42.6,
    "dom": 1009,
    "brokenImgs": 0,
    "imgs": 2,
@@ -37440,11 +37584,11 @@
    "mainOverflow": 0
   },
   "1440x900:State": {
-   "clickMs": 115.5,
+   "clickMs": 66.7,
    "tab": "State",
-   "renderMedian": 22.6,
-   "renderMin": 19.1,
-   "heapMB": 48.1,
+   "renderMedian": 25.6,
+   "renderMin": 24.3,
+   "heapMB": 42.6,
    "dom": 925,
    "brokenImgs": 0,
    "imgs": 2,
@@ -37478,11 +37622,11 @@
    "mainOverflow": 0
   },
   "1440x900:Economy": {
-   "clickMs": 165,
+   "clickMs": 109.2,
    "tab": "Economy",
-   "renderMedian": 30.1,
-   "renderMin": 20.4,
-   "heapMB": 48.1,
+   "renderMedian": 27.1,
+   "renderMin": 26.2,
+   "heapMB": 42.6,
    "dom": 1072,
    "brokenImgs": 0,
    "imgs": 2,
@@ -37516,11 +37660,11 @@
    "mainOverflow": 0
   },
   "1440x900:Energy": {
-   "clickMs": 121.1,
+   "clickMs": 170.4,
    "tab": "Energy",
-   "renderMedian": 47.1,
-   "renderMin": 35.9,
-   "heapMB": 48.1,
+   "renderMedian": 37,
+   "renderMin": 32.8,
+   "heapMB": 42.6,
    "dom": 1458,
    "brokenImgs": 0,
    "imgs": 2,
@@ -37554,11 +37698,11 @@
    "mainOverflow": 0
   },
   "1440x900:News": {
-   "clickMs": 116.9,
+   "clickMs": 103,
    "tab": "News",
-   "renderMedian": 26.9,
-   "renderMin": 25.7,
-   "heapMB": 48.1,
+   "renderMedian": 25.7,
+   "renderMin": 24.9,
+   "heapMB": 42.6,
    "dom": 812,
    "brokenImgs": 0,
    "imgs": 5,
@@ -37576,11 +37720,11 @@
    "mainOverflow": 0
   },
   "1440x900:History": {
-   "clickMs": 92.3,
+   "clickMs": 86.3,
    "tab": "History",
-   "renderMedian": 30.8,
-   "renderMin": 25.3,
-   "heapMB": 48.1,
+   "renderMedian": 24.8,
+   "renderMin": 22.8,
+   "heapMB": 42.6,
    "dom": 805,
    "brokenImgs": 0,
    "imgs": 4,
@@ -37614,18 +37758,18 @@
    "mainOverflow": 0
   },
   "mem:1440x900": {
-   "nodeHeapMB": 44.2,
+   "nodeHeapMB": 45.9,
    "jsHeapMB": null,
    "nodes": null,
    "errors": 0,
    "bad": 0
   },
   "1920x1080:Office": {
-   "clickMs": 110.4,
+   "clickMs": 89.1,
    "tab": "Office",
-   "renderMedian": 18.6,
-   "renderMin": 18.3,
-   "heapMB": 33.5,
+   "renderMedian": 26.8,
+   "renderMin": 22.1,
+   "heapMB": 42.6,
    "dom": 879,
    "brokenImgs": 0,
    "imgs": 6,
@@ -37639,11 +37783,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Stories": {
-   "clickMs": 87.8,
+   "clickMs": 136.9,
    "tab": "Stories",
-   "renderMedian": 25.7,
-   "renderMin": 23.6,
-   "heapMB": 33.5,
+   "renderMedian": 23.4,
+   "renderMin": 22.4,
+   "heapMB": 42.6,
    "dom": 1310,
    "brokenImgs": 0,
    "imgs": 22,
@@ -37657,11 +37801,11 @@
    "mainOverflow": 0
   },
   "1920x1080:People": {
-   "clickMs": 166.1,
+   "clickMs": 151.9,
    "tab": "People",
-   "renderMedian": 17.8,
-   "renderMin": 16.8,
-   "heapMB": 33.5,
+   "renderMedian": 19.4,
+   "renderMin": 18.2,
+   "heapMB": 42.6,
    "dom": 2985,
    "brokenImgs": 0,
    "imgs": 144,
@@ -37695,11 +37839,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Elections": {
-   "clickMs": 136.7,
+   "clickMs": 122.6,
    "tab": "Elections",
-   "renderMedian": 58.4,
-   "renderMin": 54.8,
-   "heapMB": 33.5,
+   "renderMedian": 55,
+   "renderMin": 51.2,
+   "heapMB": 42.6,
    "dom": 2342,
    "brokenImgs": 0,
    "imgs": 8,
@@ -37721,11 +37865,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Legislature": {
-   "clickMs": 176.2,
+   "clickMs": 150.2,
    "tab": "Legislature",
-   "renderMedian": 48.8,
-   "renderMin": 43.4,
-   "heapMB": 33.5,
+   "renderMedian": 45.2,
+   "renderMin": 43.2,
+   "heapMB": 42.6,
    "dom": 1540,
    "brokenImgs": 0,
    "imgs": 11,
@@ -37734,11 +37878,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Draft": {
-   "clickMs": 124.6,
+   "clickMs": 69.4,
    "tab": "Draft",
-   "renderMedian": 16.5,
-   "renderMin": 11.7,
-   "heapMB": 33.5,
+   "renderMedian": 15.5,
+   "renderMin": 14.1,
+   "heapMB": 42.6,
    "dom": 600,
    "brokenImgs": 0,
    "imgs": 5,
@@ -37747,11 +37891,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Laws": {
-   "clickMs": 115.1,
+   "clickMs": 69,
    "tab": "Laws",
-   "renderMedian": 25.7,
-   "renderMin": 25.4,
-   "heapMB": 33.5,
+   "renderMedian": 26.1,
+   "renderMin": 24.7,
+   "heapMB": 42.6,
    "dom": 1239,
    "brokenImgs": 0,
    "imgs": 9,
@@ -37760,11 +37904,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Executive": {
-   "clickMs": 106.1,
+   "clickMs": 97.5,
    "tab": "Executive",
-   "renderMedian": 24.6,
-   "renderMin": 17,
-   "heapMB": 33.5,
+   "renderMedian": 27.1,
+   "renderMin": 23.4,
+   "heapMB": 42.6,
    "dom": 874,
    "brokenImgs": 0,
    "imgs": 16,
@@ -37782,11 +37926,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Courts": {
-   "clickMs": 93.6,
+   "clickMs": 64.6,
    "tab": "Courts",
-   "renderMedian": 23.8,
-   "renderMin": 22.8,
-   "heapMB": 33.5,
+   "renderMedian": 24.1,
+   "renderMin": 21.1,
+   "heapMB": 42.6,
    "dom": 856,
    "brokenImgs": 0,
    "imgs": 16,
@@ -37804,11 +37948,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Justice": {
-   "clickMs": 102,
+   "clickMs": 88.2,
    "tab": "Justice",
-   "renderMedian": 35.3,
-   "renderMin": 28.7,
-   "heapMB": 33.5,
+   "renderMedian": 26.2,
+   "renderMin": 26,
+   "heapMB": 42.6,
    "dom": 1009,
    "brokenImgs": 0,
    "imgs": 2,
@@ -37842,11 +37986,11 @@
    "mainOverflow": 0
   },
   "1920x1080:State": {
-   "clickMs": 71.1,
+   "clickMs": 85.7,
    "tab": "State",
-   "renderMedian": 30.5,
-   "renderMin": 28.3,
-   "heapMB": 33.5,
+   "renderMedian": 27.5,
+   "renderMin": 26,
+   "heapMB": 42.6,
    "dom": 925,
    "brokenImgs": 0,
    "imgs": 2,
@@ -37880,11 +38024,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Economy": {
-   "clickMs": 573.5,
+   "clickMs": 134.6,
    "tab": "Economy",
-   "renderMedian": 28.4,
-   "renderMin": 25.6,
-   "heapMB": 33.5,
+   "renderMedian": 26,
+   "renderMin": 25.4,
+   "heapMB": 42.6,
    "dom": 1072,
    "brokenImgs": 0,
    "imgs": 2,
@@ -37918,11 +38062,11 @@
    "mainOverflow": 0
   },
   "1920x1080:Energy": {
-   "clickMs": 357.2,
+   "clickMs": 159.4,
    "tab": "Energy",
-   "renderMedian": 48.3,
-   "renderMin": 43.3,
-   "heapMB": 33.5,
+   "renderMedian": 35.8,
+   "renderMin": 33.2,
+   "heapMB": 42.6,
    "dom": 1458,
    "brokenImgs": 0,
    "imgs": 2,
@@ -37956,11 +38100,11 @@
    "mainOverflow": 0
   },
   "1920x1080:News": {
-   "clickMs": 144.5,
+   "clickMs": 74.5,
    "tab": "News",
-   "renderMedian": 27.2,
-   "renderMin": 25,
-   "heapMB": 33.5,
+   "renderMedian": 25.6,
+   "renderMin": 25.1,
+   "heapMB": 42.6,
    "dom": 812,
    "brokenImgs": 0,
    "imgs": 5,
@@ -37978,11 +38122,11 @@
    "mainOverflow": 0
   },
   "1920x1080:History": {
-   "clickMs": 82.9,
+   "clickMs": 68.9,
    "tab": "History",
-   "renderMedian": 29.8,
-   "renderMin": 16.3,
-   "heapMB": 33.5,
+   "renderMedian": 22.8,
+   "renderMin": 21.4,
+   "heapMB": 42.6,
    "dom": 805,
    "brokenImgs": 0,
    "imgs": 4,
@@ -38016,18 +38160,18 @@
    "mainOverflow": 0
   },
   "mem:1920x1080": {
-   "nodeHeapMB": 26,
+   "nodeHeapMB": 53.2,
    "jsHeapMB": null,
    "nodes": null,
    "errors": 0,
    "bad": 0
   },
   "2560x1440:Office": {
-   "clickMs": 64.2,
+   "clickMs": 56.8,
    "tab": "Office",
-   "renderMedian": 19,
-   "renderMin": 17.3,
-   "heapMB": 33.5,
+   "renderMedian": 17.7,
+   "renderMin": 16.9,
+   "heapMB": 35.6,
    "dom": 879,
    "brokenImgs": 0,
    "imgs": 6,
@@ -38041,11 +38185,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Stories": {
-   "clickMs": 98.2,
+   "clickMs": 73.7,
    "tab": "Stories",
-   "renderMedian": 17,
-   "renderMin": 16.3,
-   "heapMB": 33.5,
+   "renderMedian": 16,
+   "renderMin": 15,
+   "heapMB": 35.6,
    "dom": 1310,
    "brokenImgs": 0,
    "imgs": 22,
@@ -38059,37 +38203,49 @@
    "mainOverflow": 0
   },
   "2560x1440:People": {
-   "clickMs": 98,
+   "clickMs": 98.2,
    "tab": "People",
-   "renderMedian": 13,
-   "renderMin": 12.1,
-   "heapMB": 33.5,
+   "renderMedian": 13.4,
+   "renderMin": 11.7,
+   "heapMB": 35.6,
    "dom": 2985,
    "brokenImgs": 0,
    "imgs": 144,
-   "tinyCount": 3,
+   "tinyCount": 15,
    "tiny": [
     {
      "fs": 11,
-     "text": "Colleague"
+     "text": "Chair Stan Shaw"
     },
     {
      "fs": 11,
-     "text": "Standing"
+     "text": "Chair Casey Lombardi"
+    },
+    {
+     "fs": 10,
+     "text": "your seat"
     },
     {
      "fs": 11,
-     "text": "Relationship"
+     "text": "Chair Elena Walker"
+    },
+    {
+     "fs": 11,
+     "text": "Chair Ray Dietrich"
+    },
+    {
+     "fs": 11,
+     "text": "Chair Ray Moreno"
     }
    ],
    "mainOverflow": 0
   },
   "2560x1440:Elections": {
-   "clickMs": 199.9,
+   "clickMs": 75.7,
    "tab": "Elections",
-   "renderMedian": 44.5,
-   "renderMin": 41.6,
-   "heapMB": 33.5,
+   "renderMedian": 35.7,
+   "renderMin": 31,
+   "heapMB": 35.6,
    "dom": 2342,
    "brokenImgs": 0,
    "imgs": 8,
@@ -38111,11 +38267,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Legislature": {
-   "clickMs": 131.9,
+   "clickMs": 108.3,
    "tab": "Legislature",
-   "renderMedian": 34.5,
-   "renderMin": 33.1,
-   "heapMB": 33.5,
+   "renderMedian": 30.2,
+   "renderMin": 27.2,
+   "heapMB": 35.6,
    "dom": 1540,
    "brokenImgs": 0,
    "imgs": 11,
@@ -38124,11 +38280,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Draft": {
-   "clickMs": 53.4,
+   "clickMs": 74.5,
    "tab": "Draft",
-   "renderMedian": 10.4,
-   "renderMin": 9.2,
-   "heapMB": 33.5,
+   "renderMedian": 10.2,
+   "renderMin": 9.1,
+   "heapMB": 35.6,
    "dom": 600,
    "brokenImgs": 0,
    "imgs": 5,
@@ -38137,11 +38293,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Laws": {
-   "clickMs": 114.7,
+   "clickMs": 69.7,
    "tab": "Laws",
-   "renderMedian": 17,
-   "renderMin": 15.4,
-   "heapMB": 33.5,
+   "renderMedian": 14.9,
+   "renderMin": 14.7,
+   "heapMB": 35.6,
    "dom": 1239,
    "brokenImgs": 0,
    "imgs": 9,
@@ -38150,11 +38306,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Executive": {
-   "clickMs": 78.8,
+   "clickMs": 57.5,
    "tab": "Executive",
-   "renderMedian": 22.1,
-   "renderMin": 18,
-   "heapMB": 33.5,
+   "renderMedian": 16.7,
+   "renderMin": 16.1,
+   "heapMB": 35.6,
    "dom": 874,
    "brokenImgs": 0,
    "imgs": 16,
@@ -38172,11 +38328,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Courts": {
-   "clickMs": 71.4,
+   "clickMs": 43,
    "tab": "Courts",
-   "renderMedian": 17.2,
-   "renderMin": 15.6,
-   "heapMB": 33.5,
+   "renderMedian": 15.7,
+   "renderMin": 15.5,
+   "heapMB": 35.6,
    "dom": 856,
    "brokenImgs": 0,
    "imgs": 16,
@@ -38194,11 +38350,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Justice": {
-   "clickMs": 63.8,
+   "clickMs": 59.5,
    "tab": "Justice",
-   "renderMedian": 24.4,
-   "renderMin": 15.1,
-   "heapMB": 33.5,
+   "renderMedian": 16.9,
+   "renderMin": 15.8,
+   "heapMB": 35.6,
    "dom": 1009,
    "brokenImgs": 0,
    "imgs": 2,
@@ -38232,11 +38388,11 @@
    "mainOverflow": 0
   },
   "2560x1440:State": {
-   "clickMs": 50.3,
+   "clickMs": 45.4,
    "tab": "State",
-   "renderMedian": 18.5,
-   "renderMin": 16.2,
-   "heapMB": 33.5,
+   "renderMedian": 26.3,
+   "renderMin": 18.4,
+   "heapMB": 35.6,
    "dom": 925,
    "brokenImgs": 0,
    "imgs": 2,
@@ -38270,11 +38426,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Economy": {
-   "clickMs": 480.4,
+   "clickMs": 169.4,
    "tab": "Economy",
-   "renderMedian": 17.9,
-   "renderMin": 16.6,
-   "heapMB": 33.5,
+   "renderMedian": 19.4,
+   "renderMin": 16.2,
+   "heapMB": 35.6,
    "dom": 1072,
    "brokenImgs": 0,
    "imgs": 2,
@@ -38308,11 +38464,11 @@
    "mainOverflow": 0
   },
   "2560x1440:Energy": {
-   "clickMs": 1260.8,
+   "clickMs": 90.6,
    "tab": "Energy",
-   "renderMedian": 28.1,
-   "renderMin": 24.3,
-   "heapMB": 33.5,
+   "renderMedian": 27.3,
+   "renderMin": 26.9,
+   "heapMB": 35.6,
    "dom": 1458,
    "brokenImgs": 0,
    "imgs": 2,
@@ -38346,11 +38502,11 @@
    "mainOverflow": 0
   },
   "2560x1440:News": {
-   "clickMs": 82.9,
+   "clickMs": 63.6,
    "tab": "News",
    "renderMedian": 17.2,
-   "renderMin": 16.2,
-   "heapMB": 33.5,
+   "renderMin": 16.6,
+   "heapMB": 35.6,
    "dom": 812,
    "brokenImgs": 0,
    "imgs": 5,
@@ -38368,11 +38524,11 @@
    "mainOverflow": 0
   },
   "2560x1440:History": {
-   "clickMs": 48.9,
+   "clickMs": 45.1,
    "tab": "History",
-   "renderMedian": 15.4,
-   "renderMin": 15.1,
-   "heapMB": 33.5,
+   "renderMedian": 16.7,
+   "renderMin": 15.6,
+   "heapMB": 35.6,
    "dom": 805,
    "brokenImgs": 0,
    "imgs": 4,
@@ -38406,7 +38562,7 @@
    "mainOverflow": 0
   },
   "mem:2560x1440": {
-   "nodeHeapMB": 32.1,
+   "nodeHeapMB": 30.8,
    "jsHeapMB": null,
    "nodes": null,
    "errors": 0,
@@ -38414,17 +38570,17 @@
   }
  },
  "summary": {
-  "total": 555,
+  "total": 557,
   "bySeverity": {
    "blocker": 0,
    "high": 376,
    "medium": 90,
-   "low": 89,
+   "low": 91,
    "review": 0
   },
   "byCheck": {
    "clip.text": 466,
-   "contrast.comfort": 69,
+   "contrast.comfort": 71,
    "target.small": 9,
    "occlusion.hit-test": 11
   }

@@ -2,7 +2,7 @@
 
 Branch: `freebuff2/desktop-visual-recovery-1227`
 
-Built on the latest graphics preview (`origin/claude/desktop-allscreens-1227` at `aedb3de0`) and the casting preview (`origin/claude/casting-preview-1227b` at `987d5f97`). The launch.cjs merge conflict from `aedb3de0` is resolved, the runtime inventory is re-pinned, and the branch includes `a8adbf89`. Phase 2 adds 125% scaling, interactive-state coverage and fixes for the issues those passes found. The recovery layer is additive and keeps Claude's banner, People, Press, Stories, Nation, Drafting, Report-screen, Courts, Justice, Economy, Energy, History and Executive work intact.
+Built on the latest graphics preview (`origin/claude/desktop-allscreens-1227` at `aedb3de0`) and the casting preview (`origin/claude/casting-preview-1227b` at `987d5f97`). The launch.cjs merge conflict from `aedb3de0` is resolved, the runtime inventory is re-pinned, and the branch includes `a8adbf89`. Upstream commits `905dea77` (People roster portraits on short desktops) and `dbc79701` (CI Playwright setup) are merged and preserved; the People short-desktop title is kept at 40 px so the banner standard still passes. Phase 2 adds 125% scaling, interactive-state coverage and fixes for the issues those passes found. The recovery layer is additive and keeps Claude's banner, People, Press, Stories, Nation, Drafting, Report-screen, Courts, Justice, Economy, Energy, History and Executive work intact.
 
 ## Changed files
 
@@ -13,6 +13,7 @@ Built on the latest graphics preview (`origin/claude/desktop-allscreens-1227` at
 - `desktop-preview/src/raceview.js` (Elections field percentage is a span, not a bold heading look-alike)
 - `desktop-preview/src/chamber-ch67.js` (Stories decision card drops the repeated title when it equals the card heading)
 - `desktop-preview/tools/runtime-profile/inventory.json` and `desktop-preview/tools/runtime-profile/launch.cjs` (re-pinned runtime inventory; merge conflict resolved)
+- `.github/workflows/test.yml` (upstream `dbc79701`: installs Playwright for the Chamber meeting CI shard)
 - `qa-review/visual-recovery-1227/` (this report, evidence, screenshots and three local QA scripts in `tools/`)
 - No artwork, save format or gameplay code changed.
 
@@ -31,15 +32,15 @@ Built on the latest graphics preview (`origin/claude/desktop-allscreens-1227` at
 | Laws | Small masthead spacing adjustment so the kicker clears the header; selected lawbook filter chips are underlined | [after](screens/after/1440x900/Laws-top.jpg) / [before](screens/before/1440x900/Laws-top.jpg) |
 | Stories | Status counts (“need a decision / local / elsewhere”) sit in a dark pill over the painted page; the decision card no longer repeats the same title twice; “The file” and “Recently closed” summaries have 24 px targets | [after](screens/after/1440x900/Stories-top.jpg) / [before](screens/before/1440x900/Stories-top.jpg) |
 | Courts | The “How a case moves through the courts” disclosure gets dark glass backing and light gold text so it clears AA; bench names sit on dark pills so names over the painted chamber clear contrast at all widths; “How these courts work” summary has a 24 px target | [after](screens/after/1440x900/Courts-bottom.jpg) / [before](screens/before/1440x900/Courts-bottom.jpg), [125% after](screens/125/after/1440x900@125%/Courts-bottom.jpg) / [before](screens/125/before/1440x900@125%/Courts-bottom.jpg) |
-| People | Relationship values use plain emphasis; selected “All” filter is underlined | [after](screens/after/1440x900/People-top.jpg) / [before](screens/before/1440x900/People-top.jpg) |
+| People | Relationship values use plain emphasis; selected “All” filter is underlined; upstream `905dea77` lets the relationship summary span the roster at short or narrower desktops so portraits stay visible | [after](screens/after/1440x900/People-top.jpg) / [before](screens/before/1440x900/People-top.jpg), [125% after](screens/125/after/1440x900@125%/People-top.jpg) / [before](screens/125/before/1440x900@125%/People-top.jpg) |
 
 Economy, Energy and State already match the Chamber's painted institutional style (dark glass panels over painting, large serif hierarchy, strong map/chart focus); no new styling was needed there. All 15 desktop screens now have before/after captures at all four sizes.
 
 Screenshots:
 - `screens/before/<viewport>/` and `screens/after/<viewport>/`: all 15 desktop screens at 1366×768, 1440×900, 1920×1080 and 2560×1440, plus 1440×900 bottom captures (15 screens × 5 = 75 per direction; 150 total).
-- `screens/125/before/<viewport@125%>/` and `screens/125/after/<viewport@125%>/`: the six screens changed for 125% scaling (News, Courts, Executive, Legislature, Office, Stories) at all four sizes plus 1440×900 bottoms (30 per direction; 60 total).
+- `screens/125/before/<viewport@125%>/` and `screens/125/after/<viewport@125%>/`: the seven screens changed for 125% scaling or short-desktop layout (News, Courts, Executive, Legislature, Office, Stories, People) at all four sizes plus 1440×900 bottoms (35 per direction; 70 total).
 - `screens/states/`: 22 captures of overlays and expanded panels at 1440×900.
-- Total: 232 screenshots. Before is clean preview `aedb3de0`; after is the Phase 2 branch head.
+- Total: 242 screenshots. Before is clean preview `aedb3de0`; after is the merged Phase 2 branch head.
 
 ## Audit results
 
@@ -47,7 +48,7 @@ Tool: existing `tools/qa/visual/{core,collect,png}.js` through `qa-review/visual
 
 | Measure | Before (100%) | After (100%) | Before 125% (start of Phase 2) | After 125% |
 | --- | ---: | ---: | ---: | ---: |
-| Total findings | 805 | 555 | 461 | 440 |
+| Total findings | 805 | 557 | 461 | 440 |
 | Blockers | 17 | **0** | 0 | **0** |
 | High (all) | 419 | 376 | 302 | 301 |
 | High (real, excluding intentional clipped screen-reader labels and `.sr` table captions) | 43 | **0** | 2 | **0** |
@@ -59,7 +60,7 @@ Tool: existing `tools/qa/visual/{core,collect,png}.js` through `qa-review/visual
 | `state.indistinct` findings | 10 | **0** | 0 | **0** |
 | `state.colour-only` findings | 30 | **0** | 0 | **0** |
 | `heading.duplicate` findings | 4 | **0** | 0 | **0** |
-| `contrast.comfort` (low) | 166 | 69 | 51 | 50 |
+| `contrast.comfort` (low) | 166 | 71 | 51 | 50 |
 | `target.small` (low) | 32 | 9 | 20 | 6 |
 | `occlusion.hit-test` (low) | 32 | 11 | 6 | 6 |
 | `clip.text` (mostly intentional rail-foot screen-reader labels) | 474 | 466 | 376 | 376 |
@@ -103,8 +104,8 @@ Result on the Phase 2 branch head: **33 passed, 0 failed** (includes painted WCA
 
 ## What was inspected manually and limits
 
-- Viewed refreshed after screenshots at 1440×900 for all fifteen screens, including the 125% captures for the six Phase 2 screens (News heading plate, Courts bench pills, Executive wrapped names, Legislature panels, Office and Stories summaries), plus the overlay/expanded state captures.
-- Other viewport sizes are covered by the automated audit and screenshots; not every screen was manually viewed at all four sizes, and 125% captures cover the six changed screens while the 125% audit covers all 15 tabs at all four sizes.
+- Viewed refreshed after screenshots at 1440×900 for all fifteen screens, including the 125% captures for the seven Phase 2 screens (News heading plate, Courts bench pills, Executive wrapped names, Legislature panels, Office and Stories summaries, People short-desktop roster), plus the overlay/expanded state captures.
+- Other viewport sizes are covered by the automated audit and screenshots; not every screen was manually viewed at all four sizes, and 125% captures cover the seven changed screens while the 125% audit covers all 15 tabs at all four sizes.
 - Desktop only. Chrome (headless) on Windows. No mobile, Firefox or Safari checks.
 - Hover, selected, disabled, focus and keyboard states were verified through CSS, computed-state checks and the audit; hover changes were measured for representative controls, not captured as separate pointer-hover screenshots for every control.
 - No production merge; no paid services. Draft PR only.

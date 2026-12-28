@@ -1,12 +1,12 @@
 {
   "beforeBase": "origin/claude/desktop-allscreens-1227 at aedb3de0 (clean preview base, recovery layer absent)",
-  "afterBase": "branch head after Phase 2 fixes (starts from 235aa4e2, which resolved the launch.cjs merge conflict and included a8adbf89)",
+  "afterBase": "merged branch head after Phase 2 fixes: starts from 235aa4e2 (resolved launch.cjs conflict, includes a8adbf89) and merges upstream 905dea77 People short-desktop fix and dbc79701 CI setup",
   "after": {
-    "total": 555,
+    "total": 557,
     "blocker": 0,
     "high": 376,
     "medium": 90,
-    "low": 89,
+    "low": 91,
     "realHigh": 0,
     "realMedium": 0,
     "contrastText": 0,
@@ -39,7 +39,7 @@
   "afterChecks": {
     "target.small": 9,
     "clip.text": 466,
-    "contrast.comfort": 69,
+    "contrast.comfort": 71,
     "occlusion.hit-test": 11
   },
   "scale125": {

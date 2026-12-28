@@ -1,8 +1,8 @@
 {
- "url": "http://127.0.0.1:51030/index.html?storage=idb&saveworker=1&tfui=1&pid75=1&ch80=1&ch79=on&ch76=on&ch70c=B&ch70h=A&ch67l=A&ch67s=B&ch59=on&ch59v=A&elx=1&ofx=1&ch89=1&ch57cat=1&ch92=1&ch94=1&ch95=1&ch96=1&ch97=1&ch98=1&ch100=1&ch101=1&ch102=1&ch103=1&ch104=1&ch105=1&ch106=1&ch107=1&ch109=1&techsave=1",
+ "url": "http://127.0.0.1:51165/index.html?storage=idb&saveworker=1&tfui=1&pid75=1&ch80=1&ch79=on&ch76=on&ch70c=B&ch70h=A&ch67l=A&ch67s=B&ch59=on&ch59v=A&elx=1&ofx=1&ch89=1&ch57cat=1&ch92=1&ch94=1&ch95=1&ch96=1&ch97=1&ch98=1&ch100=1&ch101=1&ch102=1&ch103=1&ch104=1&ch105=1&ch106=1&ch107=1&ch109=1&techsave=1",
  "receipt": {
   "files": 2099,
-  "hash": "be9a372aaac3ef5bebfbb28b9cadd6b93c78867ea1f70b2c833509d4a1d4bc56"
+  "hash": "1ba6bf128353c426a6336d738522655a2b80dc6d2a88b4f89cb3957f61aff990"
  },
  "scale": 1,
  "viewport": "1440x900",
@@ -217,7 +217,7 @@
       "none"
      ],
      "after": [
-      "rgb(29, 44, 56)",
+      "rgba(29, 44, 56, 0.97)",
       "rgb(255, 245, 223)",
       "rgb(240, 219, 173)",
       "underline",
