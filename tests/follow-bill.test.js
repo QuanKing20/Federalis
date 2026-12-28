@@ -294,3 +294,55 @@ test("the governor's price card outranks the objections card on the desk", () =>
   const src = fs.readFileSync("desktop-preview/src/office.js", "utf8");
   assert.ok(/post\("sign",\{key:"sg"[^\n]*dl:2,pri:14\}\)/.test(src), "the price card is posted with a high priority");
 });
+// Played by hand (Pennsylvania, Democrat, seed 23): the count turns against the player after the first card, between two quarters.
+function turnAgainst(g, n) {
+  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);const C=cmte(b.ch,b.cm);let k=0;for(const id of C.mem){const m=who(id);if(m&&!m.P&&id!=C.chair&&k<${n}){m.ideo=5;k++}}})()`);
+}
+for (const n of [4, 8]) {
+  test(`${n} members turn against the bill after the first card: the loss is announced a quarter before the committee votes`, () => {
+    const g = setup(0);
+    g.run("fbTick()");
+    turnAgainst(g, n);
+    g.run("tick()");
+    assert.equal(BILL(g).st, "committee", "the committee has not voted yet");
+    const w = CARDS(g, "fbdoom").filter(c => c.st === "open");
+    assert.equal(w.length, 1, "a warning is open before the vote");
+    assert.match(w[0].t, /headed for a loss/);
+    g.run("tick()");
+    assert.notEqual(BILL(g).st, "committee", "the vote happened the quarter after the warning");
+  });
+}
+test("a failure text states the passage and the carrier once, even when the carrier chairs the committee that voted it down", () => {
+  const g = setup(8);
+  for (let i = 0; i < 3; i++) g.run("tick()");
+  const body = J(g, `(()=>{const i=G.inbox.find(i=>i.bill==G.fbT&&i.k=="fail");return i&&i.body})()`);
+  assert.ok(body, "a failure card exists");
+  assert.equal((body.match(/It had passed/g) || []).length, 1, body);
+  assert.equal((body.match(/carried it/g) || []).length, 1, body);
+});
+test("the first card for a bill on the second chamber's calendar already offers pressing the leader", () => {
+  const g = setup(0);
+  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);b.st="calendar";b.cal=0;b.sched=0;b.idle=0;b.sc={lv:0,ym:0};fbTick()})()`);
+  const c = J(g, `G.inbox.filter(i=>i.st=="open"&&(i.key=="fb"+G.fbT||i.sub=="fbstall"&&i.bill==G.fbT)).map(i=>i.opts.map(o=>o.id))`);
+  assert.equal(c.length, 1);
+  assert.ok(c[0].includes("fbpress"), JSON.stringify(c));
+});
+test("objections and the executive's price stand alone: the Following card and the whip card step aside", () => {
+  const g = setup(0);
+  g.run("fbTick()");
+  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);post("obj",{key:"obj"+b.id,bill:b.id,t:"Objections",body:"x",opts:[{id:"ok",l:"Noted"}],pri:5,dl:2});post("sto",{key:"wh"+b.id,bill:b.id,t:"Whip",body:"x",opts:[{id:"ok",l:"Noted"}],pri:5,dl:2});fbCover()})()`);
+  const open = J(g, `G.inbox.filter(i=>i.st=="open"&&i.bill==G.fbT).map(i=>i.key)`);
+  assert.ok(open.some(k => /^obj/.test(k)), JSON.stringify(open));
+  assert.ok(!open.some(k => /^fb\d|^wh/.test(k)), JSON.stringify(open));
+});
+test("the player sees every card about their bill in the other chamber on the desk, not only in the inbox data", () => {
+  const g = setup(0);
+  g.run("fbTick()");
+  turnAgainst(g, 8);
+  g.run("tick()");
+  const desk = J(g, `officeWork().inbox.map(i=>i.sub||i.k)`);
+  assert.ok(desk.includes("fbdoom"), "the loss warning is on the desk: " + desk.join(","));
+  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);G.inbox.forEach(i=>{if(i.bill==b.id&&i.st=="open"&&i.sub!="fbdoom")i.st="done"});b.st="calendar";b.cal=0;b.sched=0;b.idle=0;b.sc={lv:0,ym:0};b.fbq3=null;G.inbox.forEach(i=>{if(i.sub=="fbdoom")i.st="done"});b.fbs=null;fbTick()})()`);
+  const d2 = J(g, `officeWork().inbox.filter(i=>i.bill==G.fbT).map(i=>i.sub||i.k)`);
+  assert.ok(d2.some(x => x == "fb" || x == "fbstall"), "the Following card is on the desk: " + d2.join(","));
+});
