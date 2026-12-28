@@ -436,7 +436,9 @@ function pruneOtherStateLaws(){
 const CARRY=new Set("AK CA DE GA HI IL IA KS ME MA MI MN NE NH NJ NY NC OH OK PA SC TN VT VA WA WI".split(" "));
 function sessCfg(b){if(b.lvl=="F")return[8,0];const s=G.home;if(CARRY.has(s))return s=="NJ"||s=="VA"?[8,4]:[8,0];return["MT","NV","ND","TX"].includes(s)?[8,0]:[4,0]}
 // quarters until this bill's session ends (1 = this is the last quarter it can pass in); older saves without a filing quarter keep the nine-quarter rule
-function sessLeft(b){if(b.qn==null)return Math.max(1,9-(b.age||0));const[len,off]=sessCfg(b);return(Math.floor((G.n.q-off)/len)+1)*len+off-G.n.q}
+function sessLeft(b){if(b.qn==null)return Math.max(1,9-(b.age||0));const[len,off]=sessCfg(b),q=G.n.q,end=x=>(Math.floor((x-off)/len)+1)*len+off;
+ // the same rule sessEnded applies: a bill that moved in the last quarter outlives the boundary, and is lost once it has sat for two quarters
+ if(sessEnded(b))return end(q)-q;return Math.max(1,Math.max(end(b.qn),(b.lm==null?b.qn:b.lm)+2)-q)}
 // A real floor schedule takes weeks, a game quarter takes a season, and bills move one stage per quarter. So the end-of-session rush is modelled directly: a bill that
 // advanced a stage in the last quarter is carried across the boundary (leaders finish what is moving); one that has sat for two quarters dies with the session.
 // Only bills that never reached a hearing are cut by the session clock: a strict clock on every stage cut laws from about 16% to 2% of bills in 12 scripted careers.
