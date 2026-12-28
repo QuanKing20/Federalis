@@ -58,9 +58,9 @@ test("a governor is told what a chamber change means for the budget and appointm
     assert.equal(await p.evaluate(() => G.ld.SH.maj), "D");
     await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me);
       // Put vulnerable seats in play before the election, then let the simulation count the votes.
-      for (const m of G.leg.filter(m => !m.P && m.p === "D").sort((a,b) => a.dl-b.dl).slice(0,18)) {
-        m.dl = -18;
-        if (m.dst) m.dst.dl = -18;
+      for (const m of G.leg.filter(m => !m.P && m.p === "D").sort((a,b) => a.dl-b.dl).slice(0,28)) {
+        m.dl = -28;
+        if (m.dst) m.dst.dl = -28;
       }
       render(); });
     for (let i = 0; i < 3; i++) await step();

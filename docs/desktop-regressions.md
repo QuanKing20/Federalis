@@ -245,3 +245,9 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#936](https://github.com/QuanKing20/Republic/pull/936) | Court polish: bench card label once, state confirmation wording | `tests/court-bench-card-label.test.js`, `tests/confirmation-reason.test.js` |
 | [#989](https://github.com/QuanKing20/Republic/pull/989) | Desktop integration: insurance recurrence, record accuracy and bounded coalition rendering | `tests/desktop-record-accuracy-1227.test.js` |
 | [#990](https://github.com/QuanKing20/Republic/pull/990) | Integrate Senate conference tie-break and truthful recorded-division displays | `tests/desktop-rollcall-record-1227.test.js` |
+| [#877](https://github.com/QuanKing20/Republic/pull/877) | Career setup • explain the three-promise limit without losing focus | `candidate-qa/desktop-platform-limit.cjs` |
+| [#900](https://github.com/QuanKing20/Republic/pull/900) | Desktop • keep full campaign outreach consequences readable in the expanded file | `candidate-qa/desktop-campaign-tiles.cjs` |
+| [#902](https://github.com/QuanKing20/Republic/pull/902) | Desktop • keep orders available during nominations and stop repeat signing prompts | `tests/order-no-duplicate.test.js` |
+| [#1021](https://github.com/QuanKing20/Republic/pull/1021) | Start every state at its real relative average pay | `tests/campaign-message.test.js`, `tests/housing-story-rate.test.js`, `tests/issue-moments.test.js`, `tests/storylines.test.js`, `tests/rivals-surface.test.js`, `tests/state-starting-pay.test.js` |
+| [#1064](https://github.com/QuanKing20/Republic/pull/1064) | Preserve existing federal deficit cuts in annual NPC appropriations | `tests/hourly-npc-appropriation-bounds.test.js` |
+| [#1070](https://github.com/QuanKing20/Republic/pull/1070) | Reject fractional prison bed counts in state legislation | `tests/hourly-prison-bed-count.test.js` |
