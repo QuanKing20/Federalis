@@ -26,3 +26,8 @@ test("the coolest colleague says what is wrong with the player's bill, and witho
   assert.ok(r.v < 0 && r.same); const c = r.L.pop(); assert.ok(c.includes(r.nm)); assert.ok(c.includes(`On your Big Housing Act: “${r.o}”`), c); assert.ok(r.o.length > 10); assert.ok(!r.L.some(x => /On your Big/.test(x)), "only the coolest one");
   assert.ok(r.forIt.includes(r.f)); assert.doesNotMatch(r.forIt, /On your Big/, "somebody who is for it raises nothing"); assert.ok(r.apart && r.none.includes(r.apart), r.none);
 });
+test("somebody who broke a promise to the player is not called betrayed, and the card brings up something else each year", () => {
+  const r = J(start(), `(()=>{const m=members("SH").find(x=>!x.P);m.mem=[];m.bt=0;m.rel=0;remember(m,"betray",-8,"broke their promise on your Clinic Act",0);const a=[relLbl(m),relSent(m),m.bt,m.rel];remember(m,"betray",-9,"you broke your word: vote for Rail Act",0);const b=[relLbl(m),relSent(m)];m.mem=[];m.rel=-9;const old=relLbl(m);const f=[];for(let i=0;i<12;i+=2){f.push([chShared(m,1),chShared(m)]);G.n.q+=2}return{a,b,old,f}})()`);
+  assert.deepEqual(r.a.slice(0, 3), ["uneasy after breaking a promise to you", "is uneasy after breaking a promise to you", 1]); assert.ok(r.a[3] < 0, "the rules are unchanged: only the words are"); assert.deepEqual(r.b, ["feels betrayed by you", "feels betrayed by you"]); assert.equal(r.old, "feels betrayed by you");
+  assert.ok(new Set(r.f.map(x => x[0])).size >= 2); assert.equal(r.f[0][0], r.f[1][0], "steady within a year");
+});
