@@ -223,3 +223,7 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#852](https://github.com/QuanKing20/Republic/pull/852) | Restore three missing desktop resources and catch incomplete launcher inventories | `candidate-qa/preview-resource-coverage.cjs` |
 | [#854](https://github.com/QuanKing20/Republic/pull/854) | CH154 — runtime resource repair + resilient Senate appointment decisions (combined QA candidate) | `tests/hourly-senate-appointee.test.js`, `tests/ch154-senate-stale-shortlist.test.js`, `tests/ch154-runtime-dependencies.test.js` |
 | [#865](https://github.com/QuanKing20/Republic/pull/865) | CH157 — correct lawbook chart accuracy, compact layout and browser confirmation fixture | `candidate-qa/ch157-lawbook-geometry.cjs` |
+| [#1007](https://github.com/QuanKing20/Republic/pull/1007) | Keep the out-of-office rebuild desk open with diminishing returns | `tests/comeback-continuity.test.js` |
+| [#1008](https://github.com/QuanKing20/Republic/pull/1008) | Make rebuild paths bank different campaign assets | `tests/comeback-continuity.test.js` |
+| [#1028](https://github.com/QuanKing20/Republic/pull/1028) | Choices that matter: costed casework, group follow-ups, decisive votes, notices | `tests/meaningful-choices.test.js` |
+| [#1029](https://github.com/QuanKing20/Republic/pull/1029) | Out of office: a named rival and a filing scoreboard | `tests/rival-out-of-office.test.js`, `tests/standing-staff.test.js` |

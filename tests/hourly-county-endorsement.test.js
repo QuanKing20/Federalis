@@ -19,7 +19,7 @@ const pchron=t=>G.history.push(t);
 function setup(seed=1){
   R=123;
   G={off:-1,home:"OH",n:{q:3},cap:3,
-    me:{p:"D",cit:1,nm:"Candidate",oo:{org:30,end:0,roles:[]},gr:{sig:0,acc:[],ev:{}}},
+    me:{p:"D",cit:1,nid:12,nm:"Candidate",oo:{org:30,end:0,roles:[]},gr:{sig:0,acc:[],ev:{}}},
     people:[{id:1,p:"D",nm:"Chair",rel:80},{id:2,p:"D",nm:"Ally",rel:20}],
     inbox:[],history:[],sx:{r:seed,st:[{id:1,k:"grb",sc:"OH",open:1,pend:1,
       stg:0,t0:3,d:{cid:1},act:[],log:[]}]}};

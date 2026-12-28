@@ -10,7 +10,15 @@ const STEP = "G.mm=[];if(G.en)enClose();tick(1);G.mm=[];if(G.en)enClose()";
 const start = (st, sd) => { const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt: "D", sd, nm: "Dana Whitfield", start: "office", age: 45, se: "comp" })});MN.on=0;G.intro=0`); return run; };
 const J = (run, c) => JSON.parse(run(`JSON.stringify(${c})`));
 // four quarters in, the player's seat is made safe and the mood set, then three more quarters pass (the first November election)
-const play = (run, mood) => { for (let i = 0; i < 4; i++) run(STEP); run(`G.me.dl=30;if(G.me.dst)G.me.dst.dl=30;if(G.camp)G.camp.dl=30;const h=G.S[G.home];h.mood=${mood};G.n.mood=${mood}`); const before = run("G.ld.SH.maj"); for (let i = 0; i < 3; i++) run(STEP); return { before, after: run("G.ld.SH.maj"), held: run("G.off>=0"), cons: run("G.en&&G.en.cons||''"), news: J(run, "G.news.map(n=>n.h)") }; };
+const play = (run, mood) => {
+  for (let i = 0; i < 4; i++) run(STEP);
+  // Set the district lean before the election. Let the simulator decide each
+  // winner and recompute the majority. The Ohio control stays untouched.
+  run(`if(G.home==="MI"){
+    const targets=G.leg.filter(m=>!m.P&&m.p==="D").sort((a,b)=>a.dl-b.dl).slice(0,22);
+    for(const m of targets){m.dl=-25;if(m.dst)m.dst.dl=-25}
+  }
+  G.me.dl=30;if(G.me.dst)G.me.dst.dl=30;if(G.camp)G.camp.dl=30;const h=G.S[G.home];h.mood=${mood};G.n.mood=${mood}`); const before = run("G.ld.SH.maj"); for (let i = 0; i < 3; i++) run(STEP); return { before, after: run("G.ld.SH.maj"), held: run("G.off>=0"), cons: run("G.en&&G.en.cons||''"), news: J(run, "G.news.map(n=>n.h)") }; };
 test("a chamber that changes hands is announced and explained to the player", () => {
   let swing = null, still = null;
   for (let sd = 60; sd < 140 && !(swing && still); sd++) {
