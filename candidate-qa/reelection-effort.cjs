@@ -8,7 +8,7 @@ const runtime=new Function("require","process",calib.slice(0,calib.indexOf("cons
 const root=process.argv[2]||"desktop-preview",N=+process.argv[3]||24,out={};
 const sts=["OH","PA","GA","MI","WI","AZ","NC","TX"];
 const SC={"state legislator":"G.run='seat'","governor":"G.n.q=(calNext('gov')-2027)*4-3;setExec('gov',G.me,'won');G.off=1;G.run='gov'"};
-const EF={none:"",light:"appear('u')",active:"fundRaise();appear('u');if(G.cash>2)adBuy('rec',1)"};
+const EF={none:"",light:"appear('u')",active:"fundRaise();appear('u');{const t=G.cash>=adAmt(G.camp,0,'nat')?0:3;if(G.cash>=adAmt(G.camp,t,'nat'))adBuy('rec',t)}"};
 for(const [name,pre] of Object.entries(SC))for(const [ef,act] of Object.entries(EF)){let n=0,won=0,sh=0;
  for(let sd=1;sd<=N;sd++){const g=runtime(root),run=s=>g(s);
   try{run("render=()=>{};startFresh();newGame({st:'"+sts[sd%sts.length]+"',pt:"+(sd%2?"'D'":"'R'")+",sd:"+sd+",nm:'A B',start:'office',age:45})");

@@ -38,8 +38,8 @@ function balRoute(k,reuse=true){const key=balKey(k),b=balOf(G.home,key),ind=G.me
  // A filed campaign remains qualified when temporarily set aside in the same cycle.
  // Do not require a second payment or allow an unrelated, ended or unfiled contest to qualify.
  if(reuse){const yr=NEXTY(),valid=C=>C&&C.k===k&&C.yr===yr&&C.fl&&!C.dead&&!C.out&&contestOffice(C)===key&&inRace(C);if(valid(G.camp)||valid((G.cst||{})[yr+k]))return R({ok:true,route:"filed"})}
- if(!est){if(b.sig&&have>=b.sig)return R({ok:true,route:"petition"});if(b.fee>0&&G.cr>=b.fee)return R({ok:true,route:"fee",fee:b.fee});return R({ok:false,route:null,fee:b.fee})}
- if(b.fee>0){const short=Math.max(0,b.fee-Math.max(0,G.cr));
+ if(!est){if(b.sig&&have>=b.sig)return R({ok:true,route:"petition"});if(b.fee>0&&fundsAvail(key)>=b.fee)return R({ok:true,route:"fee",fee:b.fee});return R({ok:false,route:null,fee:b.fee})}
+ if(b.fee>0){const short=Math.max(0,b.fee-Math.max(0,fundsAvail(key)));
   // Independent incumbents cannot draw party funds, but the statutory petition alternative is still available.
   if(ind&&short>0&&b.sig>0&&have>=b.sig)return R({ok:true,route:"petition"});
   return R({ok:!ind||!short,route:"fee",fee:b.fee,short})}
@@ -70,9 +70,9 @@ function legal(k){const it=[],key=k=="seat"?({SS:"ss",USH:"ush",USS:"uss"}[pch()
  if(k=="pres"||k=="gov")it.push({t:"Term limits",have:bar&&!ageBar?"barred":"none reached",need:"",ok:!(bar&&!ageBar),note:bar&&!ageBar?bar:""});
  const ba=balRoute(k);if(ba.route==="filed"){it.push({t:"Ballot access",have:"already filed",need:"",ok:true,note:"Your filing for this election is already recorded; no new fee or petition is required."});return{ok:!bar,bar,perm:!!bar&&eligPerm(key),items:it}}
  if(ba.b&&ba.key!="pres"){const t=ba.first?(ba.b.sig&&!ba.b.fee?"Candidate petition signatures":ba.b.fee&&!ba.b.sig?"Filing fee":"Ballot access: petition or fee"):ba.b.fee>0?"Filing fee":ba.b.sig?"Candidate petition":"Ballot access";
-  if(ba.first||ba.ind)it.push({t,have:ba.b.sig?`${ba.have} signatures`+(ba.b.fee?`, ${balMon(Math.max(0,G.cr))} in campaign funds`:""):balMon(Math.max(0,G.cr))+" in campaign funds",need:ba.b.sig?`${ba.b.sig} signatures`+(ba.b.fee?` or ${balMon(ba.b.fee)}`:""):balMon(ba.b.fee),ok:ba.ok,note:ba.ok?(ba.route=="petition"?"Your signatures qualify you for the ballot.":`The ${balMon(ba.fee)} fee will be paid from your own campaign funds when you file.`):`${ba.ind?"An independent":"A first-time candidate for this office"} in ${sn(G.home)} qualifies with ${balText(ba.key)}, on their own.${ba.b.sig?" Names on a community petition do not count; only names on your own candidate petition do.":""}`});
-  if(!(ba.first||ba.ind)&&(ba.b.fee>0||ba.b.sig))it.push({t,have:ba.b.fee>0?balMon(Math.max(0,G.cr))+" in campaign funds":"party petition",need:ba.b.fee>0?balMon(ba.b.fee):String(ba.b.sig)+" signatures",ok:true,note:ba.b.fee>0?(ba.short>0&&!ba.ind?`Your funds fall short by ${balMon(ba.short)}; your state party committee covers the difference.`:`The ${balMon(ba.fee)} filing fee is paid from your campaign funds when you file.`):(ba.ind?"Your own staff gathers the signatures an incumbent needs.":"Your party organization gathers the signatures for an established candidate.")});
-  if(!ba.ok&&!bar)return{ok:false,bar:"you need "+balText(ba.key)+(ba.b.sig?" and have "+ba.have+" signatures":"")+(ba.b.fee?` (campaign funds: ${balMon(Math.max(0,G.cr))})`:""),items:it,sig:ba.b.sig?1:0}}
+  if(ba.first||ba.ind)it.push({t,have:ba.b.sig?`${ba.have} signatures`+(ba.b.fee?`, ${balMon(Math.max(0,fundsAvail(ba.key)))} in campaign funds`:""):balMon(Math.max(0,fundsAvail(ba.key)))+" in campaign funds",need:ba.b.sig?`${ba.b.sig} signatures`+(ba.b.fee?` or ${balMon(ba.b.fee)}`:""):balMon(ba.b.fee),ok:ba.ok,note:ba.ok?(ba.route=="petition"?"Your signatures qualify you for the ballot.":`The ${balMon(ba.fee)} fee will be paid from your own campaign funds when you file.`):`${ba.ind?"An independent":"A first-time candidate for this office"} in ${sn(G.home)} qualifies with ${balText(ba.key)}, on their own.${ba.b.sig?" Names on a community petition do not count; only names on your own candidate petition do.":""}`});
+  if(!(ba.first||ba.ind)&&(ba.b.fee>0||ba.b.sig))it.push({t,have:ba.b.fee>0?balMon(Math.max(0,fundsAvail(ba.key)))+" in campaign funds":"party petition",need:ba.b.fee>0?balMon(ba.b.fee):String(ba.b.sig)+" signatures",ok:true,note:ba.b.fee>0?(ba.short>0&&!ba.ind?`Your funds fall short by ${balMon(ba.short)}; your state party committee covers the difference.`:`The ${balMon(ba.fee)} filing fee is paid from your campaign funds when you file.`):(ba.ind?"Your own staff gathers the signatures an incumbent needs.":"Your party organization gathers the signatures for an established candidate.")});
+  if(!ba.ok&&!bar)return{ok:false,bar:"you need "+balText(ba.key)+(ba.b.sig?" and have "+ba.have+" signatures":"")+(ba.b.fee?` (campaign funds: ${balMon(Math.max(0,fundsAvail(ba.key)))})`:""),items:it,sig:ba.b.sig?1:0}}
  return{ok:!bar,bar,perm:!!bar&&eligPerm(key),items:it}}
 // political viability: what the electorate and your party will see. Never a lock.
 function viab(k){if(k=="seat"&&G.off<0&&G.me.cit&&!G.me.held){const o=oo(),al=ooStand().al,nid=Math.round(G.me.nid!=null?G.me.nid:fame()),it=[{t:"Name recognition (% of voters)",have:nid,need:25},{t:"Volunteer organization",have:Math.round(o.org),need:6},{t:"Party colleagues who back you",have:al,need:3},{t:"Campaign funds ($k)",have:Math.round(G.cr),need:10}],fr=it.map(i=>Math.min(1,i.have/i.need)),s=fr.reduce((a,b)=>a+b,0)/fr.length;return{s,lbl:s>=.9?"Strong challenger":s>=.65?"Credible challenger":s>=.4?"Underdog":"Long shot",items:it.map((i,x)=>({...i,fr:fr[x]}))}}
@@ -135,7 +135,7 @@ function consequences(k){const nx=NEXTY(),o=[],c=pch(),C=G.camp,up=G.off>=0&&sea
  if(k!="seat"&&(G.off==1||G.off==2)&&k!=G.run)o.push("You keep your current office until the election is decided.");
  if(r.s<.65&&k!="seat")o.push(`Voters and party leaders will see ${aAn(r.lbl)} ${r.lbl.toLowerCase()}. You can still win, but the race will be uphill until you build recognition, money and endorsements.`);
  if((k=="gov"||k=="uss"||k=="pres")&&typeof pwNid=="function"){const n=Math.round(pwNid());if(n<40)o.push(`Few voters know you yet: about ${n}% in a statewide race. Donors give to candidates they have heard of, so each fundraising call raises ${n<15?"very little":"well under what a household name would"}. Appearances, town halls and earned press build recognition, and the money follows it.`)}
- {const ba=balRoute(k);if(ba.route=="fee")o.push(`Filing fee: ${balMon(ba.fee)}, paid from your campaign funds the moment you file${ba.short>0?` (you have ${balMon(Math.max(0,G.cr))}, so your party committee covers ${balMon(ba.short)})`:""}. It is not refunded if you withdraw.`);else if(ba.route=="petition")o.push("Your candidate petition qualifies you; no filing fee is due.")}
+ {const ba=balRoute(k);if(ba.route=="fee")o.push(`Filing fee: ${balMon(ba.fee)}, paid from your campaign funds the moment you file${ba.short>0?` (you have ${balMon(fundsAvail(k))}, so your party committee covers ${balMon(ba.short)})`:""}. It is not refunded if you withdraw.`);else if(ba.route=="petition")o.push("Your candidate petition qualifies you; no filing fee is due.")}
  o.push(`Campaigning takes schedule slots away from your office${k=="seat"?"":"; absences are noticed at home"}.`);if(k!="seat")o.push(`Money matters: a modest advertising buy for this race costs about ${mny(Math.round(TIERS[0]*UNT(k,G.home)),k)}.`);
  return o}
 // The office brief (and the declare/confirm step) is rendered below the race cards, often a screen or more below the card just clicked.
@@ -146,10 +146,10 @@ function cdReveal(ask){if(typeof setTimeout!=="function"||typeof document==="und
  if(e&&e.scrollIntoView)e.scrollIntoView({block:"start",behavior:"instant"});
  const t=ask&&c?c.querySelector("h3"):document.getElementById("el-detail-title");
  if(t&&t.focus){if(t.tagName!=="BUTTON"&&!t.hasAttribute("tabindex"))t.setAttribute("tabindex","-1");t.focus({preventScroll:true})}},0)}
-function cdSel(k){CD.sel=k;CD.ask=null;render();cdReveal(false)}
+function cdSel(k){CD.sel=k;CD.ask=null;CD.why="";render();cdReveal(false)}
 function cdAsk(k){CD.sel=k;CD.ask=k;render();cdReveal(true)}
-function cdCancel(){CD.ask=null;render()}
-function cdFile(k){CD.ask=null;setRun(k)}
+function cdCancel(){CD.ask=null;CD.why="";render()}
+function cdFile(k){CD.why="";const why=setRun(k);if(why){CD.ask=k;CD.why=why;render()}else CD.ask=null}
 // the declared-candidate card is where a player looks for the campaign; bring the campaign tools into view instead of saying "below"
 // Review links navigate to a visible, keyboard-focusable destination rather than
 // silently rerendering the same screen. This never spends gameplay resources.
@@ -196,7 +196,7 @@ function detailH(k,nx){const o=officeFor(k),a=avail(k,nx),lg=legal(k),v=viab(k),
  }
  else if(live)act=`<p class="m"><b>${k=="seat"&&G.off>=0?"You are defending your seat.":"You are a declared candidate."}</b> Campaigning, ads, field work, town halls and endorsements are on this tab, below the race cards.</p><p><button onclick="jumpCamp()">Open the campaign</button> <button class="s" onclick="fund()">Raise money <small>(1 slot)</small></button></p>`;
  else if(!open&&k!=G.run)act=`<p class="m">The filing deadline has passed for this year’s election.</p>`;
- else if(CD.ask==k){split=`<div class="c cd-ask" style="background:var(--p2);margin:8px 0"><h3>${ic("ballot",14)} Declaring for ${esc(o.t)}</h3><p class="m"><b>${esc(cdLead(k))}</b></p>${consequences(k).map(t=>`<div class="n">• ${esc(t)}</div>`).join("")}<p><button onclick="cdFile('${k}')">File as a candidate</button> <button class="s" onclick="cdCancel()">Not yet</button></p></div>`}
+ else if(CD.ask==k){split=`<div class="c cd-ask" style="background:var(--p2);margin:8px 0"><h3>${ic("ballot",14)} Declaring for ${esc(o.t)}</h3><p class="m"><b>${esc(cdLead(k))}</b></p>${CD.why&&CD.ask==k?`<p class="m" role="alert"><b>You could not file:</b> ${esc(CD.why)}</p>`:""}${consequences(k).map(t=>`<div class="n">• ${esc(t)}</div>`).join("")}<p><button onclick="cdFile('${k}')">File as a candidate</button> <button class="s" onclick="cdCancel()">Not yet</button></p></div>`}
  else act=`<p><button onclick="cdAsk('${k}')">${k=="seat"&&G.off>=0?"Seek re-election":"Declare candidacy"}…</button> ${k!="seat"?`<button class="s" onclick="sound('${k}')">Sound out party leaders <small>(1 slot)</small></button> <button class="s" onclick="fund()">Raise money <small>(1 slot)</small></button>`:""}</p>`;
  return`<div class="c"><h3>${esc(o.t)} <small class="m">${esc(calTerm(G.home,k)||o.term)}</small></h3><p class="m">${esc(a.why)}</p>
  ${split}

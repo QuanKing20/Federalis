@@ -58,6 +58,9 @@ function setRun(k){if(k!="none"){if(!OFC[k]){const why="Unknown office.";msg=why
 // kept six years (254.203) and then go to a party, a candidate or committee, the comptroller, contributors, a 501(c)(3) charity or a scholarship program (254.204;
 // texas.public.law). Other states differ; the game applies this common pattern and says so. docs/research/campaign-money.md.
 const LEFT_Q=24,isFedK=k=>k=="ush"||k=="uss"||k=="pres";
+// Money available to pay a filing fee in a race for office k, in thousands of real dollars: the account plus money held from an earlier campaign that may legally move into it (federal money into any race,
+// state money only into a state race, and state money lapses after six years), because fundsOpen moves it into the new committee when the campaign opens.
+function fundsAvail(k){const L=G.left,held=L&&!(!L.fed&&G.n.q-L.q>LEFT_Q)&&(L.fed||!isFedK(k==="seat"||k==="ss"||k==="gov"||k==="ush"||k==="uss"||k==="pres"?k:"seat"))?L.usd/1000:0;return Math.max(0,G.cr||0)+held}
 function fundsClose(C,k,won){const cash=G.cash||0,cr=G.cr||0;G.cr=0;if(cr<=0)return;const usd=Math.round(cr*1000);if(usd<1000)return;
  G.left={usd,cash,k,st:C.st,yr:C.yr,q:G.n.q,fed:isFedK(k)};
  const fed=isFedK(k),rule=fed?"Federal law lets a candidate keep surplus funds for a later campaign, give them to a party committee or to charity, or return them to donors. Using them for personal expenses is prohibited.":"State rules differ and this game does not model each one. As a general pattern, personal use is barred. In Texas, for example, the money may be held for six years and must then go to a party, a candidate, a charity, a scholarship program or back to contributors; the game applies that six-year limit to every state.";
@@ -90,7 +93,10 @@ function hqStaffBio(r){
  const m=G.hqStaff&&G.hqStaff[r];
  return HQ()[r]&&m?`<p class="m">${esc(m.nm)} · age ${ageOf(m)}</p>`:"";
 }
-function hqQuote(r,C=G.camp){if(!Object.hasOwn(HQN,r))return null;const salary=Math.round(HQN[r][2]*Math.max(1,(FS[C&&C.ch?contestOffice(C):C?C.k:"seat"]||1)*.6)*1000)/1000;return{salary,hire:salary*2}}
+// Staff pay in real dollars: HQN holds the state-house quarter pay in units of that office (a campaign manager about $33k); other offices pay more in dollars (multipliers below, an estimate: a statewide
+// campaign manager about $130k a quarter, a House manager about $70k) and the pay is turned into the units of the office being run, so pay does not grow with the unit price of the race.
+const HQM={seat:1,ss:1.5,ush:2.2,uss:4,gov:4,pres:8};
+function hqQuote(r,C=G.camp){if(!Object.hasOwn(HQN,r))return null;const k=C&&C.ch?contestOffice(C):C?C.k:"seat",salary=Math.round(HQN[r][2]*(HQM[k]||1)*mfac("seat",G.home)/mfac(k,G.home)*1000)/1000;return{salary,hire:salary*2}}
 function hqPayroll(C=G.camp){if(!C||!inRace(C))return 0;return Object.keys(HQN).filter(r=>HQ()[r]).reduce((a,r)=>a+hqQuote(r,C).salary,0)}
 const hqMoney=k=>mny(k);
 // Preserve the existing departure order. Quote once per role and use the same
@@ -221,7 +227,7 @@ function campAct(it,oid){if(it.st!=="open")return;const C=G.camp,me=G.me,done=t=
   else done("Noted.");render()}
 // ---- player activities (every one costs money, schedule slots, or both)
 const inC=()=>{const C=G.camp;if(!C||G.run=="none"){msg="Declare a campaign first.";render();return null}if(!inRace(C)){msg="You are no longer in the race.";render();return null}return C};
-const adAmt=(C,t,scope)=>Math.round(TIERS[t]*(C.k=="pres"?(scope&&scope!="nat"?UNT("pres",scope):totPop()*2.5*.3):UNT(contestOffice(C),C.st)));
+const adAmt=(C,t,scope)=>{const v=TIERS[t]*(C.k=="pres"?(scope&&scope!="nat"?UNT("pres",scope):totPop()*2.5*.3):UNT(contestOffice(C),C.st));return t===3?Math.round(v*100)/100:Math.round(v)};
 const campSlot=C=>{if(G.cap<1){msg="Your schedule is full this quarter.";render();return false}G.cap--;if(pch()&&G.off>=0){C.abs++;}return true};
 function campaignAdQuote(C,kind,t,scope,target){
  if(!["rec","att"].includes(kind)||!Number.isInteger(t)||t<0||t>=TIERS.length||
@@ -229,7 +235,7 @@ function campaignAdQuote(C,kind,t,scope,target){
  const cost=adAmt(C,t,scope);
  const reason=!Number.isFinite(cost)||cost<=0?"Invalid ad buy.":
   kind==="att"&&!target?"There is no opponent to contrast yet. No money spent.":
-  G.cash<cost?`That buy costs ${mny(cost)}; you have ${mny(Math.round(G.cash))}. Fundraise first.`:"";
+  G.cash<cost?`That buy costs ${mny(cost)}; you have ${mny(G.cash)}. Fundraise first.`:"";
  return {cost,reason};
 }
 // The effect of one ad buy on a campaign. adBuy applies it to the real race; adOutlook applies it to a copy.
@@ -268,7 +274,7 @@ function fieldOffer(C,s,t){
  if(!s||!Number.isInteger(t)||t<0||t>=TIERS.length)return {cost:0,gain:0,after:s?.gnd||0,reason:"Invalid field purchase."};
  const cost=adAmt(C,t,"nat"),u=C.k==="pres"?cost/(2.5*totPop())*8:cost/UNT(contestOffice(C),C.st);
  const after=cl(s.gnd+22*u*(1+(G.hq?.fld?.4:0)),0,100),gain=after-s.gnd;
- const reason=!Number.isFinite(cost)||!Number.isFinite(gain)||cost<=0?"Invalid field purchase.":gain<=0?"Ground game already at capacity.":G.cash<cost?"Need "+balMon(cost-G.cash)+" more.":"";
+ const reason=!Number.isFinite(cost)||!Number.isFinite(gain)||cost<=0?"Invalid field purchase.":gain<=0?"Ground game already at capacity.":G.cash<cost?"Need "+mny(cost-G.cash)+" more.":"";
  return {cost,gain,after,reason}
 }
 // The label gives the price and the forecast in poll points, the unit the player cares about; the ground-game score (out of 100) is in the tooltip.
@@ -310,7 +316,7 @@ function precinctPlan(C,s,b){
  const cost=Math.max(1,Math.round(adAmt(C,0,"nat")/2));
  const turns=Math.max(0,Math.min(2,(C.yr-2027)*4+3-G.n.q));
  const left=Math.max(0,(s.precinctUntil?.[b]||0)-G.n.q);
- const reason=left?"Team active":!turns?"Final quarter":G.cap<1?"Schedule full":G.cash<cost?"Short "+balMon(cost-G.cash):"";
+ const reason=left?"Team active":!turns?"Final quarter":G.cap<1?"Schedule full":G.cash<cost?"Short "+mny(cost-G.cash):"";
  return {cost,turns,left,reason}
 }
 function precinctTeam(b){
@@ -322,7 +328,7 @@ function precinctTeam(b){
  G.cash-=p.cost;s.sp+=p.cost;
  (s.precinctUntil??={})[b]=G.n.q+p.turns;
  s.pr[b]=Math.min(1,s.pr[b]+.15);s.gnd=Math.min(100,s.gnd+3);
- msg=`Your team reached ${BLN[b]} for ${balMon(p.cost)}. It will keep 85% of local coverage at each quarter change through ${qlab(G.n.q+p.turns)}.`;
+ msg=`Your team reached ${BLN[b]} for ${mny(p.cost)}. It will keep 85% of local coverage at each quarter change through ${qlab(G.n.q+p.turns)}.`;
  C.log.unshift({q:G.n.q,t:msg});render()
 }
 function precinctDecay(s,q){
@@ -368,8 +374,14 @@ function hqHire(r,on){const C=G.camp,q=hqQuote(r,C);if(!q||!C||C.dead){msg="Staf
 function fpShare(C){if(!C)return 1;if(G.fp&&G.fp.cid===C.id)return G.fp.v;const p=typeof pwPub=="function"?pwPub(C):null;return C.seat===G.me&&p&&p.you-p.opp>2*p.moe?.5:1}
 function fpSet(v){const C=G.camp;if(!C||C.dead)return;G.fp={cid:C.id,v:cl(+v||0,0,1)};render()}
 function fundRatio(k){const C=G.camp;if(!C||C.dead||!C.k||contestOffice(C)!==k||!inRace(C))return 1;try{const b=pwBallot(pwRace(),pwTrue()),me=b.field.find(c=>c.you),top=Math.max(0,...b.field.filter(c=>!c.you).map(c=>c.sh));return me&&top>0?cl(me.sh/top,0,1):1}catch(e){return 1}}
-function fundViab(k){if(k!="gov"&&k!="uss"&&k!="pres")return 1;const n=typeof pwNid=="function"?pwNid():G.me.nid;const v=cl((n==null?G.me.nid||0:n)/100,0,1);return Math.max(.001,Math.max(.15,v)*(.7+.3*Math.sqrt(fundRatio(k))))}
-function fundAmt(k,r){const ally=CHALL.flatMap(members).filter(m=>!m.P&&m.rel>20).length,gs2=GROUPS.reduce((a,g)=>a+Math.max(0,G.grp[g[0]].rel)/25,0);return Math.max(.01,Math.round((12+r*18+ally*1.2+gs2)*FS[k]*(G.off<0?.7:1)*(G.n.pp==G.me.p&&k=="pres"?1.1:1)*(1+instLead().pts*.025)*fundViab(k)*100)/100)}
+// Fundraising in real dollars (docs/research/campaign-money.md). A household-name candidate who spends twelve schedule slots on calls raises about 70% of what the race costs in total (mreal);
+// the yield of a call follows recognition: statewide v^1.6 (FEC 2022 Ohio Senate: Patel $86k at ~3%, Harper $1.3M, Mandel $3.2M, Vance $16M; Ohio governor to June 2022: Whaley $4.5M, DeWine $12.3M),
+// the U.S. House linearly with a floor (FEC 2022 Ohio House: long shots $15k-100k, challengers $100k-1M, incumbents $1-4M), state seats from 35% of an incumbent's (Ballotpedia, California senate 2022: challengers
+// $196,830 on average against $659,702 for incumbents). Standing in the published poll trims at most 30%. The returned number is in the units of the office (see cashInit), so dollars are what the account holds.
+function fundViab(k){const n=typeof pwNid=="function"?pwNid():G.me.nid,v=cl((n==null?G.me.nid||0:n)/100,0,1),st=.7+.3*Math.sqrt(fundRatio(k));
+ if(k=="seat"||k=="ss")return .35+.65*v;if(k=="ush")return Math.max(.04,v)*st;return Math.max(.003,Math.pow(v,1.6))*st}
+function fundAmt(k,r){const ally=CHALL.flatMap(members).filter(m=>!m.P&&m.rel>20).length,gs2=GROUPS.reduce((a,g)=>a+Math.max(0,G.grp[g[0]].rel)/25,0),h=G.S[G.home],tot=k=="uss"||k=="gov"?MNYG[k]*h.pop:MNYG[k];
+ return Math.max(.01,Math.round(tot/12*.7*((12+r*18+ally*1.2+gs2)/21)*(G.off<0?.7:1)*(G.n.pp==G.me.p&&k=="pres"?1.1:1)*(1+instLead().pts*.025)*fundViab(k)*100)/100)}
 // The Office desk's election forecast (pure: reads state, draws no random numbers, changes nothing). A sitting official is a candidate by default, so the question is whether the money will be there on election day.
 // Cost benchmark = the game's own "well funded" line (UNT x 8, in $k, see strengths()); rate = the average yield of one fundraising slot.
 function electionPrep(){
@@ -379,7 +391,7 @@ function electionPrep(){
  const qs=(yr-2027)*4+3-G.n.q;if(qs<0||qs>6)return null;
  const C=G.camp;if(C&&C.dead)return null;
  let lg;try{lg=legal(k0)}catch(e){return null}if(lg&&!lg.ok&&lg.perm)return null;
- const well=Math.round((key==="pres"?2.5*totPop():UNT(key,G.home))*8),have=Math.round(G.cash),per=Math.max(1,fundAmt(key,.5)),short=Math.max(0,well-have);
+ const well=key==="pres"?MNYG.pres:key==="uss"||key==="gov"?MNYG[key]*G.S[G.home].pop:MNYG[key],have=G.cash,per=Math.max(.01,fundAmt(key,.5)),short=Math.max(0,well-have);
  if(!short)return null;
  const fil=own&&yr===NEXTY()&&typeof filingOpen=="function"&&typeof filTxt=="function"?{open:filingOpen(),left:typeof filingLeft=="function"?filingLeft():null,txt:filTxt(G.home,yr)}:null;
  return{k:k0,key,yr,qs,well,have,per,slots:Math.ceil(short/per),perQ:slotMax(),day:elDay(yr),fil,bar:lg&&!lg.ok?lg.bar:"",name:officeFor(k0)?officeFor(k0).t:"your seat"}}

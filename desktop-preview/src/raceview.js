@@ -56,7 +56,7 @@ function rkMoves(d){
  add({k:"fund",grp:"Money",t:"Fundraise",d:"A slot of calls and dinners; raises campaign funds. "+rushHint(),price:"1 slot",act:"fund()",off:cap<1,why:slotWhy});
  for(const [k,t0,dsc] of [["rec","Record ads","Build favorability on your record; half of the exposure fades each quarter. Buttons show points gained now → on election day."],["att","Contrast ads",`Hit ${d.opp?esc(d.opp.nm.split(" ").slice(-1)[0]):"your opponent"}’s weak point; it backfires if there is none.`],["fld","Field organization","Ground points gained immediately; 35% of organization fades each quarter, so late money counts most."]]){
   const blocked=k==="att"&&!d.opp;
-  const row=[0,1,2].map(t=>{if(k==="fld"){const p=fieldOffer(C,s,t);return {lab:fieldOfferLabel(p,fieldOutlook(C,t)),act:`fieldBuy(${t})`,off:!!p.reason,why:p.reason,tip:p.reason?"":outlookTip(fieldOutlook(C,t)).trim()}}return {lab:"$"+d.A(t)+"k"+(blocked||cash<d.A(t)?"":" · "+outlookShort(adOutlook(C,k,t,"nat",d.opp))+" points"),act:`adBuy('${k}',${t})`,off:blocked||cash<d.A(t),why:blocked?"No opponent to target.":cash<d.A(t)?`You have ${Math.round(cash)}k in hand.`:"",tip:blocked?"":outlookTip(adOutlook(C,k,t,"nat",d.opp)).trim()}});
+  const row=adTiers(C).map(t=>{if(k==="fld"){const p=fieldOffer(C,s,t);return {lab:fieldOfferLabel(p,fieldOutlook(C,t)),act:`fieldBuy(${t})`,off:!!p.reason,why:p.reason,tip:p.reason?"":outlookTip(fieldOutlook(C,t)).trim()}}return {lab:mny(d.A(t))+(blocked||cash<d.A(t)?"":" · "+outlookShort(adOutlook(C,k,t,"nat",d.opp))+" points"),act:`adBuy('${k}',${t})`,off:blocked||cash<d.A(t),why:blocked?"No opponent to target.":cash<d.A(t)?`You have ${mny(cash)} in hand.`:"",tip:blocked?"":outlookTip(adOutlook(C,k,t,"nat",d.opp)).trim()}});
   add({k,grp:"Money",t:t0,d:blocked?"No opponent to target.":dsc,price:"money",tiers:row})}
  if(s){
   add({k:"town",grp:"Time",t:"Town halls",d:"Listen to voters; standing, and what they care about.",price:"1 slot",act:"outreach()",off:cap<1,why:slotWhy});
@@ -285,7 +285,7 @@ function rkTerrain(d){
    <button class="s" onclick="appear('${k}')" ${full?"disabled":""}>Visit <span>→ ${Math.round(Math.min(1,at+.4)*100)}%</span></button>
    <button class="s" onclick="trailShift('${k}')" ${full||max?"disabled":""}>Canvass <span>→ ${Math.round(n.presence*100)}% · +${f1(n.ground-s.gnd)} ground</span></button>
    </div>
-   <button class="pc-team${team.left?" active":""}" onclick="precinctTeam('${k}')" ${team.reason?"disabled":""}>${team.left?`Team active through ${qlab(s.precinctUntil[k])}`:`Field team · ${balMon(team.cost)}${team.reason?" · "+team.reason:""}`}</button>
+   <button class="pc-team${team.left?" active":""}" onclick="precinctTeam('${k}')" ${team.reason?"disabled":""}>${team.left?`Team active through ${qlab(s.precinctUntil[k])}`:`Field team · ${mny(team.cost)}${team.reason?" · "+team.reason:""}`}</button>
    </div>`
  }).join("")}</div>
  <p>${full?"Schedule full. ":""}Each action takes one slot. Visits build recognition but risk a gaffe. A field team adds up to 3 ground and 15 coverage points. It retains 85% instead of 60% each quarter for up to two quarters.</p></section>`

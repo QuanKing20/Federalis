@@ -19,8 +19,8 @@ for(const [name,sc] of Object.entries(SC)){if(ONLY&&!name.includes(ONLY))continu
    if(arm=="old")run("fundViab=()=>1");
    run("G.yrs=8;G.me.hi=1;"+(sc.nid==null?"":"G.me.nid="+sc.nid+";")+sc.pre+";G.camp=null;ensureCamp(1);G.me.acc=[1,2,3,4].map(i=>({q:0,t:'L'+i,iss:['edu'],ch:'SH'}));globalThis.LC=G.camp");
    if(!run("!!LC"))continue;
-   for(let q=0;q<16;q++){if(run("LC.res?1:0")==1)break;run("G.cap=Math.max(G.cap,3);if(G.camp===LC&&!LC.dead){"+(GR?"fundRaise();appear('u');appear('s')":"fundRaise();appear('u');if(G.cash>2)adBuy('rec',1)")+"}");run("tick(1)")}
-   const r=JSON.parse(run("JSON.stringify({res:!!LC.res,win:!!(LC.res&&LC.res.winner===G.me),nid:cs(LC,G.me).nid,sp:cs(LC,G.me).sp})"));
+   for(let q=0;q<16;q++){if(run("LC.res?1:0")==1)break;run("G.cap=Math.max(G.cap,3);if(G.camp===LC&&!LC.dead){"+(GR?"fundRaise();appear('u');appear('s')":"fundRaise();appear('u');{const t=G.cash>=adAmt(G.camp,0,'nat')?0:3;if(G.cash>=adAmt(G.camp,t,'nat'))adBuy('rec',t)}")+"}");run("tick(1)")}
+   const r=JSON.parse(run("JSON.stringify({res:!!LC.res,win:!!(LC.res&&LC.res.winner===G.me),nid:cs(LC,G.me).nid,sp:cs(LC,G.me).sp*1000*mfac(contestOffice(LC),G.home)})"));
    if(!r.res)continue;n++;nid+=r.nid||0;sp+=r.sp||0;if(r.win)won++}catch(e){err++}}
- out[name+" / "+arm]={decided:n,won,avgNid:+(nid/Math.max(1,n)).toFixed(1),avgSpent:+(sp/Math.max(1,n)).toFixed(1),errors:err}}}
+ out[name+" / "+arm]={decided:n,won,avgNid:+(nid/Math.max(1,n)).toFixed(1),avgSpentUSD:Math.round(sp/Math.max(1,n)),errors:err}}}
 console.log(JSON.stringify(out,null,1));
