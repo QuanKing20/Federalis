@@ -834,7 +834,7 @@ body .night.nv-a,body .night.nv-b{background:radial-gradient(ellipse at 50% 42%,
 
 /* Round 7: Laws as dossier cards */
 html body .shell .view[data-screen="Laws"] .doc.law-record{background:linear-gradient(180deg,#131f2a,#0f1922)!important;border:1px solid #2b3d4b!important;border-top:3px solid #c9a566!important;border-radius:8px!important;padding:16px 20px 12px!important;margin:0 0 16px!important;box-shadow:0 6px 18px #0006}
-html body .shell .view[data-screen="Laws"] .doc.law-record>h3{font:600 22px/1.25 var(--serif,Georgia,serif)!important;color:#f3ecd6!important;margin:0 0 8px!important;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;border:0!important}
+html body .shell .view[data-screen="Laws"] .doc.law-record>h3{font:600 22px/1.25 "Republic Serif",Georgia,serif!important;color:#f3ecd6!important;margin:0 0 8px!important;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;border:0!important}
 html body .shell .view[data-screen="Laws"] .doc.law-record>h3 small{font:700 11px/1.4 var(--sans,sans-serif)!important;letter-spacing:.12em;text-transform:uppercase;color:#d9bb81!important}
 html body .shell .view[data-screen="Laws"] .law-record-provision{background:#0b141c!important;border:1px solid #223240!important;border-left:4px solid #6d7f8c!important;border-radius:6px!important;padding:10px 14px 10px 48px!important;margin:8px 0!important}
 html body .shell .view[data-screen="Laws"] .law-record-provision[data-law-cat="inforce"]{border-left-color:#6fb58f!important}
@@ -885,7 +885,7 @@ html body .shell .view .el-head-c .el-c-metrics{gap:0}
 html body .shell .view .el-head-c .el-c-metrics>div{padding:10px 14px 8px;border-left:1px solid #2b3d4b}
 html body .shell .view .el-head-c .el-c-metrics>div:first-child{border-left:0;padding-left:0}
 html body .shell .view .el-head-c .el-c-metrics dt{font:700 11px/1.3 var(--sans,sans-serif)!important;letter-spacing:.1em;color:#b9c8d2!important}
-html body .shell .view .el-head-c .el-c-metrics dd{font:600 24px/1.2 var(--serif,Georgia,serif)!important;color:#f3ecd6!important;margin:2px 0 0}
+html body .shell .view .el-head-c .el-c-metrics dd{font:600 24px/1.2 "Republic Serif",Georgia,serif!important;color:#f3ecd6!important;margin:2px 0 0}
 
 /* Round 8b: Elections header shows more painting; metrics sit on their own dark panel */
 .el-head-c>.el-head-art{width:min(62%,760px)!important;height:100%!important;inset:0 0 0 auto!important;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 55%)!important;mask-image:linear-gradient(90deg,transparent 0,#000 55%)!important;-webkit-mask-composite:source-over!important;mask-composite:add!important}
@@ -912,7 +912,7 @@ html body .shell .view .cir-mast-tabs .lgx-chamber{text-shadow:0 1px 2px #000}
 html body .shell .view .economic-breakdown{display:grid!important;grid-template-columns:minmax(150px,1.3fr) minmax(90px,1.4fr) 56px 90px 100px;gap:6px 14px;align-items:center;padding:10px 4px!important}
 html body .shell .view .economic-breakdown>span{min-width:0!important;flex:none!important;font-size:14px}
 html body .shell .view .economic-breakdown>span:first-child{font-weight:600;color:#eef0f2}
-html body .shell .view .economic-breakdown>span:nth-child(3){font:600 15px/1 var(--serif,Georgia,serif)!important;color:#f3ecd6!important;text-align:right}
+html body .shell .view .economic-breakdown>span:nth-child(3){font:600 15px/1 "Republic Serif",Georgia,serif!important;color:#f3ecd6!important;text-align:right}
 html body .shell .view .economic-breakdown>span:nth-child(n+4){color:#a6bac6!important;font-size:12.5px!important}
 html body .shell .view .economic-breakdown>span:nth-child(6){display:none}
 html body .shell .view .economic-breakdown .hb{display:block;height:10px;background:#1b2833;border-radius:5px;overflow:hidden}
@@ -1116,7 +1116,7 @@ html body .press-why [role=list]>h5{grid-column:auto}
 html body .cp{margin:0 0 20px;padding:18px 22px;background:linear-gradient(180deg,#14212d,#0f1923);border:1px solid #33465a;border-radius:6px}
 html body .cp header{margin-bottom:12px}
 html body .cp .cp-kick{font:700 11px/1 var(--sans,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#d9b866}
-html body .cp h2{margin:6px 0 0;font:600 24px/1.2 var(--serif,Georgia,serif);color:#f2eadb}
+html body .cp h2{margin:6px 0 0;font:600 24px/1.2 "Republic Serif",Georgia,serif;color:#f2eadb}
 html body .cp .cp-sr{position:absolute;left:-9999px}
 html body .cp .cp-scroll{overflow-x:auto}
 html body .cp table{border-collapse:collapse;width:100%;min-width:640px}
@@ -1203,7 +1203,7 @@ html body .cp .cp-foot{display:block;margin-top:10px;font:12px/1.4 var(--sans,sa
 html body .cp .cp-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 html body .cp .cp-tile{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 14px;background:#0f1923;border:1px solid #2c3d4f;border-radius:5px;color:#8fa3b5}
 html body .cp .cp-tile .cp-tl-l{grid-column:1/3;font:600 11px/1 var(--sans,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:#9fb0c0}
-html body .cp .cp-tile b{font:600 30px/1.1 var(--serif,Georgia,serif);color:#f2eadb;grid-column:1}
+html body .cp .cp-tile b{font:600 30px/1.1 "Republic Serif",Georgia,serif;color:#f2eadb;grid-column:1}
 html body .cp .cp-tile svg{grid-column:2;grid-row:2/4;align-self:end}
 html body .cp .cp-tile .cp-tl-d{grid-column:1;font:12px/1.3 var(--sans,sans-serif);color:#b7c4d0}
 html body .cp .cp-tile.cp-t-g svg{color:#6fbf8a}html body .cp .cp-tile.cp-t-b svg{color:#e0a458}html body .cp .cp-tile.cp-t-n svg{color:#8fb4d9}
@@ -1228,14 +1228,14 @@ html body .cp .cp-lib{background:#7fa8d6}html body .cp .cp-mid{background:#b9b3a
 html body .cp .cp-vac2{background:transparent;border:2px dashed #6b7a8a;color:#c4d1db}
 html body .cp .cp-stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 html body .cp .cp-stages li{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;background:#0f1923;border:1px solid #2c3d4f;clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%);font:12px/1.2 var(--sans,sans-serif);color:#9fb0c0;text-align:center}
-html body .cp .cp-stages li b{font:600 22px/1 var(--serif,Georgia,serif);color:#9fb0c0}
+html body .cp .cp-stages li b{font:600 22px/1 "Republic Serif",Georgia,serif;color:#9fb0c0}
 html body .cp .cp-stages li.on{border-color:#d9b866}html body .cp .cp-stages li.on b{color:#f2eadb}
 html body .xg>.cp,html body .xg .cp.cp-exec{grid-column:1/-1;width:auto;margin:0 0 14px}
 html body .cp.cp-exec header{display:block}
 html body .xg .cp.cp-exec{display:block!important;flex:none!important}
 html body .xg .cp.cp-exec .cp-ag-t b{font:600 13px/1.2 var(--sans,sans-serif)!important;color:#e5ebf1!important;letter-spacing:0!important;text-transform:none!important}
 html body .xg .cp.cp-exec .cp-ags{display:grid!important}
-html body .xg .cp.cp-exec h2{font:600 24px/1.2 var(--serif,Georgia,serif)!important}
+html body .xg .cp.cp-exec h2{font:600 24px/1.2 "Republic Serif",Georgia,serif!important}
 /* centerpieces: people, chamber, record */
 html body .cp-circle svg,html body .cp-record svg{width:100%;height:auto;max-height:360px;display:block}
 html body .cp .cp-ring{fill:none;stroke:#26384a;stroke-dasharray:3 5}
@@ -2436,7 +2436,7 @@ html body .drawer[aria-label="Profile"]{width:min(600px,100vw);padding:58px 26px
 html body .drawer[aria-label="Profile"] .x{top:10px;right:16px;width:36px;height:36px;border-radius:50%;border:1px solid #c8a24c88;background:#0b141f;color:#f1ece0;display:grid;place-items:center;padding:0;font-size:20px;line-height:1}
 html body .drawer[aria-label="Profile"] .profile-portrait .pt,html body .drawer[aria-label="Profile"] .profile-portrait svg,html body .drawer[aria-label="Profile"] .profile-portrait img{width:128px;max-width:none;height:auto}
 html body .drawer[aria-label="Profile"] .profile-identity{gap:18px;padding:16px;border-radius:12px}
-html body .drawer[aria-label="Profile"] .profile-identity h2{font:600 2rem/1.1 Georgia,serif}
+html body .drawer[aria-label="Profile"] .profile-identity h2{font:600 2rem/1.1 "Republic Serif",Georgia,serif}
 
 /* Arrival (first day in office): you and the painted office first, two sentences, three first steps; the detail waits behind "How the office works" */
 html body .doc.arrival{position:relative;overflow:hidden;padding:0;border-radius:14px;border:1px solid #c8a24c66;background:#0e1823;color:#f1ece0;margin-bottom:16px}
@@ -2469,11 +2469,11 @@ html body .doc.arrival{position:relative;overflow:hidden;padding:0;border-radius
 .drawer[aria-label="Profile"] section[class^="pro-"]{margin:14px 0;padding:14px 16px;border-radius:12px;background:#ffffff0c;border:1px solid #ffffff20}
 .drawer[aria-label="Profile"] section[class^="pro-"] .command-kicker{display:block;margin-bottom:6px}
 .drawer[aria-label="Profile"] .pro-style{border-left:3px solid #e3c070 !important;background:#e3c07012 !important}
-.drawer[aria-label="Profile"] .pro-style p,.drawer[aria-label="Profile"] .pro-want p{margin:0;font:1.05rem/1.5 Georgia,serif;color:#f1ece0}
+.drawer[aria-label="Profile"] .pro-style p,.drawer[aria-label="Profile"] .pro-want p{margin:0;font:1.05rem/1.5 "Republic Serif",Georgia,serif;color:#f1ece0}
 .pro-meter{margin:6px 0 2px}.pro-track{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#c0584c,#7b8ca6 50%,#4fb37a)}
 .pro-track i{position:absolute;top:-5px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:#fff8e4;box-shadow:0 0 0 2px #0b141f}
 .pro-scale{display:flex;justify-content:space-between;font-size:.78rem;color:#c9d2da;margin-top:5px}
-.pro-stand h3{margin:8px 0 4px;font:600 1.5rem Georgia,serif;color:#fff8e4}
+.pro-stand h3{margin:8px 0 4px;font:600 1.5rem "Republic Serif",Georgia,serif;color:#fff8e4}
 .pro-hist{width:100%;height:70px;display:block;margin:6px 0}
 .pro-kept{margin:6px 0;color:#d9dfe5}.pro-kept b{color:#fff8e4}.pro-rival{color:#ff9a8c !important}
 .pro-mem{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.pro-mem li{color:#e7ebef;font-size:.93rem;line-height:1.4}.pro-mem small{color:#c9d2da;margin-right:4px}
@@ -2528,3 +2528,5 @@ html body .drawer[aria-label="Profile"] .pro-face:is(:hover,:focus-visible,:acti
 html body .drawer[aria-label="Profile"] .pro-face small,html body .drawer[aria-label="Profile"] .pro-face b{color:#fff !important}
 html body .drawer[aria-label="Profile"] .pro-face small{color:#d6dde4 !important}
 .pro-gone{padding:4px 10px !important;border-radius:6px !important;font:700 .85rem var(--sans) !important;letter-spacing:.08em;text-transform:uppercase}
+html body .drawer[aria-label="Profile"] :is(.profile-identity h2,.pro-style p,.pro-want p,.pro-stand h3,.pro-act p,.profile-bio,.pro-sec h3,.pro-stand h3){font-family:"Republic Serif",Georgia,serif !important}
+html body .drawer[aria-label="Profile"] p.memo{font-family:"Republic Serif",Georgia,serif !important;font-size:1.05rem !important;line-height:1.5}

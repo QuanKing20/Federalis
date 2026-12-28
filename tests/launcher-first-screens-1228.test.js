@@ -328,8 +328,16 @@ test("launcher dossier: readable ink for a friend, a rival, a stranger, someone 
     const dead = await p.evaluate(() => { const d = document.querySelector('.drawer[aria-label="Profile"]'); return { tag: !!d.querySelector(".pro-gone"), talk: d.querySelectorAll(".pro-talk").length, txt: d.querySelector(".pro-act").textContent }; });
     assert.ok(dead.tag, "says they died near the name"); assert.equal(dead.talk, 0); assert.match(dead.txt, /died/);
     const before = await p.evaluate(id => { const c = G.cap; const b = G.bills[0]; talk(id, b ? b.id : 1); return { c, c2: G.cap }; }, ids.d); assert.equal(before.c, before.c2, "talking to the dead spent a schedule slot");
+    const fonts = await p.evaluate(id => { openPro(id); const d = document.querySelector('.drawer[aria-label="Profile"]'); const ff = e => e ? getComputedStyle(e).fontFamily : "none"; return { drawer: ff(d.querySelector("h2")), bio: ff(d.querySelector(".profile-identity + p, .pro-bio, .profile-bio") || d.querySelectorAll("p")[0]), stand: ff(d.querySelector(".pro-stand h3")), page: ff(document.querySelector(".shell main h1, .shell main h2")) }; }, ids.d);
+    assert.equal(fonts.drawer, fonts.page, "dossier heading uses the page serif"); assert.equal(fonts.stand, fonts.page, "dossier standing line uses the page serif"); assert.equal(fonts.bio, fonts.page, "dossier biography uses the page serif");
+    const bio = await p.evaluate(() => (document.querySelector('.drawer[aria-label="Profile"]').textContent.match(/Before politics[^]*?(?=How they deal)/) || [""])[0]);
+    assert.doesNotMatch(bio, /\b(is a|is an|cares most|worked as a retired)\b/, "biography of someone who died is past tense: " + bio);
+    assert.doesNotMatch(await p.evaluate(() => document.querySelector(".pro-act").textContent), /Nothing can be asked/);
     await p.evaluate(() => { G.off = 1; PRO = null; render(); }); await p.evaluate(id => openPro(id), ids.a); await p.waitForTimeout(600);
     assert.doesNotMatch(await p.evaluate(() => document.querySelector(".pro-act").textContent), /no bill before the chamber|Write one in the Drafting desk/, "an executive is not told to draft a bill");
+    await p.evaluate(() => { PRO = null; tab = "Office"; render(); }); await p.waitForTimeout(500);
+    const counts = await p.evaluate(() => ({ list: +(document.querySelector('nav[aria-label="Waiting on you"] h3 b') || {}).textContent, nav: +(((document.querySelector('.nav button[aria-current], .nav .on, nav button.on') || {}).textContent || "").match(/\d+/) || [NaN])[0], bar: +((document.querySelector("#bar .dec, .dec") || {}).textContent || "").match(/\d+/) }));
+    assert.equal(counts.list, counts.bar, "as governor the desk list and the bottom bar count the same things");
     await p.evaluate(() => { PRO = null; G.off = 0; render(); });
     await p.evaluate(() => openPro(0)); await p.waitForTimeout(500); assert.deepEqual(await p.evaluate(DOSSIER_INK), [], "unreadable ink in your own dossier");
   });
