@@ -32,8 +32,8 @@ function gbHist(m){if(!m||m.P||m.now&&m.jlv)return null;const r=relPeek(m),A=(G.
  if((m.rv||r<=-6)&&bad.length>=(m.out&&m.out.how=="dismissed"?1:2)&&sum(bad)>=4)return{neg:1,s:sum(bad)+(m.rv?6:0)};
  if(r>=(tie?3:6)&&good.length>=(tie?1:2)&&sum(good)>=(tie?2:4))return{neg:0,s:sum(good)+(tie?8:0)+r*.1};return null}
 // the two things they bring up: the earliest and the weightiest, each with its year, in the order they happened
-function gbLines(m,neg){const L=gbShared(m,neg);if(!L.length)return"";const top=L.slice().sort((a,b)=>gbW(b)-gbW(a)||a.q-b.q)[0],first=L.filter(e=>e!==top&&!(e.b&&e.b===top.b)).sort((a,b)=>a.q-b.q)[0],P=(first?[first,top]:[top]).sort((a,b)=>a.q-b.q);
- return P.map((e,i)=>{const t=chFirst(e.t),y=gbYr(e.q);return i&&y===gbYr(P[0].q)?`The same year, ${t}.`:`In ${y}, ${t}.`}).join(" ")}
+function gbLines(m,neg){const L=gbShared(m,neg);if(!L.length)return"";const law=e=>vxLawOf(e.t),A=L.filter(e=>!/^served with you/.test(e.t)),B=A.length?A:L,w=e=>gbW(e)*(law(e)?.35:1)/* what only the two of you did comes before a law the whole chamber passed */,top=B.slice().sort((a,b)=>w(b)-w(a)||a.q-b.q)[0],R=B.filter(e=>e!==top&&!(e.b&&e.b===top.b)).sort((a,b)=>a.q-b.q),first=R.find(e=>!law(e))||R[0],P=(first?[first,top]:[top]).sort((a,b)=>a.q-b.q);
+ return P.map((e,i)=>{const b=law(e),V_=VXLAW[chType(m)],t=b?V_[(Math.floor(hn(m.id||0,31)*V_.length)+i)%V_.length].replace("%b",()=>b):chFirst(e.t),y=gbYr(e.q);return i&&y===gbYr(P[0].q)?`The same year, ${t}.`:`In ${y}, ${t}.`}).join(" ")}
 // which of the lines: people of one kind are numbered in the order they left, so nobody repeats the one before
 const gbSay=(m,k)=>{const L=GBV[chType(m)][k];return chCz(m,Array.isArray(L)?L[((gbOf(m.id)||{}).n||0)%L.length]:L)},gbNow=(m,i)=>{const L=GBN[chType(m)];return chCz(m,L[((gbOf(m.id)||{}).n||0)%L.length][i])};
 const gbWhere=e=>e.ch&&CHN[e.ch]?`the ${CHN[e.ch]}`:"office";
@@ -56,7 +56,7 @@ function gbVisit(m,h){G.bye=gbAll().filter(e=>e.id!==m.id);const e={id:m.id,q:G.
   if(pch()&&!(G.dl||[]).some(d=>d.k=="legacy"&&d.st=="open"))O.push({id:"cause",l:`Promise to finish their work: pass a law on ${CATS[m.cat]} within three years`});
   O.push({id:"well",l:"Thank them, and walk them out"})}
  const lead=debt||fav?"o":chType(m)=="loyalist"&&G.me.p!==m.p?"wx":"w";
- return post("bye",{key:"bye"+m.id,mid:m.id,sub:"visit",t:`${m.nm} came to say goodbye`,body:`${who_} ${gbSay(m,"set")} “${gbSay(m,lead)} ${mem} ${gbSay(m,"we")}”${more}`,why:"They no longer have a vote, but they have friends here, and work they did not finish. You will hear from them again.",dl:2,pri:1,opts:O})}
+ return post("bye",{key:"bye"+m.id,mid:m.id,sub:"visit",t:`${m.nm} came to say goodbye`,body:`${who_} ${gbSay(m,"set")} “${gbSay(m,lead)} ${mem}${cnBye(m)} ${gbSay(m,"we")}”${more}`,why:"They no longer have a vote, but they have friends here, and work they did not finish. You will hear from them again.",dl:2,pri:1,opts:O})}
 function gbFuneral(m,e){e.f=gbFriends(m,4).map(x=>x.id);const mem=gbShared(m,e.neg).sort((a,b)=>gbW(b)-gbW(a)||a.q-b.q)[0];
  return post("bye",{key:"bye"+m.id,mid:m.id,sub:"funeral",t:`${m.nm} has died`,body:`${m.nm} (${m.p}) died at ${ageOf(m)}, while serving in ${gbWhere(e)}. The funeral is this week. ${mem?`What was between you is still there: in ${gbYr(mem.q)}, ${gbThird(mem.t)}.${e.neg?" You never settled it.":""}`:""}`,why:e.neg?"Their friends will notice who came, and most of all whether you did.":"The family asked whether you would say something.",dl:2,pri:1,
   opts:[{id:"speak",l:"Speak at the service (1 slot)"},{id:"sit",l:"Go, and sit at the back"},{id:"card",l:"Send a letter to the family"}]})}
@@ -84,7 +84,7 @@ function gbExpire(it,m){const e=gbOf(it.mid);if(!e||!m)return"They have already 
 // ---- afterward
 const gbRace=()=>{const C=G.camp;return C&&G.run!="none"&&inRace(C)?C:null};
 function gbStump(it,oid,m,e,done){const C=gbRace();if(!C||C.id!==it.race){done("That race is over.");return}e.cp=C.id;if(oid!="yes"){done(`You told ${m.nm} to enjoy the quiet.`);return}
- const s=cs(C,G.me);endLedger(C)[m.id]=G.me.id;s.el=(s.el||[]).concat(m.id);s.end=Math.min(3,(s.end||0)+.12+.002*Math.min(40,relPeek(m)));done(`${m.nm} stood up at your next event and told them about ${gbYr((gbShared(m)[0]||{q:e.q}).q)}. The room was quiet for it.`)}
+ const s=cs(C,G.me);endLedger(C)[m.id]=G.me.id;s.el=(s.el||[]).concat(m.id);s.end=Math.min(3,(s.end||0)+.12+.002*Math.min(40,relPeek(m)));e.sy=gbYr(G.n.q);{const n=G.bye.filter(x=>x.sy).length;done(VXROOM[n%VXROOM.length].replace("%n",()=>m.nm).replace("%y",gbYr((gbShared(m)[0]||{q:e.q}).q)))}}
 // They write when there is something to say, and not otherwise: what became of the last thing you two agreed, or what has happened to you since
 const GBNEWS={good:x=>[`${x} tells me the two of you get along. I told you so.`,`I hear from ${x} now and then. Your name comes up, and it is not a complaint.`,`${x} says I was right about you. I had that framed.`],
  bad:x=>[`${x} tells me it went badly between you. My name was on that, you know.`,`${x} will not talk about you when I call. I had hoped for better.`],
@@ -102,11 +102,11 @@ function gbTick(){if(!G.me||!G.pool)return;const q=G.n.q,B=G.bye||[];
   else if(q>=d.due){closeDeal(d,false,"three years passed without a law of yours on it");if(live)gbLetter(m,null,"b",`${m.nm} writes about the promise you made`,`“${gbNow(m,1)} It has been three years. ${gbSay(m,"broke")}”`)}
   else if(G.off<0){d.st="void";d.end=q;d.why="You left office before you could finish it.";digest(`You left office with ${m?m.nm+"’s":"the"} work on ${CATS[d.iss]} unfinished.`)}}
  let said=0;const C=gbRace();
- for(const e of B){const m=who(e.id);if(!m||m.P||e.how=="died")continue;
+ for(const e of B.slice().sort((x,y)=>(x.sy||0)-(y.sy||0))){const m=who(e.id);if(!m||m.P||e.how=="died")continue; // whoever spoke for the player longest ago, or never, is first in line
   if(!m.out){if(!e.rb){e.rb=1;const ch=chOf(m);digest(`${m.nm} is back${ch?` in the ${CHN[ch]}`:" in office"}. ${GBEND[e.a]||""}`.trim())}continue}
   if(m.out.how=="died"||e.a==="")continue;
-  if(C&&!said&&e.cp!==C.id&&q-e.q>=2){const r=relPeek(m);
-   if(!e.neg&&r>=6&&m.p===G.me.p&&endBacking(C,m.id)==null){said=1;e.cp=C.id;post("bye",{key:"bys"+m.id+C.id,mid:m.id,sub:"stump",race:C.id,t:`${m.nm} offers to speak for you`,body:`${m.nm}, who ${gbNow(m,0)} now, called about your campaign. “Put me in front of a room and I’ll tell them what I know. ${gbLines(m,0)}”`,why:"Someone who worked with you and wants nothing more from politics is easy to believe.",dl:2,pri:1,opts:[{id:"yes",l:"Put them on the stage"},{id:"no",l:"Let them enjoy their retirement"}]});continue}
+  if(C&&!said&&e.cp!==C.id&&q-e.q>=2&&B.filter(x=>x.cp===C.id).length<2){const r=relPeek(m);
+   if(!e.neg&&r>=6&&m.p===G.me.p&&endBacking(C,m.id)==null){said=1;e.cp=C.id;post("bye",{key:"bys"+m.id+C.id,mid:m.id,sub:"stump",race:C.id,t:`${m.nm} offers to speak for you`,body:`${m.nm}, who ${gbNow(m,0)} now, called about your campaign. “${e.sy?VXSTAGE[chType(m)].again.replace("%y",e.sy):`${vxTurn(m,"stage",VXSTAGE[chType(m)].first,3)} ${gbLines(m,0)}`}”`,why:"Someone who worked with you and wants nothing more from politics is easy to believe.",dl:2,pri:1,opts:[{id:"yes",l:"Put them on the stage"},{id:"no",l:"Let them enjoy their retirement"}]});continue}
    if(e.a=="last"&&r<=-9){said=1;e.cp=C.id;pub("press",-.6,`${m.nm} spoke against you`);news(`${m.nm} returns to speak against ${G.me.nm}`,`${m.nm}, who left ${gbWhere(e)} in ${gbYr(e.oq)}, told a crowd what ${G.me.nm} had said to them on their last day.`,undefined,m);continue}}
   if(!e.l&&!said&&!e.lg&&e.a!=="last"&&e.a!=="no"&&(!e.neg||e.a=="hand")&&q-e.q>=5+Math.floor(hn(m.id,e.q)*6)){const t=gbNews(m,e);if(t){e.l=1;e.lk=t.k;said=1;gbLetter(m,e,"l",`A letter from ${m.nm}`,`“${gbNow(m,1)} ${t.t}”`)}}}
  // careers saved before 2026-12-28: an official removed by a corruption finding was wrongly said to have been dismissed by the player

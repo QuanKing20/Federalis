@@ -1,5 +1,1 @@
-{
-  "chamber-playability-1217.test.js": "Elections task-tile description runs 5 lines at 1440x900 and 4 at 2560x1600; fails on the earlier shipped e885cfba too (found 2026-12-28)",
-  "order-no-duplicate.test.js": "the desk offers no order to sign; fails on e885cfba too (found 2026-12-28)",
-  "people-short-window.test.js": "People portrait starts at 709px, below the quarter bar at 1152x720; fails on e885cfba too (found 2026-12-28)"
-}
+{}

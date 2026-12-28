@@ -196,15 +196,16 @@ let QREP=null; // the report of the last advance: drawn from here, never saved, 
 // Small items (letters, notices, group chatter that costs nothing) never trigger this; votes, requests and urgent decisions do.
 let ADV=null;
 // What advancing k quarters will settle on its own. Each item is described once: after the player advances anyway, the item is marked (it.bd) and the bar stays quiet about it.
-function advBrief(k=1){const v=[],a=[],g=[],o=[],st=[],ln=[],yr=k>1;
+function advBrief(k=1){const v=[],a=[],g=[],o=[],st=[],ln=[],pv=[],yr=k>1;
  for(const it of G.inbox){if(it.st!="open"||it.bd||!officeInboxItem(it)||it.due>G.n.q+Math.max(1,k))continue;
-  if(it.k=="vote"||it.k=="floor")v.push(it);else if(it.k=="ask")a.push(it);else if(it.k=="grp"||it.k=="ecn")g.push(it);
+  if(it.k=="vote"||it.k=="floor")v.push(it);else if(it.k=="ask")a.push(it);else if(it.k=="grp"||it.k=="ecn")g.push(it);else if(it.k=="priv"&&it.sub=="tell")pv.push(it);
   else if(it.k=="camp"&&(it.sub=="season"||it.sub=="behind"))continue;
   else if(yr&&(it.k=="sto"||it.k=="sx"))st.push(it);else if(yr&&it.k=="con")ln.push(it);
   else if(yr&&((it.pri||0)>=4||it.k=="sign"||it.k=="hear"||it.k=="obj"))o.push(it)}
  // A single quarter stops only for what the player would notice: a vote, a person who asked, a group. A year also names story decisions and sums up letters.
  // A vote cast "as you would vote yourself" and a polite endorsement request lapse at no cost the player would notice, so on their own they never stop the advance; they are named only when something else does.
- const mild=i=>i.k=="ask"&&i.sub=="endorse",a2=a.filter(i=>!mild(i)),all=[...v,...a,...g,...o,...st],n=a2.length+g.length+o.length+st.length;if(!n)return null;const pl=(c,w)=>c+" "+w+(c==1?"":"s"),P=[];
+ const mild=i=>i.k=="ask"&&i.sub=="endorse",a2=a.filter(i=>!mild(i)),all=[...pv,...v,...a,...g,...o,...st],n=pv.length+a2.length+g.length+o.length+st.length;if(!n)return null;const pl=(c,w)=>c+" "+w+(c==1?"":"s"),P=[];
+ if(pv.length){const w=who(pv[0].mid);P.push((w?w.nm:"someone")+", who told you something in confidence, will hear nothing from you")}
  if(v.length)P.push(pl(v.length,"vote")+" will be cast as you would vote yourself");
  if(a.length)P.push(pl(a.length,"request")+" will lapse and "+(a.length==1?"the person who asked":"the people who asked")+" will remember");
  if(g.length)P.push(pl(g.length,"group request")+" will lapse, and "+(g.length==1?"the group":"the groups")+" will read "+(g.length==1?"it":"them")+" as a snub");

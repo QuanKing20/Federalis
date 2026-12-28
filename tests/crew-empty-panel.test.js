@@ -14,7 +14,7 @@ async function open(p, start) {
   await p.locator("#ng-nm").fill("Dana Whitfield"); await p.locator("#wnext").click();
   await p.click('[data-g="pa"][data-v="R"]'); await p.click("#wnext"); await p.click('[data-g="bg"][data-v="owner"]'); await p.click("#wnext");
   await p.locator(`[data-g="start"][data-v="${start}"]`).click(); await p.locator("#ng-st").selectOption("AL"); await p.locator("#wnext").click();
-  await p.locator("#ng-sd").fill("21"); await p.locator("#wnext").click();
+  await p.evaluate(() => { const d = document.querySelector("details.wz-adv"); if (d) d.open = true; }); await p.locator("#ng-sd").fill("21"); await p.locator("#wnext").click();
   await p.locator("#main-content").waitFor({ state: "visible" });
 }
 const panel = p => p.evaluate(() => { const x = document.querySelector("main.view").innerText, i = x.indexOf("YOUR CREW"); return i < 0 ? "" : x.slice(i, i + 700); });
