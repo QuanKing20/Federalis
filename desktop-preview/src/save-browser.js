@@ -184,6 +184,9 @@ function saveWorkerSnapshot(){
 // A different career must never silently take over the autosave. Before the first autosave of a career that is not the one stored in slot A, the stored
 // career is copied (put-if-absent, never replacing anything) to the first empty manual slot, or else to a kept slot, where Load career lists it.
 // If the copy cannot be made the autosave is NOT replaced and the player is told. Runs inside the ordered write queue, so two quick saves keep it once.
+// A career loaded from an older save while its autosave is further along: remembered so the newer autosave is kept before it is replaced.
+const SBNewerAuto=new WeakMap();
+function saveQuarterOf(text){try{const q=JSON.parse(text).G.n.q;return Number.isSafeInteger(q)?q:null}catch(e){return null}}
 function saveBrowserSameCareer(stored,career){
  if(!stored)return true;
  if(stored.careerId)return stored.careerId===careerIdOf(career);
@@ -192,20 +195,26 @@ function saveBrowserSameCareer(stored,career){
 async function saveBrowserKeepEarlier(meta){
  const career=G;if(!career||!SB.store||typeof SB.store.keep!=="function")return null;
  const known=SB.metas.A;
- if(known&&!known.bad&&known.careerId&&known.careerId===careerIdOf(career))return null; // the usual case: no read needed
+ const newer=SBNewerAuto.get(career);
+ if(!newer&&known&&!known.bad&&known.careerId&&known.careerId===careerIdOf(career))return null; // the usual case: no read needed
  const cur=await SB.store.peek("A");
  if(!cur)return null;
  // This window has not observed A's current revision (another window committed to it): the write below will be refused by the revision check, so nothing is replaced and nothing needs keeping.
  if(typeof SB.store.canReplace==="function"&&!SB.store.canReplace("A",cur))return null;
  const stored=saveMetaFrom(cur.text,cur.meta);
- if(stored.bad||saveBrowserSameCareer(stored,career))return null;
+ // Same career: replace freely, unless the autosave is further along than this career (it was loaded from an older save).
+ const lost=newer&&!stored.bad&&stored.careerId===careerIdOf(career)&&(saveQuarterOf(cur.text)??-1)>(career.n&&career.n.q);
+ if(newer&&!lost)SBNewerAuto.delete(career);
+ if(stored.bad||(!lost&&saveBrowserSameCareer(stored,career)))return null;
  const label=Object.assign({},stored,{kept:1,keptWhen:dt(),keptFrom:"autosave"});
  for(const k of ["1","2","3",...SB_KEPT]){
   if(SB.metas[k])continue; // occupied or unreadable: never touched
   try{
    await SB.store.keep(k,{text:cur.text,meta:label});
    const rec=await SB.store.read(k);saveBrowserRemember(k,rec);
-   SB.keptNote="Your earlier career, "+stored.nm+", was kept automatically in "+(SB_KEPT.includes(k)?"a kept slot":"slot "+k)+". Find it under Load career.";
+   SB.keptNote=lost?"The newer autosave of "+stored.nm+" ("+stored.when+") was kept automatically in "+(SB_KEPT.includes(k)?"a kept slot":"slot "+k)+". Find it under Load career."
+    :"Your earlier career, "+stored.nm+", was kept automatically in "+(SB_KEPT.includes(k)?"a kept slot":"slot "+k)+". Find it under Load career.";
+   if(lost)SBNewerAuto.delete(career);
    return k;
   }catch(e){if(e&&e.name==="SaveExists")continue;throw Object.assign(Error("keep failed"),{name:"SaveKeepError",cause:e})}
  }
@@ -359,7 +368,17 @@ async function saveBrowserLoad(k,expected){
   }
   SB.store.acknowledge(k,record);SBLoadedFrom.set(G,k);careerAdopt(record.meta);
   SBLastSnapshotChars=record.text.length;
-  saveBrowserRemember(k,record);delete SB.errors[k];SB.continueNotice="";MN.on=0;tab="Office";PRO=null;MNU=0;msg="Loaded "+(k==="A"?"autosave":SB_KEPT.includes(k)?"your kept career":"slot "+k)+".";return true;
+  saveBrowserRemember(k,record);delete SB.errors[k];SB.continueNotice="";MN.on=0;tab="Office";PRO=null;MNU=0;msg="Loaded "+(k==="A"?"autosave":SB_KEPT.includes(k)?"your kept career":"slot "+k)+".";
+  if(k!=="A"){
+   // Is the autosave of this same career further along than what was just loaded? Say so, and keep it (see saveBrowserKeepEarlier).
+   try{
+    const a=await SB.store.peek("A"),am=a&&saveMetaFrom(a.text,a.meta),id=careerIdOf(G);
+    if(am&&!am.bad&&id&&am.careerId===id){const aq=saveQuarterOf(a.text);
+     if(aq!==null&&aq>G.n.q){SBNewerAuto.set(G,aq);const now=saveMetaFrom(record.text,record.meta).when;
+      msg="Loaded "+(SB_KEPT.includes(k)?"your kept career":"slot "+k)+" ("+now+"). The autosave of this career is further along ("+am.when+"). It will be kept in Load career when you play on, so nothing is lost.";SB.keptShow=msg}}
+   }catch(e){}
+  }
+  return true;
  }catch(e){SB.store.forget(k);return saveBrowserRejectLoad(k,"Storage could not be read. Your current career is unchanged.")}
  finally{SB.busy="";render()}
 }

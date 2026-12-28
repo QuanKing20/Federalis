@@ -1,5 +1,8 @@
 ## Dec 28 AUTOSAVE NEVER LOSES AN EARLIER CAREER (`claude/project-thread-0hblkw`, on `claude/casting-preview-next` c8b02fb4)
 
+- 2026-12-28 (saves, follow-ups): loading an older manual save of the same career while the autosave is further along now says so with both dates and keeps the newer autosave in a free slot before it is replaced (`SBNewerAuto`). The Save drawer saves to slots 1-3 only (the autosave is rewritten every quarter): it starts on this career's own slot, else the first empty one, else asks the player to choose and names what a save would replace. Click tests in `tests/autosave-keeps-career.test.js`.
+
+
 - 2026-12-28 (saves, PR 1065 review round 2): the kept-career promise now shows on the real main menu ("New career" sub-line), on the last wizard step and once after the copy (dismissable OK notice). Before Begin, a full archive (autosave holds a career and slots 1-3 and R1-R8 are all taken) is explained in plain words and Begin is held; kept careers can be deleted in Load career after a confirm that names the career (`SB.store.discard`, kept slots only, never automatic). Tests in `tests/autosave-keeps-career.test.js` click through the real launcher.
 
 

@@ -222,3 +222,58 @@ test("with the archive full and the player beginning anyway, the error says all 
     assert.ok(await p.evaluate(() => typeof saveBrowserDeleteKept === "function"));
   });
 });
+
+// ---- Follow-up: an older manual save of the same career must not silently replace a newer autosave ----
+const quarterIn = (p, k) => p.evaluate(async k => { const r = await SB.store.peek(k); return r ? JSON.parse(r.text).G.n.q : null }, k);
+test("loading an older manual save of the same career says so and keeps the newer autosave", { timeout: 240000 }, async t => {
+  if (!pw) return t.skip("Playwright not installed");
+  await withGame(47960, async ctx => {
+    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:47960/"); await p.waitForTimeout(2000);
+    assert.ok(await begin(p, "Alma Rivera"));
+    await p.evaluate(() => sv("1", 1)); await settle(p);
+    for (let i = 0; i < 2; i++) { await p.evaluate(() => { if (document.querySelector(".qr-back")) qrClose(); }); await p.waitForTimeout(300); await advance(p); }
+    const qSlot = await quarterIn(p, "1"), qAuto = await quarterIn(p, "A");
+    assert.ok(qAuto >= qSlot + 2, "the autosave is two quarters further along than slot 1: " + qAuto + " vs " + qSlot);
+    await p.close(); p = await ctx.newPage(); await p.goto("http://127.0.0.1:47960/"); await p.waitForTimeout(2500);
+    await p.evaluate(() => mnGo("load")); await p.waitForTimeout(600);
+    await p.locator(".slotc", { hasText: "Slot 1" }).getByRole("button", { name: "Load" }).click();
+    await p.waitForFunction(() => G && G.me.nm === "Alma Rivera", null, { timeout: 15000 });
+    await settle(p); await p.waitForTimeout(300);
+    assert.match(await bodyText(p), /autosave of this career is further along.*Q\d \d{4}.*Q\d \d{4}/s, "the player is told, with both dates");
+    await p.evaluate(() => { if (document.querySelector(".qr-back")) qrClose(); }); await advance(p);
+    const n = await names(p); assert.equal(n.A, "Alma Rivera");
+    const kept = Object.keys(n).filter(k => k !== "A" && k !== "1" && n[k] === "Alma Rivera");
+    assert.equal(kept.length, 1, "the newer autosave was kept: " + JSON.stringify(n));
+    assert.equal(await quarterIn(p, kept[0]), qAuto, "the kept copy is the newer progress");
+  });
+});
+
+// ---- Save drawer: never offers the autosave for a hand save ----
+const openDrawer = async p => { await p.evaluate(() => { MNU = 1; render(); }); await p.waitForTimeout(500); };
+test("the Save drawer starts on the first empty numbered slot, then on this career's own slot, and never offers the autosave", { timeout: 200000 }, async t => {
+  if (!pw) return t.skip("Playwright not installed");
+  await withGame(47962, async ctx => {
+    const p = await ctx.newPage(); await p.goto("http://127.0.0.1:47962/"); await p.waitForTimeout(2000);
+    assert.ok(await begin(p, "Alma Rivera")); await advance(p);
+    await p.evaluate(() => { if (document.querySelector(".qr-back")) qrClose(); });
+    await openDrawer(p);
+    assert.deepEqual(await p.locator("#sv-sl option").allInnerTexts().then(a => a.map(x => x.slice(0, 6))), ["Choose", "Slot 1", "Slot 2", "Slot 3"], "only numbered slots can be saved to");
+    assert.equal(await p.locator("#sv-sl").inputValue(), "1", "starts on the first empty numbered slot");
+    await p.locator("#sv-sl").locator("xpath=..").getByRole("button", { name: "Save" }).click(); await settle(p); await p.waitForTimeout(500);
+    assert.equal((await names(p))["1"], "Alma Rivera", "saved by hand to slot 1");
+    await openDrawer(p); assert.equal(await p.locator("#sv-sl").inputValue(), "1", "this career's own slot is chosen next time, not the next empty one");
+    // all numbered slots hold other careers: the player must choose, and the replacement is named
+    await p.evaluate(async () => { const A = await SB.store.peek("A"); for (const k of ["2", "3"]) await SB.store.keep(k, { text: A.text, meta: Object.assign({}, A.meta, { nm: "Other " + k, careerId: "x" + k }) }); const o = await SB.store.peek("1"); await saveBrowserRefreshArchive(false).catch(() => {}); });
+    await p.evaluate(async () => { for (const k of ["1", "2", "3"]) { const r = await SB.store.read(k); saveBrowserRemember(k, r) } MNSV = ""; MNU = 1; render(); });
+    await p.evaluate(() => { SB.metas["1"] = Object.assign({}, SB.metas["1"], { careerId: "someone-else", nm: "Other 1" }); MNSV = ""; render(); }); await p.waitForTimeout(300);
+    assert.equal(await p.locator("#sv-sl").inputValue(), "", "all full: nothing is chosen for the player");
+    const save = p.locator("#sv-sl").locator("xpath=..").getByRole("button", { name: "Save" });
+    await save.click(); await p.waitForTimeout(300); assert.match(await bodyText(p), /Choose a slot for this career first/);
+    await p.locator("#sv-sl").selectOption("2"); await p.waitForTimeout(300);
+    await p.locator("#sv-sl").locator("xpath=..").getByRole("button", { name: "Save" }).click(); await p.waitForTimeout(300);
+    assert.match(await bodyText(p), /Slot 2 holds Other 2.*Saving here replaces it/s, "the replacement is named first");
+    assert.notEqual((await names(p))["2"], "Alma Rivera", "nothing was replaced yet");
+    await p.getByRole("button", { name: "Replace it" }).click(); await settle(p); await p.waitForTimeout(600);
+    assert.equal((await names(p))["2"], "Alma Rivera", "replaced only after the second, named press");
+  });
+});
