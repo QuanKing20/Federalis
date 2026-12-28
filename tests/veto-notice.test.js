@@ -40,3 +40,10 @@ test("'Ask what it would take' closes the warning and puts the bill's executive 
   assert.equal(r.foc, true);
   assert.equal(r.gotOffer, true, "the executive answered with a price or said none would do");
 });
+test("when the first chamber already passed the bill by more than an override needs, the warning and the price say so", () => {
+  const g = setup();
+  const r = J(g, `(()=>{${PREP}x.ideo=bb.i+3;const n=members(c).length;b.rc=[{q:dt(),ch:c,kind:"passage",y:Math.ceil(n*.85),n:Math.floor(n*.15),p:0,nv:0}];
+    afterPass(b,c,b.ver[c]);const w=G.inbox.find(i=>i.k=="vetow");b.st="calendar";b.ch=chs(false).find(z=>z!=c);G.cap=9;signAsk(b.id);const s=G.inbox.find(i=>i.k=="sign"&&i.bill==b.id);return {w:w&&w.body,s:s&&s.body}})()`);
+  assert.match(r.w, /already passed it by more than that, with votes to spare/);
+  assert.match(r.s || "", /already passed it by more than that/);
+});

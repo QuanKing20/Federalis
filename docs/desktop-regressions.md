@@ -301,3 +301,26 @@ Run `npm run package:check` to verify the inventory and launcher without writing
 | --- | --- | --- |
 | [#462](https://github.com/QuanKing20/Republic/pull/462) | CH110 V9 • Keep Dispatch status readable at enlarged desktop scales | `candidate-qa/desktop-layout/v9-dispatch.cjs` |
 | [#938](https://github.com/QuanKing20/Republic/pull/938) | Engineering • prevent recurring stale desktop package inventory hashes | `tests/desktop-package-repin.test.js` |
+
+## Career events and player-facing text
+
+Run the Node regression tests from the repository root. For the two browser scans install Playwright Core and run `node --test candidate-qa/generated-text.cjs candidate-qa/ui-grammar.cjs`. The scans check generated news, role-specific screens, labels, tooltips and reference text.
+
+This group also retains negotiation and cabinet tests from #703 and #719, the lost-sponsor scenarios from #722 and the state energy, election and law review checks from #822. These tests cover selected changes from those branches.
+
+| Source | Scenario | Check |
+| --- | --- | --- |
+| [#705](https://github.com/QuanKing20/Republic/pull/705) | Balance: NPC court nominees the Senate can confirm | `tests/court-confirmation-balance.test.js`, `tests/court-consensus.test.js`, `tests/court-vacancy-outlook.test.js` |
+| [#707](https://github.com/QuanKing20/Republic/pull/707) | Balance: court news only when it matters, with varied wording | `tests/court-news-quiet.test.js` |
+| [#708](https://github.com/QuanKing20/Republic/pull/708) | Election headlines say what happened; routine other-state races stay out of the news | `tests/election-headlines.test.js` |
+| [#709](https://github.com/QuanKing20/Republic/pull/709) | An NPC President can die in office; the Vice President succeeds | `tests/president-succession.test.js` |
+| [#711](https://github.com/QuanKing20/Republic/pull/711) | Floor calendar: tell the player when the leader has not scheduled their bill (stacked on #658) | `tests/calendar-notice.test.js` |
+| [#712](https://github.com/QuanKing20/Republic/pull/712) | A computer-run Vice President: ties, succession, shown in the Senate | `tests/vice-president.test.js` |
+| [#714](https://github.com/QuanKing20/Republic/pull/714) | After each presidential election, say who governs and what it means | `tests/election-meaning.test.js`, `tests/chamber-swing.test.js` |
+| [#721](https://github.com/QuanKing20/Republic/pull/721) | Veto warning and executive price say what the margin already decides | `tests/veto-notice.test.js`, `tests/size-aware-signature.test.js` |
+| [#767](https://github.com/QuanKing20/Republic/pull/767) | Signing and vetoing become moments (seal and stamp) | `tests/desk-moments.test.js` |
+| [#784](https://github.com/QuanKing20/Republic/pull/784) | Mid-career pass: lawbook and story folds, budget text | `tests/midcareer-1225.test.js` |
+| [#800](https://github.com/QuanKing20/Republic/pull/800) | Write large amounts as billions | `tests/midcareer-1225.test.js` |
+| [#804](https://github.com/QuanKing20/Republic/pull/804) | Graphics review fixes: press face, banners, cards, charts, brief | `tests/midcareer-1225.test.js` |
+| [#828](https://github.com/QuanKing20/Republic/pull/828) | Grammar read-through 2: veto voice, race names, rivalry counts, campaign copy | `tests/guide-governing.test.js`, `candidate-qa/generated-text.cjs` |
+| [#840](https://github.com/QuanKing20/Republic/pull/840) | Grammar: true minus signs, points wording and health care across preview text | `tests/grammar-helpers.test.js`, `tests/ad-outlook.test.js`, `tests/law-review-accuracy.test.js`, `candidate-qa/ui-grammar.cjs` |

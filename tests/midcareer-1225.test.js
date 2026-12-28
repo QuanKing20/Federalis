@@ -285,3 +285,11 @@ test("laws and stories centerpieces draw real state, count what the lawbook hold
   assert.equal(run("(G.sx.st.forEach(s=>s.open=false),cpStoriesH())"), "", "no open files, no strip");
   assert.equal(run("(G.S[G.home].laws.length=0,cpLawsH())"), "", "no laws, no chart");
 });
+test("a removal from office has its own big-moment mood and ceremony scene", () => {
+  const run = runtime(ROOT);
+  run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:3,nm:"Dana Whitfield",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;G.mm=[];
+    moment("removed12","Convicted and removed","You were removed from office",[["The vote:","80 to convict, 20 to acquit; two thirds were needed."],["Who takes the oath:","Cliff Hughes (D) takes the oath as President."]])`);
+  assert.equal(run(`momentH().match(/data-mood="([a-z]+)"/)[1]`), "removed");
+  assert.match(run(`momentH()`), /80 to convict, 20 to acquit; two thirds were needed\./);
+  assert.equal(run(`momentScene(G.mm[0])`).length > 0, true);
+});
