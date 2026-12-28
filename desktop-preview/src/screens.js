@@ -1,7 +1,7 @@
 "use strict";
 // Screens for the office layer: Office (inbox, calendar, commitments), Legislature (bill campaigns), People.
 const STG={committee:"in committee",calendar:"on the calendar",conference:"in conference",exec:"awaiting signature",dead:"failed",law:"became law"},LEADN={SH:"Speaker",USH:"Speaker",SS:"Majority Leader",USS:"Majority Leader"};
-const KIND={chair:"Committee chair",vetow:"Veto warning",hear:"Hearing",obj:"Objections",floor:"Floor vote",ask:"Request",con:"Constituent",grp:"Interest group",vote:"Your vote",sto:"Developing story",fail:"Setback",run:"Comeback",exec:"Executive",camp:"Campaign",sx:"Developing story",bye:"Goodbye",high:"High office",sign:"Signature"};
+const KIND={chair:"Committee chair",vetow:"Veto warning",hear:"Hearing",obj:"Objections",floor:"Floor vote",ask:"Request",con:"Constituent",grp:"Interest group",vote:"Your vote",sto:"Developing story",fail:"Setback",run:"Comeback",exec:"Executive",camp:"Campaign",sx:"Developing story",bye:"Goodbye",high:"High office",priv:"In confidence",sign:"Signature"};
 const PB=p=>`<span class="pb p${p}">${p}</span>`;
 const trustValue=r=>`Trust ${sg(r,0)}`;
 const trustLabel=r=>`${trustValue(r)} on a scale from −100 to +100`;
@@ -164,7 +164,7 @@ function vL(){const all=CHALL.filter(c=>members(c).length);chvSync(all,pch());co
 function resolvedH(DN){return`<div class="c"><h3>Recently resolved</h3>${DN.length?DN.map(b=>`<div class="n"><b>${esc(b.t)}</b> <small class="m">${STG[b.st]} · ${b.sp.id==0?"yours":esc(nmOf(b.sp.id))+" ("+b.sp.p+")"}</small><p class="m">${esc(b.why||"")}</p>${histH(b)}</div>`).join(""):"<p class='m'>None yet.</p>"}
  <details><summary class="m">Full legislative record (${G.done.length+G.arch.length} bill${G.done.length+G.arch.length==1?"":"s"})</summary>${G.done.slice(8).concat(G.arch).slice(0,200).map(b=>`<div class="n"><b>${esc(b.t)}</b> <small class="m">${esc(b.q0||"")} · ${esc(STG[b.st]||b.st)} · ${b.sp.id==0?"yours":esc(nmOf(b.sp.id))}</small><br><small class="m">${esc(b.why||"")}</small>${b.slim?"":histH(b)}</div>`).join("")}</details></div>`}
 // ---- Office
-const KT={chair:"var(--br)",vetow:"var(--R)",ask:"var(--br)",con:"var(--ok)",grp:"var(--D)",sto:"var(--R)",hear:"var(--ok)",obj:"var(--br)",floor:"var(--R)",fail:"var(--mut)",vote:"var(--R)",exec:"var(--ac)",sx:"var(--br)",bye:"var(--br)",high:"var(--ac)"};
+const KT={chair:"var(--br)",vetow:"var(--R)",ask:"var(--br)",con:"var(--ok)",grp:"var(--D)",sto:"var(--R)",hear:"var(--ok)",obj:"var(--br)",floor:"var(--R)",fail:"var(--mut)",vote:"var(--R)",exec:"var(--ac)",sx:"var(--br)",bye:"var(--br)",high:"var(--ac)",priv:"var(--br)"};
 // What to call the person on a card: a department head acting in office is named by the post, not by the job they held before.
 function itemRole(it,m){const post=it.k==="exec"&&it.ag&&!m.P&&(G.off===1||G.off===2)?((typeof AGT!=="undefined"&&AGT[G.off===2?"F":"S"])||{})[it.ag]:"";return post||m.job}
 function itemH(it){const m=it.mid?who(it.mid):null,left=it.due-G.n.q;

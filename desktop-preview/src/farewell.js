@@ -56,7 +56,7 @@ function gbVisit(m,h){G.bye=gbAll().filter(e=>e.id!==m.id);const e={id:m.id,q:G.
   if(pch()&&!(G.dl||[]).some(d=>d.k=="legacy"&&d.st=="open"))O.push({id:"cause",l:`Promise to finish their work: pass a law on ${CATS[m.cat]} within three years`});
   O.push({id:"well",l:"Thank them, and walk them out"})}
  const lead=debt||fav?"o":chType(m)=="loyalist"&&G.me.p!==m.p?"wx":"w";
- return post("bye",{key:"bye"+m.id,mid:m.id,sub:"visit",t:`${m.nm} came to say goodbye`,body:`${who_} ${gbSay(m,"set")} “${gbSay(m,lead)} ${mem} ${gbSay(m,"we")}”${more}`,why:"They no longer have a vote, but they have friends here, and work they did not finish. You will hear from them again.",dl:2,pri:1,opts:O})}
+ return post("bye",{key:"bye"+m.id,mid:m.id,sub:"visit",t:`${m.nm} came to say goodbye`,body:`${who_} ${gbSay(m,"set")} “${gbSay(m,lead)} ${mem}${cnBye(m)} ${gbSay(m,"we")}”${more}`,why:"They no longer have a vote, but they have friends here, and work they did not finish. You will hear from them again.",dl:2,pri:1,opts:O})}
 function gbFuneral(m,e){e.f=gbFriends(m,4).map(x=>x.id);const mem=gbShared(m,e.neg).sort((a,b)=>gbW(b)-gbW(a)||a.q-b.q)[0];
  return post("bye",{key:"bye"+m.id,mid:m.id,sub:"funeral",t:`${m.nm} has died`,body:`${m.nm} (${m.p}) died at ${ageOf(m)}, while serving in ${gbWhere(e)}. The funeral is this week. ${mem?`What was between you is still there: in ${gbYr(mem.q)}, ${gbThird(mem.t)}.${e.neg?" You never settled it.":""}`:""}`,why:e.neg?"Their friends will notice who came, and most of all whether you did.":"The family asked whether you would say something.",dl:2,pri:1,
   opts:[{id:"speak",l:"Speak at the service (1 slot)"},{id:"sit",l:"Go, and sit at the back"},{id:"card",l:"Send a letter to the family"}]})}

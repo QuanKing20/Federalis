@@ -76,7 +76,7 @@ const chCz=(m,t)=>typeof t=="string"?t.replace(/%c/g,CATS[m.cat]||"their lives")
 // each meeting opens with the next greeting, so two visits in a row never begin alike
 // "new" is for the first meeting only. Later ones start from the record when there is something new to say about it (chPast), and otherwise from one of five lines
 const chPool=m=>m.rel>=15?"warm":m.rel<=-15?"cold":!m.mt&&!chDeals(m)?"new":m.rel>=3?"warm":"back";
-function chOpen(m,plain){const h=plain?null:chPast(m);if(h)return h.t;const L=CHV_[chType(m)][chPool(m)];return chCz(m,L[(L.indexOf(chPick(L,m,0))+(m.mt||0))%L.length])}
+function chOpen(m,plain){const h=plain?null:cnOpen(m)||chPast(m);if(h)return h.t;const L=CHV_[chType(m)][chPool(m)];return chCz(m,L[(L.indexOf(chPick(L,m,0))+(m.mt||0))%L.length])}
 // What has changed since the last meeting, read from what is already stored: %b your newest law, %n how many of your bills they voted for, %y how long it has been
 const CHPAST={
  keeper:{law:"I see that %b is law now. That took patience.",votes:"I have voted for %n of your bills. I looked it up before you came.",gap:"It has been %y since we last sat down. I noticed."},
@@ -147,7 +147,7 @@ function chTalk(cv,m,b,v){const T=chType(m),i=cv.opts.findIndex(o=>o.id=="leave"
   if(["dealer","climber","crusader"].includes(T)){const p=chPrice(m,b,v),o=(p.opts||[]).filter(x=>x.id.startsWith("ch:"));if(o.length&&(T!="climber"||v>.05)){extra.push(...o);cv.lines.push(`${m.nm}: “${T=="dealer"?"Or leave the text alone and owe me one. I’m easy.":T=="climber"?"Or we announce it together, both names on it. I can explain a lot from a podium.":p.say}”`)}}
   extra.push({id:"ch:push",l:"Press for a yes, right now"})}
  if(extra.length){const j=cv.opts.findIndex(o=>o.id=="leave");cv.opts.splice(j<0?cv.opts.length:j,0,...extra)}
- if((m.chk||0)<2)m.chk=(m.chk||0)+1;{const h=chPast(m);if(h)m.op=[...(m.op||[]),h.k].slice(-8)}m.mt=(m.mt||0)+1;m.mq=G.n.q;if(!m.chr)m.chr=T}
+ if((m.chk||0)<2)m.chk=(m.chk||0)+1;{const v=cnOpen(m),h=v?null:chPast(m);if(v)cnOf(m.id).op=1;if(h)m.op=[...(m.op||[]),h.k].slice(-8)}m.mt=(m.mt||0)+1;m.mq=G.n.q;if(!m.chr)m.chr=T}
 // answers to a button; returns true when it handled it
 function chAct(oid,cv,m,b){const say=t=>cv.lines.push(t),them=t=>say(`${m.nm}: “${t}”`),P=()=>b.ver[b.ch]||b.p,v=()=>V(m,bv(b,P())),T=chType(m),done=()=>{cv.opts=[];cv.pick=0};
  if(oid=="ask"){say("You: “Can I count on your vote?”");const p=chPrice(m,b,v());them(p.say);
@@ -230,7 +230,7 @@ const chLine=(m,k)=>(CHASK[k]||{})[chType(m)]||"";
 function chKeyOf(m){if(!m||m.P)return null;const K=chKnown(m),T=K?chType(m):null;return{known:K,k:T,...(T?CHT[T]:{})}}
 function chTagH(m){const c=chKeyOf(m);return c&&c.known?`<small class="chr-tag" data-chr="${c.k}">${esc(c.n)}</small>`:""}
 // what the two of you owe each other comes from the favors ledger (favors.js)
-function chBoxH(m){return chDealH(m)+(typeof hoPersonH=="function"?hoPersonH(m):"")+(typeof gbPersonH=="function"?gbPersonH(m):"")+(typeof fvPersonH=="function"?fvPersonH(m):"")}
+function chBoxH(m){return chDealH(m)+(typeof hoPersonH=="function"?hoPersonH(m):"")+(typeof cnPersonH=="function"?cnPersonH(m):"")+(typeof gbPersonH=="function"?gbPersonH(m):"")+(typeof fvPersonH=="function"?fvPersonH(m):"")}
 function chDealH(m){const c=chKeyOf(m);if(!c)return"";
  if(!c.known)return chDeals(m)?`<section class="chr-box chr-hint" data-chr="hint" aria-label="How they deal"><small class="command-kicker">How they deal</small><blockquote>“${esc(chHint(m))}”</blockquote><p>You have dealt with ${esc(m.nm)} once. Deal with them again and you will know what they are after.</p></section>`:`<section class="chr-box chr-unknown" data-chr="none" aria-label="How they deal"><small class="command-kicker">How they deal</small><p>You have not dealt with ${esc(m.nm)} yet. A meeting will tell you something about what they want for a vote.</p></section>`;
  return`<section class="chr-box" data-chr="${c.k}" aria-label="How they deal"><small class="command-kicker">How they deal</small><h3>${esc(c.n)}</h3><blockquote>“${esc(chOpen(m))}”</blockquote><dl><dt>Wants</dt><dd>${esc(c.want)}</dd><dt>Remembers</dt><dd>${esc(c.mem)}</dd><dt>Breaks with you</dt><dd>${esc(c.brk)}</dd></dl></section>`}

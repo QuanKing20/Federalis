@@ -1,3 +1,7 @@
+## Dec 28 IN CONFIDENCE (`claude/project-thread-53dljc`)
+
+- 2026-12-28: a few times in a career, a colleague of many years tells the player about a parent's death, an illness, a divorce or a child's graduation (`src/confide.js`, `G.cn`). Being there costs a slot; the right word depends on the person. It never writes a weighted memory, so no vote, price or Trust moves; it comes back in words at the next meeting, on their last day, and when the player loses office. Tests: `tests/confide.test.js`. Notes: docs/research/npc-character.md, "In confidence".
+
 ## Dec 28 WHO BECOMES GOVERNOR, STATE BY STATE (`claude/project-thread-53dljc`)
 
 - 2026-12-28: when the home governor dies, is removed, wins the presidency or (the player) wins a seat in Congress, the successor and the length of service follow the state's constitution, read for all fifty (docs/research/lieutenant-governors.md). West Virginia's first in line is the President of the Senate. Ten states (GA, ME, NH, NJ, OR, TN, UT, WA, WV, WY) elect someone early for the rest of the term when the vacancy is early enough: `GVVAC`/`gvEarly`/`gvVacant` in campaign.js set the optional `G.gvx`, `govUpC` includes it, and `govRegC` stays the plain schedule. Tests: `tests/lieutenant-governor.test.js`.

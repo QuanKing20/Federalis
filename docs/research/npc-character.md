@@ -85,3 +85,15 @@ homebody   544        56%       158   96%    4%       5       2%         46%    
 - New people never take a full name already in the game, nor the player's surname (`newName`, `freeName` in `util.js`): the first name stays and the surname moves to the next free one. 63 first names by 70 surnames give 4,410 names; a career holds roughly 750 people at the start and more later. Nobody in a save is renamed. In new careers floor leaders, the governor, the President and department heads do not share a surname either.
 - Deliberate simplification: real chambers do have members who share a surname. The game avoids it among leaders because a reader cannot tell a coincidence from a mistake.
 - A news item stores the id of the person it is about (`pid`). Older items are matched by name and show no face when the name fits two people. Tests: `tests/news-person-1228.test.js`, `tests/leaders-surname-1227.test.js`.
+
+## In confidence (2026-12-28)
+
+`src/confide.js`, state `G.cn` (optional, no migration). A few times in a career a long-standing colleague tells the player something outside politics.
+
+- **Who.** A sitting member of any chamber the player shares or shared a history with: at least three shared events, the first at least four years old, on good terms (12 or more), not a rival. One matter per person, ever. At most four in a career, two years apart, about one chance in eight a quarter once somebody qualifies. In eight scripted careers of 16 years there were one to four, the first in the fifth year or later.
+- **What.** A parent's death (35 to 66), an illness (50 and over), a marriage ending (42 to 66), a child's graduation (42 to 64). These are invented for the character and follow only from their age.
+- **Choices.** Be there (one schedule slot), or one of three free things to say: listen, take the work off their mind, or talk about something else. Each kind of person needs one of them, and their own words hint at which. A well-meant wrong word is taken kindly. Silence is noticed.
+- **What it leaves.** No weight in any memory, so Trust, votes, prices, endorsements and press do not move (tested). It is said back once at the next meeting, on their last day, and when the player loses office: the first person at the door is one the player was there for.
+- **No exploit.** There is no option to use or repeat what was said, no reward to collect, and nobody can be asked for a confidence.
+
+Simplifications: the illness never kills and does not keep the member from voting, because the game has no leave of absence. Staff, executives and family do not confide. No real-world rule or number is used here.
