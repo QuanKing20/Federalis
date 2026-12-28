@@ -25,13 +25,13 @@ function campaignBriefH(C,pwhy){
  const cost=adAmt(C,0,"nat"),gap=pwhy?.rows?.find(r=>["nid","fav","ad","gnd","end","party"].includes(r.k));
  const choices=[],add=(t,d,action,disabled=false)=>choices.push({t,d,action,disabled});
  if(G.cap>0&&G.cash<cost+ hqPayroll(C))add("Raise campaign funds","Reserve enough money for field work and staff payroll.","fund()");
- // The advice names the buy that fixes the largest gap, the price and the gain, for the largest tier the account can pay (or the smallest, with what is missing).
- const bestT=f=>{for(const t of[2,1,0]){const o=f(t);if(o&&!o.reason)return[t,o]}const o=f(0);return[0,o]};
- let fix="";
- if(primary&&(gap?.k==="gnd"||s.gnd<20)){const[t,p]=bestT(t=>fieldOffer(C,s,t)),ou=fieldOutlook(C,t);fix=`${mg&&mg.k==="gnd"?"Fix":"Money can still help"}: paid organizers, ${mny(p.cost)}${ou?`, about ${sg(ou.now)} points of your primary vote now`:""}${p.reason?` (${p.reason.toLowerCase()})`:""}.`;add("Strengthen field organization",`${mny(p.cost)} of paid organizers adds ${f1(p.gain)} points to your ground game now; 35% fades each quarter.`,"fieldBuy("+t+")",!!p.reason)}
+ // The advice prices the buy that answers the largest gap: the largest tier the account can pay, or the smallest with what is missing. A gap money cannot close (party standing, endorsements) says so.
+ const bestT=f=>{for(const t of[2,1,0]){const o=f(t);if(o&&!o.reason)return[t,o]}return[0,f(0)]};
+ const price=(what,p,ou)=>what+", "+mny(p.cost)+(ou?", about "+sg(ou.now)+" points of your primary vote now and "+sg(ou.fin)+" by the primary":"")+(p.reason?"; you have "+mny(G.cash)+", so raise funds first":"");
+ const field=primary&&gap?.k==="gnd",air=primary&&!field;let fix="";
+ if(field||s.gnd<20){const[t,p]=bestT(t=>fieldOffer(C,s,t));if(field)fix="What helps: "+price("paid organizers",p,fieldOutlook(C,t))+".";add("Strengthen field organization",`${mny(p.cost)} of paid organizers adds ${f1(p.gain)} points to your ground game now; 35% fades each quarter.`,"fieldBuy("+t+")",!!p.reason)}
  if(primary&&gap?.k==="end")add("Pursue endorsements","Open campaign activities to ask available political and community backers.","jumpCamp()");
- const mg=pwhy?.rows?.find(r=>["gnd","ad","fav","nid"].includes(r.k)),adv=primary&&(["ad","fav","nid"].includes(gap?.k)||!fix);
- if(adv){const[t,q]=bestT(t=>campaignAdQuote(C,"rec",t,"nat",null)),ou=adOutlook(C,"rec",t,"nat",null);if(!fix)fix=`${mg?"Fix":"Money can still help"}: record ads, ${mny(q.cost)}${ou?`, about ${sg(ou.now)} points of your primary vote now and ${sg(ou.fin)} by the primary`:""}${q.reason?` (${q.reason.toLowerCase()})`:""}.`;add("Buy record advertising",`${mny(q.cost)}; exposure fades each quarter.`,"adBuy('rec',"+t+")",!!q.reason)}
+ if(air){const[t,o]=bestT(t=>campaignAdQuote(C,"rec",t,"nat",null));fix=(["ad","fav","nid"].includes(gap?.k)?"What helps: ":gap?"Money does not close that gap directly, but it can raise your vote elsewhere: ":"Money can still help: ")+price("record ads",o,adOutlook(C,"rec",t,"nat",null))+".";add("Buy record advertising",`${mny(o.cost)}; exposure fades each quarter.`,"adBuy('rec',"+t+")",!!o.reason)}
  if(!C.debated&&q<=b+2&&q>=b&&s.prep<2)add("Prepare for the debate","Each preparation session costs one schedule slot.","prepDebate()",G.cap<1);
  add("Meet voters",outreachDesc(C,1),"outreach()",G.cap<1);
  add("Review your campaign","Compare activities, staff costs, endorsements and the current race.","jumpCamp()");

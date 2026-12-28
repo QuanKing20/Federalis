@@ -25,7 +25,7 @@ ok("a challenger is endorsed only by someone who owes them (relationship 8 or mo
   run("globalThis.CC=G.camp;CC.en={};CC.depth=1;const E=endorsers(CC);globalThis.EM=E.map(x=>x.m)");
   run("EM.forEach(m=>{m.mem=[];relOf(m)});CC.log=[];endMarket(CC)");cold=(cold===false?false:J("Object.keys(CC.en).filter(id=>CC.en[id]===0).length")===0);
   run("CC.en={};CC.log=[];EM.forEach(m=>{remember(m,'help',9,'test',0);relOf(m)});endMarket(CC)");
-  const e=J("CC.log.map(x=>x.t)");warm=e.some(t=>/endorses you, who they owe a favor/.test(t))||warm}
+  const e=J("CC.log.map(x=>x.t)");warm=e.some(t=>/endorses you; they owe you a favor/.test(t))||warm}
  assert.equal(cold,true,"a leader with no tie endorsed the challenger");assert.ok(warm,"no leader with a real tie ever endorsed the challenger")});
 ok("the quarter report has a campaign paragraph and a standing row while the player is in a race",()=>{
  assert.ok(sample&&sample.qr!=="null","no report");const q=JSON.parse(sample.qr);assert.ok(q.camp&&q.camp.length>10,JSON.stringify(q));assert.ok(q.rows.includes("Primary standing")||q.rows.includes("Race standing"),JSON.stringify(q.rows))});
