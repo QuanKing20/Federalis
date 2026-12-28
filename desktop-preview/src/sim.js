@@ -198,7 +198,7 @@ let ADV=null;
 // What advancing k quarters will settle on its own. Each item is described once: after the player advances anyway, the item is marked (it.bd) and the bar stays quiet about it.
 function advBrief(k=1){const v=[],a=[],g=[],o=[],st=[],ln=[],pv=[],yr=k>1;
  for(const it of G.inbox){if(it.st!="open"||it.bd||!officeInboxItem(it)||it.due>G.n.q+Math.max(1,k))continue;
-  if(it.k=="vote"||it.k=="floor")v.push(it);else if(it.k=="ask")a.push(it);else if(it.k=="grp"||it.k=="ecn")g.push(it);else if(it.k=="priv"&&it.sub=="tell")pv.push(it);
+  if(it.k=="vote"||it.k=="floor")v.push(it);else if(it.k=="ask")a.push(it);else if(it.k=="grp"||it.k=="ecn")g.push(it);else if(it.k=="priv"&&(it.sub=="tell"||it.sub=="worse"))pv.push(it);
   else if(it.k=="camp"&&(it.sub=="season"||it.sub=="behind"))continue;
   else if(yr&&(it.k=="sto"||it.k=="sx"))st.push(it);else if(yr&&it.k=="con")ln.push(it);
   else if(yr&&((it.pri||0)>=4||it.k=="sign"||it.k=="hear"||it.k=="obj"))o.push(it)}

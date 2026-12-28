@@ -143,7 +143,7 @@ function chTalk(cv,m,b,v){const T=chType(m),i=cv.opts.findIndex(o=>o.id=="leave"
  if(T=="keeper"&&cv.opts.some(o=>o.id=="trade"||o.id=="tradepress")){cv.opts=cv.opts.filter(o=>o.id!="trade"&&o.id!="tradepress");cv.lines.push(`${m.nm}: “Before you offer: I do not trade votes. A bill is worth voting for or it is not.”`)}
  if(T=="crusader"&&cv.opts.some(o=>o.id=="trade")){const tb=tradeFor(m);if(tb&&!chOnCause(m,tb)){cv.opts=cv.opts.filter(o=>o.id!="trade")}}
  if(v>-.1&&v<=.45&&!(b.cmt&&b.cmt[m.id]>0)){
-  if(["dealer","climber","crusader"].includes(T)){const p=chPrice(m,b,v),o=(p.opts||[]).filter(x=>x.id.startsWith("ch:"));if(o.length&&(T!="climber"||v>.05)){extra.push(...o);cv.lines.push(`${m.nm}: “${T=="dealer"||T=="climber"?vxTurn(m,"alt",VX[T].alt,b.id):p.say}”`)}}
+  if(["dealer","climber","crusader"].includes(T)){const p=chPrice(m,b,v),o=(p.opts||[]).filter(x=>x.id.startsWith("ch:"));if(o.length&&(T!="climber"||v>.05)){extra.push(...o);if(!cv.again||T!="crusader")cv.lines.push(`${m.nm}: “${T=="dealer"||T=="climber"?vxTurn(m,"alt",VX[T].alt,b.id):p.say}”`)}}
   extra.push({id:"ch:push",l:"Press for a yes, right now"})}
  if(extra.length){const j=cv.opts.findIndex(o=>o.id=="leave");cv.opts.splice(j<0?cv.opts.length:j,0,...extra)}
  if((m.chk||0)<2)m.chk=(m.chk||0)+1;{const v=cnOpen(m),h=v?null:chPast(m);if(v)cnOf(m.id).op=1;if(h)m.op=[...(m.op||[]),h.k].slice(-8)}m.mt=(m.mt||0)+1;m.mq=G.n.q;if(!m.chr)m.chr=T}

@@ -48,7 +48,7 @@ const contested=m=>{const C=G.camp;if(!m||m.P||!C||C.dead||C.yr!=Y0())return fal
 // real members of Congress die in office at roughly a third of that, they are healthier than their cohort). Death is a retirement with how "died": the person keeps their id and stays in G.pool.
 const COMEBACK_AGE=78,AGE_FORCE=85;
 const diesIn=m=>{const a=ageOf(m);if(a<62)return false;const an=Math.min(.5,.0014*Math.exp(.088*(a-50))),two=1-(1-an)*(1-an);return hn(m.id,G.n.q+7)<two};
-const retirePr=m=>{const a=ageOf(m),b=mdRetire(m);if(a>=90)return 1;return a>=AGE_FORCE?Math.max(b,cl((a-AGE_FORCE+4)*.05,0,.9)):b};
+const retirePr=m=>{const a=ageOf(m),b=mdRetire(m);if(a>=90||typeof cnLast=="function"&&cnLast(m))return 1;return a>=AGE_FORCE?Math.max(b,cl((a-AGE_FORCE+4)*.05,0,.9)):b};
 function nominee(ch,p,s,out){const c=[],bad=x=>x.P||x.mv==Y0()||x==out||contested(x),home=s.st==G.home;
  const low=ch=="SS"?[["SH",G.leg]]:ch=="USH"&&home?[["SH",G.leg],["SS",G.sen]]:ch=="USS"&&home?[["USH",G.USH.filter(m=>m.st==G.home)],["SS",G.sen]]:[];
  for(const[lc,L]of low){const q=L.filter(m=>!bad(m)&&m.p==p&&m.yrs>=2&&mdWants(m,MDCH[ch])&&eligible(m,MDCH[ch])).sort((a,b)=>b.amb*(1+b.yrs/10)-a.amb*(1+a.yrs/10)||a.id-b.id)[0];if(q){q.q=q.q||.4+q.amb*.4;c.push({w:q,from:{ch:lc}})}}

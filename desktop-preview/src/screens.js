@@ -186,7 +186,7 @@ function itemH(it){const m=it.mid?who(it.mid):null,left=it.due-G.n.q;
  const ad=campaign&&!stale&&["atk","gaf"].includes(it.sub)?campaignAdCost(it,G.camp):null;
  const clot=it.k==="floor"&&it.sub==="clot"&&clotureOfferClosed(it,G.bills.find(b=>b.id===it.bill));
  const closed=stale||clot||expiredInvitation(it,m),full=!closed&&slotInvitation(it)&&G.cap<1;
- const outside=it.k==="con"&&G.off<0,same=it.k==="priv"&&it.sub==="tell"; // no answer to a private matter is marked as the right one
+ const outside=it.k==="con"&&G.off<0,same=it.k==="priv"&&(it.sub==="tell"||it.sub==="worse"); // no answer to a private matter is marked as the right one
  let havePk=0,opts=closed?[{id:"dismiss",l:"Dismiss"}]:it.opts.filter(o=>!(outside&&(o.id==="help"||o.id==="pledge")));
  return`<div class="it${same?" even":""}" style="border-left-color:${KT[it.k]||"var(--br)"}"><div class="row"><span class="pf" style="gap:10px;align-items:flex-start">${m?`<button class="lnk" onclick="openPro(${m.id})" aria-label="Open profile">${portrait(m,40)}</button>`:""}<span><small class="tag">${(it.tag||KIND[it.k])||"Note"}</small><b>${esc(it.t)}</b></span></span><small class="m">${left<=1?"Decide before advancing":left+" quarters left"}</small></div>
  <p>${esc(it.body)}</p>${m?`<small class="m">${String(it.body||"").includes(itemRole(it,m))?"":esc(itemRole(it,m))+" · "}${relLbl(m)}${m.rv?" · your rival":""}</small>`:""}${it.why?`<p class="why"><b>Why it matters:</b> ${esc(it.why)}</p>`:""}

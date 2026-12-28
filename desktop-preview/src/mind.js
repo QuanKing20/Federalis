@@ -53,7 +53,7 @@ function mdRetire(m){const age=mdAge(m),y=m.yrs||0,L=mdGoals(m).find(g=>g.k=="le
 // Why each kind of person leaves (character.js): [how much likelier than usual, an added chance, the reason as a sentence]. Pure; read by retirement, by willRun and by the news.
 // The factors are set so that members as a whole leave about as often as before (docs/research/npc-electoral-calibration.md).
 const mdTerm=m=>8+2*Math.floor(hn(m.id||0,41)*5); // the years a person of their word told voters they would serve
-function mdLeave(m){if(typeof chType!="function"||!m||m.P)return[1,0,""];const T=chType(m),y=m.yrs||0,ch=typeof chOf=="function"?chOf(m):"",ld=ch&&G.ld&&G.ld[ch],out=!!(ld&&ld.maj&&ld.maj!=m.p),n=m.nm;
+function mdLeave(m){if(typeof chType!="function"||!m||m.P)return[1,0,""];const T=chType(m),y=m.yrs||0,ch=typeof chOf=="function"?chOf(m):"";if(typeof cnLast=="function"&&cnLast(m))return[1,0,`${m.nm} is going home to be with family.`];const ld=ch&&G.ld&&G.ld[ch],out=!!(ld&&ld.maj&&ld.maj!=m.p),n=m.nm;
  if(T=="keeper"){const t=mdTerm(m);return y>=t?[1,.35,`${n} told voters it would be ${t} years at most, and is keeping to it.`]:[.6,0,""]}
  if(T=="loyalist")return out?[1.4,.02,`${n} says it is time for someone else to carry the party’s seat.`]:[.75,0,""];
  if(T=="dealer")return out?[1.4,.02,`${n} says there is not much to be done from the minority.`]:[.75,0,""];

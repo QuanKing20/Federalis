@@ -96,7 +96,18 @@ homebody   544        56%       158   96%    4%       5       2%         46%    
 - **What it leaves.** No weight in any memory, so Trust, votes, prices, endorsements and press do not move (tested). It is said back once at the next meeting, on their last day, and when the player loses office: the first person at the door is one the player was there for.
 - **No exploit.** There is no option to use or repeat what was said, no reward to collect, and nobody can be asked for a confidence.
 
-Simplifications: the illness never kills and does not keep the member from voting, because the game has no leave of absence. Staff, executives and family do not confide. No real-world rule or number is used here.
+- **How an illness ends (added after review, 2026-12-28).** It used to end well every time. Now 29.5% end badly, because five-year relative survival for all cancers together is 70.5% (National Cancer Institute, SEER Cancer Stat Facts, https://seer.cancer.gov/statfacts/html/all.html, 2016-2022 cases, opened 2026-12-28). Which it is follows from the person and the quarter they spoke, never from what the player does. Someone who will not recover tells the player first (if the player was there for them), does not run again, and dies at home at least half a year after leaving. The public reason is only that they are going home to be with family, and the family writes to the player. Someone who got no answer leaves without telling the player why.
+- **Wording.** The card no longer says that it has to be this quarter, and the choices name the day given up instead of a slot. The Handbook still says that it takes one slot.
+
+Simplifications: one survival figure is used for every illness in the texts, the heart conditions included, and for every age and stage, because the game stores no diagnosis. The time from the news to a death is a game choice, so that the person can finish the term and say goodbye. The illness does not keep the member from voting, because the game has no leave of absence. Staff, executives and family do not confide.
+
+## Asked again (2026-12-28, after review)
+
+- A refusal on a second and later visit about the same bill keeps its reason and says it in other words, with an opening that shows they were asked before and how many times (`vxStill`, `VXSTILL`, `VXREASON` in voices.js). No pair repeats within ten visits. A change that would not win them over is explained twice, then left to the list of changes on the card.
+- A broken promise is thrown at the player once, as before, and then comes back only when a promise is on the table: when the player asks this person for a firm commitment, or offers one of their own (`vxMoment`). Each of the two happens once for one broken promise, and only from someone it was made to or who heard about it.
+- A visit about a bill that has ended says what became of it and costs no slot (`billGone` in office.js).
+
+Tests: `tests/asked-again-1228.test.js`, `tests/confide.test.js`.
 
 ## Reading everything people say (2026-12-28)
 
