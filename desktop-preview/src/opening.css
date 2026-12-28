@@ -236,3 +236,6 @@
  .op #stp .pfidentity:not(:has(>#pf-identity-preview)){display:block;margin:clamp(16px,2.5vh,30px) 0}
 }
 .op .op-unopened{margin:0 0 16px;padding:12px 14px;border-left:3px solid #e0a458;background:rgba(10,15,24,.86);color:#f4ead6;font:normal .95rem/1.5 var(--sans)}
+/* A start the player is too young for stays readable: the reason is the point of the card. */
+html body .op #stp button.opt:disabled{background:#1a1f28!important;opacity:1;filter:none;border:1px dashed #6b7480;color:#c9d0d9!important}
+html body .op #stp button.opt:disabled b,html body .op #stp button.opt:disabled small{color:#c9d0d9!important;-webkit-text-fill-color:#c9d0d9;opacity:1}

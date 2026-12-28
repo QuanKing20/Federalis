@@ -4,7 +4,7 @@ Status: constitutional age and residency rules read from the Constitution; state
 
 ## Findings
 - **Constitutional qualifications.** U.S. House: 25 years old, citizen for seven years, inhabitant of the state (Art. I, §2). U.S. Senate: 30, citizen for nine years, inhabitant (Art. I, §3). President: natural-born citizen, 35, resident for 14 years (Art. II, §1); no more than two elected terms (22nd Amendment). Source: https://constitution.congress.gov
-- **State offices.** Qualifications come from each state constitution (commonly 18-30 for legislators, 30 for governor in many states). The game uses 21 (state House), 25 (state Senate), 30 (governor) as a documented simplification. Governors' term limits vary by state: [Ballotpedia](https://ballotpedia.org/States_with_gubernatorial_term_limits) (read 2026-12-04) lists thirteen states with no limit (CT, ID, IL, IA, MA, MN, NH, NY, TX, UT, VT, WA, WI); in most others the limit is two consecutive terms, and nine have a lifetime limit. The game applies two consecutive terms in every other state to the player and to every NPC governor alike (`govCap` in `campaign.js`); lifetime limits are a documented simplification (a term-limited governor can return after sitting out). The game uses two consecutive terms.
+- **State offices.** Qualifications come from each state constitution (commonly 18-30 for legislators, 30 for governor in many states). The ages are listed by state in "Minimum ages by state" below. Governors' term limits vary by state: [Ballotpedia](https://ballotpedia.org/States_with_gubernatorial_term_limits) (read 2026-12-04) lists thirteen states with no limit (CT, ID, IL, IA, MA, MN, NH, NY, TX, UT, VT, WA, WI); in most others the limit is two consecutive terms, and nine have a lifetime limit. The game applies two consecutive terms in every other state to the player and to every NPC governor alike (`govCap` in `campaign.js`); lifetime limits are a documented simplification (a term-limited governor can return after sitting out). The game uses two consecutive terms.
 - **Achievements are not qualifications.** No law requires prior office, laws passed or party standing for any of these offices. The game therefore treats law (age, residency, term limits) as the only barrier and reports inexperience as lower viability (the vote model's Experience term, name recognition, money, endorsements).
 - **Resign-to-run.** Ballotpedia lists five states with resign-to-run laws (Arizona, Florida, Georgia, Hawaii, Texas); details differ and depend on the term remaining. https://ballotpedia.org/Resign-to-run_law (search summary; page not fetched). **Simplification:** the game applies one rule: you cannot appear on the ballot for two offices; if your own seat is up while you run for another office, a successor holds it.
 - **Filing and primaries.** Filing deadlines and primary dates are set by each state and change by year (Ballotpedia and secretary of state candidate guides). **Simplification:** filing closes at the end of the first quarter (March) of the election year, primaries fall in the second quarter, debates in the third, and the general election is the Tuesday after the first Monday in November (federal law, 2 U.S.C. §7 and 3 U.S.C. §1).
@@ -36,3 +36,22 @@ Verified 2026-12-05: **Indiana** Constitution Art. 5 §1 ([Justia](https://law.j
 | Montana, Wyoming | eight in sixteen: Montana by constitutional initiative, Wyoming by statute; verbatim text not read | |
 
 A one-term gap (IN, OR, KY, TN, NE) is satisfied automatically in the game because the next election is four years after a governor leaves; only Montana and Wyoming (two terms out) change eligibility. States still classed "two consecutive terms" from the Ballotpedia table without a constitution read: AK, AZ, CO, FL, GA, HI, KS, LA, ME, MD, NJ, NM, NC, OH, PA, RI, SC, SD, WV, and the other consecutive-limit states. Next step for a session with access to the state constitutions: read each clause and record it here.
+
+## Minimum ages by state (opened 2026-12-28)
+Until this date the game used 21 for every state house and 25 for every state senate. That was wrong for the house in 22 states and for the senate in 31, and for governor in Louisiana, Massachusetts and Washington.
+
+Source: the current text of each state constitution at `https://50constitutions.org/<state>/constitution` (University of Wisconsin Law School), for example [Kentucky](https://50constitutions.org/ky/constitution) s. 32. Where a constitution asks only for a qualified voter, the age is 18. Statutes and guides used in addition: Idaho legislators 21 ([I.C. 34-614](https://legislature.idaho.gov/statutesrules/idstat/title34/t34ch6/sect34-614/)); Nevada legislators 21 ([NRS 218A.200](https://www.leg.state.nv.us/nrs/nrs-218a.html)); Kansas governor 25 ([K.S.A. 25-101a](https://ksrevisor.gov/statutes/chapters/ch25/025_001_0001a.html)); Massachusetts 18 for every state office ([Secretary of the Commonwealth, 2022 Candidate's Guide](https://www.sec.state.ma.us/divisions/elections/download/getting-on-the-ballot/Candidates-Guide-22.pdf), p. 8).
+
+| State house / senate | States |
+|---|---|
+| 21 / 25 | AL, AK, AR, GA, IN, IA, ME, MD, MS, NM, NC, OK, PA, SC, WY |
+| 18 / 18 | CA, CT, HI, KS, LA, MA, MT, NY, ND, OH, RI, VT, WA, WI |
+| 21 / 21 | FL, ID, IL, MI, MN, NE, NV, OR, SD, VA |
+| 25 / 25 | AZ, CO, UT |
+| other | DE 24 / 27, KY 24 / 30, MO 24 / 30, NH 18 / 30, NJ 21 / 30, TN 21 / 30, TX 21 / 26, WV 18 / 25 |
+
+Governor: 30, except 31 in OK; 25 in AZ, IL, KS, LA, MN, MT, NV; 21 in SD; 18 in CA, MA, OH, RI, WA, WI, and in VT, which sets no age.
+
+Conflicts: Wikipedia's table differs for the Hawaii, Louisiana, Idaho, Massachusetts and West Virginia legislatures. The constitution, statute or official guide was followed each time.
+
+Simplifications: the age is checked when the player files, although some states count it on election day or when the term begins. Residency is always met, because the player has lived in the home state for life and in the district (state by state: [residency.md](residency.md)). A person already in the seat keeps it, so an older career is never put out of office by the correction.

@@ -2027,8 +2027,8 @@
    "check": "RUNOFF.AL",
    "value": 50,
    "tol": 0,
-   "source": "https://www.the-downballot.com/p/the-downballots-2026-election-calendar",
-   "asOf": "2026-12-25",
+   "source": "https://alison.legislature.state.al.us/code-of-alabama?section=17-13-18",
+   "asOf": "2026-12-28",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2037,8 +2037,8 @@
    "check": "RUNOFF.AR",
    "value": 50,
    "tol": 0,
-   "source": "https://www.the-downballot.com/p/the-downballots-2026-election-calendar",
-   "asOf": "2026-12-25",
+   "source": "https://50constitutions.org/ar/constitution",
+   "asOf": "2026-12-28",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2047,8 +2047,8 @@
    "check": "RUNOFF.GA",
    "value": 50,
    "tol": 0,
-   "source": "https://www.the-downballot.com/p/the-downballots-2026-election-calendar",
-   "asOf": "2026-12-25",
+   "source": "https://www.legis.ga.gov/api/legislation/document/20212022/201498",
+   "asOf": "2026-12-28",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2057,8 +2057,8 @@
    "check": "RUNOFF.MS",
    "value": 50,
    "tol": 0,
-   "source": "https://www.the-downballot.com/p/the-downballots-2026-election-calendar",
-   "asOf": "2026-12-25",
+   "source": "https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm",
+   "asOf": "2026-12-28",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2067,8 +2067,8 @@
    "check": "RUNOFF.NC",
    "value": 30,
    "tol": 0,
-   "source": "https://www.the-downballot.com/p/the-downballots-2026-election-calendar",
-   "asOf": "2026-12-25",
+   "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-111.html",
+   "asOf": "2026-12-28",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2077,8 +2077,8 @@
    "check": "RUNOFF.OK",
    "value": 50,
    "tol": 0,
-   "source": "https://www.the-downballot.com/p/the-downballots-2026-election-calendar",
-   "asOf": "2026-12-25",
+   "source": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.rtf",
+   "asOf": "2026-12-28",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2087,8 +2087,8 @@
    "check": "RUNOFF.SC",
    "value": 50,
    "tol": 0,
-   "source": "https://www.the-downballot.com/p/the-downballots-2026-election-calendar",
-   "asOf": "2026-12-25",
+   "source": "https://www.scstatehouse.gov/code/t07c017.php",
+   "asOf": "2026-12-28",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2097,8 +2097,8 @@
    "check": "RUNOFF.SD",
    "value": 35,
    "tol": 0,
-   "source": "https://www.the-downballot.com/p/the-downballots-2026-election-calendar",
-   "asOf": "2026-12-25",
+   "source": "https://sdlegislature.gov/api/Statutes/12-6-51.1.html",
+   "asOf": "2026-12-28",
    "reviewBy": "2028-01-01"
   },
   {
@@ -2107,15 +2107,25 @@
    "check": "RUNOFF.TX",
    "value": 50,
    "tol": 0,
-   "source": "https://www.the-downballot.com/p/the-downballots-2026-election-calendar",
-   "asOf": "2026-12-25",
+   "source": "https://statutes.capitol.texas.gov/Docs/EL/htm/EL.172.htm",
+   "asOf": "2026-12-28",
+   "reviewBy": "2028-01-01"
+  },
+  {
+   "id": "runoff.LA",
+   "what": "Share of the vote that avoids a party primary runoff in LA (U.S. House and Senate only)",
+   "check": "RUNOFF.LA",
+   "value": 50,
+   "tol": 0,
+   "source": "https://legis.la.gov/legis/Law.aspx?d=1341864",
+   "asOf": "2026-12-28",
    "reviewBy": "2028-01-01"
   },
   {
    "id": "runoff.none-elsewhere",
    "what": "Number of states with a primary runoff in the game",
    "check": "Object.keys(RUNOFF).length",
-   "value": 9,
+   "value": 10,
    "tol": 0,
    "source": "https://www.the-downballot.com/p/the-downballots-2026-election-calendar",
    "asOf": "2026-12-25",
