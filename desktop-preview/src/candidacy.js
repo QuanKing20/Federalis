@@ -65,10 +65,14 @@ function balPlan(k){const r=balRoute(k);if(!r||!r.b||!r.b.sig||r.ok)return"";con
 const balScale=sig=>Math.min(75,Math.max(1,sig/400));
 // Volunteers and staff collect names between the player's own drives (a real candidate does not gather 10,000 signatures alone). Per quarter a base of local supporters (60),
 // the organization built so far (3 per point, `oo().org`) and each staff member (30) bring in names, scaled like a drive by the size of the requirement.
-// Only for the office the player has begun collecting for (`G.me.pt`, set by their first drive; an optional saved field), while filing is open and the petition is not yet complete or filed. Paid circulators are not modeled: rules
+// Only for the office the player has begun collecting for (`G.me.ptk`, set by their first drive; an optional saved field), while filing is open and the petition is not yet complete or filed. Paid circulators are not modeled: rules
 // on paying them differ by state and no state source has been opened (docs/research/ballot-access-50-states.md).
 function balVol(key){const b=balOf(G.home,key);if(!b.sig)return 0;const org=typeof oo==="function"?(oo().org||0):0;return Math.round((60+org*3+(G.stf||0)*30)*balScale(b.sig))}
-function balVolTick(){const key=G.me&&G.me.pt;if(!key||key==="pres"||key==="seat"&&typeof grCit==="function"&&grCit())return;const k=key,b=balOf(G.home,key);if(!b.sig||!filingOpen())return;
+// `pt` counts presidential terms won. Petition drives once stored their office in the same field, which stopped the turn after a presidential win. Saves from then may hold "gov" (a drive,
+// which also wiped any earlier count, so a former or sitting president reads as one term), "gov1" (a drive, then one win) or "gov11" (two wins): each win added one "1".
+const presTerms=m=>typeof m.pt==="string"?(m.pt.match(/1*$/)[0].length||((m.hi||0)>=3||m===G.me&&G.off===2?1:0)):m.pt||0;
+const petKey=me=>me.ptk||(typeof me.pt==="string"&&OFC[me.pt]?me.pt:null);
+function balVolTick(){const key=G.me&&petKey(G.me);if(!key||key==="pres"||key==="seat"&&typeof grCit==="function"&&grCit())return;const k=key,b=balOf(G.home,key);if(!b.sig||!filingOpen())return;
  const r=balRoute(k);if(r.route==="filed")return;if(petHave(key)>=b.sig)return;
  const n=balVol(key);if(n<1)return;if(key==="seat"){G.me.gr=G.me.gr||{sig:0};G.me.gr.sig=(G.me.gr.sig||0)+n}else{G.me.pet=G.me.pet||{};G.me.pet[key]=(G.me.pet[key]||0)+n}
  if(typeof post==="function")post("camp",{key:"vol"+G.n.q+key,sub:"info",t:"Volunteers collected petition signatures",body:`Your volunteers and staff gathered about ${n} valid signatures for the ${officeFor(k).t} petition this quarter (${petHave(key)} of ${b.sig}).`})}
@@ -78,7 +82,7 @@ function balDrive(k){k=k||CD.sel||"seat";const key=balKey(k);if(key==="seat"&&ty
  if(balRoute(k).route==="filed"){msg="Your filing for this election is already recorded.";return render()}
  if(petHave(key)>=b.sig){msg="You already have enough petition signatures.";return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}
- G.cap--;G.me.pt=key;const n=Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(b.sig)*(typeof grRunUp==="function"?grRunUp():1));if(key=="seat"){G.me.gr=G.me.gr||{sig:0};G.me.gr.sig=(G.me.gr.sig||0)+n}else{G.me.pet=G.me.pet||{};G.me.pet[key]=(G.me.pet[key]||0)+n}
+ G.cap--;if(typeof G.me.pt==="string")G.me.pt=presTerms(G.me);G.me.ptk=key;const n=Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(b.sig)*(typeof grRunUp==="function"?grRunUp():1));if(key=="seat"){G.me.gr=G.me.gr||{sig:0};G.me.gr.sig=(G.me.gr.sig||0)+n}else{G.me.pet=G.me.pet||{};G.me.pet[key]=(G.me.pet[key]||0)+n}
  msg=`Your team collected ${n} valid signatures for the ${officeFor(k).t} petition (${petHave(key)} of ${b.sig}).`;render()}
 // legal eligibility only: nothing here depends on how much you have achieved
 function legal(k){const it=[],key=k=="seat"?({SS:"ss",USH:"ush",USS:"uss"}[pch()]||k):k,bar=eligP(key),age=plAge(),m=MINAGE[key]||0,ageBar=bar&&/must be/.test(bar);
