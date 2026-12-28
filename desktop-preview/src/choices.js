@@ -1,0 +1,195 @@
+"use strict";
+// ===== Choices: what a decision touches before you make it, and what it did after (2026-12-28) =====
+// One shared piece for every desk card (itemH) and every story (sxOptsH); no card is described by hand.
+//   Before: each answer is tried on a COPY of the game: as things stand, with every die rolled low, with every die rolled high, and once reloaded.
+//           Only what happens every time is stated as fact; what depends on the dice is listed as "Not certain"; no odds and no result are shown.
+//           The copy is thrown away: the real game, its random stream and the save never change because a card was looked at.
+//   After:  the real answer is recorded while it is applied, and the receipt (CXR) lists what actually changed. It is view state, never saved.
+// Hooks: CXW (util.js) is the recorder that remember() and pub() write to; hnK reloads hn(), the game's fixed dice; rndB loads every die low or high.
+// Limits: only effects that happen at once can be read this way. Votes and signatures are the exception: the roll call or the signing is held on
+// the copy, because that is when people react to it. Consequences that depend on later quarters are named as "the answer comes later", never guessed.
+const CXN=3,CXC=new Map(),CXNAV=new Set(["go","bill","talk","signask","hq"]);
+let CXNO="",CXR=null,CXPRE=null,CXDRY=0,CXSIG="",CXT=0;
+
+// ---------- reading a game: light, no writes ----------
+// what an answer can set up for later without anyone reacting yet
+const chxLater=()=>JSON.stringify([G.act,(G.sto||[]).map(s=>[s.id,s.st,s.stance]),(G.me.oo||{}),G.plat,G.ex&&[G.ex.pr,G.ex.cr],G.ct&&(G.ct.cs||[]).map(c=>[c.id,c.st,c.arg,c.theory,c.brief])]);
+const chxAg=()=>{const o={};if(G.ex&&G.ex.ag&&(G.off===1||G.off===2)){const l=G.off===2?"F":"S";for(const a of Object.values(G.ex.ag[l]||{}))if(a&&a.id)o[l+"|"+a.id]=[a.mor||0,a.stf||0,a.head]}return o};
+function chxSnap(sid){const s=sid!=null&&G.sx?G.sx.st.find(x=>x.id==sid):null,o={cap:G.cap,bud:G.bud||0,cash:G.cash||0,grp:{},dl:new Map(),ob:new Set(),cmt:new Map(),news:(G.news||[])[0]||null,fav:null,res:null,nid:null,org:(G.me.oo||{}).org,act:chxLater(),std:new Map((G.sto||[]).map(s=>[s.id,s.stance])),con:new Map((G.con||[]).map(c=>[c.id,{m:c.mood||0,cs:!!c.cs}])),ag:chxAg(),eg:G.camp&&!G.camp.dead?(G.camp.eg||[]).length:0,law:new Set((G.laws||[]).slice(0,40)),oid:G.ex?G.ex.oid||0:0,s:s?{open:s.open,stg:s.stg,d:JSON.stringify(s.d||{})}:null};
+ for(const g in G.grp||{})o.grp[g]=G.grp[g].rel;for(const d of G.dl||[])o.dl.set(d.id,d.st);for(const x of G.ob||[])o.ob.add(x.id+x.st);
+ for(const b of G.bills||[])if(b.sp&&b.sp.id===0)o.cmt.set(b.id,Object.keys(b.cmt||{}).filter(k=>b.cmt[k]>0).length);
+ try{if(G.camp&&!G.camp.dead)o.fav=cs(G.camp,G.me).fav}catch(e){}
+ if(G.S[G.home])o.res=G.S[G.home].res*G.S[G.home].pop;/* res is dollars per resident, pop is millions */if(typeof G.me.nid=="number")o.nid=G.me.nid;o.sig=typeof petHave=="function"?petHave("seat"):0;return o}
+// The difference between two moments, as facts. k identifies the same fact across tries, d is its direction, w its size.
+function chxFacts(a,rec,sid){const b=chxSnap(sid),F=[],put=x=>F.push(x),who1=new Map();
+ for(const e of rec){if(e.pub){if(!e.w)continue;const p=F.find(x=>x.t=="pub");if(p){p.w+=e.w;if(Math.abs(e.w)>Math.abs(p.top||0)){p.txt=e.tx;p.top=e.w}}else put({t:"pub",k:"pub",w:e.w,top:e.w,txt:e.tx});continue}
+  if(!e.w)continue;const key=e.id!=null?e.id:e.nm,p=who1.get(key);if(p){p.w+=e.w;if(Math.abs(e.w)>=Math.abs(p.top)){p.txt=e.tx;p.top=e.w}}else{const x={t:"who",k:"who:"+key,id:e.id,nm:e.nm,w:e.w,top:e.w,txt:e.tx};who1.set(key,x);put(x)}}
+ for(const g in b.grp){const w=b.grp[g]-(a.grp[g]||0);if(Math.abs(w)>=.5)put({t:"grp",k:"grp:"+g,g,w})}
+ for(const d of G.dl||[]){const was=a.dl.get(d.id);if(was===undefined){if(d.st=="open"&&(d.by=="me"||d.by=="them"))put({t:"deal",k:"deal:"+d.by+d.k+":"+d.t,by:d.by,dk:d.k,txt:d.t,due:d.due,bill:d.bill,mid:d.mid,w:0})}
+  else if(was=="open"&&(d.st=="kept"||d.st=="broken"))put({t:"word",k:"word:"+d.id+d.st,by:d.by,ok:d.st=="kept",txt:d.t,mid:d.mid,w:d.st=="kept"?1:-1})}
+ for(const x of G.ob||[])if(x.st=="open"&&!a.ob.has(x.id+x.st)&&x.db===0)put({t:"owe",k:"owe:"+x.cr,id:x.cr,w:0});
+ for(const q of G.bills||[])if(b.cmt.has(q.id)&&a.cmt.has(q.id)){const n=b.cmt.get(q.id)-a.cmt.get(q.id);if(n)put({t:"cmt",k:"cmt:"+q.id,txt:q.t,w:n})}
+ for(const[k,l]of[["bud","Office budget"],["cash","Campaign funds"]]){const w=b[k]-a[k];if(Math.abs(w)>=.5)put({t:"mny",k:"mny:"+k,f:k,lab:l,w})}
+ for(const[id,c]of b.con){const p=a.con.get(id);if(!p)continue;if(Math.abs(c.m-p.m)>=.1)put({t:"con",k:"con:"+id,id,w:c.m-p.m});if(c.cs&&!p.cs)put({t:"case",k:"case:"+id,id,w:0})}
+ for(const k in b.ag){const p=a.ag[k],c=b.ag[k];if(!p||p[2]!==c[2])continue;const m=c[0]-p[0],f=c[1]-p[1];if(Math.abs(f)>=1)put({t:"agf",k:"agf:"+k,ag:k,w:f});else if(Math.abs(m)>=1)put({t:"agm",k:"agm:"+k,ag:k,w:m})}
+ if(b.eg>a.eg)put({t:"eg",k:"eg",w:1});
+ for(const l of(G.laws||[]).slice(0,3))if(!a.law.has(l))put({t:"law",k:"law:"+l.t,txt:l.t,w:0});
+ for(const x of(G.ex&&G.ex.ord)||[])if(x.id>=a.oid&&x.st=="active")put({t:"ord",k:"ord:"+x.nm,txt:x.nm,w:0});
+ if(b.cap!==a.cap)put({t:"cap",k:"cap",w:b.cap-a.cap});
+ if(a.res!=null&&b.res!=null&&Math.abs(b.res-a.res)>=.5)put({t:"res",k:"res",w:b.res-a.res});
+ if(b.sig>a.sig)put({t:"sig",k:"sig",w:b.sig-a.sig});
+ if(a.fav!=null&&b.fav!=null&&Math.abs(b.fav-a.fav)>=.1)put({t:"fav",k:"fav",w:b.fav-a.fav});
+ if(a.nid!=null&&b.nid!=null&&Math.abs(b.nid-a.nid)>=.05)put({t:"nid",k:"nid",w:b.nid-a.nid});
+ if(typeof a.org=="number"&&typeof b.org=="number"&&Math.abs(b.org-a.org)>=.01)put({t:"org",k:"org",w:b.org-a.org});
+ if((G.news||[])[0]&&G.news[0]!==a.news)put({t:"news",k:"news",txt:G.news[0].h,w:0});
+ if(a.s&&b.s){if(a.s.open&&!b.s.open)put({t:"end",k:"end",w:0});else if(a.s.stg!==b.s.stg)put({t:"stg",k:"stg",w:0});else if(a.s.d!==b.s.d||a.act!==b.act)put({t:"set",k:"set",w:0})}
+ else if(a.act!==b.act){const L=(G.sto||[]).find(x=>x.k=="lead"&&x.st=="open"&&x.stance&&x.stance!==a.std.get(x.id));put(L?{t:"side",k:"side",w:0,side:L.stance,a:L.lid,b:L.mid}:{t:"set",k:"set",w:0})}
+ return F}
+
+// ---------- trying an answer on a copy ----------
+// Tries the answer behind a key on a copy of the game: {facts, roll, sid}, or null if the answer refused or failed. Everything outside G that an answer can touch is put back.
+// The plan is made INSIDE the trial, when G is already the copy, so nothing it looks up can be a piece of the real game. (A plan made outside once held the real bill, and drawing the card signed and vetoed it.)
+function chxTry(key,seed){const g0=G,keep=[ICH,STC,CD,R,tab,msg,IX,SXV,CHV,PRO,TTL,TXT,TTLX,DR,DRC,DFID,CXW,CXREV,hnK,rndB,rndN,CBCQ,CBCM,HM,CHVO,DKS,QREP],why=[...CHWHY],q0=typeof CAST!="undefined"?CAST.quiet:0,rk=typeof CAST!="undefined"?[...CAST.rank]:null;
+ const f0=[render,talk,signAsk,sxOpenFile,qrOpen,sv];let out=null;CXDRY++;
+ try{G=structuredClone(g0);IX=null;cbcReset();if(typeof CAST!="undefined")CAST.quiet=1;
+  render=talk=signAsk=sxOpenFile=qrOpen=()=>{};sv=()=>true;
+  if(seed){R=(R^Math.imul(seed,0x9e3779b1))|0;if(G.sx&&G.sx.r!=null)G.sx.r=(G.sx.r^Math.imul(seed,0x85ebca6b))|0;hnK=seed*1.618;rndN=0;rndB=seed==1?-1:seed==2?1:0}
+  const p=chxPlan(key);if(!p)return null;const sid=p.sid,a=chxSnap(sid);CXW=[];const ok=p.fn();out=chxFacts(a,CXW,sid);out.roll=p.roll;if(ok===false){if(out.some(f=>f.t!="set"))out.push({t:"open",k:"open",w:0,sig:out.some(f=>f.t=="sig")});else{out=null;CXNO=String(msg||"")}}}
+ catch(e){out=null}
+ finally{G=g0;[ICH,STC,CD,R,tab,msg,IX,SXV,CHV,PRO,TTL,TXT,TTLX,DR,DRC,DFID,CXW,CXREV,hnK,rndB,rndN,CBCQ,CBCM,HM,CHVO,DKS,QREP]=keep;[render,talk,signAsk,sxOpenFile,qrOpen,sv]=f0;CHWHY.clear();for(const[k,v]of why)CHWHY.set(k,v);if(rk){CAST.quiet=q0;CAST.rank.clear();for(const[k,v]of rk)CAST.rank.set(k,v)}CXDRY--}
+ return out}
+// What "do this answer" means for a key: i:<item>:<answer>, s:<story>:<answer>, and ~ for leaving it unanswered.
+// Other panels join with a prefix of their own: CXP.<prefix>=rest=>fn, where fn applies the choice (and returns false if it is refused). See chxAct.
+const CXP={};
+function chxPlan(key){const x=/^([a-z]{2,}):(.*)$/.exec(key);if(x)return CXP[x[1]]?{sid:null,fn:CXP[x[1]](x[2])}:null;const m=/^([is]):(\d+):(.+)$/.exec(key);if(!m)return null;const id=+m[2],oid=m[3];
+ if(m[1]=="s"){const s=G.sx.st.find(x=>x.id==id);if(!s)return null;
+  if(oid=="~"){const it=G.inbox.find(i=>i.st=="open"&&sxReceiptMatches(s,i));return it?{sid:id,fn:()=>chxLapse(it.id)}:null}
+  if(s.k=="pvs"&&(oid=="sign"||oid=="veto")){const bid=s.d.bid;if(G.bills.some(x=>x.id==bid))return{sid:null,roll:"When the quarter ends",fn:()=>{const b=G.bills.find(x=>x.id==bid);xSet(bid,oid=="sign"?1:0);execStep(b)}}}
+  return{sid:id,fn:()=>sxDo(id,oid)!==""}}
+ const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="open")return null;const sid=it.k=="sx"?it.sid:null;
+ if(oid=="~")return{sid,fn:()=>chxLapse(id)};
+ if(it.k=="vote")return{sid,roll:"When the roll is called",fn:()=>{inboxAct(id,oid);const b=G.bills.find(x=>x.id==it.bill);if(!b||b.ch!==pch())return false;const r=chamberVote(b,b.ch,b.ver[b.ch]||b.p,"passage");relUpdate(r.M,b,r.yes)}};
+ return{sid,fn:()=>{inboxAct(id,oid);const x=G.inbox.find(i=>i.id==id);if(x&&/no longer (available|applicable|pending)/.test(x.res||"")){msg=x.res;return false}return!x||x.st!="open"}}}
+// Letting an answer lapse: only this item reaches its deadline on the copy.
+function chxLapse(id){for(const i of G.inbox)if(i.st=="open")i.due=i.id==id?G.n.q:G.n.q+99;const it=G.inbox.find(i=>i.id==id);if(it.k=="sx"){const s=G.sx.st.find(x=>x.id==it.sid);if(s){s.due=G.n.q;delete it.stage;it.dl=0;it.q=G.n.q;it.stage=s.stg}}expireInbox()}
+// Facts seen in every try (the real one included) are sure; the rest are possible. A fact that changes direction between tries is possible, not sure.
+const chxSg=x=>x.w>0?1:x.w<0?-1:0;
+function chxMerge(runs){const sure=[],may=[],seen=new Set();for(const r of runs)for(const f of r){const id=f.k+"|"+chxSg(f);if(seen.has(id))continue;seen.add(id);const all=runs.map(z=>z.find(x=>x.k===f.k&&chxSg(x)===chxSg(f)));
+  if(all.every(Boolean)){const lo=all.reduce((p,c)=>Math.abs(c.w)<Math.abs(p.w)?c:p),x={...lo};if(!all.every(c=>c.txt===lo.txt)&&f.t!="deal"&&f.t!="word")delete x.txt;sure.push(x)}else may.push(f)}
+ return{sure,may}}
+const chxSig=()=>[G.careerId||"",G.n.q,CXREV,G.cap,G.bud,G.cash,R,G.sx?G.sx.r:0,G.iid,G.did,G.off,G.inbox.filter(i=>i.st=="open").length].join("|");
+// One try per call, so the page never waits; returns the finished answer or null while there is more to do.
+function chxStep(key){const sg=chxSig();if(sg!==CXSIG){CXC.clear();CXSIG=sg}let c=CXC.get(key);if(!c)CXC.set(key,c={runs:[]});if(c.out)return c.out;
+ CXNO="";const r=chxTry(key,c.runs.length);if(!r)return c.out={none:1,no:CXNO};c.runs.push(r);if(c.runs.length<=CXN)return null;
+ c.out={...chxMerge(c.runs),roll:c.runs[0].roll};return c.out}
+function chxNow(key){let o=null;for(let i=0;i<CXN+2&&!o;i++)o=chxStep(key);return o}
+
+// ---------- words ----------
+const chxAmt=(w,a,b,c)=>{const x=Math.abs(w);return x>=c?"much ":x>=b?"":x>=a?"a little ":"slightly "};
+const chxCut=(t,n)=>{t=String(t||"").trim().replace(/[.]$/,"");return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,"")+"…":t};
+const chxNm=f=>{const m=f.id!=null?who(f.id):null;return m?m.nm:f.nm||"Someone"};
+// One fact as {dir, m (whose face), h (html)}. past=1 for the receipt.
+function chxSay(f,past,o={}){const up=f.w>0,dir=f.w>0?"up":f.w<0?"dn":"eq",B=t=>`<b>${esc(t)}</b>`;
+ switch(f.t){
+  case"who":{const m=f.id!=null?who(f.id):null;return{dir,m,h:`${B(chxNm(f))} ${past?"is":"will be"} ${chxAmt(f.w,1,2.5,6)}${up?"warmer":"cooler"} toward you.${f.txt&&!o.brief?` <i>${past?"Remembers":"Will remember"}: ${esc(chxCut(f.txt,96))}.</i>`:""}`}}
+  case"grp":return{dir,ic:"handshake",h:`${B("The "+GNAME(f.g).replace(/^The /,""))} ${past?(/ers$/.test(GNAME(f.g))?"think":"thinks"):"will think"} ${chxAmt(f.w,1.5,3,8)}${up?"better":"worse"} of you.`};
+  case"pub":return{dir,ic:"people",h:`${B("Voters")} ${past?"hold":"will hold"} it ${up?"in your favor":"against you"}${Math.abs(f.w)<.5?", mildly":Math.abs(f.w)>=2?", strongly":""}.${f.txt&&!o.brief?` <i>On your record: ${esc(chxCut(f.txt,96))}.</i>`:""}`};
+  case"deal":return f.by=="me"?{dir:"tie",ic:"quill",h:`${B(past?"You gave your word":"You give your word")}: ${esc(chxCut(f.txt,100))}${f.due!=null?`, by ${esc(qlab(f.due))}`:""}.`}:{dir:"up",ic:"quill",h:chxTheirs(f,past)};
+  case"word":return f.by=="me"?{dir:f.ok?"up":"dn",ic:"quill",h:f.ok?`${B(past?"You kept your word":"Keeps your word")}: ${esc(chxCut(f.txt,100))}.`:`${B(past?"You broke your word":"Breaks your word")}: ${esc(chxCut(f.txt,100))}.`}:{dir:f.ok?"up":"dn",ic:"quill",h:f.ok?`${B("A promise to you is kept")}: ${esc(chxCut(f.txt,80))}.`:`${B("A promise to you is broken")}: ${esc(chxCut(f.txt,80))}.`};
+  case"owe":return{dir:"tie",m:who(f.id),h:`${past?"You now owe":"You will owe"} ${B(chxNm(f))} a favor.`};
+  case"cmt":return{dir,ic:"ballot",h:`${B(Math.abs(f.w)==1?"One vote":Math.abs(f.w)+" votes")} ${past?(up?"committed to":"lost on"):(up?"will be committed to":"will be lost on")} your “${esc(chxCut(f.txt,60))}”.`};
+  case"mny":return{dir,ic:"coin",h:`${B(f.lab)} ${up?"+":"−"}${esc(f.f=="bud"?omny(Math.abs(f.w)):hqMoney(Math.abs(f.w)))}.`};
+  case"cap":return{dir:"cost",ic:"clock",h:`${B(Math.abs(f.w)==1?"One schedule slot":Math.abs(f.w)+" schedule slots")} ${up?"freed":past?`used; ${G.cap} left this quarter`:"used"}.`};
+  case"res":return{dir,ic:"coin",h:`${B("State reserves")} ${up?"+":"−"}${esc(usdM(Math.abs(f.w)))}.`};
+  case"fav":return{dir,ic:"people",h:`${B("Your image in this race")} ${past?(up?"improved":"slipped"):(up?"improves":"slips")}.`};
+  case"nid":return{dir,ic:"mic",h:`${B(up?"More":"Fewer")} people ${past?"know":"will know"} your name.`};
+  case"org":return{dir,ic:"people",h:`${B("Your organization")} ${past?(up?"grew":"shrank"):(up?"grows":"shrinks")}.`};
+  case"con":{const c=(G.con||[]).find(x=>x.id==f.id);return{dir,ic:"people",h:`${B(c?c.nm:"The writer")} ${past?"is":"will be"} ${Math.abs(f.w)<.6?"a little ":""}${up?"more satisfied with you":"let down"}.`}}
+  case"side":{const w=who(f.side=="chal"?f.b:f.a),l=who(f.side=="chal"?f.a:f.b);return{dir:"tie",ic:"people",h:f.side=="stay"||!w||!l?`${B("Whoever wins")} will remember, mildly, that you stayed out. The caucus votes next quarter.`:`${B("You take a side.")} If ${B(w.nm)} wins, you have a friend at the top. If ${B(l.nm)} wins, that is remembered against you. The caucus votes next quarter.`}}
+  case"case":return{dir:"tie",ic:"quill",h:`${B("Your office takes the case.")} A report comes next quarter.`};
+  case"agf":case"agm":{const[l,a]=f.ag.split("|");return{dir,ic:"book",h:`${B("The "+agNm(l,a))}: ${f.t=="agf"?(up?"more staff":"fewer staff"):`morale ${past?(up?"rose":"fell"):(up?"rises":"falls")}`}.`}}
+  case"eg":return{dir:"up",ic:"people",h:`${B("The endorsement")} ${past?"counts":"will count"} for you in this race.`};
+  case"law":return{dir:"eq",ic:"book",h:`${B(chxCut(f.txt,80))} becomes law.`};
+  case"ord":return{dir:"eq",ic:"book",h:`${B(chxCut(f.txt,80))} ${past?"is now in force":"takes effect"}.`};
+  case"open":return{dir:"eq",ic:"book",h:f.sig?B("The decision stays open."):`${B("You learn more first.")} The decision stays open.`};
+  case"sig":return{dir:"up",ic:"book",h:`${B(Math.round(f.w)+" valid signatures")} ${past?"were added to":"for"} your petition.`};
+  case"news":return{dir:"eq",ic:"news",h:past?`${B("In the papers")}: “${esc(chxCut(f.txt,110))}”.`:`${B("The papers")} will report it.`};
+  case"end":return{dir:"eq",ic:"book",h:past?`${B("This file is closed.")}`:`${B("Closes this file")} for good.`};
+  case"stg":return{dir:"eq",ic:"book",h:past?`${B("The matter has moved on")} to its next stage.`:`${B("Moves the matter on")} to its next stage.`};
+  case"set":return{dir:"eq",c:" chx-set",ic:"clock",h:`${B(past?"Set in motion.":"Sets something in motion.")} What comes of it shows in later quarters.`}}
+ return null}
+function chxTheirs(f,past){const n=`<b>${esc(f.mid!=null&&who(f.mid)?who(f.mid).nm:f.dk=="sign"?"The executive":"They")}</b>`;return f.dk=="vote"?`${n} ${past?"promised you":"will promise you"} a vote for “${esc(chxCut(f.txt,80))}”.`:`${n} ${past?"owes you":"will owe you"} this: ${esc(chxCut(f.txt,100))}.`}
+const CXORD={side:1,ord:.6,open:1,con:2.5,case:1.4,agf:4,agm:4.2,eg:1.3,law:.5,word:0,deal:1,owe:1.5,who:2,grp:3,pub:3.5,cmt:1.2,fav:3.2,nid:4,org:4,res:4.5,mny:5,cap:6,news:7,end:8,stg:8,set:9};
+// Most telling first. People count by how strongly they react; a crowd is summed up in one line.
+function chxOrder(F){const w=f=>f.t=="pub"&&Math.abs(f.w)>=2?.5:CXORD[f.t]-(f.t=="who"||f.t=="grp"||f.t=="pub"?Math.min(1.9,Math.abs(f.w)/5):0);return F.slice().sort((a,b)=>w(a)-w(b)||Math.abs(b.w)-Math.abs(a.w))}
+function chxCrowd(F,max){const P=F.filter(f=>f.t=="who").sort((a,b)=>Math.abs(b.w)-Math.abs(a.w));if(P.length<=max)return{F,more:""};const drop=new Set(P.slice(max)),u=[...drop].filter(f=>f.w>0).length,d=drop.size-u;
+ return{F:F.filter(f=>!drop.has(f)),more:`${drop.size} other${drop.size==1?"":"s"} will notice: ${[u?u+" warmer":"",d?d+" cooler":""].filter(Boolean).join(", ")}.`}}
+const CXARR={up:"▲",dn:"▼",tie:"●",cost:"●",eq:"●"},CXARL={up:"Good for you: ",dn:"Costs you: ",tie:"Binds you: ",cost:"Costs: ",eq:""};
+function chxLi(x){return x?`<li class="chx-${x.dir}${x.c||""}"><span class="chx-a" aria-hidden="true">${CXARR[x.dir]}</span>${x.m&&typeof portrait=="function"?`<span class="chx-p" aria-hidden="true">${portrait(x.m,26)}</span>`:""}<span><span class="chx-sr">${CXARL[x.dir]}</span>${x.h}</span></li>`:""}
+// The lines under one answer: the two things that matter most, what is not certain, and the rest on request.
+function chxBodyH(o,lab){if(!o)return"";if(o.none)return o.no?`<p class="chx-0">${esc(chxCut(o.no.replace(/([.!?])\s.*$/,"$1"),170))}.</p>`:"";const paid=/slot|\$/i.test(lab||"");
+ let S=o.sure.filter(f=>!(f.t=="cap"||f.t=="mny"&&paid||f.t=="set"&&o.roll));const c=chxCrowd(S,4);S=chxOrder(c.F);const real=S.filter(f=>f.t!="set");if(real.length>1||real.some(f=>["deal","case","open","law","ord","eg","side"].includes(f.t)))S=real;
+ const may=chxMays(o.may.filter(f=>!["cap","mny","set","news"].includes(f.t)&&!S.some(x=>x.k==f.k))),top=S.slice(0,may.length?1:2),rest=S.slice(top.length),k=rest.length+(c.more?1:0);
+ const li=top.map(f=>chxLi(chxSay(f,0,{brief:1}))).join(""),more=rest.map(f=>chxLi(chxSay(f,0))).join("")+(c.more?`<li class="chx-eq chx-more"><span class="chx-a" aria-hidden="true">●</span><span>${esc(c.more)}</span></li>`:"");
+ return`${o.roll&&li?`<small class="chx-k">${esc(o.roll)}</small>`:""}${li?`<ul>${li}</ul>`:may.length?"":`<p class="chx-0">Nobody holds it for or against you right away.</p>`}${may.length?`<p class="chx-m"><b>Not certain:</b> ${may.join("; ")}.</p>`:""}${k?`<details class="chx-d"><summary>${k} more effect${k==1?"":"s"}</summary><ul>${more}</ul></details>`:""}`}
+// What depends on the dice. The same person or crowd that could go either way is said once, that way.
+function chxMays(M){const both=new Set(M.filter(f=>M.some(g=>g.k===f.k&&chxSg(g)===-chxSg(f)&&f.w)).map(f=>f.k)),out=[],seen=new Set(),L=chxOrder(M),P=L.filter(f=>f.t=="who");
+ for(const f of L){if(seen.has(f.k)||f.t=="who"&&P.length>2&&f!==P[0])continue;seen.add(f.k);const t=both.has(f.k)&&["who","pub","grp","fav"].includes(f.t)?`${f.t=="who"?esc(chxNm(f)):f.t=="pub"?"voters":f.t=="grp"?"the "+esc(GNAME(f.g).replace(/^The /,"")):"your image"} could go either way`:chxMay(f);if(t)out.push(t)}
+ return out.slice(0,2)}
+function chxMay(f){const up=f.w>0;switch(f.t){case"who":return`${esc(chxNm(f))} may ${up?"warm":"cool"} to you`;case"grp":return`the ${esc(GNAME(f.g).replace(/^The /,""))} may think ${up?"better":"worse"} of you`;case"pub":return`voters may hold it ${up?"in your favor":"against you"}`;case"end":return"it may close the file";case"stg":return"it may move the matter on";case"deal":return f.by=="me"?"you may give your word":"you may be promised a vote";case"word":return f.ok?"a promise may be kept":"a promise may be broken";case"cmt":return up?"you may gain a vote":"you may lose a vote";case"fav":return`your image may ${up?"improve":"slip"}`;case"nid":return"more people may learn your name";case"owe":return`you may owe ${esc(chxNm(f))} a favor`;case"res":return`state reserves may ${up?"grow":"shrink"}`;case"con":return`the writer may think ${up?"better":"worse"} of you`;case"ord":case"law":return"it may take effect";case"eg":return"";case"agf":case"agm":{const[l,a]=f.ag.split("|");return`the ${esc(agNm(l,a))} may ${f.t=="agf"?(up?"gain":"lose")+" staff":(up?"gain":"lose")+" morale"}`};case"org":return`your organization may ${up?"grow":"shrink"}`}return""}
+
+// ---------- on the page ----------
+const chxLive=()=>typeof document!="undefined"&&!!document.body&&typeof document.body.appendChild=="function"&&typeof structuredClone=="function"&&typeof setTimeout=="function";
+function chxSlot(key,lab){if(CXDRY||!chxLive())return"";const c=CXC.get(key),o=c&&CXSIG===chxSig()?c.out:null;chxSoon();return`<div class="chx-f" data-chx="${esc(key)}" data-lab="${esc(lab||"")}" aria-live="off"${o?' data-done="1"':""}>${o?chxFillH(key,o,lab):`<span class="chx-w">Reading who this touches…</span>`}</div>`}
+function chxFillH(key,o,lab){if(!/:~$/.test(key))return chxBodyH(o,lab);if(!o||o.none)return"";const S=chxOrder(chxCrowd(o.sure.filter(f=>f.t!="cap"&&f.t!="set"),2).F).slice(0,2),x=S.map(f=>chxSay(f,0,{brief:1})).filter(Boolean);
+ return`<p><b>If you give no answer:</b> ${x.length?x.map(z=>z.h.replace(/^<b>(.*?)<\/b>/,"$1")).join(" "):"nobody holds it against you right away."}</p>`}
+function chxSoon(){if(CXT||!chxLive())return;CXT=setTimeout(chxWork,90)}
+function chxWork(){CXT=0;if(!G||!G.me||MN.on||CXDRY)return;const L=[...document.querySelectorAll("[data-chx]:not([data-done])")].filter(e=>e.offsetParent!==null||e.offsetHeight>0);if(!L.length)return;
+ const key=L[0].dataset.chx,o=chxStep(key);
+ if(o)for(const e of L)if(e.dataset.chx===key){e.dataset.done="1";e.innerHTML=chxFillH(key,o,e.dataset.lab)}
+ CXT=setTimeout(chxWork,o?12:4)}
+// One answer: the button exactly as the card draws it, with its consequences under it.
+function chxWrap(btn,key,lab){const f=chxSlot(key,lab);return f?`<div class="chx">${btn}${f}</div>`:btn}
+// What taking this on means for the rest of the quarter: the slots left and who else wants one.
+function chxQuarterH(skip){if(CXDRY||G.off<0&&!G.cap&&G.cap!==0)return"";const max=typeof slotMax=="function"?slotMax():G.cap;let n=0;
+ for(const it of G.inbox)if(it.st=="open"&&it.k!="sx"&&"i"+it.id!==skip&&officeInboxItem(it)&&it.opts.some(o=>/slot/i.test(optL(it,o))))n++;
+ for(const s of sxOpen()){if("s"+s.id===skip)continue;const a=sxStatus(s).a;if(a&&a.opts.some(o=>!o.lock&&/slot/i.test(o.l)))n++}
+ return`<div class="chx-q"><span class="chx-pips" role="img" aria-label="${G.cap} of ${max} schedule slots left">${Array.from({length:Math.max(max,G.cap)},(_,i)=>`<i class="${i<G.cap?"on":""}"></i>`).join("")}</span><span>${G.cap<1?"Your schedule is full.":`${G.cap} schedule slot${G.cap==1?"":"s"} left this quarter.`} ${n?`${n} other matter${n==1?"":"s"} on your desk could use one${n>G.cap&&G.cap>0?`, so you cannot do everything`:""}.`:"Nothing else on your desk needs one."}</span></div>`}
+
+// ---------- the receipt ----------
+const _chxInbox=inboxAct,_chxSx=sxDo,_chxRender=render;
+function chxOpen(src,id,oid,lab,t,sid,it){CXPRE={src,id,oid,lab,t,sid,q:G.n.q,g:G,snap:chxSnap(sid),it,fore:null,tab};const c=CXC.get((src=="s"?"s:":"i:")+id+":"+oid);if(c&&c.out&&c.out.roll&&CXSIG===chxSig())CXPRE.fore=c.out;CXR=null;CXW=[]}
+function chxSettle(){const p=CXPRE;if(!p||p.g!==G||!CXW)return;let res="",ok=false;
+ if(p.src=="x"){ok=!p.no;res=ok?String(msg||""):""}
+ else if(p.src=="s"){const s=G.sx.st.find(x=>x.id==p.id),a=s&&s.act[s.act.length-1];ok=!!(s&&s.act.length>p.n);res=ok?a.r||"":""}
+ else{const it=G.inbox.find(i=>i.id==p.id)||p.it;ok=it.st!="open";res=ok?it.res||"":""}
+ if(!ok)return;CXR={...p,res,facts:chxFacts(p.snap,CXW,p.sid),msg};delete CXR.snap}
+inboxAct=function(id,oid,...rest){/* rest: the helper an option names (projects.js) */if(CXDRY||CXPRE||CXNAV.has(oid))return _chxInbox(id,oid,...rest);const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="open")return _chxInbox(id,oid,...rest);
+ const o=(it.opts||[]).find(x=>x.id==oid);if(it.k=="sx"){const s=G.sx.st.find(x=>x.id==it.sid);if(!s)return _chxInbox(id,oid,...rest);chxOpen("s",s.id,oid,o?o.l:"",s.t||it.t,s.id,it);CXPRE.n=s.act.length}else chxOpen("i",id,oid,o?optL(it,o):"",it.t,null,it);
+ try{return _chxInbox(id,oid,...rest)}finally{chxDone()}};
+sxDo=function(sid,oid){if(CXDRY||CXPRE)return _chxSx.apply(this,arguments);const s=G.sx.st.find(x=>x.id==sid);if(!s)return _chxSx.apply(this,arguments);const a=sxAskOf(s),o=a&&a.opts.find(x=>x.id==oid);
+ chxOpen("s",sid,oid,o?o.l:"",s.t||"",sid,null);CXPRE.n=s.act.length;try{return _chxSx.apply(this,arguments)}finally{chxDone()}};
+render=function(){if(CXPRE&&!CXDRY)chxSettle();return _chxRender.apply(this,arguments)};
+// Applies a choice of a panel that joined through CXP and leaves its receipt: chxAct("plan:2","Knock on doors","This quarter’s campaign plan").
+// The choice sets msg to one sentence saying what happened. Put chxReceiptH() in the panel where chxHas("x") is true.
+function chxAct(key,lab,title){const p=chxPlan(key);if(!p||CXDRY||CXPRE)return;msg="";chxOpen("x",key,"",lab,title,null,null);let ok;try{ok=p.fn()}finally{if(ok===false&&CXPRE)CXPRE.no=1;if(ok===false)CXR=null;chxDone()}render();if(chxHas("x"))chxSeen()}
+function chxDone(){if(!CXR)chxSettle();const had=!!CXR;CXPRE=null;CXW=null;if(had)chxSeen()}
+function chxSeen(){if(!chxLive()||!document.querySelectorAll)return;
+ // the Stories page is laid out again a moment after render(), which replaces the receipt: find it once more when that has settled
+ const show=()=>{const L=[...document.querySelectorAll(".chr")].filter(e=>e.offsetParent);if(L.length&&!L.some(e=>e.contains(document.activeElement)))chxShow(L[0])};show();setTimeout(show,90)}
+// The receipt must be on screen after the click, or the answer looks as if it did nothing.
+function chxShow(c){if(!c.getBoundingClientRect)return;const r=c.getBoundingClientRect(),hd=document.querySelector(".top"),ft=document.querySelector("#bar"),top=hd?hd.getBoundingClientRect().bottom:0,bot=ft?ft.getBoundingClientRect().top:innerHeight;
+ if(r.top<top+4||r.bottom>bot){const m=typeof appMain=="function"?appMain():null,d=Math.round(r.top-top-14);if(m)m.scrollTop+=d;else window.scrollBy(0,d)}
+ try{const h=c.querySelector("h3");if(h)h.focus({preventScroll:true})}catch(e){}}
+const chxHas=src=>!!(CXR&&CXR.g===G&&CXR.q===G.n.q&&(!src||CXR.src===src));
+function chxClear(){CXR=null}
+function chxClose(){CXR=null;msg="";render()}
+const chxPlain=l=>String(l||"").replace(/\s*[(][^)]*(slot|costs|rides|promise|pledge|\$)[^)]*[)]\s*$/i,"").trim();
+function chxNext(){const r=CXR;if(r.src=="s"){const s=G.sx.st.find(x=>x.id==r.id),st=s?sxStatus(s).k:"";return!s||!s.open?"":st=="decide"?"You can still do more on this before the quarter ends.":"The people involved will answer in the quarters ahead."}
+ if(r.fore&&r.fore.roll&&!(r.it&&r.it.k=="vote"))return"You can change this until the quarter ends.";if(r.it&&r.it.k=="vote")return"The roll is called when you advance the quarter. Until then nobody knows how you will vote.";return""}
+function chxReceiptH(){if(!chxHas())return"";const r=CXR,fore=r.fore?r.fore.sure.filter(f=>f.t!="set"):null,F0=r.facts.filter(f=>f.t!="end"&&!(f.t=="set"&&r.it&&r.it.k=="vote")),c=chxCrowd(F0,4),F=chxOrder(c.F).slice(0,7),nx=chxNext(),fc=fore?chxCrowd(fore,3):null;
+ const lead=String(r.res||"").trim(),li=F.map(f=>chxLi(chxSay(f,1))).join("")+(c.more?`<li class="chx-eq chx-more"><span class="chx-a" aria-hidden="true">●</span><span>${esc(c.more.replace("will notice","noticed"))}</span></li>`:"");
+ const fl=fc?chxOrder(fc.F).slice(0,5).map(f=>chxLi(chxSay(f,0))).join("")+(fc.more?`<li class="chx-eq chx-more"><span class="chx-a" aria-hidden="true">●</span><span>${esc(fc.more)}</span></li>`:""):"";
+ let go="";if(r.src=="i"||tab=="Office"){const Q=typeof dkQueue=="function"?dkQueue(officeWork()):[];go=Q.length?`<button class="chr-go" onclick="dkSel('${Q[0].k}')">Next: ${esc(chxCut(Q[0].t,64))}</button>`:`<button class="chr-go" onclick="chxClose()">Back to your desk</button>`}else go=`<button class="chr-go" onclick="chxClose()">Done</button>`;
+ return`<section class="chr" role="status" aria-label="What you decided"><small class="chr-k">Decided · ${esc(qlab(r.q))}</small><h3 tabindex="-1">${esc(chxPlain(r.lab)||"Your answer")}</h3><p class="chr-on">${esc(r.t||"")}</p>${lead?`<p class="chr-res">${esc(lead)}</p>`:""}
+ ${li?`<h4>What changed</h4><ul class="chr-l">${li}</ul>`:fl||r.it&&(r.it.even||r.it.k=="vote")?"":`<p class="chx-0">Nobody holds it for or against you right away.</p>`}${fl?`<h4>${esc(r.fore.roll)}</h4><ul class="chr-l">${fl}</ul>`:""}${nx?`<p class="chr-n">${esc(nx)}</p>`:""}<div class="chr-b">${go}</div></section>`}

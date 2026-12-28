@@ -407,7 +407,7 @@ for (const W of [1440, 1280]) test("launcher Courts at " + W + ": the bench is a
     const c = await geo();
     assert.equal(c.hasCases, true); assert.ok(c.dt < c.bt, "with a case pending the docket comes first: " + JSON.stringify(c));
     await p.evaluate(() => { const B = benchOf("S").filter(Boolean); G.ct.cs.push({ id: 9001, lv: "S", st: "closed", own: 1, nm: "Test v. State", sub: "Fast-track permits", claim: "fed", q: G.n.q, provs: [], hist: [{ tier: 2, k: "Supreme Court ruling", inv: [], vt: [{ d: "x", y: 1, n: 1, j: [{ id: B[0].id, inv: true }, { id: B[1].id, inv: false }] }, { d: "y", y: 2, n: 0, j: [{ id: B[0].id, inv: false }, { id: B[1].id, inv: false }] }] }] }); window.__J = [B[0].id, B[1].id, B[2].id]; render(); }); await p.waitForTimeout(500);
-    const rec = await p.evaluate(() => [...document.querySelectorAll(".judicial-bench .jus")].map(j => (j.querySelector(".jus-rec") || {}).textContent || ""));
+    const rec = await p.evaluate(() => __J.map(id => { const j = document.querySelector(`.judicial-bench .jus [onclick="openPro(${id})"]`).closest(".jus"); return (j.querySelector(".jus-rec") || {}).textContent || ""; }));
     assert.match(rec[0], /voted to strike 1 provision, to uphold 1/); assert.match(rec[1], /voted to strike 0 provisions, to uphold 2/); assert.equal(rec[2], "", "a justice with no vote on your laws gets no line");
   });
 });

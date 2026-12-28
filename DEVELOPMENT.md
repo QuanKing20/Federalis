@@ -6,6 +6,16 @@
 - The front page comes first and the archive search moves below it (on top under All stories). Rules and sources: `docs/research/newspapers.md`. Tests: `tests/press-desk.test.js`.
 - Known: the separate older build in root `src/` keeps the old press page.
 
+## Dec 28 DECISIONS THAT SAY WHAT THEY TOUCH (`claude/project-thread-fs6228`, on `claude/casting-preview-next` a42f8ec7)
+
+- 2026-12-28: every desk card (`itemH`) and story (`sxOptsH`) now shows, under each answer, who it touches and what it binds the player to, and after the pick a receipt lists what changed (`src/choices.js`, `src/choices.css`). DQuann: picking a choice felt bland, "it says its taking up a slot thats it". No card is described by hand: each answer is tried on a copy of the game (`chxTry`: as things stand, every die low, every die high, one reload). Facts in all four tries are stated; the rest is "Not certain", without odds. Nothing is saved, and the real game and its random numbers are untouched.
+- New effects of an answer show up by themselves if they go through `remember()`, `pub()`, `mkDeal()`, group standing, agencies, laws or orders. A new kind of effect needs a line in `chxFacts` and `chxSay`. An answer that opens a page instead of deciding belongs in `CXNAV`.
+- The previews exposed four president cards whose "Not now" answer spent a schedule slot and acted anyway, or did nothing at all (`presidency.js`: `pag`, `pvs`, `pnf`, `pns`). Fixed; `tests/choices.test.js` checks every "put it off" answer.
+- Simplifications, on purpose: only effects that happen at once can be read (guessing later quarters would be a promise the game may not keep), so those say "What comes of it shows in later quarters"; votes and signatures are the exception, held on the copy. A forecast is about the game as it stands, so a roll call next quarter can differ if the bill or the people change first. The "In confidence" cards keep their plain answers.
+- 2026-12-28, after review of 6c608b76: drawing a bill-signing card signed and vetoed the real bill, because `chxPlan` looked the bill up in the real game. The plan is now made inside the trial, when `G` is already the copy, so no lookup can reach the real career; `tests/choices.test.js` tries every answer of every card in four careers (a governor and a president among them) and compares the save and the state of the other screens. An attempt that rests on a judgement the player cannot see goes through `hidden()` (util.js) and is only ever "Not certain" on the card. Room is kept for the lines, so buttons do not move while they fill in.
+- Another panel can use the same forecast and receipt: register `CXP.<prefix>`, draw `chxWrap(...)`, apply with `chxAct(...)` (comments in `choices.js`).
+- Tests: `tests/choices.test.js` (four careers: stated facts all happen, nothing happens unsaid, looking changes nothing), `tests/choices-launcher.test.js` (real launcher).
+
 ## Dec 28 PAINTINGS FOR EVERYONE THE PLAYER DEALS WITH, LATE IN A CAREER (`claude/project-thread-53dljc`)
 - 2026-12-28: women's paintings could run out after about 11 years because the reserve counted all paintings together. Men's and women's are now counted apart, and strangers on the front page stop using them earlier (docs/research/portrait-casting.md, rule 1). Tests: tests/casting.test.js, two more careers in tests/casting-careers.test.js.
 
