@@ -310,8 +310,8 @@ const QRTOLD=new WeakSet(); // campaign entries an earlier report has already to
 function qrOwn(s0,s1){const L=[],used=[];
  try{const qs=new Set();for(let q=s0.q+1;q<=s1.q;q++)qs.add(qlab(q));for(const m of G.ms||[]){const k=/^(won|lost|primlose|back)/.exec(m.k||"");if(!k||!qs.has(m.q)||k[1]==="back")continue;
    L.push({k:k[1]==="won"?"win":"loss",t:"You "+String(m.t).replace(/^./,c=>c.toLowerCase()),x:k[1]==="won"?"Your new term starts at the turn of the year.":G.off>=0?"You serve until the turn of the year.":""});used.push(m.t)}}catch(e){}
- try{const news=[];for(const e of G.dig||[]){if(e===s0.dg)break;news.push(String(e.t))}news.reverse();
-  for(const b of[...(G.bills||[]),...(G.done||[])]){if(!b.sp||b.sp.id!==0||b.req)continue;const pre=b.t+": ",hit=news.filter(t=>t.startsWith(pre)),law=news.find(t=>/ law enacted: /.test(t)&&t.endsWith(": "+b.t));if(!hit.length&&!law)continue;used.push(...hit,...(law?[law]:[]));
+ try{const news=[];for(const e of G.dig||[]){if(e===s0.dg)break;news.push(e)}news.reverse();const told=new Set();/* lines written before lines carried the bill's id go to the newest bill of that name, once */
+  for(const b of[...(G.bills||[]),...(G.done||[])]){if(!b.sp||b.sp.id!==0||b.req)continue;const pre=b.t+": ",mine=e=>e.bid!=null?e.bid===b.id:!told.has(e),He=news.filter(e=>mine(e)&&String(e.t).startsWith(pre)),La=news.find(e=>mine(e)&&/ law enacted: /.test(e.t)&&String(e.t).endsWith(": "+b.t)),hit=He.map(e=>String(e.t)),law=La&&String(La.t);for(const e of[...He,La])if(e)told.add(e);if(!hit.length&&!law)continue;used.push(...hit,...(law?[law]:[]));
    const parts=hit.map(t=>t.slice(pre.length).trim()).filter((t,i,a)=>a.indexOf(t)===i);let x="";for(const t of parts.reverse()){if(x&&(t+" "+x).length>260)break;x=t+(x?" "+x:"")}
    L.push({k:b.st==="law"?"law":b.st==="dead"?"dead":"bill",bid:b.st==="law"||b.st==="dead"?null:b.id,law:b.st==="law",t:b.st==="law"?"“"+b.t+"” is law":b.t,x:x||"The bill was signed into law."})}}catch(e){}
  return{L:L.slice(0,3),used}}
