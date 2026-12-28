@@ -16,8 +16,8 @@ function career({ st, seed, pt, mode, quarters }) {
       const r = mode === "free" ? null : J(`(()=>{const ch=pch(),b=ch&&G.bills.find(x=>x.ch===ch&&!x.req);if(!b)return null;const m=members(ch).find(x=>!x.P&&G.cast.f[x.id]==null&&!(x.rv&&x.rel<-30));if(!m)return null;G.cap=4;G.cv=null;talk(m.id,b.id);return G.cv?{ok:G.cast.f[m.id]!=null}:null})()`);
       if (r) { o.met++; if (!r.ok) o.metPlain++; }
     }
-    const s = J(`({q:G.n.q,f:G.cast.f,K:[...castKnown()],avail:castAvail(),mail:G.inbox.filter(i=>i.st==="open"&&castReal(i.mid)).map(i=>i.mid)})`), by = {};
-    let dealt = 0; o.minAvail = Math.min(o.minAvail, s.avail);
+    const s = J(`({q:G.n.q,f:G.cast.f,K:[...castKnown()],seat:[...CHALL.flatMap(c=>members(c)),...Object.values(G.pool||{}).filter(m=>m.now)].map(m=>m.id),avail:castAvail(),mail:G.inbox.filter(i=>i.st==="open"&&castReal(i.mid)).map(i=>i.mid)})`), by = {};
+    const here = new Set([...s.K.map(k => k[0]), ...s.seat]); let dealt = 0; o.minAvail = Math.min(o.minAvail, s.avail);
     for (const id of s.mail) { o.letters++; if (!s.f[id]) o.missing.push([s.q, id, "letter"]); }
     for (const [id, t] of s.K) {
       if (t === "fill") { if (s.f[id]) seatOnly.add(id); else o.seatPlain++; continue; }
@@ -30,7 +30,8 @@ function career({ st, seed, pt, mode, quarters }) {
       if (was && was.f !== f) { if (s.q - was.q < 60) o.changed.push([s.q, id, was.f, f]); else o.late++; }
       first[id] = { f, q: s.q };
       if (last[f] && last[f].id !== id && s.q - last[f].q < 60) o.early.push([s.q, f, last[f].id, id]);
-      last[f] = { id, q: s.q };
+      // the 15 years run from the last quarter the holder had a seat, a post or a part in the player's story
+      if (here.has(+id) || !last[f] || last[f].id !== id) last[f] = { id, q: s.q };
     }
   }
   o.errors = run("__er"); return o;

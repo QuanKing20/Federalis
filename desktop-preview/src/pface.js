@@ -24,7 +24,11 @@ pfChronology.set("studio2026","abcedfg");
 pfChronology.set("studio2028","abcedfg");
 pfChronology.set("studio2029","abcedfg");
 pfChronology.set("studio2030","abcedfg");
-const pfStages=e=>pfChronology.get(e.i)||(e.n===7?"abcdefg":e.n===5?"fabgcde":"deafbcg");
+// Five people whose paintings looked younger again at a later age (all 269 looked at side by side at 55, 65 and 75, 2026-12-28). Careers begun from now on use the corrected order;
+// a career that already showed them in the old order keeps it (G.cast.ag is set only in a brand-new career), so nobody in a save changes age. No painting is altered.
+const pfAgeFix=new Map([["cast071","fabgced"],["cast299","fabgced"],["studio2018","abcdefg"],["studio2032","abcdefg"],["studio2019","abdcfeg"]]);
+const pfAgeNew=()=>typeof MN!="undefined"&&MN.on&&MN.v==="new"?typeof castFresh==="function"&&p75On():typeof G!="undefined"&&!!G&&!!G.cast&&G.cast.ag===1;
+const pfStages=e=>pfAgeFix.has(e.i)&&pfAgeNew()&&pfAgeFix.get(e.i)||pfChronology.get(e.i)||(e.n===7?"abcdefg":e.n===5?"fabgcde":"deafbcg");
 const pfHash=(a,b)=>{let h=2166136261;const s=a+"|"+b;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0)/4294967296};
 const pfIdx=()=>{if(pfIdx.src!==PFL){pfIdx.src=PFL;pfIdx.m=new Map(PFL.map(e=>[e.i,e]));if(typeof pfPick==="function"&&pfPick.memo)pfPick.memo.clear()}return pfIdx.m};
 // how far an identity is from what a look asks for; 0 is a perfect match. Presentation and skin tone matter most, then hair colour, beard and glasses.
