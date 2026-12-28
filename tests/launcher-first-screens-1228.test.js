@@ -252,6 +252,16 @@ test("launcher Stories: the stamp never overlaps a long story title", async () =
     assert.ok(r.length >= 1, "cards with stamps exist"); assert.ok(r.every(x => x === false), JSON.stringify(r));
   });
 });
+test("launcher dossier: wider drawer, large portrait, close button clear of the header, drawing it changes nothing", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const j0 = await p.evaluate(() => JSON.stringify(G));
+    await p.evaluate(() => { const m = members(pch()).find(x => !x.P); openPro(m.id); }); await p.waitForTimeout(900);
+    const r = await p.evaluate(() => { const d = document.querySelector('.drawer[aria-label="Profile"]'), x = d.querySelector(".x").getBoundingClientRect(), h = d.querySelector(".profile-identity").getBoundingClientRect(), pt = d.querySelector(".profile-portrait img, .profile-portrait svg, .profile-portrait .pt").getBoundingClientRect(); return { w: d.getBoundingClientRect().width, xb: x.bottom, ht: h.top, pw: pt.width }; });
+    assert.ok(r.w >= 580, JSON.stringify(r)); assert.ok(r.xb <= r.ht + 1, "close button above the header " + JSON.stringify(r)); assert.ok(r.pw >= 120, "portrait " + JSON.stringify(r));
+    assert.equal(await p.evaluate(() => JSON.stringify(G)), j0, "opening the dossier changed the career");
+  });
+});
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);

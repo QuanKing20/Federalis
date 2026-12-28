@@ -2430,3 +2430,10 @@ html body :is(.cpf,.cp-face,.cp-ag-f,.el-vs .vs-face,.xg-pf,.people-strip .ps,.n
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-card>header{display:flex !important;flex-wrap:wrap;align-items:flex-start;gap:6px 10px}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-card .stamp{position:static !important;transform:none !important;float:none !important;margin:0 0 0 auto !important;flex:none}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-card>h3{clear:both;margin-top:6px !important}
+
+/* Person dossier: wider drawer, the page behind it dimmed, a larger portrait, and the close button above the header card instead of on it */
+html body .drawer[aria-label="Profile"]{width:min(600px,100vw);padding:58px 26px 44px;box-shadow:0 0 0 100vmax rgba(5,8,12,.55),-24px 0 70px #000a}
+html body .drawer[aria-label="Profile"] .x{top:10px;right:16px;width:36px;height:36px;border-radius:50%;border:1px solid #c8a24c88;background:#0b141f;color:#f1ece0;display:grid;place-items:center;padding:0;font-size:20px;line-height:1}
+html body .drawer[aria-label="Profile"] .profile-portrait .pt,html body .drawer[aria-label="Profile"] .profile-portrait svg,html body .drawer[aria-label="Profile"] .profile-portrait img{width:128px;max-width:none;height:auto}
+html body .drawer[aria-label="Profile"] .profile-identity{gap:18px;padding:16px;border-radius:12px}
+html body .drawer[aria-label="Profile"] .profile-identity h2{font:600 2rem/1.1 Georgia,serif}
