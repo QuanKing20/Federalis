@@ -29,4 +29,7 @@ ok("a little-known candidate is told plainly before declaring for a statewide ra
 ok("after a lost statewide race the out-of-office brief says how to rebuild recognition",()=>{
  run("G.me.nid=30;G.me.lost=1;G.me.nem={id:1,q:G.n.q,k:'gov'}");assert.match(run("ooKnownLine()"),/about 30% of voters know you/);
  run("G.me.nid=80");assert.equal(run("ooKnownLine()"),"");run("G.me.lost=0");run("G.me.nid=30");assert.equal(run("ooKnownLine()"),"")});
-console.log(n+"/7 passed on "+root);
+ok("the declaration leads with the chance and the reason in one line",()=>{
+ run("G.run='none';G.camp=null;G.me.nid=22");assert.match(String(run("cdLead('gov')")),/^(Long shot|Underdog): about 22% of voters know you\.$/);
+ run("G.me.nid=80");assert.doesNotMatch(run("cdLead('gov')"),/know you\./)});
+console.log(n+"/8 passed on "+root);
