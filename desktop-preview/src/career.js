@@ -83,6 +83,11 @@ function committeeMove(a,b,cash){if(!a||!b||a.k==b.k&&a.ch==b.ch)return null;con
 const rivals=C=>{const me=G.me,L=C.ph=="prim"?(me.aff=="I"?[]:C.hop[me.p].filter(x=>x!==me)):[C.nom.D,C.nom.R,C.ind].filter(x=>x&&x!==me&&(x.p!=me.p||x===C.nom[me.p]&&C.out));return L},mainOpp=C=>{const me=G.me;if(me.aff=="I"){const L=["D","R"].map(p=>C.ph=="prim"?cand(C,p):C.nom[p]).filter(x=>x&&x!==me);if(L.length<2)return L[0]||null;const v=pollOf(C).V||{};return(v.D||0)>=(v.R||0)?L[0]:L[1]}if(C.ph=="prim")return C.hop[me.p].filter(x=>x!==me).sort((a,b)=>pScore(C,b,me.p)-pScore(C,a,me.p))[0];return C.nom[me.p=="D"?"R":"D"]||C.nom[me.p=="D"?"R":"D"]};
 const inRace=C=>C&&!C.out&&!C.dead&&(C.ph=="prim"?C.hop[G.me.p].includes(G.me)||C.ind===G.me:(C.nom[G.me.p]===G.me||C.ind===G.me));
 function snapTerms(C){const nm=nomAsMe(C),x=shareOf(C,nm?{poll:1,nom:nm}:{poll:1});return{sh:x.sh,t:Object.fromEntries(x.P.map(p=>[p[0],p[1]]))}}
+// What moved the player's share of a party primary since last quarter, in points of that share and by the same measures "Where the primary is decided" lists (not the general-election terms, which say nothing about a nomination).
+function primSnap(C){const me=G.me,p=me.p;try{const L=C.hop[p];return{t:pTerms(C,me,p),sh:primShares(C,L,p)[me.id]||0}}catch(e){return null}}
+function primMoved(C){const n=primSnap(C),o=C.psnap;if(!n||!o)return[];const sc=1/1.5,k=n.sh*(1-n.sh/100)*sc,r=[];
+ for(const x in n.t){if(x==="mo"||!PTERM[x])continue;const dl=(n.t[x]-(o.t[x]||0));const pts=dl*k;if(Math.abs(pts)>=.3)r.push([PTERM[x][0].toLowerCase(),pts])}
+ return r.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3)}
 function moved(C){if(!C.snap)return[];const n=snapTerms(C),s1=G.me.p=="D"?1:-1,o=[];for(const k in n.t){const d=(n.t[k]-(C.snap.t[k]||0))*s1;if(Math.abs(d)>=.15)o.push([k,d])}return o.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3)}
 // Staff retain their age and name on payroll. Hiring does not consume election randomness.
 function hqRecruit(r){
@@ -140,9 +145,11 @@ function campTick(){const me=G.me,yr=Y0(),q=G.n.q;me.nid=cl((me.nid||fame())+(fa
   // Failed filing ends this campaign before polling, primaries or payroll.
   if(C.dead||G.camp!==C)return;
  }
- C.mv=moved(C);C.snap=snapTerms(C);(C.hist??=[]).push([G.n.q,pollAsMe(C,C.k=="pres"?{st:G.home,dl:G.S[G.home].lean}:{}).sh]);if(C.hist.length>14)C.hist.shift();
+ C.mv=nomAsMe(C)?primMoved(C):moved(C);C.snap=snapTerms(C);C.psnap=nomAsMe(C)?primSnap(C):null;(C.hist??=[]).push([G.n.q,pollAsMe(C,C.k=="pres"?{st:G.home,dl:G.S[G.home].lean}:{}).sh]);if(C.hist.length>14)C.hist.shift();
  if(C.ph==="prim"&&inRace(C))endMarket(C);
- if(C.ph=="prim"&&rel==priQ(G.home,C.yr))primResolve(C);
+ // A national nomination gives its warning a quarter ahead: the early states vote in January and the last primaries close in early June (docs/research/presidential-primary-calendar.md).
+ if(C.ph=="prim"&&C.k=="pres"&&(rel==-1||rel==0)&&(C.fz||0)<rel+2){C.fz=rel+2;C.log.unshift({q:G.n.q,t:rel==-1?"the early states vote next quarter: the campaign you build now is what they see":"the early states begin voting; the nomination is decided when the last primaries close in early June"})}
+ if(C.ph=="prim"&&rel==priQc(C))primResolve(C);
  if(C.ph=="gen"&&ey&&qy==2)debateRun(C);
  aiAct(C,ey?[.12,.2,.28,.4][qy]:.05);campEvents(C);
  // staff are paid from campaign funds
@@ -355,7 +362,12 @@ function campAct(it,oid){if(it.st!=="open")return;if(it.sub==="season"||it.sub==
   else done("Noted.");render()}
 // ---- player activities (every one costs money, schedule slots, or both)
 const inC=()=>{const C=G.camp;if(!C||G.run=="none"){msg="Declare a campaign first.";render();return null}if(!inRace(C)){msg="You are no longer in the race.";render();return null}return C};
-const adAmt=(C,t,scope)=>{const v=TIERS[t]*(C.k=="pres"?(scope&&scope!="nat"?UNT("pres",scope):totPop()*2.5*.3):UNT(contestOffice(C),C.st));return t===3?Math.round(v*100)/100:Math.round(v)};
+// A presidential primary is bought state by state, not as a national saturation buy: while the nomination is open, the player's national-scale prices fall to the scale real primary campaigns spend (docs/research/presidential-primary-money.md) and each dollar moves the same points as PRIME times the old national dollar did; opponents are unchanged.
+const PRIMK=.042,PRIME=.45;
+const primPm=(C,scope)=>!!C&&C.k==="pres"&&C.ph==="prim"&&(!scope||scope==="nat");
+const adEffK=(C,scope)=>primPm(C,scope)?PRIME/PRIMK:1;
+const fldEffK=C=>adEffK(C,"nat")*(primPm(C,"nat")?.4:1); // organizers move less of a primary electorate per dollar than ads do
+const adAmt=(C,t,scope)=>{const v=(primPm(C,scope)?PRIMK:1)*TIERS[t]*(C.k=="pres"?(scope&&scope!="nat"?UNT("pres",scope):totPop()*2.5*.3):UNT(contestOffice(C),C.st));return t===3?Math.round(v*100)/100:Math.round(v)};
 const campSlot=C=>{if(G.cap<1){msg="Your schedule is full this quarter.";render();return false}G.cap--;if(pch()&&G.off>=0){C.abs++;}return true};
 function campaignAdQuote(C,kind,t,scope,target){
  if(!["rec","att"].includes(kind)||!Number.isInteger(t)||t<0||t>=TIERS.length||
@@ -375,7 +387,7 @@ function adBuy(kind,t,scope){const C=inC();if(!C)return;
  const me=G.me,target=kind==="rec"?null:mainOpp(C),offer=campaignAdQuote(C,kind,t,scope,target);
  if(offer.reason){msg=offer.reason;return render()}
  const a=offer.cost;
- G.cash-=a;const s0=cs(C,me),nid0=s0.nid,eff=t===3?a*SMALLEFF:a,e=adEffect(C,kind,eff,scope,target),th=e.th;if(t===3){s0.sp-=eff-a;s0.sf=G.n.q}const dn=s0.nid-nid0,nidTxt=dn>=.05?` Name recognition +${f1(dn)} points.`:"";
+ G.cash-=a;const s0=cs(C,me),nid0=s0.nid,eff=(t===3?a*SMALLEFF:a)*adEffK(C,scope),e=adEffect(C,kind,eff,scope,target),th=e.th;if(t===3||adEffK(C,scope)!==1){s0.sp-=eff-a;if(t===3)s0.sf=G.n.q}const dn=s0.nid-nid0,nidTxt=dn>=.05?` Name recognition +${f1(dn)} points.`:"";
  if(kind=="rec")msg=`Ad buy (${mny(a)}) built around ${th.t}${th.kind=="delivered"?", which voters can check":th.kind=="tried"?", though you have little to show for it yet":"; with no record behind it, it barely registers"}.`;
  else{const o=target,r=e.r;msg=r.back?`The contrast ad (${mny(a)}) backfired: voters saw no real weakness in ${o.nm}.`:`Contrast ad (${mny(a)}) on ${o.nm}'s weakness: ${r.w[1]||"their record"}.`}
  msg+=nidTxt;render()}
@@ -394,14 +406,14 @@ function campaignOutlook(C,buy){
   for(let i=0;i<quartersToElection(C);i++)for(const X of[A,B])for(const id of ids){const c=X.cs[id];c.ad*=.5;c.gnd*=.65;c.fav*=.85}
   return{now,fin:sh(B)-sh(A),prim}}catch(e){return null}}
 function adOutlook(C,kind,t,scope,target){const q=campaignAdQuote(C,kind,t,scope,target);if(q.reason&&!/fundraise first/i.test(q.reason))return null;
- return campaignOutlook(C,X=>adEffect(X,kind,t===3?q.cost*SMALLEFF:q.cost,scope,target))}
-function fieldOutlook(C,t){const p=fieldOffer(C,cs(C,G.me),t);if(!(p.cost>0))return null;return campaignOutlook(C,X=>buyField(X,G.me,p.cost,HQ().fld?.4:0))}
+ return campaignOutlook(C,X=>adEffect(X,kind,(t===3?q.cost*SMALLEFF:q.cost)*adEffK(C,scope),scope,target))}
+function fieldOutlook(C,t){const p=fieldOffer(C,cs(C,G.me),t);if(!(p.cost>0))return null;return campaignOutlook(C,X=>buyField(X,G.me,p.cost*fldEffK(C),HQ().fld?.4:0))}
 const outlookShort=o=>o?`${sg(o.now)} → ${sg(o.fin)}`:"";
 const outlookTip=o=>o?` · Expected gain: ${sg(o.now)} points ${o.prim?"of the primary vote ":""}now, ${sg(o.fin)} by ${o.prim?"the primary":"election day"}; each further buy adds less.`:"";
 // Read-only quote: marginal gain of buyField, including director and 100-point ceiling.
 function fieldOffer(C,s,t){
  if(!s||!Number.isInteger(t)||t<0||t>=TIERS.length)return {cost:0,gain:0,after:s?.gnd||0,reason:"Invalid field purchase."};
- const cost=adAmt(C,t,"nat"),u=C.k==="pres"?cost/(2.5*totPop())*8:cost/UNT(contestOffice(C),C.st);
+ const cost=adAmt(C,t,"nat"),u=C.k==="pres"?cost*fldEffK(C)/(2.5*totPop())*8:cost/UNT(contestOffice(C),C.st);
  const after=cl(s.gnd+22*u*(1+(G.hq?.fld?.4:0)),0,100),gain=after-s.gnd;
  const reason=!Number.isFinite(cost)||!Number.isFinite(gain)||cost<=0?"Invalid field purchase.":gain<=0?"Ground game already at capacity.":G.cash<cost?"Need "+mny(cost-G.cash)+" more.":"";
  return {cost,gain,after,reason}
@@ -409,7 +421,7 @@ function fieldOffer(C,s,t){
 // The label gives the price and the forecast in poll points, the unit the player cares about; the ground-game score (out of 100) is in the tooltip.
 const fieldOfferLabel=(p,o)=>mny(p.cost)+(o&&!p.reason?" · "+outlookShort(o)+" points":"");
 function fieldOfferButton(C,s,t){const p=fieldOffer(C,s,t);return `<button type="button" class="s" onclick="fieldBuy(${t})" ${p.reason?"disabled":""} title="${esc((p.reason||"Organization score +"+f1(p.gain)+", to "+f1(p.after)+" / 100")+(p.reason?"":outlookTip(fieldOutlook(C,t))))}">${fieldOfferLabel(p,fieldOutlook(C,t))}</button>`}
-function fieldBuy(t){const C=inC();if(!C)return;const s=cs(C,G.me),p=fieldOffer(C,s,t);if(p.reason){msg=p.reason;return render()}G.cash-=p.cost;buyField(C,G.me,p.cost,HQ().fld?.4:0);msg=`Paid organizers (${mny(p.cost)}): +${f1(p.gain)} ground, now ${f1(s.gnd)} / 100. Organization decays each quarter.`;render()}
+function fieldBuy(t){const C=inC();if(!C)return;const s=cs(C,G.me),p=fieldOffer(C,s,t);if(p.reason){msg=p.reason;return render()}G.cash-=p.cost;buyField(C,G.me,p.cost*fldEffK(C),HQ().fld?.4:0);cs(C,G.me).sp-=p.cost*(fldEffK(C)-1);msg=`Paid organizers (${mny(p.cost)}): +${f1(p.gain)} ground, now ${f1(s.gnd)} / 100. Organization decays each quarter.`;render()}
 // A field shift trades exposure for reliable organizing. No extra save fields.
 function trailForecast(s,b){
  const org=G.me.oo?.org||0;
@@ -684,4 +696,4 @@ function enTimer(){
  ENT=id;
 }
 // ---- calendar entries for an active campaign
-function campCal(q){const C=G.camp;if(!C||C.dead)return[];const b=(C.yr-2027)*4,o=[];if(C.ph=="prim")o.push([b+priQ(G.home,C.yr),C.hop.D.length+C.hop.R.length>2?"Primary elections":"Nomination decided","prim"]);o.push([b+2,"General election debate","deb"]);if(C.ph=="prim"&&q<=b+filQ(G.home,C.yr))o.push([b+filQ(G.home,C.yr),"Filing deadline for this year’s election","file"]);return o.filter(x=>x[0]>=q)}
+function campCal(q){const C=G.camp;if(!C||C.dead)return[];const b=(C.yr-2027)*4,o=[];if(C.ph=="prim")o.push([b+priQc(C),C.hop.D.length+C.hop.R.length>2?"Primary elections":"Nomination decided","prim"]);if(C.ph=="prim"&&C.k=="pres")o.push([b,"Early states begin voting","prim"]);o.push([b+2,"General election debate","deb"]);if(C.ph=="prim"&&q<=b+filQ(G.home,C.yr))o.push([b+filQ(G.home,C.yr),"Filing deadline for this year’s election","file"]);return o.filter(x=>x[0]>=q)}

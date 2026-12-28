@@ -23,7 +23,7 @@ function rkSel(id){RKS=id;render()}
 const rkPct=v=>Number.isFinite(v)?f1(v)+"%":"—";
 const rkOrd=n=>n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4]||"th");
 function rkPhase(C){if(C.sp){const q=G.n.q;return{steps:[["Special election called",C.q0],["Election",C.eq]],cur:q>=C.eq?1:0,b:C.eq-3,left:Math.max(0,C.eq-q),target:"the special election"}}
- const q=G.n.q,b=(C.yr-2027)*4,pq=b+(typeof priQ=="function"?priQ(G.home,C.yr):1),steps=[["Campaign",b-4],["Primary",pq],["Debate",b+2],["Election",b+3]],cur=q>=b+3?3:q>=b+2?2:q>=pq?1:0,prim=C.ph==="prim"&&C.ind!==G.me;
+ const q=G.n.q,b=(C.yr-2027)*4,pq=b+(typeof priQc=="function"?priQc(C):1),steps=[["Campaign",b-4],["Primary",pq],["Debate",b+2],["Election",b+3]],cur=q>=b+3?3:q>=b+2?2:q>=pq?1:0,prim=C.ph==="prim"&&C.ind!==G.me;
  return{steps,cur,b,left:Math.max(0,(prim?pq:b+3)-q),target:prim?"the primary":"the general election"}}
 function rkData(){
  const C=G.camp,me=G.me;if(!C)return null;
@@ -123,7 +123,7 @@ function rkRoot(v){
 function rkOut(d){const C=d.C;return`<section class="rk-pane rk-out"><header><small>${esc(rkRaceName(C))}</small><h2>${C.out==="primary"?"You lost the primary.":"You are not on the November ballot."}</h2></header><p class="m">${C.nom[d.me.p]?esc(C.nom[d.me.p].nm)+" carries your party.":"The race goes on without you."}</p></section>`}
 function rkTrend(d,h){const C=d.C;if(C.ind||!(C.hist&&C.hist.length>1))return"";return lineChart([{n:"Polling",c:"var(--br)",d:C.hist.map(x=>d.me.p=="D"?x[1]:100-x[1])}],{min:30,max:70,h:h||120,labels:C.hist.map(x=>qlab(x[0])),title:"Polling trend"})}
 function rkWhy(d){const C=d.C,mv=(C.mv||[]).map(m=>`${esc(m[0])} ${sg(m[1])}`).join(" · ");
- return`${!C.ind?(mv?`Since last quarter: ${mv}.`:"Little has moved since last quarter."):""} ${C.ind?"See Poll Watch for all candidates and undecided voters.":esc(why((C.k=="pres"?shareOf(C,{st:G.home,dl:G.S[G.home].lean,poll:1}):d.p).P,d.me.p=="D"?1:-1))}`}
+ return`${!C.ind?(mv?`Since last quarter: ${mv}${nomAsMe(C)?" (points of your primary share)":""}.`:"Little has moved since last quarter."):""} ${C.ind?"See Poll Watch for all candidates and undecided voters.":nomAsMe(C)?"":esc(why((C.k=="pres"?shareOf(C,{st:G.home,dl:G.S[G.home].lean,poll:1}):d.p).P,d.me.p=="D"?1:-1))}`}
 const rkTrack=d=>{const ph=d.ph;return`<ol class="rk-track" aria-label="Race calendar">${ph.steps.map((s,i)=>`<li class="${i<ph.cur?"dn":i===ph.cur?"on":""}" ${i===ph.cur?'aria-current="step"':""}><span class="rk-dot"></span><b>${s[0]}</b><small>${i===0?"now":qlab(s[1])}</small></li>`).join("")}</ol>`};
 const rkSlots=()=>{const m=slotMax();return`<span class="rk-pips" role="img" aria-label="${G.cap} of ${m} schedule slots left">${Array.from({length:m},(_,i)=>`<i class="${i<G.cap?"on":""}"></i>`).join("")}</span>`};
 const rkWallet=()=>`<div class="rk-wallet"><span><small>Campaign funds</small><b>${esc(hqMoney(G.cash))}</b></span><span><small>Schedule</small>${rkSlots()}</span></div>`;

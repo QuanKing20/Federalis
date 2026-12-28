@@ -8,5 +8,6 @@ for(const st of ["OH","TX","CA","NH","NY","IA","MI","GA"]){const run=runtime(roo
  const shown=run("qlab(rkPhase(G.camp).steps[1][1])"),shownLeft=run("rkPhase(G.camp).left");let resolved="",guard=0,qBefore=run("G.n.q");
  while(guard++<12&&run("G.camp&&G.camp.ph==='prim'")){run("nq(1)")}
  const res=run("G.camp&&G.camp.log.find(l=>/primary|nominations settled/.test(l.t))?qlab(G.camp.log.find(l=>/nominations settled|primary/.test(l.t)).q):''");
- n++;if(shown!==res)bad.push(st+": strip "+shown+" but resolved "+res);else if(run("G.camp.log.some(l=>/nominations settled/.test(l.t))&&1")&&shownLeft!==run("1*("+run("G.camp.log.find(l=>/nominations settled/.test(l.t)).q")+")-"+qBefore))bad.push(st+": quarters left "+shownLeft)}
+ const lg=run("G.camp.log.map(l=>l.t).join(' | ')");if(!/early states vote next quarter/.test(lg)||!/early states begin voting/.test(lg))bad.push(st+": no early-states warning in the log");
+ n++;if(shown!=='Q2 2028')bad.push(st+': presidential primary shown in '+shown+', expected Q2 2028 for every state');if(shown!==res)bad.push(st+": strip "+shown+" but resolved "+res);else if(run("G.camp.log.some(l=>/nominations settled/.test(l.t))&&1")&&shownLeft!==run("1*("+run("G.camp.log.find(l=>/nominations settled/.test(l.t)).q")+")-"+qBefore))bad.push(st+": quarters left "+shownLeft)}
 console.log(n+" states checked");if(bad.length||n<6){console.error("FAIL "+bad.join("; "));process.exit(1)}console.log("1 checks passed");
