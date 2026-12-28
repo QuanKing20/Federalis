@@ -89,4 +89,20 @@ test("Justice: five large stages and a weakest-link callout in words", async () 
     assert.ok(r.top <= 760, "the flow is above the fold: " + r.top);
   } finally { await browser.close(); }
 });
+test("Economy: a verdict, four measures that switch one large chart, a large map", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "Economy"; render(); }); await p.waitForTimeout(500);
+    const a = await p.evaluate(() => ({ verdict: document.querySelector("#cp-econ-t").textContent, tiles: document.querySelectorAll(".cp-econ button.cp-tile").length, label: document.querySelector(".cp-bigchart").getAttribute("aria-label"), cw: document.querySelector(".cp-bigchart").getBoundingClientRect().width, mw: [...document.querySelectorAll(".cp-econ-map svg")].map(e => e.getBoundingClientRect().width).sort((x, y) => y - x)[0] }));
+    assert.ok(a.verdict.length > 4, "verdict is a phrase: " + a.verdict);
+    assert.equal(a.tiles, 4);
+    assert.ok(a.cw >= 500 && a.mw >= 400, "chart and map are large: " + a.cw + " / " + a.mw);
+    await p.click(".cp-econ button.cp-tile:nth-child(3)");
+    const b = await p.evaluate(() => ({ label: document.querySelector(".cp-bigchart").getAttribute("aria-label"), on: document.querySelectorAll(".cp-econ button.cp-tile.on").length }));
+    assert.notEqual(b.label, a.label, "choosing a measure changes the chart");
+    assert.match(b.label, /^Unemployment/);
+    assert.equal(b.on, 1);
+  } finally { await browser.close(); }
+});
 

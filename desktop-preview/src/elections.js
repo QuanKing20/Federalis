@@ -534,15 +534,40 @@ function cpSpark(vals, w, h) {
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="3" fill="currentColor"/></svg>`;
 }
 // Economy: four vital signs from the model's own quarterly history, each with its direction since last quarter.
+let ECI = 0;
+const ECT = [["Real growth", 2, 1], ["Inflation", 3, 0], ["Unemployment", 4, -1], ["Federal policy rate", 5, 0]];
+// One large chart of the chosen measure over the stored quarters. Pure: it reads G.n.hist and draws, nothing else.
+function cpEconChartH(i) {
+  const H = (G.n.hist || []).slice(-12), T = ECT[i] || ECT[0]; if (H.length < 2) return "";
+  const v = H.map(r => r[T[1]]), lo = Math.min(...v), hi = Math.max(...v), sp = hi - lo || 1, W = 680, Hh = 250, L = 52, R = 24, Tp = 20, Bt = 34;
+  const X = k => L + k / (v.length - 1) * (W - L - R), Y = x => Tp + (1 - (x - lo) / sp) * (Hh - Tp - Bt);
+  const pts = v.map((x, k) => `${X(k).toFixed(1)},${Y(x).toFixed(1)}`).join(" "), mid = (lo + hi) / 2;
+  const grid = [hi, mid, lo].map(g => `<line x1="${L}" x2="${W - R}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="#ffffff30" stroke-dasharray="4 5"/><text x="${L - 8}" y="${(Y(g) + 4).toFixed(1)}" text-anchor="end" fill="#e6edf3" font-size="13">${f1(g)}%</text>`).join("");
+  const xs = [0, Math.floor((v.length - 1) / 2), v.length - 1].map(k => `<text x="${X(k).toFixed(1)}" y="${Hh - 10}" text-anchor="${k == 0 ? "start" : k == v.length - 1 ? "end" : "middle"}" fill="#e6edf3" font-size="13">${esc(qlab(H[k][0]))}</text>`).join("");
+  const last = v.length - 1;
+  return `<svg class="cp-bigchart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(T[0])} over the last ${v.length} quarters, now ${f1(v[last])} percent">${grid}${xs}<polygon points="${L},${Hh - Bt} ${pts} ${X(last).toFixed(1)},${Hh - Bt}" fill="#d9b25f" opacity=".16"/><polyline points="${pts}" fill="none" stroke="#f0d28a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last).toFixed(1)}" cy="${Y(v[last]).toFixed(1)}" r="6" fill="#f0d28a"/><text x="${(X(last) - 10).toFixed(1)}" y="${(Y(v[last]) - 12).toFixed(1)}" text-anchor="end" fill="#fff" font-size="16" font-weight="700">${f1(v[last])}%</text></svg>`;
+}
+function cpEconSet(i) {
+  ECI = i; const c = document.getElementById("cp-econ-chart"); if (c) c.innerHTML = cpEconChartH(i);
+  document.querySelectorAll(".cp-econ .cp-tile").forEach((b, k) => { b.setAttribute("aria-pressed", k == i ? "true" : "false"); b.classList.toggle("on", k == i); });
+}
+// The verdict is a plain reading of the three headline numbers; the thresholds only choose the words.
+function cpEconVerdict(H) {
+  const r = H[H.length - 1], g = r[2], inf = r[3], u = r[4];
+  const word = g < 0 ? "Contracting" : u > 6 ? "Growing, but jobs are scarce" : inf > 4 ? "Growing, but prices are climbing" : g < 1 ? "Barely growing" : "Healthy";
+  return [word, `Real growth ${f1(g)}%, inflation ${f1(inf)}%, unemployment ${f1(u)}%.`];
+}
+// Economy: the verdict, four measures to switch between, one large chart, and the state map, from the model's own quarterly history.
 function cpEconH() {
   const H = (G.n.hist || []).slice(-12); if (H.length < 2) return "";
-  const T = [["Real growth", 2, 1, "A quarter earlier"], ["Inflation", 3, 0, ""], ["Unemployment", 4, -1, ""], ["Federal policy rate", 5, 0, ""]];
-  const tiles = T.map(([l, i, good]) => {
+  if (ECI < 0 || ECI >= ECT.length) ECI = 0;
+  const tiles = ECT.map(([l, i, good], k) => {
     const v = H.map(r => r[i]), now = v[v.length - 1], d = now - v[v.length - 2];
     const dir = Math.abs(d) < 0.05 ? "flat" : d > 0 ? "up" : "down", tone = !good || dir == "flat" ? "n" : (d * good > 0 ? "g" : "b");
-    return `<div class="cp-tile cp-t-${tone}" role="listitem"><span class="cp-tl-l">${l}</span><b>${f1(now)}%</b><span class="cp-tl-d">${dir == "flat" ? "Unchanged" : (dir == "up" ? "Up " : "Down ") + f1(Math.abs(d)) + " points"} since last quarter</span>${cpSpark(v, 150, 36)}</div>`;
+    return `<button type="button" class="cp-tile cp-t-${tone}${k == ECI ? " on" : ""}" aria-pressed="${k == ECI}" onclick="cpEconSet(${k})"><span class="cp-tl-l">${l}</span><b>${f1(now)}%</b><span class="cp-tl-d">${dir == "flat" ? "Unchanged" : (dir == "up" ? "Up " : "Down ") + f1(Math.abs(d)) + " points"} since last quarter</span></button>`;
   }).join("");
-  return `<section class="cp cp-econ" aria-labelledby="cp-econ-t"><header><span class="cp-kick">Vital signs</span><h2 id="cp-econ-t">Where the economy stands</h2></header><div class="cp-tiles" role="list">${tiles}</div>${cpValMapH(k => G.S[k].u, v => f1(v) + "%", "Unemployment by state", "Unemployment rate by state.")}<small class="cp-foot">Latest ${H.length} quarters. Amber marks a change people would not want.</small></section>`;
+  const vd = cpEconVerdict(H);
+  return `<section class="cp cp-econ" aria-labelledby="cp-econ-t"><header><span class="cp-kick">The economy now</span><h2 id="cp-econ-t">${esc(vd[0])}</h2><p class="cp-verdict-sub">${esc(vd[1])}</p></header><div class="cp-econ-main"><div class="cp-tiles" role="group" aria-label="Choose a measure">${tiles}</div><div id="cp-econ-chart" class="cp-econ-chart">${cpEconChartH(ECI)}</div><small class="cp-foot">Latest ${H.length} quarters. Choose a measure to chart it.</small></div><div class="cp-econ-map">${cpValMapH(k => G.S[k].u, v => f1(v) + "%", "Unemployment by state", "Unemployment rate by state.")}</div></section>`;
 }
 // Executive: every department on one board: its head, and how well it is performing.
 function cpExecH() {
