@@ -5,7 +5,7 @@ function expYrs(){const me=G.me,h=me.hy,y=G.yrs||0,x=h?(h[1]||0)+(h[5]||0):(G.of
 function expLine(){const w=expYrs(),v=cl(w,0,16)*.3-4,n=Math.floor(G.yrs||0),ys=n+" year"+(n==1?"":"s"),x=Math.abs(w-(G.yrs||0))>.05?`, with years as governor or U.S. Senator counting extra (${w.toFixed(1)} in all)`:"";return v<-.05?`Experience: after ${ys} of public service${x}, voters mark you down ${Math.abs(v).toFixed(1)} points in the national race; the penalty ends at about 13 years.`:`Experience: with ${ys} of public service${x}, voters no longer mark you down${v>.05?` and it adds ${v.toFixed(1)} points`:""}.`}
 // Contest engine: every race (player or NPC) is a contest with named candidates, a primary, a general election and real campaign activity.
 // Money is only ever spent on activities (ads, field work, staff). Activities build stocks (exposure, organization, recognition, favorability) that feed the vote model.
-const ISSN={hou:"housing costs",wel:"poverty and welfare",edu:"schools",hlt:"health care",inf:"roads and infrastructure",jobs:"jobs",tax:"taxes"},ISSD={hou:.6,wel:.7,edu:.5,hlt:.6,inf:0,jobs:0,tax:-.7},BLN={u:"urban voters",s:"suburban voters",r:"rural voters"},FS={seat:1,ss:1.4,ush:2,uss:3,gov:3,pres:14},TIERS=[.6,1.6,4];
+const ISSN={hou:"housing costs",wel:"poverty and welfare",edu:"schools",hlt:"health care",inf:"roads and infrastructure",jobs:"jobs",tax:"taxes"},ISSD={hou:.6,wel:.7,edu:.5,hlt:.6,inf:0,jobs:0,tax:-.7},BLN={u:"urban voters",s:"suburban voters",r:"rural voters"},FS={seat:1,ss:1.4,ush:2,uss:3,gov:3,pres:14},TIERS=[.6,1.6,4,.04];
 const HQN={mgr:["Campaign manager","Spends your last dollars where they matter and keeps you on message; fewer gaffes.",6],pol:["Pollster","Sharper polls, and reveals what local voters actually care about.",4],fld:["Field director","Every field dollar builds a stronger ground game.",5],com:["Communications director","Ads land harder and debate prep is worth more.",5]};
 // How much of a national swing reaches each office. Federal races are nationalized; state legislative races less so
 // (docs/research/electoral-competition.md).
@@ -43,6 +43,12 @@ const MNYG={seat:37,ss:92,ush:63,uss:180/11.8,gov:193/11.8,pres:560};
 function mreal(k,st){const h=G.S[st||G.home],P=h.pop*1e6,z=SIZES[h.id]||[100,40],sq=Math.pow(h.pop/6.7,.47);
  return k=="seat"?1.7*P/z[0]/1000:k=="ss"?1.4*P/z[1]/1000:k=="ush"?2790:k=="uss"?26530*sq:k=="gov"?26800*sq:1074000}
 function mfac(k,st){const h=G.S[st||G.home],game=k=="uss"||k=="gov"?MNYG[k]*h.pop:MNYG[k];return mreal(k,st)/game}
+// The campaign account is kept in real dollars (G.cr, thousands of dollars) and G.cash is a view of it in the units of the office being run (moneyK), so a dollar stays a dollar when the office changes.
+// Old saves have only G.cash: it is converted once, keeping the dollar amount the player last saw. docs/research/campaign-money.md.
+function cashF(){try{return mfac(moneyK(),G.home)||1}catch(e){return 1}}
+function cashInit(g){g=g||G;if(!g||!g.S)return;const had=g.cr!=null&&Number.isFinite(+g.cr),cr0=had?+g.cr:(Number.isFinite(+g.cash)?+g.cash:0)*cashF();
+ Object.defineProperty(g,"cr",{value:cr0,writable:true,enumerable:true,configurable:true});
+ Object.defineProperty(g,"cash",{get(){return this.cr/cashF()},set(v){this.cr=(Number.isFinite(+v)?+v:0)*cashF()},enumerable:true,configurable:true})}
 function moneyK(){if(G.camp)return contestOffice(G.camp);return MNYG[G.run]!=null?G.run:"seat"}
 // One money format for the whole game: usdM (util.js, takes millions) when it exists; the older local spelling is only the fallback for a build without it.
 function mnyF(d){if(typeof usdM==="function"&&Math.abs(d)>=1e6)return usdM(d/1e6);const a=Math.abs(d),t=(v,n)=>String(+v.toFixed(n));return a>=1e9?"$"+t(d/1e9,2)+" billion":a>=1e6?"$"+t(d/1e6,a>=1e7?1:2)+" million":a>=1e3?"$"+Math.round(d/1e3)+"k":"$"+Math.round(d)}
@@ -109,6 +115,8 @@ function buildContest(k,yr,o={}){const me=G.me,h=h0(),C={id:G.cid=(G.cid||0)+1,k
   // An open seat draws a field: a first-time candidate is not simply handed the party's nomination because the seat is
   // vacant. One credible rival joins the player's own primary (and only that: a sitting incumbent is not given a primary
   // opponent just to make the race look busy).
+  // A Senate nomination is not handed to a first-time statewide candidate either: the party that does not hold the seat draws a credible rival in its primary, as governor races already do.
+  if(!o.npc&&k=="uss"&&p===me.p&&L.includes(me)&&L.length<2){const rv=freshFor(C.ch,C.dl,p);rv.q=.35+rnd()*.4;L.push(rv)}
   if(!o.npc&&k=="seat"&&!runs&&p===me.p&&L.includes(me)&&L.length<2){const rv=freshFor(C.ch,C.dl,p);rv.q=.35+rnd()*.4;L.push(rv)}
   L.forEach(x=>regCand(C,x))}
  if(!o.npc&&me.aff=="I"){C.ind=me;C.indN="Independent";regCand(C,me)}
@@ -288,7 +296,7 @@ function blocRes(C,r){const b=C.bl,P=["u","s","r"],d=r.V.D*100,sp={u:7,s:0,r:-8}
 // Money held back for the last week buys air time at rush rates and into crowded airwaves: the same rule applies to every candidate, so saving a war chest for a final blitz is worth less per dollar than building recognition and organization through the campaign. (CH113 paired simulations showed banking was as good as spending.)
 const RUSH=1.5;
 const rushHint=()=> "Unspent funds buy election-week ads at "+Math.round((RUSH-1)*100)+"% higher rates.";
-function blitz(C){for(const c of[C.nom.D,C.nom.R,C.ind]){if(!c)continue;const s=cs(C,c),amt=c.P?G.cash:s.cash;if(amt<=0)continue;const am=amt/RUSH;
+function blitz(C){for(const c of[C.nom.D,C.nom.R,C.ind]){if(!c)continue;const s=cs(C,c),amt=c.P?G.cash*(typeof fpShare=="function"?fpShare(C):1):s.cash;if(amt<=0)continue;const am=amt/RUSH;
   if(C.k=="pres"){const mg=c.P&&G.hq&&G.hq.mgr,near=Object.keys(G.S).map(id=>[id,Math.abs(shareOf(C,{st:id,dl:G.S[id].lean,poll:1}).sh-50)]).sort((a,b)=>a[1]-b[1]).slice(0,8).map(x=>x[0]);
    if(c.P){buyAds(C,c,am*(mg?.35:1),"nat");if(mg)near.forEach(id=>buyAds(C,c,am*.65/8,id))}else{buyAds(C,c,am*.4,"nat");near.slice(0,6).forEach(id=>buyAds(C,c,am*.6/6,id))}}
-  else buyAds(C,c,am);s.sp+=amt-am; if(c.P)G.cash=0;else s.cash=0}}
+  else buyAds(C,c,am);s.sp+=amt-am; if(c.P)G.cash-=amt;else s.cash=0}}

@@ -26,7 +26,7 @@ test("petitioning as an independent names and records the candidate who steps as
     const r = await p.evaluate(() => {
       const r0 = render; render = () => { };
       try {
-        fund(); fund(); fund(); G.cash += 150; G.cap = 9; cdAsk("ush"); cdFile("ush");
+        fund(); fund(); fund(); G.cap = 9; cdAsk("ush"); cdFile("ush"); G.cash += 150;
         const C = G.camp, me = G.me;
         const npc = Object.assign(freshFor(C.ch, 0, "R"), { p: "I", ideo: 0, amb: .5, yrs: 1, q: .3 });
         C.ind = regCand(C, npc); C.indN = "Forward Alliance"; cs(C, npc);
