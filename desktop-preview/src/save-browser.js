@@ -324,7 +324,7 @@ async function saveBrowserWrite(k,q){
   if(SB.latest[k]===request){
    let reason="Save failed. The previous committed save is preserved. Export the current career or retry.";
    if(e?.name==="SaveConflictError")reason="This slot may have changed in another tab. Your current career is still open. Export it or save to another slot before loading the newer save; retrying this slot will not overwrite it.";
-   if(e?.name==="SaveKeepError"&&e.message==="no room")reason=saveBrowserFullText().replace("before you begin.","then try again. Your current career is still open.");
+   if(e?.name==="SaveKeepError"&&e.message==="no room")reason="This career is not being autosaved. All save slots are full, so the earlier career in the autosave cannot be kept, and the game will not replace it. Export this career to a file now to be safe. Then open Save and load, delete a kept career you no longer need, come back and choose Retry autosave.";
    else if(e?.name==="SaveKeepError")reason="Your earlier career could not be kept (storage may be full), so the autosave was not replaced. Free some space or export the earlier career, then try again. Your current career is still open.";
    if(e?.name==="SaveWorkerError")reason="Save failed. Background saving is unavailable. Retry to save the current career directly in this tab.";
    SB.errors[k]=reason;

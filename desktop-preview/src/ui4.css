@@ -2890,3 +2890,8 @@ html body .shell #main-content#main-content[data-screen="Stories"] > header.scen
 html body .shell #main-content#main-content[data-screen="Stories"] > header.scene .scene-heading{display:block !important}
 html body .shell #main-content#main-content[data-screen="Energy"] .cpe-pipe li{grid-template-columns:minmax(120px,1fr) minmax(70px,.8fr) 72px minmax(180px,1.6fr)}
 }
+/* Initials on the cream Secretary cards stay light; the card's ink rule is for text on paper, not inside a face */
+html body .shell #main-content#main-content[data-screen="Office"] .office-decide .office-choice .pf-plate b{color:#f4f1ea !important}
+/* People strip: neighbouring titles keep a clear gap */
+html body .shell #main-content#main-content[data-screen="People"] > header.scene > .people-strip{gap:14px !important}
+html body .shell #main-content#main-content[data-screen="People"] > header.scene > .people-strip .ps small{width:auto !important;max-width:100% !important;overflow-wrap:normal;hyphens:auto}
