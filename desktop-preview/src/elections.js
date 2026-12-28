@@ -51,23 +51,26 @@ function elStatus(C, nx) {
   if (!inRace(C)) return { label: "Not on the November ballot", detail: C.out === "primary" ? "Lost the primary" : "Campaign closed", tone: "muted" };
   return C.ph === "prim" ? { label: "Primary campaign", detail: `Nomination · ${C.yr}`, tone: "ok" } : { label: "General election", detail: `${elDay(C.yr)}`, tone: "ok" };
 }
+// The published-poll model of the player's own primary, for any office including President; null outside a contested party primary.
+function elPrimPoll(C) {
+  const me = G.me;
+  if (C.ph !== "prim" || C.ind === me || me.aff === "I") return null;
+  try { const R = pwRace(), b = pwBallot(R, pwTrue()), you = b.field.find(c => c.you), rv = b.mainOpp, smp = pwSample(R); const k = 100 / Math.max(1, 100 - b.und); return you && rv ? { you: you.sh * k, rival: rv.sh * k, und: b.und, moe: smp.moe, n: smp.n, rv: who(rv.id) || C.hop[me.p].find(x => x !== me) || null } : null; } catch (e) { return null; }
+}
 function elPollData(C) {
   const me = G.me;
   if (!C || !elLive(C)) return null;
   try {
     if (C.k === "pres") {
       const gp = presPoll(C);
-      return { pres: true, gp, p: null, sh: gp.nat, hist: [], moe: null, opp: mainOpp(C) };
+      return { pres: true, gp, p: null, sh: gp.nat, hist: [], moe: null, opp: mainOpp(C), prim: elPrimPoll(C), genOpp: null };
     }
     const p = pollAsMe(C), pe = C.ind === me;
     const sh = C.ind ? 100 * (p.V[C.ind === me ? "I" : me.p] || 0) : cl(me.p === "D" ? p.sh : 100 - p.sh, 0, 100);
     const hist = !C.ind ? (C.hist || []).map(x => [x[0], me.p === "D" ? x[1] : 100 - x[1]]) : [];
     // In a primary the race being polled is the primary. The same published-poll model the Press tab uses (pwBallot) gives the player and the strongest
     // rival of their own party; the November matchup above is a separate, clearly labelled what-if with the player as nominee.
-    let prim = null;
-    if (C.ph === "prim" && !pe && me.aff !== "I") {
-      try { const R = pwRace(), b = pwBallot(R, pwTrue()), you = b.field.find(c => c.you), rv = b.mainOpp, smp = pwSample(R); const k = 100 / Math.max(1, 100 - b.und); if (you && rv) prim = { you: you.sh * k, rival: rv.sh * k, und: b.und, moe: smp.moe, n: smp.n, rv: who(rv.id) || C.hop[me.p].find(x => x !== me) || null }; } catch (e) { prim = null; }
-    }
+    const prim = elPrimPoll(C);
     const pub = C.ph === "prim" || pe ? null : pwPub(C);
     if (pub && pub.rows.length > 1) hist.splice(0, hist.length, ...pub.rows.map(x => [x.q, x.two]));
     return { pres: false, gp: null, p, sh, hist, moe: p.moe, pub, opp: mainOpp(C), genOpp: cand(C, me.p === "D" ? "R" : "D"), pe, prim };
@@ -246,7 +249,7 @@ function elActionBlocks(C) {
     { id: "fund", group: "Money", title: "Fundraise", copy: "Calls and dinners · 1 slot. "+rushHint()+(typeof fundViab=="function"&&fundViab(contestOffice(C))<.6?` Donors give to names they know (${Math.round(pwNid())}% know you): appearances and town halls raise recognition, and the yield follows.`:""), buttons: `<button type="button" onclick="fund()"${locks.slot}>Raise money</button>`, meta: "1 slot" },
     { id: "rec", group: "Persuasion", title: "Record ads", copy: "Builds favorability; half fades each quarter. Each button shows the expected gain in points, now → on election day.", buttons: adTiers(C).map(t => campaignAdButton(C, "rec", t, opp)).join(""), meta: "Fades each quarter" },
     { id: "att", group: "Persuasion", title: "Contrast ads", copy: `Hits ${oppName}’s weak point; backfires if none.`, buttons: adTiers(C).map(t => campaignAdButton(C, "att", t, opp)).join(""), meta: "Target the opponent" },
-    { id: "field", group: "Field", title: "Field organization", copy: "Immediate ground points; 35% fades each quarter, so late money counts most.", buttons: adTiers(C).map(t => fieldOfferButton(C,s,t)).join(""), meta: `${f1(s.gnd)} / 100 ground` },
+    { id: "field", group: "Field", title: "Field organization", copy: fieldNote(C), buttons: adTiers(C).map(t => fieldOfferButton(C,s,t)).join(""), meta: `${f1(s.gnd)} / 100 ground` },
     { id: "grass", group: "Field", title: "No-money moves", copy: "For a campaign with little money. Volunteers build ground organization; local press builds recognition. One slot each, once a quarter.", buttons: `<button type="button" class="s" onclick="volunteerDrive()"${locks.slot}>Volunteer weekend · +${f1(driveGain())} organization</button><button type="button" class="s" onclick="localPress()"${locks.slot}>Local press · +${f1(pressGain(s).dn)} recognition</button>`, meta: "1 slot each" },
     { id: "appear", group: "Schedule", title: "Appearances", copy: "A day on trail (1 slot); coverage shown.", buttons: ["u", "s", "r"].map(b => `<button type="button" class="s" onclick="appear('${b}')"${locks.slot}>${b === "u" ? "City" : b === "s" ? "Suburbs" : "Rural"} <span class="el-cov">${Math.round(s.pr[b] * 100)}%</span></button>`).join(""), meta: "Current coverage" },
     { id: "halls", group: "Schedule", title: "Town halls", copy: "1 slot: standing and concerns.", buttons: `<button type="button" class="s" onclick="outreach()"${locks.slot}>Hold town halls</button>`, meta: "Direct voter contact" },

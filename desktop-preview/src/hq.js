@@ -35,7 +35,7 @@ function campaignBriefH(C,pwhy,gp){
   :"No buy within your reach would move the vote by "+end+". Spend your time on voters, endorsements and debate preparation.";
  if(C.k==="pres"&&!primary&&G.cash>0)fix+=" Money you keep buys ads in the last week at 50% higher rates"+(HQ().mgr?".":", spread across the whole country.");
  if(G.cap>0&&(!best||G.cash<best.cost+hqPayroll(C)))add("Raise campaign funds","Reserve enough money for field work and staff payroll.","fund()");
- if(best?.kind==="field")add("Strengthen field organization",`${mny(best.cost)} of paid organizers: ${sg(best.now)}${of(best)} now, ${sg(best.fin)} by ${end}; 35% fades each quarter.`,"fieldBuy("+best.t+")");
+ if(best?.kind==="field")add("Strengthen field organization",`${mny(best.cost)} of paid organizers: ${sg(best.now)}${of(best)} now, ${sg(best.fin)} by ${end}. ${fieldNote(C)}`,"fieldBuy("+best.t+")");
  if(primary&&gap?.k==="end")add("Pursue endorsements","Open campaign activities to ask available political and community backers.","jumpCamp()");
  if(best?.kind==="ad")add("Buy record advertising",`${mny(best.cost)}${best.st?" in "+sn(best.st):""}: ${sg(best.now)}${of(best)} now, ${sg(best.fin)} by ${end}; half fades each quarter.`,"adBuy('rec',"+best.t+(best.st?",'"+best.st+"'":"")+")");
  if(!C.debated&&q<=b+2&&q>=b&&s.prep<2)add("Prepare for the debate","Each preparation session costs one schedule slot.","prepDebate()",G.cap<1);
@@ -80,7 +80,7 @@ function vE(){const C=G.camp,me=G.me,nx=NEXTY(),o=runOpts(nx),ap=(G.apH||[]).sli
  <div class="k"><b>Fundraise</b><small class="m" style="display:block">A slot of calls and dinners. ${rushHint()}</small><button onclick="fund()"${locks.slot}>Raise money</button></div>
  <div class="k"><b>Record ads</b><small class="m" style="display:block">Build favorability on your record. Half of the exposure fades each quarter. Buttons show points gained now → on election day.</small>${[0,1,2].map(t=>campaignAdButton(C,"rec",t,opp)).join(" ")}</div>
  <div class="k"><b>Contrast ads</b><small class="m" style="display:block">Hit ${opp?esc(opp.nm.split(" ")[1]||opp.nm):"your opponent"}’s weak point; backfires if there is none.</small>${[0,1,2].map(t=>campaignAdButton(C,"att",t,opp)).join(" ")}</div>
- <div class="k"><b>Field organization</b><small class="m" style="display:block">Immediate ground points; 35% fades each quarter, so late money counts most.</small>${[0,1,2].map(t=>fieldOfferButton(C,s,t)).join(" ")}</div>
+ <div class="k"><b>Field organization</b><small class="m" style="display:block">${fieldNote(C)}</small>${[0,1,2].map(t=>fieldOfferButton(C,s,t)).join(" ")}</div>
  <div class="k"><b>Appearances</b><small class="m" style="display:block">A day on the trail (1 slot).</small>${["u","s","r"].map(b=>`<button class="s" onclick="appear('${b}')"${locks.slot}>${b=="u"?"City":b=="s"?"Suburbs":"Rural"} <span class="trail-coverage">${Math.round(s.pr[b]*100)}%</span></button>`).join(" ")}</div>
  <div class="k"><b>Town halls</b><small class="m" style="display:block">${esc(outreachDesc(C))}</small><button class="s" onclick="outreach()"${locks.slot}>Hold town halls</button></div>
  <div class="k"><b>Debate preparation</b><small class="m" style="display:block">${s.prep}/2 sessions (1 slot each). Sessions held before a contested primary count there too.</small><button class="s" onclick="prepDebate()"${locks.debate}>Prepare</button></div></div>
@@ -213,6 +213,7 @@ calendar=function(){const e=[],q=G.n.q;
   const ny=enterYr("seat")||ey+2;
   e.push([(ny-2027)*4+3,ny===ey?`General election, November ${ey}`:`Next election you can enter: State legislative seat, November ${ny}`,"elect"])}
  else e.push([(ey-2027)*4+3,`General election, November ${ey}`,"elect"]);
+ {const C=G.camp;if(C&&inRace(C)&&C.ph==="prim"&&C.k==="pres"&&C.ind!==G.me)e.push([(C.yr-2027)*4+priQc(C),"Your party’s presidential primaries","prim"])}
  for(const s of G.snap)if(!s.done)e.push([s.q+6,`Voters judge your ${s.t}`,"review"]);
  return e.sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>({q:x[0],t:x[1],k:x[2],lab:x[0]<=q?"this quarter":qlab(x[0])}))};
 
