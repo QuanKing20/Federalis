@@ -107,7 +107,7 @@ const CXL={
  "run/file:yes":(s,it)=>`Get in while you still can. Your name goes on the ${it.yr} ballot when filing closes.`,
  "run/file:no":(s,it)=>`Stay off the ${it.yr} ballot. ${cxlNext()}`,
  "run/file:~":(s,it)=>G.run=="seat"&&G.camp&&!G.camp.dead?`you stay in the race, but without enough signatures your name is not on the ${it.yr} ballot. ${cxlNext()}`:`you are not on the ${it.yr} ballot. ${cxlNext()}`,
- "ask/hello:no":"Put it off. You do not learn what they want, and they may not ask again.","bye/visit:none":"Give them the last word. Nothing between you is settled.",
+ "ask/hello:no":"Put it off. You do not learn what they want, and they may not ask again.","bye/oldkept:ok":"Say thank you. Their vote is already promised.","bye/visit:none":"Give them the last word. Nothing between you is settled.",
  "camp/season:later":"Let the campaign wait. You can open it at any time under Elections.","camp/behind:later":"Leave the campaign as it is. You can change it at any time under Elections.","camp/eg:no":"Stay free of their agenda, and go without their help.",
  "exec/cab:auto":"Fill the posts today with the names most likely to be confirmed. You do not choose who they are.","exec/disp:comp":"Carry out the order. Your agencies follow it for as long as it stands.",
  "gra/0:inc":"Get a letter from their office to the county. They may say it is not their matter.","gra/0:ign":"Let others speak up. Without more support the cause may lose.",

@@ -4,7 +4,7 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const { runtime, ROOT } = require("./lib/desktop-runtime.js"), FLAGS = require("../tools/casting/flags.js");
 const SAY = `(()=>{const out=[];for(const ch of ["SH","USH"])for(const p of ["D","R"]){const L=members(ch).filter(m=>!m.P&&m.p===p),mean=POL.map((_,a)=>L.reduce((s,m)=>s+posOf(m)[a],0)/L.length);
  for(const m of L)for(let a=0;a<POLN;a++){const own=posOf(m)[a];if(Math.abs(own)<.8)continue;const T=chType(m);if(T!=="loyalist"&&T!=="homebody")continue;
-  out.push({ch,p,T,area:POL[a][0],own,mean:mean[a],party:stLab(a,mean[a]).toLowerCase(),mine:stLab(a,own).toLowerCase(),dl:m.dl||0,yes:chStand(m,POL[a][1].toLowerCase(),stLab(a,own).toLowerCase(),true,a),no:chStand(m,POL[a][1].toLowerCase(),stLab(a,own).toLowerCase(),false,a)})}}return out})()`;
+  out.push({ch,p,T,area:POL[a][0],own,mean:mean[a],party:stSay(a,mean[a]),mine:stSay(a,own),dl:m.dl||0,yes:chStand(m,stArea(a),stSay(a,own),true,a),no:chStand(m,stArea(a),stSay(a,own),false,a)})}}return out})()`;
 for (const [st, sd] of [["TX", 3], ["OH", 5]]) test(`${st}: a loyalist quotes the party's real line, in both parties and on every subject`, () => {
   const run = runtime(ROOT, FLAGS); run(`render=()=>{};startFresh();newGame({st:"${st}",pt:"D",sd:${sd},nm:"Dana Whitfield",start:"office",age:40,se:"safe"})`);
   const all = JSON.parse(run(`JSON.stringify(${SAY})`)), L = all.filter(x => x.T === "loyalist"), off = L.filter(x => Math.round(x.mean) * x.own <= 0);
@@ -14,7 +14,7 @@ for (const [st, sd] of [["TX", 3], ["OH", 5]]) test(`${st}: a loyalist quotes th
   for (const x of L.filter(x => !off.includes(x))) assert.ok(/This fits\.$/.test(x.yes) && /This doesn’t fit\.$/.test(x.no));
   // folks at home: only what a district that leans that way would expect
   const H = all.filter(x => x.T === "homebody"), against = H.filter(x => x.own * x.dl > 0 && Math.abs(x.dl) >= 10); assert.ok(H.length > against.length && against.length > 0);
-  for (const x of H) assert.equal(/folks at home expect/.test(x.yes), !against.includes(x), x.yes);
+  for (const x of H) assert.equal(/folks at home think/.test(x.yes), !against.includes(x), x.yes);
 });
 test("the words change nothing about the vote", () => {
   const run = runtime(ROOT, FLAGS); run(`render=()=>{};startFresh();newGame({st:"TX",pt:"D",sd:3,nm:"Dana Whitfield",start:"office",age:40,se:"safe"})`);

@@ -63,8 +63,8 @@ test("a debt you owe is passed on to a colleague who stays, or refused at a pric
 test("a favor they owe you is spent on two introductions; without one it is a single word with a friend", () => {
   for (const fav of [1, 0]) {
     const r = J(game(), `(()=>{const m=P[3];bond(m);${fav ? `mkDeal({k:"favor",by:"them",mid:m.id,t:"return the favor for x"});` : ""}leave(m);gbTick();const it=visit(m),F=gbOf(m.id).f.map(who),r0=F.map(relPeek),k0=F.map(chKnown);inboxAct(it.id,"vouch");
-      return{up:F.map((x,i)=>relPeek(x)>r0[i]),known:F.map((x,i)=>!k0[i]&&chKnown(x)),deal:G.dl.map(d=>d.st),mem:F[0].mem.slice(-1)[0].t,nm:m.nm,p:F.every(x=>x.p===m.p&&members(CH).includes(x))}})()`);
-    assert.deepEqual(r.up, [true, !!fav]); assert.deepEqual(r.known, [true, !!fav]); assert.deepEqual(r.deal, fav ? ["kept"] : []); assert.equal(r.mem, `${r.nm} vouched for you on their last day`); assert.equal(r.p, true);
+      return{up:F.map((x,i)=>relPeek(x)>r0[i]),known:F.map((x,i)=>!k0[i]&&chKnown(x)),deal:G.dl.map(d=>d.st),mem:F[0].mem.slice(-1)[0].t,nm:m.nm,his:isF(m)?"her":"his",p:F.every(x=>x.p===m.p&&members(CH).includes(x))}})()`);
+    assert.deepEqual(r.up, [true, !!fav]); assert.deepEqual(r.known, [true, !!fav]); assert.deepEqual(r.deal, fav ? ["kept"] : []); assert.equal(r.mem, `${r.nm} vouched for you on ${r.his} last day`); assert.equal(r.p, true);
   }
 });
 test("a promise to finish their work is kept by a law of yours on it, broken when three years pass, and they write either way", () => {

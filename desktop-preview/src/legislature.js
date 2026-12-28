@@ -212,7 +212,7 @@ const LGX = (() => {
     const face = portrait(hasId ? m : { ...m, id: String(m.nm || "Member").length * 7 + 3 }, 96);
     const nm = self ? `<b>You</b>` : hasId ? `<button type="button" class="lgx-link" onclick="openPro(${m.id})">${E(m.nm)}</button>` : `<b>${E(m.nm)}</b>`;
     const fac = m.fac != null && typeof FNAME === "function" ? FNAME(m.fac) : "";
-    return `<div class="lgx-leader"><span class="lgx-leader-face">${face}</span><span class="lgx-leader-t"><small>${E(title)}</small>${nm}<em>${m.p ? E(m.p) : ""}${fac ? " · " + E(fac) : ""}</em></span></div>`;
+    return `<div class="lgx-leader"><span class="lgx-leader-face">${face}</span><span class="lgx-leader-t"><small>${E(title)}</small>${nm}<em>${m.p ? E(m.p) : ""}${fac ? " · " + E(fac) : ""}</em>${hasId && !self ? lvCardH(m, { want: 0 }) : ""}</span></div>`;
   }
   function leadershipPanel(st) {
     const exec = fed(st.ch) ? G.prs : G.gov;

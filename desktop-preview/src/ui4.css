@@ -828,6 +828,9 @@ html .shell .view[data-screen="Economy"] .economic-breakdown>span:has(.hb){flex:
 /* Election night: the desk card sits centred over a dimmed chamber instead of hanging from the top edge. */
 body .night{display:grid;place-items:center;align-content:center;background:linear-gradient(180deg,#05080ce6,#05080cf2),radial-gradient(ellipse at 50% 35%,#1c3144 0%,#070c12 80%);background:radial-gradient(ellipse at 50% 38%,#0b1119b0 0%,#05080cf5 85%),url(../assets/scenes/legislative-chamber.webp) center/cover no-repeat,#05080c}
 body .night>.nbox{margin:auto;max-height:calc(100vh - 40px);box-shadow:0 24px 80px #000c,0 0 0 1px #b89a6655}
+/* the page scrolls, not the panel: with a height limit the results ran out below its border in windows shorter than about 900 px */
+html body .night.nv-a{align-content:safe center}
+html body .night.nv-a>.nbox{max-height:none}
 body .night.nv-a,body .night.nv-b{align-items:center}
 body .night.nv-a,body .night.nv-b{background:radial-gradient(ellipse at 50% 42%,#0b111980 0%,#05080cf0 85%),url(../assets/scenes/legislative-chamber.webp) center/cover no-repeat,#05080c!important}
 .gv-card .viz-chart,html body .shell .view .gv-card .viz-chart{background:transparent!important;border:0!important;padding:0!important;margin:0!important}
@@ -3496,4 +3499,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content :is(.office-choice,.chx,.it,.dk-read) .pf-plate.pf-plate b:is(b){color:#f4f1ea!important}
 /* sheets side by side start on one line and are only as tall as their own bill */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content :is(.xg-sheets,.lgx-sheets){align-items:start!important}html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content :is(.xg-sheets,.lgx-sheets) :is(.sgn,li){align-self:start!important;height:auto!important;margin-top:0!important;margin-bottom:0!important}
+/* Election night: the frame grows with the result inside it, and the page scrolls; it used to stop short in a low window */
+html body .night.nv-a .nva-desk.nva-desk{height:auto!important;max-height:none!important;flex:0 0 auto!important;margin-block:auto!important}
+html body .night.nv-a.nv-a{align-items:safe center!important;align-content:safe center!important}
 .mp .pd-nb{white-space:nowrap}
