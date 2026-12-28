@@ -1,48 +1,47 @@
 {
-  "before": {
-    "total": 907,
-    "blocker": 0,
-    "high": 431,
-    "medium": 132,
-    "low": 344,
-    "realHigh": 52,
-    "realMedium": 42,
-    "contrastText": 54,
-    "stateIndistinct": 10,
-    "stateColourOnly": 25
-  },
+  "beforeBase": "8710a12c (merged locally as b0456a5e); recovery stylesheet/link and cabinet-head pin removed",
   "after": {
-    "total": 717,
+    "total": 684,
     "blocker": 0,
-    "high": 376,
+    "high": 375,
     "medium": 105,
-    "low": 236,
+    "low": 204,
     "realHigh": 0,
     "realMedium": 15,
     "contrastText": 0,
     "stateIndistinct": 0,
     "stateColourOnly": 25
   },
+  "before": {
+    "total": 858,
+    "blocker": 0,
+    "high": 427,
+    "medium": 125,
+    "low": 306,
+    "realHigh": 51,
+    "realMedium": 35,
+    "contrastText": 53,
+    "stateIndistinct": 10,
+    "stateColourOnly": 25
+  },
   "beforeChecks": {
     "target.small": 19,
-    "clip.text": 484,
-    "contrast.comfort": 270,
-    "contrast.text": 54,
+    "clip.text": 474,
+    "contrast.comfort": 233,
+    "contrast.text": 53,
     "heading.duplicate": 9,
     "state.colour-only": 25,
     "section.empty": 7,
     "occlusion.hit-test": 28,
-    "clip.truncated": 1,
     "state.indistinct": 10
   },
   "afterChecks": {
-    "contrast.comfort": 161,
-    "clip.text": 466,
-    "state.colour-only": 25,
-    "heading.duplicate": 9,
-    "occlusion.hit-test": 28,
-    "section.empty": 7,
     "target.small": 20,
-    "clip.truncated": 1
+    "clip.text": 465,
+    "contrast.comfort": 130,
+    "heading.duplicate": 9,
+    "state.colour-only": 25,
+    "section.empty": 7,
+    "occlusion.hit-test": 28
   }
 }

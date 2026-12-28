@@ -1,7 +1,7 @@
 {
  "launcher": {
   "files": 2099,
-  "hash": "1e5c17d0a2565932129b0c72a9af4dfa819f3af1bddb78afb3a05a87b151dbf1"
+  "hash": "f2f872bed6a7e5298e1ffe966bdef2d691ffd35338c63c3b868bd03c75258ea6"
  },
  "node": "v26.14.0",
  "browser": "159.0.8154.113",
@@ -9,260 +9,260 @@
   "1366x768": {
    "on": {
     "Office": {
-     "syncMedian": 24,
-     "syncMax": 28.4,
-     "frameMedian": 24.6,
-     "frameP90": 29.1,
-     "frameMax": 29.1
+     "syncMedian": 26.1,
+     "syncMax": 26.7,
+     "frameMedian": 26.9,
+     "frameP90": 27.3,
+     "frameMax": 27.3
     },
     "Stories": {
-     "syncMedian": 32.1,
-     "syncMax": 45.8,
-     "frameMedian": 75.1,
-     "frameP90": 81.1,
-     "frameMax": 81.1
+     "syncMedian": 22.6,
+     "syncMax": 23.1,
+     "frameMedian": 61.8,
+     "frameP90": 62.2,
+     "frameMax": 62.2
     },
     "People": {
-     "syncMedian": 24.1,
-     "syncMax": 28.9,
-     "frameMedian": 32.2,
-     "frameP90": 32.8,
-     "frameMax": 32.8
+     "syncMedian": 17.5,
+     "syncMax": 18.2,
+     "frameMedian": 20.4,
+     "frameP90": 21.5,
+     "frameMax": 21.5
     },
     "Elections": {
-     "syncMedian": 62.9,
-     "syncMax": 71.8,
-     "frameMedian": 74,
-     "frameP90": 82.9,
-     "frameMax": 82.9
+     "syncMedian": 49.2,
+     "syncMax": 51.2,
+     "frameMedian": 51,
+     "frameP90": 57.5,
+     "frameMax": 57.5
     },
     "Legislature": {
-     "syncMedian": 25.6,
-     "syncMax": 26.9,
-     "frameMedian": 29.5,
-     "frameP90": 31,
-     "frameMax": 31
+     "syncMedian": 16.4,
+     "syncMax": 16.5,
+     "frameMedian": 19.7,
+     "frameP90": 20,
+     "frameMax": 20
     },
     "Draft": {
-     "syncMedian": 16.9,
-     "syncMax": 17.6,
-     "frameMedian": 20.1,
-     "frameP90": 23.1,
-     "frameMax": 23.1
+     "syncMedian": 13.2,
+     "syncMax": 13.6,
+     "frameMedian": 16.2,
+     "frameP90": 16.4,
+     "frameMax": 16.4
     },
     "Laws": {
-     "syncMedian": 28.8,
-     "syncMax": 44.1,
-     "frameMedian": 36.2,
-     "frameP90": 53.7,
-     "frameMax": 53.7
+     "syncMedian": 25.6,
+     "syncMax": 25.6,
+     "frameMedian": 31,
+     "frameP90": 31.3,
+     "frameMax": 31.3
     },
     "Executive": {
-     "syncMedian": 28.3,
-     "syncMax": 36.3,
-     "frameMedian": 29.4,
-     "frameP90": 37.6,
-     "frameMax": 37.6
+     "syncMedian": 20.8,
+     "syncMax": 29.7,
+     "frameMedian": 27.5,
+     "frameP90": 34.6,
+     "frameMax": 34.6
     },
     "Courts": {
-     "syncMedian": 33.6,
-     "syncMax": 41.4,
-     "frameMedian": 35.1,
-     "frameP90": 42.4,
-     "frameMax": 42.4
+     "syncMedian": 31.4,
+     "syncMax": 34,
+     "frameMedian": 37.4,
+     "frameP90": 40.5,
+     "frameMax": 40.5
     },
     "Justice": {
-     "syncMedian": 32.9,
-     "syncMax": 35.5,
-     "frameMedian": 33.5,
-     "frameP90": 36.4,
-     "frameMax": 36.4
+     "syncMedian": 25.5,
+     "syncMax": 34.9,
+     "frameMedian": 30.4,
+     "frameP90": 40,
+     "frameMax": 40
     },
     "State": {
-     "syncMedian": 39.1,
-     "syncMax": 44.5,
-     "frameMedian": 44.7,
-     "frameP90": 52.8,
-     "frameMax": 52.8
+     "syncMedian": 28.5,
+     "syncMax": 43.2,
+     "frameMedian": 33.4,
+     "frameP90": 47.9,
+     "frameMax": 47.9
     },
     "Economy": {
-     "syncMedian": 28.4,
-     "syncMax": 32.5,
-     "frameMedian": 29.1,
-     "frameP90": 33.7,
-     "frameMax": 33.7
+     "syncMedian": 22,
+     "syncMax": 30.9,
+     "frameMedian": 28,
+     "frameP90": 35.6,
+     "frameMax": 35.6
     },
     "Energy": {
-     "syncMedian": 43.4,
-     "syncMax": 50.5,
-     "frameMedian": 45.2,
-     "frameP90": 52.5,
-     "frameMax": 52.5
+     "syncMedian": 40.3,
+     "syncMax": 41.3,
+     "frameMedian": 51,
+     "frameP90": 53.4,
+     "frameMax": 53.4
     },
     "News": {
-     "syncMedian": 24,
-     "syncMax": 26.4,
-     "frameMedian": 32.6,
-     "frameP90": 34.1,
-     "frameMax": 34.1
+     "syncMedian": 20.1,
+     "syncMax": 20.8,
+     "frameMedian": 26.6,
+     "frameP90": 27,
+     "frameMax": 27
     },
     "History": {
-     "syncMedian": 19.8,
-     "syncMax": 27.1,
-     "frameMedian": 20.2,
-     "frameP90": 28,
-     "frameMax": 28
+     "syncMedian": 16.9,
+     "syncMax": 19.1,
+     "frameMedian": 22.3,
+     "frameP90": 24.2,
+     "frameMax": 24.2
     },
     "render": {
-     "Office": 13.5,
-     "Stories": 16.1,
-     "People": 12.9,
-     "Elections": 31.1,
-     "Legislature": 18.9,
-     "Draft": 9.6,
-     "Laws": 18,
-     "Executive": 12.8,
-     "Courts": 11.2,
-     "Justice": 15.3,
-     "State": 15.9,
-     "Economy": 16.9,
-     "Energy": 20.9,
-     "News": 13.6,
-     "History": 11.2
+     "Office": 12.9,
+     "Stories": 11,
+     "People": 9.1,
+     "Elections": 27.8,
+     "Legislature": 11.5,
+     "Draft": 7.2,
+     "Laws": 12.8,
+     "Executive": 12.4,
+     "Courts": 11.6,
+     "Justice": 14.7,
+     "State": 13.6,
+     "Economy": 12.7,
+     "Energy": 19.3,
+     "News": 11.4,
+     "History": 10.5
     },
     "memory": {
-     "usedJSHeapMB": 61.6,
-     "totalJSHeapMB": 82.8,
+     "usedJSHeapMB": 38.2,
+     "totalJSHeapMB": 98.6,
      "domNodes": 799,
      "styleSheets": 77
     }
    },
    "off": {
     "Office": {
-     "syncMedian": 20.4,
-     "syncMax": 25,
-     "frameMedian": 21.1,
-     "frameP90": 25.6,
-     "frameMax": 25.6
-    },
-    "Stories": {
-     "syncMedian": 24.4,
-     "syncMax": 30.5,
-     "frameMedian": 61.6,
-     "frameP90": 67.3,
-     "frameMax": 67.3
-    },
-    "People": {
-     "syncMedian": 18.1,
-     "syncMax": 19.3,
-     "frameMedian": 22.1,
-     "frameP90": 23.4,
-     "frameMax": 23.4
-    },
-    "Elections": {
-     "syncMedian": 52.1,
-     "syncMax": 56.7,
-     "frameMedian": 58.1,
-     "frameP90": 58.1,
-     "frameMax": 58.1
-    },
-    "Legislature": {
-     "syncMedian": 19,
-     "syncMax": 21.3,
-     "frameMedian": 21.3,
-     "frameP90": 24.1,
-     "frameMax": 24.1
-    },
-    "Draft": {
-     "syncMedian": 13.9,
-     "syncMax": 17.8,
-     "frameMedian": 17.2,
-     "frameP90": 20.7,
-     "frameMax": 20.7
-    },
-    "Laws": {
-     "syncMedian": 25.7,
-     "syncMax": 33.4,
-     "frameMedian": 31.7,
-     "frameP90": 41,
-     "frameMax": 41
-    },
-    "Executive": {
-     "syncMedian": 22.7,
+     "syncMedian": 22.6,
      "syncMax": 24.1,
-     "frameMedian": 24,
+     "frameMedian": 23.6,
      "frameP90": 24.8,
      "frameMax": 24.8
     },
+    "Stories": {
+     "syncMedian": 17.3,
+     "syncMax": 21.2,
+     "frameMedian": 47.7,
+     "frameP90": 55.2,
+     "frameMax": 55.2
+    },
+    "People": {
+     "syncMedian": 17.7,
+     "syncMax": 18.5,
+     "frameMedian": 20.2,
+     "frameP90": 20.3,
+     "frameMax": 20.3
+    },
+    "Elections": {
+     "syncMedian": 45.7,
+     "syncMax": 46.9,
+     "frameMedian": 49.2,
+     "frameP90": 52.3,
+     "frameMax": 52.3
+    },
+    "Legislature": {
+     "syncMedian": 17.2,
+     "syncMax": 18.6,
+     "frameMedian": 20.8,
+     "frameP90": 20.9,
+     "frameMax": 20.9
+    },
+    "Draft": {
+     "syncMedian": 13.6,
+     "syncMax": 14.1,
+     "frameMedian": 18.2,
+     "frameP90": 18.2,
+     "frameMax": 18.2
+    },
+    "Laws": {
+     "syncMedian": 22.6,
+     "syncMax": 23.6,
+     "frameMedian": 28.6,
+     "frameP90": 28.6,
+     "frameMax": 28.6
+    },
+    "Executive": {
+     "syncMedian": 21,
+     "syncMax": 21.2,
+     "frameMedian": 27,
+     "frameP90": 27,
+     "frameMax": 27
+    },
     "Courts": {
-     "syncMedian": 24.2,
-     "syncMax": 25.3,
-     "frameMedian": 25.8,
-     "frameP90": 26,
-     "frameMax": 26
+     "syncMedian": 29.1,
+     "syncMax": 40.5,
+     "frameMedian": 36.3,
+     "frameP90": 46.3,
+     "frameMax": 46.3
     },
     "Justice": {
-     "syncMedian": 28.2,
-     "syncMax": 38.2,
-     "frameMedian": 28.7,
-     "frameP90": 38.9,
-     "frameMax": 38.9
+     "syncMedian": 26.9,
+     "syncMax": 30,
+     "frameMedian": 31.6,
+     "frameP90": 34.5,
+     "frameMax": 34.5
     },
     "State": {
-     "syncMedian": 30.4,
-     "syncMax": 30.5,
-     "frameMedian": 35.1,
-     "frameP90": 35.4,
-     "frameMax": 35.4
+     "syncMedian": 28.6,
+     "syncMax": 34.4,
+     "frameMedian": 33.1,
+     "frameP90": 39.1,
+     "frameMax": 39.1
     },
     "Economy": {
-     "syncMedian": 20.7,
-     "syncMax": 20.9,
-     "frameMedian": 21.3,
-     "frameP90": 21.4,
-     "frameMax": 21.4
+     "syncMedian": 29.4,
+     "syncMax": 31.5,
+     "frameMedian": 34.4,
+     "frameP90": 36.1,
+     "frameMax": 36.1
     },
     "Energy": {
-     "syncMedian": 40.5,
-     "syncMax": 64.3,
-     "frameMedian": 41.7,
-     "frameP90": 65.8,
-     "frameMax": 65.8
+     "syncMedian": 36.5,
+     "syncMax": 41.8,
+     "frameMedian": 46.3,
+     "frameP90": 51.9,
+     "frameMax": 51.9
     },
     "News": {
-     "syncMedian": 20.7,
-     "syncMax": 23.8,
-     "frameMedian": 27.3,
-     "frameP90": 30.5,
-     "frameMax": 30.5
+     "syncMedian": 19.1,
+     "syncMax": 20.6,
+     "frameMedian": 25.1,
+     "frameP90": 26.8,
+     "frameMax": 26.8
     },
     "History": {
-     "syncMedian": 20.8,
-     "syncMax": 22.2,
-     "frameMedian": 21.4,
-     "frameP90": 22.7,
-     "frameMax": 22.7
+     "syncMedian": 16.4,
+     "syncMax": 17.2,
+     "frameMedian": 20.7,
+     "frameP90": 22.4,
+     "frameMax": 22.4
     },
     "render": {
-     "Office": 11.4,
-     "Stories": 10.7,
-     "People": 9,
-     "Elections": 30.3,
-     "Legislature": 14,
-     "Draft": 8.2,
-     "Laws": 13.1,
-     "Executive": 13.2,
-     "Courts": 15.1,
-     "Justice": 15.3,
-     "State": 14.8,
-     "Economy": 13,
-     "Energy": 21.2,
-     "News": 11.7,
-     "History": 10.7
+     "Office": 11.6,
+     "Stories": 10.3,
+     "People": 8.2,
+     "Elections": 26.4,
+     "Legislature": 11.3,
+     "Draft": 7,
+     "Laws": 12,
+     "Executive": 11.4,
+     "Courts": 11.2,
+     "Justice": 13.6,
+     "State": 12.3,
+     "Economy": 12.6,
+     "Energy": 18.3,
+     "News": 11.3,
+     "History": 12.4
     },
     "memory": {
-     "usedJSHeapMB": 39.6,
-     "totalJSHeapMB": 101.1,
+     "usedJSHeapMB": 61.2,
+     "totalJSHeapMB": 93.6,
      "domNodes": 799,
      "styleSheets": 76
     }
@@ -271,260 +271,260 @@
   "1440x900": {
    "on": {
     "Office": {
-     "syncMedian": 23.7,
-     "syncMax": 27.8,
-     "frameMedian": 24.2,
-     "frameP90": 28.5,
-     "frameMax": 28.5
+     "syncMedian": 23.8,
+     "syncMax": 25.9,
+     "frameMedian": 24.4,
+     "frameP90": 26.6,
+     "frameMax": 26.6
     },
     "Stories": {
-     "syncMedian": 22.5,
-     "syncMax": 22.9,
-     "frameMedian": 58.5,
-     "frameP90": 62.2,
-     "frameMax": 62.2
+     "syncMedian": 18.3,
+     "syncMax": 31.9,
+     "frameMedian": 52.6,
+     "frameP90": 66.6,
+     "frameMax": 66.6
     },
     "People": {
      "syncMedian": 16.8,
-     "syncMax": 17.7,
-     "frameMedian": 20.1,
-     "frameP90": 20.1,
-     "frameMax": 20.1
+     "syncMax": 18.7,
+     "frameMedian": 19.5,
+     "frameP90": 21,
+     "frameMax": 21
     },
     "Elections": {
-     "syncMedian": 47.9,
-     "syncMax": 51,
-     "frameMedian": 52.2,
-     "frameP90": 55.1,
-     "frameMax": 55.1
+     "syncMedian": 52.9,
+     "syncMax": 53.9,
+     "frameMedian": 55.6,
+     "frameP90": 59.1,
+     "frameMax": 59.1
     },
     "Legislature": {
      "syncMedian": 16.2,
-     "syncMax": 18.1,
-     "frameMedian": 18.9,
+     "syncMax": 17.8,
+     "frameMedian": 19,
      "frameP90": 20.6,
      "frameMax": 20.6
     },
     "Draft": {
-     "syncMedian": 12.1,
-     "syncMax": 12.8,
-     "frameMedian": 14.9,
-     "frameP90": 15.5,
-     "frameMax": 15.5
+     "syncMedian": 12.5,
+     "syncMax": 14.4,
+     "frameMedian": 15.6,
+     "frameP90": 16.8,
+     "frameMax": 16.8
     },
     "Laws": {
-     "syncMedian": 18.8,
-     "syncMax": 26.3,
-     "frameMedian": 24,
-     "frameP90": 33.3,
-     "frameMax": 33.3
+     "syncMedian": 26.3,
+     "syncMax": 32.8,
+     "frameMedian": 31.4,
+     "frameP90": 39.8,
+     "frameMax": 39.8
     },
     "Executive": {
-     "syncMedian": 20.7,
-     "syncMax": 21.2,
-     "frameMedian": 21.6,
-     "frameP90": 22.2,
-     "frameMax": 22.2
+     "syncMedian": 24.8,
+     "syncMax": 32.9,
+     "frameMedian": 31.3,
+     "frameP90": 39.4,
+     "frameMax": 39.4
     },
     "Courts": {
-     "syncMedian": 23.9,
-     "syncMax": 24.6,
-     "frameMedian": 25.1,
-     "frameP90": 25.3,
-     "frameMax": 25.3
+     "syncMedian": 25.4,
+     "syncMax": 26.9,
+     "frameMedian": 31.8,
+     "frameP90": 34.9,
+     "frameMax": 34.9
     },
     "Justice": {
-     "syncMedian": 21.5,
-     "syncMax": 29,
-     "frameMedian": 22.2,
-     "frameP90": 29.4,
-     "frameMax": 29.4
+     "syncMedian": 31.5,
+     "syncMax": 38.4,
+     "frameMedian": 39.1,
+     "frameP90": 44.4,
+     "frameMax": 44.4
     },
     "State": {
-     "syncMedian": 29.1,
-     "syncMax": 29.7,
-     "frameMedian": 33.7,
-     "frameP90": 34.3,
-     "frameMax": 34.3
+     "syncMedian": 31.4,
+     "syncMax": 31.8,
+     "frameMedian": 35.8,
+     "frameP90": 35.9,
+     "frameMax": 35.9
     },
     "Economy": {
-     "syncMedian": 20.4,
-     "syncMax": 31.3,
-     "frameMedian": 20.8,
-     "frameP90": 32.3,
-     "frameMax": 32.3
+     "syncMedian": 21.1,
+     "syncMax": 29.9,
+     "frameMedian": 28.8,
+     "frameP90": 34.2,
+     "frameMax": 34.2
     },
     "Energy": {
-     "syncMedian": 35,
-     "syncMax": 42.1,
-     "frameMedian": 36.1,
-     "frameP90": 44.2,
-     "frameMax": 44.2
+     "syncMedian": 37.3,
+     "syncMax": 39.5,
+     "frameMedian": 49.3,
+     "frameP90": 53.1,
+     "frameMax": 53.1
     },
     "News": {
-     "syncMedian": 21.6,
-     "syncMax": 23.3,
-     "frameMedian": 27.9,
+     "syncMedian": 20.8,
+     "syncMax": 21.6,
+     "frameMedian": 27.6,
      "frameP90": 30.2,
      "frameMax": 30.2
     },
     "History": {
-     "syncMedian": 16.6,
-     "syncMax": 19,
-     "frameMedian": 19.5,
-     "frameP90": 20,
-     "frameMax": 20
+     "syncMedian": 20,
+     "syncMax": 22.7,
+     "frameMedian": 25.1,
+     "frameP90": 29.9,
+     "frameMax": 29.9
     },
     "render": {
-     "Office": 12.5,
-     "Stories": 11.1,
-     "People": 9.2,
-     "Elections": 33.3,
-     "Legislature": 11.8,
-     "Draft": 6.6,
-     "Laws": 12,
-     "Executive": 11.4,
-     "Courts": 10.8,
-     "Justice": 14.5,
-     "State": 13.3,
-     "Economy": 12.5,
-     "Energy": 17.4,
-     "News": 11.5,
-     "History": 11.1
+     "Office": 12.9,
+     "Stories": 10.2,
+     "People": 8.7,
+     "Elections": 25.9,
+     "Legislature": 12.1,
+     "Draft": 6.7,
+     "Laws": 11.3,
+     "Executive": 12.1,
+     "Courts": 10.9,
+     "Justice": 15,
+     "State": 12.7,
+     "Economy": 13.3,
+     "Energy": 23.9,
+     "News": 12.4,
+     "History": 12.1
     },
     "memory": {
-     "usedJSHeapMB": 40.5,
-     "totalJSHeapMB": 95.6,
+     "usedJSHeapMB": 61.1,
+     "totalJSHeapMB": 84.6,
      "domNodes": 799,
      "styleSheets": 77
     }
    },
    "off": {
     "Office": {
-     "syncMedian": 22.8,
-     "syncMax": 27.1,
-     "frameMedian": 23.8,
-     "frameP90": 28,
-     "frameMax": 28
+     "syncMedian": 19,
+     "syncMax": 30.7,
+     "frameMedian": 19.6,
+     "frameP90": 31.8,
+     "frameMax": 31.8
     },
     "Stories": {
-     "syncMedian": 18.8,
-     "syncMax": 26.8,
-     "frameMedian": 54.6,
-     "frameP90": 65.7,
-     "frameMax": 65.7
+     "syncMedian": 23.9,
+     "syncMax": 25.1,
+     "frameMedian": 61.4,
+     "frameP90": 69.4,
+     "frameMax": 69.4
     },
     "People": {
-     "syncMedian": 18.3,
-     "syncMax": 18.9,
-     "frameMedian": 20.3,
-     "frameP90": 21,
-     "frameMax": 21
+     "syncMedian": 18,
+     "syncMax": 20.6,
+     "frameMedian": 20.2,
+     "frameP90": 22.8,
+     "frameMax": 22.8
     },
     "Elections": {
-     "syncMedian": 45,
-     "syncMax": 45.6,
-     "frameMedian": 46.9,
-     "frameP90": 49.4,
-     "frameMax": 49.4
+     "syncMedian": 44.1,
+     "syncMax": 48.3,
+     "frameMedian": 46.4,
+     "frameP90": 57,
+     "frameMax": 57
     },
     "Legislature": {
-     "syncMedian": 18.1,
-     "syncMax": 21.2,
-     "frameMedian": 20.2,
-     "frameP90": 24.6,
-     "frameMax": 24.6
+     "syncMedian": 17.5,
+     "syncMax": 18.3,
+     "frameMedian": 20.8,
+     "frameP90": 21.3,
+     "frameMax": 21.3
     },
     "Draft": {
-     "syncMedian": 12.4,
-     "syncMax": 12.6,
-     "frameMedian": 15.4,
-     "frameP90": 16.9,
-     "frameMax": 16.9
+     "syncMedian": 13.5,
+     "syncMax": 16.5,
+     "frameMedian": 16.3,
+     "frameP90": 20,
+     "frameMax": 20
     },
     "Laws": {
-     "syncMedian": 24.2,
-     "syncMax": 25,
-     "frameMedian": 30,
-     "frameP90": 30.7,
-     "frameMax": 30.7
+     "syncMedian": 24.9,
+     "syncMax": 33.8,
+     "frameMedian": 29.8,
+     "frameP90": 39.3,
+     "frameMax": 39.3
     },
     "Executive": {
-     "syncMedian": 21,
-     "syncMax": 21.6,
-     "frameMedian": 21.7,
-     "frameP90": 22.2,
-     "frameMax": 22.2
+     "syncMedian": 26.6,
+     "syncMax": 29.3,
+     "frameMedian": 32,
+     "frameP90": 34.7,
+     "frameMax": 34.7
     },
     "Courts": {
-     "syncMedian": 23.7,
-     "syncMax": 30.2,
-     "frameMedian": 24.9,
-     "frameP90": 30.8,
-     "frameMax": 30.8
+     "syncMedian": 25.4,
+     "syncMax": 32.5,
+     "frameMedian": 32.6,
+     "frameP90": 39.5,
+     "frameMax": 39.5
     },
     "Justice": {
-     "syncMedian": 27.6,
-     "syncMax": 28.6,
-     "frameMedian": 28,
-     "frameP90": 29.2,
-     "frameMax": 29.2
+     "syncMedian": 28.1,
+     "syncMax": 30.9,
+     "frameMedian": 32.4,
+     "frameP90": 37.2,
+     "frameMax": 37.2
     },
     "State": {
-     "syncMedian": 28.7,
-     "syncMax": 30.2,
-     "frameMedian": 33.1,
-     "frameP90": 34.4,
-     "frameMax": 34.4
+     "syncMedian": 28.9,
+     "syncMax": 43.7,
+     "frameMedian": 33.7,
+     "frameP90": 51.7,
+     "frameMax": 51.7
     },
     "Economy": {
-     "syncMedian": 19.9,
-     "syncMax": 29.4,
-     "frameMedian": 20.5,
-     "frameP90": 30.1,
-     "frameMax": 30.1
+     "syncMedian": 30.4,
+     "syncMax": 31.1,
+     "frameMedian": 35.5,
+     "frameP90": 36.2,
+     "frameMax": 36.2
     },
     "Energy": {
-     "syncMedian": 35.5,
-     "syncMax": 37.4,
-     "frameMedian": 36.6,
-     "frameP90": 38.6,
-     "frameMax": 38.6
+     "syncMedian": 35.9,
+     "syncMax": 37.8,
+     "frameMedian": 47.7,
+     "frameP90": 48.2,
+     "frameMax": 48.2
     },
     "News": {
-     "syncMedian": 19,
-     "syncMax": 19.8,
-     "frameMedian": 25.5,
-     "frameP90": 25.6,
-     "frameMax": 25.6
+     "syncMedian": 21.3,
+     "syncMax": 23.1,
+     "frameMedian": 26.7,
+     "frameP90": 30.5,
+     "frameMax": 30.5
     },
     "History": {
-     "syncMedian": 16.5,
-     "syncMax": 24.6,
-     "frameMedian": 21.8,
+     "syncMedian": 19,
+     "syncMax": 20.5,
+     "frameMedian": 23.7,
      "frameP90": 25.3,
      "frameMax": 25.3
     },
     "render": {
      "Office": 11.2,
      "Stories": 10.2,
-     "People": 8.4,
-     "Elections": 27.9,
-     "Legislature": 13.6,
+     "People": 8.2,
+     "Elections": 30.8,
+     "Legislature": 11.2,
      "Draft": 6.5,
-     "Laws": 11.4,
-     "Executive": 14.9,
-     "Courts": 12.7,
-     "Justice": 15.4,
+     "Laws": 12.4,
+     "Executive": 11.7,
+     "Courts": 11.6,
+     "Justice": 15.5,
      "State": 13.1,
-     "Economy": 14.4,
-     "Energy": 18,
-     "News": 11.6,
-     "History": 9.7
+     "Economy": 12.5,
+     "Energy": 18.8,
+     "News": 12,
+     "History": 11
     },
     "memory": {
-     "usedJSHeapMB": 36,
-     "totalJSHeapMB": 92.6,
+     "usedJSHeapMB": 37.6,
+     "totalJSHeapMB": 100.1,
      "domNodes": 799,
      "styleSheets": 76
     }
@@ -533,260 +533,260 @@
   "1920x1080": {
    "on": {
     "Office": {
-     "syncMedian": 25.4,
-     "syncMax": 26.3,
-     "frameMedian": 26.4,
-     "frameP90": 26.9,
-     "frameMax": 26.9
+     "syncMedian": 20.9,
+     "syncMax": 21.3,
+     "frameMedian": 21.5,
+     "frameP90": 22.1,
+     "frameMax": 22.1
     },
     "Stories": {
-     "syncMedian": 29.8,
-     "syncMax": 32.2,
-     "frameMedian": 67.7,
-     "frameP90": 74.3,
-     "frameMax": 74.3
+     "syncMedian": 26,
+     "syncMax": 35.7,
+     "frameMedian": 62.8,
+     "frameP90": 77.2,
+     "frameMax": 77.2
     },
     "People": {
-     "syncMedian": 18.1,
-     "syncMax": 18.9,
-     "frameMedian": 21.4,
-     "frameP90": 22.5,
-     "frameMax": 22.5
+     "syncMedian": 17.6,
+     "syncMax": 18.2,
+     "frameMedian": 20.7,
+     "frameP90": 20.7,
+     "frameMax": 20.7
     },
     "Elections": {
-     "syncMedian": 49.9,
-     "syncMax": 63.8,
-     "frameMedian": 51.6,
-     "frameP90": 72.2,
-     "frameMax": 72.2
+     "syncMedian": 48.1,
+     "syncMax": 48.3,
+     "frameMedian": 51.8,
+     "frameP90": 58.8,
+     "frameMax": 58.8
     },
     "Legislature": {
-     "syncMedian": 16.9,
-     "syncMax": 17.6,
-     "frameMedian": 19.7,
-     "frameP90": 20.4,
-     "frameMax": 20.4
+     "syncMedian": 16.5,
+     "syncMax": 18,
+     "frameMedian": 19.9,
+     "frameP90": 20.8,
+     "frameMax": 20.8
     },
     "Draft": {
-     "syncMedian": 13.3,
-     "syncMax": 13.4,
-     "frameMedian": 16.3,
-     "frameP90": 16.3,
-     "frameMax": 16.3
+     "syncMedian": 14.2,
+     "syncMax": 14.8,
+     "frameMedian": 17.6,
+     "frameP90": 18.6,
+     "frameMax": 18.6
     },
     "Laws": {
-     "syncMedian": 20,
-     "syncMax": 30.9,
-     "frameMedian": 25.8,
-     "frameP90": 35.8,
-     "frameMax": 35.8
+     "syncMedian": 26.6,
+     "syncMax": 29.2,
+     "frameMedian": 32.3,
+     "frameP90": 34,
+     "frameMax": 34
     },
     "Executive": {
-     "syncMedian": 26.4,
-     "syncMax": 27.3,
-     "frameMedian": 27.3,
-     "frameP90": 28.3,
-     "frameMax": 28.3
+     "syncMedian": 23.9,
+     "syncMax": 31.3,
+     "frameMedian": 31.7,
+     "frameP90": 36.1,
+     "frameMax": 36.1
     },
     "Courts": {
-     "syncMedian": 30.1,
-     "syncMax": 34.9,
-     "frameMedian": 31.9,
-     "frameP90": 35.5,
-     "frameMax": 35.5
+     "syncMedian": 28.4,
+     "syncMax": 29.1,
+     "frameMedian": 34.9,
+     "frameP90": 35.9,
+     "frameMax": 35.9
     },
     "Justice": {
-     "syncMedian": 22.9,
-     "syncMax": 33.7,
-     "frameMedian": 23.9,
-     "frameP90": 35.2,
-     "frameMax": 35.2
+     "syncMedian": 29,
+     "syncMax": 38.9,
+     "frameMedian": 34.4,
+     "frameP90": 45.9,
+     "frameMax": 45.9
     },
     "State": {
-     "syncMedian": 28.9,
-     "syncMax": 34.8,
-     "frameMedian": 33.7,
-     "frameP90": 39.6,
-     "frameMax": 39.6
+     "syncMedian": 29.8,
+     "syncMax": 32.4,
+     "frameMedian": 34.6,
+     "frameP90": 39.5,
+     "frameMax": 39.5
     },
     "Economy": {
-     "syncMedian": 21.7,
-     "syncMax": 22,
-     "frameMedian": 22.4,
-     "frameP90": 22.5,
-     "frameMax": 22.5
+     "syncMedian": 31,
+     "syncMax": 31.4,
+     "frameMedian": 36,
+     "frameP90": 36.1,
+     "frameMax": 36.1
     },
     "Energy": {
-     "syncMedian": 37.2,
-     "syncMax": 55.5,
-     "frameMedian": 38.8,
-     "frameP90": 56.7,
-     "frameMax": 56.7
+     "syncMedian": 39.3,
+     "syncMax": 39.5,
+     "frameMedian": 50.3,
+     "frameP90": 50.3,
+     "frameMax": 50.3
     },
     "News": {
-     "syncMedian": 20.7,
-     "syncMax": 22.7,
-     "frameMedian": 27.9,
-     "frameP90": 30.2,
-     "frameMax": 30.2
+     "syncMedian": 19.5,
+     "syncMax": 21.7,
+     "frameMedian": 26.4,
+     "frameP90": 27.2,
+     "frameMax": 27.2
     },
     "History": {
-     "syncMedian": 19.4,
-     "syncMax": 24.8,
-     "frameMedian": 19.9,
-     "frameP90": 25.3,
-     "frameMax": 25.3
+     "syncMedian": 17.2,
+     "syncMax": 17.7,
+     "frameMedian": 22.5,
+     "frameP90": 24.4,
+     "frameMax": 24.4
     },
     "render": {
-     "Office": 12.4,
-     "Stories": 11,
-     "People": 9.2,
-     "Elections": 29.6,
-     "Legislature": 11.8,
-     "Draft": 6.8,
-     "Laws": 12.8,
-     "Executive": 12.6,
-     "Courts": 13.4,
-     "Justice": 15.7,
-     "State": 14.7,
-     "Economy": 13.4,
-     "Energy": 21,
-     "News": 11.5,
-     "History": 11.1
+     "Office": 11.8,
+     "Stories": 10.4,
+     "People": 8.6,
+     "Elections": 26.6,
+     "Legislature": 11.6,
+     "Draft": 6.9,
+     "Laws": 11.5,
+     "Executive": 12.4,
+     "Courts": 13.2,
+     "Justice": 14.8,
+     "State": 13.1,
+     "Economy": 14,
+     "Energy": 18.3,
+     "News": 12.7,
+     "History": 11.4
     },
     "memory": {
-     "usedJSHeapMB": 38.6,
-     "totalJSHeapMB": 99.1,
+     "usedJSHeapMB": 60.5,
+     "totalJSHeapMB": 87,
      "domNodes": 799,
      "styleSheets": 77
     }
    },
    "off": {
     "Office": {
-     "syncMedian": 23.2,
-     "syncMax": 28.8,
-     "frameMedian": 23.9,
-     "frameP90": 29.7,
-     "frameMax": 29.7
+     "syncMedian": 19.8,
+     "syncMax": 23.1,
+     "frameMedian": 20.5,
+     "frameP90": 23.7,
+     "frameMax": 23.7
     },
     "Stories": {
-     "syncMedian": 20.9,
-     "syncMax": 22.3,
-     "frameMedian": 47.8,
-     "frameP90": 56.7,
-     "frameMax": 56.7
+     "syncMedian": 25.3,
+     "syncMax": 26.7,
+     "frameMedian": 62.6,
+     "frameP90": 65.1,
+     "frameMax": 65.1
     },
     "People": {
-     "syncMedian": 16.7,
-     "syncMax": 18.3,
-     "frameMedian": 18.6,
-     "frameP90": 20.4,
-     "frameMax": 20.4
+     "syncMedian": 17.2,
+     "syncMax": 20.1,
+     "frameMedian": 19.4,
+     "frameP90": 22.2,
+     "frameMax": 22.2
     },
     "Elections": {
-     "syncMedian": 47.4,
-     "syncMax": 51.3,
-     "frameMedian": 52.8,
-     "frameP90": 53.9,
-     "frameMax": 53.9
+     "syncMedian": 44.9,
+     "syncMax": 46.9,
+     "frameMedian": 48.7,
+     "frameP90": 51,
+     "frameMax": 51
     },
     "Legislature": {
-     "syncMedian": 16.1,
-     "syncMax": 17.7,
-     "frameMedian": 19.6,
-     "frameP90": 22,
-     "frameMax": 22
+     "syncMedian": 15.8,
+     "syncMax": 18.1,
+     "frameMedian": 19,
+     "frameP90": 20.5,
+     "frameMax": 20.5
     },
     "Draft": {
-     "syncMedian": 13.4,
-     "syncMax": 15.2,
-     "frameMedian": 16.6,
-     "frameP90": 18.2,
-     "frameMax": 18.2
+     "syncMedian": 13.8,
+     "syncMax": 17.3,
+     "frameMedian": 16.8,
+     "frameP90": 20.1,
+     "frameMax": 20.1
     },
     "Laws": {
-     "syncMedian": 25,
-     "syncMax": 26,
-     "frameMedian": 29.4,
-     "frameP90": 32,
-     "frameMax": 32
+     "syncMedian": 33.9,
+     "syncMax": 39.2,
+     "frameMedian": 41.7,
+     "frameP90": 47.9,
+     "frameMax": 47.9
     },
     "Executive": {
-     "syncMedian": 20.2,
-     "syncMax": 32.7,
-     "frameMedian": 20.9,
-     "frameP90": 33.7,
-     "frameMax": 33.7
+     "syncMedian": 21.3,
+     "syncMax": 26.4,
+     "frameMedian": 27.1,
+     "frameP90": 33.8,
+     "frameMax": 33.8
     },
     "Courts": {
-     "syncMedian": 29,
-     "syncMax": 29.8,
-     "frameMedian": 29.6,
-     "frameP90": 30.5,
-     "frameMax": 30.5
+     "syncMedian": 25.7,
+     "syncMax": 25.7,
+     "frameMedian": 32.2,
+     "frameP90": 32.6,
+     "frameMax": 32.6
     },
     "Justice": {
-     "syncMedian": 35.4,
-     "syncMax": 35.5,
-     "frameMedian": 36,
-     "frameP90": 36,
-     "frameMax": 36
+     "syncMedian": 26.6,
+     "syncMax": 31,
+     "frameMedian": 31.1,
+     "frameP90": 35.8,
+     "frameMax": 35.8
     },
     "State": {
-     "syncMedian": 32.5,
-     "syncMax": 33.8,
-     "frameMedian": 38.2,
-     "frameP90": 39,
-     "frameMax": 39
+     "syncMedian": 27.2,
+     "syncMax": 29.7,
+     "frameMedian": 32.5,
+     "frameP90": 34.3,
+     "frameMax": 34.3
     },
     "Economy": {
-     "syncMedian": 24.7,
-     "syncMax": 29.4,
-     "frameMedian": 25.1,
-     "frameP90": 30.1,
-     "frameMax": 30.1
+     "syncMedian": 23.4,
+     "syncMax": 29.8,
+     "frameMedian": 28.4,
+     "frameP90": 34.4,
+     "frameMax": 34.4
     },
     "Energy": {
-     "syncMedian": 38.4,
-     "syncMax": 39.9,
-     "frameMedian": 39.6,
-     "frameP90": 41.7,
-     "frameMax": 41.7
+     "syncMedian": 37,
+     "syncMax": 37.2,
+     "frameMedian": 46.8,
+     "frameP90": 47.9,
+     "frameMax": 47.9
     },
     "News": {
      "syncMedian": 19.4,
-     "syncMax": 23.8,
-     "frameMedian": 26.1,
-     "frameP90": 29.6,
-     "frameMax": 29.6
+     "syncMax": 21.2,
+     "frameMedian": 25.9,
+     "frameP90": 29.3,
+     "frameMax": 29.3
     },
     "History": {
-     "syncMedian": 19.1,
-     "syncMax": 19.3,
-     "frameMedian": 19.7,
-     "frameP90": 19.7,
-     "frameMax": 19.7
+     "syncMedian": 19.8,
+     "syncMax": 20.1,
+     "frameMedian": 24.5,
+     "frameP90": 25.2,
+     "frameMax": 25.2
     },
     "render": {
-     "Office": 11.5,
-     "Stories": 10.6,
-     "People": 8.3,
-     "Elections": 26.9,
-     "Legislature": 11.2,
-     "Draft": 6.2,
-     "Laws": 12.1,
-     "Executive": 13.6,
-     "Courts": 10.8,
-     "Justice": 14.9,
-     "State": 13.4,
-     "Economy": 11.8,
-     "Energy": 20.6,
-     "News": 12.4,
-     "History": 11.7
+     "Office": 11.6,
+     "Stories": 10,
+     "People": 8.7,
+     "Elections": 28.3,
+     "Legislature": 13.3,
+     "Draft": 6.7,
+     "Laws": 12.2,
+     "Executive": 12.6,
+     "Courts": 10.9,
+     "Justice": 16.1,
+     "State": 13.5,
+     "Economy": 13.6,
+     "Energy": 20.9,
+     "News": 12.3,
+     "History": 10.1
     },
     "memory": {
-     "usedJSHeapMB": 39.9,
-     "totalJSHeapMB": 94.3,
+     "usedJSHeapMB": 38.5,
+     "totalJSHeapMB": 99.1,
      "domNodes": 799,
      "styleSheets": 76
     }
@@ -795,260 +795,260 @@
   "2560x1440": {
    "on": {
     "Office": {
-     "syncMedian": 21.2,
-     "syncMax": 27.5,
-     "frameMedian": 21.7,
-     "frameP90": 28.2,
-     "frameMax": 28.2
+     "syncMedian": 24.6,
+     "syncMax": 25.1,
+     "frameMedian": 25.3,
+     "frameP90": 26,
+     "frameMax": 26
     },
     "Stories": {
-     "syncMedian": 25.1,
-     "syncMax": 27,
-     "frameMedian": 61.2,
-     "frameP90": 63.6,
-     "frameMax": 63.6
+     "syncMedian": 29.1,
+     "syncMax": 29.4,
+     "frameMedian": 68.1,
+     "frameP90": 76.7,
+     "frameMax": 76.7
     },
     "People": {
-     "syncMedian": 17.1,
-     "syncMax": 19.1,
-     "frameMedian": 19.4,
-     "frameP90": 23.3,
-     "frameMax": 23.3
+     "syncMedian": 19.7,
+     "syncMax": 21.5,
+     "frameMedian": 24.1,
+     "frameP90": 25.3,
+     "frameMax": 25.3
     },
     "Elections": {
-     "syncMedian": 53.2,
-     "syncMax": 56.1,
-     "frameMedian": 54.5,
-     "frameP90": 65.5,
-     "frameMax": 65.5
+     "syncMedian": 55.3,
+     "syncMax": 57.7,
+     "frameMedian": 59.2,
+     "frameP90": 60.9,
+     "frameMax": 60.9
     },
     "Legislature": {
-     "syncMedian": 16.4,
-     "syncMax": 17.8,
-     "frameMedian": 19.7,
-     "frameP90": 21.7,
-     "frameMax": 21.7
+     "syncMedian": 20.5,
+     "syncMax": 22.6,
+     "frameMedian": 24.5,
+     "frameP90": 27.2,
+     "frameMax": 27.2
     },
     "Draft": {
-     "syncMedian": 15,
-     "syncMax": 15.4,
-     "frameMedian": 17.8,
-     "frameP90": 18.8,
-     "frameMax": 18.8
+     "syncMedian": 14.7,
+     "syncMax": 15.7,
+     "frameMedian": 18.6,
+     "frameP90": 19.9,
+     "frameMax": 19.9
     },
     "Laws": {
-     "syncMedian": 24,
-     "syncMax": 25.9,
-     "frameMedian": 31,
-     "frameP90": 33.1,
-     "frameMax": 33.1
+     "syncMedian": 29.4,
+     "syncMax": 37.8,
+     "frameMedian": 36.4,
+     "frameP90": 45.1,
+     "frameMax": 45.1
     },
     "Executive": {
-     "syncMedian": 22.7,
-     "syncMax": 25.3,
-     "frameMedian": 23.8,
-     "frameP90": 26.1,
-     "frameMax": 26.1
+     "syncMedian": 24.2,
+     "syncMax": 25.9,
+     "frameMedian": 29.7,
+     "frameP90": 34,
+     "frameMax": 34
     },
     "Courts": {
-     "syncMedian": 26.4,
-     "syncMax": 27.2,
-     "frameMedian": 27,
-     "frameP90": 28.2,
-     "frameMax": 28.2
+     "syncMedian": 29.3,
+     "syncMax": 29.8,
+     "frameMedian": 36.4,
+     "frameP90": 37.2,
+     "frameMax": 37.2
     },
     "Justice": {
-     "syncMedian": 21.3,
-     "syncMax": 36.4,
-     "frameMedian": 22,
-     "frameP90": 37.1,
-     "frameMax": 37.1
+     "syncMedian": 29.1,
+     "syncMax": 31.9,
+     "frameMedian": 34.9,
+     "frameP90": 39.8,
+     "frameMax": 39.8
     },
     "State": {
-     "syncMedian": 26.8,
-     "syncMax": 47.8,
-     "frameMedian": 31.9,
-     "frameP90": 52.6,
-     "frameMax": 52.6
+     "syncMedian": 35.8,
+     "syncMax": 37.8,
+     "frameMedian": 42.8,
+     "frameP90": 43.4,
+     "frameMax": 43.4
     },
     "Economy": {
-     "syncMedian": 22.5,
-     "syncMax": 22.6,
-     "frameMedian": 23.1,
-     "frameP90": 23.2,
-     "frameMax": 23.2
+     "syncMedian": 31.3,
+     "syncMax": 33.2,
+     "frameMedian": 37.5,
+     "frameP90": 38.1,
+     "frameMax": 38.1
     },
     "Energy": {
-     "syncMedian": 34,
-     "syncMax": 34.8,
-     "frameMedian": 35.5,
-     "frameP90": 35.9,
-     "frameMax": 35.9
+     "syncMedian": 38.1,
+     "syncMax": 46.4,
+     "frameMedian": 48.7,
+     "frameP90": 56.5,
+     "frameMax": 56.5
     },
     "News": {
-     "syncMedian": 22.5,
-     "syncMax": 23.6,
+     "syncMedian": 20.3,
+     "syncMax": 32.5,
      "frameMedian": 29.3,
-     "frameP90": 30.5,
-     "frameMax": 30.5
+     "frameP90": 39.9,
+     "frameMax": 39.9
     },
     "History": {
-     "syncMedian": 15.9,
-     "syncMax": 18.7,
-     "frameMedian": 19.5,
-     "frameP90": 27.1,
-     "frameMax": 27.1
+     "syncMedian": 16.9,
+     "syncMax": 22.7,
+     "frameMedian": 21.2,
+     "frameP90": 27.9,
+     "frameMax": 27.9
     },
     "render": {
-     "Office": 12.9,
-     "Stories": 10.9,
-     "People": 14,
-     "Elections": 42.2,
-     "Legislature": 13.6,
-     "Draft": 7.3,
-     "Laws": 13,
-     "Executive": 13.1,
-     "Courts": 15,
-     "Justice": 13.4,
-     "State": 15.3,
-     "Economy": 13.6,
-     "Energy": 21.1,
-     "News": 11.7,
-     "History": 10.2
+     "Office": 13.2,
+     "Stories": 11.5,
+     "People": 9,
+     "Elections": 26.3,
+     "Legislature": 12.3,
+     "Draft": 6.9,
+     "Laws": 11.9,
+     "Executive": 12.4,
+     "Courts": 10.7,
+     "Justice": 12.1,
+     "State": 14.2,
+     "Economy": 12.9,
+     "Energy": 23.5,
+     "News": 15.5,
+     "History": 11.7
     },
     "memory": {
-     "usedJSHeapMB": 39,
-     "totalJSHeapMB": 98.1,
+     "usedJSHeapMB": 39.5,
+     "totalJSHeapMB": 96.6,
      "domNodes": 799,
      "styleSheets": 77
     }
    },
    "off": {
     "Office": {
-     "syncMedian": 23.1,
-     "syncMax": 26.7,
-     "frameMedian": 23.9,
-     "frameP90": 27.4,
-     "frameMax": 27.4
+     "syncMedian": 19.3,
+     "syncMax": 27.5,
+     "frameMedian": 20.1,
+     "frameP90": 28.5,
+     "frameMax": 28.5
     },
     "Stories": {
-     "syncMedian": 23.4,
-     "syncMax": 28.9,
-     "frameMedian": 45.4,
-     "frameP90": 74.4,
-     "frameMax": 74.4
+     "syncMedian": 23.8,
+     "syncMax": 33.6,
+     "frameMedian": 55,
+     "frameP90": 75.1,
+     "frameMax": 75.1
     },
     "People": {
-     "syncMedian": 16.9,
-     "syncMax": 20.2,
-     "frameMedian": 19.1,
-     "frameP90": 22.1,
-     "frameMax": 22.1
+     "syncMedian": 17.9,
+     "syncMax": 18.5,
+     "frameMedian": 20.9,
+     "frameP90": 23.1,
+     "frameMax": 23.1
     },
     "Elections": {
-     "syncMedian": 45.6,
-     "syncMax": 56,
+     "syncMedian": 51.3,
+     "syncMax": 54.7,
      "frameMedian": 52.8,
-     "frameP90": 57.9,
-     "frameMax": 57.9
+     "frameP90": 61.3,
+     "frameMax": 61.3
     },
     "Legislature": {
-     "syncMedian": 18.1,
-     "syncMax": 19.7,
-     "frameMedian": 21.9,
-     "frameP90": 24.6,
-     "frameMax": 24.6
+     "syncMedian": 18.8,
+     "syncMax": 19,
+     "frameMedian": 22,
+     "frameP90": 22.4,
+     "frameMax": 22.4
     },
     "Draft": {
-     "syncMedian": 12.3,
-     "syncMax": 14.7,
-     "frameMedian": 15.3,
-     "frameP90": 16.9,
-     "frameMax": 16.9
+     "syncMedian": 16.8,
+     "syncMax": 17.4,
+     "frameMedian": 20.2,
+     "frameP90": 20.7,
+     "frameMax": 20.7
     },
     "Laws": {
-     "syncMedian": 23,
-     "syncMax": 27.6,
-     "frameMedian": 27.4,
-     "frameP90": 35.5,
-     "frameMax": 35.5
+     "syncMedian": 25.1,
+     "syncMax": 29.9,
+     "frameMedian": 30.3,
+     "frameP90": 36.9,
+     "frameMax": 36.9
     },
     "Executive": {
-     "syncMedian": 24.8,
-     "syncMax": 26.2,
-     "frameMedian": 26,
-     "frameP90": 27,
-     "frameMax": 27
+     "syncMedian": 22.5,
+     "syncMax": 23,
+     "frameMedian": 28.6,
+     "frameP90": 28.9,
+     "frameMax": 28.9
     },
     "Courts": {
-     "syncMedian": 23.9,
-     "syncMax": 26.8,
-     "frameMedian": 24.7,
-     "frameP90": 27.4,
-     "frameMax": 27.4
+     "syncMedian": 31.3,
+     "syncMax": 32.9,
+     "frameMedian": 38.9,
+     "frameP90": 40,
+     "frameMax": 40
     },
     "Justice": {
-     "syncMedian": 28.7,
-     "syncMax": 29.2,
-     "frameMedian": 29.2,
-     "frameP90": 29.6,
-     "frameMax": 29.6
+     "syncMedian": 31.5,
+     "syncMax": 37.6,
+     "frameMedian": 35.7,
+     "frameP90": 44.2,
+     "frameMax": 44.2
     },
     "State": {
-     "syncMedian": 27.1,
-     "syncMax": 36.1,
-     "frameMedian": 30.9,
-     "frameP90": 42.7,
-     "frameMax": 42.7
+     "syncMedian": 28.9,
+     "syncMax": 31.1,
+     "frameMedian": 35,
+     "frameP90": 35.2,
+     "frameMax": 35.2
     },
     "Economy": {
-     "syncMedian": 29.1,
-     "syncMax": 29.9,
-     "frameMedian": 29.8,
-     "frameP90": 30.7,
-     "frameMax": 30.7
+     "syncMedian": 20.1,
+     "syncMax": 30.9,
+     "frameMedian": 26,
+     "frameP90": 35.3,
+     "frameMax": 35.3
     },
     "Energy": {
-     "syncMedian": 37.5,
-     "syncMax": 44,
-     "frameMedian": 39,
-     "frameP90": 45.6,
-     "frameMax": 45.6
+     "syncMedian": 40.6,
+     "syncMax": 44.3,
+     "frameMedian": 52.7,
+     "frameP90": 56.3,
+     "frameMax": 56.3
     },
     "News": {
-     "syncMedian": 18.8,
-     "syncMax": 20.2,
-     "frameMedian": 24.8,
-     "frameP90": 26.5,
-     "frameMax": 26.5
+     "syncMedian": 18.7,
+     "syncMax": 24.4,
+     "frameMedian": 24.5,
+     "frameP90": 31.5,
+     "frameMax": 31.5
     },
     "History": {
-     "syncMedian": 16.7,
-     "syncMax": 17.3,
-     "frameMedian": 17.7,
-     "frameP90": 17.7,
-     "frameMax": 17.7
+     "syncMedian": 17.5,
+     "syncMax": 21.5,
+     "frameMedian": 23.6,
+     "frameP90": 27.1,
+     "frameMax": 27.1
     },
     "render": {
-     "Office": 11.6,
-     "Stories": 9.8,
-     "People": 8.3,
-     "Elections": 30.5,
-     "Legislature": 13,
-     "Draft": 6.9,
-     "Laws": 11.1,
-     "Executive": 11,
-     "Courts": 11.3,
-     "Justice": 14.5,
-     "State": 14.4,
-     "Economy": 12.9,
-     "Energy": 19.7,
-     "News": 12.7,
-     "History": 11.2
+     "Office": 12,
+     "Stories": 10.4,
+     "People": 9.5,
+     "Elections": 38.7,
+     "Legislature": 11.2,
+     "Draft": 6.5,
+     "Laws": 11.8,
+     "Executive": 11.8,
+     "Courts": 12.7,
+     "Justice": 15.5,
+     "State": 16.8,
+     "Economy": 12.8,
+     "Energy": 21.3,
+     "News": 12.8,
+     "History": 11.5
     },
     "memory": {
-     "usedJSHeapMB": 36.4,
-     "totalJSHeapMB": 95.8,
+     "usedJSHeapMB": 38.1,
+     "totalJSHeapMB": 93.6,
      "domNodes": 799,
      "styleSheets": 76
     }
