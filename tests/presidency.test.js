@@ -264,13 +264,25 @@ test("the reveal comes three quarters after the decision and follows the truth a
   assert.match(json(g, "G.sx.st.find(x=>x.k=='frc').log.map(l=>l.t).join(' ')"), /intelligence behind the deployment proved overstated/);
   assert.ok(json(g, `(who(${adv}).mem||[]).some(m=>/the advice they gave you on the crisis proved wrong/.test(JSON.stringify(m)))`), "the hawk's advice is remembered as wrong");
 });
-test("a President's crisis never opens in the six quarters before the presidential election, including the last quarter of a term", () => {
-  const g = pres(77); g.run("PDF=1;G.fr=G.fr||{};G.fr.last=-9");
-  const at = (y, qq) => g.run(`G.n.q=${(y - 2027) * 4 + qq};STY.frc.scan().length`);
-  assert.equal(at(2032, 3), 0, "the election quarter itself (after November the old gate looked ahead to the next election)");
-  assert.equal(at(2032, 2), 0); assert.equal(at(2031, 3), 0, "five quarters before the election"); assert.equal(at(2031, 1), 1, "seven quarters before it");
-  assert.equal(at(2030, 3), 1, "a midterm year is not the end of a presidential term");
+test("a President's crisis can open at any time but the election quarter, not too soon after the last one, and not while one waits", () => {
+  const g = pres(77); g.run("PDF=1;frInit();G.fr.tn=95;sxOpen().filter(x=>x.k=='frc').forEach(x=>sxEnd(x))");
+  const at = (y, qq) => { g.run(`G.n.q=${(y - 2027) * 4 + qq};G.fr.last=G.n.q-9`); let n = 0; for (let sd = 1; sd <= 40; sd++) n += g.run(`G.fr.sd=${sd * 97};STY.frc.scan().length`); return n; };
+  assert.equal(at(2032, 3), 0, "never in the election quarter itself"); assert.ok(at(2032, 1) > 10 && at(2031, 1) > 10 && at(2030, 3) > 10, "the last year of a term is not quiet");
+  g.run(`G.n.q=16;G.fr.last=15`); let n = 0; for (let sd = 1; sd <= 40; sd++) n += g.run(`G.fr.sd=${sd * 97};STY.frc.scan().length`); assert.equal(n, 0, "one quarter after the last");
+  g.run("G.fr.last=0;STY.frc.mk();G.fr.last=0"); for (let sd = 1; sd <= 40; sd++) n += g.run(`G.fr.sd=${sd * 97};STY.frc.scan().length`); assert.equal(n, 0, "one still waits for a decision");
   g.run("PDF=0"); assert.equal(g.run("STY.frc.scan().length"), 0, "the original spawner offers nothing to a President");
+});
+test("over a term Presidents face crises at about the recorded rate, and no kind returns within three", () => {
+  const note = require("node:fs").readFileSync(require("node:path").join(__dirname, "../docs/research/crises-abroad.md"), "utf8"); assert.match(note, /icbdata/); assert.match(note, /31 crises in 33 years/);
+  const all = []; for (let sd = 1; sd <= 8; sd++) { const g = pres(sd); g.run("globalThis.L=[];sxOpen().filter(x=>x.k=='frc').forEach(x=>sxEnd(x))");
+    for (let i = 0; i < 16; i++) g.run(`G.en=null;G.mm=[];tick(1);if(G.off!==2){G.off=2;setExec("pres",G.me)}for(const s of sxOpen().filter(s=>s.k==="frc"&&!s.d.res)){L.push(s.d.ty);frFx(s,"talks");s.d.rq=G.n.q}`);
+    const L = json(g, "L"); all.push(L.length); L.forEach((k, i) => assert.ok(!L.slice(Math.max(0, i - 3), i).includes(k), "repeated: " + L)); }
+  const mean = all.reduce((a, b) => a + b) / all.length; assert.ok(mean >= 2.8 && mean <= 4.8, "crises per term " + all);
+});
+test("every kind of crisis has its own advice, and the kinds added for a President stay out of other offices", () => {
+  const g = pres(77); assert.deepEqual(json(g, "Object.keys(FRK).filter(k=>!PCV[k]||PCV[k].length!==2)"), []);
+  g.run("G.off=0"); const seen = new Set(); for (let sd = 1; sd <= 60; sd++) seen.add(g.run(`G.fr.sd=${sd * 97};(()=>{const s=STY.frc.mk(),t=s.d.ty;sxEnd(s);return t})()`));
+  assert.deepEqual([...seen].sort(), ["ally", "border", "cyber", "oil"]);
 });
 test("the cabinet is the same before and after the first quarter: the outgoing party's heads leave when the player is sworn in", () => {
   const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:80,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
@@ -297,9 +309,9 @@ test("with no confirmed cabinet yet, the leaders of Congress still advise on a c
 // ---- The National Security Adviser (50 U.S.C. 3021; CRS memo of 2 March 2017, both opened 2026-12-28)
 test("the President is offered two or three people with leanings, and the one named is a voice in the crisis", () => {
   const g = pres(); g.run("G.en=null;G.ex.nsa=null;sxOpen().filter(x=>x.k=='pns').forEach(x=>sxEnd(x));PDF=1");
-  const c = json(g, "pnsCands().map(p=>({id:p.id,l:PNL(p)}))"); assert.ok(c.length >= 2 && c.length <= 3, "candidates " + c.length);
+  g.run("pnsMake()"); const c = json(g, "pnsCands().map(p=>({id:p.id,l:PNL(p)}))"); assert.ok(c.length >= 2 && c.length <= 3, "candidates " + c.length);
   assert.ok(new Set(c.map(x => x.l)).size >= 2, "different leanings: " + JSON.stringify(c));
-  assert.equal(json(g, "pnsCands().filter(p=>p.P||!p.out).length"), 0, "only people already in the game and out of office");
+  assert.equal(json(g, "pnsCands().filter(p=>p.P||!NSJOB.includes(p.job)||ageOf(p)<53).length"), 0, "each has a career in the field and is old enough to have had one"); assert.equal(new Set(json(g, "pnsCands().map(p=>p.job)")).size, c.length, "three different careers");
   g.run("sxOpen().filter(x=>x.k=='pns').forEach(x=>sxEnd(x));STY.pns.mk()");
   const o = JSON.parse(open(g, "pns")); assert.ok(o.opts.includes("ign") && o.opts.includes("n0") && o.opts.includes("n1"));
   const res = decide(g, "pns", "n0"); assert.match(res, /needs no vote of the Senate/);
@@ -359,7 +371,7 @@ test("the adviser card gives each candidate's old job and how they would advise,
   const g = pres(); g.run("G.en=null;G.ex.nsa=null;sxOpen().filter(x=>x.k=='pns').forEach(x=>sxEnd(x));PDF=1;STY.pns.mk()");
   const a = json(g, "(()=>{const s=sxOpen().find(x=>x.k=='pns');const r=STY.pns.ask(s);return{opts:r.opts.filter(o=>o.pick).map(o=>o.pick),n:s.d.c.length,why:r.body}})()");
   assert.equal(a.opts.length, a.n); assert.ok(a.n >= 2);
-  for (const k of a.opts) { assert.match(k.want, /would (press for a show of force|argue for talks|weigh each case)/); assert.match(k.role, /^(Formerly|A former officeholder)/); }
+  for (const k of a.opts) { assert.match(k.want, /would (press for a show of force|argue for talks|weigh each case)/); assert.match(k.role, /^(Retired|Professor|Career diplomat|Deputy|State Department)/); }
   assert.equal((a.why.match(/Whoever you name/g) || []).length, 1);
   assert.match(g.run("sxOptsH({id:1,stg:0,due:G.n.q+1,askId:null},STY.pns.ask(sxOpen().find(x=>x.k=='pns')))"), /class="pp pp-/);
 });
@@ -557,4 +569,17 @@ test("a President or governor hands on a briefing, not a district file; a legisl
 });
 test("adviser cards call it an approach, not a want", () => {
   const g = pres(44); const o = json(g, "(()=>{const s=STY.pns.mk();return s?STY.pns.ask(s).opts.filter(o=>o.pick).map(o=>o.pick.wantL):null})()"); assert.ok(o && o.length >= 2); for (const x of o) assert.equal(x, "Approach");
+});
+
+// ---- Backgrounds that fit the job (docs/research/adviser-backgrounds.md)
+test("cabinet nominees come from careers that fit the department, and drawing the adviser list creates nobody", () => {
+  const note = require("node:fs").readFileSync(require("node:path").join(__dirname, "../docs/research/adviser-backgrounds.md"), "utf8"); assert.match(note, /en\.wikipedia\.org/); assert.match(note, /2026-12-28/);
+  const g = pres(77); assert.deepEqual(json(g, "Object.keys(AGT.F).filter(k=>!XJOB[k]||XJOB[k].length<4)"), []);
+  for (const k of json(g, "Object.keys(AGT.F)")) assert.ok(json(g, `[0,1,2,3,4].map(()=>xcand("F",${JSON.stringify(k)},"D").job)`).every(j => json(g, `XJOB[${JSON.stringify(k)}]`).includes(j)), k);
+  g.run("G.ex.nsa=null"); const n0 = g.run("Object.keys(G.pool).length"), r0 = g.run("R"), p0 = g.run("G.sx.pid"); g.run("PDF=1;STY.pns.scan();pnsCands();PDF=0"); assert.equal(g.run("Object.keys(G.pool).length"), n0); assert.equal(g.run("R"), r0); assert.equal(g.run("G.sx.pid"), p0);
+});
+test("a career that already has an adviser, or a list on the desk, keeps those people", () => {
+  const g = pres(77); g.run("sxOpen().filter(x=>x.k=='pns').forEach(x=>sxEnd(x));globalThis.OLD=Object.values(G.pool).filter(p=>p.out&&p.nm&&p.out.how!=='died'&&!p.nsj).slice(0,3)");
+  g.run("G.ex.nsa={id:OLD[0].id,q:0,lean:'dove'};pcAdvisers()"); assert.equal(g.run("G.ex.nsa.id===OLD[0].id"), true);
+  g.run("G.ex.nsa=null;globalThis.S=sxMake('pns',G.home,{},{c:OLD.map(p=>p.id),res:0},'x')"); assert.equal(g.run("STY.pns.ask(S).opts[0].l"), "Appoint " + g.run("OLD[0].nm"));
 });

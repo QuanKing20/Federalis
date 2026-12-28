@@ -11,7 +11,11 @@ const agNm=(l,id)=>`${l=="F"?"Department":"State Department"} of ${l=="F"&&id=="
 const upperOf=l=>l=="F"?"USS":"SS",lowerOf=l=>l=="F"?"USH":"SH";
 // Two department heads (or a head and a governor or President) with one surname read as a mistake: in new games (G.lsn) the newcomer takes the next free name. Nothing is drawn.
 function secName(m){if(!G.lsn)return m;const E=G.ex&&G.ex.ag||{},tk=new Set([G.me,G.gov,G.prs,...["F","S"].flatMap(l=>(E[l]||[]).map(a=>a.head&&who(a.head)))].filter(Boolean).map(surOf));if(!tk.has(surOf(m)))return m;const w=m.nm.split(" ");m.nm=freeName(w[0],w[1],tk);return m}
-function mkSec(l,id,p,dl){const m=Object.assign(secName(nmem(dl||0,p)),{now:AGT[l][id],ag:id,lv:l,cmp:cl(.55+gs()*.2,.1,.97),yrs:2+Math.floor(rnd()*8),hi:1,amb:rnd()*.6});m.int=cl(m.int,.05,.99);pool()[m.id]=m;chron(m,`Became ${AGT[l][id]}`);return m}
+function mkSec(l,id,p,dl){const m=Object.assign(secName(nmem(dl||0,p)),{now:AGT[l][id],ag:id,lv:l,cmp:cl(.55+gs()*.2,.1,.97),yrs:2+Math.floor(rnd()*8),hi:1,amb:rnd()*.6});m.int=cl(m.int,.05,.99);if(XJOB[id])m.job=XJOB[id][Math.floor(hs(m.id,59)*XJOB[id].length)];/* a department opens the game under someone from its field; nothing is drawn */pool()[m.id]=m;chron(m,`Became ${AGT[l][id]}`);return m}
+// People who hold a post by appointment (department heads, nominees, the security adviser) have no district, no seat and no caucus, so their dossier must not claim an election.
+const apptd=m=>!!m&&!m.P&&!!(m.nsj||m.cmp!=null)&&!m.vp&&!m.lt&&!m.jlv&&!m.st&&!m.dist&&!chOf(m);
+function apptBio(m){const f=m.nm.split(" ")[0],sub=isF(m)?"She":"He",a=w=>`${/^(?:[aeio]|u(?!ni))/i.test(w)?"an":"a"} ${w}`,j=String(m.job||"public official"),r=/^retired /.test(j),y=2027+Math.floor(G.n.q/4)-(m.yrs||0),post=m.nsj&&G.ex&&G.ex.nsa&&G.ex.nsa.id===m.id?"National Security Adviser":ags("F").some(x=>x.head===m.id)?m.now||"":"";/* most states elect their attorney general, so nothing is said of state posts */
+ return`${f}, from ${homeTown(m)}, ${(m.now||post)&&!r?"was":"is"} ${a(j)}${(m.now||post)&&!r?` before becoming ${m.now||post}`:""}. ${post?`The post is filled by appointment, not election. `:""}${m.yrs?`${sub} first entered government service in ${y}. `:""}${sub} ${m.out?"was":"is"} ${ideoW(m.ideo)}.`}
 function exInit(){const E=G.ex=G.ex||{ag:{F:[],S:[]},ord:[],oid:1,em:{},dis:[],nom:[],nid:1,cr:[],bud:{},pr:[],ch:{},aid:{y:0,n:0}};
  for(const l of["F","S"]){const fresh=!E.ag[l].length;if(fresh)E.ag[l]=AGD.map(a=>({id:a[0],lv:l,iss:a[2],head:null,stf:60,mor:62,perf:62,bk:0,err:.2,hx:0,bud:1,ov:0,lq:-9}));const c=chief(l);
   // only a brand-new government is staffed here: a vacancy in a running one stays a vacancy (loading a save must never invent a person or consume the random stream)
@@ -33,7 +37,10 @@ function exFx(){for(const id in G.S){const s=G.S[id];s.agf={};for(const k in CAT
 // what a shutdown actually stops (share of a program's effectiveness lost while nonessential services are closed)
 const SDF={edu:.015,hlt:.03,inf:.06,wel:.035,hou:.06};
 // ---- people: nominees, confirmation votes (explainable terms), resignations
-function xcand(l,id,p){const c=chief(l),m=Object.assign(nmem(c.dl||0,p),{cmp:cl(.55+gs()*.22,.1,.97),yrs:2+Math.floor(rnd()*9),job:pick(["former state official","law professor","hospital executive","retired general","union organizer","corporate lawyer","county administrator","think-tank scholar","big-city deputy mayor","school superintendent"])});m.int=cl(m.int,.05,.99);return m}
+// What a nominee did before, by department: the kinds of job real secretaries came from (docs/research/adviser-backgrounds.md). One draw, as before, so nothing else in a career moves.
+const XJOB={edu:["school superintendent","state education commissioner","college president","teachers’ college dean"],hlt:["state health commissioner","hospital executive","public-health professor","university president"],inf:["big-city mayor","state transportation director","highway agency administrator","transit agency executive"],
+ wel:["union president","labor lawyer","labor economist","state labor commissioner"],hou:["big-city mayor","city housing commissioner","housing authority director","affordable-housing developer"],com:["company chief executive","investment banker","trade lawyer","state commerce director"],jus:["federal prosecutor","appeals-court judge","state attorney general","law professor"]};
+function xcand(l,id,p){const c=chief(l),m=Object.assign(nmem(c.dl||0,p),{cmp:cl(.55+gs()*.22,.1,.97),yrs:2+Math.floor(rnd()*9),job:pick(XJOB[id]||["former state official","law professor","hospital executive","retired general","union organizer","corporate lawyer","county administrator","think-tank scholar","big-city deputy mayor","school superintendent"])});m.int=cl(m.int,.05,.99);return m}
 function nomV(m,n,l,jud){const c=chief(l),P=[["Ideology fit",.5-Math.abs(m.ideo-n.ideo)*1.5],["Nominee’s party",m.p==n.p?.6:-.5],[`The ${chN(l).toLowerCase()}’s party`,m.p==c.p?.4:-.3],["Competence",(n.cmp-.5)*1.4],["Ethics record",(n.int-.5)*1.2-(n.sc?.8:0)]];
  if(jud)P.push(["Judicial philosophy",-Math.abs(m.ideo-n.ph)*.9+.3]);if(c.P)P.push(["Your standing with them",cl(m.rel/60,-1,1)]);P.push(["Local politics",(hn(m.id,n.id)-.5)*.6]);
  return{x:P.reduce((a,t)=>a+t[1],0),P}}
@@ -439,7 +446,13 @@ function exExpire(){const E=G.ex,q=G.n.q;for(const r of E.ord){if(r.st!="active"
 // The annual address (the first quarter of each year): the executive names one priority. It raises public attention to that issue (the vote model's pressure and
 // issue terms read G.sal) and the press then checks what the administration did about it a year later. A pledge is kept by a request to the legislature, an
 // executive order or a law on that issue, not by words.
-function adrKept(a){const l=a.l,k=a.k;return[...G.bills,...G.done].some(b=>b.req&&b.lvl==l&&(b.qn||0)>=a.q&&bx(b).iss.has(k))||(G.ex.ord||[]).some(o=>o.l==l&&!o.by&&o.q>=a.q&&ordHas(o,k))}
+// What government at this level has put into law on an issue since a given quarter: budgets that raised it, bills signed and orders, by name. A law passed over the executive's veto is not theirs. Pure.
+function agDone(l,k,since){const o=[],over=new Set([...(G.done||[]),...(G.arch||[])].filter(b=>/over a veto/.test(b.why||"")).map(b=>b.t));
+ for(const L of h0().laws||[]){if(!!L.fed!==(l==="F")||L.q<since||["struck","repealed"].includes(L.st))continue;const t=String(L.title||"").replace(/^\[Federal\] /,"");if(over.has(t))continue;
+  const it=(L.items||[]).map(i=>i.p).find(p=>p&&((p.k||p.area)===k&&["sp","grant","program"].includes(p.t)||k==="hou"&&p.t==="housing")&&!(p.d<0));if(!it)continue;
+  const m=/^FY(\d+) Budget$/.exec(t),n=m&&it.t==="sp"?Math.round(it.d/Math.max(1,h0().b[k])*100):0;o.push(m?`the FY${m[1]} budget${n>0?` (up ${n}%)`:""}`:`“${t}”`)}
+ return[...new Set(o)]}
+function adrKept(a){const l=a.l,k=a.k;return agDone(l,k,a.q).length>0||[...G.bills,...G.done].some(b=>b.req&&b.lvl==l&&(b.qn||0)>=a.q&&bx(b).iss.has(k))||(G.ex.ord||[]).some(o=>o.l==l&&!o.by&&o.q>=a.q&&ordHas(o,k))}
 function exAddress(){const E=G.ex,q=G.n.q,l=exLv();if(!l||q%4!=0||q<1||(E.adrQ||-9)==q)return;E.adrQ=q;
  const a=E.adr;if(a&&a.l==l&&q-a.q>=3){if(adrKept(a)){pub("promise",.5,`You made ${CATS[a.k]} your priority and acted on it`);digest(`You acted on your priority, ${CATS[a.k]}.`)}else{pub("promise",-.8,`You called ${CATS[a.k]} your priority and did nothing`);news(`${chN(l)} ${chief(l).nm} named ${CATS[a.k]} a priority and delivered nothing`,`A year after the annual address, the administration has sent no request and signed no order on ${CATS[a.k]}, critics say.`,undefined,chief(l))}E.adr=null}
  const ks=[...new Set([...(G.plat||[]),...Object.keys(CATS).sort((x,y)=>((G.sal||{})[y]||0)-((G.sal||{})[x]||0))])].filter(k=>CATS[k]).slice(0,3);

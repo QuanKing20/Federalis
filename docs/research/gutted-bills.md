@@ -8,6 +8,14 @@ A bill could reach the President with its main purpose gone and its old title st
 - House Rule XVI, clause 6, House Manual, 117th Congress (the title is amended only after passage, on the Majority Leader's offer): https://www.govinfo.gov/content/pkg/HMAN-117/html/HMAN-117-pg720.htm
 - House Practice, chapter 2, section 48 (amendments to titles): https://www.govinfo.gov/content/pkg/GPO-HPRACTICE-112/html/GPO-HPRACTICE-112-3.htm
 - Congressional Research Service RS22477 (once a House bill is referred, its sponsor cannot withdraw it; it "becomes the property of the House"): https://www.everycrsreport.com/files/20060718_RS22477_51a0a25b01079444bcc0a8c0d8f36751ed72b419.html
+- Riddick's Senate Procedure, "Postpone, Motion To", page 997 (the entry for a withdrawn bill points here; a motion to postpone indefinitely "for all practical purposes, when agreed to, is deemed to be a final disposition"): https://www.govinfo.gov/content/pkg/GPO-RIDDICK-1992/pdf/GPO-RIDDICK-1992-103.pdf
+- Montana Legislature, committee orientation 2025 (a bill is disposed of without a hearing at the sponsor's written request; the "sponsor cannot withdraw a bill after a hearing"): https://archive.legmt.gov/content/For-Legislators/orientation/2025/Committee-Procedure-and-Process-Issues.pdf
+- Maine Legislature, 124th, proposed Joint Rule on leave to withdraw (only before the hearing is advertised, and only if both committee chairs agree). This is the text of a proposed amendment, not the current rulebook: https://legislature.maine.gov/legis/bills/bills_124th/billtexts/SP004202.asp
+
+## Can a sponsor withdraw a bill?
+- U.S. House: no, once it is numbered and referred. U.S. Senate: the Senate disposes of it by a motion, not the sponsor alone. Montana: not after a hearing. Maine: only early, and only with both chairs' agreement.
+- The game's "set it aside" choice on a bill about to lose comes only after the bill has passed its first chamber, which is later than every cutoff above. So the sponsor asks the leaders, in every chamber. The leaders always agree, because the choice is offered only when the count or the chair has already stopped the bill.
+- Not checked: the other 48 states' rules.
 
 ## Rules in the game
 - Conferees who will not take an amount only one chamber passed try half of it before they drop it.

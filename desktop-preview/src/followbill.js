@@ -148,20 +148,20 @@ function fbDoomCheck(b){if(b.fbq3===b.st+":"+b.ch||G.off<0||b.ch==b.org)return;c
   if(chair&&!chair.P&&!chairOK(chair,b,-.3)){b.fbq5=1;
    post("chair",{key:"fz"+b.id,sub:"fbdoom",tag:"Your bill",mid:chair.id,bill:b.id,ch:o,pri:12,dl:2,t:`Chair ${chair.nm} will not take up “${b.t}”`,
     body:`“${b.t}” has passed the ${CHN[b.org]}, but Chair ${chair.nm} (${chair.p}) of the ${CHN[o]} ${C.nm} Committee refuses to bring it to a markup, so the committee never votes. ${b.carry&&who(b.carry)?fbNm(who(b.carry),o)+" is carrying it.":""}`.trim(),
-    why:"A chair who refuses to schedule a markup can only be moved by trust or by a change that answers the objection. Meeting the chair is one slot. Pulling the bill leaves no recorded loss; waiting lets the session clock decide.",
-    opts:[{id:"talk",l:`Meet Chair ${chair.nm} (1 slot)`},{id:"fbpull",l:"Pull it and refile next session"},{id:"ok",l:"Wait and see"}]});return true}}
+    why:"A chair who refuses to schedule a markup can only be moved by trust or by a change that answers the objection. Meeting the chair is one slot. The bill has already passed one chamber, so it is no longer yours to withdraw, but leaders seldom refuse to set aside a bill that cannot pass. That leaves no recorded loss; waiting lets the session clock decide.",
+    opts:[{id:"talk",l:`Meet Chair ${chair.nm} (1 slot)`},{id:"fbpull",l:"Ask the leaders to set it aside and refile next session"},{id:"ok",l:"Wait and see"}]});return true}}
  if(b.st=="committee"){const C=cmte(o,b.cm);if(!C)return;const M=C.mem.map(who).filter(Boolean),need=Math.floor(M.length/2)+1,V0=b.ver[o]||b.p,orig=yesN(M,b,V0);if(orig>=need)return;
   const c=compromise(b,V0,M,need);if(yesN(M,b,c.P)>=need)return; // a winnable amendment is the chair's offer instead
   const chair=who(C.chair);msg={t:`“${b.t}” is headed for a loss in the ${CHN[o]}`,body:`${orig} of the ${M.length} members of the ${CHN[o]} ${C.nm} Committee would vote to report it; ${need} are needed, and no amendment gets it there.${b.carry&&chair&&b.carry===chair.id?` Chair ${chair.nm} (${chair.p}) is carrying it, but the committee will not go along.`:`${chair&&!chair.P?` Chair ${chair.nm} (${chair.p}) is not going to move it.`:""} ${b.carry&&who(b.carry)?fbNm(who(b.carry),o)+" is carrying it.":""}`}`}}
  else if(b.st=="calendar"){const w=fbCount(b,o);if(w.y>=w.need-4)return;msg={t:`“${b.t}” is headed for a loss in the ${CHN[o]}`,body:`The ${CHN[o]} count is ${w.yf} Yea, ${w.nf} Nay, ${w.u} undecided; ${w.t}. ${b.carry&&who(b.carry)?fbNm(who(b.carry),o)+" is carrying it.":""}`}}
  if(!msg)return;b.fbq3=b.st+":"+b.ch;
- const opts=[{id:"fbpull",l:"Pull it and refile next session"}];let mid;b.fbalt=null;
+ const opts=[{id:"fbpull",l:"Ask the leaders to set it aside and refile next session"}];let mid;b.fbalt=null;
  if(b.st=="committee"){const g=fbCarrierBest(b);if(g){b.fbalt=g.m.id;opts.push({id:"fbcarry",l:`Ask ${fbNm(g.m,o)} to carry it instead: ${g.n} of ${g.of} votes, ${g.need} needed (1 slot)`})}
   else{const h=fbWaverer(b);if(h){mid=h.id;opts.push({id:"talk",l:`Talk to ${fbNm(h,o)}, the member closest to a Yea (1 slot)`})}}}
  else{const alt=fbAltCarrier(b);if(alt){b.fbalt=alt.id;opts.push({id:"fbcarry",l:`Ask ${fbNm(alt,o)} to carry it instead (1 slot)`})}}
  opts.push({id:"fbfight",l:"Let it go to the vote and lose on the record"});
  post("chair",{key:"fd"+b.id,sub:"fbdoom",tag:"Your bill",mid,bill:b.id,ch:o,pri:12,dl:2,t:msg.t,body:msg.body.trim(),
-  why:"Pulling a bill costs no recorded loss, and the lessons carry over to the next filing. A different carrier changes who speaks to the chair. Losing on the record costs the bill, but the members who fought beside you remember it.",opts});return true}
+  why:"The bill has already passed one chamber, so it is no longer yours to withdraw, but leaders seldom refuse to set aside a bill that is about to lose. There is no recorded loss, and the lessons carry over to the next filing. A different carrier changes who speaks to the chair. Losing on the record costs the bill, but the members who fought beside you remember it.",opts});return true}
 // The next-best supporter in the second chamber who is not already carrying it (same ordering as carryPick).
 function fbAltCarrier(b){const o=b.ch,bb=bv(b,b.ver[o]||b.p),C=cmte(o,b.cm),onC=m=>!!(C&&C.mem.includes(m.id));
  return members(o).filter(m=>!m.P&&m.id!=b.carry&&vote(m,bb)>.05).sort((x,y)=>(onC(y)-onC(x))||((y.yrs+2*y.amb)-(x.yrs+2*x.amb))||x.id-y.id)[0]||null}
@@ -196,8 +196,8 @@ function fbAct(it,oid){if(it.sub=="fb"&&oid=="fbpress")return fbPressAct(it);if(
  if(it.sub=="fbdesk")return fbDeskAct(it,oid);
  if(it.sub=="fbstall")return oid=="fbpress"?fbPressAct(it):"You let it wait. The session clock keeps running.";
  const b=G.bills.find(x=>x.id==it.bill);if(!b||!["committee","calendar"].includes(b.st))return"The bill is no longer waiting in the other chamber.";
- if(oid=="fbpull"){const ch=b.ch;b.st="dead";b.why="You withdrew it before the vote; no loss is on the record.";b.end=G.n.q;log(b,ch,"dead","The sponsor withdrew the bill before the vote, so no loss is recorded. It can be refiled next session.");if(typeof learnFrom=="function")learnFrom(b);
-  const car=b.carry&&who(b.carry);if(car&&!car.P)remember(car,"note",0,"you pulled the bill rather than lose it",b.id);return"You pulled it. The record shows no vote, and the hearing record and objections carry over when you refile."}
+ if(oid=="fbpull"){const ch=b.ch;b.st="dead";b.why="The leaders set it aside at your request before a vote; no loss is on the record.";b.end=G.n.q;log(b,ch,"dead","The leaders set the bill aside at the sponsor’s request, so no loss is recorded. It can be refiled next session.");if(typeof learnFrom=="function")learnFrom(b);
+  const car=b.carry&&who(b.carry);if(car&&!car.P)remember(car,"note",0,"you had the bill set aside rather than lose it",b.id);return"The leaders set it aside at your request. The record shows no vote, and the hearing record and objections carry over when you refile."}
  if(oid=="fbcarry"){if(G.cap<1)return"Your schedule is full this quarter.";const alt=(b.fbalt&&who(b.fbalt))||fbAltCarrier(b);if(!alt)return"No other member is willing to carry it.";G.cap--;b.carry=alt.id;b.cos=(b.cos||[]).includes(alt.id)?b.cos:(b.cos||[]).concat([alt.id]);
   log(b,b.ch,"carry",`${fbNm(alt,b.ch)} took over carrying the bill in the ${CHN[b.ch]}.`);return`${fbNm(alt,b.ch)} will carry it from here.`}
  if(oid=="fbfight"){b.fbfight=1;return"You let it go to the vote. Whatever the count, the members who fight beside you will remember."}

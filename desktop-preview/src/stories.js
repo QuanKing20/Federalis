@@ -151,7 +151,7 @@ STY.cor={gap:9,title:s=>`Questions about contracts at the ${agDp(s.d.l,s.d.aid)}
   return""},auto:s=>"The allegations ran without a response from you."};
 // ============================================================ agency failure: real backlogs hurt real people
 STY.agf={title:s=>`The ${agDp(s.d.l,s.d.aid)} is failing`,
- scan(){if(!G.ex)return[];const o=[];for(const l of["S"])for(const a of G.ex.ag[l]){const bad=(55-a.perf)/30+a.bk/40;if(bad<.35)continue;o.push({key:"agf"+l+a.id,sc:G.home,w:bad*2,cool:12,go:()=>STY.agf.mk(l,a)})}return o},
+ scan(){if(!G.ex||PLPRES())return[];/* a state department answers to its governor, not to the President */const o=[];for(const l of["S"])for(const a of G.ex.ag[l]){const bad=(55-a.perf)/30+a.bk/40;if(bad<.35)continue;o.push({key:"agf"+l+a.id,sc:G.home,w:bad*2,cool:12,go:()=>STY.agf.mk(l,a)})}return o},
  mk(l,a){const h=headOf(a),GM={edu:"tea",hlt:"hos",wel:"sen",hou:"ten",inf:"cha"},nm="The "+agDp(l,a.id),t=sxMake("agf",G.home,{a:{k:"a",id:a.id,l},...(h?{o:{k:"p",id:h.id}}:{}),g:{k:"g",id:GM[a.iss]||"cha"}},{l,aid:a.id,p0:a.perf,bk0:a.bk},`${nm} performs at ${Math.round(a.perf)}/100 with ${Math.round(a.bk)} points of backlog: staffing ${Math.round(a.stf)}%, morale ${Math.round(a.mor)}.`,{her:"Advocates say budget cuts left the agency unable to serve people.",dis:"Critics say the agency is bloated and badly run."});
   sxLog(t,`Residents report long waits at the ${agDp(l,a.id)}.`);sxCover(t,`Long lines and lost files at the ${agDp(l,a.id)}`,t.why,"",""); return t},
  urgent:s=>false,

@@ -294,8 +294,8 @@ function qrBuild(s0,k,desk,headlines,msgText){if(!s0)return null;const s1=qrSnap
    const pc=Object.values(st.cast||{}).find(c=>c.k=="p"&&who(c.id));let tx=[];const seen=new Set();
    for(const e of ent){const t=String(e.t).replace(/You let the moment pass on [“"][^”"]*[”"]\.?/,"You let it pass.").trim();if(t&&!seen.has(t)){seen.add(t);tx.push(t)}}
    let out="";for(const t of tx){if((out+" "+t).length>230&&out)break;out+=(out?" ":"")+t}
-   ev.push({sid:st.id,t:st.t||"A development",x:out,id:pc?pc.id:null,w:(ent.some(e=>e.y)?3:0)+ent.length+(st.sc==G.home?1:0)})}}catch(e){}
- const top=[];for(let n=0;n<3&&ev.length;n++){let bi=0;for(let j=1;j<ev.length;j++)if(ev[j].w>ev[bi].w)bi=j;top.push(ev.splice(bi,1)[0])}
+   ev.push({sid:st.id,t:st.t||"A development",x:out,id:pc?pc.id:null,w:(ent.some(e=>e.y)?3:0)+ent.length+(G.off===2?st.k==="frc"?6:PDK.includes(st.k)?2:0:st.sc==G.home?1:0)})}}catch(e){}
+ const top=[];for(let n=0;n<3&&ev.length;n++){let bi=0;for(let j=1;j<ev.length;j++)if(ev[j].w>ev[bi].w)bi=j;const e=ev.splice(bi,1)[0];if(e.id!=null&&top.some(t=>t.id===e.id))e.id=null;/* one face, once */top.push(e)}
 
  const also=[],sn0=new Set();for(const h of headlines||[]){const t=String(h).trim().replace(/^./,c=>c.toUpperCase());if(t.length<12||sn0.has(t)||top.some(e=>t.includes(e.t)))continue;sn0.add(t);also.push(t)}
  const q1=s1.q;return{g:G,q:q1,k,msg:msgText,also,title:k>1?qlab(s0.q+1)+" to "+qlab(q1):qlab(q1),yr:k>=4,rows,ev:top,desk}}

@@ -7,6 +7,10 @@ const FRK={
  border:{t:"Clash on a disputed frontier",why:"Forces of a rival power and an allied nation exchanged fire on a disputed frontier. The ally has asked for support and the rival has warned against interference.",news:"Fighting erupts on a disputed frontier",nb:"A rival power and an American ally exchanged fire overnight. Allied governments are watching Washington."},
  cyber:{t:"Cyberattack on American infrastructure",why:"Hackers linked to a foreign government disrupted payment systems and parts of the power grid. Companies are restoring service and investigators are tracing the intrusion.",news:"Cyberattack disrupts payments and power",nb:"Officials say a foreign government is behind the intrusion. Businesses report days of lost sales."},
  oil:{t:"Oil supply disrupted overseas",why:"A conflict abroad has closed a major shipping route. Crude oil prices are jumping and analysts expect higher gasoline and shipping costs.",news:"Oil jumps as a shipping route closes",nb:"Prices at the pump are rising and airlines and trucking firms warn of higher costs."},
+ // three more kinds reach a President (docs/research/crises-abroad.md): the record of real crises is not only borders and shipping
+ test:{t:"A hostile power tests a nuclear weapon",why:"A government already under sanctions has set off a nuclear device underground and says it can now fit one to a missile. Neighboring allies want to know what Washington will do.",news:"Nuclear test alarms the world",nb:"Seismic stations picked up the blast before dawn. Allies nearby have called emergency meetings.",pres:1},
+ chem:{t:"Chemical weapons used on civilians",why:"A government fighting a civil war appears to have used a banned gas on a rebel town. Hundreds are reported dead, and allies are asking whether Washington will answer.",news:"Gas attack kills hundreds in a civil war",nb:"Doctors describe victims who could not breathe. The government denies it used a banned weapon.",pres:1},
+ embassy:{t:"American embassy under siege",why:"Armed men backed by a foreign government have surrounded an American embassy, and staff are sheltering inside. Local police have pulled back.",news:"Armed crowd surrounds an American embassy",nb:"Families of the staff are waiting for word. The host government says it is trying to restore order.",pres:1},
  ally:{t:"An ally asks for help",why:"A treaty ally faces a military buildup on its border and has asked Washington for ships, aircraft and a public show of support.",news:"An ally appeals to Washington",nb:"The government of a treaty ally asked for American forces as tensions on its border rise."}};
 // all chance here comes from hashes of a per-game seed and the quarter, so it never consumes (or disturbs) any random stream
 function frInit(){return G.fr||(G.fr={tn:38,rd:50,al:60,n:0,last:-9,sd:Math.abs(Math.floor(R))%100003})}
@@ -53,10 +57,10 @@ function wpStep(s){const d=s.d,f=frInit(),da=G.n.q-d.dq;if(d.wp===4||d.dq==null)
   if(!d.ovs){d.ovs=1;news("Lawmakers say the deployment has outrun the War Powers clock",`The 60 days have passed without an authorization. ${opp>0?"Opposition leaders in Congress threaten funding limits.":"Members of both parties ask for a vote."}`);sxLog(s,"Oversight begins: the clock has run without authorization.")}}}
 STY.frc={title:s=>s.d.t,gap:8,
  scan(){const f=frInit(),b=(f.tn-44)/10;if(G.off<0||G.n.q<8||b<.1||G.n.q-f.last<6)return[];return[{key:"fr"+Math.floor(G.n.q/4),sc:G.home,w:5+b*5,cool:6,go:()=>STY.frc.mk()}]},
- mk(){const f=frInit(),K=["border","cyber","oil","ally"][Math.floor(frH(f,2,G.n.q)*4)],sv=Math.round(cl(1+(f.tn-46)/20-(f.rd-50)/70,.5,2.5)*10)/10,k=FRK[K],p=frPres();
-  f.last=G.n.q;f.n++;
+ mk(){const f=frInit(),L=PLPRES()?Object.keys(FRK).filter(k=>!(f.ks||[]).includes(k)):["border","cyber","oil","ally"],/* a President never meets a kind again until three others have come */K=L[Math.floor(frH(f,2,G.n.q)*L.length)],sv=Math.round(cl(1+(f.tn-46)/20-(f.rd-50)/70,.5,2.5)*10)/10,k=FRK[K],p=frPres();
+  f.last=G.n.q;f.n++;if(PLPRES())f.ks=[...(f.ks||[]),K].slice(-3);
   const s=sxMake("frc",G.home,p&&!p.P?{p:{k:"p",id:p.id}}:{},{t:k.t,ty:K,sev:sv,res:0},k.why,{her:"Defense hawks demand a firm response.",dis:"Critics say the administration let tensions build."});
-  sxLog(s,k.t+".");sxCover(s,k.news,k.nb,"A foreign crisis tests Washington","A foreign crisis tests the administration");
+  sxLog(s,PLPRES()?k.nb.split(". ")[0].replace(/\.$/,"")+".":k.t+".");sxCover(s,k.news,k.nb,"A foreign crisis tests Washington","A foreign crisis tests the administration");
   if(K=="oil")G.n.sk=(G.n.sk||0)+.3*sv;if(K=="cyber"){G.n.sk=(G.n.sk||0)+.12*sv;fxOneOff(3*sv)}
   return s},
  urgent:s=>s.stg==0&&PLPRES(),
