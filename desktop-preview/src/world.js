@@ -52,7 +52,7 @@ function favPrune(){if(!G.fav)return;for(const f of G.fav)if(f.called!=null&&!G.
  G.fav=G.fav.filter(f=>G.n.q-(f.q||0)<FAVAGE&&f.c!=null&&f.d!=null&&who(f.c)&&who(f.d))}
 // The sponsor receives the commitment and owes the supporting colleague the return favor.
 function favOwed(b,sp,c,why){G.fav.push({c:sp.id,d:c.id,q:G.n.q,bill:b.id});G.favMade=(G.favMade||0)+1;if(G.fav.length>60)G.fav.shift();
- buzz("deal",`${nm2(sp)} won ${nm2(c)}’s vote for “${b.t}” and now owes a favor in return.${why?` ${why}`:""}`,[sp.id,c.id])}
+ buzz("deal",`${[`${nm2(sp)} won ${nm2(c)}’s vote for “${b.t}” and now owes a favor in return.`,`${nm2(c)} will vote for “${b.t}”, and ${nm2(sp)} owes a favor for it.`,`${nm2(sp)} got ${nm2(c)} on “${b.t}” by promising a favor later.`][Math.floor(hn(c.id+sp.id,b.id)*3)%3]}${why?` ${why}`:""}`,[sp.id,c.id])}
 // a promise given on the merits: nothing is owed for it
 function gaveWord(b,sp,c){G.wordN=(G.wordN||0)+1;const k=Math.floor(hn(c.id,b.id)*3)%3,own=chType(c)=="keeper";
  buzz("deal",own?[`${nm2(c)} read “${b.t}”, asked ${nm2(sp)} two questions and promised a vote. Nothing is owed for it.`,`${nm2(c)} will vote for ${nm2(sp)}’s “${b.t}” and turned down a favor in return.`,`${nm2(sp)} has ${nm2(c)}’s word on “${b.t}”. ${nm2(c)} does not take favors for votes.`][k]

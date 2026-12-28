@@ -53,14 +53,14 @@ function mdRetire(m){const age=mdAge(m),y=m.yrs||0,L=mdGoals(m).find(g=>g.k=="le
 // Why each kind of person leaves (character.js): [how much likelier than usual, an added chance, the reason as a sentence]. Pure; read by retirement, by willRun and by the news.
 // The factors are set so that members as a whole leave about as often as before (docs/research/npc-electoral-calibration.md).
 const mdTerm=m=>8+2*Math.floor(hn(m.id||0,41)*5); // the years a person of their word told voters they would serve
-function mdLeave(m){if(typeof chType!="function"||!m||m.P)return[1,0,""];const T=chType(m),y=m.yrs||0,ch=typeof chOf=="function"?chOf(m):"";if(typeof cnLast=="function"&&cnLast(m))return[1,0,`${m.nm} is going home to be with family.`];const ld=ch&&G.ld&&G.ld[ch],out=!!(ld&&ld.maj&&ld.maj!=m.p),n=m.nm;
- if(T=="keeper"){const t=mdTerm(m);return y>=t?[1,.35,`${n} told voters it would be ${t} years at most, and is keeping to it.`]:[.6,0,""]}
- if(T=="loyalist")return out?[1.4,.02,`${n} says it is time for someone else to carry the party’s seat.`]:[.75,0,""];
- if(T=="dealer")return out?[1.4,.02,`${n} says there is not much to be done from the minority.`]:[.75,0,""];
- if(T=="fighter")return Math.abs(m.dl||0)<6?[.4,0,""]:[1.15,0,`${n} says the seat is safe and the fight is somewhere else.`];
- if(T=="climber")return y>=10&&mdAge(m)>=58?[1.7,.03,`${n} had hoped for higher office and says that time has passed.`]:[.7,0,""];
- if(T=="crusader")return mdCauseWon(m,ch)?[1.3,.08,`${n} came to do something about ${CATS[m.cat]}, and there is a law now.`]:[.75,0,""];
- return y>=6?[1.2,.02,`${n} wants to live at home again.`]:[.7,0,""]}
+function mdLeave(m){if(typeof chType!="function"||!m||m.P)return[1,0,""];const T=chType(m),y=m.yrs||0,ch=typeof chOf=="function"?chOf(m):"";if(typeof cnLast=="function"&&cnLast(m))return[1,0,"They are going home to be with family."];const ld=ch&&G.ld&&G.ld[ch],out=!!(ld&&ld.maj&&ld.maj!=m.p),w=(...L)=>L[Math.floor(hn(m.id||0,83)*L.length)%L.length];
+ if(T=="keeper"){const t=mdTerm(m);return y>=t?[1,.35,y>t?`They had promised voters no more than ${t} years, and stayed only to finish the term.`:w(`They told voters it would be ${t} years at most, and are keeping to it.`,`They set a limit of ${t} years when they first ran, and this is it.`,`“I said ${t} years,” they told reporters, and took no questions.`)]:[.6,0,""]}
+ if(T=="loyalist")return out?[1.4,.02,w("They say it is time for someone else to carry the party’s seat.","They told the caucus first, and offered to help whoever the party picks.","They say the party needs a new face in the seat while it is out of power.")]:[.75,0,""];
+ if(T=="dealer")return out?[1.4,.02,w("They say there is not much to be done from the minority.","They say nobody buys what the minority has to sell.","They tell friends that the last two years were all talk and no deals.")]:[.75,0,""];
+ if(T=="fighter")return Math.abs(m.dl||0)<6?[.4,0,""]:[1.15,0,w("They say the seat is safe and the fight is somewhere else.","They say they are bored, and that a safe seat will do that.","They say they never liked winning without a contest.","Asked why, they said that nobody here fights back any more.")];
+ if(T=="climber")return y>=10&&mdAge(m)>=58?[1.7,.03,w("They had hoped for higher office, and say that time has passed.","Friends say they had waited for a bigger office to open, and stopped waiting.","They once hoped to go further. They say this was far enough.")]:[.7,0,""];
+ if(T=="crusader")return mdCauseWon(m,ch)?[1.3,.08,w(`They came to do something about ${CATS[m.cat]}, and there is a law now.`,`They say the law on ${CATS[m.cat]} was what they came for.`,`They ran on ${CATS[m.cat]}. With a law passed, they say the work is in other places now.`)]:[.75,0,""];
+ return y>=6?[1.2,.02,w("They want to live at home again.","They say they have missed too many suppers.","They say the drive has gotten longer every year.","They want to be somewhere people know them without the title.")]:[.7,0,""]}
 // a law on the cause this person came for, filed within the last two and a half years
 function mdCauseWon(m,ch){return(G.done||[]).some(b=>b.st=="law"&&G.n.q-(b.qn==null?-99:b.qn)<10&&(!ch||(ch=="SH"||ch=="SS")==(b.lvl!="F"))&&chOnCause(m,b))}
 // "why" text for the dossier: the person's ambition in plain words, from their stored goal and plan (pure)

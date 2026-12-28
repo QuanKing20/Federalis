@@ -53,16 +53,19 @@ test("each kind leaves office for a reason of its own, and the reason is true", 
     o.lim=lim;o.k0=set("keeper",{yrs:lim-1});o.k1=set("keeper",{yrs:lim});m.p=LD.maj;o.l0=set("loyalist");o.d0=set("dealer");m.p=LD.maj=="D"?"R":"D";o.l1=set("loyalist");o.d1=set("dealer");
     o.f0=set("fighter",{dl:2});o.f1=set("fighter",{dl:20});const D=G.done;G.done=[];o.c0=set("crusader");const b=mkB("Clinic Act",[{t:"sp",k:"hlt",d:1}],{id:0,p:"D"},h0(),G.bid++);Object.assign(b,{st:"law",ch:"SH",lvl:"S",qn:G.n.q,ver:{SH:b.p}});G.done=[b];o.c1=set("crusader");G.done=D;
     o.h0=set("homebody",{yrs:2});o.h1=set("homebody",{yrs:8});return JSON.stringify(o)})()`));
-  for (const [a, b, re] of [["k0", "k1", /told voters/], ["l0", "l1", /party/], ["d0", "d1", /minority/], ["f0", "f1", /safe/], ["c0", "c1", /healthcare/], ["h0", "h1", /home/]]) {
+  for (const [a, b, re] of [["k0", "k1", /years/], ["l0", "l1", /party/], ["d0", "d1", /minority|no deals/], ["f0", "f1", /safe|contest|fights back/], ["c0", "c1", /healthcare/], ["h0", "h1", /home|suppers|drive|know them/]]) {
     assert.equal(r[a][2], "", a); assert.match(r[b][2], re); assert.ok(r[b][0] > r[a][0], `${b} is likelier to leave than ${a}`);
   }
   assert.ok(r.k1[2].includes(`${r.lim} years`));
+  // in the news of one election, people of one kind do not all give the same sentence, and nobody who overstayed a promise is said to have kept it to the day
+  const v = JSON.parse(g.run(`(()=>{const m=members("SH").find(m=>!m.P),id=m.id,o={};for(const k of ["fighter","homebody"]){m.chr=k;m.yrs=8;m.dl=20;o[k]=new Set();for(let i=0;i<40;i++){m.id=9000+i;o[k].add(mdLeave(m)[2])}o[k]=[...o[k]]}m.id=id;m.chr="keeper";m.yrs=mdTerm(m)+2;o.late=mdLeave(m)[2];return JSON.stringify(o)})()`));
+  assert.equal(v.fighter.length, 4); assert.equal(v.homebody.length, 4); assert.match(v.late, /stayed only to finish the term/);
 });
 
 test("the reason a friend left is part of their goodbye", () => {
   const g = world("OH", 21);
-  const body = g.run(`(()=>{const m=members("SH").find(m=>!m.P&&m.p==G.me.p);m.chr="homebody";m.yrs=9;const why=mdLeave(m)[2];for(let i=0;i<3;i++)remember(m,"help",5,"you put something for their district in your Clinic Act",i+1);retire(m,"retired","Retired from the State House");m.out.why=why;gbVisit(m,{neg:0,s:20});return G.inbox.find(i=>i.key=="bye"+m.id).body})()`);
-  assert.match(body, /wants to live at home again\./);
+  const body = g.run(`(()=>{const m=members("SH").find(m=>!m.P&&m.p==G.me.p);m.chr="homebody";m.yrs=9;const why=mdLeave(m)[2];for(let i=0;i<3;i++)remember(m,"help",5,"you put something for their district in your Clinic Act",i+1);retire(m,"retired","Retired from the State House");m.out.why=why;gbVisit(m,{neg:0,s:20});return JSON.stringify([why,G.inbox.find(i=>i.key=="bye"+m.id).body])})()`), [why, text] = JSON.parse(body);
+  assert.ok(why.length > 20); assert.ok(text.includes(why), text);
 });
 
 test("years of service are the years that passed, in every chamber, and the average stays near Congress's", () => {

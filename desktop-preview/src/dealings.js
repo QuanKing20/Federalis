@@ -9,7 +9,7 @@ const dlNames=L=>L.length<2?L.join(""):L.slice(0,-1).join(", ")+" and "+L[L.leng
 // ---- a colleague asks for a vote: what moves each kind. [change in willingness, the reason a reporter would give]
 function dlWill(c,sp,b){const T=chType(c);
  if(T=="loyalist"){const L=chLeader(c,b.ch),s=L&&b.cmt&&b.cmt[L.id]||0;if(s<0)return[-.35,""];if(s>0)return[.3,`${L.nm} was already for it, and that settled the matter.`];return c.p==sp.p?[.1,"It was their own side asking."]:[-.15,""]}
- if(T=="dealer")return[.25,"The price was a favor, and it will be collected."];
+ if(T=="dealer")return[.25,["","There was some haggling first.","The terms were settled over lunch.","It took three offers.",""][Math.floor(hn(c.id,(b.id||0)+5)*5)%5]];
  if(T=="climber"){const w=whipN(b,b.ch);return w.y>=w.need?[.2,"The count was already looking good."]:[-.15,""]}
  if(T=="crusader")return chOnCause(c,b)?[.25,`It is a bill on ${CATS[c.cat]}, and that was enough.`]:[-.1,""];
  if(T=="homebody")return chOnCause(c,b)?[.15,`It does something about ${CATS[c.cat]}, which is what people at home ask them about.`]:[-.05,""];
