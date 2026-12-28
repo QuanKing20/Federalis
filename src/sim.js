@@ -3,7 +3,7 @@ function tick(sim){const n=G.n,S=G.S,h=S[G.home];
  n.q++;if(G.off>=0)G.yrs+=.25;svTick();wrTick();
  natStep(n);
  for(const id in S){const s=S[id];
-  if(rnd()<s.risk**3*.02){const da=2+2*rnd(),dk=pick(["Hurricane","Wildfire","Flood","Tornado outbreak"]);s.sh+=da;if(G.ex)exDisaster(id,dk,da);news(`${dk} hits ${sn(id)}`,`Business closures lift joblessness about ${f1(s.sh)} points until rebuilding catches up; repair costs strain the state budget.`)}
+  if(rnd()<rPower(s.risk,3)*.02){const da=2+2*rnd(),dk=pick(["Hurricane","Wildfire","Flood","Tornado outbreak"]);s.sh+=da;if(G.ex)exDisaster(id,dk,da);news(`${dk} hits ${sn(id)}`,`Business closures lift joblessness about ${f1(s.sh)} points until rebuilding catches up; repair costs strain the state budget.`)}
   s.pend=s.pend.filter(x=>x.due>n.q||(ap(s,x.p),false));if(s.laws)sched(s,n.q);stepS(s,n);s.hist.push([s.u,s.w,s.pop,s.pov,s.h,s.res,s.rv,s.tot]);if(s.hist.length>60)s.hist.shift()}
  agg();fedPolitics();fedStep();natAgg();procTick();officeTick();econEvents();worldTick();exTick();ctTick();sxTick();
  if(h.cutq>.01){h.cutn=(h.cutn||0)+1;const k=h.cutn,pc=f1(h.cutq*100);
@@ -16,12 +16,15 @@ function tick(sim){const n=G.n,S=G.S,h=S[G.home];
  if(n.q%4==3){const o=h.hist[h.hist.length-5]||h.hist[0];news(`${yr} in review: ${sn(G.home)}`,`Unemployment ${f1(o[0])}% to ${f1(h.u)}%, pay $${f1(o[1])}k to $${f1(h.w)}k (inflation ${f1(n.inf)}%), poverty ${f1(o[3])}% to ${f1(h.pov)}%, housing ratio ${f2(o[4])} to ${f2(h.h)}. ${h.why.u}`);if(yr%2==0||calOdd(G.home,yr))elect(yr)}
  if(G.me.cit&&G.off>=0&&!G.me.held){G.me.held=1;try{grSworn()}catch(e){}}
  campTick();
- lbills();G.cap=slotMax();if(!sim)sv("A",1)}
+ lbills();if(G.cv&&(!G.bills.some(b=>b.id==G.cv.bid)||!who(G.cv.mid)))G.cv=null;
+ G.cap=slotMax();if(!sim)sv("A",1)}
 const seatUp=(o,yr)=>(o==0&&seatUpC(G.home,"SH",yr,G.me))||(o==4&&yr%2==0)||(o==3&&seatUpC(G.home,"SS",yr,G.me))||(o==5&&((members("USS").find(m=>m.P)||{}).cls==clsOf(yr)));
 function driftDist(){const seen=new Set(),f=m=>{if(!m||seen.has(m)||m.dl==null||!m.ar||(m.dst&&m.dst.sw))return;seen.add(m);const t=DK.find(k=>k.k==m.ar);if(!t)return;m.dl=cl(m.dl+t.tr*.7+(rnd()-.5)*.5,-85,85);if(m.dst)m.dst.dl=m.dl};for(const c of CHALL)members(c).forEach(f);f(G.me)}
 function elect(yr){driftDist();const h=G.S[G.home],n=G.n,me=G.me,mood=.6*h.mood+.4*n.mood,out=[],held=G.off,up0=seatUp(held,yr),C0=G.camp&&G.camp.yr==yr&&!G.camp.dead?G.camp:null,ran=C0?C0.k:G.run=="none"||sitOut(yr)?"none":"seat";
  const R=campElection(yr,out,mood);
  if(ran!="seat"&&G.off==held&&held!=1&&held!=2&&held>=0&&up0){G.off=-1;out.push([ran=="none"?"You leave office":"You are out of office",ran=="none"?"You did not seek re-election, so your term ended and a successor was chosen. You can run again at the next election.":"Your seat was on the ballot while you ran for another office, so you no longer hold it."])}
+ // Election night must describe the office held after any simultaneous seat expiry.
+ if(C0&&C0.res&&G.en)G.en.cons=consq(C0,C0.res);
  G.run=G.off<0&&G.me.cit&&!G.me.held?"none":"seat";if(G.me.nr&&G.me.nr.yr<=yr)delete G.me.nr;G.E=out;IX=null;syncSeat();prunePool();
  const t=R.SH.t,L=G.leg.filter(act),d=L.filter(m=>m.p=="D").length;
  if(!R.SH.none)news(`${yr} state legislative elections`,`Democrats net ${t.D-t.R>=0?"+":""}${t.D-t.R} seats; the chamber is now D ${d}, R ${L.length-d}. ${R.SH.def} incumbents lost and ${R.SH.ret} retired${R.SH.back?`, with ${R.SH.back} comeback${R.SH.back>1?"s":""}`:""}. Statewide mood ${sg(h.mood)} (real pay ${sg(h.rwg)}%, unemployment change ${sg(h.du*4)} points a year) favored the ${(G.gov.p=="D")==(mood>0)?"Democrats":"Republicans"}.`);
@@ -79,7 +82,7 @@ function intro(){const d=DR;if(!d||!d.P.length)return;const opts=introOpts(),ch=
  if(!dfFresh()){msg=dfSame()?"Time has passed or the law has changed since you analyzed this draft. Analyze it again before you introduce it, so the bill that is filed is the bill you reviewed.":"You changed the draft after analyzing it. Analyze it again before you introduce it, so the bill that is filed is the bill you reviewed.";DRC=0;return render()}
  if(d.bad.length&&!d.acc){msg="This draft has rejected provisions. Correct them, or accept the revised bill (without them) before you introduce it.";return render()}
  if(!canFile())return render();
- {const key=provSig(d.P),dup=G.bills.find(b=>(G.off==1||G.off==2?!!b.req:b.sp.id==0&&!b.req)&&b.ch==ch&&["committee","calendar","conference"].includes(b.st)&&provSig(b.p)==key);
-  if(dup){msg=`You already have “${dup.t}” moving through the ${CHN[ch]}: it is in ${dup.st=="committee"?"committee":"the floor queue"}. Amend that bill, or wait for a decision before filing the same provisions again.`;return render()}}
+ {const dup=liveTwin(ch,d.P,null,true);
+  if(dup){msg=`You already have “${dup.t}” in ${dup.st=="exec"?"executive review":dup.st=="conference"?"conference":"the "+CHN[dup.ch]}. Wait for a decision before filing the same provisions again.`;return render()}}
  G.fl=(G.fl||0)+1;const h=G.S[G.home],ex=G.off==1||G.off==2,me=G.me,ld=G.ld[ch],sid=ex?(ld.maj==me.p?ld.lead:ld.min):0,
   b=mkB(esc(d.title||autoTitle(d.txt||TXT))||"Custom Act",d.P,{id:sid,p:me.p},h,G.bid++);if(d.bad.length)b.drop=d.bad.map(x=>x.c);fileBill(b,ch,ex);if(DFID){G.drafts=(G.drafts||[]).filter(x=>x.id!=DFID);DFID=0}{const x=bx(bv(b,d.P));G.me.eff=G.me.eff||{};x.iss.forEach(k=>G.me.eff[k]=(G.me.eff[k]||0)+1)}DR=null;DRC=0;tab="Legislature";CHV=ch;render()}

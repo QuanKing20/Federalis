@@ -1,2 +1,5 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
+
+# Preserve the launcher's byte-exact desktop inventory on Windows.
+desktop-preview/** -text -eol
