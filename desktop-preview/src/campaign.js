@@ -87,13 +87,28 @@ function vpEnsure(){if(G.prs&&!vpOf())vpMake(G.prs,true)}
 function presExit(){const p=G.prs;if(!p||p.P||!p.id||Y0()%4===0||contested(p)||(G.camp&&!G.camp.dead&&G.camp.k==="pres"))return;const a=ageOf(p);if(a<50)return;const an=Math.min(.5,.0014*Math.exp(.088*(a-50))),q4=1-Math.pow(1-an,.25);if(!(hn(p.id,G.n.q+31)<q4))return;
  const v=vpOf(),w=v&&v.p===p.p&&v.id!=null?v:mkExec("President",p.p,h0().lean);w.hi=3;news(`President ${p.nm} dies`,`President ${p.nm} (${p.p}) died in office at ${a}. ${w.nm} (${w.p}), the Vice President, took the oath of office and will serve out the term.`,undefined,p);alog("exec",`President ${p.nm} dies in office at ${a}; ${w.nm} succeeds.`,{w:3,ids:[p.id,w.id],lv:"F"});setExec("pres",w,"died")}
 
-// ---- The Lieutenant Governor: the home state's first in line. 45 states have one (Arizona's first, created by Proposition 131 in 2022, takes office in January 2027); Oregon and Wyoming pass the office to the Secretary of State and Maine and New Hampshire to the President of the Senate
-// (NCSL/NLGA summaries, to verify). One computer-run person is chosen with each governor, from the governor's party (in about half the states the two are elected separately; that is a documented simplification).
+// ---- The Lieutenant Governor: the home state's first in line. 45 states have one (Arizona's first, created by Proposition 131 in 2022, takes office in January 2027); Oregon and Wyoming pass the office to the Secretary of State and Maine, New Hampshire and West Virginia to the President of the Senate
+// (all fifty constitutions, read 2026-12-28; links in docs/research/lieutenant-governors.md). One computer-run person is chosen with each governor, from the governor's party (in about half the states the two are elected separately; that is a documented simplification).
 // G.lt holds the id (optional: older saves lack it until the first quarter after loading, because loading never creates people). Made on the story stream; the death roll uses hn, never rnd().
 // Seventeen states elect the lieutenant governor on a separate ballot, so the two can belong to different parties (Ballotpedia, "Lieutenant Governor (state executive office)", and MultiState, "How Lieutenant Governors Are Selected", Dec 2025, both give the count of 17; the names come from the Connecticut OLR report 2015-R-0021, https://www.cga.ct.gov/2015/rpt/2015-R-0021.htm, which listed 18 including South Carolina, since moved to a joint ticket). In those states the successor is the lieutenant governor whatever the party.
 // Game: about 7 in 100 separately elected lieutenant governors are of the other party (counted: 0 of the 17 in late 2026, 2 of 17 before the 2024 elections; see docs/research/legislative-procedure.md), drawn from hn(governor id), never rnd(). Everywhere else the lieutenant governor runs with the governor and shares the party.
 const SEPLG=new Set(["AL","AR","CA","DE","GA","ID","LA","MS","MO","NV","NC","OK","RI","TX","VT","VA","WA"]),ltSep=st=>SEPLG.has(st||G.home),ltOther=g=>ltSep()&&(g.p==="D"||g.p==="R")&&hn((g.id||1)+Math.round(((g.ideo||0)+2)*1e4),53)<.07;
-const LTNONE={OR:"Secretary of State",WY:"Secretary of State",ME:"President of the Senate",NH:"President of the Senate"};
+const LTNONE={OR:"Secretary of State",WY:"Secretary of State",ME:"President of the Senate",NH:"President of the Senate",WV:"President of the Senate"};
+// How long the successor stays. Most states: to the end of the term. These ten call an election for the rest of it when the vacancy comes early enough
+// (docs/research/lieutenant-governors.md has the clause, link and date for each). g = the next general election, t = quarters into the term, n = quarters in a term, q = quarter of the year (0-2).
+const GVVAC={GA:()=>true,OR:()=>true,WY:()=>true,NJ:()=>true,                // the next general election (New Jersey also votes in odd years)
+ ME:v=>v.g>v.y||v.q===0,                                                   // more than 90 days before the June primary, so in the election year only the first quarter counts
+ NH:v=>v.t<v.n-4,WV:v=>v.t<v.n-4,                                          // before the last year of the term
+ TN:v=>v.t<6,UT:v=>v.t<4,                                                  // the first eighteen months; the first year
+ WA:v=>v.t<8&&v.g<v.y0+2};                                                 // a general election within two years of the start of the term
+const GVACT=new Set(["NH","WV","WY"]);                                       // the constitution says the successor acts as governor rather than becoming governor
+// The year of an early election for the rest of the term, or 0. Careers on the original calendar (no G.cal) keep the elections they were promised.
+function gvEarly(st){if(!GVVAC[st]||!calOn())return 0;const y=Y0(),q=G.n.q%4;let r=y,l=y-1,g=q<3?y:y+1;while(!govRegC(st,r))r++;while(!govRegC(st,l))l--;while(g%2&&st!=="NJ")g++;
+ return g<r&&GVVAC[st]({g,y,q,y0:l+1,t:(y-l-1)*4+q,n:(r-l)*4})?g:0}
+// Called once at every change outside a regular election: sets the early election if the state's rule calls for one, and says in words how long the successor serves.
+// The entry is removed once that election has been held (campElection); `died` is set when a governor dies in the very quarter of an early election, which still goes ahead.
+function gvVacant(died){const st=G.home,g=died&&G.n.q%4===3&&govRest(st,Y0())?Y0():gvEarly(st),act=GVACT.has(st);if(g)G.gvx={st,yr:g};else delete G.gvx;
+ return g?`will ${act?"act as":"serve as"} governor until voters choose someone in November ${g} for the rest of the term`:act?"will act as governor for the rest of the term":"will serve out the term"}
 const ltTitle=st=>LTNONE[st||G.home]||"Lieutenant Governor", ltOf=()=>{const id=G.lt;return id!=null&&G.pool?G.pool[id]||null:null};
 // The person is made on a stream of their own (G.lr) with ids from 80000 (G.ltn): the story stream and its id counter are left alone, so adding lieutenant governors does not change any other seed.
 function ltPerson(dl,p){const keep=R,p0=G.pid;R=(G.lr!=null?G.lr:0x2f6e2b1)|0;try{const m=nmem(dl,p);G.pid=p0;m.id=G.ltn=(G.ltn||79999)+1;G.lr=R;return m}finally{R=keep}}
@@ -102,17 +117,21 @@ function ltMake(g,quiet){if(!g)return null;const old=ltOf(),T=ltTitle();
  G.pool[m.id]=m;G.lt=m.id;chron(m,"Became "+T);
  if(old&&old.id!==m.id){old.out={q:G.n.q,how:"left"};delete old.now;chron(old,"Left the office of "+T)}
  if(!quiet)alog("exec",`${m.nm} (${m.p}) becomes ${T} of ${sn(G.home)}.`,{w:1,ids:[m.id],st:G.home});return m}
-function ltEnsure(){const g=G.gov;if(!g)return;const l=ltOf();if(l&&l.gv===(g.id||0))return;if(!l&&G.ltv!=null&&G.n.q-G.ltv<4)return;ltMake(g,true);G.ltv=null}
-function govDies(g){const a=ageOf(g),l=ltOf(),w=l&&(l.p===g.p||ltSep())?l:mkExec("Governor",g.p,h0().lean),T=ltTitle();w.hi=Math.max(w.hi||0,2);const was=l===w;
- news(`Governor ${g.nm} dies`,`Governor ${g.nm} (${g.p}) of ${sn(G.home)} died in office at ${a}. ${w.nm} (${w.p}), the ${was?T+(w.p!==g.p?", elected separately and of the other party,":""):"new appointee"}, took the oath of office and will serve out the term.`,undefined,g);
+function ltEnsure(){const g=G.gov;if(!g)return;const l=ltOf();if(l&&LTNONE[G.home]&&l.now==="Lieutenant Governor")l.now=ltTitle();/* West Virginia had the wrong title before 2026-12-28 */if(l&&l.gv===(g.id||0))return;if(!l&&G.ltv!=null&&G.n.q-G.ltv<4)return;ltMake(g,true);G.ltv=null}
+function govDies(g){const a=ageOf(g),l=ltOf(),w=l&&(l.p===g.p||ltSep())?l:mkExec("Governor",g.p,h0().lean),T=ltTitle();w.hi=Math.max(w.hi||0,2);const was=l===w,span=gvVacant(1);
+ news(`Governor ${g.nm} dies`,`Governor ${g.nm} (${g.p}) of ${sn(G.home)} died in office at ${a}. ${w.nm} (${w.p}), the ${was?T+(w.p!==g.p?", elected separately and of the other party,":""):"new appointee"}, ${GVACT.has(G.home)?"takes over":"took the oath of office"} and ${span}.`,undefined,g);
  alog("exec",`Governor ${g.nm} dies in office at ${a}; ${w.nm} succeeds.`,{w:3,ids:[g.id,w.id],st:G.home});setExec("gov",w,"died");if(was){G.lt=null;G.ltv=G.n.q}return w}
 function govExit(){const g=G.gov;if(!g||g.P||!g.id||contested(g)||(G.camp&&!G.camp.dead&&G.camp.k==="gov"))return;const a=ageOf(g);if(a<50)return;const an=Math.min(.5,.0014*Math.exp(.088*(a-50))),q4=1-Math.pow(1-an,.25);if(!(hn(g.id,G.n.q+37)<q4))return;govDies(g)}
+// A governor who wins the presidency (or a seat in Congress, for the player) leaves the state to whoever is next in line, as at a death, and the state is told who it is and why.
+function govRises(g,to="the presidency"){const span=gvVacant();const l=ltOf(),n=l&&(l.p===g.p||ltSep())?l:mkExec("Governor",g.p,h0().lean),T=ltTitle(),was=l===n,you=!!g.P;gzMark(g);n.hi=Math.max(n.hi||0,2);n.tm=1;n.gn=(n.gn||0)+1;if(!G.pool[n.id])G.pool[n.id]=n;enthrone(n,"Governor");chron(n,"Became governor");if(was){G.lt=null;G.ltv=G.n.q}G.gov=n;
+ news(`${n.nm} becomes governor of ${sn(G.home)}`,`${you?"You leave":`Governor ${g.nm} (${g.p}) leaves`} the governor’s office for ${to}. ${n.nm} (${n.p}), the ${was?T+(n.p!==g.p?", elected separately and of the other party,":""):"new appointee"}, takes over and ${span}.`,undefined,n);
+ alog("exec",`${n.nm} becomes governor of ${sn(G.home)} as ${g.nm} leaves for ${to}.`,{w:3,ids:[n.id,...(you?[]:[g.id])],st:G.home})}
 function setExec(k,w,why){const old=k=="gov"?G.gov:G.prs,now=k=="gov"?"Governor":"President";if(k=="gov"&&w&&!w.P&&G.prs&&w!==G.gov&&(G.prs===w||G.prs.id===w.id)&&w.id)w=mkExec("Governor",w.p,h0().lean);/* the President cannot also be governor: the party fields someone else */
  if(old===w){if(!w.P){w.tm=(w.tm||1)+1;if(k=="pres")w.pt=(w.pt||0)+1;if(k=="gov")w.gn=(w.gn||0)+1;chron(w,`Re-elected ${now.toLowerCase()}`)}return}
  if(k=="gov"&&old)gzMark(old);
  if(old&&!old.P){retire(old,w&&why?why:"defeated",`${now==="Governor"?"Governor":"President"} until ${Y0()}`)}
  if(w&&!w.P){w.tm=1;if(k=="pres")w.pt=(w.pt||0)+1;if(k=="gov")w.gn=(w.gn||0)+1;enthrone(w,now);chron(w,`Became ${now.toLowerCase()}`)}
- alExec(k,w,old);if(k=="gov")G.gov=w;else{G.prs=w;if(w&&w!==old)vpMake(w,old&&old.P)}if(k=="pres"&&w&&G.gov===w)G.gov=mkExec("Governor",w.p,h0().lean);IX=null;
+ alExec(k,w,old);if(k=="gov")G.gov=w;else{G.prs=w;if(w&&w!==old)vpMake(w,old&&old.P)}if(k=="pres"&&w&&G.gov===w)govRises(w);IX=null;
  // A player installed in an executive office answers to the state or the nation from that moment, exactly as a win at the
  // polls does (career.js applyContest). Without this a caller that sets G.off and then installs the player left a
  // governor reading their old legislative district until an election, and a save taken then did not load the same.
@@ -165,7 +184,7 @@ function eligP(k){const me=G.me;if(plAge()<MINAGE[k])return`you must be ${MINAGE
  if(k=="gov"&&G.off!=1&&govGapLeft(me,G.home)){const g=govGapLeft(me,G.home);return`after two consecutive terms ${kn(k)} must sit out ${g} more year${g==1?"":"s"} in ${G.home}`}
  if(k=="gov"&&G.off==2)return"a sitting President cannot also be governor";return""}
 function hopeScore(m){return m.amb*(1+m.yrs/10)+(m.hi||0)*.4+(m.cash||30)/120-(m.sc?.6:0)}
-function hopefuls(k,p,n,generate=true){const out=[],add=x=>{if(x&&!x.P&&x.p==p&&x.aff!='I'&&!out.includes(x)&&eligible(x,k))out.push(x)};
+function hopefuls(k,p,n,generate=true){const out=[],add=x=>{if(x&&!x.P&&x.p==p&&x.aff!='I'&&!out.includes(x)&&!(k=="gov"&&(x.hi||0)>=3)/* no former President has ever become a governor (docs/research/npc-character.md) */&&eligible(x,k))out.push(x)};
  if(k=="gov"){[...G.leg,...G.sen,...G.USH.filter(m=>m.st==G.home),...G.USS.filter(m=>m.st==G.home)].forEach(m=>{if(m.yrs>=3&&mdWants(m,"gov"))add(m)})}
  else{G.USS.forEach(m=>{if(m.yrs>=4&&mdWants(m,k))add(m)});add(G.gov)}
  Object.values(pool()).forEach(m=>{if(m.p==p&&m.amb>.5&&(k=="pres"?(m.hi||0)>=2:(m.hi||0)>=1||m.yrs>=3)&&!(m.out&&m.out.q>=G.n.q-1))add(m)});

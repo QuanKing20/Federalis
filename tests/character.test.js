@@ -141,9 +141,9 @@ test("player-typed bill titles are escaped wherever a temperament repeats them",
 test("spoken lines follow the style guide: no em dashes, no exclamation-mark hype, and people who weigh their words do not clip them", () => {
   const s = fs.readFileSync(path.join(__dirname, "../desktop-preview/src/character.js"), "utf8"), g = load();
   assert.ok(!/[—!]”|“[^”\n]*—/.test(s));
-  const k = J(g, `Object.entries(CHV_.keeper).flatMap(([k,v])=>typeof v=="function"?[v("X","Y")]:[].concat(v)).concat(CHASK.trade.keeper,CHASK.no.keeper,CHASK.yes.keeper,CHASK.endorse.keeper)`); assert.ok(k.length > 20);
+  const k = J(g, `Object.entries(CHV_.keeper).flatMap(([k,v])=>typeof v=="function"?[v("X","Y")]:[].concat(v)).concat(Object.values(CHPAST.keeper),CHASK.trade.keeper,CHASK.no.keeper,CHASK.yes.keeper,CHASK.endorse.keeper)`); assert.ok(k.length > 20);
   for (const l of k) assert.ok(!/’(t|m|re|ve|ll|d)\b/.test(l), l);
-  assert.equal(new Set(KINDS.flatMap(T => J(g, `[].concat(CHV_.${T}.warm,CHV_.${T}.new,CHV_.${T}.cold,CHV_.${T}.word)`))).size, KINDS.length * 10, "no line is shared between kinds");
+  assert.equal(new Set(KINDS.flatMap(T => J(g, `[].concat(CHV_.${T}.warm,CHV_.${T}.new,CHV_.${T}.cold,CHV_.${T}.back,CHV_.${T}.word,Object.values(CHPAST.${T}))`))).size, KINDS.length * 22, "no line is shared between kinds");
 });
 test("one vote is one vote, and a job from before politics is told apart from the greeting", () => {
   const g = game(), r = J(g, `(()=>{B.st="calendar";const O=members(pch()).filter(m=>!m.P),m=O[0],out={};m.chr="climber";const V0=V;G.act["v"+B.id]=0;
@@ -152,4 +152,11 @@ test("one vote is one vote, and a job from before politics is told apart from th
   assert.ok(Object.keys(r.out).length >= 3 && r.out[1] && r.out[2], JSON.stringify(r.out));
   assert.match(r.out[1], /hearing 1 vote\. You need \d+/); assert.match(r.out[2], /hearing 2 votes\. You need \d+/); if (r.out[0]) assert.match(r.out[0], /not heard one vote/);
   assert.ok(r.job.length > 5 && !r.job.startsWith(" ")); assert.equal(r.inTalk, false);
+});
+test("four serious slights: a fighter and a climber stay rivals for four years, someone who puts home first lets it go after two, and one slight still fades as before", () => {
+  const r = J(game(), `(()=>{const out={};const q0=G.n.q,L=G.leg.filter(x=>!x.P&&x.id);["fighter","climber","keeper","homebody","dealer"].forEach((T,i)=>{const m=L[i],o=L[i+10];G.n.q=q0;for(const x of[m,o]){x.chr=T;x.mem=[];x.rv=1;x.rvq=q0}
+    for(let k=0;k<4;k++)remember(m,"slight",-8,"you broke a promise",0);remember(o,"slight",-8,"you broke a promise",0);const at=n=>{G.n.q=q0+n;rivalLapse();return[relOf(m),m.rv]};out[T]={now:relOf(m),y2:at(8),y4:at(16),one:relOf(o)}});G.n.q=q0;return{...out,dig:G.dig.filter(d=>/keeping count/.test(d.t)).length}})()`);
+  for (const T of ["fighter", "climber", "keeper"]) { assert.ok(r[T].y2[0] <= -20 && r[T].y4[0] <= -20, T + JSON.stringify(r[T])); assert.equal(r[T].y4[1], 1, T); assert.ok(r[T].y4[0] > r[T].now, T + " still fades"); assert.ok(r[T].one >= -6, T + " one slight " + r[T].one); }
+  for (const T of ["homebody", "dealer"]) { assert.equal(r[T].y2[1], 0, T + JSON.stringify(r[T])); assert.ok(r[T].y4[0] > -20); }
+  assert.equal(r.dig, 3, "the player is told once about each of the three");
 });

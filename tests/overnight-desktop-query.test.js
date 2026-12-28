@@ -3,7 +3,7 @@ const test=require("node:test"),assert=require("node:assert/strict"),path=requir
 const {start}=require("../tools/runtime-profile/launch.cjs");
 test("view bookmarks retain the desktop save profile, view and rollback settings",async()=>{
  for(const rollback of [false,true]){
-  const game=start(path.resolve(__dirname,".."),{testPort:rollback?47852:47851,ui:!rollback,worker:!rollback});
+  const game=start(path.resolve(__dirname,".."),{testPort:rollback?30852:30851,ui:!rollback,worker:!rollback});
   await game.listen();
   try{
    for(const route of ["/?nat=2","/index.html?nat=2","/index.html?nat=2&tfui=0&saveworker=1"]){

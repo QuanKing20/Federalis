@@ -141,7 +141,17 @@ Each rule is in `calendar.js` (`filTX`, `filCA`, `filFL`, `filNY`, `filNC`, `fil
 
 Quarter note: the game works in quarters. A deadline that falls inside the primary's own quarter (New York's April 6 with a June primary) closes with the quarter before, as already documented for the calendar.
 
-### Not resolved, attempts logged
-- **PA**: pa.gov election-calendar page 404; palegis.us consolidated statutes redirect (the Election Code, 25 P.S. 2753 and 2873, is not in the consolidated text). A search summary says the presidential-year primary is the fourth Tuesday in April and petitions close the tenth Tuesday before the primary, but that is not an opened source. Stays on the 2026 pattern (month shown).
-- **IL**: ilga.gov (10 ILCS 5/7-12, 5/2A-1.1) returns 403. A search summary gives 141/134 days before the primary for state and federal offices, which agrees with November 3, 2025 for the March 17, 2026 primary, but it was not opened. Stays on the 2026 pattern.
-- **GA**: law.justia.com 403, sos.ga.gov 403 (earlier). No source for the qualifying week or the primary rule. Stays on the 2026 pattern.
+### Third batch: PA, IL, GA (opened 2026-12-28 after the official sites refused)
+
+| State | Primary | Filing closes | Source opened |
+|---|---|---|---|
+| PA | third Tuesday of May; fourth Tuesday of April in a presidential year (25 P.S. 2753(a)) | on or before the tenth Tuesday before it (2873(d)) | codes.findlaw.com, "current as of January 1, 2026" (a commercial copy; pa.gov calendar 404, palegis.us has no Election Code) |
+| IL | third Tuesday in March (10 ILCS 5/2A-1.1(a)) | 134 days before it (5/7-12; window 141 to 134 days) | State Board of Elections 2026 Candidate's Guide, county clerk's PDF copy (ilga.gov 403) |
+| GA | Tuesday of the 24th week before the general election (O.C.G.A. 21-2-150) | qualifying from 9 a.m. Monday of the 11th week before the primary to noon the Friday after (21-2-153(c)(1)(A)) | codes.findlaw.com, "current as of March 28, 2024" (sos.ga.gov and Justia 403) |
+
+Presidential years: Pennsylvania holds no separate presidential primary and moves its one primary to April; Georgia's presidential preference primary is held apart in March, and the game models only the state primary; Illinois keeps the third Tuesday in March in presidential years. FindLaw copies can lag the law, so a change after their dates would not show here.
+
+### Earlier attempts that failed
+- pa.gov election-calendar page 404; palegis.us consolidated statutes redirect (the Election Code is not in them).
+- ilga.gov 7-12 and 2A-1.1 returned 403 (the same rules were then read in the State Board's guide).
+- sos.ga.gov FAQ and 2022 handbook, law.justia.com Georgia code: 403.

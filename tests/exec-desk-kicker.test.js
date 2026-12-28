@@ -4,7 +4,7 @@ const { previewLoader } = require("../tools/qa/play/preview-load");
 const load = previewLoader();
 test("a vacancy card is labelled as the executive desk, not 'Your desk'", () => {
   const g = load();
-  g.run(`newGame({st:"OH",pt:"D",sd:21,nm:"QA",start:"office",age:50});G.intro=0;MN.on=0;G.off=1;setExec("gov",G.me);ags(exLv())[0].head=0;`);
+  g.run(`newGame({st:"OH",pt:"D",sd:21,nm:"QA",start:"office",age:50});G.intro=0;MN.on=0;G.off=1;setExec("gov",G.me);ags(exLv())[0].head=0;G.ex.nom=[];`); // a ready shortlist (made when the player was sworn in) would show the nomination card instead of the bare vacancy
   const h = g.run("officeExecDeskH()");
   assert.match(h, /has no confirmed head/);
   assert.match(h, /command-kicker">Executive desk</);

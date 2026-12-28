@@ -2,7 +2,7 @@
 const path=require("node:path"),fs=require("node:fs"),assert=require("node:assert/strict"),{chromium}=require("playwright");
 const {baseline,exercise,compare,fixtures}=require("./portrait-ranking-2046-parity.cjs");
 const root=path.resolve(process.argv[2]||"desktop-preview");
-const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:47979});
+const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:31979});
 (async()=>{await server.listen();const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:["--no-sandbox"]}),rows=[];
 try{
  const code=baseline(fs.readFileSync(path.join(root,"src/pid75.js"),"utf8"));
