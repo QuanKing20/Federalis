@@ -65,8 +65,11 @@ test("fees and signatures read on 2026-12-28: Alabama, Illinois, South Carolina,
   for (const [st, L] of Object.entries(want)) { start(st);
     ["seat", "ss", "ush", "uss", "gov"].forEach((k, i) => { const b = JSON.parse(run(`JSON.stringify(balOf("${st}","${k}"))`)); assert.deepEqual([b.sig, Math.round(b.fee * 1e5) / 100, b.v], [...L[i], 1], st + " " + k); }); }
   start("AZ"); for (const k of ["seat", "ss", "ush", "uss", "gov"]) { const b = JSON.parse(run(`JSON.stringify(balOf("AZ","${k}"))`)); assert.equal(b.v, 0); assert.equal(b.fee, 0, "A.R.S. 16-322: signatures, no fee"); }
-  assert.equal(run('balText("gov")'), "about 7,500 valid petition signatures");
-  start("AR"); assert.equal(run('balText("gov")'), "a filing fee of about $5,000"); start("AR", { pt: "R" }); assert.equal(run('balText("gov")'), "a filing fee of about $40,000");
+  // Arizona: voters who may sign are the party's members and voters with no party (A.R.S. 16-321(F)). State counts of October 2026 as printed by Fox 10 Phoenix, October 20, 2026; 9 U.S. House and 30 legislative districts, averaged, so the game rounds and says "about".
+  const reg = { D: 1239489, R: 1522925, other: 1527483 }, share = { seat: .005 / 30, ss: .005 / 30, ush: .005 / 9, uss: .0025, gov: .0025 };
+  for (const p of ["D", "R"]) { start("AZ", { pt: p }); for (const k in share) { const real = (reg[p] + reg.other) * share[k], got = run(`balOf("AZ","${k}").sig`); assert.ok(Math.abs(got / real - 1) < .03, `${p} ${k}: ${got}, law gives ${Math.round(real)}`); } }
+  assert.equal(run('balText("gov")'), "about 7,600 valid petition signatures");
+  start("AR"); assert.equal(run('balText("ss")'), "a filing fee of about $2,500", "Democratic Party of Arkansas, July 31, 2023"); assert.equal(run('balText("gov")'), "a filing fee of about $5,000"); start("AR", { pt: "R" }); assert.equal(run('balText("gov")'), "a filing fee of about $40,000");
 });
 
 // A Mississippi primary for governor with three candidates; the player's strength is set so that the first ballot is known.

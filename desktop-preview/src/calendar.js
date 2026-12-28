@@ -194,10 +194,10 @@ const CAL_BA={
  TN:{seat:{sig:25,fee:0,v:1},ss:{sig:25,fee:0,v:1},ush:{sig:25,fee:0,v:1},uss:{sig:25,fee:0,v:1},gov:{sig:25,fee:0,v:1}},
  SC:{seat:{sig:0,fee:.208,v:1},ss:{sig:0,fee:.416,v:1},ush:{sig:0,fee:3.48,v:1},uss:{sig:0,fee:10.44,v:1},gov:{sig:0,fee:4.24312,v:1}},
  AL:{seat:{sig:0,fee:1.33318,v:1},ss:{sig:0,fee:1.33318,v:1},ush:{sig:0,fee:3.48,v:1},uss:{sig:0,fee:3.48,v:1},gov:{sig:0,fee:2.6956,v:1}},
- // Arizona's rule is law (signatures only, a share of the voters who may sign); the number of such voters is not from an official page, so the counts stay estimates
- AZ:{seat:{sig:500,fee:0,v:0},ss:{sig:500,fee:0,v:0},ush:{sig:1700,fee:0,v:0},uss:{sig:7500,fee:0,v:0},gov:{sig:7500,fee:0,v:0}},
- // Arkansas parties set their own fees; these come from one news report, so they stay estimates
- AR:{seat:{sig:0,fee:.7,feeR:3,v:0},ss:{sig:0,fee:1.5,feeR:7.5,v:0},ush:{sig:0,fee:1.75,feeR:30,v:0},uss:{sig:0,fee:5.2,feeR:40,v:0},gov:{sig:0,fee:5,feeR:40,v:0}},
+ // Arizona's rule is law (signatures only, a share of the party's members and unaffiliated voters); the voter counts are the state's of October 2026 as printed by a news report, not those of January 2 that the law uses, and districts are averages, so the figures are rounded estimates
+ AZ:{seat:{sig:460,sigR:510,fee:0,v:0},ss:{sig:460,sigR:510,fee:0,v:0},ush:{sig:1500,sigR:1700,fee:0,v:0},uss:{sig:6900,sigR:7600,fee:0,v:0},gov:{sig:6900,sigR:7600,fee:0,v:0}},
+ // Arkansas parties set their own fees; these come from one news report, and the Democratic state senate fee from that party's page for 2024, so they stay estimates
+ AR:{seat:{sig:0,fee:.7,feeR:3,v:0},ss:{sig:0,fee:2.5,feeR:7.5,v:0},ush:{sig:0,fee:1.75,feeR:30,v:0},uss:{sig:0,fee:5.2,feeR:40,v:0},gov:{sig:0,fee:5,feeR:40,v:0}},
  WA:{seat:{sig:0,fee:.725,v:1},ss:{sig:0,fee:.725,v:1},ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1},gov:{sig:0,fee:2.343,v:1}},
  NE:{seat:{sig:0,fee:.12,v:1},ss:{sig:0,fee:.12,v:1},ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1},gov:{sig:0,fee:1.05,v:1}},
  OK:{seat:{sig:0,fee:.5,v:1},ss:{sig:0,fee:.75,v:1},ush:{sig:0,fee:1,v:1},uss:{sig:0,fee:2,v:1},gov:{sig:0,fee:2,v:1}},
@@ -228,7 +228,7 @@ const CAL_BA={
  // second pass, same day
  IN:{seat:{sig:0,fee:0,v:1},ss:{sig:0,fee:0,v:1},ush:{sig:0,fee:0,v:1},uss:{sig:4500,fee:0,v:1},gov:{sig:4500,fee:0,v:1}},
  MD:{seat:{sig:0,fee:.05,v:1},ss:{sig:0,fee:.05,v:1},ush:{sig:0,fee:.1,v:1},uss:{sig:0,fee:.29,v:1},gov:{sig:0,fee:.29,v:1}},
- // feeR: Mississippi and Arkansas are the states here where the two parties set different fees
+ // feeR: Mississippi and Arkansas are the states here where the two parties set different fees; sigR: in Arizona the two parties have different numbers of voters who may sign
  MS:{seat:{sig:0,fee:.25,v:1},ss:{sig:0,fee:.25,v:1},ush:{sig:0,fee:.5,feeR:2.5,v:1},uss:{sig:0,fee:1,feeR:5,v:1},gov:{sig:0,fee:1,feeR:5,v:1}},
  NY:{seat:{sig:500,fee:0,v:1},ss:{sig:1000,fee:0,v:1},ush:{sig:1250,fee:0,v:1},uss:{sig:15000,fee:0,v:1},gov:{sig:15000,fee:0,v:1}},
  ND:{ush:{sig:300,fee:0,v:1},uss:{sig:300,fee:0,v:1},gov:{sig:300,fee:0,v:1}},
@@ -239,7 +239,7 @@ const CAL_BA={
  VT:{seat:{sig:50,fee:0,v:1},ss:{sig:100,fee:0,v:1},ush:{sig:500,fee:0,v:1},uss:{sig:500,fee:0,v:1},gov:{sig:500,fee:0,v:1}},
  WY:{seat:{sig:0,fee:.1,v:1},ss:{sig:0,fee:.1,v:1},ush:{sig:0,fee:.75,v:1},uss:{sig:0,fee:.75,v:1},gov:{sig:0,fee:.3,v:1}}},
  CAL_BAD={seat:{sig:100,fee:0,v:0},ss:{sig:150,fee:0,v:0},ush:{sig:0,fee:1.74,v:0},uss:{sig:0,fee:1.74,v:0},gov:{sig:0,fee:3.5,v:0},pres:{sig:0,fee:0,v:1}};
-const balOf=(st,k)=>{const o=(CAL_BA[st]||{})[k||"seat"];if(o&&o.feeR&&G&&G.me&&G.me.p==="R"&&G.me.aff!=="I")return{...o,fee:o.feeR};return o||CAL_BAD[k||"seat"]||CAL_BAD.seat};
+const balOf=(st,k)=>{const o=(CAL_BA[st]||{})[k||"seat"];if(o&&(o.feeR||o.sigR)&&G&&G.me&&G.me.p==="R"&&G.me.aff!=="I")return{...o,fee:o.feeR||o.fee,sig:o.sigR||o.sig};return o||CAL_BAD[k||"seat"]||CAL_BAD.seat};
 const balMon=f=>"$"+Math.round(f*1000).toLocaleString("en-US");
 // signatures that qualify a candidate are kept apart from signatures on community petitions: only the first count toward the ballot
 function balNeed(k){return balOf(G.home,k).sig||0}

@@ -9,10 +9,11 @@ test("election night fades in once and stays solid through every batch; the resu
   const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" }); await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(500);
+    // The opening fade is timed by its own clock, not the wall clock: on a busy machine it starts late and is still running, rightly, a second after the page appears.
     await p.evaluate(() => {
-      window.FADES = []; window.LOW = []; window.STAGES = []; let t0 = 0;
+      window.FADES = []; window.LOW = []; window.STAGES = []; let n0 = null;
       document.addEventListener("animationstart", e => { const c = e.target.classList; if (c && c.contains("night")) FADES.push(e.animationName); if (c && c.contains("nva-result")) FADES.push("result"); }, true);
-      const look = () => { const n = document.querySelector(".night"); if (n) { t0 = t0 || performance.now(); const o = +getComputedStyle(n).opacity; if (performance.now() - t0 > 700 && o < .99) LOW.push(o); const c = G.en && G.en.sh; if (STAGES[STAGES.length - 1] !== n.innerText.length) STAGES.push(n.innerText.length); } requestAnimationFrame(look); }; look();
+      const look = () => { const n = document.querySelector(".night"); if (n) { n0 = n0 || n; const o = +getComputedStyle(n).opacity, opening = n === n0 && n.getAnimations().some(a => a.animationName === "fade"); if (!opening && o < .99) LOW.push(o); if (STAGES[STAGES.length - 1] !== n.innerText.length) STAGES.push(n.innerText.length); } requestAnimationFrame(look); }; look();
       MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, nm: "Dana Whitfield", start: "office", age: 40, se: "comp", ix: -40, bg: "teacher", pri: ["edu", "hlt"] }); G.intro = 0; G.run = "seat";
       for (let i = 0; i < 12 && !(G.en && !G.en.seen && G.en.fr && G.en.fr.length); i++) { G.inbox = []; tick(1); } G.mm = []; render();
     });
