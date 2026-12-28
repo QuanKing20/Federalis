@@ -74,7 +74,7 @@ function chVoice(m,key,k=0){const v=CHV_[chType(m)][key];return Array.isArray(v)
 // %c in a line is the cause the person came for
 const chCz=(m,t)=>typeof t=="string"?t.replace(/%c/g,CATS[m.cat]||"their lives"):t;
 // each meeting opens with the next greeting, so two visits in a row never begin alike
-function chOpen(m,k){const L=CHV_[chType(m)][m.rel>=15?"warm":m.rel<=-15?"cold":chDeals(m)&&m.rel>=3?"warm":"new"];return chCz(m,m.mt?L[m.mt%L.length]:chPick(L,m,k))}
+function chOpen(m){const L=CHV_[chType(m)][m.rel>=15?"warm":m.rel<=-15?"cold":chDeals(m)&&m.rel>=3?"warm":"new"];return chCz(m,L[(L.indexOf(chPick(L,m,0))+(m.mt||0))%L.length])}
 const chObjTxt=(m,left,k)=>chCz(m,chPick(CHV_[chType(m)][left?"L":"R"],m,k));
 // A stored memory is written about the person ("voted for your bill", "you signed their bill"). Spoken aloud it has to be in the first person.
 function chFirst(t){t=String(t||"").trim().replace(/[.]+$/,"").replace(/ \((Strike|Add|Set|Cut)\b[^)]*\)$/,"").replace(/ for (legislative seat|State Senate|U\.S\. House|U\.S\. Senate)$/," for the $1");
@@ -211,7 +211,7 @@ function chTagH(m){const c=chKeyOf(m);return c&&c.known?`<small class="chr-tag" 
 function chBoxH(m){return chDealH(m)+(typeof hoPersonH=="function"?hoPersonH(m):"")+(typeof gbPersonH=="function"?gbPersonH(m):"")+(typeof fvPersonH=="function"?fvPersonH(m):"")}
 function chDealH(m){const c=chKeyOf(m);if(!c)return"";
  if(!c.known)return chDeals(m)?`<section class="chr-box chr-hint" data-chr="hint" aria-label="How they deal"><small class="command-kicker">How they deal</small><blockquote>“${esc(chHint(m))}”</blockquote><p>You have dealt with ${esc(m.nm)} once. Deal with them again and you will know what they are after.</p></section>`:`<section class="chr-box chr-unknown" data-chr="none" aria-label="How they deal"><small class="command-kicker">How they deal</small><p>You have not dealt with ${esc(m.nm)} yet. A meeting will tell you something about what they want for a vote.</p></section>`;
- return`<section class="chr-box" data-chr="${c.k}" aria-label="How they deal"><small class="command-kicker">How they deal</small><h3>${esc(c.n)}</h3><blockquote>“${esc(chOpen(m,1))}”</blockquote><dl><dt>Wants</dt><dd>${esc(c.want)}</dd><dt>Remembers</dt><dd>${esc(c.mem)}</dd><dt>Breaks with you</dt><dd>${esc(c.brk)}</dd></dl></section>`}
+ return`<section class="chr-box" data-chr="${c.k}" aria-label="How they deal"><small class="command-kicker">How they deal</small><h3>${esc(c.n)}</h3><blockquote>“${esc(chOpen(m))}”</blockquote><dl><dt>Wants</dt><dd>${esc(c.want)}</dd><dt>Remembers</dt><dd>${esc(c.mem)}</dd><dt>Breaks with you</dt><dd>${esc(c.brk)}</dd></dl></section>`}
 function chFactH(m){const c=chKeyOf(m);return!c?"":c.known?`<div class="meeting-fact chr-fact" data-chr="${c.k}"><small>How they deal</small><b>${esc(c.n)}</b><span>${esc(c.want)}</span></div>`:`<div class="meeting-fact chr-fact" data-chr="hint"><small>How they deal</small><span>You are still getting to know them. Listen to what they ask for.</span></div>`}
 // where they stand on the bill's biggest question, said the way they would say it
 function chStand(m,area,pos,mine){const T=chType(m);return{

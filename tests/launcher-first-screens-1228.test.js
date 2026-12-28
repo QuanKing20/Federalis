@@ -1,11 +1,11 @@
 // Pictures and checks through the real launcher with its default flags (the build players get), not index.html alone.
+const { advQ } = require("./_adv");
 const nodeTest = require("node:test"), assert = require("node:assert/strict"), path = require("path");
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
 const test = (n, f) => nodeTest(n, { skip: chromium ? false : "playwright is not installed", timeout: 300000 }, f);
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
 let GAME = null;
 // Advancing with decisions open first shows a warning (PR 1049); these tests mean to advance, so they press "Advance anyway" when it shows.
-async function advQ(p) { await p.click("text=Advance a quarter"); await p.waitForTimeout(150); const go = p.locator("#bar button.big", { hasText: "Advance anyway" }); if (await go.count()) await go.first().click(); }
 async function withGame(w, h, fn) {
   if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47862, desktop: true }); await GAME.listen(); }
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
@@ -385,7 +385,7 @@ for (const W of [1440, 1280]) test("launcher People page at " + W + ": one compa
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
-    await calm(p); await p.evaluate(() => { G.inbox = []; nq(4); }); await p.waitForTimeout(500); /* PR 1049: a year skip stops once when the election year begins (campaign season); the second skip is the one that must give a single multi-quarter report */ await p.evaluate(() => { if (QREP && QREP.k === 1 && /Campaign season/.test(QREP.stop || "")) { QREP = null; G.inbox = []; nq(4); } }); await p.waitForTimeout(800);
+    await calm(p); await p.evaluate(() => { G.inbox = []; if (G.camp) G.camp.sn = 1; nq(4); }); await p.waitForTimeout(800);
     const r = await p.evaluate(() => ({ k: QREP && QREP.k, title: QREP && QREP.title, night: !!nightH(), n: document.querySelectorAll(".qr").length }));
     assert.ok(r.k >= 2, "one report object covering several quarters " + JSON.stringify(r)); assert.match(r.title, / to /);
     assert.equal(r.n, r.night ? 0 : 1, "exactly one report on screen unless election night is showing " + JSON.stringify(r));

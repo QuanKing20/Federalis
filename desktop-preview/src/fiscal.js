@@ -45,7 +45,8 @@ function fedPolitics(){const F=G.F,n=G.n,q=n.q;if(q%4!=0||q==0)return;const E=G.
  if(div&&rnd()<.16+(F.dpt>110?.08:0)+(n.mood<-1?.04:0)){if(rnd()<.45){if(E&&!E.sd){const d=1+Math.floor(rnd()*3);E.sd={q,l:"F",end:q+d,npc:1};
    news("Federal government shutdown",`The ${pr=="D"?"Democratic":"Republican"} President and the ${hm==pr?"Senate":"House"} majority deadlocked over spending. Nonessential agencies close, federal workers are furloughed and contractors stop work until a deal passes.`)}}
   else news("Congress passes a stopgap",`A continuing resolution freezes federal spending at last year’s levels for months while the parties argue. Agencies cannot start new programs.`);return}
- const d=pr=="D"?1:-1,g=.012+.01*gs();F.ndx=cl(F.ndx*(1+d*.012+(div?-.004:0)+g*.3),.55,1.7);F.dfx=cl(F.dfx*(1-d*.01+.004+g*.2),.6,1.9);
+ // Existing deficit deals can place spending below the ordinary appropriation floor. Do not force an increase or deepen the cut.
+ const d=pr=="D"?1:-1,g=.012+.01*gs();F.ndx=cl(F.ndx*(1+d*.012+(div?-.004:0)+g*.3),Math.min(.55,F.ndx),1.7);F.dfx=cl(F.dfx*(1-d*.01+.004+g*.2),Math.min(.6,F.dfx),1.9);
  if(F.dpt>105&&F.def>3&&rnd()<(F.dpt>130?.9:.5)){const c=cl((F.def-2.5)/6,.15,1),rich=F.rev.tot/F.gdp>.225+Math.max(0,F.dpt-150)/900;let raised=false;if(!rich)for(const id in G.S){const f=G.S[id].ftx;for(const [k,d,hi] of [["inc",2.5*c,50],["corp",1.5*c,45],["pay",.4*c,34]]){const next=Math.max(f[k],Math.min(f[k]+d,hi));raised=raised||next>f[k];f[k]=next}}F.ndx=Math.max(.5,F.ndx*(1-.08*c*(rich?1.4:1)));F.dfx=Math.max(.55,F.dfx*(1-.06*c*(rich?1.4:1)));F.deals++;
   if(c>.35)news("Bipartisan deficit deal",`With debt at ${Math.round(F.dpt)}% of GDP and borrowing costs rising, leaders ${rich?"agree to deep trims in defense and domestic programs":raised?"trade higher taxes for trims to defense and domestic programs":"agree to trims in defense and domestic programs"}.`)}
  else if(F.dpt<75&&F.def<3&&rnd()<.25){let cut=false;for(const id in G.S){const f=G.S[id].ftx,next=Math.min(f.inc,Math.max(f.inc-.4,5));cut=cut||next<f.inc;f.inc=next}if(cut)news("Tax cut passes on a smaller deficit",`Lower debt (${Math.round(F.dpt)}% of GDP) lets Congress trim income taxes.`)}}
@@ -60,6 +61,8 @@ function fedNet(b){
  const h=natView(h0()),pop=h.pop,F=G.F,states=Object.values(G.S);
  let t=0,df=F?.dfx||1;
  if(!(pop>0))return 0;
+ // Track bounded grant changes locally, matching apF without mutating the live budget.
+ const grants=new Map(), taxRates=new Map();
  for(const p of b.p){
   if(p.t==="defense"){
    // Match nationalBounded activation: prior fiscal agreements can lie outside legislative bounds.
@@ -67,12 +70,30 @@ function fedNet(b){
    if(F&&Number.isFinite(F.gdp))t+=FSH.def*F.gdp*(next-df)*(1-.6*(F.cons||0))*1000/pop;
    df=next;continue;
   }
+  if(p.t==="sp"){
+   for(const s of states){
+    const base=s.fg0?.[p.k],rate=s.fg?.[p.k];
+    if(!Number.isFinite(base)||!Number.isFinite(rate))continue;
+    let rates=grants.get(s);if(!rates){rates=new Map();grants.set(s,rates)}
+    const before=rates.get(p.k)??rate,next=cl(before+(p.d||0),.5*base,1.7*base);
+    // Match the wage index and consolidation applied to grants in fedOut.
+    const wage=s.w0>0&&Number.isFinite(s.w)?s.w/s.w0:1;
+    t+=s.pop/pop*(next-before)*wage*(1-.5*Math.max(0,F?.cons||0));rates.set(p.k,next);
+   }
+   continue;
+  }
   if(p.t==="tax"){
    const k=FTK[p.k];
    // fedRev collects inc, pay, corp and exc; no separate property-tax receipt.
    if(["inc","corp","exc"].includes(k)){
-    for(const s of states){
-     const rate=s.ftx?.[k],v=Number.isFinite(rate)?cl(rate+p.d,0,60)-rate:0;
+    // Later provisions start from the rate left by earlier ones, including any cap.
+    if(!taxRates.has(k))taxRates.set(k,states.map(s=>s.ftx?.[k]));
+    const rates=taxRates.get(k);
+    for(let i=0;i<states.length;i++){
+     const s=states[i],rate=rates[i];
+     if(!Number.isFinite(rate))continue;
+     const next=cl(rate+p.d,0,60),v=next-rate;
+     rates[i]=next;
      t-=s.pop/pop*v/100*y(s)*FB[k]*(k==="corp"?s.inv:1);
     }
    }

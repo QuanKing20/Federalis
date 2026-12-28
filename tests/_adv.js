@@ -7,3 +7,11 @@ async function advClick(p, o) {
   if (/Advance anyway/.test(t || "")) await p.click("#bar button.big", o);
 }
 module.exports = { advClick };
+// Same for the labelled button: press "Advance a quarter", then "Advance anyway" when the bar asks first.
+async function advQ(p, label = "text=Advance a quarter") {
+  await p.click(label);
+  await p.waitForTimeout(80);
+  const b = p.getByRole("button", { name: "Advance anyway" });
+  if (await b.isVisible().catch(() => false)) await b.click();
+}
+module.exports.advQ = advQ;

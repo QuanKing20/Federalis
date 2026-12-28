@@ -37,7 +37,7 @@ const sitOut=yr=>!!(G.me&&G.me.nr&&G.me.nr.yr==yr&&G.off>=0);
 function kindFor(yr){let k=G.run;if(sitOut(yr)&&(k=="seat"||k=="none"))return"none";if(G.off==1&&govUpC(G.home,yr)&&k=="seat")k="gov";if(G.off==2&&yr%4==0&&k=="seat")k="pres";if((k=="gov"&&!govUpC(G.home,yr))||(k=="pres"&&yr%4!=0))k="seat";if(k=="ss"&&!seatUpC(G.home,"SS",yr,calSeatM("ss",yr)))k="seat";
  if(k=="seat"&&G.off>=1&&G.off<=2)return"none";if(k=="seat"&&G.off>=3&&!seatUp(G.off,yr))return"none";if(k=="seat"&&G.off==0&&!seatUp(0,yr))return"none";if(k=="seat"&&G.off<0&&!seatUpC(G.home,"SH",yr,calSeatM("seat",yr)))return"none";return k}
 function ensureCamp(explicit){const yr=NEXTY();let k=kindFor(yr);if(k=="none"||!G.me){campStaffEnd();G.camp=null;return}if(G.camp&&G.camp.yr==yr&&G.camp.k==k&&!G.camp.dead)return;campStaffEnd();if(eligP(k)){G.run=k=G.off==0||G.off<0?"seat":"none";if(k=="none"||eligP(k)){G.camp=null;G.run="none";return}}
- G.camp=buildContest(k,yr);const C=G.camp;crewRivalEnter(C);fundsOpen(C);const s=cs(C,G.me);s.nid=cl(G.me.nid||fame(),4,97);wrSlate(C,s);s.cash=0;s.fav=cl(G.me.fav||0,-60,60);if(G.me.oo){s.gnd=cl(s.gnd+(G.me.oo.gnd||0),0,100);s.end=Math.min(3,s.end+(G.me.oo.end||0)+ooEndorse());G.me.oo.gnd=0;G.me.oo.end=0}G.me.eff=G.me.eff||{};C.hist=[];C.snap=null;C.fl=0;C.log.unshift({q:G.n.q,t:`you open a campaign for ${kn(contestOffice(C))}`});if(explicit)balFile(C);[...C.hop.D,...C.hop.R].forEach(c=>{if(c!==G.me&&c.out&&c.out.how=="defeated")C.log.push({q:G.n.q,t:`${c.nm}, who lost office in ${2027+Math.floor(c.out.q/4)}, is running again`})})}
+ G.camp=buildContest(k,yr);const C=G.camp;crewRivalEnter(C);fundsOpen(C);const s=cs(C,G.me);s.nid=cl(G.me.nid||fame(),4,97);wrSlate(C,s);risingStarEnter(C);s.cash=0;s.fav=cl(G.me.fav||0,-60,60);if(G.me.oo){s.gnd=cl(s.gnd+(G.me.oo.gnd||0),0,100);s.end=Math.min(3,s.end+(G.me.oo.end||0)+ooEndorse());G.me.oo.gnd=0;G.me.oo.end=0}G.me.eff=G.me.eff||{};C.hist=[];C.snap=null;C.fl=0;C.log.unshift({q:G.n.q,t:`you open a campaign for ${kn(contestOffice(C))}`});if(explicit)balFile(C);[...C.hop.D,...C.hop.R].forEach(c=>{if(c!==G.me&&c.out&&c.out.how=="defeated")C.log.push({q:G.n.q,t:`${c.nm}, who lost office in ${2027+Math.floor(c.out.q/4)}, is running again`})})}
 // Returns the refusal reason (empty string when accepted) because render0() clears msg after showing the toast.
 function setRun(k){if(k!="none"){if(!OFC[k]){const why="Unknown office.";msg=why;render();return why}const a=avail(k,NEXTY());if(!a.ok){const why=a.why;msg=why;render();return why}}if(k!=G.run&&NEXTY()==Y0()&&(typeof filingOpen=="function"?!filingOpen():G.n.q%4>=1)&&k!="none"){const why="The filing deadline for this year’s election has passed.";msg=why;render();return why}if(k!="none"&&!legal(k).ok){const why=`You cannot run: ${legal(k).bar}.`;msg=why;render();return why}const cur=G.camp,same=cur&&!cur.dead&&cur.k==k&&cur.yr==NEXTY()&&G.run==k;
  // Refused nominations must not change the dated sit-out choice before the next campaign tick.
@@ -204,39 +204,116 @@ function seasonFacts(C){const R=pwRace(),rows=pwHere(R),p=(typeof pwPub=="functi
  return{p,opp,left,qy,k:contestOffice(C),est,on:opp?`${opp.nm} (${PN(opp.p)})`:"your opponent"}}
 function seasonPoll(f){const p=f.p;if(!p)return`No public poll has been published yet; your name is known to about ${Math.round(pwNid())}% of voters.`;
  return p.opp<10&&p.und>25?`Latest published poll: you ${p.you}% with ${p.und}% undecided; no challenger has broken through yet (margin of error ±${p.moe} points, ${p.n} voters).`:`Latest published poll: you ${p.you}%, ${f.on} ${p.opp}%, ${p.und}% undecided (margin of error ±${p.moe} points, ${p.n} voters).`}
-// One reading of the race for the desk: the weaker of the published poll and the early estimate decides whether to warn (a close race is a warning too: the guide calls a gap under 3 points a toss-up).
-function seasonStand(f){const pg=f.p&&!(f.p.opp<10&&f.p.und>25)?+(f.p.you-f.p.opp).toFixed(1):null,eg=f.est?f.est.gap:null,gs=[pg,eg].filter(x=>x!=null);if(!gs.length)return null;
- const g=Math.min(...gs),lab=g<-0.5?"trail":g<3?"close":"ahead",why=[];
- if(f.est)why.push(`An early estimate from the seat's lean, the national mood and your standing puts you at ${f.est.you}% to ${f.est.opp}% of the two-party vote`);
- return{g,lab,txt:why.join(". ")}}
-function seasonTick(){try{const C=G.camp,me=G.me;if(!C||C.dead||!me||G.off<0||G.run==="none"||!inRace(C)||C.yr!==Y0())return;
- const f=seasonFacts(C),yr=C.yr,k=f.k,st=seasonStand(f),when=f.left>=1?`The general election is in Q4, ${f.left} quarter${f.left==1?"":"s"} after this one.`:"The general election is this quarter: it is the last chance to act.",
+// What would help most: the largest public term that works against the player and that campaign activity can move. Pure reading of the same terms the headquarters shows.
+function seasonHelp(C){try{const sg=G.me.p==="D"?1:-1,say={"Name recognition":"Name recognition is the widest gap: visits and town halls build it.","Favorability":"Favorability is the widest gap: constituent work and a clean record move it.","Advertising":"Advertising is the widest gap: your opponent is on the air more than you are, so fundraising comes first.","Ground game":"The ground game is the widest gap: canvassing and a field team close it.","Endorsements":"Endorsements are the widest gap: ask allies and groups to back you.","Local issues":"Local issues are the widest gap: take up a district concern at a town hall.","Money still to spend":"Money is the widest gap: your opponent has more left to spend."};
+ const P=shareOf(C,{poll:1}).P.filter(p=>say[p[0]]).map(p=>[p[0],sg*p[1]]).sort((x,y)=>x[1]-y[1]);return P.length&&P[0][1]<-0.3?say[P[0][0]]:""}catch(e){return""}}
+// One reading of the race for the desk. A published poll decides, judged against its own margin of error (behind by more than the margin: trail; within it: too close to call); only before the first poll does the early estimate stand in (two-party gap of 4 points or more).
+function seasonStand(f){const p=f.p;let g=null,lab=null;
+ if(p&&!(p.opp<10&&p.und>25)){g=+(p.you-p.opp).toFixed(1);const m=p.moe||4;lab=g<=-m?"trail":g<m?"close":"ahead"}
+ else if(!p&&f.est){g=f.est.gap;lab=g<=-4?"trail":g<4?"close":"ahead"}
+ else if(p)return{g:99,lab:"ahead",txt:""};
+ if(lab==null)return null;
+ return{g,lab,txt:!p&&f.est?`An early estimate from the seat's lean, the national mood and your standing puts you at ${f.est.you}% to ${f.est.opp}% of the two-party vote`:""}}
+function seasonTick(){try{const C=G.camp,me=G.me;if(!C||C.dead||!me||G.off<0||G.run==="none"||!inRace(C))return;
+ const elYear=C.yr===Y0(),f=seasonFacts(C),yr=C.yr,k=f.k,st=seasonStand(f),when=!elYear?`The election is in ${C.yr}.`:f.left>=1?`The general election is in Q4, ${f.left} quarter${f.left==1?"":"s"} after this one.`:"The general election is this quarter: it is the last chance to act.",own=ownSeatOpen(C),
   sl=slotMax(),slots=`You have ${sl} schedule slot${sl==1?"":"s"} this quarter and ${mny(G.cash)} in the campaign fund.`,
-  line=st&&st.lab!=="ahead"?`${st.lab==="trail"?"You are behind":"The race is close"}. ${st.txt?st.txt+".":""}`:"";
- if(!C.sn){C.sn=1;if(st)C.bw={g:st.g,l:st.lab,q:G.n.q};
+  hp=st&&st.lab==="trail"?seasonHelp(C):"",line=st&&st.lab!=="ahead"?`${st.lab==="trail"?"You are behind":"Too close to call"}. ${st.txt?st.txt+". ":""}${hp}`.trim():"";
+ if(elYear&&!C.sn){C.sn=1;if(st)C.bw={g:st.g,l:st.lab,q:G.n.q};
   post("camp",{key:"season"+C.id,sub:"season",race:C.id,pri:16,dl:2,t:`Campaign season: ${yr} ${KN[k]||"election"}`,
    body:`${yr} is an election year and your seat is on the ballot. ${C.ph==="prim"?"A primary comes first. ":""}${when}\n${seasonPoll(f)}${line?"\n"+line:""}\nAt stake: another term. A loss ends your time as ${OFF()} when the new term begins. ${slots}${G.cash<=0?" The fund is empty, so raising money comes first.":""}`,
    why:"Campaign work happens in the quarters before the election and does not carry over. Headquarters shows the poll, the race and every campaign action.",
    opts:[{id:"hq",l:"Open campaign headquarters"},{id:"later",l:"Not now"}]});return}
  if(!st||st.lab==="ahead"){if(st)C.bw={g:st.g,l:st.lab,q:G.n.q};return}
  const was=C.bw||null,open=G.inbox.find(i=>i.st==="open"&&i.key==="behind"+C.id),opp=f.on,
-  nums=f.p&&!(f.p.opp<10&&f.p.und>25)?`: ${f.p.you}% to ${f.p.opp}%`:"",head=st.lab==="trail"?`You trail ${opp}${nums}`:`Close race against ${opp}${nums}`,
-  chg=was&&was.l!==st.lab?`Since last quarter: the race has moved from ${was.l==="ahead"?"you ahead":was.l==="close"?"close":"behind"} to ${st.lab==="trail"?"behind":"close"}.`:was&&Math.abs(st.g-was.g)>=1?`Since last quarter: your standing is ${st.g>was.g?"up":"down"} ${Math.abs(st.g-was.g).toFixed(1)} points.`:"",
-  body=`${seasonPoll(f)}\n${st.txt?st.txt+".":""}\n${when} ${slots} Campaign work still moves the numbers; it only counts while there is time.${chg?"\n"+chg:""}`;
- if(open){open.t=head;open.body=body;open.due=G.n.q+2;C.bw={g:st.g,l:st.lab,q:G.n.q};return}
+  nums=f.p&&!(f.p.opp<10&&f.p.und>25)?`: ${f.p.you}% to ${f.p.opp}%`:"",head=st.lab==="trail"?`You trail ${opp}${nums}`:`Too close to call against ${opp}${nums}`,
+  chg=was&&was.l!==st.lab?`Since last quarter: the race has moved from ${was.l==="ahead"?"you ahead":was.l==="close"?"too close to call":"behind"} to ${st.lab==="trail"?"behind":"close"}.`:was&&Math.abs(st.g-was.g)>=1?`Since last quarter: your standing is ${st.g>was.g?"up":"down"} ${Math.abs(st.g-was.g).toFixed(1)} points.`:"",
+  hp2=st.lab==="trail"?seasonHelp(C):"",body=`${seasonPoll(f)}\n${st.txt?st.txt+".":""}${hp2?(st.txt?" ":"")+hp2:""}\n${when} ${slots} ${st.lab==="trail"?"Campaign work still moves the numbers; it only counts while there is time.":"Nothing is wrong yet; a few weeks of work can settle it either way."}${own&&st.lab==="trail"?" You can still go back to your own seat while its filing is open.":""}${chg?"\n"+chg:""}`;
+ if(open){open.t=head;open.body=body;open.due=G.n.q+2;open.pri=st.lab==="trail"?16:3;open.opts=[{id:"hq",l:"Open campaign headquarters"},...(own&&st.lab==="trail"?[{id:"own",l:"Go back to my own seat"}]:[]),{id:"later",l:"Not now"}];C.bw={g:st.g,l:st.lab,q:G.n.q};return}
  // A card that was dealt with returns only when the race has changed in a way that matters.
  if(was&&was.l===st.lab&&Math.abs(st.g-was.g)<3&&C.bq!=null&&G.n.q-C.bq<4)return;
  C.bw={g:st.g,l:st.lab,q:G.n.q};C.bq=G.n.q;
- post("camp",{key:"behind"+C.id,sub:"behind",race:C.id,pri:16,dl:2,t:head,body,
+ post("camp",{key:"behind"+C.id,sub:"behind",race:C.id,pri:st.lab==="trail"?16:3,dl:st.lab==="trail"?2:3,t:head,body,
   why:"One card follows this race: it is updated when the standing changes, and it returns after you have dealt with it only if the race moves.",
-  opts:[{id:"hq",l:"Open campaign headquarters"},{id:"later",l:"Not now"}]})
+  opts:[{id:"hq",l:"Open campaign headquarters"},...(own&&st.lab==="trail"?[{id:"own",l:"Go back to my own seat"}]:[]),{id:"later",l:"Not now"}]})
 }catch(e){}}
 // After a lost primary the player still holds the seat until the winner of the November election takes it. This says so, and says which of their bills would outlive them (leaveRisk: a co-sponsor still serving carries a bill on; without one it dies with the term). Pure: it reads state and changes nothing.
 function lastMonths(){try{const C=G.camp;if(!C||C.out!=="primary"||!G.me||![0,3,4,5].includes(G.off))return null;
  const e=calendar().find(x=>x.k=="elect"),R=leaveRisk(),n=R.n,safe=R.safe,lost=R.lost,own=lost.slice(0,2).map(t=>"“"+t+"”").join(" and ");
- const bills=!n?"None of your bills is moving, so nothing is left unfinished.":`${n==1?"Your one live bill":"Your "+n+" live bills"}: ${safe?`${safe} ${safe==1?"has a co-sponsor who would carry it on":"have co-sponsors who would carry them on"}`:"none has a co-sponsor who would carry it on"}${lost.length?`; ${lost.length==1?own+" dies":own+(lost.length>2?" and "+(lost.length-2)+" more die":" die")} with your term unless ${lost.length==1?"it":"they"} pass${lost.length==1?"es":""} first`:""}.`;
+ const bills=!n?"None of your bills is moving, so nothing is left unfinished.":`${n==1?"Your one live bill":"Your "+n+" live bills"}: ${safe?`${safe} ${safe==1?"has a co-sponsor who can carry it on":"have co-sponsors who can carry them on"}`:"none has a co-sponsor who can carry it on"}${lost.length?`; ${lost.length==1?own+" dies":own+(lost.length>2?" and "+(lost.length-2)+" more die":" die")} with your term unless ${lost.length==1?"it":"they"} pass${lost.length==1?"es":""} first`:""}. A bill that has not become law when its session ends is dead and must be filed again, whoever carries it.`;
  return`You lost the ${PN(G.me.p)} primary, so you are not on the November ballot. You remain ${OFF()} until the winner takes the seat after the ${e?e.lab:"November"} election. ${bills}`}catch(err){return null}}
-function seasonAct(it,oid){const done=t=>{it.st="done";it.res=t;it.end=G.n.q};
+// ---- the rising star: people the player helped early come back when the player runs again.
+// Helped early = a protégé the player took on (G.me.al.pr) or someone the player endorsed who won. Someone who owes the player (relationship 6 or higher) endorses the run;
+// someone ambitious (m.amb at least .7) whose tie is weaker files against the player in the primary for a higher office. Reads stored fields only: no random draw, no new people.
+function risingStars(){const ids=new Set(((G.me&&G.me.al&&G.me.al.pr)||[]).slice());for(const d of G.dl||[])if(d.k==="endorse"&&d.by==="me"&&d.st==="won")ids.add(d.mid);
+ return[...ids].map(id=>who(id)).filter(m=>m&&!m.P&&!(m.out&&m.out.how==="died"))}
+const rsWho=m=>/^retired/.test(m.job||"")||!m.job?"":`, ${aAn(m.job)} ${m.job},`;
+// What each kind of protégé says when they come back, and what their word is worth in the race (character.js chType). The recall line is what the player actually did.
+const RSQ={
+ keeper:{ally:["You kept your word to me. I keep mine.","I keep accounts, and you are paid up on mine."],cold:["You gave your word and did not keep it.","I do not stand with people who break their word."],neutral:["I will not work against you. I will not work for you either.","You were fair to me. I will be fair to you."]},
+ dealer:{ally:["We are square, and I would like to stay that way.","You made a deal and kept it. Business should always go this way."],cold:["I do not do business with people who do not pay.","The account is closed."],neutral:["I will be neutral. If you want more than neutral, you know what I need.","Ask me again with something to offer."]},
+ fighter:{ally:["You let me speak my mind. Now I will speak for you.","You never tried to silence me. I am not going to be quiet for you either."],cold:["You tried to quiet me. I will not stand beside someone who did.","Run your race. I will say what I think of it."],neutral:["I will say what I think of the race when it is over.","You do not need me and I do not need you. Good luck."]},
+ loyalist:{ally:["You never had to ask.","Whatever you need, whenever you need it."],cold:["I will never campaign against you. I just cannot stand beside you this time.","You know where I stand, and why I am standing there."],neutral:["I am with you. You know that. I will just not be in the photographs.","You have my vote. It is the one thing I never had to think about."]},
+ climber:{ally:["I need friends in the seat you are running for. It is good for both of us.","You gave me my start. I will give you my endorsement, and then I will keep climbing."],cold:["You could not help my rise. I am not going to help yours.","I am done waiting."],neutral:["I am keeping my options open.","I will watch this one."]},
+ crusader:{ally:["You took {prop} seriously. I am here to say so.","You listened on {prop} when nobody else would."],cold:["You let {prop} down.","I do not back people who put {prop} second."],neutral:["I will watch what you do about {prop}.","Win this and then show me on {prop}."]},
+ homebody:{ally:["The district remembers who helped. So do I.","You were kind to me when I was new. I do not forget that."],cold:["I am staying out of this.","I would rather not say."],neutral:["I am staying home and out of it, but I wish you well.","I will not be there, but I am glad you are running."]}};
+const RSV={keeper:.4,dealer:.3,fighter:.45,loyalist:.5,climber:.3,crusader:.35,homebody:.25},RSC={loyalist:.1,homebody:.1};
+function rsLine(m,kind,tone,C){const k=RSQ[kind]?kind:"keeper",L=RSQ[k][tone];return L[Math.floor(hn(m.id,C.yr)*L.length)%L.length].replace(/\{prop\}/g,typeof PROP=="function"?PROP(m):"their cause")}
+function risingStarEnter(C){try{const me=G.me;if(!C||C.rs||!me||me.aff==="I")return null;const L=risingStars();if(!L.length)return null;me.rs=me.rs||{};
+ const done=m=>!!(me.rs[m.id]&&me.rs[m.id].out),kd=m=>typeof chType==="function"?chType(m):((m.amb||0)>=.7?"climber":"keeper"),rec=m=>(me.rs[m.id]=me.rs[m.id]||{}),
+  // what the mentoring left: the story's recorded outcome, or (for people the player helped without a story) the tie today
+  lean=m=>{const r=me.rs[m.id];if(r&&r.lean)return r.lean;const t=relOf(m);return t>=9?"ally":t<=-4?"rival":"weak"},
+  k=C.k,age=k==="pres"?35:30,
+  canRun=m=>C.ph==="prim"&&k!=="seat"&&typeof ageOf==="function"&&ageOf(m)>=age&&!C.hop[me.p].includes(m)&&m.p===me.p&&kd(m)!=="loyalist"&&kd(m)!=="keeper",
+  // the thing the player did that they remember: the protégé story's record first, otherwise the strongest memory the personalities build keeps
+  recall=(m,good)=>{const r=rec(m),ph=(r.ph||[]).filter(x=>good?/stood with|advised|let me disagree/.test(x):/wait|pressed|not there|said nothing/.test(x));if(ph.length)return ph[0];const cz=typeof dlCause==="function"?dlCause(m,good?1:0):null;return cz&&cz.t?cz.t:""},
+  quote=(m,tone,good)=>{const w=recall(m,good),l=rsLine(m,kd(m),tone,C);return w?`“${capFirst(w)}. ${l}”`:`“${l}”`},
+  open=L.filter(m=>!done(m));
+ // 1. an ambitious protégé files for the same higher office: with a weak or cold tie always, after a warm ending only sometimes (a climber you helped can still turn on you)
+ const riv=open.find(m=>kd(m)==="climber"&&canRun(m)&&(lean(m)==="rival"||lean(m)==="weak"||(lean(m)==="neutral"&&hn(m.id,C.yr)<.5)||(lean(m)==="ally"&&hn(m.id,C.yr)<.4)));
+ if(riv){const warm=lean(riv)==="ally";regCand(C,riv);C.hop[me.p].push(riv);riv.cash=Math.max(riv.cash||0,30);C.rs=1;Object.assign(rec(riv),{q:G.n.q,yr:C.yr,out:"rival"});
+  const w=recall(riv,warm),q=warm?`“${w?capFirst(w)+". ":""}I owe you a great deal, and I am running anyway.”`:`“${w?capFirst(w)+". ":""}${["It is my turn now.","I learned how this works from you.","I am not waiting any longer."][Math.floor(hn(riv.id,C.yr)*3)%3]}”`;
+  C.log.unshift({q:G.n.q,t:`${riv.nm}, whom you helped early in their career, files for the same office`});alog("campaign",`${riv.nm} runs against ${me.nm}, who had helped them early`,{w:2,ids:[riv.id]});
+  post("sto",{key:"rs"+riv.id+C.yr,tab:"Elections",t:`${riv.nm}, whom you mentored, files against you`,body:`${riv.nm}${rsWho(riv)} is in the same primary. ${q}`,why:warm?"Gratitude and ambition are not the same thing. A climber can mean both.":"Someone you helped early knows how you work. They are ambitious and the tie is not close enough to hold them back.",dl:3,opts:[{id:"go",l:"See the race"},{id:"ok",l:"Noted"}],pri:3});return riv}
+ // 2. someone who owes the player endorses; how much it is worth depends on who they are
+ const ally=open.find(m=>lean(m)==="ally");
+ if(ally){const s=cs(C,me),kind=kd(ally);s.end=Math.min(3,s.end+(RSV[kind]||.4));remember(ally,"help",2,"backed you when you ran again",0);C.rs=1;Object.assign(rec(ally),{q:G.n.q,yr:C.yr,out:"ally"});
+  C.log.unshift({q:G.n.q,t:`${ally.nm}, whom you helped early in their career, endorses you`});alog("campaign",`${ally.nm} endorses ${me.nm}, who helped them early`,{w:1,ids:[ally.id]});
+  post("sto",{key:"rs"+ally.id+C.yr,tab:"Elections",t:`${ally.nm} backs your campaign`,body:`${ally.nm}${rsWho(ally)||","} whom you took on early, has endorsed you. ${quote(ally,"ally",true)}`,why:"People you helped early remember what you did when they come to repay it. Their endorsement feeds your campaign.",dl:3,opts:[{id:"go",l:"See the race"},{id:"ok",l:"Noted"}],pri:2});return ally}
+ // 3. someone the player let down does not come back as an ally: they decline to endorse, and say why
+ const cold=open.find(m=>lean(m)==="rival"||relOf(m)<=-4);
+ if(cold){const s=cs(C,me),kind=kd(cold);s.end=Math.max(-3,s.end-(RSC[kind]||.3));C.rs=1;Object.assign(rec(cold),{q:G.n.q,yr:C.yr,out:"cold"});
+  C.log.unshift({q:G.n.q,t:`${cold.nm}, whom you helped early in their career, will not back you`});alog("campaign",`${cold.nm} declines to back ${me.nm}, who had mentored them`,{w:1,ids:[cold.id]});
+  post("sto",{key:"rs"+cold.id+C.yr,tab:"Elections",t:`${cold.nm}, whom you mentored, will not back you`,body:`${cold.nm}${rsWho(cold)} has told reporters they will stay out of your race. ${quote(cold,"cold",false)}`,why:"How you treated someone early decides whether they stand with you later. This costs you an endorsement, not a vote.",dl:3,opts:[{id:"go",l:"See the race"},{id:"ok",l:"Noted"}],pri:2});return cold}
+ // 4. everyone else the player took on is still heard from: they stay out, and say what the help meant to them
+ const mid=open.find(m=>lean(m)==="neutral"); // only once the mentoring has ended: a protégé still being mentored has no ending yet
+ if(mid){C.rs=1;Object.assign(rec(mid),{q:G.n.q,yr:C.yr,out:"neutral"});
+  C.log.unshift({q:G.n.q,t:`${mid.nm}, whom you helped early in their career, stays out of your race`});alog("campaign",`${mid.nm} stays out of ${me.nm}’s race, though ${me.nm} had helped them early`,{w:1,ids:[mid.id]});
+  post("sto",{key:"rs"+mid.id+C.yr,tab:"Elections",t:`${mid.nm} stays on the sidelines`,body:`${mid.nm}${rsWho(mid)} has not forgotten that you took them on, and will not work against you. ${quote(mid,"neutral",true)}`,why:"Not everyone you help becomes an ally. Some stay friendly and keep out of it; their silence is neither a vote for you nor against you.",dl:3,opts:[{id:"go",l:"See the race"},{id:"ok",l:"Noted"}],pri:1});return mid}
+ return null}catch(e){return null}}
+// What becomes of them. An ally who helped the player win comes back, six quarters later, to ask for something; a rival is followed through the election they entered.
+function rsTick(){try{const me=G.me,rs=me&&me.rs;if(!rs||G.off<0)return;
+ for(const id of Object.keys(rs)){const r=rs[id],m=who(+id);if(!m||!r.out||r.fin||r.q==null||(m.out&&m.out.how==="died"))continue;
+  if(r.out==="ally"&&G.n.q>=r.q+6){r.fin=1;{const A=rsAsk(m);post("ask",{key:"rsf"+id,mid:m.id,sub:"rsfav",t:A.t,body:A.body,why:A.why,dl:3,opts:[{id:"yes",l:A.yes},{id:"no",l:A.no}],pri:2})}}
+  else if(r.out==="rival"&&G.n.q>=(r.yr-2027)*4+4){r.fin=1;const ch=typeof chOf==="function"?chOf(m):null;
+   if(ch){remember(m,"slight",-2,"you stood in the way of their rise",0);post("sto",{key:"rsr"+id,tab:"People",t:`${m.nm} took the seat`,body:`${m.nm}, whom you mentored, won the race they entered and now sits in the ${CHN[ch]||"legislature"}. They remember who taught them, and who stood in their way.`,why:"A rival who wins keeps the seat and keeps the memory. How they treat you in the chamber follows from it.",dl:3,opts:[{id:"go",l:"Open their profile"},{id:"ok",l:"Noted"}],pri:2,mid:m.id})}
+   else{remember(m,"slight",-4,"you were in the same race and it ended their run",0);post("sto",{key:"rsr"+id,t:`${m.nm} lost the race they entered`,body:`${m.nm}, whom you mentored, lost the race they entered against your field. They remember that you were in it.`,why:"A rival who loses does not forget who they ran against.",dl:3,opts:[{id:"ok",l:"Noted"}],pri:1})}}}}catch(e){}}
+// What an ally asks for when they come to collect, by kind: how they ask and what they need.
+function rsAsk(m){const kd=typeof chType==="function"?chType(m):"keeper",n=m.nm,pr=typeof PROP=="function"?PROP(m):"their cause",tail=" They endorsed you when it counted.",
+  T={keeper:{t:`${n} asks you to keep a promise`,body:`“I have not asked for anything until now. Put your name beside mine on my next bill, as you said you would stand with me.”${tail}`,yes:"Cosponsor with them (1 slot)",no:"Say not now"},
+   dealer:{t:`${n} is counting votes`,body:`“I have a bill coming up and I am short. You owe me one, and I would like it on the floor.”${tail}`,yes:"Promise your vote (1 slot)",no:"Say you cannot"},
+   fighter:{t:`${n} wants you beside them`,body:`“I am taking on the committee chair and I want you standing next to me when I do. In public.”${tail}`,yes:"Stand with them (1 slot)",no:"Stay out of it"},
+   loyalist:{t:`${n} wants nothing from you`,body:`${n} has asked for nothing, and asked for nothing again today. They only wanted you to know that their door is open and that they are well.${tail}`,yes:"Thank them in person (1 slot)",no:"Send a note"},
+   climber:{t:`${n} wants your word for a committee seat`,body:`“There is a committee seat I want, and a word from you would settle it. It would make us both look good.”${tail}`,yes:"Recommend them (1 slot)",no:"Say not yet"},
+   crusader:{t:`${n} asks you to take up ${pr}`,body:`“You said you cared about ${pr}. Put your name on my bill about it.”${tail}`,yes:`Cosponsor the ${pr} bill (1 slot)`,no:"Say not now"},
+   homebody:{t:`${n} asks for help at home`,body:`“A family in my district is stuck with an agency and nobody will call them back. A letter from you would move it.”${tail}`,yes:"Write the letter (1 slot)",no:"Say you cannot"}}[kd]||null,
+  D=T||{t:`${n} asks for a favor`,body:`${n} endorsed you when it counted and has asked for nothing until now. “Put your name beside mine on my next bill.”`,yes:"Cosponsor with them (1 slot)",no:"Say not now"};
+ D.why="A favor owed is a favor kept in mind: helping them settles the debt, and refusing is remembered. It takes a schedule slot.";return D}
+function rsFavor(it,oid,m,done){if(!m||m.P||m.out?.how==="died")return done("They are no longer available.");
+ if(oid==="yes"){if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;remember(m,"help",5,"you stood with them when they asked",0);const kd=typeof chType==="function"?chType(m):"keeper";return done({keeper:`You cosponsored with ${m.nm}. The debt is settled, and they know it.`,dealer:`You told ${m.nm} they have your vote. They wrote it down.`,fighter:`You stood beside ${m.nm} in front of the cameras. They did not stop smiling.`,loyalist:`You went to see ${m.nm}. They did not say much, and they did not need to.`,climber:`You put in a word for ${m.nm}. They will remember who spoke first.`,crusader:`You put your name on ${m.nm}’s bill. They counted it as a debt paid in full.`,homebody:`You wrote the letter and the agency called back within the week. ${m.nm} told the whole district.`}[kd]||`You helped ${m.nm}. The debt is settled.`)}
+ remember(m,"slight",-3,"you turned them down after they backed your campaign",0);done(`You told ${m.nm} not now. They backed you, and they will remember that.`)}
+// Whether the player, who holds a seat, can still step back from a campaign for another office to their own seat: filing for it must still be open.
+function ownSeatOpen(C){try{return!!(C&&C.k!=="seat"&&[0,3,4,5].includes(G.off)&&typeof filingOpen==="function"&&filingOpen()&&(avail("seat",C.yr)||{}).ok)}catch(e){return false}}
+function seasonAct(it,oid){const done=t=>{it.st="done";it.res=t;it.end=G.n.q};if(oid==="own"){const why=setRun("seat");done(why?why:"You went back to your own seat.");return}
  if(oid=="hq"){done("You opened campaign headquarters.");tab="Elections";PRO=null;return render()}
  if(oid=="later"){done("You left the campaign for now. Campaign work only counts in the quarter you do it.");return render()}}
 function campAct(it,oid){if(it.st!=="open")return;if(it.sub==="season"||it.sub==="behind")return seasonAct(it,oid);const C=G.camp,me=G.me,done=t=>{it.st="done";it.res=t;it.end=G.n.q};

@@ -7,14 +7,14 @@ const fs = require("node:fs"), zlib = require("node:zlib"), path = require("node
 function game(seed, q, flags = FLAGS, st = "OH") {
   const run = runtime(ROOT, flags);
   run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt: "D", sd: seed, nm: "Dana Whitfield", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[]`);
-  for (let i = 0; i < q; i++) run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){}");
+  for (let i = 0; i < q; i++) run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){globalThis.__err=String(e)}");
   return run;
 }
 const J = (run, s) => JSON.parse(run(`JSON.stringify(${s})`));
 test("everyone the player has dealt with is painted and shares no face; the unmet show a directory nameplate", () => {
   const run = game(3, 0); // the player is kept in the seat, so about 90 colleagues are merely seated beside them
   run("globalThis.__me=G.leg.find(m=>m.P)");
-  for (let i = 0; i < 24; i++) run("if(!G.leg.includes(__me)){const i=G.leg.findIndex(m=>!m.P);retire(G.leg[i],'left');G.leg[i]=__me}G.off=0;try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){}");
+  for (let i = 0; i < 24; i++) run("if(!G.leg.includes(__me)){const i=G.leg.findIndex(m=>!m.P);retire(G.leg[i],'left');G.leg[i]=__me}G.off=0;try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){globalThis.__err=String(e)}");
   run("if(!G.leg.includes(__me)){const i=G.leg.findIndex(m=>!m.P);retire(G.leg[i],'left');G.leg[i]=__me}G.off=0;IX=null;pid75Sync('t')");
   const r = J(run, `(()=>{const D=castDealt(),K=castKnown(),by={};let miss=0;for(const [id] of D){const e=pfPick(who(id));if(!e){miss++;continue}(by[e.i]=by[e.i]||[]).push(id)}
    const dup=Object.values(by).filter(a=>a.length>1).length;const st=pid75Stats();return{n:D.size,seated:K.size-D.size,miss,dup,known:st.known,knownPainted:st.knownPainted,painted:st.painted,roster:st.roster,faces:Object.keys(G.cast.f).length}})()`);
@@ -38,7 +38,7 @@ test("pinned people keep their face for life and released faces wait out the coo
   const run = game(3, 0), seen = {}, holders = {};
   let viol = [];
   for (let q = 1; q <= 64; q++) {
-    run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){}");
+    run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){globalThis.__err=String(e)}");
     const s = J(run, `({q:G.n.q,f:G.cast.f,pin:G.cast.pin,met:G.cast.met})`);
     for (const [id, f] of Object.entries(s.f)) {
       if (s.pin[id] && seen[id] && seen[id] !== f) viol.push("pinned face changed " + id);
@@ -93,7 +93,7 @@ for (const name of ["oh-40q", "tx-80q"]) {
     assert.equal(run("G.cast.off"), 1, "an older career is not re-cast");
     assert.equal(run(`portrait(members("SH")[3],64).includes("pf-plate")`), false, "no nameplates in an older career");
     for (let y = 0; y < 3; y++) {
-      for (let i = 0; i < 4; i++) run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){}");
+      for (let i = 0; i < 4; i++) run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){globalThis.__err=String(e)}");
       const now = faces();
       assert.equal(ids.filter(id => now[id] !== rec.faces[id]).length, 0, `no face changed after ${y + 1} more years`);
     }
@@ -141,9 +141,9 @@ test("a face the player could have seen stays with its person: no changes and no
       if (i) {
         if (keep === 1) run(`if(!G.leg.includes(__me)){const i=G.leg.findIndex(m=>!m.P);retire(G.leg[i],"left");G.leg[i]=__me}G.off=0`);
         if (keep === 2) run(`if(!G.USH.includes(__me))G.USH[0]=__me;G.off=4`);
-        run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){}");
+        run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){globalThis.__err=String(e)}");
       }
-      if (i % 10 === 5) run(`{const D=castDealt(),m=members(pch()).find(x=>!x.P&&castKnown().has(x.id)&&!D.has(x.id));if(m){for(let k=0;k<12;k++)remember(m,"help",8,"you helped them with a bill")}}`); // a colleague who was only seated nearby starts to matter
+      if (i % 10 === 5) run(`{const D=castDealt(),m=members(pch()).find(x=>!x.P&&castKnown().has(x.id)&&!D.has(x.id)&&G.cast.f[x.id]);if(m){for(let k=0;k<12;k++)remember(m,"help",8,"you helped them with a bill")}}`); // a colleague who was only seated nearby starts to matter
       const s = J(run, `({q:G.n.q,f:G.cast.f,K:[...castKnown()]})`);
       for (const [id, tier] of s.K) if (tier === "fill") { if (s.f[id]) seatOnly.add(id); } else { if (!s.f[id]) missing++; if (tier === "pin" && seatOnly.delete(id)) promoted++; }
       for (const [id, f] of Object.entries(s.f)) {
@@ -153,6 +153,7 @@ test("a face the player could have seen stays with its person: no changes and no
         last[f] = [id, s.q];
       }
     }
+    assert.equal(J(run, `globalThis.__err||""`), "", st + ": a quarter threw");
     assert.deepEqual(bad, []);
     assert.equal(missing, 0, "everyone the player deals with still has a painting");
     assert.ok(promoted > 0, st + ": the run includes a seat-only colleague who became important");

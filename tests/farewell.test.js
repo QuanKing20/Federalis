@@ -117,6 +117,10 @@ test("one person does not tell the same story in two meetings running, and an al
     const tell=()=>{G.inbox=[];G.ob=[];MY.cmt={};return dlAlly(m)?G.inbox.find(i=>i.k=="sto").body:""};V=(x,bb)=>x===P[5]&&!(MY.cmt||{})[P[5].id]?0:x===m?.5:-2;const x=tell(),y=tell();return{a,b,x,y}})()`);
   assert.notEqual(r.a[0], r.b[0]); assert.notEqual(r.a[1], r.b[1]); assert.ok(r.x && r.y); assert.notEqual(r.x, r.y); assert.match(r.y, /debt/);
 });
+test("nobody in the chamber opens two meetings running with the same words", () => {
+  const r = J(game(), `P.map(m=>{m.mt=0;const a=chOpen(m);m.mt=1;const b=chOpen(m);m.mt=2;return a!==b&&b!==chOpen(m)})`);
+  assert.ok(r.length > 20); assert.ok(r.every(x => x), r.filter(x => !x).length + " repeat themselves");
+});
 test("the lines follow the style guide, differ between people, and careful speakers do not clip their words", () => {
   const g = load(), all = J(g, `Object.entries(GBV).flatMap(([k,v])=>Object.values(v).flat().map(t=>[k,t])).concat(Object.entries(GBN).flatMap(([k,L])=>L.map(x=>[k,x[1]])))`);
   assert.equal(new Set(all.map(x => x[1])).size, all.length, "no line is used twice"); assert.ok(all.length > 120);
