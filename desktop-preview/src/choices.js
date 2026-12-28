@@ -20,7 +20,7 @@ function chxSnap(sid){const s=sid!=null&&G.sx?G.sx.st.find(x=>x.id==sid):null,o=
  for(const g in G.grp||{})o.grp[g]=G.grp[g].rel;for(const d of G.dl||[])o.dl.set(d.id,d.st);for(const x of G.ob||[])o.ob.add(x.id+x.st);
  for(const b of G.bills||[])if(b.sp&&b.sp.id===0)o.cmt.set(b.id,Object.keys(b.cmt||{}).filter(k=>b.cmt[k]>0).length);
  try{if(G.camp&&!G.camp.dead){const c=G.camp.cs[G.me.id];if(c)o.fav=c.fav,o.cp={gnd:c.gnd||0,nid:c.nid||0,prep:Math.min(2,c.prep||0),vl:G.camp.vl||0}}}catch(e){}
- if(G.S[G.home])o.res=G.S[G.home].res*G.S[G.home].pop;/* res is dollars per resident, pop is millions */if(typeof G.me.nid=="number")o.nid=G.me.nid;return o}
+ if(G.S[G.home])o.res=G.S[G.home].res*G.S[G.home].pop;/* res is dollars per resident, pop is millions */if(typeof G.me.nid=="number")o.nid=G.me.nid;o.sig=typeof petHave=="function"?petHave("seat"):0;return o}
 // The difference between two moments, as facts. k identifies the same fact across tries, d is its direction, w its size.
 function chxFacts(a,rec,sid){const b=chxSnap(sid),F=[],put=x=>F.push(x),who1=new Map();
  for(const e of rec){if(e.jobs){if(e.st!=G.home)continue;const p=F.find(x=>x.t=="jobs");if(p)p.w+=e.jobs;else put({t:"jobs",k:"jobs",w:e.jobs});continue}
@@ -39,6 +39,7 @@ function chxFacts(a,rec,sid){const b=chxSnap(sid),F=[],put=x=>F.push(x),who1=new
  for(const x of(G.ex&&G.ex.ord)||[])if(x.id>=a.oid&&x.st=="active")put({t:"ord",k:"ord:"+x.nm,txt:x.nm,w:0});
  if(b.cap!==a.cap)put({t:"cap",k:"cap",w:b.cap-a.cap});
  if(a.res!=null&&b.res!=null&&Math.abs(b.res-a.res)>=.5)put({t:"res",k:"res",w:b.res-a.res});
+ if(b.sig>a.sig)put({t:"sig",k:"sig",w:b.sig-a.sig});
  if(a.fav!=null&&b.fav!=null&&Math.abs(b.fav-a.fav)>=.1)put({t:"fav",k:"fav",w:b.fav-a.fav});
  if(a.nid!=null&&b.nid!=null&&Math.abs(b.nid-a.nid)>=.05)put({t:"nid",k:"nid",w:b.nid-a.nid});
  if(a.cp&&b.cp){const d=k=>b.cp[k]-a.cp[k];if(Math.abs(d("gnd"))>=.5)put({t:"gnd",k:"gnd",w:d("gnd")});if(Math.abs(d("nid"))>=.5&&!F.some(f=>f.t=="nid"))put({t:"nid",k:"nid",race:1,w:d("nid")});if(d("prep"))put({t:"prep",k:"prep",w:d("prep"),n:b.cp.prep});if(d("vl")>0)put({t:"vl",k:"vl",w:d("vl")})}
@@ -56,7 +57,7 @@ function chxTry(key,seed){const g0=G,keep=[ICH,STC,CD,R,tab,msg,IX,SXV,CHV,PRO,T
  try{G=structuredClone(g0);IX=null;cbcReset();if(typeof CAST!="undefined")CAST.quiet=1;
   render=talk=signAsk=sxOpenFile=qrOpen=()=>{};sv=()=>true;
   if(seed){R=(R^Math.imul(seed,0x9e3779b1))|0;if(G.sx&&G.sx.r!=null)G.sx.r=(G.sx.r^Math.imul(seed,0x85ebca6b))|0;hnK=seed*1.618;rndN=0;rndB=seed==1||seed==-1?-1:seed==2||seed==-2?1:0;rndH=seed==1||seed==-2?-1:seed==2||seed==-1?1:0}
-  const p=chxPlan(key);if(!p)return null;const sid=p.sid,a=chxSnap(sid);CXW=[];const ok=p.fn();out=chxFacts(a,CXW,sid);out.roll=p.roll;out.auto=p.auto;if(p.aim)out.ask={...p.aim,read:null};if(ok===false){if(out.some(f=>f.t!="set"))out.push({t:"open",k:"open",w:0});else{out=null;CXNO=String(msg||"")}}
+  const p=chxPlan(key);if(!p)return null;const sid=p.sid,a=chxSnap(sid);CXW=[];const ok=p.fn();out=chxFacts(a,CXW,sid);out.roll=p.roll;out.auto=p.auto;if(p.aim)out.ask={...p.aim,read:null};if(ok===false){if(out.some(f=>f.t!="set"))out.push({t:"open",k:"open",w:0,sig:out.some(f=>f.t=="sig")});else{out=null;CXNO=String(msg||"")}}
   if(out&&p.aim){CXW=null;rndN=0;try{out.aim=p.aim.read()}catch(e){out.aim=null}}if(out&&p.auto)out.you=p.you()}
  catch(e){out=null}
  finally{G=g0;[ICH,STC,CD,R,tab,msg,IX,SXV,CHV,PRO,TTL,TXT,TTLX,DR,DRC,DFID,CXW,CXREV,hnK,rndB,rndH,rndN,CBCQ,CBCM,HM,CHVO,DKS,QREP]=keep;[render,talk,signAsk,sxOpenFile,qrOpen,sv]=f0;CHWHY.clear();for(const[k,v]of why)CHWHY.set(k,v);if(rk){CAST.quiet=q0;CAST.rank.clear();for(const[k,v]of rk)CAST.rank.set(k,v)}CXDRY--}
@@ -126,7 +127,8 @@ function chxSay(f,past,o={}){const up=f.w>0,dir=f.w>0?"up":f.w<0?"dn":"eq",B=t=>
   case"eg":return{dir:"up",ic:"people",h:`${B("The endorsement")} ${past?"counts":"will count"} for you in this race.`};
   case"law":return{dir:"eq",ic:"book",h:`${B(chxCut(f.txt,80))} becomes law.`};
   case"ord":return{dir:"eq",ic:"book",h:`${B(chxCut(f.txt,80))} ${past?"is now in force":"takes effect"}.`};
-  case"open":return{dir:"eq",ic:"book",h:`${B("You learn more first.")} The decision stays open.`};
+  case"open":return{dir:"eq",ic:"book",h:f.sig?B("The decision stays open."):`${B("You learn more first.")} The decision stays open.`};
+  case"sig":return{dir:"up",ic:"book",h:`${B(Math.round(f.w)+" valid signatures")} ${past?"were added to":"for"} your petition.`};
   case"news":return{dir:"eq",ic:"news",h:past?`${B("In the papers")}: “${esc(chxCut(f.txt,110))}”.`:`${B("The papers")} will report it.`};
   case"end":return{dir:"eq",ic:"book",h:past?`${B("This file is closed.")}`:`${B("Closes this file")} for good.`};
   case"stg":return{dir:"eq",ic:"book",h:past?`${B("The matter has moved on")} to its next stage.`:`${B("Moves the matter on")} to its next stage.`};
