@@ -112,7 +112,7 @@ test("when the rival holds a different office than the one filed for next, the d
   const g = lostGame();
   const r = J(g, `(()=>{G.me.nem.k="gov";const t=ooRivalLine();return {said:rvOnBallot(),t,seatSeat:/seat seat/.test(t)}})()`);
   assert.equal(r.said, false);
-  assert.match(r.t, /now serves in State House; someone else holds the seat you lost, so the next race is against them/);
+  assert.match(r.t, /now serves in the State House; someone else holds the seat you lost, so the next race is against them/);
   assert.equal(r.seatSeat, false);
 });
 test("a rival who has moved to another chamber is not said to hold the seat you lost", () => {
@@ -121,6 +121,16 @@ test("a rival who has moved to another chamber is not said to hold the seat you 
     const L=members("SH");const i=L.indexOf(m);if(i>=0)L.splice(i,1);members("SS").push(m);const after=ooRivalLine();return {before,after,onBallot:rvOnBallot()}})()`);
   assert.match(r.before, /holds the state legislative seat you lost/);
   assert.doesNotMatch(r.after, /holds the state legislative seat you lost/);
-  assert.match(r.after, /now serves in State Senate; someone else holds the seat you lost/);
+  assert.match(r.after, /now serves in the State Senate; someone else holds the seat you lost/);
   assert.equal(r.onBallot, false);
+});
+test("the line for a rival who moved on reads correctly for every office", () => {
+  const g = lostGame();
+  const r = J(g, `(()=>{const m=who(G.me.nem.id),out={};const L=members("SH"),i=L.indexOf(m);if(i>=0)L.splice(i,1);
+    for(const [ch,k] of [["SS","ss"],["USH","ush"],["USS","uss"]]){const a=members(ch);a.push(m);G.me.nem.k=k;G.me.nem.k="seat";out[ch]=ooRivalLine();a.pop()}
+    G.me.nem.k="gov";m.now="Governor";out.gov=ooRivalLine();return out})()`);
+  assert.match(r.SS, /now serves in the State Senate;/);
+  assert.match(r.USH, /now serves in the U\.S\. House;/);
+  assert.match(r.USS, /now serves in the U\.S\. Senate;/);
+  assert.match(r.gov, /now serves as Governor; someone else holds the seat you lost/);
 });
