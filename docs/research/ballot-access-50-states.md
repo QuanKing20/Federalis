@@ -18,7 +18,7 @@ Owner rule: every real-world number is checked against a source that was actuall
 | Nevada | Fee only: house $100; senate $100; U.S. House $300; U.S. Senate $500; governor $300 | [NRS 293.193](https://www.leg.state.nv.us/nrs/nrs-293.html) (amended 2025) |
 | Ohio | Fee and petition both required. Game keeps the petition (the fee is $85 for district offices and $150 for statewide ones): house, senate, U.S. House 50; U.S. Senate and governor 1,000 party members | [ORC 3513.05](https://codes.ohio.gov/ohio-revised-code/section-3513.05) (eff. 2026-06-16), [3513.10](https://codes.ohio.gov/ohio-revised-code/section-3513.10) (eff. 2025-09-30) |
 | Oregon | Fee: house and senate $25; U.S. House $100; U.S. Senate $150; governor $100. Petition alternative for U.S. House, U.S. Senate, governor: 1,000 (or 2% of the party's presidential vote, if less). Legislature petition not read | [ORS 249.056 and 249.068](https://www.oregonlegislature.gov/bills_laws/ors/ors249.html) |
-| Virginia | Primary petition: house 125; senate 250; U.S. House 1,000; U.S. Senate and governor 10,000 (400 from each congressional district) | [Va. Code 24.2-521(B)](https://law.lis.virginia.gov/vacode/title24.2/chapter5/section24.2-521/) |
+| Virginia | Primary petition: house 125; senate 250; U.S. House 1,000; U.S. Senate and governor 10,000 (400 from each congressional district). **A fee is also due** (2% of one year's minimum salary of the office, 24.2-523): not in the game, because the salaries were not opened | [Va. Code 24.2-521(B)](https://law.lis.virginia.gov/vacode/title24.2/chapter5/section24.2-521/) |
 | Indiana | Major-party primary petition for U.S. Senate and governor: 4,500 (500 in each of 9 congressional districts). State house, state senate and U.S. House: no petition and no fee, only a declaration of candidacy | [Indiana Election Division, 2024 Candidate Guide](https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf); [2026 Election Administrator's Manual](https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf) p. 31 |
 | Maryland | Fee: general assembly $50; U.S. House $100; U.S. Senate and governor $290 | [Election Law 5-401(b)](https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=5-401&enactments=false) |
 | Mississippi | Fee paid to the party: state house and senate $250. U.S. House, U.S. Senate and governor not used: the Republican fee is five times the fee of the other parties and the game has no per-party fee | [Secretary of State, 2026 Candidate Qualifying Guide](https://www.sos.ms.gov/sites/default/files/elections/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf), revised 12/2/2025 |
@@ -34,6 +34,20 @@ Owner rule: every real-world number is checked against a source that was actuall
 ## Checked earlier (unchanged)
 
 Texas, New Hampshire, Florida, North Carolina, Kansas, Montana, West Virginia, Delaware, Idaho, California (governor), Georgia (governor), Alaska (U.S. Senate): see `state-calendars.md` ("Ballot access and filing fees").
+
+## Fee, petition, both or a choice (audit of 2026-12-28)
+
+The first pass read the petition section of some states and missed a separate fee section (Virginia, found on review). Each checked state below was read again for both questions. "Both" means the statute requires a fee and signatures together.
+
+| Asks for | States (game value) |
+|---|---|
+| **Fee only** | Maryland, Mississippi (legislature, paid to the party), Missouri, Nevada, Wyoming |
+| **Signatures only** (no fee found in the sections or chapter indexes read) | Colorado (no fee for major-party candidates in title 1; $500 only for unaffiliated and special cases), Maine (filing fees repealed, 21-A 412), Massachusetts, New Jersey, New York, North Dakota, Rhode Island, Vermont, Michigan U.S. House and Senate |
+| **A choice of fee or signatures** | Minnesota, Oregon, Michigan legislature (fee in lieu of petition) |
+| **Both together** | Hawaii (fee $75 to $750 and 15 to 25 signatures), Ohio (fee $85 to $150 and 50 or 1,000 signatures), Pennsylvania (fee $100 to $200 and 300 to 2,000 signatures), Utah (fee $84 to $1,355 and 1,000 to 28,000 signatures, or a convention), Virginia (fee of 2% of salary and 125 to 10,000 signatures) |
+| **Neither** | Indiana (state house, state senate, U.S. House: a declaration only) |
+
+**How the game simplifies "both".** The game asks for either a fee or signatures, not both (`balRoute`). For the five "both" states it keeps the requirement that is the real obstacle and drops the other: signatures where the fee is small next to the petition (Ohio, Pennsylvania, Utah, Virginia), the fee where the signatures are trivial (Hawaii). What the game omits is listed here, so a player in those states is told a little less than the statute asks. Changing the filing routine to demand both would touch `balRoute`, `balFile` and the campaign-money rules, which another thread is changing, so it was left for a later pass.
 
 ## Not checked: the game says "(estimate)"
 

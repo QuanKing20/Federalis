@@ -90,3 +90,10 @@ test("a state that asks for neither a fee nor a petition lets a first-time candi
   assert.equal(run('legal("seat").ok'), true);
   assert.match(run('balText("seat")'), /no filing fee or petition/);
 });
+
+test("the research note lists the states that ask for both a fee and signatures, and how the game simplifies them", () => {
+  const doc = fs.readFileSync(path.join(__dirname, "..", "docs", "research", "ballot-access-50-states.md"), "utf8");
+  const sec = doc.slice(doc.indexOf("## Fee, petition, both or a choice"), doc.indexOf("## Not checked"));
+  for (const s of ["Hawaii", "Ohio", "Pennsylvania", "Utah", "Virginia"]) assert.ok(/\*\*Both together\*\*[^\n]*/.exec(sec)[0].includes(s), s + " is listed as both");
+  assert.match(sec, /How the game simplifies "both"/);
+});
