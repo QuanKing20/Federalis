@@ -2011,6 +2011,7 @@
   "src/courts.js": "7a8aaec3e9b2fa51fcd505c9346288043429d02a1f176f2abf465876a702b378",
   "src/crew.js": "71ce29cf1009d4db5f3d3d30e3ba305875be8c5e07f2fab3f45492e537fea00e",
   "src/data.js": "27c78859b7b6bb30dfb422b4bca1570709ea0fbe020019149bea806375e62e5a",
+  "src/dealings.js": "b7416d3cee571f9ca1e021e86884c69a6ea3b9081a0cfff9badace1adfa075c4",
   "src/deskview.js": "9f361cf98f066681d7224130b572e9e36a8b6870fdd35aa659d81247d4425d44",
   "src/drafting.js": "2fc87011f4204ce47b5fccfebbbefe48a9d2b25ada64e88a5cdea85cd8215759",
   "src/econ.js": "e0605025e58d7e2def86e493d86d90a0cc11adf76158ba0093f28b661692b9d3",
