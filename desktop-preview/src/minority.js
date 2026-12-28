@@ -59,7 +59,7 @@ function mcTick(){try{if(G.inbox&&G.bills)mRefresh()}catch(e){}if(typeof mfTick=
    t:`“${b.t}” needs a member of the chair’s party to carry it`,
    body:mcBody(b,chair,c),
    why:"Asking costs one schedule slot. The carrier gets the credit they asked for, may be criticized by their own caucus, and expects what they asked for.",
-   opts:[...c.map((m,i)=>({id:"mc"+i,l:`Ask ${nm2(m)} to carry it (1 slot)`,pick:{mid:m.id,role:`${m.job||"Member"}${typeof chType=="function"?", a "+chType(m):""}`,want:(MCASK[typeof chType=="function"?chType(m):"keeper"]||MCASK.keeper).ask}})),{id:"mcno",l:"Not now"}]})
+   opts:[...c.map((m,i)=>({id:"mc"+i,l:`Ask ${nm2(m)} to carry it (1 slot)`,pick:{mid:m.id,role:`${jobSay(m)||"Member"}${typeof chType=="function"?", a "+chType(m):""}`,want:(MCASK[typeof chType=="function"?chType(m):"keeper"]||MCASK.keeper).ask}})),{id:"mcno",l:"Not now"}]})
   return}}catch(e){}}
 // one open debt per person: a second favor from the same member rests on the first
 const mOwed=m=>`You already owe ${m.nm} a vote, and this rests on that same promise.`;

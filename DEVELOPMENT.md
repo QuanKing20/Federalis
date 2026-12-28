@@ -1,3 +1,11 @@
+## Dec 28 LIFE STORIES THAT ADD UP (`claude/project-thread-53dljc`)
+- A State House member of 29 with eight years in office had been a pharmacist first. In six new careers 15% of State House members had first won before 25, some as lawyers and principals.
+- `src/life.js`: minimum ages by state (`LEGAGE`), the youngest age for each job (`LFJ`), `lifeFit`/`lifeSet` (new people are made to fit), `jobSay` (the job as printed; use it instead of `m.job` on screen). Sources and simplifications: `docs/research/life-stories.md`.
+- The year of the first win is stored (`m.fw`). It used to move back a year in every fourth quarter.
+- Careers saved before this keep every age, face and stored job; only wording that cannot be true changes ("former pharmacy student").
+- A new job in `JOBS` needs a line in `LFJ` and in `LVB.job`. Whoever makes a person and then sets `yrs` must call `lifeSet(m)` afterward.
+- Not done: the player's own minimum age is still 21 and 25 in every state.
+
 ## Dec 28 PEOPLE YOU REMEMBER (`claude/project-thread-53dljc`)
 
 - 2026-12-28: new `desktop-preview/src/living.js` and `living.css`. Cards, rows and files show one line about the player taken from that person's recorded memories (`lvLine`), what they want once the player has learned it (`lvWant`), and an earned nickname (`lvNames`: nine names, each counted from votes, laws, favors, promises or a return to office; at most one new name in a chamber per quarter and one sitting holder of each). A dossier says how they got the name and one small habit. Papers and colleagues use the names (`pdRule("nick")`, `lvGossip`).

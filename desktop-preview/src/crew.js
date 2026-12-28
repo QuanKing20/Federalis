@@ -54,7 +54,7 @@ function crewRivTick(){const c=crewS(),r=c.riv;if(!r||r.gone)return;const o=oo()
  r.str=+Math.min(20,r.str+Math.max(.15,.8-o.org*.025)+rnd()*.35-(r.met?.15:0)).toFixed(2)}
 // at the opening of a campaign the rival decides whether to file against the player in the primary
 function crewRivalEnter(C){const c=G.me&&G.me.crew,r=c&&c.riv;if(!r||r.gone||r.run||r.str<5||G.me.aff=="I"||C.ph!="prim"||C.k!="seat")return null;
- if((typeof ageOf==="function"&&ageOf(r.m)<21)||r.m.p!=G.me.p||(r.met&&r.str<9&&r.m.rel>=2))return null;const m=r.m;m.hi=Math.min(1,r.str/14);m.yrs=Math.min(Math.round(r.str/2),Math.max(0,ageOf(m)-21));m.cash=22+r.str*2.2;m.amb=.85;m.rsk=.55;m.loy=.5;
+ if((typeof ageOf==="function"&&ageOf(r.m)<21)||r.m.p!=G.me.p||(r.met&&r.str<9&&r.m.rel>=2))return null;const m=r.m;m.hi=Math.min(1,r.str/14);m.yrs=Math.min(Math.round(r.str/2),Math.max(0,ageOf(m)-21));m.fw=careerYear()-m.yrs;m.cash=22+r.str*2.2;m.amb=.85;m.rsk=.55;m.loy=.5;
  if(C.hop[G.me.p].includes(m))return null;regCand(C,m);if(!C.hop[G.me.p].includes(m))C.hop[G.me.p].push(m);r.run=C.yr;C.log.unshift({q:G.n.q,t:`${m.nm}, ${m.job}, files against you in the primary`});alog("campaign",`${m.nm} challenges ${G.me.nm} in the primary`,{w:1,ids:[m.id]});return m}
 // ---- events
 function crewEv(){const c=crewS(),q=G.n.q;if(sxOpen().some(s=>s.k=="crw"))return;const open=k=>!(c.ev[k]!=null&&q-c.ev[k]<(k=="fight"?3:5)),W=[];

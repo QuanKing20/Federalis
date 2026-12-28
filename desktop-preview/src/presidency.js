@@ -315,7 +315,7 @@ if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const r=
 // https://www.everycrsreport.com/reports/ZZZ377A38432C7C211B.html) says the National Security Advisor takes part in Council deliberations at the President's request and that most national security positions in the Executive Office of the President are not
 // subject to Senate advice and consent. Simplifications: the game has no State or Defense department, so this adviser stands in for that voice; only former officeholders already in the game are offered, and an active general's confirmation is not modelled.
 const PNL=p=>{const d=posOf(p)[POLX.defense]||0;return d>=.4?"hawk":d<=-.4?"dove":"pragmatist"};
-const pnJob=p=>{const j=p.job||(p.out&&p.out.job)||"";return j?`formerly ${/^[aeiou]/i.test(j)?"an":"a"} ${j}`:"a former officeholder"};
+const pnJob=p=>{const j=jobSay(p).replace(/^former /,"")||(p.out&&p.out.job)||"";return j?`formerly ${/^[aeiou]/i.test(j)?"an":"a"} ${j}`:"a former officeholder"};
 const pnAdv=p=>({hawk:"A hawk on defense: would press for a show of force early and warn you that waiting looks weak.",dove:"A dove on defense: would argue for talks and sanctions first and warn you of a wider war.",pragmatist:"A pragmatist: would weigh each case on the facts and tell you plainly when the intelligence is thin."})[PNL(p)];
 function pnsCands(){const skip=new Set(),v=typeof vpOf==="function"?vpOf():null;if(v)skip.add(v.id);for(const a of ags("F")){const h=headOf(a);if(h)skip.add(h.id)}for(const ch of["USH","USS"])if((G.ld[ch]||{}).lead!=null)skip.add(G.ld[ch].lead);
  const all=Object.values(G.pool||{}).filter(p=>p&&!p.P&&p.out&&p.out.how!=="died"&&!skip.has(p.id)&&p.nm).sort((a,b)=>hn(careerSalt()+a.id,31)-hn(careerSalt()+b.id,31)||a.id-b.id),out=[];
