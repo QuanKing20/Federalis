@@ -22,14 +22,14 @@ const advance = async p => { await p.getByRole("button", { name: /Advance a quar
 const names = p => p.evaluate(async () => { await saveBrowserRefreshArchive(false); return Object.fromEntries(Object.entries(SB.metas).map(([k, m]) => [k, m && m.nm])); });
 test("a different career's first autosave never replaces the only copy of an earlier career", { timeout: 180000 }, async t => {
   if (!pw) return t.skip("Playwright not installed");
-  const { start } = require(path.join(root, "tools", "runtime-profile", "launch.cjs")), game = start(root, { desktop: true, testPort: 47951 });
+  const { start } = require(path.join(root, "tools", "runtime-profile", "launch.cjs")), game = start(root, { desktop: true, testPort: 30951 });
   await game.listen(); const browser = await pw.chromium.launch(); const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try {
-    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:47951/"); await p.waitForTimeout(2000);
+    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:30951/"); await p.waitForTimeout(2000);
     assert.ok(await begin(p, "Alma Rivera"), "first career begins"); await advance(p);
     assert.equal((await names(p)).A, "Alma Rivera", "the first career is in the autosave");
     await p.close();
-    p = await ctx.newPage(); await p.goto("http://127.0.0.1:47951/"); await p.waitForTimeout(2500);
+    p = await ctx.newPage(); await p.goto("http://127.0.0.1:30951/"); await p.waitForTimeout(2500);
     assert.ok(await begin(p, "Boris Quill"), "second career begins from the main menu, with no career running in this window");
     await advance(p);
     const n = await names(p);
@@ -51,8 +51,8 @@ async function withGame(port, fn) {
 }
 test("the earlier career is listed under Load career as kept automatically, and loads", { timeout: 180000 }, async t => {
   if (!pw) return t.skip("Playwright not installed");
-  await withGame(47952, async ctx => {
-    const p = await twoCareers(ctx, 47952);
+  await withGame(30952, async ctx => {
+    const p = await twoCareers(ctx, 30952);
     assert.match(await p.evaluate(() => keptNoteText()), /Alma Rivera.*kept automatically/, "New career says the saved career is kept");
     assert.ok(await begin(p, "Boris Quill")); await advance(p);
     await p.evaluate(() => mnGo("load")); await p.waitForTimeout(800);
@@ -65,8 +65,8 @@ test("the earlier career is listed under Load career as kept automatically, and 
 });
 test("when the copy cannot be written the autosave is not replaced, and the player is told", { timeout: 180000 }, async t => {
   if (!pw) return t.skip("Playwright not installed");
-  await withGame(47953, async ctx => {
-    const p = await twoCareers(ctx, 47953);
+  await withGame(30953, async ctx => {
+    const p = await twoCareers(ctx, 30953);
     assert.ok(await begin(p, "Boris Quill"));
     await p.evaluate(() => { SB.store.keep = async () => { throw Object.assign(Error("full"), { name: "QuotaExceededError" }) } });
     await p.getByRole("button", { name: /Advance a quarter/ }).first().click(); await p.waitForTimeout(1500); await settle(p);
@@ -77,11 +77,11 @@ test("when the copy cannot be written the autosave is not replaced, and the play
 });
 test("with every manual slot full the earlier career goes to a kept slot and no manual slot is overwritten", { timeout: 180000 }, async t => {
   if (!pw) return t.skip("Playwright not installed");
-  await withGame(47954, async ctx => {
-    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:47954/"); await p.waitForTimeout(2000);
+  await withGame(30954, async ctx => {
+    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:30954/"); await p.waitForTimeout(2000);
     assert.ok(await begin(p, "Alma Rivera")); await advance(p);
     for (const k of ["1", "2", "3"]) { await p.evaluate(k => sv(k, 1), k); await settle(p); }
-    await p.close(); p = await ctx.newPage(); await p.goto("http://127.0.0.1:47954/"); await p.waitForTimeout(2500);
+    await p.close(); p = await ctx.newPage(); await p.goto("http://127.0.0.1:30954/"); await p.waitForTimeout(2500);
     const before = await names(p);
     assert.ok(await begin(p, "Boris Quill")); await advance(p);
     const n = await names(p);
@@ -92,11 +92,11 @@ test("with every manual slot full the earlier career goes to a kept slot and no 
 const SB_KEPT_FIND = n => Object.entries(n).some(([k, v]) => /^R\d$/.test(k) && v === "Alma Rivera");
 test("loading or importing a different career while the autosave holds another keeps that one too", { timeout: 240000 }, async t => {
   if (!pw) return t.skip("Playwright not installed");
-  await withGame(47955, async ctx => {
-    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:47955/"); await p.waitForTimeout(2000);
+  await withGame(30955, async ctx => {
+    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:30955/"); await p.waitForTimeout(2000);
     assert.ok(await begin(p, "Alma Rivera")); await advance(p); await p.evaluate(() => sv("1", 1)); await settle(p);
     const text = await p.evaluate(async () => (await SB.store.peek("1")).text);
-    await p.close(); p = await ctx.newPage(); await p.goto("http://127.0.0.1:47955/"); await p.waitForTimeout(2500);
+    await p.close(); p = await ctx.newPage(); await p.goto("http://127.0.0.1:30955/"); await p.waitForTimeout(2500);
     assert.ok(await begin(p, "Boris Quill")); await advance(p); // A = Boris; Alma kept
     // import Alma's file into the running window: a different career than the autosave holds
     await p.evaluate(t => { if (!loadText(t)) throw Error("import failed"); MN.on = 0; render() }, text);
@@ -129,10 +129,10 @@ test("file storage (no IndexedDB) keeps the earlier career too, or leaves the au
 
 test("two windows: one plays career A, the other starts career B; neither career is lost", { timeout: 240000 }, async t => {
   if (!pw) return t.skip("Playwright not installed");
-  await withGame(47956, async ctx => {
-    const w1 = await ctx.newPage(); await w1.goto("http://127.0.0.1:47956/"); await w1.waitForTimeout(2000);
+  await withGame(30956, async ctx => {
+    const w1 = await ctx.newPage(); await w1.goto("http://127.0.0.1:30956/"); await w1.waitForTimeout(2000);
     assert.ok(await begin(w1, "Alma Rivera")); await advance(w1);                     // window 1: Alma owns the autosave
-    const w2 = await ctx.newPage(); await w2.goto("http://127.0.0.1:47956/"); await w2.waitForTimeout(2500);
+    const w2 = await ctx.newPage(); await w2.goto("http://127.0.0.1:30956/"); await w2.waitForTimeout(2500);
     assert.ok(await begin(w2, "Boris Quill")); await advance(w2);                     // window 2: Boris starts; Alma is kept, Boris owns the autosave
     assert.equal((await names(w2)).A, "Boris Quill");
     // window 1 is still showing Alma, whose autosave it believes it owns: its next autosave must not replace Boris
@@ -160,8 +160,8 @@ async function fillAllSlots(p) { // put one different career in every slot 1,2,3
 }
 test("the kept-career promise is visible on the real main menu and on the last wizard step, and once after the copy", { timeout: 240000 }, async t => {
   if (!pw) return t.skip("Playwright not installed");
-  await withGame(47957, async ctx => {
-    const p = await twoCareers(ctx, 47957);
+  await withGame(30957, async ctx => {
+    const p = await twoCareers(ctx, 30957);
     assert.match(await bodyText(p), /Alma Rivera[^\n]*(kept|Load career)/i, "main menu says the saved career is kept");
     await p.locator("button:visible", { hasText: "New career" }).first().click(); await p.waitForTimeout(600);
     const fresh = p.getByText(/Start fresh|Fresh character|New character/i); if (await fresh.count()) { await fresh.first().click(); await p.waitForTimeout(500); }
@@ -178,8 +178,8 @@ test("the kept-career promise is visible on the real main menu and on the last w
 });
 test("a full archive warns before the new career begins, a kept career can be deleted only after a named confirm, and then play autosaves", { timeout: 300000 }, async t => {
   if (!pw) return t.skip("Playwright not installed");
-  await withGame(47958, async ctx => {
-    const p = await twoCareers(ctx, 47958);
+  await withGame(30958, async ctx => {
+    const p = await twoCareers(ctx, 30958);
     await fillAllSlots(p);
     // walk the wizard to the last step without beginning
     await p.locator("button:visible", { hasText: "New career" }).first().click(); await p.waitForTimeout(600);
@@ -213,8 +213,8 @@ test("a full archive warns before the new career begins, a kept career can be de
 });
 test("with the archive full and the player beginning anyway, the error says all save slots are full", { timeout: 240000 }, async t => {
   if (!pw) return t.skip("Playwright not installed");
-  await withGame(47959, async ctx => {
-    const p = await twoCareers(ctx, 47959); await fillAllSlots(p);
+  await withGame(30959, async ctx => {
+    const p = await twoCareers(ctx, 30959); await fillAllSlots(p);
     assert.equal(await p.evaluate(() => saveBrowserFull()), true);
     assert.match(await p.evaluate(() => saveBrowserFullText()), /all save slots are full/i);
     // force a career to start anyway (as a stale button might) and play: the autosave is refused with the right reason
@@ -227,14 +227,14 @@ test("with the archive full and the player beginning anyway, the error says all 
 const quarterIn = (p, k) => p.evaluate(async k => { const r = await SB.store.peek(k); return r ? JSON.parse(r.text).G.n.q : null }, k);
 test("loading an older manual save of the same career says so and keeps the newer autosave", { timeout: 240000 }, async t => {
   if (!pw) return t.skip("Playwright not installed");
-  await withGame(47960, async ctx => {
-    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:47960/"); await p.waitForTimeout(2000);
+  await withGame(30960, async ctx => {
+    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:30960/"); await p.waitForTimeout(2000);
     assert.ok(await begin(p, "Alma Rivera"));
     await p.evaluate(() => sv("1", 1)); await settle(p);
     for (let i = 0; i < 2; i++) { await p.evaluate(() => { if (document.querySelector(".qr-back")) qrClose(); }); await p.waitForTimeout(300); await advance(p); }
     const qSlot = await quarterIn(p, "1"), qAuto = await quarterIn(p, "A");
     assert.ok(qAuto >= qSlot + 2, "the autosave is two quarters further along than slot 1: " + qAuto + " vs " + qSlot);
-    await p.close(); p = await ctx.newPage(); await p.goto("http://127.0.0.1:47960/"); await p.waitForTimeout(2500);
+    await p.close(); p = await ctx.newPage(); await p.goto("http://127.0.0.1:30960/"); await p.waitForTimeout(2500);
     await p.evaluate(() => mnGo("load")); await p.waitForTimeout(600);
     await p.locator(".slotc", { hasText: "Slot 1" }).getByRole("button", { name: "Load" }).click();
     await p.waitForFunction(() => G && G.me.nm === "Alma Rivera", null, { timeout: 15000 });
@@ -252,8 +252,8 @@ test("loading an older manual save of the same career says so and keeps the newe
 const openDrawer = async p => { await p.evaluate(() => { MNU = 1; render(); }); await p.waitForTimeout(500); };
 test("the Save drawer starts on the first empty numbered slot, then on this career's own slot, and never offers the autosave", { timeout: 200000 }, async t => {
   if (!pw) return t.skip("Playwright not installed");
-  await withGame(47962, async ctx => {
-    const p = await ctx.newPage(); await p.goto("http://127.0.0.1:47962/"); await p.waitForTimeout(2000);
+  await withGame(30962, async ctx => {
+    const p = await ctx.newPage(); await p.goto("http://127.0.0.1:30962/"); await p.waitForTimeout(2000);
     assert.ok(await begin(p, "Alma Rivera")); await advance(p);
     await p.evaluate(() => { if (document.querySelector(".qr-back")) qrClose(); });
     await openDrawer(p);
@@ -280,14 +280,14 @@ test("the Save drawer starts on the first empty numbered slot, then on this care
 
 test("going back to an older save ten times keeps one furthest-along copy and never touches hand-saved slots", { timeout: 290000 }, async t => {
   if (!pw) return t.skip("Playwright not installed");
-  await withGame(47963, async ctx => {
-    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:47963/"); await p.waitForTimeout(2000);
+  await withGame(30963, async ctx => {
+    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:30963/"); await p.waitForTimeout(2000);
     assert.ok(await begin(p, "Alma Rivera"));
     await p.evaluate(() => sv("1", 1)); await settle(p);
     for (let i = 0; i < 2; i++) { await p.evaluate(() => { if (document.querySelector(".qr-back")) qrClose(); }); await p.waitForTimeout(300); await advance(p); }
     const handSaved = (await names(p))["1"], qFar = await quarterIn(p, "A");
     for (let round = 0; round < 10; round++) {
-      await p.close(); p = await ctx.newPage(); await p.goto("http://127.0.0.1:47963/"); await p.waitForTimeout(2200);
+      await p.close(); p = await ctx.newPage(); await p.goto("http://127.0.0.1:30963/"); await p.waitForTimeout(2200);
       await p.evaluate(() => mnGo("load")); await p.waitForTimeout(500);
       await p.locator(".slotc", { hasText: "Slot 1" }).getByRole("button", { name: "Load" }).click();
       await p.waitForFunction(() => G && G.me.nm === "Alma Rivera", null, { timeout: 15000 }); await settle(p);
@@ -304,13 +304,13 @@ test("going back to an older save ten times keeps one furthest-along copy and ne
 
 test("a further-along autosave refreshes the older kept copy of the same career in place", { timeout: 200000 }, async t => {
   if (!pw) return t.skip("Playwright not installed");
-  await withGame(47964, async ctx => {
-    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:47964/"); await p.waitForTimeout(2000);
+  await withGame(30964, async ctx => {
+    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:30964/"); await p.waitForTimeout(2000);
     assert.ok(await begin(p, "Alma Rivera")); await p.evaluate(() => sv("1", 1)); await settle(p);
     for (let i = 0; i < 2; i++) { await p.evaluate(() => { if (document.querySelector(".qr-back")) qrClose(); }); await p.waitForTimeout(300); await advance(p); }
     // an older kept copy of this same career (one quarter in), as an earlier go-back would have left
     await p.evaluate(async () => { const A = await SB.store.peek("A"), g = JSON.parse(A.text); g.G.n.q = 1; await SB.store.keep("R1", { text: JSON.stringify(g), meta: Object.assign({}, A.meta, { kept: 1, keptFurthest: 1 }) }); });
-    await p.close(); p = await ctx.newPage(); await p.goto("http://127.0.0.1:47964/"); await p.waitForTimeout(2200);
+    await p.close(); p = await ctx.newPage(); await p.goto("http://127.0.0.1:30964/"); await p.waitForTimeout(2200);
     await p.evaluate(() => mnGo("load")); await p.waitForTimeout(500);
     await p.locator(".slotc", { hasText: "Slot 1" }).getByRole("button", { name: "Load" }).click();
     await p.waitForFunction(() => G && G.me.nm === "Alma Rivera", null, { timeout: 15000 }); await settle(p);

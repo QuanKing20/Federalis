@@ -1,6 +1,6 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),{chromium}=require("playwright");
-const root=path.resolve(process.argv[2]||"desktop-preview"),server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:47994});
+const root=path.resolve(process.argv[2]||"desktop-preview"),server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:31994});
 const configs=[[1280,800,100,100],[1440,900,100,100],[1920,1080,100,100],[1280,800,125,120],[1440,900,125,120],[1920,1080,125,120]],rows=[],errors=[];
 const screens={Laws:[6,".ch67-empty"],History:[14,".ch59-etop>.ch59-sheet"],Economy:[11,".ch76-trend"],Energy:[12,".ch76-bars"]};
 (async()=>{await server.listen();const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:["--no-sandbox"]});try{

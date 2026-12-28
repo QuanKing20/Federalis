@@ -14,7 +14,7 @@ const fs = require("node:fs"), path = require("node:path"), assert = require("no
 const root = path.resolve(process.argv[2] || "desktop-preview");
 const out = path.resolve(process.argv[3] || "ch149-shots");
 const receiptPath = path.resolve(process.argv[4] || "ch149-interface-refinement-receipt.json");
-const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 48025 });
+const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 32025 });
 const TABS = ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "Laws", "Executive", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"];
 const CONFIGS = [
   { W: 1280, H: 720, sc: 100, ts: 100 },

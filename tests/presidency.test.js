@@ -1,0 +1,355 @@
+// The presidential desk (docs/research/presidential-desk-1228.md): no resident casework for the President, governors who call Washington, cabinet clashes between named secretaries.
+const test = require("node:test"), assert = require("node:assert/strict");
+const { previewLoader } = require("../tools/qa/play/preview-load");
+const load = previewLoader();
+const json = (g, c) => JSON.parse(g.run(`JSON.stringify(${c})`));
+const pres = (sd = 77, pt = "D") => { const g = load(); g.run(`newGame({st:"OH",pt:"${pt}",sd:${sd},nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
+  g.run(`G.off=2;syncSeat();setExec('pres',G.me);G.cap=4;tick(1);xNomAll('F');G.cap=4`); return g; };
+const open = (g, k) => g.run(`(()=>{const s=sxOpen().find(x=>x.k=='${k}');if(!s)return null;sxAsk(s,0);const it=G.inbox.find(i=>i.st=='open'&&i.sid==s.id);return JSON.stringify({id:s.id,stg:s.stg,due:s.due,ask:s.askId,opts:it?it.opts.map(o=>o.id):[]})})()`);
+const decide = (g, k, oid) => { const o = JSON.parse(open(g, k)); return g.run(`sxDo(${o.id},'${oid}',${o.stg},${o.due},${JSON.stringify(o.ask)})`); };
+const mkPgv = (g, st, u) => { g.run(`G.S.${st}.u=G.n.u+${u}`); g.run(`(()=>{const s=STY.pgv.mk('${st}',{k:'jobs',w:1,du:${u}});s.t=STY.pgv.title(s)})()`); };
+
+test("the President's desk carries no resident letters, casework or delegation meetings", () => {
+  for (const sd of [11, 22, 33]) { const g = pres(sd); let bad = 0;
+    for (let i = 0; i < 6; i++) { g.run("G.cap=4;tick(1)"); if (g.run("G.off") !== 2) break;
+      bad += json(g, "G.inbox.filter(i=>i.k=='con'||i.sub=='deleg'||(i.k=='sx'&&/^Constituent case/.test(i.t))).length"); }
+    assert.equal(bad, 0, "seed " + sd);
+    assert.equal(json(g, "G.sx.st.filter(s=>s.k=='con').length"), 0, "no casework story for the President"); }
+});
+test("a governor still gets letters from residents", () => {
+  const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:77,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
+  g.run(`G.off=1;syncSeat();setExec('gov',G.me);G.cap=4;tick(1);xNomAll('S')`);
+  let n = 0; for (let i = 0; i < 8; i++) { g.run("G.cap=4;tick(1)"); n += json(g, "G.inbox.filter(i=>i.k=='con'||(i.k=='sx'&&/^Constituent case/.test(i.t))).length"); }
+  assert.ok(n > 0, "governors keep the local desk");
+});
+test("governor on the line: a grant moves federal money, the state treasury and the governor's memory; a report follows", () => {
+  const g = pres(); const r0 = g.run("R");
+  mkPgv(g, "TX", 1.2); assert.equal(g.run("R"), r0, "creating the call draws no random numbers");
+  const before = json(g, "({res:G.S.TX.res,bp:G.F.bp||0,rel:relPeek(sxGov('TX')),amt:sxOpen().find(s=>s.k=='pgv').d.amt})");
+  assert.ok(before.amt >= 10);
+  assert.deepEqual(JSON.parse(open(g, "pgv")).opts.slice(0, 6), ["grant", "visit", "sec", "refer", "no", "ign"]);
+  const res = decide(g, "pgv", "grant"); assert.match(res, /federal money and adds to the deficit/);
+  const after = json(g, "({res:G.S.TX.res,bp:G.F.bp,rel:relPeek(sxGov('TX'))})");
+  assert.equal(after.res, before.res + before.amt); assert.ok(after.bp > before.bp, "federal ledger charged"); assert.ok(after.rel > before.rel, "the governor remembers");
+  for (let i = 0; i < 4; i++) g.run("G.cap=4;tick(1)");
+  const out = json(g, "G.sx.hist.filter(h=>h.k=='pgv').map(h=>h.out)"); assert.equal(out.length, 1); assert.match(out[0], /unemployment rate is/);
+});
+test("governor on the line: refusing is remembered, ignoring costs more than answering", () => {
+  const a = pres(); mkPgv(a, "TX", 1); const r0 = json(a, "relPeek(sxGov('TX'))"); decide(a, "pgv", "no"); assert.ok(json(a, "relPeek(sxGov('TX'))") < r0 - 3);
+  const b = pres(); mkPgv(b, "TX", 1); const q0 = json(b, "relPeek(sxGov('TX'))"); for (let i = 0; i < 5; i++) b.run("G.cap=4;tick(1)");
+  assert.ok(json(b, "relPeek(sxGov('TX'))") < q0, "an unanswered call is a slight"); assert.match(json(b, "G.sx.hist.find(h=>h.k=='pgv').out"), /left to manage on its own/);
+});
+test("governor on the line: a visit needs a schedule slot and the call ends if you leave office", () => {
+  const g = pres(); mkPgv(g, "TX", 1); g.run("G.cap=0"); const o = JSON.parse(open(g, "pgv"));
+  assert.equal(g.run(`sxDo(${o.id},'visit',${o.stg},${o.due},${JSON.stringify(o.ask)})`), "", "no slot, no visit");
+  g.run("G.off=-1"); g.run("G.cap=4;tick(1)"); assert.ok(!g.run("sxOpen().some(s=>s.k=='pgv')"));
+});
+test("cabinet clash: backing one secretary helps that department, hurts the other and is remembered by both", () => {
+  const g = pres(22); const s = forceMk(g, "pcl", "pcPairs()[0]");
+  assert.ok(s, "a clash arises");
+  const b = json(g, `(()=>{const s=sxOpen().find(x=>x.k=='pcl'),A=agOf('F',s.d.ag[0]),B=agOf('F',s.d.ag[1]);return{ha:s.cast.a.id,hb:s.cast.b.id,ahx:A.hx,bmor:B.mor,ra:relPeek(who(s.cast.a.id)),rb:relPeek(who(s.cast.b.id))}})()`);
+  decide(g, "pcl", "a");
+  const a = json(g, `(()=>{const s=sxOpen().find(x=>x.k=='pcl'),A=agOf('F',s.d.ag[0]),B=agOf('F',s.d.ag[1]);return{ahx:A.hx,bmor:B.mor,ra:relPeek(who(s.cast.a.id)),rb:relPeek(who(s.cast.b.id))}})()`);
+  assert.ok(a.ahx > b.ahx); assert.ok(a.bmor < b.bmor); assert.ok(a.ra > b.ra); assert.ok(a.rb < b.rb);
+  for (let i = 0; i < 4; i++) g.run("G.cap=4;tick(1)");
+  assert.match(json(g, "G.sx.hist.find(h=>h.k=='pcl').out"), /won the argument/);
+});
+test("cabinet clash: replacing a secretary opens a nomination; leaving it alone makes it public, then someone resigns", () => {
+  const g = pres(22); forceMk(g, "pcl", "pcPairs()[0]");
+  const ag = json(g, "sxOpen().find(x=>x.k=='pcl').d.ag"); const o = JSON.parse(open(g, "pcl"));
+  const h = g.run(`G.ex.ag.F.filter(a=>a.head&&${JSON.stringify(ag)}.includes(a.id)).length`); assert.equal(h, 2);
+  decide(g, "pcl", "fire"); assert.ok(g.run(`G.ex.nom.some(n=>n.l=='F'&&${JSON.stringify(ag)}.includes(n.ag)&&(n.st=='pick'||n.st=='vote'))||G.ex.ag.F.some(a=>${JSON.stringify(ag)}.includes(a.id)&&!a.head)`), "a post is open");
+  const w = pres(22); forceMk(w, "pcl", "pcPairs()[0]");
+  const sid = w.run("sxOpen().find(x=>x.k=='pcl').id"); const heads = json(w, "sxOpen().find(x=>x.k=='pcl').d.ag.map(i=>agOf('F',i).head)");
+  for (let i = 0; i < 6; i++) w.run("G.inbox.forEach(i=>{if(i.st=='open')i.st='expired'});G.cap=4;tick(1)");
+  assert.match(json(w, `G.sx.hist.find(h=>h.id==${sid}).out`), /resigned from|left their post|changed hands/);
+  assert.ok(json(w, `G.sx.st.find(s=>s.id==${sid}).log.some(l=>/reached the papers/.test(l.t))`), "the feud went public before anyone resigned");
+});
+test("the same seed gives the same presidential stories", () => {
+  const run = () => { const g = pres(33); for (let i = 0; i < 5; i++) g.run("G.cap=4;tick(1)"); return json(g, "G.sx.st.filter(s=>s.k=='pgv'||s.k=='pcl').map(s=>[s.k,s.id,s.t])"); };
+  assert.deepEqual(run(), run()); assert.ok(run().length > 0);
+});
+
+// ---- Congress, agenda and pardon follow-ups
+const reqBill = g => { g.run(`TXT="Raise sales tax by 0.2 points";ICH="USH";an()`); g.run("intro()"); return g.run("G.bills.find(b=>b.req).id"); };
+const forceMk = (g, k, arg) => g.run(`(()=>{sxOpen().filter(x=>x.k=='${k}').forEach(x=>sxEnd(x));const s=STY.${k}.mk(${arg});s.t=STY.${k}.title(s);return s.id})()`);
+test("the count on your bill names the leader and the swing votes, and a call moves a vote or says no", () => {
+  const g = pres(); const id = reqBill(g); for (let i = 0; i < 2; i++) g.run("G.cap=4;tick(1)");
+  const bid = g.run("G.bills.find(b=>b.req)&&G.bills.find(b=>b.req).id"); assert.ok(bid, "the request is still moving");
+  const r0 = g.run("R"); forceMk(g, "pcn", "G.bills.find(b=>b.req)"); assert.equal(g.run("R"), r0, "no random draws");
+  const s = json(g, "(()=>{const s=sxOpen().find(x=>x.k=='pcn');return{t:s.t,why:s.why,cast:Object.keys(s.cast)}})()");
+  assert.match(s.t, /The count on “/); assert.match(s.why, /Yea, \d+ Nay/); assert.ok(s.cast.includes("l"), "the leader is named");
+  const opts = JSON.parse(open(g, "pcn")).opts; assert.ok(opts.includes("pub") && opts.includes("ld"));
+  assert.ok(opts.includes("ca"), "the nearest swing member can be called");
+  const rel0 = json(g, "relPeek(who(sxOpen().find(x=>x.k=='pcn').cast.a.id))"); decide(g, "pcn", "ca");
+  assert.ok(json(g, "relPeek(who(sxOpen().find(x=>x.k=='pcn').cast.a.id))") > rel0, "the call is remembered");
+  decide(g, "pcn", "pub"); assert.ok(json(g, "G.bills.find(b=>b.req).hist.some(h=>h.ev=='rally')"), "going public is recorded on the bill");
+});
+test("a promise to sign a swing member's bill is a real deal that is kept or broken at your desk", () => {
+  const g = pres(); reqBill(g); for (let i = 0; i < 2; i++) g.run("G.cap=4;tick(1)");
+  forceMk(g, "pcn", "G.bills.find(b=>b.req)");
+  g.run("(()=>{const m=who(sxOpen().find(x=>x.k=='pcn').cast.a.id);for(const x of G.bills.filter(b=>!b.req&&b.sp.id&&b.st!='dead'&&b.st!='law')){x.sp={id:m.id,p:m.p};if(tradeFor(m))break}})()");
+  const opts = JSON.parse(open(g, "pcn")).opts; assert.ok(opts.includes("ta"), "the offer to sign is on the card");
+  const n0 = json(g, "G.dl.length"); decide(g, "pcn", "ta"); assert.ok(json(g, "G.dl.length") > n0, "deals were recorded");
+  assert.ok(json(g, "G.dl.some(d=>d.k=='sign'&&d.by=='me'&&d.mid==who(sxOpen().find(x=>x.k=='pcn').cast.a.id).id)"), "a signing promise was recorded");
+});
+test("your agenda: leaders are named and drafting a bill opens the drafting desk", () => {
+  const g = pres(); forceMk(g, "pag", ""); const s = json(g, "(()=>{const s=sxOpen().find(x=>x.k=='pag');return{t:s.t,why:s.why}})()");
+  assert.match(s.t, /^Your agenda in Congress: /); assert.match(s.why, /runs the U\.S\. House/);
+  const res = decide(g, "pag", "bill"); assert.match(res, /drafting desk is open with “Increase \w+ spending by 5%”/); assert.equal(g.run("tab"), "Draft");
+});
+test("a pardon that goes wrong comes back to the desk as your decision; pausing clemency stops new petitions", () => {
+  const g = pres(); g.run("pub('ethics',0,'x')");
+  g.run(`G.ex.cr.push({k:'pdn',due:G.n.q,l:'F',pn:{nm:'Ora Vance',off:'wire fraud',vio:0,yrs:10,srv:5,good:false,vic:true},full:true})`);
+  // find a quarter whose roll is bad, as exClemReport uses hn(q*13+srv,98)
+  let found = false; for (let i = 0; i < 40 && !found; i++) { g.run(`for(let k=0;k<12;k++)G.ex.cr.push({k:'pdn',due:G.n.q+1,l:'F',pn:{nm:'Ora Vance',off:'wire fraud',vio:1,yrs:10,srv:3+k+${i}*12,good:false,vic:true},full:true});G.cap=4;tick(1)`);
+    found = g.run("sxOpen().some(s=>s.k=='pcb')"); }
+  assert.ok(found, "a bad outcome reaches the desk"); assert.match(json(g, "sxOpen().find(s=>s.k=='pcb').t"), /Ora Vance, is back in court/);
+  assert.ok(JSON.parse(open(g, "pcb")).opts.includes("pause")); decide(g, "pcb", "pause");
+  assert.ok(g.run("G.ex.clx>G.n.q"), "clemency is paused"); const before = json(g, "G.inbox.filter(i=>i.sub=='pdn').length");
+  for (let i = 0; i < 4; i++) g.run("G.cap=4;tick(1)"); assert.equal(json(g, "G.inbox.filter(i=>i.sub=='pdn').length"), before, "no new petitions while paused");
+});
+test("a disaster request names the state and its governor", () => {
+  const g = pres(); g.run("exDisaster('WV','Flood',3.2)"); const it = json(g, "G.inbox.find(i=>i.sub=='fda')");
+  assert.equal(it.t, "West Virginia asks for disaster aid"); assert.match(it.body, /^Gov\. .+ \([DR]\) of West Virginia reports/);
+});
+test("people you choose between for the cabinet get faces when the list is made, and the unchosen are released sooner", () => {
+  const { runtime, ROOT } = require("./lib/desktop-runtime.js"), FLAGS = require("../tools/casting/flags.js"), run = runtime(ROOT, FLAGS);
+  run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:77,nm:"Dana Whitfield",start:"office",age:55});G.intro=0;MN.on=0;G.inbox=[];G.off=2;syncSeat();setExec('pres',G.me);G.cap=4;try{tick(1)}catch(e){}`);
+  assert.ok(run("castOn()"), "casting is on in the shipped build");
+  run("G.ex.ag.F.forEach(a=>{if(a.head)vacate('F',a,'resigned','test')})");
+  const J = c => JSON.parse(run(`JSON.stringify(${c})`));
+  const noms = J("G.ex.nom.filter(n=>n.l=='F'&&n.st=='pick').map(n=>n.cands.map(c=>[c.id,G.cast.f[c.id]!=null]))");
+  assert.ok(noms.length >= 7, "every department has a list: " + noms.length); assert.ok(noms.every(l => l.length === 3 && l.every(x => x[1])), "every candidate has a face");
+  assert.equal(J("castStats().knownGaps"), 0);
+  const n = J("(()=>{const n=G.ex.nom.find(n=>n.l=='F'&&n.st=='pick');return{id:n.id,c:n.cands.map(c=>c.id)}})()");
+  assert.ok(n.c.every(id => run(`G.cast.met[${id}]===1`)));
+  run(`appoint(${n.id},0)`); assert.ok(run(`G.cast.met[${n.c[0]}]===1`), "the chosen one stays known"); assert.ok(n.c.slice(1).every(id => run(`G.cast.met[${id}]===undefined`)), "the others are released");
+});
+const gov = (sd = 77) => { const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:${sd},nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
+  g.run(`G.off=1;syncSeat();setExec('gov',G.me);G.cap=4;tick(1);xNomAll('S');G.cap=4`); return g; };
+test("governors get the same Congress-level desk against their own legislature", () => {
+  const g = gov(); forceMk(g, "pag", ""); const s = json(g, "(()=>{const s=sxOpen().find(x=>x.k=='pag');return{t:s.t,why:s.why}})()");
+  assert.match(s.t, /^Your agenda in the legislature: /); assert.match(s.why, /runs the State (House|Senate)/);
+  g.run(`TXT="Raise sales tax by 0.2 points";ICH=introOpts()[0];an()`); g.run("intro()"); assert.ok(g.run("G.bills.some(b=>b.req&&b.lvl=='S')"), "a request to the state legislature exists");
+  for (let i = 0; i < 2; i++) g.run("G.cap=4;tick(1)");
+  forceMk(g, "pcn", "G.bills.find(b=>b.req&&b.lvl=='S')"); assert.match(json(g, "sxOpen().find(x=>x.k=='pcn').why"), /State (House|Senate) count/);
+  assert.ok(JSON.parse(open(g, "pcn")).opts.includes("pub"));
+});
+test("governors' cabinet clashes name state directors", () => {
+  const g = gov(22); let s = null; for (let i = 0; i < 8 && !s; i++) { g.run("G.cap=4;tick(1)"); s = g.run("sxOpen().some(x=>x.k=='pcl')"); }
+  if (!s) { g.run("(()=>{const q=pcPairs()[0];const t=STY.pcl.mk(q);t.t=STY.pcl.title(t)})()"); }
+  assert.match(json(g, "sxOpen().find(x=>x.k=='pcl').why"), /Director|Commissioner|Attorney General/);
+});
+
+// ---- Round 3: pacing, bill on the desk, Senate fight, agenda card
+test("a bill on the desk gets a showdown card that sets the real decision", () => {
+  const g = pres(77); reqBill(g);
+  g.run(`(()=>{const b=G.bills.find(b=>b.req);b.req=false;b.st="exec";b.wait=true;b.fin=b.p;})()`);
+  g.run("PDF=true"); const n0 = g.run("pvAwait().length"); assert.equal(n0, 1, "the bill is awaiting a decision");
+  forceMk(g, "pvs", "pvAwait()[0]"); assert.match(json(g, "sxOpen().find(x=>x.k=='pvs').t"), /is on your desk/);
+  decide(g, "pvs", "veto"); assert.equal(g.run("G.act['x'+G.bills.find(b=>b.st=='exec').id]"), 0);
+  decide(g, "pvs", "sign"); assert.equal(g.run("G.act['x'+G.bills.find(b=>b.st=='exec').id]"), 1);
+});
+test("a Senate fight opens when the other party runs the Senate, and a call changes the outlook for real", () => {
+  const g = pres(77); g.run(`G.ld.USS.maj=G.me.p==="D"?"R":"D";G.ex.ag.F.forEach(a=>{if(a.head&&a.id===G.ex.ag.F[0].id)vacate('F',a,'resigned','test')});G.cap=4`);
+  const n = json(g, "pnOpen().map(n=>n.id)"); assert.ok(n.length >= 1, "a vacancy has a list");
+  g.run("PDF=true"); const hard = g.run("pnOpen().filter(n=>pnHard(n)).length");
+  const mk = hard > 0 ? "pnOpen().find(n=>pnHard(n))" : "pnOpen()[0]";
+  forceMk(g, "pnf", mk); assert.match(json(g, "sxOpen().find(x=>x.k=='pnf').t"), /^The Senate and your .+ nominee$/);
+  const o = JSON.parse(open(g, "pnf")); assert.ok(o.opts.includes("first") && o.opts.includes("pub"));
+  decide(g, "pnf", "first"); assert.ok(g.run("!G.ex.nom.some(n=>n.id==" + n[0] + "&&n.st=='pick')"), "the nomination moved on");
+});
+test("the agenda card for a President is about the agenda and Congress, not about a bill drafted by a legislator", () => {
+  const g = pres(77); reqBill(g);
+  g.run(`post("sto",{key:"pl77",tab:"Draft",t:"Your platform is slipping on taxes",body:"x",opts:[{id:"a",l:"a"}]})`);
+  const it = json(g, "G.inbox.find(i=>i.key=='pl77')"); assert.match(it.t, /^The agenda you ran on: /); assert.match(it.body, /request of yours (is|are) before Congress|Nothing you asked for/);
+  assert.deepEqual(it.opts.map(o => o.id), ["go", "ok"]);
+  const gv = pres(78); gv.run(`G.off=1;syncSeat();setExec('gov',G.me);post("sto",{key:"pl78",tab:"Draft",t:"Your platform is slipping on taxes",body:"x",opts:[{id:"a",l:"a"}]})`);
+  assert.doesNotMatch(json(gv, "G.inbox.find(i=>i.key=='pl78').t"), /^The agenda you ran on/);
+});
+test("over many careers the main presidential matters come up within the first two years", () => {
+  const seen = { pgv: 0, pcl: 0, pcn: 0 }, N = 8;
+  for (let sd = 100; sd < 100 + N; sd++) { const g = pres(sd); reqBill(g); const got = new Set();
+    for (let i = 0; i < 8; i++) { g.run("G.en=null;G.cap=4;G.inbox.forEach(i=>{if(i.st=='open')i.st='expired'});try{tick(1)}catch(e){}"); if (g.run("G.off") !== 2) g.run("G.off=2;syncSeat();setExec('pres',G.me)");
+      json(g, "G.sx.st.map(s=>s.k)").forEach(k => got.add(k)); }
+    for (const k of Object.keys(seen)) if (got.has(k)) seen[k]++; }
+  assert.ok(seen.pgv >= N - 1, "Governor on the line: " + seen.pgv + "/" + N); assert.ok(seen.pcl >= N * .6, "Cabinet clash: " + seen.pcl + "/" + N); assert.ok(seen.pcn >= N * .6, "Count on your bill: " + seen.pcn + "/" + N);
+});
+test("presidencies do not all open the same way: the order and timing of matters differ between careers", () => {
+  const seqs = new Set();
+  for (let sd = 400; sd < 408; sd++) { const g = pres(sd); reqBill(g); const first = {};
+    for (let i = 0; i < 6; i++) { g.run("G.en=null;G.cap=4;try{tick(1)}catch(e){}"); if (g.run("G.off") !== 2) g.run("G.off=2;syncSeat();setExec('pres',G.me)");
+      json(g, "G.sx.st.map(s=>[s.k,s.q])").forEach(([k, q]) => { if (/^p(gv|cl|cn|ag|vs)$/.test(k) && first[k] == null) first[k] = q; }); }
+    seqs.add(Object.entries(first).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).map(e => e.join("")).join(" ")); }
+  assert.ok(seqs.size >= 4, "distinct openings: " + seqs.size + " " + [...seqs].join(" | "));
+});
+test("clemency petitions differ between careers: other people, other quarters", () => {
+  const seqs = new Set();
+  for (let sd = 500; sd < 505; sd++) { const g = pres(sd); const seen = [];
+    for (let i = 0; i < 40; i++) { g.run("G.en=null;G.cap=4;G.inbox.forEach(i=>{if(i.st=='open')i.st='expired'});try{exClemency()}catch(e){};G.n.q++"); }
+    seqs.add(json(g, "G.inbox.filter(i=>i.sub=='pdn').map(i=>i.pn.nm+'@'+i.key)").join(",")); }
+  assert.equal(seqs.size, 5, "five careers, five different petition lists"); assert.ok([...seqs].every(x => x.length > 0), "each has petitions");
+});
+test("the first two quarters of a presidency bring no company-closing cards", () => {
+  const g = pres(77); g.run("G.sx.st.forEach(s=>{if(s.k=='clo')sxEnd(s)})"); g.run("G.n.q+=0");
+  assert.equal(json(g, "STY.clo.scan().length"), 0, "no closings are offered at the start of the presidency");
+  g.run("G.n.q+=3"); g.run("for(const st in G.S){const e=G.S[st].ec;e.ind.forEach(z=>{z.m=-5;z.d=0})}");
+  assert.ok(json(g, "STY.clo.scan().length") > 0, "later they are");
+});
+test("the agenda card closes with the actual state of the agenda", () => {
+  let ck = 0; const card = (g) => { ck++; g.run(`post("sto",{key:"plX${ck}",tab:"Draft",t:"Your platform is slipping on taxes",body:"x",opts:[{id:"a",l:"a"}]})`); return json(g, `G.inbox.find(i=>i.key=='plX${ck}').body`); };
+  const g = pres(77); const none = card(g); assert.match(none, /Critics say the promises were only words\.$/);
+  reqBill(g); const live = card(g); assert.match(live, /Your lead request (is still in committee|is waiting|is in conference|has passed|is still moving)/);
+  g.run("(()=>{const b=G.bills.find(b=>b.req);b.st='dead';G.bills=G.bills.filter(x=>x!==b);(G.done=G.done||[]).push(b)})()"); const dead = card(g);
+  assert.match(dead, /Congress killed what you asked for/); assert.notEqual(none, live); assert.notEqual(live, dead);
+});
+test("a save from before the per-career number keeps its petitions, pardons and cases, and loads the same way twice", () => {
+  const g = pres(77); g.run(`G.ex.cr.push({k:'pdn',due:G.n.q+1,l:'F',pn:{nm:'Ora Vance',off:'wire fraud',vio:1,yrs:10,srv:7,good:false,vic:true},full:true});delete G.sx.ps;exClemency()`);
+  const petitions = json(g, "G.inbox.filter(i=>i.sub=='pdn').map(i=>i.pn.nm)"); const text = g.run("saveText()");
+  const after = () => { const h = load(); h.run(`render=function(){}`); h.run(`(()=>{const r=loadText(${JSON.stringify(text)});return typeof r==='string'?r:'ok'})()`);
+    assert.equal(h.run("careerSalt()"), 0, "an old save has no number, so rolls resolve as before");
+    assert.ok(json(h, "G.ex.cr.some(c=>c.pn&&c.pn.nm=='Ora Vance')"), "the pardon granted earlier is still pending with its own name");
+    for (let i = 0; i < 4; i++) h.run("G.en=null;G.cap=4;try{tick(1)}catch(e){}");
+    return json(h, "[G.inbox.filter(i=>i.sub=='pdn'||i.sub=='frd').map(i=>[i.t,i.key]),(G.news||[]).filter(n=>/pardon|clemency|commute/i.test(n.h||'')).map(n=>n.h),G.sx.st.filter(s=>s.k=='pcb').map(s=>s.t),G.ex.cr.map(c=>[c.k,c.due,c.pn&&c.pn.nm])]"); };
+  const a = after(), b = after(); assert.deepEqual(a, b, "the same save gives the same results");
+  assert.equal(g.run("G.sx.ps===undefined"), true);
+  const fresh = pres(78); assert.ok(fresh.run("G.sx.ps>0"), "a new career carries its own number");
+});
+test("taking office hands the old seat's company closings and casework over, with a line saying who took them", () => {
+  const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:91,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
+  g.run("for(const st in G.S){const e=G.S[st].ec;e.ind.forEach(z=>{z.m=-5;z.d=0})}");
+  for (let i = 0; i < 6 && !g.run("sxOpen().some(s=>s.k=='clo')"); i++) g.run("G.en=null;G.cap=4;try{tick(1)}catch(e){}");
+  const n = g.run("sxOpen().filter(s=>s.k=='clo').length"); assert.ok(n >= 1, "the legislator has company closings open: " + n);
+  g.run("G.off=2;syncSeat();setExec('pres',G.me)");
+  assert.equal(g.run("sxOpen().filter(s=>s.k=='clo').length"), 0, "none are left on the President's desk");
+  assert.match(json(g, "G.sx.hist.find(h=>h.k=='clo').out"), /took this file over from your old office/);
+});
+test("a career from before the per-career number still gets casework as President, so its random stream and court outcomes stay as they were", () => {
+  const old = pres(77); old.run("delete G.sx.ps"); const fresh = pres(77);
+  const drawn = g => { const r0 = g.run("R"); g.run("G.inbox=[];G.off=2;try{genCon()}catch(e){}"); return g.run("R") !== r0; };
+  assert.equal(drawn(old), true, "an old save still draws its casework letter");
+  assert.equal(drawn(fresh), false, "a new career draws nothing for it");
+});
+
+// ---- A crisis abroad
+const crisis = (sd = 77, ty = "border") => { const g = pres(sd); g.run("G.cap=4;G.F&&(G.F.dfx=1)");
+  g.run(`(()=>{sxOpen().filter(x=>x.k=='frc').forEach(x=>sxEnd(x));const s=STY.frc.mk();s.t=STY.frc.title(s);return s.id})()`); return g; };
+const askOf = g => json(g, "(()=>{const s=sxOpen().find(x=>x.k=='frc');const a=STY.frc.ask(s);return{t:a.t,body:a.body,opts:a.opts.map(o=>o.id),d:s.d}})()");
+test("a crisis abroad names advisers who disagree, the agencies' confidence, and the law on sending forces", () => {
+  const g = crisis(); const a = askOf(g);
+  assert.ok(a.d.adv && a.d.adv.h !== a.d.adv.d, "two different advisers, one hawk and one dove");
+  assert.match(a.body, /intelligence agencies report (high|moderate|low) confidence/);
+  assert.match(a.body, /Attorney General .+ within 48 hours, and sixty days/);
+  assert.match(a.body, /consult Congress before sending forces/);
+  assert.ok(a.opts.includes("cons") && a.opts.includes("intel") && a.opts.includes("deploy"));
+  const hawk = json(g, `who(${a.d.adv.h}).nm`), dove = json(g, `who(${a.d.adv.d}).nm`); assert.ok(a.body.includes(hawk) && a.body.includes(dove) && hawk !== dove);
+});
+test("consulting Congress costs a slot, is remembered by the leaders, and softens a later dispute", () => {
+  const g = crisis(); const cap0 = g.run("G.cap"); decide(g, "frc", "cons");
+  assert.equal(g.run("G.cap"), cap0 - 1); assert.equal(g.run("sxOpen().find(x=>x.k=='frc').d.cons"), 1);
+  const lead = g.run("G.ld.USH.lead"); assert.ok(json(g, `(who(${lead}).mem||[]).some(m=>/consulted them before deciding on a foreign crisis/.test(m.t||m.txt||JSON.stringify(m)))`), "the Speaker remembers being consulted");
+  assert.equal(askOf(g).opts.includes("cons"), false, "it is single use");
+});
+test("asking for a fresh assessment settles it or admits it cannot, and costs a quarter of tension", () => {
+  const g = crisis(); const tn0 = g.run("G.fr.tn"); decide(g, "frc", "intel");
+  assert.ok(g.run("G.fr.tn") > tn0, "waiting made it worse"); const k = g.run("sxOpen().find(x=>x.k=='frc').d.know"); assert.ok(k === 1 || k === 2);
+  assert.match(askOf(g).body, /A fresh assessment/);
+});
+test("the reveal comes three quarters after the decision and follows the truth and what you chose", () => {
+  const g = crisis(); g.run("sxOpen().find(x=>x.k=='frc').d.truth=2"); const adv = json(g, "sxOpen().find(x=>x.k=='frc').d.adv.h");
+  g.run("pub('ethics',0,'x')"); const ap0 = g.run("G.ap"); decide(g, "frc", "deploy");
+  for (let i = 0; i < 2; i++) g.run("G.en=null;G.cap=4;try{tick(1)}catch(e){}"); assert.equal(g.run("sxOpen().find(x=>x.k=='frc').d.rev||0"), 0, "not yet");
+  for (let i = 0; i < 2; i++) g.run("G.en=null;G.cap=4;try{tick(1)}catch(e){}");
+  assert.match(json(g, "G.sx.st.find(x=>x.k=='frc').log.map(l=>l.t).join(' ')"), /intelligence behind the deployment proved overstated/);
+  assert.ok(json(g, `(who(${adv}).mem||[]).some(m=>/the advice they gave you on the crisis proved wrong/.test(JSON.stringify(m)))`), "the hawk's advice is remembered as wrong");
+});
+test("a President's crisis never opens in the six quarters before the presidential election, including the last quarter of a term", () => {
+  const g = pres(77); g.run("PDF=1;G.fr=G.fr||{};G.fr.last=-9");
+  const at = (y, qq) => g.run(`G.n.q=${(y - 2027) * 4 + qq};STY.frc.scan().length`);
+  assert.equal(at(2032, 3), 0, "the election quarter itself (after November the old gate looked ahead to the next election)");
+  assert.equal(at(2032, 2), 0); assert.equal(at(2031, 3), 0, "five quarters before the election"); assert.equal(at(2031, 1), 1, "seven quarters before it");
+  assert.equal(at(2030, 3), 1, "a midterm year is not the end of a presidential term");
+  g.run("PDF=0"); assert.equal(g.run("STY.frc.scan().length"), 0, "the original spawner offers nothing to a President");
+});
+test("the cabinet is the same before and after the first quarter: the outgoing party's heads leave when the player is sworn in", () => {
+  const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:80,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
+  g.run("G.en=null;G.off=1;syncSeat();setExec('gov',G.me)");
+  const vac = () => g.run("ags('S').filter(a=>!headOf(a)).length"), sit = () => g.run("officeSituation()").split(".")[0];
+  const v0 = vac(), s0 = sit(); assert.ok(v0 > 0, "the other party's heads have left: " + v0);
+  g.run("exTransition()"); assert.equal(vac(), v0, "the quarter's own transition changes nothing more"); assert.equal(sit(), s0);
+  assert.match(s0, /department.* without a confirmed head/);
+});
+test("district letters from the old seat are closed with a line when the player is sworn in, and the line names no party letter", () => {
+  const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:91,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
+  for (let i = 0; i < 8 && !g.run("G.inbox.some(i=>i.k=='con'&&i.st=='open')"); i++) g.run("G.en=null;G.cap=4;try{tick(1)}catch(e){}");
+  assert.ok(g.run("G.inbox.some(i=>i.k=='con'&&i.st=='open')"), "an open district letter exists");
+  g.run("G.off=2;syncSeat();setExec('pres',G.me)");
+  assert.equal(g.run("G.inbox.filter(i=>i.k=='con'&&i.st=='open').length"), 0);
+  const line = json(g, "G.inbox.filter(i=>i.k=='con').map(i=>i.res).find(Boolean)"); assert.match(line, /^The (office of Vice President [A-Z][^()]+|transition staff) took this file over from your old office/); assert.doesNotMatch(line, /\([DRI]\)/);
+});
+test("with no confirmed cabinet yet, the leaders of Congress still advise on a crisis, and two of them disagree", () => {
+  const g = pres(77); g.run("G.ex.ag.F.forEach(a=>{a.head=null})"); g.run("G.cap=4");
+  g.run(`(()=>{sxOpen().filter(x=>x.k=='frc').forEach(x=>sxEnd(x));const s=STY.frc.mk();s.t=STY.frc.title(s);return s.id})()`);
+  const a = askOf(g); assert.ok(a.d.adv && a.d.adv.h !== a.d.adv.d, "two advisers"); assert.match(a.body, /(Speaker|Majority Leader|Vice President) .+: “/);
+});
+
+// ---- The National Security Adviser (50 U.S.C. 3021; CRS memo of 2 March 2017, both opened 2026-12-28)
+test("the President is offered two or three people with leanings, and the one named is a voice in the crisis", () => {
+  const g = pres(); g.run("G.en=null;G.ex.nsa=null;sxOpen().filter(x=>x.k=='pns').forEach(x=>sxEnd(x));PDF=1");
+  const c = json(g, "pnsCands().map(p=>({id:p.id,l:PNL(p)}))"); assert.ok(c.length >= 2 && c.length <= 3, "candidates " + c.length);
+  assert.ok(new Set(c.map(x => x.l)).size >= 2, "different leanings: " + JSON.stringify(c));
+  assert.equal(json(g, "pnsCands().filter(p=>p.P||!p.out).length"), 0, "only people already in the game and out of office");
+  g.run("sxOpen().filter(x=>x.k=='pns').forEach(x=>sxEnd(x));STY.pns.mk()");
+  const o = JSON.parse(open(g, "pns")); assert.ok(o.opts.includes("ign") && o.opts.includes("n0") && o.opts.includes("n1"));
+  const res = decide(g, "pns", "n0"); assert.match(res, /needs no vote of the Senate/);
+  const id = json(g, "G.ex.nsa.id"); assert.equal(id, c[0].id);
+  assert.equal(g.run("pcRole(who(" + id + "))"), "National Security Adviser");
+  g.run(`(()=>{sxOpen().filter(x=>x.k=='frc').forEach(x=>sxEnd(x));const s=STY.frc.mk();s.t=STY.frc.title(s)})()`);
+  const a = json(g, "(()=>{const A=pcAdvisers();return[A.hawk.p.id,A.dove.p.id,A.hawk.role,A.dove.role]})()");
+  assert.ok(a.slice(0, 2).includes(id), "the adviser is one of the two voices"); assert.ok(a.slice(2).includes("National Security Adviser"));
+  assert.notEqual(a[0], a[1]);
+});
+test("a crisis with no adviser named gets one put forward by the staff, and the secretary of health is no longer the hawk", () => {
+  const g = pres(33); g.run("G.ex.nsa=null"); g.run(`(()=>{sxOpen().filter(x=>x.k=='frc').forEach(x=>sxEnd(x));const s=STY.frc.mk();s.t=STY.frc.title(s)})()`);
+  assert.ok(json(g, "G.ex.nsa&&G.ex.nsa.auto===1"), "auto-appointed");
+  const roles = json(g, "(()=>{const A=pcAdvisers();return[A.hawk.role,A.dove.role]})()"); assert.ok(roles.includes("National Security Adviser"));
+  const h = json(g, "(()=>{const a=ags('F').find(a=>a.id==='hhs');const h=a&&headOf(a);const A=pcAdvisers();return h?[A.hawk.p.id===h.id,A.dove.p.id===h.id]:[false,false]})()"); assert.deepEqual(h, [false, false]);
+});
+test("a National Security Adviser from an old save is kept; the post is optional and costs no schedule slot", () => {
+  const g = pres(); const cap = g.run("G.cap"); g.run("G.ex.nsa=null;sxOpen().filter(x=>x.k=='pns').forEach(x=>sxEnd(x));STY.pns.mk()"); decide(g, "pns", "ign");
+  assert.equal(g.run("G.cap"), cap, "no slot spent"); assert.equal(json(g, "G.ex.nsa||null"), null);
+});
+// ---- Signature sheet feedback and old-seat items
+test("the Executive-tab signature sheet shows which way you decided", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "../desktop-preview/src/exdesk.js"), "utf8");
+  assert.match(src, /aria-pressed/); assert.match(src, /You will sign this when the quarter ends/); assert.match(src, /You will veto this when the quarter ends/);
+});
+test("at swearing-in the old seat's requests, votes, group notes and platform cards are closed", () => {
+  const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:77,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
+  g.run(`G.inbox.push({k:'ask',sub:'trade',st:'open',t:'x',key:'trx',q:G.n.q},{k:'vote',st:'open',t:'v',key:'vx',q:G.n.q},{k:'ecn',st:'open',t:'e',key:'ex',q:G.n.q},{k:'sto',st:'open',t:'p',key:'pl1',q:G.n.q})`);
+  g.run("G.off=2;syncSeat();setExec('pres',G.me)");
+  assert.equal(json(g, "G.inbox.filter(i=>i.st=='open'&&['ask','vote','ecn'].includes(i.k)||i.st=='open'&&i.k=='sto'&&/^(pl|ld)/.test(i.key)).length"), 0);
+});
+
+// ---- Lobbying for a vote
+test("a President can lobby a member of the chamber that holds a federal bill: one slot, a memory, only for the right chamber", () => {
+  const g = pres(44); g.run("G.en=null;G.cap=4");
+  g.run(`(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req)||null;if(b){b.st='committee'}})()`);
+  let b = json(g, "(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req&&b.st==='committee');return b?{id:b.id,ch:b.ch}:null})()");
+  assert.ok(b, "a federal bill is before Congress in a fresh presidency");
+  g.run(`G.bills.find(x=>x.id==${b.id}).st='committee'`);
+  const mid = json(g, `(()=>{const m=members('${b.ch}').find(m=>m&&!m.P&&!m.out);return m?m.id:null})()`);
+  assert.ok(mid != null, "a member of that chamber exists");
+  assert.equal(g.run(`lobbyOk(who(${mid}),G.bills.find(x=>x.id==${b.id}))`), true);
+  g.run("G.met={};G.cap=3"); g.run(`who(${mid}).rel=0;talk(${mid},${b.id})`);
+  assert.equal(g.run("G.cap"), 2, "the call used a schedule slot"); assert.equal(g.run(`G.met[${mid}]`), g.run("G.n.q"), "the meeting is recorded");
+  const other = json(g, `(()=>{const m=members('${b.ch}'==='USH'?'USS':'USH').find(m=>m&&!m.P&&!m.out);return m?m.id:null})()`);
+  assert.ok(other != null); assert.equal(g.run(`lobbyOk(who(${other}),G.bills.find(x=>x.id==${b.id}))`), false, "a member of the other chamber cannot vote on it yet");
+  g.run(`G.bills.find(x=>x.id==${b.id}).st='exec'`); assert.equal(g.run(`lobbyOk(who(${mid}),G.bills.find(x=>x.id==${b.id}))`), false, "nothing to lobby on once the bill is on the desk");
+});
+test("the member's page offers the lobby button to the President and not the old refusal", () => {
+  const g = pres(45); g.run("G.en=null");
+  const r = json(g, "(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req);if(!b)return null;b.st='committee';const m=members(b.ch).find(m=>m&&!m.P&&!m.out);return m?proActH(m):null})()");
+  assert.ok(r && /Lobby for a vote on/.test(r) && /onclick=\"PRO=null;talk\(/.test(r), "button missing: " + String(r).slice(0, 200));
+});

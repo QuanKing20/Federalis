@@ -2,7 +2,7 @@
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
 const {chromium}=require("playwright");
 const root=path.resolve(process.argv[2]||"desktop-preview");
-const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:47991});
+const server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:31991});
 (async()=>{await server.listen();const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});const receipt=[];
 try{
  for(const [width,height] of [[1280,800],[1440,900],[1920,1080]]){

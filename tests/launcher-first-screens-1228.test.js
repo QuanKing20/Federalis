@@ -7,7 +7,7 @@ const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs")
 let GAME = null;
 // Advancing with decisions open first shows a warning (PR 1049); these tests mean to advance, so they press "Advance anyway" when it shows.
 async function withGame(w, h, fn) {
-  if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47862, desktop: true }); await GAME.listen(); }
+  if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30862, desktop: true }); await GAME.listen(); }
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();
@@ -422,7 +422,7 @@ test("launcher: every heading on every page is in the game's own fonts, the Geor
       bad.push(...r.o.map(x => t + ": " + x)); if (r.off > 2.5) icon.push(t + " " + r.off.toFixed(1));
     }
     assert.deepEqual(bad, [], "headings outside the game's fonts"); assert.deepEqual(icon, [], "icon off centre in its circle");
-    const alias = await p.evaluate(async () => { await document.fonts.ready; const f = [...document.fonts].filter(x => x.family.replace(/"/g, "") === "Georgia"); return { n: f.length, ok: f.length > 0 && document.fonts.check("20px Georgia"), loaded: f.some(x => x.status === "loaded") }; });
+    const alias = await p.evaluate(async () => { await document.fonts.ready; const f = [...document.fonts].filter(x => x.family.replace(/"/g, "") === "Georgia"); return { n: f.length, ok: document.fonts.check("20px Georgia"), loaded: f.some(x => x.status === "loaded") }; });
     assert.ok(alias.n >= 2, "Georgia is mapped to the game's serif faces"); assert.ok(alias.loaded, "the serif faces behind the Georgia name load");
     await p.evaluate(() => { tab = "Draft"; render(); }); await p.waitForTimeout(500);
     const lab = await p.evaluate(() => { const rgb = c => (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number), lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, e = document.querySelector(".draft-actions"), f = rgb(getComputedStyle(e).color); let n = e, b = [22, 35, 46]; for (; n && n !== document.body; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length < 4 || c[3] > .5) { b = c; break; } } const L1 = lum(f), L2 = lum(b); return (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); });
