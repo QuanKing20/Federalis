@@ -3,8 +3,8 @@
 const fs=require("node:fs"),path=require("node:path"),cp=require("node:child_process"),assert=require("node:assert/strict");
 const {start,INVENTORY_SHA}=require("./launch.cjs");
 function parseDesktopArgs(args){
- assert.ok(args.length===new Set(args).size&&args.every(x=>["--no-open","--rollback","--help","--serve","--serve-child","--foreground","--stop","--window"].includes(x)),"Options: --no-open, --rollback, --help");
- return {noOpen:args.includes("--no-open"),rollback:args.includes("--rollback"),help:args.includes("--help"),serve:args.includes("--serve"),window:args.includes("--window"),child:args.includes("--serve-child"),stop:args.includes("--stop"),foreground:args.includes("--foreground")};
+ assert.ok(args.length===new Set(args).size&&args.every(x=>["--no-open","--rollback","--help","--serve","--serve-child","--foreground","--stop","--tab"].includes(x)),"Options: --no-open, --rollback, --help");
+ return {noOpen:args.includes("--no-open"),rollback:args.includes("--rollback"),help:args.includes("--help"),serve:args.includes("--serve"),tab:args.includes("--tab"),child:args.includes("--serve-child"),stop:args.includes("--stop"),foreground:args.includes("--foreground")};
 }
 function browserCommand(platform,url){
  // Open only the fixed local root, without shell-meaningful query arguments.
@@ -22,19 +22,27 @@ function openBrowser(url,{platform=process.platform,spawn=cp.spawn,warn=console.
   child.unref();
  }catch(e){warn(e.message)}
 }
-// Optional app window (--window): the browser the person already uses, opened chromeless with --app=<url>. It is given no profile option, so it uses the
-// browser's normal profile and sees the same saves as a tab. Only Chrome and Edge, only when one of them is the default browser; otherwise a normal tab.
-function appWindowCommand({platform=process.platform,progId="",env=process.env,exists=fs.existsSync}={},url){
+// The game opens in its own app window (chromeless) in the browser the person already uses: Chrome or Edge, only when one of them is the default browser;
+// otherwise a normal tab (also with --tab). The window is opened in the browser profile that already holds this address's saves, named explicitly with
+// --profile-directory, because without it Chrome may use another profile and the careers would seem to be gone.
+function saveProfile(userData,{readdir=fs.readdirSync,stat=fs.statSync}={}){
+ let best="Default",newest=-1;
+ try{for(const n of readdir(userData)){if(n!=="Default"&&!/^Profile \d+$/.test(n))continue;try{const t=stat(path.win32.join(userData,n,"IndexedDB","http_127.0.0.1_"+PORT+".indexeddb.leveldb")).mtimeMs;if(t>newest){newest=t;best=n}}catch(e){}}}catch(e){}
+ return best;
+}
+function appWindowCommand({platform=process.platform,progId="",env=process.env,exists=fs.existsSync,readdir,stat}={},url){
  if(platform!=="win32")return null;
  const pf=[env.ProgramFiles,env["ProgramFiles(x86)"],env.LOCALAPPDATA].filter(Boolean),find=rel=>pf.map(b=>path.win32.join(b,rel)).find(exists);
- const exe=/^ChromeHTML/i.test(progId)?find("Google\\Chrome\\Application\\chrome.exe"):/^MSEdgeHTM/i.test(progId)?find("Microsoft\\Edge\\Application\\msedge.exe"):null;
- return exe?{file:exe,args:["--app="+url]}:null;
+ const chrome=/^ChromeHTML/i.test(progId),edge=/^MSEdgeHTM/i.test(progId);if(!chrome&&!edge)return null;
+ const exe=chrome?find("Google\\Chrome\\Application\\chrome.exe"):find("Microsoft\\Edge\\Application\\msedge.exe");if(!exe||!env.LOCALAPPDATA)return null;
+ const data=path.win32.join(env.LOCALAPPDATA,...(chrome?["Google","Chrome"]:["Microsoft","Edge"]),"User Data");
+ return {file:exe,args:["--app="+url,"--profile-directory="+saveProfile(data,{readdir,stat})]};
 }
 function defaultBrowserId(exec=(f,a)=>cp.execFileSync(f,a,{encoding:"utf8",windowsHide:true})){
  try{const m=/ProgId\s+REG_SZ\s+(\S+)/.exec(exec("reg",["query","HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https\\UserChoice","/v","ProgId"]));return m?m[1]:""}catch(e){return ""}
 }
-function openApp(url,{open=openBrowser,spawn=cp.spawn,warn=console.warn,detect=defaultBrowserId,env=process.env,platform=process.platform,exists=fs.existsSync}={}){
- const c=appWindowCommand({platform,progId:detect(),env,exists},url);
+function openApp(url,{open=openBrowser,spawn=cp.spawn,warn=console.warn,detect=defaultBrowserId,env=process.env,platform=process.platform,exists=fs.existsSync,readdir,stat}={}){
+ const c=appWindowCommand({platform,progId:detect(),env,exists,readdir,stat},url);
  if(!c)return open(url,{platform,spawn,warn});
  try{const child=spawn(c.file,c.args,{stdio:"ignore",detached:true,windowsHide:false});child.once("error",()=>open(url,{platform,spawn,warn}));child.unref()}catch(e){open(url,{platform,spawn,warn})}
 }
@@ -117,6 +125,13 @@ async function supervise(args,{spawn=cp.spawn,wait=sleep,trail=()=>{},maxPerMinu
   await wait(1000);
  }
 }
+function wmiCommand(exe,args){
+ const q=x=>'"'+String(x).replace(/"/g,'\\"')+'"',cmdline=[exe,...args].map(q).join(" ");
+ return {file:"powershell.exe",args:["-NoProfile","-WindowStyle","Hidden","-Command","$r=Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine='"+cmdline.replace(/'/g,"''")+"'}; if($r.ReturnValue -ne 0){exit 1}"]};
+}
+function wmiStart(exe,args,spawn){
+ try{const c=wmiCommand(exe,args),child=spawn(c.file,c.args,{stdio:"ignore",windowsHide:true});child.once("error",()=>{});child.unref();return true}catch(e){return false}
+}
 // Normal start: the game runs in a hidden background process, so closing this window by accident never breaks an open tab. It ends by itself when
 // the tab has been gone for ten minutes, when Exit is used in the game, or with PLAY-REPUBLIC.cmd --stop. Saves live in the browser and are never touched.
 async function launch(args,{root=path.resolve(__dirname,"../.."),spawn=cp.spawn,probeFn=probe,open=null,log=console.log,busy=b=>handleBusy(b,{log}),wait=sleep,tries=60}={}){
@@ -125,20 +140,25 @@ async function launch(args,{root=path.resolve(__dirname,"../.."),spawn=cp.spawn,
  if(opt.help||opt.child||opt.foreground)return run(args.filter(a=>a!=="--foreground"),{root,open,log,busy});
  if(opt.stop){const r=await probeFn("/__republic/stop",{method:"POST",headers:{"x-republic-stop":"1"}});log(r&&r.status===200?"Republic was stopped. Your saved careers are untouched.":"No Republic game is running (or it is an older version: close its black window).");return null}
  const build=INVENTORY_SHA.slice(0,8),url="http://127.0.0.1:"+PORT+"/";
- if(!open)open=opt.window?openApp:openBrowser;
+ if(!open)open=opt.tab?openBrowser:openApp;
  assert.ok(Number(process.versions.node.split(".")[0])>=22,"Node 22+ required");
  if(await probeFn("/__republic/status")){
   const outcome=await busy(build);
   if(outcome==="same"){if(!opt.noOpen)open(url);return null}
   if(outcome!=="switched")throw Error("Republic was not started. No browser opened, and no other save address was chosen.");
  }
- const child=spawn(process.execPath,[__filename,"--serve",...(opt.rollback?["--rollback"]:[])],{detached:true,stdio:"ignore",windowsHide:true});child.unref();
+ const sargs=[__filename,"--serve",...(opt.rollback?["--rollback"]:[])];
+ // On Windows, a tool that started this launcher may end all of its child processes (a job object). A process created through WMI belongs to no such job, so the game outlives it.
+ const viaWmi=process.platform==="win32"&&!process.env.REPUBLIC_NO_WMI?wmiStart(process.execPath,sargs,spawn):null;
+ if(!viaWmi){const child=spawn(process.execPath,sargs,{detached:true,stdio:"ignore",windowsHide:true});child.unref()}
  let up=false;
- for(let i=0;i<tries&&!up;i++){await wait(250);const r=await probeFn("/__republic/status");try{up=!!(r&&r.status===200&&JSON.parse(r.body).build===build)}catch(e){}}
+ const waitUp=async()=>{for(let i=0;i<tries&&!up;i++){await wait(250);const r=await probeFn("/__republic/status");try{up=!!(r&&r.status===200&&JSON.parse(r.body).build===build)}catch(e){}}};
+ await waitUp();
+ if(!up&&viaWmi){const child=spawn(process.execPath,sargs,{detached:true,stdio:"ignore",windowsHide:true});child.unref();await waitUp()}
  if(!up)throw Error("The game did not start. Run PLAY-REPUBLIC.cmd --foreground to see the reason.");
  log("Republic is running (build "+build+") at "+url+"\nYou can close this window: the game keeps running in the background. It stops by itself ten minutes after you close the game tab,\nwhen you use Exit in the game, or with PLAY-REPUBLIC.cmd --stop. Your saved careers live in your browser and are never moved.");
  if(!opt.noOpen)open(url);
  return {url,build};
 }
 if(require.main===module)launch(process.argv.slice(2)).catch(e=>{console.error(e.message);process.exitCode=1});
-module.exports={appWindowCommand,openApp,supervise,parseDesktopArgs,browserCommand,openBrowser,run,launch,probe,parseNetstat,stopOldNode,handleBusy};
+module.exports={wmiCommand,saveProfile,appWindowCommand,openApp,supervise,parseDesktopArgs,browserCommand,openBrowser,run,launch,probe,parseNetstat,stopOldNode,handleBusy};

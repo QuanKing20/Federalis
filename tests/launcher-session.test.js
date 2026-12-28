@@ -91,13 +91,30 @@ test("fetch-node refuses a download that does not match the pinned checksum",asy
  const {fetchNode}=require("../tools/qa/fetch-node.js");
  await assert.rejects(fetchNode(fs.mkdtempSync(require("os").tmpdir()+"/rp-fn-"),{get:async()=>Buffer.from("not node")}),/pinned checksum/);
 });
-test("the optional app window uses only Chrome or Edge when that is the default browser, and never changes the browser profile",()=>{
+test("the app window opens in the Chrome or Edge profile that holds the saves, and anything else gets a normal tab",()=>{
  const env={ProgramFiles:"C:\\Program Files",LOCALAPPDATA:"C:\\Users\\x\\AppData\\Local"},url="http://127.0.0.1:47725/";
- const c=D.appWindowCommand({platform:"win32",progId:"ChromeHTML",env,exists:f=>/Google\\Chrome/.test(f)},url);
- assert.match(c.file,/chrome\.exe$/);assert.deepEqual(c.args,["--app="+url],"no --user-data-dir or profile option");
- assert.match(D.appWindowCommand({platform:"win32",progId:"MSEdgeHTM",env,exists:f=>/msedge/.test(f)},url).file,/msedge\.exe$/);
- assert.equal(D.appWindowCommand({platform:"win32",progId:"FirefoxURL-308046B0AF4A39CB",env,exists:()=>true},url),null,"another browser: normal tab");
- assert.equal(D.appWindowCommand({platform:"win32",progId:"ChromeHTML",env,exists:()=>false},url),null,"not installed: normal tab");
- assert.equal(D.appWindowCommand({platform:"linux",progId:"ChromeHTML",env,exists:()=>true},url),null);
+ const stat=n=>{if(/Profile 1\\IndexedDB\\http_127\.0\.0\.1_47725/.test(n))return{mtimeMs:5};if(/Default\\IndexedDB\\http_127\.0\.0\.1_47725/.test(n))return{mtimeMs:9};throw Error("none")};
+ const readdir=()=>["Default","Profile 1","System Profile","Guest Profile"];
+ let c=D.appWindowCommand({platform:"win32",progId:"ChromeHTML",env,exists:f=>/Google\\Chrome/.test(f),readdir,stat},url);
+ assert.match(c.file,/chrome\.exe$/);assert.deepEqual(c.args,["--app="+url,"--profile-directory=Default"]);
+ c=D.appWindowCommand({platform:"win32",progId:"ChromeHTML",env,exists:f=>/Google\\Chrome/.test(f),readdir,stat:n=>{if(/Profile 1/.test(n))return{mtimeMs:5};throw Error("none")}},url);
+ assert.equal(c.args[1],"--profile-directory=Profile 1","the profile with the saves wins, not the last-used one");
+ assert.equal(D.appWindowCommand({platform:"win32",progId:"ChromeHTML",env,exists:f=>/Google\\Chrome/.test(f),readdir:()=>{throw Error("x")},stat},url).args[1],"--profile-directory=Default");
+ assert.match(D.appWindowCommand({platform:"win32",progId:"MSEdgeHTM",env,exists:f=>/msedge/.test(f),readdir,stat},url).file,/msedge\.exe$/);
+ assert.equal(D.appWindowCommand({platform:"win32",progId:"FirefoxURL-308046B0AF4A39CB",env,exists:()=>true,readdir,stat},url),null,"another browser: normal tab");
+ assert.equal(D.appWindowCommand({platform:"win32",progId:"ChromeHTML",env,exists:()=>false,readdir,stat},url),null,"not installed: normal tab");
+ assert.equal(D.appWindowCommand({platform:"linux",progId:"ChromeHTML",env,exists:()=>true,readdir,stat},url),null);
  const opened=[];D.openApp(url,{detect:()=>"FirefoxURL",platform:"win32",env,exists:()=>true,open:u=>opened.push(u),spawn:()=>assert.fail("must not spawn")});assert.deepEqual(opened,[url]);
+});
+test("on Windows the hidden game is created through WMI so a tool that ends its child processes cannot take it down",()=>{
+ const c=D.wmiCommand("C:\\Program Files\\Republic\\runtime\\node.exe",["C:\\R x\\d.cjs","--serve"]);
+ assert.equal(c.file,"powershell.exe");const cmd=c.args[c.args.length-1];
+ assert.match(cmd,/Win32_Process/);assert.match(cmd,/Create/);assert.match(cmd,/--serve/);assert.match(cmd,/R x/);
+});
+test("launch starts the game and opens it once the right build answers (tab or app window)",async()=>{
+ const opened=[],spawned=[],logs=[];let up=false;const build=INVENTORY_SHA.slice(0,8);
+ const spawn=(f,a)=>{spawned.push(a);up=true;const {EventEmitter}=require("events"),c=new EventEmitter();c.unref=()=>{};return c};
+ const probeFn=async()=>up?{status:200,body:JSON.stringify({app:"republic",build,stop:true})}:null;
+ await D.launch(["--tab"],{spawn,probeFn,open:u=>opened.push(u),log:m=>logs.push(m),wait:async()=>{}});
+ assert.deepEqual(opened,["http://127.0.0.1:47725/"]);assert.ok(spawned[0].includes("--serve"));
 });
