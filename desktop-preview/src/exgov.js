@@ -148,7 +148,7 @@ function xgIlv(b) {
 function xgBillRow(X, b) {
   const ch = G.act["x" + b.id], sp = b.sp && b.sp.id ? who(b.sp.id) : null;
   return `<li class="xg-q xg-bill hot"><div class="xg-q-h">${sp ? xgPf(sp, 40) : ""}<div><small class="xg-tag">Bill awaiting your signature${sp ? " · introduced by " + xgE(sp.nm) : ""}</small><b>${xgE(b.t)}</b></div><span class="xg-due hot">This quarter</span></div>
-    ${xgIlv(b)}<div class="xg-act"><button class="${ch === 0 ? "s" : ""}" aria-pressed="${ch === 1}" onclick="setAct('x${b.id}',1)">Sign${ch === 1 ? " (chosen)" : ""}</button><button class="s" aria-pressed="${ch === 0}" onclick="setAct('x${b.id}',0)">Veto${ch === 0 ? " (chosen)" : ""}</button>${ch === undefined ? '<small class="m">Unchosen, the bill is decided on your record when the quarter ends.</small>' : ""}</div>${xgSafe("The bill’s desk notes", () => deskH(b))}</li>`;
+    ${finText(b) ? `<p class="m">${xgE(finText(b))}</p>` : ""}${finDiff(b) ? `<p class="m">${xgE(finDiff(b))}</p>` : ""}${xgIlv(b)}<div class="xg-act"><button class="${ch === 0 ? "s" : ""}" aria-pressed="${ch === 1}" onclick="setAct('x${b.id}',1)">Sign${ch === 1 ? " (chosen)" : ""}</button><button class="s" aria-pressed="${ch === 0}" onclick="setAct('x${b.id}',0)">Veto${ch === 0 ? " (chosen)" : ""}</button>${ch === undefined ? '<small class="m">' + unsgLine(b) + "</small>" : ""}</div>${xgSafe("The bill’s desk notes", () => deskH(b))}</li>`;
 }
 function xgItem(X, r, compact) {
   const it = r.it, m = it.mid ? who(it.mid) : null, hot = r.left <= 0, l = X.l;

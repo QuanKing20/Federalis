@@ -209,20 +209,20 @@ if(typeof sxInit==="function"){const si0=sxInit;sxInit=function(){const fresh=!G
 // ---- Veto showdown: a bill you did not ask for is on your desk ---------------------------------------------------------------------------------------------------------------------------------
 // The executive desk (screens.js `deskH`, `xSet`) already holds the decision. This story names who carried the bill and what passage votes mean for an override (`ovProj`), and puts sign and veto, a call to the sponsor and
 // the public on the desk. U.S. Const. art. I, sec. 7: a bill the President returns unsigned becomes law only if two thirds of each chamber repass it (https://www.law.cornell.edu/constitution/articlei, read 2026-12-28); the game's rule is `ovRule`.
-const pvAwait=()=>(G.bills||[]).filter(b=>b.st==="exec"&&b.lvl===EXL()&&!b.req&&b.wait&&G.act&&G.act["x"+b.id]===undefined);
+const pvAwait=()=>(G.bills||[]).filter(b=>b.st==="exec"&&b.lvl===EXL()&&!b.req&&G.act&&G.act["x"+b.id]===undefined);
 STY.pvs={gap:3,title:s=>{const b=pnBill(s.d.bid)||(G.done||[]).find(x=>x.id===s.d.bid);return`${b?`“${b.t}”`:"A bill"} is on your desk`},
  scan(){if(!PDF||!EXD()||G.n.q<2)return[];return pvAwait().map(b=>({key:"pvs"+b.id,sc:G.home,w:4,cool:99,go:()=>STY.pvs.mk(b)}))},
  mk(b){const sp=b.sp&&b.sp.id?who(b.sp.id):null,ov=ovProj(b),bb=bv(b,b.fin),like=vote(G.me,bb),cast=sp&&!sp.P?{s:{k:"p",id:sp.id}}:{};
   const o={yes:"The passage votes were enough to override a veto in each chamber, so a veto would probably fail.",no:"The passage votes fell short of an override, so a veto would probably hold.",close:"The passage votes were within a few votes of an override in some chamber, so a veto could go either way."}[ov]||"";
-  const t=sxMake("pvs",G.home,cast,{bid:b.id,l:b.lvl,like:like>0?1:-1,ov:ov||""},`${sp&&!sp.P?`${pnWho(sp)} carried it. `:""}${like>0?"It is close to what you would write yourself.":"It is not what you would write."} ${o}${sp&&!sp.P?` ${pnPast(sp)}`:""}`,{her:`The President has a bill to decide on: “${b.t}”.`,dis:`The President weighs “${b.t}”.`});
+  const t=sxMake("pvs",G.home,cast,{bid:b.id,l:b.lvl,like:like>0?1:-1,ov:ov||""},`${finText(b)} ${finDiff(b)?finDiff(b)+" ":""}${sp&&!sp.P?`${pnWho(sp)} carried it. `:""}${like>0?"It is close to what you would write yourself.":"It is not what you would write."} ${o}${sp&&!sp.P?` ${pnPast(sp)}`:""}`,{her:`The President has a bill to decide on: “${b.t}”.`,dis:`The President weighs “${b.t}”.`});
   sxLog(t,`“${b.t}” reached your desk.`);return t},
  urgent:()=>false,
  step(s){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l){sxEnd(s,"You left the office.");return}
-  if(!b||b.st!=="exec"){const x=b||(G.done||[]).find(y=>y.id===d.bid),h=x&&x.hist&&x.hist[x.hist.length-1];sxEnd(s,x?`${x.st==="law"?"It became law":"It did not become law"}${h?`: ${h.t.replace(/\.$/,"")}`:""}.`:"It left your desk.")}},
+  if(!b||b.st!=="exec"){const x=b||(G.done||[]).find(y=>y.id===d.bid),h=x&&x.hist&&x.hist[x.hist.length-1];sxEnd(s,x?`${x.st==="law"?x.unsg?"You left it undecided":/over a veto/.test(x.why||"")?"You vetoed it and were overridden":"You signed it":x.unsg?"It died unsigned":"You vetoed it"}${h?`: ${h.t.replace(/\.$/,"")}`:""}.`:"It left your desk.")}},
  ask(s){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b||b.st!=="exec")return null;const sp=s.cast.s&&who(s.cast.s.id),cur=G.act["x"+b.id],opts=[];
   opts.push({id:"sign",l:cur===1?"Sign it (your current decision)":"Sign it",rep:1});opts.push({id:"veto",l:cur===0?"Veto it (your current decision)":"Veto it",rep:1});
   if(sp)opts.push({id:"call",l:`Call ${sp.nm}, who carried it (1 slot)`});opts.push({id:"pub",l:"Explain your decision to the public (1 slot)"});opts.push({id:"ign",l:"Decide later this quarter"});
-  return{t:`Decision: “${b.t}”`,body:s.why,why:"The decision is applied when the quarter ends and you can change it until then. A signature earns the sponsor’s goodwill and a veto is remembered by the members who voted for the bill. Calling the sponsor and explaining yourself publicly cost a day each.",dl:1,opts}},
+  return{t:`Decision: “${b.t}”`,body:s.why,why:`Your choice is applied when the quarter ends and you can change it until then. ${unsgLine(b)} A signature earns the sponsor’s goodwill and a veto is remembered by the members who voted for the bill. Calling the sponsor and explaining yourself publicly cost a schedule slot each.`,dl:1,opts}},
  act(s,oid){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b)return false;
   if(oid==="sign"){xSet(b.id,1);return"You will sign it when the quarter ends."}
   if(oid==="veto"){xSet(b.id,0);return"You will veto it when the quarter ends."}
@@ -231,6 +231,8 @@ STY.pvs={gap:3,title:s=>{const b=pnBill(s.d.bid)||(G.done||[]).find(x=>x.id===s.
   pub("press",.3,`You explained your decision on “${b.t}”`);return"You explained your decision to the public."},
  auto:()=>"The bill waited on your desk."};
 SXC.pvs=["#c97a9a","gavel","Your desk"];
+// The story closes with the bill, in the same step (congress.js execStep): a decided bill is never reported as a moment the player let pass.
+if(typeof execStep==="function"){const xs0=execStep;execStep=function(b){const mine=G.off===(b.lvl==="F"?2:1),r=xs0.apply(this,arguments);if(mine&&b.st!=="exec"&&G.sx)for(const s of sxOpen().filter(s=>s.k==="pvs"&&s.d.bid===b.id))STY.pvs.step(s);return r}}
 
 // ---- A Senate fight over a nominee --------------------------------------------------------------------------------------------------------------------------------------------------------------
 // A cabinet vacancy where the Senate majority belongs to the other party and no name on your list is sure to be confirmed (exec.js `cfV`, `nomV`: a senator's vote includes "Your standing with them"). Calls change that standing for real.
@@ -299,13 +301,14 @@ if(typeof STY!=="undefined"&&STY.clo&&typeof STY.clo.scan==="function"){const c0
 
 // ---- Taking office: the old job's files change hands -----------------------------------------------------------------------------------------------------------------------------------------------
 // Company closings, site fights, housing files and casework that belonged to the seat the player has just left do not carry over onto the President's desk: each is closed with a line saying who took it over, so the first quarter belongs to the presidency.
-const PDHAND=["clo","site","hou","con"];
-function pdHandoff(){if(!G.sx)return;const v=typeof vpOf==="function"?vpOf():null,by=v&&!v.P?`The office of Vice President ${v.nm}`:"The transition staff",line=`${by} took this file over from your old office when you were sworn in.`;
+const PDHAND=["clo","site","hou","con","pvs"];
+// `from` is the office held until that day. A President who is re-elected keeps every file (pdHandoff is not called); whoever follows in the old office takes over what belonged to it.
+function pdHandoff(from){if(!G.sx)return;const line=from>=0&&from!==2?`Your successor as ${OFFN({off:from,home:G.home,me:G.me})} took this file over from your old office when you were sworn in.`:"The transition staff took this file over from your old office when you were sworn in.";
  for(const s of sxOpen().filter(x=>PDHAND.includes(x.k)))sxEnd(s,line);
  // The district letters already in the inbox belong to the old seat too.
  // (and the requests, votes, group notes, leadership and platform cards of the legislator’s job)
  for(const it of G.inbox||[])if(it.st==="open"&&(["con","ask","vote","ecn"].includes(it.k)||it.k==="sto"&&/^(pl|ld)/.test(String(it.key||"")))){it.st="done";it.res=line;it.end=G.n.q}}
-if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const r=se0.apply(this,arguments);try{if((k==="pres"||k==="gov")&&w&&w.P&&G.ex&&typeof exTransition==="function")exTransition();if(k==="pres"&&w&&w.P)pdHandoff()}catch(e){}return r}}
+if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const was=G.off,held=!!(G.prs&&G.prs.P),r=se0.apply(this,arguments);try{if((k==="pres"||k==="gov")&&w&&w.P&&G.ex&&typeof exTransition==="function")exTransition();if(k==="pres"&&w&&w.P&&!held)pdHandoff(was)}catch(e){}return r}}
 // The outgoing party's department heads leave on the day the player is sworn in, not at the next quarter: before this the Office said every department had a head until the first quarter was advanced, then that seven did not (exec.js runs the same transition in exTick).
 
 
@@ -392,7 +395,7 @@ if(typeof STY!=="undefined"&&STY.frc){
 function pdTermLeft(){let y=2027+Math.floor(G.n.q/4);while((y-2028)%4)y++;return(y-2027)*4+3-G.n.q}
 function pcReveal(s){const d=s.d,f=frInit(),sv=d.sev,A=d.adv||{},H=A.h!=null?who(A.h):null,D=A.d!=null?who(A.d):null,res=d.res,hard=res==="deploy",soft=res==="talks"||res==="sanction";let t,w=0,follow=null,right=null;
  if(d.truth===2){if(hard){t="The intelligence behind the deployment proved overstated: the sources were unreliable and the threat was smaller than briefed.";w=-1.3*sv;f.al=cl(f.al-4,0,100);follow=[H,-.8,"the advice they gave you on the crisis proved wrong"];right=[D,-1,"you overruled them on the crisis and they were right"]}
-  else{t=soft?"The reports behind the crisis were overstated. Your restraint looks wise now.":"The reports behind the crisis were overstated, and the crisis faded on its own.";w=soft?.5*sv:.2*sv;follow=soft?[D,1.2,"you followed their advice on the crisis and it held up"]:null}}
+  else{t=soft?res==="sanction"?"The reports behind the crisis were overstated. You stopped at sanctions and sent no troops, and that looks wise now.":"The reports behind the crisis were overstated. Your restraint looks wise now.":"The reports behind the crisis were overstated, and the crisis faded on its own.";w=soft?.5*sv:.2*sv;follow=soft?[D,1.2,"you followed their advice on the crisis and it held up"]:null}}
  else if(d.truth===0){if(hard){t="The reports were accurate. The deployment steadied the ally and the rival backed off.";w=.7*sv;f.tn=cl(f.tn-3,5,95);follow=[H,1.2,"you followed their advice on the crisis and it held up"]}
   else if(res==="sanction"){t="The reports were accurate. Sanctions did not stop it, and the ally wants more than sanctions.";w=-.3*sv;f.tn=cl(f.tn+2,5,95)}
   else if(res==="talks"){t="The reports were accurate. Diplomacy bought time but not an answer, and critics say the weeks were wasted.";w=-.5*sv;f.tn=cl(f.tn+3,5,95)}

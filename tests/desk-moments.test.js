@@ -11,7 +11,7 @@ function pending() {
   const run = runtime(ROOT); run("render=()=>{};startFresh();MN.on=0"); run(`loadText(${JSON.stringify(r.g.run("saveText()"))})`);
   assert.equal(run("G.off"), 1, "the player really holds the governorship");
   let id = null;
-  for (let i = 0; i < 20 && id == null; i++) { run("tick(1);if(G.en)enClose()"); id = run("(G.bills.find(b=>b.st=='exec'&&b.wait&&b.sp.id!=0)||{}).id"); }
+  for (let i = 0; i < 20 && id == null; i++) { run("tick(1);if(G.en)enClose()"); id = run("(G.bills.find(b=>b.st=='exec'&&b.sp.id!=0)||{}).id"); }
   assert.ok(id != null, "a bill awaits the Governor");
   return { run, id, save: run("saveText()") };
 }

@@ -7,8 +7,9 @@ function instLead(){const pl=typeof pch=="function"?pch():null;if(!pl||G.off<0||
  const cs=(G.cm&&G.cm[pl])||[],chair=cs.some(c=>c.chair==0),rank=!chair&&cs.some(c=>c.rank==0),L=G.ld&&G.ld[pl],lead=!!(L&&(L.lead==0||L.min==0));
  return{chair:chair?1:0,rank:rank?1:0,lead:lead?1:0,pts:(chair?3:rank?1.5:0)+(lead?6:0)}}
 // A sitting governor is known to about 87% of voters in the state and a sitting U.S. senator to about 78% (Marquette Law School Poll, Wisconsin, 805 registered voters, 26-31 Oct 2021: 13% did not know enough about Gov. Evers, 22% about Sens. Johnson and Baldwin; https://www.wispolitics.com/2021/marquette-university-mu-law-school-poll-finds-state-incumbents-lagging-in-approval-favorability-one-year-before-2022-elections/?pdf=109684, opened 2026-12-28). Recognition drifts toward these over the first years in office.
-const FAME_GOV=85,FAME_USS=76;
-function fame(){const me=G.me;return cl(Math.max(G.off===1?FAME_GOV:G.off===5?FAME_USS:0,8+(me.hi||0)*14+G.yrs*1.4+(me.acc||[]).length*3+instLead().pts+(appr()-50)*.25+(G.off<0&&G.me.cit&&!G.me.held?Math.min(25,oo().org*.7+((G.me.gr&&G.me.gr.acc)||[]).filter(a=>!a.lost).length*5):0)),3,95)}
+// A sitting President is known to practically everyone: "never heard of" was under half a percent for both Biden and Trump (Pew Research Center, 13-19 May 2024, topline, https://www.pewresearch.org/wp-content/uploads/sites/20/2024/06/SR_24.06.13_historical-favorability_topline.pdf, opened 2026-12-28). 97 is the most the campaign model allows.
+const FAME_GOV=85,FAME_USS=76,FAME_PRES=97;
+function fame(){const me=G.me;return cl(Math.max(G.off===2?FAME_PRES:G.off===1?FAME_GOV:G.off===5?FAME_USS:0,8+(me.hi||0)*14+G.yrs*1.4+(me.acc||[]).length*3+instLead().pts+(appr()-50)*.25+(G.off<0&&G.me.cit&&!G.me.held?Math.min(25,oo().org*.7+((G.me.gr&&G.me.gr.acc)||[]).filter(a=>!a.lost).length*5):0)),3,95)}
 function standing(){const me=G.me,all=CHALL.flatMap(c=>members(c)).filter(m=>!m.P),leads=CHALL.map(c=>G.ld[c]).filter(Boolean).map(l=>who(l.maj==me.p?l.lead:l.min)).filter(m=>m&&!m.P);
  return{laws:(me.acc||[]).length,ally:all.filter(m=>m.p==me.p&&m.rel>=8).length,par:(leads.length?leads.reduce((a,m)=>a+m.rel,0)/leads.length:0)+instLead().pts,fame:fame(),hi:me.hi||0,yrs:G.yrs}}
 function ready(k){const n=NEED[k];if(!n)return{ok:1,items:[]};const s=standing(),it=[],bar=eligP(k),add=(t,have,need,ok)=>it.push({t,have,need,ok:ok!=null?ok:have>=need});
@@ -133,7 +134,7 @@ function hqPay(C){
  }
  return plan.paid
 }
-function campTick(){const me=G.me,yr=Y0(),q=G.n.q;me.nid=cl((me.nid||fame())+(fame()-(me.nid||fame()))*.12,3,98);if(G.off>=0)me.hi=Math.max(me.hi||0,{0:0,3:1,4:1,5:2,1:2,2:3}[G.off]||0);
+function campTick(){const me=G.me,yr=Y0(),q=G.n.q;if(G.off===2){me.nid=Math.max(me.nid||0,FAME_PRES);const s=pwStock();if(s)s.nid=Math.max(s.nid||0,FAME_PRES)}me.nid=cl((me.nid||fame())+(fame()-(me.nid||fame()))*.12,3,98);if(G.off>=0)me.hi=Math.max(me.hi||0,{0:0,3:1,4:1,5:2,1:2,2:3}[G.off]||0);
  if(G.cash<0)G.cash=0;ensureCamp();const C=G.camp;if(!C)return;
  const ey=C.yr==yr,qy=q%4,rel=q-(C.yr-2027)*4;if(rel>filQ(G.home,C.yr)&&rel<=3&&C.fl===0&&!C.dead){
   balDeadline(C);
@@ -228,10 +229,10 @@ function seasonTick(){try{const C=G.camp,me=G.me;if(!C||C.dead||!me||G.off<0||G.
   sl=slotMax(),slots=`You have ${sl} schedule slot${sl==1?"":"s"} this quarter and ${mny(G.cash)} in the campaign fund.`,
   hp=st&&st.lab==="trail"?seasonHelp(C):"",line=st&&st.lab!=="ahead"?`${st.lab==="trail"?"You are behind":"Too close to call"}. ${st.txt?st.txt+". ":""}${hp}`.trim():"";
  if(elYear&&!C.sn){C.sn=1;if(st)C.bw={g:st.g,l:st.lab,q:G.n.q};
-  post("camp",{key:"season"+C.id,sub:"season",race:C.id,pri:16,dl:2,t:`Campaign season: ${yr} ${KN[k]||"election"}`,
-   body:`${yr} is an election year and your seat is on the ballot. ${C.ph==="prim"?"A primary comes first. ":""}${when}\n${seasonPoll(f)}${line?"\n"+line:""}\nAt stake: another term. A loss ends your time as ${OFF()} when the new term begins. ${slots}${G.cash<=0?" The fund is empty, so raising money comes first.":""}`,
+  post("camp",{key:"season"+C.id,sub:"season",race:C.id,pri:16,dl:2,t:k==="pres"&&G.off===2?`${yr}: will you seek a second term?`:`Campaign season: ${yr} ${k==="pres"?"presidential election":KN[k]||"election"}`,
+   body:`${k==="pres"&&G.off===2?`${yr} is an election year. Your party expects you to run again, and you are entered unless you say no.`:`${yr} is an election year and your seat is on the ballot.`} ${C.ph==="prim"?"A primary comes first. ":""}${when}\n${seasonPoll(f)}${line?"\n"+line:""}\nAt stake: another term. A loss ends your time as ${OFF()} when the new term begins. ${slots}${G.cash<=0?" The fund is empty, so raising money comes first.":""}`,
    why:"Campaign work happens in the quarters before the election and does not carry over. Headquarters shows the poll, the race and every campaign action.",
-   opts:[{id:"hq",l:"Open campaign headquarters"},{id:"later",l:"Not now"}]});return}
+   opts:k==="pres"&&G.off===2?[{id:"hq",l:"Run again: open campaign headquarters"},{id:"sit",l:"Do not run again"},{id:"later",l:"Decide later"}]:[{id:"hq",l:"Open campaign headquarters"},{id:"later",l:"Not now"}]});return}
  if(!st||st.lab==="ahead"){if(st)C.bw={g:st.g,l:st.lab,q:G.n.q};return}
  const was=C.bw||null,open=G.inbox.find(i=>i.st==="open"&&i.key==="behind"+C.id),opp=f.on,
   nums=f.p&&!(f.p.opp<10&&f.p.und>25)?`: ${f.p.you}% to ${f.p.opp}%`:"",head=st.lab==="trail"?`You trail ${opp}${nums}`:`Too close to call against ${opp}${nums}`,
@@ -284,7 +285,7 @@ function risingStarEnter(C){try{const me=G.me;if(!C||C.rs||!me||me.aff==="I")ret
   C.log.unshift({q:G.n.q,t:`${riv.nm}, whom you helped early in their career, files for the same office`});alog("campaign",`${riv.nm} runs against ${me.nm}, who had helped them early`,{w:2,ids:[riv.id]});
   post("sto",{key:"rs"+riv.id+C.yr,tab:"Elections",t:`${riv.nm}, whom you mentored, files against you`,body:`${riv.nm}${rsWho(riv)} is in the same primary. ${q}`,why:warm?"Gratitude and ambition are not the same thing. A climber can mean both.":"Someone you helped early knows how you work. They are ambitious and the tie is not close enough to hold them back.",dl:3,opts:[{id:"go",l:"See the race"},{id:"ok",l:"Noted"}],pri:3});return riv}
  // 2. someone who owes the player endorses; how much it is worth depends on who they are
- const ally=open.find(m=>lean(m)==="ally");
+ const inRc=m=>["D","R"].some(p=>(C.hop[p]||[]).includes(m)||C.nom&&C.nom[p]===m),ally=open.find(m=>lean(m)==="ally"&&!inRc(m)); // someone running in this race does not endorse the player in it
  if(ally){const s=cs(C,me),kind=kd(ally);s.end=Math.min(3,s.end+(RSV[kind]||.4));remember(ally,"help",2,"backed you when you ran again",0);C.rs=1;Object.assign(rec(ally),{q:G.n.q,yr:C.yr,out:"ally"});
   C.log.unshift({q:G.n.q,t:`${ally.nm}, whom you helped early in their career, endorses you`});alog("campaign",`${ally.nm} endorses ${me.nm}, who helped them early`,{w:1,ids:[ally.id]});
   post("sto",{key:"rs"+ally.id+C.yr,tab:"Elections",t:`${ally.nm} backs your campaign`,body:`${ally.nm}${rsWho(ally)||","} whom you took on early, has endorsed you. ${quote(ally,"ally",true)}`,why:"People you helped early remember what you did when they come to repay it. Their endorsement feeds your campaign.",dl:3,opts:[{id:"go",l:"See the race"},{id:"ok",l:"Noted"}],pri:2});return ally}
@@ -323,6 +324,7 @@ function rsFavor(it,oid,m,done){if(!m||m.P||m.out?.how==="died")return done("The
 // Whether the player, who holds a seat, can still step back from a campaign for another office to their own seat: filing for it must still be open.
 function ownSeatOpen(C){try{return!!(C&&C.k!=="seat"&&[0,3,4,5].includes(G.off)&&typeof filingOpen==="function"&&filingOpen()&&(avail("seat",C.yr)||{}).ok)}catch(e){return false}}
 function seasonAct(it,oid){const done=t=>{it.st="done";it.res=t;it.end=G.n.q};if(oid==="own"){const why=setRun("seat");done(why?why:"You went back to your own seat.");return}
+ if(oid=="sit"){done("You opened the decision not to run again.");tab="Elections";PRO=null;return cdAsk("none")} // the ordinary two-step decision: what it means first, then confirm
  if(oid=="hq"){done("You opened campaign headquarters.");tab="Elections";PRO=null;return render()}
  if(oid=="later"){done("You left the campaign for now. Campaign work only counts in the quarter you do it.");return render()}}
 function campAct(it,oid){if(it.st!=="open")return;if(it.sub==="season"||it.sub==="behind")return seasonAct(it,oid);const C=G.camp,me=G.me,done=t=>{it.st="done";it.res=t;it.end=G.n.q};
@@ -586,14 +588,16 @@ function campElection(yr,out,mood){if(yr>=2032&&G.rb==null&&G.rc==1&&typeof reap
   const pv=contestPopularShares(C,r),mine=C.nom[me.p]===me||C.ind===me,sh=C.ind===me?pv.I*100:me.p=="D"?pv.D*100:pv.R*100;
   if(!won&&C.player&&typeof OFC!=="undefined"&&OFC[contestOffice(C)]){const ok=contestOffice(C),prim=!mine,pl=w.p=="D"?"D":w.p=="R"?"R":"ind.";
    const wsh=prim?null:(w.p=="D"?pv.D:w.p=="R"?pv.R:pv.I)*100;me.loss={yr,ok,w:w.nm,wp:w.p,prim,ws:wsh==null?null:+wsh.toFixed(1),sh:+sh.toFixed(1),of:kr(ok)};moment("lose"+yr+ok,prim?"November result":"Lost the election",prim?"Without you on the ballot":"Defeat",[["The result:",prim?`${w.nm} (${pl}) won the ${kr(ok)} race. You were not on the ballot after losing the primary.`:`${w.nm} (${pl}) won the ${kr(ok)} race. You finished with ${f1(sh)}% of the vote.`],["Your position:",G.off>=0?`You remain ${OFFN()}.`:"You are out of office."],["What stays with you:","Your record and your relationships carry on. The people you ran against remember the race."],["What next:",G.off>=0?"Keep working in your office. You can run again when the next filing opens.":"Open the Elections tab to see when you can run again, or build your standing from outside office."]])}
-  if(won&&mine&&typeof OFC!=="undefined"&&OFC[contestOffice(C)]){const ok=contestOffice(C),oc=OFC[ok],again=prevOff===G.off&&G.off>=0;
-   moment("office"+yr+ok,again?"Re-elected":"Won the election",OFFN(),[(ok=="seat"&&me.dst&&me.dst.nm?["Your district:",`${me.dst.nm}, ${((DK.find(x=>x.k==me.dst.ar)||{}).n)||"district"} in ${sn(G.home)}.`]:["Your office:",`${oc.t}: ${oc.el.charAt(0).toLowerCase()+oc.el.slice(1)}.`]),["Your mandate:",`You won with ${f1(sh)}% of the vote${(()=>{const o=C.nom&&C.nom[me.p=="D"?"R":"D"];return o&&o!==me&&!C.ind?`, against ${o.nm}`:""})()}.`],["Your term:",`${(typeof calTerm=="function"&&calTerm(G.home,ok))||oc.term}. ${ok=="pres"?`You take the oath on January 20, ${yr+1}`:`Most officials take the oath in January ${yr+1}`}; the game starts your term at the turn of the year.`],["What you can do:",oc.pw.join(" ")],again?["What next:","Your record and your promises are on the table again; the next race starts from here."]:["What next:","Open the Office tab: answer your first letters, set your platform and see who leads the chamber and the committees."]])}
+  if(won&&mine&&typeof OFC!=="undefined"&&OFC[contestOffice(C)]){const ok=contestOffice(C),oc=OFC[ok],again=prevOff===G.off&&G.off>=0,opp1=C.nom&&C.nom[me.p=="D"?"R":"D"];
+   // the first day in an executive office says how the player got there (screens.js firstDayExec); optional, absent in older saves
+   if(!again&&(G.off===1||G.off===2))me.fd={q:n.q,off:G.off,from:prevOff,sh:+sh.toFixed(1),ev:ok=="pres"&&r.ev&&!C.ind?[r.ev[me.p]||0,r.ev[me.p=="D"?"R":"D"]||0]:null,opp:opp1&&opp1!==me&&!C.ind?opp1.nm:""};
+   moment("office"+yr+ok,again?"Re-elected":"Won the election",OFFN(),[(ok=="seat"&&me.dst&&me.dst.nm?["Your district:",`${me.dst.nm}, ${((DK.find(x=>x.k==me.dst.ar)||{}).n)||"district"} in ${sn(G.home)}.`]:["Your office:",`${oc.t}: ${oc.el.charAt(0).toLowerCase()+oc.el.slice(1)}.`]),["Your mandate:",`You won with ${f1(sh)}% of the vote${(()=>{const o=C.nom&&C.nom[me.p=="D"?"R":"D"];return o&&o!==me&&!C.ind?`, against ${o.nm}`:""})()}.`],["Your term:",`${(typeof calTerm=="function"&&calTerm(G.home,ok))||oc.term}. ${ok=="pres"?`You take the oath on January 20, ${yr+1}`:`Most officials take the oath in January ${yr+1}`}; the game starts your term at the turn of the year.`],["What you can do:",oc.pw.join(" ")],again?["What next:","Your record and your promises are on the table again; the next race starts from here."]:G.off===2?["What next:","Open the Office tab for your first day. Name your cabinet and your National Security Adviser, sign or veto what Congress has already sent, and choose the first request you will make of it."]:G.off===1?["What next:","Open the Office tab for your first day. Name the people who will run the departments, sign or veto what the legislature has already sent, and decide what to ask of it first."]:["What next:","Open the Office tab: answer your first letters, set your platform and see who leads the chamber and the committees."]])}
   const rkp=`${yr}:${contestOffice(C)}:${w.id!=null?w.id:w.nm}`;if(mine)rwStore(rkp,{yr,won:!!won,p:won?me.p:(w.p),k:contestOffice(C),share:Math.round(sh*10)/10,terms:raceTerms(r.P,me.p=="D"?1:-1).slice(0,8).map(x=>[x[0],Math.round(x[1]*10)/10])});
   out.push([won?`You win the ${kr(contestOffice(C))} race`:mine?`You lose the ${kr(contestOffice(C))} race`:`You are not on the November ballot`,mine?raceStory(C,r,won,true):`You lost the primary, so ${w.nm} won the seat in November. Result: ${v}.`,mine?rkp:undefined])}
  if(G.gvx&&G.gvx.yr<=yr)delete G.gvx;
  campStaffEnd();G.camp=null;G.en=mkNight(C,ex,R,yr,out);return R}
 function mkNight(C,ex,R,yr,out){const en={yr,fr:[],sum:[],seen:0,t:0},c=C||ex.find(x=>x.k=="pres")||ex[0];if(!c||!c.res){en.none=1;return en}
- const r=c.res,mine=!!C&&c===C;en.k=contestOffice(c);en.title=`${yr} ${KN[en.k]} election`;en.pl=mine;en.D=r.D&&r.D.nm;en.R=r.R&&r.R.nm;en.I=r.I&&r.I.nm;en.w=r.winner.nm;en.wp=r.w;
+ const r=c.res,mine=!!C&&c===C;en.k=contestOffice(c);en.title=`${yr} ${en.k=="pres"?"presidential":en.k=="gov"?"governor’s":KN[en.k]} election`;en.pl=mine;en.D=r.D&&r.D.nm;en.R=r.R&&r.R.nm;en.I=r.I&&r.I.nm;en.w=r.winner.nm;en.wp=r.w;
  if(c.k=="pres"){const ids=ORDER_.filter(id=>r.st[id]),step=Math.ceil(ids.length/9);let ev={D:0,R:0,I:0};for(let i=0;i<ids.length;i+=step){const seg=ids.slice(i,i+step);seg.forEach(id=>{const e=r.st[id];evAdd(ev,e,id);});en.fr.push({ids:ids.slice(0,i+step),ev:{...ev},pct:Math.min(100,Math.round((i+step)/ids.length*100)),note:`${seg[seg.length-1]} reports.`})}
   en.res=Object.fromEntries(ids.map(id=>[id,{w:r.st[id].w,sh:r.st[id].sh}]));en.ev=r.ev;en.close=r.close}
  else{const ord=hn(c.id,3)<.5?["r","s","u"]:["u","s","r"],b=Object.fromEntries(r.bl.map(x=>[x.k,x]));const note={r:"Rural counties report first and lean Republican.",s:"Suburban counties report: the race tightens.",u:"Big-city precincts come in late."};
@@ -658,7 +662,7 @@ function stopElectionPlayback(){
 }
 function enSkip(){if(G.en){stopElectionPlayback();G.en.t=99;render()}}
 function enClose(){if(G.en){
- stopElectionPlayback();G.en.t=electionReportCursor(G.en);G.en.seen=1;tab="Elections";render();
+ stopElectionPlayback();G.en.t=electionReportCursor(G.en);G.en.seen=1;tab=G.intro&&G.me.fd&&G.off===G.me.fd.off?"Office":"Elections";render(); // someone just elected governor or President goes to the first day in office, not back to the campaign
 }}
 function electionReportStep(){
  const night=G&&G.en;

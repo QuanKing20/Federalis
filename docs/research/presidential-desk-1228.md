@@ -79,3 +79,12 @@ Sources opened 2026-12-28: 50 U.S.C. 3021 (https://www.law.cornell.edu/uscode/te
 - **A legislator's own Senate bill** (bill page, following cards) counts to 60 in the same words as a call.
 - Because Congress files different bills, a new game with the same seed no longer unfolds exactly as before. The following-a-bill tests were moved to another seed; the chair's offer appeared in 2 of 6 worlds both before and after.
 - Played through the launcher: a state legislator, a U.S. House member and a senator (call, accept the change, compare the Chamber count: 42, 218 and 42 as promised), and a governor.
+
+## Round 11: first group after a full term played (2026-12-28)
+- Undecided bills follow the real clock (docs/research/unsigned-bills.md): law without a signature, or a pocket veto when a Congress ends. The player is warned by name before advancing.
+- The desk, the Executive page, the Chamber page and the bill's story show every provision of the final version, and what it was when filed if it changed. One bill is one entry. A chamber's vote is listed once.
+- Winning the presidency or a governorship opens a first day in office with the recorded result, the old job, and what waits. Election night leads there instead of to the campaign page.
+- Emergencies (foreign crisis, disaster, outbreak) are always first; an empty Supreme Court seat is named; orders the player may sign are listed last as optional and not counted. A new quarter opens on the first item.
+- A re-elected President keeps the open files; a promoted governor's files go to the next governor, not the Vice President.
+- A sitting President is known to practically everyone (97, Pew source in unsigned-bills.md). In the election year the President is asked about a second term, with "Do not run again".
+- Text: sanctions are no longer called restraint, departments are named by department, "presidential election", the state's name in court titles, and the smaller mistakes from the list.

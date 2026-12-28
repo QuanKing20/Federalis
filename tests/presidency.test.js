@@ -286,7 +286,7 @@ test("district letters from the old seat are closed with a line when the player 
   assert.ok(g.run("G.inbox.some(i=>i.k=='con'&&i.st=='open')"), "an open district letter exists");
   g.run("G.off=2;syncSeat();setExec('pres',G.me)");
   assert.equal(g.run("G.inbox.filter(i=>i.k=='con'&&i.st=='open').length"), 0);
-  const line = json(g, "G.inbox.filter(i=>i.k=='con').map(i=>i.res).find(Boolean)"); assert.match(line, /^The (office of Vice President [A-Z][^()]+|transition staff) took this file over from your old office/); assert.doesNotMatch(line, /\([DRI]\)/);
+  const line = json(g, "G.inbox.filter(i=>i.k=='con').map(i=>i.res).find(Boolean)"); assert.match(line, /^(Your successor as [A-Z][^()]+|The transition staff) took this file over from your old office/); assert.doesNotMatch(line, /\([DRI]\)/);
 });
 test("with no confirmed cabinet yet, the leaders of Congress still advise on a crisis, and two of them disagree", () => {
   const g = pres(77); g.run("G.ex.ag.F.forEach(a=>{a.head=null})"); g.run("G.cap=4");
@@ -434,7 +434,7 @@ test("at 59 projected Yeas the President is told one more is needed for cloture,
   assert.deepEqual(r.map(x => x.gold), [true, true, true, false, false]); assert.deepEqual(r.map(x => x.line), [true, true, true, true, false]);
 });
 test("in play, a call never says a Senate bill has its votes when the next step is a cloture vote it fails", () => {
-  const g = load(); g.run(`newGame({st:"TX",pt:"R",sd:3,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){};G.off=2;syncSeat();setExec('pres',G.me);G.cap=4;var CLO=[];{const f0=floor;floor=function(b){const said=b.ch==='USS'&&!b.req?members('USS').filter(m=>!m.P&&!m.out).some(m=>/has its votes/.test(lobbyInfo(m,b).why)):null,c0=b.cf||0;f0(b);if(said!==null)CLO.push([said,(b.cf||0)>c0,b.hist.some(h=>h.ev==='reconciliation')])}}`);
+  const g = load(); g.run(`newGame({st:"TX",pt:"R",sd:7,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){};G.off=2;syncSeat();setExec('pres',G.me);G.cap=4;var CLO=[];{const f0=floor;floor=function(b){const said=b.ch==='USS'&&!b.req?members('USS').filter(m=>!m.P&&!m.out).some(m=>/has its votes/.test(lobbyInfo(m,b).why)):null,c0=b.cf||0;f0(b);if(said!==null)CLO.push([said,(b.cf||0)>c0,b.hist.some(h=>h.ev==='reconciliation')])}}`);
   for (let i = 0; i < 16; i++) g.run("G.en=null;G.cap=4;G.inbox.forEach(i=>{if(i.st=='open')i.st='expired'});tick(1);if(G.off!==2){G.off=2;syncSeat();setExec('pres',G.me)}");
   const r = json(g, "CLO"), f = r.filter(x => x[1]); assert.ok(f.length >= 2, "failed cloture votes met: " + f.length); for (const x of f) assert.ok(!x[0] || x[2], "told it had its votes, then cloture failed with no reconciliation");
 });

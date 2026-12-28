@@ -30,7 +30,7 @@ function elect(yr){driftDist();const maj0=Object.fromEntries(CHALL.map(ch=>[ch,G
  if(ran!="seat"&&G.off==held&&held!=1&&held!=2&&held>=0&&up0){G.off=-1;closeOfficeItems();if(typeof fundsClose=="function"&&(G.cash||0)>0)fundsClose({st:G.home,yr,id:"ret"+yr},held==4?"ush":held==5?"uss":"seat",false);if(typeof milestone=="function")milestone("left"+G.n.q,ran=="none"?"Left office at the end of your term":"Out of office");out.push([ran=="none"?"You leave office":"You are out of office",ran=="none"?"You did not seek re-election, so your term ended and a successor was chosen. You can run again at the next election.":"Your seat was on the ballot while you ran for another office, so you no longer hold it."])}
  // A sitting officeholder keeps a default re-election run; anyone who ends the election out of office (a defeated
  // incumbent or a challenger who lost) has no campaign for the next cycle until they declare again.
- G.run=G.off>=0?"seat":"none";if(G.me.nr&&G.me.nr.yr<=yr)delete G.me.nr;if(G.me.gr)G.me.gr.sig=0;G.me.pet={};G.me.fld={};G.E=out;IX=null;syncSeat();prunePool();officeStaffing();if(ltM&&G.off<0&&typeof ltExit=="function")ltExit(yr,ltM,null);if(typeof ltLeft=="function")ltLeft(yr,held);/* the office budget and staff end with the seat, not a quarter later; a new officeholder starts with the office's first quarter of budget, not $0 until the next quarter */
+ G.run=G.off>=0?"seat":"none";if(G.me.nr&&G.me.nr.yr<=yr)delete G.me.nr;if(G.me.gr)G.me.gr.sig=0;G.me.pet={};G.me.fld={};G.E=out;IX=null;syncSeat();prunePool();officeStaffing();if(ltM&&G.off<0&&typeof ltExit=="function")ltExit(yr,ltM,null);if(typeof ltLeft=="function")ltLeft(yr,held);if((G.off===1||G.off===2)&&G.off!==held)G.intro=1;/* a first day in office, like the one a career that starts here gets *//* the office budget and staff end with the seat, not a quarter later; a new officeholder starts with the office's first quarter of budget, not $0 until the next quarter */
  const t=R.SH.t,L=G.leg.filter(act),d=L.filter(m=>m.p=="D").length;
  if(!R.SH.none)news(`${yr} state legislative elections`,`${seatNet(t.D-t.R)}; the chamber is now D ${d}, R ${L.length-d}. ${nn(R.SH.def,"incumbent")} lost and ${R.SH.ret} retired${R.SH.back?`, with ${nn(R.SH.back,"comeback")}`:""}. Statewide mood ${sg(h.mood)} (real pay ${sg(h.rwg)}%, unemployment change ${sg(h.du*4)} points a year) favored the ${(G.gov.p=="D")==(mood>0)?"Democrats":"Republicans"}.`);
  for(const ch of["SS","USH","USS"]){const r=R[ch];if(!r||!G.ld[ch])continue;const L2=G.ld[ch];const sw=r.t.D-r.t.R,side=sw>=0?"Democrats":"Republicans",big=Math.abs(sw)>=Math.max(3,L2.seats.D+L2.seats.R>200?18:3),flipd=maj0[ch]&&L2.maj&&maj0[ch]!==L2.maj;
@@ -205,7 +205,10 @@ function advBrief(k=1){const v=[],a=[],g=[],o=[],st=[],ln=[],pv=[],yr=k>1;
   else if(yr&&((it.pri||0)>=4||it.k=="sign"||it.k=="hear"||it.k=="obj"))o.push(it)}
  // A single quarter stops only for what the player would notice: a vote, a person who asked, a group. A year also names story decisions and sums up letters.
  // A vote cast "as you would vote yourself" and a polite endorsement request lapse at no cost the player would notice, so on their own they never stop the advance; they are named only when something else does.
- const mild=i=>i.k=="ask"&&i.sub=="endorse",a2=a.filter(i=>!mild(i)),all=[...pv,...v,...a,...g,...o,...st],n=pv.length+a2.length+g.length+o.length+st.length;if(!n)return null;const pl=(c,w)=>c+" "+w+(c==1?"":"s"),P=[];
+ const mild=i=>i.k=="ask"&&i.sub=="endorse",a2=a.filter(i=>!mild(i)),bl=deskOpen(),all=[...pv,...v,...a,...g,...o,...st],n=bl.length+pv.length+a2.length+g.length+o.length+st.length;if(!n)return null;const pl=(c,w)=>c+" "+w+(c==1?"":"s"),P=[];
+ // a bill nobody decided is settled by the Constitution's clock, not by the player: say so before time moves (congress.js unsgStep)
+ {const nm=L=>L.slice(0,3).map(b=>"“"+b.t+"”").join(", ")+(L.length>3?` and ${L.length-3} more`:""),dead=bl.filter(b=>pocketEnd(b,G.n.q)),law=bl.filter(b=>!pocketEnd(b,G.n.q));
+  if(law.length)P.push(nm(law)+" will become law without your signature");if(dead.length)P.push(nm(dead)+" will die unsigned, because this Congress is ending")}
  if(pv.length){const w=who(pv[0].mid);P.push((w?w.nm:"someone")+", who told you something in confidence, will hear nothing from you")}
  if(v.length)P.push(pl(v.length,"vote")+" will be cast as you would vote yourself");
  if(a.length)P.push(pl(a.length,"request")+" will lapse and "+(a.length==1?"the person who asked":"the people who asked")+" will remember");
@@ -213,11 +216,11 @@ function advBrief(k=1){const v=[],a=[],g=[],o=[],st=[],ln=[],pv=[],yr=k>1;
  if(st.length)P.push((st.length==1?"this story decision":"these story decisions")+" will pass without you: "+st.slice(0,3).map(i=>"“"+String(i.t||"a decision").replace(/[.!?]$/,"")+"”").join("; ")+(st.length>3?" and "+(st.length-3)+" more":""));
  if(o.length)P.push(pl(o.length,"other decision")+" will be settled by the ordinary rule");
  if(ln.length)P.push(pl(ln.length,"constituent letter")+" will go unanswered");
- return{sig:[...all,...ln].map(i=>i.id).join(","),ids:[...all,...ln].map(i=>i.id),txt:P.join("; ")+(yr?" over the next "+k+" quarters. Matters that arrive later in the year will be handled by your staff":"")+".",n}}
+ return{sig:[...bl.map(b=>"b"+b.id),...all,...ln.map(i=>i)].map(i=>i.id??i).join(","),ids:[...all,...ln].map(i=>i.id),txt:P.join("; ")+(yr?" over the next "+k+" quarters. Matters that arrive later in the year will be handled by your staff":"")+".",n}}
 function advBar(){if(!ADV||!G||MN.on)return"";const br=advBrief(ADV.k);if(!br||br.sig!==ADV.sig||ADV.go)return"";
  return`<span class="nx adv" data-t="${esc(br.txt)}" title="${esc(br.txt)}" role="status">${esc(br.txt)}</span><button onclick="advGo()" class="big">Advance anyway</button><button class="s" onclick="advReview()">Review first</button>`}
 function advGo(){if(!ADV)return;const k=ADV.k,br=advBrief(k);if(br)for(const it of G.inbox)if(br.ids.includes(it.id))it.bd=1;ADV.go=1;nq(k);ADV=null}
-function advReview(){ADV=null;tab="Office";PRO=null;render()}
+function advReview(){ADV=null;tab="Office";PRO=null;const b=deskOpen()[0];if(b&&typeof dkSel==="function"){DKS="b"+b.id;DKQ=(G.pws||0)+":"+G.n.q}render()}
 function nq(k){
  if(typeof saveBrowserQueueFull==="function"&&saveBrowserQueueFull()){saveBrowserQueueNotice();return}
  if(!(ADV&&ADV.go)){const br=advBrief(k);if(br){ADV={sig:br.sig,k};render();return}}
@@ -237,6 +240,8 @@ function nq(k){
     if(G.en&&G.en!==en0&&!G.en.seen&&!G.en.none){stop={t:"election night: your result is in"};break}
     if(G.sx&&G.sx.halt){stop=G.sx.halt;break}
     stop=nqStop();if(stop)break;
+    // a bill never becomes law or dies on the player's desk inside a year skip without a chance to decide it
+    {const w=deskOpen();if(w.length){stop={t:w.length==1?`“${w[0].t}” is on your desk for a signature`:`${w.length} bills are on your desk for a signature`};break}}
    }
   }
  }finally{sv("A",1)}
@@ -255,7 +260,7 @@ function nq(k){
   for(const item of G.inbox)if(officeInboxItem(item)){count++;if(item.due===G.n.q+1)last++}
   // The bar counts story decisions and bills awaiting a signature too, so the message must not call the desk clear while it says decisions wait.
   // Same count as officeWork().total without sorting the inbox on every advance.
-  let desk=count;try{if(typeof sxOpen==="function"){desk+=sxOpen().filter(s=>s.sc==G.home&&!(s.k==="out"&&G.off>=0)&&sxStatus(s).k=="decide").length}
+  let desk=count;try{if(typeof sxOpen==="function"){desk+=sxOpen().filter(s=>s.sc==G.home&&!(s.k==="out"&&G.off>=0)&&sxStatus(s).k=="decide"&&!sigStory(s)).length}
    desk+=(G.bills||[]).filter(b=>b.st=="exec"&&G.off===(b.lvl=="F"?2:1)).length}catch(e){desk=count}
   const wait=desk>count?(count?" "+desk+" decisions are waiting in all.":desk+(desk===1?" decision is":" decisions are")+" waiting on your desk."):"";
   const inbox=count?count+" item"+(count===1?"":"s")+" in your inbox."+(last?" "+last+" will expire on advance.":"")+wait:wait||"Your inbox is clear.";
