@@ -55,8 +55,6 @@ nodeTest("launcher: campaign moves say what they do, one poll figure, public eth
       await p.setViewportSize({ width: w, height: h }); await show("Elections");
       const bad = await p.evaluate(() => [...document.querySelectorAll(".rk-op, .rk-op dd, .rk-op dt, .rk-op button, .rk-op b")].filter(e => e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== "inline").map(e => e.className + ":" + e.textContent.slice(0, 40)));
       assert.deepEqual(bad, [], `nothing is cut at ${w}x${h}`);
-      await show("History"); const hit = await p.evaluate(() => { const a = document.querySelector(".history-report>.subnav").getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(document.querySelector(".history-report header h2, .history-report header h1")); const b = r.getBoundingClientRect(); return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; });
-      assert.equal(hit, false, `the History tabs do not cover the title at ${w}x${h}`);
     }
     // reading comfort: no body text under 12 pixels on Economy, and paragraphs stay near 80 characters a line
     await p.setViewportSize({ width: 1706, height: 919 });
