@@ -112,8 +112,8 @@ test("a first-time Ohio U.S. House candidate is told the count, the pace and the
   assert.match(run('legal("ush").bar'), /you need 50 valid petition signatures and have 0 signatures/);
   const plan = run('balPlan("ush")');
   assert.match(plan, /about \d+ valid signatures, so you need about \d+ slots? in all/);
-  assert.match(plan, /Filing closes around February \(the 2026 calendar; primaries often move earlier in presidential years/);
-  assert.doesNotMatch(plan, /February 4/);
+  assert.match(plan, /Filing closes December 22, 2027\./, "Ohio's 2028 primary is in March, so filing closes 90 days before it, in December 2027");
+  assert.doesNotMatch(plan, /February/);
   run('G.me.pet={ush:50}');
   assert.equal(run('balPlan("ush")'), "", "nothing to explain once the signatures are in");
 });
@@ -128,4 +128,17 @@ test("the plan names an exact filing day only for 2026, the year the dates were 
 test("figures with no opened source stay estimates", () => {
   for (const [st, k] of [["CA", "gov"], ["GA", "gov"], ["AK", "uss"], ["TX", "seat"], ["TX", "ss"], ["NH", "uss"], ["ID", "ush"], ["DE", "gov"], ["KS", "ush"], ["MT", "ush"]]) assert.equal(get(st, k).v, 0, st + " " + k + " is an estimate");
   for (const [st, k] of [["FL", "gov"], ["NC", "uss"], ["WV", "ush"]]) assert.equal(get(st, k).v, 1, st + " " + k + " was read from the statute");
+});
+
+test("Ohio's presidential-year primary and its 90-day filing deadline are worked out by year", () => {
+  run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 80, nm: "Dana", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
+  // ORC 3501.01(E): third Tuesday after the first Monday in March; ORC 3513.05: 90th day before
+  assert.equal(run('priTxt("OH",2028)'), "March 21, 2028"); assert.equal(run('filTxt("OH",2028)'), "December 22, 2027");
+  assert.equal(run('priTxt("OH",2032)'), "March 16, 2032"); assert.equal(run('filTxt("OH",2032)'), "December 17, 2031");
+  assert.equal(run('filQ("OH",2028)'), -1, "the game closes filing in the last quarter of 2027, the quarter that holds December 22");
+  assert.equal(run('priQ("OH",2028)'), 0, "and holds the primary in the first quarter of 2028");
+  assert.equal(run('filTxt("OH",2030)'), "February 4, 2030", "other years keep the May primary and the 2026 pattern");
+  // a state not researched for presidential years shows a month, not a day
+  run('G.home="MN"');
+  assert.match(run('balPlan("ush")'), /Filing closes around June of the year before|Filing closes around June \(the 2026 calendar; primaries often move earlier in presidential years/);
 });
