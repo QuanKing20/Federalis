@@ -250,12 +250,12 @@ test("refusing the price costs nothing and leaves the bill waiting", () => {
   assert.equal(J(g, "return (G.ob||[]).filter(o=>o.db===0).length"), 0); g.run("tick();tick()"); assert.equal(bill(g).rc.length, 0);
 });
 
-// ---- item 4: ideas whenever none of your bills is moving
-test("the drafting desk offers new ideas once the first bill is finished, never one already filed, and none while a bill is moving", () => {
+// ---- item 4: ideas for a whole career, not only the first bill
+test("the drafting desk offers new ideas once the first bill is finished, never one already filed, and none while the very first bill is moving", () => {
   const g = start("OH", "D", 7);
   const first = J(g, "return starterIdeas().map(x=>x.text)"); assert.equal(first.length, 3); assert.match(g.run("starterH()"), /Where to start/);
   g.run(`var QFB=mkB("X Act",parse(${JSON.stringify(first[0])},h0()).P,{id:0,p:"D"},h0(),G.bid++);fileBill(QFB,"SH",false)`);
-  assert.equal(J(g, "return starterIdeas().length"), 0, "a moving bill comes first");
+  assert.equal(J(g, "return starterIdeas().length"), 0, "the first bill comes first");
   g.run("QFB.st='law';G.bills.splice(G.bills.indexOf(QFB),1);G.done.unshift(QFB);G.fl=0");
   const seen = [first[0]];
   for (let i = 0; i < 6; i++) {
@@ -264,6 +264,12 @@ test("the drafting desk offers new ideas once the first bill is finished, never 
     const h = g.run("starterH()"); assert.match(h, /Ideas for your next bill/); assert.match(h, /None of your bills is moving/); assert.doesNotMatch(h, /have not filed a bill yet/);
     seen.push(v[0].text); g.run(`{const b=mkB("Y Act",parse(${JSON.stringify(v[0].text)},h0()).P,{id:0,p:"D"},h0(),G.bid++);b.org=b.ch="SH";b.st="dead";G.done.unshift(b)}`);
   }
+});
+test("a member with earlier bills still gets ideas while one is moving, but not after filing this quarter", () => {
+  const g = start("OH", "D", 7);
+  g.run('for(const [t,x] of [["Old Act","Raise the sales tax by 0.1 points."],["Live Act","Raise the cigarette tax by $0.10."]]){const p=parse(x,h0()).P.length?parse(x,h0()).P:parse("Raise the sales tax by 0.2 points.",h0()).P,b=mkB(t,p,{id:0,p:"D"},h0(),G.bid++);if(t=="Old Act"){b.org=b.ch="SH";b.st="dead";G.done.unshift(b)}else fileBill(b,"SH",false)}G.fl=0');
+  assert.equal(J(g, "return starterIdeas().length"), 3); assert.match(g.run("starterH()"), /One of your bills is moving\./);
+  g.run("G.fl=1"); assert.equal(J(g, "return starterIdeas().length"), 0, "one filing a quarter is enough");
 });
 test("every larger idea is a bill the desk can read, at its own level of government", () => {
   const g = start("OH"); assert.deepEqual(J(g, "return STARTERS2.filter(x=>{const r=parse(x[0],h0(),false);return r.bad.length||!r.P.length}).concat(STARTERS2_F.filter(x=>{const r=parse(x[0],h0(),true);return r.bad.length||!r.P.length})).map(x=>x[0])"), []);
