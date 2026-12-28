@@ -20,10 +20,16 @@ ok("held money opens the next same-level campaign at the same real dollars, neve
  run("ensureCamp(1)");const back=run("G.cash*1000*mfac(contestOffice(G.camp),G.camp.st)");assert.ok(back<=usd*1.001&&back>=usd*.99,back+" vs "+usd);assert.equal(J("G.left"),null)});
 ok("state money lapses after six years and says so",()=>{
  run("G.cash=40;G.camp=null;ensureCamp(1);G.left={usd:5e4,cash:5,k:'seat',st:'WA',yr:2020,q:G.n.q-30,fed:false};G.cash=0;G.camp=null;ensureCamp(1)");
- assert.equal(run("G.cash"),0);assert.match(run("G.camp.log.map(l=>l.t).join('|')"),/lapsed after six years/)});
-ok("federal money cannot enter a state race and is returned, with a line",()=>{
- run("G.camp=null;G.cash=0;G.left={usd:5e4,cash:5,k:'ush',st:'WA',yr:2020,q:G.n.q,fed:true};ensureCamp(1)");assert.match(run("G.camp.log.map(l=>l.t).join('|')"),/returned to donors/)});
+ assert.equal(run("G.cash"),0);assert.match(run("G.camp.log.map(l=>l.t).join('|')"),/passed the six-year holding limit/)});
+ok("state money cannot enter a federal committee and is refunded; federal money may enter a state race",()=>{
+ run("G.camp=null;G.cash=0;G.left={usd:5e4,cash:5,k:'seat',st:'WA',yr:2020,q:G.n.q,fed:false};G.run='ush';ensureCamp(1)");assert.match(run("G.camp.log.map(l=>l.t).join('|')"),/110\.3\(d\)/);assert.equal(run("G.cash"),0);
+ run("G.camp=null;G.run='seat';G.left={usd:5e4,cash:5,k:'ush',st:'WA',yr:2020,q:G.n.q,fed:true};ensureCamp(1)");assert.ok(run("G.cash")>0)});
 ok("recognition keeps the campaign figure after a lost primary until the result is applied",()=>{
  run("G.camp=null;G.left=null;G.run='gov';ensureCamp(1);const C=G.camp;C.cs[G.me.id].nid=40;G.me.nid=10;C.out='primary'");assert.equal(run("pwNid()"),40);
  run("G.camp.res=1");assert.equal(run("pwNid()"),10)});
-console.log(n+"/6 passed on "+root);
+ok("fundraising yield follows name recognition: a 22% candidate for governor raises about 5% of the full yield",()=>{
+ const y=nid=>JSON.parse(run(`(()=>{G.run='gov';G.camp=null;ensureCamp(1);const C=G.camp;C.cs[G.me.id].nid=${nid};let t=0;for(let i=0;i<50;i++)t+=fundAmt('gov',i/50);return JSON.stringify(t/50)})()`));
+ const lo=y(22),mid=y(50),hi=y(95);assert.ok(lo/hi<.08&&lo/hi>.03,"22% vs 95%: "+lo/hi);assert.ok(mid/hi>.2&&mid/hi<.35,"50% vs 95%: "+mid/hi)});
+ok("fundraising yield for a state seat is not reduced by recognition",()=>{
+ run("G.run='seat';G.camp=null;ensureCamp(1);G.camp.cs[G.me.id].nid=5");const a=run("fundAmt('seat',.5)");run("G.camp.cs[G.me.id].nid=90");assert.equal(run("fundAmt('seat',.5)"),a)});
+console.log(n+"/8 passed on "+root);
