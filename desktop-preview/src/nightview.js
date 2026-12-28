@@ -475,7 +475,7 @@
       (party ? ' · ' + escH(party) : '') + '</div><h3 id="broadcast-winner">' + escH(resultWins(en)) + '</h3>' +
       ((personal || shareLine) ? '<p class="nva-personal">' + escH(personal) + (personal && shareLine ? ' ' : '') + shareLine + '</p>' : '') +
       '</div>' + hero + '<div class="nva-final-stamp">FINAL' + (env.hasFrames ? ' · 100% REPORTING' : '') + '</div></div>' +
-      (ro && fs ? '<h4 class="nva-second-h">' + (run ? "The runoff, " + dayH(ro.day) : "The last count") + ' · ' + escH(en.w) + ' wins by ' + f1H(Math.round(ro.ws * 10) / 10 - Math.round(ro.ls * 10) / 10) + ' points</h4>' : '') + fs + finalGraphicA(env, list) + (poll ? '<p class="nva-poll">' + escH(poll) + '</p>' : '') +
+      (ro && fs ? '<h4 class="nva-second-h">' + (run ? "The runoff, " + dayH(ro.day) : "The last count") + ' · ' + escH(en.w) + ' wins by ' + (f1H(ro.ws) === f1H(ro.ls) ? 'less than a tenth of a point' : f1H(Math.round(ro.ws * 10) / 10 - Math.round(ro.ls * 10) / 10) + ' points') + '</h4>' : '') + fs + finalGraphicA(env, list) + (poll ? '<p class="nva-poll">' + escH(poll) + '</p>' : '') +
       (cons ? '<div class="nva-outcome"><h4>Political outcome</h4><p>' + escH(cons) + '</p></div>' : '') +
       (items.length ? '<details class="nva-also nva-also-wrap"><summary>National and other results <b>' + items.length + '</b></summary>' + items.map(function(x){
         return '<details class="nva-detail"><summary>' + escH(x[0]) + '</summary><p>' + escH(x[1]) + '</p></details>';

@@ -615,12 +615,14 @@ function applyContest(C,out){const held=G[contestOffice(C)=="gov"?"gov":"prs"]/*
  return won}
 // History keeps how the race was settled, once, with the people in it.
 function roLog(C,r,ro){const m=p=>p=="I"?C.ind:C.nom[p],n=p=>{const x=m(p);return x===G.me?"you":`${x.nm} (${p=="I"?"independent":p})`},w=n(ro.w);
- alog("elect",`${w=="you"?"You win":w+" wins"} the ${sn(C.st)} ${kr(contestOffice(C))} race ${ro.k=="run"?`in a runoff on ${roDay(ro.day)}`:"in the ranked-choice count"}, ${f1(ro.ws)}% to ${f1(ro.ls)}% for ${n(ro.l)}, after nobody passed half on ${roDay(ro.el)}.`,{w:2,ids:[m(ro.w).P?0:m(ro.w).id,m(ro.l).P?0:m(ro.l).id],st:C.st})}
+ alog("elect",`${w=="you"?"You win":w+" wins"} the ${sn(C.st)} ${kr(contestOffice(C))} race ${ro.k=="run"?`in a runoff on ${roDay(ro.day)}`:"in the ranked-choice count"}, ${f1(ro.ws)}% to ${f1(ro.ls)}% for ${n(ro.l)}${roEven(ro)?" and less than a tenth of a point between them":""}, after nobody passed half on ${roDay(ro.el)}.`,{w:2,ids:[m(ro.w).P?0:m(ro.w).id,m(ro.l).P?0:m(ro.l).id],st:C.st})}
 // Who got what, every total attributed to its candidate by name, the winner first. A presidential result never leads with the loser's electoral total.
 function contestPopularShares(C,r){if(C.k!=="pres")return r.V||{};
  let d=0,rr=0,i=0,t=0;for(const id in r.st){const w=id==="DC"?.7:G.S[id].pop,V=r.st[id].V;d+=V.D*w;rr+=V.R*w;i+=(V.I||0)*w;t+=w}
  return{D:d/t,R:rr/t,I:i/t}}
 // The second count of a race nobody won outright: a runoff on its own day (Georgia, Mississippi's governor) or a ranked-choice count (Alaska, Maine). Null when somebody passed half. Pure.
+/* a runoff or last count so close that both sides print the same share, such as 50.0% and 50.0% */
+const roEven=ro=>f1(ro.ws)===f1(ro.ls);
 function roOf(C,r){const x=C.k!="pres"&&r&&r.V&&r.V.ro;if(!x)return null;const run=genRunOn(C,C.st),V=r.V,f=["D","R","I"].sort((a,b)=>V[b]-V[a]);
  return{k:run?"run":"rcv",el:elDay(C.yr),day:run?elDay(C.yr,RODAYS[C.st]):"",w:x.w,l:x.l,o:x.o,ws:x.ws,ls:x.ls,f:f[0],lead:100*(V[f[0]]-V[f[1]]),of:p=>p===x.w?x.ws:p===x.l?x.ls:null}}
 const roDay=s=>String(s).replace(/, \d{4}$/,"");
@@ -700,7 +702,7 @@ function raceStory(C,r,won,mine){
  const you=x=>mine&&x.m===G.me,nmx=x=>you(x)?"You":`${x.m.nm} (${pt(x.p)})`,nmo=x=>you(x)?"you":`${x.m.nm} (${pt(x.p)})`;
  const top=rows.reduce((a,b)=>b.pv>a.pv?b:a),split=C.k=="pres"&&top!==w;
  const l2=ro&&rows.find(x=>x.p==ro.l),l3=ro&&rows.find(x=>x.p==ro.o),first=ro&&rwList(rows.map(x=>`${nmo(x)} ${f1(x.pv)}%`)),cutMe=ro&&you(l3);
- let t=ro?`${nmx(w)} won the ${off} race ${ro.k=="run"?`in a runoff on ${roDay(ro.day)}`:"in the ranked-choice count"} with ${f1(ro.ws)}% of the vote, ahead of ${nmo(l2)} at ${f1(ro.ls)}%. Nobody passed half on ${roDay(ro.el)}: the ${ro.k=="run"?"count was":"first choices were"} ${first}. ${ro.k=="run"?`${sn(C.st)} requires a majority, so the top two met again.`:`${cutMe?"You":l3.m.nm} finished last, so those ballots moved to each voter’s next choice.`}${cutMe&&ro.k=="run"?" You finished third and missed the runoff.":""}`:split?`${nmx(w)} won the ${off} race with ${w.ev} electoral votes, despite finishing second in the popular vote: ${f1(w.pv)}% to ${f1(top.pv)}% for ${nmo(top)}.`+(rest.filter(x=>x!==top).length?` Also on the ballot: ${rwList(rest.filter(x=>x!==top).map(x=>`${nmo(x)} at ${f1(x.pv)}%`))}.`:""):`${nmx(w)} won the ${off} race with ${f1(w.pv)}% of the vote${C.k=="pres"?` and ${w.ev} electoral votes`:""}`+(rest.length?`, ahead of ${rwList(rest.map(x=>`${nmo(x)} at ${f1(x.pv)}%`))}.`:".");
+ let t=ro?`${nmx(w)} won the ${off} race ${ro.k=="run"?`in a runoff on ${roDay(ro.day)}`:"in the ranked-choice count"} with ${f1(ro.ws)}% of the vote, ahead of ${nmo(l2)} at ${f1(ro.ls)}%. Nobody passed half on ${roDay(ro.el)}: the ${ro.k=="run"?"count was":"first choices were"} ${first}. ${ro.k=="run"?`${sn(C.st)} requires a majority, so the top two met again.`:`${cutMe?"You":l3.m.nm} finished last, so those ballots moved to each voter’s next choice.`}${cutMe&&ro.k=="run"?" You finished third and missed the runoff.":""}${roEven(ro)?` ${you(w)?"You":w.m.nm} won by less than a tenth of a point.`:""}`:split?`${nmx(w)} won the ${off} race with ${w.ev} electoral votes, despite finishing second in the popular vote: ${f1(w.pv)}% to ${f1(top.pv)}% for ${nmo(top)}.`+(rest.filter(x=>x!==top).length?` Also on the ballot: ${rwList(rest.filter(x=>x!==top).map(x=>`${nmo(x)} at ${f1(x.pv)}%`))}.`:""):`${nmx(w)} won the ${off} race with ${f1(w.pv)}% of the vote${C.k=="pres"?` and ${w.ev} electoral votes`:""}`+(rest.length?`, ahead of ${rwList(rest.map(x=>`${nmo(x)} at ${f1(x.pv)}%`))}.`:".");
  if(r.tie)t+=" The count was exactly tied, and the winner was chosen by a drawing of lots, as the law of many states provides.";
  if(!mine)return t;
  const T=raceTerms(r.P,G.me.p=="D"?1:-1),pos=T.filter(x=>x[1]>0),neg=T.filter(x=>x[1]<0),nm=x=>RW_WORD[x[0]]||x[0].toLowerCase();

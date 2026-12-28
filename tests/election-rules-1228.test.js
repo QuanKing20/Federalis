@@ -131,6 +131,18 @@ for (const [sd, won] of [[6, true], [20, false]]) test(`a governor's race settle
   if (!won) { const mm = run('JSON.stringify(G.mm)'); assert.equal(run("G.me.loss.ws>G.me.loss.sh"), true); assert.doesNotMatch(mm, /You remain State Representative/, "the seat was up too, so the term ends"); }
 });
 
+// A runoff can end 50.0% to 50.0% once rounded. Nothing may then say "0.0 points" or leave two equal figures unexplained.
+test("a runoff decided by less than a tenth of a point says so on election night, in the papers and in History", () => {
+  start("MS", { nm: "Pat Vale" });
+  for (const [won, k] of [[true, "gov"], [false, "gov"]]) {
+    const r = JSON.parse(run(`(()=>{const me=G.me,O={id:1,nm:"Noor Rossi",p:"D",ideo:-.5},C={st:"MS",k:"${k}",yr:2027,nom:{D:O,R:me},ind:{id:3,nm:"Avery Novak",p:"I",ideo:.2}},w="${won ? "R" : "D"}",l="${won ? "D" : "R"}",V={D:.485,R:.485,I:.03,w,ro:{w,l,o:"I",ws:50.02,ls:49.98}};me.p="R";const res={V,w,P:[]},b=raceStory(C,res,${won},true),ro=roOf(C,res);if(G.al)G.al.ev=[];roLog(C,res,ro);
+      const x={h:"You ${won ? "win" : "lose"} the governor’s race in a runoff",b,rk:9},c=pdRead(x),t=c.R.tell(c.e,c.x,a=>a[0]),g={h:"Noor Rossi (D) wins the governorship in a runoff",b:pdThird(b),rk:9},d=${won}?null:pdRead(g),u=d&&d.R.tell(d.e,d.x,a=>a[0]);return JSON.stringify({b,log:G.al.ev.map(e=>e.t),t:[t.led,t.her,t.dis],u:u&&[u.led,u.her,u.dis]})})()`));
+    assert.match(r.b, /50\.0% of the vote, ahead of .+ at 50\.0%/, r.b); assert.match(r.b, /won by less than a tenth of a point\./); assert.match(r.log[0], /less than a tenth of a point/);
+    for (const [h, b] of [...r.t, ...(r.u || [])]) { assert.match(b, /less than a tenth of a point/, b); assert.doesNotMatch(h + b, /\b0\.0 points|undefined|with 50\.0%/, h + b); }
+  }
+  played(6); run("G.en.ro.ws=50.02;G.en.ro.ls=49.98;G.en.t=G.en.fr.length"); const s = run("nightH()").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "); assert.match(s, /wins by less than a tenth of a point/); assert.doesNotMatch(s, /\b0\.0 points/);
+});
+
 // The papers read the story the campaign writes. These use the real raceStory() text, so a change of wording on either side fails here.
 test("the papers recognise a ranked-choice count as the game writes it, and as older careers wrote it", () => {
   start("ME", { nm: "Dana Whitfield" });
