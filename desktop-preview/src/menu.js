@@ -17,7 +17,8 @@ const ixOf=p=>Math.round(100*posIdeo(p));
 function wzFac(pt,ix,pa){if(pa=="I")return"Independent, caucusing with the "+(pt=="D"?"Democrats":"Republicans");return pt=="D"?(ix<-60?"Progressive Caucus":ix<-25?"Mainstream Democrats":ix<=10?"Blue Dog Coalition":"Maverick Democrat"):(ix>60?"Freedom Caucus":ix>25?"Mainstream Republicans":ix>=-10?"Moderate Republicans":"Maverick Republican")}
 const IXL=v=>v<-70?"Far left":v<-30?"Liberal":v<-10?"Center-left":v<=10?"Centrist":v<30?"Center-right":v<70?"Conservative":"Far right";
 // the stances that define a person, strongest first
-const posBrief=(p,n=4)=>POL.map((a,i)=>[i,Math.abs(p[i])*POLW[i]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>`${POL[x[0]][1].toLowerCase()}: ${stLab(x[0],p[x[0]]).toLowerCase()}`);
+const posTop=(p,n=4)=>POL.map((a,i)=>[i,Math.abs(p[i])*POLW[i]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
+const posBrief=(p,n=4)=>posTop(p,n).map(i=>`${POL[i][1].toLowerCase()}: ${stLab(i,p[i]).toLowerCase()}`);
 // starting goodwill with interest groups follows the chosen positions
 function grpOf(p){const g=k=>p[POLX[k]],c=x=>Math.max(-14,Math.min(14,Math.round(x)));return{lab:c(-(g("labor")*3.5+g("tax")*1.5+g("spend")*1.2)),tea:c(-(g("edu")*4+g("spend")*1.5+g("labor"))),ten:c(-(g("housing")*4+g("spend")+g("labor")*.8)),sen:c(-(g("health")*2.5+g("spend")*1.2)),cha:c(g("tax")*2.2+g("reg")*2.5+g("labor")*1.8),rea:c(g("housing")*3+g("reg")*2+g("tax")),tpa:c(g("tax")*2.5+g("spend")*3+g("gov")*1.5),hos:c(-(g("health")*4+g("spend")*1.5))}}
 const FEMS=["Maria","Elena","Dana","Robin","Jordan","Taylor","Priya","Naomi","Grace","Camille","Imani","Sofia"],LASTS=LN;
@@ -124,21 +125,19 @@ function ngMe(yrs){return{id:0,P:1,app:NG.app,agx:NG.age+(yrs||0),p:effP(),nm:NG
 const ngHasPortrait=()=>!!(NG.pl&&pfIdx().has(NG.app.pid));
 function ngPort(sz,yrs,named){if(pfOn()&&!ngHasPortrait())return `<div class="pfempty" role="img" aria-label="No portrait selected" style="width:${sz}px;max-width:100%;aspect-ratio:4/5">Choose a portrait</div>`;const m=ngMe(yrs),pi=pfImg(m,sz,"");return pi||portraitUnavailable({sz,nm:NG.nm})}
 const PFKEYS={g:1,sk:1,hairC:1,facial:1,glasses:1};
-const PF_PAGE=12;
-function ngPid(i){const e=pfIdx().get(i);if(!e)return;const a=NG.app;Object.assign(a,{pid:e.i,g:e.g,sk:e.sk[0],hairC:Math.max(0,PFHC.indexOf(e.hc)),facial:e.fh?1:0,glasses:e.gl?1:0});NG.pl=1;MN.wip=1;pfgUp();pvUp();navUp()}
-const PFF_DEF=()=>({g:-1,gl:0,fh:0});
+function ngPid(i){const e=pfIdx().get(i);if(!e)return;const a=NG.app;Object.assign(a,{pid:e.i,g:e.g,sk:e.sk[0],hairC:Math.max(0,PFHC.indexOf(e.hc)),facial:e.fh?1:0,glasses:e.gl?1:0});NG.pl=1;MN.wip=1;cwMark();pvUp();navUp()}
+const PFF_DEF=()=>({g:-1,gl:0,fh:0,h:"",sk:""});
 const pffOf=()=>Object.assign(PFF_DEF(),NG&&NG.pff||{});
-function pfList(){const f=pffOf();return PFL.filter(e=>(f.g<0||e.g===f.g)&&(!f.gl||e.gl)&&(!f.fh||e.fh))}
-function pfFilter(k,v){const f=pffOf();f[k]=f[k]===v?PFF_DEF()[k]:v;NG.pff=f;NG.pgp=0;render()}
-function pfClear(){NG.pff=PFF_DEF();NG.pgp=0;render()}
-// "Pick for me": a fresh portrait from the filtered list each press. Deterministic (hn of a counter), never rnd(), so it cannot disturb a game seed.
-function pfPickForMe(){const L=pfList();if(!L.length)return;NG.pk=(NG.pk||0)+1;const e=L[Math.floor(hn(NG.pk*7919+L.length,11)*L.length)%L.length];ngPid(e.i);NG.pgp=Math.floor(L.indexOf(e)/PF_PAGE);render()}
-function pfFilterH(){const f=pffOf(),on=(k,v)=>f[k]===v,chip=(k,v,l)=>`<button type="button" class="cp${on(k,v)?" on":""}" aria-pressed="${on(k,v)}" onclick="pfFilter('${k}',${v})">${l}</button>`,any=f.g<0&&!f.gl&&!f.fh;
- return `<div class="pf-filters" role="group" aria-label="Narrow the portraits"><span class="pf-fl">Show</span>${chip("g",0,"Feminine")}${chip("g",2,"Masculine")}${chip("gl",1,"Glasses")}${chip("fh",1,"Facial hair")}${any?"":`<button type="button" class="cp" onclick="pfClear()">Show all</button>`}<span class="sp"></span><button type="button" class="s pf-pick" onclick="pfPickForMe()">Pick for me</button></div>`}
-function ngGalleryPage(d){const n=Math.max(1,Math.ceil(pfList().length/PF_PAGE));NG.pgp=Math.max(0,Math.min(n-1,(NG.pgp||0)+d));pfgUp()}
+function pfList(){const f=pffOf();return PFL.filter(e=>(f.g<0||e.g===f.g)&&(!f.gl||e.gl)&&(!f.fh||e.fh)&&cwHairOk(e,f.h)&&(!f.sk||(CW_TAG.get(e.i)||"")[1]===f.sk))}
+const pfAny=()=>{const f=pffOf(),d=PFF_DEF();return Object.keys(d).some(k=>f[k]!==d[k])};
+function pfFilter(k,v){const f=pffOf();f[k]=f[k]===v?PFF_DEF()[k]:v;NG.pff=f;render()}
+function pfHair(v){NG.pff=Object.assign(pffOf(),{h:CW_HAIR[v]?v:""});render()}
+function pfClear(){NG.pff=PFF_DEF();render()}
+// "Pick for me": a fresh portrait each press, inside the filters. Every look is equally likely, so a large group of similar faces does not dominate.
+// Deterministic (hn of a counter), never rnd(), so it cannot disturb a game seed.
+function pfPickForMe(){let L=cwLooks();if(!L.length)return;if(L.length>1)L=L.filter(m=>!m.some(e=>e.i===cwPid()));NG.pk=(NG.pk||0)+1;const at=(n,s)=>Math.floor(hn(NG.pk*7919+n+(NG.seed0||0),s)*n)%n,m=L[at(L.length,11)];ngPid(m[at(m.length,13)].i);cwShow()}
+// The wall itself (pfFilterH, pfGridH, cwMark) is in castwall.js.
 function pfgUp(){const e=$("pfg");if(e)wzKeep(()=>{e.innerHTML=pfGridH()})}
-function pfGridH(){const FL=pfList(),n=Math.max(1,Math.ceil(FL.length/PF_PAGE)),page=Math.min(n-1,Math.max(0,NG.pgp||0)),L=FL.slice(page*PF_PAGE,(page+1)*PF_PAGE),cur=ngHasPortrait()?NG.app.pid:null,num=e=>PFL.indexOf(e)+1;
- return pfFilterH()+(L.length?`<div class="pfgrid pf-gallery">${L.map(e=>`<button type="button" class="pfo${e.i===cur?" on":""}" data-g="pid" data-v="${esc(e.i)}" aria-pressed="${e.i===cur}" aria-label="Choose portrait ${num(e)}" onclick="ngPid('${esc(e.i)}')">${pfThumb(e,NG.age,128)}<span class="pfnum">${e.i===cur?"Selected":"Portrait "+num(e)}</span></button>`).join("")}</div>`:`<p class="m pf-none">No portrait matches all of those. Remove a filter to see more.</p>`)+`<div class="pfpages"><button class="s" data-k="pf-prev" onclick="ngGalleryPage(-1)" ${page===0?"disabled":""}>← Previous</button><span aria-live="polite">${page+1} / ${n} · ${FL.length===PFL.length?PFL.length+" portraits":FL.length+" of "+PFL.length+" portraits"}</span><button class="s" data-k="pf-next" onclick="ngGalleryPage(1)" ${page+1>=n?"disabled":""}>Next →</button></div>`}
 function pvH(){const bg=BGS.find(b=>b.id==NG.bg)||BGS[0],ix=ixOf(NG.pos),row=RAW.split(",").map(a=>a.split(":")).find(a=>a[0]==NG.st)||["OH",11,0];
  return`<div class="band ${effP()}"></div><div class="pvp">${ngPort(224,0,1)}</div><div class="pvn">${esc(NG.nm.trim()||"Your name")}</div><div class="pvt">${partyLab()} · ${esc(careerBackground(bg,NG.age).job)} · age ${NG.age}</div>
  <div class="pvf"><div><span>${NG.pa=="I"?"Beliefs":"Caucus"}</span><b>${wzFac(effP(),ix,NG.pa)}</b></div><div><span>${NG.start=="office"?"Seat":"Start"}</span><b>${NG.start=="citizen"?"Citizen · ":NG.start=="organizer"?"Organizer · ":""}${sn(NG.st)} · ${{safe:"safe",comp:"competitive",up:"uphill"}[NG.se]}</b></div><div><span>Platform</span><b>${NG.pri.length?NG.pri.map(k=>CATS[k]).join(", "):"none yet"}</b></div></div>
@@ -192,13 +191,16 @@ ${fl("How does your career begin?")}<div class="fgrid g3">${STARTS.map(x=>`<butt
 /* The player's state alone, cropped to its own outline (shapes from mapdata.js, absolute coordinates). */
 function stateShape(st){const m=typeof MAPD!="undefined"&&MAPD[st];if(!m)return"";const n=m.d.match(/-?\d+(?:\.\d+)?/g).map(Number);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i+1<n.length;i+=2){x0=Math.min(x0,n[i]);x1=Math.max(x1,n[i]);y0=Math.min(y0,n[i+1]);y1=Math.max(y1,n[i+1])}const p=8,w=x1-x0+2*p,h=y1-y0+2*p;return`<svg viewBox="${(x0-p).toFixed(1)} ${(y0-p).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" role="img" aria-label="${esc(sn(st))}"><path d="${m.d}" fill="#d9b765" stroke="#fff1c8" stroke-width="1.4" stroke-linejoin="round"/></svg><small>${esc(sn(st))}</small>`}
 function seatLean(){const own=NG.pa=="I"?"your caucus":"your party";return({safe:`a safe seat, leaning toward ${own} by about 20 points`,comp:"a competitive seat, close to even between the parties",up:`an uphill seat, leaning about 10 points against ${own}`})[NG.se]||"a competitive seat"}
-function sumH(){const bg=BGS.find(b=>b.id==NG.bg)||BGS[0],ix=ixOf(NG.pos),row=RAW.split(",").map(a=>a.split(":")).find(a=>a[0]==NG.st)||["OH",11,0],N=SIZES[NG.st],g=grpOf(NG.pos);
+function sumH(){const bg=careerBackground(BGS.find(b=>b.id==NG.bg)||BGS[0],NG.age),ix=ixOf(NG.pos),N=SIZES[NG.st],cp=x=>String(x).charAt(0).toUpperCase()+String(x).slice(1);
+ const card=(k,t,step,body)=>`<section class="rv-c rv-${k}"><header><h3>${t}</h3><button type="button" data-k="rv-${k}" onclick="wzSet(${step})" aria-label="Change: ${t}">Change</button></header>${body}</section>`;
+ // the positions the player holds most strongly (posTop), on the same five steps as the Politics page, left to right
+ const bel=posTop(NG.pos,5).map(i=>{const v=stanceOf(NG.pos[i]);return`<div><dt>${esc(cp(POL[i][1]))}</dt><dd>${esc(cp(stLab(i,NG.pos[i])))}</dd><span class="rv-sc" aria-hidden="true">${[0,1,2,3,4].map(k=>`<i${k===v?' class="on"':""}></i>`).join("")}</span></div>`}).join("");
  return`<h2>Your candidate file</h2><p class="lede">Check the file below. When you begin, the quarters start to move.</p>
- <div class="dossier"><div class="stamp">Confidential</div><div>${ngPort(150,0,1)}</div><div><h3>${esc(NG.nm.trim()||"You")}</h3><div class="m">${partyLab()} · ${NG.pa=="I"?wzFac(effP(),ix,NG.pa):"Caucus you would join: "+wzFac(effP(),ix,NG.pa)} · age ${NG.age}</div>
- <div class="kk">Before politics</div><p style="margin:0">${esc(bg.n)}. ${esc(bg.d)}</p>
- <div class="kk">Beliefs</div><dl class="wz-tbl">${posBrief(NG.pos,5).map(t=>{const i=String(t).indexOf(": "),cp=x=>x.charAt(0).toUpperCase()+x.slice(1);return i>0?`<div><dt>${esc(cp(String(t).slice(0,i)))}</dt><dd>${esc(cp(String(t).slice(i+2)))}</dd></div>`:`<div><dd>${esc(cp(String(t)))}</dd></div>`}).join("")}<div><dt>Style</dt><dd>${esc(STYL.find(x=>x[3]==NG.sty)[1])}</dd></div></dl>
- <div class="kk">Platform</div>${NG.pri.length?`<div class="wz-chips">${NG.pri.map(k=>`<span class="plat-chip on">✓ ${esc(CATS[k][0].toUpperCase()+CATS[k].slice(1))}</span>`).join("")}</div>`:`<p style="margin:0">No promises made.</p>`}
- <div class="kk">${NG.start=="office"?"First office":"Where you start"}</div><div class="wz-office"><p style="margin:0">${NG.start=="office"?`${NG.st=="NE"?"State senator in the unicameral Legislature":"Member of the "+N[0]+"-seat State House"} of <b>${sn(NG.st)}</b>, in ${seatLean()}.`:`${NG.start=="citizen"?"A private citizen":"A community organizer"} in <b>${sn(NG.st)}</b>, living in ${seatLean()}. You hold no office yet and must earn a place on the ballot.`}</p><div class="wz-map" aria-label="${esc(sn(NG.st))} on the map">${stateShape(NG.st)}</div></div></div></div>
+ <div class="rv-who"><strong class="rv-name">${esc(NG.nm.trim()||"You")}</strong><span class="rv-sub">${partyLab()} · ${NG.pa=="I"?wzFac(effP(),ix,NG.pa):"Caucus you would join: "+wzFac(effP(),ix,NG.pa)} · age ${NG.age}</span></div>
+ <div class="rv">${card("start",NG.start=="office"?"First office":"Where you start",4,`<div class="wz-office"><p>${NG.start=="office"?`${NG.st=="NE"?"State senator in the unicameral Legislature":"Member of the "+N[0]+"-seat State House"} of <b>${sn(NG.st)}</b>, in ${seatLean()}.`:`${NG.start=="citizen"?"A private citizen":"A community organizer"} in <b>${sn(NG.st)}</b>, living in ${seatLean()}. You hold no office yet and must earn a place on the ballot.`}</p><div class="wz-map" aria-label="${esc(sn(NG.st))} on the map">${stateShape(NG.st)}</div></div>`)}
+ ${card("life","Before politics",3,`<p><b>${esc(bg.n)}</b></p><p>${esc(bg.d)}</p><dl class="rv-f"><div><dt>Allies</dt><dd>${esc(Object.keys(bg.g).map(k=>GROUPS.find(y=>y[0]==k)[1]).join(", "))}</dd></div><div><dt>Expertise</dt><dd>${esc(cp(CATS[bg.x]))}</dd></div></dl>`)}
+ ${card("bel","Beliefs",2,`<dl class="wz-tbl">${bel}<div><dt>Style</dt><dd>${esc(STYL.find(x=>x[3]==NG.sty)[1])}</dd><small>${esc(STYL.find(x=>x[3]==NG.sty)[2])}</small></div></dl>`)}
+ ${card("plat","Platform",3,`${NG.pri.length?`<div class="wz-chips">${NG.pri.map(k=>`<span class="plat-chip on">${esc(cp(CATS[k]))}</span>`).join("")}</div><p class="rv-m">Voters will hold you to ${NG.pri.length>1?"these promises":"this promise"}.</p>`:`<p>No promises made.</p>`}`)}</div>
  <details class="wz-adv"><summary>Advanced: world seed</summary> ${fl("World seed (optional)")}<input id="ng-sd" value="${esc(NG.sd)}" placeholder="Same seed, same world" size="20" maxlength="9" oninput="NG.sd=this.value.replace(/[^0-9]/g,'');this.value=NG.sd" inputmode="numeric"><small class="m" style="margin-left:10px">A number. Share it to replay the same world.</small></details>`}
 // What happens to a career that exists only in the autosave when a new one begins (see saveBrowserKeepEarlier).
 function keptHint(){if(G||typeof SB==='undefined'||!SB.enabled)return '';const a=SB.metas&&SB.metas.A;return a&&!a.bad&&a.nm?'Your saved career, '+a.nm+', will be kept automatically. Find it under Load career.':''}
@@ -216,7 +218,7 @@ function wzBegin(ok){if(keptFullNote()){msg=keptFullNote();render();return}if(wz
  MN.on=0;MN.v="main";MN.step=0;MN.wip=0;newGame(cfgOf())}
 function lastCfg(){try{return JSON.parse(localStorage.getItem("rpsLast")||"null")}catch(e){return null}}
 function startFresh(){if(typeof p102Ensure==="function")p102Ensure(true);NG=NGD();MN.step=0;MN.tab="Face";MN.wip=0;mnGo("new")}
-function startReuse(){if(typeof p102Ensure==="function")p102Ensure(true);const o=lastCfg();if(!o)return startFresh();NG=Object.assign(NGD(),o,{sd:""});NG.app0={...NG.app};if(pfOn()&&pfIdx().has(NG.app.pid)){NG.pl=1;NG.pgp=Math.floor(PFL.findIndex(e=>e.i===NG.app.pid)/PF_PAGE)}NG.seed0=o.seed0||NG.seed0;MN.step=0;MN.tab="Face";MN.wip=1;mnGo("new")}
+function startReuse(){if(typeof p102Ensure==="function")p102Ensure(true);const o=lastCfg();if(!o)return startFresh();NG=Object.assign(NGD(),o,{sd:""});NG.app0={...NG.app};if(pfOn()&&pfIdx().has(NG.app.pid)){NG.pl=1}NG.seed0=o.seed0||NG.seed0;MN.step=0;MN.tab="Face";MN.wip=1;mnGo("new")}
 function mnNew(){if(lastCfg())mnGo("newchoice");else startFresh()}
 function newChoiceH(){const o=lastCfg();return`<div class="mn"><button class="s back" onclick="mnGo('main')">← Back</button><div class="pane" style="width:min(760px,94vw)"><h2>New career</h2><p class="m">Start from a blank page, or begin again from the character you created last time.</p>
  <div class="fgrid g2" style="margin-top:18px"><button class="opt" onclick="startFresh()" style="align-items:center;text-align:center;padding:26px 18px"><div style="font-size:42px;color:#c9a24e">✦</div><b style="font-size:20px">Create a new character</b><small>A new face, a blank name and default beliefs.</small></button>
