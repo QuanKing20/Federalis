@@ -462,6 +462,23 @@ test("launcher: after a defeat the office closes its letters at once and the des
     assert.match(r.txt, /of voters know your name/i); assert.ok(!/your first quarters/i.test(r.txt), "not labelled as a first quarter");
   });
 });
+test("launcher: after a real defeat the desk says who won, by how much and what the player leaves behind; popups use the game's own faces; the signed bill lists every provision", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const r = await p.evaluate(() => {
+      G.me.acc = [{ q: 1, t: "Safe Streets Act", iss: [], ch: "SH" }]; G.me.loss = { yr: 2028, ok: "seat", w: "Luis Yoder", wp: "R", prim: false, ws: 54.2, sh: 45.8, of: "state legislative" }; G.off = -1; G.bud = 0; closeOfficeItems(); QREP = null; tab = "Office"; render();
+      const t = document.querySelector(".dk-clear") ? document.querySelector(".dk-clear").innerText : "";
+      G.off = 1; G.mm = []; G.me.loss = null;
+      moment("law9", "You signed it into law", "Safe Streets Act", [["What it does:", provSent([{ t: "jus", k: "police", d: .14 }, { t: "sent", cat: "v", m: 1.2 }], false)], ["Your term:", `x`]]); render();
+      const mm = document.querySelector(".mmc"), f = s => getComputedStyle(mm.querySelector(s)).fontFamily, shell = getComputedStyle(document.querySelector(".shell")).fontFamily;
+      return { t, txt: mm.innerText, kick: f(".kick"), btn: f("button"), shell, h2: f(".mmh-t h2") };
+    });
+    assert.match(r.t, /You lost the state legislative race to Luis Yoder/); assert.match(r.t, /54\.2% to your 45\.8%, a margin of 8\.4 points/); assert.match(r.t, /Safe Streets Act/);
+    assert.match(r.txt, /Increase funding for policing[^.]*\. Lengthen sentences for violent crime by 20%\./, "every provision, each starting with a capital: " + r.txt);
+    assert.equal(r.kick, r.shell, "popup labels use the page's sans"); assert.equal(r.btn, r.shell); assert.match(r.h2, /Republic Serif/);
+    assert.ok(!/the game starts your term/i.test(JSON.stringify(r)));
+  });
+});
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);

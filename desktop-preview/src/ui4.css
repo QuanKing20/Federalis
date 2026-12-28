@@ -2652,3 +2652,10 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen][data-screen] section.cp.cp-road.cp-road,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen][data-screen] div.rk-cd.rk-cd{background:#0a111af2 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen][data-screen] .cp-road tbody th small{color:#dfe6ec !important;font-size:.84rem !important;letter-spacing:.02em !important;text-transform:none !important;font-weight:500 !important;line-height:1.35}
 html body .dk-read.dk-clear h4{font:700 .78rem/1.2 var(--sans,"Republic Sans",sans-serif) !important;letter-spacing:.12em;text-transform:uppercase;color:#d9b866 !important;margin:18px 0 6px !important;border:0 !important}
+
+/* Popups (moments) use the game's own faces, like the pages behind them */
+html body .mm,html body .mm .mmc,html body .mm .mmc button,html body .mm .kick,html body .mm .mmc b{font-family:"Republic Sans","Segoe UI",Arial,sans-serif}
+html body .mm .mmc h2,html body .mm .mmc p{font-family:"Republic Serif",Georgia,serif}
+/* First-day steps: buttons in one tidy column, left edges aligned */
+.arrival .ar-step .big{display:block;margin:0 0 8px 0}
+.arrival .ar-step .big:last-child{margin-bottom:0}
