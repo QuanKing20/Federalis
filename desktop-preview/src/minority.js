@@ -99,7 +99,7 @@ function mfAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(oid=="mfno")ret
  return`${m.nm} took your provision into “${x.t}”. Your own bill is set aside with no loss on the record; if theirs becomes law, the law record names you.`}
 // The payoff: the host bill is somebody else's, so the signing moment for the player's own bills never opens for it. This one does.
 const mfKept=(c,P)=>!c.p||(P||[]).some(p=>p.t===c.p.t&&(p.k||p.area||null)===c.p.k&&Math.sign(p.d||0)===c.p.s);
-function mfRow(b,P){const c=(b&&b.cred||[]).filter(x=>x.by===0&&(!P||mfKept(x,P)));return c.length?["Your idea in the law:",`${c.map(x=>x.t.replace(/[.]+$/,"")).join("; ")}, added at your request by amendment. You are named as a co-sponsor.`]:null}
+function mfRow(b,P){const c=(b&&b.cred||[]).filter(x=>x.by===0&&(!P||mfKept(x,P)));return c.length?["Your idea in the law:",`${c.map(x=>x.t.replace(/[.]+$/,"")).join("; ").replace(/^./,z=>z.toUpperCase())}, added at your request by amendment. You are named as a co-sponsor.`]:null}
 function mfLaw(b,P,ov){const c=(b.cred||[]).filter(x=>x.by===0);if(!c.length)return;const f=b.lvl==="F",sp=nmOf(b.sp.id),row=mfRow(b,P);
  if(!row){news(`${b.t} becomes law without your provision`,`${sp}’s bill was signed, but the provision you brought to it was taken out along the way: ${c.map(x=>x.t.replace(/[.]+$/,"")).join("; ")}.`);return}
  const rcs=(b.rc||[]).filter(r=>r.kind!="override").slice(-3);milestone("mfl"+b.id,`Your idea became law inside ${sp}’s ${b.t}`);
