@@ -365,7 +365,7 @@
     const tpl = document.createElement("template");
     tpl.innerHTML = `<div class="drawer" role="region" aria-label="Pinned dossier: ${safe(m.nm)}"><button type="button" class="x" aria-label="Close">×</button>${proH(m)}</div>`;
     const dr = tpl.content.firstElementChild, idn = dr.querySelector(".profile-identity");
-    if (idn) idn.insertAdjacentHTML("afterend", glanceHtml(m, d.ch)); else dr.insertAdjacentHTML("afterbegin", glanceHtml(m, d.ch));
+    /* the dossier already states age, wing, committees (Career), standing and the last dealing once; a second table repeated them */ void idn;
     const old = slot.querySelector(".drawer, .r80-drawer-parked"); if (old) old.remove();
     PRO = id2; HLP = 0; MNU = 0;
     hint.hidden = true; slot.append(dr);

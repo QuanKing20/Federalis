@@ -316,7 +316,7 @@ test("launcher: someone without a painting shows readable initials; paper headin
     assert.ok(r, "fallback appears"); assert.equal(r.txt, "LR"); assert.ok(r.ratio >= 4.5, "initials contrast " + JSON.stringify(r)); assert.equal(r.sh, "none"); assert.equal(r.ksh, "none");
   });
 });
-const DOSSIER_INK = () => { const d = document.querySelector('.drawer[aria-label="Profile"]'); if (!d) return ["no drawer"]; const rgb = c => (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number), lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+const DOSSIER_INK = () => { const d = document.querySelector('.drawer[aria-label="Profile"], .r80-doss .drawer'); if (!d) return ["no drawer"]; const rgb = c => (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number), lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   const bg = e => { for (let n = e; n && n !== document.body; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length < 4 || c[3] > .5) return c; } return [22, 35, 46, 1]; };
   const bad = []; for (const e of d.querySelectorAll("*")) { if (!e.offsetParent && e !== d) continue; let own = ""; for (const n of e.childNodes) if (n.nodeType === 3) own += n.textContent; own = own.trim(); if (own.length < 2) continue; const f = rgb(getComputedStyle(e).color), b = bg(e), L1 = lum(f), L2 = lum(b), r = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); if (r < 4.5) bad.push(e.tagName + "." + (e.className + "").slice(0, 24) + " " + r.toFixed(1) + " “" + own.slice(0, 22) + "”"); } return bad; };
 test("launcher dossier: readable ink for a friend, a rival, a stranger, someone who died and yourself; nothing to ask of the dead; an executive is not told to draft a bill", async () => {
@@ -340,6 +340,21 @@ test("launcher dossier: readable ink for a friend, a rival, a stranger, someone 
     assert.equal(counts.list, counts.bar, "as governor the desk list and the bottom bar count the same things");
     await p.evaluate(() => { PRO = null; G.off = 0; render(); });
     await p.evaluate(() => openPro(0)); await p.waitForTimeout(500); assert.deepEqual(await p.evaluate(DOSSIER_INK), [], "unreadable ink in your own dossier");
+  });
+});
+for (const W of [1440, 1280]) test("launcher dossier in the People pane at " + W + ": readable on every line, nothing repeated, header on few lines", async () => {
+  await withGame(W, 900, async p => {
+    await newCareer(p);
+    const ids = await p.evaluate(() => { const M = members(pch()).filter(x => !x.P), a = M[3], r = M[7], s = M[12], d = M[15]; remember(a, "help", 12, "You backed their bill"); remember(a, "kept", 4, "you kept your word on a vote"); a.fd = M[9].id; remember(r, "hurt", -14, "You voted against their amendment"); r.rv = 1; r.wb = 2; d.out = { q: G.n.q, how: "died" }; tab = "People"; render(); return { a: a.id, r: r.id, s: s.id, d: d.id }; });
+    await p.waitForTimeout(1200);
+    for (const [k, id] of Object.entries(ids)) {
+      await p.evaluate(id => S80open(id), id); await p.waitForTimeout(700);
+      const info = await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer"); if (!d) return null; const r = d.getBoundingClientRect(), h = d.querySelector(".profile-identity h2").getBoundingClientRect(), txt = d.textContent; return { w: Math.round(r.width), h2: Math.round(h.height), glance: !!d.querySelector(".r80-glance"), born: (txt.match(/born \d{4}/gi) || []).length, bars: d.querySelectorAll(".pro-track").length, mem: (txt.match(/you backed their bill/gi) || []).length }; });
+      assert.ok(info, "the pane opened for " + k); assert.ok(info.w >= 380, "pane is wide enough: " + info.w); assert.ok(info.h2 < 90, "name does not wrap over many lines: " + info.h2);
+      assert.equal(info.glance, false, "no second facts table"); assert.ok(info.born <= 1, "age/birth stated once"); assert.equal(info.bars, 1, "one standing bar"); assert.ok(info.mem <= 1, "each dealing listed once in " + k);
+      assert.deepEqual(await p.evaluate(DOSSIER_INK), [], "unreadable ink in the pane for " + k + " at " + W);
+      for (const f of await p.$$(".r80-doss .pro-face")) { await f.hover(); await p.waitForTimeout(120); assert.deepEqual(await p.evaluate(DOSSIER_INK), [], "unreadable ink hovering an ally in the pane"); }
+    }
   });
 });
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
