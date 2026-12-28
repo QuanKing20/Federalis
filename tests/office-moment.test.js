@@ -10,6 +10,8 @@ function earn(run) { run(`(()=>{const me=G.me;me.acc=[1,2,3,4,5].map(i=>({q:0,t:
 function play(st, seed, office, effort = "strong") {
   const run = runtime(ROOT);
   run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt: "D", sd: seed, nm: "Tester", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[];lbills=function(){};scandal=function(){};G.bills=[]`);
+  // these states ask for petition signatures now (Ohio 50, Vermont 500); the test is about the office moment, not about collecting names
+  run("G.me.pet={seat:99999,ss:99999,ush:99999,uss:99999,gov:99999}");
   if (office !== "seat") earn(run);
   run(`G.run=${JSON.stringify(office)};G.camp=null;ensureCamp()`);
   if (run("G.camp&&G.camp.k") !== office) return null;
