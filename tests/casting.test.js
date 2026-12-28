@@ -189,7 +189,22 @@ test("a story about another state's governor shows that governor, not a member o
 });
 test("when the library runs low the paper prints without a photograph and the faces left go to people the player deals with", () => {
   const run = game(2, 2);
-  const r = J(run, `(()=>{const K=castKnown(),m=members("USH").find(x=>!x.P&&!K.has(x.id)&&G.cast.f[x.id]==null);const q=G.n.q;for(const e of PFL){if(castAvail()<CAST.PRESS)break;if(!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i])G.cast.rel[e.i]=[q,0,60,-1]}
+  const r = J(run, `(()=>{const K=castKnown(),m=members("USH").find(x=>!x.P&&!K.has(x.id)&&G.cast.f[x.id]==null);const q=G.n.q;const g=lookOf(m).g;
+   // only the paintings that could suit this person are nearly gone; the others are untouched
+   for(const e of PFL){if(castFree(g,999)<30)break;if(e.g===g&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i])G.cast.rel[e.i]=[q,0,60,-1]}
    G.news=[];news(m.nm+" of "+sn(G.home)+" under investigation","A scandal.");const strange=pressPhoto(m);remember(m,"help",8,"backed your bill");return{strange,met:!!pfPick(m)}})()`);
   assert.deepEqual(r, { strange: false, met: true });
+});
+test("men's and women's paintings are counted apart, so one running out stops only the photographs that would use it", () => {
+  const run = game(2, 2);
+  const r = J(run, `(()=>{const q=G.n.q,free=g=>PFL.filter(e=>e.g===g&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i]),M=members("USH").filter(x=>!x.P&&G.cast.f[x.id]==null),w=M.find(x=>lookOf(x).g===0),n=M.find(x=>lookOf(x).g===2);
+   const before=[castFree(0,999)===free(0).length,castFree(2,999)===free(2).length];for(const e of free(0).slice(20))G.cast.rel[e.i]=[q,0,60,-1];
+   return{before,left:castFree(0,999),woman:castPrints(w.id),man:castPrints(n.id),total:castAvail()>=CAST.PRESS}})()`);
+  assert.deepEqual(r, { before: [true, true], left: 20, woman: false, man: true, total: true });
+});
+test("somebody out of office is owed no paintings of committee chairs they do not work with, and keeps the ones already seen", () => {
+  const run = game(2, 2);
+  const r = J(run, `(()=>{const ids=G.cm[pch()].map(c=>c.chair).filter(id=>id>0),face=id=>G.cast.f[id],was=ids.map(face),K=castKnown(),inn=ids.filter(id=>K.get(id)==="act").length;G.off=-1;const k=castKnown(),
+   only=ids.filter(id=>{const m=who(id);return!castRecent(m,G.n.q)&&!m.rv&&Math.abs(relPeek(m))<40&&!pfProminent().includes(id)&&G.met[id]!==G.n.q}),left=only.filter(id=>k.has(id)).length;castSync("test");return{inn,only:only.length,left,same:JSON.stringify(was)===JSON.stringify(ids.map(face))}})()`);
+  assert.ok(r.inn > 0 && r.only > 0, JSON.stringify(r)); assert.equal(r.left, 0); assert.equal(r.same, true);
 });
