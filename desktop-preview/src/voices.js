@@ -3,7 +3,7 @@
 // Three 16-year careers were read line by line (docs/research/npc-character.md, "Reading everything people say"): most of what sounded mechanical came from
 // tables with a single line in them, from the same story told at every meeting, and from people who asked again as if they had never asked before.
 // VX adds lines to the tables in character.js; vxTurn hands them out so that nobody repeats a line until they have used the others, and people of one kind do not share one.
-// vxTurn writes to the game (G.vx, m.vs) and is only for things said while the player acts or a quarter passes. Anything a screen draws uses vxPick, which is pure. No random numbers.
+// vxTurn writes to the game (G.vx, m.vxu) and is only for things said while the player acts or a quarter passes. Anything a screen draws uses vxPick, which is pure. No random numbers.
 const VX={
  keeper:{yes:["This is what I said I would do. I would be glad to do it with you.","I looked for a reason to vote against it, to be fair to both sides. I did not find one."],
   word:["I will vote for it. If anything changes, you will hear it from me first.","You may write my name down in ink."],
@@ -126,7 +126,7 @@ const VXPAST={
  homebody:{law:["My cousin called about %b. She wanted me to tell you well done.","I saw %b in the paper, and I cut it out for the fridge."],votes:["That’s %n of your bills I’ve been for. My neighbors think we’re related.","I’ve voted for %n of yours. I had to count on my fingers."],gap:["It’s been %y. The dog doesn’t even know your name.","Has it been %y? We’ve had a flood and a wedding since then."]}};
 // ---- handing the lines out
 const vxPick=(L,m,k)=>L[Math.floor(hn((m.id||0)*1.7+3,k)*L.length)%L.length];
-function vxTurn(m,key,L,k=0){if(!L||L.length<2)return L&&L[0];const X=G.vx=G.vx||{},id=chType(m)+"."+key,c=X[id]=X[id]||[],S=m.vs=m.vs||{};let used=(S[key]||[]).filter(i=>i<L.length);
+function vxTurn(m,key,L,k=0){if(!L||L.length<2)return L&&L[0];const X=G.vx=G.vx||{},id=chType(m)+"."+key,c=X[id]=X[id]||[],S=m.vxu=m.vxu||{};let used=(S[key]||[]).filter(i=>i<L.length);
  if(used.length>=L.length)used=used.slice(-1); // everything has been said once: start over, but not with the line just used
  const from=Math.floor(hn((m.id||0)*1.7+3,k)*L.length),free=L.map((_,i)=>(i+from)%L.length).filter(i=>!used.includes(i)),i=free.sort((a,b)=>(c[a]||0)-(c[b]||0))[0];
  for(let j=0;j<L.length;j++)c[j]=c[j]||0;c[i]++;S[key]=[...used,i];return L[i]}

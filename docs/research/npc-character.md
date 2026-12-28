@@ -100,7 +100,7 @@ Simplifications: the illness never kills and does not keep the member from votin
 
 ## Reading everything people say (2026-12-28)
 
-`src/voices.js`, state `G.vx` (which lines a kind has used), `m.vs`, `m.tl`, `m.lt`, `m.ak` on a person and `c.pm`, `c.ck` on a constituent. All optional; no migration.
+`src/voices.js`, state `G.vx` (which lines a kind has used), `m.vxu`, `m.tl`, `m.vxb`, `m.ak` on a person and `c.pm`, `c.ck` on a constituent. All optional; no migration.
 
 **Method.** Three scripted careers of 64 quarters (Ohio, staying in the State House; Texas, trying for governor; Washington, trying for Congress) wrote down every line said to the player, in order. The transcripts were read, and the same three careers were played again after the change. The script meets the same few people far more often than most players would, so the counts are a worst case.
 

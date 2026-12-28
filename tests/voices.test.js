@@ -5,7 +5,7 @@ const KINDS = ["keeper", "dealer", "fighter", "loyalist", "climber", "crusader",
 function game(sd = 11) {
   const g = load();
   g.run(`newGame({st:"OH",pt:"D",sd:${sd},nm:"QA",start:"office",age:40,se:"safe"});G.intro=0;MN.on=0;tick(1);G.inbox=[];G.mm=[];G.dl=[];G.ob=[];G.cap=9;G.n.q=20;
-   globalThis.P=members(pch()).filter(m=>!m.P);P.forEach(m=>{m.mem=[];m.rel=0;delete m.vs;delete m.tl});
+   globalThis.P=members(pch()).filter(m=>!m.P);P.forEach(m=>{m.mem=[];m.rel=0;delete m.vxu;delete m.tl});
    globalThis.bill=(t,o)=>{const b=mkB(t,[{t:"sp",k:"edu",d:1}],o||{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,pch(),false);b.st="calendar";return b};
    globalThis.meet=(m,b)=>{G.met={};G.cap=9;G.cv=null;talk(m.id,b.id);const L=G.cv.lines.slice(),o=G.cv.opts.map(x=>x.id);G.cv=null;return{L,o}};`);
   return g;
@@ -83,6 +83,6 @@ test("twelve meetings with one person: no sentence is heard more than three time
   }
 });
 test("drawing a screen uses up nothing, and a save without any of this loads unchanged and plays on", () => {
-  const r = J(game(), `(()=>{const m=P[0],b=bill("School Aid Act");m.chr="dealer";m.chk=2;meet(m,b);const s=saveText();chBoxH(m);chOpen(m);chObjTxt(m,1,3);objOf(m,b,b.p);chShaky(m,b,{q:0});chPrice(m,b,1);const pure=saveText()===s;delete G.vx;for(const x of CHALL.flatMap(members)){delete x.vs;delete x.tl;delete x.lt;delete x.ak}const old=saveText();loadText(old);const same=saveText()===old;for(let i=0;i<3;i++)tick();return{pure,same,q:G.n.q}})()`);
+  const r = J(game(), `(()=>{const m=P[0],b=bill("School Aid Act");m.chr="dealer";m.chk=2;meet(m,b);const s=saveText();chBoxH(m);chOpen(m);chObjTxt(m,1,3);objOf(m,b,b.p);chShaky(m,b,{q:0});chPrice(m,b,1);const pure=saveText()===s;delete G.vx;for(const x of CHALL.flatMap(members)){delete x.vxu;delete x.tl;delete x.vxb;delete x.ak}const old=saveText();loadText(old);const same=saveText()===old;for(let i=0;i<3;i++)tick();return{pure,same,q:G.n.q}})()`);
   assert.deepEqual([r.pure, r.same, r.q], [true, true, 23]);
 });
