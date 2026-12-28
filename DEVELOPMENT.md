@@ -5,6 +5,13 @@
 - Bill history: "You vetoed the bill.", "Became law over the President’s veto.". Lines saved by older careers are translated when shown (`histT` in congress.js); the save is not changed. Use `histT` wherever a bill's saved history or a digest line is printed.
 - Known and not checked: none of this was looked at at 1280x720.
 - Tests: `launcher-posters-fit-1231`, `bill-history-wording`.
+## Dec 28 PEOPLE YOU REMEMBER (`claude/project-thread-53dljc`)
+
+- 2026-12-28: new `desktop-preview/src/living.js` and `living.css`. Cards, rows and files show one line about the player taken from that person's recorded memories (`lvLine`), what they want once the player has learned it (`lvWant`), and an earned nickname (`lvNames`: nine names, each counted from votes, laws, favors, promises or a return to office; at most one new name in a chamber per quarter and one sitting holder of each). A dossier says how they got the name and one small habit. Papers and colleagues use the names (`pdRule("nick")`, `lvGossip`).
+- Biographies (`lvBio`) are put together from 12 openings and lists of job details, reasons and habits, fixed by the person's id and name; before, `bioOf` used one of four sentences. A new job in `art.js` needs six lines in `LVB.job` or an entry in `LVJOB`; a test fails otherwise.
+- A promise at least 12 quarters old can come back in that person's words (`lvOld`), at most one in 6 quarters.
+- Six paintings DQuann retired are never given out in new careers (`CAST_RETIRED`, casting.js); people who have them keep them.
+- Optional saved fields only (`m.nk m.pb m.hb m.wnt m.oq G.lv`), no save-version change. Rules and simplifications: docs/research/npc-character.md, last section. Tests: tests/living-1228.test.js.
 
 ## 2026-12-28: the opening, redesigned (everything before the first quarter)
 
@@ -19,6 +26,7 @@
 - Settings, "Portrait style": Campaign posters or Paintings. Who has which face is the same in both, in old careers too.
 - Thirteen people are not used in new careers (`PF_OUT`, pface.js; `G.cast.out`). Careers that show one of them keep them. Reasons: docs/research/portrait-posters.md.
 - A new painting needs a poster (test) and a line in `CW_LOOKS`; run make.py for it, then `node tools/qa/repin.js`.
+- Opening: the large portrait is a framed poster, sharp at any size (`#DX` in the file address), with the character's name printed on it. Step 1 shows the chosen face in all three colors (`ppTrio`); a new party color is printed over the old one (`ppInk`).
 - Known limits: hair color is only light or dark on a poster, so the "Red" filter is there only with paintings; some paintings at 18 to 24 and 25 to 34 look nearly the same age. Tests: `tests/posters.test.js`.
 
 ## Dec 28 DIFFERENT LOOKS FOR THE PEOPLE YOU DEAL WITH (`claude/project-thread-53dljc`)
@@ -79,7 +87,6 @@ Found by playing a governor and a President for two years each with the shipped 
 - Simplification: a likelihood moves only the one story (for a bill, only the roll call in the chamber it is in), so elections, new laws or the economy are not foreseen. In eight test careers "likely" and better came true at least 7 times in 10 for casework (`tests/choices-outlook.test.js`); the other kinds have not been measured that way.
 - Another panel can use the same forecast and receipt: register `CXP.<prefix>`, draw `chxWrap(...)`, apply with `chxAct(...)` (comments in `choices.js`).
 - Tests: `tests/choices.test.js` (four careers: stated facts all happen, nothing happens unsaid, looking changes nothing), `tests/choices-launcher.test.js` (real launcher).
-
 
 ## Dec 28 PAINTINGS FOR EVERYONE THE PLAYER DEALS WITH, LATE IN A CAREER (`claude/project-thread-53dljc`)
 - 2026-12-28: women's paintings could run out after about 11 years because the reserve counted all paintings together. Men's and women's are now counted apart, and strangers on the front page stop using them earlier (docs/research/portrait-casting.md, rule 1). Tests: tests/casting.test.js, two more careers in tests/casting-careers.test.js.

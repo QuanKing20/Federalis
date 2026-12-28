@@ -214,7 +214,7 @@ function stepCommittee(b){const ch=b.ch,C=cmte(ch,b.cm),chair=who(C.chair),M=C.m
       // the record belongs to the chair, not to the player: the chair's own side is the disappointed party, and nothing here
       // is a memory of the player (which is what remember() stores). It is a public obstruction on the chair's record, and
       // leadSc/organize weigh it when the caucus next chooses leaders and committee chairs.
-      if(sore.length){chair.bot=(chair.bot||0)+1;{const t=`Chair ${chair.nm} held up “${b.t}”, which most of our side supported`;for(const m of sore)if(!(m.car||[]).some(e=>e.t===t))chron(m,t)}/* one line a bill: the refusal comes back every quarter, the career entry does not */
+      if(sore.length){chair.bot=(chair.bot||0)+1;if(!(chair.hb||[]).includes(b.t))chair.hb=[...(chair.hb||[]),b.t].slice(-9);{const t=`Chair ${chair.nm} held up “${b.t}”, which most of our side supported`;for(const m of sore)if(!(m.car||[]).some(e=>e.t===t))chron(m,t)}/* one line a bill: the refusal comes back every quarter, the career entry does not */
        buzz("chair",`${nm2(chair)} is holding up “${b.t}”, which ${y0} members support; colleagues on their own side are losing patience.`,[chair.id])}}}
     // A committee chair is not the only route to the floor. When the majority's own bill has the votes and the chair has
     // refused twice, the majority leader places it on the calendar directly, the way Senate Rule XIV lets the leader
