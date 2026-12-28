@@ -1,4 +1,5 @@
 // CH153: one unfunded infrastructure step used to win almost every opposition chamber; the deficit term now charges deficit-minded members for any net increase, so the step works best when paid for.
+const { advClick } = require("./_adv");
 const test = require("node:test"), assert = require("node:assert/strict"), path = require("path");
 const { pathToFileURL } = require("node:url");
 let pw = null; try { pw = require("playwright"); } catch (e) { }
@@ -20,7 +21,7 @@ async function game(browser, st, party, seed) {
   await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me); render(); });
   for (let i = 0; i < 12; i++) {
     if (await p.evaluate(() => !!(G.ex.bud && G.ex.bud.st === "draft"))) break;
-    await p.click("#bar button.big"); await p.waitForTimeout(300);
+    await advClick(p); await p.waitForTimeout(300);
     for (let k = 0; k < 3; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results)/ }); if (await c.first().isVisible().catch(() => 0)) { await c.first().click().catch(() => { }); await p.waitForTimeout(100); } else break; }
   }
   assert.ok(await p.evaluate(() => G.ex.bud && G.ex.bud.st === "draft"), "a budget must open");

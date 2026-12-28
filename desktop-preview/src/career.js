@@ -196,7 +196,50 @@ function campaignMessageClosed(it,C=G.camp){
 function campaignAdCost(it,C){
  return Math.round(TIERS[it.sub==="atk"?1:0]*UNT(contestOffice(C),C.st)*(C.k==="pres"?totPop()*.12:1));
 }
-function campAct(it,oid){if(it.st!=="open")return;const C=G.camp,me=G.me,done=t=>{it.st="done";it.res=t;it.end=G.n.q};
+// ---- campaign season: re-election does not arrive silently. Posted once when the election year begins and again, at most one open at a time,
+// whenever the latest published poll has you trailing with time to act. Reads the public poll only (G.pw), never the hidden election terms.
+// Where the race stands before and after the first public poll. The estimate uses only what the public can see (the seat's lean, the national mood, name recognition, record, money and organization), never the hidden election terms, so it is the same figure the campaign headquarters would show.
+function seasonEst(C){try{if(!C||C.ind||G.me.aff==="I")return null;const x=shareOf(C,{poll:1}),d=x&&x.sh;if(!Number.isFinite(d))return null;const you=G.me.p==="D"?d:100-d;return{you:+you.toFixed(1),opp:+(100-you).toFixed(1),gap:+(2*you-100).toFixed(1)}}catch(e){return null}}
+function seasonFacts(C){const R=pwRace(),rows=pwHere(R),p=(typeof pwPub=="function"&&pwPub(C))||(rows.length?rows[rows.length-1]:null),opp=mainOpp(C),qy=G.n.q%4,left=3-qy,est=seasonEst(C);
+ return{p,opp,left,qy,k:contestOffice(C),est,on:opp?`${opp.nm} (${PN(opp.p)})`:"your opponent"}}
+function seasonPoll(f){const p=f.p;if(!p)return`No public poll has been published yet; your name is known to about ${Math.round(pwNid())}% of voters.`;
+ return p.opp<10&&p.und>25?`Latest published poll: you ${p.you}% with ${p.und}% undecided; no challenger has broken through yet (margin of error ±${p.moe} points, ${p.n} voters).`:`Latest published poll: you ${p.you}%, ${f.on} ${p.opp}%, ${p.und}% undecided (margin of error ±${p.moe} points, ${p.n} voters).`}
+// One reading of the race for the desk: the weaker of the published poll and the early estimate decides whether to warn (a close race is a warning too: the guide calls a gap under 3 points a toss-up).
+function seasonStand(f){const pg=f.p&&!(f.p.opp<10&&f.p.und>25)?+(f.p.you-f.p.opp).toFixed(1):null,eg=f.est?f.est.gap:null,gs=[pg,eg].filter(x=>x!=null);if(!gs.length)return null;
+ const g=Math.min(...gs),lab=g<-0.5?"trail":g<3?"close":"ahead",why=[];
+ if(f.est)why.push(`An early estimate from the seat's lean, the national mood and your standing puts you at ${f.est.you}% to ${f.est.opp}% of the two-party vote`);
+ return{g,lab,txt:why.join(". ")}}
+function seasonTick(){try{const C=G.camp,me=G.me;if(!C||C.dead||!me||G.off<0||G.run==="none"||!inRace(C)||C.yr!==Y0())return;
+ const f=seasonFacts(C),yr=C.yr,k=f.k,st=seasonStand(f),when=f.left>=1?`The general election is in Q4, ${f.left} quarter${f.left==1?"":"s"} after this one.`:"The general election is this quarter: it is the last chance to act.",
+  sl=slotMax(),slots=`You have ${sl} schedule slot${sl==1?"":"s"} this quarter and ${mny(G.cash)} in the campaign fund.`,
+  line=st&&st.lab!=="ahead"?`${st.lab==="trail"?"You are behind":"The race is close"}. ${st.txt?st.txt+".":""}`:"";
+ if(!C.sn){C.sn=1;if(st)C.bw={g:st.g,l:st.lab,q:G.n.q};
+  post("camp",{key:"season"+C.id,sub:"season",race:C.id,pri:16,dl:2,t:`Campaign season: ${yr} ${KN[k]||"election"}`,
+   body:`${yr} is an election year and your seat is on the ballot. ${C.ph==="prim"?"A primary comes first. ":""}${when}\n${seasonPoll(f)}${line?"\n"+line:""}\nAt stake: another term. A loss ends your time as ${OFF()} when the new term begins. ${slots}${G.cash<=0?" The fund is empty, so raising money comes first.":""}`,
+   why:"Campaign work happens in the quarters before the election and does not carry over. Headquarters shows the poll, the race and every campaign action.",
+   opts:[{id:"hq",l:"Open campaign headquarters"},{id:"later",l:"Not now"}]});return}
+ if(!st||st.lab==="ahead"){if(st)C.bw={g:st.g,l:st.lab,q:G.n.q};return}
+ const was=C.bw||null,open=G.inbox.find(i=>i.st==="open"&&i.key==="behind"+C.id),opp=f.on,
+  nums=f.p&&!(f.p.opp<10&&f.p.und>25)?`: ${f.p.you}% to ${f.p.opp}%`:"",head=st.lab==="trail"?`You trail ${opp}${nums}`:`Close race against ${opp}${nums}`,
+  chg=was&&was.l!==st.lab?`Since last quarter: the race has moved from ${was.l==="ahead"?"you ahead":was.l==="close"?"close":"behind"} to ${st.lab==="trail"?"behind":"close"}.`:was&&Math.abs(st.g-was.g)>=1?`Since last quarter: your standing is ${st.g>was.g?"up":"down"} ${Math.abs(st.g-was.g).toFixed(1)} points.`:"",
+  body=`${seasonPoll(f)}\n${st.txt?st.txt+".":""}\n${when} ${slots} Campaign work still moves the numbers; it only counts while there is time.${chg?"\n"+chg:""}`;
+ if(open){open.t=head;open.body=body;open.due=G.n.q+2;C.bw={g:st.g,l:st.lab,q:G.n.q};return}
+ // A card that was dealt with returns only when the race has changed in a way that matters.
+ if(was&&was.l===st.lab&&Math.abs(st.g-was.g)<3&&C.bq!=null&&G.n.q-C.bq<4)return;
+ C.bw={g:st.g,l:st.lab,q:G.n.q};C.bq=G.n.q;
+ post("camp",{key:"behind"+C.id,sub:"behind",race:C.id,pri:16,dl:2,t:head,body,
+  why:"One card follows this race: it is updated when the standing changes, and it returns after you have dealt with it only if the race moves.",
+  opts:[{id:"hq",l:"Open campaign headquarters"},{id:"later",l:"Not now"}]})
+}catch(e){}}
+// After a lost primary the player still holds the seat until the winner of the November election takes it. This says so, and says which of their bills would outlive them (leaveRisk: a co-sponsor still serving carries a bill on; without one it dies with the term). Pure: it reads state and changes nothing.
+function lastMonths(){try{const C=G.camp;if(!C||C.out!=="primary"||!G.me||![0,3,4,5].includes(G.off))return null;
+ const e=calendar().find(x=>x.k=="elect"),R=leaveRisk(),n=R.n,safe=R.safe,lost=R.lost,own=lost.slice(0,2).map(t=>"“"+t+"”").join(" and ");
+ const bills=!n?"None of your bills is moving, so nothing is left unfinished.":`${n==1?"Your one live bill":"Your "+n+" live bills"}: ${safe?`${safe} ${safe==1?"has a co-sponsor who would carry it on":"have co-sponsors who would carry them on"}`:"none has a co-sponsor who would carry it on"}${lost.length?`; ${lost.length==1?own+" dies":own+(lost.length>2?" and "+(lost.length-2)+" more die":" die")} with your term unless ${lost.length==1?"it":"they"} pass${lost.length==1?"es":""} first`:""}.`;
+ return`You lost the ${PN(G.me.p)} primary, so you are not on the November ballot. You remain ${OFF()} until the winner takes the seat after the ${e?e.lab:"November"} election. ${bills}`}catch(err){return null}}
+function seasonAct(it,oid){const done=t=>{it.st="done";it.res=t;it.end=G.n.q};
+ if(oid=="hq"){done("You opened campaign headquarters.");tab="Elections";PRO=null;return render()}
+ if(oid=="later"){done("You left the campaign for now. Campaign work only counts in the quarter you do it.");return render()}}
+function campAct(it,oid){if(it.st!=="open")return;if(it.sub==="season"||it.sub==="behind")return seasonAct(it,oid);const C=G.camp,me=G.me,done=t=>{it.st="done";it.res=t;it.end=G.n.q};
  if(campaignMessageClosed(it,C)){
   done("This campaign message is no longer applicable. No campaign resources or standing changed.");return render()}
  const options={atk:["ad","town","ign"],eg:["yes","no"],gaf:["ad","high"],ind:["yes","no"],iss:["stay","pivot"]};

@@ -1,4 +1,5 @@
 // CH153: a veto override in another state was reported as "Speaker X’s the Act in Kentucky" and the governor's record said "Signed the Act". Skips without Playwright.
+const { advClick } = require("./_adv");
 const test = require("node:test"), assert = require("node:assert/strict"), path = require("path");
 const { pathToFileURL } = require("node:url");
 let pw = null; try { pw = require("playwright"); } catch (e) { }
@@ -22,7 +23,7 @@ test("a veto override reads as an override in the news and the governor's record
     const news = [];
     for (let q = 0; q < 8; q++) {
       await p.evaluate(() => { G.cap = 4; G.inbox.filter(i => i.st == "open" && i.k == "exec" && i.sub == "rule").forEach(i => { try { inboxAct(i.id, "shelve"); } catch (e) { } }); });
-      await p.click("#bar button.big"); await p.waitForTimeout(250);
+      await advClick(p); await p.waitForTimeout(250);
       for (let k = 0; k < 3; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results)/ }); if (await c.first().isVisible().catch(() => 0)) await c.first().click().catch(() => { }); else break; await p.waitForTimeout(100); }
     }
     const items = await p.evaluate(() => (G.news || []).map(x => x.h + " | " + x.b).concat((G.al && G.al.log ? G.al.log : []).map(x => x.t || x.x || "")));

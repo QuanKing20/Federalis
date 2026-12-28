@@ -281,8 +281,8 @@ function rkTerrain(d){
    <div class="trail-label"><strong>${l}</strong><span>${pct}% covered</span></div>
    <div class="trail-meter"><i style="width:${pct}%"></i></div>
    <div class="trail-pair">
-   <button class="s" onclick="appear('${k}')" ${full?"disabled":""}>Visit <span>→ ${Math.round(Math.min(1,at+.4)*100)}%</span></button>
-   <button class="s" onclick="trailShift('${k}')" ${full||max?"disabled":""}>Canvass <span>→ ${Math.round(n.presence*100)}% · +${f1(n.ground-s.gnd)} ground</span></button>
+   <button class="s" onclick="appear('${k}')" data-t="One slot. Meet voters here in person: builds recognition and coverage, with a risk of a gaffe." ${full?"disabled":""}>Visit <span>raises coverage to ${Math.round(Math.min(1,at+.4)*100)}%</span></button>
+   <button class="s" onclick="trailShift('${k}')" data-t="One slot. Knock on doors: raises coverage and your ground game, which fades each quarter unless a field team holds it." ${full||max?"disabled":""}>Canvass <span>coverage ${Math.round(n.presence*100)}%, ground game +${f1(n.ground-s.gnd)}</span></button>
    </div>
    <button class="pc-team${team.left?" active":""}" onclick="precinctTeam('${k}')" ${team.reason?"disabled":""}>${team.left?`Team active through ${qlab(s.precinctUntil[k])}`:`Field team · ${balMon(team.cost)}${team.reason?" · "+team.reason:""}`}</button>
    </div>`
