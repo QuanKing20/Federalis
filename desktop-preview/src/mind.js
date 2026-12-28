@@ -169,11 +169,8 @@ function mdChallengerFor(st){const L=st.L;let best=null;
   const g=mdLedger(m,L.id),T=[["Ambition",+((m.amb||0)*.9).toFixed(2)]];if(m.fd==L.id)T.push(["A feud with the leader",.35]);if(g<0)T.push(["A grievance against the leader",+(-g*.6).toFixed(2)]);if(m.fac&&m.fac!=L.fac)T.push(["Leads a rival wing",.15]);
   const u=+T.reduce((x,t)=>x+t[1],0).toFixed(2);if(!best||u>best.u||(u==best.u&&m.id<best.m.id))best={m,u,T}}
  return best}
-function mdLeadVote(st,ch){const L=st.L;let y=0,n=0;const sup=[];
- for(const m of st.M){if(m.id==ch.id)continue;
-  const v=(Math.abs(m.ideo-L.ideo)-Math.abs(m.ideo-ch.ideo))*1.0+(m.fac&&m.fac==ch.fac&&m.fac!=L.fac?.25:m.fac&&m.fac==L.fac&&m.fac!=ch.fac?-.25:0)+(mdLedger(m,ch.id)-mdLedger(m,L.id))*.6-(st.s-.4)*.6-.15+((m.loy||0)-.5)*-.2+(hn(m.id,G.n.q+L.id)-.5)*.2;
-  if(v>0){y++;if(sup.length<12)sup.push(m)}else n++}
- return{y:y+1,n:n+1,sup}}
+function mdLeadVote(st,ch){const L=st.L,base=m=>(Math.abs(m.ideo-L.ideo)-Math.abs(m.ideo-ch.ideo))*1.0+(m.fac&&m.fac==ch.fac&&m.fac!=L.fac?.25:m.fac&&m.fac==L.fac&&m.fac!=ch.fac?-.25:0)+(mdLedger(m,ch.id)-mdLedger(m,L.id))*.6-(st.s-.4)*.6-.15+((m.loy||0)-.5)*-.2+(hn(m.id,G.n.q+L.id)-.5)*.2,r=dlTally(st.M,L,ch,base);
+ return{y:r.y,n:r.n,sup:r.sup.slice(0,12),late:r.late,lead:r.lead}}
 function mdLeadTick(){if(!G.ld||G.n.q<8)return;G.ldh=G.ldh||[];
  for(const c of CHALL){if(c==pch())continue;const ld=G.ld[c];if(!ld||(ld.cq!=null&&G.n.q-ld.cq<MDLQ))continue;const st=mdLeadStanding(c);if(!st)continue;
   const ch=mdChallengerFor(st);if(!ch||ch.u-st.s<1.15||hn(st.L.id+ch.m.id,G.n.q)>.35)continue;
@@ -184,7 +181,7 @@ function mdLeadTick(){if(!G.ld||G.n.q<8)return;G.ldh=G.ldh||[];
   for(const m of r.sup)mdMark(L,m,win?-.1:-.3,"voted to replace them");
   if(win){G.lov=G.lov||{};G.lov[c]=X.id;organize(c);chron(X,`Elected ${LEADN[c]||"leader"} of the ${CHN[c]} caucus`);chron(L,`Ousted as ${LEADN[c]||"leader"}`)}
   else chron(X,`Lost a challenge to ${L.nm}`);
-  buzz("lead",`${nm2(X)} ${win?"ousts "+nm2(L)+" as":"fails to unseat "+nm2(L)+" as"} ${LEADN[c]||"leader"} of the ${CHN[c]}, ${Math.max(r.y,r.n)}–${Math.min(r.y,r.n)}. The cause: ${why}.`,[X.id,L.id]);
+  buzz("lead",`${nm2(X)} ${win?"ousts "+nm2(L)+" as":"fails to unseat "+nm2(L)+" as"} ${LEADN[c]||"leader"} of the ${CHN[c]}, ${Math.max(r.y,r.n)}–${Math.min(r.y,r.n)}. The cause: ${why}.${r.late.length&&r.lead?` ${r.late.length==1?nm2(r.late[0])+" waited":r.late.length+" members waited"} to see who was ahead before choosing.`:""}`,[X.id,L.id]);
   news(`${X.nm} ${win?"ousts "+L.nm:"fails to unseat "+L.nm}`,`The ${CHN[c]} ${ld.maj=="D"?"Democratic":"Republican"} caucus voted ${Math.max(r.y,r.n)}–${Math.min(r.y,r.n)} ${win?"to replace the leader":"to keep the leader"}. Colleagues pointed to ${why}.`);
   if(typeof alog=="function")alog("lead",`${X.nm} ${win?"ousts "+L.nm+" as":"fails to unseat "+L.nm+" as"} ${LEADN[c]||"leader"} of the ${CHN[c]}`,{w:2,ids:[X.id,L.id]})}}
 

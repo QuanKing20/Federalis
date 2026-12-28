@@ -4,7 +4,9 @@ const PRE=["Maple","River","Oak","Cedar","Lake","Fair","Green","Stone","Pine"],S
 const homeTown=m=>PRE[Math.floor(hs(m.id,21)*PRE.length)]+SUF[Math.floor(hs(m.id,22)*SUF.length)];
 const chOf=m=>CHALL.find(c=>members(c).includes(m))||"";
 const ideoW=v=>v<-.55?"a committed liberal":v<-.2?"a liberal":v<.2?"a moderate":v<.55?"a conservative":"a hard-line conservative";
-function traits(m){const t=[];if(m.amb>.7)t.push("openly ambitious");else if(m.amb<.25)t.push("content to stay where they are");if(m.loy>.72)t.push("a dependable party vote");else if(m.loy<.28)t.push("an independent streak leadership resents");if(m.int>.72)t.push("known for keeping their word");else if(m.int<.28)t.push("known for deals that do not always hold");if(m.rsk>.72)t.push("quick to pick a fight");return t.slice(0,2)}
+// how someone deals is for the player to find out; once it is known (chKnown, character.js) the biography says it
+const BIOK={keeper:"known for keeping their word",dealer:"known for never giving a vote away",fighter:"quick to pick a fight",loyalist:"a dependable party vote",climber:"openly ambitious",crusader:"here for one cause above all",homebody:"happiest close to home"};
+function traits(m){return chKnown(m)?[BIOK[chType(m)]]:[]}
 function bioOf(m){const f=isF(m),first=m.nm.split(" ")[0],town=homeTown(m),v=Math.floor(hs(m.id,23)*4),tr=traits(m),sub=f?"She":"He",yr=2027+Math.floor(G.n.q/4)-(m.yrs||0);
  const an=/^[aeiou]/i.test(m.job)?"an":"a",o=[`${first} grew up in ${town} and spent years as ${an} ${m.job} before running for office.`,`${an[0].toUpperCase()+an.slice(1)} ${m.job} from ${town}, ${first} entered politics after a fight over a local ${CATS[m.cat]} decision.`,`${first} is ${an} ${m.job} from ${town} who was recruited to run by neighbors.`,`Before politics, ${first} worked as ${an} ${m.job} in ${town}.`][v];
  return`${o} ${sub} first won office in ${yr} and is ${ideoW(m.ideo)} in the ${FNAME(m.fac)}${tr.length?`, ${tr.join(" and ")}`:""}. ${CATS[m.cat]?`${sub==="She"?"Her":"His"} district cares most about ${CATS[m.cat]}.`:""}`}
@@ -49,8 +51,8 @@ const favDebt=(c,sp)=>(G.fav||[]).find(f=>f.c==c.id&&f.d==sp.id&&f.called==null)
 function favPrune(){if(!G.fav)return;for(const f of G.fav)if(f.called!=null&&!G.bills.some(b=>b.id==f.bill)){delete f.called;delete f.bill} // a bill that died never called the vote: the debt is still collectible
  G.fav=G.fav.filter(f=>G.n.q-(f.q||0)<FAVAGE&&f.c!=null&&f.d!=null&&who(f.c)&&who(f.d))}
 // The sponsor receives the commitment and owes the supporting colleague the return favor.
-function favOwed(b,sp,c){G.fav.push({c:sp.id,d:c.id,q:G.n.q,bill:b.id});G.favMade=(G.favMade||0)+1;if(G.fav.length>60)G.fav.shift();
- buzz("deal",`${nm2(sp)} won ${nm2(c)}’s vote for “${b.t}” and now owes a favor in return.`,[sp.id,c.id])}
+function favOwed(b,sp,c,why){G.fav.push({c:sp.id,d:c.id,q:G.n.q,bill:b.id});G.favMade=(G.favMade||0)+1;if(G.fav.length>60)G.fav.shift();
+ buzz("deal",`${nm2(sp)} won ${nm2(c)}’s vote for “${b.t}” and now owes a favor in return.${why?` ${why}`:""}`,[sp.id,c.id])}
 function favPaid(f,b,sp,c){const i=G.fav.indexOf(f);if(i>=0)G.fav.splice(i,1);c.fv=(c.fv||0)+1;G.favPaid=(G.favPaid||0)+1;mdMark(sp,c,.35,"kept their word on a favor");mdMark(c,sp,.15,"was treated fairly");
  buzz("favor",`${nm2(c)} repays ${nm2(sp)} and backs “${b.t}”.`,[c.id,sp.id])}
 // ---- Co-sponsorship obligations (G.ob, optional saved field).
@@ -123,9 +125,9 @@ function worldTick(){try{vpEnsure();presExit()}catch(e){}try{ltEnsure();govExit(
   // a sponsor remembers who owes them: the whip round starts with a debtor when there is one, which is how a favor is collected
   const owing=pool.filter(x=>favDebt(x.m,sp));
   const pick1=owing.length&&hs(b.id,G.n.q+3)<.7?owing[0]:cand[Math.floor(hs(b.id,G.n.q)*cand.length)],c=pick1.m,close=(c.p==sp.p?.25:-.15)+(c.fac==sp.fac?.2:0)+(b.ag!=null?.3-.18*Math.abs(posOf(c)[b.ag]-posOf(sp)[b.ag]):0)+(c.al==sp.id||sp.al==c.id?.3:0)+(c.int-.5)*.1+mdTie(c,sp)[0];
-  const debt=favDebt(c,sp),willing=hs(c.id,b.id+G.n.q)<.45+close;
-  if(willing||(debt&&hs(c.id,b.id+G.n.q+5)<.88)){b.cmt=b.cmt||{};b.cmt[c.id]=1;n++;if(debt){debt.called=G.n.q;debt.bill=b.id;buzz("favor",`${nm2(sp)} calls in a favor from ${nm2(c)} on “${b.t}”.`,[sp.id,c.id])}else favOwed(b,sp,c)}
-   else if(debt&&hs(c.id,b.id+G.n.q+9)<.55)favBroken(debt,b,sp,c)}
+  const debt=favDebt(c,sp),dw=dlWill(c,sp,b),willing=hs(c.id,b.id+G.n.q)<.45+close+dw[0];
+  if(willing||(debt&&hs(c.id,b.id+G.n.q+5)<dlHonor(c,b))){b.cmt=b.cmt||{};b.cmt[c.id]=1;n++;if(debt){debt.called=G.n.q;debt.bill=b.id;buzz("favor",`${nm2(sp)} calls in a favor from ${nm2(c)} on “${b.t}”.`,[sp.id,c.id])}else favOwed(b,sp,c,dw[1])}
+   else if(debt&&chType(c)!="keeper"&&hs(c.id,b.id+G.n.q+9)<.55)favBroken(debt,b,sp,c)}
 // (the ledger is pruned each quarter: an unused favor lapses after four years, so old debts stop mattering)
  // 1b) creditors collect: a favor is a vote the creditor can call in when their own bill needs it. The roll call decides
  // whether the debtor honors the debt (favSettle), so a member who takes the favor and votes Nay has broken their word.
@@ -136,7 +138,7 @@ function worldTick(){try{vpEnsure();presExit()}catch(e){}try{ltEnsure();govExit(
   const b=G.bills.find(x=>!x.req&&(x.st=="committee"||x.st=="calendar")&&members(x.ch).includes(db)&&!(x.cmt&&x.cmt[db.id])&&(x.sp.id==cr.id||V(cr,bv(x,x.ver[x.ch]||x.p))>.25));
   if(!b)continue;
   const v=V(db,bv(b,b.ver[b.ch]||b.p));if(v>.1||v<-.8)continue;
-  if(hs(db.id,b.id+G.n.q+13)>.8)continue;
+  if(hs(db.id,b.id+G.n.q+13)>(chType(cr)=="dealer"?.95:.75))continue;
   b.cmt=b.cmt||{};b.cmt[db.id]=1;f.called=G.n.q;f.bill=b.id;coll++;
   buzz("favor",`${nm2(cr)} calls in a favor from ${nm2(db)} on “${b.t}”.`,[cr.id,db.id])}
  // 2) the opposition whips against your bills
@@ -156,6 +158,8 @@ function worldTick(){try{vpEnsure();presExit()}catch(e){}try{ltEnsure();govExit(
   const open=G.inbox.find(x=>x.k=="sto"&&x.key=="wh"+b.id&&x.st=="open");
   if(open){open.n=(open.n||1)+1;open.mid=tgt.m.id;open.t=`The opposition is whipping against “${b.t}”`;open.body=`${open.n} colleagues have now been pressed to vote against it. ${VAR[(vi+open.n)%3](opp.m,tgt.m)}. ${tgt.m.nm} is now leaning against it. ${stand}`;open.due=Math.max(open.due,G.n.q+2)}
   else if(!(b.st=="committee"&&!b.hn&&b.hs)&&!G.inbox.some(x=>x.k=="sto"&&x.key=="wh"+b.id&&G.n.q-x.q<8))post("sto",{key:"wh"+b.id,bill:b.id,mid:tgt.m.id,n:1,t:`${opp.m.nm} is whipping against “${b.t}”`,body:`${VAR[vi](opp.m,tgt.m)}. ${tgt.m.nm} is now leaning against it. ${stand}`,why:"A promise to oppose counts against you until you answer it. Talking to them takes a slot in your schedule unless they already trust you; it tells you what it would take.",dl:2,opts:[{id:"talk",l:`Talk to ${tgt.m.nm}`},{id:"go",l:"Open the bill"},{id:"ok",l:"Noted"}],pri:3})}
+ // 2b) members deal with each other according to what they are, and the player's own people act (dealings.js)
+ dlFloor();dlPeople();dlHello();
  // 3) feuds between rival members; they last and cost each other votes
  // Historical identities remain resolvable through who(), but only sitting members can maintain a legislative feud.
  const seated=CHALL.flatMap(members),seatedIds=new Set(seated.map(m=>m.id)),priorFeuds=G.fd||[];
