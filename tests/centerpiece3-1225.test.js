@@ -54,7 +54,7 @@ test("the road ahead says what a blocked race needs, and a fixable bar is not 'C
   assert.doesNotMatch(html, /Cannot run yet<\/small>/, "no row is left with only 'Cannot run yet'");
   assert.match(html, /cp-fix/);
   const head = /<h2 id="cp-road-t">([^<]*)</.exec(html)[1];
-  assert.match(head, /^Your next chance: /, "a race you can fix counts as a next chance: " + head);
+  assert.match(head, /^Your next (chance|election): /, "a race you can fix counts as a next chance: " + head);
   assert.equal(run("(G.cash=1e7,/Within reach/.test(cpRoadH()))"), false, "with the money, the same race is open");
 });
 test("an unopposed primary does not claim you lead a field", () => {

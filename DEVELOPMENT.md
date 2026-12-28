@@ -2,7 +2,10 @@
 - The ranked advice list is now plans side by side (`campPlans`, career.js; cards in `campaignBriefH`, hq.js), each with what it gains, gives up and the facts of the race. New moves: training volunteer leaders (`trainLeaders`) and private meetings with party leaders (`courtLeader`).
 - Rivals answer (`rivalAnswer`, contest.js): the November opponent practices for the debate, and a rival losing ground runs a drive, a press tour or a contrast. A governor's national recognition starts at 53%, not 85% (`natKnown`).
 - Sources, sizes that are judgments, and the measured odds: docs/research/presidential-campaign-choices.md. Test: candidate-qa/advice-worth-following.cjs.
-- Known: a presidential primary has two rivals, fewer than most real ones, so nominations are easier than in life.
+- Plan cards are readable at a glance (one line, gain and cost in large figures, the rest under Why); the opening is one sentence. Test: tests/campaign-plans-glance.test.js.
+- After a lost primary the desk names the nominee of the player's own party and the November winner separately (`me.loss.nw`, `primLossT`).
+- Moving up (`docs/research/moving-up.md`, sources and odds before and after): a House district picker with a cost for running away from home, open seats at real rates and announced early, rivals with records, laws that add less each time, up to five in a presidential primary. "The road ahead" never offers an office below the one held. Tests: tests/open-seat-step-up.test.js, tests/road-ahead-next-chance.test.js.
+- Known: a well-played sitting President wins 34 of 36; a State House seat lost in a district that leans the other way was never won back in 94 tries.
 
 ## Dec 28 READING EVERYTHING PEOPLE SAY (`claude/project-thread-53dljc`)
 

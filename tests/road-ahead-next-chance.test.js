@@ -1,0 +1,9 @@
+// "The road ahead" names the player's next race from the office they hold: re-election first, never an office below the one they sit in.
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const src=fs.readFileSync(path.join(__dirname,"..","candidate-qa","campaign-depth-calibration.cjs"),"utf8"),runtime=new Function("require","process",src.slice(0,src.indexOf("const root="))+"\nreturn runtime;")(require,process),ROOT=path.join(__dirname,"..","desktop-preview");
+const at=js=>{const run=runtime(ROOT);run(`render=()=>{};startFresh();newGame({st:"NC",pt:"D",sd:41,nm:"A B",age:52,start:"office",se:"safe"});G.yrs=8;${js};G.camp=null;G.run="none"`);const h=run("cpRoadH()");return{head:/<h2[^>]*>([^<]*)/.exec(h)[1],rows:[...h.matchAll(/<tr class="cpr-(\w+)"><th scope="row">([^<]*)/g)].map(x=>x[2])}};
+const pres=tm=>`G.n.q=8;setExec("prs",G.me,"won");G.prs.tm=${tm};G.off=2;G.me.hy={2:${tm===2?4:0}}`;
+test("a new President",()=>{const r=at(pres(1));assert.equal(r.head,"Your next election: President, 2032");assert.deepEqual(r.rows,["President"])});
+test("a governor",()=>{const r=at(`setExec("gov",G.me,"won");G.off=1`);assert.match(r.head,/^Your next (election: Governor|chance: (Governor|U\.S\. Senate|President)), 20\d\d$/);assert.ok(!r.rows.some(x=>/legislative|State Senate|House/.test(x)),r.rows.join())});
+test("a U.S. senator and a House member",()=>{for(const[off,ch]of[[5,"USS"],[4,"USH"]]){const r=at(`seatPlayer("${ch}",G.${ch}.find(m=>m.st==="NC"));G.off=${off}`);assert.doesNotMatch(r.head,/legislative|State Senate/);assert.ok(!r.rows.some(x=>/legislative|State Senate/.test(x)),r.rows.join());if(off===5)assert.ok(!r.rows.some(x=>/House/.test(x)),r.rows.join())}});
+test("a state representative still sees their own seat first",()=>{const r=at("");assert.match(r.head,/^Your next election: State/)});

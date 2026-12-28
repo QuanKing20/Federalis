@@ -6,7 +6,7 @@ let bad=0,n=0;const ok=(m,f)=>{n++;try{f();console.log("PASS",m)}catch(e){bad++;
 const M=s=>{const m=/\$([\d.,]+)\s*(k|million|billion)?/.exec(s);return parseFloat(m[1].replace(/,/g,""))*({k:1e3,million:1e6,billion:1e9}[m[2]]||1)};
 const brief="(()=>{const h=campaignBriefH(G.camp,G.camp.ph==='prim'?whyPrimary(G.camp,G.me.p):null);return JSON.stringify({h,t:h.replace(/<[^>]+>/g,' ').replace(/&#39;/g,\"'\").replace(/\\s+/g,' '),cash:mny(G.cash)})})()";
 const pres=(st,pt,sd,win)=>{const run=runtime(root);run(`render=()=>{};startFresh();newGame({st:'${st}',pt:'${pt}',sd:${sd},nm:'Gordon Hale',start:'office',age:52,se:'safe'});G.yrs=8;setExec('gov',G.me,'won');G.off=1;G.run='gov';campTick();cdAsk('pres');cdFile('pres');cs(G.camp,G.me)`);
- if(win)run("cs(G.camp,G.me).end=3;G.camp.hop[G.me.p].filter(c=>c!==G.me).forEach(c=>{c.ideo=.9})");return run};
+ if(win)run("Object.assign(cs(G.camp,G.me),{end:3,gnd:95,nid:95,fav:50});G.camp.hop[G.me.p].filter(c=>c!==G.me).forEach(c=>{c.ideo=.9})");return run};
 const local=(st,pt,k)=>{const run=runtime(root);run(`render=()=>{};startFresh();newGame({st:'${st}',pt:'${pt}',sd:8,nm:'X',start:'office',age:45,se:'comp'})`);return run};
 const kinds={buy:0,hold:0,cannot:0,early:0,none:0,general:0};
 const walk=(name,run,quarters,cashes)=>ok(name,()=>{for(let i=0;i<quarters;i++){if(!run("!!(G.camp&&!G.camp.dead&&inRace(G.camp))")){run("G.inbox=[];tick(1)");continue}

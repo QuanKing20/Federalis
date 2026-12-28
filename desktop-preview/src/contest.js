@@ -83,8 +83,11 @@ function strengths(C,c){const o=[],s=cs(C,c);if(s.nid>60)o.push("well known");if
 // ---- who stands again, and where a first-time candidate runs
 // Does the sitting holder seek another term? The same test the NPC chamber elections use to retire a member, so an open seat
 // in the player's race and an open seat in the world are the same event. Pure: no random stream, so it is safe while rendering.
-function willRun(hd,k,yr,st){if(!hd||hd.P)return true;const amb=hd.amb==null?.5:hd.amb,
- pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):cl(.011*Math.max(0,(hd.yrs||0)-4)+(1-amb)*.05+(hd.sc?.1:0),0,.3);
+// How often members of Congress leave on their own: 9.9% of House seats (258 of 2,610) and 17% of Senate seats on the ballot (36 of 208) had no sitting member running for them in 2012 to 2022 (Brookings Vital Statistics, tables 2-7
+// and 2-8, opened 2026-12-28; docs/research/moving-up.md). The base brings the player's own state to those rates.
+const LEAVEB={ush:.055,uss:.14};
+function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(hd.rt===yr)return false;const amb=hd.amb==null?.5:hd.amb,
+ pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):cl((LEAVEB[k]||0)+.011*Math.max(0,(hd.yrs||0)-4)+(1-amb)*.05+(hd.sc?.1:0),0,.35);
  return eligible(hd,k)&&hn(hd.id,yr)>pr}
 // The seat a newcomer contests. A party recruits for its own openings before it asks a first-time candidate to take on a
 // sitting member of the same party, and it recruits near where that candidate is already known (the last tie-break is the
@@ -94,6 +97,15 @@ function willRun(hd,k,yr,st){if(!hd||hd.P)return true;const amb=hd.amb==null?.5:
 // The person who beat you for an office is still in it. When you run for that office again and they will be on the ballot, the race is for their seat:
 // a comeback is a rematch, not a different district (so what you did to them out of office, stories.js rvPressed/rvTruceWith, applies).
 function nemSeat(k,L,yr){const n=G.me&&G.me.nem;if(!n||n.k!==k)return null;const m=(L||[]).find(x=>x.id===n.id&&!x.P);return m&&willRun(m,k,yr,G.home)?m:null}
+// Which seat a run for the State Senate or the U.S. House is for. The Constitution asks a House member to live in the state, not in the district (Article I, section 2; in 1807 the House seated William McCreery although Maryland
+// law asked for a year's residence in the district: Hinds' Precedents, vol. 1, section 414), so the player may pick any House district in the state (G.me.hdp). Without a pick the race is for the district they live in.
+// A State Senate race goes to an open seat in a district like the player's own when there is one. Pure, so the office page shows the race that will really be run. Sources: docs/research/moving-up.md.
+const OPENNEAR=20,AWAYNID=.5,AWAYPTS=2.5,AWAYPRIM=.35;
+const seatsNear=L=>{const dl=G.me.dl==null?0:G.me.dl;return L.filter(m=>!m.P).sort((a,b)=>Math.abs(a.dl-dl)-Math.abs(b.dl-dl)||a.id-b.id)};
+const homeHD=()=>seatsNear(G.USH.filter(m=>m.st==G.home))[0]||null;
+function moveUpSeat(k,L,yr){const M=seatsNear(L);
+ if(k==="ush"){const h=G.me.hdp;return h&&h.yr===yr&&h.st===G.home&&M.find(m=>m.dist===h.d)||nemSeat(k,L,yr)||M[0]}
+ return nemSeat(k,L,yr)||M.find(m=>Math.abs(m.dl-(G.me.dl||0))<=OPENNEAR&&!willRun(m,k,yr,G.home))||M[0]}
 function recruitSeat(me,yr){const M=G.leg.filter(m=>!m.P);if(!M.length)return null;const p=me.p,dl=me.dl==null?0:me.dl,
  rank=m=>{const open=!willRun(m,"seat",yr,G.home),own=m.p==p;return open?(own?0:1):(own?2:3)};
  return nemSeat("seat",M,yr)||M.slice().sort((a,b)=>rank(a)-rank(b)||Math.abs(a.dl-dl)-Math.abs(b.dl-dl)||a.id-b.id)[0]}
@@ -102,8 +114,8 @@ function buildContest(k,yr,o={}){const me=G.me,h=h0(),C={id:G.cid=(G.cid||0)+1,k
  if(C.player)C.depth=1;
  const cl2=(a,b)=>Math.abs(a.dl-me.dl)-Math.abs(b.dl-me.dl);
  if(k=="seat"){const c=pch();C.ch=c||"SH";C.seat=c?members(c).find(m=>m.P):(G.off==0?me:recruitSeat(me,yr));if(c&&c!="SH")C.st=G.home;C.dl=c==="USS"?h.lean:C.seat?C.seat.dl:me.dl}
- else if(k=="ss"){C.ch="SS";C.seat=nemSeat("ss",G.sen,yr)||G.sen.filter(m=>!m.P).sort(cl2)[0];C.dl=C.seat.dl}
- else if(k=="ush"){C.ch="USH";C.seat=nemSeat("ush",G.USH.filter(m=>m.st==G.home),yr)||G.USH.filter(m=>m.st==G.home&&!m.P).sort(cl2)[0];C.dl=C.seat.dl}
+ else if(k=="ss"){C.ch="SS";C.seat=moveUpSeat("ss",G.sen.filter(m=>seatUpC(G.home,"SS",yr,m)).length?G.sen.filter(m=>seatUpC(G.home,"SS",yr,m)):G.sen,yr);C.dl=C.seat.dl}
+ else if(k=="ush"){C.ch="USH";C.seat=moveUpSeat("ush",G.USH.filter(m=>m.st==G.home),yr);C.dl=C.seat.dl;if(!o.npc&&!C.seat.P&&C.seat!==homeHD())C.away=1}
  else if(k=="uss"){C.ch="USS";C.seat=G.USS.find(m=>m.st==G.home&&m.cls==clsOf(yr))||null;C.dl=h.lean}
  else if(k=="gov"){C.ch="GOV";C.seat=G.gov;C.dl=h.lean}else{C.ch="PRES";C.seat=G.prs;C.dl=0}
  if(C.seat&&C.seat.P)C.seat=me;const hd=o.npc&&C.seat&&C.seat.P?null:C.seat;let runs=true;if(o.npc&&C.seat&&C.seat.P)C.seat=null; if(hd&&!hd.P)runs=willRun(hd,k,yr,C.st);C.runs=runs;
@@ -111,7 +123,7 @@ function buildContest(k,yr,o={}){const me=G.me,h=h0(),C={id:G.cid=(G.cid||0)+1,k
   if(!o.npc&&hd&&hd.P&&me.p==p&&me.aff!="I")L.push(me);
   if(!o.npc&&me.p==p&&me.aff!="I"&&!L.includes(me))L.push(me);
   const need=(k=="gov"||k=="pres")?(L.length?0:2):(L.length?0:1);
-  if(k=="gov"||k=="pres"){for(const x of hopefuls(k,p,!runs&&hd&&hd.p===p?4:3)){if(L.length>=3)break;if(!L.includes(x)&&!(hd&&hd.P&&x===hd)&&!(!runs&&hd&&x.id===hd.id))L.push(x)}hoField(C,p,L,hd)}
+  if(k=="gov"||k=="pres"){const most=k=="pres"&&!o.npc&&p===me.p&&L.includes(me)?5:3;for(const x of hopefuls(k,p,most+(!runs&&hd&&hd.p===p?1:0))){if(L.length>=most)break;if(!L.includes(x)&&!(hd&&hd.P&&x===hd)&&!(!runs&&hd&&x.id===hd.id))L.push(x)}hoField(C,p,L,hd)}
   else{for(let i=0;i<need;i++){const ex=p!=(hd&&hd.p)||!hd?mdChallenger(C.ch,p,hd&&hd.P?me:hd):null;if(ex){ex.w.cq=Y0();L.push(ex.w);continue}const cb=comebacks(p,C.ch,C.st);const c=cb.length&&rnd()<.3?(cb[0].q=.45+cb[0].amb*.4,cb[0]):freshFor(C.ch,C.dl,p);L.push(c)}
    if(L.length==1&&hd&&L[0]===hd&&hn(hd.id,yr+9)<(.1+(hd.sc?.3:0)+Math.abs(hd.ideo)*.1))L.push(freshFor(C.ch,C.dl,p))}
   // An open seat draws a field: a first-time candidate is not simply handed the party's nomination because the seat is
@@ -120,6 +132,8 @@ function buildContest(k,yr,o={}){const me=G.me,h=h0(),C={id:G.cid=(G.cid||0)+1,k
   // A Senate nomination is not handed to a first-time statewide candidate either: the party that does not hold the seat draws a credible rival in its primary, as governor races already do.
   if(!o.npc&&k=="uss"&&p===me.p&&L.includes(me)&&L.length<2){const rv=freshFor(C.ch,C.dl,p);rv.q=.35+rnd()*.4;L.push(rv)}
   if(!o.npc&&k=="seat"&&!runs&&p===me.p&&L.includes(me)&&L.length<2){const rv=freshFor(C.ch,C.dl,p);rv.q=.35+rnd()*.4;L.push(rv)}
+  // An open House seat is the one ambitious people wait for, so two credible rivals join the player's primary, one of them well known and well funded.
+  if(!o.npc&&k=="ush"&&!runs&&p===me.p&&L.includes(me))while(L.length<3){const rv=freshFor(C.ch,C.dl,p);rv.q=.35+rnd()*.4;if(L.length===1){rv.amb=.9;rv.cash=80;rv.hi=1}L.push(rv)}
   L.forEach(x=>regCand(C,x))}
  if(!o.npc&&me.aff=="I"){C.ind=me;C.indN="Independent";regCand(C,me)}
  if(hd&&runs&&hd.aff=="I"&&!hd.P){C.ind=hd;C.indN=hd.pl||"Independent";regCand(C,hd)}
@@ -128,7 +142,7 @@ function buildContest(k,yr,o={}){const me=G.me,h=h0(),C={id:G.cid=(G.cid||0)+1,k
  // Independent entrants also need a campaign stock at declaration, not on the first poll/read.
  if(C.ind)cs(C,C.ind);hoBacked(C);return C}
 // ---- the vote model (always explainable; hidden terms exist but are not shown)
-function recT(C,c,k){if(c.P){const L=(G.me.acc||[]).filter(a=>a.iss.includes(k)).length,E=(G.me.eff||{})[k]||0;return Math.min(1,L*.45)+Math.min(.24,E*.06)}return c.cat==k?.3:0}
+function recT(C,c,k){if(c.P){const L=(G.me.acc||[]).filter(a=>a.iss.includes(k)).length,E=(G.me.eff||{})[k]||0;return Math.min(1,L*.45)+Math.min(.24,E*.06)}return(c.cat==k?.3:0)+(C.k==="pres"?Math.min(.3,(c.yrs||0)*.03):0)}
 // Voters weigh a candidate's age: no penalty up to 72, then a growing doubt about stamina (about 0.18 points of vote share per year, at most 5; party leaders weigh it in primaries too, at 0.4 of that), applied
 // to both nominees by the same rule. Positive favours the Democrat. Public information, so it is part of polls. (docs/research/career-progression.md)
 const AGE_FROM=72,ageDoubt=c=>{const a=c&&typeof ageOf=="function"?ageOf(c):0;return a>AGE_FROM?cl(Math.min(a-AGE_FROM,8)*.18+Math.max(a-80,0)*.5,0,12):0};
@@ -158,7 +172,7 @@ function natCap(C){if(C.k==="pres"&&C.hid){const h=C.hid;h.ld=cl(h.ld,-LOCALCAP,
 function natTerms(C,o={}){const T={};let W=0;for(const id in G.S){const w=G.S[id].pop;W+=w;for(const p of termsOf(C,{st:id,dl:G.S[id].lean,...o}).x.P)T[p[0]]=(T[p[0]]||0)+p[1]*w}return Object.keys(T).map(k=>[k,T[k]/W]).filter(x=>Math.abs(x[1])>.001)}
 function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),D=o.nom&&o.nom.D||cand(C,"D"),R=o.nom&&o.nom.R||cand(C,"R"),d=cs(C,D),r=cs(C,R),fq=k=="pres"||k=="uss"||k=="ush",mood=fq?.6*S.mood+.4*G.n.mood:.6*h0().mood+.4*G.n.mood,ps=fq?G.n.pp:G.gov.p,dl=o.dl!=null?o.dl:C.dl,sa=C.sa[st]||{D:0,R:0},bl=blocsOf(st),iss=k=="pres"?issuesOf(st):C.iss,s1=G.me.p=="D"?1:-1;
  const pb=["u","s","r"].reduce((a,b)=>a+bl[b]*(d.pr[b]-r.pr[b]),0)*2.4,isT=iss.reduce((a,x)=>a+x.sal*(ISSD[x.k]*.9+recT(C,D,x.k)-recT(C,R,x.k))*.9,0);
- const ex=[["Name recognition",1.8*(nidV(d.nid)-nidV(r.nid))/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0))],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];
+ const ex=[["Name recognition",1.8*(nidV(d.nid)-nidV(r.nid))/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0))],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];if(C.away&&(D.P||R.P))ex.push(["Local roots",(D.P?-1:1)*AWAYPTS]);
  {const ag=ageGap(D,R);if(ag)ex.push(["Age and stamina",ag])}
  if(D&&R){const td=natTide();ex.push(["National tide",+((D.p===td.pp?-1:1)*td.s*(TWS[k]||.45)).toFixed(2)]);
   const ic=C.seat&&(C.seat===D||C.seat===R)?C.seat:null;
@@ -191,20 +205,26 @@ function pollOf(C,o={}){const x=shareOf(C,{...o,poll:1}),moe=o.pub?6:cl(6-(G.hq&
 // hostile year is not. mdVuln is +1 when an incumbent looks weak, -1 when strong. Pure.
 // A sitting member's primary advantage (score points). Calibrated with challenger strength: weak challengers win ~0-2%, moderately strong ones ~8%, strong ones against a weakened incumbent ~60% (a judgment, not a sourced rate; the only sourced anchor is 34 of 1,945 House incumbents losing renomination, 2012-2020: Brookings Table 2-7).
 let INCHB=1.5;
-function incHold(c){const v=cl(typeof mdVuln=="function"?mdVuln(c):0,-1,1);return +cl(INCHB-.9*INCHB*v,.1*INCHB/.5*.5,1.9*INCHB/.5*.5).toFixed(2)}
+// Members of Congress hold on harder still: 49 of 2,328 House members who sought another term lost their primary in 2012 to 2022 (2.1%; Brookings Vital Statistics, table 2-7), and most of those had been drawn into a new district or hurt by scandal.
+let CONHOLD=.8;
+function incHold(c,C){return +(incHold0(c)+(C&&(C.k==="ush"||C.k==="uss")?CONHOLD:0)).toFixed(2)}
+function incHold0(c){const v=cl(typeof mdVuln=="function"?mdVuln(c):0,-1,1);return +cl(INCHB-.9*INCHB*v,.1*INCHB/.5*.5,1.9*INCHB/.5*.5).toFixed(2)}
 // Party leaders and primary voters read the same checklist the candidacy screen shows (years in office, laws, allies, standing with leaders, a higher office or a national
 // profile); viab() already caps the score at the weakest requirement plus one half, so the label the player sees is the standing used here. The screen promises that an unready run "will be uphill"; this is where that is true. Only the player is judged this way (NPC hopefuls carry their office in
 // `hi` and their record in primScore). Statewide and presidential nominations weigh it most. Cached per quarter because the checklist scans every chamber.
-const STDK={gov:2.5,uss:5,pres:5};
+const STDK={gov:.6,uss:5,pres:5};
 function stdTerm(C){const k=C&&contestOffice(C),w=STDK[k];if(!w||typeof ready!="function"||typeof viab!="function"||!G||!G.me)return 0;
  let v=0;try{v=cl((viab(k).s-.85)*w,-4,1);if((G.me.hi||0)>=2)v=Math.max(v,0)/* a governor, senator or president who has held office is already a recognised figure in the party */}catch(e){v=0}return v}
 // Debate preparation also counts in a primary, where candidates debate too: two sessions are worth a little more than a volunteer weekend (a judgment, not a sourced figure; docs/research/campaign-money.md).
 const prepTerm=s=>Math.min(2,s.prep||0)*.06;
-function pScore(C,c,p){const s=cs(C,c);return primScore(c,p)*.8+s.nid/100*1.4+s.fav/50+Math.log10(1+s.ad)*1.2+s.gnd/100*1.3+s.end*.5+(C.seat===c?incHold(c):0)+(c.P?(appr()-50)/40+(G.me.acc||[]).length*.15+stdTerm(C):0)+(c.mo||0)-ageDoubt(c)*.4+prepTerm(s)-(psys(C)?1.2*Math.abs(c.ideo+C.dl/40*.6):0)}
+// A record helps, but each further law adds less than the one before (a primary voter knows a candidate for a few things, not for a list), and rivals for governor or President run on records of their own.
+const recLaws=n=>.45*(1-Math.pow(.6,Math.max(0,n)));
+const recTerm=(C,c)=>c.P?(appr()-50)/40+recLaws((G.me.acc||[]).length):C.k==="pres"||C.k==="gov"?+((C.k==="pres"?1:.25)*(1-Math.pow(.85,c.yrs||0))).toFixed(3):0;
+function pScore(C,c,p){const s=cs(C,c);return primScore(c,p)*.8+s.nid/100*1.4+s.fav/50+Math.log10(1+s.ad)*1.2+s.gnd/100*1.3+s.end*.5+(C.seat===c?incHold(c,C):0)+recTerm(C,c)+(c.P?stdTerm(C)-(C.away?AWAYPRIM:0):0)+(c.mo||0)-ageDoubt(c)*.4+prepTerm(s)-(psys(C)?1.2*Math.abs(c.ideo+C.dl/40*.6):0)}
 // The primary, explained: the same factors pScore weighs, without the quarterly noise, so a player can see what to change.
 // A row's `gain` is a counterfactual on the real model: the player's share if they were level with the leader on that measure today.
-const PTERM={fit:["Fit with the whole electorate","In a top-two or top-four primary every voter chooses, so a candidate close to the district's center does better than the party's base favorite."],prep:["Debate preparation","Sessions held before the primary show on the debate stage."],nid:["Name recognition","Town halls and appearances put your name in front of voters."],fav:["Favorability","Voters who like you turn out for you."],ad:["Advertising","Ads buy exposure, and it fades each quarter."],gnd:["Organization","Field work and volunteer leaders build a ground game."],end:["Endorsements","Officials and groups who back you lend their people."],party:["Party standing","Your votes and your platform decide how the party sees you."],inc:["Holding the seat","An incumbent starts with the party's advantage."],rec:["Record in office","Your approval and enacted laws are your record."],age:["Age","Past 72, party leaders doubt a nominee's stamina; the doubt grows each year."],std:["Qualifications","Party leaders weigh the offices you have held, your laws, your allies, your standing with leaders and your national profile: the checklist on the candidacy screen."],mo:["Momentum","A won round or a good headline carries into the next."]};
-function pTerms(C,c,p){const s=cs(C,c);return{nid:s.nid/100*1.4,fav:s.fav/50,ad:Math.log10(1+s.ad)*1.2,gnd:s.gnd/100*1.3,end:s.end*.5,party:(primScore(c,p)-hn(c.id,G.n.q)*.7)*.8,inc:C.seat===c?incHold(c):0,rec:c.P?(appr()-50)/40+(G.me.acc||[]).length*.15:0,std:c.P?stdTerm(C):0,age:-ageDoubt(c)*.4,prep:prepTerm(s),fit:-(psys(C)?1.2*Math.abs(c.ideo+C.dl/40*.6):0),mo:c.mo||0}}
+const PTERM={roots:["Local roots","You do not live in this district. Voters there know you less, and some hold it against you."],fit:["Fit with the whole electorate","In a top-two or top-four primary every voter chooses, so a candidate close to the district's center does better than the party's base favorite."],prep:["Debate preparation","Sessions held before the primary show on the debate stage."],nid:["Name recognition","Town halls and appearances put your name in front of voters."],fav:["Favorability","Voters who like you turn out for you."],ad:["Advertising","Ads buy exposure, and it fades each quarter."],gnd:["Organization","Field work and volunteer leaders build a ground game."],end:["Endorsements","Officials and groups who back you lend their people."],party:["Party standing","Your votes and your platform decide how the party sees you."],inc:["Holding the seat","An incumbent starts with the party's advantage."],rec:["Record in office","Your approval and enacted laws are your record."],age:["Age","Past 72, party leaders doubt a nominee's stamina; the doubt grows each year."],std:["Qualifications","Party leaders weigh the offices you have held, your laws, your allies, your standing with leaders and your national profile: the checklist on the candidacy screen."],mo:["Momentum","A won round or a good headline carries into the next."]};
+function pTerms(C,c,p){const s=cs(C,c);return{nid:s.nid/100*1.4,fav:s.fav/50,ad:Math.log10(1+s.ad)*1.2,gnd:s.gnd/100*1.3,end:s.end*.5,party:(primScore(c,p)-hn(c.id,G.n.q)*.7)*.8,inc:C.seat===c?incHold(c,C):0,rec:recTerm(C,c),roots:C.away&&c.P?-AWAYPRIM:0,std:c.P?stdTerm(C):0,age:-ageDoubt(c)*.4,prep:prepTerm(s),fit:-(psys(C)?1.2*Math.abs(c.ideo+C.dl/40*.6):0),mo:c.mo||0}}
 function primShares(C,L,p){const sc=L.map(c=>[c,pScore(C,c,p)]),T=sc.reduce((a,x)=>a+Math.exp(x[1]/1.5),0);return Object.fromEntries(sc.map(x=>[x[0].id,100*Math.exp(x[1]/1.5)/T]))}
 function whyPrimary(C,p){const me=G.me,L=(C.hop[p]||[]).filter(x=>x!==me);if(!L.length)return null;
  const lead=L.slice().sort((a,b)=>pScore(C,b,p)-pScore(C,a,p))[0],base=primShares(C,C.hop[p],p)[me.id]||0,mine=pTerms(C,me,p),theirs=pTerms(C,lead,p),rows=[];
@@ -292,7 +312,7 @@ function adTargets(C,own){const rows=Object.keys(G.S).map(id=>{const x=pollOf(C,
 // with a quarter of their own time: volunteers against a better organization, a press tour against a better-known name, otherwise a contrast on the player's record. In a primary only the strongest rival answers, and only once the player leads.
 // The same sizes as the player's own moves; no random draw, so no other seed changes. The answer is logged, and the panel tells the player (campNews).
 function rivalAnswer(C,c,poll){const me=G.me;if(C.depth!==1||!C.player||!inRace(C)||c===me||c===C.ind)return;const s=cs(C,c),m=cs(C,me),gen=C.ph==="gen";let hot;
- if(gen){if(C.ind===me||C.nom[me.p]!==me)return;const own=campaignOwnShare(C,c,poll),was=C.ro;if(!C.debated)s.prep=own<50?2:1;C.ro=+own.toFixed(2);hot=own<50||was!=null&&own<was-1}
+ if(gen){if(C.ind===me||C.nom[me.p]!==me)return;const own=campaignOwnShare(C,c,poll),was=C.ro;if(!C.debated)s.prep=own<50||C.k==="pres"?2:1;C.ro=+own.toFixed(2);hot=own<50||was!=null&&own<was-1}
  else{const L=C.hop[me.p]||[];if(!L.includes(me)||L.length<2||!L.includes(c)||L.some(x=>!C.cs[x.id]))return;const sh=primShares(C,L,me.p),top=L.filter(x=>x!==me).sort((a,b)=>sh[b.id]-sh[a.id]||a.id-b.id)[0];hot=c===top&&sh[me.id]>sh[c.id]}
  if(!hot)return;const nm=c.nm;let k,t;
  if(m.gnd-s.gnd>10){k="gnd";s.gnd=cl(s.gnd+8,0,100);t=`${nm} answers your organization with a volunteer drive`}
@@ -301,6 +321,8 @@ function rivalAnswer(C,c,poll){const me=G.me;if(C.depth!==1||!C.player||!inRace(
  C.ans={q:G.n.q,k,nm};C.log.unshift({q:G.n.q,t})}
 function aiAct(C,f){const targets=C.k=="pres"?adTargets(C):null,gen=C.ph=="gen",all=gen?[C.nom.D,C.nom.R,C.ind]:[...C.hop.D,...C.hop.R],poll=gen?shareOf(C,{poll:1}):null;
  for(const c of all){if(!c||c.P)continue;const s=cs(C,c),inc=C.seat===c;rivalAnswer(C,c,poll);
+  // A nominee for President spends the general election on the road too: each quarter two days, among the voters they have seen least, worth what the same days are worth to the player.
+  if(gen&&C.k==="pres"&&C.depth===1&&C.player&&c!==C.ind){for(const b of["s","u","r"].sort((x,y)=>s.pr[x]-s.pr[y]).slice(0,2))s.pr[b]=cl(s.pr[b]+.4,0,1);s.fav=cl(s.fav+3,-60,60)}
   if(gen&&poll){const own=campaignOwnShare(C,c,poll);s.st=aiStyle(own,s.cash,s.gnd,s.st,C.depth===1?persona(c):undefined)}
   s.cash+=Math.round((6+rnd()*8)*FS[contestOffice(C)]*(.6+c.amb*.6)*(inc?1.3:1)*(f>.2?1:.5)*donorFactor(C,c,gen,poll));
   // The purchase helpers debit actual NPC spending; reserving amt here would charge the campaign twice.

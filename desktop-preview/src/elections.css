@@ -864,3 +864,16 @@
 #main-content#main-content .cp-why>summary{color:#5a3f0e!important}
 #main-content#main-content .cp-more>summary{color:#e8c78c!important}
 #main-content#main-content .cp-mix{grid-column:1/-1}
+
+/* House district picker (candidacy.js houseDistrictsH) */
+#main-content .hd-pick{order:0;max-width:900px;margin:4px 0 12px}
+#main-content .hd-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+#main-content .hd-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0;padding:9px 12px;border:1px solid var(--el-line,#3a4a5a);border-radius:4px}
+#main-content .hd-row.on{border-color:#e8c78c;background:rgba(232,199,140,.08)}
+#main-content .hd-row b{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;color:#edf2f6}
+#main-content .hd-row b span{font-variant-numeric:tabular-nums;color:var(--el-mut,#a9b7c4)}
+#main-content .hd-row em{font:600 12px/1.5 var(--sans);font-style:normal;padding:0 7px;border:1px solid var(--el-line,#3a4a5a);border-radius:3px;color:#d8e1e9}
+#main-content .hd-row em.hd-open{color:#0f2a18;background:#8fd3a5;border-color:#8fd3a5}
+#main-content .hd-row small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#c3cfda}
+#main-content .hd-row button{flex:none;min-width:112px}
+#main-content .hd-more{margin-top:8px}#main-content .hd-more>summary{cursor:pointer;font-size:13px;color:#e8c78c}
