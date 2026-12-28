@@ -207,6 +207,30 @@ async function saveBrowserKeepEarlier(meta){
  if(newer&&!lost)SBNewerAuto.delete(career);
  if(stored.bad||(!lost&&saveBrowserSameCareer(stored,career)))return null;
  const label=Object.assign({},stored,{kept:1,keptWhen:dt(),keptFrom:"autosave"});
+ if(lost){
+  // One "furthest along" copy per career. Any slot of this career already at least this far makes a new copy pointless; an older kept copy is refreshed in place; hand-saved slots are never touched.
+  const aq=saveQuarterOf(cur.text);let mine=null;
+  for(const k of ["1","2","3",...SB_KEPT]){
+   const m=SB.metas[k];if(!m||m.bad||m.careerId!==stored.careerId)continue;
+   let rec=null;try{rec=await SB.store.peek(k)}catch(e){continue}
+   const q=rec&&saveQuarterOf(rec.text);
+   if(q!==null&&q>=aq){SBNewerAuto.delete(career);return null}
+   if(SB_KEPT.includes(k)&&m.keptFurthest&&!mine)mine=k;
+  }
+  label.keptFurthest=1;
+  if(mine){
+   await SB.store.refreshKept(mine,{text:cur.text,meta:label});
+   saveBrowserRemember(mine,await SB.store.read(mine));SBNewerAuto.delete(career);
+   SB.keptNote="The newer autosave of "+stored.nm+" ("+stored.when+") replaced your older kept copy of the same career. Find it under Load career.";return mine;
+  }
+  for(const k of [...SB_KEPT,"1","2","3"]){
+   if(SB.metas[k])continue;
+   try{await SB.store.keep(k,{text:cur.text,meta:label});saveBrowserRemember(k,await SB.store.read(k));
+    SB.keptNote="The newer autosave of "+stored.nm+" ("+stored.when+") was kept automatically in "+(SB_KEPT.includes(k)?"a kept slot":"slot "+k)+". Find it under Load career.";SBNewerAuto.delete(career);return k}
+   catch(e){if(e&&e.name==="SaveExists")continue;throw Object.assign(Error("keep failed"),{name:"SaveKeepError",cause:e})}
+  }
+  throw Object.assign(Error("no room"),{name:"SaveKeepError"});
+ }
  for(const k of ["1","2","3",...SB_KEPT]){
   if(SB.metas[k])continue; // occupied or unreadable: never touched
   try{

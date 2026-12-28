@@ -277,3 +277,46 @@ test("the Save drawer starts on the first empty numbered slot, then on this care
     assert.equal((await names(p))["2"], "Alma Rivera", "replaced only after the second, named press");
   });
 });
+
+test("going back to an older save ten times keeps one furthest-along copy and never touches hand-saved slots", { timeout: 290000 }, async t => {
+  if (!pw) return t.skip("Playwright not installed");
+  await withGame(47963, async ctx => {
+    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:47963/"); await p.waitForTimeout(2000);
+    assert.ok(await begin(p, "Alma Rivera"));
+    await p.evaluate(() => sv("1", 1)); await settle(p);
+    for (let i = 0; i < 2; i++) { await p.evaluate(() => { if (document.querySelector(".qr-back")) qrClose(); }); await p.waitForTimeout(300); await advance(p); }
+    const handSaved = (await names(p))["1"], qFar = await quarterIn(p, "A");
+    for (let round = 0; round < 10; round++) {
+      await p.close(); p = await ctx.newPage(); await p.goto("http://127.0.0.1:47963/"); await p.waitForTimeout(2200);
+      await p.evaluate(() => mnGo("load")); await p.waitForTimeout(500);
+      await p.locator(".slotc", { hasText: "Slot 1" }).getByRole("button", { name: "Load" }).click();
+      await p.waitForFunction(() => G && G.me.nm === "Alma Rivera", null, { timeout: 15000 }); await settle(p);
+      await p.evaluate(() => { if (document.querySelector(".qr-back")) qrClose(); }); await advance(p);
+    }
+    const n = await names(p);
+    const copies = Object.keys(n).filter(k => k !== "A" && n[k] === "Alma Rivera");
+    assert.equal(copies.length, 2, "slot 1 (by hand) plus exactly one furthest copy, got " + JSON.stringify(n));
+    const far = copies.find(k => k !== "1"); assert.match(far, /^R\d$/, "the furthest copy is in a kept slot, not a numbered one");
+    assert.equal(await quarterIn(p, far), qFar, "it holds the furthest progress");
+    assert.equal(handSaved, n["1"]); assert.equal(await quarterIn(p, "1"), 0, "the hand-saved slot is untouched");
+  });
+});
+
+test("a further-along autosave refreshes the older kept copy of the same career in place", { timeout: 200000 }, async t => {
+  if (!pw) return t.skip("Playwright not installed");
+  await withGame(47964, async ctx => {
+    let p = await ctx.newPage(); await p.goto("http://127.0.0.1:47964/"); await p.waitForTimeout(2000);
+    assert.ok(await begin(p, "Alma Rivera")); await p.evaluate(() => sv("1", 1)); await settle(p);
+    for (let i = 0; i < 2; i++) { await p.evaluate(() => { if (document.querySelector(".qr-back")) qrClose(); }); await p.waitForTimeout(300); await advance(p); }
+    // an older kept copy of this same career (one quarter in), as an earlier go-back would have left
+    await p.evaluate(async () => { const A = await SB.store.peek("A"), g = JSON.parse(A.text); g.G.n.q = 1; await SB.store.keep("R1", { text: JSON.stringify(g), meta: Object.assign({}, A.meta, { kept: 1, keptFurthest: 1 }) }); });
+    await p.close(); p = await ctx.newPage(); await p.goto("http://127.0.0.1:47964/"); await p.waitForTimeout(2200);
+    await p.evaluate(() => mnGo("load")); await p.waitForTimeout(500);
+    await p.locator(".slotc", { hasText: "Slot 1" }).getByRole("button", { name: "Load" }).click();
+    await p.waitForFunction(() => G && G.me.nm === "Alma Rivera", null, { timeout: 15000 }); await settle(p);
+    await p.evaluate(() => { if (document.querySelector(".qr-back")) qrClose(); }); await advance(p);
+    const n = await names(p), copies = Object.keys(n).filter(k => k !== "A" && n[k] === "Alma Rivera");
+    assert.deepEqual(copies.sort(), ["1", "R1"], "no extra slot used: " + JSON.stringify(n));
+    assert.equal(await quarterIn(p, "R1"), 2, "R1 now holds the furthest progress");
+  });
+});

@@ -1,5 +1,7 @@
 ## Dec 28 AUTOSAVE NEVER LOSES AN EARLIER CAREER (`claude/project-thread-0hblkw`, on `claude/casting-preview-next` c8b02fb4)
 
+- 2026-12-28 (saves): going back to older saves of one career keeps a single "furthest along" kept copy (`keptFurthest`): skipped when any slot of that career is already as far along, refreshed in place when the autosave is further (`SB.store.refreshKept`, kept slots R1-R8 only); hand-saved slots are never touched.
+
 - 2026-12-28 (saves, follow-ups): loading an older manual save of the same career while the autosave is further along now says so with both dates and keeps the newer autosave in a free slot before it is replaced (`SBNewerAuto`). The Save drawer saves to slots 1-3 only (the autosave is rewritten every quarter): it starts on this career's own slot, else the first empty one, else asks the player to choose and names what a save would replace. Click tests in `tests/autosave-keeps-career.test.js`.
 
 
