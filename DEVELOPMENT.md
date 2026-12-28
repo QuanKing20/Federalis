@@ -6,6 +6,18 @@
 - The front page comes first and the archive search moves below it (on top under All stories). Rules and sources: `docs/research/newspapers.md`. Tests: `tests/press-desk.test.js`.
 - Known: the separate older build in root `src/` keeps the old press page.
 
+## Dec 28 WEAK CARDS MADE REAL, FIRST GROUP (`claude/project-thread-fs6228`, on top of a15e005db)
+Found by playing five careers and listing the ten weakest cards (/mnt/project-files/decisions/worst-ten.md). Tests: `tests/choices-real.test.js`.
+- **Floor votes**: `voteLook` compares the count of everyone else with what is needed. Only a near count is titled "Close vote"; otherwise the card says it is likely to pass or fail either way. `voteMind` names the groups and the leader who care.
+- **Letters**: `plWorth`/`plSays`. A second pledge on the same issue, or a pledge after broken ones, earns less with voters; the card says what keeping it takes. A resident whose pledge was broken writes again (`c.let`, `c.lt`) and believes less.
+- **A colleague's request**: a promised vote is heard by groups against the bill and by your leader (`wordHeard`); an honest no to a bill you clearly oppose costs less.
+- **Endorsements**: a rival for the same office is named and can be endorsed instead; the other party costs you with your leader and, unless the district leans that way, with voters. Someone from the other party asks only if you get on.
+- **Power plant**: only a governor spends state money on a community agreement; otherwise the utility pays.
+- **Corruption stories**: one at a time, ten quarters apart, with different sums and contracts. Two could start in one quarter before.
+- **Neighborhood meeting**: someone from it returns the next quarter (`crewBack`, optional `crew.fu`).
+- **Words for chances**: one die that settles a question goes through `odds(p)` (util.js), and the card's word comes from that chance. Questions without one die are tried 12 to 24 times and few tries are drawn toward even (`cxaEst`). Use `odds` for any new single-roll question in `CXA`.
+- **Simplifications**: the margin for "close" (3 votes, plus one per seven undecided) comes from 51 simulated roll calls, not from research. The size of reactions to endorsements and promises is a judgment. New fields are optional; save version unchanged.
+
 ## Dec 28 DECISIONS THAT SAY WHAT THEY TOUCH (`claude/project-thread-fs6228`, on `claude/casting-preview-next` a42f8ec7)
 
 - 2026-12-28: every desk card (`itemH`) and story (`sxOptsH`) now shows, under each answer, who it touches and what it binds the player to, and after the pick a receipt lists what changed (`src/choices.js`, `src/choices.css`). DQuann: picking a choice felt bland, "it says its taking up a slot thats it". No card is described by hand: each answer is tried on a copy of the game (`chxTry`: as things stand, every die low, every die high, one reload). Facts in all four tries are stated; the rest is "Not certain", without odds. Nothing is saved, and the real game and its random numbers are untouched.

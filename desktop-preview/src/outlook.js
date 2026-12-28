@@ -30,12 +30,16 @@ function cxaOf(s,oid){const A=CXA[s.k];if(!A||s.sc!=G.home)return null;let q=nul
 function cxaVote(b){const ch=b.ch,o=oth(ch),lead=b.lvl=="F"?"President":"governor";return{q:`The ${CHN[ch]} passes it`,s:"It passes",num:false,next:b.pass&&o&&b.pass[o]||!o?`the ${lead}`:`the ${CHN[o]}, then the ${lead}`}}
 function cxaPassed(b,ch,path,r){if(path=="susp")return suspOK(r)?1:0;if(ch=="USS"&&r.y<60&&!b.clo)return r.y>r.n&&(b.ver[ch]||b.p).some(p=>FISC.includes(p.t))?null:0;return carried(ch,r)||vpTie(ch,r,b)&&vpYea(b,bv(b,b.ver[ch]||b.p))?1:0}
 // Casework taken from a letter is answered at the next quarter's tick.
-function cxaCase(cid){const c=(G.con||[]).find(x=>x.id==cid);return c?{q:`${c.nm}’s case is closed next quarter`,num:false,read:()=>{const z=G.con.find(x=>x.id==cid);if(!z||!z.cs)return null;delete z.ck;G.n.q++;caseTick();return z.ck?1:0}}:null}
+function cxaCase(cid){const c=(G.con||[]).find(x=>x.id==cid);return c?{q:`${c.nm}’s case is closed next quarter`,num:false,cid,read:()=>{const z=G.con.find(x=>x.id==cid);if(!z||!z.cs)return null;delete z.ck;G.n.q++;caseTick();return z.ck?1:0}}:null}
 
 // low, high: the answer with every die loaded; fair: the honest tries. Settled only when all of them agree.
 const CXAW=["not as things stand","a long shot","unlikely","could go either way","likely","very likely","yes, as things stand"];
-function cxaLevel(low,high,fair){const f=fair.filter(v=>v!=null);if(f.length<fair.length/2||!f.length)return null;const p=f.reduce((a,b)=>a+b,0)/f.length;if((p==0||p==1)&&low===p&&high===p)return p?6:0;return p<=.1?1:p<=.35?2:p<.65?3:p<.9?4:5}
-const cxaMore=(low,high,fair)=>fair.length<5||fair.length<12&&!(fair.every(v=>v===fair[0])&&low===fair[0]&&high===fair[0]);
+function cxaLevel(low,high,fair){const f=fair.filter(v=>v!=null);if(f.length<fair.length/2||!f.length)return null;const p=f.reduce((a,b)=>a+b,0)/f.length;if((p==0||p==1)&&low===p&&high===p)return p?6:0;const e=cxaEst(f);return p<=.1&&e<.2?1:e<=.35?2:e<.65?3:p>=.9&&e>.8?5:4}
+// How sure a handful of tries can make anyone: a known chance is taken as it is, a count of yes and no is drawn toward even until there are enough tries to say more.
+const cxaKnown=f=>f.some(v=>v>0&&v<1),cxaEst=f=>{const k=f.reduce((a,b)=>a+b,0);return cxaKnown(f)?k/f.length:(k+2)/(f.length+4)};
+const cxaMore=(low,high,fair)=>{const f=fair.filter(v=>v!=null),n=fair.length;if(n<5)return true;if(cxaKnown(f))return n<12&&Math.max(...f)-Math.min(...f)>.15;if(n<12)return!(fair.every(v=>v===fair[0])&&low===fair[0]&&high===fair[0]);
+ // twelve tries settle a lopsided question; a close one is tried up to twice as often before a word is chosen
+ const e=cxaEst(f),d=Math.min(Math.abs(e-.35),Math.abs(e-.65));return n<24&&d<1.2*Math.sqrt(e*(1-e)/f.length)};
 function cxaH(a,card){if(!a)return"";if(a.num)return a.n==null?"":`<p class="chx-aim"><span>${a.say(a.n)}</span></p>`;if(a.lv==null)return"";const on=[0,1,2,3,4,5,5][a.lv];
  return`<p class="chx-aim" data-l="${a.lv}"><span>${card&&a.s?`<b>${esc(a.s)}</b>`:`<b>${esc(a.q)}</b>`}: ${CXAW[a.lv]}.</span><span class="chx-mt" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<on?"on":""}"></i>`).join("")}</span></p>`}
 
@@ -123,6 +127,7 @@ const CXL={
  "audit/0:brief":"Tell the public what is known and what is not.","audit/0:meet":"Go over the results with someone who voted for it.","audit/0:ign":"Let the numbers speak for themselves.","audit/1:brief":"Tell the public what is known and what is not.","audit/1:meet":"Go over the results with someone who voted for it.","audit/1:ign":"Let the numbers speak for themselves.","audit/1:revise":"Open the law and see what you would change.",
  "ins/1:ign":"Spend nothing now. A bad storm season would fall on the plan.","pcb/0:meet":"Say in public that the decision was right.",
  "clo/0:bill":"Go after the reason they want to leave. This opens a draft, and a new law takes time.","clo/0:meet":"Hear what it would take to keep them.","clo/0:union":"Put pressure on the company, and be on the workers’ side either way.","clo/0:urge":"Say it in public. It costs nothing and settles little.","clo/0:inc":"Pay to keep the plant. The state pays now, before the company decides.",
+ "crw/0:ign":s=>s.d.kd=="fight"?"Keep your slot for something else. Someone there may ask where you were.":"","crw/0:bthx":"Be polite and keep your time. They may not call again.","crw/0:brun":"Gain a leader who believes in you but is still learning the work.",
  "site/0:back":"Join the bidding with a modest offer.","site/0:opp":"Keep public money out of it, even if the plant goes elsewhere.","site/0:term":"Make sure any deal pays off in local jobs, or gets the money back.",
  "rate/0:bill":"Change the rules for later cases. This opens a draft for you to finish.",
  "plant/0:fast":"Get the power sooner. Opponents are more likely to sue.","plant/0:meet":"Buy peace with the neighbors. It adds a little to the cost.","plant/0:side":"Stop the plant, and give up the power it would have made.","plant/0:ign":"Let the permit office decide."};

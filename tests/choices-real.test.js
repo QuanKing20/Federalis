@@ -1,0 +1,98 @@
+"use strict";
+// Answers that are a real choice: what a card says about a vote, a promise, an endorsement or a deal must match what the game then does, and what was promised must come back.
+const test = require("node:test"), assert = require("node:assert/strict");
+const { previewLoader } = require("../tools/qa/play/preview-load");
+const load = previewLoader(), J = (g, code) => JSON.parse(g.run(`JSON.stringify(${code})`));
+const start = (st, pt, sd, how = "office") => { const g = load(); g.run(`MN.on=0;newGame({st:"${st}",pt:"${pt}",sd:${sd},nm:"QA",start:"${how}",age:44});G.intro=0`); return g; };
+const next = "tick();if(G.en)G.en.seen=1";
+const ALLBILLS = `()=>G.bills.filter(b=>b.sp.id>0&&b.ch==pch()&&["committee","calendar"].includes(b.st))`;
+
+for (const c of [["PA", "D", 11], ["GA", "R", 21]]) test(`a vote called settled is settled, and only a close one is called close: ${c.join(" ")}`, () => {
+  const g = start(...c); g.run(`var ZW={},ZO=[],zp=post,zd=decisiveVote;post=function(k,o){if(k=="vote"&&o.bill){const b=G.bills.find(x=>x.id==o.bill);ZW[o.bill]={k:voteLook(b,o.ch,whipN(b,o.ch)).k,t:o.t,b:o.body,w:o.why}}return zp(k,o)};
+   decisiveVote=function(M,b){const w=ZW[b.id];if(w){delete ZW[b.id];ZO.push({...w,y:M.filter(m=>!m.P&&m.v===1).length,need:Math.floor(M.length/2)+1})}return zd(M,b)}`);
+  for (let q = 0; q < 30; q++) g.run(next);
+  const O = J(g, "ZO"), S = O.filter(o => o.k !== "close"); assert.ok(O.length >= 4 && S.length >= 1, `${O.length} votes, ${S.length} settled`);
+  for (const o of O) { assert.equal(/^Close vote/.test(o.t), o.k === "close", o.t); assert.match(o.b, o.k === "close" ? /your vote decides it|a few members changing their minds would flip it/ : o.k === "pass" ? /likely to pass whichever way/ : /likely to fail whichever way/); assert.equal(/may decide it/.test(o.w), o.k === "close"); }
+  // the player's vote could not have changed any roll call that was said to be settled, and it went the way that was said
+  for (const o of S) { if (o.k === "pass") assert.ok(o.y >= o.need, JSON.stringify(o)); else assert.ok(o.y < o.need - 1, JSON.stringify(o)); }
+});
+
+test("a promise on an issue already promised, or after broken promises, is worth less with voters, and the letter says so", () => {
+  const g = start("OH", "R", 3); assert.equal(g.run(`plWorth("hou")`), .6);
+  g.run(`mkDeal({k:"pledge",by:"me",mid:0,cid:G.con[0].id,iss:"hou",t:"act on housing",due:G.n.q+6})`);
+  assert.equal(g.run(`plWorth("hou")`), 0); assert.equal(g.run(`plWorth("edu")`), .6); assert.match(g.run(`plSays("hou",G.con[0])`), /already have an open pledge.*gain nothing new/);
+  g.run(`const d=G.dl[G.dl.length-1];closeDeal(d,false,"test")`); const w = g.run(`plWorth("edu")`); assert.ok(w > 0 && w < .6, String(w)); assert.match(g.run(`plSays("edu",G.con[0])`), /You broke your word once/);
+});
+
+test("a resident whose pledge was broken writes again, believes less, and silence then costs", () => {
+  const g = start("OH", "R", 3), id = g.run(`G.con[1].id`);
+  g.run(`G.sal={};mkDeal({k:"pledge",by:"me",mid:0,cid:${id},iss:G.con[1].iss,t:"act for them",due:G.n.q});G.n.q+=1;pledgesDue()`); assert.equal(g.run(`G.con[1].let`), 1);
+  let it = null; for (let i = 0; i < 12 && !it; i++) { g.run(`G.inbox.forEach(i=>i.st="done");genCon()`); it = J(g, `G.inbox.find(i=>i.k=="con"&&i.st=="open"&&i.cid==${id})||null`); }
+  assert.ok(it, "no second letter"); assert.match(it.t, /writes again$/); assert.match(it.opts[0].l, /^Promise again/); assert.match(it.why, /You broke a pledge to them/);
+  const m0 = g.run(`G.con[1].mood`); g.run(`var ZP=[],zq=pub;pub=function(k,w,t){ZP.push([k,w]);return zq(k,w,t)};var ZG=structuredClone(G);inboxAct(${it.id},"pledge")`);
+  assert.ok(g.run(`G.con[1].mood`) - m0 < .5); assert.deepEqual(J(g, "ZP"), [], "a second promise is not news to voters");
+  g.run(`G=ZG;ZP=[];inboxAct(${it.id},"ign")`); assert.ok(g.run(`G.con[1].mood`) <= m0 - .9); assert.deepEqual(J(g, "ZP").map(x => x[0]), ["silence"]);
+});
+
+test("a promised vote is heard by the groups and the leader the card names, and an honest no costs less when they knew you were against it", () => {
+  let found = 0, plain = 0;
+  for (const c of [["PA", "D", 11], ["GA", "R", 21], ["OH", "R", 3]]) { const g = start(...c);
+    for (let q = 0; q < 14; q++) { g.run(next);
+      for (const id of J(g, `(${ALLBILLS})().map(b=>b.id)`)) {
+        const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==${id}),m=who(b.sp.id);if(!m)return null;const A=voteGrps(b).a,[L,d]=leadSays(b,b.ch),t=voteMind(b,b.ch),own=V(G.me,bv(b,b.ver[b.ch]||b.p)),run=o=>{const K=G;G=structuredClone(G);try{const it=post("ask",{key:"zz"+b.id,mid:m.id,bill:b.id,ch:b.ch,sub:"trade",t:"x",body:"x",dl:2,opts:[{id:"yes",l:"y"},{id:"no",l:"n"}]});const g0=A.map(g=>G.grp[g].rel),l0=L&&who(L.id).mem.length;inboxAct(it.id,o);const mm=who(m.id).mem.slice(-1)[0];return{g:A.map((g,i)=>G.grp[g].rel-g0[i]),l:L?who(L.id).mem.length-l0:0,w:mm.w}}finally{G=K}};return{A:A.map(GNAME),d,ln:L&&L.nm,t,own,y:run("yes"),n:run("no"),sp:L&&L.id==m.id}})()`);
+        if (!r) continue; for (const a of r.A.slice(0, 3)) assert.ok(r.t.includes(a.replace(/^The /, "")), r.t); if (r.d) assert.ok(r.t.includes(r.ln));
+        if (r.A.length) { found++; assert.ok(r.y.g.some(x => x < 0), JSON.stringify(r)); } if (r.d < 0) assert.ok(r.y.l >= 1);
+        /* the person's temper scales what they feel, so the two sizes are compared as bands */ if (r.own < -.2) { plain++; assert.ok(r.n.w < 0 && r.n.w >= -.8, String(r.n.w)); } else assert.ok(r.n.w <= -.85, String(r.n.w)); } } }
+  assert.ok(found >= 5 && plain >= 3, `${found} ${plain}`);
+});
+
+test("an endorsement has another side: the rival can be backed instead, and the other party costs you at home", () => {
+  const g = start("OH", "R", 3); let done = 0;
+  for (let q = 0; q < 24 && !done; q++) { g.run(next);
+    const it = J(g, `G.inbox.find(i=>i.sub=="endorse"&&i.st=="open"&&i.rv)||null`); if (!it) continue; done = 1;
+    assert.ok(it.body.includes(g.run(`who(${it.rv}).nm`))); assert.ok(it.opts.some(o => o.id === "riv"));
+    const run = o => J(g, `(()=>{const K=G;G=structuredClone(G);try{const a=who(${it.mid}).mem.length,b=who(${it.rv}).mem.length;inboxAct(${it.id},"${o}");return{a:who(${it.mid}).mem.slice(a).map(e=>Math.sign(e.w)),b:who(${it.rv}).mem.slice(b).map(e=>Math.sign(e.w)),d:G.dl.filter(d=>d.k=="endorse"&&d.st=="open").map(d=>d.mid)}}finally{G=K}})()`);
+    const y = run("yes"), r = run("riv"), n = run("no"); assert.deepEqual([y.a, y.b, y.d.includes(it.mid)], [[1], [-1], true]); assert.deepEqual([r.a, r.b, r.d.includes(it.rv)], [[-1], [1], true]); assert.deepEqual([n.a, n.b], [[-1], [1]]); }
+  assert.ok(done, "no contested endorsement in six years");
+  const x = J(g, `(()=>{const m=members("SH").find(m=>m.p=="D"),ZP=[],k=pub;pub=(a,w)=>ZP.push([a,w]);try{const e=endorseMinds(m),L=myLeader("SH"),n=L.mem.length;G.me.dl=-20;endorseHeard(m,null);G.me.dl=20;endorseHeard(m,null);return{c:e.cross,L:L&&L.p,n:L.mem.length-n,ZP,s:endorseSays(m)}}finally{pub=k}})()`);
+  assert.deepEqual([x.c, x.L], [true, "R"]); assert.ok(x.ZP[0][1] < 0 && x.ZP[1][1] > 0); assert.match(x.s, /other party/);
+});
+
+test("only a governor spends the state's money on a plant agreement", () => {
+  for (const off of [0, 1]) { const g = start("NC", "R", 5); g.run(`if(${off}){G.off=1;syncSeat();setExec("gov",G.me)}`); g.run(next);
+    const r = J(g, `(()=>{G.cap=4;const s=sxRng(()=>{const j=enStart(G.S[G.home],"gas",.6,"util","demand");j.opp=.5;const s=STY.plant.mk(j.id);sxAsk(s,0);return s}),r=G.S[G.home].res,j=enHome().pj.find(x=>x.id==s.d.jid),c=j.cost;sxDo(s.id,"meet");return{res:G.S[G.home].res-r,up:j.cost/c,t:s.act[0].r}})()`);
+    assert.equal(r.res < 0, !!off); assert.ok(r.up > 1.01); assert.match(r.t, off ? /The state pays/ : /The utility pays for it/); }
+});
+
+test("contracting scandals come one at a time and are not copies", () => {
+  const S = []; for (const c of [["OH", "R", 3], ["TX", "D", 9]]) { const g = start(...c); let L = [];
+    for (let q = 0; q < 44; q++) { g.run(next); L = L.concat(J(g, `sxOpen().filter(s=>s.k=="cor").map(s=>({id:s.id,q:s.t0,l:s.d.loss,w:s.d.wh}))`)); assert.ok(J(g, `sxOpen().filter(s=>s.k=="cor").length`) <= 1); }
+    const U = [...new Map(L.map(x => [x.id, x])).values()]; U.forEach((x, i) => { assert.ok(x.w); if (i) assert.ok(x.q - U[i - 1].q >= 10); }); assert.equal(new Set(U.map(x => x.l)).size, U.length); S.push(U.length); }
+  assert.ok(S.reduce((a, b) => a + b) >= 4, S.join());
+});
+
+test("someone from the neighborhood meeting comes back the next quarter, whatever you did", () => {
+  const seen = {};
+  for (const [oid, sd] of [["me", 3], ["me", 8], ["me", 12], ["ign", 4], ["send", 5]]) { const g = start("OH", "D", sd, "organizer");
+    g.run(`${next};G.me.oo.org=14;crewS();sxOpen().filter(s=>s.k=="crw").forEach(s=>s.open=0);G.cap=4;sxRng(()=>{const c=G.me.crew;c.ld=[crewMk("vet","door")];c.riv=null;const d={kd:"fight",pk:"hou"},t=sxMake("crw",G.home,{},d,crewWhy(d));d.tt=crewTitle(t);sxAsk(t,0);t.zz=1})`);
+    // reading the card must not schedule anything
+    const id = g.run(`sxOpen().find(s=>s.zz).id`); g.run(`chxNow("s:${id}:${oid}")`); assert.ok(!g.run(`!!G.me.crew.fu`));
+    const cap = g.run("G.cap"); g.run("G.cap=0"); if (oid === "me") { g.run(`sxDo(${id},"me")`); assert.ok(!g.run(`!!G.me.crew.fu`), "a refusal schedules nothing"); } g.run(`G.cap=${cap}`);
+    g.run(`sxDo(${id},"${oid}")`); assert.ok(g.run(`!!G.me.crew.fu`)); g.run("G=JSON.parse(JSON.stringify(G))"); g.run(next);
+    const b = J(g, `(()=>{const s=sxOpen().find(s=>s.k=="crw"&&s.d.kd=="back");return s?{id:s.id,ok:s.d.ok,n:s.d.vol.m.nm,t:sxAskOf(s).t,b:sxAskOf(s).body,o:sxAskOf(s).opts.filter(o=>!o.lock).map(o=>o.id)}:null})()`);
+    assert.ok(b, `${oid} ${sd}: nobody came back`); assert.ok(b.b.includes(b.n) && b.o.length >= 2); assert.doesNotMatch(b.b + b.t, /undefined|former official/); if (oid === "ign") assert.equal(b.ok, 0); seen[b.ok] = 1;
+    if (b.o.includes("brun")) { g.run(`sxDo(${b.id},"brun")`); assert.ok(J(g, `G.me.crew.ld.map(l=>l.m.nm)`).includes(b.n)); } else { g.run(`G.cap=4;sxDo(${b.id},"${b.ok ? "bstr" : "bans"}")`); assert.ok(!g.run(`G.sx.st.some(s=>s.id==${b.id}&&s.open)`)); } }
+  assert.ok(seen[0] && seen[1], "both a pleased and a let-down neighbor were seen");
+});
+
+test("the word for a chance matches the chance: casework, stuck cases, projects and the party's backing", () => {
+  const band = p => p <= .1 ? 1 : p <= .35 ? 2 : p < .65 ? 3 : p < .9 ? 4 : 5; let cases = 0;
+  const g = start("OH", "R", 3); g.run(next);
+  for (const stf of [0, 1, 2, 3]) for (const sd of [1, 2, 3]) { const id = g.run(`G.inbox.forEach(i=>i.st="done");G.stf=${stf};G.bud=50;G.cap=4;R=${sd * 7919};post("con",{key:"zz${stf}${sd}",cid:G.con[${sd}].id,t:"x",body:"x",dl:3,opts:[{id:"help",l:"h"},{id:"ign",l:"i"}]}).id`);
+    const lv = J(g, `chxNow("i:${id}:help").aim.lv`), p = Math.min(1, .5 + .12 * stf); assert.equal(lv, band(p), `staff ${stf}: ${p}`); cases++; }
+  assert.equal(cases, 12); assert.equal(g.run("CXO"), null, "nothing is noted in the real game");
+  // the same count of tries must not turn an even chance into "unlikely", and a lopsided one still gets its word
+  assert.equal(g.run(`cxaLevel(0,1,[1,1,1,1,1,0,0,0,0,0,0,0])`), 3); assert.equal(g.run(`cxaLevel(0,1,[0,0,0,0,0,0,0,0,0,0,0,0])`), 1); assert.equal(g.run(`cxaLevel(0,0,[0,0,0,0,0])`), 0); assert.equal(g.run(`cxaLevel(0,1,[.45,.45,.45,.45,.45])`), 3);
+  // sampling: an even question asked many times is called unlikely or likely only rarely
+  const bad = g.run(`(()=>{let bad=0;for(let t=0;t<400;t++){const f=[];while(cxaMore(0,1,f))f.push(hn(t+1,f.length+.5)<.47?1:0);if(cxaLevel(0,1,f)!=3)bad++}return bad/400})()`); assert.ok(bad < .2, `${bad} of even questions got a lopsided word`);
+});

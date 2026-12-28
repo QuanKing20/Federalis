@@ -52,15 +52,17 @@ function chxFacts(a,rec,sid){const b=chxSnap(sid),F=[],put=x=>F.push(x),who1=new
 // ---------- trying an answer on a copy ----------
 // Tries the answer behind a key on a copy of the game: {facts, roll, sid}, or null if the answer refused or failed. Everything outside G that an answer can touch is put back.
 // The plan is made INSIDE the trial, when G is already the copy, so nothing it looks up can be a piece of the real game. (A plan made outside once held the real bill, and drawing the card signed and vetoed it.)
-function chxTry(key,seed){const g0=G,keep=[ICH,STC,CD,R,tab,msg,IX,SXV,CHV,PRO,TTL,TXT,TTLX,DR,DRC,DFID,CXW,CXREV,hnK,rndB,rndH,rndN,CBCQ,CBCM,HM,CHVO,DKS,QREP],why=[...CHWHY],q0=typeof CAST!="undefined"?CAST.quiet:0,rk=typeof CAST!="undefined"?[...CAST.rank]:null;
+function chxTry(key,seed){const g0=G,keep=[ICH,STC,CD,R,tab,msg,IX,SXV,CHV,PRO,TTL,TXT,TTLX,DR,DRC,DFID,CXW,CXREV,hnK,rndB,rndH,rndN,CXO,CBCQ,CBCM,HM,CHVO,DKS,QREP],why=[...CHWHY],q0=typeof CAST!="undefined"?CAST.quiet:0,rk=typeof CAST!="undefined"?[...CAST.rank]:null;
  const f0=[render,talk,signAsk,sxOpenFile,qrOpen,sv];let out=null;CXDRY++;
  try{G=structuredClone(g0);IX=null;cbcReset();if(typeof CAST!="undefined")CAST.quiet=1;
   render=talk=signAsk=sxOpenFile=qrOpen=()=>{};sv=()=>true;
   if(seed){R=(R^Math.imul(seed,0x9e3779b1))|0;if(G.sx&&G.sx.r!=null)G.sx.r=(G.sx.r^Math.imul(seed,0x85ebca6b))|0;hnK=seed*1.618;rndN=0;rndB=seed==1||seed==-1?-1:seed==2||seed==-2?1:0;rndH=seed==1||seed==-2?-1:seed==2||seed==-1?1:0}
-  const p=chxPlan(key);if(!p)return null;const sid=p.sid,a=chxSnap(sid);CXW=[];const ok=p.fn();out=chxFacts(a,CXW,sid);out.roll=p.roll;out.auto=p.auto;if(p.aim)out.ask={...p.aim,read:null};if(ok===false){if(out.some(f=>f.t!="set"))out.push({t:"open",k:"open",w:0,sig:out.some(f=>f.t=="sig")});else{out=null;CXNO=String(msg||"")}}
-  if(out&&p.aim){CXW=null;rndN=0;try{out.aim=p.aim.read()}catch(e){out.aim=null}}if(out&&p.auto)out.you=p.you()}
+  const p=chxPlan(key);if(!p)return null;const sid=p.sid,a=chxSnap(sid);CXW=[];CXO={p:null,cid:p.aim&&p.aim.cid};const ok=p.fn();out=chxFacts(a,CXW,sid);out.roll=p.roll;out.auto=p.auto;if(p.aim)out.ask={...p.aim,read:null};if(ok===false){if(out.some(f=>f.t!="set"))out.push({t:"open",k:"open",w:0,sig:out.some(f=>f.t=="sig")});else{out=null;CXNO=String(msg||"")}}
+  if(out&&p.aim){CXW=null;rndN=0;try{out.aim=p.aim.read()}catch(e){out.aim=null}
+   // with fair dice a chance that was noted says more than the way this one try fell
+   if(!rndB&&out.aim!=null&&!p.aim.num&&CXO.p!=null)out.aim=CXO.p}if(out&&p.auto)out.you=p.you()}
  catch(e){out=null}
- finally{G=g0;[ICH,STC,CD,R,tab,msg,IX,SXV,CHV,PRO,TTL,TXT,TTLX,DR,DRC,DFID,CXW,CXREV,hnK,rndB,rndH,rndN,CBCQ,CBCM,HM,CHVO,DKS,QREP]=keep;[render,talk,signAsk,sxOpenFile,qrOpen,sv]=f0;CHWHY.clear();for(const[k,v]of why)CHWHY.set(k,v);if(rk){CAST.quiet=q0;CAST.rank.clear();for(const[k,v]of rk)CAST.rank.set(k,v)}CXDRY--}
+ finally{G=g0;[ICH,STC,CD,R,tab,msg,IX,SXV,CHV,PRO,TTL,TXT,TTLX,DR,DRC,DFID,CXW,CXREV,hnK,rndB,rndH,rndN,CXO,CBCQ,CBCM,HM,CHVO,DKS,QREP]=keep;[render,talk,signAsk,sxOpenFile,qrOpen,sv]=f0;CHWHY.clear();for(const[k,v]of why)CHWHY.set(k,v);if(rk){CAST.quiet=q0;CAST.rank.clear();for(const[k,v]of rk)CAST.rank.set(k,v)}CXDRY--}
  return out}
 // What "do this answer" means for a key: i:<item>:<answer>, s:<story>:<answer>, and ~ for leaving it unanswered.
 // Other panels join with a prefix of their own: CXP.<prefix>=rest=>fn, where fn applies the choice (and returns false if it is refused). See chxAct.
@@ -93,7 +95,7 @@ function chxStep(key){const sg=chxSig();if(sg!==CXSIG){CXC.clear();CXSIG=sg}let 
  const lv=c.x&&!c.xs?null:hi;if(A&&!A.num&&!c.fair.every(v=>v==null)&&cxaMore(lo,lv,c.fair))return null;
  const aim=!A?null:A.num?{num:1,n:c.runs[3].aim,say:A.say}:{q:A.q,s:A.s,lv:cxaLevel(lo,lv,c.fair)},you=c.runs[0].auto&&c.runs.every(x=>x.you===c.runs[0].you)?c.runs[0].you:null;
  c.out={...chxMerge(c.runs),roll:c.runs[0].roll,aim,you,torn:!!c.runs[0].auto&&you==null,why:cxlOf(key)};return c.out}
-function chxNow(key){let o=null;for(let i=0;i<20&&!o;i++)o=chxStep(key);return o}
+function chxNow(key){let o=null;for(let i=0;i<40&&!o;i++)o=chxStep(key);return o}
 
 // ---------- words ----------
 const chxAmt=(w,a,b,c)=>{const x=Math.abs(w);return x>=c?"much ":x>=b?"":x>=a?"a little ":"slightly "};
@@ -105,7 +107,7 @@ function chxSay(f,past,o={}){const up=f.w>0,dir=f.w>0?"up":f.w<0?"dn":"eq",B=t=>
   case"who":{const m=f.id!=null?who(f.id):null;return{dir,m,h:`${B(chxNm(f))} ${past?"is":"will be"} ${chxAmt(f.w,1,2.5,6)}${up?"warmer":"cooler"} toward you.${f.txt&&!o.brief?` <i>${past?"Remembers":"Will remember"}: ${esc(chxCut(f.txt,96))}.</i>`:""}`}}
   case"grp":return{dir,ic:"handshake",h:`${B("The "+GNAME(f.g).replace(/^The /,""))} ${past?(/ers$/.test(GNAME(f.g))?"think":"thinks"):"will think"} ${chxAmt(f.w,1.5,3,8)}${up?"better":"worse"} of you.`};
   case"pub":return{dir,ic:"people",h:`${B("Voters")} ${past?"hold":"will hold"} it ${up?"in your favor":"against you"}${Math.abs(f.w)<.5?", mildly":Math.abs(f.w)>=2?", strongly":""}.${f.txt&&!o.brief?` <i>On your record: ${esc(chxCut(f.txt,96))}.</i>`:""}`};
-  case"deal":return f.by=="me"?{dir:"tie",ic:"quill",h:`${B(past?"You gave your word":"You give your word")}: ${esc(chxCut(f.txt,100))}${f.due!=null?`, by ${esc(qlab(f.due))}`:""}.`}:{dir:"up",ic:"quill",h:chxTheirs(f,past)};
+  case"deal":return f.by=="me"?{dir:"tie",ic:"quill",h:`${B(past?"You gave your word":"You give your word")}: ${esc(chxCut(f.txt,100))}${f.due!=null?`, by ${esc(qlab(f.due))}`:""}.${past?"":{trade:" Break it and they turn on you, and word gets around.",pledge:" Break it and it costs you far more than you gain today."}[f.dk]||""}`}:{dir:"up",ic:"quill",h:chxTheirs(f,past)};
   case"jobs":return{dir,h:`${B("About "+Math.max(1,Math.round(Math.abs(f.w)/(Math.abs(f.w)>=1000?100:10))*(Math.abs(f.w)>=1000?100:10)).toLocaleString("en-US")+" jobs")} ${past?(up?"saved or added":"lost"):(up?"will be saved or added":"will be lost")} in ${esc(sn(G.home))}.`};
   case"agb":{const[l,a]=f.ag.split("|");return{dir:up?"dn":"up",h:`${B("The "+agNm(l,a))}: about ${Math.abs(f.w)} ${up?"more":"fewer"} people waiting on their cases.`}}
   case"word":return f.by=="me"?{dir:f.ok?"up":"dn",ic:"quill",h:(f.ok?`${B(past?"You kept your word":"Keeps your word")}: ${esc(chxCut(f.txt,100))}.`:`${B(past?"You broke your word":"Breaks your word")}: ${esc(chxCut(f.txt,100))}.`)+chxHeld(f,past)}:{dir:f.ok?"up":"dn",ic:"quill",h:f.ok?`${B("A promise to you is kept")}: ${esc(chxCut(f.txt,80))}.`:`${B("A promise to you is broken")}: ${esc(chxCut(f.txt,80))}.`};
