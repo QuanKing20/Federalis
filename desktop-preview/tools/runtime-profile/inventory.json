@@ -1,5 +1,5 @@
 {
-  "HOW_TO_PLAY.txt": "e6f2407249da1c2cff48827be2676ab318fc6f941526ecfbc4b4c092bbea5204",
+  "HOW_TO_PLAY.txt": "dd9ce90e0bea69c5874c04b1c64127887078e28eb4274fe95e005f6c54404f4b",
   "assets/ch79-fonts/IBM-Plex-Sans-OFL.txt": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
   "assets/ch79-fonts/IBMPlexSans_400Regular.ttf": "8685116dfbcfa639621631c4af0ad62e52ddeb9979acbec0007ccef2e4801a27",
   "assets/ch79-fonts/IBMPlexSans_400Regular_Italic.ttf": "e19b5bbc2e981e56a8ddee321146b0a207c3c60a2cb940b4ff7c42c5e6c0718e",
@@ -2032,7 +2032,7 @@
   "src/graphics-office.js": "db85948be5685b75ee299a7b1a66b1f6ecbddf0d80b1de27fdda46ef4e3b00bf",
   "src/graphics-people.css": "5abc7f8dc951c8e7c2543e33f646beed4ec4de6535c800d527e24d82d0be2316",
   "src/grassroots.js": "e123ad3bc23743e1d6421bdf44e7df8c125b01746fddaf8b7f772c5899e8bc9d",
-  "src/help.js": "1f93ea2181e5026186b3a71cf82d705ac4e9ba42cdf64ef367ae1f2bb922e80f",
+  "src/help.js": "d44eb546e8e60ba79a16a0c74cab87f6592a2643614b77304cd7e33040801b44",
   "src/helpers.js": "3eadb1ba50ea86a6751efd03d0135f8505f411ef71da1750dc6e73ef933e89ce",
   "src/hq.js": "d6f36423c65a6ce30a6d1c9d02f1edad1099656b4d6618ad2c52d386e42fb6ef",
   "src/install.js": "0e319c031a93931925d17f0270d46627a7314b24786e5923661e0a7044e514f5",
