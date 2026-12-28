@@ -28,9 +28,9 @@ The campaign panel used to rank moves by their worth on voting day. Pressing the
 | Nothing | 0 | 0 |
 | First button each time | 10 | 7 |
 | Biggest number each time | 14 | 9 |
-| Timed: party and voters early, money late, practice last | 24 | 16 |
+| Timed: party and voters early, money late, practice last | 24 | 17 |
 
-Given the nomination, 60 runs each: 30 wins doing nothing, 34 with first-button and 34 with timed play. State House, sitting member, 60 runs each: a close district 29 (nothing), 29 (first button), 50 (timed); a safe district 60, 60, 60; a hostile one 4, 4, 11 (hostile and safe measured before the last debate fix to the timed player).
+Given the nomination, 60 runs each: 30 wins doing nothing, 34 with first-button and 34 with timed play. State House, sitting member, 60 runs each: a close district 29 (nothing), 29 (first button), 47 (timed); a safe district 60, 60, 60; a hostile one 4, 4, 11 (hostile and safe measured before the last debate fix to the timed player).
 
 **Simplifications.** Two rivals in a primary; the 2016 Republican field had 17. That makes a nomination easier than in life. Rivals' own organization is not built from leaders.
 Test: `candidate-qa/advice-worth-following.cjs`.
