@@ -52,5 +52,5 @@ test("with every slot full, the refused career is not replaced and the player is
   assert.match(r.title.note, /slots are full/);
   assert.equal(r.after.A.nm, "Old Career");
   assert.equal(r.after.A.text, r.before);
-  assert.match(r.after.error, /slots are full/);
+  assert.match(r.after.error, /not being autosaved.*slots are full.*Export this career.*delete a kept career.*Retry autosave/s);
 });
