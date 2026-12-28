@@ -1,3 +1,7 @@
+## Dec 28 DIFFERENT LOOKS FOR THE PEOPLE YOU DEAL WITH (`claude/project-thread-53dljc`)
+- 2026-12-28: `castApart` keeps look-alikes apart among the people the player deals with; five people age in the right order in new careers; long careers get more paintings back within the 15-year rule (docs/research/portrait-casting.md). A letter says how its sender stands with the player in a sentence (`relLine`). Tests: tests/looks-apart-1228.test.js, tests/meetings-and-career-1228.test.js.
+- Open: from about year 14 some new acquaintances have no painting; the 15-year rule and 269 paintings do not allow more.
+
 ## Dec 28 PAINTINGS FOR EVERYONE THE PLAYER DEALS WITH, LATE IN A CAREER (`claude/project-thread-53dljc`)
 - 2026-12-28: women's paintings could run out after about 11 years because the reserve counted all paintings together. Men's and women's are now counted apart, and strangers on the front page stop using them earlier (docs/research/portrait-casting.md, rule 1). Tests: tests/casting.test.js, two more careers in tests/casting-careers.test.js.
 
