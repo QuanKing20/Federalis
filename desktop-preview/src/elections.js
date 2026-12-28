@@ -641,7 +641,9 @@ function cpJusticeH() {
     ["In prison", Math.round(occ * 100) + "% full", Math.round(inm).toLocaleString("en-US") + " of " + Math.round(J.cap).toLocaleString("en-US") + " beds", Math.min(100, occ * 100), occ > 1.05 ? "bad" : occ > .92 ? "warn" : "ok", occ > 1 ? "Over capacity" : "Room to spare: " + Math.round((1 - occ) * 100) + "%", sp(4, 100, "#7fc79b")],
     ["Back within 3 years", Math.round(J.rr * 100) + "%", "of those released are re-arrested", J.rr * 100, J.rr > .5 ? "bad" : "ok", "Rehabilitation, crowding, sentence length and joblessness all move this", sp(5, 100, "#e0796f")]];
   const cells = stg.map((x, i) => `<li class="cpj-s cpj-${x[4]}"><small>${esc(x[0])}</small><b>${esc(x[1])}</b><span>${esc(x[2])}</span><div class="cpj-bar" aria-hidden="true"><i style="width:${Math.max(3, Math.min(100, x[3]))}%"></i></div><em>${esc(x[5])}</em>${x[6] || ""}</li>${i < stg.length - 1 ? '<li class="cpj-arr" aria-hidden="true">›</li>' : ""}`).join("");
-  return `<section class="cp cp-justice" aria-label="How the justice system is working"><h3>Where the system holds and where it strains</h3><ol class="cpj-row">${cells}</ol></section>`;
+  const bad = stg.filter(x => x[4] == "bad"), warn = stg.filter(x => x[4] == "warn"), weak = bad[0] || warn[0];
+  const call = weak ? `<p class="cpj-weak"><b>Weakest link: ${esc(weak[0])}.</b> ${esc(weak[1])} ${esc(weak[2])}. ${esc(weak[5])}.${bad.length + warn.length > 1 ? " Also under strain: " + esc(bad.concat(warn).filter(x => x !== weak).map(x => x[0]).join(", ")) + "." : ""}</p>` : `<p class="cpj-weak cpj-fine"><b>No stage is under strain.</b> Every step from offense to release is holding.</p>`;
+  return `<section class="cp cp-justice" aria-label="How the justice system is working"><h3>Where the system holds and where it strains</h3><ol class="cpj-row">${cells}</ol>${call}</section>`;
 }
 // ---- Nation: the home state against the other forty-nine on six measures (rank and spread), pure reading of G.S.
 function cpNationH() {

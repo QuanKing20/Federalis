@@ -77,4 +77,16 @@ test("Executive: the governor has a large portrait, zero counters fold to one li
     assert.ok(r.bottom <= 850, "all seven departments are above the fold: " + r.bottom);
   } finally { await browser.close(); }
 });
+test("Justice: five large stages and a weakest-link callout in words", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { tab = "Justice"; render(); }); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => ({ n: document.querySelectorAll(".cpj-s").length, fs: parseFloat(getComputedStyle(document.querySelector(".cpj-s b")).fontSize), call: (document.querySelector(".cpj-weak") || {}).textContent || "", top: document.querySelector(".cpj-row").getBoundingClientRect().bottom }));
+    assert.equal(r.n, 5);
+    assert.ok(r.fs >= 40, "stage value is large: " + r.fs);
+    assert.ok(/Weakest link: |No stage is under strain/.test(r.call), "callout names the weakest link: " + r.call);
+    assert.ok(r.top <= 760, "the flow is above the fold: " + r.top);
+  } finally { await browser.close(); }
+});
 
