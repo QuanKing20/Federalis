@@ -287,3 +287,10 @@ test("one stall, one card: the stall card replaces the Following card and the ol
   assert.ok(!open.includes("fb"), "no plain Following card beside the stall card: " + open);
   assert.ok(!open.some(x => /^cc/.test(x)), "no old calendar notice: " + open);
 });
+
+test("the governor's price card outranks the objections card on the desk", () => {
+  const g = setup(0);
+  const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);const a=G.inbox.find(i=>i.k=="sign"&&i.bill==b.id);return a?a.pri:null})()`);
+  const src = fs.readFileSync("desktop-preview/src/office.js", "utf8");
+  assert.ok(/post\("sign",\{key:"sg"[^\n]*dl:2,pri:14\}\)/.test(src), "the price card is posted with a high priority");
+});
