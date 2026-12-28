@@ -126,3 +126,25 @@ test("file storage (no IndexedDB) keeps the earlier career too, or leaves the au
     assert.equal(r.ok, false); assert.equal(r.a, "Boris Quill", "the autosave was not replaced");
   } finally { await b.close(); }
 });
+
+test("two windows: one plays career A, the other starts career B; neither career is lost", { timeout: 240000 }, async t => {
+  if (!pw) return t.skip("Playwright not installed");
+  await withGame(47956, async ctx => {
+    const w1 = await ctx.newPage(); await w1.goto("http://127.0.0.1:47956/"); await w1.waitForTimeout(2000);
+    assert.ok(await begin(w1, "Alma Rivera")); await advance(w1);                     // window 1: Alma owns the autosave
+    const w2 = await ctx.newPage(); await w2.goto("http://127.0.0.1:47956/"); await w2.waitForTimeout(2500);
+    assert.ok(await begin(w2, "Boris Quill")); await advance(w2);                     // window 2: Boris starts; Alma is kept, Boris owns the autosave
+    assert.equal((await names(w2)).A, "Boris Quill");
+    // window 1 is still showing Alma, whose autosave it believes it owns: its next autosave must not replace Boris
+    await w1.evaluate(() => { try { qrClose() } catch (e) {} nq(1) }); await w1.waitForTimeout(1500); await settle(w1);
+    const r1 = await w1.evaluate(() => ({ open: G && G.me.nm, err: SB.errors.A || "" }));
+    assert.equal(r1.open, "Alma Rivera", "window 1 keeps its career open");
+    const n = await names(w2);
+    assert.equal(n.A, "Boris Quill", "window 1 did not overwrite the other window's autosave: " + JSON.stringify(n));
+    assert.ok(Object.entries(n).some(([k, v]) => k !== "A" && v === "Alma Rivera"), "Alma is still stored: " + JSON.stringify(n));
+    assert.match(r1.err, /another tab|Export it or save to another slot/, "window 1 is told its autosave could not be written");
+    // and window 1 can still keep its own progress by saving to a slot of its choice
+    const saved = await w1.evaluate(async () => { const ok = await sv("2", 1); await saveBrowserRefreshArchive(false); return { ok, nm: SB.metas["2"] && SB.metas["2"].nm } });
+    assert.ok(saved.ok || saved.nm === "Alma Rivera", "window 1 can save its career to a slot: " + JSON.stringify(saved));
+  });
+});
