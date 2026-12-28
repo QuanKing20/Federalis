@@ -18,6 +18,9 @@ on:
       - 'desktop-preview/src/campaign.js'
       - 'desktop-preview/src/contest.js'
       - 'desktop-preview/src/career.js'
+      - 'candidate-qa/ch161-*.cjs'
+      - 'candidate-qa/desktop-energy-display.cjs'
+      - 'desktop-preview/src/ch107-energy.css'
       - 'desktop-preview/src/energy*.js'
       - 'desktop-preview/src/ch144*.css'
       - 'desktop-preview/src/ch146*.css'
@@ -53,6 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           checks=(
+            ch161-keyboard ch161-energy-probe desktop-energy-display
             ch132-poll-save ch133-pollwatch-scope ch136-poll-district
             ch147-independent-save-purity hourly-independent-contest-init
             hourly-poll-race-office ch147-campaign-message-lifecycle ch148-poll-lifecycle

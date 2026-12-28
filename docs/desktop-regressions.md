@@ -415,3 +415,13 @@ The electricity proposal checks build on #1084. A cut to a bill or to an existin
 | [#440](https://github.com/QuanKing20/Republic/pull/440) | OVERNIGHT — Recover Retry autosave when the desktop worker cannot load | `candidate-qa/overnight-worker-recovery.cjs`, `tests/overnight-worker-recovery.test.js` |
 | [#443](https://github.com/QuanKing20/Republic/pull/443) | OVERNIGHT — Warn before reloading an unsaved quarter after autosave fails | `candidate-qa/overnight-unsaved-quarter.cjs`, `tests/overnight-unsaved-quarter.test.js` |
 | [#637](https://github.com/QuanKing20/Republic/pull/637) | CH151 — Independent desktop save-upgrade and two-tab regression audit (tests only) | `candidate-qa/ch151-backup-transfer.cjs`, `candidate-qa/ch151-save-helpers.cjs`, `candidate-qa/ch151-two-tab-slots.cjs`, `candidate-qa/ch151-interrupted-saves.cjs`, `candidate-qa/ch151-save-upgrades.cjs` |
+
+## Desktop Energy reports and proposals
+
+The state comparison tests use raw grid readings before rounding. The policy checks exercise state and federal eligibility, late starts and draft preservation. The Chromium checks cover keyboard focus, generation totals and the Energy screen at three career stages. The profile script supports paired captures to compare save data and random state across display changes.
+
+| Source | Scenario | Check |
+| --- | --- | --- |
+| [#408](https://github.com/QuanKing20/Republic/pull/408) | CH107: Energy national comparison and project timeline accuracy | `tests/energy-comparison.test.js`, `candidate-qa/desktop-energy-display.cjs` |
+| [#476](https://github.com/QuanKing20/Republic/pull/476) | V12 Energy • policy workbench, jurisdiction and effective-date corrections (source-only) | `tests/energy-templates.test.js` |
+| [#1004](https://github.com/QuanKing20/Republic/pull/1004) | CH161 fix desktop Energy report and policy defects | `tests/energy-ch161.test.js`, `candidate-qa/ch161-energy-probe.cjs`, `candidate-qa/ch161-keyboard.cjs`, `candidate-qa/ch161-profile.cjs` |
