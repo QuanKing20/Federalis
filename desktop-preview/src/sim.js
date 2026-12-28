@@ -1,5 +1,5 @@
 "use strict";
-function tick(sim){const n=G.n,S=G.S,h=S[G.home];
+function tick(sim){const n=G.n,S=G.S,h=S[G.home];if(G.camp&&G.camp.k==="pres")natSnap(G.camp);
  n.q++;if(G.off>=0){G.yrs+=.25;const hy=G.me.hy||(G.me.hy={});hy[G.off]=(hy[G.off]||0)+.25}distSync();if(n.q>=16&&G.ra==null&&typeof reappNews=="function")reappNews();if(n.q>=20&&G.rc==null&&typeof reappEV=="function")reappEV();svTick();wrTick();
  natStep(n);
  for(const id in S){const s=S[id];

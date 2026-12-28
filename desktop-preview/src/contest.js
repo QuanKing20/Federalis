@@ -123,7 +123,7 @@ function buildContest(k,yr,o={}){const me=G.me,h=h0(),C={id:G.cid=(G.cid||0)+1,k
   L.forEach(x=>regCand(C,x))}
  if(!o.npc&&me.aff=="I"){C.ind=me;C.indN="Independent";regCand(C,me)}
  if(hd&&runs&&hd.aff=="I"&&!hd.P){C.ind=hd;C.indN=hd.pl||"Independent";regCand(C,hd)}
- C.iss=issuesOf(C.st);C.bl=blocsOf(C.st);C.hid={nz:cl(gs()*1.5,-LOCALCAP,LOCALCAP),ld:gs()*.9,tu:gs()*.8,sw:gs()*1.3,sd:C.id*17+yr+(G.pws||0)};
+ C.iss=issuesOf(C.st);C.bl=blocsOf(C.st);C.hid={nz:cl(gs()*1.5,-LOCALCAP,LOCALCAP),ld:gs()*.9,tu:gs()*.8,sw:gs()*1.3,sd:C.id*17+yr+(G.pws||0)};natCap(C);
  [...C.hop.D,...C.hop.R].forEach(x=>cs(C,x));
  // Independent entrants also need a campaign stock at declaration, not on the first poll/read.
  if(C.ind)cs(C,C.ind);hoBacked(C);return C}
@@ -151,6 +151,11 @@ const SENFLOOR=67;
 const nidV=x=>x>65?65+(x-65)*.25:x,APPRW=.3;
 // Hidden local factors are bounded: a swing the player could not have seen stays inside what late polls really miss by (about 5 points of margin).
 const LOCALCAP=3;
+// The two hidden national factors of a presidential race together stay inside the same bound. National polls missed the margin by 6.0 points in 1980 and 3.9 in 2020
+// (AAPOR task force, docs/research/presidential-poll-miss.md), and 3 points of share is 6 of margin; before this a run could lose more than 4 of share to things no poll had shown.
+function natCap(C){if(C.k==="pres"&&C.hid){const h=C.hid;h.ld=cl(h.ld,-LOCALCAP,LOCALCAP);h.sw=cl(h.sw,-LOCALCAP-h.ld,LOCALCAP-h.ld)}}
+// The terms of a presidential race averaged over the country, weighted by population: what a national result is made of, where one state's terms would mislead. Pure.
+function natTerms(C,o={}){const T={};let W=0;for(const id in G.S){const w=G.S[id].pop;W+=w;for(const p of termsOf(C,{st:id,dl:G.S[id].lean,...o}).x.P)T[p[0]]=(T[p[0]]||0)+p[1]*w}return Object.keys(T).map(k=>[k,T[k]/W]).filter(x=>Math.abs(x[1])>.001)}
 function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),D=o.nom&&o.nom.D||cand(C,"D"),R=o.nom&&o.nom.R||cand(C,"R"),d=cs(C,D),r=cs(C,R),fq=k=="pres"||k=="uss"||k=="ush",mood=fq?.6*S.mood+.4*G.n.mood:.6*h0().mood+.4*G.n.mood,ps=fq?G.n.pp:G.gov.p,dl=o.dl!=null?o.dl:C.dl,sa=C.sa[st]||{D:0,R:0},bl=blocsOf(st),iss=k=="pres"?issuesOf(st):C.iss,s1=G.me.p=="D"?1:-1;
  const pb=["u","s","r"].reduce((a,b)=>a+bl[b]*(d.pr[b]-r.pr[b]),0)*2.4,isT=iss.reduce((a,x)=>a+x.sal*(ISSD[x.k]*.9+recT(C,D,x.k)-recT(C,R,x.k))*.9,0);
  const ex=[["Name recognition",1.8*(nidV(d.nid)-nidV(r.nid))/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0))],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];
@@ -292,7 +297,7 @@ function aiAct(C,f){const targets=C.k=="pres"?adTargets(C):null,gen=C.ph=="gen",
   if(C.k=="pres"){const near=targets(c).slice(0,6);
    const nat=s.st=="air"?.4:.6;buyAds(C,c,amt*nat*(s.st=="ground"?.5:.8),"nat");near.forEach(id=>buyAds(C,c,amt*(1-nat)/6*(s.st=="ground"?.5:.8),id));if(s.st=="ground"||s.st=="frontrunner")buyField(C,c,amt*.3)}
   else if(s.st=="ground"){buyField(C,c,amt*.55);buyAds(C,c,amt*.45)}else if(s.st=="frontrunner"){buyAds(C,c,amt*.45);buyField(C,c,amt*.25)}else buyAds(C,c,amt);
-  if(s.st=="attack"&&opp&&gen&&!(opp.P&&typeof rvTruceWith=="function"&&rvTruceWith(c))){const r=hit(C,c,opp,amt/UNT(contestOffice(C),C.st)/(C.k=="pres"?totPop()*.4:1));if(opp.P&&rnd()<.5)C.atk=(C.atk||0)+1}
+  if(s.st=="attack"&&opp&&gen&&!(opp.P&&typeof rvTruceWith=="function"&&rvTruceWith(c))){const r=hit(C,c,opp,amt/UNT(contestOffice(C),C.st)/(C.k=="pres"?totPop()*.4:1));if(opp.P){C.hitBy={q:G.n.q,nm:c.nm,on:r.w[1],back:r.back?1:0};if(rnd()<.5)C.atk=(C.atk||0)+1}}
   if(inc&&rnd()<.5)s.end=Math.min(3,s.end+.15)}}
 // ---- resolution
 // Maine and Nebraska give two electoral votes to the statewide winner and one to the winner of each congressional district. Offsets are each district's 2024 presidential
@@ -303,7 +308,7 @@ function stEV(id,lean,statewide,winOf){const v={D:0,R:0,I:0};v[statewide]+=2;for
 function evAdd(ev,e,id){if(e.ev){for(const k in e.ev)ev[k]+=e.ev[k]}else ev[e.w]+=id=="DC"?3:ev_(G.S[id])}
 function stRes(C,id,dl){const x=shareOf(C,{st:id,dl}),w=winP(x.V);return{...x,w}}
 function resolve(C){const res={k:contestOffice(C),yr:C.yr,D:C.nom.D,R:C.nom.R,I:C.ind,st:{}};
- if(C.k=="pres"){const ev={D:0,R:0,I:0},ids=Object.keys(G.S);for(const id of ids){const r=stRes(C,id,G.S[id].lean);res.st[id]={V:r.V,sh:r.sh,w:r.w};if(EVSPLIT[id]){res.st[id].ev=stEV(id,G.S[id].lean,r.w,dl=>stRes(C,id,dl).w)}evAdd(ev,res.st[id],id);if(id==G.home)res.P=r.P}
+ if(C.k=="pres"){const ev={D:0,R:0,I:0},ids=Object.keys(G.S);for(const id of ids){const r=stRes(C,id,G.S[id].lean);res.st[id]={V:r.V,sh:r.sh,w:r.w};if(EVSPLIT[id]){res.st[id].ev=stEV(id,G.S[id].lean,r.w,dl=>stRes(C,id,dl).w)}evAdd(ev,res.st[id],id)}res.P=natTerms(C);
   const r=stRes(C,"DC",78);ev[r.w]+=3;res.st.DC={V:r.V,sh:r.sh,w:r.w};res.ev=ev;const tot=ev.D+ev.R+ev.I,maj=ecMaj(tot),lead=ecWin(ev,maj);res.maj=maj;
   if(lead)res.w=lead;else{const ct=contingent(C,ev,res.st);res.cont=ct;res.w=ct.w}res.close=Object.entries(res.st).sort((a,b)=>Math.abs(a[1].sh-50)-Math.abs(b[1].sh-50)).slice(0,3).map(x=>x[0]+" "+f1(x[1].sh))}
  else{const r=shareOf(C,{});res.V=r.V;res.sh=r.sh;res.P=r.P;const td=tieDraw(C,r.V);res.w=td||winP(r.V);if(td)res.tie=1;res.bl=blocRes(C,r)}

@@ -84,6 +84,9 @@ const rivals=C=>{const me=G.me,L=C.ph=="prim"?(me.aff=="I"?[]:C.hop[me.p].filter
 const inRace=C=>C&&!C.out&&!C.dead&&(C.ph=="prim"?C.hop[G.me.p].includes(G.me)||C.ind===G.me:(C.nom[G.me.p]===G.me||C.ind===G.me));
 function snapTerms(C){const nm=nomAsMe(C),x=shareOf(C,nm?{poll:1,nom:nm}:{poll:1});return{sh:x.sh,t:Object.fromEntries(x.P.map(p=>[p[0],p[1]]))}}
 // What moved the player's share of a party primary since last quarter, in points of that share and by the same measures "Where the primary is decided" lists (not the general-election terms, which say nothing about a nomination).
+// The state of a presidential race at the moment the player advances (tick, before anything moves): the national terms, the projection, which states are yours in it, and the close ones.
+function natSnap(C){if(!C.player||C.ph!=="gen"||!inRace(C)){delete C.nsnap;return}try{const g=presPoll(C),w={};for(const id in g.states)w[id]=g.states[id].win?1:0;
+ C.nsnap={t:Object.fromEntries(natTerms(C,{poll:1}).map(x=>[x[0],+x[1].toFixed(2)])),ev:g.ev,w,cl:Object.values(g.states).filter(x=>Math.abs(x.mg)<5).map(x=>x.id)}}catch(e){delete C.nsnap}}
 function primSnap(C){const me=G.me,p=me.p;try{const L=C.hop[p];return{t:pTerms(C,me,p),sh:primShares(C,L,p)[me.id]||0}}catch(e){return null}}
 function primMoved(C){const n=primSnap(C),o=C.psnap;if(!n||!o)return[];const sc=1/1.5,k=n.sh*(1-n.sh/100)*sc,r=[];
  for(const x in n.t){if(x==="mo"||!PTERM[x])continue;const dl=(n.t[x]-(o.t[x]||0));const pts=dl*k;if(Math.abs(pts)>=.3)r.push([PTERM[x][0].toLowerCase(),pts])}
@@ -249,7 +252,7 @@ function seasonTick(){try{const C=G.camp,me=G.me;if(!C||C.dead||!me||G.off<0||G.
   own1=({0:"seat",1:"gov",2:"pres",3:"ss",4:"ush",5:"uss"})[G.off],same=k===own1,sl=slotMax(),slots=`You have ${sl} schedule slot${sl==1?"":"s"} this quarter and ${mny(G.cash)} in the campaign fund.`,
   hp=st&&st.lab==="trail"?seasonHelp(C):"",line=st&&st.lab!=="ahead"?`${st.lab==="trail"?"You are behind":"Too close to call"}. ${st.txt?st.txt+". ":""}${hp}`.trim():"";
  if(elYear&&!C.sn){C.sn=1;if(st)C.bw={g:st.g,l:st.lab,q:G.n.q};
-  post("camp",{key:"season"+C.id,sub:"season",race:C.id,pri:16,dl:2,t:`Campaign season: ${yr} ${KN[k]||"election"}`,
+  post("camp",{key:"season"+C.id,sub:"season",race:C.id,pri:16,dl:2,t:`Campaign season: ${yr} ${KN[k]?kr(k)+" ":""}election`,
    body:`${yr} is an election year and ${same?"your seat is on the ballot":`you are running for ${kn(k)}`}. ${C.ph==="prim"?"A primary comes first. ":""}${when}\n${seasonPoll(f)}${line?"\n"+line:""}\n${same?`At stake: another term. A loss ends your time as ${OFF()} when the new term begins.`:`This race is for another office. ${calNext(own1,null,yr)===yr?`Your own term as ${OFF()} ends when the new one begins, so a loss leaves you out of office.`:`If you lose, you stay ${OFF()} until your term ends.`}`} ${slots}${G.cash<=0?" The fund is empty, so raising money comes first.":""}`,
    why:"Campaign work happens in the quarters before the election and most of it fades each quarter. Headquarters shows the poll, the race and every campaign action.",
    opts:[{id:"hq",l:"Open campaign headquarters"},{id:"later",l:"Not now"}]});return}
@@ -630,7 +633,7 @@ function campElection(yr,out,mood){if(yr>=2032&&G.rb==null&&G.rc==1&&typeof reap
  if(G.gvx&&G.gvx.yr<=yr)delete G.gvx;
  campStaffEnd();G.camp=null;G.en=mkNight(C,ex,R,yr,out);return R}
 function mkNight(C,ex,R,yr,out){const en={yr,fr:[],sum:[],seen:0,t:0},c=C||ex.find(x=>x.k=="pres")||ex[0];if(!c||!c.res){en.none=1;return en}
- const r=c.res,mine=!!C&&c===C;en.k=contestOffice(c);en.title=`${yr} ${KN[en.k]} election`;en.pl=mine;en.D=r.D&&r.D.nm;en.R=r.R&&r.R.nm;en.I=r.I&&r.I.nm;en.w=r.winner.nm;en.wp=r.w;
+ const r=c.res,mine=!!C&&c===C;en.k=contestOffice(c);en.title=`${yr} ${kr(en.k)} election`;en.pl=mine;en.D=r.D&&r.D.nm;en.R=r.R&&r.R.nm;en.I=r.I&&r.I.nm;en.w=r.winner.nm;en.wp=r.w;
  if(c.k=="pres"){const ids=ORDER_.filter(id=>r.st[id]),step=Math.ceil(ids.length/9);let ev={D:0,R:0,I:0};for(let i=0;i<ids.length;i+=step){const seg=ids.slice(i,i+step);seg.forEach(id=>{const e=r.st[id];evAdd(ev,e,id);});en.fr.push({ids:ids.slice(0,i+step),ev:{...ev},pct:Math.min(100,Math.round((i+step)/ids.length*100)),note:`${seg[seg.length-1]} reports.`})}
   en.res=Object.fromEntries(ids.map(id=>[id,{w:r.st[id].w,sh:r.st[id].sh}]));en.ev=r.ev;en.close=r.close}
  else{const ord=hn(c.id,3)<.5?["r","s","u"]:["u","s","r"],b=Object.fromEntries(r.bl.map(x=>[x.k,x]));const note={r:"Rural counties report first and lean Republican.",s:"Suburban counties report: the race tightens.",u:"Big-city precincts come in late."};
@@ -651,6 +654,12 @@ function mkNight(C,ex,R,yr,out){const en={yr,fr:[],sum:[],seen:0,t:0},c=C||ex.fi
  // and a three-way race cannot infer Republican or independent support from that share.
  en.myPoll=!onBallot||c.k==="pres"||ind?null:pubP&&mine?pubP.two:!c.ind&&Number.isFinite(poll)?(me.p==="D"?poll:100-poll):null;
  try{if(c.k!=="pres"&&c.snap&&c.snap.t&&r.P&&onBallot){const sg=me.p==="D"?1:-1;en.mv=r.P.map(x=>[x[0],(x[1]-(c.snap.t[x[0]]||0))*sg]).filter(x=>Math.abs(x[1])>=.8).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(x=>[x[0],+x[1].toFixed(1)])}}catch(e){}
+ // A presidential result is explained from the national terms and the last projection: one swing reaches every state at once, so close states tend to fall together.
+ if(c.k==="pres"&&onBallot&&!ind){try{const row=(G.pw||[]).filter(x=>x.rk&&x.rk.startsWith("pres|"+yr+"|")&&x.rk.endsWith("|gen")&&x.you>0&&x.opp>0).at(-1),i=row&&c.ind&&Array.isArray(row.f)?(row.f.find(z=>z[1]==="I"&&!z[3])||[])[2]||0:0,s=me.p==="D"?1:-1,N=c.nsnap;
+  if(row)en.myPoll=100*row.you/(row.you+row.opp+i);
+  if(N){en.mv=(r.P||[]).map(x=>[x[0],(x[1]-(N.t[x[0]]||0))*s]).filter(x=>Math.abs(x[1])>=.5).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(x=>[x[0],+x[1].toFixed(1)]);
+   const ev=r.ev[me.p]||0,d=ev-N.ev,L=N.cl.filter(id=>r.st[id]&&r.st[id].w!==me.p).length,W=N.cl.length-L,up=d>0;
+   if(Math.abs(d)>=20)en.map=`The projection you last saw had you at ${N.ev} electoral votes; you finished with ${ev}. ${N.cl.length>1&&(up?W:L)>=N.cl.length*2/3?`Of the ${N.cl.length} states within 5 points in it, you ${up?`won ${W}`:`lost ${L}`}: a national swing moves every state at once, so close states tend to fall the same way.`:"A national swing moves every state at once."}`}}catch(e){}}
  en.cons=consq(C,r);return en}
 // The player's own result separates what the campaign controlled from circumstances, so a loss says what to change.
 // Shown only after the race is decided; the terms are the published model terms, the hidden ones are not listed.
@@ -665,8 +674,8 @@ const RW_WORD={"Partisan lean":"the state’s partisan lean","Incumbency":"incum
 const rwList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 function rwStore(h,o){G.rwl=G.rwl||{};G.rwl[h]=o;const ks=Object.keys(G.rwl);while(ks.length>6)delete G.rwl[ks.shift()]}
 // What moved between the last published poll and the count, in the model's own terms (the quarter's snapshot against the result), for the election-night line. Pure.
-function pollMoved(en){const mv=en&&en.mv;if(!mv||!mv.length)return"";const w=x=>x==="Local factors"?"local factors no poll could see":x==="Late deciders"?"voters who decided late":x==="Turnout"?"turnout":(RW_WORD[x]||x.toLowerCase());
- return "After that poll: "+mv.map(x=>`${w(x[0])} ${x[1]>0?"+":"\u2212"}${f1(Math.abs(x[1]))}`).join(", ")+" (points of share)."}
+function pollMoved(en){const mv=en&&en.mv;if(!mv||!mv.length)return"";const w=x=>x==="Local factors"?(en.k==="pres"?"a national swing no poll had shown":"local factors no poll could see"):x==="Late deciders"?"voters who decided late":x==="Turnout"?"turnout":(RW_WORD[x]||x.toLowerCase());
+ return (en.k==="pres"?"Since your last quarter ended: ":"After that poll: ")+mv.map(x=>`${w(x[0])} ${x[1]>0?"+":"\u2212"}${f1(Math.abs(x[1]))}`).join(", ")+" (points of share)."}
 function raceTerms(P,s){return (P||[]).map(x=>[x[0],x[1]*s]).filter(x=>Math.abs(x[1])>=.05).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))}
 function raceStory(C,r,won,mine){
  const pv=contestPopularShares(C,r),c=[[C.nom.D,"D"],[C.nom.R,"R"],...(C.ind?[[C.ind,"I"]]:[])].filter(x=>x[0]),pt=p=>p=="I"?"independent":p;

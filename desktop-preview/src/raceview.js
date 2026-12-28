@@ -77,7 +77,7 @@ function rkFace(c,sz){return c?portrait(c,sz):""}
 function rkCandInfo(d,c){const w=weak(d.C,c),st=strengths(d.C,c);
  return{st:st.length?"Strengths: "+st.join(", "):"",wk:d.known?(w[1]?"Weak point: "+w[1]:"No obvious weakness"):"Weak point unknown (town halls or a pollster reveal it)"}}
 function rkJob(c){return[c.job||"",c.st&&c.st!=G.home?c.st:"",(c.hi||0)>=2?"statewide figure":(c.yrs||0)>0?c.yrs+(c.yrs==1?" year":" years")+" in office":"political newcomer"].filter(Boolean).join(" · ")}
-const rkRaceName=C=>`${C.yr} ${KN[contestOffice(C)]||"race"}`;
+const rkRaceName=C=>`${C.yr} ${kr(contestOffice(C))} race`;
 // CH68: the CH56 views show the filed-status card (production cdView) with phase-accurate wording in a primary.
 const rkCdView=()=>{const h=typeof cdView==="function"?cdView():"";const C=G.camp;return !C||C.ph!=="prim"?h:h.replace("On the ballot:","On the primary ballot:").replace(/You filed for the (\d{4}) election\./,"You filed for the $1 primary.")};
 // The no-race state: facts the player can act on (filing window, the offices open to them and what is missing).
