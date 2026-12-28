@@ -3496,3 +3496,4 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content :is(.office-choice,.chx,.it,.dk-read) .pf-plate.pf-plate b:is(b){color:#f4f1ea!important}
 /* sheets side by side start on one line and are only as tall as their own bill */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content :is(.xg-sheets,.lgx-sheets){align-items:start!important}html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content :is(.xg-sheets,.lgx-sheets) :is(.sgn,li){align-self:start!important;height:auto!important;margin-top:0!important;margin-bottom:0!important}
+.mp .pd-nb{white-space:nowrap}
