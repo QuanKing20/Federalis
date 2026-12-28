@@ -98,7 +98,7 @@ nodeTest("the page shows the paper's own stories, what the rivals lead with, and
 });
 
 // Every place in the source that prints a news report, turned into sample headlines (tests/lib/news-sites.js).
-const { sites, samples } = require("./lib/news-sites.js"), EX = require("./lib/news-examples.js"), SITES = sites(path.join(ROOT, "src")), HOW = "Add a pdRule for it in desktop-preview/src/pressdesk.js, or all three papers tell it in nearly the same words.";
+const { sites, samples, withTitle } = require("./lib/news-sites.js"), EX = require("./lib/news-examples.js"), SITES = sites(path.join(ROOT, "src")), HOW = "Add a pdRule for it in desktop-preview/src/pressdesk.js, or all three papers tell it in nearly the same words.";
 const examplesOf = s => EX[s.file + ":" + s.h] || EX[s.h] || (samples(s.h) || []).map(h => [h, (samples(s.b) || ["The report follows."])[0]]);
 const plain = (h, b) => JSON.parse(CAREERS[0](`(()=>{const x=${JSON.stringify({ q: "Q1 2041", h, b })};return JSON.stringify({t:(pdRead(x).R||{}).t||"",p:PDO.map(o=>pdWrite(x,o))})})()`));
 test("every headline the game can print has its own coverage in the three papers", () => {
@@ -110,7 +110,30 @@ test("every headline the game can print has its own coverage in the three papers
   }
   assert.ok(n >= 290, "headlines tried: " + n); assert.deepEqual([...new Set(bad)], [], "\n" + [...new Set(bad)].join("\n") + "\n");
 });
-test("the check above notices a headline nobody wrote a rule for", () => {
+// Two rules that both know a headline are a trap: the first one wins, and "Court ruling leaves Relief for Families in limbo" is told as a plant that moved away.
+const rulesFor = (run, L) => JSON.parse(run(`JSON.stringify(${JSON.stringify(L)}.map(([h,b])=>{const y={q:"Q1 2041",h:pdTidy(h,1),b:pdTidy(b)};y.raw=y;return PDR.filter(R=>{const m=R.re.exec(R.on==="h"?y.h:y.b);return m&&(R.read?R.read(m,{...y}):true)}).map(R=>R.t)}))`));
+test("no rule catches a headline that belongs to another, whatever words a law or an order has in its title", () => {
+  const bad = new Set(); let n = 0; const base = new Map();
+  for (const T of ["Clean Water Act", "Road Projects for Ohio Act", "Relief for Families in Need Act", "Fast-track permits for construction and housing", "Fairness and Growth on the Job Act"]) withTitle(T, () => { const L = SITES.flatMap(s => examplesOf(s).map((x, i) => ({ at: s.file + ":" + s.line, k: s.file + s.line + "|" + s.h.slice(0, 40) + i, x }))), r = rulesFor(CAREERS[0], L.map(z => z.x));
+    L.forEach((z, i) => { n++; if (r[i].length > 1) bad.add(`${z.at} “${z.x[0]}” is caught by more than one rule: ${r[i].join(", ")}.`); if (!base.has(z.k)) base.set(z.k, r[i][0]); else if (base.get(z.k) !== r[i][0]) bad.add(`${z.at} “${z.x[0]}” changes from rule ${base.get(z.k)} to ${r[i][0]} with the title “${T}”.`); }); });
+  for (const run of CAREERS) { const L = J(run, "G.news.map(x=>[x.h,x.b])"), r = rulesFor(run, L); L.forEach((x, i) => { n++; if (r[i].length > 1) bad.add(`played: “${x[0]}” is caught by more than one rule: ${r[i].join(", ")}.`); }); }
+  assert.ok(n > 1500, "headlines tried: " + n); assert.deepEqual([...bad], [], "\n" + [...bad].join("\n") + "\n");
+});
+test("court limbo, prosecutions, a budget without changes, postal codes and the state of Washington read correctly", () => {
+  const H = (h, b) => plain(h, b).p.map(x => x.h).join(" | "), why = "Parts of it may no longer be enforced.";
+  const limbo = plain("Court ruling leaves Tax relief for road projects in limbo", why); assert.equal(limbo.t, "limbo"); assert.doesNotMatch(H("Court ruling leaves Tax relief for road projects in limbo", why), /better deal|pay the price/);
+  for (const o of ["wage theft at a chain of warehouses", "dumping by a manufacturer"]) assert.doesNotMatch(H("Prosecutors win: " + o, "A court ordered $4 million in penalties.") + H("Prosecutors lose: " + o, "The case collapsed for lack of evidence."), /is made to pay|walks away|(?:warehouses|manufacturer) to pay|against (?:wage|dumping)/);
+  assert.match(H("FY31 budget passes", "Governor Silas Keane’s budget: no changes."), /holds the line/);
+  for (const [h, b] of [["Audit finds waste in FL disaster aid", "Inspectors say money was lost."], ["NV still recovering after the flood", "The governor says Washington left the state to cope alone."], ["Disaster aid to PA is judged well spent", "Inspectors found the money reached people."], ["Rebuilding is on schedule after the flood in FL", "Three quarters on."], ["Washington denies NV request", "President Hugo Murphy turned down the request."]]) { const r = H(h, b); assert.doesNotMatch(r, /\b(?:FL|NV|PA)\b/, r); assert.match(r, /Florida|Nevada|Pennsylvania/); }
+  const wa = CAREERS[0], W = J(wa, `(()=>{const hm=G.home;G.home="WA";PDC.clear();const out=[["“Growth Act” becomes law in Washington","Sponsor Hugo Murphy (R). Raises the income tax by 1 point. Passed the State House on third reading: Yeas 61, Nays 38 (D 40–2, R 21–36)."],["Washington loses residents","People are leaving."],["WA budget shortfall forces cuts","The reserve is empty."],["Washington approves disaster aid for WA","President Hugo Murphy signed the declaration."],["Governor Silas Keane unveils a budget for FY31","The Republican governor asks the legislature for restraint and lower taxes."]].map(([h,b])=>PDO.map(o=>pdWrite({q:"Q1 2041",h,b},o).h));G.home=hm;PDC.clear();return out})()`);
+  for (const L of W) for (const h of L) assert.doesNotMatch(h.replace("Washington approves", "").replace(/^Federal|Washington pays/, ""), /Washington(?! state)/, h); assert.match(W[3].join(" | "), /Washington state/);
+});
+test("a paper never prints the same headline twice in one edition", () => {
+  for (const d of DAYS) for (const p of d.papers) assert.equal(new Set(p.map(x => x.f.h)).size, p.length, d.q + ": " + p.map(x => x.f.h).join(" / "));
+  const r = J(CAREERS[0], `(()=>{const n=G.news,q="Q3 2041",b="An auditor obtained invoices showing overbilling at the Department of Health.";G.news=["Kofi Yoder","Beth Yoder","Jo Yoder"].map(a=>({q,h:a+" steered $46 million to favored firms, records show",b}));PDD.clear();PDC.clear();const r=PDO.map(o=>pdDay(q)[o].map(x=>pdWrite(x,o).h)),e=PDO.map(o=>{const p=pressOf(o);return[p.lead,...p.rest].map(x=>framed(x,o).h)});G.news=n;PDD.clear();PDC.clear();return{r,e}})()`);
+  for (const L of r.e) assert.equal(new Set(L).size, L.length, L.join(" / "));
+});
+test("the coverage check notices a headline nobody wrote a rule for", () => {
   const dir = require("fs").mkdtempSync(path.join(require("os").tmpdir(), "news-")); require("fs").writeFileSync(path.join(dir, "new.js"), 'function f(m){news(`${m.nm} opens a lemonade stand in ${sn(m.st)}`,"It sells lemonade.");news(zz,"x")}');
   const S = sites(dir); assert.equal(S.length, 2); const [h] = examplesOf(S[0])[0]; assert.match(h, /^[A-Z]\w+ [A-Z]\w+ opens a lemonade stand in Ohio$/); assert.equal(plain(h, "It sells lemonade.").t, ""); assert.equal(examplesOf(S[1]).length, 0, "a bare variable asks for an example");
 });
