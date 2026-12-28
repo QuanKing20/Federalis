@@ -60,7 +60,7 @@ for (const c of CAREERS) test(`the quarter report names only choices that were m
 
 test("every line about what an answer is for belongs to an answer the game still offers", () => {
   const g = load(), dir = path.join(__dirname, "../desktop-preview/src"), src = fs.readdirSync(dir).filter(f => f.endsWith(".js") && f !== "outlook.js").map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
-  const gone = J(g, "Object.keys(CXL)").filter(k => { const [, kd, sub, id] = /^(\w+)\/(\w*):(.+)$/.exec(k); const has = src.includes(`{id:"${id}"`) || src.includes(`id:"${id}",`) || /^a_/.test(id) && src.includes(`id:"a_"+a`); return !has || !(g.run(`!!STY["${kd}"]`) || ["exec", "sto", "ask", "run"].includes(kd)); });
+  const gone = J(g, "Object.keys(CXL)").filter(k => !k.endsWith(":~")).filter(k => { const [, kd, sub, id] = /^(\w+)\/(\w*):(.+)$/.exec(k); const has = src.includes(`{id:"${id}"`) || src.includes(`id:"${id}",`) || /^a_/.test(id) && src.includes(`id:"a_"+a`); return !has || !(g.run(`!!STY["${kd}"]`) || ["exec", "sto", "ask", "run", "bye", "camp", "lt"].includes(kd)); });
   assert.deepEqual(gone, []);
 });
 
@@ -82,4 +82,23 @@ test("a card for an office you lost, or for a seat you just won back, closes on 
       assert.deepEqual(J(g, `G.inbox.filter(i=>i.st=="open"&&(i.k=="run"&&G.off>=0||i.k=="con"&&!i.sub&&G.off<0||i.k=="exec"&&i.sub!="cvote"&&i.sub!="ctarg"&&(!exLv()||exMessageLevel(i)&&exMessageLevel(i)!==exLv()))).map(i=>[G.n.q,i.k,i.sub||"",i.t])`), []);
       for (const k of J(g, CARDS)) { const o = k.o[(q + k.k.length + +k.k.slice(2)) % k.o.length]; if (o) g.run(k.k[0] === "s" ? `sxDo(${k.k.slice(2)},"${o.id}")` : `inboxAct(${k.k.slice(2)},"${o.id}")`); } }
     assert.ok(elections >= 1); }
+});
+
+test("the filing card says whether you are on the ballot, and when the next chance comes", () => {
+  let n = 0;
+  for (const c of [["TX", "D", 22], ["OH", "R", 3], ["MI", "D", 31]]) { const g = start(...c); g.run("G.off=-1;G.me.held=1;syncSeat();G.run='none'");
+    for (let q = 0; q < 14; q++) { g.run(next); g.run(`if(G.off<0&&filingOpen()&&!G.inbox.some(i=>i.k=="run"&&i.yr==NEXTY()))post("run",{key:"run",yr:NEXTY(),t:"x",body:"",opts:[{id:"no",l:"x"}]});genFile()`);
+      for (const id of J(g, `G.inbox.filter(i=>i.st=="open"&&i.k=="run"&&i.sub=="file").map(i=>i.id)`)) { n++;
+        const yr = g.run(`G.inbox.find(i=>i.id==${id}).yr`), nx = g.run(`nextBallotYr("seat")`), t = o => words(g.run(`chxFillH("i:${id}:${o}",chxNow("i:${id}:${o}"),"")`)); assert.ok(nx > yr);
+        for (const o of ["no", "~"]) { assert.match(t(o), new RegExp(`${yr} ballot\\. The next chance is the ${nx} election\\.`)); assert.doesNotMatch(t(o), /Nobody holds|nobody holds/); }
+        if (g.run(`G.inbox.find(i=>i.id==${id}).opts.some(o=>o.id=="yes")`)) { assert.match(t("yes"), g.run("!!runPet()") ? /^You cannot run: you need/ : /ballot when filing closes/); g.run("G.cash=5000;for(let i=0;i<40&&runPet();i++){G.cap=4;balDrive(\"seat\")}"); assert.match(t("yes"), new RegExp(`Your name goes on the ${yr} ballot when filing closes`)); g.run("G.cash=0"); } } } }
+  assert.ok(n >= 1);
+});
+test("no card in any office leaves every answer at the neutral line", () => {
+  const bare = new Set();
+  for (const [st, pt, sd, off] of [["TX", "D", 22, -1], ["PA", "D", 11, 1], ["CA", "D", 12, 2], ["FL", "R", 14, 3]]) { const g = start(st, pt, sd); g.run(off < 0 ? "G.off=-1;G.me.held=1;syncSeat()" : `G.off=${off};syncSeat();if(${off}<3)setExec(${off}==1?"gov":"pres",G.me);G.bud=OFFB[${off}]||0;G.me.held=1`); const seen = new Set();
+    for (let q = 0; q < 16; q++) { g.run(next); for (const k of J(g, CARDS)) { if (!k.o.length) continue;
+      if (!seen.has(k.kd)) { seen.add(k.kd); if (k.o.every(o => /^(Nobody holds it.*)?$/.test(words(g.run(`chxBodyH(chxNow(${JSON.stringify(k.k + ":" + o.id)}),${JSON.stringify(o.l)})`))))) bare.add(k.kd + ":" + k.o.map(o => o.id)); }
+      const o = k.o[(q * 7 + k.k.length + +k.k.slice(2)) % k.o.length]; g.run(k.k[0] === "s" ? `sxDo(${k.k.slice(2)},"${o.id}")` : `inboxAct(${k.k.slice(2)},"${o.id}")`); } } }
+  assert.deepEqual([...bare], []);
 });

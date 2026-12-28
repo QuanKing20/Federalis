@@ -102,7 +102,21 @@ const CXL={
  "vpa/0:port":"Make them a partner. A vice president with real work has less reason to work against you.","vpa/0:cer":"Keep control of everything yourself. Resentment can turn into a rival.","vpa/0:trips":"Buy a few quiet months. They may see it as exile.",
  "vpa/1:rem":"Remind everyone who is in charge. It can turn them into a rival.","vpa/1:say":"Keep both doors open, and let the talk go on.",
  "run/:yes":"Try to win your old seat back. The voters decide in November.","run/:no":"Stay a private citizen for now. You can still change your mind until filing closes.",
- "run/file:yes":"Enter the race. Your name is on the ballot only if the signatures are in before filing closes.","run/file:no":"Let this election go by. The next chance comes with the next election for the seat.",
+ "run/file:yes":(s,it)=>`Get in while you still can. Your name goes on the ${it.yr} ballot when filing closes.`,
+ "run/file:no":(s,it)=>`Stay off the ${it.yr} ballot. ${cxlNext()}`,
+ "run/file:~":(s,it)=>G.run=="seat"&&G.camp&&!G.camp.dead?`you stay in the race, but without enough signatures your name is not on the ${it.yr} ballot. ${cxlNext()}`:`you are not on the ${it.yr} ballot. ${cxlNext()}`,
+ "ask/hello:no":"Put it off. You do not learn what they want, and they may not ask again.","bye/visit:none":"Give them the last word. Nothing between you is settled.",
+ "camp/season:later":"Let the campaign wait. You can open it at any time under Elections.","camp/behind:later":"Leave the campaign as it is. You can change it at any time under Elections.","camp/eg:no":"Stay free of their agenda, and go without their help.",
+ "exec/cab:auto":"Fill the posts today with the names most likely to be confirmed. You do not choose who they are.","exec/disp:comp":"Carry out the order. Your agencies follow it for as long as it stands.",
+ "gra/0:inc":"Get a letter from their office to the county. They may say it is not their matter.","gra/0:ign":"Let others speak up. Without more support the cause may lose.",
+ "grb/0:ign":"Keep your distance for now. The party moves on to other business.",
+ "hou/0:sup":"Get more homes built, which takes years. This opens a draft for you to finish.","hou/0:cap":"Hold down rent increases by law. This opens a draft for you to finish.","hou/0:ign":"Spend nothing on it now. If prices keep climbing, voters hold it against you.",
+ "lt/ltword:ltnoword":"Go quietly. The agencies take their lead from the next administration.",
+ "out/0:fund":"Bring in a little money for your next campaign. More volunteers and allies mean more of it.","out/0:ign":"Rest. The volunteer group you have built shrinks a little.",
+ "pag/0:ign":"Leave it for now. Nothing moves on it until you act.","pcb/0:ign":"Say nothing. The story runs without you.","pns/0:ign":"Leave the post empty for now.",
+ "pcl/0:ign":"Keep out of it. If nobody settles it, it becomes public and both departments suffer.","pcl/1:ign":"Keep out of it. Without a ruling, one of them quits.",
+ "pgv/0:ign":"Put it off. If you never call, the governor will remember it.","pvs/0:ign":"Put it off for now. The bill still needs your decision this quarter.",
+ "spe/0:ign":"Stay a private citizen. Someone else takes the seat.",
  "agf/0:hear":"Put pressure on the department in public. Pressure alone does not shorten the line.","agf/0:case":"Help people who are waiting now. It does not fix the department.","agf/0:fire":"Try a new head. The department gets better or worse with who follows.","agf/0:fund":"Hire more people to work through the backlog.","agf/0:bill":"Pay for a lasting fix. This opens a draft for you to finish.","agf/0:ign":"Trust the department to recover without you. If it does not, people will say you did nothing.",
  "grid/0:hold":"Keep old plants running so the lights stay on. They are also the dirtiest ones.","grid/0:dr":"Ease the summer peak quickly. Factories lose some output.","grid/0:imp":"Buy enough power for this season. It fixes nothing after that.","grid/0:harden":"Upgrade lines and substations over two years.","grid/0:hurry":"Get plants that are already waiting built sooner.","grid/0:build":"Order a new gas plant. It takes years to run.","grid/0:ign":"Hope for a mild summer.",
  "ind/0:rate":"Keep the employer with a discount. Other customers pay for it.","ind/0:build":"Promise steadier power. The plant takes years to run.","ind/0:self":"Have the state help them make their own power.","ind/0:ign":"Spend nothing. The company may look elsewhere later.",
@@ -115,12 +129,17 @@ const CXL={
 for(const k in CXL_COR)CXL["cor/0:"+k]=CXL["cor/1:"+k]=CXL_COR[k];
 for(const k in CXL_PRJ)for(let i=0;i<4;i++)CXL["prj/"+i+":"+k]=CXL_PRJ[k];
 for(const k in CXL)if(/^grid\/0:/.test(k))CXL[k.replace("/0:","/1:")]=CXL[k];
+for(const k of["sup","cap","ign"])CXL["hou/1:"+k]=CXL["hou/0:"+k];
+for(const k of["inc","ign"])for(let i=1;i<4;i++)CXL[`gra/${i}:${k}`]=CXL["gra/0:"+k];
+for(let i=1;i<4;i++)CXL[`grb/${i}:ign`]=CXL["grb/0:ign"];
+// When the seat is next on the ballot after the coming election.
+function cxlNext(){const y=nextBallotYr("seat");return y?`The next chance is the ${y} election.`:"The next chance is the next election for the seat."}
 for(const k of["back","opp","term"])CXL["site/1:"+k]=CXL["site/0:"+k];
 // The issues of an annual address, a cause or a community project differ in how much voters care about them now.
 function cxlCare(k){const L=Object.keys(CATS).sort((a,b)=>((G.sal||{})[b]||0)-((G.sal||{})[a]||0)),i=L.indexOf(k),v=(G.sal||{})[k]||0;return v<.05?"few voters are asking about it now":i==0?"it is what voters raise most":i<3?"it is among the things voters raise most":"some voters raise it, more raise other things"}
 const CXL_PJ={edu:"Free tutoring for local children.",hlt:"Care closer to home for people who go without.",wel:"Help for people who miss out on benefits they are owed.",hou:"Warmer, safer homes for older neighbors.",inf:"A safer way across for people on foot."};
 const CXL_JUD={text:"goes by the words of the law",purp:"weighs what a law is for",prec:"follows earlier rulings",def:"is slow to overrule lawmakers"};
-function cxlOf(key){const m=/^([is]):(\d+):(.+)$/.exec(key);if(!m||m[3]=="~")return"";let s=null,it=null,k="",oid=m[3];if(m[1]=="s"){s=G.sx.st.find(x=>x.id==+m[2])}else{it=G.inbox.find(i=>i.id==+m[2]);if(it&&it.k=="sx")s=G.sx.st.find(x=>x.id==it.sid)}if(!s&&!it)return"";
+function cxlOf(key){const m=/^([is]):(\d+):(.+)$/.exec(key);if(!m||m[3]=="~"&&m[1]!="i")return"";let s=null,it=null,k="",oid=m[3];if(m[1]=="s"){s=G.sx.st.find(x=>x.id==+m[2])}else{it=G.inbox.find(i=>i.id==+m[2]);if(it&&it.k=="sx")s=G.sx.st.find(x=>x.id==it.sid)}if(!s&&!it)return"";
  if(s){k=s.k+"/"+s.stg;if(s.k=="out"&&/^proj/.test(oid)){const pk=prjChoices().find((x,i)=>prjOption(x,i)===oid);return pk?`${CXL_PJ[pk]} It takes about a year and four decisions, and it may not open.`:""}if(s.k=="out"&&oid=="rv_meet")return"End the feud before the next race. They may turn you down.";if(s.k=="out"&&oid=="brd")return"Get a public post while you are out of office. The governor may say no.";
   if(s.k=="sig"&&/^k_/.test(oid))return`In two years people will judge what you got done on ${SIGK[oid.slice(2)].nm}.`;if(s.k=="pns"&&/^n\d/.test(oid))return"Their voice is one of the two you hear when a crisis comes."}
  else{k=it.k+"/"+(it.sub||"");if(it.k=="sto"&&(G.sto.find(x=>x.id==it.sid)||{}).k!="scandal")return"";if(it.sub=="nom"){const n=(G.ex&&G.ex.nom||[]).find(n=>n.id==it.nid);if(!n||!n.jud)return"";if(oid=="auto")return"Let your staff weigh the record and the count for you.";const c=n.cands[+oid.slice(1)];return c?`Put a ${ph(c.ph)} judge who ${CXL_JUD[c.me]||"decides case by case"} on the court for years to come.`:""}
