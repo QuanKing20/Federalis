@@ -292,3 +292,7 @@
  .nv-a .meter i,.nv-b .nvb-meter i,.nv-a .nva-row-bar i,.nv-a .nva-evbar span{transition:none!important}
 }
 .rm .nv-a .meter i,.rm .nv-b .nvb-meter i,.rm .nv-a .nva-row-bar i,.rm .nv-a .nva-evbar span{transition:none!important}
+
+/* The night is already on screen: a redraw for the next batch plays no entrance again (nightview.js). */
+.night.nv-up{animation:none !important}
+.night.nv-told :is(.nva-result,.nva-result *){animation:none !important}
