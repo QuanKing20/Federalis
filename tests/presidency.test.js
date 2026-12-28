@@ -102,7 +102,7 @@ test("a pardon that goes wrong comes back to the desk as your decision; pausing 
   const g = pres(); g.run("pub('ethics',0,'x')");
   g.run(`G.ex.cr.push({k:'pdn',due:G.n.q,l:'F',pn:{nm:'Ora Vance',off:'wire fraud',vio:0,yrs:10,srv:5,good:false,vic:true},full:true})`);
   // find a quarter whose roll is bad, as exClemReport uses hn(q*13+srv,98)
-  let found = false; for (let i = 0; i < 40 && !found; i++) { g.run("G.ex.cr.push({k:'pdn',due:G.n.q+1,l:'F',pn:{nm:'Ora Vance',off:'wire fraud',vio:1,yrs:10,srv:5,good:false,vic:true},full:true});G.cap=4;tick(1)");
+  let found = false; for (let i = 0; i < 40 && !found; i++) { g.run(`for(let k=0;k<12;k++)G.ex.cr.push({k:'pdn',due:G.n.q+1,l:'F',pn:{nm:'Ora Vance',off:'wire fraud',vio:1,yrs:10,srv:3+k+${i}*12,good:false,vic:true},full:true});G.cap=4;tick(1)`);
     found = g.run("sxOpen().some(s=>s.k=='pcb')"); }
   assert.ok(found, "a bad outcome reaches the desk"); assert.match(json(g, "sxOpen().find(s=>s.k=='pcb').t"), /Ora Vance, is back in court/);
   assert.ok(JSON.parse(open(g, "pcb")).opts.includes("pause")); decide(g, "pcb", "pause");
@@ -183,4 +183,24 @@ test("presidencies do not all open the same way: the order and timing of matters
       json(g, "G.sx.st.map(s=>[s.k,s.q])").forEach(([k, q]) => { if (/^p(gv|cl|cn|ag|vs)$/.test(k) && first[k] == null) first[k] = q; }); }
     seqs.add(Object.entries(first).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).map(e => e.join("")).join(" ")); }
   assert.ok(seqs.size >= 4, "distinct openings: " + seqs.size + " " + [...seqs].join(" | "));
+});
+test("clemency petitions differ between careers: other people, other quarters", () => {
+  const seqs = new Set();
+  for (let sd = 500; sd < 505; sd++) { const g = pres(sd); const seen = [];
+    for (let i = 0; i < 40; i++) { g.run("G.en=null;G.cap=4;G.inbox.forEach(i=>{if(i.st=='open')i.st='expired'});try{exClemency()}catch(e){};G.n.q++"); }
+    seqs.add(json(g, "G.inbox.filter(i=>i.sub=='pdn').map(i=>i.pn.nm+'@'+i.key)").join(",")); }
+  assert.equal(seqs.size, 5, "five careers, five different petition lists"); assert.ok([...seqs].every(x => x.length > 0), "each has petitions");
+});
+test("the first two quarters of a presidency bring no company-closing cards", () => {
+  const g = pres(77); g.run("G.sx.st.forEach(s=>{if(s.k=='clo')sxEnd(s)})"); g.run("G.n.q+=0");
+  assert.equal(json(g, "STY.clo.scan().length"), 0, "no closings are offered at the start of the presidency");
+  g.run("G.n.q+=3"); g.run("for(const st in G.S){const e=G.S[st].ec;e.ind.forEach(z=>{z.m=-5;z.d=0})}");
+  assert.ok(json(g, "STY.clo.scan().length") > 0, "later they are");
+});
+test("the agenda card closes with the actual state of the agenda", () => {
+  let ck = 0; const card = (g) => { ck++; g.run(`post("sto",{key:"plX${ck}",tab:"Draft",t:"Your platform is slipping on taxes",body:"x",opts:[{id:"a",l:"a"}]})`); return json(g, `G.inbox.find(i=>i.key=='plX${ck}').body`); };
+  const g = pres(77); const none = card(g); assert.match(none, /Critics say the promises were only words\.$/);
+  reqBill(g); const live = card(g); assert.match(live, /Your lead request (is still in committee|is waiting|is in conference|has passed|is still moving)/);
+  g.run("(()=>{const b=G.bills.find(b=>b.req);b.st='dead';G.bills=G.bills.filter(x=>x!==b);(G.done=G.done||[]).push(b)})()"); const dead = card(g);
+  assert.match(dead, /Congress killed what you asked for/); assert.notEqual(none, live); assert.notEqual(live, dead);
 });

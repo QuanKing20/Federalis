@@ -263,9 +263,10 @@ const PDK=["pgv","pcl","pcn","pag","pvs","pnf","pcb"];
 let PDF=0;
 const pdH=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%100003;return h};
 // Each presidency has its own salt (from the story stream's starting state, kept on first use) so the order and timing of matters differ between careers: every kind has an earliest quarter of its own, and some quarters bring nothing new.
+// The quarter this office was taken up (reset when the player moves between offices), so "first quarter" means the first quarter of this presidency.
+function pdStart(){const X=G.sx;if(!X.pq||X.pq[0]!==G.off)X.pq=[G.off,G.n.q];return X.pq[1]}
 const PDE={pgv:[0,3],pcl:[1,3],pcn:[0,2],pag:[0,4],pvs:[0,2],pnf:[0,3],pcb:[0,0]};
-function pdSpawn(){if(!EXD()||G.n.q<2||!G.sx)return;const X=G.sx,q=G.n.q;if(X.ps==null){X.ps=((X.r|0)&0xffff)+1;X.ps0=q}
- const rel=q-X.ps0,SALT=X.ps;if(rel>0&&hn(SALT,q*17+3)<.18)return;if(sxOpen().filter(s=>PDK.includes(s.k)&&s.sc===G.home).length>=2)return;
+function pdSpawn(){if(!EXD()||G.n.q<2||!G.sx)return;const X=G.sx,q=G.n.q;const SALT=careerSalt();const rel=q-pdStart();if(rel>0&&hn(SALT,q*17+3)<.18)return;if(sxOpen().filter(s=>PDK.includes(s.k)&&s.sc===G.home).length>=2)return;
  const cand=[];PDF=1;try{for(const k of PDK){const T=STY[k];if(!T||typeof T.scan!=="function")continue;const e=PDE[k]||[0,0];if(rel<e[0]+Math.floor(hn(SALT,pdH(k))*(e[1]-e[0]+1)))continue;for(const x of T.scan()){if(X.cl[x.key]!=null&&q-X.cl[x.key]<(x.cool||10))continue;if(X.cl["k:"+k]!=null&&q-X.cl["k:"+k]<(T.gap||4))continue;cand.push({...x,k,r:x.w*(.5+hn(pdH(x.key)+SALT,q+907))})}}}finally{PDF=0}
  if(!cand.length)return;cand.sort((a,b)=>b.r-a.r||(a.key<b.key?-1:1));
  const take=[cand[0]];if(q>=5){const c2=cand.find(c=>c.k!==cand[0].k&&c.k!=="pcl");if(c2&&sxOpen().filter(s=>PDK.includes(s.k)&&s.sc===G.home).length<1)take.push(c2)}
@@ -279,5 +280,12 @@ if(typeof post==="function"){const p0=post;post=function(k,o){
  if(G.off===2&&k==="sto"&&o&&typeof o.key==="string"&&/^pl/.test(o.key)&&o.tab==="Draft"){const m=/ (?:on|about) (.+?)(?: is slipping)?$/.exec(o.t||"")||/ on (.+)$/.exec(o.t||""),list=m?m[1]:"your promises",
    mine=(G.bills||[]).filter(b=>b.req&&b.lvl==="F"),live=mine.filter(b=>["committee","calendar","conference","exec"].includes(b.st)),dead=(G.done||[]).filter(b=>b.req&&b.lvl==="F"&&b.st==="dead").length,law=(G.done||[]).filter(b=>b.req&&b.lvl==="F"&&b.st==="law").length;
    const cg=`${live.length?`${nn(live.length,"request")} of yours ${live.length===1?"is":"are"} before Congress (${live.slice(0,2).map(b=>`“${b.t}”, ${b.st}`).join("; ")}).`:"Nothing you asked for is before Congress."} ${law?`${nn(law,"bill")} you asked for became law. `:""}${dead?`${nn(dead,"request")} died there. `:""}`;
-   o=Object.assign({},o,{t:`The agenda you ran on: ${list}`,body:`You ran on ${list}. ${cg}Opponents say the campaign promises were only words.`,why:"A President is judged on the agenda they ran on and on what Congress did with it. Sending Congress a bill on the issue opens the drafting desk; it still has to pass both chambers.",opts:[{id:"go",l:"Send Congress a bill"},{id:"ok",l:"Not now"}]})}
+   const first=live[0],sp={committee:"is still in committee, and your allies want a hearing",calendar:"is waiting for a floor vote",conference:"is in conference between the chambers",exec:"has passed and is waiting for your signature"},
+     close=live.length?`Your lead request ${sp[first.st]||"is still moving"}${(G.ld.USH||{}).maj&&(G.ld.USH.maj!==G.me.p)?", and the House is in the other party’s hands":""}.`
+      :law&&dead?"Part of your agenda became law and part died in Congress, and both sides claim the result.":law?"Your supporters point to the law; critics say one bill is not an agenda.":dead?"Congress killed what you asked for, and critics say the promises were only words.":"Critics say the promises were only words.";
+   o=Object.assign({},o,{t:`The agenda you ran on: ${list}`,body:`You ran on ${list}. ${cg}${close}`,why:"A President is judged on the agenda they ran on and on what Congress did with it. Sending Congress a bill on the issue opens the drafting desk; it still has to pass both chambers.",opts:[{id:"go",l:"Send Congress a bill"},{id:"ok",l:"Not now"}]})}
  return p0.call(this,k,o)}}
+
+// The first two quarters of a presidency are the transition, the cabinet and the agenda: company closings elsewhere in the country wait, and only one is open at a time after that.
+if(typeof STY!=="undefined"&&STY.clo&&typeof STY.clo.scan==="function"){const c0=STY.clo.scan;STY.clo.scan=function(){const o=c0.apply(this,arguments);if(G.off!==2||!G.sx)return o;
+ if(G.n.q-pdStart()<2||sxOpen().some(s=>s.k==="clo"))return[];return o}}
