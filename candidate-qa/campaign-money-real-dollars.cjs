@@ -25,7 +25,8 @@ ok("a statewide candidate cannot buy a modest TV buy at 9% recognition but can b
 ok("money held from an earlier campaign pays the filing fee and the screen says why when filing is not possible",()=>{
  run("G.run='none';G.camp=null;G.cr=0;G.me.nid=30;G.n.q=(calNext('gov')-2027)*4-3;G.left={usd:97000,cash:5,k:'seat',st:'OH',yr:2026,q:G.n.q-4,fed:false}");
  assert.equal(run("balRoute('gov').route"),"fee");assert.equal(run("setRun('gov')"),"");assert.ok(run("G.cr")>90);
- run("G.run='none';G.camp=null;G.cr=0;G.left=null;CD.ask='gov'");const why=run("cdFile('gov');CD.why");assert.match(why,/filing fee/);assert.equal(run("CD.ask"),"gov")});
+ run("G.run='none';G.camp=null;G.cr=0;G.left=null;CD.ask='gov'");const why=run("cdFile('gov');CD.why");assert.match(why,/^You cannot run: you need about \$3,500 to file for governor; your campaign has \$0\. Raise money first/);assert.doesNotMatch(why,/statute|checked/);assert.equal(run("CD.ask"),"gov")});
+ ok("an unchecked fee reads as an estimate on screen and a checked one does not",()=>{run("G.home='XX'");assert.match(run("balText('gov')"),/filing fee of about \$3,500$/);assert.doesNotMatch(run("balText('gov')"),/statute|checked/);run("G.home='NC'");assert.match(run("balText('ush')"),/a \$1,740 filing fee$/);run("G.home='OH'")});
 ok("staff pay is in real dollars: a statewide campaign manager about $100-200k a quarter, a House manager $50-100k, a state house manager $20-50k",()=>{
  const pay=k=>run(`(()=>{G.run='${k}';G.camp=null;G.n.q=(calNext('${k}')-2027)*4-3;ensureCamp(1);return hqQuote('mgr').salary*1000*mfac('${k}',G.home)})()`);
  between(pay("gov"),100*K,200*K,"governor");between(pay("ush"),50*K,100*K,"House");between(pay("seat"),20*K,50*K,"state house")});
@@ -33,4 +34,4 @@ ok("the race view's ad buttons print dollars, not units: a modest statewide buy 
  run("G.run='gov';G.camp=null;G.me.nid=40;G.n.q=(calNext('gov')-2027)*4-3;ensureCamp(1);G.cr=9000");
  const labs=run("rkMoves(rkData(G.camp)).filter(m=>m.k==='rec'||m.k==='att').flatMap(m=>(m.tiers||[]).map(t=>t.lab)).join(' | ')");
  assert.match(labs,/\$5\.1 million/,labs);assert.doesNotMatch(labs,/\$28k/,labs)});
-console.log(n+"/8 passed on "+root);
+console.log(n+"/9 passed on "+root);

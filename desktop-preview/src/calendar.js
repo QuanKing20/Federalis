@@ -73,6 +73,6 @@ const balOf=(st,k)=>{const o=(CAL_BA[st]||{})[k||"seat"];return o||CAL_BAD[k||"s
 const balMon=f=>"$"+Math.round(f*1000).toLocaleString("en-US");
 // signatures that qualify a candidate are kept apart from signatures on community petitions: only the first count toward the ballot
 function balNeed(k){return balOf(G.home,k).sig||0}
-function balText(k){const b=balOf(G.home,k),fee=b.fee?balMon(b.fee):"",sg=b.sig?b.sig+" valid petition signatures":"";
- return(b.sig&&b.fee?`${sg} or a ${fee} filing fee`:b.sig?sg:b.fee?`a ${fee} filing fee`:"no filing fee or petition")+(b.v?"":" (a typical figure; the statute has not yet been checked)")}
+function balText(k){const b=balOf(G.home,k),fee=b.fee?balMon(b.fee):"",sg=b.sig?b.sig+" valid petition signatures":"",fl=b.v?`a ${fee} filing fee`:`a filing fee of about ${fee}`;
+ return b.sig&&b.fee?`${sg} or ${fl}`:b.sig?sg:b.fee?fl:"no filing fee or petition"}
 function balOk(have,k){const b=balOf(G.home,k);return b.sig>0&&have>=b.sig||b.fee>0&&G.cr>=b.fee}
