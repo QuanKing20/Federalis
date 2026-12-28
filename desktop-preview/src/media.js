@@ -58,9 +58,9 @@
   // The same event in all three papers: what each one printed, or that it left the story out.
   function c105Compare(x){
     if(!x)return "";
-    const ran=Object.keys(OUT).filter(k=>pdRan(x,k)).length;
+    const ran=Object.keys(OUT).filter(k=>pdCarried(x,k)).length;
     return '<details class="c105-compare"><summary>How the three papers handled this ('+ran+' of 3 ran it)</summary><div class="c105-outlets">'+Object.entries(OUT).map(([k,o])=>{
-      if(!pdRan(x,k))return '<section class="c105-skipped"><h3>'+safe(o.n)+'</h3><p>Did not run this story.</p></section>';
+      if(!pdCarried(x,k))return '<section class="c105-skipped"><h3>'+safe(o.n)+'</h3><p>Did not run this story.</p></section>';
       const f=c105Frame(x,k);
       return '<section><h3>'+safe(o.n)+'</h3><p class="c105-head">'+safe(f.h)+'</p><p>'+safe(f.b)+'</p><p class="c105-editorial"><b>Its editors:</b> '+safe(c105Opinion(k,x).replace(/^On today’s lead: /,""))+'</p></section>';
     }).join("")+'</div><section class="c105-record"><h3>What happened, as recorded</h3><strong>'+safe(x.h)+'</strong><p>'+safe(x.b)+'</p></section></details>';
@@ -90,7 +90,7 @@
       const id=key(x);if(seen.has(id))return false;
       seen.add(id);
       if(filter==="all")return true;
-      if(!pdRan(x,pub()))return false;
+      if(!pdCarried(x,pub()))return false;
       const text=x.h+" "+x.b;
       if(filter==="national")return federal.test(text);
       return text.toLowerCase().includes(loc)||text.split(/[^A-Za-z]+/).includes(G.home);
@@ -98,7 +98,7 @@
   }
   const filters=()=>`<nav class="mp-filter" aria-label="Story selection">${[["edition","Front page"],["home",sn(G.home)],["national","National"],["all","All stories"]].map(([k,t])=>ctrl("filter",k,safe(t),filter===k)).join("")}</nav>`;
   function byline(x){
-    return `<span class="mp-tag">${(c105On()?c105Beds:beds)[x.k]||"News"}</span> <time>${safe(x.q)}</time>${pdRan(x,pub())?"":' <span class="pd-wire">Wire report</span>'}`;
+    return `<span class="mp-tag">${(c105On()?c105Beds:beds)[x.k]||"News"}</span> <time>${safe(x.q)}</time>${pdCarried(x,pub())?"":' <span class="pd-wire">Wire report</span>'}`;
   }
   function leadH(x){
     if(!x)return `<div class="mp-empty"><h3>${G.news.length?"No matching reports":"No news yet"}</h3><p>${G.news.length?"This selection has no matching reports in the current news archive.":"Advance the simulation to follow new developments."}</p>${G.news.length?ctrl("filter","all","Browse all stories →"):""}</div>`;

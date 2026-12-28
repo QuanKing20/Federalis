@@ -80,17 +80,19 @@ function ctPromptStage(it,c){return it.stage||((it.key||"").endsWith("a")?"inj":
 function ctSettlePrompt(c){for(const it of G.inbox){if(it.sub!=="ctarg"||it.cid!==c.id||it.st!=="open")continue;
  if(ctPromptStage(it,c)===c.st)ctAct(it,"auto",true);
  else {it.st="expired";it.end=G.n.q;it.res="That hearing had already ended."}}}
+// what the papers may need about a case: what the measure does, who sued and on what ground
+function ctFacts(c){const f={does:c.provs.filter(p=>p.desc!==c.t).map(p=>p.desc).join("; "),cl:CLAIM[c.claim][1]};if(c.pl)f.pl=typeof c.pl=="string"?c.pl:c.pl.nm;return f}
 function ctAdv(c){ctSettlePrompt(c);const C=CT(),q=G.n.q,L=ln=>c.lines.push({q:dt(),t:ln});c.lines=c.lines||[];const s=G.sto.find(x=>x.id==c.sid),add=t=>{if(s)s.lines.push({q:dt(),t})};
  if(c.st=="inj"){const r=ctRule(c,0,.45),inv=r.vt.filter(x=>x.inv).map(x=>x.pv.i);c.hist.push({tier:0,k:"Preliminary injunction",inv,vt:r.vt.map(x=>({d:x.pv.desc,y:x.y,n:x.n}))});ctSet(c,inv,"enj");c.inv=inv;
   const t=inv.length?`${c.judge.nm} suspends ${inv.length==c.provs.length?"the measure":inv.length+" provision"+(inv.length>1?"s":"")} pending trial.`:`${c.judge.nm} refuses to suspend the measure while the case proceeds.`;add(t);
   const ih=inv.length?[`Judge blocks ${c.sub}`,`${c.judge.nm} pauses ${c.sub}`,`Court halts ${c.sub}`,`${c.sub} put on hold`,`Injunction against ${c.sub}`][c.id%5]:[`Judge allows ${c.sub} to take effect`,`${c.judge.nm} lets ${c.sub} stand for now`,`${c.sub} survives its first court test`,`${c.sub} stays in force while the case proceeds`,`Court declines to stop ${c.sub}`][c.id%5];
-  if(ctTell(c,inv.length>0))news(ih,t);c.st="trial";c.due=q+2;return}
+  if(ctTell(c,inv.length>0))news(ih,t,undefined,undefined,ctFacts(c));c.st="trial";c.due=q+2;return}
  if(c.st=="trial"||c.st=="appeal"||c.st=="sc"){const tier=c.st=="trial"?0:c.st=="appeal"?1:2,prev=c.inv.slice(),r=ctRule(c,tier,0),tie=tier==2&&r.vt.some(x=>x.y==x.n),inv=r.vt.filter(x=>tier==2&&x.y==x.n?prev.includes(x.pv.i):x.inv).map(x=>x.pv.i);
   c.hist.push({tier,k:["Trial ruling","Appeals ruling","Supreme Court ruling"][tier],inv,vt:r.vt.map(x=>({d:x.pv.desc,y:x.y,n:x.n,j:tier==2?x.v.map(z=>({id:z.j.id,nm:z.j.nm,s:z.s,T:z.T,inv:z.s>0})):null}))});ctSet(c,c.provs.map(p=>p.i).filter(i=>!inv.includes(i)),"act");ctSet(c,inv,"void");c.inv=inv;
   const nm=tier==0?c.judge.nm:tier==1?"The appeals panel":CTN(c.lv),all=inv.length==c.provs.length,none=!inv.length,txt=none?`${nm} upholds ${c.sub} in full.`:all?`${nm} strikes down ${c.sub}.`:`${nm} strikes ${inv.length} of ${c.provs.length} provisions of ${c.sub} and leaves the rest in force: ${inv.map(i=>c.provs[i].desc).join("; ")}.`;
   add(txt);
   const rh=none?[`${nm} upholds ${c.sub}`,`${nm} leaves ${c.sub} in force`,`${nm} backs ${c.sub}`,`${c.sub} stands after ${tier==0?"trial":tier==1?"appeal":"the final ruling"}`][c.id%4]:all?[`${nm} strikes down ${c.sub}`,`${nm} voids ${c.sub}`,`${c.sub} is struck down`,`${c.sub} falls to ${aAn(ctCl(c))} ${ctCl(c)} challenge`][c.id%4]:[`${nm} partly strikes ${c.sub}`,`${nm} trims ${c.sub}`,`${c.sub} survives in part`,`${c.sub} is cut back by the court`][c.id%4];
-  if(ctTell(c,inv.length>0||tier>=1))news(rh,txt+(tier==2?` The vote on the lead provision was ${r.vt[0].y}–${r.vt[0].n}.`:""));
+  if(ctTell(c,inv.length>0||tier>=1))news(rh,txt+(tier==2?` The vote on the lead provision was ${r.vt[0].y}–${r.vt[0].n}.`:""),undefined,undefined,ctFacts(c));
   // A higher court's ruling replaces the lower ruling in the same case, so a reversed appeals ruling stops shaping later cases.
   if(tier>=1){C.pr=C.pr.filter(p=>p.cid!==c.id);C.pr.push({cid:c.id,claim:c.claim,lv:c.lv,dir:inv.length?"struck":"upheld",t:c.sub,q,tier,v:r.vt[0]?`${r.vt[0].y}–${r.vt[0].n}`:""})}
   if(tier==2||c.st=="appeal"&&!(c.sal>.5||tie||JSON.stringify(inv)!=JSON.stringify(prev)&&rnd()<.8)){return ctClose(c,inv)}

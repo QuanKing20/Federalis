@@ -18,6 +18,8 @@ function pdTidy(t, head) {
   if (head) t = t.replace(/\b(in|across|for|to|denies|hits) ([A-Z]{2})(?=$|[ ,.:;?]|['’]s)/g, (a, w, c) => STN[c] ? w + " " + STN[c] : a).replace(/^([A-Z]{2})(?= [a-z]|['’]s )/, (a, c) => STN[c] || a);
   else t = t.replace(/\b(in|across|for|to|of) ([A-Z]{2})(?=$|[ ,.:;?]|['’]s)/g, (a, w, c) => STN[c] ? w + " " + STN[c] : a);
   t = t.replace(/\$(\d{4,}) million/g, (a, n) => "$" + (n / 1000).toFixed(1) + " billion").replace(/ at (?=Secretary of|Attorney General|[A-Z][a-z]+(?: [A-Z][a-z]+)? (?:Director|Commissioner))/g, " under the ").replace(/’s budget: no changes\./, "’s budget passed without changes.").replace(/ when the game began/g, " when this record began").replace(/ \(\d+\/100\)/g, "");
+  t = t.replace(/\ba (?=8-|11-|18-)/g, "an ").replace(/The package: \$0\./, "The state offered no money.").replace(/(The losing finalists: .+? )needs a site for (.+?) and is comparing /, "$1needed a site for $2 and compared ")
+    .replace(/(lead provision was )(\d+)–(\d+)/, (a, w, y, n) => w + Math.max(y, n) + "–" + Math.min(y, n) + " for the ruling"); // the court records votes against the measure first
   t = t.replace(/, housing ratio ([\d.]+) to ([\d.]+)\./, ", a home costs $1 to $2 years of income.").replace(/ Target [\d.]+% = structural .*$/s, ""); // yearly reviews in careers from older builds printed the formula
   return t.replace(" (the game uses a published projection, not a count)", "").replace(/Delegated by \d+ enacted provisions?\./, "It rests on powers an existing law gives the office.").replace("No statute covers this; inherent powers only.", "No statute covers it; the order rests on the powers of the office alone.").replace("The player’s coalition delivered.", () => pdOwn(G.me.nm) + " coalition delivered.").replace("If on the ballot, the member loses about 3 points.", "Strategists put the cost at about 3 points for a member who is on the ballot.");
 }
@@ -109,7 +111,7 @@ pdRule("law", "b", /^Sponsor (.+?) \((\w)\)\. (.+?)\. (?=Passed |Cloture |Confer
   const will = pdWill(pdLow(prov)), act = L.length ? pdVerb(pdBase(L[0], P)) : `enacts the ${T}`, tally = last ? `${last.y}–${last.n}` : "";
   const led = own ? `${pdOwn(own)} ${T} becomes law` : how === "party" ? pick([`${P} ${act} on a party-line vote`, `On a party-line vote, ${P} ${act}`]) : how === "both" ? pick([`With votes from both parties, ${P} ${act}`, `${P} ${act} with support from both parties`]) : tally ? pick([`${P} ${act}, ${tally} in the ${last.ch}`, `${T} becomes law ${pdIn(P)}`]) : `${P} ${act}`;
   const lead = o => { const T1 = A(o); return T1 ? pdFit(pick(o === "her" ? T1.H : T1.D), P) : o === "her" ? `What the new ${T} does` : `The new ${T}, line by line`; };
-  const text = o => { const T1 = A(o), s = T1 ? pdFit(o === "her" ? T1.h : T1.d, P) : ""; const who = e.me ? `${sp}, a ${pdParty(p)}, wrote the bill.` : `The sponsor is ${sp}, a ${pdParty(p)}.`;
+  const text = o => { const T1 = A(o), s = T1 ? pdFit(pick([].concat(o === "her" ? T1.h : T1.d)), P) : ""; const who = e.me ? `${sp}, a ${pdParty(p)}, wrote the bill.` : `The sponsor is ${sp}, a ${pdParty(p)}.`;
     return o === "her" ? `${s} The ${T} will ${will}. ${who}${last ? " " + pdRoll(last, "D") : ""}` : `${s} ${who} Under the ${T}, the ${P === "Congress" ? "government" : "state"} will ${will}.${last ? " " + pdRoll(last, "R") : ""}`; };
   return { led: [led, `The ${T}, sponsored by ${sp} (${p}), is law. It will ${will}. ${chs.length ? "It passed " + chs.map(c => `the ${c.ch} ${c.y}–${c.n}`).join(" and ") + ". " : ""}${last ? pdRoll(last, last.D[0] >= last.R[0] ? "D" : "R") : ""}`.trim()], her: [own && !/\?/.test(lead("her")) ? `${lead("her")} under ${pdOwn(own)} law` : lead("her"), text("her").trim()], dis: [own ? `${pdOwn(own)} law: ${pdLow1(lead("dis"))}` : lead("dis"), text("dis").trim()] };
 }, (m, x) => { const f = /^(?:Federal law|Congress|“.+” clears Congress)/.test(x.h), q = x.h.match(/“(.+)”/), T = q ? q[1] : x.h.replace(/^[^:]+: /, ""); const sp = m[1]; return { P: f ? "Congress" : pdPlace(x), fed: f, T, sp, p: m[2], prov: m[3], L: pdTopics(m[3]), v: pdVotes(m[4]), me: sp === G.me.nm }; });
@@ -119,12 +121,12 @@ const pdLow1 = s => { const w = s.split(" ")[0]; return pdStates()[w] || /^(?:Co
 
 pdRule("stlaw", "b", /^(?:(Gov\. (.+?) \((\w)\) signs)|Speaker (.+?) overrides Gov\. (.+?)’s veto of) the (.+?) in ([A-Z][A-Za-z .]+?), (\d+)–(\d+); it (.+)\.$/, 3, [1.2, 1.6, 1.6], { ic: "map", map: 1 }, (e, x, pick) => {
   const { P, T, L, y, n, gov, p, over, it } = e, act = L.length ? pdVerb(L[0].b) : `enacts the ${T}`, A = o => pdAngle(L, o);
-  const hl = o => A(o) ? pdFit(pick(o === "her" ? A(o).H : A(o).D), P) : o === "her" ? `What the ${T} would change in ${P}` : `Another law on the books in ${P}: ${T}`, open = o => A(o) ? pdFit(o === "her" ? A(o).h : A(o).d, P) : "";
+  const hl = o => A(o) ? pdFit(pick(o === "her" ? A(o).H : A(o).D), P) : o === "her" ? `What the ${T} would change in ${P}` : `Another law on the books in ${P}: ${T}`, open = o => A(o) ? pdFit(pick([].concat(o === "her" ? A(o).h : A(o).d)), P) : "";
   const end = over ? `Speaker ${e.spk} pushed it through over the veto of Gov. ${gov}, ${y}–${n}.` : null;
   return { led: [over ? pick([`${P} lawmakers override veto and ${L.length ? L[0].b : "pass the " + T}`, `Over the governor’s veto, ${P} ${act}`]) : pick([`${P} ${act}, ${y}–${n}`, `${T} becomes law in ${P}`]), over ? null : `Gov. ${gov} (${p}) signed the ${T} after lawmakers passed it ${y}–${n}. The law ${it}.`],
     her: [hl("her"), `${open("her")} The ${T} ${it}. ${end || `Gov. ${gov}, a ${pdParty(p)}, signed it.`}`.trim()], dis: [hl("dis"), `${open("dis")} ${end || `Gov. ${gov}, a ${pdParty(p)}, signed the ${T}, which passed ${y}–${n}.`} It ${it}.`.trim()] };
 }, m => ({ over: !m[1], gov: m[2] || m[5], p: m[3], spk: m[4], T: m[6], P: m[7], y: +m[8], n: +m[9], it: m[10], L: pdTopics(m[10]) }));
-pdRule("adopt", "h", /^(.+) adopts: (.+)$/, 2.5, [1, 1.6, 1.6], { ic: "map", map: 1 }, (e, x, pick) => { const { P, T, L } = e, hl = o => { const A = pdAngle(L, o); return A ? pdFit(pick(o === "her" ? A.H : A.D), P) : o === "her" ? `What the ${T} would change in ${P}` : `Another law on the books in ${P}: ${T}`; }, op = o => { const A = pdAngle(L, o); return A ? pdFit(o === "her" ? A.h : A.d, P) + " " : ""; }, w = pdLow(x.b.replace(/\.$/, ""));
+pdRule("adopt", "h", /^(.+) adopts: (.+)$/, 2.5, [1, 1.6, 1.6], { ic: "map", map: 1 }, (e, x, pick) => { const { P, T, L } = e, hl = o => { const A = pdAngle(L, o); return A ? pdFit(pick(o === "her" ? A.H : A.D), P) : o === "her" ? `What the ${T} would change in ${P}` : `Another law on the books in ${P}: ${T}`; }, op = o => { const A = pdAngle(L, o); return A ? pdFit(pick([].concat(o === "her" ? A.h : A.d)), P) + " " : ""; }, w = pdLow(x.b.replace(/\.$/, ""));
   return { led: [`${P} follows with its own ${T}`, `${P} has adopted a law to ${pdWill(w)}.`], her: [hl("her"), `${op("her")}The new law in ${P} will ${pdWill(w)}.`], dis: [hl("dis"), `${op("dis")}The law will ${pdWill(w)}.`] }; }, (m, x) => ({ P: m[1], T: m[2], L: pdTopics(x.b) }));
 pdRule("veto", "h", /^(.+) vetoed$/, 5, [3, 2, 2], { ic: "gavel", sc: "law-library" }, (e, x) => { const { T, w, both, held } = e;
   return { led: [held ? `Override fails; the ${T} stays vetoed` : `${w} vetoes the ${T}`], her: [held && both ? `Majorities in both chambers wanted the ${T}. The veto stands` : `${pdLast(w)} says no to the ${T}`], dis: [held ? `Veto holds: the ${T} is stopped` : `${pdLast(w)} stops the ${T}`] };
@@ -430,10 +432,10 @@ function pdWaE(e, y) {
   if (s) { y.h = pdWaT(y.h, 1); y.b = pdWaT(y.b); }
 }
 function pdRead(x) {
-  const k = x.q + "|" + x.h + "|" + x.b + "|" + G.home + "|" + G.me.nm; let c = PDC.get(k); if (c) return c;
+  const k = x.q + "|" + x.h + "|" + x.b + "|" + G.home + "|" + G.me.nm + (x.f ? "|" + JSON.stringify(x.f) : ""); let c = PDC.get(k); if (c) return c;
   const y = { q: x.q, h: pdTidy(x.h, 1), b: pdTidy(x.b), raw: x };
   c = { x: y, e: {}, R: null };
-  for (const R of PDR) { const m = R.re.exec(R.on === "h" ? y.h : y.b); if (!m) continue; const e = R.read ? R.read(m, y) : {}; if (!e) continue; pdWaE(e, y); c = { x: y, e, R }; break; }
+  for (const R of PDR) { const m = R.re.exec(R.on === "h" ? y.h : y.b); if (!m) continue; const e = R.read ? R.read(m, y) : {}; if (!e) continue; pdWaE(e, y); pfOrder(R, e, y); c = { x: y, e, R }; break; }
   c.home = (y.h + " " + y.b).includes(sn(G.home)) || !!(c.R && c.R.t === "law" && !c.e.fed); c.me = !!c.e.me || (c.e.me == null && (y.h + " " + y.b).includes(G.me.nm));
   if (PDC.size > 600) PDC.clear(); PDC.set(k, c); return c;
 }
@@ -447,10 +449,10 @@ function pdPlain(y, o) {
 }
 function pdWrite(x, o) {
   const c = pdRead(x); c.w = c.w || {}; if (c.w[o]) return c.w[o];
-  const y = c.x, sx = pdStory(x, o); let h = "", b = "";
-  if (c.R) { const pick = a => a[pdHash(y.q + y.h + o) % a.length], T = c.R.tell(c.e, y, pick, o)[o]; h = T[0]; b = T[1] || y.b; const N = !T[1] && PDLN[c.R.t] && PDLN[c.R.t][o]; if (N) b = pick(N) + " " + b; }
+  const y = c.x, sx = pdStory(x, o); let h = "", b = "", op = "", own = !c.R;
+  if (c.R) { const pick = a => a[pdHash(y.q + y.h + o) % a.length], T = c.R.tell(c.e, y, pick, o)[o]; h = T[0]; b = T[1] || y.b; own = !!T[1]; h = pfVary(c, o, h); const N = !T[1] && PDLN[c.R.t] && PDLN[c.R.t][o]; if (N) { op = pick(N); b = op + " " + b; } }
   else if (sx) { h = sx.h; b = sx.d; } else [h, b] = pdPlain(y, o);
-  return c.w[o] = { h: pdUp(pdThird(h, 1)), b: pdThird(b), wire: !c.R && !sx, d: "" };
+  return c.w[o] = { h: pdUp(pdThird(h, 1)), b: pdThird(b), wire: !c.R && !sx, d: "", own, op, rec: pdThird(y.b) };
 }
 // A running story (story.js) already gives each paper its own words, and says which papers covered it at all.
 function pdStory(x, o) { const L = G.sx && G.sx.pr; if (!L || !L.length) return null; const S = L.filter(p => qlab(p.q) === x.q && p.d.startsWith(x.b) && (p.o !== "led" || p.h === x.h)); return S.find(p => p.o === o) && S.some(p => p.h === x.h) ? S.find(p => p.o === o) : null; }
@@ -473,7 +475,7 @@ const PDSIZE = { led: 9, her: 7, dis: 6 }, PDD = new Map();
 const pdKey = x => JSON.stringify([x.q, x.h, x.b]);
 function pdNews() { const s = new Set(); return (G.news || []).filter(x => { if (!x || !x.h) return false; const k = pdKey(x); if (s.has(k)) return false; s.add(k); return true; }); }
 function pdDay(q) {
-  const N = pdNews().filter(x => x.q === q), id = [q, G.home, G.me.nm, N.length, N.length ? pdHash(N.map(x => x.h + x.b).join("|")) : 0].join("|"), hit = PDD.get(id); if (hit) return hit;
+  const N = pfGroup(pdNews().filter(x => x.q === q)), id = [q, G.home, G.me.nm, N.length, N.length ? pdHash(N.map(x => x.h + x.b).join("|")) : 0].join("|"), hit = PDD.get(id); if (hit) return hit;
   const out = { led: [], her: [], dis: [] }, W = new Map(N.map(x => [x, Object.fromEntries(PDO.map(o => [o, pdWorth(x, o)]))])), best = (o, L) => L.slice().sort((a, b) => W.get(b)[o] - W.get(a)[o]);
   // front pages: one landmark story leads everywhere, otherwise the three papers lead with three different stories, whichever way round suits them best
   const top = N.filter(pdFront).sort((a, b) => W.get(b).led - W.get(a).led)[0], lead = {};
@@ -494,22 +496,24 @@ function pdDay(q) {
   if (PDD.size > 60) PDD.clear(); PDD.set(id, out); return out;
 }
 const pdRan = (x, o) => pdDay(x.q)[o].some(y => y === x || pdKey(y) === pdKey(x));
+// a report told inside a round-up ("five nominees rejected") was carried too, though not on its own
+const pdCarried = (x, o) => pdDay(x.q)[o].some(y => y === x || pdKey(y) === pdKey(x) || (y.grp || []).some(z => pdKey(z) === pdKey(x)));
 // The edition on the stand: this quarter's stories, topped up from the last quarter when the news is thin.
 function pressOf(o) {
   const N = pdNews(); if (!N.length) return { lead: undefined, rest: [] };
   const qs = [...new Set(N.map(x => x.q))]; let L = pdDay(qs[0])[o].slice(0, PDSIZE[o]); if (qs[1] && L.length < PDSIZE[o]) L = L.concat(pdDay(qs[1])[o].slice(0, PDSIZE[o] - L.length));
   if (!L.length) L = [N[0]]; const hs = L.map(x => pdWrite(x, o).h); L = L.filter((x, i) => hs.indexOf(hs[i]) === i); L = L.map(x => ({ ...x, k: nkind(x) })); return { lead: L[0], rest: L.slice(1) };
 }
-function framed(x, o) { return pdRan(x, o) ? pdWrite(x, o) : { h: pdUp(pdThird(pdRead(x).x.h, 1)), b: pdThird(pdRead(x).x.b), d: "", wire: true }; }
+function framed(x, o) { return pdRan(x, o) ? { ...pdWrite(x, o), b: pdText(pdRead(x), o, pdWrite(x, o).b, PDO.filter(k => pdRan(x, k)).length > 1) } : { h: pdUp(pdThird(pdRead(x).x.h, 1)), b: pdThird(pdRead(x).x.b), d: "", wire: true }; }
 // the person a story is about, if it is about one; otherwise the page shows the subject
 function pdFace(x) { const c = pdRead(x); if (c.R && !c.R.look.who) return null; const m = actorOf(x.pid != null ? x : c.x.raw); if (!c.R && !(m && m.nm && c.x.h.startsWith(m.nm))) return null; return m && (m === G.me ? c.me || pdWrite(x, "led").h.includes(pdLast(m.nm)) : (c.x.h + " " + c.x.b).includes(pdLast(m.nm))) ? m : null; }
 
 // the section a story belongs to
 const PDSEC = Object.fromEntries(Object.entries({
-  law: "howlaw law stlaw adopt lawrev lawrev2", fail: "veto dies", court: "prison bench suit ruling jret jnew jkeep nomfail vacant jout limbo", exec: "emerg orderend orderrun agenda rulefin fired chair force order budask budpass shut shutpay deal conf resh rejn quit firedtalk aid aidok grant stop stall feud",
+  law: "howlaw law stlaw adopt lawrev lawrev2", fail: "veto dies", court: "prison bench suit ruling jret jnew jkeep nomfail vacant jout limbo", exec: "mrejn mconf emerg orderend orderrun agenda rulefin fired chair force order budask budpass shut shutpay deal conf resh rejn quit firedtalk aid aidok grant stop stall feud",
   econ: "taxcut credit ask50 runshort debt deficit stcut cutsq balance layoff hire jobless house squeeze tenants pay lose come short fed fedch fedpro rec recov bank glob retal year weigh close pickst bid opens shortl chose cuts stays oil supply fair",
   energy: "scrap blackout powcut rateh ratew gas plant fight denied black powjobs", scandal: "invend igen press probe gprobe gclear gresign resign clear ask steer outp overs pfind pclear ethics closedf", disaster: "relief wave broke storm virus virusend cyber fails", misc: "reopen local census insp crime clem stuck freed again mile",
-  politics: "abroad govwon snub peach intl death camp endorse visit byline spat talks me pres govw cham flip wash oust newgov govdies govvs reelg back lost retire died spec specw clash fallout caucus coup race gavel welcome censusx prim leave nobal casting war"
+  politics: "mretire mlost moust abroad govwon snub peach intl death camp endorse visit byline spat talks me pres govw cham flip wash oust newgov govdies govvs reelg back lost retire died spec specw clash fallout caucus coup race gavel welcome censusx prim leave nobal casting war"
 }).flatMap(([k, v]) => v.split(" ").map(t => [t, k])));
 const pdKind = x => { const c = pdRead(x); return c.R && PDSEC[c.R.t] || ""; };
 
@@ -582,7 +586,9 @@ const PDSC = { "legislative-chamber": "On the floor", "judicial-chamber": "In co
 function pdPicture(x, o) {
   const c = pdRead(x), R = c.R, e = c.e, L = R ? R.look : {}; let g = null;
   if (R) {
-    if (R.t === "law" && e.v.length) g = o === "her" && e.L.length ? null : pdRollG(e.v[e.v.length - 1]);
+    if (PFG[R.t]) g = PFG[R.t](c, o);
+    if (g) { /* a drawing made for this kind of story */ }
+    else if (R.t === "law" && e.v.length) g = o === "her" && e.L.length ? null : pdRollG(e.v[e.v.length - 1]);
     else if (L.share) g = pdShareG(c.x);
     else if (L.seats && e.d + e.r > 0) g = pdSeatsG(e);
     else if (L.two && e.a != null && e.b != null) g = pdTwoG(e.a, e.b, `Unemployment in ${e.P}`);
