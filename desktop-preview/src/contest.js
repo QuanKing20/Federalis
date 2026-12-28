@@ -66,7 +66,7 @@ function blocsOf(st){const s=G.S[st]||h0(),u=cl(.14+s.pop/45+hn(st.charCodeAt(0)
 const persona=c=>{const g=(v,d)=>v==null?d:v,m=g(c.cash,30)/60;return{hawk:cl(g(c.rsk,.5)+.4*g(c.amb,.5)-.3*g(c.int,.5),0,1.2),field:cl(g(c.loy,.5)+.25*(1-m),0,1.3),purse:cl(m,0,1.5)}};
 function openStyle(c,inc){const z=persona(c);return z.hawk>.78&&!inc?"attack":inc&&z.hawk<.7?"frontrunner":z.purse>.62&&z.field<.62?"air":z.field>=.62||z.purse<.45?"ground":inc?"frontrunner":"air"}
 function csNew(C,c){const inc=C.seat===c;const z=csNew0(C,c);if(typeof rvPressed=="function"&&C.nom&&!c.P)z.fav-=1.5*rvPressed(c);return z}
-function csNew0(C,c){const inc=C.seat===c;return{nid:cl(10+(c.hi||0)*16+(c.yrs||0)*1.5+(inc?32:0)+(c.P?(G.me.nid||0)*.5:0)+rnd()*10,4,97),fav:Math.round(gs()*5)-(c.sc?14:0),ad:0,gnd:cl(15+rnd()*18,0,100),pr:{u:.1,s:.1,r:.1},end:0,deb:0,prep:0,cash:c.P?G.cash:Math.round((c.cash||30)*FS[contestOffice(C)]*(inc?1.3:1)*(.7+(c.amb||.5)*.6)),sp:0,st:C.depth===1&&!c.P?openStyle(c,inc):c.rsk>.62?"attack":c.loy>.62||(c.cash||30)<28?"ground":inc?"frontrunner":"air"}}
+function csNew0(C,c){const inc=C.seat===c;return{nid:cl(Math.max(10+(c.hi||0)*16+(c.yrs||0)*1.5+(inc?32:0)+(c.P?(G.me.nid||0)*.5:0)+rnd()*10,inc&&!c.P&&contestOffice(C)=="uss"?SENFLOOR+hn(c.id||0,C.yr+3)*14:0),4,97),fav:Math.round(gs()*5)-(c.sc?14:0),ad:0,gnd:cl(15+rnd()*18,0,100),pr:{u:.1,s:.1,r:.1},end:0,deb:0,prep:0,cash:c.P?G.cash:Math.round((c.cash||30)*FS[contestOffice(C)]*(inc?1.3:1)*(.7+(c.amb||.5)*.6)),sp:0,st:C.depth===1&&!c.P?openStyle(c,inc):c.rsk>.62?"attack":c.loy>.62||(c.cash||30)<28?"ground":inc?"frontrunner":"air"}}
 // Old saves could contain an independent entrant with no stock. Repair once during
 // career loading on a contest-local seeded stream, preserving the career's RNG.
 function restoreIndependentStock(C){const c=C.ind,keep=R;
@@ -143,13 +143,17 @@ function msgTerms(C,D,R,iss,s1){if(!C.msg||!ISSN[C.msg])return[];const o=[["Camp
 // Pure: same arithmetic as blitz() and buyAds(), no state changed.
 function lateAds(C,D,R){const k=contestOffice(C);if(k=="pres")return 0;const ad=c=>{if(!c)return 0;const s=cs(C,c),amt=c.P?G.cash:s.cash;return amt>0?amt/RUSH/UNT(k,C.st):0};
  const sa=C.sa[C.st]||{D:0,R:0},d=cs(C,D),r=cs(C,R);return A_(d.ad+(sa.D||0)+ad(D))-A_(r.ad+(sa.R||0)+ad(R))-(A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0)))}
+// Recognition beyond about 65% adds little: everyone has an opinion by then, and for an incumbent the votes follow approval (Cuomo in Sept 2021 was known to 89% of New Yorkers and rated 34% favorable, 55% unfavorable: Siena College Poll). The weight of approval is calibrated in candidate-qa/reelection-calibration.cjs.
+// A sitting U.S. senator is known to about 78% of voters in the state: Marquette Law School Poll, Wisconsin, Oct 2021 (Johnson and Baldwin 22% did not know enough), Siena College Poll, New York, Sep 2021 (Schumer 85%, Gillibrand 67%). The game's own senators start a race between 67 and 81.
+const SENFLOOR=67;
+const nidV=x=>x>65?65+(x-65)*.25:x,APPRW=.3;
 function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),D=o.nom&&o.nom.D||cand(C,"D"),R=o.nom&&o.nom.R||cand(C,"R"),d=cs(C,D),r=cs(C,R),fq=k=="pres"||k=="uss"||k=="ush",mood=fq?.6*S.mood+.4*G.n.mood:.6*h0().mood+.4*G.n.mood,ps=fq?G.n.pp:G.gov.p,dl=o.dl!=null?o.dl:C.dl,sa=C.sa[st]||{D:0,R:0},bl=blocsOf(st),iss=k=="pres"?issuesOf(st):C.iss,s1=G.me.p=="D"?1:-1;
  const pb=["u","s","r"].reduce((a,b)=>a+bl[b]*(d.pr[b]-r.pr[b]),0)*2.4,isT=iss.reduce((a,x)=>a+x.sal*(ISSD[x.k]*.9+recT(C,D,x.k)-recT(C,R,x.k))*.9,0);
- const ex=[["Name recognition",1.8*(d.nid-r.nid)/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0))],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];
+ const ex=[["Name recognition",1.8*(nidV(d.nid)-nidV(r.nid))/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0))],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];
  {const ag=ageGap(D,R);if(ag)ex.push(["Age and stamina",ag])}
  if(D&&R){const td=natTide();ex.push(["National tide",+((D.p===td.pp?-1:1)*td.s*(TWS[k]||.45)).toFixed(2)]);
   const ic=C.seat&&(C.seat===D||C.seat===R)?C.seat:null;
-  if(ic){const sg=ic.p==="D"?1:-1;ex.push(["Incumbent’s record",+(-sg*1.5*cl(mdVuln(ic),-1,1)).toFixed(2)])}}
+  if(ic){const sg=ic.p==="D"?1:-1;ex.push(["Incumbent’s record",+(-sg*1.5*cl(mdVuln(ic),-1,1)).toFixed(2)]);if(ic.P&&typeof appr=="function")ex.push(["Job approval",+(sg*(appr()-50)*APPRW).toFixed(2)])}}
  if(C.ph!="prim"||o.late)ex.push(["Debate",cl(d.deb-r.deb,-3,3)]);
  if(D.P||R.P||C.ind&&C.ind.P){const pe=pollEx(k);ex.push(...pe,...wrTerms(C,s1),...msgTerms(C,D,R,iss,s1),["Experience",s1*(cl(k=="pres"?expYrs():G.yrs,0,k=="pres"?16:12)*.3-(k=="pres"?4:2)+(G.me.cit&&!G.me.held&&G.me.gr&&k=="seat"?cl((G.me.gr.acc||[]).reduce((a,x)=>a+(x.lost?.15:x.part?.35:.6),0),0,1.7):0))])}
  if(!o.poll){ex.push(["Late deciders",C.hid.ld],["Turnout",C.hid.tu*(d.gnd-r.gnd)/60])}
