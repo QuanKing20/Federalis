@@ -1,8 +1,8 @@
 "use strict";
 // Governors from the other party attack the White House, but the national feed must not run the same story every few quarters.
 const test = require("node:test"), assert = require("node:assert/strict");
-const { previewLoader } = require("../tools/qa/play/preview-load");
-const load = previewLoader();
+const { runtime, ROOT } = require("./desktop-runtime");
+function load() { const run=runtime(ROOT); run("render=()=>{};startFresh()"); return {run}; }
 const RE = /attacks the President|breaks with the White House|blames Washington|warns the White House|raising prices|asks Washington to ease|says federal debt/;
 test("governor attacks are spaced out, vary their wording and name the figure", () => {
   let total = 0;

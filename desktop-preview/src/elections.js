@@ -59,10 +59,18 @@ function elPollData(C) {
       const gp = presPoll(C);
       return { pres: true, gp, p: null, sh: gp.nat, hist: [], moe: null, opp: mainOpp(C) };
     }
-    const p = pollOf(C), pe = C.ind === me;
+    const p = pollAsMe(C), pe = C.ind === me;
     const sh = C.ind ? 100 * (p.V[C.ind === me ? "I" : me.p] || 0) : cl(me.p === "D" ? p.sh : 100 - p.sh, 0, 100);
     const hist = !C.ind ? (C.hist || []).map(x => [x[0], me.p === "D" ? x[1] : 100 - x[1]]) : [];
-    return { pres: false, gp: null, p, sh, hist, moe: p.moe, opp: mainOpp(C), pe };
+    // In a primary the race being polled is the primary. The same published-poll model the Press tab uses (pwBallot) gives the player and the strongest
+    // rival of their own party; the November matchup above is a separate, clearly labelled what-if with the player as nominee.
+    let prim = null;
+    if (C.ph === "prim" && !pe && me.aff !== "I") {
+      try { const R = pwRace(), b = pwBallot(R, pwTrue()), you = b.field.find(c => c.you), rv = b.mainOpp, smp = pwSample(R); if (you && rv) prim = { you: you.sh, rival: rv.sh, und: b.und, moe: smp.moe, n: smp.n, rv: who(rv.id) || C.hop[me.p].find(x => x !== me) || null }; } catch (e) { prim = null; }
+    }
+    const pub = C.ph === "prim" || pe ? null : pwPub(C);
+    if (pub && pub.rows.length > 1) hist.splice(0, hist.length, ...pub.rows.map(x => [x.q, x.two]));
+    return { pres: false, gp: null, p, sh, hist, moe: p.moe, pub, opp: mainOpp(C), genOpp: cand(C, me.p === "D" ? "R" : "D"), pe, prim };
   } catch (e) { return null; }
 }
 function elFilingStatusLine(nx) {
@@ -105,7 +113,7 @@ function elOfficeDetail(v, k, nx) {
   } else if (!a.ok) act = `<p class="el-lede">${esc(a.why)} Nothing to declare for this office this cycle.</p>`;
   else if (!lg.ok) {
     const ballot = eligP(balKey(k)) ? null : balRoute(k);
-    act = `<p class="el-lede"><b>${lg.perm ? "You are barred by law from running:" : "You cannot run yet:"}</b> ${esc(lg.bar)}.</p>${ballot ? `<div class="el-act-row">${ballot.b.sig ? `<button type="button" onclick="balDrive('${k}')">Collect petition signatures <small>(1 slot)</small></button>` : ""}${ballot.b.fee ? `<button type="button" class="s" onclick="fund()">Raise money <small>(1 slot)</small></button>` : ""}</div>` : ""}`;
+    act = `<p class="el-lede"><b>${lg.perm ? "You are barred by law from running:" : "You cannot run yet:"}</b> ${esc(lg.bar)}.</p>${ballot && balPlan(k) ? `<p class="el-note">${esc(balPlan(k))}</p>` : ""}${ballot ? `<div class="el-act-row">${ballot.b.sig ? `<button type="button" onclick="balDrive('${k}')">Collect petition signatures <small>(1 slot)</small></button>` : ""}${ballot.b.fee ? `<button type="button" class="s" onclick="fund()">Raise money <small>(1 slot)</small></button>` : ""}</div>` : ""}`;
   } else if (live) act = `<p class="el-lede"><b>${k === "seat" && G.off >= 0 ? "You are defending your seat." : "You are a declared candidate."}</b> Campaigning, ads, field work, town halls and endorsements are on this tab.</p><div class="el-act-row"><button type="button" onclick="jumpCamp()">Open the campaign</button><button type="button" class="s" onclick="fund()">Raise money <small>(1 slot)</small></button></div>`;
   else if (!open && k !== G.run) act = `<p class="el-lede">The filing deadline has passed for this year’s election.</p>`;
   else if (CD.ask === k) act = `<div class="el-confirm"><h3>${ic("ballot", 14)} Declaring for ${esc(o.t)}</h3><ul>${consequences(k).map(t => `<li>${esc(t)}</li>`).join("")}</ul><div class="el-act-row"><button type="button" onclick="cdFile('${k}')">File as a candidate</button><button type="button" class="s" onclick="cdCancel()">Not yet</button></div></div>`;
@@ -165,9 +173,10 @@ function elPollH(v, C, d = elPollData(C)) {
   const mv = (C.mv || []).map(m => `${esc(m[0])} ${sg(m[1])}`).join(" · ");
   let big, unit, sub, meter, label;
   if (d.pres) { big = d.gp.ev; unit = "EV"; label = C.ind ? "Three-way model: your electoral votes" : pr ? "If nominated: projected electoral votes for your party" : "Projected: your party’s electoral votes"; sub = `${d.gp.tossups} in toss-up states · ${d.gp.majority} to win · ${f1(d.gp.nat)}% of decided voters nationwide`; meter = cl(d.gp.ev / d.gp.total * 100, 0, 100); }
-  else { big = f1(d.sh) + "%"; unit = ""; label = C.ind ? "Three-way decided-voter model estimate" : pr ? "If you win the nomination: polling against the likely opponent" : "Polling estimate"; sub = C.ind ? "Three-way model · not a published poll" : `±${f1(d.moe)} points · two-party vote`; meter = cl(d.sh, 0, 100); }
-  const win = C.k === "pres" ? d.gp.ev >= d.gp.majority : C.ind ? d.sh >= 100 * Math.max(...Object.entries(d.p.V).filter(([k]) => k !== (pe ? "I" : me.p)).map(([, x]) => x)) : d.sh >= 50;
+  else { big = d.pub ? `${d.pub.you}–${d.pub.opp}%` : f1(d.sh) + "%"; unit = ""; label = d.pub ? `Last published poll · ${qlab(d.pub.q)}` : C.ind ? "Three-way decided-voter model estimate" : pr ? `If you win the nomination: November polling against ${d.genOpp ? d.genOpp.nm : "the likely opponent"}` : "Polling estimate"; sub = d.pub ? `Poll of ${d.pub.n} likely voters: you ${d.pub.you}%, ${d.opp ? d.opp.nm : "your opponent"} ${d.pub.opp}%, ${d.pub.und}% undecided · ±${f1(d.pub.moe)} points per share, about ±${f1(2 * d.pub.moe)} on the lead` : C.ind ? "Three-way model · not a published poll" : `±${f1(d.moe)} points · two-party vote`; meter = cl(d.pub ? d.pub.two : d.sh, 0, 100); }
+  const win = d.pub ? d.pub.two >= 50 : C.k === "pres" ? d.gp.ev >= d.gp.majority : C.ind ? d.sh >= 100 * Math.max(...Object.entries(d.p.V).filter(([k]) => k !== (pe ? "I" : me.p)).map(([, x]) => x)) : d.sh >= 50;
   let extra = "";
+  if (d.pub) extra += `<p class="el-note el-est"><small><b>Campaign estimate today: ${f1(d.sh)}% of decided voters</b> (the poll works out to ${f1(d.pub.two)}%). This is the game\u2019s own model of the race now, without sampling error. It can differ from the poll because the poll was taken ${d.pub.age <= 0 ? "this quarter" : nn(d.pub.age, "quarter") + " ago"}, is a sample of ${d.pub.n} voters, and cannot see what has changed since: advertising, field work and the money each side still has to spend.</small></p>`;
   if (!C.ind && d.hist.filter(x => Number.isFinite(x[1])).length > 1) { const chartH = lineChart([{ n: "Polling", c: "#e1c17f", d: d.hist }], { min: 30, max: 70, h: 118, labels: d.hist.map(x => qlab(x[0])), title: "Polling trend" }); if (chartH && !/class="(onept|m viz-empty)"/.test(chartH)) extra += chartH; }
   if (C.prim && C.prim[me.p]) extra += `<div class="el-primary-result"><h3 class="el-subhead">${PN(me.p)} primary result</h3>${C.prim[me.p].rounds.map(r => `<div class="el-result-row"><small>${esc(r.n)}</small><span>${r.res.map(x => `${esc((who(x.id) || { nm: "?" }).nm)} ${f1(x.sh)}%`).join(" · ")}${r.drop ? ` <small>(${esc((who(r.drop[0]) || { nm: "" }).nm)} withdraws)</small>` : ""}</span></div>`).join("")}</div>`;
   if (C.k === "pres" && d.gp) extra += `<div class="el-battlegrounds"><h3 class="el-subhead">Battleground states</h3>${d.gp.close.map(x => `<div class="el-bg-row"><span><b>${esc(sn(x[0]))}</b> <small>${f1(C.ind ? x[1] : me.p === "D" ? x[1] : 100 - x[1])}% · ${G.S[x[0]] ? ev(G.S[x[0]]) : 3} EV</small></span><span class="el-bg-act">${campaignAdButton(C,"rec",1,d.opp,x[0],"Ads ")} ${campaignAdButton(C,"att",0,d.opp,x[0],"Attack ")}</span></div>`).join("")}</div>`;
@@ -181,21 +190,39 @@ function elOppData(C, c, pst, pr) {
   return { s, w, known, st, style: (typeof STRAT !== "undefined" && STRAT[s.st]) || "campaign", standing: pr && Number.isFinite(pst[c.id]) ? f1(pst[c.id]) + "%" : "" };
 }
 // Head-to-head: both candidates, the gap in the polls and the time left, from numbers the game already computes. Read-only.
+// The poll in one line, and the campaign estimate with its reason behind a small disclosure.
+function elSureH(d, inM) {
+  const p = d.pub;
+  return `<small class="vs-note">Last published poll, ${qlab(p.q)}: ${p.und}% undecided, margin ±${f1(2 * p.moe)} on the lead.</small><details class="vs-sure" style="margin-top:6px;text-align:center"><summary style="cursor:pointer;color:#e1c17f;font-size:.8rem">How sure is this?</summary><p class="vs-note" style="margin:6px auto 0;max-width:46em;text-align:left">${inM ? "The lead is smaller than the poll\u2019s margin of error, so either side could be ahead. " : "The lead is larger than the margin of error, but about one poll in twenty still misses by more. "}Campaign estimate today: ${f1(d.sh)}% of decided voters for you (the poll works out to ${f1(p.two)}%). It can differ because it has no sampling error and counts what has happened since the poll was taken: advertising, field work and the money each side still has to spend.</p></details></div>`;
+}
 function elVersusH(C, d) {
   if (!C || !d || C.ind || C.dead) return "";
   const me = G.me, pr = C.ph === "prim" && C.ind !== me;
+  const ph = typeof rkPhase === "function" ? rkPhase(C) : null;
+  if (pr && d.prim && d.prim.rv && d.opp && d.opp !== me && Number.isFinite(d.sh)) return elPrimaryVersusH(C, d, ph);
   // Before the primary the poll is against the likely nominee of the other party, never against a rival inside the player's own party (d.opp is that rival).
   let opp = d.opp; if (pr && me.aff !== "I") { try { opp = cand(C, me.p === "D" ? "R" : "D") || null; } catch (e) { opp = null; } }
   if (!opp || opp === me || !Number.isFinite(d.sh) || (!C.ind && opp.p === me.p)) return "";
-  const ph = typeof rkPhase === "function" ? rkPhase(C) : null;
-  const mine = d.pres ? d.gp.ev : d.sh, theirs = d.pres ? d.gp.total - d.gp.ev : 100 - d.sh, tot = mine + theirs || 1, my = cl(mine / tot * 100, 0, 100);
-  const gap = d.pres ? Math.abs(d.gp.ev - (d.gp.total - d.gp.ev)) : Math.abs(2 * d.sh - 100), unit = d.pres ? "EV" : "points";
-  const ahead = d.pres ? d.gp.ev >= d.gp.majority : d.sh >= 50, even = gap < (d.pres ? 1 : 0.1);
-  const verdict = even ? "Dead even" : `${ahead ? "You lead" : esc(opp.nm.split(" ").pop()) + " leads"} by ${d.pres ? gap : f1(gap)} ${unit}`;
+  const S = d.pub ? d.pub.two : d.sh, mine = d.pres ? d.gp.ev : d.pub ? d.pub.you : S, theirs = d.pres ? d.gp.total - d.gp.ev : d.pub ? d.pub.opp : 100 - S, tot = mine + theirs || 1, my = cl(mine / tot * 100, 0, 100);
+  const gap = d.pres ? Math.abs(d.gp.ev - (d.gp.total - d.gp.ev)) : d.pub ? Math.abs(d.pub.you - d.pub.opp) : Math.abs(2 * S - 100), unit = d.pres ? "EV" : "points";
+  const ahead = d.pres ? d.gp.ev >= d.gp.majority : S >= 50, even = gap < (d.pres ? 1 : 0.1);
+  const inM = d.pub && gap <= 2 * d.pub.moe, verdict = even ? "Dead even" : inM ? `${ahead ? "Ahead" : "Behind"} by ${f1(gap)}, but within the margin` : `${ahead ? "You lead" : esc(opp.nm.split(" ").pop()) + " leads"} by ${d.pres ? gap : f1(gap)} ${unit}`;
   const left = ph ? ph.left : null, when = ph ? `${ph.left === 0 ? "This quarter" : nn(ph.left, "quarter") + " to go"} until ${ph.target}` : "";
   const fig = (x) => d.pres ? `${x}<small> EV</small>` : `${f1(x)}<small>%</small>`;
   const side = (c, v, cls, tag) => `<button type="button" class="vs-c ${cls}" onclick="openPro(${c.id})" aria-label="Open dossier for ${esc(c.nm)}"><span class="vs-face">${portrait(c, 104)}</span><span class="vs-name">${esc(c.nm)}</span><small>${pb2(c.p)} ${esc(tag)}</small><b class="vs-fig">${fig(v)}</b></button>`;
-  return `<section class="el-vs ${ahead && !even ? "is-ahead" : even ? "is-even" : "is-behind"}" aria-label="Head to head"><div class="vs-top"><span class="vs-kick">${pr ? "If you win the nomination" : "Head to head"}</span><span class="vs-when">${esc(when)}</span></div><div class="vs-row">${side(me, mine, "vs-me", "You")}<div class="vs-mid"><div class="vs-verdict">${verdict}</div><div class="vs-bar" role="img" aria-label="${esc(verdict)}"><i class="vs-a" style="width:${my.toFixed(1)}%"></i><i class="vs-b" style="width:${(100 - my).toFixed(1)}%"></i><u></u></div><small class="vs-note">${d.pres ? `${d.gp.majority} electoral votes to win · ${d.gp.tossups} in toss-up states` : `Polling estimate, ±${f1(d.moe)} points. It cannot see turnout or late deciders.`}</small></div>${side(opp, theirs, "vs-opp", C.seat === opp ? "Incumbent" : "Opponent")}</div></section>`;
+  return `<section class="el-vs ${ahead && !even ? "is-ahead" : even ? "is-even" : "is-behind"}" aria-label="Head to head"><div class="vs-top"><span class="vs-kick">${pr ? "If you win the nomination" : "Head to head"}</span><span class="vs-when">${esc(when)}</span></div><div class="vs-row">${side(me, mine, "vs-me", "You")}<div class="vs-mid"><div class="vs-verdict">${verdict}</div><div class="vs-bar" role="img" aria-label="${esc(verdict)}"><i class="vs-a" style="width:${my.toFixed(1)}%"></i><i class="vs-b" style="width:${(100 - my).toFixed(1)}%"></i><u></u></div>${d.pub ? elSureH(d, inM) : `<small class="vs-note">${d.pres ? `${d.gp.majority} electoral votes to win · ${d.gp.tossups} in toss-up states` : d.pub ? `Last published poll, ${qlab(d.pub.q)}: you ${d.pub.you}%, ${esc(opp.nm.split(" ").pop())} ${d.pub.opp}%, ${d.pub.und}% undecided; ±${f1(2 * d.pub.moe)} points on the lead. Campaign estimate today: ${f1(d.sh)}% of decided voters for you (the poll works out to ${f1(d.pub.two)}%), which can differ because it has no sampling error and counts what has happened since the poll.` : `Polling estimate, ±${f1(d.moe)} points. It cannot see turnout or late deciders.`}</small></div>`}${side(opp, theirs, "vs-opp", C.seat === opp ? "Incumbent" : "Opponent")}</div></section>`;
+}
+// The primary head-to-head: you and the strongest rival of your own party, from the primary poll (the model behind the Press tab and the vote),
+// with its sample, margin and undecided share, and the November matchup shown below it as a conditional.
+function elPrimaryVersusH(C, d, ph) {
+  const me = G.me, pm = d.prim, rv = pm.rv, tot = pm.you + pm.rival || 1, my = cl(pm.you / tot * 100, 0, 100), gap = Math.abs(pm.you - pm.rival), even = gap < 1;
+  const ahead = pm.you >= pm.rival, last = rv.nm.split(" ").pop();
+  const verdict = even ? "Too close to call" : `${ahead ? "You lead" : esc(last) + " leads"} by ${f1(gap)} points`;
+  const when = ph ? `${ph.left === 0 ? "This quarter" : nn(ph.left, "quarter") + " to go"} until ${ph.target}` : "";
+  const mg = 2 * pm.moe, sure = gap <= mg ? `The margin of error on a lead is about ±${f1(mg)} points, so this is within it: either candidate could be ahead.` : `The margin of error on a lead is about ±${f1(mg)} points; this lead is outside it, but about one poll in twenty still misses by more.`;
+  const side = (c, v, cls, tag) => `<button type="button" class="vs-c ${cls}" onclick="openPro(${c.id})" aria-label="Open dossier for ${esc(c.nm)}"><span class="vs-face">${portrait(c, 104)}</span><span class="vs-name">${esc(c.nm)}</span><small>${pb2(c.p)} ${esc(tag)}</small><b class="vs-fig">${f1(v)}<small>%</small></b></button>`;
+  const gen = d.genOpp && d.genOpp !== me ? `<p class="vs-cond">If you win the nomination, the November matchup against ${esc(d.genOpp.nm)} (${PN(d.genOpp.p)}) polls ${f1(d.sh)}% to ${f1(100 - d.sh)}% for you, ±${f1(d.moe)} points. That is a different race.</p>` : "";
+  return `<section class="el-vs is-primary ${ahead && !even ? "is-ahead" : even ? "is-even" : "is-behind"}" aria-label="Primary head to head"><div class="vs-top"><span class="vs-kick">Primary standing: ${PN(me.p)} nomination</span><span class="vs-when">${esc(when)}</span></div><div class="vs-row">${side(me, pm.you, "vs-me", "You")}<div class="vs-mid"><div class="vs-verdict">${verdict}</div><div class="vs-bar" role="img" aria-label="${esc(verdict)}"><i class="vs-a" style="width:${my.toFixed(1)}%"></i><i class="vs-b" style="width:${(100 - my).toFixed(1)}%"></i><u></u></div><small class="vs-note">Primary poll of ${pm.n} voters, ±${f1(pm.moe)} points; ${Math.round(pm.und)}% undecided. ${sure} It cannot see turnout or late deciders.</small></div>${side(rv, pm.rival, "vs-opp", C.seat === rv ? "Incumbent" : "Rival")}</div>${gen}</section>`;
 }
 function cpVersusTop() { try { const C = G.camp; return C && elLive(C) ? elVersusH(C, elPollData(C)) : ""; } catch (e) { return ""; } }
 function elOpponentsH(v, C) {
@@ -402,7 +429,7 @@ function cpHeld() { return G.off == 1 ? "gov" : G.off == 2 ? "pres" : ({ 0: "sea
 // never from the tab. cpFace rings it with a tone; cpMapH draws the real map with the home state and the states in play marked.
 // The person a line of text names, if it names anyone (earliest full name in the text); never a guess from context.
 function cpNamed(text) {
-  const t = String(text || ""); let best = null, bi = 1e9;
+  const t = String(text || ""), gv = typeof govNamed === "function" ? govNamed(t) : null; if (gv) return gv; let best = null, bi = 1e9;
   const look = m => { if (!m || !m.nm || m.nm.length <= 5) return; const i = t.indexOf(m.nm); if (i >= 0 && i < bi) { best = m; bi = i; } };
   for (const c of CHALL) for (const m of members(c)) look(m);
   const pl = G.pool || {}; for (const id in pl) look(pl[id]);
@@ -410,7 +437,7 @@ function cpNamed(text) {
   return best;
 }
 // For a story or a news line: the person its title names, else (stories only) the person it is about, so the card always shows the name beside the face.
-function cpTitleFace(title, fallback) { const n = cpNamed(title); return n ? { m: n, named: true } : fallback ? { m: fallback, named: false } : null; }
+function cpTitleFace(title, fallback) { if (fallback && fallback.nm && String(title || "").includes(fallback.nm)) return { m: fallback, named: true }; const n = cpNamed(title); return n ? { m: n, named: true } : fallback ? { m: fallback, named: false } : null; }
 function cpFace(m, sz, tone, label) {
   if (!m) return `<i class="cpf cpf-vac" style="width:${sz}px;height:${sz}px" title="No one yet">?</i>`;
   const t = label || m.nm || "";
@@ -518,14 +545,16 @@ function cpDraftH() {
   const mx = Math.max(.5, ...grp.map(x => Math.abs(x[1])));
   const bars = grp.map(([n, v]) => { const w = Math.round(Math.abs(v) / mx * 50), up = v >= 0;
     return `<li><span>${esc(n)}</span><span class="cpd-axis"><b class="${up ? "up" : "dn"}" style="${up ? "left:50%" : "right:50%"};width:${w}%"></b></span><span class="${up ? "up" : "dn"}">${sg(+v.toFixed(1))}%</span></li>`; }).join("");
-  const V = [["Unemployment", "u", "pts", 1, -1], ["Average pay", "w", "k", 1, 1], ["Poverty", "pov", "pts", 1, -1]].map(([l, k, u, d, g]) => { const v = B[k] - A[k], ok = Math.abs(v) < .05 ? "n" : (v * g > 0 ? "g" : "b");
-    return `<div class="cpd-v cpd-${ok}"><small>${l}</small><b>${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(d)}${u == "k" ? "k" : ""}</b><small>${u == "pts" ? "points" : "a year"} in two years</small></div>`; }).join("");
+  // A bill too small to move a statewide number says so, and never prints a signed zero ("-0.0", "+0.0k").
+  const small = grp.length > 0 && grp.every(x => Math.abs(x[1]) < .05) && ["u", "w", "pov"].every(k => Math.abs(B[k] - A[k]) < .05), perRes = h.pop > 0 ? Math.abs(net) / h.pop : 0;
+  const V = small ? `<div class="cpd-v cpd-n"><small>Unemployment, pay, poverty</small><b>No visible change</b><small>too small to move statewide numbers</small></div>` : [["Unemployment", "u", "pts", 1, -1], ["Average pay", "w", "k", 1, 1], ["Poverty", "pov", "pts", 1, -1]].map(([l, k, u, d, g]) => { const v = B[k] - A[k], r = +v.toFixed(d), ok = r === 0 ? "n" : (v * g > 0 ? "g" : "b");
+    return `<div class="cpd-v cpd-${ok}"><small>${l}</small><b>${r === 0 ? "No change" : (r > 0 ? "+" : "−") + Math.abs(r).toFixed(d) + (u == "k" ? "k" : "")}</b><small>${u == "pts" ? "points" : "a year"} in two years</small></div>`; }).join("");
   const o = introOpts().length > 0, ch = DR.ch, mem = o && ch;
   let vote = "";
   if (mem) { const VER = {}; VER[ch] = DR.P; const b = { id: DR.bid, p: DR.P, sp: { id: 0, p: G.me.p }, i: bi(DR.P), def: fed ? 0 : stat(h, DR.P) / rev(h), ver: VER }, w = whip(b, ch), pc = Math.round(w.yy / Math.max(1, w.tot) * 100);
     vote = `<div class="cpd-vote"><small>If it came to a vote today</small><div class="cpd-bar" role="img" aria-label="${w.yy} of ${w.tot} would vote Yea"><i style="width:${pc}%"></i><u></u></div><b>${w.yy} of ${w.tot} would vote Yea</b><small>${w.yy * 2 > w.tot ? "A majority, on today’s members." : "Short of a majority, on today’s members."} A practice count, not a promise.</small></div>`; }
   return `<section class="cp cp-draft" aria-label="What this bill would do"><div class="cpd-cost ${net > 0 ? "dn" : "up"}"><small>${fed ? "Federal" : "State"} budget, each year</small><b>${net > 0 ? "Costs " : net < 0 ? "Raises " : "Neutral "}${net ? usdM(Math.abs(net)) : ""}</b>${B.cutT > A.cutT + .005 ? `<small class="dn">Unfunded: forces ${f1((B.cutT - A.cutT) * 100)}% program cuts</small>` : `<small>${DR.fund && DR.fund.reserve ? "Paid from the reserve" : "Funded as written"}</small>`}</div>
-  <div class="cpd-win"><small>Who gains and who pays (disposable income, two years on)</small>${bars ? `<ul>${bars}</ul>` : `<p class="m">No household breakdown for this bill.</p>`}</div>
+  <div class="cpd-win"><small>Who gains and who pays (disposable income, two years on)</small>${small ? `<p class="m">Too small to move statewide numbers: no income group changes by as much as 0.05%.${perRes >= .005 ? ` The ${net > 0 ? "cost" : "revenue"} is about ${perRes < 1 ? "$" + perRes.toFixed(2) : "$" + Math.round(perRes)} per resident a year.` : ""} What it does is local: the schools, districts or people it names.</p>` : bars ? `<ul>${bars}</ul>` : `<p class="m">No household breakdown for this bill.</p>`}</div>
   <div class="cpd-side"><div class="cpd-vitals">${V}</div>${vote}</div></section>`;
 }
 function cpSpark(vals, w, h) {
@@ -620,7 +649,7 @@ function cpCircleH() {
 function cpRecordH() {
   const A = (G.apH || []).slice(-28); if (A.length < 3) return "";
   const n = A.length, q0 = G.n.q - (n - 1), LO = Math.max(0, Math.floor((Math.min(...A) - 5) / 5) * 5), HI = Math.min(100, Math.max(LO + 16, Math.ceil((Math.max(...A) + 5) / 5) * 5));
-  const live = typeof appr == "function" && typeof pwJob == "function" && pwJob() ? Math.round(appr()) : Math.round(A[n - 1]), lo = Math.min(...A), hi = Math.max(...A);
+  const held = typeof pwJob == "function" && !!pwJob(), live = held && typeof appr == "function" ? Math.round(appr()) : Math.round(A[n - 1]), lo = Math.min(...A), hi = Math.max(...A);
   const qOf = s => { const m = /^Q(\d) (\d{4})$/.exec(String(s)); return m ? (+m[2] - 2027) * 4 + (+m[1] - 1) : null; };
   const X = i => i / (n - 1) * 100, Y = v => (1 - (v - LO) / (HI - LO)) * 100;
   const pts = A.map((v, i) => `${X(i).toFixed(2)},${Y(v).toFixed(2)}`).join(" ");
@@ -635,7 +664,7 @@ function cpRecordH() {
     const face = typeof portrait == "function" && G.me ? portrait(Object.assign(Object.create(G.me), { agx: age != null ? age : undefined }), 64) : "";
     return `<div class="cpr-mk cpr-${tone} cpr-r${row}" style="--x:${X(m.i).toFixed(2)}%"><span class="cpr-face">${face}</span><b>${esc(m.ql)}${age != null ? " · age " + age : ""}</b><span class="cpr-t">${esc(m.t)}</span></div><i class="cpr-pt cpr-${tone}" style="--x:${X(m.i).toFixed(2)}%;--yf:${(Y(A[m.i]) / 100).toFixed(3)};--r:${row}"></i>`;
   }).join("");
-  return `<section class="cp cp-record" aria-labelledby="cp-rec-t"><header><span class="cp-kick">Your career</span><h2 id="cp-rec-t">${G.off<0?`Your last job approval was ${live}%`:`Job approval is ${live}% now`}; over ${n} quarters it ranged from ${Math.round(lo)}% to ${Math.round(hi)}%</h2></header><div class="cpr-plot" style="--band:${marks.some((m, k) => k && m.i - marks[k - 1].i < 3) ? 300 : 175}px" role="img" aria-label="Job approval over ${n} quarters, from ${Math.round(A[0])} to ${Math.round(A[n - 1])} percent at the last quarter end, with ${marks.length} milestones marked">${grid}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${pts} 100,100" class="cp-area"/><polyline points="${pts}" class="cp-line" vector-effect="non-scaling-stroke"/></svg>${mk}</div><small class="cp-foot">Each portrait is you at the age you were then. The line shows quarter-end readings. Green marks a win, red a loss.${marks.length ? "" : " No milestone falls in this window."}</small></section>`;
+  return `<section class="cp cp-record" aria-labelledby="cp-rec-t"><header><span class="cp-kick">Your career</span><h2 id="cp-rec-t">${held ? `Job approval is ${live}% now; over these ${n} quarters it ranged from ${Math.round(lo)}% to ${Math.round(hi)}% (quarter-end readings)` : `You hold no office, so there is no job approval now. It stood at ${live}% when your service ended and ranged from ${Math.round(lo)}% to ${Math.round(hi)}% over these ${n} quarters; ${typeof pwNid == "function" ? `${Math.round(pwNid())}% of voters know your name today` : "your name recognition is what counts now"}`}</h2></header><div class="cpr-plot" style="--band:${marks.some((m, k) => k && m.i - marks[k - 1].i < 3) ? 300 : 175}px" role="img" aria-label="Job approval over ${n} quarters, from ${Math.round(A[0])} to ${Math.round(A[n - 1])} percent at the last quarter end, with ${marks.length} milestones marked">${grid}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${pts} 100,100" class="cp-area"/><polyline points="${pts}" class="cp-line" vector-effect="non-scaling-stroke"/></svg>${mk}</div><small class="cp-foot">Each portrait is you at the age you were then. The line shows quarter-end readings. Green marks a win, red a loss.${marks.length ? "" : " No milestone falls in this window."}</small></section>`;
 }
 function cpAfterFirst(html, add, tag) { tag = tag || "</section>"; const i = html.indexOf(tag); return i < 0 ? add + html : html.slice(0, i + tag.length) + add + html.slice(i + tag.length); }
 

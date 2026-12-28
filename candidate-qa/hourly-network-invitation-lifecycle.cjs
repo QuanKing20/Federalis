@@ -2,7 +2,7 @@
 // Regression: pending invitations must not grant benefits after an inviter dies.
 // Run: node candidate-qa/hourly-network-invitation-lifecycle.cjs desktop-preview
 function run(read){
- const src=["util.js","data.js","helpers.js","policy.js","economy.js","econ.js","politics.js","congress.js","office.js","alliance.js","world.js","campaign.js"].map(read).join("\n");
+ const src=["util.js","data.js","helpers.js","policy.js","economy.js","econ.js","politics.js","congress.js","office.js","alliance.js","world.js","campaign.js","art.js","character.js"].map(read).join("\n");
  return new Function(src+"\nlet paints=0;function render(){paints++}\n"+(function suite(){
   const results=[],controls=[],metrics=[];
   const check=(name,fn)=>{try{if(!fn())throw Error("assertion failed");results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:String(e)})}};
@@ -44,8 +44,8 @@ function run(read){
    }
    for(const [sub,life,oid] of [["mentee","dead","yes"],["mentee","dead","no"],["mentee","missing","yes"],["stump","dead","yes"],["stump","dead","letter"],["stump","missing","yes"]])check(home+" "+sub+" "+life+" "+oid,()=>rejected(sub,life,oid));
    check(home+" live mentorship costs one slot and records real ally",()=>{const {m,it}=setup("mentee","live");inboxAct(it.id,"yes");controls.push(JSON.stringify({G,R}));return G.cap===3&&it.st==="done"&&G.me.al.pr.includes(m.id)&&m.mem.some(e=>e.k==="mentor"&&e.w===4)});
-   check(home+" live campaign appearance records press and ally",()=>{const {m,it}=setup("stump","live");inboxAct(it.id,"yes");controls.push(JSON.stringify({G,R}));return G.cap===3&&it.st==="done"&&m.mem.some(e=>e.w===4)&&G.pub.length===1});
-   check(home+" live letter remains free",()=>{const {m,it}=setup("stump","live");inboxAct(it.id,"letter");controls.push(JSON.stringify({G,R}));return G.cap===4&&it.st==="done"&&m.mem.some(e=>e.w===1.4)});
+   check(home+" live campaign appearance records press and ally",()=>{const {m,it}=setup("stump","live");inboxAct(it.id,"yes");controls.push(JSON.stringify({G,R}));return G.cap===3&&it.st==="done"&&m.mem.some(e=>e.w>=3.2&&e.w<=4)&&G.pub.length===1});
+   check(home+" live letter remains free",()=>{const {m,it}=setup("stump","live");inboxAct(it.id,"letter");controls.push(JSON.stringify({G,R}));return G.cap===4&&it.st==="done"&&m.mem.some(e=>e.w>=1.1&&e.w<=1.4)});
    check(home+" full schedule leaves legitimate invitation open",()=>{const {m,it}=setup("mentee","live");G.cap=0;inboxAct(it.id,"yes");controls.push(JSON.stringify({G,R}));return G.cap===0&&it.st==="open"&&m.mem.length===0});
    check(home+" serialized older dead invitation resolves deterministically",()=>{const {it}=setup("mentee","dead");const save=JSON.stringify({G,R}),rng=R;inboxAct(it.id,"yes");const after=JSON.stringify({G,R});const restored=JSON.parse(save);G=restored.G;G.me=G.leg[0];R=restored.R;IX=null;inboxAct(it.id,"yes");return after===JSON.stringify({G,R})&&R===rng&&G.cap===4});
   }

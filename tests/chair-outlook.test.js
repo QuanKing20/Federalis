@@ -1,8 +1,8 @@
 "use strict";
 // The final check before filing says whether the committee chair would hear the bill today, using the chair's own test, without changing the game.
 const test = require("node:test"), assert = require("node:assert/strict");
-const { previewLoader } = require("../tools/qa/play/preview-load");
-const load = previewLoader();
+const { runtime, ROOT } = require("./desktop-runtime");
+function load() { const run=runtime(ROOT); run("render=()=>{};startFresh()"); return {run}; }
 const J = (g, c) => JSON.parse(g.run(`JSON.stringify(${c})`));
 const game = () => { const g = load(); g.run('newGame({st:"OH",pt:"D",sd:33,nm:"Outlook QA",start:"office",age:41,se:"comp"});G.intro=0;MN.on=0;render=function(){}'); return g; };
 const TXT = ["Spend $120 million on schools. Raise sales tax by 0.2 points.", "Cut income tax by 0.5 points.", "Increase the minimum wage by $1.", "Spend $80 million on roads."];

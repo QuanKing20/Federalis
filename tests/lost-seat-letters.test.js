@@ -1,8 +1,8 @@
 "use strict";
 // Losing the seat must not leave constituent letters open whose only buttons ("pledge", "take the case") cannot work without an office.
 const test = require("node:test"), assert = require("node:assert/strict");
-const { previewLoader } = require("../tools/qa/play/preview-load");
-const load = previewLoader();
+const { runtime, ROOT } = require("./desktop-runtime");
+function load() { const run=runtime(ROOT); run("render=()=>{};startFresh()"); return {run}; }
 const J = (g, code) => JSON.parse(g.run(`JSON.stringify(${code})`));
 test("open constituent letters expire when the seat is lost, with a stated reason", () => {
   const g = load();
@@ -31,10 +31,12 @@ test("'Announce a run' without ballot access keeps the offer open and says what 
   let it = null;
   for (let q = 0; q < 30 && !it; q++) { g.run("tick()"); it = J(g, `(G.inbox.find(i=>i.k=="run"&&i.st=="open")||null)`); }
   assert.ok(it, "a 'run again' offer arrived");
+  g.run("G.me.aff='I';G.cash=0;G.me.cit=1;G.me.fld={}");
+  assert.equal(g.run("balRoute('seat').ok"),false);
   g.run(`msg='';inboxAct(${it.id},"yes")`);
   const m = g.run("msg"), st = J(g, `G.inbox.find(i=>i.id==${it.id}).st`);
   assert.match(m, /cannot run/i, m);
-  assert.match(m, /stays open/i, m);
+  assert.match(m, /stays open|retry while this invitation is open/i, m);
   assert.equal(st, "open", "the offer is not consumed by a refusal");
 });
 test("an election milestone does not print a second headline for the same night; other milestones still do", () => {
@@ -52,5 +54,5 @@ test("'Noted' on a stalled-bill warning closes it and says how long the bill has
   const id = J(g, `(()=>{const b=G.bills.find(x=>x.sp.id==0);b.st="committee";const ch=members(b.ch).find(m=>!m.P);return post("chair",{key:"cx"+b.id,mid:ch.id,bill:b.id,ch:b.ch,t:"stalled",body:"Chair has not scheduled it.",why:"w",dl:3,opts:[{id:"talk",l:"Meet the chair"},{id:"ok",l:"Noted"}]}).id})()`);
   g.run(`msg='';inboxAct(${id},"ok")`);
   assert.equal(J(g, `G.inbox.find(i=>i.id==${id}).st`), "done", "the button closes the item");
-  assert.match(g.run("msg"), /You noted it\. .*Roads Act/);
+  assert.match(g.run("msg"), /You noted it\. .*Roads Act.*quarter/);
 });

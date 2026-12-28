@@ -41,10 +41,10 @@
   // Relationship: written by what actually happened, never by a flat number alone.
   function relCell(m) {
     const n = history(m), r = Number(m.rel || 0), tr = personTrust(m), w = Math.min(50, Math.abs(r) / 2);
-    if (!n && !m.rv) return `<span class="r80-rel r80-norec" data-trust="none"><i class="r80-track" aria-hidden="true"></i><span>No dealings yet</span></span>`;
+    if (!n && !m.rv) { const met = typeof chTagH === "function" ? chTagH(m) : ""; return `<span class="r80-rel r80-norec" data-trust="none"><i class="r80-track" aria-hidden="true"></i><span>${met ? "You have met" : "No dealings yet"}</span>${met}</span>`; }
     const lab = m.rv ? "Rival" : tr === "friendly" ? "Friendly" : tr === "wary" ? "Wary" : "Neutral";
     const fill = r >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
-    return `<span class="r80-rel" data-trust="${m.rv ? "rival" : tr}"><i class="r80-track" aria-hidden="true"><b style="${fill}"></b></i><span><b>${lab}</b> ${r > 0 ? "+" : ""}${r}<small> · ${n} on record</small></span></span>`;
+    return `<span class="r80-rel" data-trust="${m.rv ? "rival" : tr}"><i class="r80-track" aria-hidden="true"><b style="${fill}"></b></i><span><b>${lab}</b> ${r > 0 ? "+" : ""}${r}<small> · ${n} on record</small></span>${typeof chTagH === "function" ? chTagH(m) : ""}</span>`;
   }
   function results() {
     const r = peopleResults(), ch = r.ch, q = String(PQ || "").trim().toLowerCase();
@@ -71,7 +71,7 @@
   function sigOf(d, sel) {
     // Use the selected person, not the transient drawer location: update() moves the drawer out of #app,
     // so a location flag made the next tick see a new signature and rebuild the roster a second time.
-    return JSON.stringify([d.ch, PQ, PPF, PRF, PSORT, S.hist, S.grp, sel, G.q == null ? "" : G.q, d.L.map(m => m.id + ":" + (m.rel || 0) + ":" + history(m)).join(","), sel != null ? 1 : 0]);
+    return JSON.stringify([d.ch, PQ, PPF, PRF, PSORT, S.hist, S.grp, sel, G.q == null ? "" : G.q, d.L.map(m => m.id + ":" + (m.rel || 0) + ":" + history(m) + (m.chk ? "k" : "")).join(","), sel != null ? 1 : 0]);
   }
   function rowHtml(m, ch, sel, i) {
     const ro = roleOf(m, ch), st = seatsOf(m, ch), p = party(m);
@@ -114,8 +114,10 @@
     if (S.hist === "rec" && !why.slice(1).length) return `<div class="r80-empty" data-r80-empty="norecord"><b>Nobody has dealt with you yet</b><p>Relationships start blank. A bill, a promise or a favor puts a colleague on the record.</p><button type="button" class="s" data-r80-clear>Show everyone</button></div>`;
     return `<div class="r80-empty" data-r80-empty="filters"><b>No colleague matches</b><p>Filters in force: ${why.join(", ") || "none"}. Out of ${d.all.length} colleagues.</p><button type="button" class="s" data-r80-clear>Clear filters</button></div>`;
   }
-  function glanceHtml(m, ch) {
+  function glanceHtml(m, ch, slim) {
     const ro = roleOf(m, ch), st = seatsOf(m, ch), mem = (m.mem || []).filter(real).slice(-1)[0];
+    // The new dossier already shows age, standing, wing, relationship and dealings; only the committees are not in it, so it keeps that one row.
+    if (slim) return st.length ? `<div class="r80-glance r80-slim" data-r80-glance="${m.id}"><div class="r80-g-row"><span class="r80-g-k">Committees</span><span>${st.map(s => `<em class="r80-pill">${safe(s)}</em>`).join("")}</span></div></div>` : "";
     return `<div class="r80-glance" data-r80-glance="${m.id}"><div class="r80-g-row"><span class="r80-g-k">Age</span><span>${ageOf(m)} · Born ${careerYear()-ageOf(m)}${m.rising&&ageOf(m)<35?" · Rising star":""}</span></div><div class="r80-g-row"><span class="r80-g-k">Standing</span><span>${ro ? `<em class="r80-badge r80-b-${ro.k}">${safe(ro.t)}</em>` : "Rank-and-file member"} · ${Number(m.yrs || 0)} year${(m.yrs || 0) == 1 ? "" : "s"}</span></div>` +
       `<div class="r80-g-row"><span class="r80-g-k">Wing</span><span>${safe(facName(m))}</span></div>` +
       `<div class="r80-g-row"><span class="r80-g-k">Committees</span><span>${st.length ? st.map(s => `<em class="r80-pill">${safe(s)}</em>`).join("") : '<span class="r80-dim">None</span>'}</span></div>` +
@@ -285,7 +287,7 @@
         if (ext) { slot.append(ext); dr = slot.querySelector(".drawer"); }
         if (dr) {
           dr.hidden = false; dr.setAttribute("role", "region"); dr.removeAttribute("aria-modal"); dr.setAttribute("aria-label", "Pinned dossier: " + sm.nm);
-          let gl = slot.querySelector(".r80-glance"); if (gl) gl.remove(); const idn = dr.querySelector(".profile-identity"); if (idn) idn.insertAdjacentHTML("afterend", glanceHtml(sm, d.ch)); else dr.insertAdjacentHTML("afterbegin", glanceHtml(sm, d.ch));
+          let gl = slot.querySelector(".r80-glance"); if (gl) gl.remove(); const idn = dr.querySelector(".profile-identity"); if (idn) idn.insertAdjacentHTML("afterend", glanceHtml(sm, d.ch, !!dr.querySelector('[data-slot="personality"]'))); else dr.insertAdjacentHTML("afterbegin", glanceHtml(sm, d.ch, !!dr.querySelector('[data-slot="personality"]')));
         }
       }
       if (dr) {

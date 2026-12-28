@@ -45,9 +45,12 @@ test("a second start: same build is reused, an older one is switched only after 
 test("Windows fallback only ever stops a node.exe that listens on the game port",()=>{
  const net="  Proto  Local Address  Foreign Address  State  PID\r\n  TCP    127.0.0.1:47725   0.0.0.0:0   LISTENING   4321\r\n  TCP    0.0.0.0:3000   0.0.0.0:0   LISTENING   99\r\n";
  assert.equal(D.parseNetstat(net),4321);assert.equal(D.parseNetstat(net,3001),null);
- const ran=[];const mk=name=>(f,a)=>{ran.push(f);return f==="netstat"?net:f==="tasklist"?`"${name}","4321","Console","1","50,000 K"\r\n`:""};
- assert.equal(D.stopOldNode({platform:"win32",exec:mk("chrome.exe")}),false);assert.ok(!ran.includes("taskkill"));
- assert.equal(D.stopOldNode({platform:"win32",exec:mk("node.exe")}),true);assert.ok(ran.includes("taskkill"));
+ const ran=[];const mk=(name,cmd)=>(f,a)=>{ran.push(f);return f==="netstat"?net:f==="tasklist"?`"${name}","4321","Console","1","50,000 K"\r\n`:f==="powershell"?cmd:""};
+ const notes=[];
+ assert.equal(D.stopOldNode({platform:"win32",exec:mk("chrome.exe",""),note:m=>notes.push(m)}),false);assert.ok(!ran.includes("taskkill"));
+ assert.equal(D.stopOldNode({platform:"win32",exec:mk("node.exe","node C:\\other\\dev-server.js"),note:m=>notes.push(m)}),false,"another Node program is left alone");
+ assert.ok(!ran.includes("taskkill"));assert.match(notes.join(" "),/different Node program.*left alone/);
+ assert.equal(D.stopOldNode({platform:"win32",exec:mk("node.exe","node  C:\\R\\tools\\runtime-profile\\desktop.cjs --serve")}),true);assert.ok(ran.includes("taskkill"));
  assert.equal(D.stopOldNode({platform:"linux",exec:()=>assert.fail("not on linux")}),false);
 });
 test("the page reports a closed launcher, a different running build, and a page opened as a file",async t=>{
@@ -117,4 +120,22 @@ test("launch starts the game and opens it once the right build answers (tab or a
  const probeFn=async()=>up?{status:200,body:JSON.stringify({app:"republic",build,stop:true})}:null;
  await D.launch(["--tab"],{spawn,probeFn,open:u=>opened.push(u),log:m=>logs.push(m),wait:async()=>{}});
  assert.deepEqual(opened,["http://127.0.0.1:47725/"]);assert.ok(spawned[0].includes("--serve"));
+});
+test("a start that cannot work says why in plain words, never silently",async()=>{
+ const spawned=[],base={spawn:()=>{spawned.push(1);return {unref(){},once(){}}},probeFn:async()=>null,open:()=>assert.fail("must not open"),log:()=>{},wait:async()=>{},root:fs.mkdtempSync(require("os").tmpdir()+"/rp-why-")};
+ // a shipped file that differs from the inventory (what stopped the hosted Windows start in PR 1050): named, with what to do
+ await assert.rejects(D.launch(["--no-open"],{...base,check:()=>{throw Error("Missing or changed package file: src/career.js\n+ actual - expected\n+ 'x'")}}),e=>/damaged or out of date.*"src\/career\.js".*Extract the ZIP again/s.test(e.message)&&!/actual/.test(e.message));
+ // another program on the address
+ await assert.rejects(D.launch(["--no-open"],{...base,check:()=>{},free:async()=>false}),/Another program is already using the address.*127\.0\.0\.1:47725.*not affected/s);
+ assert.equal(spawned.length,0,"nothing was started in either case");
+ assert.match(fs.readFileSync(path.join(base.root,"launcher-log.txt"),"utf8"),/refused to start.*\n.*port 47725 is used by another program/s);
+ // a game that starts but dies: the launcher's own reason is shown
+ const root2=fs.mkdtempSync(require("os").tmpdir()+"/rp-why2-");fs.writeFileSync(path.join(root2,"launcher-log.txt"),"2026-12-28T00:00:00Z  could not start: Republic could not start: boom\n");
+ await assert.rejects(D.launch(["--no-open"],{...base,root:root2,check:()=>{},free:async()=>true,tries:2}),/launcher-log\.txt.*could not start: Republic could not start: boom/s);
+ assert.match(D.friendlyStartError(Object.assign(Error("listen"),{code:"EADDRINUSE"})),/Another program/);
+});
+test("the supervisor does not loop on a game that can never start",async()=>{
+ const trail=[];let n=0;const {EventEmitter}=require("events");
+ const code=await D.supervise(["--serve"],{spawn:()=>{n++;const c=new EventEmitter();setImmediate(()=>c.emit("exit",3,null));return c},wait:async()=>{},trail:m=>trail.push(m)});
+ assert.equal(code,3);assert.equal(n,1);assert.match(trail.join(" "),/cannot start/);
 });

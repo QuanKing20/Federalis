@@ -18,6 +18,14 @@ const cnt=(n,w,m)=>`${n} ${n==1?w:m||w+"s"}`;
 let R=1,G=null,tab="Office",kp="u",sel=null,msg="",MET="u",DR=null,TTL="",DFID=0,DRC=0,ICH="",CHV="SH",STX="",TXT="Raise the minimum wage by $2. Spend $400 million on education. Raise the income tax by 0.5 points. In 1 year.";
 function rnd(){let t=R=(R+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 const gs=()=>{let a=0;for(let i=0;i<6;i++)a+=rnd();return(a-3)*1.4142},pick=a=>a[Math.floor(rnd()*a.length)];
+// Surnames. Nobody the game invents shares the player's surname, which would read as family; the same single draw is used, so careers without a clash are unchanged.
+const surOf=m=>String(m&&m.nm||"").trim().split(/\s+/).pop().toLowerCase(),notMine=n=>G&&G.me&&surOf(G.me)===n.toLowerCase()?LN[(LN.indexOf(n)+1)%LN.length]:n;
+// Full names. A new person never takes the full name of somebody already in the game: the first name and the two draws stay, and the surname moves on to the next free one (63 first names by 70 surnames is 4,410 names for about 1,500 people). Nobody who already exists is renamed.
+function namesTaken(){const T=new Set(),add=m=>{if(m&&m.nm)T.add(String(m.nm).toLowerCase())};if(!G)return T;for(const L of[G.leg,G.sen,G.USH,G.USS,G.con])if(L)L.forEach(add);const pl=G.pool||{};for(const id in pl)add(pl[id]);
+ add(G.me);add(G.gov);add(G.prs);add(G.fed);if(G.ct&&G.ct.sc)for(const l in G.ct.sc)(G.ct.sc[l]||[]).forEach(add);if(G.ex)for(const n of G.ex.nom||[]){add(n);(n.cands||[]).forEach(add)}
+ if(G.sx){(G.sx.jr||[]).forEach(add)}const h=G.camp&&G.camp.hop;if(h)for(const p in h)(h[p]||[]).forEach(add);return T}
+function freeName(f,l,avoid){const T=namesTaken(),ok=n=>!T.has((f+" "+n).toLowerCase())&&!(avoid&&avoid.has(n.toLowerCase()))&&notMine(n)===n;if(ok(l))return f+" "+l;const i=Math.max(0,LN.indexOf(l));for(let k=1;k<LN.length;k++){const n=LN[(i+k)%LN.length];if(ok(n))return f+" "+n}return f+" "+l}
+const newName=()=>{const f=pick(FN);return freeName(f,pick(LN))};
 
 // a record never keeps a key whose value is undefined: it is not saved, so after a save and load the key would come back at the end of the object and the game would iterate it in a different order
 const noUndef=o=>{for(const k in o)if(o[k]===undefined)delete o[k];return o};

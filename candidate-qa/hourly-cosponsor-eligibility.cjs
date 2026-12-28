@@ -1,8 +1,8 @@
 "use strict";
 // Run: node candidate-qa/hourly-cosponsor-eligibility.cjs desktop-preview
 function run(read){
- const sources=["util.js","data.js","congress.js","office.js","alliance.js"].map(read).join("\n");
- const adapters=`function render(){} function dt(){return "Q1 2029"} function digest(){} function chron(){} function obMake(){return null}`;
+ const sources=["util.js","data.js","congress.js","office.js","alliance.js","character.js"].map(read).join("\n");
+ const adapters=`const hs=(id,k)=>{const x=Math.sin((id+1)*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};function chOnCause(){return false}function render(){} function dt(){return "Q1 2029"} function digest(){} function chron(){} function obMake(){return null}`;
  return new Function(sources+"\n"+adapters+"\n"+(function suite(){
   const results=[];
   function check(name,f){try{if(!f())throw Error("assertion failed");results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:String(e)})}}

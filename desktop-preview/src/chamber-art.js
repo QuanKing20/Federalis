@@ -295,7 +295,7 @@
    return `${scope}<div class="ca-panel ca-empty"><h3>${G.news.length?"No matching reports":"No news yet"}</h3><p>${G.news.length?"This selection has no matching reports in the current news archive.":"Advance the simulation to follow new developments."}</p>${G.news.length?'<button type="button" data-ca="filter" data-v="all">Browse all stories →</button>':""}</div>${caNotebookH()}`;
   }
   const line=framed(x,pub),person=actorOf(x);
-  const face=person?`<figure class="ca-lead-face">${portrait(person,208,"priority")}<figcaption>${safe(person.nm)} · ${safe(person.p)}</figcaption></figure>`:"";
+  const face=person&&pressPhoto(person)?`<figure class="ca-lead-face">${portrait(person,208,"priority")}<figcaption>${safe(person.nm)} · ${safe(person.p)}</figcaption></figure>`:"";
   const lead=`<article class="ca-lead"><div class="ca-lead-copy"><div class="ca-kicker">${caByline(x)}</div><h3 tabindex="-1" id="ca-headline">${safe(line.h)}</h3><p>${safe(x.b)}${safe(line.d)}</p></div>${isGallery?face:""}</article>`;
   const comment=`<aside class="ca-opinion"><b>${isGallery?"From the editors":"Analysis"} · ${safe(OUT[pub].n)}</b><p>${safe(opinion(pub,x).replace(/^On today’s lead: /,""))}</p></aside>`;
   const pollBrief=`<section class="ca-poll-brief ${isGallery?"ca-panel":""}"><div class="ca-row"><h3>Poll Watch</h3>${jump}</div><p>${safe(G.me.nm)} · ${pwJob()?"Job approval "+fmt(appr()):"Name recognition "+fmt(pwTrue().nid)+" · No office held"}</p>${isGallery?caChartH(d,pwJob()?"job":"nid",true):caBallotH(d)}</section>`;
