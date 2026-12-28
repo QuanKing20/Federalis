@@ -9,13 +9,17 @@ function sgDb(cb){if(SG.db)return cb(SG.db);if(SG.bad||typeof indexedDB=="undefi
 const lsDel=k=>{try{if(localStorage.removeItem)localStorage.removeItem(k);else localStorage.setItem(k,"")}catch(e){}};
 // write one slot: done(ok, where, error). The text is on disk when done(true) is called.
 function sgPut(k,text,meta,done){const ls=e=>{try{localStorage.setItem("rps"+k,text);localStorage.setItem("rpw"+k,"ls");if(meta)localStorage.setItem("rpm"+k,JSON.stringify(meta));done(true,"ls")}catch(x){done(false,"",x)}};
- sgDb(db=>{if(!db)return ls();let fin=0;const ok=()=>{if(fin)return;fin=1;try{localStorage.setItem("rpw"+k,"db");if(meta)localStorage.setItem("rpm"+k,JSON.stringify(meta));lsDel("rps"+k)}catch(e){}done(true,"db")},bad=e=>{if(fin)return;fin=1;ls(e)};
+ sgDb(db=>{if(!db)return ls();let fin=0;const ok=()=>{if(fin)return;fin=1;// A completed transaction alone does not make a slot discoverable after reload.
+   try{localStorage.setItem("rpw"+k,"db")}catch(e){return done(false,"",e)}
+   lsDel("rps"+k);
+   try{if(meta)localStorage.setItem("rpm"+k,JSON.stringify(meta))}catch(e){lsDel("rpm"+k)}
+   done(true,"db")},bad=e=>{if(fin)return;fin=1;ls(e)};
   try{const tx=db.transaction("saves","readwrite");tx.objectStore("saves").put(text,k);tx.oncomplete=ok;tx.onerror=tx.onabort=()=>bad(tx.error)}catch(e){bad(e)}})}
 // read one slot: cb(text|null). Looks where rpw says, then in the other place, so nothing saved by an older version is lost.
 function sgGet(k,cb){const w=(()=>{try{return localStorage.getItem("rpw"+k)}catch(e){return null}})(),fromLs=()=>{try{return localStorage.getItem("rps"+k)}catch(e){return null}};
- if(w!="db")return cb(fromLs());
+ if(w!="db"){const old=fromLs();if(old!=null)return cb(old)}
  sgDb(db=>{if(!db)return cb(fromLs());let fin=0;const f=t=>{if(!fin){fin=1;cb(t!=null?t:fromLs())}};try{const r=db.transaction("saves","readonly").objectStore("saves").get(k);r.onsuccess=()=>f(r.result);r.onerror=()=>f(null)}catch(e){f(null)}})}
-function sgHas(k){try{return localStorage.getItem("rpm"+k)!=null||localStorage.getItem("rps"+k)!=null}catch(e){return false}}
+function sgHas(k){try{return localStorage.getItem("rpw"+k)=="db"||localStorage.getItem("rpm"+k)!=null||localStorage.getItem("rps"+k)!=null}catch(e){return false}}
 // one write at a time; while one is running, the newest request for a slot replaces any older waiting one
 function sgSave(k,text,meta,cb){if(SG.busy){SG.pend[k]={text,meta,cb};return}SG.busy=1;const t0=Date.now();
  sgPut(k,text,meta,(ok,w,e)=>{SG.busy=0;try{cb(ok,w,e,Date.now()-t0)}finally{const n=Object.keys(SG.pend)[0];if(n){const x=SG.pend[n];delete SG.pend[n];sgSave(n,x.text,x.meta,x.cb)}}})}

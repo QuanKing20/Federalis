@@ -5,10 +5,10 @@ const { newGame } = require("./harness");
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function fakeIdb(opt = {}) {
   const data = opt.data || {};
-  return { data, open() { const r = {}; setTimeout(() => { r.result = { createObjectStore() {}, onversionchange: null, transaction() { const tx = { objectStore() { return {
-    put(v, k) { setTimeout(() => { if (opt.failPut) { tx.error = new Error("QuotaExceededError"); tx.onerror && tx.onerror(); return; } data[k] = v; tx.oncomplete && tx.oncomplete(); }, 1); },
-    get(k) { const q = {}; setTimeout(() => { q.result = data[k]; q.onsuccess && q.onsuccess(); }, 1); return q; } }; } }; return tx; } };
-    r.onupgradeneeded && r.onupgradeneeded(); r.onsuccess && r.onsuccess(); }, 1); return r; } };
+  return { data, open() { const r = {}; queueMicrotask(() => { r.result = { createObjectStore() {}, onversionchange: null, transaction() { const tx = { objectStore() { return {
+    put(v, k) { queueMicrotask(() => { if (opt.failPut) { tx.error = new Error("QuotaExceededError"); tx.onerror && tx.onerror(); return; } data[k] = v; tx.oncomplete && tx.oncomplete(); }); },
+    get(k) { const q = {}; queueMicrotask(() => { q.result = data[k]; q.onsuccess && q.onsuccess(); }); return q; } }; } }; return tx; } };
+    r.onupgradeneeded && r.onupgradeneeded(); r.onsuccess && r.onsuccess(); }); return r; } };
 }
 const fresh = (opt) => { const g = newGame("OH", "D", 7); if (opt) g.ctx.indexedDB = fakeIdb(opt); return g; };
 
@@ -43,4 +43,27 @@ test("when nothing can store the save, the player is told on every screen, can e
 test("rapid saves are written one at a time and the newest wins", async () => {
   const g = fresh({}); g.run("sv('A',1)"); g.run("tick(1)"); const mid = g.run("saveText()"); g.run("sv('A',1)"); g.run("tick(1)"); const last = g.run("saveText()"); g.run("sv('A',1)");
   await wait(80); assert.equal(g.ctx.indexedDB.data.A, last, "the database ends with the newest game, not the one in the middle"); assert.notEqual(mid, last);
+});
+
+test("a database write without a discoverable slot warns instead of claiming success", async () => {
+  const g = fresh({});
+  g.ctx.localStorage = { getItem: () => null, setItem() { throw new Error("QuotaExceededError"); } };
+  g.run("sgPut('A','saved',{},ok=>globalThis.savedOK=ok)");
+  await wait(100);
+  assert.equal(g.run("globalThis.savedOK"), false);
+  g.run("sgGet('A',text=>globalThis.recovered=text)");
+  await wait(100);
+  assert.equal(g.run("globalThis.recovered"), "saved");
+});
+
+test("a database slot remains visible when the optional description does not fit", async () => {
+  const g = fresh({}), original = g.ctx.localStorage;
+  g.ctx.localStorage = { getItem: k=>original.getItem(k), setItem(k,v) {
+    if (k.startsWith("rpm")) throw new Error("QuotaExceededError");
+    original.setItem(k,v);
+  }};
+  g.run("sgPut('1','saved',{},ok=>globalThis.savedOK=ok)");
+  await wait(100);
+  assert.equal(g.run("globalThis.savedOK"), true);
+  assert.equal(g.run("sgHas('1')"), true);
 });

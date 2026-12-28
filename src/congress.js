@@ -46,7 +46,7 @@ function fileBill(b,ch,req){b.org=b.ch=ch;b.lvl=FEDQ(ch)?"F":"S";b.st="committee
  const ld=G.ld[ch],C=cmte(ch,b.cm);b.fast=b.sp.id==C.chair||b.sp.id==ld.lead||req?1:0;
  log(b,ch,"intro",`Introduced in the ${CHN[ch]} by ${nmOf(b.sp.id)} (${b.sp.p})${req?`, at the request of the ${FEDQ(ch)?"President":"Governor"}`:""}; ${FEDQ(ch)?"referred":"read the first time (by title) and referred"} to the ${C.nm} Committee.`);G.bills.push(b);return b}
 function kill(b,ch,why){b.st="dead";b.why=why;b.end=G.n.q;log(b,ch,"dead",why);if(b.cos)wrFail(b);if(b.sp.id&&!b.req&&!/lost its sponsor/.test(why))learnFrom(b);if(b.sp.id==0)news(`${b.t} dies in the ${CHN[ch]}`,why);
- if(b.sp.id==0&&!b.req&&!/lost its sponsor/.test(why)){G.trk=(G.trk||0)-.6;pub("fail",-.5,`Your ${b.t} failed in the ${CHN[ch]}`);post("fail",{key:"f"+b.id,bill:b.id,t:`“${b.t}” failed`,body:why,why:"A failed bill can be reintroduced with what you learned: the hearing record, the objections and any deals carry over as lessons, not votes. Allies remember who kept fighting.",dl:3,opts:[{id:"refile",l:"Reintroduce it (1 slot)"},{id:"ok",l:"Move on"}]})}}
+ if(b.sp.id==0&&!b.req&&!/lost its sponsor/.test(why)){G.trk=(G.trk||0)-.6;pub("fail",-.5,`Your ${b.t} failed in the ${CHN[ch]}`);post("fail",{key:"f"+b.id,bill:b.id,t:`“${b.t}” failed in the ${CHN[ch]}`,body:why,why:"A failed bill can be reintroduced with what you learned: the hearing record, the objections and any deals carry over as lessons, not votes. Allies remember who kept fighting.",dl:3,opts:[{id:"refile",l:"Reintroduce it (1 slot)"},{id:"ok",l:"Move on"}]})}}
 // ROLL CALLS (docs/research/legislative-procedure.md). Each member is recorded as Yea (1), Nay (0), Present (2) or Not Voting (3).
 // Present counts toward a quorum but not toward a majority of those voting; Not Voting counts for neither. Congress passes bills by a majority of those
 // voting with a quorum (a majority of the membership) present; most state constitutions instead require a majority of ALL members elected, so there a
@@ -93,13 +93,20 @@ function stepCommittee(b){const ch=b.ch,C=cmte(ch,b.cm),chair=who(C.chair),M=C.m
    if(!waive&&!chairOK(chair,b,0)){b.hs=(b.hs||0)+1;if(b.hs==1||b.hs%4==0)log(b,ch,"hearing",`Chair ${chair.nm} (${chair.p}) declined to schedule a hearing${b.sp.p!=chair.p?" on an opposing party’s bill":""}; the bill is stalled in the ${C.nm} Committee.${mine?" Meet the chair or build support among committee members to change that.":""}`);return}
    if(mine&&!waive&&!b.fast&&(b.att||0)<.3&&chair.rel<25){b.ix=(b.ix||0)+1;if(b.ix==1||b.ix%3==0)log(b,ch,"idle",`No momentum: you have not pressed this bill lately, so Chair ${chair.nm} has other priorities. Talk to the chair or committee members to get it scheduled.`);return}
    if(mine&&!waive&&!b.fast){b.hd=G.n.q+1;log(b,ch,"hearing",`Chair ${chair.nm} set a hearing for next quarter (${qlab(b.hd)}). You can choose the witnesses.`);
-    post("hear",{key:"h"+b.id,bill:b.id,t:`Hearing on your ${b.t}`,body:`Chair ${chair.nm} (${chair.p}) will hold the hearing next quarter. You may invite up to three witnesses; the chair adds one of their own.`,why:"Testimony moves members. A witness backed by the state’s own projections can win votes; an overstated claim can backfire.",dl:1,opts:[{id:"go",l:"Choose witnesses"},{id:"staff",l:"Let staff choose"}],pri:2});return}}
-  b.hn=1;holdHearing(b,b.ver[ch]||b.p,C,M,chair,waive);if(!b.fast&&!waive)return}
+    post("hear",{key:"h"+b.id,bill:b.id,t:`${C.nm} hearing next quarter on ${b.t}`,body:`Choose up to three witnesses for the ${C.nm} Committee. Chair ${chair.nm} (${chair.p}) will invite one more.`,why:"Testimony moves members. A witness backed by the state’s own projections can win votes; an overstated claim can backfire.",dl:1,opts:[{id:"go",l:"Choose witnesses"},{id:"staff",l:"Let staff choose"}],pri:2});return}}
+  // Remember the sponsor’s choice across chambers, even after inbox history is pruned.
+  if(mine&&!waive&&(b.wit?.length||G.inbox.some(i=>i.k=="hear"&&i.bill===b.id&&i.st=="done")))b.hearingPlan=1;
+  b.hn=1;holdHearing(b,b.ver[ch]||b.p,C,M,chair,waive);
+  // A scheduled hearing can go straight to markup with two-thirds support.
+  if(!b.fast&&!waive&&(!b.hearingPlan||yesN(M,b,b.ver[ch]||b.p)*3<M.length*2))return}
  if(!chairOK(chair,b,-.3)){log(b,ch,"markup",`Chair ${chair.nm} (${chair.p}) refused to hold a markup.`);return}
  const V0=b.ver[ch]||b.p,need=Math.floor(M.length/2)+1,orig=yesN(M,b,V0);let P2=V0,names=[];
  if(orig<need){const c=compromise(b,V0,M,need);P2=c.P;names=c.names}
  const y=yesN(M,b,P2);
- if(y>=need){if(P2!==V0)b.am=(b.am||0)+names.length;b.ver[ch]=P2;b.st="calendar";b.cal=0;log(b,ch,"markup",`${names.length?names.join(" ")+" ":""}Markup: ${C.nm} Committee voted ${y}–${M.length-y} to report the bill to the floor${isFedCh(ch)?"":"; second reading, and the bill is placed on the calendar"}.`)}
+ if(y>=need){if(P2!==V0)b.am=(b.am||0)+names.length;b.ver[ch]=P2;b.st="calendar";b.cal=0;
+  // A report restores filing momentum for the next scheduling round.
+  if(mine&&b.hearingPlan)b.att=Math.max(b.att||0,.55);
+  log(b,ch,"markup",`${names.length?names.join(" ")+" ":""}Markup: ${C.nm} Committee voted ${y}–${M.length-y} to report the bill to the floor${isFedCh(ch)?"":"; second reading, and the bill is placed on the calendar"}.`)}
  else kill(b,ch,`${C.nm} Committee ${y*2==M.length?`tied ${y}–${y}, so the motion to report failed`:`voted ${y}–${M.length-y} against reporting`}; no compromise amendment (budget offset, means-test, pilot, audits, local projects) could win a majority.`)}
 const me0=m=>m?"you":"a member";
 // ---- floor
@@ -107,10 +114,12 @@ function schedule(ch){const cal=G.bills.filter(b=>b.st=="calendar"&&b.ch==ch);if
  for(const b of cal){const bb=bv(b,b.ver[ch]||b.p),all=M.filter(m=>!m.P&&vote(m,bb)>0).length/Math.max(1,M.length),ym=maj.filter(m=>!m.P&&vote(m,bb)>0).length/Math.max(1,maj.length),lv=L.P?vote(G.me,bb):vote(L,bb);
   const disch=G.act["d"+b.id]&&all>=.5||(b.cal>=6&&all>=.6),a=L.P?G.act["f"+b.id]:undefined;
   const mine=b.sp.id==0&&!b.req,idle=mine&&(b.att||0)<.3&&L.rel<25&&b.sp.id!=ld.lead;b.idle=idle?1:0;const ok=a!==undefined?a==1:lv>-.1&&(ym>=.5||b.req)&&!idle;b.sc={ym:+ym.toFixed(2),all:+all.toFixed(2),lv:+lv.toFixed(2)};
+  // Honor a promised vote within the ordinary slot limit, unless the player leader blocks it.
+  if(b.fv===G.n.q&&a!==0){b.idle=0;out.push([Infinity,b]);continue}
   if(disch&&!ok)b.disch=1;if(ok||disch)out.push([disch&&!ok?9:(ym+lv+(b.req?.4:0)+(b.sp.id==ld.lead?.3:0)),b])}
  out.sort((a,b)=>b[0]-a[0]||a[1].id-b[1].id).slice(0,SLOTS[ch]).forEach(x=>{const b=x[1];
   const w0=b.sp.id!=0&&pch()==ch&&!b.fv&&!b.disch?whipN(b,ch):null,contested=w0&&w0.y>=w0.tot*.38&&w0.y<=w0.tot*.62&&G.inbox.filter(i=>i.k=="vote"&&i.st=="open").length<2;
-  if(contested){b.fv=G.n.q+1;log(b,ch,"calendar",`A close floor vote is set for next quarter (${w0.y} Yea, ${w0.n} Nay, ${w0.u} undecided).`);post("vote",{key:"v"+b.id,bill:b.id,t:`Close vote next quarter: ${b.t}`,body:`${nmOf(b.sp.id)} (${b.sp.p}) sponsors it: ${b.p.map(p=>D(p,h0())).join("; ")}. The count is ${w0.y} Yea, ${w0.n} Nay, ${w0.u} undecided; your own instinct is ${V(G.me,bv(b,b.ver[ch]||b.p))>0?"to vote Yea":"to vote Nay"}. ${isFedCh(ch)?"Only Yeas and Nays count toward the majority; a Present vote helps neither side.":"A majority of all members elected is required, so an abstention or absence works like a Nay."}`,why:"Your vote may decide it. The sponsor remembers how you vote, and interest groups keep score.",dl:1,opts:[{id:"y",l:"Vote Yea"},{id:"n",l:"Vote Nay"},{id:"p",l:"Vote Present"},{id:"auto",l:"Follow your instincts"}],pri:3});return}
+  if(contested){b.fv=G.n.q+1;log(b,ch,"calendar",`A close floor vote is set for next quarter (${w0.y} Yea, ${w0.n} Nay, ${w0.u} undecided).`);post("vote",{key:"v"+b.id,bill:b.id,t:`${w0.y>w0.n?"Yeas lead":w0.y<w0.n?"Nays lead":"Even split"} ahead of next quarter’s vote on ${b.t}`,body:`${nmOf(b.sp.id)} (${b.sp.p}) sponsors it: ${b.p.map(p=>D(p,h0())).join("; ")}. The count is ${w0.y} Yea, ${w0.n} Nay, ${w0.u} undecided; your own instinct is ${V(G.me,bv(b,b.ver[ch]||b.p))>0?"to vote Yea":"to vote Nay"}. ${isFedCh(ch)?"Only Yeas and Nays count toward the majority; a Present vote helps neither side.":"A majority of all members elected is required, so an abstention or absence works like a Nay."}`,why:"Your vote may decide it. The sponsor remembers how you vote, and interest groups keep score.",dl:1,opts:[{id:"y",l:"Vote Yea"},{id:"n",l:"Vote Nay"},{id:"p",l:"Vote Present"},{id:"auto",l:"Follow your instincts"}],pri:3});return}
   if(b.sp.id==0&&!b.req&&!b.fv&&!b.disch){b.fv=G.n.q+1;const w=whipN(b,ch);log(b,ch,"calendar",`The leader set a floor vote for next quarter. Current count: ${w.y} Yea, ${w.n} Nay (${w.u} undecided; ${w.need} needed).`);
    post("floor",{key:"fl"+b.id,bill:b.id,t:`Floor vote next quarter: ${b.t}`,body:`Count: ${w.y} Yea, ${w.n} Nay, ${w.u} undecided; ${w.need} needed. Use the quarter to win the undecided or fix objections.`,why:"This is your last chance to change the outcome: the vote happens when you advance time.",dl:1,opts:[{id:"go",l:"Whip the vote"},{id:"ok",l:"Let it ride"}],pri:3});return}
   b.sched=1})}
@@ -203,7 +212,17 @@ function mergeTwins(){const seen=new Map();for(const b of G.bills){if(!["committ
 // ---- generation of ordinary legislative business
 // a bill identical to one already moving through the chamber (as introduced or as amended, including one that has passed and waits for the executive) adds nothing: no one files it
 const LIVE_ST=["committee","calendar","conference","exec"];
-function liveTwin(ch,P,skip){const key=provSig(P);return G.bills.find(b=>b!==skip&&b.ch==ch&&LIVE_ST.includes(b.st)&&(provSig(b.p)==key||provSig((b.ver&&b.ver[b.ch])||b.p)==key))||null}
+// A sponsor cannot start a second copy while the original is in the other chamber.
+function liveTwin(ch,P,skip,ownOnly=false){
+ const key=provSig(P);
+ return G.bills.find(b=>{
+  if(b===skip||!LIVE_ST.includes(b.st))return false;
+  if(ownOnly){
+   const own=G.off==1||G.off==2?!!b.req:b.sp.id==0&&!b.req;
+   if(!own||(b.ch!=ch&&b.org!=ch))return false
+  }else if(b.ch!=ch)return false;
+  return provSig(b.p)==key||provSig((b.ver&&b.ver[b.ch])||b.p)==key
+ })||null}
 function billDup(ch,P,skip){return!!liveTwin(ch,P,skip)}
 // a sponsor whose bill failed remembers it (m.try): a few quarters later the same sponsor may bring back a narrower version, the way real members do, scaled down each time (at most three tries)
 // why a bill failed decides what its sponsor takes from it (BL-037): a bill that never got a hearing is not a bad bill, a few votes short is not a reason to shrink it, and a veto is about the executive, not the text
@@ -235,7 +254,8 @@ function unseat(ch){const M=members(ch);const i=M.findIndex(m=>m.P);if(i>=0&&ch!
 function seatSH(){const me=G.me,i=G.leg.findIndex(m=>m.P);
  if(G.off==0&&i<0){const j=G.leg.map((m,k)=>[Math.abs(m.dl-me.dl),k]).sort((a,b)=>a[0]-b[0])[0][1];{const old=G.leg[j];if(old&&!old.P&&old.id&&!(pool()[old.id]&&pool()[old.id].out))retire(old,"retired",`Gave up the House seat when ${me.nm} took it`);G.leg[j]=me;IX=null}}
  else if(G.off!=0&&i>=0){G.leg[i]=Object.assign(nmem(me.dl,me.p),{yrs:0});IX=null}}
-function abandonBills(){const c=pch(),lost=G.bills.filter(b=>b.sp.id==0&&!b.req&&b.st!="exec"&&c!=b.org&&b.st!="law"&&b.st!="dead");for(const b of lost)kill(b,b.ch,"The bill lost its sponsor when you left that chamber.");if(lost.length){G.bills=G.bills.filter(b=>!lost.includes(b));for(const b of lost)G.done.unshift(b)}}
+const needsSponsor=b=>b.sp.id==0&&!b.req&&!["exec","law","dead"].includes(b.st);
+function abandonBills(){const c=pch(),lost=G.bills.filter(b=>needsSponsor(b)&&c!=b.org);for(const b of lost)kill(b,b.ch,"The bill lost its sponsor when you left that chamber.");if(lost.length){G.bills=G.bills.filter(b=>!lost.includes(b));for(const b of lost)G.done.unshift(b)}}
 function syncSeat(){seatSH();abandonBills();const c=pch();for(const ch of ["SS","USH","USS"])if(ch!=c)unseat(ch);
  if(c&&c!="SH"&&!members(c).some(m=>m.P)){const me=G.me,pool=members(c).filter(m=>c=="SS"||m.st==G.home).sort((a,b)=>Math.abs(a.dl-me.dl)-Math.abs(b.dl-me.dl));if(pool[0])seatPlayer(c,pool[0])}
  const pm=c&&members(c).find(m=>m.P);if(pm){const me=G.me;Object.assign(pm,{p:me.p,ideo:me.ideo,loy:me.loy,int:me.int,amb:me.amb,nm:me.nm,yrs:me.yrs})}IX=null;refreshDist();CHALL.forEach(organize)}

@@ -99,7 +99,7 @@ b.big,span.big{font:600 28px/1 var(--serif);display:block;margin:3px 0}.mo.hi{co
 /* news */
 .paper{background:#efe8d6;color:#1f1a10;border-radius:3px;padding:18px 26px 22px;box-shadow:0 14px 40px #000a}.paper .mast{text-align:center;border-bottom:3px double #1f1a10;padding-bottom:8px;margin-bottom:10px}.paper .mast h2{font:700 36px var(--serif);letter-spacing:.02em;color:#1f1a10}.paper .mast small{display:flex;justify-content:space-between;font:11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#6b5f48;border-top:1px solid #1f1a10;margin-top:6px;padding-top:3px}
 .paper .lead h3{font:700 30px/1.15 var(--serif);color:#1f1a10;margin:4px 0}.paper .lead>p{font:16px/1.6 var(--serif)}.paper .side{border-left:1px solid #b9ab88;padding-left:14px}.paper article{border-top:1px solid #b9ab88;padding:9px 0}.paper article h4{font:700 16px/1.25 var(--serif);margin:0 0 3px}.paper article p{font:13.500px/1.5 var(--serif);margin:0;color:#3a3220}
-.paper .ed{font:italic 14px/1.6 var(--serif);border-top:3px double #1f1a10;margin-top:12px;padding-top:8px}.paper .kick{font:700 10px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#8a6a1f}
+.paper .ed{font:italic 14px/1.6 var(--serif);border-top:3px double #1f1a10;margin-top:12px;padding-top:8px}.paper .kick{font:700 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#8a6a1f}
 .ticker{display:flex;gap:26px;overflow:hidden;white-space:nowrap;font-size:12px;color:var(--mut);border-bottom:1px solid var(--ln);padding-bottom:8px;margin-bottom:12px}.ticker b{color:var(--br)}
 .tabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}.tabs button{background:var(--pan);color:var(--mut);border:1px solid var(--ln);font-weight:500}.tabs button.on{background:var(--pan2);color:var(--br2);border-color:var(--br)}
 /* toasts, setup */
@@ -113,7 +113,7 @@ b.big,span.big{font:600 28px/1 var(--serif);display:block;margin:3px 0}.mo.hi{co
 @media(max-width:1000px){:root{--rw:64px}.brand div,.nv span:not(.nb),.rail .foot span{display:none}.brand{justify-content:center;padding:0 0 12px}.nv{justify-content:center;padding:10px 0}.cols,.two,.cols3,.setup{grid-template-columns:minmax(0,1fr)}.kpi{grid-template-columns:1fr 1fr}.top .sub{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* campaign headquarters and election night */
-.phase{display:flex;gap:0;margin:4px 0 10px;border:1px solid var(--ln);border-radius:8px;overflow:hidden}.phase span{flex:1;padding:6px 10px;font-size:12px;background:var(--pan2);color:var(--mut);display:flex;flex-direction:column;border-right:1px solid var(--ln)}.phase span:last-child{border:0}.phase small{font-size:10px;opacity:.8}.phase .on{background:rgba(201,162,78,.16);color:var(--br2);font-weight:600}.phase .dn{color:var(--ok)}
+.phase{display:flex;gap:0;margin:4px 0 10px;border:1px solid var(--ln);border-radius:8px;overflow:hidden}.phase span{flex:1;padding:6px 10px;font-size:12px;background:var(--pan2);color:var(--mut);display:flex;flex-direction:column;border-right:1px solid var(--ln)}.phase span:last-child{border:0}.phase small{font-size:12px;opacity:.8}.phase .on{background:rgba(201,162,78,.16);color:var(--br2);font-weight:600}.phase .dn{color:var(--ok)}
 .pb.pI{background:#6b5f3c;color:#f4e9c4}
 .night{position:fixed;inset:0;z-index:90;background:rgba(5,8,12,.92);display:grid;place-items:center;overflow:auto;padding:20px;animation:fade .35s}
 .nbox{width:min(760px,100%);background:var(--pan);border:2px solid var(--br);border-radius:12px;padding:22px 26px;box-shadow:0 20px 70px #000}.nbox h2{font-size:26px;margin:2px 0 12px}
@@ -174,3 +174,10 @@ b.big,span.big{font:600 28px/1 var(--serif);display:block;margin:3px 0}.mo.hi{co
 @keyframes rise{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
 /* justice comparison table */
 .tb{width:100%;border-collapse:collapse;font-size:13px}.tb th{text-align:left;font-weight:600;color:var(--mut,#667);padding:6px 8px;position:sticky;top:0;background:var(--card,#fff);border-bottom:1px solid rgba(128,128,128,.3)}.tb td{padding:5px 8px;border-bottom:1px solid rgba(128,128,128,.15)}.tb tr.me td{font-weight:700;background:rgba(80,120,200,.12)}
+
+@media(max-width:600px){
+ .cmd{padding:8px;gap:6px}
+ .cmd .nx,.cmd button svg{display:none}
+ .cmd .when{min-width:0;font-size:14px}
+ .cmd button.big,.cmd button.s{flex:1;align-self:stretch;min-height:44px;padding:6px 4px;white-space:normal;font-size:calc(13px * var(--ts))}
+}

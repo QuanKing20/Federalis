@@ -141,7 +141,9 @@ test("a broken promise reaches the people it touched, not the world: audience is
   const r = J(g, `const all=CHALL.flatMap(c=>members(c)).filter(m=>!m.P),N=all.length;const heard=()=>all.filter(m=>(m.mem||[]).some(e=>/heard that you broke/.test(e.t)));
    const m=members('SH').find(x=>!x.P&&x.p==G.me.p);const d1=mkDeal({k:'trade',by:'me',mid:m.id,bill:0,t:'vote for x',side:1});closeDeal(d1,false,'');const a=heard().length;
    all.forEach(x=>{x.mem=(x.mem||[]).filter(e=>!/heard that you broke/.test(e.t))});
-   const d2=mkDeal({k:'pledge',by:'me',mid:0,cid:1,iss:'edu',t:'act on education for the district'});closeDeal(d2,false,'');const hs=heard();const b=hs.length;
+   const privateDeal=mkDeal({k:'pledge',by:'me',mid:0,cid:1,iss:'edu',t:'act for a constituent'});
+   closeDeal(privateDeal,false,'');if(heard().length)throw Error('private pledge reached the public network');
+   const d2=mkDeal({k:'pledge',by:'me',mid:0,grp:GROUPS[0][0],iss:'edu',t:'act on education for the district'});closeDeal(d2,false,'');const hs=heard();const b=hs.length;
    const lead=G.ld.SH,opp=hs.filter(x=>x.p!=G.me.p).length;const inHome=hs.filter(x=>x.st==G.home).length,chs=[...new Set(hs.map(x=>chOf(x)))];
    const w=hs.map(x=>x.mem.find(e=>/heard that you broke/.test(e.t)).w);
    return{N,a,b,opp,inHome,chs,wmin:Math.min(...w),wmax:Math.max(...w),priv:a<b}`);

@@ -62,4 +62,13 @@ function render0(){const a=$("app"),b=$("bar");
  <div class="main"><div class="top"><div class="who">${portrait(G.me,40,"sq")}<div><h2>${esc(G.me.nm)}</h2><div class="sub">${OFF()} · ${sn(G.home)} · ${G.me.aff=="I"?`Independent, caucuses with the ${G.me.p=="D"?"Democrats":"Republicans"}`:G.me.p=="D"?"Democrat":"Republican"}</div></div></div><div class="chips">
   ${(pwJob()?chip("star","Job Approval",ap+"%","appr"):chip("star","Name ID",Math.round(pwNid())+"%","nid"))}${chip("clock","Schedule",slotPips(),"slots",G.cap+" of "+slotMax()+" open")}${chip("office","Office Budget","$"+Math.round(G.bud||0)+"k","bud")}${chip("coin","Campaign Funds","$"+Math.round(G.cash)+"k","funds")}${chip("people","Staff",String(G.stf||0),"staff")}<button class="chip gbtn" onclick="openGuide()" data-t="Open the guide to this screen. Shortcut: H" aria-label="Guide to this screen">${ic("help",18)}<span class="cx"><small>Guide</small><b>Help</b></span></button></div></div>
  <main class="view${tab!=LT?" fx":""}">${sgAlert()}${banner()}${V[tab]()}</main></div></div>${drawerH()}${(()=>nightH()||momentH())()}<div class="toasts">${msg&&ST.toast?`<div class="toast">${esc(msg).slice(0,420)}</div>`:""}</div>`;msg="";LT=tab;LD=dKey();
- b.className="cmd";b.innerHTML=`<span class="when">${dt()}</span><span class="nx">${nxt?`Next: ${esc(nxt.t)} · ${esc(nxt.lab)}`:"Nothing scheduled"}</span><button onclick="nq(1)" class="big">${ic("clock",16)} Advance a quarter</button><button class="s" onclick="nq(4)">Advance a year</button>`}
+ b.className="cmd";b.innerHTML=`<span class="when">${dt()}</span><span class="nx">${nxt?`Next: ${esc(nxt.t)} · ${esc(nxt.lab)}`:"Nothing scheduled"}</span><button onclick="nq(1)" class="big">${ic("clock",16)} Advance a quarter</button><button class="s" onclick="nq(4)">Advance a year</button>`
+ // Keep focus and assistive technology inside the active overlay.
+ if(hasDom()){
+  const blocked=!!a.querySelector(".drawer,.night,.mm");
+  for(const el of [a.querySelector(".shell"),b]){
+   el.inert=blocked;
+   if(blocked)el.setAttribute("aria-hidden","true");else el.removeAttribute("aria-hidden");
+  }
+ }
+}
