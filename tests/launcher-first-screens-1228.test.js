@@ -543,6 +543,18 @@ test("launcher: shared choose-a-person layout works on an inbox card and a story
     assert.equal(r.solo, "", "one person is not a choice");
   });
 });
+test("launcher: the first-day page describes the district the player really got (safe, competitive, uphill), and a governor who loses the primary for their own seat is told when the term ends", async () => {
+  await withGame(1440, 900, async p => {
+    const r = await p.evaluate(() => { const o = {}; for (const pt of ["D", "R"]) for (const se of ["safe", "comp", "up"]) { MN.on = 0; startFresh(); newGame({ st: "OH", pt, sd: 4, ix: pt == "D" ? -40 : 40, se, nm: "A B", age: 40, bg: "teacher", pri: [], start: "office" }); G.intro = 1; const t = firstDay().replace(/<[^>]+>/g, " "); o[pt + se] = { dl: +(G.me.dl * (pt == "D" ? 1 : -1)).toFixed(1), t: (t.match(/where [^.]*\./) || [""])[0] }; } return o; });
+    for (const pt of ["D", "R"]) {
+      assert.match(r[pt + "safe"].t, /a safe seat for your party/, JSON.stringify(r[pt + "safe"])); assert.match(r[pt + "comp"].t, /nearly even/, JSON.stringify(r[pt + "comp"])); assert.match(r[pt + "up"].t, /against your party, so every win has to be earned/, JSON.stringify(r[pt + "up"]));
+      assert.ok(!/which is against your party/.test(r[pt + "safe"].t), "a safe seat is never called against the party");
+    }
+    const g = await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "safe", nm: "G G", age: 50, bg: "teacher", pri: [], start: "office" }); G.off = 1; syncSeat(); setExec("gov", G.me); G.mm = [];
+      G.cash = 900; G.off = 4; G.run = "ush"; G.camp = null; ensureCamp(); const C = G.camp, pp = G.me.p, rv = freshFor("USH", C.dl, pp); C.k = "gov"; G.off = 1; regCand(C, rv); C.hop[pp] = [G.me, rv]; cs(C, rv).nid = 99; cs(C, rv).gnd = 90; cs(C, rv).end = 3; cs(C, G.me).nid = 5; cs(C, G.me).gnd = 2; C.ph = "prim"; primResolve(C); const m = (G.mm || []).find(x => /^primlose/.test(x.k)); return { k: C.k, t: m ? m.lines.map(l => l.join(" ")).join(" ") : null }; });
+    assert.ok(g.t, JSON.stringify(g)); assert.match(g.t, /You remain Governor until your term ends in January \d{4}; you are not on the November ballot/, g.t);
+  });
+});
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);

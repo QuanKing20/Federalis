@@ -2734,3 +2734,16 @@ html body .shell main.view .it .pp .pp-c button.pp-go small.opt-cost,html body .
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pp-c button.pp-go small,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pp-c button.pp-go small.opt-cost{color:#ffe9b0 !important;-webkit-text-fill-color:#ffe9b0 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pp-c button.pp-go{margin:auto 0 0 0 !important;width:100% !important;box-sizing:border-box}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pp-c .pp-want{margin-bottom:10px !important}
+
+/* The build number sits in the opening header, clear of the candidate panel and its facts */
+html body:has(.op) #rp-build{--rp-bx:20px;--rp-by:calc(100vh - 52px)}
+/* Wizard route: all six tabs stay visible beside the candidate panel on small windows */
+@media (max-width:1200px){
+html body .op .op-route{padding:0 12px!important;gap:0}
+html body .op .op-route button{flex:1 1 0!important;min-width:0!important;padding:12px 2px!important;font-size:.7rem!important;letter-spacing:.01em!important;white-space:nowrap}
+html body .op .op-route button span{display:none!important}
+}
+@media (max-height:640px){
+html body .op .op-stage{min-height:0!important;height:100vh!important}
+html body .op .op-stage #stp{overflow:auto;min-height:0}
+}
