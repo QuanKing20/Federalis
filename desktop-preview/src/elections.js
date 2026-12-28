@@ -497,7 +497,7 @@ function cpEnergyH() {
   const tot = have.reduce((a, x) => a + x[1], 0) + Object.values(add).reduce((a, b) => a + b, 0) || 1;
   const seg = have.map(([k, v]) => `<i style="flex:${v};background:${ENC[k]}" data-t="${esc(ENN[k] + ": " + f1(v) + " GW")}"></i>`).join("") + Object.entries(add).map(([k, v]) => `<i class="cpe-new" style="flex:${v};--c:${ENC[k]}" data-t="${esc("Coming: " + ENN[k] + " " + f1(v) + " GW")}"></i>`).join("");
   const leg = have.map(([k, v]) => `<span><i style="background:${ENC[k]}"></i>${esc(ENN[k])} ${f1(v)} GW</span>`).join("") + (pj.length ? `<span><i class="cpe-new" style="--c:#aaa"></i>hatched = coming</span>` : "");
-  const rm = Math.round(E.rm * 100), pos = Math.max(0, Math.min(100, E.rm / .3 * 100)), tone = E.rm < .08 ? "bad" : E.rm < .15 ? "thin" : "ok";
+  const rm = Math.round(E.rm * 100), pos = Math.max(0, Math.min(100, E.rm / .3 * 100)), tone = rm < 8 ? "bad" : rm < 15 ? "thin" : "ok";
   const gauge = `<div class="cpe-gauge" role="img" aria-label="Spare capacity ${rm} percent of the summer peak; planners want 15 to 20 percent"><div class="cpe-band" style="left:50%;width:16.7%"></div><div class="cpe-mark cpe-${tone}" style="left:${pos}%"><b>${rm}%</b></div></div><div class="cpe-ticks"><span>0</span><span>15–20% wanted</span><span>30%</span></div>`;
   const mx = Math.max(4, ...pj.map(j => (j.st == "permit" ? j.tp + (j.tb || 0) : j.tb) / 4));
   const rows = pj.slice(0, 6).map(j => { const q = (j.st == "permit" ? j.tp + (j.tb || 0) : j.tb), y = Math.max(.5, Math.round(q / 4 * 10) / 10), pp = j.st == "permit" ? Math.round(j.tp / Math.max(1, q) * 100) : 0;

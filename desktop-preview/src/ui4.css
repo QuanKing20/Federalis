@@ -2156,5 +2156,27 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 /* Meeting panel: never collapse to a letter-per-line column, whatever space the page leaves it */
 html body .c.cvx.meeting-room{container-type:inline-size;min-width:0}
 html body .meeting-room .meeting-heading h2,html body .meeting-room .meeting-person h3,html body .meeting-room .lgx-meeting-cap{overflow-wrap:normal !important;word-break:normal !important;hyphens:none}
-html body .lgx-meeting{min-width:0}
+html body .lgx-meeting{min-width:0;width:100%;flex:0 0 100%;box-sizing:border-box}
+html body .lgx-meeting>.meeting-room,html body .meeting-room{width:100%;min-width:0;box-sizing:border-box}
+html body .meeting-room .meeting-heading{flex-wrap:wrap;gap:10px 16px}
+html body .meeting-room .meeting-heading>button{flex:none;white-space:nowrap}
+html body .lgx:has(>.lgx-meeting){flex-wrap:wrap}
 @container (max-width:700px){html body .meeting-room .meeting-grid{grid-template-columns:minmax(0,1fr) !important}html body .meeting-room .meeting-person{border-right:0;border-bottom:1px solid #46505c}}
+
+/* Office: approval as a number with an arrow, ties as a face and a name */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .office-head-figs .ohf-flat dd:after{content:" \2192";color:#c9d3df;font-size:.7em;margin-left:4px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .office-head-figs .ohf.up dd{color:#8fe0b0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .office-head-figs .ohf.up dd:before{content:"\25B2 ";font-size:.55em;vertical-align:.25em}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .office-head-figs .ohf.dn dd{color:#f0a39a}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .office-head-figs .ohf.dn dd:before{content:"\25BC ";font-size:.55em;vertical-align:.25em}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .office-head-figs .ohf-person{display:grid;grid-template-columns:52px auto;grid-template-rows:auto auto;column-gap:12px;align-items:center}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .office-head-figs .ohf-person .ohf-face{grid-row:1/3;width:52px;height:52px;padding:0;border:2px solid #f0d28a;border-radius:50%;overflow:hidden;background:#111}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .office-head-figs .ohf-person .ohf-face .pt,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .office-head-figs .ohf-person .ohf-face svg,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .office-head-figs .ohf-person .ohf-face img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:50%}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .office-head-figs .ohf-person dd{font-size:1.7rem;align-self:end;margin:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .office-head-figs .ohf-person dt{align-self:start;margin:0}
+
+/* Office: one grid. Career strip is a glass panel on the same edges as the desk and district; papers lie on the desk; rail cards match */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] section.cp.cp-career{margin:12px 0 14px !important;padding:8px 14px !important;background:linear-gradient(#0a1119e6,#0a1119c4) !important;border:1px solid #f0d28a3a !important;border-radius:10px !important;box-shadow:0 10px 26px #0006}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .office-desk .it{background:linear-gradient(#efe4cc,#e4d6b6) !important;box-shadow:0 14px 30px #000a,0 2px 0 #fff7 inset,0 0 0 1px #b9a77f !important;border-radius:6px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] aside.office-rail > .c,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] aside.office-rail > details.c{background:linear-gradient(#0b121bdd,#0b121bbb) !important;border:1px solid #f0d28a30 !important;border-radius:10px !important;box-shadow:0 10px 26px #0006;padding:14px 16px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .office-front{gap:18px;align-items:start}
