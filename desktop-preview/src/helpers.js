@@ -1,5 +1,5 @@
 "use strict";
-const dt=()=>"Q"+(G.n.q%4+1)+" "+(2027+Math.floor(G.n.q/4)),act=m=>!m.P||G.off==0,news=(h,b,rk)=>{G.news.unshift(rk?{q:dt(),h,b,rk}:{q:dt(),h,b});if(G.news.length>70)G.news.pop();if(typeof castPrint=="function")castPrint()};
+const dt=()=>"Q"+(G.n.q%4+1)+" "+(2027+Math.floor(G.n.q/4)),act=m=>!m.P||G.off==0,news=(h,b,rk,m)=>{const x=rk?{q:dt(),h,b,rk}:{q:dt(),h,b};if(typeof newsWho=="function"&&G.n){const p=newsWho(m,x);if(p!=null)x.pid=p}G.news.unshift(x);if(G.news.length>70)G.news.pop();if(typeof castPrint=="function")castPrint()};
 // How much of a provision is left after amendments: a bill cut to half its size, or made a two-year pilot, asks less of the people it
 // divides. Provisions never amended read 1, so an unamended bill has exactly the position it always had. Only the executive's
 // signature decision reads this size-aware position (bz); members' votes still use bi (measured: moving votes too cut the law count).

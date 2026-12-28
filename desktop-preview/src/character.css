@@ -14,3 +14,5 @@
 [data-chr=keeper]{--c:#8fb3e8!important}[data-chr=dealer]{--c:#d8b04c!important}[data-chr=fighter]{--c:#e58a72!important}[data-chr=loyalist]{--c:#b9a4e6!important}[data-chr=climber]{--c:#e59ac0!important}[data-chr=crusader]{--c:#7fc9b4!important}[data-chr=homebody]{--c:#a9c776!important}
 @media(max-width:520px){.chr-box dl{grid-template-columns:1fr;gap:2px}.chr-box dt{margin-top:6px}}
 .meeting-room .conversation-stance{width:auto}
+/* the dossier rebuild supplies its own heading for this section */
+[data-slot="personality"] .chr-box>.command-kicker{display:none}

@@ -85,7 +85,7 @@ function hqRecruit(r){
  const index=Object.keys(HQN).indexOf(r),id=7000000+G.n.q*8+index;
  const u=hs(id,31),start=r==="fld"?18:r==="com"?21:r==="pol"?24:28;
  const first=FN[Math.floor(hs(id,32)*FN.length)],last=LN[Math.floor(hs(id,33)*LN.length)];
- return bornAt({id,nm:first+" "+last,p:G.me.p,job:HQN[r][0]},start+Math.floor(u*18));
+ return bornAt({id,nm:freeName(first,last),p:G.me.p,job:HQN[r][0]},start+Math.floor(u*18));
 }
 function hqStaffBio(r){
  const m=G.hqStaff&&G.hqStaff[r];
@@ -147,8 +147,8 @@ function campTick(){const me=G.me,yr=Y0(),q=G.n.q;me.nid=cl((me.nid||fame())+(fa
 function decayStock(C){for(const a in C.sa)for(const p in C.sa[a])C.sa[a][p]*=.5}
 function primResolve(C){const me=G.me,was=C.hop[me.p].includes(me);primStage(C);const p=me.p,pr=C.prim[p];
  if(was&&pr){const r=pr.rounds[pr.rounds.length-1],mine=[...pr.rounds].reverse().map(x=>x.res.find(y=>y.id==me.id)).find(Boolean)||{sh:0};
-  if(C.nom[p]===me){C.log.unshift({q:G.n.q,t:`you win the ${PN(p)} nomination with ${f1(mine.sh)}%`});news(`${me.nm} wins the ${PN(p)} primary`,`${me.nm} defeats ${r.res.length-1} rival${r.res.length>2?"s":""} for the ${kn(contestOffice(C))} nomination, ${f1(mine.sh)}% to ${f1(r.res[0].id==me.id?(r.res[1]||{sh:0}).sh:r.res[0].sh)}%.`);me.fav=cl((me.fav||0)+2,-60,60);milestone("prim"+C.id,`Won the ${PN(p)} nomination for ${kn(contestOffice(C))}`)}
-  else{const w=C.nom[p];C.out="primary";if(C===G.camp)campStaffEnd();C.log.unshift({q:G.n.q,t:`you lose the ${PN(p)} primary to ${w.nm}`});news(`${w.nm} defeats ${me.nm} in the ${PN(p)} primary`,`${w.nm} wins the nomination for ${kn(contestOffice(C))} with ${f1(r.res[0].sh)}%; you finish with ${f1(mine.sh)}%.${primLoss(C,p,w)}`);remember(w,"rival",-3,`you ran against them in the primary`,0);w.rv=1;
+  if(C.nom[p]===me){C.log.unshift({q:G.n.q,t:`you win the ${PN(p)} nomination with ${f1(mine.sh)}%`});news(`${me.nm} wins the ${PN(p)} primary`,`${me.nm} defeats ${r.res.length-1} rival${r.res.length>2?"s":""} for the ${kn(contestOffice(C))} nomination, ${f1(mine.sh)}% to ${f1(r.res[0].id==me.id?(r.res[1]||{sh:0}).sh:r.res[0].sh)}%.`,undefined,me);me.fav=cl((me.fav||0)+2,-60,60);milestone("prim"+C.id,`Won the ${PN(p)} nomination for ${kn(contestOffice(C))}`)}
+  else{const w=C.nom[p];C.out="primary";if(C===G.camp)campStaffEnd();C.log.unshift({q:G.n.q,t:`you lose the ${PN(p)} primary to ${w.nm}`});news(`${w.nm} defeats ${me.nm} in the ${PN(p)} primary`,`${w.nm} wins the nomination for ${kn(contestOffice(C))} with ${f1(r.res[0].sh)}%; you finish with ${f1(mine.sh)}%.${primLoss(C,p,w)}`,undefined,w);remember(w,"rival",-3,`you ran against them in the primary`,0);w.rv=1;
    if(hn(G.home.charCodeAt(0)*31+G.home.charCodeAt(1),5)<.6&&G.cash>=UNT(contestOffice(C),C.st)*2)post("camp",{key:"ind"+C.id,sub:"ind",t:"Run as an independent?",body:`You lost the ${PN(p)} nomination to ${w.nm}. State law lets a defeated primary candidate petition onto the November ballot, but your party will not forgive it.${C.ind&&C.ind!==me?` ${C.ind.nm} (${C.indN||"independent"}) already holds the independent line; if you petition, ${C.ind.nm} steps aside and you take it.`:""}`,why:"An independent has no party machine and splits the vote; it can cost your own party the seat.",opts:[{id:"yes",l:"Petition for the ballot"},{id:"no",l:"Concede and endorse"}],dl:1,pri:5})}}
  else if(!was)C.log.unshift({q:G.n.q,t:`the ${PN(p)} primary is won by ${(C.nom[p]||{}).nm}`});
  for(const pp of["D","R"])if(C.prim[pp]&&C.nom[pp]!==me&&C.seat&&C.seat!==me&&C.hop[pp].includes(C.seat)&&C.nom[pp]!==C.seat)C.log.unshift({q:G.n.q,t:`incumbent ${C.seat.nm} loses the ${PN(pp)} primary to ${C.nom[pp].nm}`})}
@@ -252,7 +252,7 @@ function campAct(it,oid){if(it.st!=="open")return;if(it.sub==="season"||it.sub==
  if(it.sub=="ind"){if(oid=="yes"){
   const u=UNT(contestOffice(C),C.st)*2;if(!(G.cash>=u)){msg=`The petition costs ${mny(Math.round(u))} in campaign funds. You cannot afford it yet.`;return render()}
   const prev=C.ind&&C.ind!==me?C.ind:null;if(prev){chron(prev,`Stepped aside as an independent candidate for ${kn(contestOffice(C))} when ${me.nm} petitioned onto the ballot`);if(!prev.P){const x=pool()[prev.id];if(x&&x.out&&x.out.how=="candidate")x.out={q:G.n.q,how:"retired"}}C.log.unshift({q:G.n.q,t:`${prev.nm} (${C.indN||"independent"}) steps aside as the independent candidate`})}
-  C.ind=me;C.indN="Independent";C.out=null;G.cash-=u;CHALL.flatMap(members).forEach(m=>{if(!m.P&&m.p==me.p)remember(m,"sw",-4*(.5+m.loy),"you ran against their party’s nominee",0)});C.log.unshift({q:G.n.q,t:"you petition onto the ballot as an independent"});news(`${me.nm} will run as an independent`,`After losing the primary, ${me.nm} qualified for the November ballot. Party officials are furious.`);done("You petitioned onto the ballot.")}else done("You conceded.")}
+  C.ind=me;C.indN="Independent";C.out=null;G.cash-=u;CHALL.flatMap(members).forEach(m=>{if(!m.P&&m.p==me.p)remember(m,"sw",-4*(.5+m.loy),"you ran against their party’s nominee",0)});C.log.unshift({q:G.n.q,t:"you petition onto the ballot as an independent"});news(`${me.nm} will run as an independent`,`After losing the primary, ${me.nm} qualified for the November ballot. Party officials are furious.`,undefined,me);done("You petitioned onto the ballot.")}else done("You conceded.")}
  else if(it.sub=="atk"&&C){
   if(oid=="ad"){G.cash-=ad;buyAds(C,me,ad,"nat");s.fav=cl(s.fav+3,-60,60);done("You answered with an ad.")}
   else if(oid=="town"){G.cap--;s.fav=cl(s.fav+3.5,-60,60);C.abs=Math.max(0,C.abs-1);done("A town hall softened the attack.")}

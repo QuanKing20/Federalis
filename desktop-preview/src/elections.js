@@ -435,7 +435,7 @@ function cpNamed(text) {
   return best;
 }
 // For a story or a news line: the person its title names, else (stories only) the person it is about, so the card always shows the name beside the face.
-function cpTitleFace(title, fallback) { const n = cpNamed(title); return n ? { m: n, named: true } : fallback ? { m: fallback, named: false } : null; }
+function cpTitleFace(title, fallback) { if (fallback && fallback.nm && String(title || "").includes(fallback.nm)) return { m: fallback, named: true }; const n = cpNamed(title); return n ? { m: n, named: true } : fallback ? { m: fallback, named: false } : null; }
 function cpFace(m, sz, tone, label) {
   if (!m) return `<i class="cpf cpf-vac" style="width:${sz}px;height:${sz}px" title="No one yet">?</i>`;
   const t = label || m.nm || "";

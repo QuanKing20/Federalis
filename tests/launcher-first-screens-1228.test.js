@@ -63,8 +63,9 @@ test("launcher Elections: campaign headquarters hero with portrait, name recogni
     assert.ok(r.has && r.face >= 140 && r.top < 200, JSON.stringify(r)); assert.ok(r.figs.includes("name recognition") && r.figs.includes("campaign funds"), JSON.stringify(r.figs)); assert.ok(r.nid);
   });
 });
+// The president's desk is opened on the cabinet choice, whose candidates carry party badges; which crisis tops the desk otherwise varies with the simulation.
 // Every text colour on the cream request paper must read on it (WCAG AA 4.5), for a legislator, a governor and a president.
-for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;tick(1);G.inbox.forEach(i=>{if(i.sub=='season'||i.sub=='behind')i.st='done'});"]]) test("launcher Office paper is readable for a " + label, async () => {
+for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;tick(1);G.inbox=G.inbox.filter(i=>i.sub==='cab');"]]) test("launcher Office paper is readable for a " + label, async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p);
     await p.evaluate(s => { if (s) { new Function(s)(); } }, "");
@@ -159,7 +160,7 @@ test("launcher Elections: rendering the headquarters never changes game state, a
   });
 });
 // Drawing a screen must never change the game: compare the saved game text before and after, for four careers on all 15 screens.
-const CAREERS = [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;tick(1);"], ["out of office", "G.off=-1;G.run='none';"]];
+const CAREERS = [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;tick(1);G.inbox=G.inbox.filter(i=>i.sub==='cab');"], ["out of office", "G.off=-1;G.run='none';"]];
 for (const [label, setup] of CAREERS) test("launcher: drawing all 15 screens leaves the game unchanged for a " + label, async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p);
