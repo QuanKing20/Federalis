@@ -3,7 +3,7 @@ const nodeTest = require("node:test"), assert = require("node:assert/strict"), p
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
 nodeTest("the election chart and the portrait never overlap on the front page", { skip: chromium ? false : "playwright is not installed", timeout: 240000 }, async () => {
-  const G0 = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30889, desktop: true }); await G0.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  const G0 = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30891, desktop: true }); await G0.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
     await p.goto(G0.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(600);

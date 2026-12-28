@@ -40,7 +40,7 @@ test("the value map colours every state from the model's own number and reading 
 });
 test("over many careers, a face beside a story or headline is the person the title names, or carries their name beside it", () => {
   let cards = 0, named = 0, byName = 0, rows = 0;
-  for (const [seed, q] of [[3, 10], [5, 14], [9, 18], [12, 22], [21, 26], [30, 16], [44, 20], [57, 24], [61, 12], [33, 18], [70, 20], [75, 14]]) {
+  for (const [seed, q] of [[3, 10], [5, 14], [9, 18], [12, 22], [21, 26], [30, 16], [44, 20], [57, 24], [61, 12], [68, 18], [75, 20], [82, 24]]) {
     const run = game(seed, q);
     const out = JSON.parse(run(`JSON.stringify((()=>{
       const res=[],html=cpStoriesH();
