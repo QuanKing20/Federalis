@@ -118,9 +118,10 @@ test("a first-time Ohio U.S. House candidate is told the count, the pace and the
   assert.equal(run('balPlan("ush")'), "", "nothing to explain once the signatures are in");
 });
 
-test("the plan names an exact filing day only for 2026, the year the dates were sourced", () => {
-  const src = fs.readFileSync(path.join(ROOT, "src", "candidacy.js"), "utf8");
-  assert.match(src, /yr===2026\|\|!raw/, "balPlan must fall back to a month for years the FEC calendar does not cover");
+test("the plan names an exact filing day only where the date is sourced, and the docs say where", () => {
+  run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 80, nm: "Dana", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
+  assert.match(run('filTxt("MN",2028)'), /^around /, "Minnesota's 2028 date is not sourced");
+  assert.match(run('filTxt("MN",2026)'), /^[A-Z][a-z]+ \d+, 2026$/, "its 2026 date is the FEC date");
   const doc = fs.readFileSync(path.join(__dirname, "..", "docs", "research", "ballot-access-50-states.md"), "utf8");
   assert.match(doc, /3501\.01/); assert.match(doc, /\$3,480/); assert.match(doc, /\$3,500/); assert.match(doc, /\$352\.80/);
 });
@@ -137,8 +138,25 @@ test("Ohio's presidential-year primary and its 90-day filing deadline are worked
   assert.equal(run('priTxt("OH",2032)'), "March 16, 2032"); assert.equal(run('filTxt("OH",2032)'), "December 17, 2031");
   assert.equal(run('filQ("OH",2028)'), -1, "the game closes filing in the last quarter of 2027, the quarter that holds December 22");
   assert.equal(run('priQ("OH",2028)'), 0, "and holds the primary in the first quarter of 2028");
-  assert.equal(run('filTxt("OH",2030)'), "February 4, 2030", "other years keep the May primary and the 2026 pattern");
-  // a state not researched for presidential years shows a month, not a day
+  assert.equal(run('filTxt("OH",2030)'), "February 6, 2030", "May 7, 2030 is the first Tuesday after the first Monday in May; 90 days before it");
+  // a state without a sourced rule shows a month, not a day
   run('G.home="MN"');
-  assert.match(run('balPlan("ush")'), /Filing closes around June of the year before|Filing closes around June \(the 2026 calendar; primaries often move earlier in presidential years/);
+  assert.match(run('balPlan("ush")'), /Filing closes around June 2028\./);
+});
+
+test("every date worked out from a rule falls on the weekday the rule names, 2026 to 2040", () => {
+  const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const parse = (t) => { const m = /^(\w+) (\d+), (\d+)$/.exec(t); assert.ok(m, "an exact date: " + t); return new Date(Date.UTC(+m[3], MON.indexOf(m[1]), +m[2])); };
+  for (let y = 2026; y <= 2040; y += 2) {
+    const pri = parse(run(`priTxt("OH",${y})`)), fil = parse(run(`filTxt("OH",${y})`)), pres = y % 4 === 0;
+    assert.equal(pri.getUTCDay(), 2, "Ohio's primary is a Tuesday: " + pri.toISOString());
+    assert.equal(pri.getUTCMonth(), pres ? 2 : 4, y + " primary month");
+    const mon1 = new Date(Date.UTC(y, pri.getUTCMonth(), 1)); while (mon1.getUTCDay() !== 1) mon1.setUTCDate(mon1.getUTCDate() + 1);
+    assert.equal((pri - mon1) / 864e5, pres ? 15 : 1, y + ": third (March, presidential years) or first (May) Tuesday after the first Monday");
+    assert.equal((pri - fil) / 864e5, 90, y + ": filing closes 90 days before the primary");
+    const gen = parse(run(`elDay(${y})`));
+    assert.equal(gen.getUTCDay(), 2, "the general election is a Tuesday"); assert.equal(gen.getUTCMonth(), 10);
+    assert.ok(gen.getUTCDate() >= 2 && gen.getUTCDate() <= 8, y + ": Tuesday after the first Monday in November: " + gen.getUTCDate());
+  }
+  assert.equal(run('priTxt("OH",2030)'), "May 7, 2030");
 });
