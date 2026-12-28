@@ -1,0 +1,29 @@
+"use strict";
+// A visit, a round of calls and a talk with a mentor used to say nothing: 106 of them in one ten-year career. Now the person says something the game has on record (docs/research/npc-character.md).
+const test = require("node:test"), assert = require("node:assert/strict");
+const { runtime, ROOT } = require("./lib/desktop-runtime.js"), FLAGS = require("../tools/casting/flags.js");
+const J = (run, s) => JSON.parse(run(`JSON.stringify(${s})`));
+const start = (sd = 14) => { const run = runtime(ROOT, FLAGS); run(`render=()=>{};startFresh();newGame({st:"PA",pt:"D",sd:${sd},nm:"Dana Whitfield",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;G.inbox=[]`); return run };
+
+test("a visit says the weightiest story first, then their bill, what they want and their cause, and never the same thing twice in four years", () => {
+  const r = J(start(), `(()=>{const m=members("SH").find(x=>!x.P&&x.id!=G.ld.SH.lead);m.mem=[];m.tl=[];m.obj={k:"chair",com:"edu",t:""};m.cat="hou";
+    remember(m,"help",3,"you backed their school bill",0);remember(m,"help",9,"you campaigned at their side",0);remember(m,"ally",9.5,"you called to stay in touch",0);
+    const b=mkB("Bridge Repair Act",[{t:"sp",k:"inf",d:3}],{id:m.id,p:m.p},h0(),G.bid++);b.st="committee";b.ch=b.org="SH";G.bills=[b];const out=[];for(let i=0;i<7;i++){out.push(vxVisit(m));G.n.q++}return out})()`);
+  assert.match(r[0], /you campaigned at my side/i); assert.match(r[1], /school bill/); assert.match(r[2], /Bridge Repair Act/); assert.match(r[2], /in committee/); assert.match(r[3], /Education/); assert.match(r[4], /housing/i);
+  assert.deepEqual(r.slice(5), ["", ""], "nothing left to say: nothing is made up"); assert.ok(!r.some(t => /stay in touch|%/.test(t)), r.join("\n"));
+});
+test("visits, calls and mentor talks quote the person, and change nothing but the words", () => {
+  const go = quiet => { const run = start(); if (quiet) run(`vxVisit=()=>""`); return J(run, `(()=>{const M=members("SH").filter(m=>!m.P&&m.p==G.me.p).slice(0,5),out=[];M.forEach(m=>remember(m,"help",12,"you helped them in a hard week",0));
+    G.cap=9;wrReach(M[0].id);out.push([M[0].nm,msg]);wrRound();out.push(["",msg]);const A=wrS();A.mt={id:M[4].id,q:0,n:0,mq:-9,in:[]};for(let i=0;i<14;i++){G.n.q++;G.cap=9;mtMeet();out.push([M[4].nm,msg])}
+    return{out,cap:G.cap,rel:members("SH").map(m=>[m.id,m.P?0:relOf(m),(m.mem||[]).length])}})()`) };
+  const a = go(false), b = go(true);
+  assert.match(a.out[0][1], /^You spent an hour with .+“.+”$/); assert.equal((a.out[1][1].match(/“/g) || []).length, 3, a.out[1][1]);
+  const mentor = a.out.slice(2).map(x => /“(.+?)”/.exec(x[1])?.[1]); assert.ok(mentor.every(Boolean), "every meeting has something to say"); assert.ok(new Set(mentor).size >= 7, "words that differ: " + new Set(mentor).size);
+  for (let i = 1; i < mentor.length; i++) assert.notEqual(mentor[i], mentor[i - 1]);
+  assert.deepEqual([a.cap, a.rel], [b.cap, b.rel]);
+});
+test("every line can be said by everyone it is written for, and people who weigh their words do not clip them", () => {
+  const r = J(start(), `(()=>{const m=members("SH").find(x=>!x.P),bad=[],clip=[];for(const T of Object.keys(CHT)){for(const k of ["bill","cause","higher","chair","policy","safe"])if(!(VXVISIT[T][k]||[]).length>0)bad.push(T+k);if(VXMENTOR[T].length<4||VXTIP2[T].length<2)bad.push(T);if(T=="keeper")for(const L of [...Object.values(VXVISIT[T]),VXMENTOR[T],VXTIP2[T]])for(const t of L)if(/n’t|I’|’ll|’re/.test(t))clip.push(t)}
+    m.chr="climber";m.tip=0;const long=toastH("x".repeat(600)).length;return{bad,clip,long}})()`);
+  assert.deepEqual(r.bad, []); assert.deepEqual(r.clip, []); assert.ok(r.long > 600, "three people on the phone fit on the note");
+});

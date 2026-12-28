@@ -138,7 +138,7 @@ function vxObj(m,key,left){const T=chType(m);if(key=="ideo")return vxPool(m,left
  const d=vxBroken(m);if(!d)return["Your record on keeping commitments worries me."];const w=chWhy(d.t).replace(/ \([^)]*\)$/,"");return O[T].map(t=>t.replace("%d",()=>w))}
 // A story is told once. It may be told again after four years; until then they say something else, or nothing.
 const vxTold=(m,k)=>(m.tl||[]).some(x=>x[0]===k&&G.n.q-x[1]<16),vxTell=(m,k)=>{m.tl=[...(m.tl||[]).filter(x=>x[0]!==k),[k,G.n.q]].slice(-14)};
-const vxDull=t=>/^(thanked you|you thanked|gave you a commitment|served with you|joined you|voted for your|you made time for them)\b/.test(t);
+const vxDull=t=>/^(thanked you|you thanked|gave you a commitment|served with you|joined you|voted for your|you made time for them|you called to stay in touch|met with you for advice)\b/.test(t);
 // the last request between you, for the next time they ask. Each answer is brought up once.
 function vxAgain(m){const L=(m.mem||[]).filter(e=>e.t&&G.n.q-e.q<=48&&/^you (declined (their request|to campaign)|broke your word|kept your word|endorsed their campaign|campaigned at their side)/.test(e.t)),e=L[L.length-1];if(!e||m.ak===e.q)return"";m.ak=e.q;
  const k=/^you declined/.test(e.t)?"no":/^you broke/.test(e.t)?"broke":"yes",T=chType(m);return vxTurn(m,"g:"+k,[VXAGAIN[k][T],...VXAGAIN2[k][T]],0)}
@@ -219,3 +219,74 @@ const VXCON={broken:["You wrote back last time and said you would act on this. T
 // Changes only the resident's own note of what they have brought up; called when a letter is posted.
 function vxConPast(c){const d=(G.dl||[]).filter(x=>x.cid===c.id&&x.by=="me"&&["open","kept","broken"].includes(x.st)&&G.n.q>x.q).slice(-1)[0],pick=k=>VXCON[k][(c.id+(c.lc||0))%VXCON[k].length]+" ";
  if(d){const k=d.id+d.st;if(c.pm!==k){c.pm=k;return pick(d.st)}}if(c.ck){delete c.ck;return pick("solved")}return""}
+// ---- visits, calls and talks with a mentor: the person says one thing, taken from what the game has on record about them. %b is their own bill, %s where it is, %c the cause they came for, %m the committee they want.
+const VXVISIT={
+ keeper:{bill:["My own bill, %b, is still %s. I told people I would see it through, and I will.","I have %b %s. It is taking longer than I said it would, and I do not like that."],
+  cause:["I ran on %c. I reread what I said about it now and then, to be sure that I still mean it.","People ask me about %c, and I tell them what I have done, not what I hope.","If I leave here having done one thing, I would like it to be %c."],
+  higher:["I am thinking about a larger office. If I run, you will hear it from me, not from a newspaper.","I have been asked whether I will run for something else. I said I would answer when I had an answer."],
+  chair:["I would like to chair the %m Committee someday. I would rather say so than have you guess.","I want the %m Committee. I have not asked anyone for it, because I do not want to owe anyone for it."],
+  policy:["I promised reform on %c, and I put a year on it. I look at that calendar every morning.","I would trade every title in this building for one good law on %c. I do not trade, but you see what I mean."],
+  safe:["I am not looking for another job. I would like to do this one properly.","I promised to bring something home each year. I keep the list in my desk."]},
+ dealer:{bill:["I’ve got %b %s, and I’m still shopping for votes. Keep your ears open.","If you hear anybody say a kind word about %b, get their name for me. It’s %s."],
+  cause:["Everything’s negotiable with me. Well, %c is a little less negotiable.","You want to know what I collect? Votes on %c.","I’ve given away a lot of things to get a little for %c. Good trades, most of them."],
+  higher:["I’m looking at a bigger store, if you know what I mean. Nothing signed yet.","Someday I’ll need a few friends in a bigger race. I’m opening accounts early."],
+  chair:["Between us? I want the %m gavel. That’s where the good trades get made.","Whoever hands me the %m Committee will never pay full price again."],
+  policy:["Most of what I own is for sale. My %c bill isn’t.","I’d swap you ten favors for one real vote on %c."],
+  safe:["I bring something home every session. That’s the whole business.","No big plans. Keep the doors open, keep the customers happy."]},
+ fighter:{bill:["They’ve got %b stuck %s, and I’m about done being polite about it.","Ask me about %b. No, don’t. It’s %s, and I’ll start yelling."],
+  cause:["I’ll fight anybody in this building about %c. I’ve made a list.","You know what makes me mad? %C. Every single day.","Nobody ever gave us anything on %c. We took it."],
+  higher:["I’m going to run for something bigger. Somebody has to scare them.","They tell me I’m too loud for higher office. We’ll see."],
+  chair:["Give me the %m Committee for one year. One. They’d hear it across the street.","I want the %m gavel, mostly so I can bang it."],
+  policy:["I came here to fix %c, and I’m not leaving with half of it.","They’ve been ducking me on %c. The building isn’t that big."],
+  safe:["I like the seat I’ve got. Let them come and try to take it.","I don’t need a bigger job. This one’s got plenty of people to argue with."]},
+ loyalist:{bill:["The caucus knows about %b. It’s %s, and I’m told to be patient, so I’m patient.","My bill, %b, is %s. When our leaders say it’s time, it’ll be time."],
+  cause:["I’m the one they send when somebody asks our side about %c.","I bring up %c at every caucus lunch. They save me a chair for it now.","If our side ever gets one thing right, I hope it’s %c."],
+  higher:["If the party asked me to run for something bigger, I wouldn’t say no. They haven’t asked yet.","I’ve let the right people know that I’m available. You didn’t hear it from me."],
+  chair:["I’ve waited my turn for the %m Committee. That’s how it’s supposed to work.","Leadership knows I’d like %m. I’ve only mentioned it the once. Twice."],
+  policy:["I don’t ask our side for much. I ask for %c.","I’ve voted for everybody’s bill but my own. Mine’s going to be about %c."],
+  safe:["I do my part, and the party looks after the district. It’s worked so far.","Somebody has to stay put and count the votes. I don’t mind that it’s me."]},
+ climber:{bill:["You’ll be hearing about %b. It’s %s. The press release is already written.","I need %b to move. It’s %s, and I can’t hold a signing ceremony in there."],
+  cause:["When they write about %c, they call me first. I’ve worked at that.","I’ve given the speech on %c forty times. It still gets them.","%C polls well, and I happen to believe it, too. That’s a lucky thing."],
+  higher:["You’ve probably guessed that I don’t plan to retire from this office.","I took a picture in front of a bigger building last week. Just to see."],
+  chair:["Chair of the %m Committee. Say it out loud. It sounds good, doesn’t it?","There’s a camera in the %m hearing room. I’ve noticed where the chair sits."],
+  policy:["I want my name on a %c law. In the title, if they’ll let me.","Somebody’s going to be remembered for %c. I’d like to be early."],
+  safe:["I used to talk about higher office. These days I cut ribbons, and I’m good at it.","You’d be surprised how far a new bridge and a big pair of scissors will take you."]},
+ crusader:{bill:["%B is %s. I don’t count the days. The people waiting for it do.","I wrote %b for people I could name. It’s %s, and I still can’t tell them when."],
+  cause:["A letter about %c came this morning. I read it before I took my coat off.","I didn’t come here for the building. I came for %c.","Some nights I think we’re getting nowhere on %c. Then somebody writes to me, and I get up again."],
+  higher:["If I ever ran for something bigger, it would be so that more people got helped. I tell myself that a lot.","People say I could do more from a higher office. I wonder who would answer the letters here."],
+  chair:["I’d like the %m Committee, because that’s where good bills go to be forgotten.","If I had the %m gavel, the people who wait in the hall would get to speak first."],
+  policy:["I promised somebody I’d fix %c. She’s not alive to see it, so I’d better do it right.","One real law on %c. After that they can have the office back."],
+  safe:["I’ll stay as long as there’s one more thing I can bring home to them.","I don’t need to be anybody else. I need another year, and then another."]},
+ homebody:{bill:["My little bill, %b, is %s. They ask me about it at the diner, bless them.","I’ve got %b %s. The neighbors have told the whole street about it."],
+  cause:["At home it’s all %c, all the time. Even at church.","I got stopped twice at the gas station about %c. That’s how I know it matters.","I’m not much of a speaker, but get me going on %c."],
+  higher:["Some folks want me to run for something bigger. I said I’d have to think about the drive.","My family laughed when I told them I might run for a bigger office. Then they saw my face."],
+  chair:["I’d sort of like to have the %m Committee someday. Don’t tell anybody I said it out loud.","If they ever gave me the %m Committee, I’d bring a pie to every hearing."],
+  policy:["I told the neighbors I’d do something about %c. They wave at me now. They’re waiting.","I don’t care about much up here, but I do care about %c."],
+  safe:["I’m happy where I am. Friday night, my boots are by my own door.","They got their road fixed, and somebody waved at me with all five fingers. That’s a good year."]}};
+// a mentor who has said all of that talks about the work instead
+const VXMENTOR={
+ keeper:["Say no early. People forgive a no in January. They do not forgive one in May.","Write down what you promise. Then promise less.","If you change your mind, go and tell them yourself, that same day.","Nobody here remembers a clever speech. They remember whether you did it."],
+ dealer:["Never ask for anything on an empty stomach, theirs or yours.","Find out what they need before you say what you want.","Leave something on the table. You’ll be back at the same table.","If it feels like you got everything, count again."],
+ fighter:["Pick one fight at a time, and pick it out loud.","If they’re not mad at you by June, you haven’t asked for enough.","Hit the bill, not the family. Everything else is fair.","Don’t apologize for the volume. Apologize when you’re wrong."],
+ loyalist:["Sit with your own side at lunch. You learn more there than on the floor.","Never surprise your leader. Not even with good news.","Vote with your people when it’s easy, and they’ll let you go when it’s hard.","The whip’s job is to count. Your job is to be countable."],
+ climber:["Say it short. They’ll only use the first eight seconds anyway.","Always know where the door is, and where the camera is.","Share the credit. It makes people think you have extra.","Be nice to the young reporters. They get older."],
+ crusader:["Keep one letter in your pocket. Read it before you vote.","They’ll tell you to wait. Ask them who’s doing the waiting.","You’ll lose most of them. Go back the next morning.","Learn the rules better than they do. That’s how the small bills live."],
+ homebody:["Go home every weekend. The answers aren’t up here.","Learn the names of the people who clean the building. They know everything.","Eat with people. You can’t stay mad at somebody over pie.","Call your family before the vote, not after."]};
+const VXTIP2={
+ keeper:["Go and see %s. What you hear in that room will be true, whether you like it or not.","If %s says yes, stop counting that vote. It is counted."],
+ dealer:["%s is open for business. Go in knowing your price.","Talk to %s, and don’t take the first offer. I never do."],
+ fighter:["%s yells. Yell back. You’ll be friends by supper.","You want %s next to you? Then don’t blink."],
+ loyalist:["%s votes the way our side votes. Win the room, and you’ve won that one.","If you want %s, get it onto the caucus agenda first."],
+ climber:["%s likes a good story with %s in it.","Tell %s who else is coming. That’s the whole pitch."],
+ crusader:["Before you see %s, learn something about %c. Something true.","%s came here for %c, same as I came for mine. Start there."],
+ homebody:["Ask %s about home first. The bill can wait ten minutes.","%s will want to know what it does for %c back in the district."]};
+const vxCap=c=>c.replace(/^./,x=>x.toUpperCase());
+// Their weightiest story about the player, their own bill, what they want, the cause they came for: whichever they have not told the player in four years. Called while the player acts, never by a screen.
+function vxVisit(m,mentor){if(!m||m.P)return"";const T=chType(m),B=VXVISIT[T],c=CATS[m.cat],o=m.obj||{},seat=!!chOf(m),C=[];
+ const e=(m.mem||[]).filter(x=>x.t&&!vxDull(x.t)&&G.n.q-x.q<=28&&Math.abs(wt(x))>=1.6&&!vxTold(m,x.t)).sort((a,b)=>Math.abs(wt(b))-Math.abs(wt(a)))[0];if(e)C.push([e.t,()=>chMemLine(m,e,m.mt||0)]);
+ const b=seat&&G.bills.find(x=>x.sp.id===m.id&&["committee","calendar"].includes(x.st));if(b)C.push(["vb"+b.id,()=>vxFill(vxTurn(m,"v:bill",B.bill).replace("%s",b.st=="calendar"?"waiting for a vote":"in committee"),b.t)]);
+ if(B[o.k]&&(seat||o.k=="higher"||o.k=="policy")&&(o.k!="policy"||c))C.push(["vg"+o.k,()=>vxTurn(m,"v:"+o.k,B[o.k]).replace("%m",()=>cmName(o.com)).replace("%c",CATS[o.cat]||c)]);
+ if(c)C.push(["vc",()=>vxTurn(m,"v:cause",B.cause).replace("%c",c).replace("%C",vxCap(c))]);
+ const x=C.find(y=>!vxTold(m,y[0]));if(x){vxTell(m,x[0]);return x[1]()}
+ return mentor?vxTurn(m,"v:mentor",VXMENTOR[T]):""}
+const vxQ=(m,mentor)=>{const t=vxVisit(m,mentor);return t?` “${t}”`:""};

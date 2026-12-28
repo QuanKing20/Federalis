@@ -109,7 +109,7 @@ function mtMeet(){const A=wrS(),m=A.mt&&who(A.mt.id);if(!m||m.out?.how==="died")
  const ch=pch();
  if(A.mt.n%2==0&&ch&&G.cm&&Array.isArray(G.cm[ch])){const ld=G.ld&&G.ld[ch],ids=[ld&&ld.lead,ld&&ld.min,...G.cm[ch].map(c=>c.chair)].filter(id=>id!=null&&id!=0&&id!=m.id),pool=[...ids.map(who),...members(ch).filter(x=>!x.P&&(x.yrs||0)>=4)].filter(x=>x&&!x.P&&x.id!=m.id&&x.p==G.me.p&&!A.mt.in.includes(x.id)&&relPeek(x)<20),c=pool.sort((a,b)=>(ids.includes(b.id)-ids.includes(a.id))||relPeek(a)-relPeek(b)||a.id-b.id)[0];
   if(c){A.mt.in.push(c.id);remember(c,"note",2.5,`${m.nm} vouched for you`,0);t=` ${m.nm} also made a call to ${c.nm} on your behalf.`}}
- t+=dlTip(m);msg=`You spent an afternoon with ${m.nm}.${t}`;render()}
+ const said=vxQ(m,1);const tip=dlTip(m);t+=said?tip.replace(`${m.nm}: “`,"Before you left: “"):tip;msg=`You spent an afternoon with ${m.nm}.${said}${t}`;render()}
 function mtEnd(why){const A=wrS();if(!A.mt)return;const m=who(A.mt.id);A.mt=null;if(why)digest(m?`${m.nm} is no longer your mentor: ${why}`:"Your mentor is no longer available. You can ask another colleague after the usual waiting period.")}
 // the junior colleague who asks you to take them on
 function wrMentee(it,oid,m,done){
@@ -175,13 +175,14 @@ function wrReach(mid){const m=who(mid);if(!m||m.P||G.off<0)return;if(m.out?.how=
  if(A.rc[mid]!=null&&G.n.q-A.rc[mid]<4){msg=`You were in touch with ${m.nm} recently; calling again so soon would feel forced.`;return render()}
  if(m.rv&&relOf(m)<-30){msg=`${m.nm} will not take your call while the rivalry stands.`;return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.rc[mid]=G.n.q;
- const r=relOf(m),w=+(2.6*cl(1-r/45,.2,1)).toFixed(2);remember(m,"ally",w,"you made time for them",0);msg=`You spent an hour with ${m.nm}${r>=25?"; the friendship needs little more than that":"; the tie is warmer for it"}.`;render()}
+ const r=relOf(m),w=+(2.6*cl(1-r/45,.2,1)).toFixed(2);remember(m,"ally",w,"you made time for them",0);msg=`You spent an hour with ${m.nm}${r>=25?"; the friendship needs little more than that":"; the tie is warmer for it"}.${vxQ(m)}`;render()}
 // one slot, three calls: the cheap way to keep a network warm, at about two-thirds of the effect of a personal visit
 function wrRound(){const A=wrS();if(G.off<0)return;if(A.rd==G.n.q){msg="You already made your round of calls this quarter.";return render()}
  const L=wrTies().filter(x=>!x.cool&&!(x.m.rv&&x.r<-30)).slice(0,3);if(!L.length){msg="Nobody needs a call right now.";return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.rd=G.n.q;A.rc=A.rc||{};
- for(const x of L){A.rc[x.m.id]=G.n.q;remember(x.m,"ally",+(1.7*cl(1-x.r/45,.2,1)).toFixed(2),"you called to stay in touch",0)}
- msg=`You spent the afternoon on the phone: ${L.map(x=>x.m.nm).join(", ")}.`;render()}
+ const S=[];for(const x of L){A.rc[x.m.id]=G.n.q;remember(x.m,"ally",+(1.7*cl(1-x.r/45,.2,1)).toFixed(2),"you called to stay in touch",0);S.push([x.m.nm,vxVisit(x.m)])}
+ const quiet=S.filter(x=>!x[1]).map(x=>x[0]);
+ msg=`You spent the afternoon on the phone.${S.filter(x=>x[1]).map(([n,t])=>` ${n}: “${t}”`).join("")}${quiet.length?` ${quiet.length==S.length?"You spoke with":"You also spoke with"} ${quiet.join(" and ").replace(/ and (?=.* and )/g,", ")}.`:""}`;render()}
 // opportunities that arrive on their own: an old colleague asks you to appear with them, the party's governors meet, the delegation wants a meeting
 function wrAsk(){const me=G.me;if(G.off<0||hn((me.id||1)+(G.pws||0),G.n.q+311)>.24||G.inbox.filter(i=>i.k=="ask"&&i.st=="open").length>=2)return;
  const T=wrTies(),exec=G.off>=1&&G.off<=2,k=hn(me.id||1,G.n.q*3+7);
