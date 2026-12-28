@@ -5,6 +5,7 @@
 
 ## Dec 28 READING EVERYTHING PEOPLE SAY (`claude/project-thread-53dljc`)
 
+- 2026-12-28: a career in which the player owed a colleague a favor for a vote could not be opened again (the loading check knew only co-sponsorship debts; in builds from 0916fecb on). `validObligations` now accepts any plain-word kind, the title screen names a stored career that could not be opened, and `tests/save-every-debt-1228.test.js` saves and reopens every kind of debt found in the source. The refused save was never overwritten.
 - 2026-12-28: three 16-year careers read line by line, and the ten worst repeats and lapses of memory fixed (`src/voices.js`, about 500 new lines; list in docs/research/npc-character.md). `vxTurn` hands out lines and writes to the game, so it is only for things said while the player acts or a quarter passes; anything a screen draws uses `vxPick`. Add new lines to the tables there, never a second table with one line in it. Tests: `tests/voices.test.js`.
 - 2026-12-28: the "In confidence" card gives only the reason and the deadline, and its four answers look the same (`.it.even`; the desk colors the first button of every other card).
 

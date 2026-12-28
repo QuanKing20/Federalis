@@ -271,7 +271,7 @@ function dangerWatch(C) {
   try {
     const me = G.me, k = contestOffice(C), def = C && (C.seat === me || (G.off >= 0 && C.seat && C.seat.P));
     if (!C || C.dead || !def) return null;
-    const rows = [], add = (lv, t, a) => rows.push({ lv, t, a });
+    const rows = [], add = (lv, t, a, poll) => rows.push({ lv, t, a, ...(poll ? { poll: 1 } : {}) });
     // The nomination comes first: a sitting officeholder can lose the primary before the general election.
     if (C.ph === "prim" && (C.hop[me.p] || []).length > 1) {
       const L = C.hop[me.p], sh = primShares(C, L, me.p), mine = sh[me.id] || 0, top = Math.max(...L.filter(x => x !== me).map(x => sh[x.id] || 0)), rv = L.filter(x => x !== me).sort((a, b) => (sh[b.id] || 0) - (sh[a.id] || 0))[0];
@@ -286,9 +286,16 @@ function dangerWatch(C) {
     const op = mainOpp(C);
     if (op && C.ph !== "prim") { const so = cs(C, op), strong = so.nid >= 45 || so.fav >= 8; add(strong ? 2 : so.nid >= 30 ? 1 : 0, strong ? `${op.nm} is a strong challenger: ${Math.round(so.nid)}% know the name.` : `${op.nm} is the challenger (${Math.round(so.nid)}% know the name).`, strong ? "Do not coast: fundraise, run record ads, keep the ground game up." : ""); }
     const pp = typeof pwPub === "function" ? pwPub(C) : null;
-    if (pp) { const lead = pp.you - pp.opp; add(lead > 2 * pp.moe ? 0 : lead > 0 ? 1 : 2, lead > 0 ? `Last poll: ahead by ${f1(lead)}${lead > 2 * pp.moe ? "" : ", within the margin"}.` : `Last poll: behind by ${f1(-lead)}.`, lead > 2 * pp.moe ? "" : "Spend where it moves the poll: ads and the ground game."); }
+    const pre = C.ph === "prim" ? "If you win the nomination, the last November poll against the likely opponent has you " : "Last poll: ";
+    if (pp) {
+      const lead = pp.you - pp.opp, big = lead > 2 * pp.moe, und = pp.und > 0 ? `, ${pp.und}% undecided` : "", mg = `${pp.you}\u2013${pp.opp}${und}, margin \u00b1${f1(pp.moe)} on each share`;
+      add(big ? 0 : lead > 0 ? 1 : 2, lead > 0 ? `${pre}ahead by ${f1(lead)} (${mg})${big ? "" : ", within the margin"}.` : `${pre}behind by ${f1(-lead)} (${mg}).`,
+        !big ? "Spend where it moves the poll: ads and the ground game." : pp.und >= 5 ? `A poll is a snapshot: ${pp.und}% had not decided, and real polls in the last weeks typically miss by about 3.5 points on each candidate\u2019s share, roughly twice their stated margin, so a lead can move by about twice that.` : "A poll is a snapshot: real polls in the last weeks typically miss by about 3.5 points on each candidate\u2019s share, roughly twice their stated margin, so a lead can move by about twice that.", true);
+    }
     const worst = Math.max(...rows.map(r => r.lv));
-    const shown = rows.map((r, i) => ({ ...r, i })).filter(r => r.a || r.lv).sort((a, b) => b.lv - a.lv || a.i - b.i).slice(0, 4);
+    const ranked = rows.map((r, i) => ({ ...r, i })).filter(r => r.a || r.lv || r.poll).sort((a, b) => b.lv - a.lv || a.i - b.i), shown = ranked.slice(0, 4), pr0 = ranked.find(r => r.poll);
+    // The published poll is the one number the player can check the others against: it always stays, taking the place of the lowest-ranked other row.
+    if (pr0 && !shown.includes(pr0)) shown[shown.length - 1] = pr0;
     return { lv: worst, rows: shown, head: worst === 2 ? "In danger" : worst === 1 ? "Keep watching" : "Looking safe" };
   } catch (x) { return null; }
 }
@@ -680,6 +687,15 @@ function cpCircleH() {
   }).join("");
   return `<section class="cp cp-circle" aria-labelledby="cp-circle-t"><header><span class="cp-kick">Your circle</span><h2 id="cp-circle-t">${close.length} close ties and ${strained.length} strained. The warmer the tie, the nearer to you.</h2></header><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Relationship map"><ellipse cx="${cx}" cy="${cy}" rx="340" ry="138" class="cp-ring"/><ellipse cx="${cx}" cy="${cy}" rx="250" ry="102" class="cp-ring"/><ellipse cx="${cx}" cy="${cy}" rx="140" ry="58" class="cp-ring"/>${dots}<circle cx="${cx}" cy="${cy}" r="14" class="cp-me"/><text x="${cx}" y="${cy + 32}" text-anchor="middle" class="cp-me-t">You</text></svg><small class="cp-foot">The ${pick.length} people who stand out among legislators: the closest and the most strained. Select a name to open their profile. Teal is close; red is strained.</small></section>`;
 }
+// The career in one sentence, from the milestones the game recorded (wins, defeats, primaries), in order.
+function cprStory(marks) {
+  const ev = marks.filter(m => !/^Your record begins/.test(m.t)).map(m => /^Won/i.test(m.t) ? "w" : /primary/i.test(m.t) && /^Lost/i.test(m.t) ? "p" : /^Lost|Defeat/i.test(m.t) ? "l" : "n");
+  if (!ev.length) return "No race has been won or lost yet; approval is the story so far";
+  const runs = []; for (const e of ev) { const r = runs[runs.length - 1]; if (r && r.k === e && e !== "n") r.n++; else runs.push({ k: e, n: 1 }); }
+  const W = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], num = n => W[n] || String(n);
+  const part = r => r.k === "w" ? (r.n === 1 ? "one election win" : num(r.n) + " election wins") : r.k === "p" ? (r.n === 1 ? "a lost primary" : num(r.n) + " lost primaries") : r.k === "l" ? (r.n === 1 ? "a defeat" : num(r.n) + " defeats") : (r.n === 1 ? "one milestone" : num(r.n) + " milestones");
+  const t = runs.map(part).join(", then ") + (runs.length === 1 && runs[0].k === "w" ? " so far" : ""); return t.charAt(0).toUpperCase() + t.slice(1);
+}
 // History: how you have been rated, with your milestones planted on the line.
 // History: the career as a timeline. The approval line runs through the stored quarters; each milestone the game recorded stands on it
 // with your portrait at the age you were then (the same face, aged by the look system). Pure reading of G.apH, G.ms and the player's look.
@@ -699,9 +715,11 @@ function cpRecordH() {
     row = m.i - lastI < 3 ? 1 - row : 0; lastI = m.i;
     const age = G.me && G.me.age0 != null ? G.me.age0 + Math.floor(m.q / 4) : null, tone = /^Won/i.test(m.t) ? "w" : /^Lost|Defeat/i.test(m.t) ? "l" : "n";
     const face = typeof portrait == "function" && G.me ? portrait(Object.assign(Object.create(G.me), { agx: age != null ? age : undefined }), 64) : "";
-    return `<div class="cpr-mk cpr-${tone} cpr-r${row}" style="--x:${X(m.i).toFixed(2)}%"><span class="cpr-face">${face}</span><b>${esc(m.ql)}${age != null ? " · age " + age : ""}</b><span class="cpr-t">${esc(m.t)}</span></div><i class="cpr-pt cpr-${tone}" style="--x:${X(m.i).toFixed(2)}%;--yf:${(Y(A[m.i]) / 100).toFixed(3)};--r:${row}"></i>`;
+    const ends = m === marks[0] || m === marks[marks.length - 1], badge = tone == "w" ? "✓" : tone == "l" ? "✕" : "•";
+    const ek = m === marks[0] ? " cpr-first" : m === marks[marks.length - 1] ? " cpr-last" : "";
+    return `<div class="cpr-mk cpr-${tone} cpr-r${row}${ek}" style="--x:${X(m.i).toFixed(2)}%;--yf:${(Y(A[m.i]) / 100).toFixed(3)}"><span class="cpr-face${ends ? "" : " cpr-badge"}">${ends ? face : `<i aria-hidden="true">${badge}</i>`}</span><b>${esc(m.ql)}${age != null ? " · age " + age : ""}</b><span class="cpr-t">${esc(m.t)}</span><i class="cpr-ln" aria-hidden="true"></i></div><i class="cpr-pt cpr-${tone}" style="--x:${X(m.i).toFixed(2)}%;--yf:${(Y(A[m.i]) / 100).toFixed(3)};--r:${row}"></i>`;
   }).join("");
-  return `<section class="cp cp-record" aria-labelledby="cp-rec-t"><header><span class="cp-kick">Your career</span><h2 id="cp-rec-t">${held ? `Job approval is ${live}% now; over these ${n} quarters it ranged from ${Math.round(lo)}% to ${Math.round(hi)}% (quarter-end readings)` : `You hold no office, so there is no job approval now. It stood at ${live}% when your service ended and ranged from ${Math.round(lo)}% to ${Math.round(hi)}% over these ${n} quarters; ${typeof pwNid == "function" ? `${Math.round(pwNid())}% of voters know your name today` : "your name recognition is what counts now"}`}</h2></header><div class="cpr-plot" style="--band:${marks.some((m, k) => k && m.i - marks[k - 1].i < 3) ? 300 : 175}px" role="img" aria-label="Job approval over ${n} quarters, from ${Math.round(A[0])} to ${Math.round(A[n - 1])} percent at the last quarter end, with ${marks.length} milestones marked">${grid}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${pts} 100,100" class="cp-area"/><polyline points="${pts}" class="cp-line" vector-effect="non-scaling-stroke"/></svg>${mk}</div><small class="cp-foot">Each portrait is you at the age you were then. The line shows quarter-end readings. Green marks a win, red a loss.${marks.length ? "" : " No milestone falls in this window."}</small></section>`;
+  return `<section class="cp cp-record" aria-labelledby="cp-rec-t"><header><span class="cp-kick">Your career</span><h2 id="cp-rec-t">${cprStory(marks)}</h2><p class="cpr-sub">${held ? `Job approval is ${live}% now; over these ${n} quarters it ranged from ${Math.round(lo)}% to ${Math.round(hi)}% (quarter-end readings).` : `You hold no office, so there is no job approval now. It stood at ${live}% when your service ended and ranged from ${Math.round(lo)}% to ${Math.round(hi)}% over these ${n} quarters; ${typeof pwNid == "function" ? `${Math.round(pwNid())}% of voters know your name today` : "your name recognition is what counts now"}.`}</p></header><div class="cpr-plot" style="--band:${marks.some((m, k) => k && m.i - marks[k - 1].i < 3) ? 236 : 130}px" role="img" aria-label="Job approval over ${n} quarters, from ${Math.round(A[0])} to ${Math.round(A[n - 1])} percent at the last quarter end, with ${marks.length} milestones marked">${grid}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${pts} 100,100" class="cp-area"/><polyline points="${pts}" class="cp-line" vector-effect="non-scaling-stroke"/></svg>${mk}</div><small class="cp-foot">Each portrait is you at the age you were then. The line shows quarter-end readings. Green marks a win, red a loss.${marks.length ? "" : " No milestone falls in this window."}</small></section>`;
 }
 function cpAfterFirst(html, add, tag) { tag = tag || "</section>"; const i = html.indexOf(tag); return i < 0 ? add + html : html.slice(0, i + tag.length) + add + html.slice(i + tag.length); }
 
