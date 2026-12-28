@@ -1699,3 +1699,6 @@ Minority-party sponsors of a small, pressed first bill that almost nobody oppose
 - Meaningful choices follow-up: a deciding vote's public-record entry now follows the district (its lean against the bill) or a pledge kept or broken on that bill, and is neutral for a split district; taking a constituent's case no longer adds a public-record bonus on the spot (solving it still does). Matched 64-career check against the build branch: approval +0.4 ± 0.5 (noise), win rate 0.882 → 0.884, first-law rate unchanged.
 
 - Review wording fixes: a letter's pledge button now says "a promise due in six quarters", "Don’t reply" says whether silence costs standing (live issue) or nothing rides on it, and a group pledge says it is judged at the vote. The group follow-up notice has three wordings per outcome so it does not repeat. Played 8 careers by script: group follow-ups appear about every quarter in a busy session, and a deciding vote showed up once (Yea decided a 76–74 bill; digest line, headline and record entry).
+
+## Portrait casting (2026-12-27)
+Faces are cast to people when they enter the player's story, recycled after a 15-year cooldown, and everyone else shows a directory nameplate. See `docs/research/portrait-casting.md`, `src/casting.js`, `tests/casting.test.js`, `tools/casting/`. Part 2 (personalities) is planned, not built.
