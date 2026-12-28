@@ -54,12 +54,33 @@ test("an unanswered comeback offer comes back as the filing warning, with the ru
 
 // ---- term limits
 const serve = (g, off, yrs) => g.run(`G.off=${off};G.me.hy={${off}:${yrs}};G.me.tls={${off}:{y:${yrs},l:G.n.q}};`);
-test("Ohio: a representative serves four two-year terms, not five", () => {
-  const g = start("OH", "R", 101), seen = [];
-  // CONTROLLED clock: only the years served move
-  for (const y of [2028, 2030, 2032, 2034]) seen.push(J(g, `G.n.q=(${y}-2027)*4;G.me.hy={0:${y}-2027};G.me.tls={0:{y:${y}-2027,l:G.n.q}};return[NEXTY(),eligP("seat")]`));
-  assert.deepEqual(seen.slice(0, 3), [[2028, ""], [2030, ""], [2032, ""]]);
-  assert.equal(seen[3][0], 2034); assert.match(seen[3][1], /^Ohio limits state representatives to 8 years in office in a row/);
+// PLAYED, not set by hand: a safe seat held from the first quarter until the state's limit ends it, then the wait. The first seed that keeps the seat all the way is used.
+function toLimit(st, pt, last) {
+  for (let sd = 1; sd < 12; sd++) {
+    const g = start(st, pt, sd), step = () => g.run('try{G.mm=[];if(G.en)enClose()}catch(e){}if(G.off===0&&!eligP("seat")&&G.run!="seat")G.run="seat";tick(1)'), bars = {};
+    let q = 1; for (; q <= last; q++) { step(); if (g.run("G.off") !== 0) break; bars[g.run("NEXTY()")] = g.run('eligP("seat")'); }
+    if (q === last) return { g, step, bars };
+  }
+  assert.fail("no career in eleven kept its seat to the limit");
+}
+for (const [st, pt, last, lim, back] of [["OH", "R", 31, 8, 2038], ["AR", "R", 47, 12, 2042], ["MI", "D", 47, 12, 0]])
+  test(`${st}, played to the limit: ${lim / 2} terms, out at the last election, and ${back ? "back only in " + back : "never back"}`, () => {
+    const { g, step, bars } = toLimit(st, pt, last), end = 2026 + lim;
+    for (let y = 2028; y < end; y += 2) assert.equal(bars[y], "", y + " is allowed");
+    assert.match(bars[end], new RegExp(`to ${lim} years in office`)); assert.equal(g.run("G.off"), -1);
+    for (let y = end + 2; y <= end + 6; y += 2) {
+      while (g.run("NEXTY()") < y) step();
+      const why = g.run('G.off<0?eligP("seat"):"in office"');
+      if (back && y >= back) { assert.equal(why, "", "open again in " + y); break; }
+      assert.match(why, back ? new RegExp("again in " + back) : /you have served that long$/, "still closed in " + y);
+    }
+  });
+test("a member first elected during the game gets every full term: six in Michigan, two in North Dakota", () => {
+  for (const [st, len, terms] of [["MI", 2, 6], ["ND", 4, 2]]) {
+    // CONTROLLED: only the service clock runs, through the game's own tlServe, from the quarter after the November 2028 election
+    const g = start(st), r = J(g, `G.me.cit=1;G.me.hy={};delete G.me.tls;G.camp=null;const o=[];for(let q=8;q<=7+${terms * len * 4};q++){G.n.q=q;G.off=0;G.me.hy[0]=(G.me.hy[0]||0)+.25;tlServe();if((q-7)%${len * 4}==0)o.push(tlState("SH",Y0()).bar)}return o`);
+    assert.deepEqual(r, Array(terms - 1).fill(false).concat([true]), st);
+  }
 });
 test("Ohio: the State Senate stays open, and the House reopens four years after leaving", () => {
   const g = start("OH"); g.run("G.n.q=28"); serve(g, 0, 7);
@@ -101,7 +122,7 @@ test("a governor at the limit is told the rule; a member who simply missed filin
   assert.equal(J(h, "const L=ltOn();return L&&L.why"), "late"); assert.match(J(h, "return ltWhy(ltOn())"), /did not file/);
 });
 test("the Elections timeline agrees with the card: the State Senate is shown, and the House reopens in 2038", () => {
-  const g = start("OH", "R", 101); g.run("G.n.q=28"); serve(g, 0, 7);
+  const g = start("OH", "R", 101); g.run("G.n.q=28"); serve(g, 0, 7.25);
   const h = g.run("cpRoadH()"), rows = h.split("<tr").slice(2), house = rows.find(r => /State House/.test(r)), dots = [...house.matchAll(/cp-dot cp-([a-z]+)/g)].map(m => m[1]);
   assert.deepEqual(dots.slice(0, 2), ["barred", "barred"], "2034 and 2036"); assert.equal(dots[2], "open", "2038");
   assert.ok(rows.some(r => /State Senate/.test(r)), "the State Senate row");
@@ -142,9 +163,10 @@ test("an older career out of office gets the seat back after the break the state
 });
 test("other politicians get four Ohio House terms, like the player, and never a fifth", () => {
   const g = start("OH");
-  const r = J(g, `const m=members("SH").find(x=>!x.P);const o={};delete m.mv;m.yrs=0;o.term=[];for(let e=2028,y=0;e<=2034;e+=2,y+=2){m.yrs=y;o.term.push(tlOut(m,"SH",e))}m.mv=2028;o.won=[2034,2036].map(y=>tlOut(m,"SH",y));m.yrs=6;delete m.mv;o.runs=willRun(m,"seat",2028,"OH");o.why=tlRace(m,"seat",2028);return o`);
+  const r = J(g, `const m=members("SH").find(x=>!x.P);const o={};delete m.mv;m.yrs=0;o.term=[];for(let q=1;q<32;q++){G.n.q=q;if(q%4==3){servTick();if(Y0()%2==0)o.term.push(tlOut(m,"SH"))}}
+    m.mv=2028;o.won=[2034,2036].map(y=>tlOut(m,"SH",y));G.n.q=4;m.yrs=7;delete m.mv;o.ahead=[2028,2030].map(y=>tlOut(m,"SH",y));m.yrs=6;o.early=tlOut(m,"SH",2028);m.yrs=7;o.runs=willRun(m,"seat",2028,"OH");o.why=tlRace(m,"seat",2028);return o`);
   assert.deepEqual(r.term, [false, false, false, true], "first elected 2026: out in 2034 after four terms");
-  assert.deepEqual(r.won, [false, true], "first elected 2028: out in 2036"); assert.equal(r.runs, false); assert.equal(r.why, true);
+  assert.deepEqual(r.won, [false, true], "first elected 2028: out in 2036"); assert.deepEqual(r.ahead, [true, true], "the years still to come before the election count"); assert.equal(r.early, false, "seven years by then, not eight"); assert.equal(r.runs, false); assert.equal(r.why, true);
 });
 test("a term-limited member cannot come straight back, and Michigan's total follows them to the Senate", () => {
   const g = start("OH");
@@ -183,10 +205,10 @@ test("a term that would pass the limit is barred where the text says so, and all
   assert.equal(inState("ND", `const m=members("SH").find(x=>!x.P);m.mv=Y0()-5;const a=tlOut(m,"SH");G.home="NV";return[a,tlOut(m,"SH")]`)[0], true, "North Dakota bars a four-year term after five years");
 });
 test("Arkansas restarts the count after any break, and asks for four years out only after twelve", () => {
-  const r = inState("AR", `G.off=-1;G.n.q=30;G.me.hy={0:6};G.me.tls={0:{y:6,l:25}};const a=tlState("SH",2034);G.off=0;tlServe();const y=G.me.tls[0].y;
+  const r = inState("AR", `G.off=-1;G.n.q=30;G.me.hy={0:6};G.me.tls={0:{y:6,l:25}};const a=tlState("SH",2034);G.off=0;G.n.q=32;tlServe();const y=G.me.tls[0].y;
     G.off=-1;G.me.hy={0:12};G.me.tls={0:{y:12,l:47}};G.n.q=50;return{a:a.yrs,y,soon:tlState("SH",2040).bar,later:tlState("SH",2042).bar}`);
   assert.deepEqual(r, { a: 0, y: .25, soon: true, later: false });
-  assert.equal(inState("OH", `G.off=-1;G.n.q=30;G.me.hy={0:6};G.me.tls={0:{y:6,l:25}};G.off=0;tlServe();return G.me.tls[0].y`), 6.25, "Ohio keeps counting through a short break");
+  assert.equal(inState("OH", `G.off=-1;G.n.q=30;G.me.hy={0:6};G.me.tls={0:{y:6,l:25}};G.off=0;G.n.q=32;tlServe();return G.me.tls[0].y`), 6.25, "Ohio keeps counting through a short break");
 });
 test("Montana's limit is described as years in any sixteen, never in a row", () => {
   const w = inState("MT", `G.off=0;G.n.q=31;G.me.hy={0:7.75};G.me.tls={0:{y:7.75,l:31}};return eligP("seat")`);
@@ -233,6 +255,22 @@ test("a leader against the bill says no and never schedules it", () => {
 test("where three fifths of the members back a bill the leader opposes, the wait named is the real one", () => {
   const g = waiting({ leader: -1 }), res = press(g), n = +/after (\d+) more quarter/.exec(res)[1]; assert.equal(n, 5);
   for (let i = 0; i < n; i++) g.run("tick()"); assert.equal(bill(g).rc.length, 0); g.run("tick();tick()"); assert.equal(bill(g).rc.length, 1);
+});
+test("a vote forced in the first chamber binds nobody in the second", () => {
+  const g = waiting({ leader: -1 });
+  g.run('QTB.ch="SH";QTB.st="calendar";delete QTB.pass.SH;QTB.disch=1;QTB.lref=1;G.act["d"+QTB.id]=1;afterPass(QTB,"SH",QTB.p)');
+  assert.deepEqual(J(g, 'return[QTB.ch,!!QTB.disch,!!QTB.lref,!!G.act["d"+QTB.id]]'), ["SS", false, false, false]);
+  g.run('QTB.st="calendar";QTB.cal=1;QTB.lda=null;delete QTB.fbq6;G.inbox=[];fbTick()'); const n = +/after (\d+) more quarter/.exec(press(g))[1];
+  for (let i = 0; i < n; i++) g.run("tick()"); assert.equal(bill(g).rc.length, 0, "not a quarter sooner than the leader said");
+});
+test("a petition that already has the names is part of the answer, and the vote comes when the quarter ends", () => {
+  const g = waiting({ leader: -1 }); g.run("QTB.disch=1"); assert.match(press(g), /said no.*Enough members have signed.*when this quarter ends/); g.run("tick()"); assert.equal(bill(g).rc.length, 1);
+});
+test("a date from the leader is kept in a full quarter, and the record does not call it a vote over the leader's objection", () => {
+  const g = waiting(); g.run("QTB.disch=1"); assert.match(press(g), /gave you a date/);
+  // CONTROLLED: colleagues' announced close votes fill every slot of the Senate's quarter
+  g.run('for(let i=0;i<SLOTS.SS+1;i++){const m=members("SS").find(x=>!x.P),b=mkB("Full "+i,[{t:"sp",k:"inf",d:20+i,o:1}],{id:m.id,p:m.p},h0(),G.bid++);fileBill(b,"SS",false);b.st="calendar";b.ver.SS=b.p;b.fv=G.n.q+1;G.bills.unshift(b)}tick()');
+  assert.equal(bill(g).rc.length, 1); const h = J(g, 'const b=G.bills.concat(G.done).find(x=>x.id==QTB.id);return JSON.stringify(b.hist)'); assert.match(h, /Passed the State Senate/); assert.doesNotMatch(h, /over the leadership/);
 });
 test("a dealer names a price; paying it goes on the favor ledger, sets the date, and the save still opens", () => {
   const g = waiting({ nay: 9, type: "dealer", opp: 1 });

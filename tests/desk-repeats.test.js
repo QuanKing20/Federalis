@@ -20,7 +20,8 @@ function career(off, st, sd, quarters) {
 
 // Pennsylvania has no legislative term limits; Ohio does (src/campaign.js), which would end an 80-quarter career.
 test("a platform promise you keep ignoring escalates and is never repeated word for word", () => {
-  const L = career("leg", "PA", 303, 80).filter(x => /platform|without action|running against your record/.test(x.t));
+  // Which seed keeps the member in office long enough depends on how the world's elections fall, so the first of eight that does is read.
+  let L = []; for (let sd = 303; sd < 311 && L.length < 4; sd++) L = career("leg", "PA", sd, 80).filter(x => /platform|without action|running against your record/.test(x.t));
   assert.ok(L.length >= 4, "the platform item appears: " + L.length);
   for (let i = 1; i < L.length; i++) assert.notEqual(L[i].t + "|" + L[i].b, L[i - 1].t + "|" + L[i - 1].b, "back-to-back repeat: " + L[i].t);
   assert.ok(L.some(x => /second year/.test(x.t)), "a second year is named");

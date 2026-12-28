@@ -17,7 +17,8 @@ Game: `TLIM`, `TLBACK`, `TLBOTH`, `TLFULL`, `TLRUN`, `tlState`, `tlServe`, `tlOu
 - **Partial terms count in full.** That is the law in AZ, FL, MI, MT, NV and ND and stricter than the law in AR, CO, LA, MO, NE, OH, OK and SD; CA and ME do not say. One rule is easier to follow, and partial terms are rare in the game.
 - **Louisiana's governor:** the "one and one-half terms" test is counted as two terms won.
 - **Missouri's** 16 years over both chambers follows from eight in each. **North Dakota** counts service from 2023 and **Arkansas** has an older 16-year rule for members first elected before 2021; the game starts everyone under the current rule.
-- **Members already in office when a career begins** have only a number of years served, so their first limit can be off by one term in a chamber with four-year terms.
+- **Members already in office when a career begins** have a round number of years served that need not match whole terms, so they leave at the limit itself and the bar on a term that would pass it (MI, CA, OK, ND, MO) applies only to members elected during the game. Otherwise a third of a legislature would leave at one election. Careers saved by an older build are treated the same way, so no more members leave at the first election after loading than before.
+- **Counting:** a term runs to January. The quarter in which a career opens in office, or in which a special election seats the player, is added, because the clock counts a quarter only when it is played.
 - **Careers saved before the correction:** a member already in a fifth Ohio House term finishes it, and one who had filed for a fifth term keeps that race; the desk card explains it.
 
 ## Legislators (16 states)
@@ -58,7 +59,7 @@ Game: `TLIM`, `TLBACK`, `TLBOTH`, `TLFULL`, `TLRUN`, `tlState`, `tlServe`, `tlOu
 | IN | eight years in any twelve | art. 5 s. 1, https://50constitutions.org/in/constitution/section-id-65043 |
 | KS | two successive terms | art. 1 s. 1, https://sos.ks.gov/publications/kansas-constitution/kansas-constitution-article-1.html |
 | KY | 4 years out after a second consecutive term | s. 71, https://apps.legislature.ky.gov/law/constitution/Constitution/ViewConstitution?rsn=79 |
-| LA | **lifetime: more than one and one-half terms bars any later election** | art. IV s. 3(B), both versions shown at https://www.legis.la.gov/legis/Law.aspx?d=206439 ; Act 414 https://www.legis.la.gov/legis/ViewDocument.aspx?d=1479667 ; passed with 55.93%, https://www.multistate.us/elections/results/louisiana-2026 , also https://statecourtreport.org/our-work/analysis-opinion/what-2026-ballot-measure-results-tell-us |
+| LA | **lifetime: more than one and one-half terms bars any later election** | art. IV s. 3(B), both versions shown at https://www.legis.la.gov/legis/Law.aspx?d=206439 ; Act 414 https://www.legis.la.gov/legis/ViewDocument.aspx?d=1479667 ; approved: "Louisiana voted more than 55 percent in favor of limiting governors to a lifetime maximum of two terms", State Court Report (Brennan Center), https://statecourtreport.org/our-work/analysis-opinion/what-2026-ballot-measure-results-tell-us , opened again by this thread 2026-12-28. The exact percentage is left out: the results page that gave it shows no text when opened |
 | ME | after two consecutive elected terms may not succeed himself | art. V pt. 1 s. 2, https://50constitutions.org/me/constitution/section-id-71723 |
 | MD | after two consecutive elected terms, out for the next term | art. II s. 1, https://msa.maryland.gov/msa/mdmanual/43const/html/02art2.html |
 | MI | elected no more than two times, lifetime; more than half a term counts | art. V s. 30, https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-30 |

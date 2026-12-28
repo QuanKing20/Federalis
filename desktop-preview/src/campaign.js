@@ -154,13 +154,16 @@ const TLBACK={OH:4,AR:4,CO:4,NE:4,MT:8,LA:4,AZ:2,FL:2,ME:2,SD:2},TLBOTH=new Set(
 const tlHit=(n,lim,ch)=>n>=lim-.01||TLFULL.has(G.home)&&n+tlLen(G.home,ch)>lim+.01;
 const tlimOf=(st,ch)=>(TLIM[st]||[])[ch=="SH"?0:ch=="SS"?1:2]||0;
 // Other politicians follow the same limit as the player (tlState). A term counts to its end in January, so an election in year y counts the term that is ending. A member's stretch runs from the year
-// they won the seat (m.mv); one who was already in office when the career began has only their years served (m.yrs, true at the start of the term), so the term that is ending is added.
+// they won the seat (m.mv); one who was already in office when the career began has only their years served (m.yrs, which servTick
+// raises at the end of every year, before the election), so only the years still to come before election y are added.
 // m.tly={chamber:{y,e}} is what they had served, and the election at which they left, the last time they gave up a state seat (optional field; written by tlLeave, home state only).
 const tlLen=(st,ch)=>ch=="SH"?(CAL_LOW4[st]?4:2):CAL_UP2.includes(st)?2:4;
-const tlHere=(m,ch,y)=>m.mv!=null?Math.max(0,y-m.mv):(m.yrs||0)+tlLen(G.home,ch);
+const tlHere=(m,ch,y)=>m.mv!=null?Math.max(0,y-m.mv):(m.yrs||0)+Math.max(0,y-2026-Math.floor((G.n.q+1)/4));
 const tlPast=(m,ch,y)=>{const back=TLBACK[G.home]||0;let n=0;for(const c of TLBOTH.has(G.home)?["SH","SS"]:[ch]){const t=(m.tly||{})[c];if(t&&(!back||y-t.e<back)&&(!TLRUN.has(G.home)||m.mv===t.e||t.y>=tlimOf(G.home,c)))n+=t.y}return n};
 const tlYears=(m,ch,y=Y0())=>tlHere(m,ch,y)+tlPast(m,ch,y);
-const tlOut=(m,ch,y=Y0())=>{const lim=tlimOf(G.home,ch);return !!lim&&!m.P&&tlHit(tlYears(m,ch,y),lim,ch)};
+// A member seated before the career began has a round number of years that need not match whole terms, so the test for a term that would pass the limit waits for members elected in the game;
+// they leave at the limit itself. Without this a third of North Dakota's legislature left at one election.
+const tlOut=(m,ch,y=Y0())=>{const lim=tlimOf(G.home,ch);if(!lim||m.P)return false;const n=tlYears(m,ch,y);return m.mv==null?n>=lim-.01:tlHit(n,lim,ch)};
 function tlLeave(m,ch){if(!m||m.P||ch!="SH"&&ch!="SS"||!tlimOf(G.home,ch))return;const y=Y0(),t=(m.tly||{})[ch],back=TLBACK[G.home]||0;(m.tly=m.tly||{})[ch]={y:tlHere(m,ch,y)+(t&&(!back||y-t.e<back)&&!TLRUN.has(G.home)?t.y:0),e:y}}
 // Someone outside chamber ch who has already used up its limit (one total for both chambers where the state counts them together).
 const tlBar=(m,ch,y=Y0())=>{const lim=tlimOf(G.home,ch);if(!lim||m.P)return false;const c=chOf(m);return tlHit(tlPast(m,ch,y)+(TLBOTH.has(G.home)&&(c=="SH"||c=="SS")&&c!=ch?tlHere(m,c,y):0),lim,ch)};
@@ -187,24 +190,27 @@ const yNow=()=>Y0()+(G.n.q%4)/4;
 // The player's position against the limit of chamber ch for a term won in the election of year y: years served when that term would begin (the January after the election, not election day),
 // and, once barred, whether the bar is for life or the first year in which the state lets them back. G.me.tls = {office:{y,l}} is the current unbroken stretch in each state chamber and the
 // quarter it was last served (optional field; tlGuess works it out for a career saved before it existed). Pure.
+// A term runs to its end in January, but the clock counts a quarter when it is played: the quarter in which a career opens in the State House, or in which a special election seats the player, is never
+// ticked. Without it eight full years read as 7.75 and the wait after the limit never began. tlOpen adds it for a career that opened in the House; tlServe adds it for every new stretch.
+const tlOpen=o=>o===0&&!G.me.cit&&(G.me.hy||{})[0]?.25:0,tlLeft=y=>Math.max(0,y-2026-(G.n.q+1)/4); // tlLeft: from the end of this quarter to the January after the election of year y
 const tlOffs=ch=>TLBOTH.has(G.home)?[0,3]:[ch=="SS"?3:0];
 // What G.me.tls would hold for an older career: total years by office (G.me.hy), the present run in office and the last quarter in office (G.me.sv). Pure. extra = a quarter just served, not yet in sv.
 function tlGuess(extra=0){const hy=G.me.hy||{},sv=G.me.sv||{},run=sv.run!=null?sv.run/4+extra:99,back=TLBACK[G.home]||0,t={};
- for(const o of[0,3]){if(!hy[o])continue;const here=G.off==o;t[o]={y:back&&here?Math.min(hy[o],run):hy[o],l:here?G.n.q:G.off<0&&sv.lq!=null?sv.lq-1:G.n.q-(sv.run||0)-1}}return t}
+ for(const o of[0,3]){if(!hy[o])continue;const here=G.off==o;t[o]={y:back&&here?Math.min(hy[o]+tlOpen(o),run+(run>=hy[o]?tlOpen(o):0)):hy[o]+tlOpen(o),l:here?G.n.q:G.off<0&&sv.lq!=null?sv.lq-1:G.n.q-(sv.run||0)-1}}return t}
 // A race already filed for in a career saved before the count was corrected (an Ohio representative could file for a fifth term) goes ahead: the filing was accepted under the rule the player was shown.
 // G.me.tlg remembers it as chamber and year; the term it wins is the last one.
 const tlFiled=(ch,y)=>{if(G.me.tlg)return G.me.tlg===ch+y;const C=G.camp;return !G.me.tls&&!!C&&!!C.fl&&!C.dead&&!C.out&&C.yr===y&&tlKey(C.k)===ch&&(G.off==(ch=="SS"?3:0))};
 function tlState(ch,y=NEXTY()){const lim=tlimOf(G.home,ch);if(!lim)return null;const me=G.me,offs=tlOffs(ch),back=TLBACK[G.home]||0,here=offs.includes(G.off),st=me.tls||tlGuess(),
   last=Math.max(...offs.map(o=>st[o]?st[o].l:-1e9)),free=back&&!here&&last>-1e9?2027+(last+1)/4+back:null; // l is the last quarter served; the seat is empty from the quarter after it
- const now=offs.reduce((a,o)=>a+(back?(st[o]?st[o].y:0):(me.hy||{})[o]||0),0);let n=now;if(here)n+=Math.max(0,y+1-yNow());
+ const now=offs.reduce((a,o)=>a+(st[o]?st[o].y:0),0);let n=now;if(here)n+=tlLeft(y);
  if(free!=null&&(y+1>=free-.01||TLRUN.has(G.home)&&now<lim-.01))n=0;
  const over=tlHit(n,lim,ch);return{lim,yrs:n,now,over,bar:over&&!tlFiled(ch,y),life:!back,free:over&&free!=null?Math.ceil(free-1.01):null,both:TLBOTH.has(G.home)}}
 // one quarter in office (sim.js tick): a stretch restarts after a break long enough to lift the limit
 function tlServe(){if(G.off!=0&&G.off!=3||!tlimOf(G.home,G.off==0?"SH":"SS"))return;const me=G.me,ch=G.off==0?"SH":"SS",back=TLBACK[G.home]||0;
  if(!me.tls){const C=G.camp,filed=C&&tlFiled(ch,C.yr),g=me.tls=tlGuess(.25);if(filed&&tlState(ch,C.yr).over)me.tlg=ch+C.yr;if(me.tlg||g[G.off]&&g[G.off].y>tlimOf(G.home,ch))me.tlo=1;if(g[G.off])return}
- const t=me.tls,s=t[G.off];
- if(!s)t[G.off]={y:.25,l:G.n.q};
- else{const all=tlOffs(ch).map(o=>t[o]).filter(Boolean),last=Math.max(...all.map(x=>x.l));if(back&&(G.n.q-last>back*4||TLRUN.has(G.home)&&G.n.q-last>1&&all.reduce((a,x)=>a+x.y,0)<tlimOf(G.home,ch)-.01))for(const x of all)x.y=0;s.y+=.25;s.l=G.n.q}}
+ const t=me.tls,s=t[G.off],add=.25+((!s||G.n.q-s.l>1)&&(G.n.q-1)%4!=3?.25:0);
+ if(!s)t[G.off]={y:add,l:G.n.q};
+ else{const all=tlOffs(ch).map(o=>t[o]).filter(Boolean),last=Math.max(...all.map(x=>x.l));if(back&&(G.n.q-last>back*4||TLRUN.has(G.home)&&G.n.q-last>1&&all.reduce((a,x)=>a+x.y,0)<tlimOf(G.home,ch)-.01))for(const x of all)x.y=0;s.y+=add;s.l=G.n.q}}
 const tlKey=k=>k=="ss"||k=="seat"&&G.off==3?"SS":k=="seat"&&(G.off<=2)?"SH":"";
 // True when waiting cannot lift the bar: a term limit reached, the Twenty-Second Amendment, a lifetime governor limit. Rules, not message text.
 function eligPerm(k){const me=G.me;if(plAge()<MINAGE[k])return false;

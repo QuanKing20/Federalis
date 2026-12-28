@@ -218,20 +218,22 @@ function fbStallCheck(b){if(b.st!="calendar"||b.ch==b.org||fbSet(b)||!fbNews(b)|
 // What the other chamber's leader answers when pressed. It reads the same facts schedule() (congress.js) decides on, so the answer is what will happen:
 // "date": the leader and half of their caucus are for it, and the vote is set for the end of this quarter (b.ldp, honored by schedule()). "votes": the caucus is short by n; the bill is
 // called up the quarter it gets there, with no more pressing (b.ldw). "price": the same, but the bill would pass and this leader trades. "no": the leader is against it. Pure.
-function fbAnswer(b){const o=b.ch,ld=G.ld[o],L=ld&&who(ld.lead);if(!L||L.P)return null;const bb=bv(b,b.ver[o]||b.p),M=members(o),maj=M.filter(m=>m.p==ld.maj),yes=maj.filter(m=>!m.P&&vote(m,bb)>0).length,all=M.filter(m=>!m.P&&vote(m,bb)>0).length/Math.max(1,M.length),w=whipN(b,o),n=Math.ceil(maj.length/2)-yes;
+function fbAnswer(b){const o=b.ch,ld=G.ld[o],L=ld&&who(ld.lead);if(!L||L.P)return null;const bb=bv(b,b.ver[o]||b.p),M=members(o),maj=M.filter(m=>m.p==ld.maj),yes=maj.filter(m=>!m.P&&vote(m,bb)>0).length,all=M.filter(m=>!m.P&&vote(m,bb)>0).length/Math.max(1,M.length),w=whipN(b,o),n=Math.ceil(maj.length/2)-yes,
+  pet=!!(b.disch||G.act["d"+b.id]&&all>=.5),wait=pet?0:o!="USH"&&all>=.6?Math.max(0,6-(b.cal||0)):null; // the two ways a chamber takes a bill from its leader, as schedule() applies them
  if(b.lref||vote(L,bb)>-.1){if(b.lref||n<=0)return{k:"date",L,w};
   const near=maj.filter(m=>!m.P&&m.id!=L.id&&vote(m,bb)<=0).map(m=>[vote(m,bb),m]).sort((x,y)=>y[0]-x[0]||x[1].id-y[1].id).slice(0,2).map(x=>x[1]),t=typeof chType=="function"?chType(L):"",owe=(G.ob||[]).some(x=>x.st=="open"&&x.db===0&&x.cr===L.id);
-  return{k:w.y>=w.need&&!owe&&(t=="dealer"||t=="keeper"&&(L.rel||0)>=0)?"price":"votes",L,w,n,yes,tot:maj.length,near}}
- // outside the U.S. House three fifths of the members can call a bill up over the leader once it has waited six quarters (schedule())
- return{k:"no",L,w,wait:o!="USH"&&all>=.6?Math.max(0,6-(b.cal||0)):null}}
-function fbSetVote(b,L){b.ldp=L.id;delete b.ldw;b.fv=G.n.q+1;const w=whipN(b,b.ch);log(b,b.ch,"calendar",`${fbNm(L,b.ch)} set a floor vote for ${qlab(b.fv)}. Current count: ${w.yf} Yea, ${w.nf} Nay (${w.u} undecided; ${w.need} needed).`);return qlab(b.fv)}
+  return{pet,wait,k:w.y>=w.need&&!owe&&(t=="dealer"||t=="keeper"&&(L.rel||0)>=0)?"price":"votes",L,w,n,yes,tot:maj.length,near}}
+ return{k:"no",L,w,pet,wait}}
+// What can still happen without the leader: a petition that has the names, or three fifths of the members once the bill has waited six quarters.
+const fbOver=A=>A.pet?"Enough members have signed to take it up anyway, so the vote comes when this quarter ends.":A.wait!=null?`Three fifths of the members back it, so they can call it up without the leader ${A.wait?`after ${nn(A.wait,"more quarter")}`:"when this quarter ends"} if they hold.`:"";
+function fbSetVote(b,L){b.ldp=L.id;b.disch=0;delete b.ldw;b.fv=G.n.q+1;const w=whipN(b,b.ch);log(b,b.ch,"calendar",`${fbNm(L,b.ch)} set a floor vote for ${qlab(b.fv)}. Current count: ${w.yf} Yea, ${w.nf} Nay (${w.u} undecided; ${w.need} needed).`);return qlab(b.fv)}
 function fbPressAct(it){const b=G.bills.find(x=>x.id==it.bill);if(!b||b.st!="calendar")return"The bill is no longer waiting for a vote.";if(fbSet(b))return"The vote is already set.";if(G.cap<1)return"Your schedule is full this quarter.";
  const A=fbAnswer(b);if(!A)return"Nobody is setting that calendar right now.";G.cap--;const L=A.L,nm=fbNm(L,b.ch),q=`“${b.t}”`;
  b.idle=0;b.att=Math.max(b.att||0,.45);b.pq=G.n.q;b.lda=A.k+(A.n||"");log(b,b.ch,"press",`The sponsor pressed ${nm} to schedule the bill.`);remember(L,"note",0,"you pressed them to schedule your bill",b.id);
  const count=`${A.w.yf} Yea, ${A.w.nf} Nay, ${A.w.u} undecided; ${A.w.need} needed`;
  if(A.k=="date"){const d=fbSetVote(b,L);return`${nm} gave you a date: the ${CHN[b.ch]} takes up ${q} in ${d}, when this quarter ends. ${A.w.yf>=A.w.need?`It has the votes today: ${count}.`:`It does not have the votes in hand yet: ${count}. Use the quarter to win them.`}`}
- if(A.k=="no"){const left=Math.max(1,9-(b.cal||0));return`${nm} said no: “I am against it, and I set the calendar.” ${A.wait!=null?`Three fifths of the members back it, though, and they can call it up over the leader ${A.wait?`after ${nn(A.wait,"more quarter")}`:"next quarter"} if they hold.`:`Unless ${L.nm} or the text changes, it dies in about ${nn(left,"quarter")}.`}`}
- b.ldw=L.id;const need=`Only ${A.yes} of the ${A.tot} members of ${L.nm}’s own party there back it. ${A.n==1?"One more":`${A.n} more`} and ${nm} calls it up, without being asked again.${A.near.length?` The closest: ${A.near.map(m=>fbNm(m,b.ch)).join(" and ")}.`:""}`;
+ if(A.k=="no"){const left=Math.max(1,9-(b.cal||0));return`${nm} said no: “I am against it, and I set the calendar.” ${fbOver(A)||`Unless ${L.nm} or the text changes, or ${b.ch=="USH"?"a majority signs a discharge petition":"three fifths of the members come around"}, it dies in about ${nn(left,"quarter")}.`}`}
+ b.ldw=L.id;const need=`Only ${A.yes} of the ${A.tot} members of ${L.nm}’s own party there back it. ${A.n==1?"One more":`${A.n} more`} and ${nm} calls it up, without being asked again.${A.near.length?` The closest: ${A.near.map(m=>fbNm(m,b.ch)).join(" and ")}.`:""}${fbOver(A)?" "+fbOver(A):""}`;
  if(A.k=="price"){post("chair",{key:"fp"+b.id,sub:"fbprice",tag:"Your bill",mid:L.id,bill:b.id,ch:b.ch,pri:12,dl:1,t:`${nm} will call up ${q} for a favor`,
    body:`${q} looks likely to pass (${count}), but most of ${L.nm}’s party is not for it. ${nm} will spend that credit if you owe a vote on a bill ${L.nm} brings you later. ${need}`,
    why:"A favor goes on the ledger and is called in later. Keep it and the leader remembers; break it and word gets around. Refusing costs nothing: the leader still calls the bill up if enough of the caucus comes over.",
