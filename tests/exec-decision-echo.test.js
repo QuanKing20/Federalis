@@ -14,7 +14,8 @@ function atDeskSeed(sd, needGroup) {
   let id = null;
   for (let i = 0; i < 20 && id == null; i++) { id = g.run('(()=>{const x=G.bills.find(b=>b.st=="exec"&&b.lvl!="F");return x?x.id:null})()'); if (id == null) adv(g); }
   if (id == null) return null;
-  g.run('CHALL.flatMap(members).forEach(m=>{if(!m.P)m.chr="keeper"})'); // one temperament, so the weights below are the plain ones (tests/character.test.js covers how temperaments scale them)
+  g.run('(()=>{const L=G.bills.find(x=>x.id=='+id+').rcl;return CHALL.flatMap(members).concat([...L.y,...L.n].map(who).filter(Boolean))})().forEach(m=>{if(!m.P)m.chr="keeper"})'); // the members now, and anyone who voted and has since left
+  // one temperament, so the weights below are the plain ones (tests/character.test.js covers how temperaments scale them)
   if (needGroup && !J(g, `(()=>{const b=G.bills.find(x=>x.id==${id}),x=bx(bv(b,b.fin));return Object.keys(x.gs).some(k=>Math.abs(x.gs[k])>=.5&&G.grp[k])})()`)) return null;
   return { g, id };
 }
