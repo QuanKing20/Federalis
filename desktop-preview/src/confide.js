@@ -40,7 +40,7 @@ function cnClose(){const L=(G.cn||{}).L||[];return CHALL.flatMap(members).filter
 // what it is, by age: a matter used before in this career comes up again only when nothing else fits
 function cnMatter(m){const a=ageOf(m),fit=Object.keys(CNM).filter(k=>a>=CNM[k].a[0]&&a<=CNM[k].a[1]),L=(G.cn||{}).L||[],fresh=fit.filter(k=>!L.some(e=>e.k===k)),P=fresh.length?fresh:fit;return P.length?P[Math.floor(hn(m.id,43)*P.length)]:""}
 function cnTell(m,k){const P=G.cn,M=CNM[k],n=m.nm;m.chr=chType(m);P.L.push({id:m.id,q:G.n.q,k,a:""});
- return post("priv",{key:"cn"+m.id,sub:"tell",mid:m.id,t:M.t(n),body:`${n} (${m.p}) asked if you had a minute, and closed the door. “${cnSay(m,k,k)}” ${M.when}`,why:"They told you because of the years behind you, and nobody else here needs to know. Nothing you do will change how they vote, and they would not want it to. It has to be this quarter. If you let it pass, they will notice, and they will not tell you anything like this again.",dl:1,pri:4,
+ return post("priv",{key:"cn"+m.id,sub:"tell",mid:m.id,t:M.t(n),body:`${n} (${m.p}) asked if you had a minute, and closed the door. “${cnSay(m,k,k)}” ${M.when}`,why:"They told you because of the years behind you, and nobody else here needs to know. It has to be this quarter.",dl:1,pri:4,
   opts:[{id:"go",l:M.go},...Object.keys(M.say).map(s=>({id:s,l:M.say[s]}))]})}
 function cnAct(it,oid,m,done){if(!it.opts.some(o=>o.id===oid))return;const e=cnOf(it.mid);
  if(it.sub=="back"){done(`${m?m.nm:"They"} stayed until it was dark, and neither of you talked about the election much.`);return}

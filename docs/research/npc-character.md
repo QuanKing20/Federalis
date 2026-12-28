@@ -97,3 +97,26 @@ homebody   544        56%       158   96%    4%       5       2%         46%    
 - **No exploit.** There is no option to use or repeat what was said, no reward to collect, and nobody can be asked for a confidence.
 
 Simplifications: the illness never kills and does not keep the member from voting, because the game has no leave of absence. Staff, executives and family do not confide. No real-world rule or number is used here.
+
+## Reading everything people say (2026-12-28)
+
+`src/voices.js`, state `G.vx` (which lines a kind has used), `m.vs`, `m.tl`, `m.lt`, `m.ak` on a person and `c.pm`, `c.ck` on a constituent. All optional; no migration.
+
+**Method.** Three scripted careers of 64 quarters (Ohio, staying in the State House; Texas, trying for governor; Washington, trying for Congress) wrote down every line said to the player, in order. The transcripts were read, and the same three careers were played again after the change. The script meets the same few people far more often than most players would, so the counts are a worst case.
+
+**The ten worst, and what was done.**
+
+1. *One line for every occasion.* A no, a maybe, a refusal to stay quiet, a thank-you, a reply to pressure: each kind of person had a single line for each. They now have three or four, and a person uses all of them before repeating one (`vxTurn`).
+2. *The same story at every meeting.* People opened each meeting with one of three memories, for years. A story is now told once and comes round again after four years. Small courtesies and roll calls are no longer told as stories.
+3. *One goodbye for everybody.* Twenty-three people said "I stood with you to pass" the same law. Each kind now tells a shared law its own way, and what only the two of you did comes first.
+4. *"Put me in front of a room."* Sixteen former colleagues made the same campaign offer, up to 22 times in a career. At most two offer in one campaign, in their own words, and someone who has done it before says so.
+5. *Asking as if for the first time.* A colleague who had been refused, helped or let down asked again without a word about it. They now bring it up once (`vxAgain`).
+6. *Forgetting the last meeting.* Asked about the same bill quarter after quarter, nobody mentioned it. They now say so, and notice when the bill has changed.
+7. *"Your record on keeping commitments worries me."* Fifteen people said this. They now name the promise that was broken, in their own voice. Doubts about the money and the count are voiced too.
+8. *Asked twice for a promise already made.* A favor could be called in on a bill the player had already promised to support. It no longer can, and neither can an ordinary request.
+9. *Constituents who forget the reply.* A resident who had been promised action wrote the same letter again. They now say what became of the promise, once, and there are more ways to end a letter.
+10. *One reason for wavering and one for helping.* "It was good for both of us", "My people have run the numbers". Each kind has three or more of each.
+
+Also: "My side hasn't forgotten that I heard that you broke your word" is now said directly; a member turned away as a pupil does not ask again; a request to campaign together is spoken in the person's own words and comes from the same person at most once in three years.
+
+**What stays repeated.** Bill and law names; greetings, which already had five per kind; and the lines the player says. Nothing here changes a vote, a price or Trust. No real-world rule or number is used.

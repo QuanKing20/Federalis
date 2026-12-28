@@ -124,7 +124,7 @@ test("first-meeting words are said once; five more meetings open five different 
 test("a later meeting starts from the record: a new law, their votes, the time gone by, each said once", () => {
   const r = J(game(), `(()=>{fileBill(MY,CH,false);const m=P[4];m.chr="keeper";m.mem=[];m.mt=1;m.chk=1;m.mq=G.n.q;relOf(m);const open=()=>{G.met={};G.cap=5;talk(m.id,MY.id);const l=G.cv.lines[0];G.cv=null;return l},out=[];
     G.n.q++;G.me.acc=[{q:G.n.q,t:"Bridge Act",iss:["inf"]}];out.push(open(),open());m.mem.push({q:G.n.q,k:"vote",w:3,t:"voted for your Bridge Act",b:91},{q:G.n.q,k:"vote",w:3,t:"voted for your Road Act",b:92});out.push(open(),open());G.n.q+=9;out.push(open(),open());return out})()`);
-  assert.match(r[0], /Bridge Act is law now/); assert.doesNotMatch(r[1], /Bridge Act is law/); assert.match(r[2], /voted for two of your bills/); assert.doesNotMatch(r[3], /two of your bills/); assert.match(r[4], /been two years since/); assert.doesNotMatch(r[5], /two years since/);
+  assert.match(r[0], /Bridge Act (is law now|passed\.|again after it was signed)/); assert.doesNotMatch(r[1], /Bridge Act/); assert.match(r[2], /two of your bills/); assert.doesNotMatch(r[3], /two of your bills/); assert.match(r[4], /two years/); assert.doesNotMatch(r[5], /two years/);
 });
 test("the lines follow the style guide, differ between people, and careful speakers do not clip their words", () => {
   const g = load(), all = J(g, `Object.entries(GBV).flatMap(([k,v])=>Object.values(v).flat().map(t=>[k,t])).concat(Object.entries(GBN).flatMap(([k,L])=>L.map(x=>[k,x[1]])))`);

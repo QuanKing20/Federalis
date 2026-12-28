@@ -67,3 +67,8 @@ test("a career saved before this feature, and one saved with a matter open, load
   const r = J(game(), `(()=>{delete G.cn;cnTick();const old=G.cn.L.length;const m=bond(P[0]);const it=tell(m,"ill");const t=JSON.stringify(G);G=JSON.parse(t);const n=who(m.id);inboxAct(G.inbox.find(i=>i.id==it.id).id,"go");G.n.q+=3;cnTick();return{old,a:cnOf(n.id).a,dig:G.dig.some(d=>d.t.startsWith(n.nm+" stopped you in the hallway. The doctors are pleased"))}})()`);
   assert.deepEqual(r, { old: 0, a: "go", dig: true });
 });
+test("the card says why they came and when, leaves the rest to be found out, and marks no answer as the right one", () => {
+  const r = J(game(), `(()=>{const it=tell(bond(P[0]),"parent"),h=itemH(it),other=itemH(post("ask",{key:"z",mid:P[1].id,sub:"hello",t:"x",body:"y",opts:[{id:"a",l:"A"},{id:"b",l:"B"}]}));const cls=t=>[...t.matchAll(/<button class="([^"]*)" *(?:disabled)? onclick="inboxAct/g)].map(x=>x[1]);return{why:it.why,c:cls(h),n:it.opts.length,o:cls(other)}})()`);
+  assert.equal(r.why, "They told you because of the years behind you, and nobody else here needs to know. It has to be this quarter.");
+  assert.equal(r.c.length, 4); assert.equal(r.n, 4); assert.equal(new Set(r.c).size, 1); assert.match(require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/ui4.css"), "utf8"), /\.it\.even button\{background:#fff9ea !important/, "the desk colors the first answer unless the card is marked even"); assert.deepEqual(r.o, ["", "s"], "an ordinary request still has a main answer");
+});
