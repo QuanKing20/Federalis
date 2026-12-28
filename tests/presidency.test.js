@@ -216,3 +216,18 @@ test("a save from before the per-career number keeps its petitions, pardons and 
   assert.equal(g.run("G.sx.ps===undefined"), true);
   const fresh = pres(78); assert.ok(fresh.run("G.sx.ps>0"), "a new career carries its own number");
 });
+test("taking office hands the old seat's company closings and casework over, with a line saying who took them", () => {
+  const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:91,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
+  g.run("for(const st in G.S){const e=G.S[st].ec;e.ind.forEach(z=>{z.m=-5;z.d=0})}");
+  for (let i = 0; i < 6 && !g.run("sxOpen().some(s=>s.k=='clo')"); i++) g.run("G.en=null;G.cap=4;try{tick(1)}catch(e){}");
+  const n = g.run("sxOpen().filter(s=>s.k=='clo').length"); assert.ok(n >= 1, "the legislator has company closings open: " + n);
+  g.run("G.off=2;syncSeat();setExec('pres',G.me)");
+  assert.equal(g.run("sxOpen().filter(s=>s.k=='clo').length"), 0, "none are left on the President's desk");
+  assert.match(json(g, "G.sx.hist.find(h=>h.k=='clo').out"), /took this file over from your old office/);
+});
+test("a career from before the per-career number still gets casework as President, so its random stream and court outcomes stay as they were", () => {
+  const old = pres(77); old.run("delete G.sx.ps"); const fresh = pres(77);
+  const drawn = g => { const r0 = g.run("R"); g.run("G.inbox=[];G.off=2;try{genCon()}catch(e){}"); return g.run("R") !== r0; };
+  assert.equal(drawn(old), true, "an old save still draws its casework letter");
+  assert.equal(drawn(fresh), false, "a new career draws nothing for it");
+});

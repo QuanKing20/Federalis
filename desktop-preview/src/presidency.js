@@ -13,10 +13,12 @@ const EXD=()=>(G.off===1||G.off===2)&&!!G.ex&&!!G.ex.ag,EXL=()=>G.off===2?"F":"S
 
 // ---- local items leave the President's desk -------------------------------------------------------------------------------------------------------------------------------------------------
 // Members of Congress still do casework for federal agencies; only the President stops receiving it.
-if(typeof genCon==="function"){const g0=genCon;genCon=function(){if(G.off===2)return;return g0.apply(this,arguments)}}
-if(typeof STY!=="undefined"&&STY.con&&typeof STY.con.scan==="function"){const s0=STY.con.scan;STY.con.scan=function(){return G.off===2?[]:s0.apply(this,arguments)}}
+// Careers from before the per-career number keep their casework letters exactly as they were (dropping the letters changes how many random numbers are drawn, which would change the court outcomes already in those saves); only new careers get the cleaner President's desk.
+const PNEW=()=>G.off===2&&careerSalt()>0;
+if(typeof genCon==="function"){const g0=genCon;genCon=function(){if(PNEW())return;return g0.apply(this,arguments)}}
+if(typeof STY!=="undefined"&&STY.con&&typeof STY.con.scan==="function"){const s0=STY.con.scan;STY.con.scan=function(){return PNEW()?[]:s0.apply(this,arguments)}}
 if(typeof wrAsk==="function"){const w0=wrAsk;wrAsk=function(){const r=w0.apply(this,arguments);
- if(G.off===2){const i=(G.inbox||[]).findIndex(x=>x.sub==="deleg"&&x.q===G.n.q&&x.st==="open");if(i>=0)G.inbox.splice(i,1)}return r}}
+ if(PNEW()){const i=(G.inbox||[]).findIndex(x=>x.sub==="deleg"&&x.q===G.n.q&&x.st==="open");if(i>=0)G.inbox.splice(i,1)}return r}}
 
 // ---- Governor on the line ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 const PGC=["bills","jobs","storm","den"];
@@ -292,3 +294,10 @@ if(typeof post==="function"){const p0=post;post=function(k,o){
 // The first two quarters of a presidency are the transition, the cabinet and the agenda: company closings elsewhere in the country wait, and only one is open at a time after that.
 if(typeof STY!=="undefined"&&STY.clo&&typeof STY.clo.scan==="function"){const c0=STY.clo.scan;STY.clo.scan=function(){const o=c0.apply(this,arguments);if(G.off!==2||!G.sx)return o;
  if(G.n.q-pdStart()<2||sxOpen().some(s=>s.k==="clo"))return[];return o}}
+
+// ---- Taking office: the old job's files change hands -----------------------------------------------------------------------------------------------------------------------------------------------
+// Company closings, site fights, housing files and casework that belonged to the seat the player has just left do not carry over onto the President's desk: each is closed with a line saying who took it over, so the first quarter belongs to the presidency.
+const PDHAND=["clo","site","hou","con"];
+function pdHandoff(){if(!G.sx)return;const v=typeof vpOf==="function"?vpOf():null,by=v&&!v.P?`${typeof vpName==="function"?vpName():"The Vice President"}’s office`:"The transition staff";
+ for(const s of sxOpen().filter(x=>PDHAND.includes(x.k)))sxEnd(s,`${by} took this file over from your old office when you were sworn in.`)}
+if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const r=se0.apply(this,arguments);try{if(k==="pres"&&w&&w.P)pdHandoff()}catch(e){}return r}}
