@@ -9,7 +9,7 @@
 // creates no person, consumes no random number and writes nothing to saved state. The original
 // screen (ST.lg=0) and the existing M1/M2 previews are untouched.
 const LGX_META = {
-  A: { id: "A", name: "A · Institutional Chamber", tag: "A dark civic register: the seating, committee balance, chamber arithmetic, leadership and recorded divisions, with your legislation beside them." },
+  A: { id: "A", name: "A · Institutional Chamber", tag: "A dark civic register: the seating, committee balance, chamber arithmetic, leadership and roll calls, with your legislation beside them." },
   B: { id: "B", name: "B · Floor Operations", tag: "A legislative operations room: next actions, pipeline, floor count with coalition blocs, and the seating plan coloured by the bill in focus." }
 };
 function lgxVariant() {
@@ -100,8 +100,8 @@ const LGX = (() => {
   const need = ch => Math.floor(members(ch).length / 2) + 1;
   const membershipLine = st => {
     if (st.my && st.my !== st.ch) return "You sit in the " + CHN[st.my] + ". The " + CHN[st.ch] + " is read here as a visitor.";
-    if (G.off === 1 || G.off === 2) return "As " + (G.off === 2 ? "President" : "Governor") + ", you do not sit in this chamber. You sign or veto what it passes, and you can read its floor, committees and recorded divisions.";
-    return "You hold no seat in this chamber. The floor, committees and recorded divisions are open to you as a member of the public.";
+    if (G.off === 1 || G.off === 2) return "As " + (G.off === 2 ? "President" : "Governor") + ", you do not sit in this chamber. You sign or veto what it passes, and you can read its floor, committees and roll calls.";
+    return "You hold no seat in this chamber. The floor, committees and roll calls are open to you as a member of the public.";
   };
   const votingText = (y, n, p, nv) => `${y} Yea, ${n} Nay` + (p ? `, ${p} Present` : "") + (nv ? `, ${nv} Not Voting` : "");
 
@@ -250,18 +250,18 @@ const LGX = (() => {
 
   function divisionPanel(st, full) {
     const ch = st.ch, b = st.records[0]?.bill;
-    if (!b) return `<section class="lgx-panel lgx-division" aria-label="Recorded division"><h2>Recorded division</h2><p class="lgx-note">No division has been recorded in the ${E(CHN[ch])} yet. The seating plan shows current alignment, not a recorded vote.</p></section>`;
+    if (!b) return `<section class="lgx-panel lgx-division" aria-label="Last roll call"><h2>Last roll call</h2><p class="lgx-note">No roll call has been recorded in the ${E(CHN[ch])} yet. The seating plan shows current alignment, not a recorded vote.</p></section>`;
     const r = b.rcl, y = Array.isArray(r.y) ? r.y : [], n = Array.isArray(r.n) ? r.n : [], p = Array.isArray(r.p) ? r.p : [], nv = Array.isArray(r.nv) ? r.nv : [];
     const total = y.length + n.length + p.length + nv.length;
     const groups = voteGroups(r), prev = st.records.slice(1);
-    return `<section class="lgx-panel lgx-division" aria-label="Recorded division">
-      <header class="lgx-panel-head"><h2>Recorded division</h2><span class="lgx-stamp">${E(r.kind || "Roll call")}</span></header>
+    return `<section class="lgx-panel lgx-division" aria-label="Last roll call">
+      <header class="lgx-panel-head"><h2>Last roll call</h2><span class="lgx-stamp">${E(r.kind || "Roll call")}</span></header>
       <h3 class="lgx-div-title">${E(b.t)}</h3>
       <p class="lgx-sub">${E(st.records[0].date)} · ${total} members recorded · ${E(votingText(y.length, n.length, p.length, nv.length))} · grouped by the vote, not by party.</p>
       <div class="lgx-vote-totals">${groups.map(([k, label, ids]) => `<div class="lgx-vote-total v-${k}"><small>${label}</small><b>${ids.length}</b></div>`).join("")}</div>
       ${personalVote(groups)}${full ? voteDetails(b) : ""}
       ${prev.length ? `<div class="lgx-div-recent">
-        <label>Earlier recorded divisions
+        <label>Earlier roll calls
           <select class="lgx-previous" data-ch="${E(ch)}" onchange="LGX.previous(this)">
             <option value="">Choose a bill (${prev.length})</option>
             ${prev.map(({ bill: x, date }) => `<option value="${E(String(x.id))}">${E(date)} · ${E(x.t)} · ${x.rcl.y.length}–${x.rcl.n.length}</option>`).join("")}
@@ -441,7 +441,7 @@ const LGX = (() => {
     const icH = typeof ic === "function" ? ic("chamber", 30) : "";
     return `<header class="lgx-a-mast">
       <div class="lgx-a-top"><span>Legislature · ${E(place())}</span><span>${E(qlabSafe(G.n.q))}</span></div>
-      <div class="lgx-a-head"><div><h1>${E(CHN[st.ch])}</h1><p class="lgx-a-desc">${st.M.length} seats · ${E(maj)} majority ${hi}–${lo} · ${billsIn(st.ch).length} bill${billsIn(st.ch).length === 1 ? "" : "s"} before the chamber · ${st.records.length} division${st.records.length === 1 ? "" : "s"} recorded</p></div><div class="lgx-a-seal" aria-hidden="true">${icH}</div></div>
+      <div class="lgx-a-head"><div><h1>${E(CHN[st.ch])}</h1><p class="lgx-a-desc">${st.M.length} seats · ${E(maj)} majority ${hi}–${lo} · ${billsIn(st.ch).length} bill${billsIn(st.ch).length === 1 ? "" : "s"} before the chamber · ${st.records.length} roll call${st.records.length === 1 ? "" : "s"} recorded</p></div><div class="lgx-a-seal" aria-hidden="true">${icH}</div></div>
       ${chamberTabs(st)}
       ${st.mine ? "" : `<p class="lgx-visitor">${E(membershipLine(st))}</p>`}
     </header>`;
@@ -466,7 +466,7 @@ const LGX = (() => {
       <div class="lgx-b-kpi"><small>${st.ch === "USS" ? "Cloture" : "Majority needs"}</small><b>${st.ch === "USS" ? 60 : need(st.ch)}</b><span>${st.ch === "USS" ? "Yeas to end debate" : `${need(st.ch)} of ${st.M.length} seats`}</span></div>
       <div class="lgx-b-kpi"><small>Your bills in motion</small><b>${st.mine ? own.length : "—"}</b><span>${st.mine ? `${cal} on the calendar · ${com} in committee` : "no seat in this chamber"}</span></div>
       <div class="lgx-b-kpi"><small>Your schedule</small><b>${slots()}</b><span>${st.mine ? "slot" + (slots() === 1 ? "" : "s") + " left this quarter" : "not a member here"}</span></div>
-      <div class="lgx-b-kpi"><small>Recorded divisions</small><b>${st.records.length}</b><span>${last ? "Latest " + E(last.date) : "No roll call recorded"}</span></div>
+      <div class="lgx-b-kpi"><small>Roll calls</small><b>${st.records.length}</b><span>${last ? "Latest " + E(last.date) : "No roll call recorded"}</span></div>
     </section>`;
   }
 
@@ -568,7 +568,7 @@ const LGX = (() => {
       ${signatureBlock()}
       ${kpisB(st)}
       <section class="lgx-panel lgx-b-next" aria-label="Next actions">
-        <header class="lgx-panel-head"><div><h2>${st.mine ? "Your next actions" : "Observe the chamber"}</h2><p class="lgx-sub">${st.mine ? "Your bills in motion, in the order the chamber will take them, with the next step." : "The floor is open to read: bills, committees and recorded divisions."}</p></div>${st.mine ? `<button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button>` : ""}</header>
+        <header class="lgx-panel-head"><div><h2>${st.mine ? "Your next actions" : "Observe the chamber"}</h2><p class="lgx-sub">${st.mine ? "Your bills in motion, in the order the chamber will take them, with the next step." : "The floor is open to read: bills, committees and roll calls."}</p></div>${st.mine ? `<button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button>` : ""}</header>
         ${nextActionsB(st, own)}
       </section>
       ${pipelineB(st, mode)}
@@ -635,7 +635,7 @@ const LGX = (() => {
       const body = el.querySelector("[data-lgx-body]");
       if (!body) return;
       const b = recordedBill(el);
-      if (!b) { body.textContent = "That division record is no longer available."; return; }
+      if (!b) { body.textContent = "That roll call is no longer available."; return; }
       el.dataset.loaded = "1";
       body.innerHTML = `<input class="lgx-vote-search" type="search" aria-label="Find a member in this vote" placeholder="Find a member" oninput="LGX.filterVotes(this)"><small role="status"></small>` +
         voteGroups(b.rcl).map(([, label, ids]) => `<div class="lgx-names"><small>${label} · ${ids.length} total</small><div>${ids.map(id => `<span>${E(nmOfId(id))}</span>`).join("")}</div></div>`).join("");

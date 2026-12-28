@@ -1,3 +1,12 @@
+## 2026-12-28: every screen, first six (`claude/project-thread-glmreb`)
+
+- docs/SCREEN-CHECKLIST.md lists every known screen with a picture, a score and its worst problem; it is made from docs/screens/checklist.json by `node tools/qa/screens/checklist.js`. `tools/qa/screens/tour.js` takes the pictures through the real launcher. A screen is done only with an after picture and 3 or more from a reviewer who did none of the work.
+- Press: a search with no result was cream text on cream paper. It now names the search and what it read, and one button clears it (`emptyH` in media.js). While a search is on, the title band is slim so the answer is in view in a low window.
+- Chamber, "Printed daily calendar" (was "M2 · Order Paper"): dark ink again, visible selected tab, names as links, one way to start a bill. US words in all layouts: roll call, not division. A bill that has passed the other chamber says so (`standing` in legview.js), and its progress strip names the chamber it is in (`stages` in screens.js).
+- Page designs window (Alt+G): plain words, a line under every choice, both buttons always in sight, no developer text. All options and the copy of older careers are kept (install.js).
+- Save or load: a file that will not open is named at the top in a red box with the next step (`loadNoteH` in menu.js).
+- Older Office layouts, day sheet and authority board: one matter is open on paper and the others are one line each (`dkStack` in deskview.js), as on the triage desk; in a low window the decision comes right under the name.
+- Tests: `launcher-screens-batch1-1228`. Known limit: some design choices now look the same as each other, and the window says so.
 ## 2026-12-28: posters on every page, and plain words for a veto
 
 - Every main page, meetings, signing sheets, election night and the quarter report were looked at at 1706x919 with the campaign posters on. Four things clashed and were fixed: members without a face now have a pale initials card in the poster colors (`castPlate` carries `data-pp`; the paintings setting keeps the dark card), two people at odds share a story picture half and half, coin-size faces zoom to the face, and names on People no longer touch the faces.

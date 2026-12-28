@@ -69,7 +69,10 @@
   function c105Refresh(form,focus){
     const root=form.closest(".mp");if(!root)return;
     root.outerHTML=window.vN();
-    document.querySelector(focus)?.focus({preventScroll:true});
+    const el=document.querySelector(focus);if(!el)return;el.focus({preventScroll:true});
+    // The answer sits right under the search box: bring the box into view when the page was scrolled past it.
+    const box=el.closest(".c105-search"),y=box?.getBoundingClientRect();
+    if(y&&(y.top<70||y.bottom>innerHeight-220))box.scrollIntoView({block:"center"});
   }
   document.addEventListener("submit",e=>{
     const form=e.target.closest(".c105-search");if(!c105On()||!form||tab!=="News"||MN.on)return;
@@ -100,8 +103,21 @@
   function byline(x){
     return `<span class="mp-tag">${(c105On()?c105Beds:beds)[x.k]||"News"}</span> <time>${safe(x.q)}</time>${pdCarried(x,pub())?"":' <span class="pd-wire">Wire report</span>'}`;
   }
+  // Nothing to print: say what was looked for and give the one way back that applies.
+  function emptyH(){
+    if(!G.news.length)return `<div class="mp-empty" role="status"><h3>No news yet</h3><p>The first papers come out when you advance a quarter.</p></div>`;
+    if(c105On()&&(c105Query||c105Category||c105Date)){
+      const q=c105Query.trim(),bed=c105Category?(c105Category==="law"?"enacted legislation":c105Category==="fail"?"stalled legislation":String(c105Beds[c105Category]||c105Category).toLowerCase()):"";
+      const n=c105Rows().length,only=[bed&&"the category "+bed,c105Date&&"the quarter "+c105Date].filter(Boolean).join(" and ");
+      return `<div class="mp-empty" role="status"><h3>${q?"No story mentions “"+safe(q)+"”":"No story matches this search"}</h3>
+        <p>${q&&only?"The search looked only at "+safe(only)+". Try fewer limits, or a shorter word.":q?"The search read the headline and text of "+(n===1?"the one report":"all "+n+" reports")+" on file. Try a shorter word, a person’s last name or a state.":"Nothing on file fits "+safe(only)+"."}</p>
+        <button type="button" data-c105-clear>Clear the search</button></div>`;
+    }
+    const where=filter==="home"?sn(G.home):filter==="national"?"national affairs":"";
+    return `<div class="mp-empty" role="status"><h3>${where?"Nothing on "+safe(where)+" yet":"No story to show"}</h3><p>${safe(OUT[pub()].n)} has printed no story ${where?"on this":"here"} so far. The archive holds every report from all three papers.</p>${ctrl("filter","all","Browse all stories →")}</div>`;
+  }
   function leadH(x){
-    if(!x)return `<div class="mp-empty"><h3>${G.news.length?"No matching reports":"No news yet"}</h3><p>${G.news.length?"This selection has no matching reports in the current news archive.":"Advance the simulation to follow new developments."}</p>${G.news.length?ctrl("filter","all","Browse all stories →"):""}</div>`;
+    if(!x)return emptyH();
     const line=c105Frame(x,pub());
     return `<article class="mp-lead"><div class="mp-copy"><div class="mp-kicker">${byline(x)}</div>
       <h3 tabindex="-1" id="mp-headline">${safe(line.h).replace(/\bre-elected\b/g,'<span class="pd-nb">$&</span>')}</h3>
@@ -118,8 +134,8 @@
     return `<aside class="mp-opinion"><b>${mode==="A"?"From the editors":"Analysis"} · ${safe(OUT[pub()].n)}</b><p>${safe(c105Opinion(pub(),x).replace(/^On today’s lead: /,""))}</p></aside>`;
   }
   function list(items){
-    const count=items.length;
-    return `<section class="mp-index"><div class="mp-row"><h3>${mode==="A"?"In this edition":"News desk"}</h3><span>${count} ${count===1?"story":"stories"}</span></div>
+    const count=items.length;if(!count)return "";
+    return `<section class="mp-index"><div class="mp-row"><h3>${filter==="all"&&c105On()?(c105Query||c105Category||c105Date?"Search results":"All stories"):mode==="A"?"In this edition":"News desk"}</h3><span>${count} ${count===1?"story":"stories"}</span></div>
       ${filter==="home"||filter==="national"?`<p class="mp-note">Stories this paper has run that mention ${filter==="home"?safe(sn(G.home)):"national affairs"}.</p>`:""}
       ${items.slice(0,limit).map((x,i)=>ctrl("story",i,`<span class="pd-ico" aria-hidden="true">${ic(pdIcon(x,pub()),18)}</span><span><span class="mp-kicker">${byline(x)}</span><strong>${safe(c105Frame(x,pub()).h)}</strong></span>`,i===index)).join("")}
       ${count>limit?ctrl("more",0,"Show more ↓"):""}</section>`;
@@ -241,6 +257,7 @@
     const jump=ctrl("poll","open","Open Poll Watch →");
     // The archive search sits on top only when the archive is open; otherwise the front page comes first.
     const all=filter==="all",search=c105On()?`<div class="mp-search-wrap${all?"":" pd-last"}">${c105Controls(items)}</div>`:"",first=all?search:"",last=all?"":search;
+    if(!x&&c105On())return scope+first+(mode==="A"?`<div class="mp-spread mp-none">${line}</div>`:line)+last+wire();
     if(mode==="A")return scope+first+`<div class="mp-spread"><div>${line}${comment(x)}${c105On()?c105Compare(x):""}
       <section class="mp-brief"><div class="mp-row"><h3>Poll Watch</h3>${jump}</div>
       <p>${safe(G.me.nm)} · ${pwJob()?"Job approval "+fmt(appr()):"Name recognition "+fmt(pwTrue().nid)+" · No office held"}</p>
@@ -257,7 +274,7 @@
     const now=G.n.q+"|"+G.home+"|"+G.me.nm;
     if(period!==now){index=0;limit=10;period=now;if(c105On())c105Reset()}
     const d=read();
-    return `<section class="mp mp-${mode}" data-paper="${PWV?"watch":pub()}" aria-label="Press">${top()}${mast()}${PWV?polling(d):front(d)}</section>`;
+    return `<section class="mp mp-${mode}" data-paper="${PWV?"watch":pub()}"${!PWV&&c105On()&&(c105Query||c105Category||c105Date)?' data-searching="1"':""} aria-label="Press">${top()}${mast()}${PWV?polling(d):front(d)}</section>`;
   }
   window.vN=()=>{
     try{return page()}catch(error){

@@ -23,7 +23,7 @@ function histH(b){const rc=b.rcl,M=rc?members(rc.ch):[],maj={},def=[];
  return`<details><summary>History (${b.hist.length} event${b.hist.length===1?"":"s"})</summary>${hr?`<div class="n"><b>Hearing record</b> <small>${esc(hr.q)} · ${esc(hr.c)}</small>${hr.wit.map(w=>`<div><small>${w.side>0?"▲ for":w.side<0?"▼ against":"● neutral"}${w.ch?" (chair’s witness)":""}</small> <b>${esc(w.nm)}</b>: ${esc(w.say)} <small class="m">(${esc(w.sup)})</small></div>`).join("")}${hr.obj.map(o=>`<div><small>Objection</small> <b>${esc(o.nm)}</b> <small>${esc(o.fac||"")}</small>: “${esc(o.txt)}”</div>`).join("")}</div>`:""}
  ${b.hist.map(e=>`<div class="n"><small>${esc(e.q)} · ${esc(CHN[e.ch])} · ${esc(e.ev)}</small><br>${esc(histT(e.t))}</div>`).join("")}${rc?`<p class="m">Last roll call (${esc(CHN[rc.ch])}, ${esc(rc.kind)}): Yeas ${rc.y.length}, Nays ${rc.n.length}${rc.p&&rc.p.length?`, Present ${rc.p.length}`:""}${rc.nv&&rc.nv.length?`, Not Voting ${rc.nv.length}`:""}. Broke with their party: ${def.length?nameL(def):"none"}.</p>`:""}</details>`}
 // stage tracker for a bill
-function stages(b){const bi2=chs(FEDQ(b.org)).length>1,S=["Hearing","Markup","Floor"];if(bi2)S.push("Other chamber");S.push("Signature");
+function stages(b){const bi2=chs(FEDQ(b.org)).length>1,S=["Hearing","Markup","Floor"];if(bi2)S.push(b.ch!=b.org?CHN[b.ch]:"Other chamber");S.push("Signature");
  let i=b.st=="law"?S.length:b.st=="exec"?S.length-1:b.ch!=b.org||b.st=="conference"?3:b.st=="calendar"?2:b.hn?1:0;if(!bi2&&i>=3)i=S.length-1;
  return`<div class="stg">${S.map((s,k)=>`<span class="${k<i?"dn2":k==i&&b.st!="dead"?"on":""}">${s}</span>`).join("")}</div>`}
 // Capitol buzz: show variety, not six identical vote-trading lines

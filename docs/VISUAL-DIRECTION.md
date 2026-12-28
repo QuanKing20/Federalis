@@ -40,7 +40,16 @@ Scenes behind the pages (offices, chambers, courtrooms, campaign rooms, the pres
 
 ## Screens to match
 
-The Portrait step of a new career, the title screen, election night with a result, and the signing sheets a governor or President gets.
+**The standard is the Background step of a new career, "Life before politics"** (DQuann, 2026-12-28: match its pictures, spacing and simple wording on every other screen). What makes it work:
+
+- One large serif title, one short sentence under it, then the choices. Nothing else competes.
+- Even gaps, few boxes, short words. Each card has a name and at most two or three plain facts.
+- Flat poster pictures in the campaign poster colors (navy, blue, pale blue, cream), used where they help the player choose, not on every screen.
+- The chosen card turns cream with a gold edge. One gold button moves on.
+- A page of figures stays clean and easy to read, with no pictures added.
+- Nothing ever covers content ("More below" included). Bars that are compared share one scale. A color that means something is explained. Plum means Independent.
+
+Also good: the Portrait step of a new career, the title screen, election night with a result, and the signing sheets a governor or President gets.
 
 ## Checking a change
 

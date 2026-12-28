@@ -27,9 +27,9 @@ ${open.slice(0, 3).map((r, i) => `${i + 1}. **${r.area}: ${r.name}** (${now(r)})
 
 ${areas.map(a => `## ${a}
 
-| Screen | Picture | First | Final | Worst problem | Status |
+| Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-${S.filter(r => r.area === a).map(r => `| ${cell(r.name)} | ${r.first != null && r.before !== "" ? `[before](${r.before || `screens/before/${r.id}.webp`})` : "none"}${r.after ? ` · [after](${r.after})` : ""} | ${r.first ?? "–"} | ${r.final ?? "–"} | ${cell(r.worst)} | ${isDone(r) ? "done" : cell(r.status)} |`).join("\n")}`).join("\n\n")}
+${S.filter(r => r.area === a).map(r => `| ${cell(r.name)} | ${r.first != null && r.before !== "" ? `[before](${r.before || `screens/before/${r.id}.webp`})` : "none"}${r.after ? ` · [after](${r.after})` : ""} | ${r.first ?? "–"} | ${r.final ?? "–"} | ${cell(isDone(r) ? r.note || r.worst : r.worst)} | ${isDone(r) ? "done" : cell(r.status)} |`).join("\n")}`).join("\n\n")}
 `;
 }
 if (require.main === module) {

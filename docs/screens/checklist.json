@@ -98,7 +98,10 @@
     "The Export and Import buttons are cut to thin slivers at the bottom at 1280",
     "Saved slots look identical, with a date but no time"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "after": "screens/after/start-import-error.webp",
+   "note": "The error now stands at the top in a red box: which file, that the open career is safe, what to choose, and a button for it. Save times show the hour. Left over: in a low window the last slot is cut."
   },
   {
    "id": "start-confirm-load",
@@ -179,7 +182,10 @@
     "The fields look like plain boxes with no arrow to show they are lists",
     "Two gold buttons at the top and a third below compete, with no clear main action"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "after": "screens/after/start-designs.webp",
+   "note": "Rewritten in plain words, every choice explained, all choices kept. Left over: no small pictures of each choice, and nothing shows which quick choice is active."
   },
   {
    "id": "create-1-portrait",
@@ -853,7 +859,10 @@
     "Odd choices leave gaps in the grid, and the last project boxes are stretched and mostly empty",
     "Page title is indented and does not line up with 'Agenda' or the cards"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt around the open decision (PR 1116). Left over: three stories elsewhere tell the same tale.",
+   "after": "screens/after/stories-citizen.webp"
   },
   {
    "id": "stories-organizer",
@@ -883,7 +892,10 @@
     "The right third of the page is empty for more than a screen",
     "At 1280 the effects of both visible choices are cut off by the bar"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt around the open decision (PR 1116). Left over: \"your own staff\" is offered with 0 staff.",
+   "after": "screens/after/stories-legislator.webp"
   },
   {
    "id": "stories-after-choice",
@@ -898,7 +910,10 @@
     "The same sentence about Thea Brooks appears three times in one view",
     "'2 need a decision' here against '8 decisions waiting' in the bottom bar"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "What was said, what changed and what it cost, with one Done button (PR 1116).",
+   "after": "screens/after/stories-after-choice.webp"
   },
   {
    "id": "stories-year4",
@@ -928,7 +943,10 @@
     "The right third of the page is empty for more than a screen",
     "At 1280 the people affected are cut off under both visible choices"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt around the open decision (PR 1116). Left over: a federal case is tagged \"Your state\".",
+   "after": "screens/after/stories-senator.webp"
   },
   {
    "id": "stories-governor",
@@ -943,7 +961,10 @@
     "Right third of the page is empty after the short chronology",
     "'3 need a decision' here against '10 decisions waiting' in the bottom bar"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt around the open decision (PR 1116). Left over: two near-identical constituent cases in a row.",
+   "after": "screens/after/stories-governor.webp"
   },
   {
    "id": "stories-president",
@@ -1123,7 +1144,10 @@
     "Below the first screen the list is one narrow column of tall rows, with the space on both sides empty",
     "Real portraits and initials cards are mixed at random down the list"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt list and leaders strip (PR 1116). Left over: only three rows fit at 1280x720.",
+   "after": "screens/after/people-legislator.webp"
   },
   {
    "id": "people-president",
@@ -1183,7 +1207,10 @@
     "Constituents Who Wrote sits alone at left with two thirds of the row empty",
     "Interest group bars start at different places on each row, so they cannot be compared"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Says what was searched and offers one way out (PR 1116). Left over: the rest of the page is blank.",
+   "after": "screens/after/people-no-match.webp"
   },
   {
    "id": "people-year4",
@@ -2427,7 +2454,10 @@
     "In the 1440 picture the page is scrolled to the bottom, so the search result is not in view (this may come from the capture)",
     "The approval chart and notebook fill the page although they have nothing to do with the search"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "after": "screens/after/press-search-empty.webp",
+   "note": "Rewritten: the page names the search, says what it read and what to try, and gives one button to undo it. Left over: a strip of unrelated notes under the answer."
   },
   {
    "id": "press-pollwatch",
@@ -2486,7 +2516,10 @@
     "The selected chamber tab looks the same as the others",
     "Two 'Draft a bill' buttons, one in a box that looks empty"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "after": "screens/after/old-legislature-2.webp",
+   "note": "Ink, headings, tabs and links redrawn; now called the printed daily calendar, with US words (roll call, not division). Left over: in a small window the seating plan starts below the first view."
   },
   {
    "id": "old-legislature-4",
@@ -2531,7 +2564,10 @@
     "The heading 'Name recognition' breaks as 'RECOGNITIO / N'",
     "Page is over 4,000 pixels long"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "after": "screens/after/old-office-2.webp",
+   "note": "Readable again: one matter open on paper, the others one line each, so the page is half as long, and the first decision is in view at every size. Left over: \"In motion\" and \"Ahead\" are thin panels with one line each."
   },
   {
    "id": "old-office-3",
@@ -2546,7 +2582,10 @@
     "Navigation buttons are labelled 'free' as if they had a price",
     "Office figures repeat the top bar"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "after": "screens/after/old-office-3.webp",
+   "note": "Readable again: one matter open on paper, the others one line each, plain headings, no empty half page. Left over: in low windows the side column moves under the decisions."
   },
   {
    "id": "old-elections-0",

@@ -173,7 +173,7 @@ function importSave(inp){
  const current=()=>generation===importGeneration&&career===G&&inp.isConnected!==false;
  const fail=reason=>{
   if(!current())return;
-  MN.txt=MN.ask=MN.fname=null;MN.on=1;MNU=0;MN.v="load";MN.importError=reason;render();
+  MN.txt=MN.ask=MN.fname=null;MN.on=1;MNU=0;MN.v="load";MN.importError=reason;MN.bad={nm:f.name,for:reason};render();
  };
  // The file limit is in bytes, checked before allocating a string.
  if(f.size>96*1024*1024)return fail("Save files must be 96 MiB or smaller. Your current game is untouched.");
