@@ -71,6 +71,19 @@ test("no host bill, no offer: a lone minority bill gets no folding card", () => 
   const g = setup(); for (let i = 0; i < 6; i++) g.run("tick()");
   assert.equal(J(g, `G.inbox.filter(i=>i.sub=="mfold").length`), 0);
 });
+test("a dealer chair sells a hearing for a promise on the ledger; a fighter does not", () => {
+  const out = {};
+  for (const k of ["dealer", "fighter"]) {
+    const g = setup(); g.run(`(()=>{const b=G.bills.find(x=>x.id==G.mnT),C=cmte(b.ch,b.cm);who(C.chair).chr="${k}";b.mcq=1;b.mfq=1})()`);
+    out[k] = tickTo(g, `G.inbox.some(i=>i.sub=="mhear"&&i.st=="open")`); out[k + "g"] = g; if(process.env.DBG)console.log(k,out[k],J(g,`[G.n.q,G.inbox.filter(i=>i.st=="open").map(i=>i.sub||i.k)]`));
+  }
+  assert.equal(out.dealer, true, "the dealer offers a trade"); assert.equal(out.fighter, false, "a fighter does not sell a hearing");
+  const g = out.dealerg;
+  const r = J(g, `(()=>{const it=G.inbox.find(i=>i.sub=="mhear"),b=G.bills.find(x=>x.id==it.bill),ch=who(it.mid);const before=chairOK(ch,b,0);G.cap=2;const dl0=G.dl.length,ob0=(G.ob||[]).length;const t=mhAct(it,"mhyes");
+    const after=chairOK(ch,b,0);const ledger=(G.dl.length-dl0)+((G.ob||[]).length-ob0);return{before,after,cap:G.cap,ledger,t,mem:(ch.mem||[]).some(x=>/promised a vote in return for a hearing/.test(x.t||""))}})()`);
+  if(process.env.DBG)console.log(JSON.stringify(r));assert.equal(r.before, false); assert.equal(r.after, true, "the chair will now hear it"); assert.equal(r.cap, 1); assert.ok(r.ledger >= 1, "the promise is on the ledger: " + r.t); assert.ok(r.mem);
+  g.run("tick()"); assert.ok(BILLQ(g, "b.hd>0||b.hn==1||b.st!='committee'"), "a hearing follows");
+});
 test("shipped: script tag, inventory entry and research note", () => {
   assert.match(fs.readFileSync("desktop-preview/index.html", "utf8"), /src\/minority\.js/);
   assert.ok(JSON.parse(fs.readFileSync("desktop-preview/tools/runtime-profile/inventory.json", "utf8"))["src/minority.js"]);

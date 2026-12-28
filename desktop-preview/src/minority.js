@@ -6,7 +6,7 @@
 // It never creates people, never draws a random number (chances use hn) and never changes state while rendering. Fields it writes
 // (b.mc, b.mcq, b.mca) are optional, so older saves load unchanged.
 
-const MCOPS=new Set(["mcno","mc0","mc1","mc2","mc3","mc4","mc5","mfno","mfyes"]);
+const MCOPS=new Set(["mcno","mc0","mc1","mc2","mc3","mc4","mc5","mfno","mfyes","mhno","mhyes"]);
 // the majority member who carries the player's bill in its own chamber, if still serving
 function mcOf(b){const m=b&&b.mc!=null?who(b.mc):null;return m&&!m.P&&!(m.out&&m.out.how)&&members(b.org||b.ch).some(x=>x.id===m.id)?m:null}
 // What each kind of member asks for carrying a bill of the other party, in plain words. kind comes from character.js (chType).
@@ -23,7 +23,7 @@ function mcCands(b,chair){const ch=b.org||b.ch,bb=bv(b,b.ver[ch]||b.p),C=cmte(ch
  const L=members(ch).filter(m=>!m.P&&m.p==chair.p&&m.id!==chair.id&&V(m,bb)>.05&&!(m.out&&m.out.how));
  const ok=m=>{const k=typeof chType=="function"?chType(m):"keeper";return k!=="loyalist"||(m.rel||0)>=10}; // a loyalist will not cross the caucus for a stranger
  return L.filter(ok).sort((x,y)=>(on(y)-on(x))||((y.rel||0)-(x.rel||0))||((y.yrs+2*y.amb)-(x.yrs+2*x.amb))||x.id-y.id).slice(0,3)}
-function mcTick(){if(typeof mfTick=="function")mfTick();try{if(G.off<0||G.off>5||G.off==1||G.off==2||!G.bills)return;
+function mcTick(){if(typeof mfTick=="function")mfTick();if(typeof mhTick=="function")mhTick();try{if(G.off<0||G.off>5||G.off==1||G.off==2||!G.bills)return;
  if(G.inbox.some(i=>i.st==="open"&&i.sub==="mccarry"))return; // one offer at a time
  for(const b of G.bills){if(b.sp.id!=0||b.req||b.st!="committee"||b.mc!=null||b.mcq||b.ch!=b.org)continue;
   const C=cmte(b.ch,b.cm),chair=C&&who(C.chair);if(!chair||chair.P||chair.p==G.me.p||chairOK(chair,b,0))continue;if(!(b.hs>=1||b.age>=2))continue;
@@ -47,7 +47,7 @@ function mcAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(oid=="mcno")ret
  else if(k=="climber"){b.mcc=1;pub("press",-.15,`${m.nm} took the lead credit for your bill`);price="They will be named as the lead."}
  else if(k=="homebody"){b.mcq2=1;price="Their name stays out of the news."}
  else price="They asked for nothing.";
- b.mc=m.id;b.cos=(b.cos||[]).filter(x=>x!==m.id).concat([m.id]);b.mca=G.n.q;
+ b.mc=m.id;b.cos=(b.cos||[]).filter(x=>x!==m.id).concat([m.id]);b.mca=G.n.q;b.att=Math.max(b.att||0,.35);b.pq=G.n.q;
  remember(m,"help",4,`they carried your bill, “${b.t}”, though the committee chair is of their own party`,b.id);
  log(b,b.ch,"carry",`${nm} (${m.p}) became lead co-sponsor and will carry the bill with ${G.me.nm}. ${k=="climber"?"":"Nothing in the text changed."}`);
  if(!b.mcq2)news(`${nm} backs ${G.me.nm}’s ${b.t}`,`${nm} (${m.p}) joins the bill as lead co-sponsor${k=="climber"?" and takes the lead role":""}. ${G.me.nm} (${G.me.p}) remains its author.`);
@@ -88,3 +88,27 @@ function mfAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(oid=="mfno")ret
  return`${m.nm} took your provision into “${x.t}”. Your own bill is set aside with no loss on the record; if theirs becomes law, the law record names you.`}
 // a line for the signing moment when a minority member's provision rode on the bill
 function mfRow(b){const c=(b&&b.cred||[]).filter(x=>x.by===0);return c.length?["Your idea in the law:",`${c.map(x=>x.t.replace(/[.]+$/,"")).join("; ")}, added at your request by amendment. You are named as a co-sponsor.`]:null}
+
+// ---- Move 3: a hearing for a vote. A chair of the other party who will not hear a bill for free will sometimes hear it for a promise. Only chairs who keep accounts
+// make this trade (dealers, keepers, climbers); a fighter or a crusader will not sell a hearing. The promise goes on the favors ledger (a trade deal on one of their bills, or
+// an obligation, G.ob) and is enforced by the same machinery as every other promise: a broken one costs trust (promiseAudience, obBreak).
+const MHKIND=new Set(["dealer","keeper","climber"]);
+function mhTick(){try{if(G.off<0||G.off>5||G.off==1||G.off==2)return;if(G.inbox.some(i=>i.st==="open"&&(i.sub==="mhear"||i.sub==="mfold"||i.sub==="mccarry")))return;
+ for(const b of G.bills){if(b.sp.id!=0||b.req||b.st!="committee"||b.ch!=b.org||b.mhq||b.hfv!=null)continue;
+  const C=cmte(b.ch,b.cm),chair=C&&who(C.chair);if(!chair||chair.P||chair.p==G.me.p||chairOK(chair,b,0)||!(b.hs>=2||b.age>=3))continue;
+  const k=typeof chType=="function"?chType(chair):"keeper";b.mhq=G.n.q;if(!MHKIND.has(k)||(k=="keeper"&&(chair.rel||0)<0))continue;
+  const tb=typeof tradeFor=="function"?tradeFor(chair):null,price=tb?`your vote on their “${tb.t}”`:"your vote on their next bill";
+  post("chair",{key:"mh"+b.id,sub:"mhear",tag:"Your bill",mid:chair.id,bill:b.id,ch:b.ch,pri:11,dl:3,tb:tb?tb.id:null,
+   t:`Chair ${chair.nm} will hear “${b.t}” for a price`,
+   body:`Chair ${chair.nm} (${chair.p}) has not scheduled a hearing on your bill and is ${k=="dealer"?"a dealer":k=="keeper"?"a keeper of accounts":"a climber"}. ${chair.nm} will schedule one if you promise ${price}. A hearing is not a vote: the committee still decides.`,
+   why:"A promise goes on the ledger. Keep it and the chair remembers; break it and the chair, and the people they talk to, will say so. It costs one schedule slot to ask.",
+   opts:[{id:"mhyes",l:`Promise ${price} (1 slot)`},{id:"mhno",l:"No deal"}]});return}}catch(e){}}
+function mhAct(it,oid){const b=G.bills.find(x=>x.id==it.bill),chair=who(it.mid);if(oid=="mhno")return"You made no promise.";
+ if(!b||b.st!="committee"||b.hfv!=null||!chair||chair.P)return"The bill has moved on.";if(G.cap<1)return"Your schedule is full this quarter.";G.cap--;
+ const tb=it.tb!=null?G.bills.find(x=>x.id==it.tb&&!["dead","law"].includes(x.st)):null;let paid="";
+ if(tb){mkDeal({k:"trade",by:"me",mid:chair.id,bill:tb.id,t:`vote for ${tb.t}`,side:1});paid=`You promised your vote on “${tb.t}”.`}
+ else if(typeof obMake=="function"&&obMake(chair,G.me,b,"vote"))paid="You owe the chair a vote on their next bill.";else paid="You promised a vote, and the chair will hold you to it.";
+ b.hfv=chair.id;b.hfq=G.n.q;b.att=Math.max(b.att||0,.45);b.pq=G.n.q;remember(chair,"help",3,`you promised a vote in return for a hearing on “${b.t}”`,b.id);
+ log(b,b.ch,"hearing",`Chair ${chair.nm} (${chair.p}) agreed to schedule a hearing in return for a promised vote.`);
+ for(const i of G.inbox)if(i.st==="open"&&i.bill===b.id&&i!==it&&(i.sub==="chair"||/^c/.test(i.key||""))&&i.k==="chair"){i.st="expired";i.end=G.n.q;i.res="The chair agreed to a hearing."}
+ return`Chair ${chair.nm} will hear “${b.t}”. ${paid} It is on the ledger.`}
