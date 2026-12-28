@@ -108,6 +108,8 @@ function alWant(m,s,st){const pos=posOf(m),sig=signature(m,3),mood=alMood(m,st),
 // One law signing, four headline forms. The lawbook id picks the form, so consecutive laws from the
 // same governor do not print the same line; no random draw and nothing saved.
 function lawHeadline(me,t,n){return[`${me}: ${t}`,`${me} enacts ${t}`,`${t} becomes law in ${me}`,`New law in ${me}: ${t}`][(n||0)%4]}
+// an act that would raise a barred income tax is written against the sales tax there, and its description says so
+const alLawful=(T,s)=>T&&T.p(s).some(p=>banWhy(s,p))?{...T,p:z=>lawfulTax(z,T.p(z)),x:T.x.replace("income tax","sales tax")}:T;
 function alAgenda(st,m,s){const A=alInit(),L=alLeg(st,1),sp=who(L.sp),div=L.p!=m.p,pty=L.p=="D"?"Democratic":"Republican",me=sn(st);
  // in divided government the opposing Speaker often moves a bill of their own that the governor must sign, veto or live with
  const own=div&&sp&&hn(m.id,G.n.q+9)<.5,pr=own?sp:m,W=alWant(pr,s,st),key=W.key,side=W.side,a=W.a;
@@ -115,7 +117,7 @@ function alAgenda(st,m,s){const A=alInit(),L=alLeg(st,1),sp=who(L.sp),div=L.p!=m
  const gov=`Gov. ${m.nm} (${m.p})`,who_=own?`Speaker ${pr.nm} (${pr.p})`:gov,B=alLaws(st),relief=key=="tax"&&side==1&&alSurplus(s),dup=relief?null:B.find(e=>e.a==key&&e.sd==side&&(e.r=="statement"||alActive(st).includes(e)||e.r=="failed"&&G.n.q-e.q<8));
  if(dup){rec("none",`${POL[a][1]}: already on the books`);return}
  const yrN=2027+Math.floor(G.n.q/4),low=relief?["edu","hlt","inf","wel"].sort((x,y)=>s.sp[x]/s.b[x]-s.sp[y]/s.b[y])[0]:null,
-  T0=ALT[key]?ALT[key][side]:null,T=T0&&relief?(hn(m.id,G.n.q+13)<.5?{...T0,t:`${T0.t} of ${yrN}`}:{t:`Budget Restoration Act of ${yrN}`,p:s=>[{t:"sp",k:low,d:100}],x:`restores ${CATS[low]?CATS[low].toLowerCase():low} funding from the surplus`,mod:.5}):T0; // a state with a standing surplus can pass relief again; each law carries its year
+  T0=ALT[key]?alLawful(ALT[key][side],s):null,T=T0&&relief?(hn(m.id,G.n.q+13)<.5?{...T0,t:`${T0.t} of ${yrN}`}:{t:`Budget Restoration Act of ${yrN}`,p:s=>[{t:"sp",k:low,d:100}],x:`restores ${CATS[low]?CATS[low].toLowerCase():low} funding from the surplus`,mod:.5}):T0; // a state with a standing surplus can pass relief again; each law carries its year
  if(T&&alActive(st).some(e=>e.t==T.t)){rec("none",`${POL[a][1]}: ${T.t} is already in force`);return}
  // vote: both chambers combined; a bill's own party carries it, the other side crosses over in proportion to how moderate it is
  const N=Math.round(60+Math.sqrt(s.pop)*10),mj=Math.round(N*(.5+.3*L.m)),mn=N-mj,mod=T?T.mod:.7,ownP=pr.p;
