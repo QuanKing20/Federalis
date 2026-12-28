@@ -69,3 +69,110 @@ test("the same seed gives the same presidential stories", () => {
   const run = () => { const g = pres(33); for (let i = 0; i < 5; i++) g.run("G.cap=4;tick(1)"); return json(g, "G.sx.st.filter(s=>s.k=='pgv'||s.k=='pcl').map(s=>[s.k,s.id,s.t])"); };
   assert.deepEqual(run(), run()); assert.ok(run().length > 0);
 });
+
+// ---- Congress, agenda and pardon follow-ups
+const reqBill = g => { g.run(`TXT="Raise sales tax by 0.2 points";ICH="USH";an()`); g.run("intro()"); return g.run("G.bills.find(b=>b.req).id"); };
+const forceMk = (g, k, arg) => g.run(`(()=>{sxOpen().filter(x=>x.k=='${k}').forEach(x=>sxEnd(x));const s=STY.${k}.mk(${arg});s.t=STY.${k}.title(s);return s.id})()`);
+test("the count on your bill names the leader and the swing votes, and a call moves a vote or says no", () => {
+  const g = pres(); const id = reqBill(g); for (let i = 0; i < 2; i++) g.run("G.cap=4;tick(1)");
+  const bid = g.run("G.bills.find(b=>b.req)&&G.bills.find(b=>b.req).id"); assert.ok(bid, "the request is still moving");
+  const r0 = g.run("R"); forceMk(g, "pcn", "G.bills.find(b=>b.req)"); assert.equal(g.run("R"), r0, "no random draws");
+  const s = json(g, "(()=>{const s=sxOpen().find(x=>x.k=='pcn');return{t:s.t,why:s.why,cast:Object.keys(s.cast)}})()");
+  assert.match(s.t, /The count on “/); assert.match(s.why, /Yea, \d+ Nay/); assert.ok(s.cast.includes("l"), "the leader is named");
+  const opts = JSON.parse(open(g, "pcn")).opts; assert.ok(opts.includes("pub") && opts.includes("ld"));
+  assert.ok(opts.includes("ca"), "the nearest swing member can be called");
+  const rel0 = json(g, "relPeek(who(sxOpen().find(x=>x.k=='pcn').cast.a.id))"); decide(g, "pcn", "ca");
+  assert.ok(json(g, "relPeek(who(sxOpen().find(x=>x.k=='pcn').cast.a.id))") > rel0, "the call is remembered");
+  decide(g, "pcn", "pub"); assert.ok(json(g, "G.bills.find(b=>b.req).hist.some(h=>h.ev=='rally')"), "going public is recorded on the bill");
+});
+test("a promise to sign a swing member's bill is a real deal that is kept or broken at your desk", () => {
+  const g = pres(); reqBill(g); for (let i = 0; i < 2; i++) g.run("G.cap=4;tick(1)");
+  forceMk(g, "pcn", "G.bills.find(b=>b.req)");
+  g.run("(()=>{const m=who(sxOpen().find(x=>x.k=='pcn').cast.a.id);for(const x of G.bills.filter(b=>!b.req&&b.sp.id&&b.st!='dead'&&b.st!='law')){x.sp={id:m.id,p:m.p};if(tradeFor(m))break}})()");
+  const opts = JSON.parse(open(g, "pcn")).opts; assert.ok(opts.includes("ta"), "the offer to sign is on the card");
+  const n0 = json(g, "G.dl.length"); decide(g, "pcn", "ta"); assert.ok(json(g, "G.dl.length") > n0, "deals were recorded");
+  assert.ok(json(g, "G.dl.some(d=>d.k=='sign'&&d.by=='me'&&d.mid==who(sxOpen().find(x=>x.k=='pcn').cast.a.id).id)"), "a signing promise was recorded");
+});
+test("your agenda: leaders are named and drafting a bill opens the drafting desk", () => {
+  const g = pres(); forceMk(g, "pag", ""); const s = json(g, "(()=>{const s=sxOpen().find(x=>x.k=='pag');return{t:s.t,why:s.why}})()");
+  assert.match(s.t, /^Your agenda in Congress: /); assert.match(s.why, /runs the U\.S\. House/);
+  const res = decide(g, "pag", "bill"); assert.match(res, /drafting desk is open with “Increase \w+ spending by 5%”/); assert.equal(g.run("tab"), "Draft");
+});
+test("a pardon that goes wrong comes back to the desk as your decision; pausing clemency stops new petitions", () => {
+  const g = pres(); g.run("pub('ethics',0,'x')");
+  g.run(`G.ex.cr.push({k:'pdn',due:G.n.q,l:'F',pn:{nm:'Ora Vance',off:'wire fraud',vio:0,yrs:10,srv:5,good:false,vic:true},full:true})`);
+  // find a quarter whose roll is bad, as exClemReport uses hn(q*13+srv,98)
+  let found = false; for (let i = 0; i < 40 && !found; i++) { g.run("G.ex.cr.push({k:'pdn',due:G.n.q+1,l:'F',pn:{nm:'Ora Vance',off:'wire fraud',vio:1,yrs:10,srv:5,good:false,vic:true},full:true});G.cap=4;tick(1)");
+    found = g.run("sxOpen().some(s=>s.k=='pcb')"); }
+  assert.ok(found, "a bad outcome reaches the desk"); assert.match(json(g, "sxOpen().find(s=>s.k=='pcb').t"), /Ora Vance, is back in court/);
+  assert.ok(JSON.parse(open(g, "pcb")).opts.includes("pause")); decide(g, "pcb", "pause");
+  assert.ok(g.run("G.ex.clx>G.n.q"), "clemency is paused"); const before = json(g, "G.inbox.filter(i=>i.sub=='pdn').length");
+  for (let i = 0; i < 4; i++) g.run("G.cap=4;tick(1)"); assert.equal(json(g, "G.inbox.filter(i=>i.sub=='pdn').length"), before, "no new petitions while paused");
+});
+test("a disaster request names the state and its governor", () => {
+  const g = pres(); g.run("exDisaster('WV','Flood',3.2)"); const it = json(g, "G.inbox.find(i=>i.sub=='fda')");
+  assert.equal(it.t, "West Virginia asks for disaster aid"); assert.match(it.body, /^Gov\. .+ \([DR]\) of West Virginia reports/);
+});
+test("people you choose between for the cabinet get faces when the list is made, and the unchosen are released sooner", () => {
+  const { runtime, ROOT } = require("./lib/desktop-runtime.js"), FLAGS = require("../tools/casting/flags.js"), run = runtime(ROOT, FLAGS);
+  run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:77,nm:"Dana Whitfield",start:"office",age:55});G.intro=0;MN.on=0;G.inbox=[];G.off=2;syncSeat();setExec('pres',G.me);G.cap=4;try{tick(1)}catch(e){}`);
+  assert.ok(run("castOn()"), "casting is on in the shipped build");
+  run("G.ex.ag.F.forEach(a=>{if(a.head)vacate('F',a,'resigned','test')})");
+  const J = c => JSON.parse(run(`JSON.stringify(${c})`));
+  const noms = J("G.ex.nom.filter(n=>n.l=='F'&&n.st=='pick').map(n=>n.cands.map(c=>[c.id,G.cast.f[c.id]!=null]))");
+  assert.ok(noms.length >= 7, "every department has a list: " + noms.length); assert.ok(noms.every(l => l.length === 3 && l.every(x => x[1])), "every candidate has a face");
+  assert.equal(J("castStats().knownGaps"), 0);
+  const n = J("(()=>{const n=G.ex.nom.find(n=>n.l=='F'&&n.st=='pick');return{id:n.id,c:n.cands.map(c=>c.id)}})()");
+  assert.ok(n.c.every(id => run(`G.cast.met[${id}]===1`)));
+  run(`appoint(${n.id},0)`); assert.ok(run(`G.cast.met[${n.c[0]}]===1`), "the chosen one stays known"); assert.ok(n.c.slice(1).every(id => run(`G.cast.met[${id}]===undefined`)), "the others are released");
+});
+const gov = (sd = 77) => { const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:${sd},nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
+  g.run(`G.off=1;syncSeat();setExec('gov',G.me);G.cap=4;tick(1);xNomAll('S');G.cap=4`); return g; };
+test("governors get the same Congress-level desk against their own legislature", () => {
+  const g = gov(); forceMk(g, "pag", ""); const s = json(g, "(()=>{const s=sxOpen().find(x=>x.k=='pag');return{t:s.t,why:s.why}})()");
+  assert.match(s.t, /^Your agenda in the legislature: /); assert.match(s.why, /runs the State (House|Senate)/);
+  g.run(`TXT="Raise sales tax by 0.2 points";ICH=introOpts()[0];an()`); g.run("intro()"); assert.ok(g.run("G.bills.some(b=>b.req&&b.lvl=='S')"), "a request to the state legislature exists");
+  for (let i = 0; i < 2; i++) g.run("G.cap=4;tick(1)");
+  forceMk(g, "pcn", "G.bills.find(b=>b.req&&b.lvl=='S')"); assert.match(json(g, "sxOpen().find(x=>x.k=='pcn').why"), /State (House|Senate) count/);
+  assert.ok(JSON.parse(open(g, "pcn")).opts.includes("pub"));
+});
+test("governors' cabinet clashes name state directors", () => {
+  const g = gov(22); let s = null; for (let i = 0; i < 8 && !s; i++) { g.run("G.cap=4;tick(1)"); s = g.run("sxOpen().some(x=>x.k=='pcl')"); }
+  if (!s) { g.run("(()=>{const q=pcPairs()[0];const t=STY.pcl.mk(q);t.t=STY.pcl.title(t)})()"); }
+  assert.match(json(g, "sxOpen().find(x=>x.k=='pcl').why"), /Director|Commissioner|Attorney General/);
+});
+
+// ---- Round 3: pacing, bill on the desk, Senate fight, agenda card
+test("a bill on the desk gets a showdown card that sets the real decision", () => {
+  const g = pres(77); reqBill(g);
+  g.run(`(()=>{const b=G.bills.find(b=>b.req);b.req=false;b.st="exec";b.wait=true;b.fin=b.p;})()`);
+  g.run("PDF=true"); const n0 = g.run("pvAwait().length"); assert.equal(n0, 1, "the bill is awaiting a decision");
+  forceMk(g, "pvs", "pvAwait()[0]"); assert.match(json(g, "sxOpen().find(x=>x.k=='pvs').t"), /is on your desk/);
+  decide(g, "pvs", "veto"); assert.equal(g.run("G.act['x'+G.bills.find(b=>b.st=='exec').id]"), 0);
+  decide(g, "pvs", "sign"); assert.equal(g.run("G.act['x'+G.bills.find(b=>b.st=='exec').id]"), 1);
+});
+test("a Senate fight opens when the other party runs the Senate, and a call changes the outlook for real", () => {
+  const g = pres(77); g.run(`G.ld.USS.maj=G.me.p==="D"?"R":"D";G.ex.ag.F.forEach(a=>{if(a.head&&a.id===G.ex.ag.F[0].id)vacate('F',a,'resigned','test')});G.cap=4`);
+  const n = json(g, "pnOpen().map(n=>n.id)"); assert.ok(n.length >= 1, "a vacancy has a list");
+  g.run("PDF=true"); const hard = g.run("pnOpen().filter(n=>pnHard(n)).length");
+  const mk = hard > 0 ? "pnOpen().find(n=>pnHard(n))" : "pnOpen()[0]";
+  forceMk(g, "pnf", mk); assert.match(json(g, "sxOpen().find(x=>x.k=='pnf').t"), /^The Senate and your .+ nominee$/);
+  const o = JSON.parse(open(g, "pnf")); assert.ok(o.opts.includes("first") && o.opts.includes("pub"));
+  decide(g, "pnf", "first"); assert.ok(g.run("!G.ex.nom.some(n=>n.id==" + n[0] + "&&n.st=='pick')"), "the nomination moved on");
+});
+test("the agenda card for a President is about the agenda and Congress, not about a bill drafted by a legislator", () => {
+  const g = pres(77); reqBill(g);
+  g.run(`post("sto",{key:"pl77",tab:"Draft",t:"Your platform is slipping on taxes",body:"x",opts:[{id:"a",l:"a"}]})`);
+  const it = json(g, "G.inbox.find(i=>i.key=='pl77')"); assert.match(it.t, /^The agenda you ran on: /); assert.match(it.body, /request of yours (is|are) before Congress|Nothing you asked for/);
+  assert.deepEqual(it.opts.map(o => o.id), ["go", "ok"]);
+  const gv = pres(78); gv.run(`G.off=1;syncSeat();setExec('gov',G.me);post("sto",{key:"pl78",tab:"Draft",t:"Your platform is slipping on taxes",body:"x",opts:[{id:"a",l:"a"}]})`);
+  assert.doesNotMatch(json(gv, "G.inbox.find(i=>i.key=='pl78').t"), /^The agenda you ran on/);
+});
+test("over many careers the main presidential matters come up within the first two years", () => {
+  const seen = { pgv: 0, pcl: 0, pcn: 0 }, N = 8;
+  for (let sd = 100; sd < 100 + N; sd++) { const g = pres(sd); reqBill(g); const got = new Set();
+    for (let i = 0; i < 8; i++) { g.run("G.en=null;G.cap=4;G.inbox.forEach(i=>{if(i.st=='open')i.st='expired'});try{tick(1)}catch(e){}"); if (g.run("G.off") !== 2) g.run("G.off=2;syncSeat();setExec('pres',G.me)");
+      json(g, "G.sx.st.map(s=>s.k)").forEach(k => got.add(k)); }
+    for (const k of Object.keys(seen)) if (got.has(k)) seen[k]++; }
+  assert.ok(seen.pgv >= N - 1, "Governor on the line: " + seen.pgv + "/" + N); assert.ok(seen.pcl >= N * .6, "Cabinet clash: " + seen.pcl + "/" + N); assert.ok(seen.pcn >= N * .6, "Count on your bill: " + seen.pcn + "/" + N);
+});

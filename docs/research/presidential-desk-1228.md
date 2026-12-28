@@ -16,3 +16,20 @@ Why: a playthrough found the President's desk was a representative's desk at lar
 - A governor's call outside a disaster (jobs, unpaid bills) has no single statute; the President's discretion over grants is modeled as a one-off outlay.
 - Cabinet disputes are fictional; topics are generic and no real person is named.
 - No random numbers are drawn: chances come from `hn()`.
+
+## Round 2 (2026-12-28)
+- `pcn` The count on your bill: for a bill the President (or a governor) asked the legislature to take up. Names the chamber's leader and the two members closest to the line (`vote()`), recalls what you promised or broke before (`G.dl`). Choices reuse the People-tab machinery: a call is a remembered favor plus a committed vote if the member can be moved (`b.cmt`, a vote deal); an offer to sign their bill is a real "sign" deal that `execStep` keeps or breaks; asking the leader raises their regard for you (`remember`), which `V()` reads when the calendar is set; going public raises issue salience and `b.att`.
+- `pag` Your agenda: when no request of yours is before the legislature, names the issue voters raise most (`G.sal`), who holds each chamber and the two leaders; "Send a bill" opens the real drafting desk (`sxDraft`).
+- `pcb` A pardon comes back: when a freed person's report reaches the news (`exClemReport`), the story reaches the desk with a decision; "Pause all clemency for two years" sets `G.ex.clx`, which stops new petitions (`exClemency`).
+- Governors get `pcl`, `pcn`, `pag`, `pcb` against their own cabinet and legislature (`EXL()`); the President-only stories stay President-only (`pgv`).
+- Cabinet nominees get faces when the list is made (`openNom` calls `castNow`, casting.js); the faces of those not chosen are released sooner.
+- Disaster-aid requests name the state and its governor.
+
+Simplifications: the whip count and signing promises use the game's own vote model, not a real roll-call history; "pause clemency for two years" is the game's own rule (the pardon power itself, Art. II sec. 2, has no such limit); two-person story cards overlap the two faces to fit the existing 92 px slot.
+
+## Round 3 (2026-12-28): pacing, bill on the desk, Senate fight, agenda card
+- **Source opened 2026-12-28:** U.S. Const. art. I, sec. 7 (https://www.law.cornell.edu/constitution/articlei). A bill returned unsigned with objections becomes law only if two thirds of each House repass it, by yeas and nays; a bill not returned within ten days (Sundays excepted) becomes law unless Congress's adjournment prevents its return. Cited by the "bill on your desk" card (`STY.pvs`); the override rule itself is the game's existing `ovRule`/`ovProj`.
+- **Simplifications:** the ten-day clock and the pocket veto are collapsed into one decision per quarter (existing desk rule); the card does not model objections being entered on the journal. The Senate fight (`STY.pnf`) uses the game's existing confirmation vote (art. II sec. 2 cl. 2, opened earlier today); there is no filibuster or cloture step beyond what `cfV` already models.
+- **Pacing (why matters were missing):** story.js lets two home stories (three after year three) be open at once. The vice president, a corruption inquiry, a jobs decision and the platform story took those places, so presidential matters rarely opened. They now come from their own spawner (`pdSpawn`): at most two open, one new a quarter (two from the fifth quarter), weighted by `hn()`, and they no longer count against the home limit. Tested in `tests/presidency.test.js` (8 seeds, 8 quarters: Governor on the line in at least 7, Cabinet clash and the count on a bill in at least 5).
+- **Platform card:** for a President the world.js "platform is slipping" card becomes "The agenda you ran on", listing requests before Congress, bills that became law and requests that died, with "Send Congress a bill" instead of "Noted".
+- Foreign crisis (`STY.frc`) is unchanged; its War Powers sources are in `war-powers.md`.

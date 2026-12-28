@@ -1,0 +1,4 @@
+/* Presidential desk: a story between two people shows both faces, overlapping, in the card's face slot (see presidency.js). */
+.ch67-pair{display:flex;align-items:flex-start;width:100%;overflow:hidden}
+.ch67-pair :is(img,svg,.pt){width:64px!important;height:64px!important;flex:none;border-radius:50%}
+.ch67-pair > :nth-child(2){margin-left:-36px;box-shadow:-3px 0 0 #0c1219}
