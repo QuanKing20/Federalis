@@ -613,16 +613,26 @@ function cpCircleH() {
   return `<section class="cp cp-circle" aria-labelledby="cp-circle-t"><header><span class="cp-kick">Your circle</span><h2 id="cp-circle-t">${close.length} close ties and ${strained.length} strained. The warmer the tie, the nearer to you.</h2></header><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Relationship map"><ellipse cx="${cx}" cy="${cy}" rx="340" ry="138" class="cp-ring"/><ellipse cx="${cx}" cy="${cy}" rx="250" ry="102" class="cp-ring"/><ellipse cx="${cx}" cy="${cy}" rx="140" ry="58" class="cp-ring"/>${dots}<circle cx="${cx}" cy="${cy}" r="14" class="cp-me"/><text x="${cx}" y="${cy + 32}" text-anchor="middle" class="cp-me-t">You</text></svg><small class="cp-foot">The ${pick.length} people who stand out among legislators: the closest and the most strained. Select a name to open their profile. Teal is close; red is strained.</small></section>`;
 }
 // History: how you have been rated, with your milestones planted on the line.
+// History: the career as a timeline. The approval line runs through the stored quarters; each milestone the game recorded stands on it
+// with your portrait at the age you were then (the same face, aged by the look system). Pure reading of G.apH, G.ms and the player's look.
 function cpRecordH() {
   const A = (G.apH || []).slice(-28); if (A.length < 3) return "";
-  const W = 760, H = 190, L = 34, R = 12, T = 14, B = 26, q0 = G.n.q - (A.length - 1), X = i => L + i / (A.length - 1) * (W - L - R), LO = Math.max(0, Math.floor((Math.min(...A) - 5) / 5) * 5), HI = Math.min(100, Math.max(LO + 20, Math.ceil((Math.max(...A) + 5) / 5) * 5)), Y = v => T + (1 - (v - LO) / (HI - LO)) * (H - T - B);
+  const n = A.length, q0 = G.n.q - (n - 1), LO = Math.max(0, Math.floor((Math.min(...A) - 5) / 5) * 5), HI = Math.min(100, Math.max(LO + 20, Math.ceil((Math.max(...A) + 5) / 5) * 5));
+  const live = typeof appr == "function" && typeof pwJob == "function" && pwJob() ? Math.round(appr()) : Math.round(A[n - 1]), lo = Math.min(...A), hi = Math.max(...A);
   const qOf = s => { const m = /^Q(\d) (\d{4})$/.exec(String(s)); return m ? (+m[2] - 2027) * 4 + (+m[1] - 1) : null; };
-  const pts = A.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" "), area = `${L},${H - B} ${pts} ${X(A.length - 1).toFixed(1)},${H - B}`;
-  const marks = (G.ms || []).map(m => ({ i: qOf(m.q) - q0, t: m.t, q: m.q })).filter(m => m.i >= 0 && m.i < A.length);
-  const mk = marks.map(m => { const x = X(m.i).toFixed(1), y = Y(A[m.i]).toFixed(1); return `<g class="cp-m"><line x1="${x}" y1="${y}" x2="${x}" y2="${H - B}"/><path d="M${x} ${(+y - 7).toFixed(1)} l6 7 l-6 7 l-6 -7z"/><title>${esc(m.q)}: ${esc(m.t)}</title></g>`; }).join("");
-  const grid = [0, 1, 2, 3, 4].map(k => LO + (HI - LO) * k / 4).map(v => `<line class="cp-g" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${Math.round(v)}</text>`).join("");
-  const now = A[A.length - 1], lo = Math.min(...A), hi = Math.max(...A);
-  return `<section class="cp cp-record" aria-labelledby="cp-rec-t"><header><span class="cp-kick">Your record</span><h2 id="cp-rec-t">Job approval is ${Math.round(now)}%, between ${Math.round(lo)}% and ${Math.round(hi)}% over these ${A.length} quarters</h2></header><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Job approval over ${A.length} quarters, from ${Math.round(A[0])} to ${Math.round(now)} percent, with ${marks.length} milestones marked">${grid}<polygon points="${area}" class="cp-area"/><polyline points="${pts}" class="cp-line"/>${mk}</svg><small class="cp-foot">Diamonds are milestones in your career; hover one to read it.${marks.length ? "" : " None fall in this window."}</small></section>`;
+  const X = i => i / (n - 1) * 100, Y = v => (1 - (v - LO) / (HI - LO)) * 100;
+  const pts = A.map((v, i) => `${X(i).toFixed(2)},${Y(v).toFixed(2)}`).join(" ");
+  const ticks = [0, 1, 2, 3, 4].map(k => LO + (HI - LO) * k / 4);
+  const grid = ticks.map(v => `<i class="cpr-g" style="--f:${(Y(v) / 100).toFixed(3)}"><b>${Math.round(v)}</b></i>`).join("");
+  const marks = (G.ms || []).map(m => ({ i: qOf(m.q) - q0, q: qOf(m.q), t: m.t, ql: m.q })).filter(m => m.i >= 0 && m.i < n).slice(-10);
+  let lastI = -99, row = 0;
+  const mk = marks.map(m => {
+    row = m.i - lastI < 3 ? 1 - row : 0; lastI = m.i;
+    const age = G.me && G.me.age0 != null ? G.me.age0 + Math.floor(m.q / 4) : null, tone = /^Won/i.test(m.t) ? "w" : /^Lost|Defeat/i.test(m.t) ? "l" : "n";
+    const face = typeof portrait == "function" && G.me ? portrait(Object.assign(Object.create(G.me), { agx: age != null ? age : undefined }), 64) : "";
+    return `<div class="cpr-mk cpr-${tone} cpr-r${row}" style="--x:${X(m.i).toFixed(2)}%"><span class="cpr-face">${face}</span><b>${esc(m.ql)}${age != null ? " · age " + age : ""}</b><span class="cpr-t">${esc(m.t)}</span></div><i class="cpr-pt cpr-${tone}" style="--x:${X(m.i).toFixed(2)}%;--yf:${(Y(A[m.i]) / 100).toFixed(3)};--r:${row}"></i>`;
+  }).join("");
+  return `<section class="cp cp-record" aria-labelledby="cp-rec-t"><header><span class="cp-kick">Your career</span><h2 id="cp-rec-t">Job approval is ${live}% now; over these ${n} quarters it ranged from ${Math.round(lo)}% to ${Math.round(hi)}% (quarter-end readings)</h2></header><div class="cpr-plot" style="--band:${marks.some((m, k) => k && m.i - marks[k - 1].i < 3) ? 300 : 175}px" role="img" aria-label="Job approval over ${n} quarters, from ${Math.round(A[0])} to ${Math.round(A[n - 1])} percent at the last quarter end, with ${marks.length} milestones marked">${grid}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${pts} 100,100" class="cp-area"/><polyline points="${pts}" class="cp-line" vector-effect="non-scaling-stroke"/></svg>${mk}</div><small class="cp-foot">Each portrait is you at the age you were then. Green marks a win, red a loss.${marks.length ? "" : " No milestone falls in this window."}</small></section>`;
 }
 function cpAfterFirst(html, add, tag) { tag = tag || "</section>"; const i = html.indexOf(tag); return i < 0 ? add + html : html.slice(0, i + tag.length) + add + html.slice(i + tag.length); }
 

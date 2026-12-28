@@ -133,4 +133,17 @@ test("Energy: a big power mix, one spare-capacity gauge with a verdict in words,
     assert.ok(r.mw >= 380, "price map is large: " + r.mw);
   } finally { await browser.close(); }
 });
+test("History: the approval in the headline is the live figure on the top bar; milestones carry an aged portrait and the quarter", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { for (let i = 0; i < 8; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "History"; render(); }); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => ({ head: document.querySelector("#cp-rec-t").textContent, bar: document.body.innerText.match(/Job approval\s*\n?\s*(\d+)%/), mk: [...document.querySelectorAll(".cpr-mk")].map(e => ({ face: !!e.querySelector(".cpr-face svg,.cpr-face img"), q: /Q\d \d{4}/.test(e.textContent), age: /age \d+/.test(e.textContent) })), pts: document.querySelectorAll("i.cpr-pt").length }));
+    assert.ok(r.bar, "top bar shows approval");
+    assert.match(r.head, new RegExp("Job approval is " + r.bar[1] + "% now"));
+    assert.ok(r.mk.length >= 1, "at least one milestone in the window");
+    assert.ok(r.mk.every(m => m.face && m.q && m.age), "each milestone has a face, a quarter and an age: " + JSON.stringify(r.mk));
+    assert.equal(r.pts, r.mk.length);
+  } finally { await browser.close(); }
+});
 

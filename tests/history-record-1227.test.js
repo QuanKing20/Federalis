@@ -4,7 +4,7 @@ const nodeTest = require("node:test"), assert = require("node:assert/strict");
 const path = require("path"), { pathToFileURL } = require("url");
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
 const SKIP = chromium ? false : "playwright is not installed";
-nodeTest("History: your record strip comes before the approval chart, with large figures", { skip: SKIP, timeout: 240000 }, async () => {
+nodeTest("History: the career timeline comes first, then the record strip with large figures", { skip: SKIP, timeout: 240000 }, async () => {
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
@@ -13,7 +13,7 @@ nodeTest("History: your record strip comes before the approval chart, with large
     await p.waitForTimeout(500);
     const r = await p.evaluate(() => { const t = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top : null; }; const v = document.querySelector(".history-report .vrtile-v"); return { rec: t(".history-report>.c .vrtiles"), chart: t(".history-report>.cp-record"), hero: t(".history-report>header"), size: v ? parseFloat(getComputedStyle(v).fontSize) : 0, n: document.querySelectorAll(".history-report .vrtile-v").length }; });
     assert.ok(r.rec != null && r.chart != null && r.hero != null, "record strip, chart and hero all exist");
-    assert.ok(r.hero < r.rec && r.rec < r.chart, `order hero ${r.hero} < record ${r.rec} < chart ${r.chart}`);
+    assert.ok(r.hero < r.chart && r.chart < r.rec, `order hero ${r.hero} < timeline ${r.chart} < record ${r.rec}`);
     assert.ok(r.size >= 36, "figures are large, got " + r.size);
     assert.equal(r.n, 5);
   } finally { await browser.close(); }
