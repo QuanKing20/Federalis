@@ -205,10 +205,11 @@ const chLine=(m,k)=>(CHASK[k]||{})[chType(m)]||"";
 // ---- screens (pure)
 function chKeyOf(m){if(!m||m.P)return null;const K=chKnown(m),T=K?chType(m):null;return{known:K,k:T,...(T?CHT[T]:{})}}
 function chTagH(m){const c=chKeyOf(m);return c&&c.known?`<small class="chr-tag" data-chr="${c.k}">${esc(c.n)}</small>`:""}
-function chBoxH(m){const c=chKeyOf(m);if(!c)return"";
+// what the two of you owe each other comes from the favors ledger (favors.js)
+function chBoxH(m){return chDealH(m)+(typeof fvPersonH=="function"?fvPersonH(m):"")}
+function chDealH(m){const c=chKeyOf(m);if(!c)return"";
  if(!c.known)return chDeals(m)?`<section class="chr-box chr-hint" data-chr="hint" aria-label="How they deal"><small class="command-kicker">How they deal</small><blockquote>“${esc(chHint(m))}”</blockquote><p>You have dealt with ${esc(m.nm)} once. Deal with them again and you will know what they are after.</p></section>`:`<section class="chr-box chr-unknown" data-chr="none" aria-label="How they deal"><small class="command-kicker">How they deal</small><p>You have not dealt with ${esc(m.nm)} yet. A meeting will tell you something about what they want for a vote.</p></section>`;
- const out=(G.dl||[]).filter(d=>d.st=="open"&&d.mid==m.id&&d.by=="them"&&d.k=="vote").map(d=>d.t),owe=(G.ob||[]).some(o=>o.cr==m.id&&o.db===0&&o.st=="open");
- return`<section class="chr-box" data-chr="${c.k}" aria-label="How they deal"><small class="command-kicker">How they deal</small><h3>${esc(c.n)}</h3><blockquote>“${esc(chOpen(m,1))}”</blockquote><dl><dt>Wants</dt><dd>${esc(c.want)}</dd><dt>Remembers</dt><dd>${esc(c.mem)}</dd><dt>Breaks with you</dt><dd>${esc(c.brk)}</dd>${out.length?`<dt>Has promised</dt><dd>A vote on ${esc(out.slice(0,3).join(", "))}</dd>`:""}${owe?`<dt>You owe</dt><dd>One favor. They will call it in on a bill they back.</dd>`:""}</dl></section>`}
+ return`<section class="chr-box" data-chr="${c.k}" aria-label="How they deal"><small class="command-kicker">How they deal</small><h3>${esc(c.n)}</h3><blockquote>“${esc(chOpen(m,1))}”</blockquote><dl><dt>Wants</dt><dd>${esc(c.want)}</dd><dt>Remembers</dt><dd>${esc(c.mem)}</dd><dt>Breaks with you</dt><dd>${esc(c.brk)}</dd></dl></section>`}
 function chFactH(m){const c=chKeyOf(m);return!c?"":c.known?`<div class="meeting-fact chr-fact" data-chr="${c.k}"><small>How they deal</small><b>${esc(c.n)}</b><span>${esc(c.want)}</span></div>`:`<div class="meeting-fact chr-fact" data-chr="hint"><small>How they deal</small><span>You are still getting to know them. Listen to what they ask for.</span></div>`}
 // where they stand on the bill's biggest question, said the way they would say it
 function chStand(m,area,pos,mine){const T=chType(m);return{

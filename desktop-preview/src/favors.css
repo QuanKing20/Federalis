@@ -1,0 +1,15 @@
+/* Favors ledger (favors.js): what you owe and are owed, on the Office screen and on a person's profile. */
+.fv-ledger>summary{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;cursor:pointer}
+.fv-ledger>summary b{font-weight:600}
+.fv-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;margin-top:12px}
+.fv-ledger h4,.fv-person h4{margin:8px 0 4px;font-size:14px}
+.fv-ledger ul,.fv-person ul{list-style:none;margin:0;padding:0}
+.fv-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln,#4a4f59)}
+.fv-row>div{flex:1;min-width:0}
+.fv-row>div>*{display:block;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.fv-row small{font-size:13px;opacity:.85}
+.fv-soon small{color:#f0c46a;opacity:1}
+.fv-row .s{flex:none}
+.fv-row .fv-face{width:40px;height:40px;flex:none;border-radius:50%;overflow:hidden}
+.fv-none{display:grid;place-items:center;background:rgba(255,255,255,.08)}
+@media(max-width:1100px){.fv-cols{grid-template-columns:1fr}}
