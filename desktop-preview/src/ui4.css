@@ -2527,3 +2527,4 @@ html body .drawer[aria-label="Profile"] .pro-face{background:#ffffff12 !importan
 html body .drawer[aria-label="Profile"] .pro-face:is(:hover,:focus-visible,:active){background:#2f4a63 !important;color:#fff !important;border-color:#e3c070 !important}
 html body .drawer[aria-label="Profile"] .pro-face small,html body .drawer[aria-label="Profile"] .pro-face b{color:#fff !important}
 html body .drawer[aria-label="Profile"] .pro-face small{color:#d6dde4 !important}
+.pro-gone{padding:4px 10px !important;border-radius:6px !important;font:700 .85rem var(--sans) !important;letter-spacing:.08em;text-transform:uppercase}
