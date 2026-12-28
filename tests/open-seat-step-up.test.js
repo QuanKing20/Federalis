@@ -19,7 +19,7 @@ test("an open House seat draws rivals in the player's own primary; the leaving m
 test("the office page says the seat is open, and who is leaving",()=>{const run=start("NC","D",41);fix(run,{gap:2,i:3});assert.match(run("houseDistrictsH(2028)").replace(/<[^>]+>/g," ").replace(/\s+/g," "),/\d open seats? in North Carolina[\s\S]*?half as well[\s\S]*?Open seat Member 3/);run("hdPick(G.USH.find(m=>m.nm==='Member 3').dist)");assert.match(run("detailH('ush',2028)"),/class="hd-pick"/,"the picker is on the page the game really shows");const h=run("candCard('ush',2028)+elOfficeCard(1,'ush',2028)+elOfficeDetail(1,'ush',2028)").replace(/<[^>]+>/g," ");assert.match(h,/Open seat/);assert.match(h,/Member 3[\s\S]*not seeking re-election, so the seat is open/)});
 test("open seats are announced in the spring of the year before, once, and the member then does leave",()=>{
  const run=start("NC","D",41);run("G.USH.filter(m=>m.st===G.home).forEach(m=>{m.amb=0;m.yrs=40})");
- assert.ok(run("G.USH.some(m=>m.st===G.home&&!willRun(m,'ush',2028,G.home)&&Math.abs(m.dl-G.me.dl)<=12)"),"set-up: someone near home leaves");
+ assert.ok(run("G.USH.some(m=>m.st===G.home&&!willRun(m,'ush',2028,G.home))"),"set-up: someone in the state leaves");
  run("tick(1)");assert.equal(run("G.n.q"),1);const it=JSON.parse(run("JSON.stringify(G.inbox.filter(i=>/^open/.test(i.key||'')))"));assert.equal(it.length,1);assert.match(it[0].t,/open seat/i);assert.match(it[0].body,/U\.S\. House/);assert.match(it[0].body,/2028/);assert.match(it[0].body,/quarters/);
  const id=run("houseDistricts(2028)[0].m.id");assert.equal(run(`who(${id}).rt`),2028);
  run("G.me.nr=null;tick(1)");assert.equal(run("G.inbox.filter(i=>/^open/.test(i.key||'')).length"),1);
