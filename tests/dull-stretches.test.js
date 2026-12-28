@@ -51,3 +51,16 @@ test("an unanswered comeback offer comes back as the filing warning, with the ru
   const w = J(g, FILED); assert.deepEqual(w.o, ["pet", "yes", "no"]);
   assert.equal(J(g, `return G.inbox.filter(i=>i.k=="run"&&i.st=="open").length`), 1, "one card, not two");
 });
+test("an open filing warning keeps up: its count, its deadline and its answers follow the game, and it closes once there is nothing left to do", () => {
+  const g = out("OH"); g.run(`G.inbox.push({id:901,k:"run",yr:NEXTY(),st:"expired",t:"",body:"",opts:[],q:G.n.q});G.n.q=(NEXTY()-2027)*4+filQ(G.home,NEXTY())-1;genFile()`);
+  const c = J(g, FILED); assert.ok(c, "the warning is up"); assert.match(c.b, /closes next quarter/); assert.deepEqual(c.o, ["pet", "yes", "no"]);
+  g.run("G.n.q++;G.me.gr={sig:20};runFresh()"); let n = J(g, FILED);
+  assert.match(n.b, /closes after this quarter/); assert.doesNotMatch(n.b, /next quarter/); assert.match(n.b, /have 20\b/); assert.deepEqual(n.o, ["pet", "yes", "no"]);
+  g.run("G.me.gr={sig:500};runFresh()"); n = J(g, FILED);
+  assert.deepEqual(n.o, ["yes", "no"], "no answer that would do nothing"); assert.match(n.b, /You have the signatures you need/);
+  g.run(`G.run="seat";runFresh()`); assert.equal(J(g, `return G.inbox.find(i=>i.id==${c.id}).st`), "done", "nothing left to decide");
+});
+test("the comeback card says how many signatures a slot brings, not that you only learn something", () => {
+  const g = out(), c = ask(g), t = J(g, `const o=chxNow("i:${c.id}:pet"),f=(o.sure||[]).find(f=>f.t=="sig"),had=petHave("seat");inboxAct(${c.id},"pet");return{w:f&&f.w,real:petHave("seat")-had,say:(o.sure||[]).map(f=>chxSay(f).h).join(" ")}`);
+  assert.ok(t.real > 0); assert.equal(t.w, t.real, "the promised number is the number collected"); assert.match(t.say, new RegExp(t.real + " valid signatures")); assert.doesNotMatch(t.say, /learn more/);
+});
