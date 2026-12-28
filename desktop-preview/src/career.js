@@ -41,7 +41,7 @@ function kindFor(yr){let k=G.run;if(sitOut(yr)&&(k=="seat"||k=="none"))return"no
 function ensureCamp(explicit){if(G.camp&&G.camp.sp&&!G.camp.dead&&!G.camp.res)return;const yr=NEXTY();let k=kindFor(yr);if(k=="none"||!G.me){campStaffEnd();G.camp=null;return}if(G.camp&&G.camp.yr==yr&&G.camp.k==k&&!G.camp.dead)return;campStaffEnd();if(eligP(k)){G.run=k=G.off==0||G.off<0?"seat":"none";if(k=="none"||eligP(k)){G.camp=null;G.run="none";return}}
  G.camp=buildContest(k,yr);const C=G.camp;crewRivalEnter(C);fundsOpen(C);const s=cs(C,G.me);s.nid=cl(G.me.nid||fame(),4,97);wrSlate(C,s);risingStarEnter(C);s.cash=0;s.fav=cl(G.me.fav||0,-60,60);if(G.me.oo){s.gnd=cl(s.gnd+(G.me.oo.gnd||0),0,100);s.end=Math.min(3,s.end+(G.me.oo.end||0)+ooEndorse());G.me.oo.gnd=0;G.me.oo.end=0}G.me.eff=G.me.eff||{};C.hist=[];C.snap=null;C.fl=0;C.log.unshift({q:G.n.q,t:`you open a campaign for ${kn(contestOffice(C))}`});if(explicit)balFile(C);[...C.hop.D,...C.hop.R].forEach(c=>{if(c!==G.me&&c.out&&c.out.how=="defeated")C.log.push({q:G.n.q,t:`${c.nm}, who lost office in ${2027+Math.floor(c.out.q/4)}, is running again`})})}
 // Returns the refusal reason (empty string when accepted) because render0() clears msg after showing the toast.
-function setRun(k){if(k!="none"){if(!OFC[k]){const why="Unknown office.";msg=why;render();return why}const a=avail(k,NEXTY());if(!a.ok){const why=a.why;msg=why;render();return why}}if(k!=G.run&&NEXTY()==Y0()&&(typeof filingOpen=="function"?!filingOpen():G.n.q%4>=1)&&k!="none"){const why="The filing deadline for this year’s election has passed.";msg=why;render();return why}if(k!="none"&&!legal(k).ok){const why=`You cannot run: ${legal(k).bar}.`;msg=why;render();return why}const cur=G.camp,same=cur&&!cur.dead&&cur.k==k&&cur.yr==NEXTY()&&G.run==k;
+function setRun(k){if(k!="none"){if(!OFC[k]){const why="Unknown office.";msg=why;render();return why}const a=avail(k,NEXTY());if(!a.ok){const why=a.why;msg=why;render();return why}}if(k!=G.run&&NEXTY()==Y0()&&(typeof filingOpen=="function"?!filingOpen():G.n.q%4>=1)&&k!="none"){const why="The filing deadline for this year’s election has passed."+filWhy(G.home,NEXTY());msg=why;render();return why}if(k!="none"&&!legal(k).ok){const why=`You cannot run: ${legal(k).bar}.`;msg=why;render();return why}const cur=G.camp,same=cur&&!cur.dead&&cur.k==k&&cur.yr==NEXTY()&&G.run==k;
  // Refused nominations must not change the dated sit-out choice before the next campaign tick.
  if(!same&&cur&&!cur.dead&&cur.ph=="gen"&&inRace(cur)){const why=`You already hold the ${PN(G.me.p)} nomination for ${kn(cur.k)}; you cannot switch races now.`;msg=why;render();return why}
  if(G.off>=0){if(k=="none")G.me.nr={yr:seatYr(),q:G.n.q};else if(k=="seat"||k==({1:"gov",2:"pres"}[G.off]))delete G.me.nr}
@@ -154,7 +154,8 @@ function campTick(){const me=G.me,yr=Y0(),q=G.n.q;me.nid=cl((me.nid||fame())+(fa
  if(C.ph==="prim"&&inRace(C))endMarket(C);
  // A national nomination gives its warning a quarter ahead: the early states vote in January and the last primaries close in early June (docs/research/presidential-primary-calendar.md).
  if(C.ph=="prim"&&C.k=="pres"&&(rel==-1||rel==0)&&(C.fz||0)<rel+2){C.fz=rel+2;C.log.unshift({q:G.n.q,t:rel==-1?"the early states vote next quarter: the campaign you build now is what they see":"the early states begin voting; the nomination is decided when the last primaries close in early June"})}
- if(C.ph=="prim"&&rel==priQc(C))primResolve(C);
+ // ">=": a campaign saved after its state's primary quarter moved earlier (Alabama and Louisiana to March, Virginia to June) still holds that primary, at the next quarter. primResolve moves C.ph on, so it is held once.
+ if(C.ph=="prim"&&rel>=priQc(C)&&rel<=3)primResolve(C);
  if(C.ph=="gen"&&ey&&qy==2)debateRun(C);
  aiAct(C,ey?[.12,.2,.28,.4][qy]:.05);campEvents(C);
  // staff are paid from campaign funds
@@ -573,7 +574,7 @@ function electionPrep(){
  let lg;try{lg=legal(k0)}catch(e){return null}if(lg&&!lg.ok&&lg.perm)return null;
  const well=key==="pres"?MNYG.pres:key==="uss"||key==="gov"?MNYG[key]*G.S[G.home].pop:MNYG[key],have=G.cash,per=Math.max(.01,fundAmt(key,.5)),short=Math.max(0,well-have);
  if(!short)return null;
- const fil=own&&yr===NEXTY()&&typeof filingOpen=="function"&&typeof filTxt=="function"?{open:filingOpen(),left:typeof filingLeft=="function"?filingLeft():null,txt:filTxt(G.home,yr)}:null;
+ const fil=own&&yr===NEXTY()&&typeof filingOpen=="function"&&typeof filTxt=="function"?{open:filingOpen(),left:typeof filingLeft=="function"?filingLeft():null,txt:filTxt(G.home,yr,filKey(key))}:null;
  return{k:k0,key,yr,qs,well,have,per,slots:Math.ceil(short/per),perQ:slotMax(),day:elDay(yr),fil,bar:lg&&!lg.ok?lg.bar:"",name:officeFor(k0)?officeFor(k0).t:"your seat"}}
 function fundRaise(){const C=G.camp,k=C?contestOffice(C):"seat",a=fundAmt(k,rnd());G.cash+=a;if(C&&G.off>=0&&pch())C.abs+=0;return a}
 // ---- the election itself
