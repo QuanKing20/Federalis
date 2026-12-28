@@ -6,7 +6,8 @@ const { Bot } = require("../play/bot");
 const { STRATEGIES } = require("../play/strategies");
 const { previewLoader } = require("../play/preview-load");
 const PL = previewLoader();
-const CAREERS = [["OH","D",3],["OH","R",5],["TX","R",11],["TX","D",12],["CA","D",3],["CA","R",4],["PA","D",23],["PA","R",24],["GA","R",2],["NY","D",8]];
+const MIN = [["OH","D",3],["OH","D",5],["TX","D",11],["TX","D",12],["CA","R",3],["CA","R",4],["NY","R",8],["GA","D",2],["WA","R",31],["AZ","D",7],["FL","D",14],["MI","R",19]];
+const CAREERS = process.env.MINORITY ? MIN : [["OH","D",3],["OH","R",5],["TX","R",11],["TX","D",12],["CA","D",3],["CA","R",4],["PA","D",23],["PA","R",24],["GA","R",2],["NY","D",8]];
 const MODE = process.env.MODE || "";  // "starter" = files the 'Where to start' bills and works them with negotiate(); "starterwait" = files them and only waits
 const strategy = process.argv[2] || "strategist", Q = +process.argv[3] || 32;
 function bucket(w) { w = String(w || "");
@@ -24,19 +25,22 @@ function run(c) {
   const S = STRATEGIES[strategy], bot = new Bot({ st: c[0], pt: c[1], sd: c[2], start: S.start, se: S.se || "comp" }, { label: "f", controlled: S.controlled, load: PL });
   if (S.setup) S.setup(bot);
   const ctl = bot.g.run(`JSON.stringify((()=>{const o={};for(const ch of ["SH","SS"])o[ch]=G.ld[ch]&&G.ld[ch].maj;return o})())`);
+  if (MODE.startsWith("copy") || process.env.KEEP) bot.g.run("elect=function(){}"); // the player keeps the seat, so deaths show the bill process and not a lost election
   for (let i = 0; i < Q; i++) {
-    if (MODE.startsWith("starter")) { try { if (i % 4 == 0) { const xs = JSON.parse(bot.g.run(`JSON.stringify(typeof starterIdeas=="function"?starterIdeas().map(x=>x.text):[])`)); for (const t of xs.slice(0, 1)) bot.file(t); }
+    if (MODE.startsWith("copy")) { try { if (i % 4 == 0 && i < 28) bot.g.run(`(()=>{const c=pch(),seen=new Set(G.bills.concat(G.done,G.arch||[]).filter(b=>b.sp.id==0).map(b=>b.t));let n=0;for(const src of G.bills.concat(G.done).filter(x=>x.p&&x.p.length&&x.lvl=="S"&&x.sp.id!=0&&!x.req)){if(n>=2)break;const t="Copy "+src.t.slice(0,30)+" "+G.n.q+n;const b=mkB(t,JSON.parse(JSON.stringify(src.p)),{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,c,false);n++}})()`);
+        if (MODE == "copy") bot.negotiate(2); } catch (e) {} }
+    else if (MODE.startsWith("starter")) { try { if (i % 4 == 0) { const xs = JSON.parse(bot.g.run(`JSON.stringify(typeof starterIdeas=="function"?starterIdeas().map(x=>x.text):[])`)); for (const t of xs.slice(0, 1)) bot.file(t); }
         if (MODE == "starter") bot.negotiate(2); } catch (e) {} }
     else { try { S.quarter(bot, i); } catch (e) {} }
     bot.tick(); }
   const rows = JSON.parse(bot.g.run(`JSON.stringify([...G.bills,...G.done,...(G.arch||[])].filter(b=>b.sp&&b.sp.id==0&&!b.req&&b.lvl=="S").map(b=>{const h=b.hist||[],has=r=>h.some(e=>r.test(e.ev+": "+e.t));
-    return {t:b.t,st:b.st,why:b.why||"",heard:h.some(e=>e.ev=="hearing"&&/Hearing before|waived/.test(e.t))||has(/markup/),reported:h.some(e=>e.ev=="markup"&&/to report/.test(e.t)),first:!!(b.pass&&b.pass[b.org]),second:!!(b.pass&&Object.keys(b.pass).length>=2),law:b.st=="law",org:b.org,small:(b.p||[]).length<=2}}))`));
+    return {t:b.t,st:b.st,why:b.why||"",heard:h.some(e=>e.ev=="hearing"&&/Hearing before|waived/.test(e.t))||has(/markup/),reported:h.some(e=>e.ev=="markup"&&/to report/.test(e.t)),first:b.st=="law"||!!(b.pass&&b.pass[b.org]),second:b.st=="law"||!!(b.pass&&Object.keys(b.pass).length>=2),law:b.st=="law",org:b.org,small:(b.p||[]).length<=2}}))`));
   return { c, ctl: JSON.parse(ctl), maj: bot.g.run("G.me.p"), rows }; }
 if (process.env.ONE) { const [st, pt, sd] = process.env.ONE.split(","); console.log(JSON.stringify(run([st, pt, +sd]))); return; }
 const cp = require("node:child_process"), res = [];
 let pend = CAREERS.length;
 const all = [];
-for (const c of CAREERS) { const p = cp.spawn(process.execPath, [__filename, strategy, String(Q)], { env: { ...process.env, MODE, ONE: c.join(",") } }); let out = ""; p.stdout.on("data", d => out += d); p.on("close", () => { try { all.push(JSON.parse(out.trim().split("\n").pop())); } catch (e) { console.error("failed", c, out.slice(-200)); } if (!--pend) report(all); }); }
+for (const c of CAREERS) { const p = cp.spawn(process.execPath, [__filename, strategy, String(Q)], { env: { ...process.env, MODE, MINORITY: process.env.MINORITY || "", ONE: c.join(",") } }); let out = ""; p.stdout.on("data", d => out += d); p.on("close", () => { try { all.push(JSON.parse(out.trim().split("\n").pop())); } catch (e) { console.error("failed", c, out.slice(-200)); } if (!--pend) report(all); }); }
 function report(all) {
   const T = { careers: all.length, filed: 0, heard: 0, reported: 0, first: 0, second: 0, law: 0, live: 0 }, why = {}, byCtl = { friendly: { ...T, careers: 0 }, hostile: { ...T, careers: 0 } };
   for (const r of all) { const friendly = r.ctl.SH === r.maj && r.ctl.SS === r.maj, g = byCtl[friendly ? "friendly" : "hostile"]; g.careers++;

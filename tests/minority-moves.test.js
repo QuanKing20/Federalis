@@ -1,0 +1,57 @@
+"use strict";
+// Moves for the minority party: a majority carrier, amending into a majority bill, a hearing for a vote.
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs");
+const { previewLoader } = require("../tools/qa/play/preview-load");
+const load = previewLoader();
+const J = (g, code) => JSON.parse(g.run(`JSON.stringify(${code})`));
+function setup() {
+  const g = load();
+  g.run('newGame({st:"OH",pt:"D",sd:3,nm:"Mn QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}');
+  g.run("elect=function(){}");
+  g.run(`(()=>{const c=pch(),src=G.bills.find(x=>x.p&&x.p.length&&x.lvl=="S"&&x.sp.id!=0&&!x.req);const b=mkB("Mn Act",JSON.parse(JSON.stringify(src.p)),{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,c,false);G.mnT=b.id;const C=cmte(b.ch,b.cm),ch=who(C.chair);ch.ideo=ch.p=="R"?5:-5;let n=0;for(const m of members(b.ch)){if(!m.P&&m.p==ch.p&&m.id!=ch.id&&n<5){m.ideo=b.i;m.loy=.4;n++}}})()`);
+  return g;
+}
+const BILLQ = (g, e) => J(g, `(()=>{const b=G.bills.concat(G.done).find(x=>x.id==G.mnT);return ${e}})()`);
+const tickTo = (g, cond) => { for (let i = 0; i < 12 && !J(g, cond); i++) g.run("tick()"); return J(g, cond); };
+
+test("a minority member stuck behind the other party's chair is offered majority carriers, once", () => {
+  const g = setup();
+  assert.ok(tickTo(g, `G.inbox.some(i=>i.sub=="mccarry"&&i.st=="open")`), "an offer appears");
+  const c = J(g, `(()=>{const i=G.inbox.find(i=>i.sub=="mccarry");return{n:i.cands.length,opts:i.opts.map(o=>o.id),body:i.body,ps:i.cands.map(id=>who(id).p),chair:cmte(G.bills.find(b=>b.id==i.bill).ch,G.bills.find(b=>b.id==i.bill).cm).chair}})()`);
+  assert.ok(c.n >= 1 && c.n <= 3); assert.ok(c.opts.includes("mcno"));
+  const cp = J(g, `who(${c.chair}).p`); assert.ok(c.ps.every(p => p === cp), "all carriers are of the chair's party");
+  assert.match(c.body, /you stay the author/);
+  g.run("tick();tick()"); assert.equal(J(g, `G.inbox.filter(i=>i.sub=="mccarry").length`), 1, "one card per bill");
+});
+test("a carrier changes the chair's view and the members' votes, costs a slot, and is remembered", () => {
+  const g = setup(); tickTo(g, `G.inbox.some(i=>i.sub=="mccarry"&&i.st=="open")`);
+  const r = J(g, `(()=>{const it=G.inbox.find(i=>i.sub=="mccarry"),b=G.bills.find(x=>x.id==it.bill),C=cmte(b.ch,b.cm),ch=who(C.chair);
+   const before={ok:chairOK(ch,b,0),n:members(b.ch).filter(m=>!m.P&&vote(m,bv(b,b.p))>0).length};G.cap=3;const m=who(it.cands[0]);m.chr="keeper";const t=mcAct(it,"mc0");
+   const after={ok:chairOK(ch,b,0),n:members(b.ch).filter(m=>!m.P&&vote(m,bv(b,b.p))>0).length,mc:b.mc,spid:b.sp.id,cos:b.cos.includes(m.id),cap:G.cap,mem:(m.mem||[]).some(x=>/carried your bill/.test(x.t||"")),t};return{before,after,id:m.id}})()`);
+  assert.equal(r.after.mc, r.id); assert.equal(r.after.spid, 0, "the player stays the author"); assert.ok(r.after.cos);
+  assert.equal(r.after.cap, 2, "one slot"); assert.ok(r.after.mem, "the carrier remembers");
+  assert.ok(r.after.n >= r.before.n, "no member loses a Yea"); assert.ok(r.after.ok || r.after.n > r.before.n, "the chair or the count moves: " + JSON.stringify(r));
+});
+test("each kind of member asks for something different", () => {
+  const out = {};
+  for (const k of ["dealer", "keeper", "crusader", "fighter", "climber", "homebody"]) {
+    const g = setup(); tickTo(g, `G.inbox.some(i=>i.sub=="mccarry"&&i.st=="open")`);
+    out[k] = J(g, `(()=>{const it=G.inbox.find(i=>i.sub=="mccarry");G.cap=3;const m=who(it.cands[0]);m.chr="${k}";m.cat=m.cat==null?0:m.cat;const t=mcAct(it,"mc0");return{t,cap:G.cap,dl:G.dl.filter(d=>d.mid==m.id&&d.st=="open").length,ob:(G.ob||[]).filter(o=>o.cr==m.id&&o.st=="open").length}})()`);
+  }
+  assert.equal(out.fighter.cap, 1, "a fighter wants you beside them: two slots in all");
+  assert.match(out.climber.t, /lead/); assert.match(out.homebody.t, /name stays out/);
+  assert.ok(out.dealer.dl + out.dealer.ob >= 1 && out.keeper.dl + out.keeper.ob >= 1 && out.crusader.dl >= 1, "dealer, keeper and crusader leave a debt: " + JSON.stringify(out));
+  assert.equal(new Set(Object.values(out).map(x => x.t)).size >= 5, true, "the answers differ");
+});
+test("a player who ignores the offer sees no change", () => {
+  const a = setup(), b = setup();
+  for (let i = 0; i < 6; i++) { a.run("tick()"); b.run("tick()"); }
+  const s = g => BILLQ(g, `[b.st,b.age,b.mc==null,b.hs||0]`);
+  assert.deepEqual(s(a), s(b));
+  assert.ok(BILLQ(a, "b.mc==null"));
+});
+test("shipped: script tag, inventory entry and research note", () => {
+  assert.match(fs.readFileSync("desktop-preview/index.html", "utf8"), /src\/minority\.js/);
+  assert.ok(JSON.parse(fs.readFileSync("desktop-preview/tools/runtime-profile/inventory.json", "utf8"))["src/minority.js"]);
+  assert.ok(fs.existsSync("docs/research/minority-moves.md"));
+});
