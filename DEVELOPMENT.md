@@ -1,5 +1,8 @@
 # Development log
 
+## Portrait freeze (owner review)
+Six identities were removed from the desktop face list; 265 remain. Their image files stay in the package, so restoring one means restoring its catalog entry and re-pinning. A save that used one gets a different compatible face. No new portraits are to be made.
+
 ## Done (Milestone 0: foundation)
 - Original game backed up in `legacy/`.
 - Split single 36 KB HTML file into `src/` modules + `style.css`; still runs offline from `index.html`.
