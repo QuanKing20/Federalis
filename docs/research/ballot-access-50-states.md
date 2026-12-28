@@ -74,7 +74,7 @@ The first pass read the petition section of some states and missed a separate fe
 
 Two states have no checked office: Arizona and Arkansas. Single offices also remain estimates in New Mexico (state senate), South Dakota (legislature), Alaska state offices, California except governor, Michigan governor, North Dakota legislature, and the offices not listed for the earlier states. Nothing from these lines is used in the game.
 
-What was tried for each (so nobody repeats it), all on 2026-12-28:
+What was tried for each before the fourth pass, all on 2026-12-28 (kept so nobody repeats it; where the fourth pass above gives a source for Alabama, Illinois, South Carolina or Tennessee, that source is the one used):
 - **Alabama:** the party sets the fee (cap of 2% of salary in the election handbook). The Secretary of State candidate page returned 404. The game has one fee per office, not one per party.
 - **Arkansas:** party-set fees (news reports only); the Secretary of State candidate page returned 404.
 - **Arizona:** the statute (ARS 16-322, read earlier) sets 0.25% of the party's qualified signers statewide (0.5% for U.S. House and legislature); the count of qualified signers is published in the Secretary of State's candidate guide, which refused access (HTTP 403). Not derived without it.
