@@ -508,11 +508,11 @@ test("launcher: a lost primary is announced in the quarter it happens, and Novem
       render = (o => o)(render); G.bills = []; G.me.acc = G.me.acc || []; G.cash = 900; G.run = "ush"; G.camp = null; ensureCamp();
       const C = G.camp, pp = G.me.p, rv = freshFor("USH", C.dl, pp); regCand(C, rv); C.hop[pp] = [G.me, rv]; cs(C, rv).nid = 99; cs(C, rv).gnd = 90; cs(C, rv).end = 3; cs(C, G.me).nid = 5; cs(C, G.me).gnd = 2; C.ph = "prim"; G.mm = []; primResolve(C);
       const m = (G.mm || []).find(x => /^primlose/.test(x.k));
-      const out = { m: m ? m.kicker + "|" + m.lines.map(l => l.join(" ")).join(" ") : null, outk: G.camp && G.camp.out, win: rv.nm };
+      const out = { m: m ? m.kicker + "|" + m.lines.map(l => l.join(" ")).join(" ") : null, outk: G.camp && G.camp.out, win: rv.nm, ms: (G.ms || []).filter(x => /^primlose/.test(x.k)).map(x => x.t) };
       G.me.loss = { yr: 2028, ok: "seat", w: "Opal Keane", wp: "R", prim: false, ws: 56.2, sh: 43.8, of: "state legislative" }; G.off = -1; QREP = null; G.mm = []; tab = "Office"; render();
       out.hero = (document.querySelector(".office-head-line") || document.querySelector(".dk-hero") || {}).innerText || ""; return out;
     });
-    assert.ok(r.m, "the primary loss has its own card at the primary: " + JSON.stringify(r)); assert.match(r.m, /^Lost the primary\|/); assert.ok(r.m.includes(r.win), "names the winner of the nomination");
+    assert.ok(r.m, "the primary loss has its own card at the primary: " + JSON.stringify(r)); assert.match(r.m, /^Lost the primary\|/); assert.equal(r.ms.length, 1, "the history records the lost primary once: " + JSON.stringify(r.ms)); assert.match(r.ms[0], /^Lost the (Democratic|Republican) primary for .+/, r.ms[0]); assert.ok(r.m.includes(r.win), "names the winner of the nomination");
     assert.match(r.hero, /You lost the state legislative race to Opal Keane, 56\.2% to 43\.8%/, r.hero);
   });
 });
@@ -605,5 +605,15 @@ test("launcher History: only the first and last markers carry your portrait; eve
     await newCareer(p); await p.evaluate(() => { for (let i = 0; i < 24; i++) tick(); G.ms = G.ms || []; G.ms.push({ q: qlab(G.n.q - 14), t: "Won the state legislative race" }, { q: qlab(G.n.q - 8), t: "Lost the primary" }); tab = "History"; render(); }); await p.waitForTimeout(800);
     const r = await p.evaluate(() => { const m = [...document.querySelectorAll(".cpr-mk")]; return { n: m.length, faces: m.filter(e => e.querySelector(".cpr-face img, .cpr-face svg") && !e.querySelector(".cpr-badge")).length, badges: m.filter(e => e.querySelector(".cpr-badge i")).length }; });
     assert.ok(r.n >= 4, JSON.stringify(r)); assert.equal(r.faces, 2, JSON.stringify(r)); assert.equal(r.badges, r.n - 2, JSON.stringify(r));
+    const g = await p.evaluate(() => {
+      const h2 = document.querySelector("#cp-rec-t").textContent, sub = document.querySelector(".cpr-sub").textContent, sec = document.querySelector(".cp-record").getBoundingClientRect();
+      const pts = [...document.querySelectorAll(".cpr-pt")], lines = [...document.querySelectorAll(".cpr-ln")], mk = [...document.querySelectorAll(".cpr-mk")];
+      const gaps = lines.map((l, i) => { const a = l.getBoundingClientRect(), b = pts[i].getBoundingClientRect(); return { dy: Math.round(b.top + b.height / 2 - a.bottom), dx: Math.round((b.left + b.width / 2) - (a.left + a.width / 2)), h: Math.round(a.height) }; });
+      return { h2, sub, bottom: Math.round(sec.bottom), gaps, n: mk.length };
+    });
+    assert.ok(!/job approval/i.test(g.h2) && /lost|win|defeat|milestone|race/i.test(g.h2), "headline tells the career: " + g.h2);
+    assert.ok(/Job approval is/.test(g.sub), g.sub);
+    assert.ok(g.bottom <= 850, "timeline and chart fit the first screen at 1440x900, bottom at " + g.bottom);
+    for (const q of g.gaps) assert.ok(Math.abs(q.dx) <= 2 && q.dy >= -2 && q.dy <= 8 && q.h >= 6, "each caption hangs on a line that reaches its point: " + JSON.stringify(g.gaps));
   });
 });
