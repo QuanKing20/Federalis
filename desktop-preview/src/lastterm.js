@@ -9,9 +9,11 @@ const LTOPS=new Set(["ltpress","ltcarry","ltride","ltbrief","ltsay","ltrefuse","
 // {yr, eq, left, why}: the player holds office, is leaving it at the election of year yr, and the election is no more than 4 quarters away.
 function ltOn(){try{const me=G.me;if(!me||G.off<0||G.off>5||!me.id&&me.id!==0)return null;
  const yr=typeof seatYr=="function"?seatYr():NEXTY(),eq=(yr-2027)*4+3,left=eq-G.n.q,C=G.camp&&!G.camp.dead&&G.camp.yr==yr?G.camp:null;
- let why=null;if(C&&C.out==="primary")why="primary";else if(me.nr&&me.nr.yr==yr&&!(C&&C.ph))why="sit";
+ let why=null;if(C&&C.out==="primary")why="primary";else if(!C&&ltBar())why="term";else if(me.nr&&me.nr.yr==yr&&!(C&&C.ph))why="sit";
  else if(!C&&!me.nr&&typeof filingOpen=="function"&&!filingOpen()&&G.n.q>(yr-2027)*4+filQ(G.home,yr))why="late"; // filing closed and nothing was filed
  if(!why||left<0||left>4)return null;return{yr,eq,left,why}}catch(e){return null}}
+// the rule that keeps the player from seeking the office they hold again (a term limit), in the words of eligP, or "" when they may run
+function ltBar(){const k=["seat","gov","pres","ss","ush","uss"][G.off];if(!k||plAge()<MINAGE[k])return"";return eligP(k)||""}
 // the member from the player's party who would take the seat if the party holds it: the nominee of an open contest, else null
 function ltHeir(L){try{const C=G.camp;if(!C||C.yr!=L.yr||!C.nom)return null;const w=C.nom[G.me.p];return w&&!w.P&&w.id!=null?w:null}catch(e){return null}}
 // the live bill of the player's that is closest to passing in its own chamber, and the member who would carry it on
@@ -22,7 +24,7 @@ function ltBill(){const c=typeof pch=="function"?pch():null;if(!c)return null;le
 function ltRec(){const me=G.me;return me.lt||(me.lt={})}
 function ltNm(m){return m?(typeof fbNm=="function"?fbNm(m,m.ch||"SH"):m.nm):"a colleague"}
 const LTWHY={primary:"You lost the primary, so you are not on the November ballot.",sit:"You decided not to run again.",late:"Filing for your seat has closed and you did not file, so you are not on the November ballot."};
-function ltWhy(L){if(L.why=="sit"){const n=G.me.nr||{};if(n.missed)return"You missed the filing deadline, so you are not on the November ballot.";const f=typeof filingOpen=="function"&&filingOpen();if(f)return"You have said you will not run again. Filing is still open, so you can change your mind until it closes.";}return LTWHY[L.why]}
+function ltWhy(L){if(L.why=="sit"){const n=G.me.nr||{};if(n.missed)return"You missed the filing deadline, so you are not on the November ballot.";const f=typeof filingOpen=="function"&&filingOpen();if(f)return"You have said you will not run again. Filing is still open, so you can change your mind until it closes.";}if(L.why=="term"){const b=ltBar();return b?`You cannot run for this office again: ${b}.`:"You cannot run for this office again."}return LTWHY[L.why]}
 const ltExec=()=>G.off==1||G.off==2;
 // what is handed on, in the words of the office: only a legislator has a seat and a district file; a President or governor hands on an office and a briefing
 const ltJob=()=>G.off==2?"President":"governor",ltFile=()=>ltExec()?"the transition briefing":"the district file";
@@ -54,7 +56,12 @@ function ltTick(){const L=ltOn();if(!L)return;const me=G.me,R=ltRec(),k=L.yr;
  if(L.left<=2&&R["a"+k])ltWordCard(L)}
 // The last day belongs after the election, when the player knows who won. Someone who is leaving by choice (or lost a primary) gets the calm version of the scene: the winner may be a friend or from the other party, and the keys go to them either way.
 function ltMark(){try{const c=pch();return c?{ch:c,i:members(c).findIndex(m=>m.P)}:null}catch(e){return null}}
-function ltExit(yr,mark,w){try{const R=ltRec();if(!R["a"+yr]||R["L"+yr])return;let win=w||(mark&&mark.i>=0&&members(mark.ch)[mark.i])||null;if(win&&(win.P||win.id==null))win=null;ltLast(yr,win,G.off==1||G.off==2||!!(mark&&mark.ex),false)}catch(e){}}
+function ltExit(yr,mark,w){try{const R=ltRec(),ex=!!(mark&&mark.ex);if(!R["a"+yr]&&!ex||R["L"+yr])return;let win=w||(mark&&mark.i>=0&&members(mark.ch)[mark.i])||null;if(win&&(win.P||win.id==null))win=null;ltLast(yr,win,ex,false,mark&&mark.lv)}catch(e){}}
+// Every other way out of an executive office at an election (a second term served, a run for another office, a win that carries the player up): called once the results are in, it does nothing when the card is already there.
+function ltLeft(yr,held){if(held!==1&&held!==2||G.off===held)return;exStale();closeOfficeItems();/* nominations, rules and the budget belong to the successor from election night, not a quarter later */ltExit(yr,{ex:1,lv:held==2?"F":"S"},held==2?G.prs:G.gov)}
+// What the briefing holds, counted from the office as it stands. Pure.
+function ltPack(l){try{const A=ags(l),v=A.filter(a=>!headOf(a)).length,o=G.ex.ord.filter(x=>x.l==l&&x.st=="active").length,b=G.bills.filter(x=>x.st=="exec"&&(x.lvl=="F"?"F":"S")==l).length,c=G.ct.cs.filter(x=>x.st!="closed"&&(x.lv||x.l)==l).length;
+ return[`${A.length} departments${v?`, ${v} without a confirmed head`:""}`,o?nn(o,"order")+" in force":"",b?nn(b,"bill")+" waiting for a signature":"",c?nn(c,"case")+" before the courts":""].filter(Boolean).join("; ")}catch(e){return""}}
 // An executive's last word to the people who run the agencies: it changes how they leave and how they remember you.
 function ltAgencyHeads(){const l=G.off==2?"F":"S";try{return ags(l).map(a=>({a,h:headOf(a)})).filter(x=>x.h&&!x.h.P)}catch(e){return[]}}
 function ltWordCard(L){try{const k=L.yr,R=ltRec();if(!ltExec()||R["w"+k])return;const hs=ltAgencyHeads();if(!hs.length)return;R["w"+k]=G.n.q;
@@ -86,7 +93,7 @@ function ltAct(it,oid){const me=G.me,R=ltRec(),L=ltOn()||{yr:Y0()};
   R.heir="refused";remember(H,"slight",-3,"you gave them no help when you left",0);pub("press",-.3,`You gave your party's nominee no help`);return`You gave ${H.nm} nothing. They will notice, and so will the people who ask them about it.`}
  if(it.sub=="ltword"){if(oid=="ltnoword")return"You left without instruction. The agencies will take their lead from the next administration.";const hs=ltAgencyHeads();for(const x of hs){remember(x.h,"help",3,"you told them what must not be undone when you left",0);x.a.mor=Math.min(100,(x.a.mor||50)+4)}R.word=hs.length;pub("order",.3,"You told your agency heads what must not be undone");return`You gathered ${hs.length} agency heads and told them what you wanted kept. They will remember it, and morale in those agencies holds through the handover.`}
  if(it.sub=="ltlast"){const W=who(it.mid);
-  if(oid=="ltwalk"&&W&&!W.P){R.last="walk";remember(W,"help",5,it.calm?"you walked them through the office before you left":"you walked them through the office the day you lost",0);pub("press",.5,`You walked ${W.nm} through the office`);return`You showed ${W.nm} the rooms, the files and the people who know where things are. They will remember who did it.`}
+  if(oid=="ltwalk"&&W&&!W.P){if(it.pk){R.last="brief";remember(W,"help",5,"you gave them a full transition briefing",0);pub("press",.5,`You gave ${W.nm} a full transition briefing`);return`You gave ${W.nm} the transition briefing and a day of your time: ${it.pk}. They will remember who did it.`}R.last="walk";remember(W,"help",5,it.calm?"you walked them through the office before you left":"you walked them through the office the day you lost",0);pub("press",.5,`You walked ${W.nm} through the office`);return`You showed ${W.nm} the rooms, the files and the people who know where things are. They will remember who did it.`}
   if(oid=="ltstaff"){R.last="staff";try{const o=oo();o.org=(o.org||0)+1}catch(e){}pub("press",.3,"You found places for your staff");return"You spent the day on the phone finding your staff their next jobs. They will be in your corner when you need them."}
   R.last="silent";pub("press",-.1,"You left without a word");return"You cleared your desk and left. Nobody wrote about it."}
  if(it.sub=="ltfare"){const ap=typeof appr=="function"?appr():50,good=ap>=55&&(me.lost||0)<=1;
@@ -102,13 +109,13 @@ function ltAct(it,oid){const me=G.me,R=ltRec(),L=ltOn()||{yr:Y0()};
 function ltAfter(){const R=G.me&&G.me.lt;if(!R)return"";const a=[];
  if(R.fw=="speech")a.push("You left with a farewell speech.");else if(R.fw=="quiet")a.push("You left quietly, and your staff remembered it.");else if(R.fw=="score")a.push("You left with an attack on the floor, and it is still talked about.");
  if(R.heir=="briefed")a.push("Your successor owes you the file you handed over.");else if(R.heir=="refused")a.push("Your successor remembers that you gave no help.");
- if(R.last=="walk")a.push("The winner remembers that you walked them through the office.");else if(R.last=="staff")a.push("Your staff found their next jobs, and they remember who made the calls.");else if(R.last=="silent")a.push("You left without a word.");
+ if(R.last=="brief")a.push("Your successor remembers the transition briefing you gave them.");else if(R.last=="walk")a.push("The winner remembers that you walked them through the office.");else if(R.last=="staff")a.push("Your staff found their next jobs, and they remember who made the calls.");else if(R.last=="silent")a.push("You left without a word.");
  if(R.bill=="handed")a.push("Your last bill went on without you.");return a.join(" ")}
 
 // A general election lost: the seat changes hands on election night, so the weeks before the oath are compressed into one card, one decision about the last day.
-function ltLoss(C,w){try{const win=w&&!w.P&&w.id!=null?w:null;ltLast(C.yr,win,C.k=="gov"||C.k=="pres",true)}catch(e){}}
-function ltLast(k,win,ex,lost){try{const me=G.me,R=ltRec();if(R["L"+k])return;R["L"+k]=G.n.q;for(const i of G.inbox)if(i.st==="open"&&/^lt(bill|heir|fare|word)$/.test(i.sub||"")){i.st="expired";i.end=G.n.q;i.res=`The ${ltExec()?"office":"seat"} has changed hands.`}const other=win&&win.p!=me.p,fr=win&&win.p==me.p,bw=R.res&&win&&R.res.id==win.id&&R.res.backed;
- post("lt",{key:"ltL"+k,sub:"ltlast",calm:lost?0:1,tag:"Your last day",mid:win?win.id:null,pri:lost?99:16,dl:1,t:lost?`Your last day in office, after losing to ${win?win.nm:"your opponent"}`:`Your last day in office, before ${win?win.nm:"your successor"} is sworn in`,
-  body:`${win?`${win.nm} (${win.p}) won the ${ex?"office":"seat"}${other?`, from the other party, and will take it at the oath`:fr?`${bw?", the person you backed,":""} for your party and will take it at the oath`:" and will take it at the oath"}.`:`Your opponent takes the ${ex?"office":"seat"} at the oath.`} The keys are yours until then. You can spend this last day on ${win?(other?"the person from the other side who comes next, ":"the person who comes next, "):""}the people who worked for you, or on nothing.`,
+function ltLoss(C,w){try{const win=w&&!w.P&&w.id!=null?w:null;ltLast(C.yr,win,C.k=="gov"||C.k=="pres",C.out!=="primary",C.k=="pres"?"F":"S")}catch(e){}}
+function ltLast(k,win,ex,lost,lv){try{const me=G.me,R=ltRec();if(R["L"+k])return;R["L"+k]=G.n.q;for(const i of G.inbox)if(i.st==="open"&&/^lt(bill|heir|fare|word)$/.test(i.sub||"")){i.st="expired";i.end=G.n.q;i.res=`The ${ex?"office":"seat"} has changed hands.`}const other=win&&win.p!=me.p,fr=win&&win.p==me.p,bw=R.res&&win&&R.res.id==win.id&&R.res.backed,pk=ex&&win?ltPack(lv||"S"):"",up=G.off>=0;
+ post("lt",{key:"ltL"+k,sub:"ltlast",calm:lost?0:1,pk:pk||undefined,tag:"Your last day",mid:win?win.id:null,pri:lost?99:16,dl:1,t:lost?`Your last day in office, after losing to ${win?win.nm:"your opponent"}`:`Your last day in office, before ${win?win.nm:"your successor"} is sworn in`,
+  body:`${win?`${win.nm} (${win.p}) ${ex&&up&&lv=="S"&&G.gov===win&&!govUpC(G.home,k)?"takes over":"won"} the ${ex?"office":"seat"}${other?`, from the other party, and will take it at the oath`:fr?`${bw?", the person you backed,":""} for your party and will take it at the oath`:" and will take it at the oath"}.`:`Your opponent takes the ${ex?"office":"seat"} at the oath.`} ${pk?`The transition briefing is ready for them: ${pk}. `:""}The keys are yours until then. You can spend this last day on ${win?(other?"the person from the other side who comes next, ":"the person who comes next, "):""}the people who worked for you, or on nothing.`,
   why:"Each choice is remembered by the people it touches, and the first story after you leave opens from it.",
-  opts:[...(win?[{id:"ltwalk",l:`Walk ${win.nm} through the office`}]:[]),{id:"ltstaff",l:"Spend the day placing your staff"},{id:"ltsilent",l:"Clear your desk and say nothing"}]})}catch(e){}}
+  opts:[...(win?[{id:"ltwalk",l:pk?`Give ${win.nm} the transition briefing`:`Walk ${win.nm} through the office`}]:[]),...(up?[]:[{id:"ltstaff",l:"Spend the day placing your staff"}]),{id:"ltsilent",l:"Clear your desk and say nothing"}]})}catch(e){}}
