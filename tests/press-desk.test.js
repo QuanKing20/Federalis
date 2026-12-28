@@ -81,7 +81,7 @@ test("stories in an older save read normally: no person stored, no running-story
 // ---- on the page, through the real launcher
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
 nodeTest("the page shows the paper's own stories, what the rivals lead with, and who left a story out", { skip: chromium ? false : "playwright is not installed", timeout: 200000 }, async () => {
-  const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs"), G1 = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47871, desktop: true }); await G1.listen(); const B = await chromium.launch({ args: ["--disable-gpu"] });
+  const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs"), G1 = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30941, desktop: true }); await G1.listen(); const B = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await B.newContext({ viewport: { width: 1280, height: 720 } })).newPage(), err = []; p.on("pageerror", e => err.push(e.message));
     await p.goto(G1.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(500);

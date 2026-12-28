@@ -2976,3 +2976,18 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-columns{grid-template-columns:minmax(0,1fr) !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-columns>.stack:empty{display:none}
 }
+
+/* Sample sentences line up in rows whatever their length. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-editor.doc button.dfx[data-tpl]{align-self:stretch !important;align-content:start !important}
+/* Stories in a small window or an enlarged screen: the lead headline shrinks and the chronology moves below, so the first choices of a waiting story show without scrolling. */
+@media (max-width:1300px),(max-height:740px){
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .ch67-lane:first-of-type .ch67-card:first-of-type h3{font-size:1.75rem !important;line-height:1.15 !important}
+}
+@media (max-width:1160px){
+ html[data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .ch67-sb-body{grid-template-columns:minmax(0,1fr) !important}
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .ch67-lane:first-of-type .ch67-card.has-face:first-of-type{grid-template-columns:120px minmax(0,1fr);padding-top:14px}
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .ch67-lane:first-of-type .ch67-card.has-face:first-of-type > .ch67-face{width:120px}
+}
+@media (max-width:1040px){
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .ch67-lane:first-of-type .ch67-card:first-of-type h3{font-size:1.5rem !important}
+}
