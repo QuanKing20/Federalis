@@ -19,7 +19,7 @@ function chxSnap(sid){const s=sid!=null&&G.sx?G.sx.st.find(x=>x.id==sid):null,o=
  for(const g in G.grp||{})o.grp[g]=G.grp[g].rel;for(const d of G.dl||[])o.dl.set(d.id,d.st);for(const x of G.ob||[])o.ob.add(x.id+x.st);
  for(const b of G.bills||[])if(b.sp&&b.sp.id===0)o.cmt.set(b.id,Object.keys(b.cmt||{}).filter(k=>b.cmt[k]>0).length);
  try{if(G.camp&&!G.camp.dead)o.fav=cs(G.camp,G.me).fav}catch(e){}
- if(G.off===1&&G.S[G.home])o.res=G.S[G.home].res;if(typeof G.me.nid=="number")o.nid=G.me.nid;return o}
+ if(G.S[G.home])o.res=G.S[G.home].res*G.S[G.home].pop;/* res is dollars per resident, pop is millions */if(typeof G.me.nid=="number")o.nid=G.me.nid;return o}
 // The difference between two moments, as facts. k identifies the same fact across tries, d is its direction, w its size.
 function chxFacts(a,rec,sid){const b=chxSnap(sid),F=[],put=x=>F.push(x),who1=new Map();
  for(const e of rec){if(e.pub){if(!e.w)continue;const p=F.find(x=>x.t=="pub");if(p){p.w+=e.w;if(Math.abs(e.w)>Math.abs(p.top||0)){p.txt=e.tx;p.top=e.w}}else put({t:"pub",k:"pub",w:e.w,top:e.w,txt:e.tx});continue}
