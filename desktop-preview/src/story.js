@@ -124,7 +124,7 @@ function sxInbox(it,oid,done,actor){const s=G.sx.st.find(x=>x.id==it.sid);
  if(oid=="sxfile"||oid=="go"&&!(it.opts||[]).some(o=>o.id==="sxfile")){
   // Older saves can hold two "go" buttons that cannot be told apart: open the file on the first click and separate them for the next one.
   if(oid=="go"&&(it.opts||[]).filter(o=>o.id==="go").length>1){const nav=it.opts.find(o=>o.id==="go"&&o.l==="Open the case file");if(nav)nav.id="sxfile"}
-  tab="Stories";SXV=it.sid;return render()}
+  return sxOpenFile(it.sid)}
  if(s.due<G.n.q)return render();
  if(s.k==="prj"&&(oid==="fund"||oid==="rally")){const shown=it.opts.find(o=>o.id===oid),options=sxShownOptions(it),live=options.find(o=>o.id===oid);
   if(!live||(actor!=null?actor!==live.actor:!shown||shown.l!==live.l||shown.actor!==live.actor)){it.opts=options;msg="The project team changed. Review who will do the work and choose again.";return render()}
