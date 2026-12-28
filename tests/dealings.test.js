@@ -80,7 +80,7 @@ test("a new member meets every kind or nearly every kind within two years, one v
 });
 test("after a no the player hears what would have worked", () => {
   const g = game(), r = J(g, `(()=>{const m=others().find(x=>x.p==G.me.p&&x.id!=G.ld[CH].lead&&x.id!=G.ld[CH].min),L=chLeader(m,CH);only([[m,"loyalist"]]);fixV(x=>x===L?-1:x===m?.5:null);m.rel=40;G.met={};talk(m.id,MY.id);cvAct("ask");return{l:G.cv.lines.at(-1),L:L.nm,c:MY.cmt&&MY.cmt[m.id]||0}})()`);
-  assert.equal(r.c, 0); assert.equal(r.l, `What would have worked: talking to ${r.L} first. Where ${r.L} goes, they go.`);
+  assert.equal(r.c, 0); assert.equal(r.l, `For a firm yes: talking to ${r.L} first. Where ${r.L} goes, they go.`);
 });
 test("everything here is the same on every run and survives a save", () => {
   const run = () => { const g = game(7); g.run(`for(let i=0;i<10;i++){G.mm=[];try{if(G.en)enClose()}catch(e){}tick(1)}`); return g; }, a = run(), b = run();

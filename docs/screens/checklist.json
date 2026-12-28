@@ -153,7 +153,10 @@
     "The box is 900 pixels wide for two short lines, so most of it is empty",
     "A build code shows in the bottom corner"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "The room behind, your poster, one plain sentence and a bar that moves. Left over: the build number still shows in the corner.",
+   "after": "screens/after/start-busy.webp"
   },
   {
    "id": "start-goodbye",
@@ -525,7 +528,10 @@
     "'Recent votes: No recorded floor votes yet' makes no sense for someone outside the legislature",
     "No goals, name recognition, beliefs or next step are shown"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Says who you are, what you believe, what you promised and what to do next; nobody who never held a seat is called elected. Left over: party and wing are said twice at the top.",
+   "after": "screens/after/pop-citizen-dossier.webp"
   },
   {
    "id": "pop-own-dossier",
@@ -1585,7 +1591,10 @@
     "At 1280x720 the first view cuts off right through the committee chair's row",
     "'momentum strong' and 'build 500 homes' start in lower case"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The meeting comes first on the page: the poster, where they stand, what they said, and your answers as cards that say what each does. Left over: \"Cordial\" can stand over a line that says he was not pleased.",
+   "after": "screens/after/chamber-meeting.webp"
   },
   {
    "id": "draft-citizen",

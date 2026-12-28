@@ -2,19 +2,19 @@
 
 This file is made by `node tools/qa/screens/checklist.js` from `docs/screens/checklist.json`. Change the JSON, not this file.
 
-**Done: 13 of 218 screens.** Photographed and scored: 186. Known but not photographed yet: 32. The game is not finished while any screen is open.
+**Done: 16 of 218 screens.** Photographed and scored: 186. Known but not photographed yet: 32. The game is not finished while any screen is open.
 
 Scores: 4 polished, 3 good, 2 usable but weak, 1 poor, 0 broken. The score is for the worse of 1440x900 and 1280x720. "First" is the score before any work. "Final" comes from a fresh reviewer who did not do the work. A screen is done only with an after picture and a final score of 3 or more, also when its first score was already 3.
 
-Now: 0 screens score below 1, 11 from 1 to 1.5, 117 from 2 to 2.5, 58 at 3 or more.
+Now: 0 screens score below 1, 8 from 1 to 1.5, 117 from 2 to 2.5, 61 at 3 or more.
 
 Pictures were taken through the real launcher. The new-career steps were clicked through by a script pressing the shipped buttons. The other careers were started by a script and moved forward with the game's own advance button; governor, president and U.S. senator were also put in office by the script. No whole career has been played by hand for this list yet. The Portrait to Review steps of a new career are being reworked in another piece of work and are only scored here.
 
 ## Next three
 
-1. **Start: "Saving your career" waiting screen** (1.5). The saving screen is one box of text on a blank dark background, with no picture and no sign that anything is moving.
-2. **Pop-ups: Your own file, as a citizen** (1.5). The career list says '2027 First elected' for a private citizen with 0 years in office who has never held a seat.
-3. **People: President** (1.5). The banner shows the wrong people: on the U.S. House tab it says '99 colleagues' and pictures Speaker Mahoney and Ohio state committee chairs, while the list below says 435 colleagues and Speaker Omar Thatcher.
+1. **People: President** (1.5). The banner shows the wrong people: on the U.S. House tab it says '99 colleagues' and pictures Speaker Mahoney and Ohio state committee chairs, while the list below says 435 colleagues and Speaker Omar Thatcher.
+2. **People: Year 4** (1.5). The Your Circle chart is broken at the bottom: the one strained person is cut in half and has no name, so the player cannot tell who it is.
+3. **Elections: Withdraw question** (1.5). The withdraw confirmation is not in the first view at either size: it starts about 1,200 px down the page, so pressing Withdraw can look as if nothing useful happened.
 
 ## Start
 
@@ -30,7 +30,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Question before loading over a running career | [before](screens/before/start-confirm-load.webp) | 2.5 | – | The three-line explanation about autosave slot A and free slots is hard to follow, just when the player needs a clear warning. | to do |
 | Question before starting over a running career | [before](screens/before/start-confirm-replace.webp) | 2.5 | – | The three-line explanation about autosave slot A and free slots is confusing: it says the career goes away and also that it is kept automatically. | to do |
 | New career, reuse your last character or start fresh | [before](screens/before/start-new-choice.webp) | 3.5 | – | At 1440x900 there is a wide empty gap between the two main choices and the row of ready-made people. | to do |
-| "Saving your career" waiting screen | [before](screens/before/start-busy.webp) | 1.5 | – | The saving screen is one box of text on a blank dark background, with no picture and no sign that anything is moving. | to do |
+| "Saving your career" waiting screen | [before](screens/before/start-busy.webp) · [after](screens/after/start-busy.webp) | 1.5 | 3.5 | The room behind, your poster, one plain sentence and a bar that moves. Left over: the build number still shows in the corner. | done |
 | Goodbye screen | [before](screens/before/start-goodbye.webp) | 2 | – | The farewell screen is a few lines on a blank dark background with no art, so the game ends on its plainest screen. | to do |
 | Designs window (Alt+G) | [before](screens/before/start-designs.webp) · [after](screens/after/start-designs.webp) | 0.5 | 3 | Rewritten in plain words, every choice explained, all choices kept. Left over: no small pictures of each choice, and nothing shows which quick choice is active. | done |
 | Delete a kept career | none | – | – |  | not photographed yet |
@@ -117,7 +117,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
 | Warning before you advance with open requests | [before](screens/before/pop-advance-warning.webp) | 2 | – | The warning is one gray line in the bottom bar; it names neither the request nor the person, and 'Advance anyway' is the brightest button, so it is easy to miss and click through. | to do |
-| Your own file, as a citizen | [before](screens/before/pop-citizen-dossier.webp) | 1.5 | – | The career list says '2027 First elected' for a private citizen with 0 years in office who has never held a seat. | to do |
+| Your own file, as a citizen | [before](screens/before/pop-citizen-dossier.webp) · [after](screens/after/pop-citizen-dossier.webp) | 1.5 | 3 | Says who you are, what you believe, what you promised and what to do next; nobody who never held a seat is called elected. Left over: party and wing are said twice at the top. | done |
 | Your own file, as a legislator | [before](screens/before/pop-own-dossier.webp) | 2 | – | The player's own page is the emptiest one: a broken sentence ('public school teacher. liberal in the Mainstream Democrats.') and two career lines, then a third or more of the panel is blank. | to do |
 | A colleague's file | [before](screens/before/pop-colleague-dossier.webp) | 3 | – | What the player can do is at the bottom, below the first view at both sizes, and its button shortens the bill name to 'Build 500 homes over 3 years at $2' ($200,000). | to do |
 | File of someone in another office | [before](screens/before/pop-other-dossier.webp) | 2.5 | – | With no portrait, the person is shown as an initials card ('IM' over a state shape), which looks like a placeholder beside the painted colleagues. | to do |
@@ -238,7 +238,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | U.S. House | [before](screens/before/chamber-us-house.webp) | 2.5 | – | The long Recorded division column leaves a very large empty hole, about 500 pixels tall and two thirds of the width, in the middle of the page. | to do |
 | Seats colored by likely vote | [before](screens/before/chamber-whip-count.webp) | 2.5 | – | The seats are colored by likely vote but no Yea, Nay and Undecided totals are shown for the bill, so the player must count seats. | to do |
 | Your own bill open | [before](screens/before/chamber-own-bill.webp) | 2.5 | – | The bill's working area is a dense wall of small gray text: member lines and bracketed explanations at about 12px crammed into three columns. | to do |
-| Meeting a member about your bill | [before](screens/before/chamber-meeting.webp) | 1.5 | – | The meeting that was just opened is nowhere in the first view: it sits about 2,500 pixels down the page, so clicking Talk seems to do nothing. | to do |
+| Meeting a member about your bill | [before](screens/before/chamber-meeting.webp) · [after](screens/after/chamber-meeting.webp) | 1.5 | 3 | The meeting comes first on the page: the poster, where they stand, what they said, and your answers as cards that say what each does. Left over: "Cordial" can stand over a line that says he was not pleased. | done |
 | Hearing on your bill | none | – | – |  | not photographed yet |
 | Amendment offer | none | – | – |  | not photographed yet |
 | Final vote result | none | – | – |  | not photographed yet |
