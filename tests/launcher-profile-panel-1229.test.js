@@ -7,7 +7,7 @@ const TABS = ["Office", "Stories", "People", "Elections", "Legislature", "Draft"
 const SIZES = [[1280, 720, "1280x720"], [1440, 900, "1440x900"], [960, 600, "1440x900 at 150%"], [853, 480, "1280x720 at 150%"]];
 
 nodeTest("launcher: the profile panel reads properly on all 15 pages, with a painting and with an initials plate", { skip: chromium ? false : "playwright is not installed", timeout: 300000 }, async () => {
-  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47865, desktop: true }); await game.listen();
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 28065, desktop: true }); await game.listen();
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();

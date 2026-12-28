@@ -9,7 +9,7 @@ const TABS = ["Office", "Stories", "People", "Elections", "Legislature", "Draft"
 const SCREENS = [[1280, 720], [1280, 800], [1366, 768], [1440, 900]], SCALES = [1, 1.25, 1.5];
 
 test("launcher: every page fits the window at laptop sizes and Windows scaling of 100, 125 and 150 percent", async () => {
-  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47863, desktop: true }); await game.listen();
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 28063, desktop: true }); await game.listen();
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
@@ -51,7 +51,7 @@ test("launcher: every page fits the window at laptop sizes and Windows scaling o
 });
 
 test("launcher: the six wizard steps fit at laptop sizes and 100, 125 and 150 percent (tabs, panel, build number)", async () => {
-  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47864, desktop: true }); await game.listen();
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 28064, desktop: true }); await game.listen();
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
