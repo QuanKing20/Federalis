@@ -92,11 +92,13 @@ function sxReturn(s){const la=s.la;if(!la||la.stg!==s.stg)return"";
  const off=(s.ign||0)>la.ig||(s.mute&&s.mute.stg===s.stg&&s.mute.q>la.q);if(!off)return"";
  const nw=s.log.filter(x=>x.q>la.q&&!x.y).map(x=>x.t).slice(-2);
  return`You put this off on ${la.d}. ${nw.length?"Since then: "+nw.map(t=>t.replace(/[.]$/,"")).join("; ")+".":"Nothing new has been recorded since."} `}
-function sxAsk(s,urg){if(!s.open||s.sc!=G.home)return;const a=sxAskOf(s);if(!a||!a.opts.some(o=>!o.lock)||s.pend)return;sxRetire(s,"Superseded by a new decision.");s.pend=1;s.asked=1;s.acted=0;s.due=G.n.q+(a.dl==null?2:a.dl);s.urg=urg?1:0;
- const e=a.mid?{mid:a.mid}:{},it=post("sx",{key:"sx"+s.id+"-"+s.stg,sid:s.id,stage:s.stg,due:s.due,t:a.t,body:sxReturn(s)+a.body,why:a.why,dl:a.dl==null?2:a.dl,opts:a.opts.filter(o=>!o.lock&&(!a.top||a.top.includes(o.id))).map(o=>({id:o.id,l:o.l})).concat([{id:"go",l:a.top?"See every other choice":"Open the case file"}]),pri:urg?3:1,...e});
+function sxAsk(s,urg){if(!s.t&&STY[s.k]&&STY[s.k].title)s.t=STY[s.k].title(s);if(!s.open||s.sc!=G.home)return;const a=sxAskOf(s);if(!a||!a.opts.some(o=>!o.lock)||s.pend)return;sxRetire(s,"Superseded by a new decision.");s.pend=1;s.asked=1;s.acted=0;s.due=G.n.q+(a.dl==null?2:a.dl);s.urg=urg?1:0;
+ const e=a.mid?{mid:a.mid}:{},it=post("sx",{key:"sx"+s.id+"-"+s.stg,sid:s.id,stage:s.stg,due:s.due,t:a.t,body:sxReturn(s)+a.body,why:a.why,dl:a.dl==null?2:a.dl,opts:sxDeskOpts(a),pri:urg?3:1,...e});
  s.la={q:G.n.q,stg:s.stg,d:dt(),ig:s.ign||0};
  if(it){s.askId=it.id;if(urg&&!G.sx.halt)G.sx.halt={sid:s.id,t:a.t}}}
 // choosing "Wait" means wait: the same stage does not ask again for three quarters (a new stage always may)
+// what the desk card lists: the choices that can be made now, or only the few that fit when the story names them (a.top); the rest stay in the case file
+const sxDeskOpts=a=>a.opts.filter(o=>!o.lock&&(!a.top||a.top.includes(o.id))).map(o=>({id:o.id,l:o.l})).concat([{id:"go",l:a.top?"See every other choice":"Open the case file"}]);
 function sxMuted(s){return !!(s.mute&&s.mute.stg==s.stg&&G.n.q<s.mute.q)}
 function sxDo(sid,oid,stage,due,askId){return sxRng(()=>sxDo0(sid,oid,stage,due,askId))}
 function sxDo0(sid,oid,expectedStage,expectedDue,expectedId){const s=G.sx.st.find(x=>x.id==sid);
@@ -107,7 +109,7 @@ function sxDo0(sid,oid,expectedStage,expectedDue,expectedId){const s=G.sx.st.fin
  if(!s.open||s.stg!==stage||s.askId!==promptId||!s.pend){if(it){it.st="done";it.res=res||o.l;it.end=G.n.q}msg=res||"";render();return res||o.l}
  const nx=sxAskOf(s),more=nx&&nx.opts.some(x=>!x.lock&&x.id!="ign");
  if(G.sx.halt&&G.sx.halt.sid==sid)G.sx.halt=null;
- if(oid=="ign"||!more||!s.open||T.once){s.pend=0;if(oid=="ign")s.mute={stg:s.stg,q:G.n.q+4};if(it){it.st="done";it.res=res||o.l;it.end=G.n.q}}else if(it){it.opts=nx.opts.filter(o=>!o.lock).map(o=>({id:o.id,l:o.l})).concat([{id:"go",l:"Open the case file"}]);it.body=nx.body}
+ if(oid=="ign"||!more||!s.open||T.once){s.pend=0;if(oid=="ign")s.mute={stg:s.stg,q:G.n.q+4};if(it){it.st="done";it.res=res||o.l;it.end=G.n.q}}else if(it){it.opts=sxDeskOpts(nx);it.body=nx.body}
  msg=res||"";render();return res||o.l}
 // optional involvement in stories elsewhere: no inbox pressure, just a call or a statement if you want it
 function sxOtherGov(s){return (s.cast.g&&s.cast.g.id!=null?who(s.cast.g.id):null)||sxGov(s.sc)}

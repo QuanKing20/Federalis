@@ -294,3 +294,15 @@ test("the three choices follow the situation and what was just done", () => {
   const next = J(g, `const s=G.sx.st.find(x=>x.id==${r.sid});G.n.q++;STY.out.step(s);return STY.out.ask(s).top`); assert.equal(next.length, 3); assert.ok(!next.includes(first), `${first} was done last quarter: ${next}`);
 });
 test("every kind of story has a name of its own", () => { assert.deepEqual(J(start("OH"), "return Object.keys(STY).filter(k=>!SXC[k]||SXC[k][2]===SXC.gen[2])"), []); });
+test("taking a quarter off is one quarter: the Rebuilding card is back the next one", () => {
+  const g = out(), r = rebuild(g, "G.cap=4"); g.run(`sxDo(${r.sid},"ign")`);
+  assert.equal(J(g, `return G.inbox.some(i=>i.sid==${r.sid}&&i.st=="open")`), false, "this quarter is off");
+  g.run("tick()"); assert.equal(J(g, `return G.inbox.filter(i=>i.sid==${r.sid}&&i.st=="open").length`), 1);
+});
+test("after one choice the desk card still lists only what fits", () => {
+  const g = out(), r = rebuild(g, "G.cap=4"); g.run(`sxDo(${r.sid},"${r.top[0]}")`);
+  const o = J(g, `const i=G.inbox.find(i=>i.sid==${r.sid}&&i.st=="open");return i&&i.opts.map(o=>o.id)`); if (o) assert.ok(o.length <= 4, o.join()); else assert.equal(J(g, `return G.sx.st.find(x=>x.id==${r.sid}).pend`), 0);
+});
+test("a crew story carries its own title, so the desk and the quarter report can name it", () => {
+  const g = out(), t = J(g, `const s=sxMake("crw",G.home,{},{tt:"A neighborhood meeting"},"x");const a=STY.crw.ask;STY.crw.ask=()=>null;sxAsk(s);STY.crw.ask=a;return s.t`); assert.equal(t, "A neighborhood meeting");
+});

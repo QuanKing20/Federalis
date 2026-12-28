@@ -456,7 +456,8 @@ STY.out={gap:2,once:0,title:s=>"Out of office: what now?",
  scan(){if(G.off>=0||sxOpen().some(x=>x.k=="out"))return[];return[{key:"out",sc:G.home,w:3,cool:2,go:()=>STY.out.mk()}]},
  mk(){const ex=sxOpen().find(x=>x.k=="out");if(ex)return null;oo().eps=(oo().eps||0)+1;const lost=G.me.lost||0,cit=G.me.cit&&!G.me.held,j=G.sx.jr.find(x=>x.beat=="government")||G.sx.jr[0];
   const t=sxMake("out",G.home,{j:{k:"j",id:j.id}},{n:0},`${cit?"You have never held office and almost nobody knows your name. ":"You hold no office. "}${lost?`You have lost ${lost} race${lost>1?"s":""}. `:""}Standing now comes from slow work: ${cit?"neighbors who know you, ":""}party colleagues who remember you, groups that trust you, reporters who quote you and voters who see you in the district. None of it is automatic and a comeback is never guaranteed.`,{});t.ll=ooPick(t);t.t=STY.out.title(t);sxLog(t,cit?"You begin with nothing but a plan. The seat belongs to someone else.":"The seat belongs to someone else. The next election is the next chance.");return t},
- urgent:()=>false,step(s){if(G.off>=0)sxEnd(s,"You are back in office.");else if(G.me.cit&&!G.me.held){s.used={}}else{
+ urgent:()=>false,step(s){if(s.mute&&G.n.q>s.mute.q-4)delete s.mute; /* "Take the quarter off" is one quarter, not the four that other stories stay quiet for (story.js sxMuted) */
+  if(G.off>=0)sxEnd(s,"You are back in office.");else if(G.me.cit&&!G.me.held){s.used={}}else{
    // Out of office the work never stops, least of all in an election year: each quarter offers the recurring jobs again (with diminishing returns, see ooRec)
    // and every fourth quarter the year rolls over instead of the desk closing for two quarters.
    s.used={};if(G.n.q-s.t0>=4){const n=s.act.length;sxLog(s,`Year ${oo().eps} out of office ended: you did ${n} thing${n==1?"":"s"} to rebuild.`);oo().eps=(oo().eps||0)+1;s.t0=G.n.q;s.act=s.act.slice(-6);s.ll=ooPick(s);delete s.mute}}},
