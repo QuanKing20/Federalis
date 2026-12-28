@@ -89,3 +89,12 @@ test("shipped: script tag, inventory entry and research note", () => {
   assert.ok(JSON.parse(fs.readFileSync("desktop-preview/tools/runtime-profile/inventory.json", "utf8"))["src/minority.js"]);
   assert.ok(fs.existsSync("docs/research/minority-moves.md"));
 });
+
+test("when a carrier offer opens for a stalled bill, the chair's 'will not schedule' card closes (one card per stall)", () => {
+  const g = load();
+  g.run('newGame({st:"OH",pt:"D",sd:3,nm:"Dana Reyes",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;render=function(){}');
+  g.run('TTL="";TXT="Raise the minimum wage to $15 an hour.";DR=null;an();intro()');
+  const r = JSON.parse(g.run('(()=>{let n=0,a=null;for(;n<4;n++){tick();G.en&&(G.en.seen=1);G.mm=[];const w=officeWork().inbox.filter(i=>i.st=="open");const mc=w.filter(i=>i.sub=="mccarry").length,ch=w.filter(i=>/^ch\\d+$/.test(i.key||"")).length;if(mc){a={n,mc,ch};break}}return JSON.stringify(a)})()'));
+  assert.ok(r, "a carrier offer opened within four quarters");
+  assert.equal(r.ch, 0, "the chair-stall card for the same bill is closed: " + JSON.stringify(r));
+});

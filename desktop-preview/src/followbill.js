@@ -130,7 +130,8 @@ function fbAmendOf(b,P,name){return amendOpts(b,P).find(a=>name.endsWith(a.d))||
 // Three honest ways out: pull it and refile (no recorded loss), ask a different member to carry it (a slot; the carrier's standing with the chair is the gate), or let it
 // go to the vote and lose on the record (allies remember who kept fighting).
 // The objections and the executive's price stand on their own; the Following card and the opposition's whip card step aside. Runs last in the quarter, after the cards that other systems post.
-function fbCover(){try{if(G.off<0||!G.bills)return;for(const b of G.bills.filter(fbOwn)){for(const i of G.inbox)if(i.st==="open"&&i.k==="carry"&&i.bill===b.id&&b.carry&&G.n.q>i.q){i.st="expired";i.end=G.n.q;i.res="The carrier has agreed."} /* the choice stays for a quarter, then the Following card carries the name */
+function fbCover(){try{if(G.off<0||!G.bills)return;for(const i of G.inbox)if(i.st==="open"&&i.key===("ch"+i.bill)&&G.inbox.some(j=>j.st==="open"&&j.bill===i.bill&&/^(mccarry|mfold|mhear)$/.test(j.sub||""))){i.st="expired";i.end=G.n.q;i.res="A card that offers a way around the chair covers this bill."}
+for(const b of G.bills.filter(fbOwn)){for(const i of G.inbox)if(i.st==="open"&&i.k==="carry"&&i.bill===b.id&&b.carry&&G.n.q>i.q){i.st="expired";i.end=G.n.q;i.res="The carrier has agreed."} /* the choice stays for a quarter, then the Following card carries the name */
  if(!G.inbox.some(i=>i.st==="open"&&i.bill===b.id&&(i.key==="obj"+b.id||i.key==="sg"+b.id)))continue;
  for(const i of G.inbox)if(i.st==="open"&&i.bill===b.id&&(i.key==="fb"+b.id||i.key==="wh"+b.id)){i.st="expired";i.end=G.n.q;i.res="A more specific card covers this bill.";b.fbs=b.st+":"+b.ch}}}catch(e){}}
 // What a different carrier would change in the committee, worked out on a copy of the bill's sponsors and put back (pure). Only a carrier who adds votes is offered.
