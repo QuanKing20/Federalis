@@ -191,3 +191,18 @@ test("launcher Elections: the headquarters panel shows for a governor who ticked
     assert.ok(await p.evaluate(() => !!document.querySelector(".el-hero .elh-face")), "out of office has the headquarters panel");
   });
 });
+test("launcher election night: live stage with both candidates and running shares; final margin equals the difference of the shown shares; place is named", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    await p.evaluate(() => { let n = 0; while (!G.en && n < 20) { G.inbox = []; tick(1); n++; } render(); }); await p.waitForTimeout(900);
+    const live = await p.evaluate(() => ({ st: document.querySelectorAll(".nva-stage .nva-st").length, big: parseFloat(getComputedStyle(document.querySelector(".nva-st-pct")).fontSize), place: (document.querySelector(".nva-place") || {}).textContent, fit: document.querySelector(".nva-desk").getBoundingClientRect().height }));
+    assert.equal(live.st, 2); assert.ok(live.big >= 40, JSON.stringify(live)); assert.equal(live.place, "Texas"); assert.ok(live.fit <= 900, "the live desk fits a 900px window " + live.fit);
+    await p.click("text=Next report"); await p.waitForTimeout(500);
+    const mid = await p.evaluate(() => [...document.querySelectorAll(".nva-st-pct")].map(e => e.textContent));
+    assert.ok(mid.every(t => /^\d+\.\d%$/.test(t)), JSON.stringify(mid));
+    await p.click("text=Skip to results"); await p.waitForSelector(".nva-split-d", { timeout: 8000 });
+    const fin = await p.evaluate(() => { const sh = [...document.querySelectorAll(".nva-split-d, .nva-split-r")].map(e => parseFloat(e.textContent)); const m = document.querySelector(".nva-margin b:last-of-type"); return { sh, m: m ? parseFloat(m.textContent) : null }; });
+    assert.ok(fin.m !== null && fin.sh.length >= 2, JSON.stringify(fin));
+    const top = fin.sh.slice(0, 2); assert.ok(Math.abs(Math.abs(top[0] - top[1]) - fin.m) < 0.051, "margin " + fin.m + " vs shown shares " + top);
+  });
+});

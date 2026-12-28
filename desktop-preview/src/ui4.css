@@ -2330,3 +2330,37 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"][data-screen][data-screen] .ch76-lead small{display:block;font:700 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#f0d28a;margin-bottom:6px}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"][data-screen][data-screen] .ch76-lead h3{margin:0;font:600 2.1rem/1.15 Georgia,serif;color:#fff8e4}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"][data-screen][data-screen] .ch76-lead p{margin:8px 0 0;font-size:1.05rem;color:#e6edf5}
+
+/* Election night, live: the candidates facing each other (stage), big running shares, one wide bar */
+.night.nv-a .nva-place{margin:2px 0 0;font:600 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#f0d28a}
+.night.nv-a .nva-stage{margin:6px 0 14px;padding:18px 20px 16px;border-radius:10px;background:#07101a99;border:1px solid #f0d28a33}
+.night.nv-a .nva-st-row{display:flex;align-items:flex-end;justify-content:center;gap:clamp(16px,4vw,56px)}
+.night.nv-a .nva-st{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;flex:1 1 0;text-align:center}
+.night.nv-a .nva-st .nva-face{border-radius:50%;overflow:hidden;border:4px solid var(--pc,#8aa0b4);box-shadow:0 0 0 3px #0a1119,0 10px 30px #000a}
+.night.nv-a .nva-st.nva-p-d{--pc:#5b8fe0}.night.nv-a .nva-st.nva-p-r{--pc:#d8645c}
+.night.nv-a .nva-st.is-leading .nva-face{box-shadow:0 0 0 3px #0a1119,0 0 34px var(--pc)}
+.night.nv-a .nva-st-name{font:600 1.7rem/1.1 Georgia,serif;color:#fff8e4;margin-top:6px}
+.night.nv-a .nva-st small{font:600 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#d7e0ea}
+.night.nv-a .nva-st-pct{font:700 4.6rem/1 Georgia,serif;color:#fff;font-variant-numeric:tabular-nums;margin-top:2px}
+.night.nv-a .nva-st-pct em{font-style:normal;font-size:2rem;margin-left:2px}
+.night.nv-a .nva-vs{align-self:center;font:600 1.1rem Georgia,serif;font-style:italic;color:#f0d28a;padding-bottom:90px}
+.night.nv-a .nva-wide{display:flex;height:26px;border-radius:13px;overflow:hidden;margin:16px 0 8px;background:#1b2a3a;border:1px solid #ffffff22}
+.night.nv-a .nva-wide i{display:block;height:100%;background:#8aa0b4}
+.night.nv-a .nva-wide i.nva-p-d{background:linear-gradient(90deg,#3f74c8,#5b8fe0)}.night.nv-a .nva-wide i.nva-p-r{background:linear-gradient(90deg,#d8645c,#b94a43)}
+.night.nv-a .nva-wide.is-empty i{opacity:.28}
+.night.nv-a .nva-st-lead{margin:0;text-align:center;font-size:1.05rem;color:#e6edf5}
+.night.nv-a .nva-grid-solo{display:block}
+.night.nv-a .nva-desk{background:linear-gradient(158deg,#1a2c3cd8 0%,#10202ee0 36%,#0b151fe6 100%) !important}
+@media (prefers-reduced-motion:no-preference){.night.nv-a .nva-wide i{transition:width .7s ease}.night.nv-a .nva-st-pct{transition:color .3s}}
+@media (max-height:820px){.night.nv-a .nva-st .nva-face{width:120px !important;height:120px !important}.night.nv-a .nva-st-pct{font-size:3.4rem}.night.nv-a .nva-vs{padding-bottom:60px}}
+.night.nv-a .nva-grid-solo .nva-chart-card svg{max-height:190px;width:100%}
+.night.nv-a .nva-grid-solo .nva-chart-card{padding-top:10px}
+.night.nv-a .nva-stage .nva-st .nva-face{width:150px !important;height:150px !important}
+.night.nv-a .nva-st-pct{font-size:4rem}
+.night.nv-a .nva-st-name{font-size:1.5rem}
+.night.nv-a .nva-vs{padding-bottom:70px}
+.night.nv-a .nva-grid-solo .nva-chart-card{display:grid;grid-template-columns:minmax(0,1fr) 270px;column-gap:18px;align-items:center}
+.night.nv-a .nva-grid-solo .nva-chart-card > header{grid-column:1/-1}
+.night.nv-a .nva-grid-solo .nva-chart-card svg{max-height:130px}
+.night.nv-a .nva-grid-solo .nva-chart-card .nva-note{grid-column:2;grid-row:2}
+@media (max-height:960px){.night.nv-a .nva-stage .nva-st .nva-face{width:124px !important;height:124px !important}.night.nv-a .nva-st-pct{font-size:3.4rem}.night.nv-a .nva-vs{padding-bottom:60px}.night.nv-a .nva-stage{padding:12px 18px 10px;margin:4px 0 10px}.night.nv-a .nva-wide{margin:10px 0 6px;height:22px}}
