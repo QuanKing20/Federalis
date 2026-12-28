@@ -388,7 +388,7 @@ function bAuto(){const B=G.ex.bud;if(!B||B.st=="done"||B.fy!=2027+Math.floor(G.n
 // by two thirds; removal passes the office to the next in line (`setExec`). Only the player's own office is tried (a computer-run President or governor is not). It needs a record: the sum of the "ethics" opinion
 // measures over the last eight quarters. Every vote is a roll of the real members (party, record and a seeded roll), never ad hoc. Simplifications are listed in docs/research/national-emergencies-and-impeachment.md.
 const impCh=l=>l=="F"?["USH","USS"]:["SH",G.home=="NE"?"SH":"SS"],
- ethicsStanding=()=>(G.pub||[]).filter(x=>x.k=="ethics"&&G.n.q-x.q<8).reduce((a,x)=>a+(x.w||0),0);
+ ethicsStanding=()=>(G.pub||[]).filter(x=>x.k=="ethics"&&G.n.q-x.q<8).reduce((a,x)=>a+(x.w||0)/(x.m||1),0);
 function impVote(l,ch,sev,def,conv){const p=chief(l).p,q=G.n.q,M=members(ch);let y=0,n=0;
  for(const m of M){if(!m||!m.p)continue;const s=(m.p==p?-1.5:m.p=="I"?-.3:.7)+sev*.14-(def?.35:0)+(hn(q*29+(m.id%9973),conv?61:59)-.5)*1.0;if(s>(conv?.6:.2))y++;else n++}
  return{y,n,ok:conv?y*3>=2*(y+n):y>n}}

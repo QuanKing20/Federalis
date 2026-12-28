@@ -63,4 +63,4 @@ Comebacks after losing a State House seat, at the next election:
 | Close, only filing | 1 of 22 | 3 of 21 |
 | Leans to the other party, either way | 0 of 92 | 0 of 94 |
 
-Re-election of a sitting President, 97% known, approval near 50% (36 careers): doing nothing 19, well played 34. That second figure is high and is not tuned yet.
+Re-election of a sitting President, 97% known, approval near 50% (36 careers): doing nothing 19, well played 34. Since corrected: see presidential-reelection.md.
