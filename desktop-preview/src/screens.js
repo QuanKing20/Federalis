@@ -167,6 +167,15 @@ function resolvedH(DN){return`<div class="c"><h3>Recently resolved</h3>${DN.leng
 const KT={chair:"var(--br)",vetow:"var(--R)",ask:"var(--br)",con:"var(--ok)",grp:"var(--D)",sto:"var(--R)",hear:"var(--ok)",obj:"var(--br)",floor:"var(--R)",fail:"var(--mut)",vote:"var(--R)",exec:"var(--ac)",sx:"var(--br)",bye:"var(--br)"};
 // What to call the person on a card: a department head acting in office is named by the post, not by the job they held before.
 function itemRole(it,m){const post=it.k==="exec"&&it.ag&&!m.P&&(G.off===1||G.off===2)?((typeof AGT!=="undefined"&&AGT[G.off===2?"F":"S"])||{})[it.ag]:"";return post||m.job}
+/* Shared "choose a person" layout (two to four people side by side). One entry per person:
+   {m: person object (face, name and party come from it), role: one line on who they are, want: one line on what they want or would do,
+    btn: button text (default "Choose <name>"), cost: "1 slot" or "$5k" (optional), lock: reason it cannot be chosen now (optional), go: onclick code}.
+   Cards and stories attach this to an option with  pick:{mid,role,want}  and the card renderer does the rest (see itemH and sxOptsH). */
+function pickPeopleH(list,o={}){const L=(list||[]).filter(x=>x&&x.m).slice(0,4);if(L.length<2)return"";
+ return`<div class="pp pp-${L.length}" role="group" aria-label="${esc(o.label||"Choose one")}">${L.map(x=>{const m=x.m,pt=m.p&&["D","R","I"].includes(m.p)?`<span class="pp-party pp-${m.p}" aria-label="${m.p=="D"?"Democrat":m.p=="R"?"Republican":"independent"}">${m.p}</span>`:"";
+  return`<article class="pp-c"><div class="pp-top">${portrait(m,64)}<div><b class="pp-n">${esc(m.nm)}</b>${pt}</div></div>${x.role?`<p class="pp-role">${esc(x.role)}</p>`:""}${x.want?`<p class="pp-want"><span>Wants</span> ${esc(x.want)}</p>`:""}<button class="s av pp-go" ${x.lock?`disabled title="${esc(x.lock)}"`:`onclick="${x.go}"`}>${esc(x.btn||"Choose "+m.nm)}${x.cost?`<small class="opt-cost">${esc(x.cost)}</small>`:""}</button>${x.lock?`<small class="pp-lock">${esc(x.lock)}</small>`:""}</article>`}).join("")}</div>`}
+/* splits "(1 slot)" or "($5k)" off an option label so it can be printed as a price */
+function pickCost(l){const m=String(l).match(/[(]([^)]*slot[^)]*|[$][^)]*)[)] *$/i);return m?{t:String(l).replace(m[0]," ").trim(),c:m[1]}:{t:String(l),c:""}}
 function itemH(it){const m=it.mid?who(it.mid):null,left=it.due-G.n.q;
  // An action that needs an office is not offered to someone who holds none (inboxAct refuses it too).
  const campaign=it.k==="camp",stale=campaign&&campaignMessageClosed(it);
@@ -174,12 +183,13 @@ function itemH(it){const m=it.mid?who(it.mid):null,left=it.due-G.n.q;
  const clot=it.k==="floor"&&it.sub==="clot"&&clotureOfferClosed(it,G.bills.find(b=>b.id===it.bill));
  const closed=stale||clot||expiredInvitation(it,m),full=!closed&&slotInvitation(it)&&G.cap<1;
  const outside=it.k==="con"&&G.off<0;
- const opts=closed?[{id:"dismiss",l:"Dismiss"}]:it.opts.filter(o=>!(outside&&(o.id==="help"||o.id==="pledge")));
+ let opts=closed?[{id:"dismiss",l:"Dismiss"}]:it.opts.filter(o=>!(outside&&(o.id==="help"||o.id==="pledge")));
  return`<div class="it" style="border-left-color:${KT[it.k]||"var(--br)"}"><div class="row"><span class="pf" style="gap:10px;align-items:flex-start">${m?`<button class="lnk" onclick="openPro(${m.id})" aria-label="Open profile">${portrait(m,40)}</button>`:""}<span><small class="tag">${KIND[it.k]||"Note"}</small><b>${esc(it.t)}</b></span></span><small class="m">${left<=1?"Decide before advancing":left+" quarters left"}</small></div>
  <p>${esc(it.body)}</p>${m?`<small class="m">${String(it.body||"").includes(itemRole(it,m))?"":esc(itemRole(it,m))+" · "}${relLbl(m)}${m.rv?" · your rival":""}</small>`:""}${it.why?`<p class="why"><b>Why it matters:</b> ${esc(it.why)}</p>`:""}
  ${stale?'<p class="m">This campaign request no longer applies. Dismiss it at no cost.</p>':clot?'<p class="m">This cloture compromise no longer applies. Dismiss it at no cost.</p>':closed?'<p class="m">This invitation is no longer available. Dismissing it has no cost.</p>':full?'<p class="m">Your schedule is full. You can still choose a free response.</p>':""}
  ${outside&&opts.length<it.opts.length?'<p class="m">Casework and legislative pledges require elected office.</p>':""}
  ${ad!=null?`<p class="m">Campaign funds ${hqMoney(G.cash)} · Ad cost ${hqMoney(ad)}${G.cash<ad?" · Insufficient funds":""}${it.sub==="atk"&&G.cap<1?" · No town hall slots":""}</p>`:""}
+ ${(()=>{const pk=closed?[]:opts.filter(o=>o.pick&&who(o.pick.mid));const h=pickPeopleH(pk.map(o=>{const c=pickCost(optL(it,o));return{m:who(o.pick.mid),role:o.pick.role,want:o.pick.want,btn:c.t,cost:c.c,go:`inboxAct(${it.id},'${o.id}')`}}),{label:it.t});if(h)opts=opts.filter(o=>!pk.includes(o));return h})()}
  <div>${opts.map((o,i)=>{
   const blocked=(full&&o.id==="yes")||(ad!=null&&((o.id==="ad"&&G.cash<ad)||(o.id==="town"&&G.cap<1)));
   return `<button class="${i?"s":""}" ${blocked?"disabled":""} onclick="inboxAct(${it.id},'${o.id}')">${esc(optL(it,o))}</button>`;
