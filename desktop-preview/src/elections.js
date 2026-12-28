@@ -270,22 +270,29 @@ function dangerWatch(C) {
     const me = G.me, k = contestOffice(C), def = C && (C.seat === me || (G.off >= 0 && C.seat && C.seat.P));
     if (!C || C.dead || !def) return null;
     const rows = [], add = (lv, t, a) => rows.push({ lv, t, a });
-    const ap = appr(), td = natTide(), tide = (me.p === td.pp ? -1 : 1) * td.s * (TWS[k] || .45), w = word(), pr = promises().filter(x => x.st === "nothing");
-    add(ap >= 55 ? 0 : ap >= 45 ? 1 : 2, `Job approval ${ap}%.`, ap >= 55 ? "Voters are with you." : "Laws that work and kept deals lift it; failed bills and fights pull it down.");
-    add(tide > -.6 ? 0 : tide > -1.6 ? 1 : 2, tide > -.6 ? "The national mood is not working against you." : `The national tide runs against your party, about ${f1(-tide)} points in this race.`, tide > -.6 ? "" : "You cannot change it. Offset it with ground game and name recognition at home.");
-    add(w >= .6 ? 0 : w >= .45 ? 1 : 2, w >= .6 ? "Your word is good with colleagues." : `Colleagues remember deals you broke (word ${Math.round(w * 100)}%).`, w >= .6 ? "" : "Colleagues who were let down recruit and fund challengers. Keep the next deals you make.");
-    if (pr.length) add(1, `${pr.length} platform promise${pr.length > 1 ? "s" : ""} with nothing behind ${pr.length > 1 ? "them" : "it"}: ${pr.map(x => CATS[x.k] || x.k).join(", ")}.`, "A challenger can run an ad on it. File a bill or hold a town hall on the issue before election season.");
+    // The nomination comes first: a sitting officeholder can lose the primary before the general election.
+    if (C.ph === "prim" && (C.hop[me.p] || []).length > 1) {
+      const L = C.hop[me.p], sh = primShares(C, L, me.p), mine = sh[me.id] || 0, top = Math.max(...L.filter(x => x !== me).map(x => sh[x.id] || 0)), rv = L.filter(x => x !== me).sort((a, b) => (sh[b.id] || 0) - (sh[a.id] || 0))[0];
+      add(mine >= top + 10 ? 0 : mine >= top ? 1 : 2, mine >= top ? `You lead the primary, ${f1(mine)}% to ${f1(top)}% for ${rv.nm}.` : `You trail ${rv.nm} in the primary, ${f1(mine)}% to ${f1(top)}%. Losing the nomination ends the campaign.`, mine >= top + 10 ? "" : "Win the nomination first: recognition, endorsements and appearances count in a primary.");
+    }
+    const ap = appr(), td = natTide(), tide = (me.p === td.pp ? -1 : 1) * td.s * (TWS[k] || .45), pr = promises().filter(x => x.st === "nothing");
+    add(ap >= 55 ? 0 : ap >= 45 ? 1 : 2, `Job approval ${ap}%.`, ap >= 55 ? "" : "Laws that work and kept deals lift it; failed bills and fights pull it down.");
+    if (tide <= -.6) add(tide > -1.6 ? 1 : 2, `The national tide runs against your party, about ${f1(-tide)} points in this race.`, "You cannot change it. Offset it with ground game and name recognition at home.");
+    const br = (G.dl || []).filter(d => d.by === "me" && d.st === "broken" && G.n.q - (d.end != null ? d.end : d.q) <= 24);
+    if (br.length) add(br.length >= 3 ? 2 : 1, `You broke your word on ${br.length} deal${br.length > 1 ? "s" : ""}, such as your promise to ${String(br[br.length - 1].t || "a colleague").replace(/[.]+$/, "")}.`, "Colleagues who were let down recruit and fund challengers. Keep the next deals you make.");
+    if (pr.length) add(1, `${pr.length} platform promise${pr.length > 1 ? "s" : ""} with nothing behind ${pr.length > 1 ? "them" : "it"}: ${pr.map(x => CATS[x.k] || "an issue you named").join(", ")}.`, "A challenger can run an ad on it. File a bill or hold a town hall on the issue before election season.");
     const op = mainOpp(C);
-    if (op) { const so = cs(C, op), strong = so.nid >= 45 || so.fav >= 8; add(strong ? 2 : so.nid >= 30 ? 1 : 0, strong ? `${op.nm} is a strong challenger: ${Math.round(so.nid)}% know the name.` : `${op.nm} is the challenger (${Math.round(so.nid)}% know the name).`, strong ? "Do not coast: fundraise, run record ads, keep the ground game up." : ""); }
+    if (op && C.ph !== "prim") { const so = cs(C, op), strong = so.nid >= 45 || so.fav >= 8; add(strong ? 2 : so.nid >= 30 ? 1 : 0, strong ? `${op.nm} is a strong challenger: ${Math.round(so.nid)}% know the name.` : `${op.nm} is the challenger (${Math.round(so.nid)}% know the name).`, strong ? "Do not coast: fundraise, run record ads, keep the ground game up." : ""); }
     const pp = typeof pwPub === "function" ? pwPub(C) : null;
     if (pp) { const lead = pp.you - pp.opp; add(lead > 2 * pp.moe ? 0 : lead > 0 ? 1 : 2, lead > 0 ? `Last poll: ahead by ${f1(lead)}${lead > 2 * pp.moe ? "" : ", within the margin"}.` : `Last poll: behind by ${f1(-lead)}.`, lead > 2 * pp.moe ? "" : "Spend where it moves the poll: ads and the ground game."); }
     const worst = Math.max(...rows.map(r => r.lv));
-    return { lv: worst, rows: rows.filter(r => r.a || r.lv), head: worst === 2 ? "In danger" : worst === 1 ? "Keep watching" : "Looking safe" };
+    const shown = rows.map((r, i) => ({ ...r, i })).filter(r => r.a || r.lv).sort((a, b) => b.lv - a.lv || a.i - b.i).slice(0, 4);
+    return { lv: worst, rows: shown, head: worst === 2 ? "In danger" : worst === 1 ? "Keep watching" : "Looking safe" };
   } catch (x) { return null; }
 }
 function elWatchH(C) {
   const d = dangerWatch(C); if (!d) return "";
-  return `<section class="el-panel el-watch" aria-label="Re-election watch"><header class="el-ph"><div class="el-ph-t"><span class="el-kicker">Re-election watch</span><h2>${esc(d.head)}</h2></div></header>${d.rows.length ? `<ul class="el-note" style="margin:0;padding-left:18px">${d.rows.map(r => `<li><b>${["", "Watch: ", "Danger: "][r.lv]}</b>${esc(r.t)}${r.a ? ` <small>${esc(r.a)}</small>` : ""}</li>`).join("")}</ul>` : `<p class="el-note">Nothing in the numbers threatens you now. Keep the account and the schedule in order.</p>`}</section>`;
+  return `<div class="c el-watch" role="region" aria-label="Re-election watch"><h3 class="ch">Re-election watch · ${esc(d.head)}</h3>${d.rows.length ? d.rows.map(r => `<div class="row n"><span><b>${["", "Watch", "Danger"][r.lv] || "Fine"}</b> ${esc(r.t)}${r.a ? `<br><small class="m">${esc(r.a)}</small>` : ""}</span></div>`).join("") : `<small class="m">Nothing in the numbers threatens you now. Keep the account and the schedule in order.</small>`}</div>`;
 }
 function elActionsH(v, C) {
   const tr = theme(), blocks = elActionBlocks(C);
