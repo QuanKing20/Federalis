@@ -52,7 +52,12 @@ test("Press: every line of the front page is readable, the race figures and the 
 
 test("Economy: each national measure is charted once, and the value label never sits on the line", async () => {
   const p = await page(1440, 900); await p.evaluate(() => { ESUA = G; ESUB = "ov"; }); await go(p, "Economy");
-  const r = await p.evaluate(() => { const vis = e => e.getClientRects().length > 0, sec = document.querySelector('.ch76-workspace[aria-label="Economic trajectory"]'), svg = document.querySelector(".cp-bigchart");
+  // The charts are added a frame after the page; on a busy computer that can take over a second.
+  await p.waitForSelector('.ch76-workspace[aria-label="Economic trajectory"]', { state: "attached", timeout: 15000 }); await p.waitForSelector(".cp-bigchart circle", { state: "attached", timeout: 15000 });
+  const r = await p.evaluate(async () => { const SEL = '.ch76-workspace[aria-label="Economic trajectory"]';
+    // each redraw (a finished save causes one) puts this section back a frame later, so wait for it in the page itself and measure in the same step
+    for (const t = Date.now(); !document.querySelector(SEL) && Date.now() - t < 20000;) await new Promise(f => setTimeout(f, 10));
+    const vis = e => e.getClientRects().length > 0, sec = document.querySelector(SEL), svg = document.querySelector(".cp-bigchart");
     const c = svg.querySelector("circle").getBoundingClientRect(), t = [...svg.querySelectorAll("text")].pop().getBoundingClientRect();
     return { extra: [...sec.querySelectorAll("svg")].filter(vis).length, ranges: [...sec.querySelectorAll(".ch76-range")].filter(vis).length, big: [...document.querySelectorAll(".cp-bigchart")].filter(vis).length, gap: t.left - c.right, year: [...document.querySelectorAll(".economic-year")].filter(vis).map(e => e.innerText).join(" "), over: t.right - svg.getBoundingClientRect().right }; });
   assert.equal(r.big, 1); assert.equal(r.extra, 0); assert.equal(r.ranges, 4, "the range of each measure stays"); assert.ok(r.gap >= 0, "label clear of the line " + r.gap); assert.ok(r.over <= 0, "label inside the chart " + r.over);

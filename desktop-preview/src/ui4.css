@@ -1358,9 +1358,6 @@ html body .cp-map figcaption{font-size:.7rem;opacity:.75;margin-top:2px}
 html body .lgx-path-faces{display:flex;align-items:center;gap:4px;margin-top:6px;flex-wrap:wrap}
 html body .lgx-path-faces .cpf{margin-left:-6px}html body .lgx-path-faces .cpf:first-child{margin-left:0}
 html body .lgx-path-faces small{margin-left:8px;font-size:.7rem;opacity:.8;text-transform:none;letter-spacing:0}
-html body .cp-bench-faces{display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 0 14px}
-html body .cp-bf{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:56px}
-html body .cp-bf small{font-size:.68rem;opacity:.8}
 html body .cp-circle foreignObject .cpf{display:flex}
 html body .cps-ic .cpf{width:34px;height:34px}
 /* faces and value maps (round 13) */
@@ -1993,6 +1990,8 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"][data-screen][data-screen][data-screen]:not([x]):not([y]):not([z]) .cp-stories{background:transparent !important;border:0 !important;box-shadow:none !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"][data-screen][data-screen][data-screen]:not([x]):not([y]):not([z]) .story-columns > div:first-child > article.case:first-of-type{position:relative}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"][data-screen][data-screen][data-screen]:not([x]):not([y]):not([z]) .story-columns > div:first-child > article.case:first-of-type > h3{padding-right:200px}
+/* In a taller window the story text sits beside the portrait too, so it keeps the same clear strip. */
+@media (min-height:821px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"][data-screen][data-screen][data-screen]:not([x]):not([y]):not([z]) .story-columns > div:first-child > article.case:first-of-type:has(.cast-strip .cc) .case-pair{padding-right:200px}}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"][data-screen][data-screen][data-screen]:not([x]):not([y]):not([z]) .story-columns > div:first-child > article.case:first-of-type .story-cast-row .cast-strip .cc:first-child{position:absolute;top:34px;right:0;width:170px;flex-direction:column;align-items:center;text-align:center;background:#0a111acc;border-radius:10px;padding:8px}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"][data-screen][data-screen][data-screen]:not([x]):not([y]):not([z]) .story-columns > div:first-child > article.case:first-of-type .story-cast-row .cast-strip .cc:first-child img{width:150px !important;height:184px !important;object-fit:cover;border:2px solid #d9b25f;border-radius:8px}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"][data-screen][data-screen][data-screen]:not([x]):not([y]):not([z]) > header.scene[data-k][data-k][data-k][data-k]{background-image:none !important;background:transparent !important;border:0 !important;border-top:0 !important;box-shadow:none !important}
@@ -2014,9 +2013,6 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] section.cp,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] section.cp,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Economy"] section.cp,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"] section.cp,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"] section.cp{background:#0a111af0 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .court-nav small.m,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] .court-nav small.m,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Economy"] .court-nav small.m,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"] .court-nav small.m,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .court-nav small.m{background:#0a111ae0;border-radius:6px;padding:4px 10px;color:#e6edf3 !important;max-width:46rem}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .cp-bench-faces{gap:14px !important;flex-wrap:wrap}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .cp-bf{min-width:100px !important}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .cp-bf small{font-size:.9rem !important;opacity:1 !important;font-family:Georgia,serif}
 
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] header.economic-mast,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] header.economic-mast,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Economy"] header.economic-mast,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"] header.economic-mast,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"] header.economic-mast{height:128px !important;max-height:128px !important;align-items:center !important;grid-template-rows:auto !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] header.economic-mast .report-hero-heading,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Justice"] header.economic-mast .report-hero-heading,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Economy"] header.economic-mast .report-hero-heading,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"] header.economic-mast .report-hero-heading,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"] header.economic-mast .report-hero-heading{align-self:center !important;padding-top:0 !important;margin-top:0 !important}
@@ -2050,19 +2046,11 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .court-rules{background:#0a111ad8;border-radius:8px;padding:4px 10px;max-width:46rem}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .court-rules summary{cursor:pointer;font-size:.85rem;color:#e6edf3}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .court-rules small.m{display:block;margin-top:6px;color:#e6edf3 !important}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] section.cp-courts{order:1;background:#0a111a66 !important;backdrop-filter:blur(2px);margin-top:150px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] section.court-strip{order:2;background:#0a111ad0 !important}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .cp-bench-faces{display:flex;justify-content:space-between !important;gap:6px !important;flex-wrap:nowrap !important}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .cp-bf{min-width:0 !important;flex:1;text-shadow:0 1px 10px #000}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .cp-bf small{font-size:1.1rem !important;font-weight:600}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .cp-bf .cp-lean{font-style:normal;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;background:#0a111ae0;border-radius:5px;padding:1px 8px;color:#f3e7d0}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] .cp-bf .cpf{border-width:3px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] section.court-report > *{order:5}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] section.court-report > header{order:-1}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] section.court-report > .court-nav{order:0}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] section.court-report > section.cp-courts{order:1}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] section.court-report > section.court-strip{order:2}
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"][data-screen][data-screen] section.court-report > section.cp-courts{margin-top:56px !important;border:0 !important;background:#0a111a59 !important}
 
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Executive"][data-screen][data-screen] .xhero{display:flex !important;align-items:flex-end;gap:20px;min-height:0 !important;padding:6px 6px 0}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Executive"][data-screen][data-screen] .xhero .xhero-face{flex:none;border:3px solid #d9b25f;border-radius:10px;padding:0;background:#0a111a;overflow:hidden;width:150px;height:184px;cursor:pointer}
@@ -2913,6 +2901,39 @@ html body .shell #main-content#main-content[data-screen="Economy"] .cp-tile .cp-
 html body .shell #main-content#main-content[data-screen="Stories"] > header.scene .scene-heading h2{text-transform:none !important;letter-spacing:0 !important;font-weight:400 !important}
 html body .shell #main-content#main-content[data-screen="News"] .mp .mp-mast h2{font-size:clamp(28px,4.4cqw,40px) !important;white-space:nowrap}
 }
+
+/* The newspapers (pressdesk.js): the story first, one small drawing beside it, a subject mark in the list, and what the rival papers lead with. */
+html body .mp .pd-body{display:flow-root}
+html body .shell .mp .mp-lead .pd-body figure.pd-fig{float:right;width:min(300px,42%);margin:6px 0 14px 24px;padding:10px;border:1px solid #bfae85;background:#ece4cf;color:#1c1a14}
+html body .shell .mp .mp-lead .pd-body figure.pd-fig :is(img,svg){display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:cover;border:0;border-radius:0;box-shadow:none}
+html body .shell .mp .mp-lead .pd-body figure.pd-scene :is(img,svg,.pd-paint){width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+html body .shell .mp .mp-lead .pd-body figure.pd-face{width:150px}
+html body .shell .mp .mp-lead .pd-body figure.pd-face :is(img,svg){aspect-ratio:4/5}
+html body .shell .mp .mp-lead .pd-body figure.pd-fig figcaption{font:600 13px/1.35 var(--sans);text-align:left;margin-top:7px;color:#4a4130 !important}
+html body .shell .mp .pd-chart svg text{font-family:var(--sans)}
+html body .shell .mp .pd-wire{font:600 .78rem/1.3 var(--sans);border:1px solid currentColor;border-radius:3px;padding:0 5px;margin-left:4px}
+html body .shell .mp.mp .mp-index.mp-index button[data-mp="story"][data-mp]{display:grid !important;grid-template-columns:30px minmax(0,1fr) !important;column-gap:12px !important;align-items:start}
+html body .shell .mp .pd-ico{display:grid;place-items:center;width:30px;height:30px;border:1px solid #8a7a52;border-radius:50%;color:#4a4130}
+html body .shell .mp .pd-ico svg{width:17px;height:17px}
+html body .shell .mp-B .pd-ico{color:inherit;border-color:var(--rule)}
+html body .mp .pd-col{min-width:0}
+html body .mp-A .mp-spread>.pd-col{border-left:1px solid #8a7a52;padding-left:20px}
+html body .shell .mp-A .mp-spread>.pd-col .mp-index{border-left:0 !important;padding-left:0}
+html body .mp-A:has(>.mp-spread)>.mp-search-wrap{order:2}
+html body .mp-A:has(>.mp-spread)>.mp-search-wrap.pd-last{order:5;margin-top:18px}
+html body .shell .mp-A[data-paper="led"]:has(>.mp-spread) .mp-lead h3{font-family:var(--serif) !important;letter-spacing:-.02em}
+html body .shell .mp-A[data-paper="dis"]:has(>.mp-spread) .mp-lead h3{font-weight:800 !important;text-transform:none;border-bottom:4px solid #7b2d20;padding-bottom:12px}
+html body .mp .pd-others{margin:18px 0 0;padding:12px 0 0;border-top:3px double currentColor}
+html body .mp .pd-others h3{margin:0 0 6px;font-size:1.05rem}
+html body .mp .pd-others button{display:block;width:100%;text-align:left;padding:10px 4px;border:0;border-bottom:1px solid var(--rule);background:transparent;color:inherit;font-weight:400;white-space:normal;height:auto}
+html body .mp .pd-others button strong{display:block;margin-top:3px;font:700 1.06rem/1.25 var(--serif)}
+html body .mp-A:has(>.mp-spread) .pd-others,html body .mp-A:has(>.mp-spread) .pd-others *{color:#1c1a14 !important}
+html body .mp-A:has(>.mp-spread) .pd-others button{background:transparent !important;border-bottom:1px solid #cfc3a3 !important}
+html body .mp-A:has(>.mp-spread) .pd-others button:hover{background:#e4d9bd !important}
+html body .mp-A:has(>.mp-spread) .pd-others button:focus-visible{outline:3px solid #8a5a12 !important;outline-offset:2px}
+html body .mp .c105-record{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
+html body .mp .c105-skipped p{font-style:italic}
+
 /* Bill drafting desk: everything on the paper is printed on the paper. No dark bars, one clear main button, and each sample shows the sentence it adds. */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-editor.doc{background-color:#efe8d6 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-editor.doc .dfnote{background:transparent !important;color:#3a3324 !important;border:0 !important;border-left:3px solid #8a5a12 !important;border-radius:0 !important;padding:2px 0 2px 12px !important;margin:10px 0 12px !important;font-size:.92rem;line-height:1.45}
@@ -2958,3 +2979,86 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 @media (max-width:1040px){
  html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .ch67-lane:first-of-type .ch67-card:first-of-type h3{font-size:1.5rem !important}
 }
+/* Courts: a headline about your laws, what each case has done so far, and each judge under the right heading */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .ct-lead{background:#0a1119d9;border-left:3px solid #d9b25f;border-radius:8px;padding:14px 20px 16px;margin:10px 0 14px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .ct-lead h3{font:600 1.7rem/1.2 var(--serif);color:#fff3d6 !important;margin:4px 0 6px !important;border:0 !important;padding:0 !important;letter-spacing:0 !important;text-transform:none !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .ct-lead p{margin:0;color:#dbe3ea !important;font-size:1rem;line-height:1.5}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .ct-eff{margin:8px 0 8px !important;color:#dbe3ea !important;font-size:.95rem;line-height:1.5}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .ct-eff b{color:#f0d28a !important;font-weight:600}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .court-steps{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:4px !important;margin:0 0 6px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .court-steps .court-step{display:flex !important;flex-direction:row !important;gap:8px;align-items:baseline;background:none !important;border:0 !important;border-top:4px solid #33475a !important;border-radius:0 !important;padding:5px 0 0 !important;min-height:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .court-steps .court-step.heard{border-top-color:#7fc79a !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .court-steps .court-step.current{border-top-color:#f0d28a !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .court-steps .court-step strong{font-size:.82rem !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .court-steps .court-step small{font-size:.8rem !important;color:#b9c5d0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .court-stages{display:flex !important;flex-wrap:wrap;gap:4px 22px !important;background:none !important;border:0 !important;padding:2px 0 8px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .court-stages .court-stage{display:flex !important;gap:6px;align-items:baseline;width:auto !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .court-stages .court-stage i{display:none !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .court-recent .judicial-case{padding-left:14px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .ct-lead{order:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-bench .bench{grid-template-columns:138px minmax(0,1fr) !important;gap:10px 12px !important;align-items:stretch}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-bench .jb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:8px;align-items:start;min-width:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-bench .jb-cards > p{margin:0;align-self:center;color:#b9c5d0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-band{display:flex !important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:0 !important;padding:8px 12px !important;border:0 !important;border-left:4px solid #8d99a6 !important;border-radius:4px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-band.lib{border-left-color:#6ea5e6 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-band.con{border-left-color:#e0786c !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-band.mid{border-left-color:#c9ad72 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-band span{font:600 1rem/1.2 var(--serif) !important;text-align:left}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-band strong{text-align:left;margin:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-bench .jus h4 .lnk{font-size:1.06rem !important;line-height:1.25 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"] .judicial-bench .jus .judicial-profile-meta small{font-size:.8rem !important}
+/* Laws: one headline, only the filters that hold something, and what each law changed */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-lead{font:600 1.7rem/1.2 var(--serif) !important;color:#fff3d6 !important;margin:2px 0 4px !important;border:0 !important;padding:0 !important;text-transform:none !important;letter-spacing:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-row .ch67-gist{display:block;margin-top:3px;font-size:.84rem;line-height:1.35;color:#b9c5d0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-suit{border-left:3px solid #d9b25f;padding:2px 0 2px 12px;margin:0 0 10px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-suit .ct-eff{margin:4px 0;color:#dbe3ea;line-height:1.45}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-suit .ct-eff b{color:#f0d28a}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-suit small{color:#b9c5d0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-say,.lc-none{margin:0 0 10px !important;color:#dbe3ea;line-height:1.45}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc li > b{font-weight:600;color:#f2e6cf}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc em{font-style:normal;font-weight:600;color:#c3cdd7;grid-row:1;grid-column:2;text-align:right}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc .lc-g em{color:#8fd6aa}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc .lc-b em{color:#f0a196}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc .lc-track{grid-column:1/-1;position:relative;height:14px;border-radius:7px;background:#0b131c;overflow:hidden}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc .lc-now{grid-column:1/-1;font-size:.86rem;color:#b9c5d0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc .lc-track i{position:absolute;top:0;bottom:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-track .lc-band{background:#3d5063}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-track .lc-mid{left:50%;width:1px;background:#8d9baa}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-track .lc-dot{width:14px;margin-left:-7px;border-radius:50%;background:#c3cdd7}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc .lc-g .lc-dot{background:#8fd6aa}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc .lc-b .lc-dot{background:#f0a196}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-key{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:10px 0 0 !important;font-size:.84rem;color:#b9c5d0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-key i{display:inline-block;height:12px;border-radius:6px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-key .lc-band{width:26px;background:#3d5063}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-key .lc-dot{width:12px;margin-left:8px;background:#c3cdd7}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-why{margin-top:8px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-why summary{cursor:pointer;color:#e3c070;font-size:.88rem}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-why ul{margin:6px 0 0;padding-left:18px;color:#c9d3dc;font-size:.88rem;line-height:1.45}
+@media(min-width:1101px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-la-body > .ch67-detail-wrap{position:sticky !important}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-reg .ch67-detail{border-radius:0;border-left:0;border-right:0;margin:0}
+/* Bill analysis: one summary first, then only what it does not say */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-analysis > .cp-draft{background:#0b141ef5 !important;border:1px solid #c49a3a80 !important;border-radius:8px !important;padding:18px 20px !important;gap:16px !important;margin:0 0 14px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .cp-draft small{font-size:.85rem !important;opacity:1 !important;color:#c3cdd7 !important;line-height:1.4}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .cp-draft small.dn{color:#f0a196 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .cp-draft .cpd-cost b{font-size:1.9rem !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .cp-draft .cpd-win li{font-size:.92rem !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .cp-draft .cpd-vote > b{display:block;font-size:1.1rem;color:#f2e6cf}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-analysis > .dfhead{padding:12px 18px !important;margin:0 0 10px !important;min-height:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-analysis > .dfhead .ch{margin:0 !important;border:0 !important;padding:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-analysis > .doc{padding:16px 20px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-proj > summary{cursor:pointer;color:#f0d28a;font-weight:600;font-size:.95rem}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-proj[open] > summary{margin-bottom:10px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-costs .row > span:last-child b{white-space:nowrap}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-costs .row > span:last-child{flex:0 0 auto;min-width:9rem !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-costs .row > span:first-child{min-width:0}
+
+/* Laws: the verdict on a law comes before its figures */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-verdict{margin:0 0 12px;padding:10px 12px;border-radius:8px;border:1px solid #8fa6bd55;border-left:4px solid #c3cdd7;background:#111c28}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-verdict b{display:block;color:#f2e6cf;font-size:1.05rem}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-verdict p{margin:5px 0 0 !important;color:#c9d3dc;font-size:.92rem;line-height:1.45}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-v-good{border-left-color:#8fd6aa}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-v-bad{border-left-color:#f0a196}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] :is(.lc-v-mixed,.lc-v-hint){border-left-color:#e3c070}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-share{margin:4px 0 0 !important;font-size:.84rem;color:#b9c5d0}

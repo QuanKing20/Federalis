@@ -248,7 +248,7 @@ test("economy, executive and courts centerpieces draw real state and sit after t
   const run = career("OH", 5, 10);
   run(`G.off=1`);
   const before = run("JSON.stringify([G.n.q,G.n.hist.length,G.ct.cs.length,Object.keys(G.pool).length])");
-  const eco = run("cpEconH()"), exe = run("cpExecH()"), crt = run("cpCourtsH()");
+  const eco = run("cpEconH()"), exe = run("cpExecH()"), crt = run(`vCt()`);
   assert.equal(run("JSON.stringify([G.n.q,G.n.hist.length,G.ct.cs.length,Object.keys(G.pool).length])"), before, "rendering changes nothing");
   assert.equal((eco.match(/class="cp-tile /g) || []).length, 4);
   assert.match(eco, /Real growth[\s\S]*Inflation[\s\S]*Unemployment[\s\S]*policy rate/);
@@ -256,8 +256,10 @@ test("economy, executive and courts centerpieces draw real state and sit after t
   const n = run("ags(exLv()||'S').length");
   assert.equal((exe.match(/class="cp-ag"/g) || []).length, n, "one cell per department");
   assert.match(exe, /aria-label="Performance \d+ of 100"/);
-  assert.match(crt, /class="cp-bench" role="img" aria-label="\d+ liberal, \d+ moderate, \d+ conservative, \d+ vacant"/);
-  assert.equal((crt.match(/<li class="(on)?"><b>\d+<\/b>/g) || []).length, 4, "four docket stages");
+  const seats = [...crt.matchAll(/<div class="judicial-band (lib|mid|con|vac)"><span>[^<]+<\/span><strong>(\d+)<\/strong>/g)];
+  assert.deepEqual(seats.slice(0, 3).map(x => x[1]), ["lib", "mid", "con"]); assert.equal(seats.reduce((a, x) => a + +x[2], 0), run("G.ct.sc[CTV].length"), "every seat is counted once");
+  assert.equal((crt.match(/class="court-stage( on)?"/g) || []).length, 4, "four docket stages");
+  assert.equal(run(`cpInsert("Courts",'<section>x</section>')`), "<section>x</section>", "the bench is drawn once, not again in a second panel");
   assert.match(run(`cpInsert("Economy",'<section><header>H</header></section><p>x</p>')`), /<\/header><section class="cp cp-econ"/);
   assert.match(run(`cpInsert("Executive",'<div class="xhero"></div><div class="xg-wrap"></div>')`), /xhero"><\/div><section class="cp cp-exec"[\s\S]*<div class="xg-wrap"/);
 });
