@@ -112,7 +112,7 @@ function sxOther(sid,oid){return sxRng(()=>{const s=G.sx.st.find(x=>x.id==sid);i
  else{pub("press",.15,`You spoke up about ${sn(s.sc)}`);remember(g,"note",1,"you commented on their state’s crisis",0);s.oth=1;sxLog(s,"You commented publicly.",1);s.act.push({q:G.n.q,d:dt(),t:"Commented publicly",r:""})}render()})}
 function sxInbox(it,oid,done){const s=G.sx.st.find(x=>x.id==it.sid);
  if(!sxReceiptMatches(s,it)){done("This decision is no longer current.");return render()}
- if(oid=="go"){tab="Stories";SXV=it.sid;return render()}
+ if(oid=="go")return sxOpenFile(it.sid)
  if(s.due<G.n.q)return render();const r=sxDo(it.sid,oid,s.stg,s.due,s.askId);
  if(it.st==="open"&&!(s.open&&s.pend))done(r||"Decision closed.")}
 function sxExpire(it){const s=G.sx.st.find(x=>x.id==it.sid);if(!sxReceiptMatches(s,it)){it.res=it.res||"This decision is no longer current.";return}

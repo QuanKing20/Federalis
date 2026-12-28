@@ -16,7 +16,11 @@ function dkUrl(){if(DKU)return;DKU=1;try{if(typeof location!=="undefined"&&locat
 const dkOn=()=>{if(typeof ST==="undefined")return 0;dkUrl();return ST.ofx>0&&ST.ofx<=3?ST.ofx|0:0};
 const dkCit=()=>G.off<0&&G.me.cit&&!G.me.held;
 function dkPick(orig){const v=dkOn();return v&&G&&G.me&&!dkCit()?()=>dkRoot(v):orig}
-function dkSel(k){DKS=k;render()}
+// The list can be longer than the window: after a pick, the item's card must be on screen, or the click looks as if it did nothing.
+function dkSel(k){DKS=k;render();if(typeof document==="undefined"||!document.querySelector)return;
+ const c=document.querySelector(".dk-read");if(!c||!c.getBoundingClientRect)return;
+ const r=c.getBoundingClientRect(),hd=document.querySelector(".top"),ft=document.querySelector(".statusbar"),top=hd?hd.getBoundingClientRect().bottom:0,bot=ft?ft.getBoundingClientRect().top:innerHeight;
+ if(r.top<top||(r.bottom>bot&&r.top>top+80)){c.style.scrollMarginTop=Math.round(top+12)+"px";c.scrollIntoView({block:"start",behavior:"auto"})}}
 
 // ---------- shared pieces ----------
 function dkIdentity(){
@@ -41,7 +45,7 @@ function dkQueue(W){
  return q.map((x,i)=>({x,i,r:rk(x)})).sort((a,b)=>b.r-a.r||a.i-b.i).map(o=>o.x)}
 function dkMine(){return G.bills.filter(b=>b.sp&&b.sp.id==0&&!b.req)}
 function dkBillRows(n){return dkMine().slice(0,n||4).map(b=>`<div class="dk-row"><span><small class="dk-tag">${esc(STG[b.st]||b.st)}</small><b>${esc(b.t)}</b><em>${esc(statusOf(b))}</em></span><button class="s" onclick="tab='Legislature';CHV='${b.ch}';G.foc=${b.id};render()">Open</button></div>`).join("")}
-function dkOthers(W,n){return W.other.slice(0,n||3).map(s=>{const st=sxStatus(s),cat=(SXC[s.k]||SXC.gen)[2];return`<div class="dk-row"><span><small class="dk-tag">${esc(cat)}</small><b>${esc(s.t||cat)}</b><em>${esc((s.log[s.log.length-1]||{}).t||"")}</em></span><button class="s" onclick="SXV=${s.id};tab='Stories';render()">${esc(st.lbl)}</button></div>`}).join("")}
+function dkOthers(W,n){return W.other.slice(0,n||3).map(s=>{const st=sxStatus(s),cat=(SXC[s.k]||SXC.gen)[2];return`<div class="dk-row"><span><small class="dk-tag">${esc(cat)}</small><b>${esc(s.t||cat)}</b><em>${esc((s.log[s.log.length-1]||{}).t||"")}</em></span><button class="s" onclick="sxOpenFile(${s.id})">${esc(st.lbl)}</button></div>`}).join("")}
 // What the office can actually do now, each one a real handler with its own price.
 function dkPowers(){
  const out=[],cap=G.cap,ch=pch(),add=(t,d,act,price,off,why)=>out.push({t,d,act,price,off:!!off,why:why||""});
