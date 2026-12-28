@@ -271,7 +271,7 @@ function dangerWatch(C) {
   try {
     const me = G.me, k = contestOffice(C), def = C && (C.seat === me || (G.off >= 0 && C.seat && C.seat.P));
     if (!C || C.dead || !def) return null;
-    const rows = [], add = (lv, t, a) => rows.push({ lv, t, a });
+    const rows = [], add = (lv, t, a, poll) => rows.push({ lv, t, a, ...(poll ? { poll: 1 } : {}) });
     // The nomination comes first: a sitting officeholder can lose the primary before the general election.
     if (C.ph === "prim" && (C.hop[me.p] || []).length > 1) {
       const L = C.hop[me.p], sh = primShares(C, L, me.p), mine = sh[me.id] || 0, top = Math.max(...L.filter(x => x !== me).map(x => sh[x.id] || 0)), rv = L.filter(x => x !== me).sort((a, b) => (sh[b.id] || 0) - (sh[a.id] || 0))[0];
@@ -288,12 +288,14 @@ function dangerWatch(C) {
     const pp = typeof pwPub === "function" ? pwPub(C) : null;
     const pre = C.ph === "prim" ? "If you win the nomination, the last November poll against the likely opponent has you " : "Last poll: ";
     if (pp) {
-      const lead = pp.you - pp.opp, big = lead > 2 * pp.moe, und = pp.und > 0 ? `, ${pp.und}% undecided` : "", mg = `${pp.you}\u2013${pp.opp}${und}, margin \u00b1${f1(pp.moe)}`;
+      const lead = pp.you - pp.opp, big = lead > 2 * pp.moe, und = pp.und > 0 ? `, ${pp.und}% undecided` : "", mg = `${pp.you}\u2013${pp.opp}${und}, margin \u00b1${f1(pp.moe)} on each share`;
       add(big ? 0 : lead > 0 ? 1 : 2, lead > 0 ? `${pre}ahead by ${f1(lead)} (${mg})${big ? "" : ", within the margin"}.` : `${pre}behind by ${f1(-lead)} (${mg}).`,
-        !big ? "Spend where it moves the poll: ads and the ground game." : pp.und >= 5 ? `A poll is a snapshot: ${pp.und}% had not decided, and real polls in the last weeks typically miss by about 3.5 points, roughly twice their stated margin.` : "A poll is a snapshot: real polls in the last weeks typically miss by about 3.5 points, roughly twice their stated margin.");
+        !big ? "Spend where it moves the poll: ads and the ground game." : pp.und >= 5 ? `A poll is a snapshot: ${pp.und}% had not decided, and real polls in the last weeks typically miss by about 3.5 points on each candidate\u2019s share, roughly twice their stated margin, so a lead can move by about twice that.` : "A poll is a snapshot: real polls in the last weeks typically miss by about 3.5 points on each candidate\u2019s share, roughly twice their stated margin, so a lead can move by about twice that.", true);
     }
     const worst = Math.max(...rows.map(r => r.lv));
-    const shown = rows.map((r, i) => ({ ...r, i })).filter(r => r.a || r.lv).sort((a, b) => b.lv - a.lv || a.i - b.i).slice(0, 4);
+    const ranked = rows.map((r, i) => ({ ...r, i })).filter(r => r.a || r.lv || r.poll).sort((a, b) => b.lv - a.lv || a.i - b.i), shown = ranked.slice(0, 4), pr0 = ranked.find(r => r.poll);
+    // The published poll is the one number the player can check the others against: it always stays, taking the place of the lowest-ranked other row.
+    if (pr0 && !shown.includes(pr0)) shown[shown.length - 1] = pr0;
     return { lv: worst, rows: shown, head: worst === 2 ? "In danger" : worst === 1 ? "Keep watching" : "Looking safe" };
   } catch (x) { return null; }
 }
