@@ -37,3 +37,13 @@ for (const [w, h] of [[1440, 900], [960, 600]]) {
     await p.locator(".chr-go:visible").click(); await p.waitForTimeout(300); assert.equal(await receipt(p), null);
   }));
 }
+test("answers do not move under the pointer while their lines are filled in", () => play(1440, 900, async p => {
+  let rows = 0;
+  for (const id of await p.evaluate(() => sxOpen().filter(s => sxStatus(s).a).map(s => s.id))) {
+    const r = await p.evaluate(async id => { CXC.clear(); sxOpenFile(id); const tops = () => [...document.querySelectorAll(".dec .chx>button")].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().top + appMain().scrollTop);
+      await new Promise(r => setTimeout(r, 60)); const a = tops(), t = Date.now(); while (Date.now() - t < 15000 && [...document.querySelectorAll("[data-chx]")].some(e => e.offsetParent && !e.dataset.done)) await new Promise(r => setTimeout(r, 30));
+      return tops().map((y, i) => Math.round(Math.abs(y - a[i]))); }, id);
+    rows += r.length; assert.ok(r.every(d => d <= 12), `moved by ${r}`);
+  }
+  assert.ok(rows >= 4, `${rows} answers`);
+}));

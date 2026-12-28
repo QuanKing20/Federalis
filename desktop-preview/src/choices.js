@@ -46,15 +46,16 @@ function chxFacts(a,rec,sid){const b=chxSnap(sid),F=[],put=x=>F.push(x),who1=new
  return F}
 
 // ---------- trying an answer on a copy ----------
-// Runs fn on a copy of the game and returns its facts, or null if the answer refused or failed. Everything outside G that an answer can touch is put back.
-function chxTry(fn,sid,seed){const g0=G,keep=[R,tab,msg,IX,SXV,CHV,PRO,TTL,TXT,TTLX,DR,DRC,DFID,CXW,CXREV,hnK,rndB,rndN,CBCQ,CBCM,HM,CHVO,DKS,QREP],why=[...CHWHY],q0=typeof CAST!="undefined"?CAST.quiet:0,rk=typeof CAST!="undefined"?[...CAST.rank]:null;
+// Tries the answer behind a key on a copy of the game: {facts, roll, sid}, or null if the answer refused or failed. Everything outside G that an answer can touch is put back.
+// The plan is made INSIDE the trial, when G is already the copy, so nothing it looks up can be a piece of the real game. (A plan made outside once held the real bill, and drawing the card signed and vetoed it.)
+function chxTry(key,seed){const g0=G,keep=[ICH,STC,CD,R,tab,msg,IX,SXV,CHV,PRO,TTL,TXT,TTLX,DR,DRC,DFID,CXW,CXREV,hnK,rndB,rndN,CBCQ,CBCM,HM,CHVO,DKS,QREP],why=[...CHWHY],q0=typeof CAST!="undefined"?CAST.quiet:0,rk=typeof CAST!="undefined"?[...CAST.rank]:null;
  const f0=[render,talk,signAsk,sxOpenFile,qrOpen,sv];let out=null;CXDRY++;
  try{G=structuredClone(g0);IX=null;cbcReset();if(typeof CAST!="undefined")CAST.quiet=1;
   render=talk=signAsk=sxOpenFile=qrOpen=()=>{};sv=()=>true;
   if(seed){R=(R^Math.imul(seed,0x9e3779b1))|0;if(G.sx&&G.sx.r!=null)G.sx.r=(G.sx.r^Math.imul(seed,0x85ebca6b))|0;hnK=seed*1.618;rndN=0;rndB=seed==1?-1:seed==2?1:0}
-  const a=chxSnap(sid);CXW=[];const ok=fn();out=chxFacts(a,CXW,sid);if(ok===false){if(out.some(f=>f.t!="set"))out.push({t:"open",k:"open",w:0});else{out=null;CXNO=String(msg||"")}}}
+  const p=chxPlan(key);if(!p)return null;const sid=p.sid,a=chxSnap(sid);CXW=[];const ok=p.fn();out=chxFacts(a,CXW,sid);out.roll=p.roll;if(ok===false){if(out.some(f=>f.t!="set"))out.push({t:"open",k:"open",w:0});else{out=null;CXNO=String(msg||"")}}}
  catch(e){out=null}
- finally{G=g0;[R,tab,msg,IX,SXV,CHV,PRO,TTL,TXT,TTLX,DR,DRC,DFID,CXW,CXREV,hnK,rndB,rndN,CBCQ,CBCM,HM,CHVO,DKS,QREP]=keep;[render,talk,signAsk,sxOpenFile,qrOpen,sv]=f0;CHWHY.clear();for(const[k,v]of why)CHWHY.set(k,v);if(rk){CAST.quiet=q0;CAST.rank.clear();for(const[k,v]of rk)CAST.rank.set(k,v)}CXDRY--}
+ finally{G=g0;[ICH,STC,CD,R,tab,msg,IX,SXV,CHV,PRO,TTL,TXT,TTLX,DR,DRC,DFID,CXW,CXREV,hnK,rndB,rndN,CBCQ,CBCM,HM,CHVO,DKS,QREP]=keep;[render,talk,signAsk,sxOpenFile,qrOpen,sv]=f0;CHWHY.clear();for(const[k,v]of why)CHWHY.set(k,v);if(rk){CAST.quiet=q0;CAST.rank.clear();for(const[k,v]of rk)CAST.rank.set(k,v)}CXDRY--}
  return out}
 // What "do this answer" means for a key: i:<item>:<answer>, s:<story>:<answer>, and ~ for leaving it unanswered.
 // Other panels join with a prefix of their own: CXP.<prefix>=rest=>fn, where fn applies the choice (and returns false if it is refused). See chxAct.
@@ -62,7 +63,7 @@ const CXP={};
 function chxPlan(key){const x=/^([a-z]{2,}):(.*)$/.exec(key);if(x)return CXP[x[1]]?{sid:null,fn:CXP[x[1]](x[2])}:null;const m=/^([is]):(\d+):(.+)$/.exec(key);if(!m)return null;const id=+m[2],oid=m[3];
  if(m[1]=="s"){const s=G.sx.st.find(x=>x.id==id);if(!s)return null;
   if(oid=="~"){const it=G.inbox.find(i=>i.st=="open"&&sxReceiptMatches(s,i));return it?{sid:id,fn:()=>chxLapse(it.id)}:null}
-  if(s.k=="pvs"&&(oid=="sign"||oid=="veto")){const b=G.bills.find(x=>x.id==s.d.bid);if(b)return{sid:null,roll:"When the quarter ends",fn:()=>{xSet(b.id,oid=="sign"?1:0);execStep(b)}}}
+  if(s.k=="pvs"&&(oid=="sign"||oid=="veto")){const bid=s.d.bid;if(G.bills.some(x=>x.id==bid))return{sid:null,roll:"When the quarter ends",fn:()=>{const b=G.bills.find(x=>x.id==bid);xSet(bid,oid=="sign"?1:0);execStep(b)}}}
   return{sid:id,fn:()=>sxDo(id,oid)!==""}}
  const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="open")return null;const sid=it.k=="sx"?it.sid:null;
  if(oid=="~")return{sid,fn:()=>chxLapse(id)};
@@ -77,9 +78,9 @@ function chxMerge(runs){const sure=[],may=[],seen=new Set();for(const r of runs)
  return{sure,may}}
 const chxSig=()=>[G.careerId||"",G.n.q,CXREV,G.cap,G.bud,G.cash,R,G.sx?G.sx.r:0,G.iid,G.did,G.off,G.inbox.filter(i=>i.st=="open").length].join("|");
 // One try per call, so the page never waits; returns the finished answer or null while there is more to do.
-function chxStep(key){const sg=chxSig();if(sg!==CXSIG){CXC.clear();CXSIG=sg}let c=CXC.get(key);if(!c)CXC.set(key,c={runs:[],p:chxPlan(key)});if(c.out)return c.out;
- if(!c.p)return c.out={none:1};CXNO="";const r=chxTry(c.p.fn,c.p.sid,c.runs.length);if(!r)return c.out={none:1,no:CXNO};c.runs.push(r);if(c.runs.length<=CXN)return null;
- c.out={...chxMerge(c.runs),roll:c.p.roll};return c.out}
+function chxStep(key){const sg=chxSig();if(sg!==CXSIG){CXC.clear();CXSIG=sg}let c=CXC.get(key);if(!c)CXC.set(key,c={runs:[]});if(c.out)return c.out;
+ CXNO="";const r=chxTry(key,c.runs.length);if(!r)return c.out={none:1,no:CXNO};c.runs.push(r);if(c.runs.length<=CXN)return null;
+ c.out={...chxMerge(c.runs),roll:c.runs[0].roll};return c.out}
 function chxNow(key){let o=null;for(let i=0;i<CXN+2&&!o;i++)o=chxStep(key);return o}
 
 // ---------- words ----------
@@ -123,12 +124,12 @@ function chxCrowd(F,max){const P=F.filter(f=>f.t=="who").sort((a,b)=>Math.abs(b.
  return{F:F.filter(f=>!drop.has(f)),more:`${drop.size} other${drop.size==1?"":"s"} will notice: ${[u?u+" warmer":"",d?d+" cooler":""].filter(Boolean).join(", ")}.`}}
 const CXARR={up:"▲",dn:"▼",tie:"●",cost:"●",eq:"●"},CXARL={up:"Good for you: ",dn:"Costs you: ",tie:"Binds you: ",cost:"Costs: ",eq:""};
 function chxLi(x){return x?`<li class="chx-${x.dir}${x.c||""}"><span class="chx-a" aria-hidden="true">${CXARR[x.dir]}</span>${x.m&&typeof portrait=="function"?`<span class="chx-p" aria-hidden="true">${portrait(x.m,26)}</span>`:""}<span><span class="chx-sr">${CXARL[x.dir]}</span>${x.h}</span></li>`:""}
-// the lines under one answer
+// The lines under one answer: the two things that matter most, what is not certain, and the rest on request.
 function chxBodyH(o,lab){if(!o)return"";if(o.none)return o.no?`<p class="chx-0">${esc(chxCut(o.no.replace(/([.!?])\s.*$/,"$1"),170))}.</p>`:"";const paid=/slot|\$/i.test(lab||"");
- let S=o.sure.filter(f=>!(f.t=="cap"||f.t=="mny"&&paid||f.t=="set"&&o.roll));const c=chxCrowd(S,2);S=chxOrder(c.F);const real=S.filter(f=>f.t!="set");if(real.length>1||real.some(f=>["deal","case","open","law","ord","eg","side"].includes(f.t)))S=real;
- const top=S.slice(0,S.length==4?4:3),rest=S.length-top.length,may=chxMays(o.may.filter(f=>!["cap","mny","set","news"].includes(f.t)&&!top.some(x=>x.k==f.k)));
- const li=top.map(f=>chxLi(chxSay(f,0))).join("")+(c.more?`<li class="chx-eq chx-more"><span class="chx-a" aria-hidden="true">●</span><span>${esc(c.more)}</span></li>`:rest>0?`<li class="chx-eq chx-more"><span class="chx-a" aria-hidden="true">●</span><span>${rest} more effect${rest==1?"":"s"}, less telling than these.</span></li>`:"");
- return`${o.roll&&li?`<small class="chx-k">${esc(o.roll)}</small>`:""}${li?`<ul>${li}</ul>`:may.length?"":`<p class="chx-0">Nobody holds it for or against you right away.</p>`}${may.length?`<p class="chx-m"><b>Not certain:</b> ${may.join("; ")}.</p>`:""}`}
+ let S=o.sure.filter(f=>!(f.t=="cap"||f.t=="mny"&&paid||f.t=="set"&&o.roll));const c=chxCrowd(S,4);S=chxOrder(c.F);const real=S.filter(f=>f.t!="set");if(real.length>1||real.some(f=>["deal","case","open","law","ord","eg","side"].includes(f.t)))S=real;
+ const may=chxMays(o.may.filter(f=>!["cap","mny","set","news"].includes(f.t)&&!S.some(x=>x.k==f.k))),top=S.slice(0,may.length?1:2),rest=S.slice(top.length),k=rest.length+(c.more?1:0);
+ const li=top.map(f=>chxLi(chxSay(f,0,{brief:1}))).join(""),more=rest.map(f=>chxLi(chxSay(f,0))).join("")+(c.more?`<li class="chx-eq chx-more"><span class="chx-a" aria-hidden="true">●</span><span>${esc(c.more)}</span></li>`:"");
+ return`${o.roll&&li?`<small class="chx-k">${esc(o.roll)}</small>`:""}${li?`<ul>${li}</ul>`:may.length?"":`<p class="chx-0">Nobody holds it for or against you right away.</p>`}${may.length?`<p class="chx-m"><b>Not certain:</b> ${may.join("; ")}.</p>`:""}${k?`<details class="chx-d"><summary>${k} more effect${k==1?"":"s"}</summary><ul>${more}</ul></details>`:""}`}
 // What depends on the dice. The same person or crowd that could go either way is said once, that way.
 function chxMays(M){const both=new Set(M.filter(f=>M.some(g=>g.k===f.k&&chxSg(g)===-chxSg(f)&&f.w)).map(f=>f.k)),out=[],seen=new Set(),L=chxOrder(M),P=L.filter(f=>f.t=="who");
  for(const f of L){if(seen.has(f.k)||f.t=="who"&&P.length>2&&f!==P[0])continue;seen.add(f.k);const t=both.has(f.k)&&["who","pub","grp","fav"].includes(f.t)?`${f.t=="who"?esc(chxNm(f)):f.t=="pub"?"voters":f.t=="grp"?"the "+esc(GNAME(f.g).replace(/^The /,"")):"your image"} could go either way`:chxMay(f);if(t)out.push(t)}
@@ -155,7 +156,7 @@ function chxQuarterH(skip){if(CXDRY||G.off<0&&!G.cap&&G.cap!==0)return"";const m
 
 // ---------- the receipt ----------
 const _chxInbox=inboxAct,_chxSx=sxDo,_chxRender=render;
-function chxOpen(src,id,oid,lab,t,sid,it){CXPRE={src,id,oid,lab,t,sid,q:G.n.q,g:G,snap:chxSnap(sid),it,fore:null,tab};const c=CXC.get((src=="s"?"s:":"i:")+id+":"+oid);if(c&&c.out&&c.p&&c.p.roll&&CXSIG===chxSig())CXPRE.fore=c.out;CXR=null;CXW=[]}
+function chxOpen(src,id,oid,lab,t,sid,it){CXPRE={src,id,oid,lab,t,sid,q:G.n.q,g:G,snap:chxSnap(sid),it,fore:null,tab};const c=CXC.get((src=="s"?"s:":"i:")+id+":"+oid);if(c&&c.out&&c.out.roll&&CXSIG===chxSig())CXPRE.fore=c.out;CXR=null;CXW=[]}
 function chxSettle(){const p=CXPRE;if(!p||p.g!==G||!CXW)return;let res="",ok=false;
  if(p.src=="x"){ok=!p.no;res=ok?String(msg||""):""}
  else if(p.src=="s"){const s=G.sx.st.find(x=>x.id==p.id),a=s&&s.act[s.act.length-1];ok=!!(s&&s.act.length>p.n);res=ok?a.r||"":""}

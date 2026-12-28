@@ -142,14 +142,14 @@ STY.pcn={gap:4,title:s=>{const b=pnBill(s.d.bid);return`The count on ${b?`“${b
   return{t:`Whip count: “${b.t}”`,body:s.why,why:"A call is remembered; a member who can be moved commits a vote, one who cannot says so. A promise to sign their bill is a real promise: it is kept or broken when their bill reaches your desk. Asking the leader raises their regard for you, which is how they weigh the bill; going public raises the issue in members’ districts. Nothing here guarantees a vote."+(tr?` What the signature costs: ${pmNote(tr[1])}`:""),dl:2,opts}},
  act(s,oid){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b)return false;const ld=s.cast.l&&who(s.cast.l.id),bb=bv(b,(b.ver&&b.ver[b.ch])||b.p);
   if(oid!=="ign"&&!sxSlot())return false;
-  const commit=(m,why,paid)=>{if(paid||vote(m,bb)>(LW(m)>1?-.25:-.05)){b.cmt=b.cmt||{};b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t,why});return true}return false};
+  const commit=(m,why,paid)=>{if(paid||hidden(vote(m,bb)>(LW(m)>1?-.25:-.05))){b.cmt=b.cmt||{};b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t,why});return true}return false};
   if(oid==="ca"||oid==="cb"){const m=who(s.cast[oid==="ca"?"a":"b"].id);remember(m,"help",1.5,`you called them yourself about ${b.t}`,b.id);
    if(commit(m,"they agreed on your call"))return`${m.nm} said yes.`;remember(m,"note",.5,`you asked for their vote on ${b.t}`,b.id);return`${m.nm} heard you out and said it is a no.`}
   if(oid==="ta"||oid==="tb"){const m=who(s.cast[oid==="ta"?"a":"b"].id),tb=tradeFor(m);if(!tb){sxLog(s,`${m.nm} no longer has a bill to trade.`);return false}
    const deal=mkDeal({k:"sign",by:"me",mid:m.id,bill:tb.id,t:`sign ${tb.t}`});
-   if(vote(m,bb)>pmBar(m,tb)&&commit(m,"the signing promise settled it",1)){pmHeard(tb);remember(m,"help",3,`you promised to sign their ${tb.t} in return for their support`,b.id);return`${m.nm} agreed: you now owe them your signature on “${tb.t}”.`}
+   if(hidden(vote(m,bb)>pmBar(m,tb))&&commit(m,"the signing promise settled it",1)){pmHeard(tb);remember(m,"help",3,`you promised to sign their ${tb.t} in return for their support`,b.id);return`${m.nm} agreed: you now owe them your signature on “${tb.t}”.`}
    deal.st="void";deal.end=G.n.q;deal.why="The member declined the trade.";remember(m,"note",.5,"you offered a trade they could not take",b.id);return`${m.nm} could not vote for it even so. The offer was withdrawn.`}
-  if(oid==="ld"){if(!ld)return false;remember(ld,"help",3,`you came to them about ${b.t}`,b.id);const lv=vote(ld,bb);if(lv>-.1){b.lref=1;log(b,b.ch,"calendar",`${ld.nm} agreed, after meeting the President, to bring the bill up.`);return`${ld.nm} will bring it up.`}return`${ld.nm} listened and did not move: the calendar is still theirs.`}
+  if(oid==="ld"){if(!ld)return false;remember(ld,"help",3,`you came to them about ${b.t}`,b.id);const lv=vote(ld,bb);if(hidden(lv>-.1)){b.lref=1;log(b,b.ch,"calendar",`${ld.nm} agreed, after meeting the President, to bring the bill up.`);return`${ld.nm} will bring it up.`}return`${ld.nm} listened and did not move: the calendar is still theirs.`}
   if(oid==="pub"){const x=bx(bb);x.iss.forEach(k=>G.sal[k]=cl((G.sal[k]||0)+1.2,0,3));b.att=cl((b.att||0)+.35,0,1);b.pq=G.n.q;log(b,b.ch,"rally","The President took the case to the public; members hear from constituents in their districts.");pub("press",.4,`You took “${b.t}” to the public`);return"You took the case to the public. Attention will fade over several quarters."}
   return""},
  auto:()=>"The whips were left to count on their own."};

@@ -26,6 +26,30 @@ test("reading what every answer would do changes neither the game nor its dice",
   }
 });
 
+// Once, drawing a bill-signing card signed and then vetoed the real bill (GA governor, 2026-12-28), because one lookup reached the real game. Every answer of every kind of card, the save compared after each card.
+const VIEW = `JSON.stringify([tab,msg,DR,TTL,TXT,DFID,DRC,ICH,CHV,CHVO,STC,CD,SXV,PRO,TTLX,HM,DKS,HSUB,XSEL,CTV,CTC,CTA,NWS,RKS,ESUB,ENSUB,JSUB,SVWARN,SVFAIL,ADV,ST,sxActing,hnK,rndB,rndN,CXDRY,CXW])`;
+for (const c of [["GA", "R", 21, 1], ["OH", "R", 6, 2], ["TX", "D", 9, 0], ["PA", "D", 11, 0]]) test(`drawing any card, with every answer tried, leaves the save and the desk as they were: ${c.join(" ")}`, () => {
+  const g = start(...c), kinds = new Set(), bad = []; let n = 0;
+  for (let q = 0; q < 22; q++) {
+    g.run("tick();if(G.en)G.en.seen=1");
+    const rows = J(g, `(()=>{const out=[],by={};for(const k of chxKeys()){const c=k.match(/^.:\\d+/)[0];(by[c]=by[c]||[]).push(k)}for(const c in by){const it=c[0]=="i"?G.inbox.find(x=>"i:"+x.id==c):null,s=c[0]=="s"?G.sx.st.find(x=>"s:"+x.id==c):null,kd=it?it.k+"/"+(it.sub||""):s.k+"/"+s.stg;
+      const a=saveText(),v=${VIEW};for(const k of by[c].concat(c+":~"))chxNow(k);out.push([kd,a===saveText(),v===${VIEW},by[c].length])}return out})()`);
+    for (const [k, same, view, m] of rows) { kinds.add(k); n += m; if (!same) bad.push(`${k} changed the career in quarter ${q}`); if (!view) bad.push(`${k} changed what another screen shows in quarter ${q}`); }
+    g.run(`(()=>{const seen=new Set();for(const k of chxKeys()){const c=k.match(/^.:\\d+/)[0];if(seen.has(c))continue;seen.add(c);const L=chxKeys().filter(x=>x.startsWith(c+":"));if(L.length&&(G.n.q+seen.size)%3)chxDo(L[(G.n.q*7+seen.size*3)%L.length])}})()`);
+  }
+  assert.deepEqual([...new Set(bad)], []); assert.ok(n > 60 && kinds.size >= 8, `${n} answers, ${[...kinds]}`);
+  if (c[3]) assert.ok([...kinds].some(k => k.startsWith("pvs/")), "no bill came up for signature");
+});
+test("an attempt is never given away: a vote trade and the talking points can go either way on the card", () => {
+  const g = start("OH", "R", 3);
+  const r = J(g, `(()=>{G.n.q=5;const M=members("SH").filter(m=>!m.P),out=[];const mk=(sp,id)=>{const b=JSON.parse(JSON.stringify(G.bills.find(x=>x.ch=="SH")));b.id=id;b.sp=sp;b.st="calendar";b.ch="SH";G.bills.push(b);return b};
+    const mine=mk({id:0,p:"R",nm:"QA"},990001),T=M.slice().sort((a,b)=>V(a,bv(mine,mine.p))-V(b,bv(mine,mine.p)));
+    for(const m of [T[0],T[T.length-1]]){const b=mk({id:m.id,p:m.p,nm:m.nm},990002+out.length);const it=post("ask",{key:"t"+b.id,sub:"trade",mid:m.id,bill:b.id,ch:"SH",t:"A trade",body:"x",dl:1,opts:[{id:"yes",l:"Promise"},{id:"swap",l:"Agree if they back your bill"},{id:"no",l:"Decline"}]});G.cap=3;const o=chxNow("i:"+it.id+":swap");out.push({sure:(o.sure||[]).map(f=>f.t+(f.by||"")),h:chxBodyH(o,"")})}
+    for(const skep of [.05,.99]){const j=G.sx.jr[0];j.skep=skep;G.me.acc=[];const s=sxMake("int",G.home,{j:{k:"j",id:j.id}},{j:j.id},"x",{});sxAsk(s,0);const o=chxNow("s:"+s.id+":spin");out.push({sure:(o.sure||[]).filter(f=>f.t!="cap"&&f.t!="set").map(f=>f.t),h:chxBodyH(o,"")});sxEnd(s,"x")}return out})()`);
+  assert.equal(r.length, 4);
+  for (const x of r) { assert.match(x.h, /Not certain:/, JSON.stringify(x)); assert.ok(!x.sure.includes("dealthem") && !x.sure.includes("who") && !x.sure.includes("pub"), JSON.stringify(x)); }
+});
+
 for (const c of CAREERS) test(`everything stated as fact happens: ${c.join(" ")}`, () => {
   const g = start(...c); let checked = 0, facts = 0; const bad = [], kinds = new Set();
   for (let q = 0; q < 16; q++) {
@@ -85,7 +109,7 @@ test("the receipt is shown once, belongs to this game and quarter, and is never 
 });
 test("a strong effect on voters is never folded away as a lesser one", () => {
   const g = start("OH", "R", 3), F = `{sure:[{t:"word",k:"w",w:-1,by:"me",ok:false,txt:"a"},{t:"grp",k:"g1",g:"tpa",w:-20},{t:"who",k:"p",nm:"Al",w:1.5},{t:"grp",k:"g2",g:"cha",w:-2},{t:"pub",k:"pub",w:-3,txt:"You broke your word"}],may:[]}`;
-  const h = g.run(`chxBodyH(${F},"")`); assert.match(h, /Voters<\/b> will hold it against you, strongly/); assert.match(h, /2 more effects/);
+  const h = g.run(`chxBodyH(${F},"")`); assert.match(h, /Voters<\/b> will hold it against you, strongly/); assert.match(h, /3 more effects/);
 });
 test("another panel can join: forecast, real choice, receipt, and a refusal leaves none", () => {
   const g = start("OH", "R", 3); g.run(`CXP.plan=r=>()=>{if(r=="no")return false;pub("press",1,"You knocked on doors");msg="You knocked on doors."}`);
