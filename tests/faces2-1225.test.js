@@ -66,7 +66,7 @@ test("the energy briefing and the justice brief state the live numbers in short 
   const lines = out.b.split("\n");
   assert.ok(lines.length >= 2 && /pipeline|Nothing is being built/.test(lines[1]), "the pipeline note is its own line");
   assert.ok(lines[0].includes(`${out.p.toFixed(1)}¢ per kWh ($${out.bill} a year)`), "price and bill from the model");
-  assert.ok(lines[0].includes(`Spare peak capacity is ${out.rm}%`), "spare capacity from the model");
+  assert.ok(lines[0].includes(out.rm < 4 ? "almost no spare capacity" : out.rm < 12 ? "Spare capacity is thin" : "enough spare capacity"), "spare capacity in words, matching the model’s " + out.rm + "%; the figure itself is on the gauge");
   assert.ok(/^Violent crime is \d+ per 100,000 residents/.test(out.j) && out.j.includes(String(out.v)), "justice leads with the live violent-crime rate");
   assert.ok(!/released are back within three years/.test(out.j), "figures already on the page are not repeated");
 });

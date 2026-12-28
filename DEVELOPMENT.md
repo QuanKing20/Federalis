@@ -1,8 +1,23 @@
+## Dec 28 PAINTINGS FOR EVERYONE THE PLAYER DEALS WITH, LATE IN A CAREER (`claude/project-thread-53dljc`)
+- 2026-12-28: women's paintings could run out after about 11 years because the reserve counted all paintings together. Men's and women's are now counted apart, and strangers on the front page stop using them earlier (docs/research/portrait-casting.md, rule 1). Tests: tests/casting.test.js, two more careers in tests/casting-careers.test.js.
+
+## Dec 28 ACTING DIFFERENTLY (`claude/act-differently-1228`, on `claude/project-thread-53dljc`)
+
+- 2026-12-28: after the review of PR 1097. Somebody the player has met is no longer called a stranger (`relMet`); a chair blocking the same bill every quarter leaves one line in a career; retirement rates and party balance measured over 240 careers and written into docs/research/npc-electoral-calibration.md; `tests/exec-decision-echo` gives its one temperament to voters who have since retired as well.
+- 2026-12-28: review notes on the voices. A refusal keeps its reason and is worded differently at each visit (`vxStill`), a broken promise returns when a new promise is on the table (`vxMoment`), a visit about a dead bill says what became of it (`billGone`), and about three in ten confided illnesses end badly (`cnFails`, SEER figure). Research: npc-character.md, "Asked again" and "In confidence".
+- 2026-12-28: measured what each kind of politician does, not only says (table and three gaps in docs/research/npc-character.md). Party loyalty now shows in roll calls on other politicians' bills (`ptyLine`, "party line" term in `V()`); party totals stay inside Congress's 81% to 99%. People who keep their word no longer trade favors (`gaveWord`), dealmakers are asked first, and each kind leaves office for a reason of its own (`mdLeave`, `m.out.why`). Tests: tests/party-line-1228.test.js.
+
 ## Dec 28 READING EVERYTHING PEOPLE SAY (`claude/project-thread-53dljc`)
 
 - 2026-12-28: a career in which the player owed a colleague a favor for a vote could not be opened again (the loading check knew only co-sponsorship debts; in builds from 0916fecb on). `validObligations` now accepts any plain-word kind, the title screen names a stored career that could not be opened, and `tests/save-every-debt-1228.test.js` saves and reopens every kind of debt found in the source. The refused save was never overwritten.
 - 2026-12-28: three 16-year careers read line by line, and the ten worst repeats and lapses of memory fixed (`src/voices.js`, about 500 new lines; list in docs/research/npc-character.md). `vxTurn` hands out lines and writes to the game, so it is only for things said while the player acts or a quarter passes; anything a screen draws uses `vxPick`. Add new lines to the tables there, never a second table with one line in it. Tests: `tests/voices.test.js`.
 - 2026-12-28: the "In confidence" card gives only the reason and the deadline, and its four answers look the same (`.it.even`; the desk colors the first button of every other card).
+
+
+## 2026-12-28: portrait wall and review page
+- Step 1 of character creation is rebuilt (`src/castwall.js`, `src/castwall.css`, docs/research/portrait-wall.md): one scrolling wall of 111 different looks instead of 23 pages of 269, near-duplicates folded behind "+n" and shown as "Similar faces", filters for presentation, hair, skin, glasses and facial hair, a large portrait with all seven ages, arrow keys. Choosing redraws two tiles only. The catalog, politicians' faces, saves and `rnd()` are untouched.
+- Step 6 (`sumH`) is four cards (start, life before politics, beliefs on their five steps, platform), each with a "Change" button; the first-quarter goal moved under the portrait. Tests: `tests/portrait-wall.test.js`.
+- Open: only new paintings can add faces; 111 looks still serve a whole legislature.
 
 ## Dec 28 IN CONFIDENCE (`claude/project-thread-53dljc`)
 
@@ -1797,6 +1812,7 @@ Update: `ltLoss` (called from `campElection`) posts one "Your last day" card whe
 ## Open seat of a retiring player (2026-12-28)
 A retiring player's seat is now a real open-seat race (district lean, tide, primary for a backed former officeholder); measured flip rates by lean and sources in docs/research/last-months.md. Still simplified: a player who runs for another office leaves a newcomer of their own party in the old seat.
 - Mixed bills: opposing provisions no longer cancel out. `V()` has a `split` reason (zero for bills that pull one way), the drafting desk and the bill's count say which part loses votes (`splitNoteH`), and a sponsor always backs the bill as filed (`own`). Research and before/after numbers: `docs/research/mixed-bills.md`; tests `tests/mixed-bills.test.js`, `tests/sponsor-own-bill.test.js`; tool `tools/qa/mixed-bills-measure.js`.
+- Enlarged screens (2026-12-28): on Stories the lead headline shrinks and the chronology moves below in small windows, so the first choice of a waiting story shows whole at 960x600 (150%), 1024x640, 1152x720, 1280x720 and 1440x900; bill desk samples share rows (`tests/launcher-stories-enlarged-1230.test.js`). `tools/qa/check-zip.js` now loads every person at every painted age.
 
 ## Dull stretches (2026-12-28)
 Research, causes and counts in docs/research/dull-stretches.md; tests in `tests/dull-stretches.test.js`. Comeback: the supporters' card collects the signatures itself (`runDress`, `runAnswer` "pet") and `genFile` warns before filing closes.

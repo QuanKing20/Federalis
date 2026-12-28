@@ -90,10 +90,10 @@ function jxStep(s,n){const J=s.jx||jxInit(s),X=(s.px&&s.px.jx)||jxX({}),pp=jpp(s
 function jBackTxt(J){const m=(J.bl||0)*12;return m<1?"under a month":m<24?`${f1(m)} months`:m<120?`${f1(m/12)} years`:"more than ten years"}
 // the "why", always from the live numbers
 function jxWhy(s){const J=s.jx;if(!J)return"";const po=J.po/JPO,bits=[],cf=J.cf!=null?J.cf:J.cr;
- bits.push(`${f1(J.po)} officers per 1,000 residents (${po>=1?"+":""}${Math.round((po-1)*100)}% vs. the start) clear ${Math.round(J.clr.v*100)}% of violent offenses`);
- bits.push(`${Math.round(J.rr*100)}% of released prisoners are re-arrested within three years (rehabilitation funding per inmate ${f2((J.b.r/J.b0.r)/Math.max(.5,jsum(J.inm)/J.inm0*jpp(s)/J.pp0))}× the starting level${J.oc>1.05?`, prisons ${Math.round(J.oc*100)}% full`:""})`);
- bits.push(J.bl>.15?`courts carry a backlog of ${jBackTxt(J)}, so ${Math.round((1-cf/JCR)*100)}% fewer cases filed end in conviction`:`courts keep up with arrests`);
- bits.push(`poverty ${f1(s.pov)}% and unemployment ${f1(s.u)}% set the pressure on offending`);return bits.join("; ")+"."}
+ bits.push(`With ${f1(J.po)} officers for every 1,000 residents, police solve ${Math.round(J.clr.v*100)}% of violent crimes`);
+ bits.push(`${Math.round(J.rr*100)}% of people released from prison are arrested again within three years${J.oc>1.05?`, and prisons are ${Math.round(J.oc*100)}% full`:""}`);
+ bits.push(J.bl>.15?`courts carry a backlog of ${jBackTxt(J)}, so ${Math.round((1-cf/JCR)*100)}% fewer cases end in conviction`:`courts keep up with arrests`);
+ bits.push(`poverty (${f1(s.pov)}%) and joblessness (${f1(s.u)}%) also shape how much crime there is`);return bits.join("; ")+"."}
 function jxBrief(s){const J=s.jx;if(!J)return"No data yet.";const h=J.h||[],a=h.length>=9?h[h.length-9]:h[0]||[J.O.v,J.O.p,J.O.d,jsum(J.inm),J.oc],V=J.O.v,dv=a[0]?(V-a[0])/a[0]:0,inm=jsum(J.inm);
  return`Violent crime is ${Math.round(V)} per 100,000 residents${Math.abs(dv)>.02?`, ${dv>0?"up":"down"} ${Math.round(Math.abs(dv)*100)}% in two years`:", about where it was two years ago"}. ${J.oc>1.05?`Prisons are ${J.oc>1.25?"dangerously crowded":"crowded"} (${Math.round(J.oc*100)}% full). `:""}${J.bl>.25?`Courts are falling behind: cases wait ${J.bl*12>24?"more than two years":"months"} for a hearing. `:""}${J.pf>1.12?"Residents feel less safe than they did.":J.pf<.92?"Residents feel safer than they did.":""}`.trim()}
 // ---------------------------------------------------------------------------------------------------- provisions

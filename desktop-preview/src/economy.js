@@ -11,7 +11,7 @@ function erosionPower(excess){
  erosionPowers.set(excess,value);
  return value;
 }
-const CUTCAP=.25,pdl=n=>Math.round(n).toLocaleString("en-US"),resTxt=r=>r<0?`arrears of $${pdl(-r)}`:`reserve $${pdl(r)}`,y=s=>s.w*1000*(s.ls||.48)*(1-s.u/100),// base erosion (avoidance, relocation, cross-border shopping, profit shifting) makes very high rates raise less than their face value: a Laffer curve
+const CUTCAP=.25,pdl=n=>Math.round(n).toLocaleString("en-US"),resTxt=r=>Math.round(r)<0?`$${pdl(-r)} in unpaid bills`:`$${pdl(r)} in savings`,y=s=>s.w*1000*(s.ls||.48)*(1-s.u/100),// base erosion (avoidance, relocation, cross-border shopping, profit shifting) makes very high rates raise less than their face value: a Laffer curve
 base=(r,k,x)=>Math.max(.3,1-k*erosionPower(r-x)),eIn=s=>base(s.tx.inc,.02,6),eSa=s=>base(s.tx.sal,.025,5),eCo=s=>base(s.tx.corp,.03,7),
 rev=s=>y(s)*(s.tx.inc/100*RF.inc*eIn(s)+s.tx.sal/100*RF.sal*(s.cf||1)*eSa(s)+s.tx.corp/100*RF.corp*s.inv*eCo(s)+s.tx.prop/100*RF.prop)+(s.px?s.px.rev:0),ev=s=>G&&G.ev?G.ev[s.id]:Math.max(3,Math.round(2+s.pop*1.3));
 // ---- state creditworthiness (calibrated to Illinois 2015-2017; see docs/research/sim-fiscal-fed-review.md section 6)
@@ -23,7 +23,7 @@ const LATE=.12,BSRV=.05,MKT=1, // market access closes when arrears plus bonds e
  stFin=s=>({li:LATE*Math.max(0,-s.res),ds:(s.bd||0)*((s.by||0)/100+BSRV)});
 // one plain sentence for the budget card; empty while the state owes nothing beyond its bills
 const credTxt=s=>{const rv=Math.max(1,s.rv||rev(s)),arr=Math.max(0,-s.res),bd=s.bd||0;if(!arr&&!bd)return"";const g=s.cg||stGrade(stSpread((arr+bd)/rv));
- return`Credit rating ${g}.${arr?` Unpaid bills of $${Math.round(arr)} per person accrue late-payment interest at ${Math.round(LATE*100)}% a year.`:""}${bd>0?` Bonds outstanding $${Math.round(bd)} per person; service takes ${f1(100*bd*((s.by||0)/100+BSRV)/rv)}% of revenue.`:""}`};
+ return`The state’s credit rating is ${g}.${Math.round(arr)>0?` Unpaid bills of $${Math.round(arr)} per person cost ${Math.round(LATE*100)}% a year in late charges.`:""}${bd>0?` The state owes $${Math.round(bd)} per person on bonds, and paying that back takes ${f1(100*bd*((s.by||0)/100+BSRV)/rv)}% of its revenue.`:""}`};
 function stCredit(s,n,rv,fin){const live=G&&G.S&&G.S[s.id]===s; // projections and baselines run on clones: they keep the arithmetic but never write news or history
  s.bd=(s.bd||0)*(1-BSRV/4);const arr=Math.max(0,-s.res);s.arq=arr>0?(s.arq||0)+1:0;
  const a=(arr+(s.bd||0))/Math.max(1,rv),sp=stSpread(a),g=stGrade(sp),was=s.cg||stGrade(stSpread((s.bd||0)/Math.max(1,rv)));
@@ -71,10 +71,32 @@ function stepS(s,n){n={...NATD(),...n};
  stCredit(s,n,rv,fin);
  ec.led={rv,tot,res:s.res,cost:X.cost,adm:X.adm,fg:Object.keys(CATS).reduce((a,k)=>a+s.fg[k],0)};
  const m=R.m;
- s.why={u:`Target ${f1(R.ut2)}% = structural ${f1(R.ut)} (jobs demanded are ${f1(R.Dn*100)}% of baseline across ${ec.ind.length} industries; wage floor is ${f2(m)} of the median wage, hitting ${Math.round(R.lwE*100)}% low-wage jobs; regulation ${f1(s.reg)}/10)${Math.abs(4*(1-s.inv))>=.05?` ${sg(4*(1-s.inv))} from weak investment (index ${f2(s.inv)})`:""}${Math.abs(s.sh)>=.05?` ${sg(s.sh)} from disasters`:""}.`,
- w:`Pay grows ${f1(R.wg*400)}% a year against ${f1(n.inf)}% inflation, so real pay moves ${sg(s.rwg)}%. Tight labor (unemployment ${f1(s.u)}%), productivity, investment and schooling push it up.`,
- p:`Net migration ${sg(s.mig)}% a year (pay vs. nation ${sg((s.w/n.aw-1)*100)}%, joblessness gap ${sg(s.u-n.u)}, housing-cost gap ${sg(s.h-n.h)}); births less deaths add ${sg(ec.dm.nat)}% a year.`,
- h:`Prices run ${f1(n.inf)}% inflation, ${sg(R.mig*480)}% from migration, ${sg(-.0035*(n.mr-6.5)*400)}% from mortgage rates (${f1(n.mr)}%), ${sg((1-ec.hs.st)*400)}% from the supply of homes (stock index ${f2(ec.hs.st)}, vacancy ${f1(ec.hs.vac)}%), minus pay growth.`,
- pov:`Poverty ${f1(s.pov)}%: the bottom fifths’ real after-tax income after housing costs is ${sg(100*(.65*ec.hh[0].rd+.35*ec.hh[1].rd))}% against the start (jobs, wages, benefits, taxes, rents).`,
- b:`Revenue $${pdl(rv)} vs. spending $${pdl(tot)} per person; ${resTxt(s.res)}.${s.cutq?` Balanced-budget rule cut programs ${f1(s.cutq*100)}%.`:""}`}}
+ s.why=whyWords(s,n,R,rv,tot)}
+// Where unemployment is heading, from the engine's own target (R.ut2), as a whole percent a person can picture.
+const uHead=(s,R)=>{const t=R&&R.ut2;if(!Number.isFinite(t))return"";const d=t-s.u,r=Math.round(t);return Math.abs(d)<.4||r===Math.round(s.u)?`stay near ${Math.round(s.u)}%`:d>0?`rise toward ${r}%`:`fall toward ${r}%`};
+const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+// Plain-language reasons for a state's figures. Each phrase is switched on by the engine term that moves the figure; formula parts and index numbers stay out of the player's text (docs/research/plain-words.md).
+function whyWords(s,n,R,rv,tot){const ec=s.ec,hs=ec.hs,ws=[],inv=4*(1-s.inv),up=[],dn=[],pull=[],push=[];
+ ws.push(R.Dn>=1.01?"Employers want more workers than usual.":R.Dn>=.985?"Employers want about as many workers as usual.":"Employers want fewer workers than usual.");
+ if(inv>=.15)ws.push("Weak business investment is costing jobs.");else if(inv<=-.15)ws.push("Strong business investment is adding jobs.");
+ if(s.sh>=.05)ws.push("Recent disasters are costing jobs.");
+ if(R.m>.55)ws.push("The minimum wage is high for local pay, which costs some low-paid jobs.");
+ if(s.reg>=6.5)ws.push("Heavy rules on business slow hiring.");
+ const h=uHead(s,R);if(h)ws.push(`Unemployment should ${h}.`);
+ const g=R.wg*400,pr=`${g<0?`Pay is falling ${f1(-g)}%`:`Pay is rising ${f1(g)}%`} a year and prices ${n.inf<0?`are falling ${f1(-n.inf)}%`:`are rising ${f1(n.inf)}%`}, so a paycheck buys ${s.rwg>=.25?"more":s.rwg<=-.25?"less":"about the same"}${s.rwg>=.25||s.rwg<=-.25?" than a year ago":" as a year ago"}.`;
+ const pay=s.w/n.aw-1;if(pay>.03)pull.push("higher pay");else if(pay<-.03)push.push("lower pay");
+ if(s.u-n.u<-.3)pull.push("more jobs");else if(s.u-n.u>.3)push.push("fewer jobs");
+ if(s.h-n.h<-.3)pull.push("cheaper homes");else if(s.h-n.h>.3)push.push("dearer homes");
+ if(n.inf>=1)up.push("general inflation");if(R.mig*480>=.3)up.push("people moving in");else if(R.mig*480<=-.3)dn.push("people moving out");
+ const mr=-.0035*(n.mr-6.5)*400,st=(1-hs.st)*400;if(mr<=-.3)dn.push("high mortgage rates");else if(mr>=.3)up.push("low mortgage rates");
+ if(st>=.3)up.push("too few homes");else if(st<=-.3)dn.push("plenty of new homes");
+ const p5=100*(.65*ec.hh[0].rd+.35*ec.hh[1].rd),M=Math.round(Math.abs(s.mig)*10)/10;
+ return{u:ws.join(" "),
+ w:`${pr}${s.u<4.2?" Few people are out of work, which pushes pay up.":s.u>6?" Many people are looking for work, so employers have little reason to raise pay.":""}`,
+ p:`${M<.1?"About as many people move in as move out.":s.mig>0?`More people move in than move out, adding ${f1(M)}% a year.`:`More people move out than move in, a loss of ${f1(M)}% a year.`}${pull.length?` Compared with the rest of the country, ${andList(pull)} draw${pull.length==1&&pull[0]=="higher pay"?"s":""} people in.`:""}${push.length?` ${andList(push).replace(/^./,c=>c.toUpperCase())} push${push.length==1&&push[0]=="lower pay"?"es":""} people away.`:""} ${ec.dm.nat>=.05?"Births outnumber deaths.":ec.dm.nat<=-.05?"Deaths outnumber births.":"Births and deaths are about even."}`,
+ h:`${up.length?`Pushing home prices up: ${andList(up)}.`:""}${dn.length?`${up.length?" ":""}Holding them down: ${andList(dn)}.`:""}`,
+ pov:`After taxes and housing costs, the poorest families have ${Math.abs(p5)<.5?"about as much to live on as":`${f1(Math.abs(p5))}% ${p5>0?"more":"less"} to live on than`} when this game began.`,
+ b:`The state takes in $${pdl(rv)} and spends $${pdl(tot)} per person. It has ${resTxt(s.res)} per person.${s.cutq?` States must balance their budgets, so programs were cut ${f1(s.cutq*100)}% this quarter.`:""}`}}
+// The voters' mood runs from -3 (furious) to 3 (delighted) in the engine; players read a word.
+const moodWord=v=>v>=1.2?"Happy":v>=.4?"Content":v>-.4?"Mixed":v>-1.2?"Uneasy":"Angry",homeYrs=v=>f1(v)+" years’ income";
 function agg(){const A=Object.values(G.S),P=A.reduce((a,s)=>a+s.pop,0),av=f=>A.reduce((a,s)=>a+f(s)*s.pop,0)/P,n=G.n;n.u=av(s=>s.u);n.h=av(s=>s.h);n.aw=av(s=>s.w);n.mood=av(s=>s.mood);n.tb=av(s=>rev(s)/y(s)*100)}

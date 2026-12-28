@@ -280,7 +280,7 @@ function group({ y = 80, rel = 0, desk = 1, own = 0, deal = "", ago = 1 } = {}) 
 test("a routine group position stays off a desk that already has something to decide", () => { assert.equal(group(), null); });
 test("the same position comes when the quarter would otherwise be empty", () => { assert.match(group({ desk: 0 }), /Wage Act/); });
 test("a close count, a history or your own bill brings the group to the desk, and the card says which", () => {
-  assert.match(group({ y: 47 }), /The count is close, 47 of the 50 Yeas it needs, so a few votes, yours included, may decide it/); assert.equal(group({ y: 54 }), null, "four over is not close");
+  assert.match(group({ y: 47 }), /The count is close \(\d+ Yea, \d+ Nay, \d+ undecided; 50 needed\), so a few votes, yours included, may decide it/); assert.equal(group({ y: 54 }), null, "four over is not close");
   assert.match(group({ rel: 30 }), /count you as a friend/); assert.match(group({ rel: -30 }), /have been against you/);
   assert.match(group({ deal: "broken" }), /broke your last pledge/); assert.match(group({ deal: "kept" }), /kept your last pledge/); assert.match(group({ own: 1 }), /It is your bill/); assert.equal(group({ deal: "broken", ago: 9 }), null, "an old pledge is not news forever");
 });

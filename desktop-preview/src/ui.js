@@ -22,13 +22,14 @@ const ch103Signed=(v,n=1)=>Number.isFinite(v)?sg(v,n):"—";
 function ch103Value(k,v){
  if(!Number.isFinite(v))return "Not recorded";
  if(k==="lean"){const n=Math.round(v);return n===0?"Even":(n>0?"D+":"R+")+Math.abs(n)}
- if(k==="h")return f2(v)+"× income";
+ if(k==="h")return homeYrs(v);
  if(k==="w")return "$"+f1(v)+"k";
  if(k==="pop")return f2(v)+"M";
- if(k==="mood")return f1(v);
+ if(k==="mood")return moodWord(v);
  if(k==="mig")return ch103Signed(v)+"%";
  return f1(v)+"%";
 }
+const nationTxt=n=>`The national economy is ${n.rec?"in recession":n.gap>1.5?"running hot":n.gap<-1.5?"weaker than usual":"running at about its usual pace"}. Prices are rising ${f1(n.inf)}% a year, ${f1(n.u)}% of workers are out of a job, and the Federal Reserve’s interest rate is ${f1(n.r)}%. The President is a ${n.pp==="D"?"Democrat":"Republican"}.`;
 function ch103Tip(id,k){return sn(id)+": "+(G.S[id]?ch103Value(k,G.S[id][k]):"Not recorded")}
 function ch103Select(id){
  if(!Object.hasOwn(G.S,id))return;
@@ -41,24 +42,24 @@ function ch103Picker(sid){
 }
 function ch103Dossier(sid){
  const s=G.S[sid],h=G.S[G.home],own=sid===G.home;
- const def=[["u","Unemployment"," points",1],["w","Average pay","k",1],["pov","Poverty"," points",1],["h","Housing ratio","×",2],["pop","Population","M",2],["lean","Partisan lean"," points",0]];
+ const def=[["u","Unemployment"," points",1],["w","Average pay","k",1],["pov","Poverty"," points",1],["h","Home price"," years",1],["pop","Population","M",2],["lean","Partisan lean"," points",0]];
  const delta=(k,a,b,suf,n)=>{if(!Number.isFinite(a)||!Number.isFinite(b))return "—";let v=+(a-b).toFixed(n);return k==="w"?(v>0?"+":v<0?"−":"")+"$"+Math.abs(v).toFixed(n)+suf:ch103Signed(v,n)+suf};
  const table=`<table class="c103-comparison"><thead><tr><th scope="col">Measure</th><th scope="col">${esc(sn(sid))}</th>${own?"":`<th scope="col">${esc(sn(G.home))}</th><th scope="col">Difference</th>`}</tr></thead><tbody>${def.map(([k,l,suf,n])=>`<tr><th scope="row">${l}</th><td>${esc(ch103Value(k,s[k]))}</td>${own?"":`<td>${esc(ch103Value(k,h[k]))}</td><td>${esc(delta(k,s[k],h[k],suf,n))}</td>`}</tr>`).join("")}</tbody></table>`;
- return `<div class="c103-dossier"><div class="c103-record-head"><h3>${esc(sn(sid))}</h3><span>${own?"Your state":"Compared with "+esc(sn(G.home))}</span></div>${table}${own?"":'<p class="c103-note">Difference = selected state minus home (rounded). Positive partisan points indicate a more Democratic lean; negative points indicate a more Republican lean.</p>'}<div class="c103-notes"><h4>Recorded conditions</h4><p>${esc(s.why.u||"No data yet.")}</p><p>${esc(s.why.b||"")}</p></div></div>`;
+ return `<div class="c103-dossier"><div class="c103-record-head"><h3>${esc(sn(sid))}</h3><span>${own?"Your state":"Compared with "+esc(sn(G.home))}</span></div>${table}${own?"":'<p class="c103-note">Difference = selected state minus home (rounded). Positive partisan points indicate a more Democratic lean; negative points indicate a more Republican lean.</p>'}<div class="c103-notes"><h4>What is behind these figures</h4><p>${esc(s.why.u||"No data yet.")}</p><p>${esc(s.why.b||"")}</p></div></div>`;
 }
 
-function vO(){if(MET==="u"&&!vO.auto){const u=Object.values(G.S).map(x=>x.u).filter(Number.isFinite);if(u.length&&Math.min(...u)===Math.max(...u)){MET="lean";vO.auto=1}}const h=G.S[G.home],H=h.hist,sid=SSEL&&G.S[SSEL]?SSEL:G.home,s=G.S[sid],mets={lean:"Partisan lean",u:"Unemployment",pov:"Poverty",h:"Housing costs",hd:"Financial hardship",mig:"Net migration",mood:"Voter mood"},
- K=[["u","Unemployment",f1(h.u)+"%",0],["w","Average pay",`$${f1(h.w)}k`,1],["pov","Poverty",f1(h.pov)+"%",3],["h","Housing cost ratio",f2(h.h),4],["pop","Population",f2(h.pop)+"M",2],["b","Rainy-day fund",(h.res<0?`$${Math.abs(Math.round(h.res))} in debt each`:`$${Math.round(h.res)} each`),5]],cg=h.w/h.w0,qs=H.map((_,i)=>qlab(G.n.q-H.length+1+i)),kk=K.find(k=>k[0]==kp)||K[0];
+function vO(){if(MET==="u"&&!vO.auto){const u=Object.values(G.S).map(x=>x.u).filter(Number.isFinite);if(u.length&&Math.min(...u)===Math.max(...u)){MET="lean";vO.auto=1}}const h=G.S[G.home],H=h.hist,sid=SSEL&&G.S[SSEL]?SSEL:G.home,s=G.S[sid],mets={lean:"Partisan lean",u:"Unemployment",pov:"Poverty",h:"Home price",hd:"Financial hardship",mig:"Net migration",mood:"Voter mood"},
+ K=[["u","Unemployment",f1(h.u)+"%",0],["w","Average pay",`$${f1(h.w)}k`,1],["pov","Poverty",f1(h.pov)+"%",3],["h","Home price",homeYrs(h.h),4],["pop","Population",f2(h.pop)+"M",2],["b","Rainy-day fund",(Math.round(h.res)<0?`$${Math.abs(Math.round(h.res))} in debt each`:`$${Math.abs(Math.round(h.res))} each`),5]],cg=h.w/h.w0,qs=H.map((_,i)=>qlab(G.n.q-H.length+1+i)),kk=K.find(k=>k[0]==kp)||K[0];
  const rv=Object.keys(TX).map(k=>[TX[k],y(h)*RF[k]*h.tx[k]/100*(k=="corp"?h.inv:1)]),sp=[...Object.keys(CATS).map(k=>[CATS[k],h.sp[k]*cg]),["other",h.oth*cg]],ser=H.map(x=>x[kk[3]]);
  return`<div class="cols"><div><div class="c nation-atlas"><h3>${ic("map",14)} The United States <select ${ch103On()?'id="c103-metric"':""} aria-label="National map metric" onchange="MET=this.value;render()" style="margin-left:auto">${Object.keys(mets).map(k=>`<option value="${k}" ${k==MET?"selected":""}>${mets[k]}</option>`).join("")}</select></h3>
  ${ch103On()?ch103Picker(sid):""}
  ${usMap({fill:mapCol,sel:ch103On()?sid:SSEL,home:G.home,click:ch103On()?"ch103Select":"selSt",tip:id=>ch103On()?ch103Tip(id,MET):G.S[id]?`${sn(id)}: ${f1(G.S[id][MET])}${MET=="lean"?" (+ is Democratic)":""}`:sn(id)})}
  ${nationMapLegend(MET)}</div>
- <div class="c nation-trend"><h3>${ic("chart",14)} ${esc(kk[1])} in ${sn(G.home)}</h3>${lineChart([{n:kk[1],c:"var(--br)",d:ser}],{labels:qs,area:1,title:kk[1]})}<p class="m">${esc(h.why[kk[0]]||"Advance a quarter to see what is driving this.")}</p></div></div>
+ <div class="c nation-trend"><h3>${ic("chart",14)} ${esc(kk[1])} in ${sn(G.home)}</h3>${lineChart([{n:kk[0]==="h"?"Years of income":kk[1],c:"var(--br)",d:ser}],{labels:qs,area:1,title:kk[1]})}${ch103On()&&sid===G.home&&kk[0]==="u"&&h.why.u?"":`<p class="m">${esc(h.why[kk[0]]||"Advance a quarter to see what is driving this.")}</p>`}</div></div>
  <div class="stack"><div class="c nation-state-record">${ch103On()?ch103Dossier(sid):`<h3>${esc(sn(sid))}${sid==G.home?" · your state":""}</h3><div class="g nation-state-values" style="grid-template-columns:1fr 1fr">${[["Unemployment",f1(s.u)+"%"],["Average pay",`$${f1(s.w)}k`],["Poverty",f1(s.pov)+"%"],["Housing ratio",f2(s.h)],["Population",f2(s.pop)+"M"],["Lean",(s.lean>0?"D+":"R+")+Math.abs(Math.round(s.lean))]].map(x=>`<div><small class="m">${x[0]}</small><br><b>${x[1]}</b></div>`).join("")}</div><p class="m">${esc(s.why.u||"No data yet.")}</p><p class="m">${esc(s.why.b||"")}</p>`}</div>
  <div class="c nation-metric-panel"><h3>${ic("chart",14)} Conditions at home</h3><p class="m nation-metric-help">Choose a measure to change the ${esc(sn(G.home))} trend chart.</p><div class="g nation-metric-grid" style="grid-template-columns:1fr 1fr">${K.map(k=>`<button class="k s ${k[0]==kk[0]?"on":""}" aria-pressed="${k[0]==kk[0]}" onclick="kp='${k[0]}';render()"><small>${k[1]}</small><b>${k[2]}</b>${spark(H.map(x=>x[k[3]]))}<span class="nation-metric-indicator" aria-hidden="true">${k[0]==kk[0]?"✓ Showing trend":"View trend →"}</span></button>`).join("")}</div></div>
- <div class="c"><h3>${ic("coin",14)} ${ch103On()?esc(sn(G.home))+" budget per person":"State budget per person"}</h3><small class="m" style="display:block">Revenue</small>${seg(rv)}<small class="m" style="display:block;margin-top:8px">Spending</small>${seg(sp)}</div>
- <div class="c"><h3>National conditions</h3><p class="m">Output gap ${sg(G.n.gap)}%, inflation ${f1(G.n.inf)}%, policy rate ${f1(G.n.r)}%, average unemployment ${f1(G.n.u)}%. President’s party: ${G.n.pp}.</p><button class="s" onclick="stress()">Run 30-year stress test</button><p class="m">${esc(STX)}</p></div></div></div>`}
+ <div class="c nation-budget"><h3>${ic("coin",14)} ${ch103On()?esc(sn(G.home))+" budget per person":"State budget per person"}</h3><small class="m" style="display:block">Revenue</small>${seg(rv)}<small class="m" style="display:block;margin-top:8px">Spending</small>${seg(sp)}</div>
+ <div class="c nation-conditions"><h3>National conditions</h3><p class="m">${esc(nationTxt(G.n))}</p></div></div></div>`}
 function atlasMetricColor(t){t=cl(t,0,1);const a=[65,131,145],b=[211,164,93];return "rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")+")"}
 function nationMapLegend(metric){
  const values=Object.values(G.S).map(x=>x[metric]).filter(Number.isFinite),lo=Math.min(...values),hi=Math.max(...values),unit=["u","pov"].includes(metric)?"%":"",fmt=v=>ch103On()?ch103Value(metric,v):f1(v)+unit;
@@ -167,7 +168,7 @@ function vLaws(){const h=G.S[G.home],qn=q=>qlab(q),big=n=>n>=1e6?(n/1e6).toFixed
  const base=lawBaselineH(h);if(!L.length)return base+head+empty+reports;return overlay?reports+head+base+docs:head+docs+base+reports;
 }
 // ---- drafting desk
-const TPL=[["Raise sales tax by 0.5 points.","Sales tax"],["Raise the income tax by 1 point on incomes over $200,000.","Income tax"],["Spend $200 million on education.","Spending"],["Pay $500 a year to every veteran.","Targeted program"],["Create a $1,000 child tax credit.","Tax credit"],["Build 20,000 homes over 5 years at $200,000 each.","Housing"],["Raise the minimum wage by $1.","Minimum wage"],["Cap rent increases at 3%.","Rent cap"],["Grant $100 million to schools over 3 years.","Grant"],["This program expires in 5 years.","Sunset"]];
+const TPL=[["Raise sales tax by 0.5 points.","Sales tax"],["Raise the income tax by 1 point on incomes over $200,000.","Income tax"],["Spend $200 million on education.","Fund a service"],["Pay $500 a year to every veteran.","Pay a group"],["Create a $1,000 child tax credit.","Tax credit"],["Build 20,000 homes over 5 years at $200,000 each.","Build homes"],["Raise the minimum wage by $1.","Minimum wage"],["Cap rent increases at 3%.","Limit rents"],["Grant $100 million to schools over 3 years.","Give a grant"],["This program expires in 5 years.","Set an end date"]];
 const PIC={tax:"coin",bracket:"coin",credit:"coin",exempt:"coin",program:"coin",grant:"coin",sp:"coin",mw:"clock",reg:"gavel",rentcap:"gavel",repeal:"gavel",housing:"office"};
 // ---- elections
 // ---- press
@@ -284,12 +285,20 @@ function tfBar(b,html){
 }
 // The bottom bar names the next election on the calendar, which is often not the player's own (a governor is up in 2030 while the legislature votes in 2028).
 // This returns the label of the player's own next election, or "" when it is the one already shown, when none remains (a term limit) or when they hold no office.
+// The player's standing in the race now, as the headquarters shows it: the primary standing in a contested primary, else the polling model's two-party share. Reads only.
+function qrStand(){const C=G.camp,me=G.me;if(!C||C.dead||typeof inRace!=="function"||!inRace(C)||C.k==="pres"||C.ind===me)return null;
+ if(C.ph==="prim"&&C.hop&&C.hop[me.p]&&C.hop[me.p].length>1){const v=primShares(C,C.hop[me.p],me.p)[me.id];return Number.isFinite(v)?{lab:"Primary standing",v}:null}
+ if(C.ph==="prim")return null;const x=pollAsMe(C),v=me.p==="D"?x.sh:100-x.sh;return Number.isFinite(v)?{lab:"Race standing",v}:null}
+function qrCamp(s0){try{const C=G.camp;if(!C||C.dead)return"";const raw=(C.log||[]).filter(e=>e.q>=s0.q&&e.t).map(e=>String(e.t)).filter((t,i,a)=>a.indexOf(t)===i).reverse(),out=[],back={};
+ for(const t of raw){const m=t.match(/^(.+?) \((.+?)\) endorses (.+), the sitting member$/);if(m){(back[m[3]]=back[m[3]]||[]).push(m[1]+(m[2]?" ("+m[2]+")":""));if(back[m[3]].length===1)out.push({b:m[3]});continue}out.push(t)}
+ const L=out.map(x=>{if(typeof x==="string")return x.charAt(0).toUpperCase()+x.slice(1);const v=back[x.b],sh=v.slice(0,2).join(" and ");return v.length+" party leader"+(v.length>1?"s":"")+" back"+(v.length>1?"":"s")+" "+x.b+", the sitting member: "+sh+(v.length>2?" and "+(v.length-2)+" more":"")}).slice(0,5);
+ return L.length?L.join(". ")+".":""}catch(e){return""}}
 // ---- Quarter report: what changed (old to new), the few events that mattered, one count for the desk. Built once when time advances, read-only afterwards.
-function qrSnap(){const o={q:G.n.q,off:G.off,cash:G.cash,bud:G.bud};try{o.ap=Math.round(appr())}catch(e){}try{o.nid=Math.round(pwNid())}catch(e){}
+function qrSnap(){const o={q:G.n.q,off:G.off,cash:G.cash,bud:G.bud};try{o.cp=qrStand()}catch(e){}try{o.ap=Math.round(appr())}catch(e){}try{o.nid=Math.round(pwNid())}catch(e){}
  try{if(G.off>=0){const M=members(pch()).filter(m=>!m.P);o.fr=M.filter(m=>personTrust(m)=="friendly").length;o.wa=M.filter(m=>personTrust(m)=="wary").length}}catch(e){}return o}
 function qrBuild(s0,k,desk,headlines,msgText){if(!s0)return null;const s1=qrSnap(),rows=[],row=(lab,a,b,f,up)=>{if(a==null||b==null||isNaN(a)||isNaN(b))return;if(a===b&&lab!=="Job approval"&&lab!=="Name recognition")return;rows.push({lab,a,b,f,up})};
  if(G.off>=0)row("Job approval",s0.ap,s1.ap,"pct",1);else row("Name recognition",s0.nid,s1.nid,"pct",1);
- row("Campaign funds",s0.cash,s1.cash,"mny",1);if(G.off>=0)row("Office budget",s0.bud,s1.bud,"omny",1);if(s0.fr!=null)row("Friendly colleagues",s0.fr,s1.fr,"n",1);
+ if(s0.cp&&s1.cp&&s0.cp.lab===s1.cp.lab)row(s1.cp.lab,s0.cp.v,s1.cp.v,"pct",1);row("Campaign funds",s0.cash,s1.cash,"mny",1);if(G.off>=0)row("Office budget",s0.bud,s1.bud,"omny",1);if(s0.fr!=null)row("Friendly colleagues",s0.fr,s1.fr,"n",1);
  const ev=[];try{for(const st of (G.sx&&G.sx.st)||[]){const ent=(st.log||[]).filter(e=>e.q>s0.q&&e.t);if(!ent.length)continue;
    const pc=Object.values(st.cast||{}).find(c=>c.k=="p"&&who(c.id));let tx=[];const seen=new Set();
    for(const e of ent){const t=String(e.t).replace(/You let the moment pass on [“"][^”"]*[”"]\.?/,"You let it pass.").trim();if(t&&!seen.has(t)){seen.add(t);tx.push(t)}}
@@ -298,13 +307,13 @@ function qrBuild(s0,k,desk,headlines,msgText){if(!s0)return null;const s1=qrSnap
  const top=[];for(let n=0;n<3&&ev.length;n++){let bi=0;for(let j=1;j<ev.length;j++)if(ev[j].w>ev[bi].w)bi=j;top.push(ev.splice(bi,1)[0])}
 
  const also=[],sn0=new Set();for(const h of headlines||[]){const t=String(h).trim().replace(/^./,c=>c.toUpperCase());if(t.length<12||sn0.has(t)||top.some(e=>t.includes(e.t)))continue;sn0.add(t);also.push(t)}
- const q1=s1.q;return{g:G,q:q1,k,msg:msgText,also,title:k>1?qlab(s0.q+1)+" to "+qlab(q1):qlab(q1),yr:k>=4,rows,ev:top,desk}}
+ const q1=s1.q;return{g:G,q:q1,k,msg:msgText,also,camp:qrCamp(s0),title:k>1?qlab(s0.q+1)+" to "+qlab(q1):qlab(q1),yr:k>=4,rows,ev:top,desk}}
 function qrFmt(f,v){return f=="mny"?mny(v):f=="omny"?omny(v):f=="pct"?Math.round(v)+"%":String(Math.round(v))}
 function qrepH(){if(typeof QREP==="undefined"||!QREP||QREP.g!==G||ST.qr==="brief")return"";const r=QREP,me=G.me;
  const figs=r.rows.map(x=>{const d=x.b-x.a,sg=Math.abs(d)<.5?"same":d>0?"up":"down";return`<div class="qr-fig qr-${sg}"><small>${esc(x.lab)}</small><b>${esc(qrFmt(x.f,x.b))}</b><span>${sg=="same"?"unchanged":`${d>0?"▲":"▼"} ${x.f=="pct"?(Math.round(Math.abs(d))==1?"1 point":Math.round(Math.abs(d))+" points"):(d>0?"+":"−")+esc(qrFmt(x.f,Math.abs(d)))}`}${sg=="same"?"":`<em>was ${esc(qrFmt(x.f,x.a))}</em>`}</span></div>`}).join("");
  const evs=r.ev.map(e=>{const m=e.id!=null?who(e.id):null;return`<li>${m?`<button class="lnk qr-face" onclick="openPro(${m.id})" aria-label="Open ${esc(m.nm)}">${portrait(m,56)}</button>`:`<span class="qr-dot" aria-hidden="true"></span>`}<div><b>${esc(e.t)}</b>${e.x?`<p>${esc(e.x)}</p>`:""}</div>${e.sid!=null?`<button class="qr-open" onclick="qrOpen(${+e.sid})" aria-label="Open the story: ${esc(e.t)}">Open</button>`:""}</li>`}).join("");
  const stp=r.stop?`<p class="qr-stop"><b>Advance stopped.</b> ${esc(r.stop)}</p>`:"";const kk=r.k>1?(r.yr?"Year report":"Report"):"Quarter report";const dk=r.desk,al=r.also||[],alH=al.length?`<h3>Also this ${r.k>1?"year":"quarter"}</h3><ul class="qr-also">${al.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${al.length>3?`<details class="qr-more"><summary>and ${al.length-3} more</summary><ul class="qr-also">${al.slice(3).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}`:"";return`<div class="qr-back" onclick="qrClose()"><section class="qr" role="dialog" aria-modal="true" aria-label="${kk}" onclick="event.stopPropagation()"><header><div class="qr-scene">${typeof sceneH=="function"?sceneH("ceremony","","","","",3):""}</div><div class="qr-shade"></div><div class="qr-ht"><small>${kk}</small><h2>${esc(r.title)}</h2><span>${esc(me.nm)} · ${esc(OFF())}${G.home?" · "+esc(sn(G.home)):""}</span></div></header>
- ${stp}${figs?`<div class="qr-figs">${figs}</div>`:""}${evs?`<h3>What mattered</h3><ul class="qr-ev">${evs}</ul>`:(al.length?"":`<p class="qr-quiet">A quiet ${r.k>1?"year":"quarter"}: nothing needed you.</p>`)}${alH}
+ ${stp}${figs?`<div class="qr-figs">${figs}</div>`:""}${r.camp?`<h3>Your campaign</h3><p class="qr-camp">${esc(r.camp)}</p>`:""}${evs?`<h3>What mattered</h3><ul class="qr-ev">${evs}</ul>`:(al.length||dk>0||r.camp?"":`<p class="qr-quiet">A quiet ${r.k>1?"year":"quarter"}: nothing needed you.</p>`)}${alH}
  ${r.stop?"":`<p class="qr-desk">${dk>0?`<b>${dk}</b> decision${dk==1?" is":"s are"} waiting on your desk.`:"Your desk is clear."}</p>`}
  <footer><button class="qr-go" onclick="qrClose('Office')">Go to my desk</button><button class="qr-ok" id="qr-ok" onclick="qrClose()">Continue</button></footer></section></div>`}
 function qrBack(){const m=document.querySelector("main.view");if(m){m.setAttribute("tabindex","-1");try{m.focus({preventScroll:true})}catch(e){}}}
