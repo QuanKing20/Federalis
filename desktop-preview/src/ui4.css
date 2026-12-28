@@ -3072,3 +3072,13 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 .qr-ic svg{transform:none!important;width:26px;height:26px}
 .qr-bill{background:#c8a24c;color:#1a1305;border:1px solid #c8a24c;border-radius:8px;padding:7px 12px;font:700 .9rem var(--sans);cursor:pointer;white-space:nowrap}
 @media(max-width:600px){.qr-bill{grid-column:1/-1}}
+/* Laws: the verdict on a law comes before its figures */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-verdict{margin:0 0 12px;padding:10px 12px;border-radius:8px;border:1px solid #8fa6bd55;border-left:4px solid #c3cdd7;background:#111c28}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-verdict b{display:block;color:#f2e6cf;font-size:1.05rem}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-verdict p{margin:5px 0 0 !important;color:#c9d3dc;font-size:.92rem;line-height:1.45}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-v-good{border-left-color:#8fd6aa}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-v-bad{border-left-color:#f0a196}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] :is(.lc-v-mixed,.lc-v-hint){border-left-color:#e3c070}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-share{margin:4px 0 0 !important;font-size:.84rem;color:#b9c5d0}
+/* The note on a bill whose parts pull apart uses the whole row */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp-top ul{display:grid;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 28px;max-width:none;width:auto;margin:8px 0;padding-left:20px}
