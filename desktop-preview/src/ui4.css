@@ -2895,3 +2895,14 @@ html body .shell #main-content#main-content[data-screen="Office"] .office-decide
 /* People strip: neighbouring titles keep a clear gap */
 html body .shell #main-content#main-content[data-screen="People"] > header.scene > .people-strip{gap:14px !important}
 html body .shell #main-content#main-content[data-screen="People"] > header.scene > .people-strip .ps small{width:auto !important;max-width:100% !important;overflow-wrap:normal;hyphens:auto}
+/* 150% scaling, continued */
+@media(max-width:1300px){
+html body .shell #main-content#main-content[data-screen="State"] > .cp-nation{margin-top:0 !important}
+}
+@media(max-width:1100px){
+html body .shell #main-content#main-content[data-screen="State"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important}
+html body .shell #main-content#main-content[data-screen="Economy"] .cp-econ .cp-tiles{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+html body .shell #main-content#main-content[data-screen="Economy"] .cp-tile .cp-tl-l{white-space:nowrap;font-size:.75rem !important}
+html body .shell #main-content#main-content[data-screen="Stories"] > header.scene .scene-heading h2{text-transform:none !important;letter-spacing:0 !important;font-weight:400 !important}
+html body .shell #main-content#main-content[data-screen="News"] .mp .mp-mast h2{font-size:clamp(28px,4.4cqw,40px) !important;white-space:nowrap}
+}

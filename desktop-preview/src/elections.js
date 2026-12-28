@@ -691,6 +691,12 @@ function cpCircleH() {
 // The career in one sentence, from every milestone the game recorded, not only those the chart has room for.
 // Careers saved before the fix hold a November loss for a race the player left in the primary. Leave that second loss out: the primary is the loss.
 const msTrue = ms => ms.filter(m => { const y = /^lost[a-z]+(\d{4})$/.exec(String(m.k || "")); return !y || !ms.some(p => /^primlose/.test(String(p.k || "")) && String(p.q).endsWith(y[1])); });
+// The career list and the milestones both note an election or a departure. Where a milestone already says it, the career entry is the same event and is left out.
+const carTrue = car => (car || []).filter(x => { const t = String(x.t), ms = msTrue(G.ms || []), at = (re, d) => ms.some(m => { const q = /Q([1-4])\s+(\d{4})/.exec(String(m.q)); return re.test(String(m.k || "")) && q && Math.abs((+q[2] - 2027) * 4 + +q[1] - 1 - x.q) <= d; });
+  if (/^Lost the .+ primary for /.test(t)) return !at(/^primlose/, 0);
+  if (/^Lost the \d{4} race for /.test(t)) return !at(/^primlose/, 3) && !at(/^lost/, 0);
+  if (/^Elected: /.test(t)) return !at(/^won/, 0);
+  return !(/^Left office after /.test(t) && at(/^left/, 1)); });
 function cprStory(ms) {
   ms = msTrue(ms);
   const say = t => /nomination/i.test(t) ? "" : /^Won\b/i.test(t) ? "w" : /^Lost\b.*primary/i.test(t) ? "p" : /^Lost\b/i.test(t) ? "l" : /^(Left|Out of) office/i.test(t) ? "o" : /became chair/i.test(t) ? "c" : "";

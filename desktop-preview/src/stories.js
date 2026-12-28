@@ -423,7 +423,8 @@ function ooLead(s){const me=G.me,o=oo(),n=o.eps||1,lost=me.lost||0,cit=me.cit&&!
  const i=Number.isInteger(s.ll)?(s.ll+Math.floor((G.n.q-s.t0)/2))%L.length:(n+lost+(s.act||[]).length)%L.length;
  return L[i]+ooNote(s,n)}
 // Why you are out and what you did last, said once or twice instead of repeating the same paragraph: the reason comes from your own record, the last move from the previous episode.
-function ooNote(s,n){const me=G.me,car=me.car||[],last=car.length?String(car[car.length-1].t||""):"",m=last.match(/^Lost the (?:(\d{4}) race for (.+)|special election.*)$/),out=[];
+function ooNote(s,n){const me=G.me,car=me.car||[],lastX=car.filter(x=>!/^Left office/.test(String(x.t||""))).pop(),last=lastX?String(lastX.t||""):"",pm=/^Lost the .+ primary for /.test(last),m=last.match(/^Lost the (?:(\d{4}) race for (.+)|special election.*)$/),out=[];
+ if(n<=2&&pm)out.push(`You ${last.charAt(0).toLowerCase()+last.slice(1)} in ${2027+Math.floor(lastX.q/4)}.`);
  if(n<=2&&m)out.push(m[1]?`You lost the ${m[1]} race for ${m[2]}.`:"You lost the special election.");
  const prev=((G.sx&&G.sx.st)||[]).filter(x=>x.k=="out"&&x!==s&&x.act&&x.act.length).pop()||(s.act||[]).some(a=>a.q<s.t0)&&{act:s.act.filter(a=>a.q<s.t0)};
  if(prev){const t=String(prev.act[prev.act.length-1].t||"").replace(/\s*\([^)]*\)\s*$/,"").replace(/^./,c=>c.toLowerCase());if(t)out.push(`Last time you chose to ${t}.`)}
