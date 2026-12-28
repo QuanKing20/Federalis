@@ -486,7 +486,7 @@ function ooNews(s){const a=s.now,b=ooNow();s.now=b;if(!a)return"";const r=nemOf(
  return b.lost>a.lost?"You lost another race.":b.gone&&b.gone!==a.gone&&r?`${r.m.nm}, who beat you, has left that seat.`:a.brd&&!b.brd?"Your term on the agency board is over.":a.adv&&!b.adv?"Your two years with the coalition are over.":a.prj&&!b.prj?"Your community project has ended.":""}
 function ooLoud(s,why){sxRetire(s,"Your plan for the year is being made again.");s.loud=1;s.nw=why||"";delete s.plan;delete s.mute;s.pend=0}
 // The few choices that fit where the player is now come first; the rest are folded. Locked ones are never among them. Pure.
-function ooFit(opts){const o=oo(),me=G.me,nid=me.nid!=null?me.nid:fame(),al=ooStand().al,W={chair:4,adv:3,door:nid<30?3.6:2,party:o.org<8?3.5:1.2,paper:nid<35?3.1:1,camp:al<5?2.7:1.1,fund:G.cash<10?2.8:.6,brd:2.6,meet:2,rv_press:rvOnBallot()?3.2:.7,rv_meet:rvOnBallot()?2.4:.9,crew:1.8};let rc=0,pj=0;
+function ooFour(opts){const o=oo(),me=G.me,nid=me.nid!=null?me.nid:fame(),al=ooStand().al,W={chair:4,adv:3,door:nid<30?3.6:2,party:o.org<8?3.5:1.2,paper:nid<35?3.1:1,camp:al<5?2.7:1.1,fund:G.cash<10?2.8:.6,brd:2.6,meet:2,rv_press:rvOnBallot()?3.2:.7,rv_meet:rvOnBallot()?2.4:.9,crew:1.8};let rc=0,pj=0;
  return new Set(opts.filter(x=>!x.lock&&!["ign","replan"].includes(x.id)).map(x=>[x.id,W[x.id]!=null?W[x.id]:/^rc\d/.test(x.id)?rc++?0:2.5:/^proj/.test(x.id)?pj++?0:1.7:.3]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]))}
 let OOMORE=false;let OODESK=false; // whether the player has the quiet desk folded open; a view setting, never saved
 // No card: the desk is open in the file for this quarter, and nothing waits on it.

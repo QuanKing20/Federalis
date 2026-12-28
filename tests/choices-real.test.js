@@ -4,6 +4,8 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const { previewLoader } = require("../tools/qa/play/preview-load");
 const load = previewLoader(), J = (g, code) => JSON.parse(g.run(`JSON.stringify(${code})`));
 const start = (st, pt, sd, how = "office") => { const g = load(); g.run(`MN.on=0;newGame({st:"${st}",pt:"${pt}",sd:${sd},nm:"QA",start:"${how}",age:44});G.intro=0`); return g; };
+// A person who meets the card under test is looked for in several careers, so a change elsewhere in the world does not break the test.
+const CAREERS = [["OH", "R", 3], ["OH", "R", 5], ["PA", "D", 11], ["GA", "R", 21], ["OH", "D", 5], ["NC", "R", 5]];
 const next = "tick();if(G.en)G.en.seen=1";
 const ALLBILLS = `()=>G.bills.filter(b=>b.sp.id>0&&b.ch==pch()&&["committee","calendar"].includes(b.st))`;
 
@@ -47,13 +49,13 @@ test("a promised vote is heard by the groups and the leader the card names, and 
 });
 
 test("an endorsement has another side: the rival can be backed instead, and the other party costs you at home", () => {
-  const g = start("OH", "R", 3); let done = 0;
+  let g, done = 0; for (const c of CAREERS) { if (done) break; g = start(...c);
   for (let q = 0; q < 24 && !done; q++) { g.run(next);
     const it = J(g, `G.inbox.find(i=>i.sub=="endorse"&&i.st=="open"&&i.rv)||null`); if (!it) continue; done = 1;
     assert.ok(it.body.includes(g.run(`who(${it.rv}).nm`))); assert.ok(it.opts.some(o => o.id === "riv"));
     const run = o => J(g, `(()=>{const K=G;G=structuredClone(G);try{const a=who(${it.mid}).mem.length,b=who(${it.rv}).mem.length;inboxAct(${it.id},"${o}");return{a:who(${it.mid}).mem.slice(a).map(e=>Math.sign(e.w)),b:who(${it.rv}).mem.slice(b).map(e=>Math.sign(e.w)),d:G.dl.filter(d=>d.k=="endorse"&&d.st=="open").map(d=>d.mid)}}finally{G=K}})()`);
-    const y = run("yes"), r = run("riv"), n = run("no"); assert.deepEqual([y.a, y.b, y.d.includes(it.mid)], [[1], [-1], true]); assert.deepEqual([r.a, r.b, r.d.includes(it.rv)], [[-1], [1], true]); assert.deepEqual([n.a, n.b], [[-1], [1]]); }
-  assert.ok(done, "no contested endorsement in six years");
+    const y = run("yes"), r = run("riv"), n = run("no"); assert.deepEqual([y.a, y.b, y.d.includes(it.mid)], [[1], [-1], true]); assert.deepEqual([r.a, r.b, r.d.includes(it.rv)], [[-1], [1], true]); assert.deepEqual([n.a, n.b], [[-1], [1]]); } }
+  assert.ok(done, "no contested endorsement in six careers"); g = start("OH", "R", 3);
   const x = J(g, `(()=>{const m=members("SH").find(m=>m.p=="D"),ZP=[],k=pub;pub=(a,w)=>ZP.push([a,w]);try{const e=endorseMinds(m),L=myLeader("SH"),n=L.mem.length;G.me.dl=-20;endorseHeard(m,null);G.me.dl=20;endorseHeard(m,null);return{c:e.cross,L:L&&L.p,n:L.mem.length-n,ZP,s:endorseSays(m)}}finally{pub=k}})()`);
   assert.deepEqual([x.c, x.L], [true, "R"]); assert.ok(x.ZP[0][1] < 0 && x.ZP[1][1] > 0); assert.match(x.s, /other party/);
 });
@@ -101,11 +103,11 @@ test("the word for a chance matches the chance: casework, stuck cases, projects 
 });
 
 test("a price is never folded away behind the gains, and a swap is offered only with a bill to swap for", () => {
-  const g = start("OH", "R", 3); let n = 0, tr = 0, sw = 0;
+  let g = start("OH", "R", 3), n = 0, tr = 0, sw = 0;
   assert.deepEqual(J(g, `chxTop([{t:"who",w:3},{t:"deal",w:0},{t:"grp",w:-1},{t:"who",w:-2}],2).map(f=>f.w)`), [3, 0, -1]); assert.equal(g.run(`chxTop([{t:"who",w:-3},{t:"deal",w:0},{t:"grp",w:-1}],2).length`), 2);
-  for (let q = 0; q < 26; q++) { g.run(next);
+  for (const c of CAREERS) { if (n && tr) break; g = start(...c); for (let q = 0; q < 26; q++) { g.run(next);
     for (const it of J(g, `G.inbox.filter(i=>i.st=="open"&&i.sub=="trade"&&!i.ob&&i.q==G.n.q)`)) { tr++; const has = g.run(`G.bills.some(b=>b.sp.id==0&&b.st!="dead"&&b.st!="law"&&b.ch==pch())`), s = it.opts.some(o => o.id === "swap"); if (s) sw++; if (!has) assert.ok(!s && !/swap/.test(it.why)); }
-    for (const it of J(g, `G.inbox.filter(i=>i.st=="open"&&i.sub=="endorse"&&i.rv)`)) { const h = g.run(`chxBodyH(chxNow("i:${it.id}:yes"),"x")`).split("<details")[0]; n++; assert.ok(h.includes(g.run(`who(${it.rv}).nm`)), h); } }
+    for (const it of J(g, `G.inbox.filter(i=>i.st=="open"&&i.sub=="endorse"&&i.rv)`)) { const h = g.run(`chxBodyH(chxNow("i:${it.id}:yes"),"x")`).split("<details")[0]; n++; assert.ok(h.includes(g.run(`who(${it.rv}).nm`)), h); } } }
   assert.ok(n >= 1 && tr >= 1, `${n} ${tr}`);
 });
 
@@ -146,15 +148,15 @@ test("a plant search says who is in front and why, and the law it offers really 
 
 test("out of office only four fitting choices are shown, none of them locked, and the rest are one click away", () => {
   const g = start("PA", "D", 21); g.run(`G.off=-1;G.run="none";G.me.held=1;syncSeat();oo()`); g.run(next);
-  const r = J(g, `(()=>{const s=sxOpen().find(x=>x.k=="out"),a=sxStatus(s).a,h=sxOptsH(s,a),F=[...ooFit(a.opts)];return{F,lock:a.opts.filter(o=>o.lock).map(o=>o.id),all:a.opts.map(o=>o.id),h}})()`);
+  const r = J(g, `(()=>{const s=sxOpen().find(x=>x.k=="out"),a=sxStatus(s).a,h=sxOptsH(s,a),F=[...ooFour(a.opts)];return{F,lock:a.opts.filter(o=>o.lock).map(o=>o.id),all:a.opts.map(o=>o.id),h}})()`);
   assert.equal(r.F.length, 4); for (const id of r.F) assert.ok(!r.lock.includes(id)); const [top, rest] = r.h.split('<details class="ox-more"');
   for (const id of r.F) assert.ok(top.includes(`'${id}'`)); for (const id of r.all) assert.ok(r.h.includes(`'${id}'`) || r.lock.includes(id), id); assert.match(rest, /Other ways to spend the time/);
 });
 
 test("a promised vote costs you the colleague who is counting against the bill", () => {
-  const g = start("OH", "R", 3); let n = 0;
+  let n = 0; for (const c of CAREERS) { if (n) break; const g = start(...c);
   for (let q = 0; q < 26 && !n; q++) { g.run(next); for (const it of J(g, `G.inbox.filter(i=>i.st=="open"&&i.sub=="trade"&&!i.ob&&i.op&&i.q==G.n.q)`)) { n++;
     assert.ok(it.body.includes(g.run(`who(${it.op}).nm`) + " (")); const no = J(g, `(()=>{const c=chxNow("i:${it.id}:no");return (c.sure||[]).filter(f=>f.id==${it.op}).map(f=>f.w)})()`); assert.ok(no.length && no[0] > 0, "staying out is what they asked for");
-    const r = J(g, `(()=>{const m=who(${it.op}),b=G.bills.find(x=>x.id==${it.bill}),v=V(m,bv(b,b.ver[b.ch]||b.p)),r0=m.rel;inboxAct(${it.id},"yes");return{v,mem:m.mem.some(e=>/asked you to stay out/.test(e.t)),hurt:relOf(m)<r0}})()`); assert.ok(r.v < 0 && r.mem); } }
+    const r = J(g, `(()=>{const m=who(${it.op}),b=G.bills.find(x=>x.id==${it.bill}),v=V(m,bv(b,b.ver[b.ch]||b.p)),r0=m.rel;inboxAct(${it.id},"yes");return{v,mem:m.mem.some(e=>/asked you to stay out/.test(e.t)),hurt:relOf(m)<r0}})()`); assert.ok(r.v < 0 && r.mem); } } }
   assert.ok(n >= 1);
 });

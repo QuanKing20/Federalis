@@ -582,7 +582,7 @@ function npcRun(k,yr){const C=buildContest(k,yr,{npc:1});C.ph="prim";aiAct(C,.15
 // The contest was built when the campaign began; the incumbent it names can have left the seat since (resigned in scandal, been replaced). The seat belongs to whoever sits in it now, so a result retires,
 // replaces or seats the real occupant and never someone who holds another seat. Returns the contest's seat. Pure apart from re-pointing C.seat.
 function seatNow(C){const o=C.seat;if(!o||o.P||!C.ch)return o;const M=members(C.ch);if(M.indexOf(o)>=0)return o;const c=M.find(m=>!m.P&&m.st===o.st&&m.dist===o.dist&&m.cls===o.cls);if(c)C.seat=c;return C.seat}
-function applyContest(C,out){const me=G.me,res=C.res,w=res.winner,pl=C.player,won=pl&&w===me,k=contestOffice(C),nm=KN[k];if(w&&w.p=="I")caucus(w,C);
+function applyContest(C,out){const held=G[contestOffice(C)=="gov"?"gov":"prs"]/* who holds the office before it changes hands: the papers must not call a re-elected leader new */;const me=G.me,res=C.res,w=res.winner,pl=C.player,won=pl&&w===me,k=contestOffice(C),nm=KN[k];if(w&&w.p=="I")caucus(w,C);
  const losers=[C.nom.D,C.nom.R,C.ind].filter(c=>c&&c!==w&&!c.P);
  for(const c of[...C.hop.D,...C.hop.R,C.ind].filter(Boolean)){if(c.P)continue;const x=pool()[c.id];if(x&&x.out&&x.out.how=="candidate"&&c!==w)x.out={q:G.n.q,how:"defeated"};if(c===C.nom.D||c===C.nom.R||c===C.ind){if(c!==w)chron(c,`Lost the race for ${kl(k)}`)}}
  if(pl)endSettle(C,w);
@@ -606,7 +606,7 @@ function applyContest(C,out){const me=G.me,res=C.res,w=res.winner,pl=C.player,wo
   const cl=k=="pres"?res.close.slice(0,3):[],T=raceTerms(res.P||[],w.p=="D"?1:-1),pos=k=="pres"?[]:T.filter(x=>x[1]>0).slice(0,2),nmw=x=>(RW_WORD[x[0]]||x[0].toLowerCase()).replace(/\byour (views|campaign|advertising|field|name|debate|endorsements)/,"the candidate’s $1").replace("the voters’","the voters’"),pr=[pn("D"),pn("R")].filter(Boolean),np2=C.prim&&C.hop.D.length>1&&C.hop.D.length===C.hop.R.length&&C.prim.D&&C.prim.R;if(np2)pr.splice(0,2,`Both nominees won ${C.hop.D.length}-way primaries`);
   const body=`${raceStory(C,res,true,false)} ${pr.length?pr.join("; ")+". ":""}${cl.length?`The closest states were ${rwList(cl)}. `:""}${pos.length?`${rwList(pos.map(nmw)).replace(/^./,m=>m.toUpperCase())} did the most for the winner.`:""}`.trim();
   const hd=k=="pres"?`${C.yr} presidential election: ${PN(w.p)} ${w.nm} wins with ${res.ev[w.p]||0} electoral votes`:`${w.nm} (${w.p}${w.ind?", independent":""}) wins the governorship`;const rk=`${C.yr}:${k}:${w.id!=null?w.id:w.nm}`;rwStore(rk,{yr:C.yr,won:true,who:w.nm,p:w.p,k,terms:(k=="pres"?[]:T).slice(0,8).map(x=>[x[0],Math.round(x[1]*10)/10])});
-  out.push([hd,body,rk])}
+  out.push([hd,body,rk,{inc:held&&w&&(held===w||held.id!=null&&held.id===w.id)?1:0}])}
  return won}
 // Who got what, every total attributed to its candidate by name, the winner first. A presidential result never leads with the loser's electoral total.
 function contestPopularShares(C,r){if(C.k!=="pres")return r.V||{};

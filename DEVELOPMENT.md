@@ -19,6 +19,7 @@
 - Two rules must never know the same headline (the first one wins and tells the wrong story): a test tries every sample with several law titles. "Washington" alone is the federal government; the state prints as "Washington state" (`pdWaT`). An edition never repeats a headline.
 - The front page comes first and the archive search moves below it (on top under All stories). Rules and sources: `docs/research/newspapers.md`. Tests: `tests/press-desk.test.js`.
 - Known: the separate older build in root `src/` keeps the old press page.
+- Second round: `src/pressfacts.js`. `news(h,b,rk,m,facts)` stores true facts in `x.f` (optional); `PFT`/`PFB` tell one event from different facts per paper, `pfGroup` turns many alike reports into one story (`pdCarried` says whether a paper ran a report, also inside a round-up), `PFV`/`PFO` vary headlines and opening lines, `PFG` draws from the report. Tests: `tests/press-facts.test.js` (likeness of reports, quotes, round-ups, drawings, repeats, older saves).
 
 ## CHOICES FOR GOVERNORS, CONGRESS AND PRESIDENTS (2026-12-28)
 Tests: `tests/choices-high-office.test.js`, `tests/clemency.test.js`. The list this came from: worst-ten-high-office.md in the project files.
@@ -34,7 +35,7 @@ Tests: `tests/choices-high-office.test.js`, `tests/clemency.test.js`. The list t
 
 ## WEAK CARDS MADE REAL, THIRD GROUP (2026-12-28)
 - **Plant search** (`siteWhy/siteSays`, stories.js): the card names the state in front, the two biggest reasons (the same terms `sxSite` adds up), and about how much more money it would take. A state legislator gets "Draft a bill", aimed at the biggest gap a law can close, else at roads. "Not as things stand" is now "almost no chance for now".
-- **Out of office** (`ooFit`): four choices that fit where the player is come first; the others are folded under "Other ways to spend the time". Nothing was removed.
+- **Out of office** (`ooFour`): four choices that fit where the player is come first; the others are folded under "Other ways to spend the time". Nothing was removed.
 - **"Vote on my bill"** (`tradeFoe`): a named colleague who opposes the bill asked you to stay out. Yes costs you with them, no pleases them.
 - Known simplification: `ec.dm.edu` (trained workers) is a made-up starting number per state, not a census figure, so the plant card calls it the company's preference and never states it as a fact about a state.
 
