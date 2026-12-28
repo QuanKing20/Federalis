@@ -55,3 +55,21 @@ test("save messages are in plain words and never claim more than is true", async
   for (const x of t) assert.doesNotMatch(x, /IndexedDB|storage preview|pending|writes/i); assert.match(t[1], /1 save to finish/); assert.match(t[2], /2 saves to finish/); assert.match(t[3], /could not be saved/);
   await p.context().close();
 });
+
+test("the analysis says the cost, who gains and the vote once each, with the model's own figures, and keeps the last answer on screen when the draft changes", async () => {
+  for (const [w, h, kind] of [[1440, 900, "office"], [1440, 900, "citizen"], [960, 600, "office"]]) {
+    const p = await desk(w, h, kind); await p.fill("#tx", "Raise the minimum wage by $2. Spend $400 million on education. Create a $1,000 child tax credit.");
+    await p.getByRole("button", { name: /^Analyze bill/ }).first().click(); await p.waitForTimeout(500);
+    const read = () => p.evaluate(() => {
+      const V = document.querySelector(".draft-columns"), t = V.innerText, n = re => (t.match(re) || []).length, fin = provFin(DR.P, h0(), DR.fed), net = fin.reduce((a, x) => a + x.v, 0), VER = {}; VER[DR.ch] = DR.P;
+      const W = whip({ id: DR.bid, p: DR.P, sp: { id: 0, p: G.me.p }, i: bi(DR.P), def: stat(h0(), DR.P) / rev(h0()), ver: VER }, DR.ch);
+      return { cost: document.querySelector(".cpd-cost b").textContent, want: "Costs " + usdM(net), costs: t.split(usdM(net)).length - 1, votes: n(/would vote Yea/g), vote: document.querySelector(".cpd-vote > b").textContent, wantV: `${W.yy} of ${W.tot} would vote Yea`, fifths: n(/Lowest fifth/g), cuts: n(/program cuts/g), jargon: n(/partially supported|fully supported|Provision \d|[+−]\$0\b/g),
+        parts: [...document.querySelectorAll(".draft-costs .row")].map(r => r.innerText.replace(/\s+/g, " ")), wantP: fin.map(x => x.v ? (x.v > 0 ? "Costs " : "Raises ") + usdM(Math.abs(x.v)) : "No budget cost"), groups: /Better off:|Worse off:/.test(t), proj: !!document.querySelector("details.draft-proj table"), wide: document.documentElement.scrollWidth <= innerWidth, stale: /This analysis is out of date/.test(t) };
+    });
+    const r = await read(), at = `${w} ${kind}`;
+    assert.equal(r.cost, r.want, at); assert.equal(r.costs, 1, "the total is printed once, " + at); assert.equal(r.vote, r.wantV, at); assert.equal(r.votes, 1, at); assert.equal(r.fifths, 1, at); assert.equal(r.cuts, 1, at); assert.equal(r.jargon, 0, at);
+    assert.equal(r.parts.length, 3); r.wantP.forEach((x, i) => assert.ok(r.parts[i].includes(x), r.parts[i] + " / " + x)); assert.ok(r.groups, "groups are named in words"); assert.ok(r.proj, "the full projection is one click away"); assert.ok(r.wide, at); assert.equal(r.stale, false);
+    await p.evaluate(() => { TXT += " Raise sales tax by 0.5 points."; render(); }); const s = await read(); assert.equal(s.stale, true); assert.equal(s.cost, r.cost, "the old answer stays, marked as out of date");
+    await p.context().close();
+  }
+});

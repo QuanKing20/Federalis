@@ -582,7 +582,7 @@ function cpEnergyH() {
 }
 // ---- Drafting: the verdict on an analysed bill before you file it: what it costs, who wins and loses, who would vote for it.
 function cpDraftH() {
-  if (typeof DR == "undefined" || !DR || !DR.P || !DR.P.length || !dfFresh() || !DR.A || !DR.B) return "";
+  if (typeof DR == "undefined" || !DR || !DR.P || !DR.P.length || !DR.A || !DR.B) return "";
   const A = DR.A, B = DR.B, h = G.S[G.home], fed = DR.fed;
   const net = provFin(DR.P, h, fed).reduce((a, x) => a + x.v, 0);
   const grp = (A.ec && B.ec) ? B.ec.hh.map((z, c) => [QN5[c], (z.disp / Math.max(1, A.ec.hh[c].disp) - 1) * 100]) : [];
@@ -593,10 +593,10 @@ function cpDraftH() {
   const small = grp.length > 0 && grp.every(x => Math.abs(x[1]) < .05) && ["u", "w", "pov"].every(k => Math.abs(B[k] - A[k]) < .05), perRes = h.pop > 0 ? Math.abs(net) / h.pop : 0;
   const V = small ? `<div class="cpd-v cpd-n"><small>Unemployment, pay, poverty</small><b>No visible change</b><small>too small to move statewide numbers</small></div>` : [["Unemployment", "u", "pts", 1, -1], ["Average pay", "w", "k", 1, 1], ["Poverty", "pov", "pts", 1, -1]].map(([l, k, u, d, g]) => { const v = B[k] - A[k], r = +v.toFixed(d), ok = r === 0 ? "n" : (v * g > 0 ? "g" : "b");
     return `<div class="cpd-v cpd-${ok}"><small>${l}</small><b>${r === 0 ? "No change" : (r > 0 ? "+" : "−") + (u == "k" ? "$" + Math.round(Math.abs(r) * 1000).toLocaleString("en-US") : Math.abs(r).toFixed(d))}</b><small>${u == "pts" ? "points" : "a year"} in two years</small></div>`; }).join("");
-  const o = introOpts().length > 0, ch = DR.ch, mem = o && ch;
+  const mem = introOpts().length > 0, ch = DR.ch;
   let vote = "";
-  if (mem) { const VER = {}; VER[ch] = DR.P; const b = { id: DR.bid, p: DR.P, sp: { id: 0, p: G.me.p }, i: bi(DR.P), def: fed ? 0 : stat(h, DR.P) / rev(h), ver: VER }, w = whip(b, ch), pc = Math.round(w.yy / Math.max(1, w.tot) * 100);
-    vote = `<div class="cpd-vote"><small>If it came to a vote today</small><div class="cpd-bar" role="img" aria-label="${w.yy} of ${w.tot} would vote Yea"><i style="width:${pc}%"></i><u></u></div><b>${w.yy} of ${w.tot} would vote Yea</b><small>${w.yy * 2 > w.tot ? "A majority, on today’s members." : "Short of a majority, on today’s members."} A practice count, not a promise.</small></div>`; }
+  if (ch) { const lean = bi(DR.P), VER = {}; VER[ch] = DR.P; const b = { id: DR.bid, p: DR.P, sp: { id: 0, p: G.me.p }, i: bi(DR.P), def: fed ? 0 : stat(h, DR.P) / rev(h), ver: VER }, w = whip(b, ch), pc = Math.round(w.yy / Math.max(1, w.tot) * 100);
+    vote = `<div class="cpd-vote"><small>${mem ? "If it came to a vote today" : "Practice count: if the " + esc(CHN[ch]) + " voted today"}</small><div class="cpd-bar" role="img" aria-label="${w.yy} of ${w.tot} would vote Yea"><i style="width:${pc}%"></i><u></u></div><b>${w.yy} of ${w.tot} would vote Yea</b><small>${w.yy * 2 > w.tot ? "A majority, on today’s members." : "Short of a majority, on today’s members."} Members can still change their minds. The bill ${lean < -.25 ? "leans left" : lean > .25 ? "leans right" : "sits near the center"}.</small></div>`; }
   return `<section class="cp cp-draft" aria-label="What this bill would do"><div class="cpd-cost ${net > 0 ? "dn" : "up"}"><small>${fed ? "Federal" : "State"} budget, each year</small><b>${net > 0 ? "Costs " : net < 0 ? "Raises " : "Neutral "}${net ? usdM(Math.abs(net)) : ""}</b>${B.cutT > A.cutT + .005 ? `<small class="dn">Unfunded: forces ${f1((B.cutT - A.cutT) * 100)}% program cuts</small>` : `<small>${DR.fund && DR.fund.reserve ? "Paid from the reserve" : "Funded as written"}</small>`}</div>
   <div class="cpd-win"><small>Who gains and who pays (disposable income, two years on)</small>${small ? `<p class="m">Too small to move statewide numbers: no income group changes by as much as 0.05%.${perRes >= .005 ? ` The ${net > 0 ? "cost" : "revenue"} is about ${perRes < 1 ? "$" + perRes.toFixed(2) : "$" + Math.round(perRes)} per resident a year.` : ""} What it does is local: the schools, districts or people it names.</p>` : bars ? `<ul>${bars}</ul>` : `<p class="m">No household breakdown for this bill.</p>`}</div>
   <div class="cpd-side"><div class="cpd-vitals">${V}</div>${vote}</div></section>`;

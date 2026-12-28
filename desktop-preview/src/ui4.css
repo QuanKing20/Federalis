@@ -2988,3 +2988,16 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-why ul{margin:6px 0 0;padding-left:18px;color:#c9d3dc;font-size:.88rem;line-height:1.45}
 @media(min-width:1101px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-la-body > .ch67-detail-wrap{position:sticky !important}}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .ch67-reg .ch67-detail{border-radius:0;border-left:0;border-right:0;margin:0}
+/* Bill analysis: one summary first, then only what it does not say */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-analysis > .cp-draft{background:#0b141ef5 !important;border:1px solid #c49a3a80 !important;border-radius:8px !important;padding:18px 20px !important;gap:16px !important;margin:0 0 14px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .cp-draft small{font-size:.85rem !important;opacity:1 !important;color:#c3cdd7 !important;line-height:1.4}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .cp-draft small.dn{color:#f0a196 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .cp-draft .cpd-cost b{font-size:1.9rem !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .cp-draft .cpd-win li{font-size:.92rem !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .cp-draft .cpd-vote > b{display:block;font-size:1.1rem;color:#f2e6cf}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-analysis > .dfhead{padding:12px 18px !important;margin:0 0 10px !important;min-height:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-analysis > .dfhead .ch{margin:0 !important;border:0 !important;padding:0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-analysis > .doc{padding:16px 20px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-proj > summary{cursor:pointer;color:#f0d28a;font-weight:600;font-size:.95rem}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-proj[open] > summary{margin-bottom:10px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .draft-costs .row > span:last-child b{white-space:nowrap}
