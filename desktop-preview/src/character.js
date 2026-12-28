@@ -79,7 +79,7 @@ const chPool=m=>m.rel>=15?"warm":m.rel<=-15?"cold":!m.mt&&!chDeals(m)?"new":m.re
 function chOpen(m,plain){const h=plain?null:chPast(m);if(h)return h.t;const L=CHV_[chType(m)][chPool(m)];return chCz(m,L[(L.indexOf(chPick(L,m,0))+(m.mt||0))%L.length])}
 // What has changed since the last meeting, read from what is already stored: %b your newest law, %n how many of your bills they voted for, %y how long it has been
 const CHPAST={
- keeper:{law:"I see that %b is law now. You said you would finish it.",votes:"I have voted for %n of your bills. I looked it up before you came.",gap:"It has been %y since we last sat down. I noticed."},
+ keeper:{law:"I see that %b is law now. That took patience.",votes:"I have voted for %n of your bills. I looked it up before you came.",gap:"It has been %y since we last sat down. I noticed."},
  dealer:{law:"%b got signed, I hear. Your stock’s up.",votes:"You’ve had my vote %n times now. I’m just mentioning it.",gap:"Nothing for %y, and now you’re at my door. This should be good."},
  fighter:{law:"So %b made it. I bet they hated that.",votes:"That’s %n of your bills I’ve voted for. People are starting to talk.",gap:"Where’ve you been for %y? You missed some good fights."},
  loyalist:{law:"%b came up in caucus. Everybody knows it’s law, and everybody knows whose it was.",votes:"The whip pointed out that I’ve voted for %n of your bills.",gap:"It’s been %y. Our side was wondering where you’d gone."},
@@ -233,7 +233,7 @@ function chTagH(m){const c=chKeyOf(m);return c&&c.known?`<small class="chr-tag" 
 function chBoxH(m){return chDealH(m)+(typeof hoPersonH=="function"?hoPersonH(m):"")+(typeof gbPersonH=="function"?gbPersonH(m):"")+(typeof fvPersonH=="function"?fvPersonH(m):"")}
 function chDealH(m){const c=chKeyOf(m);if(!c)return"";
  if(!c.known)return chDeals(m)?`<section class="chr-box chr-hint" data-chr="hint" aria-label="How they deal"><small class="command-kicker">How they deal</small><blockquote>“${esc(chHint(m))}”</blockquote><p>You have dealt with ${esc(m.nm)} once. Deal with them again and you will know what they are after.</p></section>`:`<section class="chr-box chr-unknown" data-chr="none" aria-label="How they deal"><small class="command-kicker">How they deal</small><p>You have not dealt with ${esc(m.nm)} yet. A meeting will tell you something about what they want for a vote.</p></section>`;
- return`<section class="chr-box" data-chr="${c.k}" aria-label="How they deal"><small class="command-kicker">How they deal</small><h3>${esc(c.n)}</h3><blockquote>“${esc(chOpen(m,1))}”</blockquote><dl><dt>Wants</dt><dd>${esc(c.want)}</dd><dt>Remembers</dt><dd>${esc(c.mem)}</dd><dt>Breaks with you</dt><dd>${esc(c.brk)}</dd></dl></section>`}
+ return`<section class="chr-box" data-chr="${c.k}" aria-label="How they deal"><small class="command-kicker">How they deal</small><h3>${esc(c.n)}</h3><blockquote>“${esc(chOpen(m))}”</blockquote><dl><dt>Wants</dt><dd>${esc(c.want)}</dd><dt>Remembers</dt><dd>${esc(c.mem)}</dd><dt>Breaks with you</dt><dd>${esc(c.brk)}</dd></dl></section>`}
 function chFactH(m){const c=chKeyOf(m);return!c?"":c.known?`<div class="meeting-fact chr-fact" data-chr="${c.k}"><small>How they deal</small><b>${esc(c.n)}</b><span>${esc(c.want)}</span></div>`:`<div class="meeting-fact chr-fact" data-chr="hint"><small>How they deal</small><span>You are still getting to know them. Listen to what they ask for.</span></div>`}
 // where they stand on the bill's biggest question, said the way they would say it
 function chStand(m,area,pos,mine){const T=chType(m);return{

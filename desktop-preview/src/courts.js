@@ -9,7 +9,7 @@ const CTSEL={AL:["pe",9,6],AK:["mr",5,10],AZ:["mr",7,6],AR:["ne",7,8],CA:["mr",7
 // A number is the mandatory retirement age; [age,1] lets a justice finish the current term; "life" is tenure during good behavior (RI); 0 is no mandatory retirement age.
 const CTRET={AL:[70,1],AK:70,AZ:70,AR:0,CA:0,CO:72,CT:70,DE:0,FL:75,GA:75,HI:70,ID:0,IL:0,IN:75,IA:78,KS:[75,1],KY:0,LA:[70,1],ME:0,MD:70,MA:70,MI:[70,1],MN:70,MS:0,MO:70,MT:0,NE:0,NV:0,NH:70,NJ:70,NM:0,NY:70,NC:76,ND:0,OH:[70,1],OK:0,OR:75,PA:75,RI:"life",SC:74,SD:70,TN:0,TX:[75,1],UT:75,VT:90,VA:73,WA:75,WV:0,WI:0,WY:70};
 // Not a retirement age, but the player should know it: Arkansas judges who serve past the term in which they turn 70 forfeit their judicial retirement benefits (Arkansas Judicial Retirement System handbook, opened 2026-12-27).
-const CTRETB={AR:" Justices who serve beyond the term in which they turn 70 lose their judicial retirement benefits, but nothing forces them off the bench."};
+const CTRETB={AR:" Justices who serve beyond the term in which they turn 70 lose their judicial retirement benefits, but nothing forces them off the bench. Those who still need service credit can finish the term in which they qualify."};
 const ctRetNote=(r,st)=>typeof r==="number"&&r>0?` Justices must retire at ${r}.`:Array.isArray(r)?` Justices must retire at ${r[0]}, though they may finish the term in which they reach that age.`:" There is no mandatory retirement age."+(CTRETB[st]||"");
 const ctSel=st=>{const r=CTSEL[st]||["ap",7,0];return{m:r[0],n:r[1],t:r[2]}},
  ctVoted=()=>{const m=ctSel(G.home).m;return m=="pe"||m=="ne"||m=="mr"},
@@ -54,7 +54,8 @@ const ctCl=c=>({ultra:"executive-authority",approp:"spending-power",taking:"prop
 function ctOpen(x,ord){const C=CT(),lv=x.lv=="F"?"F":"S",c={id:C.cid++,lv,src:x.src,ord:x.ord||null,t:x.t,claim:null,provs:[],refs:ord?ord.refs:x.refs||[],tier:0,st:"inj",due:G.n.q+1,q:G.n.q,inv:[],arg:null,hist:[],own:x.own?1:0,par:x.par,sp:x.sp,au:x.au,doc:x.doc,ag:x.ag,jus:agOf(lv,"jus")?agOf(lv,"jus").perf:60};
  const P=x.P||(ord&&ordP(ord))||[{t:"x",d:0}];c.provs=P.map((p,i)=>{const cl2=p.t&&PROV[p.t]?provClaim(p,c):[x.claim||"fed",.4];return{i,t:p.t||"sp",k:p.k,desc:PROV[p.t]?D(p,h0()):x.t,ln:PROV[p.t]?cl((PROV[p.t].lean||(()=>0))(p),-.7,.7):0,cl:cl2[0],m:cl(cl2[1]+(rnd()-.5)*.14,.03,.95)}});
  c.claim=c.provs.slice().sort((a,b)=>b.m-a.m)[0].cl;if(x.claim&&x.own)c.claim=x.claim;c.sal=cl(.2+Math.max(...c.provs.map(p=>p.m))*.8+(x.src=="order"?.15:0),.1,1);
- const f=x.src=="order"&&ord?G.grp:null,gnm=pickGroup(x,ord);c.pl=x.pl=="state"?"State of "+G.home:x.pl=="fed"?"United States":gnm;c.df=x.src=="order"?(x.pl=="fed"?`State of ${x.pk||G.home}`:`${lv=="F"?"United States":"State of "+G.home}`):`${lv=="F"?"United States":"State of "+G.home}`;
+ const f=x.src=="order"&&ord?G.grp:null,gnm=pickGroup(x,ord);const stN="State of "+sn(x.pk||G.home);c.pl=x.pl=="state"&&lv=="F"?stN:x.pl=="fed"?"United States":gnm;c.df=x.src=="order"?(x.pl=="fed"?`State of ${sn(x.pk||G.home)}`:lv=="F"?"United States":"State of "+sn(G.home)):lv=="F"?"United States":"State of "+sn(G.home);
+ if(c.pl===c.df)c.pl=gnm;
  c.nm=`${c.pl} v. ${c.df}`;c.sub=x.t;c.judge=mkJudge(lv,0);const s=storyOpen({id:G.iid++,k:"case",cid:c.id,q:G.n.q,st:"open",lines:[{q:dt(),t:`${c.pl} sues over “${x.t}”, arguing ${CLAIM[c.claim][1]}.`}]});c.sid=s.id;C.cs.push(c);
  // Three ways to report the same filing: a court docket that says "lawsuit challenges" every time reads like a template.
  const lh=[`Lawsuit challenges ${x.t}`,`Suit filed over ${x.t}`,`Court test for ${x.t}`,`${c.pl} takes ${x.t} to court`,`${x.t} draws ${aAn(ctCl(c))} ${ctCl(c)} challenge`][c.id%5];

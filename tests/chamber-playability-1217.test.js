@@ -3,7 +3,12 @@
 // Browser file: skips with a reason when Playwright is absent, like tests/shell-1216.test.js. Geometry is measured, not eyeballed.
 // CH29 correction: the legislative guidance paragraph stays visible; it is not replaced by display:none.
 const nodeTest = require("node:test"), assert = require("node:assert");
-const { chromium, open } = require("../tools/qa/shell-1216/lib.cjs");
+const { chromium, open: openRoot } = require("../tools/qa/shell-1216/lib.cjs");
+// The shipped game is desktop-preview run through its launcher with the launcher's default flags; the root index.html is the old pinned
+// build (a different layout). Measure what a player sees: the desktop-preview page with the launcher's flags.
+const path = require("path"), { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
+const SHIPPED = "file://" + path.join(__dirname, "..", "desktop-preview", "index.html").replace(/\\/g, "/") + new URL(start(path.join(__dirname, "..", "desktop-preview"), { testPort: 47863, desktop: true }).url).search;
+const open = openRoot, openShipped = (b, role, variant, size, zoom) => openRoot(b, role, variant, size, zoom, SHIPPED);
 const SKIP = chromium ? false : "playwright is not installed";
 const test = (name, fn) => nodeTest(name, { skip: SKIP, timeout: 240000 }, fn);
 let browser;
@@ -14,7 +19,7 @@ const GUIDANCE = "Work the legislation you have introduced, or draft a new propo
 
 for (const size of SIZES) {
   test(`Elections ${size.join("x")}: campaign task tiles keep a readable text column and the button inside the tile`, async () => {
-    const { p } = await open(browser, "legislator", undefined, size); await go(p, "Elections");
+    const { p } = await openShipped(browser, "legislator", undefined, size); await go(p, "Elections");
     const r = await p.evaluate(() => [...document.querySelectorAll(".view .career-task")].map(t => {
       const d = t.firstElementChild.getBoundingClientRect(), b = t.querySelector("button").getBoundingClientRect(), tb = t.getBoundingClientRect(), s = t.querySelector("small");
       return { w: d.width, lines: s ? Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight)) : 0, inside: b.left >= tb.left - 1 && b.right <= tb.right + 1, below: b.top >= d.bottom - 1 };

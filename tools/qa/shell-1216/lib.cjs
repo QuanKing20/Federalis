@@ -14,10 +14,10 @@ const ROLES = {
   former: { mode: "former", setup: "", q: 15 },
 };
 const SIZES = { "1280x720": [1280, 720], "1440x900": [1440, 900], "1920x1080": [1920, 1080], "2560x1440": [2560, 1440] };
-async function open(browser, role, variant, size = [1440, 900], zoom = 100) {
+async function open(browser, role, variant, size = [1440, 900], zoom = 100, base = url) {
   const r = ROLES[role], p = await browser.newPage({ viewport: { width: size[0], height: size[1] } });
   p.errors = []; p.on("pageerror", e => p.errors.push(e.message));
-  await p.goto(url);
+  await p.goto(base);
   await p.waitForFunction(() => typeof newGame === "function" && typeof render === "function");
   const info = await p.evaluate(({ r, variant, zoom }) => {
     ST.pf = 1; const pid = PFL[0]?.i;
