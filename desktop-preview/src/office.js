@@ -24,7 +24,9 @@ function remember(m,k,w,t,b){if(!m||m.P)return;if(!t){if(!w)return;t=w<0?"someth
  if(m.mem.length>100){m.mem.sort((a,c)=>Math.abs(wt(c))-Math.abs(wt(a)));m.mem.length=70;m.mem.sort((a,c)=>a.q-c.q)}if(k=="betray"&&w<0)m.bt=(m.bt||0)+1;relOf(m)}
 // Meetings are counted on the person (m.mt; older saves only know m.chk): someone who has sat down with the player is never said to be a stranger, though a talk that settled nothing leaves no memory.
 const relMet=m=>m.mt===1?"has met you once":m.mt===2?"has met you twice":m.mt>2?`has met you ${m.mt} times`:m.chk?"has met you":"";
-const relLbl=m=>m.bt&&m.rel<0?"feels betrayed by you":m.rel>=40?"close ally":m.rel>=15?"friendly":m.rel>-15?(m.rel<=-5?"cool toward you":m.mem&&m.mem.length?"cordial":relMet(m)||"has not dealt with you"):m.rel>-40?"wary of you":"hostile to you";
+// m.bt counts broken trust in both directions. Somebody who only ever broke their own promise to the player has not been betrayed; they are uneasy about it.
+const relBroke=m=>{const L=(m.mem||[]).filter(e=>e.k=="betray"&&e.t);return L.length>0&&L.every(e=>/^broke their promise /.test(e.t))};
+const relLbl=m=>m.bt&&m.rel<0?relBroke(m)?"uneasy after breaking a promise to you":"feels betrayed by you":m.rel>=40?"close ally":m.rel>=15?"friendly":m.rel>-15?(m.rel<=-5?"cool toward you":m.mem&&m.mem.length?"cordial":relMet(m)||"has not dealt with you"):m.rel>-40?"wary of you":"hostile to you";
 function pub(k,w,t){CXREV++;if(CXW)CXW.push({pub:1,w,tx:t});G.pub=G.pub||[];G.pub.unshift({q:G.n.q,k,w,t});if(G.pub.length>150)G.pub.length=150}
 const appr=()=>cl(Math.round(50+(G.pub||[]).reduce((a,e)=>a+wt(e),0)),5,95);
 // Job approval without the economy: the election already counts the economy once ("Economic mood" in vs()), so the "Public record" term reads this.
@@ -262,7 +264,7 @@ function talk(mid,bid){const b=G.bills.find(x=>x.id==bid),m=who(mid);if(m&&!m.P&
  if(m.rel<30){if(G.cap<1){msg="Your schedule is full this quarter. Only people who already trust you take your calls.";return render()}G.cap--}
    G.met[m.id]=G.n.q;if(b.sp.id==0){b.att=cl((b.att||0)+.3,0,1);b.pq=G.n.q}
  const P=b.ver[b.ch]||b.p,bb=bv(b,P),parts=[],v=V(m,bb,parts),hasC=b.cmt&&b.cmt[m.id]>0,cv={mid,bid,lines:[],opts:[],v:+v.toFixed(2),q:G.n.q};
- const say=t=>cv.lines.push(t);say(`${m.nm}: “${chOpen(m)}”`);
+ const say=t=>cv.lines.push(t);{const hi=chOpen(m);if(chPool(m)=="new")vxNewSaid(m,hi);say(`${m.nm}: “${hi}”`)}
  if(hasC){say(`${m.nm}: “${chVoice(m,"end",b.id)}”`);cv.opts.push({id:"thanks",l:"Thank them"})}
  else if(v>.45){say(`${m.nm}: “${chVoice(m,"yes",b.id)}${m.cat&&bx(bb).iss.has(m.cat)?` It speaks to ${CATS[m.cat]}, too.`:""}”`);cv.opts.push({id:"ask",l:"Ask for a firm commitment"},{id:"thanks",l:"Just thank them"})}
  else{const o=objOf(m,b,P);{const bk=o.key=="word"&&vxBroken(m),twice=bk&&vxTold(m,"w"+bk.id),own=["word","sponsor","fiscal"].includes(o.key)&&!twice,L=o.key=="split"?null:own?vxObj(m,o.key):o.k!="local"&&(twice||vxObj(m,"ideo",bb.i<m.ideo).includes(o.txt))&&vxObj(m,"ideo",bb.i<m.ideo),n=m.vxb&&m.vxb[0]===b.id&&m.vxb[1]<G.n.q?(m.vxb[3]||0)+1:0,D=n&&(b.am||0)>m.vxb[2]?1:0; // asked about the same bill again: they say so, and give the same reason in other words (voices.js vxStill)

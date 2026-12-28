@@ -100,3 +100,10 @@ test("a senate card gives one next election, not two", () => {
     const why = run('avail("ss",NEXTY()).why||""'), m = /the next election is (\d{4})/.exec(why); if (!m) continue; n++; assert.equal(run('calNext("ss")'), +m[1], st + " " + sd); }
   assert.ok(n >= 4, "off-year senate seats were seen: " + n);
 });
+
+test("a citizen in North Dakota is told one year for the district's House seat", () => {
+  const years = new Set();
+  for (let sd = 1; sd <= 12; sd++) { start("ND", { sd, start: "citizen" }); const y = run('calNext("seat")'); years.add(y);
+    assert.equal(y, run('calNext("seat",calSeatM("seat",NEXTY()))'), "seed " + sd); assert.equal(run("seatOffCycle()"), y !== 2028, "seed " + sd); }
+  assert.ok(years.size === 2, "both halves of the House were seen: " + [...years]);
+});
