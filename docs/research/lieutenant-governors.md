@@ -16,3 +16,6 @@ Separate election and party mismatch are not modeled; resignation, impeachment a
 ## Arizona
 
 Arizona voters approved Proposition 131 on 8 November 2022 (1,299,484 to 1,056,433) creating a lieutenant governor elected on a joint ticket, first elected 3 November 2026 and taking office in January 2027 (Ballotpedia, https://ballotpedia.org/Arizona_Lieutenant_Governor_Amendment_(2022), read through search results). The game starts in 2027, so Arizona has one.
+
+## A governor elected President (2026-12-28)
+The same successor as at a death now takes over when the home governor is elected President; before, the game made up a new governor and no news said so. Seen from a saved race in Ohio: the governor elected in 2030 won the presidency in 2032. In 24 scripted 12-year careers the governorship changed hands 42 times: 36 at an election for governor, 4 when the governor became President, 2 by death; all six early exits are now explained in the news. Simplification kept: the change happens in the quarter of the election, not in January, like every other change of office in the game.

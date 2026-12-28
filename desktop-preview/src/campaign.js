@@ -105,12 +105,16 @@ function govDies(g){const a=ageOf(g),l=ltOf(),w=l&&(l.p===g.p||ltSep())?l:mkExec
  news(`Governor ${g.nm} dies`,`Governor ${g.nm} (${g.p}) of ${sn(G.home)} died in office at ${a}. ${w.nm} (${w.p}), the ${was?T+(w.p!==g.p?", elected separately and of the other party,":""):"new appointee"}, took the oath of office and will serve out the term.`,undefined,g);
  alog("exec",`Governor ${g.nm} dies in office at ${a}; ${w.nm} succeeds.`,{w:3,ids:[g.id,w.id],st:G.home});setExec("gov",w,"died");if(was){G.lt=null;G.ltv=G.n.q}return w}
 function govExit(){const g=G.gov;if(!g||g.P||!g.id||contested(g)||(G.camp&&!G.camp.dead&&G.camp.k==="gov"))return;const a=ageOf(g);if(a<50)return;const an=Math.min(.5,.0014*Math.exp(.088*(a-50))),q4=1-Math.pow(1-an,.25);if(!(hn(g.id,G.n.q+37)<q4))return;govDies(g)}
+// A governor elected President leaves the state to whoever is next in line, as at a death, and the state is told who it is and why.
+function govRises(g){const l=ltOf(),n=l&&(l.p===g.p||ltSep())?l:mkExec("Governor",g.p,h0().lean),T=ltTitle(),was=l===n,you=!!g.P;gzMark(g);n.hi=Math.max(n.hi||0,2);n.tm=1;n.gn=(n.gn||0)+1;if(!G.pool[n.id])G.pool[n.id]=n;enthrone(n,"Governor");chron(n,"Became governor");if(was){G.lt=null;G.ltv=G.n.q}G.gov=n;
+ news(`${n.nm} becomes governor of ${sn(G.home)}`,`${you?"You leave":`Governor ${g.nm} (${g.p}) leaves`} the governor’s office for the presidency. ${n.nm} (${n.p}), the ${was?T+(n.p!==g.p?", elected separately and of the other party,":""):"new appointee"}, takes over and will serve out the term.`,undefined,n);
+ alog("exec",`${n.nm} becomes governor of ${sn(G.home)} as ${g.nm} leaves for the presidency.`,{w:3,ids:[n.id,...(you?[]:[g.id])],st:G.home})}
 function setExec(k,w,why){const old=k=="gov"?G.gov:G.prs,now=k=="gov"?"Governor":"President";if(k=="gov"&&w&&!w.P&&G.prs&&w!==G.gov&&(G.prs===w||G.prs.id===w.id)&&w.id)w=mkExec("Governor",w.p,h0().lean);/* the President cannot also be governor: the party fields someone else */
  if(old===w){if(!w.P){w.tm=(w.tm||1)+1;if(k=="pres")w.pt=(w.pt||0)+1;if(k=="gov")w.gn=(w.gn||0)+1;chron(w,`Re-elected ${now.toLowerCase()}`)}return}
  if(k=="gov"&&old)gzMark(old);
  if(old&&!old.P){retire(old,w&&why?why:"defeated",`${now==="Governor"?"Governor":"President"} until ${Y0()}`)}
  if(w&&!w.P){w.tm=1;if(k=="pres")w.pt=(w.pt||0)+1;if(k=="gov")w.gn=(w.gn||0)+1;enthrone(w,now);chron(w,`Became ${now.toLowerCase()}`)}
- alExec(k,w,old);if(k=="gov")G.gov=w;else{G.prs=w;if(w&&w!==old)vpMake(w,old&&old.P)}if(k=="pres"&&w&&G.gov===w)G.gov=mkExec("Governor",w.p,h0().lean);IX=null;
+ alExec(k,w,old);if(k=="gov")G.gov=w;else{G.prs=w;if(w&&w!==old)vpMake(w,old&&old.P)}if(k=="pres"&&w&&G.gov===w)govRises(w);IX=null;
  // A player installed in an executive office answers to the state or the nation from that moment, exactly as a win at the
  // polls does (career.js applyContest). Without this a caller that sets G.off and then installs the player left a
  // governor reading their old legislative district until an election, and a save taken then did not load the same.

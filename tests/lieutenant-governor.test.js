@@ -60,3 +60,15 @@ test("the guide describes separately elected lieutenant governors and no longer 
   const g = mk("TX", 3); const h = g.run("GT.find(t=>t.id==\"gov-vacancy\").h");
   assert.match(h, /Seventeen states elect the lieutenant governor on a separate ballot/); assert.doesNotMatch(h, /does not model a lieutenant governor/);
 });
+test("a governor elected President hands the state to the lieutenant governor, who serves out the term, and the news says so", () => {
+  for (const pres of [0, 1]) { // an ordinary governor, and one who was President before
+    const g = mk("OH", 24); g.run(`ltEnsure();if(${pres}){G.gov.hi=3;G.gov.pt=1}`);
+    const r = JSON.parse(g.run(`(()=>{const o=G.gov,l=ltOf(),r0=R;setExec("pres",o,"defeated");const n=G.news.find(x=>x.h===l.nm+" becomes governor of Ohio");return JSON.stringify({same:G.gov===l,now:l.now,tm:l.tm,pres:G.prs===o,out:!!o.out,b:n&&n.b,o:o.nm,l:l.nm,al:G.al.log?1:0})})()`));
+    assert.deepEqual([r.same, r.now, r.tm, r.pres, r.out], [true, "Governor", 1, true, false]);
+    assert.ok(r.b.includes(`Governor ${r.o} `) && r.b.includes("leaves the governor’s office for the presidency") && r.b.includes(`${r.l} `) && r.b.includes("the Lieutenant Governor, takes over and will serve out the term"), r.b);
+    g.run("ltEnsure()"); assert.equal(g.run("G.lt"), null, "the post stays vacant for a while, as after a death");
+  }
+});
+test("when nobody is next in line of the same party, someone new is appointed and the news still says why", () => {
+  const g = mk("OH", 24); const b = g.run(`(()=>{G.lt=null;setExec("pres",G.gov,"defeated");return G.news.find(x=>x.h===G.gov.nm+" becomes governor of Ohio").b})()`); assert.match(b, /the new appointee, takes over/);
+});

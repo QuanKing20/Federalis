@@ -22,7 +22,7 @@ test("signing someone else's bill gives a 'You signed it into law' moment with r
   assert.ok(m, "moment recorded");
   assert.equal(m.kicker, "You signed it into law");
   const t = JSON.stringify(m.lines);
-  assert.match(t, /you signed .* as Governor/); assert.match(t, /What it does/); assert.match(t, /State House \d+–\d+/);
+  assert.match(t, /You signed .* as Governor/); assert.match(t, /What it does/); assert.match(t, /State House \d+–\d+/);
   assert.equal(run(`G.laws.some(l=>l.t==${JSON.stringify(m.title)})`), true, "the bill really became law");
   assert.match(run("momentH()"), /data-mood="law"/);
 });
