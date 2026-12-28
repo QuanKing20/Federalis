@@ -575,7 +575,7 @@ function conLawQ(c,L){const s=L.s,st=L.st,k=st.v&&st.v.k,mine=L.mine!==0;
   // no verdict yet: the resident names the law, reports what they can see, and does not claim the law caused it.
   // No family writes the same paragraph twice: the count of earlier letters about this law picks the phrasing.
   const prev=Math.max((G.inbox||[]).filter(i=>i.k=="con"&&i.sid===s.id).length,(c.lc||1)-1);
-  const hh=h0(),age=Math.max(1,G.n.q-s.q),cond=({hou:`Housing costs here are ${f2(hh.h)} times the median income`,wel:`Poverty here is ${f1(hh.pov)}%`,inf:`Unemployment here is ${f1(hh.u)}%`,hlt:`People here wait months for a routine appointment`,edu:`Class sizes here are still growing`})[c.iss]||`Nothing here looks different`;
+  const hh=h0(),age=Math.max(1,G.n.q-s.q),cond=({hou:`A home here costs ${f1(hh.h)} years of income`,wel:`Poverty here is ${f1(hh.pov)}%`,inf:`Unemployment here is ${f1(hh.u)}%`,hlt:`People here wait months for a routine appointment`,edu:`Class sizes here are still growing`})[c.iss]||`Nothing here looks different`;
   return [`The ${s.t} went through ${age} quarters ago, and ${cond.toLowerCase()}. I cannot tell whether the two are connected, and nobody in this town can.`,
    `They passed the ${s.t}. ${cond}. If that is the result, it is not enough, and if it is not, nobody has explained why.`,
    `The ${s.t} passed ${age} quarters ago. ${cond}. People ask me what changed, and I have no answer.`,

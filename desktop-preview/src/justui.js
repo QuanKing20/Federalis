@@ -64,7 +64,7 @@ const j109On=()=>document.documentElement.dataset.ch109==="1";
 const j109Metrics=[
  ["v","Violent crime","annualized / 100,000",0],["dv","Change since start","%",1],
  ["im","Prison population","people / 100,000",0],["oc","Bed occupancy","%",1],
- ["rr","Re-arrest risk","modeled 3-year %",1],["po","Police","officers / 1,000",2]];
+ ["rr","Re-arrest risk","% within 3 years",1],["po","Police","officers / 1,000",2]];
 function j109Row(s){const J=s.jx;return{id:s.id,v:J.O.v,dv:J.V0?(J.O.v/J.V0-1)*100:null,im:jsum(J.inm)/(s.pop*10),oc:J.cap>0?jsum(J.inm)/J.cap*100:null,rr:J.rr*100,po:J.po}}
 function j109Fmt(v,d){return Number.isFinite(v)?v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/^-/,"−"):"—"}
 function j109Change(k,v,focus){if(k==="state")J109SEL=v;else J109SORT=v;const m=document.querySelector("main.view"),y=m?.scrollTop||0,ly=document.querySelector(".j109-list")?.scrollTop||0;render();const n=document.querySelector("main.view");if(n)n.scrollTop=y;const list=document.querySelector(".j109-list");if(list)list.scrollTop=ly;document.getElementById(focus)?.focus({preventScroll:true})}

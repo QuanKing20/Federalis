@@ -60,8 +60,8 @@
   function feed() {
     const me = G.me, out = [], seen = new Set();
     const add = (q, k, t, d) => { if (q == null || !t) return; const key = q + "|" + k + "|" + t; if (seen.has(key)) return; seen.add(key); out.push({ q, k, t: String(t), d: d || "" }); };
-    for (const x of (G.ms || [])) add(qn(x.q), "ms", x.t);
-    for (const x of (me.car || [])) add(x.q, "ms", x.t);
+    for (const x of msTrue(G.ms || [])) add(qn(x.q), "ms", x.t);
+    for (const x of carTrue(me.car)) add(x.q, "ms", x.t);
     for (const a of (me.acc || [])) add(a.q, "law", a.t, "Law you sponsored" + (typeof CHN === "object" && CHN[a.ch] ? " · " + CHN[a.ch] : ""));
     for (const d of (G.dl || [])) if (d.by === "me" && d.t) {
       const label = typeof wordStatus === "function" ? wordStatus(d) : d.st;
@@ -76,7 +76,7 @@
   const KINDS = { ms: "Milestone", law: "Law", word: "Pledge", vote: "Key vote" };
   const entry = f => `<li class="ch70-ev k-${f.k}" data-kind="${f.k}"><time>${E(ql(f.q))}</time><span class="ch70-badge">${E(f.k==="word"&&f.d.startsWith("Endorsement")?"Backing":KINDS[f.k])}</span><p><b>${E(f.t)}</b>${f.d ? `<small>${E(f.d)}</small>` : ""}</p></li>`;
   function facts() {
-    const me = G.me, off = typeof OFFN === "function" ? OFFN() : "", yrs = Math.floor(G.yrs || 0), ne = nextElection(), nb = (G.bills || []).length;
+    const me = G.me, off = typeof OFFN === "function" ? OFFN() : "", yrs = pubYrs(), ne = nextElection(), nb = (G.bills || []).length;
     return `<li>${E(off || "Public life")} · ${plural(yrs, "year")} in public life.</li><li>${plural(nb, "bill is", "bills are")} before the legislature.</li>${ne ? `<li>Next election: ${E(ne)}.</li>` : ""}`;
   }
   function emptyRecord() {
