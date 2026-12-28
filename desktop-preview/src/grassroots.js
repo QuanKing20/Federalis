@@ -41,8 +41,10 @@ const GRD_WHY="A first-time candidate has to qualify for the ballot. The rule is
 // Candidate field actions share one projection with the spending path.
 const grWalkYield=org=>Math.round(22+org*1.4);
 const grTeamYield=org=>Math.round(org*3.2),grRallyYield=org=>Math.round(30+org*2);
+// A candidate whose filing closes within the opening quarter (the odd-year states) did not begin on day one: the winter before the game opens already counts, so that quarter's drives are one and a half times as productive.
+function grRunUp(){return typeof filingLeft==="function"&&G.n&&G.n.q===0&&filingLeft()===0?1.5:1}
 function grFieldMoves(){
- const org=oo().org;
+ const org=oo().org,runUp=grRunUp();
  return [
   ["walk","Door to door",grWalkYield(org),1,0,"Build recognition and recruit locally."],
   ["rally","Petition rally",grRallyYield(org),1,1,org>=40?"Volunteer team at capacity.":"Grow your volunteer team.",org>=40?0:Math.min(1,40-org)],
@@ -50,7 +52,7 @@ function grFieldMoves(){
   ["firm","Petition firm",60,0,6,"Save time but lose favorability."]
  ].map(([id,title,n,slots,cash,note,growth])=>{
   const lock=id==="vol"&&org<4?"Needs 4 volunteers":G.cap<slots?"Schedule full":G.cash<cash?"Need "+balMon(cash-G.cash)+" more":"";
-  return {id,title,n:Math.round(n*balScale(grSigNeed())),slots,cash,note,lock,growth}
+  return {id,title,n:Math.round(n*balScale(grSigNeed())*runUp),slots,cash,note,lock,growth}
  })
 }
 // Compare legal shifts in order. Recruit between shifts, pay a firm only for the
