@@ -41,10 +41,10 @@
   // Relationship: written by what actually happened, never by a flat number alone.
   function relCell(m) {
     const n = history(m), r = Number(m.rel || 0), tr = personTrust(m), w = Math.min(50, Math.abs(r) / 2);
-    if (!n && !m.rv) return `<span class="r80-rel r80-norec" data-trust="none"><i class="r80-track" aria-hidden="true"></i><span>No dealings yet</span></span>`;
+    if (!n && !m.rv) { const met = typeof chTagH === "function" ? chTagH(m) : ""; return `<span class="r80-rel r80-norec" data-trust="none"><i class="r80-track" aria-hidden="true"></i><span>${met ? "You have met" : "No dealings yet"}</span>${met}</span>`; }
     const lab = m.rv ? "Rival" : tr === "friendly" ? "Friendly" : tr === "wary" ? "Wary" : "Neutral";
     const fill = r >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
-    return `<span class="r80-rel" data-trust="${m.rv ? "rival" : tr}"><i class="r80-track" aria-hidden="true"><b style="${fill}"></b></i><span><b>${lab}</b> ${r > 0 ? "+" : ""}${r}<small> · ${n} on record</small></span></span>`;
+    return `<span class="r80-rel" data-trust="${m.rv ? "rival" : tr}"><i class="r80-track" aria-hidden="true"><b style="${fill}"></b></i><span><b>${lab}</b> ${r > 0 ? "+" : ""}${r}<small> · ${n} on record</small></span>${typeof chTagH === "function" ? chTagH(m) : ""}</span>`;
   }
   function results() {
     const r = peopleResults(), ch = r.ch, q = String(PQ || "").trim().toLowerCase();
@@ -71,7 +71,7 @@
   function sigOf(d, sel) {
     // Use the selected person, not the transient drawer location: update() moves the drawer out of #app,
     // so a location flag made the next tick see a new signature and rebuild the roster a second time.
-    return JSON.stringify([d.ch, PQ, PPF, PRF, PSORT, S.hist, S.grp, sel, G.q == null ? "" : G.q, d.L.map(m => m.id + ":" + (m.rel || 0) + ":" + history(m)).join(","), sel != null ? 1 : 0]);
+    return JSON.stringify([d.ch, PQ, PPF, PRF, PSORT, S.hist, S.grp, sel, G.q == null ? "" : G.q, d.L.map(m => m.id + ":" + (m.rel || 0) + ":" + history(m) + (m.chk ? "k" : "")).join(","), sel != null ? 1 : 0]);
   }
   function rowHtml(m, ch, sel, i) {
     const ro = roleOf(m, ch), st = seatsOf(m, ch), p = party(m);
