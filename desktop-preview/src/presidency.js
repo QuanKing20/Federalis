@@ -262,8 +262,11 @@ SXC.pnf=["#7a8fb5","people","The Senate"];
 const PDK=["pgv","pcl","pcn","pag","pvs","pnf","pcb"];
 let PDF=0;
 const pdH=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%100003;return h};
-function pdSpawn(){if(!EXD()||G.n.q<2||!G.sx)return;const X=G.sx,q=G.n.q;if(sxOpen().filter(s=>PDK.includes(s.k)&&s.sc===G.home).length>=2)return;
- const cand=[];PDF=1;try{for(const k of PDK){const T=STY[k];if(!T||typeof T.scan!=="function")continue;for(const x of T.scan()){if(X.cl[x.key]!=null&&q-X.cl[x.key]<(x.cool||10))continue;if(X.cl["k:"+k]!=null&&q-X.cl["k:"+k]<(T.gap||4))continue;cand.push({...x,k,r:x.w*(.5+hn(pdH(x.key),q+907))})}}}finally{PDF=0}
+// Each presidency has its own salt (from the story stream's starting state, kept on first use) so the order and timing of matters differ between careers: every kind has an earliest quarter of its own, and some quarters bring nothing new.
+const PDE={pgv:[0,3],pcl:[1,3],pcn:[0,2],pag:[0,4],pvs:[0,2],pnf:[0,3],pcb:[0,0]};
+function pdSpawn(){if(!EXD()||G.n.q<2||!G.sx)return;const X=G.sx,q=G.n.q;if(X.ps==null){X.ps=((X.r|0)&0xffff)+1;X.ps0=q}
+ const rel=q-X.ps0,SALT=X.ps;if(rel>0&&hn(SALT,q*17+3)<.18)return;if(sxOpen().filter(s=>PDK.includes(s.k)&&s.sc===G.home).length>=2)return;
+ const cand=[];PDF=1;try{for(const k of PDK){const T=STY[k];if(!T||typeof T.scan!=="function")continue;const e=PDE[k]||[0,0];if(rel<e[0]+Math.floor(hn(SALT,pdH(k))*(e[1]-e[0]+1)))continue;for(const x of T.scan()){if(X.cl[x.key]!=null&&q-X.cl[x.key]<(x.cool||10))continue;if(X.cl["k:"+k]!=null&&q-X.cl["k:"+k]<(T.gap||4))continue;cand.push({...x,k,r:x.w*(.5+hn(pdH(x.key)+SALT,q+907))})}}}finally{PDF=0}
  if(!cand.length)return;cand.sort((a,b)=>b.r-a.r||(a.key<b.key?-1:1));
  const take=[cand[0]];if(q>=5){const c2=cand.find(c=>c.k!==cand[0].k&&c.k!=="pcl");if(c2&&sxOpen().filter(s=>PDK.includes(s.k)&&s.sc===G.home).length<1)take.push(c2)}
  for(const c of take){X.cl[c.key]=q;X.cl["k:"+c.k]=q;const s=c.go();if(s)s.t=s.t||STY[c.k].title(s)}}
