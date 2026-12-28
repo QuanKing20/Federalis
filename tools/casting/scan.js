@@ -4,7 +4,7 @@
 const { runtime, ROOT } = require("../../tests/lib/desktop-runtime.js"), FLAGS = require("./flags.js");
 function career({ st, seed, pt, mode, quarters }) {
   const run = runtime(ROOT, FLAGS); if (process.env.CAST) run(process.env.CAST); const J = s => JSON.parse(run(`JSON.stringify(${s})`)), first = {}, last = {}, seatOnly = new Set();
-  const o = { st, seed, pt, mode, missing: [], shared: [], changed: [], early: [], late: 0, promoted: 0, met: 0, metPlain: 0, letters: 0, maxDealt: 0, minAvail: 1e9, seatPlain: 0, errors: 0 };
+  const o = { st, seed, pt, mode, reused: 0, missing: [], shared: [], changed: [], early: [], late: 0, promoted: 0, met: 0, metPlain: 0, letters: 0, maxDealt: 0, minAvail: 1e9, seatPlain: 0, errors: 0 };
   run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt, sd: seed, nm: "Dana Whitfield", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[];globalThis.__me=G.leg.find(m=>m.P);globalThis.__er=0`);
   if (mode === "cong") run(`G.USH[0]=__me;G.off=4;pid75Sync("scan")`);
   for (let i = 0; i <= quarters; i++) {
@@ -25,10 +25,12 @@ function career({ st, seed, pt, mode, quarters }) {
       const f = s.f[id]; if (!f) o.missing.push([s.q, id, t]); else if (by[f]) o.shared.push([s.q, f, by[f], id]); else by[f] = id;
     }
     o.maxDealt = Math.max(o.maxDealt, dealt);
+    for (const [f, l] of Object.entries(last)) if (here.has(+l.id) && s.f[l.id] !== f) l.q = s.q; // a post or a part in the story after the painting was put away counts as well
     for (const [id, f] of Object.entries(s.f)) {
       const was = first[id]; // a changed face is allowed only when the first one was properly given away after the 15 years
       if (was && was.f !== f) { if (s.q - was.q < 60) o.changed.push([s.q, id, was.f, f]); else o.late++; }
       first[id] = { f, q: s.q };
+      if (last[f] && last[f].id !== id) o.reused++;
       if (last[f] && last[f].id !== id && s.q - last[f].q < 60) o.early.push([s.q, f, last[f].id, id]);
       // the 15 years run from the last quarter the holder had a seat, a post or a part in the player's story
       if (here.has(+id) || !last[f] || last[f].id !== id) last[f] = { id, q: s.q };

@@ -5,13 +5,13 @@
 //  1. Known people (castKnown) get a face from the free pool; no two known people share one. Pinned people (leaders, chairs, rivals, allies, mentors, nominees,
 //     justices, governors, presidents, agency heads) keep their face for life, even after they leave office.
 //  2. A face, once shown, belongs to that person: it is kept while they hold any seat, and after that until they have been out of the story for 16 quarters (4 if the
-//     player never dealt with them). Nobody else may have it until 60 quarters (15 years) after they left office or were last in the story (castGone), and then preferably at a different age stage. The holder gets it back if they return.
+//     player never dealt with them). Nobody else may have it until 60 quarters (15 years) after they last held a seat or post or were in the story (castGone), and then preferably at a different age stage. The holder gets it back if they return.
 //  3. Allocation runs only at the same explicit points as pid75Sync (new game, quarter, load, filing, import); rendering only reads. No rnd(), no people created.
 //  4. Casting begins only with a brand-new career. A save from an older build (or any career that already has faces) is marked G.cast={off:1} and keeps the old allocation exactly, so no face it shows ever changes.
 //  5. State is G.cast only: {v,ag:1 (corrected age orders, pface.js),f:{id:face},pin:{id:1},seen:{id:q},rel:{face:[q,band]},old:{id:face}}. G.cast is optional in saves (no SAVE_VER change).
 // RESERVE: people who are only seated are painted from spare capacity and stop being painted while fewer faces than this are castable, so everyone the player deals with can always get one.
 // WF, CAP: how strongly a general appearance already in use counts against a painting (a seat-only holder counts WF of a known one).
-const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:85,OFFICE:35,SWING:88,SWINGN:6,WF:.2,CAP:40,LOOK:60,ROOM:1.5,PINW:1.5,GONE:.15,SAT:.1,KEEP:6,HOME_MAX:160,quiet:0,rank:new Map()};
+const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:85,OFFICE:35,SWING:88,SWINGN:6,SWINGQ:3,WF:.2,CAP:40,LOOK:60,ROOM:1.5,PINW:1.5,GONE:.15,SAT:.1,KEEP:6,HOME_MAX:160,quiet:0,rank:new Map()};
 const castOn=()=>typeof p75On=="function"&&p75On()&&typeof G!="undefined"&&!!G&&!!G.cast&&G.cast.v===1&&!G.cast.off;
 const castMax=(a,b)=>a>b?a:b;
 function castHold(){const C=G.cast;if(C._k===C.f&&C._n===Object.keys(C.f).length&&C._h)return C._h;const h=new Map();for(const id of Object.keys(C.f).map(Number).sort((a,b)=>a-b))if(!h.has(C.f[id]))h.set(C.f[id],id);
@@ -33,8 +33,11 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
  {const p=castLead();if(p&&castPrints(p.id))put(p.id,"act")}
  // the Office shows the closest colleague and the coolest one at portrait size every time it is opened (officePeopleH, screens.js)
  {const ch=(typeof pch=="function"&&pch())||(G.off===2?"USH":G.off===1?"SH":null),M=ch?members(ch).filter(m=>m&&!m.P&&m.id!==0).sort((a,b)=>(b.rel||0)-(a.rel||0)):[];for(const m of M.length?[M[0],M[M.length-1]]:[])if(castPrints(m.id,CAST.OFFICE))put(m.id,"act")}
+ // whoever carries the player's bill in the other chamber is named on the Office and in every note about that bill
+ for(const b of G.bills||[])if(b.sp&&b.sp.id===0&&b.carry&&["committee","calendar"].includes(b.st)&&castReal(b.carry)&&castPrints(b.carry,CAST.OFFICE))put(b.carry,"act");
  for(const s of G.sto||[])if(s.st==="open")for(const id of [s.mid,s.lid])if(castReal(id))put(id,"act");
- const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");if(C.seat&&!C.seat.P)put(C.seat.id,"act");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[])])if(m&&!m.P){put(m.id,"fill");if(!CAST.rank.has(m.id))CAST.rank.set(m.id,1)}}
+ // everyone running against the player for the nomination is somebody the player is up against; the other party's hopefuls wait until one of them is nominated
+ const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");if(C.seat&&!C.seat.P)put(C.seat.id,"act");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[])])if(m&&!m.P){put(m.id,m.p===G.me.p?"act":"fill");if(!CAST.rank.has(m.id))CAST.rank.set(m.id,1)}}
  // a meeting this quarter, or an open matter on the desk that this person brought: the player is looking at them
  for(const id of Object.keys(G.met||{}))if(G.met[id]===q&&castReal(+id))put(+id,"act");
  for(const it of G.inbox||[])if(it.st==="open"&&castReal(it.mid))put(it.mid,"act");
@@ -86,16 +89,17 @@ function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
  const seated=new Set();for(const ch of CHALL)for(const m of members(ch))seated.add(m.id);
  for(const k of Object.keys(C.f)){const id=+k;if(C.pin[id]||K.has(id)||seated.has(id))continue;if(q-(C.seen[id]==null?q:C.seen[id])<(C.met[id]?CAST.LEAVE:CAST.FILL))continue;
   const f=C.f[id],m=who(id);C.rel[f]=[q,m?pfBandOf(ageFor(m)):0,CAST.GAP,id];C.old[id]=f;delete C.f[id]}
+ for(const f of Object.keys(C.rel)){const r=C.rel[f],m=who(r[3]);if(m&&(m.now||seated.has(m.id)))r[4]=q}
  let hold=castHold();const legN=new Map();
  const order=[...K].filter(([id])=>C.f[id]==null).sort((a,b)=>({pin:0,act:1,fill:2}[a[1]])-({pin:0,act:1,fill:2}[b[1]])||(a[1]==='fill'?(CAST.rank.get(a[0])||0)-(CAST.rank.get(b[0])||0):0)||a[0]-b[0]);
  for(const [id,t] of order){const m=who(id);if(!m||m.P)continue;if(t==="fill"&&castAvail()<CAST.RESERVE)break;if(t==="act"&&!castSpare(m,hold))continue;const f=castPick(m,hold,legN,q,t,K);if(f){C.f[id]=f;hold=castHold()}}
- for(const f of Object.keys(C.rel))if(q-C.rel[f][0]>CAST.GAP*2)delete C.rel[f];
+ for(const f of Object.keys(C.rel))if(q-castGone(f)>CAST.GAP*2)delete C.rel[f];
  return castStats()}
 // The last few faces that could suit a person are kept for the people who matter for good (rivals, allies, mentors, leaders). Their own old face is always theirs.
 function castSpare(m,hold){const C=G.cast;return!!C.old[m.id]&&!hold.has(C.old[m.id])||castFree(lookOf(m).g,CAST.KEEP+1,hold)>CAST.KEEP}
-// When the 15 years of a released painting began: the quarter its holder left office or was last in the player's story, whichever came later. (Until 2026-12-28 they began only when the painting
-// was put away, up to 16 quarters after that, so a painting rested for 19 years.) If that is not known, or the holder still has a post, they begin when it was put away.
-function castGone(f){const C=G.cast,r=C.rel[f];if(!r)return-1e9;const m=who(r[3]);if(!m||m.now||!m.out||!Number.isFinite(m.out.q))return r[0];return Math.min(r[0],castMax(m.out.q,C.seen[r[3]]||0))}
+// When the 15 years of a released painting began: the last quarter its holder had a post or a seat, or was in the player's story, whichever came last. While they hold a post the years do not run at all, and
+// they start again whenever somebody comes back to office and leaves (rel[f][4], written by castSync, is the last quarter they were seen in one). A holder of whom nothing is known counts from the day it was put away.
+function castGone(f){const C=G.cast,r=C.rel[f];if(!r)return-1e9;const m=who(r[3]),p=r[4]==null?-1e9:r[4];if(!m)return r[0];if(m.now||!m.out&&r[4]==null&&chOf(m))return G.n.q;return m.out&&Number.isFinite(m.out.q)?castMax(p,castMax(m.out.q,C.seen[r[3]]||0)):castMax(p,r[0])}
 // How many paintings that could suit this presentation (men's and women's are separate stocks) can be given out now; stops counting at `most`.
 function castFree(g,most,hold){const C=G.cast,q=G.n.q,h=hold||castHold();let n=0;g=g==null?0:g;for(const e of PFL)if(e.g===g&&!h.has(e.i)&&!(C.rel[e.i]&&q-castGone(e.i)<CAST.GAP)&&++n>=most)break;return n}
 function castAvail(){const C=G.cast,held=new Set(Object.values(C.f)),pe=castPlayerFace();let cool=0;for(const f of Object.keys(C.rel))if(!held.has(f)&&f!==pe&&G.n.q-castGone(f)<CAST.GAP)cool++;return PFL.length-held.size-cool-(pe&&!held.has(pe)?1:0)}
@@ -144,16 +148,15 @@ function castMeet(id){if(!castOn()||CAST.quiet||!castReal(id))return false;const
 const _castTalk=talk,_castPost=post;
 talk=function(mid){const r=_castTalk.apply(this,arguments);if(G.met&&G.met[mid]===G.n.q&&castMeet(mid))render();return r};
 post=function(){const it=_castPost.apply(this,arguments);if(it&&it.st==="open")castMeet(it.mid);return it};
-// Working a bill, the player bargains with the members it turns on: the swing votes on the opened bill are painted when its campaign is opened, after a meeting and at the new quarter, while SWING paintings
-// that suit them are free. (Only meeting them did that before, so most of the list was initials.) Later in a long career a swing vote is painted at the meeting, as before.
-function castBill(){if(!castOn()||CAST.quiet||typeof swing!="function"||G.off<0||G.foc==null)return;const b=(G.bills||[]).find(x=>x.id===G.foc);if(!b||!b.sp||b.sp.id!==0&&!b.req||b.ch!==pch()||b.st!=="committee"&&b.st!=="calendar")return;
- for(const x of swing(b).slice(0,CAST.SWINGN))if(castReal(x.m.id)&&G.cast.f[x.m.id]==null&&castPrints(x.m.id,CAST.SWING))castNow(x.m)}
-const _castFocus=focusBill,_castCv=cvAct;
-focusBill=function(){const r=_castFocus.apply(this,arguments),n=castHeld();castBill();if(castHeld()!==n)render();return r};
-cvAct=function(){const r=_castCv.apply(this,arguments),n=castHeld();castBill();if(castHeld()!==n)render();return r};
+// Working a bill, the player bargains with the members it turns on: the swing votes on the player's newest bill are painted when it is introduced (SWINGN) and the nearest SWINGQ at each new quarter, while SWING paintings
+// that suit them are free. Opening a screen hands out nothing. They are not "met" by this: if they leave office without ever dealing with the player, their painting is put away sooner. Later in a long career
+// a swing vote is painted at the meeting, as before.
+function castBill(n){if(!castOn()||CAST.quiet||typeof swing!="function"||G.off<0)return;const b=(G.bills||[]).filter(x=>x.sp&&x.sp.id===0&&!x.req&&x.ch===pch()&&(x.st==="committee"||x.st==="calendar")).sort((a,c)=>c.id-a.id)[0];if(!b)return;
+ for(const x of swing(b).slice(0,n))if(castReal(x.m.id)&&G.cast.f[x.m.id]==null&&castPrints(x.m.id,CAST.SWING))castNow(x.m,1)}
+const _castFile=fileBill;
+fileBill=function(b){const r=_castFile.apply(this,arguments);if(b&&b.sp&&b.sp.id===0)try{castBill(CAST.SWINGN)}catch(e){}return r};
 // A headline written between quarters can take over the front page: whoever it is about is cast as it is printed. During a quarter only the final front page counts.
 const _castTick=tick;
 function castPrint(){if(castOn()&&!CAST.quiet&&!CAST.tick&&G.n){const m=castLead();if(m&&castPrints(m.id))castMeet(m.id)}} // called by news()
-tick=function(){CAST.tick=1;try{return _castTick.apply(this,arguments)}finally{CAST.tick=0;try{castBill()}catch(e){}}};
-function castHeld(){return castOn()?Object.keys(G.cast.f).length:0}
-function castNow(m){const C=G.cast,q=G.n.q;C.seen[m.id]=q;C.met[m.id]=1;const h=castHold(),f=castSpare(m,h)?castPick(m,h,new Map(),q):null;if(f){C.f[m.id]=f;castHold()}}
+tick=function(){CAST.tick=1;try{return _castTick.apply(this,arguments)}finally{CAST.tick=0;if(CAST.SWINGQ)try{castBill(CAST.SWINGQ)}catch(e){}}};
+function castNow(m,seat){const C=G.cast,q=G.n.q;C.seen[m.id]=q;if(!seat)C.met[m.id]=1;const h=castHold(),f=castSpare(m,h)?castPick(m,h,new Map(),q,seat?"fill":"act"):null;if(f){C.f[m.id]=f;castHold()}}
