@@ -5,6 +5,14 @@
 - Fault fixed: a community organizer was meant to start with an ally from their first promise, but promises were recorded after the ally was chosen, so it was always the Labor Federation (`citizenStart` in stories.js). New careers only.
 - Known limits: 960×600 (150% on a small laptop) needs scrolling in most steps; the ready-made people are invented and their four starts are not measured for difficulty beyond the seat's lean. Tests: `tests/opening-prologue.test.js`.
 
+## 2026-12-28: every portrait is a campaign poster
+
+- Every painting has a poster (`desktop-preview/assets/posters/<same name>.svg`, made by `tools/portrait-posters/make.py`): the person cut out and reduced to four flat tones. Blue for Democrats, red for Republicans, plum for independents, judges, constituents, staff and a new character without a party (`ppPal`, `src/posters.js`). The color follows the party. No picture was generated and no painting was changed.
+- Settings, "Portrait style": Campaign posters or Paintings. Who has which face is the same in both, in old careers too.
+- Thirteen people are not used in new careers (`PF_OUT`, pface.js; `G.cast.out`). Careers that show one of them keep them. Reasons: docs/research/portrait-posters.md.
+- A new painting needs a poster (test) and a line in `CW_LOOKS`; run make.py for it, then `node tools/qa/repin.js`.
+- Known limits: hair color is only light or dark on a poster, so the "Red" filter is there only with paintings; some paintings at 18 to 24 and 25 to 34 look nearly the same age. Tests: `tests/posters.test.js`.
+
 ## Dec 28 DIFFERENT LOOKS FOR THE PEOPLE YOU DEAL WITH (`claude/project-thread-53dljc`)
 - 2026-12-28: `castApart` keeps look-alikes apart among the people the player deals with; five people age in the right order in new careers; long careers get more paintings back within the 15-year rule (docs/research/portrait-casting.md). A letter says how its sender stands with the player in a sentence (`relLine`). Tests: tests/looks-apart-1228.test.js, tests/meetings-and-career-1228.test.js.
 - 2026-12-28: the swing votes on the player's bill have faces when it is introduced, and so do rivals for a nomination (`castBill`, `castKnown`); opening a screen hands out nothing. A party loyalist quotes the line their party's members really hold and says so when their own view differs (`chStand`); before, a Republican could give his own view on wages as "our side's line". Votes were never affected. Tests: tests/looks-apart-1228.test.js, tests/party-words-1228.test.js.
