@@ -54,12 +54,33 @@ test("a name put forward is remembered by the colleague, who keeps their seat", 
   assert.deepEqual(r, { up: true, m: `you put their name forward with Governor ${r.nm}`, ch: true, p: true, nm: r.nm });
 });
 test("backing a friend's run puts them in the field and helps; running yourself afterward breaks your word", () => {
-  const r = J(game(11, "OH"), `(()=>{G.n.q=12;G.gov.tm=2;G.gov.p=G.me.p;const a=P.find(m=>eligible(m,"gov"));P.forEach(m=>{m.mem=[];relOf(m)});bond(a);a.yrs=6;a.amb=.8;a.sc=0;const plain=JSON.stringify(buildContest("gov",Y0(),{npc:1}).hop.D.map(m=>m.id));hoRunAsk();hoRunAsk();const L=G.inbox.filter(i=>i.sub=="run"),it=L[0];inboxAct(it.id,"back");const C=buildContest("gov",Y0(),{npc:1});const o={n:L.length,who:it.mid===a.id,was:JSON.parse(plain).includes(a.id),field:C.hop.D.includes(a),end:C.cs[a.id].end,size:C.hop.D.length};G.run="gov";hoTick();o.mem=a.mem.slice(-1)[0].t;o.run=!!G.ho.run;return o})()`);
-  assert.deepEqual(r, { n: 1, who: true, was: false, field: true, end: .8, size: 3, mem: "you backed them for governor, and then ran yourself", run: false });
+  const r = J(game(11, "OH"), `(()=>{G.n.q=12;G.gov.tm=2;G.gov.p=G.me.p;const a=P.find(m=>eligible(m,"gov"));P.forEach(m=>{m.mem=[];relOf(m)});bond(a);a.yrs=6;a.amb=.8;a.sc=0;const plain=JSON.stringify(buildContest("gov",Y0(),{npc:1}).hop.D.map(m=>m.id));hoRunAsk();hoRunAsk();const L=G.inbox.filter(i=>i.sub=="run"),it=L[0];inboxAct(it.id,"back");const e1=G.ho.run.e;const C=buildContest("gov",Y0(),{npc:1});const o={n:L.length,who:it.mid===a.id,was:JSON.parse(plain).includes(a.id),field:C.hop.D.includes(a),end:C.cs[a.id].end,e1,lead:(()=>{const l=G.ld[CH],k=l.lead;l.lead=0;const v=hoWord();l.lead=k;return v})(),size:C.hop.D.length};G.run="gov";hoTick();o.mem=a.mem.slice(-1)[0].t;o.run=!!G.ho.run;return o})()`);
+  assert.deepEqual(r, { n: 1, who: true, was: false, field: true, end: .4, e1: .4, lead: .8, size: 3, mem: "you backed them for governor, and then ran yourself", run: false });
 });
 test("no former President becomes a governor's candidate; one who already governs in an older save is named as such", () => {
   const r = J(game(), `(()=>{const x=nmem(0,"D");Object.assign(x,{hi:3,pt:1,yrs:12,amb:.95,cash:90,out:{q:4,how:"retired"}});bornAt(x,55);G.pool[x.id]=x;const gov=hopefuls("gov","D",5,false).includes(x);bond(x);rise(x);return{gov,b:call(x).body,H:hoPersonH(x),plain:hoPersonH(P[5])}})()`);
   assert.equal(r.gov, false); assert.match(r.b, /governor of Ohio, after having been President\./); assert.match(r.H, /was President before this/); assert.equal(r.plain, "");
+});
+test("when the friend loses, the party rival who became governor holds it against the player; the other party’s winner hardly does", () => {
+ for (const own of [1, 0]) {
+  const r = J(game(), `(()=>{const a=P[0],w=own?P[3]:members(CH).find(m=>!m.P&&m.p!==G.me.p),alts=[{a:1,gain:.2},{a:2,gain:.7}];w.mem=[];relOf(w);bond(a);G.ho.run={id:a.id,yr:Y0(),g:G.gov.id,e:.8};setExec("gov",w,"defeated");hoTick();const it=call(w),o={rel:relPeek(w)<=-6,tie:hoTie(w),stiff:hoStiff(w,alts).length,t:it?it.body:"",run:!!G.ho.run,nm:a.nm};if(it){G.cap=3;inboxAct(it.id,"mend");o.after=hoTie(w)}return o})()`.replace(/own\?/, own + "?"));
+  assert.equal(r.run, false); assert.equal(r.tie, own ? -1 : 0); assert.equal(r.stiff, own ? 1 : 2); assert.equal(r.rel, !!own);
+  if (own) { assert.ok(r.t.includes(`you backed ${r.nm} against me for governor`), r.t); assert.equal(r.after, 0); } else assert.equal(r.t, "");
+ }
+});
+test("campaigning beside the friend costs three slots and counts for more", () => {
+  const r = J(game(), `(()=>{G.n.q=12;G.gov.tm=2;G.gov.p=G.me.p;const a=P.find(m=>eligible(m,"gov"));P.forEach(m=>{m.mem=[];relOf(m)});bond(a);a.yrs=6;a.amb=.8;a.sc=0;hoRunAsk();const it=G.inbox.find(i=>i.sub=="run");G.cap=2;inboxAct(it.id,"road");const no=it.st;G.cap=4;inboxAct(it.id,"road");return{no,cap:G.cap,e:G.ho.run.e}})()`);
+  assert.deepEqual(r, { no: "open", cap: 1, e: .8 });
+});
+test("an older save with a former President as governor plays on: they load, serve and lose or leave only by an election", () => {
+  const r = J(game(), `(()=>{const x=nmem(0,"D");Object.assign(x,{hi:3,pt:1,yrs:12,amb:.95,cash:90});bornAt(x,55);G.pool[x.id]=x;setExec("gov",x,"defeated");delete G.ho;const ok=loadText(saveText()),id=x.id,seen=[];const g=G.gov;const same=g.id===id&&g===G.pool[id];for(let i=0;i<12;i++){const was=G.gov.id,q=G.n.q;G.mm=[];if(G.en)enClose();tick(1);if(G.gov.id!==was)seen.push([q%4,!!who(id),!!(who(id).out||who(id).now)])}return{ok:!!ok,same,alive:!!who(id)&&who(id).nm===g.nm,seen,gov:!!G.gov.nm}})()`);
+  assert.equal(r.ok, true); assert.equal(r.same, true); assert.equal(r.alive, true); assert.equal(r.gov, true);
+  assert.ok(r.seen.length <= 2); for (const s of r.seen) assert.deepEqual(s, [2, true, true], "the office changes hands only at the election, and the person is still known");
+});
+test("an older save in the middle of a governor’s race against a former President finishes that race", () => {
+  const r = J(game(), `(()=>{G.n.q=12;const x=nmem(0,"R");Object.assign(x,{hi:3,pt:1,yrs:12,amb:.95,cash:90,out:{q:4,how:"retired"}});bornAt(x,55);G.pool[x.id]=x;G.run="gov";G.camp=buildContest("gov",Y0());const C=G.camp;C.hop.R=[x];C.cs[x.id]=csNew(C,x);delete G.ho;const ok=loadText(saveText()),id=x.id,D=G.camp,inR=D.hop.R[0]===G.pool[id];const yr=D.yr,cid=D.id;let end=null;for(let i=0;i<4&&!end;i++){G.mm=[];tick(1);if(D.res)end=D.res}
+    return{ok:!!ok,inR,nom:D.nom.R&&D.nom.R.id===id,done:!!end,sh:end&&end.sh>0&&end.sh<100,known:!!who(id),gov:!!G.gov.nm}})()`);
+  assert.deepEqual(r, { ok: true, inR: true, nom: true, done: true, sh: true, known: true, gov: true });
 });
 test("a favor from the executive ends with the office; silence is noted; nothing is random; drawing and saving change nothing", () => {
   const g = game(), r = J(g, `(()=>{const a=P[0],b=P[1];bond(a);const r0=R;rise(a);const same=r0===R;inboxAct(call(a).id,"favor");const s0=JSON.stringify(G);hoPersonH(a);chBoxH(a);fvLedgerH();const pure=JSON.stringify(G)===s0;bond(b);rise(b);G.n.q+=3;expireInbox();return{same,pure,fav:G.dl.find(d=>d.k=="favor").st,res:call(b).res,a:hoOf(b.id).a}})()`);
