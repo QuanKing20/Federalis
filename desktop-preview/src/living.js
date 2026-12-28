@@ -10,13 +10,18 @@
 // What a person says aloud (inside “ ”) is left alone: "they" there is somebody else.
 const HEV={are:"is",were:"was",have:"has",do:"does",go:"goes","don’t":"doesn’t","aren’t":"isn’t","weren’t":"wasn’t","haven’t":"hasn’t"},HEKEEP=/^(?:will|would|can|could|may|might|must|should|cannot|can’t|won’t|wouldn’t|couldn’t|shouldn’t|didn’t|did|had|hadn’t|won|lost|took|gave|said|came|broke|made|saw|kept|brought|went|stood|asked|got|knew|held|told|ran|left|sent|felt|wrote|led|meant|spoke|thought|put|let|cut|\w+ed)$/;
 const heV=v=>HEV[v]||(HEKEEP.test(v)?v:/[^aeiou]y$/.test(v)?v.slice(0,-1)+"ies":/(?:s|sh|ch|x|o)$/.test(v)?v+"es":v+"s");
+// "They" can also mean somebody else, and those words stay as written: several people ("every one of them", "among them"), a third person named in the memory
+// ("Harold Moreno vouched for you on their last day", as older careers have it), and the name of a bill ("Protect Their Pensions Act", quoted or not).
+const HEBILL=/\bthe(?:y|m|ir|irs|mselves)\b/i,HEOTHER=/(“[^”]*”|\b(?:one|two|three|all|some|most|many|none|both|each|few|half|any|several) of them\b|\b(?:among|between) them\b|(?:’s hand|vouched for you) on their last day\b|(?<=[\w,’&;] )(?:They|Them|Their|Theirs|Themselves)\b)/;
+function heNames(t){const L=[];for(const A of [G.bills,G.arch,G.done])for(const b of A||[])if(b&&b.t&&HEBILL.test(b.t))for(const n of [b.t,esc(b.t)])if(t.includes(n)&&!L.includes(n))L.push(n);return L.sort((a,b)=>b.length-a.length)}
 function heT(m,t){if(!m||m.P||!t||!/\bthe(?:y|m|ir|irs|mselves)\b/i.test(t))return t||"";const f=isF(m),S=f?"she":"he",up=(a,b)=>/^T/.test(a)?b[0].toUpperCase()+b.slice(1):b;
- return String(t).replace(/“[^”]*”|[^“]+/g,s=>s[0]=="“"?s:s
+ t=String(t);const names=heNames(t),cut=(L,n)=>L.flatMap(x=>x.k?[x]:x.t.split(n).flatMap((y,i)=>i?[{k:1,t:n},{t:y}]:[{t:y}]));
+ return names.reduce(cut,[{t}]).flatMap(x=>x.k?[x]:x.t.split(HEOTHER).map((y,i)=>({k:i%2,t:y}))).map(x=>x.k?x.t:x.t
   .replace(/\b(they)(’re|’ve)\b/gi,(_,a)=>up(a,S)+"’s").replace(/\b(they)(’ll|’d)\b/gi,(_,a,b)=>up(a,S)+b)
   .replace(/\b(they)((?: (?:never|always|only|also|still|just|often|rarely|once))?) ([a-z]+(?:’t)?)/gi,(_,a,b,v)=>up(a,S)+b+" "+heV(v)).replace(/\bthey\b/gi,a=>up(a,S))
-  .replace(/\bthemselves\b/gi,a=>up(a,f?"herself":"himself")).replace(/\btheirs\b/gi,a=>up(a,f?"hers":"his")).replace(/\btheir\b/gi,a=>up(a,f?"her":"his")).replace(/\bthem\b/gi,a=>up(a,f?"her":"him")))}
-// the same for a finished piece of a page: words between tags and the labels read aloud; the biography is already written that way
-const heH=(m,h)=>!m||m.P?h:String(h||"").replace(/<p class="memo"[\s\S]*?<\/p>|<[^>]*>|“[^”]*”|[^<“]+/g,s=>s.startsWith('<p class="memo"')||s[0]=="“"?s:s[0]=="<"?s.replace(/(aria-label|data-t)="([^"]*)"/g,(_,k,v)=>`${k}="${heT(m,v)}"`):heT(m,s));
+  .replace(/\bthemselves\b/gi,a=>up(a,f?"herself":"himself")).replace(/\btheirs\b/gi,a=>up(a,f?"hers":"his")).replace(/\btheir\b/gi,a=>up(a,f?"her":"his")).replace(/\bthem\b/gi,a=>up(a,f?"her":"him"))).join("")}
+// the same for a finished piece of a page: words between tags and the labels read aloud; the biography is already written that way, and the list of votes holds only names of bills
+const heH=(m,h)=>!m||m.P?h:String(h||"").replace(/<p class="memo"[\s\S]*?<\/p>|<div class="vr">[\s\S]*?<\/div>|<[^>]*>|“[^”]*”|[^<“]+/g,s=>s.startsWith('<p class="memo"')||s.startsWith('<div class="vr">')||s[0]=="“"?s:s[0]=="<"?s.replace(/(aria-label|data-t)="([^"]*)"/g,(_,k,v)=>`${k}="${heT(m,v)}"`):heT(m,s));
 
 // ---- the line on the card
 const lvYr=q=>2027+Math.floor(q/4);
@@ -76,7 +81,7 @@ function lvEarned(m,laws,owed){const out=[],P=m.p=="D"?"Democrats":"Republicans"
  if(!(m.aff==="I")){if(tot>=LVRULE.HOLD[0]&&br/tot>=LVRULE.HOLD[1])put("holdout",20*br/tot+10,`Broke with the ${P} on ${br} of ${tot} party-line votes.`);if(tot>=LVRULE.STRAIGHT&&!br)put("straight",tot*.1,`${tot} party-line votes, and not once against the ${P}.`)}
  const w=laws.get(m.id);if(w&&w.length>=LVRULE.LAWS)put("closer",15+w.length,`${lvBigNum(w.length)} of their bills became law. The latest was ${w[w.length-1]}.`);
  {const L=m.car||[],i=L.findIndex(e=>/^Lost the .+ seat to /.test(e.t||"")),c=i>=0&&L.slice(i+1).find(e=>/^Comeback: won /.test(e.t||""));if(c&&G.n.q-c.q<8)put("back",18,`${L[i].t} in ${lvYr(L[i].q)}, and won their way back in ${lvYr(c.q)}.`)}
- const d=owed.get(m.id);if(d&&d.length>=LVRULE.BANK)put("bank",10+d.length,`In ${lvYr(G.n.q)}, ${lvNum(d.length)} colleagues owed them a favor at once: ${lvAnd(d.slice(0,4).map(x=>x.nm))}${d.length>4?" among them":""}.`);
+ const d=owed.get(m.id);if(d&&d.length>=LVRULE.BANK)put("bank",10+d.length,`In ${lvYr(G.n.q)}, ${lvNum(d.length)} colleagues owed them a favor at once${d.length>4?", including ":": "}${lvAnd(d.slice(0,4).map(x=>x.nm))}.`);
  return out.sort((a,b)=>b.s-a.s||(a.k<b.k?-1:1))}
 // at most one new name a quarter in each chamber the player can see
 function lvNames(){const laws=new Map(),owed=new Map();for(const b of [...(G.arch||[]),...(G.done||[])])if(b.st=="law"&&b.sp&&b.sp.id>0){const L=laws.get(b.sp.id)||[];if(!L.includes(b.t))L.push(b.t);laws.set(b.sp.id,L)}

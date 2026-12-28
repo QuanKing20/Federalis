@@ -104,7 +104,7 @@ function chFirst(t){t=String(t||"").trim().replace(/[.]+$/,"").replace(/ \((Stri
  {const w=/^you (kept|broke) your word: (?:vote for )?([A-Z].*)$/.exec(t);if(w)return`you gave me your word on ${w[2]}, and you ${w[1]} it`;if(/^you (kept|broke) your word: /.test(t))return`you gave me your word, and you ${/^you kept/.test(t)?"kept":"broke"} it`}
  const fix={"thanked you for working with them":"you thanked me for working with you","was pressed after saying no":"you kept pushing after I said no","asked for a trade they could not honor":"you asked me for a trade I could not honor","something that went badly between you":"things went badly between us","something you did for them":"you did something for me","backed them in the leadership fight":"you backed me in the leadership fight","backed their opponent in the leadership fight":"you backed my opponent in the leadership fight"};
  if(fix[t])return fix[t];
- const keep=[];let s=t.replace(/“[^”]*”/g,x=>`\u0001${keep.push(x)-1}\u0001`);
+ const keep=[];let s=t.replace(/“[^”]*”/g,x=>`\u0001${keep.push(x)-1}\u0001`);if(typeof heNames=="function")for(const n of heNames(s))s=s.split(n).join(`\u0001${keep.push(n)-1}\u0001`);
  s=s.replace(/^they used\b/,"I used").replace(/\bthey (could|voted|asked|wanted)\b/g,"I $1").replace(/ when they left$/," when I left").replace(/\btheir promise\b/,"my promise").replace(/\btheir\b/g,/^you shook |vouched for you on /.test(t)?"their":"my").replace(/\bwarned them\b/g,"warned me").replace(/\bthem\b/g,"me").replace(/\bthemselves\b/g,"myself");
  if(/^[a-z]/.test(s)&&!/^(you|your|the|a|an|I|things|someone|colleagues)\b/.test(s))s="I "+s;
  return s.replace(/\u0001(\d+)\u0001/g,(_,i)=>keep[+i])}

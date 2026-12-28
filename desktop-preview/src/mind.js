@@ -202,6 +202,8 @@ function mdLeadTick(){if(!G.ld||G.n.q<8)return;G.ldh=G.ldh||[];
 // (sim.js weights the quarterly ethics probe by this), so a scandal can follow a broken promise or a lost leadership fight instead of arriving from nowhere.
 function mdEnemies(){const o={};for(const c of CHALL)for(const m of members(c)){if(m.P||!m.gr)continue;for(const k in m.gr)if(mdLedger(m,k)<-.3)o[k]=(o[k]||0)+1}return o}
 
+// whose "their" it is: a colleague kept or broke that colleague's own word; every other reason ("challenged them for the leadership") speaks of the person who remembers it
+const mdWhyT=(m,p,why)=>typeof heT!=="function"?why:heT(/^(?:kept|broke) their word\b/.test(why)?p:m,why);
 // the dossier line "Remembers": the strongest living grudges and debts of gratitude this person holds toward colleagues (pure; names escaped)
 function mdRemembers(m){const L=Object.keys(m.gr||{}).map(k=>({w:mdLedger(m,k),p:who(+k),why:mdLedgerWhy(m,k)})).filter(x=>x.p&&Math.abs(x.w)>.1).sort((a,b)=>Math.abs(b.w)-Math.abs(a.w)).slice(0,3);
- return L.length?`<small class="command-kicker">Remembers</small>${L.map(x=>`<p style="margin:2px 0">${x.w<0?"Holds a grudge against":"Is grateful to"} ${esc(x.p.nm)}: ${esc(heT(x.p,x.why))}.</p>`).join("")}`:""}
+ return L.length?`<small class="command-kicker">Remembers</small>${L.map(x=>`<p style="margin:2px 0">${x.w<0?"Holds a grudge against":"Is grateful to"} ${esc(x.p.nm)}: ${esc(mdWhyT(m,x.p,x.why))}.</p>`).join("")}`:""}

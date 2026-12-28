@@ -154,3 +154,23 @@ test("somebody who has died is written about in the past, and the living keep th
   for (const t of [...r.d, r.full]) { assert.ok(t.length > 60); assert.doesNotMatch(t, /\b(?:still|is|are|has|have|says|does|denies|answers)\b/, t); }
   assert.ok(r.same); assert.ok(r.kept > 20, "unchanged where nothing was in the present: " + r.kept);
 });
+test("he or she is used only for the person themselves: a group, somebody else in the memory and the name of a bill keep their own words", () => {
+  const g = start(), T = (f, t) => J(g, `heT(${M}.find(m=>(isF(m)?1:0)===${f}),${JSON.stringify(t)})`), same = [
+    "Three promises to colleagues and to you, every one of them kept.", "In 2031, five colleagues were there: Ann Lee and Bo Cruz among them.", "you shook Gus Sutter’s hand on their last day", "Has not forgotten that Harold Moreno vouched for you on their last day in 2031.",
+    "you voted for the Protect Their Pensions Act", "voted against your Let Them Work Act"];
+  for (const f of [0, 1]) for (const t of same) assert.equal(T(f, t), t);
+  assert.equal(T(1, "you voted for their Protect Their Pensions Act. They left."), "you voted for her Protect Their Pensions Act. She left.");
+  assert.equal(T(0, "you told them what you thought of them on their last day"), "you told him what you thought of him on his last day");
+  // a title typed in small letters, and every place it is printed in the file
+  const r = J(g, `(()=>{const t="pay them what they earned";G.arch=G.arch||[];G.arch.push({id:9e5,t,st:"law",sp:{id:0}});const m=${M}.find(m=>isF(m));m.mem=[];remember(m,"help",6,"you co-sponsored their "+t,0);m.vr=m.vr||[];const x=proH(m),s=chFirst(m.mem[0].t);return{x:x.replace(/<[^>]*>/g,"|"),s,l:lvLine(m)}})()`);
+  assert.match(r.l, /her pay them what they earned/); assert.match(r.x, /you co-sponsored her pay them what they earned/); assert.match(r.s, /my pay them what they earned/);
+});
+test("in a grudge, the word is for whoever it speaks of: the one who remembers, or the colleague whose own promise it was", () => {
+  const g = start(), r = J(g, `(()=>{const L=${M},a=L.find(m=>isF(m)),b=L.find(m=>!isF(m)),out=[];for(const[x,y]of[[a,b],[b,a]])for(const w of ["challenged them for the leadership","was ousted by them","voted to replace them","left their Roads Act when the count went bad","kept their word on a favor","broke their word after a co-sponsorship"]){x.gr={};mdMark(x,y,-.6,w);out.push([isF(x)?"she":"he",w,proH(x).replace(/<[^>]*>/g,"|").match(/(?:Holds a grudge against|Is grateful to) [^|]*/)[0].split(": ")[1]])}return out})()`);
+  assert.equal(r.length, 12);
+  for (const [who, w, t] of r) { const f = /^(kept|broke) /.test(w) ? who == "he" : who == "she"; assert.equal(t, w.replace("them", f ? "her" : "him").replace("their", f ? "her" : "his") + ".", who + ": " + w); }
+});
+test("the name “Good as Gold” and the banker’s name read right in the file", () => {
+  const g = start(), r = J(g, `(()=>{const out=[];for(const f of [0,1]){const m=${M}.find(m=>(isF(m)?1:0)===f);m.kept=LVRULE.GOLD;m.wb=0;const owed=new Map([[m.id,${M}.filter(x=>x!==m).slice(0,LVRULE.BANK+4)]]);for(const e of lvEarned(m,new Map(),owed)){m.nk={k:e.k,q:1,h:e.h};out.push(proH(m).replace(/<[^>]*>/g,"|").match(/got the name[^|]*[|]+([^|]*)/)[1].trim())}}return out})()`);
+  assert.ok(r.filter(t => /every one of them kept[.]$/.test(t)).length === 2, r.join(" / ")); assert.equal(r.filter(t => /colleagues owed (?:him|her) a favor at once, including /.test(t)).length, 2, r.join(" / ")); for (const t of r) assert.doesNotMatch(t, /(?:of|among) (?:him|her)\b/);
+});
