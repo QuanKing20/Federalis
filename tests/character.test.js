@@ -143,7 +143,7 @@ test("spoken lines follow the style guide: no em dashes, no exclamation-mark hyp
   assert.ok(!/[—!]”|“[^”\n]*—/.test(s));
   const k = J(g, `Object.entries(CHV_.keeper).flatMap(([k,v])=>typeof v=="function"?[v("X","Y")]:[].concat(v)).concat(CHASK.trade.keeper,CHASK.no.keeper,CHASK.yes.keeper,CHASK.endorse.keeper)`); assert.ok(k.length > 20);
   for (const l of k) assert.ok(!/’(t|m|re|ve|ll|d)\b/.test(l), l);
-  assert.equal(new Set(KINDS.flatMap(T => J(g, `[].concat(CHV_.${T}.warm,CHV_.${T}.new,CHV_.${T}.cold,CHV_.${T}.word)`))).size, KINDS.length * 8, "no line is shared between kinds");
+  assert.equal(new Set(KINDS.flatMap(T => J(g, `[].concat(CHV_.${T}.warm,CHV_.${T}.new,CHV_.${T}.cold,CHV_.${T}.word)`))).size, KINDS.length * 10, "no line is shared between kinds");
 });
 test("one vote is one vote, and a job from before politics is told apart from the greeting", () => {
   const g = game(), r = J(g, `(()=>{B.st="calendar";const O=members(pch()).filter(m=>!m.P),m=O[0],out={};m.chr="climber";const V0=V;G.act["v"+B.id]=0;

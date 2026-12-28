@@ -179,7 +179,7 @@ function promiseAudience(d,m){
 function credOf(){let k=0,b=0;for(const d of G.dl||[]){if(d.by!="me"||(d.end!=null&&G.n.q-d.end>24))continue;if(d.st=="kept")k++;else if(d.st=="broken")b++}return{k,b,c:(k+1)/(k+b+2)}}
 // A vote trade or a promised signature is a private understanding: colleagues hear of a breach (promiseAudience), but it is not a public scandal.
 // Public pledges to constituents, groups or the electorate keep the full public cost.
-const PRIVDEAL=new Set(["trade","vote","sign","favor","cause"]);
+const PRIVDEAL=new Set(["trade","vote","sign","favor","cause","legacy"]);
 function closeDeal(d,ok,why){if(d.st!="open")return;d.st=ok?"kept":"broken";d.end=G.n.q;d.why=why||"";const m=d.mid?who(d.mid):null;
  if(d.by=="me"){G.rep=G.rep||{k:0,b:0};if(ok){G.rep.k++;if(d.grp&&G.grp[d.grp])G.grp[d.grp].rel=cl(G.grp[d.grp].rel+4,-100,100);if(m)remember(m,"kept",6,`you kept your word: ${d.t}`,d.bill);pub("kept",.8,`You kept your word: ${d.t}`);digest(`You kept your word: ${d.t}${d.why?` (${dealWhy(d.why)})`:""}.`)}
   else{G.rep.b++;if(m)remember(m,"betray",-14,`you broke your word: ${d.t}`,d.bill);pub(PRIVDEAL.has(d.k)?"breach":"betray",PRIVDEAL.has(d.k)?-1:-3,`You broke your word: ${d.t}`);
@@ -389,6 +389,7 @@ function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="ope
   done("This legislative decision is no longer available.");msg=it.res;return render()}
  if(it.k=="sx"){return sxInbox(it,oid,done)}
  if(it.sub=="hello"||it.sub=="gap"){(it.sub=="gap"?dlGapAct:dlHelloAct)(it,oid,m,b,done);if(it.st=="done")msg=it.res;return render()}
+ if(it.k=="bye"){gbAct(it,oid,m,done);if(it.st=="done")msg=it.res;return render()}
  if(it.sub=="waver"){chWaverAct(it,oid,m,b,done);if(it.st=="done")msg=it.res;return render()}
  if(oid=="signask"&&b){it.st="done";it.res="You asked the executive’s office what it would take.";tab="Legislature";CHV=b.ch;G.foc=b.id;return signAsk(b.id)}
  if(oid=="talk"&&b&&it.mid&&who(it.mid)){it.st="done";it.res=`You went to speak with ${who(it.mid).nm}.`;tab="Legislature";CHV=b.ch;G.foc=b.id;return talk(it.mid,b.id)}
@@ -476,6 +477,7 @@ function expireInbox(){staleInbox();const said=[];
  for(const it of G.inbox){if(it.st!="open"||it.due>G.n.q)continue;it.st="expired";it.end=G.n.q;if(it.k=="ask"&&it.sub=="senapp"){senAppDo(it,null);continue}
   const b=it.bill?(G.bills.find(x=>x.id==it.bill)||G.done.find(x=>x.id==it.bill)||(G.arch||[]).find(x=>x.id==it.bill)):null,bt=b?`“${b.t}”`:"the bill";
   if(it.k=="ask"&&it.sub=="waver"){const m=who(it.mid),d=G.dl.find(x=>x.id==it.did);if(m&&d&&d.st=="open"){chLose(it,b,m);it.res=`You did not answer, and ${m.nm} took the promise back. “${chVoice(m,"bye")}”`}else it.res="That promise is already settled.";continue}
+  if(it.k=="bye"){it.res=gbExpire(it,who(it.mid));continue}
   if(it.k=="ask"&&(it.sub=="hello"||it.sub=="gap")){it.res=it.sub=="gap"?"You did not answer, and they looked for votes elsewhere.":"You never found the time, and they moved on to the next new member.";continue}
   if(it.k=="ask"){const m=who(it.mid);if(expiredInvitation(it,m)){it.res="That invitation is no longer available.";continue}if(m)remember(m,"slight",-1,`you never answered their request (${it.t})`,0);if(it.ob){const ob=(G.ob||[]).find(x=>x.id==it.ob);if(ob&&ob.st=="open")ob.st="lapsed"}it.res="You never answered; they noticed."}
   else if(it.k=="con"&&it.sub=="res")it.res="Filed without comment.";
@@ -855,7 +857,7 @@ function officeTick(){if(G.off<0)G.inbox.forEach(i=>{if(i.st=="open"&&OFFK.inclu
  const h=h0(),old=h.hist[h.hist.length-5]||h.hist[0],bump={hou:h.h-old[4],wel:(h.pov-old[3])/2,inf:h.u-old[0]};
  for(const k of Object.keys(CATS))G.sal[k]=cl((G.sal[k]||0)*.85+Math.max(0,bump[k]||0)*1.2+(k=="hou"&&h.h>6?.15:0)+(k=="wel"&&h.pov>14?.15:0)+(k=="inf"&&h.u>6.5?.2:0),0,3);
  for(const b of G.bills)if(b.sp.id==0)b.att=(b.att||0)*.6;
- objTick();pledgesDue();rivalLapse();lawReview();npcLawReview();npcLawTwelve();expireInbox();storyTick();chTick();
+ objTick();pledgesDue();rivalLapse();lawReview();npcLawReview();npcLawTwelve();expireInbox();storyTick();chTick();gbTick();
  if(G.off>=0){genAsk();wrAsk();caseTick();genCon();genGrp()}else genOut()
  const gm=members("SH").filter(m=>!m.P);if(pch()&&G.cm[pch()])for(const c of G.cm[pch()])if(c.chair==0)milestone("chair"+c.id,`You became chair of the ${c.nm} Committee`);
  if(G.ld[pch()]&&G.ld[pch()].lead==0)milestone("leader","You were chosen to lead your chamber");

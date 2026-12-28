@@ -33,6 +33,14 @@ A shaky supporter warns the player first (at most three open warnings, once per 
 - **In their words.** Allies, rivals and members whose history with the player decided their vote name the thing the player did, from the strongest memory still alive.
 - **New members.** One colleague of a kind not yet met stops by each quarter for up to two years. Meeting them is free.
 
+## Goodbyes (`desktop-preview/src/farewell.js`, tests in `tests/farewell.test.js`)
+- **Why.** Three scripted ten-year careers (Ohio, seeds 4, 9, 21) named 301 to 331 people each; 173 to 204 were named once. People with up to 17 shared memories left office without a word to the player.
+- **Who comes.** Only someone with at least two shared events beyond roll calls and hearsay (one for a mentor or a person the player mentors, one for an official the player dismissed), and at most two people after an election. They name the earliest and the weightiest event, each with its year, from stored memories.
+- **What is settled.** A favor the player owes passes to a colleague who stays, or is refused at a price. A favor owed to the player is spent on two introductions. A promise to finish their work (`k:"legacy"` in `G.dl`) is kept only by a law of the player's own on that subject within twelve quarters, and broken like any other private promise. An enemy can be offered a hand or told off.
+- **Afterward.** A letter, only when something true can be said (an introduction that worked or failed, a law, lost office); an offer to speak in a campaign, with the weight of any colleague's endorsement; a public attack by someone who was told off; a note when they return to office. A death brings a funeral.
+- **What they do next** is invented and does not touch the simulation. Nobody becomes a lobbyist: many states make former legislators wait (one year in 26 states, two in ten, no real ban in about ten, by NCSL's count as reported by [MultiState, January 30, 2019](https://www.multistate.us/insider/2019/1/30/state-revolving-doors-where-they-exist-and-what-they-might-mean), opened December 28, 2026; dated, so used only as the reason to leave lobbying out).
+- **Deliberate simplifications.** People leave with their party's nearest colleague as the friend they recommend; a letter is the only contact outside campaigns; three later lives per kind of person. These keep every line tied to something the game knows.
+
 ## Deliberate simplifications
 - One temperament per person, for the whole career. Real people mix motives; a single clear one is what a player can learn.
 - The rules in the next section are the game's own design. No source was opened for how leadership votes or favors divide by personality, so none is claimed.

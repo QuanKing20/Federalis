@@ -17,3 +17,5 @@ html body .fv-face :is(img,svg:not(.ic)){transform:scale(1.07);transform-origin:
 .fv-row .fv-none .ic{width:18px;height:18px;border-radius:0}
 .fv-none{display:grid;place-items:center;background:rgba(255,255,255,.08)}
 @media(max-width:1100px){.fv-cols{grid-template-columns:1fr}}
+/* how it ended between you (farewell.js) */
+.gb-end p{margin:4px 0 0;font-size:14px;line-height:1.5}
