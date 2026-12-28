@@ -1,0 +1,126 @@
+"use strict";
+// ===== Outlook: what a decision does in the world, and what came of it later (2026-12-28) =====
+// Before: some decisions are about one question ("does Hannah Dunn get a decision?"). CXA names that question for each kind of story, and says how the finished
+//   story answers it. The answer is tried on a copy of the game and the story alone is then played forward there, again and again with new dice (choices.js).
+//   The player reads a word, never a number. Nothing here changes an outcome or decides one: a question is answered only by what the story itself recorded.
+// Limits: only the story moves on the copy, so new laws, elections or a turn in the economy are not foreseen ("as things stand"). Where the honest answer would give
+//   away a secret (is the official in a corruption file guilty?), the kind is left out on purpose; so are kinds whose end depends on the whole state (a failing agency, a housing market).
+// After: chxCame() reads the story log, the roll calls, the casework and the promises, and says in the quarter report what earlier choices led to. It writes nothing.
+
+// q: the question as a statement; r: 1 yes, 0 no, null not settled yet; b: what base() noted before the answer; now: settled by the answer itself; run: a way forward other than step().
+// num/say: a figure instead of a yes or no.
+const CXA={
+ con:{s:"Decision",q:s=>`${sxWho(s,"c").nm} gets a decision`,r:s=>s.d.res?1:s.open?null:0},
+ clo:{s:"Jobs stay",q:s=>s.d.res?null:`${sxWho(s,"b").nm} keeps all ${s.d.jobs.toLocaleString("en-US")} jobs in ${sn(s.sc)}`,r:s=>s.d.res?(s.d.res.k=="stay"?1:0):s.open?null:0},
+ site:{s:"Comes here",q:s=>`${sxWho(s,"b").nm} builds in ${sn(G.home)}`,r:s=>s.d.win?(s.d.win==G.home?1:0):s.open?null:0},
+ chr:{s:"You win",q:s=>s.d.cand.includes(0)?"You win the chair":null,r:s=>s.d.win!=null?(s.d.win===0?1:0):s.open?null:0},
+ fed:{s:"Money back",q:(s,o)=>`${sn(G.home)} gets the money back`,base:s=>G.S[G.home].fg[s.d.k],r:(s,b)=>G.S[G.home].fg[s.d.k]>b+1e-6?1:s.open?null:0},
+ inf:{s:"Repaired in time",q:s=>`${s.d.nm} is repaired before it fails`,r:s=>s.d.fail?0:s.d.fix?1:s.open?null:0},
+ prj:{s:"It opens",q:s=>s.stg<3?null:"The project opens",base:()=>oo().proj||0,run:s=>{s.stg=3;s.d.done=1},r:(s,b)=>s.open?null:(oo().proj||0)>b?1:0},
+ spe:{q:(s,o)=>o=="run"?"Your party backs you":null,now:1,r:s=>s.d.run>0?1:0},
+ bud:{q:(s,o)=>s.stg==0&&o=="tax"?"The legislature passes it":s.stg==1&&o=="stand"?"The legislature gives way":null,now:1,r:(s,b,o)=>o=="tax"?(s.d.taxFail?0:1):/blinked/.test((s.log[s.log.length-1]||{}).t||"")?1:0},
+ ins:{num:s=>s.stg?s.d.pol:null,q:s=>s.stg==0?1:null,say:n=>`<b>In a year</b> the state plan covers about ${Math.round(n*100)}% of homes.`},
+ rate:{q:()=>1,now:1,num:s=>{const E=enHome();if(!E.rc)return null;enRateDecide(G.S[G.home],E.rc.a==null?E.pa:E.rc.a);const r=E.rl[0];return s.d.bill*r.got/Math.max(.01,r.ask)},say:(n,s)=>`<b>Household bills</b> rise about $${Math.round(n)} a year${n<s.d.bill-1?`, not the $${s.d.bill} asked for`:""}.`}};
+// A question about one answer of one story, or null. fwd plays the story on and returns the reading.
+function cxaOf(s,oid){const A=CXA[s.k];if(!A||s.sc!=G.home)return null;let q=null;try{q=A.q(s,oid)}catch(e){}if(!q)return null;const b=A.base?A.base(s):null,sid=s.id;
+ const read=()=>{const z=G.sx.st.find(x=>x.id==sid);if(!z)return null;const get=()=>A.num?A.num(z):A.r(z,b,oid);if(A.now)return get();if(A.run&&z.open)A.run(z);
+  for(let i=0;i<12;i++){const v=get();if(v!=null)return v;if(!z.open)return null;G.n.q++;sxRng(()=>STY[z.k].step(z))}return get()};
+ return{q:typeof q=="string"?q:"",s:A.s||"",read,num:!!A.num,say:A.num?n=>A.say(n,s):null}}
+// A vote: does the chamber pass it?
+function cxaVote(b){const ch=b.ch,o=oth(ch),lead=b.lvl=="F"?"President":"governor";return{q:`The ${CHN[ch]} passes it`,s:"It passes",num:false,next:b.pass&&o&&b.pass[o]||!o?`the ${lead}`:`the ${CHN[o]}, then the ${lead}`}}
+function cxaPassed(b,ch,path,r){if(path=="susp")return suspOK(r)?1:0;if(ch=="USS"&&r.y<60&&!b.clo)return r.y>r.n&&(b.ver[ch]||b.p).some(p=>FISC.includes(p.t))?null:0;return carried(ch,r)||vpTie(ch,r,b)&&vpYea(b,bv(b,b.ver[ch]||b.p))?1:0}
+// Casework taken from a letter is answered at the next quarter's tick.
+function cxaCase(cid){const c=(G.con||[]).find(x=>x.id==cid);return c?{q:`${c.nm}’s case is closed next quarter`,num:false,read:()=>{const z=G.con.find(x=>x.id==cid);if(!z||!z.cs)return null;delete z.ck;G.n.q++;caseTick();return z.ck?1:0}}:null}
+
+// low, high: the answer with every die loaded; fair: the honest tries. Settled only when all of them agree.
+const CXAW=["not as things stand","a long shot","unlikely","could go either way","likely","very likely","yes, as things stand"];
+function cxaLevel(low,high,fair){const f=fair.filter(v=>v!=null);if(f.length<fair.length/2||!f.length)return null;const p=f.reduce((a,b)=>a+b,0)/f.length;if((p==0||p==1)&&low===p&&high===p)return p?6:0;return p<=.1?1:p<=.35?2:p<.65?3:p<.9?4:5}
+const cxaMore=(low,high,fair)=>fair.length<5||fair.length<12&&!(fair.every(v=>v===fair[0])&&low===fair[0]&&high===fair[0]);
+function cxaH(a,card){if(!a)return"";if(a.num)return a.n==null?"":`<p class="chx-aim"><span>${a.say(a.n)}</span></p>`;if(a.lv==null)return"";const on=[0,1,2,3,4,5,5][a.lv];
+ return`<p class="chx-aim" data-l="${a.lv}"><span>${card&&a.s?`<b>${esc(a.s)}</b>`:`<b>${esc(a.q)}</b>`}: ${CXAW[a.lv]}.</span><span class="chx-mt" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<on?"on":""}"></i>`).join("")}</span></p>`}
+
+// ---------- what came of it ----------
+// Kinds whose ending says nothing the player does not already know: the out-of-office menu, a post being filled, a draft being opened.
+const CXMUTE=new Set(["out","pag","pns"]);
+const cxmNow=t=>t.replace(/^.*? wins the (.*?) chair — you\.?$/,"You won the $1 chair.").replace(/(^|[.!?] )([a-z])/g,(m,a,b)=>a+b.toUpperCase()),cxmEnd=t=>/[….!?]$/.test(t)?t:t+".";
+const cxmLab=t=>{t=chxPlain(String(t||"").replace(/\s*\((?:1 slot|state funds)[^)]*\)/gi,""));return t};
+// Noted before time moves: which promises were open.
+const chxMark=()=>({dl:(G.dl||[]).filter(d=>d.st=="open").map(d=>d.id)});
+// What this advance settled that the player had a hand in. s0 is qrSnap() from before it. Each: {ask, now, id (face), sid (story)}.
+function chxCame(s0){const out=[],put=(w,x)=>out.push({w,...x}),q0=s0.q,me=G.me,said=new Set(),qn=new Set();for(let q=q0+1;q<=G.n.q;q++)qn.add(qlab(q));
+ for(const s of(G.sx&&G.sx.st)||[]){if(CXMUTE.has(s.k)||s.sc!=G.home&&!s.act.length)continue;const A=s.act.filter(a=>a.q<=q0&&a.id!="ign"),N=s.log.filter(e=>e.q>q0&&!e.y&&e.t);if(!A.length||!N.length)continue;
+  const L=N.filter(e=>/[.!?”]$/.test(e.t)||e.t.length>40);if(!L.length)continue;const labs=[...new Set(A.map(a=>cxmLab(a.t)))].slice(-2),now=String(L[L.length-1].t).replace(/ ?Your steps: .*?\.(?= [A-Z]|$)/,"").replace(/ ?You took no action\./,"").trim();if(!now)continue;const pc=Object.values(s.cast||{}).find(c=>c.k=="p"&&who(c.id));
+  put(s.open?2:4,{ask:`${qlab(A[A.length-1].q)}, you chose: ${labs.join("; ")}`,on:s.t||"",now,id:pc?pc.id:null,sid:s.id})}
+ // the votes the player decided at the desk, and later what became of those bills
+ const dec=id=>G.inbox.find(i=>i.k=="vote"&&i.bill==id&&/^You decided to vote/.test(i.res||"")),V=me.vr||[],cw=["Nay","Yea","Present"];
+ for(const[q,id,c]of V){if(c>2)continue;const b=billBy(id);if(!b)continue;
+  if(q>q0&&dec(id)&&!said.has(id)){const L=(b.rc||[]).filter(r=>r.kind=="passage"||r.kind=="suspension"),r=L.find(x=>x.ch==pch())||L[L.length-1];if(!r)continue;said.add(id);const ok=!!(b.pass&&b.pass[r.ch])||b.st=="law"||b.st=="exec",need=isFedCh(r.ch)||PASSP[G.home]?null:Math.floor(members(r.ch).length/2)+1;
+   put(5,{ask:`You voted ${cw[c]}`,on:b.t,id:b.sp&&b.sp.id?b.sp.id:null,now:`${ok?"It passed":"It failed"} the ${CHN[r.ch]}, ${r.y} to ${r.n}.${need&&ok&&c===1&&r.y===need?" Without your vote it would have failed.":need&&!ok&&c!==1&&r.y===need-1?" One more Yea would have passed it.":""}`.replace("It failed the","It failed in the")})}
+  else if(q<=q0&&!said.has(id)&&(b.st=="law"||b.st=="dead")&&c<2&&dec(id)&&qn.has(((b.hist||[]).slice(-1)[0]||{}).q)){said.add(id);
+   put(3,{ask:`${qlab(q)}, you voted ${cw[c]}`,on:b.t,id:b.sp&&b.sp.id?b.sp.id:null,now:b.st=="law"?cxmEnd(`It is now law. ${chxCut(provSent(b.fin||b.p,b.lvl=="F"),150)}`):cxmEnd(`It did not become law. ${chxCut(b.why||"",150)}`)})}}
+ // letters whose case the office took
+ for(const i of G.inbox)if(i.k=="con"&&i.sub=="res"&&i.q>q0&&/^cr/.test(i.key||"")){const c=(G.con||[]).find(x=>x.id==i.cid);put(3,{ask:"You took this case on",on:c?`${c.nm} of ${c.town}`:i.t,now:String(i.body||"").split(/(?<=[.])\s/)[0],id:null})}
+ for(const d of G.dl||[])if((s0.cx?s0.cx.dl:[]).includes(d.id)&&(d.st=="kept"||d.st=="broken")&&!(d.bill&&said.has(d.bill)&&d.by=="me")){const m=d.mid?who(d.mid):null;
+  put(d.st=="broken"?4:3,d.by=="me"?{ask:`${qlab(d.q)}, you gave your word`,on:d.t,now:d.st=="kept"?"You kept it.":"You did not keep it.",id:m?m.id:null}:{ask:`${qlab(d.q)}, ${m?m.nm:"they"} promised you`,on:d.k=="vote"?`a vote for “${d.t}”`:d.t,now:d.st=="kept"?"The promise was kept.":"The promise was broken.",id:m?m.id:null})}
+ return out.sort((a,b)=>b.w-a.w).slice(0,4)}
+function chxCameH(L){return L&&L.length?`<h3>What came of your choices</h3><ul class="qr-ev qr-came">${L.map(e=>{const m=e.id!=null?who(e.id):null;return`<li>${m?`<button class="lnk qr-face" onclick="openPro(${m.id})" aria-label="Open ${esc(m.nm)}">${portrait(m,56)}</button>`:`<span class="qr-dot" aria-hidden="true"></span>`}<div><small>${esc(e.ask)}</small><b>${esc(e.on.replace(/^./,c=>c.toUpperCase()))}</b><p>${esc(cxmNow(e.now))}</p></div>${e.sid!=null?`<button class="qr-open" onclick="qrOpen(${+e.sid})" aria-label="Open the story: ${esc(e.on)}">Open</button>`:""}</li>`}).join("")}</ul>`:""}
+// On a later question of the same story: the earlier choice that this one follows.
+function chxEarlierH(s){const a=s&&s.act.filter(x=>x.q<G.n.q&&x.id!="ign").slice(-1)[0];if(!a)return"";return`<p class="chx-e"><b>Earlier, ${esc(qlab(a.q))}:</b> you chose “${esc(cxmLab(a.t))}”.${a.r&&a.r!==a.t?` ${esc(cxmEnd(chxCut(a.r,170)))}`:""}</p>`}
+// Above the answers of a story: the one question they are all about, said once.
+function cxaAskH(s){const A=CXA[s.k];if(!A||!A.s)return"";const a=cxaOf(s,"~");return a&&a.q?`<p class="chx-e"><b>At stake:</b> ${esc(a.q.replace(/^You win/,"whether you win").replace(/^(?!whether)/,"whether ").replace(/^whether The /,"whether the "))}.</p>`:""}
+// Above the answers of a vote card: what the vote leads to, said once for all of them.
+function chxNextH(it){const b=G.bills.find(x=>x.id==it.bill);if(!b)return"";return`<p class="chx-e"><b>At stake:</b> whether the ${esc(CHN[b.ch])} passes it. If it does, it goes to ${esc(cxaVote(b).next)}. Nothing changes for anyone until it is law.</p>`}
+// ---------- what an answer aims for ----------
+// Some big moments touch nobody on the day they are answered (an argument in court, an inquiry), and trying them on the copy finds nothing to say. For those, one line
+//   says what the answer is for, taken from what the game does with it later. Rules: only what the code does; never how it will end; never what the player cannot know.
+//   Key: kind/stage:answer (stories, papers) or kind/sub:answer (desk items); a line may be left out. The numbers behind each line are in the act() and step() of that kind.
+const CXL_COR={meet:"Learn what the paper has before you say anything in public. Reporters can be wrong.",hear:"Get the invoices in the open. If the charge is true, you helped expose it, and the finding comes sooner.",ins:"Have the facts checked before you take a side. The finding comes sooner.",
+  fire:"Act at once. If they are cleared, you will have removed someone who did nothing wrong.",call:"Be early if the charge is true. If they are cleared, you attacked an innocent official.",def:"Stay loyal until there is proof. If the charge is true, voters will hold it against you.",ign:"Keep your name out of it, and out of the credit if the charge is proven."};
+const CXL_PRJ={hear:"Win the site yourself, in front of the neighbors. If it goes badly, you wait and get worse terms.",spon:"Borrow someone else’s standing. They will expect a seat at the opening.",law:"Pay for a sure way through the permits.",fund:"Close the gap in the budget. Falling short leaves the project weaker, not dead.",gnt:"Ask for the whole gap at once. A no sets the project back a little.",
+  cut:"Stay inside the money you have. It will be smaller, and less likely to open.",kit:"Change minds one at a time, so fewer people stand in the way at the opening.",rally:"Outnumber the opponents at the next meeting. A thin turnout helps them.",push:"Save the quarter. The opponents stay opponents, and the opening gets harder.",
+  share:"Share the credit. It helps the opening, and they will remember it if the project opens.",own:"Keep the credit with the people who did the work. It helps the opening a little less."};
+const CXL={
+ "exec/ctarg:a_text":"Tell the judges the words of the law allow it. Works best on judges who read the text closely.","exec/ctarg:a_purp":"Tell the judges what the law is for and what happens without it. Works best on judges who weigh results.",
+ "exec/ctarg:a_prec":"Tell the judges that earlier rulings point your way. Works best when the court has ruled on this before.","exec/ctarg:a_def":"Tell the judges this is a choice for elected officials and experts. Works best on judges who are slow to overrule them.",
+ "exec/adr:none":"Promise nothing. No one can say next year that you failed to deliver.",
+ "exec/probe:coop":"Limit the damage if the department did something wrong.","exec/probe:stone":"Keep the papers private. If the department did something wrong, this costs you the most.","exec/probe:fire":"Get ahead of the report. If the department is cleared, you removed someone for nothing.",
+ "exec/eth:fire":"End it today. If the complaint is thin, you lose a capable person.","exec/eth:ig":"Find out first. The review reports in two quarters.","exec/eth:def":"Trust them. If the complaint is true, reporters will keep digging.",
+ "exec/enf:pro":"Go for a full win in court. The thinner the file, the bigger the risk of losing in public.",
+ "exec/emx:ext":(s,it)=>it.l=="F"&&G.ex&&G.ex.em&&G.ex.em.F&&G.ex.em.F.nat?"Keep the powers, and the orders that depend on them, for another year.":"Keep the powers, and the orders that depend on them. The legislature can say no.","exec/emx:lapse":"Give the powers back. Orders that depend on them end too.",
+ "sto/:call":"Be early if the charge is proven. If they are cleared, they will not forgive it.","sto/:defend":"Win a friend if they are cleared. If the charge is proven, voters will hold it against you.","sto/:quiet":"Take no side. Nothing to gain and nothing to answer for.",
+ "ask/summit:yes":"Spend two days with people who can help you later, and keep old ties from fading.","ask/summit:no":"Keep the slot. The ties you do not renew will fade.","ask/deleg:no":"Keep the slot for something else.",
+ "bur/1:clean":"Put it right. The case goes ahead, and voters give you some credit for it.","bur/1:stone":"Hope it fades. If it does, the refusal still stays on your record.","bur/1:spin":"Win the argument that the evidence was thin. If the legislature finds memos that say otherwise, it is worse.","bur/1:blame":"Move the blame off yourself. They lose their post over it.",
+ "bur/2:coop":s=>s.d.denied?"Let the memos speak. They may not match what you told the reporter.":"Let the memos speak, and close it with a critical report at worst.","bur/2:priv":"Keep the memos private. The legislature will call it a cover-up.",
+ "pag/0:bill":"Turn it into law. This opens a draft for you to finish and send.","pag/0:meet":"Get the leaders on your side before you ask them for votes.","pag/0:pub":"Make voters care more about it. Speeches alone pass nothing.",
+ "pcb/0:stand":"Show you do not run from a decision. Critics will keep quoting it.","pcb/0:admit":"Take a smaller hit now and let the story cool.","pcb/0:pause":"Stop new petitions for two years while the Justice Department reviews the files.",
+ "pro/1:spon":"Be there the first time. A protégé remembers who was.","pro/1:adv":"Help without putting your own name on it.","pro/1:wait":"Keep your slot and your distance. They will remember that too.",
+ "pro/2:free":"Raise a colleague who thinks for themselves and will stand up for you.","pro/2:press":"Keep them in line today, at the price of the friendship.","pro/2:quiet":"Avoid a fight. They may read it as not caring.",
+ "crt/0:fix":"Write a version the court might accept. This opens a draft for you to finish.","crt/0:wind":"Give people time to adjust, so fewer cases pile up.","crt/0:ign":"Leave it to the department. Cases may pile up while it works out the rules.",
+ "sig/0:ign":"Stay free to work on anything, and be known for nothing in particular.","sig/1:bill":"The one step that can change the numbers. This opens a draft for you to finish.","sig/1:hear":"Keep the cause in the news.","sig/1:coal":"Find colleagues who will vote with you when the bill comes.","sig/1:tour":"Show people at home you are working on it.",
+ "rvl/0:meet":"End it in private. If the lunch goes badly, the feud gets worse.","rvl/0:ans":"Show everyone else you will not be pushed around. This rival will not forget it.","rvl/0:bloc":"Reach the colleagues first, so fewer doubts spread.","rvl/0:ign":"Let them talk. More colleagues will hear their side.",
+ "rvl/1:meet":"End it in the open. If they refuse, the feud gets worse.","rvl/1:ans":"Hit back where everyone can see. This rival will not forget it.","rvl/1:bloc":"Reach the colleagues first, so fewer doubts spread.","rvl/1:ign":"Let it settle into a cold war.",
+ "vpa/0:port":"Make them a partner. A vice president with real work has less reason to work against you.","vpa/0:cer":"Keep control of everything yourself. Resentment can turn into a rival.","vpa/0:trips":"Buy a few quiet months. They may see it as exile.",
+ "vpa/1:rem":"Remind everyone who is in charge. It can turn them into a rival.","vpa/1:say":"Keep both doors open, and let the talk go on.",
+ "agf/0:hear":"Put pressure on the department in public. Pressure alone does not shorten the line.","agf/0:case":"Help people who are waiting now. It does not fix the department.","agf/0:fire":"Try a new head. The department gets better or worse with who follows.","agf/0:fund":"Hire more people to work through the backlog.","agf/0:bill":"Pay for a lasting fix. This opens a draft for you to finish.","agf/0:ign":"Trust the department to recover without you. If it does not, people will say you did nothing.",
+ "grid/0:hold":"Keep old plants running so the lights stay on. They are also the dirtiest ones.","grid/0:dr":"Ease the summer peak quickly. Factories lose some output.","grid/0:imp":"Buy enough power for this season. It fixes nothing after that.","grid/0:harden":"Upgrade lines and substations over two years.","grid/0:hurry":"Get plants that are already waiting built sooner.","grid/0:build":"Order a new gas plant. It takes years to run.","grid/0:ign":"Hope for a mild summer.",
+ "ind/0:rate":"Keep the employer with a discount. Other customers pay for it.","ind/0:build":"Promise steadier power. The plant takes years to run.","ind/0:self":"Have the state help them make their own power.","ind/0:ign":"Spend nothing. The company may look elsewhere later.",
+ "audit/0:brief":"Tell the public what is known and what is not.","audit/0:meet":"Go over the results with someone who voted for it.","audit/0:ign":"Let the numbers speak for themselves.","audit/1:brief":"Tell the public what is known and what is not.","audit/1:meet":"Go over the results with someone who voted for it.","audit/1:ign":"Let the numbers speak for themselves.","audit/1:revise":"Open the law and see what you would change.",
+ "ins/1:ign":"Spend nothing now. A bad storm season would fall on the plan.","pcb/0:meet":"Say in public that the decision was right.",
+ "clo/0:bill":"Go after the reason they want to leave. This opens a draft, and a new law takes time.","clo/0:meet":"Hear what it would take to keep them.","clo/0:union":"Put pressure on the company, and be on the workers’ side either way.","clo/0:urge":"Say it in public. It costs nothing and settles little.","clo/0:inc":"Pay to keep the plant. The state pays now, before the company decides.",
+ "site/0:back":"Join the bidding with a modest offer.","site/0:opp":"Keep public money out of it, even if the plant goes elsewhere.","site/0:term":"Make sure any deal pays off in local jobs, or gets the money back.",
+ "rate/0:bill":"Change the rules for later cases. This opens a draft for you to finish.",
+ "plant/0:fast":"Get the power sooner. Opponents are more likely to sue.","plant/0:meet":"Buy peace with the neighbors. It adds a little to the cost.","plant/0:side":"Stop the plant, and give up the power it would have made.","plant/0:ign":"Let the permit office decide."};
+for(const k in CXL_COR)CXL["cor/0:"+k]=CXL["cor/1:"+k]=CXL_COR[k];
+for(const k in CXL_PRJ)for(let i=0;i<4;i++)CXL["prj/"+i+":"+k]=CXL_PRJ[k];
+for(const k in CXL)if(/^grid\/0:/.test(k))CXL[k.replace("/0:","/1:")]=CXL[k];
+for(const k of["back","opp","term"])CXL["site/1:"+k]=CXL["site/0:"+k];
+// The issues of an annual address, a cause or a community project differ in how much voters care about them now.
+function cxlCare(k){const L=Object.keys(CATS).sort((a,b)=>((G.sal||{})[b]||0)-((G.sal||{})[a]||0)),i=L.indexOf(k),v=(G.sal||{})[k]||0;return v<.05?"few voters are asking about it now":i==0?"it is what voters raise most":i<3?"it is among the things voters raise most":"some voters raise it, more raise other things"}
+const CXL_PJ={edu:"Free tutoring for local children.",hlt:"Care closer to home for people who go without.",wel:"Help for people who miss out on benefits they are owed.",hou:"Warmer, safer homes for older neighbors.",inf:"A safer way across for people on foot."};
+const CXL_JUD={text:"goes by the words of the law",purp:"weighs what a law is for",prec:"follows earlier rulings",def:"is slow to overrule lawmakers"};
+function cxlOf(key){const m=/^([is]):(\d+):(.+)$/.exec(key);if(!m||m[3]=="~")return"";let s=null,it=null,k="",oid=m[3];if(m[1]=="s"){s=G.sx.st.find(x=>x.id==+m[2])}else{it=G.inbox.find(i=>i.id==+m[2]);if(it&&it.k=="sx")s=G.sx.st.find(x=>x.id==it.sid)}if(!s&&!it)return"";
+ if(s){k=s.k+"/"+s.stg;if(s.k=="out"&&/^proj/.test(oid)){const pk=prjChoices().find((x,i)=>prjOption(x,i)===oid);return pk?`${CXL_PJ[pk]} It takes about a year and four decisions, and it may not open.`:""}if(s.k=="out"&&oid=="rv_meet")return"End the feud before the next race. They may turn you down.";if(s.k=="out"&&oid=="brd")return"Get a public post while you are out of office. The governor may say no.";
+  if(s.k=="sig"&&/^k_/.test(oid))return`In two years people will judge what you got done on ${SIGK[oid.slice(2)].nm}.`;if(s.k=="pns"&&/^n\d/.test(oid))return"Their voice is one of the two you hear when a crisis comes."}
+ else{k=it.k+"/"+(it.sub||"");if(it.k=="sto"&&(G.sto.find(x=>x.id==it.sid)||{}).k!="scandal")return"";if(it.sub=="nom"){const n=(G.ex&&G.ex.nom||[]).find(n=>n.id==it.nid);if(!n||!n.jud)return"";if(oid=="auto")return"Let your staff weigh the record and the count for you.";const c=n.cands[+oid.slice(1)];return c?`Put a ${ph(c.ph)} judge who ${CXL_JUD[c.me]||"decides case by case"} on the court for years to come.`:""}
+  if(it.sub=="adr"&&/^k:/.test(oid)){const c=oid.slice(2);return`Put ${CATS[c]} first: ${cxlCare(c)}. Next year you are judged on whether you acted.`}}
+ const x=CXL[k+":"+oid];return typeof x=="function"?x(s,it):x||""}
