@@ -255,6 +255,8 @@ test("launcher Elections: 'Exploring another office' opens a readable panel (no 
     await p.waitForTimeout(700);
     const r = await p.evaluate(() => [...document.querySelectorAll("main.view p")].filter(e => e.textContent.trim().length > 20).map(e => { const b = e.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), t: e.textContent.slice(0, 30), per: b.width ? b.height / (e.textContent.length / (b.width / 7)) : 99 }; }).filter(x => x.w < 160 || x.h > 600));
     assert.deepEqual(r, [], "squeezed or oversized paragraphs " + JSON.stringify(r));
+  });
+});
 test("launcher Stories: the stamp never overlaps a long story title", async () => {
   await withGame(1280, 720, async p => {
     await newCareer(p); await p.evaluate(() => { G.sx.st.forEach(s => { if (s.sc === G.home) s.t = "A very long story title that runs across several lines of the card to test the stamp placement here"; }); tab = "Stories"; render(); }); await p.waitForTimeout(700);
