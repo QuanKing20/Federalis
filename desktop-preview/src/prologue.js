@@ -16,7 +16,7 @@ function prStart(k){const x=PR_PEOPLE.find(y=>y.k===k);if(!x)return;if(typeof p1
  if(pfIdx().has(x.pid))ngPid(x.pid);MN.wip=1;MN.step=wzAllowed(5);mnGo("new")}
 const prChosen=()=>PR_PEOPLE.find(x=>x.k===NG.prm&&x.nm===NG.nm);
 function prPeopleH(){const L=PR_PEOPLE.map(x=>({x,e:pfKnown(x.pid)})).filter(o=>o.e);if(!pfOn()||!L.length)return"";
- return `<div class="pr-people" role="group" aria-label="Ready-made people">${L.map(({x,e})=>`<button type="button" class="pr-pp" data-k="prm-${x.k}" onclick="prStart('${x.k}')">${pfThumb(e,x.age,420).replace('alt="Portrait option" loading="lazy"','alt="" loading="eager"')}
+ return `<div class="pr-people" role="group" aria-label="Ready-made people">${L.map(({x,e})=>`<button type="button" class="pr-pp" data-k="prm-${x.k}" onclick="prStart('${x.k}')">${pfThumb(e,x.age,420,x.pa).replace('alt="Portrait option" loading="lazy"','alt="" loading="eager"')}
   <span class="pr-ppt"><small class="pr-hard">${x.hard}</small><b>${esc(x.nm)}</b><small>${x.pa==="D"?"Democrat":x.pa==="R"?"Republican":"Independent"} · ${x.age} · ${esc(sn(x.st))}</small><em>${esc(x.hook)}</em></span></button>`).join("")}</div>`}
 // ---- the room behind the page
 const prRoom=off=>/^President/.test(off)?"president-office":/^Governor/.test(off)?"governor-office":/^U\.S\. Sen/.test(off)?"senate-office":/^U\.S\. Rep/.test(off)?"house-office":/^State /.test(off)?"legislative-office":"citizen-office";
@@ -92,5 +92,5 @@ if(typeof document!=="undefined"&&document.addEventListener){
 // The first faces of the wall are fetched while the title is up, so step 1 opens with people instead of empty tiles. Pictures only; done once, after the page has settled.
 if(typeof window!=="undefined"&&typeof Image==="function"&&typeof addEventListener==="function")addEventListener("load",()=>setTimeout(()=>{
  if(!pfOn()||(typeof G!=="undefined"&&G))return;
- prWarm.kept=CW_LOOKS.slice(0,20).map(r=>pfKnown(r.split(" ")[0].split(":")[0])).filter(Boolean).map(e=>{const i=new Image();i.decoding="async";i.src="assets/portraits/"+e.i+pfBand(NGD().age,e)+".webp";return i})},400));
+ prWarm.kept=CW_LOOKS.slice(0,20).map(r=>pfKnown(r.split(" ")[0].split(":")[0])).filter(Boolean).map(e=>{const i=new Image();i.decoding="async";i.src=ppSrc(e.i+pfBand(NGD().age,e),ppNew());return i})},400));
 function prWarm(){return (prWarm.kept||[]).length}
