@@ -32,7 +32,7 @@ function elect(yr){driftDist();const h=G.S[G.home],n=G.n,me=G.me,mood=.6*h.mood+
  R.SH.ev.forEach(e=>news(e[0],e[1]));alElect(yr,R);
  out.forEach(o=>news(o[0],o[1]))}
 const ngDom=()=>({st:$("st").value,pt:$("pt").value,sd:$("sd").value,se:$("se").value,nm:$("nm").value,ix:+$("ix").value,bg:$("bg").value});
-function newGame(c){c=c&&c.st?c:ngDom();const st=c.st,pt=c.pt;R=+c.sd||(Date.now()%99991);dfReset();
+function newGame(c){sgNewCareer();c=c&&c.st?c:ngDom();const st=c.st,pt=c.pt;R=+c.sd||(Date.now()%99991);dfReset();
  const S={};RAW.split(",").forEach(a=>{const s=mk(a);S[s.id]=s});const h=S[st],N=SIZES[st][0];
  G={S,home:st,n:{q:0,gap:0,inf:2.5,r:3.8,u:4,h:5,tb:6.6,aw:65,mood:0,pp:"R",rec:0},leg:[],off:0,yrs:0,cap:4,bud:8,stf:0,fl:0,met:{},cash:0,news:[],laws:[],floor:[],bid:1,lid:1,run:"seat",P:null,E:null,cal:1};
  // districts: the state is a mix of places; the player gets a real one (safe, competitive or uphill for their party), chosen on the setup screen
@@ -52,13 +52,21 @@ function migrate(x){
  let v=bare&&x.G.pool&&x.G.hq&&x.G.ct&&x.G.ex?SAVE_VER:legacy?1:x.v;
  if(!Number.isSafeInteger(v)||v<1)return{err:"That save has an invalid version."};
  if(v>SAVE_VER)return{err:"That save is from a newer version of the game."};
- if(v===SAVE_VER&&!Number.isFinite(x.R))return{err:"That save is damaged."};
+ if(v===SAVE_VER&&(!Number.isFinite(x.R)||!saveInstitutions(x.G)))return{err:"That save is damaged. Its current records are incomplete."};
  for(;v<SAVE_VER;v++)MIGR[v](x.G);
  return{G:x.G,R:x.R==null?1:+x.R}
 }
 
 const saveText=()=>JSON.stringify({app:"republic",v:SAVE_VER,G,R});
 // loading is transactional: the new game is built and smoke-tested on the side, and the current career is only replaced when everything works
+// A current save already has these records. Rebuilding them would erase
+// bills, replace retired people or generate a new executive and court.
+function saveInstitutions(g){
+ const record=o=>!!o&&typeof o==="object"&&!Array.isArray(o);
+ if(!g.inst||!g.of||!Array.isArray(g.floor)||!["pool","hq","ct","ex","sx","act","cm","ld","ap"].every(k=>record(g[k])))return false;
+ if(!Object.keys(SIZES).every(id=>Number.isFinite(g.ap[id])))return false;
+ return CHALL.every(ch=>ch==="SS"&&!g.sen?.length||g.cm[ch]&&g.ld[ch])
+}
 function saveCore(g){
  if(!g||!g.S||!g.home||!Object.hasOwn(g.S,g.home)||!g.n||!Number.isSafeInteger(g.n.q)||g.n.q<0||
     !Number.isFinite(g.cap)||!Array.isArray(g.news)||!Array.isArray(g.laws)||!Array.isArray(g.leg)||!g.leg.length)return false;
@@ -82,7 +90,7 @@ function relinkMe(){const me=G.me,seen=new Set(),walk=o=>{if(!o||typeof o!="obje
  // A federal or state-senate seat is built as a copy of the player ({...me}), so in a running game its record lists (votes, relationships, finances, campaign state...) are the very same objects as the
  // player's. JSON stores them twice; re-tie the copies that are still equal, so a reloaded career keeps recording the player's votes on the player (it used to lose them after a reload).
  for(const c of CHALL)for(const m of members(c)){if(!m||!m.P||m===me)continue;for(const k in m){const v=m[k];if(k!="mem"&&v&&typeof v=="object"&&me[k]&&typeof me[k]=="object"&&v!==me[k]&&JSON.stringify(v)===JSON.stringify(me[k]))m[k]=me[k]}}}
-function loadText(t){
+function loadText(t,slot){
  const oG=G,oR=R,oIX=IX,oDR=DR,back=m=>{G=oG;R=oR;IX=oIX;DR=oDR;msg=m;return false};
  DR=null;
  try{
@@ -95,7 +103,7 @@ function loadText(t){
   relinkMe();refreshDist(1);vOf();dt();appr();openI()
  }catch(e){return back("That save could not be read. Your current game is untouched.")}
  // Leave the draft and menu alone until the candidate has passed every check.
- dfReset();MN.on=0;SG.intent=null;SG.err=null;return true
+ dfReset();MN.on=0;sgNewCareer(slot);return true
 }
 function sv(k,q,afterSave,createOnly=false,expected=null){
  const seq=++SG.seq;
@@ -129,18 +137,31 @@ function ld(k){
  sgGet(k,(t,failed)=>{
   if(!current())return;
   if(t==null)msg=failed?"The save failed. Your current game is untouched.":"That slot is empty.";
-  else if(loadText(t))msg="Loaded slot "+k+".";
+  else if(loadText(t,k))msg="Loaded slot "+k+".";
   render()
  })
 }
 function exportText(text,name){
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));
- a.download="republic-"+name+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)
+ let url;
+ try{
+  const a=document.createElement("a");
+  url=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.href=url;
+  a.download="republic-"+name+".json";a.click();
+  SG.exportError="";return true
+ }catch(e){SG.exportError="Export failed. Keep this page open and try downloading again.";return false}
+ finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),1e3)}
 }
-function exportSave(){exportText(saveText(),G.home+"-"+dt().replace(" ","-"))}
+function exportSave(){
+ let ok=false;
+ try{ok=exportText(saveText(),G.home+"-"+dt().replace(" ","-"))}
+ catch(e){SG.exportError="Could not prepare the file. Keep this page open and try saving to a slot."}
+ render();return ok
+}
 function exportBackup(seq){
  const copy=SG.backups.find(item=>item.seq===seq);
- if(copy){exportText(copy.text,"previous-career-"+seq);copy.exported=true;render()}
+ if(!copy)return;
+ if(exportText(copy.text,"previous-career-"+seq))copy.exported=true;
+ render()
 }
 function dismissBackup(seq){
  SG.backups=SG.backups.filter(item=>item.seq!==seq||!item.exported);

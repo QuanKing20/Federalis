@@ -283,3 +283,46 @@ test("the chamber check respects a unicameral legislature at every starting role
   const h=career();
   assert.equal(h.run("loadText(JSON.stringify({app:'republic',v:SAVE_VER,G:{...G,sen:[]},R}))"),false);
 });
+
+test("current saves cannot recreate missing institutions over an existing career",()=>{
+  const g=career();
+  g.run("render=()=>{};tick(1);globalThis.current=G;globalThis.original=saveText()");
+  for(const field of ["inst","of","pool","hq","ct","ex","sx","act","cm","ld","ap","floor"]){
+    g.ctx.field=field;
+    assert.equal(g.run("(()=>{const obj=JSON.parse(original);delete obj.G[field];return loadText(JSON.stringify(obj))})()"),false,field);
+    assert.ok(g.run("G===current&&saveText()===original"),field);
+  }
+});
+
+test("a failed download retains the snapshot, and a player must confirm it before closing",()=>{
+  const g=career();
+  g.run("SG.backups.push({seq:1,name:'Earlier',why:'Quota',text:saveText()});exportBackup(1);dismissBackup(1)");
+  assert.match(g.run("sgAlert()"),/Export failed/);
+  assert.equal(g.run("SG.backups.length"),1);
+  assert.doesNotMatch(g.run("byeH()"),/You can close this tab/);
+  let clicked=0;
+  g.ctx.document.createElement=()=>({click(){clicked++}});
+  g.ctx.Blob=Blob;
+  g.ctx.URL={createObjectURL(){return "blob:save"},revokeObjectURL(){}};
+  g.ctx.setTimeout=fn=>fn();
+  g.run("exportBackup(1)");
+  assert.equal(clicked,1);
+  assert.match(g.run("sgAlert()"),/I have a copy/);
+  assert.equal(g.run("SG.backups.length"),1);
+  g.run("dismissBackup(1)");
+  assert.match(g.run("byeH()"),/You can close this tab/);
+  assert.equal(g.run("SG.backups.length"),0);
+});
+
+test("save failures remain in the open drawer and do not follow a new game",()=>{
+  const g=career();
+  g.run("MN.on=0;MNU=1;ST.toast=0;sgFail('1',Error('quota'));SG.last={k:'2',n:10,ms:3}");
+  assert.match(g.run("menuH()"),/storage is full/);
+  let reader;
+  g.ctx.FileReader=class{constructor(){reader=this}readAsText(){}};
+  g.run("impPick({files:[{name:'late.json'}]});closeDw()");
+  reader.result=g.run("saveText()");reader.onload();
+  assert.equal(g.run("MN.on"),0);
+  g.run("newGame({st:'TX',pt:'D',sd:3,ix:-45,nm:'Next'})");
+  assert.equal(g.run("sgAlert()+sgNote()"),"");
+});

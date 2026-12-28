@@ -4,11 +4,15 @@
 // saves already live. The slot's small description (rpm<slot>) stays in localStorage so the menu can list slots at once; rpw<slot> says where the text is.
 // A failed save is never silent: SG.err is shown on every screen with an export button until a save succeeds again.
 const SG={busy:0,writing:null,pend:{},reads:{},seq:0,backups:[],recovered:new Set(),intent:null,err:null,last:null,db:null,bad:0};
+function sgNewCareer(slot){
+ SG.intent=null;SG.err=null;SG.exportError="";
+ if(!slot||SG.last?.k!==slot)SG.last=null
+}
 function sgPending(k){return SG.writing===String(k)||Object.hasOwn(SG.pend,k)}
 // Navigation, another selection, or continuing the game invalidates a delayed load or exit.
 function sgIntent(){
- const token=SG.intent={},game=G,q=G&&G.n.q,menu=MN.on,view=MN.v,ask=MN.ask,arg=MN.arg;
- return ()=>SG.intent===token&&game===G&&q===(G&&G.n.q)&&MN.on===menu&&MN.v===view&&MN.ask===ask&&MN.arg===arg
+ const token=SG.intent={},game=G,q=G&&G.n.q,menu=MN.on,view=MN.v,ask=MN.ask,arg=MN.arg,drawer=MNU;
+ return ()=>SG.intent===token&&game===G&&q===(G&&G.n.q)&&MN.on===menu&&MN.v===view&&MN.ask===ask&&MN.arg===arg&&MNU===drawer
 }
 function sgVacant(k){
  try{return !SG.recovered.has(k)&&["rpw","rpm","rps"].every(prefix=>localStorage.getItem(prefix+k)==null)}
@@ -162,7 +166,8 @@ function sgFail(k,e,quiet,seq=++SG.seq){
  if(first||!quiet||MN.on){msg=SG.err.why+" Your career is still open. Export a file to keep a copy.";render()}
 }
 function sgAlert(){
- const previous=SG.backups.map(item=>`<div class="sgalert" role="alert">Saving ${esc(item.name)} failed. ${esc(item.why)} Keep a copy before closing.
+ const failed=SG.exportError?`<div role="alert" class="sgalert">${esc(SG.exportError)}</div>`:"";
+ const previous=failed+SG.backups.map(item=>`<div class="sgalert" role="alert">Saving ${esc(item.name)} failed. ${esc(item.why)} Keep a copy before closing.
   <button class="s" onclick="exportBackup(${item.seq})">Export previous career</button>
   ${item.exported?`<button class="s" onclick="dismissBackup(${item.seq})">I have a copy</button>`:""}</div>`).join("");
  if(!SG.err||SG.err.previous||!G)return previous;
