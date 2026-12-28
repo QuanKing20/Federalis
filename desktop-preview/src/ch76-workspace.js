@@ -26,11 +26,7 @@
     const n=G.n,F=G.F,s=G.S[G.home],H=(n.hist||[]).slice(-12);
     if(ESUB==="ov")return group("Economic trajectory","Last 12 quarters",grid([series("Real growth",H,2,pct,"points",color[0]),series("Inflation",H,3,pct,"points",color[1]),series("Unemployment",H,4,pct,"points",color[2]),series("Federal policy rate",H,5,pct,"points",color[3])],"ch76-four"));
     if(ESUB==="fed")return group("Federal fiscal position","Totals for one year",grid([bars("Revenue and spending",[["Revenue",F.rev.tot],["Outlays",F.out.tot],["Deficit / surplus",F.out.tot-F.rev.tot]],money,Math.max(F.rev.tot,F.out.tot,Math.abs(F.out.tot-F.rev.tot)),"A gap above zero is money borrowed."),series("Annual deficit / GDP",H,7,pct,"points",color[2]),series("Federal debt / GDP",H,8,pct,"points",color[1])],"ch76-three"));
-    if(ESUB==="st"){
-      const ind=s.ec.ind.map((r,i)=>[IND[i][1],r.sh*100]).sort((a,b)=>b[1]-a[1]);
-      const hh=s.ec.hh.map((r,i)=>[QN5[i],r.hd*100]);
-      return group("Jobs and household exposure","Right now",grid([bars("Employment by industry",ind,pct,100,"Share of statewide jobs; full 0–100% scale."),bars("Hardship by income fifth",hh,pct,100,"Percentage of households in hardship in each fifth.")],"ch76-two"));
-    }
+    // The state report draws its own jobs and household tables, each figure once (econui.js ecState).
     return "";
   }
   function energy(sec){
@@ -43,8 +39,10 @@
     const lead=top?`<section class="ch76-lead" aria-label="The grid in one line"><small>The grid now</small><h3>${esc(top[0])} supplies ${Math.round(top[1])}% of ${esc(sn(G.home))}’s electricity${rm==null?"":rm<8?", and the reserve is dangerously thin":rm<15?", with a thin reserve":rm>20?", with a comfortable reserve":", with an adequate reserve"}.</h3>${rm==null?"":`${rm<15?"<p>A hot summer or a plant outage could force rationing.</p>":""}`}</section>`:"";
     // One picture of the mix: the bar names its large parts, the legend names the parts too small to hold a label.
     const parts=mix.filter(r=>finite(r[1])).map(r=>{const k=ENS.find(x=>ENN[x]===r[0]);return{k,n:r[0],v:r[1],raw:E&&E.g?+E.g[k]||0:r[1],c:ENC[k]||"#8a96a8"}}),tot=parts.reduce((x,r)=>x+r.v,0);
-    const says=r=>r.raw>0&&Math.round(r.v)===0?"under 1%":Math.round(r.v)+"%",wide=r=>r.v/tot>=.1;
+    const says=r=>r.raw>0&&Math.round(r.v)===0?"under 1%":Math.round(r.v)+"%",wide=r=>r.v/tot>=(innerWidth<1100?.15:.1);
     const stack=tot>0?'<section class="ch76-stack" aria-label="Where the electricity comes from"><div class="ch76-sbar" role="img" aria-label="'+e(parts.map(r=>r.n+" "+says(r)).join(", "))+'">'+parts.filter(r=>r.v>0).map(r=>'<span class="ch76-seg" data-src="'+r.k+'" style="flex:'+r.v.toFixed(3)+';background:'+r.c+'">'+(wide(r)?'<b>'+e(r.n)+' '+says(r)+'</b>':"")+'</span>').join("")+'</div><ul class="ch76-legend">'+parts.filter(r=>!wide(r)).map(r=>'<li><i style="background:'+r.c+'"></i>'+e(r.n)+' <b>'+says(r)+'</b></li>').join("")+'</ul><small>Each state starts from the U.S. Energy Information Administration’s 2024 net generation data (read 25 December 2026), as shares of the six sources modeled here.'+(G.home==="HI"?" Hawaii’s oil-fired power is counted under natural gas, because the game has no oil plants.":"")+' After that, the plants, permits and laws in this game move it.</small></section>':"";
+    // trends need quarters to measure; on day one the figures above say it all
+    if(!H.length)return lead+stack;
     return lead+stack+group("Grid performance",E?"Last 12 quarters":"As your career begins",grid([series("Retail electricity price",H,7,v=>num(v)+"¢/kWh","¢",color[0]),series("Spare capacity",H,8,v=>Math.round(v)+"%","points",color[1]),series("Carbon emissions",H,9,v=>num(v)+" Mt","Mt",color[2])],"ch76-energy"));
   }
   let scheduled=false;
@@ -52,7 +50,7 @@
     if(typeof G==="undefined"||!G)return;
     const main=document.querySelector('main.view[data-screen="Economy"],main.view[data-screen="Energy"]');
     const sec=main?.querySelector(".economic-report");
-    if(!sec||sec.querySelector(".ch76-workspace"))return;
+    if(!sec||sec.querySelector(".ch76-workspace,.ch76-stack"))return;
     const kind=main.dataset.screen,html=kind==="Economy"?economy():energy(sec);
     if(!html)return;
     sec.dataset.ch76=kind.toLowerCase();
@@ -76,7 +74,7 @@
     // Preserve the native opening explanation beneath the explicitly labeled inherited grid.
     if(kind==="Energy"&&!G.S[G.home].en){
       const note=Array.from(sec.children).find(el=>el.classList.contains("c")&&el.querySelector("h3")?.textContent.includes("Opening grid report"));
-      if(note)sec.querySelector(".ch76-workspace").after(note);
+      const at=sec.querySelector(".ch76-workspace,.ch76-stack");if(note&&at)at.after(note);
     }
   }
   function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;apply();});}

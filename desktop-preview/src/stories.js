@@ -440,12 +440,15 @@ function ooTick(){const me=G.me;if(!me||!me.oo)return;const o=me.oo;o.org*=.94;o
  if(G.off>=0){o.adv=null;o.brd=null}}
 // ---- starting from nothing (UI completion pass): the player begins as a private citizen with no office, no budget and little name recognition.
 // The seat in the player's own district belongs to an incumbent; standing is earned through the same out-of-office work as a comeback (oo*), then a real candidacy.
-function citizenStart(k){const me=G.me,h=G.S[G.home],i=G.leg.indexOf(me),pp=me.dst;if(i<0)return;
+// `pri`: the promises chosen at creation. G.plat is filled only after this runs, so reading it here always gave the labor federation, whatever the player had promised.
+// What a citizen or organizer begins with; character creation quotes the same table (prStartMoney in prologue.js). Cash is in the game's campaign units, not dollars.
+const CITSTART={organizer:{cash:4,nid:13},citizen:{cash:1,nid:5}};
+function citizenStart(k,pri){const me=G.me,h=G.S[G.home],i=G.leg.indexOf(me),pp=me.dst;if(i<0)return;
  const inc=Object.assign(mem(h,G.pid++,null,{...pp}),{yrs:2+Math.floor(rnd()*7)});G.leg[i]=retainSeatClass(inc,me,"SH");delete me.calClass;
- G.off=-1;G.run="none";G.intro=0;G.bud=0;G.stf=0;G.cap=slotMax();IX=null;organize("SH");me.cit=k=="organizer"?2:1;me.hi=0;me.nid=k=="organizer"?13:5;me.fav=0;me.lost=0;
- const o=oo(),dk=DK.find(x=>x.k==(pp&&pp.ar))||DK[1],pk=(G.plat||[]).map(x=>OOG[x]).filter(Boolean)[0]||"lab";
+ G.off=-1;G.run="none";G.intro=0;G.bud=0;G.stf=0;G.cap=slotMax();IX=null;organize("SH");me.cit=k=="organizer"?2:1;me.hi=0;me.nid=(CITSTART[k]||CITSTART.citizen).nid;me.fav=0;me.lost=0;
+ const o=oo(),dk=DK.find(x=>x.k==(pp&&pp.ar))||DK[1],pk=(pri||G.plat||[]).map(x=>OOG[x]).filter(Boolean)[0]||"lab";
  if(k=="organizer"){o.org=9;o.adv={g:pk,n:0};G.grp[pk].rel=cl(G.grp[pk].rel+14,-100,100)}
- G.cash=k=="organizer"?4:1}
+ G.cash=(CITSTART[k]||CITSTART.citizen).cash}
 STY.out={gap:2,once:0,title:s=>"Out of office: what now?",
  scan(){if(G.off>=0||sxOpen().some(x=>x.k=="out"))return[];return[{key:"out",sc:G.home,w:3,cool:2,go:()=>STY.out.mk()}]},
  mk(){const ex=sxOpen().find(x=>x.k=="out");if(ex)return null;oo().eps=(oo().eps||0)+1;const lost=G.me.lost||0,cit=G.me.cit&&!G.me.held,j=G.sx.jr.find(x=>x.beat=="government")||G.sx.jr[0];
