@@ -4,14 +4,16 @@ const path = require("path"), { pathToFileURL } = require("url");
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
 const SKIP = chromium ? false : "playwright is not installed";
 const test = (n, f) => nodeTest(n, { skip: SKIP, timeout: 240000 }, f);
-async function open(browser) {
+// The Office layout the player gets is desktop-preview with the launcher's default flags.
+const SHIPPED = new URL(require("../desktop-preview/tools/runtime-profile/launch.cjs").start(path.join(__dirname, "..", "desktop-preview"), { testPort: 47865, desktop: true }).url).search;
+async function open(browser, q = "") {
   const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
-  await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href); await p.waitForTimeout(600);
+  await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href + q); await p.waitForTimeout(600);
   await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 8; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); });
   return p;
 }
 
-async function go(tab){const browser=await chromium.launch({args:["--allow-file-access-from-files"]});const p=await open(browser);await p.evaluate(t=>{tab=t;render();},tab);await p.waitForTimeout(500);return [browser,p];}
+async function go(tab,q){const browser=await chromium.launch({args:["--allow-file-access-from-files"]});const p=await open(browser,q);await p.evaluate(t=>{tab=t;render();},tab);await p.waitForTimeout(500);return [browser,p];}
 test("every main screen uses the same banner: painted pages are compact (Press is a thin strip), others about 200px, titles 40px or larger", async () => {
   const [b, p] = await go("People");
   try {
@@ -47,10 +49,10 @@ test("Office: the room is the page background, decisions are papers, figures are
 });
 test("Office: the first request and its buttons are visible without scrolling at 1440x900 (the 1280x720 screen only has to render them)", async () => {
   for (const [w, h] of [[1440, 900], [1280, 720]]) {
-    const [b, p] = await go("Office");
+    const [b, p] = await go("Office", SHIPPED);
     try {
       await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(500);
-      const r = await p.evaluate(() => { const it = document.querySelector(".office-desk .it"), bt = it && it.querySelector("button:not(.lnk)"); const bar = document.querySelector(".statusbar,.command-bar,[class*=command]"); return { top: bt ? bt.getBoundingClientRect().bottom : null, ih: window.innerHeight }; });
+      const r = await p.evaluate(() => { const it = document.querySelector(".office-desk .it, .dk-read"), bt = it && it.querySelector("button:not(.lnk)"); const bar = document.querySelector(".statusbar,.command-bar,[class*=command]"); return { top: bt ? bt.getBoundingClientRect().bottom : null, ih: window.innerHeight }; });
       assert.ok(r.top != null, "request has buttons");
       if (w === 1440) assert.ok(r.top < r.ih - 60, `buttons end at ${r.top} of ${r.ih}`);
       else assert.ok(r.top > 0, "buttons exist on the short screen");

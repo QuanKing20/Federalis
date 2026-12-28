@@ -71,8 +71,8 @@ function deskH(b){const f=b.lvl=="F",L=[],xs=[];
  if(sp&&!b.req)L.push(`Carried by ${sp.nm} (${sp.p}). Signing it earns their goodwill; a veto will be remembered.`);else if(b.req)L.push(`Your own request, carried by ${sp?sp.nm:"the leadership"}.`);
  for(const c of chs(f)){const r=[...(b.rc||[])].reverse().find(x=>x.ch==c&&x.kind!="override");if(!r)continue;
   const[a,d,bs]=ovRule(c),len=r.y+r.n+(r.p||0)+(r.nv||0),need=bs=="p"?Math.ceil((r.y+r.n)*a/d):(a==1?Math.floor(len/2)+1:Math.ceil(len*a/d)),ok=bs=="p"?r.y*d>=(r.y+r.n)*a:r.y>=need;
-  xs.push(`${CHN[c]}: ${r.y} Yea, ${r.n} Nay; ${ok?"enough to override a veto":`${need-r.y} short of overriding a veto`}`)}
- if(xs.length)L.push(`Passed: ${xs.join(" · ")}. A veto needs ${ovLab(chs(f)[0])} in each chamber to be overridden.`);
+  xs.push(`Passed the ${CHN[c]}, ${r.y} Yea to ${r.n} Nay: ${ok?"enough to override a veto":`${need-r.y} short of overriding a veto`}.`)}
+ xs.forEach(x=>L.push(x));if(xs.length)L.push(`Overriding a veto takes ${ovLab(chs(f)[0])} in each chamber.`);
  const pr=G.dl.filter(d=>d.st=="open"&&d.k=="sign"&&d.bill==b.id);for(const d of pr){const m=who(d.mid);L.push(`You promised ${m?m.nm:"a member"} you would sign it. Vetoing breaks your word.`)}
  try{const l=f?"F":"S";for(const k of [...bx(b).iss].slice(0,2)){const a=typeof ags=="function"&&G.ex?ags(l).find(x=>x.iss==k):null;if(!a)continue;const h=headOf(a);
    L.push(`${AGT[l][a.id]}${h?" "+h.nm:" (acting head)"}: performance ${Math.round(a.perf)}/100, staffing ${Math.round(a.stf)}%. ${a.perf<50?"Expect slow, uneven implementation; the law will deliver less than it promises.":a.stf<50?"Staffing is thin; results will lag the law.":"The department can carry it out."}`)}}catch(e){}

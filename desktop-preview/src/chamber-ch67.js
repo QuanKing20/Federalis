@@ -191,6 +191,8 @@
     for (const r of rows) if (r.matches("details")) r.addEventListener("toggle", () => { if (r.open) { selL = r.dataset.law; for (const x of rows) if (x !== r && x.matches("details") && x.open) x.open = false; } });
     apply();
   }
+  // The bills now before the legislature, from lawPendingH() (ui.js, pure): the lawbook of a new player is empty, so show where law is being made.
+  function pendEl() { if (typeof lawPendingH !== "function") return null; const h = lawPendingH(); if (!h) return null; const t = document.createElement("template"); t.innerHTML = h; return t.content.firstElementChild; }
   function outcomes(orig) {
     const secs = [...orig.querySelectorAll(":scope > section.policy-portfolio")]; if (!secs.length) return null;
     const d = el("details", "ch67-more"); d.append(el("summary", "", "Measured outcomes and laws passed without you")); secs.forEach(s => d.append(s)); return d;
@@ -205,7 +207,7 @@
   function lawsA(main, orig) {
     const data = lawsData(), ws = el("div", "ch67-ws ch67-la");
     ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">The lawbook · ${E(sn(G.home))}</small></div></div>`;
-    if (!data.length) { ws.append(emptyLaws(orig)); const o = outcomes(orig); if (o) ws.append(o); return ws; }
+    if (!data.length) { ws.append(emptyLaws(orig)); { const pn = pendEl(); if (pn) ws.append(pn); } const o = outcomes(orig); if (o) ws.append(o); return ws; }
     ws.append(controls(data));
     const body = el("div", "ch67-la-body"), reg = el("div", "ch67-reg"); reg.setAttribute("role", "group"); reg.setAttribute("aria-label", "Laws");
     reg.append(el("div", "ch67-reg-head", "<span>Law</span><span>Enacted</span><span>Level</span><span>Status</span>"));
@@ -216,14 +218,14 @@
     // The eager path is retained only as a paired browser benchmark control.
     const lazyDetails=!window.__ch152EagerLawbook;
     if(!lazyDetails)data.forEach(l => det.append(lawDetail(l)));
-    body.append(reg, det); ws.append(body); const o = outcomes(orig); if (o) ws.append(o); queueMicrotask(() => wire(ws, data, lazyDetails)); return ws;
+    body.append(reg, det); ws.append(body); { const pn = pendEl(); if (pn) ws.append(pn); } const o = outcomes(orig); if (o) ws.append(o); queueMicrotask(() => wire(ws, data, lazyDetails)); return ws;
   }
 
   // ---- Laws B: statute book (chapters by year, each law an expandable entry; provisions in place)
   function lawsB(main, orig) {
     const data = lawsData(), ws = el("div", "ch67-ws ch67-lb");
     ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">The lawbook · ${E(sn(G.home))}</small></div></div>`;
-    if (!data.length) { ws.append(emptyLaws(orig)); const o = outcomes(orig); if (o) ws.append(o); return ws; }
+    if (!data.length) { ws.append(emptyLaws(orig)); { const pn = pendEl(); if (pn) ws.append(pn); } const o = outcomes(orig); if (o) ws.append(o); return ws; }
     const ctl = controls(data), body = el("div", "ch67-lb-body"), rail = el("nav", "ch67-rail"); rail.setAttribute("aria-label", "Statute book");
     const book = el("div", "ch67-book"), yr = L => (Q(L.q).match(/\d{4}/) || ["Undated"])[0], ys = [...new Set(data.map(l => yr(l.L)))];
     for (const y of ys) { const g = el("section", "ch67-group"); g.append(el("h3", "", "Enacted " + E(y)));

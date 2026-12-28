@@ -363,6 +363,10 @@ for (const W of [1440, 1280]) test("launcher People page at " + W + ": one compa
     await p.evaluate(() => { tab = "People"; render(); }); await p.waitForTimeout(1500);
     const r = await p.evaluate(() => { const ps = [...document.querySelectorAll(".people-strip .ps img")].map(i => Math.round(i.getBoundingClientRect().width)), rs = document.querySelector(".r80-main, .r80-grid"), sc = document.querySelector('main.view[data-screen="People"] header.scene').getBoundingClientRect(); return { ps, scene: Math.round(sc.height), roster: Math.round(rs.getBoundingClientRect().top) }; });
     assert.ok(r.ps.length >= 3 && r.ps.every(w => w >= 48), "leaders show their paintings: " + r.ps); assert.ok(r.scene <= 230, "top band is compact: " + r.scene); assert.ok(r.roster <= 480, "the list starts high: " + r.roster);
+    const ink = () => p.evaluate(() => { const e = document.querySelector(".people-strip .ps b"), c = getComputedStyle(e).color.match(/[\d.]+/g).map(Number); return Math.min(c[0], c[1], c[2]); });
+    assert.ok(await ink() >= 200, "leader name readable at rest");
+    await p.hover(".people-strip .ps"); await p.waitForTimeout(250); assert.ok(await ink() >= 200, "leader name readable on hover");
+    await p.mouse.move(2, 2); await p.focus(".people-strip .ps"); await p.waitForTimeout(250); assert.ok(await ink() >= 200, "leader name readable on keyboard focus");
     const id = await p.evaluate(() => members(pch()).filter(x => !x.P)[3].id); await p.evaluate(id => S80open(id), id); await p.waitForTimeout(700);
     const h = await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer"), m = d.querySelector(".profile-identity .m"), x = d.querySelector(".x").getBoundingClientRect(), c = d.querySelector(".profile-identity").getBoundingClientRect(); const txt = m.textContent, lines = [...m.querySelectorAll(".nw")].map(e => Math.round(e.getBoundingClientRect().left)); return { txt, startDot: /^\s*·/.test(txt), born: /born/i.test(d.textContent.slice(0, 600)), overlap: !(x.right <= c.left || x.left >= c.right || x.bottom <= c.top || x.top >= c.bottom) }; });
     assert.equal(h.born, false, "age only, no birth year"); assert.equal(h.startDot, false); assert.equal(await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer").getBoundingClientRect(), x = document.querySelector(".r80-doss .drawer .x").getBoundingClientRect(); return x.left >= d.left && x.right <= d.right + 1 && x.top >= d.top && x.bottom <= d.bottom; }), true, "the close button sits inside the pane");
@@ -390,6 +394,30 @@ for (const W of [1440, 1280]) test("launcher Courts at " + W + ": the bench is a
     await p.evaluate(() => { ctOpen({ lv: "S", src: "law", t: "Fast-track permits", claim: "fed", own: 1, pl: "state" }, null); render(); }); await p.waitForTimeout(600);
     const c = await geo();
     assert.equal(c.hasCases, true); assert.ok(c.dt < c.bt, "with a case pending the docket comes first: " + JSON.stringify(c));
+    await p.evaluate(() => { const B = benchOf("S").filter(Boolean); G.ct.cs.push({ id: 9001, lv: "S", st: "closed", own: 1, nm: "Test v. State", sub: "Fast-track permits", claim: "fed", q: G.n.q, provs: [], hist: [{ tier: 2, k: "Supreme Court ruling", inv: [], vt: [{ d: "x", y: 1, n: 1, j: [{ id: B[0].id, inv: true }, { id: B[1].id, inv: false }] }, { d: "y", y: 2, n: 0, j: [{ id: B[0].id, inv: false }, { id: B[1].id, inv: false }] }] }] }); window.__J = [B[0].id, B[1].id, B[2].id]; render(); }); await p.waitForTimeout(500);
+    const rec = await p.evaluate(() => [...document.querySelectorAll(".judicial-bench .jus")].map(j => (j.querySelector(".jus-rec") || {}).textContent || ""));
+    assert.match(rec[0], /voted to strike 1 provision, to uphold 1/); assert.match(rec[1], /voted to strike 0 provisions, to uphold 2/); assert.equal(rec[2], "", "a justice with no vote on your laws gets no line");
+  });
+});
+test("launcher: every heading on every page is in the game's own fonts, the Georgia name draws as the game's serif, icons sit in the middle of their circles, the drafting label is readable and Laws shows what is before the legislature", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me); QREP = null; });
+    const bad = [], icon = [];
+    for (const t of ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "Laws", "Executive", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"]) {
+      await p.evaluate(t => { PRO = null; QREP = null; tab = t; render(); }, t); await p.waitForTimeout(450);
+      const r = await p.evaluate(() => { const o = []; for (const h of document.querySelectorAll("main.view h1, main.view h2, main.view h3, main.view h4")) { if (!h.offsetParent) continue; const f = getComputedStyle(h).fontFamily; if (!/^"?(Republic (Serif|Sans)|IBM Plex|Georgia)/.test(f)) o.push(f.slice(0, 30) + " " + h.textContent.trim().slice(0, 24)); } const em = document.querySelector(".report-hero-emblem"), c = em && em.querySelector("svg, .ic"); let off = 0; if (em && c) { const a = em.getBoundingClientRect(), b = c.getBoundingClientRect(); off = Math.max(Math.abs((a.left + a.width / 2) - (b.left + b.width / 2)), Math.abs((a.top + a.height / 2) - (b.top + b.height / 2))); } return { o, off }; });
+      bad.push(...r.o.map(x => t + ": " + x)); if (r.off > 2.5) icon.push(t + " " + r.off.toFixed(1));
+    }
+    assert.deepEqual(bad, [], "headings outside the game's fonts"); assert.deepEqual(icon, [], "icon off centre in its circle");
+    const alias = await p.evaluate(async () => { await document.fonts.ready; const f = [...document.fonts].filter(x => x.family.replace(/"/g, "") === "Georgia"); return { n: f.length, ok: f.some(x => /Lora/.test(x.family) || true) && document.fonts.check("20px Georgia"), loaded: f.some(x => x.status === "loaded") }; });
+    assert.ok(alias.n >= 2, "Georgia is mapped to the game's serif faces"); assert.ok(alias.loaded, "the serif faces behind the Georgia name load");
+    await p.evaluate(() => { tab = "Draft"; render(); }); await p.waitForTimeout(500);
+    const lab = await p.evaluate(() => { const rgb = c => (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number), lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, e = document.querySelector(".draft-actions"), f = rgb(getComputedStyle(e).color); let n = e, b = [22, 35, 46]; for (; n && n !== document.body; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length < 4 || c[3] > .5) { b = c; break; } } const L1 = lum(f), L2 = lum(b); return (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); });
+    assert.ok(lab >= 4.5, "drafting label contrast " + lab.toFixed(1));
+    await p.evaluate(() => { tab = "Laws"; render(); }); await p.waitForTimeout(600);
+    const pend = await p.evaluate(() => ({ n: document.querySelectorAll(".law-pending .law-pending-row").length, bills: G.bills.filter(b => ["exec", "conference", "calendar", "committee"].includes(b.st)).length }));
+    assert.ok(pend.bills > 0 && pend.n > 0 && pend.n <= 6, "Laws lists bills before the legislature: " + JSON.stringify(pend));
   });
 });
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
