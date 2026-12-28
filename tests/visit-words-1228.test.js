@@ -27,7 +27,7 @@ test("every line can be said by everyone it is written for, and people who weigh
   assert.deepEqual(r.bad, []); assert.deepEqual(r.clip, []); assert.ok(r.long > 600, "three people on the phone fit on the note");
 });
 test("a sentence about somebody's own life is said by one person in a career", () => {
-  const r = J(start(), `(()=>{const L=new Map(),two=[];let n=0,quiet=0;const own=new Set(Object.values(VXVISIT).flatMap(B=>Object.entries(B).filter(([k])=>k!=="bill").flatMap(([,v])=>v))),shape=t=>[...own].find(o=>{const p=o.split(/%[cCm]/);return p.length>1?p.every(x=>t.includes(x)):t===o});
-    const M=members("SH").filter(m=>!m.P).slice(0,40);for(let y=0;y<4;y++){for(const m of M){const t=vxVisit(m);n++;if(!t){quiet++;continue}const s=shape(t);if(s){if(L.has(s)&&L.get(s)!==m.id)two.push(s);L.set(s,m.id)}}G.n.q+=4}return{two,n,quiet,own:L.size}})()`);
-  assert.deepEqual(r.two, []); assert.ok(r.own > 30, "own sentences used: " + r.own); assert.ok(r.quiet < r.n * .2, `quiet visits: ${r.quiet} of ${r.n}`);
+  const r = J(start(), `(()=>{const L=new Map(),two=[],V=new Map(),soon=[],frames=Object.values(VXVIEW).flat();let n=0,quiet=0;const own=new Set(Object.values(VXVISIT).flatMap(B=>Object.entries(B).filter(([k])=>k!=="bill").flatMap(([,v])=>v))),shape=t=>[...own].find(o=>{const p=o.split(/%[cCm]/);return p.length>1?p.every(x=>t.includes(x)):t===o});
+    const M=members("SH").filter(m=>!m.P).slice(0,20);/* ten years at the pace of the replayed career: four people a quarter, twenty people in turn */for(let k=0;k<40;k++){for(let v=0;v<4;v++){const m=M[(k*4+v)%M.length],t=vxVisit(m);n++;if(!t){quiet++;continue}const f=frames.find(o=>o.split(/%[ap]/).every(x=>t.includes(x)));if(f){if(V.has(f)&&G.n.q-V.get(f)<=8)soon.push(f);V.set(f,G.n.q)}const s=shape(t);if(s){if(L.has(s)&&L.get(s)!==m.id)two.push(s);L.set(s,m.id)}}G.n.q++}return{two,n,quiet,own:L.size,soon}})()`);
+  assert.deepEqual(r.two, []); assert.deepEqual(r.soon, [], "the same way of stating a view within two years"); assert.ok(r.own > 30, "own sentences used: " + r.own); assert.ok(r.quiet < r.n * .2, `quiet visits: ${r.quiet} of ${r.n}`);
 });

@@ -284,13 +284,13 @@ const VXTIP2={
  homebody:["Ask %s about home first. The bill can wait ten minutes.","%s will want to know what it does for %c back in the district."]};
 const vxCap=c=>c.replace(/^./,x=>x.toUpperCase());
 // where they stand on something they care about: %a is the issue, %p their stored position
-const VXVIEW={keeper:["On %a I have held one position for years: %p. I have not found a reason to move.","If anyone asks you where I stand on %a, tell them this: %p."],
- dealer:["My opening price on %a is %p. I’ve come down before. Not far.","People keep offering me things to move on %a. I’m still at this: %p."],
- fighter:["I got into it with somebody over %a this morning. I’m for this: %p.","Put me down for this on %a: %p. In ink."],
- loyalist:["On %a I’ve told the caucus where I am: %p.","They know my view on %a at the caucus lunch: %p. I say it once a month."],
- climber:["I’m on the record on %a: %p. It was a good clip.","If they ask you about %a on television, I’ve already said this: %p."],
- crusader:["I still believe in this on %a: %p. Some days I’m the only one in the room.","When I’m tired I remind myself what I want on %a: %p."],
- homebody:["My view on %a is a plain one: %p. I can say it at the feed store.","Somebody asked me about %a after church. I told them: %p."]};
+const VXVIEW={keeper:["On %a I have held one position for years: %p. I have not found a reason to move.","If anyone asks you where I stand on %a, tell them this: %p.","I wrote down my view on %a before my first term: %p. I still have the page.","You should hear it from me. On %a, my view is this: %p.","I’ve cast a good many votes on %a. They all point the same way: %p."],
+ dealer:["My opening price on %a is %p. I’ve come down before. Not far.","People keep offering me things to move on %a. I’m still at this: %p.","You want to trade with me, so here’s my shelf. On %a: %p.","I’ll deal on nearly anything. On %a I start here: %p.","Know what a thing costs before you ask for it. My price on %a starts at %p."],
+ fighter:["I got into it with somebody over %a this morning. I’m for this: %p.","Put me down for this on %a: %p. In ink.","Go ahead, ask me about %a. I’ll save you the trouble: %p.","Half this building hates my view on %a. Here it is: %p.","I’ve been thrown out of a meeting over %a. I said what I’d say now: %p."],
+ loyalist:["On %a I’ve told the caucus where I am: %p.","They know my view on %a at the caucus lunch: %p. I say it once a month.","I don’t make speeches about %a. My view is this: %p.","If our side holds a meeting on %a, they know what I’ll say: %p.","I was asked to speak for a few of us on %a. I kept it short: %p."],
+ climber:["I’m on the record on %a: %p. It was a good clip.","If they ask you about %a on television, I’ve already said this: %p.","I had my view on %a printed on a card: %p. It fits.","There’s an interview of mine about %a. The short version: %p.","I’ve tried a few ways of saying it on %a. This one gets applause: %p."],
+ crusader:["People tell me to go quiet on %a. Here’s what I want: %p.","When I’m tired I remind myself what I want on %a: %p.","Some days I’m the only one in the room who says this on %a: %p.","I lost friends over %a. I’d say it again: %p.","Ask me about %a when you have an hour. If you don’t, it comes down to this: %p."],
+ homebody:["My view on %a is a plain one: %p. I can say it at the feed store.","Somebody asked me about %a after church. I told them: %p.","On %a I think what I thought before I came here: %p.","My neighbors and I argue about %a over the fence. I’m for this: %p.","Nobody back home is surprised by my view on %a: %p."]};
 // a mentor looks at the player's own bill: %b is the bill, %n the colleague closest to coming over
 const VXWATCH={keeper:["You are not finished with %b. Go and see %n, and listen before you speak.","On %b, %n has not decided. Ask plainly."],
  dealer:["%n is still for sale on %b. Find out the price.","If I needed one more on %b, I’d start with %n."],
@@ -301,6 +301,8 @@ const VXWATCH={keeper:["You are not finished with %b. Go and see %n, and listen 
  homebody:["I had coffee with %n. They’re still chewing on %b.","You might drop in on %n about %b. Bring something to eat."]};
 // A sentence about somebody's own life belongs to the first person who says it: nobody else in the career may use it (G.vx.$o). null when others have taken them all.
 function vxMine(m,key,L){const X=G.vx=G.vx||{},O=X.$o=X.$o||{},T=chType(m),at=Math.floor(hn((m.id||0)*1.7+3,L.length+.5)*L.length),I=L.map((_,i)=>(at+i)%L.length),k=i=>T+key+i,i=I.find(i=>O[k(i)]===m.id)??I.find(i=>O[k(i)]==null);if(i==null)return null;O[k(i)]=m.id;return L[i]}
+// A way of putting things that rests for two years after anybody has used it. null while all of them rest.
+function vxRest(m,key,L){const X=G.vx=G.vx||{},O=X.$r=X.$r||{},T=chType(m),at=Math.floor(hn((m.id||0)*1.9+7,G.n.q+.5)*L.length),i=L.map((_,i)=>(at+i)%L.length).find(i=>{const q=O[key+T+i];return q==null||G.n.q-q>8});if(i==null)return null;O[key+T+i]=G.n.q;return L[i]}
 // Their weightiest story about the player, their own bill, what they want, their old job, the cause they came for, where they stand: the first they have not told the player in four years.
 // Called while the player acts, never by a screen.
 function vxVisit(m,mentor){if(!m||m.P)return"";const T=chType(m),B=VXVISIT[T],c=CATS[m.cat],o=m.obj||{},seat=!!chOf(m),C=[],law=t=>vxLawOf(t)?"law"+vxLawOf(t):t; // two memories of one law are one story
@@ -310,7 +312,7 @@ function vxVisit(m,mentor){if(!m||m.P)return"";const T=chType(m),B=VXVISIT[T],c=
  if(B[o.k]&&(seat||o.k=="higher"||o.k=="policy")&&(o.k!="policy"||c))C.push(["vg"+o.k,()=>{const t=vxMine(m,"v:"+o.k,B[o.k]);return t&&t.replace("%m",()=>cmName(o.com)).replace("%c",CATS[o.cat]||c)}]);
  C.push(["vj",()=>vxJob(m)]);
  if(c)C.push(["vc",()=>{const t=vxMine(m,"v:cause",B.cause);return t&&t.replace("%c",c).replace("%C",vxCap(c))}]);
- const p=posOf(m);for(const i of signature(m,3))if(Math.abs(p[i])>=.8)C.push(["vw"+i,()=>vxTurn(m,"v:view",VXVIEW[T]).replace("%a",POL[i][1].toLowerCase()).replace("%p",stLab(i,p[i]).toLowerCase())]);
+ const p=posOf(m);for(const i of signature(m,3))if(Math.abs(p[i])>=.8)C.push(["vw"+i,()=>{const t=vxRest(m,"w:",VXVIEW[T]);return t&&t.replace("%a",POL[i][1].toLowerCase()).replace("%p",stLab(i,p[i]).toLowerCase())}]);
  if(mentor)VXMENTOR[T].forEach((t,i)=>C.push(["vm"+i,()=>t]));
  for(const[k,f]of C){if(vxTold(m,k))continue;const t=f();if(t){vxTell(m,k);return t}}return""}
 const vxQ=(m,mentor)=>{const t=vxVisit(m,mentor);return t?` “${t}”`:""};
