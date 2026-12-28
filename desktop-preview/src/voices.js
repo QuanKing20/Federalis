@@ -308,6 +308,15 @@ const vxSpent=(k,t)=>{const X=G.vx=G.vx||{},S=X.$=X.$||{};if(!(S[k]||[]).include
 function vxNew(m){const T=chType(m),L=vxPool(m,"new"),from=Math.floor(hn((m.id||0)*1.7+3,61)*L.length),u=vxGone("new"),O=L.map((_,i)=>(from+i)%L.length),i=O.find(i=>!u.includes(T+i));return i!=null?{k:T+i,t:L[i]}:{k:"",t:`I’m ${m.nm}. You’ll hear my name again when somebody brings up ${CATS[m.cat]||"the people at home"}.`}} // all eight used: they give their name and their cause
 const vxNewSaid=(m,t)=>{const n=vxNew(m);if(n.k&&n.t===t)vxSpent("new",n.k)};
 function vxJob(m){const t=chJobLine(m);if(!t||vxGone("job").includes(m.job))return"";vxSpent("job",m.job);return t}
+// the same people when they are the visitor and the office is the player's
+const VXHI={keeper:["I wanted to introduce myself. I will tell you what I think, and I hope that you will do the same.","I will not keep you. I like to know the people I vote beside."],
+ dealer:["Welcome to the building. Everybody here wants something. What do you want?","I come by early, while people still owe each other nothing."],
+ fighter:["I’m not here to be nice. I’m here to see if you’ve got a spine.","So you’re the new one. Who are you planning to fight?"],
+ loyalist:["The caucus likes to look after its new people. You’ll want to know where we stand on things.","I save a seat at the caucus lunch for new members. It’s yours, if you want it."],
+ climber:["Great to finally meet you. I hear you’re someone to watch. So am I.","I like to know the people who are going places. Are you going places?"],
+ crusader:["I ask every new member the same thing. Who are you here for?","I didn’t come up here to make friends. I came to see if you can help."],
+ homebody:["I brought you a jar of jam. It’s what we do at home when somebody moves in.","I got lost four times my first week, so I thought I’d come and say hello."]};
+const vxHi=m=>vxPick(VXHI[chType(m)],m,G.pws||1);
 const VXCALL=["is making the rounds of the new members.","sticks their head in while you are still unpacking.","catches up with you on the stairs and walks you back to your office.","is waiting by your door when you come back from the floor.","sits down across from you in the cafeteria without asking.","stops at your desk on the way out of the chamber.","holds the elevator for you and then rides along to your floor."];
 // how a fighter gets a promise of opposition withdrawn. %n is the fighter, %x the member, %b the bill
 const VXBRAWL=["%n went after %x in front of everybody until %x dropped a promise to oppose %b.","%n asked %x across a full hallway to name one thing wrong with %b, and kept asking. %x has dropped the promise to oppose it.","%n read %x’s own campaign mailer back to them, slowly, until the promise to oppose %b was off the table.","%x had promised to oppose %b. Then %n took the next seat at lunch and did not talk about lunch. %x is undecided again.","%n told %x to say it into the microphone or stop saying it. %x stopped saying it, and the promise to oppose %b is gone.","%n followed %x all the way to the parking garage about %b. By the second level, %x had taken back the promise to oppose it."];

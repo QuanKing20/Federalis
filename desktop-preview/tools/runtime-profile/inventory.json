@@ -2016,7 +2016,7 @@
   "src/courts.js": "f16c147f0a031c4349d68dcba2f079748becb49dd2d0eb993003e58f5f465193",
   "src/crew.js": "1ebe4e9cdd73343eb5d22aecbd169575b241bbc10f0d143057f96ac4a3bf2d85",
   "src/data.js": "27c78859b7b6bb30dfb422b4bca1570709ea0fbe020019149bea806375e62e5a",
-  "src/dealings.js": "d19b593171a5b5684f664aa8b6b08e14963613049bab9723e5b4ad914f46c809",
+  "src/dealings.js": "d4ba70b612cfbe828954f1f9fa526e2efb1f2a3856fbf3bf9a20ae7af5ee2868",
   "src/deskview.js": "e845fb7b0713d11b549b39c0c86c4745edaf16ad1adcb4d9f4adc218cde6c59f",
   "src/drafting.js": "79d75ba9def7756ae731b024d17dcc4e88f02d9be5d3e6a6c84fd19af570eba6",
   "src/econ.js": "e0605025e58d7e2def86e493d86d90a0cc11adf76158ba0093f28b661692b9d3",
@@ -2033,7 +2033,7 @@
   "src/exgov.css": "7c9168e984fb80e90cd0f4e0a98a69b35aa652ef6994f6fce4a30f70ff4304ad",
   "src/exgov.js": "95c1144d90dfae945f9e93ea32930fe8fda2e280e54d17d7609a875931f341a4",
   "src/exview.js": "cca1ceca210c0a23adf0aa118a4c358b9dc0561e916cd49e7b5743458f913efb",
-  "src/farewell.js": "e9dd46413c4cee3ed20e6410e66b1de21cb08e4ea4e0123e17cec981ebdfb8cd",
+  "src/farewell.js": "4b7feeb98a2c7f393e8821f98d29e688b4dcfe44e8b5d2ade726172dede0385d",
   "src/favors.css": "b2b5bddef16a423de222516f0f86787f0f5a6b3228146b8b25add550072afa8b",
   "src/favors.js": "e82b107dc3267a9945ac251a244c3a2269db62ed3a55d2519554cee3ec0dd912",
   "src/fiscal.js": "042ea3652bac3776df945860c98e62dbdfe02587ef9a12ea3fae4ab23ba2ce91",
@@ -2115,7 +2115,7 @@
   "src/ui3.css": "e3573ff68ab092c835a88566aeae142f4430309536471e0fbaf58e6821e6f083",
   "src/ui4.css": "e8c8ff67d7418485c167a64026b8a52258226cf3b8740f46c2a6cecfce2ed436",
   "src/util.js": "b2d55dfc6b67f6934f0e30b55aef18d2805c9f783b5ec5bc6526e1e8cb1f4b65",
-  "src/voices.js": "3f5c7526f8780fafc8614e386f3153e33e86384a45bf95ceee53f59eaa663336",
+  "src/voices.js": "47a0424232264b42cf91e3baf606b1430ab75095b106da8eedd964750eea8249",
   "src/vw-civic.css": "464031f7447349c494d200f89af974bf692ae4b4c59db28e13967230d339ccc6",
   "src/world.js": "9938bd741d3cbc220a3cebe3807cd154c42604be2c67bb13fc9d791262e1b0aa"
 }

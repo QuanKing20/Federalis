@@ -25,3 +25,8 @@ test("a fighter wins the player an open mind in a different way each time", () =
   const r = J(start(), `(()=>{const M=members("SH").filter(m=>!m.P),f=M[0];f.chr="fighter";const out=[];for(let i=0;i<6;i++){const b=mkB("Act "+i,[{t:"sp",k:"hlt",d:3}],{id:0,p:G.me.p},h0(),G.bid++);G.bills=[];fileBill(b,"SH",false);b.st="committee";b.cmt={[M[i+1].id]:-1};G.inbox=[];if(!dlAlly(f))return i;const it=G.inbox.find(x=>x.key&&x.key.startsWith("al"));out.push([it.t,it.body.split(" "+f.nm+": “")[0].split(M[i+1].nm).join("X").replace(b.t,"B"),b.cmt[M[i+1].id]==null]);G.n.q++}return out})()`);
   assert.equal(r.length, 6); assert.equal(new Set(r.map(x => x[1])).size, 6, JSON.stringify(r)); assert.ok(new Set(r.map(x => x[0])).size >= 3); assert.ok(r.every(x => x[2]), "the promise to oppose is gone each time"); assert.ok(!r.flat().some(t => /%/.test(t)));
 });
+test("a visitor at the player's door does not talk like the host, and an old friend does not reminisce about a courtesy call", () => {
+  const r = J(start(), `(()=>{const L=Object.values(VXHI).flat(),m=members("SH").find(x=>!x.P);m.mem=[];remember(m,"ally",4,"you called to stay in touch",0);remember(m,"mentor",6,"agreed to mentor you",0);const both=gbLines(m);m.mem=m.mem.filter(e=>/stay in touch/.test(e.t));return{L,dup:L.filter(t=>Object.keys(CHT).some(k=>k!=="climber"&&[...CHV_[k].new,...VXNEW[k]].includes(t))),both,only:gbLines(m)}})()`);
+  assert.equal(new Set(r.L).size, 14); assert.deepEqual(r.dup, []); assert.ok(!r.L.some(t => /come in|sit|chair|door’s open|my door/i.test(t)), "said by the visitor");
+  assert.match(r.both, /mentor/); assert.doesNotMatch(r.both, /stay in touch/); assert.match(r.only, /stay in touch/);
+});
