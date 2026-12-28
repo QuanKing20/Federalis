@@ -19,7 +19,7 @@ function grStart(){const g=grS();if(g.ev.gra)return null;const t=STY.gra.mk();if
 const grInc=()=>{try{return incOf("seat",NEXTY())}catch(e){return null}};
 const grDone=k=>!!grS().ev[k];
 // called each quarter from the story tick
-function grTick(){if(!grCit())return;const g=grS(),q=G.n.q,o=oo(),st=ooStand(),open=k=>sxOpen().some(s=>s.k==k),go=(k,T,quiet)=>{if(g.ev[k]||open(k))return;const t=STY[k].mk();if(t){g.ev[k]=q+1;if(!quiet)sxAsk(t,0)}};
+function grTick(){if(typeof balVolTick==="function")balVolTick();if(!grCit())return;const g=grS(),q=G.n.q,o=oo(),st=ooStand(),open=k=>sxOpen().some(s=>s.k==k),go=(k,T,quiet)=>{if(g.ev[k]||open(k))return;const t=STY[k].mk();if(t){g.ev[k]=q+1;if(!quiet)sxAsk(t,0)}};
  if(open("grd")&&grCanCollect())g.sig=Math.round((g.sig||0)+o.org*.6);
  if(!open("gra")&&(g.ev.gra||0)<4&&(!g.ev.gra||q-(g.gend||0)>=2)){const t=STY.gra.mk();if(t){g.ev.gra=(g.ev.gra||0)+1;sxAsk(t,0)}}
  if(q>=3&&(st.al>=1||o.org>=5))go("grb");

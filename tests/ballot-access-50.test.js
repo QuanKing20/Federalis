@@ -13,6 +13,15 @@ const ROOT = path.join(__dirname, "..", "desktop-preview"), run = runtime(ROOT),
 const get = (st, k) => JSON.parse(run(`JSON.stringify(CAL_BA.${st}&&CAL_BA.${st}.${k}||null)`));
 // [sig, fee in thousands] read from the statutes named in the research note
 const READ = {
+  IA: { seat: [50, 0], ss: [100, 0], ush: [1726, 0], uss: [3500, 0], gov: [3500, 0] },
+  WA: { seat: [0, .725], ss: [0, .725], ush: [0, 1.74], uss: [0, 1.74], gov: [0, 2.343] },
+  NE: { seat: [0, .12], ss: [0, .12], ush: [0, 1.74], uss: [0, 1.74], gov: [0, 1.05] },
+  OK: { seat: [0, .5], ss: [0, .75], ush: [0, 1], uss: [0, 2], gov: [0, 2] },
+  LA: { seat: [0, .6], ss: [0, .6], ush: [0, 1.5], uss: [0, 3.5], gov: [0, 2.5] },
+  WI: { seat: [200, 0], ss: [400, 0], ush: [1000, 0], uss: [2000, 0], gov: [2000, 0] },
+  CT: { seat: [230, 0], ss: [975, 0], ush: [2800, 0], uss: [14000, 0], gov: [14000, 0] },
+  NM: { seat: [54, 0], ush: [865, 0], uss: [2430, 0], gov: [2430, 0] },
+  SD: { ush: [1700, 0], uss: [1700, 0], gov: [1700, 0] },
   CO: { seat: [1000, 0], ss: [1000, 0], ush: [1500, 0], uss: [12000, 0], gov: [12000, 0] },
   HI: { seat: [0, .25], ss: [0, .25], ush: [0, .075], uss: [0, .075], gov: [0, .75] },
   OH: { seat: [50, 0], ss: [50, 0], ush: [50, 0], uss: [1000, 0], gov: [1000, 0] },
@@ -49,7 +58,7 @@ test("every state marked checked is documented with a source, and the note lists
   for (const s of checked) assert.ok(doc.includes(names[s]) || early.includes(names[s]), `${names[s]} has a source note`);
   assert.ok(checked.length >= 24, "at least 24 states carry a checked figure: " + checked.length);
   const unchecked = doc.slice(doc.indexOf("## Not checked"), doc.indexOf("## Simplifications"));
-  for (const s of ["Alabama", "Arizona", "Wisconsin", "Tennessee"]) assert.ok(unchecked.includes(s), s + " is listed as unchecked");
+  for (const s of ["Alabama", "Arizona", "Kentucky", "Tennessee"]) assert.ok(unchecked.includes(s), s + " is listed as unchecked");
 });
 test("an unchecked office says it is an estimate; a checked one does not", () => {
   run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 7, nm: "Bal", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
@@ -98,7 +107,66 @@ test("the research note lists the states that ask for both a fee and signatures,
   assert.match(sec, /How the game simplifies "both"/);
 });
 
+test("a first-time Ohio U.S. House candidate is told the count, the pace and the deadline before filing", () => {
+  run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 80, nm: "Dana", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
+  assert.match(run('legal("ush").bar'), /you need 50 valid petition signatures and have 0 signatures/);
+  const plan = run('balPlan("ush")');
+  assert.match(plan, /about \d+ valid signatures, so you need about \d+ slots? in all/);
+  assert.match(plan, /Filing closes December 22, 2027\./, "Ohio's 2028 primary is in March, so filing closes 90 days before it, in December 2027");
+  assert.doesNotMatch(plan, /February/);
+  run('G.me.pet={ush:50}');
+  assert.equal(run('balPlan("ush")'), "", "nothing to explain once the signatures are in");
+});
+
+test("the plan names an exact filing day only where the date is sourced, and the docs say where", () => {
+  run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 80, nm: "Dana", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
+  assert.match(run('filTxt("MN",2028)'), /^around /, "Minnesota's 2028 date is not sourced");
+  assert.match(run('filTxt("MN",2026)'), /^[A-Z][a-z]+ \d+, 2026$/, "its 2026 date is the FEC date");
+  const doc = fs.readFileSync(path.join(__dirname, "..", "docs", "research", "ballot-access-50-states.md"), "utf8");
+  assert.match(doc, /3501\.01/); assert.match(doc, /\$3,480/); assert.match(doc, /\$3,500/); assert.match(doc, /\$352\.80/);
+});
+
 test("figures with no opened source stay estimates", () => {
   for (const [st, k] of [["CA", "gov"], ["GA", "gov"], ["AK", "uss"], ["TX", "seat"], ["TX", "ss"], ["NH", "uss"], ["ID", "ush"], ["DE", "gov"], ["KS", "ush"], ["MT", "ush"]]) assert.equal(get(st, k).v, 0, st + " " + k + " is an estimate");
   for (const [st, k] of [["FL", "gov"], ["NC", "uss"], ["WV", "ush"]]) assert.equal(get(st, k).v, 1, st + " " + k + " was read from the statute");
+});
+
+test("Ohio's presidential-year primary and its 90-day filing deadline are worked out by year", () => {
+  run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 80, nm: "Dana", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
+  // ORC 3501.01(E): third Tuesday after the first Monday in March; ORC 3513.05: 90th day before
+  assert.equal(run('priTxt("OH",2028)'), "March 21, 2028"); assert.equal(run('filTxt("OH",2028)'), "December 22, 2027");
+  assert.equal(run('priTxt("OH",2032)'), "March 16, 2032"); assert.equal(run('filTxt("OH",2032)'), "December 17, 2031");
+  assert.equal(run('filQ("OH",2028)'), -1, "the game closes filing in the last quarter of 2027, the quarter that holds December 22");
+  assert.equal(run('priQ("OH",2028)'), 0, "and holds the primary in the first quarter of 2028");
+  assert.equal(run('filTxt("OH",2030)'), "February 6, 2030", "May 7, 2030 is the first Tuesday after the first Monday in May; 90 days before it");
+  // a state without a sourced rule shows a month, not a day
+  run('G.home="MN"');
+  assert.match(run('balPlan("ush")'), /Filing closes around June 2028\./);
+});
+
+test("every date worked out from a rule falls on the weekday the rule names, 2026 to 2040", () => {
+  const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const parse = (t) => { const m = /^(\w+) (\d+), (\d+)$/.exec(t); assert.ok(m, "an exact date: " + t); return new Date(Date.UTC(+m[3], MON.indexOf(m[1]), +m[2])); };
+  for (let y = 2026; y <= 2040; y += 2) {
+    const pri = parse(run(`priTxt("OH",${y})`)), fil = parse(run(`filTxt("OH",${y})`)), pres = y % 4 === 0;
+    assert.equal(pri.getUTCDay(), 2, "Ohio's primary is a Tuesday: " + pri.toISOString());
+    assert.equal(pri.getUTCMonth(), pres ? 2 : 4, y + " primary month");
+    const mon1 = new Date(Date.UTC(y, pri.getUTCMonth(), 1)); while (mon1.getUTCDay() !== 1) mon1.setUTCDate(mon1.getUTCDate() + 1);
+    assert.equal((pri - mon1) / 864e5, pres ? 15 : 1, y + ": third (March, presidential years) or first (May) Tuesday after the first Monday");
+    assert.equal((pri - fil) / 864e5, 90, y + ": filing closes 90 days before the primary");
+    const gen = parse(run(`elDay(${y})`));
+    assert.equal(gen.getUTCDay(), 2, "the general election is a Tuesday"); assert.equal(gen.getUTCMonth(), 10);
+    assert.ok(gen.getUTCDate() >= 2 && gen.getUTCDate() <= 8, y + ": Tuesday after the first Monday in November: " + gen.getUTCDate());
+  }
+  assert.equal(run('priTxt("OH",2030)'), "May 7, 2030");
+});
+
+test("playing to Ohio's 2028 filing: the last quarter that accepts a filing is the one that holds the date shown", () => {
+  run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 80, nm: "Dana", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;G.inbox=[];G.me.pet={ush:999};G.cash=900;setRun("ush")');
+  assert.equal(run("filTxt(G.home,NEXTY())"), "December 22, 2027"); assert.equal(run("priTxt(G.home,NEXTY())"), "March 21, 2028");
+  const seen = [];
+  for (let i = 0; i < 6; i++) { seen.push([run("G.n.q"), run("filingOpen()"), run("G.camp.ph")]); run("G.inbox=[];tick(1);G.inbox=[]"); }
+  // quarters 0-3 are 2027 (December 22 falls in quarter 3), quarter 4 is the first quarter of 2028 (the primary, March 21)
+  assert.deepEqual(seen.map(s => s[1]), [true, true, true, true, false, false], "filing is accepted through the last quarter of 2027 and not after");
+  assert.deepEqual(seen.map(s => s[2]).slice(0, 5), ["prim", "prim", "prim", "prim", "gen"], "the primary is decided in the first quarter of 2028");
 });

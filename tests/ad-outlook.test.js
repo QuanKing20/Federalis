@@ -54,7 +54,7 @@ test("in a contested US House primary the forecast is in primary vote, matches t
   for (let sd = 602; sd < 640 && !(f && f.n > 1); sd++) {
   const run = runtime(ROOT);
   run("render=()=>{};startFresh();newGame(" + JSON.stringify({ st: "OH", pt: "D", sd: sd, nm: "Bal", start: "office", age: 40, se: "comp" }) + ");G.intro=0;MN.on=0;G.en=null");
-  for (let q = 0; q < 4; q++) run("tick(1)");
+  for (let q = 0; q < 3; q++) run("tick(1)"); // Ohio holds its 2028 primary in March (ORC 3501.01), so stop in the last quarter of 2027, before it
   run('G.cash=2000;G.me.pet={ush:999};setRun("ush")');
   f = JSON.parse(run('(()=>{const C=G.camp,p=G.me.p,ps=()=>primShares(C,C.hop[p],p)[G.me.id],g0=JSON.stringify(G),r0=R,o=adOutlook(C,"rec",1),same=g0===JSON.stringify(G)&&r0===R,b=ps();adBuy("rec",1);const real=ps()-b;return JSON.stringify({o,same,real,ph:C.ph,n:C.hop[p].length,tip:outlookTip(o)})})()'));
   }
