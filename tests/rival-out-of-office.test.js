@@ -4,10 +4,11 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const { previewLoader } = require("../tools/qa/play/preview-load");
 const load = previewLoader();
 const J = (g, code) => JSON.parse(g.run(`JSON.stringify(${code})`));
-function lostGame(sd = 7) {
+function lostGame(sd = 7, soft = false) {
   const g = load();
   g.run(`newGame({st:"OH",pt:"D",sd:${sd},nm:"QA",start:"office",age:40});G.intro=0;MN.on=0`);
   for (let q = 0; q < 30 && !g.run("G.off<0"); q++) { g.run("tick()"); try { g.run("if(G.en&&!G.en.seen){enSkip();enClose()}"); } catch (e) {} }
+  if (soft && !g.run("G.off<0")) return null; // a seed whose career keeps its seat has no rival to check; the loop below requires enough that lose
   assert.ok(g.run("G.off<0"), "the career lost its seat");
   for (let q = 0; q < 2; q++) g.run("tick()");
   return g;
@@ -95,8 +96,8 @@ test("with no rival recorded, the old seat selection is unchanged", () => {
 // The desk must describe the race that will really be run: file for the rival's office, build the contest, and compare.
 test("the desk says the rival is on the ballot exactly when the contest has them as the incumbent", () => {
   let on = 0, off = 0;
-  for (const sd of [7, 8, 9, 10, 11, 12]) {
-    const g = lostGame(sd);
+  for (const sd of [7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) {
+    const g = lostGame(sd, true); if (!g) continue;
     const r = J(g, `(()=>{const n=G.me.nem;if(!n)return null;const said=rvOnBallot(),body=ooRivalLine();
       const yr=NEXTY();let real=null,err="";try{if(OFC[n.k]&&avail(n.k,yr).ok){G.run=n.k;G.camp=null;ensureCamp(1);const C=G.camp;real=!!(C&&C.seat&&C.seat.id===n.id&&C.runs!==false&&[...C.hop.D,...C.hop.R].some(x=>x.id===n.id))}}catch(e){err=String(e)}
       return {said,real,say:/on the ballot for it in [0-9]{4}/.test(body),not:/not on the ballot for that office/.test(body),err,k:n.k}})()`);
