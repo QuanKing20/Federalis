@@ -50,7 +50,7 @@ function grFieldMoves(){
   ["firm","Petition firm",60,0,6,"Save time but lose favorability."]
  ].map(([id,title,n,slots,cash,note,growth])=>{
   const lock=id==="vol"&&org<4?"Needs 4 volunteers":G.cap<slots?"Schedule full":G.cash<cash?"Need "+balMon(cash-G.cash)+" more":"";
-  return {id,title,n,slots,cash,note,lock,growth}
+  return {id,title,n:Math.round(n*balScale(grSigNeed())),slots,cash,note,lock,growth}
  })
 }
 // Compare legal shifts in order. Recruit between shifts, pay a firm only for the

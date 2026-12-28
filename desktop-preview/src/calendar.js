@@ -67,12 +67,24 @@ const CAL_BA={
  KS:{ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1},gov:{sig:0,fee:2.17,v:1}},
  MT:{ush:{sig:0,fee:1.74,v:1}},WV:{ush:{sig:0,fee:1.74,v:1},uss:{sig:0,fee:1.74,v:1}},
  DE:{ush:{sig:0,fee:3.48,v:1},uss:{sig:0,fee:10.44,v:1},gov:{sig:0,fee:7.404,v:1}},
- ID:{ush:{sig:500,fee:.3,v:1}},CA:{gov:{sig:0,fee:4.919,v:1}},GA:{gov:{sig:0,fee:5.25,v:1}},AK:{uss:{sig:0,fee:.1,v:1}}},
+ ID:{ush:{sig:500,fee:.3,v:1}},CA:{gov:{sig:0,fee:4.919,v:1}},GA:{gov:{sig:0,fee:5.25,v:1}},AK:{uss:{sig:0,fee:.1,v:1}},
+ // read from statute or the state election office in the audit of 2026-12-28 (docs/research/ballot-access-50-states.md); where a state asks for a fee and signatures together the game keeps the one that is the real obstacle
+ CO:{seat:{sig:1000,fee:0,v:1},ss:{sig:1000,fee:0,v:1},ush:{sig:1500,fee:0,v:1},uss:{sig:12000,fee:0,v:1},gov:{sig:12000,fee:0,v:1}},
+ HI:{seat:{sig:0,fee:.25,v:1},ss:{sig:0,fee:.25,v:1},ush:{sig:0,fee:.075,v:1},uss:{sig:0,fee:.075,v:1}},
+ OH:{seat:{sig:50,fee:0,v:1},ss:{sig:50,fee:0,v:1},ush:{sig:50,fee:0,v:1},uss:{sig:1000,fee:0,v:1},gov:{sig:1000,fee:0,v:1}},
+ MN:{seat:{sig:500,fee:.1,v:1},ss:{sig:500,fee:.1,v:1},ush:{sig:1000,fee:.3,v:1},uss:{sig:2000,fee:.4,v:1},gov:{sig:2000,fee:.3,v:1}},
+ MI:{seat:{sig:0,fee:.1,v:1},ss:{sig:0,fee:.1,v:1}},
+ MO:{seat:{sig:0,fee:.15,v:1},ss:{sig:0,fee:.3,v:1},ush:{sig:0,fee:.3,v:1},uss:{sig:0,fee:.5,v:1},gov:{sig:0,fee:.5,v:1}},
+ ME:{seat:{sig:25,fee:0,v:1},ss:{sig:100,fee:0,v:1},ush:{sig:1000,fee:0,v:1},uss:{sig:2000,fee:0,v:1},gov:{sig:2000,fee:0,v:1}},
+ VA:{seat:{sig:125,fee:0,v:1},ss:{sig:250,fee:0,v:1},ush:{sig:1000,fee:0,v:1},uss:{sig:10000,fee:0,v:1},gov:{sig:10000,fee:0,v:1}},
+ MA:{seat:{sig:150,fee:0,v:1},ss:{sig:300,fee:0,v:1},ush:{sig:2000,fee:0,v:1},uss:{sig:10000,fee:0,v:1},gov:{sig:10000,fee:0,v:1}},
+ OR:{seat:{sig:0,fee:.025,v:1},ss:{sig:0,fee:.025,v:1},ush:{sig:1000,fee:.1,v:1},uss:{sig:1000,fee:.15,v:1},gov:{sig:1000,fee:.1,v:1}},
+ NV:{seat:{sig:0,fee:.1,v:1},ss:{sig:0,fee:.1,v:1},ush:{sig:0,fee:.3,v:1},uss:{sig:0,fee:.5,v:1},gov:{sig:0,fee:.3,v:1}}},
  CAL_BAD={seat:{sig:100,fee:0,v:0},ss:{sig:150,fee:0,v:0},ush:{sig:0,fee:1.74,v:0},uss:{sig:0,fee:1.74,v:0},gov:{sig:0,fee:3.5,v:0},pres:{sig:0,fee:0,v:1}};
 const balOf=(st,k)=>{const o=(CAL_BA[st]||{})[k||"seat"];return o||CAL_BAD[k||"seat"]||CAL_BAD.seat};
 const balMon=f=>"$"+Math.round(f*1000).toLocaleString("en-US");
 // signatures that qualify a candidate are kept apart from signatures on community petitions: only the first count toward the ballot
 function balNeed(k){return balOf(G.home,k).sig||0}
 function balText(k){const b=balOf(G.home,k),fee=b.fee?balMon(b.fee):"",sg=b.sig?b.sig+" valid petition signatures":"";
- return(b.sig&&b.fee?`${sg} or a ${fee} filing fee`:b.sig?sg:b.fee?`a ${fee} filing fee`:"no filing fee or petition")+(b.v?"":" (a typical figure; the statute has not yet been checked)")}
+ return(b.sig&&b.fee?`${sg} or a ${fee} filing fee`:b.sig?sg:b.fee?`a ${fee} filing fee`:"no filing fee or petition")+(b.v?"":" (a game estimate; the state's actual rule for this office has not been checked yet)")}
 function balOk(have,k){const b=balOf(G.home,k);return b.sig>0&&have>=b.sig||b.fee>0&&G.cash>=b.fee}
