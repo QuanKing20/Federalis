@@ -58,3 +58,8 @@ homebody   544        56%       158   96%    4%       5       2%         46%    
 
   No kind leads on everything. People who keep their word never break a promise but give one in only half the meetings and leave when the player breaks theirs. Dealmakers say yes most often and leave a debt each time. Loyalists are the poorest to meet one by one, and come free, about four votes a career, once their leader is won. Climbers cost half a slot more and bring a second vote in about 40% of meetings. "Unwarned" breaks happen when the vote comes in the same quarter as the promise; they are explained afterward.
 - New players: 48 first terms in friendly states, half of them only ever asking and half accepting the price named. Nobody went a year without a yes. Asking alone got 259 promises in 768 meetings, paying the price 628 in 674. Six or seven kinds were met in the first year.
+
+## Names and the front page (2026-12-28)
+- New people never take a full name already in the game, nor the player's surname (`newName`, `freeName` in `util.js`): the first name stays and the surname moves to the next free one. 63 first names by 70 surnames give 4,410 names; a career holds roughly 750 people at the start and more later. Nobody in a save is renamed. In new careers floor leaders, the governor, the President and department heads do not share a surname either.
+- Deliberate simplification: real chambers do have members who share a surname. The game avoids it among leaders because a reader cannot tell a coincidence from a mistake.
+- A news item stores the id of the person it is about (`pid`). Older items are matched by name and show no face when the name fits two people. Tests: `tests/news-person-1228.test.js`, `tests/leaders-surname-1227.test.js`.

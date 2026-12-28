@@ -183,8 +183,8 @@ test("whoever the front page is about is painted when the story is printed, neve
 test("a story about another state's governor shows that governor, not a member of Congress with the same name", () => {
   const run = game(2, 2);
   const r = J(run, `(()=>{const st=Object.keys(G.sx.gv).find(s=>s!==G.home),g=who(G.sx.gv[st]),twin=members("USH").find(x=>!x.P);twin.nm=g.nm;const x={h:"Gov. "+g.nm+" cleared in "+sn(st),b:"The probe ended without charges."};
-   return{gov:g.id,twin:twin.id,actor:actorOf(x).id,named:cpNamed(x.h).id,member:actorOf({h:twin.nm+" files a bill",b:""}).id,seat:castSeat(g)[0]}})()`);
-  assert.notEqual(r.gov, r.twin); assert.equal(r.actor, r.gov); assert.equal(r.named, r.gov); assert.equal(r.member, r.twin); assert.equal(r.seat, "Governor");
+   return{gov:g.id,twin:twin.id,actor:actorOf(x).id,named:cpNamed(x.h).id,member:actorOf({h:twin.nm+" files a bill",b:"",pid:twin.id}).id,vague:actorOf({h:twin.nm+" files a bill",b:""}),seat:castSeat(g)[0]}})()`);
+  assert.notEqual(r.gov, r.twin); assert.equal(r.actor, r.gov); assert.equal(r.named, r.gov); assert.equal(r.member, r.twin, "a story that says who it is about"); assert.equal(r.vague, null, "an older story that fits two people shows neither"); assert.equal(r.seat, "Governor");
 });
 test("when the library runs low the paper prints without a photograph and the faces left go to people the player deals with", () => {
   const run = game(2, 2);
