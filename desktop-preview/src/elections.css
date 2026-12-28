@@ -837,3 +837,30 @@
 .elw .el-detail{display:flex;flex-direction:column}
 .elw .el-detail>.el-detail-grid,.elw .el-detail>.el-leader-reply{order:1}
 .elw .el-detail>.el-detail-act{order:0;margin-top:10px;margin-bottom:6px;padding-top:0;border-top:0;padding-bottom:12px;border-bottom:1px solid var(--el-line)}
+
+/* Campaign plans (hq.js campaignBriefH): cream cards like the decision cards, readable at a glance; the sentences wait under Why. */
+#main-content#main-content .camp-brief .career-task.camp-plan{display:flex!important;flex-direction:column;align-items:stretch!important;gap:10px!important;padding:14px 16px 12px!important;background:#fffaf0!important;border:1px solid #a8935f!important;border-radius:5px!important;box-shadow:0 2px 0 #cbb88a!important;color:#443a28}
+#main-content#main-content .camp-plan b{font:600 calc(17px*var(--ts,1))/1.25 var(--serif)!important;color:#2a2218!important}
+#main-content#main-content .camp-plan :is(small,.cp-why p){margin:3px 0 0!important;font-size:calc(13.5px*var(--ts,1))!important;line-height:1.45!important;color:#443a28!important}
+#main-content#main-content .camp-plan strong{color:#2a2218!important}
+#main-content#main-content .cp-fig{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 0}
+#main-content#main-content .cp-fig :is(dt,dd){margin:0!important;padding:0}
+#main-content#main-content .cp-fig dt{font:600 calc(12px*var(--ts,1))/1.3 var(--sans)!important;color:#5a4d34!important;letter-spacing:0;text-transform:none}
+#main-content#main-content .cp-fig dt+dd{font:700 calc(24px*var(--ts,1))/1.2 var(--serif)!important;white-space:nowrap}
+#main-content#main-content .cp-fig dd i{font:600 calc(13px*var(--ts,1))/1 var(--sans)!important}
+#main-content#main-content .cp-up dt+dd{color:#1f6b3f!important}
+#main-content#main-content .cp-dn dt+dd{color:#a32a22!important}
+#main-content#main-content .cp-fig .cp-l{font:400 calc(12.5px*var(--ts,1))/1.35 var(--sans)!important;color:#443a28!important;white-space:normal}
+#main-content#main-content .cp-fig .cp-bar{height:7px;margin:7px 0 0!important;border-radius:3px;background:#e6d9b8;overflow:hidden}
+#main-content#main-content .cp-bar span{display:block;height:100%;background:#1f6b3f}
+#main-content#main-content .cp-bar.cp-if span{background:repeating-linear-gradient(115deg,#1f6b3f 0 5px,#8fb79a 5px 9px)}
+#main-content#main-content .camp-plan>button.s{order:0;align-self:stretch!important;justify-self:stretch!important;width:100%!important;max-width:none!important;margin:auto 0 0!important;min-height:40px!important;background:#2a3a48!important;color:#fff6e2!important;border:1px solid #1b2731!important;border-radius:4px!important;font:600 calc(14px*var(--ts,1))/1.3 var(--sans)!important}
+#main-content#main-content .camp-plan>button.s:hover:enabled{background:#38506a!important}
+#main-content#main-content .camp-plan>button.s:focus-visible{outline:3px solid #8a5a12!important;outline-offset:2px}
+#main-content#main-content .camp-plan>button.s:disabled{background:#e6d9b8!important;color:#5a4d34!important;border-color:#cbb88a!important;opacity:1!important}
+#main-content#main-content .camp-brief :is(.cp-why,.cp-more){margin:0;padding:0;border:0;background:none}
+#main-content#main-content .camp-brief :is(.cp-why,.cp-more)>summary{display:list-item;width:fit-content;list-style:disclosure-closed inside;min-height:24px;padding:2px 0;cursor:pointer;background:none!important;border:0!important;font:600 calc(13px*var(--ts,1))/1.5 var(--sans)!important}
+#main-content#main-content .camp-brief :is(.cp-why,.cp-more)[open]>summary{list-style-type:disclosure-open}
+#main-content#main-content .cp-why>summary{color:#5a3f0e!important}
+#main-content#main-content .cp-more>summary{color:#e8c78c!important}
+#main-content#main-content .cp-mix{grid-column:1/-1}
