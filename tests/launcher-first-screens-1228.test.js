@@ -556,6 +556,23 @@ test("launcher: the first-day page describes the district the player really got 
     assert.ok(g.t, JSON.stringify(g)); assert.match(g.t, /You remain Governor until your term ends in January \d{4}; you are not on the November ballot/, g.t);
   });
 });
+test("launcher: choose-a-person never breaks a name inside a word, with the longest name in the game, in a wide card and in a narrow column (which becomes a list)", async () => {
+  await withGame(1280, 720, async p => {
+    const r = await p.evaluate(() => {
+      MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: [], start: "office" }); G.intro = 0; QREP = null; G.mm = [];
+      const all = []; for (const c of CHALL) for (const m of members(c)) if (m && !m.P && m.nm) all.push(m); all.sort((a, b) => b.nm.length - a.nm.length);
+      const longest = all[0], two = all.filter(m => m !== longest).slice(0, 2), people = [longest, ...two].map(m => ({ m, role: "Formerly a county accountant", want: "a dove on defense", btn: "Name them" }));
+      const out = {}; tab = "Stories"; render();
+      for (const w of [330, 420, 900]) { const host = document.createElement("div"); host.className = "dec"; host.style.cssText = "position:fixed;left:10px;top:80px;width:" + w + "px;z-index:99999;background:#101820"; host.innerHTML = pickPeopleH(people); document.body.append(host);
+        const pp = host.querySelector(".pp"), bad = []; host.querySelectorAll(".pp-n").forEach(n => { const tn = n.firstChild, txt = tn.textContent; let i = 0; for (const wd of txt.split(" ")) { const rg = document.createRange(); rg.setStart(tn, i); rg.setEnd(tn, i + wd.length); if (rg.getClientRects().length > 1) bad.push(wd); i += wd.length + 1; } if (n.scrollWidth > n.clientWidth + 1) bad.push("overflow " + txt); });
+        const cols = getComputedStyle(pp).gridTemplateColumns.split(" ").length, cards = [...host.querySelectorAll(".pp-c")].map(c => { const q = c.getBoundingClientRect(); return q.right <= host.getBoundingClientRect().right + 1 && q.left >= host.getBoundingClientRect().left - 1; });
+        out[w] = { bad, cols, inside: cards.every(Boolean), name: longest.nm }; host.remove(); }
+      return out;
+    });
+    for (const w of [330, 420, 900]) { assert.deepEqual(r[w].bad, [], "no word is split at " + w + " px: " + JSON.stringify(r[w])); assert.ok(r[w].inside, "cards inside the column at " + w); }
+    assert.equal(r[330].cols, 1, "a narrow column is a list"); assert.equal(r[420].cols, 1); assert.equal(r[900].cols, 3, "a wide card keeps three side by side");
+  });
+});
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);

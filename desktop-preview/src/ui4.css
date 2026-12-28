@@ -2755,3 +2755,19 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-desk .it .pp-c button.pp-go:not(.lnk){background:#2a2418 !important;color:#f7f0de !important;border-color:#2a2418 !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen] .pp .pb{color:#fff !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .it button.pp-out:not(.lnk){background:#fffaf0 !important;color:#2a2418 !important;border:1px solid #2a241866 !important}
+
+/* Filter boxes are never narrower than their longest option ("All relationshi" was cut off at 150%) */
+html body .shell main.view select{min-width:max-content !important;width:auto;box-sizing:border-box;padding-right:28px}
+/* Choose-a-person: names break between words, never inside one; a narrow column turns the row of cards into a list */
+html body .pp .pp-n{overflow-wrap:normal !important;word-break:normal !important;hyphens:none !important}
+.pp-wrap{container-type:inline-size;container-name:pp}
+@container pp (max-width:640px){
+ .pp,.pp.pp-2,.pp.pp-3,.pp.pp-4{grid-template-columns:1fr !important}
+ .pp-c{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
+ .pp-c .pp-top,.pp-c .pp-role,.pp-c .pp-want{grid-column:1}
+ .pp-c .pp-go,.pp-c .pp-lock{grid-column:2;grid-row:1 / span 3;width:auto !important;min-width:150px;align-self:center}
+}
+html body .shell main.view .people-filter{min-width:max-content !important}
+html[data-ch57] .ch57-toolbar .people-filters,html body .shell main.view[data-screen="People"] .people-filters{display:flex !important;flex-wrap:wrap !important;gap:8px 14px !important;align-items:end}
+html body .shell main.view[data-screen="People"] .people-filters button{white-space:nowrap !important;flex:none}
+html body .shell main.view select{padding-right:34px}

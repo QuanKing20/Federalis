@@ -32,6 +32,9 @@ test("launcher: every page fits the window at laptop sizes and Windows scaling o
             if (r.right > iw + 1 || r.left < -1) { out.push("off the window (" + Math.round(r.right) + " of " + iw + "): " + what); continue; }
             const c = clipped(e, r); if (c) out.push(c + ": " + what);
           }
+          // a filter box must be wide enough for the words it shows ("All relationshi" is a defect)
+          const cv = document.createElement("canvas").getContext("2d");
+          document.querySelectorAll("main.view select").forEach(sel => { if (!sel.offsetParent) return; const cs = getComputedStyle(sel); cv.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; const need = cv.measureText(sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : "").width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight); if (need > sel.getBoundingClientRect().width + 1) out.push("filter box cuts its text (" + Math.round(need) + " needed, " + Math.round(sel.getBoundingClientRect().width) + "): " + (sel.options[sel.selectedIndex] || {}).text); });
           return { sw: d.scrollWidth, iw, out: out.slice(0, 3) };
         });
         if (r.sw > r.iw + 1 || r.out.length) bad[`${w}x${h} ${t}`] = r.sw > r.iw + 1 ? [`page is ${r.sw} wide in a ${r.iw} window`, ...r.out] : r.out;
