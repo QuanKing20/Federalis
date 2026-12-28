@@ -223,7 +223,7 @@ test("letting it lose on the record is remembered by the carrier", () => {
 });
 test("asking another member to carry a doomed bill costs a slot and changes the carrier", () => {
   const g = setup(0);
-  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);const C=cmte(b.ch,b.cm);for(const id of C.mem){const m=who(id);if(m&&!m.P&&id!=C.chair)m.ideo=9}G.cap=3;fbTick()})()`);
+  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);const C=cmte(b.ch,b.cm);for(const id of C.mem){const m=who(id);if(m&&!m.P&&id!=C.chair)m.ideo=9}G.cap=3;fbCarrierBest=b=>({m:members(b.ch).find(x=>!x.P&&x.id!=b.carry),n:9,of:17,need:9});fbTick()})()`); // the action itself; whether an offer is made is tested below
   const c = CARDS(g, "fbdoom")[0];
   assert.ok(c.opts.includes("fbcarry"), "an alternative carrier exists: " + c.opts);
   const before = g.run(`G.bills.find(x=>x.id==G.fbT).carry`);
@@ -345,4 +345,31 @@ test("the player sees every card about their bill in the other chamber on the de
   g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);G.inbox.forEach(i=>{if(i.bill==b.id&&i.st=="open"&&i.sub!="fbdoom")i.st="done"});b.st="calendar";b.cal=0;b.sched=0;b.idle=0;b.sc={lv:0,ym:0};b.fbq3=null;G.inbox.forEach(i=>{if(i.sub=="fbdoom")i.st="done"});b.fbs=null;fbTick()})()`);
   const d2 = J(g, `officeWork().inbox.filter(i=>i.bill==G.fbT).map(i=>i.sub||i.k)`);
   assert.ok(d2.some(x => x == "fb" || x == "fbstall"), "the Following card is on the desk: " + d2.join(","));
+});
+test("a different carrier is offered only when it adds committee votes, and the new count is shown before the player pays", () => {
+  const g = setup(0);
+  g.run("fbTick()");
+  turnAgainst(g, 8);
+  g.run("tick()");
+  const c = J(g, `G.inbox.filter(i=>i.sub=="fbdoom"&&i.bill==G.fbT&&i.st=="open").map(i=>({mid:i.mid,opts:i.opts.map(o=>({id:o.id,l:o.l}))}))`);
+  assert.equal(c.length, 1);
+  const car = c[0].opts.find(o => o.id == "fbcarry");
+  if (car) assert.match(car.l, /: \d+ of \d+ votes, \d+ needed/, car.l);
+  else { const t = c[0].opts.find(o => o.id == "talk"); assert.ok(t && c[0].mid, "no carrier helps, so a member within reach is offered: " + JSON.stringify(c)); }
+  // the claim is true: put the offered carrier in place and count
+  if (car) {
+    const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);const i=G.inbox.find(i=>i.sub=="fbdoom"&&i.st=="open");G.cap=2;const C=cmte(b.ch,b.cm),M=C.mem.map(who).filter(Boolean);const before=yesN(M,b,b.ver[b.ch]||b.p);inboxAct(i.id,"fbcarry");return{before,after:yesN(M,b,b.ver[b.ch]||b.p)}})()`);
+    assert.ok(r.after > r.before, JSON.stringify(r));
+  }
+});
+test("when no other carrier would change the count, the card offers none", () => {
+  const g = setup(0);
+  g.run("fbTick()");
+  turnAgainst(g, 8);
+  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);fbCarrierBest=()=>null;})()`);
+  g.run("tick()");
+  const o = J(g, `G.inbox.filter(i=>i.sub=="fbdoom"&&i.bill==G.fbT&&i.st=="open").map(i=>i.opts.map(x=>x.id))`);
+  assert.equal(o.length, 1);
+  assert.ok(!o[0].includes("fbcarry"), JSON.stringify(o));
+  assert.ok(o[0].includes("talk"), JSON.stringify(o));
 });
