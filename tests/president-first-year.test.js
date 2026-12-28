@@ -3,8 +3,8 @@
 const test = require("node:test"), assert = require("node:assert/strict");
 const { previewLoader } = require("../tools/qa/play/preview-load");
 const load = previewLoader(), E = (g, c) => g.run(c), J = (g, c) => JSON.parse(g.run(`JSON.stringify(${c})`));
-function start(off, sd = 5, pre = 3) {
-  const g = load(); E(g, `newGame({st:"OH",pt:"D",sd:${sd},nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){};for(let i=0;i<${pre};i++){G.en=null;tick(1)}G.inbox=[];G.mm=[];G.off=${off};syncSeat();setExec(${off === 2 ? '"pres"' : '"gov"'},G.me)`); return g;
+function start(off, sd = 5, pre = 3, who = 'st:"OH",pt:"D"') {
+  const g = load(); E(g, `newGame({${who},sd:${sd},nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){};for(let i=0;i<${pre};i++){G.en=null;tick(1)}G.inbox=[];G.mm=[];G.off=${off};syncSeat();setExec(${off === 2 ? '"pres"' : '"gov"'},G.me)`); return g;
 }
 const call = g => E(g, 'G.sx.st=[];{const s=STY.pgv.mk("ID",{k:"jobs",w:3});s.t=STY.pgv.title(s);s.pend=1;s.due=G.n.q+2;s.askId=1}');
 test("a governor's call says what the governor wants, on the desk and in the file", () => {
@@ -60,6 +60,29 @@ test("a President's bill is priced for the nation, requested rather than introdu
   const i = E(g, "impactH(DR)"); assert.match(i, /this costs \$600 million a year across the nation/); assert.doesNotMatch(i, /0\.0B/);
   E(g, 'document.documentElement.dataset=document.documentElement.dataset||{};document.documentElement.dataset.ch97="1"'); const d = E(g, "vD()"); assert.match(d, /requested by President QA/); assert.match(d, /id="dbtn2" onclick="dfReview\(\)"/); assert.ok(d.indexOf('id="dbtn2"') < d.indexOf('id="ttl"'), "above the title box");
   E(g, 'dfReview()'); assert.match(E(g, "rDside()"), /Final check before filing/);
+});
+test("refusing a leader's price is counted on the desk, costs votes only in their chamber, and is named after the vote", () => {
+  let told = 0, named = 0, close = 0;
+  for (let sd = 1; sd <= 10; sd++) { const g = start(2, sd, 3, 'st:"TX",pt:"R"'); E(g, 'while(G.n.q%4!==2)G.n.q++;G.inbox=[];G.ex.bd={};G.ex.bud={};bOpen()');
+    const L = J(g, `(()=>{const B=G.ex.bud,m=who(G.ld.USS.lead);B.rd=1;B.st="talks";const pick=[[1,1,0],[2,1,0]][${sd}%2];B.req.edu=pick[0];B.req.hlt=pick[1];B.req.inf=pick[2];B.dem=[{id:m.id,k:"edu",d:1,t:m.nm+" runs the U.S. Senate and wants one more step"}];return{nm:m.nm,fx:bSnubFx()}})()`);
+    if (!L.fx.length) continue; assert.equal(L.fx.length, 1); assert.equal(L.fx[0].ch, "USS");
+    const h = E(g, "budH()"); assert.ok(h.includes(`runs the U.S. Senate.</b> If you refuse their price, expect to lose about ${L.fx[0].lost} vote`), h.slice(0, 300)); assert.ok(h.includes(`Refuse ${L.nm.replace(/'/g, "&#39;")} and take the vote`)); told++;
+    const v = J(g, '(()=>{const d=G.ex.bud.dem;bVoteF();const a=G.ex.bud.votes,m=msg;G.ex.bud.vq=null;G.ex.bd={};if(G.ex.bud.st==="done")return{pass:1};G.ex.bud.dem=[];bVoteF();return{a,m,b:G.ex.bud.votes}})()'); if (v.pass) continue;
+    assert.equal(v.a[0][1], v.b[0][1], "the House is untouched"); const lost = v.b[1][1] - v.a[1][1]; close = Math.max(close, Math.abs(lost - L.fx[0].lost)); if (lost > 0) { named++; assert.match(v.m, new RegExp(`${L.nm}, whose price you refused, held back ${lost} senator`)); } }
+  assert.ok(told >= 5 && named >= 3, `told ${told}, named ${named}`); assert.ok(close <= 12, `the warning was off by ${close}`);
+});
+test("a leader's price never sinks a budget that has the votes", () => {
+  let n = 0; for (let sd = 1; sd <= 8; sd++) for (const r of ["1,1,0", "1,1,1", "0,1,1"]) { const g = start(2, sd, 1, 'st:"TX",pt:"R"'); const v = J(g, `(()=>{while(G.n.q%4!==2)G.n.q++;G.ex.bd={};G.ex.bud={};bOpen();const B=G.ex.bud;[B.req.edu,B.req.hlt,B.req.inf]=[${r}];if(!bTally().ok)return null;bSubmit();if(!B.dem.length)return null;const id=B.dem[0].id;bAccept(0);return[bTally().ok,B.dem.some(d=>d.id===id),bSnubFx().length]})()`);
+    if (v) { n++; assert.deepEqual(v, [true, false, 0]); } }
+  assert.ok(n >= 3, String(n));
+});
+test("letters about the old home state's layoffs, homes and hiring do not reach a President; tariffs do", () => {
+  const n = (off, sub) => { const g = start(off); E(g, `G.inbox=[];ecnPost("Steel","lab","${sub}",null,"Unemployment in GA climbed. They want the state to act.")`); return J(g, 'G.inbox.filter(i=>i.k==="ecn").map(i=>i.body)'); };
+  for (const s of ["lay", "hou", "hot"]) { assert.equal(n(2, s).length, 0, s); assert.equal(n(1, s).length, 1, s); } const t = n(2, "tar"); assert.equal(t.length, 1); assert.doesNotMatch(t[0], /GA|the state/);
+});
+test("a department does not propose the opposite of a rule that was approved", () => {
+  for (const [off, l] of [[2, "F"], [1, "S"]]) { const g = start(off); const P = J(g, "RULEOPP").filter(p => J(g, `Object.keys(${l === "F" ? "RULESF" : "RULES"}).some(k=>ruleSet("${l}",k).some(R=>R[0]===${JSON.stringify(p[0])}))`)); assert.ok(P.length >= 1);
+    for (const p of P) for (const [a, b] of [p, [p[1], p[0]]]) { const r = J(g, `(()=>{const id=Object.keys(${l === "F" ? "RULESF" : "RULES"}).find(k=>ruleSet("${l}",k).some(R=>R[0]===${JSON.stringify(a)})),has=()=>exRules("${l}",{id}).some(R=>R[0]===${JSON.stringify(b)});G.ex.rm={};G.ex.ord=[];const x=has();exRuleSet("${l}",[${JSON.stringify(a)}],1);const y=has();G.n.q+=60;const z=has();G.n.q-=60;exRuleSet("${l}",[${JSON.stringify(a)}],0);return[x,y,z,has()]})()`); assert.deepEqual(r, [true, false, false, true], a); } }
 });
 test("small wording: tax totals, approval labels, zero growth, lawsuits and state names", () => {
   const g = start(2); assert.equal(E(g, "f1(-0.02)"), "0.0"); assert.equal(E(g, "f1(-0.06)"), "-0.1");

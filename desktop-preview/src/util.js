@@ -3,6 +3,8 @@
 const MW_POLICY_RANGE=Object.freeze([7.25,30]);
 const STATE_TAX_POLICY_RANGE=Object.freeze({inc:Object.freeze([0,20]),sal:Object.freeze([0,12]),corp:Object.freeze([0,15]),prop:Object.freeze([0,4])});
 /* English number agreement for generated sentences: nn(1,"seat") is "1 seat", nn(2,"seat") is "2 seats" */
+/* bring a part of the page into view without nudging the fixed frame around it (scrollIntoView also scrolls the page itself, which cut the top bar) */
+function bringIn(e,block){if(!e||!e.scrollIntoView)return;e.scrollIntoView({block:block||"start"});const r=document.documentElement;if(r)r.scrollTop=0;if(document.body)document.body.scrollTop=0}
 const nn=(n,w,pw)=>`${n} ${Math.abs(n)==1?w:(pw||w+"s")}`;
 /* "a" or "an" by sound: vowels, and the numbers spoken with a vowel (8, 11, 18, 80-89, 800-899) */
 const aAn=w=>{w=String(w);const n=/^\d+/.exec(w);if(n){const v=+n[0];return v==8||v==11||v==18||(v>=80&&v<90)||(v>=800&&v<900)?"an":"a"}return/^[aeiou]/i.test(w)?"an":"a"};

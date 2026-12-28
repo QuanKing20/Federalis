@@ -138,7 +138,7 @@ function xgNomH(n, l, bare) {
 const xgOpts = it => `<div class="xg-act">${it.opts.map((o, i) => `<button class="${i ? "s" : ""}" onclick="${it.sub === "bud" && o.id === "go" ? `xgBudgetGo(${it.id})` : `inboxAct(${it.id},'${o.id}')`}">${xgE(o.l)}</button>`).join("")}</div>`;
 // "Open the budget desk", from any page (inboxAct calls xgBudgetShow): open the Budget section and bring it into view.
 function xgBudgetGo(id) { inboxAct(id, "go"); }
-function xgBudgetShow() { XGV.open.bud = true; setTimeout(() => { const e = document.querySelector(".xg-levers .xg-acc[open]") || document.querySelector(".xg-levers"); if (e && e.scrollIntoView) e.scrollIntoView({ block: "start" }); }, 60); }
+function xgBudgetShow() { XGV.open.bud = true; setTimeout(() => { const e = document.querySelector(".xg-levers .xg-acc[open]") || document.querySelector(".xg-levers"); bringIn(e); }, 60); }
 // Line-item veto (44 states): the governor may strike spending items; the legislature votes on putting them back. A choice here also means signing the rest.
 const ilvSet = (id, i) => { const k = "i" + id, a = G.act[k] || [], j = a.indexOf(i); G.act[k] = j >= 0 ? a.filter(z => z !== i) : [...a, i].sort((p, q) => p - q); if (G.act[k].length && G.act["x" + id] === undefined) G.act["x" + id] = 1; msg = G.act[k].length ? "You will sign the bill and strike the items marked. The legislature can vote to restore them." : "No items marked: the bill will be signed as passed."; render() };
 function xgIlv(b) {
