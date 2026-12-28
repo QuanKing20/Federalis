@@ -7,7 +7,7 @@ let GAME = null, B = null, SAVE = null;
 nodeTest.after(async () => { if (B) await B.close(); if (GAME) { GAME.server.close(); if (GAME.server.closeAllConnections) GAME.server.closeAllConnections(); } });
 // Twelve quarters of a real career, so the legislature has passed laws and the game has reviewed some of them.
 async function laws(w, h) {
-  if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47871, desktop: true }); await GAME.listen(); B = await chromium.launch({ args: ["--disable-gpu"] }); }
+  if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30877, desktop: true }); await GAME.listen(); B = await chromium.launch({ args: ["--disable-gpu"] }); }
   const p = await (await B.newContext({ viewport: { width: w, height: h } })).newPage();
   await p.goto(GAME.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(600);
   if (!SAVE) SAVE = await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 11, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 14; i++) tick(1); return saveText(); });

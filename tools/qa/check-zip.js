@@ -30,9 +30,17 @@ async function checkDir(dir, { log = console.log, port = 47940 } = {}) {
       await next.first().click(); await page.waitForTimeout(250);
       if (pages > 60) break;
     }
+    // The creator shows one painting per look, so every identity is also fetched and decoded at every age it was painted at.
+    const lib = await page.evaluate(async () => {
+      const L = PFL.flatMap(e => e.b.map(b => "assets/portraits/" + e.i + "abcdefghij"[b] + ".webp")), bad = []; let k = 0;
+      await Promise.all(Array.from({ length: 12 }, async () => { while (k < L.length) { const u = L[k++], i = new Image(); i.src = u; try { await i.decode(); } catch (e) { bad.push(u); } } }));
+      return { people: PFL.length, files: L.length, bad };
+    });
+    if (lib.bad.length) problems.push(lib.bad.length + " paintings do not load, first " + lib.bad[0]);
+    if (lib.people < 269) problems.push("only " + lib.people + " people in the portrait library");
     if (shown < 100) problems.push("only " + shown + " creator portraits were shown");
     for (const [f] of Object.entries(inv)) { /* every listed file is served */ }
-    log("checked " + pages + " creator pages, " + shown + " portraits, " + Object.keys(inv).length + " inventory files");
+    log("checked " + pages + " creator pages, " + shown + " portraits on the wall, " + lib.people + " people in " + lib.files + " paintings, " + Object.keys(inv).length + " inventory files");
   } finally { await browser.close(); game.server.close(); }
   return problems;
 }

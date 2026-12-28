@@ -6,6 +6,7 @@ on:
       - 'desktop-preview/**'
       - 'tools/qa/check-zip.js'
       - 'tools/qa/fetch-node.js'
+      - 'tools/qa/index-file-start.cjs'
       - '.github/workflows/windows-zip-start.yml'
   workflow_dispatch:
 permissions:
@@ -139,6 +140,11 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright
           npx playwright install chromium
           node tools/qa/check-zip.js "$env:RUNNER_TEMP\Republic.zip"
+      - name: Open index.html as a file, with no launcher, in Edge, Chrome and Firefox
+        shell: pwsh
+        run: |
+          npx playwright install firefox
+          node tools/qa/index-file-start.cjs "$env:REPUBLIC_DIR" msedge chrome firefox
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
