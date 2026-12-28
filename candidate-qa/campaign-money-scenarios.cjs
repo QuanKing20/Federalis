@@ -13,14 +13,14 @@ const SC={
  "governor re-election":{pre:"G.n.q=(calNext('gov')-2027)*4-3;setExec('gov',G.me,'won');G.off=1;G.run='gov'",nid:70},
  "U.S. Senate run, recognition 22":{pre:"G.n.q=(calNext('uss')-2027)*4-3;G.run='uss'",nid:22},
  "governor challenger, recognition 22":{pre:"G.n.q=(calNext('gov')-2027)*4-3;G.run='gov'",nid:22}};
-for(const [name,sc] of Object.entries(SC)){if(ONLY&&!name.includes(ONLY))continue;for(const arm of["old","new"]){let n=0,won=0,nid=0,sp=0,err=0;
- for(let sd=1;sd<=N;sd++){const g=runtime(root),run=s=>g(s);
+for(const [name,sc] of Object.entries(SC)){if(ONLY&&!name.includes(ONLY))continue;for(const arm of(process.env.ARM?[process.env.ARM]:["old","new"])){let n=0,won=0,nid=0,sp=0,err=0,nom=0;
+ for(let sd=1+(+process.env.SEED0||0);sd<=N+(+process.env.SEED0||0);sd++){const g=runtime(root),run=s=>g(s);
   try{run("render=()=>{};startFresh();newGame({st:'"+sts[sd%sts.length]+"',pt:"+(sd%2?"'D'":"'R'")+",sd:"+sd+",nm:'A B',start:'office',age:45})");
    if(arm=="old")run("fundViab=()=>1");
    run("G.yrs=8;G.me.hi=1;"+(sc.nid==null?"":"G.me.nid="+sc.nid+";")+sc.pre+";G.camp=null;ensureCamp(1);G.me.acc=[1,2,3,4].map(i=>({q:0,t:'L'+i,iss:['edu'],ch:'SH'}));globalThis.LC=G.camp");
    if(!run("!!LC"))continue;
    for(let q=0;q<16;q++){if(run("LC.res?1:0")==1)break;run("G.cap=Math.max(G.cap,3);if(G.camp===LC&&!LC.dead){"+(GR?"fundRaise();appear('u');localPress();volunteerDrive()":"fundRaise();appear('u');{const t=G.cash>=adAmt(G.camp,0,'nat')?0:3;if(G.cash>=adAmt(G.camp,t,'nat'))adBuy('rec',t)}")+"}");run("tick(1)")}
-   const r=JSON.parse(run("JSON.stringify({res:!!LC.res,win:!!(LC.res&&LC.res.winner===G.me),nid:cs(LC,G.me).nid,sp:cs(LC,G.me).sp*1000*mfac(contestOffice(LC),G.home)})"));
-   if(!r.res)continue;n++;nid+=r.nid||0;sp+=r.sp||0;if(r.win)won++}catch(e){err++}}
- out[name+" / "+arm]={decided:n,won,avgNid:+(nid/Math.max(1,n)).toFixed(1),avgSpentUSD:Math.round(sp/Math.max(1,n)),errors:err}}}
+   const r=JSON.parse(run("JSON.stringify({res:!!LC.res,win:!!(LC.res&&LC.res.winner===G.me),nom:!!(LC.res&&(LC.res.D===G.me||LC.res.R===G.me)),nid:cs(LC,G.me).nid,sp:cs(LC,G.me).sp*1000*mfac(contestOffice(LC),G.home)})"));
+   if(!r.res)continue;n++;if(r.nom)nom++;nid+=r.nid||0;sp+=r.sp||0;if(r.win)won++}catch(e){err++}}
+ out[name+" / "+arm]={decided:n,nominee:nom,won,avgNid:+(nid/Math.max(1,n)).toFixed(1),avgSpentUSD:Math.round(sp/Math.max(1,n)),errors:err}}}
 console.log(JSON.stringify(out,null,1));
