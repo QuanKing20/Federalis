@@ -58,6 +58,14 @@ nodeTest("launcher: campaign moves say what they do, one poll figure, public eth
       await show("History"); const hit = await p.evaluate(() => { const a = document.querySelector(".history-report>.subnav").getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(document.querySelector(".history-report header h2, .history-report header h1")); const b = r.getBoundingClientRect(); return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; });
       assert.equal(hit, false, `the History tabs do not cover the title at ${w}x${h}`);
     }
+    // reading comfort: no body text under 12 pixels on Economy, and paragraphs stay near 80 characters a line
+    await p.setViewportSize({ width: 1706, height: 919 });
+    for (const [t, s] of [["Office", ".it>p"], ["Economy", ".gv-card>p.m"], ["Justice", ".just-brief>p.m"], ["State", ".nation-conditions>p.m"]]) {
+      await show(t);
+      const w = await p.evaluate(s => [...document.querySelectorAll("#main-content " + s)].filter(e => e.offsetHeight).map(e => { const r = document.createRange(); r.selectNodeContents(e); const n = new Set([...r.getClientRects()].map(x => Math.round(x.top / 6))).size; return n > 2 ? e.textContent.length / n : 0; }), s);
+      assert.ok(w.length, t + ": the paragraphs are there"); assert.ok(Math.max(...w) <= 88, `${t}: characters a line ${w.map(Math.round)}`);
+    }
+    await show("Economy"); const tiny = await p.evaluate(() => [...document.querySelectorAll(".kp>span")].map(e => parseFloat(getComputedStyle(e).fontSize))); assert.ok(tiny.length && Math.min(...tiny) >= 12, "Economy tiles: " + tiny);
     assert.deepEqual(faults, []);
   } finally { await browser.close(); game.server.close(); if (game.server.closeAllConnections) game.server.closeAllConnections(); }
 });

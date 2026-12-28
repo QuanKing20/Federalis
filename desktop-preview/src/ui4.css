@@ -3268,3 +3268,12 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 @media(max-width:1250px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"] .rkv-a .rk-board{grid-template-columns:minmax(0,1fr)}html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"] .rkv-a .rk-board>:is(.rk-moves,.rk-crew){grid-column:1;grid-row:auto}}
 /* In a narrow window the History tabs take their own line instead of sitting on the title */
 @media(max-width:1000px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"] .history-report>.subnav{margin:8px 0 10px!important}}
+/* Reading comfort (found with a design checker, Dec 28): no single word alone on a last line, no paragraph wider than about 80 characters, no body text under 12 pixels, room between lines and around the chamber's figures */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content :is(p,li,dd,small){text-wrap:pretty}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content :is(h2,h3,h4){text-wrap:balance}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content :is(.it>p,.gv-card>p.m,.nation-conditions>p.m,.just-brief>p.m,p.xg-none){max-width:60ch}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"] .c>p.m{max-width:60ch}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"] article>p{max-width:60ch}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .kp>span.ch79-readable{font-size:calc(12.5px*var(--ts,1))!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content :is(.cpj-s>em,p.cpn-key,.lgx-figures dd small){line-height:1.4!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"] .lgx-figures>div{padding:8px 10px!important}
