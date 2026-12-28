@@ -30,6 +30,12 @@
 - The front page comes first and the archive search moves below it (on top under All stories). Rules and sources: `docs/research/newspapers.md`. Tests: `tests/press-desk.test.js`.
 - Known: the separate older build in root `src/` keeps the old press page.
 
+## Dec 28 THE EMPTY AND PLAIN SCREENS (graphics thread)
+- History before the first act shows one empty state (four kinds of entry, four ways to start) instead of a row of zeros and three empty boxes; the figures, voting record and milestones join once they have something in them (`chamber-ch70.js`, `history()`).
+- Elections, "What is moving the race": full width under the moves. `rkForces/rkForcesH` (raceview.js) draw the published poll's own terms from the player's side; `RKFORCE` holds the one-line note for each. Add a note there when a new term is added to `termsOf`. No total is shown, because the poll carries a margin of error.
+- Played two years (Tessa Monroe, Michigan, real buttons, scripted choices) and redid the three weakest screens: Save & load (`svCardH`, one card per slot; the autosave card has no Save button), Settings (two columns; the older layouts are folded under "Other page layouts", every control kept; the Audio row, which adjusted nothing, is gone) and the filing sheet (`dfFileH`, drafting.js).
+- Test: `tests/launcher-weakest-1231.test.js`; `autosave-keeps-career` follows the cards with the same rules.
+
 ## Dec 28 CAMPAIGN MOVES AS CARDS, FIRST CHAPTER (`claude/desktop-launcher-1228b`)
 
 - Elections, "This quarter's moves" (`rkOps`/`rkCard`, raceview.js): one card per move, in the look of the campaign plans. Each figure is the move tried on a copy of the race (`campaignOutlook`); `tests/launcher-moves-1231.test.js` presses every button and compares. A town hall states favorability only, because the evening also moves what voters care about. Ad and field figures leave out what the same money would have done if kept for election week (about 0.01 points on a $160k buy in the tested race); the page says kept money buys ads.

@@ -79,12 +79,13 @@
   const entry = f => `<li class="ch70-ev k-${f.k}" data-kind="${f.k}"><time>${E(ql(f.q))}</time><span class="ch70-badge">${E(f.k==="word"&&f.d.startsWith("Endorsement")?"Backing":KINDS[f.k])}</span><p><b>${E(f.t)}</b>${f.d ? `<small>${E(f.d)}</small>` : ""}</p></li>`;
   function facts() {
     const me = G.me, off = typeof OFFN === "function" ? OFFN() : "", yrs = pubYrs(), ne = nextElection(), nb = (G.bills || []).length;
-    return `<li>${E(off || "Public life")} · ${plural(yrs, "year")} in public life.</li><li>${plural(nb, "bill is", "bills are")} before the legislature.</li>${ne ? `<li>Next election: ${E(ne)}.</li>` : ""}`;
+    return `${typeof cpFresh === "function" && cpFresh() ? "" : `<li>${E(off || "Public life")} · ${plural(yrs, "year")} in public life.</li>`}<li>${plural(nb, "bill is", "bills are")} before the legislature.</li>${ne ? `<li>Next election: ${E(ne)}.</li>` : ""}`;
   }
   function emptyRecord() {
     const w = el("div", "ch70-empty");
-    w.innerHTML = `<h3>Your record starts with your first act</h3><p>Nothing has been recorded yet. Each of these appears here, dated, the quarter it happens:</p><ul class="ch70-will"><li><b>Milestones</b> such as an election won or lost</li><li><b>Laws</b> that carry your name, with what they did</li><li><b>Promises</b> you made and how the recorded vote judged them</li><li><b>Key votes</b> on your bills and on bills that became law</li></ul><ul class="ch70-facts">${facts()}</ul>`;
-    const row = el("div", "ch70-actions"); row.append(go("Open the Chamber", "Legislature", "ch70-go"), go("Draft a bill", "Draft"), go("Meet colleagues", "People")); w.append(row); return w;
+    const kinds = [["ballot", "Milestones", "An election won or lost, a new office"], ["quill", "Laws", "Each one that carries your name, and what it did"], ["handshake", "Promises", "What you said, and how the recorded vote judged it"], ["gavel", "Key votes", "Your votes on your own bills and on bills that became law"]];
+    w.innerHTML = `<h3>Your record starts with your first act</h3><p>Nothing is on it yet. The quarter something happens, it appears here with its date.</p><ul class="ch70-will">${kinds.map(([i, t, d]) => `<li>${typeof ic === "function" ? `<i class="ch70-wi">${ic(i, 20)}</i>` : ""}<b>${t}</b><span>${d}</span></li>`).join("")}</ul><ul class="ch70-facts">${facts()}</ul>`;
+    const row = el("div", "ch70-actions"); row.append(go("Draft a bill", "Draft"), go("Open the Chamber", "Legislature"), go("Open Laws", "Laws"), go("Meet colleagues", "People")); w.append(row); return w;
   }
   function chips(ws, list) {
     const n = k => list.filter(f => f.k === k).length, bar = el("div", "ch70-chips"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Show in the record");
@@ -139,20 +140,24 @@
       ledger.append(el("p", "m ch70-none", "Nothing of this kind is recorded yet.")); ledger.querySelector(".ch70-none").hidden = true;
       ledger.append(el("p", "m ch70-note", "Only dated entries the game stored appear here. The full roll-call list, with search, is in Voting record."));
     }
+    // A box with nothing in it stays out of the page: before the first act there is one empty state, and each panel joins once it has something to show.
+    const me = G.me, rolls = (me.vs || []).reduce((a, n) => a + (n || 0), 0) || (typeof recOf === "function" ? recOf(me).length : 0), stones = tl && tl.querySelector("ol li");
+    const none = !list.length && !rolls && !word && !(me.acc || []).length;
     const side = el("div", "ch70-side"), low = el("div", "ch70-low");
-    if (V === "A") { for (const c of [votes, word]) if (c) side.append(c); }
-    else { for (const c of [word, votes, laws, allies]) if (c) low.append(c); }
+    if (V === "A") { for (const c of [rolls ? votes : null, word]) if (c) side.append(c); }
+    else { for (const c of [word, rolls ? votes : null, laws, allies]) if (c) low.append(c); }
     // the untouched timeline survives, collapsed, so the production record is complete in both designs
-    if (tl) { const d = el("details", "c ch70-oldtl"); d.innerHTML = `<summary>Milestones and career moves (latest 14)</summary>`; d.append(tl.querySelector("ol, p") || tl); (V === "A" ? side : low).append(d); }
+    if (stones) { const d = el("details", "c ch70-oldtl"); d.innerHTML = `<summary>Milestones and career moves (latest 14)</summary>`; d.append(tl.querySelector("ol, p") || tl); (V === "A" ? side : low).append(d); }
     const row = el("div", "ch70-actions"); row.append(go("Open the Chamber", "Legislature"), go("Draft a bill", "Draft"), go("Open Laws", "Laws"), go("Meet colleagues", "People"));
     sheet.classList.add("ch70-sheet");
-    ws.append(sheet);
-    if (V === "A") { const grid = el("div", "ch70-grid"); const left = el("div", "ch70-left"); left.append(ledger); for (const c of [laws, allies]) if (c) left.append(c); grid.append(left, side); ws.append(grid); } else { ws.append(ledger, low); }
-    ws.append(row);
+    if (none) { ws.classList.add("ch70-first"); ws.append(ledger); ledger.querySelector("h3").remove(); }
+    else ws.append(sheet);
+    if (none) ; else if (V === "A") { const grid = el("div", "ch70-grid"); const left = el("div", "ch70-left"); left.append(ledger); for (const c of [laws, allies]) if (c) left.append(c); grid.append(left, side); ws.append(grid); } else { ws.append(ledger, low); }
+    if (!none) ws.append(row);
     // empty originals are removed from the page flow (kept hidden so nothing is dropped)
     const orig = el("div", "ch70-orig"); orig.hidden = true; orig.append(cols); ws.append(orig);
     const sub = sec.querySelector(":scope > .subnav"); if (sub) sub.after(ws); else sec.append(ws);
-    for (const c of cs) if (c !== sheet && !ws.contains(c)) orig.append(c);
+    for (const c of cs) if ((none || c !== sheet) && !ws.contains(c)) orig.append(c);
     return true;
   }
 

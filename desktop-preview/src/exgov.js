@@ -277,7 +277,7 @@ function xgSettingsRow() {
   const cur = xgMode(), O = [["", "Original"], ["a", "A · Briefing"], ["b", "B · Cabinet room"]];
   const d = document.createElement("div");
   d.className = "setr"; d.id = "xg-setrow";
-  d.innerHTML = `<div><b>Executive screen (preview)</b><small>Two alternative Executive screens: A puts decisions first, B is a cabinet workspace. Original restores the current screen. Choosing one turns the Executive desk preview off.</small></div><div class="ctl"><select aria-label="Executive screen layout" onchange="xgSet(this.value)">${O.map(x => `<option value="${x[0]}"${cur === x[0] ? " selected" : ""}>${x[1]}</option>`).join("")}</select></div>`;
+  d.innerHTML = `<div><b>Executive</b><small>Decisions first, or a cabinet workspace. Choosing one switches the older desk design off.</small></div><div class="ctl"><select aria-label="Executive screen layout" onchange="xgSet(this.value)">${O.map(x => `<option value="${x[0]}"${cur === x[0] ? " selected" : ""}>${x[1]}</option>`).join("")}</select></div>`;
   at.parentNode.insertBefore(d, at);
 }
 
