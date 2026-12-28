@@ -322,7 +322,7 @@ function pnsCands(){const skip=new Set(),v=typeof vpOf==="function"?vpOf():null;
  for(const k of["hawk","dove","pragmatist"]){const m=all.find(p=>PNL(p)===k&&!out.includes(p));if(m)out.push(m)}for(const m of all){if(out.length>=3)break;if(!out.includes(m))out.push(m)}return out}
 function pnsSet(p,auto){G.ex.nsa={id:p.id,q:G.n.q,lean:PNL(p),auto:auto?1:0};remember(p,"help",auto?.4:1.5,auto?"the White House staff put them forward as National Security Adviser":"you named them National Security Adviser",0);chron(p,"National Security Adviser")}
 const pnsNow=()=>G.ex&&G.ex.nsa&&G.ex.nsa.id!=null?who(G.ex.nsa.id):null;
-STY.pns={gap:99,title:()=>"Name your National Security Adviser",
+STY.pns={gap:99,title:()=>"National Security Adviser",
  scan(){if(!PDF||!EXD()||EXL()!=="F"||(G.ex&&G.ex.nsa)||pnsCands().length<2)return[];return[{key:"pns",sc:G.home,w:9,cool:99,go:()=>STY.pns.mk()}]},
  mk(){const C=pnsCands(),cast={};C.forEach((p,i)=>cast["abc"[i]]={k:"p",id:p.id});
   const t=sxMake("pns",G.home,cast,{c:C.map(p=>p.id),res:0},`The National Security Adviser runs no department and needs no vote of the Senate; the National Security Council’s statute names the Secretaries of State, Defense and Energy, and the adviser sits in when you ask. Whoever you name is one of the two voices you hear when a crisis comes.`,{her:"The President has yet to name a National Security Adviser.",dis:"Critics ask who is advising the President on security."});
@@ -330,7 +330,7 @@ STY.pns={gap:99,title:()=>"Name your National Security Adviser",
  urgent:()=>false,
  step(s){if(!EXD()||EXL()!=="F"){sxEnd(s,"You left the office.");return}if(G.ex&&G.ex.nsa)sxEnd(s,"The post is filled.")},
  ask(s){if(!EXD()||EXL()!=="F"||(G.ex&&G.ex.nsa))return null;const C=s.d.c.map(who).filter(Boolean);
-  return{t:"Name your National Security Adviser",body:s.why,why:"There is no confirmation: the choice takes effect at once and shapes the advice you get in a crisis. A hawk will argue for force, a dove for restraint, and a pragmatist weighs each case. If you leave the post empty the White House staff will put someone forward when the first crisis comes.",dl:3,
+  return{t:"Who will advise you on security?",body:s.why,why:"There is no confirmation: the choice takes effect at once and shapes the advice you get in a crisis. A hawk will argue for force, a dove for restraint, and a pragmatist weighs each case. If you leave the post empty the White House staff will put someone forward when the first crisis comes.",dl:3,
    opts:C.map((p,i)=>({id:"n"+i,l:`Name ${p.nm}`,pick:{mid:p.id,role:pnJob(p).replace(/^./,c=>c.toUpperCase()),want:pnAdv(p)}})).concat([{id:"ign",l:"Leave it for now"}])}},
  act(s,oid){const i=/^n(\d)$/.exec(oid);if(!i||!EXD()||(G.ex&&G.ex.nsa))return false;const p=who(s.d.c[+i[1]]);if(!p)return false;pnsSet(p,0);s.d.res=1;return`${p.nm} is your National Security Adviser. The appointment needs no vote of the Senate.`},
  auto:()=>"The post stayed empty for now."};
