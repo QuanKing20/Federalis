@@ -201,6 +201,9 @@ STY.pcb={gap:99,title:s=>s.d.bad?`The man you freed, ${s.d.pn.nm}, is back in co
  auto:()=>"The story ran without a word from you."};
 SXC.pcb=["#9a8ac9","gavel","Your decision"];
 
+// A new career gets its own number the moment its story state is created (never later, so older saves keep their exact outcomes).
+if(typeof sxInit==="function"){const si0=sxInit;sxInit=function(){const fresh=!G.sx,r=si0.apply(this,arguments);if(fresh&&G.sx&&G.sx.ps==null)G.sx.ps=((G.sx.r|0)&0xffff)+1;return r}}
+
 // ---- Veto showdown: a bill you did not ask for is on your desk ---------------------------------------------------------------------------------------------------------------------------------
 // The executive desk (screens.js `deskH`, `xSet`) already holds the decision. This story names who carried the bill and what passage votes mean for an override (`ovProj`), and puts sign and veto, a call to the sponsor and
 // the public on the desk. U.S. Const. art. I, sec. 7: a bill the President returns unsigned becomes law only if two thirds of each chamber repass it (https://www.law.cornell.edu/constitution/articlei, read 2026-12-28); the game's rule is `ovRule`.

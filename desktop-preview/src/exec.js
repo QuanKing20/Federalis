@@ -261,7 +261,8 @@ function exFiredAct(it,oid,done){const h=who(it.hid);if(!h)return done("That mat
 // ---- clemency: petitions for a pardon or a commuted sentence reach the governor and the President (Constitution, Art. II, sec. 2 for federal offenses; governors' powers differ by state and some
 // need a board, a documented simplification). Petitioners are plain data on the item, never pool people; every roll uses hn so the world's random streams stay untouched.
 // A number that is different for every career (from the story stream's starting state, kept on first use), so names and timing from `hn()` do not repeat across careers.
-function careerSalt(){const X=G.sx;if(!X)return 0;if(X.ps==null)X.ps=((X.r|0)&0xffff)+1;return X.ps}
+// Saves made before this number existed have none and get 0, so their open petitions, pending cases and pardons resolve exactly as they did; only careers started now carry one (set when the story state is first created, see presidency.js).
+function careerSalt(){const X=G.sx;return X&&X.ps||0}
 const PDN={S:[["armed robbery",1,12],["drug trafficking",0,10],["manslaughter",1,15],["burglary",0,8],["check fraud",0,6],["arson",1,14]],F:[["wire fraud",0,10],["drug conspiracy",0,15],["bank fraud",0,9],["tax evasion",0,5],["embezzlement",0,8]]};
 function exClemency(){const l=exLv();if(!l||!chief(l).P)return;const q=G.n.q;if((G.inbox||[]).some(i=>i.sub==="pdn"&&i.st==="open")||hn(q*17+(l=="F"?3:5)+careerSalt()*1.37,77)>.2)return;
  const T=PDN[l],o=T[Math.floor(hn(q+1+careerSalt()*1.37,91)*T.length)],yrs=o[2]+Math.floor(hn(q+2+careerSalt()*1.37,92)*6),srv=Math.max(2,Math.round(yrs*(.45+hn(q+3+careerSalt()*1.37,93)*.35))),good=hn(q+4+careerSalt()*1.37,94)<.6,vic=hn(q+5+careerSalt()*1.37,95)<(o[1]?.55:.25),

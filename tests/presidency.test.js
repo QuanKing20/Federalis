@@ -204,3 +204,15 @@ test("the agenda card closes with the actual state of the agenda", () => {
   g.run("(()=>{const b=G.bills.find(b=>b.req);b.st='dead';G.bills=G.bills.filter(x=>x!==b);(G.done=G.done||[]).push(b)})()"); const dead = card(g);
   assert.match(dead, /Congress killed what you asked for/); assert.notEqual(none, live); assert.notEqual(live, dead);
 });
+test("a save from before the per-career number keeps its petitions, pardons and cases, and loads the same way twice", () => {
+  const g = pres(77); g.run(`G.ex.cr.push({k:'pdn',due:G.n.q+1,l:'F',pn:{nm:'Ora Vance',off:'wire fraud',vio:1,yrs:10,srv:7,good:false,vic:true},full:true});delete G.sx.ps;exClemency()`);
+  const petitions = json(g, "G.inbox.filter(i=>i.sub=='pdn').map(i=>i.pn.nm)"); const text = g.run("saveText()");
+  const after = () => { const h = load(); h.run(`render=function(){}`); h.run(`(()=>{const r=loadText(${JSON.stringify(text)});return typeof r==='string'?r:'ok'})()`);
+    assert.equal(h.run("careerSalt()"), 0, "an old save has no number, so rolls resolve as before");
+    assert.ok(json(h, "G.ex.cr.some(c=>c.pn&&c.pn.nm=='Ora Vance')"), "the pardon granted earlier is still pending with its own name");
+    for (let i = 0; i < 4; i++) h.run("G.en=null;G.cap=4;try{tick(1)}catch(e){}");
+    return json(h, "[G.inbox.filter(i=>i.sub=='pdn'||i.sub=='frd').map(i=>[i.t,i.key]),(G.news||[]).filter(n=>/pardon|clemency|commute/i.test(n.h||'')).map(n=>n.h),G.sx.st.filter(s=>s.k=='pcb').map(s=>s.t),G.ex.cr.map(c=>[c.k,c.due,c.pn&&c.pn.nm])]"); };
+  const a = after(), b = after(); assert.deepEqual(a, b, "the same save gives the same results");
+  assert.equal(g.run("G.sx.ps===undefined"), true);
+  const fresh = pres(78); assert.ok(fresh.run("G.sx.ps>0"), "a new career carries its own number");
+});
