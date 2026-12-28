@@ -402,7 +402,7 @@ function rvOnBallot(){const n=G.me&&G.me.nem;if(!n||!OFC[n.k])return false;const
   const h=k=="gov"?G.gov:k=="uss"?G.USS.find(m=>m.st==G.home&&m.cls==clsOf(yr)):null;return!!h&&h.id===n.id&&willRun(h,k,yr,G.home)}catch(e){return false}}
 // What the player is working toward, in one sentence: what the filing still lacks, so slots go to the real gap. When the rival will be on the ballot for the office
 // they beat you for, a rematch is the first goal; any other office is a different race against a different incumbent.
-function ooFilingLine(){try{const n=G.me&&G.me.nem,r=nemOf(),k=n&&r&&!r.gone&&OFC[n.k]&&rvOnBallot()&&avail(n.k,NEXTY()).ok?n.k:"seat",a=avail(k,NEXTY());if(!a.ok)return a.why||"";const l=legal(k),miss=l.items.filter(i=>!i.ok).map(i=>i.t.toLowerCase()),v=viab(k).s;
+function ooFilingLine(){try{const n=G.me&&G.me.nem,r=nemOf(),k=n&&r&&!r.gone&&OFC[n.k]&&rvOnBallot()&&avail(n.k,NEXTY()).ok?n.k:"seat",a=avail(k,NEXTY());if(!a.ok)return a.why||"";const l=legal(k),miss=l.items.filter(i=>!i.ok).map(i=>reqSay(i.t)),v=viab(k).s;
  return`${k==(n&&n.k)&&n&&k!="seat"?"Rematch for "+KN[k]+", filing":k==(n&&n.k)&&rvOnBallot()?"Rematch for the state legislative seat, filing":"Filing"} for ${NEXTY()}: ${miss.length?"still missing "+miss.join(" and "):"you are legally ready"}; your standing for it is ${v>=.65?"strong":v>=.45?"fair":"weak"}.`}catch(e){return""}}
 // After a defeat the longer path is recognition: it sets what donors give and who takes your calls, and it carries into the next campaign (money held over keeps its real value, 11 CFR 110.3(d)). Reads state only.
 function ooKnownLine(){try{const me=G.me,n=me.nem,k=n&&OFC[n.k]?n.k:null;if(!me.lost||!k||(k!="gov"&&k!="uss"&&k!="pres"))return"";const v=Math.round(me.nid!=null?me.nid:fame());

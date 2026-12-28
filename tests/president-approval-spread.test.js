@@ -29,3 +29,14 @@ test("a President is told what moved approval, on the Office page and in the qua
   g.run('G.apH=[50,50]'); const s0 = '{...qrSnap(),q:4,ap:60}'; const r = JSON.parse(g.run(`JSON.stringify(qrBuild(${s0},1,0,[],"").rows[0])`)); assert.match(r.why, /^Mostly: /);
   assert.ok(b.length > 1000);
 });
+// Gallup's lowest reading for any President: 22%, Truman, 9 to 14 February 1952 (news.gallup.com/poll/23302, opened 2026-12-28).
+test("however bad the news, a President keeps about the lowest approval a real one has had, and worse news still shows", () => {
+  const at = (off, w) => { const g = game(off); g.run(`G.pub=[{q:G.n.q,k:"law",w:${w},t:"x"}]`); return g.run("appr()"); };
+  for (const w of [-45, -100, -400]) { const a = at(2, w); assert.ok(a >= 20 && a <= 22, w + ": " + a); }
+  assert.ok(at(2, -20) > at(2, -26) && at(2, -26) > at(2, -34), "each loss still costs"); assert.equal(at(2, -15), 35); assert.equal(at(2, -10), 40);
+  assert.equal(at(1, -45), 5, "governors are not changed");
+});
+test("the presidency's requirements keep the capitals in U.S. and never read 'not yet of 0'", () => {
+  const g = game(0); g.run('G.run="none"'); const t = g.run('(viab("pres").items||[]).map(i=>reqSay(i.t)).join("|")'); assert.match(t, /governor or U\.S\. senator/);
+  const h = g.run("G.off=1;setExec(\"gov\",G.me);G.run=\"pres\";G.camp=buildContest(\"pres\",calNext(\"pres\")||2028);pollWatchH(\"pres\")"); assert.doesNotMatch(h, /u\.s\. senator|of 0\b/); assert.match(h, /governor or U\.S\. senator/);
+});

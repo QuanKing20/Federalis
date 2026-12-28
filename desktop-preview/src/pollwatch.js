@@ -62,7 +62,7 @@ function pollWatchH(){const me=G.me,h=h0(),job=pwJob(),P=G.pw||[],t=pwTrue(),R=p
  <div class="c"><h3>${ic("target",14)} Race analysis</h3>
   <div class="pwr"><span>Electorate</span><small class="m w9">${dl===null?"A nationwide race has no single district lean.":esc(scope)+" "+(Math.abs(dl)<.5?"is evenly divided":"leans "+lean+" by "+Math.abs(Math.round(dl))+" point"+(Math.abs(Math.round(dl))==1?"":"s")+", "+edge)+"."}</small></div>
   <div class="pwr"><span>Incumbent</span><small class="m w9">${held?"You currently hold this office.":R.C&&R.C.runs===false?"The incumbent is not running for this office.":inc?pwWho(inc)+" currently holds this office.":"The seat is open."}</small></div>
-  <div class="pwr"><span>Your base</span><small class="m w9">${vb&&vb.items&&vb.items.length?vb.items.map(i=>i.t.replace(/ \(.*\)/,"").toLowerCase()+" "+i.have+" of "+i.need).join(", ")+".":"Your record in office is your base."}</small></div>
+  <div class="pwr"><span>Your base</span><small class="m w9">${vb&&vb.items&&vb.items.length?vb.items.map((i,n)=>(n?reqSay:String)(i.t.replace(/ \(.*\)/,""))+": "+(i.need?i.have+" of "+i.need:i.have)).join("; ")+".":"Your record in office is your base."}</small></div>
   ${weak&&weak.fr<1?`<div class="pwr"><span>Biggest gap</span><small class="m w9">${esc(weak.t.replace(/ \(.*\)/,""))}: ${weak.have} against ${weak.need} that a credible campaign usually has. This is a political benchmark, not a filing requirement.</small></div>`:""}
   <p class="m" style="margin-bottom:0">Polls measure opinion now. They cannot show what a campaign, a debate or a scandal will do to it.</p></div>
  </div><div>

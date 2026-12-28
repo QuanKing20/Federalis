@@ -89,7 +89,7 @@ function rkNone(v){
  const rows=opts.map(([k,l,miss])=>{
   const a=avail(k,nx),lg=legal(k);
   const why=nr?"Sitting out this election":!a.ok?a.why:!filingOpen()?"Filing closed":!lg.ok?lg.bar:"";
-  const hint=miss&&miss.length?"Eligible. Campaign weaknesses include "+miss.map(i=>i.t.toLowerCase()).join(", ")+".":"You meet the filing requirements.";
+  const hint=miss&&miss.length?"Eligible. Campaign weaknesses include "+miss.map(i=>reqSay(i.t)).join(", ")+".":"You meet the filing requirements.";
   return `<div class="rk-open${why?" lock":""}"><span><b>${esc(l)}</b><small>${why?esc(why):esc(hint)}</small></span><span class="rk-tag ${why?"":"go"}">${why?"not yet":"open"}</span></div>`
  }).join("");
  return`<div class="rk-none"><section class="rk-pane"><header><small>Explore offices · ${nx}</small><h2>${esc(msgT)}</h2></header>${rows?`<div class="rk-opens">${rows}</div>`:""}<p><button onclick="fund()" ${G.cap<1?'disabled title="No schedule slot is left this quarter."':""}>Fundraise <small>(a slot)</small></button></p></section><div class="rk-none-cd">${officialH()}${grPetitionH()}${rkCdView()}</div><aside class="rk-pane">${ladderH()}${recordH()}${lastH()}</aside></div>`}

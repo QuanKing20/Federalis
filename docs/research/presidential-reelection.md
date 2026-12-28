@@ -33,3 +33,4 @@ Everything that moves approval moves a sitting President's 3.5 times as far (`PR
 - 3.5 is chosen to match the spread of real approval. It is not a figure from a study.
 - A President who does nothing is refused the nomination in 16 of 72 careers. No sitting President who sought it has been since 1884; in practice the weak ones (1952, 1968) stepped aside.
 - No honeymoon and no steady decline over the term.
+- A floor: under 35% each further loss counts for less, and approval never goes below 20% (`apprLow`, office.js). Gallup's lowest reading for any President is 22%, Truman, 9 to 14 February 1952: [Gallup, "Update on Gallup's Lowest Presidential Job Approval Rating"](https://news.gallup.com/poll/23302/Update-Gallups-Lowest-Presidential-Job-Approval-Rating.aspx), opened 2026-12-28. 35 and the way losses shrink are our own choice. Governors have no such floor; no source for them has been opened.

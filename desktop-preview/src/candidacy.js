@@ -122,6 +122,8 @@ const VADV=[[/^Years/,"Only time raises this. Every year in office counts."],
  [/^National name/,"Raise your recognition with press, speeches and a record voters have heard of."],
  [/^Name recognition/,"Hold town halls, buy record ads and earn press; recognition builds with each."],
  [/^Campaign funds/,"Use the Raise money action; donors and allies give more as your standing grows."]];
+// A requirement's name inside a sentence: only its first letter goes small, so "U.S." keeps its capitals.
+const reqSay=t=>String(t).charAt(0).toLowerCase()+String(t).slice(1);
 function viabAdvice(k){const v=viab(k),low=(v.items||[]).filter(i=>(i.fr||0)<1).sort((a,b)=>(a.fr||0)-(b.fr||0));if(!low.length)return null;
  const w=low[0],a=VADV.find(x=>x[0].test(w.t));return{item:w.t,have:w.have,need:w.need,text:a?a[1]:"Build this up before you declare.",more:low.slice(1).map(i=>i.t)}}
 function viabAdviceH(k,cls){const a=viabAdvice(k);return a?`<div class="n"><small class="${cls}"><b>Holding you back: ${esc(a.item)}</b> (${esc(String(a.have))}${a.need?" of "+esc(String(a.need)):""}). ${esc(a.text)}${a.more.length?" Also short: "+a.more.map(esc).join("; ")+".":""}</small></div>`:""}

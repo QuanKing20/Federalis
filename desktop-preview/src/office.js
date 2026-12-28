@@ -32,7 +32,10 @@ const relLbl=m=>m.bt&&m.rel<0?relBroke(m)?"uneasy after breaking a promise to yo
 // multiplier on the entry, so rules that read the size of an act (ethicsStanding) can take it out again. Entries in older careers have no `m` and keep their size.
 const PRESW=3.5;
 function pub(k,w,t){const m=G.off===2?PRESW:1;w=m>1?+(w*m).toFixed(2):w;CXREV++;if(CXW)CXW.push({pub:1,w,tx:t});G.pub=G.pub||[];G.pub.unshift({q:G.n.q,k,w,t,...(m>1?{m}:{})});if(G.pub.length>150)G.pub.length=150}
-const appr=()=>cl(Math.round(50+(G.pub||[]).reduce((a,e)=>a+wt(e),0)),5,95);
+// Every President keeps the backing of a core of the party. Gallup's lowest reading ever is 22% (Truman, February 1952), so under PRESLOW each further loss counts for less and none goes below PRESFLOOR.
+const PRESLOW=35,PRESFLOOR=20;
+const apprLow=x=>G.off===2&&x<PRESLOW?PRESFLOOR+(PRESLOW-PRESFLOOR)*Math.exp((x-PRESLOW)/(PRESLOW-PRESFLOOR)):x;
+const appr=()=>cl(Math.round(apprLow(50+(G.pub||[]).reduce((a,e)=>a+wt(e),0))),5,95);
 // Job approval without the economy: the election already counts the economy once ("Economic mood" in vs()), so the "Public record" term reads this.
 const apprX=()=>cl(Math.round(50+(G.pub||[]).reduce((a,e)=>a+(e.k=="econ"?0:wt(e)),0)),5,95);
 // Voters hold whoever runs an economy to account for it: a governor for the state's, a president for the nation's. Each quarter the sentiment index of that economy (the same
