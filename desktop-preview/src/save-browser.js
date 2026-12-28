@@ -5,6 +5,13 @@
 const SB={enabled:typeof location!=="undefined"&&new URLSearchParams(location.search).get("storage")==="idb",store:null,metas:Object.create(null),errors:Object.create(null),busy:"",pending:0,ready:false,latest:Object.create(null),seq:0};
 // Track the imported object only in this tab. A pending save from an older
 // career must never dismiss the warning for a newly opened file.
+// Careers kept automatically (see saveBrowserKeepEarlier). SB_ALL is every slot the archive reads.
+const SB_KEPT=["R1","R2","R3","R4","R5","R6","R7","R8"],SB_ALL=["A","1","2","3",...SB_KEPT];
+const SBLoadedFrom=new WeakMap();
+// A career's id lives beside it, never inside the saved game text, so saved bytes stay reproducible. It travels in the slot label (meta.careerId).
+const SBCareerIds=new WeakMap();
+function careerIdOf(g,create){let id=SBCareerIds.get(g);if(!id&&create){id=saveBrowserNewId();SBCareerIds.set(g,id)}return id}
+function careerAdopt(meta){try{if(G&&meta&&meta.careerId)SBCareerIds.set(G,meta.careerId)}catch(e){}}
 const SBUnsavedImports=new WeakSet();
 // A rejected autosave ends the pending write, but the quarter still needs
 // protection. Only an equally recent or newer commit for this career counts.
@@ -15,8 +22,10 @@ function saveBrowserStatusH(){const problems=Object.entries(SB.errors),pending=S
  const unsaved=SBUnsavedImports.has(G);
  const refreshed=SB.continueNotice?'<p role="status">'+esc(SB.continueNotice)+'</p>':"";
  const blocked=!pending&&!unsaved&&!SB.errors.A&&SBUnsavedAutosaves.has(G);
- const notice=blocked?'<div class="c" role="alert">Your latest progress is not saved. <button class="s" onclick="mnGo(\'load\')">Choose a save slot</button></div>':unsaved?'<div class="c" role="status" style="margin:8px 12px"><b>Imported career is not saved in this browser.</b> Save it to a slot before closing. '+
+ let notice=blocked?'<div class="c" role="alert">Your latest progress is not saved. <button class="s" onclick="mnGo(\'load\')">Choose a save slot</button></div>':unsaved?'<div class="c" role="status" style="margin:8px 12px"><b>Imported career is not saved in this browser.</b> Save it to a slot before closing. '+
   (MN.on?"":'<button class="s" onclick="mnGo(\'load\')">Choose a save slot</button>')+"</div>":"";
+ const kept=G&&SB.keptShow?'<div class="c" role="status" style="margin:8px 12px">'+esc(SB.keptShow)+' <button class="s" onclick="SB.keptShow=\'\';render()">OK</button></div>':"";
+ if(kept)notice=kept+notice;
  // Only expose storage status in the archive/menu or while a write/error needs attention.
  if(G&&!MN.on&&!pending&&!problems.length)return notice;
  return notice+refreshed+'<div class="c" id="sb-status" role="'+(problems.length?"alert":"status")+'" style="margin:8px 12px"><small>'+saveBrowserPendingText(pending)+'</small>'+problems.map(([k,m])=>'<p><b>'+esc(k==="A"?"Autosave":"Slot "+k)+':</b> '+esc(m)+'</p>').join("")+(problems.length&&G?'<button class="s" onclick="exportSave()">Export current career</button>':'')+'</div>'}
@@ -24,7 +33,7 @@ function saveBrowserStatusH(){const problems=Object.entries(SB.errors),pending=S
 // of the menu cache. A failed semantic load only excludes that exact revision.
 const SBDisplayed=Object.create(null),SBUnreadable=Object.create(null);
 function saveBrowserVersion(record){
- return !record?null:record.source==="legacy"?"legacy":(record.revision??0);
+ return !record?null:record.source==="legacy"?"legacy":(record.keepId??record.revision??0);
 }
 function saveBrowserRemember(k,record){
  const version=saveBrowserVersion(record);
@@ -49,7 +58,7 @@ async function saveBrowserInit(){
  try{
   let legacy=null;try{legacy=globalThis.localStorage}catch(e){}
   SB.store=RepublicSaveStore.create({idb:globalThis.indexedDB,legacy,decodeLegacy:unpackText,requireObserved:true});
-  const slots=["A","1","2","3"];
+  const slots=SB_ALL;
   if(typeof SB.store.readBatch==="function"){
    try{
     // A slow first IndexedDB open can hide every valid save on the title screen.
@@ -103,7 +112,7 @@ function saveBrowserRequestPersistence(){
 async function saveBrowserSyncArchive(){
  if(!SB.enabled||!SB.ready||!SB.store||SB.busy||SB.pending||SBArchiveSyncing||G||!MN.on)return false;
  if(MN.v!=="main"&&MN.v!=="load")return false;
- const slots=["A","1","2","3"];let batch;
+ const slots=SB_ALL;let batch;
  SBArchiveSyncing=true;
  try{
   if(typeof SB.store.peekBatch==="function")batch=await SB.store.peekBatch(slots);
@@ -174,11 +183,83 @@ function saveWorkerSnapshot(){
   catch(e){clearTimeout(timer);SBWorkerPending.delete(id);try{resolve(saveBrowserDirectText())}catch(err){reject(err)}}
  });
 }
+// A different career must never silently take over the autosave. Before the first autosave of a career that is not the one stored in slot A, the stored
+// career is copied (put-if-absent, never replacing anything) to the first empty manual slot, or else to a kept slot, where Load career lists it.
+// If the copy cannot be made the autosave is NOT replaced and the player is told. Runs inside the ordered write queue, so two quick saves keep it once.
+// A career loaded from an older save while its autosave is further along: remembered so the newer autosave is kept before it is replaced.
+const SBNewerAuto=new WeakMap();
+function saveQuarterOf(text){try{const q=JSON.parse(text).G.n.q;return Number.isSafeInteger(q)?q:null}catch(e){return null}}
+function saveBrowserSameCareer(stored,career){
+ if(!stored)return true;
+ if(stored.careerId)return stored.careerId===careerIdOf(career);
+ return SBLoadedFrom.get(career)==="A"; // an older autosave without an id: the same career only if this one was loaded from it
+}
+async function saveBrowserKeepEarlier(career){
+ if(!career||!SB.store||typeof SB.store.keep!=="function")return null;
+ const known=SB.metas.A;
+ const newer=SBNewerAuto.get(career);
+ if(!newer&&known&&!known.bad&&known.careerId&&known.careerId===careerIdOf(career))return null; // the usual case: no read needed
+ const cur=await SB.store.peek("A");
+ if(!cur)return null;
+ // This window has not observed A's current revision (another window committed to it): the write below will be refused by the revision check, so nothing is replaced and nothing needs keeping.
+ if(typeof SB.store.canReplace==="function"&&!SB.store.canReplace("A",cur))return null;
+ const stored=saveMetaFrom(cur.text,cur.meta);
+ // Same career: replace freely, unless the autosave is further along than this career (it was loaded from an older save).
+ // The player can reach or pass the stored quarter before this write runs.
+ // The branch point was established when the manual save was loaded.
+ const lost=newer!=null&&!stored.bad&&stored.careerId===careerIdOf(career);
+ if(newer&&!lost)SBNewerAuto.delete(career);
+ if(stored.bad||(!lost&&saveBrowserSameCareer(stored,career)))return null;
+ const label=Object.assign({},stored,{kept:1,keptWhen:dt(),keptFrom:"autosave"});
+ // Same quarter does not imply the same decisions. Reuse only an exact copy,
+ // and prefer the recovery archive so manual slots stay available.
+ if(lost){
+  // A live career can have a stale archive display. Check durable records directly.
+  const keys=[...SB_KEPT,"1","2","3"];
+  const batch=await SB.store.peekBatch(keys);
+  for(const k of keys){
+   const rec=batch.results[k];
+   if(rec&&rec.meta?.careerId===stored.careerId&&rec.text===cur.text){
+    SBNewerAuto.delete(career);
+    return null;
+   }
+  }
+ }
+ const slots=lost?[...SB_KEPT,"1","2","3"]:["1","2","3",...SB_KEPT];
+ for(const k of slots){
+  if(SB.metas[k])continue; // occupied or unreadable: never touched
+  try{
+   await SB.store.keep(k,{text:cur.text,meta:label});
+   const rec=await SB.store.read(k);saveBrowserRemember(k,rec);
+   SB.keptNote=lost?"The newer autosave of "+stored.nm+" ("+stored.when+") was kept automatically in "+(SB_KEPT.includes(k)?"a kept slot":"slot "+k)+". Find it under Load career."
+    :"Your earlier career, "+stored.nm+", was kept automatically in "+(SB_KEPT.includes(k)?"a kept slot":"slot "+k)+". Find it under Load career.";
+   if(lost)SBNewerAuto.delete(career);
+   return k;
+  }catch(e){if(e&&e.name==="SaveExists")continue;throw Object.assign(Error("keep failed"),{name:"SaveKeepError",cause:e})}
+ }
+ throw Object.assign(Error("no room"),{name:"SaveKeepError"});
+}
+// Is there an empty place for a career that is about to be pushed out of the autosave? (Only matters when the autosave holds a readable career.)
+function saveBrowserRoom(){return ["1","2","3",...SB_KEPT].some(k=>!SB.metas[k])}
+function saveBrowserFull(){if(G||typeof SB==="undefined"||!SB.enabled)return false;const a=SB.metas&&SB.metas.A;return !!(a&&!a.bad&&a.nm)&&!saveBrowserRoom()}
+function saveBrowserFullText(){const a=SB.metas&&SB.metas.A;return "All save slots are full, so your saved career"+(a&&a.nm?", "+a.nm+",":"")+" has nowhere to be kept. Open Load career and delete a kept career you no longer need (or export it to a file) before you begin."}
+async function saveBrowserDeleteKept(k){
+ if(!/^R[1-8]$/.test(k)||!SB.store||typeof SB.store.discard!=="function")return false;
+ if(MN.del!==k||MN.delVersion==null||MN.delVersion!==SBDisplayed[k])return false;
+ try{await SB.store.discard(k,MN.delVersion)}catch(e){
+  MN.del="";MN.delVersion=null;
+  try{await saveBrowserRefreshArchive(false)}catch(ignore){}
+  MN.importError="That kept career could not be deleted. Nothing was changed.";render();return false}
+ delete SB.metas[k];delete SBDisplayed[k];delete SB.errors[k];MN.del="";MN.importError="Kept career deleted.";
+ try{await saveBrowserRefreshArchive(false)}catch(e){}
+ render();return true;
+}
 function saveBrowserCommit(k,meta){
+ const career=G;
  // Capture the snapshot now, but serialize/commit in request order. Never let a
  // fallback or a failed write allow a newer slot to be replaced by an old snapshot.
  const raw=saveWorkerSnapshot();raw.catch(()=>{});
- const p=SBWriteTail.then(async()=>SB.store.write(k,await raw,meta));
+ const p=SBWriteTail.then(async()=>{const text=await raw;if(k==="A")await saveBrowserKeepEarlier(career);return SB.store.write(k,text,meta)});
  SBWriteTail=p.catch(()=>{});
  return p;
 }
@@ -204,10 +285,12 @@ function saveBrowserLiveStatus(){
  small.textContent=saveBrowserPendingText(SB.pending);
  return true;
 }
+function saveBrowserNewId(){try{const a=new Uint32Array(3);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(36)).join("")}catch(e){return "c"+Date.now().toString(36)}}
 async function saveBrowserWrite(k,q){
  k=String(k);
  if(!G||!["A","1","2","3"].includes(k))return false;
  const career=G,request=++SB.seq;
+ careerIdOf(career,true);
  const priorWarning=Object.keys(SB.errors).length>0||(typeof SVWARN!=="undefined"&&(SVWARN||SVFAIL));
  if(k==="A")SBUnsavedAutosaves.set(career,request);
  // A skipped autosave must outlive older writes that finish after this request.
@@ -225,7 +308,7 @@ async function saveBrowserWrite(k,q){
   SB.metas[k]=meta;
   if(Number.isSafeInteger(committed?.revision))SBDisplayed[k]=committed.revision;
   delete SBUnreadable[k];
-  if(SB.latest[k]===request){delete SB.errors[k];if(k==="A"&&career===G){SVWARN=0;SVFAIL=""}if(!q&&career===G)msg="Saved to slot "+k+"."}
+  if(SB.latest[k]===request){delete SB.errors[k];if(k==="A"&&career===G){SVWARN=0;SVFAIL=""}if(!q&&career===G)msg="Saved to slot "+k+".";if(SB.keptNote&&career===G){SB.keptShow=SB.keptNote;msg=SB.keptNote}SB.keptNote=""}
   return true;
  }catch(e){
   // Display the conflicting slot without authorizing overwrite from the stale career.
@@ -235,6 +318,8 @@ async function saveBrowserWrite(k,q){
   if(SB.latest[k]===request){
    let reason="Save failed. The previous committed save is preserved. Export the current career or retry.";
    if(e?.name==="SaveConflictError")reason="This slot may have changed in another tab. Your current career is still open. Export it or save to another slot before loading the newer save; retrying this slot will not overwrite it.";
+   if(e?.name==="SaveKeepError"&&e.message==="no room")reason=saveBrowserFullText().replace("before you begin.","then try again. Your current career is still open.");
+   else if(e?.name==="SaveKeepError")reason="Your earlier career could not be kept (storage may be full), so the autosave was not replaced. Free some space or export the earlier career, then try again. Your current career is still open.";
    if(e?.name==="SaveWorkerError")reason="Save failed. Background saving is unavailable. Retry to save the current career directly in this tab.";
    SB.errors[k]=reason;
    if(k==="A"&&career===G){SVWARN=1;SVFAIL=reason}
@@ -247,7 +332,7 @@ async function saveBrowserWrite(k,q){
 async function saveBrowserRefreshArchive(showBusy=true){
  if(G||SB.busy||SB.pending||!SB.ready||!SB.store)return null;
  SB.busy="Refreshing saved careers";if(showBusy)render();
- const records=Object.create(null),slots=["A","1","2","3"];let failed=false;
+ const records=Object.create(null),slots=SB_ALL;let failed=false;
  try{
   if(typeof SB.store.peekBatch==="function"){
    try{
@@ -305,9 +390,19 @@ async function saveBrowserLoad(k,expected){
    SB.metas[k]={bad:1};
    return saveBrowserRejectLoad(k,"That save could not be opened. It is still stored. Choose a different save or import a backup.");
   }
-  SB.store.acknowledge(k,record);
+  SB.store.acknowledge(k,record);SBLoadedFrom.set(G,k);careerAdopt(record.meta);
   SBLastSnapshotChars=record.text.length;
-  saveBrowserRemember(k,record);delete SB.errors[k];SB.continueNotice="";MN.on=0;tab="Office";PRO=null;MNU=0;msg="Loaded "+(k==="A"?"autosave":"slot "+k)+".";return true;
+  saveBrowserRemember(k,record);delete SB.errors[k];SB.continueNotice="";MN.on=0;tab="Office";PRO=null;MNU=0;msg="Loaded "+(k==="A"?"autosave":SB_KEPT.includes(k)?"your kept career":"slot "+k)+".";
+  if(k!=="A"){
+   // Is the autosave of this same career further along than what was just loaded? Say so, and keep it (see saveBrowserKeepEarlier).
+   try{
+    const a=await SB.store.peek("A"),am=a&&saveMetaFrom(a.text,a.meta),id=careerIdOf(G);
+    if(am&&!am.bad&&id&&am.careerId===id){const aq=saveQuarterOf(a.text);
+     if(aq!==null&&aq>G.n.q){SBNewerAuto.set(G,aq);const now=saveMetaFrom(record.text,record.meta).when;
+      msg="Loaded "+(SB_KEPT.includes(k)?"your kept career":"slot "+k)+" ("+now+"). The autosave of this career is further along ("+am.when+"). It will be kept in Load career when you play on, so nothing is lost.";SB.keptShow=msg}}
+   }catch(e){}
+  }
+  return true;
  }catch(e){SB.store.forget(k);return saveBrowserRejectLoad(k,"Storage could not be read. Your current career is unchanged.")}
  finally{SB.busy="";render()}
 }
@@ -323,7 +418,7 @@ async function saveBrowserThenProceed(k){
 }
 // Legacy payloads AND orphan labels count as occupied. Fail closed if unavailable.
 function saveBrowserFreshArchive(){
- if(!SB.enabled||!SB.ready||SB.busy||SB.pending||!["A","1","2","3"].every(k=>SB.metas[k]===null))return false;
+ if(!SB.enabled||!SB.ready||SB.busy||SB.pending||!SB_ALL.every(k=>SB.metas[k]===null||SB.metas[k]===undefined))return false;
  try{return ["A","1","2","3"].every(k=>localStorage.getItem("rps"+k)===null&&localStorage.getItem("rpm"+k)===null)}catch(e){return false}
 }
 // A user-selected import into an empty isolated archive gets an acknowledged

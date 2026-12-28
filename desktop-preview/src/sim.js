@@ -134,12 +134,47 @@ const saveStored=()=>{const t=saveText();try{return t.length>=SAVE_PACK_AT?(pack
 const slotRaw=k=>localStorage.getItem("rps"+k);
 // plain JSON text of a slot, or null when the slot is empty or its packed data is damaged (callers check slotRaw first)
 function slotText(k){const raw=slotRaw(k);return raw==null?null:unpackText(raw)}
-function sv(k,q){if(typeof SB!=="undefined"&&SB.enabled)return saveBrowserWrite(k,q);try{localStorage.setItem("rps"+k,saveStored());if(k==="A"){SVWARN=0;SVFAIL=""}try{localStorage.setItem("rpm"+k,JSON.stringify(metaOf()))}catch(e){
+// File and rollback storage (no IndexedDB): the same promise as saveBrowserKeepEarlier. A different career never silently replaces the autosave; the stored one
+// is first copied to the first empty manual slot or kept slot (R1-R8). Returns false when it cannot be kept, and then the autosave is left as it was.
+// A manual save can be one turn behind the autosave. Remember that before play resumes.
+const fileNewerAutosaves=new WeakSet();
+function adoptFileSlot(k){
+ try{
+  const meta=JSON.parse(localStorage.getItem("rpm"+k)||"null");
+  if(typeof careerAdopt==="function")careerAdopt(meta);
+  if(k==="A"||!meta||!meta.careerId)return;
+  const a=JSON.parse(localStorage.getItem("rpmA")||"null");
+  if(!a||a.careerId!==meta.careerId)return;
+  const text=unpackText(localStorage.getItem("rpsA"));
+  if(text&&JSON.parse(text).G.n.q>G.n.q){
+   fileNewerAutosaves.add(G);
+   msg+=" The autosave of this career is further along ("+a.when+"). It will be kept when you play on.";
+  }
+ }catch(e){}
+}
+function svKeepEarlier(){
+ try{
+  const cid=typeof careerIdOf==="function"?careerIdOf(G,true):null;
+  const raw=localStorage.getItem("rpsA");if(raw==null)return true;
+  let meta=null;try{meta=JSON.parse(localStorage.getItem("rpmA")||"null")}catch(e){}
+  if(!meta){const t=unpackText(raw);if(t==null)return true;meta=saveMetaFrom(t,null)}
+  if(meta.bad||(cid&&meta.careerId===cid&&!fileNewerAutosaves.has(G)))return true;
+  const label=Object.assign({},meta,{kept:1,keptWhen:dt(),keptFrom:"autosave"});
+  for(const k of ["1","2","3",...(typeof SB_KEPT!=="undefined"?SB_KEPT:[])]){
+   if(localStorage.getItem("rps"+k)!==null||localStorage.getItem("rpm"+k)!==null)continue;
+   localStorage.setItem("rps"+k,raw);try{localStorage.setItem("rpm"+k,JSON.stringify(label))}catch(e){try{localStorage.removeItem("rpm"+k)}catch(_){}}
+   fileNewerAutosaves.delete(G);
+   msg="Your earlier career, "+meta.nm+", was kept automatically in "+(/^R/.test(k)?"a kept slot":"slot "+k)+". Find it under Load career.";return true;
+  }
+  return false;
+ }catch(e){return false}
+}
+function sv(k,q){if(typeof SB!=="undefined"&&SB.enabled)return saveBrowserWrite(k,q);if(k==="A"&&!svKeepEarlier()){const reason="Your earlier career could not be kept (storage may be full), so the autosave was not replaced. Use Save & load → Export to keep a file copy, then free some space.";SVFAIL=reason;SVWARN=1;if(!q){msg=reason;render()}return false}try{localStorage.setItem("rps"+k,saveStored());if(k==="A"){SVWARN=0;SVFAIL=""}try{localStorage.setItem("rpm"+k,JSON.stringify(metaOf()))}catch(e){
  // The slot committed, but its previous label now describes another save.
  // Drop only the derived index. slotMeta can read the committed payload.
  try{localStorage.removeItem("rpm"+k)}catch(ignore){}
 }if(!q){msg="Saved to slot "+k+".";render()}return true}catch(e){const full=e&&/quota|storage/i.test((e.name||"")+(e.message||""));const reason=full?"Browser storage is full, so this save did not go through. Use Save & load → Export to keep a file copy of your game.":"Saving is unavailable in this view.";if(k==="A")SVFAIL=reason;if(!q||!SVWARN){SVWARN=1;msg=reason;render()}return false}}
-function ld(k){if(typeof SB!=="undefined"&&SB.enabled){MN.on=1;return mnLoad(k)}const raw=slotRaw(k);if(raw==null)msg="That slot is empty.";else{const t=unpackText(raw);if(t==null)msg="That save could not be read; your current game is untouched.";else if(loadText(t))msg="Loaded slot "+k+"."}render()}
+function ld(k){if(typeof SB!=="undefined"&&SB.enabled){MN.on=1;return mnLoad(k)}const raw=slotRaw(k);if(raw==null)msg="That slot is empty.";else{const t=unpackText(raw);if(t==null)msg="That save could not be read; your current game is untouched.";else if(loadText(t)){msg="Loaded slot "+k+".";adoptFileSlot(k)}}render()}
 function exportSave(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([saveText()],{type:"application/json"}));a.download=`republic-${G.home}-${dt().replace(" ","-")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)}
 // Both file pickers use the same replacement decision. Ignore reads after navigation or a newer selection.
 let importGeneration=0;

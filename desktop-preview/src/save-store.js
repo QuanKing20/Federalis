@@ -2,7 +2,8 @@
 // Experimental BL-040 storage adapter, selected only by ?storage=idb.
 // No deletion or migration of existing localStorage saves. Never silently load stale legacy data after an IDB error.
 const RepublicSaveStore=(()=>{
- const slots=new Set(["A","1","2","3"]);
+ // R1-R8 hold careers kept automatically when another career is about to take over the autosave; the game never writes them except through keep().
+ const slots=new Set(["A","1","2","3","R1","R2","R3","R4","R5","R6","R7","R8"]);
  const validSlot=k=>{k=String(k);if(!slots.has(k))throw Error("Invalid save slot");return k};
  function create({idb=globalThis.indexedDB,legacy=globalThis.localStorage,name="republic-careers-v1",decodeLegacy=t=>t,requireObserved=false}={}){
   let tail=Promise.resolve();
@@ -152,6 +153,51 @@ const RepublicSaveStore=(()=>{
    }finally{db.close()}
   }
   const batchKeys=keys=>Array.isArray(keys)?keys.map(validSlot):[...slots];
+  // Put-if-absent: never replaces anything. Used to keep an earlier career before another one takes over the autosave.
+  async function keep(k,snapshot){
+   k=validSlot(k);
+   if(!snapshot||typeof snapshot.text!=="string"||!snapshot.text.length)throw Error("Invalid save snapshot");
+   const snap={format:1,text:snapshot.text,meta:snapshot.meta==null?null:JSON.parse(JSON.stringify(snapshot.meta))};
+   return queue(async()=>{
+    const db=await open();
+    try{
+     return await new Promise((resolve,reject)=>{
+      let tx,taken=false;
+      try{
+       tx=begin(db,"readwrite");
+       tx.oncomplete=()=>taken?reject(Object.assign(Error("Slot is occupied"),{name:"SaveExists"})):resolve({source:"indexeddb",slot:k,revision:1});
+       tx.onabort=()=>reject(tx.error||Error("Save transaction aborted"));
+       tx.onerror=()=>{};
+       const st=tx.objectStore("slots"),r=st.get(k);
+       r.onsuccess=()=>{if(r.result!==undefined||legacyRaw(k)!==null){taken=true;return}st.put({...snap,revision:1,...(/^R[1-8]$/.test(k)?{keepId:crypto.randomUUID()}:{})},k)};
+      }catch(e){if(tx)try{tx.abort()}catch(_){}reject(e)}
+     });
+    }finally{db.close()}
+   });
+  }
+  // Deleting is allowed only for kept careers (R1-R8), and only when the caller asks: the game never calls this by itself.
+  async function discard(k,expected){
+   k=validSlot(k);if(!/^R[1-8]$/.test(k))throw Error("Only a kept career can be deleted");
+   return queue(async()=>{
+    const db=await open();
+    try{
+     // A different tab can reuse R1 after deletion. Its revision will also be 1.
+     // Compare the confirmed record identity inside the deletion transaction.
+     await new Promise((resolve,reject)=>{
+      const tx=begin(db,"readwrite"),store=tx.objectStore("slots"),read=store.get(k);
+      let changed=false;
+      tx.oncomplete=()=>changed?reject(conflict()):resolve();
+      tx.onabort=()=>reject(tx.error||Error("Save transaction aborted"));
+      read.onsuccess=()=>{
+       const value=read.result;
+       if(!value||expected==null||(value.keepId??value.revision??0)!==expected){changed=true;return}
+       store.delete(k);
+      };
+     });
+     pendingReads.delete(k);observed.delete(k);return true;
+    }finally{db.close()}
+   });
+  }
   // Batch read keeps the same per-slot validation and observation semantics as read().
   function readBatch(keys,{observe=true}={}){
    const ks=batchKeys(keys);
@@ -192,8 +238,14 @@ const RepublicSaveStore=(()=>{
    if(!pending||pendingReads.get(k)!==pending.token)throw conflict();
    pendingReads.delete(k);pendingDetails.delete(record);observed.set(k,{revision:pending.revision,raw:pending.raw});
   }
+  // Would write(k) be accepted for this exact stored record? Only when this tab has observed that revision (the same test replaceVersioned applies).
+  function canReplace(k,record){
+   k=validSlot(k);const seen=observed.get(k);if(!seen||!record)return false;
+   if(record.source==="legacy")return seen.revision===null&&seen.raw===legacyRaw(k);
+   return seen.revision===(record.revision===undefined?0:record.revision);
+  }
   function forget(k){k=validSlot(k);pendingReads.delete(k);observed.delete(k)}
-  return {write,read,peek,readBatch,peekBatch,readLegacy,acknowledge,forget};
+  return {write,keep,discard,canReplace,read,peek,readBatch,peekBatch,readLegacy,acknowledge,forget};
  }
  return {create};
 })();
