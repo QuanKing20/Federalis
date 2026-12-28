@@ -40,7 +40,7 @@ function econAppr(){if(G.off!=1&&G.off!=2)return;const gv=G.off==1,s=gv?G.S[G.ho
 // Standing for keeping promises counts only the last six years (credOf), the same window colleagues use when they decide whether to trust a commitment.
 // The lifetime tally G.rep is kept for the record, but it must not follow a member forever: a record repaired by keeping your word is repaired.
 const word=()=>{const c=credOf();return(c.k+1)/(c.k+c.b*2+2)};
-function digest(t){G.dig=G.dig||[];G.dig.unshift({q:dt(),t});if(G.dig.length>40)G.dig.length=40}
+function digest(t,bid){G.dig=G.dig||[];G.dig.unshift(bid==null?{q:dt(),t}:{q:dt(),t,bid});/* bid: the bill it is about; two bills can carry one title */if(G.dig.length>40)G.dig.length=40}
 // ---- people: occupations, factions, objectives
 const facOf=m=>m.p=="D"?(m.ideo<-.62?"prg":m.ideo<-.3?"mnd":"bld"):(m.ideo>.62?"frd":m.ideo>.3?"mnr":"mod");
 function mkObj(m){const a=m.amb,y=m.yrs;
