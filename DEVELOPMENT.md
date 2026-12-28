@@ -4,6 +4,12 @@
 - 2026-12-28: three 16-year careers read line by line, and the ten worst repeats and lapses of memory fixed (`src/voices.js`, about 500 new lines; list in docs/research/npc-character.md). `vxTurn` hands out lines and writes to the game, so it is only for things said while the player acts or a quarter passes; anything a screen draws uses `vxPick`. Add new lines to the tables there, never a second table with one line in it. Tests: `tests/voices.test.js`.
 - 2026-12-28: the "In confidence" card gives only the reason and the deadline, and its four answers look the same (`.it.even`; the desk colors the first button of every other card).
 
+
+## 2026-12-28: portrait wall and review page
+- Step 1 of character creation is rebuilt (`src/castwall.js`, `src/castwall.css`, docs/research/portrait-wall.md): one scrolling wall of 111 different looks instead of 23 pages of 269, near-duplicates folded behind "+n" and shown as "Similar faces", filters for presentation, hair, skin, glasses and facial hair, a large portrait with all seven ages, arrow keys. Choosing redraws two tiles only. The catalog, politicians' faces, saves and `rnd()` are untouched.
+- Step 6 (`sumH`) is four cards (start, life before politics, beliefs on their five steps, platform), each with a "Change" button; the first-quarter goal moved under the portrait. Tests: `tests/portrait-wall.test.js`.
+- Open: only new paintings can add faces; 111 looks still serve a whole legislature.
+
 ## Dec 28 IN CONFIDENCE (`claude/project-thread-53dljc`)
 
 - 2026-12-28: a few times in a career, a colleague of many years tells the player about a parent's death, an illness, a divorce or a child's graduation (`src/confide.js`, `G.cn`). Being there costs a slot; the right word depends on the person. It never writes a weighted memory, so no vote, price or Trust moves; it comes back in words at the next meeting, on their last day, and when the player loses office. Tests: `tests/confide.test.js`. Notes: docs/research/npc-character.md, "In confidence".
