@@ -81,8 +81,11 @@ function cwPeek(id){if(!hasDom())return;const pv=document.querySelector(".pr-wiz
  d.innerHTML=pfThumb(e,NG.age,640).replace('loading="lazy"','loading="eager"')+`<p>${esc(cwDesc(e))}</p>`;pv.append(d);if(old)old.remove()}
 if(typeof document!=="undefined"&&document.addEventListener){
  const tile=e=>e.target&&e.target.closest?e.target.closest(".cw-t"):null;
- document.addEventListener("mouseover",e=>{if(!MN.on||MN.v!=="new"||MN.step)return;const t=tile(e);cwPeek(t?t.dataset.v:null)});
- document.addEventListener("focusin",e=>{if(!MN.on||MN.v!=="new"||MN.step)return;const t=tile(e);if(t)cwPeek(t.dataset.v)});
+ // The page moving under a resting mouse (scrolling, arrow keys, a redraw) also fires mouseover: only a mouse that really moved counts.
+ let at="";
+ document.addEventListener("mouseover",e=>{const now=e.clientX+","+e.clientY,still=now===at;at=now;if(still||!MN.on||MN.v!=="new"||MN.step)return;const t=tile(e);cwPeek(t?t.dataset.v:null)});
+ document.addEventListener("mousemove",e=>{at=e.clientX+","+e.clientY},{passive:true});
+ document.addEventListener("focusin",e=>{if(!MN.on||MN.v!=="new"||MN.step)return;const t=tile(e);cwPeek(t?t.dataset.v:null)});
  document.addEventListener("click",e=>{if(tile(e))cwPeek(null)})}
 // The first faces of the wall are fetched while the title is up, so step 1 opens with people instead of empty tiles. Pictures only; done once, after the page has settled.
 if(typeof window!=="undefined"&&typeof Image==="function"&&typeof addEventListener==="function")addEventListener("load",()=>setTimeout(()=>{
