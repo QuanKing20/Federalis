@@ -43,6 +43,11 @@ test("an old save’s false dismissal is dropped, and a real one is kept", () =>
   const r = J(game(), `["corruption finding","you replaced them"].map((why,i)=>{const m=P[i];leave(m,"dismissed");m.mem=[{q:G.n.q,k:"slight",w:-9,t:"you dismissed them",b:0}];m.car=[{q:G.n.q,t:"Dismissed as Attorney General ("+why+")"}];relOf(m);const r0=m.rel;gbTick();return{n:m.mem.length,up:m.rel>r0,how:gbHow(m,{how:"dismissed",q:G.n.q,oq:G.n.q,ch:""})}})`);
   assert.deepEqual(r, [{ n: 0, up: true, how: "was dismissed, and is out of a job" }, { n: 1, up: false, how: "is out of a job, because you dismissed them" }]);
 });
+test("an older save with the false dismissal is loaded, and the memory is gone a quarter later; a real dismissal stays", () => {
+  const r = J(game(), `(()=>{const ids=["corruption finding","you replaced them"].map(why=>{const a=G.ex.ag.S.find(x=>headOf(x)),h=headOf(a);vacate("S",a,"dismissed",why);h.mem=[{q:G.n.q,k:"slight",w:-9,t:"you dismissed them",b:0}];relOf(h);return h.id}),ok=loadText(saveText()),had=ids.map(id=>who(id).mem.length);tick(1);
+    return{ok:!!ok,had,now:ids.map(id=>who(id).mem.filter(e=>e.t=="you dismissed them").length),rel:ids.map(id=>Math.sign(who(id).rel)),visit:ids.map(id=>G.inbox.some(i=>i.k=="bye"&&i.mid==id))}})()`);
+  assert.deepEqual(r, { ok: true, had: [1, 1], now: [0, 1], rel: [0, -1], visit: [false, true] });
+});
 test("two people of one kind never use the same lines or end up in the same job", () => {
   const r = J(game(), `Object.keys(CHT).map((k,i)=>{G.bye=[];G.inbox=[];G.n.q+=3;const a=P[2*i],b=P[2*i+1],A=G.me.p;[a,b].forEach(m=>{bond(m,k);m.p=A;leave(m)});gbTick();const x=visit(a).body,y=visit(b).body,w=s=>s.slice(s.indexOf(".")+1).split("In 20")[0];return{k,same:w(x)===w(y),job:gbNow(a,0)===gbNow(b,0),letter:gbNow(a,1)===gbNow(b,1),bad:/undefined|%c/.test(x+y+gbNow(a,0)+gbNow(b,1))}})`);
   assert.equal(r.length, 7); for (const x of r) assert.deepEqual(x, { k: x.k, same: false, job: false, letter: false, bad: false });

@@ -27,8 +27,8 @@ test("every kind has its own words for every moment, warm and cold, and none is 
 test("a favor kept for a bill buys one signature through the ordinary request, and only within reach", () => {
   for (const [gap, ok] of [[1.7, true], [2.6, false]]) {
     const r = J(game(), `(()=>{const a=P[0];bond(a);rise(a);inboxAct(call(a).id,"favor");const d0=G.dl.filter(d=>d.k=="favor"&&d.st=="open").length,b=bill(${gap});const veto=vetoes(G.gov,b,bv(b,b.ver[b.ch]||b.p));signAsk(b.id);const it=G.inbox.find(i=>i.k=="sign"&&i.bill==b.id),ids=it?it.opts.map(o=>o.id):[],body=it?it.body:"";if(ids.includes("old"))inboxAct(it.id,"old");const t0=JSON.stringify(b.p);
-      signAsk(b.id);return{d0,veto,ids,body,res:it&&it.res,fav:G.dl.filter(d=>d.k=="favor").map(d=>d.st),sign:G.dl.filter(d=>d.k=="sign"&&d.bill==b.id&&d.st=="open").length,say:hoSay(a,"no")}})()`);
-    assert.equal(r.d0, 1); assert.equal(r.veto, true, "the test needs a bill the governor would veto"); assert.equal(r.ids.includes("old"), ok);
+      signAsk(b.id);return{d0,veto,ids,labels:it?it.opts.map(o=>o.l).join("|"):"",body,res:it&&it.res,fav:G.dl.filter(d=>d.k=="favor").map(d=>d.st),sign:G.dl.filter(d=>d.k=="sign"&&d.bill==b.id&&d.st=="open").length,say:hoSay(a,"no")}})()`);
+    assert.ok(!r.ids.length || !/Strike #/.test(r.labels)); assert.equal(r.d0, 1); assert.equal(r.veto, true, "the test needs a bill the governor would veto"); assert.equal(r.ids.includes("old"), ok);
     if (ok) { assert.deepEqual(r.fav, ["kept"]); assert.equal(r.sign, 1); assert.match(r.res, /will sign “School Aid Act” as it stands/); } else { assert.deepEqual(r.fav, ["open"]); assert.equal(r.sign, 0); }
   }
 });
