@@ -578,7 +578,8 @@ function genOut(){if(G.me.cit&&!G.me.held)return;if(G.n.q%2||rnd()<.35||G.inbox.
 // or was asked to and never declined. No random draw.
 function genFile(){if(G.off>=0||G.me.cit&&!G.me.held||eligP("seat"))return;const yr=NEXTY(),left=filQ(G.home,yr)-(G.n.q-(yr-2027)*4);if(left<0||left>1||G.inbox.some(i=>i.key=="file"+yr))return;
  const on=G.run=="seat"&&G.camp&&!G.camp.dead,asked=G.inbox.find(i=>i.k=="run"&&i.yr==yr&&i.st!="done");if(!on&&!asked||!avail("seat",yr).ok||!runPet())return;
- if(asked&&asked.st=="open"){asked.st="expired";asked.end=G.n.q;asked.res="Filing is about to close."}
+ if(asked&&asked.st=="open"&&asked.q===G.n.q)G.inbox=G.inbox.filter(i=>i!==asked);// both came due this quarter: one card, the one with the deadline
+ else if(asked&&asked.st=="open"){asked.st="expired";asked.end=G.n.q;asked.res="Filing is about to close."}
  const it=post("run",{key:"file"+yr,sub:"file",yr,tag:"Filing deadline",t:"Filing for your old seat is about to close",body:`${on?"You are running, but your name is not on the ballot yet.":"You have not entered the race for your old seat."} Filing for the ${yr} election closes ${left?"next quarter":"after this quarter"}.`,
   why:"A candidate who misses the filing deadline is off the ballot, however well known. The next chance comes with the next election for the seat.",dl:left+1,opts:[...(on?[]:[{id:"yes",l:"Announce a run for your old seat"}]),{id:"no",l:on?"Withdraw from the race":"Sit this election out"}],pri:2});if(it)runDress(it)}
 // ---- a constituent answers the record, not only the weather
