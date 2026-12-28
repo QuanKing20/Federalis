@@ -11,7 +11,7 @@
 //  5. State is G.cast only: {v,ag:1 (corrected age orders, pface.js),f:{id:face},pin:{id:1},seen:{id:q},rel:{face:[q,band]},old:{id:face}}. G.cast is optional in saves (no SAVE_VER change).
 // RESERVE: people who are only seated are painted from spare capacity and stop being painted while fewer faces than this are castable, so everyone the player deals with can always get one.
 // WF, CAP: how strongly a general appearance already in use counts against a painting (a seat-only holder counts WF of a known one).
-const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:85,OFFICE:35,SWING:88,SWINGN:6,WF:.2,CAP:40,LOOK:60,ROOM:1.5,PINW:1.5,GONE:.15,SAT:.1,KEEP:6,HOME_MAX:160,quiet:0,rank:new Map()};
+const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:85,OFFICE:35,SWING:88,SWINGN:6,SWINGQ:3,WF:.2,CAP:40,LOOK:60,ROOM:1.5,PINW:1.5,GONE:.15,SAT:.1,KEEP:6,HOME_MAX:160,quiet:0,rank:new Map()};
 const castOn=()=>typeof p75On=="function"&&p75On()&&typeof G!="undefined"&&!!G&&!!G.cast&&G.cast.v===1&&!G.cast.off;
 const castMax=(a,b)=>a>b?a:b;
 function castHold(){const C=G.cast;if(C._k===C.f&&C._n===Object.keys(C.f).length&&C._h)return C._h;const h=new Map();for(const id of Object.keys(C.f).map(Number).sort((a,b)=>a-b))if(!h.has(C.f[id]))h.set(C.f[id],id);
@@ -34,7 +34,8 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
  // the Office shows the closest colleague and the coolest one at portrait size every time it is opened (officePeopleH, screens.js)
  {const ch=(typeof pch=="function"&&pch())||(G.off===2?"USH":G.off===1?"SH":null),M=ch?members(ch).filter(m=>m&&!m.P&&m.id!==0).sort((a,b)=>(b.rel||0)-(a.rel||0)):[];for(const m of M.length?[M[0],M[M.length-1]]:[])if(castPrints(m.id,CAST.OFFICE))put(m.id,"act")}
  for(const s of G.sto||[])if(s.st==="open")for(const id of [s.mid,s.lid])if(castReal(id))put(id,"act");
- const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");if(C.seat&&!C.seat.P)put(C.seat.id,"act");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[])])if(m&&!m.P){put(m.id,"fill");if(!CAST.rank.has(m.id))CAST.rank.set(m.id,1)}}
+ // everyone running against the player for the nomination is somebody the player is up against; the other party's hopefuls wait until one of them is nominated
+ const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");if(C.seat&&!C.seat.P)put(C.seat.id,"act");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[])])if(m&&!m.P){put(m.id,m.p===G.me.p?"act":"fill");if(!CAST.rank.has(m.id))CAST.rank.set(m.id,1)}}
  // a meeting this quarter, or an open matter on the desk that this person brought: the player is looking at them
  for(const id of Object.keys(G.met||{}))if(G.met[id]===q&&castReal(+id))put(+id,"act");
  for(const it of G.inbox||[])if(it.st==="open"&&castReal(it.mid))put(it.mid,"act");
@@ -144,16 +145,15 @@ function castMeet(id){if(!castOn()||CAST.quiet||!castReal(id))return false;const
 const _castTalk=talk,_castPost=post;
 talk=function(mid){const r=_castTalk.apply(this,arguments);if(G.met&&G.met[mid]===G.n.q&&castMeet(mid))render();return r};
 post=function(){const it=_castPost.apply(this,arguments);if(it&&it.st==="open")castMeet(it.mid);return it};
-// Working a bill, the player bargains with the members it turns on: the swing votes on the opened bill are painted when its campaign is opened, after a meeting and at the new quarter, while SWING paintings
-// that suit them are free. (Only meeting them did that before, so most of the list was initials.) Later in a long career a swing vote is painted at the meeting, as before.
-function castBill(){if(!castOn()||CAST.quiet||typeof swing!="function"||G.off<0||G.foc==null)return;const b=(G.bills||[]).find(x=>x.id===G.foc);if(!b||!b.sp||b.sp.id!==0&&!b.req||b.ch!==pch()||b.st!=="committee"&&b.st!=="calendar")return;
- for(const x of swing(b).slice(0,CAST.SWINGN))if(castReal(x.m.id)&&G.cast.f[x.m.id]==null&&castPrints(x.m.id,CAST.SWING))castNow(x.m)}
-const _castFocus=focusBill,_castCv=cvAct;
-focusBill=function(){const r=_castFocus.apply(this,arguments),n=castHeld();castBill();if(castHeld()!==n)render();return r};
-cvAct=function(){const r=_castCv.apply(this,arguments),n=castHeld();castBill();if(castHeld()!==n)render();return r};
+// Working a bill, the player bargains with the members it turns on: the swing votes on the player's newest bill are painted when it is introduced (SWINGN) and the nearest SWINGQ at each new quarter, while SWING paintings
+// that suit them are free. Opening a screen hands out nothing. They are not "met" by this: if they leave office without ever dealing with the player, their painting is put away sooner. Later in a long career
+// a swing vote is painted at the meeting, as before.
+function castBill(n){if(!castOn()||CAST.quiet||typeof swing!="function"||G.off<0)return;const b=(G.bills||[]).filter(x=>x.sp&&x.sp.id===0&&!x.req&&x.ch===pch()&&(x.st==="committee"||x.st==="calendar")).sort((a,c)=>c.id-a.id)[0];if(!b)return;
+ for(const x of swing(b).slice(0,n))if(castReal(x.m.id)&&G.cast.f[x.m.id]==null&&castPrints(x.m.id,CAST.SWING))castNow(x.m,1)}
+const _castFile=fileBill;
+fileBill=function(b){const r=_castFile.apply(this,arguments);if(b&&b.sp&&b.sp.id===0)try{castBill(CAST.SWINGN)}catch(e){}return r};
 // A headline written between quarters can take over the front page: whoever it is about is cast as it is printed. During a quarter only the final front page counts.
 const _castTick=tick;
 function castPrint(){if(castOn()&&!CAST.quiet&&!CAST.tick&&G.n){const m=castLead();if(m&&castPrints(m.id))castMeet(m.id)}} // called by news()
-tick=function(){CAST.tick=1;try{return _castTick.apply(this,arguments)}finally{CAST.tick=0;try{castBill()}catch(e){}}};
-function castHeld(){return castOn()?Object.keys(G.cast.f).length:0}
-function castNow(m){const C=G.cast,q=G.n.q;C.seen[m.id]=q;C.met[m.id]=1;const h=castHold(),f=castSpare(m,h)?castPick(m,h,new Map(),q):null;if(f){C.f[m.id]=f;castHold()}}
+tick=function(){CAST.tick=1;try{return _castTick.apply(this,arguments)}finally{CAST.tick=0;if(CAST.SWINGQ)try{castBill(CAST.SWINGQ)}catch(e){}}};
+function castNow(m,seat){const C=G.cast,q=G.n.q;C.seen[m.id]=q;if(!seat)C.met[m.id]=1;const h=castHold(),f=castSpare(m,h)?castPick(m,h,new Map(),q,seat?"fill":"act"):null;if(f){C.f[m.id]=f;castHold()}}
