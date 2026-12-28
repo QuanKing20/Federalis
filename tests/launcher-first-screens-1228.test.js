@@ -6,7 +6,6 @@ const test = (n, f) => nodeTest(n, { skip: chromium ? false : "playwright is not
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
 let GAME = null;
 // Advancing with decisions open first shows a warning (PR 1049); these tests mean to advance, so they press "Advance anyway" when it shows.
-async function advQ(p) { await p.click("text=Advance a quarter"); await p.waitForTimeout(150); const go = p.locator("#bar button.big", { hasText: "Advance anyway" }); if (await go.count()) await go.first().click(); }
 async function withGame(w, h, fn) {
   if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47862, desktop: true }); await GAME.listen(); }
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
