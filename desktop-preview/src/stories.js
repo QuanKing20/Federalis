@@ -490,7 +490,7 @@ function speCalc(s,L,nz){const d=s.d,me=G.me,o=oo(),m=speMember(s),dl=m.dl||0,s1
 function spePoll(s){const d=s.d,me=G.me;if(d.run!=1||!d.opp||!speMember(s))return null;const x=speCalc(s,d.opp,0),mine=me.p=="D"?x.sh:100-x.sh,n=400,moe=Math.round(196*Math.sqrt(.25/n)*10)/10,
  und=3+Math.max(0,s.t0+2-G.n.q)*3,sam=(hn(s.t0*3+7,G.n.q+11)-.5)*1.4*moe,sh=cl(mine+sam,5,95);
  return{you:Math.round(sh*(100-und))/100,opp:Math.round((100-sh)*(100-und))/100,und,moe,n}}
-const spePollTxt=s=>{const p=spePoll(s);return p?`Poll of ${p.n} likely voters, ±${p.moe} points: you ${p.you}%, ${s.d.opp.nm} ${p.opp}%, ${p.und}% undecided.${Math.abs(p.you-p.opp)<=p.moe?" That is inside the margin of error.":""}`:""};
+const spePollTxt=s=>{const p=spePoll(s);return p?`Poll of ${p.n} likely voters, ±${p.moe} points: you ${p.you}%, ${s.d.opp.nm} ${p.opp}%, ${p.und}% undecided.${Math.abs(p.you-p.opp)<=2*p.moe?` The margin of error on a lead is about ±${(2*p.moe).toFixed(1)} points, so either of you could be ahead.`:` Your lead is outside the margin of error on a lead (about ±${(2*p.moe).toFixed(1)} points), but about one poll in twenty misses by more.`}`:""};
 STY.spe={gap:6,once:0,title:s=>"Special election: "+(who(s.d.mid)?who(s.d.mid).nm+"’s seat":"a vacant seat"),
  scan(){if(G.off>=0||G.n.q<4||sxOpen().some(x=>x.k=="spe")||!members("SH").some(m=>!m.P))return[];return[{key:"spe",sc:G.home,w:1.6,cool:14,go:()=>STY.spe.mk()}]},
  mk(){const M=members("SH").filter(m=>!m.P);if(!M.length)return null;const m=M[Math.floor(rnd()*M.length)],why=pick(["was named to a federal post","died after a long illness","resigned to take a private-sector job","resigned for family reasons"]);
