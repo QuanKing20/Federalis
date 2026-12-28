@@ -126,7 +126,7 @@ function senAppOpen(m){if(!m||m.P||G.off<1||!G.gov||!G.gov.P||G.inbox.some(i=>i.
 function senAppDo(it,oid){const ch="USS",m=who(it.mid2),done=t=>{it.st=it.st=="expired"?"expired":"done";it.res=t;it.end=G.n.q};if(!m||!members(ch).includes(m)){return done("The seat was already filled.")}
  if(!G.gov||!G.gov.P||G.off!=1){ // the governorship changed hands before the player decided: the sitting governor fills the seat by the state's rule (mdSucceed), or a newcomer does
   const i=members(ch).indexOf(m);retire(m,"retired","Resigned from the Senate amid scandal");const sc=mdSucceed(m,ch),seat={st:m.st,dist:m.dist,cls:m.cls,dl:m.dl};
-  if(sc){seatIn(members(ch),i,sc,seat,ch);if(sc.app)sc.w.appt=1;chron(sc.w,`${sc.how}, taking the Senate seat ${m.nm} left`);alog("vacancy",`${sc.w.nm} (${sc.w.p}) takes the Senate seat ${m.nm} vacated, ${sc.how}.`,{w:3,ids:[sc.w.id,m.id],st:G.home});news(`${sc.w.nm} named to the Senate`,`${sc.how.replace(/^./,c=>c.toUpperCase())}, to the seat ${m.nm} left.`)}
+  if(sc){seatIn(members(ch),i,sc,seat,ch);if(sc.app)sc.w.appt=1;chron(sc.w,`${sc.how}, taking the Senate seat ${m.nm} left`);alog("vacancy",`${sc.w.nm} (${sc.w.p}) takes the Senate seat ${m.nm} vacated, ${sc.how}.`,{w:3,ids:[sc.w.id,m.id],st:G.home});news(`${sc.w.nm} named to the Senate`,`${sc.how.replace(/^./,c=>c.toUpperCase())}, to the seat ${m.nm} left.`,undefined,sc.w)}
   else members(ch)[i]=Object.assign(nmem(m.dl,m.p),{st:m.st,dist:m.dist,cls:m.cls});IX=null;organize(ch);
   return done("You left the governorship before you named a successor; your successor filled the seat.")}
  const j=oid&&/^c\d+$/.test(oid)?+oid.slice(1):0,pick=it.cands[j]||it.cands[0],w=who(pick.id),i=members(ch).indexOf(m);
@@ -138,7 +138,7 @@ function senAppDo(it,oid){const ch="USS",m=who(it.mid2),done=t=>{it.st=it.st=="e
  if(pick.x){for(const x of members("SS").concat(G.USH.filter(y=>y.st==G.home))){if(!x.P&&x.p==G.me.p&&(x.amb||0)>.3)remember(x,"slight",-1.2,"you gave the Senate seat to the other party",0)}pub("press",-.6,`You gave the Senate seat to ${w.nm} of the other party`)}
  else pub("press",.3,`You named ${w.nm} to the Senate`);
  alog("vacancy",`${w.nm} (${w.p}) takes the Senate seat ${m.nm} vacated, ${how}.`,{w:3,ids:[w.id,m.id],st:G.home});
- news(`${w.nm} named to the Senate`,`Governor ${G.me.nm} appointed ${w.nm} (${w.p}) to the seat ${m.nm} left. ${it.cands.length>1?`${it.cands.length-1} others were on the shortlist.`:""}`);
+ news(`${w.nm} named to the Senate`,`Governor ${G.me.nm} appointed ${w.nm} (${w.p}) to the seat ${m.nm} left. ${it.cands.length>1?`${it.cands.length-1} others were on the shortlist.`:""}`,undefined,w);
  IX=null;organize(ch);done(`You named ${w.nm} (${w.p}). ${w.nm} was sworn in; the others on the list noted that you passed them over.`)}
 
 // ---- NPC political memory (docs/research/npc-politics.md): who kept faith and who broke it, remembered by the person wronged.
@@ -169,11 +169,8 @@ function mdChallengerFor(st){const L=st.L;let best=null;
   const g=mdLedger(m,L.id),T=[["Ambition",+((m.amb||0)*.9).toFixed(2)]];if(m.fd==L.id)T.push(["A feud with the leader",.35]);if(g<0)T.push(["A grievance against the leader",+(-g*.6).toFixed(2)]);if(m.fac&&m.fac!=L.fac)T.push(["Leads a rival wing",.15]);
   const u=+T.reduce((x,t)=>x+t[1],0).toFixed(2);if(!best||u>best.u||(u==best.u&&m.id<best.m.id))best={m,u,T}}
  return best}
-function mdLeadVote(st,ch){const L=st.L;let y=0,n=0;const sup=[];
- for(const m of st.M){if(m.id==ch.id)continue;
-  const v=(Math.abs(m.ideo-L.ideo)-Math.abs(m.ideo-ch.ideo))*1.0+(m.fac&&m.fac==ch.fac&&m.fac!=L.fac?.25:m.fac&&m.fac==L.fac&&m.fac!=ch.fac?-.25:0)+(mdLedger(m,ch.id)-mdLedger(m,L.id))*.6-(st.s-.4)*.6-.15+((m.loy||0)-.5)*-.2+(hn(m.id,G.n.q+L.id)-.5)*.2;
-  if(v>0){y++;if(sup.length<12)sup.push(m)}else n++}
- return{y:y+1,n:n+1,sup}}
+function mdLeadVote(st,ch){const L=st.L,base=m=>(Math.abs(m.ideo-L.ideo)-Math.abs(m.ideo-ch.ideo))*1.0+(m.fac&&m.fac==ch.fac&&m.fac!=L.fac?.25:m.fac&&m.fac==L.fac&&m.fac!=ch.fac?-.25:0)+(mdLedger(m,ch.id)-mdLedger(m,L.id))*.6-(st.s-.4)*.6-.15+((m.loy||0)-.5)*-.2+(hn(m.id,G.n.q+L.id)-.5)*.2,r=dlTally(st.M,L,ch,base);
+ return{y:r.y,n:r.n,sup:r.sup.slice(0,12),late:r.late,lead:r.lead}}
 function mdLeadTick(){if(!G.ld||G.n.q<8)return;G.ldh=G.ldh||[];
  for(const c of CHALL){if(c==pch())continue;const ld=G.ld[c];if(!ld||(ld.cq!=null&&G.n.q-ld.cq<MDLQ))continue;const st=mdLeadStanding(c);if(!st)continue;
   const ch=mdChallengerFor(st);if(!ch||ch.u-st.s<1.15||hn(st.L.id+ch.m.id,G.n.q)>.35)continue;
@@ -184,8 +181,8 @@ function mdLeadTick(){if(!G.ld||G.n.q<8)return;G.ldh=G.ldh||[];
   for(const m of r.sup)mdMark(L,m,win?-.1:-.3,"voted to replace them");
   if(win){G.lov=G.lov||{};G.lov[c]=X.id;organize(c);chron(X,`Elected ${LEADN[c]||"leader"} of the ${CHN[c]} caucus`);chron(L,`Ousted as ${LEADN[c]||"leader"}`)}
   else chron(X,`Lost a challenge to ${L.nm}`);
-  buzz("lead",`${nm2(X)} ${win?"ousts "+nm2(L)+" as":"fails to unseat "+nm2(L)+" as"} ${LEADN[c]||"leader"} of the ${CHN[c]}, ${Math.max(r.y,r.n)}–${Math.min(r.y,r.n)}. The cause: ${why}.`,[X.id,L.id]);
-  news(`${X.nm} ${win?"ousts "+L.nm:"fails to unseat "+L.nm}`,`The ${CHN[c]} ${ld.maj=="D"?"Democratic":"Republican"} caucus voted ${Math.max(r.y,r.n)}–${Math.min(r.y,r.n)} ${win?"to replace the leader":"to keep the leader"}. Colleagues pointed to ${why}.`);
+  buzz("lead",`${nm2(X)} ${win?"ousts "+nm2(L)+" as":"fails to unseat "+nm2(L)+" as"} ${LEADN[c]||"leader"} of the ${CHN[c]}, ${Math.max(r.y,r.n)}–${Math.min(r.y,r.n)}. The cause: ${why}.${r.late.length&&r.lead?` ${r.late.length==1?nm2(r.late[0])+" waited":r.late.length+" members waited"} to see who was ahead before choosing.`:""}`,[X.id,L.id]);
+  news(`${X.nm} ${win?"ousts "+L.nm:"fails to unseat "+L.nm}`,`The ${CHN[c]} ${ld.maj=="D"?"Democratic":"Republican"} caucus voted ${Math.max(r.y,r.n)}–${Math.min(r.y,r.n)} ${win?"to replace the leader":"to keep the leader"}. Colleagues pointed to ${why}.`,undefined,X);
   if(typeof alog=="function")alog("lead",`${X.nm} ${win?"ousts "+L.nm+" as":"fails to unseat "+L.nm+" as"} ${LEADN[c]||"leader"} of the ${CHN[c]}`,{w:2,ids:[X.id,L.id]})}}
 
 // who has made enemies: a map id -> number of colleagues holding a real grudge (ledger below -.3) against them. Pure. Opponents with scores to settle feed investigations

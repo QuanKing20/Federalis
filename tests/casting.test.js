@@ -12,7 +12,10 @@ function game(seed, q, flags = FLAGS, st = "OH") {
 }
 const J = (run, s) => JSON.parse(run(`JSON.stringify(${s})`));
 test("everyone the player has dealt with is painted and shares no face; the unmet show a directory nameplate", () => {
-  const run = game(3, 24); // this career keeps its seat, so about 90 colleagues are merely seated beside the player
+  const run = game(3, 0); // the player is kept in the seat, so about 90 colleagues are merely seated beside them
+  run("globalThis.__me=G.leg.find(m=>m.P)");
+  for (let i = 0; i < 24; i++) run("if(!G.leg.includes(__me)){const i=G.leg.findIndex(m=>!m.P);retire(G.leg[i],'left');G.leg[i]=__me}G.off=0;try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){}");
+  run("if(!G.leg.includes(__me)){const i=G.leg.findIndex(m=>!m.P);retire(G.leg[i],'left');G.leg[i]=__me}G.off=0;IX=null;pid75Sync('t')");
   const r = J(run, `(()=>{const D=castDealt(),K=castKnown(),by={};let miss=0;for(const [id] of D){const e=pfPick(who(id));if(!e){miss++;continue}(by[e.i]=by[e.i]||[]).push(id)}
    const dup=Object.values(by).filter(a=>a.length>1).length;const st=pid75Stats();return{n:D.size,seated:K.size-D.size,miss,dup,known:st.known,knownPainted:st.knownPainted,painted:st.painted,roster:st.roster,faces:Object.keys(G.cast.f).length}})()`);
   assert.ok(r.n > 30, "a real cast of known people: " + r.n);
@@ -140,6 +143,7 @@ test("a face the player could have seen stays with its person: no changes and no
         if (keep === 2) run(`if(!G.USH.includes(__me))G.USH[0]=__me;G.off=4`);
         run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){}");
       }
+      if (i % 10 === 5) run(`{const D=castDealt(),m=members(pch()).find(x=>!x.P&&castKnown().has(x.id)&&!D.has(x.id));if(m){for(let k=0;k<12;k++)remember(m,"help",8,"you helped them with a bill")}}`); // a colleague who was only seated nearby starts to matter
       const s = J(run, `({q:G.n.q,f:G.cast.f,K:[...castKnown()]})`);
       for (const [id, tier] of s.K) if (tier === "fill") { if (s.f[id]) seatOnly.add(id); } else { if (!s.f[id]) missing++; if (tier === "pin" && seatOnly.delete(id)) promoted++; }
       for (const [id, f] of Object.entries(s.f)) {
@@ -162,4 +166,29 @@ test("when the pool runs dry a new acquaintance waits behind a nameplate, and le
    remember(a,"help",3,"you helped them");const plain=C.f[a.id]==null&&portraitSvg(a,64,"").includes("pf-plate");b.rv=1;pid75Sync("t");
    return{kept:keep.length,plain,rival:C.f[b.id]!=null,still:C.f[a.id]==null}})()`);
   assert.deepEqual(r, { kept: 12, plain: true, rival: true, still: true });
+});
+test("the state's department heads have faces from the first quarter, although they are never met", () => {
+  const run = game(2, 0), H = J(run, `G.ex.ag.S.map(a=>who(a.head)).filter(Boolean).map(m=>({id:m.id,f:(pfPick(m)||{}).i||null,html:portrait(m,96).includes("pf-plate")}))`);
+  assert.ok(H.length >= 6, "a new state government is staffed");
+  assert.deepEqual(H.filter(h => !h.f || h.html), []);
+  assert.equal(new Set(H.map(h => h.f)).size, H.length, "no two share a face");
+});
+test("whoever the front page is about is painted when the story is printed, never while it is drawn", () => {
+  const run = game(2, 2);
+  const r = J(run, `(()=>{const K=castKnown(),m=members("USH").find(x=>!x.P&&!K.has(x.id)&&G.cast.f[x.id]==null);G.news=[];
+   G.news.unshift({q:dt(),h:m.nm+" of "+sn(G.home)+" under investigation",b:"A scandal."});const lead=actorOf(pressOf("led").lead).id===m.id,drawn=(portrait(m,208),pressPhoto(m),!!pfPick(m));
+   G.news=[];news(m.nm+" of "+sn(G.home)+" under investigation","A scandal.");return{lead,drawn,after:!!pfPick(m),photo:pressPhoto(m)}})()`);
+  assert.deepEqual(r, { lead: true, drawn: false, after: true, photo: true });
+});
+test("a story about another state's governor shows that governor, not a member of Congress with the same name", () => {
+  const run = game(2, 2);
+  const r = J(run, `(()=>{const st=Object.keys(G.sx.gv).find(s=>s!==G.home),g=who(G.sx.gv[st]),twin=members("USH").find(x=>!x.P);twin.nm=g.nm;const x={h:"Gov. "+g.nm+" cleared in "+sn(st),b:"The probe ended without charges."};
+   return{gov:g.id,twin:twin.id,actor:actorOf(x).id,named:cpNamed(x.h).id,member:actorOf({h:twin.nm+" files a bill",b:"",pid:twin.id}).id,vague:actorOf({h:twin.nm+" files a bill",b:""}),seat:castSeat(g)[0]}})()`);
+  assert.notEqual(r.gov, r.twin); assert.equal(r.actor, r.gov); assert.equal(r.named, r.gov); assert.equal(r.member, r.twin, "a story that says who it is about"); assert.equal(r.vague, null, "an older story that fits two people shows neither"); assert.equal(r.seat, "Governor");
+});
+test("when the library runs low the paper prints without a photograph and the faces left go to people the player deals with", () => {
+  const run = game(2, 2);
+  const r = J(run, `(()=>{const K=castKnown(),m=members("USH").find(x=>!x.P&&!K.has(x.id)&&G.cast.f[x.id]==null);const q=G.n.q;for(const e of PFL){if(castAvail()<CAST.PRESS)break;if(!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i])G.cast.rel[e.i]=[q,0,60,-1]}
+   G.news=[];news(m.nm+" of "+sn(G.home)+" under investigation","A scandal.");const strange=pressPhoto(m);remember(m,"help",8,"backed your bill");return{strange,met:!!pfPick(m)}})()`);
+  assert.deepEqual(r, { strange: false, met: true });
 });

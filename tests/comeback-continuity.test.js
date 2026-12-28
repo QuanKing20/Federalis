@@ -1,7 +1,10 @@
 const test=require("node:test"),assert=require("node:assert");
 const {runtime,ROOT}=require("./lib/desktop-runtime.js");
-function lost(){const run=runtime(ROOT);run(`render=()=>{};startFresh();newGame({st:"TX",pt:"R",sd:5,nm:"Test",start:"office",age:48});MN.on=0;G.intro=0`);
- for(let i=0;i<12&&+run("G.off")>=0;i++)run("G.mm=[];tick(1);G.mm=[];if(G.en)enClose()");return run}
+// The first of these careers that loses its seat within three years; which one does depends on the whole simulation, so it is looked for rather than assumed.
+let LOSER=0;
+function lost(){for(const sd of LOSER?[LOSER]:[5,6,7,8,9,10,11,12]){const run=runtime(ROOT);run(`render=()=>{};startFresh();newGame({st:"TX",pt:"R",sd:${sd},nm:"Test",start:"office",age:48});MN.on=0;G.intro=0`);
+ for(let i=0;i<12&&+run("G.off")>=0;i++)run("G.mm=[];tick(1);G.mm=[];if(G.en)enClose()");if(+run("G.off")===-1){LOSER=sd;return run}}
+ assert.fail("no career lost its seat")}
 test("the rebuild desk stays open every quarter out of office",()=>{const run=lost();assert.equal(+run("G.off"),-1);let open=0;
  for(let i=0;i<8;i++){run("G.mm=[];tick(1);G.mm=[];if(G.en)enClose()");if(run(`G.sx.st.some(x=>x.k=="out"&&x.open&&x.pend)?1:0`)==1)open++}
  assert.ok(open>=7,"desk open in "+open+" of 8 quarters")});

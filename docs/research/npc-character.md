@@ -1,0 +1,65 @@
+# How politicians deal with the player (temperaments)
+
+The seven temperaments are fiction: a game device, not a claim about how many real legislators are of each kind. What is taken from the literature is only the premise that members want different things and rely on different people. Sources opened 2026-12-28.
+
+## Sources and what each supports
+| Source | Finding used | Where |
+|---|---|---|
+| [Review of Fenno, *Congressmen in Committees*](https://www.millerpolitics.com/FennoReview.htm) | Members pursue "one or more of three goals: reelection, power within the chamber, and good public policy" | Home first (reelection at home), Climber (advancement), True believer (policy) want different things for the same vote |
+| [*Is Position-Taking Contagious?*, American Political Science Review (abstract)](https://www.cambridge.org/core/journals/american-political-science-review/article/abs/is-positiontaking-contagious-evidence-of-cuetaking-from-two-field-experiments-in-a-state-legislature/1D1EF9146CF63241501C5E45B0FE6EA6) | "Cue-taking influences a large percentage of policy positions and occurs late in the policymaking process"; legislators take cues from trusted, like-minded colleagues | Party loyalist waits for the leader |
+
+Not verified and not relied on: Barber's four legislator types (*The Lawmakers*, 1965). No page that was opened describes them.
+
+## Rules (`desktop-preview/src/character.js`, tests in `tests/character.test.js`)
+A temperament is the strongest of four traits every person already has (ambition, party loyalty, integrity, risk appetite) with a small fixed lean per person. Nothing is rolled and no save version changes. It is written to the person (`m.chr`) the first time something memorable passes between them and the player, so it stays put afterwards.
+
+| Kind | Price of a promise | Pressed for an answer | Memory | Takes the promise back when |
+|---|---|---|---|---|
+| Keeps their word | None, but refuses anyone who breaks promises; never trades votes; never defects | Resents it | A broken word lasts 2.5 times as long | You break your word to anyone |
+| Dealmaker | An IOU (called in later on a bill they back) or a swap | Names the price again | Slights fade in half the time | You vote against their bill |
+| Fighter | Hold the text as it stands | Respects it and answers | Slights hit harder and fade in a third of the time | The bill is amended |
+| Party loyalist | Their leader on board | Points to the leader | Votes last 1.5 times as long | Their leader turns against it |
+| Climber | A joint announcement (1 slot, co-sponsor) | Says yes only to a winning count | Good and bad both fade faster | The floor count is well short |
+| True believer | Their issue in the bill, or your Yea on the next bill on it | Yes only on their issue | Their issue counts double, the rest less | You vote against their issue |
+| Home first | Something for the district in the bill | Does not like to be rushed | Kindness lasts twice as long | The district's part is taken out |
+
+A shaky supporter warns the player first (at most three open warnings, once per promise). The same test the roll call uses (`chBreaks`) decides who is shaky, so a promise that would fail on the floor is announced while there is still a quarter to act; a promise broken within the quarter it was made is explained in their words right after the vote. A promise the player has settled (`b.cmt` = 2) holds against pressure from the member's own side. Putting it right costs a slot, an IOU or an amendment; silence or "Let them go" ends the promise without counting as a betrayal by either side. The kind is hidden until the player has dealt with the person about twice (or a mentor names them): never met shows nothing, once shows a hint in their own words, and the biography stays silent until the kind is known. After a no, the meeting says what would have worked.
+
+## Between politicians, and over the years (`desktop-preview/src/dealings.js`, tests in `tests/dealings.test.js`)
+- **Votes.** When a sponsor asks a colleague, the kind shifts the answer (`dlWill`) and the notebook says why. Loyalists follow a leader who has taken a side, on the player's bills too (`dlFollow`). Climbers leave a bill whose count is short; the sponsor keeps a grudge and may come to the player for a vote, offering one back or a favor (`dlBail`, `dlGap`).
+- **Favors.** A person of their word always honors a favor; a climber often does not on a losing bill; dealmakers call theirs in most readily.
+- **Leadership fights** (`dlTally`, used in every chamber). Loyalists stand by the sitting leader, a dealmaker protects whoever owes them, a person of their word punishes a leader who broke theirs, climbers wait and join whoever is ahead. In the player's caucus the player can count first, for a slot.
+- **Allies and rivals.** At most one ally and one rival act each quarter, each about once a year, each kind in its own way. An ally wins one real undecided vote or clears one promised against the player; a dealmaker's help is owed back. A rival turns votes, colleagues or the press, or outbids the player for a promised vote, which can be matched. A mentor points out one colleague of their own kind at each meeting.
+- **In their words.** Allies, rivals and members whose history with the player decided their vote name the thing the player did, from the strongest memory still alive.
+- **New members.** One colleague of a kind not yet met stops by each quarter for up to two years. Meeting them is free.
+
+## Deliberate simplifications
+- One temperament per person, for the whole career. Real people mix motives; a single clear one is what a player can learn.
+- The rules in the next section are the game's own design. No source was opened for how leadership votes or favors divide by personality, so none is claimed.
+- Only the wording and the terms differ; whether someone likes a bill still comes from the vote model `V()`, with no bonus for temperament.
+- A person the player mentors takes what the player does at its plain weight, so the protégé story still turns on the player's choices.
+
+## Measured (2026-12-28)
+- All chambers of four new careers (Ohio, Texas, California, Vermont): every kind is 11% to 17% of members. At least six kinds sit in the player's own chamber.
+- Four scripted 11-year legislative careers (Ohio, California, Texas, Vermont): 152 to 175 meetings each, 1 to 9 warnings, every IOU either settled or still open.
+- Is one kind simply best? 48 scripted careers of 24 quarters (`node tools/character/balance.js 48 24`; eight states, both parties, half the players careful and half careless):
+
+```
+all careers: 48 careers of 24 quarters; kinds met in year one: 6.2; laws per career 0.90
+kind       met  promise/met  voted: kept  broke  unwarned  took back  no vote yet  turned a No (of met)  slots/meeting  IOU  cause  brought others  amend
+keeper     699        55%       168  100%    0%       0       9%         47%       16% (39/248)                1.00        0     0          0        230
+dealer     449        76%       149   90%   10%      14       7%         49%       17% (27/161)                1.05      301     0          0         38
+fighter    691        71%       206   92%    8%      16       6%         52%       11% (26/245)                1.04        0     0          0         33
+loyalist   602        51%       137   90%   10%      13       4%         52%        7% (16/229)                1.04        0     0          0         23
+climber    597        51%       125   95%    5%       6       5%         54%        2% (5/220)                 1.45        0     0        242         15
+crusader   637        64%       187   93%    7%      12       4%         50%       17% (38/225)                1.03        0   290          0         71
+homebody   544        56%       158   96%    4%       5       2%         46%       16% (32/200)                1.04        0     0          0        263
+```
+
+  No kind leads on everything. People who keep their word never break a promise but give one in only half the meetings and leave when the player breaks theirs. Dealmakers say yes most often and leave a debt each time. Loyalists are the poorest to meet one by one, and come free, about four votes a career, once their leader is won. Climbers cost half a slot more and bring a second vote in about 40% of meetings. "Unwarned" breaks happen when the vote comes in the same quarter as the promise; they are explained afterward.
+- New players: 48 first terms in friendly states, half of them only ever asking and half accepting the price named. Nobody went a year without a yes. Asking alone got 259 promises in 768 meetings, paying the price 628 in 674. Six or seven kinds were met in the first year.
+
+## Names and the front page (2026-12-28)
+- New people never take a full name already in the game, nor the player's surname (`newName`, `freeName` in `util.js`): the first name stays and the surname moves to the next free one. 63 first names by 70 surnames give 4,410 names; a career holds roughly 750 people at the start and more later. Nobody in a save is renamed. In new careers floor leaders, the governor, the President and department heads do not share a surname either.
+- Deliberate simplification: real chambers do have members who share a surname. The game avoids it among leaders because a reader cannot tell a coincidence from a mistake.
+- A news item stores the id of the person it is about (`pid`). Older items are matched by name and show no face when the name fits two people. Tests: `tests/news-person-1228.test.js`, `tests/leaders-surname-1227.test.js`.

@@ -113,7 +113,7 @@ function elOfficeDetail(v, k, nx) {
   } else if (!a.ok) act = `<p class="el-lede">${esc(a.why)} Nothing to declare for this office this cycle.</p>`;
   else if (!lg.ok) {
     const ballot = eligP(balKey(k)) ? null : balRoute(k);
-    act = `<p class="el-lede"><b>${lg.perm ? "You are barred by law from running:" : "You cannot run yet:"}</b> ${esc(lg.bar)}.</p>${ballot ? `<div class="el-act-row">${ballot.b.sig ? `<button type="button" onclick="balDrive('${k}')">Collect petition signatures <small>(1 slot)</small></button>` : ""}${ballot.b.fee ? `<button type="button" class="s" onclick="fund()">Raise money <small>(1 slot)</small></button>` : ""}</div>` : ""}`;
+    act = `<p class="el-lede"><b>${lg.perm ? "You are barred by law from running:" : "You cannot run yet:"}</b> ${esc(lg.bar)}.</p>${ballot && balPlan(k) ? `<p class="el-note">${esc(balPlan(k))}</p>` : ""}${ballot ? `<div class="el-act-row">${ballot.b.sig ? `<button type="button" onclick="balDrive('${k}')">Collect petition signatures <small>(1 slot)</small></button>` : ""}${ballot.b.fee ? `<button type="button" class="s" onclick="fund()">Raise money <small>(1 slot)</small></button>` : ""}</div>` : ""}`;
   } else if (live) act = `<p class="el-lede"><b>${k === "seat" && G.off >= 0 ? "You are defending your seat." : "You are a declared candidate."}</b> Campaigning, ads, field work, town halls and endorsements are on this tab.</p><div class="el-act-row"><button type="button" onclick="jumpCamp()">Open the campaign</button><button type="button" class="s" onclick="fund()">Raise money <small>(1 slot)</small></button></div>`;
   else if (!open && k !== G.run) act = `<p class="el-lede">The filing deadline has passed for this year’s election.</p>`;
   else if (CD.ask === k) act = `<div class="el-confirm"><h3>${ic("ballot", 14)} Declaring for ${esc(o.t)}</h3><ul>${consequences(k).map(t => `<li>${esc(t)}</li>`).join("")}</ul><div class="el-act-row"><button type="button" onclick="cdFile('${k}')">File as a candidate</button><button type="button" class="s" onclick="cdCancel()">Not yet</button></div></div>`;
@@ -464,7 +464,7 @@ function cpHeld() { return G.off == 1 ? "gov" : G.off == 2 ? "pres" : ({ 0: "sea
 // never from the tab. cpFace rings it with a tone; cpMapH draws the real map with the home state and the states in play marked.
 // The person a line of text names, if it names anyone (earliest full name in the text); never a guess from context.
 function cpNamed(text) {
-  const t = String(text || ""); let best = null, bi = 1e9;
+  const t = String(text || ""), gv = typeof govNamed === "function" ? govNamed(t) : null; if (gv) return gv; let best = null, bi = 1e9;
   const look = m => { if (!m || !m.nm || m.nm.length <= 5) return; const i = t.indexOf(m.nm); if (i >= 0 && i < bi) { best = m; bi = i; } };
   for (const c of CHALL) for (const m of members(c)) look(m);
   const pl = G.pool || {}; for (const id in pl) look(pl[id]);
@@ -472,7 +472,7 @@ function cpNamed(text) {
   return best;
 }
 // For a story or a news line: the person its title names, else (stories only) the person it is about, so the card always shows the name beside the face.
-function cpTitleFace(title, fallback) { const n = cpNamed(title); return n ? { m: n, named: true } : fallback ? { m: fallback, named: false } : null; }
+function cpTitleFace(title, fallback) { if (fallback && fallback.nm && String(title || "").includes(fallback.nm)) return { m: fallback, named: true }; const n = cpNamed(title); return n ? { m: n, named: true } : fallback ? { m: fallback, named: false } : null; }
 function cpFace(m, sz, tone, label) {
   if (!m) return `<i class="cpf cpf-vac" style="width:${sz}px;height:${sz}px" title="No one yet">?</i>`;
   const t = label || m.nm || "";
@@ -580,14 +580,16 @@ function cpDraftH() {
   const mx = Math.max(.5, ...grp.map(x => Math.abs(x[1])));
   const bars = grp.map(([n, v]) => { const w = Math.round(Math.abs(v) / mx * 50), up = v >= 0;
     return `<li><span>${esc(n)}</span><span class="cpd-axis"><b class="${up ? "up" : "dn"}" style="${up ? "left:50%" : "right:50%"};width:${w}%"></b></span><span class="${up ? "up" : "dn"}">${sg(+v.toFixed(1))}%</span></li>`; }).join("");
-  const V = [["Unemployment", "u", "pts", 1, -1], ["Average pay", "w", "k", 1, 1], ["Poverty", "pov", "pts", 1, -1]].map(([l, k, u, d, g]) => { const v = B[k] - A[k], ok = Math.abs(v) < .05 ? "n" : (v * g > 0 ? "g" : "b");
-    return `<div class="cpd-v cpd-${ok}"><small>${l}</small><b>${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(d)}${u == "k" ? "k" : ""}</b><small>${u == "pts" ? "points" : "a year"} in two years</small></div>`; }).join("");
+  // A bill too small to move a statewide number says so, and never prints a signed zero ("-0.0", "+0.0k").
+  const small = grp.length > 0 && grp.every(x => Math.abs(x[1]) < .05) && ["u", "w", "pov"].every(k => Math.abs(B[k] - A[k]) < .05), perRes = h.pop > 0 ? Math.abs(net) / h.pop : 0;
+  const V = small ? `<div class="cpd-v cpd-n"><small>Unemployment, pay, poverty</small><b>No visible change</b><small>too small to move statewide numbers</small></div>` : [["Unemployment", "u", "pts", 1, -1], ["Average pay", "w", "k", 1, 1], ["Poverty", "pov", "pts", 1, -1]].map(([l, k, u, d, g]) => { const v = B[k] - A[k], r = +v.toFixed(d), ok = r === 0 ? "n" : (v * g > 0 ? "g" : "b");
+    return `<div class="cpd-v cpd-${ok}"><small>${l}</small><b>${r === 0 ? "No change" : (r > 0 ? "+" : "−") + Math.abs(r).toFixed(d) + (u == "k" ? "k" : "")}</b><small>${u == "pts" ? "points" : "a year"} in two years</small></div>`; }).join("");
   const o = introOpts().length > 0, ch = DR.ch, mem = o && ch;
   let vote = "";
   if (mem) { const VER = {}; VER[ch] = DR.P; const b = { id: DR.bid, p: DR.P, sp: { id: 0, p: G.me.p }, i: bi(DR.P), def: fed ? 0 : stat(h, DR.P) / rev(h), ver: VER }, w = whip(b, ch), pc = Math.round(w.yy / Math.max(1, w.tot) * 100);
     vote = `<div class="cpd-vote"><small>If it came to a vote today</small><div class="cpd-bar" role="img" aria-label="${w.yy} of ${w.tot} would vote Yea"><i style="width:${pc}%"></i><u></u></div><b>${w.yy} of ${w.tot} would vote Yea</b><small>${w.yy * 2 > w.tot ? "A majority, on today’s members." : "Short of a majority, on today’s members."} A practice count, not a promise.</small></div>`; }
   return `<section class="cp cp-draft" aria-label="What this bill would do"><div class="cpd-cost ${net > 0 ? "dn" : "up"}"><small>${fed ? "Federal" : "State"} budget, each year</small><b>${net > 0 ? "Costs " : net < 0 ? "Raises " : "Neutral "}${net ? usdM(Math.abs(net)) : ""}</b>${B.cutT > A.cutT + .005 ? `<small class="dn">Unfunded: forces ${f1((B.cutT - A.cutT) * 100)}% program cuts</small>` : `<small>${DR.fund && DR.fund.reserve ? "Paid from the reserve" : "Funded as written"}</small>`}</div>
-  <div class="cpd-win"><small>Who gains and who pays (disposable income, two years on)</small>${bars ? `<ul>${bars}</ul>` : `<p class="m">No household breakdown for this bill.</p>`}</div>
+  <div class="cpd-win"><small>Who gains and who pays (disposable income, two years on)</small>${small ? `<p class="m">Too small to move statewide numbers: no income group changes by as much as 0.05%.${perRes >= .005 ? ` The ${net > 0 ? "cost" : "revenue"} is about ${perRes < 1 ? "$" + perRes.toFixed(2) : "$" + Math.round(perRes)} per resident a year.` : ""} What it does is local: the schools, districts or people it names.</p>` : bars ? `<ul>${bars}</ul>` : `<p class="m">No household breakdown for this bill.</p>`}</div>
   <div class="cpd-side"><div class="cpd-vitals">${V}</div>${vote}</div></section>`;
 }
 function cpSpark(vals, w, h) {
@@ -681,14 +683,15 @@ function cpCircleH() {
 // with your portrait at the age you were then (the same face, aged by the look system). Pure reading of G.apH, G.ms and the player's look.
 function cpRecordH() {
   const A = (G.apH || []).slice(-28); if (A.length < 3) return "";
-  const n = A.length, q0 = G.n.q - (n - 1), LO = Math.max(0, Math.floor((Math.min(...A) - 5) / 5) * 5), HI = Math.min(100, Math.max(LO + 20, Math.ceil((Math.max(...A) + 5) / 5) * 5));
-  const live = typeof appr == "function" && typeof pwJob == "function" && pwJob() ? Math.round(appr()) : Math.round(A[n - 1]), lo = Math.min(...A), hi = Math.max(...A);
+  const n = A.length, q0 = G.n.q - (n - 1), LO = Math.max(0, Math.floor((Math.min(...A) - 5) / 5) * 5), HI = Math.min(100, Math.max(LO + 16, Math.ceil((Math.max(...A) + 5) / 5) * 5));
+  const held = typeof pwJob == "function" && !!pwJob(), live = held && typeof appr == "function" ? Math.round(appr()) : Math.round(A[n - 1]), lo = Math.min(...A), hi = Math.max(...A);
   const qOf = s => { const m = /^Q(\d) (\d{4})$/.exec(String(s)); return m ? (+m[2] - 2027) * 4 + (+m[1] - 1) : null; };
   const X = i => i / (n - 1) * 100, Y = v => (1 - (v - LO) / (HI - LO)) * 100;
   const pts = A.map((v, i) => `${X(i).toFixed(2)},${Y(v).toFixed(2)}`).join(" ");
   const ticks = [0, 1, 2, 3, 4].map(k => LO + (HI - LO) * k / 4);
   const grid = ticks.map(v => `<i class="cpr-g" style="--f:${(Y(v) / 100).toFixed(3)}"><b>${Math.round(v)}</b></i>`).join("");
   const marks = (G.ms || []).map(m => ({ i: qOf(m.q) - q0, q: qOf(m.q), t: m.t, ql: m.q })).filter(m => m.i >= 0 && m.i < n).slice(-10);
+  if (!marks.some(m => m.i === 0)) marks.unshift({ i: 0, q: q0, t: "Your record begins", ql: qlab(q0) });
   let lastI = -99, row = 0;
   const mk = marks.map(m => {
     row = m.i - lastI < 3 ? 1 - row : 0; lastI = m.i;
@@ -696,7 +699,7 @@ function cpRecordH() {
     const face = typeof portrait == "function" && G.me ? portrait(Object.assign(Object.create(G.me), { agx: age != null ? age : undefined }), 64) : "";
     return `<div class="cpr-mk cpr-${tone} cpr-r${row}" style="--x:${X(m.i).toFixed(2)}%"><span class="cpr-face">${face}</span><b>${esc(m.ql)}${age != null ? " · age " + age : ""}</b><span class="cpr-t">${esc(m.t)}</span></div><i class="cpr-pt cpr-${tone}" style="--x:${X(m.i).toFixed(2)}%;--yf:${(Y(A[m.i]) / 100).toFixed(3)};--r:${row}"></i>`;
   }).join("");
-  return `<section class="cp cp-record" aria-labelledby="cp-rec-t"><header><span class="cp-kick">Your career</span><h2 id="cp-rec-t">Job approval is ${live}% now; over these ${n} quarters it ranged from ${Math.round(lo)}% to ${Math.round(hi)}% (quarter-end readings)</h2></header><div class="cpr-plot" style="--band:${marks.some((m, k) => k && m.i - marks[k - 1].i < 3) ? 300 : 175}px" role="img" aria-label="Job approval over ${n} quarters, from ${Math.round(A[0])} to ${Math.round(A[n - 1])} percent at the last quarter end, with ${marks.length} milestones marked">${grid}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${pts} 100,100" class="cp-area"/><polyline points="${pts}" class="cp-line" vector-effect="non-scaling-stroke"/></svg>${mk}</div><small class="cp-foot">Each portrait is you at the age you were then. Green marks a win, red a loss.${marks.length ? "" : " No milestone falls in this window."}</small></section>`;
+  return `<section class="cp cp-record" aria-labelledby="cp-rec-t"><header><span class="cp-kick">Your career</span><h2 id="cp-rec-t">${held ? `Job approval is ${live}% now; over these ${n} quarters it ranged from ${Math.round(lo)}% to ${Math.round(hi)}% (quarter-end readings)` : `You hold no office, so there is no job approval now. It stood at ${live}% when your service ended and ranged from ${Math.round(lo)}% to ${Math.round(hi)}% over these ${n} quarters; ${typeof pwNid == "function" ? `${Math.round(pwNid())}% of voters know your name today` : "your name recognition is what counts now"}`}</h2></header><div class="cpr-plot" style="--band:${marks.some((m, k) => k && m.i - marks[k - 1].i < 3) ? 300 : 175}px" role="img" aria-label="Job approval over ${n} quarters, from ${Math.round(A[0])} to ${Math.round(A[n - 1])} percent at the last quarter end, with ${marks.length} milestones marked">${grid}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${pts} 100,100" class="cp-area"/><polyline points="${pts}" class="cp-line" vector-effect="non-scaling-stroke"/></svg>${mk}</div><small class="cp-foot">Each portrait is you at the age you were then. The line shows quarter-end readings. Green marks a win, red a loss.${marks.length ? "" : " No milestone falls in this window."}</small></section>`;
 }
 function cpAfterFirst(html, add, tag) { tag = tag || "</section>"; const i = html.indexOf(tag); return i < 0 ? add + html : html.slice(0, i + tag.length) + add + html.slice(i + tag.length); }
 
@@ -737,7 +740,7 @@ function cpJusticeH() {
   const cf = J.cf != null ? J.cf : J.cr, inm = jsum(J.inm), occ = J.oc, clr = J.clr.v;
   const H = (J.h || []).slice(-40), sp = (i, mul, col) => typeof jSpark == "function" ? jSpark(H.map(x => x[i] != null ? x[i] * mul : null), col) : "";
   const stg = [
-    ["Offenses", f1(J.O.v), "violent, per 100,000 residents", Math.min(100, J.O.v / Math.max(1, J.V0) * 50), J.O.v > J.V0 * 1.1 ? "bad" : "ok", `${J.O.v > J.V0 ? "Up" : "Down"} ${Math.abs(Math.round((J.O.v / J.V0 - 1) * 100))}% since the start · property crime ${Math.round(J.O.p)}`, sp(0, 1, "#e0796f")],
+    ["Offenses", f1(J.O.v), "violent, per 100,000 residents", Math.min(100, J.O.v / Math.max(1, J.V0) * 50), J.O.v > J.V0 * 1.1 ? "bad" : "ok", `${Math.abs(Math.round((J.O.v / J.V0 - 1) * 100)) === 0 ? "No change yet" : (J.O.v > J.V0 ? "Up " : "Down ") + Math.abs(Math.round((J.O.v / J.V0 - 1) * 100)) + "% since the start"} · property crime ${Math.round(J.O.p)}`, sp(0, 1, "#e0796f")],
     ["Cleared by police", Math.round(clr * 100) + "%", "of violent offenses", clr * 100, clr < .4 ? "bad" : "ok", f1(J.po) + " officers per 1,000 residents"],
     ["Convicted", Math.round(cf * 100) + "%", "of cases filed", cf * 100, J.bl > .25 ? "bad" : "ok", J.bl > .25 ? "Courts are backlogged" : "Courts are keeping up", sp(9, 100, "#c9a24e")],
     ["In prison", Math.round(occ * 100) + "% full", Math.round(inm).toLocaleString("en-US") + " of " + Math.round(J.cap).toLocaleString("en-US") + " beds", Math.min(100, occ * 100), occ > 1.05 ? "bad" : occ > .92 ? "warn" : "ok", occ > 1 ? "Over capacity" : "Room to spare: " + Math.round((1 - occ) * 100) + "%", sp(4, 100, "#7fc79b")],

@@ -1,4 +1,5 @@
 // CH153: Sign and Veto on the signature desk both answered "Recorded." with no mark on the button and no hint of what a veto would meet.
+const { advClick } = require("./_adv");
 const test = require("node:test"), assert = require("node:assert/strict"), path = require("path");
 const { pathToFileURL } = require("node:url");
 let pw = null; try { pw = require("playwright"); } catch (e) { }
@@ -23,7 +24,7 @@ test("the signature desk says what Sign and Veto will do", { skip: pw ? false : 
     for (let i = 0; i < 14 && bid == null; i++) {
       bid = await p.evaluate(() => { const x = G.bills.find(b => b.st == "exec" && b.lvl != "F"); return x ? x.id : null; });
       if (bid != null) break;
-      await p.click("#bar button.big"); await p.waitForTimeout(300);
+      await advClick(p); await p.waitForTimeout(300);
       for (let k = 0; k < 3; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results)/ }); if (await c.first().isVisible().catch(() => 0)) { await c.first().click().catch(() => { }); await p.waitForTimeout(100); } else break; }
     }
     assert.notEqual(bid, null, "a bill must reach the governor's desk within 14 quarters");

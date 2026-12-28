@@ -94,7 +94,7 @@ function rkNone(v){
 // Campaign headquarters hero: the candidate, the race, and the two numbers a campaign lives on. Reads state only.
 function rkHero(){try{
  const me=G.me,R=typeof pwRace==="function"?pwRace():null,nid=Math.round(pwNid());let poll="",race="No race declared yet. Name recognition decides how far a campaign can reach before it starts.";
- if(R){race=esc(rkRaceName(R.C));const b=pwBallot(R),y=b&&b.cands?b.cands.find(c=>c.you):null;if(y)poll=`<div class="elh-fig"><b>${Math.round(y.sh)}%</b><small>${b.prim?"primary support":"ballot support"}</small></div>`}
+ let ny=null;try{const kk=G.off==1?"gov":G.off==2?"pres":({0:"seat",3:"ss",4:"ush",5:"uss"})[G.off];if(kk&&typeof calNext==="function")ny=calNext(kk,null,NEXTY())}catch(e){}const nyT=ny?` Your next election is in ${ny}.`:"";const out=G.off<0;if(out)race="You hold no office. The road ahead shows what you could run for next.";else if(!(G.run&&G.run!="none"))race="No campaign declared."+nyT+" The road ahead shows what is open to you and when.";if(R&&G.run&&G.run!="none"){race=R.C?esc(rkRaceName(R.C)):("No campaign declared."+nyT);const b=pwBallot(R),y=b&&b.cands?b.cands.find(c=>c.you):null;if(y)poll=`<div class="elh-fig"><b>${Math.round(y.sh)}%</b><small>${b.prim?"primary support":"ballot support"}</small></div>`}
  const m=slotMax();
  return`<section class="el-hero" aria-label="Campaign headquarters"><button class="lnk elh-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me,150)}</button><div class="elh-t"><small class="elh-kick">Campaign headquarters · ${esc(qlab(G.n.q))}</small><h2>${esc(me.nm)}</h2><p>${esc(OFF())}${G.home?" · "+esc(sn(G.home)):""}. ${race}</p></div><div class="elh-figs">${poll}<div class="elh-fig"><b>${nid}%</b><small>name recognition</small></div><div class="elh-fig"><b>${esc(hqMoney(G.cash))}</b><small>campaign funds</small></div><div class="elh-fig"><b>${G.cap} of ${m}</b><small>schedule slots</small></div></div></section>`}catch(e){return""}}
 function rkFrame(v,body){
@@ -285,8 +285,8 @@ function rkTerrain(d){
    <div class="trail-label"><strong>${l}</strong><span>${pct}% covered</span></div>
    <div class="trail-meter"><i style="width:${pct}%"></i></div>
    <div class="trail-pair">
-   <button class="s" onclick="appear('${k}')" ${full?"disabled":""}>Visit <span>→ ${Math.round(Math.min(1,at+.4)*100)}%</span></button>
-   <button class="s" onclick="trailShift('${k}')" ${full||max?"disabled":""}>Canvass <span>→ ${Math.round(n.presence*100)}% · +${f1(n.ground-s.gnd)} ground</span></button>
+   <button class="s" onclick="appear('${k}')" data-t="One slot. Meet voters here in person: builds recognition and coverage, with a risk of a gaffe." ${full?"disabled":""}>Visit <span>raises coverage to ${Math.round(Math.min(1,at+.4)*100)}%</span></button>
+   <button class="s" onclick="trailShift('${k}')" data-t="One slot. Knock on doors: raises coverage and your ground game, which fades each quarter unless a field team holds it." ${full||max?"disabled":""}>Canvass <span>coverage ${Math.round(n.presence*100)}%, ground game +${f1(n.ground-s.gnd)}</span></button>
    </div>
    <button class="pc-team${team.left?" active":""}" onclick="precinctTeam('${k}')" ${team.reason?"disabled":""}>${team.left?`Team active through ${qlab(s.precinctUntil[k])}`:`Field team · ${mny(team.cost)}${team.reason?" · "+team.reason:""}`}</button>
    </div>`

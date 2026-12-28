@@ -25,7 +25,8 @@ function lkRand(seed,g){const r=k=>hs(seed,k+200),n=(k,m)=>Math.floor(r(k)*m),gd
   cloth:gd==0?[1,1,2,5,1][n(16,5)]:[0,0,0,3,4,5][n(16,6)],clothC:[0,1,2,3,4,6,7][n(17,7)],glasses:r(18)<.28?1+n(19,3):0,acc:gd==0&&r(20)<.5?[2,3,1,4][n(21,4)]:r(22)<.2?1:0,bg:n(23,5),gr:+r(24).toFixed(2),age:40}}
 // An unavailable catalog is a data error, never an alternative illustration.
 function portraitUnavailable({sz=64,nm="",cls=""}={}){
- return `<span class="pt portrait-error ${esc(cls)}" role="img" aria-label="${esc("Portrait unavailable: "+nm)}" style="width:${lkClamp(Number(sz)||64,1,1024)}px">Portrait unavailable</span>`
+ const w=lkClamp(Number(sz)||64,1,1024),who=String(nm||"").replace(/^Portrait of /,"").replace(/^Portrait unavailable:\s*(Portrait of )?/,"").trim(),ini=who.split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join("").toUpperCase();
+ return `<span class="pt portrait-error ${esc(cls)}" role="img" aria-label="${esc("Portrait unavailable: "+who)}" style="width:${w}px;height:${Math.round(w*1.2)}px"><b aria-hidden="true">${esc(ini||"?")}</b></span>`
 }
 const lkCache=new Map();
 function lookOf(m){if(m.P&&m.app)return m.app;if(m.ap2)return m.ap2;const id=m.id||0,k=id+(isF(m)?"f":"m");let a=lkCache.get(k);if(!a){a=lkRand(id*7+13,isF(m)?0:2);lkCache.set(k,a)}return a}

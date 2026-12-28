@@ -34,7 +34,7 @@ function packageState(r) {
 
 function startDesktop(r) {
   return new Promise((resolve, reject) => {
-    const child = cp.spawn(process.execPath, [path.join(r, "tools/runtime-profile/desktop.cjs"), "--no-open"], { cwd: r, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+    const child = cp.spawn(process.execPath, [path.join(r, "tools/runtime-profile/desktop.cjs"), "--no-open", "--foreground"], { cwd: r, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
     let out = "", err = "";
     const timer = setTimeout(() => { try { child.kill(); } catch (e) { } reject(Error("Launcher timeout: " + out + err)); }, 30000);
     child.stdout.on("data", b => { out += b; if (/Snapshot [a-f0-9]{64}/.test(out) && /http:\/\/127\.0\.0\.1:47725\//.test(out)) { clearTimeout(timer); resolve({ child, log: out }); } });
@@ -126,7 +126,7 @@ async function runOnce(r, run) {
         const t0 = performance.now();
         const b = document.querySelector('#bar button[onclick="nq(1)"]');
         if (!b) throw Error("Missing Advance button");
-        b.click();
+        b.click(); { const g = document.querySelector('#bar button[onclick="advGo()"]'); if (g) g.click(); }
         const sync = performance.now() - t0;
         if (cur.savePromise) await cur.savePromise;
         while (!(SB.ready && !SB.busy && !SB.pending && G && G.n.q === expect)) await new Promise(r => setTimeout(r, 1));

@@ -131,7 +131,7 @@ function alAgenda(st,m,s){const A=alInit(),L=alLeg(st,1),sp=who(L.sp),div=L.p!=m
  const old=alActive(st).find(e=>e.a==key&&e.sd!=side);if(old){if(old.lid)repealLaw(s,old.lid);old.st="repealed";old.rq=G.n.q;alog("state",`${me}: the legislature repeals the ${old.t} to make way for the ${T.t}.`,{w:1,st,ids:[pr.id]})}
  const law=enact(s,{t:T.t,p:P,dl:0},T.t,G.n.q);lawE.lid=law.id;lawE.r=own&&pr.p!=m.p&&Y>=N*2/3?"override":"signed";lawE.t=T.t;lawE.x=T.x;alNote(st,lawE);
  const t=`${pr.p==m.p?gov+" signs":Y>=N*2/3&&own?"Speaker "+pr.nm+" overrides Gov. "+m.nm+"’s veto of":gov+" signs"} the ${T.t} in ${me}, ${Y}–${N-Y}; it ${T.x}.`;
- rec("law",`${T.t} — ${POL[a][1]}`);alog("state",own&&pr.p!=m.p?`${me}: the ${T.t} ${sg}, ${Y}–${N-Y}; it ${T.x}.`:t,{w:(key=="crime"||ALT[key])&&s.pop>10?2:1,st,ids:own?[m.id,pr.id]:[m.id]});news(lawHeadline(me,T.t,A.lid),t);chron(m,lawE.r==="override"?`Vetoed the ${T.t}; the legislature overrode it`:`Signed the ${T.t}`);if(own)chron(pr,`Carried the ${T.t}`);
+ rec("law",`${T.t} — ${POL[a][1]}`);alog("state",own&&pr.p!=m.p?`${me}: the ${T.t} ${sg}, ${Y}–${N-Y}; it ${T.x}.`:t,{w:(key=="crime"||ALT[key])&&s.pop>10?2:1,st,ids:own?[m.id,pr.id]:[m.id]});news(lawHeadline(me,T.t,A.lid),t,undefined,m);chron(m,lawE.r==="override"?`Vetoed the ${T.t}; the legislature overrode it`:`Signed the ${T.t}`);if(own)chron(pr,`Carried the ${T.t}`);
  m.rec=m.rec||[];m.rec.push([a,side]);if(m.rec.length>12)m.rec.shift()}
 // legislatures are re-elected every two years and swing with the national mood, the governor's record and their own margin
 // Each state's legislature is decided when its lower house is on the ballot (calendar.js: every two years in most states, every four in AL LA MD MS ND, odd years in NJ VA); careers
@@ -289,10 +289,9 @@ function alStateH(x){const m=x.m,pos=posOf(m),sig=signature(m,3);
 // ---------- conversation context: what a politician says first comes from what really happened between you ----------
 function ctxLines(m,b,bb){const out=[],q=G.n.q;let best=null,bw=0;
  for(const e of m.mem||[]){if(!e.t||q-e.q>28||e.b&&e.b==b.id&&0)continue;const w=Math.abs(wt(e))*(1+(e.b&&e.b!=b.id?.15:0));if(w>bw){bw=w;best=e}}
- if(best&&bw>=1.6){const v=hn(m.id,best.q+b.id),pos=wt(best)>0,ago=q-best.q<=2?"last quarter":q-best.q<=5?"this past year":"a while back",t=best.t;
-  out.push(pos?[`I haven’t forgotten that ${t}${ago=="a while back"?"":`, ${ago}`}.`,`It counts with me that ${t}.`,`${ago=="last quarter"?"Recently":"Not long ago"}, ${t}. That matters to me.`][Math.floor(v*3)]:[`I still remember that ${t}.`,`I’m not going to pretend ${t} didn’t happen.`,`It sticks with me that ${t}.`][Math.floor(v*3)])}
+ if(best&&bw>=1.6)out.push(chMemLine(m,best,best.q+b.id));
  const pv=bx(bb).pv,p=posOf(m),s=salOf(m);let ai=-1,sc=0;for(let a=0;a<POLN;a++){const c=Math.abs(pv[a])*s[a]*(.4+Math.abs(p[a])/2);if(c>sc){sc=c;ai=a}}
- if(ai>=0&&sc>.55&&Math.abs(p[ai])>=.8){const side=Math.sign(p[ai])*pv[ai]>0;out.push(side?`On ${POL[ai][1].toLowerCase()} I’ve never hidden where I stand: ${stLab(ai,p[ai]).toLowerCase()}. This bill is on my side of that.`:`On ${POL[ai][1].toLowerCase()} I’ve never hidden where I stand: ${stLab(ai,p[ai]).toLowerCase()}. This bill pulls the other way, and my voters know my record.`)}
+ if(ai>=0&&sc>.55&&Math.abs(p[ai])>=.8){const side=Math.sign(p[ai])*pv[ai]>0;out.push(side?chStand(m,POL[ai][1].toLowerCase(),stLab(ai,p[ai]).toLowerCase(),true):chStand(m,POL[ai][1].toLowerCase(),stLab(ai,p[ai]).toLowerCase(),false))}
  return out.slice(0,2)}
 
 // ---- Your record: votes, bills, laws and what they did, promises, relationships and the milestones of your career (the other half of the History tab)

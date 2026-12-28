@@ -16,3 +16,14 @@ html .pf-plate-xs{border:2px solid var(--pc)!important}
 html .person-art .pf-plate,html .profile-portrait .pf-plate{width:100%!important;height:auto!important;aspect-ratio:5/6}
 html .person-art:has(>.pf-plate){align-self:stretch;width:100%}
 html .profile-portrait:has(>.pf-plate){align-self:start;width:100%;height:auto;min-height:0}
+/* Round frames: the plate fills the circle, its initials sit in the middle, and nothing that needs corners is drawn. */
+html body :is(.cpf,.xg-pf,.nva-face,.vs-face,.ohf-face,.qr-face,.cp-face,.dk-face,.mmh-face,.cpr-face,.lgx-leader-face,.lgx-chair-face) .pf-plate,html body .pf-plate.office-person-face{border:0!important;border-radius:50%!important;margin:0!important}
+html body :is(.cpf,.xg-pf,.nva-face,.vs-face,.ohf-face,.qr-face,.cp-face,.dk-face,.mmh-face,.cpr-face,.lgx-leader-face,.lgx-chair-face) .pf-plate{width:100%!important;height:100%!important}
+html body :is(.cpf,.xg-pf,.nva-face,.vs-face,.ohf-face,.qr-face,.cp-face,.dk-face,.mmh-face,.cpr-face,.lgx-leader-face,.lgx-chair-face) .pf-plate :is(u,i,s,.pf-state),html body .pf-plate.office-person-face :is(u,i,s,.pf-state){display:none!important}
+html body :is(.cpf,.xg-pf,.nva-face,.vs-face,.ohf-face,.qr-face,.cp-face,.dk-face,.mmh-face,.cpr-face,.lgx-leader-face,.lgx-chair-face) .pf-plate b,html body .pf-plate.office-person-face b{top:50%!important;height:auto!important;font-size:38cqw!important;letter-spacing:0!important}
+/* paper pages set their own dark ink; the plate keeps its light lettering on its dark ground */
+html body .pf-plate b{color:#f4f1ea!important;font-weight:600!important}
+html body .cp-ag-f .cpf:has(.pf-plate){width:100%!important;height:100%!important;border:0!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body header.scene .people-strip .ps .pf-plate{width:96px!important;height:96px!important;border-radius:50%!important;border:3px solid var(--pc)!important;flex:none}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body header.scene .people-strip .ps .pf-plate :is(u,i,s,.pf-state){display:none!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body header.scene .people-strip .ps .pf-plate b{top:50%!important;font-size:38cqw!important}

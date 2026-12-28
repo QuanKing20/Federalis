@@ -121,3 +121,21 @@ test("launch starts the game and opens it once the right build answers (tab or a
  await D.launch(["--tab"],{spawn,probeFn,open:u=>opened.push(u),log:m=>logs.push(m),wait:async()=>{}});
  assert.deepEqual(opened,["http://127.0.0.1:47725/"]);assert.ok(spawned[0].includes("--serve"));
 });
+test("a start that cannot work says why in plain words, never silently",async()=>{
+ const spawned=[],base={spawn:()=>{spawned.push(1);return {unref(){},once(){}}},probeFn:async()=>null,open:()=>assert.fail("must not open"),log:()=>{},wait:async()=>{},root:fs.mkdtempSync(require("os").tmpdir()+"/rp-why-")};
+ // a shipped file that differs from the inventory (what stopped the hosted Windows start in PR 1050): named, with what to do
+ await assert.rejects(D.launch(["--no-open"],{...base,check:()=>{throw Error("Missing or changed package file: src/career.js\n+ actual - expected\n+ 'x'")}}),e=>/damaged or out of date.*"src\/career\.js".*Extract the ZIP again/s.test(e.message)&&!/actual/.test(e.message));
+ // another program on the address
+ await assert.rejects(D.launch(["--no-open"],{...base,check:()=>{},free:async()=>false}),/Another program is already using the address.*127\.0\.0\.1:47725.*not affected/s);
+ assert.equal(spawned.length,0,"nothing was started in either case");
+ assert.match(fs.readFileSync(path.join(base.root,"launcher-log.txt"),"utf8"),/refused to start.*\n.*port 47725 is used by another program/s);
+ // a game that starts but dies: the launcher's own reason is shown
+ const root2=fs.mkdtempSync(require("os").tmpdir()+"/rp-why2-");fs.writeFileSync(path.join(root2,"launcher-log.txt"),"2026-12-28T00:00:00Z  could not start: Republic could not start: boom\n");
+ await assert.rejects(D.launch(["--no-open"],{...base,root:root2,check:()=>{},free:async()=>true,tries:2}),/launcher-log\.txt.*could not start: Republic could not start: boom/s);
+ assert.match(D.friendlyStartError(Object.assign(Error("listen"),{code:"EADDRINUSE"})),/Another program/);
+});
+test("the supervisor does not loop on a game that can never start",async()=>{
+ const trail=[];let n=0;const {EventEmitter}=require("events");
+ const code=await D.supervise(["--serve"],{spawn:()=>{n++;const c=new EventEmitter();setImmediate(()=>c.emit("exit",3,null));return c},wait:async()=>{},trail:m=>trail.push(m)});
+ assert.equal(code,3);assert.equal(n,1);assert.match(trail.join(" "),/cannot start/);
+});

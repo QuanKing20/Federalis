@@ -63,7 +63,7 @@ function cosAsk(bid,mid){const b=bOf(bid);if(!b||!b.sp||b.sp.id!=0||b.req||pch()
  G.cq[mid]=G.n.q;const w=cosWill(m,b),A=wrS();
  if(w.ok){b.cos.push(mid);remember(m,"ally",w.x?3:2,`agreed to co-sponsor your ${b.t}`,b.id);if(w.x){A.xp=Math.min(8,+(A.xp+.8).toFixed(1));chron(m,`Co-sponsored a bill with ${G.me.nm} across party lines`)}
   log(b,b.ch,"cosp",`${m.nm} (${m.p}) signed on as a co-sponsor.`);const ld=G.ld[b.ch],debt=(w.x||ld&&m.p==ld.maj)&&obMake(m,G.me,b,"cosponsor");b.att=cl((b.att||0)+.15,0,1);msg=`${m.nm} agrees to co-sponsor “${b.t}”${w.x?"; a colleague from the other party signing on will be noticed on both sides":""}.${debt?" They will expect you to return the favor on a bill they sponsor or support.":""}`}
- else{if(rel<10&&w.v<-.3)remember(m,"note",-.3,`you asked them to co-sponsor ${b.t}, which they could not support`,b.id);msg=`${m.nm} declines to co-sponsor: ${String(w.why).replace(/^./,c=>c.toLowerCase())}`.replace(/\.?$/,".")}
+ else{if(rel<10&&w.v<-.3)remember(m,"note",-.3,`you asked them to co-sponsor ${b.t}, which they could not support`,b.id);msg=`${m.nm} declines to co-sponsor: ${String(w.why).replace(/^[A-Z](?=[a-z ])/,c=>c.toLowerCase())}`.replace(/\.?$/,".")+` “${chVoice(m,"half",b.id)}”`}
  render()}
 // joining a colleague's bill: it costs a slot, ties you to the sponsor, and puts your name on the record
 // A member can put their name on a colleague's bill from the chamber page: 1 slot, remembered by the sponsor; across the aisle it is a visible step the member's own leaders dislike. Chamber lists call this next to each other member's bill.
@@ -86,7 +86,7 @@ function wrLaw(b){if(!b.cos||!b.cos.length)return;const A=wrS(),sp=b.sp&&b.sp.id
  else if(sp&&b.cos.includes(0)){remember(sp,"ally",3,`you stood with their ${b.t} until it became law`,b.id);const x=sp.p!=G.me.p;if(x)A.xp=Math.min(8,+(A.xp+1).toFixed(1));
   // A bill you put your name on that becomes law is a small, visible win. The research (Selective Reciprocity in Bipartisan Collaboration, SPPQ 2025, 43 legislatures, 2009-2018) finds that minority members build standing by co-sponsoring majority bills and that this pays off later, though rarely as passage of their own bills when the majority is secure; the credit here is reputation, not a law of your own.
   (G.me.cl=G.me.cl||[]).push({q:G.n.q,t:b.t,by:sp.nm,p:sp.p,x:x?1:0});G.me.cl=G.me.cl.slice(-40);pub("record",x?1.2:.6,`You co-sponsored ${b.t}, which became law`);
-  const first=!G.ms.some(m=>m.k=="cosl");milestone("cosl","Your first co-sponsored bill became law: "+b.t);if(!first)news(`${b.t} becomes law with your name on it`,`${G.me.nm} (${G.me.p}) was a co-sponsor of ${sp.nm}’s (${sp.p}) bill${x?", a step across the aisle that "+sp.nm+" will remember":""}.`)}}
+  const first=!G.ms.some(m=>m.k=="cosl");milestone("cosl","Your first co-sponsored bill became law: "+b.t);if(!first)news(`${b.t} becomes law with your name on it`,`${G.me.nm} (${G.me.p}) was a co-sponsor of ${sp.nm}’s (${sp.p}) bill${x?", a step across the aisle that "+sp.nm+" will remember":""}.`,undefined,G.me)}}
 function wrFail(b){if(!b.cos||!b.cos.length)return;if(b.sp.id==0&&!b.req)for(const id of b.cos){const m=who(id);if(m&&!m.P)remember(m,"ally",.8,`stood with you on ${b.t}, which failed`,b.id)}
  else if(b.cos.includes(0)){const sp=who(b.sp.id);if(sp&&!sp.P)remember(sp,"ally",.8,`you stood with their ${b.t}, which failed`,b.id)}}
 // the vote model: colleagues take cues from members of their own party who have signed on, and a co-sponsor votes for their own bill
@@ -106,7 +106,7 @@ function mtMeet(){const A=wrS(),m=A.mt&&who(A.mt.id);if(!m||m.out?.how==="died")
  const ch=pch();
  if(A.mt.n%2==0&&ch&&G.cm&&Array.isArray(G.cm[ch])){const ld=G.ld&&G.ld[ch],ids=[ld&&ld.lead,ld&&ld.min,...G.cm[ch].map(c=>c.chair)].filter(id=>id!=null&&id!=0&&id!=m.id),pool=[...ids.map(who),...members(ch).filter(x=>!x.P&&(x.yrs||0)>=4)].filter(x=>x&&!x.P&&x.id!=m.id&&x.p==G.me.p&&!A.mt.in.includes(x.id)&&relPeek(x)<20),c=pool.sort((a,b)=>(ids.includes(b.id)-ids.includes(a.id))||relPeek(a)-relPeek(b)||a.id-b.id)[0];
   if(c){A.mt.in.push(c.id);remember(c,"note",2.5,`${m.nm} vouched for you`,0);t=` ${m.nm} also made a call to ${c.nm} on your behalf.`}}
- msg=`You spent an afternoon with ${m.nm}.${t}`;render()}
+ t+=dlTip(m);msg=`You spent an afternoon with ${m.nm}.${t}`;render()}
 function mtEnd(why){const A=wrS();if(!A.mt)return;const m=who(A.mt.id);A.mt=null;if(why)digest(m?`${m.nm} is no longer your mentor: ${why}`:"Your mentor is no longer available. You can ask another colleague after the usual waiting period.")}
 // the junior colleague who asks you to take them on
 function wrMentee(it,oid,m,done){

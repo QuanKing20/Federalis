@@ -11,7 +11,7 @@
 //  5. State is G.cast only: {v,f:{id:face},pin:{id:1},seen:{id:q},rel:{face:[q,band]},old:{id:face}}. G.cast is optional in saves (no SAVE_VER change).
 // RESERVE: people who are only seated are painted from spare capacity and stop being painted while fewer faces than this are castable, so everyone the player deals with can always get one.
 // WF, CAP: how strongly a general appearance already in use counts against a painting (a seat-only holder counts WF of a known one).
-const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:180,WF:.2,CAP:40,KEEP:12,HOME_MAX:160,quiet:0,rank:new Map()};
+const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:70,WF:.2,CAP:40,KEEP:12,HOME_MAX:160,quiet:0,rank:new Map()};
 const castOn=()=>typeof p75On=="function"&&p75On()&&typeof G!="undefined"&&!!G&&!!G.cast&&G.cast.v===1&&!G.cast.off;
 const castMax=(a,b)=>a>b?a:b;
 function castHold(){const C=G.cast;if(C._k===C.f&&C._n===Object.keys(C.f).length&&C._h)return C._h;const h=new Map();for(const id of Object.keys(C.f).map(Number).sort((a,b)=>a-b))if(!h.has(C.f[id]))h.set(C.f[id],id);
@@ -26,6 +26,13 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
  const mine=(typeof pch=="function"?pch():null)||"SH",cms=(G.cm&&G.cm[mine])||[],home=G.home,myCm=new Set();for(const c of cms)if((c.mem||[]).includes(0))for(const id of c.mem)myCm.add(id);
  for(const c of cms)put(c.chair,"act");
  try{const A=typeof wrS=="function"?wrS():null;if(A&&A.mt)put(A.mt.id,"pin")}catch(e){}
+ // the heads of the player's own state departments, or of the federal ones when the player is President (the Executive screen shows one or the other). (pfProminent means to list them but reads G.ex.ag as a
+ // list, so it never did; it is left alone because careers without casting depend on what it returns.) They keep the painting while they serve.
+ {const A=G.ex&&G.ex.ag||{};for(const l of ["S","F"])if(l===(G.off===2?"F":"S"))for(const a of A[l]||[])if(a.head!=null&&castReal(a.head))put(a.head,"act")}
+ {const p=castLead();if(p&&castPrints(p.id))put(p.id,"act")}
+ // the Office shows the closest colleague and the coolest one at portrait size every time it is opened (officePeopleH, screens.js)
+ {const ch=(typeof pch=="function"&&pch())||(G.off===2?"USH":G.off===1?"SH":null),M=ch?members(ch).filter(m=>m&&!m.P&&m.id!==0).sort((a,b)=>(b.rel||0)-(a.rel||0)):[];for(const m of M.length?[M[0],M[M.length-1]]:[])if(castPrints(m.id))put(m.id,"act")}
+ for(const s of G.sto||[])if(s.st==="open")for(const id of [s.mid,s.lid])if(castReal(id))put(id,"act");
  const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");if(C.seat&&!C.seat.P)put(C.seat.id,"act");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[])])if(m&&!m.P){put(m.id,"fill");if(!CAST.rank.has(m.id))CAST.rank.set(m.id,1)}}
  // a meeting this quarter, or an open matter on the desk that this person brought: the player is looking at them
  for(const id of Object.keys(G.met||{}))if(G.met[id]===q&&castReal(+id))put(+id,"act");
@@ -40,6 +47,10 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
  return K}
 // Who the player is likely to deal with next, in fixed order: home delegation (0), own committees (1), own party caucus in a big chamber (2), everyone in a small chamber (3).
 function castNear(m,mine,home,myCm,big){if(FEDQ(mine)&&m.st===home)return 0;if(myCm.has(m.id))return 1;if(!big)return 3;return m.p===G.me.p?2:null}
+// The person the front page is about: every edition leads with the same story, so there is one of them at a time. Pure.
+function castLead(){try{const x=G.news&&G.news.length?pressOf("led").lead:null,m=x&&actorOf(x);return m&&castReal(m.id)&&who(m.id)===m?m:null}catch(e){return null}}
+// When the library runs low (late in a very long career) the paper prints without a photograph, the Office shows a plate for a stranger, and what is left goes to people the player deals with.
+const castPrints=id=>G.cast.f[id]!=null||castAvail()>=CAST.PRESS;
 const castReal=id=>{if(typeof id!=="number"||!(id>0))return false;const m=who(id);return!!m&&!m.P};
 function castDealt(){return new Map([...castKnown()].filter(([,t])=>t!=="fill"))}
 function castFaceOf(id){const f=G.cast.f[id];return f==null?null:f}
@@ -92,7 +103,10 @@ pid75Stats=function(){return castOn()?castStats():_castStats.apply(this,argument
 pfPick=function(m){if(!castOn()||!m||m.P)return _castPick(m);const id=m.id;if(typeof id!=="number"||!(id>0))return null;const f=castFaceOf(id);return f&&pfIdx().has(f)?pfIdx().get(f):null};
 pfPick.memo=_castPick.memo;
 // Directory nameplate: state outline, initials, party, seat. Used wherever nobody has been cast yet. Escaped, no image, no allocation.
-function castSeat(m){for(const ch of CHALL){if(members(ch).includes(m)){const d=m.dist,st=m.st||G.home||"";return ch==="USS"?["U.S. Senate",st]:ch==="USH"?["U.S. House",st+(d?"-"+d:"")]:ch==="SS"?["State Senate",st+(d?" SD "+d:"")]:["State House",st+(d?" HD "+d:"")]}}return[(G.pool&&G.pool[m.id])?"Former":"",m.st||""]}
+function castSeat(m){for(const ch of CHALL){if(members(ch).includes(m)){const d=m.dist,st=m.st||G.home||"";return ch==="USS"?["U.S. Senate",st]:ch==="USH"?["U.S. House",st+(d?"-"+d:"")]:ch==="SS"?["State Senate",st+(d?" SD "+d:"")]:["State House",st+(d?" HD "+d:"")]}} // not in a chamber: say what they do now, and "Former" only of somebody who has left office
+ const st=m.st||"",X=(G.sx&&G.sx.gv)||{},A=(G.ex&&G.ex.ag)||{};if(m===G.gov||G.gov&&m.id===G.gov.id)return["Governor",G.home||st];if(G.prs&&m.id===G.prs.id)return["President",""];for(const k in X)if(X[k]===m.id)return["Governor",k];
+ for(const l in A)for(const a of A[l]||[])if(a.head===m.id)return["Department head",l==="S"?G.home:""];for(const B of Object.values((G.ct&&G.ct.sc)||{}))if((B||[]).some(j=>j===m.id||j&&j.id===m.id))return["Justice",st];
+ return[m.out?"Former":"",st]}
 const CAST_PARTY={D:"Dem",R:"Rep",I:"Ind"};
 // The outline of the state a member represents, from the game's own map data (US Census boundaries), framed to fill its box. Pure and cached.
 const CAST_MAP=new Map();
@@ -104,6 +118,8 @@ function castPlate(m,sz,cls){const s=Math.max(16,Math.min(1024,Number(sz)||64)),
  ini=((w[0]||"?")[0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase(),p=m.p==="D"||m.p==="R"?m.p:"I",seat=s>=40?castSeat(m):["",""];
  return`<span class="pt pf-plate pf-plate-${p}${s<36?" pf-plate-xs":""} ${esc(cls||"")}" role="img" aria-label="${esc(nm+", "+(CAST_PARTY[p])+(seat[0]?", "+seat[0]:"")+(seat[1]?" "+seat[1]:""))}" style="--pw:${s}px;--ph:${h}px">${s>=40?castState(m.st||G.home):""}<u>${CAST_PARTY[p]}</u><b>${esc(ini)}</b><i>${esc(seat[0])}</i><s>${esc(seat[1])}</s></span>`}
 portraitSvg=function(m,sz,cls){if(castOn()&&m&&!m.P&&pfOn()&&!pfPick(m))return castPlate(m,sz,cls);return _castSvg.apply(this,arguments)};
+// A newspaper prints a photograph when it has one. The front page always does; an older or inside story about somebody the player has never met runs without.
+const pressPhoto=m=>!castOn()||!m||m.P||!!pfPick(m);
 // A dealing is an explicit action: the person it concerns is cast at once, so their painting shows on the same screen. Seat-only people wait for the quarter.
 const _castRemember=remember;
 remember=function(m,k,w){const r=_castRemember.apply(this,arguments);
@@ -113,4 +129,8 @@ function castMeet(id){if(!castOn()||CAST.quiet||!castReal(id))return false;const
 const _castTalk=talk,_castPost=post;
 talk=function(mid){const r=_castTalk.apply(this,arguments);if(G.met&&G.met[mid]===G.n.q&&castMeet(mid))render();return r};
 post=function(){const it=_castPost.apply(this,arguments);if(it&&it.st==="open")castMeet(it.mid);return it};
+// A headline written between quarters can take over the front page: whoever it is about is cast as it is printed. During a quarter only the final front page counts.
+const _castTick=tick;
+function castPrint(){if(castOn()&&!CAST.quiet&&!CAST.tick&&G.n){const m=castLead();if(m&&castPrints(m.id))castMeet(m.id)}} // called by news()
+tick=function(){CAST.tick=1;try{return _castTick.apply(this,arguments)}finally{CAST.tick=0}};
 function castNow(m){const C=G.cast,q=G.n.q;C.seen[m.id]=q;C.met[m.id]=1;const h=castHold(),f=castSpare(m,h)?castPick(m,h,new Map(),q):null;if(f){C.f[m.id]=f;castHold()}}

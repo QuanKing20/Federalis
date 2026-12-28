@@ -22,10 +22,16 @@ ok("a statewide candidate cannot buy a modest TV buy at 9% recognition but can b
  run("G.run='gov';G.camp=null;G.me.nid=9;ensureCamp(1);G.cr=300");assert.deepEqual(JSON.parse(run("JSON.stringify(adTiers(G.camp))")),[3,0,1]);
  assert.ok(run("adAmt(G.camp,3,'nat')*1000*mfac('gov',G.home)")<1e6,"small flight under a million dollars");
  run("G.cr=9000");assert.deepEqual(JSON.parse(run("JSON.stringify(adTiers(G.camp))")),[0,1,2])});
-ok("money held from an earlier campaign pays the filing fee and the screen says why when filing is not possible",()=>{
- run("G.run='none';G.camp=null;G.cr=0;G.me.nid=30;G.n.q=(calNext('gov')-2027)*4-3;G.left={usd:97000,cash:5,k:'seat',st:'OH',yr:2026,q:G.n.q-4,fed:false}");
- assert.equal(run("balRoute('gov').route"),"fee");assert.equal(run("setRun('gov')"),"");assert.ok(run("G.cr")>90);
- run("G.run='none';G.camp=null;G.cr=0;G.left=null;CD.ask='gov'");const why=run("cdFile('gov');CD.why");assert.match(why,/^You cannot run: you need about \$3,500 to file for governor; your campaign has \$0\. Raise money first/);assert.doesNotMatch(why,/statute|checked/);assert.equal(run("CD.ask"),"gov")});
+ok("money held from an earlier campaign pays a verified filing fee, a refusal at $0 says plainly what is missing, and an Ohio governor files by signatures with no fee",()=>{
+ run("render=()=>{};startFresh();newGame({st:'WA',pt:'D',sd:3,nm:'Avery Reed',start:'office',age:45})");
+ run("G.yrs=8;G.me.hi=1;G.run='none';G.camp=null;G.cr=0;G.me.nid=30;G.n.q=(calNext('gov')-2027)*4-3;G.left={usd:97000,cash:5,k:'seat',st:'WA',yr:2026,q:G.n.q-4,fed:false}");
+ assert.equal(run("balOf('WA','gov').v"),1,"Washington governor fee is a checked figure");
+ assert.equal(run("balRoute('gov').route"),"fee");assert.equal(run("setRun('gov')"),"");assert.ok(run("G.cr")>94&&run("G.cr")<95,"fee $2,343 paid from held $97,000: "+run("G.cr"));
+ run("G.run='none';G.camp=null;G.cr=0;G.left=null;CD.ask='gov'");const why=run("cdFile('gov');CD.why");assert.match(why,/^You cannot run: you need \$2,343 to file for governor; your campaign has \$0\. Raise money first/);assert.doesNotMatch(why,/statute|checked|about/);assert.equal(run("CD.ask"),"gov");
+ run("render=()=>{};startFresh();newGame({st:'OH',pt:'D',sd:3,nm:'Avery Reed',start:'office',age:45})");
+ run("G.yrs=8;G.me.hi=1;G.run='none';G.camp=null;G.cr=0;G.me.nid=30;G.n.q=(calNext('gov')-2027)*4-3");
+ assert.equal(run("balOf('OH','gov').fee"),0,"Ohio governor has no filing fee");assert.equal(run("balOf('OH','gov').sig"),1000);assert.equal(run("balRoute('gov').route"),null,"no signatures yet, no fee route");
+ assert.match(run("balText('gov')"),/^1000 valid petition signatures$/)});
  ok("an unchecked fee reads as an estimate on screen and a checked one does not",()=>{run("G.home='XX'");assert.match(run("balText('gov')"),/filing fee of about \$3,500$/);assert.doesNotMatch(run("balText('gov')"),/statute|checked/);run("G.home='NC'");assert.match(run("balText('ush')"),/a \$1,740 filing fee$/);run("G.home='OH'")});
 ok("staff pay is in real dollars: a statewide campaign manager about $100-200k a quarter, a House manager $50-100k, a state house manager $20-50k",()=>{
  const pay=k=>run(`(()=>{G.run='${k}';G.camp=null;G.n.q=(calNext('${k}')-2027)*4-3;ensureCamp(1);return hqQuote('mgr').salary*1000*mfac('${k}',G.home)})()`);
