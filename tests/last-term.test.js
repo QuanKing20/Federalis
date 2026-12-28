@@ -111,17 +111,37 @@ test("a governor's and a president's farewell never speak of the chamber's well"
     assert.match(r, off == 2 ? /networks/ : /legislators|papers/, r);
   }
 });
-test("someone who retires gets a calm last day on the desk, with the nominee to walk through the office", () => {
+test("someone who retires gets the last day after the election, naming the winner, and not before", () => {
   const g = setup(); toWindow(g);
-  g.run(`(()=>{ltTick();const L=ltOn();const k=L.yr;let n=0;while(ltOn()&&ltOn().left>1&&n++<6)tick();ltTick();ltTick()})()`);
-  const c = J(g, `officeWork().inbox.filter(i=>i.sub=="ltlast").map(i=>({t:i.t,calm:i.calm,opts:i.opts.map(o=>o.id)}))`);
-  assert.equal(c.length, 1, "one last-day card on the desk: " + JSON.stringify(c));
-  assert.ok(c[0].calm && c[0].opts.includes("ltstaff") && c[0].opts.includes("ltsilent"));
-  assert.match(c[0].t, /last day in office/);
+  g.run(`(()=>{let n=0;while(ltOn()&&n++<12)tick()})()`);
+  const before = J(g, `G.inbox.filter(i=>i.sub=="ltlast").length`);
+  assert.equal(J(g, "G.off"), -1, "the player has left office by now");
+  assert.equal(before, 1, "one last-day card, posted when the seat changed hands");
+  const c = J(g, `officeWork().inbox.filter(i=>i.sub=="ltlast").map(i=>({t:i.t,body:i.body,calm:i.calm,mid:i.mid,opts:i.opts.map(o=>o.id)}))`);
+  assert.equal(c.length, 1, "on the desk: " + JSON.stringify(c));
+  const w = J(g, `who(${c[0].mid}).nm`);
+  assert.ok(c[0].calm && c[0].t.includes(w) && c[0].body.includes(w), "names the winner: " + c[0].t);
+  assert.ok(c[0].opts.includes("ltwalk") && c[0].opts.includes("ltstaff") && c[0].opts.includes("ltsilent"));
+  assert.match(c[0].body, /won the seat/);
+});
+test("before the election there is no last-day card, only the farewell", () => {
+  const g = setup(); toWindow(g);
+  g.run(`(()=>{let n=0;while(ltOn()&&ltOn().left>1&&n++<8)tick();ltTick()})()`);
+  assert.equal(J(g, "G.off") >= 0, true, "still in office");
+  assert.equal(CARDS(g, "ltlast").length, 0);
 });
 test("an executive's last word to the agency heads is a real choice: morale holds and the heads remember", () => {
   const g = govSetup(1, true);
   const r = J(g, `(()=>{const it=G.inbox.find(i=>i.sub=="ltword");if(!it)return null;const hs=ltAgencyHeads();const m0=hs.map(x=>x.a.mor);const t=ltAct(it,"ltword");return{n:hs.length,up:hs.every((x,i)=>x.a.mor>m0[i]||m0[i]>=100),rem:hs.every(x=>(x.h.mem||[]).some(y=>/must not be undone/.test(y.t||""))),t,desk:officeWork().inbox.some(i=>i.sub=="ltword")}})()`);
   assert.ok(r && r.n > 0, JSON.stringify(r));
   assert.ok(r.up, "agency morale rose"); assert.ok(r.rem, "the heads remember");
+});
+test("a governor who leaves at the end of the term gets the last day after the election, with the winner named", () => {
+  const g = govSetup(1, true);
+  g.run(`(()=>{let n=0;while(G.off==1&&n++<12)tick()})()`);
+  const c = J(g, `G.inbox.filter(i=>i.sub=="ltlast").map(i=>({t:i.t,body:i.body,mid:i.mid}))`);
+  assert.equal(J(g, "G.off"), -1);
+  assert.equal(c.length, 1, JSON.stringify(c));
+  assert.ok(c[0].mid != null && c[0].t.includes(J(g, `who(${c[0].mid}).nm`)), c[0].t);
+  assert.match(c[0].body, /won the office/);
 });
