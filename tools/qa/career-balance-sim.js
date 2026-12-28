@@ -72,7 +72,7 @@ function playCareer(spec) {
     const lv = level(s.off); if (lv > m.maxLevel) m.maxLevel = lv; if (lv > m.maxOff) m.maxOff = lv;
     if (s.camp) m.peakCash = Math.max(m.peakCash, s.cash);
     if (s.qcash && m.peakCash > 0) m.zeroCashQuarters++;
-    if (s.pay) m.payrollFailures++; 
+    if (s.pay) m.payrollFailures++;
     if (s.missed) {
       if (!m.missedYears.has(s.missed)) { m.missedYears.add(s.missed); m.missedFilings++; }
     } else if (s.nr) {
