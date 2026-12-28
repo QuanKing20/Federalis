@@ -17,7 +17,7 @@ const dkOn=()=>{if(typeof ST==="undefined")return 0;dkUrl();return ST.ofx>0&&ST.
 const dkCit=()=>G.off<0&&G.me.cit&&!G.me.held;
 function dkPick(orig){const v=dkOn();return v&&G&&G.me&&!dkCit()?()=>dkRoot(v):orig}
 // The list can be longer than the window: after a pick, the item's card must be on screen, or the click looks as if it did nothing.
-function dkSel(k){DKS=k;render();if(typeof document==="undefined"||!document.querySelector)return;
+function dkSel(k){DKS=k;if(typeof chxClear=="function")chxClear();render();if(typeof document==="undefined"||!document.querySelector)return;
  const c=document.querySelector(".dk-read");if(!c||!c.getBoundingClientRect)return;
  const r=c.getBoundingClientRect(),hd=document.querySelector(".top"),ft=document.querySelector(".statusbar"),top=hd?hd.getBoundingClientRect().bottom:0,bot=ft?ft.getBoundingClientRect().top:innerHeight;
  if(r.top<top||(r.bottom>bot&&r.top>top+80)){c.style.scrollMarginTop=Math.round(top+12)+"px";c.scrollIntoView({block:"start",behavior:"auto"})}}
@@ -92,7 +92,8 @@ function dkA(W){
  const Q=dkQueue(W);if(!Q.some(x=>x.k===DKS))DKS=Q[0]?Q[0].k:null;
  const cur=Q.find(x=>x.k===DKS);
  const list=Q.length?Q.map(x=>`<li><button class="dk-q${x.k===DKS?" on":""}${x.hi?" hi":""}" aria-pressed="${x.k===DKS}" onclick="dkSel('${x.k}')">${x.face?portrait(x.face,36):`<span class="dk-qi" aria-hidden="true">${dk89On()?dk89Icon(x.tag):""}</span>`}<span><small>${esc(x.tag)}</small><b>${esc(x.t)}</b>${x.due?`<em>${esc(x.due)}</em>`:""}</span></button></li>`).join(""):"";
- const read=cur?`<div class="dk-read" aria-live="polite"><small class="dk-kick">${esc(cur.tag)}${Q.length>1?` · ${Q.indexOf(cur)+1} of ${Q.length}`:""}</small>${cur.h}</div>`
+ const done=typeof chxHas=="function"&&chxHas();if(done)DKS=null;
+ const read=done?`<div class="dk-read dk-done">${chxReceiptH()}</div>`:cur?`<div class="dk-read" aria-live="polite"><small class="dk-kick">${esc(cur.tag)}${Q.length>1?` · ${Q.indexOf(cur)+1} of ${Q.length}`:""}</small>${cur.h}</div>`
   :`<div class="dk-read dk-clear"><small class="dk-kick">${dkLost()?"After the defeat":"Desk clear"}</small><h3>${G.off<0?(dkLost()?dkLost().h:"You are out of office."):"Nothing waits on your answer."}</h3><p class="m">${G.off<0?(dkLost()?dkLost().p:"")+"Nothing waits on your answer. Use the time to build a base for the next race.":G.stf>=1?"Your staff handles the routine. This is the work you can start.":"No staff yet, so the routine is yours. This is the work you can start."}</p><div class="dk-powers">${dkPowers().map(dkPowerBtn).join("")}</div>${W.other.length?`<h4>Files to read</h4>${dkOthers(W,3)}`:""}</div>`;
  return`${dkIdentity()}${dkMeters()}
  <div class="dk-triage"><nav class="dk-list" aria-label="Waiting on you"><h3>Waiting on you <b>${Q.length}</b></h3>${list?`<ul>${list}</ul>`:`<p class="m">Nothing needs a decision this quarter. Routine business runs itself.</p>`}<h3>Next on the calendar</h3>${dkAhead()}</nav>

@@ -20,10 +20,10 @@ const wt=e=>e.w*decay(e);
 function relPeek(m){let s=0;for(const e of m.mem||[])s+=wt(e);return cl(Math.round(s),-100,100)}
 function relOf(m){let s=0;for(const e of m.mem||[])s+=wt(e);m.rel=cl(Math.round(s),-100,100);return m.rel}
 function remember(m,k,w,t,b){if(!m||m.P)return;if(!t){if(!w)return;t=w<0?"something that went badly between you":"something you did for them"} // a memory with no text cannot be shown or explained (BL-009)
- m.mem=m.mem||[];const e={q:G.n.q,k,w,t,b:b||0};chImprint(m,e);m.mem.push(e);chHarden(m,e);
+ m.mem=m.mem||[];const e={q:G.n.q,k,w,t,b:b||0};chImprint(m,e);m.mem.push(e);chHarden(m,e);CXREV++;if(CXW&&e.w)CXW.push({id:typeof m.id=="number"?m.id:null,nm:m.nm,w:e.w,tx:t});
  if(m.mem.length>100){m.mem.sort((a,c)=>Math.abs(wt(c))-Math.abs(wt(a)));m.mem.length=70;m.mem.sort((a,c)=>a.q-c.q)}if(k=="betray"&&w<0)m.bt=(m.bt||0)+1;relOf(m)}
 const relLbl=m=>m.bt&&m.rel<0?"feels betrayed by you":m.rel>=40?"close ally":m.rel>=15?"friendly":m.rel>-15?(m.rel<=-5?"cool toward you":m.mem&&m.mem.length?"cordial":"has not dealt with you"):m.rel>-40?"wary of you":"hostile to you";
-function pub(k,w,t){G.pub=G.pub||[];G.pub.unshift({q:G.n.q,k,w,t});if(G.pub.length>150)G.pub.length=150}
+function pub(k,w,t){CXREV++;if(CXW)CXW.push({pub:1,w,tx:t});G.pub=G.pub||[];G.pub.unshift({q:G.n.q,k,w,t});if(G.pub.length>150)G.pub.length=150}
 const appr=()=>cl(Math.round(50+(G.pub||[]).reduce((a,e)=>a+wt(e),0)),5,95);
 // Job approval without the economy: the election already counts the economy once ("Economic mood" in vs()), so the "Public record" term reads this.
 const apprX=()=>cl(Math.round(50+(G.pub||[]).reduce((a,e)=>a+(e.k=="econ"?0:wt(e)),0)),5,95);

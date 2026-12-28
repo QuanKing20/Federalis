@@ -1,3 +1,11 @@
+## Dec 28 DECISIONS THAT SAY WHAT THEY TOUCH (`claude/project-thread-fs6228`, on `claude/casting-preview-next` a42f8ec7)
+
+- 2026-12-28: every desk card (`itemH`) and story (`sxOptsH`) now shows, under each answer, who it touches and what it binds the player to, and after the pick a receipt lists what changed (`src/choices.js`, `src/choices.css`). DQuann: picking a choice felt bland, "it says its taking up a slot thats it". No card is described by hand: each answer is tried on a copy of the game (`chxTry`: as things stand, every die low, every die high, one reload). Facts in all four tries are stated; the rest is "Not certain", without odds. Nothing is saved, and the real game and its random numbers are untouched.
+- New effects of an answer show up by themselves if they go through `remember()`, `pub()`, `mkDeal()`, group standing, agencies, laws or orders. A new kind of effect needs a line in `chxFacts` and `chxSay`. An answer that opens a page instead of deciding belongs in `CXNAV`.
+- The previews exposed four president cards whose "Not now" answer spent a schedule slot and acted anyway, or did nothing at all (`presidency.js`: `pag`, `pvs`, `pnf`, `pns`). Fixed; `tests/choices.test.js` checks every "put it off" answer.
+- Simplifications, on purpose: only effects that happen at once can be read (guessing later quarters would be a promise the game may not keep), so those say "What comes of it shows in later quarters"; votes and signatures are the exception, held on the copy. A forecast is about the game as it stands, so a roll call next quarter can differ if the bill or the people change first. The "In confidence" cards keep their plain answers.
+- Tests: `tests/choices.test.js` (four careers: stated facts all happen, nothing happens unsaid, looking changes nothing), `tests/choices-launcher.test.js` (real launcher).
+
 ## Dec 28 READING EVERYTHING PEOPLE SAY (`claude/project-thread-53dljc`)
 
 - 2026-12-28: a career in which the player owed a colleague a favor for a vote could not be opened again (the loading check knew only co-sponsorship debts; in builds from 0916fecb on). `validObligations` now accepts any plain-word kind, the title screen names a stored career that could not be opened, and `tests/save-every-debt-1228.test.js` saves and reopens every kind of debt found in the source. The refused save was never overwritten.

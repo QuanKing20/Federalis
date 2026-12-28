@@ -75,6 +75,7 @@
     sect("Needs your decision", g.decide); sect("Open in " + sn(G.home), [...g.wait, ...g.read]); sect("Elsewhere", g.els); sect("Recently closed", g.closed);
     if (!all.length) list.append(el("p", "m", "No files yet."));
     const pane = el("section", "ch67-pane"); pane.setAttribute("aria-label", "Selected file");
+    if (typeof chxReceiptH === "function" && chxHas()) pane.append(el("div", "ch67-receipt", chxReceiptH()));
     if (!g.home.length) pane.append(empty(g));
     if (sel) {
       const st = sxStatus(sel), c = el("article", "ch67-case"); c.style.setProperty("--k", kc(sel));
@@ -94,6 +95,7 @@
     const g = groups(), ws = el("div", "ch67-ws ch67-sb");
     ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">Agenda · ${E(Q(G.n.q))}</small></div>${counts(g)}</div>`;
     const body = el("div", "ch67-sb-body"), agenda = el("section", "ch67-agenda"); agenda.setAttribute("aria-label", "Agenda");
+    if (typeof chxReceiptH === "function" && chxHas()) { const rc = el("div", "ch67-receipt", chxReceiptH()); agenda.append(rc); }
     const card = (s, open) => { const st = sxStatus(s), a = el("article", "ch67-card " + st.k); a.style.setProperty("--k", kc(s)); a.dataset.sid = s.id;
       a.innerHTML = `<header><small>${E(cat(s))} · ${E(where(s))}</small><span class="stamp ${s.open ? "" : "res"}">${E(st.stamp)}</span></header><h3>${E(s.t || "")}</h3>${last(s).t ? `<p class="ch67-now"><small class="m">${E(last(s).d || "")}</small> ${E(last(s).t)}</p>` : ""}${st.k === "decide" ? `<div class="ch67-due">${E(dueTxt(st))}</div>` + sxDecH(s) : ""}${st.k === "wait" ? `<p class="m">You have made your move. The people involved will respond.</p>` : ""}${weigh(s)}`;
       try { const pc = Object.values(s.cast || {}).find(c => c.k == "p" && who(c.id)), pm = pc ? who(pc.id) : null; if (pm) { a.classList.add("has-face"); const fb = el("button", "lnk ch67-face"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile")); fb.setAttribute("onclick", "openPro(" + pm.id + ")"); const pm2 = ["pcl", "pcn"].includes(s.k) ? Object.values(s.cast || {}).filter(c => c.k == "p" && who(c.id) && c.id != pm.id).map(c => who(c.id))[0] : null; /* a fight between two people shows both faces */ fb.innerHTML = pm2 ? `<span class="ch67-pair">${portrait(pm, 62)}${portrait(pm2, 62)}</span>` : portrait(pm, 150); if (pm.out && pm.out.how === "died") { fb.classList.add("dead"); fb.insertAdjacentHTML("beforeend", "<em class=\"ch67-dead\">Died</em>"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile") + " (deceased)"); } a.prepend(fb); } } catch (e) { /* the card still shows without a face */ }

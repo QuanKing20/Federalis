@@ -1,0 +1,37 @@
+"use strict";
+// Picking an answer must be seen to do something: through the real launcher, at a normal and a small window.
+const nodeTest = require("node:test"), assert = require("node:assert/strict"), path = require("path");
+let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
+const test = (n, f) => nodeTest(n, { skip: chromium ? false : "playwright is not installed", timeout: 180000 }, f);
+const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
+let port = 31870;
+async function play(w, h, fn) {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: port++, desktop: true }); await game.listen();
+  const browser = await chromium.launch({ args: ["--disable-gpu"] }), errors = [];
+  try {
+    const p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage(); p.on("pageerror", e => errors.push(e.message));
+    await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined", null, { timeout: 30000 }); await p.waitForTimeout(600);
+    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "R", sd: 3, ix: 40, se: "safe", nm: "Dana Reyes", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 3; i++) { tick(); if (G.en) G.en.seen = 1; QREP = null; G.mm = []; } tab = "Office"; msg = ""; render(); });
+    await fn(p); assert.deepEqual(errors, []);
+  } finally { await browser.close(); game.server.close(); if (game.server.closeAllConnections) game.server.closeAllConnections(); }
+}
+const filled = p => p.waitForFunction(() => { const e = [...document.querySelectorAll("[data-chx]")].filter(e => e.offsetParent); return e.length > 1 && e.every(x => x.dataset.done); }, null, { timeout: 30000 });
+const receipt = p => p.evaluate(() => { const L = [...document.querySelectorAll(".chr")].filter(e => e.offsetParent), c = L[0]; if (!c) return null; const h = c.querySelector("h3").getBoundingClientRect(), t = document.querySelector(".top").getBoundingClientRect().bottom, b = document.querySelector("#bar").getBoundingClientRect().top;
+  return { seen: h.top >= t && h.bottom <= b, focus: document.activeElement === c.querySelector("h3"), text: c.innerText, n: L.length, wide: c.scrollWidth > c.clientWidth + 1 }; });
+for (const [w, h] of [[1440, 900], [960, 600]]) {
+  test(`Office at ${w}: every answer names who it touches, and the pick leaves a receipt in view`, () => play(w, h, async p => {
+    const before = await p.evaluate(() => JSON.stringify([G, R])); await filled(p);
+    assert.equal(await p.evaluate(() => JSON.stringify([G, R])), before, "looking changed the game");
+    const cards = await p.$$eval(".dk-read .chx", L => L.map(c => ({ t: c.innerText, over: c.scrollWidth > c.clientWidth + 1 })));
+    assert.ok(cards.length >= 2 && cards.every(c => !c.over), JSON.stringify(cards)); assert.ok(cards.some(c => /warmer toward you|cooler toward you|You give your word/.test(c.t)));
+    await p.locator(".dk-read .chx button").first().click(); await p.waitForTimeout(400);
+    const r = await receipt(p); assert.ok(r && r.seen && r.focus && r.n === 1 && !r.wide, JSON.stringify(r)); assert.match(r.text, /What changed|When the roll is called|right away/);
+    await p.locator(".chr-go:visible").click(); await p.waitForTimeout(300); assert.equal(await receipt(p), null); assert.ok(await p.locator(".dk-read").count());
+  }));
+  test(`Stories at ${w}: the same forecast and receipt`, () => play(w, h, async p => {
+    await p.evaluate(() => sxOpenFile(sxOpen().find(s => sxStatus(s).k === "decide").id)); await filled(p);
+    await p.locator(".chx button:visible").first().click(); await p.waitForTimeout(500);
+    const r = await receipt(p); assert.ok(r && r.seen && r.focus && r.n === 1 && !r.wide, JSON.stringify(r));
+    await p.locator(".chr-go:visible").click(); await p.waitForTimeout(300); assert.equal(await receipt(p), null);
+  }));
+}
