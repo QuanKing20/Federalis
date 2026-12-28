@@ -1,3 +1,11 @@
+## Dec 28 PEOPLE YOU REMEMBER (`claude/project-thread-53dljc`)
+
+- 2026-12-28: new `desktop-preview/src/living.js` and `living.css`. Cards, rows and files show one line about the player taken from that person's recorded memories (`lvLine`), what they want once the player has learned it (`lvWant`), and an earned nickname (`lvNames`: nine names, each counted from votes, laws, favors, promises or a return to office; at most one new name in a chamber per quarter and one sitting holder of each). A dossier says how they got the name and one small habit. Papers and colleagues use the names (`pdRule("nick")`, `lvGossip`).
+- Biographies (`lvBio`) are put together from 12 openings and lists of job details, reasons and habits, fixed by the person's id and name; before, `bioOf` used one of four sentences. A new job in `art.js` needs six lines in `LVB.job` or an entry in `LVJOB`; a test fails otherwise.
+- A promise at least 12 quarters old can come back in that person's words (`lvOld`), at most one in 6 quarters.
+- Six paintings DQuann retired are never given out in new careers (`CAST_RETIRED`, casting.js); people who have them keep them.
+- Optional saved fields only (`m.nk m.pb m.hb m.wnt m.oq G.lv`), no save-version change. Rules and simplifications: docs/research/npc-character.md, last section. Tests: tests/living-1228.test.js.
+
 ## 2026-12-28: the opening, redesigned (everything before the first quarter)
 
 - The title, New career, the six steps of character creation and Load career are redrawn (`desktop-preview/src/prologue.js`, `prologue.css`; reasons and sources in docs/research/opening.md). With a career, the title is that person in their own office; without one it says what the game is and offers four ready-made people (one click to the review, a second to begin). In creation the portrait stands full height beside a painted room, pointing at a face shows it large, and a bar above the buttons says what each choice changes in the game, from the tables `newGame()` reads. The old preview designs A and B are unchanged.
@@ -11,6 +19,7 @@
 - Settings, "Portrait style": Campaign posters or Paintings. Who has which face is the same in both, in old careers too.
 - Thirteen people are not used in new careers (`PF_OUT`, pface.js; `G.cast.out`). Careers that show one of them keep them. Reasons: docs/research/portrait-posters.md.
 - A new painting needs a poster (test) and a line in `CW_LOOKS`; run make.py for it, then `node tools/qa/repin.js`.
+- Opening: the large portrait is a framed poster, sharp at any size (`#DX` in the file address), with the character's name printed on it. Step 1 shows the chosen face in all three colors (`ppTrio`); a new party color is printed over the old one (`ppInk`).
 - Known limits: hair color is only light or dark on a poster, so the "Red" filter is there only with paintings; some paintings at 18 to 24 and 25 to 34 look nearly the same age. Tests: `tests/posters.test.js`.
 
 ## Dec 28 DIFFERENT LOOKS FOR THE PEOPLE YOU DEAL WITH (`claude/project-thread-53dljc`)
@@ -29,6 +38,34 @@
 - Known: the separate older build in root `src/` keeps the old press page.
 - Second round: `src/pressfacts.js`. `news(h,b,rk,m,facts)` stores true facts in `x.f` (optional); `PFT`/`PFB` tell one event from different facts per paper, `pfGroup` turns many alike reports into one story (`pdCarried` says whether a paper ran a report, also inside a round-up), `PFV`/`PFO` vary headlines and opening lines, `PFG` draws from the report. Tests: `tests/press-facts.test.js` (likeness of reports, quotes, round-ups, drawings, repeats, older saves).
 
+## Dec 28: THE HANDBOOK, AND WHAT A GOVERNOR OR PRESIDENT SIGNS
+
+Follow-up: History shows only figures that fit the office (no roll calls or attendance for an executive who never cast one; requests that became law are counted apart), and its second column is filled when there are no votes to list. The signing sheet prints `unsgLine(b)` once the presidency change that defines it is merged. `execRec` kinds `u` (law without a signature) and `p` (died unsigned) have their lines ready in chamber-ch70.js; `unsgStep` must call them after the merge. Election night in a low window: the frame holds the whole result and its top can be reached. Test: launcher-record-1231.
+
+Also in this round: two browser checks that failed online on f4f9637aa (the Elections page was 8 px over its height limit because sections doubled their gaps; the words "At stake:" were pale on cream on the Office), nominee initials dark on dark, bill sheets side by side now start level, and a vetoed bill is tagged Veto, not Law, in History.
+
+Found by playing a governor and a President for two years each with the shipped buttons (the office itself was set by script).
+
+- **Handbook** (`help.js`, `encyc.js`): the first page asks eight questions a new player has (`GASK`, topics `ask-*`, category "Your first hour"). Each answer is one lead line, one drawing or strip and at most four steps, with a button that opens the screen (`gOpen`) and links to the long topic. Every page has a room painting at its head and cream paper under it. An italic mention of another topic's exact title becomes a link. To add a question, add a row to `GASK` and a topic; the test limits it to 130 words and one page.
+- **Signing sheet** (`signH` in `screens.js`): one bill on the player's desk, used on Executive, in the Chamber and on a governor's Office. The facts come from `deskVotes`, `deskWord` and `deskDepts`, which the older text version `deskH` now uses too, so the two cannot disagree. The buttons are the shipped `setAct`.
+- **Executive, layout A** (`xgMatters` in `exgov.js`): bills first, then one row per matter. One row is open at a time (`XGV.row`); its body is the same decision card as Office and Courts, so stakes appear there as well. A matter with one way forward shows its button in the row.
+- **An executive's record** (`G.me.xr`, optional, written by `execRec` in `congress.js`): what was signed, signed by the office for want of an answer, vetoed or overridden. History and its tiles read it, with the orders in `G.ex.ord`. Decisions made before this change were not stored and are not invented.
+- Counts of court cases on the Executive banner and the Office line now cover the player's own government only; they used to add the other level's cases.
+
+## Dec 28 THE EMPTY AND PLAIN SCREENS (graphics thread)
+- History before the first act shows one empty state (four kinds of entry, four ways to start) instead of a row of zeros and three empty boxes; the figures, voting record and milestones join once they have something in them (`chamber-ch70.js`, `history()`).
+- Elections, "What is moving the race": full width under the moves. `rkForces/rkForcesH` (raceview.js) draw the published poll's own terms from the player's side; `RKFORCE` holds the one-line note for each. Add a note there when a new term is added to `termsOf`. No total is shown, because the poll carries a margin of error.
+- Played two years (Tessa Monroe, Michigan, real buttons, scripted choices) and redid the three weakest screens: Save & load (`svCardH`, one card per slot; the autosave card has no Save button), Settings (two columns; the older layouts are folded under "Other page layouts", every control kept; the Audio row, which adjusted nothing, is gone) and the filing sheet (`dfFileH`, drafting.js).
+- Test: `tests/launcher-weakest-1231.test.js`; `autosave-keeps-career` follows the cards with the same rules.
+
+## Dec 28 CAMPAIGN MOVES AS CARDS, FIRST CHAPTER (`claude/desktop-launcher-1228b`)
+
+- Elections, "This quarter's moves" (`rkOps`/`rkCard`, raceview.js): one card per move, in the look of the campaign plans. Each figure is the move tried on a copy of the race (`campaignOutlook`); `tests/launcher-moves-1231.test.js` presses every button and compares. A town hall states favorability only, because the evening also moves what voters care about. Ad and field figures leave out what the same money would have done if kept for election week (about 0.01 points on a $160k buy in the tested race); the page says kept money buys ads.
+- `townPlan(C)` (career.js) is the one reading of the next town hall, used by the card and by `outreach()`.
+- The polling line ends on the figure at the top of the page. Someone who holds no seat has "years in public life", not "years in office" (`rkYears`).
+- "Ethics questions" came from a hidden trait that is uniform at random, so about four officials in ten had it. `ethKnown` (exgov.js): only an open probe is public; a governor or president also knows the vetting of their own people.
+- History opens a career that has no result yet on `cpFirstH`: first day, promises and their state, what comes next.
+
 ## Dec 28 DECISIONS THAT SAY WHAT THEY TOUCH (`claude/project-thread-fs6228`, on `claude/casting-preview-next` a42f8ec7)
 
 - 2026-12-28: every desk card (`itemH`) and story (`sxOptsH`) now shows, under each answer, who it touches and what it binds the player to, and after the pick a receipt lists what changed (`src/choices.js`, `src/choices.css`). DQuann: picking a choice felt bland, "it says its taking up a slot thats it". No card is described by hand: each answer is tried on a copy of the game (`chxTry`: as things stand, every die low, every die high, one reload). Facts in all four tries are stated; the rest is "Not certain", without odds. Nothing is saved, and the real game and its random numbers are untouched.
@@ -43,7 +80,6 @@
 - Simplification: a likelihood moves only the one story (for a bill, only the roll call in the chamber it is in), so elections, new laws or the economy are not foreseen. In eight test careers "likely" and better came true at least 7 times in 10 for casework (`tests/choices-outlook.test.js`); the other kinds have not been measured that way.
 - Another panel can use the same forecast and receipt: register `CXP.<prefix>`, draw `chxWrap(...)`, apply with `chxAct(...)` (comments in `choices.js`).
 - Tests: `tests/choices.test.js` (four careers: stated facts all happen, nothing happens unsaid, looking changes nothing), `tests/choices-launcher.test.js` (real launcher).
-
 
 ## Dec 28 PAINTINGS FOR EVERYONE THE PLAYER DEALS WITH, LATE IN A CAREER (`claude/project-thread-53dljc`)
 - 2026-12-28: women's paintings could run out after about 11 years because the reserve counted all paintings together. Men's and women's are now counted apart, and strangers on the front page stop using them earlier (docs/research/portrait-casting.md, rule 1). Tests: tests/casting.test.js, two more careers in tests/casting-careers.test.js.

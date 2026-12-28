@@ -481,8 +481,11 @@ function localPress(){const C=inC();if(!C)return;const s=cs(C,G.me);if(s.lp===G.
  const me=G.me,rec=(me.acc||[]).length,pq=pressGain(s),dn=pq.dn,df=pq.df,n0=s.nid,f0=s.fav;s.nid=cl(s.nid+dn,0,100);s.fav=cl(s.fav+df,-60,60);s.lp=G.n.q;C.log.unshift({q:G.n.q,t:"you pitch local papers, radio and stations"});
  msg=`Local press: name recognition +${f1(s.nid-n0)} (now ${f1(s.nid)}%), favorability +${f1(s.fav-f0)}.${rec?` Your record of ${rec} law${rec>1?"s":""} gave reporters something to print.`:" With little record to show, the stories stay short."}`;render()}
 // a town hall takes up one concern of the district; how it goes depends on what you actually did about it
-function outreach(){const C=inC();if(!C||!campSlot(C))return;const me=G.me,s=cs(C,me),dk=DK.find(x=>x.k==(me.dst&&me.dst.ar))||DK[1],n0=C.th||0,k=dk.pri[n0%dk.pri.length],nm=CATS[k],
-  laws=(me.acc||[]).filter(a=>a.iss.includes(k)).length,filed=[...G.bills,...G.done].some(b=>b.sp.id==0&&!b.req&&bx(b).iss.has(k)),pledged=(G.plat||[]).includes(k),opp=mainOpp(C);let t,f;
+// Read-only: what the next town hall will be about and what you can say there. outreach() and the Elections card read the same plan.
+function townPlan(C){const me=G.me,dk=DK.find(x=>x.k==(me.dst&&me.dst.ar))||DK[1],k=dk.pri[(C.th||0)%dk.pri.length],
+  laws=(me.acc||[]).filter(a=>a.iss.includes(k)).length,filed=[...G.bills,...G.done].some(b=>b.sp.id==0&&!b.req&&bx(b).iss.has(k)),pledged=(G.plat||[]).includes(k);
+ return{k,laws,filed,pledged,f:laws?4.5:filed?2.5:pledged?-2:1}}
+function outreach(){const C=inC();if(!C||!campSlot(C))return;const me=G.me,s=cs(C,me),n0=C.th||0,{k,laws,filed,pledged}=townPlan(C),nm=CATS[k],opp=mainOpp(C);let t,f;
  if(laws){f=4.5;s.nid=cl(s.nid+1,0,100);t=`The crowd in ${me.dst&&me.dst.nm||"the district"} wanted to talk about ${nm}. You could point to ${laws} law${laws>1?"s":""} you got passed, and it showed.`}
  else if(filed){f=2.5;t=`Voters pressed you on ${nm}. You had a bill moving but nothing enacted; they gave you credit for trying and said they would watch.`}
  else if(pledged){f=-2;pub("platform",-.4,`You were pressed on ${nm}, a platform promise, with nothing to show`);t=`Voters pressed you on ${nm}, which you promised to work on, and you had no bill and no result. It was an uncomfortable evening.`}

@@ -31,3 +31,12 @@ test("a sentence about somebody's own life is said by one person in a career", (
     const M=members("SH").filter(m=>!m.P).slice(0,20);/* ten years at the pace of the replayed career: four people a quarter, twenty people in turn */for(let k=0;k<40;k++){for(let v=0;v<4;v++){const m=M[(k*4+v)%M.length],t=vxVisit(m);n++;if(!t){quiet++;continue}const f=frames.find(o=>o.split(/%[ap]/).every(x=>t.includes(x)));if(f){if(V.has(f)&&G.n.q-V.get(f)<=8)soon.push(f);V.set(f,G.n.q)}const s=shape(t);if(s){if(L.has(s)&&L.get(s)!==m.id)two.push(s);L.set(s,m.id)}}G.n.q++}return{two,n,quiet,own:L.size,soon}})()`);
   assert.deepEqual(r.two, []); assert.deepEqual(r.soon, [], "the same way of stating a view within two years"); assert.ok(r.own > 30, "own sentences used: " + r.own); assert.ok(r.quiet < r.n * .2, `quiet visits: ${r.quiet} of ${r.n}`);
 });
+
+// "My price on public spending starts at expand programs that work." (found in review, 2026-12-28): the screen label was dropped into a spoken sentence.
+test("a view is said as a sentence, on every subject and at every strength, in visits and about a bill", () => {
+  const r = J(start(), `(()=>{const said=[],bad=[],before=JSON.stringify(G);for(let a=0;a<POLN;a++)for(let v=-2;v<=2;v++){const p=stSay(a,v);if(!/^we should [a-z]/.test(p)||/[.;:]$/.test(p))bad.push(p);said.push(p)}
+    for(const T of Object.keys(VXVIEW))for(const f of VXVIEW[T]){if(!/(: |\\b(?:say|think|told them|tell them|agree that|On %a,) )%p/.test(f)||(f.match(/%p/g)||[]).length!==1||!f.includes("%a"))bad.push(f)}
+    const M=members("SH").filter(m=>!m.P),kinds={};for(const m of M)for(let a=0;a<POLN;a++){const p=posOf(m)[a];if(Math.abs(p)<.8)continue;for(const mine of [true,false]){const t=chStand(m,stArea(a),stSay(a,p),mine,a);kinds[chType(m)]=1;if(!/(: |think )we should [a-z]/.test(t)||/(is|in|expect|at|for this:) we should/.test(t))bad.push(t)}}
+    return{bad:[...new Set(bad)].slice(0,8),kinds:Object.keys(kinds).length,all:new Set(said).size,n:POLN*5,pure:before===JSON.stringify(G)}})()`);
+  assert.deepEqual(r.bad, []); assert.equal(r.kinds, 7); assert.equal(r.all, r.n, "every stance has words of its own"); assert.equal(r.pure, true);
+});

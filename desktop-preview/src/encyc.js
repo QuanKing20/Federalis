@@ -5,6 +5,7 @@
 GCAT.splice(2,0,["cit","The citizen path"]);
 GCAT.splice(6,0,["poll","Polls and public opinion"]);
 GCAT.splice(8,0,["proc","Rules and procedure"]);
+GCAT.splice(1,0,["ask","Your first hour"]);
 const GX=[
 {id:"cit-map",c:"cit",t:"A career from nothing: the whole route",k:"citizen organizer private citizen scratch route walkthrough example plan timeline first campaign",h:GU(`
 <p>A private citizen holds no seat and no staff, and almost nobody knows the name. The game does not give a citizen a free start; it gives a citizen things to <i>do</i> that matter to real people, and what happens to those people decides what happens next.</p>
