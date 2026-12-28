@@ -22,7 +22,7 @@
   // =============================================== STORIES =====================================================
   const kc = s => (typeof sxKc === "function" ? sxKc(s) : "#8a96a8");
   const cat = s => (SXC[s.k] || SXC.gen)[2];
-  const where = s => s.k === "frc" ? "National" : s.sc === G.home ? "Your state" : sn(s.sc);
+  const where = s => s.k === "frc" || s.k === "pgv" || s.k === "pcl" ? "National" : s.sc === G.home ? "Your state" : sn(s.sc);
   const dueTxt = st => st.k !== "decide" ? "" : st.left <= 0 ? "Decide this quarter" : st.left === 1 ? "Decide by next quarter" : "Decide within " + st.left + " quarters";
   const last = s => s.log[s.log.length - 1] || {};
   const slotsTxt = () => { const e = document.querySelector(".dossier-slots"), m = e && /(\d+)\s*\/\s*(\d+)/.exec(e.textContent); return m ? m[1] + " of " + m[2] : String(G.cap); };
