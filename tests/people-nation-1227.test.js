@@ -48,7 +48,7 @@ test("Nation: map hero above the fold beside the scorecards; Press banner is a t
     assert.ok(st.bg, "Stories has a painting as its page background");
   } finally { await browser.close(); }
 });
-test("Report screens: painted page, short title strip, and the bench portraits are the Courts hero", async () => {
+test("Report screens: painted page, short title strip, and every judge on the bench has a portrait", async () => {
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const p = await open(browser);
@@ -60,9 +60,12 @@ test("Report screens: painted page, short title strip, and the bench portraits a
     }
     assert.deepEqual(bad, [], "report screens differ: " + bad.join("; "));
     await p.evaluate(() => { tab = "Courts"; render(); }); await p.waitForTimeout(400);
-    const f = await p.evaluate(() => [...document.querySelectorAll(".cp-bench-faces .cp-bf")].map(e => Math.round(e.querySelector("img,svg").getBoundingClientRect().width)));
+    const f = await p.evaluate(() => [...document.querySelectorAll(".judicial-bench .pf")].map(e => Math.round(e.getBoundingClientRect().width)));
     assert.ok(f.length >= 5, "bench faces shown, got " + f.length);
-    assert.ok(Math.min(...f) >= 80, "bench portraits are large: " + f.join(","));
+    // The redesigned bench is a compact roll: same 56-80px range as nation-courts-1227 and launcher-first-screens-1228.
+    assert.ok(Math.min(...f) >= 56 && Math.max(...f) <= 80, "bench portraits are 56-80px: " + f.join(","));
+    const over = await p.evaluate(() => [...document.querySelectorAll(".judicial-bench .jus")].filter(j => { const f = j.querySelector(".pf"), h = j.querySelector("h4"); return !f || !h || f.getBoundingClientRect().right > h.getBoundingClientRect().left; }).length);
+    assert.equal(over, 0, "a portrait never covers the judge's name");
   } finally { await browser.close(); }
 });
 test("Executive: the governor has a large portrait, zero counters fold to one line, all departments sit above the fold", async () => {
