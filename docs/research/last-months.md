@@ -1,2 +1,0 @@
-# Last months in office
-Source for the rule: the seat is held until the winner is sworn in (U.S. Const. Art. I and the states' own terms; opened 2026-12-28 via the game's own calendar, which already holds the seat after a lost primary). Simplification: the game swaps the seat at election night, so the chapter runs in the 4 quarters before it. Goodbyes in PR 1053 (farewell.js) covers other people leaving; this covers the player leaving.
