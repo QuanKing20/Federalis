@@ -111,7 +111,7 @@ function chxSay(f,past,o={}){const up=f.w>0,dir=f.w>0?"up":f.w<0?"dn":"eq",B=t=>
   case"news":return{dir:"eq",ic:"news",h:past?`${B("In the papers")}: “${esc(chxCut(f.txt,110))}”.`:`${B("The papers")} will report it.`};
   case"end":return{dir:"eq",ic:"book",h:past?`${B("This file is closed.")}`:`${B("Closes this file")} for good.`};
   case"stg":return{dir:"eq",ic:"book",h:past?`${B("The matter has moved on")} to its next stage.`:`${B("Moves the matter on")} to its next stage.`};
-  case"set":return{dir:"eq",ic:"clock",h:`${B(past?"Set in motion.":"Sets something in motion.")} What comes of it shows in later quarters.`}}
+  case"set":return{dir:"eq",c:" chx-set",ic:"clock",h:`${B(past?"Set in motion.":"Sets something in motion.")} What comes of it shows in later quarters.`}}
  return null}
 function chxTheirs(f,past){const n=`<b>${esc(f.mid!=null&&who(f.mid)?who(f.mid).nm:f.dk=="sign"?"The executive":"They")}</b>`;return f.dk=="vote"?`${n} ${past?"promised you":"will promise you"} a vote for “${esc(chxCut(f.txt,80))}”.`:`${n} ${past?"owes you":"will owe you"} this: ${esc(chxCut(f.txt,100))}.`}
 const CXORD={side:1,ord:.6,open:1,con:2.5,case:1.4,agf:4,agm:4.2,eg:1.3,law:.5,word:0,deal:1,owe:1.5,who:2,grp:3,pub:3.5,cmt:1.2,fav:3.2,nid:4,org:4,res:4.5,mny:5,cap:6,news:7,end:8,stg:8,set:9};
@@ -120,7 +120,7 @@ function chxOrder(F){const w=f=>f.t=="pub"&&Math.abs(f.w)>=2?.5:CXORD[f.t]-(f.t=
 function chxCrowd(F,max){const P=F.filter(f=>f.t=="who").sort((a,b)=>Math.abs(b.w)-Math.abs(a.w));if(P.length<=max)return{F,more:""};const drop=new Set(P.slice(max)),u=[...drop].filter(f=>f.w>0).length,d=drop.size-u;
  return{F:F.filter(f=>!drop.has(f)),more:`${drop.size} other${drop.size==1?"":"s"} will notice: ${[u?u+" warmer":"",d?d+" cooler":""].filter(Boolean).join(", ")}.`}}
 const CXARR={up:"▲",dn:"▼",tie:"●",cost:"●",eq:"●"},CXARL={up:"Good for you: ",dn:"Costs you: ",tie:"Binds you: ",cost:"Costs: ",eq:""};
-function chxLi(x){return x?`<li class="chx-${x.dir}"><span class="chx-a" aria-hidden="true">${CXARR[x.dir]}</span>${x.m&&typeof portrait=="function"?`<span class="chx-p" aria-hidden="true">${portrait(x.m,26)}</span>`:""}<span><span class="chx-sr">${CXARL[x.dir]}</span>${x.h}</span></li>`:""}
+function chxLi(x){return x?`<li class="chx-${x.dir}${x.c||""}"><span class="chx-a" aria-hidden="true">${CXARR[x.dir]}</span>${x.m&&typeof portrait=="function"?`<span class="chx-p" aria-hidden="true">${portrait(x.m,26)}</span>`:""}<span><span class="chx-sr">${CXARL[x.dir]}</span>${x.h}</span></li>`:""}
 // the lines under one answer
 function chxBodyH(o,lab){if(!o)return"";if(o.none)return o.no?`<p class="chx-0">${esc(chxCut(o.no.replace(/([.!?])\s.*$/,"$1"),170))}.</p>`:"";const paid=/slot|\$/i.test(lab||"");
  let S=o.sure.filter(f=>!(f.t=="cap"||f.t=="mny"&&paid||f.t=="set"&&o.roll));const c=chxCrowd(S,2);S=chxOrder(c.F);const real=S.filter(f=>f.t!="set");if(real.length>1||real.some(f=>["deal","case","open","law","ord","eg","side"].includes(f.t)))S=real;

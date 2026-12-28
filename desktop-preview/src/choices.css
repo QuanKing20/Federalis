@@ -53,10 +53,10 @@
 #main-content#main-content[data-screen="Stories"] :is(.dec .chx-f,.chr) b{color:#fff3d6!important}
 #main-content#main-content[data-screen="Stories"] :is(.dec .chx-f,.chr) i{color:#bccad5!important}
 #main-content#main-content[data-screen="Stories"] .dec .chx-q{border-top:1px solid #ffffff24}
-#main-content#main-content[data-screen="Stories"] .chx-up>.chx-a{color:#84dba4!important}
-#main-content#main-content[data-screen="Stories"] .chx-dn>.chx-a{color:#ff9d92!important}
-#main-content#main-content[data-screen="Stories"] .chx-tie>.chx-a{color:#f0c869!important}
-#main-content#main-content[data-screen="Stories"] .chx-eq>.chx-a{color:#a9b7c3!important}
+#main-content#main-content[data-screen="Stories"] :is(.dec,.chr) li.chx-up>span.chx-a.chx-a{color:#84dba4!important}
+#main-content#main-content[data-screen="Stories"] :is(.dec,.chr) li.chx-dn>span.chx-a.chx-a{color:#ff9d92!important}
+#main-content#main-content[data-screen="Stories"] :is(.dec,.chr) li.chx-tie>span.chx-a.chx-a{color:#f0c869!important}
+#main-content#main-content[data-screen="Stories"] :is(.dec,.chr) li.chx-eq>span.chx-a.chx-a{color:#a9b7c3!important}
 
 /* the receipt */
 #main-content#main-content .chr{font:400 calc(16px*var(--ts,1))/1.55 var(--go-sans,var(--sans))}
@@ -92,3 +92,5 @@ body.rm #main-content#main-content .chr>*{animation:none}
 #main-content#main-content .chx-g>button:disabled{opacity:.6}
 /* an odd last answer takes the whole row, so no card leaves a hole beside it */
 #main-content#main-content .chx-g>.chx:last-child:nth-child(odd):not(:first-child){grid-column:1/-1}
+/* a pick-a-person card already shows the face and says what the person would do */
+#main-content#main-content .pp-c .chx-f :is(.chx-p,.chx-set){display:none}

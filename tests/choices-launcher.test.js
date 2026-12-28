@@ -30,6 +30,8 @@ for (const [w, h] of [[1440, 900], [960, 600]]) {
   }));
   test(`Stories at ${w}: the same forecast and receipt`, () => play(w, h, async p => {
     await p.evaluate(() => sxOpenFile(sxOpen().find(s => sxStatus(s).k === "decide").id)); await filled(p);
+    const ink = await p.$$eval(".dec .chx-up>.chx-a,.dec .chx-dn>.chx-a", L => L.filter(e => e.offsetParent).map(e => e.parentElement.classList.contains("chx-up") + getComputedStyle(e).color));
+    assert.ok(ink.length && ink.every(c => c === "truergb(132, 219, 164)" || c === "falsergb(255, 157, 146)"), "good and bad marks keep their colors: " + ink);
     await p.locator(".chx button:visible").first().click(); await p.waitForTimeout(500);
     const r = await receipt(p); assert.ok(r && r.seen && r.focus && r.n === 1 && !r.wide, JSON.stringify(r));
     await p.locator(".chr-go:visible").click(); await p.waitForTimeout(300); assert.equal(await receipt(p), null);
