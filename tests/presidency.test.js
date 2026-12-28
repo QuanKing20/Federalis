@@ -452,6 +452,10 @@ test("the Chamber page's likely Yeas are the firm Yeas, with the undecided besid
   assert.deepEqual([r.h.y, r.h.n, r.h.u], [r.w.yf, r.w.nf, r.w.u]);
 });
 // ---- a federal case pays the U.S. Treasury (31 U.S.C. 3302(b), read 2026-12-28), a state case the state
+test("an investigation reaches the desk of the governor or the President and is counted as waiting, and another office's item still does not", () => {
+  for (const [off, l] of [[1, "S"], [2, "F"]]) { const g = pres(12); g.run("G.en=null"); const r = json(g, `(()=>{const a=agOf('${l}','jus');if(!headOf(a))return null;G.off=${off};G.inbox=[];briefItem('${l}','enf',a);const i=G.inbox.find(i=>i.sub==='enf');return{desk:officeWork().inbox.some(x=>x.id===i.id),acts:i.opts.map(o=>o.id),other:officeInboxItem({...i,off:${off + 2}})}})()`);
+    assert.ok(r, "the department has a head"); assert.equal(r.desk, true, "shown on the desk"); assert.ok(r.acts.includes("settle")); assert.equal(r.other, false, "a decision from another office stays hidden"); }
+});
 test("a President's settlement, court win and hiring never touch a state's reserves; a governor's do", () => {
   const run = (off, code) => { const g = pres(44); g.run("G.en=null"); if (off === 1) g.run("G.off=1;syncSeat();setExec('gov',G.me);xNomAll('S')");
     return json(g, `(()=>{const l='${off === 2 ? "F" : "S"}',jus=agOf(l,'jus'),o=OFFS[0],R=()=>Object.values(G.S).reduce((a,s)=>a+s.res,0),r0=R(),f0=G.F.bp||0,q=G.n.q;let res='';${code};return{res,dr:R()-r0,df:(G.F.bp||0)-f0,pop:h0().pop}})()`); };
