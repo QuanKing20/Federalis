@@ -58,7 +58,7 @@ const ngDom=()=>({st:$("st").value,pt:$("pt").value,sd:$("sd").value,se:$("se").
 function releaseClosedCareer(){G=null;IX=null;cbcReset();lkCache.clear();pfPick.memo.clear();if(typeof beliefCacheReset==="function")beliefCacheReset();dfReset();formerReset();if(typeof xgReleaseCareer==="function")xgReleaseCareer()}
 function newGame(c){formerReset();SVWARN=0;SVFAIL="";c=c&&c.st?c:ngDom();const st=c.st,pt=c.pt;R=+c.sd||(Date.now()%99991);dfReset();
  const S={};RAW.split(",").forEach(a=>{const s=mk(a);S[s.id]=s});const h=S[st],N=SIZES[st][0];
- G={S,home:st,n:{q:0,gap:0,inf:2.5,r:3.8,u:4,h:5,tb:6.6,aw:65,mood:0,pp:"R",rec:0},leg:[],rl:1,off:0,yrs:0,cap:4,bud:8,stf:0,fl:0,met:{},cash:0,news:[],laws:[],floor:[],bid:1,lid:1,run:"seat",P:null,E:null,cal:2};settleStart();
+ G={S,home:st,n:{q:0,gap:0,inf:2.5,r:3.8,u:4,h:5,tb:6.6,aw:65,mood:0,pp:"R",rec:0},leg:[],rl:1,off:0,yrs:0,cap:4,bud:8,stf:0,fl:0,met:{},cash:0,news:[],laws:[],floor:[],bid:1,lid:1,run:"seat",P:null,E:null,cal:2,lsn:1,tideVersion:1};settleStart();
  // districts: the state is a mix of places; the player gets a real one (safe, competitive or uphill for their party), chosen on the setup screen
  const LW=legReal(st,"H",N),PF0=distBuild(h.lean,N,st),PF=LW?legShift(PF0,LW.D):PF0,sg=pt=="D"?1:-1,tgt=({safe:20,up:-10}[c.se])||0;let bi=0,bd=1e9;PF.forEach((x,i)=>{const d=Math.abs(x.dl*sg-tgt)+rnd()*3;if(d<bd){bd=d;bi=i}});const pp=PF.splice(bi,1)[0];
  G.leg.push({id:0,P:1,nm:esc(String(c.nm||"You").trim().slice(0,30)||"You"),p:pt,ideo:Number.isFinite(+c.ix)?+c.ix/100:0,amb:.7,loy:.5+(c.loy||0),int:.6,rsk:.5+(c.rsk||0),yrs:0,cash:0,rel:0,mem:[],cat:"edu",dl:pp.dl,sc:0,ar:pp.ar,dst:{...pp,no:1+Math.floor(rnd()*N)}});

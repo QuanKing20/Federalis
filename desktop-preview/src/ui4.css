@@ -1415,3 +1415,304 @@ html body .cps-card .cps-clock{margin-top:2px}
 @media(max-height:800px){html body .cps-card .cps-who{display:none}}
 @media(max-height:800px){html body .cps-list{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);overflow-x:auto;padding-bottom:4px}}
 @media(max-height:800px){html body .cp-stories{margin:6px 0 4px}html body .cps-card{padding:6px 10px}}
+/* big moments: a cinematic card (round 14) */
+html body .mm .mmc.mmc-cine{max-width:min(1000px,94vw);padding:0;display:block;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,#18212f,#10161f)}
+html body .mm .mmh{position:relative;height:300px;overflow:hidden}
+html body .mm .mmh .scene{position:absolute;inset:0;margin:0;min-height:0;height:100%;border:0;border-radius:0;box-shadow:none}
+html body .mm .mmh .scene .cap{min-height:0;height:100%}
+html body .mm .mmh .scene .cap *{display:none}
+html body .mm .mmh-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,12,18,.92) 0%,rgba(8,12,18,.7) 45%,rgba(8,12,18,.15) 100%),linear-gradient(0deg,rgba(16,22,31,1) 0%,rgba(16,22,31,0) 40%)}
+html body .mm .mmh-t{position:absolute;left:44px;bottom:48px;right:240px}
+html body .mm .mmh-t .kick{display:block;font-size:.8rem;letter-spacing:.24em;margin:0 0 8px}
+html body .mm .mmh-t h2{font:700 clamp(34px,5vw,58px)/1.05 var(--serif);margin:0;text-shadow:0 2px 24px #000}
+html body .mm .mmh-face{position:absolute;right:48px;bottom:-18px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2}
+html body .mm .mmh-face svg,html body .mm .mmh-face img{width:132px;height:132px;border-radius:50%;border:3px solid var(--mm-c,#d9b765);box-shadow:0 8px 30px #000c,0 0 0 6px rgba(217,183,101,.15);background:#10161f}
+html body .mm .mmh-face small{font:600 .8rem var(--serif);color:#f3e7cc;text-shadow:0 1px 6px #000}
+html body .mm .mmh-seal{position:absolute;right:196px;top:26px;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font:700 32px var(--serif);color:#5a3b10;background:radial-gradient(circle at 35% 30%,#f6dc9a,#c9a24e 70%,#8f6a1e);box-shadow:0 6px 24px #000a;z-index:2}
+html body .mm[data-mood="veto"] .mmh-seal{font-size:15px;letter-spacing:.1em;color:#fbe4e0;background:radial-gradient(circle at 35% 30%,#d96f66,#a53f37 70%,#6e231e)}
+html body .mm[data-mood="lose"]{--mm-c:#8a7b84}html body .mm[data-mood="removed"]{--mm-c:#c4574f}html body .mm[data-mood="veto"]{--mm-c:#c4574f}
+html body .mm .mmc-cine::after{display:none !important}
+html body .mm .mmb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;padding:34px 44px 8px}
+html body .mm .mmt{border-top:1px solid rgba(201,162,78,.35);padding-top:10px}
+html body .mm .mmt p>b{display:block;font:600 .72rem var(--sans,inherit);letter-spacing:.18em;text-transform:uppercase;color:#c9a24e;margin-bottom:4px}
+html body .mm .mmt p{margin:0;font-size:1.02rem;line-height:1.45;color:#e9eef4}
+html body .mm .mmt-lead{grid-column:1/-1}
+html body .mm .mmt-lead p{font:500 1.35rem/1.4 var(--serif);color:#fff3d6}
+html body .mm .mmt-bar{display:block;height:8px;border-radius:4px;background:#8a3d37;margin-top:8px;overflow:hidden}
+html body .mm .mmt-bar i{display:block;height:100%;background:linear-gradient(90deg,#6fb07f,#9fd3a8)}
+html body .mm .mmf{padding:10px 44px 30px;text-align:right}
+html body .mm .mmf button{margin:0;padding:12px 34px;font-size:1.05rem}
+@media(max-width:820px){html body .mm .mmh-t{right:24px;left:24px}html body .mm .mmh-face{display:none}html body .mm .mmh-seal{right:24px}html body .mm .mmb{grid-template-columns:1fr;padding:24px}}
+@media(prefers-reduced-motion:no-preference){html body .mm .mmc-cine{animation:mm-rise .6s cubic-bezier(.2,.8,.2,1) both}html body .mm .mmh .scene{animation:mm-push 9s ease-out both}html body .mm .mmh-seal{animation:mm-seal .5s cubic-bezier(.2,1.5,.4,1) .6s both}html body .mm .mmh-face{animation:mm-rise .7s cubic-bezier(.2,.8,.2,1) .25s both}}
+@keyframes mm-push{from{transform:scale(1.08)}to{transform:scale(1)}}
+/* election night: faces and a split result bar (round 14) */
+html body .nva-face{display:inline-block;flex:none;border-radius:50%;overflow:hidden;border:2px solid #7d8ca0;background:#10161f;vertical-align:middle;margin-right:12px}
+html body .nva-face svg,html body .nva-face img{display:block;width:100%;height:100%}
+html body .nva-face-d{border-color:#5f8fd6}html body .nva-face-r{border-color:#d66a62}
+html body .nva-result-head{display:flex;align-items:center;gap:20px}
+html body .nva-result-head>div:first-child{flex:1;min-width:0}
+html body .nva-result-head>.nva-face{width:112px;height:112px;margin:0;border-width:3px;box-shadow:0 8px 30px #000a,0 0 0 6px rgba(217,183,101,.15);order:2}
+html body .nva-result-head>.nva-final-stamp{order:3}
+html body .nva-split{display:flex;height:44px;border-radius:6px;overflow:hidden;margin:6px 0 16px;box-shadow:0 0 0 1px #ffffff22}
+html body .nva-split i{display:flex;align-items:center;justify-content:center;font-style:normal;min-width:48px}
+html body .nva-split b{font:700 1.15rem var(--serif);color:#fff;text-shadow:0 1px 6px #0008}
+html body .nva-split-d{background:linear-gradient(180deg,#4c7fc9,#2f5aa0)}html body .nva-split-r{background:linear-gradient(180deg,#cd5c54,#9a3b35)}html body .nva-split-i{background:linear-gradient(180deg,#8c8f99,#62656f)}
+html body .nva-result h3{font-size:clamp(30px,4vw,48px);line-height:1.05}
+html body .nva-row-id{display:flex;align-items:center}
+/* election night result: one dominant result, no repeated bars (round 14b) */
+html body .night.nv-a .nva-result{background:linear-gradient(135deg,rgba(18,28,44,.98),rgba(12,18,28,.98))}
+html body .night.nv-a .nva-w-d.nva-result{background:linear-gradient(110deg,rgba(40,86,168,.55),rgba(14,20,32,.97) 62%)}
+html body .night.nv-a .nva-w-r.nva-result{background:linear-gradient(110deg,rgba(176,64,56,.55),rgba(14,20,32,.97) 62%)}
+html body .night.nv-a .nva-result-head{padding:8px 4px 12px;gap:28px}
+html body .night.nv-a .nva-result-head>.nva-face{width:168px !important;height:168px !important;border-width:4px;box-shadow:0 12px 40px #000c,0 0 0 8px rgba(217,183,101,.18)}
+html body .night.nv-a .nva-result h3{font-size:clamp(40px,5.4vw,68px);line-height:1}
+html body .night.nv-a .nva-personal{font-size:1.15rem}
+html body .night.nv-a .nva-split{height:60px;margin:4px 0 12px}
+html body .night.nv-a .nva-split b{font-size:1.6rem}
+html body .night.nv-a .nva-result .nva-rows{display:none}
+html body .night.nv-a .nva-also-wrap>summary{cursor:pointer;font:650 11px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#d9bd88;padding:8px 0}
+html body .night.nv-a .nva-also-wrap>summary b{background:#d9bd8833;border-radius:9px;padding:1px 8px;margin-left:6px}
+html body .night.nv-a .nva-result .nva-outcome{margin-top:6px}
+/* moment card: seal moves to the title so it no longer crowds the portrait */
+html body .mm .mmh-seal{left:44px;right:auto;top:34px;width:60px;height:60px;font-size:28px}
+html body .night.nv-a .nva-desk:has(.nva-result) .nva-meter{margin:0}
+html body .night.nv-a .nva-desk:has(.nva-result) .nva-reporting,html body .night.nv-a .nva-desk:has(.nva-result) .nva-meterbox{padding-top:6px;padding-bottom:6px}
+html body .night.nv-a .nva-split{height:auto;min-height:96px}
+html body .night.nv-a .nva-split i{flex-direction:column;gap:6px;padding:10px 8px;min-width:150px;text-align:center}
+html body .night.nv-a .nva-split-who{display:flex;align-items:center;gap:8px;max-width:100%}
+html body .night.nv-a .nva-split-who .nva-face{margin:0;border-width:2px}
+html body .night.nv-a .nva-split-who em{font:600 .86rem/1.2 var(--sans,inherit);font-style:normal;color:#fff;opacity:.95;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Chamber: the seating plan leads, then your own bills, then the record (round 14) */
+html body .lgx.lgx-a.cir-refined{display:flex;flex-direction:column}
+html body .lgx.lgx-a.cir-refined>.cir-mast{order:-4}
+html body .lgx.lgx-a.cir-refined>.lgx-a-hero{order:-3;margin-top:4px}
+html body .lgx.lgx-a.cir-refined>.lgx-own{order:-2}
+html body .lgx.lgx-a.cir-refined>.cir-floor{order:-1}
+/* Chamber leadership: portrait cards (round 14) */
+html body .lgx .lgx-leader-list{gap:14px}
+html body .lgx .lgx-leader{gap:16px;padding:10px 12px;border:1px solid rgba(120,140,160,.25);border-radius:8px;background:linear-gradient(90deg,rgba(30,44,62,.55),rgba(18,26,36,.2))}
+html body .lgx .lgx-leader-face{width:88px;height:88px;border:3px solid #7d8ca0;box-shadow:0 6px 18px #0009}
+html body .lgx .lgx-leader:has(em:where(:first-of-type)){}
+html body .lgx .lgx-leader-t small{font-size:.72rem;letter-spacing:.14em;color:#d9bd88}
+html body .lgx .lgx-leader-t b,html body .lgx .lgx-leader-t .lgx-link{font:600 1.25rem/1.2 var(--serif);color:#fff3d6}
+html body .lgx .lgx-leader-t em{font-style:normal;font-size:.9rem;color:#c6d3df;margin-top:2px}
+/* Campaign operations: the description gets the full width and the buttons sit under it (round 14) */
+html body .el-ops-group .el-op-row{display:grid !important;grid-template-columns:minmax(0,1fr) !important;gap:6px;padding:10px 0}
+html body .el-ops-group .el-op-row .el-op-copy{width:auto}
+html body .el-ops-group .el-op-row .el-op-copy small{font-size:.82rem}
+html body .el-ops-group .el-op-row>*{grid-column:1 !important;grid-row:auto !important}
+html body .el-ops-group .el-op-row>.el-op-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+html body .el-ops-group .el-op-row>.el-op-meta{text-align:left;font-size:.78rem;opacity:.75}
+/* Head-to-head contest card at the top of a live race (round 14) */
+html body .el-vs{border:1px solid #33485b;border-radius:10px;background:linear-gradient(180deg,#14202c,#0e1620);padding:14px 20px 18px;margin-bottom:14px}
+html body .el-vs .vs-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+html body .el-vs .vs-kick{font:700 .74rem/1 var(--sans,inherit);letter-spacing:.14em;text-transform:uppercase;color:#d9bd88}
+html body .el-vs .vs-when{font-size:.9rem;color:#c6d3df}
+html body .el-vs .vs-row{display:grid;grid-template-columns:170px minmax(0,1fr) 170px;gap:18px;align-items:center}
+html body .el-vs .vs-c{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+html body .el-vs .vs-face{width:104px;height:104px;border-radius:50%;overflow:hidden;border:3px solid #7d8ca0;display:block;background:#0b121a}
+html body .el-vs .vs-face>*{width:100% !important;height:100% !important;display:block}
+html body .el-vs .vs-me .vs-face{border-color:#d9bd88}
+html body .el-vs .vs-name{font:600 1.1rem/1.2 var(--serif);color:#fff3d6;margin-top:6px}
+html body .el-vs .vs-c small{color:#c6d3df;font-size:.82rem}
+html body .el-vs .vs-fig{font:700 2rem/1.1 var(--serif);color:#fff}
+html body .el-vs .vs-fig small{font-size:1rem;color:#c6d3df}
+html body .el-vs .vs-mid{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center}
+html body .el-vs .vs-verdict{font:600 1.45rem/1.2 var(--serif);color:#fff3d6}
+html body .el-vs.is-behind .vs-verdict{color:#f0a9a0}
+html body .el-vs .vs-bar{position:relative;display:flex;height:20px;border-radius:10px;overflow:hidden;background:#0b121a;border:1px solid #33485b}
+html body .el-vs .vs-bar i{display:block;height:100%}
+html body .el-vs .vs-a{background:linear-gradient(90deg,#c9a45a,#e1c17f)}
+html body .el-vs .vs-b{background:linear-gradient(90deg,#5b6f86,#7d8ca0)}
+html body .el-vs .vs-bar u{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.85}
+html body .el-vs .vs-note{color:#aebccb;font-size:.82rem;line-height:1.4}
+html body .el-vs .vs-c{background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;min-height:0 !important;color:inherit;font:inherit}
+html body .el-vs .vs-c:hover .vs-name{text-decoration:underline}
+html body .el-vs .vs-c .vs-name{color:#fff3d6 !important}
+html body .el-vs .vs-c .vs-fig{color:#fff !important}
+html body .el-vs .vs-c small{color:#c6d3df !important}
+/* Office: district lean meter and larger faces for the people who matter (round 14) */
+html body .constituency-record .dl-meter{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:4px 0 10px}
+html body .dl-meter .dl-r{color:#e58a82;font-weight:700}
+html body .dl-meter .dl-d{color:#7fb0ee;font-weight:700}
+html body .dl-meter .dl-bar{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#7a3a36,#2a3340 50%,#2f5a8e);border:1px solid #33485b}
+html body .dl-meter .dl-bar s{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#fff;opacity:.5}
+html body .dl-meter .dl-fill{display:none}
+html body .dl-meter .dl-mark{position:absolute;top:-4px;width:6px;height:18px;margin-left:-3px;border-radius:3px;background:#fff3d6;box-shadow:0 0 0 2px #0e1620}
+html body .dl-meter .dl-say{font:700 1.05rem/1 var(--serif);color:#fff3d6;min-width:2.6em;text-align:right}
+html body .office-person{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
+html body .office-person .office-person-face{width:64px !important;height:64px !important;border-radius:50%;object-fit:cover;border:2px solid #7d8ca0}
+html body .office-person .office-person-face>*{width:100% !important;height:100% !important}
+/* Laws: the rules actually in force lead the screen, then the activity chart, then the lawbook (round 14) */
+html body .shell .view[data-screen="Laws"]{display:flex;flex-direction:column}
+html body .shell .view[data-screen="Laws"]>header.scene{order:-6}
+html body .shell .view[data-screen="Laws"]>.law-baseline{order:-5;margin-top:0;margin-bottom:14px}
+html body .shell .view[data-screen="Laws"]>.cp-laws{order:-4}
+html body .shell .view[data-screen="Laws"] .law-baseline .law-register-summary{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px}
+html body .shell .view[data-screen="Laws"] .law-baseline .law-register-summary>div{min-height:0;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;border-top:3px solid #c9a45a}
+html body .shell .view[data-screen="Laws"] .law-baseline .law-register-summary b{font-size:1.55rem;line-height:1.1}
+html body .shell .view[data-screen="Laws"] .law-baseline .law-register-summary>div:nth-child(6) b{font-size:1rem;line-height:1.25}
+html body .shell .view[data-screen="Laws"] .law-baseline>.m{margin:2px 0 10px}
+/* Stories: the developing case is a tall hero, closed cases sit side by side (round 14) */
+html body .shell .view[data-screen="Stories"] .story-columns>div:first-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case:not(.closed),html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>h3.sxs{grid-column:1/-1}
+html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case:not(.closed) .case-art{height:230px !important;min-height:230px !important;border-radius:8px;overflow:hidden}
+html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case:not(.closed) .case-art img,html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case:not(.closed) .case-art>*{width:100%;height:100%;object-fit:cover}
+html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case:not(.closed) h3{font-size:2.1rem !important;line-height:1.15}
+html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case.closed{border:1px solid #2b3b4b;border-radius:10px;background:#101922;padding:14px 16px;margin:0}
+html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case.closed h3{font-size:1.2rem;line-height:1.25}
+/* Drafting: the starter bills lead with the committee chair and the chamber's vote (round 14) */
+html body .dfstart{border:1px solid #33485b;border-left:3px solid #d8b45f;background:linear-gradient(180deg,#14202c,#0e1620)}
+html body .dfstart-grid{gap:12px}
+html body .dfstart-card{display:flex;flex-direction:column;gap:9px;padding:14px;border:1px solid #2f4254;border-radius:10px;background:#101a24}
+html body .dfstart-card>b{font:600 1.08rem/1.3 var(--serif);color:#fff3d6}
+html body .dfs-top{display:flex;gap:6px;flex-wrap:wrap}
+html body .dfs-chip{font:700 .66rem/1 var(--sans,inherit);letter-spacing:.07em;text-transform:uppercase;padding:4px 7px;border-radius:999px;border:1px solid #3d5368;color:#c6d3df}
+html body .dfs-chip.dfs-ok{color:#9fe0b4;border-color:#3d7a55}
+html body .dfs-chip.dfs-mid{color:#e8cf8c;border-color:#8a7536}
+html body .dfs-chip.dfs-no{color:#f0a9a0;border-color:#8a443d}
+html body .dfs-chair{display:flex;gap:10px;align-items:center}
+html body .dfs-chair .portrait,html body .dfs-chair>*:first-child{flex:none}
+html body .dfs-chair small{color:#c6d3df;line-height:1.35}
+html body .dfs-chair small i{font-style:normal;color:#fff3d6}
+html body .dfs-vote small{display:block;margin-top:4px;color:#c6d3df}
+html body .dfs-vote small b{color:#fff;font-size:1.05rem}
+html body .dfs-bar{position:relative;display:block;height:12px;border-radius:6px;background:#0b121a;border:1px solid #33485b;overflow:hidden}
+html body .dfs-bar i{display:block;height:100%}
+html body .dfs-bar i.win{background:linear-gradient(90deg,#3f9a6a,#6fcf97)}
+html body .dfs-bar i.lose{background:linear-gradient(90deg,#9a5a3f,#cf8f6f)}
+html body .dfs-bar u{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff;opacity:.8}
+html body .dfs-why{font-size:.82rem;line-height:1.4;color:#aebccb}
+html body .dfstart-card>button{align-self:flex-start;margin-top:auto}
+/* Executive: the cabinet is a wall of portrait cards, not a table (round 14) */
+html body .graphics-cabinet table.xg-tbl,html body .graphics-cabinet table.xg-tbl tbody{display:block;width:100%}
+html body .graphics-cabinet table.xg-tbl thead{display:none}
+html body .graphics-cabinet table.xg-tbl tbody{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+html body .graphics-cabinet table.xg-tbl tr{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 12px 12px;border:1px solid #2f4254;border-radius:10px;background:linear-gradient(180deg,#14202c,#0e1620);position:relative}
+html body .graphics-cabinet table.xg-tbl tr.attn{border-color:#8a443d}
+html body .graphics-cabinet table.xg-tbl th,html body .graphics-cabinet table.xg-tbl td{display:block;border:0 !important;padding:0 !important;width:100%;background:none}
+html body .graphics-cabinet table.xg-tbl td:nth-of-type(1){order:1}
+html body .graphics-cabinet table.xg-tbl th[scope="row"]{order:2}
+html body .graphics-cabinet table.xg-tbl td:nth-of-type(2){order:3}
+html body .graphics-cabinet table.xg-tbl td:nth-of-type(3){order:4}
+html body .graphics-cabinet .xg-who{flex-direction:column;align-items:center;gap:8px}
+html body .graphics-cabinet .xg-who .xg-pf{width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid #7d8ca0;padding:0}
+html body .graphics-cabinet .xg-who img.pf{width:100% !important;height:100% !important;object-fit:cover}
+html body .graphics-cabinet th[scope="row"] b{display:block;font:600 1.05rem/1.2 var(--serif);color:#fff3d6}
+html body .graphics-cabinet th[scope="row"] small{color:#c6d3df}
+html body .graphics-cabinet .xg-perf{display:flex;align-items:center;gap:8px;justify-content:center}
+html body .graphics-cabinet .xg-perf .xg-bar{flex:1;max-width:120px}
+html body .graphics-cabinet .xg-perf b{font:700 1.5rem/1 var(--serif);color:#fff}
+html body .graphics-cabinet td small{display:block;color:#aebccb;font-size:.8rem;margin-top:2px}
+html body .graphics-cabinet .xg-calm{display:none}
+@media (max-width:1300px){html body .graphics-cabinet table.xg-tbl tbody{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html body .graphics-cabinet table.xg-tbl th[scope="row"]{width:100% !important;max-width:none !important;margin:0 !important;text-align:center}
+html body .graphics-cabinet table.xg-tbl td{width:100% !important}
+html body .graphics-cabinet .xg-who button.xg-pf{width:96px !important;height:96px !important;min-width:96px !important;border-radius:50% !important;overflow:hidden;border:3px solid #7d8ca0 !important;padding:0 !important}
+html body .graphics-cabinet .xg-who button.xg-pf img{width:100% !important;height:100% !important;object-fit:cover}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"] .graphics-exec .graphics-cabinet .xg-who button.xg-pf{display:block !important;width:96px !important;height:96px !important;flex:0 0 96px !important;border-radius:50% !important;border:3px solid #7d8ca0 !important;overflow:hidden !important;padding:0 !important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"] .graphics-exec .graphics-cabinet .xg-who button.xg-pf>img{width:100% !important;height:100% !important;object-fit:cover !important;object-position:center 20% !important;border-radius:0 !important}
+/* Drafting: the bill is a printed page; the analysis sits beside it at desktop width (round 14) */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-workspace .draft-editor.doc{background:linear-gradient(180deg,#f6f1e4,#efe8d6) !important;color:#1f1b14 !important;border:1px solid #cdbf9f !important;border-radius:4px !important;box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 0 0 6px #f6f1e4,inset 0 0 0 7px #d8ccae !important;padding:34px 46px 28px !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc>.ch{color:#6b5a33 !important;border-color:#cdbf9f !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc .bill-mast{text-align:center;border-bottom:3px double #8a7a52;padding:2px 0 12px;margin:0 0 14px}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc .bill-mast small{display:block;font:700 .72rem/1 var(--sans,inherit);letter-spacing:.22em;text-transform:uppercase;color:#6b5a33 !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc .bill-mast b{display:block;font:700 2rem/1.15 var(--serif);letter-spacing:.3em;text-transform:uppercase;color:#1f1b14;margin:6px 0 2px}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc .bill-mast i{font:italic 1rem/1.3 var(--serif);color:#4a4130}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc label.dfl{color:#6b5a33 !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc p.m,html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc .dfctl,html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc small{color:#4a4130 !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc input.dft{background:transparent !important;border:0 !important;border-bottom:1px solid #8a7a52 !important;border-radius:0 !important;color:#1f1b14 !important;font:600 1.5rem/1.3 var(--serif) !important;text-align:center;padding:6px 4px !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc input.dft::placeholder{color:#8f8466}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc #tx{background:repeating-linear-gradient(180deg,transparent 0 27px,#ddd2b6 27px 28px) !important;color:#1f1b14 !important;border:0 !important;border-left:2px solid #c9a45a !important;border-radius:0 !important;font:1.12rem/28px var(--serif) !important;min-height:300px;padding:0 10px !important;box-shadow:none !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc #tx:focus{outline:2px solid #c9a45a;outline-offset:2px}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc .dfst{background:#e8dfc7 !important;color:#3a3324 !important;border-left-color:#c9a45a !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc button.s{background:#2a3340 !important;color:#fff3d6 !important;border-color:#2a3340 !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc .draft-actions select,html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc select{background:#fff8e6 !important;color:#1f1b14 !important;border-color:#8a7a52 !important}
+@media (min-width:1400px){
+ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) !important;grid-template-rows:auto auto 1fr;align-items:start;gap:0 22px}
+ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>div:first-child{display:contents}
+ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>div:first-child>.dfstart{grid-column:1/-1;grid-row:1;margin-bottom:14px}
+ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>div:first-child>.draft-editor{grid-column:1;grid-row:2;margin:0}
+ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>div:first-child>.draft-analysis{grid-column:2;grid-row:2/span 2;min-width:0}
+ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns>.stack{grid-column:1;grid-row:3;margin-top:14px}
+ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns .draft-analysis>.cp-draft{grid-template-columns:1fr !important}
+ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-columns .draft-analysis>.cp-draft .cpd-win li{grid-template-columns:100px 1fr 52px}
+}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc label:not(.dfl),html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc .draft-actions{color:#3a3324 !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc>p,html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc>p *:not(button):not(select),html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc input.dft{color:#1f1b14 !important;opacity:1 !important}
+/* History: your record in numbers leads, then the approval line, then the breakdowns (round 14) */
+html body .history-report{display:flex;flex-direction:column}
+html body .history-report>header.report-hero{order:-6}
+html body .history-report>.c:has(>.vrtiles){order:-5;margin:0 0 14px;padding:18px 22px;border:1px solid #33485b;border-radius:10px;background:linear-gradient(180deg,#14202c,#0e1620)}
+html body .history-report>.c:has(>.vrtiles)>h3{font:700 .74rem/1 var(--sans,inherit);letter-spacing:.14em;text-transform:uppercase;color:#d9bd88}
+html body .history-report>.c:has(>.vrtiles)>p.m{font:600 1.15rem/1.4 var(--serif);color:#fff3d6}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .history-report .vrtiles .vrtile-v{font:700 2.8rem/1.1 var(--serif) !important;color:#fff !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .history-report .vrtiles>div{padding:18px 10px !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="History"] .history-report .vrtiles small{font-size:.9rem !important;color:#c6d3df !important}
+html body .history-report>.cp-record{order:-4}
+/* Press: the front page is newsprint with the paper's own masthead (round 14) */
+html body section.mp.mp-A:has(>.mp-spread){display:flex;flex-direction:column;background:linear-gradient(180deg,#f3edde,#ebe3cf) !important;color:#1c1a14;border:1px solid #cdbf9f;border-radius:4px;box-shadow:0 16px 36px rgba(0,0,0,.5),inset 0 0 0 8px #f3edde,inset 0 0 0 9px #d8ccae;padding:26px 34px 30px !important}
+html body .mp-A:has(>.mp-spread)>.mp-nav{order:0}
+html body .mp-A:has(>.mp-spread)>header.mp-mast{order:1;border-bottom:4px double #2a2618 !important;border-top:1px solid #2a2618;padding:10px 0 12px;margin-top:6px}
+html body .mp-A:has(>.mp-spread)>header.mp-mast h2,html body .mp-A:has(>.mp-spread)>header.mp-mast h2 *{color:#14120c !important;font-size:3.4rem !important;letter-spacing:-.01em}
+html body .mp-A:has(>.mp-spread)>header.mp-mast svg{color:#14120c !important;fill:#14120c !important}
+html body .mp-A:has(>.mp-spread)>header.mp-mast *:not(h2):not(svg):not(h2 *){color:#4a4130 !important}
+html body .mp-A:has(>.mp-spread)>.mp-context{order:2}
+html body .mp-A:has(>.mp-spread)>.mp-spread{order:3}
+html body .mp-A:has(>.mp-spread)>section.cp-press{order:4;margin-top:22px;background:#14202c;border-radius:8px;padding:14px 18px;color:#e8edf2}
+html body .mp-A:has(>.mp-spread) .mp-lead,html body .mp-A:has(>.mp-spread) .mp-lead *:not(img):not(button){color:#1c1a14 !important}
+html body .mp-A:has(>.mp-spread) .mp-lead h1,html body .mp-A:has(>.mp-spread) .mp-lead h2,html body .mp-A:has(>.mp-spread) .mp-lead h3{font-size:3rem !important;line-height:1.08 !important;color:#14120c !important}
+html body .mp-A:has(>.mp-spread) .mp-lead small,html body .mp-A:has(>.mp-spread) .mp-lead figcaption{color:#5a4f36 !important}
+html body .mp-A:has(>.mp-spread) .mp-opinion,html body .mp-A:has(>.mp-spread) .mp-opinion *{color:#2b261a !important;background:transparent !important}
+html body .mp-A:has(>.mp-spread) .mp-opinion{border:1px solid #bfae85 !important;border-left:4px solid #8a7a52 !important;background:#ece4cf !important}
+html body .mp-A:has(>.mp-spread) .mp-index,html body .mp-A:has(>.mp-spread) .mp-index *:not(img){color:#1c1a14 !important;background-color:transparent !important}
+html body .mp-A:has(>.mp-spread) .mp-index{border-left:1px solid #8a7a52 !important}
+html body .mp-A:has(>.mp-spread) .mp-index button{border-bottom:1px solid #cfc3a3 !important}
+html body .mp-A:has(>.mp-spread) .mp-index .on,html body .mp-A:has(>.mp-spread) .mp-index button:hover{background:#e4d9bd !important}
+html body .mp-A:has(>.mp-spread) .mp-index small,html body .mp-A:has(>.mp-spread) .mp-index i{color:#6b5a33 !important}
+html body .mp-A:has(>.mp-spread) .mp-brief{background:#14202c !important;border-radius:8px;padding:16px 18px;color:#e8edf2}
+html body .mp-A:has(>.mp-spread) .mp-brief *{color:revert-layer}
+html body .mp-A:has(>.mp-spread)>section.mp-wire{order:5;margin-top:18px;background:#14202c !important;border-radius:8px;padding:14px 18px}
+html body .mp-A:has(>.mp-spread) .mp-nav nav,html body .mp-A:has(>.mp-spread) .mp-nav>div,html body .mp-A:has(>.mp-spread) .mp-filter{background:transparent !important;border:1px solid #8a7a52 !important}
+html body .mp-A:has(>.mp-spread) .mp-nav button:not(.on),html body .mp-A:has(>.mp-spread) .mp-filter button:not(.on){color:#2a2618 !important;background:transparent !important}
+html body .mp-A:has(>.mp-spread) .mp-nav button[aria-pressed="true"],html body .mp-A:has(>.mp-spread) .mp-filter button[aria-pressed="true"],html body .mp-A:has(>.mp-spread) .mp-nav button.on,html body .mp-A:has(>.mp-spread) .mp-filter button.on{background:#1c1a14 !important;color:#f6f1e4 !important;font-weight:700}
+html body .mp-A:has(>.mp-spread) .mp-nav button:not([aria-pressed="true"]):not(.on):hover,html body .mp-A:has(>.mp-spread) .mp-filter button:not([aria-pressed="true"]):not(.on):hover{background:#e0d4b4 !important;color:#14120c !important}
+html body .mp-A:has(>.mp-spread) .mp-nav button:focus-visible,html body .mp-A:has(>.mp-spread) .mp-filter button:focus-visible,html body .mp-A:has(>.mp-spread) .mp-index button:focus-visible{outline:3px solid #8a5a12 !important;outline-offset:2px}
+html body .mp-A:has(>.mp-spread) .mp-context>span{color:#2a2618 !important;border:1px solid #8a7a52 !important;background:transparent !important;padding:5px 12px;border-radius:999px}
+html body .mp-A:has(>.mp-spread)>section.mp-wire{color:#e8edf2}
+html body .mp-A:has(>.mp-spread)>section.mp-wire h3{color:#fff3d6 !important}
+/* People: the trust meter on each card is readable at a glance (round 14) */
+html body .person-card .person-relationship{display:flex;flex-direction:column;gap:5px}
+html body .person-card .person-relationship .rb2{display:block;position:relative;width:100% !important;height:10px !important;border-radius:5px;background:#0b121a;border:1px solid #33485b;overflow:hidden}
+html body .person-card .person-relationship .rb2 u{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff;opacity:.7;z-index:2}
+html body .person-card .person-relationship .rb2 i{position:absolute;top:0;bottom:0;min-width:4px}
+html body .person-card .person-relationship>small{font-size:.82rem;color:#d4deea}
+html body .person-card[data-trust="friendly"] .person-relationship>small,html body .person-card[data-trust="trusted"] .person-relationship>small{color:#9fe0b4}
+html body .person-card[data-trust="wary"] .person-relationship>small,html body .person-card[data-trust="hostile"] .person-relationship>small{color:#f0a9a0}
+
+/* bill page: visible hover and keyboard focus on the paper */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc button.s:hover{background:#3a4658 !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc button:focus-visible,html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc select:focus-visible,html[data-graphics-sprint="1"] body .shell main.view[data-screen="Draft"] .draft-editor.doc input:focus-visible{outline:3px solid #8a5a12 !important;outline-offset:2px}
+
+/* Nation: comparison as six scorecards; Courts: compact bench cards (round 14) */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="State"] .cp-nation ul{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:12px !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="State"] .cp-nation li{grid-template-columns:1fr auto !important;grid-template-rows:auto auto auto !important;gap:2px 10px !important;padding:12px 14px 10px !important;border:1px solid rgba(120,140,160,.28) !important;border-top:2px solid #8e7c54 !important;border-radius:5px !important;background:rgba(30,44,58,.7) !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="State"] .cp-nation li .cpn-l{grid-column:1;grid-row:1;font-size:.72rem !important;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="State"] .cp-nation li b{grid-column:1/3;grid-row:2;text-align:left !important;font:600 1.9rem/1.2 Georgia,"Times New Roman",serif !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="State"] .cp-nation li .cpn-track{grid-column:1/3;grid-row:3;margin:8px 0 10px !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="State"] .cp-nation li small{grid-column:1/3 !important;grid-row:4;font-size:.76rem !important}
+@media(max-width:1100px){html[data-graphics-sprint="1"] body .shell main.view[data-screen="State"] .cp-nation ul{grid-template-columns:1fr 1fr !important}}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .judicial-bench .bench{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .judicial-bench .jus{grid-template-columns:minmax(0,1fr) !important;grid-template-rows:auto auto auto !important;min-height:0 !important;padding:10px !important;text-align:center}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .judicial-bench .jus .pf{grid-column:1 !important;grid-row:1 !important;width:100% !important;height:230px !important;margin:0 !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .judicial-bench .jus .pf img{width:100% !important;height:230px !important;object-fit:cover;object-position:50% 20%;border-radius:4px}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .judicial-bench .jus h4{grid-column:1 !important;grid-row:2 !important;font-size:1rem !important;justify-content:center}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .judicial-bench .jus .judicial-profile-meta{grid-column:1 !important;grid-row:3 !important;text-align:center}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="State"] .cp-nation li .cpn-l{opacity:1 !important;color:#d9e2ea !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="State"] .cp-nation li b{color:#f4f1e6 !important;opacity:1 !important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="State"] .cp-nation li small{opacity:1 !important;color:#c3cfda !important}
+/* Keep the complete decision button above the quarter bar on short windows. */
+@media(max-height:760px){
+ html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case:not(.closed) h3{font-size:1.5rem !important;line-height:1.1;margin-block:3px 5px}
+ html body .shell .view[data-screen="Stories"] .story-columns>div:first-child>article.case:not(.closed) .story-case-meta{margin-bottom:3px}
+}
