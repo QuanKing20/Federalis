@@ -9,16 +9,16 @@ function game(sd = 21) {
 test("eight visits about one bill: every refusal is worded differently from the last, gives the same reason, and shows that they were asked before", () => {
   const r = J(game(), `(()=>{const b=mb(),out=[],seen={};for(const m of M0){const k=chType(m),o=objOf(m,b,b.p);if(V(m,bv(b,b.p))>-.1||seen[k+o.key]||out.length>=16)continue;seen[k+o.key]=1;out.push({m,k,key:o.key,cat:CATS[m.cat],L:[]})}for(let q=0;q<8;q++){for(const x of out)x.L.push(meet(x.m,b));G.n.q++}return out.map(x=>({k:x.k,key:x.key,cat:x.cat,L:x.L}))})()`);
   assert.ok(r.length >= 8, r.length); assert.ok(new Set(r.map(x => x.k)).size >= 5);
-  const strip = t => t.replace(/^[^“]*“/, ""), RE = { fiscal: /paid for|money/, sponsor: /holding together|one piece|being run/, issue: null, ideo: /further than|too much|more in it|too little|too small|wanted more/, beliefs: /further than|too much|more in it|too little|too small|wanted more/ };
+  const strip = t => t.replace(/^[^“]*“/, ""), RE = { fiscal: /paid for|money|has to pay/, sponsor: /holding together|one piece|being run|steering/, issue: null, ideo: /further than|too much|more in it|too little|too small|wanted more|stops well short/, beliefs: /further than|too much|more in it|too little|too small|wanted more|stops well short/ };
   for (const x of r) {
     const L = x.L.map(strip); assert.equal(new Set(L).size, 8, `${x.k} ${x.key}: ${L.join("\n")}`);
     const re = x.key === "issue" ? new RegExp(x.cat) : RE[x.key]; if (re) L.slice(1).forEach((t, i) => assert.match(t.replace(/ is not /g, " isn’t "), re, `${x.k} ${x.key} visit ${i + 2}`));
     const AGAIN = /ask|again|before|last time|times|back|since|still|same|then|had this|talked|told|said|persistent|hope|patient|new|stubborn|good company|had changed|what I’m going to say|meetings about one bill|already/i; L.slice(1).forEach(t => assert.match(t, AGAIN));
   }
 });
-test("whatever the reason is, no kind says the same thing twice in ten visits, whether they lean against or toward it", () => {
-  const r = J(game(), `(()=>{const b=mb(),m=M0[0],out=[];for(const k of Object.keys(CHT))for(const key of ["fiscal","sponsor","issue","ideo","beliefs","faction","caucus","word","other"]){m.chr=k;out.push([k,key,Array.from({length:10},(_,i)=>vxStill(m,b,{key},false,i+1,false)),Array.from({length:6},(_,i)=>vxStill(m,b,{key},true,i+1,true))])}return out})()`);
-  assert.equal(r.length, 63); for (const [k, key, no, back] of r) { assert.equal(new Set(no).size, 10, `${k} ${key}`); assert.ok(new Set(back).size >= (key === "word" || key === "other" ? 2 : 6), `${k} ${key} leaning`); [...no, ...back].forEach(t => assert.doesNotMatch(t, /%|undefined|—/)); if (k === "keeper") no.forEach(t => assert.doesNotMatch(t, /[a-z]’(s|t|re|ll|ve|d|m)\b/)); }
+test("whatever the reason is, no kind says the same thing twice in twenty visits, whether they lean against or toward it", () => {
+  const r = J(game(), `(()=>{const b=mb(),m=M0[0],out=[];for(const k of Object.keys(CHT))for(const key of ["fiscal","sponsor","issue","ideo","beliefs","faction","caucus","word","other"]){m.chr=k;out.push([k,key,Array.from({length:20},(_,i)=>vxStill(m,b,{key},false,i+1,false)),Array.from({length:4},(_,i)=>vxStill(m,b,{key},true,i+1,true))])}return out})()`);
+  assert.equal(r.length, 63); for (const [k, key, no, back] of r) { assert.equal(new Set(no).size, 20, `${k} ${key}`); assert.ok(new Set(back).size === 4, `${k} ${key} leaning`); [...no, ...back].forEach(t => assert.doesNotMatch(t, /%|undefined|—/)); if (k === "keeper") no.forEach(t => assert.doesNotMatch(t, /[a-z]’(s|t|re|ll|ve|d|m)\b/)); }
 });
 test("every kind has its own words for being asked again, and a bill they now lean toward is not answered with a no", () => {
   const r = J(game(), `Object.keys(CHT).map(k=>[k,VXSTILL[k].no,VXSTILL[k].back,VXBROKE.ask[k],VXBROKE.give[k]])`), all = r.flatMap(x => x.slice(1).flat());

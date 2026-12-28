@@ -176,25 +176,25 @@ const VXSTILL={
  fighter:{no:["%N times. You’re stubborn. I like that, and it’s still no.","You again, with this again.","Go on, swing. You know what I’m going to say."],back:["Back for more? We were nearly there.","I remember. One more push."]},
  loyalist:{no:["That’s %n times we’ve talked about this. People have started to ask what about.","I said I’d raise it again, and I did.","I know you want a different answer. I’d like to have one for you."],back:["We left this in a good place, I thought.","I told my side you’d be back about this."]},
  climber:{no:["%N meetings about one bill. Somebody will write about that.","I had my staff check whether anything was new. Nothing was.","You’re persistent. It’s a good quality on camera."],back:["Ah, this one. I’d almost talked myself into it.","I was wondering when you’d follow up."]},
- crusader:{no:["You’ve asked me %n times now. I wish they’d been asked once.","I keep hoping you’ll walk in with a different bill.","I know. You believe in it. I believe you."],back:["I’ve been thinking about this one since you left.","I nearly called you about this."]},
+ crusader:{no:["You’ve asked me %n times now. I wish they’d been asked once.","I keep hoping you’ll walk in with a different bill.","You believed in it last time, too. I never doubted that."],back:["I’ve been thinking about this one since you left.","I nearly called you about this."]},
  homebody:{no:["That’s %n times you’ve come all this way about it. I do feel bad.","Oh, dear. This one again.","You’re good company. I wish it were about something else."],back:["I’ve been chewing on this one.","I told them at home you’d be back about it."]}};
 // the reason itself, by what stands in the way; %c is what their district asks for
 const VXREASON={
- fiscal:["It still isn’t paid for.","Nobody has shown me where the money comes from yet.","The money was the trouble last time, and it’s the trouble now."],
- sponsor:["I still don’t see it holding together.","I’m still not sure it gets to the end in one piece.","What worried me then was how it’s being run, and that hasn’t changed."],
- L:["It still goes further than I can.","It was too much for me then, and it’s too much now.","There’s more in it than I can vote for."],
- R:["It still does too little.","It was too small for me then, and it hasn’t grown.","I wanted more than this, and I still do."],
- issue:["There’s still nothing in it about %c.","I looked for %c again, and it isn’t there.","People at home ask me about %c, and this doesn’t give me an answer."],
- people:["It’s the same people telling me no.","I’d be crossing the same people I’d have been crossing last time.","The ones who are against it haven’t moved, and I need them."],
- word:["The bill isn’t the trouble. I told you what the trouble is.","It comes down to whether I can count on it, and I don’t know that I can."],
- other:["Nothing I told you last time has changed.","My reason is the one I gave you."]};
+ fiscal:["It still isn’t paid for.","Nobody has shown me where the money comes from yet.","The money was the trouble last time, and it’s the trouble now.","Somebody still has to pay for it, and it doesn’t say who."],
+ sponsor:["I still don’t see it holding together.","I’m still not sure it gets to the end in one piece.","What worried me then was how it’s being run, and that hasn’t changed.","I look at it and still can’t tell who is steering."],
+ L:["It still goes further than I can.","It was too much for me then, and it’s too much now.","There’s more in it than I can vote for.","Cut it down and I’d look again. As it is, it’s too much."],
+ R:["It still does too little.","It was too small for me then, and it hasn’t grown.","I wanted more than this, and I still do.","It stops well short of what I’d vote for."],
+ issue:["There’s still nothing in it about %c.","I looked for %c again, and it isn’t there.","People at home ask me about %c, and this doesn’t give me an answer.","It does a good many things, and %c isn’t one of them."],
+ people:["It’s the same people telling me no.","I’d be crossing the same people I’d have been crossing last time.","The ones who are against it haven’t moved, and I need them.","I can’t do this to the people I stand with."],
+ word:["The bill isn’t the trouble. I told you what the trouble is.","It comes down to whether I can count on it, and I don’t know that I can.","I’d still be taking your word for the rest of it, and that’s the hard part.","It’s about promises, not about the bill."],
+ other:["Nothing I told you last time has changed.","My reason is the one I gave you.","What stopped me then still stops me.","I haven’t found a way around it."]};
 // a person who keeps their word does not shorten it
-const vxFull=t=>t.replace(/isn’t/g,"is not").replace(/doesn’t/g,"does not").replace(/hasn’t/g,"has not").replace(/haven’t/g,"have not").replace(/don’t/g,"do not").replace(/It’s/g,"It is").replace(/it’s/g,"it is").replace(/I’m/g,"I am").replace(/I’d/g,"I would").replace(/There’s/g,"There is");
+const vxFull=t=>t.replace(/isn’t/g,"is not").replace(/doesn’t/g,"does not").replace(/hasn’t/g,"has not").replace(/haven’t/g,"have not").replace(/don’t/g,"do not").replace(/It’s/g,"It is").replace(/it’s/g,"it is").replace(/I’m/g,"I am").replace(/I’d/g,"I would").replace(/There’s/g,"There is").replace(/that’s/g,"that is").replace(/can’t/g,"cannot");
 const vxAsks=(m,b)=>m.vxb&&m.vxb[0]===b.id?m.vxb[3]||0:0;
 function vxStill(m,b,o,left,n,lean){const T=chType(m),k=o.key=="fiscal"||o.key=="sponsor"||o.key=="word"||o.key=="issue"?o.key:/^(faction|group|caucus)/.test(o.key)?"people":["ideo","beliefs"].includes(o.key)?left?"L":"R":"other",num=CHNUM[n+1]||String(n+1),cap=num.replace(/^./,c=>c.toUpperCase()),
   z=Math.floor(hn((m.id||0)*1.7+3,b.id+.5)*30),same=VXSAME[T][0],no=VXSTILL[T].no,R3=VXREASON[k],s=z%2,
-  // the first repeat uses the lines for "you asked me last time"; later ones go through all five in turn, against two or three wordings of the reason, so a pair does not come round for years
-  w=(lean?VXSTILL[T].back[(z+n)%2]:n<2?same[s]:[no[z%3],no[(z+1)%3],no[(z+2)%3],same[1-s],same[s]][(n-2)%5]).replace("%n",num).replace("%N",cap),r=R3[(z+n)%R3.length].replace("%c",CATS[m.cat]||"what matters at home");
+  // the first repeat uses the lines for "you asked me last time"; later ones go through all five in turn, against four wordings of the reason, so a pair does not come round for years
+  w=(lean?VXSTILL[T].back[(z+n)%2]:n<2?same[s]:[no[z%3],no[(z+1)%3],no[(z+2)%3],same[1-s],same[s]][(n-2)%5]).replace("%n",num).replace("%N",cap),S=m.vxu=m.vxu||{},c=S["n:"+k]=[((S["n:"+k]||[])[0]??z)+1]/* counted for the person, not the bill */,r=R3[c[0]%R3.length].replace("%c",CATS[m.cat]||"what matters at home");
  return`${w} ${T=="keeper"?vxFull(r):r}`}
 // ---- a broken promise comes back when it matters: when the player asks this person for their word, or offers them the player's own. Each kind of moment uses it once.
 const VXBROKE={

@@ -103,7 +103,7 @@ Simplifications: one survival figure is used for every illness in the texts, the
 
 ## Asked again (2026-12-28, after review)
 
-- A refusal on a second and later visit about the same bill keeps its reason and says it in other words, with an opening that shows they were asked before and how many times (`vxStill`, `VXSTILL`, `VXREASON` in voices.js). No pair repeats within ten visits. A change that would not win them over is explained twice, then left to the list of changes on the card.
+- A refusal on a second and later visit about the same bill keeps its reason and says it in other words, with an opening that shows they were asked before and how many times (`vxStill`, `VXSTILL`, `VXREASON` in voices.js). No pair repeats within twenty visits. A change that would not win them over is explained twice, then left to the list of changes on the card.
 - A broken promise is thrown at the player once, as before, and then comes back only when a promise is on the table: when the player asks this person for a firm commitment, or offers one of their own (`vxMoment`). Each of the two happens once for one broken promise, and only from someone it was made to or who heard about it.
 - A visit about a bill that has ended says what became of it and costs no slot (`billGone` in office.js).
 
