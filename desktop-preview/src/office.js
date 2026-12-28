@@ -356,7 +356,7 @@ function initOffice(){G.me=G.me||G.leg.find(m=>m.P)||G.leg[0];Object.assign(G,{p
   m.mem=(m.mem||[]).map(e=>typeof e=="string"?{q:G.n.q,k:"old",w:0,t:e,b:0}:e);if(m.mem.length)relOf(m)}
  G.of=1}
 // ---- the inbox: only things that need a decision are posted; routine business happens by itself
-const OFFK=["ask","grp","obj","vote","hear","floor","fail","sto","carry","sign","chair","vetow"];
+const OFFK=["ask","grp","obj","vote","hear","floor","fail","sto","carry","sign","chair","vetow","con"];
 function post(k,o){if(G.off<0&&OFFK.includes(k))return null;if(o.key&&G.inbox.some(i=>i.key==o.key&&i.st=="open"))return null;const it={id:G.iid++,k,q:G.n.q,due:G.n.q+(o.dl||2),st:"open",...o};if(k==="exec"&&it.l==null&&it.sub!=="cvote"&&it.sub!=="ctarg"&&typeof exLv==="function")it.l=exLv();if(!Array.isArray(it.opts)||!it.opts.length)it.opts=[{id:"ok",l:"Noted"}];if(it.why==null)it.why="";
  // A notice has nothing to decide: it is filed on arrival, kept in the history and written to the digest, and never counts as a decision waiting.
  if(o.nt){it.st="done";it.res=o.res||String(it.body||"");it.end=G.n.q;digest(`${it.t}. ${String(it.body||"").split(/(?<=[.!?])\s/)[0]}`)}
@@ -883,7 +883,9 @@ function letGo(){if(G.stf>0){G.stf--;G.cap=Math.min(G.cap,slotMax());msg="You le
 function budgetTick(){const a=OFFB[G.off]||0;G.bud=Math.min(a*2,(G.bud||0)+a);if(!a)G.stf=0;const sal=SAL*(G.stf||0);
  if(G.bud>=sal)G.bud-=sal;else if(G.stf){G.stf--;G.cap=Math.min(G.cap,slotMax());post("sto",{key:"lay"+G.n.q,t:"A staffer resigned",body:"The office budget could not cover everyone’s salary, so one of your staff left for a better-funded office.",why:"Fewer staff means fewer meetings and fewer bills you can prepare each quarter.",dl:2,opts:[{id:"ok",l:"Understood"}],pri:1})}
  G.fl=0;G.met={}}
-function officeTick(){if(G.off<0)G.inbox.forEach(i=>{if(i.st=="open"&&OFFK.includes(i.k)){i.st="expired";i.res="You no longer hold the seat."}});budgetTick();CHALL.flatMap(members).forEach(m=>{if(!m.P&&m.mem&&m.mem.length)relOf(m)});for(const g in G.grp)G.grp[g].rel*=.97;
+// Whatever waited on an office the player no longer holds closes at once, not at the next quarter: a defeated member must not open the Office tab to a constituent's letter.
+function closeOfficeItems(){if(G.off<0)G.inbox.forEach(i=>{if(i.st=="open"&&OFFK.includes(i.k)){i.st="expired";i.res="You no longer hold the seat."}})}
+function officeTick(){closeOfficeItems();budgetTick();CHALL.flatMap(members).forEach(m=>{if(!m.P&&m.mem&&m.mem.length)relOf(m)});for(const g in G.grp)G.grp[g].rel*=.97;
  const h=h0(),old=h.hist[h.hist.length-5]||h.hist[0],bump={hou:h.h-old[4],wel:(h.pov-old[3])/2,inf:h.u-old[0]};
  for(const k of Object.keys(CATS))G.sal[k]=cl((G.sal[k]||0)*.85+Math.max(0,bump[k]||0)*1.2+(k=="hou"&&h.h>6?.15:0)+(k=="wel"&&h.pov>14?.15:0)+(k=="inf"&&h.u>6.5?.2:0),0,3);
  for(const b of G.bills)if(b.sp.id==0)b.att=(b.att||0)*.6;

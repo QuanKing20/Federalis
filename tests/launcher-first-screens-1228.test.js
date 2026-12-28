@@ -465,6 +465,114 @@ test("launcher: governor years read correctly: no state sues itself, Laws shows 
     assert.ok(tone, "a prison at 98% full draws in amber");
   });
 });
+test("launcher: after a defeat the office closes its letters at once and the desk offers a comeback, not the chamber", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const r = await p.evaluate(() => { G.inbox.push({ id: G.iid++, k: "con", q: G.n.q, due: G.n.q + 3, st: "open", t: "Letter from Test", body: "x" }); G.off = -1; G.bud = 0; closeOfficeItems(); QREP = null; tab = "Office"; render(); const open = G.inbox.filter(i => i.k === "con" && i.st === "open").length; return { open, txt: document.body.innerText }; });
+    assert.equal(r.open, 0, "a letter to a seat the player no longer holds is closed immediately");
+    assert.match(r.txt, /You are out of office\./); assert.match(r.txt, /Plan your comeback/); assert.ok(!/Open the Chamber/.test(r.txt), "no chamber shortcut without a seat");
+    assert.match(r.txt, /of voters know your name/i); assert.ok(!/your first quarters/i.test(r.txt), "not labelled as a first quarter");
+  });
+});
+test("launcher: after a real defeat the desk says who won, by how much and what the player leaves behind; popups use the game's own faces; the signed bill lists every provision", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const r = await p.evaluate(() => {
+      G.me.acc = [{ q: 1, t: "Safe Streets Act", iss: [], ch: "SH" }]; G.me.loss = { yr: 2028, ok: "seat", w: "Luis Yoder", wp: "R", prim: false, ws: 54.2, sh: 45.8, of: "state legislative" }; G.off = -1; G.bud = 0; closeOfficeItems(); QREP = null; tab = "Office"; render();
+      const t = document.querySelector(".dk-clear") ? document.querySelector(".dk-clear").innerText : "";
+      G.off = 1; G.mm = []; G.me.loss = null;
+      moment("law9", "You signed it into law", "Safe Streets Act", [["What it does:", provSent([{ t: "jus", k: "police", d: .14 }, { t: "sent", cat: "v", m: 1.2 }], false)], ["Your term:", `x`]]); render();
+      const mm = document.querySelector(".mmc"), f = s => getComputedStyle(mm.querySelector(s)).fontFamily, shell = getComputedStyle(document.querySelector(".shell")).fontFamily;
+      return { t, txt: mm.innerText, kick: f(".kick"), btn: f("button"), shell, h2: f(".mmh-t h2") };
+    });
+    assert.match(r.t, /You lost the state legislative race to Luis Yoder/); assert.match(r.t, /54\.2% to your 45\.8%, a margin of 8\.4 points/); assert.match(r.t, /Safe Streets Act/);
+    assert.match(r.txt, /Increase funding for policing[^.]*\. Lengthen sentences for violent crime by 20%\./, "every provision, each starting with a capital: " + r.txt);
+    assert.equal(r.kick, r.shell, "popup labels use the page's sans"); assert.equal(r.btn, r.shell); assert.match(r.h2, /Republic Serif/);
+    assert.ok(!/the game starts your term/i.test(JSON.stringify(r)));
+  });
+});
+test("launcher: the review step is a titled file (beliefs table, platform chips, first office with the state) and its seat promise matches the district the game deals", async () => {
+  await withGame(1440, 900, async p => {
+    const r = await p.evaluate(() => { MN.on = 1; MN.v = "new"; MN.step = 5; NG.nm = "Marcus Hale"; NG.st = "OH"; NG.pa = "D"; NG.pri = ["edu", "hlt"]; NG.start = "office"; NG.se = "up"; render(); return { h: document.querySelector("#stp h2").textContent, dt: [...document.querySelectorAll("#stp .wz-tbl dt")].map(x => x.textContent), dd: document.querySelector("#stp .wz-tbl dd").textContent, chips: document.querySelectorAll("#stp .wz-chips .plat-chip").length, map: !!document.querySelector("#stp .wz-map svg path"), txt: document.querySelector("#stp .wz-office").innerText }; });
+    assert.match(r.h, /^Review your candidacy$/); assert.ok(r.dt.length >= 5 && r.dt.every(x => /^[A-Z]/.test(x)), "capital labels " + r.dt); assert.match(r.dd, /^[A-Z]/); assert.equal(r.chips, 2); assert.ok(r.map, "the state is drawn");
+    assert.match(r.txt, /uphill seat, leaning about 10 points against your party/);
+    // the wording is true: the game deals the district it promises
+    const lean = await p.evaluate(() => { const o = {}; for (const se of ["safe", "comp", "up"]) { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 4, ix: -40, se, nm: "A B", age: 40, bg: "teacher", pri: [], start: "office" }); o[se] = G.me.dl; } return o; });
+    assert.ok(lean.safe > 15 && lean.safe < 26, "safe about +20: " + lean.safe); assert.ok(Math.abs(lean.comp) < 3, "competitive close to even: " + lean.comp); assert.ok(lean.up < -7 && lean.up > -13, "uphill about -10: " + lean.up);
+  });
+});
+test("launcher: a lost primary is announced in the quarter it happens, and November only says who won; the Office hero names the winner after a defeat", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const r = await p.evaluate(() => {
+      render = (o => o)(render); G.bills = []; G.me.acc = G.me.acc || []; G.cash = 900; G.run = "ush"; G.camp = null; ensureCamp();
+      const C = G.camp, pp = G.me.p, rv = freshFor("USH", C.dl, pp); regCand(C, rv); C.hop[pp] = [G.me, rv]; cs(C, rv).nid = 99; cs(C, rv).gnd = 90; cs(C, rv).end = 3; cs(C, G.me).nid = 5; cs(C, G.me).gnd = 2; C.ph = "prim"; G.mm = []; primResolve(C);
+      const m = (G.mm || []).find(x => /^primlose/.test(x.k));
+      const out = { m: m ? m.kicker + "|" + m.lines.map(l => l.join(" ")).join(" ") : null, outk: G.camp && G.camp.out, win: rv.nm };
+      G.me.loss = { yr: 2028, ok: "seat", w: "Opal Keane", wp: "R", prim: false, ws: 56.2, sh: 43.8, of: "state legislative" }; G.off = -1; QREP = null; G.mm = []; tab = "Office"; render();
+      out.hero = (document.querySelector(".office-head-line") || document.querySelector(".dk-hero") || {}).innerText || ""; return out;
+    });
+    assert.ok(r.m, "the primary loss has its own card at the primary: " + JSON.stringify(r)); assert.match(r.m, /^Lost the primary\|/); assert.ok(r.m.includes(r.win), "names the winner of the nomination");
+    assert.match(r.hero, /You lost the state legislative race to Opal Keane, 56\.2% to 43\.8%/, r.hero);
+  });
+});
+test("launcher: wizard polish — professions say what they give, the state map is tinted by lean, side facts start with capitals, the seed is folded under Advanced", async () => {
+  await withGame(1440, 900, async p => {
+    const r = await p.evaluate(() => { MN.on = 1; MN.v = "new"; MN.step = 3; NG.nm = "Marcus Hale"; NG.pl = 1; NG.app.pid = [...pfIdx().keys()][0]; render(); const lines = [...document.querySelectorAll("#stp .op-jobs .opt .op-line")].map(x => x.textContent); const side = document.querySelector("#pv").innerText;
+      MN.step = 4; render(); const fills = new Set([...document.querySelectorAll("#stp .usmap path[data-id]")].map(e => e.getAttribute("fill"))).size, tiles = document.querySelectorAll("#stp .stat3>div").length;
+      MN.step = 5; render(); const adv = document.querySelector("#stp details.wz-adv"), sd = !!document.querySelector("#ng-sd"); return { lines, side, fills, tiles, adv: !!adv && !adv.open, sd }; });
+    assert.ok(r.lines.length >= 7 && r.lines.every(l => /expertise/.test(l)), "each profession names its expertise " + JSON.stringify(r.lines)); assert.match(r.side, /Public school teacher/); assert.ok(r.fills > 10, "the state map is tinted by lean, not one grey");
+    assert.equal(r.tiles, 4); assert.ok(r.adv && r.sd, "world seed is in a closed Advanced section");
+  });
+});
+test("launcher: shared choose-a-person layout works on an inbox card and a story card, with faces, party, role, want, own button and price", async () => {
+  await withGame(1440, 900, async p => {
+    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: [], start: "office" }); G.intro = 0; QREP = null; G.mm = []; });
+    const r = await p.evaluate(() => {
+      const M = members("SH").filter(m => !m.P && m.p == "R").slice(0, 3);
+      G.inbox = [{ id: G.iid++, k: "ask", sub: "x", q: G.n.q, due: G.n.q + 3, st: "open", t: "Who carries it?", body: "A body.", opts: [...M.map((m, i) => ({ id: "c" + i, l: `Ask Rep. ${m.nm} to carry it (1 slot)`, pick: { mid: m.id, role: "Role " + i, want: "Want " + i } })), { id: "no", l: "Not now" }] }];
+      G.intro = 0; QREP = null; G.mm = []; tab = "Office"; render();
+      const cards = [...document.querySelectorAll(".pp .pp-c")].map(c => ({ n: c.querySelector(".pp-n").textContent, party: c.querySelector(".pb").textContent, face: !!c.querySelector("svg,img"), role: c.querySelector(".pp-role").textContent, want: c.querySelector(".pp-want").textContent, btn: c.querySelector("button").textContent, tab: c.querySelector("button").tabIndex }));
+      const plain = [...document.querySelectorAll(".it > div > button")].map(b => b.textContent);
+      const m0 = M[0], st = sxOptsH({ id: 1, stg: 0, due: G.n.q + 1, askId: null }, { t: "Pick", opts: [{ id: "sa", l: `Back ${m0.nm}`, pick: { mid: m0.id, role: "R1", want: "W1" } }, { id: "sb", l: `Back ${M[1].nm} (1 slot)`, pick: { mid: M[1].id, role: "R2", want: "W2" } }, { id: "ign", l: "Stay out of it" }] });
+      return { auto: pickRole(M[0]), outLight: !!document.querySelector(".it button.pp-out"), cards, plain, names: M.map(m => m.nm), story: st, solo: pickPeopleH([{ m: m0, go: "x" }]) };
+    });
+    assert.equal(r.cards.length, 3, JSON.stringify(r).slice(0, 900)); r.cards.forEach((c, i) => { assert.equal(c.n, r.names[i]); assert.match(c.party, /^[DRI]$/); assert.ok(c.face, "a face"); assert.equal(c.role, "Role " + i); assert.match(c.want, new RegExp("Want " + i)); assert.match(c.btn, /1 slot/); assert.ok(!c.btn.includes(r.names[i]) && /^Ask to carry it/.test(c.btn), "the name is above, the button keeps the action: " + c.btn); });
+    assert.match(r.auto, /^[A-Z].* · \d+ years? in the State House$/, "default role is job and years, no party letter: " + r.auto); assert.ok(r.outLight, "the way out is the light button");
+    assert.deepEqual(r.plain, ["Not now"], "only the non-person options stay as plain buttons: " + JSON.stringify(r.plain));
+    assert.match(r.story, /class="pp pp-2"/); assert.match(r.story, /Stay out of it/); assert.ok((r.story.match(/class="pp-c"/g) || []).length === 2); assert.match(r.story, /sxDo\(1,'sa'/);
+    assert.equal(r.solo, "", "one person is not a choice");
+  });
+});
+test("launcher: the first-day page describes the district the player really got (safe, competitive, uphill), and a governor who loses the primary for their own seat is told when the term ends", async () => {
+  await withGame(1440, 900, async p => {
+    const r = await p.evaluate(() => { const o = {}; for (const pt of ["D", "R"]) for (const se of ["safe", "comp", "up"]) { MN.on = 0; startFresh(); newGame({ st: "OH", pt, sd: 4, ix: pt == "D" ? -40 : 40, se, nm: "A B", age: 40, bg: "teacher", pri: [], start: "office" }); G.intro = 1; const t = firstDay().replace(/<[^>]+>/g, " "); o[pt + se] = { dl: +(G.me.dl * (pt == "D" ? 1 : -1)).toFixed(1), t: (t.match(/where [^.]*\./) || [""])[0] }; } return o; });
+    for (const pt of ["D", "R"]) {
+      assert.match(r[pt + "safe"].t, /a safe seat for your party/, JSON.stringify(r[pt + "safe"])); assert.match(r[pt + "comp"].t, /nearly even/, JSON.stringify(r[pt + "comp"])); assert.match(r[pt + "up"].t, /against your party, so every win has to be earned/, JSON.stringify(r[pt + "up"]));
+      assert.ok(!/which is against your party/.test(r[pt + "safe"].t), "a safe seat is never called against the party");
+    }
+    const g = await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "safe", nm: "G G", age: 50, bg: "teacher", pri: [], start: "office" }); G.off = 1; syncSeat(); setExec("gov", G.me); G.mm = [];
+      G.cash = 900; G.off = 4; G.run = "ush"; G.camp = null; ensureCamp(); const C = G.camp, pp = G.me.p, rv = freshFor("USH", C.dl, pp); C.k = "gov"; G.off = 1; regCand(C, rv); C.hop[pp] = [G.me, rv]; cs(C, rv).nid = 99; cs(C, rv).gnd = 90; cs(C, rv).end = 3; cs(C, G.me).nid = 5; cs(C, G.me).gnd = 2; C.ph = "prim"; primResolve(C); const m = (G.mm || []).find(x => /^primlose/.test(x.k)); return { k: C.k, t: m ? m.lines.map(l => l.join(" ")).join(" ") : null }; });
+    assert.ok(g.t, JSON.stringify(g)); assert.match(g.t, /You remain Governor until your term ends in January \d{4}; you are not on the November ballot/, g.t);
+  });
+});
+test("launcher: choose-a-person never breaks a name inside a word, with the longest name in the game, in a wide card and in a narrow column (which becomes a list)", async () => {
+  await withGame(1280, 720, async p => {
+    const r = await p.evaluate(() => {
+      MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: [], start: "office" }); G.intro = 0; QREP = null; G.mm = [];
+      const all = []; for (const c of CHALL) for (const m of members(c)) if (m && !m.P && m.nm) all.push(m); all.sort((a, b) => b.nm.length - a.nm.length);
+      const longest = all[0], two = all.filter(m => m !== longest).slice(0, 2), people = [longest, ...two].map(m => ({ m, role: "Formerly a county accountant", want: "a dove on defense", btn: "Name them" }));
+      const out = {}; tab = "Stories"; render();
+      for (const w of [330, 420, 900]) { const host = document.createElement("div"); host.className = "dec"; host.style.cssText = "position:fixed;left:10px;top:80px;width:" + w + "px;z-index:99999;background:#101820"; host.innerHTML = pickPeopleH(people); document.body.append(host);
+        const pp = host.querySelector(".pp"), bad = []; host.querySelectorAll(".pp-n").forEach(n => { const tn = n.firstChild, txt = tn.textContent; let i = 0; for (const wd of txt.split(" ")) { const rg = document.createRange(); rg.setStart(tn, i); rg.setEnd(tn, i + wd.length); if (rg.getClientRects().length > 1) bad.push(wd); i += wd.length + 1; } if (n.scrollWidth > n.clientWidth + 1) bad.push("overflow " + txt); });
+        const cols = getComputedStyle(pp).gridTemplateColumns.split(" ").length, cards = [...host.querySelectorAll(".pp-c")].map(c => { const q = c.getBoundingClientRect(); return q.right <= host.getBoundingClientRect().right + 1 && q.left >= host.getBoundingClientRect().left - 1; });
+        out[w] = { bad, cols, inside: cards.every(Boolean), name: longest.nm }; host.remove(); }
+      return out;
+    });
+    for (const w of [330, 420, 900]) { assert.deepEqual(r[w].bad, [], "no word is split at " + w + " px: " + JSON.stringify(r[w])); assert.ok(r[w].inside, "cards inside the column at " + w); }
+    assert.equal(r[330].cols, 1, "a narrow column is a list"); assert.equal(r[420].cols, 1); assert.equal(r[900].cols, 3, "a wide card keeps three side by side");
+  });
+});
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);

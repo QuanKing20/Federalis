@@ -398,7 +398,7 @@
     const cols = c.map(function(x, i){
       const v = vals[i], leads = !!lead && lead.c.p === x.p && (lead.margin == null || lead.margin >= 0.05), you = isPlayerCand(env.en, x.n);
       const face = faceFor(env.en, x.n, 176, x.p) || '<span class="nva-face nva-face-' + pClass(x.p) + '" style="width:176px;height:176px"><span class="nva-party" aria-hidden="true">' + escH(x.p) + '</span></span>';
-      return '<div class="nva-st nva-p-' + pClass(x.p) + (leads ? " is-leading" : "") + '">' + face + '<div class="nva-st-txt"><b class="nva-st-name">' + escH(x.n) + '</b><small>' + escH(pnH(x.p)) + (you ? " · Your campaign" : "") + (leads ? " · Leads the count" : "") + '</small>' +
+      return '<div class="nva-st nva-p-' + pClass(x.p) + (leads ? " is-leading" : "") + '">' + face + '<div class="nva-st-txt"><b class="nva-st-name">' + escH(x.n) + '</b><small>' + escH(pnH(x.p)) + (you ? " · You" : "") + (leads ? " · Leads the count" : "") + '</small>' +
         '<strong class="nva-st-pct">' + (v == null ? "—" : f1H(v) + "<em>%</em>") + '</strong></div></div>';
     });
     const segs = c.map(function(x, i){ return '<i class="nva-p-' + pClass(x.p) + '" style="width:' + (tot > 0 && vals[i] != null ? (vals[i] / tot * 100).toFixed(2) : (100 / c.length).toFixed(2)) + '%"></i>'; }).join("");
