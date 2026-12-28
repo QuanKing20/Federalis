@@ -599,3 +599,11 @@ test("launcher Energy page: the control-room painting is framed on its wall scre
     assert.ok(parseFloat(r.pos) >= 60 && /auto 1[2-9]\d%|auto [2-9]\d\d%/.test(r.size.replace(/\s+/g, " ").replace("auto", "auto ").replace("  ", " ")) || /1[2-9]\d%/.test(r.size), JSON.stringify(r));
   });
 });
+
+test("launcher History: only the first and last markers carry your portrait; events in between are medals", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { for (let i = 0; i < 24; i++) tick(); G.ms = G.ms || []; G.ms.push({ q: qlab(G.n.q - 14), t: "Won the state legislative race" }, { q: qlab(G.n.q - 8), t: "Lost the primary" }); tab = "History"; render(); }); await p.waitForTimeout(800);
+    const r = await p.evaluate(() => { const m = [...document.querySelectorAll(".cpr-mk")]; return { n: m.length, faces: m.filter(e => e.querySelector(".cpr-face img, .cpr-face svg") && !e.querySelector(".cpr-badge")).length, badges: m.filter(e => e.querySelector(".cpr-badge i")).length }; });
+    assert.ok(r.n >= 4, JSON.stringify(r)); assert.equal(r.faces, 2, JSON.stringify(r)); assert.equal(r.badges, r.n - 2, JSON.stringify(r));
+  });
+});
