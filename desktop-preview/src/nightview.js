@@ -70,8 +70,9 @@
     return { en, fr, T, fin, cur, hasFrames, pct, pres: en.k === "pres" };
   }
   function titleOf(en) {
-    if (en.title != null && String(en.title).trim()) return String(en.title);
     const y = en.yr != null ? String(en.yr) : "";
+    if (en.k && y && typeof kr === "function") return y + " " + kr(en.k) + " election"; // nights saved with the older "2028 President election" read correctly too
+    if (en.title != null && String(en.title).trim()) return String(en.title);
     return (y + " " + knH(en.k) + " election").trim();
   }
   function resultWins(en) {
@@ -213,7 +214,7 @@
     if (share == null || poll == null) return "";
     const gap = share - poll, abs = Math.abs(gap);
     return "Last published poll: " + f1H(poll) + "%. Final share: " + f1H(share) + "% — " +
-      (abs < 1 ? "within a point of the polling" : f1H(abs) + " points " + (gap > 0 ? "ahead of" : "behind") + " the polling") + "." + (typeof pollMoved === "function" && pollMoved(en) ? " " + pollMoved(en) : "");
+      (abs < 1 ? "within a point of the polling" : f1H(abs) + " points " + (gap > 0 ? "ahead of" : "behind") + " the polling") + "." + (typeof pollMoved === "function" && pollMoved(en) ? " " + pollMoved(en) : "") + (en.map ? " " + en.map : "");
   }
   function blocs(en) {
     if (!Array.isArray(en.bl)) return [];
@@ -422,7 +423,7 @@
       const ev = evData(env);
       if (ev) out += '<div class="nva-final-ev">' + evBoardA(env, ev, true) + '</div>';
       const shares = finalSharePct(en, env.fr);
-      if (shares && list.length) out += '<div class="nva-final-shares"><h4>National popular vote</h4>' + rowsA(en, list, shares, true, null) + '</div>';
+      if (shares && list.length) out += '<div class="nva-final-shares"><h4>National popular vote' + (function(){ const l = leaderOf(list, shares); return l && l.margin != null ? ' · ' + escH(l.c.n) + ' by ' + f1H(l.margin) + ' points' : ''; })() + '</h4>' + rowsA(en, list, shares, true, null) + '</div>';
       if (Array.isArray(en.close) && en.close.length) {
         out += '<p class="nva-close"><span>Closest states</span> ' + en.close.slice(0, 6).map(function(x){ return '<b>' + escH(x) + '</b>'; }).join(" ") + '</p>';
       }
