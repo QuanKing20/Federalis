@@ -145,3 +145,14 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#729](https://github.com/QuanKing20/Republic/pull/729) | A first-time US House candidate with some standing is an Underdog, not a Long shot | `tests/viability-label.test.js` |
 | [#730](https://github.com/QuanKing20/Republic/pull/730) | Settle endorsements by their election result | `tests/endorse-settle.test.js` |
 | [#736](https://github.com/QuanKing20/Republic/pull/736) | Economy explanation: leave out zero terms | `tests/econ-why-zero.test.js` |
+| [#692](https://github.com/QuanKing20/Republic/pull/692) | Announce a chamber that changes hands and what it means for the player | `tests/chamber-swing.test.js` |
+| [#710](https://github.com/QuanKing20/Republic/pull/710) | Comeback episodes: no repeated openers, name why you are out and your last move | `tests/comeback-text.test.js` |
+| [#715](https://github.com/QuanKing20/Republic/pull/715) | Chair offers must pass the chair's own test; say plainly when none will | `tests/chair-honest-offer.test.js` |
+| [#754](https://github.com/QuanKing20/Republic/pull/754) | Issue moments: another issue becomes the story of the race | `tests/issue-moments.test.js` |
+| [#756](https://github.com/QuanKing20/Republic/pull/756) | Executive orders are reviewed two quarters later | `tests/order-followup.test.js` |
+| [#783](https://github.com/QuanKing20/Republic/pull/783) | Opening: portrait filters and Pick for me, design switches in Settings | `tests/opening-1225.test.js` |
+| [#797](https://github.com/QuanKing20/Republic/pull/797) | Wide screens: candidates side by side, story pairs, two-column provisions | `tests/midcareer-1225.test.js` |
+| [#884](https://github.com/QuanKing20/Republic/pull/884) | Desktop integration • eligible State House districts, state colors and Poll Watch | `tests/hourly-staggered-recruitment.test.js` |
+| [#939](https://github.com/QuanKing20/Republic/pull/939) | Desktop • preserve report scroll while sticky dossier metric retains focus | `tests/desktop-header-focus-scroll.test.js` |
+| [#951](https://github.com/QuanKing20/Republic/pull/951) | Desktop • prepare Chamber, Justice and Courts on entry and correct incumbent election timing | `tests/bar-own-election.test.js` |
+| [#956](https://github.com/QuanKing20/Republic/pull/956) | Reconcile bounded belief caches with roster lifecycle and Windows packaging | `tests/desktop-career-cache-release.test.js` |
