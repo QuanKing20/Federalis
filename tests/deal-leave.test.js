@@ -19,7 +19,7 @@ test("a player bill with no co-sponsor is named in the declaration warning; one 
   assert.equal(r.L.safe, 1);
   assert.match(r.t, /“Alpha Act”/);
   assert.match(r.t, /no co-sponsor there to take (it|them) over/);
-  assert.match(r.t, /1 more has a co-sponsor who would carry it/);
+  assert.match(r.t, /1 more has a co-sponsor who can carry it/);
   assert.doesNotMatch(r.t, /“Beta Act”/);
 });
 test("with no live bills the declaration shows no bill warning, and a state-seat declaration never shows it", () => {

@@ -70,9 +70,10 @@ function seg1(c,dir,cur){ // one segment -> {P:[],W:[],bad?}
   d=+d.toFixed(2);return d?{P:[{t:"mw",d,...(zr||to?{lvl:+(cur.mw+d).toFixed(2)}:{})}],W}:fail("minimum wage would not change")}
  if(has(/regulat|permit|licens|zoning|red tape/)){
   if(/\$/.test(c))return fail("regulation changes are measured in points, not dollars");
+  if(to)return fail("absolute regulation targets are not modeled; specify a change by a number of points, e.g. “loosen regulations by 2 points”");
   const up=/\b(tighten|strengthen|stricter|strict|increase|raise|add|more|expand)\b/.test(c);if(!dn&&!up)return fail("say whether to tighten or loosen the regulation");
   const nm=c.match(/(\d+(?:\.\d+)?)/),mag=nm?+nm[1]:(2*(/strict|sweeping|major/.test(c)?1.5:1));
-  return{P:[{t:"reg",d:+((zr?cur.reg:mag)*(dn?-1:1)).toFixed(2)}],W}}
+  const d=+((zr?cur.reg:mag)*(dn?-1:1)).toFixed(2);return d?{P:[{t:"reg",d}],W}:fail("regulation would not change")}
  const k=Object.keys(CK).find(z=>CK[z].test(c));
  if(k){if(el.g||el.cap){const r=progFrom(c,ctx,k);return r.why?fail(r.why):{P:r.P,W}}
   const pc=pctOf(c),a=money(c),pp0=/\bper (person|capita|resident)\b/.test(c);let d;

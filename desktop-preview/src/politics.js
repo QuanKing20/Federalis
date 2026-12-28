@@ -12,7 +12,7 @@ function legShift(PF,nD){const N=PF.length,d=PF.map(x=>x.dl).sort((a,b)=>b-a),s=
 function legParties(PF,nD){const o=[],ix=PF.map((x,i)=>i).sort((a,b)=>PF[b].dl-PF[a].dl);ix.forEach((i,r)=>{o[i]=r<nD?"D":"R"});PF.forEach((x,i)=>{if(o[i]=="D"&&x.dl<=0)x.dl=.3;if(o[i]=="R"&&x.dl>=0)x.dl=-.3});return o}
 // The real split for a state chamber when it fits the chamber's size, else null (the chamber is then built from the state's lean as before).
 const legReal=(st,ch,n)=>{const w=typeof legSeats=="function"&&G&&G.rl?legSeats(st,ch):null;return w&&w.D+w.R===n?w:null};
-function mem(h,id,fp,pf){pf=pf||distBuild(h.lean,1,h.id)[0];const dl=pf.dl,p=fp||partyOf(dl);return dec({id,nm:pick(FN)+" "+pick(LN),p,ideo:ideoFor(p,dl),amb:rnd(),loy:rnd(),int:rnd(),rsk:rnd(),yrs:Math.floor(rnd()*8),cash:20+rnd()*30,rel:0,mem:[],cat:pick(DK.find(k=>k.k==pf.ar).pri),dl,sc:0,ar:pf.ar})}
+function mem(h,id,fp,pf){pf=pf||distBuild(h.lean,1,h.id)[0];const dl=pf.dl,p=fp||partyOf(dl);return dec({id,nm:newName(),p,ideo:ideoFor(p,dl),amb:rnd(),loy:rnd(),int:rnd(),rsk:rnd(),yrs:Math.floor(rnd()*8),cash:20+rnd()*30,rel:0,mem:[],cat:pick(DK.find(k=>k.k==pf.ar).pri),dl,sc:0,ar:pf.ar})}
 // Candidate-specific local factors in NPC chamber races (scandal, a strong challenger, a local issue). Measured against incumbents who ran: the sd of 1.6 produced
 // 1.6% general-election defeats; Ballotpedia reports 3.9% of state legislative incumbents lost general elections in 2022 and 94% of U.S. House
 // incumbents were re-elected (OpenSecrets), mean House tenure is 8.5 years (CRS R47470). 3.0 gives 3.3%. See docs/research/npc-electoral-calibration.md.
@@ -21,9 +21,10 @@ function vs(o){const{dl,ci,oi,mood,ps,iD,iR,sD,sR,ex=[],nz}=o,m=cl(-dl/40,-1,1),
 const hn=(a,b)=>{const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)};
 // the "uniform" wage a conservative reform returns to: the 2027 federal floor, kept in step with inflation, set as a level so a late-passing bill can never push wages below it
 const MWFLOOR=()=>Math.round(7.25*rPower(1.025,G.n.q/4)*4)/4;
+const wageUniformityEligible=s=>s.mw>1.15*MWFLOOR()&&s.mw<=MWFLOOR()+2.5;
 const STANDING=13; // the standing agenda: titles that existed before the wider reservoir below
 // A state does not roll its minimum wage back to the federal floor once it stands well above it (no state has done so in recent years; Florida's $15 is in its constitution): Wage Uniformity is only filed for wages within $2.50 of the floor.
-const BL=[["Minimum Wage Act",-.9,s=>s.mw<11*rPower(1.025,G.n.q/4)?1.3:-1.2,s=>[{t:"mw",d:1.5}]],["Wage Uniformity Act",.7,s=>s.mw>1.15*MWFLOOR()&&s.mw<=MWFLOOR()+2.5?.9:-1,s=>[{t:"mw",d:MWFLOOR()-s.mw,lvl:MWFLOOR()}]],["Taxpayer Relief Act",.8,s=>s.tx.inc>4?1:.4,s=>[{t:"tax",k:"inc",d:-.5}]],["Jobs Competitiveness Act",.7,s=>s.inv<1?1.4:.5,s=>[{t:"tax",k:"corp",d:-1}]],["Housing Supply Reform Act",.5,s=>s.h>5.5?1.5:.3,s=>[{t:"reg",d:-2}]],["Schools Investment Act",-.4,s=>s.sp.edu<s.b.edu*1.1?1:.3,s=>[{t:"sp",k:"edu",d:150},{t:"tax",k:"inc",d:.4}]],["Infrastructure Jobs Act",0,s=>s.u>5.5?1.5:.6,s=>[{t:"sp",k:"inf",d:120},{t:"tax",k:"sal",d:.25}]],["Family Support Act",-.7,s=>s.pov>12?1.4:.5,s=>[{t:"sp",k:"wel",d:150,means:1}]],["Affordable Homes Act",-.2,s=>s.h>5.8?1.5:.3,s=>[{t:"sp",k:"hou",d:80},{t:"reg",d:-1}]],["Health Access Act",-.6,s=>.7,s=>[{t:"sp",k:"hlt",d:160},{t:"tax",k:"prop",d:.1}]],["Property Tax Relief Act",.5,s=>s.tx.prop>1.1?.9:.2,s=>[{t:"tax",k:"prop",d:-.15}]],
+const BL=[["Minimum Wage Act",-.9,s=>s.mw<11*rPower(1.025,G.n.q/4)?1.3:-1.2,s=>[{t:"mw",d:1.5}]],["Wage Uniformity Act",.7,s=>wageUniformityEligible(s)?.9:-1,s=>[{t:"mw",d:MWFLOOR()-s.mw,lvl:MWFLOOR()}]],["Taxpayer Relief Act",.8,s=>s.tx.inc>4?1:.4,s=>[{t:"tax",k:"inc",d:-.5}]],["Jobs Competitiveness Act",.7,s=>s.inv<1?1.4:.5,s=>[{t:"tax",k:"corp",d:-1}]],["Housing Supply Reform Act",.5,s=>s.h>5.5?1.5:.3,s=>[{t:"reg",d:-2}]],["Schools Investment Act",-.4,s=>s.sp.edu<s.b.edu*1.1?1:.3,s=>[{t:"sp",k:"edu",d:150},{t:"tax",k:"inc",d:.4}]],["Infrastructure Jobs Act",0,s=>s.u>5.5?1.5:.6,s=>[{t:"sp",k:"inf",d:120},{t:"tax",k:"sal",d:.25}]],["Family Support Act",-.7,s=>s.pov>12?1.4:.5,s=>[{t:"sp",k:"wel",d:150,means:1}]],["Affordable Homes Act",-.2,s=>s.h>5.8?1.5:.3,s=>[{t:"sp",k:"hou",d:80},{t:"reg",d:-1}]],["Health Access Act",-.6,s=>.7,s=>[{t:"sp",k:"hlt",d:160},{t:"tax",k:"prop",d:.1}]],["Property Tax Relief Act",.5,s=>s.tx.prop>1.1?.9:.2,s=>[{t:"tax",k:"prop",d:-.15}]],
  ["Safe Streets Act",.7,s=>.35+jxRise(s)*1.2,s=>[{t:"jus",k:"police",d:jb(s,"p",.14)},{t:"sent",cat:"v",m:1.2}]],["Justice Reinvestment Act",-.6,s=>.35+jxCrowdN(s)*1.4,s=>[{t:"jus",k:"prev",d:jb(s,"v",.5)},{t:"jus",k:"rehab",d:jb(s,"r",.4)},{t:"divert",cats:["d","p"]}]],
  // A wider agenda. Thirteen standing bills were exhausted within a few years - every title was either law, in force recently or
  // identical to a bill already moving - so Congress and the legislatures went quiet. These are the same kinds of provision the
@@ -53,12 +54,14 @@ function genBill(s,i,sp,ex,hard,lv){let best,bs=-9,ba=-1;const mm=sp&&sp.id>0&&s
  // stream, so widening the reservoir below does not shift any other part of the world.
  for(let x=0;x<STANDING;x++){const c=BL[x];if(ex&&ex.has(c[0]))continue;const[v,a]=score(c);
   if(hard&&hard.has(c[0]))continue;if(c[4]&&lv&&c[4]!=lv)continue;
+  // Preserve the standing score draw, but an ineligible rollback cannot win the agenda.
+  if(c[0]==="Wage Uniformity Act"&&!wageUniformityEligible(s))continue;
   if(v>bs){bs=v;best=c;ba=a}}
  // every standing title is already in force or moving through this chamber: the chamber turns to the wider reservoir, which
  // is filed on the same judgment (conditions first, beliefs second), so years of legislation no longer end in silence.
  // The recent-title exclusion still applies here: a title already in force is not a label that can be reused. If every
  // title is excluded, no bill is written and the caller skips the chamber this quarter.
- if(!best)for(let x=0;x<BL.length;x++){const c=BL[x];if(ex&&ex.has(c[0]))continue;if(hard&&hard.has(c[0]))continue;if(c[4]&&lv&&c[4]!=lv)continue;const[v,a]=score(c);if(v>bs){bs=v;best=c;ba=a}}
+ if(!best)for(let x=0;x<BL.length;x++){const c=BL[x];if(ex&&ex.has(c[0]))continue;if(hard&&hard.has(c[0]))continue;if(c[4]&&lv&&c[4]!=lv)continue;const[v,a]=score(c);if(c[0]==="Wage Uniformity Act"&&!wageUniformityEligible(s))continue;if(v>bs){bs=v;best=c;ba=a}}
  if(!best)return null;const b=mkB(best[0],best[3](s),sp,s);if(ba>=0)b.ag=ba;return b}
 // Every bill that reaches a hearing asks for a projection, and each call replays the same eight quarters for the
 // no-bill baseline. The baseline is kept for the state and quarter, validated against the full state text: if a law

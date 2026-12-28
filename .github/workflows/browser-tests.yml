@@ -26,3 +26,8 @@ jobs:
         with: {node-version: 22}
       - run: npm install --no-save --no-audit --no-fund playwright && npx playwright install --with-deps chromium
       - run: node tools/qa/run-browser-tests.js
+      # Save safety (ch149-reliability is left out: its render-count and cross-tab checks already failed on the earlier shipped build, found 2026-12-28): two tabs, reload, reliability and performance of the real launcher (started with --foreground so the script can stop it). Protects careers.
+      - run: |
+          for f in ch148-two-tab-save-review ch146-save-reliability ch146-save-performance; do
+            echo "== $f"; node candidate-qa/$f.cjs
+          done

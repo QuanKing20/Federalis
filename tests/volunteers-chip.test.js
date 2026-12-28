@@ -1,4 +1,5 @@
 // CH153: the Volunteers chip showed an internal score with two decimals (8.46) next to a people-count label. Skips without Playwright.
+const { advClick } = require("./_adv");
 const test = require("node:test"), assert = require("node:assert/strict"), path = require("path");
 const { pathToFileURL } = require("node:url");
 let pw = null; try { pw = require("playwright"); } catch (e) { }
@@ -18,7 +19,7 @@ test("the Volunteers chip shows a whole number and the stored value is unchanged
     await p.locator('[data-g="start"][data-v="organizer"]').click(); await p.locator("#ng-st").selectOption("WA"); await p.locator("#wnext").click();
     await p.locator("#ng-sd").fill("61"); await p.locator("#wnext").click();
     await p.locator("#main-content").waitFor({ state: "visible" });
-    for (let i = 0; i < 3; i++) { await p.click("#bar button.big"); await p.waitForTimeout(300); }
+    for (let i = 0; i < 3; i++) { await p.evaluate(() => { QREP = null; render(); }); await advClick(p); await p.waitForTimeout(300); }
     await p.evaluate(() => { G.me.oo.org = 8.46; render(); }); await p.waitForTimeout(300);
     const txt = await p.evaluate(() => [...document.querySelectorAll("*")].filter(e => e.children.length === 0 && /^Volunteers$/.test(e.textContent.trim())).map(e => e.parentElement.textContent.replace(/\s+/g, " ").trim())[0]);
     assert.ok(txt, "the Volunteers chip must be on screen");

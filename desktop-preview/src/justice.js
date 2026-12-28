@@ -149,7 +149,10 @@ PARSERS.unshift(function justice(c,ctx){const{cur}=ctx,pol=/\b(police|policing|o
   if(mm)return{P:cats.map(cat=>({t:"mand",cat,rm:dn?1:0})),W:[]};
   const pc=pctOf(c);if(!pc||!pc.v)return{why:"give the sentencing change as a percentage, e.g., “reduce sentences for drug offenses by 30%”"};return{P:cats.map(cat=>({t:"sent",cat,m:+(dn?1-pc.v/100:1+pc.v/100).toFixed(3)})),W:[]}}
  if(dvt){const cats=jusCats(c);return{P:[{t:"divert",cats:cats.length?cats:["p","d"]}],W:[]}}
- if(pri){if(cnt==null)return{why:"say how many prison beds to build or close (e.g., “build 3,000 prison beds”)"};if(!(cnt>0))return{why:"the number of prison beds must be above zero"};const close=/\b(close|closure|shut|downsize|reduce)\b/.test(c)||dn;return{P:[{t:"prison",beds:Math.round(close?-cnt:cnt),len:close?undefined:8}],W:[]}}
+ if(pri){if(cnt==null)return{why:"say how many prison beds to build or close (e.g., “build 3,000 prison beds”)"};if(!(cnt>0))return{why:"the number of prison beds must be above zero"};// Check the written digits before conversion can round away a fraction.
+  const decimals=(n[1].split(".")[1]||"").replace(/0+$/,"");
+  const beds=Number(n[1]+(n[2]?"e3":""));
+  if((n.index>0&&/[a-z0-9.]/i.test(c[n.index-1]))||decimals.length>(n[2]?3:0)||!Number.isSafeInteger(beds)||beds<1)return{why:"give a whole number of prison beds"};const close=/\b(close|closure|shut|downsize|reduce)\b/.test(c)||dn;return{P:[{t:"prison",beds:close?-beds:beds,len:close?undefined:8}],W:[]}}
  if(cnt!=null&&!(cnt>0))return{why:"the number of officers, judges or beds must be above zero"};
  const k=reh?"rehab":prv?"prev":pol&&!crt?"police":crt&&!pol?"courts":pol?"police":null;if(!k)return null;if(!(ctx.hv||/\b(hire|recruit|train|staff)\b/.test(c)))return{why:"say whether to increase or cut funding"};
  const per=period(c);if(per.bad)return{why:per.bad};let d,nn;

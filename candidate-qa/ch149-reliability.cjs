@@ -13,7 +13,7 @@ const CFG = { st: "OH", pt: "D", sd: 42, nm: "Perf Tester", ix: -40, start: "off
 const ANCHOR_Q200 = { hash: "f45308a31cadf7bd83dfdeb82912f9a355cd3ed2ff94d0c8f2e35cdc332e0cea", r: -1121878240, chars: 5968575 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-function startDesktop(r) { return new Promise((resolve, reject) => { const c = cp.spawn(process.execPath, [path.join(r, "tools/runtime-profile/desktop.cjs"), "--no-open"], { cwd: r, stdio: ["ignore", "pipe", "pipe"], windowsHide: true }); let o = "", e = ""; c.stdout.on("data", b => { o += b; if (/Snapshot [a-f0-9]{64}/.test(o) && /http:\/\/127/.test(o)) resolve(c); }); c.stderr.on("data", b => e += b); c.on("exit", x => { if (!/Snapshot /.test(o)) reject(Error("Launcher exited " + x + ": " + o + e)); }); setTimeout(() => reject(Error("Launcher timeout: " + o + e)), 30000); }); }
+function startDesktop(r) { return new Promise((resolve, reject) => { const c = cp.spawn(process.execPath, [path.join(r, "tools/runtime-profile/desktop.cjs"), "--no-open", "--foreground"], { cwd: r, stdio: ["ignore", "pipe", "pipe"], windowsHide: true }); let o = "", e = ""; c.stdout.on("data", b => { o += b; if (/Snapshot [a-f0-9]{64}/.test(o) && /http:\/\/127/.test(o)) resolve(c); }); c.stderr.on("data", b => e += b); c.on("exit", x => { if (!/Snapshot /.test(o)) reject(Error("Launcher exited " + x + ": " + o + e)); }); setTimeout(() => reject(Error("Launcher timeout: " + o + e)), 30000); }); }
 async function stopDesktop(c) { if (!c) return; const ex = new Promise(r => c.once("exit", r)); if (process.platform === "win32") { try { cp.execFileSync("taskkill.exe", ["/pid", String(c.pid), "/t", "/f"], { stdio: "ignore" }); } catch (e) { } } else c.kill("SIGTERM"); await Promise.race([ex, sleep(4000)]); }
 async function ready(p) { await p.waitForFunction(() => typeof SB !== "undefined" && SB.ready && !SB.busy && !SB.pending && typeof render === "function"); await p.evaluate(() => document.fonts.ready); }
 async function startCareer(p, cfg = CFG) {
@@ -48,12 +48,12 @@ async function digest(p) {
 }
 async function advanceFast(p, n = 1) {
   for (let i = 0; i < n; i++) {
-    const expect = await p.evaluate(() => { const b = document.querySelector('#bar button[onclick="nq(1)"]'), q0 = G.n.q; if (!b) throw Error("Missing Advance button"); b.click(); return q0 + 1; });
+    const expect = await p.evaluate(() => { const b = document.querySelector('#bar button[onclick="nq(1)"]'), q0 = G.n.q; if (!b) throw Error("Missing Advance button"); b.click(); { const g = document.querySelector('#bar button[onclick="advGo()"]'); if (g) g.click(); } return q0 + 1; });
     await p.waitForFunction(q => G.n.q >= q && SB.ready && !SB.busy && !SB.pending, expect);
   }
 }
 async function advanceClick1(p) {
-  const expect = await p.evaluate(() => { const b = document.querySelector('#bar button[onclick="nq(1)"]'), q0 = G.n.q; if (!b) throw Error("Missing Advance button"); b.click(); return q0 + 1; });
+  const expect = await p.evaluate(() => { const b = document.querySelector('#bar button[onclick="nq(1)"]'), q0 = G.n.q; if (!b) throw Error("Missing Advance button"); b.click(); { const g = document.querySelector('#bar button[onclick="advGo()"]'); if (g) g.click(); } return q0 + 1; });
   await p.waitForFunction(q => G.n.q >= q && SB.ready && !SB.busy && !SB.pending, expect);
 }
 async function freshCtx(tag) { const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ch149-" + tag + "-")); const ctx = await chromium.launchPersistentContext(dir, { executablePath: process.env.CHROMIUM_EXECUTABLE || undefined, viewport: { width: 1440, height: 900 }, ...(COMBINED ? {reducedMotion:"reduce"} : {}) }); return { dir, ctx }; }
@@ -129,7 +129,7 @@ async function scenarioStatusAndFailureRecovery() {
       window.__origWrite = orig; let delay = true;
       SB.store.write = function (...a) { if (!delay) return orig(...a); delay = false; return new Promise((res, rej) => setTimeout(() => orig(...a).then(res, rej), 250)); };
     });
-    await p.evaluate(() => { document.querySelector('#bar button[onclick="nq(1)"]').click(); });
+    await p.evaluate(() => { document.querySelector('#bar button[onclick="nq(1)"]').click(); { const g = document.querySelector('#bar button[onclick="advGo()"]'); if (g) g.click(); } });
     await p.waitForFunction(() => G.n.q === 1 && SB.pending === 1);
     const pendingUi = await p.evaluate(() => { const el = document.getElementById("sb-status"), small = el && el.querySelector("small"); return { exists: !!el, role: el && el.getAttribute("role"), text: small && small.textContent, renders: window.__ch149Renders }; });
     assert.equal(pendingUi.exists, true, "pending status node exists while saving"); assert.equal(pendingUi.role, "status");
@@ -142,7 +142,7 @@ async function scenarioStatusAndFailureRecovery() {
     results.pendingInPlace = { pendingText: pendingUi.text, rendersDuringSave: pendingUi.renders, statusCleared: !doneUi.exists, rendersAfterSave: doneUi.renders };
     // Quota failure: alert renders, previous committed save survives, retry commits exact live state.
     await p.evaluate(() => { let fail = true; SB.store.write = function (...a) { if (fail) { fail = false; return Promise.reject(new DOMException("The quota has been exceeded.", "QuotaExceededError")); } return window.__origWrite(...a); }; });
-    await p.evaluate(() => { document.querySelector('#bar button[onclick="nq(1)"]').click(); });
+    await p.evaluate(() => { document.querySelector('#bar button[onclick="nq(1)"]').click(); { const g = document.querySelector('#bar button[onclick="advGo()"]'); if (g) g.click(); } });
     await p.waitForFunction(() => G.n.q === 2 && SB.ready && !SB.pending && !SB.busy);
     const failed = await p.evaluate(async () => ({ q: G.n.q, r: R, text: saveText(), svfail: SVFAIL, svwarn: SVWARN, err: SB.errors.A, renders: window.__ch149Renders, alert: !!document.querySelector('[role="alert"]'), rec: await __rawGet("A") }));
     assert.ok(failed.svfail); assert.equal(failed.svwarn, 1); assert.match(failed.err, /Save failed/i); assert.equal(failed.alert, true);
@@ -169,7 +169,7 @@ async function scenarioWorkerFailureRetry() {
     p.on("pageerror", e => errors.push(String(e))); p.on("dialog", d => d.accept());
     await p.route("**/src/save-worker.js", r => r.abort());
     await installRawIdb(p); await p.goto(ORIGIN + "/", { waitUntil: "load" }); await ready(p); await startCareer(p);
-    await p.evaluate(() => { document.querySelector('#bar button[onclick="nq(1)"]').click(); });
+    await p.evaluate(() => { document.querySelector('#bar button[onclick="nq(1)"]').click(); { const g = document.querySelector('#bar button[onclick="advGo()"]'); if (g) g.click(); } });
     await p.waitForFunction(() => G.n.q === 1 && SB.ready && !SB.pending && !SB.busy);
     const failed = await p.evaluate(async () => ({ unavailable: !!SB.workerUnavailable, enabled: saveWorkerEnabled(), svfail: SVFAIL, svwarn: SVWARN, err: SB.errors.A, alert: !!document.querySelector('[role="alert"]'), rec: await __rawGet("A"), text: saveText(), r: R }));
     assert.equal(failed.unavailable, true, "worker script failure marks the worker unavailable"); assert.equal(failed.enabled, false);
@@ -202,7 +202,7 @@ async function scenarioInterruptedTabClose() {
       const orig = SB.store.write.bind(SB.store); window.__delayed = 0;
       SB.store.write = function (...a) { window.__delayed++; return new Promise((res, rej) => setTimeout(() => orig(...a).then(res, rej), 700)); };
     });
-    const live = await p.evaluate(() => { document.querySelector('#bar button[onclick="nq(1)"]').click(); return { q: G.n.q, r: R, text: saveText() }; });
+    const live = await p.evaluate(() => { document.querySelector('#bar button[onclick="nq(1)"]').click(); { const g = document.querySelector('#bar button[onclick="advGo()"]'); if (g) g.click(); } return { q: G.n.q, r: R, text: saveText() }; });
     await p.waitForFunction(() => G.n.q === 2 && SB.pending === 1 && window.__delayed === 1);
     await p.close({ runBeforeUnload: false });
     p = await bundle.ctx.newPage(); watch(p); await installRawIdb(p); await p.goto(ORIGIN + "/", { waitUntil: "load" }); await p.clock.setFixedTime(new Date("2026-12-19T14:00:00Z")); await ready(p);
