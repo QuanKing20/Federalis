@@ -43,3 +43,12 @@ A first tuning (carrier effect 0.2 and chair relief 0.3) gave ratios of 0.85; ha
 - Measured cost of the rule: over 24 minority careers (Ohio and Florida Democrats, 9 quarters) 3 of 241 stalled bill-quarters had a willing host. Most rival bills are on other ground or have not had a hearing.
 - **The payoff is shown**: `mfLaw` opens the "Your idea became law" moment when the host bill is signed, and says so when the provision was removed first; `mfDead` reports a host bill that dies. The row had been attached only to the player's own bills, which never carry another member's credit.
 - **One card per stall**: `mOpen` holds a carrier, fold or hearing offer back while another is open for the same bill.
+
+## Third play review (2026-12-28)
+- **No sale without time to use it.** In 30 accepted carrier offers, 9 bills died the next quarter with the session. A deal needs two quarters to reach a hearing (one to set it, one to hold it) and one to reach a markup after a hearing (`mTime`). Nothing is offered below that, the card names the last useful quarter, and an offer that runs out of time leaves the desk and cannot be accepted.
+- **The session clock was wrong for carried-over bills.** A bill that has just moved outlives a session boundary and dies after two idle quarters; `sessLeft` gave it a whole new session. It now follows the rule in `sessEnded`, tested over every filing and movement quarter.
+- **The chair's distance is on the card** (`mcFar`): the chair's own vote model with the carrier added, then with one more co-sponsor, then with each amendment. Four answers: a carrier is enough; one more co-sponsor is needed (named); the text must change too (named); neither would do. Rechecked every quarter while the card is open.
+- Measured over 36 minority careers (Florida, Ohio and Texas Democrats, California Republicans, 14 quarters, every offer accepted, nothing else done): of 48 carriers the card called enough, 42 were heard in the origin chamber and the other 6 had already passed it or had the hearing set; none died with the session unheard. Of the 41 called not enough, none was heard.
+- **A hearing already set or held is not for sale** (`mhTick`, `mhAct`).
+- **A provision that only adds to one already in the host bill is written into it** (`mfJoin`): $5 million and $3 million for police become $8 million. Different terms (a time limit, an income cap) keep separate lines.
+- Simplification: the distance is asked of today's chair and today's text; a chair can change their mind, or be replaced, before the hearing is set.

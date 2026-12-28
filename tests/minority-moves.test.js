@@ -61,9 +61,9 @@ function hostSetup() {
 test("a minority bill that the chair will not hear can ride on a majority member's bill, with credit", () => {
   const g = hostSetup();
   assert.ok(tickTo(g, `G.inbox.some(i=>i.sub=="mfold"&&i.st=="open")`), "the offer appears");
-  const r = J(g, `(()=>{const it=G.inbox.find(i=>i.sub=="mfold"),h=G.bills.find(x=>x.id==it.host),before=(h.ver[h.ch]||h.p).length;G.cap=2;const t=mfAct(it,"mfyes");const mine=G.bills.concat(G.done,G.arch||[]).find(x=>x.id==G.mnT);
-    return{t,cap:G.cap,hostId:h.id,after:(h.ver[h.ch]||h.p).length,before,cred:(h.cred||[]).length,cos:h.cos.includes(0),mineSt:mine.st,why:mine.why,mem:(who(G.mnM).mem||[]).some(x=>/amendment that made their bill stronger/.test(x.t||"")),row:mfRow(h)}})()`);
-  assert.equal(r.hostId, J(g, "G.mnH")); assert.equal(r.after, r.before + 1, "the host's text gained the provision"); assert.equal(r.cap, 1);
+  const r = J(g, `(()=>{const it=G.inbox.find(i=>i.sub=="mfold"),h=G.bills.find(x=>x.id==it.host),p0=h.ver[h.ch]||h.p,before=p0.length,sum=P=>+P.reduce((n,p)=>n+p.d,0).toFixed(3),d0=sum(p0),dm=sum(G.bills.find(x=>x.id==G.mnT).p);G.cap=2;const t=mfAct(it,"mfyes");const mine=G.bills.concat(G.done,G.arch||[]).find(x=>x.id==G.mnT);
+    return{t,cap:G.cap,hostId:h.id,after:(h.ver[h.ch]||h.p).length,before,d0,dm,d1:sum(h.ver[h.ch]||h.p),cred:(h.cred||[]).length,cos:h.cos.includes(0),mineSt:mine.st,why:mine.why,mem:(who(G.mnM).mem||[]).some(x=>/amendment that made their bill stronger/.test(x.t||"")),row:mfRow(h)}})()`);
+  assert.equal(r.hostId, J(g, "G.mnH")); assert.equal(r.after, r.before, "both spend on roads, so the law has one amount, not two lines"); assert.ok(r.dm > 0); assert.ok(Math.abs(r.d1 - r.d0 - r.dm) < .002, "and the amount is the sum: " + JSON.stringify(r)); assert.equal(r.cap, 1);
   assert.equal(r.mineSt, "dead"); assert.match(r.why, /no loss on the record/); assert.ok(r.cred === 1 && r.cos && r.mem);
   assert.match(r.row[1], /added at your request/);
 });
@@ -201,4 +201,55 @@ test("an open hearing offer holds back the carrier and fold offers for the same 
     mcTick();const held=G.inbox.filter(i=>i.st=="open"&&i.bill==b.id&&/^(mccarry|mfold|mhear)$/.test(i.sub||"")).length;
     G.inbox.find(i=>i.sub=="mhear").st="done";mcTick();return{held,after:G.inbox.some(i=>i.st=="open"&&i.bill==b.id&&i.sub=="mccarry")}})()`);
   assert.equal(r.held, 1, "one card for the stall"); assert.equal(r.after, true, "the carrier offer comes once the hearing offer is answered");
+});
+
+test("a provision joins one it only adds to; a different one, or a time-limited one, stays its own line", () => {
+  const g = load(); g.run('newGame({st:"OH",pt:"D",sd:3,nm:"Mn QA",start:"office",age:40});G.intro=0');
+  const r = J(g, `(()=>{const P=t=>parse(t,h0(),false).P,j=(a,b)=>mfJoin(P(a),P(b)[0]);const x=j("Spend $5 million on police.","Spend $3 million on police.");
+    return{one:x.length,sum:D(x[0],h0()),want:D(P("Spend $8 million on police.")[0],h0()),other:j("Spend $5 million on police.","Spend $3 million on infrastructure.").length,
+      pilot:j("Spend $5 million on police.","Spend $3 million on police for two years.").length,up:j("Raise the sales tax by 0.5 points.","Cut the sales tax by 0.2 points.").length,wage:j("Raise the minimum wage to $15 an hour.","Raise the minimum wage to $16 an hour.").length}})()`);
+  assert.equal(r.one, 1); assert.equal(r.sum, r.want); assert.deepEqual([r.other, r.pilot, r.up, r.wage], [2, 2, 2, 2]);
+});
+// time left when the offer is made: q0 quarters before the session boundary
+const late = (g, left) => g.run(`(()=>{const b=G.bills.find(x=>x.id==G.mnT);for(const i of G.inbox)i.st="done";b.hs=2;b.age=2;b.mcq=0;b.mhq=0;b.mfo=1;b.hn=0;b.hd=0;b.qn=1;b.lm=1;while(sessLeft(b)!=${left})G.n.q++;})()`);
+test("no carrier and no hearing is offered when too little of the session is left; the card names the last quarter, and accepting then still gets the hearing", () => {
+  for (const sub of ["mccarry", "mhear"]) {
+    const make = left => { const g = setup(); late(g, left);
+      g.run(`(()=>{const b=G.bills.find(x=>x.id==G.mnT),c=who(cmte(b.ch,b.cm).chair);c.chr="dealer";${sub == "mhear" ? "b.mcq=1" : "b.mhq=1;c.ideo=b.i+(c.p=='R'?1.5:-1.5)"}})();mcTick()`); return g; };
+    assert.equal(J(make(2), `G.inbox.some(i=>i.st=="open"&&i.sub=="${sub}")`), false, sub + ": two quarters left is too late");
+    const g = make(3), it = J(g, `(i=>i&&{body:i.body,left:i.due-G.n.q,now:qlab(G.n.q)})(G.inbox.find(i=>i.st=="open"&&i.sub=="${sub}")||null)`);
+    assert.ok(it, sub + ": three quarters left is enough"); assert.equal(it.left, 1, "this is the last quarter to accept");
+    assert.ok(it.body.includes("a deal after " + it.now + " comes too late"), it.body);
+    g.run(`G.cap=3;const IT=G.inbox.find(i=>i.st=="open"&&i.sub=="${sub}");${sub == "mhear" ? 'mhAct(IT,"mhyes")' : 'mcAct(IT,"mc0")'}`);
+    g.run("tick();tick()"); assert.ok(BILLQ(g, "b.hn==1||b.st!='committee'"), sub + ": accepted in the last quarter, the bill is still heard");
+    assert.notEqual(BILLQ(g, "b.why||''").includes("without a hearing"), true);
+  }
+});
+test("an offer that has become too late is refused without charging anything, and is taken off the desk", () => {
+  const g = setup(); tickTo(g, `G.inbox.some(i=>i.sub=="mccarry"&&i.st=="open")`);
+  const r = J(g, `(()=>{const it=G.inbox.find(i=>i.sub=="mccarry"&&i.st=="open"),b=G.bills.find(x=>x.id==it.bill);b.qn=1;b.lm=1;while(sessLeft(b)!=1)G.n.q++;G.cap=3;const dl=G.dl.length,t=mcAct(it,"mc0"),c=G.cap;mRefresh();return{t,c,dl:G.dl.length-dl,mc:b.mc==null,st:it.st,res:it.res}})()`);
+  assert.match(r.t, /Too little of the session/); assert.deepEqual([r.c, r.dl, r.mc, r.st], [3, 0, true, "expired"]); assert.match(r.res, /Too little/);
+});
+test("before paying, the card says how far off the chair is, and what it says is what happens", () => {
+  const seen = {};
+  for (let gap = 24; gap <= 64; gap += 2) {
+    const g = setup();
+    const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.mnT),c=who(cmte(b.ch,b.cm).chair);c.ideo=b.i+(c.p=="R"?1:-1)*${gap}*.05;b.hs=2;b.age=2;if(chairOK(c,b,0))return null;mcTick();const it=G.inbox.find(i=>i.st=="open"&&i.sub=="mccarry");if(!it)return null;
+      const f=mcFar(b,c,who(it.cands[0]));if(f.m)f.m=f.m.id;G.cap=3;who(it.cands[0]).chr="keeper";const body=it.body;mcAct(it,"mc0");const ok=chairOK(c,b,0);let more=null;
+      if(f.k=="cos"){b.cos.push(f.m);more=chairOK(c,b,0)}if(f.k=="amend"){b.ver[b.ch]=f.a&&amendOpts(b,b.ver[b.ch]||b.p).find(a=>a.id==f.a.id).fn(b.ver[b.ch]||b.p);more=chairOK(c,b,0)}return{k:f.k,body,ok,more}})()`);
+    if (!r) continue; seen[r.k] = r;
+    assert.equal(r.ok, r.k === "yes", `gap ${gap}: the card said ${r.k}`); if (r.more !== null) assert.equal(r.more, true, `gap ${gap}: the further step named on the card works`);
+    assert.match(r.body, { yes: /With a carrier, .* would schedule the hearing/, cos: /A carrier alone is not enough: .* one more (Republican|Democrat)/, amend: /only if the text changed too/, no: /A carrier will not be enough: .* would still refuse/ }[r.k]);
+  }
+  assert.ok(seen.yes && seen.no, "both ends are covered: " + Object.keys(seen));
+  assert.ok(seen.cos || seen.amend, "and a middle case: " + Object.keys(seen));
+});
+test("a hearing that is already set or held is not for sale", () => {
+  for (const f of ["b.hn=1", "b.hd=G.n.q+1"]) {
+    const g = setup();
+    const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.mnT),c=who(cmte(b.ch,b.cm).chair);c.chr="dealer";b.hs=2;b.age=3;b.mcq=1;const sold=()=>G.inbox.filter(i=>i.st=="open"&&i.sub=="mhear"&&i.bill==b.id);
+      mhTick();const free=sold()[0];if(!free)return null;G.cap=2;${f};const t=mhAct(free,"mhyes"),cap=G.cap,dl=G.dl.length+(G.ob||[]).length;mRefresh();const gone=sold().length;b.mhq=0;mhTick();return{t,cap,gone,again:sold().length,hfv:b.hfv==null}})()`);
+    assert.ok(r, "with nothing scheduled the dealer does sell one"); assert.match(r.t, /already scheduled/);
+    assert.deepEqual([r.cap, r.gone, r.again, r.hfv], [2, 0, 0, true], f);
+  }
 });
