@@ -82,13 +82,15 @@ jobs:
           & "$d\runtime\node.exe" "$d\tools\runtime-profile\desktop.cjs" --stop; Start-Sleep 3
           if (Get-Page "http://127.0.0.1:47725/index.html") { throw "game still answers after stop" }
           # another Node program is holding the port: it must be left alone and the player told
-          $foreign = Start-Process -FilePath "$d\runtime\node.exe" -ArgumentList '-e','require("http").createServer((q,r)=>r.end("foreign")).listen(47725,"127.0.0.1")' -PassThru -WindowStyle Hidden
+          $foreign = Start-Process -FilePath "$d\runtime\node.exe" -ArgumentList '-e',"require('http').createServer((q,r)=>r.writeHead(200,{'Content-Type':'text/plain'}).end('foreign')).listen(47725,'127.0.0.1')" -PassThru -WindowStyle Hidden
           Start-Sleep 2
           $f0 = Get-Page "http://127.0.0.1:47725/"; if (-not $f0 -or $f0.Content -ne 'foreign') { throw "test setup: the foreign program is not answering on the port before the launcher starts (exited: $($foreign.HasExited))" }
           $out = cmd /c "`"$d\START-REPUBLIC.cmd`" --no-open < nul 2>&1" | Out-String
           "start with a foreign program on the port said: $out"
           $f1 = Get-Page "http://127.0.0.1:47725/"; if ($foreign.HasExited -or -not $f1 -or $f1.Content -ne 'foreign') { throw "the launcher killed another program that was using the port" }
           Stop-Process -Id $foreign.Id -Force
+          if ($LASTEXITCODE -notin 0,1) { throw "Unexpected launcher exit $LASTEXITCODE" }
+          exit 0 # The launcher can return 1 when it refuses an occupied port.
       - name: Check every picture, font and script in a real browser on the extracted folder
         shell: pwsh
         run: |
