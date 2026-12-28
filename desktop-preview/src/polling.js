@@ -4,7 +4,7 @@
 //   and the ballot test (who would they vote for). They move independently; a private citizen has no job approval.
 // Everything here is deterministic (hn) and never consumes rnd() or creates people, so it is safe to call while rendering.
 const PWF=[["Tri-County Research",1.2],["Capitol Survey Group",-1.0],["Midlands Institute",.4],["Granite Opinion Lab",-.5],["Voter Panel Network",.9]];
-const pwSeed=()=>G.home.charCodeAt(0)*31+G.home.charCodeAt(1)*7+((G.me&&G.me.nm)||"").length;
+const pwSeed=()=>G.home.charCodeAt(0)*31+G.home.charCodeAt(1)*7+((G.me&&G.me.nm)||"").length+(G.pws||0);
 const pwJob=()=>G.off>=0;
 const pwNum=(k)=>{const q=G.n.q,s=pwSeed();return hn(s+k,q*3.1)+hn(s+k*2,q*5.7+1)-1};
 // The campaign\'s recognition stock keeps counting after a lost primary, until the result is applied and written back to the person (applyContest); otherwise the

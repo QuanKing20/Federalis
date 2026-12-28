@@ -164,7 +164,7 @@ function tieDraw(C,V){if(!V||V.w)return null;const e=["D","R","I"].filter(p=>V[p
 // race has to ask "you against their likeliest nominee", so the player stands in for their party's line. Pure; no new people, no random draws.
 function nomAsMe(C){const me=G.me;return C&&C.ph==="prim"&&!C.ind&&me&&me.p&&C.hop[me.p]&&C.hop[me.p].includes(me)&&!C.nom[me.p]?{[me.p]:me}:null}
 function pollAsMe(C,o={}){const nom=nomAsMe(C);return pollOf(C,nom?{...o,nom}:o)}
-function pollOf(C,o={}){const x=shareOf(C,{...o,poll:1}),moe=cl(6-(G.hq&&G.hq.pol?2.2:0)-Math.min(2,C.rev)*.5,2.2,7),sd=o.st?o.st.charCodeAt(0)+o.st.charCodeAt(1):0,noise=(hn(C.hid.sd*3+sd,G.n.q)-.5)*2*moe*.5;return{...x,sh:x.sh+noise,moe}}
+function pollOf(C,o={}){const x=shareOf(C,{...o,poll:1}),moe=cl(6-(G.hq&&G.hq.pol?2.2:0)-Math.min(2,C.rev)*.5,2.2,7),sd=o.st?o.st.charCodeAt(0)+o.st.charCodeAt(1):0,noise=(hn(C.hid.sd*3+sd+(G.pws||0),G.n.q)-.5)*2*moe*.5;return{...x,sh:x.sh+noise,moe}}
 // ---- primaries and nominations
 // What holding the seat is worth inside the party: a clean freshman is a wall; a scandal-hit, long-serving member in a
 // hostile year is not. mdVuln is +1 when an incumbent looks weak, -1 when strong. Pure.
