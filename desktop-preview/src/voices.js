@@ -137,7 +137,7 @@ const vxBroken=m=>(G.dl||[]).filter(d=>d.by=="me"&&d.st=="broken"&&d.end!=null&&
 function vxObj(m,key,left){const T=chType(m);if(key=="ideo")return vxPool(m,left?"L":"R").map(t=>chCz(m,t));const O=VXOBJ[key];if(!O)return null;if(key!="word")return O[T];
  const d=vxBroken(m);if(!d)return["Your record on keeping commitments worries me."];const w=chWhy(d.t).replace(/ \([^)]*\)$/,"");return O[T].map(t=>t.replace("%d",()=>w))}
 // A story is told once. It may be told again after four years; until then they say something else, or nothing.
-const vxTold=(m,k)=>(m.tl||[]).some(x=>x[0]===k&&G.n.q-x[1]<16),vxTell=(m,k)=>{m.tl=[...(m.tl||[]).filter(x=>x[0]!==k),[k,G.n.q]].slice(-14)};
+const vxTold=(m,k)=>(m.tl||[]).some(x=>x[0]===k&&G.n.q-x[1]<16),vxTell=(m,k)=>{m.tl=[...(m.tl||[]).filter(x=>x[0]!==k),[k,G.n.q]].slice(-24)};
 const vxDull=t=>/^(thanked you|you thanked|gave you a commitment|served with you|joined you|voted for your|you made time for them|you called to stay in touch|met with you for advice)\b/.test(t);
 // The memory that weighs most in how this person sees the player: not the newest, and not a courtesy unless there is nothing else. When they lean one way, a story that explains it comes first. (pure)
 function vxWeigh(m){const L=(m&&m.mem||[]).filter(e=>e&&e.t),k=e=>(vxDull(e.t)?0:4)+(Math.abs(m.rel||0)>=5&&wt(e)*m.rel>0?2:0)+Math.min(1,Math.abs(wt(e))/60);let b=null;for(const e of L)if(!b||k(e)>=k(b))b=e;return b}
@@ -283,14 +283,36 @@ const VXTIP2={
  crusader:["Before you see %s, learn something about %c. Something true.","%s came here for %c, same as I came for mine. Start there."],
  homebody:["Ask %s about home first. The bill can wait ten minutes.","%s will want to know what it does for %c back in the district."]};
 const vxCap=c=>c.replace(/^./,x=>x.toUpperCase());
-// Their weightiest story about the player, their own bill, what they want, the cause they came for: whichever they have not told the player in four years. Called while the player acts, never by a screen.
-function vxVisit(m,mentor){if(!m||m.P)return"";const T=chType(m),B=VXVISIT[T],c=CATS[m.cat],o=m.obj||{},seat=!!chOf(m),C=[];
- const e=(m.mem||[]).filter(x=>x.t&&!vxDull(x.t)&&G.n.q-x.q<=28&&Math.abs(wt(x))>=1.6&&!vxTold(m,x.t)).sort((a,b)=>Math.abs(wt(b))-Math.abs(wt(a)))[0];if(e)C.push([e.t,()=>chMemLine(m,e,m.mt||0)]);
+// where they stand on something they care about: %a is the issue, %p their stored position
+const VXVIEW={keeper:["On %a I have held one position for years: %p. I have not found a reason to move.","If anyone asks you where I stand on %a, tell them this: %p."],
+ dealer:["My opening price on %a is %p. I’ve come down before. Not far.","People keep offering me things to move on %a. I’m still at this: %p."],
+ fighter:["I got into it with somebody over %a this morning. I’m for this: %p.","Put me down for this on %a: %p. In ink."],
+ loyalist:["On %a I’ve told the caucus where I am: %p.","They know my view on %a at the caucus lunch: %p. I say it once a month."],
+ climber:["I’m on the record on %a: %p. It was a good clip.","If they ask you about %a on television, I’ve already said this: %p."],
+ crusader:["I still believe in this on %a: %p. Some days I’m the only one in the room.","When I’m tired I remind myself what I want on %a: %p."],
+ homebody:["My view on %a is a plain one: %p. I can say it at the feed store.","Somebody asked me about %a after church. I told them: %p."]};
+// a mentor looks at the player's own bill: %b is the bill, %n the colleague closest to coming over
+const VXWATCH={keeper:["You are not finished with %b. Go and see %n, and listen before you speak.","On %b, %n has not decided. Ask plainly."],
+ dealer:["%n is still for sale on %b. Find out the price.","If I needed one more on %b, I’d start with %n."],
+ fighter:["%n is sitting on the fence about %b. Go and shake the fence.","Want to win %b? Corner %n."],
+ loyalist:["I hear that %n hasn’t made up their mind on %b. Somebody should sit with them.","Count %b again. Your count is soft at %n."],
+ climber:["%n is the story on %b right now. Get there before somebody else does.","If %n comes over on %b, people will notice. Make it happen."],
+ crusader:["%n could be reached on %b. Tell them who it’s for.","Don’t give up on %n over %b. I’ve seen harder hearts than that."],
+ homebody:["I had coffee with %n. They’re still chewing on %b.","You might drop in on %n about %b. Bring something to eat."]};
+// A sentence about somebody's own life belongs to the first person who says it: nobody else in the career may use it (G.vx.$o). null when others have taken them all.
+function vxMine(m,key,L){const X=G.vx=G.vx||{},O=X.$o=X.$o||{},T=chType(m),at=Math.floor(hn((m.id||0)*1.7+3,L.length+.5)*L.length),I=L.map((_,i)=>(at+i)%L.length),k=i=>T+key+i,i=I.find(i=>O[k(i)]===m.id)??I.find(i=>O[k(i)]==null);if(i==null)return null;O[k(i)]=m.id;return L[i]}
+// Their weightiest story about the player, their own bill, what they want, their old job, the cause they came for, where they stand: the first they have not told the player in four years.
+// Called while the player acts, never by a screen.
+function vxVisit(m,mentor){if(!m||m.P)return"";const T=chType(m),B=VXVISIT[T],c=CATS[m.cat],o=m.obj||{},seat=!!chOf(m),C=[],law=t=>vxLawOf(t)?"law"+vxLawOf(t):t; // two memories of one law are one story
+ const e=(m.mem||[]).filter(x=>x.t&&!vxDull(x.t)&&!/^agreed to mentor/.test(x.t)&&G.n.q-x.q<=28&&Math.abs(wt(x))>=1.6&&!vxTold(m,law(x.t))).sort((a,b)=>Math.abs(wt(b))-Math.abs(wt(a)))[0];if(e)C.push([law(e.t),()=>chMemLine(m,e,m.mt||0)]);
  const b=seat&&G.bills.find(x=>x.sp.id===m.id&&["committee","calendar"].includes(x.st));if(b)C.push(["vb"+b.id,()=>vxFill(vxTurn(m,"v:bill",B.bill).replace("%s",b.st=="calendar"?"waiting for a vote":"in committee"),b.t)]);
- if(B[o.k]&&(seat||o.k=="higher"||o.k=="policy")&&(o.k!="policy"||c))C.push(["vg"+o.k,()=>vxTurn(m,"v:"+o.k,B[o.k]).replace("%m",()=>cmName(o.com)).replace("%c",CATS[o.cat]||c)]);
- if(c)C.push(["vc",()=>vxTurn(m,"v:cause",B.cause).replace("%c",c).replace("%C",vxCap(c))]);
- const x=C.find(y=>!vxTold(m,y[0]));if(x){vxTell(m,x[0]);return x[1]()}
- return mentor?vxTurn(m,"v:mentor",VXMENTOR[T]):""}
+ const w=mentor&&dlMine()[0],u=w&&dlUndecided(w);if(u)C.push(["vu"+w.id+"."+u.id,()=>vxFill(vxTurn(m,"v:watch",VXWATCH[T]).replace("%n",()=>u.nm),w.t)]);
+ if(B[o.k]&&(seat||o.k=="higher"||o.k=="policy")&&(o.k!="policy"||c))C.push(["vg"+o.k,()=>{const t=vxMine(m,"v:"+o.k,B[o.k]);return t&&t.replace("%m",()=>cmName(o.com)).replace("%c",CATS[o.cat]||c)}]);
+ C.push(["vj",()=>vxJob(m)]);
+ if(c)C.push(["vc",()=>{const t=vxMine(m,"v:cause",B.cause);return t&&t.replace("%c",c).replace("%C",vxCap(c))}]);
+ const p=posOf(m);for(const i of signature(m,3))if(Math.abs(p[i])>=.8)C.push(["vw"+i,()=>vxTurn(m,"v:view",VXVIEW[T]).replace("%a",POL[i][1].toLowerCase()).replace("%p",stLab(i,p[i]).toLowerCase())]);
+ if(mentor)VXMENTOR[T].forEach((t,i)=>C.push(["vm"+i,()=>t]));
+ for(const[k,f]of C){if(vxTold(m,k))continue;const t=f();if(t){vxTell(m,k);return t}}return""}
 const vxQ=(m,mentor)=>{const t=vxVisit(m,mentor);return t?` “${t}”`:""};
 // ---- the first meeting: nobody greets the player with words somebody else has already used on them, and a job story is told once in a career. These add to CHV_[kind].new.
 const VXNEW={

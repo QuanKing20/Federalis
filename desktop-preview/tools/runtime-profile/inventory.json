@@ -2016,7 +2016,7 @@
   "src/courts.js": "f16c147f0a031c4349d68dcba2f079748becb49dd2d0eb993003e58f5f465193",
   "src/crew.js": "1ebe4e9cdd73343eb5d22aecbd169575b241bbc10f0d143057f96ac4a3bf2d85",
   "src/data.js": "27c78859b7b6bb30dfb422b4bca1570709ea0fbe020019149bea806375e62e5a",
-  "src/dealings.js": "d4ba70b612cfbe828954f1f9fa526e2efb1f2a3856fbf3bf9a20ae7af5ee2868",
+  "src/dealings.js": "7256f16bb593041ea5e9a0dbedd65f0460f196d9e1f2ada1038cb2eaa6d23a1e",
   "src/deskview.js": "e845fb7b0713d11b549b39c0c86c4745edaf16ad1adcb4d9f4adc218cde6c59f",
   "src/drafting.js": "79d75ba9def7756ae731b024d17dcc4e88f02d9be5d3e6a6c84fd19af570eba6",
   "src/econ.js": "e0605025e58d7e2def86e493d86d90a0cc11adf76158ba0093f28b661692b9d3",
@@ -2115,7 +2115,7 @@
   "src/ui3.css": "e3573ff68ab092c835a88566aeae142f4430309536471e0fbaf58e6821e6f083",
   "src/ui4.css": "0895c4223f7e086562340cfa41e12616eb55e0e6d292a0a79112f6b591cc7f8b",
   "src/util.js": "b2d55dfc6b67f6934f0e30b55aef18d2805c9f783b5ec5bc6526e1e8cb1f4b65",
-  "src/voices.js": "47a0424232264b42cf91e3baf606b1430ab75095b106da8eedd964750eea8249",
+  "src/voices.js": "dd89a0f604ff0a41b5ae621df6268b0e7aa334259f2ef84fcf48bbaf3bfbc087",
   "src/vw-civic.css": "464031f7447349c494d200f89af974bf692ae4b4c59db28e13967230d339ccc6",
   "src/world.js": "9938bd741d3cbc220a3cebe3807cd154c42604be2c67bb13fc9d791262e1b0aa"
 }
