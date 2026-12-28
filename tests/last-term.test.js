@@ -193,7 +193,7 @@ function leave(off, how, st = "PA") {
     let n=0;while(NEXTY()<y&&n++<20){tick();G.en=null}
     ${how == "primary" || how == "general" ? "ensureCamp(true);if(!G.camp)throw new Error('no campaign');" : ""}})()`);
   if (how == "general") g.run("{const r0=resolve;resolve=function(C){const x=r0(C);if(C.player){const w=C.nom.R;C.res.winner=w;C.res.w='R'}return x}}");
-  g.run(`(()=>{let n=0;while(G.off==${off}&&n++<20){${how == "primary" ? "if(G.camp&&!G.camp.dead&&G.camp.player&&!G.camp.out){const o=G.camp.hop[G.me.p].find(x=>x!==G.me)||mkExec('',G.me.p,0);G.camp.nom[G.me.p]=o;G.camp.out='primary';G.camp.ph='gen'}" : ""}tick();G.en=null}})()`);
+  g.run(`(()=>{let n=0;while(G.off==${off}&&n++<20){${how == "primary" ? "if(G.camp&&!G.camp.dead&&G.camp.player&&!G.camp.out){if(G.camp.ph==='prim')primResolve(G.camp);const o=G.camp.hop[G.me.p].find(x=>x!==G.me)||mkExec('',G.me.p,0);G.camp.nom[G.me.p]=o;G.camp.out='primary';G.camp.ph='gen'}" : ""}tick();G.en=null}})()`);
   return g;
 }
 test("a President or governor who retires, is term-limited, loses the primary or loses in November gets the transition briefing, names the successor, and the successor remembers it", () => {

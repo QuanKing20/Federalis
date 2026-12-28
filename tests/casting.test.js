@@ -132,7 +132,7 @@ test("a large nameplate draws the outline of the state its member represents; a 
   assert.ok(vb.every(Number.isFinite) && vb[2] > 10 && vb[3] > 10, "a real frame: " + vb);
 });
 test("a face the player could have seen stays with its person: no changes and no reuse inside 15 years, seat-only colleagues included", () => {
-  for (const [st, seed, keep] of [["OH", 2, 0], ["TX", 7, 0], ["OH", 7, 1], ["CA", 5, 2]]) { // out of office after the first term, kept in the state House, kept in the U.S. House
+  for (const [st, seed, keep] of [["OH", 4, 0], ["TX", 7, 0], ["OH", 7, 1], ["CA", 5, 2]]) { // out of office after the first term, kept in the state House, kept in the U.S. House
     const run = game(seed, 0, FLAGS, st), first = {}, last = {}, bad = [];
     let missing = 0, promoted = 0; const seatOnly = new Set();
     run(`globalThis.__me=G.leg.find(m=>m.P)`);
