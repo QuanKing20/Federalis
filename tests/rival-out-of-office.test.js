@@ -112,6 +112,15 @@ test("when the rival holds a different office than the one filed for next, the d
   const g = lostGame();
   const r = J(g, `(()=>{G.me.nem.k="gov";const t=ooRivalLine();return {said:rvOnBallot(),t,seatSeat:/seat seat/.test(t)}})()`);
   assert.equal(r.said, false);
-  assert.match(r.t, /not on the ballot for that office in [0-9]{4}, so the next race is against someone else/);
+  assert.match(r.t, /now serves in State House; someone else holds the seat you lost, so the next race is against them/);
   assert.equal(r.seatSeat, false);
+});
+test("a rival who has moved to another chamber is not said to hold the seat you lost", () => {
+  const g = lostGame();
+  const r = J(g, `(()=>{const m=who(G.me.nem.id);const before=ooRivalLine();
+    const L=members("SH");const i=L.indexOf(m);if(i>=0)L.splice(i,1);members("SS").push(m);const after=ooRivalLine();return {before,after,onBallot:rvOnBallot()}})()`);
+  assert.match(r.before, /holds the state legislative seat you lost/);
+  assert.doesNotMatch(r.after, /holds the state legislative seat you lost/);
+  assert.match(r.after, /now serves in State Senate; someone else holds the seat you lost/);
+  assert.equal(r.onBallot, false);
 });
