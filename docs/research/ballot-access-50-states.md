@@ -151,6 +151,27 @@ Quarter note: the game works in quarters. A deadline that falls inside the prima
 
 Presidential years: Pennsylvania holds no separate presidential primary and moves its one primary to April; Georgia's presidential preference primary is held apart in March, and the game models only the state primary; Illinois keeps the third Tuesday in March in presidential years. FindLaw copies can lag the law, so a change after their dates would not show here.
 
+### Fourth batch: WA, AZ, MA, TN, IN, MO, MD, WI, CO, MN (opened 2026-12-28)
+
+Every rule gives the FEC's 2026 dates ([2026 primary dates, PDF](https://www.fec.gov/resources/cms-content/documents/2026pdates.pdf), opened again 2026-12-28). In `calendar.js` they are the `FILDATES` entries; tests are in `tests/ballot-access-50.test.js`.
+
+| State | Primary | Filing closes | Source opened |
+|---|---|---|---|
+| WA | first Tuesday in August ([RCW 29A.04.311](https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.311)) | Friday after the first Monday in May ([29A.24.050](https://app.leg.wa.gov/RCW/default.aspx?cite=29A.24.050)) | official |
+| AZ | second to last Tuesday in July ([A.R.S. 16-201](https://www.azleg.gov/ars/16/00201.htm)) | 120 days before the primary ([16-311(A)](https://www.azleg.gov/ars/16/00311.htm)) | official |
+| MA | seventh Tuesday before the general election, but the state secretary sets another day within 7 days of the second Tuesday in September when a religious holiday is near ([G.L. c. 53, s. 28](https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section28)) | last Tuesday in May for the legislature; first Tuesday in June for statewide and federal offices ([s. 48](https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48)) | official |
+| TN | regular August election: first Thursday in August ([T.C.A. 2-1-104(a)(25)](https://www.legalfix.com/statutes/state-codes/tennessee/title-2/chapter-1/section-2-1-104), [2-13-202](https://www.legalfix.com/statutes/state-codes/tennessee/title-2/chapter-13/part-2/section-2-13-202)) | noon, second Tuesday in March ([2-5-101(a)(2)](https://www.legalfix.com/statutes/state-codes/tennessee/title-2/chapter-5/part-1/section-2-5-101)) | commercial copy, no date on the page; sos.tn.gov refused (403) |
+| IN | first Tuesday after the first Monday in May ([IC 3-10-1-3](https://www.legalfix.com/statutes/state-codes/indiana/title-3/article-10/chapter-1/section-3-10-1-3), commercial copy) | noon, 88 days before it (IC 3-8-2-4, in the state's [2027 Candidate Guide](https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide2.FINAL.pdf)); the state's 2026 form names February 6 | mixed |
+| MO | first Tuesday after the first Monday in August ([RSMo 115.121](https://revisor.mo.gov/main/OneSection.aspx?section=115.121)) | 5 p.m., last Tuesday in March ([115.349](https://revisor.mo.gov/main/OneSection.aspx?section=115.349)) | official |
+| MD | fourth Tuesday in June in a governor's year; fourth Tuesday in April in a presidential year ([Election Law 8-201](https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-201)) | 9 p.m., last Tuesday in February in a governor's year; otherwise the 95th day before the primary ([5-303(a)](https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=5-303)) | official |
+| WI | second Tuesday in August ([Wis. Stat. 5.02(12s)](https://www.legalfix.com/statutes/state-codes/wisconsin/chapter-5/section-5-02)) | 5 p.m., June 1 ([8.15(1)](https://www.legalfix.com/statutes/state-codes/wisconsin/chapter-8/section-8-15)), or the next business day after a weekend ([990.001(4)](https://www.legalfix.com/statutes/state-codes/wisconsin/chapter-990/section-990-001)) | commercial copy; docs.legis.wisconsin.gov did not load and elections.wi.gov refused (403). Milwaukee County's 2026 checklist agrees for 2026 |
+| CO | last Tuesday in June ([C.R.S. 1-4-101(1)](https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf)) | third Tuesday in March, or the 75th day after the first business day in January if later (1-4-801(5)(a)); moved off a weekend (1-1-106(4)) | official 2024 statutes; the [2026 state calendar](https://www.sos.state.co.us/pubs/elections/calendars/2026ElectionCalendar.pdf) states the same rule |
+| MN | second Tuesday in August ([Minn. Stat. 204D.03](https://www.revisor.mn.gov/statutes/cite/204D.03)) | 70 days before it ([204B.09](https://www.revisor.mn.gov/statutes/cite/204B.09)) | official |
+
+**Offices with different days.** Florida and Massachusetts close filing for state legislators and for federal offices on different days. The candidacy cards, the status line and the money warning used to show the federal day for everyone; they now name the day of the office itself (`filKey`).
+
+**Simplifications.** Massachusetts primaries after 2026 show "around September", because the secretary's choice cannot be known in advance. Separate presidential primaries are not part of these dates. Colorado candidates who go through a party assembly have a different path that the game does not have. Maryland moved its 2024 primary by a one-time law; a future one-time change would not show. Holidays other than weekends and January 1 are not checked against the deadlines.
+
 ### Earlier attempts that failed
 - pa.gov election-calendar page 404; palegis.us consolidated statutes redirect (the Election Code is not in them).
 - ilga.gov 7-12 and 2A-1.1 returned 403 (the same rules were then read in the State Board's guide).

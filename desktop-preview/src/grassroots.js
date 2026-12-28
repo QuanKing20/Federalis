@@ -199,7 +199,7 @@ STY.grc={gap:0,once:0,title:s=>"Opposition research",scan:()=>[],
   return""},auto:()=>"You did not return the call."};
 // ---- Ballot access: a real legal requirement for a first-time candidate
 STY.grd={gap:0,once:0,title:s=>"Petition drive",scan:()=>[],
- mk(){const t=sxMake("grd",G.home,{},{},`In ${sn(G.home)}, a first-time candidate qualifies with ${balText()}, collected from voters in the district. The filing period closes ${filTxt(G.home,NEXTY())}.`);t.t="The ballot is not open to you yet";t.stakes=GRD_WHY;sxLog(t,`${grSigNeed()} signatures required`);return t},
+ mk(){const t=sxMake("grd",G.home,{},{},`In ${sn(G.home)}, a first-time candidate qualifies with ${balText()}, collected from voters in the district. The filing period closes ${filTxt(G.home,NEXTY(),filKey("seat"))}.`);t.t="The ballot is not open to you yet";t.stakes=GRD_WHY;sxLog(t,`${grSigNeed()} signatures required`);return t},
  urgent:()=>false,
  step(s){const g=grS();s.stg=(s.stg||0)+1;if(G.run=="seat"){g.ev.grd=1;sxEnd(s,"You filed with your signatures.")}else if(!filingOpen()){/* a closed drive must not be the last one: a citizen still needs the signatures in a later cycle */g.ev.grd=0;sxEnd(s,"The filing period closed.")}},
  auto:()=>"The petition clipboards stayed in the car."};
