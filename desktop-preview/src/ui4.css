@@ -2269,4 +2269,4 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[d
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-card .stamp{background:#10161c !important;padding:2px 8px;border-radius:3px}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"] tr.cpr-held small{color:#c9d3df !important}
 
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) :is(.pty,.party,.pb,[class*="party"],[class*="pty"],.bdg){color:#1f180a !important;border-color:#6b4f12 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) :is(.pb,.bdg){color:#fff !important;border-color:#6b4f12 !important}

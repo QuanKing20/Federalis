@@ -55,7 +55,7 @@ test("launcher: layout pickers are not on the page, Stories counts and Chamber c
   });
 });
 // Every text colour on the cream request paper must read on it (WCAG AA 4.5), for a legislator, a governor and a president.
-for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;"]]) test("launcher Office paper is readable for a " + label, async () => {
+for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;tick(1);"]]) test("launcher Office paper is readable for a " + label, async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p);
     await p.evaluate(s => { if (s) { new Function(s)(); } }, "");
@@ -70,8 +70,8 @@ for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat
         if (!bg) bg = "rgb(229, 215, 184)"; /* the paper is a gradient from #f0e6cf to #e5d7b8: test against the darker end */ const a = lum(cs.color), b2 = lum(bg), cr = (Math.max(a, b2) + .05) / (Math.min(a, b2) + .05);
         if (cr < 4.5) bad.push(e.tagName + "." + e.className + " " + cr.toFixed(2) + " '" + e.textContent.trim().slice(0, 30) + "'");
       }
-      return { n: papers.length, bad };
+      return { n: papers.length, bad, badges: papers.reduce((a, pp) => a + pp.querySelectorAll(".pb").length, 0) };
     });
-    assert.ok(r.n >= 1, "request paper present for " + "a " + JSON.stringify(r)); assert.deepEqual(r.bad, [], "low-contrast text on the paper");
+    assert.ok(r.n >= 1, "request paper present for " + "a " + JSON.stringify(r)); assert.deepEqual(r.bad, [], "low-contrast text on the paper"); if (label === "president") assert.ok(r.badges >= 1, "the president's paper shows party badges, so they are covered by this check");
   });
 });
