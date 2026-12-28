@@ -1,3 +1,7 @@
+## Dec 28 ACTING DIFFERENTLY (`claude/act-differently-1228`, on `claude/project-thread-53dljc`)
+
+- 2026-12-28: measured what each kind of politician does, not only says (table and three gaps in docs/research/npc-character.md). Party loyalty now shows in roll calls on other politicians' bills (`ptyLine`, "party line" term in `V()`); party totals stay inside Congress's 81% to 99%. Open: people who keep their word still trade favors as often as dealmakers, and every kind retires alike. Tests: tests/party-line-1228.test.js.
+
 ## Dec 28 READING EVERYTHING PEOPLE SAY (`claude/project-thread-53dljc`)
 
 - 2026-12-28: three 16-year careers read line by line, and the ten worst repeats and lapses of memory fixed (`src/voices.js`, about 500 new lines; list in docs/research/npc-character.md). `vxTurn` hands out lines and writes to the game, so it is only for things said while the player acts or a quarter passes; anything a screen draws uses `vxPick`. Add new lines to the tables there, never a second table with one line in it. Tests: `tests/voices.test.js`.

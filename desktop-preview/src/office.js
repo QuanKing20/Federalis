@@ -98,6 +98,7 @@ function V(m,b,out){const x=bx(b),sp=b.sp;_v=0;_o=out||null;
  else{const value=beliefValue(m,x.pv);if(value)add("beliefs",value,null)}
  if(sp.id==0){add("sponsor",.005*m.rel+(m.p==sp.p?.3*m.loy:-.1*m.loy),m.rel<-10?"their strained relationship with you":m.rel>10?"their trust in you":"party ties to you");const w=word();if(w<.45)add("word",(w-.5)*.8,"your record of broken commitments")}
  else add("sponsor",(m.p==sp.p?.25:-.25)*(.5+m.loy/2)*(m.aff=="I"?.35:1),m.p==sp.p?"loyalty to the sponsor’s party":"party opposition");
+ if(sp.id!=0&&!m.P&&!b.req&&m.aff!="I"){const d=(m.loy==null?.5:m.loy)-.5,pl=PTYS[d>0?1:0]*d*ptyLine(m,b);if(pl)add("party line",pl,()=>(m.loy>.5?"they vote the way their party leader does":"they do not take orders from their party"))}
  if(m.id==sp.id)add("author",1,"authorship");
  if(b.cos&&b.cos.length)cosTerm(m,b,sp,add);
  if(sp.id!=0&&!m.P&&m.gr){const lg=mdLedger(m,sp.id);if(lg)add("grudge",lg*.7,()=>lg<0?`their grudge against the sponsor (${mdLedgerWhy(m,sp.id)})`:`their goodwill toward the sponsor (${mdLedgerWhy(m,sp.id)})`)}
@@ -118,6 +119,12 @@ function V(m,b,out){const x=bx(b),sp=b.sp;_v=0;_o=out||null;
  if(m.rv&&sp.id==0)add("rival",-.5*rivalHeat(m),()=>(m.rel||0)<=-20?"their rivalry with you":"a lingering rivalry from the campaign");
  add("noise",(hn(m.id,b.id)-.5)*.3,"personal judgment");
  return _v}
+// Where a member's own party stands on another politician's bill, -1 to 1: read from the party leader's views, the sponsor's party and any side the leader has taken.
+// A loyal member is pulled toward it and a member who answers to nobody is pulled the other way; someone of middling loyalty feels nothing beyond the ordinary
+// party tie above, so a chamber as a whole votes with its party about as often as before (docs/research/npc-character.md, "Acting differently").
+const PTYS=[.6,1.4]; // independents, loyalists: tuned together so that total party voting stays where it was
+function ptyLine(m,b){const L=b.ch?chLeader(m,b.ch):null;if(!L||L.id===m.id)return 0;const c=b.cmt&&b.cmt[L.id];if(c)return c>0?1:-1;
+ return cl((.5*(1-1.1*Math.abs(L.ideo-b.i))+(L.p==b.sp.p?.19:-.19))/.25,-1,1)}
 const vote=(m,b)=>V(m,b);
 // A rivalry is as hot as the relationship under it. A campaign opponent starts as a rival, but the mark is only a grudge: it cools with the
 // memory behind it (rel), lapses after two years once nothing hostile is left (rivalLapse), and never outlasts a repaired relationship.

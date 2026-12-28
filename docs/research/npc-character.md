@@ -120,3 +120,35 @@ Simplifications: the illness never kills and does not keep the member from votin
 Also: "My side hasn't forgotten that I heard that you broke your word" is now said directly; a member turned away as a pupil does not ask again; a request to campaign together is spoken in the person's own words and comes from the same person at most once in three years.
 
 **What stays repeated.** Bill and law names; greetings, which already had five per kind; and the lines the player says. Nothing here changes a vote, a price or Trust. No real-world rule or number is used.
+
+## Acting differently (2026-12-28)
+
+**Question.** Do the seven kinds act differently, or only talk differently? Three scripted careers of 64 quarters (Ohio, Texas, Washington; the same ones as above) recorded what about 3,900 politicians did. Rates per person over 64 quarters in office, before any change:
+
+| Kind | Votes against own party, % of party-line votes | Favors traded with colleagues | Bills sponsored | In a race against the player | Retired |
+|---|---|---|---|---|---|
+| Keeps their word | 10.3 | 0.24 | 0.37 | 0.01 | 0.60 |
+| Dealmaker | 9.9 | 0.25 | 0.39 | 0.03 | 0.60 |
+| Fighter | 11.5 | 0.26 | 0.27 | 0.02 | 0.64 |
+| Party loyalist | 9.4 | 0.18 | 0.29 | 0.02 | 0.67 |
+| Climber | 11.8 | 0.28 | 0.60 | 0.05 | 0.57 |
+| True believer | 9.8 | 0.23 | 0.24 | 0.03 | 0.67 |
+| Home first | 10.3 | 0.30 | 0.14 | 0.02 | 0.78 |
+
+A party-line vote is one where most Democrats and most Republicans took opposite sides.
+
+**The three biggest gaps.**
+
+1. *Loyalty did not show in votes.* Members of the lowest and the highest stored party loyalty broke with their party equally often (10.0% and 10.1%). Only ideology mattered. **Closed**, below.
+2. *Trading votes.* People who keep their word "never trade votes" with the player, yet trade favors with colleagues as often as dealmakers do. Open.
+3. *Leaving.* Every kind retires at much the same rate, apart from home first, and nobody leaves for a reason of their own. Open.
+
+Also seen: no politician leaks to the press in the game, so that comparison could not be made. Endorsements of the player were too few to compare (8).
+
+**What changed.** On another politician's bill a member is pulled toward the side their party leader is on, by how loyal they are; someone who answers to nobody is pulled the other way (`ptyLine` and the "party line" term in `V()`, office.js). It appears among the reasons for a vote. It does not act on the player's own bills, where the leader's word already moves loyalists. Party loyalists now break on 6.4% of party-line votes and true believers on 16.8%; all politicians together went from 10.5% to 11.5%.
+
+**Real range.** Brookings, *Vital Statistics on Congress*, [Table 8-4](https://www.brookings.edu/wp-content/uploads/2024/11/8-4-Full.pdf), opened December 28, 2026: from 1993 to 2022 the average member voted with their party on 81% to 99% of party unity votes, across both parties and chambers. In the three careers Democrats average 89% and Republicans 87%. No range was recorded in the game before this. Test: `tests/party-line-1228.test.js`.
+
+**Side effects checked.** 48 worlds of ten years each: 778 laws by other politicians after the change, 747 before; 5,014 bills passed a chamber against 4,934.
+
+**Simplifications.** The same range is used for state legislatures, because no source for all states was found. How hard loyalty pulls (0.6 and 1.4) is the game's own tuning to stay in the range, not a measured value.
