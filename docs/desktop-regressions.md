@@ -374,3 +374,29 @@ The Energy banner uses the control room from #846. Justice and Press keep the pa
 | [#846](https://github.com/QuanKing20/Republic/pull/846) | Paint the grid control room on the Energy banner | `tests/scene-accuracy.test.js` |
 | [#961](https://github.com/QuanKing20/Republic/pull/961) | State senator defaults for Economy and Courts | `tests/state-senator-defaults.test.js`, `tests/timeline-won-not-began.test.js` |
 | [#962](https://github.com/QuanKing20/Republic/pull/962) | Reconcile state senator jurisdiction and incumbent career timeline | `tests/state-senator-defaults.test.js`, `tests/timeline-won-not-began.test.js`, `tests/desktop-editorial-bounded-work.test.js` |
+
+## Career replay, polling and energy
+
+Run node tools/qa/realism/probe.js --q=12 --all --out=careers.json twice with different output filenames. Compare each job, save digest and outcome in the two res arrays. Timing can vary. The matrix uses six strategies in eight states, including the existing legislator strategy in place of the older strategist that depended on a separate simulation module. The scripted negotiator can now collect favors and trade for hearings.
+
+The desktop career workflow runs the current launcher on Linux and Windows. It checks polling scope after changes of race or district, independent candidates, stale inbox messages, energy deadlines and chart rendering, keyboard navigation and compact layouts. The five reviewed age portraits from #551 and #553 are already in the package. The browser check decodes the packaged files. For package updates use the path-specific repin command described above.
+
+| Source | Scenario | Check |
+| --- | --- | --- |
+| [#551](https://github.com/QuanKing20/Republic/pull/551) | CH132: correct legislative reelection polling and stage two oldest-age portrait corrections | `candidate-qa/ch132-poll-save.cjs`, `candidate-qa/hourly-poll-race-office.cjs` |
+| [#553](https://github.com/QuanKing20/Republic/pull/553) | CH133 — current campaign Poll Watch across five views and three native age corrections | `candidate-qa/ch133-pollwatch-scope.cjs`, `candidate-qa/ch133-pollwatch-browser.cjs` |
+| [#557](https://github.com/QuanKing20/Republic/pull/557) | CH136: scope active challenger polls to the actual contest district | `candidate-qa/ch136-poll-district.cjs`, `candidate-qa/ch136-poll-district-browser.cjs` |
+| [#600](https://github.com/QuanKing20/Republic/pull/600) | CH144 — improve Elections filing rail and Press editorial density | `candidate-qa/ch144-refinement-browser.cjs` |
+| [#606](https://github.com/QuanKing20/Republic/pull/606) | CH146: integrate career causality fixes on the exact #600 pin | `tests/career-causality-ch145.test.js` |
+| [#607](https://github.com/QuanKing20/Republic/pull/607) | CH146 — Enforce statutory coal plant phaseout and prevent post-deadline construction | `candidate-qa/ch146-coal-deadline.cjs`, `candidate-qa/ch146-energy-chart.cjs`, `candidate-qa/ch146-energy-chart-browser.cjs` |
+| [#608](https://github.com/QuanKing20/Republic/pull/608) | CH146 provisional combined — career outcomes, justice bounds, energy simulation and charts | `tests/career-causality-ch145.test.js`, `candidate-qa/ch146-coal-deadline.cjs`, `candidate-qa/hourly-justice-clearance.cjs`, `candidate-qa/ch146-energy-chart.cjs` |
+| [#615](https://github.com/QuanKing20/Republic/pull/615) | CH147 — Pure independent polling, legacy campaign continuity and portable desktop bar | `candidate-qa/ch147-independent-save-purity.cjs`, `candidate-qa/hourly-independent-contest-init.cjs`, `candidate-qa/ch146-desktop-ui.cjs` |
+| [#616](https://github.com/QuanKing20/Republic/pull/616) | CH147 — Bind campaign inbox effects to the correct contest | `candidate-qa/ch147-campaign-message-lifecycle.cjs` |
+| [#617](https://github.com/QuanKing20/Republic/pull/617) | CH148: poll lifecycle correctness and rendering work reduction | `candidate-qa/hourly-independent-contest-init.cjs`, `candidate-qa/ch148-poll-lifecycle.cjs` |
+| [#620](https://github.com/QuanKing20/Republic/pull/620) | CH149: campaign, legislature and executive decision lifecycle correctness | `candidate-qa/poll-snapshot.cjs`, `candidate-qa/ch147-campaign-message-lifecycle.cjs`, `candidate-qa/hourly-grassroots-endorsement.cjs`, `candidate-qa/poll-snapshot-browser.cjs` |
+| [#621](https://github.com/QuanKing20/Republic/pull/621) | CH149 — Political realism and career progression (draft) | `tests/realism-ch149.test.js`, `tools/qa/realism/probe.js` |
+| [#654](https://github.com/QuanKing20/Republic/pull/654) | Deals: favors owed to the player are visible, collectable and lapse (draft, stacked on #651) | `tests/deal-favor.test.js`, `tests/negotiation-choices.test.js` |
+| [#655](https://github.com/QuanKing20/Republic/pull/655) | CH153 — keep keyboard focus on other-screen view rebuilds | `candidate-qa/ch153-focus-continuity.cjs` |
+| [#662](https://github.com/QuanKing20/Republic/pull/662) | CH153: keep People roster and search responsive on the CH80 desk | `candidate-qa/ch153-people-search-performance.cjs` |
+| [#703](https://github.com/QuanKing20/Republic/pull/703) | Balance: NPC executives name cabinet nominees the chamber can confirm | `tests/first-day-scroll.test.js`, `tests/deal-conference.test.js`, `tests/deal-chair.test.js`, `tests/deal-handoff.test.js` |
+| [#719](https://github.com/QuanKing20/Republic/pull/719) | Desk: repeated warnings, rulings, endorsements, group stances and run prompts | `tests/first-day-scroll.test.js`, `tests/deal-leave.test.js`, `tests/vice-president.test.js`, `tests/rule-approve.test.js` |
