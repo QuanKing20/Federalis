@@ -37,11 +37,11 @@ function fbLine(b){const o=b.ch,C=cmte(o,b.cm),chair=C&&who(C.chair),car=b.carry
  return{short:`on the ${ex}’s desk, ${vt?"a veto is expected":"a signature is expected"}`,stage:"the "+ex+"’s desk",head:`Your bill is on the ${ex}’s desk`,mid:null,
   body:`Both chambers passed “${b.t}”. ${ex} ${x.nm} (${x.p}) decides it next quarter and ${vt?"is expected to veto it: the bill sits far from the executive’s own position.":"is expected to sign it."}${car?` ${fbNm(car,oth(b.org))} carried it through the ${CHN[oth(b.org)]}.`:""}`,talk:null}}
 function fbTick(){try{if(G.off<0||!G.bills)return;
- for(const i of G.inbox)if(i.st==="open"&&(i.sub==="fb"||i.sub==="fbam"||i.sub==="fbhold"||i.sub==="fbdoom"||i.sub==="fbdesk"||i.sub==="fbstall")){const b=G.bills.find(x=>x.id===i.bill);if(!b||(i.sub==="fb"?!fbOwn(b):i.sub==="fbam"?b.st!=="committee":i.sub==="fbhold"?b.st!=="calendar":i.sub==="fbdoom"?!["committee","calendar"].includes(b.st):i.sub==="fbstall"?(b.st!=="calendar"||b.sched):b.st!=="exec")){i.st="expired";i.end=G.n.q;i.res="That stage of the bill is over."}}
+ for(const i of G.inbox)if(i.st==="open"&&(i.sub==="fb"||i.sub==="fbam"||i.sub==="gut"||i.sub==="fbhold"||i.sub==="fbdoom"||i.sub==="fbdesk"||i.sub==="fbstall")){const b=G.bills.find(x=>x.id===i.bill);if(!b||(i.sub==="fb"?!fbOwn(b):i.sub==="fbam"?b.st!=="committee":i.sub==="gut"?!b.gut:i.sub==="fbhold"?b.st!=="calendar":i.sub==="fbdoom"?!["committee","calendar"].includes(b.st):i.sub==="fbstall"?(b.st!=="calendar"||b.sched):b.st!=="exec")){i.st="expired";i.end=G.n.q;i.res="That stage of the bill is over."}}
  const live=G.bills.filter(fbOwn),many=live.length>1;
  for(const b of live){const L=fbLine(b);if(!L)continue;if(b.st=="calendar"&&L.mid)b.fbh=L.mid;fbHoldAsk(b);fbDoomCheck(b);fbStallCheck(b);fbDeskCheck(b);
   for(const i of G.inbox)if(i.st==="open"&&i.key==="cc"+b.id){i.st="expired";i.end=G.n.q;i.res="The Following card covers this bill."} // one card per stall: the older calendar notice is replaced
-  const urgent=G.inbox.some(i=>i.st==="open"&&i.bill===b.id&&["fbstall","fbdoom","fbam","fbhold","fbdesk"].includes(i.sub));
+  const urgent=G.inbox.some(i=>i.st==="open"&&i.bill===b.id&&["fbstall","fbdoom","fbam","gut","fbhold","fbdesk"].includes(i.sub));
   if(urgent){const o=G.inbox.find(i=>i.st==="open"&&i.key==="fb"+b.id);if(o){o.st="expired";o.end=G.n.q;o.res="The card about this bill's problem covers it."}b.fbs=b.st+":"+b.ch}
   FBL[b.id]=L; // read by the digest below; never saved with meaning (rebuilt every quarter)
   if(urgent)continue;
@@ -89,14 +89,14 @@ function fbAmend(b,ch,c,chair,C,need,orig,M){
  if(yesN(M,b,c.P)<need)return""; // an amendment that would not win the committee is no offer: the existing markup rules decide
  if(b.fba===1)return"";
  if(b.fba===0)return"hold";
- if(b.fbw==null){b.fbw=G.n.q;const am=fbAmendOf(b,b.ver[ch]||b.p,c.names[0]),what=am?fbWords(b,b.ver[ch]||b.p,am):c.names[0].replace(/^.*? offered an amendment: /,"").replace(/[.;]+$/,""),who0=c.names[0].replace(/ offered an amendment:.*$/,"");
+ if(b.fbw==null){b.fbw=G.n.q;if(gutted(b,c.P))b.gx=1;const am=fbAmendOf(b,b.ver[ch]||b.p,c.names[0]),what=am?fbWords(b,b.ver[ch]||b.p,am):c.names[0].replace(/^.*? offered an amendment: /,"").replace(/[.;]+$/,""),who0=c.names[0].replace(/ offered an amendment:.*$/,"");
   post("chair",{key:"fa"+b.id,sub:"fbam",tag:"Your bill",mid:chair.id,bill:b.id,ch,pri:12,dl:1,t:`The ${C.nm} Committee wants an amendment to “${b.t}”`,
-   body:`Chair ${chair.nm} (${chair.p}) will not report “${b.t}” as passed: it has ${orig} of the ${need} committee votes it needs. ${who0} would vote for it if ${what}. If you accept, the ${CHN[b.org]} has to agree to the changed text.${b.carry&&who(b.carry)?` ${fbNm(who(b.carry),ch)} will carry either answer.`:""}`,
+   body:`Chair ${chair.nm} (${chair.p}) will not report “${b.t}” as passed: it has ${orig} of the ${need} committee votes it needs. ${who0} would vote for it if ${what}.${gutted(b,c.P)?" That takes out the main point of your bill.":""} If you accept, the ${CHN[b.org]} has to agree to the changed text.${b.carry&&who(b.carry)?` ${fbNm(who(b.carry),ch)} will carry either answer.`:""}`,
    why:"A bill that changes in the second chamber goes back to the first. Holding your text means the committee votes on it as it is, and a committee short of a majority kills it.",
    opts:[{id:"fbyes",l:"Accept the amendment"},{id:"fbno",l:"Hold my text"}]});return"wait"}
  if(G.n.q>b.fbw){b.fba=1;return""}return"wait"}
 function fbAmendAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(!b)return"That bill is no longer before the committee.";
- const ch=who(it.mid);if(oid=="fbyes"){b.fba=1;b.fbd=1;if(ch&&!ch.P)remember(ch,"help",1,"you accepted the amendment they needed",b.id);return"You accepted the amendment. The committee can report the bill next quarter, and the "+CHN[b.org]+" must then agree to the new text."}
+ const ch=who(it.mid);if(oid=="fbyes"){if(b.gx)b.gc=1;b.fba=1;b.fbd=1;if(ch&&!ch.P)remember(ch,"help",1,"you accepted the amendment they needed",b.id);return"You accepted the amendment. The committee can report the bill next quarter, and the "+CHN[b.org]+" must then agree to the new text."}
  b.fba=0;return"You held your text. The committee votes on the bill as it is."}
 
 // The people behind a bill once the executive has acted: one row for the signing moment (lawOf) and the veto moment (deskMoment).
