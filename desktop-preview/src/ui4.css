@@ -2156,5 +2156,9 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 /* Meeting panel: never collapse to a letter-per-line column, whatever space the page leaves it */
 html body .c.cvx.meeting-room{container-type:inline-size;min-width:0}
 html body .meeting-room .meeting-heading h2,html body .meeting-room .meeting-person h3,html body .meeting-room .lgx-meeting-cap{overflow-wrap:normal !important;word-break:normal !important;hyphens:none}
-html body .lgx-meeting{min-width:0}
+html body .lgx-meeting{min-width:0;width:100%;flex:0 0 100%;box-sizing:border-box}
+html body .lgx-meeting>.meeting-room,html body .meeting-room{width:100%;min-width:0;box-sizing:border-box}
+html body .meeting-room .meeting-heading{flex-wrap:wrap;gap:10px 16px}
+html body .meeting-room .meeting-heading>button{flex:none;white-space:nowrap}
+html body .lgx:has(>.lgx-meeting){flex-wrap:wrap}
 @container (max-width:700px){html body .meeting-room .meeting-grid{grid-template-columns:minmax(0,1fr) !important}html body .meeting-room .meeting-person{border-right:0;border-bottom:1px solid #46505c}}

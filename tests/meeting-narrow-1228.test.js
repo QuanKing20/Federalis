@@ -21,3 +21,16 @@ test("Chamber meeting panel squeezed to 300px stacks instead of wrapping letter 
     assert.ok(r.h2 < 180, "title height " + r.h2); assert.ok(r.person >= 250 || r.person >= r.grid - 2, "person column " + r.person + " of " + r.grid); assert.ok(r.room < 3000, "room height " + r.room);
   } finally { await b.close(); }
 });
+
+test("Chamber meeting in a Texas safe seat after three quarters, even inside a row-direction page, keeps its full width and a clickable End meeting button", async () => {
+  const b = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+    await p.goto(URL); await p.waitForTimeout(700);
+    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "TX", pt: "D", sd: 2, ix: -40, se: "safe", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); render(); for (let i = 0; i < 3; i++) nq(1); tab = "Legislature"; render(); const ch = pch(), m = members(ch).find(x => !x.P); talk(m.id, (G.bills.find(x => x.ch == ch) || G.bills[0]).id); render(); const par = document.querySelector(".lgx-meeting").parentElement; par.style.display = "flex"; par.style.flexDirection = "row"; par.style.alignItems = "flex-start"; });
+    await p.waitForTimeout(300);
+    const r = await p.evaluate(() => { const room = document.querySelector(".meeting-room").getBoundingClientRect(), bt = document.querySelector(".meeting-heading button").getBoundingClientRect(); return { w: room.width, h: room.height, right: room.right, bl: bt.left, br: bt.right, bw: bt.width }; });
+    assert.ok(r.w >= 700, "room width " + r.w); assert.ok(r.h < 1400, "room height " + r.h);
+    assert.ok(r.bl >= 0 && r.br <= r.right + 1 && r.bw >= 60, "button inside the room " + JSON.stringify(r));
+  } finally { await b.close(); }
+});
