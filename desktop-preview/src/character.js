@@ -237,11 +237,18 @@ function chDealH(m){const c=chKeyOf(m);if(!c)return"";
  return`<section class="chr-box" data-chr="${c.k}" aria-label="How they deal"><small class="command-kicker">How they deal</small><h3>${esc(c.n)}</h3><blockquote>“${esc(chOpen(m))}”</blockquote><dl><dt>Wants</dt><dd>${esc(c.want)}</dd><dt>Remembers</dt><dd>${esc(c.mem)}</dd><dt>Breaks with you</dt><dd>${esc(c.brk)}</dd></dl></section>`}
 function chFactH(m){const c=chKeyOf(m);return!c?"":c.known?`<div class="meeting-fact chr-fact" data-chr="${c.k}"><small>How they deal</small><b>${esc(c.n)}</b><span>${esc(c.want)}</span></div>`:`<div class="meeting-fact chr-fact" data-chr="hint"><small>How they deal</small><span>You are still getting to know them. Listen to what they ask for.</span></div>`}
 // where they stand on the bill's biggest question, said the way they would say it
-function chStand(m,area,pos,mine){const T=chType(m);return{
+// `ai` is the area's index in POL. A loyalist quotes what their party's members in that chamber hold on average, and says so when they stand somewhere else; a homebody speaks for the folks at home only when the district leans that way.
+function chSideLine(m,ai){const M=members(chOf(m)||pch()||"SH").filter(x=>!x.P&&x.p===m.p);return M.length<3?null:M.reduce((s,x)=>s+posOf(x)[ai],0)/M.length}
+function chStand(m,area,pos,mine,ai){const T=chType(m),own=ai==null?0:posOf(m)[ai];
+ if(T==="loyalist"&&ai!=null){const l=chSideLine(m,ai),n=l==null?0:Math.round(l);
+  if(l==null||n*own<=0)return l==null?`On ${area} my view is ${pos}. ${mine?"This fits.":"This doesn’t fit."}`:`On ${area}, our side’s line is this: ${stLab(ai,l).toLowerCase()}. Mine is different: ${pos}. ${mine?"So this fits me, not them.":"So this doesn’t fit me, whatever they say."}`;
+  pos=stLab(ai,l).toLowerCase()}
+ if(T==="homebody"&&ai!=null&&own*(m.dl||0)>0&&Math.abs(m.dl)>=10)return`On ${area}, I’m not where most folks at home are: ${pos}. ${mine?"I’d be fine with this. I’d still have to explain it to them.":"They’d like this better than I do."}`;
+ return{
  keeper:[`On ${area} I have said the same thing for years: ${pos}. This bill agrees with me.`,`On ${area} I have said the same thing for years: ${pos}. This bill asks me to say something else.`],
  dealer:[`On ${area} you know my number: ${pos}. You’re close to it.`,`On ${area} you know my number: ${pos}. You’re a long way off.`],
  fighter:[`${area.replace(/^./,c=>c.toUpperCase())}? My position is ${pos}, and I’ll say so to anyone. You’re on the right side of it.`,`${area.replace(/^./,c=>c.toUpperCase())}? My position is ${pos}, and I’ll say so to anyone. You’re on the wrong side of it.`],
- loyalist:[`Our side’s line on ${area} is ${pos}. This fits.`,`Our side’s line on ${area} is ${pos}. This doesn’t fit.`],
+ loyalist:[`On ${area}, our side’s line is this: ${pos}. This fits.`,`On ${area}, our side’s line is this: ${pos}. This doesn’t fit.`],
  climber:[`I’m on tape about ${area}: ${pos}. This helps me.`,`I’m on tape about ${area}: ${pos}. Somebody would play that back.`],
  crusader:[`I believe in ${pos} on ${area}. So does this bill, more or less.`,`I believe in ${pos} on ${area}. This bill doesn’t.`],
  homebody:[`On ${area}, folks at home expect ${pos}. They’d be fine with this.`,`On ${area}, folks at home expect ${pos}. They’d ask me what happened.`]}[T][mine?0:1]}

@@ -70,7 +70,7 @@ test("fees and signatures read on 2026-12-28: Alabama, Illinois, South Carolina,
 });
 
 // A Mississippi primary for governor with three candidates; the player's strength is set so that the first ballot is known.
-const runoff = (sd, b) => { start("MS", { pt: "R", sd, nm: "Pat Vale", age: 44 }); run(`G.cash=900;G.me.nid=80;cdFile("gov");var rs=cs(G.camp,G.me);rs.nid=80;rs.end=${b};rs.gnd=60;rs.mo=${b};G.mm=[];tick(1);QRL=null`); return JSON.parse(run("JSON.stringify(G.camp.prim.R)")); };
+const runoff = (sd, b) => { start("MS", { pt: "R", sd, nm: "Pat Vale", age: 44 }); run(`G.cash=900;G.me.nid=80;cdFile("gov");var rs=cs(G.camp,G.me);rs.nid=80;rs.end=${b};rs.gnd=60;rs.mo=${b};G.mm=[];tick(1);QRTOLD.clear()`); return JSON.parse(run("JSON.stringify(G.camp.prim.R)")); };
 const seen = () => run("JSON.stringify([G.mm,G.inbox.map(i=>[i.t,i.body]),G.camp.log,qrCamp({q:0})])");
 
 test("a runoff is told as a runoff, to the leader and to the second candidate", () => {
@@ -82,7 +82,7 @@ test("a runoff is told as a runoff, to the leader and to the second candidate", 
     const t = seen(), won = pr.win === id; at ? second++ : lead++;
     assert.match(t, /Nobody won a majority on the first ballot/); assert.match(t, /Mississippi law sent the top two to a runoff/);
     assert.match(t, at ? /You came second on the first ballot/ : /You led the first ballot/); assert.match(t, won ? /You won the Republican runoff/ : /Lost the runoff/);
-    run("QRL=null"); assert.match(run("qrCamp({q:0})"), won ? /^You win the Republican nomination in a runoff/ : /^You lose the Republican runoff/, "the quarter report leads with it");
+    run("QRTOLD.clear()"); assert.match(run("qrCamp({q:0})"), won ? /^You win the Republican nomination in a runoff/ : /^You lose the Republican runoff/, "the quarter report leads with it");
   }
   assert.ok(lead >= 3 && second >= 1, `both seats were tried: leader ${lead}, second ${second}`);
 });

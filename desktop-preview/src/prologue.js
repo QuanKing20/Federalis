@@ -1,0 +1,96 @@
+"use strict";
+// Everything before the first quarter, in the default opening (docs/research/opening.md): the title with the player's own career on it, four ready-made people, and the
+// stage of character creation (a full-height portrait, a painted room, and a bar that says what each choice changes in the game). Display only: the character itself is
+// still NG in menu.js, and every number shown here is read from the same tables newGame() uses. Nothing here draws from the seeded random stream.
+const PR_CAP=s=>s?String(s).charAt(0).toUpperCase()+String(s).slice(1):"";
+// ---- ready-made people. Invented names. `hard` describes the start truthfully: the seat setting and whether the person holds office.
+const PR_PEOPLE=[
+ {k:"nora",pid:"c102_25",nm:"Nora Whitlock",age:56,pa:"R",idn:"modR",bg:"nurse",pri:["hlt","edu"],st:"PA",se:"safe",start:"office",hard:"Gentle start",hook:"Ran a hospital for years. Now holds a safe seat and wants something to show for it."},
+ {k:"tessa",pid:"pilot3001",nm:"Tessa Monroe",age:38,pa:"D",idn:"mainD",bg:"teacher",pri:["edu","hlt"],st:"MI",se:"comp",start:"office",hard:"Balanced start",hook:"Left the classroom for the State House. Her district could go either way."},
+ {k:"marcus",pid:"c102_10",nm:"Marcus Bell",age:49,pa:"R",idn:"fisc",bg:"owner",pri:["inf"],st:"VA",se:"up",start:"office",hard:"Hard start",hook:"A shop owner who won where his party usually loses. Holding on is the hard part."},
+ {k:"owen",pid:"pilot3012",nm:"Owen Calloway",age:26,pa:"D",idn:"prog",bg:"advocate",pri:["hou","wel"],st:"AZ",se:"comp",start:"organizer",hard:"From the ground up",hook:"No office and little money, but tenants know his name. The seat belongs to someone else."}
+];
+function prStart(k){const x=PR_PEOPLE.find(y=>y.k===k);if(!x)return;if(typeof p102Ensure==="function")p102Ensure(true);
+ const id=IDN[x.pa].find(y=>y[0]===x.idn)||IDN[x.pa][0];
+ NG=Object.assign(NGD(),{nm:x.nm,age:x.age,pa:x.pa,cp:x.pa,idn:id[0],pos:id[3].slice(),sty:stOf(id),bg:x.bg,pri:x.pri.slice(),st:x.st,se:x.se,start:x.start,prm:x.k});
+ if(pfIdx().has(x.pid))ngPid(x.pid);MN.wip=1;MN.step=wzAllowed(5);mnGo("new")}
+const prChosen=()=>PR_PEOPLE.find(x=>x.k===NG.prm&&x.nm===NG.nm);
+function prPeopleH(){const L=PR_PEOPLE.map(x=>({x,e:pfKnown(x.pid)})).filter(o=>o.e);if(!pfOn()||!L.length)return"";
+ return `<div class="pr-people" role="group" aria-label="Ready-made people">${L.map(({x,e})=>`<button type="button" class="pr-pp" data-k="prm-${x.k}" onclick="prStart('${x.k}')">${pfThumb(e,x.age,420).replace('alt="Portrait option" loading="lazy"','alt="" loading="eager"')}
+  <span class="pr-ppt"><small class="pr-hard">${x.hard}</small><b>${esc(x.nm)}</b><small>${x.pa==="D"?"Democrat":x.pa==="R"?"Republican":"Independent"} · ${x.age} · ${esc(sn(x.st))}</small><em>${esc(x.hook)}</em></span></button>`).join("")}</div>`}
+// ---- the room behind the page
+const prRoom=off=>/^President/.test(off)?"president-office":/^Governor/.test(off)?"governor-office":/^U\.S\. Sen/.test(off)?"senate-office":/^U\.S\. Rep/.test(off)?"house-office":/^State /.test(off)?"legislative-office":"citizen-office";
+const prStepRoom=i=>i===0?"people-hall":i===1?"press-desk":i===2?"legislative-chamber":i===3?({organizer:"campaign-hq",advocate:"campaign-hq",cpa:"economic-office",broker:"economic-office"}[NG.bg]||"citizen-office"):i===4?"national-atlas":NG.start==="office"?"legislative-office":NG.start==="organizer"?"campaign-hq":"citizen-office";
+const prRoomH=k=>`<div class="pr-room" aria-hidden="true">${scenePaintH(k,"pr-paint")}</div>`;
+// ---- title
+const prAct=(label,fn,sub,cls)=>`<button type="button" class="op-act${cls?" "+cls:""}" onclick="${fn}"><span>${label}${sub?`<small>${sub}</small>`:""}</span><span aria-hidden="true">→</span></button>`;
+function prTitleH(o){const b=G?null:bestSlot(),m=G?metaOf():b&&b[1],notes=(!G&&typeof saveBrowserUnopenedH==="function"?saveBrowserUnopenedH():"")+(!G&&typeof saveBrowserElsewhereH==="function"?saveBrowserElsewhereH():"");
+ const wip=MN.wip?prAct("Resume character creation","mnGo('new')",esc(NG.nm||"New candidate")+" · step "+(MN.step+1)+" of 6"):"",load=prAct(G?"Save & load":"Load career","mnGo('load')");
+ const foot=`<footer class="op-foot"><button onclick="mnGo('set')">${ic("fire",17)} Settings</button><button onclick="mnExit()">${G?"Save and quit":"Exit"}</button></footer>`;
+ const brand=`<header class="pr-brand">${o.wings}<h1>Republic</h1>${o.switcher}</header>`;
+ if(m){const facts=[m.home?esc(sn(m.home)):"",m.age?"Age "+m.age:"",m.ap!=null?m.ap+"% approval":""].filter(Boolean).join(" · ");
+  return `<main class="pr-title pr-has">${prRoomH(prRoom(m.off||""))}${brand}
+  <section class="pr-hero" aria-label="Your career"><div class="pr-heroface">${metaPort(m,640)}</div>
+   <div class="pr-herotext"><small class="pr-kick">${esc(m.when||"Your career")}</small><h2>${esc(m.nm)}</h2><p class="pr-off">${esc(m.off||"")}</p><p class="pr-facts">${facts}</p>
+   <div class="op-play">${prAct(G?"Resume career":"Continue",G?"mnClose()":typeof SB!=="undefined"&&SB.enabled?"saveBrowserContinue()":`mnLoad('${b[0]}')`)}${wip}${prAct("New career","mnNew()",!G&&typeof keptHint==="function"?esc(keptHint()):"")}${load}</div>${notes}</div></section>${foot}</main>`}
+ const people=prPeopleH();
+ return `<main class="pr-title pr-new">${prRoomH("legislative-chamber")}${brand}
+  <section class="pr-pitch"><p class="pr-tag">Start with one seat. Go as far as the voters let you.</p><p class="pr-what">Write bills, count votes, make promises and face the election. Everyone remembers what you did.</p>
+  <div class="op-play">${prAct("New career","mnNew()","Create your own politician")}${wip}${load}</div>${notes}</section>
+  ${people?`<section class="pr-ready"><h2>Or step straight into a life</h2>${people}</section>`:""}${foot}</main>`}
+// ---- New career, when there is a previous character to go back to
+function prChoiceH(o){const c=lastCfg(),hint=typeof keptHint==="function"?keptHint():"",people=prPeopleH();
+ return `<main class="pr-title pr-choice">${prRoomH("people-hall")}<header class="pr-brand"><button type="button" class="pr-back" onclick="mnGo('main')">← Menu</button>${o.switcher}</header>
+  <section class="pr-pitch"><h2>New career</h2>${hint?`<p class="pr-what">${esc(hint)}</p>`:""}<div class="op-play">${prAct("Create a new character","startFresh()","A new face, a blank name and your own beliefs")}${c?`<button type="button" class="op-act pr-reuse" onclick="startReuse()">${metaPort({app:c.app,age:c.age,nm:c.nm,p:c.cp||c.pa},64)}<span>Play ${esc(c.nm||"your last character")} again<small>Your last setup, ready to change</small></span><span aria-hidden="true">→</span></button>`:""}</div></section>
+  ${people?`<section class="pr-ready"><h2>Or step straight into a life</h2>${people}</section>`:""}</main>`}
+// ---- what a choice changes (the bar above the buttons). Goodwill is exactly what newGame() gives: the profession's ties plus the ties that follow from beliefs.
+function prGoodwill(){const g=grpOf(NG.pos),b=(BGS.find(x=>x.id===NG.bg)||BGS[0]).g,cl=x=>Math.max(-100,Math.min(100,x)),o={};for(const [k] of GROUPS)o[k]=cl((b[k]||0)+(g[k]||0));
+ if(NG.start==="organizer"){const pk=NG.pri.map(x=>OOG[x]).filter(Boolean)[0]||"lab";o[pk]=cl(cl((b[pk]||0)+14)+(g[pk]||0))}
+ return GROUPS.map(([k,n])=>[n,o[k],k]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))}
+const prChip=(t,v)=>`<li>${t}${v==null?"":` <b class="${v<0?"neg":"pos"}">${v<0?"−":"+"}${Math.abs(v)}</b>`}</li>`;
+// The campaign account on the first day, in dollars. A seat costs more in a state with larger districts, so the same start is worth more there; the career's own conversion is used.
+const prStartMoney=(k,st)=>mnyF(CITSTART[k].cash*1000*mfac("seat",st,{id:st,pop:+RAW.split(",").find(a=>a.split(":")[0]===st).split(":")[1]}));
+const prAt=(min)=>NG.age>=min?"now":"from "+(2027+min-NG.age);
+function prEffects(i){
+ if(i===0)return["Your look",["Only your picture. It never changes a vote.","It ages with you for the whole career."].map(t=>prChip(t))];
+ if(i===1)return["When you may run",[["State House",MINAGE.seat],["U.S. House",MINAGE.ush],["U.S. Senate",MINAGE.uss],["President",MINAGE.pres]].map(([n,a])=>prChip(`${n} <b>${prAt(a)}</b>`))];
+ if(i===2){const pp=effP(),sg=pp==="D"?-1:1,brk=NG.pa==="I"?[]:POL.map((a,k)=>[a[1],NG.pos[k]*sg]).filter(x=>x[1]<=-1.5).map(x=>x[0].toLowerCase());
+  return["What your beliefs change",[prChip(`${NG.pa==="I"?"You sit as an":"You would join the"} <b>${esc(wzFac(pp,ixOf(NG.pos),NG.pa))}</b>`),...prGoodwill().slice(0,4).map(x=>prChip(x[0],x[1])),brk.length?prChip(`Your party will fight you on <b class="neg">${esc(brk.slice(0,3).join(", "))}</b>`):""]]}
+ if(i===3){const b=BGS.find(x=>x.id===NG.bg)||BGS[0],n=NG.pri.length;
+  return["What your past changes",[...prGoodwill().slice(0,3).map(x=>prChip(x[0],x[1])),prChip(`Your <b>${esc(CATS[b.x])}</b> bills start with more trust`),prChip(n?`Voters will check <b>${n} promise${n>1?"s":""}</b>`:"No promises to keep, or to run on")]]}
+ if(i===4){const st=NG.start,L=typeof LEGSPLIT!=="undefined"&&LEGSPLIT[NG.st]&&LEGSPLIT[NG.st].H,pw=L?(L[0]==="D"?"Democrats":"Republicans"):"",mine=L&&L[0]===effP();
+  return["What you walk into",[L?prChip(L[1]===L[2]?"The chamber is tied, so every vote counts":st!=="office"&&Math.abs(L[1]-L[2])<4?"The chamber is split almost evenly":`${pw} hold ${st==="office"?"":"about "}<b>${L[1]} of ${SIZES[NG.st][0]}</b> seats: ${st==="office"?"you are":"your party is"} in the <b class="${mine?"pos":"neg"}">${mine?"majority":"minority"}</b>`):"",
+   prChip(st==="office"?"You start with a desk, a budget and a vote":`You start with <b>${prStartMoney(st,NG.st)}</b>${st==="organizer"?", volunteers":""} and <b>${CITSTART[st].nid}%</b> name recognition`)]]}
+ return["Your first quarter",[prChip(NG.start==="office"?"Meet your colleagues and decide which issue to bring to the floor.":NG.start==="organizer"?"Turn your volunteers into a coalition for your first race.":"Build name recognition and raise money before seeking office.")]]}
+function prFxH(){const [t,L]=prEffects(MN.step);return `<b class="pr-fxt">${t}</b><ul>${L.join("")}</ul>`}
+// ---- the person who stands beside every step
+function prPersonH(){const bg=careerBackground(BGS.find(b=>b.id===NG.bg)||BGS[0],NG.age),nm=NG.nm.trim(),i=MN.step;
+ return `<div class="pr-face op-person">${ngHasPortrait()?ngPort(640,0,1).replace('loading="lazy"','loading="eager"'):""}</div>
+ <div class="pr-plate"><h2${nm?"":' class="un"'}>${esc(nm||"Your name here")}</h2><p>${i>=2?partyLab()+" · ":""}Age ${NG.age}${i>=4?" · "+esc(sn(NG.st)):""}</p>${i>=3?`<p class="pr-life">${esc(PR_CAP(bg.job))}${i===5?" · "+(NG.start==="office"?"State legislator":NG.start==="organizer"?"Community organizer":"Private citizen"):""}</p>`:""}</div>`}
+let PR_AT=null; // the step last drawn, so a page fades in when it opens and never while it is being edited
+function prWizardH(o){const i=MN.step,moved=PR_AT!==i;PR_AT=i;const L=o.labels();
+ return `<main class="pr pr-wiz op-step-${i}${moved?" pr-in":""}">${prRoomH(prStepRoom(i))}
+ <aside id="pv" aria-label="Your character">${o.profile()}</aside>
+ <nav class="op-route" aria-label="Character creation">${L.map((t,n)=>`<button onclick="wzSet(${n})" data-k="op-step${n}" ${n===i?'aria-current="step"':""} class="${n<i?"done":""}" ${wzAllowed(n)!==n?"disabled":""}><i aria-hidden="true"></i>${t}</button>`).join("")}${o.switcher}</nav>
+ <section id="stp" tabindex="-1" aria-label="${L[i]}">${o.step()}</section>
+ <div id="prfx" class="pr-fx" role="status" aria-label="What this changes">${prFxH()}</div>
+ <footer id="wnav">${o.nav()}</footer></main>`}
+// Every small update of the wizard already calls pvUp(); the bar follows it.
+{const up=pvUp;window.pvUp=()=>{up();const e=$("prfx");if(e)e.innerHTML=prFxH()}}
+// Pointing at a face (or reaching it with the arrow keys) shows it large before it is chosen.
+function cwPeek(id){if(!hasDom())return;const pv=document.querySelector(".pr-wiz.op-step-0 #pv");if(!pv)return;const old=pv.querySelector(".cw-peek"),e=id&&id!==cwPid()?pfIdx().get(id):null;
+ if(!e){if(old)old.remove();return}if(old&&old.dataset.i===id)return;const d=document.createElement("div");d.className="cw-peek";d.dataset.i=id;d.setAttribute("aria-hidden","true");
+ d.innerHTML=pfThumb(e,NG.age,640).replace('loading="lazy"','loading="eager"')+`<p>${esc(cwDesc(e))}</p>`;pv.append(d);if(old)old.remove()}
+if(typeof document!=="undefined"&&document.addEventListener){
+ const tile=e=>e.target&&e.target.closest?e.target.closest(".cw-t"):null;
+ // The page moving under a resting mouse (scrolling, arrow keys, a redraw) also fires mouseover: only a mouse that really moved counts.
+ let at="";
+ document.addEventListener("mouseover",e=>{const now=e.clientX+","+e.clientY,still=now===at;at=now;if(still||!MN.on||MN.v!=="new"||MN.step)return;const t=tile(e);cwPeek(t?t.dataset.v:null)});
+ document.addEventListener("mousemove",e=>{at=e.clientX+","+e.clientY},{passive:true});
+ document.addEventListener("focusin",e=>{if(!MN.on||MN.v!=="new"||MN.step)return;const t=tile(e);cwPeek(t?t.dataset.v:null)});
+ document.addEventListener("click",e=>{if(tile(e))cwPeek(null)})}
+// The first faces of the wall are fetched while the title is up, so step 1 opens with people instead of empty tiles. Pictures only; done once, after the page has settled.
+if(typeof window!=="undefined"&&typeof Image==="function"&&typeof addEventListener==="function")addEventListener("load",()=>setTimeout(()=>{
+ if(!pfOn()||(typeof G!=="undefined"&&G))return;
+ prWarm.kept=CW_LOOKS.slice(0,20).map(r=>pfKnown(r.split(" ")[0].split(":")[0])).filter(Boolean).map(e=>{const i=new Image();i.decoding="async";i.src="assets/portraits/"+e.i+pfBand(NGD().age,e)+".webp";return i})},400));
+function prWarm(){return (prWarm.kept||[]).length}
