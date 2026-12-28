@@ -132,6 +132,14 @@ function fbAmendOf(b,P,name){return amendOpts(b,P).find(a=>name.endsWith(a.d))||
 // The objections and the executive's price stand on their own; the Following card and the opposition's whip card step aside. Runs last in the quarter, after the cards that other systems post.
 function fbCover(){try{if(G.off<0||!G.bills)return;for(const b of G.bills.filter(fbOwn)){if(!G.inbox.some(i=>i.st==="open"&&i.bill===b.id&&(i.key==="obj"+b.id||i.key==="sg"+b.id)))continue;
  for(const i of G.inbox)if(i.st==="open"&&i.bill===b.id&&(i.key==="fb"+b.id||i.key==="wh"+b.id)){i.st="expired";i.end=G.n.q;i.res="A more specific card covers this bill.";b.fbs=b.st+":"+b.ch}}}catch(e){}}
+// What a different carrier would change in the committee, worked out on a copy of the bill's sponsors and put back (pure). Only a carrier who adds votes is offered.
+function fbCarrierBest(b){try{const o=b.ch,C=cmte(o,b.cm);if(!C)return null;const M=C.mem.map(who).filter(Boolean),V0=b.ver[o]||b.p,need=Math.floor(M.length/2)+1,base=yesN(M,b,V0),bb=bv(b,V0),c0=b.carry,cos0=b.cos;let best=null;
+ const cand=members(o).filter(m=>!m.P&&m.id!=c0&&vote(m,bb)>.05).sort((x,y)=>((C.mem.includes(y.id)?1:0)-(C.mem.includes(x.id)?1:0))||((y.yrs+2*y.amb)-(x.yrs+2*x.amb))||x.id-y.id).slice(0,8);
+ for(const m of cand){let n;try{b.carry=m.id;b.cos=(cos0||[]).includes(m.id)?cos0:(cos0||[]).concat([m.id]);n=yesN(M,b,V0)}finally{b.carry=c0;b.cos=cos0}if(n>base&&(!best||n>best.n))best={m,n,of:M.length,need}}
+ return best}catch(e){return null}}
+// The committee member closest to a Yea who is not one already (for a talk when no carrier would change the count).
+function fbWaverer(b){try{const o=b.ch,C=cmte(o,b.cm);if(!C)return null;const bb=bv(b,b.ver[o]||b.p);let best=null;
+ for(const id of C.mem){const m=who(id);if(!m||m.P)continue;const v=vote(m,bb);if(v>0||v<-.4)continue;if(!best||v>best.v||v==best.v&&m.id<best.m.id)best={m,v}}return best&&best.m}catch(e){return null}}
 function fbDoomCheck(b){if(b.fbq3===b.st+":"+b.ch||G.off<0||b.ch==b.org)return;const o=b.ch;let msg=null;
  if(b.st=="committee"&&b.hn&&!b.fbq5){const C=cmte(o,b.cm),chair=C&&who(C.chair);
   if(chair&&!chair.P&&!chairOK(chair,b,-.3)){b.fbq5=1;
@@ -144,8 +152,12 @@ function fbDoomCheck(b){if(b.fbq3===b.st+":"+b.ch||G.off<0||b.ch==b.org)return;c
   const chair=who(C.chair);msg={t:`“${b.t}” is headed for a loss in the ${CHN[o]}`,body:`${orig} of the ${M.length} members of the ${CHN[o]} ${C.nm} Committee would vote to report it; ${need} are needed, and no amendment gets it there.${b.carry&&chair&&b.carry===chair.id?` Chair ${chair.nm} (${chair.p}) is carrying it, but the committee will not go along.`:`${chair&&!chair.P?` Chair ${chair.nm} (${chair.p}) is not going to move it.`:""} ${b.carry&&who(b.carry)?fbNm(who(b.carry),o)+" is carrying it.":""}`}`}}
  else if(b.st=="calendar"){const w=whipN(b,o);if(w.y>=w.need-4)return;msg={t:`“${b.t}” is headed for a loss in the ${CHN[o]}`,body:`The ${CHN[o]} count is ${w.y} Yea, ${w.n} Nay, ${w.u} undecided; ${w.need} are needed. ${b.carry&&who(b.carry)?fbNm(who(b.carry),o)+" is carrying it.":""}`}}
  if(!msg)return;b.fbq3=b.st+":"+b.ch;
- const alt=fbAltCarrier(b),opts=[{id:"fbpull",l:"Pull it and refile next session"}];if(alt)opts.push({id:"fbcarry",l:`Ask ${fbNm(alt,o)} to carry it instead (1 slot)`});opts.push({id:"fbfight",l:"Let it go to the vote and lose on the record"});
- post("chair",{key:"fd"+b.id,sub:"fbdoom",tag:"Your bill",bill:b.id,ch:o,pri:12,dl:2,t:msg.t,body:msg.body.trim(),
+ const opts=[{id:"fbpull",l:"Pull it and refile next session"}];let mid;b.fbalt=null;
+ if(b.st=="committee"){const g=fbCarrierBest(b);if(g){b.fbalt=g.m.id;opts.push({id:"fbcarry",l:`Ask ${fbNm(g.m,o)} to carry it instead: ${g.n} of ${g.of} votes, ${g.need} needed (1 slot)`})}
+  else{const h=fbWaverer(b);if(h){mid=h.id;opts.push({id:"talk",l:`Talk to ${fbNm(h,o)}, the member closest to a Yea (1 slot)`})}}}
+ else{const alt=fbAltCarrier(b);if(alt){b.fbalt=alt.id;opts.push({id:"fbcarry",l:`Ask ${fbNm(alt,o)} to carry it instead (1 slot)`})}}
+ opts.push({id:"fbfight",l:"Let it go to the vote and lose on the record"});
+ post("chair",{key:"fd"+b.id,sub:"fbdoom",tag:"Your bill",mid,bill:b.id,ch:o,pri:12,dl:2,t:msg.t,body:msg.body.trim(),
   why:"Pulling a bill costs no recorded loss, and the lessons carry over to the next filing. A different carrier changes who speaks to the chair. Losing on the record costs the bill, but the members who fought beside you remember it.",opts});return true}
 // The next-best supporter in the second chamber who is not already carrying it (same ordering as carryPick).
 function fbAltCarrier(b){const o=b.ch,bb=bv(b,b.ver[o]||b.p),C=cmte(o,b.cm),onC=m=>!!(C&&C.mem.includes(m.id));
@@ -183,7 +195,7 @@ function fbAct(it,oid){if(it.sub=="fb"&&oid=="fbpress")return fbPressAct(it);if(
  const b=G.bills.find(x=>x.id==it.bill);if(!b||!["committee","calendar"].includes(b.st))return"The bill is no longer waiting in the other chamber.";
  if(oid=="fbpull"){const ch=b.ch;b.st="dead";b.why="You withdrew it before the vote; no loss is on the record.";b.end=G.n.q;log(b,ch,"dead","The sponsor withdrew the bill before the vote, so no loss is recorded. It can be refiled next session.");if(typeof learnFrom=="function")learnFrom(b);
   const car=b.carry&&who(b.carry);if(car&&!car.P)remember(car,"note",0,"you pulled the bill rather than lose it",b.id);return"You pulled it. The record shows no vote, and the hearing record and objections carry over when you refile."}
- if(oid=="fbcarry"){if(G.cap<1)return"Your schedule is full this quarter.";const alt=fbAltCarrier(b);if(!alt)return"No other member is willing to carry it.";G.cap--;b.carry=alt.id;b.cos=(b.cos||[]).includes(alt.id)?b.cos:(b.cos||[]).concat([alt.id]);
+ if(oid=="fbcarry"){if(G.cap<1)return"Your schedule is full this quarter.";const alt=(b.fbalt&&who(b.fbalt))||fbAltCarrier(b);if(!alt)return"No other member is willing to carry it.";G.cap--;b.carry=alt.id;b.cos=(b.cos||[]).includes(alt.id)?b.cos:(b.cos||[]).concat([alt.id]);
   log(b,b.ch,"carry",`${fbNm(alt,b.ch)} took over carrying the bill in the ${CHN[b.ch]}.`);return`${fbNm(alt,b.ch)} will carry it from here.`}
  if(oid=="fbfight"){b.fbfight=1;return"You let it go to the vote. Whatever the count, the members who fight beside you will remember."}
  return"Noted."}

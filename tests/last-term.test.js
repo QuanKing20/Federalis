@@ -90,3 +90,38 @@ test("shipped: script tag, inventory entry and research note exist", () => {
   assert.ok(JSON.parse(fs.readFileSync("desktop-preview/tools/runtime-profile/inventory.json", "utf8"))["src/lastterm.js"]);
   assert.ok(fs.existsSync("docs/research/last-months.md"));
 });
+function govSetup(off, far) {
+  const g = load();
+  g.run(`newGame({st:"PA",pt:"D",sd:23,nm:"Lt Gov",start:"office",age:50});G.intro=0;MN.on=0;render=function(){}`);
+  g.run(`(()=>{G.off=${off};setExec("${off == 2 ? "pres" : "gov"}",G.me,"elected");G.me.nr={yr:seatYr(),q:G.n.q};let n=0;while(!ltOn()&&n++<30)tick();ltTick();${far ? "for(let i=0;i<3&&ltOn()&&ltOn().left>1;i++)tick();ltTick()" : ""}})()`);
+  return g;
+}
+test("two petitions open together differ in crime and in who asks, so each is a real choice", () => {
+  const g = govSetup(1, false);
+  const r = J(g, `(()=>{let clash=0,same=0,n=0;const q0=G.n.q;for(let d=0;d<40;d++){G.n.q=q0+d;G.inbox=G.inbox.filter(i=>i.sub!="pdn");exClemency(1);exClemency(2);const p=G.inbox.filter(i=>i.sub=="pdn"&&i.st=="open");if(p.length<2)continue;n++;if(p[0].pn.off==p[1].pn.off)clash++;if(p[0].body.replace(p[0].pn.nm,"").slice(60)==p[1].body.replace(p[1].pn.nm,"").slice(60))same++}G.n.q=q0;return{n,clash,same}})()`);
+  assert.ok(r.n >= 20, "enough pairs to judge: " + JSON.stringify(r));
+  assert.equal(r.clash, 0, "never the same crime twice: " + JSON.stringify(r));
+});
+test("a governor's and a president's farewell never speak of the chamber's well", () => {
+  for (const off of [1, 2]) for (const good of [0, 1]) {
+    const g = govSetup(off, true);
+    const r = J(g, `(()=>{const it=G.inbox.find(i=>i.sub=="ltfare");if(!it)return null;G.pub=${good ? '[{q:G.n.q,k:"x",w:30,t:"x"}]' : "[]"};G.me.lost=${good ? 0 : 3};return ltAct(it,"ltspeech")})()`);
+    assert.ok(r, "a farewell card exists for office " + off);
+    assert.ok(!/well|chamber/.test(r), r);
+    assert.match(r, off == 2 ? /networks/ : /legislators|papers/, r);
+  }
+});
+test("someone who retires gets a calm last day on the desk, with the nominee to walk through the office", () => {
+  const g = setup(); toWindow(g);
+  g.run(`(()=>{ltTick();const L=ltOn();const k=L.yr;let n=0;while(ltOn()&&ltOn().left>1&&n++<6)tick();ltTick();ltTick()})()`);
+  const c = J(g, `officeWork().inbox.filter(i=>i.sub=="ltlast").map(i=>({t:i.t,calm:i.calm,opts:i.opts.map(o=>o.id)}))`);
+  assert.equal(c.length, 1, "one last-day card on the desk: " + JSON.stringify(c));
+  assert.ok(c[0].calm && c[0].opts.includes("ltstaff") && c[0].opts.includes("ltsilent"));
+  assert.match(c[0].t, /last day in office/);
+});
+test("an executive's last word to the agency heads is a real choice: morale holds and the heads remember", () => {
+  const g = govSetup(1, true);
+  const r = J(g, `(()=>{const it=G.inbox.find(i=>i.sub=="ltword");if(!it)return null;const hs=ltAgencyHeads();const m0=hs.map(x=>x.a.mor);const t=ltAct(it,"ltword");return{n:hs.length,up:hs.every((x,i)=>x.a.mor>m0[i]||m0[i]>=100),rem:hs.every(x=>(x.h.mem||[]).some(y=>/must not be undone/.test(y.t||""))),t,desk:officeWork().inbox.some(i=>i.sub=="ltword")}})()`);
+  assert.ok(r && r.n > 0, JSON.stringify(r));
+  assert.ok(r.up, "agency morale rose"); assert.ok(r.rem, "the heads remember");
+});
