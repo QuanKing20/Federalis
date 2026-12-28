@@ -315,8 +315,11 @@ const PCV={border:["The ally will not wait for us, and the rival will learn that
  cyber:["An attack on our grid cannot go unanswered. Respond in kind and say so in public.","Strike back and we may start a war we do not understand. Find them, fix the grid and press for sanctions."],
  oil:["Escort the tankers and reopen the route. Prices will not fall by themselves.","Warships near a closed route risk a bigger war. Use the reserve, work the producers and wait."],
  ally:["An ally that asks and is refused will remember it for a generation. Send the ships.","A show of force on their border can be read as a threat. Send a delegation first."]};
+function pcRole(p){const v=typeof vpOf==="function"?vpOf():null;if(v&&v.id===p.id)return"Vice President";const a=ags("F").find(x=>headOf(x)&&headOf(x).id===p.id);if(a)return AGT.F[a.id];for(const ch of["USH","USS"])if((G.ld[ch]||{}).lead===p.id)return LEADN[ch]||"Congressional leader";return"Adviser"}
 function pcAdvisers(){const L=[],v=typeof vpOf==="function"?vpOf():null;if(v&&!v.P)L.push({p:v,role:"Vice President"});
  for(const a of ags("F")){const h=headOf(a);if(h&&!h.P)L.push({p:h,role:AGT.F[a.id],ag:a.id})}
+ // Early in a term the cabinet may not be confirmed yet; the leaders of Congress then advise, as they do in practice.
+ if(L.length<3)for(const ch of["USH","USS"]){const m=who((G.ld[ch]||{}).lead);if(m&&!m.P&&!L.some(x=>x.p.id===m.id))L.push({p:m,role:LEADN[ch]||"Congressional leader"})}
  if(L.length<2)return null;const dv=x=>posOf(x.p)[POLX.defense]||0,S=L.slice().sort((a,b)=>dv(b)-dv(a)||a.p.id-b.p.id),hawk=S[0],dove=S[S.length-1];if(hawk===dove)return null;
  return{hawk,dove,law:L.find(x=>x.ag==="jus"&&x!==hawk&&x!==dove)||null}}
 // What is really going on (0 the reports are accurate, 1 unclear, 2 overstated) and how confident the agencies sound, both from hashes of the career's own numbers.
@@ -326,7 +329,7 @@ if(typeof STY!=="undefined"&&STY.frc){
  const fm0=STY.frc.mk;STY.frc.mk=function(){const s=fm0.apply(this,arguments);if(!s||!PLPRES())return s;const d=s.d,A=pcAdvisers(),t=pcTruth(s);d.truth=t.truth;d.conf=t.conf;
   if(A){d.adv={h:A.hawk.p.id,d:A.dove.p.id,l:A.law?A.law.p.id:null};s.cast.h={k:"p",id:A.hawk.p.id};s.cast.d={k:"p",id:A.dove.p.id};if(A.law)s.cast.l={k:"p",id:A.law.p.id}}return s};
  const fa0=STY.frc.ask;STY.frc.ask=function(s){const r=fa0.apply(this,arguments),d=s.d;if(!r||!PLPRES()||d.res||d.truth==null)return r;
-  const say=(id,k)=>{const p=id!=null&&who(id);return p?`${p.id===(typeof vpOf==="function"&&vpOf()||{}).id?"Vice President":(()=>{const a=ags("F").find(x=>headOf(x)&&headOf(x).id===p.id);return a?AGT.F[a.id]:"Adviser"})()} ${p.nm}: “${PCV[d.ty][k]}”`:""},
+  const say=(id,k)=>{const p=id!=null&&who(id);return p?`${pcRole(p)} ${p.nm}: “${PCV[d.ty][k]}”`:""},
    know=d.know===1?(d.truth===0?"A fresh assessment finds the reports accurate.":d.truth===2?"A fresh assessment finds the original reports were overstated: key sources were unreliable.":""):d.know===2?"A fresh assessment could not settle the question.":`The intelligence agencies report ${d.conf} confidence in this account, and say they have been wrong before.`;
   const adv=d.adv?[say(d.adv.h,0),say(d.adv.d,1),d.adv.l!=null&&who(d.adv.l)?`Attorney General ${who(d.adv.l).nm}: “Sending forces in starts the clock under the War Powers Resolution: a written report to Congress within 48 hours, and sixty days to win its authorization before they must come home. The law also asks you to consult Congress before sending forces in.”`:""].filter(Boolean):[];
   r.body=`${r.body} ${know}${adv.length?" "+adv.join(" "):""}`;

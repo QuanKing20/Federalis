@@ -286,3 +286,8 @@ test("district letters from the old seat are closed with a line when the player 
   assert.equal(g.run("G.inbox.filter(i=>i.k=='con'&&i.st=='open').length"), 0);
   const line = json(g, "G.inbox.filter(i=>i.k=='con').map(i=>i.res).find(Boolean)"); assert.match(line, /^The (office of Vice President [A-Z][^()]+|transition staff) took this file over from your old office/); assert.doesNotMatch(line, /\([DRI]\)/);
 });
+test("with no confirmed cabinet yet, the leaders of Congress still advise on a crisis, and two of them disagree", () => {
+  const g = pres(77); g.run("G.ex.ag.F.forEach(a=>{a.head=null})"); g.run("G.cap=4");
+  g.run(`(()=>{sxOpen().filter(x=>x.k=='frc').forEach(x=>sxEnd(x));const s=STY.frc.mk();s.t=STY.frc.title(s);return s.id})()`);
+  const a = askOf(g); assert.ok(a.d.adv && a.d.adv.h !== a.d.adv.d, "two advisers"); assert.match(a.body, /(Speaker|Majority Leader|Vice President) .+: “/);
+});
