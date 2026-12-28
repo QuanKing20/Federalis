@@ -18,10 +18,30 @@ test("someone with a real history comes by and names what happened, in the right
   assert.match(r.body, /In 2029, you agreed to back my Rail Act\. In 2031, you gave me your word on Clean Water Act, and you kept it\./);
   assert.match(r.body, /is leaving the State House/); assert.doesNotMatch(r.body, /undefined|null|NaN|\btheir Rail/);
 });
-test("at most two people come after one election, the ones with the most history, and nobody twice", () => {
-  const r = J(game(), `(()=>{const L=P.slice(0,5);L.forEach((m,i)=>{bond(m,["keeper","keeper","dealer","fighter","climber"][i]);m.mem.forEach(e=>e.w+=i);relOf(m);leave(m)});gbTick();const one=G.inbox.filter(i=>i.k=="bye").map(i=>i.mid);gbTick();G.n.q++;gbTick();
-    return{one,all:G.inbox.filter(i=>i.k=="bye").length,want:[L[4].id,L[3].id]}})()`);
-  assert.deepEqual(r.one, r.want); assert.equal(r.all, 2);
+test("two people come in a quarter, the ones with the most history; a friend without room waits for the next quarter, and nobody comes twice", () => {
+  const r = J(game(), `(()=>{const L=P.slice(0,5);L.forEach((m,i)=>{bond(m,["keeper","keeper","dealer","fighter","climber"][i]);m.mem.forEach(e=>e.w+=i);relOf(m);leave(m)});const seen=()=>G.inbox.filter(i=>i.k=="bye").map(i=>i.mid).sort(),out=[];
+    for(let q=0;q<6;q++){gbTick();gbTick();out.push(seen().length);G.n.q++}const late=G.inbox.find(i=>i.k=="bye"&&i.mid==L[0].id);return{first:G.bye.filter(e=>e.q==20).map(e=>e.id),want:[L[4].id,L[3].id],out,uniq:new Set(seen()).size,late:late.body,bw:L.some(m=>"bw" in m)}})()`);
+  assert.deepEqual(r.first, r.want); assert.deepEqual(r.out, [2, 4, 5, 5, 5, 5]); assert.equal(r.uniq, 5); assert.equal(r.bw, false);
+  assert.match(r.late, /left the State House in 2032\. They came back today/); assert.doesNotMatch(r.late, /is leaving/);
+});
+test("a death is never crowded out, and a grudge without room does not come back for it later", () => {
+  const r = J(game(), `(()=>{const [f,g,h,x]=P;bond(f);[g,h,x].forEach((m,i)=>{bond(m,i==2?"dealer":"fighter",i==2?0:1);m.mem.forEach(e=>e.w*=[4,3,9][i]);m.rv=i==2?0:1;relOf(m)});leave(g,"defeated");leave(x,"defeated");leave(h,"defeated");leave(f,"died");gbTick();const one=G.bye.map(e=>e.id),sub=G.inbox.filter(i=>i.k=="bye"&&i.sub=="funeral").map(i=>i.mid);
+    const s=[f,g,h,x].map(m=>gbHist(m).s);G.n.q+=2;gbTick();return{s,first:one[0]===f.id,n:one.length,fun:sub[0]===f.id,h:one.includes(h.id),later:!!visit(h)}})()`);
+  assert.ok(r.s.slice(1).every(v => v > r.s[0]), "the test needs three stronger histories than the friend who died");
+  assert.deepEqual([r.first, r.n, r.fun, r.h, r.later], [true, 3, true, false, false]);
+});
+test("only the player’s own government leaves the memory of a dismissal; a legislator is never told “you dismissed me”", () => {
+  for (const [who_, push] of [["leg", 0], ["leg", 1], ["gov", 0]]) {
+    const r = J(game(), `(()=>{const a=G.ex.ag.S.find(x=>headOf(x)),h=headOf(a);${who_ == "gov" ? "G.off=1;G.gov=G.me;G.me.P=1;" : ""}const s=STY.cor.mk("S",a,h);s.d.guilty=1;s.d.push=${push};s.stg=1;G.n.q+=2;STY.cor.step(s);return{out:h.out&&h.out.how,t:(h.mem||[]).map(e=>e.t),cr:G.ex.cr.filter(c=>c.k=="fired"&&c.hid==h.id).length}})()`);
+    assert.equal(r.out, "dismissed"); assert.ok(!r.t.includes("you dismissed them"));
+    assert.deepEqual(r.t.filter(t => /dismissed|hearing/.test(t)), who_ == "gov" ? ["your administration dismissed them"] : push ? ["you demanded the hearing that cost them their job"] : []); assert.equal(r.cr, who_ == "gov" ? 1 : 0);
+  }
+  const g = J(game(), `(()=>{const a=G.ex.ag.S.find(x=>headOf(x)),h=headOf(a),s=STY.cor.mk("S",a,h);G.off=1;G.gov=G.me;G.me.P=1;vacate("S",a,"dismissed","you acted on the allegations");const nw=a.head=P[0].id;s.d.guilty=1;s.stg=1;G.n.q+=2;STY.cor.step(s);return{kept:a.head===nw,mem:h.mem.map(e=>e.t),end:JSON.stringify(s)}})()`);
+  assert.equal(g.kept, true, "the successor must not lose the job for what the last one did"); assert.ok(g.mem.includes("you dismissed them")); assert.match(g.end, /had already left/);
+});
+test("an old save’s false dismissal is dropped, and a real one is kept", () => {
+  const r = J(game(), `["corruption finding","you replaced them"].map((why,i)=>{const m=P[i];leave(m,"dismissed");m.mem=[{q:G.n.q,k:"slight",w:-9,t:"you dismissed them",b:0}];m.car=[{q:G.n.q,t:"Dismissed as Attorney General ("+why+")"}];relOf(m);const r0=m.rel;gbTick();return{n:m.mem.length,up:m.rel>r0,how:gbHow(m,{how:"dismissed",q:G.n.q,oq:G.n.q,ch:""})}})`);
+  assert.deepEqual(r, [{ n: 0, up: true, how: "was dismissed, and is out of a job" }, { n: 1, up: false, how: "is out of a job, because you dismissed them" }]);
 });
 test("two people of one kind never use the same lines or end up in the same job", () => {
   const r = J(game(), `Object.keys(CHT).map((k,i)=>{G.bye=[];G.inbox=[];G.n.q+=3;const a=P[2*i],b=P[2*i+1],A=G.me.p;[a,b].forEach(m=>{bond(m,k);m.p=A;leave(m)});gbTick();const x=visit(a).body,y=visit(b).body,w=s=>s.slice(s.indexOf(".")+1).split("In 20")[0];return{k,same:w(x)===w(y),job:gbNow(a,0)===gbNow(b,0),letter:gbNow(a,1)===gbNow(b,1),bad:/undefined|%c/.test(x+y+gbNow(a,0)+gbNow(b,1))}})`);
