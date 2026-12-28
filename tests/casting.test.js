@@ -11,13 +11,15 @@ function game(seed, q, flags = FLAGS, st = "OH") {
   return run;
 }
 const J = (run, s) => JSON.parse(run(`JSON.stringify(${s})`));
-test("known people are painted and never share a face; the unmet show a directory nameplate", () => {
-  const run = game(2, 24);
-  const r = J(run, `(()=>{const K=castKnown(),by={};let miss=0;for(const [id] of K){const e=pfPick(who(id));if(!e){miss++;continue}(by[e.i]=by[e.i]||[]).push(id)}
-   const dup=Object.values(by).filter(a=>a.length>1).length;const st=pid75Stats();return{n:K.size,miss,dup,painted:st.painted,roster:st.roster}})()`);
+test("everyone the player has dealt with is painted and shares no face; the unmet show a directory nameplate", () => {
+  const run = game(3, 24); // this career keeps its seat, so about 90 colleagues are merely seated beside the player
+  const r = J(run, `(()=>{const D=castDealt(),K=castKnown(),by={};let miss=0;for(const [id] of D){const e=pfPick(who(id));if(!e){miss++;continue}(by[e.i]=by[e.i]||[]).push(id)}
+   const dup=Object.values(by).filter(a=>a.length>1).length;const st=pid75Stats();return{n:D.size,seated:K.size-D.size,miss,dup,known:st.known,knownPainted:st.knownPainted,painted:st.painted,roster:st.roster,faces:Object.keys(G.cast.f).length}})()`);
   assert.ok(r.n > 30, "a real cast of known people: " + r.n);
+  assert.ok(r.seated > 50, "and many colleagues who are only seated: " + r.seated);
   assert.equal(r.miss, 0, "every known person has a painting");
   assert.equal(r.dup, 0, "no two known people share a face");
+  assert.deepEqual([r.known, r.knownPainted, r.painted], [r.n, r.n, r.faces], "the statistics report the same thing");
   assert.ok(r.painted < r.roster, "the unmet are not painted");
   const plate = run(`(()=>{const K=castKnown();const m=members("USH").find(x=>!x.P&&!K.has(x.id));return portrait(m,64)})()`);
   assert.match(plate, /class="pt pf-plate pf-plate-[DRI] /);
@@ -151,4 +153,13 @@ test("a face the player could have seen stays with its person: no changes and no
     assert.equal(missing, 0, "everyone the player deals with still has a painting");
     assert.ok(promoted > 0, st + ": the run includes a seat-only colleague who became important");
   }
+});
+test("when the pool runs dry a new acquaintance waits behind a nameplate, and leaders and rivals are still painted", () => {
+  const run = game(5, 4);
+  const r = J(run, `(()=>{const C=G.cast,held=new Set(Object.values(C.f));for(const e of PFL)if(!held.has(e.i))C.rel[e.i]=[G.n.q,0,60,-1];
+   const free=PFL.filter(e=>!held.has(e.i)),g=0,keep=free.filter(e=>e.g===g).slice(0,CAST.KEEP);for(const e of keep)delete C.rel[e.i];
+   const L=[...members("USH"),...members("SH")].filter(m=>!m.P&&C.f[m.id]==null&&!C.old[m.id]&&(lookOf(m).g||0)===g),a=L[0],b=L[1];
+   remember(a,"help",3,"you helped them");const plain=C.f[a.id]==null&&portraitSvg(a,64,"").includes("pf-plate");b.rv=1;pid75Sync("t");
+   return{kept:keep.length,plain,rival:C.f[b.id]!=null,still:C.f[a.id]==null}})()`);
+  assert.deepEqual(r, { kept: 12, plain: true, rival: true, still: true });
 });

@@ -11,14 +11,15 @@
 //  5. State is G.cast only: {v,f:{id:face},pin:{id:1},seen:{id:q},rel:{face:[q,band]},old:{id:face}}. G.cast is optional in saves (no SAVE_VER change).
 // RESERVE: people who are only seated are painted from spare capacity and stop being painted while fewer faces than this are castable, so everyone the player deals with can always get one.
 // WF, CAP: how strongly a general appearance already in use counts against a painting (a seat-only holder counts WF of a known one).
-const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:150,WF:.2,CAP:40,HOME_MAX:160,quiet:0,rank:new Map()};
+const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:180,WF:.2,CAP:40,KEEP:12,HOME_MAX:160,quiet:0,rank:new Map()};
 const castOn=()=>typeof p75On=="function"&&p75On()&&typeof G!="undefined"&&!!G&&!!G.cast&&G.cast.v===1&&!G.cast.off;
 const castMax=(a,b)=>a>b?a:b;
 function castHold(){const C=G.cast;if(C._k===C.f&&C._n===Object.keys(C.f).length&&C._h)return C._h;const h=new Map();for(const id of Object.keys(C.f).map(Number).sort((a,b)=>a-b))if(!h.has(C.f[id]))h.set(C.f[id],id);
  Object.defineProperty(C,"_h",{value:h,enumerable:false,configurable:true,writable:true});Object.defineProperty(C,"_k",{value:C.f,enumerable:false,configurable:true,writable:true});Object.defineProperty(C,"_n",{value:Object.keys(C.f).length,enumerable:false,configurable:true,writable:true});return h}
 // Everyone who belongs to the player's story right now. Pure read. tier "pin" = permanent, "act" = dealt with (while active), "fill" = only seated in the player's own chamber (cast from spare capacity).
-// A routine roll-call vote or a note is not a relationship; a favor, a slight, a betrayal, an agreement or any strong memory is.
-const castSig=e=>e&&!(e.k==="vote"||e.k==="note"||e.k==="met")||Math.abs(e.w||0)>=10;
+// "Dealt with" (castDealt) is pin + act: those people must always have a painting. "fill" people only sit in the same chamber; no painting is owed to them.
+// A roll-call vote is not a dealing, nor is a note that carries no feeling (a job change, a reading of the record). Everything else you and they did together is.
+const castSig=e=>!!e&&(Math.abs(e.w||0)>=10||e.k!=="vote"&&(e.k!=="note"&&e.k!=="met"||Math.abs(e.w||0)>0));
 function castRecent(m,q){for(const e of m.mem||[])if(castSig(e)&&q-e.q<=CAST.LEAVE)return true;return false}
 function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fill:0,act:1,pin:2},put=(id,t)=>{if(typeof id!=="number"||!(id>0))return;if(!K.has(id)||rk[t]>rk[K.get(id)])K.set(id,t)};
  for(const id of pfProminent())put(id,"pin");
@@ -26,6 +27,9 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
  for(const c of cms)put(c.chair,"act");
  try{const A=typeof wrS=="function"?wrS():null;if(A&&A.mt)put(A.mt.id,"pin")}catch(e){}
  const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");if(C.seat&&!C.seat.P)put(C.seat.id,"act");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[])])if(m&&!m.P){put(m.id,"fill");if(!CAST.rank.has(m.id))CAST.rank.set(m.id,1)}}
+ // a meeting this quarter, or an open matter on the desk that this person brought: the player is looking at them
+ for(const id of Object.keys(G.met||{}))if(G.met[id]===q&&castReal(+id))put(+id,"act");
+ for(const it of G.inbox||[])if(it.st==="open"&&castReal(it.mid))put(it.mid,"act");
  for(const s of ((G.sx&&G.sx.st)||[]))if(s.open)for(const c of Object.values(s.cast||{}))if(c&&c.k==="p")put(c.id,"act");
  for(const ch of CHALL){const M=members(ch),big=M.length>CAST.HOME_MAX;
   for(const m of M){if(m.P)continue;
@@ -36,12 +40,14 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
  return K}
 // Who the player is likely to deal with next, in fixed order: home delegation (0), own committees (1), own party caucus in a big chamber (2), everyone in a small chamber (3).
 function castNear(m,mine,home,myCm,big){if(FEDQ(mine)&&m.st===home)return 0;if(myCm.has(m.id))return 1;if(!big)return 3;return m.p===G.me.p?2:null}
+const castReal=id=>{if(typeof id!=="number"||!(id>0))return false;const m=who(id);return!!m&&!m.P};
+function castDealt(){return new Map([...castKnown()].filter(([,t])=>t!=="fill"))}
 function castFaceOf(id){const f=G.cast.f[id];return f==null?null:f}
 function castPlayerFace(){return typeof pid75Player=="function"?pid75Player():null}
 const castType=e=>[e.g,e.hc,e.gl?1:0,e.fh?1:0].join(); // the general appearance of a painting: presentation, hair color, glasses, beard
 function castPick(m,hold,legN,q){const a=lookOf(m),id=m.id,C=G.cast,pe=castPlayerFace(),band=pfBandOf(ageFor(m)),ix=pfIdx();
  const gate=e=>{const r=C.rel[e.i];return!r||String(r[3])===String(id)||q-r[0]>=CAST.GAP};
- const prev=C.old[id];if(prev&&ix.has(prev)&&!hold.has(prev)&&prev!==pe&&gate({i:prev})&&pfCompatible(a,ix.get(prev)))return prev;
+ const prev=C.old[id];if(prev&&ix.has(prev)&&!hold.has(prev)&&prev!==pe&&gate({i:prev}))return prev; // whatever they were first matched on, it is their face
  const bandPen=e=>{const r=C.rel[e.i];return r&&Math.abs(r[1]-band)<2?12:0};
  const score=e=>pfCost(a,e)+pfHash(id,e.i)*.9+(legN.get(e.i)||0)*2.5+bandPen(e);
  let L=PFL.filter(e=>e.i!==pe&&!hold.has(e.i)&&gate(e)&&pfCompatible(a,e)).map(e=>({e,c:score(e)}));
@@ -61,9 +67,11 @@ function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
   const f=C.f[id],m=who(id);C.rel[f]=[q,m?pfBandOf(ageFor(m)):0,CAST.GAP,id];C.old[id]=f;delete C.f[id]}
  let hold=castHold();const legN=new Map();
  const order=[...K].filter(([id])=>C.f[id]==null).sort((a,b)=>({pin:0,act:1,fill:2}[a[1]])-({pin:0,act:1,fill:2}[b[1]])||(a[1]==='fill'?(CAST.rank.get(a[0])||0)-(CAST.rank.get(b[0])||0):0)||a[0]-b[0]);
- for(const [id,t] of order){const m=who(id);if(!m||m.P)continue;if(t==="fill"&&castAvail()<CAST.RESERVE)break;const f=castPick(m,hold,legN,q);if(f){C.f[id]=f;hold=castHold()}}
+ for(const [id,t] of order){const m=who(id);if(!m||m.P)continue;if(t==="fill"&&castAvail()<CAST.RESERVE)break;if(t==="act"&&!castSpare(m,hold))continue;const f=castPick(m,hold,legN,q);if(f){C.f[id]=f;hold=castHold()}}
  for(const f of Object.keys(C.rel))if(q-C.rel[f][0]>CAST.GAP*2)delete C.rel[f];
  return castStats()}
+// The last few faces that could suit a person are kept for the people who matter for good (rivals, allies, mentors, leaders). Their own old face is always theirs.
+function castSpare(m,hold){const C=G.cast,a=lookOf(m),g=a.g==null?0:a.g,q=G.n.q;if(C.old[m.id]&&!hold.has(C.old[m.id]))return true;let n=0;for(const e of PFL)if(e.g===g&&!hold.has(e.i)&&!(C.rel[e.i]&&q-C.rel[e.i][0]<CAST.GAP)&&++n>CAST.KEEP)return true;return false}
 function castAvail(){const C=G.cast,held=new Set(Object.values(C.f)),pe=castPlayerFace();let cool=0;for(const f of Object.keys(C.rel))if(!held.has(f)&&f!==pe&&G.n.q-C.rel[f][0]<CAST.GAP)cool++;return PFL.length-held.size-cool-(pe&&!held.has(pe)?1:0)}
 function castStats(){const C=G.cast,R=pid75Roster(),K=castKnown(),by=new Map();let painted=0,known=0,kPainted=0,fill=0,fillPainted=0;
  for(const [,id,m] of R){const f=castFaceOf(id);if(f){painted++;by.set(f,(by.get(f)||0)+1)}}
@@ -100,4 +108,9 @@ portraitSvg=function(m,sz,cls){if(castOn()&&m&&!m.P&&pfOn()&&!pfPick(m))return c
 const _castRemember=remember;
 remember=function(m,k,w){const r=_castRemember.apply(this,arguments);
  try{if(castOn()&&!CAST.quiet&&castSig({k,w})&&m&&!m.P&&typeof m.id==="number"&&m.id>0&&G.cast.f[m.id]==null&&who(m.id)===m)castNow(m)}catch(e){}return r};
-function castNow(m){const C=G.cast,q=G.n.q;C.seen[m.id]=q;C.met[m.id]=1;const f=castPick(m,castHold(),new Map(),q);if(f){C.f[m.id]=f;castHold()}}
+// Sitting down with somebody, or finding their request on the desk, is a first encounter too: they are painted on that same screen.
+function castMeet(id){if(!castOn()||CAST.quiet||!castReal(id))return false;const m=who(id);if(G.cast.f[id]==null){castNow(m);return G.cast.f[id]!=null}G.cast.met[id]=1;G.cast.seen[id]=G.n.q;return false}
+const _castTalk=talk,_castPost=post;
+talk=function(mid){const r=_castTalk.apply(this,arguments);if(G.met&&G.met[mid]===G.n.q&&castMeet(mid))render();return r};
+post=function(){const it=_castPost.apply(this,arguments);if(it&&it.st==="open")castMeet(it.mid);return it};
+function castNow(m){const C=G.cast,q=G.n.q;C.seen[m.id]=q;C.met[m.id]=1;const h=castHold(),f=castSpare(m,h)?castPick(m,h,new Map(),q):null;if(f){C.f[m.id]=f;castHold()}}

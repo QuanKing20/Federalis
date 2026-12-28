@@ -13,7 +13,9 @@ Not a real-world institution, so no external sources apply; this note records th
 | 257 / 259 | Wrong. My first harness passed the launcher's switches (`ch57cat=1`) after the scripts had loaded, so the twelve `ch57cat` identities were never added (185 + 36 + 36 = 257). `tests/lib/desktop-runtime.js` now takes the query before loading, and `tests/casting.test.js` asserts the pool is exactly the 269 on disk, `cast301` to `cast312` included. The 259 in the first report was not reproduced. |
 
 ## Rules (`src/casting.js`, tests in `tests/casting.test.js`)
-1. **Who is cast** (`castKnown`): *pinned* people (leaders, governor, President, justices, agency heads, rivals, betrayers, anyone with |standing| 40 or more, mentor, nominees) keep a face for life, including after they leave office. *Dealt with* people (committee chairs of the player's chamber, anyone with a memory in the last 16 quarters, campaign field, open story cast) hold a face while active. *Likely next* people get a face from spare capacity, in this fixed order: the player's home-state delegation, members of the player's own committees, campaign hopefuls, then the player's party caucus in a big chamber (everyone in a chamber of 160 seats or fewer). Only while the player holds office, and only while at least 150 faces remain castable, so every new meaningful encounter still gets a painting. Routine roll-call votes and notes do not count as dealings (a favor, slight, betrayal, agreement or any strong memory does).
+1. **Who is cast** (`castKnown`): *pinned* people (leaders, governor, President, justices, agency heads, rivals, betrayers, anyone with |standing| 40 or more, mentor, nominees) keep a face for life, including after they leave office. *Dealt with* people (committee chairs of the player's chamber, anyone with a memory in the last 16 quarters, campaign field, open story cast) hold a face while active. *Likely next* people get a face from spare capacity, in this fixed order: the player's home-state delegation, members of the player's own committees, campaign hopefuls, then the player's party caucus in a big chamber (everyone in a chamber of 160 seats or fewer). Only while the player holds office, and only while at least 180 faces remain castable, so every new meaningful encounter still gets a painting. Routine roll-call votes and notes do not count as dealings (a favor, slight, betrayal, agreement or any strong memory does).
+   *What counts as dealt with* (`castDealt` = pinned + dealt with; nobody in it may lack a painting while the library lasts): also anyone the player sat down with this quarter, anyone with an open matter on the player's desk, and anyone holding a note about something the two did together. They are painted on that same screen (`castMeet`). `castKnown` additionally lists the "fill" people, who only sit in the same chamber and are owed nothing; `pid75Stats()` reports them apart (`known`/`knownPainted`, `seated`/`seatedPainted`; `painted` counts every face held, including people no longer active).
+   *Corrected 2026-12-28:* a first meeting or a letter could show a nameplate, because only a weighty memory led to a painting.
 2. **Everyone else** shows a directory nameplate (initials, party colour, seat). Nothing is drawn at random and nothing is allocated while rendering.
 3. **Release and recycling.** A face, once shown, belongs to that person. It is kept while they hold any seat, then until they have been out of the story for 16 quarters (4 if the player never dealt with them). After that nobody else may have it for **60 quarters (15 years)**, and then preferably at a different age stage (a same-stage reuse costs 12 points). A returning person gets their own old face back. *Corrected 2026-12-27:* seat-only faces used to be reusable after 8 quarters, although the player could already have seen them; a colleague promoted later could then get a second face, and 604 faces moved to someone else inside 15 years across 16 test careers of 48 quarters. Now both counts are zero.
 4. **No twins.** A known person never receives a face another person holds.
@@ -50,10 +52,10 @@ Largest group sharing one general appearance among important people, mean (maxim
 | Quarter | 194b11f2 | Now |
 |---|---|---|
 | 0 | 3.8 (4) | 3.8 (4) |
-| 12 | 5.6 (10) | 5.0 (7) |
-| 24 | 6.1 (8) | 5.5 (7) |
-| 36 | 7.1 (11) | 5.6 (7) |
-| 48 | 7.3 (11) | 6.3 (8) |
+| 12 | 5.6 (10) | 4.5 (6) |
+| 24 | 6.1 (8) | 5.2 (7) |
+| 36 | 7.1 (11) | 5.8 (7) |
+| 48 | 7.3 (11) | 6.0 (8) |
 
 It still rises. Pushing it lower would mean changing faces already given, which is not allowed, and the library itself is uneven: 77 of its 269 identities are dark-haired women without glasses.
 
@@ -61,7 +63,8 @@ It still rises. Pushing it lower would mean changing faces already given, which 
 `ch80.css` hid every image in the People header, including the leader portraits in the strip (six empty circles in the base build too); it now hides only the scene paint.
 
 ## Known limits
-- Fewer seat-only colleagues are painted (about 117 people at the start instead of 144, and 109 instead of 184 after 12 years); the rest show nameplates. This is the price of never moving a face early. Everyone dealt with is painted.
+- Fewer seat-only colleagues are painted (about 89 people at the start instead of 144, and 111 instead of 184 after 12 years); the rest show nameplates until the player deals with them. This is the price of never moving a face early and of always having one for the next encounter.
+- The library can still run dry. `tools/casting/scan.js` meets a stranger every quarter: in 96 careers of 48 quarters (OH, NH, TX, VT, CA, GA, NY, FL; two seeds; both parties; seat lost, state House held, U.S. House held) nobody dealt with lacked a painting. In four careers of 160 quarters played that way, new acquaintances began to wait behind nameplates at quarters 58 to 68. The last 12 suitable faces are kept for pinned people (`KEEP`), and none of those was ever without one.
 - After the 15 years a face may be recast, as the owner approved. If its first holder returns to prominence later than that they get a new one: 4 people in four 40-year test careers; the two traced had been gone 23 and 35 years.
 - A very long career pins every leader forever; at about 200 pinned people the pool would run short and the nameplate takes over for the least important. Watch `pinned` in `pid75Stats()`.
 - A chamber larger than 160 seats (the U.S. House, New Hampshire) shows nameplates for members the player has not dealt with. That is the intended directory look.
