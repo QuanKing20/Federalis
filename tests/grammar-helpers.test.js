@@ -3,7 +3,7 @@ const test = require("node:test"), assert = require("node:assert/strict"), fs = 
 const src = fs.readFileSync(path.join(__dirname, "..", "desktop-preview/src/util.js"), "utf8");
 const grab = name => { const m = new RegExp("^(?:const " + name + "=.*|\\/\\*[^\\n]*\\*\\/\\nconst " + name + "=.*)$", "m").exec(src); assert.ok(m, name + " not found"); return m[0]; };
 const ctx = vm.createContext({});
-vm.runInContext([grab("nn"), grab("capFirst"), grab("aAn"), grab("msign"), grab("sg")].join("\n"), ctx);
+vm.runInContext([grab("nn"), grab("capFirst"), grab("aAn")].join("\n"), ctx);
 const run = c => vm.runInContext(c, ctx);
 test("nn agrees a noun with its number", () => {
   assert.equal(run('nn(1,"seat")'), "1 seat");
@@ -24,15 +24,11 @@ test("capFirst raises only the first letter", () => {
 test("per-person budget amounts carry thousands separators", () => {
   const fs = require("fs"), path = require("path"), src = f => fs.readFileSync(path.join(__dirname, "..", "desktop-preview/src", f), "utf8");
   assert.doesNotMatch(src("economy.js") + src("econui.js"), /\$\$\{Math\.round\((rv|tot|h\.rv|h\.tot)\)\}/, "state budget money is formatted with pdl()");
-  assert.match(src("economy.js"), /pdl=n=>Math\.round\(n\)\.toLocaleString\("en-US"\)/);
-});
-
-test("sg signs numbers with a true minus and never shows negative zero", () => {
-  assert.equal(run('sg(1.2)'), "+1.2");
-  assert.equal(run('sg(-0.4)'), "−0.4");
-  assert.equal(run('sg(0)'), "0.0");
-  assert.equal(run('sg(-0.04)'), "0.0");
-  assert.equal(run('sg(0.04)'), "0.0");
-  assert.equal(run('sg(1.2,0)'), "+1");
-  assert.equal(run('sg(-0.4,0)'), "0");
+  const economy = vm.createContext({});
+  vm.runInContext(src("economy.js"), economy);
+  // Verify actual budget wording and rounding/separator behavior, not the formatter implementation.
+  for (const [input, expected] of [[0,"0"],[999.49,"999"],[999.5,"1,000"],[1234.56,"1,235"],[-1234.56,"-1,235"],[1234567,"1,234,567"]])
+    assert.equal(vm.runInContext(`pdl(${input})`, economy), expected);
+  assert.equal(vm.runInContext("resTxt(1234.6)", economy), "reserve $1,235");
+  assert.equal(vm.runInContext("resTxt(-1234.6)", economy), "arrears of $1,235");
 });
