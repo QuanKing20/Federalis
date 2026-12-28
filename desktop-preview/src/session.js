@@ -1,6 +1,6 @@
 "use strict";
 // Launch-session guard. Shows which build is open, and says so in plain words when the launcher window has been closed, an older
-// version is running, or index.html was opened straight from the folder. Touches no game state, creates no people and uses no random numbers.
+// version is running. A page opened straight from the folder plays the same game; the title screen says where PLAY-REPUBLIC careers are (save-browser.js). Touches no game state, creates no people and uses no random numbers.
 (function(){
  // The test harness loads this file into a stub document: do nothing there.
  if(typeof document==="undefined"||typeof location==="undefined"||!document.head||!document.createElement||typeof document.addEventListener!=="function"||typeof fetch!=="function"&&!/^file:/.test(location.protocol||""))return;
@@ -16,8 +16,6 @@
  const boot=()=>{
   if(FILE){
    tag("Opened from a file");
-   const n=note("rp-file","<b>This page was opened directly from the folder.</b> Careers saved here are kept apart from careers saved by the launcher. Close this tab and double-click <b>PLAY-REPUBLIC.cmd</b> to play the normal way. <button type='button' id='rp-file-x'>Dismiss</button>");
-   n.shadowRoot.querySelector("#rp-file-x").addEventListener("click",()=>n.remove());
    return;
   }
   if(!HTTP)return;

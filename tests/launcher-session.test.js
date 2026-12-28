@@ -62,8 +62,8 @@ test("the page reports a closed launcher, a different running build, and a page 
   assert.match(await p.evaluate(()=>document.getElementById("rp-build").shadowRoot.textContent.replace(/^[^]*}/,"").trim()),/^Build [0-9a-f]{8}$/);
   g.server.close();g.server.closeAllConnections();
   await p.waitForSelector("#rp-down",{state:"attached",timeout:15000});assert.match(await p.evaluate(()=>document.getElementById("rp-down").shadowRoot.querySelector(".n").textContent),/game window was closed.*PLAY-REPUBLIC\.cmd/s);
-  const f=await b.newPage();await f.goto("file://"+path.join(root,"index.html"));await f.waitForSelector("#rp-file",{state:"attached",timeout:8000});
-  assert.match(await f.evaluate(()=>document.getElementById("rp-file").shadowRoot.querySelector(".n").textContent),/opened directly from the folder.*PLAY-REPUBLIC\.cmd/s);
+  const f=await b.newPage();await f.goto("file://"+path.join(root,"index.html"));await f.waitForSelector("#rp-build",{state:"attached",timeout:8000});
+  assert.match(await f.evaluate(()=>document.getElementById("rp-build").shadowRoot.textContent),/Opened from a file/);assert.equal(await f.locator("#rp-file").count(),0,"a page opened from the folder is a normal way to play; no warning bar");
  }finally{await b.close();try{g.server.close()}catch(e){}}
 });
 test("the background game ends by itself when no tab ever uses it, and leaves a plain trail",async t=>{
@@ -73,6 +73,7 @@ test("the background game ends by itself when no tab ever uses it, and leaves a 
  // Copy only the launcher, with a one-file inventory, so the child starts fast and writes its trail into a scratch folder.
  const prof2=path.join(dir,"tools","runtime-profile");fs.mkdirSync(prof2,{recursive:true});
  for(const f of ["launch.cjs","desktop.cjs"])fs.copyFileSync(path.join(prof,f),path.join(prof2,f));
+ fs.mkdirSync(path.join(dir,"src"));fs.copyFileSync(path.join(root,"src","play-settings.js"),path.join(dir,"src","play-settings.js")); // the shared list of settings the launcher reads
  fs.writeFileSync(path.join(dir,"index.html"),"x");const crypto=require("crypto"),sha=b=>crypto.createHash("sha256").update(b).digest("hex");
  const inv=JSON.stringify({"index.html":sha("x")},null,2)+"\n";fs.writeFileSync(path.join(prof2,"inventory.json"),inv);
  let l=fs.readFileSync(path.join(prof2,"launch.cjs"),"utf8").replace(/const INVENTORY_SHA="[0-9a-f]{64}"/,'const INVENTORY_SHA="'+sha(inv)+'"');fs.writeFileSync(path.join(prof2,"launch.cjs"),l);
