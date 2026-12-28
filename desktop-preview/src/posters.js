@@ -22,5 +22,16 @@ function ppPal(m){
  return m.p==="D"||m.p==="R"?m.p:"N"}
 // The opening: no color until the party step is reached.
 const ppNew=()=>NG.pa==="I"||!(NG.prm||MN.step>=2)?"N":NG.pa;
-const ppSrc=(f,p)=>ppOn()?`assets/posters/${f}.svg#${PP_PAL[p]?p:"N"}`:`assets/portraits/${f}.webp`;
+// sz: from 600 on the picture is shown larger than it is, and the X version of the same colors keeps its edges sharp.
+const ppSrc=(f,p,sz)=>ppOn()?`assets/posters/${f}.svg#${PP_PAL[p]?p:"N"}${sz>=600?"X":""}`:`assets/portraits/${f}.webp`;
 const ppAttr=p=>ppOn()?`data-pp="${p}" `:"";
+// ---- step 1: the chosen face in all three colors. Looking only: the party is chosen in step 3.
+let PPV=null; // the color being looked at (null: the character's own)
+const ppSeen=()=>PPV||ppNew();
+function ppLook(k){PPV=k===ppNew()?null:k;pvUp();if(hasDom())document.querySelector('[data-k="pp-c'+k+'"]')?.focus({preventScroll:true})}
+function ppTrio(e,age){return ppOn()?`<div class="pp-trio" role="group" aria-label="See this face in each party's color">${[["D","Democrat"],["R","Republican"],["N","Independent"]].map(([k,l])=>`<button type="button" data-k="pp-c${k}" class="${ppSeen()===k?"on":""}" aria-pressed="${ppSeen()===k}" aria-label="${l} color" onclick="ppLook('${k}')">${pfThumb(e,age,96,k)}<small>${l}</small></button>`).join("")}</div>`:""}
+// ---- choosing a party: the new color is printed over the old one. Remembers what was on the wall last; a page drawn again in the middle goes on where it was.
+const PPI={who:null,now:null,from:null,at:-1e9,MS:900};
+function ppInk(m){if(!ppOn()||!ngHasPortrait())return "";const c=ppPal(m),w=m.app&&m.app.pid,t=typeof performance!="undefined"?performance.now():0;
+ if(PPI.who===w&&PPI.now&&PPI.now!==c){PPI.from=PPI.now;PPI.at=t}else if(PPI.who!==w)PPI.at=-1e9;PPI.who=w;PPI.now=c;
+ return t-PPI.at<PPI.MS&&PPI.from!==c?`<span class="pp-was" aria-hidden="true" style="animation-delay:${Math.round(PPI.at-t)}ms">${pfImg({...m,pp:PPI.from},640,"").replace('loading="lazy"','loading="eager"')}</span>`:""}

@@ -65,8 +65,8 @@ function prEffects(i){
 function prFxH(){const [t,L]=prEffects(MN.step);return `<b class="pr-fxt">${t}</b><ul>${L.join("")}</ul>`}
 // ---- the person who stands beside every step
 function prPersonH(){const bg=careerBackground(BGS.find(b=>b.id===NG.bg)||BGS[0],NG.age),nm=NG.nm.trim(),i=MN.step;
- return `<div class="pr-face op-person">${ngHasPortrait()?ngPort(640,0,1).replace('loading="lazy"','loading="eager"'):""}</div>
- <div class="pr-plate"><h2${nm?"":' class="un"'}>${esc(nm||"Your name here")}</h2><p>${i>=2?partyLab()+" · ":""}Age ${NG.age}${i>=4?" · "+esc(sn(NG.st)):""}</p>${i>=3?`<p class="pr-life">${esc(PR_CAP(bg.job))}${i===5?" · "+(NG.start==="office"?"State legislator":NG.start==="organizer"?"Community organizer":"Private citizen"):""}</p>`:""}</div>`}
+ return `<div class="pr-face op-person">${ngHasPortrait()?ngPort(640,0,1).replace('loading="lazy"','loading="eager"')+ppInk(ngMe()):""}</div>
+ <div class="pr-plate" ${ppAttr(ppPal(ngMe()))}><h2${nm?"":' class="un"'}>${esc(nm||"Your name here")}</h2><p>${i>=2?partyLab()+" · ":""}Age ${NG.age}${i>=4?" · "+esc(sn(NG.st)):""}</p>${i>=3?`<p class="pr-life">${esc(PR_CAP(bg.job))}${i===5?" · "+(NG.start==="office"?"State legislator":NG.start==="organizer"?"Community organizer":"Private citizen"):""}</p>`:""}</div>`}
 let PR_AT=null; // the step last drawn, so a page fades in when it opens and never while it is being edited
 function prWizardH(o){const i=MN.step,moved=PR_AT!==i;PR_AT=i;const L=o.labels();
  return `<main class="pr pr-wiz op-step-${i}${moved?" pr-in":""}">${prRoomH(prStepRoom(i))}
@@ -80,7 +80,7 @@ function prWizardH(o){const i=MN.step,moved=PR_AT!==i;PR_AT=i;const L=o.labels()
 // Pointing at a face (or reaching it with the arrow keys) shows it large before it is chosen.
 function cwPeek(id){if(!hasDom())return;const pv=document.querySelector(".pr-wiz.op-step-0 #pv");if(!pv)return;const old=pv.querySelector(".cw-peek"),e=id&&id!==cwPid()?pfIdx().get(id):null;
  if(!e){if(old)old.remove();return}if(old&&old.dataset.i===id)return;const d=document.createElement("div");d.className="cw-peek";d.dataset.i=id;d.setAttribute("aria-hidden","true");
- d.innerHTML=pfThumb(e,NG.age,640).replace('loading="lazy"','loading="eager"')+`<p>${esc(cwDesc(e))}</p>`;pv.append(d);if(old)old.remove()}
+ d.innerHTML=pfThumb(e,NG.age,640,ppSeen()).replace('loading="lazy"','loading="eager"')+`<p>${esc(cwDesc(e))}</p>`;(pv.querySelector(".cw-big")||pv).append(d);if(old)old.remove()}
 if(typeof document!=="undefined"&&document.addEventListener){
  const tile=e=>e.target&&e.target.closest?e.target.closest(".cw-t"):null;
  // The page moving under a resting mouse (scrolling, arrow keys, a redraw) also fires mouseover: only a mouse that really moved counts.

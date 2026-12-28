@@ -8,12 +8,19 @@ DQuann chose the look from samples ("this is perfect i like the csampiagn poster
 3. **Skin tone.** The first version made dark skin too light. Now each person's face is measured in the paintings (CIE L*, median of seven ages, `skin.json`) and combined with the light, medium or dark label given by eye. Medians: light 56.5, medium 52.2, dark 42.7. Darker skin fills with the middle tones; cream is only the highlight. The skin filter in the menu uses the same labels.
 4. **Color.** One file holds the three color sets; the end of its address (#D, #R, #N) picks one. So nothing is stored three times and a change of party changes the color at once.
 
+5. **Large view.** The end of the address with an X (#DX, #RX, #NX) draws the same picture with sharper steps between the tones, for a poster shown larger than 480 by 600. No second, larger file is needed.
+
 Making everything again from the kept cutouts gives the same files byte for byte.
 
 ## Who gets which color (`ppPal`, src/posters.js)
 - Blue and red follow the party badge the game shows next to a name, also for governors, cabinet members and candidates.
 - Plum: independents (also those who caucus with a party), judges, constituents and neighbors, heads of private companies, your own staff, and a new character until the party step.
 - Judges are plum although the game knows which party appointed them, so that a color never says that a judge votes with a party. A deliberate simplification.
+
+## In the opening
+- The large portrait is a printed poster with a paper margin. After step 1 the character's name is printed on it, on a plate in the party's color.
+- Step 1 shows the chosen face in blue, red and plum. Looking at a color chooses nothing.
+- When the party changes, the new color is printed over the old one (0.9 seconds; at once with reduced motion).
 
 ## People not used in new careers (`PF_OUT`)
 - DQuann took out studio0015, studio0017, studio0018, studio0019, studio0024 and studio0028.

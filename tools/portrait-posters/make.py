@@ -102,10 +102,17 @@ def whole(a):  # one person: loose pieces of furniture or wall are dropped
 def webp(g,a,L=3,A=5):  # gray 0, 1/3, 2/3, 1 with a few steps between for smooth edges
     s=255/(3*L);g=(np.round(g/s)*s).round().astype(np.uint8);a=(np.round(a/255*A)*255/A).round().astype(np.uint8);g[a==0]=0
     b=io.BytesIO();Image.fromarray(np.dstack([g,g,g,a])).save(b,'WEBP',lossless=True,quality=75,method=4);return b.getvalue()
-_t=lambda k,i:" ".join("%.3f"%(int(c[1+2*i:3+2*i],16)/255) for c in PAL[k][:4])
-_F="".join('<filter id="%s" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feComponentTransfer>%s</feComponentTransfer></filter>'%(k.lower(),"".join('<feFunc%s type="table" tableValues="%s"/>'%(c,_t(k,i)) for i,c in enumerate("RGB"))) for k in PAL)
-_S="rect{fill:%s}image{filter:url(#n)}"%PAL["N"][4]+"".join("#%s:target~rect{fill:%s}#%s:target~image{filter:url(#%s)}"%(k,PAL[k][4],k,k.lower()) for k in "DR")
-def wrap(b):return '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 480 600"><style>%s</style>%s<g id="D"/><g id="R"/><g id="N"/><rect width="480" height="600"/><image width="480" height="600" href="data:image/webp;base64,%s"/></svg>\n'%(_S,_F,base64.b64encode(b).decode())
+_t=lambda k,i:[int(c[1+2*i:3+2*i],16)/255 for c in PAL[k][:4]]
+def _table(k,i,sharp):  # sharp: flat steps with a short slope between them, so an enlarged edge is a clean line and not a blur
+    t=_t(k,i);v=t if not sharp else [t[min(q//8,2)]+(t[min(q//8,2)+1]-t[min(q//8,2)])*min(1,max(0,(q/8-min(q//8,2)-.5)*4+.5)) for q in range(25)]
+    return " ".join("%.3f"%x for x in v)
+def _filter(k,sharp):
+    f="".join('<feFunc%s type="table" tableValues="%s"/>'%(c,_table(k,i,sharp)) for i,c in enumerate("RGB"))
+    return '<filter id="%s" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">%s<feComponentTransfer>%s</feComponentTransfer></filter>'%(k.lower()+"x"*sharp,'<feGaussianBlur stdDeviation=".7"/>' if sharp else "",f+('<feFuncA type="linear" slope="3" intercept="-1"/>' if sharp else ""))
+IDS=[k+x for k in "DRN" for x in ("","X")]  # the end of the address: the color set, and X for a poster shown larger than the picture itself
+_F="".join(_filter(k,x) for k in "DRN" for x in (0,1))
+_S="rect{fill:%s}image{filter:url(#n)}"%PAL["N"][4]+"".join("#%s:target~rect{fill:%s}#%s:target~image{filter:url(#%s)}"%(i,PAL[i[0]][4],i,i.lower()) for i in IDS if i!="N")
+def wrap(b):return '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 480 600"><style>%s</style>%s%s<rect width="480" height="600"/><image width="480" height="600" href="data:image/webp;base64,%s"/></svg>\n'%(_S,_F,''.join('<g id="%s"/>'%i for i in IDS),base64.b64encode(b).decode())
 def make(n):
     cv2.setNumThreads(1);i=n[:-1];g,a=poster(painting(n),whole(cutout(n)),dict(T0,**skin_tone(SKIN[i],TAG[i])))
     s=wrap(webp(g,a));open(OUT+n+'.svg','w',newline='\n').write(s);return len(s)
