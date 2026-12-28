@@ -75,7 +75,7 @@ function sxOptsH(s,a){
  const btn=(o,i)=>{const q=split(o.l),cost=q.c?`<small class="opt-cost">${esc(q.c)}</small>`:"";// No option is primary by position: a bright key marks what the game recommends, and a story
  // option never is. Every live option reads as available, equally weighted.
  const rec=o.rec?" rec":"";return o.lock?`<button class="s lk" disabled title="${esc(o.lock)}">${esc(q.t)}${cost}<small>${esc(o.lock)}</small></button>`:`<button class="s av${rec}" onclick="sxDo(${s.id},'${o.id}',${s.stg},${s.due},${s.askId??'null'})">${esc(q.t)}${cost}</button>`};
- const pk=a.opts.filter(o=>o.pick&&!o.lock&&typeof who=="function"&&who(o.pick.mid)),ph=pk.length>1&&typeof pickPeopleH=="function"?pickPeopleH(pk.map(o=>{const q=split(o.l);return{m:who(o.pick.mid),role:o.pick.role,want:o.pick.want,btn:q.t,cost:q.c,go:`sxDo(${s.id},'${o.id}',${s.stg},${s.due},${s.askId??'null'})`}}),{label:a.t}):"",rest=ph?a.opts.filter(o=>!pk.includes(o)):a.opts;
+ const pk=a.opts.filter(o=>o.pick&&!o.lock&&typeof who=="function"&&who(o.pick.mid)),ph=pk.length>1&&typeof pickPeopleH=="function"?pickPeopleH(pk.map(o=>{const q=split(o.l);return{m:who(o.pick.mid),role:o.pick.role,want:o.pick.want,btn:pickBtn(q.t,who(o.pick.mid)),cost:q.c,go:`sxDo(${s.id},'${o.id}',${s.stg},${s.due},${s.askId??'null'})`}}),{label:a.t}):"",rest=ph?a.opts.filter(o=>!pk.includes(o)):a.opts;
  if(!rest.some(o=>o.g))return ph+`<div class="opts">${rest.map(btn).join(" ")}</div>`;
  const gs=[];rest.forEach((o,i)=>{const k=o.g||"Other";let g=gs.find(x=>x.k==k);if(!g)gs.push(g={k,o:[]});g.o.push([o,i])});
  return ph+gs.map(g=>`<div class="og"><small class="m decision-group-label">${esc(g.k)}</small><div class="opts">${g.o.map(x=>btn(x[0],x[1])).join(" ")}</div></div>`).join("")}

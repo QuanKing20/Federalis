@@ -532,12 +532,13 @@ test("launcher: shared choose-a-person layout works on an inbox card and a story
       const M = members("SH").filter(m => !m.P && m.p == "R").slice(0, 3);
       G.inbox = [{ id: G.iid++, k: "ask", sub: "x", q: G.n.q, due: G.n.q + 3, st: "open", t: "Who carries it?", body: "A body.", opts: [...M.map((m, i) => ({ id: "c" + i, l: `Ask Rep. ${m.nm} to carry it (1 slot)`, pick: { mid: m.id, role: "Role " + i, want: "Want " + i } })), { id: "no", l: "Not now" }] }];
       G.intro = 0; QREP = null; G.mm = []; tab = "Office"; render();
-      const cards = [...document.querySelectorAll(".pp .pp-c")].map(c => ({ n: c.querySelector(".pp-n").textContent, party: c.querySelector(".pp-party").textContent, face: !!c.querySelector("svg,img"), role: c.querySelector(".pp-role").textContent, want: c.querySelector(".pp-want").textContent, btn: c.querySelector("button").textContent, tab: c.querySelector("button").tabIndex }));
+      const cards = [...document.querySelectorAll(".pp .pp-c")].map(c => ({ n: c.querySelector(".pp-n").textContent, party: c.querySelector(".pb").textContent, face: !!c.querySelector("svg,img"), role: c.querySelector(".pp-role").textContent, want: c.querySelector(".pp-want").textContent, btn: c.querySelector("button").textContent, tab: c.querySelector("button").tabIndex }));
       const plain = [...document.querySelectorAll(".it > div > button")].map(b => b.textContent);
       const m0 = M[0], st = sxOptsH({ id: 1, stg: 0, due: G.n.q + 1, askId: null }, { t: "Pick", opts: [{ id: "sa", l: `Back ${m0.nm}`, pick: { mid: m0.id, role: "R1", want: "W1" } }, { id: "sb", l: `Back ${M[1].nm} (1 slot)`, pick: { mid: M[1].id, role: "R2", want: "W2" } }, { id: "ign", l: "Stay out of it" }] });
-      return { cards, plain, names: M.map(m => m.nm), story: st, solo: pickPeopleH([{ m: m0, go: "x" }]) };
+      return { auto: pickRole(M[0]), outLight: !!document.querySelector(".it button.pp-out"), cards, plain, names: M.map(m => m.nm), story: st, solo: pickPeopleH([{ m: m0, go: "x" }]) };
     });
-    assert.equal(r.cards.length, 3, JSON.stringify(r).slice(0, 900)); r.cards.forEach((c, i) => { assert.equal(c.n, r.names[i]); assert.match(c.party, /^[DRI]$/); assert.ok(c.face, "a face"); assert.equal(c.role, "Role " + i); assert.match(c.want, new RegExp("Want " + i)); assert.match(c.btn, /1 slot/); });
+    assert.equal(r.cards.length, 3, JSON.stringify(r).slice(0, 900)); r.cards.forEach((c, i) => { assert.equal(c.n, r.names[i]); assert.match(c.party, /^[DRI]$/); assert.ok(c.face, "a face"); assert.equal(c.role, "Role " + i); assert.match(c.want, new RegExp("Want " + i)); assert.match(c.btn, /1 slot/); assert.ok(!c.btn.includes(r.names[i]) && /^Ask to carry it/.test(c.btn), "the name is above, the button keeps the action: " + c.btn); });
+    assert.match(r.auto, /^[A-Z].* · \d+ years? in the State House$/, "default role is job and years, no party letter: " + r.auto); assert.ok(r.outLight, "the way out is the light button");
     assert.deepEqual(r.plain, ["Not now"], "only the non-person options stay as plain buttons: " + JSON.stringify(r.plain));
     assert.match(r.story, /class="pp pp-2"/); assert.match(r.story, /Stay out of it/); assert.ok((r.story.match(/class="pp-c"/g) || []).length === 2); assert.match(r.story, /sxDo\(1,'sa'/);
     assert.equal(r.solo, "", "one person is not a choice");

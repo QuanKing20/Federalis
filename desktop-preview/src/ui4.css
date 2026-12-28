@@ -2716,7 +2716,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 .it .pp{--pp-ink:#2a2218;--pp-mut:#4e4330;--pp-bg:#fffaf0;--pp-line:#c9b98f;--pp-gold:#7a5a12}
 .pp-c{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--pp-line);border-radius:10px;background:var(--pp-bg);color:var(--pp-ink)}
 .pp-top{display:flex;align-items:center;gap:10px}
-.pp-top svg,.pp-top img{flex:none;border-radius:50%;border:2px solid var(--pp-gold)}
+.pp-top>img,.pp-top>svg{flex:none;border-radius:50%;border:2px solid var(--pp-gold)}
 .pp-n{display:block;font-size:1.05rem;line-height:1.2;color:var(--pp-ink)}
 .pp-party{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;font-size:.74rem;font-weight:700;letter-spacing:.06em;color:#fff}
 .pp-party.pp-D{background:#2f5f9e}.pp-party.pp-R{background:#a83a34}.pp-party.pp-I{background:#6b5a8c}
@@ -2747,3 +2747,11 @@ html body .op .op-route button span{display:none!important}
 html body .op .op-stage{min-height:0!important;height:100vh!important}
 html body .op .op-stage #stp{overflow:auto;min-height:0}
 }
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pf-plate b{color:#f4f1ea !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pf-plate u{color:var(--pc) !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pf-plate s,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pf-plate i{color:#f4f1ea !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .pp .pp-top .pb{margin-top:3px;display:inline-block}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-desk .it .pp ~ div > button:first-of-type:not(.lnk){background:#fffaf0 !important;color:#2a2418 !important;border:1px solid #2a241866 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-desk .it .pp-c button.pp-go:not(.lnk){background:#2a2418 !important;color:#f7f0de !important;border-color:#2a2418 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen] .pp .pb{color:#fff !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen][data-screen][data-screen][data-screen] .it button.pp-out:not(.lnk){background:#fffaf0 !important;color:#2a2418 !important;border:1px solid #2a241866 !important}
