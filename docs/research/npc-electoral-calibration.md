@@ -16,7 +16,7 @@ Do autonomous incumbents lose, retire and leave at believable rates, so that cha
 |---|---|---|---|
 | State House incumbents defeated in general elections | 1.8% | 3.3% | 3.9% (2022) |
 | U.S. House incumbents defeated in general elections | 1.6% | 3.4% | about 2–4% (6% with primaries) |
-| Mean tenure after 30 simulated years: State House / State Senate / U.S. House / U.S. Senate | 8.3 / 10.4 / 10.4 / 9.7 y | 9.0 / 10.0 / 10.4 / 9.5 y | n/a / n/a / 8.5 / 11.2 y |
+| Mean tenure as the game stored it then, which was wrong (replaced by "Correction: years of service (2026-12-28)" below), after 30 simulated years: State House / State Senate / U.S. House / U.S. Senate | 8.3 / 10.4 / 10.4 / 9.7 y | 9.0 / 10.0 / 10.4 / 9.5 y | n/a / n/a / 8.5 / 11.2 y |
 
 The local candidate factor in `vs()` (scandal, a strong challenger, a local issue) had a standard deviation of 1.6 points of vote share against a partisan-lean term of up to ±15, so a seated incumbent almost never lost unless the district lean flipped. Tenure was already near the real figures because retirements and promotions (`mind.js`) carry most turnover, so only the defeat rate is recalibrated; tenure stays where it was (differences between the two columns are within the spread between seeds).
 
