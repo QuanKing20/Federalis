@@ -143,6 +143,10 @@ const GOVAGE={AZ:25,CA:18,IL:25,KS:25,MA:25,MN:25,MT:25,NV:25,OH:18,OK:31,RI:18,
 // down in ID, UT, MA, WA, WY, OR; Illinois limits only Senate leaders; Nebraska is unicameral (game: lower chamber). Montana's 8 years run within any 16-year period and
 // California, Michigan, Oklahoma, Nevada, Arkansas and Louisiana count the years across chambers: the game counts years in the current chamber (documented simplification).
 const TLIM={AZ:[8,8],AR:[12,12],CA:[12,12],CO:[8,8],FL:[8,8],LA:[12,12],ME:[8,8],MI:[12,12],MO:[8,8],MT:[8,8],NE:[8,8],NV:[12,12],ND:[8,8],OH:[8,8],OK:[12,12],SD:[8,8]};
+// How a limit is counted and when it lifts (docs/research/legislative-procedure.md, "How each limit counts", opened 2026-12-28). TLBACK: years out of the office before a former member may
+// return, in the states that limit consecutive service (Ohio, Arkansas, Colorado and Nebraska say four; Montana counts any sixteen years; the others need only a term out). A state that is not
+// listed has a lifetime limit. TLBOTH: one total across both chambers, so moving to the other chamber does not start a new count.
+const TLBACK={OH:4,AR:4,CO:4,NE:4,MT:8,LA:4,AZ:2,FL:2,ME:2,SD:2},TLBOTH=new Set(["AR","CA","MI","OK"]);
 const tlimOf=(st,ch)=>(TLIM[st]||[])[ch=="SH"?0:ch=="SS"?1:2]||0;
 // years completed in the chamber at an election: from the year the member took the seat when known, else the years they have served
 const tlYears=m=>m.mv!=null?Y0()-m.mv:(m.yrs||0);
@@ -166,17 +170,30 @@ function eligible(m,k,hd){if(!m)return false;if(m.P||m===G.me)return !eligP(k);i
  if(k=="gov"){if(m===G.prs)return false;if(m===G.gov&&(m.tm||1)>=govCap(G.home))return false;if(m.now=="Governor"&&m!==G.gov)return false;if(/^Governor of /.test(m.now||""))return false;/* the sitting governor of another state cannot also run for this one */if(govLife(G.home)&&(m.gn||0)>=2)return false;if(govGapLeft(m,G.home))return false}
  return true}
 const yNow=()=>Y0()+(G.n.q%4)/4;
+// The player's position against the limit of chamber ch for a term won in the election of year y: years served when that term would begin (the January after the election, not election day),
+// and, once barred, whether the bar is for life or the first year in which the state lets them back. G.me.tls = {office:{y,l}} is the current unbroken stretch in each state chamber and the
+// quarter it was last served (optional field; older saves fall back to the total, G.me.hy). Pure.
+const tlOffs=ch=>TLBOTH.has(G.home)?[0,3]:[ch=="SS"?3:0];
+function tlState(ch,y=NEXTY()){const lim=tlimOf(G.home,ch);if(!lim)return null;const me=G.me,offs=tlOffs(ch),back=TLBACK[G.home]||0,here=offs.includes(G.off),st=me.tls||{},
+  last=Math.max(...offs.map(o=>st[o]?st[o].l:-1e9)),free=back&&!here&&last>-1e9?2027+(last+1)/4+back:null; // l is the last quarter served; the seat is empty from the quarter after it
+ let n=offs.reduce((a,o)=>a+(back&&st[o]?st[o].y:(me.hy||{})[o]||0),0);if(here)n+=Math.max(0,y+1-yNow());
+ if(free!=null&&y+1>=free-.01)n=0;
+ return{lim,yrs:n,bar:n>=lim-.01,life:!back,free:n>=lim-.01&&free!=null?Math.ceil(free-1.01):null,both:TLBOTH.has(G.home)}}
+// one quarter in office (sim.js tick): a stretch restarts after a break long enough to lift the limit
+function tlServe(){if(G.off!=0&&G.off!=3||!tlimOf(G.home,G.off==0?"SH":"SS"))return;const me=G.me,t=me.tls||(me.tls={}),back=TLBACK[G.home]||0,s=t[G.off];
+ if(!s)t[G.off]={y:(me.hy||{})[G.off]||.25,l:G.n.q};
+ else{const all=tlOffs(G.off==0?"SH":"SS").map(o=>t[o]).filter(Boolean),last=Math.max(...all.map(x=>x.l));if(back&&G.n.q-last>back*4)for(const x of all)x.y=0;s.y+=.25;s.l=G.n.q}}
+const tlKey=k=>k=="ss"||k=="seat"&&G.off==3?"SS":k=="seat"&&(G.off<=2)?"SH":"";
 // True when waiting cannot lift the bar: a term limit reached, the Twenty-Second Amendment, a lifetime governor limit. Rules, not message text.
 function eligPerm(k){const me=G.me;if(plAge()<MINAGE[k])return false;
- const own=k=="seat"&&G.off==0?"SH":k=="ss"&&G.off==3?"SS":"",lim=own?tlimOf(G.home,own):0;
- if(lim&&((me.hy||{})[G.off]||0)+Math.max(0,NEXTY()+.85-yNow())>=lim-.01)return true;
+ const own=tlKey(k),T=own?tlState(own):null;
+ if(T&&T.bar&&(T.life||G.off==(own=="SS"?3:0)))return true;
  if(k=="pres"&&(presTerms(me)>=2||(G.off==2&&(me.tm||1)>=2)))return true;
  if(k=="gov"&&govLife(G.home)&&((me.gn||0)>=2||(G.off==1&&(me.tm||1)>=govCap(G.home))))return true;
  return false}
 function eligP(k){const me=G.me;if(plAge()<MINAGE[k])return`you must be ${MINAGE[k]} to run for ${kn(k)}`;
- {const own=k=="seat"&&G.off==0?"SH":k=="ss"&&G.off==3?"SS":"",lim=own?tlimOf(G.home,own):0;
-  // years served at the election, not today: the election comes before the end of the current term
-  if(lim&&((me.hy||{})[G.off]||0)+Math.max(0,NEXTY()+.85-yNow())>=lim-.01)return`${G.home} limits state ${own=="SH"?"representatives":"senators"} to ${lim} years in office, and you will have served that long by the election`}
+ {const own=tlKey(k),T=own?tlState(own):null;
+  if(T&&T.bar)return`${sn(G.home)} limits ${T.both?"state legislators":own=="SH"&&G.home!="NE"?"state representatives":"state senators"} to ${T.lim} years in office${T.both?", counting both chambers together":T.life?" in a lifetime":" in a row"}, and ${tlOffs(own).includes(G.off)?"you will have served that long when this term ends":T.free?`you have served that long. You may run for the seat again in ${T.free}`:"you have served that long"}`}
  if(k=="pres"&&presTerms(me)>=2)return"the Twenty-Second Amendment bars a third presidential term";
  if(k=="pres"&&G.off==2&&(me.tm||1)>=2)return"you have served two terms as President";
  if(k=="gov"&&G.off==1&&(me.tm||1)>=govCap(G.home))return govCap(G.home)==1?"Virginia does not let a governor succeed themself":`your state limits governors to ${govLife(G.home)?"two terms":"two consecutive terms"}`;

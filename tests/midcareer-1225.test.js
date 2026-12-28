@@ -226,7 +226,8 @@ test("the editors' note on an election gives a view tied to the paper, and the r
   assert.doesNotMatch(her, /On today’s lead|“/);
   assert.notEqual(her, dis, "a progressive and a conservative paper do not write the same note");
   const road = run(`(G.off=0,cpRoadH())`);
-  assert.match(road, /limits members to \d+ years/);
+  // six years served, so the term now running ends at eight: Ohio allows no other (Ohio Constitution, Article II, Section 2)
+  assert.match(road, /the law bars another term/);
   assert.match(road, /class="cp-dot cp-barred"/);
 });
 

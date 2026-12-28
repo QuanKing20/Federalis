@@ -322,7 +322,7 @@ function toastH(m){if(typeof QREP!=="undefined"&&QREP&&QREP.g===G&&ST.qr!=="brie
 function ownElecLab(nxt){try{if(!G||!nxt||nxt.k!=="elect"||typeof calNext!=="function")return"";const k=G.off==1?"gov":G.off==2?"pres":({0:"seat",3:"ss",4:"ush",5:"uss"})[G.off];if(!k)return"";const y=calNext(k,null,NEXTY());if(!y||y===NEXTY())return"";
  const lg=typeof legal=="function"?legal(k):null;if(lg&&lg.perm)return"";
  const own=k=="seat"&&G.off==0&&pch()=="SH"?"SH":k=="ss"&&G.off==3?"SS":"",tl=own&&typeof tlimOf=="function"?tlimOf(G.home,own):0;
- if(tl&&(((G.me.hy||{})[G.off]||0)+Math.max(0,y+.85-yNow()))>=tl-.01)return"";
+ if(tl&&tlState(own,y).bar)return"";
  return qlab((y-2027)*4+3)}catch(e){return""}}
 function render0(){const a=$("app"),b=$("bar");
  if(typeof SB!=="undefined"&&SB.enabled&&SB.busy){tfShellReset();a.innerHTML=saveBrowserBusyH();b.style.display="none";LT=null;return}
