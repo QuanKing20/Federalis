@@ -413,7 +413,7 @@ function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="ope
  if(it.k=="sx"){return sxInbox(it,oid,done)}
  if(oid=="signask"&&b){it.st="done";it.res="You asked the executive’s office what it would take.";tab="Legislature";CHV=b.ch;G.foc=b.id;return signAsk(b.id)}
  if(it.k==="chair"){
-  if(oid==="ok"){done(b?.t?`You noted the update on “${b.t}”.`:"You noted the update.");msg=it.res;return render()}
+  if(oid==="ok"){const left=b&&b.st=="committee"&&typeof dieIn=="function"?dieIn(b):null;done(b?(left!=null?`You noted it. ${b.t} has about ${left} quarter${left==1?"":"s"} left in committee. Meeting the chair or winning members is how it moves.`:`You noted it. ${b.t} stays where it is until someone acts; its standing is on the Chamber tab.`):"You noted it.");msg=it.res;return render()}
   if(oid==="talk"){
    if(!pending||!m||m.P||m.out?.how==="died"||!members(b.ch).includes(m)||it.ch&&it.ch!==b.ch){
     done("This meeting is no longer available.");msg=it.res;return render()
@@ -507,7 +507,7 @@ function runAnswer(it,oid,done){
  const live=C&&G.run!="none"?C:null;if(G.run!="none")setRun("none");
  done(live?`You withdrew from the race for ${kn(live.k)}.`:"You stayed out of it.")}
 // a decision about an election ends with that election, and a prompt to win office back ends when office is held again (CLAUDE.md audit 4: decision items must not outlive their cause)
-function staleInbox(){for(const it of G.inbox){if(it.st!="open")continue;const gone=it.k==="run"?comebackClosed(it):it.yr&&NEXTY()>it.yr?"That election has passed.":"";if(gone){it.st="expired";it.end=G.n.q;it.res=gone}}}
+function staleInbox(){for(const it of G.inbox){if(it.st!="open")continue;const gone=it.k==="con"&&!it.sub&&G.off<0?"Your term ended before you answered, so the letter went unanswered.":it.k==="run"?comebackClosed(it):it.yr&&NEXTY()>it.yr?"That election has passed.":"";if(gone){it.st="expired";it.end=G.n.q;it.res=gone}}}
 // When you do nothing the item still resolves, and the resolution is the truth of what the office
 // did by default. Each kind states its own outcome; "passed without action" is used only when the
 // chamber really acted without you. Decisions the player could have taken are also written to the
@@ -651,7 +651,8 @@ const qlab=q=>"Q"+(((q%4)+4)%4+1)+" "+(2027+Math.floor(q/4));
 function moment(k,kicker,title,lines){G.mm=G.mm||[];if(G.mm.some(x=>x.k==k))return;G.mm.push({k,kicker,title,lines:lines.filter(Boolean),q:dt()})}
 function mmNext(){if(G.mm&&G.mm.length)G.mm.shift();render()}
 function momentH(){const m=G&&G.mm&&G.mm[0];if(!m)return"";return`<div class="mm" data-mood="${/^veto/.test(String(m.k))?"veto":/^law/.test(String(m.k))?"law":/^office/.test(String(m.k))?"office":/^lose/.test(String(m.k))?"lose":/^removed/.test(String(m.k))?"removed":"plain"}" role="dialog" aria-label="${esc(m.kicker)}"><div class="mmc">${momentScene(m)}<small class="kick">${esc(m.kicker)} · ${esc(m.q)}</small><h2>${esc(m.title)}</h2>${m.lines.map(l=>typeof l==="string"?`<p>${esc(l)}</p>`:`<p><b>${esc(l[0])}</b> ${esc(l[1])}</p>`).join("")}<button class="big" onclick="mmNext()">${G.mm.length>1?`Continue (${G.mm.length-1} more)`:"Continue"}</button></div></div>`}
-function milestone(k,t){if(G.ms.some(x=>x.k==k))return;G.ms.push({k,q:dt(),t});alog("people",t+".",{w:2,ids:[0]});news(t,"A career milestone, recorded in your history and on the record your rivals will run against.");digest(t)}
+function milestone(k,t){if(G.ms.some(x=>x.k==k))return;G.ms.push({k,q:dt(),t});alog("people",t+".",{w:2,ids:[0]});if(!/^(won|back|prim)/.test(k))news(t,"A career milestone, recorded in your history and on the record your rivals will run against."); // election milestones already ran as the election-night story; a second headline for the same night only repeats it
+ digest(t)}
 // History uses dt() labels. Keep the old bill-date fallback for undated saves.
 function pledgeEventInWindow(d,e){
  const stamp=/^Q([1-4]) (\d{4})$/.exec(e.q);
