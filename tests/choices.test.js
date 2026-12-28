@@ -121,3 +121,8 @@ test("text a player typed is escaped in the forecast and the receipt", () => {
   const g = start("OH", "R", 3);
   for (const t of ["deal", "cmt", "law", "ord", "news", "word"]) assert.doesNotMatch(g.run(`[0,1].map(p=>chxSay({t:"${t}",by:"me",txt:"<img src=x>",w:1,id:0},p).h).join("")`), /<img/);
 });
+test("money from the state reserve is the amount the story names, not the amount per resident", () => {
+  const g = start("NC", "R", 5, 1); g.run("for(let i=0;i<5;i++){tick();if(G.en)G.en.seen=1}");
+  const r = J(g, `(()=>{G.S[G.home].res=1000;let s;sxRng(()=>{s=STY.grid.mk()});sxAsk(s,0);const o=chxNow("s:"+s.id+":imp");return{cost:s.d.cost,res:((o.sure||[]).find(f=>f.t=="res")||{}).w}})()`);
+  assert.ok(r.cost > 20 && Math.abs(-r.res - r.cost) <= 1, JSON.stringify(r));
+});
