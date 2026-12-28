@@ -1,0 +1,3014 @@
+{
+ "note": "First scores: 2026-12-28, by seven helpers looking at pictures of 534d15359 plus PR 1113.",
+ "screens": [
+  {
+   "id": "start-title-new",
+   "area": "Start",
+   "name": "Title, no saved career",
+   "first": 3.5,
+   "worst": "The Settings link in the bottom left uses a flame icon, which does not suggest settings.",
+   "others": [
+    "The build code is printed over the painting in the top right",
+    "At 1280 the line that says what you do in the game is dropped",
+    "Details break with a dangling dot (Democrat · 38 ·)"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "start-title-career",
+   "area": "Start",
+   "name": "Title, with a saved career",
+   "first": 3.5,
+   "worst": "The Settings link in the bottom left uses a flame icon, which does not suggest settings.",
+   "others": [
+    "The build code is printed over the window and sky in the top right",
+    "Settings and Save and quit are small and far from the main menu",
+    "Save and quit has no icon while Settings has one"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "start-settings",
+   "area": "Start",
+   "name": "Settings",
+   "first": 2.5,
+   "worst": "At 1280x720 the Back button sits on top of the panel's gold edge and crowds the heading, and it touches the panel corner at 1440.",
+   "others": [
+    "The panel cuts through the Fullscreen row at 1280, with no fade or scroll bar to show there is more",
+    "The Other page layouts section is hidden below the fold at both sizes",
+    "Saved in this browser is web wording in a desktop game",
+    "Interface scale and Text size, and Animations and Reduce motion, overlap in purpose",
+    "Description text is small for a settings page"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "start-settings-layouts",
+   "area": "Start",
+   "name": "Settings, \"Other page layouts\" open",
+   "first": 2,
+   "worst": "At 1280x720 the Back button lies over the Settings heading as the page scrolls, so the two collide.",
+   "others": [
+    "Choices carry leftover design codes such as A · Institutional Chamber and A · Briefing",
+    "Executive has two separate controls that switch each other off, which is confusing",
+    "Original is not explained, so the player cannot tell which layout is recommended",
+    "The section offers older layouts and previews the text itself says the game does not need",
+    "Boxes are all different widths, so the rows look ragged"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "start-load-empty",
+   "area": "Start",
+   "name": "Load career, nothing saved",
+   "first": 2.5,
+   "worst": "With no saves the page is just four empty rows; nothing says there are no careers yet and there is no button to start one.",
+   "others": [
+    "The title Continue your career is wrong when there is nothing to continue",
+    "The advice to export a career makes no sense before one exists",
+    "The rows are see-through, so shelves and table legs show behind them",
+    "The Back button sits further left than both the logo and the page content"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "start-load-slots",
+   "area": "Start",
+   "name": "Load career, with saves",
+   "first": 2.5,
+   "worst": "At 1280x720 the Export and Import buttons are cut to thin outlines at the bottom edge, with no text visible.",
+   "others": [
+    "Saves show a date but no time, so several from the same day cannot be told apart",
+    "Save here on a full slot looks harmless and gives no hint that it overwrites",
+    "Autosave offers Save here like a normal slot",
+    "Slot 3's Save here button fills the full height of its row, with no space around it",
+    "The Back button does not line up with the logo or the page content"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "start-import-error",
+   "area": "Start",
+   "name": "Load career, a file that cannot be read",
+   "first": 1,
+   "worst": "At 1280x720 the error message is out of sight below the fold, so the import seems to do nothing at all.",
+   "others": [
+    "At 1440 the message is small plain gray text under the buttons with no color, icon or box to mark it as an error",
+    "It says That save is damaged but not which file, or what to do next",
+    "The Export and Import buttons are cut to thin slivers at the bottom at 1280",
+    "Saved slots look identical, with a date but no time"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "start-confirm-load",
+   "area": "Start",
+   "name": "Question before loading over a running career",
+   "first": 2.5,
+   "worst": "The three-line explanation about autosave slot A and free slots is hard to follow, just when the player needs a clear warning.",
+   "others": [
+    "The save about to be loaded is never named or shown; it is only called that save",
+    "The risky choice, Load that save without saving, looks exactly like Export and Cancel",
+    "The background is a plain dark blank, unlike the painted menu screens",
+    "The gold button and corners are in an older style than the flat gold buttons on the title and creation screens"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "start-confirm-replace",
+   "area": "Start",
+   "name": "Question before starting over a running career",
+   "first": 2.5,
+   "worst": "The three-line explanation about autosave slot A and free slots is confusing: it says the career goes away and also that it is kept automatically.",
+   "others": [
+    "Begin a new career without saving looks the same as the harmless buttons around it",
+    "The background is a plain dark blank, unlike the painted menu screens",
+    "The gold button is in an older style than the flat gold buttons on the title screen"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "start-new-choice",
+   "area": "Start",
+   "name": "New career, reuse your last character or start fresh",
+   "first": 3.5,
+   "worst": "At 1440x900 there is a wide empty gap between the two main choices and the row of ready-made people.",
+   "others": [
+    "The four ready-made people are the same row as on the title screen, so this page mostly repeats it",
+    "Details break with a dangling dot (Republican · 56 ·)"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "start-busy",
+   "area": "Start",
+   "name": "\"Saving your career\" waiting screen",
+   "first": 1.5,
+   "worst": "The saving screen is one box of text on a blank dark background, with no picture and no sign that anything is moving.",
+   "others": [
+    "It says Waiting for browser storage and Do not close this tab, which is technical web wording in a desktop game",
+    "The box is 900 pixels wide for two short lines, so most of it is empty",
+    "A build code shows in the bottom corner"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "start-goodbye",
+   "area": "Start",
+   "name": "Goodbye screen",
+   "first": 2,
+   "worst": "The farewell screen is a few lines on a blank dark background with no art, so the game ends on its plainest screen.",
+   "others": [
+    "You can close this tab is web wording in a desktop game",
+    "There is no Exit button, only Return to the menu",
+    "No portrait, date or summary of the career that was saved",
+    "A build code shows in the corner"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "start-designs",
+   "area": "Start",
+   "name": "Designs window (Alt+G)",
+   "first": 0.5,
+   "worst": "This is a developer panel shown to players: it lists pull request numbers, a commit code and who built what, and explains itself in terms like tokens and browser namespace.",
+   "others": [
+    "The Apply designs button has pale text on gold and is almost unreadable",
+    "Apply and Cancel are far below the fold at both sizes, with a row cut through at the bottom edge",
+    "Choices such as C or A · Ledger (shared shell) mean nothing to a player",
+    "The fields look like plain boxes with no arrow to show they are lists",
+    "Two gold buttons at the top and a third below compete, with no clear main action"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "create-1-portrait",
+   "area": "New career",
+   "name": "Step 1, Portrait",
+   "first": 3.5,
+   "worst": "At 1280x720 the Pick for me button drops onto a line of its own, which costs height and leaves only about two rows of faces in view.",
+   "others": [
+    "The number badges on the second row are half hidden under the fade at 1280",
+    "The three skin-tone circles carry no label",
+    "The same message (it ages with you for the whole career) appears both under the poster and in the bottom strip"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "create-2-identity",
+   "area": "New career",
+   "name": "Step 2, Identity",
+   "first": 3.5,
+   "worst": "At 1440x900 there is a wide empty gap between the row of ages and the bottom strip.",
+   "others": [
+    "The name box and slider stop short of the right edge used by the age portraits at 1440",
+    "The Suggest a name button has square corners beside a rounded name box",
+    "The line under the slider mixes two ideas: the portrait ages, and starting in office or not"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "create-3-politics",
+   "area": "New career",
+   "name": "Step 3, Politics",
+   "first": 3,
+   "worst": "At 1280x720 the second row of political identities is entirely hidden, so Blue Dog, Reform Democrat and Your own mix are easy to miss.",
+   "others": [
+    "Political style, a real choice, is below the fold at both sizes and nothing in the first view mentions it",
+    "Numbers such as Teachers' Union +29 have no explanation of what they measure",
+    "The bottom strip wraps to three lines at 1280 and uses up space for the choices",
+    "The party cards for Democrats and Republicans have near-identical text that says little"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "create-4-background",
+   "area": "New career",
+   "name": "Step 4, Background",
+   "first": 2.5,
+   "worst": "The campaign promises, a second decision on this step, are hidden below the fold: only a faded sliver of the heading shows at 1440 and nothing at 1280.",
+   "others": [
+    "Seven jobs in a four-column grid leave the Tenant advocate card double width and mostly blank",
+    "Tenant advocate says you know housing and welfare, but its gold line lists only Housing expertise",
+    "Accountant and auditor gives Infrastructure expertise, which does not follow from its text about numbers",
+    "Tall narrow cards wrap into many short lines, and the gold line repeats the description above it"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "create-5-state",
+   "area": "New career",
+   "name": "Step 5, Home state",
+   "first": 2.5,
+   "worst": "At 1280x720 the map is cut in half and the state list and seat choice are out of sight, so the main task of picking a state looks broken off.",
+   "others": [
+    "The seat difficulty choice (Safe, Competitive, Uphill) is below the fold at both sizes with no hint that it exists",
+    "The Sitting legislator card promises staff, but the first day shows 0 staff",
+    "The bars under Where its people live are red, blue and purple with no key",
+    "There is an empty block under the state list on the full page",
+    "The map has no key for its shades of red and blue"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "create-6-review",
+   "area": "New career",
+   "name": "Step 6, Review",
+   "first": 3,
+   "worst": "The five-step bars under each belief have no labels at either end, so the player cannot tell what the position means.",
+   "others": [
+    "At 1280 the Beliefs card is cut and the Platform card is hidden",
+    "The line above the cards repeats the party and age already on the poster",
+    "Age is written lowercase after a dot (age 47), unlike the poster",
+    "Only five of the fourteen issues are shown and nothing says so"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "arrival-first-day",
+   "area": "New career",
+   "name": "First day in office",
+   "first": 2.5,
+   "worst": "The Welcome briefing takes nearly the whole first view, so at 1280x720 the desk below it (Waiting on you, the work you can start) is cut off after two lines.",
+   "others": [
+    "Three gold buttons in steps 2 and 3 compete with the gold Hire a staffer card below; no single next step stands out",
+    "In step 3 the Open the Chamber button sits a few pixels to the right of the button above it, so it looks misaligned",
+    "Budget, staff, schedule and funds appear in the top bar and again in a tile row further down the page",
+    "On the full page the left column is empty from Your legislation down, while the right column holds a long stack of seven panels",
+    "Open the Chamber is offered twice in the first view at 1440"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "empty-laws",
+   "area": "Laws",
+   "name": "First quarter, no laws yet",
+   "first": 2,
+   "worst": "The page contradicts itself: the top panel says 5 bills are before the legislature, while the list below is headed 2 bills not yet law.",
+   "others": [
+    "At 1280 the label key fills the first view and pushes the buttons and the bill list out of sight",
+    "Most label explanations only repeat the label (Expired or ended: expired or ended; Struck down: struck by a court)",
+    "The Lawbook appears as a heading twice within a few lines",
+    "The 2 bills not yet law line is indented and does not line up with its heading",
+    "Eight labels explained before there is any law gives a new player little to use"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "empty-history",
+   "area": "History",
+   "name": "First quarter, nothing recorded yet",
+   "first": 3,
+   "worst": "At 1280x720 the four action buttons (Draft a bill and so on) are below the fold.",
+   "others": [
+    "The round icon in the header sits tight against the left edge and looks off balance",
+    "The two white cards are half empty and very bright beside the dark panels",
+    "The next election is stated in the white card, in the lower panel and in the bottom bar",
+    "The Your record tiles look clickable but read as descriptions"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "empty-draft",
+   "area": "Drafting",
+   "name": "First quarter",
+   "first": 2,
+   "worst": "At 1280x720 the three starter bills are squeezed into the left two thirds beside a large empty area, and their Use this bill buttons fall below the fold.",
+   "others": [
+    "The actual writing desk only peeks in at the bottom at 1440 and is not visible at all at 1280",
+    "Three stacked headers (Write the law, Office of Legislative Counsel, Where to start) use up the top before anything can be done",
+    "Two paragraphs of small dim text sit in half the width with the other half empty at 1440",
+    "The text box comes filled with a sample bill (minimum wage, education, sales tax) that the player did not write and is not told is an example",
+    "At 1280 the small Drafting desk label sits beside the title, not above it as at 1440"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "guide-index",
+   "area": "Guide",
+   "name": "First page",
+   "first": 3,
+   "worst": "At 1280x720 the second row of question cards is cut at the bottom edge and the last two topic groups in the left list are hidden with no scroll hint.",
+   "others": [
+    "The divider line above 'More about the game' touches the bottom of the cards",
+    "The opening sentence wraps to leave 'for.' alone on a second line",
+    "The current page is not marked in the left list",
+    "'There is no score' is said twice on the same page"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "guide-for-screen",
+   "area": "Guide",
+   "name": "Opened from a screen",
+   "first": 2.5,
+   "worst": "At 1280x720 the left topic list shows no sign of which page is open: the open 'Screen by screen > Office' entry is below the visible list and nothing hints that the list scrolls.",
+   "others": [
+    "At 1440 the first two topic groups are scrolled away and 'Making law' sits tight under the search box",
+    "Sub-topic rows have odd hooked lines at their right ends, like broken tab outlines",
+    "The little triangles beside section titles sit higher than the title text",
+    "The page is all text, with no picture of the screen it explains",
+    "'Letters from residents' is dense and hard to follow ('measured at six quarters', 'takes the case')"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "guide-long-topic",
+   "area": "Guide",
+   "name": "A long topic",
+   "first": 2.5,
+   "worst": "The walkthrough opens as six closed bars with no explanation showing, so the page looks empty and the player must click six times to read it.",
+   "others": [
+    "At 1440 the bottom quarter of the page is blank paper",
+    "No pictures or examples in a step-by-step lesson",
+    "The left list does not mark which page is open",
+    "At 1280 the last two topic groups are hidden with no scroll hint"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "guide-search",
+   "area": "Guide",
+   "name": "Search with a result",
+   "first": 2,
+   "worst": "Searching 'filibuster' gives only a bare 'Glossary' link with no matching sentence, while the right side still shows an unrelated walkthrough.",
+   "others": [
+    "The result does not look clickable: a faint line with a hooked corner and no button shape",
+    "Nearly the whole left column is empty under the one result",
+    "'Enter opens the first' is terse",
+    "The searched word is not highlighted anywhere"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "guide-search-empty",
+   "area": "Guide",
+   "name": "Search with no result",
+   "first": 2.5,
+   "worst": "The no-match state is three small lines above a long empty column, and the suggested words are plain text instead of buttons.",
+   "others": [
+    "The topic list vanishes, so the only way on is to clear or retype the search",
+    "The unrelated walkthrough page stays open on the right",
+    "At 1440 the bottom quarter of the page is blank paper"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "night-opening",
+   "area": "Election night",
+   "name": "State race, before the first votes",
+   "first": 2,
+   "worst": "At 1280x720 (picture already at batch 1 of 6) the 'Next report' and 'Skip to results' buttons are off the bottom of the screen.",
+   "others": [
+    "The first batch note says 'the race tightens' although nothing was reported before it",
+    "The first chart is a large empty box with two dots touching each other",
+    "'6 reporting batches ahead' is printed twice at 1440",
+    "'As the count came in' is past tense before any votes, and 'each real reporting batch' is odd wording"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "night-midway",
+   "area": "Election night",
+   "name": "State race, half counted",
+   "first": 2,
+   "worst": "At 1280x720 the 'Next report' and 'Skip to results' buttons are off the bottom of the screen, so the player sees no way to continue.",
+   "others": [
+    "The line chart squeezes a 14-point lead into two nearly flat lines with only a '50' label, so it adds little",
+    "'Reporting batch 3 of 6' appears three times on the screen",
+    "The progress box and the candidate box almost touch, while other gaps are wider",
+    "Small gold capital labels and the chart legend are about 10-11 px"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "night-result",
+   "area": "Election night",
+   "name": "State race, won",
+   "first": 3,
+   "worst": "At 1280x720 the Continue button is cut by the bottom edge of the screen.",
+   "others": [
+    "The poll line lists changes (+1.4, -0.8, -0.8) that do not add up to the 2.4 points it is explaining",
+    "The poll and margin text is small (about 12 px) under a huge headline",
+    "'All precincts reporting' and '100%' are repeated up to five times",
+    "The portrait floats between the headline and an empty right corner"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "night-result-lost",
+   "area": "Election night",
+   "name": "State race, lost",
+   "first": 3.5,
+   "worst": "The poll explanation is small and dense: it says 4.8 points behind but lists changes that total only 3.3.",
+   "others": [
+    "'100% reporting' and 'All precincts reporting' are repeated several times",
+    "At 1280 the bottom edge of the panel runs off the screen, though Continue is fully visible",
+    "Small caption labels are about 10 px"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "night-president-opening",
+   "area": "Election night",
+   "name": "Presidential race, start",
+   "first": 2,
+   "worst": "At 1280x720 the page is scrolled so the 'Live' header is cut off the top and the buttons sit against the bottom edge: the screen does not fit.",
+   "others": [
+    "At 1440 the right side is empty below two one-line boxes",
+    "No candidate portraits on the biggest night of the game",
+    "The player's home state is outlined in gold with no explanation",
+    "'DC reports.' and 'CT reports.' are codes, not names",
+    "The map's grid background ends in hard vertical edges inside a wider frame, and Alaska and Hawaii spill past it"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "night-president-midway",
+   "area": "Election night",
+   "name": "Presidential race, half counted",
+   "first": 2,
+   "worst": "At 1280x720 the 'Next report' and 'Skip to results' buttons are below the bottom edge of the screen.",
+   "others": [
+    "No portraits of the two presidential candidates, unlike the state race",
+    "The 270 marker sits inside the red bar and looks as if the Republican has passed it, though they have 204 or 239",
+    "The heading 'Latest state calls' touches the first row of state boxes",
+    "'IA reports.' and 'SD reports.' use postal codes instead of state names",
+    "'D share' for Republican wins makes the closest-states list hard to read, and the D/R letters do not line up"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "night-president-result",
+   "area": "Election night",
+   "name": "Presidential race, result",
+   "first": 2,
+   "worst": "At 1280x720 the Continue button is below the bottom edge (only its top outline shows), and the winner's name shrinks to a small heading above a large empty area.",
+   "others": [
+    "At 1440 the box is slightly taller than the screen: top and bottom edges are cut",
+    "At 1440 the tails of 'Nguyen' touch the line 'You lost this race'",
+    "'Race called: HI reports.' reads like a mistake; it is repeated beside the Continue button",
+    "'Closest states NM 49.7 MN 50.5 NJ 51.1' gives codes and numbers with no meaning stated",
+    "The final map is not shown on the result screen"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "pop-advance-warning",
+   "area": "Pop-ups",
+   "name": "Warning before you advance with open requests",
+   "first": 2,
+   "worst": "The warning is one gray line in the bottom bar; it names neither the request nor the person, and 'Advance anyway' is the brightest button, so it is easy to miss and click through.",
+   "others": [
+    "The bottom bar says the person 'will remember' while the letter above says 'nobody holds it against you right away'",
+    "The row being lost is not highlighted beyond the usual selection",
+    "The numbers in small boxes beside the menu names (2, 3, 4 ... 0) look like counts of waiting items; Justice shows 0",
+    "At 1280 the two answers to the request are cut off by the bottom bar"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "pop-citizen-dossier",
+   "area": "Pop-ups",
+   "name": "Your own file, as a citizen",
+   "first": 1.5,
+   "worst": "The career list says '2027 First elected' for a private citizen with 0 years in office who has never held a seat.",
+   "others": [
+    "Broken sentence: 'Dana Whitfield — public school teacher. liberal in the Mainstream Democrats.'",
+    "More than half of the panel is empty",
+    "'Recent votes: No recorded floor votes yet' makes no sense for someone outside the legislature",
+    "No goals, name recognition, beliefs or next step are shown"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "pop-own-dossier",
+   "area": "Pop-ups",
+   "name": "Your own file, as a legislator",
+   "first": 2,
+   "worst": "The player's own page is the emptiest one: a broken sentence ('public school teacher. liberal in the Mainstream Democrats.') and two career lines, then a third or more of the panel is blank.",
+   "others": [
+    "'0.75 years in office' should read as months or 'first year'",
+    "No laws, promises, approval, beliefs or goals are shown",
+    "'Sits on Education' does not say it is a committee",
+    "'Character, alignment and interest groups' hides the interesting part"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "pop-colleague-dossier",
+   "area": "Pop-ups",
+   "name": "A colleague's file",
+   "first": 3,
+   "worst": "What the player can do is at the bottom, below the first view at both sizes, and its button shortens the bill name to 'Build 500 homes over 3 years at $2' ($200,000).",
+   "others": [
+    "'You have not dealt with Ada Mahoney yet' and 'Ada has not dealt with you' say the same thing in neighboring boxes",
+    "'Allies and rivals' holds one card in a wide box",
+    "'What she remembers about you: Nothing yet' repeats the point a third time",
+    "The lower career list is plain compared with the cards above"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "pop-other-dossier",
+   "area": "Pop-ups",
+   "name": "File of someone in another office",
+   "first": 2.5,
+   "worst": "With no portrait, the person is shown as an initials card ('IM' over a state shape), which looks like a placeholder beside the painted colleagues.",
+   "others": [
+    "The only action is far down the page and says no more than write a bill first",
+    "'You have no bill before State Senate' is missing 'the'",
+    "'You have not dealt with Imani Mbeki yet' and 'Imani has not dealt with you' repeat each other",
+    "'OH SD 3' repeats 'State Senate, district 3' as a code",
+    "The ally is also only initials"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "pop-moment-defeat",
+   "area": "Pop-ups",
+   "name": "Big moment: defeat",
+   "first": 2.5,
+   "worst": "'Your term ends at the oath in January' is out of date: the screen behind already says Q1 2029 and 'Former official'.",
+   "others": [
+    "The bottom right of the panel is empty beside the lone 'What next' item",
+    "The top third is mostly black; the painting is hard to make out",
+    "Headings end in colons ('THE RESULT:') although they stand on their own line",
+    "It mostly repeats the election-night result just shown"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "pop-moment-law",
+   "area": "Pop-ups",
+   "name": "Big moment: a law signed",
+   "first": 3.5,
+   "worst": "The text under the big title is thin: one short line on what changes and one name for who helped.",
+   "others": [
+    "The left half of the painting is nearly black",
+    "Headings end in colons although they stand on their own line",
+    "The vote bar has no Yea and Nay labels"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "pop-notice",
+   "area": "Pop-ups",
+   "name": "Short notice in the corner",
+   "first": 3,
+   "worst": "The notice is a plain black box with no icon or portrait, and 'They will remember it' does not say whether that is good or bad.",
+   "others": [
+    "It covers the top right of the page banner",
+    "The small boxed numbers beside the menu names look like counts of waiting items",
+    "At 1280 the two answers on the letter are cut off by the bottom bar"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "pop-quarter-report",
+   "area": "Pop-ups",
+   "name": "Quarter report",
+   "first": 3,
+   "worst": "'You open a campaign for the legislature' is stated under 'Your campaign' with no date, cost or next step.",
+   "others": [
+    "'asking questions about Commerce Director contracts' is clumsy wording",
+    "'Go to my desk' and 'Continue' do not say how they differ",
+    "The second story line only repeats its own heading",
+    "Only 2 of the 5 waiting decisions are listed"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "pop-quarter-report-loss",
+   "area": "Pop-ups",
+   "name": "Quarter report after losing",
+   "first": 2.5,
+   "worst": "At 1280x720 the line '2 decisions are waiting on your desk' is hidden behind the button row, with no sign that there is more to read.",
+   "others": [
+    "The lost election is only hinted at in a middle row ('Out of office: what now?') with no picture",
+    "'Harbor Foods leaves Nebraska for Wyoming' has no explanation and does not say why it matters to a Pennsylvania player",
+    "The 9% name recognition box stretches across the full width with nothing beside it",
+    "'You let the moment pass: The case sat in the queue' is awkward"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "pop-save-load",
+   "area": "Pop-ups",
+   "name": "Save & load panel",
+   "first": 3,
+   "worst": "The three empty slots come first and the only real save, the autosave, is at the bottom.",
+   "others": [
+    "'in this browser' is confusing for a desktop game",
+    "'All saved careers' sits beside export and import without saying what it does",
+    "The bottom third of the panel is blank at 1440"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "office-citizen",
+   "area": "Office",
+   "name": "Citizen",
+   "first": 2.5,
+   "worst": "The first decision sits below the fold at both sizes ('What needs a decision' is cut off at 1440 and unseen at 1280) while a nearly empty timeline fills the middle of the window.",
+   "others": [
+    "The next election is said four times in one view: hero line, big '2028', timeline and bottom bar",
+    "'Your platform 2 of 3' is an empty box with a small arrow and does not say what it is",
+    "Lower half of the page is loose text on a dark background with uneven boxes; 'Your desk' has no panel while others do",
+    "'average pay 57.7k' has no dollar sign",
+    "Counter says 1 decision but two items with equal gold buttons follow; the 'Your crew' block is long, small and grey"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "office-organizer",
+   "area": "Office",
+   "name": "Community organizer",
+   "first": 2.5,
+   "worst": "The three waiting decisions start below the fold at both sizes, while a nearly empty timeline fills the middle of the first view.",
+   "others": [
+    "The next election is given four times in one view",
+    "'Your platform 2 of 3' is an empty box with a tiny arrow",
+    "'average pay 57.7k' has no dollar sign",
+    "Four rows of 'No one runs it yet' push the people who offer to lead them far down",
+    "Career news calls the player 'a private citizen' nobody has heard of, while the hero says community organizer known to 17%"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "office-first-quarter",
+   "area": "Office",
+   "name": "Legislator, first quarter",
+   "first": 3,
+   "worst": "The page says 'nothing to do' three times in the first view ('Waiting on you 0', 'Desk clear', 'Nothing waits on your answer') before offering the four starting actions.",
+   "others": [
+    "The big hero figure 'Your first quarters: Q1 2027' only repeats the date and tells the player nothing",
+    "The window behind an Ohio state representative shows a White House-like building",
+    "At 1280 the fourth action drops alone to a second row",
+    "Budget, staff, slots and funds repeat the top bar exactly",
+    "The 'Your first term' guide for newcomers is about two screens down and then leaves a long empty left column"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "office-legislator",
+   "area": "Office",
+   "name": "Legislator, first year",
+   "first": 2.5,
+   "worst": "At 1280x720 the choices for the open request are cut off at their titles, so the player cannot see what each one does.",
+   "others": [
+    "'Reading who this touches...' shows as unfinished text at the foot of the letter at 1440",
+    "The window behind an Ohio state representative shows a White House-like building",
+    "'Your strongest ally' is followed by 'has not dealt with you'",
+    "'Draft a bill' button appears twice, one box above the other",
+    "Left half of the lower page is empty for more than a screen"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "office-year4",
+   "area": "Office",
+   "name": "Legislator, year 4",
+   "first": 3,
+   "worst": "The left half of the page is empty for more than a screen under 'Desk file' while the right column carries everything.",
+   "others": [
+    "Hero calls Thatcher 'your coolest tie' but the relationships box names Alex Ulrich as the one who trusts you least, and calls Ulrich's view 'cordial'",
+    "'Track record -0.6' is marked 'not yet established' after four years",
+    "The window behind an Ohio state representative shows a White House-like building",
+    "Timeline writes 'state legislative, re-elected once', which is not a full phrase",
+    "Seven of eight items show different urgency with only small grey text"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "office-senator",
+   "area": "Office",
+   "name": "U.S. senator",
+   "first": 2.5,
+   "worst": "At 1280x720 a close vote must be decided but none of the voting choices is visible; only the top edge of the boxes shows above the bar.",
+   "others": [
+    "At 1440 a full-width 'Saving your career (2 saves to finish)' notice pushes the page down",
+    "'Your vote may decide it' although the count is 56 Yea with 51 needed",
+    "A U.S. senator is welcomed in the news with 'You hold a seat in the 99-member State House'",
+    "Hannah Hart is both 'the colleague who trusts you least' and 'cordial'",
+    "Hero art is so dark that the room hardly shows; left half of the lower page is empty"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "office-governor",
+   "area": "Office",
+   "name": "Governor",
+   "first": 2.5,
+   "worst": "Ten waiting items run down a narrow list about a thousand pixels long while the paper beside it ends early, leaving a big hole that shows only blurred background.",
+   "others": [
+    "At 1440 a full-width box 'Saving your career (1 save to finish)' pushes the whole page down",
+    "The page opens on item 4 of 10 ('Only you') although three items above it are due before advancing",
+    "Order text is jargon: '41% legal authority', 'no statute covers this; inherent powers only; issued through notice and comment'",
+    "'Your best working relationship' and 'trusts you least' are both followed by 'has not dealt with you'",
+    "Below 'Desk file' the left half is empty for more than a screen"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "office-governor-bill-waiting",
+   "area": "Office",
+   "name": "Governor, a bill to sign",
+   "first": 2.5,
+   "worst": "The bill waiting for signature is fifth in the list with no deadline, cut off at 1440 and invisible at 1280, while the page opens on optional orders instead.",
+   "others": [
+    "The hero summary lists departments, cases and orders but never says a bill is on the desk",
+    "Ten items make a list far longer than the paper beside it, leaving a large hole of blurred background",
+    "Order text is jargon: '41% legal authority', 'inherent powers only; issued through notice and comment'",
+    "The left half of the page is empty for more than a screen under 'Desk file'",
+    "'Draft a bill' button although a governor sends requests, not bills"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "office-governor-later",
+   "area": "Office",
+   "name": "Governor, a busy quarter",
+   "first": 2.5,
+   "worst": "Thirteen waiting items make one very long narrow list, and next to it more than a screen height is empty blurred background.",
+   "others": [
+    "The same bill is listed twice: 'Signature: Schools Investment Act' and 'Your desk: Schools Investment Act is on your desk'",
+    "The list is not in order of urgency: 'before advancing' items sit at positions 1, 8, 9 and 13, and the page opens on item 2",
+    "'Recently' tells a state governor that 'No agenda reached Congress'",
+    "Two bills to sign sit fifth and sixth with no deadline, out of sight at 1280",
+    "Left half of the lower page is empty"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "office-president",
+   "area": "Office",
+   "name": "President",
+   "first": 2.5,
+   "worst": "The page opens on item 3, optional orders in legal shorthand, while two matters marked 'before advancing' wait above it, and at 1280 the selected item is cut by the bottom bar.",
+   "others": [
+    "'Name recognition 8%' is shown for the President of the United States",
+    "Orders are the same two a governor gets, with '41% legal authority; no statute covers this; inherent powers only'",
+    "A tall hole of blurred flag sits beside the long list",
+    "'In the papers' leads with '2027 in review: Ohio' for a president",
+    "Left half under 'Desk file' is empty for more than a screen"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "office-president-bill-waiting",
+   "area": "Office",
+   "name": "President, a bill to sign",
+   "first": 2.5,
+   "worst": "The Health Access Act waiting for signature is seventh in a thirteen-item list, out of sight at both sizes, while the page opens on optional orders at item 5.",
+   "others": [
+    "Three items marked 'before advancing' sit above the opened one and one more sits below it; at 1280 the selected item is not visible at all",
+    "A list over a thousand pixels long stands beside a screen-high hole of blurred flag",
+    "'Name recognition 26%' for a sitting president looks wrong",
+    "Hero says nothing about a bill on the desk",
+    "Agenda box says 'sent the legislature no request' and the button says 'Draft a bill'"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "office-president-later",
+   "area": "Office",
+   "name": "President, a busy quarter",
+   "first": 2.5,
+   "worst": "The waiting count disagrees with itself in one view: 13 in the list heading, 14 in the side menu and bottom bar.",
+   "others": [
+    "The paper joins two unrelated jobs, naming a secretary and signing orders, under one vague list title 'A nomination or order is yours to make'",
+    "The Health Access Act appears twice in the list, as 'Signature' and as 'Your desk'",
+    "'Wendy Thatcher proposes a rule' is still waiting although the news below says Thatcher is out",
+    "A circled '1' beside the secretary heading explains nothing",
+    "Left half under 'Desk file' is empty for more than a screen"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "office-former",
+   "area": "Office",
+   "name": "Former official",
+   "first": 2.5,
+   "worst": "At 1280x720 none of the choices for the open decision are visible: a seven-line paragraph and the big banner push them below the bar.",
+   "others": [
+    "The paragraph packs petition numbers, slots, volunteers and the filing date into one block",
+    "'Announce a run for your old seat' looks like a live button although its text says you cannot run",
+    "The biggest fact in the hero is just 'Hughes, your warmest tie', with no hint who that is, beside 'Party allies 0'",
+    "The lower page leaves the whole left half empty for over a screen",
+    "Grey 'Advance a quarter' button and grey accents look disabled"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "stories-citizen",
+   "area": "Stories",
+   "name": "Citizen",
+   "first": 2.5,
+   "worst": "Someone who never held office gets the title 'Out of office: what now?' and the warning 'a comeback is never guaranteed', then a wall of 15 choices nearly two screens long.",
+   "others": [
+    "At 1280 no choice can be read in the first view; only two titles show above the bar",
+    "Half of the chronology is near-identical hotel closures in other states (Nebraska, Illinois, Maine, Hawaii)",
+    "Group labels such as 'Your base' and 'Your party' are tiny grey text stuck to the box above",
+    "Odd choices leave gaps in the grid, and the last project boxes are stretched and mostly empty",
+    "Page title is indented and does not line up with 'Agenda' or the cards"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "stories-organizer",
+   "area": "Stories",
+   "name": "Community organizer",
+   "first": 2,
+   "worst": "The first file has no headline: it opens with a grey label and a plain sentence, so the most important card looks weaker than the one below it.",
+   "others": [
+    "At 1440 'Reading who this touches...' shows three times in the first card instead of effects",
+    "The second file offers 18 choices over more than two screens, with gaps where a row has one box",
+    "'Send a volunteer: you have no one to send' while the top bar says 8 volunteers",
+    "A person who never held office is told 'Out of office' and 'a comeback is never guaranteed', and 'almost nobody knows your name' beside 17%",
+    "The county party file has large empty boxes with one line each"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "stories-legislator",
+   "area": "Stories",
+   "name": "Legislator",
+   "first": 2,
+   "worst": "At 1440 the first two choices are tall empty boxes reading only 'Reading who this touches...', and a blank grey box is cut by the bottom bar.",
+   "others": [
+    "The same waiting line repeats in almost every box down the page",
+    "Headline, dated line, case line and stake line all repeat that Jerome Schmidt waits for a decision",
+    "Unavailable choices are as large as real ones, with small pale reasons",
+    "The right third of the page is empty for more than a screen",
+    "At 1280 the effects of both visible choices are cut off by the bar"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "stories-after-choice",
+   "area": "Stories",
+   "name": "Right after a choice",
+   "first": 3,
+   "worst": "Further down, choice boxes are stretched to equal height, so many are mostly empty and two closed choices become big grey blocks.",
+   "others": [
+    "Page title 'Developing situations' is indented and does not line up with the line 'Agenda' or the cards below",
+    "The right third of the page is empty for about two screens once the chronology ends",
+    "The menu says 'Stories', the title says 'Developing situations' and the small line says 'Agenda'",
+    "The same sentence about Thea Brooks appears three times in one view",
+    "'2 need a decision' here against '8 decisions waiting' in the bottom bar"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "stories-year4",
+   "area": "Stories",
+   "name": "Legislator, year 4",
+   "first": 2.5,
+   "worst": "The four choices in the first file sit in oversized boxes that are more than half empty, so at 1280 the last two are cut to their titles.",
+   "others": [
+    "'What will you be known for?' is printed twice, one line directly under the other",
+    "At 1440 two choices show only 'Reading who this touches...'",
+    "The chronology marks 'your move' on matters where it also says 'You let the moment pass'",
+    "The chronology is a long column of small text with the same stories repeated (Ohio Energy three times)",
+    "The warehouse background has nothing to do with the question asked"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "stories-senator",
+   "area": "Stories",
+   "name": "U.S. senator",
+   "first": 2.5,
+   "worst": "Choice boxes are tall and mostly empty, and at 1440 the second one says only 'Reading who this touches...' while the next row is cut by the bar.",
+   "others": [
+    "Lower down nearly every box shows only the same waiting line",
+    "Headline, dated line, case line and stake line repeat the same fact four times",
+    "A closed choice is a large blank grey box with a small pale reason",
+    "The right third of the page is empty for more than a screen",
+    "At 1280 the people affected are cut off under both visible choices"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "stories-governor",
+   "area": "Stories",
+   "name": "Governor",
+   "first": 2,
+   "worst": "At 1440 the choices are big, nearly empty boxes that say only 'Reading who this touches...', so the player cannot compare them on first sight.",
+   "others": [
+    "The same waiting line fills almost every box down the whole page",
+    "The file says the same thing four times: headline, dated line, 'Constituent case: Imani Brooks' and 'At stake'",
+    "Boxes keep a tall height even with one line inside, giving about a screen of blank blue per file",
+    "Right third of the page is empty after the short chronology",
+    "'3 need a decision' here against '10 decisions waiting' in the bottom bar"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "stories-president",
+   "area": "Stories",
+   "name": "President",
+   "first": 2.5,
+   "worst": "The page is a very long stack of four files in which most choice boxes are tall and nearly empty, many with only 'Reading who this touches...'.",
+   "others": [
+    "The first file about a federal secretary is labelled 'Your state' although the player is President",
+    "A closed choice takes the second-best place in the first view, so at 1280 only one usable choice shows",
+    "The security adviser buttons say just 'Name'",
+    "Security adviser candidates are a tenant lawyer, a small-business owner and a nurse practitioner, which reads oddly",
+    "At 1440 the headline wraps to three lines and pushes choices down"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "stories-former",
+   "area": "Stories",
+   "name": "Former official",
+   "first": 2.5,
+   "worst": "At 1280x720 the first view is a wall of four paragraphs with no choice visible at all.",
+   "others": [
+    "Chronology and cards repeat each headline word for word underneath ('Granite Hospitality cuts 4,510 jobs in Nevada')",
+    "The chronology runs nearly two screens of small text, mostly other states' closures",
+    "In 'Reach out to Cliff Zimmer' a long sentence in capitals is squeezed inside the small cost badge",
+    "'your move' is shown on old matters where the player let the moment pass",
+    "Closed choices are big grey boxes with small pale reasons"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "executive-citizen",
+   "area": "Executive",
+   "name": "Seen by a citizen",
+   "first": 3,
+   "worst": "At 1280x720 the banner takes half the window, so only three of the seven cabinet cards show in full and the next row is cut by the bottom bar.",
+   "others": [
+    "'0 acting heads' is stated twice (hero box and cabinet header) and is not news worth a box",
+    "Job titles repeat the department: 'Education · Education Director', 'Housing · Housing Director'",
+    "The 'Your role' box that says you can only look here is at the very bottom, below the fold at both sizes",
+    "'adequate · +0.7% education' does not say what the percentage means; it sits off-line from the bar and wraps unevenly",
+    "One empty slot in the second cabinet row; title line reads 'EXECUTIVE BRANCH  The executive branch'"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "executive-legislator",
+   "area": "Executive",
+   "name": "Seen by a legislator",
+   "first": 3,
+   "worst": "At 1280x720 the banner takes half the window, so only three of seven cabinet cards show in full.",
+   "others": [
+    "A pale see-through band crosses the window art to the right of the title and looks like a mistake",
+    "'0 acting heads' is stated twice",
+    "Job titles repeat the department name on every card",
+    "'Your role', which says what a legislator can do here, is at the bottom and gives no button to the budget or an inquiry",
+    "Performance notes wrap unevenly so cards in one row do not line up"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "executive-governor",
+   "area": "Executive",
+   "name": "Governor",
+   "first": 2.5,
+   "worst": "At 1280x720 the first decision shows only the headings of two choices; the third choice and all consequences are below the fold, under a tall title banner and an 'all quiet' strip.",
+   "others": [
+    "Orders, court cases and signatures are reported as zero twice, in the right-hand box and again in the strip below",
+    "'10 decisions waiting' in the bottom bar but 'Needs your decision 4' on the page, with no explanation",
+    "Cabinet cards stack bare lower-case words 'adequate' and 'cordial' with no label, and all seven carry an equally heavy Replace button",
+    "Below the two columns the right third of the page is empty for more than a screen",
+    "Budget text sits cramped against the side box and gives '$1804 per person' without a comma"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "executive-governor-bill-waiting",
+   "area": "Executive",
+   "name": "Governor, bills to sign",
+   "first": 3,
+   "worst": "At 1280x720 the Sign and Veto buttons are cut off by the bottom bar, so the one thing to do here needs a scroll.",
+   "others": [
+    "Large blank cream area at the lower left of the signing sheet",
+    "'Sign' heading sits lower than 'Veto' because the two boxes centre their text differently",
+    "Zero orders and zero cases appear in the right box and again in the strip just below",
+    "The bill's sponsor shows only initials 'RL' instead of a face",
+    "A line with nothing above it starts the right half of the sheet"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "executive-governor-all-open",
+   "area": "Executive",
+   "name": "Governor, every section open",
+   "first": 2.5,
+   "worst": "With the levers open, everything is squeezed into a narrow right column that runs about a screen and a half past the rest of the page beside empty space.",
+   "others": [
+    "At 1280x720 the levers are not visible at all in the first view, only the decision list",
+    "Executive orders are small grey text with lower-case sentences starting mid-air ('add about $320 million a year...')",
+    "'Legal authority 26%: no statute covers this; inherent powers only' is lawyer language for a new player",
+    "Closed decision rows have no arrow or button, so it is not obvious they open",
+    "Zero orders and zero cases are stated twice at the top"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "executive-president",
+   "area": "Executive",
+   "name": "President",
+   "first": 2.5,
+   "worst": "At 1280x720 the choices for the first decision are cut off after one line, and the third choice is out of sight.",
+   "others": [
+    "The first two effects shown for 'Approve' and 'Negotiate' are nearly the same, and the differences are hidden behind '4 more effects'",
+    "The budget wording says 'legislature' and 'their districts' and the button says 'Send to the legislature', where a president deals with Congress",
+    "'Needs your decision 3' against '9 decisions waiting' in the bottom bar is not explained",
+    "Zero orders and zero cases are stated twice at the top",
+    "Cabinet cards show unlabelled 'adequate' and 'cordial', then seven equal Replace buttons, with an empty right third beside them"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "executive-president-bill-waiting",
+   "area": "Executive",
+   "name": "President, bills to sign",
+   "first": 3,
+   "worst": "Large blank cream area at the lower left of the signing sheet while the vote figures and choices are squeezed into the right half.",
+   "others": [
+    "At 1440 the House note wraps to two lines, so the House and Senate vote bars no longer line up",
+    "The Health Access Act lists only 'Raise federal income tax by 0.2 points', which does not match its name or the health department note",
+    "'Sign' heading sits lower than 'Veto'",
+    "Zero orders and zero cases are stated twice",
+    "Sponsor shows only initials 'HH'"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "executive-president-all-open",
+   "area": "Executive",
+   "name": "President, every section open",
+   "first": 2,
+   "worst": "The opened levers form a narrow small-print column about two screens longer than the rest of the page, with the whole area to its left empty.",
+   "others": [
+    "Emergency buttons at the bottom of the column are stacked touching each other with ragged widths, and a serious step looks like any other button",
+    "Executive orders are small grey text with sentences that start in lower case",
+    "'Legal authority 26%: no statute covers this; inherent powers only' repeats under almost every order",
+    "At 1280x720 none of the levers can be seen in the first view",
+    "Closed decision rows show no arrow or button to say they open"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "people-citizen",
+   "area": "People",
+   "name": "Citizen",
+   "first": 2,
+   "worst": "At 1280x720 the banner, portraits and filters use up the first 460 px, so only one of the 99 people is visible in the list.",
+   "others": [
+    "A private citizen is told they have '99 colleagues'",
+    "The same leaders appear four times in the first view at 1440: portrait strip, Leadership box, list and 'Start with'",
+    "Most people show initials instead of a face, and the list is one endless narrow column with the sides of the page empty below",
+    "In a new game the banner bar only says 'Neutral 99 100%', which tells the player nothing",
+    "At 1280 portraits touch the box above and 'Revenue' and 'Infrastructure' sit on the bottom edge of the strip"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "people-legislator",
+   "area": "People",
+   "name": "Legislator",
+   "first": 2.5,
+   "worst": "At 1280x720 only one colleague of 98 is visible, because the banner, portraits and filters fill the first 460 px.",
+   "others": [
+    "The Speaker and minority leader are repeated four times in the first view at 1440",
+    "The search box is only a thin underline with grey text beside the tabs and is easy to miss",
+    "The three drop-down lists have no arrow, so they look like text boxes",
+    "Below the first screen the list is one narrow column of tall rows, with the space on both sides empty",
+    "Real portraits and initials cards are mixed at random down the list"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "people-president",
+   "area": "People",
+   "name": "President",
+   "first": 1.5,
+   "worst": "The banner shows the wrong people: on the U.S. House tab it says '99 colleagues' and pictures Speaker Mahoney and Ohio state committee chairs, while the list below says 435 colleagues and Speaker Omar Thatcher.",
+   "others": [
+    "At 1280 only one of 435 members is visible",
+    "The president sees members of Congress called 'colleagues', and nothing here points to the cabinet or staff",
+    "435 tall rows in one narrow column make a very long scroll with empty sides",
+    "Almost everyone below the leaders is a card with initials rather than a face",
+    "'Neutral +2 · 1 on record' is unclear shorthand and wraps awkwardly"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "people-senate",
+   "area": "People",
+   "name": "State Senate list",
+   "first": 2,
+   "worst": "The banner portraits do not match the tab: State Senate is open, but the strip still shows the House Speaker, the House minority leader and House chairs.",
+   "others": [
+    "At 1280 only one of 33 senators is visible",
+    "Two different minority leaders (Ibarra above, Jablonski below) appear on one screen with no chamber named",
+    "Only the two leaders have portraits in the list; every other senator is an initials card",
+    "The list is one narrow column with empty space on both sides for most of the page",
+    "'Majority Leader' and 'Minority leader' use different capital letters"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "people-former",
+   "area": "People",
+   "name": "Former officials and candidates",
+   "first": 2,
+   "worst": "The page is mostly empty: one or two cards hug the left edge and about two thirds of the width is bare background, all the way down.",
+   "others": [
+    "The tab is 'Former & candidates' but the first view shows the sitting governor and president",
+    "Jobs are printed twice on the same card ('RETIRED TEACHER' then 'retired teacher')",
+    "Sam Dietrich's placeholder card is stamped 'FORMER' although listed as a candidate for office",
+    "No search or filters here, and the tabs look different from the other People tabs",
+    "At 1280 only two people show and their job lines are cut off by the bottom bar"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "people-no-match",
+   "area": "People",
+   "name": "Search with no match",
+   "first": 2.5,
+   "worst": "At 1280x720 the 'Clear filters' button inside the empty message is cut in half by the bottom bar.",
+   "others": [
+    "'Filters in force: search \"zzzz\"' is stiff wording",
+    "'Nobody selected. Pick a colleague' stays beside an empty list, where there is nobody to pick",
+    "Lower down, the 'No record yet' panel is mostly blank with Alliances and Rivalries floating in the middle",
+    "Constituents Who Wrote sits alone at left with two thirds of the row empty",
+    "Interest group bars start at different places on each row, so they cannot be compared"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "people-year4",
+   "area": "People",
+   "name": "Year 4",
+   "first": 1.5,
+   "worst": "The Your Circle chart is broken at the bottom: the one strained person is cut in half and has no name, so the player cannot tell who it is.",
+   "others": [
+    "The page contradicts itself: 'Friendly 0, Wary 0' at the top but '3 close ties and 1 strained' just below",
+    "The chart fills the first view with four small dots in a huge empty panel and pushes the people list off screen",
+    "At 1280 no tabs, search or list are visible, and the strained line runs off the bottom",
+    "You are a plain gold dot, although your portrait exists",
+    "Voss and Xiong are called close ties here but listed as 'Neutral +5' lower down"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "elections-citizen",
+   "area": "Elections",
+   "name": "Citizen",
+   "first": 2,
+   "worst": "Filing closes this quarter, but the first view never says so clearly: the warning and the petition buttons sit below the fold, so a player could press Advance and miss the race.",
+   "others": [
+    "Name recognition, funds and schedule appear twice in the first view: in the top bar and again in the banner",
+    "The office list appears three times (Road Ahead table, Explore Offices, The 2028 Election) with the same signature lines",
+    "U.S. Senate and President are 'Cannot run yet' in the table but 'Barred by law' on the cards lower down",
+    "Large empty areas lower down: a hole in the left column and a blank half in the State Legislative Seat panel",
+    "At 1280 the table is cut at the Governor row, so the President row and the colour key are hidden"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "elections-organizer",
+   "area": "Elections",
+   "name": "Community organizer",
+   "first": 2,
+   "worst": "The headline tells an unelected organizer 'Your next chance: President, 2028', which the page itself calls a long shot further down, while the realistic state seat closes for filing this quarter and that warning is below the fold.",
+   "others": [
+    "No usable campaign button in the first view at either size",
+    "At 1280 the President row that explains the headline is cut off",
+    "'governor or u.s. senator' appears in lower case in the President note at left",
+    "Offices and signature needs are listed three times down the page",
+    "Large empty holes in the left column and in the State Legislative Seat panel"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "elections-legislator",
+   "area": "Elections",
+   "name": "Legislator",
+   "first": 2.5,
+   "worst": "The first view shows a poll but none of the campaign actions; the only page buttons in sight are 'Exploring another office' and 'Withdraw from the race', and at 1280 the bottom bar cuts into them.",
+   "others": [
+    "'Exploring another office' reads like a status, not a button",
+    "'Little has moved since last quarter' sits right under a poll marked 'Change: +3.1'",
+    "Lower down the right half of the page is empty for about a full screen beside rivals and endorsements",
+    "'Ask · 1 slot' wraps onto two lines on three of four endorsement buttons",
+    "Contrast ads says 'No opponent to target' although an opponent is shown at the top"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "elections-primary",
+   "area": "Elections",
+   "name": "Primary campaign",
+   "first": 2.5,
+   "worst": "Campaign actions are all below the fold; at 1280 the first view ends on a collapsed 'review filing, switch office or withdraw' bar.",
+   "others": [
+    "The primary is over, but the page never says you won it; the only record is a small line in the campaign log",
+    "The timeline marks Primary as the current step while the heading says 'Win the general election'",
+    "The banner repeats figures already in the top bar and takes about a third of the 1280 view",
+    "One leftover Debate preparation card sits beside a wide empty row",
+    "Staff cards are all unaffordable, and their titles have odd wide gaps between words"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "elections-general",
+   "area": "Elections",
+   "name": "General election campaign",
+   "first": 2.5,
+   "worst": "The election is one quarter away, yet every campaign action is below the fold; at 1280 the first view ends on a collapsed 'switch office or withdraw' bar.",
+   "others": [
+    "Name recognition, funds and slots take a large banner that repeats the top bar",
+    "Debate preparation still takes a card although 'The debate has already taken place', and it leaves an empty row beside it",
+    "The poll reads 51 to 28 in Head to Head but 64.6 in the chart lower down; only a small caption explains the different measure",
+    "The page is very long: campaign moves, polling, staff, endorsements, then the road ahead and a campaign file",
+    "Every hire and every ad is unaffordable at $0, so much of the page is greyed out"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "elections-after-night",
+   "area": "Elections",
+   "name": "After election night",
+   "first": 3,
+   "worst": "The last line, 'Your record and your promises are on the table again; the next race starts from here', is vague and does not tell the player what to do next.",
+   "others": [
+    "At 1280x720 the pop-up fills almost the full height, with only about 10 px of space above and below",
+    "The heading is only 'State Representative'; the news that you won is in tiny spaced letters above it",
+    "The star badge at top left shows at 1280 and in the tall picture but is missing in the 1440 picture (possibly still animating in)",
+    "The small gold labels are tiny and end in colons they do not need",
+    "The page behind already shows a full 2030 campaign with 'Exploring another office', an odd label for a button"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "elections-other-office",
+   "area": "Elections",
+   "name": "Exploring another office",
+   "first": 2,
+   "worst": "After asking to explore another office, the choices are barely in view: at 1440 the cards are cut in half and at 1280 not one card can be seen.",
+   "others": [
+    "The banner and the current race poll keep the top 580 px although the player came to compare offices",
+    "The cards show no visible button or cue that they can be clicked",
+    "Card titles have oddly wide gaps between words ('State  House  of', 'U.S.  House')",
+    "The intro is stiff: 'Eligibility, election timing and filing deadlines govern declaration'",
+    "Two leftover cards sit on a second row beside a wide empty space"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "elections-withdraw",
+   "area": "Elections",
+   "name": "Withdraw question",
+   "first": 1.5,
+   "worst": "The withdraw confirmation is not in the first view at either size: it starts about 1,200 px down the page, so pressing Withdraw can look as if nothing useful happened.",
+   "others": [
+    "The first view is identical to 'explore another office', so the two actions cannot be told apart",
+    "The serious choice 'Withdraw and sit out' is the bright gold button, while the safe one is small and says only 'Not yet'",
+    "The confirmation is wedged between office cards and details of the State House, with a second gold button 'Open the campaign' further down",
+    "'It stays in force through every other election until then' is hard to understand",
+    "The top of the page still celebrates 'You lead by 30.9 points' with no sign of the pending choice"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "elections-senator",
+   "area": "Elections",
+   "name": "U.S. senator",
+   "first": 2,
+   "worst": "The election date contradicts itself: the page says your seat is on the 2028 ballot, while the bottom bar says 'Your election: Q4 2030' and the Road Ahead table shows no Senate race in 2028.",
+   "others": [
+    "You are behind by 6.8 points, but no action to fix it is visible in the first view",
+    "'Little has moved since last quarter' appears under a poll marked 'Change: +4.3'",
+    "Large amounts break badly: '$808k to $1.9 million' wraps over three lines on the Fundraise card",
+    "Half the page width is empty beside rivals and endorsements",
+    "'Exploring another office' is an unclear button label"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "elections-governor",
+   "area": "Elections",
+   "name": "Governor",
+   "first": 2,
+   "worst": "The page contradicts itself: the Road Ahead table says the legislative seat and U.S. House are 'Within reach', while the cards below say they are not open because 'You hold executive office'.",
+   "others": [
+    "The detail panel at the bottom opens on State Legislative Seat, a race a governor cannot enter, and calls the player 'Incumbent' with 'all of Michigan' as the district",
+    "Wording is confusing: 'You hold executive office; select your executive office to seek re-election'",
+    "President is the headline chance, but the first view has no button to start that race",
+    "At 1280 the Governor and President rows are cut off, the two that matter most",
+    "'15000 valid petition signatures' has no comma"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "elections-president",
+   "area": "Elections",
+   "name": "President",
+   "first": 2,
+   "worst": "A long stretch lower down uses only the left half: rivals, endorsements and battleground states are stacked in one column beside more than a full screen of empty space.",
+   "others": [
+    "No campaign action in the first view; the visible page buttons are 'Exploring another office' and 'Withdraw from the race'",
+    "The poll note is three dense lines about margins of error, in dim text",
+    "The trail uses the same city, suburb and rural pictures as a state seat race, so a presidential run does not feel national",
+    "Battleground states are plain rows with greyed-out buttons and no map",
+    "The banner calls the president 'President · Ohio' while the top bar says Washington, D.C."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "elections-former",
+   "area": "Elections",
+   "name": "Former official",
+   "first": 2,
+   "worst": "Nothing in the first view can be acted on: it is a banner and an eligibility table, and the gold petition button is at the very bottom of a page nearly four screens long.",
+   "others": [
+    "Under the small map, 'Pennsylvania is where you would run' wraps to a second line that touches the year headings",
+    "Large empty holes in the left column and in the State Legislative Seat panel",
+    "The same signature needs are listed in the table, the left panel, the cards and the detail panel",
+    "Three topics are squeezed into the narrow left column, including a paragraph on the presidential result",
+    "Numbers have no comma (1000, 2000 signatures)"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "legislature-citizen",
+   "area": "Chamber",
+   "name": "Citizen",
+   "first": 3,
+   "worst": "Large empty holes in the middle of the page: nothing under Leadership and below THE CHAMBER while the right column runs on for about 400 more pixels.",
+   "others": [
+    "The Taxpayer Relief Act is listed as in committee and, below, as a 49 to 50 recorded passage vote, with no word on how both fit",
+    "'Project vote' does not say what it will do",
+    "'Recorded division' is a British term; Americans say roll call vote",
+    "'Color seats by' drop-down has no arrow, so it looks like a text box",
+    "Most committee chairs show initials instead of a portrait"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "legislature-organizer",
+   "area": "Chamber",
+   "name": "Community organizer",
+   "first": 3,
+   "worst": "Large empty holes in the middle of the page: nothing under Leadership and below THE CHAMBER while the right column runs on for about 400 more pixels.",
+   "others": [
+    "Nothing tells an organizer what they can do here, such as pressing a member or a bill",
+    "The Taxpayer Relief Act is listed as in committee and also as a 49 to 50 recorded passage vote, unexplained",
+    "Most committee chairs show initials instead of a portrait",
+    "'Recorded division' is a British term; Americans say roll call vote",
+    "'Routine business' strip has no arrow or button to show it opens"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "legislature-legislator",
+   "area": "Chamber",
+   "name": "Legislator",
+   "first": 3,
+   "worst": "The right column is crowded and uneven: buttons wrap under some bills and sit beside each other under others, and every Co-sponsor button is as bright as Draft a bill.",
+   "others": [
+    "At 1280x720 only one bill's buttons are fully visible",
+    "'Project vote' does not say what it will do",
+    "The first and second committee choice boxes at the bottom have no button or word on what happens",
+    "'Color seats by' drop-down has no arrow",
+    "Heading 'THE CHAMBER' is in capitals, unlike all others"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "legislature-year4",
+   "area": "Chamber",
+   "name": "Legislator, year 4",
+   "first": 2.5,
+   "worst": "A very large empty hole, about 500 pixels tall and three quarters of the width, sits in the middle of the page beside the long Recorded division column.",
+   "others": [
+    "At 1440x900 the hover note for Co-sponsor covers the name of the very bill it describes",
+    "The hover note is garbled: 'your own leaders will not like it across the aisle'",
+    "The 'Choose a bill (7)' box has its right edge clipped",
+    "'Latest retained roll call per bill in this chamber' is technical wording",
+    "Bill buttons wrap unevenly in the right column"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "legislature-senator",
+   "area": "Chamber",
+   "name": "U.S. senator",
+   "first": 3,
+   "worst": "The right column is crowded and uneven: bill buttons wrap to a second row under some bills and not others, and every Co-sponsor button is as bright as Draft a bill.",
+   "others": [
+    "The line above the title says 'Legislature · Ohio' for the U.S. Senate",
+    "The Vice President has only the initials FN beside three painted portraits",
+    "The five fact boxes in THE CHAMBER leave a gap in the second row",
+    "A 60-vote rule is shown as 'Cloture', but the bill list does not say that 57 likely yeas may fall short",
+    "Committee choice boxes have no button or word on what happens"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "legislature-governor",
+   "area": "Chamber",
+   "name": "Governor",
+   "first": 3,
+   "worst": "Nothing here lets a governor act: the note says you sign or veto, but there is no button or link to bills on their way to the desk.",
+   "others": [
+    "'55 of 110 likely yea' is one short of the 56 needed, but the bill list does not say so",
+    "Empty hole under Leadership",
+    "'Other members' bills' is wrong wording for a governor, who is not a member",
+    "'Recorded division' is a British term; Americans say roll call vote",
+    "The same 'As Governor, you do not sit...' sentence appears twice"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "legislature-president",
+   "area": "Chamber",
+   "name": "President",
+   "first": 2.5,
+   "worst": "A very large empty hole, about 550 pixels tall and three quarters of the width, sits in the middle of the page beside the long Recorded division column.",
+   "others": [
+    "The line above the title says 'Legislature · Ohio' for a president looking at the U.S. House",
+    "Nothing lets a president act: no button or link to bills reaching the desk",
+    "At 1280x720 the 435 seats are tiny dots, hard to click, and the color control is cut by the bottom bar",
+    "'Latest retained roll call per bill in this chamber' is technical wording",
+    "Five of six committee chairs show initials instead of a portrait"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "chamber-senate",
+   "area": "Chamber",
+   "name": "State Senate",
+   "first": 3,
+   "worst": "Empty holes on the page: nothing under Leadership and beside THE CHAMBER while the right column runs on.",
+   "others": [
+    "Heading styles differ: 'THE CHAMBER' in capitals, all other headings in sentence case",
+    "'Color seats by' is a drop-down with no arrow, so it looks like a text box",
+    "'You sit in the State House. The State Senate is read here as a visitor.' is awkward and appears twice",
+    "'Recorded division' and 'divisions recorded' are British terms; Americans say roll call vote",
+    "'Project vote' does not say what it will do"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "chamber-us-house",
+   "area": "Chamber",
+   "name": "U.S. House",
+   "first": 2.5,
+   "worst": "The long Recorded division column leaves a very large empty hole, about 500 pixels tall and two thirds of the width, in the middle of the page.",
+   "others": [
+    "The line above the title says 'Legislature · Ohio' for the U.S. House",
+    "At 1280x720 the 435 seats are tiny dots, hard to see or click",
+    "'Color seats by' drop-down has no arrow and is cut by the bottom bar at 1280x720",
+    "'Latest retained roll call per bill in this chamber' is technical wording",
+    "The 'Choose a bill (1)' box has its right edge clipped"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "chamber-whip-count",
+   "area": "Chamber",
+   "name": "Seats colored by likely vote",
+   "first": 2.5,
+   "worst": "The seats are colored by likely vote but no Yea, Nay and Undecided totals are shown for the bill, so the player must count seats.",
+   "others": [
+    "Below the fold the only number is '13 projected yea in committee', which does not match the full-chamber picture and is easy to misread",
+    "The bill being projected is named only in a small drop-down box, not in the chart heading",
+    "The projected bill is not marked in the Chamber business list",
+    "'Recorded division' box says the plan shows current alignment while it is showing a projected vote",
+    "Co-sponsor buttons wrap to a second row unevenly"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "chamber-own-bill",
+   "area": "Chamber",
+   "name": "Your own bill open",
+   "first": 2.5,
+   "worst": "The bill's working area is a dense wall of small gray text: member lines and bracketed explanations at about 12px crammed into three columns.",
+   "others": [
+    "At 1280x720 every action (Talk, Ask, Rally, Withdraw) is below or cut by the bottom bar",
+    "The brightest button is 'Close campaign', which only folds the panel; it could be read as ending the effort",
+    "The one-line summary repeats the title and starts in lower case",
+    "'momentum strong' is a dim lower-case fragment beside 'Awaiting the chair.'",
+    "Seating chart is pushed about 2,000 pixels down"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "chamber-meeting",
+   "area": "Chamber",
+   "name": "Meeting a member about your bill",
+   "first": 1.5,
+   "worst": "The meeting that was just opened is nowhere in the first view: it sits about 2,500 pixels down the page, so clicking Talk seems to do nothing.",
+   "others": [
+    "A blank dark area of about 600 pixels sits between the bill's vote forecast and the meeting",
+    "Meeting is squeezed inline between the bill panel and Leadership instead of taking over the view",
+    "The two main replies are identical gold bars with no hint of cost, risk or odds, while the third is styled differently with an arrow",
+    "At 1280x720 the first view cuts off right through the committee chair's row",
+    "'momentum strong' and 'build 500 homes' start in lower case"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "draft-citizen",
+   "area": "Drafting",
+   "name": "Citizen (practice desk)",
+   "first": 2.5,
+   "worst": "At 1280x720 the text box where you write is below the fold, and the right third of the window is empty because the help panels have moved out of view.",
+   "others": [
+    "A sample text is already typed in, which can confuse a new player about whose bill it is",
+    "The Analyze button sits above the title and text it analyzes, so the reading order runs backward",
+    "Sheet says 'to be introduced by Dana Whitfield' although a citizen cannot introduce it",
+    "The 'Analyze as' drop-down has no arrow",
+    "'What the desk understands' is a run-on list with semicolons"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "draft-legislator",
+   "area": "Drafting",
+   "name": "Legislator",
+   "first": 2.5,
+   "worst": "At 1280x720 all three 'Use this bill' buttons are below the bottom bar, so the main action is not visible.",
+   "others": [
+    "At 1280x720 the right third of the window is empty background",
+    "Seven lines of gray intro text push the cards down",
+    "The bill sheet where the player writes is below the fold at both sizes",
+    "A sample minimum wage bill is already typed in, although the text says to write your own",
+    "Drop-down 'Introduce in' has no arrow"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "draft-governor",
+   "area": "Drafting",
+   "name": "Governor",
+   "first": 2,
+   "worst": "At 1280x720 the starter cards are cut off before the vote counts and 'Use this bill' buttons, so the player sees no action at all.",
+   "others": [
+    "The page contradicts itself: the text says a governor does not introduce bills, but the bill sheet says 'to be introduced by Dana Whitfield'",
+    "The first intro sentence is a long tangle about Speaker, Majority Leader and Minority Leader",
+    "At 1280x720 the right third of the window is empty background",
+    "'Democrats hold the State House...; Democrats hold the State Senate' repeats itself",
+    "All three cards carry the same two tags, so the tags tell the player nothing"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "draft-president",
+   "area": "Drafting",
+   "name": "President",
+   "first": 2,
+   "worst": "At 1280x720 the starter cards are cut off before the vote counts and 'Use this bill' buttons, so the player sees no action at all.",
+   "others": [
+    "The bill sheet is headed 'U.S. House · Ohio' for a federal bill",
+    "Text says a president does not introduce bills, but the sheet says 'to be introduced by Dana Whitfield'",
+    "'Build 20000 homes' is missing its comma",
+    "Two chairs show only initials instead of a portrait",
+    "'Speaks to your country' appears on all three cards and tells nothing"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "draft-loaded",
+   "area": "Drafting",
+   "name": "After \"Use this bill\"",
+   "first": 1.5,
+   "worst": "After pressing 'Use this bill' nothing visible changes except a small pop-up: the loaded text and the Analyze button it tells you to press are out of sight at both sizes.",
+   "others": [
+    "The chosen card is not marked as chosen; all three still say 'Use this bill'",
+    "The suggested title is cut off in its box at '$200'",
+    "The intro still says 'Pick one to load it'",
+    "At 1280x720 the card buttons are also below the fold and the right third is empty"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "draft-analysis",
+   "area": "Drafting",
+   "name": "Analysis",
+   "first": 2,
+   "worst": "At 1280x720 the first view shows no analysis at all, only the starter cards again, so a player who pressed Analyze sees no result.",
+   "others": [
+    "The suggested title is cut off at the edge of its box: 'Build 500 homes over 3 years at $200'",
+    "At 1440x900 the button to move on, Review for introduction, is about 1,900 pixels down, below the sample sentences",
+    "The 'Unemployment, pay, poverty' box is squeezed to a third of the panel and wraps into six lines",
+    "Doubled divider lines and heavy padding above Legal review and What each part costs",
+    "The vote bar is blue here but green on the starter cards"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "draft-filing-sheet",
+   "area": "Drafting",
+   "name": "Final check before filing",
+   "first": 2,
+   "worst": "At 1440x900 the final check and its File this bill button are not in view; they sit about 1,900 pixels down, under the whole drafting page.",
+   "others": [
+    "At 1280x720 the sheet is visible at the right but the File this bill button is below the fold",
+    "The starter cards ('You have not filed a bill yet') still take the top of the page when the player is about to file",
+    "The committee count, cost and title are repeated in up to three places on one page",
+    "Bill title field cuts off its suggestion",
+    "'Bills left this quarter 2 this one uses one' reads awkwardly"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "draft-rejected-text",
+   "area": "Drafting",
+   "name": "Text the desk cannot use",
+   "first": 2,
+   "worst": "The rejection is easy to miss: at 1440x900 it is a plain white line near the bottom of a side panel, and at 1280x720 it is not in view at all except for a grayed-out button.",
+   "others": [
+    "A green 'The analysis matches this draft' shows beside the text although half of it was refused",
+    "The big green 'Neutral' sits above red losses for every income group",
+    "The game suggests the refused sentence as the bill title",
+    "'This policy area is not modeled yet' is maker's language, not the game's",
+    "The 'Accept the revised bill' button sits in mid-sentence with a stray full stop after it"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "draft-blank",
+   "area": "Drafting",
+   "name": "Empty page",
+   "first": 2.5,
+   "worst": "At 1280x720 all three 'Use this bill' buttons are below the bottom bar and the first card's vote count is cut, so the main action is not visible.",
+   "others": [
+    "At 1280x720 a dead third of the window on the right shows only the background",
+    "The bill sheet where the player writes is under the fold at both sizes",
+    "The intro is two gray paragraphs of seven lines; 'Republicans hold the State House... Republicans hold the State Senate' repeats itself",
+    "Cards say 'Hearing very likely' three times and do not show cost",
+    "Label 'Drafting desk' sits beside the title at 1280 and above it at 1440"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "laws-citizen",
+   "area": "Laws",
+   "name": "Citizen",
+   "first": 2,
+   "worst": "At 1280x720 the first view is a legend of eight labels for laws that do not exist; the Draft a bill and See bills buttons and the real list of bills are out of sight.",
+   "others": [
+    "The legend explains words with themselves: 'Expired or ended: expired or ended', 'Repealed: repealed or canceled'",
+    "The count disagrees: '19 bills are before the legislature' above, '7 bills not yet law' below, with no reason given",
+    "'The lawbook' is printed three times in the top 200 pixels",
+    "'7 bills not yet law' is indented out of line with its heading",
+    "The top line touches the panel below it, so the list looks glued on"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "laws-legislator",
+   "area": "Laws",
+   "name": "Legislator",
+   "first": 2,
+   "worst": "At 1280x720 the first view is a legend of eight labels for laws that do not exist; the Draft a bill and See bills buttons and the real list of bills are out of sight.",
+   "others": [
+    "The legend explains words with themselves: 'Expired or ended: expired or ended'",
+    "The count disagrees: '20 bills are before the legislature' above, '8 bills not yet law' below, with no reason given",
+    "'The lawbook' is printed three times in the top 200 pixels",
+    "Empty lower left half of the main panel at 1440x900",
+    "'8 bills not yet law' is indented out of line with its heading"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "laws-president",
+   "area": "Laws",
+   "name": "President",
+   "first": 1.5,
+   "worst": "A president is shown 'The lawbook · Ohio' and 'No law is in force in Ohio', while the list underneath is all U.S. House and Senate bills.",
+   "others": [
+    "At 1280x720 a legend for laws that do not exist fills the view and pushes both buttons and all bills out of sight",
+    "The count disagrees: 20 bills above, 12 below, with no reason given",
+    "The legend explains words with themselves: 'Expired or ended: expired or ended'",
+    "'The lawbook' is printed three times in the top 200 pixels",
+    "'12 bills not yet law' is indented out of line with its heading"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "laws-later",
+   "area": "Laws",
+   "name": "After one term",
+   "first": 3,
+   "worst": "The law shown first is a poor example, with little to say, while the two laws being challenged in court get no lead or link at the top.",
+   "others": [
+    "Page title 'Laws in force' sits right above '5 laws are in force in Ohio', saying it twice",
+    "At 1280x720 header, search and filters use half the window and only three laws show",
+    "Large empty area under the detail panel at the right",
+    "'9 bills not yet law' is indented out of line with its heading",
+    "Three of the five laws 'in force in Ohio' are federal, which the headline does not say"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "laws-year4",
+   "area": "Laws",
+   "name": "Year 4",
+   "first": 2.5,
+   "worst": "The long table leaves the right side empty for more than half the page, about 1,200 pixels, under a short detail panel.",
+   "others": [
+    "At 1280x720 header, search and filters use over half the window; only two and a half laws show",
+    "'simplified in this game' in the detail panel is maker's language, with an unclear tiny mark beside it",
+    "History is out of order: Q2 2031, Q2 2033, then Q2 2031 again",
+    "The Justice Reinvestment Act row runs to five lines of gray text",
+    "No way to see which of the 14 laws were the player's or how they voted"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "courts-citizen",
+   "area": "Courts",
+   "name": "Citizen",
+   "first": 3,
+   "worst": "The first view gives nothing to do or decide: a big banner says no law is challenged, then a roster of justices follows.",
+   "others": [
+    "At 1280x720 only the liberal justices show, so the 5 to 4 split is hidden",
+    "'No cases' is told four times: banner, Docket, Precedent and the closing strip",
+    "'Alignment, not predicted votes.' is a clipped, unclear phrase",
+    "The closing strip repeats facts already shown above",
+    "Uneven gaps around 'How a case moves through the courts'"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "courts-legislator",
+   "area": "Courts",
+   "name": "Legislator (state courts)",
+   "first": 3,
+   "worst": "The first view gives nothing to do or decide: a big banner says no law is challenged, then a roster of judges follows.",
+   "others": [
+    "Heading says 'The judges' but every card says 'Justice'",
+    "At 1280x720 the four conservatives are below the fold",
+    "'No cases' is told four times down the page",
+    "'Alignment, not predicted votes.' is a clipped, unclear phrase",
+    "Closing strip repeats facts already shown"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "courts-federal",
+   "area": "Courts",
+   "name": "Federal courts",
+   "first": 3,
+   "worst": "The first view gives nothing to do or decide: a big banner says no law is challenged, then a roster of justices follows.",
+   "others": [
+    "At 1280x720 only the liberal justices show, so the 5 to 4 split is hidden",
+    "'No cases' is told four times down the page",
+    "'DOCKET' is a small heading that looks weaker than 'The justices' for no reason",
+    "The closing strip repeats facts already shown above",
+    "'Alignment, not predicted votes.' is a clipped, unclear phrase"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "courts-governor",
+   "area": "Courts",
+   "name": "Governor",
+   "first": 3,
+   "worst": "The first view gives a governor nothing to do: a big banner says no law is challenged, then a roster of judges with no word on the governor's own power over the court.",
+   "others": [
+    "Heading says 'The judges' but every card says 'Justice'",
+    "At 1280x720 the four conservatives who lead the court are below the fold",
+    "'No cases' is told four times down the page",
+    "A liberal row with 0 takes space and says only 'No liberal on this bench.'",
+    "Uneven empty gap above 'How a case moves through the courts'"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "courts-president",
+   "area": "Courts",
+   "name": "President",
+   "first": 3,
+   "worst": "The first view gives a president nothing to do and does not mention the power to nominate; that is only hinted in a small Nominees box about 1,400 pixels down.",
+   "others": [
+    "At 1280x720 only the liberal justices show, so the 5 to 4 split is hidden",
+    "'No cases' is told four times down the page",
+    "'33 bills are before the legislature' does not say Congress on the federal page",
+    "Closing strip repeats facts already shown",
+    "'Alignment, not predicted votes.' is a clipped, unclear phrase"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "state-citizen",
+   "area": "Nation",
+   "name": "Citizen",
+   "first": 2.5,
+   "worst": "At 1280 the bottom third of the map, the colour key and the last row of cards are cut off by the bottom bar.",
+   "others": [
+    "At 1440 the right-hand cards start 150 pixels lower than the map, leaving a hole beside it.",
+    "The two selection boxes have no arrow, and the map measure box has no label.",
+    "The key for the green, red and blue dots is below the first view.",
+    "Lower panels have large empty areas, and the same home-state figures appear three times.",
+    "'Union 50 · Ohio inspected' is an odd label that tells the player nothing useful."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "state-legislator",
+   "area": "Nation",
+   "name": "Legislator",
+   "first": 2.5,
+   "worst": "At 1280 the bottom third of the map, the colour key and the last row of cards are cut off by the bottom bar.",
+   "others": [
+    "At 1440 the right-hand cards start 150 pixels lower than the map, leaving a hole beside it.",
+    "The two selection boxes have no arrow, and the map measure box has no label.",
+    "The key for the green, red and blue dots is below the first view.",
+    "Lower panels have large empty areas, and the same home-state figures appear three times.",
+    "'Union 50 · Ohio inspected' is an odd label that tells the player nothing useful."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "state-governor",
+   "area": "Nation",
+   "name": "Governor",
+   "first": 2.5,
+   "worst": "At 1280 the bottom third of the map, the colour key and the last row of cards are cut off by the bottom bar.",
+   "others": [
+    "At 1440 the right-hand cards start 150 pixels lower than the map, leaving a hole beside it.",
+    "The two selection boxes have no arrow, and the map measure box has no label.",
+    "The key for the green, red and blue dots is below the first view.",
+    "Lower panels have large empty areas, and the same home-state figures appear three times.",
+    "The 'about average' marker is a stretched blue oval sitting off its bar, which looks like a drawing fault."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "state-president",
+   "area": "Nation",
+   "name": "President",
+   "first": 2,
+   "worst": "'National conditions' says 'The President is a Republican' while the player is the president and a Democrat.",
+   "others": [
+    "At 1280 the bottom third of the map, the colour key and the last row of cards are cut off by the bottom bar.",
+    "At 1440 the right-hand cards start 150 pixels lower than the map, leaving a hole beside it.",
+    "The two selection boxes have no arrow, and the map measure box has no label.",
+    "The key for the green, red and blue dots is below the first view.",
+    "The page is built around Ohio as the home state, with nothing from the president's point of view."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "nation-other-state",
+   "area": "Nation",
+   "name": "Another state chosen",
+   "first": 2,
+   "worst": "After California is chosen, the right-hand cards still show only Ohio; California's figures are below the first view, so picking a state seems to do nothing.",
+   "others": [
+    "At 1280 the bottom third of the map, the colour key and the last row of cards are cut off by the bottom bar.",
+    "At 1440 the right-hand cards start 150 pixels lower than the map, leaving a hole beside it.",
+    "The two selection boxes have no arrow, and the map measure box has no label.",
+    "The key for the green, red and blue dots is below the first view.",
+    "'Union 50 · California inspected' is an odd label that tells the player nothing useful."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "economy-citizen",
+   "area": "Economy",
+   "name": "Citizen",
+   "first": 2,
+   "worst": "The big chart in the middle left draws a flat 2.0% line under a large empty dark area, so the centre of the first view looks unfinished; at 1280x720 the line is off screen and only the empty box shows.",
+   "others": [
+    "The tabs (The nation, Your state, Federal budget) sit under the summary at the very bottom at 1440 and are off screen at 1280.",
+    "'Economic trajectory' shows no trajectory, only ranges such as 2.0% to 2.0%, repeating the four cards above.",
+    "The Briefing, the most useful plain explanation, is far down the page.",
+    "Large empty space at the lower right beside the Federal finances charts.",
+    "The chart's date labels skip Q3 2027 and are unevenly spaced."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "economy-legislator",
+   "area": "Economy",
+   "name": "Your state",
+   "first": 2,
+   "worst": "The page is titled Ohio economic conditions, but the headline, all four cards and the chart are national; Ohio's own numbers start below the fold.",
+   "others": [
+    "The growth chart is a flat line under a big empty area.",
+    "The tabs (The nation, Your state, Federal budget) sit under the summary at the very bottom at 1440 and are off screen at 1280.",
+    "In the housing chart the side scale reads 3.8, 3.8, 3.7 and its text is tiny.",
+    "The People and State budget cards are more than half empty.",
+    "The state summary strip (unemployment, pay, poverty) comes after the long tables instead of first."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "economy-nation",
+   "area": "Economy",
+   "name": "The nation",
+   "first": 2,
+   "worst": "The big chart in the middle left draws a flat 2.0% line under a large empty dark area, so the centre of the first view looks unfinished; at 1280x720 the line is off screen and only the empty box shows.",
+   "others": [
+    "The tabs (The nation, Your state, Federal budget) sit under the summary at the very bottom at 1440 and are off screen at 1280.",
+    "'Economic trajectory' shows no trajectory, only ranges such as 2.0% to 2.0%, repeating the four cards above.",
+    "'Year-over-year comparison' is a full-width box that only says there is not enough history.",
+    "Large empty space at the lower right beside the Federal finances charts.",
+    "The chart's date labels skip Q3 2027 and are unevenly spaced."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "economy-federal-budget",
+   "area": "Economy",
+   "name": "Federal budget",
+   "first": 2,
+   "worst": "The first view is titled Federal fiscal report but shows only growth, inflation and the unemployment map; every budget figure is below the fold.",
+   "others": [
+    "The growth chart is a flat line under a big empty area.",
+    "The tabs (The nation, Your state, Federal budget) sit under the summary at the very bottom at 1440 and are off screen at 1280.",
+    "Revenue, outlays, deficit and debt are repeated in three or four blocks down the page.",
+    "Revenue and spending bars start from the middle on a plus/minus scale, so half of every bar track is empty.",
+    "Jargon: 'term premium 0.09', 'Other mandatory', 'signed scale'."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "economy-governor",
+   "area": "Economy",
+   "name": "Governor",
+   "first": 2,
+   "worst": "The page is titled Michigan economic conditions, but the headline, all four cards and the chart are national; Michigan's own numbers start below the fold.",
+   "others": [
+    "The growth chart is a flat line under a big empty area.",
+    "The tabs (The nation, Your state, Federal budget) sit under the summary at the very bottom at 1440 and are off screen at 1280.",
+    "In the housing chart the side scale reads 3.9, 3.9, 3.8 and its text is tiny.",
+    "The People and State budget cards are more than half empty.",
+    "Revenue minus spending shows $14, but the budget card's own figures ($1,817 and $1,804) give $13."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "economy-president",
+   "area": "Economy",
+   "name": "President",
+   "first": 2,
+   "worst": "The big chart in the middle left draws a flat 2.0% line under a large empty dark area, so the centre of the first view looks unfinished; at 1280x720 the line is off screen and only the empty box shows.",
+   "others": [
+    "The Briefing speaks past the player: it tells the president that 'The President nominates the chair' and 'rates are not yours to set'.",
+    "The tabs (The nation, Your state, Federal budget) sit under the summary at the very bottom at 1440 and are off screen at 1280.",
+    "'Economic trajectory' shows no trajectory, only ranges such as 2.0% to 2.0%, repeating the four cards above.",
+    "Large empty space at the lower right beside the Federal finances charts.",
+    "Nothing in the first view says what a president can do about the economy."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "energy-citizen",
+   "area": "Energy",
+   "name": "Citizen",
+   "first": 2.5,
+   "worst": "The bright orange and teal background painting shows through between and behind the panels, competing with the text and making the page look busy.",
+   "others": [
+    "At 1280 the 'What you can change' and new plants cards are cut by the bottom bar, so the only action is off screen.",
+    "A long source note about 2024 data sits in a prime spot under the bar.",
+    "Down the page the price, map, mix and capacity are shown several times over.",
+    "Lower on the page the map and capacity cards leave a gap and the cards end at uneven heights.",
+    "The price range reads '12.0¢ to 12.0¢' although the line moves."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "energy-legislator",
+   "area": "Energy",
+   "name": "Your grid",
+   "first": 2.5,
+   "worst": "The bright orange and teal background painting shows through between and behind the panels, competing with the text and making the page look busy.",
+   "others": [
+    "At 1280 the 'Choose an energy bill' button is off screen.",
+    "The spare capacity marker sits outside the green zone while the text says 20% is inside it.",
+    "The energy mix is repeated in a bar, a capacity bar, a history chart, a table and the briefing.",
+    "Plant details wrap awkwardly ('in permitting, 1 / quarter left').",
+    "Large blank areas at the lower left and in the 'Where the power comes from' card."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "energy-nation",
+   "area": "Energy",
+   "name": "The nation",
+   "first": 2.5,
+   "worst": "It opens comparing Ohio with Ohio, so the Selected and Home columns are identical and every difference is 0; nothing useful shows until a state is picked, and no text says so.",
+   "others": [
+    "At 1280 the map is cut in half by the bottom bar.",
+    "The map greens are so similar that most states look alike.",
+    "The Compare state box has no arrow, so it does not look like a list to choose from.",
+    "The number columns are not lined up with their headings on the right.",
+    "The bright background shows through behind two rows of tabs."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "energy-policy",
+   "area": "Energy",
+   "name": "Policy",
+   "first": 3,
+   "worst": "The line 'State drafting jurisdiction · filing chamber available' under the heading is jargon that tells the player nothing.",
+   "others": [
+    "'Open draft' looks the same on all eight cards, with no sign of cost, support or likely effect in numbers.",
+    "Only two bills fit on screen at 1280.",
+    "Terms such as 'firm power' and 'reserve margin' are not explained."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "energy-president",
+   "area": "Energy",
+   "name": "President",
+   "first": 2,
+   "worst": "The president is shown 'Your grid' for Ohio, titled as Ohio's electricity system, instead of the national picture.",
+   "others": [
+    "Emissions are given twice in the same panel with different values: 69.0 Mt and 68.9 Mt.",
+    "The bright orange and teal background painting shows through between and behind the panels, competing with the text and making the page look busy.",
+    "At 1280 the 'Choose an energy bill' button is off screen.",
+    "The energy mix is repeated in five places down the page.",
+    "The policy note tells the president what 'the federal government can' do, without linking it to the player's own powers."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "justice-citizen",
+   "area": "Justice",
+   "name": "Citizen",
+   "first": 2.5,
+   "worst": "The nine ready-made justice bills, the only things to do here, are below the first view at both sizes.",
+   "others": [
+    "The labels and notes in the five cards are small, dim grey text on dark.",
+    "'Weakest link: Back within 3 years' repeats the card above it and reads awkwardly as a sentence.",
+    "The 'This quarter' box uses only the left half and repeats the same figures again.",
+    "The change is given 'since the start' in one place and 'in two years' in another, with different figures.",
+    "Huge three-point charts make the page very long, and 'Decriminalise' uses British spelling."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "justice-legislator",
+   "area": "Justice",
+   "name": "Your state",
+   "first": 2.5,
+   "worst": "The nine ready-made justice bills, the only things to do here, are below the first view at both sizes.",
+   "others": [
+    "The crime chart's side scale reads 322, 322, 321.",
+    "The labels and notes in the five cards are small, dim grey text on dark.",
+    "'Weakest link: Back within 3 years' repeats the card above it and reads awkwardly as a sentence.",
+    "The 'This quarter' box uses only the left half and repeats the same figures again.",
+    "The change is given 'since the start' in one place and 'in two years' in another, with different figures."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "justice-compare",
+   "area": "Justice",
+   "name": "Compare states",
+   "first": 3,
+   "worst": "Alabama is chosen for no stated reason, and police, beds and re-arrest are almost the same as Ohio's, so half the table says nothing.",
+   "others": [
+    "Differences are shown as '−0.0 points'.",
+    "The two boxes for state and ranking have no arrow, so they do not look like lists to choose from.",
+    "The state list is cut through the middle of row 11, and Ohio's own place is not shown.",
+    "Technical note: 'current stocks', 'not a measured cohort'.",
+    "The subtitle 'Public institutions' adds nothing."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "justice-governor",
+   "area": "Justice",
+   "name": "Governor",
+   "first": 2.5,
+   "worst": "The nine ready-made justice bills, the only things to do here, are below the first view at both sizes.",
+   "others": [
+    "The falling crime line is drawn in red, so good news looks like bad news.",
+    "The labels and notes in the five cards are small, dim grey text on dark.",
+    "'Weakest link: Back within 3 years' repeats the card above it and reads awkwardly as a sentence.",
+    "The 'This quarter' box uses only the left half and repeats the same figures again.",
+    "The change is given 'since the start' in one place and 'in two years' in another, with different figures."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "justice-president",
+   "area": "Justice",
+   "name": "President",
+   "first": 2,
+   "worst": "The president is shown Ohio's justice system as 'Your state' with nothing saying what a president can do; the page's last line says federal drug and immigration law 'is not yours to change'.",
+   "others": [
+    "The nine state justice bills are offered to a president, who does not sit in Ohio's legislature.",
+    "The nine ready-made justice bills, the only things to do here, are below the first view at both sizes.",
+    "The labels and notes in the five cards are small, dim grey text on dark.",
+    "'Weakest link: Back within 3 years' repeats the card above it and reads awkwardly as a sentence.",
+    "The 'This quarter' box uses only the left half and repeats the same figures again."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "history-citizen",
+   "area": "History",
+   "name": "Citizen",
+   "first": 2,
+   "worst": "The text says approval 'stood at 50% when your service ended' and draws an approval line, but this player is a private citizen who has never held office.",
+   "others": [
+    "A flat 50% line fills most of the first view with no information.",
+    "At 1280 the useful 'Your record starts with your first act' panel is off screen.",
+    "'Ranged from 50% to 50%' reads as a mistake.",
+    "The buttons offer 'Draft a bill' and 'Meet colleagues' to someone with no office or colleagues.",
+    "The painted archive shows through the see-through chart panel, so small grey text is harder to read."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "history-legislator",
+   "area": "History",
+   "name": "Legislator",
+   "first": 3,
+   "worst": "The nearly flat approval chart takes half the 1440 view and says little this early in a career.",
+   "others": [
+    "At 1280 the chart is cut off before its line appears.",
+    "The first day is Q1 2027 but the timeline says the record begins in Q2 2027.",
+    "The two cream cards are about a third empty and stand out sharply against the dark page.",
+    "The page ends in a list of categories with nothing in them yet.",
+    "The painted archive shows through the see-through chart panel, so small grey text is harder to read."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "history-governor",
+   "area": "History",
+   "name": "Governor",
+   "first": 3,
+   "worst": "The nearly flat approval chart takes half the 1440 view and says little this early in a career.",
+   "others": [
+    "At 1280 the chart is cut off before its line appears.",
+    "The first day is Q1 2027 but the timeline says the record begins in Q2 2027.",
+    "The two cream cards are about a third empty and stand out sharply against the dark page.",
+    "The page ends in a list of categories with nothing in them yet.",
+    "The painted archive shows through the see-through chart panel, so small grey text is harder to read."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "history-president",
+   "area": "History",
+   "name": "President",
+   "first": 3,
+   "worst": "The nearly flat approval chart takes half the 1440 view and says little this early in a career.",
+   "others": [
+    "'President, Ohio' in the first-day card reads oddly next to 'Washington, D.C.' in the top bar.",
+    "At 1280 the chart is cut off before its line appears.",
+    "The first day is Q1 2027 but the timeline says the record begins in Q2 2027.",
+    "The two cream cards are about a third empty and stand out sharply against the dark page.",
+    "The page ends in a list of categories with nothing in them yet."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "history-former",
+   "area": "History",
+   "name": "Former official",
+   "first": 2.5,
+   "worst": "The chart line carries on and rises after the player left office, although the text above it says there is no job approval now.",
+   "others": [
+    "The headline 'A defeat' is abrupt; it does not say which race or when.",
+    "The career record filter buttons wrap into three ragged rows of different widths.",
+    "'Milestones and career moves (latest 14)' is a blank closed box at the lower right.",
+    "At 1280 the record totals are off screen.",
+    "The advice to talk to colleagues and move bills no longer fits someone out of office."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "history-after-term",
+   "area": "History",
+   "name": "After one term",
+   "first": 2.5,
+   "worst": "The approval chart is nearly flat and takes most of the first view, saying little for the space it uses.",
+   "others": [
+    "At 1280 the record totals (laws, roll calls, attendance) are off screen.",
+    "The career record filter buttons wrap into three ragged rows of different widths.",
+    "'Milestones and career moves (latest 14)' is a blank closed box at the lower right.",
+    "'Only dated entries the game stored appear here' is system talk, not player wording.",
+    "The painted archive shows through the see-through chart panel, so small grey text is harder to read."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "history-year4",
+   "area": "History",
+   "name": "Year 4",
+   "first": 2.5,
+   "worst": "The totals row is cut in half by the bottom bar at 1440 and fully off screen at 1280.",
+   "others": [
+    "The marker line for 'Your first bill passed' runs through the label 'Won the state legislative race'.",
+    "The career record filter buttons wrap into three ragged rows of different widths.",
+    "'Milestones and career moves (latest 14)' is a blank closed box at the lower right.",
+    "A very large blank area is left at the lower right of the page.",
+    "The two wins use different markers (a tick and a portrait) with no reason given."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "history-world",
+   "area": "History",
+   "name": "The world",
+   "first": 2,
+   "worst": "The search and filters that control the list are at the very bottom of a long page, so the player sees '3 matching entries' with no sign of what they match.",
+   "others": [
+    "Previous and Next buttons sit above a single page of three entries.",
+    "'The other 49 states' says 'Pick a state above', but there is no picker above it, and it lists only ten states.",
+    "'Year by year' shows 0 laws although Michigan's signed act is listed above.",
+    "System wording: 'Retained entries', 'State tags show only locations explicitly recorded on events'.",
+    "The page is plain text rows with no map or pictures."
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "news-citizen",
+   "area": "Press",
+   "name": "Citizen",
+   "first": 3,
+   "worst": "At 1280x720 two rows of tabs and the big nameplate push the lead story down, so its text and chart are cut off by the bottom bar.",
+   "others": [
+    "The lead packs five statistics into one run-on sentence",
+    "The editors' note says one quarter is not a trend, but the story compares a full year",
+    "The name recognition chart further down is a nearly flat line on a 0 to 100 scale in a very tall box"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "news-president",
+   "area": "Press",
+   "name": "President",
+   "first": 3,
+   "worst": "At 1280x720 the header and nameplate take over half the window and the lead story is cut off mid-sentence.",
+   "others": [
+    "A sitting president still gets an Ohio edition led by Ohio unemployment",
+    "Blank paper under the right column on the full page",
+    "Tall approval chart shows only a flat line"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "news-year4",
+   "area": "Press",
+   "name": "Year 4",
+   "first": 2.5,
+   "worst": "At 1280x720 the header, nameplate, tabs and search box fill the window, and the lead headline itself is cut off by the bottom bar with no story text visible.",
+   "others": [
+    "The Wire report badge breaks across two lines in the story list at 1280",
+    "'In this edition: 70 stories' is really the whole archive",
+    "The lead story is one sentence with a gap beneath it",
+    "The state seat vote 24-7 breaks across two lines in the list"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "press-led",
+   "area": "Press",
+   "name": "The Capitol Ledger",
+   "first": 3,
+   "worst": "At 1280x720 the header, two tab rows and nameplate push the lead story down so it is cut off after three lines.",
+   "others": [
+    "The lead crams five statistics into one run-on sentence",
+    "Large blank paper area under the right column, which has only three stories",
+    "Tall approval chart shows only a flat line",
+    "Q1 column in the coverage table is empty"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "press-her",
+   "area": "Press",
+   "name": "Commonwealth Herald",
+   "first": 3,
+   "worst": "At 1280x720 the header, two tab rows and nameplate use over half the window, cutting off the map picture under the lead story.",
+   "others": [
+    "The lead is only three short sentences with a gap below it",
+    "'Puts money into care' is a vague headline",
+    "Blank paper under the right column on the full page",
+    "Tall approval chart shows only a flat line"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "press-dis",
+   "area": "Press",
+   "name": "The Free Dispatch",
+   "first": 3,
+   "worst": "At 1280x720 the header, two tab rows and nameplate leave room for only the headline and two lines of the lead story.",
+   "others": [
+    "The lead story never states the size of the tax",
+    "Blank paper under the right column on the full page",
+    "Tall approval chart shows only a flat line",
+    "Three papers have different voices but the same page layout"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "press-section-ohio",
+   "area": "Press",
+   "name": "Your state's news",
+   "first": 2.5,
+   "worst": "The right column is blank paper for most of the page because only two stories are listed.",
+   "others": [
+    "The front page story 'Dwight Ruiz sends Ohio lawmakers a budget' is missing from the Ohio section",
+    "The lead is the same story as the front page",
+    "The lead crams five statistics into one run-on sentence",
+    "At 1280 the lead text and chart are cut off"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "press-section-national",
+   "area": "Press",
+   "name": "National news",
+   "first": 2,
+   "worst": "The National section holds one story, and it is about Ohio lawmakers three quarters ago, so the section looks wrong and empty.",
+   "others": [
+    "Headed 'In this edition' for Q4 2027 but the story is from Q1 2027",
+    "About 800 pixels of blank paper under the single list item on the full page",
+    "The front page has a Mississippi governor story that is missing here",
+    "At 1280 the story and picture are cut off"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "press-section-all-stories",
+   "area": "Press",
+   "name": "All stories",
+   "first": 2.5,
+   "worst": "At 1280x720 the lead headline is cut in half by the bottom bar and only one story of 21 is visible, though this view is for browsing the list.",
+   "others": [
+    "The list is squeezed into the narrow side column while one story takes the main space",
+    "It is headed 'In this edition, 21 stories' but it is the archive",
+    "One 'Wire report' badge breaks across two lines",
+    "Wire report headlines such as 'Oregon: Public Investment Act' say nothing about what happened"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "press-story-open",
+   "area": "Press",
+   "name": "One story open",
+   "first": 2.5,
+   "worst": "Opening a story looks almost the same as the front page: only a faint yellow highlight in the list changes, and there is no fuller article or way back.",
+   "others": [
+    "The picture opens the lead story, so it could not show how a different story looks",
+    "The lead crams five statistics into one run-on sentence",
+    "At 1280 the text and chart are cut off",
+    "Blank paper under the right column on the full page"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "press-search-empty",
+   "area": "Press",
+   "name": "Search with no result",
+   "first": 0,
+   "worst": "The 'No matching reports' heading and its explanation are cream on cream paper and cannot be read, so the page looks blank after a failed search.",
+   "others": [
+    "The 'Browse all stories' link is pale yellow on cream and barely visible",
+    "A tall empty column headed 'In this edition, 0 stories' runs down the right",
+    "In the 1440 picture the page is scrolled to the bottom, so the search result is not in view (this may come from the capture)",
+    "The approval chart and notebook fill the page although they have nothing to do with the search"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "press-pollwatch",
+   "area": "Press",
+   "name": "Poll Watch",
+   "first": 2.5,
+   "worst": "The main poll box is half empty at 1440, with a pointless 'Recorded sample total 100%' line, because the only candidate polled is the player.",
+   "others": [
+    "Jargon: 'n=400', 'Name ID', 'missing observations', 'sampling noise'",
+    "The recognition, favorable and approval cards sit below the fold at both sizes",
+    "The ballot chart is a flat line between two points",
+    "The poll reads 'Unchanged' at 70% with no opponent, and nothing says what that means for the player"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-legislature-0",
+   "area": "Older layouts",
+   "name": "Chamber, Original",
+   "first": 2,
+   "worst": "A big, mostly empty title banner and an agenda box push the seating chart down so it is cut in half at 1440 and barely visible at 1280.",
+   "others": [
+    "It says 2/3 overrides a veto, but the other layouts say three-fifths",
+    "'Draft legislation' text touches the edge of its box",
+    "The banner says 'Click any seat' when hardly any seats are in view",
+    "The lower page is a run of thin boxes saying none yet",
+    "'Request seats' has two unlabeled boxes showing only a dash"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-legislature-1",
+   "area": "Older layouts",
+   "name": "Chamber, M1 Division Floor",
+   "first": 2,
+   "worst": "The chamber tabs are four identical gold buttons, so you cannot see which is selected except for a small star, and at 1280 the seating chart is off the first view.",
+   "others": [
+    "A large empty area under 'Division' at the top",
+    "Two 'Draft a bill' buttons almost next to each other",
+    "Bill table headings do not line up with their columns",
+    "'Division' is a British word for a roll call",
+    "Committee chairs' names look like cramped gold buttons, and the Caucuses box is a tall empty panel"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-legislature-2",
+   "area": "Older layouts",
+   "name": "Chamber, M2 Order Paper",
+   "first": 0,
+   "worst": "Much of the text, including the ORDER PAPER title and the message inside the dashed box, is cream on cream paper and cannot be read.",
+   "others": [
+    "The Find a member box runs off the paper and past the right edge of the window",
+    "Section numbers are dark on dark",
+    "Chair names are squeezed gold buttons",
+    "The selected chamber tab looks the same as the others",
+    "Two 'Draft a bill' buttons, one in a box that looks empty"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-legislature-4",
+   "area": "Older layouts",
+   "name": "Chamber, B Floor Operations",
+   "first": 2,
+   "worst": "The useful parts, next actions, floor count and bill pipeline, are buried about two screens down a page of nearly 3,900 pixels.",
+   "others": [
+    "Half the width beside 'Floor count' is empty",
+    "The right column of the first view holds only a no-vote-yet note",
+    "Blank space at the very bottom of the page",
+    "Four 'Draft a bill' type prompts repeat the same message",
+    "'Division' is a British word for a roll call"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-office-0",
+   "area": "Older layouts",
+   "name": "Office, Original",
+   "first": 2,
+   "worst": "Every decision is laid out in full in one column, making a page over 4,000 pixels long, and at 1280 no choice for even the first one is visible.",
+   "others": [
+    "The election timeline takes a full-width strip in the first view for two points",
+    "The right half is empty for the bottom third of the page",
+    "The two timeline lines sit at different heights",
+    "Raising money, with a filing deadline this quarter, is near the very bottom",
+    "The map caption 'Elm Park lies in Ohio' only highlights the whole state"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-office-2",
+   "area": "Older layouts",
+   "name": "Office, day sheet",
+   "first": 1,
+   "worst": "The 'If you give no answer' line under every decision, the slots-left note and the 'Read the bill' button are dark text on a dark panel and cannot be read.",
+   "others": [
+    "Schedule slots are shown three times in the first view",
+    "At 1280 no decision choice is visible in the first view",
+    "Wide empty left margin beside the decision list",
+    "The heading 'Name recognition' breaks as 'RECOGNITIO / N'",
+    "Page is over 4,000 pixels long"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-office-3",
+   "area": "Older layouts",
+   "name": "Office, authority board",
+   "first": 1,
+   "worst": "The 'If you give no answer' line under every decision and the 'Read the bill' button are dark text on a dark panel and cannot be read.",
+   "others": [
+    "The right half under 'Moving' is empty for about 3,000 pixels while decisions stack on the left",
+    "At 1280 no decision is visible, only the headings Decide and Moving",
+    "'Within your authority now', 'Decide' and 'Moving' are stiff, vague headings",
+    "Navigation buttons are labelled 'free' as if they had a price",
+    "Office figures repeat the top bar"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-elections-0",
+   "area": "Older layouts",
+   "name": "Elections, Original",
+   "first": 2,
+   "worst": "The things you can do, such as fundraising and appearances, sit about two screens down a very long page, and the first view has no campaign action.",
+   "others": [
+    "The top says 1 quarter to the primary but Suggested priorities says 2 quarters",
+    "The top says filing is open while the side card says filing pending",
+    "'Exploring another office' does not read like a button action",
+    "The lower page is many small cards of small text, with wasted space at the end",
+    "At 1280 the race card is cut off"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-elections-2",
+   "area": "Older layouts",
+   "name": "Elections, standings sheet",
+   "first": 2,
+   "worst": "The full page is over 4,200 pixels long and has a huge empty hole under the tan polling sheet while the action list runs on beside it.",
+   "others": [
+    "The small poll chart on the tan sheet has axis labels too pale to read",
+    "No campaign action is visible in the first view",
+    "The rival's 34.5% lead card, primary standing and poll are repeated several times",
+    "The Town halls 'Do it' button is out of line with the others",
+    "'Do it' says nothing about what it does"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-elections-3",
+   "area": "Older layouts",
+   "name": "Elections, terrain desk",
+   "first": 2,
+   "worst": "The full page is over 4,200 pixels long with a big empty hole under the nomination card, and no campaign action shows in the first view.",
+   "others": [
+    "The primary standing of 100% is shown three times",
+    "Buttons labelled only 'Do it' are unclear",
+    "Small orange capital text under the standings is hard to read",
+    "The mini poll chart's labels are tiny"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-state-nat1",
+   "area": "Older layouts",
+   "name": "Nation, A",
+   "first": 1.5,
+   "worst": "The whole right third of the page is empty, and the map this page is about is squeezed into a tiny box below the fold (not visible at all at 1280).",
+   "others": [
+    "The full page leaves about 460 pixels blank on the right all the way down",
+    "State letters on the tiny map are too small to read",
+    "'Albers map' is jargon",
+    "'Rank 1 is the highest value' makes 39th in unemployment look bad when it is good",
+    "The intro says pick any state, but no state is in view"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-state-nat2",
+   "area": "Older layouts",
+   "name": "Nation, B",
+   "first": 1.5,
+   "worst": "The whole right third of the page is empty, and the state tiles are squeezed into a tiny box below the fold (not visible at all at 1280).",
+   "others": [
+    "Percentages inside the tiles are too small to read comfortably",
+    "'Equal-area tiles' and 'Albers map' are jargon",
+    "The full page leaves about 460 pixels blank on the right all the way down",
+    "Rank wording is confusing: 39th is good for unemployment"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-economy-nat1",
+   "area": "Older layouts",
+   "name": "Economy, A and B",
+   "first": 2,
+   "worst": "The main chart is a flat line at the bottom of a large empty dark box, leaving a hole in the middle of the first view, and at 1280 the chart is below the fold.",
+   "others": [
+    "The same four figures appear in the banner, headline, cards, the strip below and the charts",
+    "The chart's time axis skips Q3 2027",
+    "'6.2% GDP' should say 'of GDP'",
+    "'Ohio is 39th highest of 50' is an awkward way to say it is among the lowest"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-energy-nat1",
+   "area": "Older layouts",
+   "name": "Energy, A and B",
+   "first": 2.5,
+   "worst": "The flat clip-art row of plants in the header looks childish beside the painted background and takes a large share of the first view.",
+   "others": [
+    "The unselected tabs 'The nation' and 'Policy' are hard to read over the busy painting",
+    "At 1280 the main chart is cut off",
+    "Headline units are oddly spaced ('67.3  Mt', '7  min')",
+    "'≈272 lives a year' next to air quality is not explained",
+    "The long text block repeats the chart"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-justice-nat1",
+   "area": "Older layouts",
+   "name": "Justice, A and B",
+   "first": 2.5,
+   "worst": "The buttons that let you act, Draft a justice bill, are at the very bottom of a page more than two screens long, with no pointer to them at the top.",
+   "others": [
+    "Stiff wording: 'Convictions and admissions are model totals, not estimated offense-type allocations'",
+    "A large empty hole under 'Where Ohio stands' on the full page",
+    "'Decriminalise' is British spelling",
+    "The 55% re-arrest figure is given three times",
+    "Flat trend lines under four of the six figures add nothing"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-history-nat1",
+   "area": "Older layouts",
+   "name": "History, A and B",
+   "first": 2.5,
+   "worst": "At 1280x720 the career chart falls below the fold, leaving a large empty panel with one small portrait, and the chart itself is an almost flat line.",
+   "others": [
+    "Busy shelves show through the career panel behind the text",
+    "The lower page is six boxes all saying nothing has happened yet",
+    "'Career is just beginning' appears twice",
+    "The two cream cards are half empty"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-shell-0",
+   "area": "Older layouts",
+   "name": "Menu and bars, Current",
+   "first": 2.5,
+   "worst": "At 1280x720 the side menu is too short for its list: The Nation and Information groups, seven pages, are hidden, and at 1440 Press is cut in half.",
+   "others": [
+    "At 1280 the choices for the open decision are below the fold",
+    "'Political dossier' and 'Political sandbox' labels use space without helping",
+    "The full page leaves the left column empty for its bottom third",
+    "Office figures repeat the top bar"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-shell-2",
+   "area": "Older layouts",
+   "name": "Menu and bars, Dispatch",
+   "first": 1.5,
+   "worst": "The opened side menu lies on top of the page and covers the portrait, the player's name in the top bar and the start of every item in the Waiting on you list.",
+   "others": [
+    "At 1280 the menu also hides Job approval and leaves out the Nation, Economy, Energy, Press and History pages",
+    "A 'Build d7f589c5' code shows over the page at the bottom right",
+    "The count 8 on the green Office button is hard to read",
+    "No Guide button in the top bar"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "old-executive-desk",
+   "area": "Older layouts",
+   "name": "Executive desk (preview)",
+   "first": 2.5,
+   "worst": "At 1280x720 the choices for the first decision are cut off by the bottom bar and the Levers of office panel is not in view at all.",
+   "others": [
+    "The line under the title repeats the summary box beside it",
+    "'Needs your decision 4' sits above a bottom bar that says 10",
+    "Budget areas are lower case and amounts have no comma ($1804)",
+    "On the full page a lone seventh cabinet card leaves a hole and the right side is empty below the levers",
+    "'The game then leaves that office empty' breaks the fiction"
+   ],
+   "status": "to do"
+  },
+  {
+   "id": "unseen-01",
+   "area": "Elections",
+   "name": "Question before you declare for an office",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-02",
+   "area": "Elections",
+   "name": "Petition drive in progress",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-03",
+   "area": "Elections",
+   "name": "Runoff or special election",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-04",
+   "area": "Election night",
+   "name": "Primary night",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-05",
+   "area": "Election night",
+   "name": "Winning the presidency",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-06",
+   "area": "Pop-ups",
+   "name": "Big moment: sworn in",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-07",
+   "area": "Pop-ups",
+   "name": "Big moment: your bill passes a chamber",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-08",
+   "area": "Pop-ups",
+   "name": "Big moment: vetoed",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-09",
+   "area": "Pop-ups",
+   "name": "Big moment: removed from office",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-10",
+   "area": "Pop-ups",
+   "name": "Big moment: losing a primary",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-11",
+   "area": "Pop-ups",
+   "name": "Big moment: term limit reached",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-12",
+   "area": "Pop-ups",
+   "name": "Big moment: a project finished",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-13",
+   "area": "Pop-ups",
+   "name": "Receipt after a decision",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-14",
+   "area": "Pop-ups",
+   "name": "Help bubble when you point at something",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-15",
+   "area": "Pop-ups",
+   "name": "File of a judge",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-16",
+   "area": "Pop-ups",
+   "name": "File of a department head",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-17",
+   "area": "Pop-ups",
+   "name": "A bill's history",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-18",
+   "area": "Office",
+   "name": "A request told in confidence",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-19",
+   "area": "Office",
+   "name": "A roll call you must vote on",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-20",
+   "area": "Chamber",
+   "name": "Hearing on your bill",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-21",
+   "area": "Chamber",
+   "name": "Amendment offer",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-22",
+   "area": "Chamber",
+   "name": "Final vote result",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-23",
+   "area": "Courts",
+   "name": "A case in progress",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-24",
+   "area": "Courts",
+   "name": "A seat to fill, as governor or president",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-25",
+   "area": "Executive",
+   "name": "Choosing a department head",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-26",
+   "area": "Executive",
+   "name": "Budget sent, passed or refused",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-27",
+   "area": "Executive",
+   "name": "A crisis",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-28",
+   "area": "Executive",
+   "name": "Impeachment",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-29",
+   "area": "Energy",
+   "name": "A plant being built",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-30",
+   "area": "Press",
+   "name": "A paper on the day you lose",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-31",
+   "area": "Start",
+   "name": "Delete a kept career",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  },
+  {
+   "id": "unseen-32",
+   "area": "Start",
+   "name": "Save failed, or no room left",
+   "first": null,
+   "worst": "",
+   "others": [],
+   "status": "not photographed yet"
+  }
+ ]
+}
