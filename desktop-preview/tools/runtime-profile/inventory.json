@@ -2075,7 +2075,7 @@
   "src/preview.js": "beb6080675ca3e573da8c05a2d647882e2a7186baec9bee2beb4b9c4cb1a2b92",
   "src/projects.js": "7a24f89c3554a77ca6fc53f8f41de493a17869e5848328853b34c0ade40a89c2",
   "src/proto.css": "cbd50893f14ebd05fd9262d729f6484a3f11679ab3a3d7999fd3a679043c6c52",
-  "src/raceview.js": "01d0fda38a09e0f29a822f07bbb1269136652182ff35c88fcf6056f3ba74e137",
+  "src/raceview.js": "7e419d515fee4bd69e081bbea57af7df1d5abfe3eb99799f821d6125cf3f10de",
   "src/save-browser.js": "64419b60f9f3e80b9e5c1ae08e33bdca2143d56b544c1c86c9868922465ec857",
   "src/save-store.js": "eae6dc9a7073709779caacb215b9a22db58a94033c984aafe4ae96b8adf27d1f",
   "src/save-worker.js": "173838c4a8d05604b6f8f497cac5efbcf7ece040add598df20fa0ffa547dac18",

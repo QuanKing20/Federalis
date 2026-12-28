@@ -144,3 +144,15 @@ test("launcher: dead people are marked on their story's face; Elections headquar
     assert.ok(!/Down 0%|Up 0%/.test(j), j);
   });
 });
+test("launcher Elections: rendering the headquarters never changes game state, and wording follows office", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const before = await p.evaluate(() => { G.run = "none"; delete G.me.oo; const s = JSON.stringify(G.me.oo === undefined); tab = "Elections"; render(); return s; });
+    await p.waitForTimeout(600);
+    const r = await p.evaluate(() => ({ oo: G.me.oo === undefined, t: document.querySelector(".el-hero .elh-t").textContent }));
+    assert.equal(before, "true"); assert.ok(r.oo, "rendering must not create G.me.oo"); assert.ok(/No campaign declared/.test(r.t) && !/hold no office/.test(r.t), r.t);
+    await p.evaluate(() => { G.off = -1; render(); }); await p.waitForTimeout(500);
+    const t2 = await p.evaluate(() => document.querySelector(".el-hero .elh-t").textContent);
+    assert.ok(/You hold no office/.test(t2), t2);
+  });
+});
