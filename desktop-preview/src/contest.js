@@ -86,7 +86,7 @@ function strengths(C,c){const o=[],s=cs(C,c);if(s.nid>60)o.push("well known");if
 // in the player's race and an open seat in the world are the same event. Pure: no random stream, so it is safe while rendering.
 // How often members of Congress leave on their own: 9.9% of House seats (258 of 2,610) and 17% of Senate seats on the ballot (36 of 208) had no sitting member running for them in 2012 to 2022 (Brookings Vital Statistics, tables 2-7
 // and 2-8, opened 2026-12-28; docs/research/moving-up.md). The base brings the player's own state to those rates.
-const LEAVEB={ush:.055,uss:.14};
+const LEAVEB={ush:.01,uss:.065};
 function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(hd.rt===yr||typeof cnLast=="function"&&cnLast(hd))return false;const amb=hd.amb==null?.5:hd.amb,
  pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):(w=>cl((LEAVEB[k]||0)+(.011*Math.max(0,(hd.yrs||0)-4)+(1-amb)*.05)*w[0]+w[1]+(hd.sc?.1:0),0,.5))(mdLeave(hd));
  return eligible(hd,k)&&hn(hd.id,yr)>pr}

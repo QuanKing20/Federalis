@@ -25,3 +25,12 @@ test("open seats are announced in the spring of the year before, once, and the m
  run("G.me.nr=null;tick(1)");assert.equal(run("G.inbox.filter(i=>/^open/.test(i.key||'')).length"),1);
  for(let i=0;i<6;i++)run("G.inbox=[];tick(1)");assert.equal(run("G.n.q"),8);assert.equal(run(`G.USH.some(m=>m.id===${id})`),false,"the member who said they would leave has left")});
 test("rendering the offices changes nothing",()=>{const run=start("NC","D",41);const b=run("saveText()");run("detailH('ush',2028);candCard('ush',2028);elOfficeCard(1,'ush',2028);elOfficeDetail(1,'ush',2028);openSeats();houseDistrictsH(2028)");assert.equal(run("saveText()"),b)});
+
+test("a district's lean is said as the margin by which a party usually wins, for either party",()=>{const run=start("NC","D",41);
+ assert.equal(run("leanSay(50)"),"Democrats usually win here by about 50 points");assert.equal(run("leanSay(-12.4)"),"Republicans usually win here by about 12 points");assert.equal(run("leanSay(2)"),"either party can win here");
+ // the same lean really gives that margin in the vote model
+ assert.equal(run("(()=>{const t=vs({dl:50,ci:0,oi:0,mood:0,ps:'D',sD:30,sR:30,nz:0});return 2*(t.sh-50)})()"),50);
+ const d=JSON.parse(run("JSON.stringify(houseDistricts(2028).map(x=>x.m.dl))"));const h=run("houseDistrictsH(2028)");for(const x of d.filter(x=>Math.abs(x)>3))assert.ok(h.includes(`${x>0?"Democrats":"Republicans"} usually win here by about ${Math.round(Math.abs(x))} points`),String(x))});
+test("seats come open at the real rates once members leave for reasons of their own (Brookings, tables 2-7 and 2-8: 9.9% of House seats, 17% of Senate seats)",()=>{const run=start("NC","D",41);let n=0,h=0,sn=0,s=0;
+ for(let q=0;q<48;q++){if(run("G.n.q%4==3&&Y0()%2===1")){const r=JSON.parse(run("(()=>{const y=NEXTY(),U=members('USH').filter(m=>!m.P),S=members('USS').filter(m=>!m.P);return JSON.stringify([U.length,U.filter(m=>!willRun(m,'ush',y,m.st)).length,S.length,S.filter(m=>!willRun(m,'uss',y,m.st)).length])})()"));n+=r[0];h+=r[1];sn+=r[2];s+=r[3]}run("G.inbox=[];tick(1)")}
+ assert.ok(n>2000);assert.ok(h/n>.075&&h/n<.125,`House ${(100*h/n).toFixed(1)}%`);assert.ok(s/sn>.12&&s/sn<.23,`Senate ${(100*s/sn).toFixed(1)}%`)});

@@ -5,7 +5,7 @@
 - Plan cards are readable at a glance (one line, gain and cost in large figures, the rest under Why); the opening is one sentence. Test: tests/campaign-plans-glance.test.js.
 - After a lost primary the desk names the nominee of the player's own party and the November winner separately (`me.loss.nw`, `primLossT`).
 - Moving up (`docs/research/moving-up.md`, sources and odds before and after): a House district picker with a cost for running away from home, open seats at real rates and announced early, rivals with records, laws that add less each time, up to five in a presidential primary. "The road ahead" never offers an office below the one held. Tests: tests/open-seat-step-up.test.js, tests/road-ahead-next-chance.test.js.
-- Known: a well-played sitting President wins 34 of 36; a State House seat lost in a district that leans the other way was never won back in 94 tries.
+- Known: a well-played sitting President wins 34 of 36 (measured before the merge); a State House seat lost in a district that leans the other way was never won back in 94 tries.
 
 ## 2026-12-28: the opening, redesigned (everything before the first quarter)
 

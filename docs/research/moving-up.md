@@ -7,9 +7,11 @@
 - **Where a House member must live.** The state, not the district: [Constitution Annotated, Article I, section 2, clause 2](https://law.cornell.edu/constitution-conan/article-1/section-2/clause-2/overview-of-house-qualifications-clause). In 1807 the House seated William McCreery although Maryland law asked for residence in the district: [Hinds' Precedents, vol. 1, section 414](https://www.govinfo.gov/content/pkg/GPO-HPREC-HINDS-V1/html/GPO-HPREC-HINDS-V1-14.htm).
 - **Front-runners for a presidential nomination.** [Pew Research Center, 14 Feb 2007](https://www.pewresearch.org/politics/2007/02/14/how-reliable-are-the-early-presidential-polls/): early leaders won 6 of 7 open Republican and 4 of 8 open Democratic contests, 10 of 15 in all (67%).
 
-### To verify (seen only in search results, the page itself could not be opened)
-- Local roots are worth 2 to 7 points in Senate races (Political Behavior, [doi 10.1007/s11109-024-09946-6](https://doi.org/10.1007/s11109-024-09946-6)).
-- 43 of 225 governors elected in 1970 to 1994 (19%) came straight from a state legislature (SAGE, Elections A to Z, "Governor").
+- **Local roots.** In about 5,000 state legislative races, members with deep local roots gained about three more points against a challenger than members with none: Hunt and Rouse, State Politics & Policy Quarterly, 2023, [abstract](https://drum.lib.umd.edu/items/af3c1565-d243-4d79-a227-70dcabd6167e). No figure for U.S. House candidates could be opened, so our 2.5 points is an estimate near this one.
+- **How a district votes.** [Cook Partisan Voting Index, 2026 table on Wikipedia](https://en.wikipedia.org/wiki/Cook_Partisan_Voting_Index): a score of D+24 means 24 points more of the two-party vote than the nation, so a margin of about 48. North Carolina runs from R+10 to D+24.
+
+### Our own estimate
+- How often a governor comes straight from the state legislature. About half of governors have served in one at some time ([State Legislatures magazine, January 2016](https://law-journals-books.vlex.com/vid/experience-preferred-legislative-experience-637040389)), but no page we could open says how many moved up directly. The rate in the table below is a judgment: rare against a sitting governor, possible when nobody is.
 
 ## Rules in the game
 - The player picks any House district in the home state (`houseDistricts`, `hdPick`); the default is the one they live in (`homeHD`). Away from home: half the recognition (`AWAYNID`), 2.5 points in November (`AWAYPTS`) and a primary penalty (`AWAYPRIM`).
@@ -20,7 +22,8 @@
 
 ## Simplifications and judgments
 - The game has no map of districts, so "where you live" is the House district whose lean is closest to the player's own seat, and every other district costs the same.
-- The sizes of the away-from-home costs, the rivals' records and the harder hold are judgments, set to reach the odds below. The 2.5 points sit at the low end of the study above.
+- The sizes of the away-from-home costs, the rivals' records and the harder hold are judgments, set to reach the odds below. The 2.5 points sit just under the study above.
+- A lean in the game (D+50) is the usual two-party margin, not a Cook score; the screen says so in words. The game's House districts are more lopsided than real ones: scaled to 435 seats, about 81 have a margin above 50 and 48 above 60, against about 40 and 18 in the Cook table (counted from the page by a reading tool, so approximate). Not changed, because it would alter running careers.
 - Real presidential fields are often larger than five.
 - Open seats elsewhere in the country still come at the older, lower rate (about 5% a cycle), because the player never runs there.
 
