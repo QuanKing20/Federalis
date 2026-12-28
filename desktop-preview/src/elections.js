@@ -286,7 +286,8 @@ function dangerWatch(C) {
     const op = mainOpp(C);
     if (op && C.ph !== "prim") { const so = cs(C, op), strong = so.nid >= 45 || so.fav >= 8; add(strong ? 2 : so.nid >= 30 ? 1 : 0, strong ? `${op.nm} is a strong challenger: ${Math.round(so.nid)}% know the name.` : `${op.nm} is the challenger (${Math.round(so.nid)}% know the name).`, strong ? "Do not coast: fundraise, run record ads, keep the ground game up." : ""); }
     const pp = typeof pwPub === "function" ? pwPub(C) : null;
-    if (pp) { const lead = pp.you - pp.opp; add(lead > 2 * pp.moe ? 0 : lead > 0 ? 1 : 2, lead > 0 ? `Last poll: ahead by ${f1(lead)}${lead > 2 * pp.moe ? "" : ", within the margin"}.` : `Last poll: behind by ${f1(-lead)}.`, lead > 2 * pp.moe ? "" : "Spend where it moves the poll: ads and the ground game."); }
+    const pre = C.ph === "prim" ? "If you win the nomination, the last November poll against the likely opponent has you " : "Last poll: ";
+    if (pp) { const lead = pp.you - pp.opp; add(lead > 2 * pp.moe ? 0 : lead > 0 ? 1 : 2, lead > 0 ? `${pre}ahead by ${f1(lead)}${lead > 2 * pp.moe ? "" : ", within the margin"}.` : `${pre}behind by ${f1(-lead)}.`, lead > 2 * pp.moe ? "" : "Spend where it moves the poll: ads and the ground game."); }
     const worst = Math.max(...rows.map(r => r.lv));
     const shown = rows.map((r, i) => ({ ...r, i })).filter(r => r.a || r.lv).sort((a, b) => b.lv - a.lv || a.i - b.i).slice(0, 4);
     return { lv: worst, rows: shown, head: worst === 2 ? "In danger" : worst === 1 ? "Keep watching" : "Looking safe" };

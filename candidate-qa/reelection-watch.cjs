@@ -29,4 +29,15 @@ ok("broken deals are named only when there are some; the nomination comes first 
  run("(()=>{const r=G.camp.hop[G.me.p].find(x=>x!==G.me);const t=G.camp.cs[r.id];t.nid=99;t.fav=40;t.ad=50;G.camp.cs[G.me.id].nid=5})()");
  const f=J("dangerWatch(G.camp).rows[0]");assert.equal(f.lv,2);assert.match(f.t,/You trail .* in the primary/);assert.match(f.t,/Losing the nomination ends the campaign/);
  run("G.dl.pop()")});
-console.log(n+"/7 passed on "+root);
+ok("before a primary the poll line says it is a November poll, and the challenger line is not the primary rival",()=>{
+ assert.equal(J("G.camp.ph"),"prim");
+ run("G.pw=G.pw||[];G.pw.push({rk:[contestOffice(G.camp),G.camp.yr,pwScopeOf(contestOffice(G.camp),G.camp),'gen'].join('|'),q:G.n.q,n:800,moe:3.5,you:47,opp:44,und:9})");assert.equal(J("!!pwPub(G.camp)"),true);
+ const d=J("dangerWatch(G.camp)");
+ assert.ok(!d.rows.some(r=>/is the challenger|is a strong challenger/.test(r.t)),"no general-election challenger named in the primary");
+ assert.ok(d.rows.some(r=>/^If you win the nomination, the last November poll against the likely opponent has you ahead by 3\.0, within the margin/.test(r.t)),JSON.stringify(d.rows))});
+ok("a sitting governor drifts toward the 87% a state's voters know their governor (Marquette, Oct 2021), a senator toward 78%",()=>{
+ run("render=()=>{};startFresh();newGame({st:'OH',pt:'D',sd:2,nm:'A B',start:'office',age:45})");
+ run("G.yrs=8;G.n.q=(calNext('gov')-2027)*4-3;setExec('gov',G.me,'won');G.off=1;G.run='none';G.camp=null;G.me.hi=2;G.me.nid=56");
+ assert.equal(J("fame()"),85);for(let i=0;i<4;i++)run("tick(1)");assert.equal(J("G.off"),1,"still governor");const n4=J("G.me.nid");assert.ok(n4>64&&n4<85,"after a year the recognition has risen: "+n4);
+ run("G.off=-1;G.me.hi=1");assert.ok(J("fame()")<60,"out of office the floor is gone");run("G.off=5");assert.equal(J("fame()"),76)});
+console.log(n+"/9 passed on "+root);
