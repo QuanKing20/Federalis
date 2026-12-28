@@ -264,3 +264,16 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#937](https://github.com/QuanKing20/Republic/pull/937) | Desktop • constant-work Chamber keyboard focus and stable politician identity | `tests/desktop-chamber-seat-focus.test.js` |
 | [#981](https://github.com/QuanKing20/Republic/pull/981) | Drafting desk says who runs the chambers a bill must pass | `tests/draft-chamber-control.test.js` |
 | [#984](https://github.com/QuanKing20/Republic/pull/984) | Integrate drafting chamber clarity and short-desktop graphics fixes | `tests/draft-chamber-control.test.js`, `candidate-qa/ch160a-desktop-polish.cjs` |
+| [#123](https://github.com/QuanKing20/Republic/pull/123) | Correct South Carolina and South Dakota election calendars with version compatibility | `tests/calendar.test.js` |
+| [#807](https://github.com/QuanKing20/Republic/pull/807) | Press prose and Why-you-won chart; Office career timeline and Elections road-ahead | `tests/midcareer-1225.test.js` |
+| [#808](https://github.com/QuanKing20/Republic/pull/808) | Add signature-issue, protégé and Vice President storylines | `tests/storylines.test.js` |
+| [#811](https://github.com/QuanKing20/Republic/pull/811) | Painted banners (law library, archives, economy, campaign HQ, nation) and Economy, Executive, Courts centerpieces | `tests/midcareer-1225.test.js`, `tests/scene-accuracy.test.js` |
+| [#817](https://github.com/QuanKing20/Republic/pull/817) | Governor stories from the state: budget standoff, industry strain, fit gating | `tests/storylines.test.js` |
+| [#819](https://github.com/QuanKing20/Republic/pull/819) | Chamber: who decides your next bill, as likelihoods | `tests/bill-path-1225.test.js`, `tests/chair-outlook.test.js`, `tests/desk-repeats.test.js`, `tests/law-review-accuracy.test.js` |
+| [#820](https://github.com/QuanKing20/Republic/pull/820) | Laws and Stories get their own centerpieces | `tests/midcareer-1225.test.js` |
+| [#829](https://github.com/QuanKing20/Republic/pull/829) | Office: warn before election day while there is time to raise money; slot cost on every button | `tests/office-election-prep.test.js`, `tests/office-slot-labels.test.js` |
+| [#831](https://github.com/QuanKing20/Republic/pull/831) | Justice, Nation and Press get their own centerpieces | `tests/centerpiece4-1225.test.js` |
+| [#832](https://github.com/QuanKing20/Republic/pull/832) | Guide audit: sessions, term limits, runoffs, money, vacancies, clemency, disasters, starting numbers | `tests/guide-governing.test.js` |
+| [#833](https://github.com/QuanKing20/Republic/pull/833) | Shared faces and maps, proven on Chamber, Elections and Executive | `tests/faces-1225.test.js`, `tests/bill-path-1225.test.js` |
+| [#835](https://github.com/QuanKing20/Republic/pull/835) | Guide sweep: fix stale text, merge overlapping topics | `tests/guide-governing.test.js`, `tests/grammar-helpers.test.js`, `tests/encyc.test.js` |
+| [#843](https://github.com/QuanKing20/Republic/pull/843) | Faces and maps where they tell the player something (Laws, Press, Office, Economy, Energy) | `tests/faces2-1225.test.js` |

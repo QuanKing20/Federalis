@@ -11,6 +11,7 @@ const app=require(root+'/tools/runtime-profile/launch.cjs').start(root,{desktop:
    const p=await browser.newPage({viewport:{width,height}});
    p.setDefaultTimeout(8000);
    const errors=[];p.on('pageerror',e=>errors.push(e.message));
+   p.on("console",m=>{if(m.text().includes("Chamber refinement failed"))errors.push(m.text())});
    await p.goto(app.url);
    await p.waitForFunction(()=>typeof newGame==='function'&&SB.ready);
    await p.evaluate(()=>{
@@ -18,7 +19,10 @@ const app=require(root+'/tools/runtime-profile/launch.cjs').start(root,{desktop:
     MN.on=0;G.intro=0;tab='Office';PRO=null;render();
    });
    await p.locator('nav .nv[aria-label="Chamber"]').click();
-   const row=p.locator('.lgx-biz-row').first(),vote=row.locator('button.secondary'),other=row.locator('button.secondary + button');
+   await p.locator('.cir-refined .lgx-biz-row').first().waitFor({state:'visible'});
+   const row=p.locator('.cir-refined .lgx-biz-row').first(),vote=row.locator('button.secondary'),other=row.locator('button.secondary + button');
+   assert.match(await vote.innerText(),/Project vote/i);
+   assert.match(await other.innerText(),/co.?sponsor|co.?sign/i);
    await other.click({trial:true});
    await vote.click({trial:true});
    const [a,b]=await Promise.all([vote.boundingBox(),other.boundingBox()]);
