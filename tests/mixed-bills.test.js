@@ -44,8 +44,8 @@ test("the count says in plain words which part loses votes, and the number is wh
   const g = start("FL", "D", 8);
   const r = J(g, `(()=>{const P=MXP(${JSON.stringify(CUT)}).concat([{t:"tax",k:"inc",d:.5,dl:0,sup:"full"}]),b=mkB("Mx",P,{id:0,p:G.me.p},h0(),900001);b.ver={};const ch=pch(),before=saveText(),L=splitNote(b,ch,P),h=splitNoteH(b,ch,P),same=saveText()===before;
     const y=Q=>new Set(members(ch).filter(m=>!m.P&&V(m,bv(b,Q))>0).map(m=>m.id)),a=y(P),c=y([P[0]]);return{L,h,same,lost:[...c].filter(i=>!a.has(i)).length,net:c.size-a.size,clean:splitNoteH(b,ch,[P[0]]),pair:splitNoteH(b,ch,MXP("Spend $20 million on public schools. Raise the minimum wage by $1."))}})()`);
-  const tax = r.L.find(x => /raise income tax/i.test(x.d)); assert.ok(tax, JSON.stringify(r.L)); assert.equal(tax.net, r.net); assert.ok(tax.lost > 5 && tax.lost <= r.lost);
-  assert.match(r.h, /pull against each other/); assert.match(r.h, new RegExp(tax.lost + " members vote Nay but would vote Yea if the bill did not also do this: raise income tax", "i"));
+  const tax = r.L.find(x => /raise income tax/i.test(x.d)); assert.ok(tax, JSON.stringify(r.L)); assert.equal(tax.lost, r.lost); assert.equal(tax.lost - tax.kept, r.net); assert.ok(tax.lost > 5);
+  assert.match(r.h, /pull against each other/); assert.match(r.h, new RegExp("Raise income tax by 0.5 points:</b> " + tax.lost + " members would switch to Yea without it, and " + tax.kept + " member"));
   assert.equal(r.same, true, "reading it changes nothing"); assert.equal(r.clean, ""); assert.equal(r.pair, "", "nothing to explain when the parts agree");
 });
 test("the drafting desk shows the explanation before the bill is filed", () => {

@@ -936,11 +936,11 @@ const whipN=(b,ch)=>{const M=members(ch),P=b.ver[ch]||b.p,bb=bv(b,P);let y=0,n=0
 // without that part, so the words on the screen are what taking it out would do today. Pure; null when nothing in the bill is opposed or no member turns on it.
 function splitNote(b,ch,P){P=P||b.ver[ch]||b.p;const bb=bv(b,P),x=bx(bb);if(P.length<2||!(x.mix||x.cf))return null;
  const M=members(ch).filter(m=>!m.P).map(m=>{const o=[],v=V(m,bb,o);return{m,y:v>0,s:o.some(t=>t[0]=="split")}}),L=[];
- P.forEach((q,i)=>{const R=P.filter((_,j)=>j!=i),r=bv(b,R);let lost=0,held=0;for(const z of M){const y=V(z.m,r)>0;if(y&&!z.y&&z.s)lost++;if(y&&!z.y)held++;else if(!y&&z.y)held--}
-  if(lost)L.push({d:D(q,h0()),lost,net:held})});
- return L.length?L.sort((a,c)=>c.lost-a.lost).slice(0,2):null}
-function splitNoteH(b,ch,P){const L=splitNote(b,ch,P);if(!L)return"";
- return`<div class="n splitnote"><b>Parts of this bill pull against each other.</b> ${L.map((x,i)=>`${i?"":"Today "}${x.lost} member${x.lost==1?" votes":"s vote"} Nay but would vote Yea if the bill did not also do this: ${esc(x.d)}. Without it the bill would ${x.net>0?`gain ${x.net} vote${x.net==1?"":"s"}`:x.net<0?`still lose ${-x.net} vote${x.net==-1?"":"s"}, because others are here for that part`:"end up with the same count, because as many are here for that part"} overall.`).join(" ")}</div>`}
+ P.forEach((q,i)=>{const r=bv(b,P.filter((_,j)=>j!=i));let lost=0,kept=0,s=0;for(const z of M){const y=V(z.m,r)>0;if(y&&!z.y){lost++;if(z.s)s++}else if(!y&&z.y)kept++}
+  if(s)L.push({d:D(q,h0()).replace(/^./,c=>c.toUpperCase()).replace(/[.]+$/,""),lost,kept})});
+ return L.length?L.sort((a,c)=>(c.lost-c.kept)-(a.lost-a.kept)).slice(0,3):null}
+function splitNoteH(b,ch,P){const L=splitNote(b,ch,P);if(!L)return"";const n=k=>`${k} member${k==1?"":"s"}`;
+ return`<div class="n splitnote"><b>Parts of this bill pull against each other, and that costs votes.</b><ul>${L.map(x=>`<li><b>${esc(x.d)}:</b> ${n(x.lost)} would switch to Yea without it, ${x.kept?`and ${n(x.kept)} would switch to Nay`:"and nobody would leave"}. ${x.lost>x.kept?`Taking it out gains ${x.lost-x.kept} vote${x.lost-x.kept==1?"":"s"}.`:x.lost<x.kept?`Taking it out loses ${x.kept-x.lost} vote${x.kept-x.lost==1?"":"s"}.`:"Taking it out changes nothing overall."}</li>`).join("")}</ul></div>`}
 // ---- player actions on a bill campaign
 const myBill=id=>G.bills.find(x=>x.id==id&&x.sp.id==0);
 // An executive warns the legislature that a bill will be vetoed. Members of the executive's party weigh the threat; the sponsor remembers it. Signing the bill
