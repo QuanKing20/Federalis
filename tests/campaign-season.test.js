@@ -78,7 +78,7 @@ test("the season card does not claim to be urgent, and a close race warns too", 
   assert.ok(it.due - J(g, "G.n.q") >= 2, "not tagged before advancing");
   g.run(`G.inbox=G.inbox.filter(i=>i.sub!="behind");G.pw=[];G.camp.bw=null;G.camp.bq=null;seasonEst=()=>({you:51,opp:49,gap:2})`);
   g.run("seasonTick()");
-  assert.match(J(g, `G.inbox.find(i=>i.sub=="behind").t`), /^Close race against/);
+  assert.match(J(g, `G.inbox.find(i=>i.sub=="behind").t`), /^Too close to call against/);
 });
 test("each request is described once, a year covers the whole year, and groups are told they read it as a snub", () => {
   const g = game();
@@ -105,4 +105,22 @@ test("a lone vote or a polite endorsement request does not stop the advance, but
   assert.equal(J(g, "advBrief(1)"), null);
   g.run(`post("grp",{key:"g1",t:"Group asks",body:"b",dl:1,opts:[{id:"ign",l:"Ignore"}]})`);
   const b = J(g, "advBrief(1)"); assert.match(b.txt, /1 vote will be cast/); assert.match(b.txt, /snub/);
+});
+
+test("a primary poll that is lopsided against the player warns, in any year, and offers the way back to the own seat", () => {
+  const g = game("TX", "R", 3); toElectionYear(g);
+  g.run(`G.inbox=G.inbox.filter(i=>i.sub!="behind");G.camp.bw=null;G.camp.bq=null;G.camp.ph="prim";ownSeatOpen=()=>true;seasonEst=()=>null;
+   const R9=pwRace();G.pw=[{q:G.n.q,you:2,opp:66,und:20,moe:4,n:400,k:G.camp.k,rk:R9.rk}]`);
+  g.run("seasonTick()");
+  const it = J(g, `G.inbox.find(i=>i.sub=="behind"&&i.st=="open")`);
+  assert.ok(it, "a primary is warned about too");
+  assert.match(it.t, /^You trail/); assert.match(it.body, /go back to your own seat while its filing is open/);
+  assert.ok(it.opts.some(o => o.id === "own"));
+});
+test("a poll with no challenger and many undecided never says you are behind", () => {
+  const g = game("TX", "R", 3); toElectionYear(g);
+  g.run(`G.inbox=[];G.camp.bw=null;G.camp.bq=null;seasonEst=()=>({you:40,opp:60,gap:-20});const R9=pwRace();G.pw=[{q:G.n.q,you:68,opp:0,und:32,moe:4,n:400,k:G.camp.k,rk:R9.rk}];G.camp.sn=0`);
+  g.run("seasonTick()");
+  const all = J(g, `G.inbox.filter(i=>i.k=="camp").map(i=>i.t+" "+i.body).join(" | ")`);
+  assert.doesNotMatch(all, /You are behind|You trail/);
 });

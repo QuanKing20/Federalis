@@ -37,7 +37,7 @@ const sitOut=yr=>!!(G.me&&G.me.nr&&G.me.nr.yr==yr&&G.off>=0);
 function kindFor(yr){let k=G.run;if(sitOut(yr)&&(k=="seat"||k=="none"))return"none";if(G.off==1&&govUpC(G.home,yr)&&k=="seat")k="gov";if(G.off==2&&yr%4==0&&k=="seat")k="pres";if((k=="gov"&&!govUpC(G.home,yr))||(k=="pres"&&yr%4!=0))k="seat";if(k=="ss"&&!seatUpC(G.home,"SS",yr,calSeatM("ss",yr)))k="seat";
  if(k=="seat"&&G.off>=1&&G.off<=2)return"none";if(k=="seat"&&G.off>=3&&!seatUp(G.off,yr))return"none";if(k=="seat"&&G.off==0&&!seatUp(0,yr))return"none";if(k=="seat"&&G.off<0&&!seatUpC(G.home,"SH",yr,calSeatM("seat",yr)))return"none";return k}
 function ensureCamp(explicit){const yr=NEXTY();let k=kindFor(yr);if(k=="none"||!G.me){campStaffEnd();G.camp=null;return}if(G.camp&&G.camp.yr==yr&&G.camp.k==k&&!G.camp.dead)return;campStaffEnd();if(eligP(k)){G.run=k=G.off==0||G.off<0?"seat":"none";if(k=="none"||eligP(k)){G.camp=null;G.run="none";return}}
- G.camp=buildContest(k,yr);const C=G.camp;crewRivalEnter(C);fundsOpen(C);const s=cs(C,G.me);s.nid=cl(G.me.nid||fame(),4,97);wrSlate(C,s);s.cash=0;s.fav=cl(G.me.fav||0,-60,60);if(G.me.oo){s.gnd=cl(s.gnd+(G.me.oo.gnd||0),0,100);s.end=Math.min(3,s.end+(G.me.oo.end||0)+ooEndorse());G.me.oo.gnd=0;G.me.oo.end=0}G.me.eff=G.me.eff||{};C.hist=[];C.snap=null;C.fl=0;C.log.unshift({q:G.n.q,t:`you open a campaign for ${kn(contestOffice(C))}`});if(explicit)balFile(C);[...C.hop.D,...C.hop.R].forEach(c=>{if(c!==G.me&&c.out&&c.out.how=="defeated")C.log.push({q:G.n.q,t:`${c.nm}, who lost office in ${2027+Math.floor(c.out.q/4)}, is running again`})})}
+ G.camp=buildContest(k,yr);const C=G.camp;crewRivalEnter(C);fundsOpen(C);const s=cs(C,G.me);s.nid=cl(G.me.nid||fame(),4,97);wrSlate(C,s);risingStarEnter(C);s.cash=0;s.fav=cl(G.me.fav||0,-60,60);if(G.me.oo){s.gnd=cl(s.gnd+(G.me.oo.gnd||0),0,100);s.end=Math.min(3,s.end+(G.me.oo.end||0)+ooEndorse());G.me.oo.gnd=0;G.me.oo.end=0}G.me.eff=G.me.eff||{};C.hist=[];C.snap=null;C.fl=0;C.log.unshift({q:G.n.q,t:`you open a campaign for ${kn(contestOffice(C))}`});if(explicit)balFile(C);[...C.hop.D,...C.hop.R].forEach(c=>{if(c!==G.me&&c.out&&c.out.how=="defeated")C.log.push({q:G.n.q,t:`${c.nm}, who lost office in ${2027+Math.floor(c.out.q/4)}, is running again`})})}
 // Returns the refusal reason (empty string when accepted) because render0() clears msg after showing the toast.
 function setRun(k){if(k!="none"){if(!OFC[k]){const why="Unknown office.";msg=why;render();return why}const a=avail(k,NEXTY());if(!a.ok){const why=a.why;msg=why;render();return why}}if(k!=G.run&&NEXTY()==Y0()&&(typeof filingOpen=="function"?!filingOpen():G.n.q%4>=1)&&k!="none"){const why="The filing deadline for this year’s election has passed.";msg=why;render();return why}if(k!="none"&&!legal(k).ok){const why=`You cannot run: ${legal(k).bar}.`;msg=why;render();return why}const cur=G.camp,same=cur&&!cur.dead&&cur.k==k&&cur.yr==NEXTY()&&G.run==k;
  // Refused nominations must not change the dated sit-out choice before the next campaign tick.
@@ -204,39 +204,59 @@ function seasonFacts(C){const R=pwRace(),rows=pwHere(R),p=(typeof pwPub=="functi
  return{p,opp,left,qy,k:contestOffice(C),est,on:opp?`${opp.nm} (${PN(opp.p)})`:"your opponent"}}
 function seasonPoll(f){const p=f.p;if(!p)return`No public poll has been published yet; your name is known to about ${Math.round(pwNid())}% of voters.`;
  return p.opp<10&&p.und>25?`Latest published poll: you ${p.you}% with ${p.und}% undecided; no challenger has broken through yet (margin of error ±${p.moe} points, ${p.n} voters).`:`Latest published poll: you ${p.you}%, ${f.on} ${p.opp}%, ${p.und}% undecided (margin of error ±${p.moe} points, ${p.n} voters).`}
-// One reading of the race for the desk: the weaker of the published poll and the early estimate decides whether to warn (a close race is a warning too: the guide calls a gap under 3 points a toss-up).
-function seasonStand(f){const pg=f.p&&!(f.p.opp<10&&f.p.und>25)?+(f.p.you-f.p.opp).toFixed(1):null,eg=f.est?f.est.gap:null,gs=[pg,eg].filter(x=>x!=null);if(!gs.length)return null;
- const g=Math.min(...gs),lab=g<-0.5?"trail":g<3?"close":"ahead",why=[];
- if(f.est)why.push(`An early estimate from the seat's lean, the national mood and your standing puts you at ${f.est.you}% to ${f.est.opp}% of the two-party vote`);
- return{g,lab,txt:why.join(". ")}}
-function seasonTick(){try{const C=G.camp,me=G.me;if(!C||C.dead||!me||G.off<0||G.run==="none"||!inRace(C)||C.yr!==Y0())return;
- const f=seasonFacts(C),yr=C.yr,k=f.k,st=seasonStand(f),when=f.left>=1?`The general election is in Q4, ${f.left} quarter${f.left==1?"":"s"} after this one.`:"The general election is this quarter: it is the last chance to act.",
+// What would help most: the largest public term that works against the player and that campaign activity can move. Pure reading of the same terms the headquarters shows.
+function seasonHelp(C){try{const sg=G.me.p==="D"?1:-1,say={"Name recognition":"Name recognition is the widest gap: visits and town halls build it.","Favorability":"Favorability is the widest gap: constituent work and a clean record move it.","Advertising":"Advertising is the widest gap: your opponent is on the air more than you are, so fundraising comes first.","Ground game":"The ground game is the widest gap: canvassing and a field team close it.","Endorsements":"Endorsements are the widest gap: ask allies and groups to back you.","Local issues":"Local issues are the widest gap: take up a district concern at a town hall.","Money still to spend":"Money is the widest gap: your opponent has more left to spend."};
+ const P=shareOf(C,{poll:1}).P.filter(p=>say[p[0]]).map(p=>[p[0],sg*p[1]]).sort((x,y)=>x[1]-y[1]);return P.length&&P[0][1]<-0.3?say[P[0][0]]:""}catch(e){return""}}
+// One reading of the race for the desk. A published poll decides, judged against its own margin of error (behind by more than the margin: trail; within it: too close to call); only before the first poll does the early estimate stand in (two-party gap of 4 points or more).
+function seasonStand(f){const p=f.p;let g=null,lab=null;
+ if(p&&!(p.opp<10&&p.und>25)){g=+(p.you-p.opp).toFixed(1);const m=p.moe||4;lab=g<=-m?"trail":g<m?"close":"ahead"}
+ else if(!p&&f.est){g=f.est.gap;lab=g<=-4?"trail":g<4?"close":"ahead"}
+ else if(p)return{g:99,lab:"ahead",txt:""};
+ if(lab==null)return null;
+ return{g,lab,txt:!p&&f.est?`An early estimate from the seat's lean, the national mood and your standing puts you at ${f.est.you}% to ${f.est.opp}% of the two-party vote`:""}}
+function seasonTick(){try{const C=G.camp,me=G.me;if(!C||C.dead||!me||G.off<0||G.run==="none"||!inRace(C))return;
+ const elYear=C.yr===Y0(),f=seasonFacts(C),yr=C.yr,k=f.k,st=seasonStand(f),when=!elYear?`The election is in ${C.yr}.`:f.left>=1?`The general election is in Q4, ${f.left} quarter${f.left==1?"":"s"} after this one.`:"The general election is this quarter: it is the last chance to act.",own=ownSeatOpen(C),
   sl=slotMax(),slots=`You have ${sl} schedule slot${sl==1?"":"s"} this quarter and ${mny(G.cash)} in the campaign fund.`,
-  line=st&&st.lab!=="ahead"?`${st.lab==="trail"?"You are behind":"The race is close"}. ${st.txt?st.txt+".":""}`:"";
- if(!C.sn){C.sn=1;if(st)C.bw={g:st.g,l:st.lab,q:G.n.q};
+  hp=st&&st.lab==="trail"?seasonHelp(C):"",line=st&&st.lab!=="ahead"?`${st.lab==="trail"?"You are behind":"Too close to call"}. ${st.txt?st.txt+". ":""}${hp}`.trim():"";
+ if(elYear&&!C.sn){C.sn=1;if(st)C.bw={g:st.g,l:st.lab,q:G.n.q};
   post("camp",{key:"season"+C.id,sub:"season",race:C.id,pri:16,dl:2,t:`Campaign season: ${yr} ${KN[k]||"election"}`,
    body:`${yr} is an election year and your seat is on the ballot. ${C.ph==="prim"?"A primary comes first. ":""}${when}\n${seasonPoll(f)}${line?"\n"+line:""}\nAt stake: another term. A loss ends your time as ${OFF()} when the new term begins. ${slots}${G.cash<=0?" The fund is empty, so raising money comes first.":""}`,
    why:"Campaign work happens in the quarters before the election and does not carry over. Headquarters shows the poll, the race and every campaign action.",
    opts:[{id:"hq",l:"Open campaign headquarters"},{id:"later",l:"Not now"}]});return}
  if(!st||st.lab==="ahead"){if(st)C.bw={g:st.g,l:st.lab,q:G.n.q};return}
  const was=C.bw||null,open=G.inbox.find(i=>i.st==="open"&&i.key==="behind"+C.id),opp=f.on,
-  nums=f.p&&!(f.p.opp<10&&f.p.und>25)?`: ${f.p.you}% to ${f.p.opp}%`:"",head=st.lab==="trail"?`You trail ${opp}${nums}`:`Close race against ${opp}${nums}`,
-  chg=was&&was.l!==st.lab?`Since last quarter: the race has moved from ${was.l==="ahead"?"you ahead":was.l==="close"?"close":"behind"} to ${st.lab==="trail"?"behind":"close"}.`:was&&Math.abs(st.g-was.g)>=1?`Since last quarter: your standing is ${st.g>was.g?"up":"down"} ${Math.abs(st.g-was.g).toFixed(1)} points.`:"",
-  body=`${seasonPoll(f)}\n${st.txt?st.txt+".":""}\n${when} ${slots} Campaign work still moves the numbers; it only counts while there is time.${chg?"\n"+chg:""}`;
- if(open){open.t=head;open.body=body;open.due=G.n.q+2;C.bw={g:st.g,l:st.lab,q:G.n.q};return}
+  nums=f.p&&!(f.p.opp<10&&f.p.und>25)?`: ${f.p.you}% to ${f.p.opp}%`:"",head=st.lab==="trail"?`You trail ${opp}${nums}`:`Too close to call against ${opp}${nums}`,
+  chg=was&&was.l!==st.lab?`Since last quarter: the race has moved from ${was.l==="ahead"?"you ahead":was.l==="close"?"too close to call":"behind"} to ${st.lab==="trail"?"behind":"close"}.`:was&&Math.abs(st.g-was.g)>=1?`Since last quarter: your standing is ${st.g>was.g?"up":"down"} ${Math.abs(st.g-was.g).toFixed(1)} points.`:"",
+  hp2=st.lab==="trail"?seasonHelp(C):"",body=`${seasonPoll(f)}\n${st.txt?st.txt+".":""}${hp2?(st.txt?" ":"")+hp2:""}\n${when} ${slots} ${st.lab==="trail"?"Campaign work still moves the numbers; it only counts while there is time.":"Nothing is wrong yet; a few weeks of work can settle it either way."}${own&&st.lab==="trail"?" You can still go back to your own seat while its filing is open.":""}${chg?"\n"+chg:""}`;
+ if(open){open.t=head;open.body=body;open.due=G.n.q+2;open.pri=st.lab==="trail"?16:3;open.opts=[{id:"hq",l:"Open campaign headquarters"},...(own&&st.lab==="trail"?[{id:"own",l:"Go back to my own seat"}]:[]),{id:"later",l:"Not now"}];C.bw={g:st.g,l:st.lab,q:G.n.q};return}
  // A card that was dealt with returns only when the race has changed in a way that matters.
  if(was&&was.l===st.lab&&Math.abs(st.g-was.g)<3&&C.bq!=null&&G.n.q-C.bq<4)return;
  C.bw={g:st.g,l:st.lab,q:G.n.q};C.bq=G.n.q;
- post("camp",{key:"behind"+C.id,sub:"behind",race:C.id,pri:16,dl:2,t:head,body,
+ post("camp",{key:"behind"+C.id,sub:"behind",race:C.id,pri:st.lab==="trail"?16:3,dl:st.lab==="trail"?2:3,t:head,body,
   why:"One card follows this race: it is updated when the standing changes, and it returns after you have dealt with it only if the race moves.",
-  opts:[{id:"hq",l:"Open campaign headquarters"},{id:"later",l:"Not now"}]})
+  opts:[{id:"hq",l:"Open campaign headquarters"},...(own&&st.lab==="trail"?[{id:"own",l:"Go back to my own seat"}]:[]),{id:"later",l:"Not now"}]})
 }catch(e){}}
 // After a lost primary the player still holds the seat until the winner of the November election takes it. This says so, and says which of their bills would outlive them (leaveRisk: a co-sponsor still serving carries a bill on; without one it dies with the term). Pure: it reads state and changes nothing.
 function lastMonths(){try{const C=G.camp;if(!C||C.out!=="primary"||!G.me||![0,3,4,5].includes(G.off))return null;
  const e=calendar().find(x=>x.k=="elect"),R=leaveRisk(),n=R.n,safe=R.safe,lost=R.lost,own=lost.slice(0,2).map(t=>"“"+t+"”").join(" and ");
  const bills=!n?"None of your bills is moving, so nothing is left unfinished.":`${n==1?"Your one live bill":"Your "+n+" live bills"}: ${safe?`${safe} ${safe==1?"has a co-sponsor who can carry it on":"have co-sponsors who can carry them on"}`:"none has a co-sponsor who can carry it on"}${lost.length?`; ${lost.length==1?own+" dies":own+(lost.length>2?" and "+(lost.length-2)+" more die":" die")} with your term unless ${lost.length==1?"it":"they"} pass${lost.length==1?"es":""} first`:""}. A bill that has not become law when its session ends is dead and must be filed again, whoever carries it.`;
  return`You lost the ${PN(G.me.p)} primary, so you are not on the November ballot. You remain ${OFF()} until the winner takes the seat after the ${e?e.lab:"November"} election. ${bills}`}catch(err){return null}}
-function seasonAct(it,oid){const done=t=>{it.st="done";it.res=t;it.end=G.n.q};
+// ---- the rising star: people the player helped early come back when the player runs again.
+// Helped early = a protégé the player took on (G.me.al.pr) or someone the player endorsed who won. Someone who owes the player (relationship 6 or higher) endorses the run;
+// someone ambitious (m.amb at least .7) whose tie is weaker files against the player in the primary for a higher office. Reads stored fields only: no random draw, no new people.
+function risingStars(){const ids=new Set(((G.me&&G.me.al&&G.me.al.pr)||[]).slice());for(const d of G.dl||[])if(d.k==="endorse"&&d.by==="me"&&d.st==="won")ids.add(d.mid);
+ return[...ids].map(id=>who(id)).filter(m=>m&&!m.P&&!(m.out&&m.out.how==="died"))}
+function risingStarEnter(C){try{const me=G.me;if(!C||C.rs||!me||me.aff==="I")return null;const L=risingStars();if(!L.length)return null;me.rs=me.rs||{};
+ const kind=m=>typeof chType==="function"?chType(m):null,climber=m=>kind(m)?kind(m)==="climber":(m.amb||0)>=.7,ally=L.find(m=>!me.rs[m.id]&&relOf(m)>=9&&!climber(m)),k=C.k,age=k==="pres"?35:30;
+ if(ally){const s=cs(C,me);s.end=Math.min(3,s.end+.4);remember(ally,"help",2,"backed you when you ran again",0);C.rs=1;me.rs[ally.id]={yr:C.yr,out:"ally"};
+  const cz=typeof dlCause==="function"?dlCause(ally,1):null;C.log.unshift({q:G.n.q,t:`${ally.nm}, whom you helped early in their career, endorses you${cz&&cz.t?`, remembering that ${cz.t}`:""}`});alog("campaign",`${ally.nm} endorses ${me.nm}, who helped them early`,{w:1,ids:[ally.id]});return ally}
+ const riv=C.ph==="prim"&&k!=="seat"?L.find(m=>!me.rs[m.id]&&m.p===me.p&&climber(m)&&kind(m)!=="keeper"&&relOf(m)<9&&typeof ageOf==="function"&&ageOf(m)>=age&&!C.hop[me.p].includes(m)):null;
+ if(riv){regCand(C,riv);C.hop[me.p].push(riv);riv.cash=Math.max(riv.cash||0,30);C.rs=1;me.rs[riv.id]={yr:C.yr,out:"rival"};
+  C.log.unshift({q:G.n.q,t:`${riv.nm}, whom you helped early in their career, files for the same office`});alog("campaign",`${riv.nm} runs against ${me.nm}, who had helped them early`,{w:2,ids:[riv.id]});return riv}
+ return null}catch(e){return null}}
+// Whether the player, who holds a seat, can still step back from a campaign for another office to their own seat: filing for it must still be open.
+function ownSeatOpen(C){try{return!!(C&&C.k!=="seat"&&[0,3,4,5].includes(G.off)&&typeof filingOpen==="function"&&filingOpen()&&(avail("seat",C.yr)||{}).ok)}catch(e){return false}}
+function seasonAct(it,oid){const done=t=>{it.st="done";it.res=t;it.end=G.n.q};if(oid==="own"){const why=setRun("seat");done(why?why:"You went back to your own seat.");return}
  if(oid=="hq"){done("You opened campaign headquarters.");tab="Elections";PRO=null;return render()}
  if(oid=="later"){done("You left the campaign for now. Campaign work only counts in the quarter you do it.");return render()}}
 function campAct(it,oid){if(it.st!=="open")return;if(it.sub==="season"||it.sub==="behind")return seasonAct(it,oid);const C=G.camp,me=G.me,done=t=>{it.st="done";it.res=t;it.end=G.n.q};
