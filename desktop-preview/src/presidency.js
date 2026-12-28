@@ -126,8 +126,8 @@ STY.pcn={gap:4,title:s=>{const b=pnBill(s.d.bid);return`The count on ${b?`“${b
  scan(){if(!PDF||!EXD()||G.n.q<2)return[];return pnReq().map(b=>({key:"pcn"+b.id,sc:G.home,w:3,cool:12,go:()=>STY.pcn.mk(b)}))},
  mk(b){const ch=b.ch,ld=who(G.ld[ch]&&G.ld[ch].lead),sw=pnSwing(b),w=whipN(b,ch),cast={};if(ld)cast.l={k:"p",id:ld.id};if(sw[0])cast.a={k:"p",id:sw[0].id};if(sw[1])cast.b={k:"p",id:sw[1].id};
   const opp=ld&&ld.p!==chief(EXL()).p,past=sw.map(pnPast).filter(Boolean).join(" ");
-  const t=sxMake("pcn",G.home,cast,{bid:b.id,ch,l:EXL(),res:{}},`The ${CHN[ch]} count on “${b.t}” stands at ${w.y} Yea, ${w.n} Nay and ${w.u} undecided; ${w.need} are needed. ${ld?`${pnWho(ld)} runs the chamber and ${opp?"belongs to the other party, so the calendar is not yours":"shares your party"}. `:""}${sw.length?`The votes in play are ${sw.map(pnWho).join(" and ")}. `:"Nobody is close to the line. "}${past}`,{her:`The administration is short of votes on “${b.t}”.`,dis:`Critics say the White House has not done the work to pass “${b.t}”.`});
-  sxLog(t,`The ${CHN[ch]} count: ${w.y} Yea, ${w.n} Nay, ${w.u} undecided.`);return t},
+  const t=sxMake("pcn",G.home,cast,{bid:b.id,ch,l:EXL(),res:{}},`The ${CHN[ch]} count on “${b.t}” stands at ${w.yf} Yea, ${w.nf} Nay and ${w.u} undecided; ${w.need} are needed. ${ld?`${pnWho(ld)} runs the chamber and ${opp?"belongs to the other party, so the calendar is not yours":"shares your party"}. `:""}${sw.length?`The votes in play are ${sw.map(pnWho).join(" and ")}. `:"Nobody is close to the line. "}${past}`,{her:`The administration is short of votes on “${b.t}”.`,dis:`Critics say the White House has not done the work to pass “${b.t}”.`});
+  sxLog(t,`The ${CHN[ch]} count: ${w.yf} Yea, ${w.nf} Nay, ${w.u} undecided.`);return t},
  urgent:()=>false,
  step(s){const d=s.d,b=pnBill(d.bid),age=G.n.q-s.t0;if(!EXD()||EXL()!==d.l){sxEnd(s,"You left the office.");return}
   if(!b){const x=(G.done||[]).find(y=>y.id===d.bid);sxEnd(s,x&&x.st==="law"?`“${x.t}” became law.`:x?`“${x.t}” died: ${x.why||"it never reached a vote"}.`:"The bill left the calendar.");return}
@@ -408,7 +408,7 @@ const lobbyBills=m=>{const lv=G.off===2?"F":"S";return(G.bills||[]).filter(b=>b&
 function lobbyOk(m,b){return!!(m&&b&&!m.P&&!m.out&&(G.off===1||G.off===2)&&lobbyBills(m).some(x=>x.id===b.id))}
 
 // Where a member stands on a bill now, and whether the call can change the count (same vote model the conversation uses; reading it changes nothing).
-function lobbyInfo(m,b){const v=V(m,bv(b,(b.ver&&b.ver[b.ch])||b.p)),w=whipN(b,b.ch),lean=v>.3?"leaning Yea":v>-.1?"undecided":v>-.6?"leaning Nay":"firmly opposed",inPlay=v>-.6&&v<=.3,short=Math.max(0,w.need-w.y);
+function lobbyInfo(m,b){const v=V(m,bv(b,(b.ver&&b.ver[b.ch])||b.p)),w=whipN(b,b.ch),lean=v>.3?"leaning Yea":v>-.1?"undecided":v>-.6?"leaning Nay":"firmly opposed",inPlay=v>-.6&&v<=.3,short=Math.max(0,w.need-w.yf);
  const why=v>.3?"already with you, so the call changes little":v<=-.6?"unlikely to move":short<=0?"the bill has its votes without them":inPlay?`${short} more Yea${short>1?"s":""} needed, and their vote is in play`:"in play";
  return{v,lean,inPlay,short,w,why,gain:inPlay&&short>0?1-Math.abs(v-.1):0}}
 
@@ -442,3 +442,8 @@ if(typeof cvAct==="function"){const c0=cvAct;cvAct=function(oid,arg){const cv=G.
   if(!al||v<.2){say(`${al?al.nm:"Their friend"} will not argue for it: “I cannot tell them to vote for a bill I do not support myself.”`);remember(al,"slight",-.3,"you asked them to argue for a bill they do not support",b.id)}
   else{say(`${al.nm} agrees to talk to ${first} before the vote.`);remember(al,"help",.5,"you asked them to speak for a bill they support",b.id);remember(m,"help",2*lw,`${al.nm} spoke for “${b.t}” at the President's request`,b.id);lobbyCommit(cv,m,b,`${al.nm} spoke to me.`)}}
  render()}}
+
+// The choices of an executive's call: what pays the price they named, in one labelled group with gold on the best one only; everything else stays plain. Other meetings are untouched.
+function lobbyChoH(cv){const pay=["lb:fix:","trade","callfav","lb:ally:","lb:visit"],isP=o=>pay.some(k=>o.id===k||o.id.startsWith(k.endsWith(":")?k:k+"\u0000")),P=cv.opts.filter(isP).sort((a,b)=>pay.findIndex(k=>a.id.startsWith(k))-pay.findIndex(k=>b.id.startsWith(k))),R=cv.opts.filter(o=>!isP(o));
+ const btn=(o,g)=>`<button class="${g?"":"s"}" onclick="cvAct('${esc(o.id)}')">${esc(o.l)}</button>`;
+ return(P.length?`<p class="m lob-h">Ways to give them what they asked for</p><div class="cho lob-pay">${P.map((o,i)=>btn(o,i===0)).join("")}</div>`:"")+(R.length?`${P.length?'<p class="m lob-h">Or</p>':""}<div class="cho">${R.map(o=>btn(o,false)).join("")}</div>`:"")}

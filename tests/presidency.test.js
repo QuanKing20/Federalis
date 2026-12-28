@@ -391,3 +391,25 @@ test("the crisis card keeps the War Powers paragraph whether or not the Attorney
   g.run("(()=>{const s=sxOpen().find(x=>x.k=='frc');s.d.adv.l=null})()");
   assert.match(json(g, "STY.frc.ask(sxOpen().find(x=>x.k=='frc')).body"), /The law: Sending forces in starts the clock under the War Powers Resolution/);
 });
+
+// ---- Count shown without double counting; call choices grouped
+test("a floor count's firm Yea, firm Nay and undecided add up to the chamber, and the old totals the vote uses are unchanged", () => {
+  const g = pres(44);
+  const r = json(g, "(()=>{const o=[];for(const b of G.bills.filter(b=>b.lvl==='F'&&!b.req)){const w=whipN(b,b.ch);o.push({w,n:members(b.ch).length})}return o})()");
+  assert.ok(r.length >= 2);
+  for (const x of r) { assert.equal(x.w.yf + x.w.nf + x.w.u, x.n, "firm Yea + firm Nay + undecided = chamber size " + JSON.stringify(x.w)); assert.equal(x.w.y + x.w.n, x.n, "the lean totals the vote logic uses still split the chamber"); assert.ok(x.w.yf <= x.w.y && x.w.nf <= x.w.n); }
+  const line = json(g, "(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req);b.st='committee';const m=members(b.ch).find(m=>!m.P&&!m.out);return[proActH(m),whipN(b,b.ch)]})()");
+  const w = line[1]; assert.ok(line[0].includes(`Count: ${w.yf} Yea, ${w.nf} Nay, ${w.u} undecided; ${w.need} needed`), "the lobbying line shows firm counts");
+});
+test("in an executive's call the ways to pay are one labelled group with gold on only one choice; legislators' meetings are unchanged", () => {
+  const g = pres(46); g.run("G.en=null");
+  const h = json(g, `(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req);b.st='committee';for(const m of members(b.ch).filter(m=>!m.P&&!m.out)){if(!lobbyInfo(m,b).inPlay)continue;G.met={};G.cap=4;G.cv=null;talk(m.id,b.id);if(G.cv&&G.cv.opts.some(o=>o.id==='lb:visit'))return convoH()}return''})()`);
+  assert.match(h, /Ways to give them what they asked for/); assert.match(h, /cvAct\('lb:visit'\)/);
+  const gold = (h.match(/<button class="" onclick="cvAct\('[^']+'\)">/g) || []).length; assert.equal(gold, 1, "exactly one gold choice: " + gold);
+  const h2 = json(g, `(()=>{G.cv={mid:members('USH').find(m=>!m.P&&!m.out).id,bid:G.bills.find(b=>b.lvl==='F'&&!b.req).id,lines:['x'],opts:[{id:'soft',l:'Soft'},{id:'leave',l:'Leave'}],v:0,q:G.n.q};return convoH()})()`);
+  assert.doesNotMatch(h2, /Ways to give them/); assert.match(h2, /<button class="" onclick="cvAct\('soft'\)">/);
+});
+test("the adviser card has no separate plate: its people are the choices", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "../desktop-preview/src/chamber-ch67.js"), "utf8");
+  assert.match(src, /pc && s\.k !== "pns" \? who\(pc\.id\) : null/);
+});

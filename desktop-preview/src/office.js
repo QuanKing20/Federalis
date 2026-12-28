@@ -416,7 +416,7 @@ function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="ope
    else{b.cdeal=-1;done("You held your text. The filibuster stands.")}}
   else if(it.k=="obj"){
    const w=b&&["committee","calendar"].includes(b.st)?(()=>{try{return whipN(b,b.ch)}catch(e){return null}})():null;
-   done(w?`The chair takes the bill to markup next quarter. Your count stands at ${w.y} Yeas and ${w.u} undecided; ${w.need} are needed. Objecting members can still be won over by concrete changes.`:"The chair takes the bill to markup next quarter. Objecting members can still be won over by concrete changes.");msg=it.res}
+   done(w?`The chair takes the bill to markup next quarter. Your count stands at ${w.yf} Yeas and ${w.u} undecided; ${w.need} are needed. Objecting members can still be won over by concrete changes.`:"The chair takes the bill to markup next quarter. Objecting members can still be won over by concrete changes.");msg=it.res}
   else if(it.k=="floor"){done("You let it ride. The vote is held when you advance time; the count on the floor is the one you leave it with.");msg=it.res}
   else {done("Noted.");msg="Noted on your record."}}
  else if(it.k=="vote"){if(!pch()){done("You do not sit in that chamber, so there is no vote to cast.");msg=it.res;render();return}if(oid=="y"||oid=="n"||oid=="p")G.act["v"+it.bill]=oid=="y"?1:oid=="p"?2:0;done(oid=="auto"?(typeof myPledge=="function"&&myPledge(G.bills.find(x=>x.id==it.bill)||{})?"You left it to your own judgment, and your promise on this bill stands.":"You left it to your own judgment."):`You decided to vote ${oid=="y"?"Yea":oid=="p"?"Present":"Nay"}.`)}
@@ -903,7 +903,7 @@ function calendar(){const e=[],q=G.n.q;
  const ey=NEXTY();e.push([(ey-2027)*4+3,`General election, November ${ey}`,"elect"]);
  for(const s of G.snap)if(!s.done)e.push([s.q+6,`Voters judge your ${s.t}`,"review"]);
  return e.sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>({q:x[0],t:x[1],k:x[2],lab:x[0]<=q?"this quarter":qlab(x[0])}))}
-const whipN=(b,ch)=>{const M=members(ch),P=b.ver[ch]||b.p,bb=bv(b,P);let y=0,n=0,u=0;for(const m of M){const v=m.P?vote(G.me,bb):vote(m,bb);if(Math.abs(v)<.12)u++;v>0?y++:n++}return{y,n,u,tot:M.length,need:Math.floor(M.length/2)+1}};
+const whipN=(b,ch)=>{const M=members(ch),P=b.ver[ch]||b.p,bb=bv(b,P);let y=0,n=0,u=0,yf=0,nf=0;for(const m of M){const v=m.P?vote(G.me,bb):vote(m,bb);if(Math.abs(v)<.12)u++;else v>0?yf++:nf++;v>0?y++:n++}return{y,n,u,yf,nf,tot:M.length,need:Math.floor(M.length/2)+1}};
 // ---- player actions on a bill campaign
 const myBill=id=>G.bills.find(x=>x.id==id&&x.sp.id==0);
 // An executive warns the legislature that a bill will be vetoed. Members of the executive's party weigh the threat; the sponsor remembers it. Signing the bill
