@@ -57,7 +57,7 @@ function balDeadline(C){if(balFile(C))return;C.dead=1;G.me.nr={yr:C.yr,q:G.n.q,m
 // A citizen collecting for their own State House seat drives the same count Elections shows,
 // so there is one implementation of the petition work instead of two counters.
 // A statewide or large-district drive runs through volunteer networks and paid circulators, so one schedule slot collects more names when the state asks for more (docs/research/ballot-access-50-states.md, simplification 3). Capped so no office is trivial.
-const balScale=sig=>Math.min(40,Math.max(1,sig/400));
+const balScale=sig=>Math.min(75,Math.max(1,sig/400));
 function balDrive(k){k=k||CD.sel||"seat";const key=balKey(k);if(key==="seat"&&typeof grCit==="function"&&grCit())return grPetition("walk");const b=balOf(G.home,key);if(!b.sig){msg="This office takes a filing fee, not signatures.";return render()}
  // Do not spend a schedule slot on a closed or already-qualified petition drive.
  if(!filingOpen()){msg="The filing period is closed.";return render()}

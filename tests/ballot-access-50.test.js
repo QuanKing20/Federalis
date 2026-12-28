@@ -14,10 +14,10 @@ const get = (st, k) => JSON.parse(run(`JSON.stringify(CAL_BA.${st}&&CAL_BA.${st}
 // [sig, fee in thousands] read from the statutes named in the research note
 const READ = {
   CO: { seat: [1000, 0], ss: [1000, 0], ush: [1500, 0], uss: [12000, 0], gov: [12000, 0] },
-  HI: { seat: [0, .25], ss: [0, .25], ush: [0, .075], uss: [0, .075] },
+  HI: { seat: [0, .25], ss: [0, .25], ush: [0, .075], uss: [0, .075], gov: [0, .75] },
   OH: { seat: [50, 0], ss: [50, 0], ush: [50, 0], uss: [1000, 0], gov: [1000, 0] },
   MN: { seat: [500, .1], ss: [500, .1], ush: [1000, .3], uss: [2000, .4], gov: [2000, .3] },
-  MI: { seat: [0, .1], ss: [0, .1] },
+  MI: { seat: [0, .1], ss: [0, .1], ush: [1000, 0], uss: [15000, 0] },
   MO: { seat: [0, .15], ss: [0, .3], ush: [0, .3], uss: [0, .5], gov: [0, .5] },
   ME: { seat: [25, 0], ss: [100, 0], ush: [1000, 0], uss: [2000, 0], gov: [2000, 0] },
   VA: { seat: [125, 0], ss: [250, 0], ush: [1000, 0], uss: [10000, 0], gov: [10000, 0] },
@@ -29,9 +29,10 @@ const READ = {
   MS: { seat: [0, .25], ss: [0, .25] },
   NY: { seat: [500, 0], ss: [1000, 0], ush: [1250, 0], uss: [15000, 0], gov: [15000, 0] },
   ND: { ush: [300, 0], uss: [300, 0], gov: [300, 0] },
-  PA: { seat: [300, 0], ss: [500, 0], ush: [1000, 0], gov: [2000, 0] },
+  PA: { seat: [300, 0], ss: [500, 0], ush: [1000, 0], uss: [2000, 0], gov: [2000, 0] },
   RI: { seat: [50, 0], ss: [100, 0], ush: [500, 0], uss: [1000, 0], gov: [1000, 0] },
-  UT: { seat: [1000, 0], ss: [2000, 0], ush: [7000, 0] },
+  UT: { seat: [1000, 0], ss: [2000, 0], ush: [7000, 0], uss: [28000, 0], gov: [28000, 0] },
+  NJ: { seat: [250, 0], ss: [250, 0], ush: [500, 0], uss: [2500, 0], gov: [2500, 0] },
   VT: { seat: [50, 0], ss: [100, 0], ush: [500, 0], uss: [500, 0], gov: [500, 0] },
   WY: { seat: [0, .1], ss: [0, .1], ush: [0, .75], uss: [0, .75], gov: [0, .3] }
 };
@@ -46,7 +47,7 @@ test("every state marked checked is documented with a source, and the note lists
   const checked = JSON.parse(run(`JSON.stringify(Object.keys(CAL_BA).filter(s=>Object.values(CAL_BA[s]).some(o=>o.v)))`));
   const names = JSON.parse(run(`JSON.stringify(Object.fromEntries(Object.keys(CAL_BA).map(s=>[s,sn(s)])))`));
   for (const s of checked) assert.ok(doc.includes(names[s]) || early.includes(names[s]), `${names[s]} has a source note`);
-  assert.ok(checked.length >= 33, "at least 33 states carry a checked figure: " + checked.length);
+  assert.ok(checked.length >= 34, "at least 34 states carry a checked figure: " + checked.length);
   const unchecked = doc.slice(doc.indexOf("## Not checked"), doc.indexOf("## Simplifications"));
   for (const s of ["Alabama", "Arizona", "Wisconsin", "Tennessee"]) assert.ok(unchecked.includes(s), s + " is listed as unchecked");
 });
