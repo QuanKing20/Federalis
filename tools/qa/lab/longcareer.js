@@ -1,6 +1,6 @@
 "use strict";
 // Long-career reliability (BL-040): how a 200-400 quarter career grows, what happens when the browser's 5 MB storage fills, what a damaged or older save does.
-// Everything here plays the real game through its own entry points (tick plus sv(1,1) is what the Advance button does, sv/loadText are the Save and Load buttons); nothing edits state to
+// Everything here plays the real game through its own entry points (tick plus sv('A',1) is what the Advance button does, sv/loadText are the Save and Load buttons); nothing edits state to
 // manufacture a result. The few CONTROLLED parts are labelled: the storage quota is simulated (localStorage in the node harness has none), damaged saves are made by
 // cutting or breaking a real save, and "older" saves are a current save with the fields a later migration added taken out again.
 const { Bot } = require("../play/bot"), { STRATEGIES } = require("../play/strategies"), { load } = require("../../../tests/harness.js"), RL = require("./reload");
@@ -11,8 +11,8 @@ let gcFn = null; try { require("v8").setFlagsFromString("--expose-gc"); gcFn = r
 const heapMB = () => { if (gcFn) gcFn(); return +(process.memoryUsage().heapUsed / MB).toFixed(1); };
 
 function spawn(c, strategy) { const S = STRATEGIES[strategy]; const b = new Bot({ st: c.st, pt: c.pt, sd: c.sd, start: S.start, se: S.se || "comp" }, { label: "long", controlled: !!S.controlled }); if (S.setup) S.setup(b); return { b, S }; }
-/** one quarter as a player does it: the strategy's actions, the quarter, then the autosave nq() makes after an advance (sv(1,1)) */
-function step(b, S, i) { try { S.quarter(b, i); } catch (e) { b.exception("strategy", e); } b.tick(); if (!b.crashed) b.g.run("sv(1,1)"); }
+/** one quarter as a player does it: the strategy's actions, the quarter, then the autosave nq() makes after an advance (sv('A',1)) */
+function step(b, S, i) { try { S.quarter(b, i); } catch (e) { b.exception("strategy", e); } b.tick(); if (!b.crashed) b.g.run("sv('A',1)"); }
 
 /** which parts of the saved game are big, and how many people exist */
 function anatomy(g) {
@@ -38,7 +38,7 @@ function quota(c, o = {}) {
   const q = o.q || 220, limit = o.limit || QUOTA, strategy = o.strategy || "climber", { b, S } = spawn(c, strategy), out = { c, q, limit, firstFail: null, messages: [], warnings: 0, staleAt: [] };
   b.g.run(`globalThis.__store={};localStorage.setItem=function(k,v){const t=Object.entries(globalThis.__store).filter(e=>e[0]!==k).reduce((a,e)=>a+e[0].length+e[1].length,0)+k.length+String(v).length;if(t>${limit}){const e=new Error("The quota has been exceeded.");e.name="QuotaExceededError";throw e}globalThis.__store[k]=String(v)};localStorage.getItem=function(k){return k in globalThis.__store?globalThis.__store[k]:null}`);
   let lastGood = 0, shown = 0; const seen = new Set();
-  for (let i = 1; i <= q && !b.crashed; i++) { step(b, S, i - 1); const stored = b.g.run(`(()=>{const t=localStorage.getItem("rps1");if(!t)return null;try{return JSON.parse(t).G.n.q}catch(e){return -1}})()`), m = b.g.run("msg||''");
+  for (let i = 1; i <= q && !b.crashed; i++) { step(b, S, i - 1); const stored = b.g.run(`(()=>{const t=localStorage.getItem("rpsA");if(!t)return null;try{return JSON.parse(t).G.n.q}catch(e){return -1}})()`), m = b.g.run("msg||''");
     if (stored === b.g.run("G.n.q")) lastGood = stored; else if (out.firstFail === null && i > 1) out.firstFail = i;
     if (/storage is full|Saving is unavailable/.test(m) && !seen.has(m)) { seen.add(m); out.messages.push({ q: i, text: m }); } if (/storage is full/.test(m)) shown++;
     if (out.firstFail !== null && [10, 40, 100].includes(i - out.firstFail)) out.staleAt.push({ q: i, savedQuarter: stored, behind: i - stored }); }
