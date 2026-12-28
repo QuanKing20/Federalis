@@ -1,0 +1,16 @@
+/* Character: how a politician deals with you (character.js). Shown on the dossier, in a meeting and on People cards. */
+.chr-box{--c:#c9a45c;margin:14px 0;padding:14px 16px;border:1px solid var(--ln,#4a4f59);border-left:4px solid var(--c);border-radius:6px;background:var(--pan2,#18202b);color:var(--tx,#e8ecf2)}
+.chr-box h3{margin:4px 0 6px;font-size:21px;color:var(--c)}
+.chr-box blockquote{margin:0 0 10px;padding:0;border:0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:16px;line-height:1.45}
+.chr-box dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px;line-height:1.45}
+.chr-box dt{font-weight:700;opacity:.85}
+.chr-box dd{margin:0}
+.chr-box.chr-unknown{border-left-style:dashed}
+.chr-box p{margin:4px 0 0}
+.r80-rel .chr-tag{align-self:flex-start}
+.chr-tag{--c:#c9a45c;display:inline-block;margin-top:4px;padding:1px 8px;border:1px solid var(--c);border-radius:10px;color:inherit;font-size:12px;line-height:1.5}
+.chr-fact b{display:block;margin-bottom:4px}
+.chr-fact span{display:block;font-size:13px;line-height:1.4}
+[data-chr=keeper]{--c:#8fb3e8!important}[data-chr=dealer]{--c:#d8b04c!important}[data-chr=fighter]{--c:#e58a72!important}[data-chr=loyalist]{--c:#b9a4e6!important}[data-chr=climber]{--c:#e59ac0!important}[data-chr=crusader]{--c:#7fc9b4!important}[data-chr=homebody]{--c:#a9c776!important}
+@media(max-width:520px){.chr-box dl{grid-template-columns:1fr;gap:2px}.chr-box dt{margin-top:6px}}
+.meeting-room .conversation-stance{width:auto}
