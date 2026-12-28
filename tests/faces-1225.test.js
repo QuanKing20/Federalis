@@ -43,11 +43,11 @@ test("roll-out: the bench shows every seat, the circle puts a face on every node
   run(`(()=>{const M=members(pch()).filter(m=>!m.P);M.slice(0,6).forEach((m,i)=>m.rel=6+i);M[7].rel=-5})()`);
   const before = run("JSON.stringify(G)");
   const lv = run("(typeof CTV!=='undefined'&&CTV)||(G.off==0||G.off==1?'S':'F')"), seats = run(`G.ct.sc[${JSON.stringify(lv)}].length`);
-  const bench = run("cpBenchFaces((typeof CTV!=='undefined'&&CTV)||(G.off==0||G.off==1?'S':'F'))");
-  assert.equal((bench.match(/class="cp-bf"/g) || []).length, seats);
+  const bench = run(`benchH(${JSON.stringify(lv)})`);
+  assert.equal((bench.match(/class="jus(?: vac)?"/g) || []).length, seats);
   const filled = run(`G.ct.sc[${JSON.stringify(lv)}].filter(Boolean).length`);
-  assert.equal((bench.match(/data-pid=/g) || []).length, filled, "one real face per seated justice");
-  assert.equal((bench.match(/cpf-vac/g) || []).length, seats - filled, "a vacancy is an empty seat, not a face");
+  assert.equal((bench.match(/class="jus" data-philosophy="(?:lib|mid|con)"><div class="pf"><[^]*?openPro\(\d+\)/g) || []).length, filled, "one real face per seated justice");
+  assert.equal((bench.match(/class="jus vac"/g) || []).length, seats - filled, "a vacancy is an empty seat, not a face");
   const circle = run("cpCircleH()");
   const nodes = (circle.match(/class="cp-n /g) || []).length;
   assert.ok(nodes >= 3, "the circle is drawn with the ties set above (got " + nodes + ")");

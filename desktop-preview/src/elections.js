@@ -658,22 +658,6 @@ function cpExecH() {
   }).join("");
   return `<section class="cp cp-exec" aria-labelledby="cp-exec-t"><header class="cp-road-h"><div><span class="cp-kick">The administration</span><h2 id="cp-exec-t">How the departments are performing: ${avg} of 100 on average</h2></div>${l === "S" ? cpMapH([], { zoom: true, label: "The state you govern", cap: sn(G.home) }) : cpMapH("all", { label: "The nation you govern", cap: "The whole Union" })}</header><div class="cp-ags" role="list">${cells}</div></section>`;
 }
-// Courts: the bench's balance and where the docket stands, for the level the Courts tab is showing.
-// Courts: the justices as seated faces, ringed by where they sit on the bench (blue liberal, amber moderate, red conservative).
-function cpBenchFaces(lv) {
-  const B = (G.ct.sc[lv] || []).map(i => i ? who(i) : null); if (!B.length) return "";
-  const tone = j => { const b = phBand(j.ph); return b == "lib" ? "d" : b == "con" ? "r" : "w"; };
-  return `<div class="cp-bench-faces" role="list" aria-label="The bench, seat by seat">${B.map(j => `<div class="cp-bf" role="listitem">${j ? cpFace(j, 124, tone(j), j.nm) : cpFace(null, 124)}<small>${j ? esc(String(j.nm).split(" ").pop()) : "Vacant"}</small>${j ? `<em class="cp-lean">${tone(j) == "d" ? "Liberal" : tone(j) == "r" ? "Conservative" : "Moderate"}</em>` : ""}</div>`).join("")}</div>`;
-}
-function cpCourtsH() {
-  if (!G.ct) return ""; const lv = (typeof CTV !== "undefined" && CTV) || (G.off == 0 || G.off == 1 ? "S" : "F"), cs = (G.ct.cs || []).filter(c => c.lv == lv);
-  let m; try { m = benchMix(lv); } catch (e) { return ""; }
-  const seats = (G.ct.sc[lv] || []).length, tot = Math.max(1, seats), seg = (n, c, t) => n ? `<span class="cp-seg cp-${c}" style="flex:${n}" title="${t}: ${n}"><b>${n}</b> ${t}</span>` : "";
-  const vac = seats - m.n, ST = [["inj", "Injunction"], ["trial", "Trial"], ["appeal", "Appeal"], ["sc", "Supreme Court"]];
-  const stages = ST.map(([k, t]) => { const n = cs.filter(c => c.st == k).length; return `<li class="${n ? "on" : ""}"><b>${n}</b><span>${t}</span></li>`; }).join("");
-  const closed = cs.filter(c => c.st == "closed").length;
-  return `<section class="cp cp-courts" aria-labelledby="cp-courts-t"><header><span class="cp-kick">The judiciary</span><h2 id="cp-courts-t">${lv == "F" ? "The Supreme Court" : "The state’s high court"}: ${m.n} of ${seats} seats filled</h2></header>${cpBenchFaces(lv)}<div class="cp-court-grid"><div><h3>The bench</h3><div class="cp-bench" role="img" aria-label="${m.lib} liberal, ${m.mid} moderate, ${m.con} conservative, ${vac} vacant">${seg(m.lib, "lib", "liberal")}${seg(m.mid, "mid", "moderate")}${seg(m.con, "con", "conservative")}${vac ? `<span class="cp-seg cp-vac2" style="flex:${vac}" title="Vacant: ${vac}"><b>${vac}</b> vacant</span>` : ""}</div><small class="cp-foot">Alignment of sitting justices, not predicted votes.</small></div><div><h3>The docket</h3><ol class="cp-stages">${stages}</ol><small class="cp-foot">${cs.filter(c => c.st != "closed").length} case${cs.filter(c => c.st != "closed").length == 1 ? "" : "s"} pending${closed ? `, ${closed} decided` : ""}. Each case moves left to right.</small></div></div></section>`;
-}
 // People: a constellation. You are the centre; the closer someone sits, the stronger the tie. Warm ties are teal, cold ones red.
 function cpCircleH() {
   const all = []; for (const c of CHALL) for (const m of members(c)) if (m && m.id && !m.P && Number.isFinite(m.rel)) all.push(m);
@@ -811,11 +795,11 @@ function cpInsert(tab, html) {
   if (tab == "News") { let e = ""; try { e = cpPressH(); } catch (x) { e = ""; } const j = html.indexOf('<div class="mp-spread"'); return e && j >= 0 ? html.slice(0, j) + e + html.slice(j) : html; }
   if (tab == "Energy") { let e = ""; try { e = cpEnergyH(); } catch (x) { e = ""; } const j = html.indexOf('<div class="kpis">'); return e && j >= 0 ? html.slice(0, j) + e + html.slice(j) : html; }
   let add = "";
-  try { add = tab == "Elections" ? (cpVersusTop() + cpRoadH()) : tab == "Office" ? cpCareerH() : tab == "Economy" ? cpEconH() : tab == "Executive" ? cpExecH() : tab == "Courts" ? cpCourtsH() : tab == "People" ? cpCircleH() : tab == "History" ? cpRecordH() : tab == "Laws" ? cpLawsH() : tab == "Stories" ? cpStoriesH() : ""; } catch (e) { add = ""; }
+  try { add = tab == "Elections" ? (cpVersusTop() + cpRoadH()) : tab == "Office" ? cpCareerH() : tab == "Economy" ? cpEconH() : tab == "Executive" ? cpExecH() : tab == "People" ? cpCircleH() : tab == "History" ? cpRecordH() : tab == "Laws" ? cpLawsH() : tab == "Stories" ? cpStoriesH() : ""; } catch (e) { add = ""; }
   if (!add) return html;
   if (tab == "Economy" || tab == "People" || tab == "History" || tab == "Stories") return cpAfterFirst(html, add, "</header>");
   if (tab == "Executive") { const j = html.indexOf('<div class="xg-wrap'); if (j >= 0) return html.slice(0, j) + add + html.slice(j); }
-  if (tab == "Courts" || tab == "Executive") return cpAfterFirst(html, add);
+  if (tab == "Executive") return cpAfterFirst(html, add);
   const m = tab == "Office" ? html.match(/<div class="office-front"/) : html.match(/<div class="(?:el-[abc]-grid)"|<section class="el-/);
   return m ? html.slice(0, m.index) + add + html.slice(m.index) : add + html;
 }
