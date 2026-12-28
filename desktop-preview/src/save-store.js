@@ -2,7 +2,8 @@
 // Experimental BL-040 storage adapter, selected only by ?storage=idb.
 // No deletion or migration of existing localStorage saves. Never silently load stale legacy data after an IDB error.
 const RepublicSaveStore=(()=>{
- const slots=new Set(["A","1","2","3"]);
+ // R1-R8 hold careers kept automatically when another career is about to take over the autosave; the game never writes them except through keep().
+ const slots=new Set(["A","1","2","3","R1","R2","R3","R4","R5","R6","R7","R8"]);
  const validSlot=k=>{k=String(k);if(!slots.has(k))throw Error("Invalid save slot");return k};
  function create({idb=globalThis.indexedDB,legacy=globalThis.localStorage,name="republic-careers-v1",decodeLegacy=t=>t,requireObserved=false}={}){
   let tail=Promise.resolve();
@@ -145,6 +146,28 @@ const RepublicSaveStore=(()=>{
    }finally{db.close()}
   }
   const batchKeys=keys=>Array.isArray(keys)?keys.map(validSlot):[...slots];
+  // Put-if-absent: never replaces anything. Used to keep an earlier career before another one takes over the autosave.
+  async function keep(k,snapshot){
+   k=validSlot(k);
+   if(!snapshot||typeof snapshot.text!=="string"||!snapshot.text.length)throw Error("Invalid save snapshot");
+   const snap={format:1,text:snapshot.text,meta:snapshot.meta==null?null:JSON.parse(JSON.stringify(snapshot.meta))};
+   return queue(async()=>{
+    const db=await open();
+    try{
+     return await new Promise((resolve,reject)=>{
+      let tx,taken=false;
+      try{
+       tx=begin(db,"readwrite");
+       tx.oncomplete=()=>taken?reject(Object.assign(Error("Slot is occupied"),{name:"SaveExists"})):resolve({source:"indexeddb",slot:k,revision:1});
+       tx.onabort=()=>reject(tx.error||Error("Save transaction aborted"));
+       tx.onerror=()=>{};
+       const st=tx.objectStore("slots"),r=st.get(k);
+       r.onsuccess=()=>{if(r.result!==undefined||legacyRaw(k)!==null){taken=true;return}st.put({...snap,revision:1},k)};
+      }catch(e){if(tx)try{tx.abort()}catch(_){}reject(e)}
+     });
+    }finally{db.close()}
+   });
+  }
   // Batch read keeps the same per-slot validation and observation semantics as read().
   function readBatch(keys,{observe=true}={}){
    const ks=batchKeys(keys);
@@ -186,7 +209,7 @@ const RepublicSaveStore=(()=>{
    pendingReads.delete(k);observed.set(k,{revision:pending.revision,raw:pending.raw});
   }
   function forget(k){k=validSlot(k);pendingReads.delete(k);observed.delete(k)}
-  return {write,read,peek,readBatch,peekBatch,readLegacy,acknowledge,forget};
+  return {write,keep,read,peek,readBatch,peekBatch,readLegacy,acknowledge,forget};
  }
  return {create};
 })();
