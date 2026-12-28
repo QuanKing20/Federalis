@@ -116,6 +116,7 @@ function V(m,b,out){const x=bx(b),sp=b.sp;_v=0;_o=out||null;
  if(sp.id==0&&G.me.exp&&x.iss.has(G.me.exp))add("expert",.15,()=>`your background in ${CATS[G.me.exp]}`);
  if(b.tst&&b.tst[m.id])add("hearing",b.tst[m.id],"testimony at the hearing");
  if(m.rv&&sp.id==0)add("rival",-.5*rivalHeat(m),()=>(m.rel||0)<=-20?"their rivalry with you":"a lingering rivalry from the campaign");
+ if(b.lby&&b.lby[m.id])add("lobby",b.lby[m.id],()=>`the ${b.lvl=="F"?"President":"Governor"}’s personal effort on this bill`);
  add("noise",(hn(m.id,b.id)-.5)*.3,"personal judgment");
  return _v}
 const vote=(m,b)=>V(m,b);
@@ -181,7 +182,7 @@ function credOf(){let k=0,b=0;for(const d of G.dl||[]){if(d.by!="me"||(d.end!=nu
 // Public pledges to constituents, groups or the electorate keep the full public cost.
 const PRIVDEAL=new Set(["trade","vote","sign","favor","cause","legacy"]);
 function closeDeal(d,ok,why){if(d.st!="open")return;d.st=ok?"kept":"broken";d.end=G.n.q;d.why=why||"";const m=d.mid?who(d.mid):null;
- if(d.by=="me"){G.rep=G.rep||{k:0,b:0};if(ok){G.rep.k++;if(d.grp&&G.grp[d.grp])G.grp[d.grp].rel=cl(G.grp[d.grp].rel+4,-100,100);if(m)remember(m,"kept",6,`you kept your word: ${d.t}`,d.bill);pub("kept",.8,`You kept your word: ${d.t}`);digest(`You kept your word: ${d.t}${d.why?` (${dealWhy(d.why)})`:""}.`)}
+ if(d.by=="me"){G.rep=G.rep||{k:0,b:0};if(ok){G.rep.k++;if(d.k=="sign"&&typeof pmKept=="function")pmKept(d);if(d.grp&&G.grp[d.grp])G.grp[d.grp].rel=cl(G.grp[d.grp].rel+4,-100,100);if(m)remember(m,"kept",6,`you kept your word: ${d.t}`,d.bill);pub("kept",.8,`You kept your word: ${d.t}`);digest(`You kept your word: ${d.t}${d.why?` (${dealWhy(d.why)})`:""}.`)}
   else{G.rep.b++;if(m)remember(m,"betray",-14,`you broke your word: ${d.t}`,d.bill);pub(PRIVDEAL.has(d.k)?"breach":"betray",PRIVDEAL.has(d.k)?-1:-3,`You broke your word: ${d.t}`);
    const rum=promiseAudience(d,m);rum.forEach(({x,w})=>remember(x,"slight",w,`heard that you broke your word to ${m?m.nm:"a constituency"}`,d.bill));
    if(d.grp)G.grp[d.grp].rel=cl(G.grp[d.grp].rel-12,-100,100);digest(`You broke a commitment: ${d.t}${why?` (${dealWhy(why)})`:""}.${rum.length?` Word reached ${rum.length} politically connected colleague${rum.length===1?"":"s"}.`:" No connected colleague has reacted yet."}`)}}
@@ -210,6 +211,8 @@ const termV=(m,bb,key)=>{const o=[];V(m,bb,o);return o.filter(p=>p[0]==key).redu
 // A committee chair who has not scheduled the bill must also pass the chair's own test (chairOK) on the amended text, or "I could vote yes" would promise a hearing the chair still refuses.
 function fixesFor(m,b,P,key){const bb=bv(b,P),v0=V(m,bb),t0=key?termV(m,bb,key):0,out=[],C=b.st=="committee"?cmte(b.ch,b.cm):null,hold=!!C&&C.chair==m.id&&!b.hd&&!b.hn;for(const a of amendOpts(b,P)){const Q=a.fn(P),bq=bv(b,Q),v1=V(m,bq);if(v1>v0+.04&&(!key||termV(m,bq,key)>t0+.04))out.push({a,gain:+(v1-v0).toFixed(2),ok:v1>.05&&(!hold||!!chairOK(m,{...b,ver:{...b.ver,[b.ch]:Q}},0)),cost:dist(b,P,Q)})}
  return out.sort((p,q)=>(q.ok-p.ok)||(p.cost-q.cost))}
+// what a change to the text does to the whole chamber, not only to the member asking for it: shown on the button before it is chosen
+function fixCount(b,Q){const w=whipN(b,b.ch),x=whipN({...b,ver:{...b.ver,[b.ch]:Q}},b.ch),d=x.yf-w.yf;return`${CHN[b.ch]} count if the text changes: ${w.yf} Yea now, ${x.yf} after${d<=-10&&x.yf<x.need?". This loses the bill more votes than it wins":""} (${x.u} undecided; ${x.need} needed).`}
 function objOf(m,b,P){const bb=bv(b,P),parts=[],v=V(m,bb,parts),neg=parts.filter(p=>p[1]<-.1&&p[0]!="ideo"&&p[0]!="noise").sort((a,c)=>a[1]-c[1])[0];
  let k="ideo",txt=chObjTxt(m,bb.i<m.ideo,(b.id||0)+.5);if(neg){const key=neg[0];k=key.split(":")[0];const L=vxObj(m,key);txt=L?vxPick(L,m,(b.id||0)+.5):key=="faction"?neg[2].replace(/^their /,"My ")+".":k=="group"?neg[2]+", and I can’t cross them.":txt}
  else if(!bx(bb).iss.has(m.cat)&&m.obj.k=="safe"){k="local";txt=`There’s nothing in it for my district, where ${CATS[m.cat]} is the concern.`}
@@ -230,9 +233,9 @@ function talk(mid,bid){const b=G.bills.find(x=>x.id==bid),m=who(mid);if(!b||!m||
    if(D||n%2&&v<=.05){o.txt=vxTurn(m,"same"+D,VXSAME[chType(m)][D],b.id)}else if(L){if(own&&bk)vxTell(m,"w"+bk.id)/* a broken promise is thrown at the player once, not at every meeting */;o.txt=vxTurn(m,"o:"+(own?o.key:bb.i<m.ideo?"L":"R"),L,b.id)}m.vxb=[b.id,G.n.q,b.am||0,n]}const fx=fixesFor(m,b,P,o.key);cv.obj=o;
   if(!fx.length||!fx.some(f=>f.ok)&&v<-.5){say(`${m.nm}: “${o.txt} ${chVoice(m,v>.05?"lean":"no",b.id)}”`);cv.opts.push({id:"soft",l:"Ask them not to work against it"},{id:"leave",l:"Leave it there"});cv.fx=[]}
   else{const best=fx.find(f=>f.ok)||fx[0];say(`${m.nm}: “${o.txt}${best.ok?" "+chVoice(m,"fix")(best.a.d.replace(/[.]+$/,"").replace(/^(A|Eligibility)\b/,c=>c.toLowerCase()),`${(cmte(b.ch,b.cm)||{}).chair==m.id&&b.st=="committee"&&!b.hd&&!b.hn?"put it on the schedule":"vote yes"}`):" "+chVoice(m,"far")(best.a.d.replace(/[.]+$/,"").replace(/^(A|Eligibility)\b/,c=>c.toLowerCase()))}”`);
-   cv.fx=fx.slice(0,6).map(f=>({id:f.a.id,l:f.a.l,d:f.a.d,ok:f.ok,gain:f.gain}));
+   cv.fx=fx.slice(0,6).map(f=>({id:f.a.id,l:f.a.l,d:f.a.d,ok:f.ok,gain:f.gain,n:fixCount(b,f.a.fn(P))}));
    const tr=tradeFor(m),pr=tr?null:tradePress(m);cv.tr=tr?{b:tr.id,t:tr.t}:null;cv.pr=pr?{b:pr.b.id,t:pr.b.t,aid:pr.a.id}:null;if(!tr&&!pr&&tradeStuck(m))say(`${m.nm}: “I would trade votes, but my own bill is stuck in committee and nothing you could vote on would help it until the chair moves it.”`);
-   cv.opts.push(...(best.ok?[{id:"fix:"+best.a.id,l:`Accept: ${best.a.l}`}]:[]),{id:"counter",l:"Counteroffer…"},...(pr?[{id:"tradepress",l:`Trade: reshape their “${pr.b.t}” for Chair ${pr.chair.nm}: ${pr.a.d.replace(/[.]+$/,"").replace(/^./,c=>c.toLowerCase())}, and back it if they back yours`}]:[]),...(tr?[{id:"trade",l:exLv()?`Promise to sign their “${tr.t}” if they back yours`:`Trade: back their “${tr.t}” if they back yours`}]:[]),{id:"leave",l:"Leave it there"})}}
+   cv.opts.push(...(best.ok?[{id:"fix:"+best.a.id,l:`Accept: ${best.a.l}`,n:fixCount(b,best.a.fn(P))}]:[]),{id:"counter",l:"Counteroffer…"},...(pr?[{id:"tradepress",l:`Trade: reshape their “${pr.b.t}” for Chair ${pr.chair.nm}: ${pr.a.d.replace(/[.]+$/,"").replace(/^./,c=>c.toLowerCase())}, and back it if they back yours`}]:[]),...(tr?[{id:"trade",l:exLv()?`Promise to sign their “${tr.t}” if they back yours`:`Trade: back their “${tr.t}” if they back yours`}]:[]),{id:"leave",l:"Leave it there"})}}
  if(handOverOK(b,m,v))cv.opts.push({id:"handover",l:`Ask ${m.nm} (${m.p}) to sponsor it, so Chair ${who(cmte(b.ch,b.cm).chair).nm} will hear it. You stay a co-sponsor; the credit becomes ${m.nm}’s`});
  {const fv=favorOf(m);if(fv&&!hasC){const owed=dealWhy(fv.t.replace(/^return the favor for /,""));
   if(v>-.9){cv.lines.push(`${m.nm}: “I still owe you for ${owed}.”`);cv.opts.unshift({id:"callfav",l:"Call in the favor they owe you"})}
@@ -307,7 +310,7 @@ function cvAct(oid,arg){const cv=G.cv;if(!cv)return;const b=G.bills.find(x=>x.id
    say(`You: “Accept the chair’s change and the bill gets its hearing: ${pr.a.d.replace(/[.]+$/,"").replace(/^./,c=>c.toLowerCase())}. I’ll vote for it.”`);
    const need=V(m,bv(b,P()));if(need>-.9){b.cmt=b.cmt||{};b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t});say(`${m.nm}: “Then you have my vote.”`)}else say(`${m.nm}: “That helps my bill, but I still can’t vote for yours.”`)}cv.opts=[]}
  else if(oid=="trade"){const tb=tradeFor(m),xs=!!exLv();if(tb){const offered=mkDeal(xs?{k:"sign",by:"me",mid:m.id,bill:tb.id,t:`sign ${tb.t}`}:{k:"trade",by:"me",mid:m.id,bill:tb.id,t:`vote for ${tb.t}`,side:1});b.cmt=b.cmt||{};
-   const need=V(m,bv(b,P()));if(need>-.9){b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t});say(xs?`You: “If it reaches my desk, I will sign your ${tb.t}.”`:`You: “I’ll back your ${tb.t}.”`);say(`${m.nm}: “Then you have my vote.”`);remember(m,"help",3,xs?"promised to sign their bill in return for their support":"struck a vote trade with you",b.id)}else{say(`${m.nm}: “I appreciate it, but I can’t vote for this bill even so.”`);offered.st="void";offered.end=G.n.q;offered.why="The other member declined the proposed trade."}}cv.opts=[]}
+   const need=V(m,bv(b,P())),bar=xs&&typeof pmBar=="function"?pmBar(m,tb):-.9;if(need>bar){b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t});if(xs&&typeof pmHeard=="function")pmHeard(tb);say(xs?`You: “If it reaches my desk, I will sign your ${tb.t}.”`:`You: “I’ll back your ${tb.t}.”`);say(`${m.nm}: “Then you have my vote.”`);remember(m,"help",3,xs?"promised to sign their bill in return for their support":"struck a vote trade with you",b.id)}else{say(`${m.nm}: “${need>-.9&&bar>-.9?"That is not enough for this one. "+(pmOpen(tb).length?"You have promised your signature to others already, and I know what one is worth now.":"My vote on this bill would cost me more than your signature is worth."):"I appreciate it, but I can’t vote for this bill even so."}”`);offered.st="void";offered.end=G.n.q;offered.why="The other member declined the proposed trade."}}cv.opts=[]}
  if(oid!="thanks")chAfter(cv,m,b);render()}
 // ---- hearings: witnesses, testimony, objections
 function evidence(b,V0){if(b.ev)return b.ev;const h=h0();let ev={du:0,dpov:0,dh:0,have:0};
@@ -328,10 +331,10 @@ function holdHearing(b,V0,C,M,chair,waive){const cands=witCands(b,V0),by=id=>can
  for(const m of M){if(m.P)continue;const v=V(m,bb);if(v<.15&&objs.length<8){const o=objOf(m,b,V0);if(o.k!="ideo"||objs.length<3)objs.push(o)}}
  const seen=new Set(),top=objs.filter(o=>{const k=o.k+o.txt;if(seen.has(k))return false;seen.add(k);return true}).slice(0,4);b.obj=top;
  b.hr={q:dt(),c:C.nm,wit:pick.map(w=>({nm:w.nm,side:w.side,say:w.say,sup:w.sup,ch:w.byChair?1:0})),obj:top.map(o=>({nm:nmOf(o.mid),fac:FNAME((who(o.mid)||{}).fac),txt:o.txt})),staff};
- const yb=M.filter(m=>vote(m,bv(b,V0))>0).length;
- log(b,b.ch,"hearing",waive?`Hearing waived: the ${CHN[b.org]} already passed it.`:`Hearing before the ${C.nm} Committee (Chair ${chair.nm}). Witnesses: ${pick.map(w=>`${w.nm} (${w.side>0?"for":w.side<0?"against":"neutral"})`).join("; ")}. ${top.length?`Objections: ${top.map(o=>`${nmOf(o.mid)} — “${o.txt}”`).join(" ")} `:""}After testimony ${yb} of ${M.length} members lean Yea.`);
+ const yc=cntN(M,b,V0),ybT=`${yc.yf} of ${M.length} members lean Yea${yc.u?` and ${yc.u} ${yc.u>1?"are":"is"} undecided`:""}`;
+ log(b,b.ch,"hearing",waive?`Hearing waived: the ${CHN[b.org]} already passed it.`:`Hearing before the ${C.nm} Committee (Chair ${chair.nm}). Witnesses: ${pick.map(w=>`${w.nm} (${w.side>0?"for":w.side<0?"against":"neutral"})`).join("; ")}. ${top.length?`Objections: ${top.map(o=>`${nmOf(o.mid)} — “${o.txt}”`).join(" ")} `:""}After testimony ${ybT}.`);
  if(b.sp.id==0){const first=top[0],fm=first?who(first.mid):null;
-  post("obj",{key:"obj"+b.id,bill:b.id,t:`Objections to your ${b.t}`,body:top.length?`After the hearing, ${top.length} member${top.length>1?"s":""} voiced specific objections. ${fm?`${fm.nm} (${fm.p}) said: “${first.txt}” `:""}${yb} of ${M.length} committee members lean Yea.`:`The hearing went well: ${yb} of ${M.length} committee members lean Yea.`,why:"Markup is next. Members who object can be won over with concrete changes, or you can go in with the votes you have.",dl:1,opts:[{id:"go",l:"Work the bill"},{id:"ok",l:"Proceed to markup"}]})}}
+  post("obj",{key:"obj"+b.id,bill:b.id,t:`Objections to your ${b.t}`,body:top.length?`After the hearing, ${top.length} member${top.length>1?"s":""} voiced specific objections. ${fm?`${fm.nm} (${fm.p}) said: “${first.txt}” `:""}On the committee, ${ybT}.`:`The hearing went well. On the committee, ${ybT}.`,why:"Markup is next. Members who object can be won over with concrete changes, or you can go in with the votes you have.",dl:1,opts:[{id:"go",l:"Work the bill"},{id:"ok",l:"Proceed to markup"}]})}}
 // ---- negotiation helpers used when an amendment hits committee: compromise by the committee itself
 function compromise(b,V0,M,need){let P=V0,names=[];for(let k=0;k<2;k++){const base=yesN(M,b,P);if(base>=need)break;let best=null;
   for(const a of amendOpts(b,P)){const Q=a.fn(P),n=yesN(M,b,Q);if(n>base&&(!best||n>best.n||n==best.n&&dist(b,P,Q)<best.d))best={a,Q,n,d:dist(b,P,Q)}}
@@ -912,6 +915,8 @@ function calendar(){const e=[],q=G.n.q;
  const ey=NEXTY();e.push([(ey-2027)*4+3,`General election, November ${ey}`,"elect"]);
  for(const s of G.snap)if(!s.done)e.push([s.q+6,`Voters judge your ${s.t}`,"review"]);
  return e.sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>({q:x[0],t:x[1],k:x[2],lab:x[0]<=q?"this quarter":qlab(x[0])}))}
+// yf/nf/u are the count every screen shows: firm Yeas, firm Nays and the undecided (within .12 of the line), which add up to the chamber. y/n split the undecided by which way they lean and are for the chamber's own decisions only; showing them beside u counts the undecided twice.
+const LEAN=.12,leanOf=v=>v>=LEAN?"leaning Yea":v>-LEAN?"undecided":v>-.6?"leaning Nay":"firmly opposed",cntN=(M,b,P)=>{const bb=bv(b,P);let yf=0,nf=0,u=0;for(const m of M){const v=m.P?vote(G.me,bb):vote(m,bb);if(Math.abs(v)<LEAN)u++;else v>0?yf++:nf++}return{yf,nf,u}};
 const whipN=(b,ch)=>{const M=members(ch),P=b.ver[ch]||b.p,bb=bv(b,P);let y=0,n=0,u=0,yf=0,nf=0;for(const m of M){const v=m.P?vote(G.me,bb):vote(m,bb);if(Math.abs(v)<.12)u++;else v>0?yf++:nf++;v>0?y++:n++}return{y,n,u,yf,nf,tot:M.length,need:Math.floor(M.length/2)+1}};
 // ---- player actions on a bill campaign
 const myBill=id=>G.bills.find(x=>x.id==id&&x.sp.id==0);

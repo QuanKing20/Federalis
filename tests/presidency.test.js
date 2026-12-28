@@ -376,15 +376,77 @@ test("one file in one quarter is one entry in the chronology, with the handover 
 });
 
 // ---- Paying the price in a call
-test("a call alone moves no one; a visit or an ally can, modestly, and own-party members respond more", () => {
-  const tally = { call: 0, visit: 0, n: 0 };
-  for (const [sd, pt] of [[44, "D"], [46, "D"]]) { const g = pres(sd, pt);
-    const r = json(g, `(()=>{const R=[];for(const b of G.bills.filter(b=>b.lvl==='F'&&!b.req)){b.st='committee';for(const m of members(b.ch).filter(m=>!m.P&&!m.out)){if(!lobbyInfo(m,b).inPlay)continue;
-      const one=o=>{const mem=JSON.stringify(m.mem||[]),cmt=JSON.stringify(b.cmt||{}),dl=G.dl.length;G.met={};G.cap=4;G.cv=null;talk(m.id,b.id);let w=0,off=0;if(G.cv){if(o==='call')w=b.cmt&&b.cmt[m.id]>0?1:0;else if(G.cv.opts.some(x=>x.id===o)){off=1;cvAct(o);w=(G.cv&&G.cv.won)||(b.cmt&&b.cmt[m.id]>0)?1:0}}m.mem=JSON.parse(mem);b.cmt=JSON.parse(cmt);G.dl.length=dl;G.cv=null;return[w,off]};
-      const c=one('call'),v=one('lb:visit');R.push([c[0],v[0],v[1]]);if(R.length>=40)return R}}return R})()`);
-    for (const x of r) { tally.call += x[0]; tally.visit += x[1]; tally.n++; } }
-  assert.ok(tally.n >= 40, "enough members in play: " + tally.n); assert.equal(tally.call, 0, "a bare call moves no vote");
-  assert.ok(tally.visit >= 1, "a visit can move someone: " + tally.visit); assert.ok(tally.visit / tally.n <= .4, "modest: " + tally.visit + "/" + tally.n);
+// Same member, same bill, with and without: the member's own vote value is read before and after, never whether they "gave their word" (the first version of this test counted members who were with the bill already).
+const FLOOR = `const tx=(m,b)=>V(m,bv(b,b.ver[b.ch]||b.p)),bills=()=>G.bills.filter(b=>b.lvl==='F'&&!b.req&&(b.st==='committee'||b.st==='calendar'));`;
+test("a visit moves the member's own vote on that bill, more for the President's party, and nobody else's; another bill is untouched", () => {
+  for (const [sd, pt] of [[44, "D"], [46, "R"]]) { const g = pres(sd, pt); g.run("G.en=null");
+    const r = json(g, `(()=>{${FLOOR}const R=[];for(const b of bills()){const M=members(b.ch).filter(m=>!m.P&&!m.out);for(const own of [1,0]){const m=M.find(m=>(m.p===chief('F').p?1:0)===own&&tx(m,b)>-.3&&tx(m,b)<-.05);if(!m)continue;const n=M.find(x=>x.id!==m.id),b2=bills().find(x=>x.id!==b.id);
+      const v0=tx(m,b),n0=tx(n,b),o0=b2?tx(m,b2):0;G.met={};G.cap=4;G.cv=null;talk(m.id,b.id);const v1=tx(m,b);cvAct('lb:visit');const c=b.cmt;b.cmt={};const v2=tx(m,b);b.cmt=c;R.push({own,call:v1-v0,visit:v2-v1,other:tx(n,b)-n0,b2:b2?tx(m,b2)-o0:0,cap:G.cap})}}return R})()`);
+    assert.ok(r.some(x => x.own) && r.some(x => !x.own), "both parties sampled");
+    for (const x of r) { assert.ok(x.call > .01, "the call moves them a little: " + x.call); assert.ok(x.visit > .04, "the visit moves them: " + x.visit); assert.ok(x.visit <= .19, "modest: " + x.visit); assert.equal(x.other, 0, "nobody else moves"); assert.equal(x.b2, 0, "their other votes do not move"); }
+    const avg = k => { const L = r.filter(x => x.own === k); return L.reduce((a, x) => a + x.visit, 0) / L.length; }; assert.ok(avg(1) > avg(0), "own party responds more"); }
+});
+test("an ally's word moves the member only when the ally backs the bill, and effort on one member is capped", () => {
+  const g = pres(44); g.run("G.en=null");
+  const r = json(g, `(()=>{${FLOOR}const R={yes:[],no:[]};for(const b of bills())for(const m of members(b.ch).filter(m=>!m.P&&!m.out&&tx(m,b)>-.3&&tx(m,b)<0)){G.met={};G.cap=4;G.cv=null;const L0=JSON.stringify(b.lby||{});talk(m.id,b.id);const o=G.cv&&G.cv.opts.find(o=>o.id.startsWith('lb:ally:'));if(o){const al=who(+o.id.slice(8)),k=tx(al,b)>=LEAN?'yes':'no';if(R[k].length<6){const v=tx(m,b);cvAct(o.id);const c=b.cmt;b.cmt={};R[k].push(tx(m,b)-v);b.cmt=c}}b.lby=JSON.parse(L0)}
+    const b=bills()[0],m=members(b.ch).find(m=>!m.P&&m.p===chief('F').p);for(let i=0;i<20;i++)lbMove(m,b,'visit');R.cap=b.lby[m.id];return R})()`);
+  assert.ok(r.yes.length && r.no.length, "both kinds of ally met"); for (const x of r.yes) assert.ok(x > .02, "moves: " + x); for (const x of r.no) assert.equal(x, 0, "an ally who opposes the bill moves nobody"); assert.equal(r.cap, .24, "twenty visits stop at the cap");
+});
+test("a save made before the lobbying term reads the same votes", () => {
+  const g = pres(44); const r = json(g, `(()=>{${FLOOR}const b=bills()[0],m=members(b.ch).find(m=>!m.P);const a=[];V(m,bv(b,b.p),a);return[b.lby===undefined,a.some(x=>x[0]==='lobby')]})()`);
+  assert.deepEqual(r, [true, false]);
+});
+// ---- the price of a promised signature
+const TRADE = `${FLOOR}const find=ok=>{for(const b of bills())for(const m of members(b.ch).filter(m=>!m.P&&!m.out&&m.id!==b.sp.id)){const t=tradeFor(m);if(!t||t.id===b.id)continue;const v=tx(m,b);if(v<LEAN&&ok(m,b,t,v))return{m,b,t}}return null};`;
+test("a promised signature is refused by a member too far away, asks more with each promise open, and cannot be sold twice", () => {
+  let far = 0, near = 0; for (const [sd, pt] of [[44, "D"], [46, "D"], [12, "D"], [7, "R"]]) { const g = pres(sd, pt); g.run("G.en=null");
+    const r = json(g, `(()=>{${TRADE}const go=x=>{G.met={};G.cap=4;G.cv=null;talk(x.m.id,x.b.id);cvAct('trade');return!!(x.b.cmt&&x.b.cmt[x.m.id]>0)};const o={};
+      const f=find((m,b,t,v)=>v<-.55&&v>-.85);if(f)o.far=go(f);const n=find((m,b,t,v)=>m.p===chief('F').p&&v>-.3);if(n){o.b0=pmBar(n.m,n.t);o.near=go(n);G.met={};G.cv=null;talk(n.m.id,n.b.id);const b2=bills().find(b=>b.id!==n.b.id&&b.ch===n.b.ch&&b.sp.id!==n.m.id);o.again=b2?lobbyOpts({},n.m,b2).some(x=>x.id==='trade'):false;G.dl.push({st:'open',k:'sign',by:'me',bill:-5});o.b1=pmBar(n.m,n.t)}return o})()`);
+    if ("far" in r) { far++; assert.equal(r.far, false, "too far: declined"); }
+    if ("near" in r) { near++; assert.equal(r.near, true, "close enough: accepted"); assert.equal(r.again, false, "the same signature is not offered twice"); assert.ok(r.b1 > r.b0 + .1, "another open promise raises the price"); } }
+  assert.ok(far > 0 && near > 0, `both cases met: ${far}, ${near}`);
+});
+test("own-party opponents of the promised bill remember the promise, and again when it is signed; the button says so first", () => {
+  let n = 0; for (const [sd, pt] of [[44, "D"], [46, "D"], [12, "D"], [7, "R"]]) { const g = pres(sd, pt); g.run("G.en=null");
+    const r = json(g, `(()=>{${TRADE}const x=find((m,b,t,v)=>m.p===chief('F').p&&v>-.3&&pmAgainst(t).length>=3);if(!x)return null;const A=pmAgainst(x.t),top=A[0].m,rel0=top.rel;G.met={};G.cap=4;G.cv=null;talk(x.m.id,x.b.id);const h=convoH(),cap=G.cap;cvAct('trade');const mem=()=>(top.mem||[]).filter(e=>/signature|objection/.test(e.t||'')).length;const m1=mem(),rel1=top.rel;x.t.fin=x.t.p;deskTell(x.t,true);return{n:A.length,h,m1,m2:mem(),rel0,rel1,rel2:top.rel,free:G.cap===cap,kept:G.dl.some(d=>d.k==='sign'&&d.st==='kept')}})()`);
+    if (!r) continue; n++; assert.ok(r.h.includes(`${r.n} in your own party lean Nay on it`), "the price is on the button"); assert.ok(r.free); assert.equal(r.m1, 1); assert.equal(r.m2, 2); assert.ok(r.kept); assert.ok(r.rel1 < r.rel0 && r.rel2 < r.rel1 - 1, `standing falls twice: ${r.rel0} ${r.rel1} ${r.rel2}`); }
+  assert.ok(n > 0, "a promise with a price was made");
+});
+test("a change to the text shows the count it would leave before it is chosen, and that is the count it leaves", () => {
+  let n = 0; for (const [sd, pt] of [[44, "D"], [46, "D"], [12, "D"]]) { const g = pres(sd, pt); g.run("G.en=null");
+    const r = json(g, `(()=>{${FLOOR}for(const b of bills())for(const m of members(b.ch).filter(m=>!m.P&&!m.out&&tx(m,b)>-.5&&tx(m,b)<0)){b.cmt={};const w0=whipN(b,b.ch).yf;const o2=lobbyOpts({},m,b).find(o=>o.id.startsWith('lb:fix:'));if(!o2)continue;amend(b,o2.id.slice(7),'x',m.id);return{n:o2.n,w0,w1:whipN(b,b.ch)}}return null})()`);
+    if (!r) continue; n++; assert.ok(r.n.includes(`${r.w0} Yea now, ${r.w1.yf} after`), r.n + JSON.stringify(r.w1)); assert.ok(r.n.includes(`${r.w1.u} undecided; ${r.w1.need} needed`)); }
+  assert.ok(n > 0);
+});
+// ---- one count
+test("the lobbying line, the chamber's lists and the bill's own page give one count, and the three groups add up", () => {
+  for (const [sd, pt] of [[44, "D"], [7, "R"]]) { const g = pres(sd, pt); g.run("G.en=null;HM='party'");
+    const r = json(g, `(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req&&b.ch==='USH');b.st='calendar';const w=whipN(b,'USH'),m=members('USH').find(m=>!m.P&&!m.out),mv=members('USH').filter(m=>!m.P).map(m=>[lobbyInfo(m,b).lean,Math.abs(lobbyInfo(m,b).v)<LEAN]);return{w,t:b.t,call:proActH(m),mv,path:pathH?pathH(b):'',n:members('USH').length}})()`);
+    assert.equal(r.w.yf + r.w.nf + r.w.u, r.n); assert.ok(r.call.includes(`Count: ${r.w.yf} Yea, ${r.w.nf} Nay, ${r.w.u} undecided`));
+    for (const [lean, und] of r.mv) assert.equal(lean === "undecided", und, "a member the call names undecided is one the count holds undecided");
+    if (r.path.includes("Floor count")) assert.ok(r.path.includes(`Floor count: ${r.w.yf} lean Yea of ${r.n}`), r.path.slice(0, 300)); }
+});
+test("the Chamber page's likely Yeas are the firm Yeas, with the undecided beside them", () => {
+  const g = pres(44); g.run("G.en=null;HM='party'");
+  const r = json(g, `(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req&&b.ch==='USH');b.st='calendar';HM='b'+b.id;tab='Legislature';const w=whipN(b,'USH');return{w,h:(LGX.reset(),LGX.projected(b,'USH'))}})()`);
+  assert.deepEqual([r.h.y, r.h.n, r.h.u], [r.w.yf, r.w.nf, r.w.u]);
+});
+// ---- a federal case pays the U.S. Treasury (31 U.S.C. 3302(b), read 2026-12-28), a state case the state
+test("a President's settlement, court win and hiring never touch a state's reserves; a governor's do", () => {
+  const run = (off, code) => { const g = pres(44); g.run("G.en=null"); if (off === 1) g.run("G.off=1;syncSeat();setExec('gov',G.me);xNomAll('S')");
+    return json(g, `(()=>{const l='${off === 2 ? "F" : "S"}',jus=agOf(l,'jus'),o=OFFS[0],R=()=>Object.values(G.S).reduce((a,s)=>a+s.res,0),r0=R(),f0=G.F.bp||0,q=G.n.q;let res='';${code};return{res,dr:R()-r0,df:(G.F.bp||0)-f0,pop:h0().pop}})()`); };
+  const settle = `const it={id:991,sub:'enf',ag:'jus',mid:headOf(jus)&&headOf(jus).id,ev:.9,off:o,q,l};exAct(it,'settle');res=it.res`, win = `G.ex.cr=[{k:'case',due:q,ev:2,off:o,l}];exCr();res=(G.news||[]).slice(0,3).map(n=>JSON.stringify(n)).join(' ')`, hire = `const it={id:992,sub:'stf',ag:'jus',q,l};exAct(it,'hire');res=it.res`;
+  const a = run(2, settle), b = run(1, settle); assert.match(a.res, /into the U\.S\. Treasury/); assert.equal(a.dr, 0); assert.ok(a.df < 0); assert.match(b.res, /into the state treasury/); assert.ok(b.dr > 0); assert.equal(b.df, 0);
+  const m = +b.res.match(/\$([\d.]+) (million|billion)/)[1] * (/billion/.test(b.res) ? 1000 : 1); assert.ok(Math.abs(m - b.dr * b.pop) <= Math.max(1, m * .02), `the sum named is the sum paid: ${m} vs ${b.dr * b.pop}`);
+  const c = run(2, win), d = run(1, win); assert.equal(c.dr, 0); assert.ok(c.df < 0); assert.ok(d.dr > 0); assert.equal(d.df, 0);
+  const e = run(2, hire), f = run(1, hire); assert.equal(e.dr, 0); assert.ok(e.df > 0, "federal hiring is federal spending"); assert.ok(f.dr < 0); assert.equal(f.df, 0);
+});
+test("a vote called on a short count says why on the bill's record, and the calling itself is unchanged", () => {
+  let short = 0; for (const [st, pt, sd] of [["OH", "D", 12], ["PA", "R", 7]]) { const g = load(); g.run(`newGame({st:"${st}",pt:"${pt}",sd:${sd},nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){};G.off=2;syncSeat();setExec('pres',G.me);G.cap=4;
+    var SCW=[];{const s0=schedule;schedule=function(ch){const was=new Set(G.bills.filter(b=>b.sched).map(b=>b.id));s0(ch);for(const b of G.bills)if(b.sched&&!was.has(b.id)&&b.ch===ch){const w=whipN(b,ch);SCW.push([w.yf<w.need,JSON.stringify(b).includes('though the count is short ('+w.yf+' Yea, '+w.nf+' Nay, '+w.u+' undecided'),b.sc.ym,b.sc.lv,!!(b.disch||b.lref||b.req)])}}}`);
+    for (let i = 0; i < 8; i++) g.run("G.en=null;G.cap=4;G.inbox.forEach(i=>{if(i.st=='open')i.st='expired'});tick(1);if(G.off!==2){G.off=2;syncSeat();setExec('pres',G.me)}");
+    for (const [s, said, ym, lv, other] of json(g, "SCW")) { assert.equal(said, s, "a reason exactly when the count is short"); if (s) short++; if (!other) assert.ok(ym >= .5 && lv > -.1, "leaders still call on the majority party's support"); } }
+  assert.ok(short >= 2, "short votes were called: " + short);
 });
 test("the crisis card keeps the War Powers paragraph whether or not the Attorney General is one of the two voices", () => {
   const g = crisis(); const body = json(g, "sxOpen().find(x=>x.k=='frc')&&STY.frc.ask(sxOpen().find(x=>x.k=='frc')).body"); assert.match(body, /War Powers Resolution/);
@@ -417,4 +479,22 @@ test("the adviser card carries its story kind and hides the deadline box so the 
   const fs = require("fs"), p = require("path"), r = f => fs.readFileSync(p.join(__dirname, "../desktop-preview/src", f), "utf8");
   assert.match(r("chamber-ch67.js"), /a\.dataset\.sk = s\.k/); assert.match(r("presidency.css"), /\.ch67-card\[data-sk="pns"\] \.sx-decision-status\{display:none!important\}/);
   assert.equal(json(pres(), "STY.pns.title()"), "National Security Adviser");
+});
+test("a call started on a member's page opens the conversation where it is drawn; a refused call stays on the member's page", () => {
+  const g = pres(44); g.run("G.en=null");
+  const click = `(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req&&b.ch==='USH'&&(b.st==='committee'||b.st==='calendar')),m=members('USH').find(m=>!m.P&&!m.out&&m.id!==b.sp.id&&(m.rel||0)<30);PRO=m.id;tab='People';G.cv=null;const on=(proActH(m).match(/onclick="([^"]*talk\\([^"]*)"/)||[])[1];`;
+  const a = json(g, click + `G.met={};G.cap=4;eval(on);return{on,tab,cv:!!G.cv,PRO,shown:convoH().includes('meeting-room')}})()`);
+  assert.deepEqual([a.tab, a.cv, a.PRO, a.shown], ["Legislature", true, null, true], a.on);
+  const r = json(g, click + `G.met={};G.cap=0;eval(on);return{tab,cv:!!G.cv,same:PRO===m.id}})()`); assert.deepEqual(r, { tab: "People", cv: false, same: true });
+});
+test("a sponsor is never lobbied for, or paid with, their own bill", () => {
+  const g = pres(44); g.run("G.en=null");
+  const r = json(g, `(()=>{const o={n:0,own:0};for(const b of G.bills.filter(b=>b.lvl==='F'&&!b.req&&b.sp.id>0&&(b.st==='committee'||b.st==='calendar'))){const m=who(b.sp.id);if(!m||m.out)continue;o.n++;if(lobbyBills(m).some(x=>x.id===b.id)||lobbyOpts({},m,b).some(x=>x.id==='trade'&&tradeFor(m).id===b.id))o.own++}return o})()`);
+  assert.ok(r.n >= 2); assert.equal(r.own, 0);
+});
+test("temperament still decides who trades: a member who does not trade votes is never offered a signature", () => {
+  let other = 0; for (const [sd, pt] of [[44, "D"], [7, "R"]]) { const g = pres(sd, pt); g.run("G.en=null");
+    const r = json(g, `(()=>{const B=G.bills.filter(b=>b.lvl==='F'&&!b.req&&b.ch==='USH'&&(b.st==='committee'||b.st==='calendar'));const M=members('USH').filter(m=>!m.P&&!m.out),out={};const [b,t]=B;for(const k of ['keeper','dealer','fighter']){const m=M.find(m=>chType(m)===k&&m.id!==b.sp.id);const sp=t.sp;t.sp={id:m.id,p:m.p};t.st='calendar';out[k]=[!!tradeFor(m),lobbyOpts({},m,b).some(o=>o.id==='trade')];t.sp=sp}return out})()`);
+    assert.deepEqual(r.keeper, [true, false]); for (const k of ["dealer", "fighter"]) { assert.deepEqual(r[k], [true, true], k); other++; } }
+  assert.equal(other, 4);
 });

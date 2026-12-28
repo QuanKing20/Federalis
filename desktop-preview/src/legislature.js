@@ -120,8 +120,8 @@ const LGX = (() => {
           const a = G.act && G.act["v" + b.id];
           v = a === 1 ? 1 : a === 0 ? -1 : vote(G.me, bb);
         } else v = vote(m, bb);
-        if (Math.abs(v) < .12) u++;
-        if (v > 0) y++; else n++;
+        if (Math.abs(v) < LEAN) u++; // the undecided are their own group, so the three figures add up to the chamber
+        else if (v > 0) y++; else n++;
       }
       PROJ.set(key, { y, n, u, tot: M.length, need: Math.floor(M.length / 2) + 1, committee: !!C, group: C ? C.nm : CHN[ch] });
     }
@@ -243,7 +243,7 @@ const LGX = (() => {
       <div><dt>Seats</dt><dd><b>${st.M.length}</b><small>${st.d} D · ${st.M.length - st.d} R</small></dd></div>
       <div><dt>Majority</dt><dd><b>${need(st.ch)}</b><small>of ${st.M.length} seats</small></dd></div>
       ${st.ch === "USS" ? `<div><dt>Cloture</dt><dd><b>60</b><small>Yeas to end debate</small></dd></div>` : ""}
-      <div><dt>Projected ${p && p.committee ? "yea in committee" : "yea"}</dt><dd><b>${p ? p.y : "—"}</b><small>${p ? `${E(tn)} · ${p.need} of ${p.tot} needed` : "no bill in focus"}</small></dd></div>
+      <div><dt>Projected ${p && p.committee ? "yea in committee" : "yea"}</dt><dd><b>${p ? p.y : "—"}</b><small>${p ? `${E(tn)} · ${p.u} undecided · ${p.need} of ${p.tot} needed` : "no bill in focus"}</small></dd></div>
       ${st.mine ? `<div><dt>Your schedule</dt><dd><b>${slots()}</b><small>slot${slots() === 1 ? "" : "s"} left this quarter</small></dd></div>` : ""}
     </dl>`;
   }
@@ -350,7 +350,7 @@ const LGX = (() => {
     const ch = b.ch, steps = [];
     const C = b.cm && G.cm && G.cm[ch] && typeof cmte === "function" ? cmte(ch, b.cm) : null;
     const chair = C ? who(C.chair) : null;
-    const yeaWord = p => `${p.y} of ${p.tot} likely Yea` + (p.y * 2 > p.tot ? "" : ", short of a majority");
+    const yeaWord = p => `${p.y} of ${p.tot} likely Yea${p.u ? `, ${p.u} undecided` : ""}` + (p.y * 2 > p.tot ? "" : ", short of a majority");
     if (b.st === "committee" && C) {
       let cs;
       if (b.hn) cs = { state: "done", head: "Chair has held the hearing", line: `${E(C.nm)} Committee, Chair ${E(chair ? chair.nm : "")}.` };
@@ -367,7 +367,7 @@ const LGX = (() => {
     }
     if (b.st !== "conference") {
       const fp = projected(Object.assign({}, b, { st: "calendar" }), ch), sv = senateGate(b, ch, fp);
-      steps.push({ who: `${CHN[ch]} floor`, faces: swingOf(b, ch, false, 4), state: sv ? sv.state : fp.y >= fp.need ? "next" : "risk", head: yeaWord(fp), line: sv ? sv.line : `Likely, not counted: needs ${fp.need} of ${fp.tot}${fp.u ? `; ${fp.u} are undecided` : ""}.` });
+      steps.push({ who: `${CHN[ch]} floor`, faces: swingOf(b, ch, false, 4), state: sv ? sv.state : fp.y >= fp.need ? "next" : "risk", head: yeaWord(fp), line: sv ? sv.line : `Likely, not counted: needs ${fp.need} of ${fp.tot}.` });
     }
     const o = typeof oth === "function" ? oth(ch) : null;
     if (o && !(b.pass && b.pass[o]) && (b.org === ch || b.st === "conference")) {
@@ -401,7 +401,7 @@ const LGX = (() => {
       return `<article class="lgx-biz-row">
         <div class="lgx-biz-main"><b>${E(b.t)}</b><small>${E(sponsor(b))}${b.cm ? " · " + E(cmLabel(b)) : ""}</small></div>
         <span class="lgx-stage s-${E(b.st)}">${E(stageName(b))}</span>
-        <div class="lgx-biz-proj">${p ? `<b>${p.y}</b><small>of ${p.tot} likely yea</small>` : `<small>${E(b.st === "committee" ? "in committee" : "in conference")}</small>`}</div>
+        <div class="lgx-biz-proj">${p ? `<b>${p.y}</b><small>of ${p.tot} likely yea · ${p.u} undecided</small>` : `<small>${E(b.st === "committee" ? "in committee" : "in conference")}</small>`}</div>
         <button type="button" class="lgx-btn secondary small" onclick="HM='b${b.id}';render()" aria-label="Color the seating plan by likely vote on ${E(b.t)}">Project vote</button>${typeof coSignBtn === "function" ? coSignBtn(b) : ""}
       </article>`;
     }).join("")}</div>`;
@@ -481,7 +481,7 @@ const LGX = (() => {
       const p = ["committee", "calendar"].includes(b.st) ? projected(b, st.ch) : null;
       const open = G.foc === b.id;
       return `<article class="lgx-action-card">
-        <div class="lgx-action-top"><span class="lgx-stage s-${E(b.st)}">${E(stageName(b))}</span>${p ? `<small>${p.y}/${p.tot} likely yea</small>` : ""}</div>
+        <div class="lgx-action-top"><span class="lgx-stage s-${E(b.st)}">${E(stageName(b))}</span>${p ? `<small>${p.y}/${p.tot} likely yea, ${p.u} undecided</small>` : ""}</div>
         <h3>${E(b.t)}</h3>
         <p>${E(step)}</p>
         <div class="lgx-action-foot"><button type="button" class="lgx-btn small" onclick="focusBill(${b.id})">${open ? "Close campaign" : "Open campaign"}</button></div>
@@ -495,7 +495,7 @@ const LGX = (() => {
     const focused = mode === "b" + b.id;
     return `<article class="lgx-pipe-bill${mine ? " mine" : ""}${focused ? " focused" : ""}" data-bill="${b.id}">
       <b>${E(b.t)}</b>
-      <small>${mine ? "Yours" : E(sponsor(b))}${p ? ` · ${p.y}/${p.tot} likely yea` : ""}${b.cm ? " · " + E(cmLabel(b)) : ""}</small>
+      <small>${mine ? "Yours" : E(sponsor(b))}${p ? ` · ${p.y}/${p.tot} likely yea, ${p.u} undecided` : ""}${b.cm ? " · " + E(cmLabel(b)) : ""}</small>
       <div class="lgx-pipe-acts"><button type="button" class="lgx-btn xsmall secondary" onclick="HM='b${b.id}';render()">Whip</button>${mine ? `<button type="button" class="lgx-btn xsmall" onclick="focusBill(${b.id})">${G.foc === b.id ? "Close" : "Work"}</button>` : ""}</div>
     </article>`;
   }
@@ -524,7 +524,7 @@ const LGX = (() => {
       <p class="lgx-sub">${E(sponsor(b))}${b.cm ? " · " + E(cmLabel(b)) : ""} · ${E(p.group)}</p>
       <div class="lgx-b-whip" role="img" aria-label="${p.y} likely yea, ${p.u} undecided, ${p.n} likely nay of ${p.tot} seats">${p.y ? `<span class="y" style="width:${yp}%"></span>` : ""}${p.u ? `<span class="u" style="width:${up}%"></span>` : ""}${p.n ? `<span class="n" style="width:${np}%"></span>` : ""}</div>
       <dl class="lgx-b-counts"><div><dt>Likely yea</dt><dd>${p.y}</dd></div><div><dt>Undecided</dt><dd>${p.u}</dd></div><div><dt>Likely nay</dt><dd>${p.n}</dd></div><div><dt>Needed</dt><dd>${p.need}</dd></div></dl>
-      <p class="lgx-b-verdict ${short <= 0 ? "ok" : "warn"}">${short <= 0 ? `Projected to pass with ${p.y - p.need} to spare.` : `Short by ${short} vote${short === 1 ? "" : "s"}.`} <small>Projection from current positions, not a recorded result.</small></p>
+      <p class="lgx-b-verdict ${short <= 0 ? "ok" : "warn"}">${short <= 0 ? `Projected to pass with ${p.y - p.need} to spare.` : `Short by ${short} vote${short === 1 ? "" : "s"}${p.u ? `, with ${p.u} undecided` : ""}.`} <small>Projection from current positions, not a recorded result.</small></p>
       ${blocs.length ? `<div class="lgx-b-blocs"><h4>Coalition blocs</h4>${blocs.map(x => `<div class="lgx-b-bloc"><div class="lgx-b-bloc-t"><b>${E(fm(x.f))}</b><small>${x.y} Yea · ${x.u} undecided · ${x.n} Nay</small>${x.con ? `<p>Most cited concern (${x.cn}): “${E(x.con)}”</p>` : ""}</div>${st.mine && x.w ? `<button type="button" class="lgx-btn secondary small" onclick="talk(${x.w.m.id},${b.id})" title="Talk to the member of this bloc closest to yes">Talk</button>` : ""}</div>`).join("")}</div>` : ""}
       <div class="lgx-floor-acts"><button type="button" class="lgx-btn secondary small" onclick="HM='b${b.id}';render()">Show likely vote on seats</button>${st.mine && G.foc !== b.id && ["committee", "calendar"].includes(b.st) ? `<button type="button" class="lgx-btn small" onclick="focusBill(${b.id})">Open campaign</button>` : ""}</div>
     </section>`;
@@ -658,7 +658,7 @@ const LGX = (() => {
         `<details class="lgx-full-record"><summary>Full legislative record</summary>${((G.done || []).slice(8).concat(G.arch || []).slice(0, 200)).map(b => `<article class="lgx-res"><b>${E(b.t)}</b> <small>${E(b.q0 || "")} · ${E(stageName(b))} · ${b.sp.id === 0 ? "yours" : E(nmOfId(b.sp.id))}</small><br><small>${E(b.why || "")}</small>${b.slim || typeof histH !== "function" ? "" : histH(b)}</article>`).join("") || `<p class="lgx-note">No earlier bills on file.</p>`}</details>`;
     },
     reset() { PROJ = null; },
-    billPath, billPathH, senateGate, swingOf,
+    billPath, billPathH, senateGate, swingOf, projected,
     meta: LGX_META
   };
 })();

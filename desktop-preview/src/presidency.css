@@ -13,3 +13,6 @@
 /* the adviser card: people first, so the deadline box and the repeated line give way and the buttons show on a 720-pixel screen */
 html body .shell main.view .ch67-card[data-sk="pns"] .sx-decision-status{display:none!important}
 .ch67-card[data-sk="pns"] h3{font-size:clamp(1.6rem,2.6vw,2.2rem)}
+
+/* what a choice costs or changes, under its name on the button */
+.cho button .cv-n{display:block;margin-top:3px;font-weight:400;font-size:.8rem;line-height:1.35;opacity:.92;white-space:normal}

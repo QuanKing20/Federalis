@@ -135,19 +135,19 @@ STY.pcn={gap:4,title:s=>{const b=pnBill(s.d.bid);return`The count on ${b?`“${b
   if(age>=6)sxEnd(s,`“${b.t}” is still waiting in the ${CHN[b.ch]}.`)},
  ask(s){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b||!["committee","calendar","conference"].includes(b.st))return null;const ld=s.cast.l&&who(s.cast.l.id),A=s.cast.a&&who(s.cast.a.id),B=s.cast.b&&who(s.cast.b.id),opts=[];
   for(const [k,m] of [["ca",A],["cb",B]])if(m)opts.push({id:k,l:`Call ${m.nm} for the vote (1 slot)`,lock:sxLock(!(b.cmt&&b.cmt[m.id]),"already committed")});
-  const tr=[A,B].map(m=>m&&tradeFor(m)).map((x,i)=>x?[i?"tb":"ta",x,i?B:A]:null).filter(Boolean)[0];
+  const tr=[A,B].map(m=>{const t=m&&tradeFor(m);return t&&t.id!==b.id&&!pmDone(t)?t:null}).map((x,i)=>x?[i?"tb":"ta",x,i?B:A]:null).filter(Boolean)[0];
   if(tr)opts.push({id:tr[0],l:`Offer to sign ${tr[2].nm}’s “${tr[1].t}” in return (1 slot)`,lock:sxLock(!(b.cmt&&b.cmt[tr[2].id]),"already committed")});
   if(ld)opts.push({id:"ld",l:`Ask ${ld.nm} to bring it up (1 slot)`});
   opts.push({id:"pub",l:"Take the case to the public (1 slot)"});opts.push({id:"ign",l:"Leave it to the whips"});
-  return{t:`Whip count: “${b.t}”`,body:s.why,why:"A call is remembered; a member who can be moved commits a vote, one who cannot says so. A promise to sign their bill is a real promise: it is kept or broken when their bill reaches your desk. Asking the leader raises their regard for you, which is how they weigh the bill; going public raises the issue in members’ districts. Nothing here guarantees a vote.",dl:2,opts}},
+  return{t:`Whip count: “${b.t}”`,body:s.why,why:"A call is remembered; a member who can be moved commits a vote, one who cannot says so. A promise to sign their bill is a real promise: it is kept or broken when their bill reaches your desk. Asking the leader raises their regard for you, which is how they weigh the bill; going public raises the issue in members’ districts. Nothing here guarantees a vote."+(tr?` What the signature costs: ${pmNote(tr[1])}`:""),dl:2,opts}},
  act(s,oid){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b)return false;const ld=s.cast.l&&who(s.cast.l.id),bb=bv(b,(b.ver&&b.ver[b.ch])||b.p);
   if(oid!=="ign"&&!sxSlot())return false;
-  const commit=(m,why)=>{const need=vote(m,bb);if(need>-.9){b.cmt=b.cmt||{};b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t,why});return true}return false};
+  const commit=(m,why,paid)=>{if(paid||vote(m,bb)>(LW(m)>1?-.25:-.05)){b.cmt=b.cmt||{};b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t,why});return true}return false};
   if(oid==="ca"||oid==="cb"){const m=who(s.cast[oid==="ca"?"a":"b"].id);remember(m,"help",1.5,`you called them yourself about ${b.t}`,b.id);
    if(commit(m,"they agreed on your call"))return`${m.nm} said yes.`;remember(m,"note",.5,`you asked for their vote on ${b.t}`,b.id);return`${m.nm} heard you out and said it is a no.`}
   if(oid==="ta"||oid==="tb"){const m=who(s.cast[oid==="ta"?"a":"b"].id),tb=tradeFor(m);if(!tb){sxLog(s,`${m.nm} no longer has a bill to trade.`);return false}
    const deal=mkDeal({k:"sign",by:"me",mid:m.id,bill:tb.id,t:`sign ${tb.t}`});
-   if(commit(m,"the signing promise settled it")){remember(m,"help",3,`you promised to sign their ${tb.t} in return for their support`,b.id);return`${m.nm} agreed: you now owe them your signature on “${tb.t}”.`}
+   if(vote(m,bb)>pmBar(m,tb)&&commit(m,"the signing promise settled it",1)){pmHeard(tb);remember(m,"help",3,`you promised to sign their ${tb.t} in return for their support`,b.id);return`${m.nm} agreed: you now owe them your signature on “${tb.t}”.`}
    deal.st="void";deal.end=G.n.q;deal.why="The member declined the trade.";remember(m,"note",.5,"you offered a trade they could not take",b.id);return`${m.nm} could not vote for it even so. The offer was withdrawn.`}
   if(oid==="ld"){if(!ld)return false;remember(ld,"help",3,`you came to them about ${b.t}`,b.id);const lv=vote(ld,bb);if(lv>-.1){b.lref=1;log(b,b.ch,"calendar",`${ld.nm} agreed, after meeting the President, to bring the bill up.`);return`${ld.nm} will bring it up.`}return`${ld.nm} listened and did not move: the calendar is still theirs.`}
   if(oid==="pub"){const x=bx(bb);x.iss.forEach(k=>G.sal[k]=cl((G.sal[k]||0)+1.2,0,3));b.att=cl((b.att||0)+.35,0,1);b.pq=G.n.q;log(b,b.ch,"rally","The President took the case to the public; members hear from constituents in their districts.");pub("press",.4,`You took “${b.t}” to the public`);return"You took the case to the public. Attention will fade over several quarters."}
@@ -404,12 +404,12 @@ function pcReveal(s){const d=s.d,f=frInit(),sv=d.sev,A=d.adv||{},H=A.h!=null?who
 // ---- Lobbying for a vote ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // An executive cannot sponsor or amend, but Presidents and governors do telephone members before a vote. The existing conversation (`talk`) is reused: it costs a schedule slot unless the member already trusts you, records a memory, and moves their view through the vote model.
 // Only members of the chamber that holds the bill, still in office, for bills at the executive's own level that have not yet reached the signing desk.
-const lobbyBills=m=>{const lv=G.off===2?"F":"S";return(G.bills||[]).filter(b=>b&&!b.req&&b.lvl===lv&&(b.st==="committee"||b.st==="calendar")&&b.ch&&b.ch===(typeof chOf==="function"?chOf(m):null)).slice(0,4)};
+const lobbyBills=m=>{const lv=G.off===2?"F":"S";return(G.bills||[]).filter(b=>b&&!b.req&&!(b.sp&&b.sp.id===m.id)&&b.lvl===lv&&(b.st==="committee"||b.st==="calendar")&&b.ch&&b.ch===(typeof chOf==="function"?chOf(m):null)).slice(0,4)};
 function lobbyOk(m,b){return!!(m&&b&&!m.P&&!m.out&&(G.off===1||G.off===2)&&lobbyBills(m).some(x=>x.id===b.id))}
 
 // Where a member stands on a bill now, and whether the call can change the count (same vote model the conversation uses; reading it changes nothing).
-function lobbyInfo(m,b){const v=V(m,bv(b,(b.ver&&b.ver[b.ch])||b.p)),w=whipN(b,b.ch),lean=v>.3?"leaning Yea":v>-.1?"undecided":v>-.6?"leaning Nay":"firmly opposed",inPlay=v>-.6&&v<=.3,short=Math.max(0,w.need-w.yf);
- const why=v>.3?"already with you, so the call changes little":v<=-.6?"unlikely to move":short<=0?"the bill has its votes without them":inPlay?`${short} more Yea${short>1?"s":""} needed, and their vote is in play`:"in play";
+function lobbyInfo(m,b){const v=V(m,bv(b,(b.ver&&b.ver[b.ch])||b.p)),w=whipN(b,b.ch),lean=leanOf(v),inPlay=v>-.6&&v<LEAN,short=Math.max(0,w.need-w.yf);
+ const why=v>=LEAN?"already with you, so the call changes little":v<=-.6?"unlikely to move":short<=0?"the bill has its votes without them":inPlay?`${short} more Yea${short>1?"s":""} needed, and their vote is in play`:"in play";
  return{v,lean,inPlay,short,w,why,gain:inPlay&&short>0?1-Math.abs(v-.1):0}}
 
 // ---- Paying the price in the call --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -417,33 +417,47 @@ function lobbyInfo(m,b){const v=V(m,bv(b,(b.ver&&b.ver[b.ch])||b.p)),w=whipN(b,b
 // accept a change that answers the objection (only a sponsor of the President's party, or one who trusts you, will take it), call in a favor (existing), visit the district, or ask the member's own ally to speak first. Members of the President's party weigh
 // the call more (LW), an opponent less. Scale: presidential lobbying works at the margins. George C. Edwards III, "At the Margins: Presidential Leadership of Congress" (Yale University Press, 1989), argues that presidents work in an environment that sharply limits
 // their ability to direct Congress (read 2026-12-28 on https://en.wikipedia.org/wiki/George_C._Edwards_III and the publisher listing https://bookstore.uu.edu/ebook/9780300157307; I could not open the book or its text, so no figure is taken from it).
-// Simplification: only the order of magnitude is borrowed ("modest"); measured in this game (tools in docs/research/presidential-desk-1228.md) a bare call moves no one and a visit or an ally's word moves roughly one undecided member in ten to five.
+// Simplification: only the order of magnitude is borrowed ("modest"). The effort is a term of its own in the vote model (`b.lby`, by member, read by V()), so a call, a visit or an ally's word moves that member's vote on that bill and nobody else's. It is
+// scaled by party and by how well the member knows you, and capped, so repeating it cannot turn a firm opponent. Measured rates: docs/research/presidential-desk-1228.md, Round 6.
+const LBW={call:[.04,.02],visit:[.14,.08],ally:[.1,.05]},lbCap=m=>LW(m)>1?.24:.14,lbOf=(m,b)=>(b.lby&&b.lby[m.id])||0;
+function lbMove(m,b,k){const own=LW(m)>1,a=LBW[k][own?0:1]*cl(1+(m.rel||0)/150,.6,1.3),was=lbOf(m,b),now=+Math.min(lbCap(m),was+a).toFixed(3);if(now>was){b.lby=b.lby||{};b.lby[m.id]=now}return now-was}
+// ---- What a promised signature costs. It takes no schedule slot, so its price comes later: members of your own party who lean Nay on that bill hear of the promise at once, and hold it against you again when you keep it (a dated memory that changes their standing with you,
+// which weighs on the bills you ask Congress for and on every later call); and each promise still open makes the next member ask more. Breaking one keeps its own, larger, penalty (closeDeal). A signature can be promised once.
+const pmOpen=tb=>(G.dl||[]).filter(d=>d.st==="open"&&d.k==="sign"&&d.by==="me"&&!(tb&&d.bill===tb.id)),pmDone=tb=>!!tb&&(G.dl||[]).some(d=>d.st==="open"&&d.k==="sign"&&d.by==="me"&&d.bill===tb.id);
+function pmBar(m,tb){return Math.min(.1,(LW(m)>1?-.45:-.2)+.15*pmOpen(tb).length)}
+function pmAgainst(tb){const p=chief(EXL()).p,chs=EXL()==="F"?["USH","USS"]:["SH","SS"],bb=bv(tb,tb.fin||(tb.ver&&tb.ver[tb.ch])||tb.p),L=[];for(const c of chs)for(const m of members(c))if(!m.P&&m.p===p&&m.id!==tb.sp.id){const v=V(m,bb);if(v<=-LEAN)L.push({m,v})}return L.sort((a,c)=>a.v-c.v||a.m.id-c.m.id)}
+function pmNote(tb){const n=pmAgainst(tb).length,o=pmOpen(tb).length;return`Free today. ${n?`${n} in your own party lean${n===1?"s":""} Nay on it, and the ${n===1?"member":"loudest"} will hold it against you now and again when you sign.`:"Nobody in your party opposes it."} ${o?`You have ${o} promise${o===1?"":"s"} like this open, so this member asks more.`:"The next member you ask will want more."}`}
+// how many of them say so out loud: about one in twenty of those opposed, at least three and at most twelve
+const pmLoud=L=>L.slice(0,cl(Math.ceil(L.length/20),3,12));
+function pmHeard(tb){if(G.off!==1&&G.off!==2)return;const L=pmLoud(pmAgainst(tb));for(const x of L)remember(x.m,"slight",-3,`you promised your signature on “${tb.t}”, which they oppose, to win a vote`,tb.id);if(L.length)digest(`Word of your promise to sign “${tb.t}” reached your own party: ${L.slice(0,3).map(x=>x.m.nm).join(", ")}${L.length>3?` and ${L.length-3} more`:""} oppose${L.length===1?"s":""} that bill and will remember it.`)}
+function pmKept(d){if(G.off!==1&&G.off!==2)return;const tb=(G.bills||[]).find(b=>b.id===d.bill)||(G.done||[]).find(b=>b.id===d.bill);if(!tb)return;const L=pmLoud(pmAgainst(tb));for(const x of L)remember(x.m,"slight",-6,`you signed “${tb.t}” over their objection because you had promised it for a vote`,tb.id);if(L.length)digest(`Keeping your promise on “${tb.t}” cost you with ${L.slice(0,3).map(x=>x.m.nm).join(", ")}${L.length>3?` and ${L.length-3} more`:""} in your own party.`)}
 const LW=m=>{const c=typeof chief==="function"?chief(EXL()):null;return c&&c.p===m.p?1.5:.6};
 function lobbyOpts(cv,m,b){const P=b.ver[b.ch]||b.p,bb=bv(b,P),v=V(m,bb),o=objOf(m,b,P),O=[],sp=b.sp&&b.sp.id?who(b.sp.id):null;
  const consent=!sp||sp.P||sp.p===chief(EXL()).p||(sp.rel||0)>=20;
- const fx=fixesFor(m,b,P,o.key).filter(f=>f.ok);if(fx[0]&&consent)O.push({id:"lb:fix:"+fx[0].a.id,l:`Have your staff press ${sp&&!sp.P?sp.nm:"the sponsor"} to accept: ${fx[0].a.l}`});
- const tb=typeof tradeFor==="function"?tradeFor(m):null;if(tb)O.push({id:"trade",l:`Promise to sign their “${tb.t.slice(0,40)}” if it reaches your desk`});
- if(G.cap>=1){O.push({id:"lb:visit",l:`Visit ${m.nm.split(" ")[0]}’s district (uses another slot)`});const al=m.fd!=null?who(m.fd):allyOf(m,false);if(al&&!al.P&&!al.out&&al.id!==m.id)O.push({id:"lb:ally:"+al.id,l:`Ask ${al.nm}, someone they trust, to speak to them first (uses another slot)`})}
+ const fx=consent?fixesFor(m,b,P,o.key).filter(f=>f.ok).map(f=>({f,n:whipN({...b,ver:{...b.ver,[b.ch]:f.a.fn(P)}},b.ch).yf})).sort((x,y)=>y.n-x.n||x.f.cost-y.f.cost).map(x=>x.f):[];if(fx[0])O.push({id:"lb:fix:"+fx[0].a.id,n:fixCount(b,fx[0].a.fn(P)),l:`Have your staff press ${sp&&!sp.P?sp.nm:"the sponsor"} to accept: ${fx[0].a.kind==="strike"?fx[0].a.d.replace(/[.]$/,""):fx[0].a.l}`});
+ const tb=typeof tradeFor==="function"?tradeFor(m):null;const ty=typeof chType==="function"?chType(m):"";/* temperament still decides who trades: a member who does not trade votes is not offered one, and one driven by a cause trades only for it */if(tb&&tb.id!==b.id&&!pmDone(tb)&&ty!=="keeper"&&(ty!=="crusader"||chOnCause(m,tb)))O.push({id:"trade",l:`Promise to sign their “${tb.t.slice(0,40)}” if it reaches your desk`,n:pmNote(tb)});
+ if(G.cap>=1&&lbOf(m,b)<lbCap(m)-.01){O.push({id:"lb:visit",l:`Visit ${m.nm.split(" ")[0]}’s district (uses another slot)`,n:LW(m)>1?"Moves them toward Yea on this bill, more if they trust you.":"Moves them a little toward Yea on this bill; they are not in your party."});const al=m.fd!=null?who(m.fd):allyOf(m,false);if(al&&!al.P&&!al.out&&al.id!==m.id)O.push({id:"lb:ally:"+al.id,l:`Ask ${al.nm}, someone they trust, to speak to them first (uses another slot)`,n:"Works only if that person backs the bill. Moves them less than a visit."})}
  return O}
 if(typeof talk==="function"){const t0=talk;talk=function(mid,bid){const had=G.cv;t0.apply(this,arguments);try{const cv=G.cv,m=who(mid),b=(G.bills||[]).find(x=>x.id==bid);if(!cv||cv===had||!m||!b||!(G.off===1||G.off===2)||cv.mid!==mid||cv.lob)return;cv.lob=1;
-  const lw=LW(m);remember(m,"help",.5*lw,"you called them yourself about “"+b.t+"”",b.id);
+  const lw=LW(m);remember(m,"help",.5*lw,"you called them yourself about “"+b.t+"”",b.id);lbMove(m,b,"call");
+  cv.opts=cv.opts.filter(o=>!/^(fix:|counter$|trade$|tradepress$)/.test(o.id));/* an executive does not amend the bill: the sponsor does, when your staff ask (lb:fix), and a signature is offered with its price */
   if(cv.v>.45||!cv.opts.length)return;const add=lobbyOpts(cv,m,b),at=cv.opts.findIndex(o=>o.id==="leave");cv.opts.splice(at<0?cv.opts.length:at,0,...add.filter(a=>!cv.opts.some(o=>o.id===a.id)));render()}catch(e){}}}
-function lobbyCommit(cv,m,b,why){const P=b.ver[b.ch]||b.p,v=V(m,bv(b,P)),lw=LW(m),bar=lw>1?.05:.2;
+function lobbyCommit(cv,m,b,why,v0){const P=b.ver[b.ch]||b.p,v=V(m,bv(b,P)),lw=LW(m),bar=lw>1?LEAN:.2;if(v0!=null){const a=leanOf(v0),z=leanOf(v),first=m.nm.split(" ")[0];cv.lines.push(a!==z?`(${first} moves from ${a} to ${z}.)`:v>v0+.005?(z==="leaning Yea"?`(${first} was leaning Yea and is now firmer.)`:`(${first} moves toward Yea, but is still ${z}.)`):`(${first} does not move: ${z}.)`)}
  if(v>bar){b.cmt=b.cmt||{};b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t,why});cv.lines.push(`${m.nm}: “${chVoice(m,"word",b.id)}”`);cv.opts=[];cv.won=1;return true}
  cv.lines.push(`${m.nm}: “${why} I appreciate it. It is not enough. ${objOf(m,b,P).txt}”`);return false}
 if(typeof cvAct==="function"){const c0=cvAct;cvAct=function(oid,arg){const cv=G.cv;if(!cv||typeof oid!=="string"||oid.slice(0,3)!=="lb:")return c0.apply(this,arguments);
  const b=G.bills.find(x=>x.id==cv.bid),m=who(cv.mid);if(!b||!m||!(G.off===1||G.off===2)){G.cv=null;return render()}if(!cv.opts.some(o=>o.id===oid))return render();
- const P=()=>b.ver[b.ch]||b.p,lw=LW(m),first=m.nm.split(" ")[0],say=t=>cv.lines.push(t),sp=b.sp&&b.sp.id?who(b.sp.id):null;
+ const P=()=>b.ver[b.ch]||b.p,v0=V(m,bv(b,P())),lw=LW(m),first=m.nm.split(" ")[0],say=t=>cv.lines.push(t),sp=b.sp&&b.sp.id?who(b.sp.id):null;
  if(oid.startsWith("lb:fix:")){const aid=oid.slice(7),a=amendOpts(b,P()).find(x=>x.id==aid);if(!a){say("(That change no longer applies.)");return render()}
   say(`You: “My staff will ask the sponsor for this: ${a.d}”`);amend(b,aid,`Pressed for by the President’s staff, for ${m.nm}:`,m.id);if(sp&&!sp.P)remember(sp,"note",0,"the White House asked them to change their bill: "+a.l,b.id);
-  if(!lobbyCommit(cv,m,b,"The change helps."))cv.opts=cv.opts.filter(o=>o.id!==oid);else remember(m,"help",2*lw,`the White House worked a change into “${b.t}” for them`,b.id)}
- else if(oid==="lb:visit"){if(!sxSlot())return render();say(`You: “I will come to your district and hear it from the people there.”`);remember(m,"help",2.5*lw,"you visited their district",b.id);cv.opts=cv.opts.filter(o=>o.id!==oid);lobbyCommit(cv,m,b,"A visit to my district means something.")}
+  if(!lobbyCommit(cv,m,b,"The change helps.",v0))cv.opts=cv.opts.filter(o=>o.id!==oid);else remember(m,"help",2*lw,`the White House worked a change into “${b.t}” for them`,b.id)}
+ else if(oid==="lb:visit"){if(!sxSlot())return render();say(`You: “I will come to your district and hear it from the people there.”`);remember(m,"help",2.5*lw,"you visited their district",b.id);lbMove(m,b,"visit");cv.opts=cv.opts.filter(o=>o.id!==oid);lobbyCommit(cv,m,b,"A visit to my district means something.",v0)}
  else if(oid.startsWith("lb:ally:")){const al=who(+oid.slice(8)),v=al?V(al,bv(b,P())):-1;if(!sxSlot())return render();cv.opts=cv.opts.filter(o=>!o.id.startsWith("lb:ally:"));
-  if(!al||v<.2){say(`${al?al.nm:"Their friend"} will not argue for it: “I cannot tell them to vote for a bill I do not support myself.”`);remember(al,"slight",-.3,"you asked them to argue for a bill they do not support",b.id)}
-  else{say(`${al.nm} agrees to talk to ${first} before the vote.`);remember(al,"help",.5,"you asked them to speak for a bill they support",b.id);remember(m,"help",2*lw,`${al.nm} spoke for “${b.t}” at the President's request`,b.id);lobbyCommit(cv,m,b,`${al.nm} spoke to me.`)}}
+  if(!al||v<LEAN){say(`${al?al.nm:"Their friend"} will not argue for it: “I cannot tell them to vote for a bill I do not support myself.”`);remember(al,"slight",-.3,"you asked them to argue for a bill they do not support",b.id)}
+  else{say(`${al.nm} agrees to talk to ${first} before the vote.`);remember(al,"help",.5,"you asked them to speak for a bill they support",b.id);remember(m,"help",2*lw,`${al.nm} spoke for “${b.t}” at the President's request`,b.id);lbMove(m,b,"ally");lobbyCommit(cv,m,b,`${al.nm} spoke to me.`,v0)}}
  render()}}
 
 // The choices of an executive's call: what pays the price they named, in one labelled group with gold on the best one only; everything else stays plain. Other meetings are untouched.
-function lobbyChoH(cv){const pay=["lb:fix:","trade","callfav","lb:ally:","lb:visit"],isP=o=>pay.some(k=>o.id===k||o.id.startsWith(k.endsWith(":")?k:k+"\u0000")),P=cv.opts.filter(isP).sort((a,b)=>pay.findIndex(k=>a.id.startsWith(k))-pay.findIndex(k=>b.id.startsWith(k))),R=cv.opts.filter(o=>!isP(o));
- const btn=(o,g)=>`<button class="${g?"":"s"}" onclick="cvAct('${esc(o.id)}')">${esc(o.l)}</button>`;
+function lobbyChoH(cv){const pay=["lb:fix:","callfav","lb:visit","lb:ally:","trade"],isP=o=>pay.some(k=>o.id===k||o.id.startsWith(k.endsWith(":")?k:k+"\u0000")),P=cv.opts.filter(isP).sort((a,b)=>pay.findIndex(k=>a.id.startsWith(k))-pay.findIndex(k=>b.id.startsWith(k))),R=cv.opts.filter(o=>!isP(o));
+ const btn=(o,g)=>`<button class="${g?"":"s"}" onclick="cvAct('${esc(o.id)}')">${esc(o.l)}${o.n?`<small class="cv-n">${esc(o.n)}</small>`:""}</button>`;
  return(P.length?`<p class="m lob-h">Ways to give them what they asked for</p><div class="cho lob-pay">${P.map((o,i)=>btn(o,i===0)).join("")}</div>`:"")+(R.length?`${P.length?'<p class="m lob-h">Or</p>':""}<div class="cho">${R.map(o=>btn(o,false)).join("")}</div>`:"")}

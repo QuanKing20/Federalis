@@ -54,11 +54,12 @@ const legView = (() => {
   function projected(b, ch) {
     if (!PROJ) PROJ = new Map();
     const k = b.id + "|" + ch;
-    if (!PROJ.has(k)) { const p = whipN(b, ch);
+    if (!PROJ.has(k)) { const w = whipN(b, ch), p = { y: w.yf, n: w.nf, u: w.u, tot: w.tot, need: w.need };
       // Use the chamber text and respect an explicit vote over the player's default inclination.
       const action = G.act["v" + b.id];
       if (pch() === ch && action !== undefined) {
-        p.y += Number(action === 1) - Number(vote(G.me, bv(b, b.ver[ch] || b.p)) > 0);
+        const v = vote(G.me, bv(b, b.ver[ch] || b.p));
+        p[Math.abs(v) < LEAN ? "u" : v > 0 ? "y" : "n"]--; p[action === 1 ? "y" : action === 0 ? "n" : "u"]++;
       }
       PROJ.set(k, p); }
     return PROJ.get(k);
@@ -124,7 +125,7 @@ const legView = (() => {
       ${d("Seats", M.length, st.d + " D · " + (M.length - st.d) + " R")}
       ${d("Majority", n, "of " + M.length + " seats")}
       ${st.ch === "USS" ? d("Cloture", 60, "Yeas to end debate") : ""}
-      ${d("Projected yea", proj ? proj.y : "—", proj ? "on " + live.t.slice(0, 26) : "no bill ready to vote")}
+      ${d("Projected yea", proj ? proj.y : "—", proj ? proj.u + " undecided, on " + live.t.slice(0, 26) : "no bill ready to vote")}
       ${mine === false ? "" : d("Your schedule", slots(), "slot" + (slots() === 1 ? "" : "s") + " left this quarter")}
     </dl>`;
   }
@@ -213,7 +214,7 @@ const legView = (() => {
         const p = projected(b, ch);
 
         return `<tr><td><b>${E(b.t.slice(0, 46))}</b><small>${E(sponsor(b))}</small></td><td class="lg-biz-stage">${E(stageName(b))}</td>
-          <td class="lg-biz-proj">${p ? p.y : "—"}<small> / ${p.tot}</small></td></tr>`;
+          <td class="lg-biz-proj">${p ? p.y : "—"}<small> / ${p.tot} · ${p.u} undecided</small></td></tr>`;
       }).join("")}</tbody></table>`;
   }
 
