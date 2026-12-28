@@ -251,7 +251,7 @@
    A full-width button bar under a paragraph reads as a panel. A compact key beside
    the sentence reads as the one thing you can do about it. */
 /* The earlier layer sets a flex-column task tile; this rule must outrank it. */
-.shell .view .career-tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;padding:0}
+.shell .view .career-tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,700px),1fr));gap:10px;padding:0}
 .shell .view .career-task{
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;
   padding:12px 14px;border:1px solid #2b3a4c;border-radius:7px;background:#141f2a;
