@@ -1774,3 +1774,6 @@ Update: `ltLoss` (called from `campElection`) posts one "Your last day" card whe
 
 ## Moves for the minority party (2026-12-28)
 `src/minority.js`: a majority carrier priced by kind of person, a provision folded into a majority bill, a hearing for a vote (promise on the favors ledger). Research and measurements in `docs/research/minority-moves.md`. Tests: `tests/minority-moves.test.js`. Measurement tool: `tools/qa/lab/bill-funnel.js` with `MINORITY=1` and `MODE=copywait|copywaitmv|copy|copymv`.
+
+## Open seat of a retiring player (2026-12-28)
+A retiring player's seat is now a real open-seat race (district lean, tide, primary for a backed former officeholder); measured flip rates by lean and sources in docs/research/last-months.md. Still simplified: a player who runs for another office leaves a newcomer of their own party in the old seat.

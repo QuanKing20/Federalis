@@ -508,10 +508,10 @@ function lbills(){if(G.bills.length>96)return;refiles();const plan=[["SH",1],["S
  for(const[ch,k]of plan){const M=members(ch).filter(m=>!m.P);if(!M.length||per(ch)>26)continue;for(let i=0;i<k;i++){let r=rnd()*M.reduce((a,m)=>a+m.amb+.1,0),m=M[0];for(const x of M){r-=x.amb+.1;if(r<=0){m=x;break}}{const nb=npcBill(ch,m);if(!nb||billDup(ch,nb.p))continue;fileBill(nb,ch)}}}}
 // ---- player seats, introduction
 function seatPlayer(ch,target){const M=members(ch),me=G.me,i=M.indexOf(target);if(i<0)return;if(target&&!target.P&&target.id&&!(pool()[target.id]&&pool()[target.id].out))retire(target,"defeated",`Lost the ${CHN[ch]} seat to ${me.nm}`);M[i]=retainSeatClass(noUndef({...me,id:0,P:1,st:target.st,dist:target.dist,cls:target.cls,dl:target.dl,mem:[],cash:0}),target,ch);IX=null}
-function unseat(ch){const M=members(ch);const i=M.findIndex(m=>m.P);if(i>=0&&ch!="SH"){const old=M[i];if(typeof ltBacked=="function"&&ltBacked(M,i,old,ch))return;M[i]=retainSeatClass(noUndef(Object.assign(nmem(old.dl),{st:old.st,dist:old.dist,cls:old.cls})),old,ch);IX=null}}
+function unseat(ch){const M=members(ch);const i=M.findIndex(m=>m.P);if(i>=0&&ch!="SH"){const old=M[i];M[i]=retainSeatClass(noUndef(Object.assign(nmem(old.dl),{st:old.st,dist:old.dist,cls:old.cls})),old,ch);IX=null}}
 function seatSH(){const me=G.me,i=G.leg.findIndex(m=>m.P);
  if(G.off==0&&i<0){const j=G.leg.map((m,k)=>[Math.abs(m.dl-me.dl),k]).sort((a,b)=>a[0]-b[0])[0][1];{const old=G.leg[j];if(old&&!old.P&&old.id&&!(pool()[old.id]&&pool()[old.id].out))retire(old,"retired",`Gave up the House seat when ${me.nm} took it`);G.leg[j]=retainSeatClass(me,old,"SH");IX=null}}
- else if(G.off!=0&&i>=0){if(typeof ltBacked=="function"&&ltBacked(G.leg,i,G.leg[i],"SH"))return;G.leg[i]=retainSeatClass(Object.assign(nmem(me.dl,me.p),{yrs:0}),G.leg[i],"SH");IX=null}}
+ else if(G.off!=0&&i>=0){G.leg[i]=retainSeatClass(Object.assign(nmem(me.dl,me.p),{yrs:0}),G.leg[i],"SH");IX=null}}
 // A bill does not die because its sponsor changes chambers: a co-sponsor still serving in the bill's own chamber carries it (the same party first, then the warmest tie), and the
 // player stays on as a co-sponsor, so the work, the commitments and the deals made on it survive. With no such colleague the bill lost its sponsor and dies.
 // the player's own live bills in the current chamber, split by whether a co-sponsor still serving there would carry them if the player left

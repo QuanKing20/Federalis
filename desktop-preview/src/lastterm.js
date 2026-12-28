@@ -40,7 +40,7 @@ function ltTick(){const L=ltOn();if(!L)return;const me=G.me,R=ltRec(),k=L.yr;
    why:"A briefing costs one schedule slot. A public endorsement is free but is only worth what your own standing is worth in the district.",
    opts:[{id:"ltbrief",l:`Brief ${H.nm} and hand over the district file`},{id:"ltsay",l:"Endorse publicly, nothing more"},{id:"ltrefuse",l:"Give no help"}]})}
  else if(!H&&!R["b"+k])R["b"+k]=-1;
- if(!H&&!R["bb"+k]&&R["a"+k]&&G.n.q>=R["a"+k]+1){R["bb"+k]=-1;const cs=ltCands();if(cs.length){R["bb"+k]=G.n.q;
+ if(!H&&!R["bb"+k]&&R["a"+k]&&G.run=="none"&&G.n.q>=R["a"+k]+1){R["bb"+k]=-1;const cs=ltCands();if(cs.length){R["bb"+k]=G.n.q;
   post("lt",{key:"ltK"+k,sub:"ltback",tag:"Your successor",mid:cs[0].id,cands:cs.map(m=>m.id),pri:17,dl:3,t:"Who should take your seat?",
    body:`The party will field someone for your seat in November. ${cs.map(m=>`${m.nm} (${m.p}) held office for ${m.yrs||1} years${m.out&&m.out.how=="defeated"?" and lost a race":m.out&&m.out.how=="retired"?" and retired":""}, and is willing to come back for it.`).join(" ")} Someone you back is remembered as your choice, and the seat goes to them when you leave; without a choice the party's newcomer takes it.`,
    why:"Backing someone costs one schedule slot and puts your name on the choice. They will remember it, and so will the people who wanted the seat for someone else.",
@@ -62,8 +62,15 @@ function ltWordCard(L){try{const k=L.yr,R=ltRec();if(!ltExec()||R["w"+k])return;
   opts:[{id:"ltword",l:"Gather them and say what must not be undone"},{id:"ltnoword",l:"Leave without instruction"}]})}catch(e){}}
 // Pure: former officeholders of the player's party and state who would come back for this seat (it creates nobody).
 function ltCands(){try{const k={0:"seat",3:"ss",4:"ush",5:"uss"}[G.off];if(!k||typeof hopefuls!="function")return[];return Object.values(pool()).filter(m=>m&&!m.P&&m.p==G.me.p&&m.aff!="I"&&m.st==G.home&&!(m.out&&m.out.q>=G.n.q-1)&&m.id!=G.me.id&&(m.amb||0)>.3&&eligible(m,k)).sort((a,b)=>hopeScore(b)-hopeScore(a)||a.id-b.id).slice(0,3)}catch(e){return[]}}
-// When the seat changes hands, the person the player backed takes it (called by seatSH/unseat); false when nobody was backed or they are no longer available.
-function ltBacked(M,i,old,ch){try{const R=G.me&&G.me.lt;if(!R||!R.back||R.backed)return false;const o=pool()[R.back];if(!o||o.P)return false;R.backed=R.back;seatIn(M,i,{w:o,back:1},{st:old.st,dist:old.dist,cls:old.cls,dl:old.dl},ch);return true}catch(e){return false}}
+// ---- the open seat: a retiring player's seat is a real race (campaign.js chamberRace), not a certain win for the player's party
+// The player is leaving a seat that is up this year: sitting out (no run for any office), in the chamber that holds the seat.
+function ltOpen(m,ch){try{return !!(m&&m.P&&G.off>=0&&G.run=="none"&&G.me.nr&&pch()==ch)}catch(e){return false}}
+function ltSeatOf(m,ch){return{st:ch=="SH"?undefined:G.home,dist:m.dist,cls:m.cls,dl:m.dl}}
+// The backed person competes in the party's primary against the nominee the party would have chosen: the endorsement is worth a little, it can fail, and a win carries a small November bonus.
+function ltBackPrimary(m,a,b){try{const R=ltRec(),id=R.back;if(!id)return null;const o=pool()[id];if(!o||o.P)return null;const own=m.p=="D"?a:b,p=m.p;
+ const mine=primScore(o,p)+.18+(rnd()-.5)*.3,theirs=primScore(own.w,p);R.pri=mine>theirs?"won":"lost";remember(o,"help",R.pri=="won"?5:3,R.pri=="won"?"you backed them for your seat and they won the primary":"you stood with them for your seat, though they lost the primary",0);
+ if(R.pri!="won")return null;o.cash=o.cash||35;if(m.p=="D")a.w=o,a.back=1,a.from=undefined;else b.w=o,b.back=1,b.from=undefined;return{w:o,pts:.5}}catch(e){return null}}
+function ltOpenDone(m,w,bk){try{const R=ltRec();R.res={id:w.w.id,flip:w.w.p!=m.p,backed:!!bk&&w.w===bk.w}}catch(e){}}
 function ltAct(it,oid){const me=G.me,R=ltRec(),L=ltOn()||{yr:Y0()};
  if(it.sub=="ltbill"){const b=G.bills.find(x=>x.id==it.bill);if(!b||["law","dead"].includes(b.st))return"That bill is no longer waiting.";
   if(oid=="ltpress"){if(G.cap<1)return"Your schedule is full this quarter.";G.cap--;b.idle=0;b.att=Math.max(b.att||0,.45);b.pq=G.n.q;log(b,b.ch,"press","The sponsor, who is leaving office, pressed for a vote before the session ends.");R.bill="pressed";
@@ -98,8 +105,8 @@ function ltAfter(){const R=G.me&&G.me.lt;if(!R)return"";const a=[];
 
 // A general election lost: the seat changes hands on election night, so the weeks before the oath are compressed into one card, one decision about the last day.
 function ltLoss(C,w){try{const win=w&&!w.P&&w.id!=null?w:null;ltLast(C.yr,win,C.k=="gov"||C.k=="pres",true)}catch(e){}}
-function ltLast(k,win,ex,lost){try{const me=G.me,R=ltRec();if(R["L"+k])return;R["L"+k]=G.n.q;for(const i of G.inbox)if(i.st==="open"&&/^lt(bill|heir|fare|word)$/.test(i.sub||"")){i.st="expired";i.end=G.n.q;i.res="The seat has changed hands."}const other=win&&win.p!=me.p,fr=win&&win.p==me.p;
+function ltLast(k,win,ex,lost){try{const me=G.me,R=ltRec();if(R["L"+k])return;R["L"+k]=G.n.q;for(const i of G.inbox)if(i.st==="open"&&/^lt(bill|heir|fare|word)$/.test(i.sub||"")){i.st="expired";i.end=G.n.q;i.res="The seat has changed hands."}const other=win&&win.p!=me.p,fr=win&&win.p==me.p,bw=R.res&&win&&R.res.id==win.id&&R.res.backed;
  post("lt",{key:"ltL"+k,sub:"ltlast",calm:lost?0:1,tag:"Your last day",mid:win?win.id:null,pri:lost?99:16,dl:1,t:lost?`Your last day in office, after losing to ${win?win.nm:"your opponent"}`:`Your last day in office, before ${win?win.nm:"your successor"} is sworn in`,
-  body:`${win?`${win.nm} (${win.p}) won the ${ex?"office":"seat"}${other?`, from the other party, and will take it at the oath`:fr?` for your party and will take it at the oath`:" and will take it at the oath"}.`:`Your opponent takes the ${ex?"office":"seat"} at the oath.`} The keys are yours until then. You can spend this last day on ${win?(other?"the person from the other side who comes next, ":"the person who comes next, "):""}the people who worked for you, or on nothing.`,
+  body:`${win?`${win.nm} (${win.p}) won the ${ex?"office":"seat"}${other?`, from the other party, and will take it at the oath`:fr?`${bw?", the person you backed,":""} for your party and will take it at the oath`:" and will take it at the oath"}.`:`Your opponent takes the ${ex?"office":"seat"} at the oath.`} The keys are yours until then. You can spend this last day on ${win?(other?"the person from the other side who comes next, ":"the person who comes next, "):""}the people who worked for you, or on nothing.`,
   why:"Each choice is remembered by the people it touches, and the first story after you leave opens from it.",
   opts:[...(win?[{id:"ltwalk",l:`Walk ${win.nm} through the office`}]:[]),{id:"ltstaff",l:"Spend the day placing your staff"},{id:"ltsilent",l:"Clear your desk and say nothing"}]})}catch(e){}}
