@@ -145,3 +145,7 @@ test("in a narrow window names on the roster are whole words, and the file goes 
     }
   } finally { await b.close(); game.server.close(); }
 });
+test("somebody appointed gets no campaign story and no seat to keep", () => {
+  const g = start(), r = J(g, `(()=>{const m=${M}[4];m.wnt=1;m.mt=3;const why=LVB.why.length,full=lvBio(m).split(". ").length;globalThis.apptd=x=>x===m;const all=${M}.slice(0,150).map(x=>{const h=globalThis.apptd;globalThis.apptd=()=>true;const t=lvBio(x);globalThis.apptd=h;return t}).join(" ");const o=[lvBio(m)+all,lvWant(m),lvCardH(m).includes("Wants")];delete globalThis.apptd;return{full,o,again:lvBio(m).split(". ").length}})()`);
+  assert.doesNotMatch(r.o[0], /\b(?:ran|race|campaign sign|opponent|yard sign|filing fee|politician|politics|office after|campaign)\b/); assert.equal(r.o[1], ""); assert.equal(r.o[2], false); assert.equal(r.again, r.full);
+});
