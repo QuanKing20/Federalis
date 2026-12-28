@@ -112,6 +112,9 @@ function ltAfter(){const R=G.me&&G.me.lt;if(!R)return"";const a=[];
  if(R.last=="brief")a.push("Your successor remembers the transition briefing you gave them.");else if(R.last=="walk")a.push("The winner remembers that you walked them through the office.");else if(R.last=="staff")a.push("Your staff found their next jobs, and they remember who made the calls.");else if(R.last=="silent")a.push("You left without a word.");
  if(R.bill=="handed")a.push("Your last bill went on without you.");return a.join(" ")}
 
+// The weeks between a lost election and the oath: the term is not over, but the office takes no new business. Every page says it with this one sentence, so none says "you hold no office" while another hands over the keys.
+function ltWaits(){const r=G.me&&G.me.lt,l=G.me&&G.me.loss;return !!(G.off<0&&r&&l&&!l.prim&&r["L"+l.yr]===G.n.q)}
+function noOfficeTxt(){return ltWaits()?"Your term ends at the oath in January, and your office takes no new business before then.":"You hold no office."}
 // A general election lost: the seat changes hands on election night, so the weeks before the oath are compressed into one card, one decision about the last day.
 function ltLoss(C,w){try{const win=w&&!w.P&&w.id!=null?w:null;ltLast(C.yr,win,C.k=="gov"||C.k=="pres",C.out!=="primary",C.k=="pres"?"F":"S")}catch(e){}}
 function ltLast(k,win,ex,lost,lv){try{const me=G.me,R=ltRec();if(R["L"+k])return;R["L"+k]=G.n.q;for(const i of G.inbox)if(i.st==="open"&&/^lt(bill|heir|fare|word)$/.test(i.sub||"")){i.st="expired";i.end=G.n.q;i.res=`The ${ex?"office":"seat"} has changed hands.`}const other=win&&win.p!=me.p,fr=win&&win.p==me.p,bw=R.res&&win&&R.res.id==win.id&&R.res.backed,pk=ex&&win?ltPack(lv||"S"):"",up=G.off>=0;
