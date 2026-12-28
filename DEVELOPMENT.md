@@ -6,6 +6,14 @@
 - The front page comes first and the archive search moves below it (on top under All stories). Rules and sources: `docs/research/newspapers.md`. Tests: `tests/press-desk.test.js`.
 - Known: the separate older build in root `src/` keeps the old press page.
 
+## Dec 28 CAMPAIGN MOVES AS CARDS, FIRST CHAPTER (`claude/desktop-launcher-1228b`)
+
+- Elections, "This quarter's moves" (`rkOps`/`rkCard`, raceview.js): one card per move, in the look of the campaign plans. Each figure is the move tried on a copy of the race (`campaignOutlook`); `tests/launcher-moves-1231.test.js` presses every button and compares. A town hall states favorability only, because the evening also moves what voters care about. Ad and field figures leave out what the same money would have done if kept for election week (about 0.01 points on a $160k buy in the tested race); the page says kept money buys ads.
+- `townPlan(C)` (career.js) is the one reading of the next town hall, used by the card and by `outreach()`.
+- The polling line ends on the figure at the top of the page. Someone who holds no seat has "years in public life", not "years in office" (`rkYears`).
+- "Ethics questions" came from a hidden trait that is uniform at random, so about four officials in ten had it. `ethKnown` (exgov.js): only an open probe is public; a governor or president also knows the vetting of their own people.
+- History opens a career that has no result yet on `cpFirstH`: first day, promises and their state, what comes next.
+
 ## Dec 28 DECISIONS THAT SAY WHAT THEY TOUCH (`claude/project-thread-fs6228`, on `claude/casting-preview-next` a42f8ec7)
 
 - 2026-12-28: every desk card (`itemH`) and story (`sxOptsH`) now shows, under each answer, who it touches and what it binds the player to, and after the pick a receipt lists what changed (`src/choices.js`, `src/choices.css`). DQuann: picking a choice felt bland, "it says its taking up a slot thats it". No card is described by hand: each answer is tried on a copy of the game (`chxTry`: as things stand, every die low, every die high, one reload). Facts in all four tries are stated; the rest is "Not certain", without odds. Nothing is saved, and the real game and its random numbers are untouched.

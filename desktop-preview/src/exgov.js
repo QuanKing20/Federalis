@@ -49,7 +49,7 @@ function xgRow(X, a) {
   const probe = X.probes.some(p => p.ag === a.id), al = h ? 1 - Math.min(1, Math.abs(h.ideo - X.chief.ideo) / 1.6) : null;
   if (!h) fl.push(["Acting head", 1]);
   if (a.perf < 42) fl.push(["Failing", 1]); else if (a.perf < 55) fl.push(["Struggling", 0]);
-  if (h && h.int < 0.4) fl.push(["Ethics questions", 1]);
+  if (ethKnown(h, X.show)) fl.push(["Ethics questions", 1]);
   if (h && (h.rel || 0) <= -15) fl.push(["Strained with you", 1]);
   if (a.stf < 50) fl.push(["Thin staffing", 0]);
   if ((a.ov || 0) > 0.5) fl.push(["Court setbacks", 0]);
@@ -57,6 +57,10 @@ function xgRow(X, a) {
   return { a, h, id: a.id, dept: (AGD.find(x => x[0] === a.id) || [0, a.id])[1], title: AGT[X.show][a.id], fl, n: pend.length, al,
     eff: CATS[a.iss] ? X.eff[a.iss] : null, attn: fl.filter(f => f[1]).length * 2 + fl.length + pend.length * 3 };
 }
+// What anyone outside the administration can know: an official's private character is not public. An executive saw the vetting file of the people
+// who serve them; for everyone else there is an ethics question only once a probe is open. (Before, a hidden trait put the label on four officials in ten.)
+function ethKnown(h, l) { return !!h && (!!h.sc || h.int < 0.4 && !!(chief(l) || {}).P); }
+function ethWord(h, l) { return ethKnown(h, l) ? "ethics questions" : (chief(l) || {}).P ? (h.int > 0.65 ? "clean record" : "ordinary record") : "no ethics finding against them"; }
 // Ranked list of what needs the player: soonest deadline first, vacancies and emergencies ahead of routine business.
 function xgQueue(X) {
   const out = []; let cab = false;
@@ -185,7 +189,7 @@ function xgCabTable(X) {
   const { l, show, rows } = X, anyHist = rows.some(r => r.h && (r.h.mem || []).length);
   return `<table class="xg-tbl"><caption class="sr">Cabinet departments, their heads and performance</caption><thead><tr><th scope="col">Department</th><th scope="col">Head</th>${anyHist ? '<th scope="col">Standing with you</th>' : ""}<th scope="col">Performance</th><th scope="col">Watch</th>${l ? '<th scope="col"><span class="sr">Action</span></th>' : ""}</tr></thead><tbody>
     ${rows.map((r,i) => `<tr class="${r.attn >= 3 ? "attn" : ""}"><th scope="row"><b>${xgE(r.dept)}</b><small>${xgE(r.title)}</small></th>
-      <td>${r.h ? `<div class="xg-who">${xgPf(r.h, 36,i<3)}<div>${xgNm(r.h)} ${PB(r.h.p)}<small>${r.h.cmp > 0.68 ? "highly capable" : r.h.cmp < 0.45 ? "inexperienced" : "capable"}${r.h.int > 0.65 ? ", clean record" : ""}</small></div></div>` : `<div class="xg-who">${xgPf(null, 36)}<div>Acting head<small>No confirmed ${xgE(r.title.toLowerCase())}</small></div></div>`}</td>
+      <td>${r.h ? `<div class="xg-who">${xgPf(r.h, 36,i<3)}<div>${xgNm(r.h)} ${PB(r.h.p)}<small>${r.h.cmp > 0.68 ? "highly capable" : r.h.cmp < 0.45 ? "inexperienced" : "capable"}${X.l && r.h.int > 0.65 ? ", clean record" : ""}</small></div></div>` : `<div class="xg-who">${xgPf(null, 36)}<div>Acting head<small>No confirmed ${xgE(r.title.toLowerCase())}</small></div></div>`}</td>
       ${anyHist ? `<td>${r.h ? xgE(relLbl(r.h)) : "—"}</td>` : ""}
       <td>${xgPerf(r.a)}<small>${xgPerfW(r.a.perf)}${r.eff != null && Math.abs(r.eff) >= 0.5 ? ` · ${r.eff >= 0 ? "+" : "−"}${Math.abs(r.eff)}% ${CATS[r.a.iss]}` : ""}</small></td>
       <td>${xgFl(r.fl) || '<span class="xg-calm" aria-label="Nothing to watch">—</span>'}</td>
@@ -246,7 +250,7 @@ function xgBDetail(X, r) {
     ${nom.length ? `<div class="xg-dsec"><h4>Nominees</h4>${nom.map(n => xgNomH(n, l)).join("")}</div>` : ""}
     <div class="xg-dsec"><h4>How the department is doing</h4><div class="xg-stats">${stat("Performance", Math.round(a.perf) + "/100", xgPerfW(a.perf))}${stat("Staffing", Math.round(a.stf) + "%", a.stf < 50 ? "thin" : "adequate")}${stat("Morale", Math.round(a.mor), a.mor < 35 ? "collapsing" : a.mor < 55 ? "low" : "steady")}${stat("Budget", (a.bud >= 1 ? "+" : "") + Math.round((a.bud - 1) * 100) + "%", "against baseline")}${stat("Backlog", Math.round(a.bk * 12), "unresolved cases")}</div>
       ${r.eff != null ? `<p class="xg-fx">${xgE(r.dept)} performance makes ${CATS[a.iss]} programs about <b>${Math.abs(r.eff)}% ${r.eff >= 0 ? "more" : "less"} effective</b> than par${show === "F" ? " across the states" : ""}. It moves slowly: staffing, morale and the head’s competence all feed it.</p>` : `<p class="xg-fx">This department does not change a program area directly; it enforces and administers.</p>`}</div>
-    ${h ? `<div class="xg-dsec"><h4>Your standing with ${xgE(h.nm)}</h4>${mem.length ? `<p>${xgE(relLbl(h))}; ${r.al > 0.75 ? "close to your politics" : r.al > 0.5 ? "broadly aligned with you" : "independent of you"} (${xgIdeoW(h.ideo)}); ${h.cmp > 0.68 ? "highly capable" : h.cmp < 0.45 ? "inexperienced" : "capable"}, ${h.int > 0.65 ? "clean record" : h.int < 0.4 ? "ethics questions" : "ordinary record"}.</p><ul class="xg-mem">${mem.map(e => `<li><small>${xgE(qlab(e.q))}</small> ${xgE(e.t)}</li>`).join("")}</ul>` : `<p>No history yet. ${r.al > 0.75 ? "Close to your politics" : r.al > 0.5 ? "Broadly aligned with you" : "Independent of you"} (${xgIdeoW(h.ideo)}); ${h.cmp > 0.68 ? "highly capable" : h.cmp < 0.45 ? "inexperienced" : "capable"}, ${h.int > 0.65 ? "clean record" : h.int < 0.4 ? "ethics questions" : "ordinary record"}.</p>`}</div>` : ""}
+    ${h ? `<div class="xg-dsec"><h4>Your standing with ${xgE(h.nm)}</h4>${mem.length ? `<p>${xgE(relLbl(h))}; ${r.al > 0.75 ? "close to your politics" : r.al > 0.5 ? "broadly aligned with you" : "independent of you"} (${xgIdeoW(h.ideo)}); ${h.cmp > 0.68 ? "highly capable" : h.cmp < 0.45 ? "inexperienced" : "capable"}, ${ethWord(h, show)}.</p><ul class="xg-mem">${mem.map(e => `<li><small>${xgE(qlab(e.q))}</small> ${xgE(e.t)}</li>`).join("")}</ul>` : `<p>No history yet. ${r.al > 0.75 ? "Close to your politics" : r.al > 0.5 ? "Broadly aligned with you" : "Independent of you"} (${xgIdeoW(h.ideo)}); ${h.cmp > 0.68 ? "highly capable" : h.cmp < 0.45 ? "inexperienced" : "capable"}, ${h.int > 0.65 ? "clean record" : h.int < 0.4 ? "ethics questions" : "ordinary record"}.</p>`}</div>` : ""}
     ${probes.length ? `<div class="xg-dsec"><h4>Under investigation</h4>${probes.map(p => `<p>${CHN[lowerOf(p.l)]} inquiry since ${qlab(p.q)}.</p>`).join("")}</div>` : ""}
     ${bud ? `<div class="xg-dsec"><h4>Budget request for ${CATS[a.iss]}</h4><div class="stp"><button class="s" onclick="bSet('${a.iss}',-1)" aria-label="Request less for ${CATS[a.iss]}">−</button><b>${B.req[a.iss] > 0 ? "+" : ""}${B.req[a.iss] * 4}%</b><button class="s" onclick="bSet('${a.iss}',1)" aria-label="Request more for ${CATS[a.iss]}">+</button></div><p class="m">Each step is about 4% of the area’s spending. Submit from the Budget tab.</p></div>` : ""}`;
 }

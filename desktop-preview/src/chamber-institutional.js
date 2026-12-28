@@ -112,7 +112,7 @@
       const h = typeof headOf === "function" ? headOf(a) : null;
       const dept = (typeof agNm === "function" ? agNm(s, a.id) : a.id).replace(/^Department of /, "");
       const flags = [];
-      if (h && h.int < 0.4) flags.push("Ethics questions");
+      if (typeof ethKnown === "function" && ethKnown(h, s)) flags.push("Ethics questions");
       if (a.perf < 50) flags.push("Low performance");
       if (a.stf < 50) flags.push("Thin staffing");
       if (a.mor < 35) flags.push("Low morale");
