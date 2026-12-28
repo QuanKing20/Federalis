@@ -432,7 +432,7 @@ function deskTell(b,sign){const sp=b.sp&&b.sp.id?who(b.sp.id):null;
  if(sign&&b.vt){pub("press",-.3,`You signed ${b.t} after threatening a veto`);if(sp&&!sp.P)remember(sp,"note",1,"you backed down from your veto threat",b.id)}
  if(sp&&!sp.P&&!b.req){if(sign)remember(sp,"help",2.5,`you signed their ${b.t}`,b.id);else remember(sp,"slight",-5,`you vetoed their ${b.t}`,b.id)};deskEcho(b,sign)}
 // The desk decision as a memorable moment: a veto (the player's own, or one of the player's bill) and the player's signature on someone else's bill.
-/* every provision of a bill as its own capitalised sentence, none left out */function provSent(P,f){return P.map(p=>{const t=D(p,h0(),f);return t.charAt(0).toUpperCase()+t.slice(1)}).join(". ")+"."}
+/* every provision of a bill as its own capitalised sentence, none left out */function provSent(P,f){return mrgTax(P).map(p=>{const t=D(p,h0(),f);return t.charAt(0).toUpperCase()+t.slice(1)}).join(". ")+"."}
 function deskMoment(b,kind,f,x,ovr,rs,cs){const ex=f?"President":"Governor",who=b.sp.id==0?"you":nmOf(b.sp.id),vt=((b.rcl&&b.rcl.y)||[]).length;const rc=passVotes(b);
  if(kind=="veto"){const mine=G.off==(f?2:1);
   moment("veto"+b.id,mine?"You vetoed it":"Your bill was vetoed",b.t,[!mine&&typeof fbRow=="function"?fbRow(b):null,[mine?"Your decision:":"Who vetoed it:",mine?`You returned ${b.t} to the ${CHN[b.ch]} unsigned.`:`${ex} ${x.nm} (${x.p}) returned ${b.t} unsigned.`],rc?["The vote it passed by:",rc+"."]:null,[mine?"Whose bill:":"Sponsor:",who=="you"?"yours.":who+" carried it."],ovr?["The override:",`${rs.map((r,i)=>CHN[cs[i]]+" "+r.y+"–"+r.n).join("; ")}. The veto was overridden and the bill became law anyway.`]:["The override:",`${rs.map((r,i)=>CHN[cs[i]]+" "+r.y+"–"+r.n).join("; ")}; ${ovLab(cs[0])} needed in each chamber. The veto stands and the bill is dead.`],mine?["What next:","Members who voted for it, and the groups it was for, will remember. The sponsor will not forget it either."]:["What next:","You may refile a changed bill, or take the argument to voters."]])}
@@ -464,6 +464,8 @@ const unsgLine=b=>pocketEnd(b,G.n.q)?"If you do nothing, it dies when the quarte
 // the last recorded passage vote of each chamber, never the same chamber twice
 function passVotes(b){const o={};for(const r of b.rc||[])if(r.kind!="override"){delete o[r.ch];o[r.ch]=r}return Object.values(o).map(r=>`${CHN[r.ch]} ${r.y}–${r.n}`).join("; ")}
 // what the version on the desk does, and whether it still is what the sponsor filed. Pure.
+// Two changes to the same tax on the same people read as one change of the total.
+const mrgTax=P=>{const o=[];for(const p of P){const id=x=>[x.k,x.above||0,x.below||0,x.len||0,x.until||0,x.dl||0].join(),q=p.t==="tax"&&o.find(x=>x.t==="tax"&&id(x)===id(p));if(q&&(q.d>0)===(p.d>0))q.d=+(q.d+p.d).toFixed(2);else o.push({...p})}return o};
 const finText=b=>{const P=b.fin&&b.fin.length?b.fin:b.p||[];return P.length?provSent(P,b.lvl=="F"):""},
  finDiff=b=>b.t0?gutLine(b):b.fin&&b.fin.length&&b.p&&b.p.length&&provSig(b.p)!==provSig(b.fin)?`Changed on the way here. As first filed: ${provSent(b.p,b.lvl=="F")}`:"";
 function unsgStep(b,f,x){const pk=pocketEnd(b,G.n.q-1),ex=f?"President":"Governor",sp=b.sp&&b.sp.id?who(b.sp.id):null,own=b.sp.id==0||!!b.req,rc=passVotes(b),spn=own&&!b.req?"yours.":nmOf(b.sp.id)+" carried it.";

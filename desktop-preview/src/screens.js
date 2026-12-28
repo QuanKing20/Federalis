@@ -331,6 +331,8 @@ function officeElectionH(){const E=electionPrep();if(!E)return"";
 // One authoritative count of what actually awaits the player: inbox requests,
 // developing situations that need a choice, and bills awaiting a signature.
 // Pure: reads state, creates nothing, consumes no random numbers.
+const sigDone=b=>(G.act||{})["x"+b.id]!==undefined;
+function deskCab(inbox){if(!(G.off===1||G.off===2))return[];const on=((G.ex&&G.ex.nom)||[]).filter(n=>n.st==="pick").map(n=>n.id);return inbox.filter(i=>i.sub==="cab"||i.sub==="nom"&&on.includes(i.nid))}
 function officeWork(){
  let inbox=[];/* the shortlist drawn on the desk is not listed a second time as a letter */const dp=(G.off===1||G.off===2)&&typeof exLv==="function"?deskPick(exLv()):null;try{inbox=G.inbox.filter(i=>officeInboxItem(i)&&!(dp&&i.sub==="nom"&&i.nid===dp.id)).sort(inboxOrder)}catch(e){}
  let dec=[],other=[],brk=null;
@@ -341,7 +343,8 @@ function officeWork(){
   // an emergency that threatens the country or the state is the breaking item before any other urgent story
   brk=dec.find(isEmerg)||dec.find(s=>s.urg)||null}}catch(e){}
  const sig=(G.bills||[]).filter(b=>b.st=="exec"&&G.off===(b.lvl=="F"?2:1));
- return{inbox,dec,other,brk,sig,total:inbox.length+dec.length+sig.length+(((G.off===1||G.off===2)&&(()=>{try{return officeExecDeskH0()}catch(e){return""}})())?1:0)}}
+ // A bill already decided stays on the desk so the choice can be changed, but it no longer waits; a letter about posts the Cabinet card already covers is not a second decision.
+ const cab=deskCab(inbox).length;return{inbox,dec,other,brk,sig,total:inbox.length-cab+dec.length+sig.filter(b=>!sigDone(b)).length+(((G.off===1||G.off===2)&&(()=>{try{return officeExecDeskH0()}catch(e){return""}})())?1:0)}}
 // Emergencies, in stories and in the inbox: a foreign crisis for the President, a disaster or an outbreak. They come before everything else on the desk (dkQueue, officeDeskH).
 const isEmerg=s=>!!s&&s.k==="frc"&&G.off===2&&s.stg===0,emergItem=i=>!!i&&i.k==="exec"&&["dis","fda","out"].includes(i.sub);
 // A bill with no decision yet is settled by the calendar this quarter, so it comes before proposals and requests; one already decided can wait at the end.
@@ -390,17 +393,20 @@ function officeFigsH(){try{const f=[],A=G.apH||[];
   els.forEach(e=>{const to=+e.dataset.count,suf=e.dataset.suf||"";if(!(to>0))return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/700),v=Math.round(to*(1-Math.pow(1-k,3)));e.textContent=(e.dataset.pre||"")+v+suf;if(k<1&&e.isConnected)requestAnimationFrame(step);else e.textContent=(e.dataset.pre||"")+to+suf};requestAnimationFrame(step)})};
  const start=()=>new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)run(n)}).observe(document.body,{childList:true,subtree:true});
  if(document.body)start();else document.addEventListener("DOMContentLoaded",start)})();
-function officeStoryRow(s){
+// On the desk's reading page the answers stand under the question (inline); lists keep a button that opens the case file.
+function officeStoryRow(s,inline){
  const st=sxStatus(s),category=(SXC[s.k]||SXC.gen)[2];
  const cp=Object.values(s.cast||{}).find(x=>x&&x.k=="p"),tf=typeof cpTitleFace==="function"?cpTitleFace(s.t,cp?who(cp.id):null):null,pp=tf?tf.m:null;
- return`<div class="office-row office-story">${pp?`<span class="office-face">${cpFace(pp,40,"",pp.nm+(pp.job?", "+pp.job:""))}<small class="cps-who">${esc(pp.nm)}</small></span>`:""}<div><small class="tag">${esc(category)}</small><b>${esc(s.t||category)}</b><p>${esc((l=>l.replace(/\.$/,"")===s.t&&s.why?s.why:l)((s.log[s.log.length-1]||{}).t||""))}</p></div><button onclick="sxOpenFile(${s.id})">${esc(st.lbl)}</button></div>`}
+ return`<div class="office-row office-story">${pp?`<span class="office-face">${cpFace(pp,40,"",pp.nm+(pp.job?", "+pp.job:""))}<small class="cps-who">${esc(pp.nm)}</small></span>`:""}<div><small class="tag">${esc(category)}</small><b>${esc(s.t||category)}</b><p>${esc((l=>l.replace(/\.$/,"")===s.t&&s.why?s.why:l)((s.log[s.log.length-1]||{}).t||""))}</p></div>${inline&&st.a?"":`<button onclick="sxOpenFile(${s.id})">${esc(st.lbl)}</button>`}</div>${inline&&st.a?officeStoryAsk(s,st):""}`}
+// The same question, options and prices as the case file (sxOptsH), so a story is answered where it is read.
+function officeStoryAsk(s,st){const a=st.a,left=st.left,show=a.t&&a.t!==s.t;return`<div class="office-ask" data-story="${s.id}">${show?`<h4>${esc(a.t)}</h4>`:""}${sxParas(a.body||"").map(q=>`<p class="decision-body">${esc(q)}</p>`).join("")}<p class="m">${left<=0?"Decide this quarter.":left==1?"Decide before the next quarter ends.":left+" quarters left."}</p>${sxOptsH(s,a)}${a.why?`<p class="why"><b>Why it matters:</b> ${esc(a.why)}</p>`:""}<button class="s" onclick="sxOpenFile(${s.id})">Read the whole file</button></div>`}
 function officeSignatureRow(b){
  let line="",diff="",st=null;try{line=finText(b);diff=finDiff(b)}catch(e){}
  // The bill's own story (call the sponsor, explain yourself) opens from this row, so the desk never lists the same bill twice.
  try{st=sxOpen().find(s=>s.k==="pvs"&&s.d.bid===b.id&&sxStatus(s).k==="decide")||null}catch(e){}
  const ch=(G.act||{})["x"+b.id];
  const sp=b.sp&&b.sp.id&&typeof cpFace==="function"?who(b.sp.id):null;
- return`<div class="office-row office-signature">${sp?`<span class="office-face">${cpFace(sp,40,"",sp.nm+" (sponsor)")}<small class="cps-who">${esc(sp.nm)}, sponsor</small></span>`:""}<div><small class="tag">Awaiting your signature</small><b>${esc(b.t)}</b><p>${esc(line||"It has passed both chambers and waits on you.")}</p>${diff?`<p class="m">${esc(diff)}</p>`:""}<p class="m">${ch===1?"You will sign it when the quarter ends.":ch===0?"You will veto it when the quarter ends.":esc(unsgLine(b))}</p></div><span class="office-row-acts"><button onclick="tab='Legislature';CHV='${b.ch}';G.foc=${b.id};render()">Review for signature</button>${st?` <button class="s" onclick="sxOpenFile(${st.id})">${st.cast&&st.cast.s?"Call the sponsor or explain":"Explain your decision"}</button>`:""}</span></div>`}
+ return`<div class="office-row office-signature">${sp?`<span class="office-face">${cpFace(sp,40,"",sp.nm+" (sponsor)")}<small class="cps-who">${esc(sp.nm)}, sponsor</small></span>`:""}<div><small class="tag">${ch===1?"You will sign it":ch===0?"You will veto it":"Awaiting your signature"}</small><b>${esc(b.t)}</b><p>${esc(line||"It has passed both chambers and waits on you.")}</p>${diff?`<p class="m">${esc(diff)}</p>`:""}<p class="m">${ch===1?"You will sign it when the quarter ends.":ch===0?"You will veto it when the quarter ends.":esc(unsgLine(b))}</p></div><span class="office-row-acts"><button onclick="tab='Legislature';CHV='${b.ch}';G.foc=${b.id};render()">${ch===undefined?"Review for signature":"Change your decision"}</button>${st?` <button class="s" onclick="sxOpenFile(${st.id})">${st.cast&&st.cast.s?"Call the sponsor or explain":"Explain your decision"}</button>`:""}</span></div>`}
 // A quiet quarter used to leave the desk as a large empty card. A member's quarter is not
 // empty: the chamber has business, they hold committee seats and the next election has a
 // date. Every line here is read from the model; nothing is invented and nothing is a bonus.
@@ -530,7 +536,7 @@ function officeReturnH(){
  return`<section class="c office-work"><header class="office-sec-head"><div><small class="command-kicker">Responsibilities</small><h2>Your comeback</h2></div><button class="s" onclick="tab='Elections';render()">Open Elections</button></header>
   <p class="m">You hold no office. ${next?`The next general election is ${esc(next.lab)}.`:"No election is scheduled yet."} A new campaign begins with the record, name recognition and relationships you kept; the standing panel shows where they stand today.</p>
   <p class="m office-work-foot">Nothing is decided for you: declaring, building a base and asking for money are separate choices, each with a cost.</p></section>`}
-const OFFICE_DRIVER={law:"laws passed",fail:"failed bills",tax:"tax increases",kept:"promises kept",betray:"broken promises",pledge:"pledges made",service:"constituent service",review:"law outcomes",scandal:"scandals",silence:"unanswered letters",lead:"leadership fights",platform:"platform promises",vote:"floor votes",econ:"the economy"};
+const OFFICE_DRIVER={law:"laws passed",fail:"failed bills",tax:"tax increases",kept:"promises kept",betray:"broken promises",pledge:"pledges made",service:"constituent service",review:"law outcomes",scandal:"scandals",silence:"unanswered letters",lead:"leadership fights",platform:"platform promises",vote:"floor votes",econ:"the economy",honey:"a new President’s welcome",rally:"rallying in a crisis",ethics:"ethics questions",budget:"the budget",foreign:"foreign affairs",crisis:"emergencies",press:"press coverage",order:"executive orders",federalism:"dealings with the states",integrity:"integrity",court:"court rulings",courts:"court rulings",nom:"nominations",probe:"investigations",promise:"your priority of the year",record:"your record",housing:"housing",infrastructure:"infrastructure",investment:"investment",employer:"employers",enf:"enforcement",endorse:"endorsements",floor:"floor fights",decisive:"decisive action"};
 // The handful of colleagues who actually decide this office's quarter: the leader who
 // schedules the floor, the ally whose support can be spent, and the member working
 // against you. Read-only: every figure comes from the relationship the game already keeps.

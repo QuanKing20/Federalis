@@ -97,13 +97,13 @@ function ecFed(){const F=G.F,r=F.rev,o=F.out,P=F.gdp,n=G.n;
 // ---- bill analysis: who gains and loses, which industries, how uncertain, what Washington pays
 function impactH(d){const A=d.A,B=d.B,h=G.S[G.home],hh=B.ec.hh.map((z,c)=>[QN5[c],(z.disp/Math.max(1,A.ec.hh[c].disp)-1)*100]),mx=Math.max(.5,...hh.map(x=>Math.abs(x[1])));
  const ind=B.ec.ind.map((z,i)=>[IND[i][1],(z.e/Math.max(1e-6,A.ec.ind[i].e)-1)*100]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).filter(x=>Math.abs(x[1])>.15).slice(0,4);
- const rg=d.rng,fed=d.fed,fxn=(B.fx.rev-A.fx.rev),fxc=(B.fx.cost+B.fx.adm-A.fx.cost-A.fx.adm),P=Object.values(G.S).reduce((a,s)=>a+s.pop,0);
+ const rg=d.rng,fed=d.fed;
  return`<div class="doc"><div class="ch">${ic("chart",13)} Who gains, who pays <small class="m" style="margin-left:auto;text-transform:none;letter-spacing:0">after two years, central estimate</small></div>
- ${hh.every(x=>Math.abs(x[1])<.05)?`<p class="m">Too small to move statewide numbers: no income group changes by as much as 0.05%.</p>`:""}
+ ${hh.every(x=>Math.abs(x[1])<.05)?`<p class="m">Too small to move ${d.fed?`the numbers in ${esc(sn(G.home))}, the state used here as an example`:"statewide numbers"}: no income group changes by as much as 0.05%.</p>`:""}
  ${hh.every(x=>Math.abs(x[1])<.05)?"":hh.map(x=>`<div class="row n"><span style="min-width:120px">${x[0]}</span>${hbar(Math.abs(x[1]),mx,x[1]>=0?"#2e7a47":"#a8362f")}<span class="${x[1]>=0?"up":"dn"}" style="min-width:60px;text-align:right">${sg(+x[1].toFixed(2))}%</span><small class="m">disposable income</small></div>`).join("")}
  ${ind.length?`<p class="m"><b>Industries:</b> ${ind.map(x=>`${esc(x[0])} jobs ${sg(+x[1].toFixed(2))}%`).join("; ")}.</p>`:""}
  ${rg&&(Math.abs(B.u-A.u)>=.05||Math.abs(B.pov-A.pov)>=.05||!hh.every(x=>Math.abs(x[1])<.05))?`<p class="m"><b>Uncertainty:</b> if behavior responds weakly (×0.6) to strongly (×1.5), unemployment ends ${sg(+(rg.lo.u-A.u).toFixed(2))} to ${sg(+(rg.hi.u-A.u).toFixed(2))} points, poverty ${sg(+(rg.lo.pov-A.pov).toFixed(2))} to ${sg(+(rg.hi.pov-A.pov).toFixed(2))} points.</p>`:""}
- ${fed?`<p class="m"><b>Federal budget:</b> ${fxn||fxc?`revenue ${sg(Math.round(fxn*P/1000))}B and spending ${sg(Math.round(fxc*P/1000))}B a year at national scale; `:""}this is paid by Washington, not by ${sn(G.home)}; deficits raise the term premium and mortgage rates.`:""}
+ ${fed?`<p class="m"><b>Federal budget:</b> ${(v=>v?`this ${v>0?"costs":"raises"} ${usdM(Math.abs(v))} a year across the nation; `:"")(Math.round(provFin(d.P,h,true).reduce((a,x)=>a+x.v,0)))}it is paid by Washington, not by ${sn(G.home)}; deficits raise the term premium and mortgage rates.`:""}
  <p class="m">Implementation takes time: programs ramp up over several quarters, administration costs come first, and some money is lost to errors or fraud unless audits are funded.</p></div>`}
 // ---- developments from the economy turn into news, letters and lobbying (bounded by cooldowns)
 function econEvents(){if(!G.econK)G.econK={};const K=G.econK,q=G.n.q,h=G.S[G.home],ec=h.ec,F=G.F,n=G.n,cool=(k,w)=>{if(K[k]!=null&&q-K[k]<w)return false;K[k]=q;return true};

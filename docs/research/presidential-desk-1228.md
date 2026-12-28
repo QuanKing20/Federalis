@@ -102,3 +102,13 @@ Sources opened 2026-12-28: 50 U.S.C. 3021 (https://www.law.cornell.edu/uscode/te
 - A failing state department is the governor's file and no longer opens for a President.
 - A sponsor cannot withdraw a bill that has passed a chamber: see gutted-bills.md.
 - Simplification: every state department head is appointed in the game. Most states elect their attorney general, so nothing is said about how a state post is filled.
+
+## Round 16: what was slow or confusing in the first year (2026-12-28)
+A President's first year was played in the launcher from Q4 2028 to Q1 2030 (seed 44), the findings were fixed, and the same year was played again.
+- A story is answered on the desk, in every office, with the same options and prices as its case file. The reason someone calls is shown above the answers; it used to be folded away under "The record".
+- A bill already decided moves to the end of the list as "You will sign it" or "You will veto it" and no longer counts as waiting. The bar, the list and the quarter report use one count.
+- The agenda for Congress comes in the second quarter, after the annual address and the budget request. **Source:** the President submits the budget "on or after the first Monday in January but not later than the first Monday in February" (31 U.S.C. 1105(a), https://www.law.cornell.edu/uscode/text/31/1105, opened 2026-12-28). Simplification: the game's budget fight itself stays in the third and fourth quarters, because a quarter is the shortest step and that is when Congress has to finish.
+- A state helped within four quarters does not ask again for damage no more than a quarter worse: the same aid is extended, paid for and reported. Simplification: in law each declaration is a separate decision by the President (42 U.S.C. 5170, https://www.law.cornell.edu/uscode/text/42/5170, opened 2026-12-28); a repeat of the same question a few months later was not a new choice. A refusal is always asked again.
+- When no single step in a budget wins a vote, a member asks for two or three.
+- A federal bill's cost per person divides by the whole country; it used to divide by the President's home state ($251 instead of $9 for a $3 billion bill). A bill is "requested by" a President or governor, who cannot introduce one.
+- Tests: `tests/president-first-year.test.js`.

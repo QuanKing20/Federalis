@@ -17,3 +17,12 @@ html body .shell main.view .ch67-card[data-sk="pns"] .sx-decision-status{display
 /* what a choice costs or changes, under its name on the button */
 .cho button .cv-n{display:block;margin-top:3px;font-weight:400;font-size:.8rem;line-height:1.35;opacity:.92;white-space:normal}
 .pro-act .pro-more summary{cursor:pointer;padding:8px 2px;color:#e9c46a;font-weight:600}
+
+/* a story answered on the desk: every answer weighs the same, and its price stands beside it */
+html body .shell main.view .dk-main .dk-read .office-ask .opts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+html body .shell main.view .dk-main .dk-read .office-ask .opts button{margin:0!important}
+html body .shell main.view .dk-main .dk-read .office-ask .opt-cost{margin-left:8px;font-weight:600;opacity:.85;color:inherit!important}
+html body .shell main.view .dk-main .dk-read .office-ask .opts button.lk small:not(.opt-cost){display:block;font-weight:400;color:inherit!important}
+.df-next{margin:8px 0 0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) .office-ask button,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) .office-ask button:nth-of-type(n+2){background:#fff9ea!important;color:#2b2416!important;border-color:#8a7650!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen] .dk-main .dk-read:not(.dk-clear) .office-ask button:hover{background:#f4e6bf!important}

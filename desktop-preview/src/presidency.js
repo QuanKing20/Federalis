@@ -162,7 +162,7 @@ const paList=L=>L.length<2?L.join(""):L.slice(0,-1).join(", ")+" and "+L[L.lengt
 // the issue the executive has already named as the year's priority comes first
 function paIssue(){const A=G.ex&&G.ex.adr;if(A&&A.l===EXL()&&CATS[A.k])return A.k;let best=null,bv_=-1;for(const k in CATS){const v=(G.sal&&G.sal[k])||0;if(v>bv_){bv_=v;best=k}}return best||"hlt"}
 STY.pag={gap:8,title:s=>`Your agenda in ${s.d.l==="F"?"Congress":"the legislature"}: ${CATS[s.d.k]}`,
- scan(){if(!PDF||!EXD()||G.n.q<2||paOpen())return[];return[{key:"pag"+Math.floor(G.n.q/6),sc:G.home,w:2.5,cool:10,go:()=>STY.pag.mk()}]},
+ scan(){/* a President sends Congress an agenda in the spring, after the annual address and the budget request; fall belongs to the budget vote */const F=EXL()==="F";if(!PDF||!EXD()||G.n.q<2||paOpen()||F&&G.n.q%4!==1)return[];return[{key:"pag"+Math.floor(G.n.q/6),sc:G.home,w:F?6:2.5,cool:10,go:()=>STY.pag.mk()}]},
  mk(){const k=paIssue(),l=EXL(),c1=l==="F"?"USH":"SH",c2=l==="F"?"USS":"SS",H=who(G.ld[c1]&&G.ld[c1].lead),S=G.ld[c2]&&c2!==c1&&members(c2).length?who(G.ld[c2].lead):null,p=chief(l).p,own=[c1,c2].filter(c=>G.ld[c]&&members(c).length&&G.ld[c].maj===p).length,tot=[c1,c2].filter(c=>G.ld[c]&&members(c).length).length,cast={};if(H)cast.h={k:"p",id:H.id};if(S)cast.s={k:"p",id:S.id};
   const body=l==="F"?"Congress":"the legislature",t=sxMake("pag",G.home,cast,{k,l,res:0},`${(A=>A&&A.l===l&&A.k===k?`You named ${CATS[k]} the priority of the year. `:"")(G.ex.adr)}${(D=>D.length?`On ${CATS[k]} since you took office: ${paList(D)}. No new bill of yours is before ${body}, and voters still raise it. `:`No bill of yours is before ${body}, and voters rank ${CATS[k]} among the issues they raise most. `)(paDone(k))}${own===tot?`Your party holds ${tot>1?"both chambers":"the chamber"}.`:own===0?`The other party holds ${tot>1?"both chambers":"the chamber"}.`:`Your party holds one chamber; the other party controls the other.`} ${H?`${pnWho(H)} runs the ${CHN[c1]}. `:""}${S?`${pnWho(S)} runs the ${CHN[c2]}.`:""}`,{her:"Advocates ask what the administration will send.",dis:"Critics say the administration has no agenda."});
   sxLog(t,`Your staff asked what you want ${l==="F"?"Congress":"the legislature"} to do about ${CATS[k]}.`);return t},
@@ -274,11 +274,11 @@ const pdH=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%100003;r
 // Each presidency has its own salt (from the story stream's starting state, kept on first use) so the order and timing of matters differ between careers: every kind has an earliest quarter of its own, and some quarters bring nothing new.
 // The quarter this office was taken up (reset when the player moves between offices), so "first quarter" means the first quarter of this presidency.
 function pdStart(){const X=G.sx;if(!X.pq||X.pq[0]!==G.off)X.pq=[G.off,G.n.q];return X.pq[1]}
-const PDE={pgv:[0,3],pcl:[1,3],pcn:[0,2],pag:[0,4],pvs:[0,2],pnf:[0,3],pcb:[0,0],frc:[1,3],pns:[0,1]};
+const PDE={pgv:[0,3],pcl:[1,3],pcn:[0,2],pag:[0,1],pvs:[0,2],pnf:[0,3],pcb:[0,0],frc:[1,3],pns:[0,1]};
 // A crisis abroad does not wait for a quiet desk: it is not one of the matters that compete for a place there.
 function pdCrisis(rel,salt){const X=G.sx,q=G.n.q,e=PDE.frc;if(G.off!==2||rel<e[0]+Math.floor(hn(salt,pdH("frc"))*(e[1]-e[0]+1)))return;
  let L=[];PDF=1;try{L=STY.frc.scan()}finally{PDF=0}for(const c of L.slice(0,1)){X.cl[c.key]=q;const s=c.go();if(s)s.t=s.t||STY.frc.title(s)}}
-function pdSpawn(){if(!EXD()||G.n.q<2||!G.sx)return;const X=G.sx,q=G.n.q;const SALT=careerSalt();const rel=q-pdStart();pdCrisis(rel,SALT);if(rel>0&&hn(SALT,q*17+3)<.18)return;if(sxOpen().filter(s=>PDK.includes(s.k)&&s.k!=="pns"&&s.k!=="frc"&&s.sc===G.home).length>=2)return;
+function pdSpawn(){if(!EXD()||G.n.q<2||!G.sx)return;const X=G.sx,q=G.n.q;const SALT=careerSalt();const rel=q-pdStart();pdCrisis(rel,SALT);const agS=G.off===2&&q%4===1&&!paOpen();/* the spring agenda is never lost to a quiet quarter */if(rel>0&&!agS&&hn(SALT,q*17+3)<.18)return;if(sxOpen().filter(s=>PDK.includes(s.k)&&s.k!=="pns"&&s.k!=="frc"&&s.sc===G.home).length>=2)return;
  const cand=[];PDF=1;try{for(const k of PDK){const T=STY[k];if(k==="frc"||!T||typeof T.scan!=="function")continue;const e=PDE[k]||[0,0];if(rel<e[0]+Math.floor(hn(SALT,pdH(k))*(e[1]-e[0]+1)))continue;for(const x of T.scan()){if(X.cl[x.key]!=null&&q-X.cl[x.key]<(x.cool||10))continue;if(X.cl["k:"+k]!=null&&q-X.cl["k:"+k]<(T.gap||4))continue;cand.push({...x,k,r:x.w*(k==="pcl"?1.7:1)*(.5+hn(pdH(x.key)+SALT,q+907))})}}}finally{PDF=0}
  // The National Security Adviser is a one-time appointment, not one of the matters competing for attention: it is offered alongside them.
  const nsC=cand.filter(c=>c.k==="pns");for(let i=cand.length-1;i>=0;i--)if(cand[i].k==="pns")cand.splice(i,1);
@@ -310,10 +310,11 @@ if(typeof STY!=="undefined")for(const k of["site","plant","rate","clo"])if(STY[k
 
 // ---- Taking office: the old job's files change hands -----------------------------------------------------------------------------------------------------------------------------------------------
 // Company closings, site fights, housing files and casework that belonged to the seat the player has just left do not carry over onto the President's desk: each is closed with a line saying who took it over, so the first quarter belongs to the presidency.
-const PDHAND=["clo","agf","site","hou","con","pvs","plant","rate"];
+const PDHAND=["pcl","clo","agf","site","hou","con","pvs","plant","rate"];
 // `from` is the office held until that day. A President who is re-elected keeps every file (pdHandoff is not called); whoever follows in the old office takes over what belonged to it.
 function pdHandoff(from){if(!G.sx)return;const line=from>=0&&from!==2?`Your successor as ${OFFN({off:from,home:G.home,me:G.me})} took this file over from your old office when you were sworn in.`:"The transition staff took this file over from your old office when you were sworn in.";
  for(const s of sxOpen().filter(x=>PDHAND.includes(x.k)))sxEnd(s,line);
+ for(const k in G.sx.cl)if(/^(k:)?pag/.test(k))delete G.sx.cl[k];/* the first agenda sent to Congress does not wait for the one sent to a state legislature */
  // The district letters already in the inbox belong to the old seat too.
  // (and the requests, votes, group notes, leadership and platform cards of the legislator’s job)
  for(const it of G.inbox||[])if(it.st==="open"&&(["con","ask","vote","ecn"].includes(it.k)||it.k==="sto"&&/^(pl|ld)/.test(String(it.key||"")))){it.st="done";it.res=line;it.end=G.n.q}}
