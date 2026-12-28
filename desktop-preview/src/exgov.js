@@ -154,7 +154,7 @@ function xgItem(X, r, compact) {
   const it = r.it, m = it.mid ? who(it.mid) : null, hot = r.left <= 0, l = X.l;
   const ag = it.ag ? (AGD.find(x => x[0] === it.ag) || [0, ""])[1] : "";
   const head = `<div class="xg-q-h">${m ? xgPf(m, 40) : ""}<div><small class="xg-tag">${xgE((it.tag||KIND[it.k]) || "Note")}${ag ? " · " + xgE(ag) : ""}</small><b>${xgE(it.t)}</b></div><span class="xg-due${hot ? " hot" : ""}">${xgDue(r.left)}</span></div>`;
-  const body = `<p>${xgE(it.body)}</p>${m ? `<small class="m">${xgE(m.job)} · ${relLbl(m)}${m.rv ? " · your rival" : ""}</small>` : ""}${it.why ? `<p class="xg-why"><b>Why it matters:</b> ${xgE(it.why)}</p>` : ""}${r.bill ? xgSafe("The bill’s desk notes", () => deskH(r.bill)) : ""}`;
+  const body = `<p>${xgE(it.body)}</p>${relLine(m, m && m.job)}${it.why ? `<p class="xg-why"><b>Why it matters:</b> ${xgE(it.why)}</p>` : ""}${r.bill ? xgSafe("The bill’s desk notes", () => deskH(r.bill)) : ""}`;
   const cands = r.kind === "cab" && X.noms.length ? X.noms.map(n => xgNomH(n, l)).join("") + `<div class="xg-act"><button class="s" onclick="xNomAll('${l}')">Staff nominate for every vacancy</button></div>` : "";
   if (compact) return `<li class="xg-q${hot ? " hot" : ""}">${head}${xgOpts(it)}<details class="xg-more"><summary>Briefing and consequences</summary>${body}</details>${cands}</li>`;
   return `<li class="xg-q${hot ? " hot" : ""}">${head}${body}${cands}${xgOpts(it)}</li>`;

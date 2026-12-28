@@ -64,15 +64,16 @@ function enMine(s,E){const g=E.g||{},H=(E.h||[]).slice(-60),qs=H.map((x,i)=>qlab
  
   kpi("Clean power",enPct(g,["win","sol","hyd","nuc"])+"%","of generation"),
   kpi("Emissions",f1(E.co2)+" Mt","CO₂ a year",E.co2>(E.co20||0)*1.1?"bad":""),
+  Number.isFinite(E.rm)?kpi("Spare capacity",Math.round(E.rm*100)+"%",E.rm<.08?"dangerously thin":E.rm<.15?"thin; planners want 15 to 20%":"planners want 15 to 20%",E.rm<.08?"bad":""):"",
   kpi("Outages",Math.round(E.H)+" min","per customer a year",E.H>E.H0*1.8?"bad":""),
   kpi("Air quality",Math.round(E.aq),"lower is cleaner (health damage ≈ "+Math.round(E.deaths||0)+" lives a year)",E.aq>(E.aq0||70)*1.1?"bad":"")].join("");
  const acts=(s.laws||[]).filter(L=>L.st!="repealed").flatMap(L=>L.items.filter(it=>["ecredit","ctax","erps","estd","epermit","egrid","eeff","eenv","erate","eplant"].includes(it.p.t)&&it.st!="ended"&&it.st!="void").map(it=>[L.title,it])),
   fed=(s.laws||[]).filter(L=>L.st!="repealed"&&L.fed).length;
  return`<div class="kpis">${kp}</div><div class="cols"><div>
  <div class="c"><h3>${ic("coin",14)} Briefing</h3>${enBrief(s).split("\n").map(t=>`<p>${esc(t.trim())}</p>`).join("")}<p class="m">${esc(enWhy(s))}</p></div>
- <div class="c"><h3>${ic("chart",14)} Where the power comes from</h3>${enStack(E)}</div>
- <div class="c"><h3>${ic("chart",14)} Price, reserve and emissions</h3>${reportSeriesH([{label:"Retail price",unit:"¢/kWh",color:EC[0],values:H.map(x=>x[6])},{label:"Spare capacity",unit:"% of peak",color:EC[1],values:H.map(x=>x[7])},{label:"Carbon emissions",unit:"million tons",color:EC[2],values:H.map(x=>x[8])}],qs)}
-  <p class="m">Prices move with fuel quickly and with building costs slowly: a rate case lets the utility pass its capital and operating costs to customers a few quarters after it spends them.</p></div>
+ ${H.length<2?"":`<div class="c"><h3>${ic("chart",14)} Where the power comes from</h3>${enStack(E)}</div>`}
+ ${H.length<2?"":`<div class="c"><h3>${ic("chart",14)} Price, reserve and emissions</h3>${reportSeriesH([{label:"Retail price",unit:"¢/kWh",color:EC[0],values:H.map(x=>x[6])},{label:"Spare capacity",unit:"% of peak",color:EC[1],values:H.map(x=>x[7])},{label:"Carbon emissions",unit:"million tons",color:EC[2],values:H.map(x=>x[8])}],qs)}
+  <p class="m">Prices move with fuel quickly and with building costs slowly: a rate case lets the utility pass its capital and operating costs to customers a few quarters after it spends them.</p></div>`}
  <div class="c"><h3>${ic("office",14)} Power plants</h3><table class="tb"><thead><tr><th>Source</th><th>Capacity</th><th>Share of output</th><th>Running</th></tr></thead><tbody>${cap.map(([k,v])=>`<tr><td>${enPrivP(ENC[k])}${ENN[k]}</td><td>${f1(v)} GW</td><td>${enPctT(g,k)}</td><td>${Math.round(100*(g[k]||0)/Math.max(.01,v*8.76))}% of the year</td></tr>`).join("")}</tbody></table>
   <p class="m" style="margin-top:6px">${enJobs(E).toLocaleString("en-US")} people work in generation here. Wind and solar contribute only a fraction of their size when demand peaks; coal, gas and nuclear are mostly available on demand.</p></div>
  </div><div>

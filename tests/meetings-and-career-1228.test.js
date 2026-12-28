@@ -20,3 +20,11 @@ test("a chair who refuses the same bill every quarter leaves one line in a caree
   assert.ok(r.n >= 3, "the chair refused again and again: " + r.n); assert.ok(r.any > 0); assert.equal(r.max, 1);
   assert.equal(r.shown, 1); assert.equal(r.lost, 2, "two real events with the same words both stay");
 });
+test("the line under a letter is a sentence with a name, and a first meeting has none", () => {
+  const { runtime, ROOT } = require("./lib/desktop-runtime.js"), run = runtime(ROOT, require("../tools/casting/flags.js"));
+  run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:4,nm:"Dana Whitfield",start:"office",age:40,se:"safe"});G.intro=0;MN.on=0`);
+  const r = JSON.parse(run(`JSON.stringify((()=>{const m=members("SH").find(x=>!x.P&&!(x.mem||[]).length&&!(G.metn||{})[x.id]&&Math.abs(x.rel)<4);m.nm="Beth O<b>";const t=(rel,rv)=>{m.rel=rel;m.rv=rv;return relLine(m,"")};
+    const it={id:"z",key:"z",kind:"ask",mid:m.id,st:"open",q:G.n.q,body:"Good morning.",t:"Beth stops by",opts:[]};return{first:t(0,0),role:relLine(m,"labor organizer"),friend:t(20,0),rival:t(0,1),foe:t(-60,1)}})())`));
+  assert.deepEqual(r, { first: "", role: '<small class="m">Labor organizer</small>', friend: '<small class="m">Beth O&lt;b&gt; is friendly toward you.</small>', rival: '<small class="m">Beth O&lt;b&gt; is your rival.</small>', foe: '<small class="m">Beth O&lt;b&gt; is hostile to you and is your rival.</small>' });
+  const fs = require("node:fs"), path = require("node:path"); for (const f of ["screens.js", "exgov.js"]) assert.ok(fs.readFileSync(path.join(ROOT, "src", f), "utf8").match(/relLine\(m, ?/), f + " uses it on the desk");
+});

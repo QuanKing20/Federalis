@@ -186,6 +186,7 @@ const VXREASON={
  R:["It still does too little.","It was too small for me then, and it hasn’t grown.","I wanted more than this, and I still do.","It stops well short of what I’d vote for."],
  issue:["There’s still nothing in it about %c.","I looked for %c again, and it isn’t there.","People at home ask me about %c, and this doesn’t give me an answer.","It does a good many things, and %c isn’t one of them."],
  people:["It’s the same people telling me no.","I’d be crossing the same people I’d have been crossing last time.","The ones who are against it haven’t moved, and I need them.","I can’t do this to the people I stand with."],
+ split:["It still asks me to vote for this: %x.","Part of it I want. This is the part I don’t: %x.","The good half still comes tied to this: %x.","Take one thing out and I could look again. It’s this: %x."],
  word:["The bill isn’t the trouble. I told you what the trouble is.","It comes down to whether I can count on it, and I don’t know that I can.","I’d still be taking your word for the rest of it, and that’s the hard part.","It’s about promises, not about the bill."],
  other:["Nothing I told you last time has changed.","My reason is the one I gave you.","What stopped me then still stops me.","I haven’t found a way around it."]};
 // a group at home is against it: "The Chamber of Commerce opposes a tax increase" and then this
@@ -193,10 +194,10 @@ const VXGROUP={keeper:", and I told them that I would hear them first.",dealer:"
 // a person who keeps their word does not shorten it
 const vxFull=t=>t.replace(/isn’t/g,"is not").replace(/doesn’t/g,"does not").replace(/hasn’t/g,"has not").replace(/haven’t/g,"have not").replace(/don’t/g,"do not").replace(/It’s/g,"It is").replace(/it’s/g,"it is").replace(/I’m/g,"I am").replace(/I’d/g,"I would").replace(/There’s/g,"There is").replace(/that’s/g,"that is").replace(/can’t/g,"cannot");
 const vxAsks=(m,b)=>m.vxb&&m.vxb[0]===b.id?m.vxb[3]||0:0;
-function vxStill(m,b,o,left,n,lean){const T=chType(m),k=o.key=="fiscal"||o.key=="sponsor"||o.key=="word"||o.key=="issue"?o.key:/^(faction|group|caucus)/.test(o.key)?"people":["ideo","beliefs"].includes(o.key)?left?"L":"R":"other",num=CHNUM[n+1]||String(n+1),cap=num.replace(/^./,c=>c.toUpperCase()),
+function vxStill(m,b,o,left,n,lean){const T=chType(m),k=o.key=="fiscal"||o.key=="sponsor"||o.key=="word"||o.key=="issue"||o.key=="split"?o.key:/^(faction|group|caucus)/.test(o.key)?"people":["ideo","beliefs"].includes(o.key)?left?"L":"R":"other",num=CHNUM[n+1]||String(n+1),cap=num.replace(/^./,c=>c.toUpperCase()),
   z=Math.floor(hn((m.id||0)*1.7+3,b.id+.5)*30),same=VXSAME[T][0],no=VXSTILL[T].no,R3=VXREASON[k],s=z%2,
   // the first repeat uses the lines for "you asked me last time"; later ones go through all five in turn, against four wordings of the reason, so a pair does not come round for years
-  w=(lean?VXSTILL[T].back[(z+n)%2]:n<2?same[s]:[no[z%3],no[(z+1)%3],no[(z+2)%3],same[1-s],same[s]][(n-2)%5]).replace("%n",num).replace("%N",cap),S=m.vxu=m.vxu||{},c=S["n:"+k]=[((S["n:"+k]||[])[0]??z)+1]/* counted for the person, not the bill */,r=R3[c[0]%R3.length].replace("%c",CATS[m.cat]||"what matters at home");
+  w=(lean?VXSTILL[T].back[(z+n)%2]:n<2?same[s]:[no[z%3],no[(z+1)%3],no[(z+2)%3],same[1-s],same[s]][(n-2)%5]).replace("%n",num).replace("%N",cap),S=m.vxu=m.vxu||{},c=S["n:"+k]=[((S["n:"+k]||[])[0]??z)+1]/* counted for the person, not the bill */,r=R3[c[0]%R3.length].replace("%c",CATS[m.cat]||"what matters at home").replace("%x",()=>k=="split"&&typeof splitWorst=="function"?D(splitWorst(m,b.ver&&b.ver[b.ch]||b.p),h0()).replace(/[.]+$/,""):"");
  return`${w} ${T=="keeper"?vxFull(r):r}`}
 // ---- a broken promise comes back when it matters: when the player asks this person for their word, or offers them the player's own. Each kind of moment uses it once.
 const VXBROKE={

@@ -104,7 +104,7 @@
     if(!x)return `<div class="mp-empty"><h3>${G.news.length?"No matching reports":"No news yet"}</h3><p>${G.news.length?"This selection has no matching reports in the current news archive.":"Advance the simulation to follow new developments."}</p>${G.news.length?ctrl("filter","all","Browse all stories →"):""}</div>`;
     const line=c105Frame(x,pub());
     return `<article class="mp-lead"><div class="mp-copy"><div class="mp-kicker">${byline(x)}</div>
-      <h3 tabindex="-1" id="mp-headline">${safe(line.h)}</h3>
+      <h3 tabindex="-1" id="mp-headline">${safe(line.h).replace(/\bre-elected\b/g,'<span class="pd-nb">$&</span>')}</h3>
       <div class="pd-body">${pdPicture(x,pub())}<p>${safe(line.b)}</p>${typeof pressWhyH==="function"?pressWhyH(x):""}</div></div></article>`;
   }
   // What the other two papers put on top this quarter; choosing one opens that paper.

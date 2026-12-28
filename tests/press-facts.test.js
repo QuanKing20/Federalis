@@ -73,9 +73,11 @@ test("no printed story has a blank, a broken value or an empty name, in any offi
   const bad = ALL.filter(x => [x.h, x.b, x.ed].some(t => BROKEN.test(t)) || /[Uu]ndefined|NaN|null|\[object/.test(x.pic)).map(x => `${x.q} ${x.o} [${x.t}] ${x.h} | ${x.b}`); assert.deepEqual(bad.slice(0, 5), []);
 });
 test("a player's own refused nominees make one proper story, as governor and as president", () => {
-  const M = ALL.filter(x => x.t === "mrejn"), g = M.filter(x => x.off === 1), p = M.filter(x => x.off === 2); assert.ok(g.length >= 3 && p.length >= 3, `governor ${g.length}, president ${p.length}`);
+  const M = ALL.filter(x => x.t === "mrejn"), g = M.filter(x => x.off === 1), p = M.filter(x => x.off === 2 && !/^State Senate|^Nebraska/.test(x.src)); // while the player is president, the home state’s own governor can be refused nominees too
+  assert.ok(g.length >= 3 && p.length >= 3, `governor ${g.length}, president ${p.length}`);
   for (const x of p) { assert.match(x.src, /^(?:U\.S\. )?Senate turns down/); assert.doesNotMatch(x.b, /governor/, x.b); } for (const x of g) assert.match(x.src, /^(?:State Senate|Senate|Nebraska Legislature) turns down/);
-  for (const x of g.concat(p).filter(x => x.o === "led")) assert.match(x.b, /[A-Z][\w’-]+ [A-Z][\w’-]+ \((?:[A-Z][\w’&-]+ ?)/, x.b);
+  // a second round of refusals names the posts, because the game does not record those names
+  const named = g.concat(p).filter(x => x.o === "led" && !/^Earlier choices were refused as well\. The posts: [A-Z]/.test(x.b)); assert.ok(named.length >= 2, "round-ups with names: " + named.length); for (const x of named) assert.match(x.b, /[A-Z][\w’-]+ [A-Z][\w’-]+ \((?:[A-Z][\w’&-]+ ?)/, x.b);
 });
 test("a leader who is re-elected is never reported as new, and a new one never as re-elected", () => {
   const old = INC.filter(x => x.was), nw = INC.filter(x => !x.was); assert.ok(old.length >= 3 && nw.length >= 3, `re-elected ${old.length}, new ${nw.length}`);
