@@ -294,7 +294,7 @@ function ctxLines(m,b,bb){const out=[],q=G.n.q,told=[];
  // the weightiest thing between you that they have not already told you. A story comes round again after four years, not at every meeting.
  {const best=told.sort((a,c)=>c.w-a.w).slice(0,5).map(x=>x.e).find(e=>!vxTold(m,e.t));if(best){vxTell(m,best.t);out.push(chMemLine(m,best,m.mt||0))}}
  const pv=bx(bb).pv,p=posOf(m),s=salOf(m);let ai=-1,sc=0;for(let a=0;a<POLN;a++){const c=Math.abs(pv[a])*s[a]*(.4+Math.abs(p[a])/2);if(c>sc){sc=c;ai=a}}
- if(ai>=0&&sc>.55&&Math.abs(p[ai])>=.8&&!vxTold(m,"on"+ai+(Math.sign(p[ai])*pv[ai]>0?"+":"-"))){const side=Math.sign(p[ai])*pv[ai]>0;vxTell(m,"on"+ai+(side?"+":"-"));out.push(side?chStand(m,POL[ai][1].toLowerCase(),stLab(ai,p[ai]).toLowerCase(),true):chStand(m,POL[ai][1].toLowerCase(),stLab(ai,p[ai]).toLowerCase(),false))}
+ if(ai>=0&&sc>.55&&Math.abs(p[ai])>=.8&&!vxTold(m,"on"+ai+(Math.sign(p[ai])*pv[ai]>0?"+":"-"))){const side=Math.sign(p[ai])*pv[ai]>0;vxTell(m,"on"+ai+(side?"+":"-"));out.push(side?chStand(m,POL[ai][1].toLowerCase(),stLab(ai,p[ai]).toLowerCase(),true,ai):chStand(m,POL[ai][1].toLowerCase(),stLab(ai,p[ai]).toLowerCase(),false,ai))}
  return out.slice(0,2)}
 
 // ---- Your record: votes, bills, laws and what they did, promises, relationships and the milestones of your career (the other half of the History tab)
