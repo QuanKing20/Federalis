@@ -74,6 +74,17 @@ test("a governor in the last quarters gets two clemency petitions to decide, and
   assert.ok(pdn >= 2, "at least two petitions are waiting");
   assert.equal(CARDS(g, "ltbill").length, 0);
 });
+test("the reason names what actually happened: filing open, missed, or closed unfiled", () => {
+  const g = setup(); toWindow(g); g.run("ltTick()");
+  const t = J(g, `(()=>{const L=ltOn();G.me.nr={yr:L.yr,q:0,missed:1};const m=ltWhy(L);G.me.nr={yr:L.yr,q:0};return{m,s:ltWhy(L),late:LTWHY.late}})()`);
+  assert.match(t.m, /missed the filing deadline/);
+  assert.ok(!/decided/.test(t.m));
+  assert.match(t.late, /did not file/);
+});
+test("the one-bill desk line is grammatical", () => {
+  const g = setup();
+  assert.ok(!/1 of your bill is/.test(fs.readFileSync("desktop-preview/src/screens.js", "utf8")));
+});
 test("shipped: script tag, inventory entry and research note exist", () => {
   assert.match(fs.readFileSync("desktop-preview/index.html", "utf8"), /src\/lastterm\.js/);
   assert.ok(JSON.parse(fs.readFileSync("desktop-preview/tools/runtime-profile/inventory.json", "utf8"))["src/lastterm.js"]);
