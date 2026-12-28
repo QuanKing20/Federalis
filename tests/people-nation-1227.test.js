@@ -147,3 +147,19 @@ test("History: the approval in the headline is the live figure on the top bar; m
   } finally { await browser.close(); }
 });
 
+
+test("Energy gauge colour and verdict wording use the same rounded number", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    await p.evaluate(() => { for (let i = 0; i < 6; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); });
+    const out = [];
+    for (const rm of [.146, .1449, .0749, .0751, .15, .2]) {
+      const r = await p.evaluate(rm => { G.S[G.home].en.rm = rm; tab = "Energy"; render(); const g = document.querySelector(".cpe-mark"), v = document.querySelector(".cpe-verdict"); return { cls: g && g.className, txt: v && v.textContent, shown: Math.round(rm * 100) }; }, rm);
+      out.push(r);
+      const thin = /cpe-thin/.test(r.cls), bad = /cpe-bad/.test(r.cls);
+      assert.equal(bad, r.shown < 8, JSON.stringify(r)); assert.equal(thin, r.shown >= 8 && r.shown < 15, JSON.stringify(r));
+      assert.equal(/under the 15/.test(r.txt), r.shown < 15, JSON.stringify(r));
+    }
+  } finally { await browser.close(); }
+});
