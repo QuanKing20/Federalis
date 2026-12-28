@@ -95,38 +95,71 @@ function wrFail(b){if(!b.cos||!b.cos.length)return;if(b.sp.id==0&&!b.req)for(con
 // the vote model: colleagues take cues from members of their own party who have signed on, and a co-sponsor votes for their own bill
 function cosTerm(m,b,sp,add){let c=0;for(const id of b.cos){if(id==m.id){add("cosponsor",.9,"they signed on as a co-sponsor");return}const q=who(id);if(q&&q!==m&&q.p==m.p)c+=.1*(.5+.5*(q.loy||.5))}if(c)add("cosponsors",Math.min(.3,c),"colleagues of their own party have signed on")}
 // ---- mentorship
+// A personal tie can outlast a term. New invitations and introductions
+// require current colleagues. Resolve historical people without editing G.
+function currentMentor(){
+ const mt=G.me.al?.mt,m=mt&&who(mt.id);
+ return m&&m.id&&!m.P&&m.out?.how!=="died"?m:null
+}
+function mentoringMember(m){
+ return !!(m&&m.id&&!m.P&&m.out?.how!=="died"&&m.out?.how!=="retired")
+}
+function mtIntroduction(m,prior){
+ const ch=pch();
+ if(!ch||!Array.isArray(G.cm?.[ch])||m.out?.how==="retired")return null;
+ const ld=G.ld?.[ch],ids=new Set([ld?.lead,ld?.min,...G.cm[ch].map(c=>c.chair)]);
+ const pool=members(ch).filter(x=>mentoringMember(x)&&x.id!==m.id&&x.p===G.me.p&&
+  (ids.has(x.id)||(x.yrs||0)>=4)&&!prior.includes(x.id)&&relPeek(x)<20);
+ return pool.sort((a,b)=>ids.has(b.id)-ids.has(a.id)||relPeek(a)-relPeek(b)||a.id-b.id)[0]
+}
 function mtCands(){const me=G.me,ch=pch();if(G.off<0||!ch)return[];const A=G.me.al||{};
- return members(ch).filter(m=>!m.P&&m.p==me.p&&(m.yrs||0)>=6&&!m.rv&&relPeek(m)>-10&&Math.abs(m.ideo-me.ideo)<.5&&!(A.mt&&A.mt.id==m.id)).map(m=>{const ld=G.ld[ch],leader=ld&&(m.id==ld.lead||m.id==ld.min);return{m,s:.4*m.yrs+3*m.amb+2*(m.int||.5)-2*Math.abs(m.ideo-me.ideo)+.05*relPeek(m)+(leader?3:0)}}).sort((a,b)=>b.s-a.s||a.m.id-b.m.id).slice(0,4)}
+ return members(ch).filter(m=>mentoringMember(m)&&m.p==me.p&&(m.yrs||0)>=6&&!m.rv&&relPeek(m)>-10&&Math.abs(m.ideo-me.ideo)<.5&&!(A.mt&&A.mt.id==m.id)).map(m=>{const ld=G.ld?.[ch],leader=ld&&(m.id==ld.lead||m.id==ld.min);return{m,s:.4*m.yrs+3*m.amb+2*(m.int||.5)-2*Math.abs(m.ideo-me.ideo)+.05*relPeek(m)+(leader?3:0)}}).sort((a,b)=>b.s-a.s||a.m.id-b.m.id).slice(0,4)}
 function mtP(m){const me=G.me;return cl(.28+.02*relPeek(m)+.2*(1-Math.abs(m.ideo-me.ideo))+(m.cat==me.exp?.1:0)+.001*(me.nid||0)-.12*(m.amb>.7?1:0),.1,.85)}
-function mtAsk(mid){const A=wrS(),m=who(mid);if(!m||m.P||m.out?.how==="died"||G.off<0)return;if(A.mt){const prior=who(A.mt.id);if(!prior||prior.out?.how==="died")mtEnd(prior?"they have died":"they are no longer available")}if(A.mt){msg="You already have a mentor.";return render()}
+function mtAsk(mid){
+ if(currentMentor()){msg="You already have a mentor.";return render()}
+ const m=who(mid);
+ if(!m||!mtCands().some(c=>c.m.id===mid)){msg="That mentorship request is no longer available.";return render()}
+ const A=wrS();
+ if(A.mt&&!currentMentor())mtEnd("they are no longer available");
  if(G.n.q-A.mq<4){msg="You asked recently; a request that keeps coming back looks needy. Wait a year.";return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.mq=G.n.q;
  if(hn(mid,G.n.q*7+3)<mtP(m)){A.mt={id:mid,q:G.n.q,n:0,mq:-9,in:[]};remember(m,"mentor",3,"agreed to mentor you",0);chron(m,`Took ${G.me.nm} under their wing`);digest(`${m.nm} agrees to be your mentor.`);msg=`${m.nm} agrees to mentor you. Meet them each quarter; they will vouch for you with people who do not know you yet.`}
  else{remember(m,"note",-.2,"you asked them to mentor you before they knew you well enough",0);msg=`${m.nm} says it is too early: they want to see you deliver something first.`}render()}
-function mtMeet(){const A=wrS(),m=A.mt&&who(A.mt.id);if(!m||m.out?.how==="died"){if(A.mt)mtEnd(m?"they have died":"they are no longer available");msg="You have no mentor.";return render()}
- if(A.mt.mq==G.n.q){msg=`You have already met ${m.nm} this quarter.`;return render()}if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.mt.mq=G.n.q;A.mt.n++;
- remember(m,"mentor",+(1.2*cl(1-relPeek(m)/50,.15,1)).toFixed(2),"met with you for advice",0);/* a close tie grows slowly: the tenth coffee counts for less than the first */let t="";
- const ch=pch();
- if(A.mt.n%2==0&&ch&&G.cm&&Array.isArray(G.cm[ch])){const ld=G.ld&&G.ld[ch],ids=[ld&&ld.lead,ld&&ld.min,...G.cm[ch].map(c=>c.chair)].filter(id=>id!=null&&id!=0&&id!=m.id),pool=[...ids.map(who),...members(ch).filter(x=>!x.P&&(x.yrs||0)>=4)].filter(x=>x&&!x.P&&x.id!=m.id&&x.p==G.me.p&&!A.mt.in.includes(x.id)&&relPeek(x)<20),c=pool.sort((a,b)=>(ids.includes(b.id)-ids.includes(a.id))||relPeek(a)-relPeek(b)||a.id-b.id)[0];
-  if(c){A.mt.in.push(c.id);remember(c,"note",2.5,`${m.nm} vouched for you`,0);t=` ${m.nm} also made a call to ${c.nm} on your behalf.`}}
- msg=`You spent an afternoon with ${m.nm}.${t}`;render()}
+function mtMeet(expectedId){
+ const mt=G.me.al?.mt,m=currentMentor();
+ if(expectedId!=null&&mt?.id!==expectedId){msg="This meeting is no longer available.";return render()}
+ if(!m){if(mt)mtEnd("they are no longer available");msg="You have no mentor.";return render()}
+ if(mt.mq===G.n.q){msg=`You have already met ${m.nm} this quarter.`;return render()}
+ if(G.cap<1){msg="Your schedule is full this quarter.";return render()}
+ const n=(mt.n||0)+1,prior=Array.isArray(mt.in)?mt.in:[];
+ const colleague=n%2===0?mtIntroduction(m,prior):null;
+ G.cap--;mt.mq=G.n.q;mt.n=n;mt.in=prior;
+ remember(m,"mentor",+(1.2*cl(1-relPeek(m)/50,.15,1)).toFixed(2),"met with you for advice",0);
+ msg=`You spent an afternoon with ${m.nm}.`;
+ if(colleague){
+  prior.push(colleague.id);remember(colleague,"note",2.5,`${m.nm} vouched for you`,0);
+  msg+=` ${m.nm} also made a call to ${colleague.nm} on your behalf.`
+ }
+ render()
+}
 function mtEnd(why){const A=wrS();if(!A.mt)return;const m=who(A.mt.id);A.mt=null;if(why)digest(m?`${m.nm} is no longer your mentor: ${why}`:"Your mentor is no longer available. You can ask another colleague after the usual waiting period.")}
 // the junior colleague who asks you to take them on
 function currentMentee(m){
  const ch=pch(),prior=G.me.al?.pr||[];
- return !!(ch&&m&&!m.P&&m.out?.how!=="died"&&members(ch).includes(m)&&!prior.includes(m.id)&&prior.length<2)
+ return !!(ch&&mentoringMember(m)&&members(ch).includes(m)&&!prior.includes(m.id)&&prior.length<2)
 }
 function wrMentee(it,oid,m,done){
+ if(oid!=="yes"&&oid!=="no")return;
  // Historical people remain resolvable by who(); an unavailable inviter cannot accept a new commitment.
  if(!currentMentee(m))return done("That mentorship invitation is no longer available.");
  const A=wrS();if(oid=="yes"){if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.pr=(A.pr||[]).concat(m.id);remember(m,"mentor",4,"you agreed to mentor them",0);chron(m,`Was mentored by ${G.me.nm}`);return done(`You took ${m.nm} on. They will remember who gave them a start.`)}
  remember(m,"note",-.4,"you turned them down when they asked for guidance",0);done("You declined.")}
 function wrTick(){const me=G.me,A=me.al;if(A)A.xp=+(A.xp*.985).toFixed(2);
- // The historical pool keeps deceased people resolvable; close the active tie even between offices.
- if(A&&A.mt&&who(A.mt.id)?.out?.how==="died")mtEnd("they have died");if(G.off<0)return;
- if(A&&A.mt){const m=who(A.mt.id);if(!m)mtEnd("they are no longer available");else if(!m.id||relOf(m)<0)mtEnd("the relationship has soured")}
- for(const id of A?A.pr||[]:[]){const m=who(id);if(m&&!m.P&&(m.hi||0)>=1&&!(A.pd||[]).includes(id)){A.pd=(A.pd||[]).concat(id);digest(`${m.nm}, whom you mentored, has moved up.`);pub("press",.3,`${m.nm}, whom you mentored, has moved up`)}}
- if(pch()&&(me.yrs||0)>=6&&((A&&A.pr)||[]).length<2&&G.n.q%2==0&&hn(me.id||1,G.n.q+211)<.25){const ch=pch(),c=members(ch).filter(m=>!m.P&&m.p==me.p&&(m.yrs||0)<=3&&!((A&&A.pr)||[]).includes(m.id)&&Math.abs(m.ideo-me.ideo)<.5&&!G.inbox.some(i=>i.mid==m.id&&i.sub=="mentee")).sort((a,b)=>a.id-b.id)[0];
+ if(A?.mt&&!currentMentor())mtEnd(who(A.mt.id)?.out?.how==="died"?"they have died":"they are no longer available");
+ if(G.off<0)return;
+ if(A?.mt&&relOf(currentMentor())<0)mtEnd("the relationship has soured")
+ for(const id of A?A.pr||[]:[]){const m=who(id);if(m&&!m.P&&m.out?.how!=="died"&&(m.hi||0)>=1&&!(A.pd||[]).includes(id)){A.pd=(A.pd||[]).concat(id);digest(`${m.nm}, whom you mentored, has moved up.`);pub("press",.3,`${m.nm}, whom you mentored, has moved up`)}}
+ if(pch()&&(me.yrs||0)>=6&&((A&&A.pr)||[]).length<2&&G.n.q%2==0&&hn(me.id||1,G.n.q+211)<.25){const ch=pch(),c=members(ch).filter(m=>mentoringMember(m)&&m.p==me.p&&(m.yrs||0)<=3&&!((A&&A.pr)||[]).includes(m.id)&&Math.abs(m.ideo-me.ideo)<.5&&!G.inbox.some(i=>i.mid==m.id&&i.sub=="mentee")).sort((a,b)=>a.id-b.id)[0];
   if(c)post("ask",{key:"mn"+c.id,mid:c.id,sub:"mentee",t:`${c.nm} asks you for guidance`,body:`${c.nm} (${c.p}), in their first years in the ${CHN[ch]}, wants to learn from you how the place works. Taking them on costs you a slot; they will remember who gave them a start.`,why:"Mentoring builds a lasting tie that outlasts most favors, and a protégé votes with people who helped them.",dl:3,opts:[{id:"yes",l:"Take them on (1 slot)"},{id:"no",l:"Decline"}],pri:1})}}
 // ---- the campaign: allies endorse a run for higher office
 function wrSlate(C,s){const me=G.me,A=me.al;if(!A)return[];const out=[];let t=0;
@@ -150,11 +183,11 @@ function coH(b){if(!["committee","calendar"].includes(b.st)||pch()!=b.ch||G.off<
  return`<div class="n"><b>Co-sponsors</b> <small>${have.length?`${names} and the sponsor ${esc(sp.nm)}. `:""}Putting your name on ${esc(sp.nm)}’s bill (1 slot) earns their lasting goodwill${sp.p!=G.me.p?`; it is a visible step across the aisle, and your own leaders will not like it`:""}.</small> ${have.includes(G.me)?"<small class='m'>You are a co-sponsor.</small>":`<button class="s" onclick="cosJoin(${b.id})">Sign on as a co-sponsor (1 slot)</button>`}</div>`}
 // the People tab card: the service record, the mentor, protégés and the cross-party record
 function wrCard(){if(!G.me||G.off==null)return"";const me=G.me,A=me.al||{xp:0,pr:[],mt:null},S=svPeek(),f1=x=>(Math.round(x*10)/10);
- const yrs=n=>`${f1(n)} year${f1(n)==1?"":"s"}`,mt=A.mt&&who(A.mt.id),cands=!mt&&G.off>=0&&G.n.q-(A.mq==null?-9:A.mq)>=4?mtCands():[];
+ const yrs=n=>`${f1(n)} year${f1(n)==1?"":"s"}`,mt=currentMentor(),cands=!mt&&pch()&&G.n.q-(A.mq==null?-9:A.mq)>=4?mtCands():[];
  const rows=[];
  rows.push(`<div class="row n"><span><b>Service record</b><br><small class="m">${yrs(S.tot)} in public office in all${G.off>=0?`; ${yrs(S.run)} in your current stint, which sets your seniority`:S.lq!=null?`; out of office for ${yrs(S.gap/4)} since your last term, but the record, your allies and part of your name recognition remain`:""}${S.d?`; ${S.d} defeat${S.d==1?"":"s"}`:""}.</small></span></div>`);
- if(mt)rows.push(`<div class="row n"><span><b>Mentor:</b> ${PB(mt.p)} <button class="lnk" onclick="openPro(${mt.id})">${esc(mt.nm)}</button> <small class="m">${relLbl(mt)} · ${A.mt.n} meeting${A.mt.n==1?"":"s"}${A.mt.in&&A.mt.in.length?` · has vouched for you with ${A.mt.in.length} colleague${A.mt.in.length==1?"":"s"}`:""}</small><br><small class="m">Each meeting takes a slot. While you serve in a legislature, every second meeting can lead to an introduction to a leader or senior colleague. Outside the chamber, meetings maintain the relationship.</small></span><button class="s" onclick="mtMeet()" ${A.mt.mq==G.n.q?"disabled":""}>${A.mt.mq==G.n.q?"Met this quarter":"Meet (1 slot)"}</button></div>`);
- else if(G.off>=0)rows.push(`<div class="row n"><span><b>Mentor:</b> <small class="m">none. A senior member of your party can teach you how the chamber works and vouch for you, and will speak for you if you run for higher office. They want to see you deliver first.</small></span></div>${cands.map(c=>`<div class="row"><span>${PB(c.m.p)} <button class="lnk" onclick="openPro(${c.m.id})">${esc(c.m.nm)}</button> <small class="m">${c.m.yrs} years · ${relLbl(c.m)} · ${mtP(c.m)>=.5?"may well say yes":mtP(c.m)>=.3?"could go either way":"unlikely yet"}</small></span><button class="s" onclick="mtAsk(${c.m.id})">Ask (1 slot)</button></div>`).join("")}`);
+ if(mt)rows.push(`<div class="row n"><span><b>Mentor:</b> ${PB(mt.p)} <button class="lnk" onclick="openPro(${mt.id})">${esc(mt.nm)}</button> <small class="m">${relLbl(mt)} · ${A.mt.n} meeting${A.mt.n==1?"":"s"}${A.mt.in&&A.mt.in.length?` · has vouched for you with ${A.mt.in.length} colleague${A.mt.in.length==1?"":"s"}`:""}</small><br><small class="m">Each meeting takes a slot. ${pch()&&mt.out?.how!=="retired"?"Every second meeting can lead to an introduction to a current leader or senior colleague.":"Meetings maintain the relationship without arranging a chamber introduction."}</small></span><button class="s" onclick="mtMeet(${mt.id})" ${A.mt.mq==G.n.q?"disabled":""}>${A.mt.mq==G.n.q?"Met this quarter":"Meet (1 slot)"}</button></div>`);
+ else if(pch())rows.push(`<div class="row n"><span><b>Mentor:</b> <small class="m">none. A senior member of your party can teach you how the chamber works and vouch for you, and will speak for you if you run for higher office. They want to see you deliver first.</small></span></div>${cands.map(c=>`<div class="row"><span>${PB(c.m.p)} <button class="lnk" onclick="openPro(${c.m.id})">${esc(c.m.nm)}</button> <small class="m">${c.m.yrs} years · ${relLbl(c.m)} · ${mtP(c.m)>=.5?"may well say yes":mtP(c.m)>=.3?"could go either way":"unlikely yet"}</small></span><button class="s" onclick="mtAsk(${c.m.id})">Ask (1 slot)</button></div>`).join("")}`);
  const pr=(A.pr||[]).map(who).filter(m=>m&&!m.P);if(pr.length)rows.push(`<div class="row n"><span><b>Protégés:</b> ${pr.map(m=>`${PB(m.p)} <button class="lnk" onclick="openPro(${m.id})">${esc(m.nm)}</button>`).join(", ")}</span></div>`);
  if(G.off>=0){const T=wrTies().slice(0,5);if(T.length)rows.push(`<div class="row n"><span><b>Your network</b> <small class="m">(${wrTies().length} people across the chambers and the governors' offices; ties you do not renew fade, but serving together leaves a bond that lasts)</small></span><button class="s" style="white-space:nowrap;flex:none" onclick="wrRound()" ${A.rd==G.n.q?"disabled":""}>${A.rd==G.n.q?"Called this quarter":"Call round · 1 slot"}</button></div>${T.map(x=>`<div class="row"><span>${PB(x.m.p)} <button class="lnk" onclick="openPro(${x.m.id})">${esc(x.m.nm)}</button> <small class="m">${esc(ROLEN[x.role]||FNAME(x.m.fac))}${x.m.st?" · "+x.m.st:""} · ${relLbl(x.m)}${x.lt?" · lasting bond":""}</small></span><button class="s" style="white-space:nowrap;flex:none" onclick="wrReach(${x.m.id})" ${x.cool?"disabled":""}>${x.cool?"In touch":"Visit · 1 slot"}</button></div>`).join("")}`)}
  const x=cl(A.xp||0,0,6);rows.push(`<div class="row n"><span><b>Record of working across party lines:</b> <small class="m">${x<.5?"none yet":x<2?"a few joint bills":x<4?"an established record":"a well-known bridge-builder"}. It helps in competitive general elections and is held against you in partisan primaries; it fades slowly if not renewed.</small></span></div>`);

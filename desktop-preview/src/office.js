@@ -418,7 +418,7 @@ function slotInvitation(it){
 function clotureOfferClosed(it,b){if(it.k!=="floor"||it.sub!=="clot")return false;
  const d=b?.cdoffer;return !b||!G.bills.includes(b)||b.ch!=="USS"||b.st!=="calendar"||b.clo||b.cdeal||b.sp?.id!==0||!d||
   (it.attempt!=null&&it.attempt!==d.attempt)||(d.base!=null&&d.base!==JSON.stringify(b.ver?.[b.ch]||b.p))}
-function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="open")return;const m=it.mid?who(it.mid):null,b=it.bill?(G.bills.find(x=>x.id==it.bill)||G.done.find(x=>x.id==it.bill)||(G.arch||[]).find(x=>x.id==it.bill)):null;let res="";
+function inboxAct(id,oid,actor){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="open")return;const m=it.mid?who(it.mid):null,b=it.bill?(G.bills.find(x=>x.id==it.bill)||G.done.find(x=>x.id==it.bill)||(G.arch||[]).find(x=>x.id==it.bill)):null;let res="";
  const done=t=>{it.st="done";it.res=t||res;it.end=G.n.q};
  const pending=b&&G.bills.includes(b)&&["committee","calendar","conference"].includes(b.st);
  if(clotureOfferClosed(it,b)){done("That cloture compromise is no longer available.");msg=it.res;return render()}
@@ -426,7 +426,7 @@ function inboxAct(id,oid){const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="ope
     (it.k==="ask"&&it.sub==="trade"&&(!pending||!m||m.P||m.out?.how==="died"||pch()!==b.ch||it.ch&&it.ch!==b.ch))||
     (it.k==="grp"&&(!pending||!G.grp[it.g]||pch()!==b.ch||it.ch&&it.ch!==b.ch))){
   done("This legislative decision is no longer available.");msg=it.res;return render()}
- if(it.k=="sx"){return sxInbox(it,oid,done)}
+ if(it.k=="sx"){return sxInbox(it,oid,done,actor)}
  if(oid=="signask"&&b){it.st="done";it.res="You asked the executive’s office what it would take.";tab="Legislature";CHV=b.ch;G.foc=b.id;return signAsk(b.id)}
  if(it.k==="chair"){
   if(oid==="ok"){const left=b&&b.st=="committee"&&typeof dieIn=="function"?dieIn(b):null;done(b?(left!=null?`You noted it. ${b.t} has about ${left} quarter${left==1?"":"s"} left in committee. Meeting the chair or winning members is how it moves.`:`You noted it. ${b.t} stays where it is until someone acts; its standing is on the Chamber tab.`):"You noted it.");msg=it.res;return render()}
@@ -809,9 +809,25 @@ function sideFx(s0){if(!s0.ie)return[];const n=indNow(),out=[];IND.forEach((r,i)
  return out.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,2)}
 function grpLaw(x,xr){const gs={},rx=[];for(const[g]of GROUPS){const v=x.gs[g];if(Math.abs(v)<.25)continue;gs[g]=+v.toFixed(2);G.grp[g].rel=cl(G.grp[g].rel+v*(xr?4:7),-100,100);rx.push(`${GNAME(g)} ${v>0?"welcomed":"opposed"} it`)}
  if(rx.length)digest(`${rx.slice(0,3).join("; ")}.`);return gs}
-function grpJudge(s,m){const rx=[],cf=.4+.6*lgConf(s).w;for(const g in (s.gs||{})){const c=GCON[g];if(!c)continue;const v=s.gs[g];if(Math.abs(v)<.3)continue;const o=cl(-m[c[0]]/c[1],-1,1);if(Math.abs(o)<.2)continue;
-  const d=Math.abs(v)*o*(v>0?4:2)*cf;G.grp[g].rel=cl(G.grp[g].rel+d,-100,100);rx.push(`${GNAME(g)} ${v>0?(o>0?"credits you with delivering":"says it is not delivering"):(o>0?"concedes it worked":"says it warned you")}`)}
- s.rx=rx;if(rx.length)digest(`${s.t}: ${rx.join("; ")}.`);return rx}
+function grpJudge(s,m){
+ const rx=[],{n,w}=lgConf(s),cf=.4+.6*w;
+ for(const g in (s.gs||{})){
+  const c=GCON[g],v=s.gs[g];
+  if(!c||!Number.isFinite(v)||Math.abs(v)<.3||!Number.isFinite(m[c[0]]))continue;
+  const o=cl(-m[c[0]]/c[1],-1,1);
+  if(Math.abs(o)<.2)continue;
+  // Changes in the local economy can be real without showing that this
+  // law caused them. Keep the group's original stance until there is evidence.
+  if(!s.lg?.[6]||!(n>=2&&w>=.4)){
+   rx.push(`${GNAME(g)} says it is too soon to tell what the law changed`);
+   continue
+  }
+  const d=Math.abs(v)*o*(v>0?4:2)*cf;
+  G.grp[g].rel=cl(G.grp[g].rel+d,-100,100);
+  rx.push(`${GNAME(g)} ${v>0?(o>0?"credits you with delivering":"says it is not delivering"):(o>0?"concedes it worked":"says it warned you")}`)
+ }
+ s.rx=rx;if(rx.length)digest(`${s.t}: ${rx.join("; ")}.`);return rx
+}
 function lawReview(){trRec();for(const s of G.snap){for(const k of[2,12])if(!(s.lg&&s.lg[k])&&G.n.q>=s.q+k)lawLedger(s,k);
   // the promise the record makes: a law is checked again at twelve quarters, and the second reading is reported
   if(!s.done12&&G.n.q>=s.q+12){s.done12=1;if(G.n.q!==s.q+12)continue;const T=lgTwelve(s),e=s.lg[12];

@@ -98,13 +98,49 @@ test("diagnostic leg.duplicate-bills: is quiet in a healthy game and fires on an
 expectFires("an enacted player bill missing from the player's record", "leg.credit", g => g.run("G.done.push({id:987002,t:'Credit Test Act',st:'law',sp:{id:0,p:'D'},req:0,ch:'SH',org:'SH',pass:{SH:1},p:[{t:'sp',k:'edu',d:1}]})"), "missing");
 expectFires("an executive-requested law counted as the player's own", "leg.credit", g => g.run("G.done.push({id:987003,t:'Request Act',st:'law',sp:{id:0,p:'D'},req:1,ch:'SH',org:'SH',pass:{SH:1},p:[{t:'sp',k:'edu',d:1}]});(G.me.acc=G.me.acc||[]).push({q:3,t:'Request Act',iss:[],ch:'SH'})"), "req-credited");
 expectFires("a project opening remembered when no project opened", "mem.premature", g => g.run("members('SH').find(m=>!m.P).mem=[{q:3,k:'help',w:2,t:'you shared the stage at the opening',b:0}]"), "project");
+test("diagnostic mem.premature counts current opening memories after holding office and deduplicates the same person", () => {
+  const g=healthy();
+  g.run(`G.me.held=1;oo().proj=0;
+    const partnerQA=members("SH").find(m=>!m.P);
+    partnerQA.mem=[{t:"you shared the stage when a mobile clinic opened"}];
+    G.pool[partnerQA.id]=JSON.parse(JSON.stringify(partnerQA))`);
+  const check=()=>fire(g,"mem.premature");
+  assert.match(check()[0].actual,/1 memories.*only 0/);
+  g.run("oo().proj=1");
+  assert.deepEqual(check(),[]);
+  g.run("partnerQA.mem.push({t:'you opened a free tutoring program without them'})");
+  assert.match(check()[0].actual,/2 memories.*only 1/);
+  g.run("oo().proj=2");
+  assert.deepEqual(check(),[]);
+});
 expectFires("a passed bill whose recorded vote lost", "leg.rollcall", g => g.run("const b=G.bills[0];b.pass={SH:1};b.ch='SH';b.rc=[{q:'Q1 2027',ch:'SH',kind:'passage',y:10,n:80,p:0,nv:9,t:''}]"));
 expectFires("a vote code of 7", "leg.rollcall", g => g.run("G.USH[0].v=7"));
 expectFires("a committee chair outside the chamber", "leg.committees", g => g.run("G.cm.SH[0].chair=868686"));
-expectFires("a mentor kept after the player became governor", "rel.mentor-office", g => g.run("const m=members('SH').find(x=>!x.P);G.off=1;G.me.al=G.me.al||{xp:0,pr:[],mt:null};G.me.al.mt={id:m.id,q:1,n:2,mq:-9,in:[]}"));
-test("BL-045 (controlled, labeled): the second mentor meeting of a player without a seat throws", () => {
-  const g = healthy(); g.run("const m=members('SH').find(x=>!x.P);G.off=-1;G.cap=3;G.me.al=G.me.al||{xp:0,pr:[],mt:null};G.me.al.mt={id:m.id,q:1,n:1,mq:-9,in:[]};render=function(){}");
-  assert.throws(() => g.run("mtMeet()"), /reading 'map'/, "the defect is present: this assertion is to be inverted when Claude 1 fixes it");
+test("BL-045 checks the actual meeting outside the legislature without editing the player's career", () => {
+  const g = healthy();
+  g.run("const m=members('SH').find(x=>!x.P);G.cap=3;G.me.al={xp:0,pr:[],mt:{id:m.id,q:1,n:1,mq:-9,in:[]}};render=function(){}");
+  for (const off of [-1,1,2]) {
+    g.run("G.off="+off);
+    const before = g.run("saveText()");
+    assert.deepEqual(ids(fire(g, "rel.mentor-office")), []);
+    assert.equal(g.run("saveText()"), before);
+    g.run("mtMeet();mtMeet()");
+    assert.equal(g.run("G.cap"), 2);
+    assert.equal(g.run("G.me.al.mt.n"), 2);
+    assert.equal(g.run("G.me.al.mt.in.length"), 0);
+    g.run("G.cap=3;G.me.al.mt.mq=-9;G.me.al.mt.n=1");
+  }
+  const original = D.hooks.load;
+  try {
+    for (const defect of ["G.cm[pch()].map(c=>c.chair)", "G.cap--", "G.me.al.mt.in.push(77)"]) {
+      D.hooks.load = () => {
+        const copy = original();
+        copy.run("const realMeet=mtMeet;mtMeet=()=>{realMeet();"+defect+"}");
+        return copy;
+      };
+      assert.ok(ids(fire(g,"rel.mentor-office")).includes("rel.mentor-office:mentor-out"),defect);
+    }
+  } finally { D.hooks.load = original; }
 });
 // ------------------------------------------------------------------ memories, references, polls
 expectFires("a memory with NaN weight", "mem.entries", g => g.run("G.USH[10].mem.push({q:2,k:'help',w:NaN,t:'x',b:0})"));
@@ -255,7 +291,21 @@ test("publish.js writes a report to a results branch of a remote without touchin
 test("diagnostic law.ledger-null: fires when an empty law is judged to have worked, stays quiet when the verdict is 'no visible effect'", () => {
   const { ledgerNull } = require("../tools/qa/diag/checks-world.js");
   const stub = v => `typeof hhNow=="undefined"&&(hhNow=()=>({h:[],o:[]}));lgStory=()=>({v:${JSON.stringify(v)},g:["households gained"],b:[]})`;
-  assert.match(ledgerNull(stub({ k: "good", l: "Working" })) || "", /a law with no provisions was judged Working 6 in 6 worlds/);
+  const fault = `const judge=grpJudge;
+    grpJudge=(s,m)=>{
+      const result=judge(s,m);
+      if(s.id===99999&&s.gs.lab){
+        if(m.du<0)result.push("Labor credits you with delivering");
+        else G.grp.lab.rel-=.5;
+      }
+      return result
+    }`;
+  const finding=ledgerNull(stub({k:"good",l:"Working"})+";"+fault);
+  assert.match(finding || "",/a law with no provisions was judged Working 6 in 6 worlds/);
+  assert.match(finding || "",/weak-evidence group checks failed/);
+  assert.ok(ledgerNull.last.groupFailures>=12,"both unsupported praise and silent punishment are detected");
   assert.equal(ledgerNull(stub({ k: "flat", l: "No visible effect" })), null, "a verdict that claims nothing passes");
+  assert.ok(ledgerNull.last.groupChecks>=12);
+  assert.equal(ledgerNull.last.groupFailures,0);
   assert.equal(D.REGISTRY.filter(c => c.id === "law.ledger-null").length, 1, "the check is registered once");
 });

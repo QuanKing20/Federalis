@@ -1,18 +1,25 @@
 "use strict";
 // Milestone 9 presentation: case files (paper dossier folders), the front pages of three outlets, and the living desk on the Office tab.
 let SXV=null;
-const sxKc=s=>(SXC[s.k]||SXC.clo)[0],sxBdg=(k,c)=>`<span class="bdg" style="--k:${c}">${ic(CAST_ICON[k]||"people",18)}</span>`;
+const sxKc=s=>(SXC[s.k]||SXC.gen)[0],sxBdg=(k,c)=>`<span class="bdg" style="--k:${c}">${ic(CAST_ICON[k]||"people",18)}</span>`;
 function sxCastH(s){return Object.values(s.cast).map(c=>{const e=sxEnt(c);if(!e)return"";const m=c.k=="p"?who(c.id):null,rel=e.o?relLbl(e.o):c.k=="g"?(e.rel>=20?"friendly":e.rel<=-20?"hostile":"neutral"):"";
   return`<div class="cc">${m?`<button class="lnk" onclick="openPro(${m.id})" aria-label="Open profile">${portrait(m,38)}</button>`:sxBdg(c.k,sxKc(s))}<span><b>${esc(e.nm)}</b><br><small class="m">${esc(e.sub)}${rel?" · "+esc(rel):""}</small></span></div>`}).join("")}
 function sxDecH(s){const st=sxStatus(s),a=st.a;if(!a)return st.k=="outcome"?"":`<p class="m dec0">${st.k=="wait"?"You have made your move. The people involved will respond; watch the file and the papers.":st.k=="read"&&s.sc!=G.home?"This is not your state's case. You can follow it here and weigh in below.":"Nothing needs your decision right now. The case is developing, and you will be told when it does."}</p>`;
  const left=st.left;return`<div class="dec" style="--k:${sxKc(s)}"><div class="row"><b>${esc(a.t)}</b><small class="m">${left<=0?"decide this quarter":left==1?"by next quarter":left+" quarters left"}</small></div><p>${esc(a.body)}</p><p class="why"><b>Why it matters:</b> ${esc(a.why)}</p>
  ${sxOptsH(s,a)}</div>`}
 function sxPressH(s){const X=G.sx.pr.filter(p=>p.sid==s.id).slice(0,3);return X.length?`<div class="sxpr">${X.map(p=>`<div><small class="tag" style="color:${OUT[p.o].c}">${esc(OUT[p.o].n)}</small> <b>${esc(p.h)}</b><br><small class="m">${esc(p.d.slice(0,170))}${p.d.length>170?"…":""}</small></div>`).join("")}</div>`:""}
-function sxCaseH(s,full){const c=SXC[s.k]||SXC.clo,pastTense=!s.open;
+// A closing player action already includes the result written by sxEnd.
+function sxTimeline(s){
+ return s.log.filter((e,i)=>{
+  const next=s.log[i+1];
+  return e.y||!next?.y||e.q!==next.q||!next.t.endsWith(" — "+e.t)
+ })
+}
+function sxCaseH(s,full){const c=SXC[s.k]||SXC.gen,pastTense=!s.open;
  return`<div class="case ${s.open?"":"closed"}" style="--k:${c[0]}"><div class="tab">${ic(c[1],13)} ${c[2]}</div><span class="stamp ${s.open?"":"res"}">${sxStatus(s).stamp}</span>
  <h3>${esc(s.t||"")}</h3><small class="m">${esc(s.k=="frc"?"National":s.sc==G.home?"Your state":sn(s.sc))} · opened ${qlab(s.q)}${s.open?"":" · closed "+qlab(s.end)}</small>
  <p class="cause"><b>How this started.</b> ${esc(s.why)}</p><div class="cast">${sxCastH(s)}</div>
- <ol class="tl">${s.log.map(e=>`<li class="${e.y?"you":""}"><small class="m">${esc(e.d)}</small> ${esc(e.t)}</li>`).join("")}</ol>
+ <ol class="tl">${sxTimeline(s).map(e=>`<li class="${e.y?"you":""}"><small class="m">${esc(e.d)}</small> ${esc(e.t)}</li>`).join("")}</ol>
  ${full?sxDecH(s):""}${sxPressH(s)}${s.act.length&&!s.open?`<p class="m"><small>Your part: ${s.act.map(a=>esc(a.t)).join("; ")}.</small></p>`:""}
  ${!full&&s.open?`<button class="s" onclick="SXV=${s.id};tab='Stories';render()">Open the file</button>`:""}${full&&s.open&&s.sc!=G.home&&G.off>=0?(s.oth?`<p class="m"><small>You have weighed in.</small></p>`:`<div class="dec" style="--k:${c[0]}"><b>Not your state, but you can weigh in</b><div class="opts"><button class="s" onclick="sxOther(${s.id},'call')">Call the governor (1 slot)</button> <button class="s" onclick="sxOther(${s.id},'say')">Make a statement</button></div></div>`):""}</div>`}
 function vSt(){const X=G.sx,open=sxOpen(),home=open.filter(s=>s.sc==G.home),els=open.filter(s=>s.sc!=G.home),sel=SXV!=null?X.st.find(s=>s.id==SXV):null,closed=X.st.filter(s=>!s.open).slice(-4).reverse();
@@ -22,17 +29,17 @@ function vSt(){const X=G.sx,open=sxOpen(),home=open.filter(s=>s.sc==G.home),els=
  <div class="cols"><div>${home.length?home.map(s=>sxCaseH(s,1)).join(""):`<div class="c"><p class="m">No situation in your state is open right now. Advance time: developments arrive as the economy and institutions change.</p></div>`}${sel&&sel.sc!=G.home?sxCaseH(sel,1):""}
  ${closed.length?`<h3 class="sxs">Recently closed</h3>${closed.map(s=>sxCaseH(s,0)).join("")}`:""}</div>
  <div><div class="c"><h3>${ic("news",14)} In the papers</h3><div class="front">${front}</div></div>
- <div class="c"><h3>${ic("map",14)} Around the country</h3>${els.length?els.map(s=>`<div class="n sxl" style="border-left:3px solid ${sxKc(s)}"><small class="tag" style="color:${sxKc(s)}">${(SXC[s.k]||SXC.clo)[2]} · ${sn(s.sc)}</small><br>${esc(s.t||"")}<br><small class="m">${esc((s.log[s.log.length-1]||{}).t||"")}</small><br><button class="s" onclick="SXV=${s.id};render()">Open the file</button></div>`).join(""):`<p class="m">Quiet elsewhere.</p>`}</div>
+ <div class="c"><h3>${ic("map",14)} Around the country</h3>${els.length?els.map(s=>`<div class="n sxl" style="border-left:3px solid ${sxKc(s)}"><small class="tag" style="color:${sxKc(s)}">${(SXC[s.k]||SXC.gen)[2]} · ${sn(s.sc)}</small><br>${esc(s.t||"")}<br><small class="m">${esc((s.log[s.log.length-1]||{}).t||"")}</small><br><button class="s" onclick="SXV=${s.id};render()">Open the file</button></div>`).join(""):`<p class="m">Quiet elsewhere.</p>`}</div>
  <div class="c"><h3>${ic("people",14)} Who remembers you</h3>${rem.length?rem.map(x=>`<div class="n"><b>${esc(x.n)}</b> <small class="m">${x.t} · ${esc(relLbl(x.o))}</small><br><small class="m">“${esc(x.o.mem.slice(-1)[0].t||x.o.mem.slice(-1)[0].k)}”</small></div>`).join(""):`<p class="m">Companies, reporters and governors keep a record of how you treat them. Take part in a story and it will show here.</p>`}</div></div></div>`}
 // ---- the Office desk: breaking item, your open files, today's papers
 function sxOfficeH(){if(!G.sx)return"";const X=G.sx,home=sxOpen().filter(s=>s.sc==G.home),brk=home.find(s=>s.urg&&sxStatus(s).k=="decide")||(X.halt&&sxOpen().find(s=>s.id==X.halt.sid&&sxStatus(s).k=="decide"));
  const seen={},lead=[];for(const p of X.pr){const k=p.sid+"/"+p.q;if(seen[k])seen[k].outs.push(p.o);else lead.push(seen[k]={...p,outs:[p.o]})}lead.length=Math.min(3,lead.length);if(!home.length&&!lead.length)return"";
  return`${brk?`<div class="brk" style="--k:${sxKc(brk)}"><span class="pulse"></span><span><small class="tag">Breaking</small><b>${esc(brk.t)}</b><br><small>${esc((brk.log[brk.log.length-1]||{}).t||"")}</small></span><button onclick="SXV=${brk.id};tab='Stories';render()">${sxStatus(brk).lbl}</button></div>`:""}
- <div class="desk"><div class="c"><h3>${ic("fire",14)} On your desk</h3>${home.length?home.slice().sort((a,b)=>(sxStatus(b).k=="decide")-(sxStatus(a).k=="decide")).slice(0,4).map(s=>`<div class="row n"><span><small class="tag" style="color:${sxKc(s)}">${(SXC[s.k]||SXC.clo)[2]}</small><b>${esc(s.t||"")}</b><br><small class="m">${esc((s.log[s.log.length-1]||{}).t||"")}</small></span><button class="${sxStatus(s).k=="decide"?"":"s"}" onclick="SXV=${s.id};tab='Stories';render()">${sxStatus(s).lbl}</button></div>`).join(""):`<p class="m">No open files. Developments arrive as the world changes.</p>`}</div>
+ <div class="desk"><div class="c"><h3>${ic("fire",14)} On your desk</h3>${home.length?home.slice().sort((a,b)=>(sxStatus(b).k=="decide")-(sxStatus(a).k=="decide")).slice(0,4).map(s=>`<div class="row n"><span><small class="tag" style="color:${sxKc(s)}">${(SXC[s.k]||SXC.gen)[2]}</small><b>${esc(s.t||"")}</b><br><small class="m">${esc((s.log[s.log.length-1]||{}).t||"")}</small></span><button class="${sxStatus(s).k=="decide"?"":"s"}" onclick="SXV=${s.id};tab='Stories';render()">${sxStatus(s).lbl}</button></div>`).join(""):`<p class="m">No open files. Developments arrive as the world changes.</p>`}</div>
  <div class="c papers"><h3>${ic("news",14)} Today’s papers</h3>${lead.length?lead.map(p=>`<div class="hd"><small class="tag" style="color:${OUT[p.o].c}">${esc(p.outs.map(o=>OUT[o].n).join(" · "))}</small><b>${esc(p.h)}</b></div>`).join(""):`<p class="m">Quiet news day.</p>`}</div></div>`}
 
 // options may carry a group label (o.g): they are shown under small headings so a long menu reads as a few choices of different kinds
-function sxOptsH(s,a){const btn=(o,i)=>o.lock?`<button class="s lk" disabled title="${esc(o.lock)}">${esc(o.l)}<small>${esc(o.lock)}</small></button>`:`<button class="${i?"s":""}" onclick="sxDo(${s.id},'${o.id}')">${esc(o.l)}</button>`;
+function sxOptsH(s,a){const btn=(o,i)=>o.lock?`<button class="s lk" disabled title="${esc(o.lock)}">${esc(o.l)}<small>${esc(o.lock)}</small></button>`:`<button class="${i?"s":""}" onclick="sxDo(${s.id},'${o.id}',${s.stg},${s.due},${s.askId??'null'}${Number.isSafeInteger(o.actor)?','+o.actor:''})">${esc(o.l)}</button>`;
  if(!a.opts.some(o=>o.g))return`<div class="opts">${a.opts.map(btn).join(" ")}</div>`;
  const gs=[];a.opts.forEach((o,i)=>{const k=o.g||"Other";let g=gs.find(x=>x.k==k);if(!g)gs.push(g={k,o:[]});g.o.push([o,i])});
  return gs.map(g=>`<div class="og"><small class="m" style="display:block;margin:10px 0 4px;letter-spacing:.08em;text-transform:uppercase">${esc(g.k)}</small><div class="opts">${g.o.map(x=>btn(x[0],x[1])).join(" ")}</div></div>`).join("")}

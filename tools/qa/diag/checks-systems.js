@@ -49,11 +49,19 @@ define({ id: "leg.credit", system: "legislature", sev: "medium", title: "Credit 
 define({ id: "mem.premature", system: "relationships", sev: "medium", title: "A memory describes an achievement that did not happen",
   src: ["src/projects.js:prjDo", "src/projects.js:finish"], expect: "People remember an opening, a ribbon cutting or a shared stage only if the project actually opened; no more such memories exist than completed projects (out-of-office record `oo.proj`).",
   run(P, R) {
-    const re = /(shared the stage at the opening|opened your project without them)/; let n = 0;
-    const people = []; for (const ch of P.CHALL) for (const m of P.members(ch)) people.push(m); for (const id in (P.G.pool || {})) people.push(P.G.pool[id]);
-    const seen = new Set(); for (const m of people) { if (!m || seen.has(m)) continue; seen.add(m); for (const e of (m.mem || [])) if (re.test(e.t || "")) n++; }
-    const done = ((P.G.me.oo || {}).proj || 0) + (P.G.me.held ? 99 : 0);
-    if (n > done) R("project-opening", `${n} memories of a project opening, but only ${(P.G.me.oo || {}).proj || 0} project(s) opened`);
+    // Check both historical and current project wording, including memories
+    // retained after the organizer takes office. A person can also be in the pool.
+    const re = /shared the stage (?:at the opening|when .+ opened)|opened .+ without them/i;
+    const counts = new Map();
+    const visit = m => {
+      if (!m) return;
+      const key = m.id ?? m, count = (m.mem || []).filter(e => re.test(e.t || "")).length;
+      if (count) counts.set(key, Math.max(count, counts.get(key) || 0));
+    };
+    for (const ch of P.CHALL) for (const m of P.members(ch)) visit(m);
+    for (const m of Object.values(P.G.pool || {})) visit(m);
+    const n = [...counts.values()].reduce((a,b) => a+b, 0), done = P.G.me.oo?.proj || 0;
+    if (n > done) R("project-opening", `${n} memories of a project opening, but only ${done} project(s) opened`);
   } });
 
 define({ id: "leg.rollcall", system: "legislature", sev: "high", title: "Recorded roll call does not follow the chamber's rule",
@@ -81,10 +89,27 @@ define({ id: "leg.committees", system: "legislature", sev: "high", title: "Commi
       const seen = new Set(); for (const id of C.mem || []) { if (!ids.has(id)) R("mem-out:" + ch, `${ch} ${C.id}: member ${id} is not in the chamber`); if (seen.has(id)) R("mem-dup:" + ch, `${ch} ${C.id}: member ${id} listed twice`); seen.add(id); } } }
   } });
 
-define({ id: "rel.mentor-office", system: "relationships", sev: "medium", title: "A mentor tie outlives the player's seat in a chamber (governor, president or no office), and its Meet button then throws",
-  src: ["src/alliance.js:mtMeet", "src/alliance.js:wrCard"], expect: "Without a seat the mentor tie is ended (mtEnd) or every mentor action works without a chamber.", when: P => P.G.me && P.G.me.al && P.G.me.al.mt,
+define({ id: "rel.mentor-office", system: "relationships", sev: "medium", title: "A mentor meeting fails outside a legislature",
+  src: ["src/alliance.js:mtMeet", "src/alliance.js:wrCard"], expect: "Away from a chamber a living mentor can meet once per quarter for one slot without a legislative introduction.",
+  when: P => P.G.me?.al?.mt && ![0, 3, 4, 5].includes(P.G.off),
   run(P, R) {
-    if (![0, 3, 4, 5].includes(P.G.off)) R("mentor-out", `the player holds no legislative seat (office ${P.G.off}: -1 none, 1 governor, 2 president) but still has mentor ${P.G.me.al.mt.id} after ${P.G.me.al.mt.n} meeting(s); "Meet" is shown and its second meeting reads G.cm[pch()] and there is no chamber to read committees from`);
+    // Reproduce the second meeting even if the last live action used the
+    // schedule. A disposable copy keeps the real career and RNG untouched.
+    const copy = hooks.load();
+    const issue = detail => R("mentor-out", `office ${P.G.off}, mentor ${P.G.me.al.mt.id}: ${detail}`);
+    try {
+      copy.run(`G=JSON.parse(${JSON.stringify(JSON.stringify(P.G))});IX=null;relinkMe();render=()=>{}`);
+      const fault = copy.run(`(()=>{
+        const mt=G.me.al.mt,m=who(mt.id);
+        if(!m||m.P||m.out?.how==="died")return "an unavailable mentor is still attached";
+        mt.n=1;mt.mq=G.n.q-1;G.cap=2;const before=JSON.stringify(mt.in||[]);
+        if(!wrCard().includes("mtMeet("))return "the available mentor has no meeting action";
+        mtMeet(mt.id);mtMeet(mt.id);
+        if(G.cap!==1||mt.n!==2||mt.mq!==G.n.q)return "the meeting did not use precisely one slot and one meeting";
+        if(JSON.stringify(mt.in)!==before)return "a meeting introduced a colleague without a seat";
+      })()`);
+      if (fault) issue(fault);
+    } catch (e) { issue("meeting threw " + e.message); }
   } });
 
 // ------------------------------------------------------------------ memories and relationships
