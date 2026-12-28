@@ -1,7 +1,7 @@
 {
  "_meta": {
   "measured": "2026-12-28",
-  "how": "Updated 62 long suites using the average of matched test durations from successful GitHub runs 52242771966 and 52242835756. Kept prior estimates for other files."
+  "how": "Updated 62 long suites using the average of matched test durations from successful GitHub runs 52242771966 and 52242835756. Kept prior estimates for other files. Added 8 previously unmeasured long suites from GitHub run 52258200936."
  },
  "files": {
   "ally.test.js": 0.7,
@@ -104,6 +104,14 @@
   "qa-advisor.test.js": 38.9,
   "qa-longcareer.test.js": 27.2,
   "standing-staff.test.js": 21.5,
-  "storylines.test.js": 184.9
+  "storylines.test.js": 184.9,
+  "cabinet-confirmation-balance.test.js": 122.7,
+  "court-confirmation-balance.test.js": 384.9,
+  "desk-repeats.test.js": 60.9,
+  "leaders-surname-1227.test.js": 36.2,
+  "election-headlines.test.js": 94.5,
+  "faces-1225.test.js": 35.8,
+  "meaningful-choices.test.js": 21.1,
+  "rival-out-of-office.test.js": 53.8
  }
 }
