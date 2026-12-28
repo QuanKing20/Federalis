@@ -123,13 +123,14 @@
   }
   const chip = (k, txt) => `<em class="ch67-chip" data-k="${E(k)}">${E(txt)}</em>`;
   const lvl = L => L.fed || /^\[Federal\]/.test(L.title) ? "Federal law" : "State law";
+  const cap1 = s => String(s).replace(/^((?:<[^>]*>)*)([a-z])/, (m, a, c) => a + c.toUpperCase());
   function provs(l) {
     const h = G.S[G.home], L = l.L;
     return L.items.map(it => { const c = CH52.itemCat(L, it), why = CH52.itemWhy(L, it);
       const when = [it.st === "pending" && it.start != null ? "starts " + Q(it.start) : "", it.end != null && it.st !== "ended" ? "until " + Q(it.end) : ""].filter(Boolean).join(" · ");
       const applied = lawRecordBoundedNote(it), out = Object.keys(it.out || {}).map(k => (OUTL[k] || k) + " " + big(it.out[k])).join(" · ") || (applied ? "no other outcomes recorded" : "no measurable outcomes yet");
       const cases = (it.blk || []).map(x => "case #" + x.c + (x.m === "void" ? " (struck)" : " (paused)")).join(", ");
-      return `<li class="ch67-prov" data-k="${c}"><div class="ch67-ptop">${chip(c, lab(c))}<span class="ch67-kind">${badge(it.p)}</span>${when ? `<small class="ch67-when">${E(when)}</small>` : ""}</div><p>${D(it.p, h, it.fed)}</p>${why ? `<small class="ch67-why">${E(why)}</small>` : ""}${applied ? `<small class="law-record-applied">${E(applied)}</small>` : ""}<small class="ch67-out">${E(out)}${cases ? " · court record: " + E(cases) : ""}</small></li>`; }).join("");
+      return `<li class="ch67-prov" data-k="${c}"><div class="ch67-ptop">${chip(c, lab(c))}<span class="ch67-kind">${badge(it.p)}</span>${when ? `<small class="ch67-when">${E(when)}</small>` : ""}</div><p>${cap1(D(it.p, h, it.fed))}</p>${why ? `<small class="ch67-why">${E(why)}</small>` : ""}${applied ? `<small class="law-record-applied">${E(applied)}</small>` : ""}<small class="ch67-out">${E(cap1(out))}${cases ? " · court record: " + E(cases) : ""}</small></li>`; }).join("");
   }
   function history(l) {
     const L = l.L, ev = [`<li><time>${E(Q(L.q))}</time><span>Enacted as a ${E(lvl(L).toLowerCase())}${L.ord ? "; created by executive order" : ""}.</span></li>`];
@@ -142,7 +143,7 @@
   }
   function lawDetail(l) {
     const d = el("section", "ch67-detail"); d.dataset.id = l.L.id; d.hidden = true; d.setAttribute("aria-label", l.L.title);
-    d.innerHTML = `<header><small>${E(lvl(l.L))} · enacted ${E(Q(l.L.q))}${l.L.ord ? " · executive order" : ""}</small><h2>${E(l.L.title)}</h2><div>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}</div></header><h3>Provisions (${l.L.items.length})</h3><ul class="ch67-provs">${provs(l)}</ul><h3>History in the record</h3>${history(l)}`;
+    d.innerHTML = `<header><small>${E(lvl(l.L))} · enacted ${E(Q(l.L.q))}${l.L.ord ? " · executive order" : ""}</small><h2>${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}</h2><div>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}</div></header><h3>Provisions (${l.L.items.length})</h3><ul class="ch67-provs">${provs(l)}</ul><h3>History in the record</h3>${history(l)}`;
     const row = el("div", "ch67-actions"); row.append(go("Draft a repeal or amendment", "Draft"), go("Open the Legislature", "Legislature")); if (l.cats.some(k => k === "susp" || k === "struck")) row.append(go("Open the Courts", "Courts")); d.append(row);
     return d;
   }
@@ -218,7 +219,7 @@
     // The eager path is retained only as a paired browser benchmark control.
     const lazyDetails=!window.__ch152EagerLawbook;
     if(!lazyDetails)data.forEach(l => det.append(lawDetail(l)));
-    body.append(reg, det); ws.append(body); { const pn = pendEl(); if (pn) ws.append(pn); } const o = outcomes(orig); if (o) ws.append(o); queueMicrotask(() => wire(ws, data, lazyDetails)); return ws;
+    { const pn = pendEl(); if (pn) { const left = el("div", "ch67-left"); left.append(reg, pn); body.append(left, det); } else body.append(reg, det); } ws.append(body); const o = outcomes(orig); if (o) ws.append(o); queueMicrotask(() => wire(ws, data, lazyDetails)); return ws;
   }
 
   // ---- Laws B: statute book (chapters by year, each law an expandable entry; provisions in place)

@@ -420,6 +420,34 @@ test("launcher: every heading on every page is in the game's own fonts, the Geor
     assert.ok(pend.bills > 0 && pend.n > 0 && pend.n <= 6, "Laws lists bills before the legislature: " + JSON.stringify(pend));
   });
 });
+test("launcher: governor years read correctly: no state sues itself, Laws shows bills beside the lawbook, plain receipts, named roles on a bill, a request goes through a member, prison sparkline matches its load", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me); QREP = null; G.bud = Math.max(G.bud || 0, OFFB[G.off] || 0);
+      ctOpen({ lv: "S", src: "law", t: "Fast-track permits", claim: "fed", own: 1, pl: "state" }, null); ctOpen({ lv: "S", src: "law", t: "Safe Streets Act", claim: "dueproc", own: 1, pl: "state" }, null); });
+    const cs = await p.evaluate(() => G.ct.cs.map(c => c.nm));
+    assert.ok(cs.length >= 2); for (const n of cs) { const [a, b] = n.split(" v. "); assert.notEqual(a, b, "a state cannot sue itself: " + n); assert.ok(!/\bTX\b/.test(n), "state written in full: " + n); }
+    const cl = await p.evaluate(() => { const mk = (id, res, y, n) => ({ id, lv: "S", st: "closed", res, own: 1, nm: "Test Group v. State of Texas", sub: "Act " + id, claim: "commerce", q: G.n.q - 3, end: G.n.q - 1, claim_: 1, provs: [{ i: 0, desc: "x", t: "sp" }], inv: [], lines: [], hist: [{ tier: 2, k: "Supreme Court ruling", inv: y > n ? [0] : [], vt: [{ d: "x", y, n }] }] });
+      G.ct.cs.push(mk(9101, "upheld", 0, 7), mk(9102, "struck", 5, 2), mk(9103, "partial", 2, 5)); tab = "Courts"; render();
+      const x = document.body.innerText; return { up: /Upheld 7–0/.test(x), st: /Struck down 5–2/.test(x), pa: /Partly struck down · lead provision upheld 5–2/.test(x), old: /lead vote|measure upheld/.test(x) }; });
+    assert.deepEqual(cl, { up: true, st: true, pa: true, old: false }, "the winning side's number comes first in every closed ruling");
+    await p.evaluate(() => { const s = G.S[G.home], text = "raise minimum wage by $1", r = parse(text, s, false); enact(s, { t: "Minimum Wage Act", p: r.P, dl: r.dl }, text, G.n.q); tab = "Laws"; render(); }); await p.waitForTimeout(700);
+    const L = await p.evaluate(() => { const pe = document.querySelector(".ch67-left .law-pending"); const q = [...document.querySelectorAll(".ch67-prov p")].map(x => x.textContent.trim()); return { inLeft: !!pe, rows: document.querySelectorAll(".law-pending-row").length, fedInState: /U\.S\./.test(pe ? pe.textContent : ""), lower: q.filter(x => /^[a-z]/.test(x)), h2: [...document.querySelectorAll(".ch67-detail h2")].map(x => x.textContent), notes: [...document.querySelectorAll(".law-record-applied")].map(x => x.textContent) }; });
+    assert.ok(L.inLeft, "bills before the legislature sit under the lawbook list, not below the fold"); assert.ok(L.rows >= 1); assert.ok(!L.fedInState, "a governor sees the state's bills");
+    assert.deepEqual(L.lower, [], "provisions start with a capital"); assert.ok(L.h2.every(x => !/^\[Federal\]/.test(x)), "no [Federal] repeated in the title");
+    assert.ok(L.notes.every(x => !/policy bounds|Last activation/.test(x)), "receipts in plain words: " + L.notes.join("|"));
+    await p.evaluate(() => { tab = "Elections"; render(); }); await p.waitForTimeout(600);
+    const el = await p.evaluate(() => { const a = s => { const e = document.querySelector(s); return e ? +(getComputedStyle(e).backgroundColor.match(/[\d.]+/g)[3] ?? 1) : null; }; const c = document.querySelector(".rk-cd > .c"); return { road: a(".cp-road"), box: c ? getComputedStyle(c).borderTopWidth : "none" }; });
+    assert.ok(el.road >= .9, "the road-ahead table sits on a solid panel, not the photograph: " + el.road); assert.ok(el.box === "none" || el.box === "0px", "no frame inside a frame on the campaign box");
+    await p.evaluate(() => { tab = "Draft"; render(); }); await p.waitForTimeout(500);
+    const d = await p.evaluate(() => document.querySelector(".dfstart") ? document.querySelector(".dfstart").textContent : "");
+    if (d) { assert.ok(!/You have not filed a bill yet/.test(d)); assert.match(d, /files it for you/); assert.ok(!/your district/.test(d)); }
+    const desk = await p.evaluate(() => { const b = G.bills.find(x => x.st === "committee" && x.sp && x.sp.id); b.st = "exec"; b.lvl = "S"; b.carry = (members("SS").find(m => !m.P && m.id !== b.sp.id) || {}).id; return deskH(b).join ? deskH(b).join(" ") : String(deskH(b)); });
+    assert.match(desk, /Introduced by .*carried in the other chamber by/s, "sponsor and second-chamber carrier named as different roles");
+    const tone = await p.evaluate(() => { const s = G.S[G.home], J = s.jx; J.oc = .98; return /#e6b45c/.test(jMine(s, J)); });
+    assert.ok(tone, "a prison at 98% full draws in amber");
+  });
+});
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);

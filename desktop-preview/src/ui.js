@@ -125,9 +125,9 @@ function lawRecordBoundedNote(it){
   amount=r.boundedDelta;unit={mw:"dollars per hour",cmw:"dollars per hour",sp:"dollars per resident",reg:"regulation points",tariff:"percentage points",immig:"percentage points"}[p.t];
  }
  if(unit==null||!Number.isFinite(amount))return "";
- const val=Math.abs(amount).toLocaleString("en-US",{maximumFractionDigits:2});
- const signed=amount>0?"+"+val:amount<0?"−"+val:val;
- return "Last activation: "+signed+(unit==="%"?"%":" "+unit)+" applied; "+(absolute?"target was set against the rate then in force.":"limited by the policy bounds.");
+ const val=Math.abs(amount).toLocaleString("en-US",{maximumFractionDigits:2}),dir=amount>0?"up":amount<0?"down":"unchanged";
+ const money=unit==="dollars per resident"?"$"+val+" per resident":unit==="dollars per hour"?"$"+val+" an hour":unit==="%"?val+"%":val+" "+unit;
+ return "Latest change: "+(amount===0?"none":dir+" "+money)+(absolute?", measured against the rate in force at the time.":", held to the most one provision can move this at once.");
 }
 function lawRecordCounts(L){const counts={};for(const it of L.items){const k=lawRecordInfo(L,it)[0];counts[k]=(counts[k]||0)+1}return counts}
 let LR_SEARCH="",LR_STATUS="all",LR_HOME=null;
@@ -152,7 +152,7 @@ function lawBaselineH(h){
  const tm=k=>typeof calTerm==="function"&&calTerm(G.home,k)?calTerm(G.home,k).replace(" term",""):null,rows=[["Income tax, top rate",f1(h.tx.inc)+"%"],["Sales tax, state rate",f1(h.tx.sal)+"%"],["Corporate tax, top rate",f1(h.tx.corp)+"%"],["Property tax",f1(h.tx.prop)+"%"],["Minimum wage","$"+f2(h.mw)+" an hour"],["Regulation",f1(h.reg)+" on a 0 to 10 scale (5 is typical)"],["State House term",tm("seat")],["State Senate term",tm("ss")],["Governor’s term",tm("gov")]].filter(r=>r[1]);
  return `<div class="c law-baseline"><h3>Rules in force today in ${esc(sn(G.home))}</h3><p class="m">Not a law you passed: the state’s current tax rates, wage floor and terms of office. Only a law, a court or an election changes them.</p><div class="law-register-summary" style="grid-template-columns:repeat(3,1fr)">${rows.map(r=>`<div><b>${esc(r[1])}</b><small>${esc(r[0])}</small></div>`).join("")}</div></div>`}
 // What is before the legislature now (pure: reads G.bills, creates nothing). A new player's lawbook is empty; this shows where the law is being made.
-function lawPendingH(){try{const ST_ORD={exec:0,conference:1,calendar:2,committee:3},L=(G.bills||[]).filter(b=>Object.hasOwn(ST_ORD,b.st)&&(!b.lvl||(b.lvl==="F")===!!isFedCh(b.ch))).sort((a,b)=>ST_ORD[a.st]-ST_ORD[b.st]||a.id-b.id);if(!L.length)return"";
+function lawPendingH(){try{const ST_ORD={exec:0,conference:1,calendar:2,committee:3},L=(G.bills||[]).filter(b=>Object.hasOwn(ST_ORD,b.st)&&(b.lvl?b.lvl==="F":!!isFedCh(b.ch))===(G.off===2||G.off===4||G.off===5)).sort((a,b)=>ST_ORD[a.st]-ST_ORD[b.st]||a.id-b.id);if(!L.length)return"";
  const row=b=>{const sp=b.sp&&b.sp.id?who(b.sp.id):null;return`<div class="law-pending-row"><span><b>${esc(b.t)}</b><small>${esc(STG[b.st]||b.st)} · ${esc(CHN[b.ch]||"")} · ${b.sp&&b.sp.id===0?"your bill":sp?esc(sp.nm)+" ("+esc(sp.p)+")":"leadership"}</small></span><button class="s" onclick="tab='Legislature';CHV='${b.ch}';G.foc=${b.id};render()">Open</button></div>`};
  return`<section class="doc law-pending" aria-label="Before the legislature"><h3>Before the legislature <small class="m">${L.length} bill${L.length===1?"":"s"} not yet law</small></h3>${L.slice(0,6).map(row).join("")}${L.length>6?`<p class="m">and ${L.length-6} more in the Chamber.</p>`:""}</section>`}catch(e){return""}}
 function vLaws(){const h=G.S[G.home],qn=q=>qlab(q),big=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?Math.round(n/1e3)+"k":String(Math.round(n*100)/100);
