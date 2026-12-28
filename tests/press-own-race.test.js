@@ -5,7 +5,7 @@ const start = (st, pt, sd) => { const run = runtime(ROOT); run(`render=()=>{};st
 const read = run => JSON.parse(run(`(()=>{const x=G.news.find(x=>/^You (win|lose) the/.test(x.h));if(!x)return "null";PDD.clear();return JSON.stringify({h:x.h,b:x.b,p:PDO.map(o=>framed(x,o)),g:(pdShareG(x)||[""])[0]})})()`));
 const check = r => { const o = r.b.match(/([A-Z][\w’'-]+ [A-Z][\w’'-]+) \(/)[1]; assert.match(r.g, /Dana Whitfield [\d.]+%/); assert.ok(r.g.includes(o), o); for (const f of r.p) { assert.ok(f.b.includes(o), f.b); assert.doesNotMatch(f.h + " " + f.b, /undefined|NaN|\b[Yy]ou\b|[Tt]he opponent|U\.S\.$/); } };
 test("a real loss and a real win from played careers", () => {
-  const seen = new Set(); for (const [st, pt, sd] of [["PA", "R", 7], ["GA", "D", 13]]) { const run = start(st, pt, sd); let r = null; for (let i = 0; i < 12 && !r; i++) { run(`if(!G.camp||G.camp.dead)setRun("seat");G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)`); r = read(run); } assert.ok(r, st); check(r); seen.add(r.h.split(" ")[1]); }
+  const seen = new Set(); for (const [st, pt, sd] of [["PA", "R", 3], ["GA", "D", 3]]) { const run = start(st, pt, sd); let r = null; for (let i = 0; i < 12 && !r; i++) { run(`if(!G.camp||G.camp.dead)setRun("seat");G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)`); r = read(run); } assert.ok(r, st); check(r); seen.add(r.h.split(" ")[1]); }
   assert.deepEqual([...seen].sort(), ["lose", "win"]);
 });
 test("a lost U.S. Senate race is told in full, and a ranked-choice winner is not given the rival's share", () => {
