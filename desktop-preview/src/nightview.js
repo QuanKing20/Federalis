@@ -471,7 +471,7 @@
     const wl = list.filter(function(c){ return en.wp ? c.p === en.wp : c.n === en.w; })[0];
     const hero = wl ? faceFor(en, wl.n, 112, wl.p) : "";
     const fs = list.length ? shareSplit(list, en, env) : "";
-    return '<div class="res broadcast-result nva-result' + (ro ? ' nva-ro' : '') + ' nva-k-' + escH(kind) + ' nva-w-' + (party ? escH(party.charAt(0).toLowerCase()) : "x") + '"><div class="nva-result-head"><div><div class="broadcast-result-kicker">' + (ro ? (run ? "Runoff result · " + escH(ro.day) : "Last count") : "Official result") +
+    return '<div class="res broadcast-result nva-result nva-k-' + escH(kind) + (ro ? ' nva-ro' : '') + ' nva-w-' + (party ? escH(party.charAt(0).toLowerCase()) : "x") + '"><div class="nva-result-head"><div><div class="broadcast-result-kicker">' + (ro ? (run ? "Runoff result · " + escH(ro.day) : "Last count") : "Official result") +
       (party ? ' · ' + escH(party) : '') + '</div><h3 id="broadcast-winner">' + escH(resultWins(en)) + '</h3>' +
       ((personal || shareLine) ? '<p class="nva-personal">' + escH(personal) + (personal && shareLine ? ' ' : '') + shareLine + '</p>' : '') +
       '</div>' + hero + '<div class="nva-final-stamp">FINAL' + (env.hasFrames ? ' · 100% REPORTING' : '') + '</div></div>' +
