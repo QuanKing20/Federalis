@@ -70,7 +70,7 @@ test("fees and signatures read on 2026-12-28: Alabama, Illinois, South Carolina,
 });
 
 // A Mississippi primary for governor with three candidates; the player's strength is set so that the first ballot is known.
-const runoff = (sd, b) => { start("MS", { pt: "R", sd, nm: "Pat Vale", age: 44 }); run(`G.cash=900;G.me.nid=80;cdFile("gov");var rs=cs(G.camp,G.me);rs.nid=80;rs.end=${b};rs.gnd=60;rs.mo=${b};G.mm=[];tick(1);QRTOLD.clear()`); return JSON.parse(run("JSON.stringify(G.camp.prim.R)")); };
+const runoff = (sd, b) => { start("MS", { pt: "R", sd, nm: "Pat Vale", age: 44 }); run(`G.cash=900;G.me.nid=80;cdFile("gov");var rs=cs(G.camp,G.me);rs.nid=80;rs.end=${b};rs.gnd=60;rs.mo=${b};G.mm=[];tick(1);G.camp.log=G.camp.log.map(e=>({...e}))`); return JSON.parse(run("JSON.stringify(G.camp.prim.R)")); };
 const seen = () => run("JSON.stringify([G.mm,G.inbox.map(i=>[i.t,i.body]),G.camp.log,qrCamp({q:0})])");
 
 test("a runoff is told as a runoff, to the leader and to the second candidate", () => {
@@ -82,7 +82,7 @@ test("a runoff is told as a runoff, to the leader and to the second candidate", 
     const t = seen(), won = pr.win === id; at ? second++ : lead++;
     assert.match(t, /Nobody won a majority on the first ballot/); assert.match(t, /Mississippi law sent the top two to a runoff/);
     assert.match(t, at ? /You came second on the first ballot/ : /You led the first ballot/); assert.match(t, won ? /You won the Republican runoff/ : /Lost the runoff/);
-    run("QRTOLD.clear()"); assert.match(run("qrCamp({q:0})"), won ? /^You win the Republican nomination in a runoff/ : /^You lose the Republican runoff/, "the quarter report leads with it");
+    run("G.camp.log=G.camp.log.map(e=>({...e}))"); assert.match(run("qrCamp({q:0})"), won ? /^You win the Republican nomination in a runoff/ : /^You lose the Republican runoff/, "the quarter report leads with it");
   }
   assert.ok(lead >= 3 && second >= 1, `both seats were tried: leader ${lead}, second ${second}`);
 });
@@ -92,4 +92,11 @@ test("someone running in the race does not endorse a rival in it", () => {
   for (let sd = 1; sd <= 25; sd++) { start("MS", { pt: "R", sd, nm: "Pat Vale", age: 44 }); run('G.cash=900;cdFile("gov");tick(1)');
     const [en, ids] = JSON.parse(run("JSON.stringify([Object.keys(G.camp.en||{}),[...G.camp.hop.D,...G.camp.hop.R].map(c=>String(c.id))])")); n += en.length; for (const e of en) assert.ok(!ids.includes(e), "seed " + sd); }
   assert.ok(n > 20, "endorsements were made: " + n);
+});
+
+test("a senate card gives one next election, not two", () => {
+  let n = 0;
+  for (const st of ["AR", "TN", "MN", "OH", "PA", "FL"]) for (const sd of [21, 22, 23]) { start(st, { sd, age: 40 });
+    const why = run('avail("ss",NEXTY()).why||""'), m = /the next election is (\d{4})/.exec(why); if (!m) continue; n++; assert.equal(run('calNext("ss")'), +m[1], st + " " + sd); }
+  assert.ok(n >= 4, "off-year senate seats were seen: " + n);
 });
