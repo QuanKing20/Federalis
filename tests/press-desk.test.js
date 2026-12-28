@@ -133,6 +133,10 @@ test("a paper never prints the same headline twice in one edition", () => {
   const r = J(CAREERS[0], `(()=>{const n=G.news,q="Q3 2041",b="An auditor obtained invoices showing overbilling at the Department of Health.";G.news=["Kofi Yoder","Beth Yoder","Jo Yoder"].map(a=>({q,h:a+" steered $46 million to favored firms, records show",b}));PDD.clear();PDC.clear();const r=PDO.map(o=>pdDay(q)[o].map(x=>pdWrite(x,o).h)),e=PDO.map(o=>{const p=pressOf(o);return[p.lead,...p.rest].map(x=>framed(x,o).h)});G.news=n;PDD.clear();PDC.clear();return{r,e}})()`);
   for (const L of r.e) assert.equal(new Set(L).size, L.length, L.join(" / "));
 });
+test("a yearly review saved by an older build reads like a new one", () => {
+  const r = plain("2031 in review: Ohio", "Unemployment 2.8% to 3.4%, pay $66.0k to $68.8k (inflation 2.7%), poverty 11.4% to 11.8%, housing ratio 3.41 to 3.40. Target 3.8% = structural 4.8 (jobs demanded are 98.2% of baseline across 9 industries; regulation 3.0/10) −0.2 from weak investment (index 1.06).");
+  assert.equal(r.t, "year"); for (const p of r.p) { assert.doesNotMatch(p.b, /structural|ratio|baseline/); assert.match(p.b, /3\.4%/); }
+});
 test("the coverage check notices a headline nobody wrote a rule for", () => {
   const dir = require("fs").mkdtempSync(path.join(require("os").tmpdir(), "news-")); require("fs").writeFileSync(path.join(dir, "new.js"), 'function f(m){news(`${m.nm} opens a lemonade stand in ${sn(m.st)}`,"It sells lemonade.");news(zz,"x")}');
   const S = sites(dir); assert.equal(S.length, 2); const [h] = examplesOf(S[0])[0]; assert.match(h, /^[A-Z]\w+ [A-Z]\w+ opens a lemonade stand in Ohio$/); assert.equal(plain(h, "It sells lemonade.").t, ""); assert.equal(examplesOf(S[1]).length, 0, "a bare variable asks for an example");
