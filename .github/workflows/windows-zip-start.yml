@@ -82,7 +82,8 @@ jobs:
           & "$d\runtime\node.exe" "$d\tools\runtime-profile\desktop.cjs" --stop; Start-Sleep 3
           if (Get-Page "http://127.0.0.1:47725/index.html") { throw "game still answers after stop" }
           # another Node program is holding the port: it must be left alone and the player told
-          $foreign = Start-Process -FilePath "$d\runtime\node.exe" -ArgumentList '-e','require("http").createServer((q,r)=>r.end("foreign")).listen(47725,"127.0.0.1")' -PassThru -WindowStyle Hidden
+          Set-Content -Path "$env:RUNNER_TEMP\foreign.js" -Value 'require("http").createServer((q,r)=>r.end("foreign")).listen(47725,"127.0.0.1")'
+          $foreign = Start-Process -FilePath "$d\runtime\node.exe" -ArgumentList "`"$env:RUNNER_TEMP\foreign.js`"" -PassThru -WindowStyle Hidden
           Start-Sleep 2
           $f0 = Get-Page "http://127.0.0.1:47725/"; if (-not $f0 -or $f0.Content -ne 'foreign') { throw "test setup: the foreign program is not answering on the port before the launcher starts (exited: $($foreign.HasExited))" }
           $out = cmd /c "`"$d\START-REPUBLIC.cmd`" --no-open < nul 2>&1" | Out-String
