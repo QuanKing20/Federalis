@@ -218,7 +218,7 @@ STY.pvs={gap:3,title:s=>{const b=pnBill(s.d.bid)||(G.done||[]).find(x=>x.id===s.
   sxLog(t,`“${b.t}” reached your desk.`);return t},
  urgent:()=>false,
  step(s){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l){sxEnd(s,"You left the office.");return}
-  if(!b||b.st!=="exec"){const x=b||(G.done||[]).find(y=>y.id===d.bid),h=x&&x.hist&&x.hist[x.hist.length-1];sxEnd(s,x?`${x.st==="law"?"It became law":"It did not become law"}${h?`: ${h.t.replace(/\.$/,"")}`:""}.`:"It left your desk.")}},
+  if(!b||b.st!=="exec"){const x=b||(G.done||[]).find(y=>y.id===d.bid),h=x&&x.hist&&x.hist[x.hist.length-1];sxEnd(s,x?`${x.st==="law"?"It became law":"It did not become law"}${h?`: ${histT(h.t).replace(/\.$/,"")}`:""}.`:"It left your desk.")}},
  ask(s){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b||b.st!=="exec")return null;const sp=s.cast.s&&who(s.cast.s.id),cur=G.act["x"+b.id],opts=[];
   opts.push({id:"sign",l:cur===1?"Sign it (your current decision)":"Sign it",rep:1});opts.push({id:"veto",l:cur===0?"Veto it (your current decision)":"Veto it",rep:1});
   if(sp)opts.push({id:"call",l:`Call ${sp.nm}, who carried it (1 slot)`});opts.push({id:"pub",l:"Explain your decision to the public (1 slot)"});opts.push({id:"ign",l:"Decide later this quarter"});

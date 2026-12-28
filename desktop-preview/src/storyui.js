@@ -56,7 +56,7 @@ function sxCaseH(s,full){const c=SXC[s.k]||SXC.gen,st=sxStatus(s),a=st.a,last=s.
  <details class="case-record"${!full&&s.open?" open":""}><summary>The record</summary>${sxPartH(s)}
  <div class="story-label">How this started</div><p class="cause">${esc(s.why)}</p>
  ${s.prior?`<aside class="case-history"><small class="command-kicker">Earlier case involving the same participants</small><b>${esc(s.prior.t)}</b><small class="m">${esc(qlab(s.prior.end))} · ${esc(s.prior.out)}</small><p class="m">Related history, not necessarily the cause of this new development.</p></aside>`:""}
- <div class="story-label">Developments</div><ol class="tl">${sxTimeline(s).map(e=>`<li class="${e.y?"you":""}"><small class="m">${esc(e.d)}</small> ${esc(e.t)}</li>`).join("")}</ol>
+ <div class="story-label">Developments</div><ol class="tl">${sxTimeline(s).map(e=>`<li class="${e.y?"you":""}"><small class="m">${esc(e.d)}</small> ${esc(histT(e.t))}</li>`).join("")}</ol>
  ${full?sxPressH(s):""}</details>
  ${!full&&s.open?`<button class="s" onclick="sxOpenFile(${s.id})">Open the file</button>`:""}${full&&s.open&&s.sc!=G.home&&G.off>=0?(s.oth?`<p class="m"><small>You have weighed in.</small></p>`:`<div class="dec" style="--k:${c[0]}"><b>Not your state, but you can weigh in</b><div class="opts"><button class="s" ${!sxOtherGov(s)||G.cap<1?'disabled title="'+(!sxOtherGov(s)?'No governor available':'Schedule is full')+'"':''} onclick="sxOther(${s.id},'call')">Call the governor (1 slot)</button> <button class="s" onclick="sxOther(${s.id},'say')">Make a statement</button></div></div>`):""}</article>`}
 

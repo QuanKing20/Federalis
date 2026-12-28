@@ -21,7 +21,7 @@ function histH(b){const rc=b.rcl,M=rc?members(rc.ch):[],maj={},def=[];
  if(rc){for(const p of["D","R"]){const ys=rc.y.filter(i=>(who(i)||{}).p==p).length,ns=rc.n.filter(i=>(who(i)||{}).p==p).length;maj[p]=ys>=ns?1:0}M.forEach(m=>{if(rc.nv&&rc.nv.includes(m.id)||rc.p&&rc.p.includes(m.id))return;const y=rc.y.includes(m.id);if(maj[m.p]!=(y?1:0))def.push(m.id)})}
  const hr=b.hr;
  return`<details><summary>History (${b.hist.length} event${b.hist.length===1?"":"s"})</summary>${hr?`<div class="n"><b>Hearing record</b> <small>${esc(hr.q)} · ${esc(hr.c)}</small>${hr.wit.map(w=>`<div><small>${w.side>0?"▲ for":w.side<0?"▼ against":"● neutral"}${w.ch?" (chair’s witness)":""}</small> <b>${esc(w.nm)}</b>: ${esc(w.say)} <small class="m">(${esc(w.sup)})</small></div>`).join("")}${hr.obj.map(o=>`<div><small>Objection</small> <b>${esc(o.nm)}</b> <small>${esc(o.fac||"")}</small>: “${esc(o.txt)}”</div>`).join("")}</div>`:""}
- ${b.hist.map(e=>`<div class="n"><small>${esc(e.q)} · ${esc(CHN[e.ch])} · ${esc(e.ev)}</small><br>${esc(e.t)}</div>`).join("")}${rc?`<p class="m">Last roll call (${esc(CHN[rc.ch])}, ${esc(rc.kind)}): Yeas ${rc.y.length}, Nays ${rc.n.length}${rc.p&&rc.p.length?`, Present ${rc.p.length}`:""}${rc.nv&&rc.nv.length?`, Not Voting ${rc.nv.length}`:""}. Broke with their party: ${def.length?nameL(def):"none"}.</p>`:""}</details>`}
+ ${b.hist.map(e=>`<div class="n"><small>${esc(e.q)} · ${esc(CHN[e.ch])} · ${esc(e.ev)}</small><br>${esc(histT(e.t))}</div>`).join("")}${rc?`<p class="m">Last roll call (${esc(CHN[rc.ch])}, ${esc(rc.kind)}): Yeas ${rc.y.length}, Nays ${rc.n.length}${rc.p&&rc.p.length?`, Present ${rc.p.length}`:""}${rc.nv&&rc.nv.length?`, Not Voting ${rc.nv.length}`:""}. Broke with their party: ${def.length?nameL(def):"none"}.</p>`:""}</details>`}
 // stage tracker for a bill
 function stages(b){const bi2=chs(FEDQ(b.org)).length>1,S=["Hearing","Markup","Floor"];if(bi2)S.push("Other chamber");S.push("Signature");
  let i=b.st=="law"?S.length:b.st=="exec"?S.length-1:b.ch!=b.org||b.st=="conference"?3:b.st=="calendar"?2:b.hn?1:0;if(!bi2&&i>=3)i=S.length-1;
@@ -593,7 +593,7 @@ function officeRecentH(){
  // A closed decision leaves the desk; its outcome must not leave with it. Show what the office
  // actually did by default, so an unanswered story or request has a visible answer.
  (G.inbox||[]).filter(i=>i.st!="open"&&i.res).sort((a,b)=>(b.end||0)-(a.end||0)).slice(0,3).forEach(i=>add(qlab(i.end!=null?i.end:i.q),`${i.t} — ${i.res}`,0));
- (G.dig||[]).slice(0,8).forEach(x=>{if(!/(you|your|yours)/i.test(String(x.t))&&!String(x.t).includes(officeMeNm()))return;add(x.q,x.t,0)});
+ (G.dig||[]).slice(0,8).forEach(x=>{if(!/(you|your|yours)/i.test(String(x.t))&&!String(x.t).includes(officeMeNm()))return;add(x.q,histT(x.t),0)});
  const L=rows.slice(0,4);
  return L.length?`<section class="c office-recent"><h3>Recently</h3>${L.map(x=>`<div class="n"><small class="m">${esc(x.q)}</small> ${x.hi?"★ ":""}${esc(x.t)}</div>`).join("")}</section>`:""}
 // ---- the desk of someone who holds no office yet (private citizen or community organizer): a real path to the ballot
