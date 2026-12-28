@@ -151,3 +151,36 @@ test("when the seat changes hands, the unanswered farewell and bill cards close 
   const open = J(g, `G.inbox.filter(i=>i.st=="open"&&/^lt/.test(i.sub||"")).map(i=>i.sub)`);
   assert.deepEqual(open, ["ltlast"], JSON.stringify(open));
 });
+test("a retiring player is asked whom to back for the seat; the backed person takes it, and no backing leaves the party's newcomer", () => {
+  const run = back => {
+    const g = setup(); toWindow(g);
+    g.run(`(()=>{let n=0;while(ltOn()&&ltOn().left>2&&n++<6)tick();tick();ltTick()})()`);
+    const c = J(g, `G.inbox.filter(i=>i.sub=="ltback"&&i.st=="open").map(i=>({id:i.id,cands:i.cands,opts:i.opts.map(o=>o.id),t:i.t}))`);
+    return { g, c };
+  };
+  const { g, c } = run(true);
+  assert.equal(c.length, 1, "the successor card is posted without a nominee: " + JSON.stringify(c));
+  assert.ok(c[0].opts.some(o => /^ltb\d+$/.test(o)) && c[0].opts.includes("ltnone"));
+  const id = c[0].cands[0];
+  const r = J(g, `(()=>{G.cap=2;const it=G.inbox.find(i=>i.sub=="ltback");const t=ltAct(it,"ltb${id}");const cap=G.cap;let n=0;while(G.off>=0&&n++<14)tick();const w=members("SH").some(m=>m.id==${id});return{t,cap,w,off:G.off,mem:(who(${id}).mem||[]).some(x=>/backed them/.test(x.t||""))}})()`);
+  assert.equal(r.cap, 1, "costs a slot"); assert.ok(r.mem, "the candidate remembers");
+  assert.ok(r.w, "the backed person holds the seat after the election: " + JSON.stringify(r));
+  const b = run(false);
+  const r2 = J(b.g, `(()=>{const it=G.inbox.find(i=>i.sub=="ltback");ltAct(it,"ltnone");let n=0;while(G.off>=0&&n++<14)tick();return{back:G.me.lt.back,off:G.off}})()`);
+  assert.equal(r2.back, 0);
+});
+test("the card for backing a successor is on the desk, not only in the data", () => {
+  const g = setup(); toWindow(g);
+  g.run(`(()=>{let n=0;while(ltOn()&&ltOn().left>2&&n++<6)tick();tick();ltTick()})()`);
+  assert.ok(J(g, `officeWork().inbox.some(i=>i.sub=="ltback")`));
+});
+test("only people from the player's own state and party are offered for the seat, and with nobody available there is no card and no crash", () => {
+  const g = setup(); toWindow(g);
+  g.run(`(()=>{let n=0;while(ltOn()&&ltOn().left>2&&n++<6)tick();tick();ltTick()})()`);
+  const bad = J(g, `ltCands().filter(m=>m.st!=G.home||m.p!=G.me.p).length`);
+  assert.equal(bad, 0);
+  const g2 = setup(); toWindow(g2);
+  g2.run(`(()=>{for(const k of Object.keys(pool()))delete pool()[k];let n=0;while(ltOn()&&n++<14)tick()})()`);
+  assert.equal(J(g2, `G.inbox.filter(i=>i.sub=="ltback").length`), 0);
+  assert.equal(J(g2, "G.off"), -1, "the player still leaves office normally");
+});
