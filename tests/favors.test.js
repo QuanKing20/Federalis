@@ -13,8 +13,8 @@ test("both sides are listed: who, what and when, with nothing left out", () => {
     const B=fvBook();return{me:B.me.map(x=>[x.nm,x.what,x.note]),them:B.them.map(x=>[x.nm,x.what,x.note]),n:P.slice(0,4).map(m=>m.nm),con:G.con[0].nm,h:fvLedgerH()}})()`);
   assert.equal(r.me.length, 3); assert.equal(r.them.length, 2, "a kept promise is no longer owed");
   const me = Object.fromEntries(r.me.map(x => [x[0], x])), them = Object.fromEntries(r.them.map(x => [x[0], x]));
-  assert.match(me[r.n[0]][1], /vote they gave you on credit/); assert.equal(me[r.n[1]][1], "Vote for Clean Water Act"); assert.equal(me[r.con][1], "Act on housing"); assert.match(me[r.con][2], /^Due Q\d 20\d\d\.$/);
-  assert.equal(them[r.n[2]][1], "A favor, for your Yea on Rail Safety Act"); assert.match(them[r.n[2]][2], /^Lapses Q\d 20\d\d\.$/); assert.equal(them[r.n[3]][1], "Their vote on School Aid Act"); assert.match(them[r.n[3]][2], /roll call/);
+  assert.match(me[r.n[0]][1], /vote they gave you on credit/); assert.match(me[r.n[0]][2], /^Repaid with your Yea on a bill they back; they will tell you which\. Lapses Q\d 20\d\d\.$/); assert.equal(me[r.n[1]][1], "Vote for Clean Water Act"); assert.equal(me[r.con][1], "Act on housing"); assert.match(me[r.con][2], /^Due Q\d 20\d\d\.$/);
+  assert.equal(them[r.n[2]][1], "A favor, for your Yea on Rail Safety Act"); assert.match(them[r.n[2]][2], /^Lapses Q\d 20\d\d\.$/); assert.equal(them[r.n[3]][1], "Their vote on School Aid Act"); assert.match(them[r.n[3]][2], /^Comes due at the vote\. The bill is in committee now\.$/);
   assert.match(r.h, /Draft a bill/);
   assert.match(r.h, /You owe 3 · 2 owed to you/); for (const n of r.n) assert.ok(r.h.includes(n));
 });
