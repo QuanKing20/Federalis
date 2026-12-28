@@ -3209,3 +3209,4 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .toasts{top:114px}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body[data-shell="a"] .shell .rail .nv{position:relative}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body[data-shell="a"] .shell .rail .nv .nb{position:absolute;top:0;left:auto;right:0;margin:0;min-width:16px;height:16px;padding:0 4px}
 }
+.mp .pd-nb{white-space:nowrap}

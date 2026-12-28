@@ -142,7 +142,7 @@
    const id=JSON.stringify([x.h,x.b]);if(seen.has(id))return false;
    seen.add(id);
    if(caState.filter==="all")return true;
-   if(!pdRan(x,pub))return false;
+   if(!pdCarried(x,pub))return false;
    const text=x.h+" "+x.b;
    if(caState.filter==="national")return caFed.test(text);
    return text.toLowerCase().includes(loc)||text.split(/[^A-Za-z]+/).includes(G.home);

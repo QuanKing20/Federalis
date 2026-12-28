@@ -37,3 +37,7 @@ Making everything again from the kept cutouts gives the same files byte for byte
 - A poster cannot show hair color beyond light and dark, or eye color.
 - A poster is as good as its painting: people who look alike in the paintings still look alike.
 - The paintings stay in the package because Settings can bring them back. That costs about 30 MB more in the zip.
+
+## Faces for ordinary colleagues (2026-12-28)
+
+New careers do not use thirteen paintings, and the limit below which ordinary colleagues stop getting one did not know that. After ten quarters the player's chamber showed 14, 17, 13, 19, 23 and 19 painted members in six test careers (GA, TX, OH, PA, VA, MI). The thirteen now come off that limit (`castReserve`): 31, 30, 18, 31, 33 and 31. Two more faces of each presentation wait for people who matter for good (`castKeep`), because one 25-year career otherwise left a rival without a face for two quarters. Careers from before keep both limits as they were.
