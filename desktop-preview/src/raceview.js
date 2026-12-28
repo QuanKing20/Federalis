@@ -64,7 +64,7 @@ function rkMoves(d){
   add({k:"vol",grp:"Time",t:"Volunteer weekend",d:"No money needed: volunteers knock doors. Ground organization rises now and fades by about a third each quarter. Once a quarter.",price:"1 slot · +"+f1(driveGain())+" organization",act:"volunteerDrive()",off:cap<1||s.gv===G.n.q,why:s.gv===G.n.q?"Done this quarter.":slotWhy});
   add({k:"press",grp:"Time",t:"Local press",d:"No money needed: pitch local papers, radio and stations. Raises name recognition, more when you have a record to show. Once a quarter.",price:"1 slot · +"+f1(pressGain(s).dn)+" recognition",act:"localPress()",off:cap<1||s.lp===G.n.q,why:s.lp===G.n.q?"Done this quarter.":slotWhy});
   add({k:"town",grp:"Time",t:"Town halls",d:"Listen to voters; standing, and what they care about.",price:"1 slot",act:"outreach()",off:cap<1,why:slotWhy});
-  add({k:"debate",grp:"Time",t:"Debate preparation",d:debateClosed(C)||`${s.prep}/2 sessions done.`,price:"1 slot each",act:"prepDebate()",off:!!debateClosed(C)||cap<1||s.prep>=2,why:debateClosed(C)||(s.prep>=2?"Your team says you are as ready as you can be.":slotWhy)})}
+  add({k:"debate",grp:"Time",t:"Debate preparation",d:debateClosed(C)||`${s.prep}/2 sessions done.${C.ph==="prim"?" They count in the primary and again in the fall debate.":""}`,price:"1 slot each",act:"prepDebate()",off:!!debateClosed(C)||cap<1||s.prep>=2,why:debateClosed(C)||(s.prep>=2?"Your team says you are as ready as you can be.":slotWhy)})}
  if(adTiers(C)[0]===3){const ord=["fund","vol","press","town","debate","fld","rec","att"];out.sort((x,y)=>{const f=k=>{const i=ord.indexOf(k);return i<0?99:i};return f(x.k)-f(y.k)})}
  return out}
 // Every endorsement the shipped screen offers: the first four are visible, the rest are one disclosure away.

@@ -271,7 +271,7 @@ function dangerWatch(C) {
   try {
     const me = G.me, k = contestOffice(C), def = C && (C.seat === me || (G.off >= 0 && C.seat && C.seat.P));
     if (!C || C.dead || !def) return null;
-    const rows = [], add = (lv, t, a, poll) => rows.push({ lv, t, a, ...(poll ? { poll: 1 } : {}) });
+    const rows = [], add = (lv, t, a, poll, keep) => rows.push({ lv, t, a, ...(poll ? { poll: 1 } : {}), ...(keep ? { keep: 1 } : {}) });
     // The nomination comes first: a sitting officeholder can lose the primary before the general election.
     if (C.ph === "prim" && (C.hop[me.p] || []).length > 1) {
       const L = C.hop[me.p], sh = primShares(C, L, me.p), mine = sh[me.id] || 0, top = Math.max(...L.filter(x => x !== me).map(x => sh[x.id] || 0)), rv = L.filter(x => x !== me).sort((a, b) => (sh[b.id] || 0) - (sh[a.id] || 0))[0];
@@ -292,10 +292,14 @@ function dangerWatch(C) {
       add(big ? 0 : lead > 0 ? 1 : 2, lead > 0 ? `${pre}ahead by ${f1(lead)} (${mg})${big ? "" : ", within the margin"}.` : `${pre}behind by ${f1(-lead)} (${mg}).`,
         !big ? "Spend where it moves the poll: ads and the ground game." : pp.und >= 5 ? `A poll is a snapshot: ${pp.und}% had not decided, and real polls in the last weeks typically miss by about 3.5 points on each candidate\u2019s share, roughly twice their stated margin, so a lead can move by about twice that.` : "A poll is a snapshot: real polls in the last weeks typically miss by about 3.5 points on each candidate\u2019s share, roughly twice their stated margin, so a lead can move by about twice that.", true);
     }
+    // The debate is held as the third quarter opens, so sessions count only if they are held before then. The row says so while there is still time.
+    const toDeb = (C.yr - 2027) * 4 + 2 - G.n.q, prep = cs(C, me).prep || 0;
+    if (!C.sp && !C.debated && inRace(C) && !debateClosed(C) && prep < 2 && toDeb >= 1 && toDeb <= 2)
+      add(1, `The debate is ${toDeb === 1 ? "next quarter" : "two quarters away"} and you have held ${prep ? "one of two" : "no"} preparation sessions.`, `${toDeb === 1 ? "This is the last quarter to prepare. " : ""}Hold ${prep ? "the second session" : "up to two sessions"} (one schedule slot each) under Debate preparation; an unprepared candidate can lose points in the poll that follows.`, false, true);
     const worst = Math.max(...rows.map(r => r.lv));
-    const ranked = rows.map((r, i) => ({ ...r, i })).filter(r => r.a || r.lv || r.poll).sort((a, b) => b.lv - a.lv || a.i - b.i), shown = ranked.slice(0, 4), pr0 = ranked.find(r => r.poll);
-    // The published poll is the one number the player can check the others against: it always stays, taking the place of the lowest-ranked other row.
-    if (pr0 && !shown.includes(pr0)) shown[shown.length - 1] = pr0;
+    const ranked = rows.map((r, i) => ({ ...r, i })).filter(r => r.a || r.lv || r.poll).sort((a, b) => b.lv - a.lv || a.i - b.i), must = ranked.filter(r => r.poll || r.keep);
+    // The published poll is the one number the player can check the others against, and the debate has a deadline: both always stay, taking the place of the lowest-ranked other rows.
+    const shown = ranked.filter(r => must.includes(r) || ranked.filter(x => !must.includes(x)).indexOf(r) < 4 - must.length);
     return { lv: worst, rows: shown, head: worst === 2 ? "In danger" : worst === 1 ? "Keep watching" : "Looking safe" };
   } catch (x) { return null; }
 }
