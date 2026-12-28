@@ -15,4 +15,6 @@
 @media(max-width:520px){.chr-box dl{grid-template-columns:1fr;gap:2px}.chr-box dt{margin-top:6px}}
 .meeting-room .conversation-stance{width:auto}
 /* the dossier rebuild supplies its own heading for this section */
-html body [data-slot="personality"] .chr-box>.command-kicker{display:none!important}
+[data-slot="personality"] .chr-box>.command-kicker{display:none}
+[data-slot="personality"] .chr-box{margin:0;padding:0;border:0;border-radius:0;background:none}[data-slot="personality"] .chr-box h3{margin:2px 0 6px}
+html body [data-slot="personality"] .chr-box>.command-kicker,html body [data-slot="personality"] .chr-box>small:first-child{display:none !important}
