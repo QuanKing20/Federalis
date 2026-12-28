@@ -4,7 +4,7 @@ Evidence for the 40-year California zero-win replay and the campaign/progression
 
 - Base: `7e86a6a5a2` (PR #1032, `codex/california-career`). PR #1032's national ad-price/reach fixes are included below this work.
 - Fix checkpoint: `8d096262f5` (source, regression tests, simulation tool and baseline evidence).
-- Evidence files: `docs/career-balance/before.json` (base `7e86a6a5a2`) and `docs/career-balance/after.json` (fix `8d096262f5`).
+- Evidence files: `docs/career-balance/before.json` (base `7e86a6a5a2`), `docs/career-balance/after.json` (fix `8d096262f5`), and the 40-year expansion check: `docs/career-balance/long-before.json` (base `7e86a6a5a2`) and `docs/career-balance/long-after.json` (fixed source `73d296aec0`, source logic same as `8d096262f5`).
 - No production merge. No changes to `tools/qa/play/` strategies or Bot, and no opponent weakening.
 
 ## 1. Reported replay and root causes
@@ -61,6 +61,7 @@ Tool: `tools/qa/career-balance-sim.js`. It uses the repository's own `Bot` and `
 - Strategies: passive `idle` and `cautious`; legislative/incumbent `legislator`; intelligent `statesman` and `networker`; aggressive `climber`.
 - States: OH, TX, NE, CA, VT, FL, NH, WA, KY, NY. Parties: D, R. Difficulty: `safe`, `comp`, `up`. Seeds: 159, 1735, 2221.
 - **4 replays** at 160 quarters (40 years), including the reported CA R seed 159 `climber` replay and the same-seed `statesman`, `networker` and `legislator` careers.
+- **Expanded 40-year matrix**: 96 careers per phase (192 careers across both phases) on the four materially changed strategies (`statesman`, `networker`, `climber`, `legislator`), two additional states (PA, GA), both parties, all three difficulty settings, two new seeds (271, 733), 160 quarters each = 3,416 resolved races across both phases. Passive `idle` and `cautious` were excluded from the long matrix because `idle` was exactly unchanged and `cautious` changed only slightly in the 10-year matrix.
 - 0 crashes and 0 strategy/game exceptions in both runs.
 
 Definitions used in the tables:
@@ -80,8 +81,15 @@ Reproduction:
 node tools/qa/career-balance-sim.js --jobs=8 --quarters=40 --out=docs/career-balance/after.json
 node tools/qa/career-balance-sim.js --replays-only --quarters=160 --out=/tmp/replays-after.json
 
+# Expanded 40-year check (same command on fixed source and base copy of the tool)
+node tools/qa/career-balance-sim.js --jobs=6 --quarters=160 \
+  --strategies=statesman,networker,climber,legislator --states=PA,GA \
+  --parties=D,R --diffs=safe,comp,up --seeds=271,733 --skip-replays \
+  --out=docs/career-balance/long-after.json
+
 # Base 7e86a6a5a2: check out the base, copy this tool in without changing source, then run
 node tools/qa/career-balance-sim.js --jobs=8 --quarters=40 --out=docs/career-balance/before.json
+# and the same expanded command with --out=docs/career-balance/long-before.json
 ```
 
 The full JSON outputs include `meta.commit`, per-group aggregates and the replay election lists.
@@ -180,6 +188,81 @@ Passive `idle` is accurately unchanged (it makes no decisions). `cautious` is ne
 
 The reported `climber` replay after the fixes wins **2052 President, 2056 President and 2064 U.S. House**; it still loses the other 14 races (including all CA governor races). Its improvement comes from no longer receiving stacked public betrayal penalties for private constituent letters; the aggressive strategy itself is unchanged and still runs for the highest office every cycle. `statesman` after the fixes wins **2028 State House, 2030 U.S. House, 2034/2036 State House, 2038 U.S. House, 2040/2044 President, 2050/2052 State House, 2054 U.S. House, 2058/2060 State House, 2062/2064/2066 U.S. House**, and loses the 2032 and 2056 U.S. Senate races. `networker` wins 9 of 18 instead of 10 of 20; its approval floor rises from 13 to 50 and final approval from 17 to 56.
 
+### Expanded 40-year matrix: PA, GA, both parties, all difficulty settings, seeds 271/733
+
+The 10-year matrix answers whether careers progress; this check asks whether longer careers keep improving approval and wins without running into a ceiling or turning uphill races into automatic wins. It runs the same 96 careers on base `7e86a6a5a2` and on the fixed source (`73d296aec0`), with 8 careers per strategy × difficulty cell. The files are `docs/career-balance/long-before.json` and `long-after.json`.
+
+| Measure | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Careers / races | 96 / 1,781 | 96 / 1,635 | -146 races |
+| Election wins | 1,193 | 1,279 | +86 |
+| Win rate | 67.0% | 78.2% | +11.3 pts |
+| Careers with at least one win | 99.0% | 99.0% | 0.0 pts |
+| Reached higher office | 70.8% | 74.0% | +3.1 pts |
+| No progression above State House | 29.2% | 26.0% | -3.1 pts |
+| Never won any election | 1.0% | 1.0% | 0.0 pts |
+| Stagnant | 14.6% | 3.1% | -11.5 pts |
+| Out of office at end | 15.6% | 5.2% | -10.4 pts |
+| Campaign funds exhausted | 100.0% | 100.0% | 0.0 pts |
+| Career with missed filing deadline | 0.0% | 0.0% | 0.0 pts |
+| Average longest losing streak | 4.13 | 2.80 | -1.33 |
+| 5+ consecutive losses | 38.5% | 22.9% | -15.6 pts |
+| Average lowest approval | 12.3 | 43.4 | +31.1 |
+| Average final approval | 23.5 | 60.1 | +36.6 |
+| Average laws enacted | 10.4 | 13.7 | +3.3 |
+| Average bills filed | 31.2 | 32.6 | +1.5 |
+| Crashes / exceptions | 0 / 0 | 0 / 0 | 0 |
+
+By strategy:
+
+| Strategy | Win before | Win after | Higher office before | Higher office after | Final approval before | Final approval after | Min approval before | Min approval after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| statesman | 76.5% | 78.6% | 91.7% | 100.0% | 11.6 | 51.5 | 6.5 | 41.0 |
+| networker | 65.3% | 78.5% | 95.8% | 100.0% | 20.7 | 56.8 | 8.5 | 41.8 |
+| climber | 38.9% | 63.1% | 95.8% | 95.8% | 18.2 | 59.3 | 10.3 | 42.9 |
+| legislator | 83.1% | 89.8% | 0.0% | 0.0% | 43.4 | 72.8 | 24.0 | 47.9 |
+
+By difficulty:
+
+| Difficulty | Win before | Win after | Higher office before | Higher office after | Final approval before | Final approval after | Min approval before | Min approval after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| safe | 78.1% | 86.8% | 75.0% | 75.0% | 22.1 | 61.7 | 12.9 | 43.2 |
+| comp | 63.5% | 76.8% | 68.8% | 71.9% | 28.5 | 59.9 | 13.3 | 44.2 |
+| up | 59.6% | 71.2% | 68.8% | 75.0% | 19.8 | 58.8 | 10.8 | 42.9 |
+
+By party and state:
+
+| Group | Win before | Win after | Higher office before | Higher office after | Final approval before | Final approval after | Min approval before | Min approval after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| D | 71.6% | 84.4% | 75.0% | 75.0% | 21.6 | 59.0 | 9.8 | 42.0 |
+| R | 62.5% | 72.4% | 66.7% | 72.9% | 25.3 | 61.2 | 14.9 | 44.8 |
+| PA | 71.5% | 80.5% | 72.9% | 75.0% | 24.3 | 60.0 | 12.5 | 43.8 |
+| GA | 62.5% | 75.9% | 68.8% | 72.9% | 22.6 | 60.2 | 12.2 | 43.0 |
+
+By strategy × difficulty (8 careers per cell):
+
+| Strategy | Difficulty | Win before | Win after | Final approval before | Final approval after | Min approval before | Min approval after |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| statesman | safe | 89.4% | 92.1% | 6.5 | 50.1 | 5.0 | 38.5 |
+| statesman | comp | 71.1% | 80.8% | 21.0 | 53.5 | 9.4 | 44.0 |
+| statesman | up | 70.3% | 63.3% | 7.3 | 50.9 | 5.0 | 40.4 |
+| networker | safe | 75.9% | 88.1% | 17.0 | 57.6 | 7.4 | 41.8 |
+| networker | comp | 62.1% | 75.2% | 23.9 | 58.5 | 7.9 | 42.8 |
+| networker | up | 58.3% | 72.8% | 21.1 | 54.3 | 10.1 | 41.0 |
+| climber | safe | 43.0% | 63.8% | 16.8 | 59.9 | 9.5 | 43.5 |
+| climber | comp | 34.3% | 61.5% | 19.3 | 59.3 | 9.6 | 42.6 |
+| climber | up | 39.4% | 64.1% | 18.5 | 58.9 | 11.9 | 42.5 |
+| legislator | safe | 100.0% | 100.0% | 48.1 | 79.1 | 29.6 | 48.9 |
+| legislator | comp | 81.9% | 87.5% | 49.8 | 68.4 | 26.3 | 47.3 |
+| legislator | up | 67.3% | 81.9% | 32.4 | 71.0 | 16.3 | 47.6 |
+
+**Overcorrection check:** the gains are large but do not show a global overcorrection.
+
+- **Approval recovers from a floor, not to a ceiling.** Before the fixes, approval collapsed over 40 years to a final average of 23.5 and a lowest average of 12.3; `statesman` ended at 11.6. After the fixes, final approval averages 60.1 (strategy means 51.5–72.8) and lowest approval averages 43.4. No strategy or difficulty group averages 80+ final approval; the highest cell is `legislator/safe` at 79.1 (and that cell was already 100% wins before). The 40-year final approval of 60.1 is close to the 10-year fixed-branch overall average of 57.0, so approval does not keep climbing toward 100 as careers get longer.
+- **Wins rise, but not to automatic victory.** Overall win rate rises 67.0% → 78.2%, but higher-office reach rises only 70.8% → 74.0%, no progression falls only 29.2% → 26.0%, and never-won stays at 1.0%. Difficulty still separates outcomes: 86.8% safe, 76.8% comp, 71.2% up, versus 78.1%/63.5%/59.6% before; uphill still has 28.8% losses. Party and state differences remain (D 84.4% vs R 72.4%; PA 80.5% vs GA 75.9%). No new group reaches 100% except the pre-existing `legislator/safe` cell, and `statesman` uphill actually falls 70.3% → 63.3% (8-career cell; small sample).
+- **Climber improves most, but stays the weakest of the four.** Its win rate rises 38.9% → 63.1% and approval 18.2 → 59.3; it still has the lowest win rate, the longest average losing streak (4.42) and the highest 5+ loss-streak rate (45.8%, down from 70.8%). Aggressive play is viable but not dominant.
+- **Watch list:** `legislator` has the highest approval after the fixes (72.8 overall; 79.1 in safe) and 89.8% win rate; `legislator/up` rises 67.3% → 81.9%. This is a high-safety incumbent lane, not a ceiling hit, but it is where further approval or win changes would overcorrect first. `statesman` uphill and other 8-career cells have wide sampling error, so read those cells as directional only. Full per-career distributions are not in the JSON; the 96-career aggregates and 3,416 races are the evidence base.
+
 ## 4. Regression tests and checks
 
 New tests in `tests/career-balance-recovery.test.js` (all pass after the fixes; they fail on the base source):
@@ -201,7 +284,7 @@ Checks run on the fix checkpoint `8d096262f5`:
 
 ## 5. Limitations
 
-- The 1,080-career matrix is 10 years (40 quarters) per career, not 40 years for every combination; the 40-year evidence is the four same-seed replays. Longer careers and more seeds would narrow the remaining uncertainty.
+- The 1,080-career matrix is 10 years (40 quarters) per career, not 40 years for every combination. The expanded 40-year matrix adds 96 careers per phase on the four changed strategies, PA/GA, both parties, all difficulty settings and seeds 271/733, plus the four CA seed-159 replays; it does not cover every strategy/state combination at 40 years, and each strategy × difficulty long-run cell has only 8 careers.
 - Scripted strategies are not people. `idle` and `cautious` still perform poorly at adverse difficulty because doing nothing or declining every ask is genuinely weak; the fixes do not guarantee wins, weaken opponents or alter strategies.
 - Campaign "bankruptcy" here means an unfunded active campaign after funds were raised, not a formal bankruptcy mechanic; it is unchanged because it is largely a strategy behavior (stopping fundraising after a defeat), not a simulation bug.
 - The `networker` replay shows slightly fewer wins by rate (same 50%) despite a much higher approval floor; long-run outcomes remain seed- and office-dependent.

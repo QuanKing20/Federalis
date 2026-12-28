@@ -13,12 +13,14 @@ const STATES = ["OH", "TX", "NE", "CA", "VT", "FL", "NH", "WA", "KY", "NY"];
 const PARTIES = ["D", "R"];
 const DIFFS = ["safe", "comp", "up"];
 const SEEDS = [159, 1735, 2221];
+const list = (v, d) => v ? String(v).split(",").map(x => x.trim()).filter(Boolean) : d;
+const numList = v => list(v, []).map(Number);
 const LEVEL = { "-1": 0, 0: 1, 3: 2, 4: 2, 5: 3, 1: 3, 2: 4 };
 const OFFICE = { "-1": "Citizen", 0: "State House", 3: "State Senate", 4: "U.S. House", 5: "U.S. Senate", 1: "Governor", 2: "President" };
 
-function buildMatrix(quarters) {
+function buildMatrix(quarters, sel) {
   const tasks = [];
-  for (const strategy of STRATS) for (const st of STATES) for (const pt of PARTIES) for (const se of DIFFS) for (const sd of SEEDS)
+  for (const strategy of sel.strategies) for (const st of sel.states) for (const pt of sel.parties) for (const se of sel.diffs) for (const sd of sel.seeds)
     tasks.push({ strategy, st, pt, se, sd, quarters });
   return tasks;
 }
@@ -115,12 +117,13 @@ if (!isMainThread) {
 } else {
   const args = process.argv.slice(2), opt = Object.fromEntries(args.filter(a => a.startsWith("--")).map(a => { const [k, v] = a.slice(2).split("="); return [k, v === undefined ? true : v]; }));
   const quarters = +(opt.quarters || 40), jobs = +(opt.jobs || Math.min(8, require("node:os").cpus().length)), out = opt.out || "career-balance.json";
+  const sel = { strategies: list(opt.strategies, STRATS), states: list(opt.states, STATES), parties: list(opt.parties, PARTIES), diffs: list(opt.diffs, DIFFS), seeds: numList(opt.seeds).length ? numList(opt.seeds) : SEEDS };
   const replaysOnly = !!opt["replays-only"];
   const t0 = Date.now();
   (async () => {
     let results = [];
     if (!replaysOnly) {
-      let tasks = buildMatrix(quarters); if (opt.limit) tasks = tasks.slice(0, +opt.limit); if (opt.strategy) tasks = tasks.filter(t => t.strategy === opt.strategy);
+      let tasks = buildMatrix(quarters, sel); if (opt.limit) tasks = tasks.slice(0, +opt.limit); if (opt.strategy) tasks = tasks.filter(t => t.strategy === opt.strategy);
       const n = Math.max(1, Math.min(jobs, tasks.length)), chunks = Array.from({ length: n }, () => []);
       tasks.forEach((t, i) => chunks[i % n].push(t));
       const parts = await Promise.all(chunks.map((tc, idx) => new Promise((res, rej) => {
@@ -161,18 +164,18 @@ if (!isMainThread) {
       return o;
     };
     const summary = {
-      meta: { when: new Date().toISOString(), durationSec: +((Date.now() - t0) / 1000).toFixed(1), commit: (() => { try { return cp.execSync("git rev-parse --short HEAD", { cwd: ROOT, encoding: "utf8" }).trim(); } catch (e) { return "unknown"; } })(), quarters, matrix: { strategies: STRATS, states: STATES, parties: PARTIES, difficulties: DIFFS, seeds: SEEDS } },
+      meta: { when: new Date().toISOString(), durationSec: +((Date.now() - t0) / 1000).toFixed(1), commit: (() => { try { return cp.execSync("git rev-parse --short HEAD", { cwd: ROOT, encoding: "utf8" }).trim(); } catch (e) { return "unknown"; } })(), quarters, matrix: { strategies: sel.strategies, states: sel.states, parties: sel.parties, difficulties: sel.diffs, seeds: sel.seeds } },
       overall: agg(results),
       byStrategy: group("strategy"), byDifficulty: group("se"), byParty: group("pt"), byState: group("st"),
-      byStrategyDifficulty: Object.fromEntries(STRATS.map(s => [s, Object.fromEntries(DIFFS.map(d => [d, agg(results.filter(x => x.strategy === s && x.se === d))]))])),
+      byStrategyDifficulty: Object.fromEntries(sel.strategies.map(s => [s, Object.fromEntries(sel.diffs.map(d => [d, agg(results.filter(x => x.strategy === s && x.se === d))]))])),
       replays: replayRes,
     };
     fs.mkdirSync(path.dirname(path.resolve(ROOT, out)), { recursive: true });
     fs.writeFileSync(path.resolve(ROOT, out), JSON.stringify(summary, null, 1));
     console.log(`career simulations: ${results.length} careers x ${quarters}q + ${replayRes.length} replays in ${summary.meta.durationSec}s -> ${out}`);
     console.log("overall", JSON.stringify(summary.overall));
-    for (const s of STRATS) console.log(s.padEnd(11), JSON.stringify(summary.byStrategy[s]));
-    for (const d of DIFFS) console.log(("difficulty " + d).padEnd(11), JSON.stringify(summary.byDifficulty[d]));
+    for (const s of sel.strategies) if (summary.byStrategy[s]) console.log(s.padEnd(11), JSON.stringify(summary.byStrategy[s]));
+    for (const d of sel.diffs) if (summary.byDifficulty[d]) console.log(("difficulty " + d).padEnd(11), JSON.stringify(summary.byDifficulty[d]));
     for (const r of replayRes) console.log("replay", r.label, `races=${r.races} wins=${r.wins} finalOff=${r.finalOff} minAppr=${r.minAppr} finalAppr=${r.finalAppr} laws=${r.laws} elections=${r.elections.map(e => `${e.yr}${e.office}${e.won ? "W" : "L"}`).join(" ")}`);
   })().catch(e => { console.error(e); process.exit(1); });
 }
