@@ -1801,3 +1801,4 @@ A retiring player's seat is now a real open-seat race (district lean, tide, prim
 ## Dull stretches (2026-12-28)
 Research, causes and counts in docs/research/dull-stretches.md; tests in `tests/dull-stretches.test.js`. Comeback: the supporters' card collects the signatures itself (`runDress`, `runAnswer` "pet") and `genFile` warns before filing closes.
 Term limits: `tlState` (campaign.js) is the rule for the player and `tlOut`/`tlBar` the same rule for other politicians, counted to the end of the term and by state (`TLBACK`, `TLBOTH`, `TLFULL`, `TLRUN`; sources in docs/research/term-limits.md); `ltLimitCard` says so when the last term begins. Optional fields `G.me.tls`, `G.me.tlg`, `G.me.tlo`, `m.tly`.
+Pressing a leader: `fbAnswer`, `fbSetVote`, `fbPriceAct` (followbill.js) and `ldp`/`ldw` in `schedule()` (congress.js).

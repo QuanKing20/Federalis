@@ -189,3 +189,57 @@ test("Montana's limit is described as years in any sixteen, never in a row", () 
 test("Louisiana's governor is limited to two terms for life", () => {
   assert.deepEqual(inState("LA", `G.off=-1;G.me.gn=2;const a=!!eligP("gov"),l=govLife("LA");G.me.gn=1;return[l,a,eligPerm("gov")]`), [true, true, false]);
 });
+
+// ---- item 3: the other chamber's leader answers when pressed
+// CONTROLLED: a bill of the player's that passed the House waits on the Senate calendar. `nay` sets how many of the leader's party are against it; the leader's own view and temperament are set too.
+function waiting({ nay = 0, leader = 1, type = "homebody", opp = 1 } = {}) {
+  const g = start("OH", "D", 104);
+  g.run(`for(const x of G.bills.slice())if(x.ch=="SS"||x.sp.id==0)G.bills.splice(G.bills.indexOf(x),1);var QPV=V,QLD=who(G.ld.SS.lead),QMJ=G.sen.filter(m=>m.p==G.ld.SS.maj&&m.id!=QLD.id),QAG=new Set(QMJ.slice(0,${nay}).map(m=>m.id));
+    var QTB=mkB("Test Road Act",parse("Spend $10 million on infrastructure.",h0(),false).P,{id:0,p:"D"},h0(),G.bid++);fileBill(QTB,"SH",false);QTB.pass.SH=1;QTB.ver.SH=QTB.p;QTB.ver.SS=QTB.p;QTB.ch="SS";QTB.st="calendar";QTB.cal=1;QTB.att=0;QTB.pq=-9;QTB.cos=[];delete QTB.carry;
+    V=function(m,b,...r){if(!b||b.t!=QTB.t&&JSON.stringify(b.p)!=JSON.stringify(QTB.p))return QPV(m,b,...r);return m.id===QLD.id?${leader}:QAG.has(m.id)?-1:m.p==QLD.p?1:${opp}};chType=function(m){return m&&m.id===QLD.id?"${type}":"homebody"};G.cap=4;fbTick()`);
+  return g;
+}
+const press = g => { const id = J(g, 'const i=G.inbox.find(i=>i.bill==QTB.id&&i.st=="open"&&i.opts.some(o=>o.id=="fbpress"));return i&&i.id'); assert.ok(id != null, "pressing is offered"); g.run(`inboxAct(${id},"fbpress")`); return J(g, `return G.inbox.find(i=>i.id==${id}).res`); };
+const bill = g => J(g, 'const b=G.bills.concat(G.done).find(x=>x.id==QTB.id);return{st:b.st,ch:b.ch,fv:b.fv,rc:b.rc.filter(r=>r.ch=="SS").map(r=>r.q),q:qlab(G.n.q)}');
+test("a leader who is for the bill gives a date, and the vote is held on that date", () => {
+  const g = waiting(), res = press(g), d = /in (Q\d \d+), when this quarter ends/.exec(res);
+  assert.ok(d, res); assert.match(res, /It has the votes today/); assert.equal(J(g, "return G.cap"), 3);
+  assert.equal(J(g, 'return G.inbox.some(i=>i.st=="open"&&i.bill==QTB.id&&i.opts.some(o=>o.id=="fbpress"))'), false, "nothing left to press for");
+  g.run("tick()"); assert.deepEqual(bill(g).rc, [d[1]], "one Senate roll call, in the quarter named");
+});
+test("the date holds even if the leader's caucus drifts away before the vote", () => {
+  const g = waiting(), res = press(g); assert.match(res, /gave you a date/); g.run("QMJ.forEach(m=>QAG.add(m.id));tick()"); assert.equal(bill(g).rc.length, 1);
+});
+test("a leader whose caucus is short says by how many, does nothing until then, and calls the bill up when it gets there", () => {
+  const g = waiting({ nay: "Math.floor((QMJ.length+1)/2)+3" }), res = press(g), n = +/(\d+) more and /.exec(res)[1];
+  assert.match(res, /own party there back it/); const half = J(g, "return Math.ceil((QMJ.length+1)/2)"); assert.ok(n > 1); assert.equal(n, half - J(g, "return QMJ.length+1-QAG.size"));
+  for (let i = 0; i < 4; i++) g.run("tick();fbTick()");
+  assert.equal(bill(g).rc.length, 0, "no vote while the caucus is short"); assert.equal(bill(g).st, "calendar");
+  assert.equal(J(g, 'return G.inbox.some(i=>i.st=="open"&&i.bill==QTB.id&&i.opts.some(o=>o.id=="fbpress"))'), false, "the same answer is not sold twice");
+  assert.match(J(g, "return fbLine(QTB).body"), new RegExp(`it needs ${n} more of their own caucus`));
+  g.run(`QMJ.filter(m=>QAG.has(m.id)).slice(0,${n}).forEach(m=>QAG.delete(m.id));QTB.att=0;tick()`); assert.equal(bill(g).fv, J(g, "return G.n.q+1"), "scheduled with no more pressing");
+  g.run("tick()"); assert.equal(bill(g).rc.length, 1);
+});
+test("a leader against the bill says no and never schedules it", () => {
+  const g = waiting({ leader: -1, opp: -1, nay: 5 }), res = press(g); assert.match(res, /said no/); assert.match(res, /dies in about \d+ quarters/);
+  for (let i = 0; i < 10; i++) g.run("tick()"); const b = bill(g); assert.equal(b.rc.length, 0); assert.equal(b.st, "dead");
+});
+test("where three fifths of the members back a bill the leader opposes, the wait named is the real one", () => {
+  const g = waiting({ leader: -1 }), res = press(g), n = +/after (\d+) more quarter/.exec(res)[1]; assert.equal(n, 5);
+  for (let i = 0; i < n; i++) g.run("tick()"); assert.equal(bill(g).rc.length, 0); g.run("tick();tick()"); assert.equal(bill(g).rc.length, 1);
+});
+test("a dealer names a price; paying it goes on the favor ledger, sets the date, and the save still opens", () => {
+  const g = waiting({ nay: 9, type: "dealer", opp: 1 });
+  g.run("while(whipN(QTB,'SS').y<whipN(QTB,'SS').need&&QAG.size)QAG.delete([...QAG][0])"); assert.ok(J(g, "return fbAnswer(QTB).k") !== "no");
+  g.run("QAG=new Set(QMJ.slice(0,Math.floor((QMJ.length+1)/2)+1).map(m=>m.id))"); const w = J(g, "return whipN(QTB,'SS')"); assert.ok(w.y >= w.need, JSON.stringify(w));
+  assert.match(press(g), /named a price/);
+  const c = J(g, 'const i=G.inbox.find(i=>i.sub=="fbprice");return{id:i.id,o:i.opts.map(o=>o.id)}'); assert.deepEqual(c.o, ["fbpay", "fbnopay", "talk"]);
+  g.run(`inboxAct(${c.id},"fbpay")`); assert.deepEqual(J(g, "return G.ob.filter(o=>o.db===0&&o.st=='open').map(o=>[o.cr===QLD.id,o.kind])"), [[true, "vote"]]);
+  const h = load(); h.run("render=function(){}"); assert.equal(h.run(`loadText(${JSON.stringify(g.run("saveText()"))})`), true);
+  g.run("tick()"); assert.equal(bill(g).rc.length, 1);
+});
+test("refusing the price costs nothing and leaves the bill waiting", () => {
+  const g = waiting({ type: "dealer" }); g.run("QAG=new Set(QMJ.slice(0,Math.floor((QMJ.length+1)/2)+1).map(m=>m.id))"); press(g);
+  const id = J(g, 'return G.inbox.find(i=>i.sub=="fbprice").id'); g.run(`inboxAct(${id},"fbnopay")`);
+  assert.equal(J(g, "return (G.ob||[]).filter(o=>o.db===0).length"), 0); g.run("tick();tick()"); assert.equal(bill(g).rc.length, 0);
+});
