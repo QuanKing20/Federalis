@@ -250,3 +250,40 @@ test("a bill with the votes that the leader will not schedule offers to press fo
   assert.equal(g.run(`G.bills.find(x=>x.id==G.fbT).idle`), 0);
   assert.ok(g.run(`G.bills.find(x=>x.id==G.fbT).att`) >= .45);
 });
+
+test("a close committee loss is warned one quarter before the vote, with a real move", () => {
+  const g = setup(4); g.run("fbTick()");
+  const doom = CARDS(g, "fbdoom");
+  assert.equal(doom.length, 1, "the warning fires for an 8-9 loss too");
+  assert.ok(doom[0].opts.includes("fbpull") && doom[0].opts.includes("fbfight"));
+  assert.equal(BILL(g).st, "committee", "the bill has not been voted on when the warning posts");
+  g.run("tick()");
+  assert.equal(BILL(g).st, "dead", "the vote came the following quarter");
+});
+test("when the chair who carried the bill loses in their own committee, the failure says so", () => {
+  const g = setup(8); g.run("fbTick()"); g.run("tick()");
+  const t = J(g, `(()=>{const b=G.bills.concat(G.done).find(x=>x.id==G.fbT);const C=cmte(b.ch,b.cm);return {same:b.carry==C.chair,txt:fbEnd(b,b.ch)}})()`);
+  if (t.same) assert.match(t.txt, /carried it, and the .* Committee that .* chairs voted it down anyway/);
+  else assert.match(t.txt, /led the .* Committee that stopped it/);
+  assert.ok(t.same, "this seed makes the chair the carrier, so the first branch is exercised");
+});
+test("the first calendar card speaks plainly and offers to press the leader", () => {
+  const g = setup(0);
+  const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);b.st="calendar";b.cal=1;b.sched=0;b.idle=0;b.sc={lv:0,ym:0};fbTick();const i=G.inbox.find(i=>(i.sub=="fb"||i.sub=="fbstall")&&i.bill==b.id&&i.st=="open");return i?{body:i.body,opts:i.opts.map(o=>o.id)}:null})()`);
+  assert.ok(r, "a card is posted");
+  assert.ok(!/leader support|of the majority caucus/.test(r.body), r.body);
+  assert.match(r.body, /nobody in the leader’s caucus backs it yet|has not put it on/);
+  assert.ok(r.opts.includes("fbpress"), "pressing is offered on the first card");
+  const w = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);b.sc={lv:0,ym:0};b.idle=0;return [fbLead(b,who(G.ld[b.ch].lead)),(b.sc={lv:0,ym:.3},fbLead(b,who(G.ld[b.ch].lead)))]})()`);
+  assert.match(w[0], /nobody in the leader’s caucus backs it yet/); assert.match(w[1], /30 percent of the leader’s caucus back it/);
+  assert.ok(!/support 0|majority caucus in favor/.test(w.join(" ")));
+});
+
+test("one stall, one card: the stall card replaces the Following card and the old calendar notice", () => {
+  const g = setup(0);
+  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);b.st="calendar";b.cal=2;b.sched=0;b.idle=1;fbTick()})()`);
+  g.run(`calendarNote(G.bills.find(x=>x.id==G.fbT))`);
+  const open = J(g, `G.inbox.filter(i=>i.st=="open"&&i.bill==G.fbT&&["fb","fbstall","cc"+G.fbT].concat(["chair"]).includes(i.sub||"x")||i.st=="open"&&i.key=="cc"+G.fbT).map(i=>i.sub||i.key)`);
+  assert.ok(!open.includes("fb"), "no plain Following card beside the stall card: " + open);
+  assert.ok(!open.some(x => /^cc/.test(x)), "no old calendar notice: " + open);
+});
