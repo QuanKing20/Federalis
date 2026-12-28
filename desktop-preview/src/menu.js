@@ -251,7 +251,7 @@ function slotMeta(k){if(typeof SB!=="undefined"&&SB.enabled)return SB.metas[Stri
  if(!m){const t=unpackText(raw);if(t==null)return{bad:1};m=saveMetaFrom(t,null);if(m.bad)return m}return m}
 function saveMetaFrom(raw,m){if(!m){try{const g=JSON.parse(raw).G,me=g.me||g.leg.find(x=>x.P),q=g.n.q;m={nm:me.nm,off:OFFN(g),home:g.home,when:"Q"+(q%4+1)+" "+(2027+Math.floor(q/4)),p:me.p,app:me.app||null,age:me.age0!=null?me.age0+Math.floor(q/4):null,ap:null}}catch(e){return{bad:1}}}return m}
 function metaOf(){
- const m=G.me,meta={nm:m.nm,off:OFF(),home:G.home,when:dt(),p:m.p,app:m.app||null,age:ageFor(m),ap:appr(),ts:Date.now()};
+ const m=G.me,meta={nm:m.nm,off:OFF(),home:G.home,when:dt(),p:m.p,app:m.app||null,age:ageFor(m),ap:G.off>=0&&typeof pwJob=="function"&&pwJob()?appr():null,ts:Date.now()};
  if(typeof SB!=="undefined"&&SB.enabled){
   // Reserve order before the worker runs. Only committed metadata is
   // visible to Continue. Keep the real timestamp for the archive label.
@@ -270,7 +270,7 @@ function desktopSaveOrder(meta){
 }
 function metaPort(m,sz){return portrait({id:0,P:1,app:m.app,agx:m.age||45,p:m.p,nm:m.nm},sz)}
 function slotC(k,btn){const m=slotMeta(k),lab=k=="A"?"Autosave":"Slot "+k;if(!m)return`<div class="slotc empty"><div class="t"><b>${lab}</b><small class="m">Empty</small></div>${G?btn:""}</div>`;if(m.bad){const own=!(typeof SB!=="undefined"&&SB.enabled);return`<div class="slotc"><div class="t"><b>${lab}</b><small class="m">This save could not be read.${own&&G?" Saving here replaces it.":""}</small></div>${own&&G?btn:""}</div>`}
- return`<div class="slotc">${metaPort(m,46)}<div class="t"><b>${esc(m.nm)}</b><small class="m">${esc(m.off||"")} · ${sn(m.home)} · ${esc(m.when||"")}${m.ap!=null?" · "+m.ap+"% approval":""}</small><small class="m" style="display:block">${lab}${m.ts?" · saved "+new Date(m.ts).toLocaleDateString():""}</small></div>${btn}</div>`}
+ return`<div class="slotc">${metaPort(m,46)}<div class="t"><b>${esc(m.nm)}</b><small class="m">${esc(m.off||"")} · ${sn(m.home)} · ${esc(m.when||"")}${m.ap!=null&&/^(State Rep|State Sen|U\.S\.|Governor|President)/.test(m.off||"")?" · "+m.ap+"% approval":""}</small><small class="m" style="display:block">${lab}${m.ts?" · saved "+new Date(m.ts).toLocaleDateString():""}</small></div>${btn}</div>`}
 const mnGo=v=>{MN.importError="";MN.on=1;MN.v=v;render();if(v==="load"&&!G&&typeof SB!=="undefined"&&SB.enabled)return saveBrowserRefreshArchive()};
 function mnClose(){MN.saveError="";if(G){MN.on=0}else MN.v="main";render()}
 function mnLoad(k,ok){if(G&&ok!==1){MN.v="ask";MN.ask="load";MN.arg=k;render();return}if(typeof SB!=="undefined"&&SB.enabled)return saveBrowserLoad(k);const raw=slotRaw(k);if(raw==null){msg="That slot is empty.";render();return}const t=unpackText(raw);if(t==null){msg="That save could not be read; your current game is untouched.";render();return}if(loadText(t)){MN.on=0;tab="Office";PRO=null;msg="Loaded "+(k=="A"?"autosave":"slot "+k)+"."}render()}

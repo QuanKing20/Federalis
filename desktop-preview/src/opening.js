@@ -158,7 +158,7 @@ const Opening = (() => {
     const host=document.createElement("div"),load=MN.v==="load";
     host.innerHTML=load?loadH():newChoiceH();
     const pane=host.querySelector(".pane"), slots=host.querySelectorAll(".slotc");
-    const title=load?{A:"Your careers",B:"The archives",C:"Return to office"}[mode]:"New career";
+    const title=load?{A:"Your careers",B:"The archives",C:"Continue your career"}[mode]:"New career";
     pane.querySelector("h2").textContent=title;
     slots.forEach((slot,i)=>{
       const name=i?"slot "+i:"autosave";
