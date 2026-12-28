@@ -126,7 +126,7 @@ STY.pcn={gap:4,title:s=>{const b=pnBill(s.d.bid);return`The count on ${b?`“${b
  scan(){if(!PDF||!EXD()||G.n.q<2)return[];return pnReq().map(b=>({key:"pcn"+b.id,sc:G.home,w:3,cool:12,go:()=>STY.pcn.mk(b)}))},
  mk(b){const ch=b.ch,ld=who(G.ld[ch]&&G.ld[ch].lead),sw=pnSwing(b),w=whipN(b,ch),cast={};if(ld)cast.l={k:"p",id:ld.id};if(sw[0])cast.a={k:"p",id:sw[0].id};if(sw[1])cast.b={k:"p",id:sw[1].id};
   const opp=ld&&ld.p!==chief(EXL()).p,past=sw.map(pnPast).filter(Boolean).join(" ");
-  const t=sxMake("pcn",G.home,cast,{bid:b.id,ch,l:EXL(),res:{}},`The ${CHN[ch]} count on “${b.t}” stands at ${w.yf} Yea, ${w.nf} Nay and ${w.u} undecided; ${w.need} are needed. ${ld?`${pnWho(ld)} runs the chamber and ${opp?"belongs to the other party, so the calendar is not yours":"shares your party"}. `:""}${sw.length?`The votes in play are ${sw.map(pnWho).join(" and ")}. `:"Nobody is close to the line. "}${past}`,{her:`The administration is short of votes on “${b.t}”.`,dis:`Critics say the White House has not done the work to pass “${b.t}”.`});
+  const t=sxMake("pcn",G.home,cast,{bid:b.id,ch,l:EXL(),res:{}},`The ${CHN[ch]} count on “${b.t}” stands at ${w.yf} Yea, ${w.nf} Nay and ${w.u} undecided; ${lineOf(b,ch,w.need).fil?"60 are needed to end a filibuster":w.need+" are needed"}. ${ld?`${pnWho(ld)} runs the chamber and ${opp?"belongs to the other party, so the calendar is not yours":"shares your party"}. `:""}${sw.length?`The votes in play are ${sw.map(pnWho).join(" and ")}. `:"Nobody is close to the line. "}${past}`,{her:`The administration is short of votes on “${b.t}”.`,dis:`Critics say the White House has not done the work to pass “${b.t}”.`});
   sxLog(t,`The ${CHN[ch]} count: ${w.yf} Yea, ${w.nf} Nay, ${w.u} undecided.`);return t},
  urgent:()=>false,
  step(s){const d=s.d,b=pnBill(d.bid),age=G.n.q-s.t0;if(!EXD()||EXL()!==d.l){sxEnd(s,"You left the office.");return}
@@ -408,9 +408,9 @@ const lobbyBills=m=>{const lv=G.off===2?"F":"S";return(G.bills||[]).filter(b=>b&
 function lobbyOk(m,b){return!!(m&&b&&!m.P&&!m.out&&(G.off===1||G.off===2)&&lobbyBills(m).some(x=>x.id===b.id))}
 
 // Where a member stands on a bill now, and whether the call can change the count (same vote model the conversation uses; reading it changes nothing).
-function lobbyInfo(m,b){const v=V(m,bv(b,(b.ver&&b.ver[b.ch])||b.p)),w=whipN(b,b.ch),lean=leanOf(v),inPlay=v>-.6&&v<LEAN,short=Math.max(0,w.need-w.yf);
- const why=v>=LEAN?"already with you, so the call changes little":v<=-.6?"unlikely to move":short<=0?"the bill has its votes without them":inPlay?`${short} more Yea${short>1?"s":""} needed, and their vote is in play`:"in play";
- return{v,lean,inPlay,short,w,why,gain:inPlay&&short>0?1-Math.abs(v-.1):0}}
+function lobbyInfo(m,b){const v=V(m,bv(b,(b.ver&&b.ver[b.ch])||b.p)),w=whipN(b,b.ch),lean=leanOf(v),inPlay=v>-.6&&v<LEAN,ln=lineOf(b,b.ch,w.need),short=Math.max(0,ln.n-w.yf),tight=!!ln.fil&&!short&&w.yf<=63; // a projected 60 to 63 can still fall short: members who miss the vote count against ending a filibuster (legislature.js senateGate)
+ const why=v>=LEAN?"already with you, so the call changes little":v<=-.6?"unlikely to move":tight?"the count is right at the 60-vote line and absences could sink it, so their vote is in play":short<=0?ln.rec&&w.yf<60?"it can pass without them through reconciliation, which only one bill a year can use":"the bill has its votes without them":inPlay?`${short} more Yea${short>1?"s":""} needed${ln.fil?" to end a filibuster":""}, and their vote is in play`:"in play";
+ return{v,lean,inPlay,short,w,ln,why,gain:inPlay&&(short>0||tight)?1-Math.abs(v-.1):0}}
 
 // ---- Paying the price in the call --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // A call that only reveals what a member wants, and gives no way to meet it, is a wasted slot. The executive can answer with what the game already tracks: promise to sign a bill of theirs (a `sign` deal that is kept or broken), have the sponsor
@@ -434,7 +434,7 @@ function pmKept(d){if(G.off!==1&&G.off!==2)return;const tb=(G.bills||[]).find(b=
 const LW=m=>{const c=typeof chief==="function"?chief(EXL()):null;return c&&c.p===m.p?1.5:.6};
 function lobbyOpts(cv,m,b){const P=b.ver[b.ch]||b.p,bb=bv(b,P),v=V(m,bb),o=objOf(m,b,P),O=[],sp=b.sp&&b.sp.id?who(b.sp.id):null;
  const consent=!sp||sp.P||sp.p===chief(EXL()).p||(sp.rel||0)>=20;
- const fx=consent?fixesFor(m,b,P,o.key).filter(f=>f.ok).map(f=>({f,n:whipN({...b,ver:{...b.ver,[b.ch]:f.a.fn(P)}},b.ch).yf})).sort((x,y)=>y.n-x.n||x.f.cost-y.f.cost).map(x=>x.f):[];if(fx[0])O.push({id:"lb:fix:"+fx[0].a.id,n:fixCount(b,fx[0].a.fn(P)),l:`Have your staff press ${sp&&!sp.P?sp.nm:"the sponsor"} to accept: ${fx[0].a.kind==="strike"?fx[0].a.d.replace(/[.]$/,""):fx[0].a.l}`});
+ const fx=consent?fixesFor(m,b,P,o.key).filter(f=>f.ok).map(f=>({f,n:fixAfter(b,f.a.fn(P),m).yf})).sort((x,y)=>y.n-x.n||x.f.cost-y.f.cost).map(x=>x.f):[];if(fx[0])O.push({id:"lb:fix:"+fx[0].a.id,n:fixCount(b,fx[0].a.fn(P),m),l:`Have your staff press ${sp&&!sp.P?sp.nm:"the sponsor"} to accept: ${fx[0].a.kind==="strike"?fx[0].a.d.replace(/[.]$/,""):fx[0].a.l}`});
  const tb=typeof tradeFor==="function"?tradeFor(m):null;const ty=typeof chType==="function"?chType(m):"";/* temperament still decides who trades: a member who does not trade votes is not offered one, and one driven by a cause trades only for it */if(tb&&tb.id!==b.id&&!pmDone(tb)&&ty!=="keeper"&&(ty!=="crusader"||chOnCause(m,tb)))O.push({id:"trade",l:`Promise to sign their “${tb.t.slice(0,40)}” if it reaches your desk`,n:pmNote(tb)});
  if(G.cap>=1&&lbOf(m,b)<lbCap(m)-.01){O.push({id:"lb:visit",l:`Visit ${m.nm.split(" ")[0]}’s district (uses another slot)`,n:LW(m)>1?"Moves them toward Yea on this bill, more if they trust you.":"Moves them a little toward Yea on this bill; they are not in your party."});const al=m.fd!=null?who(m.fd):allyOf(m,false);if(al&&!al.P&&!al.out&&al.id!==m.id)O.push({id:"lb:ally:"+al.id,l:`Ask ${al.nm}, someone they trust, to speak to them first (uses another slot)`,n:"Works only if that person backs the bill. Moves them less than a visit."})}
  return O}
@@ -442,7 +442,8 @@ if(typeof talk==="function"){const t0=talk;talk=function(mid,bid){const had=G.cv
   const lw=LW(m);remember(m,"help",.5*lw,"you called them yourself about “"+b.t+"”",b.id);lbMove(m,b,"call");
   cv.opts=cv.opts.filter(o=>!/^(fix:|counter$|trade$|tradepress$)/.test(o.id));/* an executive does not amend the bill: the sponsor does, when your staff ask (lb:fix), and a signature is offered with its price */
   if(cv.v>.45||!cv.opts.length)return;const add=lobbyOpts(cv,m,b),at=cv.opts.findIndex(o=>o.id==="leave");cv.opts.splice(at<0?cv.opts.length:at,0,...add.filter(a=>!cv.opts.some(o=>o.id===a.id)));render()}catch(e){}}}
-function lobbyCommit(cv,m,b,why,v0){const P=b.ver[b.ch]||b.p,v=V(m,bv(b,P)),lw=LW(m),bar=lw>1?LEAN:.2;if(v0!=null){const a=leanOf(v0),z=leanOf(v),first=m.nm.split(" ")[0];cv.lines.push(a!==z?`(${first} moves from ${a} to ${z}.)`:v>v0+.005?(z==="leaning Yea"?`(${first} was leaning Yea and is now firmer.)`:`(${first} moves toward Yea, but is still ${z}.)`):`(${first} does not move: ${z}.)`)}
+const lobbyBar=m=>LW(m)>1?LEAN:.2;
+function lobbyCommit(cv,m,b,why,v0){const P=b.ver[b.ch]||b.p,v=V(m,bv(b,P)),bar=lobbyBar(m);if(v0!=null){const a=leanOf(v0),z=leanOf(v),first=m.nm.split(" ")[0];cv.lines.push(a!==z?`(${first} moves from ${a} to ${z}.)`:v>v0+.005?(z==="leaning Yea"?`(${first} was leaning Yea and is now firmer.)`:`(${first} moves toward Yea, but is still ${z}.)`):`(${first} does not move: ${z}.)`)}
  if(v>bar){b.cmt=b.cmt||{};b.cmt[m.id]=1;mkDeal({k:"vote",by:"them",mid:m.id,bill:b.id,t:b.t,why});cv.lines.push(`${m.nm}: “${chVoice(m,"word",b.id)}”`);cv.opts=[];cv.won=1;return true}
  cv.lines.push(`${m.nm}: “${why} I appreciate it. It is not enough. ${objOf(m,b,P).txt}”`);return false}
 if(typeof cvAct==="function"){const c0=cvAct;cvAct=function(oid,arg){const cv=G.cv;if(!cv||typeof oid!=="string"||oid.slice(0,3)!=="lb:")return c0.apply(this,arguments);

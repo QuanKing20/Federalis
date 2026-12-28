@@ -412,11 +412,31 @@ test("own-party opponents of the promised bill remember the promise, and again w
     if (!r) continue; n++; assert.ok(r.h.includes(`${r.n} in your own party lean Nay on it`), "the price is on the button"); assert.ok(r.free); assert.equal(r.m1, 1); assert.equal(r.m2, 2); assert.ok(r.kept); assert.ok(r.rel1 < r.rel0 && r.rel2 < r.rel1 - 1, `standing falls twice: ${r.rel0} ${r.rel1} ${r.rel2}`); }
   assert.ok(n > 0, "a promise with a price was made");
 });
-test("a change to the text shows the count it would leave before it is chosen, and that is the count it leaves", () => {
-  let n = 0; for (const [sd, pt] of [[44, "D"], [46, "D"], [12, "D"]]) { const g = pres(sd, pt); g.run("G.en=null");
-    const r = json(g, `(()=>{${FLOOR}for(const b of bills())for(const m of members(b.ch).filter(m=>!m.P&&!m.out&&tx(m,b)>-.5&&tx(m,b)<0)){b.cmt={};const w0=whipN(b,b.ch).yf;const o2=lobbyOpts({},m,b).find(o=>o.id.startsWith('lb:fix:'));if(!o2)continue;amend(b,o2.id.slice(7),'x',m.id);return{n:o2.n,w0,w1:whipN(b,b.ch)}}return null})()`);
-    if (!r) continue; n++; assert.ok(r.n.includes(`${r.w0} Yea now, ${r.w1.yf} after`), r.n + JSON.stringify(r.w1)); assert.ok(r.n.includes(`${r.w1.u} undecided; ${r.w1.need} needed`)); }
-  assert.ok(n > 0);
+test("a change to the text shows the count it would leave before it is chosen, and that is exactly the count it leaves, promises included", () => {
+  let n = 0, lost = 0; for (const [sd, pt] of [[44, "D"], [46, "D"], [12, "D"], [7, "R"]]) { const g = pres(sd, pt); g.run("G.en=null");
+    const r = json(g, `(()=>{${FLOOR}const R=[];for(const b of bills()){const M=members(b.ch).filter(m=>!m.P&&!m.out&&m.id!==b.sp.id);let k=0;for(const m of M.filter(m=>tx(m,b)>-.5&&tx(m,b)<0)){if(k>=5)break;const P=b.ver[b.ch]||b.p;
+      b.cmt={};for(const x of M.filter(x=>x!==m&&tx(x,b)<-.2).slice(0,9))b.cmt[x.id]=1;G.met={};G.cap=4;G.cv=null;const L=JSON.stringify(b.lby||{});talk(m.id,b.id);const o=G.cv&&G.cv.opts.find(o=>o.id.startsWith('lb:fix:'));if(!o){b.cmt={};b.lby=JSON.parse(L);continue}
+      k++;const c0=Object.keys(b.cmt).length;const label=lobbyOpts({},m,b).find(x=>x.id===o.id).n;cvAct(o.id);R.push([label,whipN(b,b.ch),c0-Object.keys(b.cmt).filter(k=>+k!==m.id).length]);b.ver[b.ch]=P;b.cmt={};b.lby=JSON.parse(L)}}return R})()`);
+    for (const [label, w, gone] of r) { n++; if (gone > 0) lost++; assert.ok(label.includes(` ${w.yf} after`), label + " got " + w.yf); assert.ok(label.includes(`(${w.u} undecided`)); } }
+  assert.ok(n >= 8 && lost > 0, `changes tried: ${n}, of which ${lost} cost other members' promises`);
+});
+// ---- the Senate's 60-vote line (congress.js floor(): cloture needs 60 Yeas)
+test("a call about a Senate bill counts to 60 while a filibuster can block it, and to 51 only with cloture invoked or reconciliation open", () => {
+  const g = pres(44); g.run("G.en=null");
+  const r = json(g, `(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req);b.ch='USS';b.st='calendar';b.ver.USS=b.p;return{recon0:(G.recon=G.n.q,b.clo=0,reconOK(b)),line:lineOf(b,'USS',51),clo:(b.clo=1,lineOf(b,'USS',51)),rec:(b.clo=0,G.recon=G.n.q-4,b.p=[{t:'sp',k:'edu',d:50}],b.ver.USS=b.p,b.sp.p=G.ld.USS.maj,lineOf(b,'USS',51)),minority:(b.sp.p=G.ld.USS.maj==='D'?'R':'D',lineOf(b,'USS',51)),house:lineOf(b,'USH',218)}})()`);
+  assert.equal(r.recon0, false, "used this year"); assert.deepEqual([r.line.n, r.line.fil], [60, 1]); assert.match(r.line.t, /60 needed to end a filibuster/); assert.equal(r.clo.n, 51); assert.equal(r.rec.n, 51); assert.match(r.rec.t, /51 needed through reconciliation, otherwise 60/); assert.equal(r.minority.n, 60, "the minority party has no reconciliation"); assert.equal(r.house.n, 218);
+});
+test("at 59 projected Yeas the President is told one more is needed for cloture, and the gold call is on a member who can be won", () => {
+  const g = pres(44); g.run("G.en=null");
+  const r = json(g, `(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req);G.bills=[b];b.ch='USS';b.st='calendar';b.ver.USS=b.p;b.clo=0;G.recon=G.n.q;const S=members('USS').filter(m=>!m.P&&!m.out&&m.id!==b.sp.id),m=S.find(m=>{const v=V(m,bv(b,b.p));return v>-.5&&v<LEAN});
+    const to=n=>{b.cmt={};for(const x of S)if(x!==m)b.cmt[x.id]=-1;for(const x of S.filter(x=>x!==m)){if(whipN(b,'USS').yf>=n)break;b.cmt[x.id]=2}const w=whipN(b,'USS'),i=lobbyInfo(m,b),h=proActH(m);return{yf:w.yf,short:i.short,why:i.why,gold:h.includes('class="pro-talk"'),line:h.includes('60 needed to end a filibuster')}};return[to(55),to(59),to(61),to(70),(b.clo=1,to(55))]})()`);
+  assert.deepEqual(r.map(x => x.yf), [55, 59, 61, 70, 55]); assert.deepEqual(r.map(x => x.short), [5, 1, 0, 0, 0]); assert.match(r[1].why, /1 more Yea needed to end a filibuster/); assert.match(r[2].why, /right at the 60-vote line/); assert.match(r[3].why, /has its votes without them/); assert.match(r[4].why, /has its votes without them/);
+  assert.deepEqual(r.map(x => x.gold), [true, true, true, false, false]); assert.deepEqual(r.map(x => x.line), [true, true, true, true, false]);
+});
+test("in play, a call never says a Senate bill has its votes when the next step is a cloture vote it fails", () => {
+  const g = load(); g.run(`newGame({st:"TX",pt:"R",sd:3,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){};G.off=2;syncSeat();setExec('pres',G.me);G.cap=4;var CLO=[];{const f0=floor;floor=function(b){const said=b.ch==='USS'&&!b.req?members('USS').filter(m=>!m.P&&!m.out).some(m=>/has its votes/.test(lobbyInfo(m,b).why)):null,c0=b.cf||0;f0(b);if(said!==null)CLO.push([said,(b.cf||0)>c0,b.hist.some(h=>h.ev==='reconciliation')])}}`);
+  for (let i = 0; i < 16; i++) g.run("G.en=null;G.cap=4;G.inbox.forEach(i=>{if(i.st=='open')i.st='expired'});tick(1);if(G.off!==2){G.off=2;syncSeat();setExec('pres',G.me)}");
+  const r = json(g, "CLO"), f = r.filter(x => x[1]); assert.ok(f.length >= 2, "failed cloture votes met: " + f.length); for (const x of f) assert.ok(!x[0] || x[2], "told it had its votes, then cloture failed with no reconciliation");
 });
 // ---- one count
 test("the lobbying line, the chamber's lists and the bill's own page give one count, and the three groups add up", () => {
