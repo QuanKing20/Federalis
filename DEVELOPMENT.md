@@ -38,6 +38,34 @@
 - Known: the separate older build in root `src/` keeps the old press page.
 - Second round: `src/pressfacts.js`. `news(h,b,rk,m,facts)` stores true facts in `x.f` (optional); `PFT`/`PFB` tell one event from different facts per paper, `pfGroup` turns many alike reports into one story (`pdCarried` says whether a paper ran a report, also inside a round-up), `PFV`/`PFO` vary headlines and opening lines, `PFG` draws from the report. Tests: `tests/press-facts.test.js` (likeness of reports, quotes, round-ups, drawings, repeats, older saves).
 
+## Dec 28: THE HANDBOOK, AND WHAT A GOVERNOR OR PRESIDENT SIGNS
+
+Follow-up: History shows only figures that fit the office (no roll calls or attendance for an executive who never cast one; requests that became law are counted apart), and its second column is filled when there are no votes to list. The signing sheet prints `unsgLine(b)` once the presidency change that defines it is merged. `execRec` kinds `u` (law without a signature) and `p` (died unsigned) have their lines ready in chamber-ch70.js; `unsgStep` must call them after the merge. Election night in a low window: the frame holds the whole result and its top can be reached. Test: launcher-record-1231.
+
+Also in this round: two browser checks that failed online on f4f9637aa (the Elections page was 8 px over its height limit because sections doubled their gaps; the words "At stake:" were pale on cream on the Office), nominee initials dark on dark, bill sheets side by side now start level, and a vetoed bill is tagged Veto, not Law, in History.
+
+Found by playing a governor and a President for two years each with the shipped buttons (the office itself was set by script).
+
+- **Handbook** (`help.js`, `encyc.js`): the first page asks eight questions a new player has (`GASK`, topics `ask-*`, category "Your first hour"). Each answer is one lead line, one drawing or strip and at most four steps, with a button that opens the screen (`gOpen`) and links to the long topic. Every page has a room painting at its head and cream paper under it. An italic mention of another topic's exact title becomes a link. To add a question, add a row to `GASK` and a topic; the test limits it to 130 words and one page.
+- **Signing sheet** (`signH` in `screens.js`): one bill on the player's desk, used on Executive, in the Chamber and on a governor's Office. The facts come from `deskVotes`, `deskWord` and `deskDepts`, which the older text version `deskH` now uses too, so the two cannot disagree. The buttons are the shipped `setAct`.
+- **Executive, layout A** (`xgMatters` in `exgov.js`): bills first, then one row per matter. One row is open at a time (`XGV.row`); its body is the same decision card as Office and Courts, so stakes appear there as well. A matter with one way forward shows its button in the row.
+- **An executive's record** (`G.me.xr`, optional, written by `execRec` in `congress.js`): what was signed, signed by the office for want of an answer, vetoed or overridden. History and its tiles read it, with the orders in `G.ex.ord`. Decisions made before this change were not stored and are not invented.
+- Counts of court cases on the Executive banner and the Office line now cover the player's own government only; they used to add the other level's cases.
+
+## Dec 28 THE EMPTY AND PLAIN SCREENS (graphics thread)
+- History before the first act shows one empty state (four kinds of entry, four ways to start) instead of a row of zeros and three empty boxes; the figures, voting record and milestones join once they have something in them (`chamber-ch70.js`, `history()`).
+- Elections, "What is moving the race": full width under the moves. `rkForces/rkForcesH` (raceview.js) draw the published poll's own terms from the player's side; `RKFORCE` holds the one-line note for each. Add a note there when a new term is added to `termsOf`. No total is shown, because the poll carries a margin of error.
+- Played two years (Tessa Monroe, Michigan, real buttons, scripted choices) and redid the three weakest screens: Save & load (`svCardH`, one card per slot; the autosave card has no Save button), Settings (two columns; the older layouts are folded under "Other page layouts", every control kept; the Audio row, which adjusted nothing, is gone) and the filing sheet (`dfFileH`, drafting.js).
+- Test: `tests/launcher-weakest-1231.test.js`; `autosave-keeps-career` follows the cards with the same rules.
+
+## Dec 28 CAMPAIGN MOVES AS CARDS, FIRST CHAPTER (`claude/desktop-launcher-1228b`)
+
+- Elections, "This quarter's moves" (`rkOps`/`rkCard`, raceview.js): one card per move, in the look of the campaign plans. Each figure is the move tried on a copy of the race (`campaignOutlook`); `tests/launcher-moves-1231.test.js` presses every button and compares. A town hall states favorability only, because the evening also moves what voters care about. Ad and field figures leave out what the same money would have done if kept for election week (about 0.01 points on a $160k buy in the tested race); the page says kept money buys ads.
+- `townPlan(C)` (career.js) is the one reading of the next town hall, used by the card and by `outreach()`.
+- The polling line ends on the figure at the top of the page. Someone who holds no seat has "years in public life", not "years in office" (`rkYears`).
+- "Ethics questions" came from a hidden trait that is uniform at random, so about four officials in ten had it. `ethKnown` (exgov.js): only an open probe is public; a governor or president also knows the vetting of their own people.
+- History opens a career that has no result yet on `cpFirstH`: first day, promises and their state, what comes next.
+
 ## Dec 28 DECISIONS THAT SAY WHAT THEY TOUCH (`claude/project-thread-fs6228`, on `claude/casting-preview-next` a42f8ec7)
 
 - 2026-12-28: every desk card (`itemH`) and story (`sxOptsH`) now shows, under each answer, who it touches and what it binds the player to, and after the pick a receipt lists what changed (`src/choices.js`, `src/choices.css`). DQuann: picking a choice felt bland, "it says its taking up a slot thats it". No card is described by hand: each answer is tried on a copy of the game (`chxTry`: as things stand, every die low, every die high, one reload). Facts in all four tries are stated; the rest is "Not certain", without odds. Nothing is saved, and the real game and its random numbers are untouched.

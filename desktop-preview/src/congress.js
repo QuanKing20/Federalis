@@ -397,6 +397,8 @@ function ilvApply(b,x,struck,R,P,mine){const cs=chs(false).filter(c=>members(c).
  return !ovr}
 // the spending items in a bill awaiting the player governor's signature that a line-item veto could strike (indices into the bill's provisions)
 const ilvItems=b=>b.lvl=="F"||!hasILV(G.home)||(b.fin||[]).length<2?[]:b.fin.map((p,i)=>APPR.includes(p.t)?i:-1).filter(i=>i>=0);
+// The executive's own record: what the player decided at the desk, for the History screen. k: s signed, o signed by the office with no answer given, v vetoed, w vetoed and overridden.
+function execRec(b,k){const r=G.me.xr=G.me.xr||[];r.push({q:G.n.q,t:b.t,k});if(r.length>160)r.shift()}
 // what the papers may need about a new law: what it costs the state a year after the money it raises, which groups gained or lost, and the best-known member who voted no (never the player)
 function lawFacts(b,f,P){const o={},h=h0(),gs=bx(bv(b,P)).gs,by=s=>GROUPS.map(g=>[g[0],gs[g[0]]*s]).filter(z=>z[1]>=.5).sort((a,c)=>c[1]-a[1])[0],c=f?0:stat(h,P)*h.pop,r=b.rcl;
  const up=by(1),dn=by(-1);if(up)o.up=GNAME(up[0]);if(dn)o.dn=GNAME(dn[0]);if(Math.abs(c)>=10)o.cost=[c>0?1:-1,usdM(Math.abs(c))];
@@ -408,10 +410,10 @@ function execStep(b){const f=b.lvl=="F",x=exOf(b),P=b.fin,bb=bv(b,P),mine=G.off=
  else{const prom=G.dl.find(d=>d.st=="open"&&d.k=="sign"&&d.bill==b.id&&d.by=="them");sign=prom?true:!(vetoes(x,b,bb)&&!ovSafe(b));if(prom)closeDeal(prom,true,"signed as the executive promised");
   const iv=itemVeto(b,x,P,sign);if(iv){sign=true;ilvApply(b,x,iv.struck,iv.R,P,false)}}
  if(sign&&mine&&!f){const pick=(G.act["i"+b.id]||[]).filter(i=>ilvItems(b).includes(i)),struck=pick.map(i=>P[i]);if(struck.length&&struck.length<P.length)ilvApply(b,x,struck,P.filter((p,i)=>!pick.includes(i)),P,true)}
- if(sign){const own=b.sp.id==0&&!b.req||b.req;lawOf(b,false);if(mine&&!own)deskMoment(b,"sign",f,x);return}
+ if(sign){const own=b.sp.id==0&&!b.req||b.req;if(mine)execRec(b,a===undefined?"o":"s");lawOf(b,false);if(mine&&!own)deskMoment(b,"sign",f,x);return}
  log(b,b.ch,"veto",`${f?"President":"Governor"} ${mine?"you":x.nm} (${mine?G.me.p:x.p}) vetoed the bill (ideology gap ${f2(xgap(x,bb))}).`);
  const cs=chs(f).filter(c=>members(c).length),rs=cs.map(c=>chamberVote(b,c,P,"override"));
- const ovr=rs.every((r,i)=>overrides(cs[i],r));
+ const ovr=rs.every((r,i)=>overrides(cs[i],r));if(mine)execRec(b,ovr?"w":"v");
  if(ovr){log(b,b.ch,"override",`Veto overridden: ${rs.map((r,i)=>CHN[cs[i]]+", Yeas "+r.y+", Nays "+r.n).join("; ")} (${ovLab(cs[0])} needed in each chamber).`);lawOf(b,true)}
  else{kill(b,b.ch,`Veto sustained: override failed (${rs.map((r,i)=>CHN[cs[i]]+", Yeas "+r.y+", Nays "+r.n).join("; ")}; ${ovLab(cs[0])} needed in each chamber).`);news(`${b.t} vetoed`,`${f?"President":"Governor"} ${mine?G.me.nm:x.nm} returned it unsigned. ${b.why}`,undefined,mine?G.me:x,vetoFacts(b,f,mine?G.me:x,rs,cs))}
  if(mine||(b.sp.id==0&&!b.req))deskMoment(b,"veto",f,x,ovr,rs,cs)}

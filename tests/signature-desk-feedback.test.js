@@ -36,7 +36,7 @@ test("the signature desk says what Sign and Veto will do", { skip: pw ? false : 
     await run(0);
     // the pressed choice is visible on the desk
     await p.evaluate(() => { tab = "Legislature"; G.foc = null; render(); });
-    const marks = await p.evaluate(() => [...document.querySelectorAll(".main button")].map(b => b.textContent.trim()).filter(t => /^(Sign|Veto) ✓$/.test(t)));
-    assert.deepEqual(marks, ["Veto ✓"]);
+    const marks = await p.evaluate(() => [...document.querySelectorAll(".main button")].filter(b => b.getAttribute("aria-pressed") === "true").map(b => (b.querySelector("b") || b).textContent.trim()).filter(t => /^(Sign|Veto)\b/.test(t)));
+    assert.deepEqual(marks, ["Veto (chosen)"]); // the signing sheet says it in words
   } finally { await b.close(); }
 });

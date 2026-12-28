@@ -66,17 +66,33 @@ function ovProj(b){const f=b.lvl=="F";let any=false,all=true,close=false;for(con
 // The Sign and Veto buttons on the executive desk. The choice is applied when the quarter ends, so say so, and say what a veto is likely to meet.
 function xSet(id,v){const b=G.bills.find(x=>x.id==id);G.act["x"+id]=v;if(!b){msg="Recorded.";return render()}const f=b.lvl=="F",o=ovProj(b);
  msg=v==1?`You will sign “${b.t}”. It becomes law when the quarter ends; you can change your mind until then.`:`You will veto “${b.t}” when the quarter ends. ${o==="yes"?`Its passage vote was enough to override you in each chamber, so expect it to become law anyway.`:o==="no"?`Its passage vote fell short of an override, so a veto will probably hold.`:o==="close"?`Its passage vote was within a few votes of an override in at least one chamber, and members vote again, so it could go either way.`:`The legislature then votes on overriding you (${ovLab(chs(f)[0])} needed in each chamber).`} You can change your mind until then.`;render()}
+function deskVotes(b){const f=b.lvl=="F",out=[];for(const c of chs(f)){const r=[...(b.rc||[])].reverse().find(x=>x.ch==c&&x.kind!="override");if(!r)continue;
+  const[a,d,bs]=ovRule(c),len=r.y+r.n+(r.p||0)+(r.nv||0),need=bs=="p"?Math.ceil((r.y+r.n)*a/d):(a==1?Math.floor(len/2)+1:Math.ceil(len*a/d)),ok=bs=="p"?r.y*d>=(r.y+r.n)*a:r.y>=need;out.push({c,y:r.y,n:r.n,len:bs=="p"?r.y+r.n:len,need,ok})}return out}
 function deskH(b){const f=b.lvl=="F",L=[],xs=[];
  const sp=b.sp&&b.sp.id?who(b.sp.id):null;
  if(sp&&!b.req){const cr=b.carry?who(b.carry):null;L.push(`Introduced by ${sp.nm} (${sp.p})${cr&&cr.id!==sp.id?`; carried in the other chamber by ${cr.nm} (${cr.p})`:""}. Signing it earns their goodwill; a veto will be remembered.`)}else if(b.req)L.push(`Your own request, introduced by ${sp?sp.nm:"the leadership"}.`);
- for(const c of chs(f)){const r=[...(b.rc||[])].reverse().find(x=>x.ch==c&&x.kind!="override");if(!r)continue;
-  const[a,d,bs]=ovRule(c),len=r.y+r.n+(r.p||0)+(r.nv||0),need=bs=="p"?Math.ceil((r.y+r.n)*a/d):(a==1?Math.floor(len/2)+1:Math.ceil(len*a/d)),ok=bs=="p"?r.y*d>=(r.y+r.n)*a:r.y>=need;
-  xs.push(`Passed the ${CHN[c]}, ${r.y} Yea to ${r.n} Nay: ${ok?"enough to override a veto":`${need-r.y} short of overriding a veto`}.`)}
+ for(const r of deskVotes(b))xs.push(`Passed the ${CHN[r.c]}, ${r.y} Yea to ${r.n} Nay: ${r.ok?"enough to override a veto":`${r.need-r.y} short of overriding a veto`}.`);
  xs.forEach(x=>L.push(x));if(xs.length)L.push(`Overriding a veto takes ${ovLab(chs(f)[0])} in each chamber.`);
- const pr=G.dl.filter(d=>d.st=="open"&&d.k=="sign"&&d.bill==b.id);for(const d of pr){const m=who(d.mid);L.push(`You promised ${m?m.nm:"a member"} you would sign it. Vetoing breaks your word.`)}
- try{const l=f?"F":"S";for(const k of [...bx(b).iss].slice(0,2)){const a=typeof ags=="function"&&G.ex?ags(l).find(x=>x.iss==k):null;if(!a)continue;const h=headOf(a);
-   L.push(`${AGT[l][a.id]}${h?" "+h.nm:" (acting head)"}: performance ${Math.round(a.perf)}/100, staffing ${Math.round(a.stf)}%. ${a.perf<50?"Expect slow, uneven implementation; the law will deliver less than it promises.":a.stf<50?"Staffing is thin; results will lag the law.":"The department can carry it out."}`)}}catch(e){}
+ L.push(...deskWord(b),...deskDepts(b));
  if(!L.length)return"";return`<div class="path"><small class="pk">On your desk</small>${L.map(t=>`<div>${esc(t)}</div>`).join("")}</div>`}
+const deskWord=b=>G.dl.filter(d=>d.st=="open"&&d.k=="sign"&&d.bill==b.id).map(d=>{const m=who(d.mid);return`You promised ${m?m.nm:"a member"} you would sign it. Vetoing breaks your word.`});
+function deskDepts(b){const f=b.lvl=="F",L=[];
+ try{const l=f?"F":"S";for(const k of [...bx(b).iss].slice(0,2)){const a=typeof ags=="function"&&G.ex?ags(l).find(x=>x.iss==k):null;if(!a)continue;const h=headOf(a);
+   L.push(`${AGT[l][a.id]}${h?" "+h.nm:" (acting head)"}: performance ${Math.round(a.perf)}/100, staffing ${Math.round(a.stf)}%. ${a.perf<50?"Expect slow, uneven implementation; the law will deliver less than it promises.":a.stf<50?"Staffing is thin; results will lag the law.":"The department can carry it out."}`)}}catch(e){}return L}
+// One bill awaiting the player's signature, as a sheet of paper: who carried it, what it does, how close each chamber came to overriding a veto, and what
+// signing or vetoing means. Used on Executive, in the Chamber and on a governor's desk. Pure; the two choices are the shipped xSet.
+function signH(b,more){const f=b.lvl=="F",ch=G.act["x"+b.id],sp=b.sp&&b.sp.id?who(b.sp.id):null,cr=b.carry?who(b.carry):null,V0=deskVotes(b),o=ovProj(b),P=b.fin||b.p,word=deskWord(b),dep=deskDepts(b);
+ const by=b.req?`Your own request, introduced by ${sp?sp.nm:"the leadership"}`:sp?`Introduced by ${sp.nm} (${sp.p})${cr&&cr.id!==sp.id?`, carried in the other chamber by ${cr.nm} (${cr.p})`:""}`:"";
+ const veto=o==="yes"?"The vote was enough to override you, so expect it to become law anyway.":o==="no"?"The vote fell short of an override, so a veto will probably hold.":o==="close"?"An override is within a few votes. It could go either way.":`The legislature then votes on overriding you: ${ovLab(chs(f)[0])} in each chamber.`;
+ const nm=sp?esc(sp.nm):"";
+ return`<article class="sgn${ch===1?" sgn-y":ch===0?" sgn-n":""}" data-bill="${b.id}" aria-label="${esc(b.t)}">
+ <div class="sgn-l"><header>${sp?`<button class="lnk sgn-f" onclick="openPro(${sp.id})" aria-label="Open profile of ${nm}">${portrait(sp,56)}</button>`:""}<div><small>${f?"Federal":"State"} bill · ${ch===undefined?"decide this quarter":ch===1?"you will sign it":"you will veto it"}</small><h4>${esc(b.t)}</h4>${by?`<p>${esc(by)}.</p>`:""}</div></header>
+ <ul class="sgn-p">${P.map(p=>{const t=D(p,h0(),f);return`<li>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</li>`}).join("")}</ul>
+ ${word.map(t=>`<p class="sgn-w">${esc(t)}</p>`).join("")}${dep.length?`<ul class="sgn-d">${dep.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}</div>
+ <div class="sgn-r">${V0.length?`<div class="sgn-v">${V0.map(r=>`<div><b>${esc(CHN[r.c])}</b><span>${r.y} Yea, ${r.n} Nay</span><span class="sgn-b" role="img" aria-label="${r.y} Yea of the ${r.need} needed to override a veto"><i style="width:${cl(r.y/r.len*100,0,100)}%"></i><u style="left:${cl(r.need/r.len*100,0,100)}%"></u></span><small>${r.ok?`Enough to override a veto (${r.need})`:`${r.need-r.y} short of overriding a veto (${r.need})`}</small></div>`).join("")}<p>The mark shows what an override takes: ${esc(ovLab(chs(f)[0]))} in each chamber.</p></div>`:""}
+ ${!f&&typeof xgIlv=="function"?xgIlv(b):""}
+ <div class="sgn-c"><button aria-pressed="${ch===1}" onclick="setAct('x${b.id}',1)"><b>Sign${ch===1?" (chosen)":""}</b><span>It becomes law when the quarter ends.${sp&&!b.req?` ${nm} will remember it kindly.`:""}</span></button><button class="s" aria-pressed="${ch===0}" onclick="setAct('x${b.id}',0)"><b>Veto${ch===0?" (chosen)":""}</b><span>${esc(veto)}${sp&&!b.req?` ${nm} will hold it against you.`:""}</span></button></div>
+ <p class="sgn-u">${ch===undefined?typeof unsgLine=="function"?esc(unsgLine(b)):"With no choice, it is decided on your record when the quarter ends.":"You can change your mind until the quarter ends."}</p></div>${more||""}</article>`}
 function witPanel(b){const V0=b.ver[b.ch]||b.p,c=witCands(b,V0);const W=b.wit||[];
  return`<div class="n"><b>Choose your witnesses</b> <small>(up to three; the chair adds one more)</small>${c.map(w=>`<label class="wt"><input type="checkbox" ${W.includes(w.id)?"checked":""} onchange="setWit(${b.id},'${w.id}')"> <b>${esc(w.nm)}</b> <small>${w.side>0?"▲ for":w.side<0?"▼ against":"● neutral"} · ${esc(w.sup)}</small><br><small>${esc(w.say)}</small></label>`).join("")}${W.length?"":"<p class='m'>If you choose none, your staff picks one advocate, the budget office, and one critic.</p>"}</div>`}
 function swing(b){const ch=b.ch,C=b.cm&&G.cm[ch]?cmte(ch,b.cm):null,M=b.st=="committee"&&C?C.mem.map(who).filter(Boolean):members(ch),bb=bv(b,b.ver[ch]||b.p);return M.filter(m=>!m.P).map(m=>({m,v:V(m,bb)})).filter(x=>x.v<.3&&x.v>-.9).sort((a,c)=>Math.abs(a.v-.05)-Math.abs(c.v-.05)).slice(0,6)}
@@ -341,7 +357,7 @@ const officeRoom=()=>G.off===2?"Oval Office":G.off===1?"Governor’s Mansion":G.
 // One plain sentence about the player's actual situation, never a second scoreboard.
 function officeSituation(){
  const nxt=calendar().find(e=>e.k=="elect");
- if(G.off===1||G.off===2){const l=G.off===1?"S":"F",A=ags(l),vac=A.filter(a=>!headOf(a)).length,cs=G.ct.cs.filter(x=>x.st!="closed").length,ord=(G.ex?G.ex.ord:[]).filter(o=>o.l==l&&o.st=="active").length;
+ if(G.off===1||G.off===2){const l=G.off===1?"S":"F",A=ags(l),vac=A.filter(a=>!headOf(a)).length,cs=G.ct.cs.filter(x=>x.st!="closed"&&x.lv===l).length,ord=(G.ex?G.ex.ord:[]).filter(o=>o.l==l&&o.st=="active").length;
   return`${vac?`${vac} department${vac>1?"s":""} without a confirmed head.`:"Every department has a confirmed head."} ${cs?`${cs} case${cs>1?"s":""} before the courts.`:"No case is before the courts."} ${ord?`${ord} order${ord>1?"s":""} in force.`:"No orders in force."}`}
  if(G.off>=0&&typeof lastMonths=="function"){const lm=lastMonths();if(lm)return lm}
  if(G.off>=0){const mine=G.bills.filter(b=>b.sp.id==0&&!b.req),ch=pch(),nxt2=calendar().find(e=>e.k=="elect"),ten=G.yrs>=1?`${Math.floor(G.yrs)} year${Math.floor(G.yrs)==1?"":"s"} in office`:"In your first year in office";

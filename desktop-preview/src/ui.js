@@ -230,16 +230,21 @@ function drawerH(){const nw=dKey()!=LD?" nw":"";if(PRO!=null){const m=who(PRO);i
  if(MNU)return`<div class="scrim${nw}" onclick="closeDw()"></div><div class="drawer${nw}" role="dialog" aria-modal="true" aria-label="Game menu"><button class="x" onclick="closeDw()" aria-label="Close">×</button>${menuH()}</div>`;return""}
 // Hand saves go to slots 1-3 only: slot A is the autosave and is rewritten every quarter, so a save made there is gone next quarter.
 function svSlotPick(){const id=typeof careerIdOf==="function"?careerIdOf(G):null;let own=null,empty=null;for(const k of ["1","2","3"]){const m=slotMeta(k);if(!m){if(!empty)empty=k}else if(id&&m.careerId===id&&!own)own=k}return own||empty||""}
-function svSlotLabel(k){const m=slotMeta(k);return "Slot "+k+" · "+(!m?"empty":m.bad?"unreadable":esc(m.nm||"career")+(m.when?", "+esc(m.when):""))}
-function svDrawer(){const el=$("sv-sl"),k=el&&el.value;if(!k){msg="Choose a slot for this career first.";render();return}
+// One card per slot: whose career it holds, when it was saved, and what can be done with it. The autosave card can be loaded, never saved to by hand.
+function svDrawer(k){if(!["1","2","3"].includes(k))return;
  const m=slotMeta(k),id=typeof careerIdOf==="function"?careerIdOf(G):null;
  if(m&&(m.bad||!id||m.careerId!==id)&&MNCONF!==k){MNCONF=k;render();return}
- MNCONF="";MNSV="";sv(k)}
-let MNCONF="",MNSV="";
-function menuH(){const pick=svSlotPick(),c=MNCONF,cm=c?slotMeta(c):null;return`<div class="pane-eyebrow">Career archive</div><h2>Save &amp; load</h2><p class="m">Saves live in this browser. Export a file to keep or move your career.</p>
- <p><select id="sv-sl" aria-label="Save to slot" onchange="MNSV=this.value;MNCONF='';render()"><option value=""${pick?"":" selected"}>Choose a slot…</option>${["1","2","3"].map(k=>`<option value="${k}"${(MNSV||pick)===k?" selected":""}>${svSlotLabel(k)}</option>`).join("")}</select> <button onclick="svDrawer()">${c?"Replace it":"Save"}</button></p>
- ${c?`<p class="m" role="alert">Slot ${c} holds ${cm&&!cm.bad?esc(cm.nm||"another career")+(cm.when?" ("+esc(cm.when)+")":""):"a save that could not be read"}. Saving here replaces it. Choose another slot to keep it.</p>`:""}
- <p><select id="sl" aria-label="Load from slot"><option>A</option><option>1</option><option>2</option><option>3</option></select> <button class="s" onclick="ld($('sl').value)">Load</button></p><p><button class="s" onclick="exportSave()">Export file</button> <button class="s" onclick="$('imp').click()">Import file</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="importSave(this)"></p><p class="m">Autosave runs every quarter in slot A.</p>`}
+ MNCONF="";sv(k)}
+let MNCONF="";
+function svCardH(k,pick){const m=slotMeta(k),ok=m&&!m.bad,auto=k==="A",ask=MNCONF===k,id=typeof careerIdOf==="function"?careerIdOf(G):null,own=ok&&id&&m.careerId===id;
+ const facts=ok?[m.off,m.home?sn(m.home):"",m.when,m.ap!=null&&/^(State Rep|State Sen|U\.S\.|Governor|President)/.test(m.off||"")?m.ap+"% approval":""].filter(Boolean).map(esc).join(" · "):"";
+ return`<section class="svc${ok?"":" svc-empty"}${k===pick?" svc-pick":""}" data-slot="${k}" aria-label="${auto?"Autosave":"Slot "+k}"><div class="svc-face">${ok?metaPort(m,92):`<i aria-hidden="true">${ic(auto?"clock":"save",26)}</i>`}</div>
+ <div class="svc-t"><small class="svc-k">${auto?"Autosave · every quarter":"Slot "+k}${own&&!auto?" · this career":""}</small><b>${ok?esc(m.nm||"Career"):m?"This save could not be read":auto?"Empty until you advance a quarter":"Empty"}</b>${facts?`<span>${facts}</span>`:""}${ok&&m.ts?`<span>Saved ${esc(new Date(m.ts).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}))}</span>`:""}</div>
+ ${ask?`<div class="svc-ask" role="alert"><p>Slot ${k} holds ${ok?esc(m.nm||"another career")+(m.when?" ("+esc(m.when)+")":""):"a save that could not be read"}. Saving here replaces it.</p><button onclick="svDrawer('${k}')">Replace it</button><button class="s" onclick="MNCONF='';render()">Keep it</button></div>`
+ :`<div class="svc-b">${auto?"":`<button class="${k===pick?"":"s"}" onclick="svDrawer('${k}')">${own?"Save again":"Save here"}</button>`}${ok?`<button class="s" onclick="ld('${k}')">Load</button>`:""}</div>`}</section>`}
+function menuH(){const pick=svSlotPick();return`<div class="svp"><div class="pane-eyebrow">Career archive</div><h2>Save &amp; load</h2><p class="m">Your careers are kept on this computer, in this browser.</p>
+ ${["1","2","3","A"].map(k=>svCardH(k,pick)).join("")}
+ <div class="svp-file"><h3>A copy you can keep</h3><p class="m">Export this career to a file to back it up or move it to another computer.</p><p><button class="s" onclick="exportSave()">Export file</button> <button class="s" onclick="$('imp').click()">Import file</button> <button class="s" onclick="mnGo('load')">All saved careers</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="importSave(this)"></p></div></div>`}
 let LT=null,LD=null;
 /* Shared shell variants (ST.shell: 0 current, 1 Ledger, 2 Dispatch). Presentation only: reads state, never writes G. */
 const SHELLS=["Current","Ledger (labelled rail, slim bars)","Dispatch (icon rail, command strip)"];
@@ -380,7 +385,7 @@ let shellRowDone=0;
   const wrap = () => { if (shellRowDone || typeof setH !== "function" || typeof setRow !== "function") return; shellRowDone = 1; const base = setH;
   setH = function () {
     const html = base.apply(this, arguments), at = html.indexOf("Executive desk (preview)"), marker = at < 0 ? -1 : html.lastIndexOf('<div class="setr">', at);
-    const row = setRow("Interface shell (preview)", "Choose the navigation and status layout. Current restores the standard shell.",
+    const row = setRow("Menu and status bars", "Where the page list and your figures sit.",
       `<select id="shell-sel" aria-label="Interface shell" onchange="stSet('shell',Number(this.value))">${SHELLS.map((s, i) => `<option value="${i}" ${(+ST.shell || 0) === i ? "selected" : ""}>${s}</option>`).join("")}</select>`);
     return marker < 0 ? html : html.slice(0, marker) + row + html.slice(marker);
   }; };
