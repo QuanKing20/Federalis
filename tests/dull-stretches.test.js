@@ -262,3 +262,19 @@ test("the drafting desk offers new ideas once the first bill is finished, never 
 test("every larger idea is a bill the desk can read, at its own level of government", () => {
   const g = start("OH"); assert.deepEqual(J(g, "return STARTERS2.filter(x=>{const r=parse(x[0],h0(),false);return r.bad.length||!r.P.length}).concat(STARTERS2_F.filter(x=>{const r=parse(x[0],h0(),true);return r.bad.length||!r.P.length})).map(x=>x[0])"), []);
 });
+
+// ---- item 5: a group's position comes to the desk when it matters
+// CONTROLLED: one colleague's bill that business groups care about, with the count, the standing and the rest of the desk set by hand.
+function group({ y = 80, rel = 0, desk = 1, own = 0, deal = "" } = {}) {
+  const g = start("OH");
+  return J(g, `const P=parse("Raise the minimum wage by $3.",h0()).P,m=members("SH").find(x=>!x.P);G.bills=[];const b=mkB("Wage Act",P,{id:${own}?0:m.id,p:m.p},h0(),G.bid++);fileBill(b,"SH",false);b.st="calendar";b.ver.SH=b.p;
+    for(const k in G.grp)G.grp[k].rel=${rel};G.dl=[];if("${deal}")for(const k in G.grp)G.dl.push({k:"pledge",by:"me",mid:0,bill:-1,grp:k,st:"${deal}",t:"x"});G.gpq={};
+    G.inbox=${desk}?[{id:9001,k:"ask",st:"open",q:G.n.q,opts:[{id:"a"},{id:"b"}]}]:[];const ids=new Set(members('SH').filter(x=>!x.P).slice(0,${y}).map(x=>x.id));V=x=>ids.has(x.id)?1:-1;const r=rnd;rnd=()=>.1;try{genGrp()}finally{rnd=r}const i=G.inbox.find(i=>i.k=="grp");return i?i.body:null`);
+}
+test("a routine group position stays off a desk that already has something to decide", () => { assert.equal(group(), null); });
+test("the same position comes when the quarter would otherwise be empty", () => { assert.match(group({ desk: 0 }), /Wage Act/); });
+test("a close count, a history or your own bill brings the group to the desk, and the card says which", () => {
+  assert.match(group({ y: 47 }), /The count is close, 47 of the 50 Yeas it needs, so your vote may decide it/);
+  assert.match(group({ rel: 30 }), /count you as a friend/); assert.match(group({ rel: -30 }), /have been against you/);
+  assert.match(group({ deal: "broken" }), /broke your last pledge/); assert.match(group({ deal: "kept" }), /kept your last pledge/); assert.match(group({ own: 1 }), /It is your bill/);
+});

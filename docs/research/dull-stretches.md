@@ -12,3 +12,6 @@ Pressing the leader cost a slot and returned no answer; one House bill with 95 Y
 
 ## 4. A blank drafting desk after the first bill
 `starterOpen` switched the ideas off for good once anything had been filed. They now show whenever none of the player's bills at that level of government is moving, leave out every bill the player has filed before and any a colleague has moving, and add larger ones after the first (`STARTERS2`). They are scored against the chamber as before.
+
+## 5. Interest-group cards that were always the same
+57 of 61 cards came from groups with no history with the player. A position now comes to the desk when the count is close (within six percent of the chamber), the bill is the player's own, or there is a history: a standing that is not neutral, or a pledge kept or broken (`grpCause`). The card says which. A routine position appears only when the desk has nothing else to decide, so no quarter is emptied by this change.

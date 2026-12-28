@@ -1803,3 +1803,4 @@ Research, causes and counts in docs/research/dull-stretches.md; tests in `tests/
 Term limits: `tlState` (campaign.js) is the rule for the player and `tlOut`/`tlBar` the same rule for other politicians, counted to the end of the term and by state (`TLBACK`, `TLBOTH`, `TLFULL`, `TLRUN`; sources in docs/research/term-limits.md); `ltLimitCard` says so when the last term begins. Optional fields `G.me.tls`, `G.me.tlg`, `G.me.tlo`, `m.tly`.
 Pressing a leader: `fbAnswer`, `fbSetVote`, `fbPriceAct` (followbill.js) and `ldp`/`ldw` in `schedule()` (congress.js).
 Bill ideas: `starterOpen`, `starterMine`, `STARTERS2` (drafting.js).
+Group cards: `grpCause`, `genGrp` (office.js).
