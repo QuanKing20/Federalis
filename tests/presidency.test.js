@@ -331,3 +331,25 @@ test("at swearing-in the old seat's requests, votes, group notes and platform ca
   g.run("G.off=2;syncSeat();setExec('pres',G.me)");
   assert.equal(json(g, "G.inbox.filter(i=>i.st=='open'&&['ask','vote','ecn'].includes(i.k)||i.st=='open'&&i.k=='sto'&&/^(pl|ld)/.test(i.key)).length"), 0);
 });
+
+// ---- Lobbying for a vote
+test("a President can lobby a member of the chamber that holds a federal bill: one slot, a memory, only for the right chamber", () => {
+  const g = pres(44); g.run("G.en=null;G.cap=4");
+  g.run(`(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req)||null;if(b){b.st='committee'}})()`);
+  let b = json(g, "(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req&&b.st==='committee');return b?{id:b.id,ch:b.ch}:null})()");
+  assert.ok(b, "a federal bill is before Congress in a fresh presidency");
+  g.run(`G.bills.find(x=>x.id==${b.id}).st='committee'`);
+  const mid = json(g, `(()=>{const m=members('${b.ch}').find(m=>m&&!m.P&&!m.out);return m?m.id:null})()`);
+  assert.ok(mid != null, "a member of that chamber exists");
+  assert.equal(g.run(`lobbyOk(who(${mid}),G.bills.find(x=>x.id==${b.id}))`), true);
+  g.run("G.met={};G.cap=3"); g.run(`who(${mid}).rel=0;talk(${mid},${b.id})`);
+  assert.equal(g.run("G.cap"), 2, "the call used a schedule slot"); assert.equal(g.run(`G.met[${mid}]`), g.run("G.n.q"), "the meeting is recorded");
+  const other = json(g, `(()=>{const m=members('${b.ch}'==='USH'?'USS':'USH').find(m=>m&&!m.P&&!m.out);return m?m.id:null})()`);
+  assert.ok(other != null); assert.equal(g.run(`lobbyOk(who(${other}),G.bills.find(x=>x.id==${b.id}))`), false, "a member of the other chamber cannot vote on it yet");
+  g.run(`G.bills.find(x=>x.id==${b.id}).st='exec'`); assert.equal(g.run(`lobbyOk(who(${mid}),G.bills.find(x=>x.id==${b.id}))`), false, "nothing to lobby on once the bill is on the desk");
+});
+test("the member's page offers the lobby button to the President and not the old refusal", () => {
+  const g = pres(45); g.run("G.en=null");
+  const r = json(g, "(()=>{const b=G.bills.find(b=>b.lvl==='F'&&!b.req);if(!b)return null;b.st='committee';const m=members(b.ch).find(m=>m&&!m.P&&!m.out);return m?proActH(m):null})()");
+  assert.ok(r && /Lobby for a vote on/.test(r) && /onclick=\"PRO=null;talk\(/.test(r), "button missing: " + String(r).slice(0, 200));
+});

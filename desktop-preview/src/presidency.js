@@ -396,3 +396,9 @@ function pcReveal(s){const d=s.d,f=frInit(),sv=d.sev,A=d.adv||{},H=A.h!=null?who
  else{t=hard?"The picture stayed unclear after the deployment. Supporters say it was prudent and critics say it was rushed.":"The picture stayed unclear. Supporters call your response prudent and critics call it timid.";w=hard?-.3*sv:0}
  if(follow&&follow[0])remember(follow[0],follow[1]>0?"help":"note",follow[1],follow[2],s.id);if(right&&right[0])remember(right[0],"slight",right[1],right[2],s.id);
  if(w)pub("foreign",w,t.split(".")[0]);sxLog(s,t);news("The crisis abroad: what the briefing got right and wrong",t);alog("foreign",`Looking back on the crisis: ${t}`,{w:2})}
+
+// ---- Lobbying for a vote ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// An executive cannot sponsor or amend, but Presidents and governors do telephone members before a vote. The existing conversation (`talk`) is reused: it costs a schedule slot unless the member already trusts you, records a memory, and moves their view through the vote model.
+// Only members of the chamber that holds the bill, still in office, for bills at the executive's own level that have not yet reached the signing desk.
+const lobbyBills=m=>{const lv=G.off===2?"F":"S";return(G.bills||[]).filter(b=>b&&!b.req&&b.lvl===lv&&(b.st==="committee"||b.st==="calendar")&&b.ch&&b.ch===(typeof chOf==="function"?chOf(m):null)).slice(0,4)};
+function lobbyOk(m,b){return!!(m&&b&&!m.P&&!m.out&&(G.off===1||G.off===2)&&lobbyBills(m).some(x=>x.id===b.id))}
