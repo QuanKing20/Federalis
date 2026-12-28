@@ -10,7 +10,7 @@ async function laws(w, h) {
   if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30877, desktop: true }); await GAME.listen(); B = await chromium.launch({ args: ["--disable-gpu"] }); }
   const p = await (await B.newContext({ viewport: { width: w, height: h } })).newPage();
   await p.goto(GAME.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(600);
-  if (!SAVE) SAVE = await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 11, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 14; i++) tick(1); return saveText(); });
+  if (!SAVE) SAVE = await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 12, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 14; i++) tick(1); return saveText(); });
   await p.evaluate(s => { MN.on = 0; if (!loadText(s)) throw Error("load"); G.intro = 0; QREP = null; if (G.en) G.en.seen = 1; G.mm = []; tab = "Laws"; render(); }, SAVE); await p.waitForTimeout(700); return p;
 }
 const pick = (p, id) => p.locator(`.ch67-row[data-law="${id}"]`).click();

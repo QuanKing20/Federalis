@@ -56,12 +56,12 @@ const rkPub=(d,c)=>!d.pub||!c?null:c===d.me?d.pub.you:c===d.C.ind?d.pub.ind:d.pu
 function rkMoves(d){
  const {C,s}=d,out=[],cash=G.cash,cap=G.cap,add=(o)=>out.push(o),slotWhy=cap<1?"No schedule slot is left this quarter.":"";
  add({k:"fund",grp:"Money",t:"Fundraise",d:"A slot of calls and dinners; raises campaign funds. "+rushHint(),price:"1 slot",act:"fund()",off:cap<1,why:slotWhy});
- for(const [k,t0,dsc] of [["rec","Record ads","Build favorability on your record; half of the exposure fades each quarter. Buttons show points gained now → on election day."],["att","Contrast ads",`Hit ${d.opp?esc(d.opp.nm.split(" ").slice(-1)[0]):"your opponent"}’s weak point; it backfires if there is none.`],["fld","Field organization","Ground points gained immediately; 35% of organization fades each quarter, so late money counts most."]]){
+ for(const [k,t0,dsc] of [["rec","Record ads","Build favorability on your record; half of the exposure fades each quarter. Buttons show points gained now → "+(d.primary?"by the primary":"on election day")+"."],["att","Contrast ads",`Hit ${d.opp?esc(d.opp.nm.split(" ").slice(-1)[0]):"your opponent"}’s weak point; it backfires if there is none.`],["fld","Field organization",fieldNote(C)]]){
   const blocked=k==="att"&&!d.opp;
   const row=adTiers(C).map(t=>{if(k==="fld"){const p=fieldOffer(C,s,t);return {lab:fieldOfferLabel(p,fieldOutlook(C,t)),act:`fieldBuy(${t})`,off:!!p.reason,why:p.reason,tip:p.reason?"":outlookTip(fieldOutlook(C,t)).trim()}}return {lab:mny(d.A(t))+(blocked?"":t===3&&nidGain(C,k,t,"nat",d.opp)!=null?" · +"+f1(nidGain(C,k,t,"nat",d.opp))+" recognition":" · "+outlookShort(adOutlook(C,k,t,"nat",d.opp))+" points"),act:`adBuy('${k}',${t})`,off:blocked||cash<d.A(t),why:blocked?"No opponent to target.":cash<d.A(t)?`You have ${mny(cash)} in hand.`:"",tip:blocked?"":outlookTip(adOutlook(C,k,t,"nat",d.opp)).trim()}});
   add({k,grp:"Money",t:t0,d:blocked?"No opponent to target.":dsc,price:"money",tiers:row})}
  if(s){
-  add({k:"vol",grp:"Time",t:"Volunteer weekend",d:"No money needed: volunteers knock doors. Ground organization rises now and fades by about a third each quarter. Once a quarter.",price:"1 slot · +"+f1(driveGain())+" organization",act:"volunteerDrive()",off:cap<1||s.gv===G.n.q,why:s.gv===G.n.q?"Done this quarter.":slotWhy});
+  add({k:"vol",grp:"Time",t:"Volunteer weekend",d:"No money needed: volunteers knock doors. Ground organization rises now and "+(gndKeep(C)>.9?"stays until the primary":"fades by about a third each quarter")+". Once a quarter.",price:"1 slot · +"+f1(driveGain())+" organization",act:"volunteerDrive()",off:cap<1||s.gv===G.n.q,why:s.gv===G.n.q?"Done this quarter.":slotWhy});
   add({k:"press",grp:"Time",t:"Local press",d:"No money needed: pitch local papers, radio and stations. Raises name recognition, more when you have a record to show. Once a quarter.",price:"1 slot · +"+f1(pressGain(s).dn)+" recognition",act:"localPress()",off:cap<1||s.lp===G.n.q,why:s.lp===G.n.q?"Done this quarter.":slotWhy});
   add({k:"town",grp:"Time",t:"Town halls",d:"Listen to voters; standing, and what they care about.",price:"1 slot",act:"outreach()",off:cap<1,why:slotWhy});
   add({k:"debate",grp:"Time",t:"Debate preparation",d:debateClosed(C)||`${s.prep}/2 sessions done.${C.ph==="prim"?" They count in the primary and again in the fall debate.":""}`,price:"1 slot each",act:"prepDebate()",off:!!debateClosed(C)||cap<1||s.prep>=2,why:debateClosed(C)||(s.prep>=2?"Your team says you are as ready as you can be.":slotWhy)})}
@@ -77,7 +77,7 @@ function rkFace(c,sz){return c?portrait(c,sz):""}
 function rkCandInfo(d,c){const w=weak(d.C,c),st=strengths(d.C,c);
  return{st:st.length?"Strengths: "+st.join(", "):"",wk:d.known?(w[1]?"Weak point: "+w[1]:"No obvious weakness"):"Weak point unknown (town halls or a pollster reveal it)"}}
 function rkJob(c){return[c.job||"",c.st&&c.st!=G.home?c.st:"",(c.hi||0)>=2?"statewide figure":(c.yrs||0)>0?c.yrs+(c.yrs==1?" year":" years")+" in office":"political newcomer"].filter(Boolean).join(" · ")}
-const rkRaceName=C=>`${C.yr} ${KN[contestOffice(C)]||"race"}`;
+const rkRaceName=C=>`${C.yr} ${kr(contestOffice(C))} race`;
 // CH68: the CH56 views show the filed-status card (production cdView) with phase-accurate wording in a primary.
 const rkCdView=()=>{const h=typeof cdView==="function"?cdView():"";const C=G.camp;return !C||C.ph!=="prim"?h:h.replace("On the ballot:","On the primary ballot:").replace(/You filed for the (\d{4}) election\./,"You filed for the $1 primary.")};
 // The no-race state: facts the player can act on (filing window, the offices open to them and what is missing).

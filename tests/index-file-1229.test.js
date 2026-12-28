@@ -44,6 +44,8 @@ test("a career moved from PLAY-REPUBLIC by Export and Import shows the same 15 p
     assert.deepEqual(await faces(F), await faces(L));
     const page = async (p, t) => {
       await p.evaluate(t => { G.mm = []; MN.on = 0; if (typeof qrClose === "function") qrClose(); msg = ""; tab = t; render(); }, t); await p.waitForTimeout(400);
+      // a decision card fills in what each answer would do a moment after it is drawn (choices.js); compare the finished page
+      await p.waitForFunction(() => [...document.querySelectorAll("[data-chx]")].every(e => e.dataset.done || !e.offsetParent), null, { timeout: 30000 });
       return p.evaluate(() => {
         const v = document.querySelector("main.view");
         return { html: v.innerHTML.replace(/\b(id|for|aria-labelledby|aria-describedby)="[^"]*"/g, "").replace(/(http|file):\/\/[^"')]*?\/(assets|src)/g, "$2").replace(/url\([^)]*\)/g, ""),

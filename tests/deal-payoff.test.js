@@ -27,7 +27,7 @@ test("members do not ask the player to back a bottled bill, but do ask about a b
   const run = `(()=>{let n=0;for(let i=0;i<60;i++){G.inbox=[];G.off=0;genAsk();n+=G.inbox.filter(x=>x.k=="ask"&&x.sub=="trade").length}return n})()`;
   g.run("G.bills[0].hs=3");
   assert.equal(J(g, run), 0, "a bill stuck in committee produces no vote request");
-  g.run("G.bills[0].hs=0;G.bills[0].hn=1");
+  g.run("G.bills[0].hs=0;G.bills[0].hn=1;G.tq=null"); // a member who asked last quarter does not bar this one
   assert.ok(J(g, run) > 0, "the same bill, once heard, does produce requests (control)");
 });
 

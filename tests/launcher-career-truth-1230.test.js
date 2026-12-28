@@ -11,7 +11,7 @@ async function open(w, h) {
   const p = await (await B.newContext({ viewport: { width: w, height: h } })).newPage();
   await p.goto(GAME.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(600);
   if (!SAVE) SAVE = await p.evaluate(() => {
-    MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 21, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0;
+    MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 26, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0;
     const has = re => (G.ms || []).some(m => re.test(m.k || ""));
     for (let i = 0; i < 30 && !(has(/^primlose/) && G.off < 0 && !G.camp); i++) { if (!has(/^won/)) { if (G.run !== "seat") setRun("seat"); } else if (G.run !== "ush" && !has(/^primlose/)) { fund(); fund(); balDrive("ush"); setRun("ush"); } tick(); EN = null; ELN = 0; }
     tick(); EN = null; ELN = 0; return saveText(); });
