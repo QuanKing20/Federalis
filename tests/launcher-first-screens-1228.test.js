@@ -41,3 +41,37 @@ for (const [w, h] of [[1440, 900], [1280, 720]]) test("launcher Chamber meeting 
     assert.ok(r.w >= 700 && r.h < 1400, JSON.stringify(r)); assert.ok(r.br <= r.right + 1 && r.bl >= 0, "button inside the room " + JSON.stringify(r));
   });
 });
+test("launcher: layout pickers are not on the page, Stories counts and Chamber columns sit on glass", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const vis = async (t, sel) => { await p.evaluate(t => { tab = t; render(); }, t); await p.waitForTimeout(600); return p.evaluate(sel => { const e = document.querySelector(sel); return e ? getComputedStyle(e).display : "missing"; }, sel); };
+    assert.equal(await vis("Office", ".dk-switch"), "none"); assert.equal(await vis("Elections", ".rk-switch"), "none");
+    await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(600);
+    const c = await p.evaluate(() => { const e = document.querySelector(".ch67-counts"); return e ? getComputedStyle(e).backgroundColor : "missing"; });
+    assert.notEqual(c, "missing", "Stories counts exist"); assert.notEqual(c, "rgba(0, 0, 0, 0)", "counts have a glass background " + c);
+    await p.evaluate(() => { tab = "Legislature"; render(); }); await p.waitForTimeout(600);
+    const g = await p.evaluate(() => [...document.querySelectorAll(".ch70-col > .lgx-biz, .ch70-col > .lgx-own, .ch70-col > section")].map(e => getComputedStyle(e).backgroundImage));
+    assert.ok(g.length >= 2 && g.every(x => /gradient/.test(x)), "Chamber columns have glass " + JSON.stringify(g));
+  });
+});
+// Every text colour on the cream request paper must read on it (WCAG AA 4.5), for a legislator, a governor and a president.
+for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;"]]) test("launcher Office paper is readable for a " + label, async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    await p.evaluate(s => { if (s) { new Function(s)(); } }, "");
+    await p.evaluate(s => { (0, eval)("(()=>{" + s + "})()"); tab = "Office"; render(); }, setup); await p.waitForTimeout(900);
+    const r = await p.evaluate(() => {
+      const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+      const papers = [...document.querySelectorAll(".dk-main .dk-read:not(.dk-clear)")], bad = [];
+      for (const pp of papers) for (const e of pp.querySelectorAll("*")) {
+        if (!(e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))) continue;
+        const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none") continue;
+        let bg = null, n = e; while (n && n !== pp && !bg) { const b = getComputedStyle(n).backgroundColor; if (b && !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(b)) bg = b; n = n.parentElement; }
+        if (!bg) bg = "rgb(229, 215, 184)"; /* the paper is a gradient from #f0e6cf to #e5d7b8: test against the darker end */ const a = lum(cs.color), b2 = lum(bg), cr = (Math.max(a, b2) + .05) / (Math.min(a, b2) + .05);
+        if (cr < 4.5) bad.push(e.tagName + "." + e.className + " " + cr.toFixed(2) + " '" + e.textContent.trim().slice(0, 30) + "'");
+      }
+      return { n: papers.length, bad };
+    });
+    assert.ok(r.n >= 1, "request paper present for " + "a " + JSON.stringify(r)); assert.deepEqual(r.bad, [], "low-contrast text on the paper");
+  });
+});
