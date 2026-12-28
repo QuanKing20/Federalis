@@ -3062,3 +3062,13 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
  html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp-col:nth-child(4){grid-column:1;grid-row:3}}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .lgx-committees .lgx-chair{flex-wrap:nowrap}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .lgx-committees .lgx-chair>span:last-child{min-width:0}
+
+/* Quarter report: your own bills and elections lead, and the buttons are always on screen */
+.qr-back .qr{width:min(820px,100%);padding-bottom:0}
+.qr-back .qr footer{position:sticky;bottom:0;margin:14px -26px 0;padding:12px 26px 14px;background:linear-gradient(#0b141f00,#0b141f 22%)}
+.qr-ev .qr-own{border-color:#c8a24c99;background:#c8a24c1c}
+.qr-ev .qr-own.own-win{border-color:#7fe3a0aa;background:#7fe3a01a}.qr-ev .qr-own:is(.own-loss,.own-dead){border-color:#ff9a8c99;background:#ff9a8c17}
+.qr-ic{display:grid;place-items:center;border-color:#c8a24c;color:#ffe2a0}
+.qr-ic svg{transform:none!important;width:26px;height:26px}
+.qr-bill{background:#c8a24c;color:#1a1305;border:1px solid #c8a24c;border-radius:8px;padding:7px 12px;font:700 .9rem var(--sans);cursor:pointer;white-space:nowrap}
+@media(max-width:600px){.qr-bill{grid-column:1/-1}}

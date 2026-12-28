@@ -118,7 +118,7 @@ STY.hou={gap:6,title:s=>`${sn(s.sc)} homes now cost ${f1(G.S[s.sc].h)} years of 
   if(oid=="visit"){if(!sxSlot())return false;d.vi=1;sxRem(s.cast.t,"help",6,"");sxRem(s.cast.r,"slight",-1,"");return"You walked rent-burdened blocks. The Tenants Union noticed."}
   return"You waited."},auto:()=>"The crisis continued without you."};
 // ============================================================ corruption and misuse of public money
-STY.cor={gap:9,title:s=>`Questions about ${sxWho(s,"o").nm}’s ${sxWho(s,"a").nm}`,
+STY.cor={gap:9,title:s=>`Questions about ${sxWho(s,"a").nm} ${sxWho(s,"o").nm}`,
  scan(){if(!G.ex)return[];const o=[];for(const l of[sxLv()=="F"?"F":"S"])for(const a of G.ex.ag[l]){const h=headOf(a);if(!h||h.sc)continue;const risk=(1-h.int)*.9+a.err*.6-(h.int>.65?.3:0);if(risk<.5)continue;o.push({key:"cor"+l+a.id,sc:G.home,w:risk*1.3,cool:20,go:()=>STY.cor.mk(l,a,h)})}return o},
  mk(l,a,h){const j=G.sx.jr.filter(x=>x.beat=="corruption"||x.beat=="government"||x.beat=="taxes"||x.beat=="regulation").sort((p,q)=>(p.log.length-q.log.length)||(q.skep-p.skep))[0],g=rnd()<.4+(1-h.int)*.5+a.err*.2,loss=Math.round(G.S[G.home].pop*rev(G.S[G.home])*(l=="F"?.0004:.003)),nm=AGT[l][a.id];
   const t=sxMake("cor",G.home,{o:{k:"p",id:h.id},a:{k:"a",id:a.id,l},j:{k:"j",id:j.id}},{l,aid:a.id,guilty:g,loss,ev:0,leaks:0,def:0,shown:0},`${nm} ${h.nm} has a record of ${h.int<.35?"cutting corners":"clean administration"}; the agency’s error rate is ${Math.round(a.err*100)}% and morale ${Math.round(a.mor)}.`,{her:"Government watchdogs say oversight of agency contracts is too weak.",dis:"Taxpayer groups demand to know where the money went."});
