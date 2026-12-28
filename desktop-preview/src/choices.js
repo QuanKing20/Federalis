@@ -58,7 +58,7 @@ function chxTry(key,seed){const g0=G,keep=[ICH,STC,CD,R,tab,msg,IX,SXV,CHV,PRO,T
   render=talk=signAsk=sxOpenFile=qrOpen=()=>{};sv=()=>true;
   if(seed){R=(R^Math.imul(seed,0x9e3779b1))|0;if(G.sx&&G.sx.r!=null)G.sx.r=(G.sx.r^Math.imul(seed,0x85ebca6b))|0;hnK=seed*1.618;rndN=0;rndB=seed==1||seed==-1?-1:seed==2||seed==-2?1:0;rndH=seed==1||seed==-2?-1:seed==2||seed==-1?1:0}
   const p=chxPlan(key);if(!p)return null;const sid=p.sid,a=chxSnap(sid);CXW=[];CXO={p:null,cid:p.aim&&p.aim.cid};const ok=p.fn();out=chxFacts(a,CXW,sid);out.roll=p.roll;out.auto=p.auto;if(p.aim)out.ask={...p.aim,read:null};if(ok===false){if(out.some(f=>f.t!="set"))out.push({t:"open",k:"open",w:0,sig:out.some(f=>f.t=="sig")});else{out=null;CXNO=String(msg||"")}}
-  if(out&&p.aim){CXW=null;rndN=0;try{out.aim=p.aim.read()}catch(e){out.aim=null}
+  if(out&&p.aim){CXW=null;rndN=0;try{out.aim=p.aim.read()}catch(e){out.aim=null}out.far=G.n.q>g0.n.q;
    // with fair dice a chance that was noted says more than the way this one try fell
    if(!rndB&&out.aim!=null&&!p.aim.num&&CXO.p!=null)out.aim=CXO.p}if(out&&p.auto)out.you=p.you()}
  catch(e){out=null}
@@ -90,9 +90,9 @@ function chxStep(key){const sg=chxSig();if(sg!==CXSIG){CXC.clear();CXSIG=sg}let 
  CXNO="";const n=c.runs.length+(c.fair?c.fair.length:0),r=chxTry(key,n);if(!r&&!c.fair)return c.out={none:1,no:CXNO};
  if(c.fair)c.fair.push(r?r.aim:null);else{c.runs.push(r);if(c.runs.length<=CXN)return null;c.fair=[r.aim]}
  // a yes-or-no question about the world is asked again with fresh dice until the word for it is safe; the try with the game's real dice never counts
- const A=c.runs[0].ask,lo=c.runs[1].aim,hi=c.runs[2].aim;// "yes" and "no" are only said when luck and hidden facts could not have changed it: the same answer must also hold for good dice on a bad hidden fact, and the reverse
- if(A&&!A.num&&!c.x&&lo!=null&&lo===hi&&c.fair.length>=5&&c.fair.every(v=>v===lo)){c.x=[-1,-2].map(k=>{const t=chxTry(key,k);return t?t.aim:null});c.xs=c.x.every(v=>v===lo)}
- const lv=c.x&&!c.xs?null:hi;if(A&&!A.num&&!c.fair.every(v=>v==null)&&cxaMore(lo,lv,c.fair))return null;
+ const A=c.runs[0].ask,lo=c.runs[1].aim,hi=c.runs[2].aim,/* an answer settled in a later quarter is never called certain: a rival, a storm or the player's own next step can still change it */far=c.runs.some(x=>x&&x.far);// "yes" and "no" are only said when luck and hidden facts could not have changed it: the same answer must also hold for good dice on a bad hidden fact, and the reverse
+ if(A&&!A.num&&!far&&!c.x&&lo!=null&&lo===hi&&c.fair.length>=5&&c.fair.every(v=>v===lo)){c.x=[-1,-2].map(k=>{const t=chxTry(key,k);return t?t.aim:null});c.xs=c.x.every(v=>v===lo)}
+ const lv=far||c.x&&!c.xs?null:hi;if(A&&!A.num&&!c.fair.every(v=>v==null)&&cxaMore(lo,lv,c.fair))return null;
  const aim=!A?null:A.num?{num:1,n:c.runs[3].aim,say:A.say}:{q:A.q,s:A.s,lv:cxaLevel(lo,lv,c.fair)},you=c.runs[0].auto&&c.runs.every(x=>x.you===c.runs[0].you)?c.runs[0].you:null;
  c.out={...chxMerge(c.runs),roll:c.runs[0].roll,aim,you,torn:!!c.runs[0].auto&&you==null,why:cxlOf(key)};return c.out}
 function chxNow(key){let o=null;for(let i=0;i<40&&!o;i++)o=chxStep(key);return o}

@@ -134,7 +134,7 @@ test("the press can break a confidence, and the department remembers", () => {
 
 test("a legislator's stand moves the state's offer, and changing sides is quoted back", () => {
   const g = start("OH", "D", 5), r = J(g, `(()=>{const f=p=>siteBid({pos:p,jobs:1000},100);G.me.ssd=null;const d={};siteStand(d,"opp");const n=G.pub.length;G.n.q+=4;const past=sitePast();siteStand({},"back");return{o:f("opp"),n:f(null),b:f("back"),flip:G.pub.length-n,t:G.pub[0].t,past}})()`);
-  assert.deepEqual([r.o, r.n, r.b], [40, 100, 110]); assert.equal(r.flip, 1); assert.match(r.t, /corporate welfare/); assert.match(r.past, /In 20\d\d you called deals like this corporate welfare/);
+  assert.deepEqual([r.o, r.n, r.b], [40, 100, 122]); assert.equal(r.flip, 1); assert.match(r.t, /corporate welfare/); assert.match(r.past, /In 20\d\d you called deals like this corporate welfare/);
 });
 
 test("a plant search says who is in front and why, and the law it offers really closes part of the gap", () => {
@@ -159,4 +159,18 @@ test("a promised vote costs you the colleague who is counting against the bill",
     assert.ok(it.body.includes(g.run(`who(${it.op}).nm`) + " (")); const no = J(g, `(()=>{const c=chxNow("i:${it.id}:no");return (c.sure||[]).filter(f=>f.id==${it.op}).map(f=>f.w)})()`); assert.ok(no.length && no[0] > 0, "staying out is what they asked for");
     const r = J(g, `(()=>{const m=who(${it.op}),b=G.bills.find(x=>x.id==${it.bill}),v=V(m,bv(b,b.ver[b.ch]||b.p)),r0=m.rel;inboxAct(${it.id},"yes");return{v,mem:m.mem.some(e=>/asked you to stay out/.test(e.t)),hurt:relOf(m)<r0}})()`); assert.ok(r.v < 0 && r.mem); } } }
   assert.ok(n >= 1);
+});
+
+test("new plants are as large, and cost as much a job, as real ones in the source", () => {
+  const g = start("OH", "D", 5), t = require("node:fs").readFileSync("docs/research/plant-deals.md", "utf8"); assert.match(t, /average 1,487 and median 810/); assert.match(t, /median \$65,678/); assert.match(t, /Opened 2026-12-28/);
+  const L = J(g, "Array.from({length:2000},(_,i)=>siteJobs((i+.5)/2000))"), mean = L.reduce((a, b) => a + b) / L.length; assert.equal(L[1000], 810); assert.ok(mean > 1250 && mean < 1600, String(mean)); assert.ok(L[0] >= 150 && L[1999] <= 8000);
+  const S = J(g, "SITE$"); assert.ok(S.bid < 65678 && S.max > 65678 && S.max < 119972); const mid = S.low + S.amb * .5; assert.ok(mid > 40000 && mid < 66000, String(mid));
+  assert.ok(g.run("siteBig(8000)") > 2 * g.run("siteBig(810)"));
+});
+
+test("an answer settled in a later quarter is never called certain", () => {
+  const g = start("PA", "D", 11); g.run(`setExec("gov",G.me,"elected");G.off=1;syncSeat();tick()`);
+  const r = J(g, `(()=>{const out=[];for(let c=0;c<5;c++){let s;for(let k=0;k<80;k++){s=sxRng(()=>STY.site.mk(sxNewBiz(Object.keys(G.S)[(k*7+c)%50],[1,3,5,7][k%4])));if(s.d.fin.includes(G.home))break;s.open=0}G.cap=3;sxAsk(s,0);for(const o of sxAskOf(s).opts.filter(o=>!o.lock&&o.id!="bill")){const a=chxNow("s:"+s.id+":"+o.id).aim;if(a)out.push(a.lv)}s.open=0}
+    const a=G.ex.ag.S[1],s=STY.con.mk("S",a);sxAsk(s,0);return{site:out,now:chxNow("s:"+s.id+":order").aim.lv}})()`);
+  assert.ok(r.site.length >= 12); assert.ok(r.site.every(l => l >= 1 && l <= 5), JSON.stringify(r)); assert.ok(r.site.includes(1), "the lopsided ones are still told apart"); assert.equal(r.now, 6, "a direct order works at once");
 });

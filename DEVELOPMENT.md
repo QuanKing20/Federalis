@@ -29,6 +29,10 @@
 - Known: the separate older build in root `src/` keeps the old press page.
 - Second round: `src/pressfacts.js`. `news(h,b,rk,m,facts)` stores true facts in `x.f` (optional); `PFT`/`PFB` tell one event from different facts per paper, `pfGroup` turns many alike reports into one story (`pdCarried` says whether a paper ran a report, also inside a round-up), `PFV`/`PFO` vary headlines and opening lines, `PFG` draws from the report. Tests: `tests/press-facts.test.js` (likeness of reports, quotes, round-ups, drawings, repeats, older saves).
 
+## CERTAINTY WORDS AND THE SIZE OF PLANTS (2026-12-28)
+- **"Almost no chance" and "almost certain"** are now said only about an answer that is settled at once. When the trial has to move to a later quarter to learn the outcome (`out.far`, choices.js), the strongest words are "a long shot" and "very likely", after at least twelve tries. Four careers, 109 answers on plant contests, each played out eight times in full: a long shot came true 16 of 480 times, very likely 104 of 112.
+- **Plants** (`siteJobs`, `SITE$`, `siteBig`, stories.js; `docs/research/plant-deals.md`): sizes and money per job follow a study of 543 real deals. Before, a plant had 300 to 2,200 jobs at $18,000 to $34,000 each. Voters react more to a big one.
+
 ## CHOICES FOR GOVERNORS, CONGRESS AND PRESIDENTS (2026-12-28)
 Tests: `tests/choices-high-office.test.js`, `tests/clemency.test.js`. The list this came from: worst-ten-high-office.md in the project files.
 - **Clemency follows each state** (`CLEM`, exec.js; sources, dates and simplifications in `docs/research/clemency.md`): some governors decide alone, some need a board's yes, some have one vote on a board, and where a board decides alone the news reports it and there is no card. In a governor's last months the card is a file the board has already sent on.
