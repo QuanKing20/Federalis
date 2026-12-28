@@ -7,7 +7,9 @@ const PWF=[["Tri-County Research",1.2],["Capitol Survey Group",-1.0],["Midlands 
 const pwSeed=()=>G.home.charCodeAt(0)*31+G.home.charCodeAt(1)*7+((G.me&&G.me.nm)||"").length;
 const pwJob=()=>G.off>=0;
 const pwNum=(k)=>{const q=G.n.q,s=pwSeed();return hn(s+k,q*3.1)+hn(s+k*2,q*5.7+1)-1};
-const pwStock=()=>{const C=G.camp;return C&&C.k&&inRace(C)?C.cs?.[G.me.id]:null};
+// The campaign\'s recognition stock keeps counting after a lost primary, until the result is applied and written back to the person (applyContest); otherwise the
+// months after a loss showed the old, lower figure from before the campaign.
+const pwStock=()=>{const C=G.camp;return C&&C.k&&!C.dead&&!C.res&&(inRace(C)||C.out==="primary")?C.cs?.[G.me.id]:null};
 function pwNid(){const me=G.me,s=pwStock();return cl(s?s.nid:(me.nid!=null?me.nid:fame()),1,99)}
 // favorability among those who know you: reputation, groups, the district's partisanship, and (for office holders) job performance
 function pwFavAmong(){const me=G.me,s=pwStock(),f=s?s.fav:(me.fav||0),gr=Object.values(G.grp||{}),mean=gr.length?gr.reduce((a,g)=>a+g.rel,0)/gr.length:0,dl=me.dst&&Number.isFinite(me.dst.dl)?me.dst.dl:h0().lean,al=cl((me.p=="D"?1:-1)*dl*.1,-3,3);
