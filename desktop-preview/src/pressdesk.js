@@ -538,10 +538,16 @@ const PDED = {
 const PDBENCH = { led: ["A seat on a high court outlasts most laws. The choice deserves more than a day’s attention.", "Judges are chosen by politics and asked to stand above it. Watch the first opinions."],
   her: ["The people with most at stake in a court’s decisions are rarely in the room when its judges are chosen.", "Rights are only as strong as the judges who will enforce them."],
   dis: ["A judge’s job is to apply the law as written. That is the only test we would set.", "Judges should be hard to predict and easy to understand."] };
+// a death, a trial of an elected leader and an emergency each need words of their own
+const PDEDT = {
+  death: { led: ["There will be time for the record. Today belongs to the family."], her: ["Whatever the party, a public life is a gift of years. We are sorry for the loss."], dis: ["Differences can wait. We offer our condolences."] },
+  peach: { led: ["Impeachment is a judgment about conduct, not about policy. Read the articles, then the votes."], her: ["Nobody should be glad to see a leader on trial. Everyone should be glad that one can be."], dis: ["The people choose their leaders. Lawmakers who would undo that choice need proof, not anger."] },
+  emerg: { led: ["The test of an emergency power is whether it ends. We will print the date."], her: ["Those with the least cushion should be the first concern of anyone holding extra power."], dis: ["Limits matter most when leaders say there is no time for them."] } };
+PDEDT.died = PDEDT.govdies = PDEDT.death;
 function pdEditorial(o, lead, kind) {
   const c = pdRead(lead), l = OUT[o].lean, n = pdHash(o + lead.q + lead.h), A = c.e.L && pdAngle(c.e.L, o), pick = a => a[n % a.length];
   if (l && A && A.l) { const what = pdGer(pdBase(A, c.e.P)), P = c.e.P === "Congress" ? "Congress" : c.e.P; return A.l === l ? pick([`This page has long argued for ${what}, and ${P} was right to do it. The work now is to make sure it is carried out as written.`, `Credit where it is due. By ${what}, ${P} has made a choice we would make too. ${P === "Congress" ? "We hope it holds." : "Other states should look at how it goes."}`]) : pick([`We think ${what} is a mistake. ${P} has chosen, and those who voted for it should have to answer for what follows.`, `${P} had better options than ${what}. This page will keep count of the consequences.`]); }
-  const set = c.R && /^(?:jret|jnew|jkeep|nomfail|vacant|jout)$/.test(c.R.t) ? PDBENCH[o] : PDED[o][kind] || PDED[o].misc; return pick(set);
+  const set = c.R && PDEDT[c.R.t] ? PDEDT[c.R.t][o] : c.R && /^(?:jret|jnew|jkeep|nomfail|vacant|jout)$/.test(c.R.t) ? PDBENCH[o] : PDED[o][kind] || PDED[o].misc; return pick(set);
 }
 
 // ---- Graphics: a small drawing made from the report's own figures, a map, a painted scene, or the person it is about. Newsprint inks.

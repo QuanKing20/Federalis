@@ -119,6 +119,10 @@ test("the impeachment of a president leads every paper, and a failed push does n
   const h = "House impeaches President Kofi Ulrich"; assert.deepEqual(top(h, "The articles passed 241–190. The Senate will hold the trial; two thirds are needed to convict."), [h, h, h]);
   assert.equal(J(CAREERS[1], `pdFront({q:"Q1 2041",h:"President survives an impeachment push",b:"The House voted 190–241 and declined to impeach Kofi Ulrich."})`), false);
 });
+test("an editorial on a death, a trial or an emergency is about that and not about taxes", () => {
+  for (const [h, b, re] of [["Governor Silas Keane dies", "Governor Silas Keane (R) died in office at 71.", /family|loss|condolences/], ["President Hugo Murphy dies", "President Hugo Murphy (D) died in office at 70.", /family|loss|condolences/], ["House impeaches President Hugo Murphy", "The articles passed 241–190.", /votes|trial|proof/]])
+    for (const o of ["led", "her", "dis"]) assert.match(J(CAREERS[0], `pdEditorial(${JSON.stringify(o)},${JSON.stringify({ q: "Q1 2041", h, b })},"politics")`), re, o + " on " + h);
+});
 test("a story without a rule still prints properly in all three papers", () => {
   const L = [["Maria Alvarez opens a lemonade stand in Ohio", "The stand opened on Monday morning in Columbus. Neighbors bought 40 cups by noon. It closes in October."], ["State fair breaks a record", "It drew 90,000 visitors."], ["You win a pie contest", "You baked an apple pie. Judges gave the pie 9 points out of 10 at the fair."], ["A quiet week", ""]];
   for (const [h, b] of L) { const r = plain(h, b); assert.equal(r.t, "", h); assert.equal(new Set(r.p.map(x => x.h)).size, 3, h + ": " + r.p.map(x => x.h).join(" / "));
