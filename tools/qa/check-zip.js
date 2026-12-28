@@ -40,7 +40,15 @@ async function main() {
   const arg = process.argv[2]; if (!arg) { console.error("usage: node tools/qa/check-zip.js <zip|folder>"); process.exit(2); }
   let dir = arg;
   if (/\.zip$/i.test(arg)) {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "republic-zip-")); cp.execFileSync("unzip", ["-q", path.resolve(arg), "-d", tmp]);
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "republic-zip-"));
+    if (process.platform === "win32") {
+      // Avoid loading PowerShell 7's Archive module in Windows PowerShell.
+      // A fresh directory and the two-argument framework API need no overwrite flag.
+      cp.execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
+        "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory($env:RP_GAME_ZIP, $env:RP_GAME_DIR)"],
+        { windowsHide: true, env: { ...process.env, RP_GAME_ZIP: path.resolve(arg), RP_GAME_DIR: tmp } });
+    }
+    else cp.execFileSync("unzip", ["-q", path.resolve(arg), "-d", tmp]);
     dir = fs.existsSync(path.join(tmp, "Republic")) ? path.join(tmp, "Republic") : tmp;
   }
   const problems = await checkDir(path.resolve(dir));
