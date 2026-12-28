@@ -135,6 +135,6 @@ test("a campaign plan says what it does to the organization, the name and the de
 });
 
 test("a card that asks you to run again says that the money left from your last campaign comes with it", () => {
-  const g = start("OH", "R", 3), r = J(g, `(()=>{G.off=-1;G.camp=null;G.run="none";G.n.q=9;G.me.pet={seat:999};cashInit(G);G.cr=0;G.left={usd:9000,q:G.n.q,fed:0};const it=post("run",{key:"t",yr:NEXTY(),t:"Run again?",body:"x",opts:[{id:"yes",l:"Run"},{id:"no",l:"No"}]});const k="i:"+it.id+":yes",o=chxNow(k),said=(o.sure||[]).filter(f=>f.f=="cash").map(f=>f.w),left=!!G.left,c=G.cr;chxDo(k);return{said,left,c,after:G.cr,run:G.run}})()`);
+  const g = start("OH", "R", 3), r = J(g, `(()=>{G.off=-1;G.camp=null;G.run="none";G.n.q=9;G.me.gr={...(G.me.gr||{}),sig:999};cashInit(G);G.cr=0;G.left={usd:9000,q:G.n.q,fed:0};const it=post("run",{key:"t",yr:NEXTY(),t:"Run again?",body:"x",opts:[{id:"yes",l:"Run"},{id:"no",l:"No"}]});const k="i:"+it.id+":yes",o=chxNow(k),said=(o.sure||[]).filter(f=>f.f=="cash").map(f=>f.w),left=!!G.left,c=G.cr;chxDo(k);return{said,left,c,after:G.cr,run:G.run}})()`);
   assert.equal(r.run, "seat"); assert.ok(r.left && r.c === 0, "looking spent nothing"); assert.ok(r.after > 0); assert.equal(r.said.length, 1, "the card says it"); assert.ok(r.said[0] > 0);
 });
