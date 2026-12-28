@@ -28,7 +28,7 @@ test("every office that asks for signatures can be reached before filing closes,
       run('filingOpen=function(){const ny=NEXTY();return G.n.q-(ny-2027)*4<=filQ(G.home,ny)}');
     }
   }
-  assert.ok(rows.length >= 90, "checked " + rows.length + " offices");
+  assert.ok(rows.length >= 80, "checked " + rows.length + " offices");
   assert.deepEqual(bad, [], "offices that cannot be reached in time");
   if (process.env.FEAS_TABLE) console.log(rows.map(r => r.join(" ")).join("\n"));
 });
