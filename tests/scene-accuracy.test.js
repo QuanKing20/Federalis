@@ -23,3 +23,22 @@ test("each entry names what it was compared with, with links, what matches and w
     if (e.status === "repaint-queued") assert.ok(e.queued && e.queued.length > 5, k + ": name the repaint that replaces it");
   }
 });
+
+test("the scene manifest identifies the actual painting for each review", () => {
+  const { createHash } = require("node:crypto");
+  for (const [key, info] of Object.entries(manifest)) {
+    assert.equal(info.file, key + ".webp", key);
+    const image = fs.readFileSync(path.join(dir, info.file));
+    assert.equal(info.bytes, image.length, key + " size");
+    assert.equal(info.sha256, createHash("sha256").update(image).digest("hex"), key + " artwork changed");
+  }
+});
+
+test("the flag has alternating six and five star rows and seven red stripes", () => {
+  const { runtime, ROOT } = require("./desktop-runtime");
+  const svg = runtime(ROOT)("SC.flag(0,0,190,100,false)");
+  const rows = new Map();
+  for (const [, y] of svg.matchAll(/M[\d.]+ ([\d.]+)L/g)) rows.set(y, (rows.get(y) || 0) + 1);
+  assert.deepStrictEqual([...rows.values()], [6, 5, 6, 5, 6, 5, 6, 5, 6]);
+  assert.equal([...svg.matchAll(/fill="#a8392f"/g)].length, 7);
+});
