@@ -16,7 +16,7 @@ async function open(b) {
   await p.locator("#ng-nm").fill("Dana Whitfield"); await p.locator("#wnext").click();
   await p.click('[data-g="pa"][data-v="D"]'); await p.click("#wnext"); await p.click('[data-g="bg"][data-v="owner"]'); await p.click("#wnext");
   await p.locator('[data-g="start"][data-v="office"]').click(); await p.locator("#ng-st").selectOption("OH"); await p.locator("#wnext").click();
-  await p.locator("#ng-sd").fill("80"); await p.locator("#wnext").click();
+  await p.evaluate(() => { const d = document.querySelector("details.wz-adv"); if (d) d.open = true; }); await p.locator("#ng-sd").fill("80"); await p.locator("#wnext").click();
   await p.locator("#main-content").waitFor({ state: "visible" });
   return p;
 }

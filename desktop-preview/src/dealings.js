@@ -67,7 +67,7 @@ function dlCause(m,pos,n=0){const L=(m.mem||[]).filter(e=>e.t&&!["note","met","e
 const dlCap=t=>t.replace(/^./,c=>c.toUpperCase());
 const DLWHY={keeper:[t=>`${t}. I said I would remember that.`,t=>`${t}. I do not forget that kind of thing.`],dealer:[t=>`${t}. Now we’re even.`,t=>`${t}. That bill just came due.`],fighter:[t=>`${t}. That’s who I want next to me.`,t=>`${t}. You had this coming.`],loyalist:[t=>`${t}. Our side looks after its friends.`,t=>`${t}. People on my side talk about that.`],
  climber:[t=>`${t}. It was good for both of us.`,t=>`${t}. I had to explain that on television.`],crusader:[t=>`${t}. You were there when it counted.`,t=>`${t}. I came here to stop that.`],homebody:[t=>`${t}. Folks at home still bring it up.`,t=>`${t}. I haven’t felt right about it since.`]};
-function dlSays(m,pos,n=0){const e=dlCause(m,pos,n);return e?DLWHY[chType(m)][pos?0:1](dlCap(chFirst(e.t))):""}
+function dlSays(m,pos,n=0){const e=dlCause(m,pos,n);if(!e)return"";const T=chType(m),t=chFirst(e.t),L=[DLWHY[T][pos?0:1](dlCap(t)),...VXWHY[T][pos?0:1].map(x=>vxFill(x,t))];return L[(Math.floor(hn(m.id||0,5)*L.length)+n+Math.floor(G.n.q/2))%L.length]}
 // A friend here is someone with a warm memory of the player: ordinary working friendships settle around 10 to 20 points, and few ever pass 30.
 // ---- after a roll call on the player's bill: the member whose history with the player decided their own vote says so. rows are taken before the vote is remembered.
 function dlHistory(M,b){if(b.sp.id!==0)return[];const bb=dlBv(b),up=[],dn=[];

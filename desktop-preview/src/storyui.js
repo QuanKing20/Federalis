@@ -5,7 +5,15 @@ const sxKc=s=>(SXC[s.k]||SXC.gen)[0],sxBdg=(k,c)=>`<span class="bdg" style="--k:
 function sxCastH(s){return Object.values(s.cast).map(c=>{const e=sxEnt(c);if(!e)return"";const m=c.k=="p"?who(c.id):null,rel=e.o?relLbl(e.o):c.k=="g"?(e.rel>=20?"friendly":e.rel<=-20?"hostile":"neutral"):"";
   return`<div class="cc">${m?`<button class="lnk" onclick="openPro(${m.id})" aria-label="${typeof document!=="undefined"&&document.documentElement.dataset.ch100==="1"?"Open profile of "+esc(e.nm):"Open profile"}">${portrait(m,38)}</button>`:sxBdg(c.k,sxKc(s))}<span><b>${esc(e.nm)}</b><br><small class="m">${esc(e.sub)}${rel?" · "+esc(rel):""}</small></span></div>`}).join("")}
 // Avoid printing the exact same case introduction twice; preserve all unique wording.
-function sxDecisionBody(s,a){return a.body===s.why?"":`<p class="decision-body">${esc(a.body)}</p>`}
+/* A story's long text reads as short paragraphs: break after a sentence, never inside an abbreviation, two sentences at most, and a "Label:" sentence starts its own paragraph. */
+function sxParas(t){
+  const w=String(t).split(/\s+/),AB=/^(?:Mr|Mrs|Ms|Dr|St|No|Gov|Sen|Rep|Jr|Sr|Inc|Co|vs|U\.S|D\.C|Lt|Col|Gen|Pres|Hon|Mt|Ft)\.$/,out=[];let cur=[];
+  for(let i=0;i<w.length;i++){cur.push(w[i]);const x=w[i],nx=w[i+1];if(nx&&/[.!?”"]$/.test(x)&&/^[A-Z“"]/.test(nx)&&!AB.test(x)&&x.replace(/[^A-Za-z0-9]/g,"").length>=3){out.push(cur.join(" "));cur=[]}}
+  if(cur.length)out.push(cur.join(" "));
+  const P=[];let n=0;for(const z of out){if(!P.length||n>=2||/^[A-Z][A-Za-z ]{2,24}:\s/.test(z)){P.push([z]);n=1}else{P[P.length-1].push(z);n++}}
+  return P.map(q=>q.join(" ")).filter(Boolean);
+}
+function sxDecisionBody(s,a){return a.body===s.why?"":sxParas(a.body).map(q=>`<p class="decision-body">${esc(q)}</p>`).join("")}
 // A decision is the page's headline, not a footnote under a timeline: what is being decided,
 // the deadline, the body, and every option with its real cost printed on the key.
 function sxDecH(s){const st=sxStatus(s),a=st.a;if(!a)return st.k==="outcome"?"":`<p class="m dec0">${st.k==="wait"?"You have made your move. The people involved will respond; watch the file and the papers.":st.k==="read"&&s.sc!=G.home?"This is not your state's case. You can follow it here and weigh in below.":"Nothing needs your decision right now. The case is developing, and you will be told when it does."}</p>`;
@@ -36,7 +44,7 @@ function sxHomeH(s){const h=SXHOME[s.k];if(!h||G.off>=0)return"";return `<div cl
 function sxCaseH(s,full){const c=SXC[s.k]||SXC.gen,st=sxStatus(s),a=st.a,last=s.log[s.log.length-1]||{};
  return`<article class="case ${s.open?"":"closed"}" style="--k:${c[0]}" data-kind="${esc(s.k)}"><div class="story-case-meta"><div class="tab">${ic(c[1],13)} ${c[2]}</div><span class="stamp ${s.open?"":"res"}">${st.stamp}</span></div>
 
- ${storyArtH(s)} <h3>${esc(s.t||"")}</h3><small class="m">${esc(s.k==="frc"?"National":s.sc==G.home?"Your state":sn(s.sc))} · opened ${qlab(s.q)}${s.open?"":" · closed "+qlab(s.end)}</small>
+ ${storyArtH(s)} <h3>${esc(s.t||"")}</h3><small class="m">${esc((s.k==="frc"||(["pgv","pcl","pcn","pag","pcb","pvs","pnf","pns"].includes(s.k)&&G.off===2))?"National":s.sc==G.home?"Your state":sn(s.sc))} · opened ${qlab(s.q)}${s.open?"":" · closed "+qlab(s.end)}</small>
  <div class="case-pair">${last.t?`<div class="story-now"><small class="command-kicker">What happened</small><p><small class="m">${esc(last.d||qlab(G.n.q))}</small> ${esc(last.t)}</p></div>`:""}
  ${a?`<div class="case-stakes"><small class="command-kicker">What is at stake</small><p>${esc(a.why)}</p></div>`:s.stakes?`<div class="case-stakes"><small class="command-kicker">Why it matters</small><p>${esc(s.stakes)}</p></div>`:""}</div>
  ${sxCastH(s)?`<div class="story-cast-row"><span class="story-label">People and institutions</span><div class="cast cast-strip">${sxCastH(s)}</div></div>`:""}
@@ -75,6 +83,7 @@ function sxOptsH(s,a){
  const btn=(o,i)=>{const q=split(o.l),cost=q.c?`<small class="opt-cost">${esc(q.c)}</small>`:"";// No option is primary by position: a bright key marks what the game recommends, and a story
  // option never is. Every live option reads as available, equally weighted.
  const rec=o.rec?" rec":"";return o.lock?`<button class="s lk" disabled title="${esc(o.lock)}">${esc(q.t)}${cost}<small>${esc(o.lock)}</small></button>`:`<button class="s av${rec}" onclick="sxDo(${s.id},'${o.id}',${s.stg},${s.due},${s.askId??'null'})">${esc(q.t)}${cost}</button>`};
- if(!a.opts.some(o=>o.g))return`<div class="opts">${a.opts.map(btn).join(" ")}</div>`;
- const gs=[];a.opts.forEach((o,i)=>{const k=o.g||"Other";let g=gs.find(x=>x.k==k);if(!g)gs.push(g={k,o:[]});g.o.push([o,i])});
- return gs.map(g=>`<div class="og"><small class="m decision-group-label">${esc(g.k)}</small><div class="opts">${g.o.map(x=>btn(x[0],x[1])).join(" ")}</div></div>`).join("")}
+ const pk=a.opts.filter(o=>o.pick&&!o.lock&&typeof who=="function"&&who(o.pick.mid)),ph=pk.length>1&&typeof pickPeopleH=="function"?pickPeopleH(pk.map(o=>{const q=split(o.l);return{m:who(o.pick.mid),role:o.pick.role,want:o.pick.want,btn:pickBtn(q.t,who(o.pick.mid)),cost:q.c,go:`sxDo(${s.id},'${o.id}',${s.stg},${s.due},${s.askId??'null'})`}}),{label:a.t}):"",rest=ph?a.opts.filter(o=>!pk.includes(o)):a.opts;
+ if(!rest.some(o=>o.g))return ph+`<div class="opts">${rest.map(btn).join(" ")}</div>`;
+ const gs=[];rest.forEach((o,i)=>{const k=o.g||"Other";let g=gs.find(x=>x.k==k);if(!g)gs.push(g={k,o:[]});g.o.push([o,i])});
+ return ph+gs.map(g=>`<div class="og"><small class="m decision-group-label">${esc(g.k)}</small><div class="opts">${g.o.map(x=>btn(x[0],x[1])).join(" ")}</div></div>`).join("")}

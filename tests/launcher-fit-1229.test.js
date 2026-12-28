@@ -32,6 +32,9 @@ test("launcher: every page fits the window at laptop sizes and Windows scaling o
             if (r.right > iw + 1 || r.left < -1) { out.push("off the window (" + Math.round(r.right) + " of " + iw + "): " + what); continue; }
             const c = clipped(e, r); if (c) out.push(c + ": " + what);
           }
+          // a filter box must be wide enough for the words it shows ("All relationshi" is a defect)
+          const cv = document.createElement("canvas").getContext("2d");
+          document.querySelectorAll("main.view select").forEach(sel => { if (!sel.offsetParent) return; const cs = getComputedStyle(sel); cv.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; const need = cv.measureText(sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : "").width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight); if (need > sel.getBoundingClientRect().width + 1) out.push("filter box cuts its text (" + Math.round(need) + " needed, " + Math.round(sel.getBoundingClientRect().width) + "): " + (sel.options[sel.selectedIndex] || {}).text); });
           return { sw: d.scrollWidth, iw, out: out.slice(0, 3) };
         });
         if (r.sw > r.iw + 1 || r.out.length) bad[`${w}x${h} ${t}`] = r.sw > r.iw + 1 ? [`page is ${r.sw} wide in a ${r.iw} window`, ...r.out] : r.out;
@@ -44,5 +47,34 @@ test("launcher: every page fits the window at laptop sizes and Windows scaling o
       const L = await p.evaluate(() => [...document.querySelectorAll(".people-strip .ps")].map(e => { const r = e.getBoundingClientRect(); return { r: Math.round(r.right), n: (e.querySelector("b") || {}).textContent }; }));
       assert.ok(L.length >= 6, "six leaders at " + w); assert.ok(L.every(x => x.r <= w && x.n), "every leader and name inside the window at " + w + ": " + JSON.stringify(L));
     }
+  } finally { await browser.close(); game.server.close(); if (game.server.closeAllConnections) game.server.closeAllConnections(); }
+});
+
+test("launcher: the six wizard steps fit at laptop sizes and 100, 125 and 150 percent (tabs, panel, build number)", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47864, desktop: true }); await game.listen();
+  const browser = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+    await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined", null, { timeout: 30000 }); await p.waitForTimeout(800);
+    await p.evaluate(() => { MN.on = 1; MN.v = "new"; NG.nm = "Marcus Hale"; NG.pl = 1; NG.app.pid = [...pfIdx().keys()][0]; render(); });
+    const bad = {}, seen = new Set();
+    for (const [W, H] of SCREENS) for (const sc of SCALES) {
+      const w = Math.round(W / sc), h = Math.round(H / sc); if (seen.has(w + "x" + h)) continue; seen.add(w + "x" + h);
+      await p.setViewportSize({ width: w, height: h });
+      for (let s = 0; s < 6; s++) {
+        await p.evaluate(s => { MN.step = s; render(); }, s); await p.waitForTimeout(160);
+        const out = await p.evaluate(() => {
+          const o = [], iw = innerWidth, pv = document.querySelector("#pv").getBoundingClientRect();
+          if (document.documentElement.scrollWidth > iw + 1) o.push("page wider than window");
+          document.querySelectorAll(".op-route button").forEach(b => { const r = b.getBoundingClientRect(); if (r.right > pv.left + 1 && pv.left > 0 && r.top < pv.bottom && r.left < pv.left + 1 || r.right > iw + 1) o.push("step tab cut off: " + b.textContent.trim().slice(0, 12)); });
+          const tag = document.querySelector("#rp-build"), t = tag && tag.shadowRoot && tag.shadowRoot.querySelector(".t");
+          if (t) { const r = t.getBoundingClientRect(); document.querySelectorAll("#pv dt,#pv dd,#pv h2,#pv p,#wnav button,#wnav span").forEach(e => { const q = e.getBoundingClientRect(); if (q.width && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top) o.push("build number overlaps " + e.textContent.trim().slice(0, 14)); }); }
+          document.querySelectorAll("#wnav button").forEach(b => { const r = b.getBoundingClientRect(); if (r.right > iw + 1 || r.bottom > innerHeight + 1) o.push("button off screen: " + b.textContent.trim().slice(0, 12)); });
+          return o.slice(0, 3);
+        });
+        if (out.length) bad[`${w}x${h} step ${s + 1}`] = out;
+      }
+    }
+    assert.deepEqual(bad, {}, "wizard problems: " + JSON.stringify(bad, null, 1).slice(0, 1500));
   } finally { await browser.close(); game.server.close(); if (game.server.closeAllConnections) game.server.closeAllConnections(); }
 });

@@ -64,11 +64,11 @@ const Opening = (() => {
   const labels=()=>[...(pfOn()?["Portrait","Identity"]:["Identity","Appearance"]),"Politics","Background","Home state","Review"];
   function profile(){
     const bg=BGS.find(b=>b.id===NG.bg)||BGS[0], empty=pfOn()&&!ngHasPortrait();
-    const facts=[["Party",partyLab()],["Outlook",IXL(ixOf(NG.pos))],["Profession",esc(careerBackground(bg,NG.age).job)],["Home",esc(sn(NG.st))],["Start",STARTS.find(x=>x[0]===NG.start)?.[1]||"Sitting legislator"]];
+    const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s,facts=[["Party",partyLab()],["Outlook",IXL(ixOf(NG.pos))],["Profession",esc(cap(careerBackground(bg,NG.age).job))],["Home",esc(sn(NG.st))],["Start",STARTS.find(x=>x[0]===NG.start)?.[1]||"Sitting legislator"]];
     return `<div class="op-person">${empty?`<div class="op-unset">${wings}<span>Select a face</span></div>`:ngPort(280,0,1)}
       <h2>${esc(NG.nm.trim()||"Your candidate")}</h2><p>${partyLab()} · ${NG.age} · ${esc(NG.st)}</p></div>
       ${empty?'<p>Browse every portrait, then choose a name and age. Your appearance has no effect on your politics.</p>':MN.step===1&&pfOn()?`<dl><div><dt>Born</dt><dd>${2027-NG.age}</dd></div><div><dt>First legislative run</dt><dd>${NG.age<21?"From "+(2027+21-NG.age):"Age eligible"}</dd></div></dl>`:
-      `<dl>${facts.slice(1).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl><p>${NG.pri.map(k=>CATS[k]).join(" · ")||"No promises yet"}</p>`}`;
+      `<dl>${facts.slice(1).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl><p>${NG.pri.map(k=>cap(CATS[k])).join(" · ")||"No promises yet"}</p>`}`;
   }
   function nav(){
     const i=MN.step,locked=wzAllowed(i+1)!==i+1,full=i===5&&typeof keptFullNote==="function"?keptFullNote():"",hint=i===5&&!full&&typeof keptHint==="function"?keptHint():"";
@@ -79,12 +79,12 @@ const Opening = (() => {
   // Retain the original controls and bindings, including the alternate procedural editor.
   function step(){
     const i=MN.step, index=`<div class="op-index">Career &nbsp; / &nbsp; ${num(i+1)} &nbsp; ${labels()[i]}</div>`;
-    const titles=["Choose a portrait","Sign your name","Set your politics","Life before politics","Choose your starting point","On the record"];
+    const titles=["Choose a portrait","Sign your name","Set your politics","Life before politics","Choose your starting point","Review your candidacy"];
     const subtitles=["Select a face to see your candidate. You can change it before you begin.",
       "This is the name voters will see on the ballot.", "Choose a party and a starting outlook. Fine-tune individual issues below.",
       "Your profession introduces allies and a policy specialty. Choose up to three promises below.",
       "Enter office now or earn your first seat. Then pick a state and district.",
-      "Check your record. Select any step to revise it."];
+      "Check the file below. Select any step above to change it."];
     if(pfOn()&&i===0){
       const n=Math.max(1,Math.ceil(pfList().length/PF_PAGE));
       const pages=repeat(n,j=>`<option value="${j}" ${j===(NG.pgp||0)?"selected":""}>${j+1}</option>`);
@@ -122,10 +122,11 @@ const Opening = (() => {
     if(i===3){
       const grid=find(".fgrid");
       grid.classList.add("op-jobs");
+      grid.querySelectorAll("button.opt").forEach(btn=>{const b=BGS.find(x=>x.id===btn.dataset.v);if(!b)return;const first=Object.keys(b.g||{}).map(k=>(GROUPS.find(y=>y[0]===k)||[])[1]).filter(Boolean)[0],cx=CATS[b.x]||"";const l=document.createElement("span");l.className="op-line";l.textContent=(cx?cx.charAt(0).toUpperCase()+cx.slice(1)+" expertise":"")+(first?" · Ally: "+first:"");btn.append(l)});
       const choice=grid.querySelector(".on");
       if(choice){
         const brief=document.createElement("div");brief.className="op-brief";
-        brief.append(...Array.from(choice.children,c=>c.cloneNode(true)));
+        brief.append(...Array.from(choice.children,c=>c.cloneNode(true)).filter(c=>!c.classList.contains("op-line")));
         grid.after(brief);
       }
     }
@@ -136,7 +137,7 @@ const Opening = (() => {
         find(".dossier h3").remove();
         find(".lede").textContent="Career edition   /   "+sn(NG.st)+"   /   First quarter";
       }
-      if(mode==="C")find("h2").textContent="The first quarter";
+      if(mode==="C")find("h2").textContent="Review your candidacy";
       find("#ng-sd").setAttribute("aria-label","World seed (optional)");
       const lead=document.createElement("div");lead.className="op-brief";
       lead.textContent=NG.start==="office"?"Quarter one · Meet your colleagues and decide which issue to bring to the floor.":NG.start==="organizer"?"Quarter one · Turn your volunteer base into a coalition for your first race.":"Quarter one · Build name recognition and raise money before seeking office.";

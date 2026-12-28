@@ -4,7 +4,7 @@
 // Require identical layout pixels and less than 0.001 CSS pixels of floating-point drift.
 const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict"), { chromium } = require("playwright");
 const root = path.resolve(process.argv[2] || "desktop-preview");
-const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 48055 });
+const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).start(root, { desktop: true, testPort: 32055 });
 
 const configs=[[1280,800,125,120],[1440,900,100,100],[1920,1080,100,100]],rows=[],errors=[];
 (async()=>{await server.listen();const b=await chromium.launch({headless:true,args:["--no-sandbox"]});try{

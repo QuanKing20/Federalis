@@ -31,7 +31,7 @@ test("winning a governorship: 'Won the election' with the office, mandate, term 
   const m = r.mm[0];
   assert.equal(m.kicker, "Won the election"); assert.equal(m.title, "Governor"); assert.equal(r.off, 1);
   const t = JSON.stringify(m.lines);
-  assert.match(t, /"The oath:","Most officials take the oath in January; the game starts your term at the turn of the year\."/);
+  assert.match(t, /"Your term:","[^"]*Most officials take the oath in January \d{4}; the game starts your term at the turn of the year\."/);
   assert.match(t, /Governor: the whole state/); assert.match(t, /Two-year term/); assert.match(t, /Sign or veto state bills/); assert.match(t, /You won with \d+\.\d% of the vote/);
   assert.match(r.run("momentH()"), /data-mood="office"/);
 });

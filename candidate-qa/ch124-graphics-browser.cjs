@@ -1,7 +1,7 @@
 "use strict";
 // Same-state before/after CH112 overlay, independent of author screenshots.
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),{chromium}=require("playwright");
-const root=path.resolve(process.argv[2]||"desktop-preview"),server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:47995});
+const root=path.resolve(process.argv[2]||"desktop-preview"),server=require(path.join(root,"tools/runtime-profile/launch.cjs")).start(root,{desktop:true,testPort:31995});
 const configs=[[1280,800,100,100],[1440,900,100,100],[1920,1080,100,100],[1280,800,125,120],[1440,900,125,120],[1920,1080,125,120]],rows=[],errors=[];
 (async()=>{await server.listen();const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:["--no-sandbox"]});try{
  for(const [width,height,scale,text] of configs){

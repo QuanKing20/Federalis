@@ -41,6 +41,20 @@ A shaky supporter warns the player first (at most three open warnings, once per 
 - **What they do next** is invented and does not touch the simulation. Nobody becomes a lobbyist: many states make former legislators wait (one year in 26 states, two in ten, no real ban in about ten, by NCSL's count as reported by [MultiState, January 30, 2019](https://www.multistate.us/insider/2019/1/30/state-revolving-doors-where-they-exist-and-what-they-might-mean), opened December 28, 2026; dated, so used only as the reason to leave lobbying out).
 - **Deliberate simplifications.** People leave with their party's nearest colleague as the friend they recommend; a letter is the only contact outside campaigns; three later lives per kind of person. These keep every line tied to something the game knows.
 
+## Friends in high places (`desktop-preview/src/highoffice.js`, tests in `tests/highoffice.test.js`)
+- **Why.** In four scripted 14-year careers nobody the player had a history with became governor or President, while former Presidents became governor in three of the four.
+- **Former Presidents.** None has become a governor. Wikipedia, [List of former presidents of the United States who ran for office](https://en.wikipedia.org/wiki/List_of_former_presidents_of_the_United_States_who_ran_for_office), opened December 28, 2026: John Quincy Adams ran for governor of Massachusetts in 1833 and lost; no other former President is listed as trying. Checked a second way against [List of presidents by other offices held](https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States_by_other_offices_held), opened the same day: every governorship on its list was held before that person became President. The test is "no former President becomes a governor's candidate". The law allows it; the game leaves it out (`hopefuls`). A former President who already governs in an older save stays, and is named as one. A sitting governor who was once President still faces a full field and the term limit: in 16 test careers of 16 quarters they kept the office in 6, against 8 under the old rule.
+- **Legislators do become governors.** Louis Jacobson, "Experience preferred," *State Legislatures*, January 2016 ([vLex copy](https://law-journals-books.vlex.com/vid/experience-preferred-legislative-experience-637040389), opened December 28, 2026): about half of recent governors had served in a state legislature, 21 of 50 at the time. In 12 unplayed game worlds of 12 years, 6 of 16 new governors had, so the general field was left alone.
+- **The run.** Once per governor's election, the most ambitious colleague of the player's party who has a friendly history with the player (`gbHist`) asks for backing, unless their party's own governor is running again. A yes takes a slot, puts them in the field and adds what `endorsers()` gives a colleague's word (0.4), or a chamber leader's (0.8) if the player leads their caucus. Campaigning beside the friend costs three slots instead of one and adds another 0.4. In 57 test races: no backing, 7 nominated and 2 elected; entered in the race with no endorsement, 8 and 3; at 0.4, 11 and 3; at 0.8, 22 and 9; at 1.2, 27 and 10.
+- **When the friend loses.** The slots are gone. If someone else in the party won the nomination and the office, that governor remembers it at once (weight 7) and names only the highest price for a signature for up to four years, or until the player goes to see them and makes peace. A winner from the other party barely minds (1.5).
+- **The call.** A new governor or President with a real history with the player gets in touch once, in the voice of their kind, and names the two things that mattered most.
+- **The doors.** A visit raises public pressure on one issue (`G.sal`, the same number a rally moves). A name put forward is remembered by that colleague. A favor is an ordinary favor in `G.dl`, spent through the existing request for a signature (`signAsk`): the executive signs a bill up to 0.6 past their own line. A grudge leaves only the amendment that moves the bill furthest.
+- **Deliberate simplifications.** The advisory council is invented and has no powers, so that no member gives up a seat and no state's rule on holding two offices is claimed. One request per new executive keeps the inbox quiet. How far a friend stretches is the game's own design; no source was opened for it.
+
+## Grudges and greetings (2026-12-28)
+- **A grudge is a pattern.** One serious slight fades as each kind's note says. A third serious wrong (-4 or worse) within four years makes the slights last: half-life 7.5 years for someone who keeps their word, 6 for a climber, 4.5 for a fighter or a party loyalist. A dealmaker, a true believer and someone who puts home first let them go as before. Four slights of -8, now, then two and four years on: fighter -48, -35, -26; climber -35, -28, -22; home first -29, -18, -11. A campaign rivalry lapses above -20 (`rivalLapse`). These numbers are the game's own design; no source was opened for them.
+- **Greetings.** The first-meeting lines are said once. Later meetings open with something new on the record (time gone by, your newest law, how many of your bills they voted for), each said once, or with one of five lines for the mood between you.
+
 ## Deliberate simplifications
 - One temperament per person, for the whole career. Real people mix motives; a single clear one is what a player can learn.
 - The rules in the next section are the game's own design. No source was opened for how leadership votes or favors divide by personality, so none is claimed.
@@ -71,3 +85,38 @@ homebody   544        56%       158   96%    4%       5       2%         46%    
 - New people never take a full name already in the game, nor the player's surname (`newName`, `freeName` in `util.js`): the first name stays and the surname moves to the next free one. 63 first names by 70 surnames give 4,410 names; a career holds roughly 750 people at the start and more later. Nobody in a save is renamed. In new careers floor leaders, the governor, the President and department heads do not share a surname either.
 - Deliberate simplification: real chambers do have members who share a surname. The game avoids it among leaders because a reader cannot tell a coincidence from a mistake.
 - A news item stores the id of the person it is about (`pid`). Older items are matched by name and show no face when the name fits two people. Tests: `tests/news-person-1228.test.js`, `tests/leaders-surname-1227.test.js`.
+
+## In confidence (2026-12-28)
+
+`src/confide.js`, state `G.cn` (optional, no migration). A few times in a career a long-standing colleague tells the player something outside politics.
+
+- **Who.** A sitting member of any chamber the player shares or shared a history with: at least three shared events, the first at least four years old, on good terms (12 or more), not a rival. One matter per person, ever. At most four in a career, two years apart, about one chance in eight a quarter once somebody qualifies. In eight scripted careers of 16 years there were one to four, the first in the fifth year or later.
+- **What.** A parent's death (35 to 66), an illness (50 and over), a marriage ending (42 to 66), a child's graduation (42 to 64). These are invented for the character and follow only from their age.
+- **Choices.** Be there (one schedule slot), or one of three free things to say: listen, take the work off their mind, or talk about something else. Each kind of person needs one of them, and their own words hint at which. A well-meant wrong word is taken kindly. Silence is noticed.
+- **What it leaves.** No weight in any memory, so Trust, votes, prices, endorsements and press do not move (tested). It is said back once at the next meeting, on their last day, and when the player loses office: the first person at the door is one the player was there for.
+- **No exploit.** There is no option to use or repeat what was said, no reward to collect, and nobody can be asked for a confidence.
+
+Simplifications: the illness never kills and does not keep the member from voting, because the game has no leave of absence. Staff, executives and family do not confide. No real-world rule or number is used here.
+
+## Reading everything people say (2026-12-28)
+
+`src/voices.js`, state `G.vx` (which lines a kind has used), `m.vxu`, `m.tl`, `m.vxb`, `m.ak` on a person and `c.pm`, `c.ck` on a constituent. All optional; no migration.
+
+**Method.** Three scripted careers of 64 quarters (Ohio, staying in the State House; Texas, trying for governor; Washington, trying for Congress) wrote down every line said to the player, in order. The transcripts were read, and the same three careers were played again after the change. The script meets the same few people far more often than most players would, so the counts are a worst case.
+
+**The ten worst, and what was done.**
+
+1. *One line for every occasion.* A no, a maybe, a refusal to stay quiet, a thank-you, a reply to pressure: each kind of person had a single line for each. They now have three or four, and a person uses all of them before repeating one (`vxTurn`).
+2. *The same story at every meeting.* People opened each meeting with one of three memories, for years. A story is now told once and comes round again after four years. Small courtesies and roll calls are no longer told as stories.
+3. *One goodbye for everybody.* Twenty-three people said "I stood with you to pass" the same law. Each kind now tells a shared law its own way, and what only the two of you did comes first.
+4. *"Put me in front of a room."* Sixteen former colleagues made the same campaign offer, up to 22 times in a career. At most two offer in one campaign, in their own words, and someone who has done it before says so.
+5. *Asking as if for the first time.* A colleague who had been refused, helped or let down asked again without a word about it. They now bring it up once (`vxAgain`).
+6. *Forgetting the last meeting.* Asked about the same bill quarter after quarter, nobody mentioned it. They now say so, and notice when the bill has changed.
+7. *"Your record on keeping commitments worries me."* Fifteen people said this. They now name the promise that was broken, in their own voice. Doubts about the money and the count are voiced too.
+8. *Asked twice for a promise already made.* A favor could be called in on a bill the player had already promised to support. It no longer can, and neither can an ordinary request.
+9. *Constituents who forget the reply.* A resident who had been promised action wrote the same letter again. They now say what became of the promise, once, and there are more ways to end a letter.
+10. *One reason for wavering and one for helping.* "It was good for both of us", "My people have run the numbers". Each kind has three or more of each.
+
+Also: "My side hasn't forgotten that I heard that you broke your word" is now said directly; a member turned away as a pupil does not ask again; a request to campaign together is spoken in the person's own words and comes from the same person at most once in three years.
+
+**What stays repeated.** Bill and law names; greetings, which already had five per kind; and the lines the player says. Nothing here changes a vote, a price or Trust. No real-world rule or number is used.

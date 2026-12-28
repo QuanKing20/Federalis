@@ -20,7 +20,7 @@ function avail(k,nx){const c=pch(),o=G.off;
  if(k=="ss"){if(!G.sen.length)return{ok:0,why:"Your state has no separate Senate seat to seek."};if(!seatUpC(G.home,"SS",nx,calSeatM("ss",nx)))return{ok:0,why:`State Senate seats in ${sn(G.home)} are not on the ballot in ${nx}; the next election is ${calNext("ss",calSeatM("ss",nx))||"later"}.`};if(!G.sen.length)return{ok:0,why:"Your state has no separate Senate seat to seek."};if(c&&c!="SH")return{ok:0,why:"You already sit in a higher chamber."};if(o==1||o==2)return{ok:0,why:"You hold executive office."};return{ok:1,why:"Seats are on the ballot this year."}}
  if(k=="ush"){if(nx%2!=0)return{ok:0,why:"House elections are held in even-numbered years."};if(c&&c!="SH"&&c!="SS")return{ok:0,why:"You already sit in Congress."};if(o==1||o==2)return{ok:0,why:"You hold executive office."};return{ok:1,why:"All House seats are on the ballot."}}
  if(k=="uss"){if(!raceSeat("uss",nx))return{ok:0,why:"Neither of your state’s Senate seats is up this cycle."};if(c=="USS")return{ok:0,why:"You already sit in the Senate."};if(o==2)return{ok:0,why:"You are President."};return{ok:1,why:"One of your state’s two Senate seats is on the ballot."}}
- if(k=="gov"){if(!govUpC(G.home,nx))return{ok:0,why:`${sn(G.home)} elects its governor in ${calNext("gov")||"a later year"}, not in ${nx}.`};return{ok:1,why:"The governorship is on the ballot."}}
+ if(k=="gov"){if(!govUpC(G.home,nx))return{ok:0,why:`${sn(G.home)} elects its governor in ${calNext("gov")||"a later year"}, not in ${nx}.`};return{ok:1,why:govRest(G.home,nx)?"The governorship is on the ballot early, for the rest of the current term.":"The governorship is on the ballot."}}
  if(k=="pres"){if(nx%4!=0)return{ok:0,why:"Presidents are elected in years divisible by four."};return{ok:1,why:"The presidency is on the ballot."}}
  return{ok:1,why:""}}
 // How the player gets onto the ballot for office k.
@@ -68,8 +68,9 @@ const balScale=sig=>Math.min(75,Math.max(1,sig/400));
 // Only for the office the player has begun collecting for (`G.me.ptk`, set by their first drive; an optional saved field), while filing is open and the petition is not yet complete or filed. Paid circulators are not modeled: rules
 // on paying them differ by state and no state source has been opened (docs/research/ballot-access-50-states.md).
 function balVol(key){const b=balOf(G.home,key);if(!b.sig)return 0;const org=typeof oo==="function"?(oo().org||0):0;return Math.round((60+org*3+(G.stf||0)*30)*balScale(b.sig))}
-// `me.pt` counts presidential terms won. Petition drives once stored their office in the same field, so winning the presidency stopped the next quarter; saves from then may hold "gov" or "gov1".
-const presTerms=me=>typeof me.pt==="string"?+(me.pt.match(/\d+$/)||[0])[0]:me.pt||0;
+// `pt` counts presidential terms won. Petition drives once stored their office in the same field, which stopped the turn after a presidential win. Saves from then may hold "gov" (a drive,
+// which also wiped any earlier count, so a former or sitting president reads as one term), "gov1" (a drive, then one win) or "gov11" (two wins): each win added one "1".
+const presTerms=m=>typeof m.pt==="string"?(m.pt.match(/1*$/)[0].length||((m.hi||0)>=3||m===G.me&&G.off===2?1:0)):m.pt||0;
 const petKey=me=>me.ptk||(typeof me.pt==="string"&&OFC[me.pt]?me.pt:null);
 function balVolTick(){const key=G.me&&petKey(G.me);if(!key||key==="pres"||key==="seat"&&typeof grCit==="function"&&grCit())return;const k=key,b=balOf(G.home,key);if(!b.sig||!filingOpen())return;
  const r=balRoute(k);if(r.route==="filed")return;if(petHave(key)>=b.sig)return;
@@ -81,7 +82,7 @@ function balDrive(k){k=k||CD.sel||"seat";const key=balKey(k);if(key==="seat"&&ty
  if(balRoute(k).route==="filed"){msg="Your filing for this election is already recorded.";return render()}
  if(petHave(key)>=b.sig){msg="You already have enough petition signatures.";return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}
- G.cap--;G.me.ptk=key;if(typeof G.me.pt==="string")G.me.pt=presTerms(G.me);const n=Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(b.sig)*(typeof grRunUp==="function"?grRunUp():1));if(key=="seat"){G.me.gr=G.me.gr||{sig:0};G.me.gr.sig=(G.me.gr.sig||0)+n}else{G.me.pet=G.me.pet||{};G.me.pet[key]=(G.me.pet[key]||0)+n}
+ G.cap--;if(typeof G.me.pt==="string")G.me.pt=presTerms(G.me);G.me.ptk=key;const n=Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(b.sig)*(typeof grRunUp==="function"?grRunUp():1));if(key=="seat"){G.me.gr=G.me.gr||{sig:0};G.me.gr.sig=(G.me.gr.sig||0)+n}else{G.me.pet=G.me.pet||{};G.me.pet[key]=(G.me.pet[key]||0)+n}
  msg=`Your team collected ${n} valid signatures for the ${officeFor(k).t} petition (${petHave(key)} of ${b.sig}).`;render()}
 // legal eligibility only: nothing here depends on how much you have achieved
 function legal(k){const it=[],key=k=="seat"?({SS:"ss",USH:"ush",USS:"uss"}[pch()]||k):k,bar=eligP(key),age=plAge(),m=MINAGE[key]||0,ageBar=bar&&/must be/.test(bar);
