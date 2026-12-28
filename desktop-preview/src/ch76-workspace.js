@@ -39,7 +39,9 @@
     // Opening grid data is generated in the original renderer on a clone. Read its displayed shares, never regenerate.
     const mix=E?ENS.map(k=>[ENN[k],enPct(E.g,[k])]):Array.from(sec.querySelectorAll("table.tb tbody tr")).map(r=>[r.cells[0]?.textContent.trim(),Number.parseFloat(r.cells[2]?.textContent)]).filter(r=>r[0]&&finite(r[1]));
     const H=E?(E.h||[]).slice(-12).map((r,i,a)=>[G.n.q-a.length+1+i,...r]):[];
-    return group("Grid performance",E?"Recorded quarterly measurements · latest 12":"Inherited modeled grid • not a recorded quarter",grid([bars("Power generation mix",mix,pct,100,"Share of actual modeled generation; rounded percentages."),series("Retail electricity price",H,7,v=>num(v)+"¢/kWh","¢",color[0]),series("Spare capacity",H,8,pct,"points",color[1]),series("Carbon emissions",H,9,v=>num(v)+" Mt","Mt",color[2])],"ch76-energy"));
+    const top=[...mix].filter(r=>finite(r[1])).sort((a,b)=>b[1]-a[1])[0],rm=E&&E.rm!=null?Math.round(E.rm*100):null;
+    const lead=top?`<section class="ch76-lead" aria-label="The grid in one line"><small>The grid now</small><h3>${esc(top[0])} supplies ${Math.round(top[1])}% of ${esc(sn(G.home))}’s electricity${rm==null?"":rm<8?", and the reserve is dangerously thin":rm<15?", with a thin reserve":rm>20?", with a comfortable reserve":", with an adequate reserve"}.</h3>${rm==null?"":`<p>Spare capacity at the summer peak is ${rm}%; planners want 15 to 20%.${rm<15?" A hot summer or a plant outage could force rationing.":""}</p>`}</section>`:"";
+    return lead+group("Grid performance",E?"Recorded quarterly measurements · latest 12":"Inherited modeled grid • not a recorded quarter",grid([bars("Power generation mix",mix,pct,100,"Share of actual modeled generation; rounded percentages."),series("Retail electricity price",H,7,v=>num(v)+"¢/kWh","¢",color[0]),series("Spare capacity",H,8,pct,"points",color[1]),series("Carbon emissions",H,9,v=>num(v)+" Mt","Mt",color[2])],"ch76-energy"));
   }
   let scheduled=false;
   function apply(){

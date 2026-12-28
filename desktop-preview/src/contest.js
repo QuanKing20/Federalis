@@ -113,7 +113,7 @@ function buildContest(k,yr,o={}){const me=G.me,h=h0(),C={id:G.cid=(G.cid||0)+1,k
   L.forEach(x=>regCand(C,x))}
  if(!o.npc&&me.aff=="I"){C.ind=me;C.indN="Independent";regCand(C,me)}
  if(hd&&runs&&hd.aff=="I"&&!hd.P){C.ind=hd;C.indN=hd.pl||"Independent";regCand(C,hd)}
- C.iss=issuesOf(C.st);C.bl=blocsOf(C.st);C.hid={nz:gs()*1.5,ld:gs()*.9,tu:gs()*.8,sw:gs()*1.3,sd:C.id*17+yr};
+ C.iss=issuesOf(C.st);C.bl=blocsOf(C.st);C.hid={nz:gs()*1.5,ld:gs()*.9,tu:gs()*.8,sw:gs()*1.3,sd:C.id*17+yr+(G.pws||0)};
  [...C.hop.D,...C.hop.R].forEach(x=>cs(C,x));
  // Independent entrants also need a campaign stock at declaration, not on the first poll/read.
  if(C.ind)cs(C,C.ind);return C}
@@ -129,7 +129,13 @@ const ageGap=(D,R)=>+(ageDoubt(R)-ageDoubt(D)).toFixed(2);
 function msgIssue(C,iss,k){const x=(iss||[]).find(y=>y.k==k);return x?x.sal:.3}
 function msgPts(C,D,R,iss,k){return msgIssue(C,iss,k)*(ISSD[k]*.9+recT(C,D,k)-recT(C,R,k))*.9}
 function msgTerms(C,D,R,iss,s1){if(!C.msg||!ISSN[C.msg])return[];const o=[["Campaign message ("+ISSN[C.msg]+")",+msgPts(C,D,R,iss,C.msg).toFixed(2)]];if(C.flip>0)o.push(["Message discipline",+(-s1*.4*C.flip).toFixed(2)]);return o}
-function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),D=cand(C,"D"),R=cand(C,"R"),d=cs(C,D),r=cs(C,R),fq=k=="pres"||k=="uss"||k=="ush",mood=fq?.6*S.mood+.4*G.n.mood:.6*h0().mood+.4*G.n.mood,ps=fq?G.n.pp:G.gov.p,dl=o.dl!=null?o.dl:C.dl,sa=C.sa[st]||{D:0,R:0},bl=blocsOf(st),iss=k=="pres"?issuesOf(st):C.iss,s1=G.me.p=="D"?1:-1;
+// Election-week money. Every campaign spends what it has left in the last days (blitz, at the rush rate), and the filings that show each side's cash on hand are public, so a published
+// poll of a general election carries the advertising still to come. Without it the polls looked back at spending that had already happened and every passive candidate whose
+// opponent held the money read about three points better in the poll than at the count (measured on 14 passive Ohio careers: advertising moved 0.75 points against the player after the last poll).
+// Pure: same arithmetic as blitz() and buyAds(), no state changed.
+function lateAds(C,D,R){const k=contestOffice(C);if(k=="pres")return 0;const ad=c=>{if(!c)return 0;const s=cs(C,c),amt=c.P?G.cash:s.cash;return amt>0?amt/RUSH/UNT(k,C.st):0};
+ const sa=C.sa[C.st]||{D:0,R:0},d=cs(C,D),r=cs(C,R);return A_(d.ad+(sa.D||0)+ad(D))-A_(r.ad+(sa.R||0)+ad(R))-(A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0)))}
+function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),D=o.nom&&o.nom.D||cand(C,"D"),R=o.nom&&o.nom.R||cand(C,"R"),d=cs(C,D),r=cs(C,R),fq=k=="pres"||k=="uss"||k=="ush",mood=fq?.6*S.mood+.4*G.n.mood:.6*h0().mood+.4*G.n.mood,ps=fq?G.n.pp:G.gov.p,dl=o.dl!=null?o.dl:C.dl,sa=C.sa[st]||{D:0,R:0},bl=blocsOf(st),iss=k=="pres"?issuesOf(st):C.iss,s1=G.me.p=="D"?1:-1;
  const pb=["u","s","r"].reduce((a,b)=>a+bl[b]*(d.pr[b]-r.pr[b]),0)*2.4,isT=iss.reduce((a,x)=>a+x.sal*(ISSD[x.k]*.9+recT(C,D,x.k)-recT(C,R,x.k))*.9,0);
  const ex=[["Name recognition",1.8*(d.nid-r.nid)/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0))],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];
  {const ag=ageGap(D,R);if(ag)ex.push(["Age and stamina",ag])}
@@ -139,6 +145,7 @@ function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),
  if(C.ph!="prim"||o.late)ex.push(["Debate",cl(d.deb-r.deb,-3,3)]);
  if(D.P||R.P||C.ind&&C.ind.P){const pe=pollEx(k);ex.push(...pe,...wrTerms(C,s1),...msgTerms(C,D,R,iss,s1),["Experience",s1*(cl(k=="pres"?expYrs():G.yrs,0,k=="pres"?16:12)*.3-(k=="pres"?4:2)+(G.me.cit&&!G.me.held&&G.me.gr&&k=="seat"?cl((G.me.gr.acc||[]).reduce((a,x)=>a+(x.lost?.15:x.part?.35:.6),0),0,1.7):0))])}
  if(!o.poll){ex.push(["Late deciders",C.hid.ld],["Turnout",C.hid.tu*(d.gnd-r.gnd)/60])}
+ if(o.poll&&C.ph!="prim"&&k!="pres"){const la=lateAds(C,D,R);if(Math.abs(la)>.005)ex.push(["Money still to spend",la])}
  const nz=o.poll?0:(k=="pres"?C.hid.sw+(hn(st.charCodeAt(0)*31+st.charCodeAt(1),C.hid.sd)-.5)*3.4:C.hid.nz);
  return{D,R,x:vs({dl,ci:D.ideo,oi:R.ideo,mood,ps,iD:C.seat===D,iR:C.seat===R,sD:0,sR:0,ex,nz})}}
 function indT(C,x,D,R,st=C.st){const I=C.ind,i=cs(C,I),sa=C.k==="pres"?(C.sa?.[st]?.I||0):0,dis=cl(-(cs(C,D).fav+cs(C,R).fav)/60,0,1),t=cl(.012+.0011*i.nid+.0006*i.gnd+.012*A_(i.ad+sa)+.025*dis+.2*dis*i.nid/100*(i.gnd/100+.4)+(I.P?.015:0)+(C.seat===I?.1:0),.01,I.P||I===G.me?.62:.42),pD=1/(.2+Math.abs(I.ideo-D.ideo)),pR=1/(.2+Math.abs(I.ideo-R.ideo));return{t:I.mnr?cl(t*.25,.004,.03):t,wD:pD/(pD+pR)}}
@@ -153,7 +160,11 @@ const winP=V=>V.w?V.w:V.I>V.D&&V.I>V.R?"I":V.D>V.R?"D":"R";
 // An exact tie for first place is settled by a fair draw, as the law of most states provides (NCSL, "Resolving Tied Elections for Legislative Offices": drawing lots or a coin toss in many states, a recount first in some).
 // The draw is a fixed hash of the race, so it never consumes the random stream and a reloaded game draws the same name.
 function tieDraw(C,V){if(!V||V.w)return null;const e=["D","R","I"].filter(p=>V[p]>0).sort((a,b)=>V[b]-V[a]);if(e.length<2||V[e[0]]-V[e[1]]>1e-9)return null;const t=e.filter(p=>V[e[0]]-V[p]<=1e-9);return t[Math.floor(hn(C.id||1,(C.yr||0)*31+7)*t.length)]}
-function pollOf(C,o={}){const x=shareOf(C,{...o,poll:1}),moe=cl(6-(G.hq&&G.hq.pol?2.2:0)-Math.min(2,C.rev)*.5,2.2,7),sd=o.st?o.st.charCodeAt(0)+o.st.charCodeAt(1):0,noise=(hn(C.hid.sd*3+sd,G.n.q)-.5)*2*moe*.5;return{...x,sh:x.sh+noise,moe}}
+// Before the nominations are settled `cand` names the party's likeliest hopeful, who may be a rival of the player. A poll of the player's own
+// race has to ask "you against their likeliest nominee", so the player stands in for their party's line. Pure; no new people, no random draws.
+function nomAsMe(C){const me=G.me;return C&&C.ph==="prim"&&!C.ind&&me&&me.p&&C.hop[me.p]&&C.hop[me.p].includes(me)&&!C.nom[me.p]?{[me.p]:me}:null}
+function pollAsMe(C,o={}){const nom=nomAsMe(C);return pollOf(C,nom?{...o,nom}:o)}
+function pollOf(C,o={}){const x=shareOf(C,{...o,poll:1}),moe=cl(6-(G.hq&&G.hq.pol?2.2:0)-Math.min(2,C.rev)*.5,2.2,7),sd=o.st?o.st.charCodeAt(0)+o.st.charCodeAt(1):0,noise=(hn(C.hid.sd*3+sd+(G.pws||0),G.n.q)-.5)*2*moe*.5;return{...x,sh:x.sh+noise,moe}}
 // ---- primaries and nominations
 // What holding the seat is worth inside the party: a clean freshman is a wall; a scandal-hit, long-serving member in a
 // hostile year is not. mdVuln is +1 when an incumbent looks weak, -1 when strong. Pure.

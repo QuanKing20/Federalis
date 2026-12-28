@@ -117,8 +117,8 @@ const tally=(M,yes)=>{const t={D:[0,0],R:[0,0]};M.forEach(m=>{if(m.v===2||m.v===
  overrides=(ch,r)=>{const [a,d,bs]=ovRule(ch);if(bs=="p")return quorum(r)&&r.y+r.n>0&&r.y*d>=(r.y+r.n)*a;const len=r.M.length;return r.y>=(a==1?Math.floor(len/2)+1:Math.ceil(len*a/d))},
  rcNote=r=>(r.p||r.nv?` (${[r.p?r.p+" Present":"",r.nv?r.nv+" Not Voting":""].filter(Boolean).join(", ")})`:"");
 function ballots(M,bb,b){const yes=new Set(),L={y:[],n:[],p:[],nv:[]},V=[];
- for(const m of M){let v;if(m.P){const a=G.act["v"+b.id],d=G.dl.find(x=>x.st=="open"&&x.by=="me"&&x.bill==b.id);v=a!==undefined?a:d?(d.side==0?0:1):vote(G.me,bb)>0?1:0}
-  else{v=vote(m,bb)>0?1:0;if(v&&b.cmt&&b.cmt[m.id]>0&&m.p!=b.sp.p&&(1-m.int)*.45>hn(m.id,b.id+.5))v=0}
+ for(const m of M){let v;if(m.P){const a=G.act["v"+b.id],d=G.dl.find(x=>x.st=="open"&&x.by=="me"&&x.bill==b.id)||chCauseFor(bb);v=a!==undefined?a:d?(d.side==0?0:1):vote(G.me,bb)>0?1:0}
+  else{v=vote(m,bb)>0?1:0;if(v&&b.cmt&&b.cmt[m.id]>0&&m.p!=b.sp.p&&chType(m)!="keeper"&&(1-m.int)*.45>hn(m.id,b.id+.5))v=0}
   V.push([m,v])}
  // attendance: ordinary absences are rare, and leaders get everyone to the floor when the count is close; a few members vote Present instead of Nay
  const ya=V.filter(x=>x[1]==1).length,close=Math.abs(2*ya-V.length)<=Math.max(4,V.length*.06),rate=close?.008:.03;
@@ -143,7 +143,7 @@ function decisiveVote(M,b){const me=M.find(m=>m.P);if(!me||me.v>1||b.ch!==pch())
  for(const m of M){if(m.P||m.v>1)continue;const same=(m.v===1)===yea;
   if(same&&(m.rel||0)>=10)remember(m,"help",1.5,`stood with you on ${b.t}, a vote that came down to one`,b.id);
   else if(!same&&m.rv)remember(m,"slight",-2,`lost ${b.t} because of your ${w}`,b.id)}}
-function relUpdate(M,b,yes){settle(M,b,yes);try{decisiveVote(M,b)}catch(e){}recVote(M,b,yes);favSettle(M,b);cauVote(M,b,yes);grpVote(M,bv(b,b.ver[b.ch]||b.p),yes);{const me0=M.find(m=>m.P);if(me0&&typeof grpFollow=="function")grpFollow(me0,b)}
+function relUpdate(M,b,yes){settle(M,b,yes);try{decisiveVote(M,b)}catch(e){}recVote(M,b,yes);chVote(M,b);favSettle(M,b);cauVote(M,b,yes);grpVote(M,bv(b,b.ver[b.ch]||b.p),yes);{const me0=M.find(m=>m.P);if(me0&&typeof grpFollow=="function")grpFollow(me0,b)}
  // Not Voting means no position was taken; Present is a position, but it is neither support nor opposition
  if(b.sp.id==0){for(const m of M)if(!m.P&&m.v!==3){const y=m.v===1,pr=m.v===2,close=Math.abs(m.ideo-b.i)<.6;
   if(b.cmt&&b.cmt[m.id]>0&&!y){remember(m,"betray",0,"",b.id);brokeBy(m,b)}
@@ -251,7 +251,7 @@ function dischargeStep(){const M=members("USH");if(!M.length)return;const need=M
    buzz("discharge",`A discharge petition forced “${b.t}” onto the ${CHN.USH} floor with ${b.dp.s.length} signatures${L&&!L.P?`, over ${nm2(L)}’s objection`:``}.`,[b.sp.id,...(L&&!L.P?[L.id]:[])])}}}
 // ---- floor
 // An open promise of your vote on a bill decides it unless you choose otherwise (ballots), so the vote card must say so.
-function myPledge(b){const d=(G.dl||[]).find(x=>x.st=="open"&&x.by=="me"&&x.bill==b.id&&x.mid&&(x.k=="trade"||x.k=="vote"||x.k=="pledge")),m=d&&who(d.mid);if(!m)return"";const yea=d.side==undefined||d.side==1;
+function myPledge(b){const d=(G.dl||[]).find(x=>x.st=="open"&&x.by=="me"&&x.bill==b.id&&x.mid&&(x.k=="trade"||x.k=="vote"||x.k=="pledge"))||(b.p&&b.sp?chCauseFor(bv(b,b.ver&&b.ver[b.ch]||b.p)):null),m=d&&who(d.mid);if(!m)return"";const yea=d.side==undefined||d.side==1;
  return`You promised ${nmOf(m.id)} your ${yea?"Yea":"Nay"} on it: “Follow your instincts” keeps that promise, and a different vote breaks it.`}
 // Deliberate simplification (docs/research/first-bill-pace.md): a small bill from a member of the chamber's majority party, which the sponsor has
 // pressed this session and which most of the committee already backs after testimony, is marked up the day of its hearing, as uncontested bills are

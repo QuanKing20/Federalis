@@ -63,7 +63,7 @@ function cosAsk(bid,mid){const b=bOf(bid);if(!b||!b.sp||b.sp.id!=0||b.req||pch()
  G.cq[mid]=G.n.q;const w=cosWill(m,b),A=wrS();
  if(w.ok){b.cos.push(mid);remember(m,"ally",w.x?3:2,`agreed to co-sponsor your ${b.t}`,b.id);if(w.x){A.xp=Math.min(8,+(A.xp+.8).toFixed(1));chron(m,`Co-sponsored a bill with ${G.me.nm} across party lines`)}
   log(b,b.ch,"cosp",`${m.nm} (${m.p}) signed on as a co-sponsor.`);const ld=G.ld[b.ch],debt=(w.x||ld&&m.p==ld.maj)&&obMake(m,G.me,b,"cosponsor");b.att=cl((b.att||0)+.15,0,1);msg=`${m.nm} agrees to co-sponsor “${b.t}”${w.x?"; a colleague from the other party signing on will be noticed on both sides":""}.${debt?" They will expect you to return the favor on a bill they sponsor or support.":""}`}
- else{if(rel<10&&w.v<-.3)remember(m,"note",-.3,`you asked them to co-sponsor ${b.t}, which they could not support`,b.id);msg=`${m.nm} declines to co-sponsor: ${String(w.why).replace(/^./,c=>c.toLowerCase())}`.replace(/\.?$/,".")}
+ else{if(rel<10&&w.v<-.3)remember(m,"note",-.3,`you asked them to co-sponsor ${b.t}, which they could not support`,b.id);msg=`${m.nm} declines to co-sponsor: ${String(w.why).replace(/^[A-Z](?=[a-z ])/,c=>c.toLowerCase())}`.replace(/\.?$/,".")+` “${chVoice(m,"half",b.id)}”`}
  render()}
 // joining a colleague's bill: it costs a slot, ties you to the sponsor, and puts your name on the record
 // A member can put their name on a colleague's bill from the chamber page: 1 slot, remembered by the sponsor; across the aisle it is a visible step the member's own leaders dislike. Chamber lists call this next to each other member's bill.
@@ -179,7 +179,7 @@ function wrRound(){const A=wrS();if(G.off<0)return;if(A.rd==G.n.q){msg="You alre
  for(const x of L){A.rc[x.m.id]=G.n.q;remember(x.m,"ally",+(1.7*cl(1-x.r/45,.2,1)).toFixed(2),"you called to stay in touch",0)}
  msg=`You spent the afternoon on the phone: ${L.map(x=>x.m.nm).join(", ")}.`;render()}
 // opportunities that arrive on their own: an old colleague asks you to appear with them, the party's governors meet, the delegation wants a meeting
-function wrAsk(){const me=G.me;if(G.off<0||hn(me.id||1,G.n.q+311)>.24||G.inbox.filter(i=>i.k=="ask"&&i.st=="open").length>=2)return;
+function wrAsk(){const me=G.me;if(G.off<0||hn((me.id||1)+(G.pws||0),G.n.q+311)>.24||G.inbox.filter(i=>i.k=="ask"&&i.st=="open").length>=2)return;
  const T=wrTies(),exec=G.off>=1&&G.off<=2,k=hn(me.id||1,G.n.q*3+7);
  if(exec&&k<.35){if(G.inbox.some(i=>i.sub=="summit"&&i.st=="open")||G.n.q-(wrS().sm??-9)<6)return;const gv=T.filter(x=>x.role=="gov"||x.role=="ldr").length;
   return post("ask",{key:"sm"+G.n.q,sub:"summit",t:exec&&G.off==2?"The party’s leaders meet at the national committee":"The party’s governors meet",body:`Your party’s ${G.off==2?"leaders":"governors"} and the national committee are gathering for two days. The sessions that matter happen over dinner. ${gv} of the people there already know you.`,why:"Staying away costs nothing now and is noticed later; a tie that is never renewed fades. Attending takes a slot.",dl:3,opts:[{id:"yes",l:"Attend (1 slot)"},{id:"no",l:"Send a deputy"}],pri:1})}
