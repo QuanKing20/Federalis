@@ -44,3 +44,74 @@ html[data-ch107="1"] .c107-energy{column-span:all;width:100%;min-width:0}html[da
 .view[data-screen="Energy"] .energy-policy-card button{margin-top:auto;min-height:36px;white-space:normal;font-size:13px;line-height:1.4}
 .view[data-screen="Energy"] .energy-policy-card button:disabled{opacity:.75;color:#c9d0d7}
 .view[data-screen="Energy"] .energy-policy-card button:focus-visible{outline:2px solid #e2c68e;outline-offset:2px}
+
+/* CH161: desktop Energy report hierarchy, truthful status states and short-screen density. */
+html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report > .subnav{margin-bottom:12px}
+html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .subnav button{min-height:34px}
+html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report :is(button,select,a,[tabindex]):focus-visible,
+html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .c107-map path.st:focus-visible{outline:2px solid #f0d49a;outline-offset:2px;box-shadow:none}
+html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .c107-map path.st:focus-visible{stroke:#fff;stroke-width:3px}
+
+/* Truthful status cards: a stalled project, a pending rate case and a zero-generation grid. */
+html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .c107-pipebar i.delay{background:repeating-linear-gradient(45deg,#c69a5d 0 3px,#5a3f28 3px 6px)}
+html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .c107-project.is-stalled{border-color:#a8714e;border-left:3px solid #cf8c63;background:rgba(133,73,42,.16)}
+html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .c107-project.is-stalled p{color:#f0cdb1}
+html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .en-proj.is-stalled{border-left:3px solid #cf8c63;padding-left:10px}
+html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .en-rate-card .n{padding:8px 0;border-bottom:1px solid #33464b;color:#e4ebe5;line-height:1.5}
+html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .en-rate-card .n:last-child{border-bottom:0;padding-bottom:0}
+html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .en-rate-pending{padding-left:10px;border-left:3px solid #d9a441;background:rgba(217,164,65,.08);color:#f4e3bf}
+html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .en-rate-pending b{color:#f7e7c4;font-weight:600}
+html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .en-no-gen{padding:10px 12px;border-left:3px solid #7d8e95;background:rgba(0,0,0,.16);color:#d7e0da}
+
+@media (min-width: 1000px) {
+  /* Clearer hierarchy in the Policy workbench: quieter framing, stronger card titles. */
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-desk{background:#131f24 !important;box-shadow:none}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-desk > header{margin-bottom:12px;padding-bottom:10px}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-desk h3{font-size:calc(23px * var(--ts,1)) !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-card{padding:14px 15px 13px !important;gap:8px;box-shadow:none;background:linear-gradient(150deg,#203238,#17252b) !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-card h4{font-size:calc(20px * var(--ts,1)) !important;line-height:1.2 !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-card .energy-policy-text{padding:8px 10px !important;font-size:calc(13.5px * var(--ts,1)) !important;line-height:1.5 !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-card > p:not(.energy-policy-text){font-size:calc(13px * var(--ts,1)) !important;line-height:1.5 !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-card button{min-height:32px;padding:6px 12px !important}
+  /* The grid report's own panel stays the visual anchor below the masthead. */
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .ch76-workspace{box-shadow:none;background:linear-gradient(170deg,#18292f,#142227) !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .ch76-head{border-bottom:1px solid #34484c;padding-bottom:9px;margin-bottom:11px}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .ch76-head > span{font-size:calc(11.5px * var(--ts,1)) !important}
+}
+@media (min-width: 1280px) and (max-width: 1649px) {
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+}
+/* Short laptop screens: keep the report masthead, tabs, metrics and first mix visible without crowding. */
+@media (max-height: 760px) and (min-width: 1000px) {
+  html[data-ch59="on"][data-graphics-sprint="1"][data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report > .report-hero{padding:7px 14px !important;margin-bottom:8px !important;gap:10px !important}
+  html[data-ch59="on"][data-graphics-sprint="1"][data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .report-hero-emblem{width:34px !important;height:34px !important}
+  html[data-ch59="on"][data-graphics-sprint="1"][data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .report-hero-emblem svg{width:19px !important;height:19px !important}
+  html[data-ch59="on"][data-graphics-sprint="1"][data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .report-hero h2{font-size:calc(21px * var(--ts,1)) !important}
+  html[data-ch59="on"][data-graphics-sprint="1"][data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .report-hero-heading small{font-size:calc(10px * var(--ts,1)) !important}
+  html[data-ch59="on"][data-graphics-sprint="1"][data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .report-issue time{font-size:calc(15px * var(--ts,1)) !important}
+  html[data-ch59="on"][data-graphics-sprint="1"][data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .report-issue{padding-left:10px !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report > .subnav{padding-bottom:6px;margin-bottom:8px !important;gap:6px}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report > .subnav button{min-height:30px;padding:5px 12px;font-size:calc(13px * var(--ts,1))}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .ch76-workspace{padding:12px 14px !important;margin-bottom:10px !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .ch76-head{margin-bottom:8px;padding-bottom:6px}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .ch76-head h3{font-size:calc(20px * var(--ts,1)) !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .ch76-grid{gap:8px}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report :is(.ch76-trend,.ch76-bars){padding:10px 12px !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .ch76-energy .ch76-bars{padding:9px 12px !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .ch76-energy .ch76-bar{margin:4px 0;font-size:calc(12px * var(--ts,1)) !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .ch76-energy .ch76-bar b{font-size:calc(13px * var(--ts,1)) !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .ch76-track{height:8px}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .ch76-reading strong{font-size:calc(clamp(23px, 1.9vw, 29px) * var(--ts,1)) !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .ch76-trend > svg{min-height:58px;margin:8px 0 4px}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .c,
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .cols .c{padding:12px 14px;margin-bottom:10px}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-desk{padding:12px 14px 14px !important;margin-bottom:10px}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-desk > header{margin-bottom:8px;padding-bottom:7px}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-desk h3{font-size:calc(20px * var(--ts,1)) !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-grid{gap:9px}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-card{padding:10px 12px !important;gap:6px}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-card h4{font-size:calc(17px * var(--ts,1)) !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-card .energy-policy-text{padding:7px 9px !important;font-size:calc(13px * var(--ts,1)) !important;line-height:1.45 !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-card > p:not(.energy-policy-text){font-size:calc(12.5px * var(--ts,1)) !important;line-height:1.45 !important}
+  html[data-ch107="1"] body .shell main.view[data-screen="Energy"] .economic-report.institutional-report .energy-policy-card button{min-height:30px;padding:5px 10px !important}
+}

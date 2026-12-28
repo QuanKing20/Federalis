@@ -58,7 +58,7 @@ const app=require(root+"/tools/runtime-profile/launch.cjs").start(root,{desktop:
   await p.selectOption("#en107-state","TX");
   const row=k=>p.locator('[data-en107-key="'+k+'"] td').allTextContents();
   assert.deepEqual(await row("clean"),["49.6","49.4","+0.2"]);
-  assert.deepEqual(await row("coal"),["50.4","50.6","-0.2"]);
+  assert.deepEqual(await row("coal"),["50.4","50.6","−0.2"]);
   await p.locator('[data-en107-metric="coal"]').click();
   assert.ok(await p.evaluate(()=>R===gridCheckpoint[0]&&saveText()===gridCheckpoint[1]));
   await p.evaluate(()=>{G.S.OH.en.g={};render();});
