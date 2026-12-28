@@ -36,8 +36,14 @@ nodeTest("the bar under each step says what the game then does: goodwill, seats,
     for (const g of J(run, "Object.keys(G.grp)")) assert.equal(run(`G.grp["${g}"].rel||0`), said[g] || 0, start + " " + pa + " " + g);
     const have = run(`members("SH").filter(m=>m.p==="${split[0]}").length`);
     if (start === "office") assert.ok(walk.includes(`<b>${split[1]} of `)), assert.ok(Math.abs(have - split[1]) <= 1);
-    else { assert.ok(/about <b>|almost evenly/.test(walk)); assert.ok(Math.abs(have - split[1]) <= 2); assert.ok(walk.includes(`<b>${run("G.me.nid")}%</b>`)); assert.ok(walk.includes(`$${run("G.cash")},000`)); }
+    else { assert.ok(/about <b>|almost evenly/.test(walk)); assert.ok(Math.abs(have - split[1]) <= 2); assert.ok(walk.includes(`<b>${run("G.me.nid")}%</b>`)); assert.ok(walk.includes(`<b>${run("mny(G.cash)")}</b>`), start + " " + st + " is told the balance the career shows"); }
   }
+});
+nodeTest("the starting balance quoted in creation is the one the career shows, in every state", () => {
+  const run = wiz(), said = J(run, 'RAW.split(",").map(a=>a.split(":")[0]).flatMap(st=>["organizer","citizen"].map(k=>[st,k,prStartMoney(k,st)]))');
+  assert.equal(said.length, 100); assert.ok(new Set(said.map(x => x[2])).size > 10, "the amount follows the size of the state's districts");
+  run('Object.assign(NG,{nm:"Dana Reyes",age:40,start:"citizen",st:"OH"});ngPid("pilot3001");wzBegin()');
+  for (const [st, k, money] of said) assert.equal(money, run(`mny(CITSTART.${k}.cash,"seat","${st}")`), st + " " + k);
 });
 nodeTest("the player keeps their own painting while the newer sets are out of the library", () => {
   const run = wiz(); run("ngPid('c102_25');NG.nm='Dana Reyes';NG.age=56;wzBegin()");
@@ -57,6 +63,19 @@ nodeTest("looking at the opening changes nothing: no seeded random draw, no chan
   assert.equal(run("JSON.stringify(G)===before"), true);
 });
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
+nodeTest("launcher: no word is cut off on the ready-made cards, from a narrow window to a wide one", { skip: chromium ? false : "playwright is not installed", timeout: 180000 }, async () => {
+  const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30914, desktop: true }); await game.listen();
+  const browser = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await browser.newPage();
+    for (const width of [1440, 1181, 1100, 960, 901, 900, 840, 839, 700, 600, 480, 390]) {
+      await p.setViewportSize({ width, height: 800 }); await p.goto(game.origin + "/"); await p.waitForSelector(".pr-pp b"); await p.evaluate(() => document.fonts.ready);
+      const r = await p.evaluate(() => [...document.querySelectorAll(".pr-ppt")].map(t => { const R = document.createRange(), box = t.closest(".pr-pp").getBoundingClientRect(); R.selectNodeContents(t); const q = [...R.getClientRects()]; return Math.max(...q.map(x => x.right)) <= box.right && Math.max(...q.map(x => x.bottom)) <= box.bottom + 1; }));
+      assert.deepEqual(r, [true, true, true, true], width + " pixels wide");
+    }
+  } finally { await browser.close(); game.server.close(); if (game.server.closeAllConnections) game.server.closeAllConnections(); }
+});
 nodeTest("launcher: two clicks from the title to the first day, the same face throughout, and pointing at a face shows it large", { skip: chromium ? false : "playwright is not installed", timeout: 180000 }, async () => {
   const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
   const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30917, desktop: true }); await game.listen();

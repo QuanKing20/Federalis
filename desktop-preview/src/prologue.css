@@ -48,6 +48,9 @@ html body .op .pr-title .pr-reuse{padding:10px 12px}
 .pr-reuse img{width:46px!important;height:56px!important;object-fit:cover;border-radius:4px}
 .pr-reuse>span:first-of-type{flex:1}
 @media(max-width:1180px){html body .op .pr-pp{grid-template-columns:88px minmax(0,1fr)}html body .op .pr-ppt{padding:9px 9px 11px 11px}.pr-ppt b{font-size:1.06rem}.pr-ppt em{display:none}}
+@media(max-width:900px){.pr-people{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){html body .op .pr-pp{grid-template-columns:64px minmax(0,1fr)}}
+@media(max-width:400px){.pr-people{grid-template-columns:minmax(0,1fr)}}
 @media(max-height:760px){html body .op .pr-title .pr-what{display:none}html body .op .pr-title .op-act{padding-block:8px}html body .op .pr-title .op-act:first-child{padding-block:12px}}
 /* ---- the stage: portrait left, page right, one painted room behind both */
 html body .op .pr{position:relative;height:var(--high);width:100%;display:grid;overflow:hidden;grid-template-columns:minmax(300px,38%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"bio route" "bio form" "bio fx" "bio nav";--gap:clamp(20px,calc(44*var(--u)),64px)}
