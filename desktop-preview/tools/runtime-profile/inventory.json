@@ -1928,7 +1928,7 @@
   "src/casting.css": "a99b2cfa482ec550da99debdbb6f5be19ca564f3495512dd4b3e0eddf91f40e2",
   "src/casting.js": "ebc95965e4136d6267757b5978c4bc156bc77b996bbe9178303bbe935703738d",
   "src/castwall.css": "a7be554f3b77159bc4a077d7c91430805fd061e3bd8c9261a04ce47952ea1180",
-  "src/castwall.js": "5ce18f8a97a6da63daa4f4352685723b158daca0a6f5a41bab50cba8eed1a8ad",
+  "src/castwall.js": "871b1ba48afcdfd4d078e2b04f3d72805a8f819d9a63eeab70472b765840840e",
   "src/ch101-visual.css": "fc0e8f7d45ca975484d22a068e114f34121986806a41e4e6e4f47e60e2548314",
   "src/ch102-art-catalog.js": "7dfc03c28748a520385433e03d0195cff76b8dbcdb1226cfbc80d815b30e0941",
   "src/ch102-visual.css": "981aafc86b35afb9c715672e131ebd47ff73d9a0de6e570843f88d70037173a2",
@@ -2097,7 +2097,7 @@
   "src/preview.js": "beb6080675ca3e573da8c05a2d647882e2a7186baec9bee2beb4b9c4cb1a2b92",
   "src/projects.js": "7494ea7d39a1ac11609c132c83468b206c42a7e8bb8840c5056b91c55ec0b50b",
   "src/prologue.css": "73a43eacf54f45c6e63e5a737f23b36a438e5b6b8cbc8c5457700750b46569bf",
-  "src/prologue.js": "bf7c1b3aefdb661ba44614ef73db4528f2b5f475f94446cd537ca39dac23c0c5",
+  "src/prologue.js": "7ab58a49c84de2728afdbab9392e5fcae9089688f471972a2204036131a8db88",
   "src/proto.css": "cbd50893f14ebd05fd9262d729f6484a3f11679ab3a3d7999fd3a679043c6c52",
   "src/raceview.js": "e0879f5f3057f369aa5fb0a58a125c5a27d5cf1b6f4488c1268db2f9a8614e61",
   "src/save-browser.js": "24639921bf15269e297228391e268f596e782ed748c55c1a332f9414ef7ae1b4",
@@ -4004,6 +4004,6 @@
   "assets/posters/unique05e.svg": "64eee0be3d57655403747caec2d610402345219c9d4e69b70e39a7e0d157a9cc",
   "assets/posters/unique05f.svg": "e1a8386d9541dc977a1c8d8416791fa611752baf40c5d6c57d2a724e24ab9f46",
   "assets/posters/unique05g.svg": "27ea08fa373698a2a43e62d5f1c276db801e6159d316a8e3a8cc67f6ac7a7ba2",
-  "src/posters.css": "d85de93ed3de98b13887f56b08c8fcfa866237b1823ff5c9dfcb60317e0402a3",
+  "src/posters.css": "7d54d8cf3950832502558a31e2a2da9d627b25e519e19fd671df6061e6c7ac2a",
   "src/posters.js": "da3ac7796d3c1dd7733cbe3fb565df460b10c4b030c280286d9f5355c55fecca"
 }

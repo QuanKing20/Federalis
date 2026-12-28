@@ -93,3 +93,10 @@ test("a new party is printed over the old color once; the name plate has the par
   assert.match(run("prPersonH()"), /pp-was/, "drawn again in the middle, it goes on"); run("PPI.at-=1000"); assert.doesNotMatch(run("prPersonH()"), /pp-was/);
   run("ngPid('pilot3001')"); assert.doesNotMatch(run("prPersonH()"), /pp-was/, "another face is not a change of party");
 });
+
+test("everything beside the wall is about the face being pointed at, and pointing chooses nothing", () => {
+  const run = wiz(); run("ngPid('pilot3009');MN.step=0"); const before = run("JSON.stringify(NG)"), h = run("cwStage(pfIdx().get('pilot3001'))");
+  const shown = [...h.split("<h3")[0].matchAll(/posters\/(\w+)[a-g]\.svg/g)].map(m => m[1]);
+  assert.equal(shown.length, 11, "large, three colors, seven ages"); assert.deepEqual([...new Set(shown)], ["pilot3001"]);
+  assert.ok(h.includes(run("esc(cwDesc(pfIdx().get('pilot3001')))"))); assert.equal(run("JSON.stringify(NG)"), before);
+});

@@ -77,10 +77,10 @@ function prWizardH(o){const i=MN.step,moved=PR_AT!==i;PR_AT=i;const L=o.labels()
  <footer id="wnav">${o.nav()}</footer></main>`}
 // Every small update of the wizard already calls pvUp(); the bar follows it.
 {const up=pvUp;window.pvUp=()=>{up();const e=$("prfx");if(e)e.innerHTML=prFxH()}}
-// Pointing at a face (or reaching it with the arrow keys) shows it large before it is chosen.
+// Pointing at a face (or reaching it with the arrow keys) shows it large before it is chosen, with that person's own ages, colors and similar faces.
 function cwPeek(id){if(!hasDom())return;const pv=document.querySelector(".pr-wiz.op-step-0 #pv");if(!pv)return;const old=pv.querySelector(".cw-peek"),e=id&&id!==cwPid()?pfIdx().get(id):null;
  if(!e){if(old)old.remove();return}if(old&&old.dataset.i===id)return;const d=document.createElement("div");d.className="cw-peek";d.dataset.i=id;d.setAttribute("aria-hidden","true");
- d.innerHTML=pfThumb(e,NG.age,640,ppSeen()).replace('loading="lazy"','loading="eager"')+`<p>${esc(cwDesc(e))}</p>`;(pv.querySelector(".cw-big")||pv).append(d);if(old)old.remove()}
+ d.inert=true;d.innerHTML=cwStage(e);pv.append(d);if(old)old.remove()}
 if(typeof document!=="undefined"&&document.addEventListener){
  const tile=e=>e.target&&e.target.closest?e.target.closest(".cw-t"):null;
  // The page moving under a resting mouse (scrolling, arrow keys, a redraw) also fires mouseover: only a mouse that really moved counts.
