@@ -97,7 +97,9 @@ const withProtege = (seed) => { const g = leg(seed); g.run("G.me.yrs=8");
 const runPro = (g, first, second) => { until(g, "pro"); decide(g, "pro", first); until(g, "pro"); decide(g, "pro", second); for (let i = 0; i < 12 && g.run("sxOpen().some(s=>s.k=='pro')"); i++) g.run("G.cap=4;tick(1)"); };
 test("protégé: taking someone on starts a story; standing behind them ends well and telling them to wait ends badly", () => {
   const a = withProtege(910), b = withProtege(910); runPro(a, "spon", "free"); runPro(b, "wait", "press");
-  const ea = storyOut(a, "pro")[0], eb = storyOut(b, "pro")[0]; assert.notEqual(ea, eb); assert.match(ea, /rising on your word|higher office/); assert.match(eb, /never really backed them/);
+  const ea = storyOut(a, "pro")[0], eb = storyOut(b, "pro")[0]; assert.notEqual(ea, eb);
+  const cand = (g, tone) => JSON.parse(g.run(`JSON.stringify((()=>{const m=who(window.__pid),k=chType(m);return RSE[k]["${tone}"].map(t=>t.replace(/\\{n\\}/g,m.nm).replace(/\\{prop\\}/g,PROP(m)))})())`));
+  assert.ok(cand(a, "warm").some(t => ea.includes(t)), "warm ending in the protégé's own kind: " + ea); assert.ok(cand(b, "cold").some(t => eb.includes(t)), "cold ending: " + eb);
   assert.ok(a.run("relOf(who(window.__pid))") > b.run("relOf(who(window.__pid))") + 10, "standing differs by more than 10");
 });
 test("protégé: the story ends if the mentoring ends", () => {
