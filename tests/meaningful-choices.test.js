@@ -54,7 +54,7 @@ test("not replying costs standing only when the issue is live in the district", 
   assert.ok(J(g2, "(G.pub||[]).length") > n0, "the silence is on the public record");
 });
 test("a quiet issue does not get a second letter within two quarters", () => {
-  const g = fresh();
+  const g = fresh("OH", "D", 11); // letters come only while the player holds office, and this career keeps the seat for years
   g.run("G.sal={}");
   let seen = 0, last = -9, worst = 9; // a letter about an issue that turned live this quarter (salience above 1) may come sooner
   for (let q = 0; q < 40; q++) { g.run("G.sal={};tick()"); const n = J(g, `G.inbox.filter(i=>i.k=="con"&&!i.sub&&i.q==G.n.q&&!i.lawId&&!i.sid&&!((G.sal[(G.con.find(c=>c.id==i.cid)||{}).iss]||0)>1)).length`); if (n) { seen++; worst = Math.min(worst, q - last); last = q; } }

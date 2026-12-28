@@ -26,3 +26,13 @@ test("the country moves elections to Congress: a midterm costs the President's p
   for (const m of [-3, 3]) { g.run(`G.n.mood=${m}`); assert.ok(Math.abs(g.run('congTide("USH",2032)') + (g.run("G.n.pp") === "D" ? 1 : -1) * m * 3.5) <= 5.01); }
   assert.equal(g.run('congTide("SH",2030)'), 0); assert.equal(g.run("R"), r0);
 });
+test("members who won against their district's lean have votes of their own, which go when they go", () => {
+  const g = start("NC", 5), own = J(g, `G.USH.filter(m=>m.own).map(m=>[m.p,m.dl,m.own[0]])`); assert.ok(own.length > 150); assert.ok(own.every(x => x[2] > 0 && x[2] <= 6), "size");
+  assert.ok(own.filter(x => x[0] === "D" && x[1] < 0).length > 25, "Democrats in Republican-leaning districts are the ones who need it");
+  const r = J(g, `(()=>{const m=G.USH.find(m=>m.st==="NC"&&m.p==="D"&&m.own&&m.own[0]>3),o={k:"ush",ch:"USH"};const a=ownPts(m,"USH"),b=ownPts(m,"USS"),d=m.dist;m.dist=99;const c=ownPts(m,"USH");m.dist=d;return[a,b,c]})()`);
+  assert.ok(r[0] > 3); assert.deepEqual(r.slice(1), [0, 0]);
+});
+test("the first House election is not a rout every time: the party that starts with 260 seats loses fewer than 25 on average", () => {
+  let lost = 0; const all = []; for (const [st, sd] of [["OH", 900], ["CA", 903], ["PA", 904], ["GA", 907], ["TX", 910], ["NC", 909]]) { const g = start(st, sd); g.run(`for(let q=0;q<8;q++){G.inbox=[];G.en=null;tick(1)}`); const d = g.run(`members("USH").filter(m=>m.p==="D").length`); all.push(d); lost += 260 - d; }
+  assert.ok(lost / all.length < 25, all.join(" ")); assert.ok(Math.max(...all) - Math.min(...all) >= 8, "careers differ: " + all.join(" "));
+});

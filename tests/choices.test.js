@@ -28,7 +28,7 @@ test("reading what every answer would do changes neither the game nor its dice",
 
 // Once, drawing a bill-signing card signed and then vetoed the real bill (GA governor, 2026-12-28), because one lookup reached the real game. Every answer of every kind of card, the save compared after each card.
 const VIEW = `JSON.stringify([tab,msg,DR,TTL,TXT,DFID,DRC,ICH,CHV,CHVO,STC,CD,SXV,PRO,TTLX,HM,DKS,HSUB,XSEL,CTV,CTC,CTA,NWS,RKS,ESUB,ENSUB,JSUB,SVWARN,SVFAIL,ADV,ST,sxActing,hnK,rndB,rndN,CXDRY,CXW])`;
-for (const c of [["GA", "R", 21, 1], ["OH", "R", 6, 2], ["TX", "D", 9, 0], ["PA", "D", 11, 0]]) test(`drawing any card, with every answer tried, leaves the save and the desk as they were: ${c.join(" ")}`, () => {
+for (const c of [["GA", "R", 21, 1], ["OH", "R", 14, 2], ["TX", "D", 9, 0], ["PA", "D", 11, 0]]) test(`drawing any card, with every answer tried, leaves the save and the desk as they were: ${c.join(" ")}`, () => {
   const g = start(...c), kinds = new Set(), bad = []; let n = 0;
   for (let q = 0; q < 22; q++) {
     g.run("tick();if(G.en)G.en.seen=1");
@@ -132,4 +132,9 @@ test("a campaign plan says what it does to the organization, the name and the de
   const all = g.run("saveText()"), say = r => g.run(`chxBodyH(chxNow("camp:${r}"),"")`).replace(/<[^>]+>/g, "");
   assert.match(say("org"), /Your campaign organization grows\./); assert.match(say("name"), /More voters in this race will know your name\./); assert.match(say("prep"), /Debate practice: 1 of 2 sessions done\./); assert.match(say("class"), /A class of volunteer leaders will be trained\./);
   assert.doesNotMatch(say("org"), /know your name|Debate|class/); assert.equal(g.run("saveText()"), all);
+});
+
+test("a card that asks you to run again says that the money left from your last campaign comes with it", () => {
+  const g = start("OH", "R", 3), r = J(g, `(()=>{G.off=-1;G.camp=null;G.run="none";G.n.q=9;G.me.pet={seat:999};cashInit(G);G.cr=0;G.left={usd:9000,q:G.n.q,fed:0};const it=post("run",{key:"t",yr:NEXTY(),t:"Run again?",body:"x",opts:[{id:"yes",l:"Run"},{id:"no",l:"No"}]});const k="i:"+it.id+":yes",o=chxNow(k),said=(o.sure||[]).filter(f=>f.f=="cash").map(f=>f.w),left=!!G.left,c=G.cr;chxDo(k);return{said,left,c,after:G.cr,run:G.run}})()`);
+  assert.equal(r.run, "seat"); assert.ok(r.left && r.c === 0, "looking spent nothing"); assert.ok(r.after > 0); assert.equal(r.said.length, 1, "the card says it"); assert.ok(r.said[0] > 0);
 });

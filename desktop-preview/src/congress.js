@@ -65,15 +65,17 @@ const PVIH={AK:[-6],AL:[10,-7,-15,-17,-17,-23,-33],AR:[-8,-13,-20,-23],AZ:[22,13
 // Gives a new state delegation (from distBuild) the real spread of leans. Democrats hold more seats in the 120th Congress than there are districts that lean their way: their winners ran ahead of the
 // presidential vote the index is built on. HDSHIFT is how much of that counts as the district's own lean: the line between the parties' seats moves that share of the way to zero, the most lopsided
 // district on each side keeps its real lean, and those between are scaled. Nothing random.
+// The rest is the winner's own following: votes that go to that member, not to the party, so they last as long as the member holds that seat and a successor starts without them.
 const HDSHIFT=.5;
+const ownPts=(m,ch)=>ch==="USH"&&m&&m.own&&m.own[1]===m.st+m.dist?(m.p==="D"?1:-1)*m.own[0]:0;
 function hdReal(pf,id,nD){const L=PVIH[id],n=pf.length;if(!L||L.length!==n)return null;
  const ix=pf.map((x,i)=>i).sort((a,b)=>pf[b].dl-pf[a].dl),v=ix.map((i,r)=>2*L[r]+(pf[i].dl-Math.floor(pf[i].dl)-.5)).sort((a,b)=>b-a),
-  top=v[0],low=v[n-1],b=nD<=0?Math.max(top,0):nD>=n?Math.min(low,0):(v[nD-1]+v[nD])/2,z=b*(1-HDSHIFT),out=pf.slice(),pr=[];
- ix.forEach((i,r)=>{const x=v[r],dl=x>=b?(top>b?z+(top-z)*(x-b)/(top-b):x):(b>low?z-(z-low)*(b-x)/(b-low):x);out[i]={...pf[i],dl:cl(dl,-85,85)};pr[i]=r<nD?"D":"R"});return{pf:out,pr}}
+  top=v[0],low=v[n-1],b=nD<=0?Math.max(top,0):nD>=n?Math.min(low,0):(v[nD-1]+v[nD])/2,z=b*(1-HDSHIFT),out=pf.slice(),pr=[],line=(x,z)=>x>=b?(top>b?z+(top-z)*(x-b)/(top-b):x):(b>low?z-(z-low)*(b-x)/(b-low):x);
+ ix.forEach((i,r)=>{const x=v[r],dl=line(x,z),p=r<nD?"D":"R",own=(p==="D"?1:-1)*(line(x,0)-dl)/2;out[i]={...pf[i],dl:cl(dl,-85,85),...(own>.05?{own:+own.toFixed(1)}:{})};pr[i]=p});return{pf:out,pr}}
 function fedReal(){return!!G.rl&&Object.keys(G.S).length==50&&Object.keys(G.S).every(i=>FEDH[i]&&FEDS[i]&&FEDH[i][0]+FEDH[i][1]==G.ap[i])}
 function initInst(){G.pid=G.pid||1000;G.ap=apportion();G.ev={};G.USH=[];G.USS=[];G.sen=[];G.bills=[];G.done=[];G.act={};G.ld={};G.cm={};G.floor=[];G.recon=-9;G.pcm=null;
  const ids=Object.keys(G.S),h=h0(),real=fedReal();if(real)G.hd=1;ids.forEach((id,i)=>{const s=G.S[id];G.ev[id]=G.ap[id]+2;
-  {let pf=distBuild(s.lean,G.ap[id],id),pr=null;if(real){const hd=hdReal(pf,id,FEDH[id][0]);if(hd)({pf,pr}=hd);else{pf=legShift(pf,FEDH[id][0]);pr=legParties(pf,FEDH[id][0])}}for(let k=0;k<G.ap[id];k++)G.USH.push(Object.assign(nmem(pf[k].dl,pr?pr[k]:null,pf[k]),{st:id,dist:k+1}))}
+  {let pf=distBuild(s.lean,G.ap[id],id),pr=null;if(real){const hd=hdReal(pf,id,FEDH[id][0]);if(hd)({pf,pr}=hd);else{pf=legShift(pf,FEDH[id][0]);pr=legParties(pf,FEDH[id][0])}}for(let k=0;k<G.ap[id];k++){const{own,...f}=pf[k];G.USH.push(Object.assign(nmem(f.dl,pr?pr[k]:null,f),{st:id,dist:k+1},own?{own:[own,id+(k+1)]}:{}))}}
   (SENCL[id]?SENCL[id].map(n=>[,1,2,0][n]):[i%3,(i+1)%3]).forEach((c,j)=>{const rp=real?(FEDS[id][j]=="R"?"R":"D"):null,m=Object.assign(nmem(s.lean+gs()*7,rp),{st:id,cls:c});if(rp&&(rp=="D")!=(m.dl>0))m.dl=rp=="D"?4:-4;G.USS.push(m)})});
  if(G.home!="NE"){const N=SIZES[G.home][1],LW=legReal(G.home,"S",N),pf0=distBuild(h.lean,N,G.home),pf=LW?legShift(pf0,LW.D):pf0,LP=LW?legParties(pf,LW.D):null;for(let i=0;i<N;i++)G.sen.push(Object.assign(nmem(pf[i].dl,LP?LP[i]:null,pf[i]),{dist:i+1}))}
  G.prs=G.prs||{nm:newName(),p:G.n.pp,ideo:(G.n.pp=="D"?-.4:.4)+gs()*.15,int:.5};

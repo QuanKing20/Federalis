@@ -1901,3 +1901,6 @@ A retiring player's seat is now a real open-seat race (district lean, tide, prim
 
 ## Dull stretches (2026-12-28)
 Research, causes and counts in docs/research/dull-stretches.md; tests in `tests/dull-stretches.test.js`. Comeback: the supporters' card collects the signatures itself (`runDress`, `runAnswer` "pet") and `genFile` warns before filing closes.
+
+## House districts, second pass (2026-12-28)
+Members elected against their district's lean have a "Personal following" (`ownPts`, congress.js) that ends when they leave, so the first House election is not a rout every time. Numbers: docs/research/house-districts.md. Trying an answer on a copy of the game (choices.js) now keeps the link between `G.cash` and `G.cr`; without `cashInit` on the copy, forecasts missed every change made to the account itself.

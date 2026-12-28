@@ -1,10 +1,11 @@
 // The signing sheet, the matters that open on Executive and the executive's own record, as a governor or President sees them in the packaged game.
 const test = require("node:test"), assert = require("node:assert/strict"), path = require("node:path");
-const { chromium } = require("playwright");
+let chromium = null; try { ({ chromium } = require("playwright")); } catch (e) { } // the browser run on GitHub has it; the plain shards do not
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
 const ROOT = path.join(__dirname, "../desktop-preview");
+const NB = { skip: chromium ? false : "playwright is not installed" };
 let game, browser;
-test.before(async () => { game = start(ROOT, { testPort: 30894, desktop: true }); await game.listen(); browser = await chromium.launch(); });
+test.before(async () => { if (!chromium) return; game = start(ROOT, { testPort: 30894, desktop: true }); await game.listen(); browser = await chromium.launch(); });
 test.after(async () => { await browser?.close(); game?.server.close(); });
 // A governor or President with two bills that really passed both chambers by a recorded vote (moved to the desk by the test, decided by the shipped buttons).
 async function exec(off, viewport = { width: 1706, height: 919 }) {
@@ -22,7 +23,7 @@ async function exec(off, viewport = { width: 1706, height: 919 }) {
   return p;
 }
 const go = (p, t) => p.evaluate(t => { tab = t; render(); }, t);
-for (const [off, name] of [[1, "governor"], [2, "President"]]) test(`a ${name} reads and decides a bill on one sheet`, async () => {
+for (const [off, name] of [[1, "governor"], [2, "President"]]) test(`a ${name} reads and decides a bill on one sheet`, NB, async () => {
   const p = await exec(off);
   assert.equal(await p.locator(".xg-sign .sgn").count(), 2);
   const r = await p.evaluate(() => { const b = G.bills.find(x => x.id === 9000), V = deskVotes(b), e = document.querySelector('.sgn[data-bill="9000"]'); return { V, txt: e.innerText, h: e.querySelector("h4").innerHTML, bars: e.querySelectorAll(".sgn-b").length, old: deskH(b), li: e.querySelectorAll(".sgn-p li").length, np: b.p.length }; });
@@ -40,13 +41,13 @@ for (const [off, name] of [[1, "governor"], [2, "President"]]) test(`a ${name} r
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll(".ch70-ev")].filter(e => /^You (signed|vetoed)/.test((e.querySelector("small") || {}).textContent || "")).map(e => e.querySelector(".ch70-badge").textContent).sort()), ["Law", "Veto"], "a vetoed bill is not labeled a law");
   assert.deepEqual(p.errs, []); await p.close();
 });
-test("the Chamber shows the same sheets above the seating plan, and drawing them changes nothing", async () => {
+test("the Chamber shows the same sheets above the seating plan, and drawing them changes nothing", NB, async () => {
   const p = await exec(1); const a = await p.evaluate(() => { const s = JSON.stringify(G); tab = "Legislature"; render(); return s === JSON.stringify(G); }); assert.ok(a);
   assert.equal(await p.locator(".lgx-sign .sgn").count(), 2);
   assert.ok(await p.evaluate(() => document.querySelector(".lgx-sign").getBoundingClientRect().bottom <= document.querySelector(".lgx-seating").getBoundingClientRect().top + 1));
   await go(p, "Office"); await p.evaluate(() => { const b = [...document.querySelectorAll("button[onclick^=dkSel]")].find(x => /Signature/i.test(x.textContent)); b.click(); }); assert.equal(await p.locator(".dk-read .sgn").count(), 1); await p.close();
 });
-test("each other matter is a row: one opens at a time, by mouse and by keyboard, and its answers work", async () => {
+test("each other matter is a row: one opens at a time, by mouse and by keyboard, and its answers work", NB, async () => {
   const p = await exec(1);
   await p.evaluate(() => { G.bills = G.bills.filter(b => b.id < 9000); xNomAll("S"); G.inbox = []; const a = ags("S").find(x => headOf(x)); for (const i of [1, 2]) post("exec", { key: "t" + i, sub: "res", ag: a.id, l: "S", mid: headOf(a).id, t: "Matter " + i, body: "Body text " + i, why: "Reason " + i, opts: [{ id: "talk", l: "Talk (1 slot)" }, { id: "let", l: "Let them go" }] }); render(); });
   const n = await p.locator(".xg-r > details").count(); assert.ok(n >= 2); assert.equal(await p.locator(".xg-r > details[open]").count(), 1);
@@ -56,7 +57,7 @@ test("each other matter is a row: one opens at a time, by mouse and by keyboard,
   assert.ok(await p.evaluate(() => document.activeElement.matches(".xg-r summary")), "focus stays on the row");
   await p.locator(".xg-r > details[open] button", { hasText: "Let them go" }).click(); assert.notEqual(await p.evaluate(() => G.inbox.find(i => i.key === "t2").st), "open"); assert.equal(await p.evaluate(() => G.inbox.find(i => i.key === "t1").st), "open"); assert.deepEqual(p.errs, []); await p.close();
 });
-for (const [w, h] of [[1706, 919], [1038, 993], [778, 745]]) test(`Executive and Chamber are readable and fit at ${w}×${h}`, async () => {
+for (const [w, h] of [[1706, 919], [1038, 993], [778, 745]]) test(`Executive and Chamber are readable and fit at ${w}×${h}`, NB, async () => {
   for (const off of [1, 2]) { const p = await exec(off, { width: w, height: h });
     for (const t of ["Executive", "Legislature"]) { await go(p, t); await p.waitForTimeout(500);
       const bad = await p.evaluate(() => {
