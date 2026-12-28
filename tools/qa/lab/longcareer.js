@@ -55,7 +55,15 @@ function corrupt(g0) {
   const snap = () => g.run("JSON.stringify(G)"), before = snap(), obj = JSON.parse(text), rows = [];
   const cases = [["empty text", ""], ["not JSON", "this is not a save"], ["truncated at half", text.slice(0, text.length >> 1)], ["truncated at the last 100 characters", text.slice(0, -100)], ["JSON null", "null"], ["an array", "[1,2,3]"],
     ["no G", j({ v: obj.v })], ["G without the home state", j({ v: obj.v, G: { ...obj.G, S: {} } })], ["no player (me)", j({ v: obj.v, G: { ...obj.G, me: null } })], ["quarter is NaN", j({ v: obj.v, G: { ...obj.G, n: { ...obj.G.n, q: "x" } } }).replace('"q":"x"', '"q":null')],
-    ["chamber is an object", j({ v: obj.v, G: { ...obj.G, leg: {} } })], ["from a newer game", j({ ...obj, v: obj.v + 5 })], ["no version number (read as the oldest format)", j({ ...obj, v: 0 })]];
+    ["chamber is an object", j({ v: obj.v, G: { ...obj.G, leg: {} } })], ["from a newer game", j({ ...obj, v: obj.v + 5 })], ["no version number", j({ ...obj, v: undefined })],
+    ["zero version", j({ ...obj, v: 0 })], ["null version", j({ ...obj, v: null })],
+    ["invalid quarter", j({ ...obj, G: { ...obj.G, n: { ...obj.G.n, q: -3.7 } } })],
+    ["empty chamber", j({ ...obj, G: { ...obj.G, leg: [] } })],
+    ["missing news", j({ ...obj, G: { ...obj.G, news: undefined } })],
+    ["missing groups", j({ ...obj, G: { ...obj.G, grp: {} } })],
+    ["missing player record", j({ ...obj, G: { ...obj.G, me: {} } })],
+    ["missing state", j({ ...obj, G: { ...obj.G, S: { ...obj.G.S, [Object.keys(obj.G.S).find(id=>id!==obj.G.home)]:undefined } } })],
+    ["missing tax rates", j({ ...obj, G: { ...obj.G, S: { ...obj.G.S, [obj.G.home]: { ...obj.G.S[obj.G.home], tx: undefined } } } })]];
   for (const [name, t] of cases) { let r, thrown = ""; try { r = g.run(`loadText(${j(t)})`); } catch (e) { thrown = e.message; } const row = { name, refused: r === false, thrown, intact: snap() === before }; if (r === true) { row.poolBefore = Object.keys(JSON.parse(before).pool || {}).length; row.poolAfter = g.run("Object.keys(G.pool||{}).length"); g.run(`loadText(${j(text)})`); } rows.push(row); }
   return rows;
 }
