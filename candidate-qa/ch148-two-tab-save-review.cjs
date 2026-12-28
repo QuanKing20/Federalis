@@ -44,7 +44,7 @@ async function startCareer(p, cfg) {
 }
 async function advance(p, n = 1) {
   for (let i = 0; i < n; i++) {
-    const expect = await p.evaluate(() => { const b = document.querySelector('#bar button[onclick="nq(1)"]'), q0 = G.n.q; if (!b) throw Error("Missing Advance button"); b.click(); return q0 + 1; });
+    const expect = await p.evaluate(() => { const b = document.querySelector('#bar button[onclick="nq(1)"]'), q0 = G.n.q; if (!b) throw Error("Missing Advance button"); b.click(); { const g = document.querySelector('#bar button[onclick="advGo()"]'); if (g) g.click(); } return q0 + 1; });
     await p.waitForFunction(q => G.n.q >= q && SB.ready && !SB.busy && !SB.pending, expect);
     await settle(p);
   }

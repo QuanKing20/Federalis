@@ -49,12 +49,12 @@ test("paying the price wins the promise, and each price is a real cost", () => {
 });
 test("a dealer holding an IOU will not extend a second one", () => {
   const g = game();
-  const r = J(g, `(()=>{const m=cast("dealer");meet(m);cvAct("ask");cvAct("ch:owe");B.cmt={};meet(m);cvAct("ask");return{o:G.cv.opts.map(o=>o.id),l:G.cv.lines.at(-1)}})()`);
+  const r = J(g, `(()=>{const m=cast("dealer");meet(m);cvAct("ask");cvAct("ch:owe");B.cmt={};meet(m);cvAct("ask");return{o:G.cv.opts.map(o=>o.id),l:G.cv.lines.filter(x=>x.startsWith(m.nm)).at(-1)}})()`);
   assert.ok(!r.o.includes("ch:owe")); assert.match(r.l, /already owe me one/);
 });
 test("a loyalist follows their leader: no promise until the leader is on board, then a free one", () => {
   const g = game();
-  const r = J(g, `(()=>{const m=cast("loyalist"),L=chLeader(m,B.ch),V0=V;V=(x,b,o)=>x===L?-1:V0(x,b,o);meet(m);cvAct("ask");const no={cmt:!!(B.cmt&&B.cmt[m.id]),l:G.cv.lines.at(-1),leader:L.nm};
+  const r = J(g, `(()=>{const m=cast("loyalist"),L=chLeader(m,B.ch),V0=V;V=(x,b,o)=>x===L?-1:V0(x,b,o);meet(m);cvAct("ask");const no={cmt:!!(B.cmt&&B.cmt[m.id]),l:G.cv.lines.filter(x=>x.startsWith(m.nm)).at(-1),leader:L.nm};
     B.cmt={[L.id]:1};meet(m);cvAct("ask");const yes=!!B.cmt[m.id];V=V0;return{no,yes}})()`);
   assert.equal(r.no.cmt, false); assert.ok(r.no.l.includes(r.no.leader), "the leader is named"); assert.equal(r.yes, true);
 });
@@ -67,7 +67,7 @@ test("someone who keeps their word refuses vote trades and refuses a person who 
   const g = game();
   const r = J(g, `(()=>{let m;do{m=cast("keeper",{lo:-.5,hi:.45})}while(!fixesFor(m,B,B.p,objOf(m,B,B.p).key).some(f=>f.ok));const x=mkB("Their Road Act",[{t:"sp",k:"inf",d:1}],{id:m.id,p:m.p},h0(),G.bid++);fileBill(x,pch(),false);x.hd=1;
     meet(m);const t=!!tradeFor(m),k=G.cv.opts.map(o=>o.id);m.chr="loyalist";meet(m);const l=G.cv.opts.map(o=>o.id);
-    G.dl.push({id:9001,k:"trade",by:"me",mid:0,t:"vote for X",st:"broken",q:G.n.q,end:G.n.q});const m2=cast("keeper");meet(m2);cvAct("ask");return{t,k,l,cmt:!!(B.cmt&&B.cmt[m2.id]),line:G.cv.lines.at(-1)}})()`);
+    G.dl.push({id:9001,k:"trade",by:"me",mid:0,t:"vote for X",st:"broken",q:G.n.q,end:G.n.q});const m2=cast("keeper");meet(m2);cvAct("ask");return{t,k,l,cmt:!!(B.cmt&&B.cmt[m2.id]),line:G.cv.lines.filter(x=>x.startsWith(m2.nm)).at(-1)}})()`);
   assert.ok(r.t && r.l.includes("trade"), "scenario: a trade is possible"); assert.ok(!r.k.includes("trade"));
   assert.equal(r.cmt, false); assert.match(r.line, /broke your word/);
 });
@@ -136,7 +136,7 @@ test("a save made before temperaments loads unchanged and works", () => {
 });
 test("player-typed bill titles are escaped wherever a temperament repeats them", () => {
   const g = game();
-  const h = g.run(`(()=>{const m=cast("fighter");B.t='<img src=x onerror=1>';chGive(m,B,"","hold");m.chk=1;return chBoxH(m)})()`); assert.ok(!h.includes("<img")); assert.ok(h.includes("&lt;img"));
+  const h = g.run(`(()=>{const m=cast("fighter");B.t='<img src=x onerror=1>';chGive(m,B,"","hold");m.chk=2;return chBoxH(m)})()`); assert.ok(!h.includes("<img")); assert.ok(h.includes("&lt;img"));
 });
 test("spoken lines follow the style guide: no em dashes, no exclamation-mark hype, and people who weigh their words do not clip them", () => {
   const s = fs.readFileSync(path.join(__dirname, "../desktop-preview/src/character.js"), "utf8"), g = load();

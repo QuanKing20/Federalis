@@ -10,7 +10,7 @@ function newGame(st,pt,sd){
 
 function setup() {
   const g = newGame("VT", "D", 41); g.run("render=function(){}");
-  g.run(`G.cash=500;G.run="gov";G.camp=buildContest("gov",NEXTY(),{npc:0});CD.sel="gov";hqHire("mgr",true);hqHire("pol",true)`);
+  g.run(`G.cash=500;G.me.pet={gov:99999};G.run="gov";G.camp=buildContest("gov",NEXTY(),{npc:0});CD.sel="gov";hqHire("mgr",true);hqHire("pol",true)`);
   assert.equal(g.run("!!G.hq.mgr&&!!G.hq.pol"), true, "fixture: two staff hired");
   return g;
 }

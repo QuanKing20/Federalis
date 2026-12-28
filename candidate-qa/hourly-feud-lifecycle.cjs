@@ -2,7 +2,7 @@
 // Run: node candidate-qa/hourly-feud-lifecycle.cjs desktop-preview
 "use strict";
 function run(read) {
- const src=["util.js","data.js","helpers.js","politics.js","congress.js","office.js","art.js","world.js","mind.js","campaign.js"].map(read).join("\n");
+ const src=["util.js","data.js","helpers.js","politics.js","congress.js","office.js","art.js","world.js","mind.js","campaign.js","character.js","dealings.js"].map(read).join("\n");
  return new Function(src+"\n"+(function suite(){
   const results=[];
   const check=(name,fn)=>{try{if(!fn())throw Error("assertion failed");results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:String(e)})}};

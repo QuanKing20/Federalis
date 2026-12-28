@@ -63,8 +63,9 @@ test("launcher Elections: campaign headquarters hero with portrait, name recogni
     assert.ok(r.has && r.face >= 140 && r.top < 200, JSON.stringify(r)); assert.ok(r.figs.includes("name recognition") && r.figs.includes("campaign funds"), JSON.stringify(r.figs)); assert.ok(r.nid);
   });
 });
+// The president's desk is opened on the cabinet choice, whose candidates carry party badges; which crisis tops the desk otherwise varies with the simulation.
 // Every text colour on the cream request paper must read on it (WCAG AA 4.5), for a legislator, a governor and a president.
-for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;tick(1);G.inbox.forEach(i=>{if(i.sub=='season'||i.sub=='behind')i.st='done'});"]]) test("launcher Office paper is readable for a " + label, async () => {
+for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;tick(1);G.inbox=G.inbox.filter(i=>i.sub==='cab');"]]) test("launcher Office paper is readable for a " + label, async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p);
     await p.evaluate(s => { if (s) { new Function(s)(); } }, "");
@@ -159,7 +160,7 @@ test("launcher Elections: rendering the headquarters never changes game state, a
   });
 });
 // Drawing a screen must never change the game: compare the saved game text before and after, for four careers on all 15 screens.
-const CAREERS = [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;tick(1);"], ["out of office", "G.off=-1;G.run='none';"]];
+const CAREERS = [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;tick(1);G.inbox=G.inbox.filter(i=>i.sub==='cab');"], ["out of office", "G.off=-1;G.run='none';"]];
 for (const [label, setup] of CAREERS) test("launcher: drawing all 15 screens leaves the game unchanged for a " + label, async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p);
@@ -205,6 +206,7 @@ test("launcher election night: live stage with both candidates and running share
     await p.click("text=Skip to results"); await p.waitForSelector(".nva-split-d", { timeout: 8000 });
     const fin = await p.evaluate(() => { const sh = [...document.querySelectorAll(".nva-split-d, .nva-split-r")].map(e => parseFloat(e.textContent)); const m = document.querySelector(".nva-margin b:last-of-type"); return { sh, m: m ? parseFloat(m.textContent) : null }; });
     assert.ok(fin.m !== null && fin.sh.length >= 2, JSON.stringify(fin));
+    for (let i = 0; i < 12; i++) { const st = await p.evaluate(() => { const s = document.querySelector(".nva-final-stamp"), c = s && s.closest(".nva-result, .nva-card, .night > *"); if (!s) return null; const a = s.getBoundingClientRect(), b = (s.closest("[class*=nva-]:not(.nva-result-head):not(.nva-final-stamp)") || document.body).getBoundingClientRect(); return { r: a.right, lim: document.querySelector(".night .nva-result, .night .nva-final, .nva-result-head").parentElement.getBoundingClientRect().right }; }); if (st) assert.ok(st.r <= st.lim + 1, "the FINAL stamp stays inside its card " + JSON.stringify(st)); await p.waitForTimeout(120); }
     const top = fin.sh.slice(0, 2); assert.ok(Math.abs(Math.abs(top[0] - top[1]) - fin.m) < 0.051, "margin " + fin.m + " vs shown shares " + top);
   });
 });
@@ -254,6 +256,130 @@ test("launcher Elections: 'Exploring another office' opens a readable panel (no 
     await p.waitForTimeout(700);
     const r = await p.evaluate(() => [...document.querySelectorAll("main.view p")].filter(e => e.textContent.trim().length > 20).map(e => { const b = e.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), t: e.textContent.slice(0, 30), per: b.width ? b.height / (e.textContent.length / (b.width / 7)) : 99 }; }).filter(x => x.w < 160 || x.h > 600));
     assert.deepEqual(r, [], "squeezed or oversized paragraphs " + JSON.stringify(r));
+  });
+});
+test("launcher Stories: the stamp never overlaps a long story title", async () => {
+  await withGame(1280, 720, async p => {
+    await newCareer(p); await p.evaluate(() => { G.sx.st.forEach(s => { if (s.sc === G.home) s.t = "A very long story title that runs across several lines of the card to test the stamp placement here"; }); tab = "Stories"; render(); }); await p.waitForTimeout(700);
+    const r = await p.evaluate(() => [...document.querySelectorAll(".ch67-card")].map(c => { const s = c.querySelector(".stamp"), h = c.querySelector("h3"); if (!s || !h) return null; const a = s.getBoundingClientRect(), t = h.getBoundingClientRect(); return !(a.bottom <= t.top || a.top >= t.bottom || a.right <= t.left || a.left >= t.right); }).filter(x => x !== null));
+    assert.ok(r.length >= 1, "cards with stamps exist"); assert.ok(r.every(x => x === false), JSON.stringify(r));
+  });
+});
+test("launcher dossier: wider drawer, large portrait, close button clear of the header, drawing it changes nothing", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const j0 = await p.evaluate(() => JSON.stringify(G));
+    await p.evaluate(() => { const m = members(pch()).find(x => !x.P); openPro(m.id); }); await p.waitForTimeout(900);
+    const r = await p.evaluate(() => { const d = document.querySelector('.drawer[aria-label="Profile"]'), x = d.querySelector(".x").getBoundingClientRect(), h = d.querySelector(".profile-identity").getBoundingClientRect(), pt = d.querySelector(".profile-portrait img, .profile-portrait svg, .profile-portrait .pt").getBoundingClientRect(); return { w: d.getBoundingClientRect().width, xb: x.bottom, ht: h.top, pw: pt.width }; });
+    assert.ok(r.w >= 580, JSON.stringify(r)); assert.ok(r.xb <= r.ht + 1, "close button above the header " + JSON.stringify(r)); assert.ok(r.pw >= 120, "portrait " + JSON.stringify(r));
+    assert.equal(await p.evaluate(() => JSON.stringify(G)), j0, "opening the dossier changed the career");
+  });
+});
+test("launcher arrival: portrait and place first, two sentences, three first steps, platform still choosable, detail folded", async () => {
+  await withGame(1440, 900, async p => {
+    await p.evaluate(() => 0); await newCareer(p); await p.evaluate(() => { G.intro = 1; tab = "Office"; render(); }); await p.waitForTimeout(700);
+    const r = await p.evaluate(() => { const a = document.querySelector(".arrival"); if (!a) return null; return { steps: a.querySelectorAll(".ar-step").length, lede: a.querySelector(".ar-lede").textContent, face: a.querySelector(".ar-face").getBoundingClientRect().width, chips: a.querySelectorAll(".ar-step.ar-wide button").length, more: a.querySelector(".fd-more").open, h: a.getBoundingClientRect().height, name: a.querySelector("h2").textContent, noHero: getComputedStyle(document.querySelector(".dk-hero")).display === "none", paintW: a.querySelector(".ar-scene img") ? a.querySelector(".ar-scene img").getBoundingClientRect().width : 0, aw: a.getBoundingClientRect().width }; });
+    assert.ok(r, "arrival card exists"); assert.equal(r.steps, 3); assert.ok(r.face >= 100, "portrait " + r.face); assert.ok(r.chips >= 5 && r.noHero, "platform issues can still be chosen " + r.chips); assert.equal(r.more, false); assert.ok(r.paintW >= r.aw - 4, "the painting fills the panel " + r.paintW + " of " + r.aw);
+    assert.ok((r.lede.match(/[.!?](\s|$)/g) || []).length <= 2, "two sentences: " + r.lede); assert.match(r.name, /Dana Whitfield/); assert.ok(r.h < 660, "compact " + r.h);
+    await p.getByRole("button", { name: "Open the Drafting desk" }).click(); assert.equal(await p.evaluate(() => tab), "Draft");
+  });
+});
+test("launcher dossier: who, where you stand, what they want (full sentence), allies as faces, what you can do, a place for how they deal with people", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const j0 = await p.evaluate(() => JSON.stringify(G));
+    await p.evaluate(() => { const m = members(pch()).find(x => !x.P); openPro(m.id); }); await p.waitForTimeout(900);
+    const r = await p.evaluate(() => { const d = document.querySelector('.drawer[aria-label="Profile"]'), q = s => d.querySelector(s); return { style: !!q('[data-slot="personality"]'), stand: !!q(".pro-meter"), want: q(".pro-want p") && q(".pro-want p").textContent, act: !!q(".pro-act"), more: !!q("details.pro-more"), nm: d.querySelector("h2").textContent, faces: d.querySelectorAll(".pro-face").length, votes: /Recent votes/i.test(d.textContent), mem: /What they remember about you/i.test(d.textContent) }; });
+    assert.ok(r.style && r.stand && r.act && r.more && r.votes && r.mem, JSON.stringify(r)); assert.ok(r.want.startsWith(r.nm.split(" ")[0] + " "), "full sentence: " + r.want);
+    if (r.faces) { await p.locator(".pro-face").first().click(); await p.waitForTimeout(500); assert.notEqual(await p.evaluate(() => document.querySelector('.drawer[aria-label="Profile"] h2').textContent), r.nm, "clicking an ally opens that person"); }
+    await p.evaluate(() => { PRO = null; render(); }); assert.equal(await p.evaluate(() => JSON.stringify(G)), j0, "opening dossiers changed the career");
+  });
+});
+// What is behind the buttons: every tab and fold reachable from the 15 screens, for each kind of office, must stay readable.
+const SQ = () => [...document.querySelectorAll("main.view p, main.view li, main.view h3, main.view h4, main.view td, main.view span, main.view div, main.view small")].filter(e => {
+  if (!e.offsetParent) return false; let own = ""; for (const n of e.childNodes) if (n.nodeType === 3) own += n.textContent; own = own.trim(); if (own.length < 24) return false;
+  const b = e.getBoundingClientRect(); if (b.width === 0 || b.height > 1100) return true; const cs = getComputedStyle(e), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35, lines = Math.max(1, Math.round(b.height / lh)); return b.width < 200 && own.length / lines < 9;
+}).map(e => { const b = e.getBoundingClientRect(); return e.tagName + "." + (e.className + "").slice(0, 30) + " w" + Math.round(b.width) + " h" + Math.round(b.height) + " “" + e.textContent.trim().slice(0, 28) + "”"; });
+const KINDS = [["seat", p => 0], ["governor", p => p.evaluate(() => { G.off = 1; })], ["president", p => p.evaluate(() => { G.off = 2; })], ["out of office", p => p.evaluate(() => { G.off = -1; })]];
+for (const [kind, setup] of KINDS) test("launcher behind the buttons: every tab and fold stays readable (" + kind + ")", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await setup(p); const bad = [];
+    for (const t of ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "State", "Laws", "Executive", "Courts", "Justice", "Nation", "Economy", "Energy", "News", "History"]) {
+      const ok = await p.evaluate(t => { if (!TABS.some(x => x[0] === t)) return false; tab = t; PRO = null; render(); return true; }, t); if (!ok) continue; await p.waitForTimeout(450);
+      await p.evaluate(() => document.querySelectorAll("main.view details").forEach(d => { d.open = true; })); await p.waitForTimeout(150);
+      for (const m of await p.evaluate(SQ)) bad.push(kind + "/" + t + ": " + m);
+      const n = await p.evaluate(() => document.querySelectorAll("main.view .tabs button, main.view [role=tab]").length);
+      for (let i = 0; i < Math.min(n, 8); i++) {
+        const clicked = await p.evaluate(i => { const b = [...document.querySelectorAll("main.view .tabs button, main.view [role=tab]")][i]; if (!b || b.disabled) return false; b.click(); return true; }, i); if (!clicked) continue; await p.waitForTimeout(350);
+        await p.evaluate(() => document.querySelectorAll("main.view details").forEach(d => { d.open = true; }));
+        for (const m of await p.evaluate(SQ)) bad.push(kind + "/" + t + "/tab" + i + ": " + m);
+      }
+      if (t === "Elections") { const opened = await p.evaluate(() => { if (typeof cdOpen !== "function") return false; cdOpen(); return true; }); if (opened) { await p.waitForTimeout(500); for (const m of await p.evaluate(SQ)) bad.push(kind + "/Elections/explore: " + m); } }
+    }
+    assert.deepEqual([...new Set(bad)], [], "squeezed or oversized text behind buttons");
+  });
+});
+test("launcher: someone without a painting shows readable initials; paper headings have no dark glow", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { G.off = 2; tab = "Office"; render(); }); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => new Promise(res => { const m = document.querySelector("main.view"); m.insertAdjacentHTML("afterbegin", '<section class="c office-desk office-decide"><header class="office-sec-head"><div><small class="command-kicker">Executive desk</small><h2>Name your Secretary</h2></div></header><div class="office-choice"><img class="pt pf" src="assets/portraits/nope999a.webp" width="40" height="48" alt="Portrait of Lee Ramirez" onerror="pfRecover(this)"><div><b>Lee Ramirez</b></div></div></section>');
+      setTimeout(() => { const f = document.querySelector(".office-choice > .portrait-error"), b = f && f.querySelector("b"), h = document.querySelector(".office-decide h2"), k = document.querySelector(".office-decide .command-kicker"); const lum = c => { const v = c.match(/\d+/g).slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+        res(f ? { txt: b.textContent, fg: getComputedStyle(b).color, bg: getComputedStyle(f).backgroundColor, ratio: (Math.max(lum(getComputedStyle(b).color), lum(getComputedStyle(f).backgroundColor)) + .05) / (Math.min(lum(getComputedStyle(b).color), lum(getComputedStyle(f).backgroundColor)) + .05), sh: getComputedStyle(h).textShadow, ksh: getComputedStyle(k).textShadow } : null); }, 600); }));
+    assert.ok(r, "fallback appears"); assert.equal(r.txt, "LR"); assert.ok(r.ratio >= 4.5, "initials contrast " + JSON.stringify(r)); assert.equal(r.sh, "none"); assert.equal(r.ksh, "none");
+  });
+});
+const DOSSIER_INK = () => { const d = document.querySelector('.drawer[aria-label="Profile"], .r80-doss .drawer'); if (!d) return ["no drawer"]; const rgb = c => (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number), lum = c => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const bg = e => { for (let n = e; n && n !== document.body; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length < 4 || c[3] > .5) return c; } return [22, 35, 46, 1]; };
+  const bad = []; for (const e of d.querySelectorAll("*")) { if (!e.offsetParent && e !== d) continue; let own = ""; for (const n of e.childNodes) if (n.nodeType === 3) own += n.textContent; own = own.trim(); if (own.length < 2) continue; const f = rgb(getComputedStyle(e).color), b = bg(e), L1 = lum(f), L2 = lum(b), r = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); if (r < 4.5) bad.push(e.tagName + "." + (e.className + "").slice(0, 24) + " " + r.toFixed(1) + " “" + own.slice(0, 22) + "”"); } return bad; };
+test("launcher dossier: readable ink for a friend, a rival, a stranger, someone who died and yourself; nothing to ask of the dead; an executive is not told to draft a bill", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const ids = await p.evaluate(() => { const M = members(pch()).filter(x => !x.P), a = M[3], r = M[7], s = M[12], d = M[15]; remember(a, "help", 12, "You backed their bill"); a.kept = 2; remember(r, "hurt", -14, "You voted against their amendment"); r.rv = 1; r.wb = 2; d.out = { q: G.n.q, how: "died" }; const ag = (G.ex && G.ex.ag || [])[0]; return { a: a.id, r: r.id, s: s.id, d: d.id }; });
+    for (const [k, id] of Object.entries(ids)) { await p.evaluate(id => { openPro(id); }, id); await p.waitForTimeout(700); const bad = await p.evaluate(DOSSIER_INK); assert.deepEqual(bad, [], "unreadable ink in the " + k + " dossier"); const hov = p.locator(".pro-face").first(); if (await hov.count()) { await hov.hover(); await p.waitForTimeout(150); assert.deepEqual(await p.evaluate(DOSSIER_INK), [], "unreadable ink while hovering an ally in " + k); } await p.evaluate(() => { PRO = null; render(); }); }
+    await p.evaluate(id => openPro(id), ids.d); await p.waitForTimeout(600);
+    const dead = await p.evaluate(() => { const d = document.querySelector('.drawer[aria-label="Profile"]'); return { tag: !!d.querySelector(".pro-gone"), talk: d.querySelectorAll(".pro-talk").length, txt: d.querySelector(".pro-act").textContent }; });
+    assert.ok(dead.tag, "says they died near the name"); assert.equal(dead.talk, 0); assert.match(dead.txt, /died/);
+    const before = await p.evaluate(id => { const c = G.cap; const b = G.bills[0]; talk(id, b ? b.id : 1); return { c, c2: G.cap }; }, ids.d); assert.equal(before.c, before.c2, "talking to the dead spent a schedule slot");
+    const fonts = await p.evaluate(id => { openPro(id); const d = document.querySelector('.drawer[aria-label="Profile"]'); const ff = e => e ? getComputedStyle(e).fontFamily : "none"; return { drawer: ff(d.querySelector("h2")), bio: ff(d.querySelector(".profile-identity + p, .pro-bio, .profile-bio") || d.querySelectorAll("p")[0]), stand: ff(d.querySelector(".pro-stand h3")), page: ff(document.querySelector(".shell main h1, .shell main h2")) }; }, ids.d);
+    assert.equal(fonts.drawer, fonts.page, "dossier heading uses the page serif"); assert.equal(fonts.stand, fonts.page, "dossier standing line uses the page serif"); assert.equal(fonts.bio, fonts.page, "dossier biography uses the page serif");
+    const bio = await p.evaluate(() => (document.querySelector('.drawer[aria-label="Profile"]').textContent.match(/Before politics[^]*?(?=How they deal)/) || [""])[0]);
+    assert.doesNotMatch(bio, /\b(is a|is an|cares most|worked as a retired)\b/, "biography of someone who died is past tense: " + bio);
+    assert.doesNotMatch(await p.evaluate(() => document.querySelector(".pro-act").textContent), /Nothing can be asked/);
+    await p.evaluate(() => { G.off = 1; PRO = null; render(); }); await p.evaluate(id => openPro(id), ids.a); await p.waitForTimeout(600);
+    assert.doesNotMatch(await p.evaluate(() => document.querySelector(".pro-act").textContent), /no bill before the chamber|Write one in the Drafting desk/, "an executive is not told to draft a bill");
+    await p.evaluate(() => { PRO = null; tab = "Office"; render(); }); await p.waitForTimeout(500);
+    const counts = await p.evaluate(() => ({ list: +(document.querySelector('nav[aria-label="Waiting on you"] h3 b') || {}).textContent, nav: +(((document.querySelector('.nav button[aria-current], .nav .on, nav button.on') || {}).textContent || "").match(/\d+/) || [NaN])[0], bar: +((document.querySelector("#bar .dec, .dec") || {}).textContent || "").match(/\d+/) }));
+    assert.equal(counts.list, counts.bar, "as governor the desk list and the bottom bar count the same things");
+    await p.evaluate(() => { PRO = null; G.off = 0; render(); });
+    await p.evaluate(() => openPro(0)); await p.waitForTimeout(500); assert.deepEqual(await p.evaluate(DOSSIER_INK), [], "unreadable ink in your own dossier");
+  });
+});
+for (const W of [1440, 1280]) test("launcher dossier in the People pane at " + W + ": readable on every line, nothing repeated, header on few lines", async () => {
+  await withGame(W, 900, async p => {
+    await newCareer(p);
+    const ids = await p.evaluate(() => { const M = members(pch()).filter(x => !x.P), a = M[3], r = M[7], s = M[12], d = M[15]; remember(a, "help", 12, "You backed their bill"); remember(a, "kept", 4, "you kept your word on a vote"); a.fd = M[9].id; remember(r, "hurt", -14, "You voted against their amendment"); r.rv = 1; r.wb = 2; d.out = { q: G.n.q, how: "died" }; tab = "People"; render(); return { a: a.id, r: r.id, s: s.id, d: d.id }; });
+    await p.waitForTimeout(1200);
+    for (const [k, id] of Object.entries(ids)) {
+      await p.evaluate(id => S80open(id), id); await p.waitForTimeout(700);
+      const info = await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer"); if (!d) return null; const r = d.getBoundingClientRect(), h = d.querySelector(".profile-identity h2").getBoundingClientRect(), txt = d.textContent; return { w: Math.round(r.width), h2: Math.round(h.height), glance: !!d.querySelector(".r80-glance"), born: (txt.match(/born \d{4}/gi) || []).length, bars: d.querySelectorAll(".pro-track").length, mem: (txt.match(/you backed their bill/gi) || []).length }; });
+      assert.ok(info, "the pane opened for " + k); assert.ok(info.w >= 380, "pane is wide enough: " + info.w); assert.ok(info.h2 < 90, "name does not wrap over many lines: " + info.h2);
+      assert.equal(info.glance, false, "no second facts table"); assert.ok(info.born <= 1, "age/birth stated once"); assert.equal(info.bars, 1, "one standing bar"); assert.ok(info.mem <= 1, "each dealing listed once in " + k);
+      assert.deepEqual(await p.evaluate(DOSSIER_INK), [], "unreadable ink in the pane for " + k + " at " + W);
+      for (const f of await p.$$(".r80-doss .pro-face")) { await f.hover(); await p.waitForTimeout(120); assert.deepEqual(await p.evaluate(DOSSIER_INK), [], "unreadable ink hovering an ally in the pane"); }
+    }
+  });
+});
+for (const W of [1440, 1280]) test("launcher People page at " + W + ": one compact top band with the leaders' paintings, roster starts high, header has no stray dot or birth year", async () => {
+  await withGame(W, 900, async p => {
+    await newCareer(p);
+    await p.evaluate(() => { tab = "People"; render(); }); await p.waitForTimeout(1500);
+    const r = await p.evaluate(() => { const ps = [...document.querySelectorAll(".people-strip .ps img")].map(i => Math.round(i.getBoundingClientRect().width)), rs = document.querySelector(".r80-main, .r80-grid"), sc = document.querySelector('main.view[data-screen="People"] header.scene').getBoundingClientRect(); return { ps, scene: Math.round(sc.height), roster: Math.round(rs.getBoundingClientRect().top) }; });
+    assert.ok(r.ps.length >= 3 && r.ps.every(w => w >= 48), "leaders show their paintings: " + r.ps); assert.ok(r.scene <= 230, "top band is compact: " + r.scene); assert.ok(r.roster <= 480, "the list starts high: " + r.roster);
+    const id = await p.evaluate(() => members(pch()).filter(x => !x.P)[3].id); await p.evaluate(id => S80open(id), id); await p.waitForTimeout(700);
+    const h = await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer"), m = d.querySelector(".profile-identity .m"), x = d.querySelector(".x").getBoundingClientRect(), c = d.querySelector(".profile-identity").getBoundingClientRect(); const txt = m.textContent, lines = [...m.querySelectorAll(".nw")].map(e => Math.round(e.getBoundingClientRect().left)); return { txt, startDot: /^\s*·/.test(txt), born: /born/i.test(d.textContent.slice(0, 600)), overlap: !(x.right <= c.left || x.left >= c.right || x.bottom <= c.top || x.top >= c.bottom) }; });
+    assert.equal(h.born, false, "age only, no birth year"); assert.equal(h.startDot, false); assert.equal(await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer").getBoundingClientRect(), x = document.querySelector(".r80-doss .drawer .x").getBoundingClientRect(); return x.left >= d.left && x.right <= d.right + 1 && x.top >= d.top && x.bottom <= d.bottom; }), true, "the close button sits inside the pane");
+    assert.equal(await p.evaluate(() => [...document.querySelectorAll(".people-strip .ps small")].every(s => s.scrollHeight <= s.clientHeight + 1)), true, "no leader title is cut off"); assert.equal(h.overlap, false, "the close button does not cover the header card");
+    assert.doesNotMatch(await p.evaluate(() => document.querySelector(".r80-doss .pro-style").textContent), /record is below/, "the line says something true about the dealings");
   });
 });
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {

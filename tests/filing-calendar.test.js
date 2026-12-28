@@ -31,11 +31,16 @@ test("deadlines land in the quarter the FEC table gives", () => {
 
 test("the deadline text names the state's own date", () => {
   const run = game("OH");
-  assert.equal(run('filTxt("TX",2028)'), "December 8, 2027");
-  assert.equal(run('filTxt("AZ",2028)'), "March 23, 2028");
-  assert.equal(run('filTxt("MA",2028)'), "June 2, 2028");
+  // 2026 dates come from the FEC table and are exact; in any other year the game only knows the month (copying 2026 forward lands on the wrong weekday)
+  assert.equal(run('filTxt("TX",2026)'), "December 8, 2025");
+  assert.equal(run('filTxt("AZ",2026)'), "March 23, 2026");
+  assert.equal(run('filTxt("MA",2026)'), "June 2, 2026");
+  assert.equal(run('priTxt("AZ",2026)'), "July 21, 2026");
+  assert.equal(run('filTxt("TX",2028)'), "around December 2027");
+  assert.equal(run('filTxt("AZ",2028)'), "around March 2028");
+  assert.equal(run('filTxt("MA",2028)'), "around June 2028");
   assert.match(run('filTxt("NY",2028)'), /^the end of March 2028$/);
-  assert.equal(run('priTxt("AZ",2028)'), "July 21, 2028");
+  assert.equal(run('priTxt("AZ",2028)'), "around July 2028");
 });
 
 test("filing closes at the state's quarter, not always in March", () => {
@@ -82,8 +87,8 @@ test("a player who starts in a state with a deadline in the year before still ge
       assert.equal(run("filingOpen()"), true, `${st} ${start}: the window is open on day one`);
       const left = run("filingLeft()");
       assert.ok(left === null || left >= (st === "MS" ? 0 : 3), `${st} ${start}: enough quarters remain (got ${left})`);
-      assert.match(run('filTxt(G.home,NEXTY())'), st === "MS" ? /^the end of March 2027$/ : /^(November|December) \d+, 2027$/, st + ": Mississippi's first election is the 2027 state one, which keeps the plain calendar");
-      assert.match(run('filTxt(G.home,2028)'), /^(November|December) \d+, 2027$/, st + ": the 2028 election closes in the year before");
+      assert.match(run('filTxt(G.home,NEXTY())'), st === "MS" ? /^the end of March 2027$/ : /^around (November|December) 2027$/, st + ": Mississippi's first election is the 2027 state one, which keeps the plain calendar");
+      assert.match(run('filTxt(G.home,2028)'), /^around (November|December) 2027$/, st + ": the 2028 election closes in the year before");
     }
   }
   // the early deadline closes the window when the election year begins, not before
