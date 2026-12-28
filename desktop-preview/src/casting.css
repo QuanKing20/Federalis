@@ -1,0 +1,18 @@
+/* Directory nameplate for people nobody has been cast as yet: the outline of the state they represent, their initials, party, chamber and seat.
+   Sizes come from the plate itself (container queries), so the same markup serves a table row and a dossier. */
+html .pf-plate{display:block!important;position:relative;width:var(--pw);height:var(--ph);container-type:size;box-sizing:border-box;overflow:hidden;text-align:center;vertical-align:middle;color:#e9edf2!important;border:1px solid rgba(255,255,255,.12)!important;border-top:3px solid var(--pc)!important;border-radius:3px;--pc:#b9a35a;background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--pc) 20%,#1b222c),#131922 72%)!important}
+html .pf-plate-D{--pc:#6fa3e0}html .pf-plate-R{--pc:#df7a78}
+.pf-plate .pf-state{position:absolute;left:12%;top:15%;width:76%;height:46%;overflow:visible}
+.pf-plate .pf-state path{fill:color-mix(in srgb,var(--pc) 26%,transparent);stroke:color-mix(in srgb,var(--pc) 62%,transparent);stroke-width:1.2px;stroke-linejoin:round}
+.pf-plate u{position:absolute;top:4cqh;left:6cqw;text-decoration:none;color:var(--pc);font:700 max(9px,6.5cqw)/1.2 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.pf-plate b{position:absolute;left:0;right:0;top:38%;transform:translateY(-50%);font:600 23cqw/1 Georgia,"Times New Roman",serif;letter-spacing:.03em;color:#f4f1ea;text-shadow:0 1px 4px rgba(8,12,18,.85)}
+.pf-plate i,.pf-plate s{position:absolute;left:3%;right:3%;display:block;font:600 max(9px,6.5cqw)/1.25 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b3bdc9}
+.pf-plate i{bottom:20cqh}.pf-plate s{bottom:7cqh;color:#f4f1ea;font-size:max(10px,10cqw);letter-spacing:.04em}
+.pf-plate i:empty,.pf-plate s:empty{display:none}
+@container (max-width:100px){.pf-plate i,.pf-plate u{display:none}.pf-plate b{top:40%;font-size:28cqw}}
+@container (max-width:58px){.pf-plate s,.pf-plate .pf-state{display:none}.pf-plate b{top:50%;font-size:38cqw}}
+html .pf-plate-xs{border:2px solid var(--pc)!important}
+/* Where the page frames the portrait (people cards, dossiers) the nameplate fills the frame at the painting's 5:6 shape. */
+html .person-art .pf-plate,html .profile-portrait .pf-plate{width:100%!important;height:auto!important;aspect-ratio:5/6}
+html .person-art:has(>.pf-plate){align-self:stretch;width:100%}
+html .profile-portrait:has(>.pf-plate){align-self:start;width:100%;height:auto;min-height:0}
