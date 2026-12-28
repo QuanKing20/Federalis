@@ -591,12 +591,12 @@ test("launcher: the quarter message is a quarter report with one line per item, 
   });
 });
 
-test("launcher Energy page: the control-room painting is framed on its wall screens, not the ceiling lights", async () => {
+test("launcher Energy page: the control-room painting is lit and framed on its wall screens, not the ceiling lights", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(700);
-    const r = await p.evaluate(() => { const m = document.querySelector('main.view[data-screen="Energy"]'), c = getComputedStyle(m); return { pos: c.backgroundPositionY, size: c.backgroundSize, bg: c.backgroundImage.includes("power-grid") || (m.style.getPropertyValue("--office-bg") || "").includes("power-grid") }; });
-    assert.ok(r.bg, "Energy uses the power-grid painting " + JSON.stringify(r));
-    assert.ok(parseFloat(r.pos) >= 60 && /auto 1[2-9]\d%|auto [2-9]\d\d%/.test(r.size.replace(/\s+/g, " ").replace("auto", "auto ").replace("  ", " ")) || /1[2-9]\d%/.test(r.size), JSON.stringify(r));
+    const r = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('main.view[data-screen="Energy"]')), last = v => v.split(",").pop().trim(); return { y: parseFloat(last(c.backgroundPositionY)), size: last(c.backgroundSize), blend: c.backgroundBlendMode, img: c.backgroundImage }; });
+    assert.ok(r.img.includes("power-grid"), JSON.stringify(r)); assert.match(r.blend, /color-dodge/, "the painting itself is brightened");
+    assert.ok(r.y >= 60, JSON.stringify(r)); assert.match(r.size, /^auto 1[2-9]\d%$/, JSON.stringify(r));
   });
 });
 
@@ -618,20 +618,21 @@ test("launcher History: only the first and last markers carry your portrait; eve
   });
 });
 
-test("launcher Energy page: one stacked bar of the grid's own mix, same shares as the bars, with its EIA source", async () => {
+test("launcher Energy page: the mix is shown once from the game's own grid, small parts named, with its EIA source; plants under way are listed once beside what the player can change", async () => {
   await withGame(1440, 900, async p => {
-    await newCareer(p); await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(900);
+    await newCareer(p); await p.evaluate(() => { tab = "Energy"; ENSUB = "st"; render(); }); await p.waitForTimeout(900);
     const r = await p.evaluate(() => {
-      const segs = [...document.querySelectorAll(".ch76-sbar .ch76-seg")].map(e => Math.round(parseFloat(e.style.flexGrow || e.style.flex)));
-      const bars = [...document.querySelectorAll(".ch76-bars .ch76-bar b")].map(e => Math.round(parseFloat(e.textContent)));
-      return { segs, bars, sum: segs.reduce((a, b) => a + b, 0), note: (document.querySelector(".ch76-stack small") || {}).textContent || "", labelled: document.querySelectorAll(".ch76-seg b").length };
+      const E = G.S[G.home].en, q = s => [...document.querySelectorAll("#main-content " + s)], named = q(".ch76-seg b, .ch76-legend li").map(e => e.textContent.trim().replace(/\s+/g, " ")).sort();
+      const say = k => { const v = enPct(E.g, [k]); return ENN[k] + " " + (E.g[k] > 0 && v === 0 ? "under 1%" : v + "%"); };
+      const pj = E.pj.filter(j => j.st === "permit" || j.st === "build").map(j => j.nm), text = document.querySelector("#main-content").textContent;
+      return { named, want: ENS.map(say).sort(), dup: q(".ch76-bars, .gv-mix").length, note: (q(".ch76-stack small")[0] || {}).textContent || "", colors: q(".ch76-seg").every(e => { const d = document.createElement("i"); d.style.background = ENC[e.dataset.src]; return d.style.backgroundColor === e.style.backgroundColor; }), pipes: q(".cpe-pipe").length, rows: q(".ch76-next .cpe-pipe li").length, pj: pj.length, once: pj.every(n => text.split(n).length === 2 || pj.filter(x => x === n).length > 1), old: q("h3").some(h => /Projects in the pipeline/.test(h.textContent)), btn: q(".ch76-act button").length };
     });
-    assert.ok(r.segs.length >= 3, JSON.stringify(r)); assert.ok(r.sum >= 98 && r.sum <= 102, "segments add to 100: " + JSON.stringify(r));
-    assert.deepEqual(r.segs, r.bars.filter(x => x > 0), "the stacked bar shows the same shares as the bars");
-    assert.match(r.note, /Energy Information Administration.*2024.*25 December 2026/); assert.ok(r.labelled >= 3, JSON.stringify(r));
-    const w = await p.evaluate(() => { const h = G.home; const seat = klObj("seat"), gov = klObj("gov"); G.home = "HI"; render(); return { seat, gov, h }; }); await p.waitForTimeout(900);
-    const hi = await p.evaluate(() => (document.querySelector(".ch76-stack small") || {}).textContent || "");
-    assert.match(hi, /Hawaii’s oil-fired power is counted under natural gas/); assert.ok(!/Hawaii/.test(r.note)); assert.equal(w.seat, "a state legislative seat"); assert.equal(w.gov, "governor");
+    assert.deepEqual(r.named, r.want, "every source is named once with the grid's own share"); assert.equal(r.dup, 0, "no second copy of the mix"); assert.ok(r.colors, "same colors as the rest of the page");
+    assert.match(r.note, /Energy Information Administration.*2024.*25 December 2026/); assert.ok(!/Hawaii/.test(r.note));
+    assert.equal(r.pipes, 1); assert.equal(r.rows, r.pj); assert.ok(r.once && !r.old, "each plant is listed once: " + JSON.stringify(r));
+    await p.click(".ch76-act button"); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => ENSUB + document.querySelectorAll(".energy-policy-card").length > "law0"), true, "the button opens the energy bills");
+    const w = await p.evaluate(() => { const seat = klObj("seat"), gov = klObj("gov"); ENSUB = "st"; G.home = "HI"; render(); return { seat, gov }; }); await p.waitForTimeout(900);
+    assert.match(await p.evaluate(() => (document.querySelector(".ch76-stack small") || {}).textContent || ""), /Hawaii’s oil-fired power is counted under natural gas/); assert.equal(w.seat, "a state legislative seat"); assert.equal(w.gov, "governor");
   });
 });
 
@@ -669,5 +670,32 @@ test("launcher Stories: deadline, choices and slots stay three separate boxes at
     await newCareer(p); await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(600);
     const r = await p.evaluate(() => { const c = document.querySelector("#main-content .ch67-ws"); const d = document.createElement("div"); d.className = "dec"; d.innerHTML = '<div class="sx-decision-status"><span><small>Deadline</small><strong>Q2 2035</strong></span><span><small>Available choices</small><strong>11 of 14</strong></span><span><small>Schedule slots</small><strong>4</strong></span></div>'; c.append(d); const s = d.firstChild, k = [...s.children].map(e => e.getBoundingClientRect()); return { disp: getComputedStyle(s).display, w: k.map(q => Math.round(q.width)), stacked: [...s.children].every(e => e.children[1].getBoundingClientRect().top >= e.children[0].getBoundingClientRect().bottom - 1) }; });
     assert.equal(r.disp, "grid"); assert.ok(r.stacked && Math.min(...r.w) > 100, JSON.stringify(r));
+  });
+});
+
+test("launcher Stories: a decision states its deadline once and never repeats the title", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const r = await p.evaluate(() => { const real = sxStatus, mk = (k, left) => { sxStatus = () => ({ k: "decide", left, a: { t: "Ask title", body: "Body text here.", opts: [{ id: "a", l: "Do it" }] } }); return sxDecH({ id: 1, k, due: G.n.q + left, stg: 0, why: "x", act: [] }); }; try { return { out: mk("out", 1), other: mk("rate", 0), far: mk("rate", 3), q: qlab(G.n.q + 1) }; } finally { sxStatus = real; } });
+    assert.equal((r.out.match(/next quarter/gi) || []).length, 1, r.out); assert.ok(r.out.includes(r.q + ", next quarter") && !r.out.includes("Ask title"));
+    assert.ok(r.other.includes("Ask title") && r.other.includes(", this quarter")); assert.ok(r.far.includes(", in 3 quarters"));
+    assert.ok(!(await p.content()).includes("ch67-due"));
+  });
+});
+
+test("launcher History: the headline counts the whole career, not only the quarters on the chart", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p);
+    const r = await p.evaluate(() => {
+      const w = t => ({ t }), won = w("Won the state legislative race"), lost = w("Lost the state legislative race"), prim = w("Lost the Democratic primary for governor"), left = w("Left office at the end of your term");
+      const out = { four: cprStory([won, won, won, won, left]), nom: cprStory([w("Won the Democratic nomination for Governor"), won]), many: cprStory([won, lost, won, lost, won, prim]), none: cprStory([w("Passed a first bill")]) };
+      const start = () => { const d = document.createElement("div"); d.innerHTML = cpRecordH(); return [d.querySelector(".cpr-first .cpr-t").textContent, d.querySelector("#cp-rec-t").textContent]; };
+      G.ms = []; G.apH = [50, 50, 50, 50]; out.young = start();
+      G.n.q = 40; G.apH = Array(41).fill(50); G.ms = [{ k: "a", q: qlab(7), t: won.t }, { k: "b", q: qlab(23), t: won.t }]; out.old = start(); G.ms.push({ k: "c", q: qlab(40), t: lost.t }); tab = "History"; render(); return out;
+    });
+    assert.equal(r.four, "Four election wins, then out of office"); assert.equal(r.many, "Three election wins, one lost primary and two defeats".replace("one lost", "a lost")); assert.equal(r.nom, "One election win so far", "a nomination is not an election win"); assert.equal(r.none, "No race has been won or lost yet");
+    await p.waitForTimeout(500); const box = await p.evaluate(() => [document.querySelector(".cpr-last").getBoundingClientRect().right, document.querySelector(".cp-record").getBoundingClientRect().right]);
+    assert.ok(box[0] <= box[1] - 8, "the last marker stays inside the panel: " + box);
+    assert.equal(r.young[0], "Your record begins"); assert.deepEqual(r.old, ["The chart starts here", "Two election wins so far"]);
   });
 });

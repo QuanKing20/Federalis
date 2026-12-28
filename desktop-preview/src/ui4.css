@@ -2777,8 +2777,6 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps{flex:1 1 0 !important;width:auto !important;min-width:0 !important;max-width:112px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps *{min-width:0;overflow-wrap:anywhere}
 
-/* Energy: the control-room painting is framed on its wall screens and operators, not on the ceiling lights */
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"][data-screen][data-screen]{background-size:auto 160% !important;background-position:50% 74% !important}
 
 /* History: the first and last markers carry your portrait at that age; the events between are medals */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen] .cpr-face.cpr-badge{width:38px;height:38px;display:grid;place-items:center;background:#111b26;margin-bottom:4px}
@@ -2822,4 +2820,96 @@ html body .shell #main-content#main-content[data-screen="Stories"] > header.scen
 html body .shell #main-content#main-content[data-screen="Stories"] .ch67-card .dec .opts{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px !important}
 html body .shell #main-content#main-content[data-screen="Stories"] .ch67-card .dec .opts > button{width:100% !important;max-width:none !important;margin:0 !important;text-align:left !important;justify-content:flex-start !important;white-space:normal !important}
 }
-html body .shell #main-content#main-content[data-screen="Stories"] .ch67-card .dec .decision-heading small{display:none}
+/* Energy: the control room is lit (the dodge layer brightens the painting itself) and framed on its screens and operators */
+html body .shell #main-content#main-content[data-screen="Energy"]{background-image:linear-gradient(180deg,#080d1400 0,#080d1426 40%,#080d1488 100%),linear-gradient(#686868,#686868),var(--office-bg,none) !important;background-blend-mode:normal,color-dodge,normal;background-size:auto,auto,auto 130% !important;background-position:0 0,0 0,50% 100% !important}
+html body .shell #main-content[data-screen="Energy"] .ch76-seg[data-src="coal"] b{color:#fff}
+html body .shell #main-content[data-screen="Energy"] .ch76-stack{background:#0a111ac4;border-radius:12px;padding:12px 16px}
+html body .shell #main-content[data-screen="Energy"] .ch76-legend{list-style:none;display:flex;flex-wrap:wrap;gap:4px 20px;margin:8px 0 0;padding:0;font-size:.92rem;color:#e6edf3}
+html body .shell #main-content[data-screen="Energy"] .ch76-legend li{display:flex;align-items:center;gap:7px}
+html body .shell #main-content[data-screen="Energy"] .ch76-legend i{width:13px;height:13px;border-radius:3px}
+html body .shell #main-content[data-screen="Energy"] .ch76-next{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(220px,1fr);gap:12px;margin:0 0 12px}
+html body .shell #main-content[data-screen="Energy"] .ch76-next>div{background:#0a111ad9;border-radius:12px;padding:14px 16px}
+html body .shell #main-content[data-screen="Energy"] .ch76-next h3{font:600 1.15rem Georgia,serif;margin:0 0 8px;color:#f3e7d0}
+html body .shell #main-content[data-screen="Energy"] .ch76-act p{margin:0 0 12px;line-height:1.45;color:#dbe4ec}
+html body .shell #main-content[data-screen="Energy"] .cpe-pipe :is(small,.cpe-note){opacity:1;color:#c9d4de;font-size:.8rem}
+@media(max-width:1100px){html body .shell #main-content[data-screen="Energy"] .ch76-next{grid-template-columns:1fr}}
+html body .shell #main-content[data-screen="Energy"] .cpe-pipe li{grid-template-columns:minmax(150px,1fr) minmax(120px,1.5fr) 64px minmax(210px,1.5fr)}
+@media(max-width:1100px){html body .shell #main-content[data-screen="Energy"] .cpe-pipe li{grid-template-columns:minmax(130px,1fr) minmax(90px,1fr) 60px minmax(190px,1.6fr)}}
+html body .shell #main-content#main-content[data-screen="History"] .cpr-plot{margin-right:34px}
+
+/* Nation: the title keeps its own row under the unsaved notice, the state record sits under the map it is chosen from, and the trend chart sits beside the measures that change it */
+@media(min-width:840px){
+html body .shell #main-content#main-content[data-screen="State"] > .c{grid-column:1/-1;grid-row:1}
+html body .shell #main-content#main-content[data-screen="State"] > header.scene{grid-column:1/-1;grid-row:2}
+html body .shell #main-content#main-content[data-screen="State"] .nation-atlas{grid-column:1;grid-row:3;align-self:start}
+html body .shell #main-content#main-content[data-screen="State"] > .cp-nation{grid-column:2;grid-row:3;margin-top:150px !important}
+html body .shell #main-content#main-content[data-screen="State"] > .cols > .stack{display:contents}
+html body .shell #main-content#main-content[data-screen="State"] .nation-state-record{grid-column:1;grid-row:4 / span 2;margin:0 !important}
+html body .shell #main-content#main-content[data-screen="State"] .nation-budget{grid-column:2;grid-row:4;margin:0 !important}
+html body .shell #main-content#main-content[data-screen="State"] .nation-conditions{grid-column:2;grid-row:5;margin:0 !important}
+html body .shell #main-content#main-content[data-screen="State"] .nation-trend{grid-column:1;grid-row:6;margin:0 !important}
+html body .shell #main-content#main-content[data-screen="State"] .nation-metric-panel{grid-column:2;grid-row:6;margin:0 !important}
+}
+/* Press: the coverage comparison is dark ink on paper */
+html body .shell #main-content#main-content[data-screen="News"] .mp-A .c105-compare{background:#e4d9bd !important;border-color:#a8946a !important}
+html body .shell #main-content#main-content[data-screen="News"] .mp-A .c105-compare > summary{color:#2b2416 !important}
+/* Economy: the chart above already draws these four measures, so the cards keep only what it does not say */
+html body .shell #main-content#main-content[data-screen="Economy"] .ch76-workspace[aria-label="Economic trajectory"] .ch76-trend:not([data-ch76-count="1"]) :is(svg,.ch76-axis,.ch76-reading){display:none !important}
+html body .shell #main-content#main-content[data-screen="Economy"] .ch76-workspace[aria-label="Economic trajectory"] .ch76-four{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+html body .shell #main-content#main-content[data-screen="Economy"] .economic-year.ch59-merged{background:none !important;border:0 !important;box-shadow:none !important;padding:0 4px !important;min-height:0 !important}
+html body .shell #main-content#main-content[data-screen="Economy"] .economic-year.ch59-merged h3{display:none !important}
+@media(max-width:1100px){html body .shell #main-content#main-content[data-screen="Economy"] .ch76-workspace[aria-label="Economic trajectory"] .ch76-four{grid-template-columns:1fr 1fr !important}}
+
+/* Press: the "what moved the race" figures were black on navy; every line gets its own light ink. The archive search sits on paper, not grey. */
+html body .shell #main-content#main-content[data-screen="News"] .press-why :is(h4,.pw-t){color:#e9d9a8 !important}
+html body .shell #main-content#main-content[data-screen="News"] .press-why :is(h5,small){color:#b4c2cf !important}
+html body .shell #main-content#main-content[data-screen="News"] .press-why .pw-row,html body .shell #main-content#main-content[data-screen="News"] .press-why .pw-row > span{color:#e3eaf0 !important}
+html body .shell #main-content#main-content[data-screen="News"] .press-why b.up{color:#8fd1a6 !important}
+html body .shell #main-content#main-content[data-screen="News"] .press-why b.dn{color:#f0a09d !important}
+html body .shell #main-content#main-content[data-screen="News"] .c105-search{background:#e4d9bd !important;border-color:#a8946a !important}
+html body .shell #main-content#main-content[data-screen="News"] .c105-compare :is(section,.c105-outlets){background:transparent !important;border-color:#a8946a !important}
+html body .shell #main-content#main-content[data-screen="News"] .c105-compare :is(h3,h4,p,strong,small,span,summary){color:#2b2416 !important}
+html body .shell #main-content#main-content[data-screen="News"] .cpp-c{background:rgba(196,154,58,calc(.08 + var(--a) * .4)) !important;color:#f3f6f9 !important}
+html body .shell #main-content#main-content[data-screen="News"] .mp-search-wrap{background:#e4d9bd !important;border-color:#a8946a !important}
+html body .shell #main-content#main-content[data-screen="News"] .c105-search{background:transparent !important;border-color:transparent !important}
+html body .shell #main-content#main-content[data-screen="News"] .pf-plate b{color:#f4f1ea !important}
+html body .shell #main-content#main-content[data-screen="Economy"] .cp-econ > header h2{text-wrap:balance}
+
+/* Scorecards print a unit beside the figure, smaller */
+html body .shell #main-content#main-content[data-screen="State"] .cp-nation li b .cpn-u{font-size:.9rem;font-weight:400;font-family:var(--sans,sans-serif);opacity:.9}
+html body .shell #main-content#main-content[data-screen="Energy"] .ch76-energy{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+html body .shell #main-content#main-content[data-screen="Energy"] .cpe-pipe li{grid-template-columns:minmax(150px,1fr) minmax(90px,1.4fr) 76px minmax(200px,1.5fr)}
+
+/* 150% scaling (a 960px-wide window): nothing cut off, every page keeps its title */
+@media(max-width:1100px){
+html body .shell #main-content#main-content[data-screen="Economy"] .cp-tile .cp-tl-l{letter-spacing:0 !important;font-size:.66rem !important;overflow-wrap:anywhere}
+html body .shell #main-content#main-content[data-screen="News"] > header.scene h2{font-size:2rem !important;white-space:nowrap}
+html body .shell #main-content#main-content[data-screen="News"] > header.scene,html body .shell #main-content#main-content[data-screen="News"] > header.scene .cap{height:auto !important;min-height:0 !important}
+html body .shell #main-content#main-content[data-screen="News"] > header.scene small{white-space:nowrap}
+html body .shell #main-content#main-content[data-screen="Stories"] > header.scene .scene-heading h2{display:block !important;font-size:2rem !important}
+html body .shell #main-content#main-content[data-screen="Stories"] > header.scene .scene-heading{display:block !important}
+html body .shell #main-content#main-content[data-screen="Energy"] .cpe-pipe li{grid-template-columns:minmax(120px,1fr) minmax(70px,.8fr) 72px minmax(180px,1.6fr)}
+}
+/* Initials on the cream Secretary cards stay light; the card's ink rule is for text on paper, not inside a face */
+html body .shell #main-content#main-content[data-screen="Office"] .office-decide .office-choice .pf-plate b{color:#f4f1ea !important}
+/* People strip: neighbouring titles keep a clear gap */
+html body .shell #main-content#main-content[data-screen="People"] > header.scene > .people-strip{gap:8px !important}
+@media(min-width:1400px){html body .shell #main-content#main-content[data-screen="People"] > header.scene{grid-template-columns:auto minmax(200px,290px) minmax(0,1fr) !important}}
+/* three rows of labels: smaller medals and tighter rows, so the chart still fits the first screen */
+html body .shell #main-content#main-content[data-screen="History"] .cpr-plot.cpr-3{--ph:104px !important}
+html body .shell #main-content#main-content[data-screen="History"] .cpr-3 .cpr-face{width:56px !important;height:56px !important}
+html body .shell #main-content#main-content[data-screen="History"] .cpr-3 .cpr-face.cpr-badge{width:26px !important;height:26px !important;border-width:2px !important}
+html body .shell #main-content#main-content[data-screen="History"] .cpr-3 .cpr-mk.cpr-r1{--top:100px !important;top:100px !important}
+html body .shell #main-content#main-content[data-screen="History"] .cpr-3 .cpr-mk.cpr-r2{--top:200px !important;top:200px !important}
+html body .shell #main-content#main-content[data-screen="People"] > header.scene > .people-strip .ps small{padding:0 2px !important;width:auto !important;max-width:100% !important;overflow-wrap:normal;hyphens:auto}
+/* 150% scaling, continued */
+@media(max-width:1300px){
+html body .shell #main-content#main-content[data-screen="State"] > .cp-nation{margin-top:0 !important}
+}
+@media(max-width:1100px){
+html body .shell #main-content#main-content[data-screen="State"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important}
+html body .shell #main-content#main-content[data-screen="Economy"] .cp-econ .cp-tiles{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+html body .shell #main-content#main-content[data-screen="Economy"] .cp-tile .cp-tl-l{white-space:nowrap;font-size:.75rem !important}
+html body .shell #main-content#main-content[data-screen="Stories"] > header.scene .scene-heading h2{text-transform:none !important;letter-spacing:0 !important;font-weight:400 !important}
+html body .shell #main-content#main-content[data-screen="News"] .mp .mp-mast h2{font-size:clamp(28px,4.4cqw,40px) !important;white-space:nowrap}
+}

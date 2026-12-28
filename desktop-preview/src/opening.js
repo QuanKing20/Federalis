@@ -50,6 +50,7 @@ const Opening = (() => {
     const action=(label,fn,sub="")=>`<button type="button" class="op-act" onclick="${fn}"><span>${label}${sub?`<small>${sub}</small>`:""}</span><span aria-hidden="true">→</span></button>`;
     const play=`<div class="op-play">
       ${!G&&typeof saveBrowserUnopenedH==="function"?saveBrowserUnopenedH():""}
+      ${!G&&typeof saveBrowserElsewhereH==="function"?saveBrowserElsewhereH():""}
       ${m?action(G?"Resume career":"Continue",G?"mnClose()":typeof SB!=="undefined"&&SB.enabled?"saveBrowserContinue()":`mnLoad('${b[0]}')`,[m.nm,m.off,m.when].filter(Boolean).map(esc).join(" · ")):""}
       ${MN.wip?action("Resume character creation","mnGo('new')",esc(NG.nm||"New candidate")+" · "+(MN.step+1)+" of 6"):""}
       ${action("New career","mnNew()",!G&&typeof keptHint==="function"?esc(keptHint()):"")}${action(G?"Save & load":"Load career","mnGo('load')")}

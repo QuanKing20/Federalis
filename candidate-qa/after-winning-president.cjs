@@ -19,4 +19,5 @@ ok("older saves: the terms won are read back",()=>{const run=start();for(const[v
  run("G.me.pt='gov';G.me.hi=3");assert.equal(run("presTerms(G.me)"),1,"former president");run("G.me.pt='gov1'");adv(run)});
 ok("two terms bar a third, also in an older save, and a new drive keeps the count",()=>{const run=start();for(const v of["2","'gov11'"]){run("G.me.pt="+v);assert.match(run("eligP('pres')"),/Twenty-Second/)}
  run("G.cap=4;balDrive('gov')");assert.equal(run("G.me.pt"),2);assert.equal(run("G.me.ptk"),"gov");run("G.me.pt=1");assert.doesNotMatch(String(run("eligP('pres')")),/Twenty-Second/)});
+ok("before the first poll a primary's early estimate names the other party's candidate",()=>{const run=start();run("G.yrs=8;setExec('gov',G.me,'won');G.off=1;G.run='gov';campTick();cdAsk('pres');cdFile('pres');G.pw=[]");const f=JSON.parse(run("JSON.stringify((()=>{const f=seasonFacts(G.camp);return[f.on,!!f.p,!!f.est]})())"));assert.deepEqual(f.slice(1),[false,true]);assert.match(f[0],/Republican/)});
 console.log((n-bad)+"/"+n+" passed on "+root);process.exit(bad?1:0);

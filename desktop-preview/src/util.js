@@ -118,7 +118,9 @@ const RULE_RAW_POWER = (function () {
     const q = ddScale([k, 0], y);
     const yl = ddScale(log2m, y);
     const zt = ddAdd(q, yl);
-    if (!Number.isFinite(zt[0]) || Math.abs(zt[0]) > 1100) throw RangeError("power output exponent");
+    // Permanent policies can outlive the representable tail of their decay.
+    if (zt[0] < -1075) return negativeBase && y % 2 !== 0 ? -0 : 0;
+    if (!Number.isFinite(zt[0]) || zt[0] > 1100) throw RangeError("power output exponent");
     let n = Math.round(zt[0]);
     const frac = (zt[0] - n) + zt[1];
     if (frac > 0.5) n += 1; else if (frac < -0.5) n -= 1;
@@ -139,10 +141,11 @@ const RULE_RAW_POWER = (function () {
       if (!(ad < 2)) throw RangeError("power overflow");
       result = ad * TWO_1023;
       if (!Number.isFinite(result)) throw RangeError("power overflow");
-    } else if (n === -1022) {
-      if (ad < 1) throw RangeError("power subnormal output");
-      result = ad * MIN_NORMAL;
-      if (!(result >= MIN_NORMAL) || !Number.isFinite(result)) throw RangeError("power output exponent");
+    } else if (n <= -1022) {
+      // Form 2^(n+1022) first, leaving only the final product to round into the subnormal range.
+      dv.setUint32(0, (n + 1022 + 1023) << 20);
+      dv.setUint32(4, 0);
+      result = ad * dv.getFloat64(0) * MIN_NORMAL;
     } else if (n >= -1021 && n <= 1022) {
       dv.setUint32(0, (n + 1023) << 20);
       dv.setUint32(4, 0);

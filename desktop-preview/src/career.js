@@ -82,7 +82,12 @@ function committeeMove(a,b,cash){if(!a||!b||a.k==b.k&&a.ch==b.ch)return null;con
  return{cash,note:`A new campaign committee opens for the ${kr(kb)} race. ${fed(kb)?"State campaign money cannot be used in a federal race, so your old committee closes and its money goes back to donors, who pledge the same ":"Federal campaign money cannot be used in a state race, so your old committee closes and its money goes back to donors, who pledge the same "}${now} to the new one.`}}
 const rivals=C=>{const me=G.me,L=C.ph=="prim"?(me.aff=="I"?[]:C.hop[me.p].filter(x=>x!==me)):[C.nom.D,C.nom.R,C.ind].filter(x=>x&&x!==me&&(x.p!=me.p||x===C.nom[me.p]&&C.out));return L},mainOpp=C=>{const me=G.me;if(me.aff=="I"){const L=["D","R"].map(p=>C.ph=="prim"?cand(C,p):C.nom[p]).filter(x=>x&&x!==me);if(L.length<2)return L[0]||null;const v=pollOf(C).V||{};return(v.D||0)>=(v.R||0)?L[0]:L[1]}if(C.ph=="prim")return C.hop[me.p].filter(x=>x!==me).sort((a,b)=>pScore(C,b,me.p)-pScore(C,a,me.p))[0];return C.nom[me.p=="D"?"R":"D"]||C.nom[me.p=="D"?"R":"D"]};
 const inRace=C=>C&&!C.out&&!C.dead&&(C.ph=="prim"?C.hop[G.me.p].includes(G.me)||C.ind===G.me:(C.nom[G.me.p]===G.me||C.ind===G.me));
-function snapTerms(C){const x=shareOf(C,{poll:1});return{sh:x.sh,t:Object.fromEntries(x.P.map(p=>[p[0],p[1]]))}}
+function snapTerms(C){const nm=nomAsMe(C),x=shareOf(C,nm?{poll:1,nom:nm}:{poll:1});return{sh:x.sh,t:Object.fromEntries(x.P.map(p=>[p[0],p[1]]))}}
+// What moved the player's share of a party primary since last quarter, in points of that share and by the same measures "Where the primary is decided" lists (not the general-election terms, which say nothing about a nomination).
+function primSnap(C){const me=G.me,p=me.p;try{const L=C.hop[p];return{t:pTerms(C,me,p),sh:primShares(C,L,p)[me.id]||0}}catch(e){return null}}
+function primMoved(C){const n=primSnap(C),o=C.psnap;if(!n||!o)return[];const sc=1/1.5,k=n.sh*(1-n.sh/100)*sc,r=[];
+ for(const x in n.t){if(x==="mo"||!PTERM[x])continue;const dl=(n.t[x]-(o.t[x]||0));const pts=dl*k;if(Math.abs(pts)>=.3)r.push([PTERM[x][0].toLowerCase(),pts])}
+ return r.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3)}
 function moved(C){if(!C.snap)return[];const n=snapTerms(C),s1=G.me.p=="D"?1:-1,o=[];for(const k in n.t){const d=(n.t[k]-(C.snap.t[k]||0))*s1;if(Math.abs(d)>=.15)o.push([k,d])}return o.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3)}
 // Staff retain their age and name on payroll. Hiring does not consume election randomness.
 function hqRecruit(r){
@@ -140,9 +145,11 @@ function campTick(){const me=G.me,yr=Y0(),q=G.n.q;me.nid=cl((me.nid||fame())+(fa
   // Failed filing ends this campaign before polling, primaries or payroll.
   if(C.dead||G.camp!==C)return;
  }
- C.mv=moved(C);C.snap=snapTerms(C);(C.hist??=[]).push([G.n.q,pollAsMe(C,C.k=="pres"?{st:G.home,dl:G.S[G.home].lean}:{}).sh]);if(C.hist.length>14)C.hist.shift();
+ C.mv=nomAsMe(C)?primMoved(C):moved(C);C.snap=snapTerms(C);C.psnap=nomAsMe(C)?primSnap(C):null;(C.hist??=[]).push([G.n.q,pollAsMe(C,C.k=="pres"?{st:G.home,dl:G.S[G.home].lean}:{}).sh]);if(C.hist.length>14)C.hist.shift();
  if(C.ph==="prim"&&inRace(C))endMarket(C);
- if(C.ph=="prim"&&rel==priQ(G.home,C.yr))primResolve(C);
+ // A national nomination gives its warning a quarter ahead: the early states vote in January and the last primaries close in early June (docs/research/presidential-primary-calendar.md).
+ if(C.ph=="prim"&&C.k=="pres"&&(rel==-1||rel==0)&&(C.fz||0)<rel+2){C.fz=rel+2;C.log.unshift({q:G.n.q,t:rel==-1?"the early states vote next quarter: the campaign you build now is what they see":"the early states begin voting; the nomination is decided when the last primaries close in early June"})}
+ if(C.ph=="prim"&&rel==priQc(C))primResolve(C);
  if(C.ph=="gen"&&ey&&qy==2)debateRun(C);
  aiAct(C,ey?[.12,.2,.28,.4][qy]:.05);campEvents(C);
  // staff are paid from campaign funds
@@ -152,17 +159,21 @@ function campTick(){const me=G.me,yr=Y0(),q=G.n.q;me.nid=cl((me.nid||fame())+(fa
  if(C.log.length>30)C.log.length=30}
 // each state's advertising stock fades once per quarter, however many candidates there are
 function decayStock(C){for(const a in C.sa)for(const p in C.sa[a])C.sa[a][p]*=.5}
-function primResolve(C){const me=G.me,was=C.hop[me.p].includes(me);primStage(C);const p=me.p,pr=C.prim[p];
+// Primary night: the one place the player is told what the vote was against what the standing had shown, and who stood with them. Reads only; the numbers were fixed by primStage.
+function primNight(C,p,mine,r,pre){try{if(!inRace(C)||!pre||pre[G.me.id]==null)return;const me=G.me,rv=r.res.find(x=>x.id!=me.id),rival=rv&&who(rv.id),before=pre[me.id],after=mine.sh,names=(cs(C,me).el||[]).map(id=>who(id)).filter(m=>m&&!m.P).map(m=>m.nm),
+ str=after-before>=8?`The standing before the vote showed you at ${f1(before)}%; you won ${f1(after)}%. ${names.length?`${names.join(" and ")} endorsed you. `:""}Primary turnout is low and voters decide late, which no standing measures.`:after-before<=-8?`The standing before the vote showed you at ${f1(before)}%; you won ${f1(after)}%.`:`The standing before the vote showed you at ${f1(before)}%; you won ${f1(after)}%.${names.length?` ${names.join(" and ")} endorsed you.`:""}`;
+ post("camp",{key:"primnight"+C.id,sub:"info",t:`You won the ${PN(p)} primary`,body:`${f1(after)}% to ${f1(rv?rv.sh:0)}%${rival?` over ${rival.nm}`:""}. ${str}`,why:"A primary result can differ from the standing shown before it: only what is measured appears in the standing.",opts:[{id:"ok",l:"Noted"}],dl:1,nt:1})}catch(e){}}
+function primResolve(C){const me=G.me,was=C.hop[me.p].includes(me),pre=was&&C.hop[me.p].length>1?primShares(C,C.hop[me.p],me.p):null;primStage(C);const p=me.p,pr=C.prim[p];
  if(was&&pr){const r=pr.rounds[pr.rounds.length-1],mine=[...pr.rounds].reverse().map(x=>x.res.find(y=>y.id==me.id)).find(Boolean)||{sh:0};
-  if(C.nom[p]===me){C.log.unshift({q:G.n.q,t:`you win the ${PN(p)} nomination with ${f1(mine.sh)}%`});news(`${me.nm} wins the ${PN(p)} primary`,`${me.nm} defeats ${r.res.length-1} rival${r.res.length>2?"s":""} for the ${kn(contestOffice(C))} nomination, ${f1(mine.sh)}% to ${f1(r.res[0].id==me.id?(r.res[1]||{sh:0}).sh:r.res[0].sh)}%.`,undefined,me);me.fav=cl((me.fav||0)+2,-60,60);milestone("prim"+C.id,`Won the ${PN(p)} nomination for ${kn(contestOffice(C))}`)}
-  else{const w=C.nom[p];C.out="primary";if(C===G.camp)campStaffEnd();if(typeof milestone=="function")milestone("primlose"+C.id,`Lost the ${PN(p)} primary for ${klObj(contestOffice(C))}`);moment("primlose"+C.id,"Lost the primary","Out of the race",[["The result:",`${w.nm} won the ${PN(p)} nomination for ${kn(contestOffice(C))} with ${f1(r.res[0].sh)}%; you finished with ${f1(mine.sh)}%.`],["Your position:",G.off>=0?(((C.k=="gov"&&G.off==1)||(C.k=="pres"&&G.off==2)||(C.k=="seat"&&(G.off==0||G.off==3))||(C.k=="ush"&&G.off==4)||(C.k=="uss"&&G.off==5))?`You remain ${OFFN()} until your term ends ${C.k=="pres"?"on January 20, ":"in January "}${C.yr+1}; you are not on the November ballot.`:`You remain ${OFFN()}; this was a race for another office.`):"You are not on the November ballot."],["What next:","Your record and your relationships carry on. The people you ran against remember the race, and the Elections tab shows when you can run again."]]);C.log.unshift({q:G.n.q,t:`you lose the ${PN(p)} primary to ${w.nm}`});news(`${w.nm} defeats ${me.nm} in the ${PN(p)} primary`,`${w.nm} wins the nomination for ${kn(contestOffice(C))} with ${f1(r.res[0].sh)}%; you finish with ${f1(mine.sh)}%.${primLoss(C,p,w)}`,undefined,w);remember(w,"rival",-3,`you ran against them in the primary`,0);w.rv=1;
+  if(C.nom[p]===me){C.log.unshift({q:G.n.q,t:`you win the ${PN(p)} nomination with ${f1(mine.sh)}%`});news(`${me.nm} wins the ${PN(p)} primary`,`${me.nm} defeats ${r.res.length-1} rival${r.res.length>2?"s":""} for the ${kn(contestOffice(C))} nomination, ${f1(mine.sh)}% to ${f1(r.res[0].id==me.id?(r.res[1]||{sh:0}).sh:r.res[0].sh)}%.`,undefined,me);me.fav=cl((me.fav||0)+2,-60,60);milestone("prim"+C.id,`Won the ${PN(p)} nomination for ${kn(contestOffice(C))}`);primNight(C,p,mine,r,pre)}
+  else{const w=C.nom[p];C.out="primary";if(C===G.camp)campStaffEnd();if(typeof milestone=="function")milestone("primlose"+C.id,`Lost the ${PN(p)} primary for ${klObj(contestOffice(C))}`);pchron(`Lost the ${PN(p)} primary for ${klObj(contestOffice(C))}`);moment("primlose"+C.id,"Lost the primary","Out of the race",[["The result:",`${w.nm} won the ${PN(p)} nomination for ${kn(contestOffice(C))} with ${f1(r.res[0].sh)}%; you finished with ${f1(mine.sh)}%.`],["Your position:",G.off>=0?(((C.k=="gov"&&G.off==1)||(C.k=="pres"&&G.off==2)||(C.k=="seat"&&(G.off==0||G.off==3))||(C.k=="ush"&&G.off==4)||(C.k=="uss"&&G.off==5))?`You remain ${OFFN()} until your term ends ${C.k=="pres"?"on January 20, ":"in January "}${C.yr+1}; you are not on the November ballot.`:`You remain ${OFFN()}; this was a race for another office.`):"You are not on the November ballot."],["What next:","Your record and your relationships carry on. The people you ran against remember the race, and the Elections tab shows when you can run again."]]);C.log.unshift({q:G.n.q,t:`you lose the ${PN(p)} primary to ${w.nm}`});news(`${w.nm} defeats ${me.nm} in the ${PN(p)} primary`,`${w.nm} wins the nomination for ${kn(contestOffice(C))} with ${f1(r.res[0].sh)}%; you finish with ${f1(mine.sh)}%.${primLoss(C,p,w)}`,undefined,w);remember(w,"rival",-3,`you ran against them in the primary`,0);w.rv=1;
    if(hn(G.home.charCodeAt(0)*31+G.home.charCodeAt(1),5)<.6&&G.cash>=UNT(contestOffice(C),C.st)*2)post("camp",{key:"ind"+C.id,sub:"ind",t:"Run as an independent?",body:`You lost the ${PN(p)} nomination to ${w.nm}. State law lets a defeated primary candidate petition onto the November ballot, but your party will not forgive it.${C.ind&&C.ind!==me?` ${C.ind.nm} (${C.indN||"independent"}) already holds the independent line; if you petition, ${C.ind.nm} steps aside and you take it.`:""}`,why:"An independent has no party machine and splits the vote; it can cost your own party the seat.",opts:[{id:"yes",l:"Petition for the ballot"},{id:"no",l:"Concede and endorse"}],dl:1,pri:5})}}
  else if(!was)C.log.unshift({q:G.n.q,t:`the ${PN(p)} primary is won by ${(C.nom[p]||{}).nm}`});
  for(const pp of["D","R"])if(C.prim[pp]&&C.nom[pp]!==me&&C.seat&&C.seat!==me&&C.hop[pp].includes(C.seat)&&C.nom[pp]!==C.seat)C.log.unshift({q:G.n.q,t:`incumbent ${C.seat.nm} loses the ${PN(pp)} primary to ${C.nom[pp].nm}`})}
 // The notice for a debate. A margin that rounds to 0.0 is a draw: nobody "took the debate by 0.0 points".
 function debateNote(x,w,l,won,nominee,top,prep){const ax=Math.abs(x);
  if(ax<.05)return{t:"Debate night",body:`${w.nm} and ${l.nm} finished within a tenth of a point of spin of each other on ${top}. Commentators called it a draw.`};
- return{t:won?"You won the debate":nominee?"You lost the debate":"Debate night",body:`${w.nm} took the debate by ${f1(ax)} points of spin: ${won?`your preparation (${prep} session${prep==1?"":"s"}) and command of ${top} showed`:`${l.nm} was less ready on ${top}`}. Commentators ${ax>1.4?"called it decisive":"called it narrow"}.`}}
+ return{t:won?"You won the debate":nominee?"You lost the debate":"Debate night",body:`${w.nm} took the debate by ${f1(ax)} points of spin: ${won?(prep>0?`your preparation (${prep} session${prep==1?"":"s"}) and command of ${top} showed`:`you went in without a preparation session, and your command of ${top} still showed`):`${l.nm} was less ready on ${top}`}. Commentators ${ax>1.4?"called it decisive":"called it narrow"}.`}}
 function debateRun(C){const me=G.me;C.debated=1;const pf=(c,s)=>(c.int-.5)*1.4+(c.P?(me.acc||[]).length*.12:.1)+s.prep*.6*(c.P&&HQ().com?1.3:1)+gs()*.9-(c.rsk>.7&&!(c.P&&HQ().mgr)?.2:0),D=C.nom.D,R=C.nom.R;if(!D||!R)return;
  const d=pf(D,cs(C,D)),r=pf(R,cs(C,R)),x=cl(d-r,-2.4,2.4);cs(C,D).deb=x/2;cs(C,R).deb=-x/2;const w=x>0?D:R,l=x>0?R:D,top=C.iss[0]?ISSN[C.iss[0].k]:"the economy";
  C.log.unshift({q:G.n.q,t:Math.abs(x)<.05?`debate: no clear winner; the exchange on ${top} was even`:`debate: ${w.nm} is judged the winner; the exchange on ${top} decided it`});
@@ -176,10 +187,13 @@ function issueMoment(C){if(!C.msg||C.k=="pres"||C.ph!="gen"||!inRace(C)||(C.im||
  if(x)x.sal=Math.min(1.4,x.sal+.3);else C.iss.push({k,sal:.55});C.im=G.n.q;
  const o=msgOpts(C).find(y=>y.k==k),owner=o.own>.1?"your party's ground":o.own<-.1?"the other party's ground":"open ground",rec=o.n?`you can point to ${o.n} law${o.n>1?"s":""}`:o.e?"you have only effort to show":"you have nothing behind it";
  post("camp",{key:"iss"+C.id+":"+G.n.q,race:C.id,sub:"iss",k,t:`${ISSN[k].charAt(0).toUpperCase()+ISSN[k].slice(1)} becomes the story of the race`,body:`Events at home have put ${ISSN[k]} at the center of the race. It is ${owner}, and ${rec}. Your campaign is running on ${ISSN[C.msg]}. Switching now would cost some credibility (${sg(o.gain)} points net).`,why:"Voters weigh an issue by how much it matters in the race, who owns it and whose record backs it. A message you hold keeps its credibility; a pivot has to be worth the cost.",opts:[{id:"stay",l:"Stay on "+ISSN[C.msg]},{id:"pivot",l:"Pivot to "+ISSN[k]}],dl:1,pri:4})}
+// The warning uses only research the campaign already has (a pollster, or a weak point revealed at a town hall); without it the general caution stands.
+function gafAdvice(C,opp){const ad={id:"ad",l:"Run a contrast ad"},high={id:"high",l:"Stay above it"};
+ return(C.rev>0||HQ().pol)&&weak(C,opp)[0]<.4?{why:"Your research found no strong line of attack on "+opp.nm+". This ad would probably backfire; your team recommends staying above it.",opts:[high,ad]}:{why:"A contrast ad lands only when the weakness is real; otherwise voters see a cheap shot.",opts:[ad,high]}}
 function campEvents(C){const me=G.me;try{issueMoment(C)}catch(e){}if(!inRace(C)||rnd()>.38)return;const opp=mainOpp(C);if(!opp)return;
  if(C.atk&&C.abs>=2){C.atk=0;post("camp",{key:"atk"+C.id+":"+G.n.q,race:C.id,opp:opp.id,sub:"atk",t:"Attack ad: “Where is "+me.nm.split(" ")[0]+"?”",body:`${opp.nm}'s campaign is running an ad about your ${C.abs} days away from the ${CHN[pch()||"SH"]} to campaign. It is ${weak(C,me)[0]>.5?"landing":"getting some traction"}.`,why:"Campaigning costs schedule slots; opponents notice when you miss work.",opts:[{id:"ad",l:"Answer with an ad buy"},{id:"town",l:"Explain it at a town hall (1 slot)"},{id:"ign",l:"Ignore it"}],dl:1,pri:4})}
  else if(rnd()<.4&&C.ph=="gen"){const g=GROUPS.filter(g=>G.grp[g[0]].rel>=10&&!(C.eg||[]).includes(g[0]))[0];if(g)post("camp",{key:"eg"+C.id+":"+g[0],race:C.id,sub:"eg",g:g[0],t:`${g[1]} offers its endorsement`,body:`The ${g[1]} will back you publicly and turn out members, and will expect to be heard on its issues afterwards.`,why:"Endorsements help with their members and signal viability, but you become associated with their agenda.",opts:[{id:"yes",l:"Accept"},{id:"no",l:"Politely decline"}],dl:2})}
- else if(opp&&(opp.sc||opp.rsk>.7)&&rnd()<.5){post("camp",{key:"gaf"+C.id+":"+G.n.q,race:C.id,opp:opp.id,sub:"gaf",t:`${opp.nm} stumbles`,body:`${opp.nm} ${opp.sc?"is dogged by new questions about an ethics probe":"made an off-hand remark that a tracker filmed"}. Your staff asks whether to go after it.`,why:"A contrast ad lands only when the weakness is real; otherwise voters see a cheap shot.",opts:[{id:"ad",l:"Run a contrast ad"},{id:"high",l:"Stay above it"}],dl:1})}}
+ else if(opp&&(opp.sc||opp.rsk>.7)&&rnd()<.5){post("camp",{key:"gaf"+C.id+":"+G.n.q,race:C.id,opp:opp.id,sub:"gaf",t:`${opp.nm} stumbles`,body:`${opp.nm} ${opp.sc?"is dogged by new questions about an ethics probe":"made an off-hand remark that a tracker filmed"}. Your staff asks whether to go after it.`,...gafAdvice(C,opp),dl:1})}}
 // The subject of a pending campaign message is the person in the message,
  // not whoever happens to lead a poll when the player opens it.
 function campaignMessageOpponent(it,C){
@@ -203,14 +217,16 @@ function campaignMessageClosed(it,C=G.camp){
  return it.sub==="eg"&&(C.ph!=="gen"||!G.grp?.[it.g]||(C.eg||[]).includes(it.g));
 }
 function campaignAdCost(it,C){
- return Math.round(TIERS[it.sub==="atk"?1:0]*UNT(contestOffice(C),C.st)*(C.k==="pres"?totPop()*.12:1));
+ return adAmt(C,it.sub==="atk"?1:0,"nat"); // the same price as the ad buttons, in a primary and in November
 }
 // ---- campaign season: re-election does not arrive silently. Posted once when the election year begins and again, at most one open at a time,
 // whenever the latest published poll has you trailing with time to act. Reads the public poll only (G.pw), never the hidden election terms.
 // Where the race stands before and after the first public poll. The estimate uses only what the public can see (the seat's lean, the national mood, name recognition, record, money and organization), never the hidden election terms, so it is the same figure the campaign headquarters would show.
 function seasonEst(C){try{if(!C||C.ind||G.me.aff==="I")return null;const x=shareOf(C,{poll:1}),d=x&&x.sh;if(!Number.isFinite(d))return null;const you=G.me.p==="D"?d:100-d;return{you:+you.toFixed(1),opp:+(100-you).toFixed(1),gap:+(2*you-100).toFixed(1)}}catch(e){return null}}
-function seasonFacts(C){const R=pwRace(),rows=pwHere(R),p=(typeof pwPub=="function"&&pwPub(C))||(rows.length?rows[rows.length-1]:null),opp=mainOpp(C),qy=G.n.q%4,left=3-qy,est=seasonEst(C);
- return{p,opp,left,qy,k:contestOffice(C),est,on:opp?`${opp.nm} (${PN(opp.p)})`:"your opponent"}}
+function seasonFacts(C){const R=pwRace(),rows=pwHere(R),p=(typeof pwPub=="function"&&pwPub(C))||(rows.length?rows[rows.length-1]:null),opp=mainOpp(C),qy=G.n.q%4,left=3-qy,est=seasonEst(C),
+  // Before the first poll the reading is the November estimate, so it names the other party's likely nominee, never a rival in the player's own primary.
+  who1=!p&&est&&C.ph==="prim"?cand(C,G.me.p==="D"?"R":"D"):opp;
+ return{p,opp,left,qy,k:contestOffice(C),est,on:who1?`${who1.nm} (${PN(who1.p)})`:"your opponent"}}
 function seasonPoll(f){const p=f.p;if(!p)return`No public poll has been published yet; your name is known to about ${Math.round(pwNid())}% of voters.`;
  return p.opp<10&&p.und>25?`Latest published poll: you ${p.you}% with ${p.und}% undecided; no challenger has broken through yet (margin of error ±${p.moe} points, ${p.n} voters).`:`Latest published poll: you ${p.you}%, ${f.on} ${p.opp}%, ${p.und}% undecided (margin of error ±${p.moe} points, ${p.n} voters).`}
 // What would help most: the largest public term that works against the player and that campaign activity can move. Pure reading of the same terms the headquarters shows.
@@ -340,18 +356,23 @@ function campAct(it,oid){if(it.st!=="open")return;if(it.sub==="season"||it.sub==
   const prev=C.ind&&C.ind!==me?C.ind:null;if(prev){chron(prev,`Stepped aside as an independent candidate for ${kn(contestOffice(C))} when ${me.nm} petitioned onto the ballot`);if(!prev.P){const x=pool()[prev.id];if(x&&x.out&&x.out.how=="candidate")x.out={q:G.n.q,how:"retired"}}C.log.unshift({q:G.n.q,t:`${prev.nm} (${C.indN||"independent"}) steps aside as the independent candidate`})}
   C.ind=me;C.indN="Independent";C.out=null;G.cash-=u;CHALL.flatMap(members).forEach(m=>{if(!m.P&&m.p==me.p)remember(m,"sw",-4*(.5+m.loy),"you ran against their party’s nominee",0)});C.log.unshift({q:G.n.q,t:"you petition onto the ballot as an independent"});news(`${me.nm} will run as an independent`,`After losing the primary, ${me.nm} qualified for the November ballot. Party officials are furious.`,undefined,me);done("You petitioned onto the ballot.")}else done("You conceded.")}
  else if(it.sub=="atk"&&C){
-  if(oid=="ad"){G.cash-=ad;buyAds(C,me,ad,"nat");s.fav=cl(s.fav+3,-60,60);done("You answered with an ad.")}
+  if(oid=="ad"){G.cash-=ad;buyAds(C,me,ad*adEffK(C,"nat"),"nat");s.sp-=ad*(adEffK(C,"nat")-1);s.fav=cl(s.fav+3,-60,60);done("You answered with an ad.")}
   else if(oid=="town"){G.cap--;s.fav=cl(s.fav+3.5,-60,60);C.abs=Math.max(0,C.abs-1);done("A town hall softened the attack.")}
   else{s.fav=cl(s.fav-4,-60,60);done("You ignored it; it stuck.")}}
  else if(it.sub=="iss"&&C){if(oid=="pivot"){setMessage(it.k);done("You pivoted to "+ISSN[it.k]+".");return}done("You stayed on "+ISSN[C.msg]+"; voters saw a campaign that knows what it stands for.")}
  else if(it.sub=="eg"&&C){if(oid=="yes"){s.end=Math.min(3,s.end+.55);C.eg=(C.eg||[]).concat(it.g);G.grp[it.g].rel=cl(G.grp[it.g].rel+3,-100,100);done(`The ${GNAME(it.g)} endorsed you.`)}else done("You declined.")}
- else if(it.sub=="gaf"&&C){const opp=campaignMessageOpponent(it,C);if(oid=="ad"&&opp){G.cash-=ad;buyAds(C,me,ad,"nat");const r=hit(C,me,opp,.9*(1+.25*HQ().com));done(r.back?"The attack looked petty and cost you favorability.":"The ad landed.")}else{s.fav=cl(s.fav+1,-60,60);done("You stayed above it; voters noticed.")}}
+ else if(it.sub=="gaf"&&C){const opp=campaignMessageOpponent(it,C);if(oid=="ad"&&opp){G.cash-=ad;buyAds(C,me,ad*adEffK(C,"nat"),"nat");s.sp-=ad*(adEffK(C,"nat")-1);const r=hit(C,me,opp,.9*(1+.25*HQ().com));done(r.back?"The attack looked petty and cost you favorability.":"The ad landed.")}else{s.fav=cl(s.fav+1,-60,60);done("You stayed above it; voters noticed.")}}
    else if(it.sub=="left"){fundsAct(it,oid);done(it.res||"Noted.")}
    else if(it.sub=="info")done("Noted. The exchange is part of the campaign story now; its effect shows in the next poll.");
   else done("Noted.");render()}
 // ---- player activities (every one costs money, schedule slots, or both)
 const inC=()=>{const C=G.camp;if(!C||G.run=="none"){msg="Declare a campaign first.";render();return null}if(!inRace(C)){msg="You are no longer in the race.";render();return null}return C};
-const adAmt=(C,t,scope)=>{const v=TIERS[t]*(C.k=="pres"?(scope&&scope!="nat"?UNT("pres",scope):totPop()*2.5*.3):UNT(contestOffice(C),C.st));return t===3?Math.round(v*100)/100:Math.round(v)};
+// A presidential primary is bought state by state, not as a national saturation buy: while the nomination is open, the player's national-scale prices fall to the scale real primary campaigns spend (docs/research/presidential-primary-money.md) and each dollar moves PRIME times what the old national dollar did; opponents are unchanged.
+const PRIMK=.042,PRIME=.8,PRIMFUND=.2; // PRIMFUND: a call raises about a fifth of a general-election call while the nomination is open (docs/research/presidential-primary-money.md)
+const primPm=(C,scope)=>!!C&&C.k==="pres"&&C.ph==="prim"&&(!scope||scope==="nat");
+const adEffK=(C,scope)=>primPm(C,scope)?PRIME/PRIMK:1;
+const fldEffK=C=>adEffK(C,"nat")*(primPm(C,"nat")?.16:1); // a dollar of organizers builds less at once than a dollar of ads, but it fades more slowly: organizers early, ads late
+const adAmt=(C,t,scope)=>{const v=(primPm(C,scope)?PRIMK:1)*TIERS[t]*(C.k=="pres"?(scope&&scope!="nat"?UNT("pres",scope):totPop()*2.5*.3):UNT(contestOffice(C),C.st));return t===3?Math.round(v*100)/100:Math.round(v)};
 const campSlot=C=>{if(G.cap<1){msg="Your schedule is full this quarter.";render();return false}G.cap--;if(pch()&&G.off>=0){C.abs++;}return true};
 function campaignAdQuote(C,kind,t,scope,target){
  if(!["rec","att"].includes(kind)||!Number.isInteger(t)||t<0||t>=TIERS.length||
@@ -371,7 +392,7 @@ function adBuy(kind,t,scope){const C=inC();if(!C)return;
  const me=G.me,target=kind==="rec"?null:mainOpp(C),offer=campaignAdQuote(C,kind,t,scope,target);
  if(offer.reason){msg=offer.reason;return render()}
  const a=offer.cost;
- G.cash-=a;const s0=cs(C,me),nid0=s0.nid,eff=t===3?a*SMALLEFF:a,e=adEffect(C,kind,eff,scope,target),th=e.th;if(t===3){s0.sp-=eff-a;s0.sf=G.n.q}const dn=s0.nid-nid0,nidTxt=dn>=.05?` Name recognition +${f1(dn)} points.`:"";
+ G.cash-=a;const s0=cs(C,me),nid0=s0.nid,eff=(t===3?a*SMALLEFF:a)*adEffK(C,scope),e=adEffect(C,kind,eff,scope,target),th=e.th;if(t===3||adEffK(C,scope)!==1){s0.sp-=eff-a;if(t===3)s0.sf=G.n.q}const dn=s0.nid-nid0,nidTxt=dn>=.05?` Name recognition +${f1(dn)} points.`:"";
  if(kind=="rec")msg=`Ad buy (${mny(a)}) built around ${th.t}${th.kind=="delivered"?", which voters can check":th.kind=="tried"?", though you have little to show for it yet":"; with no record behind it, it barely registers"}.`;
  else{const o=target,r=e.r;msg=r.back?`The contrast ad (${mny(a)}) backfired: voters saw no real weakness in ${o.nm}.`:`Contrast ad (${mny(a)}) on ${o.nm}'s weakness: ${r.w[1]||"their record"}.`}
  msg+=nidTxt;render()}
@@ -381,24 +402,32 @@ const quartersToElection=C=>Math.max(0,((C.yr-2027)*4+(contestedPrimary(C)?1:3))
 // Read-only forecast of a purchase: the change in the player's vote share now (in a contested primary, the share of the primary vote), and what is left of it on the day voters decide.
 // The race model counts the Democratic share, so a Republican's is the rest; with an independent on the ballot each has a share of three. A presidential buy in one state is measured in that state, a national one in the home state.
 // It works on a copy of the race, creates nobody, draws no random numbers and never touches G.
-function campaignOutlook(C,buy,scope){
+// `left` overrides how many quarters are left, to ask what the same buy would be worth later.
+function campaignOutlook(C,buy,scope,left=quartersToElection(C)){
  try{const me=G.me,opp=mainOpp(C),ids=[me.id,opp&&opp.id].filter(x=>x!=null);
   if(ids.some(id=>!C.cs[id]))return null;
   if(contestedPrimary(C)&&C.hop[me.p].some(c=>!C.cs[c.id]))return null;
   const mk=()=>{const X={...C,cs:{...C.cs},sa:C.sa?structuredClone(C.sa):C.sa};for(const id of ids)X.cs[id]=structuredClone(C.cs[id]);return X};
   const at=scope&&scope!=="nat"?scope:G.home,o=C.k=="pres"?{st:at,dl:G.S[at].lean,poll:1}:{poll:1},A=mk(),B=mk(),prim=contestedPrimary(C),sh=prim?(X=>primShares(X,X.hop[me.p],me.p)[me.id]):(X=>{const x=shareOf(X,o);return C.ind?100*x.V[C.ind===me?"I":me.p]:me.p==="D"?x.sh:100-x.sh});
   const b0=sh(A);buy(B);const now=sh(B)-b0;
-  for(let i=0;i<quartersToElection(C);i++)for(const X of[A,B]){decayStock(X);for(const id of ids){const c=X.cs[id];c.ad*=.5;c.gnd*=.65;c.fav*=.85}}
+  for(let i=0;i<left;i++)for(const X of[A,B]){decayStock(X);for(const id of ids){const c=X.cs[id];c.ad*=.5;c.gnd*=.65;c.fav*=.85}}
   return{now,fin:sh(B)-sh(A),prim}}catch(e){return null}}
-function adOutlook(C,kind,t,scope,target){const q=campaignAdQuote(C,kind,t,scope,target);if(q.reason&&!/fundraise first/i.test(q.reason))return null;
- return campaignOutlook(C,X=>adEffect(X,kind,t===3?q.cost*SMALLEFF:q.cost,scope,target),scope)}
-function fieldOutlook(C,t){const p=fieldOffer(C,cs(C,G.me),t);if(!(p.cost>0))return null;return campaignOutlook(C,X=>buyField(X,G.me,p.cost,HQ().fld?.4:0))}
+function adOutlook(C,kind,t,scope,target,left){const q=campaignAdQuote(C,kind,t,scope,target);if(q.reason&&!/fundraise first/i.test(q.reason))return null;
+ return campaignOutlook(C,X=>adEffect(X,kind,(t===3?q.cost*SMALLEFF:q.cost)*adEffK(C,scope),scope,target),scope,left)}
+function fieldOutlook(C,t,left){const p=fieldOffer(C,cs(C,G.me),t);if(!(p.cost>0))return null;return campaignOutlook(C,X=>buyField(X,G.me,p.cost*fldEffK(C),HQ().fld?.4:0),null,left)}
+// What money can do for the player's race: the ad and organizer buys still worth at least two tenths of a point on the day voters decide, best first; `ok` marks the ones the account can pay for.
+// A state buy for president counts by the state's electoral votes and by how close it is. With `left`, the same buys as if only that many quarters remained. `gp0` is the state-by-state projection the page has already worked out. Pure, like the forecasts it reads.
+const BUYMIN=.2;
+function bestBuys(C,left,gp0){const L=[],add=(kind,t,q,o,st,w=1)=>{if(o&&Math.round(o.fin*10)/10>=BUYMIN)L.push({kind,t,cost:q.cost,now:o.now,fin:o.fin,prim:o.prim,st,w:o.fin*w,ok:!q.reason})};
+ for(const t of[0,1,2]){add("ad",t,campaignAdQuote(C,"rec",t,"nat",null),adOutlook(C,"rec",t,"nat",null,left),null);add("field",t,fieldOffer(C,cs(C,G.me),t),fieldOutlook(C,t,left),null)}
+ if(C.k==="pres"&&C.ph!=="prim"){const gp=gp0||presPoll(C);for(const x of gp.close){const st=x[0],g=C.ind?x[2]/2:x[1]-50,n=(gp.states[st]||{}).ev||3;if(Math.abs(g)<=4)for(const t of[0,1,2])add("ad",t,campaignAdQuote(C,"rec",t,st,null),adOutlook(C,"rec",t,st,null,left),st,n/538*Math.exp(-g*g/8)*4)}}
+ return L.sort((a,b)=>b.w-a.w||a.cost-b.cost)}
 const outlookShort=o=>o?`${sg(o.now)} → ${sg(o.fin)}`:"";
 const outlookTip=o=>o?` · Expected gain: ${sg(o.now)} points ${o.prim?"of the primary vote ":""}now, ${sg(o.fin)} by ${o.prim?"the primary":"election day"}; each further buy adds less.`:"";
 // Read-only quote: marginal gain of buyField, including director and 100-point ceiling.
 function fieldOffer(C,s,t){
  if(!s||!Number.isInteger(t)||t<0||t>=TIERS.length)return {cost:0,gain:0,after:s?.gnd||0,reason:"Invalid field purchase."};
- const cost=adAmt(C,t,"nat"),u=C.k==="pres"?cost/(2.5*totPop())*8:cost/UNT(contestOffice(C),C.st);
+ const cost=adAmt(C,t,"nat"),u=C.k==="pres"?cost*fldEffK(C)/(2.5*totPop())*8:cost/UNT(contestOffice(C),C.st);
  const after=cl(s.gnd+22*u*(1+(G.hq?.fld?.4:0)),0,100),gain=after-s.gnd;
  const reason=!Number.isFinite(cost)||!Number.isFinite(gain)||cost<=0?"Invalid field purchase.":gain<=0?"Ground game already at capacity.":G.cash<cost?"Need "+mny(cost-G.cash)+" more.":"";
  return {cost,gain,after,reason}
@@ -406,7 +435,7 @@ function fieldOffer(C,s,t){
 // The label gives the price and the forecast in poll points, the unit the player cares about; the ground-game score (out of 100) is in the tooltip.
 const fieldOfferLabel=(p,o)=>mny(p.cost)+(o&&!p.reason?" · "+outlookShort(o)+" points":"");
 function fieldOfferButton(C,s,t){const p=fieldOffer(C,s,t);return `<button type="button" class="s" onclick="fieldBuy(${t})" ${p.reason?"disabled":""} title="${esc((p.reason||"Organization score +"+f1(p.gain)+", to "+f1(p.after)+" / 100")+(p.reason?"":outlookTip(fieldOutlook(C,t))))}">${fieldOfferLabel(p,fieldOutlook(C,t))}</button>`}
-function fieldBuy(t){const C=inC();if(!C)return;const s=cs(C,G.me),p=fieldOffer(C,s,t);if(p.reason){msg=p.reason;return render()}G.cash-=p.cost;buyField(C,G.me,p.cost,HQ().fld?.4:0);msg=`Paid organizers (${mny(p.cost)}): +${f1(p.gain)} ground, now ${f1(s.gnd)} / 100. Organization decays each quarter.`;render()}
+function fieldBuy(t){const C=inC();if(!C)return;const s=cs(C,G.me),p=fieldOffer(C,s,t);if(p.reason){msg=p.reason;return render()}G.cash-=p.cost;buyField(C,G.me,p.cost*fldEffK(C),HQ().fld?.4:0);cs(C,G.me).sp-=p.cost*(fldEffK(C)-1);msg=`Paid organizers (${mny(p.cost)}): +${f1(p.gain)} ground, now ${f1(s.gnd)} / 100. Organization decays each quarter.`;render()}
 // A field shift trades exposure for reliable organizing. No extra save fields.
 function trailForecast(s,b){
  const org=G.me.oo?.org||0;
@@ -447,7 +476,7 @@ function outreach(){const C=inC();if(!C||!campSlot(C))return;const me=G.me,s=cs(
  else if(pledged){f=-2;pub("platform",-.4,`You were pressed on ${nm}, a platform promise, with nothing to show`);t=`Voters pressed you on ${nm}, which you promised to work on, and you had no bill and no result. It was an uncomfortable evening.`}
  else{f=1;t=`${nm[0].toUpperCase()+nm.slice(1)} dominated the questions. You had no record on it; you listened and took notes.`}
  C.th=n0+1;s.fav=cl(s.fav+f,-60,60);C.rev++;G.sal=G.sal||{};G.sal[k]=cl((G.sal[k]||0)+.4,0,3);
- if(f<=1&&opp&&opp!==me){cs(C,opp).fav=cl(cs(C,opp).fav+1.2,-60,60);t+=` ${opp.nm}’s campaign noticed and has started talking about it.`;C.log.unshift({q:G.n.q,t:`${opp.nm} attacks you on ${nm}`})}
+ if(f<=1&&opp&&opp!==me){cs(C,opp).fav=cl(cs(C,opp).fav+1.2,-60,60);C.tho=(C.tho||0)+1;t+=C.tho===1?` ${opp.nm}’s campaign noticed and has started talking about it.`:C.tho===2?` ${opp.nm}’s campaign is now using it in mailers.`:` ${opp.nm} brought it up again.`;C.log.unshift({q:G.n.q,t:`${opp.nm} attacks you on ${nm}`})}
  msg=t;render()}
 // Field offices retain local coverage over the next two quarter changes.
 // Only the player's candidate state carries this optional, per-race field.
@@ -511,7 +540,7 @@ function hqHire(r,on){const C=G.camp,q=hqQuote(r,C);if(!q||!C||C.dead){msg="Staf
 // Patel $86k, Holt $19k, Johnson $3.9k, Taylor $1k: contenders raise millions, long shots a few thousand to under $100k, 0.01 to 0.3% of a typical Senate race's cost.
 // The final push: how much of the account goes into election-week ads (at the rush rate) and how much is kept for the next campaign. The player chooses; the default spends everything
 // unless an incumbent is clearly ahead in the last published poll (lead beyond twice the margin of error), when half is kept. The choice belongs to one contest (a new campaign resets it).
-function fpShare(C){if(!C)return 1;if(G.fp&&G.fp.cid===C.id)return G.fp.v;const p=typeof pwPub=="function"?pwPub(C):null;return C.seat===G.me&&p&&p.you-p.opp>2*p.moe?.5:1}
+function fpShare(C){if(!C)return 1;if(G.fp&&G.fp.cid===C.id)return G.fp.v;const p=typeof pwPub=="function"?pwPub(C):null;return C.seat===G.me&&p&&p.you-p.rival>2*p.moe?.5:1}
 function fpSet(v){const C=G.camp;if(!C||C.dead)return;G.fp={cid:C.id,v:cl(+v||0,0,1)};render()}
 function fundRatio(k){const C=G.camp;if(!C||C.dead||!C.k||contestOffice(C)!==k||!inRace(C))return 1;try{const b=pwBallot(pwRace(),pwTrue()),me=b.field.find(c=>c.you),top=Math.max(0,...b.field.filter(c=>!c.you).map(c=>c.sh));return me&&top>0?cl(me.sh/top,0,1):1}catch(e){return 1}}
 // Fundraising in real dollars (docs/research/campaign-money.md). A household-name candidate who spends twelve schedule slots on calls raises about 70% of what the race costs in total (mreal);
@@ -521,7 +550,7 @@ function fundRatio(k){const C=G.camp;if(!C||C.dead||!C.k||contestOffice(C)!==k||
 function fundViab(k){const n=typeof pwNid=="function"?pwNid():G.me.nid,v=cl((n==null?G.me.nid||0:n)/100,0,1),st=.7+.3*Math.sqrt(fundRatio(k));
  if(k=="seat"||k=="ss")return .35+.65*v;if(k=="ush")return Math.max(.04,v)*st;return Math.max(.003,Math.pow(v,1.6))*st}
 function fundAmt(k,r){const ally=CHALL.flatMap(members).filter(m=>!m.P&&m.rel>20).length,gs2=GROUPS.reduce((a,g)=>a+Math.max(0,G.grp[g[0]].rel)/25,0),h=G.S[G.home],tot=k=="uss"||k=="gov"?MNYG[k]*h.pop:MNYG[k];
- return Math.max(.01,Math.round(tot/12*.7*((12+r*18+ally*1.2+gs2)/21)*(G.off<0?.7:1)*(G.n.pp==G.me.p&&k=="pres"?1.1:1)*(1+instLead().pts*.025)*fundViab(k)*100)/100)}
+ return Math.max(.01,Math.round(tot/12*.7*((12+r*18+ally*1.2+gs2)/21)*(G.off<0?.7:1)*(G.n.pp==G.me.p&&k=="pres"?1.1:1)*(k=="pres"&&G.camp&&G.camp.k=="pres"&&G.camp.ph=="prim"?PRIMFUND:1)*(1+instLead().pts*.025)*fundViab(k)*100)/100)}
 // The Office desk's election forecast (pure: reads state, draws no random numbers, changes nothing). A sitting official is a candidate by default, so the question is whether the money will be there on election day.
 // Cost benchmark = the game's own "well funded" line (UNT x 8, in $k, see strengths()); rate = the average yield of one fundraising slot.
 function electionPrep(){
@@ -545,7 +574,7 @@ function applyContest(C,out){const me=G.me,res=C.res,w=res.winner,pl=C.player,wo
  const losers=[C.nom.D,C.nom.R,C.ind].filter(c=>c&&c!==w&&!c.P);
  for(const c of[...C.hop.D,...C.hop.R,C.ind].filter(Boolean)){if(c.P)continue;const x=pool()[c.id];if(x&&x.out&&x.out.how=="candidate"&&c!==w)x.out={q:G.n.q,how:"defeated"};if(c===C.nom.D||c===C.nom.R||c===C.ind){if(c!==w)chron(c,`Lost the race for ${kl(k)}`)}}
  if(pl)endSettle(C,w);
- if(pl&&w&&!w.P&&!won){G.me.nem={id:w.id,q:G.n.q,k};if(G.me.oo){G.me.oo.rv=0;delete G.me.oo.rvTruce}}else if(pl&&won&&G.me.nem){delete G.me.nem;if(G.me.oo){G.me.oo.rv=0;delete G.me.oo.rvTruce}} // the winner stays a character for the comeback (stories.js nemOf)
+ if(pl&&w&&!w.P&&!won){G.me.nem={id:w.id,q:G.n.q,k,h:C.seat&&C.seat.P?1:0,pr:C.out==="primary"?1:0};if(G.me.oo){G.me.oo.rv=0;delete G.me.oo.rvTruce}}else if(pl&&won&&G.me.nem){delete G.me.nem;if(G.me.oo){G.me.oo.rv=0;delete G.me.oo.rvTruce}} // the winner stays a character for the comeback (stories.js nemOf)
  if(pl)for(const c of losers.concat(C.seat&&!C.seat.P&&C.seat!==w?[C.seat]:[]).concat(w&&!w.P&&!won?[w]:[]))if(c&&!c.P){remember(c,"rival",won?-7:-2,`you ${won?"defeated them":"ran against them"} for ${k=="gov"||k=="pres"?"":"the "}${kn(k)}`,0);c.rv=1;c.rvq=G.n.q}
  if(["seat","ss","ush","uss"].includes(k)){seatNow(C);const M=members(C.ch),i=C.seat&&C.seat.P?M.findIndex(m=>m.P):M.indexOf(C.seat),sc=i>=0&&M[i]?M[i]:C.seat,s={st:sc&&sc.st,dist:sc&&sc.dist,cls:sc&&sc.cls,dl:sc&&sc.dl}; // the seat's own record (the player's contest seat is G.me, which carries no state or district)
  
@@ -557,10 +586,10 @@ function applyContest(C,out){const me=G.me,res=C.res,w=res.winner,pl=C.player,wo
   if(pl&&!won&&C.seat&&C.seat.P){G.off=-1;closeOfficeItems()}}
  else{setExec(k,w&&w.P?me:w,"defeated");/* the office holds the player themself, never a partial copy: a copy diverged from the real record until the next load re-linked it (independent playtest 01) */
   if(pl){if(won){me.tm=G.off==(k=="gov"?1:2)?(me.tm||1)+1:1;if(k=="pres")me.pt=presTerms(me)+1;if(k=="gov")me.gn=(me.gn||0)+1;G.off=k=="gov"?1:2}else if(G.off==(k=="gov"?1:2)){if(k=="gov")gzMark(me);G.off=-1;closeOfficeItems()}}
-  else if(G.off==(k=="gov"?1:2)&&!(w&&w.P)){if(k=="gov")gzMark(me);G.off=-1;if(typeof ltExit=="function")ltExit(C.yr,{ex:1},w)}
+  else if(G.off==(k=="gov"?1:2)&&!(w&&w.P)){if(k=="gov")gzMark(me);G.off=-1;closeOfficeItems();if(typeof ltExit=="function")ltExit(C.yr,{ex:1},w)}
   if(k=="pres"){const n=G.n,v=Object.fromEntries(Object.entries(res.st).map(x=>[x[0],x[1].V.D*100/(1-x[1].V.I||1)]));n.pp=res.w=="I"?(w.p):res.w;G.P={yr:C.yr,res:v,eD:res.ev.D,eR:res.ev.R,eI:res.ev.I,w:n.pp}}}
  if(pl&&won)refreshDist();
- if(pl){fundsClose(C,k,won);G.me.nid=cs(C,me).nid;G.me.fav=0;G.me.acc=G.me.acc||[];if(won){milestone("won"+k+C.yr,`Won the ${kr(k)} race`);if(me.lost){milestone("back"+C.yr,`Comeback: back in office after ${me.lost} defeat${me.lost>1?"s":""}`);me.lost=0}}else{pchron(`Lost the ${C.yr} race for ${klObj(k)}`);me.lost=(me.lost||0)+1;if(typeof milestone=="function")milestone("lost"+k+C.yr,`Lost the ${kr(k)} race`)}if(won)pchron(`Elected: ${kn(k)}, ${C.yr}`)}
+ if(pl){fundsClose(C,k,won);G.me.nid=cs(C,me).nid;G.me.fav=0;G.me.acc=G.me.acc||[];if(won){milestone("won"+k+C.yr,`Won the ${kr(k)} race`);if(me.lost){milestone("back"+C.yr,`Comeback: back in office after ${me.lost} defeat${me.lost>1?"s":""}`);me.lost=0}}else{/* a campaign that ended in the primary was never on the November ballot: its loss is already on the record (primResolve) */const pri=C.out==="primary";if(!pri)pchron(`Lost the ${C.yr} race for ${klObj(k)}`);me.lost=(me.lost||0)+1;if(!pri&&typeof milestone=="function")milestone("lost"+k+C.yr,`Lost the ${kr(k)} race`)}if(won)pchron(`Elected: ${kn(k)}, ${C.yr}`)}
  if(!pl){const D=C.nom.D,R=C.nom.R,pn=p=>{const x=C.prim&&C.prim[p],n=C.hop[p].length;if(!x||n<2)return"";return`${C.nom[p].nm} won ${aAn(n)} ${n}-way ${PN(p)} primary`},tag=c=>c?`${c.nm} (${c.p=="I"?"ind.":c.p}${c===C.seat?", incumbent":""})`:"";
   const cl=k=="pres"?res.close.slice(0,3):[],T=raceTerms(res.P||[],w.p=="D"?1:-1),pos=k=="pres"?[]:T.filter(x=>x[1]>0).slice(0,2),nmw=x=>(RW_WORD[x[0]]||x[0].toLowerCase()).replace(/\byour (views|campaign|advertising|field|name|debate|endorsements)/,"the candidate’s $1").replace("the voters’","the voters’"),pr=[pn("D"),pn("R")].filter(Boolean),np2=C.prim&&C.hop.D.length>1&&C.hop.D.length===C.hop.R.length&&C.prim.D&&C.prim.R;if(np2)pr.splice(0,2,`Both nominees won ${C.hop.D.length}-way primaries`);
   const body=`${raceStory(C,res,true,false)} ${pr.length?pr.join("; ")+". ":""}${cl.length?`The closest states were ${rwList(cl)}. `:""}${pos.length?`${rwList(pos.map(nmw)).replace(/^./,m=>m.toUpperCase())} did the most for the winner.`:""}`.trim();
@@ -612,7 +641,7 @@ function mkNight(C,ex,R,yr,out){const en={yr,fr:[],sum:[],seen:0,t:0},c=C||ex.fi
  en.mine=mine;en.myShare=onBallot?(ind?pv.I:pv[me.p])*100:null;
  // The history stores the Democratic share. Presidential entries are home-state polls,
  // and a three-way race cannot infer Republican or independent support from that share.
- en.myPoll=onBallot&&c.k!=="pres"&&(me.p==="D"&&!ind||me.p==="R"&&!c.ind)&&Number.isFinite(poll)?(pubP&&mine?pubP.two:(me.p==="D"?poll:100-poll)):null;
+ en.myPoll=!onBallot||c.k==="pres"||ind?null:pubP&&mine?pubP.two:!c.ind&&Number.isFinite(poll)?(me.p==="D"?poll:100-poll):null;
  try{if(c.k!=="pres"&&c.snap&&c.snap.t&&r.P&&onBallot){const sg=me.p==="D"?1:-1;en.mv=r.P.map(x=>[x[0],(x[1]-(c.snap.t[x[0]]||0))*sg]).filter(x=>Math.abs(x[1])>=.8).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(x=>[x[0],+x[1].toFixed(1)])}}catch(e){}
  en.cons=consq(C,r);return en}
 // The player's own result separates what the campaign controlled from circumstances, so a loss says what to change.
@@ -686,6 +715,6 @@ function enTimer(){
  ENT=id;
 }
 // ---- calendar entries for an active campaign
-function campCal(q){const C=G.camp;if(!C||C.dead)return[];const b=(C.yr-2027)*4,o=[];if(C.ph=="prim")o.push([b+priQ(G.home,C.yr),C.hop.D.length+C.hop.R.length>2?"Primary elections":"Nomination decided","prim"]);o.push([b+2,"General election debate","deb"]);if(C.ph=="prim"&&q<=b+filQ(G.home,C.yr))o.push([b+filQ(G.home,C.yr),"Filing deadline for this year’s election","file"]);return o.filter(x=>x[0]>=q)}
+function campCal(q){const C=G.camp;if(!C||C.dead)return[];const b=(C.yr-2027)*4,o=[];if(C.ph=="prim")o.push([b+priQc(C),C.hop.D.length+C.hop.R.length>2?"Primary elections":"Nomination decided","prim"]);if(C.ph=="prim"&&C.k=="pres")o.push([b,"Early states begin voting","prim"]);o.push([b+2,"General election debate","deb"]);if(C.ph=="prim"&&q<=b+filQ(G.home,C.yr))o.push([b+filQ(G.home,C.yr),"Filing deadline for this year’s election","file"]);return o.filter(x=>x[0]>=q)}
 /* the office as the object of "for": "a state legislative seat", "the U.S. House", "governor" */
 function klObj(k){return({seat:"a state legislative seat",ss:"the State Senate",ush:"the U.S. House",uss:"the U.S. Senate"})[k]||kl(k)}

@@ -41,7 +41,7 @@ nodeTest("looking at another age changes only the picture, never the character",
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
 nodeTest("launcher: choose from the wall by mouse and keyboard, swap to a similar face, look at old age, and the review leads back to each step", { skip: chromium ? false : "playwright is not installed", timeout: 180000 }, async () => {
   const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
-  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47911, desktop: true }); await game.listen();
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30911, desktop: true }); await game.listen();
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), errs = [];

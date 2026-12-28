@@ -9,7 +9,7 @@ const SKIP = chromium ? false : "playwright is not installed";
 const test = (n, f) => nodeTest(n, { skip: SKIP, timeout: 240000 }, f);
 async function open(browser) {
   const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
-  await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href); await p.waitForTimeout(600);
+  await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href + "?plain=1"); await p.waitForTimeout(600);
   await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; });
   return p;
 }
@@ -111,9 +111,10 @@ test("Economy verdict: sign of growth, the Fed's 2 percent goal, own-history une
     const p = await open(browser);
     const r = await p.evaluate(() => {
       const row = (g, i, u) => [0, 0, g, i, u], H = [row(1, 2, 5), row(1, 2, 4), row(1, 2, 6)];
-      return { a: cpEconVerdict([row(1, 2, 5), row(-0.4, 3.1, 4)]), b: cpEconVerdict([row(1, 2, 5), row(0.2, 2.0, 4.5)]), c: cpEconVerdict(H), d: cpEconVerdict([row(1, 2, 5), row(2, 1.5, 4)]) };
+      return { a: cpEconVerdict([row(1, 2, 5), row(-0.4, 3.1, 4)]), b: cpEconVerdict([row(1, 2, 5), row(0.2, 2.0, 4.5)]), c: cpEconVerdict(H), d: cpEconVerdict([row(1, 2, 5), row(2, 1.5, 4)]), e: cpEconVerdict([row(1, 2, 5), row(0.4, 2.4, 4.7)], 1) };
     });
     assert.match(r.a[0], /^Shrinking, inflation above the Fed's 2% goal$/);
+    assert.match(r.e[0], /^In recession, /, "the headline never says Growing while the briefing says recession");
     assert.match(r.b[0], /^Growing, inflation at or under the Fed's 2% goal$/);
     assert.match(r.c[1], /unemployment is the highest in 3 quarters/);
     assert.match(r.d[1], /unemployment is the lowest in 2 quarters/);
