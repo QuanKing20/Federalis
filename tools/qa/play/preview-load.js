@@ -13,7 +13,7 @@ function previewLoader(root) {
     const ctx = vm.createContext({ MutationObserver: class { observe() {} disconnect() {} }, console, URL, URLSearchParams, TextEncoder, TextDecoder, structuredClone, performance, location: { search: "", protocol: "http:", href: "http://localhost/" },
       document: { documentElement: node, body: node, addEventListener: noop, getElementById: el, querySelector: () => null, querySelectorAll: () => [], createElement: () => ({ ...node }) },
       localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
-      setTimeout: noop, clearTimeout: noop, requestAnimationFrame: noop, addEventListener: noop, innerWidth: 1600, innerHeight: 1000, navigator: {}, matchMedia: () => ({ matches: false, addListener: noop, addEventListener: noop }) });
+      setTimeout: noop, clearTimeout: noop, requestAnimationFrame: noop, addEventListener: noop, scrollTo: noop, innerWidth: 1600, innerHeight: 1000, navigator: {}, matchMedia: () => ({ matches: false, addListener: noop, addEventListener: noop }) });
     ctx.window = ctx;
     for (const f of files) vm.runInContext(src.get(f), ctx, { filename: f });
     vm.runInContext("render0=function(){};render=function(){}", ctx);
