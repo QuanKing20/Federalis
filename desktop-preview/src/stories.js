@@ -482,6 +482,15 @@ return""},auto:()=>"The quarter passed quietly."};
 // a seat opens between elections: appointment, resignation or death. The special election is short, low-turnout and decided by organization and reputation.
 // Historical participants remain in who(); only a current State House member can anchor a live special election.
 const speMember=s=>members("SH").find(m=>m.id===s.d.mid&&!m.P);
+// The player's own special election is one model for the poll and the result: speCalc is the vote model with the campaign work you did (doors knocked, ads bought, endorsement won) as a term;
+// the poll reads it with no local-factor noise plus sampling error from a published sample, and the result adds the real local factors. Pure: draws no random numbers.
+function speCalc(s,L,nz){const d=s.d,me=G.me,o=oo(),m=speMember(s),dl=m.dl||0,s1=me.p=="D"?1:-1,Dc=me.p=="D"?me:L,Rc=me.p=="D"?L:me,al=ooStand().al,
+ ex=[["Name recognition",s1*1.8*((me.nid||fame())-L.nid)/100],["Organization",s1*cl(o.org*.14,0,2.6)],["Endorsements",s1*cl(al*.22,0,2)],["Record and reputation",s1*cl((me.fav||0)/20+(me.acc||[]).length*.3-.4*(me.lost||0),-2,3)],["Campaign work",s1*cl((d.cv||0)*.35+(d.ad||0)*.5+(d.en||0)*.4,0,2.2)]];
+ return vs({dl,ci:Dc.ideo,oi:Rc.ideo,mood:.6*h0().mood+.4*G.n.mood,ps:G.gov.p,iD:false,iR:false,sD:0,sR:0,ex,nz})}
+function spePoll(s){const d=s.d,me=G.me;if(d.run!=1||!d.opp||!speMember(s))return null;const x=speCalc(s,d.opp,0),mine=me.p=="D"?x.sh:100-x.sh,n=400,moe=Math.round(196*Math.sqrt(.25/n)*10)/10,
+ und=3+Math.max(0,s.t0+2-G.n.q)*3,sam=(hn(s.t0*3+7,G.n.q+11)-.5)*1.4*moe,sh=cl(mine+sam,5,95);
+ return{you:Math.round(sh*(100-und))/100,opp:Math.round((100-sh)*(100-und))/100,und,moe,n}}
+const spePollTxt=s=>{const p=spePoll(s);return p?`Poll of ${p.n} likely voters, ±${p.moe} points: you ${p.you}%, ${s.d.opp.nm} ${p.opp}%, ${p.und}% undecided.${Math.abs(p.you-p.opp)<=2*p.moe?` The margin of error on a lead is about ±${(2*p.moe).toFixed(1)} points, so either of you could be ahead.`:` Your lead is outside the margin of error on a lead (about ±${(2*p.moe).toFixed(1)} points), but about one poll in twenty misses by more.`}`:""};
 STY.spe={gap:6,once:0,title:s=>"Special election: "+(who(s.d.mid)?who(s.d.mid).nm+"’s seat":"a vacant seat"),
  scan(){if(G.off>=0||G.n.q<4||sxOpen().some(x=>x.k=="spe")||!members("SH").some(m=>!m.P))return[];return[{key:"spe",sc:G.home,w:1.6,cool:14,go:()=>STY.spe.mk()}]},
  mk(){const M=members("SH").filter(m=>!m.P);if(!M.length)return null;const m=M[Math.floor(rnd()*M.length)],why=pick(["was named to a federal post","died after a long illness","resigned to take a private-sector job","resigned for family reasons"]);
@@ -489,24 +498,32 @@ STY.spe={gap:6,once:0,title:s=>"Special election: "+(who(s.d.mid)?who(s.d.mid).n
   sxLog(t,`Special election called for ${m.nm}’s seat`);news(`Special election to replace ${m.nm}`,`${m.nm} ${why}. Both parties are looking for nominees.`,undefined,m);return t},
  urgent:()=>false,
  step(s){const d=s.d,m=speMember(s);if(!m){sxEnd(s,"The seat was filled by the regular cycle.");return}if(G.n.q-s.t0<2)return;if(d.run==1&&eligP("seat")){d.run=0;sxLog(s,"You do not yet meet the age requirement for this seat.")}if(d.run==1&&G.off>=0){d.run=0;sxLog(s,"You returned to office by another route, so your candidacy in this special election lapsed.")}
-  const me=G.me,o=oo(),dl=m.dl||0,i=members("SH").indexOf(m),par=m.p,oth=par=="D"?"R":"D",wp=d.run==1?me.p:par,W=wp==me.p&&d.run==1?me:nmem(dl,wp,{dl,ar:m.ar,inc:1,ind:0,nm:""}),L=sxPerson(dl,wp=="D"?"R":"D");L.nid=20+rnd()*25;
+  const me=G.me,o=oo(),dl=m.dl||0,i=members("SH").indexOf(m),par=m.p,oth=par=="D"?"R":"D",wp=d.run==1?me.p:par,W=wp==me.p&&d.run==1?me:nmem(dl,wp,{dl,ar:m.ar,inc:1,ind:0,nm:""}),L=d.opp||sxPerson(dl,wp=="D"?"R":"D");if(!d.opp)L.nid=20+rnd()*25;const lp=d.run==1&&d.opp?spePoll(s):null;
   const nm=d.run==1?me:W,s1=me.p=="D"?1:-1,Dc=wp=="D"?W:L,Rc=wp=="D"?L:W,al=ooStand().al,
    ex=d.run==1?[["Name recognition",s1*1.8*((me.nid||fame())-L.nid)/100],["Organization",s1*cl(o.org*.14,0,2.6)],["Endorsements",s1*cl(al*.22,0,2)],["Record and reputation",s1*cl((me.fav||0)/20+(me.acc||[]).length*.3-.4*(me.lost||0),-2,3)]]:[["Party organization",(wp=="D"?1:-1)*d.bk*.9]],
-   x=vs({dl,ci:Dc.ideo,oi:Rc.ideo,mood:.6*h0().mood+.4*G.n.mood,ps:G.gov.p,iD:false,iR:false,sD:0,sR:0,ex,nz:gs()*2.4}),dW=x.sh>50?"D":"R",won=d.run==1&&dW==me.p,Wn=dW==wp?W:L;
+   x=d.run==1?speCalc(s,L,gs()*2.4):vs({dl,ci:Dc.ideo,oi:Rc.ideo,mood:.6*h0().mood+.4*G.n.mood,ps:G.gov.p,iD:false,iR:false,sD:0,sR:0,ex,nz:gs()*2.4}),dW=x.sh>50?"D":"R",won=d.run==1&&dW==me.p,Wn=dW==wp?W:L;
   s.d.res={sh:Math.round(x.sh*10)/10,w:Wn.nm,p:dW,why:why(x.P,dW=="D"?1:-1)};
   let nw=null;if(i>=0&&!(won)){nw=Object.assign(nmem(dl,dW,{dl,ar:m.ar,inc:1,ind:0,nm:""}),{st:m.st,dist:m.dist,cls:m.cls,nm:Wn.nm,birthYear:Wn.birthYear});retire(m,"resigned",`Left the ${CHN.SH}`);members("SH")[i]=nw;IX=null;organize("SH")}
   else if(i>=0){retire(m,"resigned",`Left the ${CHN.SH}`);members("SH")[i]=me;me.dl=dl;me.ar=m.ar;me.dst={ar:m.ar,dl,inc:1,ind:0,nm:me.dst&&me.dst.nm||"",no:me.dst&&me.dst.no};G.off=0;G.run="seat";G.camp=null;G.cst={};IX=null;syncSeat();organize("SH");milestone("spe"+G.n.q,"Won a special election and returned to office");pchron("Won a special election");chron(me,"Won a special election");me.lost=0;
    moment("spe"+G.n.q,"Special election",`You won the special election`,[["The result:",`${Math.round(Math.max(x.sh,100-x.sh))}% of a low-turnout electorate chose you over ${L.nm}.`],["What it means:","You are back in office, ahead of the regular calendar. The next general election will be a defense of this seat."]])}
   if(d.run==1&&!won){me.lost=(me.lost||0)+1;pchron(`Lost the special election for ${m.nm}’s seat`);if(nw)remember(nw,"rival",-1,"you ran against them in the special election",0)}
-  news(won?`${me.nm} wins special election`:`${Wn.nm} wins special election`,`${Wn.nm} (${dW}) won the ${CHN.SH} seat${d.run==1?(won?" over "+L.nm:", defeating "+me.nm):""}.`,undefined,won?me:Wn);
-  sxEnd(s,won?"You won the special election and returned to office.":d.run==1?`You lost the special election to ${Wn.nm}.`:`${Wn.nm} won the seat.`)},
- ask(s){const d=s.d,m=speMember(s);if(!m||d.run||G.off>=0||s.stg>0)return null;
+  news(won?`${me.nm} wins special election`:`${Wn.nm} wins special election`,`${Wn.nm} (${dW}) won the ${CHN.SH} seat${d.run==1?(won?" over "+L.nm:", defeating "+me.nm):""}.`,undefined,won?me:nw||Wn);
+  sxEnd(s,won?"You won the special election and returned to office.":d.run==1?`You lost the special election to ${Wn.nm}, ${Math.round(Math.max(x.sh,100-x.sh))}% to ${Math.round(Math.min(x.sh,100-x.sh))}%.${lp?" The last poll had you at "+lp.you+"% to "+lp.opp+"%, ±"+lp.moe+".":""}`:`${Wn.nm} won the seat.`)},
+ ask(s){const d=s.d,m=speMember(s);
+  if(m&&d.run==1&&d.opp&&G.off<0&&G.n.q-s.t0<2){return{t:`Special election: your campaign for ${m.nm}’s seat`,body:`Election day is ${s.t0+2-G.n.q<=1?"next quarter":"in two quarters"}. You face ${d.opp.nm} (${d.opp.p}). ${spePollTxt(s)}\nWork so far: ${d.cv||0} canvassing round${(d.cv||0)==1?"":"s"}, ${d.ad||0} ad buy${(d.ad||0)==1?"":"s"}${d.en?", party endorsement won":""}.`,why:"A special election is low turnout, so doors knocked and a party that turns out its voters count. Ads cost real campaign money. The poll is the same model that will decide the vote, plus sampling error; the result also has local factors no poll can see.",dl:2,opts:[
+   {id:"cv",l:"Knock doors with volunteers (1 slot)",rep:1,lock:sxLock((d.cv||0)<5,"as many rounds as volunteers can cover")},
+   {id:"ad",l:`Buy local ads for ${mny(4)} (1 slot)`,rep:1,lock:sxLock((d.ad||0)<4&&G.cash>=4,(d.ad||0)>=4?"the district is saturated":"not enough campaign money")},
+   {id:"en",l:"Ask party leaders to endorse you (1 slot)",lock:sxLock(!d.enAsked,"already asked")},{id:"ign",l:"Leave it for now"}]}}
+  if(!m||d.run||G.off>=0||s.stg>0)return null;
   return{t:`Special election: ${m.nm}’s seat`,body:`${s.why}\n${ooStand().txt}`,why:"Special elections reward organization, party standing and reputation; ideology and money matter less. If your party is the underdog here it can still happen, but the electorate is who it is.",dl:2,opts:[
    {id:"run",l:"Seek your party’s nomination and run (1 slot)",lock:eligP("seat")||null},
    {id:"back",l:"Back the party’s likeliest nominee instead (1 slot)",lock:sxLock(d.bk==0,"already done")},{id:"ign",l:"Stay out of it"}]}},
  act(s,oid){const d=s.d,m=speMember(s);if(!m)return false;const me=G.me,o=oo();
   if(oid=="run"){if(G.off>=0||eligP("seat")||!sxSlot())return false;const st=ooStand(),p=cl(.3+.025*o.org+.03*st.al+.002*fame()-.05*(me.lost||0),.1,.9),fit=(m.dl>0)==(me.p=="D");
-   if(rnd()<p){d.run=1;chron(me,`Ran in the special election for ${m.nm}’s seat`);return`Party leaders backed you for the nomination${fit?"":"; the seat leans against your party, and everyone knows it"}. The election is in two quarters.`}d.run=-1;ooOrg(1);return"The party picked someone else. You offered to help."}
+   if(rnd()<p){d.run=1;d.opp=sxPerson(m.dl||0,me.p=="D"?"R":"D");d.opp.nid=Math.round(20+rnd()*25);chron(me,`Ran in the special election for ${m.nm}’s seat`);return`Party leaders backed you for the nomination${fit?"":"; the seat leans against your party, and everyone knows it"}. The election is in two quarters.`}d.run=-1;ooOrg(1);return"The party picked someone else. You offered to help."}
+  if(oid=="cv"){if(d.run!=1||!sxSlot())return false;d.cv=Math.min(5,(d.cv||0)+1);ooOrg(.5);return"Volunteers covered more of the district. Low-turnout contests reward that."}
+  if(oid=="ad"){if(d.run!=1||G.cash<4||!sxSlot())return false;G.cash-=4;d.ad=Math.min(4,(d.ad||0)+1);return`You spent ${mny(4)} on local ads. Remaining campaign funds: ${mny(G.cash)}.`}
+  if(oid=="en"){if(d.run!=1||d.enAsked||!sxSlot())return false;d.enAsked=1;const al=ooStand().al;if(rnd()<cl(.25+.06*al+.02*o.org,.1,.85)){d.en=1;return"Party leaders endorsed you and sent their volunteers."}return"Party leaders stayed neutral. Some said they wanted to see more from you first."}
   if(oid=="back"){if(!sxSlot())return false;d.bk=1;ooOrg(2);CHALL.flatMap(members).filter(x=>!x.P&&x.p==me.p&&x.id!=m.id).slice(0,2).forEach(x=>remember(x,"help",2,"you worked the special election",0));return"You worked the phones and knocked doors for the nominee. Party colleagues noticed."}return""},auto:()=>"The nomination was decided without you."};
 
 

@@ -179,7 +179,7 @@ function wrRound(){const A=wrS();if(G.off<0)return;if(A.rd==G.n.q){msg="You alre
  for(const x of L){A.rc[x.m.id]=G.n.q;remember(x.m,"ally",+(1.7*cl(1-x.r/45,.2,1)).toFixed(2),"you called to stay in touch",0)}
  msg=`You spent the afternoon on the phone: ${L.map(x=>x.m.nm).join(", ")}.`;render()}
 // opportunities that arrive on their own: an old colleague asks you to appear with them, the party's governors meet, the delegation wants a meeting
-function wrAsk(){const me=G.me;if(G.off<0||hn(me.id||1,G.n.q+311)>.24||G.inbox.filter(i=>i.k=="ask"&&i.st=="open").length>=2)return;
+function wrAsk(){const me=G.me;if(G.off<0||hn((me.id||1)+(G.pws||0),G.n.q+311)>.24||G.inbox.filter(i=>i.k=="ask"&&i.st=="open").length>=2)return;
  const T=wrTies(),exec=G.off>=1&&G.off<=2,k=hn(me.id||1,G.n.q*3+7);
  if(exec&&k<.35){if(G.inbox.some(i=>i.sub=="summit"&&i.st=="open")||G.n.q-(wrS().sm??-9)<6)return;const gv=T.filter(x=>x.role=="gov"||x.role=="ldr").length;
   return post("ask",{key:"sm"+G.n.q,sub:"summit",t:exec&&G.off==2?"The party’s leaders meet at the national committee":"The party’s governors meet",body:`Your party’s ${G.off==2?"leaders":"governors"} and the national committee are gathering for two days. The sessions that matter happen over dinner. ${gv} of the people there already know you.`,why:"Staying away costs nothing now and is noticed later; a tie that is never renewed fades. Attending takes a slot.",dl:3,opts:[{id:"yes",l:"Attend (1 slot)"},{id:"no",l:"Send a deputy"}],pri:1})}

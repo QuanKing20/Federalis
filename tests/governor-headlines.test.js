@@ -6,7 +6,7 @@ const load = previewLoader();
 const RE = /attacks the President|breaks with the White House|blames Washington|warns the White House|raising prices|asks Washington to ease|says federal debt/;
 test("governor attacks are spaced out, vary their wording and name the figure", () => {
   let total = 0;
-  for (const [st, pt, sd] of [["OH", "D", 11], ["TX", "R", 12]]) {
+  for (const [st, pt, sd] of [["OH", "D", 11], ["TX", "R", 12], ["PA", "D", 13], ["GA", "R", 14], ["MI", "D", 15]]) {
     const g = load();
     g.run(`newGame({st:"${st}",pt:"${pt}",sd:${sd},nm:"QA",start:"office",age:40});G.intro=0;MN.on=0;G.n.tf=6;G.F.def=8`);
     const qs = [], heads = [];

@@ -37,7 +37,7 @@ const sitOut=yr=>!!(G.me&&G.me.nr&&G.me.nr.yr==yr&&G.off>=0);
 function kindFor(yr){let k=G.run;if(sitOut(yr)&&(k=="seat"||k=="none"))return"none";if(G.off==1&&govUpC(G.home,yr)&&k=="seat")k="gov";if(G.off==2&&yr%4==0&&k=="seat")k="pres";if((k=="gov"&&!govUpC(G.home,yr))||(k=="pres"&&yr%4!=0))k="seat";if(k=="ss"&&!seatUpC(G.home,"SS",yr,calSeatM("ss",yr)))k="seat";
  if(k=="seat"&&G.off>=1&&G.off<=2)return"none";if(k=="seat"&&G.off>=3&&!seatUp(G.off,yr))return"none";if(k=="seat"&&G.off==0&&!seatUp(0,yr))return"none";if(k=="seat"&&G.off<0&&!seatUpC(G.home,"SH",yr,calSeatM("seat",yr)))return"none";return k}
 function ensureCamp(explicit){const yr=NEXTY();let k=kindFor(yr);if(k=="none"||!G.me){campStaffEnd();G.camp=null;return}if(G.camp&&G.camp.yr==yr&&G.camp.k==k&&!G.camp.dead)return;campStaffEnd();if(eligP(k)){G.run=k=G.off==0||G.off<0?"seat":"none";if(k=="none"||eligP(k)){G.camp=null;G.run="none";return}}
- G.camp=buildContest(k,yr);const C=G.camp;crewRivalEnter(C);const s=cs(C,G.me);s.nid=cl(G.me.nid||fame(),4,97);wrSlate(C,s);s.cash=0;s.fav=cl(G.me.fav||0,-60,60);if(G.me.oo){s.gnd=cl(s.gnd+(G.me.oo.gnd||0),0,100);s.end=Math.min(3,s.end+(G.me.oo.end||0)+ooEndorse());G.me.oo.gnd=0;G.me.oo.end=0}G.me.eff=G.me.eff||{};C.hist=[];C.snap=null;C.fl=0;C.log.unshift({q:G.n.q,t:`you open a campaign for ${kn(contestOffice(C))}`});if(explicit)balFile(C);[...C.hop.D,...C.hop.R].forEach(c=>{if(c!==G.me&&c.out&&c.out.how=="defeated")C.log.push({q:G.n.q,t:`${c.nm}, who lost office in ${2027+Math.floor(c.out.q/4)}, is running again`})})}
+ G.camp=buildContest(k,yr);const C=G.camp;crewRivalEnter(C);fundsOpen(C);const s=cs(C,G.me);s.nid=cl(G.me.nid||fame(),4,97);wrSlate(C,s);s.cash=0;s.fav=cl(G.me.fav||0,-60,60);if(G.me.oo){s.gnd=cl(s.gnd+(G.me.oo.gnd||0),0,100);s.end=Math.min(3,s.end+(G.me.oo.end||0)+ooEndorse());G.me.oo.gnd=0;G.me.oo.end=0}G.me.eff=G.me.eff||{};C.hist=[];C.snap=null;C.fl=0;C.log.unshift({q:G.n.q,t:`you open a campaign for ${kn(contestOffice(C))}`});if(explicit)balFile(C);[...C.hop.D,...C.hop.R].forEach(c=>{if(c!==G.me&&c.out&&c.out.how=="defeated")C.log.push({q:G.n.q,t:`${c.nm}, who lost office in ${2027+Math.floor(c.out.q/4)}, is running again`})})}
 // Returns the refusal reason (empty string when accepted) because render0() clears msg after showing the toast.
 function setRun(k){if(k!="none"){if(!OFC[k]){const why="Unknown office.";msg=why;render();return why}const a=avail(k,NEXTY());if(!a.ok){const why=a.why;msg=why;render();return why}}if(k!=G.run&&NEXTY()==Y0()&&(typeof filingOpen=="function"?!filingOpen():G.n.q%4>=1)&&k!="none"){const why="The filing deadline for this year’s election has passed.";msg=why;render();return why}if(k!="none"&&!legal(k).ok){const why=`You cannot run: ${legal(k).bar}.`;msg=why;render();return why}const cur=G.camp,same=cur&&!cur.dead&&cur.k==k&&cur.yr==NEXTY()&&G.run==k;
  // Refused nominations must not change the dated sit-out choice before the next campaign tick.
@@ -52,6 +52,24 @@ function setRun(k){if(k!="none"){if(!OFC[k]){const why="Unknown office.";msg=why
 // Senate, President) and a state candidate may redesignate a state fund for another state office, so in those moves the same real dollars carry across (and are worth less in
 // a bigger race). State money cannot go into a federal race, nor federal money into a state race: the old committee closes, its money goes back to donors, and the new one opens
 // on pledges from the supporters who followed you. Those launch pledges keep the opening fund in the game's own units, so the difficulty of the climb does not change (documented simplification).
+// ---- what happens to the money left in the campaign account when a race ends
+// Real rules (read 2026-12-28): federal surplus may be kept for a later campaign, given to a party committee, given to charity or returned, and never converted to
+// personal use (52 U.S.C. 30114, law.cornell.edu/uscode/text/52/30114). Texas, as a worked state example: no personal use (Election Code 253.035), unexpended contributions may be
+// kept six years (254.203) and then go to a party, a candidate or committee, the comptroller, contributors, a 501(c)(3) charity or a scholarship program (254.204;
+// texas.public.law). Other states differ; the game applies this common pattern and says so. docs/research/campaign-money.md.
+const LEFT_Q=24,isFedK=k=>k=="ush"||k=="uss"||k=="pres";
+function fundsClose(C,k,won){const cash=G.cash||0;G.cash=0;if(cash<=0)return;const usd=Math.round(cash*1000*mfac(k,C.st));if(usd<1000)return;
+ G.left={usd,cash,k,st:C.st,yr:C.yr,q:G.n.q,fed:isFedK(k)};
+ const fed=isFedK(k),rule=fed?"Federal law lets a candidate keep surplus funds for a later campaign, give them to a party committee or to charity, or return them to donors. Using them for personal expenses is prohibited.":"State rules differ and this game does not model each one. As a general pattern, personal use is barred. In Texas, for example, the money may be held for six years and must then go to a party, a candidate, a charity, a scholarship program or back to contributors; the game applies that six-year limit to every state.";
+ post("camp",{key:"left"+C.id,sub:"left",t:`What becomes of the ${mnyF(usd)} left in your campaign account?`,body:`Your race is over and the committee still holds ${mnyF(usd)}. ${rule}`,why:"Money you keep can open your next campaign at the same real size. Federal law lets federal funds go to state candidates subject to state law; it bars moving state campaign money into a federal committee. Gifts to the party or to charity are remembered by the people who receive them. If you do nothing the committee holds the money.",opts:[{id:"keep",l:"Hold it for a later campaign"},{id:"party",l:"Give it to the party committee"},{id:"charity",l:"Give it to charity"}],dl:6,pri:3})}
+function fundsAct(it,oid){const L=G.left,me=G.me;if(!L)return;const usd=L.usd,w=cl(Math.log10(1+usd/1000)*.45,.3,2.6);
+ if(oid=="party"){const lead=[G.gov,G.prs].filter(m=>m&&!m.P&&m.p==me.p);lead.forEach(m=>remember(m,"help",w,`you gave ${mnyF(usd)} from your campaign account to the party`,0));G.left=null;it.res=`You gave ${mnyF(usd)} to the party committee. ${lead.length?"Party leaders noted it.":"The party thanked you."}`}
+ else if(oid=="charity"){me.nid=cl((me.nid||0)+w,0,100);news(`${me.nm} gives leftover campaign funds to charity`,`${me.nm} donated ${mnyF(usd)} from the campaign account to local charities.`);G.left=null;it.res=`You gave ${mnyF(usd)} to charity. It was reported kindly.`}
+ else{L.keep=1;it.res=`The committee will hold ${mnyF(usd)} for a later campaign.`}}
+// A new campaign may start from the held money: same level only, at the same real dollars (never more game money than was left), and state funds lapse after six years.
+function fundsOpen(C){const L=G.left;if(!L||!C)return;const kb=contestOffice(C),stale=!L.fed&&G.n.q-L.q>LEFT_Q;
+ if(stale||!L.fed&&isFedK(kb)){C.log.unshift({q:G.n.q,t:stale?`the ${mnyF(L.usd)} held from your last campaign passed the six-year holding limit and went to the party`:`the ${mnyF(L.usd)} held from your last campaign cannot move into a federal committee (11 CFR 110.3(d)) and was refunded to donors`});G.left=null;return}
+ const c=Math.min(L.cash,L.usd/(1000*mfac(kb,C.st)));G.cash+=c;C.log.unshift({q:G.n.q,t:`${mnyF(L.usd)} held from your last campaign opens this one with ${mny(c,kb,C.st)}`});G.left=null}
 function committeeMove(a,b,cash){if(!a||!b||a.k==b.k&&a.ch==b.ch)return null;const ka=contestOffice(a),kb=contestOffice(b);if(ka==kb)return null;
  const fed=k=>k=="ush"||k=="uss"||k=="pres",same=fed(ka)==fed(kb);
  if(same){const f=mfac(ka,a.st)/mfac(kb,b.st),c=Math.min(cash,cash*f),from=mny(cash,ka,a.st),up=f<=1;
@@ -115,7 +133,7 @@ function campTick(){const me=G.me,yr=Y0(),q=G.n.q;me.nid=cl((me.nid||fame())+(fa
   // Failed filing ends this campaign before polling, primaries or payroll.
   if(C.dead||G.camp!==C)return;
  }
- C.mv=moved(C);C.snap=snapTerms(C);(C.hist??=[]).push([G.n.q,pollOf(C,C.k=="pres"?{st:G.home,dl:G.S[G.home].lean}:{}).sh]);if(C.hist.length>14)C.hist.shift();
+ C.mv=moved(C);C.snap=snapTerms(C);(C.hist??=[]).push([G.n.q,pollAsMe(C,C.k=="pres"?{st:G.home,dl:G.S[G.home].lean}:{}).sh]);if(C.hist.length>14)C.hist.shift();
  if(C.ph==="prim"&&inRace(C))endMarket(C);
  if(C.ph=="prim"&&rel==priQ(G.home,C.yr))primResolve(C);
  if(C.ph=="gen"&&ey&&qy==2)debateRun(C);
@@ -199,6 +217,7 @@ function campAct(it,oid){if(it.st!=="open")return;const C=G.camp,me=G.me,done=t=
  else if(it.sub=="iss"&&C){if(oid=="pivot"){setMessage(it.k);done("You pivoted to "+ISSN[it.k]+".");return}done("You stayed on "+ISSN[C.msg]+"; voters saw a campaign that knows what it stands for.")}
  else if(it.sub=="eg"&&C){if(oid=="yes"){s.end=Math.min(3,s.end+.55);C.eg=(C.eg||[]).concat(it.g);G.grp[it.g].rel=cl(G.grp[it.g].rel+3,-100,100);done(`The ${GNAME(it.g)} endorsed you.`)}else done("You declined.")}
  else if(it.sub=="gaf"&&C){const opp=campaignMessageOpponent(it,C);if(oid=="ad"&&opp){G.cash-=ad;buyAds(C,me,ad,"nat");const r=hit(C,me,opp,.9*(1+.25*HQ().com));done(r.back?"The attack looked petty and cost you favorability.":"The ad landed.")}else{s.fav=cl(s.fav+1,-60,60);done("You stayed above it; voters noticed.")}}
+   else if(it.sub=="left"){fundsAct(it,oid);done(it.res||"Noted.")}
    else if(it.sub=="info")done("Noted. The exchange is part of the campaign story now; its effect shows in the next poll.");
   else done("Noted.");render()}
 // ---- player activities (every one costs money, schedule slots, or both)
@@ -338,7 +357,12 @@ function hqHire(r,on){const C=G.camp,q=hqQuote(r,C);if(!q||!C||C.dead){msg="Staf
  // Older saves may still have staff after a loss. Permit free dismissal before the next tick.
  const live=inRace(C);if(on==null)on=!HQ()[r];if(on&&!live){msg="You are no longer in the race, so you cannot hire. You can release staff.";return render()}if(!!HQ()[r]===!!on)return render();if(!on){HQ()[r]=0;if(G.hqStaff)delete G.hqStaff[r];msg=`${HQN[r][0]} released. Quarterly payroll is now ${hqMoney(hqPayroll(C))}.`;return render()}if(G.cash+1e-9<q.hire){msg=`Hiring ${aAn(HQN[r][0])} ${HQN[r][0].toLowerCase()} costs ${hqMoney(q.hire)} up front and ${hqMoney(q.salary)} each quarter.`;return render()}G.cash=Math.max(0,G.cash-q.hire);HQ()[r]=1;if(typeof bornAt==="function")(G.hqStaff||(G.hqStaff={}))[r]=hqRecruit(r);msg=`${HQN[r][0]} hired for ${hqMoney(q.hire)}. Quarterly payroll is now ${hqMoney(hqPayroll(C))}.`;render()}
 // One fundraising slot yields (12 + 0..18 + 1.2 per friendly colleague + group goodwill) x the office scale. r is the 0..1 draw: the real call passes rnd(), the Office forecast passes the average (.5) so it consumes nothing.
-function fundAmt(k,r){const ally=CHALL.flatMap(members).filter(m=>!m.P&&m.rel>20).length,gs2=GROUPS.reduce((a,g)=>a+Math.max(0,G.grp[g[0]].rel)/25,0);return Math.round((12+r*18+ally*1.2+gs2)*FS[k]*(G.off<0?.7:1)*(G.n.pp==G.me.p&&k=="pres"?1.1:1)*(1+instLead().pts*.025))}
+// Donors give to candidates they have heard of. For governor, Senate and presidential races a fundraising slot yields in proportion to name recognition squared (floor 3%): a candidate known to 22%
+// raises about 5% of the full yield, one known to half the state about a quarter, a household name all of it. Calibration (opened 2026-12-28): New York Lt. Gov. Delgado, a statewide
+// official challenging Gov. Hochul, raised $1.2M in six months against her $5.5M (22%; wamc.org/2026-01-19/gov-hochul-has-a-big-fundraising-lead-but-nys-public-finance-could-close-the-gap);
+// New Hampshire's unknown 2022 primary challengers to Gov. Sununu raised under $7,500 each against his $814,000 (<1%; nhpr.org/nh-news/2022-06-23/...). Reads state only, draws nothing.
+function fundViab(k){if(k!="gov"&&k!="uss"&&k!="pres")return 1;const n=typeof pwNid=="function"?pwNid():G.me.nid;const v=cl((n==null?G.me.nid||0:n)/100,0,1);return Math.max(.03,v*v)}
+function fundAmt(k,r){const ally=CHALL.flatMap(members).filter(m=>!m.P&&m.rel>20).length,gs2=GROUPS.reduce((a,g)=>a+Math.max(0,G.grp[g[0]].rel)/25,0);return Math.round((12+r*18+ally*1.2+gs2)*FS[k]*(G.off<0?.7:1)*(G.n.pp==G.me.p&&k=="pres"?1.1:1)*(1+instLead().pts*.025)*fundViab(k))}
 // The Office desk's election forecast (pure: reads state, draws no random numbers, changes nothing). A sitting official is a candidate by default, so the question is whether the money will be there on election day.
 // Cost benchmark = the game's own "well funded" line (UNT x 8, in $k, see strengths()); rate = the average yield of one fundraising slot.
 function electionPrep(){
@@ -377,7 +401,7 @@ function applyContest(C,out){const me=G.me,res=C.res,w=res.winner,pl=C.player,wo
   else if(G.off==(k=="gov"?1:2)&&!(w&&w.P)){if(k=="gov")gzMark(me);G.off=-1}
   if(k=="pres"){const n=G.n,v=Object.fromEntries(Object.entries(res.st).map(x=>[x[0],x[1].V.D*100/(1-x[1].V.I||1)]));n.pp=res.w=="I"?(w.p):res.w;G.P={yr:C.yr,res:v,eD:res.ev.D,eR:res.ev.R,eI:res.ev.I,w:n.pp}}}
  if(pl&&won)refreshDist();
- if(pl){G.cash=0;G.me.nid=cs(C,me).nid;G.me.fav=0;G.me.acc=G.me.acc||[];if(won){milestone("won"+k+C.yr,`Won the ${kr(k)} race`);if(me.lost){milestone("back"+C.yr,`Comeback: back in office after ${me.lost} defeat${me.lost>1?"s":""}`);me.lost=0}}else{pchron(`Lost the ${C.yr} race for ${kl(k)}`);me.lost=(me.lost||0)+1}if(won)pchron(`Elected: ${kn(k)}, ${C.yr}`)}
+ if(pl){fundsClose(C,k,won);G.me.nid=cs(C,me).nid;G.me.fav=0;G.me.acc=G.me.acc||[];if(won){milestone("won"+k+C.yr,`Won the ${kr(k)} race`);if(me.lost){milestone("back"+C.yr,`Comeback: back in office after ${me.lost} defeat${me.lost>1?"s":""}`);me.lost=0}}else{pchron(`Lost the ${C.yr} race for ${kl(k)}`);me.lost=(me.lost||0)+1}if(won)pchron(`Elected: ${kn(k)}, ${C.yr}`)}
  if(!pl){const D=C.nom.D,R=C.nom.R,pn=p=>{const x=C.prim&&C.prim[p],n=C.hop[p].length;if(!x||n<2)return"";return`${C.nom[p].nm} won ${aAn(n)} ${n}-way ${PN(p)} primary`},tag=c=>c?`${c.nm} (${c.p=="I"?"ind.":c.p}${c===C.seat?", incumbent":""})`:"";
   const cl=k=="pres"?res.close.slice(0,3):[],T=raceTerms(res.P||[],w.p=="D"?1:-1),pos=k=="pres"?[]:T.filter(x=>x[1]>0).slice(0,2),nmw=x=>(RW_WORD[x[0]]||x[0].toLowerCase()).replace(/\byour (views|campaign|advertising|field|name|debate|endorsements)/,"the candidate’s $1").replace("the voters’","the voters’"),pr=[pn("D"),pn("R")].filter(Boolean),np2=C.prim&&C.hop.D.length>1&&C.hop.D.length===C.hop.R.length&&C.prim.D&&C.prim.R;if(np2)pr.splice(0,2,`Both nominees won ${C.hop.D.length}-way primaries`);
   const body=`${raceStory(C,res,true,false)} ${pr.length?pr.join("; ")+". ":""}${cl.length?`The closest states were ${rwList(cl)}. `:""}${pos.length?`${rwList(pos.map(nmw)).replace(/^./,m=>m.toUpperCase())} did the most for the winner.`:""}`.trim();
@@ -424,11 +448,11 @@ function mkNight(C,ex,R,yr,out){const en={yr,fr:[],sum:[],seen:0,t:0},c=C||ex.fi
  // across the states that reported, exactly as the result line prints them.
  const pv=contestPopularShares(c,r);
  en.shares={D:pv.D,R:pv.R,I:pv.I||0};en.names={D:r.D&&r.D.nm,R:r.R&&r.R.nm,I:r.I&&r.I.nm};en.bl=r.bl||null;
- const me=G.me,ind=c.ind===me,onBallot=mine&&(ind||c.nom[me.p]===me),poll=c.hist?.at(-1)?.[1];
+ const me=G.me,ind=c.ind===me,onBallot=mine&&(ind||c.nom[me.p]===me),poll=c.hist?.at(-1)?.[1],pubP=typeof pwPub=="function"?pwPub(c):null;
  en.mine=mine;en.myShare=onBallot?(ind?pv.I:pv[me.p])*100:null;
  // The history stores the Democratic share. Presidential entries are home-state polls,
  // and a three-way race cannot infer Republican or independent support from that share.
- en.myPoll=onBallot&&c.k!=="pres"&&(me.p==="D"&&!ind||me.p==="R"&&!c.ind)&&Number.isFinite(poll)?(me.p==="D"?poll:100-poll):null;
+ en.myPoll=onBallot&&c.k!=="pres"&&(me.p==="D"&&!ind||me.p==="R"&&!c.ind)&&Number.isFinite(poll)?(pubP&&mine?pubP.two:(me.p==="D"?poll:100-poll)):null;
  en.cons=consq(C,r);return en}
 // The player's own result separates what the campaign controlled from circumstances, so a loss says what to change.
 // Shown only after the race is decided; the terms are the published model terms, the hidden ones are not listed.
