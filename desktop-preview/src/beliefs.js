@@ -18,6 +18,23 @@ const POL=[
  ["env","Environment and energy","Climate rules and energy production",["Aggressive climate action and strict limits","Strong environmental standards","Balanced standards","Energy production first","Minimal environmental regulation"]],
  ["reg","Business regulation","Oversight of firms and markets",["Strict oversight of business","Stronger rules in key sectors","Keep current rules","Streamline regulation","Deregulate broadly"]],
  ["gov","Role of government","The size and reach of the state itself",["Active, expansive government","Government should lead on big problems","Pragmatic: size follows need","Limit the state’s reach","Small, tightly constrained government"]]];
+// The same five stances as somebody says them aloud: each one finishes "we should ...", so it reads after a colon, after "I think" and in the middle of a sentence. The labels in POL are for screens.
+const POLSAY={
+ tax:["raise taxes a good deal on high earners and corporations","ask the wealthy to pay somewhat more in taxes","leave the tax balance roughly where it is","cut taxes, within reason","cut taxes deeply and make the code simple"],
+ spend:["put a lot more money into public programs","expand the programs that work","go on spending about what we spend now","trim spending and ask what we get for it","cut government spending sharply"],
+ labor:["have strong unions and a high minimum wage","raise the minimum wage and protect workers","keep a balance between workers and employers","keep the wage floor modest and the rules flexible","have right-to-work and no mandated wages"],
+ health:["cover everyone with public insurance","expand public coverage and help more people pay for it","keep the mix of public and private care we have","let private plans compete","keep government mostly out of health care"],
+ housing:["have rent control and build a lot of public housing","protect tenants and help pay for new building","try some of everything on housing","loosen the zoning rules and let builders build","leave housing to the market, with no rent rules"],
+ edu:["put big money into public schools and college","give the schools more money and pay teachers better","keep school money steady and check the results","let parents choose the school, with vouchers","let parents choose first and spend less on public schools"],
+ crime:["put prevention and reform ahead of punishment","lock up fewer people and offer more second chances","have good policing and good rehabilitation both","have tougher sentences and more police","enforce the law strictly and keep sentences long"],
+ civil:["put liberty first, even ahead of security","protect privacy and free speech strongly","take each case as it comes","put public order first","give the police broad powers to keep order"],
+ immig:["open more ways for people to come here legally","give people here a path to citizenship and go easier on enforcement","enforce the law and keep the legal paths open","enforce the border more strictly and take in fewer people","take in very few people and enforce the law to the limit"],
+ foreign:["work with other countries and keep trade open","stand by our allies and trade with standards","choose carefully where we get involved abroad","put America first and use tariffs where they help","protect our own industry and stay out of other countries’ quarrels"],
+ defense:["take a good deal out of the military budget","trim the military budget","keep the military about the size it is","give the military more to work with","build up the military in a big way"],
+ env:["act fast on the climate and set strict limits","hold to strong environmental standards","balance clean air and water against the cost","produce more energy before anything else","keep environmental rules to a minimum"],
+ reg:["watch business closely, with strict rules","tighten the rules where the risk is greatest","leave the rules on business as they are","make the rules on business simpler and fewer","get rid of most of the rules on business"],
+ gov:["have a government that takes on more","let government lead on the big problems","make government as big as the job and no bigger","put limits on what government can reach into","keep government small and on a short leash"]};
+const stSay=(i,v)=>"we should "+POLSAY[POL[i][0]][stanceOf(v)],stArea=i=>POL[i][0]=="gov"?"the role of government":POL[i][0]=="env"?"energy and the environment":POL[i][0]=="labor"?"wages and unions":POL[i][1].toLowerCase();
 const POLN=POL.length,POLX={};POL.forEach((p,i)=>POLX[p[0]]=i);
 const POLW=[1,1,.8,.8,.5,.5,.6,.5,.6,.3,.5,.7,.8,.8],POLL=[2,2,1.8,1.8,1.4,1.3,1.5,1.2,1.4,.9,1.2,1.6,1.8,1.7];
 const posIdeo=p=>Math.max(-1,Math.min(1,p.reduce((a,v,i)=>a+POLW[i]*v,0)/(2*POLW.reduce((a,b)=>a+b,0))));

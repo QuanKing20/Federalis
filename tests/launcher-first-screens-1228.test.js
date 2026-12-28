@@ -392,7 +392,7 @@ test("launcher dossier: a broken promise of yours shows next to theirs", async (
     const id = await p.evaluate(() => { const m = members(pch()).filter(x => !x.P)[5]; remember(m, "betray", -14, "you broke your word: Schools Investment Act"); remember(m, "kept", 6, "you kept your word: Roads Bill"); remember(m, "kept", 6, "you kept your word: Water Bill"); return m.id; });
     await p.evaluate(id => openPro(id), id); await p.waitForTimeout(600);
     const txt = await p.evaluate(() => [...document.querySelectorAll('.drawer[aria-label="Profile"] .pro-kept')].map(e => e.textContent.replace(/\s+/g, " ")).join(" | "));
-    assert.match(txt, /Their promises to you: 0 kept · 0 broken/); assert.match(txt, /Your promises to them: 2 kept · 1 broken/);
+    assert.match(txt, /Their promises, to you and to colleagues: 0 kept · 0 broken/); assert.match(txt, /Your promises to them: 2 kept · 1 broken/);
   });
 });
 for (const W of [1440, 1280]) test("launcher Courts at " + W + ": the bench is a compact roll with small round paintings and the docket comes first when cases are pending", async () => {

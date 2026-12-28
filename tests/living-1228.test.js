@@ -97,3 +97,12 @@ test("retired paintings: never handed out in a new career, kept where somebody a
   assert.ok(J(g, `(()=>{delete G.cast.rt;return castLib().length===PFL.length})()`), "a career from before keeps the whole library");
   assert.equal(J(g, `(()=>{const id=+Object.keys(G.cast.f)[0];G.cast.f[id]="studio0017";const t=saveText();loadText(t);tick(1);return G.cast.f[id]})()`), "studio0017");
 });
+
+test("one event is not the same sentence on every card, habits are spread out, and independents are described as independents", () => {
+  const g = start(), r = J(g, `(()=>{const L=${M},out=L.map(m=>{const old=m.mem;m.mem=[];m.rel=0;remember(m,"help",1.5,"stood with you on Clean Water Act, a vote that came down to one",0);const t=lvLine(m);m.mem=old;return t}),n={};for(const m of L){const k=lvAt(m,26,LVB.note);n[k]=(n[k]||0)+1}return{out:[...new Set(out)],n:Object.values(n),people:L.length,notes:LVB.note.length}})()`);
+  assert.equal(r.out.length, 4, r.out.join(" / ")); for (const t of r.out) assert.match(t, /^[A-Z].*Clean Water Act.*\.$/);
+  assert.ok(r.n.length > r.notes * .85, "habits in use: " + r.n.length); assert.ok(Math.max(...r.n) <= r.people * .06, "one habit too often: " + Math.max(...r.n));
+  const bios = J(g, `(()=>{const m=${M}[0],o=m.fac;m.fac="";const t=bioOf(m);m.fac=o;return t})()`);
+  assert.match(bios, / and an independent/); assert.doesNotMatch(bios, /in the Independent/);
+  assert.equal(g(`lvTwice([["Roads Act",2029],["Roads Act",2031]])`), "Roads Act in 2029 and again in 2031"); assert.equal(g(`lvTwice([["Roads Act",2029],["Water Act",2031]])`), "Roads Act in 2029 and Water Act in 2031");
+});

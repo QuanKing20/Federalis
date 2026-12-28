@@ -247,17 +247,17 @@ function chFactH(m){const c=chKeyOf(m);return!c?"":c.known?`<div class="meeting-
 function chSideLine(m,ai){const M=members(chOf(m)||pch()||"SH").filter(x=>!x.P&&x.p===m.p);return M.length<3?null:M.reduce((s,x)=>s+posOf(x)[ai],0)/M.length}
 function chStand(m,area,pos,mine,ai){const T=chType(m),own=ai==null?0:posOf(m)[ai];
  if(T==="loyalist"&&ai!=null){const l=chSideLine(m,ai),n=l==null?0:Math.round(l);
-  if(l==null||n*own<=0)return l==null?`On ${area} my view is ${pos}. ${mine?"This fits.":"This doesn’t fit."}`:`On ${area}, our side’s line is this: ${stLab(ai,l).toLowerCase()}. Mine is different: ${pos}. ${mine?"So this fits me, not them.":"So this doesn’t fit me, whatever they say."}`;
-  pos=stLab(ai,l).toLowerCase()}
- if(T==="homebody"&&ai!=null&&own*(m.dl||0)>0&&Math.abs(m.dl)>=10)return`On ${area}, I’m not where most folks at home are: ${pos}. ${mine?"I’d be fine with this. I’d still have to explain it to them.":"They’d like this better than I do."}`;
+  if(l==null||n*own<=0)return l==null?`On ${area} my view is this: ${pos}. ${mine?"This fits.":"This doesn’t fit."}`:`On ${area}, our side’s line is this: ${stSay(ai,l)}. Mine is different: ${pos}. ${mine?"So this fits me, not them.":"So this doesn’t fit me, whatever they say."}`;
+  pos=stSay(ai,l)}
+ if(T==="homebody"&&ai!=null&&own*(m.dl||0)>0&&Math.abs(m.dl)>=10)return`On ${area}, I’m not where most folks at home are. I think ${pos}. ${mine?"I’d be fine with this. I’d still have to explain it to them.":"They’d like this better than I do."}`;
  return{
  keeper:[`On ${area} I have said the same thing for years: ${pos}. This bill agrees with me.`,`On ${area} I have said the same thing for years: ${pos}. This bill asks me to say something else.`],
- dealer:[`On ${area} you know my number: ${pos}. You’re close to it.`,`On ${area} you know my number: ${pos}. You’re a long way off.`],
- fighter:[`${area.replace(/^./,c=>c.toUpperCase())}? My position is ${pos}, and I’ll say so to anyone. You’re on the right side of it.`,`${area.replace(/^./,c=>c.toUpperCase())}? My position is ${pos}, and I’ll say so to anyone. You’re on the wrong side of it.`],
+ dealer:[`On ${area} you know what I ask for: ${pos}. You’re close to it.`,`On ${area} you know what I ask for: ${pos}. You’re a long way off.`],
+ fighter:[`${area.replace(/^./,c=>c.toUpperCase())}? I’ll say it to anyone: ${pos}. You’re on the right side of it.`,`${area.replace(/^./,c=>c.toUpperCase())}? I’ll say it to anyone: ${pos}. You’re on the wrong side of it.`],
  loyalist:[`On ${area}, our side’s line is this: ${pos}. This fits.`,`On ${area}, our side’s line is this: ${pos}. This doesn’t fit.`],
  climber:[`I’m on tape about ${area}: ${pos}. This helps me.`,`I’m on tape about ${area}: ${pos}. Somebody would play that back.`],
- crusader:[`I believe in ${pos} on ${area}. So does this bill, more or less.`,`I believe in ${pos} on ${area}. This bill doesn’t.`],
- homebody:[`On ${area}, folks at home expect ${pos}. They’d be fine with this.`,`On ${area}, folks at home expect ${pos}. They’d ask me what happened.`]}[T][mine?0:1]}
+ crusader:[`I came here with a belief about ${area}: ${pos}. This bill believes it too, more or less.`,`I came here with a belief about ${area}: ${pos}. This bill doesn’t share it.`],
+ homebody:[`On ${area}, folks at home think ${pos}. They’d be fine with this.`,`On ${area}, folks at home think ${pos}. They’d ask me what happened.`]}[T][mine?0:1]}
 // people who weigh every word do not clip them either
 const chPlain=t=>t.replace(/can’t/g,"cannot").replace(/won’t/g,"will not").replace(/n’t/g," not").replace(/I’m/g,"I am").replace(/’ve/g," have").replace(/’ll/g," will").replace(/’d/g," would").replace(/(that|what|it|there|someone|who)’s/gi,"$1 is");
 const chJobLine=m=>{const L=CHJOB[m.job];if(!L)return"";const t=chPick(L,m,1);return chType(m)=="keeper"?chPlain(t):t};

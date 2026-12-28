@@ -185,3 +185,4 @@ Nothing here copies a real rule or a real person. The nicknames, habits and job 
 - **Old promises** need 12 quarters, and one can come up in 6 quarters. The speech follows the recorded outcome (open, broken or kept).
 
 Deliberate simplifications: party-line breaks and bills held in committee are counted from the version that added this, so in an older career those names take time to be earned. A name, once earned, stays with that person even if they behave differently later. A habit is shown, never acted on.
+- **Views are spoken as sentences.** `POL` labels are for screens. When a person says where they stand (a visit, or about a bill) the words come from `POLSAY` in beliefs.js through `stSay`, always "we should ...". Reviewed by reading all 14 subjects. New subjects need five sentences there.
