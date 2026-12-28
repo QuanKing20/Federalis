@@ -55,7 +55,7 @@ function saveBrowserRejectLoad(k,reason){
 const SBUnopened=Object.create(null);
 function saveBrowserUnopenedH(){
  return Object.keys(SBUnopened).filter(k=>SB.metas[k]&&SB.metas[k].bad).map(k=>{const m=SBUnopened[k],who=m.nm?`The career of <b>${esc(m.nm)}</b>${m.off||m.when?" ("+[m.off,m.when].filter(Boolean).map(esc).join(", ")+")":""}`:"A saved career";
-  return`<p class="op-unopened" role="alert">${who} is still stored on this computer, but this version of the game could not open it. Nothing was deleted. If you start a new career now, save it to an empty slot; the stored one stays where it is.</p>`}).join("");
+  return`<p class="op-unopened" role="alert">${who} is still stored on this computer, but this version of the game could not open it. Nothing was deleted. ${k==="A"&&m.nm?(saveBrowserRoom()?"If you start a new career, this one is kept under Load career.":"All save slots are full, so a new career cannot be autosaved until you delete a kept career under Load career."):"If you start a new career now, save it to an empty slot; the stored one stays where it is."}</p>`}).join("");
 }
 async function saveBrowserInit(){
  if(!SB.enabled)return;
@@ -391,9 +391,12 @@ async function saveBrowserLoad(k,expected){
    return saveBrowserRejectLoad(k,"This slot changed. Check the updated career and choose Load again. Nothing was replaced.");
   }
   if(!loadText(record.text)){
-   SB.store.forget(k);
+   const m=saveMetaFrom(record.text,record.meta);
+   // A refused autosave whose label reads: note its revision, so that the next career begun in this window can autosave. saveBrowserKeepEarlier copies the
+   // refused career to a free or kept slot first, or stops the autosave when there is no room. Any other refused slot stays blocked against writing.
+   if(k==="A"&&!m.bad&&m.nm)SB.store.acknowledge(k,record);else SB.store.forget(k);
    if(Number.isSafeInteger(record.revision))SBUnreadable[k]=record.revision;
-   {const m=saveMetaFrom(record.text,record.meta);SBUnopened[k]=m.bad?{}:{nm:m.nm,off:m.off,when:m.when}}
+   SBUnopened[k]=m.bad?{}:{nm:m.nm,off:m.off,when:m.when};
    SB.metas[k]={bad:1};
    return saveBrowserRejectLoad(k,"That save could not be opened. It is still stored. Choose a different save or import a backup.");
   }
