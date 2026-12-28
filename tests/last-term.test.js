@@ -198,3 +198,13 @@ test("the research note records the open-seat table and its sources", () => {
   assert.match(n, /ballotpedia\.org\/Election_results,_2022:_U\.S\._Congress/);
   assert.match(n, /\| -3 to 3 \| 176 \| 44% \|/);
 });
+test("a player who runs for another office leaves a real open-seat race behind: lopsided seats go to the party that leans that way", () => {
+  for (const [dir, flip, sd] of [[1, false, 41], [-1, true, 41], [-1, true, 42]]) {
+    const g = load();
+    g.run(`newGame({st:"OH",pt:"D",sd:${sd},nm:"Lt QA",start:"office",age:40,se:"safe"});G.intro=0;MN.on=0;render=function(){}`);
+    const r = J(g, `(()=>{G.run="ss";G.me.dl=${dir * 25};const i0=members("SH").findIndex(m=>m.P);let n=0;while(G.off>=0&&n++<30)tick();const w=members("SH")[i0];return{off:G.off,p:w.p,P:!!w.P,res:G.me.lt&&G.me.lt.res}})()`);
+    assert.equal(r.off, -1, "the player left the seat: " + JSON.stringify(r));
+    assert.equal(r.P, false, "a newcomer holds the seat: " + JSON.stringify(r));
+    assert.equal(r.p != "D", flip, "the old seat is held by the party the district leans to: " + JSON.stringify(r));
+  }
+});

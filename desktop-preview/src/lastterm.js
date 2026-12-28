@@ -63,8 +63,8 @@ function ltWordCard(L){try{const k=L.yr,R=ltRec();if(!ltExec()||R["w"+k])return;
 // Pure: former officeholders of the player's party and state who would come back for this seat (it creates nobody).
 function ltCands(){try{const k={0:"seat",3:"ss",4:"ush",5:"uss"}[G.off];if(!k||typeof hopefuls!="function")return[];return Object.values(pool()).filter(m=>m&&!m.P&&m.p==G.me.p&&m.aff!="I"&&m.st==G.home&&!(m.out&&m.out.q>=G.n.q-1)&&m.id!=G.me.id&&(m.amb||0)>.3&&eligible(m,k)).sort((a,b)=>hopeScore(b)-hopeScore(a)||a.id-b.id).slice(0,3)}catch(e){return[]}}
 // ---- the open seat: a retiring player's seat is a real race (campaign.js chamberRace), not a certain win for the player's party
-// The player is leaving a seat that is up this year: sitting out (no run for any office), in the chamber that holds the seat.
-function ltOpen(m,ch){try{return !!(m&&m.P&&G.off>=0&&G.run=="none"&&G.me.nr&&pch()==ch)}catch(e){return false}}
+// The player is leaving a seat that is up this year, by sitting out or by running for another office, in the chamber that holds the seat.
+function ltOpen(m,ch){try{return !!(m&&m.P&&G.off>=0&&G.run!="seat"&&G.run&&pch()==ch)}catch(e){return false}}
 function ltSeatOf(m,ch){return{st:ch=="SH"?undefined:G.home,dist:m.dist,cls:m.cls,dl:m.dl}}
 // The backed person competes in the party's primary against the nominee the party would have chosen: the endorsement is worth a little, it can fail, and a win carries a small November bonus.
 function ltBackPrimary(m,a,b){try{const R=ltRec(),id=R.back;if(!id)return null;const o=pool()[id];if(!o||o.P)return null;const own=m.p=="D"?a:b,p=m.p;
