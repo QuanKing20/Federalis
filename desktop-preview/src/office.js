@@ -67,7 +67,14 @@ function bx(b){let x=BXC.get(b);if(x)return x;const P=b.p||[];
  const d=b.def||0;x.def=d;
  for(const[g]of GROUPS){const[v,r]=gstance(g,P,x);x.gs[g]=v;x.bad[g]=r}
  for(const f in FACS){const[v,r]=fstance(f,x,d);x.fx[f]=v;x.fr[f]=r}
- x.pv=pvOf(P,pc);BXC.set(b,x);BXP.set(P,{q:G.n.q,d:b.def||0,x});return x}
+ x.pv=pvOf(P,pc);
+ // Provisions that pull in opposite directions. The net position above says a tax cut and a tax rise cancel out; the people voting do not see it that way,
+ // so what is opposed inside the bill is kept: mix = how much of the bill pulls against the rest overall, cf = the same for each policy area.
+ // lean() gives a direction, not a size (a 0.1-point tax rise leans as far as a 2-point one), so each part counts by its size next to the biggest part of the bill.
+ if(P.length>1){let L=0,R=0;const up=new Array(POLN).fill(0),dn=new Array(POLN).fill(0),V1=P.map(p=>pvOf([p],pc)),sz=V1.map(v=>v.reduce((t,z)=>t+Math.abs(z),0)),top=Math.max(...sz)||1;
+  P.forEach((p,i)=>{const l=-PROV[p.t].lean(p)*1.3*sz[i]/top;if(l>0)R+=l;else L-=l;V1[i].forEach((v,a)=>{if(v>0)up[a]+=v;else dn[a]-=v})});
+  const cf=up.map((u,a)=>Math.min(1,u,dn[a]));x.mix=Math.min(1,L,R);if(cf.some(c=>c>0))x.cf=cf}
+ BXC.set(b,x);BXP.set(P,{q:G.n.q,d:b.def||0,x});return x}
 // interest groups: stance in [-1,1] and the provision text that drives it
 function gstance(g,P,x){let v=0,r="";const add=(a,t)=>{v+=a;if(Math.abs(a)>=Math.abs(v)*.5)r=t};
  for(const p of P){const t=p.t,k=p.k||p.area,u=D(p,h0());
@@ -91,11 +98,19 @@ function fstance(f,x,d){let v=0,r="";const add=(a,t)=>{v+=a;if(Math.abs(a)>=Math
  if(f=="mod"){if(x.sun)add(.25,"it is a pilot with a sunset");if(x.aud)add(.2,"it has audit safeguards");if(x.tgt)add(.2,"benefits are targeted");if(x.tup>1.5)add(-.3,"it raises taxes a lot");if(d>.02)add(-.3,"it adds to the deficit")}
  return[cl(v,-1,1),r]}
 // ---- voting: one place, every term explainable
+// A member who gets something they want tied to something they oppose does not call it neutral: losses weigh more than gains. The term is zero for any bill
+// whose provisions all pull the same way, so single-topic bills vote exactly as before. docs/research/mixed-bills.md
+const SPLITW=[.6,1];
+function splitValue(m,x){let t=0;if(x.cf){const p=posOf(m),s=salOf(m);for(let a=0;a<POLN;a++)if(x.cf[a])t+=s[a]*Math.abs(p[a]/2)*x.cf[a]}
+ return-(SPLITW[0]*Math.abs(m.ideo)*(x.mix||0)+SPLITW[1]*Math.min(1,.62*t))}
+// the provision in the bill that a member likes least, each one judged alone by their ideology and their stated positions
+const splitWorst=(m,P)=>{const pos=posOf(m),s=salOf(m),like=p=>pvOf([p],q=>stat(h0(),[q])).reduce((t,v,a)=>t+s[a]*pos[a]/2*v,0)-Math.abs(m.ideo-bi([p]));return P.slice().sort((a,c)=>like(a)-like(c))[0]};
 let _v=0,_o=null;const add=(k,a,t)=>{_v+=a;if(_o)_o.push([k,a,typeof t=="function"?t():t])};
 function V(m,b,out){const x=bx(b),sp=b.sp;_v=0;_o=out||null;
  add("ideo",.5*(1-1.1*Math.abs(m.ideo-b.i)),"how close the bill is to their overall ideology");
  if(_o){const bt=beliefTerm(m,x.pv);if(bt[0])add("beliefs",bt[0],()=>`their position on ${POL[bt[1]][1].toLowerCase()} (${stLab(bt[1],posOf(m)[bt[1]]).toLowerCase()})`)}
  else{const value=beliefValue(m,x.pv);if(value)add("beliefs",value,null)}
+ if(x.mix||x.cf){const c=splitValue(m,x);if(c)add("split",c,()=>`it ties what they want to something they oppose (${D(splitWorst(m,b.p),h0())})`)}
  if(sp.id==0){add("sponsor",.005*m.rel+(m.p==sp.p?.3*m.loy:-.1*m.loy),m.rel<-10?"their strained relationship with you":m.rel>10?"their trust in you":"party ties to you");{const c=typeof mcOf=="function"?mcOf(b):null;if(c&&m.p==c.p&&m.p!=sp.p)add("carrier",.1*(.5+m.loy/2),()=>`${c.nm} of their own party carries it`)}const w=word();if(w<.45)add("word",(w-.5)*.8,"your record of broken commitments")}
  else add("sponsor",(m.p==sp.p?.25:-.25)*(.5+m.loy/2)*(m.aff=="I"?.35:1),m.p==sp.p?"loyalty to the sponsor’s party":"party opposition");
  if(m.id==sp.id)add("author",1,"authorship");
@@ -117,7 +132,11 @@ function V(m,b,out){const x=bx(b),sp=b.sp;_v=0;_o=out||null;
  if(b.tst&&b.tst[m.id])add("hearing",b.tst[m.id],"testimony at the hearing");
  if(m.rv&&sp.id==0)add("rival",-.5*rivalHeat(m),()=>(m.rel||0)<=-20?"their rivalry with you":"a lingering rivalry from the campaign");
  add("noise",(hn(m.id,b.id)-.5)*.3,"personal judgment");
+ // Nobody files a bill they would vote against. Whatever else pulls at them, a sponsor stands behind the text they filed; only a changed text can turn them.
+ if(m.id&&sp.id===m.id&&_v<OWNMIN&&asFiled(b))add("own",OWNMIN-_v,"they wrote it, and it is still the bill they filed");
  return _v}
+// the text being voted on is the one the sponsor filed: nothing amended, no cloture deal, and not a changed version that is only being tried out
+const OWNMIN=.5,asFiled=b=>{if(b.am||b.cdeal)return false;const v=b.ver?Object.values(b.ver):[];return!v.length||v.includes(b.p)};
 const vote=(m,b)=>V(m,b);
 // A rivalry is as hot as the relationship under it. A campaign opponent starts as a rival, but the mark is only a grudge: it cools with the
 // memory behind it (rel), lapses after two years once nothing hostile is left (rivalLapse), and never outlasts a repaired relationship.
@@ -211,7 +230,7 @@ const termV=(m,bb,key)=>{const o=[];V(m,bb,o);return o.filter(p=>p[0]==key).redu
 function fixesFor(m,b,P,key){const bb=bv(b,P),v0=V(m,bb),t0=key?termV(m,bb,key):0,out=[],C=b.st=="committee"?cmte(b.ch,b.cm):null,hold=!!C&&C.chair==m.id&&!b.hd&&!b.hn;for(const a of amendOpts(b,P)){const Q=a.fn(P),bq=bv(b,Q),v1=V(m,bq);if(v1>v0+.04&&(!key||termV(m,bq,key)>t0+.04))out.push({a,gain:+(v1-v0).toFixed(2),ok:v1>.05&&(!hold||!!chairOK(m,{...b,ver:{...b.ver,[b.ch]:Q}},0)),cost:dist(b,P,Q)})}
  return out.sort((p,q)=>(q.ok-p.ok)||(p.cost-q.cost))}
 function objOf(m,b,P){const bb=bv(b,P),parts=[],v=V(m,bb,parts),neg=parts.filter(p=>p[1]<-.1&&p[0]!="ideo"&&p[0]!="noise").sort((a,c)=>a[1]-c[1])[0];
- let k="ideo",txt=chObjTxt(m,bb.i<m.ideo,(b.id||0)+.5);if(neg){const key=neg[0];k=key.split(":")[0];const L=vxObj(m,key);txt=L?vxPick(L,m,(b.id||0)+.5):key=="faction"?neg[2].replace(/^their /,"My ")+".":k=="group"?neg[2]+", and I can’t cross them.":txt}
+ let k="ideo",txt=chObjTxt(m,bb.i<m.ideo,(b.id||0)+.5);if(neg){const key=neg[0];k=key.split(":")[0];const L=key=="split"?null:vxObj(m,key);txt=L?vxPick(L,m,(b.id||0)+.5):key=="faction"?neg[2].replace(/^their /,"My ")+".":k=="group"?neg[2]+", and I can’t cross them.":k=="split"?`There is something in this bill for me, but it also asks me to vote for this: ${D(splitWorst(m,P),h0())}.`:txt}
  else if(!bx(bb).iss.has(m.cat)&&m.obj.k=="safe"){k="local";txt=`There’s nothing in it for my district, where ${CATS[m.cat]} is the concern.`}
  return{mid:m.id,k,key:neg?neg[0]:(k=="local"?"issue":"ideo"),txt,v:+v.toFixed(2)}}
 function talk(mid,bid){const b=G.bills.find(x=>x.id==bid),m=who(mid);if(!b||!m||m.P)return;
@@ -226,7 +245,7 @@ function talk(mid,bid){const b=G.bills.find(x=>x.id==bid),m=who(mid);if(!b||!m||
  const say=t=>cv.lines.push(t);say(`${m.nm}: “${chOpen(m)}”`);
  if(hasC){say(`${m.nm}: “${chVoice(m,"end",b.id)}”`);cv.opts.push({id:"thanks",l:"Thank them"})}
  else if(v>.45){say(`${m.nm}: “${chVoice(m,"yes",b.id)}${m.cat&&bx(bb).iss.has(m.cat)?` It speaks to ${CATS[m.cat]}, too.`:""}”`);cv.opts.push({id:"ask",l:"Ask for a firm commitment"},{id:"thanks",l:"Just thank them"})}
- else{const o=objOf(m,b,P);{const bk=o.key=="word"&&vxBroken(m),twice=bk&&vxTold(m,"w"+bk.id),own=["word","sponsor","fiscal"].includes(o.key)&&!twice,L=own?vxObj(m,o.key):o.k!="local"&&(twice||vxObj(m,"ideo",bb.i<m.ideo).includes(o.txt))&&vxObj(m,"ideo",bb.i<m.ideo),n=m.vxb&&m.vxb[0]===b.id&&m.vxb[1]<G.n.q?(m.vxb[3]||0)+1:0,D=n&&(b.am||0)>m.vxb[2]?1:0; // asked about the same bill again: they say so, every other time, unless they are leaning yes and nothing changed
+ else{const o=objOf(m,b,P);{const bk=o.key=="word"&&vxBroken(m),twice=bk&&vxTold(m,"w"+bk.id),own=["word","sponsor","fiscal"].includes(o.key)&&!twice,L=o.key=="split"?null:own?vxObj(m,o.key):o.k!="local"&&(twice||vxObj(m,"ideo",bb.i<m.ideo).includes(o.txt))&&vxObj(m,"ideo",bb.i<m.ideo),n=m.vxb&&m.vxb[0]===b.id&&m.vxb[1]<G.n.q?(m.vxb[3]||0)+1:0,D=n&&(b.am||0)>m.vxb[2]?1:0; // asked about the same bill again: they say so, every other time, unless they are leaning yes and nothing changed
    if(D||n%2&&v<=.05){o.txt=vxTurn(m,"same"+D,VXSAME[chType(m)][D],b.id)}else if(L){if(own&&bk)vxTell(m,"w"+bk.id)/* a broken promise is thrown at the player once, not at every meeting */;o.txt=vxTurn(m,"o:"+(own?o.key:bb.i<m.ideo?"L":"R"),L,b.id)}m.vxb=[b.id,G.n.q,b.am||0,n]}const fx=fixesFor(m,b,P,o.key);cv.obj=o;
   if(!fx.length||!fx.some(f=>f.ok)&&v<-.5){say(`${m.nm}: “${o.txt} ${chVoice(m,v>.05?"lean":"no",b.id)}”`);cv.opts.push({id:"soft",l:"Ask them not to work against it"},{id:"leave",l:"Leave it there"});cv.fx=[]}
   else{const best=fx.find(f=>f.ok)||fx[0];say(`${m.nm}: “${o.txt}${best.ok?" "+chVoice(m,"fix")(best.a.d.replace(/[.]+$/,"").replace(/^(A|Eligibility)\b/,c=>c.toLowerCase()),`${(cmte(b.ch,b.cm)||{}).chair==m.id&&b.st=="committee"&&!b.hd&&!b.hn?"put it on the schedule":"vote yes"}`):" "+chVoice(m,"far")(best.a.d.replace(/[.]+$/,"").replace(/^(A|Eligibility)\b/,c=>c.toLowerCase()))}”`);
@@ -916,6 +935,17 @@ function calendar(){const e=[],q=G.n.q;
  for(const s of G.snap)if(!s.done)e.push([s.q+6,`Voters judge your ${s.t}`,"review"]);
  return e.sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>({q:x[0],t:x[1],k:x[2],lab:x[0]<=q?"this quarter":qlab(x[0])}))}
 const whipN=(b,ch)=>{const M=members(ch),P=b.ver[ch]||b.p,bb=bv(b,P);let y=0,n=0,u=0;for(const m of M){const v=m.P?vote(G.me,bb):vote(m,bb);if(Math.abs(v)<.12)u++;v>0?y++:n++}return{y,n,u,tot:M.length,need:Math.floor(M.length/2)+1}};
+// Why a count fell: for a bill whose provisions pull against each other, which part loses members who would otherwise be there. Each count is the bill voted again
+// without that part, so the words on the screen are what taking it out would do today. Pure; null when nothing in the bill is opposed or no member turns on it.
+function splitNote(b,ch,P){P=P||b.ver[ch]||b.p;const bb=bv(b,P),x=bx(bb);if(P.length<2||!(x.mix||x.cf))return null;
+ let any=0;const M=members(ch).filter(m=>!m.P).map(m=>{const o=[],v=V(m,bb,o);return{m,y:v>0,s:o.some(t=>t[0]=="split")}}),L=[];
+ P.forEach((q,i)=>{const r=bv(b,P.filter((_,j)=>j!=i));let lost=0,kept=0,s=0;for(const z of M){const y=V(z.m,r)>0;if(y&&!z.y){lost++;if(z.s)s++}else if(!y&&z.y)kept++}
+  any+=s;L.push({d:D(q,h0()).replace(/^./,c=>c.toUpperCase()).replace(/[.]+$/,""),lost,kept})});
+ return any?L.sort((a,c)=>(c.lost-c.kept)-(a.lost-a.kept)):null}
+function splitNoteH(b,ch,P){const L=splitNote(b,ch,P);if(!L)return"";const n=k=>`${k} member${k==1?"":"s"}`,net=x=>x.lost-x.kept,cost=L.filter(x=>net(x)>0);
+ // the heading follows the numbers under it: a trade that is winning is not described as losing
+ const head=cost.length==1?`One part of this bill is costing it votes: ${esc(cost[0].d.replace(/^./,c=>c.toLowerCase()))}.`:cost.length?`Parts of this bill pull against each other, and ${cost.length==L.length?"each":cost.length+" of them"} cost${cost.length==L.length?"s":""} it votes.`:L.every(x=>net(x)<0)?"This trade is holding the bill together: taking out any part would lose votes.":"The parts of this bill pull against each other, but taking one out would not gain votes.";
+ return`<div class="n splitnote"><b>${head}</b><ul>${L.slice(0,3).map(x=>`<li><b>${esc(x.d)}:</b> ${n(x.lost)} would switch to Yea without it, ${x.kept?`and ${n(x.kept)} would switch to Nay`:"and nobody would leave"}. ${x.lost>x.kept?`Taking it out gains ${x.lost-x.kept} vote${x.lost-x.kept==1?"":"s"}.`:x.lost<x.kept?`Taking it out loses ${x.kept-x.lost} vote${x.kept-x.lost==1?"":"s"}.`:"Taking it out changes nothing overall."}</li>`).join("")}</ul></div>`}
 // ---- player actions on a bill campaign
 const myBill=id=>G.bills.find(x=>x.id==id&&x.sp.id==0);
 // An executive warns the legislature that a bill will be vetoed. Members of the executive's party weigh the threat; the sponsor remembers it. Signing the bill
