@@ -2494,3 +2494,17 @@ html body .pt.portrait-error b{font:700 clamp(11px,38%,40px)/1 var(--sans);color
 /* Paper never keeps the dark-theme glow behind its headings */
 html body :is(.paper,.memo,.doc:not(.arrival),.office-decide,.dossier) :is(h1,h2,h3,h4,small,p,span,b,.command-kicker,.office-desk-note){text-shadow:none !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"] .office-decide :is(.office-sec-head h2,.command-kicker,.office-desk-note){text-shadow:none !important}
+
+/* Arrival, second pass: the painting fills the whole panel, the platform lives inside step 1, and the office hero waits until the briefing is closed */
+.arrival .ar-scene img.scene-paint,.arrival .ar-scene .scene img{position:absolute;inset:0;width:100% !important;height:100% !important;max-width:none !important;object-fit:cover;object-position:center 40%}
+.arrival .ar-steps{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+.arrival .ar-step.ar-wide .ar-chips-head{margin:0 0 6px}
+.arrival .ar-step .platform,.arrival .ar-step [class*="plat"]{max-width:100%}
+.arrival .ar-step button:not(.big){font-size:.88rem}
+.arrival .ar-step>div{min-width:0;flex:1}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Office"][data-screen][data-screen][data-screen]:has(.doc.arrival) .dkv.dkv > :is(section.office-head,header.dk-hero,.dk-hero){display:none !important}
+@media(max-width:1100px){.arrival .ar-steps{grid-template-columns:1fr}}
+.arrival .ar-step.ar-wide button:not(.big){padding:5px 10px;font-size:.84rem;min-height:0}
+.arrival .ar-step.ar-wide .fdd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;margin-top:8px}
+.arrival .ar-step.ar-wide .fdd button{white-space:nowrap}
+.arrival .ar-step.ar-wide .ar-chips-head{display:flex;align-items:center;gap:8px;margin:0 0 6px}

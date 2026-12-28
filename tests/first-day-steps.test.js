@@ -26,7 +26,7 @@ test("the first-day briefing only asks for the inbox when something waits, steps
     const p = await open(b);
     const txt = () => p.evaluate(() => document.body.innerText);
     let t = await txt();
-    assert.match(t, /Your inbox is empty for now/, t.slice(t.indexOf("FIRST DAY"), t.indexOf("FIRST DAY") + 900));
+    assert.match(t, /Meet your (speaker|leader|majority leader|minority leader|president)/i, t.slice(t.indexOf("FIRST DAY"), t.indexOf("FIRST DAY") + 900));
     assert.doesNotMatch(t, /Answer your inbox/);
     assert.doesNotMatch(t, /Along the top: the schedule is how many actions/, "the long explanation is folded away on the first screen");
     assert.match(t, /How the office works/);
