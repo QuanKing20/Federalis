@@ -1,0 +1,31 @@
+/* Executive: a low title band, decisions the full width of the page, the levers as four cards in a row, then the cabinet. */
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xhero{min-height:0!important;height:auto!important;margin:0 0 8px!important;padding:0!important;align-items:center!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xhero .ht{padding:6px 14px!important;align-items:center!important;min-height:0!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xhero .ht small{display:none!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xhero h2{font-size:2.5rem!important;line-height:1.15!important;margin:0!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xhero .m{margin:0!important;max-width:560px!important;padding:6px 14px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .cir-exec-quiet{display:none!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-wrap{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-wrap :is(.xg-main,.xg-side){display:contents!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-wrap .xg-sec{order:1;margin:0!important;width:auto!important;max-width:none!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-wrap .xg-levers{order:2}html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-wrap .graphics-cabinet{order:3}html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-wrap .xg-succ{order:4}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-sec>.xg-sh{padding-top:0!important;margin-bottom:6px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-rows{padding:10px 16px 14px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-list{gap:6px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-list .xg-r-h{padding:6px 14px!important;min-height:0!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-r details>.xg-r-b{padding:12px 18px 14px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-r .xg-r-b .it>p,html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-r .xg-r-b .it>.why{max-width:none!important;margin:0 0 6px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-r .xg-r-b .it>small.m{margin:0 0 6px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-r .xg-r-b .chx-g{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))!important;margin-top:8px!important;align-items:start}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-r .xg-r-b .chx-g>.chx{grid-column:auto!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-levers{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;padding:10px 16px 14px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-levers>.xg-sh{grid-column:1/-1;margin:0!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-levers>.xg-acc{margin:0!important;border:1px solid #ffffff24!important;border-radius:8px!important;background:#ffffff08!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-levers>.xg-acc[open]{grid-column:1/-1!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-levers>.xg-acc>:is(summary,.xg-acc-s){padding:8px 12px!important;margin:0!important;border:0!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-levers>.xg-acc:not([open])>.xg-acc-b{display:none!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-levers>.xg-acc>.xg-acc-b{padding:4px 14px 14px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .graphics-cabinet{padding:10px 16px 14px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-tbl tbody{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-succ{padding:10px 16px 12px!important}
+@media (max-width:1100px){html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-levers{grid-template-columns:repeat(2,minmax(0,1fr))!important}html[data-graphics-sprint="1"] body main.view[data-screen="Executive"]:is(main,#_#_#_#_#_) .xg-tbl tbody{grid-template-columns:repeat(2,minmax(0,1fr))!important}}

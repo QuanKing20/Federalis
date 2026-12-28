@@ -267,7 +267,7 @@ test("people circle and approval record draw from stored relationships and appro
   const before = run("JSON.stringify([G.n.q,G.apH.length,Object.keys(G.pool).length])");
   const c = run("cpCircleH()"), r = run("cpRecordH()");
   assert.equal(run("JSON.stringify([G.n.q,G.apH.length,Object.keys(G.pool).length])"), before);
-  assert.match(c, /\d+ close ties and \d+ strained/);
+  assert.match(c, /\d+ people lean your way and \d+ leans? away/);
   assert.ok((c.match(/class="cp-n w"/g) || []).length >= 4 && (c.match(/class="cp-n c"/g) || []).length >= 2, "close and strained people are both drawn");
   assert.match(c, /onclick="openPro\(\d+\)"/);
   assert.match(r, /Job approval is \d+%/);

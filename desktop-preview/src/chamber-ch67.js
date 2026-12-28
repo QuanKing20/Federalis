@@ -22,7 +22,7 @@
   // =============================================== STORIES =====================================================
   const kc = s => (typeof sxKc === "function" ? sxKc(s) : "#8a96a8");
   const cat = s => s.k === "out" && G.me.cit && !G.me.held ? "Getting started" : (SXC[s.k] || SXC.gen)[2];
-  const where = s => (s.k === "frc" || (["pgv", "pcl", "pcn", "pag", "pcb", "pvs", "pnf", "pns"].includes(s.k) && G.off === 2)) ? "National" : s.sc === G.home ? "Your state" : sn(s.sc);
+  const where = s => (s.k === "frc" || (["pgv", "pcl", "pcn", "pag", "pcb", "pvs", "pnf", "pns"].includes(s.k) && G.off === 2)) ? "National" : s.d && s.d.l === "F" ? "National" : s.sc === G.home ? ([2, 4, 5].includes(G.off) ? "Your home state" : "Your state") : sn(s.sc);
   const dueTxt = st => st.k !== "decide" ? "" : st.left <= 0 ? "Decide this quarter" : st.left === 1 ? "Decide by next quarter" : "Decide within " + st.left + " quarters";
   // A file saved before its story kept a headline still gets the one its kind gives it.
   const tt = s => s.t || (typeof STY === "object" && STY[s.k] && STY[s.k].title ? STY[s.k].title(s) : "") || "";
@@ -39,7 +39,7 @@
   function cast(s) { const c = sxCastH(s); return c ? `<div class="ch67-sec"><div class="ch67-h">People and institutions</div><div class="cast cast-strip">${c}</div></div>` : ""; }
   function weigh(s) {
     if (!(s.open && s.sc !== G.home && G.off >= 0)) return "";
-    return s.oth ? `<p class="m"><small>You have weighed in.</small></p>` : `<div class="dec" style="--k:${kc(s)}"><b>Not your state, but you can weigh in</b><div class="opts"><button class="s" onclick="sxOther(${s.id},'call')">Call the governor (1 slot)</button> <button class="s" onclick="sxOther(${s.id},'say')">Make a statement</button></div></div>`;
+    return s.oth ? `<p class="m"><small>You have weighed in.</small></p>` : `<div class="dec" style="--k:${kc(s)}"><b>${G.off === 2 ? "This is a state matter, but you can weigh in" : "Not your state, but you can weigh in"}</b><div class="opts"><button class="s" onclick="sxOther(${s.id},'call')">Call the governor (1 slot)</button> <button class="s" onclick="sxOther(${s.id},'say')">Make a statement</button></div></div>`;
   }
   function chron(s) {
     const rows = s.log.slice().reverse().map(e => `<li class="${e.y ? "you" : ""}"><time>${E(e.d || Q(e.q))}</time><span>${E(histT(e.t))}${e.y ? " <em>(your move)</em>" : ""}</span></li>`).join("");
@@ -99,7 +99,7 @@
     const body = el("div", "ch67-sb-body"), agenda = el("section", "ch67-agenda"); agenda.setAttribute("aria-label", "Agenda");
     if (typeof chxReceiptH === "function" && chxHas()) { const rc = el("div", "ch67-receipt", chxReceiptH()); agenda.append(rc); }
     const card = (s, open) => { const st = sxStatus(s), a = el("article", "ch67-card " + st.k); a.style.setProperty("--k", kc(s)); a.dataset.sid = s.id; a.dataset.sk = s.k;
-      a.innerHTML = `<header><small>${E(cat(s))} · ${E(where(s))}</small><span class="stamp ${s.open ? "" : "res"}">${E(st.stamp)}</span></header><h3>${E(tt(s))}</h3>${last(s).t && !(st.a && String(st.a.body || "").includes(last(s).t)) ? `<p class="ch67-now"><small class="m">${E(last(s).d || "")}</small> ${E(last(s).t)}</p>` : ""}${st.k === "decide" ? sxDecH(s) : ""}${st.k === "wait" ? `<p class="m">You have made your move. The people involved will respond.</p>` : ""}${weigh(s)}`;
+      a.innerHTML = `<header><small>${E(cat(s))} · ${E(where(s))}</small><span class="stamp ${s.open ? "" : "res"}">${E(st.stamp)}</span></header><h3>${E(tt(s))}</h3>${last(s).t && !(st.a && /^You let the moment pass/.test(last(s).t)) && !(st.a && String(st.a.body || "").includes(last(s).t)) ? `<p class="ch67-now"><small class="m">${E(last(s).d || "")}</small> ${E(last(s).t)}</p>` : ""}${st.k === "decide" ? sxDecH(s) : ""}${st.k === "wait" ? `<p class="m">You have made your move. The people involved will respond.</p>` : ""}${weigh(s)}`;
       try { const pc = Object.values(s.cast || {}).find(c => c.k == "p" && who(c.id)), pm = pc && s.k !== "pns" ? who(pc.id) : null; /* the adviser card shows its people as choices, not as a plate */ if (pm) { a.classList.add("has-face"); const fb = el("button", "lnk ch67-face"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile")); fb.setAttribute("onclick", "openPro(" + pm.id + ")"); const pm2 = ["pcl", "pcn"].includes(s.k) ? Object.values(s.cast || {}).filter(c => c.k == "p" && who(c.id) && c.id != pm.id).map(c => who(c.id))[0] : null; /* a fight between two people shows both faces */ fb.innerHTML = pm2 ? `<span class="ch67-pair">${portrait(pm, 62)}${portrait(pm2, 62)}</span>` : portrait(pm, 150); if (pm.out && pm.out.how === "died") { fb.classList.add("dead"); fb.insertAdjacentHTML("beforeend", "<em class=\"ch67-dead\">Died</em>"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile") + " (deceased)"); } a.prepend(fb); } } catch (e) { /* the card still shows without a face */ }
       const d = el("details", "ch67-rec"); if (open) d.open = true; d.innerHTML = `<summary>The file: people, stakes, record</summary>${brief(s)}${sxPartH(s)}<h4>Chronology</h4>${chron(s)}`; a.append(d); return a; };
     const lane = (title, note, arr, open) => { if (!arr.length) return; const l = el("div", "ch67-lane"); l.append(el("h3", "", E(title) + " <small>" + E(note) + "</small>")); arr.forEach(s => l.append(card(s, open))); agenda.append(l); };
@@ -113,7 +113,7 @@
     feed.append(el("h3", "", "Chronology <small>all files, newest first</small>"));
     // one file, one quarter: a story that opened and was handed over or closed in the same quarter is one entry with its ending as the last line
     const mg = []; for (const x of ev) { const p = mg.find(y => y.s === x.s && y.q === x.q); if (p) p.t.push({ t: histT(x.e.t), y: x.e.y }); else mg.push({ q: x.q, s: x.s, e: x.e, t: [{ t: histT(x.e.t), y: x.e.y }] }); }
-    const ol = el("ol"); mg.slice(0, 14).forEach(x => { const li = el("li", x.t.some(z => z.y) ? "you" : ""); li.style.setProperty("--k", kc(x.s)); li.innerHTML = `<time>${E(x.e.d || Q(x.q))}</time><b>${E(tt(x.s))}</b>${x.t.map(z => `<span>${E(z.t)}</span>`).join("")}`; ol.append(li); });
+    const ol = el("ol"); mg.slice(0, 14).forEach(x => { const li = el("li", x.t.some(z => z.y) ? "you" : ""); li.style.setProperty("--k", kc(x.s)); li.innerHTML = `<time>${E(x.e.d || Q(x.q))}</time>${last(x.s) === x.s.log[x.s.log.length - 1] && x.q === last(x.s).q ? `<b>${E(tt(x.s))}</b>` : `<b class="was"><i>Earlier, in this file:</i> ${E(tt(x.s))}</b>`}${x.t.filter(z => String(z.t).replace(/\.$/, "") !== tt(x.s)).map(z => `<span>${E(z.t)}</span>`).join("")}`; ol.append(li); });
     feed.append(ol); if (!ev.length) feed.append(el("p", "m", "No development has been recorded yet."));
     const more = el("details", "ch67-more"); more.append(el("summary", "", "In the papers and who remembers you")); const papers = moved(orig, ".story-columns > div:last-child"); if (papers) more.append(papers);
     feed.append(more);

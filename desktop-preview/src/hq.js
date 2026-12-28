@@ -204,12 +204,17 @@ function nightH(){const en=G.en;if(!en||en.seen||en.none)return"";enTimer();cons
 
 const pstat=m=>m.P?"Public life":m.now?m.now+(m.tm>1?`, term ${m.tm}`:""):m.out&&m.out.how=="defeated"?`Former officeholder, defeated ${2027+Math.floor(m.out.q/4)}`:m.out&&m.out.how=="retired"?`Retired ${2027+Math.floor(m.out.q/4)}`:m.out&&m.out.how=="resigned"?`Resigned ${2027+Math.floor(m.out.q/4)}`:m.out&&m.out.how=="dismissed"?`Dismissed ${2027+Math.floor(m.out.q/4)}`:m.out&&m.out.how=="died"?`Died in office ${2027+Math.floor(m.out.q/4)}`:m.out&&m.out.how=="candidate"?"Candidate for office":"Public life";
 function vP(){if(PCH=='FORMER')return formerH();const h=vPc();return h.replace('<input placeholder="Search',`<button class="${PCH=="FORMER"?"on":""}" onclick="PCH='FORMER';render()">Former &amp; candidates</button><input placeholder="Search`)}
-function formerH(){const ex=[G.gov,G.prs].filter(x=>x&&!x.P),C=G.camp,cands=C?[...C.hop.D,...C.hop.R,C.ind].filter(x=>x&&!x.P&&!chOf(x)&&!x.now&&!ex.includes(x)):[],fm=former().slice(0,48),row=(m,t)=>personCardH(m,t,true);
+const formerCands=()=>{const C=G.camp,ex=[G.gov,G.prs];return C?[...C.hop.D,...C.hop.R,C.ind].filter(x=>x&&!x.P&&!chOf(x)&&!x.now&&!ex.includes(x)):[]};
+// The office someone last held, read from their own career record; "" when the record does not name one.
+function wasOf(m){for(const c of(m.car||[]).slice().reverse()){const t=String(c.t||""),x=/^(?:Became|Chosen as|Took office as) (?:the )?((?:Secretary of|Attorney General|Vice President|President|governor of|Governor of|Lieutenant Governor|[A-Z][a-z]+ (?:Commissioner|Secretary|Director)).*)$/.exec(t)||/^(President|Governor)(?: of [A-Za-z ]+)? until /.exec(t);if(x)return x[1].replace(/^governor/,"Governor").replace(/of ([A-Z]{2})$/,(z,k)=>G.S[k]?"of "+sn(k):z)}
+ return m.lv&&CHN[m.lv]?"Member of the "+CHN[m.lv]:""}
+function formerH(){const ex=[G.gov,G.prs].filter(x=>x&&!x.P),C=G.camp,cands=formerCands(),fm=former().slice(0,48),row=(m,t)=>personCardH(m,t,true),
+  gone=m=>{const w=wasOf(m),s=pstat(m).replace(/^Former officeholder, d/,"D");return w?`${w}${/\d{4}$/.test(s)?". "+s:""}`:pstat(m)};
  const tabs=`<div class="tabs">${CHALL.filter(c=>members(c).length).map(c=>`<button onclick="PCH='${c}';render()">${CHN[c]}</button>`).join("")}<button class="on">Former &amp; candidates</button></div>`;
  return`<div class="former-desk">${tabs}
- <h3 class="ch">In the executive branch</h3><div class="g people-grid former-grid">${ex.map(m=>row(m,m.now)).join("")}</div>
- ${cands.length?`<h3 class="ch" style="margin-top:16px">Candidates in the next election</h3><div class="g people-grid former-grid">${cands.map(m=>row(m,pstat(m))).join("")}</div>`:""}
- <h3 class="ch" style="margin-top:16px">Former officeholders</h3><div class="g people-grid former-grid">${fm.map(m=>row(m,`${pstat(m)}${(m.hi||0)>=2?" · once a statewide figure":""}`)).join("")||"<p class='m'>No one has left office yet.</p>"}</div></div>`}
+ <div class="former-secs"><section><h3 class="ch">In the executive branch</h3><div class="g people-grid former-grid">${ex.map(m=>row(m,m.now)).join("")}</div></section>
+ ${cands.length?`<section><h3 class="ch">Candidates in the next election</h3><div class="g people-grid former-grid">${cands.map(m=>row(m,`Running for ${C&&OFC[contestOffice(C)]?OFC[contestOffice(C)].t.replace(/^State legislative seat$/,"the "+(CHN[C.ch]||"legislature")):"office"}`)).join("")}</div></section>`:""}
+ <section${fm.length>4?` class="wide"`:""}><h3 class="ch">Former officeholders</h3><div class="g people-grid former-grid">${fm.map(m=>row(m,gone(m))).join("")||"<p class='m'>No one has left office yet.</p>"}</div></section></div></div>`}
 
 // CH66: src/career.js and src/office.js are pinned to commit 267 by the offline comparison build.
 // Keep them untouched and add the pure town-hall preview and next-cycle calendar replacements here.

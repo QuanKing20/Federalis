@@ -15,7 +15,9 @@ function sxParas(t){
   const P=[];let n=0;for(const z of out){if(!P.length||n>=2||/^[A-Z][A-Za-z ]{2,24}:\s/.test(z)){P.push([z]);n=1}else{P[P.length-1].push(z);n++}}
   return P.map(q=>q.join(" ")).filter(Boolean);
 }
-function sxDecisionBody(s,a){return a.body===s.why?"":sxParas(a.body).map(q=>`<p class="decision-body">${esc(q)}</p>`).join("")}
+function sxDecisionBody(s,a){if(a.body===s.why)return"";const P=sxParas(a.body),H=L=>L.map(q=>`<p class="decision-body">${esc(q)}</p>`).join("");
+ // the yearly plan opens with why it is here; where you stand in numbers is one press away, so the answers are not under four paragraphs
+ return s.k=="out"&&P.length>2?H(P.slice(0,1))+`<details class="decision-more"><summary>Where you stand</summary>${H(P.slice(1))}</details>`:H(P)}
 // A decision is the page's headline, not a footnote under a timeline: what is being decided,
 // the deadline, the body, and every option with its real cost printed on the key.
 function sxDecH(s){const st=sxStatus(s),a=st.a;if(!a)return st.k==="outcome"?"":`<p class="m dec0">${st.k==="wait"?"You have made your move. The people involved will respond; watch the file and the papers.":st.k==="read"&&s.sc!=G.home?"This is not your state's case. You can follow it here and weigh in below.":"Nothing needs your decision right now. The case is developing, and you will be told when it does."}</p>`;

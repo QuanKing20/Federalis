@@ -346,7 +346,7 @@ STY.con={gap:3,title:s=>{const a=s.cast.a,d=a&&AGD.find(x=>x[0]==a.id),nm=sxWho(
   else if(!d.res&&s.stg==1&&age>=3)sxEnd(s,`${c.nm}’s case dragged on without a decision.`)},
  ask(s){const d=s.d,a=agOf(d.l,d.aid),c=who(s.cast.c.id);if(!a||!c||s.stg>0||d.res||G.off<0)return null;const h=headOf(a),opts=[];
   opts.push({id:"call",l:`Call ${h?h.nm:"the agency"} about the case (1 slot)`});
-  opts.push({id:"staff",l:"Put your own staff on the file ("+omny(10)+")",lock:sxLock((G.bud||0)>=10,"your office budget is too low")});
+  opts.push({id:"staff",l:"Have your office chase the file ("+omny(10)+")",lock:sxLock((G.bud||0)>=10,"your office budget is too low")});
   opts.push({id:"hear",l:"Use an oversight hearing to ask about caseloads (1 slot)",lock:sxLock(PLLEG()&&sxLv()==d.l,"only a member of that government’s legislature can")});
   opts.push({id:"order",l:"Direct the agency to expedite it",lock:sxLock(PLGOV()&&d.l=="S"||G.off==2&&d.l=="F","only the chief executive directs this agency")});
   opts.push({id:"press",l:"Tell a reporter about the case"});opts.push({id:"ign",l:"Refer them to the agency help line"});
@@ -450,7 +450,7 @@ function citizenStart(k,pri){const me=G.me,h=G.S[G.home],i=G.leg.indexOf(me),pp=
 STY.out={gap:2,once:0,title:s=>G.me.cit&&!G.me.held?"Make your name in the district":"Out of office: what now?",
  scan(){if(G.off>=0||sxOpen().some(x=>x.k=="out"))return[];return[{key:"out",sc:G.home,w:3,cool:2,go:()=>STY.out.mk()}]},
  mk(){const ex=sxOpen().find(x=>x.k=="out");if(ex)return null;oo().eps=(oo().eps||0)+1;const lost=G.me.lost||0,cit=G.me.cit&&!G.me.held,j=G.sx.jr.find(x=>x.beat=="government")||G.sx.jr[0];
-  const t=sxMake("out",G.home,{j:{k:"j",id:j.id}},{n:0},`${cit?"You have never held office and almost nobody knows your name. ":"You hold no office. "}${lost?`You have lost ${lost} race${lost>1?"s":""}. `:""}Standing now comes from slow work: ${cit?"neighbors who know you, ":""}party colleagues who remember you, groups that trust you, reporters who quote you and voters who see you in the district. None of it is automatic, and ${cit?"nobody owes you the seat":"a comeback is never guaranteed"}.`,{});t.ll=ooPick(t);t.t=STY.out.title(t);sxLog(t,cit?"You begin with nothing but a plan. The seat belongs to someone else.":"The seat belongs to someone else. The next election is the next chance.");return t},
+  const t=sxMake("out",G.home,{j:{k:"j",id:j.id}},{n:0},`${cit?"You have never held office, and few voters know your name. ":"You hold no office. "}${lost?`You have lost ${lost} race${lost>1?"s":""}. `:""}Standing now comes from slow work: ${cit?"neighbors who know you, ":""}party colleagues who remember you, groups that trust you, reporters who quote you and voters who see you in the district. None of it is automatic, and ${cit?"nobody owes you the seat":"a comeback is never guaranteed"}.`,{});t.ll=ooPick(t);t.t=STY.out.title(t);sxLog(t,cit?"You begin with nothing but a plan. The seat belongs to someone else.":"The seat belongs to someone else. The next election is the next chance.");return t},
  urgent:()=>false,step(s){if(G.off>=0)sxEnd(s,/^Make your name/.test(s.t||"")?"You won office.":"You are back in office.");else if(G.me.cit&&!G.me.held){s.used={};s.t=STY.out.title(s)}else{
    // Out of office the work never stops, least of all in an election year: each quarter offers the recurring jobs again (with diminishing returns, see ooRec)
    // and every fourth quarter the year rolls over instead of the desk closing for two quarters.

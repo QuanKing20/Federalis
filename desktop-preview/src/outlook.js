@@ -33,7 +33,7 @@ function cxaPassed(b,ch,path,r){if(path=="susp")return suspOK(r)?1:0;if(ch=="USS
 function cxaCase(cid){const c=(G.con||[]).find(x=>x.id==cid);return c?{q:`${c.nm}’s case is closed next quarter`,num:false,read:()=>{const z=G.con.find(x=>x.id==cid);if(!z||!z.cs)return null;delete z.ck;G.n.q++;caseTick();return z.ck?1:0}}:null}
 
 // low, high: the answer with every die loaded; fair: the honest tries. Settled only when all of them agree.
-const CXAW=["not as things stand","a long shot","unlikely","could go either way","likely","very likely","yes, as things stand"];
+const CXAW=["no chance as things stand","a long shot","unlikely","could go either way","likely","very likely","yes, as things stand"];
 function cxaLevel(low,high,fair){const f=fair.filter(v=>v!=null);if(f.length<fair.length/2||!f.length)return null;const p=f.reduce((a,b)=>a+b,0)/f.length;if((p==0||p==1)&&low===p&&high===p)return p?6:0;return p<=.1?1:p<=.35?2:p<.65?3:p<.9?4:5}
 const cxaMore=(low,high,fair)=>fair.length<5||fair.length<12&&!(fair.every(v=>v===fair[0])&&low===fair[0]&&high===fair[0]);
 function cxaH(a,card){if(!a)return"";if(a.num)return a.n==null?"":`<p class="chx-aim"><span>${a.say(a.n)}</span></p>`;if(a.lv==null)return"";const on=[0,1,2,3,4,5,5][a.lv];
