@@ -68,7 +68,7 @@
     ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">Briefing room · ${E(Q(G.n.q))}</small></div>${counts(g)}</div>`;
     const body = el("div", "ch67-sa-body"), list = el("nav", "ch67-list"); list.setAttribute("aria-label", "Files");
     const row = (s, st) => { const stt = sxStatus(s), b = el("button", "ch67-file" + (sel && sel.id === s.id ? " on" : ""));
-      b.type = "button"; b.style.setProperty("--k", kc(s)); if (sel && sel.id === s.id) b.setAttribute("aria-current", "true");
+      b.type = "button"; b.dataset.sid = s.id; b.style.setProperty("--k", kc(s)); if (sel && sel.id === s.id) b.setAttribute("aria-current", "true");
       b.innerHTML = `<small>${E(cat(s))} · ${E(where(s))}</small><b>${E(s.t || "")}</b><span class="${stt.k}">${E(stt.k === "decide" ? dueTxt(stt) : stt.k === "wait" ? "Awaiting response" : stt.k === "outcome" ? "Closed " + Q(s.end) : s.sc === G.home ? "Briefing" : "Following")}</span>`;
       b.addEventListener("click", () => { SXV = s.id; render(); }); return b; };
     const sect = (title, arr) => { if (!arr.length) return; const h = el("h3", "", E(title) + " <i>" + arr.length + "</i>"); list.append(h); arr.forEach(s => list.append(row(s))); };
@@ -94,7 +94,7 @@
     const g = groups(), ws = el("div", "ch67-ws ch67-sb");
     ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">Agenda · ${E(Q(G.n.q))}</small></div>${counts(g)}</div>`;
     const body = el("div", "ch67-sb-body"), agenda = el("section", "ch67-agenda"); agenda.setAttribute("aria-label", "Agenda");
-    const card = (s, open) => { const st = sxStatus(s), a = el("article", "ch67-card " + st.k); a.style.setProperty("--k", kc(s));
+    const card = (s, open) => { const st = sxStatus(s), a = el("article", "ch67-card " + st.k); a.style.setProperty("--k", kc(s)); a.dataset.sid = s.id;
       a.innerHTML = `<header><small>${E(cat(s))} · ${E(where(s))}</small><span class="stamp ${s.open ? "" : "res"}">${E(st.stamp)}</span></header><h3>${E(s.t || "")}</h3>${last(s).t ? `<p class="ch67-now"><small class="m">${E(last(s).d || "")}</small> ${E(last(s).t)}</p>` : ""}${st.k === "decide" ? `<div class="ch67-due">${E(dueTxt(st))}</div>` + sxDecH(s) : ""}${st.k === "wait" ? `<p class="m">You have made your move. The people involved will respond.</p>` : ""}${weigh(s)}`;
       try { const pc = Object.values(s.cast || {}).find(c => c.k == "p" && who(c.id)), pm = pc ? who(pc.id) : null; if (pm) { a.classList.add("has-face"); const fb = el("button", "lnk ch67-face"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile")); fb.setAttribute("onclick", "openPro(" + pm.id + ")"); fb.innerHTML = portrait(pm, 150); if (pm.out && pm.out.how === "died") { fb.classList.add("dead"); fb.insertAdjacentHTML("beforeend", "<em class=\"ch67-dead\">Died</em>"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile") + " (deceased)"); } a.prepend(fb); } } catch (e) { /* the card still shows without a face */ }
       const d = el("details", "ch67-rec"); if (open) d.open = true; d.innerHTML = `<summary>The file: people, stakes, record</summary>${brief(s)}${sxPartH(s)}<h4>Chronology</h4>${chron(s)}`; a.append(d); return a; };
