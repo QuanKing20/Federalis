@@ -168,6 +168,17 @@ const RepublicSaveStore=(()=>{
     }finally{db.close()}
    });
   }
+  // Deleting is allowed only for kept careers (R1-R8), and only when the caller asks: the game never calls this by itself.
+  async function discard(k){
+   k=validSlot(k);if(!/^R[1-8]$/.test(k))throw Error("Only a kept career can be deleted");
+   return queue(async()=>{
+    const db=await open();
+    try{
+     await new Promise((resolve,reject)=>{let tx;try{tx=begin(db,"readwrite");tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error||Error("Save transaction aborted"));tx.onerror=()=>{};tx.objectStore("slots").delete(k)}catch(e){if(tx)try{tx.abort()}catch(_){}reject(e)}});
+     pendingReads.delete(k);observed.delete(k);return true;
+    }finally{db.close()}
+   });
+  }
   // Batch read keeps the same per-slot validation and observation semantics as read().
   function readBatch(keys,{observe=true}={}){
    const ks=batchKeys(keys);
@@ -215,7 +226,7 @@ const RepublicSaveStore=(()=>{
    return seen.revision===(record.revision===undefined?0:record.revision);
   }
   function forget(k){k=validSlot(k);pendingReads.delete(k);observed.delete(k)}
-  return {write,keep,canReplace,read,peek,readBatch,peekBatch,readLegacy,acknowledge,forget};
+  return {write,keep,discard,canReplace,read,peek,readBatch,peekBatch,readLegacy,acknowledge,forget};
  }
  return {create};
 })();

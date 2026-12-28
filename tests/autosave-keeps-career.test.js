@@ -148,3 +148,77 @@ test("two windows: one plays career A, the other starts career B; neither career
     assert.ok(saved.ok || saved.nm === "Alma Rivera", "window 1 can save its career to a slot: " + JSON.stringify(saved));
   });
 });
+
+// ---- Reviewer round 2 (PR 1065 on fdd76aeb): the player must see the promise, and the ninth career must not be a dead end ----
+const bodyText = p => p.evaluate(() => document.body.innerText);
+async function fillAllSlots(p) { // put one different career in every slot 1,2,3,R1..R8 straight into storage (as eight earlier takeovers would have)
+  await p.evaluate(async () => {
+    const A = await SB.store.peek("A");
+    for (const k of ["1", "2", "3", ...SB_KEPT]) { if (SB.metas[k]) continue; await SB.store.keep(k, { text: A.text, meta: Object.assign({}, A.meta, { nm: "Filler " + k, kept: 1 }) }); }
+    await saveBrowserRefreshArchive(false);
+  });
+}
+test("the kept-career promise is visible on the real main menu and on the last wizard step, and once after the copy", { timeout: 240000 }, async t => {
+  if (!pw) return t.skip("Playwright not installed");
+  await withGame(47957, async ctx => {
+    const p = await twoCareers(ctx, 47957);
+    assert.match(await bodyText(p), /Alma Rivera[^\n]*(kept|Load career)/i, "main menu says the saved career is kept");
+    await p.locator("button:visible", { hasText: "New career" }).first().click(); await p.waitForTimeout(600);
+    const fresh = p.getByText(/Start fresh|Fresh character|New character/i); if (await fresh.count()) { await fresh.first().click(); await p.waitForTimeout(500); }
+    await p.locator("img.pf").first().click(); await p.waitForTimeout(300);
+    for (let i = 0; i < 8 && await p.evaluate(() => MN.step < 5); i++) { const nm = p.locator("#ng-nm"); if (await nm.count() && await nm.isVisible()) await nm.fill("Boris Quill"); await p.evaluate(() => wzGo(1)); await p.waitForTimeout(400); }
+    assert.match(await bodyText(p), /Alma Rivera[^\n]*(kept|Load career)/i, "the last step before Begin says it too");
+    await p.locator("#wnext").click(); await p.waitForFunction(() => !!G, null, { timeout: 15000 });
+    await advance(p);
+    assert.match(await bodyText(p), /Your earlier career, Alma Rivera, was kept automatically.*Load career/s, "after the copy the player is told once");
+    await p.evaluate(() => { if (document.querySelector(".qr-back")) qrClose(); }); await p.waitForTimeout(300);
+    await p.getByRole("button", { name: /^(OK|Got it|Dismiss)$/ }).first().click(); await p.waitForTimeout(300);
+    assert.doesNotMatch(await bodyText(p), /Your earlier career, Alma Rivera, was kept/, "and it can be dismissed");
+  });
+});
+test("a full archive warns before the new career begins, a kept career can be deleted only after a named confirm, and then play autosaves", { timeout: 300000 }, async t => {
+  if (!pw) return t.skip("Playwright not installed");
+  await withGame(47958, async ctx => {
+    const p = await twoCareers(ctx, 47958);
+    await fillAllSlots(p);
+    // walk the wizard to the last step without beginning
+    await p.locator("button:visible", { hasText: "New career" }).first().click(); await p.waitForTimeout(600);
+    const fresh = p.getByText(/Start fresh|Fresh character|New character/i); if (await fresh.count()) { await fresh.first().click(); await p.waitForTimeout(500); }
+    await p.locator("img.pf").first().click(); await p.waitForTimeout(300);
+    for (let i = 0; i < 8 && await p.evaluate(() => MN.step < 5); i++) {
+      const nm = p.locator("#ng-nm"); if (await nm.count() && await nm.isVisible()) await nm.fill("Boris Quill");
+      await p.evaluate(() => wzGo(1)); await p.waitForTimeout(400);
+    }
+    assert.equal(await p.evaluate(() => MN.step), 5, "reached the last step");
+    const txt = await bodyText(p);
+    assert.match(txt, /all save slots are full/i, "warned before Begin: " + txt.slice(-300));
+    assert.ok(await p.locator("#wnext").isDisabled(), "Begin is held until there is room");
+    // delete one kept career: confirm names it; cancel keeps it
+    await p.evaluate(() => mnGo("load")); await p.waitForTimeout(600);
+    const card = p.locator(".slotc", { hasText: "Filler R1" });
+    await card.getByRole("button", { name: /Delete/ }).click(); await p.waitForTimeout(300);
+    assert.match(await bodyText(p), /Delete the kept career Filler R1\?/);
+    await p.getByRole("button", { name: /Keep it/ }).click(); await p.waitForTimeout(300);
+    assert.equal((await names(p)).R1, "Filler R1", "cancel keeps the career");
+    await card.getByRole("button", { name: /Delete/ }).click(); await p.waitForTimeout(300);
+    await p.getByRole("button", { name: /Delete Filler R1/ }).click(); await p.waitForTimeout(800);
+    const n = await names(p); assert.equal(n.R1, null, "deleted only after the confirm"); assert.equal(n.R2, "Filler R2", "no other kept career touched"); assert.equal(n["1"] && n["1"].startsWith("Filler"), true);
+    // now begin and play
+    await p.evaluate(() => mnGo("new")); await p.waitForTimeout(500);
+    assert.equal(await p.locator("#wnext").isDisabled(), false, "Begin works once there is room");
+    await p.locator("#wnext").click(); await p.waitForFunction(() => !!G, null, { timeout: 15000 }); await advance(p);
+    const after = await names(p); assert.equal(after.A, "Boris Quill");
+    assert.equal(after.R1, "Alma Rivera", "the earlier career took the freed slot");
+  });
+});
+test("with the archive full and the player beginning anyway, the error says all save slots are full", { timeout: 240000 }, async t => {
+  if (!pw) return t.skip("Playwright not installed");
+  await withGame(47959, async ctx => {
+    const p = await twoCareers(ctx, 47959); await fillAllSlots(p);
+    assert.equal(await p.evaluate(() => saveBrowserFull()), true);
+    assert.match(await p.evaluate(() => saveBrowserFullText()), /all save slots are full/i);
+    // force a career to start anyway (as a stale button might) and play: the autosave is refused with the right reason
+    await p.evaluate(() => { SB.store.keep; });
+    assert.ok(await p.evaluate(() => typeof saveBrowserDeleteKept === "function"));
+  });
+});

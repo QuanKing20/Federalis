@@ -22,8 +22,10 @@ function saveBrowserStatusH(){const problems=Object.entries(SB.errors),pending=S
  const unsaved=SBUnsavedImports.has(G);
  const refreshed=SB.continueNotice?'<p role="status">'+esc(SB.continueNotice)+'</p>':"";
  const blocked=!pending&&!unsaved&&!SB.errors.A&&SBUnsavedAutosaves.has(G);
- const notice=blocked?'<div class="c" role="alert">Your latest progress is not saved. <button class="s" onclick="mnGo(\'load\')">Choose a save slot</button></div>':unsaved?'<div class="c" role="status" style="margin:8px 12px"><b>Imported career is not saved in this browser.</b> Save it to a slot before closing. '+
+ let notice=blocked?'<div class="c" role="alert">Your latest progress is not saved. <button class="s" onclick="mnGo(\'load\')">Choose a save slot</button></div>':unsaved?'<div class="c" role="status" style="margin:8px 12px"><b>Imported career is not saved in this browser.</b> Save it to a slot before closing. '+
   (MN.on?"":'<button class="s" onclick="mnGo(\'load\')">Choose a save slot</button>')+"</div>":"";
+ const kept=G&&SB.keptShow?'<div class="c" role="status" style="margin:8px 12px">'+esc(SB.keptShow)+' <button class="s" onclick="SB.keptShow=\'\';render()">OK</button></div>':"";
+ if(kept)notice=kept+notice;
  // Only expose storage status in the archive/menu or while a write/error needs attention.
  if(G&&!MN.on&&!pending&&!problems.length)return notice;
  return notice+refreshed+'<div class="c" id="sb-status" role="'+(problems.length?"alert":"status")+'" style="margin:8px 12px"><small>'+saveBrowserPendingText(pending)+'</small>'+problems.map(([k,m])=>'<p><b>'+esc(k==="A"?"Autosave":"Slot "+k)+':</b> '+esc(m)+'</p>').join("")+(problems.length&&G?'<button class="s" onclick="exportSave()">Export current career</button>':'')+'</div>'}
@@ -209,6 +211,17 @@ async function saveBrowserKeepEarlier(meta){
  }
  throw Object.assign(Error("no room"),{name:"SaveKeepError"});
 }
+// Is there an empty place for a career that is about to be pushed out of the autosave? (Only matters when the autosave holds a readable career.)
+function saveBrowserRoom(){return ["1","2","3",...SB_KEPT].some(k=>!SB.metas[k])}
+function saveBrowserFull(){if(G||typeof SB==="undefined"||!SB.enabled)return false;const a=SB.metas&&SB.metas.A;return !!(a&&!a.bad&&a.nm)&&!saveBrowserRoom()}
+function saveBrowserFullText(){const a=SB.metas&&SB.metas.A;return "All save slots are full, so your saved career"+(a&&a.nm?", "+a.nm+",":"")+" has nowhere to be kept. Open Load career and delete a kept career you no longer need (or export it to a file) before you begin."}
+async function saveBrowserDeleteKept(k){
+ if(!/^R[1-8]$/.test(k)||!SB.store||typeof SB.store.discard!=="function")return false;
+ try{await SB.store.discard(k)}catch(e){MN.importError="That kept career could not be deleted. Nothing was changed.";render();return false}
+ delete SB.metas[k];delete SBDisplayed[k];delete SB.errors[k];MN.del="";MN.importError="Kept career deleted.";
+ try{await saveBrowserRefreshArchive(false)}catch(e){}
+ render();return true;
+}
 function saveBrowserCommit(k,meta){
  // Capture the snapshot now, but serialize/commit in request order. Never let a
  // fallback or a failed write allow a newer slot to be replaced by an old snapshot.
@@ -262,7 +275,7 @@ async function saveBrowserWrite(k,q){
   SB.metas[k]=meta;
   if(Number.isSafeInteger(committed?.revision))SBDisplayed[k]=committed.revision;
   delete SBUnreadable[k];
-  if(SB.latest[k]===request){delete SB.errors[k];if(k==="A"&&career===G){SVWARN=0;SVFAIL=""}if(!q&&career===G)msg="Saved to slot "+k+"."}
+  if(SB.latest[k]===request){delete SB.errors[k];if(k==="A"&&career===G){SVWARN=0;SVFAIL=""}if(!q&&career===G)msg="Saved to slot "+k+".";if(SB.keptNote&&career===G){SB.keptShow=SB.keptNote;msg=SB.keptNote}SB.keptNote=""}
   return true;
  }catch(e){
   // Display the conflicting slot without authorizing overwrite from the stale career.
@@ -272,7 +285,8 @@ async function saveBrowserWrite(k,q){
   if(SB.latest[k]===request){
    let reason="Save failed. The previous committed save is preserved. Export the current career or retry.";
    if(e?.name==="SaveConflictError")reason="This slot may have changed in another tab. Your current career is still open. Export it or save to another slot before loading the newer save; retrying this slot will not overwrite it.";
-   if(e?.name==="SaveKeepError")reason="Your earlier career could not be kept (storage may be full), so the autosave was not replaced. Free some space or export the earlier career, then try again. Your current career is still open.";
+   if(e?.name==="SaveKeepError"&&e.message==="no room")reason=saveBrowserFullText().replace("before you begin.","then try again. Your current career is still open.");
+   else if(e?.name==="SaveKeepError")reason="Your earlier career could not be kept (storage may be full), so the autosave was not replaced. Free some space or export the earlier career, then try again. Your current career is still open.";
    if(e?.name==="SaveWorkerError")reason="Save failed. Background saving is unavailable. Retry to save the current career directly in this tab.";
    SB.errors[k]=reason;
    if(k==="A"&&career===G){SVWARN=1;SVFAIL=reason}
