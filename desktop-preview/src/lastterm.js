@@ -26,7 +26,7 @@ const ltWhere=()=>G.off==2?"the nation":G.off==1?"the state":"the chamber";
 function ltTick(){const L=ltOn();if(!L)return;const me=G.me,R=ltRec(),k=L.yr;
  if(!R["a"+k]){R["a"+k]=G.n.q;const x=ltBill();
   if(x){const{b,heir}=x;post("lt",{key:"ltA"+k,sub:"ltbill",tag:"Your last bill",bill:b.id,mid:heir?heir.id:null,pri:18,dl:3,
-   t:`Your last bill: “${b.t}”`,body:`${LTWHY[L.why]} You hold the seat until the winner is sworn in, ${L.left>1?`about ${L.left} quarters`:"one quarter"} from the election, and “${b.t}” is the bill of yours closest to passing. ${heir?`${ltNm(heir)} (${heir.p}) is a co-sponsor and would carry it if you left it behind.`:"No co-sponsor would carry it, so it dies when your term ends."}`,
+   t:`Your last bill: “${b.t}”`,body:`${LTWHY[L.why]} You hold the seat until the winner is sworn in, ${L.left>1?`${L.left} quarters`:"one quarter"} before the election, and “${b.t}” is the bill of yours closest to passing. ${heir?`${ltNm(heir)} (${heir.p}) is a co-sponsor and would carry it if you left it behind.`:"No co-sponsor would carry it, so it dies when your term ends."}`,
    why:"Pressing costs one schedule slot and makes the chair and the leader weigh it now. Handing it on keeps it alive but it is no longer yours: the colleague who carries it gets the credit.",
    opts:[{id:"ltpress",l:"Press it to a vote before you leave"},...(heir?[{id:"ltcarry",l:`Hand it to ${heir.nm}`}]:[]),{id:"ltride",l:"Let it ride"}]})}
   else R.a0=1;
