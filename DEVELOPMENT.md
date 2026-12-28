@@ -1,3 +1,9 @@
+## Dec 28 WHO BECOMES GOVERNOR, STATE BY STATE (`claude/project-thread-53dljc`)
+
+- 2026-12-28: when the home governor dies, is removed, wins the presidency or (the player) wins a seat in Congress, the successor and the length of service follow the state's constitution, read for all fifty (docs/research/lieutenant-governors.md). West Virginia's first in line is the President of the Senate. Ten states (GA, ME, NH, NJ, OR, TN, UT, WA, WV, WY) elect someone early for the rest of the term when the vacancy is early enough: `GVVAC`/`gvEarly`/`gvVacant` in campaign.js set the optional `G.gvx`, `govUpC` includes it, and `govRegC` stays the plain schedule. Tests: `tests/lieutenant-governor.test.js`.
+- 2026-12-28 (People page): the leaders' titles under the round paintings are 12px in normal case (9.6px capitals before) and use the full column, so a committee title takes two lines. This was the hosted-only failure of "every tab and fold stays readable".
+- Known: `autosave-keeps-career` and `launcher-session` can fail on hosted runs with a port already in use; the saves work (`claude/project-thread-0hblkw`) moves those ports.
+
 ## Dec 28 AUTOSAVE NEVER LOSES AN EARLIER CAREER (`claude/project-thread-0hblkw`, on `claude/casting-preview-next` c8b02fb4)
 
 - 2026-12-28 (saves): going back to older saves of one career keeps a single "furthest along" kept copy (`keptFurthest`): skipped when any slot of that career is already as far along, refreshed in place when the autosave is further (`SB.store.refreshKept`, kept slots R1-R8 only); hand-saved slots are never touched.

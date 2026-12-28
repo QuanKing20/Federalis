@@ -72,3 +72,55 @@ test("a governor elected President hands the state to the lieutenant governor, w
 test("when nobody is next in line of the same party, someone new is appointed and the news still says why", () => {
   const g = mk("OH", 24); const b = g.run(`(()=>{G.lt=null;setExec("pres",G.gov,"defeated");return G.news.find(x=>x.h===G.gov.nm+" becomes governor of Ohio").b})()`); assert.match(b, /the new appointee, takes over/);
 });
+// ---- who is first in line and for how long, state by state (docs/research/lieutenant-governors.md; the fifty constitutions, read 2026-12-28)
+const EARLY = ["GA", "ME", "NH", "NJ", "OR", "TN", "UT", "WA", "WV", "WY"];
+test("the first in line has the right title in all fifty states", () => {
+  const g = mk("OH", 24), t = JSON.parse(g.run("JSON.stringify(Object.fromEntries(Object.keys(G.S).map(s=>[s,ltTitle(s)])))"));
+  const other = Object.fromEntries(Object.entries(t).filter(([, x]) => x !== "Lieutenant Governor"));
+  assert.equal(Object.keys(t).filter(s => s !== "DC").length, 50);
+  assert.deepEqual(other, { ME: "President of the Senate", NH: "President of the Senate", WV: "President of the Senate", OR: "Secretary of State", WY: "Secretary of State" });
+});
+test("an early election is called in exactly the ten states whose constitution or statute asks for one, and in the right year", () => {
+  const g = mk("OH", 24);
+  assert.deepEqual(JSON.parse(g.run("JSON.stringify(Object.keys(GVVAC).sort())")), EARLY);
+  const early = (st, yr, qtr) => g.run(`G.n.q=${(yr - 2027) * 4 + qtr - 1};gvEarly("${st}")`);
+  // [state, year and quarter the office falls vacant, year of the early election or 0 when the successor stays to the regular one]
+  for (const [st, y, q, want] of [
+    ["GA", 2027, 1, 2028], ["GA", 2028, 3, 2028], ["GA", 2028, 4, 0], ["GA", 2029, 2, 0],   // elected 2026 and 2030
+    ["OR", 2027, 2, 2028], ["OR", 2029, 1, 0], ["WY", 2028, 1, 2028], ["WY", 2030, 1, 0],
+    ["NJ", 2030, 1, 2030], ["NJ", 2030, 4, 2031], ["NJ", 2032, 2, 2032], ["NJ", 2032, 4, 0], // elected 2029 and 2033
+    ["ME", 2027, 4, 2028], ["ME", 2028, 1, 2028], ["ME", 2028, 2, 0],                       // 90 days before the June primary
+    ["TN", 2028, 2, 2028], ["TN", 2028, 3, 0], ["TN", 2027, 1, 2028],                        // eighteen months
+    ["UT", 2029, 4, 2030], ["UT", 2030, 1, 0],                                             // first year; elected 2028 and 2032
+    ["WA", 2029, 1, 2030], ["WA", 2030, 3, 2030], ["WA", 2030, 4, 0], ["WA", 2031, 2, 0],
+    ["WV", 2029, 3, 2030], ["WV", 2030, 3, 2030], ["WV", 2031, 1, 0], ["NH", 2029, 1, 0],
+    ["OH", 2027, 1, 0], ["FL", 2027, 1, 0], ["CT", 2027, 1, 0], ["AZ", 2027, 1, 0], ["VT", 2027, 1, 0]]) assert.equal(early(st, y, q), want, `${st} ${y} Q${q}`);
+});
+test("careers on the original election calendar never have a governor's race moved", () => {
+  const g = mk("GA", 24); g.run("delete G.cal"); assert.equal(g.run("gvEarly('GA')"), 0);
+});
+test("in Georgia the successor serves until an early election, which is held, and the regular schedule goes on", () => {
+  const g = mk("GA", 24); g.run("ltEnsure();govDies(G.gov)");
+  assert.match(g.run("G.news.find(x=>/^Governor .* dies$/.test(x.h)).b"), /the Lieutenant Governor.*took the oath of office and will serve as governor until voters choose someone in November 2028 for the rest of the term/);
+  assert.deepEqual([g.run("govUpC('GA',2028)"), g.run("govUpC('GA',2030)"), g.run("govUpC('OR',2028)"), g.run("calNext('gov')")], [true, true, false, 2028]);
+  assert.equal(g.run("calTerm('GA','gov')"), "Rest of the current term, to January 2031");
+  assert.match(g.run("avail('gov',2028).why"), /early, for the rest of the current term/);
+  g.run("for(let i=0;i<8&&G.n.q<7;i++)tick(1)"); assert.equal(g.run("G.n.q"), 7);
+  assert.ok(g.run("G.news.some(x=>/governor/i.test(x.h+x.b)&&/won the gubernatorial|won the governor|governor.s race|race for governor|governor race/i.test(x.h+x.b))"), "the race was reported");
+  assert.equal(g.run("!!G.gvx"), false); assert.equal(g.run("calNext('gov')"), 2030); assert.equal(g.run("calTerm('GA','gov')"), "Four-year term");
+});
+test("West Virginia's president of the senate acts as governor, and an older save's title is put right without a new person", () => {
+  const g = mk("WV", 24); g.run("ltEnsure()"); const id = g.run("G.lt"), nm = g.run("ltOf().nm"); g.run("ltOf().now='Lieutenant Governor';ltEnsure()");
+  assert.deepEqual([g.run("G.lt"), g.run("ltOf().nm"), g.run("ltOf().now")], [id, nm, "President of the Senate"]);
+  assert.match(g.run("xgSuccH('S')"), /the President of the Senate acts as governor until a new election, or for the rest of the term if three years of it have passed/);
+  g.run("govDies(G.gov)"); assert.match(g.run("G.news.find(x=>/^Governor .* dies$/.test(x.h)).b"), /the President of the Senate, takes over and will act as governor/);
+});
+test("the Executive tab states a rule for every early-election state and the plain rule elsewhere", () => {
+  for (const st of [...EARLY, "OH"]) { const g = mk(st, 24); g.run("ltEnsure()"); const h = g.run("xgSuccH('S')"); (st === "OH" ? assert.doesNotMatch : assert.match)(h, /until (the next|a new)/, st); assert.match(h, /rest of the term/); }
+  const h = mk("OH", 3).run("GT.find(t=>t.id==\"gov-vacancy\").h"); for (const n of ["Georgia", "Maine", "New Hampshire", "New Jersey", "Oregon", "Tennessee", "Utah", "Washington", "West Virginia", "Wyoming"]) assert.ok(h.split("Ten states")[1].split("</p>")[0].includes(n), n);
+});
+test("a player who leaves the governorship for Congress hands it to the lieutenant governor", () => {
+  const g = mk("OH", 24); g.run("(()=>{const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('gov',w,'defeated');G.off=1;G.lt=null;G.ltv=null;ltEnsure()})()");
+  const l = g.run("ltOf().nm"); g.run("govRises(G.gov,'Congress')"); assert.equal(g.run("G.gov.nm"), l);
+  assert.match(g.run("G.news.find(x=>/becomes governor of Ohio/.test(x.h)).b"), /^You leave the governor’s office for Congress\. .* takes over and will serve out the term\.$/);
+});

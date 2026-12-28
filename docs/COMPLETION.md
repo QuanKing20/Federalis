@@ -99,6 +99,7 @@ Status changes are recorded in DEVELOPMENT.md with the date.
 | Vacancies filled by appointment or promotion (`mdSucceed`), governor agendas shaped by their prospects (`alMood`) | Done (slice 4); tests/mind.test.js |
 | Crisis reactions, cross-caucus coalitions among NPC legislators, the player governor's own Senate appointment decision | Open |
 | Law-consequence ledger: each enacted law is tracked at 2, 6 and 12 quarters for jobs, poverty, housing, the treasury (against other states), industries, groups and the voters' verdict (`lawLedger`, `lgRows`, History tab) | Done; tests/lawreact.test.js. Open: ledger for laws NPCs enact, effects on households by income cohort |
+| Governor succession by state: first in line, acting or full governor, early election for the rest of the term in ten states (`GVVAC`, `G.gvx`) | Done; docs/research/lieutenant-governors.md, tests/lieutenant-governor.test.js. Successor is one invented person with the right title; West Virginia and New Hampshire specials wait for November |
 | Governors' term limits: IN/OR/KY sit out one term, MT/WY two, per constitution/statute (`GVGAP`, `m.gz`) | Done; tests/govlimits.test.js. Per-state constitutional text still *to verify* for the other 30 states |
 
 ## Political intelligence sprint (2026-12-06, branch `freebuff/political-intelligence`)

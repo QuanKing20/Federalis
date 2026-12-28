@@ -49,8 +49,11 @@ const calOdd=(st,yr)=>{if(!calOn()||yr%2==0)return false;const c=calOf(st);retur
 function seatUpC(st,ch,yr,m){if(!calOn())return ch=="SS"?yr%4==0:true;const c=calOf(st),p=ch=="SS"?c.up[1]:c.lo[1];const actual=m===G.me&&ch==="SS"&&G.off===3?(G.sen.find(x=>x.P)||m):m;return calPat(p,yr,calCls(actual,st))}
 // does the chamber hold any election in yr?
 function chUpC(st,ch,yr){if(!calOn())return ch=="SS"?yr%4==0:true;const c=calOf(st),p=ch=="SS"?c.up[1]:c.lo[1];return p=="s"?yr%2==0:calPat(p,yr,0)}
-function govUpC(st,yr){if(!calOn())return yr%4==2;return calPat(calOf(st).gv[1],yr,0)}
-const calTerm=(st,k)=>{if(!calOn())return null;const c=calOf(st),n=k=="seat"?c.lo[0]:k=="ss"?c.up[0]:k=="gov"?c.gv[0]:null;return n?(n==2?"Two":"Four")+"-year term":null};
+// the regular schedule for governor, and the same plus an early election for the rest of a vacant term (G.gvx, set by gvVacant in campaign.js; home state only)
+function govRegC(st,yr){if(!calOn())return yr%4==2;return calPat(calOf(st).gv[1],yr,0)}
+const govRest=(st,yr)=>!!(typeof G!=="undefined"&&G&&G.gvx&&G.gvx.st==st&&G.gvx.yr==yr);
+function govUpC(st,yr){return govRegC(st,yr)||govRest(st,yr)}
+const calTerm=(st,k)=>{if(!calOn())return null;if(k=="gov"&&G.gvx&&G.gvx.st==st&&G.gvx.yr>=Y0()){let y=G.gvx.yr+1;while(!govRegC(st,y))y++;return`Rest of the current term, to January ${y+1}`}const c=calOf(st),n=k=="seat"?c.lo[0]:k=="ss"?c.up[0]:k=="gov"?c.gv[0]:null;return n?(n==2?"Two":"Four")+"-year term":null};
 // how the schedule reads to a player (also used by the handbook and the Elections screen)
 function calNote(st){const c=calOf(st),w={e:"every even-numbered year",m:"in midterm years (2030, 2034, …)",p:"in presidential years (2028, 2032, …)",s:"in staggered halves, one class each even-numbered year",o:"every odd-numbered year",o3:"in the odd-numbered year before a presidential election (2027, 2031, …)",o1:"in the odd-numbered year after a presidential election (2029, 2033, …)"},y=n=>n+"-year";
  return`${sn(st)}: lower house ${y(c.lo[0])} terms, elected ${w[c.lo[1]]}; senate ${y(c.up[0])} terms, elected ${w[c.up[1]]}; governor ${y(c.gv[0])} terms, elected ${w[c.gv[1]]}.`+(c.odd?" Some of these offices are on the ballot in odd-numbered years, when no federal election is held.":"")}
