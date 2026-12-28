@@ -7,9 +7,9 @@ const root=process.argv[2]||"desktop-preview";
 let n=0;const ok=(m,f)=>{f();n++;console.log("PASS",m)};
 const g=runtime(root),run=s=>g(s);
 run("render=()=>{};startFresh();newGame("+JSON.stringify({st:"OH",pt:"D",sd:5,nm:"Avery Reed",start:"office",age:42})+")");
-ok("a long-shot Senate candidate raises a tiny fraction of a contender's yield (FEC 2022 Ohio: long shots under $100k, contenders millions)",()=>{
+ok("a 10%-recognition Senate candidate raises a small fraction of a contender's yield (FEC 2022 Ohio: long shots under $100k, contenders millions)",()=>{
  const y=nid=>run(`(()=>{G.run='uss';G.camp=null;ensureCamp(1);const C=G.camp;C.cs[G.me.id].nid=${nid};let t=0;for(let i=0;i<20;i++)t+=fundAmt('uss',i/20);return t/20})()`);
- const lo=y(10),hi=y(90);assert.ok(lo/hi<.03,"10% vs 90%: "+lo/hi)});
+ const lo=y(10),hi=y(90);assert.ok(y(2)/hi<.2,"2% recognition: "+y(2)/hi);assert.ok(lo/hi<.2,"10% vs 90%: "+lo/hi)});
 ok("fundRatio is 1 when no race is open and never above 1",()=>{
  run("G.camp=null");assert.equal(run("fundRatio('uss')"),1);run("G.run='uss';ensureCamp(1)");const r=run("fundRatio('uss')");assert.ok(r>0&&r<=1,String(r))});
 ok("final push: default spends everything; chosen share is kept and persists for this contest only",()=>{

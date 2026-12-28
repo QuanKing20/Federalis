@@ -361,15 +361,15 @@ function hqHire(r,on){const C=G.camp,q=hqQuote(r,C);if(!q||!C||C.dead){msg="Staf
 // raises about 5% of the full yield, one known to half the state about a quarter, a household name all of it. Calibration (opened 2026-12-28): New York Lt. Gov. Delgado, a statewide
 // official challenging Gov. Hochul, raised $1.2M in six months against her $5.5M (22%; wamc.org/2026-01-19/gov-hochul-has-a-big-fundraising-lead-but-nys-public-finance-could-close-the-gap);
 // New Hampshire's unknown 2022 primary challengers to Gov. Sununu raised under $7,500 each against his $814,000 (<1%; nhpr.org/nh-news/2022-06-23/...). Reads state only, draws nothing.
-// Donors also follow a candidate's chances: a slot yields in proportion to the candidate's published standing against the strongest rival (primary: the primary poll; general: the two-way poll),
-// capped at 1. FEC receipts for the 2022 Ohio Senate field (api.open.fec.gov, read 2026-12-28): Ryan $57.8M, Vance $16.0M, Timken $8.7M, Mandel $3.2M, Harper (little-known Democratic challenger) $1.3M,
+// Donors follow recognition (linear) and, gently, chances so an underdog can climb: yield = recognition (floor 0.15) x (0.7 + 0.3 x sqrt(published standing against the strongest rival, capped at 1)). Work raises recognition and standing, which raises the yield.
+// FEC receipts for the 2022 Ohio Senate field (api.open.fec.gov, read 2026-12-28): Ryan $57.8M, Vance $16.0M, Timken $8.7M, Mandel $3.2M, Harper (little-known Democratic challenger) $1.3M,
 // Patel $86k, Holt $19k, Johnson $3.9k, Taylor $1k: contenders raise millions, long shots a few thousand to under $100k, 0.01 to 0.3% of a typical Senate race's cost.
 // The final push: how much of the account goes into election-week ads (at the rush rate) and how much is kept for the next campaign. The player chooses; the default spends everything
 // unless an incumbent is clearly ahead in the last published poll (lead beyond twice the margin of error), when half is kept. The choice belongs to one contest (a new campaign resets it).
 function fpShare(C){if(!C||C.sp)return 1;if(G.fp&&G.fp.cid===C.id)return G.fp.v;const p=typeof pwPub=="function"?pwPub(C):null;return C.seat===G.me&&p&&p.you-p.opp>2*p.moe?.5:1}
 function fpSet(v){const C=G.camp;if(!C||C.dead)return;G.fp={cid:C.id,v:cl(+v||0,0,1)};render()}
 function fundRatio(k){const C=G.camp;if(!C||C.dead||!C.k||contestOffice(C)!==k||!inRace(C))return 1;try{const b=pwBallot(pwRace(),pwTrue()),me=b.field.find(c=>c.you),top=Math.max(0,...b.field.filter(c=>!c.you).map(c=>c.sh));return me&&top>0?cl(me.sh/top,0,1):1}catch(e){return 1}}
-function fundViab(k){if(k!="gov"&&k!="uss"&&k!="pres")return 1;const n=typeof pwNid=="function"?pwNid():G.me.nid;const v=cl((n==null?G.me.nid||0:n)/100,0,1);return Math.max(.001,v*v*fundRatio(k))}
+function fundViab(k){if(k!="gov"&&k!="uss"&&k!="pres")return 1;const n=typeof pwNid=="function"?pwNid():G.me.nid;const v=cl((n==null?G.me.nid||0:n)/100,0,1);return Math.max(.001,Math.max(.15,v)*(.7+.3*Math.sqrt(fundRatio(k))))}
 function fundAmt(k,r){const ally=CHALL.flatMap(members).filter(m=>!m.P&&m.rel>20).length,gs2=GROUPS.reduce((a,g)=>a+Math.max(0,G.grp[g[0]].rel)/25,0);return Math.max(.01,Math.round((12+r*18+ally*1.2+gs2)*FS[k]*(G.off<0?.7:1)*(G.n.pp==G.me.p&&k=="pres"?1.1:1)*(1+instLead().pts*.025)*fundViab(k)*100)/100)}
 // The Office desk's election forecast (pure: reads state, draws no random numbers, changes nothing). A sitting official is a candidate by default, so the question is whether the money will be there on election day.
 // Cost benchmark = the game's own "well funded" line (UNT x 8, in $k, see strengths()); rate = the average yield of one fundraising slot.
