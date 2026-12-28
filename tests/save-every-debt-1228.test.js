@@ -34,7 +34,7 @@ test("careers in which the player says yes to whatever is on the desk open again
 // ---- in the real launcher
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skipped without a browser */ }
 test("launcher: a career with a favor owed for a vote is opened by Continue, and one that cannot be opened is named on the title screen and kept", { skip: chromium ? false : "playwright is not installed", timeout: 180000 }, async () => {
-  const S = require("../desktop-preview/tools/runtime-profile/launch.cjs").start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47937, desktop: true }); await S.listen();
+  const S = require("../desktop-preview/tools/runtime-profile/launch.cjs").start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30937, desktop: true }); await S.listen();
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage(), open = async () => { await p.goto(S.origin + "/"); await p.waitForFunction(() => typeof SB !== "undefined" && SB.ready && !SB.busy && MN.on, null, { timeout: 30000 }); };
