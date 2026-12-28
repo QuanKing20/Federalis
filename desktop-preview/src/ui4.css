@@ -3198,6 +3198,7 @@ html body .shell main.view[data-screen="Stories"] .sx-decision-status>span{displ
 .night.nv-a .nva-stage .nva-st{gap:14px}
 .night.nv-a .nva-stage .nva-st-pct{font-size:2.7rem}
 .night.nv-a .nva-actions{margin-bottom:14px}
+html body .shell #main-content#main-content[data-screen="History"] .history-report>.subnav{transform:translateY(10px)}
 }
 /* Two-row header (under 1100 pixels wide): messages open under it, never over Campaign funds; the count on Office sits on the icon instead of being cut by the rail */
 @media(max-width:1099px){
