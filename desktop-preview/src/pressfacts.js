@@ -288,5 +288,5 @@ const PFG = {
   law: (c, o) => o === "her" && c.e.L.length ? pfSubject(c, o) : null, stlaw: (c, o) => c.e.L.length ? pfSubject(c, o) : null, adopt: (c, o) => c.e.L.length ? pfSubject(c, o) : null
 };
 
-PDEDT.censusx = { led: ["A count every ten years moves more power than most elections do."], her: ["A seat in the House should mean the same voice for everyone counted. The new maps will show whether it does."], dis: ["Americans choose a state with a moving truck. States that lose people should ask why."] };
+PDEDT.censusx = { led: ["A count every ten years moves more power than most elections do."], her: ["A seat in the House should mean the same voice for everyone counted. The new maps will show whether it does."], dis: ["Americans choose a state with a moving truck. States that fall behind should ask why."] };
 PDEDT.mrejn = { led: ["The chamber may refuse a nominee. Somebody still has to run the department."], her: ["An empty office serves nobody. Both sides should settle on names."], dis: ["Consent is a check, and a check sometimes says no."] };
