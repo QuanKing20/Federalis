@@ -197,10 +197,12 @@ function elSureH(d, inM) {
 }
 function elVersusH(C, d) {
   if (!C || !d || C.ind || C.dead) return "";
-  const me = G.me, opp = d.opp;
-  if (!opp || opp === me || !Number.isFinite(d.sh)) return "";
-  const ph = typeof rkPhase === "function" ? rkPhase(C) : null, pr = C.ph === "prim" && C.ind !== me;
-  if (pr && d.prim && d.prim.rv) return elPrimaryVersusH(C, d, ph);
+  const me = G.me, pr = C.ph === "prim" && C.ind !== me;
+  const ph = typeof rkPhase === "function" ? rkPhase(C) : null;
+  if (pr && d.prim && d.prim.rv && d.opp && d.opp !== me && Number.isFinite(d.sh)) return elPrimaryVersusH(C, d, ph);
+  // Before the primary the poll is against the likely nominee of the other party, never against a rival inside the player's own party (d.opp is that rival).
+  let opp = d.opp; if (pr && me.aff !== "I") { try { opp = cand(C, me.p === "D" ? "R" : "D") || null; } catch (e) { opp = null; } }
+  if (!opp || opp === me || !Number.isFinite(d.sh) || (!C.ind && opp.p === me.p)) return "";
   const S = d.pub ? d.pub.two : d.sh, mine = d.pres ? d.gp.ev : d.pub ? d.pub.you : S, theirs = d.pres ? d.gp.total - d.gp.ev : d.pub ? d.pub.opp : 100 - S, tot = mine + theirs || 1, my = cl(mine / tot * 100, 0, 100);
   const gap = d.pres ? Math.abs(d.gp.ev - (d.gp.total - d.gp.ev)) : d.pub ? Math.abs(d.pub.you - d.pub.opp) : Math.abs(2 * S - 100), unit = d.pres ? "EV" : "points";
   const ahead = d.pres ? d.gp.ev >= d.gp.majority : S >= 50, even = gap < (d.pres ? 1 : 0.1);

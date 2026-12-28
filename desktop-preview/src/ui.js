@@ -125,9 +125,9 @@ function lawRecordBoundedNote(it){
   amount=r.boundedDelta;unit={mw:"dollars per hour",cmw:"dollars per hour",sp:"dollars per resident",reg:"regulation points",tariff:"percentage points",immig:"percentage points"}[p.t];
  }
  if(unit==null||!Number.isFinite(amount))return "";
- const val=Math.abs(amount).toLocaleString("en-US",{maximumFractionDigits:2});
- const signed=amount>0?"+"+val:amount<0?"−"+val:val;
- return "Last activation: "+signed+(unit==="%"?"%":" "+unit)+" applied; "+(absolute?"target was set against the rate then in force.":"limited by the policy bounds.");
+ const val=Math.abs(amount).toLocaleString("en-US",{maximumFractionDigits:2}),dir=amount>0?"up":amount<0?"down":"unchanged";
+ const usd2=Math.abs(amount).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),money=unit==="dollars per resident"?"$"+usd2+" per resident":unit==="dollars per hour"?"$"+usd2+" an hour":unit==="%"?val+"%":val+" "+unit;
+ return "Latest change: "+(amount===0?"none":dir+" "+money)+(absolute?", measured against the rate in force at the time.":", held to the most one provision can move this at once.");
 }
 function lawRecordCounts(L){const counts={};for(const it of L.items){const k=lawRecordInfo(L,it)[0];counts[k]=(counts[k]||0)+1}return counts}
 let LR_SEARCH="",LR_STATUS="all",LR_HOME=null;
@@ -151,6 +151,10 @@ function lawRecordHead(L,h,overlay){
 function lawBaselineH(h){
  const tm=k=>typeof calTerm==="function"&&calTerm(G.home,k)?calTerm(G.home,k).replace(" term",""):null,rows=[["Income tax, top rate",f1(h.tx.inc)+"%"],["Sales tax, state rate",f1(h.tx.sal)+"%"],["Corporate tax, top rate",f1(h.tx.corp)+"%"],["Property tax",f1(h.tx.prop)+"%"],["Minimum wage","$"+f2(h.mw)+" an hour"],["Regulation",f1(h.reg)+" on a 0 to 10 scale (5 is typical)"],["State House term",tm("seat")],["State Senate term",tm("ss")],["Governor’s term",tm("gov")]].filter(r=>r[1]);
  return `<div class="c law-baseline"><h3>Rules in force today in ${esc(sn(G.home))}</h3><p class="m">Not a law you passed: the state’s current tax rates, wage floor and terms of office. Only a law, a court or an election changes them.</p><div class="law-register-summary" style="grid-template-columns:repeat(3,1fr)">${rows.map(r=>`<div><b>${esc(r[1])}</b><small>${esc(r[0])}</small></div>`).join("")}</div></div>`}
+// What is before the legislature now (pure: reads G.bills, creates nothing). A new player's lawbook is empty; this shows where the law is being made.
+function lawPendingH(){try{const ST_ORD={exec:0,conference:1,calendar:2,committee:3},L=(G.bills||[]).filter(b=>Object.hasOwn(ST_ORD,b.st)&&(b.lvl?b.lvl==="F":!!isFedCh(b.ch))===(G.off===2||G.off===4||G.off===5)).sort((a,b)=>ST_ORD[a.st]-ST_ORD[b.st]||a.id-b.id);if(!L.length)return"";
+ const row=b=>{const sp=b.sp&&b.sp.id?who(b.sp.id):null;return`<div class="law-pending-row"><span><b>${esc(b.t)}</b><small>${esc(STG[b.st]||b.st)} · ${esc(CHN[b.ch]||"")} · ${b.sp&&b.sp.id===0?"your bill":sp?esc(sp.nm)+" ("+esc(sp.p)+")":"leadership"}</small></span><button class="s" onclick="tab='Legislature';CHV='${b.ch}';G.foc=${b.id};render()">Open</button></div>`};
+ return`<section class="doc law-pending" aria-label="Before the legislature"><h3>Before the legislature <small class="m">${L.length} bill${L.length===1?"":"s"} not yet law</small></h3>${L.slice(0,6).map(row).join("")}${L.length>6?`<p class="m">and ${L.length-6} more in the Chamber.</p>`:""}</section>`}catch(e){return""}}
 function vLaws(){const h=G.S[G.home],qn=q=>qlab(q),big=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?Math.round(n/1e3)+"k":String(Math.round(n*100)/100);
  const L=[...(h.laws||[])].reverse(),overlay=typeof CH52!=="undefined"&&CH52.on(),head=lawRecordHead(L,h,overlay);
  const docsA=L.map((l,li)=>{const counts=lawRecordCounts(l),total=l.items.length;
@@ -207,7 +211,18 @@ const dKey=()=>PRO+"|"+HLP+"|"+MNU;
 function drawerH(){const nw=dKey()!=LD?" nw":"";if(PRO!=null){const m=who(PRO);if(m)return`<div class="scrim${nw}" onclick="closeDw()"></div><div class="drawer${nw}" role="dialog" aria-modal="true" aria-label="Profile"><button class="x" onclick="closeDw()" aria-label="Close">×</button>${proH(m)}</div>`}
  if(HLP)return`<div class="scrim${nw}" onclick="closeDw()"></div><div class="drawer gdw${nw}" role="dialog" aria-modal="true" aria-label="How to Play"><button class="x" onclick="closeDw()" aria-label="Close">×</button>${helpH()}</div>`;
  if(MNU)return`<div class="scrim${nw}" onclick="closeDw()"></div><div class="drawer${nw}" role="dialog" aria-modal="true" aria-label="Game menu"><button class="x" onclick="closeDw()" aria-label="Close">×</button>${menuH()}</div>`;return""}
-function menuH(){return`<div class="pane-eyebrow">Career archive</div><h2>Save &amp; load</h2><p class="m">Saves live in this browser. Export a file to keep or move your career.</p><p><select id="sl" aria-label="Career save slot"><option>A</option><option>1</option><option>2</option><option>3</option></select> <button onclick="sv($('sl').value)">Save</button> <button class="s" onclick="ld($('sl').value)">Load</button></p><p><button class="s" onclick="exportSave()">Export file</button> <button class="s" onclick="$('imp').click()">Import file</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="importSave(this)"></p><p class="m">Autosave runs every quarter in slot A.</p>`}
+// Hand saves go to slots 1-3 only: slot A is the autosave and is rewritten every quarter, so a save made there is gone next quarter.
+function svSlotPick(){const id=typeof careerIdOf==="function"?careerIdOf(G):null;let own=null,empty=null;for(const k of ["1","2","3"]){const m=slotMeta(k);if(!m){if(!empty)empty=k}else if(id&&m.careerId===id&&!own)own=k}return own||empty||""}
+function svSlotLabel(k){const m=slotMeta(k);return "Slot "+k+" · "+(!m?"empty":m.bad?"unreadable":esc(m.nm||"career")+(m.when?", "+esc(m.when):""))}
+function svDrawer(){const el=$("sv-sl"),k=el&&el.value;if(!k){msg="Choose a slot for this career first.";render();return}
+ const m=slotMeta(k),id=typeof careerIdOf==="function"?careerIdOf(G):null;
+ if(m&&(m.bad||!id||m.careerId!==id)&&MNCONF!==k){MNCONF=k;render();return}
+ MNCONF="";MNSV="";sv(k)}
+let MNCONF="",MNSV="";
+function menuH(){const pick=svSlotPick(),c=MNCONF,cm=c?slotMeta(c):null;return`<div class="pane-eyebrow">Career archive</div><h2>Save &amp; load</h2><p class="m">Saves live in this browser. Export a file to keep or move your career.</p>
+ <p><select id="sv-sl" aria-label="Save to slot" onchange="MNSV=this.value;MNCONF='';render()"><option value=""${pick?"":" selected"}>Choose a slot…</option>${["1","2","3"].map(k=>`<option value="${k}"${(MNSV||pick)===k?" selected":""}>${svSlotLabel(k)}</option>`).join("")}</select> <button onclick="svDrawer()">${c?"Replace it":"Save"}</button></p>
+ ${c?`<p class="m" role="alert">Slot ${c} holds ${cm&&!cm.bad?esc(cm.nm||"another career")+(cm.when?" ("+esc(cm.when)+")":""):"a save that could not be read"}. Saving here replaces it. Choose another slot to keep it.</p>`:""}
+ <p><select id="sl" aria-label="Load from slot"><option>A</option><option>1</option><option>2</option><option>3</option></select> <button class="s" onclick="ld($('sl').value)">Load</button></p><p><button class="s" onclick="exportSave()">Export file</button> <button class="s" onclick="$('imp').click()">Import file</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="importSave(this)"></p><p class="m">Autosave runs every quarter in slot A.</p>`}
 let LT=null,LD=null;
 /* Shared shell variants (ST.shell: 0 current, 1 Ledger, 2 Dispatch). Presentation only: reads state, never writes G. */
 const SHELLS=["Current","Ledger (labelled rail, slim bars)","Dispatch (icon rail, command strip)"];

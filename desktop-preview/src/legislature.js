@@ -100,6 +100,7 @@ const LGX = (() => {
   const need = ch => Math.floor(members(ch).length / 2) + 1;
   const membershipLine = st => {
     if (st.my && st.my !== st.ch) return "You sit in the " + CHN[st.my] + ". The " + CHN[st.ch] + " is read here as a visitor.";
+    if (G.off === 1 || G.off === 2) return "As " + (G.off === 2 ? "President" : "Governor") + ", you do not sit in this chamber. You sign or veto what it passes, and you can read its floor, committees and recorded divisions.";
     return "You hold no seat in this chamber. The floor, committees and recorded divisions are open to you as a member of the public.";
   };
   const votingText = (y, n, p, nv) => `${y} Yea, ${n} Nay` + (p ? `, ${p} Present` : "") + (nv ? `, ${nv} Not Voting` : "");
