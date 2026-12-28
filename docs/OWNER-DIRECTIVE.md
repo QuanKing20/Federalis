@@ -99,4 +99,14 @@ This supplements the permanent directives above. Every substantive review and mi
 
 For every actionable defect, bottleneck, or design weakness: provide evidence and severity; the proposed correction; exact files, commands, or implementation steps; a reproducible acceptance test; and the next owner action, if any. Identify other opportunities to accelerate or improve the game even when not specifically requested. Prefer measured technology improvements, not architectural novelty. Distinguish verified results from suggestions and pending evidence. Owner remains merge authority.
 
-Claude budget: do not assume two sessions have two allowances. Default to fresh scoped sessions with GitHub checkpoint handoffs; use Sonnet for routine development and reserve expensive models for complex design/architecture/debugging. Use deterministic tests, reports, scripts, and hosted CI for repeatable work instead of repeatedly feeding raw logs or thousands of screenshots to a paid model. Do not enable paid overages or buy credits without explicit approval. When blocked by context/usage/disk/RAM, diagnose the actual limit before recommending changes. See [AI efficiency guide](AI-EFFICIENCY.md). Use local AI and included coding agents for independently scoped tasks when useful, not duplicate work. Keep all changes in separate worktrees and preserve saves, assets, and evidence.
+Claude budget: see the Claude Max update of 2026-12-28 at the end of this file. Use deterministic tests, reports, scripts, and hosted CI for repeatable work instead of repeatedly feeding raw logs or thousands of screenshots to a paid model. Do not enable paid overages or buy credits without explicit approval. When blocked by context/usage/disk/RAM, diagnose the actual limit before recommending changes. See [AI efficiency guide](AI-EFFICIENCY.md). Use local AI and included coding agents for independently scoped tasks when useful, not duplicate work. Keep all changes in separate worktrees and preserve saves, assets, and evidence.
+
+
+## Owner update, 2026-12-28: Claude Max
+
+The owner has Claude Max now, not Pro. This replaces any older advice, here or elsewhere, to ration sessions or to keep strong models back.
+
+- Do not cut work short or skip screens to save usage.
+- Use the strongest model available for design decisions and final reviews.
+- Several helpers may inspect and review screens at once, but only one may edit shared style files at a time.
+- No paid services, APIs, overages or credits. The spending rules in section 5 stay in force.
