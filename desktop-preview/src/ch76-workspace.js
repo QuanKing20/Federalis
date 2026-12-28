@@ -41,9 +41,11 @@
     const H=E?(E.h||[]).slice(-12).map((r,i,a)=>[G.n.q-a.length+1+i,...r]):[];
     const top=[...mix].filter(r=>finite(r[1])).sort((a,b)=>b[1]-a[1])[0],rm=E&&E.rm!=null?Math.round(E.rm*100):null;
     const lead=top?`<section class="ch76-lead" aria-label="The grid in one line"><small>The grid now</small><h3>${esc(top[0])} supplies ${Math.round(top[1])}% of ${esc(sn(G.home))}’s electricity${rm==null?"":rm<8?", and the reserve is dangerously thin":rm<15?", with a thin reserve":rm>20?", with a comfortable reserve":", with an adequate reserve"}.</h3>${rm==null?"":`<p>Spare capacity at the summer peak is ${rm}%; planners want 15 to 20%.${rm<15?" A hot summer or a plant outage could force rationing.":""}</p>`}</section>`:"";
-    const tot=mix.filter(r=>finite(r[1])).reduce((x,r)=>x+r[1],0)||1;
-    const stack=tot>0?'<section class="ch76-stack" aria-label="Where the electricity comes from"><div class="ch76-sbar" role="img" aria-label="'+e(mix.filter(r=>finite(r[1])).map(r=>r[0]+" "+Math.round(r[1])+"%").join(", "))+'">'+mix.map((r,i)=>finite(r[1])&&r[1]>0?'<span class="ch76-seg" style="flex:'+r[1].toFixed(3)+';background:'+color[i%color.length]+'" title="'+e(r[0]+" "+Math.round(r[1])+"%")+'">'+(r[1]/tot>=.05?'<b>'+e(r[0])+' '+Math.round(r[1])+'%</b>':"")+'</span>':"").join("")+'</div><small>Each state starts from the U.S. Energy Information Administration’s 2024 net generation data (read 25 December 2026), as shares of the six sources modeled here.'+(G.home==="HI"?" Hawaii’s oil-fired power is counted under natural gas, because the game has no oil plants.":"")+' After that, the plants, permits and laws in this game move it.</small></section>':"";
-    return lead+stack+group("Grid performance",E?"Recorded quarterly measurements · latest 12":"Inherited modeled grid • not a recorded quarter",grid([bars("Power generation mix",mix,pct,100,"Share of actual modeled generation; rounded percentages."),series("Retail electricity price",H,7,v=>num(v)+"¢/kWh","¢",color[0]),series("Spare capacity",H,8,pct,"points",color[1]),series("Carbon emissions",H,9,v=>num(v)+" Mt","Mt",color[2])],"ch76-energy"));
+    // One picture of the mix: the bar names its large parts, the legend names the parts too small to hold a label.
+    const parts=mix.filter(r=>finite(r[1])).map(r=>{const k=ENS.find(x=>ENN[x]===r[0]);return{k,n:r[0],v:r[1],raw:E&&E.g?+E.g[k]||0:r[1],c:ENC[k]||"#8a96a8"}}),tot=parts.reduce((x,r)=>x+r.v,0);
+    const says=r=>r.raw>0&&Math.round(r.v)===0?"under 1%":Math.round(r.v)+"%",wide=r=>r.v/tot>=.1;
+    const stack=tot>0?'<section class="ch76-stack" aria-label="Where the electricity comes from"><div class="ch76-sbar" role="img" aria-label="'+e(parts.map(r=>r.n+" "+says(r)).join(", "))+'">'+parts.filter(r=>r.v>0).map(r=>'<span class="ch76-seg" data-src="'+r.k+'" style="flex:'+r.v.toFixed(3)+';background:'+r.c+'">'+(wide(r)?'<b>'+e(r.n)+' '+says(r)+'</b>':"")+'</span>').join("")+'</div><ul class="ch76-legend">'+parts.filter(r=>!wide(r)).map(r=>'<li><i style="background:'+r.c+'"></i>'+e(r.n)+' <b>'+says(r)+'</b></li>').join("")+'</ul><small>Each state starts from the U.S. Energy Information Administration’s 2024 net generation data (read 25 December 2026), as shares of the six sources modeled here.'+(G.home==="HI"?" Hawaii’s oil-fired power is counted under natural gas, because the game has no oil plants.":"")+' After that, the plants, permits and laws in this game move it.</small></section>':"";
+    return lead+stack+group("Grid performance",E?"Recorded quarterly measurements · latest 12":"Inherited modeled grid • not a recorded quarter",grid([series("Retail electricity price",H,7,v=>num(v)+"¢/kWh","¢",color[0]),series("Spare capacity",H,8,pct,"points",color[1]),series("Carbon emissions",H,9,v=>num(v)+" Mt","Mt",color[2])],"ch76-energy"));
   }
   let scheduled=false;
   function apply(){
@@ -59,6 +61,18 @@
     // Keep the native KPI strip first, and keep all native controls, charts and detail cards intact.
     const kpi=sec.querySelector(":scope > .kpis");
     (kpi||nav).insertAdjacentHTML("afterend",html);
+    // What is being built sits with the mix it will change, once: the clock carries cost and delays, so the second list of the same plants goes.
+    if(kind==="Energy"){
+      const pipe=sec.querySelector(".cpe-pipe"),stack=sec.querySelector(".ch76-stack");
+      if(pipe&&stack){
+        const s=G.S[G.home],T=enTpl(s),ch=enDraftCh(),can=introOpts().length?T.filter((_,i)=>!enTemplateBlock(i,ch)).length:0;
+        const next=document.createElement("section");next.className="ch76-next";next.setAttribute("aria-label","What is coming and what you can change");
+        const act=document.createElement("div");act.className="ch76-act";
+        act.innerHTML='<h3>What you can change</h3><p>'+(can?can+" ready-made energy "+(can===1?"bill is":"bills are")+" open to you, from plant permits to rates.":"You hold no office that can file an energy bill now. You can still read what each one would do.")+'</p><button type="button" class="s" onclick="ENSUB=\'law\';render()">'+(can?"Choose an energy bill":"Read the energy bills")+'</button>';
+        next.append(pipe,act);stack.after(next);
+        Array.from(sec.querySelectorAll(".c")).find(c=>c.querySelector("h3")?.textContent.includes("Projects in the pipeline"))?.remove();
+      }
+    }
     // Preserve the native opening explanation beneath the explicitly labeled inherited grid.
     if(kind==="Energy"&&!G.S[G.home].en){
       const note=Array.from(sec.children).find(el=>el.classList.contains("c")&&el.querySelector("h3")?.textContent.includes("Opening grid report"));

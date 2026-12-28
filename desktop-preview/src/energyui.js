@@ -13,8 +13,6 @@ function enStack(E){const H=(E.h||[]).slice(-40),w=560,h=190,L=40,B=22,T=10,R=8;
  const q0=G.n.q-H.length+1,ticks=[0,.5,1].map(f=>{const v=mx/1.08*f;return`<text x="${L-4}" y="${Y(v)+3}" text-anchor="end" class="ax">${Math.round(v)}</text><line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/>`}).join(""),
   xl=[...new Set([0,Math.floor(H.length/2),H.length-1])].map(i=>`<text x="${(L+(i+.5)*bw).toFixed(0)}" y="${h-6}" text-anchor="middle" class="ax">${esc(qlab(q0+i))}</text>`).join("");
  return`<svg class="chart" viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Electricity generation by source">${ticks}${bars}${xl}<text x="${L}" y="13" class="ax">TWh a year</text></svg><div class="lg">${ENS.map(k=>`<span>${enPrivP(ENC[k])}${ENN[k]}</span>`).join("")}</div>`}
-function enMixH(E){const g=E.g||{},n=enGWh(g);if(!(n>0))return"";const parts=ENS.map(k=>[Math.round((+g[k]||0)/n*100),ENC[k],ENN[k]]).filter(p=>p[0]>0);
- return typeof donutH==="function"&&parts.length?'<div class="gv-row gv-mix">'+donutH(parts,{center:Math.round(n),sub:"TWh a year",title:"Electricity generation by source"}).replace(/<b>(\d+)<\/b>/g,"<b>$1%</b>")+'</div>':""}
 function enBrief(s){const E=s.en,g=E.g||{},n=enGWh(g),cl_=enPct(g,["coal"]),gs_=enPct(g,["gas"]),nu=enPct(g,["nuc"]),rn=enPct(g,["win","sol"]),hy=enPct(g,["hyd"]),pj=E.pj.filter(j=>j.st!="dead"),bits=[];
  const mixT=[["Coal",cl_],["gas",gs_],["nuclear",nu],["wind and solar",rn],["hydro",hy]].filter(x=>x[1]>0).map(x=>`${x[0]} ${x[1]}%`).join(", ").replace(/^./,c=>c.toUpperCase());
  bits.push(`${sn(s.id)} generates ${Math.round(n)} TWh a year. ${mixT}. Households pay ${f1(E.p)}¢ per kWh ($${Math.round(E.bill).toLocaleString("en-US")} a year).`);
@@ -70,7 +68,7 @@ function enMine(s,E){const g=E.g||{},H=(E.h||[]).slice(-60),qs=H.map((x,i)=>qlab
  const acts=(s.laws||[]).filter(L=>L.st!="repealed").flatMap(L=>L.items.filter(it=>["ecredit","ctax","erps","estd","epermit","egrid","eeff","eenv","erate","eplant"].includes(it.p.t)&&it.st!="ended"&&it.st!="void").map(it=>[L.title,it])),
   fed=(s.laws||[]).filter(L=>L.st!="repealed"&&L.fed).length;
  return`<div class="kpis">${kp}</div><div class="cols"><div>
- <div class="c"><h3>${ic("coin",14)} Briefing</h3>${enMixH(E)}${enBrief(s).split("\n").map(t=>`<p>${esc(t.trim())}</p>`).join("")}<p class="m">${esc(enWhy(s))}</p></div>
+ <div class="c"><h3>${ic("coin",14)} Briefing</h3>${enBrief(s).split("\n").map(t=>`<p>${esc(t.trim())}</p>`).join("")}<p class="m">${esc(enWhy(s))}</p></div>
  <div class="c"><h3>${ic("chart",14)} Where the power comes from</h3>${enStack(E)}</div>
  <div class="c"><h3>${ic("chart",14)} Price, reserve and emissions</h3>${reportSeriesH([{label:"Retail price",unit:"¢/kWh",color:EC[0],values:H.map(x=>x[6])},{label:"Spare capacity",unit:"% of peak",color:EC[1],values:H.map(x=>x[7])},{label:"Carbon emissions",unit:"million tons",color:EC[2],values:H.map(x=>x[8])}],qs)}
   <p class="m">Prices move with fuel quickly and with building costs slowly: a rate case lets the utility pass its capital and operating costs to customers a few quarters after it spends them.</p></div>

@@ -566,12 +566,12 @@ function cpEnergyH() {
   const rm = Math.round(E.rm * 100), pos = Math.max(0, Math.min(100, E.rm / .3 * 100)), tone = rm < 8 ? "bad" : rm < 15 ? "thin" : "ok";
   const gauge = `<div class="cpe-gauge" role="img" aria-label="Spare capacity ${rm} percent of the summer peak; planners want 15 to 20 percent"><div class="cpe-band" style="left:50%;width:16.7%"></div><div class="cpe-mark cpe-${tone}" style="left:${pos}%"><b>${rm}%</b></div></div><div class="cpe-ticks"><span>0</span><span>15–20% wanted</span><span>30%</span></div>`;
   const mx = Math.max(4, ...pj.map(j => (j.st == "permit" ? j.tp + (j.tb || 0) : j.tb) / 4));
-  const rows = pj.slice(0, 6).map(j => { const q = (j.st == "permit" ? j.tp + (j.tb || 0) : j.tb), y = Math.max(.5, Math.round(q / 4 * 10) / 10), pp = j.st == "permit" ? Math.round(j.tp / Math.max(1, q) * 100) : 0;
-    return `<li><span class="cpe-nm"><i style="background:${ENC[j.src]}"></i>${esc(j.nm)}</span><span class="cpe-track"><b style="width:${Math.round(y / mx * 100)}%"><u style="width:${pp}%"></u></b></span><span class="cpe-y">${nn(y,"year")}</span><small>${f1(j.gw)} GW · ${j.st == "permit" ? (j.lit > 0 ? "in court" : "permitting") : "building"}</small></li>`; }).join("");
+  const rows = pj.map(j => { const q = (j.st == "permit" ? j.tp + (j.tb || 0) : j.tb), y = Math.max(.5, Math.round(q / 4 * 10) / 10), pp = j.st == "permit" ? Math.round(j.tp / Math.max(1, q) * 100) : 0;
+    return `<li><span class="cpe-nm"><i style="background:${ENC[j.src]}"></i>${esc(j.nm)}</span><span class="cpe-track"><b style="width:${Math.round(y / mx * 100)}%"><u style="width:${pp}%"></u></b></span><span class="cpe-y">${nn(y,"year")}</span><small>${f1(j.gw)} GW · ${usdMs(j.cost)} · ${j.st == "permit" ? "in permitting, " + en107Dur(j.tp) + " left" : "under construction"}${j.lit > 0 ? " · court delay: " + en107Dur(j.lit) : ""}${j.ov > .1 ? " · " + Math.round(j.ov * 100) + "% over budget" : ""}</small></li>`; }).join("");
   return `<section class="cp cp-energy" aria-label="The grid at a glance"><div><h3>Capacity by source · ${f1(tot)} GW with what is coming</h3><div class="cpe-cap" role="img" aria-label="${esc(have.map(([k, v]) => ENN[k] + " " + f1(v) + " GW").join(", "))}">${seg}</div><div class="cpe-leg">${leg}</div></div>
   <div class="cpe-gaugebox"><h3>Spare capacity at the summer peak</h3>${gauge}<p class="cpe-verdict"><b>${rm}% spare.</b> ${rm < 15 ? "That is under the 15 to 20 percent planners want." : rm > 20 ? "That is above the 15 to 20 percent planners want." : "That is inside the 15 to 20 percent planners want."}</p></div>
   ${cpValMapH(k => G.S[k].en && G.S[k].en.p, v => f1(v) + "¢", "Retail electricity price by state", "Retail electricity price per kWh.")}
-  <div class="cpe-pipe"><h3>${pj.length ? "When new plants come online" : "No plant is being permitted or built"}</h3>${pj.length ? `<ul>${rows}</ul><p class="cpe-note">Gold is time in permitting; blue is construction.</p>` : ""}</div></section>`;
+  <div class="cpe-pipe"><h3>${pj.length ? "When new plants come online" : "No plant is being permitted or built"}</h3>${pj.length ? `<ul>${rows}</ul><p class="cpe-note">Gold is time in permitting; blue is construction. Delays can add to these times. Wind and solar take one to two years, gas two to three, nuclear most of a decade.</p>` : ""}</div></section>`;
 }
 // ---- Drafting: the verdict on an analysed bill before you file it: what it costs, who wins and loses, who would vote for it.
 function cpDraftH() {
@@ -680,14 +680,16 @@ function cpCircleH() {
   }).join("");
   return `<section class="cp cp-circle" aria-labelledby="cp-circle-t"><header><span class="cp-kick">Your circle</span><h2 id="cp-circle-t">${close.length} close ties and ${strained.length} strained. The warmer the tie, the nearer to you.</h2></header><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Relationship map"><ellipse cx="${cx}" cy="${cy}" rx="340" ry="138" class="cp-ring"/><ellipse cx="${cx}" cy="${cy}" rx="250" ry="102" class="cp-ring"/><ellipse cx="${cx}" cy="${cy}" rx="140" ry="58" class="cp-ring"/>${dots}<circle cx="${cx}" cy="${cy}" r="14" class="cp-me"/><text x="${cx}" y="${cy + 32}" text-anchor="middle" class="cp-me-t">You</text></svg><small class="cp-foot">The ${pick.length} people who stand out among legislators: the closest and the most strained. Select a name to open their profile. Teal is close; red is strained.</small></section>`;
 }
-// The career in one sentence, from the milestones the game recorded (wins, defeats, primaries), in order.
-function cprStory(marks) {
-  const ev = marks.filter(m => !/^Your record begins/.test(m.t)).map(m => /^Won/i.test(m.t) ? "w" : /primary/i.test(m.t) && /^Lost/i.test(m.t) ? "p" : /^Lost|Defeat/i.test(m.t) ? "l" : "n");
-  if (!ev.length) return "No race has been won or lost yet; approval is the story so far";
-  const runs = []; for (const e of ev) { const r = runs[runs.length - 1]; if (r && r.k === e && e !== "n") r.n++; else runs.push({ k: e, n: 1 }); }
+// The career in one sentence, from every milestone the game recorded, not only those the chart has room for.
+function cprStory(ms) {
+  const say = t => /nomination/i.test(t) ? "" : /^Won\b/i.test(t) ? "w" : /^Lost\b.*primary/i.test(t) ? "p" : /^Lost\b/i.test(t) ? "l" : /^Left office/i.test(t) ? "o" : /became chair/i.test(t) ? "c" : "";
+  const ev = ms.map(m => say(m.t)).filter(Boolean); if (!ev.length) return "No race has been won or lost yet";
+  const runs = []; for (const e of ev) { const r = runs[runs.length - 1]; if (r && r.k === e) r.n++; else runs.push({ k: e, n: 1 }); }
   const W = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], num = n => W[n] || String(n);
-  const part = r => r.k === "w" ? (r.n === 1 ? "one election win" : num(r.n) + " election wins") : r.k === "p" ? (r.n === 1 ? "a lost primary" : num(r.n) + " lost primaries") : r.k === "l" ? (r.n === 1 ? "a defeat" : num(r.n) + " defeats") : (r.n === 1 ? "one milestone" : num(r.n) + " milestones");
-  const t = runs.map(part).join(", then ") + (runs.length === 1 && runs[0].k === "w" ? " so far" : ""); return t.charAt(0).toUpperCase() + t.slice(1);
+  const part = (k, n) => k === "w" ? (n === 1 ? "one election win" : num(n) + " election wins") : k === "p" ? (n === 1 ? "a lost primary" : num(n) + " lost primaries") : k === "l" ? (n === 1 ? "a defeat" : num(n) + " defeats") : k === "o" ? "out of office" : (n === 1 ? "a committee chair" : num(n) + " committee chairs");
+  const count = k => ev.filter(e => e === k).length;
+  const t = runs.length <= 4 ? runs.map(r => part(r.k, r.n)).join(", then ") + (runs.length === 1 && runs[0].k === "w" ? " so far" : "") : ["w", "p", "l"].filter(count).map(k => part(k, count(k))).join(", ").replace(/, ([^,]*)$/, " and $1");
+  return t.charAt(0).toUpperCase() + t.slice(1);
 }
 // History: how you have been rated, with your milestones planted on the line.
 // History: the career as a timeline. The approval line runs through the stored quarters; each milestone the game recorded stands on it
@@ -702,7 +704,7 @@ function cpRecordH() {
   const ticks = [0, 1, 2, 3, 4].map(k => LO + (HI - LO) * k / 4);
   const grid = ticks.map(v => `<i class="cpr-g" style="--f:${(Y(v) / 100).toFixed(3)}"><b>${Math.round(v)}</b></i>`).join("");
   const marks = (G.ms || []).map(m => ({ i: qOf(m.q) - q0, q: qOf(m.q), t: m.t, ql: m.q })).filter(m => m.i >= 0 && m.i < n).slice(-10);
-  if (!marks.some(m => m.i === 0)) marks.unshift({ i: 0, q: q0, t: "Your record begins", ql: qlab(q0) });
+  if (!marks.some(m => m.i === 0)) marks.unshift({ i: 0, q: q0, t: (G.apH || []).length > n || (G.ms || []).some(m => qOf(m.q) < q0) ? "The chart starts here" : "Your record begins", ql: qlab(q0) });
   let lastI = -99, row = 0;
   const mk = marks.map(m => {
     row = m.i - lastI < 3 ? 1 - row : 0; lastI = m.i;
@@ -712,7 +714,7 @@ function cpRecordH() {
     const ek = m === marks[0] ? " cpr-first" : m === marks[marks.length - 1] ? " cpr-last" : "";
     return `<div class="cpr-mk cpr-${tone} cpr-r${row}${ek}" style="--x:${X(m.i).toFixed(2)}%;--yf:${(Y(A[m.i]) / 100).toFixed(3)}"><span class="cpr-face${ends ? "" : " cpr-badge"}">${ends ? face : `<i aria-hidden="true">${badge}</i>`}</span><b>${esc(m.ql)}${age != null ? " · age " + age : ""}</b><span class="cpr-t">${esc(m.t)}</span><i class="cpr-ln" aria-hidden="true"></i></div><i class="cpr-pt cpr-${tone}" style="--x:${X(m.i).toFixed(2)}%;--yf:${(Y(A[m.i]) / 100).toFixed(3)};--r:${row}"></i>`;
   }).join("");
-  return `<section class="cp cp-record" aria-labelledby="cp-rec-t"><header><span class="cp-kick">Your career</span><h2 id="cp-rec-t">${cprStory(marks)}</h2><p class="cpr-sub">${held ? `Job approval is ${live}% now; over these ${n} quarters it ranged from ${Math.round(lo)}% to ${Math.round(hi)}% (quarter-end readings).` : `You hold no office, so there is no job approval now. It stood at ${live}% when your service ended and ranged from ${Math.round(lo)}% to ${Math.round(hi)}% over these ${n} quarters; ${typeof pwNid == "function" ? `${Math.round(pwNid())}% of voters know your name today` : "your name recognition is what counts now"}.`}</p></header><div class="cpr-plot" style="--band:${marks.some((m, k) => k && m.i - marks[k - 1].i < 3) ? 236 : 130}px" role="img" aria-label="Job approval over ${n} quarters, from ${Math.round(A[0])} to ${Math.round(A[n - 1])} percent at the last quarter end, with ${marks.length} milestones marked">${grid}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${pts} 100,100" class="cp-area"/><polyline points="${pts}" class="cp-line" vector-effect="non-scaling-stroke"/></svg>${mk}</div><small class="cp-foot">Each portrait is you at the age you were then. The line shows quarter-end readings. Green marks a win, red a loss.${marks.length ? "" : " No milestone falls in this window."}</small></section>`;
+  return `<section class="cp cp-record" aria-labelledby="cp-rec-t"><header><span class="cp-kick">Your career</span><h2 id="cp-rec-t">${cprStory(G.ms || [])}</h2><p class="cpr-sub">${held ? `Job approval is ${live}% now; over these ${n} quarters it ranged from ${Math.round(lo)}% to ${Math.round(hi)}% (quarter-end readings).` : `You hold no office, so there is no job approval now. It stood at ${live}% when your service ended and ranged from ${Math.round(lo)}% to ${Math.round(hi)}% over these ${n} quarters; ${typeof pwNid == "function" ? `${Math.round(pwNid())}% of voters know your name today` : "your name recognition is what counts now"}.`}</p></header><div class="cpr-plot" style="--band:${marks.some((m, k) => k && m.i - marks[k - 1].i < 3) ? 236 : 130}px" role="img" aria-label="Job approval over ${n} quarters, from ${Math.round(A[0])} to ${Math.round(A[n - 1])} percent at the last quarter end, with ${marks.length} milestones marked">${grid}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${pts} 100,100" class="cp-area"/><polyline points="${pts}" class="cp-line" vector-effect="non-scaling-stroke"/></svg>${mk}</div><small class="cp-foot">Each portrait is you at the age you were then. The line shows quarter-end readings. Green marks a win, red a loss.${marks.length ? "" : " No milestone falls in this window."}</small></section>`;
 }
 function cpAfterFirst(html, add, tag) { tag = tag || "</section>"; const i = html.indexOf(tag); return i < 0 ? add + html : html.slice(0, i + tag.length) + add + html.slice(i + tag.length); }
 

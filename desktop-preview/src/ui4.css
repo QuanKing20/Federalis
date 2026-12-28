@@ -2777,8 +2777,6 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps{flex:1 1 0 !important;width:auto !important;min-width:0 !important;max-width:112px !important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen][data-screen][data-screen][data-screen][data-screen] > header.scene > .people-strip .ps *{min-width:0;overflow-wrap:anywhere}
 
-/* Energy: the control-room painting is framed on its wall screens and operators, not on the ceiling lights */
-html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Energy"][data-screen][data-screen]{background-size:auto 160% !important;background-position:50% 74% !important}
 
 /* History: the first and last markers carry your portrait at that age; the events between are medals */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="History"][data-screen][data-screen][data-screen] .cpr-face.cpr-badge{width:38px;height:38px;display:grid;place-items:center;background:#111b26;margin-bottom:4px}
@@ -2820,4 +2818,19 @@ html body .shell #main-content#main-content[data-screen="Stories"] > header.scen
 html body .shell #main-content#main-content[data-screen="Stories"] .ch67-card .dec .opts{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px !important}
 html body .shell #main-content#main-content[data-screen="Stories"] .ch67-card .dec .opts > button{width:100% !important;max-width:none !important;margin:0 !important;text-align:left !important;justify-content:flex-start !important;white-space:normal !important}
 }
-html body .shell #main-content#main-content[data-screen="Stories"] .ch67-card .dec .decision-heading small{display:none}
+/* Energy: the control room is lit (the dodge layer brightens the painting itself) and framed on its screens and operators */
+html body .shell #main-content#main-content[data-screen="Energy"]{background-image:linear-gradient(180deg,#080d1400 0,#080d1426 40%,#080d1488 100%),linear-gradient(#686868,#686868),var(--office-bg,none) !important;background-blend-mode:normal,color-dodge,normal;background-size:auto,auto,auto 130% !important;background-position:0 0,0 0,50% 100% !important}
+html body .shell #main-content[data-screen="Energy"] .ch76-seg[data-src="coal"] b{color:#fff}
+html body .shell #main-content[data-screen="Energy"] .ch76-stack{background:#0a111ac4;border-radius:12px;padding:12px 16px}
+html body .shell #main-content[data-screen="Energy"] .ch76-legend{list-style:none;display:flex;flex-wrap:wrap;gap:4px 20px;margin:8px 0 0;padding:0;font-size:.92rem;color:#e6edf3}
+html body .shell #main-content[data-screen="Energy"] .ch76-legend li{display:flex;align-items:center;gap:7px}
+html body .shell #main-content[data-screen="Energy"] .ch76-legend i{width:13px;height:13px;border-radius:3px}
+html body .shell #main-content[data-screen="Energy"] .ch76-next{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(220px,1fr);gap:12px;margin:0 0 12px}
+html body .shell #main-content[data-screen="Energy"] .ch76-next>div{background:#0a111ad9;border-radius:12px;padding:14px 16px}
+html body .shell #main-content[data-screen="Energy"] .ch76-next h3{font:600 1.15rem Georgia,serif;margin:0 0 8px;color:#f3e7d0}
+html body .shell #main-content[data-screen="Energy"] .ch76-act p{margin:0 0 12px;line-height:1.45;color:#dbe4ec}
+html body .shell #main-content[data-screen="Energy"] .cpe-pipe :is(small,.cpe-note){opacity:1;color:#c9d4de;font-size:.8rem}
+@media(max-width:1100px){html body .shell #main-content[data-screen="Energy"] .ch76-next{grid-template-columns:1fr}}
+html body .shell #main-content[data-screen="Energy"] .cpe-pipe li{grid-template-columns:minmax(150px,1fr) minmax(120px,1.5fr) 64px minmax(210px,1.5fr)}
+@media(max-width:1100px){html body .shell #main-content[data-screen="Energy"] .cpe-pipe li{grid-template-columns:minmax(130px,1fr) minmax(90px,1fr) 60px minmax(190px,1.6fr)}}
+html body .shell #main-content#main-content[data-screen="History"] .cpr-plot{margin-right:34px}
