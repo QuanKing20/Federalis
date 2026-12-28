@@ -15,15 +15,15 @@ function experiment(t){
     async run(jobs,mode){
       fs.writeFileSync(pre,`
         const harness=require(${JSON.stringify(require.resolve("./harness"))});
-        harness.newGame=()=>{
+        harness.newGame=state=>{
           require("node:fs").appendFileSync(${JSON.stringify(calls)},"x");
           const mode=${JSON.stringify(mode)};
           if(mode==="crash")throw new Error("fixture crash");
           return {run:s=>{
-            if(s.includes("grpJudge"))return JSON.stringify([{},{}]);
+            if(s.includes("grpJudge"))return JSON.stringify(mode==="incomplete"&&state==="PA"?null:[{},{},{}]);
             if(s.includes("lgStory")){
               if(mode==="missing")return "null";
-              const pass=mode==="pass";
+              const pass=mode==="pass"||mode==="incomplete";
               return JSON.stringify({k:pass?"flat":"good",l:pass?"No visible effect":"Working",g:[],b:[],m:0,dv:0});
             }
           }};
@@ -73,5 +73,16 @@ test("an incomplete fixed experiment reports missing verdicts in every career",a
   for(const r of out){
     assert.equal(r.ok,true,r.error);
     assert.ok(r.res.findings.some(f=>f.check==="law.ledger-null"&&/0 of 6 fixed worlds/.test(f.actual)));
+  }
+});
+
+test("extra group samples in five worlds cannot mask a missing sixth one",async t=>{
+  const x=experiment(t),out=await x.run([career(61),career(62)],"incomplete");
+  assert.equal(x.calls(),6);
+  for(const r of out){
+    assert.equal(r.ok,true,r.error);
+    const hits=r.res.findings.filter(f=>f.check==="law.ledger-null");
+    assert.equal(hits.length,1);
+    assert.match(hits[0].actual,/incomplete six-quarter group checks for PA/);
   }
 });

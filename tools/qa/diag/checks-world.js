@@ -206,6 +206,7 @@ function ledgerNull(prep) {
     // Real snapshot fields (trend slope, other-state averages, baseline values) and 40 yes-voters, as a signed law would carry; 12 quarters of history first so the trend record exists.
     const { newGame } = require("../../../tests/harness.js"), worlds = [["PA", 1], ["TX", 2], ["OH", 3], ["CA", 4], ["NY", 5], ["FL", 6]], tally = {}; let n = 0, mem = 0, vul = 0, weak = 0, ex = [];
     let groupChecks = 0, groupFailures = 0;
+    const missingGroups = [];
     for (const [st, sd] of worlds) {
       const g = newGame(st, "D", sd); g.run("render=function(){}"); if (prep) g.run(prep); for (let i = 0; i < 12; i++) g.run("tick(1);G.inbox=[]");
       g.run(`(()=>{const h=h0(),f=n=>typeof n=="function"?n():undefined;G.snap.push({q:G.n.q,t:"Null Act",iss:[],u:h.u,pov:h.pov,h:h.h,nu:G.n.u,id:99999,gs:{},ie:indNow(),fi:fiNow(),hq:hhNow(),vy:members('SH').filter(m=>!m.P).slice(0,40).map(m=>m.id),pt:f(typeof trSlope=="function"&&trSlope),o0:f(typeof othersAvg=="function"&&othersAvg),bv:f(typeof lgVals=="function"&&lgVals)})})()`);
@@ -232,7 +233,10 @@ function ledgerNull(prep) {
           return checks;
         }finally{G.grp=saved;digest=announce}
       })())`));
-      if(group)for(const check of group){groupChecks++;if(check.claims||check.moved||check.missing)groupFailures++}
+      // The unshifted sample can have strong evidence. Both forced weak
+      // samples are mandatory in every world, even if others returned three.
+      if (!Array.isArray(group) || group.length < 2) missingGroups.push(st);
+      if (Array.isArray(group)) for(const check of group){groupChecks++;if(check.claims||check.moved||check.missing)groupFailures++}
       const r = JSON.parse(g.run(`JSON.stringify((()=>{const s=G.snap.find(x=>x.id==99999),t=s&&lgStory(s);if(!t)return null;let m=0;for(const c of ["SH","SS"])for(const p of members(c))for(const e of (p.mem||[]))if(/voted for Null Act/.test(e.t))m++;const v1=typeof mdVuln=="function"?mdVuln(G.me):0,keep=G.snap;G.snap=G.snap.filter(x=>x.id!=99999);const v0=typeof mdVuln=="function"?mdVuln(G.me):0;G.snap=keep;return{k:t.v.k,l:t.v.l,g:t.g,b:t.b,m,dv:+(v1-v0).toFixed(3),ev:t.ev?t.ev.n:0}})())`)); if (!r) continue; n++; const lab = r.k === "thin" ? "No visible effect" : r.l; /* an "inconclusive" verdict is not a causal claim */ tally[lab] = (tally[lab] || 0) + 1;
       if (r.m > 0 || r.dv !== 0) weak++; mem += r.m; vul += Math.abs(r.dv);
       if (r.k !== "flat" && r.k !== "early" && r.k !== "thin" && ex.length < 2) ex.push(`${st}: ${r.l} (${[...r.g, ...r.b].slice(0, 1).join("")})`);
@@ -243,7 +247,8 @@ function ledgerNull(prep) {
     const reaction = groupFailures || groupChecks < worlds.length*2 ?
       `weak-evidence group checks failed or were missing (${groupFailures} failures in ${groupChecks} checks, expected at least ${worlds.length*2})` : null;
     const missing = n !== worlds.length ? "only " + n + " of " + worlds.length + " fixed worlds returned a ledger verdict" : null;
-    return [missing,verdict,reaction].filter(Boolean).join(". ") || null;
+    const incomplete = missingGroups.length ? "incomplete six-quarter group checks for " + missingGroups.join(", ") : null;
+    return [missing,incomplete,verdict,reaction].filter(Boolean).join(". ") || null;
 }
 
 module.exports = { ledgerNull, useNullVerdict, getNullVerdict: () => nullVerdict };
