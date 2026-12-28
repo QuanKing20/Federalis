@@ -8,7 +8,7 @@ nodeTest("launcher: in a narrow window the year report covers the page, Continue
   try {
     const p = await (await browser.newContext({ viewport: { width: 778, height: 745 } })).newPage(), faults = []; p.on("pageerror", e => faults.push(e.message));
     await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined", null, { timeout: 30000 }); await p.waitForTimeout(600);
-    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 11, ix: -40, se: "comp", nm: "Walter Haas", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; G.mm = []; });
+    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 11, ix: -40, se: "up", nm: "Walter Haas", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; G.mm = []; });
     for (const t of ["Office", "Stories", "People", "Elections", "Legislature", "Draft", "Laws", "Executive", "Courts", "Justice", "State", "Economy", "Energy", "News", "History"]) {
       await p.evaluate(t => { tab = t; render(); }, t); await p.waitForTimeout(150);
       const r = await p.evaluate(() => { const m = document.querySelector("#main-content"), b = m.getBoundingClientRect(); return { side: document.documentElement.scrollWidth - innerWidth, main: b.width / innerWidth, own: m.scrollWidth - m.clientWidth }; });
@@ -21,6 +21,15 @@ nodeTest("launcher: in a narrow window the year report covers the page, Continue
       assert.deepEqual({ pos: v.pos, left: v.left, wide: Math.round(v.wide), on: v.on }, { pos: "fixed", left: 0, wide: 0, on: true }, `${w}x${h}`); assert.ok(v.main > .8, `${w}: the page behind keeps its width ${v.main}`);
     }
     await p.locator("#qr-ok").click(); assert.equal(await p.evaluate(() => !!document.querySelector(".qr-back")), false);
+    // a message opens under the two-row header, the Office count is not cut by the rail, and people without a painting take the same room as the rest
+    await p.setViewportSize({ width: 1038, height: 993 });
+    const n = await p.evaluate(() => { for (let i = 0; i < 8; i++) { tick(1); if (G.en) G.en.seen = 1; } G.mm = []; QREP = null; tab = "Office"; msg = "Loaded autosave."; render(); const r = s => document.querySelector(s).getBoundingClientRect(), rail = r(".rail"), nb = r(".rail .nb"), t = r(".toast"); return { toast: t.top >= r("header.top").bottom, badge: nb.width > 12 && nb.right <= rail.right && nb.left >= rail.left && getComputedStyle(document.querySelector(".rail .nb")).position, kick: (() => { const k = document.querySelector(".dk-read>.dk-kick").textContent.split(" · ")[0]; return [...document.querySelectorAll(".dk-read small")].filter(e => e.textContent.split(" · ")[0] === k).length; })() }; });
+    assert.deepEqual(n, { toast: true, badge: "absolute", kick: 1 });
+    await p.evaluate(() => { tab = "People"; render(); }); await p.waitForTimeout(400);
+    const w = await p.evaluate(() => [...new Set([...document.querySelectorAll(".people-strip .ps :is(img,.pf-plate)")].map(e => Math.round(e.getBoundingClientRect().width)))]); assert.equal(w.length, 1, "leader faces are one size: " + w);
+    // a story whose first line is its own headline does not say it twice, and a percentage changes by what the two printed figures differ
+    const q = await p.evaluate(() => { const s0 = qrSnap(), st = G.sx.st[0]; s0.q = G.n.q - 1; s0.cp = { lab: "Race standing", v: 49.4 }; const o = { ...st, t: "Prairie Hospitality leaves Florida for Wyoming", cast: {}, log: [{ q: G.n.q, t: "Prairie Hospitality leaves Florida for Wyoming.", y: 1 }, { q: G.n.q, t: "1,200 jobs end in Florida.", y: 1 }], sc: G.home }, keep = G.sx.st; G.sx.st = [o]; const r = qrBuild(s0, 1, 0, [], "x"); G.sx.st = keep; r.rows = [{ lab: "Race standing", a: 49.4, b: 48.6, f: "pct" }, { lab: "Race standing", a: 50.6, b: 48.6, f: "pct" }]; QREP = r; const d = document.createElement("div"); d.innerHTML = qrepH(); QREP = null; return { x: r.ev[0].x, figs: [...d.querySelectorAll(".qr-fig span")].map(e => e.textContent) }; });
+    assert.equal(q.x, "1,200 jobs end in Florida."); assert.equal(q.figs[0], "unchanged"); assert.match(q.figs[1], /2 points.*was 51%/);
     assert.deepEqual(faults, []);
   } finally { await browser.close(); game.server.close(); if (game.server.closeAllConnections) game.server.closeAllConnections(); }
 });

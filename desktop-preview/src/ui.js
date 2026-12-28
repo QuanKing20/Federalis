@@ -328,7 +328,7 @@ function qrBuild(s0,k,desk,headlines,msgText){if(!s0)return null;const s1=qrSnap
  if(s0.cp&&s1.cp&&s0.cp.lab===s1.cp.lab)row(s1.cp.lab,s0.cp.v,s1.cp.v,"pct",1);row("Campaign funds",s0.cash,s1.cash,"mny",1);if(G.off>=0)row("Office budget",s0.bud,s1.bud,"omny",1);if(s0.fr!=null)row("Friendly colleagues",s0.fr,s1.fr,"n",1);
  const ev=[];try{for(const st of (G.sx&&G.sx.st)||[]){const ent=(st.log||[]).filter(e=>e.q>s0.q&&e.t);if(!ent.length)continue;
    const pc=Object.values(st.cast||{}).find(c=>c.k=="p"&&who(c.id));let tx=[];const seen=new Set();
-   for(const e of ent){const t=String(e.t).replace(/You let the moment pass on [“"][^”"]*[”"]\.?/,"You let it pass.").trim();const same=t.replace(/ is /g," was ");if(t&&!seen.has(same)){seen.add(same);tx.push(t)}}
+   for(const e of ent){const t=String(e.t).replace(/You let the moment pass on [“"][^”"]*[”"]\.?/,"You let it pass.").trim();const same=t.replace(/ is /g," was ");if(t&&!seen.has(same)&&t.replace(/\.$/,"")!==String(st.t||"").trim()){seen.add(same);tx.push(t)}}
    // "X is cleared." followed by "X was cleared. You took no action." says one thing twice
    tx=tx.filter((t,i)=>!tx.some((z,j)=>j>i&&z.replace(/ is /g," was ").startsWith(t.replace(/ is /g," was "))));
    let out="";for(const t of tx){if((out+" "+t).length>230&&out)break;out+=(out?" ":"")+t}
