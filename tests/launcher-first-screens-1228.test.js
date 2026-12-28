@@ -54,8 +54,15 @@ test("launcher: layout pickers are not on the page, Stories counts and Chamber c
     assert.ok(g.length >= 2 && g.every(x => /gradient/.test(x)), "Chamber columns have glass " + JSON.stringify(g));
   });
 });
+test("launcher Elections: campaign headquarters hero with portrait, name recognition and funds", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Elections"; render(); }); await p.waitForTimeout(700);
+    const r = await p.evaluate(() => { const h = document.querySelector(".el-hero"), f = h && h.querySelector(".elh-face"); return { has: !!h, face: f && f.getBoundingClientRect().width, top: h && h.getBoundingClientRect().top, figs: h ? [...h.querySelectorAll(".elh-fig small")].map(x => x.textContent) : [], nid: h && /\d+%/.test(h.textContent) }; });
+    assert.ok(r.has && r.face >= 140 && r.top < 200, JSON.stringify(r)); assert.ok(r.figs.includes("name recognition") && r.figs.includes("campaign funds"), JSON.stringify(r.figs)); assert.ok(r.nid);
+  });
+});
 // Every text colour on the cream request paper must read on it (WCAG AA 4.5), for a legislator, a governor and a president.
-for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;"]]) test("launcher Office paper is readable for a " + label, async () => {
+for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat();setExec('gov',G.me);"], ["president", "const w={nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1};setExec('pres',w,'defeated');G.off=2;tick(1);"]]) test("launcher Office paper is readable for a " + label, async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p);
     await p.evaluate(s => { if (s) { new Function(s)(); } }, "");
@@ -70,8 +77,26 @@ for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat
         if (!bg) bg = "rgb(229, 215, 184)"; /* the paper is a gradient from #f0e6cf to #e5d7b8: test against the darker end */ const a = lum(cs.color), b2 = lum(bg), cr = (Math.max(a, b2) + .05) / (Math.min(a, b2) + .05);
         if (cr < 4.5) bad.push(e.tagName + "." + e.className + " " + cr.toFixed(2) + " '" + e.textContent.trim().slice(0, 30) + "'");
       }
-      return { n: papers.length, bad };
+      return { n: papers.length, bad, badges: papers.reduce((a, pp) => a + pp.querySelectorAll(".pb").length, 0) };
     });
-    assert.ok(r.n >= 1, "request paper present for " + "a " + JSON.stringify(r)); assert.deepEqual(r.bad, [], "low-contrast text on the paper");
+    assert.ok(r.n >= 1, "request paper present for " + "a " + JSON.stringify(r)); assert.deepEqual(r.bad, [], "low-contrast text on the paper"); if (label === "president") assert.ok(r.badges >= 1, "the president's paper shows party badges, so they are covered by this check");
+  });
+});
+test("launcher Justice: five stage tiles side by side and wide enough, masthead shows the title", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Justice"; render(); }); await p.waitForTimeout(800);
+    const r = await p.evaluate(() => { const t = [...document.querySelectorAll(".cpj-s")].map(l => { const b = l.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.top), Math.round(l.scrollWidth - l.clientWidth)]; }); const h = document.querySelector(".economic-report > header.report-hero"); return { t, hero: h ? getComputedStyle(h).display : "gone" }; });
+    assert.equal(r.t.length, 5); assert.ok(r.t.every(x => x[0] >= 150 && x[0] < 300 && x[1] === r.t[0][1] && x[2] <= 1), JSON.stringify(r)); assert.notEqual(r.hero, "none", "the masthead shows the title");
+  });
+});
+test("launcher Laws: the Level column shows the whole word, Press archive labels are readable", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Laws"; render(); }); await p.waitForTimeout(800);
+    // a fresh career has no laws yet, so test the register's column rule on a probe row inside the Laws page
+    const cols = await p.evaluate(() => { const v = document.querySelector("main.view"), r = document.createElement("div"); r.className = "ch67-row"; v.append(r); const c = getComputedStyle(r).gridTemplateColumns.split(" ").map(parseFloat); r.remove(); return c; });
+    assert.equal(cols.length, 4, JSON.stringify(cols)); assert.ok(cols[2] >= 60 && cols[1] >= 60, "Level column wide enough for 'Federal': " + JSON.stringify(cols));
+    await p.evaluate(() => { tab = "News"; render(); }); await p.waitForTimeout(800);
+    const c = await p.evaluate(() => { const e = document.querySelector(".c105-search label"); return e ? getComputedStyle(e).color : "missing"; });
+    const m = c.match(/\d+/g).map(Number); assert.ok(m[0] < 80 && m[1] < 80 && m[2] < 60, "label ink must be dark on the grey panel, got " + c);
   });
 });

@@ -176,3 +176,12 @@ test("Office: approval is a number, ties carry a face, career strip and rail sha
     assert.ok(Math.abs(r.cl - r.dl) <= 3, "left edges " + JSON.stringify(r)); assert.ok(Math.abs(r.cr - r.rr) <= 3, "right edges " + JSON.stringify(r));
   } finally { await browser.close(); }
 });
+
+test("Stories: infrastructure stories in different states do not reuse the same structure name while others are unused", async () => {
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const p = await open(browser);
+    const names = await p.evaluate(() => ["CT", "IA", "TX", "NY", "CA"].map(st => STY.inf.mk(st).d.nm));
+    assert.equal(new Set(names).size, 5, JSON.stringify(names));
+  } finally { await browser.close(); }
+});

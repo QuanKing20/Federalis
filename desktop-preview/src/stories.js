@@ -170,7 +170,7 @@ STY.agf={title:s=>`${sxWho(s,"a").nm} is failing`,
 // ============================================================ infrastructure warning and failure
 STY.inf={title:s=>`${s.d.nm} is failing inspection`,
  scan(){const o=[];for(const st in G.S){const s=G.S[st],ch=s.sp.inf*(s.w/s.w0)/s.b.inf,E=G.ex&&G.ex.dis.some(d=>d.st==st&&G.n.q-d.q<6);if(ch>.96&&!E)continue;o.push({key:"inf"+st,sc:st,w:(1-ch)*8*(st==G.home?3:.4)+(E?1:0),cool:18,go:()=>STY.inf.mk(st)})}return o},
- mk(st){const s=G.S[st],nm=pick(["The Carter Street Bridge","The Millbrook Dam","The Route 9 Viaduct","The Harbor Tunnel","The Eastside Levee"]),con=G.sx.biz.find(b=>b.ind==2&&b.st==st)||sxNewBiz(st,2),cost=Math.round(s.pop*18+30);
+ mk(st){const s=G.S[st],nm=(L=>{const taken=new Set(G.sx.st.filter(x=>x.k==="inf"&&x.d).map(x=>x.d.nm)),fresh=L.filter(n=>!taken.has(n));return pick(fresh.length?fresh:L)})(["The Carter Street Bridge","The Millbrook Dam","The Route 9 Viaduct","The Harbor Tunnel","The Eastside Levee"]),con=G.sx.biz.find(b=>b.ind==2&&b.st==st)||sxNewBiz(st,2),cost=Math.round(s.pop*18+30);
   const t=sxMake("inf",st,{b:{k:"b",id:con.id},g:{k:"p",id:sxGov(st).id},a:{k:"a",id:"inf",l:"S"}},{nm,cost,fix:0,fail:0},`${nm} carries ${Math.round(40+rnd()*60)},000 vehicles a day. Infrastructure spending is ${Math.round(s.sp.inf/s.b.inf*100)}% of the baseline, and inspectors rate it structurally deficient; repairs would cost about ${sxM(cost)}.`,{her:"Labor and transit groups say decades of deferred maintenance are catching up with the state.",dis:"Taxpayer groups say the money was spent on other priorities."});
   sxLog(t,`Inspectors flag ${nm}.`);sxCover(t,`${nm} fails safety inspection`,t.why);return t},
  urgent:s=>s.stg==0&&s.sc==G.home,
