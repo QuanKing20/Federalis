@@ -37,11 +37,11 @@ for (const [st, pt, sd, warm, law, k] of [["TX", "R", 7, 6, "mw+5", 12], ["FL", 
     assert.ok(med < .5, `median error ${med.toFixed(2)} over seeds ${rs.map(r => r.sd)}`);
   });
 }
-test("a measure smaller than half the normal swing between states is shown as within the normal swing, a larger one as a number", () => {
+test("a measure smaller than the normal swing between states is shown as within the normal swing, a larger one as a number", () => {
   const g = L(); g.run("render=function(){}");
   g.run('newGame({st:"OH",pt:"D",sd:41,nm:"D",start:"office",age:40,se:"safe"});G.intro=0;MN.on=0');
   const html = JSON.parse(g.run(`JSON.stringify((()=>{const mk=(du,dp)=>({id:9001,t:"Probe Act",q:G.n.q,scope:"S",state:G.home,lg:{2:{q:2,du,dp,dh:0.01,raw:{u:du,p:dp,h:0},bd:{u:.5,p:.5,h:.2},ev:{n:2,why:[]}}}});
-    return policyOutcomeH(mk(.1,.9)).replace(/<[^>]+>/g," ")})())`));
+    return policyOutcomeH(mk(.4,.9)).replace(/<[^>]+>/g," ")})())`));
   assert.match(html, /Unemployment\s+within normal swing/);
   assert.match(html, /Poverty\s+\+?0\.9 points|Poverty\s+\+0\.9/);
   assert.match(html, /Housing cost \/ income\s+within normal swing/);

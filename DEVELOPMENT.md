@@ -1,3 +1,11 @@
+## Dec 28 THREE PAPERS, THREE FRONT PAGES (`claude/project-thread-uqv9t8`, on graphics a5c585c1)
+
+- New `desktop-preview/src/pressdesk.js`: news judgment for the three papers. `pdDay(q)` shares out a quarter's reports (different leads unless one landmark story leads everywhere; every report is in at least one paper); `pdWrite(x,paper)` gives each paper its own headline and text from the recorded report; `pdPicture` draws a roll call, seats, vote shares, a figure or a state map, else a painted scene, and a face only when the story is about that person (`pdFace`). It replaces the old `pressOf` and `framed` in world.js.
+- Everything is computed from `G.news` when drawn: no save change, no `rnd()`, old saves read normally. When you add a new `news()` headline, add a `pdRule` for it; `tests/press-desk.test.js` reads every `news()`/`sxCover()` call in the source and fails with the file, line and headline when a rule is missing (headlines held in a variable need an example in `tests/lib/news-examples.js`). Until then the story prints a plain version in each paper (`pdPlain`), marked Wire report. The first run of that check found about 90 rare headlines without coverage (impeachment, emergencies, disaster aid, endorsements); all are covered now.
+- Two rules must never know the same headline (the first one wins and tells the wrong story): a test tries every sample with several law titles. "Washington" alone is the federal government; the state prints as "Washington state" (`pdWaT`). An edition never repeats a headline.
+- The front page comes first and the archive search moves below it (on top under All stories). Rules and sources: `docs/research/newspapers.md`. Tests: `tests/press-desk.test.js`.
+- Known: the separate older build in root `src/` keeps the old press page.
+
 ## Dec 28 DECISIONS THAT SAY WHAT THEY TOUCH (`claude/project-thread-fs6228`, on `claude/casting-preview-next` a42f8ec7)
 
 - 2026-12-28: every desk card (`itemH`) and story (`sxOptsH`) now shows, under each answer, who it touches and what it binds the player to, and after the pick a receipt lists what changed (`src/choices.js`, `src/choices.css`). DQuann: picking a choice felt bland, "it says its taking up a slot thats it". No card is described by hand: each answer is tried on a copy of the game (`chxTry`: as things stand, every die low, every die high, one reload). Facts in all four tries are stated; the rest is "Not certain", without odds. Nothing is saved, and the real game and its random numbers are untouched.
@@ -29,7 +37,7 @@
 
 
 ## 2026-12-28: portrait wall and review page
-- Step 1 of character creation is rebuilt (`src/castwall.js`, `src/castwall.css`, docs/research/portrait-wall.md): one scrolling wall of 111 different looks instead of 23 pages of 269, near-duplicates folded behind "+n" and shown as "Similar faces", filters for presentation, hair, skin, glasses and facial hair, a large portrait with all seven ages, arrow keys. Choosing redraws two tiles only. The catalog, politicians' faces, saves and `rnd()` are untouched.
+- Step 1 of character creation is rebuilt (`src/castwall.js`, `src/castwall.css`, docs/research/portrait-wall.md): one scrolling wall of 111 different looks instead of 23 pages of 269, near-duplicates folded behind "+n" and shown as "Similar faces", filters for presentation, hair, skin, glasses and facial hair, a large portrait with all seven ages, arrow keys. The most alike faces are spread evenly over all rows (test). Choosing redraws two tiles only. The catalog, politicians' faces, saves and `rnd()` are untouched.
 - Step 6 (`sumH`) is four cards (start, life before politics, beliefs on their five steps, platform), each with a "Change" button; the first-quarter goal moved under the portrait. Tests: `tests/portrait-wall.test.js`.
 - Open: only new paintings can add faces; 111 looks still serve a whole legislature.
 
@@ -1827,3 +1835,6 @@ Update: `ltLoss` (called from `campElection`) posts one "Your last day" card whe
 A retiring player's seat is now a real open-seat race (district lean, tide, primary for a backed former officeholder); measured flip rates by lean and sources in docs/research/last-months.md. Still simplified: a player who runs for another office leaves a newcomer of their own party in the old seat.
 - Mixed bills: opposing provisions no longer cancel out. `V()` has a `split` reason (zero for bills that pull one way), the drafting desk and the bill's count say which part loses votes (`splitNoteH`), and a sponsor always backs the bill as filed (`own`). Research and before/after numbers: `docs/research/mixed-bills.md`; tests `tests/mixed-bills.test.js`, `tests/sponsor-own-bill.test.js`; tool `tools/qa/mixed-bills-measure.js`.
 - Enlarged screens (2026-12-28): on Stories the lead headline shrinks and the chronology moves below in small windows, so the first choice of a waiting story shows whole at 960x600 (150%), 1024x640, 1152x720, 1280x720 and 1440x900; bill desk samples share rows (`tests/launcher-stories-enlarged-1230.test.js`). `tools/qa/check-zip.js` now loads every person at every painted age.
+
+## Dull stretches (2026-12-28)
+Research, causes and counts in docs/research/dull-stretches.md; tests in `tests/dull-stretches.test.js`. Comeback: the supporters' card collects the signatures itself (`runDress`, `runAnswer` "pet") and `genFile` warns before filing closes.

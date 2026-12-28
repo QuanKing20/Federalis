@@ -23,6 +23,17 @@ nodeTest("neighbours on the wall differ in presentation, hair or skin (one row o
   const first = run('new Set(CW_LOOKS.slice(0,12).map(r=>r.split(" ")[0].split(":")).map(x=>pfIdx().get(x[0]).g+x[1])).size');
   assert.ok(first >= 10, "the first two rows show twelve clearly different people: " + first);
 });
+nodeTest("the common faces are spread over the whole wall, not piled up in the last rows", () => {
+  const run = wiz();
+  const kinds = JSON.parse(run('JSON.stringify(CW_LOOKS.map(r=>{const [i,t]=r.split(" ")[0].split(":");return t[1]==="l"&&t[2]==="k"&&t[0]!=="B"?(pfIdx().get(i).g===0?"W":"M"):"."}))'));
+  for (const k of ["W", "M"]) {
+    const share = kinds.filter(x => x === k).length / kinds.length * 18;
+    for (let i = 0; i + 18 <= kinds.length; i++) {
+      const n = kinds.slice(i, i + 18).filter(x => x === k).length;
+      assert.ok(Math.abs(n - share) <= 3, `rows from tile ${i}: ${n} of 18 are ${k}, an even share is ${share.toFixed(1)}`);
+    }
+  }
+});
 nodeTest("filters: hair and skin combine with the others, a face that no longer matches is hidden, and clearing restores all", () => {
   const run = wiz(), all = run("cwLooks().length");
   run("pfHair('C');pfFilter('sk','d')");

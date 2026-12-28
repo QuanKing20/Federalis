@@ -118,7 +118,7 @@ STY.hou={gap:6,title:s=>`${sn(s.sc)} homes now cost ${f1(G.S[s.sc].h)} years of 
   if(oid=="visit"){if(!sxSlot())return false;d.vi=1;sxRem(s.cast.t,"help",6,"");sxRem(s.cast.r,"slight",-1,"");return"You walked rent-burdened blocks. The Tenants Union noticed."}
   return"You waited."},auto:()=>"The crisis continued without you."};
 // ============================================================ corruption and misuse of public money
-STY.cor={gap:9,title:s=>`Questions about ${sxWho(s,"o").nm}’s ${sxWho(s,"a").nm}`,
+STY.cor={gap:9,title:s=>`Questions about ${sxWho(s,"o").nm}, ${sxWho(s,"a").nm}`,
  scan(){if(!G.ex)return[];const o=[];for(const l of[sxLv()=="F"?"F":"S"])for(const a of G.ex.ag[l]){const h=headOf(a);if(!h||h.sc)continue;const risk=(1-h.int)*.9+a.err*.6-(h.int>.65?.3:0);if(risk<.5)continue;o.push({key:"cor"+l+a.id,sc:G.home,w:risk*1.3,cool:20,go:()=>STY.cor.mk(l,a,h)})}return o},
  mk(l,a,h){const j=G.sx.jr.filter(x=>x.beat=="corruption"||x.beat=="government"||x.beat=="taxes"||x.beat=="regulation").sort((p,q)=>(p.log.length-q.log.length)||(q.skep-p.skep))[0],g=rnd()<.4+(1-h.int)*.5+a.err*.2,loss=Math.round(G.S[G.home].pop*rev(G.S[G.home])*(l=="F"?.0004:.003)),nm=AGT[l][a.id];
   const t=sxMake("cor",G.home,{o:{k:"p",id:h.id},a:{k:"a",id:a.id,l},j:{k:"j",id:j.id}},{l,aid:a.id,guilty:g,loss,ev:0,leaks:0,def:0,shown:0},`${nm} ${h.nm} has a record of ${h.int<.35?"cutting corners":"clean administration"}; the agency’s error rate is ${Math.round(a.err*100)}% and morale ${Math.round(a.mor)}.`,{her:"Government watchdogs say oversight of agency contracts is too weak.",dis:"Taxpayer groups demand to know where the money went."});
@@ -144,7 +144,7 @@ STY.cor={gap:9,title:s=>`Questions about ${sxWho(s,"o").nm}’s ${sxWho(s,"a").n
   if(oid=="meet"){if(!sxSlot())return false;d.mt=1;d.shown=1;remember(j,"help",4,"met you off the record",0);const read=rnd()<.72?d.guilty:!d.guilty;return`${j.nm} says: “${read?"I have invoices that do not add up.":"Honestly, the paper trail is thinner than the tip suggested."}”`}
   if(oid=="hear"){if(!sxSlot())return false;d.push=1;d.ev=1;remember(j,"help",3,"called a hearing",0);return"The hearing is set; the committee will see the invoices within a quarter."}
   if(oid=="ins"){if(!sxSlot())return false;d.ev=1;return"The inspector general has the files and reports back soon."}
-  if(oid=="fire"){const a=agOf(d.l,d.aid);d.fireNow=1;d.call=1;if(a)vacate(d.l,a,"dismissed","you acted on the allegations");d.guilty?0:0;return`${h.nm} was removed immediately.`}
+  if(oid=="fire"){const a=agOf(d.l,d.aid);d.fireNow=1;d.call=1;if(a)vacate(d.l,a,"dismissed","the contract allegations");d.guilty?0:0;return`${h.nm} was removed immediately.`}
   if(oid=="call"){d.call=1;return"You called for them to step aside. Their allies noticed."}
   if(oid=="def"){d.def=1;remember(h,"help",4,"you stood by them",0);return"You said the official deserves due process."}
   return""},auto:s=>"The allegations ran without a response from you."};
@@ -246,7 +246,7 @@ STY.chr={title:s=>`The ${s.d.cm} chair`,
  step(s){const d=s.d,age=G.n.q-s.t0;if(age>=3){const M=members(d.ch),C=G.cm[d.ch].find(c=>c.id==d.cid);if(!C){sxEnd(s);return}
    const sc=d.cand.map(id=>{const m=who(id);if(!m)return[id,-9];const maj=M.filter(x=>x.p==m.p&&C.mem.includes(x.id));let v=0;for(const x of maj){if(x.id==id)continue;const base=m.P?x.rel/50:(x.al==id?.8:hn(x.id+id,5)*.6-.3)-Math.abs(x.ideo-m.ideo)*.5+(x.fac==m.fac?.3:0);v+=base}return[id,v/Math.max(1,maj.length)+(m.yrs||0)*.04+(m.amb||0)*.15+(d.sup[id]||0)+.05*gs()]}).sort((a,b)=>b[1]-a[1]),w=who(sc[0][0]);
    G.cmo=G.cmo||{};G.cmo[d.ch+d.cid]=w.id;C.chair=w.id;organize(d.ch);IX=null;d.win=w.id;sxLog(s,`${w.nm} wins the ${d.cm} chair${w.P?" — you":""}.`);
-   news(`${w.nm} takes the ${d.cm} gavel`,`${w.nm} won the committee’s ${CHN[d.ch]} members’ vote. ${w.P?"The player’s coalition delivered.":""}`,undefined,w);
+   news(`${w.nm} takes the ${d.cm} gavel`,`${w.nm} won the committee’s ${CHN[d.ch]} members’ vote. ${w.P?`${G.me.nm}’s coalition delivered.`:""}`,undefined,w);
    for(const id of d.cand){const m=who(id);if(!m||m.id==w.id)continue;if(!m.P){chron(m,`Lost the ${d.cm} chair race`);remember(m,"note",-1,"lost the chair race to someone else",0)}}if(w.P){milestone("chair"+d.cid,`You became chair of the ${d.cm} committee`);moment("chair"+d.cid,"Leadership",`Chair of the ${d.cm} committee`,[["The vote:",`your own party’s members on the committee chose you over ${d.cand.filter(id=>id!=0).map(id=>(who(id)||{nm:"a rival"}).nm).join(", ")}.`],["What it means:","you decide which bills get hearings and markups; every sponsor in this committee now needs you."],["The cost:","chairs are held to their pledges and are blamed when the committee stalls."]]);G.trk=(G.trk||0)+1}else if(d.sup[0]>0||d.work){const m=w;remember(m,w.rel>=0?"help":"slight",w.rel>=0?2:-3,w.rel>=0?"you were a fair rival in the chair race":"you ran against them",0)}sxEnd(s)}},
  ask(s){const d=s.d,age=G.n.q-s.t0,me=G.me;if(age>=3)return null;const opts=[],cand=d.cand.map(id=>who(id)).filter(Boolean),rivals=cand.filter(m=>!m.P);
   opts.push({id:"work",l:"Work the committee’s members (1 slot)",lock:sxLock(d.cand.includes(0),"you are not a candidate")||sxLock(d.work<3,"you have called everyone")});

@@ -17,7 +17,7 @@
   const Q = n => (typeof qlab === "function" ? qlab(n) : String(n));
   const go = (label, to) => { const b = el("button", "s ch67-go"); b.type = "button"; b.textContent = label; b.addEventListener("click", () => { try { tab = to; render(); } catch (e) {} }); return b; };
   const plural = (n, a, b) => n + " " + (n === 1 ? a : (b || a + "s"));
-  const big = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(Math.round(n * 100) / 100);
+  const big = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n >= 10 ? Math.round(n) : Math.round(n * 100) / 100);
 
   // =============================================== STORIES =====================================================
   const kc = s => (typeof sxKc === "function" ? sxKc(s) : "#8a96a8");
@@ -132,9 +132,9 @@
     const h = G.S[G.home], L = l.L;
     return L.items.map(it => { const c = CH52.itemCat(L, it), why = CH52.itemWhy(L, it);
       const when = [it.st === "pending" && it.start != null ? "starts " + Q(it.start) : "", it.end != null && it.st !== "ended" ? "until " + Q(it.end) : ""].filter(Boolean).join(" · ");
-      const applied = lawRecordBoundedNote(it), out = Object.keys(it.out || {}).map(k => (OUTL[k] || k) + " " + big(it.out[k])).join(" · ") || (applied ? "no other outcomes recorded" : "no measurable outcomes yet");
+      const applied = lawRecordBoundedNote(it), out = Object.keys(it.out || {}).map(k => (OUTL[k] || k) + " " + big(it.out[k])).join(" · ") || "";
       const cases = (it.blk || []).map(x => "case #" + x.c + (x.m === "void" ? " (struck)" : " (paused)")).join(", ");
-      return `<li class="ch67-prov" data-k="${c}"><div class="ch67-ptop">${chip(c, lab(c))}<span class="ch67-kind">${badge(it.p)}</span>${when ? `<small class="ch67-when">${E(when)}</small>` : ""}</div><p>${cap1(D(it.p, h, it.fed))}</p>${why ? `<small class="ch67-why">${E(why)}</small>` : ""}${applied ? `<small class="law-record-applied">${E(applied)}</small>` : ""}<small class="ch67-out">${E(cap1(out))}${cases ? " · court record: " + E(cases) : ""}</small></li>`; }).join("");
+      return `<li class="ch67-prov" data-k="${c}"><div class="ch67-ptop">${l.cats.length > 1 ? chip(c, lab(c)) : ""}${it.p.sup === "partial" ? `<span class="ch67-kind">${badge(it.p)} simplified in this game</span>` : ""}${when ? `<small class="ch67-when">${E(when)}</small>` : ""}</div><p>${cap1(D(it.p, h, it.fed))}</p>${why ? `<small class="ch67-why">${E(why)}</small>` : ""}${applied ? `<small class="law-record-applied">${E(applied)}</small>` : ""}${out ? `<small class="ch67-out">${E(cap1(out))}</small>` : ""}${cases ? `<small class="ch67-out">Court record: ${E(cases)}</small>` : ""}</li>`; }).join("");
   }
   function history(l) {
     const L = l.L, ev = [`<li><time>${E(Q(L.q))}</time><span>Enacted as a ${E(lvl(L).toLowerCase())}${L.ord ? "; created by executive order" : ""}.</span></li>`];
@@ -145,15 +145,25 @@
     ev.push(`<li class="ch67-now"><time>${E(Q(G.n.q))}</time><span>Now: ${E(l.badge)}.</span></li>`);
     return `<ol class="ch67-hist">${ev.join("")}</ol>`;
   }
+  // The lawsuits about this law, from the docket (newest first), in the Courts page's own words.
+  const suits = L => ((G.ct && G.ct.cs) || []).filter(c => (c.refs || []).some(r => r[0] === G.home && r[1] === L.id)).reverse();
+  const suing = L => suits(L).some(c => c.st !== "closed");
+  const courtH = L => { const S = suits(L); return S.length && typeof ctEffectH === "function" ? `<h3>In court</h3>${S.map(c => `<div class="ch67-suit"><b>${E(c.nm)}</b>${ctEffectH(c)}<small>${c.st === "closed" ? "Decided " + E(Q(c.end)) : "Next ruling " + E(Q(Math.max(c.due, G.n.q)))}</small></div>`).join("")}` : ""; };
+  const gist = L => { const h = G.S[G.home], P = L.items.map(it => D(it.p, h, it.fed)); return cap1(E(P.length > 2 ? P.slice(0, 2).join("; ") + "; and " + (P.length - 2) + " more" : P.join("; "))); };
   function lawDetail(l) {
     const d = el("section", "ch67-detail"); d.dataset.id = l.L.id; d.hidden = true; d.setAttribute("aria-label", l.L.title);
-    d.innerHTML = `<header><small>${E(lvl(l.L))} · enacted ${E(Q(l.L.q))}${l.L.ord ? " · executive order" : ""}</small><h2>${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}</h2><div>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}</div></header><h3>Provisions (${l.L.items.length})</h3><ul class="ch67-provs">${provs(l)}</ul><h3>History in the record</h3>${history(l)}`;
-    const row = el("div", "ch67-actions"); row.append(go("Draft a repeal or amendment", "Draft"), go("Open the Legislature", "Legislature")); if (l.cats.some(k => k === "susp" || k === "struck")) row.append(go("Open the Courts", "Courts")); d.append(row);
+    d.innerHTML = `<header><small>${E(lvl(l.L))} · enacted ${E(Q(l.L.q))}${l.L.ord ? " · executive order" : ""}</small><h2>${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}</h2><div>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}</div></header><h3>Provisions (${l.L.items.length})</h3><ul class="ch67-provs">${provs(l)}</ul>${courtH(l.L)}${typeof lawChangedH === "function" ? `<h3>What happened since</h3>${lawChangedH(l.L)}` : ""}<h3>History in the record</h3>${history(l)}`;
+    const row = el("div", "ch67-actions"); row.append(go("Draft a repeal or amendment", "Draft"), go("Open the Legislature", "Legislature")); if (suits(l.L).length || l.cats.some(k => k === "susp" || k === "struck")) row.append(go("Open the Courts", "Courts")); d.append(row);
     return d;
+  }
+  // One sentence for the page: how many laws bind the state now, and how many a court could still change.
+  function leadH(data) {
+    const on = data.filter(l => l.cats.includes("inforce")).length, sue = data.filter(l => suing(l.L)).length, off = data.length - on;
+    return `<h3 class="ch67-lead">${on ? plural(on, "law is", "laws are") : "No law is"} in force in ${E(sn(G.home))}${sue ? `; ${sue === 1 ? "one is" : sue + " are"} being challenged in court` : ""}</h3>${off ? `<p class="m">${plural(off, "more is", "more are")} in the book but not in force now.</p>` : ""}`;
   }
   function controls(data) {
     const n = k => data.filter(l => l.cats.includes(k)).length, mixed = data.filter(l => l.cats.length > 1).length, w = el("div", "ch67-controls");
-    const chips = [["all", data.length]].concat(KS.map(k => [k, n(k)])).concat([["mixed", mixed]]);
+    const chips = [["all", data.length]].concat(KS.map(k => [k, n(k)])).concat([["mixed", mixed]]).filter(([k, c]) => c || k === "all" || k === LF); // a status no law has is not offered
     w.innerHTML = `<label class="ch67-search"><span>Search the lawbook</span><input id="ch67-q" type="search" data-k="ch67-q" autocomplete="off" placeholder="Title, provision, status, case no." value="${E(LQ)}"></label><div class="ch67-chips" role="group" aria-label="Filter laws by status">${chips.map(([k, c]) => `<button type="button" class="ch67-fc" data-f="${k}" aria-pressed="${LF === k}" ${c || k === "all" ? "" : "disabled"} data-t="${E(lab(k) + (DESC[k] ? ": " + DESC[k] : ""))}"><span>${E(lab(k))}</span><b>${c}</b></button>`).join("")}</div><p class="m ch67-count" role="status" aria-live="polite"></p>`;
     return w;
   }
@@ -170,6 +180,17 @@
     }
     const detailWrap=lazyDetails?ws.querySelector(".ch67-detail-wrap"):null;
     let mountedId=null;
+    // In a narrow window there is no second column: the law opens under its own row, not below the whole list.
+    const narrow = matchMedia("(max-width: 1100px)"), home = detailWrap && detailWrap.parentNode;
+    // Beside a long list the open law stays in view. One taller than the window can still be scrolled to its end, with no scroll bar of its own.
+    function stick() { const sc = ws.closest(".main"), bar = sc && sc.querySelector(":scope > header.top"); if (detailWrap) detailWrap.style.top = Math.min((bar ? bar.offsetHeight : 0) + 8, (sc ? sc.clientHeight : innerHeight) - detailWrap.offsetHeight - 8) + "px"; }
+    if (detailWrap) detailWrap.addEventListener("toggle", stick, true);
+    function place() {
+      if (!detailWrap || !home) return; const r = narrow.matches && selL != null ? rowById.get(String(selL)) : null;
+      if (r && !r.hidden) { if (r.nextSibling !== detailWrap) r.after(detailWrap); } else if (detailWrap.parentNode !== home) home.append(detailWrap);
+      stick();
+    }
+    narrow.addEventListener("change", function moved() { if (ws.isConnected) place(); else narrow.removeEventListener("change", moved); });
     const count = ws.querySelector(".ch67-count"), sub = ws.querySelectorAll(".ch67-group");
     function apply() {
       const q = LQ.trim().toLowerCase(); let shown = 0, firstId = null;
@@ -186,6 +207,7 @@
           mountedId=id;
         }
       }else dets.forEach((d, id) => { d.hidden = String(selL) !== id; });
+      place();
       for (const b of ws.querySelectorAll(".ch67-fc")) b.setAttribute("aria-pressed", b.dataset.f === LF);
       if (count) count.textContent = "Showing " + shown + " of " + data.length + " law" + (data.length === 1 ? "" : "s") + (LF === "all" ? "" : " · status: " + lab(LF)) + (q ? " · search: “" + LQ.trim() + "”" : "");
       const none = ws.querySelector(".ch67-none"); if (none) none.hidden = shown > 0;
@@ -211,13 +233,13 @@
   // ---- Laws A: register (table with compact status controls; the selected law's provisions and history alongside)
   function lawsA(main, orig) {
     const data = lawsData(), ws = el("div", "ch67-ws ch67-la");
-    ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">The lawbook · ${E(sn(G.home))}</small></div></div>`;
+    ws.innerHTML = `<div class="ch67-bar"><div>${data.length ? leadH(data) : `<small class="ch67-kick">The lawbook · ${E(sn(G.home))}</small>`}</div></div>`;
     if (!data.length) { ws.append(emptyLaws(orig)); { const pn = pendEl(); if (pn) ws.append(pn); } const o = outcomes(orig); if (o) ws.append(o); return ws; }
     ws.append(controls(data));
     const body = el("div", "ch67-la-body"), reg = el("div", "ch67-reg"); reg.setAttribute("role", "group"); reg.setAttribute("aria-label", "Laws");
     reg.append(el("div", "ch67-reg-head", "<span>Law</span><span>Enacted</span><span>Level</span><span>Status</span>"));
     data.forEach(l => { const b = el("button", "ch67-row"); b.type = "button"; b.dataset.law = l.L.id;
-      b.innerHTML = `<span class="ch67-t">${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}${l.L.ord ? " <small>(order)</small>" : ""}</span><span>${E(Q(l.L.q))}</span><span>${E(lvl(l.L).replace(" law", ""))}</span><span>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}${l.cats.length > 1 ? "" : ""}</span>`; reg.append(b); });
+      b.innerHTML = `<span class="ch67-t">${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}${l.L.ord ? " <small>(order)</small>" : ""}<small class="ch67-gist">${gist(l.L)}</small></span><span>${E(Q(l.L.q))}</span><span>${E(lvl(l.L).replace(" law", ""))}</span><span>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}${suing(l.L) ? " " + chip("susp", "In court") : ""}</span>`; reg.append(b); });
     reg.append(el("p", "m ch67-none", "No law matches. Clear the search or choose All laws.")); reg.querySelector(".ch67-none").hidden = true;
     const det = el("div", "ch67-detail-wrap");
     // The eager path is retained only as a paired browser benchmark control.
