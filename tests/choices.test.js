@@ -87,6 +87,12 @@ test("a strong effect on voters is never folded away as a lesser one", () => {
   const g = start("OH", "R", 3), F = `{sure:[{t:"word",k:"w",w:-1,by:"me",ok:false,txt:"a"},{t:"grp",k:"g1",g:"tpa",w:-20},{t:"who",k:"p",nm:"Al",w:1.5},{t:"grp",k:"g2",g:"cha",w:-2},{t:"pub",k:"pub",w:-3,txt:"You broke your word"}],may:[]}`;
   const h = g.run(`chxBodyH(${F},"")`); assert.match(h, /Voters<\/b> will hold it against you, strongly/); assert.match(h, /2 more effects/);
 });
+test("another panel can join: forecast, real choice, receipt, and a refusal leaves none", () => {
+  const g = start("OH", "R", 3); g.run(`CXP.plan=r=>()=>{if(r=="no")return false;pub("press",1,"You knocked on doors");msg="You knocked on doors."}`);
+  const before = g.run("chxAll()"); assert.match(g.run(`chxBodyH(chxNow("plan:1"),"")`), /Voters<\/b> will hold it in your favor/); assert.equal(g.run("chxAll()"), before);
+  g.run(`chxAct("plan:1","Knock on doors","This quarter")`); assert.ok(g.run(`chxHas("x")`)); assert.match(g.run("chxReceiptH()"), /Knock on doors[\s\S]*You knocked on doors\.[\s\S]*hold it in your favor/);
+  g.run(`chxAct("plan:no","No","This quarter")`); assert.equal(g.run(`chxHas("x")`), false);
+});
 test("text a player typed is escaped in the forecast and the receipt", () => {
   const g = start("OH", "R", 3);
   for (const t of ["deal", "cmt", "law", "ord", "news", "word"]) assert.doesNotMatch(g.run(`[0,1].map(p=>chxSay({t:"${t}",by:"me",txt:"<img src=x>",w:1,id:0},p).h).join("")`), /<img/);

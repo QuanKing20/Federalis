@@ -57,7 +57,9 @@ function chxTry(fn,sid,seed){const g0=G,keep=[R,tab,msg,IX,SXV,CHV,PRO,TTL,TXT,T
  finally{G=g0;[R,tab,msg,IX,SXV,CHV,PRO,TTL,TXT,TTLX,DR,DRC,DFID,CXW,CXREV,hnK,rndB,rndN,CBCQ,CBCM,HM,CHVO,DKS,QREP]=keep;[render,talk,signAsk,sxOpenFile,qrOpen,sv]=f0;CHWHY.clear();for(const[k,v]of why)CHWHY.set(k,v);if(rk){CAST.quiet=q0;CAST.rank.clear();for(const[k,v]of rk)CAST.rank.set(k,v)}CXDRY--}
  return out}
 // What "do this answer" means for a key: i:<item>:<answer>, s:<story>:<answer>, and ~ for leaving it unanswered.
-function chxPlan(key){const m=/^([is]):(\d+):(.+)$/.exec(key);if(!m)return null;const id=+m[2],oid=m[3];
+// Other panels join with a prefix of their own: CXP.<prefix>=rest=>fn, where fn applies the choice (and returns false if it is refused). See chxAct.
+const CXP={};
+function chxPlan(key){const x=/^([a-z]{2,}):(.*)$/.exec(key);if(x)return CXP[x[1]]?{sid:null,fn:CXP[x[1]](x[2])}:null;const m=/^([is]):(\d+):(.+)$/.exec(key);if(!m)return null;const id=+m[2],oid=m[3];
  if(m[1]=="s"){const s=G.sx.st.find(x=>x.id==id);if(!s)return null;
   if(oid=="~"){const it=G.inbox.find(i=>i.st=="open"&&sxReceiptMatches(s,i));return it?{sid:id,fn:()=>chxLapse(it.id)}:null}
   if(s.k=="pvs"&&(oid=="sign"||oid=="veto")){const b=G.bills.find(x=>x.id==s.d.bid);if(b)return{sid:null,roll:"When the quarter ends",fn:()=>{xSet(b.id,oid=="sign"?1:0);execStep(b)}}}
@@ -155,7 +157,8 @@ function chxQuarterH(skip){if(CXDRY||G.off<0&&!G.cap&&G.cap!==0)return"";const m
 const _chxInbox=inboxAct,_chxSx=sxDo,_chxRender=render;
 function chxOpen(src,id,oid,lab,t,sid,it){CXPRE={src,id,oid,lab,t,sid,q:G.n.q,g:G,snap:chxSnap(sid),it,fore:null,tab};const c=CXC.get((src=="s"?"s:":"i:")+id+":"+oid);if(c&&c.out&&c.p&&c.p.roll&&CXSIG===chxSig())CXPRE.fore=c.out;CXR=null;CXW=[]}
 function chxSettle(){const p=CXPRE;if(!p||p.g!==G||!CXW)return;let res="",ok=false;
- if(p.src=="s"){const s=G.sx.st.find(x=>x.id==p.id),a=s&&s.act[s.act.length-1];ok=!!(s&&s.act.length>p.n);res=ok?a.r||"":""}
+ if(p.src=="x"){ok=!p.no;res=ok?String(msg||""):""}
+ else if(p.src=="s"){const s=G.sx.st.find(x=>x.id==p.id),a=s&&s.act[s.act.length-1];ok=!!(s&&s.act.length>p.n);res=ok?a.r||"":""}
  else{const it=G.inbox.find(i=>i.id==p.id)||p.it;ok=it.st!="open";res=ok?it.res||"":""}
  if(!ok)return;CXR={...p,res,facts:chxFacts(p.snap,CXW,p.sid),msg};delete CXR.snap}
 inboxAct=function(id,oid,...rest){/* rest: the helper an option names (projects.js) */if(CXDRY||CXPRE||CXNAV.has(oid))return _chxInbox(id,oid,...rest);const it=G.inbox.find(i=>i.id==id);if(!it||it.st!="open")return _chxInbox(id,oid,...rest);
@@ -164,7 +167,11 @@ inboxAct=function(id,oid,...rest){/* rest: the helper an option names (projects.
 sxDo=function(sid,oid){if(CXDRY||CXPRE)return _chxSx.apply(this,arguments);const s=G.sx.st.find(x=>x.id==sid);if(!s)return _chxSx.apply(this,arguments);const a=sxAskOf(s),o=a&&a.opts.find(x=>x.id==oid);
  chxOpen("s",sid,oid,o?o.l:"",s.t||"",sid,null);CXPRE.n=s.act.length;try{return _chxSx.apply(this,arguments)}finally{chxDone()}};
 render=function(){if(CXPRE&&!CXDRY)chxSettle();return _chxRender.apply(this,arguments)};
-function chxDone(){if(!CXR)chxSettle();const had=!!CXR;CXPRE=null;CXW=null;if(!had||!chxLive()||!document.querySelectorAll)return;
+// Applies a choice of a panel that joined through CXP and leaves its receipt: chxAct("plan:2","Knock on doors","This quarter’s campaign plan").
+// The choice sets msg to one sentence saying what happened. Put chxReceiptH() in the panel where chxHas("x") is true.
+function chxAct(key,lab,title){const p=chxPlan(key);if(!p||CXDRY||CXPRE)return;msg="";chxOpen("x",key,"",lab,title,null,null);let ok;try{ok=p.fn()}finally{if(ok===false&&CXPRE)CXPRE.no=1;if(ok===false)CXR=null;chxDone()}render();if(chxHas("x"))chxSeen()}
+function chxDone(){if(!CXR)chxSettle();const had=!!CXR;CXPRE=null;CXW=null;if(had)chxSeen()}
+function chxSeen(){if(!chxLive()||!document.querySelectorAll)return;
  // the Stories page is laid out again a moment after render(), which replaces the receipt: find it once more when that has settled
  const show=()=>{const L=[...document.querySelectorAll(".chr")].filter(e=>e.offsetParent);if(L.length&&!L.some(e=>e.contains(document.activeElement)))chxShow(L[0])};show();setTimeout(show,90)}
 // The receipt must be on screen after the click, or the answer looks as if it did nothing.

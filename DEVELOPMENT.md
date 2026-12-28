@@ -4,6 +4,7 @@
 - New effects of an answer show up by themselves if they go through `remember()`, `pub()`, `mkDeal()`, group standing, agencies, laws or orders. A new kind of effect needs a line in `chxFacts` and `chxSay`. An answer that opens a page instead of deciding belongs in `CXNAV`.
 - The previews exposed four president cards whose "Not now" answer spent a schedule slot and acted anyway, or did nothing at all (`presidency.js`: `pag`, `pvs`, `pnf`, `pns`). Fixed; `tests/choices.test.js` checks every "put it off" answer.
 - Simplifications, on purpose: only effects that happen at once can be read (guessing later quarters would be a promise the game may not keep), so those say "What comes of it shows in later quarters"; votes and signatures are the exception, held on the copy. A forecast is about the game as it stands, so a roll call next quarter can differ if the bill or the people change first. The "In confidence" cards keep their plain answers.
+- Another panel can use the same forecast and receipt: register `CXP.<prefix>`, draw `chxWrap(...)`, apply with `chxAct(...)` (comments in `choices.js`).
 - Tests: `tests/choices.test.js` (four careers: stated facts all happen, nothing happens unsaid, looking changes nothing), `tests/choices-launcher.test.js` (real launcher).
 
 ## Dec 28 ACTING DIFFERENTLY (`claude/act-differently-1228`, on `claude/project-thread-53dljc`)
