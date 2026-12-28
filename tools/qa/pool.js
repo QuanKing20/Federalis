@@ -8,6 +8,10 @@ function runPool(jobs, { jobs: n = Math.max(1, Math.min(8, os.cpus().length - 1)
   return new Promise(resolve => {
     const results = new Array(jobs.length); let next = 0, active = 0, done = 0, lastW = -1, pausedSince = 0, timer = null;
     if (!jobs.length) return resolve(results);
+    // Only share a finished, deterministic six-world experiment between
+    // live workers in this call. Never source it from a saved job or a
+    // previous invocation. A null verdict is a pass, undefined is untested.
+    let nullVerdict;
     const target = () => {
       if (typeof n !== "function") return { workers: n, pause: false };
       const b = n(false, active); if (onGovern && b.workers !== lastW) { lastW = b.workers; onGovern(b); } return b;
@@ -27,10 +31,19 @@ function runPool(jobs, { jobs: n = Math.max(1, Math.min(8, os.cpus().length - 1)
         child.stderr.on("data", d => { err += d; if (err.length > 8000) err = err.slice(-8000); });
         const end = r => { if (fin) return; fin = true; clearTimeout(tm); active--; const full = { ...r, job, wall: Date.now() - t0 }; if (store) { try { store.put(job, full); } catch (e) { } } try { child.kill(); } catch (e) { } finish(i, full); };
         const tm = setTimeout(() => end({ ok: false, error: `timed out after ${Math.round(timeoutMs / 1000)}s (possible infinite loop)` }), timeoutMs);
-        child.on("message", m => end(m));
+        child.on("message", ({ nullVerdict: result, ...m }) => {
+          if (fin) return;
+          if (m.ok && job.type === "play" && result !== undefined) {
+            if (nullVerdict !== undefined && result !== nullVerdict) {
+              return end({ ok: false, error: "Inconsistent law.ledger-null verdicts across QA workers" });
+            }
+            nullVerdict = result;
+          }
+          end(m);
+        });
         child.on("exit", (code, sig) => end({ ok: false, error: `worker exited early (code ${code}, signal ${sig}) ${err.slice(-600)}` }));
         child.on("error", e => end({ ok: false, error: String(e) }));
-        child.send(job);
+        child.send({ job, nullVerdict: job.type === "play" ? nullVerdict : undefined });
       }
     };
     timer = setInterval(launch, 3000); launch();

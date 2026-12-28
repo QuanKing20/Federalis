@@ -193,10 +193,15 @@ define({ id: "law.ledger-null", heavy: true, system: "legislation", sev: "high",
   src: ["src/almanac.js:lgStory", "src/office.js:lawLedger", "src/office.js:lgRemember", "src/office.js:grpJudge"], expect: "A law with no provisions shows \"No visible effect\" or \"Too early\" in at least 80% of worlds: the verdict only claims what exceeds the natural difference between a state and the other states. Groups must withhold credit and blame on weak evidence.",
   when: P => P._g && P._g.run("typeof lgStory=='function'&&typeof hhNow=='function'"),
   run(P, R) {
-    // the experiment builds its own worlds and does not depend on the probed game: do it once per process, report the same finding at every sweep
-    if (!LEDGER_NULL.done) LEDGER_NULL.done = true, LEDGER_NULL.res = ledgerNull(); if (LEDGER_NULL.res) R("verdict", LEDGER_NULL.res);
+    // The six fresh worlds are independent of the current career. Keep the
+    // reporting here so every eligible sweep still gets its own evidence.
+    if (nullVerdict === undefined) nullVerdict = ledgerNull();
+    if (nullVerdict) R("verdict", nullVerdict);
   } });
-const LEDGER_NULL = {};
+let nullVerdict;
+function useNullVerdict(value) {
+  if (value === null || typeof value === "string" && value.length) nullVerdict = value;
+}
 function ledgerNull(prep) {
     // Real snapshot fields (trend slope, other-state averages, baseline values) and 40 yes-voters, as a signed law would carry; 12 quarters of history first so the trend record exists.
     const { newGame } = require("../../../tests/harness.js"), worlds = [["PA", 1], ["TX", 2], ["OH", 3], ["CA", 4], ["NY", 5], ["FL", 6]], tally = {}; let n = 0, mem = 0, vul = 0, weak = 0, ex = [];
@@ -237,7 +242,8 @@ function ledgerNull(prep) {
     const verdict = n && quiet / n < 0.8 ? `a law with no provisions was judged ${Object.entries(tally).map(([k, v]) => `${k} ${v}`).join(", ")} in ${n} worlds after 14 quarters (e.g. ${ex.join("; ")}); colleagues formed ${mem} "voted for it" memories and the player's vulnerability moved in ${weak} of ${n} worlds` : null;
     const reaction = groupFailures || groupChecks < worlds.length*2 ?
       `weak-evidence group checks failed or were missing (${groupFailures} failures in ${groupChecks} checks, expected at least ${worlds.length*2})` : null;
-    return [verdict,reaction].filter(Boolean).join(". ") || null;
+    const missing = n !== worlds.length ? "only " + n + " of " + worlds.length + " fixed worlds returned a ledger verdict" : null;
+    return [missing,verdict,reaction].filter(Boolean).join(". ") || null;
 }
 
-module.exports = { ledgerNull };
+module.exports = { ledgerNull, useNullVerdict, getNullVerdict: () => nullVerdict };
