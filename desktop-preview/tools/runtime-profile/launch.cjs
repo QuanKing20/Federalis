@@ -21,11 +21,7 @@ function readSafe(root,relative){
  const rel=path.relative(root,fs.realpathSync(p));if(!rel||rel.startsWith(".."+path.sep)||path.isAbsolute(rel)||!fs.statSync(p).isFile())throw Error("Unsafe profile file: "+relative);
  return fs.readFileSync(p)
 }
-<<<<<<< HEAD
 const INVENTORY_SHA="a0cdd48c2ed3fc5f1d781638d6a144e75c026934c4d137dd5f02245d3a2ecabc";
-=======
-const INVENTORY_SHA="8ace92d15c3a97876d31cb8e47695f7e2403b3a826b9a4e6b4a500ee3ef8f813";
->>>>>>> claude/project-thread-u2osuy
 // Included in the portable launcher at build time. All runtime bytes are
 // allowlisted at build time, then rechecked before binding the loopback port.
 function snapshot(root, profileDir) {

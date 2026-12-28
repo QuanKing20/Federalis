@@ -1922,11 +1922,7 @@
   "src/beliefs.js": "9a1b84be74715ce21f41a1e1d6e8528e9ec941afd79fa0aa4c5f0580602adfa4",
   "src/calendar.js": "a4e47694f0bdf8d48dc57ef2a4bd31f627c0f3cc95e38ecf1df712049fb7de99",
   "src/campaign.js": "6b3306b56fc6c8e916fe061d57e9c278e5d1b6247c4816260f628485b0360d25",
-<<<<<<< HEAD
   "src/candidacy.js": "1828c63b910d9523dd1c6d12d3840af0353155ba97aad1e957f39233d0194078",
-=======
-  "src/candidacy.js": "3fbcc5a5249b4ebce686d61a94fc8ca039c6f4ba28b3e1fd30ee093051acbc74",
->>>>>>> claude/project-thread-u2osuy
   "src/capture.js": "ae2ab7c8684f29c14f4a464863b9e8da56e9402393c75e5bbd37d6455404df5c",
   "src/career.js": "201cb4fde9fc573dd345f45b56ce94fa2ac3c6255aab47b0022937b8472f61ba",
   "src/casting.css": "b92be06489b3ec7114b3e1a3966790dcf702123d871fff93bc9fcf13d22dab5d",
