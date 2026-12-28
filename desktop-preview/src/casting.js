@@ -47,8 +47,8 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
  return K}
 // Who the player is likely to deal with next, in fixed order: home delegation (0), own committees (1), own party caucus in a big chamber (2), everyone in a small chamber (3).
 function castNear(m,mine,home,myCm,big){if(FEDQ(mine)&&m.st===home)return 0;if(myCm.has(m.id))return 1;if(!big)return 3;return m.p===G.me.p?2:null}
-// The person the front page is about: every edition leads with the same story, so there is one of them at a time. Pure.
-function castLead(){try{const x=G.news&&G.news.length?pressOf("led").lead:null,m=x&&actorOf(x);return m&&castReal(m.id)&&who(m.id)===m?m:null}catch(e){return null}}
+// The person the paper of record leads with, when that story is about a person (pressdesk.js); the other two papers print a face only if the person already has one. Pure.
+function castLead(){try{const x=G.news&&G.news.length?pressOf("led").lead:null,m=x&&pdFace(x);return m&&castReal(m.id)&&who(m.id)===m?m:null}catch(e){return null}}
 // When the library runs low (late in a very long career) the paper prints without a photograph, the Office shows a plate for a stranger, and what is left goes to people the player deals with.
 const castPrints=id=>G.cast.f[id]!=null||castAvail()>=CAST.PRESS;
 const castReal=id=>{if(typeof id!=="number"||!(id>0))return false;const m=who(id);return!!m&&!m.P};

@@ -1,3 +1,10 @@
+## Dec 28 THREE PAPERS, THREE FRONT PAGES (`claude/project-thread-uqv9t8`, on graphics a5c585c1)
+
+- New `desktop-preview/src/pressdesk.js`: news judgment for the three papers. `pdDay(q)` shares out a quarter's reports (different leads unless one landmark story leads everywhere; every report is in at least one paper); `pdWrite(x,paper)` gives each paper its own headline and text from the recorded report; `pdPicture` draws a roll call, seats, vote shares, a figure or a state map, else a painted scene, and a face only when the story is about that person (`pdFace`). It replaces the old `pressOf` and `framed` in world.js.
+- Everything is computed from `G.news` when drawn: no save change, no `rnd()`, old saves read normally. When you add a new `news()` headline, add a `pdRule` for it, or all three papers print the same words.
+- The front page comes first and the archive search moves below it (on top under All stories). Rules and sources: `docs/research/newspapers.md`. Tests: `tests/press-desk.test.js`.
+- Known: the separate older build in root `src/` keeps the old press page.
+
 ## Dec 28 READING EVERYTHING PEOPLE SAY (`claude/project-thread-53dljc`)
 
 - 2026-12-28: a career in which the player owed a colleague a favor for a vote could not be opened again (the loading check knew only co-sponsorship debts; in builds from 0916fecb on). `validObligations` now accepts any plain-word kind, the title screen names a stored career that could not be opened, and `tests/save-every-debt-1228.test.js` saves and reopens every kind of debt found in the source. The refused save was never overwritten.

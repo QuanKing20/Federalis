@@ -178,13 +178,7 @@ function worldTick(){try{vpEnsure();presExit()}catch(e){}try{ltEnsure();govExit(
 // ---- the press: three outlets cover the same events differently
 const OUT={led:{n:"The Capitol Ledger",s:"Independent · Since the first session",c:"var(--br)",lean:0},her:{n:"Commonwealth Herald",s:"Progressive daily",c:"var(--D)",lean:-1},dis:{n:"The Free Dispatch",s:"Conservative weekly",c:"var(--R)",lean:1}};
 function nkind(x){const h=x.h;return/Federal law|State law|adopts|\benacts\b|\bbecomes law\b|^New law in |^Congress sends|clears Congress/.test(h)||/^(?:Gov\.|President) .+ (?:signs|signed) the .+\d+[–-]\d+/.test(x.b||"")?"law":/dies|vetoed/.test(h)?"fail":/Ethics|resigns|cleared|scandal/i.test(h)?"scandal":/Hurricane|Wildfire|Flood|Tornado/.test(h)?"disaster":/elections|wins|ousts|challenges|switches|clash/.test(h)?"politics":/budget|in review|working|^Recession|^Recovery|^Jobless|^Layoffs|^Paychecks|^Fed (?:raises|cuts)|^Debt passes|^Deficit tops|[Hh]ousing costs|is hiring across|cannot find workers|^Trade partners|[Bb]anking stress|[Gg]lobal slowdown/.test(h)?"econ":"misc"}
-function framed(x,o,kind=nkind(x)){const k=kind,l=OUT[o].lean,pt=(x.b.match(/\((D|R)\)/)||x.h.match(/\((D|R)\)/)||[])[1]||(/Democratic/.test(x.b)?"D":/Republican/.test(x.b)?"R":""),side=pt=="D"?-1:pt=="R"?1:0;
- if(!l||k=="disaster"||k=="misc")return{h:x.h,d:""};
- const ally=side==l,foe=side==-l;
- const T={law:[ally?"Lawmakers deliver: ":foe?"Critics warn as ":"",ally?" — a win for voters.":foe?" — opponents promise a fight.":""],fail:[foe?"Setback: ":ally?"Stalled again: ":"","" ],scandal:[ally?"Questions mount: ":foe?"Smear or substance? ":"",""],politics:[ally?"Momentum: ":"",""],econ:["",l<0?" Workers feel it first.":" Taxpayers are watching."]}[k]||["",""];
- return{h:T[0]+x.h,d:T[1]}}
-function pressOf(o){const seen=new Set(),arr=G.news.filter(x=>{const k=JSON.stringify([x.h,x.b]);if(seen.has(k))return false;seen.add(k);return true}).map(x=>({...x,k:nkind(x)})),pri={law:5,scandal:5,politics:4,fail:4,econ:3,disaster:4,misc:1};
- const sc=x=>(pri[x.k]||1)+(x.h.includes(G.home)||x.b.includes(G.home)?3:0)+(x.h.includes(G.me.nm)||x.b.includes(G.me.nm)?4:0)-(/ adopts:/.test(x.h)&&!x.h.startsWith(G.home)?3:0),lead=arr.slice(0,14).sort((a,b)=>sc(b)-sc(a))[0];return{lead,rest:arr.filter(x=>x!==lead).slice(0,9)}}
+// What each paper runs, leads with and says is worked out in pressdesk.js (pressOf, framed, pdEditorial).
 // The person a story is about: a name in the headline wins, then "You …" means the player, then whoever is named first in the text.
 // (It used to take the first member in chamber order, so "You win the Governor race" carried the defeated rival's face.)
 // "Gov. Taylor Yoder cleared in Kansas" is about the governor of Kansas, not a namesake in the House. Governors of other states are known by their state.
@@ -202,19 +196,13 @@ function opinion(o,lead,kindOverride){const a=appr(),h0_=h0(),mood=G.n.mood,l=OU
  const uy=h0_.hist&&h0_.hist.length>4?h0_.hist[h0_.hist.length-5][0]:h0_.u,e=h0_.u>6?"unemployment is a worry":h0_.u-uy>.8?"jobs are getting harder to find":h0_.u<4.2?"jobs are plentiful":"the economy is steady";
  if(lead&&/\bcleared\b/.test(lead.h||"")&&/ended without charges/.test(lead.b||""))return "The probe is over and brought no charges. That settles the legal question; whether the public’s trust returns depends on what the office does next.";
  if(lead&&/\bresigns\b/.test(lead.h||""))return "A resignation answers one question and leaves others open. The public is owed a full account of what happened, and a successor who can restore confidence in the office.";
- if(lead){const kind=kindOverride||nkind(lead),takes={
- law:["The next test is how the law affects public services and working households.","The next test is whether the law’s costs are justified and its obligations enforceable.","Enactment is only one milestone; implementation, legal challenges and measured outcomes matter."],
- fail:["Those who expected help from the proposal will want to know what lawmakers try next.","A defeated proposal is an opportunity to reconsider its costs and scope.","The outcome leaves open whether a narrower compromise could command a majority."],
- scandal:["Public office requires accountability even when it is politically inconvenient.","The same evidentiary standard should apply regardless of party.","Distinguish established findings from allegations as the investigation proceeds."],
- politics:["Look beyond the personalities to what their choices mean for public services and voters.","The campaign should be judged on its record and the commitments it can afford to keep.","Watch which coalitions form and what their participants ask for in return."],
- disaster:["The first concern is whether households can recover and basic services are restored.","Emergency resources should reach those affected without losing fiscal oversight.","Recovery and the effectiveness of public decisions will be the next developments to track."],
- econ:["The household impact matters as much as national aggregates.","Revenue, borrowing costs and the durability of growth matter alongside the headline.","Compare the latest figures with prior quarters and separate observed changes from policy claims."]};
+ if(lead){const kind=kindOverride||nkind(lead);
  const R=G.rwl&&lead.rk&&G.rwl[lead.rk];
  if(R&&R.p&&(R.who||R.won)){const win=R.who||"You",d=R.p=="D",r=R.p=="R",off=R.k=="pres"?"the presidency":R.k=="gov"?"the governorship":R.k=="seat"?"the seat":"the office",own=l<0?d:l>0?r:null;
   if(own===true)return `${R.who?R.who+" wins":"You win"} ${off}, and this paper’s readers will say it was earned. A mandate is only a promise to deliver: the first budget and the first appointments will show whether it is kept.`;
   if(own===false)return `This paper did not back ${R.who||"the winner"}, and says so plainly. The result is the voters’ to give. ${R.who?"The winner":"You"} will now be judged on the budget and the appointments, not the campaign.`;
   return `The voters have chosen, and the paper’s job now is to hold the result to account. ${R.who?"The winner":"You"} will be measured by the first budget, the first appointments and whether campaign promises survive contact with the legislature.`}
- if(takes[kind])return `On today’s lead: “${lead.h}”. ${takes[kind][l<0?0:l>0?1:2]} ${kind==="econ"?sn(G.home)+" unemployment is "+f1(h0_.u)+"%.":""}`.trim();
+ return pdEditorial(o,lead,kind);
  }
  return l<0?`Working families will judge ${G.home}’s leaders on whether ${e}. With ${t}, the question is who gets the benefit of the doubt.`:l>0?`The budget office keeps score even when politicians do not. ${e[0].toUpperCase()+e.slice(1)}. With ${t}, the bills now moving will show who is serious about spending.`:`${e[0].toUpperCase()+e.slice(1)}. With ${t}, the next session will test whether the parties can still cut deals.`}
 

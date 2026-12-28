@@ -121,7 +121,7 @@ const GT=[
 <details><summary>Caucuses</summary><p>Caucuses are standing coalitions of members who share a concern. The chair reads each bill on the subject, and the caucus backs or opposes it; members, loyal ones especially, tend to follow. If you join, the chair expects you to stand with the caucus, and your votes are remembered.</p></details>`)},
 
 {id:"press",c:"ppl",t:"The press and Poll Watch",k:"press poll watch approval polls news newspapers margin trend drivers",h:GU(`
-<details open><summary>Newspapers</summary><p>Three papers with different audiences report what you do. A reporter who has dealt with you remembers it. Open the <b>Press</b> screen and choose <b>Newspapers</b> for the front pages.</p></details>
+<details open><summary>Newspapers</summary><p>Three papers cover the same world and choose differently. <b>The Capitol Ledger</b> follows votes, courts and institutions. The <b>Commonwealth Herald</b> asks what it means for wages, rent, schools and health. <b>The Free Dispatch</b> watches taxes, spending, crime and business. Each leads with its own story and leaves some out; only the biggest events run in all three. They may slant a story, but the facts are the ones in the record. Open <b>How the three papers handled this</b> under a story to compare them. <b>All stories</b> lists everything, with stories a paper skipped marked “Wire report.” A reporter who has dealt with you remembers it. Open the <b>Press</b> screen and choose <b>Newspapers</b> for the front pages.</p></details>
 <details open><summary>Poll Watch</summary><p>The <b>Poll Watch</b> tab on the Press screen is your standing in numbers: your approval, how it has moved, what is driving it and how the electorate divides on the issues. Bars are labeled with plain words; hover any bar for its meaning. The report only reads the game; opening it changes nothing.</p></details>
 <details><summary>Polls and elections</summary><p>Polls before an election show what voters currently say. Some factors that decide an election are hidden until election night, so a lead is not a guarantee.</p></details>`)},
 {id:"stories",c:"ppl",t:"Stories and decisions",k:"stories decisions situations crisis desk options single use",h:GU(`
@@ -208,7 +208,7 @@ const GT=[
 <details><summary>What policies do</summary><p>Policies change incentives, never capacity directly. A new plant is a project with a permit, a construction period and the risk of cost overruns.</p></details>`)},
 {id:"s-press",c:"scr",t:"Press",k:"press news newspapers poll watch",h:GU(`
 <p>Three newspapers and the Poll Watch report.</p>
-<details><summary>Newspapers</summary><p>Each paper has its own outlook and covers the same events differently. Coverage affects how people see you.</p></details>
+<details><summary>Newspapers</summary><p>Each paper has its own lead, its own choice of stories and its own angle. The box “On the other front pages” shows what the other two put first. Coverage affects how people see you.</p></details>
 <details><summary>Poll Watch</summary><p>Published polls with pollster, sample and margin of error. See <i>The press and Poll Watch</i>.</p></details>`)},
 {id:"s-history",c:"scr",t:"History",k:"history almanac archive world events",h:GU(`
 <p>The almanac of the world: notable and landmark events from all 50 states, with the people involved.</p>

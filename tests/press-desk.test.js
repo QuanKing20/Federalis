@@ -1,0 +1,98 @@
+"use strict";
+// The three newspapers: each has its own lead, its own choice of stories and its own words, and none of them prints anything the game did not record.
+const nodeTest = require("node:test"), assert = require("node:assert/strict"), path = require("path"), test = nodeTest;
+const { runtime, ROOT } = require("./lib/desktop-runtime.js");
+const J = (run, s) => JSON.parse(run(`JSON.stringify(${s})`));
+function game(sd, st, pt = "D", n = 0) {
+  const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt, sd, nm: "Dana Whitfield", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[]`);
+  // every quarter's reports, kept with the paper that ran them, because the game itself keeps only the newest
+  run(`globalThis.DAYS=[];globalThis.take=()=>{const q=G.news[0].q;DAYS.push({q,home:sn(G.home),n:pdNews().filter(x=>x.q===q).length,top:pdNews().some(x=>x.q===q&&pdFront(x)),papers:PDO.map(o=>pdDay(q)[o].map(x=>({k:pdKey(x),src:x.h+" "+x.b,big:pdBig(x),t:(pdRead(x).R||{t:""}).t,f:framed(x,o),ed:pdEditorial(o,x,nkind(x))})))})}`);
+  for (let i = 0; i < n; i++) run("G.mm=[];if(G.en)enClose();G.inbox=[];tick(1);take()");
+  return run;
+}
+const CAREERS = [game(5, "OH", "D", 18), game(9, "TX", "R", 18)], DAYS = CAREERS.flatMap(r => J(r, "DAYS"));
+
+test("three papers, three front pages: different leads unless the day has one story nobody can ignore", () => {
+  let three = 0, top = 0;
+  for (const d of DAYS) {
+    const lead = d.papers.map(p => p[0] && p[0].k), n = new Set(lead.filter(Boolean)).size;
+    if (d.top) { top++; assert.equal(n, 1, d.q + ": a landmark story leads everywhere"); } else if (d.n >= 3) { three++; assert.equal(n, 3, d.q + ": three different leads"); }
+  }
+  assert.ok(three >= 20 && top >= 1, `both kinds of day were played: ${three} ordinary, ${top} landmark`);
+});
+test("each paper leaves stories out, every report is carried somewhere, and all three run the biggest", () => {
+  let runs = 0, shared = 0;
+  for (const d of DAYS) {
+    const sets = d.papers.map(p => new Set(p.map(x => x.k))), all = new Set(sets.flatMap(s => [...s])); assert.equal(all.size, d.n, d.q + ": every report is in at least one paper");
+    if (d.n >= 6) for (const s of sets) assert.ok(s.size < d.n, d.q + ": no paper runs everything");
+    for (const p of d.papers) for (const x of p) if (x.big) for (const s of sets) assert.ok(s.has(x.k), d.q + ": " + x.src.slice(0, 60) + " is in all three");
+    for (const k of all) { runs++; if (sets.every(s => s.has(k))) shared++; }
+  }
+  assert.ok(runs > 150, "enough reports: " + runs); assert.ok(shared / runs < 0.25, `few stories are in all three papers: ${shared} of ${runs}`);
+});
+test("when papers do share a story they do not print the same headline, or for a law the same report", () => {
+  let n = 0; const same = [];
+  for (const d of DAYS) for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) for (const a of d.papers[i]) { const b = d.papers[j].find(x => x.k === a.k); if (!b || !a.t) continue; n++; if (a.f.h === b.f.h) same.push(a.f.h); if (a.t === "law") assert.notEqual(a.f.b, b.f.b, a.f.h); }
+  assert.ok(n > 40, "shared stories: " + n); assert.ok(same.length <= n * 0.05, `same headline ${same.length} of ${n}: ${same.slice(0, 5).join(" / ")}`);
+});
+test("no paper prints a figure or a name the record does not hold", () => {
+  const states = CAREERS.map(r => J(r, "Object.values(STN).join(' ')+' '+G.me.nm")).join(" "); let n = 0;
+  // two sums the papers do: $3091 million is $3.1 billion, and three quarters are nine months
+  const known = (d, src) => src.includes(d) || (src.match(/\$(\d{4,}) million/g) || []).some(m => (m.match(/\d+/)[0] / 1000).toFixed(1) === d) || (src.match(/(\d) quarters/g) || []).some(m => String(parseInt(m) * 3) === d);
+  for (const d of DAYS) for (const p of d.papers) for (const x of p) {
+    n++; for (const t of [x.f.h, x.f.b, x.ed]) {
+      for (const f of t.match(/\d[\d,.]*\d|\d/g) || []) assert.ok(known(f, x.src), `${f} in "${t}" is not in the record "${x.src}"`);
+      for (const m of t.match(/(?:Gov\.|Justice|Judge|President) (?:[A-Z][\w’-]+ )?[A-Z][\w’-]+/g) || []) { const last = m.split(" ").pop().replace(/’s$/, ""); assert.ok((x.src + states).includes(last), `${m} in "${t}" is not in the record "${x.src}"`); }
+    }
+  }
+  assert.ok(n > 200, "stories read: " + n);
+});
+test("plain newspaper wording: no notes to the player, codes, labels or repeated words", () => {
+  for (const d of DAYS) for (const p of d.papers) for (const x of p) {
+    assert.doesNotMatch(x.f.h, /^(?:State|Federal) law:|\[Federal\]|Lawmakers deliver|distinct retained|undefined|null|NaN/, x.f.h);
+    for (const t of [x.f.h, x.f.b]) assert.doesNotMatch(t, /\bNaN\b/, t), assert.doesNotMatch(t, /undefined|\{|\}|the game|the player|\/100\)|\b(\w{3,}) \1\b/i, t);
+    assert.doesNotMatch(x.f.h.replace(/on to your wallet|Watch your wallet|Where your money goes/, ""), /\byou(?:r|rs)?\b/i, x.f.h); assert.doesNotMatch(x.f.h, /\b(?:in|to|across) [A-Z]{2}$/, x.f.h);
+  }
+});
+test("the player reads about the player in the third person", () => {
+  const r = J(CAREERS[0], `(()=>{G.news.unshift({q:dt(),h:"You win the governor’s race",b:"You won the governor’s race with 53.1% of the vote, ahead of Beth Nakamura (R) at 46.9%. How closely your views match the voters’ carried the campaign."});const L=PDO.map(o=>framed(pressOf(o).lead,o));G.news.shift();return L})()`);
+  assert.equal(new Set(r.map(x => x.h)).size, 3); for (const x of r) { assert.match(x.h + x.b, /Whitfield/); assert.match(x.b, /53\.1%/); assert.doesNotMatch(x.h + " " + x.b, /\byour?\b/i, x.b); }
+});
+test("a face is printed only for a story about that person; other stories get a drawing, a map or a scene", () => {
+  const r = J(CAREERS[0], `(()=>{const m=G.leg.find(m=>!m.P),n=(h,b,p)=>{news(h,b,undefined,p);const x=G.news.shift();return {face:!!pdFace(x),pic:pdPicture(x,"led")}};return{
+    person:n(m.nm+" cleared by ethics panel","The investigators found no violation.",m),law:n("State law: Jobs Act","Sponsor "+m.nm+" ("+m.p+"). Raise minimum wage by $1.50. Passed the State House on third reading: Yeas 60, Nays 39 (D 50–2, R 10–37).",m),
+    storm:n("Hurricane hits OH","Damage follows."),jobs:n("Layoffs hit construction in OH","Employment in Construction fell 5.1% over the past year as demand slumped and 2.0 of every 100 firms closed. Weak demand."),empty:n("Something else","It happened.")}})()`);
+  assert.equal(r.person.face, true); for (const k of ["law", "storm", "jobs", "empty"]) { assert.equal(r[k].face, false, k); assert.doesNotMatch(r[k].pic, /pd-face/, k); assert.match(r[k].pic, /pd-chart|pd-scene/, k); }
+  assert.match(r.law.pic, /50 Yea · 2 Nay/); assert.match(r.law.pic, /10 Yea · 37 Nay/); assert.match(r.jobs.pic, /−5\.1%/);
+});
+test("text a player typed stays text in the drawings", () => {
+  const r = J(CAREERS[1], `(()=>{const a=G.me.nm;G.me.nm="Al <img src=x onerror=1> Bo";const x={q:dt(),h:"You win the governor’s race",b:"You won the governor’s race with 53.1% of the vote, ahead of Beth Nakamura (R) at 46.9%."};const o=PDO.map(k=>pdPicture(x,k)).join("");G.me.nm=a;return o})()`);
+  assert.doesNotMatch(r, /<img src=x/); assert.match(r, /&lt;img|Bo/);
+});
+test("reading all three papers changes nothing in the career, and a saved career opens with the same papers", () => {
+  const run = CAREERS[1], r = J(run, `(()=>{const a=saveText(),r0=JSON.stringify(R);const read=()=>PDO.map(o=>{const p=pressOf(o);return[p.lead,...p.rest].map(x=>{pdPicture(x,o);pdIcon(x,o);opinion(o,x);return framed(x,o)})});const one=read(),same=saveText()===a&&JSON.stringify(R)===r0;PDD.clear();PDC.clear();const ok=loadText(a);return{same,ok,one,two:read()}})()`);
+  assert.equal(r.same, true, "the save and the dice are untouched"); assert.notEqual(r.ok, false); assert.deepEqual(r.two, r.one);
+});
+test("stories in an older save read normally: no person stored, no running-story notes", () => {
+  const r = J(CAREERS[0], `(()=>{const n=G.news,pr=G.sx.pr;G.news=n.map(({pid,rk,...x})=>x);delete G.sx.pr;PDD.clear();PDC.clear();const L=PDO.map(o=>{const p=pressOf(o);return[p.lead,...p.rest].map(x=>framed(x,o).h)});G.news=n;G.sx.pr=pr;PDD.clear();PDC.clear();return L})()`);
+  for (const L of r) { assert.ok(L.length >= 3, "stories: " + L.length); for (const h of L) assert.ok(h && h.length > 5); }
+});
+
+// ---- on the page, through the real launcher
+let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
+nodeTest("the page shows the paper's own stories, what the rivals lead with, and who left a story out", { skip: chromium ? false : "playwright is not installed", timeout: 200000 }, async () => {
+  const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs"), G1 = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 47871, desktop: true }); await G1.listen(); const B = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await (await B.newContext({ viewport: { width: 1280, height: 720 } })).newPage(), err = []; p.on("pageerror", e => err.push(e.message));
+    await p.goto(G1.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(500);
+    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 12, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 6; i++) { tick(); if (G.en) G.en.seen = 1; } G.mm = []; NWS = "led"; PWV = 0; tab = "News"; render(); });
+    const read = () => p.evaluate(() => ({ lead: document.querySelector("#mp-headline").textContent, list: [...document.querySelectorAll('[data-mp="story"] strong')].map(e => e.textContent), rivals: [...document.querySelectorAll(".pd-others button strong")].map(e => e.textContent), faces: document.querySelectorAll('[data-mp="story"] img').length, fig: document.querySelectorAll(".mp-lead .pd-fig").length, top: document.querySelector("#mp-headline").getBoundingClientRect().top - document.querySelector(".mp-mast").getBoundingClientRect().bottom, count: document.querySelector(".c105-count").textContent }));
+    const led = await read(); await p.click('.pd-others [data-value="her"]'); await p.waitForTimeout(300); const her = await read(); await p.click('.mp-nav [data-value="dis"]'); await p.waitForTimeout(300); const dis = await read();
+    assert.equal(new Set([led.lead, her.lead, dis.lead]).size, 3, [led.lead, her.lead, dis.lead].join(" / "));
+    for (const x of [led, her, dis]) { assert.equal(x.list[0], x.lead); assert.equal(x.rivals.length, 2); assert.equal(x.faces, 0, "no faces in the list"); assert.equal(x.fig, 1, "one graphic beside the lead"); assert.ok(x.top < 160, "the story follows the masthead: " + x.top); assert.match(x.count, /^\d+ stor(?:y|ies) in this edition\. The archive holds \d+ reports? you can search\.$/); }
+    assert.deepEqual(her.rivals, [led.lead, dis.lead]);
+    const cmp = await p.$eval(".c105-compare", e => { e.open = true; return { t: e.querySelector("summary").textContent, skipped: e.querySelectorAll(".c105-skipped").length }; }); assert.equal(+cmp.t.match(/(\d) of 3/)[1], 3 - cmp.skipped);
+    await p.click('[data-mp="filter"][data-value="all"]'); await p.waitForTimeout(300); const all = await p.evaluate(() => ({ n: +document.querySelector(".c105-count").textContent.match(/^\d+/)[0], news: pdNews().length })); assert.equal(all.n, all.news, "the archive still holds every report");
+    assert.deepEqual(err, []);
+  } finally { await B.close(); G1.server.close(); if (G1.server.closeAllConnections) G1.server.closeAllConnections(); }
+});
