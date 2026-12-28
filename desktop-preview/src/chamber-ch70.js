@@ -140,14 +140,14 @@
       ledger.append(el("p", "m ch70-note", "Only dated entries the game stored appear here. The full roll-call list, with search, is in Voting record."));
     }
     const side = el("div", "ch70-side"), low = el("div", "ch70-low");
-    if (V === "A") { for (const c of [word, votes, allies, laws]) if (c) side.append(c); }
+    if (V === "A") { for (const c of [votes, word]) if (c) side.append(c); }
     else { for (const c of [word, votes, laws, allies]) if (c) low.append(c); }
     // the untouched timeline survives, collapsed, so the production record is complete in both designs
-    if (tl) { const d = el("details", "c ch70-oldtl"); d.innerHTML = `<summary>Production timeline (latest 14 events)</summary>`; d.append(tl.querySelector("ol, p") || tl); (V === "A" ? side : low).append(d); }
+    if (tl) { const d = el("details", "c ch70-oldtl"); d.innerHTML = `<summary>Milestones and career moves (latest 14)</summary>`; d.append(tl.querySelector("ol, p") || tl); (V === "A" ? side : low).append(d); }
     const row = el("div", "ch70-actions"); row.append(go("Open the Chamber", "Legislature"), go("Draft a bill", "Draft"), go("Open Laws", "Laws"), go("Meet colleagues", "People"));
     sheet.classList.add("ch70-sheet");
     ws.append(sheet);
-    if (V === "A") { const grid = el("div", "ch70-grid"); grid.append(ledger, side); ws.append(grid); } else { ws.append(ledger, low); }
+    if (V === "A") { const grid = el("div", "ch70-grid"); const left = el("div", "ch70-left"); left.append(ledger); for (const c of [laws, allies]) if (c) left.append(c); grid.append(left, side); ws.append(grid); } else { ws.append(ledger, low); }
     ws.append(row);
     // empty originals are removed from the page flow (kept hidden so nothing is dropped)
     const orig = el("div", "ch70-orig"); orig.hidden = true; orig.append(cols); ws.append(orig);

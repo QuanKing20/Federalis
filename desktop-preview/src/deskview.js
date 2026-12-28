@@ -76,7 +76,7 @@ function dkFull(v,W){
  R.push(distH());
  if(v===1){R.push(officePeopleH());R.push(officeStandingH(ap,w));if(G.off>=0)R.push(officeCaseH())}
  R.push(officePlatformH());if(G.off>=0)R.push(officeStaffH());R.push(officePressH());R.push(officeRecentH());
- return`<section class="dk-file" aria-label="Desk file"><h3 class="dk-fh">Desk file <small>everything else the standard Office screen holds</small></h3><div class="dk-file-g"><div>${L.join("")}</div><div>${R.join("")}</div></div></section>`}
+ return`<section class="dk-file" aria-label="Desk file"><h3 class="dk-fh">Desk file <small>${G.off<0?"your standing, your platform and the papers":"your bills, your district, your people and your staff"}</small></h3><div class="dk-file-g"><div>${L.join("")}</div><div>${R.join("")}</div></div></section>`}
 function dkRoot(v){
  const W=officeWork(),body=[dkA,dkB,dkC][v-1](W);
  return dkFrame(v,(G.intro?firstDay():"")+body+dkFull(v,W))}

@@ -3082,3 +3082,70 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"] .lc-share{margin:4px 0 0 !important;font-size:.84rem;color:#b9c5d0}
 /* The note on a bill whose parts pull apart uses the whole row */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp-top ul{display:grid;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 28px;max-width:none;width:auto;margin:8px 0;padding-left:20px}
+
+/* Economy, your state: each industry and each income group once */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb th,html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb td{padding:6px 8px;text-align:right;border-bottom:1px solid #ffffff14;color:#cdd6de;font-weight:400;background:none}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb thead th{font-size:.8rem;color:#b3c0cb;letter-spacing:0;text-transform:none;vertical-align:bottom}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb :is(th:first-child){text-align:left;padding-left:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb tbody th{color:#eef0f2;font-weight:600;text-transform:none;letter-spacing:0;font-size:.95rem}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb tbody th i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb td.up{color:#86d0a4}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb td.dn{color:#f0a196}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-rest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:stretch;margin-top:12px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-rest>.c{margin:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .ec-tb td{white-space:nowrap}
+@media(max-width:1400px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Economy"] .gv-row:has(.ec-tb){grid-template-columns:minmax(0,1fr)}}
+
+/* The cabinet: a face beside a name, the department beside its score, so the whole cabinet fits one screen */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tbody{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))!important;gap:10px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px 12px;align-items:center;align-content:start;text-align:left;padding:12px!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>:is(td,th){text-align:left!important;width:auto!important;order:0!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>td:nth-of-type(1){grid-column:1/-1;grid-row:1}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>th[scope="row"]{grid-column:1;grid-row:2}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>td:has(.xg-perf){grid-column:2;grid-row:2;min-width:104px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl .xg-who{flex-direction:row!important;align-items:center;text-align:left;gap:12px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl .xg-who button.xg-pf{width:76px!important;height:76px!important;min-width:76px!important;flex:0 0 76px!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl .xg-who>div{min-width:0;text-align:left!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl :is(small,.xg-perf){margin-left:0!important;margin-right:0!important;text-align:left!important;justify-content:flex-start!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl td:has(>.xg-calm){display:none!important}
+
+/* Justice: the stages hold the figures, so the brief and the bills take the full width */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Justice"] .ch59-top.ch59-wide{grid-template-columns:minmax(0,1fr)}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Justice"] .ch59-top.ch59-wide>*{grid-column:1;grid-row:auto}
+/* History: laws and allies sit under the record instead of leaving the left half empty */
+.ch70-left{display:grid;gap:12px;min-width:0;align-content:start}.ch70-left>.c{margin:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"] .history-report>.subnav{order:0!important}
+/* Energy on day one: no trend to lead with, so the figures take the whole row and the plants and projects sit side by side */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Energy"] .ch59-etop:not(:has([data-ch59-lead]))>.kpis{grid-column:1/-1!important;grid-row:1!important;margin:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Energy"] .ch59-etop:not(:has([data-ch59-lead]))>.c{grid-column:auto!important;grid-row:2!important;align-self:stretch}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>td:has(.xg-perf){min-width:0;align-self:start}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>td:has(.xg-perf) small{white-space:normal;display:block}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>td:nth-of-type(n+3){grid-column:1/-1}
+/* Elections: the first pane takes only the height it needs, so the opponents and staff follow it without a gap */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"] .rkv-a .rk-board{grid-template-rows:auto 1fr}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"] .rk-staff .g{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(min-width:1301px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tbody{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl .xg-who button.xg-pf{width:92px!important;height:92px!important;min-width:92px!important;flex:0 0 92px!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr{gap:6px 12px;padding:10px 12px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl :is(tr>td,tr>th){padding:0!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>th[scope="row"]{grid-column:1/-1}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr>td:has(.xg-perf){grid-column:1/-1;grid-row:3;display:grid!important;grid-template-columns:minmax(90px,auto) minmax(0,1fr);gap:0 10px;align-items:center}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet{background:#0a111ae0;border-radius:12px;padding:10px 14px 14px}
+/* Seen from a legislature the side column is background reading, so it follows the cabinet and the cards get the full width */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .xg-wrap:has(.graphics-exec-role){display:block!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .xg-wrap:has(.graphics-exec-role)>.xg-side{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;width:auto!important;max-width:none!important;margin:14px 0 0!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .xg-wrap:has(.graphics-exec-role)>.xg-side>*{margin:0!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl th[scope="row"] :is(b,small){display:inline!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl th[scope="row"] small::before{content:" \00b7 "}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl th[scope="row"] small::before{content:"\00b7";margin:0 5px 0 2px}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl tr{gap:4px 12px;padding:8px 12px}
+/* The table's caption is for screen readers only; it sits in the empty part of the panel's title row, never across a portrait */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet{position:relative}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .graphics-cabinet table.xg-tbl>caption.sr{top:14px;left:34%}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"] .lgx-leader-t em{color:#eef3f7}
+@media(max-width:1600px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .xg-wrap:not(:has(.graphics-exec-role)) .graphics-cabinet table.xg-tbl tr>td:has(.xg-perf){grid-template-columns:minmax(0,1fr)}}
+/* History: the two tabs share the title row, so the career chart still fits the first screen under them */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"] .history-report>.subnav{margin:-62px 16px 22px auto!important;width:max-content!important;position:relative;z-index:2;justify-content:flex-end}
+@media(min-width:1301px) and (max-width:1600px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Executive"] .xg-wrap:not(:has(.graphics-exec-role)) .graphics-cabinet table.xg-tbl tbody{grid-template-columns:repeat(3,minmax(0,1fr))!important}}

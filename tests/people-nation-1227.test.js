@@ -70,7 +70,7 @@ test("Executive: the governor has a large portrait, zero counters fold to one li
   try {
     const p = await open(browser);
     await p.evaluate(() => { tab = "Executive"; render(); }); await p.waitForTimeout(500);
-    const r = await p.evaluate(() => { const f = document.querySelector(".xhero .xhero-face"), q = document.querySelector(".cir-exec-record"), ag = [...document.querySelectorAll(".cp-exec .cp-ag")]; return { fw: f && f.getBoundingClientRect().width, quiet: q && q.classList.contains("cir-exec-quiet"), qh: q && q.getBoundingClientRect().height, n: ag.length, bottom: Math.max(...ag.map(e => e.getBoundingClientRect().bottom)) }; });
+    const r = await p.evaluate(() => { const f = document.querySelector(".xhero .xhero-face"), q = document.querySelector(".cir-exec-record"), ag = [...document.querySelectorAll(".graphics-cabinet table.xg-tbl tbody tr")]; return { fw: f && f.getBoundingClientRect().width, quiet: q && q.classList.contains("cir-exec-quiet"), qh: q && q.getBoundingClientRect().height, n: ag.length, bottom: Math.max(...ag.map(e => e.getBoundingClientRect().bottom)) }; });
     assert.ok(r.fw >= 140, "governor portrait is large: " + r.fw);
     assert.ok(r.quiet && r.qh <= 50, "all-zero record is one line: " + r.qh);
     assert.equal(r.n, 7);
