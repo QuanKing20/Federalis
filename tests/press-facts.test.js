@@ -97,3 +97,10 @@ test("a president who loses the popular vote: every candidate is in the drawing 
   for (const k of ["a", "y"]) for (const [f, pic] of r[k]) { for (const n of ["Walter Kim", "Opal Dunn"]) if (/Share of the vote/.test(pic)) assert.ok(pic.includes(n), n); assert.doesNotMatch(f.h + f.b, /undefined|NaN|beat|margin/); }
   assert.match(r.a[0][1], /Beth Yoder 45\.1%, Walter Kim 46\.7%, Opal Dunn 8\.2%/); assert.match(r.a[2][0].b, /Walter Kim had more of the popular vote, 46\.7% to 45\.1%/); assert.match(r.y[2][0].b, /Dana Whitfield won with 283 electoral votes, but Walter Kim/); assert.match(r.t[2][0].b, /by less than a tenth of a point/);
 });
+test("a race decided by ranked choice: the drawing shows each candidate's first count once and says what it is", () => {
+  const b = "Ann Lee (D) won the U.S. Senate race on ranked-choice transfers. Bob Roe (R) led the first count with 44.0% but fell short of a majority, and once the last-place candidate's ballots were redistributed, Ann Lee (D) finished ahead. First-round results: Bob Roe (R) 44.0%, Ann Lee (D) 41.0% and Cy Poe (independent) 15.0%.";
+  const mine = b.replace("Ann Lee (D) won", "You won").replace("Ann Lee (D) finished", "you finished").replace("Ann Lee (D) 41.0%", "you 41.0%");
+  const r = J(RUNS[0], `[${JSON.stringify(b)},${JSON.stringify(mine)}].map(b=>{const x={q:"Q8 2099",h:"Ann Lee wins the U.S. Senate race",b,f:{P:"Maine"}};return{g:pdShareG(x),t:PDO.map(o=>{G.news.unshift(x);PDD.clear();const f=framed(x,o);G.news.shift();PDD.clear();return f.h+" "+f.b})}})`);
+  assert.match(r[0].g[0], /Bob Roe 44%, Ann Lee 41%, Cy Poe 15%/); assert.match(r[1].g[0], /Bob Roe 44%, Dana Whitfield 41%, Cy Poe 15%/);
+  for (const z of r) { assert.match(z.g[1], /First count/); for (const t of z.t) assert.doesNotMatch(t, /undefined|NaN|margin over|beat Bob/); }
+});
