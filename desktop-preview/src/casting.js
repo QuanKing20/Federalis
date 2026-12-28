@@ -13,6 +13,8 @@
 // WF, CAP: how strongly a general appearance already in use counts against a painting (a seat-only holder counts WF of a known one).
 const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:85,OFFICE:35,SWING:88,SWINGN:6,SWINGQ:3,WF:.2,CAP:40,LOOK:60,ROOM:1.5,PINW:1.5,GONE:.15,SAT:.1,KEEP:6,HOME_MAX:160,quiet:0,rank:new Map()};
 const castOn=()=>typeof p75On=="function"&&p75On()&&typeof G!="undefined"&&!!G&&!!G.cast&&G.cast.v===1&&!G.cast.off;
+// A new career has thirteen paintings fewer (PF_OUT). They come off the reserve, or ordinary colleagues would pay for them: 18 to 25 painted in the player's chamber after ten quarters instead of 26 to 34.
+const castReserve=()=>CAST.RESERVE-(G.cast.out?PF_OUT.size:0);
 const castMax=(a,b)=>a>b?a:b;
 function castHold(){const C=G.cast;if(C._k===C.f&&C._n===Object.keys(C.f).length&&C._h)return C._h;const h=new Map();for(const id of Object.keys(C.f).map(Number).sort((a,b)=>a-b))if(!h.has(C.f[id]))h.set(C.f[id],id);
  Object.defineProperty(C,"_h",{value:h,enumerable:false,configurable:true,writable:true});Object.defineProperty(C,"_k",{value:C.f,enumerable:false,configurable:true,writable:true});Object.defineProperty(C,"_n",{value:Object.keys(C.f).length,enumerable:false,configurable:true,writable:true});return h}
@@ -92,7 +94,7 @@ function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
  for(const f of Object.keys(C.rel)){const r=C.rel[f],m=who(r[3]);if(m&&(m.now||seated.has(m.id)))r[4]=q}
  let hold=castHold();const legN=new Map();
  const order=[...K].filter(([id])=>C.f[id]==null).sort((a,b)=>({pin:0,act:1,fill:2}[a[1]])-({pin:0,act:1,fill:2}[b[1]])||(a[1]==='fill'?(CAST.rank.get(a[0])||0)-(CAST.rank.get(b[0])||0):0)||a[0]-b[0]);
- for(const [id,t] of order){const m=who(id);if(!m||m.P)continue;if(t==="fill"&&castAvail()<CAST.RESERVE)break;if(t==="act"&&!castSpare(m,hold))continue;const f=castPick(m,hold,legN,q,t,K);if(f){C.f[id]=f;hold=castHold()}}
+ for(const [id,t] of order){const m=who(id);if(!m||m.P)continue;if(t==="fill"&&castAvail()<castReserve())break;if(t==="act"&&!castSpare(m,hold))continue;const f=castPick(m,hold,legN,q,t,K);if(f){C.f[id]=f;hold=castHold()}}
  for(const f of Object.keys(C.rel))if(q-castGone(f)>CAST.GAP*2)delete C.rel[f];
  return castStats()}
 // The last few faces that could suit a person are kept for the people who matter for good (rivals, allies, mentors, leaders). Their own old face is always theirs.
