@@ -206,3 +206,80 @@ test("a saved row with a missing pointer is recoverable in the load menu",()=>{
   assert.match(g.els.app.innerHTML,/description unavailable/);
   assert.equal(g.run("G.me.nm"),"In progress");
 });
+
+test("a queued manual overwrite refuses an archive changed before the write starts",()=>{
+  const g=career();
+  occupy(g,"1");
+  g.run("const actualPut=sgPut;sgPut=(k,...args)=>{if(k==='A')globalThis.finish=()=>actualPut(k,...args);else actualPut(k,...args)}");
+  g.run("sv('A',1);mnSave('1');mnSave('1',true)");
+  assert.ok(g.run("sgPending('1')"));
+  const other=JSON.parse(g.store.rps1);
+  other.G.me.nm="Other tab";
+  g.store.rps1=JSON.stringify(other);
+  g.run("finish()");
+  assert.ok(g.run("SG.err&&!SG.busy"));
+  assert.equal(JSON.parse(g.store.rps1).G.me.nm,"Other tab");
+});
+
+test("two database confirmations cannot both replace the same original snapshot",()=>{
+  const g=career(),writes=[];
+  const reads=[],transactions=[];
+  g.ctx.mock={transaction(){
+    const tx={objectStore(){return {
+      get(){const req={};reads.push(req);return req},
+      put(text){writes.push(text)}
+    }}};
+    transactions.push(tx);
+    return tx;
+  }};
+  g.store.rpw1="db";
+  g.run("SG.db=mock;mnSave('1')");
+  const seen=reads.shift();
+  seen.result="original";seen.onsuccess();
+  g.run("mnSave('1',true)");
+  const actual=reads.shift();
+  actual.result="newer career";actual.onsuccess();
+  transactions.at(-1).oncomplete();
+  assert.ok(g.run("SG.err&&!SG.busy"));
+  assert.equal(writes.length,0);
+  assert.equal(g.store.rps1,undefined);
+});
+
+test("an older autosave cannot clear a later failure and no save failure is hidden by navigation",()=>{
+  const g=career(),finish=slowWrites(g);
+  g.run("sv('A',1);const beforeMeta=metaOf;metaOf=()=>{throw Error('quota')};mnSave('1');metaOf=beforeMeta");
+  assert.equal(g.run("SG.err.k"),"1");
+  finish();
+  assert.equal(g.run("SG.err.k"),"1");
+  g.run("mnSave('2');mnAsk('replace');NG.nm='Next career';proceed()");
+  finish(false);
+  assert.equal(g.run("G.me.nm"),"Next career");
+  assert.match(g.run("sgAlert()"),/Export previous career/);
+  assert.equal(JSON.parse(g.run("SG.backups[0].text")).G.me.nm,"In progress");
+});
+
+test("blocked database access cannot prevent a local autosave or leave the queue stuck",()=>{
+  const g=career();
+  g.run("Object.defineProperty(globalThis,'indexedDB',{get(){throw Error('denied')}});sgDiscover();sv('A',1)");
+  assert.ok(g.run("!SG.busy"));
+  assert.equal(JSON.parse(g.store.rpsA).G.me.nm,"In progress");
+});
+
+test("the older unwrapped game and RNG snapshot preserves retired people",()=>{
+  const g=career();
+  g.run("G.pool[99999]={id:99999,nm:'Retired'};globalThis.plain=JSON.stringify({G,R})");
+  assert.ok(g.run("loadText(plain)"));
+  assert.equal(g.run("G.pool[99999].nm"),"Retired");
+});
+
+test("the chamber check respects a unicameral legislature at every starting role",()=>{
+  const g=career();
+  for(const start of ["office","citizen","organizer"]){
+    g.ctx.options={st:"NE",pt:"D",sd:42,ix:-40,nm:"Nebraska",se:"comp",start};
+    g.run("newGame(options);globalThis.saved=saveText()");
+    assert.equal(g.run("G.sen.length"),0);
+    assert.ok(g.run("loadText(saved)&&saveText()===saved"),start);
+  }
+  const h=career();
+  assert.equal(h.run("loadText(JSON.stringify({app:'republic',v:SAVE_VER,G:{...G,sen:[]},R}))"),false);
+});

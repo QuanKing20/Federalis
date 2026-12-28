@@ -257,19 +257,22 @@ function mnExit(){
  if(G)sv("A",1,finish);else finish()
 }
 // Only an explicit manual overwrite can replace an existing archive.
-function slotStamp(k){
- try{return localStorage.getItem("rpm"+k)||localStorage.getItem("rps"+k)||localStorage.getItem("rpw"+k)}
- catch(e){return null}
-}
 function mnSave(k,confirmOverwrite=false){
  if(!G||!["A","1","2","3"].includes(k))return;
  if(sgPending(k)){msg="That slot is still being saved. Please try again.";mnGo("load");return}
- const empty=sgVacant(k);
- if(!empty&&(!confirmOverwrite||MN.v!=="overwrite"||MN.arg!==k||MN.replaceStamp!==slotStamp(k))){
-  mnForget();MNU=0;MN.on=1;MN.v="overwrite";MN.arg=k;MN.replaceStamp=slotStamp(k);render();return
+ const expected=confirmOverwrite&&MN.v==="overwrite"&&MN.arg===k?MN.replaceStamp:null;
+ if(!expected&&!confirmOverwrite&&sgVacant(k))return sv(k,0,null,true);
+ if(!expected||!sgMatches(k,expected)){
+  const current=sgIntent();
+  sgInspect(k,stamp=>{
+   if(!current())return;
+   if(!stamp){msg="The slot changed or is unavailable. Review the current saves.";mnGo("load");return}
+   mnForget();MNU=0;MN.on=1;MN.v="overwrite";MN.arg=k;MN.replaceStamp=stamp;render()
+  });
+  return
  }
- if(confirmOverwrite)mnGo("load");
- sv(k,0,null,empty)
+ mnGo("load");
+ sv(k,0,null,false,expected)
 }
 function overwriteH(){
  const k=MN.arg,m=slotMeta(k);
@@ -285,7 +288,7 @@ function mainH(){const b=bestSlot();
  return`<div class="mn">${skySvg(5)}<div class="box"><div><svg class="seal" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#c9a24e" stroke-width="1.600"/><circle cx="20" cy="20" r="14" fill="#151d28" stroke="#c9a24e" stroke-width=".8"/><path d="M20 9l2.700 6.500 7 .6-5.300 4.600 1.600 6.900L20 24l-6 3.600 1.600-6.900-5.300-4.600 7-.6z" fill="#c9a24e"/></svg><h1>Republic</h1><div class="tag-l">A political career, one quarter at a time.</div><p class="m" style="max-width:44ch;line-height:1.55">Build a name in a state legislature, win a seat in Congress, and perhaps one day the White House. Every promise is remembered; every rival has a memory of their own.</p></div>
  <div class="menu">${saveNotice()}${G?mbtn("office","Resume career",esc(G.me.nm)+" · "+esc(OFF())+" · "+dt(),"mnClose()","")+mbtn("save","Save game","Slots A, 1, 2 and 3","mnGo('load')"):b?mbtn("office","Continue",esc(b[1].nm)+" · "+esc(b[1].off||"")+" · "+esc(b[1].when||""),"mnLoad('"+b[0]+"')",""):""}
  ${(MN.wip?mbtn("quill","Resume character creation",esc(NG.nm||"Unnamed character")+" · step "+(MN.step+1)+" of 6","mnGo('new')","s"):"")+mbtn("flag","New career","Create a character and enter politics","mnNew()",G||b?"s":"")}${mbtn("laws","Load career","Slots, autosave and save files","mnGo('load')")}${mbtn("fire","Settings","Display, accessibility, notifications, shortcuts","mnGo('set')")}${G?mbtn("save","Save and quit","Saves your career and ends the session","mnExit()"):mbtn("clock","Exit","Close this session","mnExit()")}</div></div><div class="ver">Republic · political sandbox · plays offline in your browser</div></div>`}
-function byeH(){return`<div class="mn">${skySvg(2)}<div class="box" style="grid-template-columns:1fr;text-align:center;justify-items:center"><div><h1 style="font-size:clamp(30px,4vw,52px)">Until next time</h1><div class="tag-l">${MN.bye?"Your career has been saved. ":""}You can close this tab.</div><button class="big" onclick="mnGo('main')">Return to the menu</button></div></div></div>`}
+function byeH(){return`<div class="mn">${skySvg(2)}<div class="box" style="grid-template-columns:1fr;text-align:center;justify-items:center"><div><h1 style="font-size:clamp(30px,4vw,52px)">Until next time</h1>${sgAlert()}<div class="tag-l">${MN.bye?"Your career has been saved. ":""}You can close this tab.</div><button class="big" onclick="mnGo('main')">Return to the menu</button></div></div></div>`}
 function loadH(){return`<div class="mn">${skySvg(4)}<button class="s back" onclick="mnGo('main')">← Back</button><div class="pane"><h2>Load career</h2>${saveNotice()}<p class="m">Saves live in this browser. Export a file to keep or move a career; imports keep your character’s look.</p>
  ${["A","1","2","3"].map(k=>slotC(k,`<span style="display:flex;gap:8px">${G?`<button class="s" onclick="mnSave('${k}')">Save here</button>`:""}<button onclick="mnLoad('${k}')" ${slotMeta(k)&&!slotMeta(k).bad?"":"disabled"}>Load</button></span>`)).join("")}
  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">${G?`<button class="s" onclick="exportSave()">Export career to file</button>`:""}<button class="s" onclick="$('imp').click()">Import save file</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="impPick(this)"></div><small class="m" style="display:block;margin-top:10px">${esc(msg)}</small></div></div>`}

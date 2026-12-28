@@ -44,7 +44,12 @@ function newGame(c){c=c&&c.st?c:ngDom();const st=c.st,pt=c.pt;R=+c.sd||(Date.now
 const SAVE_VER=11,MIGR={10:g=>{g.cau=g.cau||[]},9:g=>{const G0=G;G=g;g.cmo=g.cmo||{};try{sxInit()}finally{G=G0}},8:g=>{for(const id in g.S)if(!g.S[id].ec)ecInit(g.S[id]);const G0=G;G=g;natInit(g.n);fedInit();G=G0},7:g=>{g.ex=null;g.ct=null},6:g=>{g.pool={};g.hq={mgr:0,pol:0,fld:0,com:0};g.cid=0;g.camp=null;const me=g.me||g.leg.find(m=>m.P);if(me)me.acc=(g.done||[]).concat(g.arch||[]).filter(b=>b.sp&&b.sp.id==0&&b.st=="law").map(b=>({q:b.qn||0,t:b.t,iss:[],ch:b.ch}))},5:g=>{g.stf=0;g.fl=0;g.met={};g.bud=OFFB[g.off]||0;g.cap=Math.min(g.cap||4,4)},4:g=>{},3:g=>{g.floor=[]},2:g=>{g.lid=g.lid||1;for(const id in g.S){const s=g.S[id];s.laws=s.laws||[];if(s.pend&&s.pend.length){s.laws.push({id:g.lid++,title:"Earlier scheduled provisions",q:g.n.q,st:"active",items:s.pend.map(x=>({p:x.p,st:"pending",start:x.due,end:null,rt:{qa:0},out:{}}))});s.pend=[]}}},1:g=>{g.laws=g.laws||[];g.news=g.news||[];g.floor=g.floor||[];for(const id in g.S){const s=g.S[id];s.pend=s.pend||[];s.hist=s.hist||[];s.why=s.why||{};s.mn=s.mn||{}}}};
 function migrate(x){
  if(!x||typeof x!=="object"||(x.app!=null&&x.app!=="republic")||!x.G||!x.G.S||!x.G.leg||!x.G.n||!Object.hasOwn(x.G.S,x.G.home))return{err:"That save is damaged."};
- let v=x.v==null?1:x.v;
+ // Do not run the oldest migrations on modern careers with a lost version.
+ const legacy=!Object.hasOwn(x,"v")&&!["pool","hq","stf","ex","ct","sx","cau","cmo","floor"].some(k=>Object.hasOwn(x.G,k));
+ // The original {G,R} format has no app marker. An unwrapped current
+ // snapshot can be restored directly, without resetting its retired people.
+ const bare=!Object.hasOwn(x,"app")&&!Object.hasOwn(x,"v");
+ let v=bare&&x.G.pool&&x.G.hq&&x.G.ct&&x.G.ex?SAVE_VER:legacy?1:x.v;
  if(!Number.isSafeInteger(v)||v<1)return{err:"That save has an invalid version."};
  if(v>SAVE_VER)return{err:"That save is from a newer version of the game."};
  if(v===SAVE_VER&&!Number.isFinite(x.R))return{err:"That save is damaged."};
@@ -54,8 +59,23 @@ function migrate(x){
 
 const saveText=()=>JSON.stringify({app:"republic",v:SAVE_VER,G,R});
 // loading is transactional: the new game is built and smoke-tested on the side, and the current career is only replaced when everything works
-function saveCore(g){return!!(g&&typeof g=="object"&&g.S&&g.home&&g.S[g.home]&&g.me&&typeof g.me=="object"&&g.n&&Number.isFinite(g.n.q)&&Array.isArray(g.leg)&&Number.isFinite(g.cap))}
-function saveOk(g){const A=Array.isArray;return!!(saveCore(g)&&A(g.sen)&&A(g.USH)&&A(g.USS)&&A(g.bills)&&A(g.done)&&A(g.inbox)&&g.gov&&g.prs&&g.grp&&Number.isFinite(g.cap)&&Number.isFinite(g.off))}
+function saveCore(g){
+ if(!g||!g.S||!g.home||!Object.hasOwn(g.S,g.home)||!g.n||!Number.isSafeInteger(g.n.q)||g.n.q<0||
+    !Number.isFinite(g.cap)||!Array.isArray(g.news)||!Array.isArray(g.laws)||!Array.isArray(g.leg)||!g.leg.length)return false;
+ const player=g.me;
+ if(!player||player.id!==0||typeof player.nm!=="string"||!Number.isFinite(player.ideo)||!Array.isArray(player.mem))return false;
+ return Object.keys(SIZES).every(id=>{
+  const s=g.S[id];
+  return s&&s.id===id&&Number.isFinite(s.pop)&&s.tx&&s.sp&&
+   Object.keys(TX).every(k=>Number.isFinite(s.tx[k]))&&Object.keys(CATS).every(k=>Number.isFinite(s.sp[k]))
+ })
+}
+function saveOk(g){
+ const chamber=(a,required=true)=>Array.isArray(a)&&(!required||a.length)&&a.every(m=>m&&typeof m.nm==="string"&&Number.isFinite(m.ideo));
+ return !!(chamber(g.leg)&&chamber(g.sen,SIZES[g.home][1]>0)&&chamber(g.USH)&&chamber(g.USS)&&
+  Array.isArray(g.bills)&&Array.isArray(g.done)&&Array.isArray(g.inbox)&&g.gov&&g.prs&&
+  g.grp&&GROUPS.every(([k])=>g.grp[k]&&Number.isFinite(g.grp[k].rel))&&Number.isFinite(g.off))
+}
 // JSON writes the player once per place they appear (chamber seat, candidate list, executive office...). After loading, every copy must be the one live object again,
 // otherwise votes, campaigns and the chamber read a stale player that no longer changes (this was the source of saved games drifting from the same game played straight through).
 function relinkMe(){const me=G.me,seen=new Set(),walk=o=>{if(!o||typeof o!="object"||seen.has(o))return;seen.add(o);for(const k in o){const v=o[k];if(v&&typeof v=="object"){if(v!==me&&v.P&&v.id===0&&v.nm===me.nm&&v.st==null&&v.cls==null&&v.dist==null)o[k]=me;else walk(v)/* a federal or state-senate seat is its own record (it carries st, dist and cls: a state senator has no st but has cls and dist); only plain duplicates of the player are re-linked */}}};walk(G);
@@ -77,21 +97,32 @@ function loadText(t){
  // Leave the draft and menu alone until the candidate has passed every check.
  dfReset();MN.on=0;SG.intent=null;SG.err=null;return true
 }
-function sv(k,q,afterSave,createOnly=false){
+function sv(k,q,afterSave,createOnly=false,expected=null){
+ const seq=++SG.seq;
  let text,meta;
- try{text=saveText();meta=metaOf()}catch(e){return sgFail(k,e,q)}
+ try{text=saveText();meta=metaOf()}catch(e){return sgFail(k,e,q,seq)}
  const game=G,quarter=G.n.q;
  sgSave(k,text,meta,(ok,w,e,ms)=>{
-  if(G!==game)return;
-  if(!ok)return sgFail(k,e,q);
-  const was=SG.err;SG.err=null;SG.last={k,n:text.length,where:w,ms,q:quarter};
+  if(G!==game){
+   if(!ok){
+    const failure={k,why:sgWhy(e),seq,previous:true};
+    SG.backups.push({text,name:meta.nm,...failure});
+    if(!SG.err||SG.err.previous)SG.err=failure;
+    msg="The previous career could not be saved. Export its backup before closing.";render()
+   }
+   return
+  }
+  if(!ok)return sgFail(k,e,q,seq);
+  const was=SG.err;
+  if(was&&(was.seq||0)<=seq)SG.err=null;
+  SG.last={k,n:text.length,where:w,ms,q:quarter};
   if(!q){msg="Saved to slot "+k+".";render()}else if(was)render();
   if(afterSave){
    // A changed career must stay open even if it is still in the same quarter.
    if(saveText()!==text){MN.notice=msg="Your career changed while saving. Save again to include your latest changes.";render();return}
    afterSave()
   }
- },createOnly)
+ },createOnly,expected)
 }
 function ld(k){
  const current=sgIntent();
@@ -102,7 +133,20 @@ function ld(k){
   render()
  })
 }
-function exportSave(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([saveText()],{type:"application/json"}));a.download=`republic-${G.home}-${dt().replace(" ","-")}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)}
+function exportText(text,name){
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));
+ a.download="republic-"+name+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)
+}
+function exportSave(){exportText(saveText(),G.home+"-"+dt().replace(" ","-"))}
+function exportBackup(seq){
+ const copy=SG.backups.find(item=>item.seq===seq);
+ if(copy){exportText(copy.text,"previous-career-"+seq);copy.exported=true;render()}
+}
+function dismissBackup(seq){
+ SG.backups=SG.backups.filter(item=>item.seq!==seq||!item.exported);
+ if(SG.err?.previous&&!SG.backups.length)SG.err=null;
+ render()
+}
 function importSave(inp){impPick(inp)}
 // events that need the player stop a multi-quarter advance: a decision with a deadline, a vote or hearing on your business, an emergency, a campaign or court moment
 function nqStop(){const all=typeof ST!="undefined"&&ST.nt=="all",it=openI().find(i=>i.q==G.n.q&&(all||(i.pri||0)>=4||i.k=="vote"||i.k=="floor"||i.k=="hear")&&i.k!="sx");return it?{t:it.t||it.sub||"something needs your decision"}:null}
