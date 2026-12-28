@@ -63,7 +63,7 @@ test("every state marked checked is documented with a source, and the note lists
 test("an unchecked office says it is an estimate; a checked one does not", () => {
   run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 7, nm: "Bal", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
   const t = (st, k) => run(`(()=>{G.home="${st}";return balText("${k}")})()`);
-  assert.match(t("AZ", "gov"), /\(estimate\)/);
+  assert.match(t("AZ", "gov"), /filing fee of about \$/); assert.doesNotMatch(t("AZ", "gov"), /\(estimate\)|checked/);
   assert.doesNotMatch(t("MO", "uss"), /estimate/);
   assert.match(t("MO", "uss"), /\$500 filing fee/); assert.match(t("MN", "ush"), /1000 valid petition signatures or a \$300 filing fee/);
   assert.doesNotMatch(t("AZ", "gov"), /typical figure/);
