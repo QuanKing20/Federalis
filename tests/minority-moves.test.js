@@ -168,7 +168,7 @@ test("one card per stall: 'will die' and 'will not schedule' do not sit beside a
 
 test("a sponsor refuses a provision that pulls against their own bill or their positions, even when it would add votes", () => {
   const g = load();
-  g.run('newGame({st:"OH",pt:"D",sd:12,nm:"Dana Reyes",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;render=function(){}');
+  g.run('newGame({st:"OH",pt:"D",sd:20,nm:"Dana Reyes",start:"office",age:40,se:"comp"});G.intro=0;MN.on=0;render=function(){}');
   const r = J(g, `(()=>{const s=h0(),P=t=>parse(t,s,false).P,m=members(pch()).filter(x=>!x.P&&x.p=="R").sort((a,b)=>b.ideo-a.ideo)[0],inc=P("Raise the income tax by 0.5 points.")[0];
     const x=mkB("Relief",P("Cut the sales tax by 0.5 points."),{id:m.id,p:"R"},s,G.bid++),M=members(pch());
     return{tax:mfPulls(m,x.p,inc),bySales:mfPulls(m,x.p,P("Raise the sales tax by 0.2 points.")[0]),same:mfPulls(m,x.p,P("Cut the income tax by 0.2 points.")[0]),

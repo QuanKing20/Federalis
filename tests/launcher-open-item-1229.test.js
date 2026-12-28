@@ -3,7 +3,7 @@ const nodeTest = require("node:test"), assert = require("node:assert/strict"), p
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
 nodeTest("launcher: a picked desk item and the story it opens are both brought into view", { skip: chromium ? false : "playwright is not installed", timeout: 120000 }, async () => {
-  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 28066, desktop: true }); await game.listen();
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30866, desktop: true }); await game.listen();
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();

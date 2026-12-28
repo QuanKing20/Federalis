@@ -16,7 +16,7 @@ test("a hearing without objections says so, in its title, its text and its closi
   const run = hearing(true);
   assert.equal(run("bill.obj.length"), 0);
   assert.match(run("note.t"), /^No objections to your /);
-  assert.match(run("note.body"), /No member recorded an objection\. \d+ of \d+ committee members lean Yea/);
+  assert.match(run("note.body"), /No member recorded an objection\. On the committee, \d+ of \d+ members lean Yea/);
   assert.doesNotMatch(run("note.why"), /Members who object/);
   run("G.n.q=note.due+1;expireInbox()");
   assert.match(run("note.res"), /went into the markup of/);
@@ -26,5 +26,5 @@ test("a hearing with objections names and quotes a member and gives the count", 
   assert.ok(run("bill.obj.length") > 0);
   assert.match(run("note.t"), /^Objections to your /);
   assert.ok(run("note.body.includes(who(bill.obj[0].mid).nm)&&note.body.includes(bill.obj[0].txt)"));
-  assert.match(run("note.body"), /\d+ of \d+ committee members lean Yea/);
+  assert.match(run("note.body"), /On the committee, \d+ of \d+ members lean Yea/);
 });
