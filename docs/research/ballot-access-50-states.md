@@ -70,3 +70,18 @@ Why each is still open (nothing from these lines is used in the game):
 ## Second look (2026-12-28)
 
 Five of the checked states were drawn at random (Oregon, Mississippi, California, Georgia, Alaska) and reopened. Oregon (ORS 249.056 and 249.068) and Mississippi (2026 Candidate Qualifying Guide: $250 for legislative seats) were read again and match the table. California, Georgia and Alaska carry figures recorded in earlier sessions; their official sites (sos.ca.gov, sos.ga.gov, akleg.gov) refuse or do not render for automated access from the build environment, so they could not be reopened and are **not re-verified**: their `v:1` flags rest on the earlier notes in `state-calendars.md`. A person with a normal browser should reopen those three first.
+
+## Follow-up (2026-12-28): earlier states, Virginia, Iowa, player visibility
+
+**Fee vs petition in the earlier-session states** (statute sections opened this round):
+- **Florida** (s. 99.092): the qualifying fee is 3% filing fee + 1% election assessment + 2% party assessment = 6% of the annual salary, which matches the numbers in the table. A petition in lieu of the fee exists (s. 99.095), so Florida is a *choice*; the game models the fee only.
+- **North Carolina** (G.S. 163-107) and **West Virginia** (3-5-8): fee only, 1% of salary.
+- **Montana**: fee, or a petition for an indigent candidate (13-10-203). The game models the fee.
+- **Texas, New Hampshire, Idaho, Delaware, Kansas, California, Georgia, Alaska:** not reopened; the statute pages did not render or the site refuses automated access. Their flags still rest on the earlier notes and are **not re-verified**.
+- **Massachusetts, Rhode Island, Vermont:** only chapter indexes and short sections were read; no fee was seen, but a fee elsewhere in the chapter is not excluded.
+
+**Virginia fee (2% of salary).** Legislator pay is in flux in the 2026 budget amendments and the governor and federal salaries could not be opened, so no dollar figure can be recorded with a source. The fee stays documented as omitted.
+
+**Iowa.** Code 43.14 (opened, nomination papers form) was read, but the signature counts sit in 43.20 which was not opened. A search summary says no filing fees and county-based signature rules; that is not used. Iowa stays "(estimate)".
+
+**Player visibility (Ohio U.S. House first-timer).** Before: the Elections tab showed "you need 50 valid petition signatures" without a pace or a date. Now `balPlan` (candidacy.js) adds: the pace per slot, how many slots that takes, the filing deadline, and the fee alternative where the game has one. It shows on the Elections tab, the Office desk "Before you can file" line, and the "You cannot run" text. Test: `ballot-access-50.test.js`.

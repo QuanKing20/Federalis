@@ -97,3 +97,13 @@ test("the research note lists the states that ask for both a fee and signatures,
   for (const s of ["Hawaii", "Ohio", "Pennsylvania", "Utah", "Virginia"]) assert.ok(/\*\*Both together\*\*[^\n]*/.exec(sec)[0].includes(s), s + " is listed as both");
   assert.match(sec, /How the game simplifies "both"/);
 });
+
+test("a first-time Ohio U.S. House candidate is told the count, the pace and the deadline before filing", () => {
+  run('render=()=>{};startFresh();newGame(' + JSON.stringify({ st: "OH", pt: "D", sd: 80, nm: "Dana", start: "office", age: 40, se: "comp" }) + ');G.intro=0;MN.on=0;G.en=null;');
+  assert.match(run('legal("ush").bar'), /you need 50 valid petition signatures and have 0 signatures/);
+  const plan = run('balPlan("ush")');
+  assert.match(plan, /about \d+ valid signatures, so you need about \d+ slots? in all/);
+  assert.match(plan, /Filing closes February 4, 2028\./);
+  run('G.me.pet={ush:50}');
+  assert.equal(run('balPlan("ush")'), "", "nothing to explain once the signatures are in");
+});

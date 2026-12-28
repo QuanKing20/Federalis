@@ -57,6 +57,11 @@ function balDeadline(C){if(balFile(C))return;C.dead=1;G.me.nr={yr:C.yr,q:G.n.q,m
 // A citizen collecting for their own State House seat drives the same count Elections shows,
 // so there is one implementation of the petition work instead of two counters.
 // A statewide or large-district drive runs through volunteer networks and paid circulators, so one schedule slot collects more names when the state asks for more (docs/research/ballot-access-50-states.md, simplification 3). Capped so no office is trivial.
+// What a player needs to know before the deadline: how many names, how fast they come in, and when filing closes. Pure: reads state only.
+function balPlan(k){const r=balRoute(k);if(!r||!r.b||!r.b.sig||r.ok)return"";const key=r.key,need=r.b.sig,have=r.have,left=Math.max(0,need-have);
+ const pace=Math.max(1,key==="seat"&&typeof grCit==="function"&&grCit()?grFieldMoves()[0].n:Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(need))),slots=Math.ceil(left/pace);
+ const when=typeof filTxt==="function"?` Filing closes ${filTxt(G.home,NEXTY())}.`:"";
+ return`${r.fee||r.b.fee?`You can instead pay the ${balMon(r.b.fee)} filing fee at filing. `:""}Each schedule slot spent collecting brings in about ${pace} valid signatures, so you need about ${nn(slots,"slot")} in all.${when}`}
 const balScale=sig=>Math.min(75,Math.max(1,sig/400));
 function balDrive(k){k=k||CD.sel||"seat";const key=balKey(k);if(key==="seat"&&typeof grCit==="function"&&grCit())return grPetition("walk");const b=balOf(G.home,key);if(!b.sig){msg="This office takes a filing fee, not signatures.";return render()}
  // Do not spend a schedule slot on a closed or already-qualified petition drive.
@@ -191,7 +196,7 @@ function detailH(k,nx){const o=officeFor(k),a=avail(k,nx),lg=legal(k),v=viab(k),
   act=`<p class="m"><b>Your campaign for this office is over.</b> ${G.camp.out=="primary"?`You lost the ${PN(G.me.p)} primary, so you are not on the November ballot${nom?`; ${esc(nom.nm)} is the party’s nominee`:""}.`:"You are not on this election’s ballot."}</p><p class="m">${G.off>=0?`You keep your ${esc(OFFN())} seat.`:"You hold no office."} The campaign tools are closed for this race${nxo?`; this office is next on the ballot in ${nxo}`:""}. Use the rest of the year for your record and relationships.</p>`}
  else if(!a.ok)act=`<p class="m">${esc(a.why)} Nothing to declare for this office this cycle.</p>`;
  else if(!lg.ok){const ballot=eligP(balKey(k))?null:balRoute(k);
-  act=`<p class="m"><b>You cannot run:</b> ${esc(lg.bar)}.</p>`;
+  act=`<p class="m"><b>You cannot run:</b> ${esc(lg.bar)}.</p>`+(ballot&&balPlan(k)?`<p class="m">${esc(balPlan(k))}</p>`:"");
   if(ballot)act+=`<p>${ballot.b.sig?`<button onclick="balDrive('${k}')">Collect petition signatures <small>(1 slot)</small></button> `:""}${ballot.b.fee?`<button class="s" onclick="fund()">Raise money <small>(1 slot)</small></button>`:""}</p>`;
  }
  else if(live)act=`<p class="m"><b>${k=="seat"&&G.off>=0?"You are defending your seat.":"You are a declared candidate."}</b> Campaigning, ads, field work, town halls and endorsements are on this tab, below the race cards.</p><p><button onclick="jumpCamp()">Open the campaign</button> <button class="s" onclick="fund()">Raise money <small>(1 slot)</small></button></p>`;

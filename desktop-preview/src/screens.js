@@ -283,7 +283,7 @@ function officeElectionH(){const E=electionPrep();if(!E)return"";
  return`<section class="c office-election office-election-${near}" aria-label="Election forecast"><header class="office-sec-head"><div><small class="command-kicker">Election day ${esc(E.day)} · ${esc(when)}</small><h2>${esc(head)}</h2></div></header>
   <p>${avg?`The average winning campaign for ${esc(E.name)} costs about <b>${avg}</b>.`:`A well-funded race for ${esc(E.name)} takes about <b>${M(E.well)}</b>.`} You have <b>${M(Math.max(0,E.have))}</b>. ${esc(need)} Money buys advertising and field work; it does not win the race by itself.</p>
   ${E.fil?`<p class="m">${E.fil.open?`Filing closes ${esc(E.fil.txt)}${E.fil.left==null?"":E.fil.left<=0?", this quarter":`, ${E.fil.left} quarter${E.fil.left==1?"":"s"} from now`}.`:"The filing deadline for this election has passed."}</p>`:""}
-  ${E.bar?`<p class="m">Before you can file: ${esc(E.bar)}.</p>`:""}
+  ${E.bar?`<p class="m">Before you can file: ${esc(E.bar)}.${typeof balPlan==="function"&&balPlan(E.k)?" "+esc(balPlan(E.k)):""}</p>`:""}
   <div class="office-act-row"><button onclick="fund()" ${G.cap<1?'disabled title="Your schedule is full this quarter."':""}>Raise money (1 slot)</button> <button class="s" onclick="tab='Elections';render()">Open the Elections tab</button></div></section>`}
 // ---- the Office command centre -------------------------------------------------
 // One authoritative count of what actually awaits the player: inbox requests,
