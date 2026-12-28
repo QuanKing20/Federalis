@@ -58,6 +58,9 @@ function nominee(ch,p,s,out){const c=[],bad=x=>x.P||x.mv==Y0()||x==out||conteste
 // A promotion creates a vacancy in the source chamber too. Refresh that chamber once after the move.
 function seatIn(M,i,w,s,ch){const o=w.w,sc=calSeatClass(M[i],ch);let vacated=null;if(w.from){const L=members(w.from.ch),j=L.indexOf(o);if(j>=0){L[j]=heir(o,w.from.ch);vacated=w.from.ch}chron(o,`Moved up from the ${CHN[w.from.ch]}`)}
  if(pool()[o.id])reinstate(o);o.mv=Y0();M[i]=noUndef(Object.assign(o,s));if(sc!==undefined)o.calClass=sc;else delete o.calClass;IX=null;chron(o,w.back?`Comeback: won the ${CHN[ch]} seat`:`Elected to the ${CHN[ch]}`);if(vacated&&vacated!==ch)organize(vacated)}
+// Years served are counted as they pass, at the end of each year and before any election: a term is two years in the U.S. House, six in the Senate and two or four in a state chamber.
+// (Until 2026-12-28 every re-election added two years, so a senator with eighteen years of service was shown, and retired, as one with six.)
+function servTick(){for(const c of CHALL)for(const m of members(c))if(!m.P)m.yrs=(m.yrs||0)+1}
 function chamberRace(ch,mood,ps,filt){const M=members(ch),t={D:0,R:0},ev=[];let ret=0,def=0,back=0,up=0;
  for(let i=0;i<M.length;i++){const m=M[i];if(m.P||(filt&&!filt(m)))continue;const d=m.p=="D",s={st:m.st,dist:m.dist,cls:m.cls,dl:m.dl},mo=mood(m),pr=retirePr(m),dead=diesIn(m),lead=G.ld[ch]&&(G.ld[ch].lead==m.id||G.ld[ch].min==m.id);
   const tlo=!dead&&tlOut(m,ch);if(rnd()<pr||dead||tlo){const a=nominee(ch,"D",s,m),b=nominee(ch,"R",s,m),x=vs({dl:s.dl,ci:a.w.ideo,oi:b.w.ideo,mood:mo,ps,sD:a.w.cash||30,sR:b.w.cash||30,ex:[]}),w=x.sh>50?a:b;
@@ -67,7 +70,7 @@ function chamberRace(ch,mood,ps,filt){const M=members(ch),t={D:0,R:0},ev=[];let 
   const lost=d?x.sh<=50:x.sh>=50;m.sc=0;m.cash=20+rnd()*30;
   if(lost){retire(m,"defeated",`Lost the ${CHN[ch]} seat to ${c.w.nm}`);seatIn(M,i,c,s,ch);t[c.w.p]++;def++;if(c.back)back++;
    if(m.yrs>=8||lead||c.back)ev.push([c.back?`Comeback: ${c.w.nm} unseats ${m.nm}`:`${m.nm} loses the ${CHN[ch]} seat`,`${c.w.nm} (${c.w.p}) defeats ${m.nm} (${m.p}), a ${m.yrs}-year member${lead?" and party leader":""}${c.back?`; ${c.w.nm} had lost the seat earlier and ran again`:""}.`])}
-  else m.yrs+=2}
+  }
  IX=null;return{t,ev:ev.slice(0,3),ret,def,back,up}}
 // ---- executives are people too
 // ---- The Vice President: one computer-run person chosen with each President from the President's party. G.vp holds the person's id (optional: older saves lack it until the first quarter after loading,

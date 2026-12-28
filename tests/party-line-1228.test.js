@@ -64,3 +64,17 @@ test("the reason a friend left is part of their goodbye", () => {
   const body = g.run(`(()=>{const m=members("SH").find(m=>!m.P&&m.p==G.me.p);m.chr="homebody";m.yrs=9;const why=mdLeave(m)[2];for(let i=0;i<3;i++)remember(m,"help",5,"you put something for their district in your Clinic Act",i+1);retire(m,"retired","Retired from the State House");m.out.why=why;gbVisit(m,{neg:0,s:20});return G.inbox.find(i=>i.key=="bye"+m.id).body})()`);
   assert.match(body, /wants to live at home again\./);
 });
+
+test("years of service are the years that passed, in every chamber, and the average stays near Congress's", () => {
+  // Congressional Research Service R47470 (docs/research/npc-electoral-calibration.md): about 8.5 years in the House, 11.2 in the Senate
+  let H = 0, S = 0;
+  for (const [st, sd] of [["OH", 500], ["TX", 501]]) {
+    const g = world(st, sd);
+    g.run("CHALL.forEach(c=>members(c).forEach(m=>{m.y0=m.yrs||0}))");
+    for (let q = 0; q < 100; q++) g.run("try{if(G.en)enClose()}catch(e){}tick(1)");
+    const r = JSON.parse(g.run(`JSON.stringify({old:members("USS").filter(m=>!m.P&&m.y0!=null&&m.mv==null).map(m=>[m.y0,m.yrs]),av:["USH","USS"].map(c=>{const M=members(c).filter(m=>!m.P);return M.reduce((a,m)=>a+(m.mv!=null?Y0()-m.mv:m.y0!=null?m.y0+25:m.yrs||0),0)/M.length})})`));
+    for (const [a, b] of r.old) assert.equal(b, a + 25, "a senator who stayed 25 years served 25 more years");
+    H += r.av[0] / 2; S += r.av[1] / 2;
+  }
+  assert.ok(H > 6.5 && H < 10.5, `House ${H.toFixed(1)}`); assert.ok(S > 9 && S < 15, `Senate ${S.toFixed(1)}`);
+});

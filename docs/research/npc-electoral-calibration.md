@@ -29,3 +29,17 @@ The local candidate factor in `vs()` (scandal, a strong challenger, a local issu
 
 ## Verification
 `tests/npc-turnover.test.js` measures the pooled State House and U.S. House incumbent defeat rate over three seeds and 64 quarters and requires 2.5–6.5% (the old setting measures 1.75% and fails).
+
+## Correction: years of service (2026-12-28)
+
+Until this date every re-election added two years to a member's service, although a Senate term is six. A senator who had served 24 years was shown with about eight, and retired as rarely as a newcomer. The tenure columns above used that count, so they are wrong for the U.S. Senate and too low for state senates with four-year terms. Years are now counted as they pass (`servTick`, campaign.js).
+
+Time actually served in the chamber, 18 worlds after 25 years:
+
+| | Before | Kinds leave for their own reasons | And years counted as they pass | Real (CRS R47470) |
+|---|---|---|---|---|
+| U.S. House | 9.5 | 8.9 | 8.4 | 8.5 |
+| U.S. Senate | 18.5 | 17.9 | 13.1 | 11.2 |
+| House members not running, per cycle | 10.4% | 11.4% | 13.3% | 9.6% to 14.3% (2018 to 2022) |
+
+The Senate average is still about two years high. Raising it further would need more than a fifth of senators to leave at each election, and no source for that rate was opened, so it was left.
