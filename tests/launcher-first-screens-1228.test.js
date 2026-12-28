@@ -504,6 +504,15 @@ test("launcher: a lost primary is announced in the quarter it happens, and Novem
     assert.match(r.hero, /You lost the state legislative race to Opal Keane, 56\.2% to 43\.8%/, r.hero);
   });
 });
+test("launcher: wizard polish — professions say what they give, the state map is tinted by lean, side facts start with capitals, the seed is folded under Advanced", async () => {
+  await withGame(1440, 900, async p => {
+    const r = await p.evaluate(() => { MN.on = 1; MN.v = "new"; MN.step = 3; NG.nm = "Marcus Hale"; NG.pl = 1; NG.app.pid = [...pfIdx().keys()][0]; render(); const lines = [...document.querySelectorAll("#stp .op-jobs .opt .op-line")].map(x => x.textContent); const side = document.querySelector("#pv").innerText;
+      MN.step = 4; render(); const fills = new Set([...document.querySelectorAll("#stp .usmap path[data-id]")].map(e => e.getAttribute("fill"))).size, tiles = document.querySelectorAll("#stp .stat3>div").length;
+      MN.step = 5; render(); const adv = document.querySelector("#stp details.wz-adv"), sd = !!document.querySelector("#ng-sd"); return { lines, side, fills, tiles, adv: !!adv && !adv.open, sd }; });
+    assert.ok(r.lines.length >= 7 && r.lines.every(l => /expertise/.test(l)), "each profession names its expertise " + JSON.stringify(r.lines)); assert.match(r.side, /Public school teacher/); assert.ok(r.fills > 10, "the state map is tinted by lean, not one grey");
+    assert.equal(r.tiles, 4); assert.ok(r.adv && r.sd, "world seed is in a closed Advanced section");
+  });
+});
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);

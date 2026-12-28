@@ -64,11 +64,11 @@ const Opening = (() => {
   const labels=()=>[...(pfOn()?["Portrait","Identity"]:["Identity","Appearance"]),"Politics","Background","Home state","Review"];
   function profile(){
     const bg=BGS.find(b=>b.id===NG.bg)||BGS[0], empty=pfOn()&&!ngHasPortrait();
-    const facts=[["Party",partyLab()],["Outlook",IXL(ixOf(NG.pos))],["Profession",esc(careerBackground(bg,NG.age).job)],["Home",esc(sn(NG.st))],["Start",STARTS.find(x=>x[0]===NG.start)?.[1]||"Sitting legislator"]];
+    const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s,facts=[["Party",partyLab()],["Outlook",IXL(ixOf(NG.pos))],["Profession",esc(cap(careerBackground(bg,NG.age).job))],["Home",esc(sn(NG.st))],["Start",STARTS.find(x=>x[0]===NG.start)?.[1]||"Sitting legislator"]];
     return `<div class="op-person">${empty?`<div class="op-unset">${wings}<span>Select a face</span></div>`:ngPort(280,0,1)}
       <h2>${esc(NG.nm.trim()||"Your candidate")}</h2><p>${partyLab()} · ${NG.age} · ${esc(NG.st)}</p></div>
       ${empty?'<p>Browse every portrait, then choose a name and age. Your appearance has no effect on your politics.</p>':MN.step===1&&pfOn()?`<dl><div><dt>Born</dt><dd>${2027-NG.age}</dd></div><div><dt>First legislative run</dt><dd>${NG.age<21?"From "+(2027+21-NG.age):"Age eligible"}</dd></div></dl>`:
-      `<dl>${facts.slice(1).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl><p>${NG.pri.map(k=>CATS[k]).join(" · ")||"No promises yet"}</p>`}`;
+      `<dl>${facts.slice(1).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl><p>${NG.pri.map(k=>cap(CATS[k])).join(" · ")||"No promises yet"}</p>`}`;
   }
   function nav(){
     const i=MN.step,locked=wzAllowed(i+1)!==i+1;
@@ -122,10 +122,11 @@ const Opening = (() => {
     if(i===3){
       const grid=find(".fgrid");
       grid.classList.add("op-jobs");
+      grid.querySelectorAll("button.opt").forEach(btn=>{const b=BGS.find(x=>x.id===btn.dataset.v);if(!b)return;const first=Object.keys(b.g||{}).map(k=>(GROUPS.find(y=>y[0]===k)||[])[1]).filter(Boolean)[0],cx=CATS[b.x]||"";const l=document.createElement("span");l.className="op-line";l.textContent=(cx?cx.charAt(0).toUpperCase()+cx.slice(1)+" expertise":"")+(first?" · Ally: "+first:"");btn.append(l)});
       const choice=grid.querySelector(".on");
       if(choice){
         const brief=document.createElement("div");brief.className="op-brief";
-        brief.append(...Array.from(choice.children,c=>c.cloneNode(true)));
+        brief.append(...Array.from(choice.children,c=>c.cloneNode(true)).filter(c=>!c.classList.contains("op-line")));
         grid.after(brief);
       }
     }
