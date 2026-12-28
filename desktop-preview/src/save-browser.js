@@ -8,6 +8,10 @@ const SB={enabled:typeof location!=="undefined"&&new URLSearchParams(location.se
 // Careers kept automatically (see saveBrowserKeepEarlier). SB_ALL is every slot the archive reads.
 const SB_KEPT=["R1","R2","R3","R4","R5","R6","R7","R8"],SB_ALL=["A","1","2","3",...SB_KEPT];
 const SBLoadedFrom=new WeakMap();
+// A career's id lives beside it, never inside the saved game text, so saved bytes stay reproducible. It travels in the slot label (meta.careerId).
+const SBCareerIds=new WeakMap();
+function careerIdOf(g,create){let id=SBCareerIds.get(g);if(!id&&create){id=saveBrowserNewId();SBCareerIds.set(g,id)}return id}
+function careerAdopt(meta){try{if(G&&meta&&meta.careerId)SBCareerIds.set(G,meta.careerId)}catch(e){}}
 const SBUnsavedImports=new WeakSet();
 // A rejected autosave ends the pending write, but the quarter still needs
 // protection. Only an equally recent or newer commit for this career counts.
@@ -180,15 +184,17 @@ function saveWorkerSnapshot(){
 // If the copy cannot be made the autosave is NOT replaced and the player is told. Runs inside the ordered write queue, so two quick saves keep it once.
 function saveBrowserSameCareer(stored,career){
  if(!stored)return true;
- if(stored.careerId)return stored.careerId===career.careerId;
+ if(stored.careerId)return stored.careerId===careerIdOf(career);
  return SBLoadedFrom.get(career)==="A"; // an older autosave without an id: the same career only if this one was loaded from it
 }
 async function saveBrowserKeepEarlier(meta){
  const career=G;if(!career||!SB.store||typeof SB.store.keep!=="function")return null;
  const known=SB.metas.A;
- if(known&&!known.bad&&known.careerId&&known.careerId===career.careerId)return null; // the usual case: no read needed
+ if(known&&!known.bad&&known.careerId&&known.careerId===careerIdOf(career))return null; // the usual case: no read needed
  const cur=await SB.store.peek("A");
  if(!cur)return null;
+ // This window has not observed A's current revision (another window committed to it): the write below will be refused by the revision check, so nothing is replaced and nothing needs keeping.
+ if(typeof SB.store.canReplace==="function"&&!SB.store.canReplace("A",cur))return null;
  const stored=saveMetaFrom(cur.text,cur.meta);
  if(stored.bad||saveBrowserSameCareer(stored,career))return null;
  const label=Object.assign({},stored,{kept:1,keptWhen:dt(),keptFrom:"autosave"});
@@ -238,7 +244,7 @@ async function saveBrowserWrite(k,q){
  k=String(k);
  if(!G||!["A","1","2","3"].includes(k))return false;
  const career=G,request=++SB.seq;
- if(!career.careerId)career.careerId=saveBrowserNewId();
+ careerIdOf(career,true);
  const priorWarning=Object.keys(SB.errors).length>0||(typeof SVWARN!=="undefined"&&(SVWARN||SVFAIL));
  if(k==="A")SBUnsavedAutosaves.set(career,request);
  // A skipped autosave must outlive older writes that finish after this request.
@@ -337,7 +343,7 @@ async function saveBrowserLoad(k,expected){
    SB.metas[k]={bad:1};
    return saveBrowserRejectLoad(k,"That save could not be opened. It is still stored. Choose a different save or import a backup.");
   }
-  SB.store.acknowledge(k,record);SBLoadedFrom.set(G,k);
+  SB.store.acknowledge(k,record);SBLoadedFrom.set(G,k);careerAdopt(record.meta);
   SBLastSnapshotChars=record.text.length;
   saveBrowserRemember(k,record);delete SB.errors[k];SB.continueNotice="";MN.on=0;tab="Office";PRO=null;MNU=0;msg="Loaded "+(k==="A"?"autosave":SB_KEPT.includes(k)?"your kept career":"slot "+k)+".";return true;
  }catch(e){SB.store.forget(k);return saveBrowserRejectLoad(k,"Storage could not be read. Your current career is unchanged.")}

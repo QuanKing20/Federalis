@@ -208,8 +208,14 @@ const RepublicSaveStore=(()=>{
    if(!pending||pending.record!==record)throw conflict();
    pendingReads.delete(k);observed.set(k,{revision:pending.revision,raw:pending.raw});
   }
+  // Would write(k) be accepted for this exact stored record? Only when this tab has observed that revision (the same test replaceVersioned applies).
+  function canReplace(k,record){
+   k=validSlot(k);const seen=observed.get(k);if(!seen||!record)return false;
+   if(record.source==="legacy")return seen.revision===null&&seen.raw===legacyRaw(k);
+   return seen.revision===(record.revision===undefined?0:record.revision);
+  }
   function forget(k){k=validSlot(k);pendingReads.delete(k);observed.delete(k)}
-  return {write,keep,read,peek,readBatch,peekBatch,readLegacy,acknowledge,forget};
+  return {write,keep,canReplace,read,peek,readBatch,peekBatch,readLegacy,acknowledge,forget};
  }
  return {create};
 })();

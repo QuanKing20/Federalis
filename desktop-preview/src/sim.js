@@ -126,11 +126,11 @@ function slotText(k){const raw=slotRaw(k);return raw==null?null:unpackText(raw)}
 // is first copied to the first empty manual slot or kept slot (R1-R8). Returns false when it cannot be kept, and then the autosave is left as it was.
 function svKeepEarlier(){
  try{
-  if(!G.careerId)G.careerId=typeof saveBrowserNewId==="function"?saveBrowserNewId():"c"+Date.now().toString(36);
+  const cid=typeof careerIdOf==="function"?careerIdOf(G,true):null;
   const raw=localStorage.getItem("rpsA");if(raw==null)return true;
   let meta=null;try{meta=JSON.parse(localStorage.getItem("rpmA")||"null")}catch(e){}
   if(!meta){const t=unpackText(raw);if(t==null)return true;meta=saveMetaFrom(t,null)}
-  if(meta.bad||meta.careerId===G.careerId)return true;
+  if(meta.bad||(cid&&meta.careerId===cid))return true;
   const label=Object.assign({},meta,{kept:1,keptWhen:dt(),keptFrom:"autosave"});
   for(const k of ["1","2","3",...(typeof SB_KEPT!=="undefined"?SB_KEPT:[])]){
    if(localStorage.getItem("rps"+k)!==null||localStorage.getItem("rpm"+k)!==null)continue;
