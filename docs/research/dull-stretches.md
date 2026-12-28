@@ -9,3 +9,6 @@ An Ohio member learned nothing for five quarters and was then told "you did not 
 
 ## 3. A passed bill that waits in the other chamber
 Pressing the leader cost a slot and returned no answer; one House bill with 95 Yeas waited seven quarters. `fbAnswer` (followbill.js) now reads the facts `schedule()` decides on and gives one of four answers. **Date:** the leader and half of their caucus are for it, and the vote is held when the quarter ends, even if the caucus drifts (`b.ldp`). **Votes:** the caucus is short by a stated number, and the bill is called up the quarter it gets there with no more pressing (`b.ldw`). **Price:** the same, but the bill would pass and this leader trades; the favor goes on the existing ledger (`G.ob`). **No:** the leader is against it, and the card says when three fifths of the members could go around them, if they could. The same answer is not sold twice: pressing returns only when it would differ. A new leader is bound by neither promise.
+
+## 4. A blank drafting desk after the first bill
+`starterOpen` switched the ideas off for good once anything had been filed. They now show whenever none of the player's bills at that level of government is moving, leave out every bill the player has filed before and any a colleague has moving, and add larger ones after the first (`STARTERS2`). They are scored against the chamber as before.
