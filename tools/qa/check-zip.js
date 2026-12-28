@@ -40,7 +40,7 @@ async function main() {
   const arg = process.argv[2]; if (!arg) { console.error("usage: node tools/qa/check-zip.js <zip|folder>"); process.exit(2); }
   let dir = arg;
   if (/\.zip$/i.test(arg)) {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "republic-zip-")); cp.execFileSync("unzip", ["-q", path.resolve(arg), "-d", tmp]);
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "republic-zip-")); process.platform === "win32" ? cp.execFileSync(path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe"), ["-xf", path.resolve(arg), "-C", tmp]) : cp.execFileSync("unzip", ["-q", path.resolve(arg), "-d", tmp]);
     dir = fs.existsSync(path.join(tmp, "Republic")) ? path.join(tmp, "Republic") : tmp;
   }
   const problems = await checkDir(path.resolve(dir));
