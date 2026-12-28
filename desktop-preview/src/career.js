@@ -223,8 +223,10 @@ function campaignAdCost(it,C){
 // whenever the latest published poll has you trailing with time to act. Reads the public poll only (G.pw), never the hidden election terms.
 // Where the race stands before and after the first public poll. The estimate uses only what the public can see (the seat's lean, the national mood, name recognition, record, money and organization), never the hidden election terms, so it is the same figure the campaign headquarters would show.
 function seasonEst(C){try{if(!C||C.ind||G.me.aff==="I")return null;const x=shareOf(C,{poll:1}),d=x&&x.sh;if(!Number.isFinite(d))return null;const you=G.me.p==="D"?d:100-d;return{you:+you.toFixed(1),opp:+(100-you).toFixed(1),gap:+(2*you-100).toFixed(1)}}catch(e){return null}}
-function seasonFacts(C){const R=pwRace(),rows=pwHere(R),p=(typeof pwPub=="function"&&pwPub(C))||(rows.length?rows[rows.length-1]:null),opp=mainOpp(C),qy=G.n.q%4,left=3-qy,est=seasonEst(C);
- return{p,opp,left,qy,k:contestOffice(C),est,on:opp?`${opp.nm} (${PN(opp.p)})`:"your opponent"}}
+function seasonFacts(C){const R=pwRace(),rows=pwHere(R),p=(typeof pwPub=="function"&&pwPub(C))||(rows.length?rows[rows.length-1]:null),opp=mainOpp(C),qy=G.n.q%4,left=3-qy,est=seasonEst(C),
+  // Before the first poll the reading is the November estimate, so it names the other party's likely nominee, never a rival in the player's own primary.
+  who1=!p&&est&&C.ph==="prim"?cand(C,G.me.p==="D"?"R":"D"):opp;
+ return{p,opp,left,qy,k:contestOffice(C),est,on:who1?`${who1.nm} (${PN(who1.p)})`:"your opponent"}}
 function seasonPoll(f){const p=f.p;if(!p)return`No public poll has been published yet; your name is known to about ${Math.round(pwNid())}% of voters.`;
  return p.opp<10&&p.und>25?`Latest published poll: you ${p.you}% with ${p.und}% undecided; no challenger has broken through yet (margin of error ±${p.moe} points, ${p.n} voters).`:`Latest published poll: you ${p.you}%, ${f.on} ${p.opp}%, ${p.und}% undecided (margin of error ±${p.moe} points, ${p.n} voters).`}
 // What would help most: the largest public term that works against the player and that campaign activity can move. Pure reading of the same terms the headquarters shows.
@@ -574,7 +576,7 @@ function applyContest(C,out){const me=G.me,res=C.res,w=res.winner,pl=C.player,wo
    const lo=w&&!w.P&&chOf(w)&&chOf(w)!=C.ch&&w.mv!=Y0()?{ch:chOf(w)}:null; /* a state legislator who wins a higher seat leaves the lower one */seatIn(M,i,{w:w&&!w.P&&chOf(w)&&!lo?freshFor(C.ch,s.dl,w.p):w,from:lo},s,C.ch)}
   if(pl&&!won&&C.seat&&C.seat.P)G.off=-1}
  else{setExec(k,w&&w.P?me:w,"defeated");/* the office holds the player themself, never a partial copy: a copy diverged from the real record until the next load re-linked it (independent playtest 01) */
-  if(pl){if(won){me.tm=G.off==(k=="gov"?1:2)?(me.tm||1)+1:1;if(k=="pres")me.pt=(me.pt||0)+1;if(k=="gov")me.gn=(me.gn||0)+1;G.off=k=="gov"?1:2}else if(G.off==(k=="gov"?1:2)){if(k=="gov")gzMark(me);G.off=-1}}
+  if(pl){if(won){me.tm=G.off==(k=="gov"?1:2)?(me.tm||1)+1:1;if(k=="pres")me.pt=presTerms(me)+1;if(k=="gov")me.gn=(me.gn||0)+1;G.off=k=="gov"?1:2}else if(G.off==(k=="gov"?1:2)){if(k=="gov")gzMark(me);G.off=-1}}
   else if(G.off==(k=="gov"?1:2)&&!(w&&w.P)){if(k=="gov")gzMark(me);G.off=-1}
   if(k=="pres"){const n=G.n,v=Object.fromEntries(Object.entries(res.st).map(x=>[x[0],x[1].V.D*100/(1-x[1].V.I||1)]));n.pp=res.w=="I"?(w.p):res.w;G.P={yr:C.yr,res:v,eD:res.ev.D,eR:res.ev.R,eI:res.ev.I,w:n.pp}}}
  if(pl&&won)refreshDist();
