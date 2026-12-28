@@ -169,10 +169,14 @@ function chxSlot(key,lab){if(CXDRY||!chxLive())return"";const c=CXC.get(key),o=c
 function chxFillH(key,o,lab){if(!/:~$/.test(key))return chxBodyH(o,lab);if(!o||o.none)return"";const am=o.aim&&o.aim.lv!=null?` ${esc(o.aim.q)}: ${CXAW[o.aim.lv]}.`:"",S=chxOrder(chxCrowd(chxFold(o.sure).filter(f=>f.t!="cap"&&f.t!="set"),2).F).slice(0,2),x=S.map(f=>chxSay(f,0,{brief:1})).filter(Boolean);
  return`<p><b>If you give no answer:</b> ${o.why?esc(o.why):x.length?x.map(z=>z.h.replace(/^<b>(.*?)<\/b>/,"$1")).join(" "):am?"":"nobody holds it against you right away."}${am}</p>`}
 function chxSoon(){if(CXT||!chxLive())return;CXT=setTimeout(chxWork,90)}
-function chxWork(){CXT=0;if(!G||!G.me||MN.on||CXDRY)return;const L=[...document.querySelectorAll("[data-chx]:not([data-done])")].filter(e=>e.offsetParent!==null||e.offsetHeight>0);if(!L.length)return chxAhead();
+function chxWork(){CXT=0;if(!G||!G.me||MN.on||CXDRY)return;const L=[...document.querySelectorAll("[data-chx]:not([data-done])")].filter(e=>e.offsetParent!==null||e.offsetHeight>0);chxFit();if(!L.length)return chxAhead();
  const key=L[0].dataset.chx,o=chxStep(key);
  if(o)for(const e of L)if(e.dataset.chx===key){e.dataset.done="1";e.innerHTML=chxFillH(key,o,e.dataset.lab)}
  CXT=setTimeout(chxWork,o?12:4)}
+// Once every answer of a card has been read, the room kept for them goes, but only while the pointer and the keyboard are not on a card: a button never moves under either.
+const CXON=":is(.it,.dec):is(:hover,:focus-within)";
+function chxFit(){if(document.querySelector(CXON))return;for(const g of document.querySelectorAll(":is(.chx-g,.opts):not(.chx-fit):has(>.chx>.chx-r)"))if(!g.querySelector(":scope>.chx>.chx-r:not([data-done])"))g.classList.add("chx-fit")}
+if(typeof addEventListener=="function")for(const e of["pointerout","focusout"])addEventListener(e,()=>{if(typeof requestAnimationFrame=="function"&&document.querySelector(".chx-r"))requestAnimationFrame(chxFit)},{passive:true});
 // Nothing on the page is waiting: read the other open cards ahead while the player is idle, so they open with their lines in place and no room has to be kept for them.
 let CXIN=0;const chxAheadKeys=()=>{const K=[];if(G.en&&!G.en.seen)return K;for(const it of G.inbox)if(it.st=="open"&&it.k!="sx"&&!it.even&&it.opts.length>1&&officeInboxItem(it))for(const o of it.opts)if(!CXNAV.has(o.id))K.push("i:"+it.id+":"+o.id);
  for(const s of sxOpen()){const a=sxStatus(s).a;if(a&&!a.even){for(const o of a.opts)if(!o.lock)K.push("s:"+s.id+":"+o.id);K.push("s:"+s.id+":~")}}return K};

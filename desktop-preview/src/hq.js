@@ -206,10 +206,10 @@ const pstat=m=>m.P?"Public life":m.now?m.now+(m.tm>1?`, term ${m.tm}`:""):m.out&
 function vP(){if(PCH=='FORMER')return formerH();const h=vPc();return h.replace('<input placeholder="Search',`<button class="${PCH=="FORMER"?"on":""}" onclick="PCH='FORMER';render()">Former &amp; candidates</button><input placeholder="Search`)}
 function formerH(){const ex=[G.gov,G.prs].filter(x=>x&&!x.P),C=G.camp,cands=C?[...C.hop.D,...C.hop.R,C.ind].filter(x=>x&&!x.P&&!chOf(x)&&!x.now&&!ex.includes(x)):[],fm=former().slice(0,48),row=(m,t)=>personCardH(m,t,true);
  const tabs=`<div class="tabs">${CHALL.filter(c=>members(c).length).map(c=>`<button onclick="PCH='${c}';render()">${CHN[c]}</button>`).join("")}<button class="on">Former &amp; candidates</button></div>`;
- return`${tabs}<p class="m">Nobody disappears. Defeated and retired politicians keep their history, grudges and ambitions, and some of them come back: to challenge an incumbent, to run for higher office, or to settle a score.</p>
- <h3 class="ch">In the executive branch</h3><div class="g people-grid former-grid">${ex.map(m=>row(m,m.now+" · "+(m.job||""))).join("")}</div>
+ return`<div class="former-desk">${tabs}
+ <h3 class="ch">In the executive branch</h3><div class="g people-grid former-grid">${ex.map(m=>row(m,m.now)).join("")}</div>
  ${cands.length?`<h3 class="ch" style="margin-top:16px">Candidates in the next election</h3><div class="g people-grid former-grid">${cands.map(m=>row(m,pstat(m))).join("")}</div>`:""}
- <h3 class="ch" style="margin-top:16px">Former officeholders</h3><div class="g people-grid former-grid">${fm.map(m=>row(m,`${pstat(m)}${(m.hi||0)>=2?" · once a statewide figure":""}`)).join("")||"<p class='m'>No one has left office yet.</p>"}</div>`}
+ <h3 class="ch" style="margin-top:16px">Former officeholders</h3><div class="g people-grid former-grid">${fm.map(m=>row(m,`${pstat(m)}${(m.hi||0)>=2?" · once a statewide figure":""}`)).join("")||"<p class='m'>No one has left office yet.</p>"}</div></div>`}
 
 // CH66: src/career.js and src/office.js are pinned to commit 267 by the offline comparison build.
 // Keep them untouched and add the pure town-hall preview and next-cycle calendar replacements here.

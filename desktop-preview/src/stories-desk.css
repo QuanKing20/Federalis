@@ -1,0 +1,36 @@
+/* Stories: the page title and the counts share one band, the facts of a decision are one line, and an answer's box is as tall as its words. */
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_)>header.scene{min-height:0!important;margin:0!important;padding:2px 14px 0!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_)>header.scene .cap{padding:0!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_)>header.scene h2{font-size:2rem!important;line-height:1.25!important;margin:0!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-bar{margin:0 0 8px!important;padding:0 0 8px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-kick{display:none!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-counts{padding:6px 14px!important;margin-left:auto!important}
+@media (min-width:1000px){html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_):not(:has(.ch67-orig .story-command .cp-lead))>.ch67-ws>.ch67-bar{margin-top:-46px!important;position:relative;z-index:2;width:fit-content;margin-left:auto!important;border:0!important;padding:0 0 10px!important}}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-lane>h3{margin:0 0 6px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card{padding-top:12px!important;padding-bottom:10px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card>h3{margin:2px 0 4px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-lane:first-of-type .ch67-card:first-of-type>h3{font-size:1.75rem!important;line-height:1.15!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .dec{margin:4px 0 2px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .decision-heading{margin:0!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .sx-decision-status{display:flex!important;flex-wrap:wrap;gap:2px 22px!important;margin:4px 0 8px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .sx-decision-status>span{display:inline-flex!important;gap:6px!important;align-items:baseline!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .sx-decision-status small{font-size:.86rem!important;color:#cdd6de!important;margin:0!important;text-transform:none!important;letter-spacing:0!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .sx-decision-status strong{font-size:.9rem!important;color:#ffe2a0!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .decision-body{font-size:1rem!important;line-height:1.45!important;margin:0 0 6px!important;max-width:86ch!important;color:#f3eee2!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .decision-body~.decision-body{font-size:.92rem!important;color:#d9dfe5!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .dec .chx-e{margin:4px 0 0!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .dec .opts{margin-top:8px!important;align-items:start!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .dec .og{margin-top:8px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .dec .og .opts{margin-top:4px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .dec .opts .chx>button{padding:9px 13px 5px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .dec .opts .chx-f{padding:0 13px 10px!important}
+/* a closed answer is one quiet line with its reason, not a grey block the size of a choice */
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .dec .opts>button.lk{min-height:0!important;height:auto!important;padding:8px 13px!important;background:#0c1219!important;border:1px dashed #5b6a7a!important;box-shadow:none!important;opacity:1!important;align-self:start!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .dec .opts>button.lk,html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .dec .opts>button.lk small{color:#c3ccd5!important}
+/* the face stands beside the headline only, so the choices get the card's full width */
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card.has-face{grid-template-columns:84px minmax(0,1fr)!important;column-gap:16px!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card.has-face>.ch67-face{width:84px!important;aspect-ratio:92/115!important;margin:0!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card.has-face:has(>.dec .opts)>.ch67-face{grid-row:1/4!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card.has-face:has(>.dec .opts)>:is(.dec,.ch67-rec){grid-column:1/-1!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .sx-decision-status>span{flex-direction:row!important}html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .sx-decision-status :is(small,strong){display:inline!important;width:auto!important}
+html[data-graphics-sprint="1"] body main.view[data-screen="Stories"]:is(main,#_#_#_#_#_) .ch67-card .dec .opts .opt-cost{margin-left:8px!important}

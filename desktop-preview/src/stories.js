@@ -417,7 +417,7 @@ function ooLead(s){const me=G.me,o=oo(),n=o.eps||1,lost=me.lost||0,cit=me.cit&&!
  const yrs=n+" year"+(n==1?"":"s"),L=[
   `${cit?"You are still building from the ground up":"You have been out of office for about "+yrs}. ${lost?`${lost} lost race${lost==1?"":"s"} ${lost==1?"is":"are"} on your record, and `:""}${lost?"voters":"Voters"} and party colleagues are watching what you do with the time.`,
   `${cit?"Another year of community work begins":"Another year outside the chamber begins"}. The people who count in your party remember what you did, not what you promise.`,
-  `${cit?"Your name is still new in the district":"Your successor is settling in"}. Whatever you build this year, you build slowly: nothing here is automatic and a comeback is never guaranteed.`,
+  `${cit?"Your name is still new in the district":"Your successor is settling in"}. Whatever you build this year, you build slowly: nothing here is automatic, and ${cit?"nobody owes you the seat":"a comeback is never guaranteed"}.`,
   `${n>=3?`After ${yrs} the district is used to someone else.`:"The district is getting used to someone else."} Standing comes from neighbors, colleagues, groups and reporters who see you at work.`,
   `${lost>1?`You have lost ${lost} races, so every new run will be judged against them.`:"The next election is the next chance."} What you do this year decides whether you are ready for it.`];
  const i=Number.isInteger(s.ll)?(s.ll+Math.floor((G.n.q-s.t0)/2))%L.length:(n+lost+(s.act||[]).length)%L.length;
@@ -447,11 +447,11 @@ function citizenStart(k,pri){const me=G.me,h=G.S[G.home],i=G.leg.indexOf(me),pp=
  const o=oo(),dk=DK.find(x=>x.k==(pp&&pp.ar))||DK[1],pk=(pri||G.plat||[]).map(x=>OOG[x]).filter(Boolean)[0]||"lab";
  if(k=="organizer"){o.org=9;o.adv={g:pk,n:0};G.grp[pk].rel=cl(G.grp[pk].rel+14,-100,100)}
  G.cash=(CITSTART[k]||CITSTART.citizen).cash}
-STY.out={gap:2,once:0,title:s=>"Out of office: what now?",
+STY.out={gap:2,once:0,title:s=>G.me.cit&&!G.me.held?"Make your name in the district":"Out of office: what now?",
  scan(){if(G.off>=0||sxOpen().some(x=>x.k=="out"))return[];return[{key:"out",sc:G.home,w:3,cool:2,go:()=>STY.out.mk()}]},
  mk(){const ex=sxOpen().find(x=>x.k=="out");if(ex)return null;oo().eps=(oo().eps||0)+1;const lost=G.me.lost||0,cit=G.me.cit&&!G.me.held,j=G.sx.jr.find(x=>x.beat=="government")||G.sx.jr[0];
-  const t=sxMake("out",G.home,{j:{k:"j",id:j.id}},{n:0},`${cit?"You have never held office and almost nobody knows your name. ":"You hold no office. "}${lost?`You have lost ${lost} race${lost>1?"s":""}. `:""}Standing now comes from slow work: ${cit?"neighbors who know you, ":""}party colleagues who remember you, groups that trust you, reporters who quote you and voters who see you in the district. None of it is automatic and a comeback is never guaranteed.`,{});t.ll=ooPick(t);t.t=STY.out.title(t);sxLog(t,cit?"You begin with nothing but a plan. The seat belongs to someone else.":"The seat belongs to someone else. The next election is the next chance.");return t},
- urgent:()=>false,step(s){if(G.off>=0)sxEnd(s,"You are back in office.");else if(G.me.cit&&!G.me.held){s.used={}}else{
+  const t=sxMake("out",G.home,{j:{k:"j",id:j.id}},{n:0},`${cit?"You have never held office and almost nobody knows your name. ":"You hold no office. "}${lost?`You have lost ${lost} race${lost>1?"s":""}. `:""}Standing now comes from slow work: ${cit?"neighbors who know you, ":""}party colleagues who remember you, groups that trust you, reporters who quote you and voters who see you in the district. None of it is automatic, and ${cit?"nobody owes you the seat":"a comeback is never guaranteed"}.`,{});t.ll=ooPick(t);t.t=STY.out.title(t);sxLog(t,cit?"You begin with nothing but a plan. The seat belongs to someone else.":"The seat belongs to someone else. The next election is the next chance.");return t},
+ urgent:()=>false,step(s){if(G.off>=0)sxEnd(s,/^Make your name/.test(s.t||"")?"You won office.":"You are back in office.");else if(G.me.cit&&!G.me.held){s.used={};s.t=STY.out.title(s)}else{
    // Out of office the work never stops, least of all in an election year: each quarter offers the recurring jobs again (with diminishing returns, see ooRec)
    // and every fourth quarter the year rolls over instead of the desk closing for two quarters.
    s.used={};if(G.n.q-s.t0>=4){const n=s.act.length;sxLog(s,`Year ${oo().eps} out of office ended: you did ${n} thing${n==1?"":"s"} to rebuild.`);oo().eps=(oo().eps||0)+1;s.t0=G.n.q;s.act=s.act.slice(-6);s.ll=ooPick(s);delete s.mute}}},

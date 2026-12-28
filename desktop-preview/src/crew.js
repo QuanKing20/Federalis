@@ -67,7 +67,7 @@ function crewEv(){const c=crewS(),q=G.n.q;if(sxOpen().some(s=>s.k=="crw"))return
  if(crewRivalReady(c,q)&&q>=3&&oo().org>=4&&open("riv0"))W.push(["riv0",4,{}]);
  if(!W.length||rnd()>.55)return;let r=rnd()*W.reduce((a,x)=>a+x[1],0),w=W[0];for(const x of W){r-=x[1];if(r<=0){w=x;break}}
  const kd=w[0],d=Object.assign({kd},w[2]);if(kd=="riv0")crewRival();if(crewRivalStory(d)&&c.riv)d.rid=c.riv.m.id;c.ev[kd]=q;
- const t=sxMake("crw",G.home,{},d,crewWhy(d));d.tt=crewTitle(t);sxLog(t,t.why);sxAsk(t,0)}
+ const t=sxMake("crw",G.home,{},d,crewWhy(d));t.t=d.tt=crewTitle(t);sxLog(t,t.why);sxAsk(t,0)}
 // Rival receipts belong to a live organizer, not a retired candidate or their successor.
 // Old saves without rid retain their existing active rival until normal story expiry.
 const crewRivalStory=d=>["poach","forum","riv0"].includes(d.kd);

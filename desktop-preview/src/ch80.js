@@ -89,7 +89,8 @@
     const person = (id, role) => { const m = who(id); if (!m || m.P) return ""; return `<button type="button" class="r80-bench" data-r80-lead="${m.id}" onclick="S80open(${m.id})">${face(m, 46)}<span><small>${safe(role)}</small><b>${safe(m.nm)}</b><small>${partyWord(party(m))} · ${safe(facName(m))}</small></span></button>`; };
     const maj = cnt(all);
     let h = `<section class="r80-sec" aria-label="Leadership"><h3 class="r80-h">Leadership</h3><div class="r80-chamber">${splitBar(maj)}<small>${maj.D} D · ${maj.R} R${maj.I ? " · " + maj.I + " I" : ""} · ${all.length} seats</small></div>` +
-      person(ld.lead, LEADN[ch] || "Leader") + person(ld.min, "Minority leader") +
+      // the two leaders and the chairs are pictured in the band above the list; the rail repeats them only when the band has no pictures
+      (document.querySelector("header.scene .people-strip") ? "" : person(ld.lead, LEADN[ch] || "Leader") + person(ld.min, "Minority leader")) +
       `<button type="button" class="r80-grp${g.k === "lead" ? " on" : ""}" data-r80-grp="lead" aria-pressed="${g.k === "lead"}"><span>All leaders and chairs</span><b>${all.filter(m => roleOf(m, ch)).length}</b></button></section>`;
     h += `<section class="r80-sec" aria-label="Committees"><h3 class="r80-h">Committees <small>${cats.length}</small></h3>` + (cats.length ? cats.map(c => {
       const ch0 = who(c.chair), on = g.k === "cm" && String(g.id) === String(c.id), mine = (c.mem || []).includes(0);
@@ -228,6 +229,8 @@
     // costs a style/layout pass, so a filter or sort must not rebuild the rail or dossier needlessly.
     const cache = ws._r80Cache || (ws._r80Cache = {});
     const set = (k, v) => { const n = ws.querySelector(`[data-r80-dyn="${k}"]`); if (n && cache[k] !== v) { n.innerHTML = v; cache[k] = v; } return n; };
+    // the band above the list belongs to the chamber that is open, also after a tab switch that keeps the page
+    const band = document.querySelector("header.scene > .people-band"); if (band && band.dataset.band !== d.ch && typeof peopleBandH === "function") { const h = peopleBandH(d.ch); if (h) band.outerHTML = h; }
     set("rail", railHtml(d));
     const c = cnt(d.L);
     set("dist", `<small>Showing</small>${splitBar(c)}<small>${c.D} D · ${c.R} R${c.I ? " · " + c.I + " I" : ""}</small>`);

@@ -46,6 +46,7 @@
 /* room kept for an answer that was not read yet when the card was drawn, so the buttons below do not move while the lines are filled in */
 #main-content#main-content :is(.chx-g,.opts):has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:12.6em}
 #main-content#main-content .it .chx-g:has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:7em}
+#main-content#main-content :is(.chx-g,.opts).chx-fit:has(>.chx)>.chx:not(:last-child)>.chx-r.chx-r.chx-r.chx-r{min-height:0}
 #main-content#main-content .chx-d{position:relative;z-index:1;margin:6px 0 0;padding:0;border:0;background:none;width:auto}
 #main-content#main-content .chx-d>summary{display:list-item;width:fit-content;list-style:disclosure-closed inside;min-height:24px;padding:2px 0;cursor:pointer;color:inherit!important;background:none!important;border:0!important;font:600 calc(13px*var(--ts,1))/1.5 var(--go-sans,var(--sans))!important;letter-spacing:0!important;text-transform:none!important;text-decoration:underline;text-underline-offset:3px}
 #main-content#main-content .chx-d[open]>summary{list-style-type:disclosure-open;margin-bottom:6px}

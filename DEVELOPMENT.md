@@ -1,3 +1,11 @@
+## 2026-12-28: People and Stories, from the screen checklist
+
+- People: one band (the open chamber, its party balance, where you stand, up to six leaders), one filter row, then the list. The band follows the chamber tab. Your Circle lists people as chips; the drawn map opens under them and nobody falls outside it. Former officials are a card grid. Styles: `people-desk.css`.
+- Stories: title and counts share a band, a decision's facts are one line, the face stands beside the headline only, and closed answers are one quiet line. The first answers show at 1280x720. Styles: `stories-desk.css`.
+- The room kept for an answer that is still being read goes once every answer on the card is read, but never while the pointer or keyboard is on a card (`chxFit`, choices.js).
+- Someone who never held office is told "Make your name in the district", not "Out of office: what now?", and is not promised a comeback. Crew files lost their headline (`s.t` was never set); new ones keep it and older saves get it from the story's kind.
+- Tests: `launcher-people-stories-1301`; `choices-launcher` now holds the pointer on the card; `banner-standard-1227` asks People for the same compact band as the other painted pages.
+
 ## 2026-12-28: posters on every page, and plain words for a veto
 
 - Every main page, meetings, signing sheets, election night and the quarter report were looked at at 1706x919 with the campaign posters on. Four things clashed and were fixed: members without a face now have a pale initials card in the poster colors (`castPlate` carries `data-pp`; the paintings setting keeps the dark card), two people at odds share a story picture half and half, coin-size faces zoom to the face, and names on People no longer touch the faces.
