@@ -54,10 +54,10 @@ test("not replying costs standing only when the issue is live in the district", 
   assert.ok(J(g2, "(G.pub||[]).length") > n0, "the silence is on the public record");
 });
 test("a quiet issue does not get a second letter within two quarters", () => {
-  const g = fresh();
-  g.run("G.sal={}");
-  let seen = 0, last = -9, worst = 9; // a letter about an issue that turned live this quarter (salience above 1) may come sooner
-  for (let q = 0; q < 40; q++) { g.run("G.sal={};tick()"); const n = J(g, `G.inbox.filter(i=>i.k=="con"&&!i.sub&&i.q==G.n.q&&!i.lawId&&!i.sid&&!((G.sal[(G.con.find(c=>c.id==i.cid)||{}).iss]||0)>1)).length`); if (n) { seen++; worst = Math.min(worst, q - last); last = q; } }
+  let seen = 0, worst = 9;
+  // several short terms: an idle player may lose the seat at the first election, and letters stop with it
+  for (const sd of [7, 8, 9, 10]) { const g = fresh("OH", "D", sd); let last = -9; // a letter about an issue that turned live this quarter (salience above 1) may come sooner
+  for (let q = 0; q < 10; q++) { g.run("G.sal={};tick()"); const n = J(g, `G.inbox.filter(i=>i.k=="con"&&!i.sub&&i.q==G.n.q&&!i.lawId&&!i.sid&&!((G.sal[(G.con.find(c=>c.id==i.cid)||{}).iss]||0)>1)).length`); if (n) { seen++; worst = Math.min(worst, q - last); last = q; } } }
   assert.ok(seen >= 3, "quiet letters came: " + seen); assert.ok(worst >= 2, "letters closer than two quarters apart: " + worst);
 });
 test("hearing a group out then voting its way is credited; ignoring it then voting against it is punished", () => {

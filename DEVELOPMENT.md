@@ -20,6 +20,16 @@
 - The front page comes first and the archive search moves below it (on top under All stories). Rules and sources: `docs/research/newspapers.md`. Tests: `tests/press-desk.test.js`.
 - Known: the separate older build in root `src/` keeps the old press page.
 
+## Dec 28 WEAK CARDS MADE REAL, SECOND GROUP (`claude/project-thread-fs6228`, on top of 8d8f81f23)
+Tests: `tests/choices-real.test.js` (last four), `tests/dealings.test.js`. Five careers of ten years replayed before and after, picking the same way: cards with one clearly best answer 130 of 562 to 78 of 463; out-of-office cards 74 to 31; a first visit 35 of 35 to 0 of 15; stuck cases 22 of 22 to 0 of 17.
+- **Endorsements count**: the person endorsed stands higher in line for the nomination (`nomLine` x1.25) and gets a little in the primary (`ENPRIM`); the race is written on the endorsement (`d.ran`), so a lost one is settled as lost. Before, about nine in ten ended with no result. `endorseStake` says the place in line and "a fair chance" or "a long shot"; counted over 448 endorsements, the first two in line won about 4 in 10, the fourth about 2 in 10.
+- **Out of office**: `STY.out` asks once a year for a plan (`s.plan`, one of `OOYR`), and again when something changes (`ooNews`). `ooPlanRun` (sim.js, after the slots are reset) does the plan's job each quarter for one slot, through the same `act` as before, so what the work builds and the comeback odds are unchanged. Between asks the desk is open in the file with no card (`s.loud=0`; `sxStatus` says "read" but carries the options). A script that answers only cards now does one job a quarter; use `sxDo` for more.
+- **First visits**: every other quarter two colleagues want one lunch hour (`it.m2`).
+- **Stuck cases**: some people ask to stay out of the papers (`conPriv`), and a department you took to the press answers your calls less for two years (`a.pq`, `conSore`).
+- **A plant looking for a site**: the player's state is compared with states like it (against the four best of fifty it almost never won). The home governor bids too; a legislator who backs the deal adds to the offer and one who fights it cuts it (`siteBid`): the state won about 1 in 4, 1 in 3 and 1 in 10. Changing sides later is quoted back (`G.me.ssd`).
+- **Layout**: three answers share a row, four stand two by two; the count on a vote card is in figures (`it.cnt`), and a decided vote says so first.
+- **Simplifications**: the size of the endorsement's help, the share of people who want privacy (55%), the size of the home governor's bid and of the voters' reactions are judgments, not research. New fields are optional; save version unchanged.
+
 ## Dec 28 WEAK CARDS MADE REAL, FIRST GROUP (`claude/project-thread-fs6228`, on top of a15e005db)
 Found by playing five careers and listing the ten weakest cards (/mnt/project-files/decisions/worst-ten.md). Tests: `tests/choices-real.test.js`.
 - **Floor votes**: `voteLook` compares the count of everyone else with what is needed. Only a near count is titled "Close vote"; otherwise the card says it is likely to pass or fail either way. `voteMind` names the groups and the leader who care.

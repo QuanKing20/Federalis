@@ -112,7 +112,20 @@ body.rm #main-content#main-content .chr>*{animation:none}
 #main-content#main-content .chx-g>button{grid-column:1/-1;justify-self:start;margin:2px 0 0!important;padding:8px 14px!important;min-height:38px!important;width:auto!important;background:transparent!important;color:#4a3510!important;border:1px solid #8a7650!important;box-shadow:none!important;font-size:calc(14px*var(--ts,1))!important}
 #main-content#main-content .chx-g>button:hover{background:#fffaf0!important}
 #main-content#main-content .chx-g>button:disabled{opacity:.6}
-/* an odd last answer takes the whole row, so no card leaves a hole beside it */
-#main-content#main-content .chx-g>.chx:last-child:nth-child(odd):not(:first-child){grid-column:1/-1}
+/* even rows: three answers share one row, four stand two by two, five go three and two; below that width two to a row, and an odd last one takes the whole row */
+@media (min-width:760px){#main-content#main-content .chx-g{grid-template-columns:repeat(6,minmax(0,1fr))}
+#main-content#main-content .chx-g>.chx{grid-column:span 3}
+#main-content#main-content .chx-g>.chx:nth-child(odd):not(:first-child):not(:has(~.chx)){grid-column:1/-1}}
+@media (min-width:1180px){#main-content#main-content .chx-g>.chx:first-child:nth-last-child(3 of .chx),#main-content#main-content .chx-g>.chx:first-child:nth-last-child(3 of .chx)~.chx,
+#main-content#main-content .chx-g>.chx:first-child:nth-last-child(n+5 of .chx),#main-content#main-content .chx-g>.chx:first-child:nth-last-child(n+5 of .chx)~.chx{grid-column:span 2}
+#main-content#main-content .chx-g>.chx:first-child:nth-last-child(5 of .chx)~.chx:nth-last-child(-n+2 of .chx){grid-column:span 3}}
+/* the count on a vote card */
+#main-content#main-content .chx-n{display:flex;flex-wrap:wrap;gap:8px 34px;margin:12px 0 2px;padding:10px 0;border-top:1px solid #8a765080;border-bottom:1px solid #8a765080}
+#main-content#main-content .chx-n div{display:flex;flex-direction:column-reverse}
+#main-content#main-content .chx-n dt{margin:0;color:#574a33;font:600 calc(13px*var(--ts,1))/1.35 var(--go-sans,var(--sans))}
+#main-content#main-content .chx-n dd{margin:0;color:#2a2218;font:600 calc(27px*var(--ts,1))/1.1 var(--serif,Georgia,serif);font-variant-numeric:tabular-nums}
 /* a pick-a-person card already shows the face and says what the person would do */
 #main-content#main-content .pp-c .chx-f :is(.chx-p,.chx-set){display:none}
+
+/* stories: an answer left alone at the end of its rows takes the whole row, like on the desk */
+@media (min-width:1100px){html body .shell #main-content#main-content[data-screen="Stories"] .ch67-card .dec .opts>:last-child:nth-child(odd):not(:first-child){grid-column:1/-1}}

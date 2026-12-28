@@ -73,7 +73,7 @@ function chxEarlierH(s){const a=s&&(s.act||[]).filter(x=>x.q<G.n.q&&x.id!="ign")
 // Above the answers of a story: the one question they are all about, said once.
 function cxaAskH(s){const A=CXA[s.k];if(!A||!A.s)return"";const a=cxaOf(s,"~");return a&&a.q?`<p class="chx-e"><b>At stake:</b> ${esc(a.q.replace(/^You win/,"whether you win").replace(/^(?!whether)/,"whether ").replace(/^whether The /,"whether the "))}.</p>`:""}
 // Above the answers of a vote card: what the vote leads to, said once for all of them.
-function chxNextH(it){const b=G.bills.find(x=>x.id==it.bill);if(!b)return"";return`<p class="chx-e"><b>At stake:</b> whether the ${esc(CHN[b.ch])} passes it. If it does, it goes to ${esc(cxaVote(b).next)}. Nothing changes for anyone until it is law.</p>`}
+function chxNextH(it){const b=G.bills.find(x=>x.id==it.bill);if(!b)return"";const c=it.cnt;return`${c?`<dl class="chx-n">${[["Yea",c[0]],["Nay",c[1]],["Undecided",c[2]],["Needed to pass",c[3]]].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl>`:""}<p class="chx-e"><b>At stake:</b> whether the ${esc(CHN[b.ch])} passes it. If it does, it goes to ${esc(cxaVote(b).next)}. Nothing changes for anyone until it is law.</p>`}
 // ---------- what an answer aims for ----------
 // Some big moments touch nobody on the day they are answered (an argument in court, an inquiry), and trying them on the copy finds nothing to say. For those, one line
 //   says what the answer is for, taken from what the game does with it later. Rules: only what the code does; never how it will end; never what the player cannot know.
@@ -109,14 +109,15 @@ const CXL={
  "run/file:yes":(s,it)=>`Get in while you still can. Your name goes on the ${it.yr} ballot when filing closes.`,
  "run/file:no":(s,it)=>`Stay off the ${it.yr} ballot. ${cxlNext()}`,
  "run/file:~":(s,it)=>G.run=="seat"&&G.camp&&!G.camp.dead?`you stay in the race, but without enough signatures your name is not on the ${it.yr} ballot. ${cxlNext()}`:`you are not on the ${it.yr} ballot. ${cxlNext()}`,
- "ask/hello:no":"Put it off. You do not learn what they want, and they may not ask again.","bye/visit:none":"Give them the last word. Nothing between you is settled.",
+ "ask/endorse:yes":(s,it)=>who(it.mid)?endorseStake(who(it.mid)):"","ask/endorse:riv":(s,it)=>who(it.rv)?endorseStake(who(it.rv)):"","ask/endorse:no":"Keep your name out of it: no credit if they win, no blame if they lose.",
+ "ask/hello:yes":(s,it)=>who(it.mid)?dlLunch(who(it.mid)):"","ask/hello:two":(s,it)=>who(it.m2)?dlLunch(who(it.m2)):"","ask/hello:no":"Offend neither of them, and learn nothing about either.","bye/visit:none":"Give them the last word. Nothing between you is settled.",
  "camp/season:later":"Let the campaign wait. You can open it at any time under Elections.","camp/behind:later":"Leave the campaign as it is. You can change it at any time under Elections.","camp/eg:no":"Stay free of their agenda, and go without their help.",
  "exec/cab:auto":"Fill the posts today with the names most likely to be confirmed. You do not choose who they are.","exec/disp:comp":"Carry out the order. Your agencies follow it for as long as it stands.",
  "gra/0:inc":"Get a letter from their office to the county. They may say it is not their matter.","gra/0:ign":"Let others speak up. Without more support the cause may lose.",
  "grb/0:ign":"Keep your distance for now. The party moves on to other business.",
  "hou/0:sup":"Get more homes built, which takes years. This opens a draft for you to finish.","hou/0:cap":"Hold down rent increases by law. This opens a draft for you to finish.","hou/0:ign":"Spend nothing on it now. If prices keep climbing, voters hold it against you.",
  "lt/ltword:ltnoword":"Go quietly. The agencies take their lead from the next administration.",
- "out/0:fund":"Bring in a little money for your next campaign. More volunteers and allies mean more of it.","out/0:ign":"Rest. The volunteer group you have built shrinks a little.",
+ "out/0:fund":"Bring in a little money for your next campaign. More volunteers and allies mean more of it.","out/0:ign":"Rest. The volunteer group you have built shrinks a little.","out/0:replan":"Pick something else for the coming quarters. What you have built stays.",
  "pag/0:ign":"Leave it for now. Nothing moves on it until you act.","pcb/0:ign":"Say nothing. The story runs without you.","pns/0:ign":"Leave the post empty for now.",
  "pcl/0:ign":"Keep out of it. If nobody settles it, it becomes public and both departments suffer.","pcl/1:ign":"Keep out of it. Without a ruling, one of them quits.",
  "pgv/0:ign":"Put it off. If you never call, the governor will remember it.","pvs/0:ign":"Put it off for now. The bill still needs your decision this quarter.",
@@ -128,7 +129,8 @@ const CXL={
  "ins/1:ign":"Spend nothing now. A bad storm season would fall on the plan.","pcb/0:meet":"Say in public that the decision was right.",
  "clo/0:bill":"Go after the reason they want to leave. This opens a draft, and a new law takes time.","clo/0:meet":"Hear what it would take to keep them.","clo/0:union":"Put pressure on the company, and be on the workers’ side either way.","clo/0:urge":"Say it in public. It costs nothing and settles little.","clo/0:inc":"Pay to keep the plant. The state pays now, before the company decides.",
  "crw/0:ign":s=>s.d.kd=="fight"?"Keep your slot for something else. Someone there may ask where you were.":"","crw/0:bthx":"Be polite and keep your time. They may not call again.","crw/0:brun":"Gain a leader who believes in you but is still learning the work.",
- "site/0:back":"Join the bidding with a modest offer.","site/0:opp":"Keep public money out of it, even if the plant goes elsewhere.","site/0:term":"Make sure any deal pays off in local jobs, or gets the money back.",
+ "site/0:back":"Get the state to offer more, out of its reserve. If the jobs do not come, people will remember you wanted it.","site/0:opp":"Shrink the state’s offer. The plant may go elsewhere, and you will hear about it.",
+ "con/0:press":s=>{const c=who(s.cast.c.id);return c&&conPriv(c)?"Put pressure on the department by breaking a confidence. It will take your calls less readily for two years.":"Put pressure on the department in public. It will take your calls less readily for two years."},"site/0:term":"Make sure any deal pays off in local jobs, or gets the money back.",
  "rate/0:bill":"Change the rules for later cases. This opens a draft for you to finish.",
  "plant/0:fast":"Get the power sooner. Opponents are more likely to sue.","plant/0:meet":"Buy peace with the neighbors. It adds a little to the cost.","plant/0:side":"Stop the plant, and give up the power it would have made.","plant/0:ign":"Let the permit office decide."};
 for(const k in CXL_COR)CXL["cor/0:"+k]=CXL["cor/1:"+k]=CXL_COR[k];

@@ -49,12 +49,16 @@ const contested=m=>{const C=G.camp;if(!m||m.P||!C||C.dead||C.yr!=Y0())return fal
 const COMEBACK_AGE=78,AGE_FORCE=85;
 const diesIn=m=>{const a=ageOf(m);if(a<62)return false;const an=Math.min(.5,.0014*Math.exp(.088*(a-50))),two=1-(1-an)*(1-an);return hn(m.id,G.n.q+7)<two};
 const retirePr=m=>{const a=ageOf(m),b=mdRetire(m);if(a>=90||typeof cnLast=="function"&&cnLast(m))return 1;return a>=AGE_FORCE?Math.max(b,cl((a-AGE_FORCE+4)*.05,0,.9)):b};
+// The player's endorsement in a colleague's own race: it moves them up the line for the party's nomination and counts a little in the primary (less than having held office before, see primScore).
+// The race they ran is written on the endorsement (d.ran), so it is settled as won or lost instead of "no result".
+const ENPRIM=.08,enOf=m=>m&&m.id&&(G.dl||[]).find(d=>d.k==="endorse"&&d.by==="me"&&d.st==="open"&&d.mid===m.id&&(d.yr==null||d.yr===Y0())),nomLine=m=>m.amb*(1+m.yrs/10)*(enOf(m)?1.25:1);
 function nominee(ch,p,s,out){const c=[],bad=x=>x.P||x.mv==Y0()||x==out||contested(x),home=s.st==G.home;
  const low=ch=="SS"?[["SH",G.leg]]:ch=="USH"&&home?[["SH",G.leg],["SS",G.sen]]:ch=="USS"&&home?[["USH",G.USH.filter(m=>m.st==G.home)],["SS",G.sen]]:[];
- for(const[lc,L]of low){const q=L.filter(m=>!bad(m)&&m.p==p&&m.yrs>=2&&mdWants(m,MDCH[ch])&&eligible(m,MDCH[ch])).sort((a,b)=>b.amb*(1+b.yrs/10)-a.amb*(1+a.yrs/10)||a.id-b.id)[0];if(q){q.q=q.q||.4+q.amb*.4;c.push({w:q,from:{ch:lc}})}}
+ for(const[lc,L]of low){const q=L.filter(m=>!bad(m)&&m.p==p&&m.yrs>=2&&mdWants(m,MDCH[ch])&&eligible(m,MDCH[ch])).sort((a,b)=>nomLine(b)-nomLine(a)||a.id-b.id)[0];if(q){q.q=q.q||.4+q.amb*.4;c.push({w:q,from:{ch:lc}})}}
  const cb=comebacks(p,ch,s.st);if(cb.length&&rnd()<.3){cb[0].q=.45+cb[0].amb*.4;c.push({w:cb[0],back:1})}
  c.push({w:freshFor(ch,s.dl,p)});if(rnd()<.5)c.push({w:freshFor(ch,s.dl,p)});
- return c.map(x=>[x,primScore(x.w,p)+(x.w.rising && ageOf(x.w)<35 ? .12 : 0)]).sort((a,b)=>b[1]-a[1])[0][0]}
+ const w=c.map(x=>[x,primScore(x.w,p)+(x.w.rising && ageOf(x.w)<35 ? .12 : 0)+(enOf(x.w)?ENPRIM:0)]).sort((a,b)=>b[1]-a[1])[0][0];
+ for(const x of c){const d=enOf(x.w);if(d&&d.ran!=="nov")d.ran=x===w?"nov":"prim"}return w}
 // A promotion creates a vacancy in the source chamber too. Refresh that chamber once after the move.
 function seatIn(M,i,w,s,ch){const o=w.w,sc=calSeatClass(M[i],ch);let vacated=null;if(w.from){const L=members(w.from.ch),j=L.indexOf(o);if(j>=0){L[j]=heir(o,w.from.ch);vacated=w.from.ch}chron(o,`Moved up from the ${CHN[w.from.ch]}`)}
  if(pool()[o.id])reinstate(o);o.mv=Y0();M[i]=noUndef(Object.assign(o,s));if(sc!==undefined)o.calClass=sc;else delete o.calClass;IX=null;chron(o,w.back?`Comeback: won the ${CHN[ch]} seat`:`Elected to the ${CHN[ch]}`);if(vacated&&vacated!==ch)organize(vacated)}

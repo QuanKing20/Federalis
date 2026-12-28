@@ -12,7 +12,7 @@ for (const c of [["PA", "D", 11], ["GA", "R", 21]]) test(`a vote called settled 
    decisiveVote=function(M,b){const w=ZW[b.id];if(w){delete ZW[b.id];ZO.push({...w,y:M.filter(m=>!m.P&&m.v===1).length,need:Math.floor(M.length/2)+1})}return zd(M,b)}`);
   for (let q = 0; q < 30; q++) g.run(next);
   const O = J(g, "ZO"), S = O.filter(o => o.k !== "close"); assert.ok(O.length >= 4 && S.length >= 1, `${O.length} votes, ${S.length} settled`);
-  for (const o of O) { assert.equal(/^Close vote/.test(o.t), o.k === "close", o.t); assert.match(o.b, o.k === "close" ? /your vote decides it|a few members changing their minds would flip it/ : o.k === "pass" ? /likely to pass whichever way/ : /likely to fail whichever way/); assert.equal(/may decide it/.test(o.w), o.k === "close"); }
+  for (const o of O) { assert.equal(/^Close vote/.test(o.t), o.k === "close", o.t); assert.match(o.b, o.k === "close" ? /your vote decides it|a few members changing their minds would flip it/ : o.k === "pass" ? /likely to pass without you/ : /likely to fail whatever you do/); assert.equal(/may decide it/.test(o.w), o.k === "close"); }
   // the player's vote could not have changed any roll call that was said to be settled, and it went the way that was said
   for (const o of S) { if (o.k === "pass") assert.ok(o.y >= o.need, JSON.stringify(o)); else assert.ok(o.y < o.need - 1, JSON.stringify(o)); }
 });
@@ -107,4 +107,30 @@ test("a price is never folded away behind the gains, and a swap is offered only 
     for (const it of J(g, `G.inbox.filter(i=>i.st=="open"&&i.sub=="trade"&&!i.ob&&i.q==G.n.q)`)) { tr++; const has = g.run(`G.bills.some(b=>b.sp.id==0&&b.st!="dead"&&b.st!="law"&&b.ch==pch())`), s = it.opts.some(o => o.id === "swap"); if (s) sw++; if (!has) assert.ok(!s && !/swap/.test(it.why)); }
     for (const it of J(g, `G.inbox.filter(i=>i.st=="open"&&i.sub=="endorse"&&i.rv)`)) { const h = g.run(`chxBodyH(chxNow("i:${it.id}:yes"),"x")`).split("<details")[0]; n++; assert.ok(h.includes(g.run(`who(${it.rv}).nm`)), h); } }
   assert.ok(n >= 1 && tr >= 1, `${n} ${tr}`);
+});
+
+test("out of office the desk asks once a year for a plan, the plan works every quarter, and a change makes it ask again", () => {
+  const g = start("PA", "D", 21); g.run(`G.off=-1;G.run="none";G.me.held=1;syncSeat();oo()`);
+  const S = () => J(g, `(()=>{const s=sxOpen().find(x=>x.k=="out");return s?{k:sxStatus(s).k,p:s.plan||"",nw:s.nw||"",cap:G.cap,open:!!(sxStatus(s).a),mail:G.inbox.some(i=>i.st=="open"&&i.k=="sx"&&i.sid==s.id),org:G.me.oo.org}:null})()`);
+  g.run(next); let s = S(); assert.equal(s.k, "decide"); assert.ok(s.mail);
+  g.run(`sxDo(sxOpen().find(x=>x.k=="out").id,"party")`); assert.equal(S().p, "party"); const org = S().org;
+  let quiet = 0; for (let q = 0; q < 3; q++) { g.run(next); s = S(); if (s.k === "read") { quiet++; assert.ok(!s.mail && s.open, "no card, desk open"); assert.equal(s.cap, 3, "the plan took one slot"); } }
+  assert.equal(quiet, 3); assert.ok(S().org > org, "the plan did its work");
+  g.run(`G.me.lost=(G.me.lost||0)+1`); g.run(next); s = S(); assert.equal(s.k, "decide"); assert.match(s.nw, /lost another race/);
+  g.run(`sxDo(sxOpen().find(x=>x.k=="out").id,"paper")`); g.run(next); assert.equal(S().k, "read"); g.run(`sxDo(sxOpen().find(x=>x.k=="out").id,"replan")`); assert.equal(S().k, "decide"); assert.equal(S().p, "");
+});
+
+test("an endorsement helps in the primary and a lost race is settled as lost, not as nothing", () => {
+  const g = start("OH", "D", 3), r = J(g, `(()=>{const m=members("SH").find(x=>!x.P&&x.p==G.me.p&&mdBest(x)),n0=nomLine(m);mkDeal({k:"endorse",by:"me",mid:m.id,yr:Y0(),fromOffice:m.now||"",fromMove:m.mv??null,t:"x"});const n1=nomLine(m),d=G.dl[0].mid===m.id?G.dl[0]:G.dl.find(d=>d.mid===m.id);d.ran="prim";const p0=(G.pub||[]).length;endorseSettle(Y0()+1);return{up:n1/n0,st:d.st,why:d.why,pub:G.pub.length-p0,own:endorseStake(m)}})()`);
+  assert.ok(Math.abs(r.up - 1.25) < 1e-9); assert.equal(r.st, "lost"); assert.match(r.why, /lost the primary/); assert.equal(r.pub, 1); assert.match(r.own, /(a fair chance|a long shot)\. If they win/);
+});
+
+test("the press can break a confidence, and the department remembers", () => {
+  const g = start("OH", "D", 5), r = J(g, `(()=>{const out=[];for(let i=0;i<14;i++){let s;sxRng(()=>{s=STY.con.mk("S",G.ex.ag.S[i%4]);sxAsk(s,0)});const c=who(s.cast.c.id),a=agOf("S",s.d.aid),t=sxAskOf(s).body,pv=conPriv(c);G.cap=4;sxDo(s.id,"press");out.push({pv,said:/keep this out of the papers/.test(t),bad:c.mem.some(e=>/asked you not to/.test(e.t)),sore:conSore(a)});s.open=0}return out})()`);
+  assert.ok(r.some(x => x.pv) && r.some(x => !x.pv)); for (const x of r) { assert.equal(x.said, x.pv); assert.equal(x.bad, x.pv); assert.ok(x.sore); }
+});
+
+test("a legislator's stand moves the state's offer, and changing sides is quoted back", () => {
+  const g = start("OH", "D", 5), r = J(g, `(()=>{const f=p=>siteBid({pos:p,jobs:1000},100);G.me.ssd=null;const d={};siteStand(d,"opp");const n=G.pub.length;G.n.q+=4;const past=sitePast();siteStand({},"back");return{o:f("opp"),n:f(null),b:f("back"),flip:G.pub.length-n,t:G.pub[0].t,past}})()`);
+  assert.deepEqual([r.o, r.n, r.b], [40, 100, 110]); assert.equal(r.flip, 1); assert.match(r.t, /corporate welfare/); assert.match(r.past, /In 20\d\d you called deals like this corporate welfare/);
 });
