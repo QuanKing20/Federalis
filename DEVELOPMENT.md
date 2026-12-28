@@ -21,6 +21,7 @@ Found by playing five careers and listing the ten weakest cards (/mnt/project-fi
 - **Power plant**: only a governor spends state money on a community agreement; otherwise the utility pays.
 - **Corruption stories**: one at a time, ten quarters apart, with different sums and contracts. Two could start in one quarter before.
 - **Neighborhood meeting**: someone from it returns the next quarter (`crewBack`, optional `crew.fu`).
+- **Prices stay visible**: `chxTop` never folds away the person, group or voters who mind an answer when the leading lines show only gains. A swap is offered only when you have a bill to swap for.
 - **Words for chances**: one die that settles a question goes through `odds(p)` (util.js), and the card's word comes from that chance. Questions without one die are tried 12 to 24 times and few tries are drawn toward even (`cxaEst`). Use `odds` for any new single-roll question in `CXA`.
 - **Simplifications**: the margin for "close" (3 votes, plus one per seven undecided) comes from 51 simulated roll calls, not from research. The size of reactions to endorsements and promises is a judgment. New fields are optional; save version unchanged.
 

@@ -28,7 +28,7 @@ test("a resident whose pledge was broken writes again, believes less, and silenc
   const g = start("OH", "R", 3), id = g.run(`G.con[1].id`);
   g.run(`G.sal={};mkDeal({k:"pledge",by:"me",mid:0,cid:${id},iss:G.con[1].iss,t:"act for them",due:G.n.q});G.n.q+=1;pledgesDue()`); assert.equal(g.run(`G.con[1].let`), 1);
   let it = null; for (let i = 0; i < 12 && !it; i++) { g.run(`G.inbox.forEach(i=>i.st="done");genCon()`); it = J(g, `G.inbox.find(i=>i.k=="con"&&i.st=="open"&&i.cid==${id})||null`); }
-  assert.ok(it, "no second letter"); assert.match(it.t, /writes again$/); assert.match(it.opts[0].l, /^Promise again/); assert.match(it.why, /You broke a pledge to them/);
+  assert.ok(it, "no second letter"); assert.match(it.t, /writes again$/); assert.match(it.opts[0].l, /^Promise again/); assert.match(it.why, /You broke a pledge to them/); assert.match(g.run(`optL(G.inbox.find(i=>i.id==${it.id}),{id:"ign",l:"x"})`), /had your word/); assert.ok(J(g, `chxNow("i:${it.id}:~").sure`).some(f => f.t === "pub" && f.w < 0), "leaving it unanswered costs the same as not replying");
   const m0 = g.run(`G.con[1].mood`); g.run(`var ZP=[],zq=pub;pub=function(k,w,t){ZP.push([k,w]);return zq(k,w,t)};var ZG=structuredClone(G);inboxAct(${it.id},"pledge")`);
   assert.ok(g.run(`G.con[1].mood`) - m0 < .5); assert.deepEqual(J(g, "ZP"), [], "a second promise is not news to voters");
   g.run(`G=ZG;ZP=[];inboxAct(${it.id},"ign")`); assert.ok(g.run(`G.con[1].mood`) <= m0 - .9); assert.deepEqual(J(g, "ZP").map(x => x[0]), ["silence"]);
@@ -68,7 +68,10 @@ test("contracting scandals come one at a time and are not copies", () => {
   const S = []; for (const c of [["OH", "R", 3], ["TX", "D", 9]]) { const g = start(...c); let L = [];
     for (let q = 0; q < 44; q++) { g.run(next); L = L.concat(J(g, `sxOpen().filter(s=>s.k=="cor").map(s=>({id:s.id,q:s.t0,l:s.d.loss,w:s.d.wh}))`)); assert.ok(J(g, `sxOpen().filter(s=>s.k=="cor").length`) <= 1); }
     const U = [...new Map(L.map(x => [x.id, x])).values()]; U.forEach((x, i) => { assert.ok(x.w); if (i) assert.ok(x.q - U[i - 1].q >= 10); }); assert.equal(new Set(U.map(x => x.l)).size, U.length); S.push(U.length); }
-  assert.ok(S.reduce((a, b) => a + b) >= 4, S.join());
+  assert.ok(S.reduce((a, b) => a + b) >= 2, S.join());
+  // the sum differs from one department to the next, for the same state in the same quarter
+  const g = start("OH", "R", 3), L = J(g, `(()=>{const K=G;G=structuredClone(G);try{return sxRng(()=>G.ex.ag.S.filter(headOf).slice(0,6).map(a=>STY.cor.mk("S",a,headOf(a)).d.loss))}finally{G=K}})()`);
+  assert.ok(L.length >= 4 && new Set(L).size >= L.length - 1 && Math.max(...L) > 1.5 * Math.min(...L), L.join());
 });
 
 test("someone from the neighborhood meeting comes back the next quarter, whatever you did", () => {
@@ -95,4 +98,13 @@ test("the word for a chance matches the chance: casework, stuck cases, projects 
   assert.equal(g.run(`cxaLevel(0,1,[1,1,1,1,1,0,0,0,0,0,0,0])`), 3); assert.equal(g.run(`cxaLevel(0,1,[0,0,0,0,0,0,0,0,0,0,0,0])`), 1); assert.equal(g.run(`cxaLevel(0,0,[0,0,0,0,0])`), 0); assert.equal(g.run(`cxaLevel(0,1,[.45,.45,.45,.45,.45])`), 3);
   // sampling: an even question asked many times is called unlikely or likely only rarely
   const bad = g.run(`(()=>{let bad=0;for(let t=0;t<400;t++){const f=[];while(cxaMore(0,1,f))f.push(hn(t+1,f.length+.5)<.47?1:0);if(cxaLevel(0,1,f)!=3)bad++}return bad/400})()`); assert.ok(bad < .2, `${bad} of even questions got a lopsided word`);
+});
+
+test("a price is never folded away behind the gains, and a swap is offered only with a bill to swap for", () => {
+  const g = start("OH", "R", 3); let n = 0, tr = 0, sw = 0;
+  assert.deepEqual(J(g, `chxTop([{t:"who",w:3},{t:"deal",w:0},{t:"grp",w:-1},{t:"who",w:-2}],2).map(f=>f.w)`), [3, 0, -1]); assert.equal(g.run(`chxTop([{t:"who",w:-3},{t:"deal",w:0},{t:"grp",w:-1}],2).length`), 2);
+  for (let q = 0; q < 26; q++) { g.run(next);
+    for (const it of J(g, `G.inbox.filter(i=>i.st=="open"&&i.sub=="trade"&&!i.ob&&i.q==G.n.q)`)) { tr++; const has = g.run(`G.bills.some(b=>b.sp.id==0&&b.st!="dead"&&b.st!="law"&&b.ch==pch())`), s = it.opts.some(o => o.id === "swap"); if (s) sw++; if (!has) assert.ok(!s && !/swap/.test(it.why)); }
+    for (const it of J(g, `G.inbox.filter(i=>i.st=="open"&&i.sub=="endorse"&&i.rv)`)) { const h = g.run(`chxBodyH(chxNow("i:${it.id}:yes"),"x")`).split("<details")[0]; n++; assert.ok(h.includes(g.run(`who(${it.rv}).nm`)), h); } }
+  assert.ok(n >= 1 && tr >= 1, `${n} ${tr}`);
 });

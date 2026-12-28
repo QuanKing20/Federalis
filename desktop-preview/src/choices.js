@@ -150,13 +150,16 @@ const CXARR={up:"▲",dn:"▼",tie:"●",cost:"●",eq:"●"},CXARL={up:"Good fo
 // Someone without a painting has a name plate, which is unreadable this small: then the name alone is enough.
 function chxFace(m){const p=m&&typeof portrait=="function"?portrait(m,26):"";return p&&!/pf-plate/.test(p)?`<span class="chx-p" aria-hidden="true">${p}</span>`:""}
 function chxLi(x){return x?`<li class="chx-${x.dir}${x.c||""}"><span class="chx-a" aria-hidden="true">${CXARR[x.dir]}</span>${chxFace(x.m)}<span><span class="chx-sr">${CXARL[x.dir]}</span>${x.h}</span></li>`:""}
+// A price is never folded away: when the leading lines show nobody minding, the person, group or voters who mind most are shown with them.
+const chxMinds=f=>f.w<0&&["who","grp","pub","con"].includes(f.t);
+function chxTop(S,n){const top=S.slice(0,n),bad=top.some(f=>chxMinds(f)||f.t=="word"&&!f.ok)?null:S.slice(n).find(chxMinds);return bad?[...top,bad]:top}
 // The lines under one answer: the two things that matter most, what is not certain, and the rest on request.
 // First what it does in the world and what it aims for, then who minds; the rest opens on request.
 function chxBodyH(o,lab){if(!o)return"";if(o.none)return o.no?`<p class="chx-0">${esc(chxCut(o.no.replace(/([.!?])\s.*$/,"$1"),170))}.</p>`:"";const paid=/slot|\$/i.test(lab||""),aim=cxaH(o.aim,1),why=o.why?`<p class="chx-w0">${esc(o.why)}</p>`:"";
  if(o.torn)return`<p class="chx-0">You have not made up your mind. It could go either way.</p>`;
  if(o.you!=null)return`<p class="chx-0">You would vote <b>${["Nay","Yea","Present"][o.you]||"Not Voting"}</b>.</p>`;
  let S=chxFold(o.sure).filter(f=>!(f.t=="cap"||f.t=="mny"&&paid||f.t=="set"&&(o.roll||aim||why)));const c=chxCrowd(S,4);S=chxOrder(c.F);const real=S.filter(f=>f.t!="set");if(real.length>1||real.some(f=>["deal","case","open","law","ord","eg","side"].includes(f.t)))S=real;
- const may=chxMays(o.may.filter(f=>!["cap","mny","set","news"].includes(f.t)&&!S.some(x=>x.k==f.k))),fold=!!aim&&may.length>0,top=S.slice(0,may.length&&!fold?1:2),rest=S.slice(top.length),k=rest.length+(c.more?1:0)+(fold?1:0);
+ const may=chxMays(o.may.filter(f=>!["cap","mny","set","news"].includes(f.t)&&!S.some(x=>x.k==f.k))),fold=!!aim&&may.length>0,top=chxTop(S,may.length&&!fold?1:2),rest=S.filter(f=>!top.includes(f)),k=rest.length+(c.more?1:0)+(fold?1:0);
  const li=top.map(f=>chxLi(chxSay(f,0,{brief:1}))).join(""),more=rest.map(f=>chxLi(chxSay(f,0))).join("")+(c.more?`<li class="chx-eq chx-more"><span class="chx-a" aria-hidden="true">●</span><span>${esc(c.more)}</span></li>`:""),mayH=may.length?`<p class="chx-m"><b>Not certain:</b> ${may.join("; ")}.</p>`:"";
  return`${aim}${why}${o.roll&&li&&!aim?`<small class="chx-k">${esc(o.roll)}</small>`:""}${li?`<ul>${li}</ul>`:may.length||aim||why?"":`<p class="chx-0">Nobody holds it for or against you right away.</p>`}${fold?"":mayH}${k?`<details class="chx-d"><summary>${k} more effect${k==1?"":"s"}</summary>${more?`<ul>${more}</ul>`:""}${fold?mayH:""}</details>`:""}`}
 // What depends on the dice. The same person or crowd that could go either way is said once, that way.
