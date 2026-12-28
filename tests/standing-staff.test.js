@@ -2,7 +2,7 @@
 const test = require("node:test"), assert = require("node:assert");
 const { previewLoader } = require("../tools/qa/play/preview-load");
 const load = previewLoader();
-const reach = (g, k) => { for (let q = 0; q < 60; q++) { if (!JSON.parse(g.run("JSON.stringify(G.camp||null)")) && g.run("G.off") < (k === "ush" ? 4 : 99) && k === "ush") g.run(`(()=>{const r0=render;render=()=>{};window.confirm=()=>true;try{G.me.age0=60;G.cap=9;for(let i=0;i<8;i++)fund();cdAsk("ush");cdFile("ush");G.me.fav=70;G.me.nid=95;if(G.camp&&G.camp.k=="ush")G.camp.dl=40}finally{render=r0}})()`);
+const reach = (g, k) => { for (let q = 0; q < 60; q++) { if (!JSON.parse(g.run("JSON.stringify(G.camp||null)")) && g.run("G.off") < (k === "ush" ? 4 : 99) && k === "ush") g.run(`(()=>{const r0=render;render=()=>{};window.confirm=()=>true;try{G.me.age0=60;G.cap=9;for(let i=0;i<8;i++)fund();G.me.pet={ush:999,uss:99999,gov:99999};cdAsk("ush");cdFile("ush");G.me.fav=70;G.me.nid=95;if(G.camp&&G.camp.k=="ush")G.camp.dl=40}finally{render=r0}})()`);
   g.run("tick();G.en=null"); if (k === "ush" && g.run("G.off") === 4) return true; } return false; };
 test("a newly elected representative starts with no hired staff (legislators build their own office)", () => {
   const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:301,nm:"QA",start:"office",age:50,se:"safe"});G.intro=0;MN.on=0`);

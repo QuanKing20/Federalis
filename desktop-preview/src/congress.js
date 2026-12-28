@@ -12,7 +12,7 @@ const FEDQ=c=>c[0]=="U",members=ch=>ch=="SH"?G.leg:ch=="SS"?G.sen:ch=="USH"?G.US
 const chs=f=>f?["USH","USS"]:(G.home=="NE"?["SH"]:["SH","SS"]),oth=ch=>chs(FEDQ(ch)).find(c=>c!=ch)||null;
 const who=id=>{if(id==0)return G.me;if(!IX){IX=new Map();for(const c of CHALL)for(const m of members(c))if(m.id)IX.set(m.id,m)}return IX.get(id)||(G.pool||{})[id]};
 const nmOf=id=>(who(id)||{nm:"unknown"}).nm,cmte=(ch,id)=>G.cm[ch].find(c=>c.id==id),cmName=id=>COMS.find(c=>c[0]==id)[1],h0=()=>G.S[G.home];
-function nmem(dl,p0,pf){const p=p0||((dl+gs()*4)>0?"D":"R");return dec({id:G.pid++,nm:pick(FN)+" "+pick(LN),p,ideo:pf?ideoFor(p,dl):cl((p=="D"?-.45:.45)+gs()*.27,-1,1),amb:rnd(),loy:rnd(),int:rnd(),rsk:rnd(),yrs:Math.floor(rnd()*8),cash:20+rnd()*30,rel:0,mem:[],cat:pf?pick(DK.find(k=>k.k==pf.ar).pri):pick(Object.keys(CATS)),dl,sc:0,ar:pf?pf.ar:undefined})}
+function nmem(dl,p0,pf){const p=p0||((dl+gs()*4)>0?"D":"R");return dec({id:G.pid++,nm:newName(),p,ideo:pf?ideoFor(p,dl):cl((p=="D"?-.45:.45)+gs()*.27,-1,1),amb:rnd(),loy:rnd(),int:rnd(),rsk:rnd(),yrs:Math.floor(rnd()*8),cash:20+rnd()*30,rel:0,mem:[],cat:pf?pick(DK.find(k=>k.k==pf.ar).pri):pick(Object.keys(CATS)),dl,sc:0,ar:pf?pf.ar:undefined})}
 // House seats by state under the 2020 census apportionment, in force for the 2022 to 2030 elections (electoral votes are these plus two). A game with the 50 states uses the official
 // table; if the state list ever differs, the same method (equal proportions, 2 U.S.C. 2a) runs on the game's populations. Source: Census Bureau, "Apportionment Data" (2020);
 // the electoral votes agree with the 2024 results table (Wikipedia "2024 United States presidential election"). docs/research/state-lean-2024.md
@@ -65,18 +65,22 @@ function initInst(){G.pid=G.pid||1000;G.ap=apportion();G.ev={};G.USH=[];G.USS=[]
   {let pf=distBuild(s.lean,G.ap[id],id),pr=null;if(real){pf=legShift(pf,FEDH[id][0]);pr=legParties(pf,FEDH[id][0])}for(let k=0;k<G.ap[id];k++)G.USH.push(Object.assign(nmem(pf[k].dl,pr?pr[k]:null,pf[k]),{st:id,dist:k+1}))}
   (SENCL[id]?SENCL[id].map(n=>[,1,2,0][n]):[i%3,(i+1)%3]).forEach((c,j)=>{const rp=real?(FEDS[id][j]=="R"?"R":"D"):null,m=Object.assign(nmem(s.lean+gs()*7,rp),{st:id,cls:c});if(rp&&(rp=="D")!=(m.dl>0))m.dl=rp=="D"?4:-4;G.USS.push(m)})});
  if(G.home!="NE"){const N=SIZES[G.home][1],LW=legReal(G.home,"S",N),pf0=distBuild(h.lean,N,G.home),pf=LW?legShift(pf0,LW.D):pf0,LP=LW?legParties(pf,LW.D):null;for(let i=0;i<N;i++)G.sen.push(Object.assign(nmem(pf[i].dl,LP?LP[i]:null,pf[i]),{dist:i+1}))}
- G.prs=G.prs||{nm:pick(FN)+" "+pick(LN),p:G.n.pp,ideo:(G.n.pp=="D"?-.4:.4)+gs()*.15,int:.5};
+ G.prs=G.prs||{nm:newName(),p:G.n.pp,ideo:(G.n.pp=="D"?-.4:.4)+gs()*.15,int:.5};
+ if(G.lsn&&surOf(G.gov)===surOf(G.prs)){const w=G.prs.nm.split(" ");G.prs.nm=freeName(w[0],w[1],new Set([surOf(G.gov)]))}
  IX=null;CHALL.forEach(organize);G.inst=1}
 // ---- leadership and committees
 function leadSc(M,p){const cau=M.filter(m=>m.p==p),s=cau.map(m=>m.ideo).sort((x,y)=>x-y),md=s[Math.floor(s.length/2)]||0,a=cau.length?cau.reduce((q,x)=>q+(x.P?0:x.rel),0)/cau.length/10:0;return m=>.5*m.yrs+3*m.amb-3*Math.abs(m.ideo-md)+(m.P?a:0)-2*(m.bot||0)}
 function organize(ch){const M=members(ch);if(!M.length){G.ld[ch]=null;G.cm[ch]=[];return}
  const cnt=p=>M.filter(m=>m.p==p).length,maj=cnt("D")>cnt("R")?"D":cnt("R")>cnt("D")?"R":(FEDQ(ch)?G.n.pp:G.gov.p),mn=maj=="D"?"R":"D",med=a=>{const s=a.map(m=>m.ideo).sort((x,y)=>x-y);return s[Math.floor(s.length/2)]||0};
- const pick1=p=>{const cau=M.filter(m=>m.p==p),sc=leadSc(M,p);return cau.slice().sort((a,b)=>sc(b)-sc(a)||a.id-b.id)[0]};
+ /* new games only (G.lsn, set by newGame): the people who lead (floor leaders, governor, President) do not share a surname, which reads as a bug; whoever already holds the post keeps it, and saves made before keep their leaders */
+ const tk=new Set();if(G.lsn){[G.gov,G.prs].forEach(x=>x&&tk.add(surOf(x)));for(const c of CHALL)if(c!==ch&&G.ld[c])for(const id of[G.ld[c].lead,G.ld[c].min]){const m=members(c).find(x=>x.id==id);if(m)tk.add(surOf(m))}}
+ const held=m=>m.P||(G.ld[ch]&&(G.ld[ch].lead==m.id||G.ld[ch].min==m.id));
+ const pick1=p=>{const cau=M.filter(m=>m.p==p),sc=leadSc(M,p),L=cau.slice().sort((a,b)=>sc(b)-sc(a)||a.id-b.id);return L[0]&&tk.has(surOf(L[0]))&&!held(L[0])?L.find(m=>!tk.has(surOf(m))||m.P)||L[0]:L[0]};
  const lm=G.lov&&G.lov[ch]&&M.find(m=>m.id==G.lov[ch]&&m.p==maj);if(G.lov&&G.lov[ch]&&!lm)delete G.lov[ch];
  const pv=G.ld[ch],ldr=(lm||pick1(maj)||M[0]).id,same=pv&&pv.lead==ldr&&pv.maj==maj&&pv.q0!=null;
- const sur=m=>String(m.nm||"").trim().split(/\s+/).pop(),lmem=M.find(m=>m.id==ldr);
+ const sur=surOf,lmem=M.find(m=>m.id==ldr);
  /* new games only (G.lsn, set by newGame): the two floor leaders never share a surname, which reads as a bug; saves made before keep their leaders */
- const mnm=(()=>{const a=pick1(mn);if(!G.lsn||!a||!lmem||sur(a)!=sur(lmem))return a;const sc=leadSc(M,mn),alt=M.filter(m=>m.p==mn&&sur(m)!=sur(lmem)).sort((x,y)=>sc(y)-sc(x)||x.id-y.id)[0];return alt||a})();
+ const mnm=(()=>{const a=pick1(mn);if(!G.lsn||!a||!lmem||sur(a)!=sur(lmem))return a;const sc=leadSc(M,mn),alt=M.filter(m=>m.p==mn&&sur(m)!=sur(lmem)&&!tk.has(sur(m))).sort((x,y)=>sc(y)-sc(x)||x.id-y.id)[0];return alt||a})();
  G.ld[ch]={maj,lead:ldr,min:(mnm||M[0]).id,seats:{D:cnt("D"),R:cnt("R")},q0:same?pv.q0:G.n.q,s0:same?pv.s0:+(cnt(maj)/M.length).toFixed(3),cq:pv?pv.cq:undefined};
  const size=Math.max(5,Math.ceil(M.length/3)),ms=cnt(maj)/M.length,mq=Math.min(size-1,Math.max(1,Math.round(size*ms))),pc=G.pcm||[];
  const used={c:new Set(),r:new Set()};G.cm[ch]=COMS.map(([id,nm],ci)=>{const aff=m=>(CAT2COM[m.cat]==id?3:0)+(id=="fin"?.25*m.yrs+m.amb:.1*m.yrs)+1.5*hn(m.id,ci+7)+(m.P&&pc.includes(id)?20:0)-2.5*(m.bot||0),
@@ -118,7 +122,7 @@ const tally=(M,yes)=>{const t={D:[0,0],R:[0,0]};M.forEach(m=>{if(m.v===2||m.v===
  rcNote=r=>(r.p||r.nv?` (${[r.p?r.p+" Present":"",r.nv?r.nv+" Not Voting":""].filter(Boolean).join(", ")})`:"");
 function ballots(M,bb,b){const yes=new Set(),L={y:[],n:[],p:[],nv:[]},V=[];
  for(const m of M){let v;if(m.P){const a=G.act["v"+b.id],d=G.dl.find(x=>x.st=="open"&&x.by=="me"&&x.bill==b.id)||chCauseFor(bb);v=a!==undefined?a:d?(d.side==0?0:1):vote(G.me,bb)>0?1:0}
-  else{v=vote(m,bb)>0?1:0;if(v&&b.cmt&&b.cmt[m.id]>0&&m.p!=b.sp.p&&chType(m)!="keeper"&&(1-m.int)*.45>hn(m.id,b.id+.5))v=0}
+  else{v=vote(m,bb)>0?1:0;if(v&&b.cmt&&b.cmt[m.id]===1&&m.p!=b.sp.p&&chType(m)!="keeper"&&(1-m.int)*.45>hn(m.id,b.id+.5))v=0}
   V.push([m,v])}
  // attendance: ordinary absences are rare, and leaders get everyone to the floor when the count is close; a few members vote Present instead of Nay
  const ya=V.filter(x=>x[1]==1).length,close=Math.abs(2*ya-V.length)<=Math.max(4,V.length*.06),rate=close?.008:.03;
@@ -138,16 +142,16 @@ function decisiveVote(M,b){const me=M.find(m=>m.P);if(!me||me.v>1||b.ch!==pch())
  // the record follows how the vote sits at home: a pledge kept or broken on this bill decides it, otherwise the district's own lean against the bill
  {const dl=G.me.dl||0,di=(dl>0?-1:1)*(.22+.5*Math.min(1,Math.abs(dl)/45)),ds=.5*(1-1.1*Math.abs(di-b.i)),like=ds>.1?1:ds<-.1?-1:0,pl=G.dl.filter(d=>d.by=="me"&&d.bill==b.id&&d.end==G.n.q&&(d.st=="kept"||d.st=="broken")).reduce((a,d)=>a+(d.st=="kept"?1:-1),0),
   sg=pl?Math.sign(pl):(yea?like:-like);if(sg)pub("decisive",.8*sg,`Your ${w} decided ${b.t}${pl?(sg>0?", as you had promised":", against your word"):sg>0?", as your district would want":", against what your district wants"}`)}
- news(`${G.me.nm}’s vote decides ${b.t}`,`${res} in the ${CHN[b.ch]}; one vote the other way and the result flips.`);
+ news(`${G.me.nm}’s vote decides ${b.t}`,`${res} in the ${CHN[b.ch]}; one vote the other way and the result flips.`,undefined,G.me);
  const sp=b.sp&&b.sp.id>0?who(b.sp.id):null;if(sp&&!sp.P&&yea&&won)remember(sp,"help",5,`your Yea carried their ${b.t}`,b.id);
  for(const m of M){if(m.P||m.v>1)continue;const same=(m.v===1)===yea;
   if(same&&(m.rel||0)>=10)remember(m,"help",1.5,`stood with you on ${b.t}, a vote that came down to one`,b.id);
   else if(!same&&m.rv)remember(m,"slight",-2,`lost ${b.t} because of your ${w}`,b.id)}}
-function relUpdate(M,b,yes){settle(M,b,yes);try{decisiveVote(M,b)}catch(e){}recVote(M,b,yes);chVote(M,b);favSettle(M,b);cauVote(M,b,yes);grpVote(M,bv(b,b.ver[b.ch]||b.p),yes);{const me0=M.find(m=>m.P);if(me0&&typeof grpFollow=="function")grpFollow(me0,b)}
+function relUpdate(M,b,yes){const hist=dlHistory(M,b);if(b.sp.id===0&&b.cmt)for(const m of M)if(!m.P&&m.v===0&&b.cmt[m.id]>0)CHWHY.set(m.id,chWent(m,b));settle(M,b,yes);try{decisiveVote(M,b)}catch(e){}recVote(M,b,yes);chVote(M,b);favSettle(M,b);cauVote(M,b,yes);grpVote(M,bv(b,b.ver[b.ch]||b.p),yes);{const me0=M.find(m=>m.P);if(me0&&typeof grpFollow=="function")grpFollow(me0,b)}
  // Not Voting means no position was taken; Present is a position, but it is neither support nor opposition
  if(b.sp.id==0){for(const m of M)if(!m.P&&m.v!==3){const y=m.v===1,pr=m.v===2,close=Math.abs(m.ideo-b.i)<.6;
   if(b.cmt&&b.cmt[m.id]>0&&!y){remember(m,"betray",0,"",b.id);brokeBy(m,b)}
-  else remember(m,"vote",y?3:pr?(close?-1:-.3):(close?-2:-.5),`${y?"voted for":pr?"voted Present on":"voted against"} your ${b.t}`,b.id)}}
+  else remember(m,"vote",y?3:pr?(close?-1:-.3):(close?-2:-.5),`${y?"voted for":pr?"voted Present on":"voted against"} your ${b.t}`,b.id)}dlHistoryTell(hist,b)}
  else{const me=M.find(m=>m.P);if(!me)return;const sp=who(b.sp.id),pv=me.v,w=pv===1?"for":pv===2?"Present on":"against";if(b.fv)pub("vote",pv===1?.3:pv===2?0:-.2,`You voted ${w} ${b.t}`);
   if(sp&&!sp.P){const close=Math.abs(G.me.ideo-b.i)<.6;remember(sp,"vote",pv===1?2:pv===2?(close?-.6:-.2):(close?-1.5:-.5),`you voted ${w} their ${b.t}`,b.id);
   // a Nay that decided the roll call is remembered far longer than one more vote on the losing side
@@ -379,8 +383,8 @@ function itemVeto(b,x,P,signing){if(b.lvl=="F"||!hasILV(G.home)||P.length<2)retu
 // Strike the items, sign the rest, then let the legislature vote on putting the struck items back (the same override rule as a whole-bill veto: ovRule of each chamber).
 function ilvApply(b,x,struck,R,P,mine){const cs=chs(false).filter(c=>members(c).length),rs=cs.map(c=>chamberVote(b,c,struck,"override")),ovr=rs.every((r,i)=>overrides(cs[i],r));
  b.ilv=struck.length;const who1=mine?"You":"Governor "+x.nm,list=struck.map(p=>D(p,h0())).join("; ");b.ilvt=(struck.length==1?"the item to ":"these items: ")+list;
- if(ovr){b.fin=P;b.ilvo=1;log(b,b.ch,"override",`${who1} struck ${b.ilvt}; the legislature overrode the line-item veto (${rs.map((r,i)=>CHN[cs[i]]+", Yeas "+r.y+", Nays "+r.n).join("; ")}; ${ovLab(cs[0])} needed in each chamber), so the items stand.`);news(`Legislature restores items vetoed by ${mine?G.me.nm:x.nm}`,`${struck.length} line-item veto${struck.length==1?"":"es"} overridden in ${b.t}.`)}
- else{b.fin=R;log(b,b.ch,"veto",`${who1} signed the bill after a line-item veto: struck ${b.ilvt}. The override failed (${rs.map((r,i)=>CHN[cs[i]]+", Yeas "+r.y+", Nays "+r.n).join("; ")}; ${ovLab(cs[0])} needed in each chamber).`);news(`${mine?G.me.nm:x.nm} line-item vetoes ${b.t}`,`${struck.length} item${struck.length==1?"":"s"} struck from the bill.`)}
+ if(ovr){b.fin=P;b.ilvo=1;log(b,b.ch,"override",`${who1} struck ${b.ilvt}; the legislature overrode the line-item veto (${rs.map((r,i)=>CHN[cs[i]]+", Yeas "+r.y+", Nays "+r.n).join("; ")}; ${ovLab(cs[0])} needed in each chamber), so the items stand.`);news(`Legislature restores items vetoed by ${mine?G.me.nm:x.nm}`,`${struck.length} line-item veto${struck.length==1?"":"es"} overridden in ${b.t}.`,undefined,mine?G.me:x)}
+ else{b.fin=R;log(b,b.ch,"veto",`${who1} signed the bill after a line-item veto: struck ${b.ilvt}. The override failed (${rs.map((r,i)=>CHN[cs[i]]+", Yeas "+r.y+", Nays "+r.n).join("; ")}; ${ovLab(cs[0])} needed in each chamber).`);news(`${mine?G.me.nm:x.nm} line-item vetoes ${b.t}`,`${struck.length} item${struck.length==1?"":"s"} struck from the bill.`,undefined,mine?G.me:x)}
  return !ovr}
 // the spending items in a bill awaiting the player governor's signature that a line-item veto could strike (indices into the bill's provisions)
 const ilvItems=b=>b.lvl=="F"||!hasILV(G.home)||(b.fin||[]).length<2?[]:b.fin.map((p,i)=>APPR.includes(p.t)?i:-1).filter(i=>i>=0);
@@ -394,7 +398,7 @@ function execStep(b){const f=b.lvl=="F",x=exOf(b),P=b.fin,bb=bv(b,P),mine=G.off=
  const cs=chs(f).filter(c=>members(c).length),rs=cs.map(c=>chamberVote(b,c,P,"override"));
  const ovr=rs.every((r,i)=>overrides(cs[i],r));
  if(ovr){log(b,b.ch,"override",`Veto overridden: ${rs.map((r,i)=>CHN[cs[i]]+", Yeas "+r.y+", Nays "+r.n).join("; ")} (${ovLab(cs[0])} needed in each chamber).`);lawOf(b,true)}
- else{kill(b,b.ch,`Veto sustained: override failed (${rs.map((r,i)=>CHN[cs[i]]+", Yeas "+r.y+", Nays "+r.n).join("; ")}; ${ovLab(cs[0])} needed in each chamber).`);news(`${b.t} vetoed`,b.why)}
+ else{kill(b,b.ch,`Veto sustained: override failed (${rs.map((r,i)=>CHN[cs[i]]+", Yeas "+r.y+", Nays "+r.n).join("; ")}; ${ovLab(cs[0])} needed in each chamber).`);news(`${b.t} vetoed`,`${f?"President":"Governor"} ${mine?G.me.nm:x.nm} returned it unsigned. ${b.why}`,undefined,mine?G.me:x)}
  if(mine||(b.sp.id==0&&!b.req))deskMoment(b,"veto",f,x,ovr,rs,cs)}
 function lawOf(b,ov){if(b.cos)wrLaw(b);const f=b.lvl=="F",P=b.fin,bill={...b,p:P};if(b.sp.id==0&&!b.req||b.req){/* the player's own bill, or the legislative request of the player as Governor or President (sponsored by a legislative ally): both are the player's accomplishment */const x=bx(bv(b,P)),h=h0(),xr=!!b.req,spn=xr?nmOf(b.sp.id):"";G.trk=(G.trk||0)+1.5;(G.me.acc=G.me.acc||[]).push({q:G.n.q,t:b.t,iss:[...x.iss],ch:b.ch,...(xr?{ex:1,by:spn}:{})});pub("law",3,xr?`Your administration’s ${b.t} became law`:`Your ${b.t} became law`);if((G.plat||[]).some(k=>x.iss.has(k)))pub("platform",1.2,`Your ${b.t} delivered on a platform promise`);if(x.tup>0)pub("tax",-Math.min(5,.9*x.tup),`Your ${b.t} raised taxes`);G.snap.push({q:G.n.q,t:b.t,iss:[...x.iss],u:h.u,pov:h.pov,h:h.h,nu:G.n.u,id:b.id,gs:grpLaw(x,xr),ie:f?null:indNow(),fi:f?null:fiNow(),hq:f?null:hhNow(),vy:((b.rcl&&b.rcl.y)||[]).filter(id=>id).slice(0,120),pt:f?null:trSlope(),o0:f?null:othersAvg(),bv:f?null:lgVals()});const first=!G.ms.some(x=>x.k=="law1");milestone("law1",xr?`Your first legislative request became law: ${b.t}`:`Your first bill became law: ${b.t}`);{const rcs=(b.rc||[]).filter(r=>r.kind!="override").slice(-3),allies=((b.rcl&&b.rcl.y)||[]).map(id=>who(id)).filter(m=>m&&!m.P&&m.rel>=5).slice(0,3).map(m=>m.nm),plat=[...x.iss].filter(k=>(G.plat||[]).includes(k)).map(k=>CATS[k]||k);
  moment("law"+b.id,first?"Your first law":"Signed into law",b.t,[...(xr?[["Whose agenda:",`You asked for it as ${f?"President":"Governor"}; ${spn} carried it through the ${CHN[b.ch]} as sponsor. It counts as your accomplishment and as theirs.`]]:[]),["What it does:",P.map(p=>D(p,h0(),f)).slice(0,4).join("; ")+"."],(()=>{const o=provSig(b.p),n=provSig(P);return o==n?null:["Changed from your draft:",`the final text differs from what you introduced (${P.map(p=>D(p,h0(),f)).slice(0,3).join("; ")}). Check the Laws tab before assuming it does what you intended.`]})(),rcs.length?["The vote:",rcs.map(r=>`${CHN[r.ch]} ${r.y}–${r.n}`).join("; ")+(ov?" (veto overridden)":"")+"."]:null,["The road:",`${Math.max(1,G.n.q-(b.qn||G.n.q))} quarter${Math.max(1,G.n.q-(b.qn||G.n.q))==1?"":"s"} from filing to signature${b.am?`, with ${b.am} amendment${b.am==1?"":"s"} along the way`:""}.`],typeof fbRow=="function"?fbRow(b):null,allies.length?["Who carried it with you:",allies.join(", ")+" will remember."]:null,plat.length?["A promise kept:",`you pledged action on ${plat.join(" and ")}. Voters will notice.`]:null,["What next:","Watch the Economy and Laws tabs: effects phase in as provisions take effect, and a court challenge is possible."]])}((b.rcl&&b.rcl.y)||[]).forEach(id=>{const m=who(id);if(m&&!m.P)remember(m,"help",3,`stood with you to pass ${b.t}`,b.id)})}
@@ -415,7 +419,7 @@ function lawOf(b,ov){if(b.cos)wrLaw(b);const f=b.lvl=="F",P=b.fin,bill={...b,p:P
    digest(`${f?"Federal":"State"} law enacted: ${b.t}`);
   // The law is the same event; the headline is not. Three established phrasings, chosen deterministically.
   const lh=f?[`Federal law: ${b.t}`,`Congress sends “${b.t}” to the president`,`“${b.t}” clears Congress`][b.id%3]:[`State law: ${b.t}`,`${sn(G.home)} enacts “${b.t}”`,`“${b.t}” becomes law in ${sn(G.home)}`][b.id%3];
-  news(lh,`Sponsor ${nmOf(b.sp.id)} (${b.sp.p}). ${capFirst(P.map(p=>D(p,h0(),f)).join("; "))}. ${b.hist.filter(e=>/passage|cloture|conference|reconciliation/.test(e.ev)).map(e=>e.t).join(" ")}`)}
+  news(lh,`Sponsor ${nmOf(b.sp.id)} (${b.sp.p}). ${capFirst(P.map(p=>D(p,h0(),f)).join("; "))}. ${b.hist.filter(e=>/passage|cloture|conference|reconciliation/.test(e.ev)).map(e=>e.t).join(" ")}`,undefined,who(b.sp.id))}
 // Preserve law records needed by an unresolved court proceeding, including queued challenges.
 function pruneOtherStateLaws(){
  const refs=new Map(),keep=x=>{for(const [sid,lid] of x.refs||[]){if(!refs.has(sid))refs.set(sid,new Set());refs.get(sid).add(lid)}};

@@ -29,6 +29,9 @@ const median = a => { const s = [...a].sort((x, y) => x - y); return +s[Math.flo
     await p.evaluate(() => { const b = [...document.querySelectorAll("main button")].find(x => (x.textContent || "").trim() === "U.S. House"); if (!b) throw Error("U.S. House tab missing"); b.click(); });
     await p.waitForFunction(() => document.querySelectorAll(".r80-row").length === 435);
     await p.waitForTimeout(400);
+    // The number of matches depends on which names the career drew, so count them from the 435 visible rows before typing.
+    const N = await p.evaluate(() => [...document.querySelectorAll(".r80-row")].filter(r => /anna/i.test(r.textContent)).length);
+    assert.ok(N > 0 && N < 435, "the fixture needs some colleagues whose row mentions 'anna', found " + N);
     // Fast typing with per-key paint time: 4 keys, 70 ms apart, then wait for the final result.
     const typing = await p.evaluate(async () => {
       const inp = document.querySelector("#people-search"); inp.focus();
@@ -48,9 +51,9 @@ const median = a => { const s = [...a].sort((x, y) => x - y); return +s[Math.flo
       await raf2();
       return { keyTimes, settleAfterLastKey: +(performance.now() - lastKey).toFixed(2), rows: document.querySelectorAll(".r80-row").length, snap: window.S80snap(), status: (document.querySelector(".r80-status") || {}).textContent, focus: document.activeElement && document.activeElement.id, value: inp.value };
     });
-    assert.equal(typing.rows, 5, "search 'anna' shows 5 matching U.S. House colleagues");
-    assert.deepEqual(typing.snap, { shown: 5, all: 435, grp: { k: "all", id: null }, hist: "all", sort: "role" }, "visible roster state matches results");
-    assert.equal(typing.status, "5 of 435 colleagues match · U.S. House", "status announces the filtered count");
+    assert.equal(typing.rows, N, "search 'anna' shows the " + N + " matching U.S. House colleagues");
+    assert.deepEqual(typing.snap, { shown: N, all: 435, grp: { k: "all", id: null }, hist: "all", sort: "role" }, "visible roster state matches results");
+    assert.equal(typing.status, `${N} of 435 colleagues match · U.S. House`, "status announces the filtered count");
     assert.equal(typing.focus, "people-search", "search keeps keyboard focus while typing");
     assert.equal(typing.value, "anna", "input keeps the typed text");
     assert.ok(median(typing.keyTimes) < 70, `median per-key paint ${median(typing.keyTimes)} ms must be under 70 ms`);
@@ -59,10 +62,10 @@ const median = a => { const s = [...a].sort((x, y) => x - y); return +s[Math.flo
     await p.waitForFunction(() => document.querySelectorAll(".r80-row").length === 435);
     await p.locator("#people-search").focus();
     await p.keyboard.type("anna", { delay: 40 });
-    await p.waitForFunction(() => document.querySelectorAll(".r80-row").length === 5);
+    await p.waitForFunction(n => document.querySelectorAll(".r80-row").length === n, N);
     assert.equal(await p.locator("#people-search").inputValue(), "anna");
     assert.equal(await p.evaluate(() => document.activeElement && document.activeElement.id), "people-search", "typed keys keep focus in the search box");
-    assert.equal(await p.locator(".r80-status").textContent(), "5 of 435 colleagues match · U.S. House");
+    assert.equal(await p.locator(".r80-status").textContent(), `${N} of 435 colleagues match · U.S. House`);
     const tClear = await p.evaluate(async () => {
       const t0 = performance.now(), inp = document.querySelector("#people-search");
       inp.value = ""; inp.dispatchEvent(new Event("input", { bubbles: true }));
@@ -235,7 +238,7 @@ const median = a => { const s = [...a].sort((x, y) => x - y); return +s[Math.flo
       return res;
     });
     assert.equal(switching.drawers, 1, "switching colleague keeps one pinned drawer");
-    assert.equal(switching.glance, String(switching.b), "switching colleague shows the new glance");
+    assert.ok(switching.glance == null, "the dossier no longer repeats its facts in a second table; the label below names the new colleague");
     assert.equal(switching.role, "region", "the pinned dossier stays a region");
     assert.ok(/^Pinned dossier: /.test(switching.label || ""), `the pinned dossier label names the person (${switching.label})`);
     assert.equal(switching.aOn, false, "the first colleague is no longer marked selected");
