@@ -1,4 +1,6 @@
-const test = require("node:test"), assert = require("node:assert/strict"), path = require("path"), { chromium } = require("playwright");
+const nodeTest = require("node:test"), assert = require("node:assert/strict"), path = require("path");
+let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
+const test = (n, f) => nodeTest(n, { skip: chromium ? false : "playwright is not installed", timeout: 240000 }, f);
 const URL = require("url").pathToFileURL(path.resolve(__dirname, "../desktop-preview/index.html")).href;
 async function open(browser, w, h) {
   const p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();
