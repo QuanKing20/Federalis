@@ -42,4 +42,4 @@ Time actually served in the chamber, 18 worlds after 25 years:
 | U.S. Senate | 18.5 | 17.9 | 13.1 | 11.2 |
 | House members not running, per cycle | 10.4% | 11.4% | 13.3% | 9.6% to 14.3% (2018 to 2022) |
 
-The Senate average is still about two years high. Raising it further would need more than a fifth of senators to leave at each election, and no source for that rate was opened, so it was left.
+The Senate average is still about two years high. Lowering it further would need more than a fifth of senators to leave at each election, and no source for that rate was opened, so it was left.
