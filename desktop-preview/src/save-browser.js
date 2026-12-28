@@ -51,6 +51,12 @@ function saveBrowserRejectLoad(k,reason){
  }
  return false;
 }
+// A career that is stored but could not be opened is named on the title screen. Until 2026-12-28 Continue just disappeared and nothing on that screen said why.
+const SBUnopened=Object.create(null);
+function saveBrowserUnopenedH(){
+ return Object.keys(SBUnopened).filter(k=>SB.metas[k]&&SB.metas[k].bad).map(k=>{const m=SBUnopened[k],who=m.nm?`The career of <b>${esc(m.nm)}</b>${m.off||m.when?" ("+[m.off,m.when].filter(Boolean).map(esc).join(", ")+")":""}`:"A saved career";
+  return`<p class="op-unopened" role="alert">${who} is still stored on this computer, but this version of the game could not open it. Nothing was deleted. If you start a new career now, save it to an empty slot; the stored one stays where it is.</p>`}).join("");
+}
 async function saveBrowserInit(){
  if(!SB.enabled)return;
  // main.js marks the first paint as busy before this runs; standalone callers still get the busy screen.
@@ -387,6 +393,7 @@ async function saveBrowserLoad(k,expected){
   if(!loadText(record.text)){
    SB.store.forget(k);
    if(Number.isSafeInteger(record.revision))SBUnreadable[k]=record.revision;
+   {const m=saveMetaFrom(record.text,record.meta);SBUnopened[k]=m.bad?{}:{nm:m.nm,off:m.off,when:m.when}}
    SB.metas[k]={bad:1};
    return saveBrowserRejectLoad(k,"That save could not be opened. It is still stored. Choose a different save or import a backup.");
   }
