@@ -175,3 +175,13 @@ A ten-year career was read as a list of dealings: 106 visits, calls and mentor t
 - **First meetings.** Eight greetings for each kind, and none is used twice in a career (`vxNew`, `G.vx.$`); after that people give their name and cause. A job story is told once. Seven ways to arrive, six ways for a fighter to win an argument.
 *Simplification:* the lines are written, not generated, so somebody met very often will in the end run out of new things to say. The people and what they say are invented; nothing here is a real-world claim.
 Tests: `tests/visit-words-1228.test.js`, `tests/office-people-1228.test.js`, `tests/first-words-1228.test.js`.
+
+## One line, one name (2026-12-28; `desktop-preview/src/living.js`, tests in `tests/living-1228.test.js`)
+Nothing here copies a real rule or a real person. The nicknames, habits and job details are invented; no outside source is claimed.
+- **The line about you** is the person's weightiest memory of the player, written out. Votes are counted, not repeated. In a list of the whole chamber a vote tally shows only for somebody who voted for at least three of the player's bills from the other party, or against one from the player's own party; otherwise nearly every row said the same thing. Files, meetings and leaders' cards show the tally always. Nobody without history gets a line.
+- **Nicknames** come from counts the game keeps (`LVRULE`): party-line votes broken, laws carried, bills held in committee, promises to them broken, favors, a return to office. Thresholds were set by running three 56-quarter careers with an idle player until about one to four people in a chamber held a name at a time. They are never random. "Straight" is not given when four or more people qualify.
+- **What they want** appears only after the player has heard it from them (`m.wnt`) or already knows it by the game's older rules.
+- **Biographies** keep every fact the older ones had (job, town, first year in office, wing, district concern) and vary the rest. The text depends on the person's id and name only, so it never changes in a career.
+- **Old promises** need 12 quarters, and one can come up in 6 quarters. The speech follows the recorded outcome (open, broken or kept).
+
+Deliberate simplifications: party-line breaks and bills held in committee are counted from the version that added this, so in an older career those names take time to be earned. A name, once earned, stays with that person even if they behave differently later. A habit is shown, never acted on.

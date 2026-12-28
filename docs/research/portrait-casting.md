@@ -93,3 +93,6 @@ It still rises. Pushing it lower would mean changing faces already given, which 
 - A very long career pins every leader forever; at about 200 pinned people the pool would run short and the nameplate takes over for the least important. Watch `pinned` in `pid75Stats()`.
 - A chamber larger than 160 seats (the U.S. House, New Hampshire) shows nameplates for members the player has not dealt with. That is the intended directory look.
 - Older careers keep the old allocation (shared faces included) by design; casting applies to new careers.
+
+## Retired paintings (2026-12-28)
+DQuann retired studio0015, studio0017, studio0018, studio0019, studio0024 and studio0028. `CAST_RETIRED` keeps them out of the library used for new careers (`castLib`). The files stay, and a career where somebody already has one keeps it.

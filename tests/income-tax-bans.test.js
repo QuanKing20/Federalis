@@ -34,3 +34,11 @@ test("the list matches the research note: every state has its article, a quotati
   assert.deepEqual(J(g, "Object.keys(NOINC).sort()"), ["FL", "NV", "TN", "TX"]);
   for (const st in BAN) { const row = note.split("\n").find(l => l.startsWith("| " + NAME[st])); assert.ok(row && /https:\/\//.test(row) && /".+"/.test(row), st); assert.equal(J(g, `NOINC.${st}[0]`), BAN[st]); }
 });
+test("a state's income tax ban binds its own laws, not a bill its member files in Congress", () => {
+  for (const st of ["TX", "FL", "NV"]) {
+    const g = load(); g.run(`newGame({st:"${st}",pt:"D",sd:4,nm:"QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}`);
+    const tax = lv => J(g, `(()=>{const no=new Set(BL.map(c=>c[0]).filter(t=>t!="Schools Investment Act")),b=genBill(h0(),-.4,{id:-1,p:"D"},no,no,"${lv}");return b.p.filter(p=>p.t=="tax").map(p=>p.k)})()`);
+    assert.deepEqual(tax("F"), ["inc"], st + ": Congress raises the federal income tax");
+    assert.deepEqual(tax("S"), ["sal"], st + ": the legislature uses the sales tax");
+  }
+});
