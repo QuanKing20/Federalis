@@ -363,7 +363,7 @@ function campAct(it,oid){if(it.st!=="open")return;if(it.sub==="season"||it.sub==
 // ---- player activities (every one costs money, schedule slots, or both)
 const inC=()=>{const C=G.camp;if(!C||G.run=="none"){msg="Declare a campaign first.";render();return null}if(!inRace(C)){msg="You are no longer in the race.";render();return null}return C};
 // A presidential primary is bought state by state, not as a national saturation buy: while the nomination is open, the player's national-scale prices fall to the scale real primary campaigns spend (docs/research/presidential-primary-money.md) and each dollar moves the same points as PRIME times the old national dollar did; opponents are unchanged.
-const PRIMK=.042,PRIME=.45;
+const PRIMK=.042,PRIME=.45,PRIMFUND=.2; // PRIMFUND: a call raises about a fifth of a general-election call while the nomination is open (docs/research/presidential-primary-money.md)
 const primPm=(C,scope)=>!!C&&C.k==="pres"&&C.ph==="prim"&&(!scope||scope==="nat");
 const adEffK=(C,scope)=>primPm(C,scope)?PRIME/PRIMK:1;
 const fldEffK=C=>adEffK(C,"nat")*(primPm(C,"nat")?.4:1); // organizers move less of a primary electorate per dollar than ads do
@@ -536,7 +536,7 @@ function fundRatio(k){const C=G.camp;if(!C||C.dead||!C.k||contestOffice(C)!==k||
 function fundViab(k){const n=typeof pwNid=="function"?pwNid():G.me.nid,v=cl((n==null?G.me.nid||0:n)/100,0,1),st=.7+.3*Math.sqrt(fundRatio(k));
  if(k=="seat"||k=="ss")return .35+.65*v;if(k=="ush")return Math.max(.04,v)*st;return Math.max(.003,Math.pow(v,1.6))*st}
 function fundAmt(k,r){const ally=CHALL.flatMap(members).filter(m=>!m.P&&m.rel>20).length,gs2=GROUPS.reduce((a,g)=>a+Math.max(0,G.grp[g[0]].rel)/25,0),h=G.S[G.home],tot=k=="uss"||k=="gov"?MNYG[k]*h.pop:MNYG[k];
- return Math.max(.01,Math.round(tot/12*.7*((12+r*18+ally*1.2+gs2)/21)*(G.off<0?.7:1)*(G.n.pp==G.me.p&&k=="pres"?1.1:1)*(1+instLead().pts*.025)*fundViab(k)*100)/100)}
+ return Math.max(.01,Math.round(tot/12*.7*((12+r*18+ally*1.2+gs2)/21)*(G.off<0?.7:1)*(G.n.pp==G.me.p&&k=="pres"?1.1:1)*(k=="pres"&&G.camp&&G.camp.k=="pres"&&G.camp.ph=="prim"?PRIMFUND:1)*(1+instLead().pts*.025)*fundViab(k)*100)/100)}
 // The Office desk's election forecast (pure: reads state, draws no random numbers, changes nothing). A sitting official is a candidate by default, so the question is whether the money will be there on election day.
 // Cost benchmark = the game's own "well funded" line (UNT x 8, in $k, see strengths()); rate = the average yield of one fundraising slot.
 function electionPrep(){

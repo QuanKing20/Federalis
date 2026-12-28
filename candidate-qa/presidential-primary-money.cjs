@@ -22,3 +22,13 @@ console.log("field points per tier:",fg.map(g=>g.toFixed(2)).join(" "));chk(fg.e
 const r3=runtime(root);r3(setup);const pr=JSON.parse(r3("adAmt(G.camp,1,'nat')"));r3("G.camp.ph='gen'");const gen=JSON.parse(r3("adAmt(G.camp,1,'nat')"));
 chk(gen>pr*15,"general-election ads must stay at national prices ("+gen+" vs "+pr+")");
 console.log(ok+" checks passed");if(fail.length){console.error("FAIL: "+fail.join("; "));process.exit(1)}
+// Fundraising before the nomination: a famous governor's full effort must stay on the scale of real primary campaigns (Sanders $221M and Warren $131M in total for 2020).
+{const r=runtime(root);r(setup.replace("G.cash=5e9","G.cash=0"));
+ const per=JSON.parse(r("JSON.stringify(fundAmt('pres',.5)*1.92)"));console.log("one fundraising slot in a primary, dollars (millions):",per.toFixed(1));
+ const f=[];const fail2=[];f.push(per*20<=250,per*20>=60);
+ if(!f[0])fail2.push("20 fundraising slots would raise "+(per*20).toFixed(0)+"M, above Sanders' $221M total");if(!f[1])fail2.push("20 slots would raise "+(per*20).toFixed(0)+"M, under a quarter of a serious campaign");
+ if(fail2.length){console.error("FAIL: "+fail2.join("; "));process.exit(1)}
+ // the brief names the gap and a priced fix
+ const txt=r("(()=>{G.cash=60;return campaignBriefH(G.camp,whyPrimary(G.camp,G.me.p))})()");
+ if(!/(Fix|Money can still help): /.test(txt)||!/\$[\d.]+ (million|k)/.test(txt)){console.error("FAIL: the campaign brief does not name a priced fix: "+txt.replace(/<[^>]+>/g," ").slice(0,300));process.exit(1)}
+ console.log("2 more checks passed")}
