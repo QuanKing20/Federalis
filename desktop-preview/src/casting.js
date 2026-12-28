@@ -5,7 +5,7 @@
 //  1. Known people (castKnown) get a face from the free pool; no two known people share one. Pinned people (leaders, chairs, rivals, allies, mentors, nominees,
 //     justices, governors, presidents, agency heads) keep their face for life, even after they leave office.
 //  2. A face, once shown, belongs to that person: it is kept while they hold any seat, and after that until they have been out of the story for 16 quarters (4 if the
-//     player never dealt with them). Nobody else may have it until 60 quarters (15 years) after they left office or were last in the story (castGone), and then preferably at a different age stage. The holder gets it back if they return.
+//     player never dealt with them). Nobody else may have it until 60 quarters (15 years) after they last held a seat or post or were in the story (castGone), and then preferably at a different age stage. The holder gets it back if they return.
 //  3. Allocation runs only at the same explicit points as pid75Sync (new game, quarter, load, filing, import); rendering only reads. No rnd(), no people created.
 //  4. Casting begins only with a brand-new career. A save from an older build (or any career that already has faces) is marked G.cast={off:1} and keeps the old allocation exactly, so no face it shows ever changes.
 //  5. State is G.cast only: {v,ag:1 (corrected age orders, pface.js),f:{id:face},pin:{id:1},seen:{id:q},rel:{face:[q,band]},old:{id:face}}. G.cast is optional in saves (no SAVE_VER change).
@@ -89,16 +89,17 @@ function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
  const seated=new Set();for(const ch of CHALL)for(const m of members(ch))seated.add(m.id);
  for(const k of Object.keys(C.f)){const id=+k;if(C.pin[id]||K.has(id)||seated.has(id))continue;if(q-(C.seen[id]==null?q:C.seen[id])<(C.met[id]?CAST.LEAVE:CAST.FILL))continue;
   const f=C.f[id],m=who(id);C.rel[f]=[q,m?pfBandOf(ageFor(m)):0,CAST.GAP,id];C.old[id]=f;delete C.f[id]}
+ for(const f of Object.keys(C.rel)){const r=C.rel[f],m=who(r[3]);if(m&&(m.now||seated.has(m.id)))r[4]=q}
  let hold=castHold();const legN=new Map();
  const order=[...K].filter(([id])=>C.f[id]==null).sort((a,b)=>({pin:0,act:1,fill:2}[a[1]])-({pin:0,act:1,fill:2}[b[1]])||(a[1]==='fill'?(CAST.rank.get(a[0])||0)-(CAST.rank.get(b[0])||0):0)||a[0]-b[0]);
  for(const [id,t] of order){const m=who(id);if(!m||m.P)continue;if(t==="fill"&&castAvail()<CAST.RESERVE)break;if(t==="act"&&!castSpare(m,hold))continue;const f=castPick(m,hold,legN,q,t,K);if(f){C.f[id]=f;hold=castHold()}}
- for(const f of Object.keys(C.rel))if(q-C.rel[f][0]>CAST.GAP*2)delete C.rel[f];
+ for(const f of Object.keys(C.rel))if(q-castGone(f)>CAST.GAP*2)delete C.rel[f];
  return castStats()}
 // The last few faces that could suit a person are kept for the people who matter for good (rivals, allies, mentors, leaders). Their own old face is always theirs.
 function castSpare(m,hold){const C=G.cast;return!!C.old[m.id]&&!hold.has(C.old[m.id])||castFree(lookOf(m).g,CAST.KEEP+1,hold)>CAST.KEEP}
-// When the 15 years of a released painting began: the quarter its holder left office or was last in the player's story, whichever came later. (Until 2026-12-28 they began only when the painting
-// was put away, up to 16 quarters after that, so a painting rested for 19 years.) If that is not known, or the holder still has a post, they begin when it was put away.
-function castGone(f){const C=G.cast,r=C.rel[f];if(!r)return-1e9;const m=who(r[3]);if(!m||m.now||!m.out||!Number.isFinite(m.out.q))return r[0];return Math.min(r[0],castMax(m.out.q,C.seen[r[3]]||0))}
+// When the 15 years of a released painting began: the last quarter its holder had a post or a seat, or was in the player's story, whichever came last. While they hold a post the years do not run at all, and
+// they start again whenever somebody comes back to office and leaves (rel[f][4], written by castSync, is the last quarter they were seen in one). A holder of whom nothing is known counts from the day it was put away.
+function castGone(f){const C=G.cast,r=C.rel[f];if(!r)return-1e9;const m=who(r[3]),p=r[4]==null?-1e9:r[4];if(!m)return r[0];if(m.now||!m.out&&r[4]==null&&chOf(m))return G.n.q;return m.out&&Number.isFinite(m.out.q)?castMax(p,castMax(m.out.q,C.seen[r[3]]||0)):castMax(p,r[0])}
 // How many paintings that could suit this presentation (men's and women's are separate stocks) can be given out now; stops counting at `most`.
 function castFree(g,most,hold){const C=G.cast,q=G.n.q,h=hold||castHold();let n=0;g=g==null?0:g;for(const e of PFL)if(e.g===g&&!h.has(e.i)&&!(C.rel[e.i]&&q-castGone(e.i)<CAST.GAP)&&++n>=most)break;return n}
 function castAvail(){const C=G.cast,held=new Set(Object.values(C.f)),pe=castPlayerFace();let cool=0;for(const f of Object.keys(C.rel))if(!held.has(f)&&f!==pe&&G.n.q-castGone(f)<CAST.GAP)cool++;return PFL.length-held.size-cool-(pe&&!held.has(pe)?1:0)}

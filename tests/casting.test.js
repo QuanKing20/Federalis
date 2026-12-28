@@ -208,3 +208,10 @@ test("somebody out of office is owed no paintings of committee chairs they do no
    only=ids.filter(id=>{const m=who(id);return!castRecent(m,G.n.q)&&!m.rv&&Math.abs(relPeek(m))<40&&!pfProminent().includes(id)&&G.met[id]!==G.n.q}),left=only.filter(id=>k.has(id)).length;castSync("test");return{inn,only:only.length,left,same:JSON.stringify(was)===JSON.stringify(ids.map(face))}})()`);
   assert.ok(r.inn > 0 && r.only > 0, JSON.stringify(r)); assert.equal(r.left, 0); assert.equal(r.same, true);
 });
+test("the 15 years do not run while the first owner holds a post, and start again when they leave it", () => {
+  const r = J(game(4, 1), `(()=>{const m=members("USS").find(x=>!x.P&&G.cast.f[x.id]==null),f=PFL.find(e=>!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i]&&e.i!==castPlayerFace()).i,q0=G.n.q,out=[];const age=n=>{G.n.q=n;castSync("test");return n-castGone(f)};
+    G.cast.rel[f]=[q0,1,60,m.id];out.push(age(q0+70));/* still a senator */const L=members("USS"),i=L.indexOf(m);retire(m,"retired");L[i]=heir(m,"USS");out.push(age(q0+71),age(q0+130));
+    m.now="Governor of Illinois";const o=m.out;delete m.out;out.push(age(q0+140),age(q0+150));delete m.now;m.out={q:q0+151,how:"defeated"};out.push(age(q0+152),age(q0+210),age(q0+211));m.out=o;
+    G.cast.rel[f]=[q0,1,60,m.id];m.now="Governor of Illinois";const old=G.n.q-castGone(f);return{out,old,kept:!!G.cast.rel[f]}})()`);
+  assert.deepEqual(r.out, [0, 1, 60, 0, 0, 1, 59, 60]); assert.equal(r.old, 0, "a save from before the rule: the post itself is enough"); assert.ok(r.kept);
+});
