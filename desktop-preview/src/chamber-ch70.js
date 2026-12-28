@@ -32,16 +32,18 @@
     if (V === "A") {
       // Floor board: the seating plan (with its numbers underneath) beside the live desk: meeting, signature, your bills, business, last division.
       const l = el("div", "ch70-col ch70-l"), r = el("div", "ch70-col ch70-r");
-      put(l, P.seat, P.fig); put(r, P.meet, P.sign, P.own, P.biz, P.div);
+      put(l, P.seat, P.fig); put(r, P.sign, P.own, P.biz, P.div);
       put(board, l, r); put(low, P.lead, P.cau, P.rec);
     } else {
       // Rail board: your desk on the left, the plan in the middle with its figures below, the floor (business and last division) on the right.
       const l = el("div", "ch70-col ch70-l"), m = el("div", "ch70-col ch70-m"), r = el("div", "ch70-col ch70-r");
-      put(l, P.meet, P.sign, P.own, P.lead); put(m, P.seat, P.fig); put(r, P.biz, P.div);
+      put(l, P.sign, P.own, P.lead); put(m, P.seat, P.fig); put(r, P.biz, P.div);
       put(board, l, m, r); put(low, P.cau, P.rec);
     }
     const anchor = P.mast || null;
     if (anchor) anchor.after(board); else root.prepend(board);
+    // A live meeting is the main event: it takes the full width above the board, never a 300 px column.
+    if (P.meet) board.before(P.meet);
     // below the board: committees, then leaders/caucus/record, then routine business; unrecognised content stays after them
     board.after(...[P.comm, low, P.rout].filter(Boolean));
     // wrappers emptied by the move are hidden (kept in the DOM so nothing is dropped)

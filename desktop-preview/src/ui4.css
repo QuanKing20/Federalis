@@ -251,7 +251,7 @@
    A full-width button bar under a paragraph reads as a panel. A compact key beside
    the sentence reads as the one thing you can do about it. */
 /* The earlier layer sets a flex-column task tile; this rule must outrank it. */
-.shell .view .career-tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;padding:0}
+.shell .view .career-tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,700px),1fr));gap:10px;padding:0}
 .shell .view .career-task{
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;
   padding:12px 14px;border:1px solid #2b3a4c;border-radius:7px;background:#141f2a;
@@ -2237,3 +2237,17 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body #app .op.op-C.op-new main.op-stage #stp h2{font-size:clamp(2.2rem,3.3vw,3.1rem) !important;line-height:1.05}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body #app .op.op-C.op-new main.op-stage #wnav{background:#0b1019ee !important;border-top:1px solid #f0d28a33}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body #app .op.op-C.op-new main.op-stage #stp{border:0 !important;outline:0 !important;box-shadow:none !important}
+
+/* Elections: campaign task tiles use the full row so descriptions never run past three lines */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="Elections"][data-screen] .career-tasks{grid-template-columns:minmax(0,1fr) !important}
+
+/* People on short windows: the header becomes two columns so the first portraits stay above the quarter bar */
+@media (max-height:780px){
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene{display:grid !important;grid-template-columns:minmax(0,290px) minmax(0,1fr);grid-template-rows:auto auto;column-gap:16px;min-height:0 !important;height:auto !important;align-items:start}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .cap{grid-column:1;grid-row:1;min-height:0 !important;height:auto !important;padding:6px 0 !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .people-head-sum{grid-column:1;grid-row:2;margin:0 !important;width:auto !important;max-width:100% !important;min-width:0 !important;position:static !important;padding:10px 14px !important;min-height:0 !important;height:auto !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .people-strip{grid-column:2;grid-row:1/3;align-self:start;margin:0 !important;position:static !important;max-width:100%;width:auto !important;min-width:0}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .people-strip{gap:8px !important;padding:8px 10px !important;max-width:640px;justify-self:end}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .people-strip .ps{width:96px !important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .people-strip .ps img,html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell main.view[data-screen="People"][data-screen][data-screen] > header.scene > .people-strip .ps svg{width:70px !important;height:70px !important}
+}
