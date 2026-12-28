@@ -42,7 +42,8 @@ function campNews(C,s,primary,left,gp){const q=G.n.q,b=(C.yr-2027)*4,L=(C.log||[
  if(primary&&!t.length&&(C.log||[]).some(e=>e.q<q))t.push(`A quiet quarter: no party figure chose a side.${ask?` ${ask.nm} would endorse you if you asked.`:""}`);
  return{t:t.slice(0,2),ask}}
 // Campaign strategy is a briefing, not a hidden difficulty adjustment. All actions use existing handlers.
-function campaignBriefH(C,pwhy,gp){
+// `moves` is set when the single moves follow right below, so the panel need not point to them.
+function campaignBriefH(C,pwhy,gp,moves){
  const s=C.cs&&C.cs[G.me.id];if(!s||!inRace(C))return "";
  const q=G.n.q,b=(C.yr-2027)*4,primary=C.ph==="prim"&&C.ind!==G.me,limit=primary?b+(typeof priQc=="function"?priQc(C):1):b+3;
  const news=campNews(C,s,primary,left0(C,limit,q),gp),gap=pwhy?.rows?.find(r=>["nid","fav","ad","gnd"].concat(news.ask?["end"]:[]).includes(r.k)),choices=[],add=(t,d,action,disabled=false)=>choices.push({t,d,action,disabled});
@@ -80,7 +81,7 @@ function campaignBriefH(C,pwhy,gp){
  // Outside the presidency most districts lean one way, and a whole campaign moves only a few points: say plainly when the district decides (docs/research/presidential-campaign-choices.md, 540 State House runs).
  let sway="",far=false;if(C.k!=="pres"&&!contestedPrimary(C)&&C.ind!==G.me)try{const x=shareOf(C,{poll:1}),mine=C.ind?100*x.V[G.me.p]:G.me.p==="D"?x.sh:100-x.sh,gapv=mine-(C.ind?100*Math.max(...["D","R","I"].filter(k=>k!==G.me.p).map(k=>x.V[k]||0)):100-mine);far=Math.abs(gapv)>12;sway=gapv>12?"Your district leans so far your way that it should decide this race. A whole campaign moves only about three or four points here. Your time may be worth more elsewhere. ":gapv<-12?"Your district leans so far the other way that a good campaign, worth three or four points, is unlikely to be enough on its own. ":"This race is close enough for your campaign to decide it. "}catch(e){}
  const note=G.cap<1?"Your schedule is full this quarter.":`A plan takes up to two of your ${G.cap} slot${G.cap===1?"":"s"}, so you cannot do everything.`;
- add("Review your campaign","Mix your own quarter from single activities, staff and endorsements.","jumpCamp()");cats["Review your campaign"]="Campaign overview";
+ if(!moves)add("Review your campaign","Mix your own quarter from single activities, staff and endorsements.","jumpCamp()");cats["Review your campaign"]="Campaign overview";
  const rows=PR+choices.map(x=>`<div class="career-task${x.action==="jumpCamp()"?" cp-mix":""}"><div><b>${esc(cats[x.t]||x.t)}</b><small>${esc(x.d)}</small></div><button class="s" data-action-kind="${x.action==="jumpCamp()"?"inspect":"commit"}" onclick="${x.action}" ${x.disabled?"disabled":""}>${esc(x.t)}</button></div>`).join("");
  // One sentence leads: the fact about this race that matters most now. Everything else the panel knows is one press away.
  const cut=t=>{const m=/^(.*?[a-z\d%)]\.)\s+(?=[A-Z])(.*)$/.exec(t);return m?[m[1],m[2]]:[t,""]},gapT=gap?"Largest gap you can work on: "+gap.label+(gap.gain>.05?" (worth +"+f1(gap.gain)+" points of your primary vote if you were level with "+pwhy.lead.nm+")":"")+". ":"",nw=news.t.length?cut(news.t[0]):null,sw=sway?cut(sway.trim()):null,

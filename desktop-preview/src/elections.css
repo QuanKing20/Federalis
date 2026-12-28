@@ -890,3 +890,8 @@
 #main-content#main-content .rk-fold>summary:focus-visible{outline:2px solid #f4cf80;outline-offset:2px}
 /* The receipt after a plan sits on a panel, not on the painted background */
 #main-content#main-content .rk-plans>:not(.camp-brief){padding:16px 18px!important;margin:0 0 12px!important;background:#0a111aeb!important;border:1px solid #2f4152!important;border-radius:5px}
+/* The forecast lines under Why read as sentences, and opening one card does not push the others' buttons down */
+#main-content#main-content .camp-plan .chx-f{padding:8px 0 0!important}
+#main-content#main-content .camp-plan .chx-f b{display:inline!important;font-family:var(--sans)!important}
+#main-content#main-content .career-tasks:has(.cp-why[open]) .camp-plan>div:first-child{flex:0 0 auto}
+#main-content#main-content .career-tasks:has(.cp-why[open]) .camp-plan>button.s{margin:0!important}

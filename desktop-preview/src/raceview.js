@@ -228,10 +228,10 @@ function precinctMatch(d){
 // Plans first, because a plan spends half a quarter; the single moves sit below, closed until the player asks for them, starts spending the quarter move by move, or has no plan left to choose.
 // Once opened or closed by hand the fold stays that way for the quarter, because every move redraws the page. A view state only: never saved.
 let RKF={q:-1,o:0};
-function rkFold(e){RKF={q:G.n.q,o:e.open?1:0}}
-function rkPlansFirst(d){const b=campaignBriefH(d.C,d.pwhy,d.gp),ops=rkOps(d);if(!b)return ops;
+function rkFold(e){RKF={q:G.n.q,o:e.parentNode.open?0:1}}
+function rkPlansFirst(d){const b=campaignBriefH(d.C,d.pwhy,d.gp,1),ops=rkOps(d);if(!b)return ops;
  const plan=/onclick="campPlan\([^"]*"\s*>/.test(b),open=RKF.q===G.n.q?RKF.o:!plan||G.cap<slotMax();
- return`<div class="rk-plans">${b}</div><details class="rk-fold" ${open?"open":""} ontoggle="rkFold(this)"><summary><b>Or choose each move yourself</b> <small>${G.cap} of ${slotMax()} schedule slots · ${esc(hqMoney(G.cash))} left</small></summary>${ops}</details>`}
+ return`<div class="rk-plans">${b}</div><details class="rk-fold" ${open?"open":""}><summary onclick="rkFold(this)"><b>Or choose each move yourself</b> <small>${G.cap} of ${slotMax()} schedule slots · ${esc(hqMoney(G.cash))} left</small></summary>${ops}</details>`}
 function rkA(d){
  const {C}=d;if(!d.inR)return rkOut(d);
  const ph=d.ph,F=rkForcesH(d);
