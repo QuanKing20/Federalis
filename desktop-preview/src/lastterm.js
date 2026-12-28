@@ -44,13 +44,10 @@ function ltTick(){const L=ltOn();if(!L)return;const me=G.me,R=ltRec(),k=L.yr;
   post("lt",{key:"ltC"+k,sub:"ltfare",tag:"Farewell",pri:19,dl:2,t:ltExec()?"Your last weeks in office":"Your last weeks in the chamber",body:`${ltWhy(L)} You will not be here when the next term begins. ${ltExec()?`Last orders and last petitions are yours to decide until the oath. Leaders decide how they are remembered: some address ${ltWhere()}, some leave without a word, and a few use the last day to settle accounts.`:"Members decide how they are remembered: some speak, some walk out without a word, and a few use the last day to settle accounts."}`,
    why:"What you say is judged against your record. Settling a score costs you with the people who watch it.",
    opts:[{id:"ltspeech",l:ltExec()?`Give a farewell address to ${ltWhere()}`:"Address the chamber"},{id:"ltquiet",l:"Leave quietly, thank your staff"},{id:"ltscore",l:ltExec()?"Use your last address to settle a score":"Use the floor to settle a score"}]})}
- ltCalm(L);if(L.left<=2&&R["a"+k])ltWordCard(L)}
-// The calmer last day: someone who is leaving by choice (or lost a primary) still has a last day, and a successor to show around if the party has a nominee.
-function ltCalm(L){try{const k=L.yr,R=ltRec();if(R["L"+k]||!R["a"+k]||L.left>1)return;R["L"+k]=G.n.q;const H=ltHeir(L),ex=ltExec();
- post("lt",{key:"ltL"+k,sub:"ltlast",calm:1,tag:"Your last day",mid:H?H.id:null,pri:16,dl:2,t:H?`Your last day in office, with ${H.nm} your party’s nominee`:"Your last day in office",
-  body:`${ltWhy(L)} The keys are yours until the oath. ${H?`${H.nm} (${H.p}) is your party's nominee. ${ex?"The transition is the part of the job nobody sees, and it is the first thing a new term is judged on.":"A colleague who has been shown the committee rooms and the people who return calls starts a term ahead."}`:"You can spend this last day on the people who worked for you, or on nothing."}`,
-  why:"Each choice is remembered by the people it touches, and the first story after you leave opens from it.",
-  opts:[...(H?[{id:"ltwalk",l:`Walk ${H.nm} through the office`}]:[]),{id:"ltstaff",l:"Spend the day placing your staff"},{id:"ltsilent",l:"Clear your desk and say nothing"}]})}catch(e){}}
+ if(L.left<=2&&R["a"+k])ltWordCard(L)}
+// The last day belongs after the election, when the player knows who won. Someone who is leaving by choice (or lost a primary) gets the calm version of the scene: the winner may be a friend or from the other party, and the keys go to them either way.
+function ltMark(){try{const c=pch();return c?{ch:c,i:members(c).findIndex(m=>m.P)}:null}catch(e){return null}}
+function ltExit(yr,mark,w){try{const R=ltRec();if(!R["a"+yr]||R["L"+yr])return;let win=w||(mark&&mark.i>=0&&members(mark.ch)[mark.i])||null;if(win&&(win.P||win.id==null))win=null;ltLast(yr,win,G.off==1||G.off==2||!!(mark&&mark.ex),false)}catch(e){}}
 // An executive's last word to the people who run the agencies: it changes how they leave and how they remember you.
 function ltAgencyHeads(){const l=G.off==2?"F":"S";try{return ags(l).map(a=>({a,h:headOf(a)})).filter(x=>x.h&&!x.h.P)}catch(e){return[]}}
 function ltWordCard(L){try{const k=L.yr,R=ltRec();if(!ltExec()||R["w"+k])return;const hs=ltAgencyHeads();if(!hs.length)return;R["w"+k]=G.n.q;
@@ -90,8 +87,9 @@ function ltAfter(){const R=G.me&&G.me.lt;if(!R)return"";const a=[];
  if(R.bill=="handed")a.push("Your last bill went on without you.");return a.join(" ")}
 
 // A general election lost: the seat changes hands on election night, so the weeks before the oath are compressed into one card, one decision about the last day.
-function ltLoss(C,w){try{const me=G.me,R=ltRec(),k=C.yr;if(R["L"+k])return;R["L"+k]=G.n.q;const ex=C.k=="gov"||C.k=="pres",win=w&&!w.P&&w.id!=null?w:null;
- post("lt",{key:"ltL"+k,sub:"ltlast",tag:"Your last day",mid:win?win.id:null,pri:99,dl:1,t:`Your last day in office, after losing to ${win?win.nm:"your opponent"}`,
-  body:`${win?win.nm+" (" +win.p+") takes":"Your opponent takes"} the ${ex?"office":"seat"} at the oath. The keys are yours until the oath. You can spend this last day on the person who comes next, on the people who worked for you, or on nothing.`,
+function ltLoss(C,w){try{const win=w&&!w.P&&w.id!=null?w:null;ltLast(C.yr,win,C.k=="gov"||C.k=="pres",true)}catch(e){}}
+function ltLast(k,win,ex,lost){try{const me=G.me,R=ltRec();if(R["L"+k])return;R["L"+k]=G.n.q;const other=win&&win.p!=me.p,fr=win&&win.p==me.p;
+ post("lt",{key:"ltL"+k,sub:"ltlast",calm:lost?0:1,tag:"Your last day",mid:win?win.id:null,pri:lost?99:16,dl:1,t:lost?`Your last day in office, after losing to ${win?win.nm:"your opponent"}`:`Your last day in office, before ${win?win.nm:"your successor"} is sworn in`,
+  body:`${win?`${win.nm} (${win.p}) won the ${ex?"office":"seat"}${other?`, from the other party, and will take it at the oath`:fr?` for your party and will take it at the oath`:" and will take it at the oath"}.`:`Your opponent takes the ${ex?"office":"seat"} at the oath.`} The keys are yours until then. You can spend this last day on ${win?(other?"the person from the other side who comes next, ":"the person who comes next, "):""}the people who worked for you, or on nothing.`,
   why:"Each choice is remembered by the people it touches, and the first story after you leave opens from it.",
   opts:[...(win?[{id:"ltwalk",l:`Walk ${win.nm} through the office`}]:[]),{id:"ltstaff",l:"Spend the day placing your staff"},{id:"ltsilent",l:"Clear your desk and say nothing"}]})}catch(e){}}

@@ -130,7 +130,8 @@ function fbAmendOf(b,P,name){return amendOpts(b,P).find(a=>name.endsWith(a.d))||
 // Three honest ways out: pull it and refile (no recorded loss), ask a different member to carry it (a slot; the carrier's standing with the chair is the gate), or let it
 // go to the vote and lose on the record (allies remember who kept fighting).
 // The objections and the executive's price stand on their own; the Following card and the opposition's whip card step aside. Runs last in the quarter, after the cards that other systems post.
-function fbCover(){try{if(G.off<0||!G.bills)return;for(const b of G.bills.filter(fbOwn)){if(!G.inbox.some(i=>i.st==="open"&&i.bill===b.id&&(i.key==="obj"+b.id||i.key==="sg"+b.id)))continue;
+function fbCover(){try{if(G.off<0||!G.bills)return;for(const b of G.bills.filter(fbOwn)){for(const i of G.inbox)if(i.st==="open"&&i.k==="carry"&&i.bill===b.id&&b.carry&&G.n.q>i.q){i.st="expired";i.end=G.n.q;i.res="The carrier has agreed."} /* the choice stays for a quarter, then the Following card carries the name */
+ if(!G.inbox.some(i=>i.st==="open"&&i.bill===b.id&&(i.key==="obj"+b.id||i.key==="sg"+b.id)))continue;
  for(const i of G.inbox)if(i.st==="open"&&i.bill===b.id&&(i.key==="fb"+b.id||i.key==="wh"+b.id)){i.st="expired";i.end=G.n.q;i.res="A more specific card covers this bill.";b.fbs=b.st+":"+b.ch}}}catch(e){}}
 // What a different carrier would change in the committee, worked out on a copy of the bill's sponsors and put back (pure). Only a carrier who adds votes is offered.
 function fbCarrierBest(b){try{const o=b.ch,C=cmte(o,b.cm);if(!C)return null;const M=C.mem.map(who).filter(Boolean),V0=b.ver[o]||b.p,need=Math.floor(M.length/2)+1,base=yesN(M,b,V0),bb=bv(b,V0),c0=b.carry,cos0=b.cos;let best=null;

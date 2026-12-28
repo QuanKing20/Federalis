@@ -373,3 +373,10 @@ test("when no other carrier would change the count, the card offers none", () =>
   assert.ok(!o[0].includes("fbcarry"), JSON.stringify(o));
   assert.ok(o[0].includes("talk"), JSON.stringify(o));
 });
+test("the carrier note closes a quarter after the carrier agreed; the Following card carries the name from then on", () => {
+  const g = setup(0);
+  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);post("carry",{key:"cy"+b.id,bill:b.id,t:"Needs a carrier",body:"x",opts:[{id:"ok",l:"Keep"}],pri:5,dl:3});fbCover()})()`);
+  assert.equal(J(g, `G.inbox.filter(i=>i.k=="carry"&&i.bill==G.fbT&&i.st=="open").length`), 1, "open in the quarter it was posted");
+  g.run("tick()");
+  assert.equal(J(g, `G.inbox.filter(i=>i.k=="carry"&&i.bill==G.fbT&&i.st=="open").length`), 0, "closed a quarter later");
+});
