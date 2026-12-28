@@ -211,13 +211,28 @@ test("launcher: the quarter report is its own panel with old to new numbers, one
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
     await p.click("text=Advance a quarter"); await p.waitForSelector(".qr", { timeout: 8000 });
-    const r = await p.evaluate(() => ({ kick: document.querySelector(".qr header small").textContent, figs: [...document.querySelectorAll(".qr-fig")].map(x => x.textContent), desk: document.querySelector(".qr-desk").textContent, toast: !!document.querySelector(".toast-q"), box: document.querySelector(".qr").getBoundingClientRect().toJSON() }));
+    const r = await p.evaluate(() => ({ kick: document.querySelector(".qr .qr-ht small").textContent, figs: [...document.querySelectorAll(".qr-fig")].map(x => x.textContent), desk: document.querySelector(".qr-desk").textContent, toast: !!document.querySelector(".toast-q"), box: document.querySelector(".qr").getBoundingClientRect().toJSON() }));
     assert.equal(r.kick, "Quarter report"); assert.ok(r.figs.length >= 1 && r.figs.every(x => /was /.test(x) || /unchanged/.test(x)), JSON.stringify(r.figs));
     assert.ok(!r.toast, "no second overlay"); assert.match(r.desk, /decisions? (is|are) waiting|desk is clear/);
     const a = await p.evaluate(() => { const j = JSON.stringify(G); render(); render(); return j === JSON.stringify(G); }); assert.ok(a, "drawing the report changed G");
     await p.keyboard.press("Escape"); await p.waitForTimeout(200); assert.equal(await p.locator(".qr").count(), 0, "Escape closes it");
     await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".qr"); await p.click("#qr-ok"); assert.equal(await p.locator(".qr").count(), 0, "Continue closes it");
     await p.evaluate(() => stSet("qr", "brief")); await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".toast-q", { timeout: 8000 }); assert.equal(await p.locator(".qr").count(), 0, "short notice setting");
+  });
+});
+test("launcher: report numbers equal the top bar, Tab stays inside the panel, Open goes to that exact story, focus returns", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
+    await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".qr");
+    const r = await p.evaluate(() => { const bar = [...document.querySelectorAll(".ribbon *, header *, .topbar *")].map(x => x.textContent.trim()); const top = document.body.innerText; const out = {}; for (const f of document.querySelectorAll(".qr-fig")) out[f.querySelector("small").textContent] = f.querySelector("b").textContent; return { out, budTop: omny(G.bud || 0), cashTop: mny(Math.round(G.cash)), appr: Math.round(appr()) + "%" }; });
+    if (r.out["Office budget"]) assert.equal(r.out["Office budget"], r.budTop); if (r.out["Campaign funds"]) assert.equal(r.out["Campaign funds"], r.cashTop); assert.equal(r.out["Job approval"], r.appr);
+    const bar = await p.evaluate(() => document.querySelector(".ribbon, .topbar, header.top")?.innerText || ""); if (r.out["Office budget"]) assert.ok(bar.includes(r.out["Office budget"]), "top bar shows " + r.out["Office budget"] + ": " + bar.slice(0, 200));
+    for (let i = 0; i < 14; i++) { await p.keyboard.press("Tab"); assert.ok(await p.evaluate(() => !!document.activeElement.closest(".qr")), "Tab escaped the panel at press " + i); }
+    for (let i = 0; i < 14; i++) { await p.keyboard.press("Shift+Tab"); assert.ok(await p.evaluate(() => !!document.activeElement.closest(".qr")), "Shift+Tab escaped at press " + i); }
+    const sid = await p.evaluate(() => { const e = QREP.ev.find(x => x.sid != null); return e ? e.sid : null; });
+    if (sid != null) { await p.locator(".qr-open").first().click(); assert.equal(await p.evaluate(() => SXV), sid, "Open selects that story"); assert.equal(await p.evaluate(() => tab), "Stories"); assert.equal(await p.locator(".qr").count(), 0); }
+    else { await p.keyboard.press("Escape"); }
+    assert.ok(await p.evaluate(() => !document.activeElement.closest(".qr")), "focus left the panel");
   });
 });
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {

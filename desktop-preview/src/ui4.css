@@ -2414,3 +2414,12 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .toasts .toast.toa
 @media(max-width:600px){.qr-ev li{grid-template-columns:48px 1fr}.qr-open{grid-column:1/-1}}
 .qr-also{margin:0 0 6px;padding-left:20px;color:#d9dfe5;font-size:.93rem;line-height:1.45}.qr-more summary{cursor:pointer;color:#e3c070;font-weight:700;margin:4px 0}
 .qr-stop{margin:14px 0 0;padding:10px 12px;border-left:3px solid #e3c070;background:#e3c07018;color:#fff8e4;border-radius:0 8px 8px 0}
+
+/* Round portraits: the painted frame in the source art left thin gold slivers at the circle's edge; zoom the picture slightly inside every round holder */
+html body :is(.cpf,.cp-face,.cp-ag-f,.el-vs .vs-face,.xg-pf,.people-strip .ps,.nva-face,.qr-face) :is(img,svg){transform:scale(1.14);transform-origin:50% 40%}
+/* Report panel top: painted scene like the moment cards */
+.qr-back .qr header{position:relative;overflow:hidden;margin:-22px -26px 0;padding:0;border-radius:14px 14px 0 0;min-height:132px;border-bottom:1px solid #c8a24c66}
+.qr-back .qr header .qr-scene,.qr-back .qr header .qr-scene .scene{position:absolute;inset:0;margin:0;min-height:0;height:100%;border:0;border-radius:0;box-shadow:none}
+.qr-back .qr header .qr-scene .cap{min-height:0;height:100%}.qr-back .qr header .qr-scene .cap *{display:none}
+.qr-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,12,18,.92) 0%,rgba(8,12,18,.72) 55%,rgba(8,12,18,.25) 100%),linear-gradient(0deg,#0e1823 0%,#0e182300 45%)}
+.qr-ht{position:relative;padding:22px 26px 16px}

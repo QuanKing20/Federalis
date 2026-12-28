@@ -216,7 +216,7 @@ function nq(k){
   try{QREP=typeof qrBuild==="function"?qrBuild(QS0,k,desk,headlines,msg):null}catch(e){QREP=null}
  }
  render();
- if(QREP&&QREP.g===G)setTimeout(()=>{const b=document.getElementById("qr-ok");if(b)b.focus()},60);
+ if(QREP&&QREP.g===G)setTimeout(()=>{const b=document.getElementById("qr-ok");if(b)b.focus({preventScroll:true})},60);
 }
 function stress(){const live=G,r0=R,dr0=DR;let lo=99,hi=0,rc=0,pp,n,h;
  try{G=JSON.parse(JSON.stringify(live));IX=null;relinkMe();pp=[G.n.pp];
