@@ -77,10 +77,12 @@ function dkRoot(v){
  const W=officeWork(),body=[dkA,dkB,dkC][v-1](W);
  return dkFrame(v,(G.intro?firstDay():"")+body+dkFull(v,W))}
 
+// Who took the nomination and who won in November are often two people from two parties. Older saves did not store the nominee, so they name only the winner.
+const PADJ={D:"Democratic",R:"Republican"},primLossT=l=>l.nw&&l.nw===l.w?`${l.nw} (${l.np}) won the ${PADJ[l.np]} nomination and the November election.`:`${l.nw?`${l.nw} (${l.np}) won the ${PADJ[l.np]} nomination. `:""}${l.w} (${l.wp=="I"?"ind.":l.wp}) won in November.`;
 // After a lost general election: who holds the seat now, by how much it was lost, and what the player leaves behind (all read from stored results, never made up).
 function dkLost(){const l=G.me&&G.me.loss;if(!l||G.off>=0)return null;const acc=[...new Set((G.me.acc||[]).map(a=>a.t))],laws=acc.length?`${acc.length} law${acc.length==1?"":"s"} you carried stay${acc.length==1?"s":""} on the books${acc.length<=2?`: ${acc.map(esc).join(" and ")}`:""}. `:"No law of yours reached the books. ";
  const who=`${esc(l.w)} (${l.wp=="I"?"ind.":esc(l.wp)})`;
- if(l.prim)return{h:`You lost the ${esc(l.of)} primary.`,p:`${who} won the party's nomination and the race that followed. ${laws}`};
+ if(l.prim)return{h:`You lost the ${esc(l.of)} primary.`,p:`${esc(primLossT(l))} ${laws}`};
  const m=l.ws==null?null:Math.round((l.ws-l.sh)*10)/10;
  return{h:`You lost the ${esc(l.of)} race to ${esc(l.w)}.`,p:`${who} won ${l.ws==null?"":`${f1(l.ws)}% to your ${f1(l.sh)}%${m!=null?`, a margin of ${f1(m)} point${m==1?"":"s"}`:""}, and ${G.n.y>l.yr?"holds the seat now":"takes the seat in January"}. `}${laws}`}}
 // ================= A · Triage =================
