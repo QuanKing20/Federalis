@@ -206,10 +206,33 @@ test("launcher election night: live stage with both candidates and running share
     const top = fin.sh.slice(0, 2); assert.ok(Math.abs(Math.abs(top[0] - top[1]) - fin.m) < 0.051, "margin " + fin.m + " vs shown shares " + top);
   });
 });
+const calm = p => p.waitForFunction(() => !saveBrowserQueueFull(), null, { timeout: 30000 });
+test("launcher: the quarter report is its own panel with old to new numbers, one count, dismissed by click or Escape, and drawing it changes nothing", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
+    await p.click("text=Advance a quarter"); await p.waitForSelector(".qr", { timeout: 8000 });
+    const r = await p.evaluate(() => ({ kick: document.querySelector(".qr header small").textContent, figs: [...document.querySelectorAll(".qr-fig")].map(x => x.textContent), desk: document.querySelector(".qr-desk").textContent, toast: !!document.querySelector(".toast-q"), box: document.querySelector(".qr").getBoundingClientRect().toJSON() }));
+    assert.equal(r.kick, "Quarter report"); assert.ok(r.figs.length >= 1 && r.figs.every(x => /was /.test(x) || /unchanged/.test(x)), JSON.stringify(r.figs));
+    assert.ok(!r.toast, "no second overlay"); assert.match(r.desk, /decisions? (is|are) waiting|desk is clear/);
+    const a = await p.evaluate(() => { const j = JSON.stringify(G); render(); render(); return j === JSON.stringify(G); }); assert.ok(a, "drawing the report changed G");
+    await p.keyboard.press("Escape"); await p.waitForTimeout(200); assert.equal(await p.locator(".qr").count(), 0, "Escape closes it");
+    await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".qr"); await p.click("#qr-ok"); assert.equal(await p.locator(".qr").count(), 0, "Continue closes it");
+    await p.evaluate(() => stSet("qr", "brief")); await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".toast-q", { timeout: 8000 }); assert.equal(await p.locator(".qr").count(), 0, "short notice setting");
+  });
+});
+test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
+    await calm(p); await p.evaluate(() => { G.inbox = []; nq(4); }); await p.waitForTimeout(800);
+    const r = await p.evaluate(() => ({ k: QREP && QREP.k, title: QREP && QREP.title, night: !!nightH(), n: document.querySelectorAll(".qr").length }));
+    assert.ok(r.k >= 2, "one report object covering several quarters " + JSON.stringify(r)); assert.match(r.title, / to /);
+    assert.equal(r.n, r.night ? 0 : 1, "exactly one report on screen unless election night is showing " + JSON.stringify(r));
+  });
+});
 test("launcher: the quarter message is a quarter report with one line per item, never cut short", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
-    await p.click("text=Advance a quarter"); await p.waitForSelector(".toast-q", { timeout: 8000 });
+    await p.evaluate(() => stSet("qr", "brief")); await calm(p); await p.click("text=Advance a quarter"); await p.waitForSelector(".toast-q", { timeout: 8000 });
     const r = await p.evaluate(() => ({ h: document.querySelector(".toast-q h3").textContent, li: [...document.querySelectorAll(".toast-q li")].map(x => x.textContent), kick: document.querySelector(".toast-q small").textContent }));
     assert.match(r.h, /^Q\d \d{4}/); assert.equal(r.kick, "Quarter report"); assert.ok(r.li.length >= 1 && r.li.every(x => /[.!?”"]$/.test(x.trim())), JSON.stringify(r));
   });
