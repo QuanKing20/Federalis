@@ -8,18 +8,18 @@ const CTSEL={AL:["pe",9,6],AK:["mr",5,10],AZ:["mr",7,6],AR:["ne",7,8],CA:["mr",7
 // State supreme court retirement rules, verified against official state sources on 2026-12-27; see docs/research/state-supreme-courts.md for each source link and date.
 // A number is the mandatory retirement age; [age,1] lets a justice finish the current term; "life" is tenure during good behavior (RI); 0 is no mandatory retirement age.
 const CTRET={AL:[70,1],AK:70,AZ:70,AR:0,CA:0,CO:72,CT:70,DE:0,FL:75,GA:75,HI:70,ID:0,IL:0,IN:75,IA:78,KS:[75,1],KY:0,LA:[70,1],ME:0,MD:70,MA:70,MI:[70,1],MN:70,MS:0,MO:70,MT:0,NE:0,NV:0,NH:70,NJ:70,NM:0,NY:70,NC:76,ND:0,OH:[70,1],OK:0,OR:75,PA:75,RI:"life",SC:74,SD:70,TN:0,TX:[75,1],UT:75,VT:90,VA:73,WA:75,WV:0,WI:0,WY:70};
-const ctRetNote=r=>typeof r==="number"&&r>0?` Justices must retire at ${r}.`:Array.isArray(r)?` Justices must retire at ${r[0]}, though they may finish the term in which they reach that age.`:" There is no mandatory retirement age.";
+const ctRetNote=(r,st)=>typeof r==="number"&&r>0?` Justices must retire at ${r}.`:Array.isArray(r)?` Justices must retire at ${r[0]}, though they may finish the term in which they reach that age.`:" There is no mandatory retirement age."+(st==="AR"?" Justices can lose their judicial retirement benefits if they serve past the term in which they turn 70. Those who still need service credit can finish the term in which they qualify.":"");
 const ctSel=st=>{const r=CTSEL[st]||["ap",7,0];return{m:r[0],n:r[1],t:r[2]}},
  ctVoted=()=>{const m=ctSel(G.home).m;return m=="pe"||m=="ne"||m=="mr"},
  ctConfirms=()=>ctSel(G.home).m=="ap",
  ctSelText=()=>{const s=ctSel(G.home),r=CTRET[G.home],y=s.t==1?"one-year":s.t+"-year",nm=sn(G.home);
-  if(s.m=="pe")return`${nm} elects its Supreme Court justices in partisan elections to ${y} terms. The governor fills a vacancy by appointment, with no confirmation vote, until the voters decide.`+ctRetNote(r);
-  if(s.m=="ne")return`${nm} elects its Supreme Court justices in nonpartisan elections to ${y} terms. The governor fills a vacancy by appointment, with no confirmation vote, until the voters decide.`+ctRetNote(r);
-  if(s.m=="mr")return`In ${nm} the governor appoints Supreme Court justices from a nominating commission’s list, with no confirmation vote, and voters decide each ${y} term in a retention election.`+ctRetNote(r);
-  if(s.m=="lg")return`In ${nm} the legislature elects the Supreme Court justices${s.t?` to ${y} terms`:""}; the governor has no say in the choice.`+ctRetNote(r);
-  if(G.home==="NJ")return`In ${nm} the governor nominates and the ${upN("S")} confirms Supreme Court justices for an initial 7-year term; upon reappointment they hold office during good behavior.`+ctRetNote(r);
+  if(s.m=="pe")return`${nm} elects its Supreme Court justices in partisan elections to ${y} terms. The governor fills a vacancy by appointment, with no confirmation vote, until the voters decide.`+ctRetNote(r,G.home);
+  if(s.m=="ne")return`${nm} elects its Supreme Court justices in nonpartisan elections to ${y} terms. The governor fills a vacancy by appointment, with no confirmation vote, until the voters decide.`+ctRetNote(r,G.home);
+  if(s.m=="mr")return`In ${nm} the governor appoints Supreme Court justices from a nominating commission’s list, with no confirmation vote, and voters decide each ${y} term in a retention election.`+ctRetNote(r,G.home);
+  if(s.m=="lg")return`In ${nm} the legislature elects the Supreme Court justices${s.t?` to ${y} terms`:""}; the governor has no say in the choice.`+ctRetNote(r,G.home);
+  if(G.home==="NJ")return`In ${nm} the governor nominates and the ${upN("S")} confirms Supreme Court justices for an initial 7-year term; upon reappointment they hold office during good behavior.`+ctRetNote(r,G.home);
   if(!s.t)return`In ${nm} the governor nominates and the ${upN("S")} confirms Supreme Court justices, who then ${r==="life"?"hold the seat for life":`serve to the mandatory retirement age of ${r}`}.`;
-  return`In ${nm} the governor nominates and the ${upN("S")} confirms Supreme Court justices, for ${y} terms that are renewed without a popular vote.`+ctRetNote(r)};
+  return`In ${nm} the governor nominates and the ${upN("S")} confirms Supreme Court justices, for ${y} terms that are renewed without a popular vote.`+ctRetNote(r,G.home)};
 const CT=()=>G.ct,jAge=m=>Number.isInteger(m.birthYear)?ageOf(m):Math.round(m.age0+(G.n.q-m.qj)/4),CTN=lv=>lv=="F"?"U.S. Supreme Court":`${sn(G.home)} Supreme Court`;
 const benchOf=lv=>G.ct.sc[lv].map(i=>i?who(i):null),sitting=lv=>benchOf(lv).filter(Boolean);
 function mkJust(lv,ph,by,age,yrAgo){const m=Object.assign(nmem(0,ph<0?"D":"R"),{now:lv=="F"?"Justice, U.S. Supreme Court":`Justice, ${sn(G.home)} Supreme Court`,jlv:lv,ph:cl(ph,-1,1),me:pick(["text","purp","prec","def"]),rs:cl(.45+gs()*.18,.05,.95),pr:cl(.5+ph*.35+gs()*.15,0,1),fd:cl(.5+ph*.3+gs()*.15,0,1),ed:cl(.5+gs()*.2,0,1),age0:age,qj:G.n.q,cmp:.7+rnd()*.25,hi:2,amb:.1,yrs:Math.floor(yrAgo/4),job:pick(["former appeals judge","former solicitor","law professor","state attorney general","former prosecutor"])});
