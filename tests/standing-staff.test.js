@@ -41,3 +41,16 @@ test("a U.S. Representative's top bar says the figures are the part they direct,
   assert.match(g.run("budTip()"), /\$1\.93 million/); assert.match(g.run("staffTip()"), /18 permanent staff/);
   g.run("G.off=0"); assert.equal(g.run("budLabel()"), "Office budget"); assert.equal(g.run("staffLabel()"), "Office staff");
 });
+// The case above leaves the primary uncontested. Here it is fought: an open seat, rivals on the ballot, and the campaign's own plans and ads every quarter.
+const fought = (sd, work) => { const g = load(); let riv = 0;
+  g.run(`render=()=>{};confirm=()=>true;newGame({st:"NC",pt:"D",sd:${sd},nm:"QA",start:"office",age:50,se:"safe"});G.intro=0;MN.on=0;G.me.nid=70;G.me.fav=30;homeHD().rt=2028;while(G.cap>0&&G.cash<4)fund();cdAsk("ush");cdFile("ush")`);
+  for (let q = 0; q < 9 && g.run("G.off") !== 4; q++) { riv = Math.max(riv, g.run('G.camp&&G.camp.k==="ush"&&G.camp.ph==="prim"?G.camp.hop.D.length-1:0'));
+    if (work) g.run(`(()=>{const C=G.camp;if(!C||C.k!=="ush"||!inRace(C))return;for(const k of["party","meet","fund","org"]){const p=campPlans(C).find(x=>x.k===k);if(p&&!p.done&&G.cap>=p.cost)campPlanDo(k)}for(let i=0;i<4;i++){const b=bestBuys(C).filter(x=>x.ok)[0];if(!b)break;b.kind==="field"?fieldBuy(b.t):adBuy("rec",b.t)}})()`);
+    g.run("G.inbox=[];tick(1);G.en=null"); }
+  return { riv, won: g.run("G.off") === 4, stf: g.run("G.stf||0") }; };
+test("a House seat can be won through a contested primary by campaigning, not by filing and waiting, and the winner starts with no hired staff", () => {
+  const SD = [4, 10, 11, 1], did = SD.map(s => fought(s, true)), sat = SD.map(s => fought(s, false));
+  for (const r of [...did, ...sat]) assert.ok(r.riv >= 2, "rivals " + r.riv);
+  const w = did.filter(r => r.won); assert.ok(w.length >= 1 && w.length < SD.length, "won by campaigning " + w.length); assert.ok(sat.filter(r => r.won).length < w.length, "won by waiting");
+  for (const r of w) assert.equal(r.stf, 0);
+});

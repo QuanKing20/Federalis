@@ -895,3 +895,4 @@
 #main-content#main-content .camp-plan .chx-f b{display:inline!important;font-family:var(--sans)!important}
 #main-content#main-content .career-tasks:has(.cp-why[open]) .camp-plan>div:first-child{flex:0 0 auto}
 #main-content#main-content .career-tasks:has(.cp-why[open]) .camp-plan>button.s{margin:0!important}
+.qr-fig .qr-why{margin:4px 0 0;font-size:calc(13px*var(--ts,1));line-height:1.45;color:#d8e1e9}

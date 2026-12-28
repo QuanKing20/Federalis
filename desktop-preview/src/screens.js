@@ -355,10 +355,13 @@ function officeWork(){
  return{inbox,dec,other,brk,sig,total:inbox.length+dec.length+sig.length+(((G.off===1||G.off===2)&&(()=>{try{return officeExecDeskH()}catch(e){return""}})())?1:0)}}
 const officeRoom=()=>G.off===2?"Oval Office":G.off===1?"Governor’s Mansion":G.off===4?"House of Representatives":G.off===5?"United States Senate":G.off===3?"State Senate":G.off===0?"State legislature":G.me&&G.me.held?"Returning to public life":G.me&&G.me.cit===2?"Community organizing":"Your political journey";
 // One plain sentence about the player's actual situation, never a second scoreboard.
+// A governor or President whose approval moved four points or more since last quarter is told what did it.
+function apprSay(){const A=G.apH||[];if(A.length<2||typeof apprSince!=="function")return"";const d=Math.round(A[A.length-1]-A[A.length-2]);if(Math.abs(d)<4)return"";const w=apprSince(G.n.q-1,d);
+ return w.length?` Approval ${d<0?"fell":"rose"} ${Math.abs(d)} points, mostly because of this: ${w.join("; ")}.`:""}
 function officeSituation(){
  const nxt=calendar().find(e=>e.k=="elect");
  if(G.off===1||G.off===2){const l=G.off===1?"S":"F",A=ags(l),vac=A.filter(a=>!headOf(a)).length,cs=G.ct.cs.filter(x=>x.st!="closed"&&x.lv===l).length,ord=(G.ex?G.ex.ord:[]).filter(o=>o.l==l&&o.st=="active").length;
-  return`${vac?`${vac} department${vac>1?"s":""} without a confirmed head.`:"Every department has a confirmed head."} ${cs?`${cs} case${cs>1?"s":""} before the courts.`:"No case is before the courts."} ${ord?`${ord} order${ord>1?"s":""} in force.`:"No orders in force."}`}
+  return`${vac?`${vac} department${vac>1?"s":""} without a confirmed head.`:"Every department has a confirmed head."} ${cs?`${cs} case${cs>1?"s":""} before the courts.`:"No case is before the courts."} ${ord?`${ord} order${ord>1?"s":""} in force.`:"No orders in force."}${apprSay()}`}
  if(G.off>=0&&typeof lastMonths=="function"){const lm=lastMonths();if(lm)return lm}
  if(G.off>=0){const mine=G.bills.filter(b=>b.sp.id==0&&!b.req),ch=pch(),nxt2=calendar().find(e=>e.k=="elect"),ten=G.yrs>=1?`${Math.floor(G.yrs)} year${Math.floor(G.yrs)==1?"":"s"} in office`:"In your first year in office";
   return`${ten}${nxt2?`; the next general election is ${nxt2.lab}`:""}. ${mine.length?`${mine.length==1?"One of your bills is":`${mine.length} of your bills are`} moving through the ${CHN[ch]||"legislature"}.`: "No bill of yours is moving yet."}`}

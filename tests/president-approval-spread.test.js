@@ -20,3 +20,12 @@ test("two years of a deep slump leave a President near the lowest real standing,
   const run = m => { const g = game(2); return g.run(`(()=>{for(let i=0;i<8;i++){G.n.q++;G.n.mood=${m};econAppr()}return appr()})()`); };
   const lo = run(-2), hi = run(2); assert.ok(lo >= 18 && lo <= 40, "slump " + lo); assert.ok(hi >= 60 && hi <= 82, "boom " + hi);
 });
+test("a President is told what moved approval, on the Office page and in the quarter report, and showing it changes nothing", () => {
+  const g = game(2); g.run('G.apH=[50,50];G.n.q=5;pub("law",.2,"A small thing");pub("crisis",-2.4,"Relief <b>came</b> late");pub("law",1.5,"A good law");G.n.q=6;pub("ethics",-2,"A secretary took gifts");G.apH.push(Math.round(appr()));G.apH.shift()');
+  const b = g.run("saveText()"), t = g.run("officeSituation()");
+  assert.match(t, /Approval fell \d+ points, mostly because of this: Relief <b>came<\/b> late; A secretary took gifts\./); assert.doesNotMatch(t, /good law|small thing/);
+  g.run('G.apH=[50,51]'); assert.doesNotMatch(g.run("officeSituation()"), /Approval/);
+  g.run('G.apH=[50,38]'); assert.doesNotMatch(g.run("officeHeaderH()"), /<b>came/);
+  g.run('G.apH=[50,50]'); const s0 = '{...qrSnap(),q:4,ap:60}'; const r = JSON.parse(g.run(`JSON.stringify(qrBuild(${s0},1,0,[],"").rows[0])`)); assert.match(r.why, /^Mostly: /);
+  assert.ok(b.length > 1000);
+});
