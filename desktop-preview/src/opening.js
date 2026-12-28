@@ -169,7 +169,7 @@ const Opening = (() => {
     if(!load&&staged())return prChoiceH(stage());
     host.innerHTML=load?loadH():newChoiceH();
     const pane=host.querySelector(".pane"), slots=host.querySelectorAll(".slotc");
-    const title=load?{A:"Your careers",B:"The archives",C:"Continue your career"}[mode]:"New career";
+    const title=load?{A:"Your careers",B:"The archives",C:G?"Save or load":"Load a career"}[mode]:"New career";
     pane.querySelector("h2").textContent=title;
     slots.forEach((slot,i)=>{
       const lab=slot.querySelector("b"),name=lab?lab.textContent.toLowerCase():(i?"slot "+i:"autosave");
@@ -185,7 +185,7 @@ const Opening = (() => {
   function begin(){
     if(G||ST.rm||!ST.fx||!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches)return wzBegin();
     if($("wnext").disabled)return;
-    $("wnext").disabled=true;
+    const go=$("wnext");go.disabled=true;go.classList.add("busy");go.textContent="Starting your career…"; // the world takes a moment to build: say so instead of turning grey
     document.startViewTransition(()=>wzBegin());
   }
   {

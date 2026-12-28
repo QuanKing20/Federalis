@@ -1,11 +1,9 @@
-<<<<<<< HEAD
 ## 2026-12-28: the opening, redesigned (everything before the first quarter)
 
 - The title, New career, the six steps of character creation and Load career are redrawn (`desktop-preview/src/prologue.js`, `prologue.css`; reasons and sources in docs/research/opening.md). With a career, the title is that person in their own office; without one it says what the game is and offers four ready-made people (one click to the review, a second to begin). In creation the portrait stands full height beside a painted room, pointing at a face shows it large, and a bar above the buttons says what each choice changes in the game, from the tables `newGame()` reads. The old preview designs A and B are unchanged.
 - Fault fixed: the newer paintings are only in the library while a career that uses them is open, so the first page of a new career (72 of the 269) and the title screen (36 of them) showed a stranger to anyone who had picked one (`pfKnown` in pface.js). Display only.
 - Fault fixed: a community organizer was meant to start with an ally from their first promise, but promises were recorded after the ally was chosen, so it was always the Labor Federation (`citizenStart` in stories.js). New careers only.
 - Known limits: 960×600 (150% on a small laptop) needs scrolling in most steps; the ready-made people are invented and their four starts are not measured for difficulty beyond the seat's lean. Tests: `tests/opening-prologue.test.js`.
-=======
 ## Dec 28 THREE PAPERS, THREE FRONT PAGES (`claude/project-thread-uqv9t8`, on graphics a5c585c1)
 
 - New `desktop-preview/src/pressdesk.js`: news judgment for the three papers. `pdDay(q)` shares out a quarter's reports (different leads unless one landmark story leads everywhere; every report is in at least one paper); `pdWrite(x,paper)` gives each paper its own headline and text from the recorded report; `pdPicture` draws a roll call, seats, vote shares, a figure or a state map, else a painted scene, and a face only when the story is about that person (`pdFace`). It replaces the old `pressOf` and `framed` in world.js.
@@ -23,7 +21,6 @@
 - 2026-12-28, after review of 6c608b76: drawing a bill-signing card signed and vetoed the real bill, because `chxPlan` looked the bill up in the real game. The plan is now made inside the trial, when `G` is already the copy, so no lookup can reach the real career; `tests/choices.test.js` tries every answer of every card in four careers (a governor and a president among them) and compares the save and the state of the other screens. An attempt that rests on a judgement the player cannot see goes through `hidden()` (util.js) and is only ever "Not certain" on the card. Room is kept for the lines, so buttons do not move while they fill in.
 - Another panel can use the same forecast and receipt: register `CXP.<prefix>`, draw `chxWrap(...)`, apply with `chxAct(...)` (comments in `choices.js`).
 - Tests: `tests/choices.test.js` (four careers: stated facts all happen, nothing happens unsaid, looking changes nothing), `tests/choices-launcher.test.js` (real launcher).
->>>>>>> 4bf4c8095c494d8e2557f2f362e78a9bf951ab1f
 
 ## Dec 28 PAINTINGS FOR EVERYONE THE PLAYER DEALS WITH, LATE IN A CAREER (`claude/project-thread-53dljc`)
 - 2026-12-28: women's paintings could run out after about 11 years because the reserve counted all paintings together. Men's and women's are now counted apart, and strangers on the front page stop using them earlier (docs/research/portrait-casting.md, rule 1). Tests: tests/casting.test.js, two more careers in tests/casting-careers.test.js.

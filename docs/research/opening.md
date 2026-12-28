@@ -25,3 +25,8 @@ Read as web search results on 2026-12-28 (the pages themselves were not opened i
 - For a start outside office the seat count says "about", because the holder of the player's district is drawn when the career begins and may belong to either party.
 - The minimum ages for state house (21), governor and state senate are the game's own table; many states differ (docs/research/candidacy.md).
 - The painted rooms illustrate a kind of office, not a particular building.
+
+## Reports from a player's PC (bcc96774, 2026-12-28)
+- "The chosen woman became a man on the next step": not reproduced. 333 clicks in that build (all 111 faces, at 30, at 54, and with a saved career) showed the chosen painting on the next step, and none of the 39 women with glasses looks like a man at any age. The nearest real fault was the first page and title after beginning. A test now covers every painting on every step.
+- "Begin your career was grey but worked": real. The button turned grey after the first click while the world was built. It now says "Starting your career…".
+- "Blank cells for a few seconds": the visible faces took 0.1 s here on a first start and 0.4 s with the processor slowed six times, so seconds were not reproduced. The first twenty are now fetched while the title is up, and a tile shows a plain figure until its painting is there.

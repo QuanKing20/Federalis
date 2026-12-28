@@ -133,7 +133,7 @@ function cwDesc(e){const t=CW_TAG.get(e.i)||"",col={k:"dark ",r:"red ",b:"blond 
  return [hair,e.gl?"glasses":"",e.fh?"facial hair":""].filter(Boolean).join(", ").replace(/^./,c=>c.toUpperCase())}
 const cwPid=()=>ngHasPortrait()?NG.app.pid:null;
 function cwTile(m,i,cur){const on=m.find(e=>e.i===cur),e=on||m[0],k=m.length-1;
- return `<button type="button" class="cw-t${on?" on":""}" data-g="pid" data-v="${esc(e.i)}" data-n="${i}" tabindex="${on||(!i&&!cur)?0:-1}" aria-pressed="${!!on}" aria-label="${esc(cwDesc(e)+(k?", "+k+" similar "+(k>1?"faces":"face"):""))}" onclick="ngPid('${esc(e.i)}')">${pfThumb(e,NG.age,160)}${k?`<span class="cw-k" aria-hidden="true">+${k}</span>`:""}</button>`}
+ return `<button type="button" class="cw-t${on?" on":""}" data-g="pid" data-v="${esc(e.i)}" data-n="${i}" tabindex="${on||(!i&&!cur)?0:-1}" aria-pressed="${!!on}" aria-label="${esc(cwDesc(e)+(k?", "+k+" similar "+(k>1?"faces":"face"):""))}" onclick="ngPid('${esc(e.i)}')">${i<20?pfThumb(e,NG.age,160).replace('loading="lazy"','loading="eager"'):pfThumb(e,NG.age,160)}${k?`<span class="cw-k" aria-hidden="true">+${k}</span>`:""}</button>`}
 function pfFilterH(){const f=pffOf(),chip=(k,v,l)=>`<button type="button" class="cw-c${f[k]===v?" on":""}" data-k="cw-${k}${v}" aria-pressed="${f[k]===v}" onclick="pfFilter('${k}',${v})">${l}</button>`;
  return `<div class="cw-f" role="group" aria-label="Narrow the portraits">${chip("g",0,"Feminine")}${chip("g",2,"Masculine")}<i></i>
  <label class="cw-h"><select id="cw-hair" aria-label="Hair" class="${f.h?"on":""}" onchange="pfHair(this.value)"><option value="">Any hair</option>${Object.entries(CW_HAIR).map(([k,l])=>`<option value="${k}"${f.h===k?" selected":""}>${l}</option>`).join("")}</select></label>

@@ -93,13 +93,14 @@ html body .op .pr #pv .cw-demo>img:first-child{opacity:1}
 @keyframes pr-page{from{opacity:0;translate:14px 0}}
 @keyframes pr-fade{from{opacity:0}}
 /* the route */
-html body .op .pr .op-route{grid-area:route;display:flex;align-items:stretch;gap:clamp(4px,.7vw,14px);padding:clamp(10px,1.8vh,20px) var(--gap) 0!important;border:0;background:none;padding-right:clamp(120px,10vw,170px)!important}
+html body .op .pr .op-route{grid-area:route;display:flex;align-items:stretch;gap:clamp(4px,.7vw,14px);padding:clamp(10px,1.8vh,20px) var(--gap) 0!important;border:0;background:none}
 html body .op .pr .op-route button{flex:1 1 0!important;min-width:0!important;min-height:34px;padding:0 0 4px!important;border:0;text-align:left;color:#d8cfbe;font:600 .9rem/1.2 var(--sans)!important;letter-spacing:0!important;white-space:nowrap;text-shadow:0 1px 4px #000}
 .pr .op-route button i{display:block;height:4px;border-radius:2px;background:#ffffff3d;margin-bottom:7px}
 .pr .op-route button.done i{background:#f4cd8599}
 html body .op .pr .op-route button[aria-current]{color:var(--accent)}
 .pr .op-route button[aria-current] i{background:var(--accent)}
-html body:has(.op .pr) #rp-build{--rp-bx:20px;--rp-by:calc(100vh - 34px)}
+/* the build number stays on the title; over the steps it only covered the page */
+html body:has(.op .pr) #rp-build{visibility:hidden}
 html body .op:has(.pr,.pr-title,.pr-room) button:disabled{background:none!important;border-color:transparent!important;color:#cfc6b6!important;opacity:.62}
 html body .op .pr #wnav #wnext:disabled{background:#2a303a!important;color:#cfc6b6!important;opacity:1}
 /* the page */
@@ -113,6 +114,8 @@ html body .op .pr #stp .opt b{font:600 1.08rem/1.25 var(--sans)}
 html body .op .pr #stp .opt small{font-size:.95rem;line-height:1.42;color:#d6cdbd!important}
 html body .op .pr #stp button.on:is(.opt,.cp){background:#2c2719!important;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 10px 26px #0007}
 html body .op .pr #stp .cp{background:#141b25eb;border-radius:20px;padding:9px 26px 9px 18px;font-size:1rem}
+/* the page fades out above the bar instead of cutting a line in half */
+html body .op .pr #stp{-webkit-mask:linear-gradient(#000 calc(100% - 44px),transparent);mask:linear-gradient(#000 calc(100% - 44px),transparent);padding-bottom:46px}
 /* what this changes */
 .pr .pr-fx{grid-area:fx;margin:0 var(--gap);padding:12px 0 11px;border-top:1px solid #f4cd8547;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;min-height:44px;box-sizing:border-box}
 .pr .pr-fxt{color:var(--accent);font:600 1rem/1.4 var(--sans)}
@@ -120,9 +123,13 @@ html body .op .pr #stp .cp{background:#141b25eb;border-radius:20px;padding:9px 2
 .pr .pr-fx li{list-style:none;font-size:1rem;line-height:1.4;color:#eadfcb}
 .pr .pr-fx b.pos{color:#8fd6a4}.pr .pr-fx b.neg{color:#f0a08c}
 html body .op .pr #wnav{grid-area:nav;background:none!important;border:0!important;padding:0 var(--gap) clamp(12px,2.2vh,24px)}
+html body .op .pr #wnav #wnext:hover:not(:disabled){filter:none!important;background:#ffdf9f!important;color:#1a1408!important}
+html body .op .pr #wnav #wnext.busy{background:var(--accent)!important;color:#1a1408!important}
+html body .op .pr-title .op-act:first-child:hover{background:#ffdf9f;color:#1a1408}
 html body .op .pr #wnav #wnext{min-width:210px;padding:14px 24px;border-radius:4px;font-size:1.06rem}
 html body .op .pr #wnav .op-prev{padding-left:0}
-/* step 1: wall */
+/* step 1: wall. Until a painting has loaded its tile shows a plain figure, never an empty box. */
+html body .op #stp .cw-t{background:#1a212b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 100'%3E%3Cg fill='%23313c4b'%3E%3Ccircle cx='40' cy='40' r='17'/%3E%3Cpath d='M8 100c0-24 14-36 32-36s32 12 32 36z'/%3E%3C/g%3E%3C/svg%3E") center/cover}
 html body .op .pr #stp .cw-f{top:calc(-1*clamp(12px,2.6vh,30px));background:#0a0e15f2;margin:0 -8px 12px;padding:8px}
 html body .op .pr #stp .cw-wall{grid-template-columns:repeat(auto-fill,minmax(clamp(112px,9.6vw,230px),1fr));gap:12px}
 html body .op .pr #stp .cw-f{gap:7px}

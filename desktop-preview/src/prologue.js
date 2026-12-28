@@ -84,3 +84,8 @@ if(typeof document!=="undefined"&&document.addEventListener){
  document.addEventListener("mouseover",e=>{if(!MN.on||MN.v!=="new"||MN.step)return;const t=tile(e);cwPeek(t?t.dataset.v:null)});
  document.addEventListener("focusin",e=>{if(!MN.on||MN.v!=="new"||MN.step)return;const t=tile(e);if(t)cwPeek(t.dataset.v)});
  document.addEventListener("click",e=>{if(tile(e))cwPeek(null)})}
+// The first faces of the wall are fetched while the title is up, so step 1 opens with people instead of empty tiles. Pictures only; done once, after the page has settled.
+if(typeof window!=="undefined"&&typeof Image==="function"&&typeof addEventListener==="function")addEventListener("load",()=>setTimeout(()=>{
+ if(!pfOn()||(typeof G!=="undefined"&&G))return;
+ prWarm.kept=CW_LOOKS.slice(0,20).map(r=>pfKnown(r.split(" ")[0].split(":")[0])).filter(Boolean).map(e=>{const i=new Image();i.decoding="async";i.src="assets/portraits/"+e.i+pfBand(NGD().age,e)+".webp";return i})},400));
+function prWarm(){return (prWarm.kept||[]).length}
