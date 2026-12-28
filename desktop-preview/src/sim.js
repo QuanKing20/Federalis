@@ -122,7 +122,25 @@ const saveStored=()=>{const t=saveText();try{return t.length>=SAVE_PACK_AT?(pack
 const slotRaw=k=>localStorage.getItem("rps"+k);
 // plain JSON text of a slot, or null when the slot is empty or its packed data is damaged (callers check slotRaw first)
 function slotText(k){const raw=slotRaw(k);return raw==null?null:unpackText(raw)}
-function sv(k,q){if(typeof SB!=="undefined"&&SB.enabled)return saveBrowserWrite(k,q);try{localStorage.setItem("rps"+k,saveStored());if(k==="A"){SVWARN=0;SVFAIL=""}try{localStorage.setItem("rpm"+k,JSON.stringify(metaOf()))}catch(e){
+// File and rollback storage (no IndexedDB): the same promise as saveBrowserKeepEarlier. A different career never silently replaces the autosave; the stored one
+// is first copied to the first empty manual slot or kept slot (R1-R8). Returns false when it cannot be kept, and then the autosave is left as it was.
+function svKeepEarlier(){
+ try{
+  const cid=typeof careerIdOf==="function"?careerIdOf(G,true):null;
+  const raw=localStorage.getItem("rpsA");if(raw==null)return true;
+  let meta=null;try{meta=JSON.parse(localStorage.getItem("rpmA")||"null")}catch(e){}
+  if(!meta){const t=unpackText(raw);if(t==null)return true;meta=saveMetaFrom(t,null)}
+  if(meta.bad||(cid&&meta.careerId===cid))return true;
+  const label=Object.assign({},meta,{kept:1,keptWhen:dt(),keptFrom:"autosave"});
+  for(const k of ["1","2","3",...(typeof SB_KEPT!=="undefined"?SB_KEPT:[])]){
+   if(localStorage.getItem("rps"+k)!==null||localStorage.getItem("rpm"+k)!==null)continue;
+   localStorage.setItem("rps"+k,raw);try{localStorage.setItem("rpm"+k,JSON.stringify(label))}catch(e){try{localStorage.removeItem("rpm"+k)}catch(_){}}
+   msg="Your earlier career, "+meta.nm+", was kept automatically in "+(/^R/.test(k)?"a kept slot":"slot "+k)+". Find it under Load career.";return true;
+  }
+  return false;
+ }catch(e){return false}
+}
+function sv(k,q){if(typeof SB!=="undefined"&&SB.enabled)return saveBrowserWrite(k,q);if(k==="A"&&!svKeepEarlier()){const reason="Your earlier career could not be kept (storage may be full), so the autosave was not replaced. Use Save & load → Export to keep a file copy, then free some space.";SVFAIL=reason;SVWARN=1;if(!q){msg=reason;render()}return false}try{localStorage.setItem("rps"+k,saveStored());if(k==="A"){SVWARN=0;SVFAIL=""}try{localStorage.setItem("rpm"+k,JSON.stringify(metaOf()))}catch(e){
  // The slot committed, but its previous label now describes another save.
  // Drop only the derived index. slotMeta can read the committed payload.
  try{localStorage.removeItem("rpm"+k)}catch(ignore){}
