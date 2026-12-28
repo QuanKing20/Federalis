@@ -150,7 +150,7 @@
   const gist = L => { const h = G.S[G.home], P = L.items.map(it => D(it.p, h, it.fed)); return cap1(E(P.length > 2 ? P.slice(0, 2).join("; ") + "; and " + (P.length - 2) + " more" : P.join("; "))); };
   function lawDetail(l) {
     const d = el("section", "ch67-detail"); d.dataset.id = l.L.id; d.hidden = true; d.setAttribute("aria-label", l.L.title);
-    d.innerHTML = `<header><small>${E(lvl(l.L))} · enacted ${E(Q(l.L.q))}${l.L.ord ? " · executive order" : ""}</small><h2>${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}</h2><div>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}</div></header><h3>Provisions (${l.L.items.length})</h3><ul class="ch67-provs">${provs(l)}</ul>${courtH(l.L)}${typeof lawChangedH === "function" ? `<h3>What it changed</h3>${lawChangedH(l.L)}` : ""}<h3>History in the record</h3>${history(l)}`;
+    d.innerHTML = `<header><small>${E(lvl(l.L))} · enacted ${E(Q(l.L.q))}${l.L.ord ? " · executive order" : ""}</small><h2>${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}</h2><div>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}</div></header><h3>Provisions (${l.L.items.length})</h3><ul class="ch67-provs">${provs(l)}</ul>${courtH(l.L)}${typeof lawChangedH === "function" ? `<h3>What happened since</h3>${lawChangedH(l.L)}` : ""}<h3>History in the record</h3>${history(l)}`;
     const row = el("div", "ch67-actions"); row.append(go("Draft a repeal or amendment", "Draft"), go("Open the Legislature", "Legislature")); if (suits(l.L).length || l.cats.some(k => k === "susp" || k === "struck")) row.append(go("Open the Courts", "Courts")); d.append(row);
     return d;
   }
