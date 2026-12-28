@@ -239,3 +239,14 @@ test("a word from a trusted colleague and going public both resolve with a state
     assert.ok(res && res.length > 20, op + ": " + res);
   }
 });
+test("a bill with the votes that the leader will not schedule offers to press for it, and pressing costs a slot and counts as pressed", () => {
+  const g = setup(0);
+  g.run("tick()");
+  const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);b.sched=0;b.idle=1;b.cal=Math.max(b.cal||0,1);G.cap=3;fbTick();const c=G.inbox.find(i=>i.sub=="fbstall"&&i.bill==b.id);return c&&{id:c.id,opts:c.opts.map(o=>o.id),st:b.st}})()`);
+  assert.ok(r, "the stall card appears");
+  assert.deepEqual(r.opts, ["fbpress", "talk", "fbwait"]);
+  g.run(`inboxAct(${r.id},"fbpress")`);
+  assert.equal(g.run("G.cap"), 2);
+  assert.equal(g.run(`G.bills.find(x=>x.id==G.fbT).idle`), 0);
+  assert.ok(g.run(`G.bills.find(x=>x.id==G.fbT).att`) >= .45);
+});

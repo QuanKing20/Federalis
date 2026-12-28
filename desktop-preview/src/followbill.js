@@ -5,7 +5,7 @@
 // executive signs or vetoes. It never creates people, never draws a random number and never changes a bill by rendering; every field it writes
 // (b.fbs, b.fbw, b.fba, b.fbh) is optional, so older saves load unchanged.
 
-const FBOPS=new Set(["fbyes","fbno","fbhy","fbhn","fbpull","fbcarry","fbfight","dkcall","dkword","dkpub","dkcer"]);
+const FBOPS=new Set(["fbpress","fbwait","fbyes","fbno","fbhy","fbhn","fbpull","fbcarry","fbfight","dkcall","dkword","dkpub","dkcer"]);
 const FBL={}; // this quarter's lines per bill, outside saved state
 // A bill of the player's that has left its first chamber and has not yet become law or died.
 function fbOwn(b){return !!b&&b.sp&&b.sp.id==0&&!b.req&&b.pass&&b.pass[b.org]&&["committee","calendar","conference","exec"].includes(b.st)&&(b.ch!=b.org||b.st=="conference"||b.st=="exec")}
@@ -30,11 +30,11 @@ function fbLine(b){const o=b.ch,C=cmte(o,b.cm),chair=C&&who(C.chair),car=b.carry
  if(b.st=="conference")return{short:"in conference, the chambers must agree on one text",stage:"conference",head:"The two chambers passed different texts",mid:null,body:`${came} The ${second} amended it, so the two chambers must agree on one text before it can go to the ${b.lvl=="F"?"President":"Governor"}. ${carry}`,talk:null};
  const x=fbExec(b);if(!x)return null;const f=b.lvl=="F",ex=f?"President":"Governor",bb=bv(b,b.fin||b.p),vt=vetoes(x,b,bb);
  return{short:`on the ${ex}’s desk, ${vt?"a veto is expected":"a signature is expected"}`,stage:"the "+ex+"’s desk",head:`Your bill is on the ${ex}’s desk`,mid:null,
-  body:`Both chambers passed “${b.t}”. ${ex} ${x.nm} (${x.p}) decides it next quarter and ${vt?"is expected to veto it: the bill sits far from the executive’s own position. A promise to sign can only be asked for before the executive acts.":"is expected to sign it."}${car?` ${fbNm(car,oth(b.org))} carried it through the ${CHN[oth(b.org)]}.`:""}`,talk:null}}
+  body:`Both chambers passed “${b.t}”. ${ex} ${x.nm} (${x.p}) decides it next quarter and ${vt?"is expected to veto it: the bill sits far from the executive’s own position.":"is expected to sign it."}${car?` ${fbNm(car,oth(b.org))} carried it through the ${CHN[oth(b.org)]}.`:""}`,talk:null}}
 function fbTick(){try{if(G.off<0||!G.bills)return;
- for(const i of G.inbox)if(i.st==="open"&&(i.sub==="fb"||i.sub==="fbam"||i.sub==="fbhold"||i.sub==="fbdoom"||i.sub==="fbdesk")){const b=G.bills.find(x=>x.id===i.bill);if(!b||(i.sub==="fb"?!fbOwn(b):i.sub==="fbam"?b.st!=="committee":i.sub==="fbhold"?b.st!=="calendar":i.sub==="fbdoom"?!["committee","calendar"].includes(b.st):b.st!=="exec")){i.st="expired";i.end=G.n.q;i.res="That stage of the bill is over."}}
+ for(const i of G.inbox)if(i.st==="open"&&(i.sub==="fb"||i.sub==="fbam"||i.sub==="fbhold"||i.sub==="fbdoom"||i.sub==="fbdesk"||i.sub==="fbstall")){const b=G.bills.find(x=>x.id===i.bill);if(!b||(i.sub==="fb"?!fbOwn(b):i.sub==="fbam"?b.st!=="committee":i.sub==="fbhold"?b.st!=="calendar":i.sub==="fbdoom"?!["committee","calendar"].includes(b.st):i.sub==="fbstall"?(b.st!=="calendar"||b.sched):b.st!=="exec")){i.st="expired";i.end=G.n.q;i.res="That stage of the bill is over."}}
  const live=G.bills.filter(fbOwn),many=live.length>1;
- for(const b of live){const L=fbLine(b);if(!L)continue;if(b.st=="calendar"&&L.mid)b.fbh=L.mid;fbHoldAsk(b);fbDoomCheck(b);fbDeskCheck(b);
+ for(const b of live){const L=fbLine(b);if(!L)continue;if(b.st=="calendar"&&L.mid)b.fbh=L.mid;fbHoldAsk(b);fbDoomCheck(b);fbStallCheck(b);fbDeskCheck(b);
   FBL[b.id]=L; // read by the digest below; never saved with meaning (rebuilt every quarter)
   if(many){const o=G.inbox.find(i=>i.st==="open"&&i.key==="fb"+b.id);if(o){o.st="expired";o.end=G.n.q;o.res="This bill is now in the combined card."}continue}
   const stage=b.st+":"+b.ch,open=G.inbox.find(i=>i.st==="open"&&i.key==="fb"+b.id),opts=fbOpts(b,L);
@@ -150,7 +150,7 @@ function fbDeskCheck(b){if(b.st!="exec"||b.fbq4||G.off<0)return;const x=fbExec(b
   return post("chair",{key:"fx"+b.id,sub:"fbdesk",tag:"Your bill",bill:b.id,pri:10,dl:1,t:`The ${ex} is about to sign “${b.t}”`,body:`${ex} ${x.nm} (${x.p}) is expected to sign it next quarter. A signing ceremony is the executive's to give; asking costs a schedule slot and puts you and the people who carried it in the picture.`,why:"Nothing here changes the outcome. It changes who is remembered with the law.",opts})}
  const pc=fbDeskChance(b,x,"dkcall"),pw=fbDeskChance(b,x,"dkword"),pp=fbDeskChance(b,x,"dkpub");
  opts.push({id:"dkcall",l:`Call the ${ex}’s office (1 slot): ${fbOdds(pc)}`});opts.push({id:"dkword",l:`Ask someone the ${ex} trusts to speak for it: ${fbOdds(pw)}`});opts.push({id:"dkpub",l:`Go public and ask for a signature: ${fbOdds(pp)}`});opts.push({id:"ok",l:"Let it go to the desk"});
- post("chair",{key:"fx"+b.id,sub:"fbdesk",tag:"Your bill",bill:b.id,pri:12,dl:1,t:`The ${ex} is expected to veto “${b.t}”`,body:`${ex} ${x.nm} (${x.p}) acts next quarter and is expected to veto it. A veto needs ${ovLab(chs(f)[0])} in each chamber to override, and the count is short. Until then you can try one thing; each costs something and none is certain.`,why:"A call costs a schedule slot and may be taken as pressure. A word from a colleague the executive trusts costs you a favor with that colleague. Going public costs nothing at first, but an executive pushed in public can dig in.",opts})}
+ post("chair",{key:"fx"+b.id,sub:"fbdesk",tag:"Your bill",bill:b.id,pri:12,dl:1,t:`The ${ex} is expected to veto “${b.t}”`,body:`${ex} ${x.nm} (${x.p}) acts next quarter and is expected to veto it. A veto needs ${ovLab(chs(f)[0])} in each chamber to override, and the count is short. Until then you can try each of these once; each costs something and none is certain.`,why:"A call costs a schedule slot and may be taken as pressure. A word from a colleague the executive trusts costs you a favor with that colleague. Going public costs nothing at first, but an executive pushed in public can dig in.",opts})}
 function fbDeskAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(!b||b.st!="exec")return"The bill is no longer on the desk.";const x=fbExec(b);if(!x)return"It is your own signature to give.";const f=b.lvl=="F",ex=f?"President":"Governor";
  b.fbdk=b.fbdk||{};if(b.fbdk[oid])return"You already tried that.";b.fbdk[oid]=1;
  if(oid=="dkcer"){if(G.cap<1)return"Your schedule is full this quarter.";G.cap--;pub("press",.3,`You asked the ${ex} to sign ${b.t} with its backers`);const car=b.carry&&who(b.carry);if(car&&!car.P)remember(car,"help",1,`you put them beside the ${ex.toLowerCase()} for ${b.t}`,b.id);return`The ${ex}’s office will set a place for the people who carried the bill.`}
@@ -169,6 +169,7 @@ function fbDeskAct(it,oid){const b=G.bills.find(x=>x.id==it.bill);if(!b||b.st!="
  return"Noted."}
 function fbAct(it,oid){if(it.sub=="fbam"||it.sub=="fbhold")return it.sub=="fbam"?fbAmendAct(it,oid):fbHoldAct(it,oid);
  if(it.sub=="fbdesk")return fbDeskAct(it,oid);
+ if(it.sub=="fbstall")return oid=="fbpress"?fbPressAct(it):"You let it wait. The session clock keeps running.";
  const b=G.bills.find(x=>x.id==it.bill);if(!b||!["committee","calendar"].includes(b.st))return"The bill is no longer waiting in the other chamber.";
  if(oid=="fbpull"){const ch=b.ch;b.st="dead";b.why="You withdrew it before the vote; no loss is on the record.";b.end=G.n.q;log(b,ch,"dead","The sponsor withdrew the bill before the vote, so no loss is recorded. It can be refiled next session.");if(typeof learnFrom=="function")learnFrom(b);
   const car=b.carry&&who(b.carry);if(car&&!car.P)remember(car,"note",0,"you pulled the bill rather than lose it",b.id);return"You pulled it. The record shows no vote, and the hearing record and objections carry over when you refile."}
@@ -176,3 +177,15 @@ function fbAct(it,oid){if(it.sub=="fbam"||it.sub=="fbhold")return it.sub=="fbam"
   log(b,b.ch,"carry",`${fbNm(alt,b.ch)} took over carrying the bill in the ${CHN[b.ch]}.`);return`${fbNm(alt,b.ch)} will carry it from here.`}
  if(oid=="fbfight"){b.fbfight=1;return"You let it go to the vote. Whatever the count, the members who fight beside you will remember."}
  return"Noted."}
+
+// A bill with the votes that the other chamber's leader has not scheduled, because nobody is pressing for it: the player can press now or let the session clock run.
+function fbStallCheck(b){if(b.st!="calendar"||b.ch==b.org||b.sched||b.fbq6||!(b.idle||b.cal>=1)||G.off<0)return;const o=b.ch,L=G.ld[o]&&who(G.ld[o].lead);if(!L||L.P)return;
+ const w=whipN(b,o);if(w.y<w.need-4)return; // a bill that cannot pass is the loss warning, not this
+ b.fbq6=1;const left=Math.max(1,9-(b.cal||0));
+ post("chair",{key:"fs"+b.id,sub:"fbstall",tag:"Your bill",mid:L.id,bill:b.id,ch:o,pri:11,dl:2,t:`${fbNm(L,o)} has not scheduled “${b.t}”`,
+  body:`“${b.t}” ${w.y>=w.need?`has the votes (${w.y} Yea, ${w.need} needed)`:`has ${w.y} of the ${w.need} ${CHN[o]} votes it needs`}, but ${fbNm(L,o)} (${L.p}) sets the calendar and has not put it on. Nobody has pressed for it lately. It dies after about ${left} more quarter${left==1?"":"s"} on the calendar.`,
+  why:"A leader schedules the bills that members are asking about. Pressing costs a schedule slot; the bill then counts as pressed this quarter. A leader who is against the bill will still not schedule it.",
+  opts:[{id:"fbpress",l:`Press ${fbNm(L,o)} for a vote (1 slot)`},{id:"talk",l:`Meet ${fbNm(L,o)} first (1 slot)`},{id:"fbwait",l:"Let it wait"}]})}
+function fbPressAct(it){const b=G.bills.find(x=>x.id==it.bill);if(!b||b.st!="calendar")return"The bill is no longer waiting for a vote.";if(G.cap<1)return"Your schedule is full this quarter.";G.cap--;
+ b.idle=0;b.att=Math.max(b.att||0,.45);b.pq=G.n.q;const L=who(it.mid);log(b,b.ch,"press",`The sponsor pressed ${L?fbNm(L,b.ch):"the leader"} to schedule the bill.`);
+ if(L&&!L.P)remember(L,"note",0,"you pressed them to schedule your bill",b.id);return`You pressed ${L?fbNm(L,b.ch):"the leader"}'s office. The bill counts as pressed this quarter, and the leader will weigh it with the count.`}
