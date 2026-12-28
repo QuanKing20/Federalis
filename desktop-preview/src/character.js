@@ -208,7 +208,7 @@ const chLine=(m,k)=>(CHASK[k]||{})[chType(m)]||"";
 function chKeyOf(m){if(!m||m.P)return null;const K=chKnown(m),T=K?chType(m):null;return{known:K,k:T,...(T?CHT[T]:{})}}
 function chTagH(m){const c=chKeyOf(m);return c&&c.known?`<small class="chr-tag" data-chr="${c.k}">${esc(c.n)}</small>`:""}
 // what the two of you owe each other comes from the favors ledger (favors.js)
-function chBoxH(m){return chDealH(m)+(typeof gbPersonH=="function"?gbPersonH(m):"")+(typeof fvPersonH=="function"?fvPersonH(m):"")}
+function chBoxH(m){return chDealH(m)+(typeof hoPersonH=="function"?hoPersonH(m):"")+(typeof gbPersonH=="function"?gbPersonH(m):"")+(typeof fvPersonH=="function"?fvPersonH(m):"")}
 function chDealH(m){const c=chKeyOf(m);if(!c)return"";
  if(!c.known)return chDeals(m)?`<section class="chr-box chr-hint" data-chr="hint" aria-label="How they deal"><small class="command-kicker">How they deal</small><blockquote>“${esc(chHint(m))}”</blockquote><p>You have dealt with ${esc(m.nm)} once. Deal with them again and you will know what they are after.</p></section>`:`<section class="chr-box chr-unknown" data-chr="none" aria-label="How they deal"><small class="command-kicker">How they deal</small><p>You have not dealt with ${esc(m.nm)} yet. A meeting will tell you something about what they want for a vote.</p></section>`;
  return`<section class="chr-box" data-chr="${c.k}" aria-label="How they deal"><small class="command-kicker">How they deal</small><h3>${esc(c.n)}</h3><blockquote>“${esc(chOpen(m,1))}”</blockquote><dl><dt>Wants</dt><dd>${esc(c.want)}</dd><dt>Remembers</dt><dd>${esc(c.mem)}</dd><dt>Breaks with you</dt><dd>${esc(c.brk)}</dd></dl></section>`}
