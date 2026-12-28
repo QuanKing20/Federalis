@@ -6,7 +6,7 @@ function run(actions,{mentor=999,rel=20,cap=3,mq=1,reload=false}={}){
  let G={off:0,n:{q:12},cap,me:{id:0,nm:"Player",p:"D",ideo:-.2,exp:"edu",nid:30,yrs:3,al:{xp:2,mt:mentor===null?null:{id:mentor,q:1,n:1,mq:1,in:[]},pr:[],cs:[],mq}}};
  if(reload)G=JSON.parse(JSON.stringify(G));
  const notices=[],memories=[];
- const globals={G,HL:{},who:id=>id===22?candidate:null,pch:()=>"SH",relOf:m=>m.rel,relPeek:m=>m.rel,cl:(x,a,b)=>Math.min(b,Math.max(a,x)),hn:()=>.05,remember:(...args)=>memories.push(args.slice(1)),chron:()=>{},digest:x=>notices.push(x),render:()=>{},msg:""};
+ const globals={G,HL:{},members:ch=>ch==="SH"?[candidate]:[],who:id=>id===22?candidate:null,pch:()=>"SH",relOf:m=>m.rel,relPeek:m=>m.rel,cl:(x,a,b)=>Math.min(b,Math.max(a,x)),hn:()=>.05,remember:(...args)=>memories.push(args.slice(1)),chron:()=>{},digest:x=>notices.push(x),render:()=>{},msg:""};
  const fn=new Function(...Object.keys(globals),source+"\n"+actions+";return {G,msg}");
  const out=fn(...Object.values(globals));return {G:out.G,msg:out.msg,notices,memories};
 }

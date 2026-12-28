@@ -180,7 +180,7 @@ function itemH(it){const m=it.mid?who(it.mid):null,left=it.due-G.n.q;
  const clot=it.k==="floor"&&it.sub==="clot"&&clotureOfferClosed(it,G.bills.find(b=>b.id===it.bill));
  const closed=stale||clot||expiredInvitation(it,m),full=!closed&&slotInvitation(it)&&G.cap<1;
  const outside=it.k==="con"&&G.off<0;
- const opts=closed?[{id:"dismiss",l:"Dismiss"}]:it.opts.filter(o=>!(outside&&(o.id==="help"||o.id==="pledge")));
+ const opts=closed?[{id:"dismiss",l:"Dismiss"}]:sxShownOptions(it).filter(o=>!(outside&&(o.id==="help"||o.id==="pledge")));
  return`<div class="it" style="border-left-color:${KT[it.k]||"var(--br)"}"><div class="row"><span class="pf" style="gap:10px;align-items:flex-start">${m?`<button class="lnk" onclick="openPro(${m.id})" aria-label="Open profile">${portrait(m,40)}</button>`:""}<span><small class="tag">${KIND[it.k]||"Note"}</small><b>${esc(it.t)}</b></span></span><small class="m">${left<=1?"Decide before advancing":left+" quarters left"}</small></div>
  <p>${esc(it.body)}</p>${m?`<small class="m">${esc(itemRole(it,m))} · ${relLbl(m)}${m.rv?" · your rival":""}</small>`:""}${it.why?`<p class="why"><b>Why it matters:</b> ${esc(it.why)}</p>`:""}
  ${stale?'<p class="m">This campaign request no longer applies. Dismiss it at no cost.</p>':clot?'<p class="m">This cloture compromise no longer applies. Dismiss it at no cost.</p>':closed?'<p class="m">This invitation is no longer available. Dismissing it has no cost.</p>':full?'<p class="m">Your schedule is full. You can still choose a free response.</p>':""}
@@ -188,7 +188,7 @@ function itemH(it){const m=it.mid?who(it.mid):null,left=it.due-G.n.q;
  ${ad!=null?`<p class="m">Campaign funds ${hqMoney(G.cash)} · Ad cost ${hqMoney(ad)}${G.cash<ad?" · Insufficient funds":""}${it.sub==="atk"&&G.cap<1?" · No town hall slots":""}</p>`:""}
  <div>${opts.map((o,i)=>{
   const blocked=(full&&o.id==="yes")||(ad!=null&&((o.id==="ad"&&G.cash<ad)||(o.id==="town"&&G.cap<1)));
-  return `<button class="${i?"s":""}" ${blocked?"disabled":""} onclick="inboxAct(${it.id},'${o.id}')">${esc(optL(it,o))}</button>`;
+  return `<button class="${i?"s":""}" ${blocked?"disabled":""} onclick="inboxAct(${it.id},'${o.id}'${Number.isSafeInteger(o.actor)?','+o.actor:''})">${esc(optL(it,o))}</button>`;
  }).join(" ")}</div></div>`}
 function briefSource(){if(G.off<0)return G.me.cit===2?"from your organizing notes":"from your own notes";if(G.off===2)return G.stf?"from your chief of staff":"from your own desk";if(G.off===1)return G.stf?"from your chief of staff":"from your own desk";return G.stf?"from your legislative director":"from your own desk"}
 function briefing(){const h=h0(),H=h.hist||[],pv=H.length>1?H[H.length-2]:null,du=pv?h.u-pv[0]:0,P=[],mine=G.bills.filter(b=>b.sp.id==0&&!b.req),fed=G.off===2;

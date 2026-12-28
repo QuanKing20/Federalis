@@ -116,11 +116,11 @@ function mtCands(){const me=G.me,ch=pch();if(G.off<0||!ch)return[];const A=G.me.
  return members(ch).filter(m=>mentoringMember(m)&&m.p==me.p&&(m.yrs||0)>=6&&!m.rv&&relPeek(m)>-10&&Math.abs(m.ideo-me.ideo)<.5&&!(A.mt&&A.mt.id==m.id)).map(m=>{const ld=G.ld?.[ch],leader=ld&&(m.id==ld.lead||m.id==ld.min);return{m,s:.4*m.yrs+3*m.amb+2*(m.int||.5)-2*Math.abs(m.ideo-me.ideo)+.05*relPeek(m)+(leader?3:0)}}).sort((a,b)=>b.s-a.s||a.m.id-b.m.id).slice(0,4)}
 function mtP(m){const me=G.me;return cl(.28+.02*relPeek(m)+.2*(1-Math.abs(m.ideo-me.ideo))+(m.cat==me.exp?.1:0)+.001*(me.nid||0)-.12*(m.amb>.7?1:0),.1,.85)}
 function mtAsk(mid){
+ if(currentMentor()){msg="You already have a mentor.";return render()}
  const m=who(mid);
  if(!m||!mtCands().some(c=>c.m.id===mid)){msg="That mentorship request is no longer available.";return render()}
  const A=wrS();
  if(A.mt&&!currentMentor())mtEnd("they are no longer available");
- if(A.mt){msg="You already have a mentor.";return render()}
  if(G.n.q-A.mq<4){msg="You asked recently; a request that keeps coming back looks needy. Wait a year.";return render()}
  if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.mq=G.n.q;
  if(hn(mid,G.n.q*7+3)<mtP(m)){A.mt={id:mid,q:G.n.q,n:0,mq:-9,in:[]};remember(m,"mentor",3,"agreed to mentor you",0);chron(m,`Took ${G.me.nm} under their wing`);digest(`${m.nm} agrees to be your mentor.`);msg=`${m.nm} agrees to mentor you. Meet them each quarter; they will vouch for you with people who do not know you yet.`}
@@ -149,6 +149,7 @@ function currentMentee(m){
  return !!(ch&&mentoringMember(m)&&members(ch).includes(m)&&!prior.includes(m.id)&&prior.length<2)
 }
 function wrMentee(it,oid,m,done){
+ if(oid!=="yes"&&oid!=="no")return;
  // Historical people remain resolvable by who(); an unavailable inviter cannot accept a new commitment.
  if(!currentMentee(m))return done("That mentorship invitation is no longer available.");
  const A=wrS();if(oid=="yes"){if(G.cap<1){msg="Your schedule is full this quarter.";return render()}G.cap--;A.pr=(A.pr||[]).concat(m.id);remember(m,"mentor",4,"you agreed to mentor them",0);chron(m,`Was mentored by ${G.me.nm}`);return done(`You took ${m.nm} on. They will remember who gave them a start.`)}

@@ -28,8 +28,8 @@ STY.prj={gap:0,once:0,title:s=>s.d.tt||"A project of your own",scan:()=>[],
  ask(s){if(!s.open||G.off>=0)return null;const d=s.d,st=s.stg,inc=prjInc(s),fl=crewOf("fund"),cn=crewOf("door");if(d.done||st>3)return null;
   const O=[];
   if(st==0){O.push({id:"hear",l:"Make your case at a public hearing (1 slot)"});O.push({id:"spon",l:inc?`Ask ${inc.nm} to sponsor it`:"Ask a council member to sponsor it",lock:sxLock(!!inc,"there is no one to ask")});O.push({id:"law",l:"Hire a land-use lawyer ($2k)",lock:sxLock(G.cash>=2,"you do not have $2k")})}
-  if(st==1){O.push({id:"fund",l:fl&&prjEffort(fl)>0?`Have ${fl.m.nm}’s finance committee raise it`:"Hold a fundraiser for it (1 slot)"});O.push({id:"gnt",l:`Ask the ${GNAME(prjG(s))} for a grant`});O.push({id:"cut",l:"Scale it back to what you can afford"})}
-  if(st==2){O.push({id:"kit",l:"Sit down with the opponents, one kitchen table at a time (1 slot)"});O.push({id:"rally",l:cn&&prjEffort(cn)>0?`Have ${cn.m.nm}’s canvassers turn out supporters`:"Turn out supporters yourself (1 slot)"});O.push({id:"push",l:"Keep building and let them complain"})}
+  if(st==1){O.push({id:"fund",actor:fl&&prjEffort(fl)>0?fl.m.id:0,l:fl&&prjEffort(fl)>0?`Have ${fl.m.nm}’s finance committee raise it`:"Hold a fundraiser for it (1 slot)"});O.push({id:"gnt",l:`Ask the ${GNAME(prjG(s))} for a grant`});O.push({id:"cut",l:"Scale it back to what you can afford"})}
+  if(st==2){O.push({id:"kit",l:"Sit down with the opponents, one kitchen table at a time (1 slot)"});O.push({id:"rally",actor:cn&&prjEffort(cn)>0?cn.m.id:0,l:cn&&prjEffort(cn)>0?`Have ${cn.m.nm}’s canvassers turn out supporters`:"Turn out supporters yourself (1 slot)"});O.push({id:"push",l:"Keep building and let them complain"})}
   if(st==3){O.push({id:"share",l:inc?`Invite ${inc.nm} to cut the ribbon with you`:"Invite local officials to the opening"});O.push({id:"own",l:"Hold it with the volunteers and neighbors only"})}
   return{t:d.tt,body:`${PJS[st][1](s)} Stage ${st+1} of 4: ${PJS[st][0].toLowerCase()}.`,why:"Each choice changes the odds that the project opens and who gets the credit. Nothing here buys a result: a project that skips the hard conversations tends to stall.",dl:2,opts:O}},
  act(s,oid){if(!s.open||G.off>=0||s.d.done||!STY.prj.ask(s)?.opts.some(o=>o.id===oid&&!o.lock))return false;const d=s.d,o=oo(),me=G.me,inc=prjInc(s),g=G.grp[prjG(s)],ok=t=>{d.done=1;return t},fl=crewOf("fund"),cn=crewOf("door");
@@ -45,4 +45,4 @@ STY.prj={gap:0,once:0,title:s=>s.d.tt||"A project of your own",scan:()=>[],
   if(oid=="share"){d.shared=1;d.q+=.5;d.sg=inc?1:0;return ok(`${inc?inc.nm:"The county"} has agreed to stand beside you if it opens. Nothing is promised to anyone until opening day comes.`)}
   if(oid=="own"){d.shared=0;d.q+=.3;d.sg=inc?-1:0;return ok("You will hold the opening with the volunteers and neighbors only, if it gets that far.")}
   return false},
- auto(s){s.d.q-=.6;s.d.done=1;return"the decision was made for you, and not well."}};
+ auto(s){if(G.off>=0)return "the project passed to the volunteers when you took office.";s.d.q-=.6;s.d.done=1;return"the decision was made for you, and not well."}};
