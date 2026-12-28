@@ -104,7 +104,7 @@ function rkFrame(v,body){
 // The campaign file: everything the shipped Elections screen shows that a variant's own board does not.
 function rkFull(d){
  const {C,me}=d,ap=(G.apH||[]).slice(-24),mv=[],bits=[];
- if(d.inR){const b=campaignBriefH(C,d.pwhy);if(b)bits.push(b)}
+ if(d.inR){const b=campaignBriefH(C,d.pwhy,d.gp);if(b)bits.push(b)}
  if(d.primary)bits.push(primH(C,me,d.pst,d.pwhy));
  if(C.ind&&C.ind!==me)bits.push(`<div class="c"><h3>Third-party candidate</h3>${candH(C,C.ind)}<small class="m">An independent splits the vote${C.ind.ideo*(me.p=="D"?-1:1)>0?" against your party’s side":""}.</small></div>`);
  if(C.prim&&C.prim[me.p])bits.push(`<div class="c"><h3>${PN(me.p)} primary result</h3>${C.prim[me.p].rounds.map(r=>`<div class="n"><small class="m">${esc(r.n)}</small> ${r.res.map(x=>`${esc((who(x.id)||{nm:"?"}).nm)} ${f1(x.sh)}%`).join(" · ")}${r.drop?` <small class="m">(${esc((who(r.drop[0])||{nm:""}).nm)} withdraws)</small>`:""}</div>`).join("")}</div>`);

@@ -66,7 +66,7 @@ function elPollData(C) {
     // rival of their own party; the November matchup above is a separate, clearly labelled what-if with the player as nominee.
     let prim = null;
     if (C.ph === "prim" && !pe && me.aff !== "I") {
-      try { const R = pwRace(), b = pwBallot(R, pwTrue()), you = b.field.find(c => c.you), rv = b.mainOpp, smp = pwSample(R); if (you && rv) prim = { you: you.sh, rival: rv.sh, und: b.und, moe: smp.moe, n: smp.n, rv: who(rv.id) || C.hop[me.p].find(x => x !== me) || null }; } catch (e) { prim = null; }
+      try { const R = pwRace(), b = pwBallot(R, pwTrue()), you = b.field.find(c => c.you), rv = b.mainOpp, smp = pwSample(R); const k = 100 / Math.max(1, 100 - b.und); if (you && rv) prim = { you: you.sh * k, rival: rv.sh * k, und: b.und, moe: smp.moe, n: smp.n, rv: who(rv.id) || C.hop[me.p].find(x => x !== me) || null }; } catch (e) { prim = null; }
     }
     const pub = C.ph === "prim" || pe ? null : pwPub(C);
     if (pub && pub.rows.length > 1) hist.splice(0, hist.length, ...pub.rows.map(x => [x.q, x.two]));
@@ -121,7 +121,7 @@ function elOfficeDetail(v, k, nx) {
   const okMark = x => `<li class="${x.ok ? "el-ok" : "el-no"}"><span aria-hidden="true">${x.ok ? "✓" : "✗"}</span><div><b>${esc(x.t)}</b><small>${x.need ? `${esc(String(x.have))} / ${esc(String(x.need))}` : esc(String(x.have))}${x.note ? " — " + esc(x.note) : ""}</small></div></li>`;
   const viabBars = vv.items.length ? vv.items.map(i => `<div class="el-vbar"><div><span>${esc(i.t)}</span><b>${i.need ? `${esc(String(i.have))} / ${esc(String(i.need))}` : esc(String(i.have))}</b></div><div class="el-meter"><i style="width:${Math.round(cl(i.fr || 0, 0, 1) * 100)}%"></i></div></div>`).join("") + `<small class="el-note">Nothing here is required. Experience, recognition, money and endorsements decide how voters see you.</small>` + viabAdviceH(k, "el-note") : `<small class="el-note">${k === "seat" ? "Incumbency and your record carry into the race." : ""}</small>`;
   const outlook = a.ok && typeof outlookOf === "function" ? (() => { const x = outlookOf(k, nx); return `<div class="el-fact"><span>Outlook</span><b>${esc(x.lbl)}</b><small>${esc(x.why.join("; "))}.</small></div>`; })() : "";
-  return `<section class="el-panel el-detail" aria-labelledby="el-detail-title"><header class="el-ph"><div class="el-ph-t"><span class="el-kicker">Office brief</span><h2 id="el-detail-title">${esc(o.t)}</h2></div><span class="el-ph-meta">${esc(calTerm(G.home, k) || o.term)}</span></header><p class="el-lede">${esc(a.why)}</p><div class="el-detail-grid"><div><h3 class="el-subhead">Powers of the office</h3><ul class="el-bullets">${o.pw.map(t => `<li>${esc(t)}</li>`).join("")}</ul><h3 class="el-subhead">Legal eligibility <small>not a measure of ability</small></h3><ul class="el-check">${lg.items.map(okMark).join("")}</ul><small class="el-note">${esc(o.law)}</small><h3 class="el-subhead">The race</h3><div class="el-facts"><div class="el-fact"><span>Constituency</span><b>${esc(distOf(k, nx))}</b></div>${outlook}<div class="el-fact"><span>Incumbent</span><b>${who2}</b></div>${inc && !inc.P && inc.p == G.me.p && G.off < 0 ? `<div class="el-fact el-wide"><span>First contest</span><b>The ${esc(PN(G.me.p))} primary</b><small>That seat is held by a member of your own party, so the incumbent is your first opponent.</small></div>` : ""}<div class="el-fact el-wide"><span>${G.camp && G.camp.k === k && G.camp.yr === nx && !G.camp.dead ? "Current opponents" : "Potential opponents"}</span><b>${fld.length ? fld.map(x => `${esc(x.nm)} <small>(${esc(x.p)})</small>`).join(", ") : `<small>${k === "gov" || k === "pres" ? "No one has said anything yet." : "No named challengers are known yet."}</small>`}</b></div></div></div><div><h3 class="el-subhead">Political viability · <b>${esc(lg.ok ? vv.lbl : (lg.perm ? "barred by law" : "cannot run yet"))}</b></h3><div class="el-vbars">${viabBars}</div><h3 class="el-subhead">Calendar</h3><div class="el-facts el-facts-3">${dates}</div></div></div>${X ? `<div class="el-leader-reply"><h3 class="el-subhead">What party leaders told you <small>(${esc(qlab(X.q))})</small></h3>${X.rep.map(r => `<div class="el-reply"><b>${esc(r.nm)}</b> ${esc(r.t)}.</div>`).join("")}</div>` : ""}<div class="el-detail-act">${act}</div></section>`;
+  return `<section class="el-panel el-detail" aria-labelledby="el-detail-title"><header class="el-ph"><div class="el-ph-t"><span class="el-kicker">Office brief</span><h2 id="el-detail-title">${esc(o.t)}</h2></div><span class="el-ph-meta">${esc(calTerm(G.home, k) || o.term)}</span></header><p class="el-lede">${esc(a.why)}</p><div class="el-detail-grid"><div><h3 class="el-subhead">Powers of the office</h3><ul class="el-bullets">${o.pw.map(t => `<li>${esc(t)}</li>`).join("")}</ul><h3 class="el-subhead">Legal eligibility <small>not a measure of ability</small></h3><ul class="el-check">${lg.items.map(okMark).join("")}</ul><small class="el-note">${esc(o.law)}</small><h3 class="el-subhead">The race</h3><div class="el-facts"><div class="el-fact"><span>Constituency</span><b>${esc(distOf(k, nx))}</b></div>${outlook}<div class="el-fact"><span>Incumbent</span><b>${who2}</b></div>${live || over ? "" : (x => x ? `<div class="el-fact el-wide"><span>First contest</span><b>The ${esc(PN(G.me.p))} primary, about ${x.you}% to ${x.them}% if held today</b><small>${esc(x.t)}</small></div>` : "")(primAhead(k, nx))}<div class="el-fact el-wide"><span>${G.camp && G.camp.k === k && G.camp.yr === nx && !G.camp.dead ? "Current opponents" : "Potential opponents"}</span><b>${fld.length ? fld.map(x => `${esc(x.nm)} <small>(${esc(x.p)})</small>`).join(", ") : `<small>${k === "gov" || k === "pres" ? "No one has said anything yet." : "No named challengers are known yet."}</small>`}</b></div></div></div><div><h3 class="el-subhead">Political viability · <b>${esc(lg.ok ? vv.lbl : (lg.perm ? "barred by law" : "cannot run yet"))}</b></h3><div class="el-vbars">${viabBars}</div><h3 class="el-subhead">Calendar</h3><div class="el-facts el-facts-3">${dates}</div></div></div>${X ? `<div class="el-leader-reply"><h3 class="el-subhead">What party leaders told you <small>(${esc(qlab(X.q))})</small></h3>${X.rep.map(r => `<div class="el-reply"><b>${esc(r.nm)}</b> ${esc(r.t)}.</div>`).join("")}</div>` : ""}<div class="el-detail-act">${act}</div></section>`;
 }
 function elFilingH(v, nx) {
   const C = G.camp, me = G.me, live = elLive(C), over = elOver(C);
@@ -222,7 +222,7 @@ function elPrimaryVersusH(C, d, ph) {
   const mg = 2 * pm.moe, sure = gap <= mg ? `The margin of error on a lead is about ±${f1(mg)} points, so this is within it: either candidate could be ahead.` : `The margin of error on a lead is about ±${f1(mg)} points; this lead is outside it, but about one poll in twenty still misses by more.`;
   const side = (c, v, cls, tag) => `<button type="button" class="vs-c ${cls}" onclick="openPro(${c.id})" aria-label="Open dossier for ${esc(c.nm)}"><span class="vs-face">${portrait(c, 104)}</span><span class="vs-name">${esc(c.nm)}</span><small>${pb2(c.p)} ${esc(tag)}</small><b class="vs-fig">${f1(v)}<small>%</small></b></button>`;
   const gen = d.genOpp && d.genOpp !== me ? `<p class="vs-cond">If you win the nomination, the November matchup against ${esc(d.genOpp.nm)} (${PN(d.genOpp.p)}) polls ${f1(d.sh)}% to ${f1(100 - d.sh)}% for you, ±${f1(d.moe)} points. That is a different race.</p>` : "";
-  return `<section class="el-vs is-primary ${ahead && !even ? "is-ahead" : even ? "is-even" : "is-behind"}" aria-label="Primary head to head"><div class="vs-top"><span class="vs-kick">Primary standing: ${PN(me.p)} nomination</span><span class="vs-when">${esc(when)}</span></div><div class="vs-row">${side(me, pm.you, "vs-me", "You")}<div class="vs-mid"><div class="vs-verdict">${verdict}</div><div class="vs-bar" role="img" aria-label="${esc(verdict)}"><i class="vs-a" style="width:${my.toFixed(1)}%"></i><i class="vs-b" style="width:${(100 - my).toFixed(1)}%"></i><u></u></div><small class="vs-note">Primary poll of ${pm.n} voters, ±${f1(pm.moe)} points; ${Math.round(pm.und)}% undecided. ${sure} It cannot see turnout or late deciders.</small></div>${side(rv, pm.rival, "vs-opp", C.seat === rv ? "Incumbent" : "Rival")}</div>${gen}</section>`;
+  return `<section class="el-vs is-primary ${ahead && !even ? "is-ahead" : even ? "is-even" : "is-behind"}" aria-label="Primary head to head"><div class="vs-top"><span class="vs-kick">Primary standing: ${PN(me.p)} nomination</span><span class="vs-when">${esc(when)}</span></div><div class="vs-row">${side(me, pm.you, "vs-me", "You")}<div class="vs-mid"><div class="vs-verdict">${verdict}</div><div class="vs-bar" role="img" aria-label="${esc(verdict)}"><i class="vs-a" style="width:${my.toFixed(1)}%"></i><i class="vs-b" style="width:${(100 - my).toFixed(1)}%"></i><u></u></div><small class="vs-note">Primary poll of ${pm.n} voters, ±${f1(pm.moe)} points, counting those who have decided; ${Math.round(pm.und)}% have not. ${sure} It cannot see turnout or late deciders.</small></div>${side(rv, pm.rival, "vs-opp", C.seat === rv ? "Incumbent" : "Rival")}</div>${gen}</section>`;
 }
 function cpVersusTop() { try { const C = G.camp; return C && elLive(C) ? elVersusH(C, elPollData(C)) : ""; } catch (e) { return ""; } }
 function elOpponentsH(v, C) {
@@ -322,8 +322,8 @@ function elActionsH(v, C) {
   }
   return watch + `<section id="campaign" class="el-panel el-actions el-v-a" aria-labelledby="campaign-title">${elPanelOpen(v, "campaign", "Campaign desk", "Campaign actions", esc(meta))}${intro}<div class="el-act-grid">${blocks.map(b => `<div class="el-act-item"><div class="el-act-line"><b>${esc(b.title)}</b><span class="el-act-row">${b.buttons}</span></div><small>${esc(b.copy)}</small></div>`).join("")}</div></section>`;
 }
-function elBriefFoldH(v, C, pwhy) {
-  const brief = typeof campaignBriefH === "function" ? campaignBriefH(C, pwhy) : "";
+function elBriefFoldH(v, C, pwhy, gp) {
+  const brief = typeof campaignBriefH === "function" ? campaignBriefH(C, pwhy, gp) : "";
   if (!brief) return "";
   const q = G.n.q, primary = C.ph === "prim" && C.ind !== G.me, limit = primary ? (C.yr - 2027) * 4 + 1 : (C.yr - 2027) * 4 + 3, left = Math.max(0, limit - q);
   return `<details class="el-fold el-brief-fold"><summary><span class="el-fold-title">Suggested priorities</span><small>Campaign strategy · ${left} quarter${left === 1 ? "" : "s"} to the ${primary ? "primary" : "general election"} · suggestions, not guarantees</small></summary><div class="el-fold-body el-brief">${brief}</div></details>`;
@@ -404,7 +404,7 @@ function elDesignA() {
      ${live ? elPollH("A", C, poll) : ""}
      ${live ? elActionsH("A", C) : ""}
      ${live ? elPrimaryBlock(C) : ""}
-     ${live ? elBriefFoldH("A", C, pwhy) : ""}
+     ${live ? elBriefFoldH("A", C, pwhy, poll && poll.gp) : ""}
      ${live ? elEndorseH("A", C) : ""}
      ${live ? elStaffH("A", C) : hqRetainedH(C)}
     </main>
@@ -431,7 +431,7 @@ function elDesignB() {
       ${live ? `<div class="el-b-spread">${elPollH("B", C, poll)}${elOpponentsH("B", C)}</div>` : ""}
       ${live ? elPrimaryBlock(C) : ""}
       ${live ? elActionsH("B", C) : ""}
-      ${live ? elBriefFoldH("B", C, pwhy) : ""}
+      ${live ? elBriefFoldH("B", C, pwhy, poll && poll.gp) : ""}
       ${live ? elEndorseH("B", C) : ""}
       ${live ? elStaffH("B", C) : hqRetainedH(C)}
      </main>
@@ -457,7 +457,7 @@ function elDesignC() {
      ${live ? `<div class="el-c-duo">${elPollH("C", C, poll)}${elOpponentsH("C", C)}</div>` : ""}
      ${live ? elActionsH("C", C) : ""}
      ${live ? elPrimaryBlock(C) : ""}
-     ${live ? elBriefFoldH("C", C, pwhy) : ""}
+     ${live ? elBriefFoldH("C", C, pwhy, poll && poll.gp) : ""}
      ${live ? elContextH("C", C) : elContextNoCampH("C")}
     </main>
     <aside class="el-c-rail" aria-label="Operations rail">
@@ -545,10 +545,11 @@ function cpRoadH() {
   }
   if (!rows.length) return "";
   const first = rows.filter(r => r.st == "open" || r.st == "fix" || (r.st == "held" && !r.lim)).map(r => ({ r, y: ys[r.ups.findIndex((u, i) => u && !(r.capped && r.capped[i]))] })).filter(x => x.y).sort((a, b) => a.y - b.y || ({ held: 0, open: 1, fix: 2 }[a.r.st] - { held: 0, open: 1, fix: 2 }[b.r.st]))[0];
-  const head = first ? `Your next chance: ${first.r.t}, ${first.y}` : "No race is open to you in the next ten years";
+  const run = G.camp && elLive(G.camp) ? G.camp : null, runK = run ? contestOffice(run) : first ? first.r.k : "";
+  const head = run ? `You are running for ${klObj(runK)}, ${run.yr}` : first ? `Your next chance: ${first.r.t}, ${first.y}` : "No race is open to you in the next ten years";
   const th = ys.map((y, i) => `<th scope="col" class="${i == 0 ? "now" : ""}">${y}</th>`).join("");
   const body = rows.map(r => `<tr class="cpr-${r.st}"><th scope="row">${esc(r.t)}<small>${r.why}</small></th>${r.ups.map((u, i) => `<td class="${i == 0 ? "now" : ""}">${u ? `<i class="cp-dot cp-${r.capped && r.capped[i] ? "barred" : r.st}" title="${esc(r.t)}, ${ys[i]}: ${r.capped && r.capped[i] ? "term limit reached" : r.full || r.why}"></i><span class="cp-sr">${r.why}</span>` : ""}</td>`).join("")}</tr>`).join("");
-  return `<section class="cp cp-road" aria-labelledby="cp-road-t"><header class="cp-road-h"><div><span class="cp-kick">The road ahead</span><h2 id="cp-road-t">${esc(head)}</h2></div>${cpMapH(first && first.r.k == "pres" ? "all" : [], { zoom: !(first && first.r.k == "pres"), label: "Where your next race is held", cap: first ? (first.r.k == "pres" ? "A presidential race is national" : sn(G.home) + " is where you would run") : sn(G.home) })}</header><div class="cp-scroll"><table><caption class="cp-sr">Election years for each office over the next ten years. A dot is a general election.</caption><thead><tr><td></td>${th}</tr></thead><tbody>${body}</tbody></table></div><footer class="cp-leg"><span><i class="cp-dot cp-held"></i>You hold it</span><span><i class="cp-dot cp-open"></i>Open to you</span><span><i class="cp-dot cp-fix"></i>Open once you pay or collect signatures</span><span><i class="cp-dot cp-wait"></i>Cannot run yet</span><span><i class="cp-dot cp-barred"></i>Barred by law</span><small>Eligibility is shown as of today.</small></footer></section>`;
+  return `<section class="cp cp-road" aria-labelledby="cp-road-t"><header class="cp-road-h"><div><span class="cp-kick">The road ahead</span><h2 id="cp-road-t">${esc(head)}</h2></div>${cpMapH(runK == "pres" ? "all" : [], { zoom: runK != "pres", label: "Where your next race is held", cap: runK ? (runK == "pres" ? "A presidential race is national" : sn(G.home) + (run ? " is where you are running" : " is where you would run")) : sn(G.home) })}</header><div class="cp-scroll"><table><caption class="cp-sr">Election years for each office over the next ten years. A dot is a general election.</caption><thead><tr><td></td>${th}</tr></thead><tbody>${body}</tbody></table></div><footer class="cp-leg"><span><i class="cp-dot cp-held"></i>You hold it</span><span><i class="cp-dot cp-open"></i>Open to you</span><span><i class="cp-dot cp-fix"></i>Open once you pay or collect signatures</span><span><i class="cp-dot cp-wait"></i>Cannot run yet</span><span><i class="cp-dot cp-barred"></i>Barred by law</span><small>Eligibility is shown as of today.</small></footer></section>`;
 }
 function cpCareerH() {
   const ms = G.ms || [], held = cpHeld(), me = G.me, yr = x => (String(x.q).match(/\d{4}/) || [""])[0];

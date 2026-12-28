@@ -19,19 +19,25 @@ function primH(C,me,pst,pwhy){const p=me.p,field=(C.hop[p]||[]).slice().sort((a,
  ${gaps?`<h3 class="ch" style="margin-top:12px">Where the primary is decided</h3><p class="m" style="margin:2px 0 4px">Against <b>${esc(pwhy.lead.nm)}</b>, these are the largest differences the party weighs. Each figure is the share you would gain if you were level with them on that measure today.</p>${gaps}`:""}
  ${my<1?`<p class="m" style="margin-top:8px">Nothing here can be bought in a single quarter: recognition, organization and endorsements are built over several, and a challenger who does that becomes credible.</p>`:""}</div>`}
 // Campaign strategy is a briefing, not a hidden difficulty adjustment. All actions use existing handlers.
-function campaignBriefH(C,pwhy){
+function campaignBriefH(C,pwhy,gp){
  const s=C.cs&&C.cs[G.me.id];if(!s||!inRace(C))return "";
  const q=G.n.q,b=(C.yr-2027)*4,primary=C.ph==="prim"&&C.ind!==G.me,limit=primary?b+(typeof priQc=="function"?priQc(C):1):b+3;
- const cost=adAmt(C,0,"nat"),gap=pwhy?.rows?.find(r=>["nid","fav","ad","gnd","end","party"].includes(r.k));
- const choices=[],add=(t,d,action,disabled=false)=>choices.push({t,d,action,disabled});
- if(G.cap>0&&G.cash<cost+ hqPayroll(C))add("Raise campaign funds","Reserve enough money for field work and staff payroll.","fund()");
- // The advice prices the buy that answers the largest gap: the largest tier the account can pay, or the smallest with what is missing. A gap money cannot close (party standing, endorsements) says so.
- const bestT=f=>{for(const t of[2,1,0]){const o=f(t);if(o&&!o.reason)return[t,o]}return[0,f(0)]};
- const price=(what,p,ou)=>what+", "+mny(p.cost)+(ou?", about "+sg(ou.now)+" points of your primary vote now and "+sg(ou.fin)+" by the primary":"")+(p.reason?"; you have "+mny(G.cash)+", so raise funds first":"");
- const field=primary&&gap?.k==="gnd",air=primary&&!field;let fix="";
- if(field||s.gnd<20){const[t,p]=bestT(t=>fieldOffer(C,s,t));if(field)fix="What helps: "+price("paid organizers",p,fieldOutlook(C,t))+".";add("Strengthen field organization",`${mny(p.cost)} of paid organizers adds ${f1(p.gain)} points to your ground game now; 35% fades each quarter.`,"fieldBuy("+t+")",!!p.reason)}
+ const gap=pwhy?.rows?.find(r=>["nid","fav","ad","gnd","end","party"].includes(r.k)),choices=[],add=(t,d,action,disabled=false)=>choices.push({t,d,action,disabled});
+ // The advice names a buy only if it still counts on the day voters decide: the best one the account can pay for; else the cheapest and whether fundraising can reach it; else, early on, why the money should wait.
+ const left=limit-q,end=primary?"the primary":"election day",buys=bestBuys(C,undefined,gp),best=buys.find(x=>x.ok),low=L=>L.reduce((a,x)=>!a||x.cost<a.cost?x:a,null),wait=!buys.length&&left>1?bestBuys(C,1,gp):[],later=wait.find(x=>x.ok)||low(wait),
+  of=x=>x.st?" points in "+sn(x.st):x.prim?" points of your primary vote":" points",what=x=>x.kind==="field"?"paid organizers":"record ads"+(x.st?" in "+sn(x.st):""),say=x=>what(x)+", "+mny(x.cost)+", about "+sg(x.now)+of(x)+" now and "+sg(x.fin)+" by "+end,
+  call=fundAmt(contestOffice(C),.5),reach=x=>Math.ceil((x.cost-G.cash)/Math.max(.01,call))<=Math.max(1,G.cap)*Math.max(1,left),aim=best?null:low(buys);
+ // The same buy in the last quarter before the vote, when holding the money is worth clearly more.
+ const held=best&&left>1?bestBuys(C,1,gp).find(x=>x.kind===best.kind&&x.t===best.t&&x.st===best.st):null;
+ let fix=best?"What helps for the money you have: "+say(best)+"."+(held&&held.fin>=1.5*best.fin?" Bought in the last quarter before "+end+" instead, it would be worth about "+sg(held.fin)+".":"")
+  :aim&&reach(aim)?"You cannot pay for a useful buy yet. The cheapest is "+say(aim)+". You have "+mny(G.cash)+", and a fundraising slot brings in about "+mny(call)+"."
+  :later?"It is too early to spend: ads and organizers bought now would mostly fade before "+end+". Raise money and hold it. In the last quarter before "+end+", "+what(later)+" for "+mny(later.cost)+" would be worth about "+sg(later.fin)+of(later)+"."
+  :"No buy within your reach would move the vote by "+end+". Spend your time on voters, endorsements and debate preparation.";
+ if(C.k==="pres"&&!primary&&G.cash>0)fix+=" Money you keep buys ads in the last week at 50% higher rates"+(HQ().mgr?".":", spread across the whole country.");
+ if(G.cap>0&&(!best||G.cash<best.cost+hqPayroll(C)))add("Raise campaign funds","Reserve enough money for field work and staff payroll.","fund()");
+ if(best?.kind==="field")add("Strengthen field organization",`${mny(best.cost)} of paid organizers: ${sg(best.now)}${of(best)} now, ${sg(best.fin)} by ${end}; 35% fades each quarter.`,"fieldBuy("+best.t+")");
  if(primary&&gap?.k==="end")add("Pursue endorsements","Open campaign activities to ask available political and community backers.","jumpCamp()");
- if(air){const[t,o]=bestT(t=>campaignAdQuote(C,"rec",t,"nat",null));fix=(["ad","fav","nid"].includes(gap?.k)?"What helps: ":gap?"Money does not close that gap directly, but it can raise your vote elsewhere: ":"Money can still help: ")+price("record ads",o,adOutlook(C,"rec",t,"nat",null))+".";add("Buy record advertising",`${mny(o.cost)}; exposure fades each quarter.`,"adBuy('rec',"+t+")",!!o.reason)}
+ if(best?.kind==="ad")add("Buy record advertising",`${mny(best.cost)}${best.st?" in "+sn(best.st):""}: ${sg(best.now)}${of(best)} now, ${sg(best.fin)} by ${end}; half fades each quarter.`,"adBuy('rec',"+best.t+(best.st?",'"+best.st+"'":"")+")");
  if(!C.debated&&q<=b+2&&q>=b&&s.prep<2)add("Prepare for the debate","Each preparation session costs one schedule slot.","prepDebate()",G.cap<1);
  add("Meet voters",outreachDesc(C,1),"outreach()",G.cap<1);
  add("Review your campaign","Compare activities, staff costs, endorsements and the current race.","jumpCamp()");
@@ -61,7 +67,7 @@ function vE(){const C=G.camp,me=G.me,nx=NEXTY(),o=runOpts(nx),ap=(G.apH||[]).sli
  const riv=pr?(pe?[cand(C,"D"),cand(C,"R")].filter(Boolean):C.hop[me.p].filter(x=>x!==me)):[C.nom.D,C.nom.R,C.ind].filter(x=>x&&x!==me);
  const pst=pr?primShares(C,C.hop[me.p],me.p):{},pwhy=pr&&inR&&!pe?whyPrimary(C,me.p):null;
  const locks=campaignSchedule(C,s),mv=(C.mv||[]).map(m=>`${esc(m[0])} ${sg(m[1])}`).join(" · ");
- return`<div class="cols"><div>${head}${G.en&&G.en.mine&&G.en.yr===C.yr?officialH():""}${inR?campaignBriefH(C,pwhy):""}${pr&&inR&&!pe?primH(C,me,pst,pwhy):""}
+ return`<div class="cols"><div>${head}${G.en&&G.en.mine&&G.en.yr===C.yr?officialH():""}${inR?campaignBriefH(C,pwhy,gp):""}${pr&&inR&&!pe?primH(C,me,pst,pwhy):""}
  <div class="c"><h3>${ic("chart",14)} ${C.k=="pres"?"National race":"The race"}${C.dead?" (over)":""}</h3>${!inR?`<p class="m"><b>${C.out=="primary"?"You lost the primary.":"You are not on the November ballot."}</b> ${C.nom[me.p]?`${esc(C.nom[me.p].nm)} carries your party.`:""}</p>`:`<div class="row"><div><small class="m">${C.k=="pres"?(C.ind?"Projected electoral votes · three-way model":"Projected: your party’s electoral votes"):C.ind?"Three-way decided-voter model estimate":pr?"If you win the nomination: polling against the likely opponent":"Polling estimate"}</small><b class="big">${C.k=="pres"?gp.ev+" EV":shN(sh)}</b><small class="m">${C.k=="pres"?`${gp.tossups} in toss-up states · 270 to win`:C.ind?"Three-way model · not a published poll":`±${f1(p.moe)} points · two-party vote`}</small></div>${gauge(C.k=="pres"?gp.ev:sh,C.k=="pres"?538:100,pr?"General-election polling estimate, if you win the nomination":C.ind?"Three-way general-election model estimate":"Polling estimate",(C.k=="pres"?gp.ev>=270:C.ind?sh>=100*Math.max(...Object.entries(p.V).filter(([k])=>k!==(pe?"I":me.p)).map(([,v])=>v)):sh>=50)?"var(--ok)":"var(--no)")}</div>
  ${!C.ind&&C.hist?.length>1?lineChart([{n:"Polling",c:"var(--br)",d:C.hist.map(x=>me.p=="D"?x[1]:100-x[1])}],{min:30,max:70,h:120,labels:C.hist.map(x=>qlab(x[0])),title:"Polling trend"}):""}
  <p class="m">${!C.ind?(mv?`Since last quarter: ${mv}${nomAsMe(C)?" (points of your primary share)":""}.`:"Little has moved since last quarter."):""} ${C.ind?"See Poll Watch for all candidates and undecided voters.":nomAsMe(C)?"":esc(why((C.k=="pres"?shareOf(C,{st:G.home,dl:G.S[G.home].lean,poll:1}):p).P,me.p=="D"?1:-1))}</p><p class="m"><small>Polls carry a margin of error and cannot see everything: turnout and late deciders only show on election night.</small></p>`}</div>

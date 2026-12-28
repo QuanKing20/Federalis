@@ -30,5 +30,5 @@ console.log(ok+" checks passed");if(fail.length){console.error("FAIL: "+fail.joi
  if(fail2.length){console.error("FAIL: "+fail2.join("; "));process.exit(1)}
  // the brief names the gap and a priced fix
  const txt=r("(()=>{G.cash=60;return campaignBriefH(G.camp,whyPrimary(G.camp,G.me.p))})()");
- if(!/(What helps|elsewhere|Money can still help): /.test(txt)||!/\$[\d.]+ (million|k)/.test(txt)){console.error("FAIL: the campaign brief does not name a priced fix: "+txt.replace(/<[^>]+>/g," ").slice(0,300));process.exit(1)}
+ if(!/What helps for the money you have: /.test(txt)||!/\$[\d.]+ (million|k)/.test(txt)){console.error("FAIL: the campaign brief does not name a priced fix: "+txt.replace(/<[^>]+>/g," ").slice(0,300));process.exit(1)}
  console.log("2 more checks passed")}

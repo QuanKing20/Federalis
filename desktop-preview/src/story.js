@@ -131,6 +131,8 @@ function sxTick0(){const X=G.sx;X.halt=null;if(typeof pfAssign=="function")pfAss
  // An out-of-office file cannot outlive the office. Election night stops the clock, so the
  // guard runs here rather than waiting on the story's own step to notice.
  for(const s of sxOpen())if(s.k==="out"&&G.off>=0)sxEnd(s,"You returned to office.");
+ // A state matter stays with the state when the player moves to Washington.
+ if(sxLv()=="F")for(const s of sxOpen())if(s.sc==G.home&&s.d&&s.d.l=="S")sxEnd(s,"You now serve in Washington, so this is for the state to settle.");
  for(const s of sxOpen()){const T=STY[s.k];if(!T)continue;if(s.pend&&!sxLiveAsk(s)&&s.sc==G.home){sxRetire(s,"No decisions remain available at this stage.");s.pend=0;delete s.askId;}try{T.step(s)}catch(e){sxEnd(s,"The story fizzled out.")}if(s.open&&!s.pend&&!(T.once&&s.act.length)&&!sxMuted(s))sxAsk(s,!s.asked&&T.urgent&&T.urgent(s))}
  if(q>=1)sxSpawn();for(const s of sxOpen())if(!s.asked&&!s.pend&&s.sc==G.home){const T=STY[s.k];sxAsk(s,T.urgent&&T.urgent(s))}
  intTick();chrTick();
