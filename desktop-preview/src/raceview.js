@@ -27,7 +27,7 @@ function rkPhase(C){if(C.sp){const q=G.n.q;return{steps:[["Special election call
  return{steps,cur,b,left:Math.max(0,(prim?b+1:b+3)-q),target:prim?"the primary":"the general election"}}
 function rkData(){
  const C=G.camp,me=G.me;if(!C)return null;
- const pr=C.ph=="prim",inR=!!inRace(C),pe=C.ind===me,pres=C.k=="pres",p=pres?null:pollOf(C),gp=pres?presPoll(C):null,s=C.cs&&C.cs[me.id]||null;
+ const pr=C.ph=="prim",inR=!!inRace(C),pe=C.ind===me,pres=C.k=="pres",p=pres?null:pollAsMe(C),gp=pres?presPoll(C):null,s=C.cs&&C.cs[me.id]||null;
  const sh=pres?gp.nat:C.ind?100*(p.V[pe?"I":me.p]||0):cl(me.p=="D"?p.sh:100-p.sh,0,100);
  const opp=typeof mainOpp==="function"?mainOpp(C):null;
  const riv=pr?(pe?[cand(C,"D"),cand(C,"R")].filter(Boolean):C.hop[me.p].filter(x=>x!==me)):[C.nom.D,C.nom.R,C.ind].filter(x=>x&&x!==me);
