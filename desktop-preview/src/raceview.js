@@ -59,6 +59,8 @@ function rkMoves(d){
   const row=adTiers(C).map(t=>{if(k==="fld"){const p=fieldOffer(C,s,t);return {lab:fieldOfferLabel(p,fieldOutlook(C,t)),act:`fieldBuy(${t})`,off:!!p.reason,why:p.reason,tip:p.reason?"":outlookTip(fieldOutlook(C,t)).trim()}}return {lab:mny(d.A(t))+(blocked||cash<d.A(t)?"":" · "+outlookShort(adOutlook(C,k,t,"nat",d.opp))+" points"),act:`adBuy('${k}',${t})`,off:blocked||cash<d.A(t),why:blocked?"No opponent to target.":cash<d.A(t)?`You have ${mny(cash)} in hand.`:"",tip:blocked?"":outlookTip(adOutlook(C,k,t,"nat",d.opp)).trim()}});
   add({k,grp:"Money",t:t0,d:blocked?"No opponent to target.":dsc,price:"money",tiers:row})}
  if(s){
+  add({k:"vol",grp:"Time",t:"Volunteer weekend",d:"No money needed: volunteers knock doors. Ground organization rises now and fades by about a third each quarter. Once a quarter.",price:"1 slot",act:"volunteerDrive()",off:cap<1||s.gv===G.n.q,why:s.gv===G.n.q?"Done this quarter.":slotWhy});
+  add({k:"press",grp:"Time",t:"Local press",d:"No money needed: pitch local papers, radio and stations. Raises name recognition, more when you have a record to show. Once a quarter.",price:"1 slot",act:"localPress()",off:cap<1||s.lp===G.n.q,why:s.lp===G.n.q?"Done this quarter.":slotWhy});
   add({k:"town",grp:"Time",t:"Town halls",d:"Listen to voters; standing, and what they care about.",price:"1 slot",act:"outreach()",off:cap<1,why:slotWhy});
   add({k:"debate",grp:"Time",t:"Debate preparation",d:debateClosed(C)||`${s.prep}/2 sessions done.`,price:"1 slot each",act:"prepDebate()",off:!!debateClosed(C)||cap<1||s.prep>=2,why:debateClosed(C)||(s.prep>=2?"Your team says you are as ready as you can be.":slotWhy)})}
  return out}
