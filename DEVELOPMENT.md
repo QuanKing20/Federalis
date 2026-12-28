@@ -22,6 +22,8 @@
 
 ## Dec 28: THE HANDBOOK, AND WHAT A GOVERNOR OR PRESIDENT SIGNS
 
+Follow-up: History shows only figures that fit the office (no roll calls or attendance for an executive who never cast one; requests that became law are counted apart), and its second column is filled when there are no votes to list. The signing sheet prints `unsgLine(b)` once the presidency change that defines it is merged. `execRec` kinds `u` (law without a signature) and `p` (died unsigned) have their lines ready in chamber-ch70.js; `unsgStep` must call them after the merge. Election night in a low window: the frame holds the whole result and its top can be reached. Test: launcher-record-1231.
+
 Also in this round: two browser checks that failed online on f4f9637aa (the Elections page was 8 px over its height limit because sections doubled their gaps; the words "At stake:" were pale on cream on the Office), nominee initials dark on dark, bill sheets side by side now start level, and a vetoed bill is tagged Veto, not Law, in History.
 
 Found by playing a governor and a President for two years each with the shipped buttons (the office itself was set by script).
