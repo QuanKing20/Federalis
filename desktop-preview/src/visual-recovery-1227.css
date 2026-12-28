@@ -382,3 +382,19 @@ html[data-graphics-sprint="1"] body .shell main.view[data-screen="Courts"] .cour
   html[data-graphics-sprint="1"] body .shell main.view button,
   html[data-graphics-sprint="1"] body .shell main.view a{transition:none!important}
 }
+
+/* Reserve title space and let the relationship summary span the full roster. */
+@media (max-width:1450px), (max-height:800px) {
+ html body .shell main#main-content.view[data-screen="People"] > header.scene:has(.people-strip .ps b) {
+  grid-template-columns:minmax(190px,1fr) minmax(0,3fr)!important;gap:8px 12px!important
+ }
+ html body .shell main#main-content.view[data-screen="People"] > header.scene .people-strip:has(.ps b) {
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;grid-area:1/2!important;width:100%!important;box-sizing:border-box!important;padding:8px!important
+ }
+ html body .shell main#main-content.view[data-screen="People"] > header.scene .people-strip .ps:has(b){width:100%!important;min-width:0!important;max-width:none!important}
+ html body .shell main#main-content.view[data-screen="People"] > header.scene .people-strip .ps:has(b) img.pf {width:58px!important;height:58px!important;margin-inline:auto}
+ html body .shell main#main-content.view[data-screen="People"] > header.scene:has(.people-strip .ps b) .people-summary {grid-column:1/-1!important;grid-row:2!important;width:100%!important;box-sizing:border-box}
+ html body .shell main#main-content.view[data-screen="People"] > header.scene:has(.people-strip .ps b) .scene-heading h2 {font-size:2.25rem!important;word-break:normal!important;overflow-wrap:normal!important}
+ html body .shell main#main-content.view[data-screen="People"] > header.scene:has(.people-strip .ps b) > .people-head-sum {grid-column:1/-1!important;max-width:none!important;min-width:0!important;width:100%!important}
+ html body .shell main#main-content.view[data-screen="People"] > header.scene .people-head-sum .relationship-labels {display:flex!important;flex-wrap:wrap!important;gap:6px 20px!important}
+}
