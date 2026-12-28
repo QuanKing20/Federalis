@@ -1,6 +1,6 @@
 # Republic: Political Sandbox — project instructions
 
-> **Mandatory first read:** [Permanent owner directive and team handbook](docs/OWNER-DIRECTIVE.md). It governs team ownership, autonomous next assignments, costs, QA, artwork and communication. Existing technical invariants below remain in force. Where older milestone notes prohibit binary art or describe a procedural-only portrait engine, the approved curated painted portrait library is the specific exception; ChatGPT owns its integration. The owner retains final merge and spending approval. Read the latest repository evidence rather than treating historical milestone notes as current implementation status.
+> **Mandatory first read:** [Permanent owner directive and team handbook](docs/OWNER-DIRECTIVE.md). It governs team ownership, autonomous next assignments, costs, QA, artwork and communication. Existing technical invariants below remain in force. Where older milestone notes prohibit binary art or describe a procedural-only portrait engine, the approved portrait library is the specific exception. Portraits now use the campaign-poster style and mass portrait production is frozen (owner decision, December 28, 2026). The owner retains final merge and spending approval. Read the latest repository evidence rather than treating historical milestone notes as current implementation status.
 
 The owner has NO programming experience and a Claude Pro budget only. Act independently, keep explanations short, never add paid services/APIs, and always give plain "how to run it" steps for user-visible changes.
 

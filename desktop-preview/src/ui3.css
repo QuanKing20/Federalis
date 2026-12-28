@@ -1965,3 +1965,16 @@ html body details.how{margin-top:8px}html body details.how summary{cursor:pointe
 @media(max-width:1000px){.dfstart-grid{grid-template-columns:1fr}}
 /* National environment note (setup party step and Elections tab) */
 .ng-tide{margin:10px 0 0;line-height:1.45}.tide-note{margin:0 0 12px}.tide-note h3{margin:0 0 6px}.tide-note p{margin:0}
+/* Campaign-poster portraits: party ink is applied live (filters are written by pface.js). */
+img.pt.pf.pfp-D{filter:url(#pfpD)!important}
+.pfo:hover img.pt.pf.pfp-D{filter:url(#pfpD) brightness(1.08)!important}
+img.pt.pf.pfp-R{filter:url(#pfpR)!important}
+.pfo:hover img.pt.pf.pfp-R{filter:url(#pfpR) brightness(1.08)!important}
+img.pt.pf.pfp-I{filter:url(#pfpI)!important}
+.pfo:hover img.pt.pf.pfp-I{filter:url(#pfpI) brightness(1.08)!important}
+img.pt.pf.pfp-N{filter:url(#pfpN)!important}
+.pfo:hover img.pt.pf.pfp-N{filter:url(#pfpN) brightness(1.08)!important}
+/* Earned nicknames and the dealing with you that matters most (mdNick, mdBetween in mind.js). */
+em.md-nick,.md-nick b{font-family:var(--serif);font-style:italic;font-weight:400;color:#efc986}
+em.md-nick{font-size:15px;line-height:1.3}p.md-nick{margin:0 0 12px}.md-nick b{font-size:21px;margin-right:6px}
+q.md-between{quotes:none;font-size:13px;line-height:1.35;color:#cfe3d6}q.md-between[data-w=bad]{color:#f3b3a6}

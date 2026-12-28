@@ -177,7 +177,8 @@
       (deferDetails ? `<span class="r80-who"><b>${safe(m.nm)}</b></span>` : rowContent(m,ch,ro)) + "</button></li>";
   }
   function rowContent(m,ch,ro=roleOf(m,ch)) {
-    const name = `<span class="r80-who"><b>${safe(m.nm)}</b><small>${safe(m.job || "Public life")} · ${Number(m.yrs || 0)} year${(m.yrs || 0) == 1 ? "" : "s"}</small></span>`;
+    const nick = mdNick(m), between = mdBetweenT(m);
+    const name = `<span class="r80-who"><b>${safe(m.nm)}</b>${nick ? `<em class="md-nick" title="${safe(nick.why)}">“${safe(nick.n)}”</em>` : ""}${between ? `<q class="md-between" data-w="${wt(mdBetween(m)) < 0 ? "bad" : "good"}">${safe(between)}</q>` : ""}<small>${safe(m.job || "Public life")} · ${Number(m.yrs || 0)} year${(m.yrs || 0) == 1 ? "" : "s"}</small></span>`;
     const p = party(m);
     const st = seatsOf(m,ch);
     return face(m,40) + name +

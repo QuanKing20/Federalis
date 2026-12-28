@@ -363,3 +363,8 @@ Method change: research first (`docs/research/`), edit text to `docs/STYLE.md`, 
 
 ### Candidacy road (citizen guidance)
 - `roadOf(k)`/`roadH(k)` in `src/candidacy.js` show a private citizen what stands between them and a credible run: ballot signatures (slots, using `sigYield`), name recognition, organization, backers and money, each with a forecast in focused quarters, the filing deadline and a next step. It is read-only (no `rnd()`, no state change; `tests/road.test.js`). The forecast was checked against real play: routine work reaches name recognition, organization and money in the forecast quarters; backers plateau near two, and the road says so instead of promising a third (chair the county party, work a colleague's race, join a coalition).
+
+### Campaign-poster portraits (December 28, 2026)
+- All 271 people (1,897 images) ship as posters in `desktop-preview/assets/posters/`, made by `tools/portraits_poster/`. `pfTone` in `pface.js` picks the ink from the current party, so a party switch recolors the person. Judges are neutral.
+- `mdNick` and `mdBetween` in `mind.js` are pure: nicknames and the "history with you" line come from recorded promises, memories, grudges and years served, and are never stored. Most nicknames depend on the player dealing with people; an idle career shows few before long-serving members appear.
+- studio2032 showed two late ages in the wrong order; corrected.

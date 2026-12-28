@@ -1,7 +1,19 @@
-// Painted portrait library (docs/research/portrait-ai.md). The portraits are pre-rendered painted images that ship in assets/portraits/; no image is made at
+// Portrait library (docs/research/portrait-ai.md). Campaign posters made from the painted originals in assets/portraits/ ship in assets/posters/; no image is made at
 // play time and nothing needs the network. Existing asset suffixes remain stable.
 // Three- and five-stage base catalogs retain their allocation metadata. The
 // extra paintings use unused suffixes so established identities never change.
+// Campaign-poster art: each file holds five flat gray levels. The page colors them
+// live by party, so a person who changes parties changes color with no new image.
+const PFDIR="assets/posters/";
+// Shadow, mid, light, backdrop, highlight.
+const PFINK={D:["10263f","2c5b88","9dbccb","c5d3d4","f1e9d6"],R:["3a1218","9c2f30","e0a287","e3cdb6","f4ead6"],I:["33270f","8f6b1f","d9b765","e4d9b8","f7eed8"],N:["20262b","56636b","a3afb3","cdd2d0","f0ece2"]};
+// Judges sit outside party politics; anyone without a party is neutral too.
+const pfTone=m=>!m||m.jlv||/^Judge /.test(m.nm||"")?"N":m.aff==="I"||m.p==="I"?"I":m.p==="D"||m.p==="R"?m.p:"N";
+const pfInkSvg=()=>`<svg id="pf-ink" width="0" height="0" aria-hidden="true" style="position:absolute">${Object.entries(PFINK).map(([k,c])=>`<filter id="pfp${k}" color-interpolation-filters="sRGB"><feComponentTransfer>${["R","G","B"].map((ch,i)=>`<feFunc${ch} type="table" tableValues="${c.map(h=>(parseInt(h.slice(i*2,i*2+2),16)/255).toFixed(4)).join(" ")}"/>`).join("")}</feComponentTransfer></filter>`).join("")}</svg>`;
+if(typeof document!="undefined"&&document.addEventListener&&typeof document.getElementById==="function"){
+  const ink=()=>{if(document.body&&document.body.insertAdjacentHTML&&!document.getElementById("pf-ink"))document.body.insertAdjacentHTML("afterbegin",pfInkSvg())};
+  if(document.body)ink();else document.addEventListener("DOMContentLoaded",ink);
+}
 let PFL=typeof PLIB!="undefined"?PLIB:[];
 const PFHC=[0,1,1,1,2,2,3,3,4,4];            // game hair colour (0-9) -> library group: 0 black, 1 brown, 2 red, 3 blond, 4 grey or white
 const pfOn=()=>PFL.length>0;
@@ -15,8 +27,8 @@ for(const [order,names] of [
   ["fabcgde", "cast025 cast046 cast057 cast066 cast099 cast103 cast105 cast110 cast124 cast130 cast135 cast138 cast151 cast169 cast173 cast176 cast179 cast184 cast194 cast196 cast208 cast230 cast241 cast242 cast243 cast255 cast256 cast257 cast265 cast272 cast277 cast286 cast292 cast307 cast308 cast311 cast312 cast235 cast225 cast137 cast097 cast140 cast134"],
   ["deabfcg", "studio0001 studio0002 studio2001 studio2002 studio2003 studio2004 studio2006 studio2007 studio2008 studio2009 studio2011 studio2012 studio2013 studio2015 studio2016 c102_01 c102_02 c102_03 c102_04 c102_05 c102_08 c102_10 c102_12 c102_13 c102_14 c102_15 c102_16 c102_17 c102_18 c102_19 c102_21 c102_22 c102_23 c102_24 c102_26 c102_27 c102_28 c102_31 c102_32 c102_33 c102_34 c102_35 c102_36"],
   ["deafbcg", "studio2005 studio2010 studio2014 c102_06 c102_07 c102_09 c102_11 c102_20 c102_25 c102_29 c102_30"],
-  ["abcdfeg", "studio2017 studio2018 studio2020 studio2021 studio2022 studio2032"],
-  ["abcdefg", "civic4201 civic4202 studio0015 studio0018 studio0019 studio0020 studio0022 studio0023 studio0024 studio2061 studio2062 studio2063 studio2064 civic4203 pilot3001 pilot3002 pilot3003 pilot3004 pilot3005 pilot3006 pilot3007 pilot3008 pilot3009 pilot3010 pilot3011 pilot3012 pilot3013 pilot3014 pilot3015 pilot3016 pilot3017 pilot3018 pilot3019 pilot3020 studio2019 studio2023 studio2024 studio2025 studio2027 studio2031 studio2033 studio2034 studio2035 studio2036 studio2037 studio2038 studio2039 studio2040 studio0017 studio0028 studio2041 studio2042 studio2043 studio2044 studio2142 studio4101"],
+  ["abcdfeg", "studio2017 studio2018 studio2020 studio2021 studio2022"],
+  ["abcdefg", "civic4201 civic4202 studio2032 studio0015 studio0018 studio0019 studio0020 studio0022 studio0023 studio0024 studio2061 studio2062 studio2063 studio2064 civic4203 pilot3001 pilot3002 pilot3003 pilot3004 pilot3005 pilot3006 pilot3007 pilot3008 pilot3009 pilot3010 pilot3011 pilot3012 pilot3013 pilot3014 pilot3015 pilot3016 pilot3017 pilot3018 pilot3019 pilot3020 studio2019 studio2023 studio2024 studio2025 studio2027 studio2031 studio2033 studio2034 studio2035 studio2036 studio2037 studio2038 studio2039 studio2040 studio0017 studio0028 studio2041 studio2042 studio2043 studio2044 studio2142 studio4101"],
 ])for(const id of names.split(" "))pfChronology.set(id,order);
 pfChronology.set("civic4301","abcdefg");
 pfChronology.set("unique05","fgabcde");
@@ -67,7 +79,7 @@ function pfFile(m){const e=pfPick(m);return e?e.i+pfBand(ageFor(m),e):null}
 // Retry the nearest other age stage of the same painted identity only.
 function pfRecover(img){
  if(!img||!img.parentNode)return;
- const file=img.getAttribute("src")||"",match=/^assets\/portraits\/([A-Za-z][A-Za-z0-9_-]+)([a-g])\.webp$/.exec(file);
+ const file=img.getAttribute("src")||"",match=/^assets\/posters\/([A-Za-z][A-Za-z0-9_-]+)([a-g])\.webp$/.exec(file);
  const e=match&&pfIdx().get(match[1]),tried=new Set((img.dataset.pfTried||"").split(","));
  if(e){
   tried.add(match[2]);img.dataset.pfTried=[...tried].join(",");
@@ -78,7 +90,7 @@ function pfRecover(img){
    const nextFile=e.i+next,frame=pfCrop(nextFile,Number(img.getAttribute("width")));
    if(frame)img.style.setProperty("object-view-box",frame);
    else img.style.removeProperty("object-view-box");
-   img.src="assets/portraits/"+nextFile+".webp";return
+   img.src=PFDIR+nextFile+".webp";return
   }
  }
  img.removeAttribute("onerror");
@@ -94,7 +106,7 @@ function pfCrop(file,size){
 }
 function pfFrame(file,size){const crop=pfCrop(file,size);return crop?'style="object-view-box:'+crop+'" ':''}
 function pfImg(m,sz,cls){if(!pfOn()||!m)return null;const f=pfFile(m);if(!f)return null;const mir=!(m.P||(typeof G!="undefined"&&G&&G.pf&&G.pf[m.id]))&&pfHash(m.id||0,"mirror")>.5;
- return`<img ${pfFrame(f,sz)}class="pt pf ${esc(cls||"")}${mir?" pfm":""}" src="assets/portraits/${f}.webp" width="${sz}" height="${Math.round(sz*1.2)}" alt="${esc(m.nm?"Portrait of "+m.nm:"Portrait")}" loading="${/(^|\s)priority(\s|$)/.test(cls||"")?"eager":"lazy"}" decoding="async" draggable="false" onerror="pfRecover(this)">`}
+ return`<img ${pfFrame(f,sz)}class="pt pf pfp-${pfTone(m)} ${esc(cls||"")}${mir?" pfm":""}" src="${PFDIR}${f}.webp" width="${sz}" height="${Math.round(sz*1.2)}" alt="${esc(m.nm?"Portrait of "+m.nm:"Portrait")}" loading="${/(^|\s)priority(\s|$)/.test(cls||"")?"eager":"lazy"}" decoding="async" draggable="false" onerror="pfRecover(this)">`}
 // People who are seen by everyone (leaders, governors, the President, justices, department heads) get distinct faces. Assignments are recorded once in G.pf, so a
 // face never changes later. Called at the start of each quarter; uses no random numbers.
 function pfProminent(){const ids=[];const add=x=>{if(x!=null&&typeof x!="object")ids.push(x);else if(x&&x.id!=null)ids.push(x.id)};
@@ -107,4 +119,4 @@ function pfAssign(){if(!PFL.length||typeof G=="undefined"||!G||!G.me)return;G.pf
 // The identities that suit a look, for the character creator: what you see is what you will have for the whole career.
 function pfChoices(a,n){const R=PFL.filter(e=>pfCompatible(a,e)).map(e=>({e,c:pfCost(a,e)}));R.sort((x,y)=>x.c-y.c||(x.e.i<y.e.i?-1:1));return R.slice(0,n||8).map(x=>x.e)}
 // One identity's image at an age band, for the creator's grid.
-function pfThumb(e,age,sz){const f=e.i+pfBand(age,e);return`<img ${pfFrame(f,sz)}class="pt pf" src="assets/portraits/${f}.webp" width="${sz}" height="${Math.round(sz*1.25)}" alt="Portrait option" loading="lazy" decoding="async" draggable="false" onerror="pfRecover(this)">`}
+function pfThumb(e,age,sz,tone="N"){const f=e.i+pfBand(age,e);return`<img ${pfFrame(f,sz)}class="pt pf pfp-${tone}" src="${PFDIR}${f}.webp" width="${sz}" height="${Math.round(sz*1.25)}" alt="Portrait option" loading="lazy" decoding="async" draggable="false" onerror="pfRecover(this)">`}

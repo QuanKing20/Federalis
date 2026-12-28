@@ -213,3 +213,18 @@ function mdEnemies(){const o={};for(const c of CHALL)for(const m of members(c)){
 // the dossier line "Remembers": the strongest living grudges and debts of gratitude this person holds toward colleagues (pure; names escaped)
 function mdRemembers(m){const L=Object.keys(m.gr||{}).map(k=>({w:mdLedger(m,k),p:who(+k),why:mdLedgerWhy(m,k)})).filter(x=>x.p&&Math.abs(x.w)>.1).sort((a,b)=>Math.abs(b.w)-Math.abs(a.w)).slice(0,3);
  return L.length?`<small class="command-kicker">Remembers</small>${L.map(x=>`<p style="margin:2px 0">${x.w<0?"Holds a grudge against":"Is grateful to"} ${esc(x.p.nm)}: ${esc(x.why)}.</p>`).join("")}`:""}
+
+// ---- What makes a person memorable (pure; read from facts already recorded, never stored, never random).
+// The one dealing with the player that weighs most today, or null.
+function mdBetween(m){if(!m||m.P)return null;let best=null,w0=.3;for(const e of m.mem||[]){if(!e.t)continue;const w=Math.abs(wt(e));if(w>w0){w0=w;best=e}}return best}
+const mdBetweenT=m=>{const e=mdBetween(m);if(!e)return"";const t=String(e.t);return t.charAt(0).toUpperCase()+t.slice(1)+" · "+qlab(e.q)};
+// A nickname has to be earned: each one names the record that earned it, and it goes away if the record no longer supports it.
+function mdNick(m){if(!m||m.P)return null;const wb=m.wb||0,kept=m.kept||0,yrs=m.yrs||0;
+ const sore=(m.mem||[]).filter(e=>e.t&&(e.k==="betray"||e.k==="slight")&&wt(e)<-.3).length;
+ if(sore>=3)return{n:"The Ledger",why:`keeps count of ${sore} grievances against you`};
+ if(wb>=2)return{n:"The Weathervane",why:`has broken ${wb} promises`};
+ if(kept>=3&&!wb)return{n:"The Rock",why:`has kept all ${kept} promises made to you`};
+ const foes=Object.keys(m.gr||{}).filter(k=>mdLedger(m,k)<-.3).length;
+ if(foes>=3)return{n:"The Scorekeeper",why:`holds grudges against ${foes} colleagues`};
+ if(yrs>=24)return{n:"The Institution",why:`has served ${yrs} years`};
+ return null}
