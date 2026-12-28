@@ -5,6 +5,7 @@
 - Two rules must never know the same headline (the first one wins and tells the wrong story): a test tries every sample with several law titles. "Washington" alone is the federal government; the state prints as "Washington state" (`pdWaT`). An edition never repeats a headline.
 - The front page comes first and the archive search moves below it (on top under All stories). Rules and sources: `docs/research/newspapers.md`. Tests: `tests/press-desk.test.js`.
 - Known: the separate older build in root `src/` keeps the old press page.
+- Second round: `src/pressfacts.js`. `news(h,b,rk,m,facts)` stores true facts in `x.f` (optional); `PFT`/`PFB` tell one event from different facts per paper, `pfGroup` turns many alike reports into one story (`pdCarried` says whether a paper ran a report, also inside a round-up), `PFV`/`PFO` vary headlines and opening lines, `PFG` draws from the report. Tests: `tests/press-facts.test.js` (likeness of reports, quotes, round-ups, drawings, repeats, older saves).
 
 ## Dec 28 DECISIONS THAT SAY WHAT THEY TOUCH (`claude/project-thread-fs6228`, on `claude/casting-preview-next` a42f8ec7)
 

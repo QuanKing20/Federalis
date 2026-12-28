@@ -17,5 +17,14 @@ Written 2026-12-28 for `desktop-preview/src/pressdesk.js`.
 ## Deliberate simplifications
 - The weights are design choices, not measurements of real newspapers.
 - Three papers stand for the whole press. Every report is carried by at least one of them, so nothing the game recorded disappears.
-- The choice is worked out from the saved reports whenever the page is drawn. Nothing new is stored, so older saves read the same way.
+- The choice is worked out from the saved reports whenever the page is drawn. Since the second round, `news()` also stores a few true facts with a report (`x.f`, see below); older saves without them still open and read normally.
 - This changes what the player reads. It does not change votes, polls or reputation.
+
+## Second round (2026-12-28): the same event, different reports
+`desktop-preview/src/pressfacts.js`. No real-world rule or figure was added; everything printed is the game's own record.
+- When a report is filed, `pdFacts` stores a few true figures and names in `x.f`: unemployment, poverty, reserves, the sponsor of a bill, what a law does, a party leader. The Herald and the Dispatch each print different ones; the Ledger prints the record. Where there are no extra facts the record itself is divided between them.
+- Quotes are opinions only, never figures, and come from the party leader who held the post that quarter. The player is never quoted.
+- Measured on four careers of nine years each (Ohio, Texas, Pennsylvania, Georgia): when two papers ran one story, most of the words matched in 240 of 421 cases before and in 2 of 427 after; word for word the same in 61 before and none after.
+- Two or more nominees refused by one chamber, or three or more retirements, defeats, confirmations or ousted governors in one quarter, are one story (`pfGroup`).
+- Drawings (`PFG`) use figures from the report: census seats by state, override votes with the line they needed, jobs at stake, margins. Gains and losses in the census are not in party colors, because seats moved between states and not between parties.
+- Simplification: the quoted sentences are written for the game and picked by the kind of story.
