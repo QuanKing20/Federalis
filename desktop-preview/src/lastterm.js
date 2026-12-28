@@ -1,0 +1,65 @@
+"use strict";
+// The last months in office (docs/research/last-months.md).
+// A player who lost a primary, or decided not to run again, keeps the seat until the November winner is sworn in. Those quarters used to be empty.
+// This file turns them into a short chapter: the unfinished bill (press it or hand it on), the successor (brief them or not), and the farewell.
+// Each choice is remembered by the people it touches (remember()) and is written to G.me.lt (optional field, so older saves load unchanged).
+// It never creates people, never draws a random number, and never changes state while rendering.
+
+const LTOPS=new Set(["ltpress","ltcarry","ltride","ltbrief","ltsay","ltrefuse","ltspeech","ltquiet","ltscore"]);
+// {yr, eq, left, why}: the player holds office, is leaving it at the election of year yr, and the election is no more than 4 quarters away.
+function ltOn(){try{const me=G.me;if(!me||G.off<0||G.off>5||!me.id&&me.id!==0)return null;
+ const yr=typeof seatYr=="function"?seatYr():NEXTY(),eq=(yr-2027)*4+3,left=eq-G.n.q,C=G.camp&&!G.camp.dead&&G.camp.yr==yr?G.camp:null;
+ let why=null;if(C&&C.out==="primary")why="primary";else if(me.nr&&me.nr.yr==yr&&!(C&&C.ph))why="sit";
+ if(!why||left<0||left>4)return null;return{yr,eq,left,why}}catch(e){return null}}
+// the member from the player's party who would take the seat if the party holds it: the nominee of an open contest, else null
+function ltHeir(L){try{const C=G.camp;if(!C||C.yr!=L.yr||!C.nom)return null;const w=C.nom[G.me.p];return w&&!w.P&&w.id!=null?w:null}catch(e){return null}}
+// the live bill of the player's that is closest to passing in its own chamber, and the member who would carry it on
+function ltBill(){const c=typeof pch=="function"?pch():null;if(!c)return null;let best=null,bs=-1;
+ for(const b of G.bills){if(b.sp.id!=0||b.req||b.org!=c||["law","dead","exec"].includes(b.st))continue;let s=0;try{const w=whipN(b,b.ch);s=w&&w.need?w.y/w.need:0}catch(e){}if(b.st=="calendar")s+=.3;if(s>bs||s==bs&&b.id<best.id){bs=s;best=b}}
+ if(!best)return null;const ms=members(best.org),cos=(best.cos||[]).map(id=>ms.find(m=>m.id==id&&!m.P)).filter(Boolean).sort((x,y)=>((y.p==G.me.p)-(x.p==G.me.p))||(y.rel||0)-(x.rel||0)||x.id-y.id);
+ return{b:best,heir:cos[0]||null}}
+function ltRec(){const me=G.me;return me.lt||(me.lt={})}
+function ltNm(m){return m?(typeof fbNm=="function"?fbNm(m,m.ch||"SH"):m.nm):"a colleague"}
+const LTWHY={primary:"You lost the primary, so you are not on the November ballot.",sit:"You decided not to run again."};
+function ltTick(){const L=ltOn();if(!L)return;const me=G.me,R=ltRec(),k=L.yr;
+ if(!R["a"+k]){R["a"+k]=G.n.q;const x=ltBill();
+  if(x){const{b,heir}=x;post("lt",{key:"ltA"+k,sub:"ltbill",tag:"Your last bill",bill:b.id,mid:heir?heir.id:null,pri:18,dl:3,
+   t:`Your last bill: “${b.t}”`,body:`${LTWHY[L.why]} You hold the seat until the winner is sworn in, ${L.left>1?`about ${L.left} quarters`:"one quarter"} from the election, and “${b.t}” is the bill of yours closest to passing. ${heir?`${ltNm(heir)} (${heir.p}) is a co-sponsor and would carry it if you left it behind.`:"No co-sponsor would carry it, so it dies when your term ends."}`,
+   why:"Pressing costs one schedule slot and makes the chair and the leader weigh it now. Handing it on keeps it alive but it is no longer yours: the colleague who carries it gets the credit.",
+   opts:[{id:"ltpress",l:"Press it to a vote before you leave"},...(heir?[{id:"ltcarry",l:`Hand it to ${heir.nm}`}]:[]),{id:"ltride",l:"Let it ride"}]})}
+  else R.a0=1}
+ const H=ltHeir(L);
+ if(H&&!R["b"+k]&&G.n.q>=(R["a"+k]||0)+1){R["b"+k]=G.n.q;
+  post("lt",{key:"ltB"+k,sub:"ltheir",tag:"Your successor",mid:H.id,pri:17,dl:3,t:`${H.nm} is the ${PN(me.p)} nominee for your seat`,
+   body:`${H.nm} (${H.p}) will carry your party's name for the seat in November. ${H.nm} will remember how you treated them: the district file, your staff and your introductions are yours to give or to keep.`,
+   why:"A briefing costs one schedule slot. A public endorsement is free but is only worth what your own standing is worth in the district.",
+   opts:[{id:"ltbrief",l:`Brief ${H.nm} and hand over the district file`},{id:"ltsay",l:"Endorse publicly, nothing more"},{id:"ltrefuse",l:"Give no help"}]})}
+ else if(!H&&!R["b"+k])R["b"+k]=-1;
+ if(L.left<=1&&!R["c"+k]&&R["a"+k]){R["c"+k]=G.n.q;
+  post("lt",{key:"ltC"+k,sub:"ltfare",tag:"Farewell",pri:19,dl:2,t:"Your last weeks in the chamber",body:`${LTWHY[L.why]} You will not be here when the next session begins. Members decide how they are remembered: some speak, some walk out without a word, and a few use the last day to settle accounts.`,
+   why:"What you say is judged against your record. Settling a score costs you with the people who watch it.",
+   opts:[{id:"ltspeech",l:"Address the chamber"},{id:"ltquiet",l:"Leave quietly, thank your staff"},{id:"ltscore",l:"Use the floor to settle a score"}]})}}
+function ltAct(it,oid){const me=G.me,R=ltRec(),L=ltOn()||{yr:Y0()};
+ if(it.sub=="ltbill"){const b=G.bills.find(x=>x.id==it.bill);if(!b||["law","dead"].includes(b.st))return"That bill is no longer waiting.";
+  if(oid=="ltpress"){if(G.cap<1)return"Your schedule is full this quarter.";G.cap--;b.idle=0;b.att=Math.max(b.att||0,.45);b.pq=G.n.q;log(b,b.ch,"press","The sponsor, who is leaving office, pressed for a vote before the session ends.");R.bill="pressed";
+   const c=b.st=="committee"?who((cmte(b.ch,b.cm)||{}).chair):G.ld[b.ch]&&who(G.ld[b.ch].lead);if(c&&!c.P)remember(c,"note",0,"you asked them to move your last bill",b.id);return`You pressed for “${b.t}”. The ${b.st=="committee"?"chair":"leader"} knows it is your last chance and will weigh it with the count.`}
+  if(oid=="ltcarry"){const m=who(it.mid);if(!m||m.P||!handOff(b))return"No colleague can carry it now.";R.bill="handed";remember(m,"help",5,"you trusted them with your last bill",b.id);return`${m.nm} now carries “${b.t}”. It stays alive after you leave, and the credit is theirs.`}
+  R.bill="ride";return"You left it where it stands. If it has not passed by the election, it dies with your term unless a co-sponsor carries it."}
+ if(it.sub=="ltheir"){const H=who(it.mid);if(!H||H.P)return"The nominee is no longer on the ballot.";
+  if(oid=="ltbrief"){if(G.cap<1)return"Your schedule is full this quarter.";G.cap--;R.heir="briefed";remember(H,"help",6,"you briefed them and gave them your district file",0);pub("press",.4,`You briefed ${H.nm}, your party's nominee`);return`You spent an afternoon with ${H.nm} and handed over the file. ${H.nm} will remember it, whether they win or not.`}
+  if(oid=="ltsay"){R.heir="endorsed";remember(H,"help",2,"you endorsed them publicly",0);pub("press",.2,`You endorsed ${H.nm}`);return`You endorsed ${H.nm} in public and left the rest to them.`}
+  R.heir="refused";remember(H,"slight",-3,"you gave them no help when you left",0);pub("press",-.3,`You gave your party's nominee no help`);return`You gave ${H.nm} nothing. They will notice, and so will the people who ask them about it.`}
+ if(it.sub=="ltfare"){const ap=typeof appr=="function"?appr():50,good=ap>=55&&(me.lost||0)<=1;
+  const lead=CHALL.map(c=>G.ld[c]).filter(Boolean).map(l=>who(l.lead)).filter(m=>m&&!m.P);
+  if(oid=="ltspeech"){R.fw="speech";const t=good?"A long applause followed, and members of both parties came to the well afterwards.":"The chamber listened politely, and the line at the well afterwards was short.";for(const m of lead)if(m.p==me.p)remember(m,"help",good?3:1,"your farewell speech",0);pub("press",good?.6:.1,"You gave your farewell speech");
+   moment("lt"+L.yr,"Farewell","You spoke in the chamber for the last time",[`You thanked the members, your staff and the district. ${t}`]);return`You spoke for about ten minutes. ${t}`}
+  if(oid=="ltquiet"){R.fw="quiet";pub("press",.2,"You left without a speech");moment("lt"+L.yr,"Farewell","You cleaned out the office",[`You thanked your staff one by one and left the keys on the desk. Nobody wrote about it, and the staff remembered.`]);return"You left without a speech. Your staff will remember that you thanked them."}
+  const rv=CHALL.flatMap(members).filter(m=>!m.P&&m.rv&&(m.rel||0)<0).sort((a,b)=>(a.rel||0)-(b.rel||0)||a.id-b.id)[0]||lead.find(m=>m.p!=me.p);
+  R.fw="score";if(rv)remember(rv,"slight",-5,"you used your farewell to attack them",0);pub("press",-.8,"You used your farewell to settle a score");
+  moment("lt"+L.yr,"Farewell","Your last speech was an attack",[rv?`You named ${rv.nm} on the floor in your last speech. The chamber has long memories, and the story was about that, not about your record.`:"You used your last speech to settle accounts. The chamber has long memories."]);return rv?`You named ${rv.nm} on the floor. Members of both parties noticed, and ${rv.nm} will not forget it.`:"You settled your accounts. Members noticed."}
+ return"Noted."}
+// One sentence for the first out-of-office story: how the player left (stories.js ooLead may read it). Pure.
+function ltAfter(){const R=G.me&&G.me.lt;if(!R)return"";const a=[];
+ if(R.fw=="speech")a.push("You left with a farewell speech.");else if(R.fw=="quiet")a.push("You left quietly, and your staff remembered it.");else if(R.fw=="score")a.push("You left with an attack on the floor, and it is still talked about.");
+ if(R.heir=="briefed")a.push("Your successor owes you the file you handed over.");else if(R.heir=="refused")a.push("Your successor remembers that you gave no help.");
+ if(R.bill=="handed")a.push("Your last bill went on without you.");return a.join(" ")}
