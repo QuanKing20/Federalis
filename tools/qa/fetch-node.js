@@ -12,7 +12,7 @@ async function fetchNode(dest, { get = download, expected = SHA256 } = {}) {
   const zip = await get(DL_URL);
   if (sha(zip) !== expected) throw Error("Node download does not match the pinned checksum; nothing was added.");
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rp-node-")), zf = path.join(tmp, FILE); fs.writeFileSync(zf, zip);
-  if (process.platform === "win32") cp.execFileSync("powershell", ["-NoProfile", "-Command", "Expand-Archive -LiteralPath '" + zf + "' -DestinationPath '" + tmp + "'"]);
+  if (process.platform === "win32") cp.execFileSync(path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe"), ["-xf", zf, "-C", tmp]); // tar.exe (bsdtar) reads zip; Expand-Archive failed under a pwsh-started Windows PowerShell 5.1
   else cp.execFileSync("unzip", ["-q", zf, "-d", tmp]);
   const root = path.join(tmp, FILE.replace(/\.zip$/, "")), out = path.join(dest, "runtime"); fs.mkdirSync(out, { recursive: true });
   fs.copyFileSync(path.join(root, "node.exe"), path.join(out, "node.exe"));
