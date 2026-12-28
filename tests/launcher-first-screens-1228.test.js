@@ -245,6 +245,15 @@ for (const kind of ["home", "other", "closed"]) test("launcher: the report's Ope
     assert.ok(r.found, "card for story " + sid + " is on the page"); assert.ok(r.top >= 0 && r.top < r.h - 40, "visible " + JSON.stringify(r));
   });
 });
+test("launcher Elections: 'Exploring another office' opens a readable panel (no text squeezed to zero width)", async () => {
+  await withGame(1440, 900, async p => {
+    await newCareer(p); await p.evaluate(() => { tab = "Elections"; render(); }); await p.waitForTimeout(700);
+    const btn = p.locator("text=Exploring another office").first(); if (await btn.count()) await btn.click(); else await p.evaluate(() => cdOpen());
+    await p.waitForTimeout(700);
+    const r = await p.evaluate(() => [...document.querySelectorAll("main.view p")].filter(e => e.textContent.trim().length > 20).map(e => { const b = e.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), t: e.textContent.slice(0, 30), per: b.width ? b.height / (e.textContent.length / (b.width / 7)) : 99 }; }).filter(x => x.w < 160 || x.h > 600));
+    assert.deepEqual(r, [], "squeezed or oversized paragraphs " + JSON.stringify(r));
+  });
+});
 test("launcher: Advance a year gives one report covering the year (election night, when due, comes first and the report follows)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(500);
