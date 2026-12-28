@@ -28,6 +28,8 @@ test("the first-day briefing only asks for the inbox when something waits, steps
     let t = await txt();
     assert.match(t, /Your inbox is empty for now/, t.slice(t.indexOf("FIRST DAY"), t.indexOf("FIRST DAY") + 900));
     assert.doesNotMatch(t, /Answer your inbox/);
+    assert.match(t, /How the office works/);
+    assert.doesNotMatch(t, /Along the top: the schedule is how many actions/);
     await p.locator("details.fd-more > summary").click();
     assert.match(await txt(), /Along the top: the schedule is how many actions/);
     await p.evaluate(() => { post("con", { t: "A letter", body: "x", opts: [{ id: "ok", l: "Noted" }] }); render(); });

@@ -48,9 +48,12 @@ test("each demand in the negotiation says what accepting it would do, and that m
     await p.waitForTimeout(300);
     const shown = await p.evaluate(() => [...document.querySelectorAll(".bud-fx")].map(e => e.textContent));
     assert.ok(shown.length >= 1, "every demand must show its effect");
-    assert.match(shown[0], /If you accept: State House (\+\d+|-\d+|no change) Yea, State Senate/);
+    const shownVotes = /^If you accept: State House ([+−]\d+|no change) Yea, State Senate ([+−]\d+|no change) Yea\.$/.exec(shown[0]);
+    assert.ok(shownVotes, shown[0]);
     const real = await p.evaluate(() => { const B = G.ex.bud, was = Object.fromEntries(Object.entries(bTally().ch).map(([c, x]) => [c, x.y])), e = bDemandFx(0).fx.map(x => x.c + ":" + x.d).join(","); const r0 = render; render = () => { }; try { bAccept(0); } finally { render = r0; } const now = bTally(); return { e, a: Object.entries(now.ch).map(([c, x]) => c + ":" + (x.y - was[c])).join(",") }; });
     assert.equal(real.e, real.a, "the preview must equal the real change");
+    const votes = shownVotes.slice(1).map(value => value === "no change" ? 0 : Number(value.replace("−", "-")));
+    assert.deepEqual(votes, real.a.split(",").map(pair => Number(pair.split(":")[1])), "displayed changes match the vote in both chambers");
   } finally { await b.close(); }
 });
 
