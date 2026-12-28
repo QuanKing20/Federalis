@@ -185,3 +185,6 @@ This batch adds Senate conference tie breaks, sequential federal tax and grant e
 | [#727](https://github.com/QuanKing20/Republic/pull/727) | Wording: run-together bill titles, equal-number comparison, Next: Next | `tests/wording-sweep.test.js` |
 | [#728](https://github.com/QuanKing20/Republic/pull/728) | Executive desk card: stop showing two Your desk headings | `tests/exec-desk-kicker.test.js` |
 | [#740](https://github.com/QuanKing20/Republic/pull/740) | New officeholders start with the office budget | `tests/new-office-budget.test.js` |
+| [#660](https://github.com/QuanKing20/Republic/pull/660) | Calendar: show one correct next election for players with no seat | `candidate-qa/hourly-next-election-date.cjs` |
+| [#688](https://github.com/QuanKing20/Republic/pull/688) | Show each nominee's confirmation outlook on the court vacancy item | `tests/court-vacancy-outlook.test.js` |
+| [#704](https://github.com/QuanKing20/Republic/pull/704) | First day: honest inbox step, step buttons, rail shortcuts not read as counts | `tests/first-day-steps.test.js` |
