@@ -85,5 +85,5 @@ STY.frc={title:s=>s.d.t,gap:8,
   if(oid==="recall")return wpRecall(s);
   d.wpd=1;d.def=d.wp===3?1:0;return d.wp===3?"You keep the forces in place against Congress's vote. Lawmakers will respond.":"You continue on your own authority and file the report. If Congress does not act, oversight begins when the clock runs out."}
  if(oid=="talks"&&!sxSlot())return false;return frFx(s,oid=="wait"?"none":oid)},
- auto:()=>"The crisis passed without a decision."};
+ auto:()=>"No order was given, and the crisis goes on."};
 SXC.frc=["#7a8fb5","bell","Foreign affairs"];

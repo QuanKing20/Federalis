@@ -189,7 +189,7 @@ const legView = (() => {
     const list = member() ? own(st.ch) : [], f = focus(st.ch);
     if (!list.length) return st.mine
       ? `<div class="lg-empty"><p>No bill of yours is waiting in the ${E(CHN[st.ch])}. Drafting is where a record starts: write the text, check what it costs, then file it.</p>
-      <button class="lg-btn" onclick="tab='Draft';render()">Draft a bill</button></div>`
+      ${slipClass === "on-dark" ? "" : `<button class="lg-btn" onclick="tab='Draft';render()">Draft a bill</button>`}</div>`
       : `<div class="lg-empty"><p>No bill of yours stands before this chamber: you hold no seat on it. Other members' bills are listed below.</p></div>`;
     return list.map((b, i) => `<article class="lg-order${f === b.id ? " open" : ""}">
       <div class="lg-order-head"><span class="lg-no">${String(i + 1).padStart(2, "0")}</span>
@@ -313,7 +313,7 @@ const legView = (() => {
         <section class="lg1-cell"><h3>Committees</h3>${committees(st)}</section>
         <section class="lg1-cell"><h3>Caucuses ${typeof hp === "function" ? hp("cau") : ""}</h3>${caucuses(st)}</section>
         <section class="lg1-cell"><h3>Leadership</h3>${leaders(ch, st.ld)}<p class="lg1-rule">${E(ruleOf(ch))}</p></section>
-        <section class="lg1-cell"><h3>Roll calls</h3>${record(ch)}</section>
+        ${divisions(ch).length ? `<section class="lg1-cell"><h3>Roll calls</h3>${record(ch)}</section>` : ""}
       </div>
       <details class="lg1-routine"><summary>Routine business <small>${routine(ch).length} bill${routine(ch).length === 1 ? "" : "s"} the chamber is handling</small></summary>${routineList(ch)}</details>
     </div>`;

@@ -31,7 +31,7 @@
     const plate = variant === "A" && typeof scenePaintH === "function" ? scenePaintH("legislative-chamber", "cir-plate") : "";
     header.innerHTML = `${plate}<div class="cir-mast-copy">
       <small class="cir-kicker">${E(kicker)}</small>
-      <div class="cir-mast-row"><h1>${h1 ? h1.innerHTML : "Legislature"}</h1>${desc ? `<p>${E(desc.textContent.trim())}</p>` : ""}</div>
+      <div class="cir-mast-row"><h1>${h1 ? h1.innerHTML : "Legislature"}</h1>${desc ? `<p>${desc.innerHTML}</p>` : ""}</div>
       <div class="cir-mast-foot">${balance ? balance.outerHTML : ""}<div class="cir-mast-tabs"></div></div>
       ${visitor ? visitor.outerHTML : ""}
     </div>`;
@@ -95,7 +95,7 @@
     const cases = (G.ct && G.ct.cs ? G.ct.cs : []).filter(c => c.lv === l && c.st !== "closed");
     const bills = (G.bills || []).filter(b => b.st === "exec" && b.lvl === l);
     const lines = (arr, fn) => arr.slice(0, 2).map(fn).join("; ");
-    if (!orders.length && !cases.length && !bills.length) return `<section class="cir-exec-record cir-exec-quiet" aria-label="Standing record"><p>No order in force, no case before the court, nothing awaiting signature.</p></section>`;
+    if (!orders.length && !cases.length) return `<section class="cir-exec-record cir-exec-quiet" aria-label="Standing record"><p>No order in force, no case before the court.</p></section>`;
     return `<section class="cir-exec-record" aria-label="Standing record">
       <section><h4>Orders in force</h4><b>${orders.length}</b><p>${orders.length ? lines(orders, o => E(o.nm)) : "No order in force."}</p></section>
       <section><h4>Before the court</h4><b>${cases.length}</b><p>${cases.length ? lines(cases, c => E(c.nm)) : "No case pending."}</p></section>

@@ -77,7 +77,6 @@ html[data-ch67on] #main-content > header.scene h2 { font-size: 24px; margin: 0; 
 .ch67-feed li { padding: 7px 0 7px 10px; border-left: 3px solid var(--k, var(--ln)); margin-bottom: 6px; display: grid; gap: 1px; font-size: 13px; }
 .ch67-feed li time { font-size: 11px; color: var(--mut); text-transform: uppercase; }
 .ch67-feed li span { color: var(--mut); }
-.ch67-feed li.you b::after { content: " · your move"; color: var(--br2); font-weight: 400; }
 /* ---------- Laws: shared controls ---------- */
 .ch67-controls { display: grid; gap: 8px; margin-bottom: 10px; }
 .ch67-search { display: grid; gap: 3px; font-size: 12px; color: var(--mut); }

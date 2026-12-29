@@ -56,9 +56,9 @@ const cnSay=(m,k,w)=>CNV[chType(m)][k].replace("%w",()=>cnWhen(m,w)),cnOf=id=>((
 function cnClose(){const L=(G.cn||{}).L||[];return CHALL.flatMap(members).filter(m=>!m.P&&!m.rv&&!L.some(e=>e.id===m.id)).map(m=>{const h=gbHist(m);if(!h||h.neg||relPeek(m)<12)return null;const S=gbShared(m);if(S.length<3||G.n.q-Math.min(...S.map(e=>e.q))<CNYEARS)return null;return{m,s:h.s}}).filter(Boolean).sort((a,b)=>b.s-a.s||a.m.id-b.m.id).map(x=>x.m)}
 // what it is, by age: a matter used before in this career comes up again only when nothing else fits
 function cnMatter(m){const a=ageOf(m),fit=Object.keys(CNM).filter(k=>a>=CNM[k].a[0]&&a<=CNM[k].a[1]),L=(G.cn||{}).L||[],fresh=fit.filter(k=>!L.some(e=>e.k===k)),P=fresh.length?fresh:fit;return P.length?P[Math.floor(hn(m.id,43)*P.length)]:""}
-function cnTell(m,k){const P=G.cn,M=CNM[k],n=m.nm;m.chr=chType(m);P.L.push({id:m.id,q:G.n.q,k,a:""});
- return post("priv",{key:"cn"+m.id,sub:"tell",mid:m.id,t:M.t(n),body:`${n} (${m.p}) asked if you had a minute, and closed the door. “${cnSay(m,k,k)}” ${M.when}`,why:"They told you because of the years behind you, and nobody else here knows.",dl:1,pri:4,
-  opts:[{id:"go",l:M.go},...Object.keys(M.say).map(s=>({id:s,l:M.say[s]}))]})}
+function cnTell(m,k){const P=G.cn,M=CNM[k],n=m.nm;m.chr=chType(m);const w=s=>k==="parent"?s.replace(/\bparent\b/,cnPar(m.chr)):s;P.L.push({id:m.id,q:G.n.q,k,a:""});
+ return post("priv",{key:"cn"+m.id,sub:"tell",mid:m.id,t:w(M.t(n).replace("a parent","their parent")),body:`${n} (${m.p}) asked if you had a minute, and closed the door. “${cnSay(m,k,k)}” ${M.when}`,why:"They told you because of the years behind you, and nobody else here knows.",dl:1,pri:4,
+  opts:[{id:"go",l:w(M.go)},...Object.keys(M.say).map(s=>({id:s,l:w(M.say[s])}))]})}
 function cnAct(it,oid,m,done){if(!it.opts.some(o=>o.id===oid))return;const e=cnOf(it.mid);
  if(it.sub=="back"){done(`${m?m.nm:"They"} stayed until it was dark, and neither of you talked about the election much.`);return}
  if(it.sub=="end"){done("You kept the letter.");return}

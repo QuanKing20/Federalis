@@ -37,7 +37,7 @@ test("each job leads in something different", () => {
 });
 test("the card says what a year adds up to, and drawing it changes nothing", () => {
   const g = out(), b = g.run("saveText()"), t = g.run('["paper","door","meet","fund","party","camp"].map(k=>ooYearSay(k)).join("\\n")');
-  assert.equal(t.split("\n").length, 6); for (const l of t.split("\n")) { assert.match(l, /^After a year: /); assert.doesNotMatch(l, /undefined|NaN|\bnull\b/); }
+  assert.equal(t.split("\n").length, 6); for (const l of t.split("\n")) { assert.match(l, /^After a full year: /); assert.doesNotMatch(l, /undefined|NaN|\bnull\b/); }
   assert.match(g.run("sxAskOf(S()).body"), /No plan wins a seat by itself/);
   assert.equal(g.run("saveText()"), b);
 });

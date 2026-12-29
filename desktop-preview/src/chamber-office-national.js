@@ -20,7 +20,7 @@
       if (!on()) return original();
       const state = sn(G.home), abbr = G.home, national = G.off === 2;
       const re = new RegExp("\\b" + abbr + "\\b");
-      const mine = (G.news || []).filter(n => n && (national || n.st === G.home || String(n.h + " " + n.b).includes(state) ||
+      const mine = (G.news || []).filter(n => n && (national ? !/^\d+ in review: (?!the nation$)/.test(n.h || "") /* a President's papers do not lead with one state's yearly figures */ : n.st === G.home || String(n.h + " " + n.b).includes(state) ||
         String(n.h + " " + n.b).includes(G.me && G.me.nm ? G.me.nm : "") || re.test(n.h || "")));
       const recent = mine.slice(0, 2);
       return `<section class="c office-press"><header class="office-sec-head"><h3>In the papers</h3><button class="s" onclick="tab='News';render()">Open press</button></header>${recent.length ? recent.map(n => `<article><small class="m">${esc(n.q)}</small><h4>${esc(n.h)}</h4><p>${esc(excerpt(n.b))}</p></article>`).join("") : `<p class="m">No paper has written about ${national ? "Washington" : esc(state)} yet. Advance time to see new developments.</p>`}</section>`;

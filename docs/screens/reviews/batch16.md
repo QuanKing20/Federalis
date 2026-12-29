@@ -1,0 +1,7 @@
+# Batch 16 — fresh review from pictures only
+
+| id | score | what works | worst problems |
+|---|---|---|---|
+| people-former | 2.5 | Looks finished and matches the poster style: painted portraits for Governor, President and three featured former members; red/blue party edges; plain wording ("They keep their history and grudges, and some come back"); counts agree (2 + 75 = 77; 19 listed + 3 + 9 + 2 + 42 = 75); search box; rest of the country folded by office. 1280 layout is tidy, with "Open profile" at top right of each card. | 1) First view barely reaches the former list, the point of the screen: at 1440 the two executive cards are oversized with dead space (empty band under Wozniak's button), so only clipped name tops show above the bottom bar; 1280 also cuts the first row. 2) Banner wraps its text into a narrow three-line column while the right 60% is empty. 3) No visible reason why three people get large portrait cards and sixteen get small ones; all sit under one heading "From Pennsylvania, or known to you". 4) Small cards all repeat the same state-shape icon, and the "Background:" line is small and dim. 5) Uneven row (Taylor Zielinski card taller), one orphan card on the last row. 6) No candidates are shown anywhere, and nothing tells the defeated player what to do next. 7) At 1280 the top bar drops the "Former official · Pennsylvania · Democrat" line. |
+
+Score is the worse size (1440; 1280 alone would be about 3). The tall capture also shows a large empty band under the folded groups; not counted, since it may be the capture height.

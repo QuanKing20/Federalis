@@ -62,20 +62,20 @@ test("Report screens: painted page, short title strip, and Courts shows every ju
     await p.evaluate(() => { tab = "Courts"; render(); }); await p.waitForTimeout(400);
     // the reviewed Courts redesign (c54fda293) replaced the strip of large portraits with one roll of the bench, grouped by philosophy
     const f = await p.evaluate(() => { const cards = [...document.querySelectorAll(".judicial-bench .jus")], L = ["F", "S"].map(lv => benchOf(lv).filter(Boolean)).find(B => cards.some(e => e.innerText.includes(B[0].nm)));
-      return { want: L.map(m => m.nm + "|" + { lib: "Liberal", mid: "Centrist", con: "Conservative" }[phBand(m.ph)]).sort(), got: cards.map(e => e.querySelector("h4").innerText.replace(/^(Chief )?Justice /, "") + "|" + e.closest(".jb-cards").previousElementSibling.querySelector("span").textContent).sort(), w: cards.map(e => { const i = e.querySelector(".pf img, .pf .pt"); return i ? Math.round(i.getBoundingClientRect().width) : 0; }) }; });
+      return { want: L.map(m => m.nm + "|" + { lib: "Liberal", mid: "Centrist", con: "Conservative" }[phBand(m.ph)]).sort(), got: cards.map(e => e.querySelector("h4").innerText.replace(/^(Chief )?Justice\s+/i, "") + "|" + e.closest(".jb-cards").previousElementSibling.querySelector("span").textContent).sort(), w: cards.map(e => { const i = e.querySelector(".pf img, .pf .pt"); return i ? Math.round(i.getBoundingClientRect().width) : 0; }) }; });
     assert.ok(f.want.length >= 5, "a full bench: " + f.want.length); assert.deepEqual(f.got, f.want, "every judge once, under their own heading");
-    assert.ok(f.w.every(w => w >= 56 && w <= 80), "every judge has a painted face of 56 to 80 px: " + f.w);
-    const over = await p.evaluate(() => [...document.querySelectorAll(".judicial-bench .jus")].filter(j => j.querySelector(".pf").getBoundingClientRect().right > j.querySelector("h4").getBoundingClientRect().left).length);
+    assert.ok(f.w.every(w => w >= 78 && w <= 172), "every judge has a poster of 78 to 172 px: " + f.w);
+    const over = await p.evaluate(() => [...document.querySelectorAll(".judicial-bench .jus")].filter(j => j.querySelector(".pf").getBoundingClientRect().bottom > j.querySelector("h4").getBoundingClientRect().top).length);
     assert.equal(over, 0, "a portrait never covers the judge's name");
   } finally { await browser.close(); }
 });
-test("Executive: the governor has a large portrait, zero counters fold to one line, all departments sit above the fold", async () => {
+test("Executive: the governor has a portrait beside the name, zero counters fold to one line, all departments sit above the fold", async () => {
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const p = await open(browser);
     await p.evaluate(() => { tab = "Executive"; render(); }); await p.waitForTimeout(500);
     const r = await p.evaluate(() => { const f = document.querySelector(".xhero .xhero-face"), q = document.querySelector(".cir-exec-record"), ag = [...document.querySelectorAll(".graphics-cabinet table.xg-tbl tbody tr")]; return { fw: f && f.getBoundingClientRect().width, quiet: q && q.classList.contains("cir-exec-quiet"), qh: q && q.getBoundingClientRect().height, n: ag.length, bottom: Math.max(...ag.map(e => e.getBoundingClientRect().bottom)) }; });
-    assert.ok(r.fw >= 140, "governor portrait is large: " + r.fw);
+    assert.ok(r.fw >= 88, "the governor's portrait shows: " + r.fw);
     assert.ok(r.quiet && r.qh <= 50, "all-zero record is one line: " + r.qh);
     assert.equal(r.n, 7);
     assert.ok(r.bottom <= 850, "all seven departments are above the fold: " + r.bottom);
@@ -88,6 +88,7 @@ test("Justice: five large stages and a weakest-link callout in words", async () 
     await p.evaluate(() => { tab = "Justice"; render(); }); await p.waitForTimeout(500);
     const r = await p.evaluate(() => ({ n: document.querySelectorAll(".cpj-s").length, fs: parseFloat(getComputedStyle(document.querySelector(".cpj-s b")).fontSize), call: (document.querySelector(".cpj-weak") || {}).textContent || "", top: document.querySelector(".cpj-row").getBoundingClientRect().bottom }));
     assert.equal(r.n, 5);
+    // 28px: the five stages became cream cards with a label over and a line under each figure (2026-12-29); 40px broke "Back within 3 years" onto two lines at 1280.
     assert.ok(r.fs >= 28, "stage value is large: " + r.fs);
     assert.ok(/Where it strains\S|Where it strainsNo part of the system/.test(r.call), "callout names the weakest link: " + r.call);
     assert.ok(r.top <= 760, "the flow is above the fold: " + r.top);

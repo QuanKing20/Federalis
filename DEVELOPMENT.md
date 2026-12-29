@@ -1,3 +1,29 @@
+## 2026-12-29: every screen, 218 of 218 (`claude/project-thread-glmreb`)
+- Older campaign layout (Settings, Elections layout C): the header says what to do first when there is no money, free actions stand open, what money buys is folded, and the trail pictures come first.
+- Campaign trail: Visit and Canvass show what the coverage is worth in points in that area (`rkTerrain`, the same 2.4 weight as `termsOf`), so the three areas are a real choice. A field team nobody can pay for is one sentence, not three dead buttons.
+- Winning a contested primary has its own card (`primwin`); a card nobody opened is dropped on election night. The bottom bar names the player's own primary when it comes before the general election.
+- Words: the midterm is named only in a midterm year; "Likely opponent" before the primary; nobody is an "ally" or "trusts you least" before there is a relationship; a poll that moved by itself is said to have moved.
+- Tests: `screen-words-1229`. Reviews: docs/screens/reviews/batch3 to batch13.
+- All 218 scored 3 or more by a fresh reviewer who saw only pictures (reports in docs/screens/reviews/, batch 20 to 24 are the last ones).
+- Joined with the full version f3827ac52. Files of judges and department heads speak of their own work (`judgeBodyH`, `deptBodyH`, govui.js); an opened story card keeps its top in view while the page settles (`qrOpen`); in short windows every answer of a story is in view.
+- Reviewer notes fixed: the state under a news story is the one the headline names or none (`newsState`, media.js); titles keep their capitals (`relLine`); a primary with no rivals reads as settled everywhere (`nomSure`, hq.js); Press tabs below the title in narrow windows. Tests: judge-and-department-files-1229, launcher-open-card-top-1229, review-notes-1229.
+
+## 2026-12-29: every screen, up to 150 of 218 (`claude/project-thread-glmreb`)
+- Start menu: an empty Load page says there are no careers yet and starts one; replacing a career shows both careers; the autosave is no longer offered as a slot to save into; Settings names the layouts really in use (it said "First design" before a page had been opened).
+- Handbook: closed sections show their first sentence, a failed search offers words to try. Notices show the person they name. Files put what you can do right after the biography, and bill titles are no longer cut at "$2".
+- Quarter report: what waits on the desk stands beside the buttons; unanswered groups share one line. A defeat opens on the result, not on an empty picture.
+- Press: an opened story shows the state it is about (governor, four figures, a way to the map) instead of the front page's polls and search; a President's front page never opens on the home state's yearly figures.
+- Own bill: the groups use the same line between leaning and undecided (0.12) as every other count, so the figures agree.
+- Reviewers' reports are kept in docs/screens/reviews/ from now on.
+- Tests: `launcher-start-popups-1229`; `banner-standard-1227` (State and Chamber have the compact head) and `bill-document-1227` (analysis beside the bill at 1280) follow the new layouts.
+
+## Every-screen work, second batch of 2026-12-29 (offices, bill desk, law book, older layouts, rare screens)
+- Elections: the offices are cards with their rooms; moves on the campaign come before the filing bar; the ten-year calendar comes after the race. The bill desk names a sentence it cannot use first, with the reason. A law under challenge leads the law book.
+- Fixed: the Chamber layout choice in Settings did nothing (install.js, `lastLg`). A price in a bill's title was drawn as a vote bar on big-moment cards (`momentH`). On Laws the "not saved" notice stood under the title. A failed autosave is one card with "Export this career" and "Retry autosave".
+- Meetings: at 778x745, 1138x613 and 1280x720 every answer is in view without scrolling, also with six offers (measured over 36 members in the test). Offer buttons give the price and the count once (`fxSay`, screens.js).
+- 32 hard-to-reach screens (removal, veto, impeachment, primary loss, term limit, special election ...) were reached by playing or by calling the real function, then photographed. Tests: `tests/launcher-rare-screens-1229.test.js`.
+- Known: files of judges and department heads still speak of a district and a first election; presidency PR 1052 has the fix.
+
 ## Dec 28 REAL CHOICES IN CAMPAIGNS (`claude/campaign-choices-next`)
 - The ranked advice list is now plans side by side (`campPlans`, career.js; cards in `campaignBriefH`, hq.js), each with what it gains, gives up and the facts of the race. New moves: training volunteer leaders (`trainLeaders`) and private meetings with party leaders (`courtLeader`).
 - Rivals answer (`rivalAnswer`, contest.js): the November opponent practices for the debate, and a rival losing ground runs a drive, a press tour or a contrast. A governor's national recognition starts at 53%, not 85% (`natKnown`).
@@ -7,7 +33,7 @@
 - Moving up (`docs/research/moving-up.md`, sources and odds before and after): a House district picker with a cost for running away from home, open seats at real rates and announced early, rivals with records, laws that add less each time, up to five in a presidential primary. "The road ahead" never offers an office below the one held. Tests: tests/open-seat-step-up.test.js, tests/road-ahead-next-chance.test.js.
 - Small races (`docs/research/small-races.md`): a candidate for a legislature knocks on doors in person (`driveOn`, term "Voters you met"); cards say what a move adds up to if kept up (`campKeep`). Elections shows plans first and the single moves in a fold (`rkPlansFirst`). Test: tests/small-race-doors.test.js.
 - House districts (`docs/research/house-districts.md`): new careers use the real 2026 Cook leans (`PVIH`, `hdReal`) and a national swing in elections to Congress (`congTide`), so the House changes hands (`G.hd`; older careers unchanged). Test: tests/house-districts.test.js; long run: candidate-qa/house-control.cjs.
-- A President's approval moves 3.5 times as far on the same news (`PRESW`, office.js), so re-election is won about 7 times in 10, as in life (`docs/research/presidential-reelection.md`). Test: tests/president-approval-spread.test.js.
+- A President's approval moves 2 times as far on the same news (`PRESW`, office.js) and is harder to raise the higher it is (`apprHigh`). Over full four-year terms a President who ignores every card wins again 37% of the time, one who gives the answers voters like 66%, one who does everything 97%; real 71% (`docs/research/presidential-reelection.md`; `tools/qa/play/second-terms.js`). An earlier 71% here was measured on a two-year term. Test: tests/president-approval-spread.test.js.
 - Known: a State House seat lost in a district that leans the other way was never won back in 94 tries.
 
 
@@ -65,6 +91,27 @@
 - Older Office layouts, day sheet and authority board: one matter is open on paper and the others are one line each (`dkStack` in deskview.js), as on the triage desk; in a low window the decision comes right under the name.
 - Wait screen (`saveBrowserBusyH`, `SB_WAIT` holds the words for every reason to wait), the player's own file (`proMeH`; a citizen who never held a seat is not called elected), and private meetings (`convoH`: first on the page, poster, facts, answers as cards; `CVNOTE` says what an answer does and must match `cvAct`). A colleague who leans Yea is no longer asked to keep quiet about a no they never gave.
 - Tests: `launcher-screens-batch2-1228`, `launcher-screens-batch1-1228`. Known limit: some design choices now look the same as each other, and the window says so.
+
+## 2026-12-28: Office, Executive, Courts and History, from the screen checklist
+
+- **Office** (`office-desk.css`): a low header, a tight waiting list, the open matter stays beside the list while you scroll (sticky), the desk file in two full columns. A citizen's or organizer's decisions come before the path to the ballot. The order of the list and the optional orders at the top belong to the presidency work (PR 1052) and are not changed here.
+- **Executive** (`exec-desk.css`): decisions, then the levers as a row of cards; an opened lever uses the full width; cabinet four to a row. The strip of counts shows only when an order or a case exists.
+- **Courts** (`courts-desk.css`, `benchCols`, `ctChooseH` in govui.js): the whole bench is one row of posters grouped by philosophy; beside the headline, who picks the judges and whether a seat is open (federal line checked against U.S. Const. art. II sec. 2 and art. III sec. 1, archives.gov, opened 2026-12-28). Nominations and court decisions sit above the bench. A judge's method is written in plain words (`METHW`).
+- **History** (`history-desk.css`): the archive search sits above its entries; quarters out of office carry no approval line; someone who never held office is told so.
+- **Fourth review round**: people outside the chambers are poster cards when they have a painting and plain lines when they do not (tab renamed "Outside the chambers"); three nominees for a court are three cards with faces and a head count, and "my staff's pick" names the person (`nomStaffPick`, the same rule that then acts); a lawsuit says what happens with no answer; a finished story is DECIDED or UNRESOLVED (`sxStamp`), never DEVELOPING.
+- **Fifth round (governor and President, 53 of 53 screens passed)**: a bill that lapses this quarter opens the desk, ahead of a crisis that can wait (`dkQueue`, `sigRank`); a crisis names all six answers in the first view at 1280x720; "Recently" is a title and one plain sentence; a President reads national papers; the budget card says what is in savings (`bHave`). Outside the chambers, each person has one line read from the record (`fsTie`: open promises, votes on your bills, shared roll calls) and those people come first; whoever has no painting is a line of text with no picture slot. Known: "Impose sanctions" and "Lead a diplomatic effort" list no effect because none is tracked at once.
+- **After the fresh review**: the archive shows search, state and year, the other filters sit under "More filters", and each entry has its state's outline or an icon; look-alike news from several states is one headline with "N more like it"; a President deals with Congress, never "the legislature"; a directory row is one name line and one job line (five people in view at 1280x720), and its wing dot, which had one color for everyone, is gone; a citizen's first decision is a paper sheet; locked answers in Stories are one line under the open ones.
+- Waiting: the governor's and President's Office are photographed and scored again after PR 1052 is joined. People without a painting still show initials (the faces work owns that).
+- Tests: `tests/launcher-office-exec-courts-1302.test.js`.
+
+## 2026-12-28: People and Stories, from the screen checklist
+
+- People: one band (the open chamber, its party balance, where you stand, up to six leaders), one filter row, then the list. The band follows the chamber tab. Your Circle lists people as chips; the drawn map opens under them and nobody falls outside it. Former officials are a card grid. Styles: `people-desk.css`.
+- Stories: title and counts share a band, a decision's facts are one line, the face stands beside the headline only, and closed answers are one quiet line. The first answers show at 1280x720. Styles: `stories-desk.css`.
+- The room kept for an answer that is still being read goes once every answer on the card is read, but never while the pointer or keyboard is on a card (`chxFit`, choices.js).
+- Someone who never held office is told "Make your name in the district", not "Out of office: what now?", and is not promised a comeback. Crew files lost their headline (`s.t` was never set); new ones keep it and older saves get it from the story's kind.
+- Tests: `launcher-people-stories-1301`; `choices-launcher` now holds the pointer on the card; `banner-standard-1227` asks People for the same compact band as the other painted pages.
+
 ## 2026-12-28: posters on every page, and plain words for a veto
 
 - Every main page, meetings, signing sheets, election night and the quarter report were looked at at 1706x919 with the campaign posters on. Four things clashed and were fixed: members without a face now have a pale initials card in the poster colors (`castPlate` carries `data-pp`; the paintings setting keeps the dark card), two people at odds share a story picture half and half, coin-size faces zoom to the face, and names on People no longer touch the faces.

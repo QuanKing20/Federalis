@@ -171,7 +171,7 @@ STY.pag={gap:8,title:s=>`Your agenda in ${s.d.l==="F"?"Congress":"the legislatur
  urgent:()=>false,
  step(s){if(!EXD()||EXL()!==s.d.l){sxEnd(s,"You left the office.");return}if(paOpen()&&!s.d.res){sxEnd(s,"A bill of yours is now before Congress.");return}
   if(s.d.res&&G.n.q-s.t0>=2)sxEnd(s,s.d.res==="bill"?"The drafting desk is where this goes next.":s.d.res==="meet"?"You met both leaders.":"You made your case in public.");
-  else if(!s.d.res&&G.n.q-s.t0>=5)sxEnd(s,"No agenda reached Congress.")},
+  else if(!s.d.res&&G.n.q-s.t0>=5)sxEnd(s,s.d.l==="F"?"No agenda reached Congress.":"No agenda reached the legislature.")},
  ask(s){const d=s.d;if(!EXD()||EXL()!==d.l||d.res)return null;const H=s.cast.h&&who(s.cast.h.id),S=s.cast.s&&who(s.cast.s.id),opts=[];
   opts.push({id:"bill",l:`Send ${d.l==="F"?"Congress":"the legislature"} a bill on ${CATS[d.k]}`});
   if(H||S)opts.push({id:"meet",l:`Meet the leaders${H&&S?` (${H.nm} and ${S.nm})`:""} first (1 slot)`});
@@ -320,7 +320,7 @@ function pdHandoff(from){if(!G.sx)return;const line=from>=0&&from!==2?`Your succ
  // The district letters already in the inbox belong to the old seat too.
  // (and the requests, votes, group notes, leadership and platform cards of the legislator’s job)
  for(const it of G.inbox||[])if(it.st==="open"&&(["con","ask","vote","ecn"].includes(it.k)||it.k==="sto"&&/^(pl|ld)/.test(String(it.key||"")))){it.st="done";it.res=line;it.end=G.n.q}}
-if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const was=G.off,held=!!(G.prs&&G.prs.P),r=se0.apply(this,arguments);try{if((k==="pres"||k==="gov")&&w&&w.P&&G.ex&&typeof exTransition==="function")exTransition();if(k==="pres"&&w&&w.P&&!held){pdHandoff(was);pub("honey",2,"Voters gave their new President the benefit of the doubt")}}catch(e){}return r}}
+if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const was=G.off,held=!!(G.prs&&G.prs.P),r=se0.apply(this,arguments);try{if((k==="pres"||k==="gov")&&w&&w.P&&G.ex&&typeof exTransition==="function")exTransition();if(k==="pres"&&w&&w.P&&!held){pdHandoff(was);pub("honey",3,"Voters gave their new President the benefit of the doubt")}}catch(e){}return r}}
 // The outgoing party's department heads leave on the day the player is sworn in, not at the next quarter: before this the Office said every department had a head until the first quarter was advanced, then that seven did not (exec.js runs the same transition in exTick).
 
 
@@ -330,7 +330,7 @@ if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const wa
 // https://www.everycrsreport.com/reports/ZZZ377A38432C7C211B.html) says the National Security Advisor takes part in Council deliberations at the President's request and that most national security positions in the Executive Office of the President are not
 // subject to Senate advice and consent. Simplifications: the game has no State or Defense department, so this adviser stands in for that voice; the people offered are new to the game and have a career in the field, but a career that already has an adviser keeps that person, and an active general's confirmation is not modelled.
 const PNL=p=>{const d=posOf(p)[POLX.defense]||0;return d>=.4?"hawk":d<=-.4?"dove":"pragmatist"};
-const pnJob=p=>{const j=jobSay(p).replace(/^former /,"")||(p.out&&p.out.job)||"";if(p.nsj)return j;return j?`formerly ${/^(?:[aeio]|u(?!ni))/i.test(j)?"an":"a"} ${j}`:"a former officeholder"};
+const pnJob=p=>{const j=jobSay(p).replace(/^former /,"")||(p.out&&p.out.job)||"",w=!p.nsj&&typeof wasOf=="function"?wasOf(p):"",an=x=>/^(?:[aeio]|u(?!ni))/i.test(x)?"an":"a";if(p.nsj)return j;return w?`${/^Member/.test(w)?"former member"+w.slice(6):"former "+w}${j?`, once ${an(j)} ${j}`:""}`:j?`formerly ${an(j)} ${j}`:"a former officeholder"};
 const pnAdv=p=>({hawk:"A hawk on defense: would press for a show of force early and warn you that waiting looks weak.",dove:"A dove on defense: would argue for talks and sanctions first and warn you of a wider war.",pragmatist:"A pragmatist: would weigh each case on the facts and tell you plainly when the intelligence is thin."})[PNL(p)];
  // People made for the post when a President first fills it: the careers real advisers came from (docs/research/adviser-backgrounds.md).
 const NSJOB=["retired Air Force general","professor of international relations","career diplomat","deputy national security adviser","retired Marine Corps officer","State Department policy director","retired Army general"];
@@ -396,7 +396,7 @@ function pcTruth(s){const f=frInit(),u=hn(f.sd+s.id*3+careerSalt(),G.n.q+17),pg=
 // The War Powers paragraph is law, not opinion, so it is always on the card: in the Attorney General's voice when the AG is not one of the two arguing, otherwise as the plain statement of the law.
 const PCWP=l=>{const t="Sending forces in starts the clock under the War Powers Resolution: a written report to Congress within 48 hours, and sixty days to win its authorization before they must come home. The law also asks you to consult Congress before sending forces in.",p=l!=null?who(l):null;return p?`Attorney General ${p.nm}: “${t}”`:`The law: ${t}`};
 if(typeof STY!=="undefined"&&STY.frc){
- const fm0=STY.frc.mk;STY.frc.mk=function(){const s=fm0.apply(this,arguments);if(!s||!PLPRES())return s;/* the country closes ranks at first, for a quarter or two (presidential-approval.md) */pub("rally",Math.min(1.2,+(.6*s.d.sev).toFixed(2)),"The country closed ranks behind the President in a crisis");const d=s.d,A=pcAdvisers(),t=pcTruth(s);d.truth=t.truth;d.conf=t.conf;
+ const fm0=STY.frc.mk;STY.frc.mk=function(){const s=fm0.apply(this,arguments);if(!s||!PLPRES())return s;/* the country closes ranks at first, for a quarter or two (presidential-approval.md) */pub("rally",Math.min(2.1,+(1.05*s.d.sev).toFixed(2)),"The country closed ranks behind the President in a crisis");const d=s.d,A=pcAdvisers(),t=pcTruth(s);d.truth=t.truth;d.conf=t.conf;
   if(A){d.adv={h:A.hawk.p.id,d:A.dove.p.id,l:A.law?A.law.p.id:null};s.cast.h={k:"p",id:A.hawk.p.id};s.cast.d={k:"p",id:A.dove.p.id};if(A.law)s.cast.l={k:"p",id:A.law.p.id}}return s};
  const fa0=STY.frc.ask;STY.frc.ask=function(s){const r=fa0.apply(this,arguments),d=s.d;if(!r||!PLPRES()||d.res||d.truth==null)return r;
   const say=(id,k)=>{const p=id!=null&&who(id);return p?`${pcRole(p)} ${p.nm}: “${G.ex.nsa&&G.ex.nsa.id===id&&PNL(p)==="pragmatist"?(d.know?"":PCMC[d.conf]||"")+PCM[d.ty]:PCV[d.ty][k]}”`:""},
@@ -405,7 +405,7 @@ if(typeof STY!=="undefined"&&STY.frc){
   r.body=`${r.body} ${know}${adv.length?" "+adv.join(" "):""}`;
   const wait=r.opts.findIndex(o=>o.id==="wait"),add=[];
   if(!d.cons)add.push({id:"cons",l:"Consult the leaders of Congress first (1 slot)",lock:sxLock(G.cap>=1,"your schedule is full")});
-  if(!d.know)add.push({id:"intel",l:"Ask for a fresh intelligence assessment (1 slot; the crisis does not wait)",lock:sxLock(G.cap>=1,"your schedule is full")});
+  if(!d.know)add.push({id:"intel",l:"Ask for fresh intelligence (1 slot)",lock:sxLock(G.cap>=1,"your schedule is full")});
   r.opts.splice(wait<0?r.opts.length:wait,0,...add);return r};
  const fx0=STY.frc.act;STY.frc.act=function(s,oid){const d=s.d;
   if(PLPRES()&&!d.res&&d.truth!=null){const f=frInit();
