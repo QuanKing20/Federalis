@@ -39,12 +39,13 @@ test("the first-day briefing only asks for the inbox when something waits, steps
     // a step button works
     await p.getByRole("button", { name: "Open the Drafting desk" }).click();
     assert.equal(await p.evaluate(() => tab), "Draft");
-    // rail shortcuts are hidden until the rail is hovered, counts stay visible
+    // a menu item shows its shortcut only while the pointer is on it (a column of digits read as counts)
     const op = () => p.evaluate(() => { const e = [...document.querySelectorAll(".rail .nv")].find(x => x.getAttribute("data-key") === "8"); return +getComputedStyle(e, "::after").opacity; });
     await p.mouse.move(700, 400);
     assert.equal(await op(), 0, "shortcut hidden while the rail is not hovered");
-    await p.hover(".rail .nv >> nth=3"); await p.waitForTimeout(300);
-    assert.ok(await op() > 0.5, "shortcut shown while the rail is hovered");
+    await p.hover(".rail .nv >> nth=3"); await p.waitForTimeout(300); assert.equal(await op(), 0, "the other items keep theirs hidden");
+    await p.hover('.rail .nv[data-key="8"]'); await p.waitForTimeout(300);
+    assert.ok(await op() > 0.5, "shortcut shown on the item under the pointer");
     assert.match(await p.evaluate(() => document.querySelector('.rail .nv[data-key="8"]').title), /keyboard shortcut: press 8/);
   } finally { await b.close(); }
 });

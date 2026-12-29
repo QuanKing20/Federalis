@@ -129,3 +129,9 @@ test("the next step for a hearing says where the witnesses are, folded or open",
   const g = filed(); g.run("B.hd=G.n.q+1;B.hn=0;G.foc=null"); assert.match(text(g.run("bCard(B)")), /witnesses under “Work on this bill”\./);
   g.run("G.foc=B.id"); assert.match(text(g.run("bCard(B)")), /witnesses below\./);
 });
+
+test("the chamber says how many bills its short list leaves out, and names whose version a twin title is", () => {
+  const g = game(); g.run(`globalThis.F=(ch,t)=>{const m=members(ch).find(m=>!m.P),b=mkB(t,parse("Give a tax credit of $200 to every veteran.",h0()).P,{id:m.id,p:m.p},h0(),G.bid++);fileBill(b,ch,false);return b};G.bills=[];for(let i=0;i<6;i++)F("SH","Bill "+i);globalThis.T=F("SS","Bill 0");T.ch="SH";CHV="SH";G.off=0;tab="Legislature"`);
+  const h = text(g.run("LGX.render('A')")); assert.match(h, /7 bills before the chamber/); assert.match(h, /2 more are in the full list under “Routine business” below/); assert.match(h, /State House version · /); assert.match(h, /\$200/, "a card says what the bill does");
+  g.run("G.bills=G.bills.slice(0,3)"); const s = text(g.run("LGX.render('A')")); assert.doesNotMatch(s, /more (is|are) in the full list|version · /);
+});

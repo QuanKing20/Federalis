@@ -1,3 +1,7 @@
+## 2026-12-29: fifth pass (`claude/project-thread-glmreb`)
+- Chamber, other members' bills: each card says in one line what the bill does; twin titles name the chamber that wrote them; the list says how many more there are (`businessList`, legislature.js).
+- Side menu: a shortcut digit shows only on the item under the pointer; Tab shows them all. Review: batch32 (3).
+
 ## 2026-12-29: fourth pass (`claude/project-thread-glmreb`)
 - Chamber: who decides your bill next is one wide row per step, words left and faces right ("Closest to the line"); a filed bill "is before" its committee.
 - Casework: reports take turns through different wordings (`CASESAY`, office.js) and a case keeps its facts (`c.cs.w`, optional). Three or more names are a comma list (`andList`).
