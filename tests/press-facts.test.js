@@ -18,6 +18,10 @@ test("papers that share a story do not print the same report", () => {
     const A = sent(a.f.b), B = sent(b.f.b), S = B.filter(x => A.includes(x)), len = L => L.join("").length; if (len(S) / Math.max(1, Math.min(len(A), len(B))) >= .6) mostly++; }
   assert.ok(n > 120, "shared stories: " + n); assert.deepEqual(same, [], "word for word the same"); assert.ok(mostly / n < .05, `mostly the same words: ${mostly} of ${n}`);
 });
+test("a colleague who attacks the player for the cameras is told differently by each paper, and no paper says \"you\"", () => {
+  const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:7,nm:"Dana Whitfield",start:"office",age:45,se:"comp"});G.intro=0;MN.on=0;G.news.unshift({q:"Q8 2099",h:"Ingrid Hayes turns on Dana Whitfield",b:"Ingrid Hayes has found that attacking you gets them on the evening news, and they were on it again this week."});PDD.clear()`);
+  const T = JSON.parse(run(`JSON.stringify(PDO.map(o=>{const c=pdRead(G.news[0]),w=pdWrite(G.news[0],o);return pdText({...c,w:{[o]:w}},o,w.b,true)}))`)); assert.equal(new Set(T).size, 3, T.join(" | ")); for (const t of T) { assert.match(t, /Dana Whitfield/); assert.match(t, /Ingrid Hayes/); assert.doesNotMatch(t, /\byou\b/); }
+});
 test("only a recorded party leader is quoted beyond what the report itself says, never the player", () => {
   let n = 0; for (const d of DAYS) for (const p of d.papers) for (const x of p) for (const m of x.f.b.matchAll(/([A-Z][\w’-]+ [A-Z][\w’-]+), the (?:Democratic|Republican) leader in the [^,]+, said: “/g)) { n++; assert.ok(LEAD.has(m[1]), m[1] + " leads a party"); assert.notEqual(m[1], "Dana Whitfield"); }
   assert.ok(n >= 5, "leaders quoted: " + n);
@@ -66,7 +70,9 @@ function office(sd, st, pt, off, n) { // off: 0 legislator, 1 governor, 2 presid
       if(o==="led"&&/^(?:pres|govw)$/.test((c.R||{}).t)){const w=c.R.t==="pres"?G.prs:G.gov;INC.push({t:c.R.t,was:HELD[c.R.t==="pres"?"pres":"gov"]===(w&&w.id),f:PDO.map(k=>framed(x,k)).map(z=>z.h+" "+z.b)})}}})()`);
   return run;
 }
-const TERMS = [office(12, "OH", "D", 0, 40), office(33, "TX", "R", 1, 40), office(7, "PA", "D", 1, 40), office(18, "GA", "R", 2, 40), office(21, "CA", "D", 2, 24), office(5, "NE", "R", 1, 24), office(9, "FL", "D", -1, 40)];
+// an idle legislator may lose the seat early, so more careers are read until there is enough of that office
+const LEGS = []; for (let sd = 12, n = 0; sd < 20 && n <= 150; sd++) { LEGS.push(office(sd, "OH", "D", 0, 40)); n += J(LEGS[LEGS.length - 1], "OUTP.filter(x=>x.off===0).length"); }
+const TERMS = [...LEGS, office(33, "TX", "R", 1, 40), office(7, "PA", "D", 1, 40), office(18, "GA", "R", 2, 40), office(21, "CA", "D", 2, 24), office(5, "NE", "R", 1, 24), office(9, "FL", "D", -1, 40)];
 const ALL = TERMS.flatMap(r => J(r, "OUTP")), INC = TERMS.flatMap(r => J(r, "INC"));
 test("no printed story has a blank, a broken value or an empty name, in any office", () => {
   assert.ok(ALL.length > 2500, "stories read: " + ALL.length); for (const o of [0, 1, 2, -1]) assert.ok(ALL.filter(x => x.off === o).length > 150, "office " + o);
@@ -111,7 +117,7 @@ test("your own race, won or lost: every paper finishes its sentences, uses the r
   const see = (run, b, h) => J(run, `(()=>{const x=${b ? `{q:"Q8 2099",h:${JSON.stringify(h)},b:${JSON.stringify(b)},f:Object.assign({P:"Ohio",u:"4.0",pov:"12.0",res:"$1 billion"})}` : `G.news.find(x=>/^You (win|lose) the/.test(x.h))`};if(!x)return null;${b ? "G.news.unshift(x);" : ""}PDD.clear();const p=PDO.map(o=>framed(x,o)),g=pdShareG(x)[0];${b ? "G.news.shift();" : ""}PDD.clear();return{h:x.h,b:x.b,p,g}})()`);
   const check = r => { const o = r.b.match(/([A-Z][\w’'-]+ [A-Z][\w’'-]+) \(/)[1]; assert.match(r.g, /Dana Whitfield [\d.]+%/); assert.ok(r.g.includes(o), o); for (const f of r.p) { assert.ok(f.b.includes(o), f.b); assert.match(f.b, /[.”]$/); assert.doesNotMatch(f.h + f.b, /undefined|NaN|\b[Yy]ou\b|the opponent|U\.S\.$/); } };
   for (const k in T) { const r = see(RUNS[0], T[k], `You ${k.replace("r", "")} the U.S. Senate race`); check(r); assert.doesNotMatch(r.p.map(f => f.b).join(" "), /in reserve/, "a U.S. senator does not decide the state's reserve"); if (k === "rwin") assert.doesNotMatch(r.p[0].h, /44/, "the rival's share is not the winner's"); if (k === "win") assert.match(r.p[0].h, /52\.0%/); }
-  const seen = {}; for (const [sd, st, pt] of [[3, "PA", "R"], [3, "GA", "D"]]) { const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt, sd, nm: "Dana Whitfield", start: "office", age: 45, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[]`); let r = null; for (let i = 0; i < 12 && !r; i++) { run(`if(!G.camp||G.camp.dead)setRun("seat");G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)`); r = see(run); } assert.ok(r, st + " held its election"); check(r); seen[r.h.split(" ")[1]] = 1; }
+  const seen = {}; for (const [sd, st, pt] of [[7, "PA", "R"], [13, "GA", "D"], [14, "GA", "D"], [15, "GA", "D"], [16, "GA", "D"], [17, "GA", "R"], [18, "PA", "D"]]) { if (seen.win && seen.lose) break; /* who wins depends on the career, so careers are read until there is one of each */  const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st, pt, sd, nm: "Dana Whitfield", start: "office", age: 45, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[]`); let r = null; for (let i = 0; i < 12 && !r; i++) { run(`if(!G.camp||G.camp.dead)setRun("seat");G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)`); r = see(run); } assert.ok(r, st + " held its election"); check(r); seen[r.h.split(" ")[1]] = 1; }
   assert.deepEqual(Object.keys(seen).sort(), ["lose", "win"], "a real loss and a real win were both read");
 });
 test("the yearly review: the Ledger has the figures, the Herald pay and prices, the Dispatch taxes and business, all true that quarter", () => {

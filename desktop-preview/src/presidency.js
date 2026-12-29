@@ -38,6 +38,8 @@ function pgBody(s,g,c){const n=G.n,id=s.d.st,st=sn(id),same=g.p===(G.prs&&G.prs.
  const who_=`${g.p==="D"?"Democratic":g.p==="R"?"Republican":"Independent"} Gov. ${g.nm} is on the line.`,
   ties=c.k==="den"?" The governor has not forgotten the refusal.":rl>=15?` The governor ${relLbl(g)}.`:rl<=-15?` The governor ${relLbl(g)}.`:"";
  return`${first} ${who_} ${same?"They share your party and expect to be heard.":"They belong to the other party, and any answer will be read on both sides."}${ties}`}
+// how far unemployment has moved since the governor called
+const pgvDu=du=>du?`${du>0?"up":"down"} ${f1(Math.abs(du))} point${Math.abs(du)===1?"":"s"} since the call`:"the same as when they called";
 STY.pgv={gap:6,title:s=>`${sn(s.d.st)}’s governor is on the line`,
  scan(){if(!PDF||!PRESD()||G.n.q<3)return[];const o=[];for(const id in G.S){if(id===G.home&&false)continue;const g=sxGov(id);if(!g||g.P)continue;const c=pgCause(id);if(!c)continue;
   o.push({key:"pgv"+id,sc:G.home,w:c.w,cool:10,go:()=>STY.pgv.mk(id,c)})}return o},
@@ -50,8 +52,8 @@ STY.pgv={gap:6,title:s=>`${sn(s.d.st)}’s governor is on the line`,
   if(!d.res&&(s.ign>0||age>=3)){d.res="none";d.rq=G.n.q;remember(g,"slight",-3.5,`you did not return their call about ${sn(d.st)}`,0);pub("federalism",-.4,`You did not return the call from ${sn(d.st)}’s governor`);
    if(hn(g.id,G.n.q+d.st.length)<(g.p===G.prs.p?.25:.6))sxCover(s,`Gov. ${g.nm} says Washington never called back`,`${sn(d.st)}’s governor says the White House ignored the state while ${d.ck==="jobs"?"jobs disappeared":d.ck==="bills"?"the bills piled up":"repairs went unpaid"}.`);
    sxLog(s,"The White House never answered.")}
-  if(d.res&&d.rq!=null&&G.n.q-d.rq>=(d.res==="none"?1:2)){const z=G.S[d.st],du=+(z.u-d.u0).toFixed(1),line=d.res==="none"?`${sn(d.st)} was left to manage on its own. Unemployment is ${f1(z.u)}% (${du>0?"up":"down"} ${f1(Math.abs(du))} point${Math.abs(du)===1?"":"s"} since the call).`:
-    `${sn(d.st)}’s unemployment rate is ${f1(z.u)}% (${du>0?"up":"down"} ${f1(Math.abs(du))} point${Math.abs(du)===1?"":"s"} since the call). Gov. ${g.nm} ${relLbl(g)}.`;
+  if(d.res&&d.rq!=null&&G.n.q-d.rq>=(d.res==="none"?1:2)){const z=G.S[d.st],du=+(z.u-d.u0).toFixed(1),line=d.res==="none"?`${sn(d.st)} was left to manage on its own. Unemployment is ${f1(z.u)}% (${pgvDu(du)}).`:
+    `${sn(d.st)}’s unemployment rate is ${f1(z.u)}% (${pgvDu(du)}). Gov. ${g.nm} ${/betrayed|has not|has met/.test(relLbl(g))?"":"is "}${relLbl(g).replace(/^close ally/,"a close ally")}.`;
    chron(g,d.res==="none"?`Called the White House about ${sn(d.st)} and got no answer`:`Dealt with the White House over ${sn(d.st)}`);sxEnd(s,line)}},
  ask(s){const d=s.d,g=who(s.cast.g.id);if(!PRESD()||d.res||!g)return null;const sec=agOf("F",pgSec(d.ck)),h=sec&&headOf(sec),opts=[];
   opts.push({id:"grant",l:`Send a federal grant (${usdM(d.amt)})`});
@@ -100,7 +102,7 @@ STY.pcl={gap:8,title:s=>{const a=who(s.cast.a.id),b=who(s.cast.b.id);return`${a?
   const weak=(ha.cmp||.5)<=(hb.cmp||.5)?[A,ha]:[B,hb],opts=[{id:"a",l:`Back ${ha.nm}`},{id:"b",l:`Back ${hb.nm}`},{id:"split",l:"Split the money and make them share credit (1 slot)"},
    {id:"fire",l:`Replace ${weak[1].nm}, your ${AGT[EXL()][weak[0].id]}`},{id:"ign",l:"Stay out of it"}];
   return{t:s.stg===1?`The cabinet feud is in the papers`:`${ha.nm} and ${hb.nm} want a ruling`,body:s.stg===1?`${s.why} Reporters now ask whom you back.`:s.why,
-   why:`Backing a secretary puts staff and attention in that department and costs the other morale; both people remember whose side you took. Splitting takes a day of your time and leaves both secretaries a smaller win. Replacing one opens a nomination the Senate must confirm. Staying out lets the feud grow. The Constitution lets you require each department head’s written opinion (Art. II, sec. 2); it does not settle their quarrels for you.`,dl:2,opts}},
+   why:`Backing a secretary puts staff and attention in that department and costs the other morale; both people remember whose side you took. Splitting takes a day of your time and leaves both secretaries a smaller win. Replacing one opens a nomination the ${upN(EXL())} must confirm. Staying out lets the feud grow.${EXL()==="F"?" The Constitution lets you require each department head’s written opinion (Art. II, sec. 2); it does not settle their quarrels for you.":""}`,dl:2,opts}},
  act(s,oid){const d=s.d,A=agOf(EXL(),d.ag[0]),B=agOf(EXL(),d.ag[1]),ha=who(s.cast.a.id),hb=who(s.cast.b.id);if(!EXD()||!A||!B||!ha||!hb)return false;
   if(oid==="split"&&!sxSlot())return false;const pair={a:[A,ha,B,hb],b:[B,hb,A,ha]};
   if(oid==="a"||oid==="b"){const [W,hw,L,hl]=pair[oid];d.res=oid;d.rq=G.n.q;W.hx=(W.hx||0)+10;W.mor=Math.min(100,W.mor+3);L.mor=Math.max(0,L.mor-5);
@@ -158,12 +160,14 @@ SXC.pcn=["#c9a24e","gavel","Congress"];
 // ---- Your agenda -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // With nothing of yours before Congress, the Chief of Staff names the issue voters care about most, who runs each chamber, and the first move. Drafting a bill opens the real drafting desk (the same `sxDraft` the other stories use).
 const paOpen=()=>(G.bills||[]).some(b=>b.req&&b.lvl===EXL()&&["committee","calendar","conference","exec"].includes(b.st));
-function paIssue(){let best=null,bv_=-1;for(const k in CATS){const v=(G.sal&&G.sal[k])||0;if(v>bv_){bv_=v;best=k}}return best||"hlt"}
+const paList=L=>L.length<2?L.join(""):L.slice(0,-1).join(", ")+" and "+L[L.length-1],paDone=k=>agDone(EXL(),k,G.sx?pdStart():0).slice(-3);
+// the issue the executive has already named as the year's priority comes first
+function paIssue(){const A=G.ex&&G.ex.adr;if(A&&A.l===EXL()&&CATS[A.k])return A.k;let best=null,bv_=-1;for(const k in CATS){const v=(G.sal&&G.sal[k])||0;if(v>bv_){bv_=v;best=k}}return best||"hlt"}
 STY.pag={gap:8,title:s=>`Your agenda in ${s.d.l==="F"?"Congress":"the legislature"}: ${CATS[s.d.k]}`,
- scan(){if(!PDF||!EXD()||G.n.q<2||paOpen())return[];return[{key:"pag"+Math.floor(G.n.q/6),sc:G.home,w:2.5,cool:10,go:()=>STY.pag.mk()}]},
+ scan(){/* a President sends Congress an agenda in the spring, after the annual address and the budget request; fall belongs to the budget vote */const F=EXL()==="F";if(!PDF||!EXD()||G.n.q<2||paOpen()||F&&G.n.q%4!==1)return[];return[{key:"pag"+Math.floor(G.n.q/6),sc:G.home,w:F?6:2.5,cool:10,go:()=>STY.pag.mk()}]},
  mk(){const k=paIssue(),l=EXL(),c1=l==="F"?"USH":"SH",c2=l==="F"?"USS":"SS",H=who(G.ld[c1]&&G.ld[c1].lead),S=G.ld[c2]&&c2!==c1&&members(c2).length?who(G.ld[c2].lead):null,p=chief(l).p,own=[c1,c2].filter(c=>G.ld[c]&&members(c).length&&G.ld[c].maj===p).length,tot=[c1,c2].filter(c=>G.ld[c]&&members(c).length).length,cast={};if(H)cast.h={k:"p",id:H.id};if(S)cast.s={k:"p",id:S.id};
-  const body=l==="F"?"Congress":"the legislature",t=sxMake("pag",G.home,cast,{k,l,res:0},`Nothing of yours is before ${body}, and voters rank ${CATS[k]} among the issues they raise most. ${own===tot?`Your party holds ${tot>1?"both chambers":"the chamber"}.`:own===0?`The other party holds ${tot>1?"both chambers":"the chamber"}.`:`Your party holds one chamber; the other party controls the other.`} ${H?`${pnWho(H)} runs the ${CHN[c1]}. `:""}${S?`${pnWho(S)} runs the ${CHN[c2]}.`:""}`,{her:"Advocates ask what the administration will send.",dis:"Critics say the administration has no agenda."});
-  sxLog(t,`The agenda: ${CATS[k]}.`);return t},
+  const body=l==="F"?"Congress":"the legislature",t=sxMake("pag",G.home,cast,{k,l,res:0},`${(A=>A&&A.l===l&&A.k===k?`You named ${CATS[k]} the priority of the year. `:"")(G.ex.adr)}${(D=>D.length?`On ${CATS[k]} since you took office: ${paList(D)}. No new bill of yours is before ${body}, and voters still raise it. `:`No bill of yours is before ${body}, and voters rank ${CATS[k]} among the issues they raise most. `)(paDone(k))}${own===tot?`Your party holds ${tot>1?"both chambers":"the chamber"}.`:own===0?`The other party holds ${tot>1?"both chambers":"the chamber"}.`:`Your party holds one chamber; the other party controls the other.`} ${H?`${pnWho(H)} runs the ${CHN[c1]}. `:""}${S?`${pnWho(S)} runs the ${CHN[c2]}.`:""}`,{her:"Advocates ask what the administration will send.",dis:"Critics say the administration has no agenda."});
+  sxLog(t,`Your staff asked what you want ${l==="F"?"Congress":"the legislature"} to do about ${CATS[k]}.`);return t},
  urgent:()=>false,
  step(s){if(!EXD()||EXL()!==s.d.l){sxEnd(s,"You left the office.");return}if(paOpen()&&!s.d.res){sxEnd(s,"A bill of yours is now before Congress.");return}
   if(s.d.res&&G.n.q-s.t0>=2)sxEnd(s,s.d.res==="bill"?"The drafting desk is where this goes next.":s.d.res==="meet"?"You met both leaders.":"You made your case in public.");
@@ -188,7 +192,7 @@ if(typeof exClemReport==="function"){const c0=exClemReport;exClemReport=function
   const t=sxMake("pcb",G.home,{},{pn:{nm:pn.nm,off:pn.off},bad:bad?1:0,full:c.full?1:0,res:0},bad?`${pn.nm}, whom you ${c.full?"pardoned":"released early"} three quarters ago, was convicted of ${pn.off}, and is facing new charges. Reporters are asking who advised you.`:`${pn.nm}, whom you ${c.full?"pardoned":"released early"} three quarters ago, has a job and has had no trouble with the law.`,{});
   sxLog(t,bad?`${pn.nm}, whom you freed, was arrested again.`:`${pn.nm}, whom you freed, is working.`);t.t=STY.pcb.title(t)}}}
 if(typeof exClemency==="function"){const e0=exClemency;exClemency=function(){if(G.ex&&G.ex.clx!=null&&G.n.q<G.ex.clx)return;return e0.apply(this,arguments)}}
-STY.pcb={gap:99,title:s=>s.d.bad?`The man you freed, ${s.d.pn.nm}, is back in court`:`${s.d.pn.nm}, whom you freed, is working`,
+STY.pcb={gap:99,title:s=>s.d.bad?`${s.d.pn.nm}, whom you freed, is back in court`:`${s.d.pn.nm}, whom you freed, is working`,
  scan:()=>[],urgent:()=>false,
  step(s){if(!EXD()){sxEnd(s,"You left the Presidency.");return}if(s.d.res&&G.n.q-s.t0>=1)sxEnd(s);else if(!s.d.res&&G.n.q-s.t0>=3)sxEnd(s,"The story ran without you.")},
  ask(s){const d=s.d;if(!EXD()||d.res)return null;
@@ -197,7 +201,7 @@ STY.pcb={gap:99,title:s=>s.d.bad?`The man you freed, ${s.d.pn.nm}, is back in co
  act(s,oid){const d=s.d;if(!EXD())return false;
   if(oid==="stand"){d.res="stand";pub("ethics",-.8,`You stood by freeing ${d.pn.nm}`);return"You stood by your decision. Critics will keep quoting it."}
   if(oid==="admit"){d.res="admit";pub("ethics",-.4,`You admitted freeing ${d.pn.nm} was a mistake`);return"You said it was a mistake. The story lost some of its heat."}
-  if(oid==="pause"){if(!sxSlot())return false;d.res="pause";G.ex.clx=G.n.q+8;const a=agOf(EXL(),"jus");if(a)a.hx=(a.hx||0)+6;pub("ethics",-.3,"You paused clemency after a freed man was arrested again");return"You paused clemency for two years and sent the Justice Department to review the files."}
+  if(oid==="pause"){if(!sxSlot())return false;d.res="pause";G.ex.clx=G.n.q+8;const a=agOf(EXL(),"jus");if(a)a.hx=(a.hx||0)+6;pub("ethics",-.3,"You paused clemency after someone you freed was arrested again");return"You paused clemency for two years and sent the Justice Department to review the files."}
   if(oid==="meet"){if(!sxSlot())return false;d.res="meet";pub("ethics",.6,`You met ${d.pn.nm}, whom you freed`);return`You met ${d.pn.nm}. Photographs ran in the local paper.`}
   return""},
  auto:()=>"The story ran without a word from you."};
@@ -209,20 +213,20 @@ if(typeof sxInit==="function"){const si0=sxInit;sxInit=function(){const fresh=!G
 // ---- Veto showdown: a bill you did not ask for is on your desk ---------------------------------------------------------------------------------------------------------------------------------
 // The executive desk (screens.js `deskH`, `xSet`) already holds the decision. This story names who carried the bill and what passage votes mean for an override (`ovProj`), and puts sign and veto, a call to the sponsor and
 // the public on the desk. U.S. Const. art. I, sec. 7: a bill the President returns unsigned becomes law only if two thirds of each chamber repass it (https://www.law.cornell.edu/constitution/articlei, read 2026-12-28); the game's rule is `ovRule`.
-const pvAwait=()=>(G.bills||[]).filter(b=>b.st==="exec"&&b.lvl===EXL()&&!b.req&&b.wait&&G.act&&G.act["x"+b.id]===undefined);
+const pvAwait=()=>(G.bills||[]).filter(b=>b.st==="exec"&&b.lvl===EXL()&&!b.req&&G.act&&G.act["x"+b.id]===undefined);
 STY.pvs={gap:3,title:s=>{const b=pnBill(s.d.bid)||(G.done||[]).find(x=>x.id===s.d.bid);return`${b?`“${b.t}”`:"A bill"} is on your desk`},
  scan(){if(!PDF||!EXD()||G.n.q<2)return[];return pvAwait().map(b=>({key:"pvs"+b.id,sc:G.home,w:4,cool:99,go:()=>STY.pvs.mk(b)}))},
  mk(b){const sp=b.sp&&b.sp.id?who(b.sp.id):null,ov=ovProj(b),bb=bv(b,b.fin),like=vote(G.me,bb),cast=sp&&!sp.P?{s:{k:"p",id:sp.id}}:{};
   const o={yes:"The passage votes were enough to override a veto in each chamber, so a veto would probably fail.",no:"The passage votes fell short of an override, so a veto would probably hold.",close:"The passage votes were within a few votes of an override in some chamber, so a veto could go either way."}[ov]||"";
-  const t=sxMake("pvs",G.home,cast,{bid:b.id,l:b.lvl,like:like>0?1:-1,ov:ov||""},`${sp&&!sp.P?`${pnWho(sp)} carried it. `:""}${like>0?"It is close to what you would write yourself.":"It is not what you would write."} ${o}${sp&&!sp.P?` ${pnPast(sp)}`:""}`,{her:`The President has a bill to decide on: “${b.t}”.`,dis:`The President weighs “${b.t}”.`});
+  const t=sxMake("pvs",G.home,cast,{bid:b.id,l:b.lvl,like:like>0?1:-1,ov:ov||""},`${finText(b)} ${finDiff(b)?finDiff(b)+" ":""}${sp&&!sp.P?`${pnWho(sp)} carried it. `:""}${like>0?"It is close to what you would write yourself.":"It is not what you would write."} ${o}${sp&&!sp.P?` ${pnPast(sp)}`:""}`,{her:`The President has a bill to decide on: “${b.t}”.`,dis:`The President weighs “${b.t}”.`});
   sxLog(t,`“${b.t}” reached your desk.`);return t},
  urgent:()=>false,
  step(s){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l){sxEnd(s,"You left the office.");return}
-  if(!b||b.st!=="exec"){const x=b||(G.done||[]).find(y=>y.id===d.bid),h=x&&x.hist&&x.hist[x.hist.length-1];sxEnd(s,x?`${x.st==="law"?"It became law":"It did not become law"}${h?`: ${h.t.replace(/\.$/,"")}`:""}.`:"It left your desk.")}},
+  if(!b||b.st!=="exec"){const x=b||(G.done||[]).find(y=>y.id===d.bid),h=x&&x.hist&&x.hist[x.hist.length-1];sxEnd(s,x?`${x.st==="law"?x.unsg?"You left it undecided":/over a veto/.test(x.why||"")?"You vetoed it and were overridden":"You signed it":x.unsg?"It died unsigned":"You vetoed it"}${h?`: ${histT(h.t).replace(/\.$/,"")}`:""}.`:"It left your desk.")}},
  ask(s){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b||b.st!=="exec")return null;const sp=s.cast.s&&who(s.cast.s.id),cur=G.act["x"+b.id],opts=[];
   opts.push({id:"sign",l:cur===1?"Sign it (your current decision)":"Sign it",rep:1});opts.push({id:"veto",l:cur===0?"Veto it (your current decision)":"Veto it",rep:1});
   if(sp)opts.push({id:"call",l:`Call ${sp.nm}, who carried it (1 slot)`});opts.push({id:"pub",l:"Explain your decision to the public (1 slot)"});opts.push({id:"ign",l:"Decide later this quarter"});
-  return{t:`Decision: “${b.t}”`,body:s.why,why:"The decision is applied when the quarter ends and you can change it until then. A signature earns the sponsor’s goodwill and a veto is remembered by the members who voted for the bill. Calling the sponsor and explaining yourself publicly cost a day each.",dl:1,opts}},
+  return{t:`Decision: “${b.t}”`,body:s.why,why:`Your choice is applied when the quarter ends and you can change it until then. ${unsgLine(b)} A signature earns the sponsor’s goodwill and a veto is remembered by the members who voted for the bill. Calling the sponsor and explaining yourself publicly cost a schedule slot each.`,dl:1,opts}},
  act(s,oid){const d=s.d,b=pnBill(d.bid);if(!EXD()||EXL()!==d.l||!b)return false;if(oid==="ign")return"You will decide before the quarter ends.";
   if(oid==="sign"){xSet(b.id,1);return"You will sign it when the quarter ends."}
   if(oid==="veto"){xSet(b.id,0);return"You will veto it when the quarter ends."}
@@ -231,6 +235,8 @@ STY.pvs={gap:3,title:s=>{const b=pnBill(s.d.bid)||(G.done||[]).find(x=>x.id===s.
   pub("press",.3,`You explained your decision on “${b.t}”`);return"You explained your decision to the public."},
  auto:()=>"The bill waited on your desk."};
 SXC.pvs=["#c97a9a","gavel","Your desk"];
+// The story closes with the bill, in the same step (congress.js execStep): a decided bill is never reported as a moment the player let pass.
+if(typeof execStep==="function"){const xs0=execStep;execStep=function(b){const mine=G.off===(b.lvl==="F"?2:1),r=xs0.apply(this,arguments);if(mine&&b.st!=="exec"&&G.sx)for(const s of sxOpen().filter(s=>s.k==="pvs"&&s.d.bid===b.id))STY.pvs.step(s);return r}}
 
 // ---- A Senate fight over a nominee --------------------------------------------------------------------------------------------------------------------------------------------------------------
 // A cabinet vacancy where the Senate majority belongs to the other party and no name on your list is sure to be confirmed (exec.js `cfV`, `nomV`: a senator's vote includes "Your standing with them"). Calls change that standing for real.
@@ -270,13 +276,16 @@ const pdH=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%100003;r
 // Each presidency has its own salt (from the story stream's starting state, kept on first use) so the order and timing of matters differ between careers: every kind has an earliest quarter of its own, and some quarters bring nothing new.
 // The quarter this office was taken up (reset when the player moves between offices), so "first quarter" means the first quarter of this presidency.
 function pdStart(){const X=G.sx;if(!X.pq||X.pq[0]!==G.off)X.pq=[G.off,G.n.q];return X.pq[1]}
-const PDE={pgv:[0,3],pcl:[1,3],pcn:[0,2],pag:[0,4],pvs:[0,2],pnf:[0,3],pcb:[0,0],frc:[3,7],pns:[0,1]};
-function pdSpawn(){if(!EXD()||G.n.q<2||!G.sx)return;const X=G.sx,q=G.n.q;const SALT=careerSalt();const rel=q-pdStart();if(rel>0&&hn(SALT,q*17+3)<.18)return;if(sxOpen().filter(s=>PDK.includes(s.k)&&s.k!=="pns"&&s.sc===G.home).length>=2)return;
- const cand=[];PDF=1;try{for(const k of PDK){const T=STY[k];if(!T||typeof T.scan!=="function")continue;const e=PDE[k]||[0,0];if(rel<e[0]+Math.floor(hn(SALT,pdH(k))*(e[1]-e[0]+1)))continue;for(const x of T.scan()){if(X.cl[x.key]!=null&&q-X.cl[x.key]<(x.cool||10))continue;if(X.cl["k:"+k]!=null&&q-X.cl["k:"+k]<(T.gap||4))continue;cand.push({...x,k,r:x.w*(k==="pcl"?1.7:1)*(.5+hn(pdH(x.key)+SALT,q+907))})}}}finally{PDF=0}
+const PDE={pgv:[0,3],pcl:[1,3],pcn:[0,2],pag:[0,1],pvs:[0,2],pnf:[0,3],pcb:[0,0],frc:[1,3],pns:[0,1]};
+// A crisis abroad does not wait for a quiet desk: it is not one of the matters that compete for a place there.
+function pdCrisis(rel,salt){const X=G.sx,q=G.n.q,e=PDE.frc;if(G.off!==2||rel<e[0]+Math.floor(hn(salt,pdH("frc"))*(e[1]-e[0]+1)))return;
+ let L=[];PDF=1;try{L=STY.frc.scan()}finally{PDF=0}for(const c of L.slice(0,1)){X.cl[c.key]=q;const s=c.go();if(s)s.t=s.t||STY.frc.title(s)}}
+function pdSpawn(){if(!EXD()||G.n.q<2||!G.sx)return;const X=G.sx,q=G.n.q;const SALT=careerSalt();const rel=q-pdStart();pdCrisis(rel,SALT);const agS=G.off===2&&q%4===1&&!paOpen();/* the spring agenda is never lost to a quiet quarter */if(rel>0&&!agS&&hn(SALT,q*17+3)<.18)return;if(sxOpen().filter(s=>PDK.includes(s.k)&&s.k!=="pns"&&s.k!=="frc"&&s.sc===G.home).length>=2)return;
+ const cand=[];PDF=1;try{for(const k of PDK){const T=STY[k];if(k==="frc"||!T||typeof T.scan!=="function")continue;const e=PDE[k]||[0,0];if(rel<e[0]+Math.floor(hn(SALT,pdH(k))*(e[1]-e[0]+1)))continue;for(const x of T.scan()){if(X.cl[x.key]!=null&&q-X.cl[x.key]<(x.cool||10))continue;if(X.cl["k:"+k]!=null&&q-X.cl["k:"+k]<(T.gap||4))continue;cand.push({...x,k,r:x.w*(k==="pcl"?1.7:1)*(.5+hn(pdH(x.key)+SALT,q+907))})}}}finally{PDF=0}
  // The National Security Adviser is a one-time appointment, not one of the matters competing for attention: it is offered alongside them.
  const nsC=cand.filter(c=>c.k==="pns");for(let i=cand.length-1;i>=0;i--)if(cand[i].k==="pns")cand.splice(i,1);
  if(!cand.length&&!nsC.length)return;cand.sort((a,b)=>b.r-a.r||(a.key<b.key?-1:1));
- const take=cand.length?[cand[0]]:[];take.push(...nsC.slice(0,1));if(cand.length&&q>=5){const c2=cand.find(c=>c.k!==cand[0].k&&c.k!=="pcl");if(c2&&sxOpen().filter(s=>PDK.includes(s.k)&&s.k!=="pns"&&s.sc===G.home).length<1)take.push(c2)}
+ const take=cand.length?[cand[0]]:[];take.push(...nsC.slice(0,1));if(cand.length&&q>=5){const c2=cand.find(c=>c.k!==cand[0].k&&c.k!=="pcl");if(c2&&sxOpen().filter(s=>PDK.includes(s.k)&&s.k!=="pns"&&s.k!=="frc"&&s.sc===G.home).length<1)take.push(c2)}
  for(const c of take){X.cl[c.key]=q;X.cl["k:"+c.k]=q;const s=c.go();if(s)s.t=s.t||STY[c.k].title(s)}}
 if(typeof sxSpawn==="function"){const sp0=sxSpawn;sxSpawn=function(){const r=sp0.apply(this,arguments);pdSpawn();return r}}
 if(typeof sxCount==="function"){const sc0=sxCount;sxCount=function(sc){const n=sc0.apply(this,arguments);return sc==="home"&&EXD()?n-sxOpen().filter(s=>PDK.includes(s.k)&&s.sc===G.home).length:n}}
@@ -286,10 +295,11 @@ if(typeof sxCount==="function"){const sc0=sxCount;sxCount=function(sc){const n=s
 if(typeof post==="function"){const p0=post;post=function(k,o){
  if(G.off===2&&k==="sto"&&o&&typeof o.key==="string"&&/^pl/.test(o.key)&&o.tab==="Draft"){const m=/ (?:on|about) (.+?)(?: is slipping)?$/.exec(o.t||"")||/ on (.+)$/.exec(o.t||""),list=m?m[1]:"your promises",
    mine=(G.bills||[]).filter(b=>b.req&&b.lvl==="F"),live=mine.filter(b=>["committee","calendar","conference","exec"].includes(b.st)),dead=(G.done||[]).filter(b=>b.req&&b.lvl==="F"&&b.st==="dead").length,law=(G.done||[]).filter(b=>b.req&&b.lvl==="F"&&b.st==="law").length;
-   const cg=`${live.length?`${nn(live.length,"request")} of yours ${live.length===1?"is":"are"} before Congress (${live.slice(0,2).map(b=>`“${b.t}”, ${b.st}`).join("; ")}).`:"Nothing you asked for is before Congress."} ${law?`${nn(law,"bill")} you asked for became law. `:""}${dead?`${nn(dead,"request")} died there. `:""}`;
+   const dn=[...new Set((G.plat||[]).flatMap(paDone))].slice(-3);
+   const cg=`${live.length?`${nn(live.length,"request")} of yours ${live.length===1?"is":"are"} before Congress (${live.slice(0,2).map(b=>`“${b.t}”, ${b.st}`).join("; ")}).`:"No bill you asked for is before Congress."} ${dn.length?`Since you took office you have signed ${paList(dn)}. `:""}${law?`${nn(law,"bill")} you asked for became law. `:""}${dead?`${nn(dead,"request")} died there. `:""}`;
    const first=live[0],sp={committee:"is still in committee, and your allies want a hearing",calendar:"is waiting for a floor vote",conference:"is in conference between the chambers",exec:"has passed and is waiting for your signature"},
      close=live.length?`Your lead request ${sp[first.st]||"is still moving"}${(G.ld.USH||{}).maj&&(G.ld.USH.maj!==G.me.p)?", and the House is in the other party’s hands":""}.`
-      :law&&dead?"Part of your agenda became law and part died in Congress, and both sides claim the result.":law?"Your supporters point to the law; critics say one bill is not an agenda.":dead?"Congress killed what you asked for, and critics say the promises were only words.":"Critics say the promises were only words.";
+      :law&&dead?"Part of your agenda became law and part died in Congress, and both sides claim the result.":law?"Your supporters point to the law; critics say one bill is not an agenda.":dn.length?"Supporters point to what is already law; critics ask what comes next.":dead?"Congress killed what you asked for, and critics say the promises were only words.":"Critics say the promises were only words.";
    o=Object.assign({},o,{t:`The agenda you ran on: ${list}`,body:`You ran on ${list}. ${cg}${close}`,why:"A President is judged on the agenda they ran on and on what Congress did with it. Sending Congress a bill on the issue opens the drafting desk; it still has to pass both chambers.",opts:[{id:"go",l:"Send Congress a bill"},{id:"ok",l:"Not now"}]})}
  return p0.call(this,k,o)}}
 
@@ -297,15 +307,20 @@ if(typeof post==="function"){const p0=post;post=function(k,o){
 if(typeof STY!=="undefined"&&STY.clo&&typeof STY.clo.scan==="function"){const c0=STY.clo.scan;STY.clo.scan=function(){const o=c0.apply(this,arguments);if(G.off!==2||!G.sx)return o;
  if(G.n.q-pdStart()<2||sxOpen().some(s=>s.k==="clo"))return[];return o}}
 
+// Plants shopping for state money, power-plant permits, utility rates and closings in the President's old home state are the governor's business there. They do not open on a President's desk (other states' troubles still do, as news a President can weigh in on).
+if(typeof STY!=="undefined")for(const k of["site","plant","rate","clo"])if(STY[k]&&typeof STY[k].scan==="function"){const h0s=STY[k].scan;STY[k].scan=function(){const o=h0s.apply(this,arguments);return G.off===2?o.filter(x=>x.sc!==G.home):o}}
+
 // ---- Taking office: the old job's files change hands -----------------------------------------------------------------------------------------------------------------------------------------------
 // Company closings, site fights, housing files and casework that belonged to the seat the player has just left do not carry over onto the President's desk: each is closed with a line saying who took it over, so the first quarter belongs to the presidency.
-const PDHAND=["clo","site","hou","con"];
-function pdHandoff(){if(!G.sx)return;const v=typeof vpOf==="function"?vpOf():null,by=v&&!v.P?`The office of Vice President ${v.nm}`:"The transition staff",line=`${by} took this file over from your old office when you were sworn in.`;
+const PDHAND=["pcl","clo","agf","site","hou","con","pvs","plant","rate"];
+// `from` is the office held until that day. A President who is re-elected keeps every file (pdHandoff is not called); whoever follows in the old office takes over what belonged to it.
+function pdHandoff(from){if(!G.sx)return;const line=from>=0&&from!==2?`Your successor as ${OFFN({off:from,home:G.home,me:G.me})} took this file over from your old office when you were sworn in.`:"The transition staff took this file over from your old office when you were sworn in.";
  for(const s of sxOpen().filter(x=>PDHAND.includes(x.k)))sxEnd(s,line);
+ for(const k in G.sx.cl)if(/^(k:)?pag/.test(k))delete G.sx.cl[k];/* the first agenda sent to Congress does not wait for the one sent to a state legislature */
  // The district letters already in the inbox belong to the old seat too.
  // (and the requests, votes, group notes, leadership and platform cards of the legislator’s job)
  for(const it of G.inbox||[])if(it.st==="open"&&(["con","ask","vote","ecn"].includes(it.k)||it.k==="sto"&&/^(pl|ld)/.test(String(it.key||"")))){it.st="done";it.res=line;it.end=G.n.q}}
-if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const r=se0.apply(this,arguments);try{if((k==="pres"||k==="gov")&&w&&w.P&&G.ex&&typeof exTransition==="function")exTransition();if(k==="pres"&&w&&w.P)pdHandoff()}catch(e){}return r}}
+if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const was=G.off,held=!!(G.prs&&G.prs.P),r=se0.apply(this,arguments);try{if((k==="pres"||k==="gov")&&w&&w.P&&G.ex&&typeof exTransition==="function")exTransition();if(k==="pres"&&w&&w.P&&!held){pdHandoff(was);pub("honey",2,"Voters gave their new President the benefit of the doubt")}}catch(e){}return r}}
 // The outgoing party's department heads leave on the day the player is sworn in, not at the next quarter: before this the Office said every department had a head until the first quarter was advanced, then that seven did not (exec.js runs the same transition in exTick).
 
 
@@ -313,25 +328,34 @@ if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const r=
 // The President names the adviser alone. Sources opened 2026-12-28: 50 U.S.C. 3021 (https://www.law.cornell.edu/uscode/text/50/3021) makes the Secretaries of State, Defense and Energy members of the National Security Council and gives it a staff headed by a civilian
 // executive secretary "appointed by the President"; the CRS memo "Precedent for the Service of Active Duty Three-Star Generals and Flag Officers as the Assistant to the President for National Security Affairs" (2 March 2017,
 // https://www.everycrsreport.com/reports/ZZZ377A38432C7C211B.html) says the National Security Advisor takes part in Council deliberations at the President's request and that most national security positions in the Executive Office of the President are not
-// subject to Senate advice and consent. Simplifications: the game has no State or Defense department, so this adviser stands in for that voice; only former officeholders already in the game are offered, and an active general's confirmation is not modelled.
+// subject to Senate advice and consent. Simplifications: the game has no State or Defense department, so this adviser stands in for that voice; the people offered are new to the game and have a career in the field, but a career that already has an adviser keeps that person, and an active general's confirmation is not modelled.
 const PNL=p=>{const d=posOf(p)[POLX.defense]||0;return d>=.4?"hawk":d<=-.4?"dove":"pragmatist"};
-const pnJob=p=>{const j=p.job||(p.out&&p.out.job)||"";return j?`formerly ${/^[aeiou]/i.test(j)?"an":"a"} ${j}`:"a former officeholder"};
+const pnJob=p=>{const j=p.job||(p.out&&p.out.job)||"";if(p.nsj)return j;return j?`formerly ${/^(?:[aeio]|u(?!ni))/i.test(j)?"an":"a"} ${j}`:"a former officeholder"};
 const pnAdv=p=>({hawk:"A hawk on defense: would press for a show of force early and warn you that waiting looks weak.",dove:"A dove on defense: would argue for talks and sanctions first and warn you of a wider war.",pragmatist:"A pragmatist: would weigh each case on the facts and tell you plainly when the intelligence is thin."})[PNL(p)];
-function pnsCands(){const skip=new Set(),v=typeof vpOf==="function"?vpOf():null;if(v)skip.add(v.id);for(const a of ags("F")){const h=headOf(a);if(h)skip.add(h.id)}for(const ch of["USH","USS"])if((G.ld[ch]||{}).lead!=null)skip.add(G.ld[ch].lead);
+ // People made for the post when a President first fills it: the careers real advisers came from (docs/research/adviser-backgrounds.md).
+const NSJOB=["retired Air Force general","professor of international relations","career diplomat","deputy national security adviser","retired Marine Corps officer","State Department policy director","retired Army general"];
+const NSGRP=[[0,4,6],[2,5],[1,3]];
+const pnsNew=()=>Object.values(G.pool||{}).filter(p=>p&&p.nsj&&p.out==null&&!p.P);
+// Makes three, one of each leaning where the draw allows: one from the military, one from diplomacy, one from universities or the policy staff. Changes the game: called only when the post is offered or the staff fill it, never while drawing a screen.
+function pnsMake(){if(pnsNew().length>=3||typeof sxPerson!=="function")return;const p=G.prs&&G.prs.p||G.me.p,want=["hawk","dove","pragmatist"];sxRng(()=>{let n=pnsNew().length;
+ for(let i=0;i<18&&n<3;i++){const m=sxPerson(0,p),lean=PNL(m);if(i<12&&!want.includes(lean))continue;want.splice(want.indexOf(lean),want.includes(lean)?1:0);
+  const g=NSGRP[(n+Math.floor(hn(careerSalt(),57)*3))%3],j=g[Math.floor(hn(careerSalt()+m.id,57)*g.length)];
+  if(typeof bornAt==="function")bornAt(m,54+Math.floor(hs(m.id,57)*14));Object.assign(m,{job:NSJOB[j],nsj:1,hi:1,yrs:0});G.pool[m.id]=m;n++}return 0});IX=null}
+function pnsCands(){const made=pnsNew();if(made.length>=2)return made.sort((a,b)=>a.id-b.id).slice(0,3);const skip=new Set(),v=typeof vpOf==="function"?vpOf():null;if(v)skip.add(v.id);for(const a of ags("F")){const h=headOf(a);if(h)skip.add(h.id)}for(const ch of["USH","USS"])if((G.ld[ch]||{}).lead!=null)skip.add(G.ld[ch].lead);
  const all=Object.values(G.pool||{}).filter(p=>p&&!p.P&&p.out&&p.out.how!=="died"&&!skip.has(p.id)&&p.nm).sort((a,b)=>hn(careerSalt()+a.id,31)-hn(careerSalt()+b.id,31)||a.id-b.id),out=[];
  for(const k of["hawk","dove","pragmatist"]){const m=all.find(p=>PNL(p)===k&&!out.includes(p));if(m)out.push(m)}for(const m of all){if(out.length>=3)break;if(!out.includes(m))out.push(m)}return out}
 function pnsSet(p,auto){G.ex.nsa={id:p.id,q:G.n.q,lean:PNL(p),auto:auto?1:0};remember(p,"help",auto?.4:1.5,auto?"the White House staff put them forward as National Security Adviser":"you named them National Security Adviser",0);chron(p,"National Security Adviser")}
 const pnsNow=()=>G.ex&&G.ex.nsa&&G.ex.nsa.id!=null?who(G.ex.nsa.id):null;
 STY.pns={gap:99,title:()=>"National Security Adviser",
- scan(){if(!PDF||!EXD()||EXL()!=="F"||(G.ex&&G.ex.nsa)||pnsCands().length<2)return[];return[{key:"pns",sc:G.home,w:9,cool:99,go:()=>STY.pns.mk()}]},
- mk(){const C=pnsCands(),cast={};C.forEach((p,i)=>cast["abc"[i]]={k:"p",id:p.id});
+ scan(){if(!PDF||!EXD()||EXL()!=="F"||(G.ex&&G.ex.nsa))return[];return[{key:"pns",sc:G.home,w:9,cool:99,go:()=>STY.pns.mk()}]},
+ mk(){pnsMake();const C=pnsCands(),cast={};C.forEach((p,i)=>cast["abc"[i]]={k:"p",id:p.id});
   const t=sxMake("pns",G.home,cast,{c:C.map(p=>p.id),res:0},`The National Security Adviser runs no department and needs no vote of the Senate; the National Security Council’s statute names the Secretaries of State, Defense and Energy, and the adviser sits in when you ask. Whoever you name is one of the two voices you hear when a crisis comes.`,{her:"The President has yet to name a National Security Adviser.",dis:"Critics ask who is advising the President on security."});
   sxLog(t,"The President’s first appointment that needs no Senate vote.");return t},
  urgent:()=>false,
  step(s){if(!EXD()||EXL()!=="F"){sxEnd(s,"You left the office.");return}if(G.ex&&G.ex.nsa)sxEnd(s,"The post is filled.")},
  ask(s){if(!EXD()||EXL()!=="F"||(G.ex&&G.ex.nsa))return null;const C=s.d.c.map(who).filter(Boolean);
   return{t:"Who will advise you on security?",body:s.why,why:"There is no confirmation: the choice takes effect at once and shapes the advice you get in a crisis. A hawk will argue for force, a dove for restraint, and a pragmatist weighs each case. If you leave the post empty the White House staff will put someone forward when the first crisis comes.",dl:3,
-   opts:C.map((p,i)=>({id:"n"+i,l:`Name ${p.nm}`,pick:{mid:p.id,role:pnJob(p).replace(/^./,c=>c.toUpperCase()),wantL:"Approach",want:pnAdv(p)}})).concat([{id:"ign",l:"Leave it for now"}])}},
+   opts:C.map((p,i)=>({id:"n"+i,l:`Appoint ${p.nm}`,pick:{mid:p.id,role:pnJob(p).replace(/^./,c=>c.toUpperCase()),wantL:"Approach",want:pnAdv(p)}})).concat([{id:"ign",l:"Leave it for now"}])}},
  act(s,oid){if(oid==="ign")return"You left the post open for now.";const i=/^n(\d)$/.exec(oid);if(!i||!EXD()||(G.ex&&G.ex.nsa))return false;const p=who(s.d.c[+i[1]]);if(!p)return false;pnsSet(p,0);s.d.res=1;return`${p.nm} is your National Security Adviser. The appointment needs no vote of the Senate.`},
  auto:()=>"The post stayed empty for now."};
 SXC.pns=["#7a8fb5","people","The White House"];
@@ -345,10 +369,17 @@ SXC.pns=["#7a8fb5","people","The White House"];
 const PCV={border:["The ally will not wait for us, and the rival will learn that we blink. Move ships and aircraft now.","We have seen this kind of exchange before. An envoy and a quiet word to both sides will do more than a fleet."],
  cyber:["An attack on our grid cannot go unanswered. Respond in kind and say so in public.","Strike back and we may start a war we do not understand. Find them, fix the grid and press for sanctions."],
  oil:["Escort the tankers and reopen the route. Prices will not fall by themselves.","Warships near a closed route risk a bigger war. Use the reserve, work the producers and wait."],
+ test:["Move bombers and ships within reach tonight. A country that tests a weapon is watching what we do next.","No strike can undo a test. Tighten the sanctions with our allies and keep a line open."],
+ chem:["If gas can be used without an answer, it will be used again. Hit the bases it came from.","Bombs will not end that war and may put us in it. Prove who did it, then press them with every ally we have."],
+ embassy:["Those are our people. Send the Marines before nightfall.","A rescue under fire could get them killed. Lean on the host government and talk them out."],
  ally:["An ally that asks and is refused will remember it for a generation. Send the ships.","A show of force on their border can be read as a threat. Send a delegation first."]};
+// A pragmatist argues neither for force nor against it: the line follows how sure the agencies are, which is what the appointment card promised.
+const PCM={border:"Keep ships ready but out of sight, and tell the rival privately where our line is.",cyber:"Fix the grid first. Answer once we can prove who did it, not before.",oil:"Release some of the reserve now, and decide on escorts when we know how long the route will stay closed.",
+ test:"Sanctions are the measured step. Keep the bombers on alert and the talks open.",chem:"Get samples to a laboratory our allies trust. If the proof holds, every choice is open to you.",embassy:"Give the host government a deadline, and have the rescue force in place when it runs out.",ally:"Send advisers and supplies now, and keep the ships for the day the border moves."},
+ PCMC={high:"The agencies are as sure as they ever get. ",moderate:"The agencies think this is right, and they are not certain. ",low:"I would not bet lives on this intelligence yet. "};
 function pcRole(p){if(G.ex&&G.ex.nsa&&G.ex.nsa.id===p.id)return"National Security Adviser";const v=typeof vpOf==="function"?vpOf():null;if(v&&v.id===p.id)return"Vice President";const a=ags("F").find(x=>headOf(x)&&headOf(x).id===p.id);if(a)return AGT.F[a.id];for(const ch of["USH","USS"])if((G.ld[ch]||{}).lead===p.id)return LEADN[ch]||"Congressional leader";return"Adviser"}
 function pcAdvisers(){const L=[],v=typeof vpOf==="function"?vpOf():null;if(v&&!v.P)L.push({p:v,role:"Vice President"});
- let nsa=pnsNow();if(!nsa&&G.ex&&EXL()==="F"){const C=pnsCands();if(C[0]){pnsSet(C[0],1);nsa=C[0]}}
+ let nsa=pnsNow();if(!nsa&&G.ex&&EXL()==="F"){pnsMake();const C=pnsCands();if(C[0]){pnsSet(C[0],1);nsa=C[0]}}
  for(const a of ags("F")){const h=headOf(a);if(h&&!h.P)L.push({p:h,role:AGT.F[a.id],ag:a.id})}
  // Early in a term the cabinet may not be confirmed yet; the leaders of Congress then advise, as they do in practice.
  if(L.length<3)for(const ch of["USH","USS"]){const m=who((G.ld[ch]||{}).lead);if(m&&!m.P&&!L.some(x=>x.p.id===m.id))L.push({p:m,role:LEADN[ch]||"Congressional leader"})}
@@ -365,10 +396,10 @@ function pcTruth(s){const f=frInit(),u=hn(f.sd+s.id*3+careerSalt(),G.n.q+17),pg=
 // The War Powers paragraph is law, not opinion, so it is always on the card: in the Attorney General's voice when the AG is not one of the two arguing, otherwise as the plain statement of the law.
 const PCWP=l=>{const t="Sending forces in starts the clock under the War Powers Resolution: a written report to Congress within 48 hours, and sixty days to win its authorization before they must come home. The law also asks you to consult Congress before sending forces in.",p=l!=null?who(l):null;return p?`Attorney General ${p.nm}: “${t}”`:`The law: ${t}`};
 if(typeof STY!=="undefined"&&STY.frc){
- const fm0=STY.frc.mk;STY.frc.mk=function(){const s=fm0.apply(this,arguments);if(!s||!PLPRES())return s;const d=s.d,A=pcAdvisers(),t=pcTruth(s);d.truth=t.truth;d.conf=t.conf;
+ const fm0=STY.frc.mk;STY.frc.mk=function(){const s=fm0.apply(this,arguments);if(!s||!PLPRES())return s;/* the country closes ranks at first, for a quarter or two (presidential-approval.md) */pub("rally",Math.min(1.2,+(.6*s.d.sev).toFixed(2)),"The country closed ranks behind the President in a crisis");const d=s.d,A=pcAdvisers(),t=pcTruth(s);d.truth=t.truth;d.conf=t.conf;
   if(A){d.adv={h:A.hawk.p.id,d:A.dove.p.id,l:A.law?A.law.p.id:null};s.cast.h={k:"p",id:A.hawk.p.id};s.cast.d={k:"p",id:A.dove.p.id};if(A.law)s.cast.l={k:"p",id:A.law.p.id}}return s};
  const fa0=STY.frc.ask;STY.frc.ask=function(s){const r=fa0.apply(this,arguments),d=s.d;if(!r||!PLPRES()||d.res||d.truth==null)return r;
-  const say=(id,k)=>{const p=id!=null&&who(id);return p?`${pcRole(p)} ${p.nm}: “${PCV[d.ty][k]}”`:""},
+  const say=(id,k)=>{const p=id!=null&&who(id);return p?`${pcRole(p)} ${p.nm}: “${G.ex.nsa&&G.ex.nsa.id===id&&PNL(p)==="pragmatist"?(d.know?"":PCMC[d.conf]||"")+PCM[d.ty]:PCV[d.ty][k]}”`:""},
    know=d.know===1?(d.truth===0?"A fresh assessment finds the reports accurate.":d.truth===2?"A fresh assessment finds the original reports were overstated: key sources were unreliable.":""):d.know===2?"A fresh assessment could not settle the question.":`The intelligence agencies report ${d.conf} confidence in this account, and say they have been wrong before.`;
   const adv=d.adv?[say(d.adv.h,0),say(d.adv.d,1),PCWP(d.adv.l)].filter(Boolean):[PCWP(null)].filter(Boolean);
   r.body=`${r.body} ${know}${adv.length?" "+adv.join(" "):""}`;
@@ -383,23 +414,26 @@ if(typeof STY!=="undefined"&&STY.frc){
    if(oid==="intel"){if(!sxSlot())return false;f.tn=cl(f.tn+2*d.sev,5,95);const u=hn(f.sd+s.id*7+careerSalt(),G.n.q+41);d.know=d.truth!==1&&u<.75?1:2;
     return d.know===1?(d.truth===0?"The reassessment is firm: the reports are accurate.":"The reassessment finds the original reports were overstated. Key sources were unreliable."):"The reassessment cannot settle it. The picture is still unclear, and the crisis moved while you waited."}}
   const r=fx0.apply(this,arguments);if(PLPRES()&&d.truth!=null&&d.res&&d.rq==null)d.rq=G.n.q;return r};
- const fs0=STY.frc.step;STY.frc.step=function(s){const d=s.d;if(s.open&&PLPRES()&&d.truth!=null&&d.res&&d.rq!=null&&!d.rev&&G.n.q-d.rq>=3){d.rev=1;pcReveal(s)}return fs0.apply(this,arguments)};
- // Pacing: a President meets a crisis abroad through the presidency's own spawner (never in the last six quarters before the presidential election, so the decision and the reveal three quarters later still happen in the term, so the farewell stays quiet); a governor, a legislator and an AI President keep the old tension gate.
- const sc0=STY.frc.scan;STY.frc.scan=function(){if(G.off===2&&G.sx){if(!PDF)return[];const f=frInit(),left=pdTermLeft();if(left<6||G.n.q-f.last<6||sxOpen().some(x=>x.k==="frc"))return[];
-   return[{key:"fr"+Math.floor(G.n.q/4),sc:G.home,w:4,cool:6,go:()=>STY.frc.mk()}]}return sc0.apply(this,arguments)}}
+ const fs0=STY.frc.step;STY.frc.step=function(s){const d=s.d;if(s.open&&PLPRES()&&d.truth!=null&&d.res&&d.rq!=null&&!d.rev&&(G.n.q-d.rq>=3||G.n.q>d.rq&&pdTermLeft()<1/* the answer comes before the term ends */)){d.rev=1;pcReveal(s)}return fs0.apply(this,arguments)};
+ // Pacing: a President meets a crisis abroad through the presidency's own spawner, at any time but the election quarter itself; a governor, a legislator and an AI President keep the old tension gate.
+ const sc0=STY.frc.scan;STY.frc.scan=function(){if(G.off===2&&G.sx){if(!PDF)return[];const f=frInit();
+   if(pdTermLeft()<1||G.n.q-f.last<FRGAP||sxOpen().some(x=>x.k==="frc"&&!x.d.res)||hn(f.sd+13,G.n.q*7+5)>=frOdds(f))return[];
+   return[{key:"fr"+G.n.q,sc:G.home,w:4,cool:1,go:()=>STY.frc.mk()}]}return sc0.apply(this,arguments)}}
+// How often: the International Crisis Behavior data (docs/research/crises-abroad.md) put the United States in 31 crises from 1989 to 2021, just under four in each four-year term, and between two and six in every term since 1981. The chance each quarter rises and falls with world tension.
+const FRGAP=2,frOdds=f=>cl(.47+.012*(f.tn-38),.3,.7);
 // Quarters left until the quarter of the next presidential election (U.S. Const. art. II, sec. 1: four-year terms; the game's presidential elections fall in 2028, 2032 ... in November, the fourth quarter). NEXTY() is the next general election of any kind, and
 // after November it jumps to the next one, which is why a crisis could open in the very last quarter of a term.
 function pdTermLeft(){let y=2027+Math.floor(G.n.q/4);while((y-2028)%4)y++;return(y-2027)*4+3-G.n.q}
 function pcReveal(s){const d=s.d,f=frInit(),sv=d.sev,A=d.adv||{},H=A.h!=null?who(A.h):null,D=A.d!=null?who(A.d):null,res=d.res,hard=res==="deploy",soft=res==="talks"||res==="sanction";let t,w=0,follow=null,right=null;
  if(d.truth===2){if(hard){t="The intelligence behind the deployment proved overstated: the sources were unreliable and the threat was smaller than briefed.";w=-1.3*sv;f.al=cl(f.al-4,0,100);follow=[H,-.8,"the advice they gave you on the crisis proved wrong"];right=[D,-1,"you overruled them on the crisis and they were right"]}
-  else{t=soft?"The reports behind the crisis were overstated. Your restraint looks wise now.":"The reports behind the crisis were overstated, and the crisis faded on its own.";w=soft?.5*sv:.2*sv;follow=soft?[D,1.2,"you followed their advice on the crisis and it held up"]:null}}
- else if(d.truth===0){if(hard){t="The reports were accurate. The deployment steadied the ally and the rival backed off.";w=.7*sv;f.tn=cl(f.tn-3,5,95);follow=[H,1.2,"you followed their advice on the crisis and it held up"]}
-  else if(res==="sanction"){t="The reports were accurate. Sanctions did not stop it, and the ally wants more than sanctions.";w=-.3*sv;f.tn=cl(f.tn+2,5,95)}
+  else{t=soft?res==="sanction"?"The reports behind the crisis were overstated. You stopped at sanctions and sent no troops, and that looks wise now.":"The reports behind the crisis were overstated. Your restraint looks wise now.":"The reports behind the crisis were overstated, and the crisis faded on its own.";w=soft?.5*sv:.2*sv;follow=soft?[D,1.2,"you followed their advice on the crisis and it held up"]:null}}
+ else if(d.truth===0){if(hard){t="The reports were accurate. The deployment steadied your allies, and the other side backed off.";w=.7*sv;f.tn=cl(f.tn-3,5,95);follow=[H,1.2,"you followed their advice on the crisis and it held up"]}
+  else if(res==="sanction"){t="The reports were accurate. Sanctions did not stop it, and your allies want more than sanctions.";w=-.3*sv;f.tn=cl(f.tn+2,5,95)}
   else if(res==="talks"){t="The reports were accurate. Diplomacy bought time but not an answer, and critics say the weeks were wasted.";w=-.5*sv;f.tn=cl(f.tn+3,5,95)}
   else{t="The reports were accurate and the crisis you waited on has escalated. Allies ask why Washington did nothing.";w=-1.2*sv;f.tn=cl(f.tn+7*sv/2,5,95);f.al=cl(f.al-5,0,100);right=[H,-1,"you did not act on their warning about the crisis and they were right"]}}
  else{t=hard?"The picture stayed unclear after the deployment. Supporters say it was prudent and critics say it was rushed.":"The picture stayed unclear. Supporters call your response prudent and critics call it timid.";w=hard?-.3*sv:0}
  if(follow&&follow[0])remember(follow[0],follow[1]>0?"help":"note",follow[1],follow[2],s.id);if(right&&right[0])remember(right[0],"slight",right[1],right[2],s.id);
- if(w)pub("foreign",w,t.split(".")[0]);sxLog(s,t);news("The crisis abroad: what the briefing got right and wrong",t);alog("foreign",`Looking back on the crisis: ${t}`,{w:2})}
+ if(w<0)w*=.35;/* losses are cut to fit how often real Presidents win again (docs/research/presidential-approval.md) */if(w)pub("foreign",+w.toFixed(2),t.split(".")[0]);sxLog(s,t);news("The crisis abroad: what the briefing got right and wrong",t);alog("foreign",`Looking back on the crisis: ${t}`,{w:2})}
 
 // ---- Lobbying for a vote ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // An executive cannot sponsor or amend, but Presidents and governors do telephone members before a vote. The existing conversation (`talk`) is reused: it costs a schedule slot unless the member already trusts you, records a memory, and moves their view through the vote model.

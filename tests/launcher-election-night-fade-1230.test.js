@@ -14,7 +14,7 @@ test("election night fades in once and stays solid through every batch; the resu
       document.addEventListener("animationstart", e => { const c = e.target.classList; if (c && c.contains("night")) FADES.push(e.animationName); if (c && c.contains("nva-result")) FADES.push("result"); }, true);
       // Counted from the end of the opening fade, not from a clock: a slow machine can draw the first frames late, and one late frame is still part of the fade.
       document.addEventListener("animationend", e => { if (e.animationName === "fade" && e.target.classList.contains("night")) ENDED++; }, true);
-      const look = () => { const n = document.querySelector(".night"); if (n) { const o = +getComputedStyle(n).opacity; if (ENDED && o < .99) LOW.push(o); const c = G.en && G.en.sh; if (STAGES[STAGES.length - 1] !== n.innerText.length) STAGES.push(n.innerText.length); } requestAnimationFrame(look); }; look();
+      const look = () => { const n = document.querySelector(".night"); if (n) { const o = +getComputedStyle(n).opacity; if (ENDED && o < .99) LOW.push(o); const c = G.en && G.en.sh; const t = n.innerText; if (STAGES[STAGES.length - 1] !== t) STAGES.push(t); /* the words, not their length: two batches can be equally long */ } requestAnimationFrame(look); }; look();
       MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, nm: "Dana Whitfield", start: "office", age: 40, se: "comp", ix: -40, bg: "teacher", pri: ["edu", "hlt"] }); G.intro = 0; G.run = "seat";
       for (let i = 0; i < 12 && !(G.en && !G.en.seen && G.en.fr && G.en.fr.length); i++) { G.inbox = []; tick(1); } G.mm = []; render();
     });

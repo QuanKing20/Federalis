@@ -4,7 +4,7 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const { career } = require("../tools/casting/scan.js");
 const CAREERS = [ // state, seed, party, how the player spends it, quarters
   ["OH", 2, "D", "free", 24], ["OH", 3, "D", "free", 24], ["OH", 4, "D", "free", 24], ["OH", 5, "D", "free", 24], ["OH", 3, "R", "free", 24], ["OH", 5, "R", "keep", 24],
-  ["TX", 6, "R", "keep", 24], ["CA", 1, "D", "cong", 24], ["NY", 7, "R", "cong", 24], ["NH", 8, "D", "keep", 24], ["VT", 9, "R", "free", 24], ["GA", 10, "D", "cong", 48], ["GA", 12, "D", "cong", 48], ["OH", 12, "R", "cong", 48], ["FL", 11, "R", "keep", 48], ["OH", 5, "D", "free", 100], ["TX", 3, "R", "keep", 100], ["GA", 10, "D", "cong", 100]];
+  ["TX", 6, "R", "keep", 24], ["CA", 1, "D", "cong", 24], ["NY", 7, "R", "cong", 24], ["NH", 8, "D", "keep", 24], ["VT", 9, "R", "free", 24], ["GA", 10, "D", "cong", 48], ["GA", 12, "D", "cong", 48], ["GA", 19, "D", "cong", 48], ["GA", 20, "D", "cong", 48], ["TX", 31, "D", "cong", 48], ["OH", 12, "R", "cong", 48], ["FL", 11, "R", "keep", 48], ["OH", 5, "D", "free", 100], ["TX", 3, "R", "keep", 100], ["GA", 10, "D", "cong", 100]];
 for (const [st, seed, pt, mode, quarters] of CAREERS) test(`casting promises hold every quarter: ${st} seed ${seed} ${pt}, ${mode}, ${quarters} quarters`, () => {
   const o = career({ st, seed, pt, mode, quarters });
   assert.equal(o.errors, 0, "every quarter ran");
