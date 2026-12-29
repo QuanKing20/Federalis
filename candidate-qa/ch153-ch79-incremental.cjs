@@ -78,6 +78,22 @@ const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).star
     assert.equal(probe.tiny, "Probe tiny text", "unchanged text is kept");
     assert.equal(probe.rows, 435, "the roster stays mounted while the new node is styled");
     assert.ok(probe.ms < 70, `styling a new node beside the 435-row roster painted in ${probe.ms} ms, must be under 70 ms`);
+    // The burst exercises the bounded observer queue and subtree pruning in a real browser.
+    const burst=await p.evaluate(async()=>{
+      const slot=document.querySelector('[data-r80-dyn="doss"]'),fp=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+      const wrap=document.createElement('div'),multi=document.createElement('span'),excluded=document.createElement('div');
+      multi.style.cssText='font-size:11px;font-family:Georgia,serif';multi.append(document.createTextNode('has not dealt with you'),document.createTextNode('No order in force.'));
+      excluded.className='r80-list';excluded.innerHTML='<span style="font-size:11px;font-family:Georgia">has not dealt with you</span>';
+      wrap.append(multi,excluded);slot.append(wrap);
+      const detached=document.createElement('span');detached.style.fontSize='11px';detached.textContent='Detached';slot.append(detached);detached.remove();
+      const nodes=Array.from({length:300},()=>{const el=document.createElement('span');el.style.cssText='font-size:11px;font-family:Georgia,serif';el.textContent='Burst probe';return el});
+      // Keep the probe in one visible wrapper; individual mutation roots exercise the cap.
+      for(const el of nodes)wrap.append(el);
+      await fp();await fp();
+      const result={rewrite:[...multi.childNodes].map(n=>n.nodeValue),styled:multi.classList.contains('ch79-readable'),excluded:excluded.firstElementChild.textContent,ignored:!excluded.firstElementChild.classList.contains('ch79-readable'),burst:nodes.filter(el=>el.classList.contains('ch79-readable')).length,detached:!detached.classList.contains('ch79-readable')};
+      wrap.remove();await fp();return result;
+    });
+    assert.deepEqual(burst.rewrite,['No prior interaction','No orders in force.']);assert.equal(burst.styled,true);assert.equal(burst.ignored,true);assert.equal(burst.excluded,'has not dealt with you');assert.equal(burst.burst,300);assert.equal(burst.detached,true);
     // Screen changes still style the new view (full pass on a new view or screen).
     const screens = await p.evaluate(async () => {
       const fp = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
@@ -97,7 +113,7 @@ const server = require(path.join(root, "tools/runtime-profile/launch.cjs")).star
     const endState = await p.evaluate(() => ({ q: G.n.q, r: R, save: saveText() }));
     assert.deepEqual([endState.q, endState.r, endState.save], [startState.q, startState.r, startState.save], "the probe and screen checks do not change the career, RNG or save");
     assert.deepEqual(errors, [], `no page errors: ${errors.join("; ")}`);
-    const result = { ch79, hidden, probe, screens, saveRngParity: true, errors };
+    const result = { ch79, hidden, probe, burst, screens, saveRngParity: true, errors };
     console.log("PASS", JSON.stringify(result));
     if (out) fs.writeFileSync(out, JSON.stringify(result, null, 2) + "\n");
   } finally {

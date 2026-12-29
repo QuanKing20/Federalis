@@ -2,6 +2,8 @@ name: desktop-roster
 on:
   pull_request:
     paths:
+      - 'tools/cert/interaction.cjs'
+      - 'candidate-qa/roster-lifecycle-editorial.cjs'
       - '.github/workflows/desktop-roster.yml'
       - 'desktop-preview/src/ch80.*'
       - 'desktop-preview/src/chamber-ch73.*'
@@ -40,7 +42,7 @@ jobs:
         shell: bash
         run: |
           failed=0
-          for check in desktop-chamber-roster desktop-roster-navigation ch153-ch79-incremental ch153-people-search-performance ch154b-roster-fill-regression; do
+          for check in desktop-chamber-roster desktop-roster-navigation ch153-ch79-incremental roster-lifecycle-editorial ch153-people-search-performance ch154b-roster-fill-regression; do
             echo "::group::$check"
             if ! node "candidate-qa/$check.cjs"; then
               echo "::error::$check failed"
@@ -49,3 +51,5 @@ jobs:
             echo "::endgroup::"
           done
           exit "$failed"
+      - name: Report trusted click timings for each desktop route
+        run: node tools/cert/interaction.cjs desktop-preview interaction.json
