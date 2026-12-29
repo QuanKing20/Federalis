@@ -9,7 +9,7 @@ test("a change on the quarter report is the difference between the two figures b
   const m = h.match(/\$(\d+)k [▲▼] [+−]\$(\d+)k ?was \$(\d+)k/); assert.ok(m, h); assert.equal(+m[1] - +m[3], +m[2]);
 });
 test("the groups on a bill's page add up to the whole chamber", () => {
-  const g = game(); g.run(FILE + `;bl.st="calendar"`); const n = JSON.parse(g.run(`JSON.stringify([coalOf(bl).reduce((a,x)=>a+x.y+x.u+x.n,0),members("SH").filter(m=>!m.P).length])`));
+  const g = game(); g.run(FILE + `;bl.st="calendar"`); const n = JSON.parse(g.run(`JSON.stringify([coalOf(bl,true).reduce((a,x)=>a+x.y+x.u+x.n,0),members("SH").filter(m=>!m.P).length])`));
   assert.ok(n[1] > 50); assert.equal(n[0], n[1]); assert.match(g.run("coalH(bl)"), /Freedom Caucus/);
 });
 test("a pledge to a group is a promise to that group, not to the player", () => {

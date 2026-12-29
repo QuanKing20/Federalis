@@ -3942,7 +3942,7 @@
   "src/justui.js": "a14d54e6a4c103936779ca3e043411e44c6985be9a95d580adb963c52812bc1b",
   "src/lastterm.js": "50049ac97031ac2f21cf18ab339834f796e9f24c5e752064032b53fa4fcbe33a",
   "src/legislature.css": "d4fdfdf5e34c4132303a69215f7147f50ca3bfaef5a6d162c92b41ca8cbdd11a",
-  "src/legislature.js": "299dbc636f1a6b38df421d3d982122b3634f3268518454e05ad2bcca25428d3c",
+  "src/legislature.js": "5b2df37183b36426414cca1201da68ed97a1ac072d52ae2d4ffa94d020817c0b",
   "src/legview.js": "cfe0027887dc4dc7037343de9c483ef872ebedc88ae59c19df05625b1b58fa57",
   "src/lg-floor.css": "8aa3f7bb109e896096ac0418a01aff1133cbd749d1e6576ef797bd8fb9e53db3",
   "src/lg-paper.css": "0af3c0db7772dfdd462c935bfaeff774364256fd850f58dfa13ab16c7adfc7fa",
@@ -3963,7 +3963,7 @@
   "src/night.css": "8f69afd42d9cd1799631dec25ea63d094f1e79d627855c3e81fb1d015b2b0086",
   "src/nightview.js": "a7e4784b501ca8cb97f33b9d41b55f5e81cff8b80b2049676c3da13798c3bc74",
   "src/office-desk.css": "7703291f63fec1df04a2f6de60dbfdb41a5e7fab4a92426676db4a3b5e97b90a",
-  "src/office.js": "a9a325f2baebfdd4bb85bb22137a7f8d9f6b505a7150e7eafe5d91ecd2bb9481",
+  "src/office.js": "7c7153703c1ef75fb5725fc1cdf273f84f7cab7d2434024cc9f0c46d59bd205f",
   "src/opening.css": "9a8715cd788698292a9f3f33d1a287c69f3e033e28cd72e97cecc44515587a8b",
   "src/opening.js": "9fa5964b47f2f1c25e068f643350c085d315a651435a2fa5ea106a67acc5aefe",
   "src/outlook.js": "9a2b879b403b2349e9756cbe3f452149c47cf3dbc7f95ab0f9b63d79d2ce6827",
@@ -3999,7 +3999,7 @@
   "src/save-store.js": "063159f8f64a5171e6ae28178aeee658cd461626e92fa8416badad6ea34971da",
   "src/save-worker.js": "173838c4a8d05604b6f8f497cac5efbcf7ece040add598df20fa0ffa547dac18",
   "src/scenes.js": "214915620232e0a79bab693a3369b6497949635f8cf730627fac54e064ab59c8",
-  "src/screens.js": "8294a44423edc355704ca50e252d39ac5da1f9b020330c9ffedc0c2f3e3da708",
+  "src/screens.js": "ab6fa3e566a430ab8189a7ced5ad2822850972e49dd36d482b1a3ba0b1f68389",
   "src/session.js": "daf3b83aee022686b379c8922c252f98deb6783969845e971d750a460bc50010",
   "src/sim.js": "06b9781f14d69d61c4a8a823901f7ac01cf631f048cb2b6dab2f3cd31a819e6c",
   "src/steps.css": "f9d58189079ad2064f0063c1e144310c5934db200920482c77eea5f92876fe2c",
@@ -4018,5 +4018,5 @@
   "src/util.js": "91a321b160262b770071f66c2c680c55cb4e2630aff589e3afec0942692d2fd7",
   "src/voices.js": "adbad99e29a7784141ef7926a17a71614b6bb93136c872fbaffec3ab7fde869e",
   "src/vw-civic.css": "464031f7447349c494d200f89af974bf692ae4b4c59db28e13967230d339ccc6",
-  "src/world.js": "afbb3e3c04e7589c8f3a474aff6e5817e81bfae2ddb234038da5f11cdeab9f29"
+  "src/world.js": "e67c925dceece0a3fd59f516273943fe74cbc715e2f18524fddee20d16dfa122"
 }
