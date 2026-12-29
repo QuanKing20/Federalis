@@ -16,11 +16,13 @@ function sxParas(t){
    if(!P.length||n>=2||/^[A-Z][^“”]{2,70}: “/.test(z)||/^[A-Z][A-Za-z ]{2,24}:\s/.test(z)){P.push([z]);n=1}else{P[P.length-1].push(z);n++}}
   return P.map(q=>q.join(" ")).filter(Boolean);
 }
-function sxDecisionBody(s,a){return a.body===s.why?"":sxParas(a.body).map(q=>`<p class="decision-body">${esc(q)}</p>`).join("")}
+function sxDecisionBody(s,a){if(a.body===s.why)return"";const P=sxParas(a.body),H=L=>L.map(q=>`<p class="decision-body">${esc(q)}</p>`).join("");
+ // the yearly plan opens with why it is here; where you stand in numbers is one press away, so the answers are not under four paragraphs
+ return s.k=="out"&&P.length>2?H(P.slice(0,1))+`<details class="decision-more"><summary>Where you stand</summary>${H(P.slice(1))}</details>`:H(P)}
 // A decision is the page's headline, not a footnote under a timeline: what is being decided,
 // the deadline, the body, and every option with its real cost printed on the key.
 function sxDecH(s){const st=sxStatus(s),a=st.a;if(!a)return st.k==="outcome"?"":`<p class="m dec0">${st.k==="wait"?"You have made your move. The people involved will respond; watch the file and the papers.":st.k==="read"&&s.sc!=G.home?G.off===2?"This is a state matter. You can follow it here and weigh in below.":"This is not your state's case. You can follow it here and weigh in below.":"Nothing needs your decision right now. The case is developing, and you will be told when it does."}</p>`;
- const left=st.left,available=a.opts.filter(o=>!o.lock).length;return`<div class="dec" style="--k:${sxKc(s)}">${s.k=="out"||a.t===s.t?"":`<div class="row decision-heading"><b>${esc(a.t)}</b></div>`}<div class="sx-decision-status"><span><small>Answer by</small> <strong>${esc(qlab(s.due))}${left<=0?", this quarter":left==1?", next quarter":", in "+left+" quarters"}</strong></span><span><small>Available choices</small> <strong>${available} of ${a.opts.length}</strong></span><span><small>Schedule slots</small> <strong>${G.cap}</strong></span></div>${sxDecisionBody(s,a)}${sxOptsH(s,a)}</div>`}
+ const left=st.left,available=a.opts.filter(o=>!o.lock).length;return`<div class="dec" style="--k:${sxKc(s)}">${s.k=="out"||a.t===s.t?"":`<div class="row decision-heading"><b>${esc(a.t)}</b></div>`}<div class="sx-decision-status"><span><small>Answer by</small> <strong>${esc(qlab(s.due))}${left<=0?", this quarter":left==1?", next quarter":", in "+left+" quarters"}</strong></span><span><small>Choices open to you</small> <strong>${available}</strong></span><span><small>Schedule slots</small> <strong>${G.cap}</strong></span></div>${sxDecisionBody(s,a)}${sxOptsH(s,a)}</div>`}
 // The record of what the player actually chose, with the consequence the model returned.
 function sxPartH(s){return s.act.length?`<div class="case-part"><small class="command-kicker">Your part, recorded</small>${s.act.map(x=>`<div class="n"><small class="m">${esc(x.d||qlab(x.q||G.n.q))}</small> ${esc(x.t)}${x.r?` — ${esc(x.r)}`:""}</div>`).join("")}</div>`:""}
 

@@ -26,7 +26,7 @@
   }
   function roleOf(m, ch) {
     const ld = G.ld[ch] || {}, cats = G.cm[ch] || [];
-    if (m.id == ld.lead) return { k: "lead", t: LEADN[ch] || "Leader" };
+    if (m.id == ld.lead) return { k: "lead", t: (LEADN[ch] || "Leader").replace("Majority Leader", "Majority leader") };
     if (m.id == ld.min) return { k: "min", t: "Minority leader" };
     const c = cats.find(x => x.chair == m.id); if (c) return { k: "chair", t: "Chair, " + c.nm };
     return null;
@@ -89,7 +89,8 @@
     const person = (id, role) => { const m = who(id); if (!m || m.P) return ""; return `<button type="button" class="r80-bench" data-r80-lead="${m.id}" onclick="S80open(${m.id})">${face(m, 46)}<span><small>${safe(role)}</small><b>${safe(m.nm)}</b><small>${partyWord(party(m))} · ${safe(facName(m))}</small></span></button>`; };
     const maj = cnt(all);
     let h = `<section class="r80-sec" aria-label="Leadership"><h3 class="r80-h">Leadership</h3><div class="r80-chamber">${splitBar(maj)}<small>${maj.D} D · ${maj.R} R${maj.I ? " · " + maj.I + " I" : ""} · ${all.length} seats</small></div>` +
-      person(ld.lead, LEADN[ch] || "Leader") + person(ld.min, "Minority leader") +
+      // the two leaders and the chairs are pictured in the band above the list; the rail repeats them only when the band has no pictures
+      (document.querySelector("header.scene .people-strip") ? "" : person(ld.lead, LEADN[ch] || "Leader") + person(ld.min, "Minority leader")) +
       `<button type="button" class="r80-grp${g.k === "lead" ? " on" : ""}" data-r80-grp="lead" aria-pressed="${g.k === "lead"}"><span>All leaders and chairs</span><b>${all.filter(m => roleOf(m, ch)).length}</b></button></section>`;
     h += `<section class="r80-sec" aria-label="Committees"><h3 class="r80-h">Committees <small>${cats.length}</small></h3>` + (cats.length ? cats.map(c => {
       const ch0 = who(c.chair), on = g.k === "cm" && String(g.id) === String(c.id), mine = (c.mem || []).includes(0);
@@ -103,7 +104,7 @@
   }
   // Honest empty states, each says why the list is empty and what to do.
   function emptyHtml(d) {
-    if (!d.all.length) return `<div class="r80-empty" data-r80-empty="chamber"><b>No colleagues to show here</b><p>This chamber has no sitting members in the current game state.</p></div>`;
+    if (!d.all.length) return `<div class="r80-empty" data-r80-empty="chamber"><b>Nobody to show here</b><p>This chamber has no sitting members in the current game state.</p></div>`;
     const why = [];
     if ((PQ || "").trim()) why.push(`search “${safe(PQ.trim())}”`);
     if (PPF !== "all") why.push("party " + partyWord(PPF));
@@ -112,7 +113,7 @@
     if (S.grp.k !== "all") why.push("a committee, wing or caucus");
     if (S.hist === "rival" && !why.slice(1).length) return `<div class="r80-empty" data-r80-empty="rival"><b>You have no rivals</b><p>A colleague becomes a rival only after they work against your bills. Nobody has.</p><button type="button" class="s" data-r80-clear>Show everyone</button></div>`;
     if (S.hist === "rec" && !why.slice(1).length) return `<div class="r80-empty" data-r80-empty="norecord"><b>Nobody has a record with you yet</b><p>Relationships start blank. A bill, a promise or a favor puts a colleague on the record.</p><button type="button" class="s" data-r80-clear>Show everyone</button></div>`;
-    return `<div class="r80-empty" data-r80-empty="filters"><b>No colleague matches</b><p>Filters in force: ${why.join(", ") || "none"}. Out of ${d.all.length} colleagues.</p><button type="button" class="s" data-r80-clear>Clear filters</button></div>`;
+    return `<div class="r80-empty" data-r80-empty="filters"><b>Nobody matches</b><p>Filters in force: ${why.join(", ") || "none"}. Out of ${d.all.length} members.</p><button type="button" class="s" data-r80-clear>Clear filters</button></div>`;
   }
   function glanceHtml(m, ch, slim) {
     const ro = roleOf(m, ch), st = seatsOf(m, ch), mem = (m.mem || []).filter(real).slice(-1)[0];
@@ -126,7 +127,7 @@
   }
   function emptyDossier(d) {
     const top = d.L.filter(m => roleOf(m, d.ch)).slice(0, 3);
-    return `<div class="r80-nodoss"><b>Nobody selected</b><p>Pick a colleague to open their dossier here. Roles, committees and the dealings on record appear above the full file.</p>${top.length ? `<small class="r80-kick">Start with</small>` + top.map(m => `<button type="button" class="r80-quick" onclick="S80open(${m.id})">${safe(roleOf(m, d.ch).t)} <b>${safe(m.nm)}</b></button>`).join("") : ""}</div>`;
+    return `<div class="r80-nodoss"><b>Nobody selected</b><p>Pick a name to open their dossier here. Roles, committees and the dealings on record appear above the full file.</p>${top.length ? `<small class="r80-kick">Start with</small>` + top.map(m => `<button type="button" class="r80-quick" onclick="S80open(${m.id})">${safe(roleOf(m, d.ch).t)} <b>${safe(m.nm)}</b></button>`).join("") : ""}</div>`;
   }
   const extDrawer = () => [...document.querySelectorAll("#app > .drawer")].find(d => d.querySelector(".profile-identity")) || null;
   function release() { for (const e of document.querySelectorAll("#bar, #app > .shell, #app > .skip-link")) if (e && e.inert && !document.querySelector("#app > .drawer")) e.inert = false; }
@@ -208,7 +209,7 @@
     });
     return ws;
   }
-  const COLS = [["name", "Colleague"], ["", "Party"], ["role", "Standing"], ["", "Wing"], ["trust", "Relationship"]];
+  const COLS = [["name", "Name"], ["", "Party"], ["role", "Standing"], ["", "Wing"], ["trust", "Relationship"]];
   /* Interactive rebuilds (filter, sort, clear, search result) on a long roster show the first rows
      at once and append the rest over the next frames, so the click paints before the whole list is
      built. A fresh mount still renders in one pass (the off-screen skip in ch80.css handles it). */
@@ -228,6 +229,8 @@
     // costs a style/layout pass, so a filter or sort must not rebuild the rail or dossier needlessly.
     const cache = ws._r80Cache || (ws._r80Cache = {});
     const set = (k, v) => { const n = ws.querySelector(`[data-r80-dyn="${k}"]`); if (n && cache[k] !== v) { n.innerHTML = v; cache[k] = v; } return n; };
+    // the band above the list belongs to the chamber that is open, also after a tab switch that keeps the page
+    const band = document.querySelector("header.scene > .people-band"); if (band && band.dataset.band !== d.ch && typeof peopleBandH === "function") { const h = peopleBandH(d.ch); if (h) band.outerHTML = h; }
     set("rail", railHtml(d));
     const c = cnt(d.L);
     set("dist", `<small>Showing</small>${splitBar(c)}<small>${c.D} D · ${c.R} R${c.I ? " · " + c.I + " I" : ""}</small>`);
@@ -236,7 +239,7 @@
       const on = (typeof CHALL !== "undefined" ? CHALL : []).find(x => CHN[x] === (b.textContent || "").trim()) === d.ch;
       if (b.classList.contains("on") !== on) b.classList.toggle("on", on);
     });
-    const st = ws.querySelector("#r80-status"), stTxt = `${d.L.length} of ${d.all.length} colleagues${filtersOn() ? " match" : ""} · ${(CHN[d.ch] || "")}`;
+    const st = ws.querySelector("#r80-status"), stTxt = `${d.L.length} of ${d.all.length} ${chOf(G.me) === d.ch ? "colleagues" : "members"}${filtersOn() ? " match" : ""} · ${(CHN[d.ch] || "")}`;
     if (st.textContent !== stTxt) st.textContent = stTxt;
     const cols = ws.querySelector(".r80-cols");
     if (!cols.children.length) cols.innerHTML = COLS.map(([k, t]) => k ? `<button type="button" data-r80-col="${k}" class="${PSORT === k ? "on" : ""}" aria-pressed="${PSORT === k}">${t}</button>` : `<span>${t}</span>`).join("");

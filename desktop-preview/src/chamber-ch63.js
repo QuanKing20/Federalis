@@ -28,20 +28,20 @@
   function courts(main) {
     const dock = main.querySelector(".court-docket"); if (!dock) return;
     const empty = [...dock.children].find(c => c.tagName === "P" && /No cases pending/.test(c.textContent));
-    const old = dock.querySelector(".ch63-docket-empty");
+    const lead = main.querySelector(".ct-lead") || dock, old = main.querySelector(".ch63-docket-empty");
     if (!empty) { if (old) old.remove(); return; }
     if (old) return;
-    const fed = typeof CTV !== "undefined" && CTV === "F", n = ((G.S[G.home] || {}).laws || []).length, bills = (G.bills || []).length;
+    const fed = typeof CTV !== "undefined" && CTV === "F", n = ((G.S[G.home] || {}).laws || []).length, bills = (G.bills || []).filter(b => !!fed === (b.lvl === "F")).length;
     const box = el("div", "ch63-docket-empty");
     box.append(el("h4", "", "What can reach this court"));
     const ul = el("ul");
     if (fed) ul.append(el("li", "", "Federal cases arise from federal laws and executive orders. None has been challenged yet."));
     else ul.append(el("li", "", n ? n + (n === 1 ? " enacted state law" : " enacted state laws") + " could be challenged; none has been yet." : "No state law has been enacted, so the state courts have nothing to hear."));
-    ul.append(el("li", "", bills + (bills === 1 ? " bill is" : " bills are") + " before the legislature. A contested law is usually sued within a few quarters of enactment."));
+    ul.append(el("li", "", bills + (bills === 1 ? " bill is" : " bills are") + (fed ? " before Congress." : " before the legislature.")));
     box.append(ul);
-    const row = el("div", "ch63-actions"); row.append(go("Review the lawbook", "Laws"), go("Draft a bill", "Draft"));
+    const row = el("div", "ch63-actions"); row.append(go("Review the lawbook", "Laws"), ...(G.off >= 0 && !(G.off === 1 || G.off === 2) ? [go("Draft a bill", "Draft")] : []));
     const ex = document.querySelector('[data-tab="Executive"], [data-nav="Executive"]'); if (ex || (window.exLv && exLv())) row.append(go("Open the Executive desk", "Executive"));
-    box.append(row); dock.append(box);
+    box.append(row); lead.append(box);
     html.dataset.ch63Courts = "1";
   }
 

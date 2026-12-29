@@ -171,7 +171,7 @@ STY.pag={gap:8,title:s=>`Your agenda in ${s.d.l==="F"?"Congress":"the legislatur
  urgent:()=>false,
  step(s){if(!EXD()||EXL()!==s.d.l){sxEnd(s,"You left the office.");return}if(paOpen()&&!s.d.res){sxEnd(s,"A bill of yours is now before Congress.");return}
   if(s.d.res&&G.n.q-s.t0>=2)sxEnd(s,s.d.res==="bill"?"The drafting desk is where this goes next.":s.d.res==="meet"?"You met both leaders.":"You made your case in public.");
-  else if(!s.d.res&&G.n.q-s.t0>=5)sxEnd(s,"No agenda reached Congress.")},
+  else if(!s.d.res&&G.n.q-s.t0>=5)sxEnd(s,s.d.l==="F"?"No agenda reached Congress.":"No agenda reached the legislature.")},
  ask(s){const d=s.d;if(!EXD()||EXL()!==d.l||d.res)return null;const H=s.cast.h&&who(s.cast.h.id),S=s.cast.s&&who(s.cast.s.id),opts=[];
   opts.push({id:"bill",l:`Send ${d.l==="F"?"Congress":"the legislature"} a bill on ${CATS[d.k]}`});
   if(H||S)opts.push({id:"meet",l:`Meet the leaders${H&&S?` (${H.nm} and ${S.nm})`:""} first (1 slot)`});
@@ -330,7 +330,7 @@ if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const wa
 // https://www.everycrsreport.com/reports/ZZZ377A38432C7C211B.html) says the National Security Advisor takes part in Council deliberations at the President's request and that most national security positions in the Executive Office of the President are not
 // subject to Senate advice and consent. Simplifications: the game has no State or Defense department, so this adviser stands in for that voice; the people offered are new to the game and have a career in the field, but a career that already has an adviser keeps that person, and an active general's confirmation is not modelled.
 const PNL=p=>{const d=posOf(p)[POLX.defense]||0;return d>=.4?"hawk":d<=-.4?"dove":"pragmatist"};
-const pnJob=p=>{const j=jobSay(p).replace(/^former /,"")||(p.out&&p.out.job)||"";if(p.nsj)return j;return j?`formerly ${/^(?:[aeio]|u(?!ni))/i.test(j)?"an":"a"} ${j}`:"a former officeholder"};
+const pnJob=p=>{const j=jobSay(p).replace(/^former /,"")||(p.out&&p.out.job)||"",w=!p.nsj&&typeof wasOf=="function"?wasOf(p):"",an=x=>/^(?:[aeio]|u(?!ni))/i.test(x)?"an":"a";if(p.nsj)return j;return w?`${/^Member/.test(w)?"former member"+w.slice(6):"former "+w}${j?`, once ${an(j)} ${j}`:""}`:j?`formerly ${an(j)} ${j}`:"a former officeholder"};
 const pnAdv=p=>({hawk:"A hawk on defense: would press for a show of force early and warn you that waiting looks weak.",dove:"A dove on defense: would argue for talks and sanctions first and warn you of a wider war.",pragmatist:"A pragmatist: would weigh each case on the facts and tell you plainly when the intelligence is thin."})[PNL(p)];
  // People made for the post when a President first fills it: the careers real advisers came from (docs/research/adviser-backgrounds.md).
 const NSJOB=["retired Air Force general","professor of international relations","career diplomat","deputy national security adviser","retired Marine Corps officer","State Department policy director","retired Army general"];
@@ -405,7 +405,7 @@ if(typeof STY!=="undefined"&&STY.frc){
   r.body=`${r.body} ${know}${adv.length?" "+adv.join(" "):""}`;
   const wait=r.opts.findIndex(o=>o.id==="wait"),add=[];
   if(!d.cons)add.push({id:"cons",l:"Consult the leaders of Congress first (1 slot)",lock:sxLock(G.cap>=1,"your schedule is full")});
-  if(!d.know)add.push({id:"intel",l:"Ask for a fresh intelligence assessment (1 slot; the crisis does not wait)",lock:sxLock(G.cap>=1,"your schedule is full")});
+  if(!d.know)add.push({id:"intel",l:"Ask for fresh intelligence (1 slot)",lock:sxLock(G.cap>=1,"your schedule is full")});
   r.opts.splice(wait<0?r.opts.length:wait,0,...add);return r};
  const fx0=STY.frc.act;STY.frc.act=function(s,oid){const d=s.d;
   if(PLPRES()&&!d.res&&d.truth!=null){const f=frInit();
