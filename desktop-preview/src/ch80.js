@@ -240,7 +240,7 @@
     // what to do here: open a file, and the two first people worth it
     const mine = chOf(G.me) === d.ch, met = d.all.some(m => history(m) > 0 || m.rv), lead = who(d.ld.lead), cands = mine && !(G.me.al && G.me.al.mt) && typeof mtCands === "function" && G.n.q - (((G.me.al || {}).mq) == null ? -9 : G.me.al.mq) >= 4 ? mtCands() : [];
     ws.dataset.norel = String(!met);
-    const why = G.off === 1 || G.off === 2 ? "The chairs decide if your requests are heard." : G.me.cit && !G.me.held ? "Three members of your own party behind you make you a stronger candidate." : "Open a row to read their file and ask for a meeting.";
+    const why = G.off === 1 || G.off === 2 ? "The chairs decide if your requests are heard." : G.me.cit && !G.me.held ? "Allies in your own party make you a stronger candidate." : "Open a row to read their file and ask for a meeting.";
     // a private citizen begins with their own side: that party's leader, whichever chair they hold
     const first = G.me.cit && !G.me.held ? [lead, who(d.ld.min)].find(m => m && !m.P && m.p === G.me.p) || lead : lead;
     set("next", `<span>${why}</span>` + (first && !first.P && !history(first) ? `<button type="button" class="s" onclick="S80open(${first.id})">Start with ${first === lead ? "the " + safe(String(LEADN[d.ch] || "leader").replace(/^Majority Leader$/, "majority leader")) : "your party’s leader"}</button>` : "") + (G.off === 1 || G.off === 2 ? `<button type="button" class="s" onclick="tab='Executive';render()">See your cabinet</button>` : "") + (cands.length ? `<button type="button" class="s" onclick="document.getElementById('wr-card').scrollIntoView({block:'center'})">Find a mentor</button>` : ""));

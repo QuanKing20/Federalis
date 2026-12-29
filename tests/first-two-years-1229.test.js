@@ -102,12 +102,12 @@ test("the start menu says when there is nothing to load, and each ready-made lif
 
 test("the witness list counts what is chosen; the money tile names what a rally costs", () => {
   const g = filed(); g.run("B.hd=G.n.q+1;setWit(B.id,witCands(B,B.ver[B.ch]||B.p)[0].id)"); assert.match(g.run("witPanel(B)"), /1 of 3 chosen\. Your choices are kept as you tick, and you can change them until the hearing in Q\d \d{4}/); const s = g.run("statusOf(B)"); assert.match(s, /1 of 3 witnesses chosen/); assert.doesNotMatch(s, /choose your witnesses/i);
-  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/deskview.js"), "utf8"); assert.match(src, /"a rally costs "\+mny\(8\)/);
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/deskview.js"), "utf8"); assert.match(src, /a rally costs \$\{mny\(8\)\}/);
 });
 
 test("the campaign trail says what reach is and what one visit brings it to", () => {
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/raceview.js"), "utf8");
-  assert.match(src, /Reach is how much of an area your campaign has covered\./); assert.match(src, /% reached so far/); assert.equal(src.split("brings reach to ").length, 3);
+  assert.match(src, /reach is how much of it your campaign has covered\./); assert.match(src, /% reached so far/); assert.equal(src.split("brings reach to ").length, 3);
 });
 
 test("a bill already filed is before its committee, and the chair step says what is likely", () => {
