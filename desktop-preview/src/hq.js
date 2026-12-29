@@ -3,7 +3,7 @@
 const pb2=p=>p=="I"?`<span class="pb pI">I</span>`:PB(p),shN=v=>f1(v)+"%",tg=(v,l)=>`<span class="tag" style="color:${v>0?"var(--ok)":"var(--no)"}">${esc(l)} ${v>0?"+":""}${f1(v)}</span>`;
 function candH(C,c,o={}){const s=cs(C,c),w=weak(C,c),known=C.rev>0||HQ().pol||c.P,st=strengths(C,c);
  return`<button class="k s" onclick="openPro(${c.id})" style="display:flex;gap:11px;align-items:flex-start;margin-bottom:8px">${portrait(c,52)}<span style="min-width:0;flex:1"><b style="font:600 14px var(--sans)">${pb2(c.p)} ${esc(c.nm)}${C.seat===c?` <small class="m">incumbent</small>`:""}${c.pl?` <small class="m">${esc(c.pl)}</small>`:""}</b>
- <small class="m" style="display:block">${esc(c.job||"")}${c.st&&c.st!=G.home?", "+c.st:""} · ${(c.hi||0)>=2?"statewide figure":rkYears(c)}</small>
+ <small class="m" style="display:block">${esc(jobSay(c)||"")}${c.st&&c.st!=G.home?", "+c.st:""} · ${(c.hi||0)>=2?"statewide figure":rkYears(c)}</small>
  <small style="display:block;margin-top:3px">Style: ${esc(STRAT[s.st])}. ${st.length?"Strengths: "+esc(st.join(", "))+".":""}</small>
  <small class="m" style="display:block">${known?(w[1]?"Weak point: "+esc(w[1])+".":"No obvious weakness."):"Weak point: unknown (hold town halls or hire a pollster)."}${o.prim?` Standing in the party: ${o.prim}`:""}</small></span></button>`}
 function phaseH(C){if(!inRace(C))return"";const q=G.n.q,b=(C.yr-2027)*4,pq=b+(typeof priQc=="function"?priQc(C):1),steps=[["Campaign",b-4],["Primary",pq],["Debate",b+2],["Election",b+3]],cur=q>=b+3?3:q>=b+2?2:q>=pq?1:0; // the primary is shown in the quarter the engine resolves it (the home state's calendar), never a fixed Q2
@@ -229,7 +229,7 @@ function vP(){if(PCH=='FORMER')return formerH();const h=vPc();return h.replace('
 function formerH(){const ex=[G.gov,G.prs].filter(x=>x&&!x.P),C=G.camp,cands=C?[...C.hop.D,...C.hop.R,C.ind].filter(x=>x&&!x.P&&!chOf(x)&&!x.now&&!ex.includes(x)):[],fm=former().slice(0,48),row=(m,t)=>personCardH(m,t,true);
  const tabs=`<div class="tabs">${CHALL.filter(c=>members(c).length).map(c=>`<button onclick="PCH='${c}';render()">${CHN[c]}</button>`).join("")}<button class="on">Former &amp; candidates</button></div>`;
  return`${tabs}<p class="m">Nobody disappears. Defeated and retired politicians keep their history, grudges and ambitions, and some of them come back: to challenge an incumbent, to run for higher office, or to settle a score.</p>
- <h3 class="ch">In the executive branch</h3><div class="g people-grid former-grid">${ex.map(m=>row(m,m.now+" · "+(m.job||""))).join("")}</div>
+ <h3 class="ch">In the executive branch</h3><div class="g people-grid former-grid">${ex.map(m=>row(m,m.now+" · "+(jobSay(m)||""))).join("")}</div>
  ${cands.length?`<h3 class="ch" style="margin-top:16px">Candidates in the next election</h3><div class="g people-grid former-grid">${cands.map(m=>row(m,pstat(m))).join("")}</div>`:""}
  <h3 class="ch" style="margin-top:16px">Former officeholders</h3><div class="g people-grid former-grid">${fm.map(m=>row(m,`${pstat(m)}${(m.hi||0)>=2?" · once a statewide figure":""}`)).join("")||"<p class='m'>No one has left office yet.</p>"}</div>`}
 

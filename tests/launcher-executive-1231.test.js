@@ -12,7 +12,7 @@ async function exec(off, viewport = { width: 1706, height: 919 }) {
   const p = await browser.newPage({ viewport }), errs = []; p.on("pageerror", e => errs.push(e.message)); p.errs = errs;
   await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof signH === "function");
   await p.evaluate(off => {
-    startFresh(); newGame({ seed: 7, st: "OH" }); G.intro = 0; MN.on = 0; setExec(off === 1 ? "gov" : "pres", G.me, "defeated"); G.off = off; syncSeat(); exStale();
+    startFresh(); newGame({ sd: 7, st: "OH" }); G.intro = 0; MN.on = 0; setExec(off === 1 ? "gov" : "pres", G.me, "defeated"); G.off = off; syncSeat(); exStale();
     const f = off === 2, cs = f ? ["USH", "USS"] : ["SH", "SS"], sp = members(cs[0]).find(m => !m.P);
     for (const [i, t] of ["Spend $200 million on education. Raise sales tax by 0.5 points.", "Raise the minimum wage by $1."].entries()) {
       const pr = parse(t, h0(), f); const b = { id: 9000 + i, t: "Test Act <b>" + i, p: pr.P, sp: { id: sp.id, p: sp.p, ideo: sp.ideo }, ch: cs[1], org: cs[0], lvl: f ? "F" : "S", st: "exec", ver: {}, pass: { [cs[0]]: 1, [cs[1]]: 1 }, hist: [], rc: [], q0: G.n.q };

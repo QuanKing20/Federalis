@@ -290,7 +290,7 @@ function lastMonths(){try{const C=G.camp;if(!C||C.out!=="primary"||!G.me||![0,3,
 // someone ambitious (m.amb at least .7) whose tie is weaker files against the player in the primary for a higher office. Reads stored fields only: no random draw, no new people.
 function risingStars(){const ids=new Set(((G.me&&G.me.al&&G.me.al.pr)||[]).slice());for(const d of G.dl||[])if(d.k==="endorse"&&d.by==="me"&&d.st==="won")ids.add(d.mid);
  return[...ids].map(id=>who(id)).filter(m=>m&&!m.P&&!(m.out&&m.out.how==="died"))}
-const rsWho=m=>/^retired/.test(m.job||"")||!m.job?"":`, ${aAn(m.job)} ${m.job},`;
+const rsWho=m=>{const j=jobSay(m);return/^(?:retired|former)/.test(m.job||"")||/^former/.test(j)||!j?"":`, ${aAn(j)} ${j},`};
 // What each kind of protégé says when they come back, and what their word is worth in the race (character.js chType). The recall line is what the player actually did.
 const RSQ={
  keeper:{ally:["You kept your word to me. I keep mine.","I keep accounts, and you are paid up on mine."],cold:["You gave your word and did not keep it.","I do not stand with people who break their word."],neutral:["I will not work against you. I will not work for you either.","You were fair to me. I will be fair to you."]},

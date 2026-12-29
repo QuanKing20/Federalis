@@ -15,6 +15,13 @@
 - The House race offered first is the open seat that suits the player best (`bestOpen`, contest.js), not the sitting member at home. `sitSay` (candidacy.js) says who is in the way, on the office page and again before filing. Nothing is blocked. For an open seat `primFore` shows about where the player stands in the primary, what holds them back and what to do in time.
 - Any friendly colleague can be asked for an endorsement (`endTargets`, `collV`, career.js); each further one adds less, five at most in a race and 1.15 in all; `endNote` says how many friends are left out, and the opened list stays open (`endFoldTog`). Test: `tests/endorse-colleagues.test.js`.
 - House seats come open near the real 9.9% from the start of new careers (`G.opn`, `tenGap`); older careers are unchanged. Sources, odds by kind of race and simplifications: `docs/research/moving-up.md`. Test: `tests/open-seat-step-up.test.js`.
+## 2026-12-29: department heads keep their faces (`casting.js`)
+
+- Department heads get a painting while 35 that suit them are free (`CAST.HEAD`); the Office's closest and coolest colleague and new nicknames stop at 85 (`CAST.STRANGER`). Before, one limit of 70 left most cabinets as initials by year 12. Figures: docs/research/portrait-casting.md.
+
+## 2026-12-28: old enough to run, without surprises in old careers
+
+- The state minimum ages (`LEGAGE`, `GOVAGE`) apply to the player in new careers. A career begun before them (`G.cal` below 3) keeps the earlier 21 and 25 wherever the law asks for more (`plMin` in campaign.js), so nobody is barred from a race that was open the day before. The office card states the law and says so.
 
 ## 2026-12-28: posters on every page, and plain words for a veto
 
@@ -23,6 +30,15 @@
 - Bill history: "You vetoed the bill.", "Became law over the President’s veto.". Lines saved by older careers are translated when shown (`histT` in congress.js); the save is not changed. Use `histT` wherever a bill's saved history or a digest line is printed.
 - Known and not checked: none of this was looked at at 1280x720.
 - Tests: `launcher-posters-fit-1231`, `bill-history-wording`.
+
+## Dec 28 LIFE STORIES THAT ADD UP (`claude/project-thread-53dljc`)
+- A State House member of 29 with eight years in office had been a pharmacist first. In six new careers 15% of State House members had first won before 25, some as lawyers and principals.
+- `src/life.js`: minimum ages by state (`LEGAGE`), the youngest age for each job (`LFJ`), `lifeFit`/`lifeSet` (new people are made to fit), `jobSay` (the job as printed; use it instead of `m.job` on screen). Sources and simplifications: `docs/research/life-stories.md`.
+- The year of the first win is stored (`m.fw`). It used to move back a year in every fourth quarter.
+- Careers saved before this keep every age, face and stored job; only wording that cannot be true changes ("former pharmacy student").
+- A new job in `JOBS` needs a line in `LFJ` and in `LVB.job`. Whoever makes a person and then sets `yrs` must call `lifeSet(m)` afterward.
+- Not done: the player's own minimum age is still 21 and 25 in every state.
+
 ## 2026-12-28: paintings to spare at year 12 (`casting.js`)
 
 - Long careers in the U.S. House ran out of paintings around year 12, and people the player had just met showed initials. The last paintings are no longer spent on strangers: heads of state departments (unless the player is their governor or President), new nicknames and seat-only colleagues wait while few are left; men's and women's paintings each keep half of the reserve (`castHalf`).

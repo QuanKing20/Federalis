@@ -3,7 +3,7 @@
 // and a campaign begins with a deliberate declaration that states what it will cost you. Inexperience lowers viability; it never locks a legally eligible person out.
 // The legal line of a state office, for the home state: the age the state sets, and the governor's term limit.
 const stLaw=k=>{const st=typeof G!=="undefined"&&G&&G.home,age=MINAGE[k],who=st?sn(st)+" law":"State law";
- if(k!=="gov")return`${who}: minimum age ${age}; resident of the state and district.`;
+ if(k!=="gov")return`${who}: minimum age ${age}; resident of the state and district.${st&&plMin(k)<age?` You may run at ${plMin(k)}, because this career began under the game’s earlier rule.`:""}`;
  const n=st?govCap(st):2;return`${who}: minimum age ${age}; `+(n>=99?"no limit on terms.":st&&govLife(st)?"two terms in a lifetime.":n===1?"no two terms in a row.":"no more than two terms in a row.")};
 const OFC={
  seat:{t:"State legislative seat",term:"Two-year term",el:"One legislative district",pw:["Vote on state law and the state budget.","Sit on committees, file bills and serve your district.","Confirm or override the governor through the chamber."],get law(){return stLaw("seat")}},
@@ -93,7 +93,7 @@ function balDrive(k){k=k||CD.sel||"seat";const key=balKey(k);if(key==="seat"&&ty
  G.cap--;if(typeof G.me.pt==="string")G.me.pt=presTerms(G.me);G.me.ptk=key;const n=Math.round((30+(G.stf||0)*18+(G.me.nid||0)*.5)*balScale(b.sig)*(typeof grRunUp==="function"?grRunUp():1));if(key=="seat"){G.me.gr=G.me.gr||{sig:0};G.me.gr.sig=(G.me.gr.sig||0)+n}else{G.me.pet=G.me.pet||{};G.me.pet[key]=(G.me.pet[key]||0)+n}
  msg=`Your team collected ${n} valid signatures for the ${officeFor(k).t} petition (${petHave(key)} of ${b.sig}).`;render()}
 // legal eligibility only: nothing here depends on how much you have achieved
-function legal(k){const it=[],key=k=="seat"?({SS:"ss",USH:"ush",USS:"uss"}[pch()]||k):k,bar=eligP(key),age=plAge(),m=MINAGE[key]||0,ageBar=bar&&/must be/.test(bar);
+function legal(k){const it=[],key=k=="seat"?({SS:"ss",USH:"ush",USS:"uss"}[pch()]||k):k,bar=eligP(key),age=plAge(),m=plMin(key)||0,ageBar=bar&&/must be/.test(bar);
  it.push({t:"Minimum age",have:`${age}`,need:`${m}`,ok:!ageBar});
  it.push({t:key=="pres"?"Natural-born citizen, 14 years a resident":key=="uss"?"Citizen for nine years, resident of "+sn(G.home):key=="ush"?"Citizen for seven years, resident of "+sn(G.home):"Resident of "+sn(G.home),have:"met",need:"",ok:true,note:"Your character is a lifelong resident of "+sn(G.home)+"."});
  if(k=="pres"||k=="gov")it.push({t:"Term limits",have:bar&&!ageBar?"barred":"none reached",need:"",ok:!(bar&&!ageBar),note:bar&&!ageBar?bar:""});

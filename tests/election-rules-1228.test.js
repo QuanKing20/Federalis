@@ -21,6 +21,16 @@ test("a 19-year-old can begin in office in Ohio but starts as a citizen in Kentu
   run('stpUp=()=>{};pvUp=()=>{};ngState("KY")'); assert.equal(run("NG.start"), "citizen", "choosing Kentucky removes a start that its law forbids"); assert.match(run("ngAgeHelp()"), /at 24/);
 });
 
+test("a career begun before the state ages were corrected never bars a player who could run the day before", () => {
+  start("KY"); run("G.off=-1;G.me.age0=22"); assert.equal(run('eligP("seat")'), "you must be 24 to run for legislative seat", "a new career follows Kentucky's 24");
+  assert.equal(run('legal("seat").items[0].need'), "24"); assert.doesNotMatch(run("OFC.seat.law"), /earlier rule/);
+  run("G.cal=2"); assert.doesNotMatch(String(run('eligP("seat")')), /must be/, "22 was old enough when this career began"); assert.equal(run('legal("seat").items[0].need'), "21");
+  assert.equal(run('eligP("ss")'), "you must be 25 to run for " + run('kn("ss")')); assert.match(run("OFC.seat.law"), /Kentucky law: minimum age 24;.*You may run at 21/);
+  run("G.me.age0=20"); assert.match(String(run('eligP("seat")')), /must be 21/, "the earlier rule still holds");
+  run('G.cal=undefined;G.me.age0=26'); assert.doesNotMatch(String(run('eligP("ss")')), /must be/, "careers with no calendar mark too");
+  start("OH"); run("G.off=-1;G.cal=2;G.me.age0=19"); assert.doesNotMatch(String(run('eligP("seat")')), /must be/, "where the law asks for less, the law counts at once"); assert.doesNotMatch(run("OFC.seat.law"), /earlier rule/);
+});
+
 test("nobody is put out of a seat by the corrected ages, and newcomers in new careers are old enough", () => {
   start("KY"); run("G.me.age0=22;G.me.birthYear=careerYear()-22"); assert.equal(run("G.off"), 0);
   assert.doesNotMatch(String(run('eligP("seat")')), /must be/, "a sitting 22-year-old member may run again"); assert.match(run('eligP("ss")'), /must be 30/);
