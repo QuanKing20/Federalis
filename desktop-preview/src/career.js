@@ -777,6 +777,8 @@ const RW_WORD={"Voters you met":"the voters you met at their doors","Partisan le
 const rwList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 function rwStore(h,o){G.rwl=G.rwl||{};G.rwl[h]=o;const ks=Object.keys(G.rwl);while(ks.length>6)delete G.rwl[ks.shift()]}
 // What moved between the last published poll and the count, in the model's own terms (the quarter's snapshot against the result), for the election-night line. Pure.
+// The distance between the poll and the vote, from the two figures as the player reads them (one decimal), so that a subtraction by hand gives the same.
+function pollGap(en){return Number.isFinite(en.myPoll)&&Number.isFinite(en.myShare)?Math.round((+en.myShare.toFixed(1)-+en.myPoll.toFixed(1))*10)/10:null}
 function pollMoved(en){const mv=en&&en.mv;if(!mv||!mv.length)return"";const w=x=>x==="Local factors"?(en.k==="pres"?"a national swing no poll had shown":"local factors no poll could see"):x==="Late deciders"?"voters who decided late":x==="Turnout"?"turnout":(RW_WORD[x]||x.toLowerCase());
  return (en.k==="pres"?"Since your last quarter ended: ":"After that poll: ")+mv.map(x=>`${w(x[0])} ${x[1]>0?"+":"\u2212"}${f1(Math.abs(x[1]))}`).join(", ")+" (points of share)."}
 function raceTerms(P,s){return (P||[]).map(x=>[x[0],x[1]*s]).filter(x=>Math.abs(x[1])>=.05).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))}
