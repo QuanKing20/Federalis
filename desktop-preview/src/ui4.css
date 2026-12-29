@@ -4613,6 +4613,9 @@ html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-wor
  html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp .cmp-col:nth-child(3):not(:nth-last-child(2)){grid-column:2;grid-row:2}
  html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp .cmp-col:nth-child(4){grid-column:2;grid-row:3}}
 html body .shell #main-content#main-content[data-screen="Legislature"] .bc .bc-new:is(p,#_#_#_#_#_){margin:8px 0!important;padding:7px 11px!important;border-radius:6px!important;background:#1f6038!important;color:#fff!important;font:600 14.5px/1.4 var(--sans)!important}
+/* in the opened bill the note takes its own full line, and "Next step" stays beside the status one row further down */
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc>.bc-new:is(p,#_#_#_#_#_){grid-column:1/-1!important}
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .focused>.bc:has(>.bc-new)>.path:is(div,#_#_#_#_#_){grid-row:5/span 3!important}
 /* the five stages of a bill stay on one line in a narrow card */
 html body .shell #main-content#main-content[data-screen="Legislature"] .bc>.stg:is(div,#_#_#_#_#_){flex-wrap:nowrap!important}
 html body .shell #main-content#main-content[data-screen="Legislature"] .bc>.stg>span:is(span,#_#_#_#_#_){flex:1 1 auto!important;min-width:0!important;padding-left:4px!important;padding-right:4px!important;letter-spacing:0!important;text-transform:none!important;font-size:13px!important;white-space:nowrap!important}
