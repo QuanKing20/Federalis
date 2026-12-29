@@ -32,9 +32,14 @@ test("your bill: the groups add up to the same count as the committee strip, and
   await career(p);
   const r = await p.evaluate(() => { tab = "Draft"; render(); TXT = "Build 500 homes over 3 years at $200,000 each."; an(); DRC = 1; intro(); const b = G.bills.find(b => b.sp && b.sp.id === 0); G.foc = b.id; CHV = b.ch; tab = "Legislature"; render();
     const C = cmte(b.ch, b.cm).mem.map(who).filter(m => m && !m.P), bb = bv(b, b.ver[b.ch] || b.p), n = {}; C.forEach(m => n[m.fac || "none"] = (n[m.fac || "none"] || 0) + 1);
-    const L = coalOf(b), sum = k => L.reduce((a, x) => a + x[k], 0), out = { got: [sum("y"), sum("u"), sum("n")], want: [C.filter(m => vote(m, bb) >= .12).length, C.filter(m => Math.abs(vote(m, bb)) < .12).length, C.filter(m => vote(m, bb) <= -.12).length], groups: Object.values(n).filter(x => x >= 3).length };
+    const expected = group => [group.filter(m => vote(m, bb) >= .12).length, group.filter(m => Math.abs(vote(m, bb)) < .12).length, group.filter(m => vote(m, bb) <= -.12).length];
+    const totals = blocs => ["y", "u", "n"].map(k => blocs.reduce((a, x) => a + x[k], 0));
+    const full = coalOf(b, true), big = C.filter(m => n[m.fac || "none"] >= 3), out = {
+      got: totals(full), want: expected(C), groups: Object.values(n).filter(x => x >= 3).length,
+      named: totals(coalOf(b)), namedExpected: expected(big), others: totals(full.filter(x => !x.f)), othersExpected: expected(C.filter(m => !big.includes(m)))
+    };
     openPro(G.ld.SH.lead); return out; });
-  assert.ok(r.groups <= 5); assert.deepEqual(r.got, r.want); await p.waitForTimeout(400);
+  assert.ok(r.groups <= 5); assert.deepEqual(r.got, r.want); assert.deepEqual(r.named, r.namedExpected); assert.deepEqual(r.others, r.othersExpected); await p.waitForTimeout(400);
   const t = await p.locator(".pro-act").innerText(); assert.match(t, /\$200,000 each/); assert.ok((await p.locator(".pro-act").boundingBox()).y < 600, "what you can do is in the first view");
 }));
 test("reports and papers: what waits on the desk stands beside the buttons; an opened story shows its state and not the search form", () => game(async p => {
