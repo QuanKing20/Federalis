@@ -33,6 +33,6 @@ test("members who won against their district's lean have votes of their own, whi
   assert.ok(r[0] > 3); assert.deepEqual(r.slice(1), [0, 0]);
 });
 test("the first House election is not a rout every time: the party that starts with 260 seats loses fewer than 25 on average", () => {
-  let lost = 0; const all = []; for (const [st, sd] of [["OH", 900], ["CA", 903], ["PA", 904], ["GA", 907], ["TX", 910], ["NC", 909]]) { const g = start(st, sd); g.run(`for(let q=0;q<8;q++){G.inbox=[];G.en=null;tick(1)}`); const d = g.run(`members("USH").filter(m=>m.p==="D").length`); all.push(d); lost += 260 - d; }
+  let lost = 0; const all = []; for (const [st, sd] of [["OH", 900], ["CA", 903], ["PA", 904], ["GA", 907], ["TX", 910], ["NC", 909], ["OH", 912], ["CA", 913], ["PA", 914], ["GA", 915], ["TX", 916], ["NC", 917]]) { const g = start(st, sd); g.run(`for(let q=0;q<8;q++){G.inbox=[];G.en=null;tick(1)}`); const d = g.run(`members("USH").filter(m=>m.p==="D").length`); all.push(d); lost += 260 - d; }
   assert.ok(lost / all.length < 25, all.join(" ")); assert.ok(Math.max(...all) - Math.min(...all) >= 8, "careers differ: " + all.join(" "));
 });
