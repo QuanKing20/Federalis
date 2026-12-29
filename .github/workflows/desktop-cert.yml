@@ -11,6 +11,9 @@ on:
     paths:
       - 'desktop-preview/**'
       - 'tools/cert/endurance.cjs'
+      - 'tools/cert/desktop.cjs'
+      - 'tools/cert/stop-launcher.cjs'
+      - 'tests/desktop-launcher-tree.test.js'
       - 'tools/cert/package.py'
       - 'tools/cert/verify.cjs'
       - 'tools/cert/transfer.cjs'
@@ -65,6 +68,10 @@ jobs:
         run: node candidate-qa/ch156-runtime-http.cjs "receipts/Republic QA – Québec"
       - name: Trusted pointer navigation with browser event timing
         run: node tools/cert/interaction.cjs "receipts/Republic QA – Québec" receipts/interaction.json
+      - name: Verify launcher cleanup and occupied origin handling
+        run: node --test tests/desktop-launcher-tree.test.js
+      - name: Run the installed command and test navigation and recovery
+        run: node tools/cert/desktop.cjs WindowsExtract receipts/navigation.json
       - name: Transfer prior career across fresh profiles
         run: node tools/cert/transfer.cjs prior/desktop-preview WindowsExtract receipts/transfer.json
       - name: Fault injection and recovery on extracted package
