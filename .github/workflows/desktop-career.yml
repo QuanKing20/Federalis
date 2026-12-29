@@ -3,6 +3,12 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'candidate-qa/portrait-roster-browser.cjs'
+      - 'candidate-qa/desktop-report-parity.cjs'
+      - 'candidate-qa/verify-petition-poll.cjs'
+      - 'candidate-qa/hourly-national-ballot.cjs'
+      - 'candidate-qa/portrait-catalog-decode.cjs'
+      - 'desktop-preview/assets/portraits/**'
       - '.github/workflows/desktop-career.yml'
       - 'candidate-qa/ch13[236]-poll*.cjs'
       - 'candidate-qa/ch14[4678]-*.cjs'
@@ -67,6 +73,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          node candidate-qa/verify-petition-poll.cjs desktop-preview
+          node candidate-qa/portrait-catalog-decode.cjs
+          node candidate-qa/portrait-roster-browser.cjs desktop-preview browser-receipt.json
+          node candidate-qa/desktop-report-parity.cjs desktop-preview graphics-receipt.json
           checks=(
             hourly-campaign-staff hourly-office-deadlines advance-summary
             campaign-payroll-browser ch154b-852-browser-audit
