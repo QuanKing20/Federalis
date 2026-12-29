@@ -483,3 +483,40 @@ html[data-graphics-sprint="1"] .shell main#main-content.view[data-screen="Histor
 :is(.lgs-M1,.lgs-M2) .lg-sw.ok { background:#86bba0; }
 :is(.lgs-M1,.lgs-M2) .lg-sw.un { background:#8c9aa7; }
 :is(.lgs-M1,.lgs-M2) .lg-sw.no { background:#d68b82; }
+
+/* The meeting lives in the top layer at every Chamber layout and zoom. */
+#bill-meeting {
+  padding: 0;
+  width: min(960px, 96vw);
+  max-height: 94dvh;
+  border: 1px solid #bca273;
+  color: #f3ead8;
+  background: #111e2b;
+  border-radius: 10px;
+  box-shadow: 0 18px 70px #0009;
+  overscroll-behavior: contain;
+}
+#bill-meeting::backdrop { background: rgb(4 11 19 / 83%); }
+#bill-meeting .meeting-room { margin: 0; width: 100%; overflow: visible; }
+#bill-meeting .meeting-heading { position: sticky; top: 0; z-index: 3; }
+#bill-meeting .meeting-person { padding: 16px; }
+#bill-meeting .meeting-transcript { max-height: 32dvh; overflow: auto; }
+#bill-meeting .meeting-dialogue { display: flex; flex-direction: column; gap: 14px; }
+#bill-meeting .meeting-response { margin-top: 0; }
+#bill-meeting .meeting-response .cho { display: flex; gap: 8px; flex-wrap: wrap; }
+#bill-meeting .meeting-response button { flex: 1 1 160px; }
+#bill-meeting .meeting-offers { max-height: 30dvh; overflow: auto; }
+#bill-meeting .meeting-offers .row { display: grid; grid-template-columns: 1fr auto; gap: 16px; }
+#bill-meeting .offer-signal { display: block; color: #f0cf92; margin-top: 5px; }
+@media (max-width: 740px), (max-height: 500px) {
+  #bill-meeting .meeting-grid { display: flex; flex-direction: column; }
+  #bill-meeting .meeting-person { order: 2; }
+  #bill-meeting .meeting-dialogue { padding: 10px; }
+  #bill-meeting .meeting-heading { padding: 8px 12px; }
+  #bill-meeting .meeting-heading h2 { font-size: 18px; }
+}
+
+#bill-meeting .meeting-heading { padding-block: 12px; }
+#bill-meeting .meeting-person { padding-block: 10px; }
+#bill-meeting .meeting-portrait .pt { width: 100px; height: 125px; }
+#bill-meeting .meeting-fact { margin-top: 8px; padding-top: 7px; }
