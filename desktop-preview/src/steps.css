@@ -220,7 +220,7 @@ html body .op .pr #stp .pz .pz-nop .pz-party:not(.on) .pz-pface{filter:none}
 html body .op .pr #stp .pz .pz-nop .pz-pn{justify-content:flex-start;padding:10px 14px 13px}
 html body .op .pr #stp .pz .pz-nop+.pz-pick{margin-top:clamp(12px,2vh,22px)}
 html body .op .pr #stp .pz .pz-mood p{max-width:none;font-size:1rem}
-.pr #pz-down:not([hidden])~#wnav:has(#wnext:disabled) .op-stat{visibility:hidden} /* the page itself says "Pick a party to go on" */
+.pr.op-step-2 #pz-down:not([hidden])~#wnav:has(#wnext:disabled) .op-stat{visibility:hidden}html body .op .pr:has(.op-stat button) #pz-down{display:none!important} /* the page itself says "Pick a party to go on" */
 @media(max-height:800px) and (min-width:1001px){html body .op .pr #stp .pz .pz-map svg{min-height:160px}}
 /* Nothing under the fade: a start without an office adds a line to the bar below, and a long job name adds one to its card */
 @media(max-height:950px) and (min-width:1001px){.pz-bars>div:nth-child(3){display:none}html body .op .pr #stp .pz .pz-pledge>small span{display:none}}
