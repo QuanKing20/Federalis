@@ -21,3 +21,9 @@ test("an older career shows the real names after loading, with the same members 
   g.run('for(const c of G.cm.USH)c.nm="Old name"'); const before = J("G.cm.USH.map(c=>[c.id,c.chair,c.mem.length])");
   g.run("loadText(saveText())"); assert.deepEqual(J("G.cm.USH.map(c=>c.nm).sort()"), HOUSE); assert.deepEqual(J("G.cm.USH.map(c=>[c.id,c.chair,c.mem.length])"), before);
 });
+test("a chair who left the chamber is replaced before the committee takes up its next bill", () => {
+  const { newGame } = require("./desktop-hourly-harness.js"), g = newGame("OH", "R", 12);
+  const r = g.run(`(()=>{let b=null;for(let q=0;q<8&&!b;q++){G.mm=[];if(G.en)enClose();tick(1);b=G.bills.find(x=>x.ch=="USH"&&x.st=="committee"&&x.cm&&x.sp.id!==0&&!who(cmte("USH",x.cm).chair).P)}
+    const C=cmte("USH",b.cm),old=C.chair,i=G.USH.findIndex(m=>m.id==old),w=JSON.parse(JSON.stringify(G.USH[i]));w.id=990001;G.USH[i]=w;IX=null;delete (G.pool||{})[old];const gone=!who(old);b.hs=0;stepCommittee(b);const c=cmte("USH",b.cm).chair;return[gone,c!=old,!!who(c)].join()})()`);
+  assert.equal(r, "true,true,true");
+});

@@ -44,6 +44,8 @@ const SPMPC=[1,.95,.9,.8,.6],SQZ=7,SQADJ=.08,PUBADJ=.05,mpcOf=w=>w.reduce((a,x,c
 // default national context for projections and tests: a neutral economy
 // Transmission of the national output gap into industry demand. Calibrated by impulse response (tools/sim-macro-irf.js, docs/research/sim-fiscal-fed-review.md section 8): a 4-point negative gap must raise unemployment by about 1.5 points at the peak and take real GDP about as far below its path as the gap says (Okun's law, roughly 0.5 points of unemployment per point of output gap). The earlier value 2.2 produced 0.4 and 0.6.
 const OKUNK=6;
+// Homes and rents (docs/research/law-effects.md). HCROWD: private homes not built for each home the state builds. RCVAL: how much of a rent gap comes off the price of housing. rentGap: how far a cap holds rents below what the market would charge.
+const HCROWD=.6,RCVAL=.45,rentGap=s=>s.rcg?s.rcg/(s.ec.hs.rt+s.rcg):0;
 // Labor productivity compounds without a ceiling in the real record (BLS: nonfarm business output per hour grew about 2.1% a year from 1948 to 2024, roughly 7.5-fold in 76 years). A hard cap of 3 froze productivity after about 70
 // game years while wages and prices kept compounding, which pushed unemployment, borrowing costs and debt steadily upward in long worlds. The bound below only guards the arithmetic.
 const PROD_MAX=60;
@@ -65,17 +67,18 @@ function ecStep(s,n,X,E){const ec=s.ec,dm=ec.dm,hs=ec.hs,Em=EL.m,q=.25,N={...NAT
  s.ls=cl(dm.wk*(PAR_W+.12*(dm.edu-ec.edu0)-.002*(rgE-5))+dm.ol*PAR_O,.35,.6);
  // ---- 2. housing: building responds to prices, mortgage rates, credit, land-use rules and construction capacity
  const con=ec.ind[SECT.con],lu=cl(.05*(s.reg-5)+(X.lu||0),-.3,.5);
- const bt=1.1*(1+.45*(s.h-H0)/H0-.5*(N.mr-6.5)/3-.9*lu*Em+.5*(N.cr-1)+.3*(cl(E("hou"),.5,2)-1)+.25*(cl(con.d,.6,1.3)-1)-(sdF||sdS?.15:0)+(X.hb||0)*.8-.09*(hs.vac-6.5));
- hs.bd=cl(hs.bd+.3*(bt-hs.bd),.2,3.5);hs.st=cl(hs.st*(1+hs.bd/400-.0016-.0005*Math.max(0,hs.vac-6.5)-gr-.0006),.85,1.2);hs.vac=cl(6.5+60*(hs.st-1),2,14);
- hs.rt=cl(hs.rt*(1+.009*(6.5-hs.vac)/6.5*Em-.001*(E("hou")-1)),.7,1.6);
+ const bt=1.1*(1+.45*(s.h-H0)/H0-.5*(N.mr-6.5)/3-.9*lu*Em+.5*(N.cr-1)+.3*(cl(E("hou"),.5,2)-1)+.25*(cl(con.d,.6,1.3)-1)-(sdF||sdS?.15:0)-HCROWD*(X.hsr||0)-.09*(hs.vac-6.5)-2*rentGap(s)-(X.rc==null?0:.05*Math.max(0,N.inf+1-X.rc)));
+ hs.bd=cl(hs.bd+.3*(bt-hs.bd),.2,3.5);hs.st=cl(hs.st*(1+hs.bd/400-.0016-.0005*Math.max(0,hs.vac-6.5)-gr-.0006)+(X.hdn||0),.85,1.2);hs.vac=cl(6.5+60*(hs.st-1),2,14);
+ {const g0=rentGap(s),r0=hs.rt;let r1=r0*(1+.009*(6.5-hs.vac)/6.5*Em-.001*(E("hou")-1));if(X.rc!=null){const al=r0*(1+(X.rc-N.inf)/400);if(r1>al){s.rcg=(s.rcg||0)+r1-al;r1=al}else if(s.rcg){const back=Math.min(s.rcg,al-r1);s.rcg-=back;r1+=back}}hs.rt=cl(r1,.6,1.6);X.dgap=rentGap(s)-g0}
  // ---- 3. industries: demand for labor, margins, investment, firm formation and bankruptcy
  const stress=cl(Math.max(0,N.mr-6.5)/3+Math.max(0,ec.dsr-.2),0,2),dgap=N.gap/100,Cdev=(ec.consR||ec.cons)/(s.ls/.48)-1,T=N.tf/100,take=takeOf(s,X),sqz=take-(ec.tn==null?(ec.tn=take):ec.tn),tcorp=(s.tx.corp-6)/100+(s.ftx.corp-FED_RATE0.corp)/100*.45;
- const ulc=(s.w/ec.w0)/(ec.prod*ec.cpi),spend=(Object.values(s.sp).reduce((a,b)=>a+b,0)+s.oth)/s.spb0*(s.w/ec.w0)/(ec.cpi*ec.prod);ec.tn+=SQADJ*sqz;let Dem=0,Ehi=0,INV=0;
+ const ulc=(s.w/ec.w0)/(ec.prod*ec.cpi),spend=(Object.values(s.sp).reduce((a,b)=>a+b,0)+s.oth+(X.buy||0))/s.spb0*(s.w/ec.w0)/(ec.cpi*ec.prod);ec.tn+=SQADJ*sqz;let Dem=0,Ehi=0,INV=0;
+ const bldJ=Math.min(.6,(X.bld||0)/s.spb0*(.9*ec.ind[SECT.gov].eh+.4*ec.ind[SECT.hed].eh)/con.eh);// public building employs builders, dollar for dollar as many as other public work
  for(let i=0;i<ec.ind.length;i++){const z=ec.ind[i],r=IND[i],wi=s.w*r[3],mwr=(s.mw)/(wi*1000/2080*.8),mwp=r[7]*Math.max(0,mwr-.4)*Em*MWJOB,k=r[0];
   let dT=1+r[5]*dgap*OKUNK+r[11]*Cdev*.5-SQZ*r[11]*sqz-mwp-r[6]*.07*stress*(k=="fin"?-.3:1)-r[6]*.4*Math.max(0,1-N.cr)-1.6*(ulc-1)+2*(1-(ec.Dn||1))-r[9]*.5*T*N.rt-r[11]*.2*T+r[10]*.35*T;
   if(k=="gov")dT=1+.9*(spend-1)-(sdS?.3:0)-(sdF?.3:0);
   if(k=="hed")dT=1-SQZ*r[11]*sqz+.18*(E("hlt")-1)+.1*(E("edu")-1)+r[5]*dgap*.8+.4*(spend-1);
-  if(k=="con")dT=Math.max(.4,dT+.8*(hs.bd/1.1-1)+.5*(E("inf")-1));
+  if(k=="con")dT=Math.max(.4,dT+.8*(hs.bd/1.1-1)+.5*(E("inf")-1)+bldJ);
   if(sdF&&r[12]>.04&&k!="gov")dT-=.1*r[12]/.25;
   z.d=cl(z.d+.3*(dT-z.d),.05,k=="con"?1.5:1.8);
   const cost=-.35*r[8]*(rgE-5)*Em-20*tcorp*(z.m/6)*Em-r[6]*.3*(N.mr-6.5)*z.db*Em-6*mwp-cw*r[12]*.8+4.5*(z.d-1)-30*T*r[13]-8*T*r[9]*N.rt+4*r[10]*T-14*(ulc-1)-.45*(s.en?s.en.ix:0)*(EIK[k]||0)+1.2*(E("inf")-1)*(k=="trd"||k=="mfg"?1:.3);
@@ -84,7 +87,7 @@ function ecStep(s,n,X,E){const ec=s.ec,dm=ec.dm,hs=ec.hs,Em=EL.m,q=.25,N={...NAT
   z.fm=cl(1.2+.15*(gm-r[4])-.06*Math.max(0,rgE-5)*r[8]-.25*stress,.2,4);z.bk=cl(1.2+.35*Math.max(0,r[4]-gm)+.2*stress+2.5*Math.max(0,1-z.d),.1,15);
   z.f=cl(z.f*(1+(z.fm-z.bk)/400),30,200);z.db=cl(z.db+(z.bk>3?-.004:.002),.1,.9);
   z.e=z.eh*rPower(z.f/100,.35)*rPower(z.d,.6);Dem+=z.e;Ehi+=z.eh;INV+=z.inv*z.eh}
- let tot=0;ec.ind.forEach(z=>tot+=z.e);ec.ind.forEach(z=>z.sh=z.e/tot);const pubD=.6*(ec.ind[SECT.gov].eh*.9*(spend-1)+ec.ind[SECT.hed].eh*(.18*(E("hlt")-1)+.1*(E("edu")-1)+.4*(spend-1))+con.eh*.5*(E("inf")-1));ec.pn=ec.pn||0;const Dn=ec.Dn=Dem/Ehi-ec.pn,ig=INV/Ehi;ec.pn+=PUBADJ*(pubD-ec.pn);
+ let tot=0;ec.ind.forEach(z=>tot+=z.e);ec.ind.forEach(z=>z.sh=z.e/tot);const pubD=.6*(ec.ind[SECT.gov].eh*.9*(spend-1)+ec.ind[SECT.hed].eh*(.18*(E("hlt")-1)+.1*(E("edu")-1)+.4*(spend-1))+con.eh*(.5*(E("inf")-1)+bldJ));ec.pn=ec.pn||0;const Dn=ec.Dn=Dem/Ehi-ec.pn,ig=INV/Ehi;ec.pn+=PUBADJ*(pubD-ec.pn);
  // ---- 4. labor market: jobs against workers decide unemployment; pay follows tightness and productivity; investment follows margins
  const m=mwRel(s),bd=mwBite(s),lwE=ec.ind.reduce((a,z,i)=>a+z.sh*IND[i][7],0),mwE=Math.max(0,bd);
  const utn=3.8+14*lwE*MWLOSS*mwE*mwE*Em+.12*(rgE-5)+2.5*Math.max(0,1-N.cr)+N.sk*.6,ut=utn+(Dn<1?55:22)*(1-Dn),ut2b=ut+4*(1-s.inv)+s.sh,ut2=ut2b+(s.ucs?s.ucs[Math.min(s.uq||0,s.ucs.length-1)]:s.ucn&&s.uc==null?(s.uc=s.u-ut2b):s.uc||0),u0=s.u;if(s.ucs)s.uq=(s.uq||0)+1;/* a state that opens on its real unemployment keeps it while nothing changes: s.ucs holds, for each of the first quarters, the gap between the real rate and the model's own target (settleStart in economy.js); older saves have none */s.u=cl(u0+.35*(ut2-u0),2.2,16);s.du=s.u-u0;s.sh*=.7;
@@ -95,7 +98,7 @@ function ecStep(s,n,X,E){const ec=s.ec,dm=ec.dm,hs=ec.hs,Em=EL.m,q=.25,N={...NAT
  // ---- 5. house prices (price-to-income ratio s.h) respond to inflation, migration, supply, rents, mortgage rates and housing-barrier laws
  const rwq=ec.rwq=(ec.rwq||0)*.7+.3*(wg-N.inf/400),h0=s.h,gp=N.inf/400+.85*rwq+1.2*mig-.004*(E("hou")-1)*Em-.06*(N.mr-(ec.mr1==null?N.mr:ec.mr1))*Em+.01*(1-hs.st)*4*Em+.0012*(hs.rt-1)*4+.0006*(s.reg-5)+.5*hs.mom;
  hs.mom=.6*hs.mom+.1*(gp-N.inf/400);hs.gp=gp*400;ec.mr1=N.mr;/* a change in mortgage rates moves prices once (about 6% a point); a rate that stays high does not keep pushing them down every quarter */
- X.wg=wg;s.h=cl(pol_h(s,h0,(h0*(1+gp-wg)+.002*((ec.h0||H0)-h0))*(1-X.hb),X),2,12);hs.pti=.8*s.h*(N.mr/100)*1.45;
+ X.wg=wg;s.h=cl((h0*(1+gp-wg)+.002*((ec.h0||H0)-h0))*(1-X.hb)*(1-RCVAL*(X.dgap||0)),2,12);hs.pti=.8*s.h*(N.mr/100)*1.45;
  // ---- 6. households by income fifth: earnings, capital income, transfers, taxes, consumption, saving, debt, hardship
  const L=y(s),K=.5*y(s)*(.6+.4*s.inv)*(1+.6*(ig-1)),cpi=ec.cpi*=1+N.inf/400,hh=ec.hh,ssPc=ec.ssPc=dm.ol*24000*(s.w/ec.w0),welPc=.4*(s.sp.wel+s.fg.wel)*(1+.35*(E("wel")-1)),F=s.ftx;
  const incR=s.tx.inc/100*RF.inc*eIn(s),salR=s.tx.sal/100*RF.sal*(s.cf||1)*eSa(s),propR=s.tx.prop/100*RF.prop,corpR=s.tx.corp/100*RF.corp*s.inv*eCo(s),irh=.55*N.mr+.45*(N.r+7),hci=(.5*(s.h/ec.h0)+.5*hs.rt)*(1+.2*(N.mr-6.5)/6.5);

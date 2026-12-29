@@ -1,3 +1,15 @@
+## 2026-12-29: crime, courts, prisons and homes (`claude/project-thread-8il2eh`, PR 1171)
+Eighteen laws were passed in matched copies of a state. Sources, figures and simplifications: docs/research/law-effects.md.
+- Crime followed unemployment about ten times too strongly, so any costly law looked like a crime wave (`JUN`, justice.js). Police now move violent and property crime by the measured amounts (`JPOE`).
+- Court money shortens the wait for trial; it used to do nothing. A cut leaves lesser cases unheard; it used to empty prisons by 43%.
+- Homes the state builds join the housing stock, push out some private building (`HCROWD`) and employ builders (`X.bld`, `X.buy`).
+- A rent cap holds rents (`s.rcg`, `rentGap`), not home prices. `s.rcp` is only read for careers saved under the older rule.
+- A committee whose chair left the chamber stopped the whole quarter; it now picks a new chair first (`stepCommittee`).
+- A President or governor who signed a law or an order counts as having acted on that promise (`platTick`, world.js). Second terms (`please`, 18 careers): 13 of 18, against 10 before; the real figure is about 71%.
+- Party sides: every crime, energy, immigration, defense and tariff law carried the wrong sign in `lean` (plus is left, unlike `pvOf`), so the wrong party liked it. `law-party-side.test.js` holds the two together.
+- The drafting desk shows crime, prisons, rents and building for the bills that aim at them (`cpAims`, elections.js).
+- Tests: `law-effects-crime-homes`, `executive-promise`. `election-rules-1228` now searches for a career with a runoff.
+
 ## 2026-12-29: careers, saves and a law passed by hand (`claude/project-thread-8il2eh`, PR 1171)
 - Saves: a save split objects that two places share, so a reloaded career drifted. `saveSnap()` (sim.js) is the one way to build a save; it lists shared places in `sh`, and `relinkShared` rejoins them. The browser's save worker must use `saveSnap()` too.
 - Elections: someone defending their own seat is never marked down for inexperience (`holdExp`, contest.js; docs/research/incumbents.md). `oneNameList` (util.js) keeps one list of names for an election; the worst late-career quarter fell from 1.4 to 0.2 seconds.

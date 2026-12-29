@@ -112,7 +112,7 @@ test("the campaign trail says what reach is and what one visit brings it to", ()
 
 test("a bill already filed is before its committee, and the chair step says what is likely", () => {
   const g = filed(); g.run("delete B.hd;delete B.hn"); const h = text(g.run("LGX.billPathH(B)"));
-  assert.match(h, /Committee chair A hearing (is very likely|could go either way|is unlikely)/); assert.match(h, /It is before the .+ Committee/); assert.doesNotMatch(h, /It would go to|Chair: /);
+  assert.match(h, /Committee chair (The chair is willing|The chair will not hear it yet)/); assert.match(h, /It is before the .+ Committee/); assert.doesNotMatch(h, /It would go to|Chair: /);
 });
 test("cases that close in one quarter never read alike, and a case keeps its facts from stalled to closed", () => {
   const g = game(); g.run("G.inbox=G.inbox.filter(i=>i.k!=='con');G.stf=9;G.con.slice(0,4).forEach(c=>c.cs={q:G.n.q-1,again:1});caseTick()");

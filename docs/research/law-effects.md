@@ -25,6 +25,29 @@ All pages opened on 2026-12-29 unless marked "search only" (only a search summar
 - States have generally met their interim targets; compliance costs average roughly 4% of retail bills, 11 to 12% at the highest. Berkeley Lab, 2024 Status Update, https://eta-publications.lbl.gov/sites/default/files/lbnl_rps_ces_status_report_2024_edition.pdf
 - Fixed: the credit that steers builders was counted as outside money, so a mandate lowered bills, and utilities did not build for the target. They now build three years ahead and buy credits for the rest.
 
+## Crime, courts and prisons (`justice.js`: JPOE, JUN, JDM, JPOSS, JPRE; `tests/law-effects-crime-homes.test.js`)
+- Police: a tenth more officers cuts violent crime 3.4% and property crime 1.7%. Chalfin and McCrary, working paper of 2015, https://eml.berkeley.edu/~jmccrary/chalfin_mccrary2015.pdf . The game had cut property crime 5%.
+- Unemployment: each point adds 1.6 to 2.4% to property crime (up to 5% in other estimates) and at most about 0.5% to violent crime. Raphael and Winter-Ebmer 2001, https://typeset.io/pdf/identifying-the-effect-of-unemployment-on-crime-4hgr1ycymu.pdf . The game had about ten times that: any law that cost jobs looked like a crime wave.
+- Certainty of being caught deters; longer sentences do little. National Institute of Justice, https://nij.ojp.gov/topics/articles/five-things-about-deterrence
+- 1,098,000 people in state prisons and 562,000 in local jails, 457,000 of them not convicted; 37,000 of 137,000 drug prisoners in state prisons are held for possession. Prison Policy Initiative, March 2025, https://www.prisonpolicy.org/reports/pie2025.html . So faster courts shorten the wait of about a quarter of the people locked up. Before, more money for courts did nothing at all, and a cut emptied the prisons by 43%.
+- Re-arrested within three years: 62% (Bureau of Justice Statistics 2021, search only), https://bjs.ojp.gov/library/publications/recidivism-prisoners-released-34-states-2012-5-year-follow-period-2012-2017 . The game had 55%.
+- Prison education: 13 points fewer return (RAND 2013, https://www.rand.org/pubs/research_briefs/RB9728.html ); a later review finds a smaller effect. Both search only. Doubling the budget pays for about one place for every prisoner.
+- Marijuana possession: about 22% of drug arrests in 2024 (FBI figures reported by NORML, search only), https://norml.org/blog/2025/10/15/fbi-marijuana-possession-arrests-comprised-over-20-of-all-drug-related-arrests-in-2024/ . The game had 45%.
+- Oregon's decriminalization: no lasting change in violent or property crime (Portland State University 2025, search only; a South Carolina and Nebraska working paper disagrees).
+
+Simplifications, on purpose: courts that fall behind hear violent, then property, then drug cases. Possession is set at 45% of drug prisoners, between the state prison figure and the higher share we expect in jails. The size of the certainty effect, the effect of poverty on crime (a tenth more poverty, about 5 to 6% more violent crime) and the effect of prevention money are our judgment; we found no single accepted figure.
+
+## Homes and rents (`econ.js`: HCROWD, RCVAL, rentGap; same test)
+- Three subsidized homes displace two private ones; the published version says each adds a third to a half of a home. Sinai and Waldfogel, https://econpapers.repec.org/RePEc:nbr:nberwo:8709 . The game uses 40%. Before, homes the state built never reached the market and employed nobody.
+- Rent control in San Francisco: tenants stayed, landlords cut rental supply 15%, and rents across the city rose 5.1%. Diamond, McQuade and Qian, https://econpapers.repec.org/RePEc:nbr:nberwo:24181
+- St. Paul's 3% cap: property values fell 6 to 7%, rental property up to 13% (Ahern and Giacoletti); apartment permits fell about 80% (search only). The city later exempted new buildings.
+- Easing density rules: 0.8% more homes within three to nine years. Stacy and others 2023, https://econpapers.repec.org/RePEc:sae:urbstu:v:60:y:2023:i:14:p:2919-2940
+
+Simplifications, on purpose: a cap covers every rental in the state, so there is no uncovered market whose rents rise; the harm shows as less building and fewer empty homes. A cap only binds when rents would have risen faster. Repeal returns 70% of the held-back rent at once, a game choice. Careers saved under the older rule, which capped home prices, release what they had held back when the cap is repealed.
+
+## Which party a law suits (`lean` in policy.js, justice.js and energy.js; `tests/law-party-side.test.js`)
+In `lean`, plus means left and minus means right; the beliefs table (`pvOf`) uses the opposite sign. Crime, energy, immigration, defense and tariff laws had been written with the beliefs sign, so Republicans were pulled toward carbon taxes and shorter sentences and Democrats toward more police and longer ones. Corrected 2026-12-29 against the party splits in the table below (police, tariffs, immigration, defense, marijuana). Laws that win votes from both sides (police, rehabilitation, treatment) sit closer to the center. That distance is our judgment.
+
 ## What voters think of a law (`beliefs.js`: VPOLL; `tests/law-voters.test.js`)
 Percent [Democrats for, against; Republicans for, against].
 | Change | Figures | Source |
