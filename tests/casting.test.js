@@ -248,8 +248,24 @@ test("even a chair cannot take anyone’s face early when the stock runs out", (
     const free=G.cast.f[id];delete G.cast.f[id];delete G.cast.old[id];G.cast.f={...G.cast.f};mk(free,79999,12);castSync("test");return{got:G.cast.f[id],candidates:L.length}})()`);
   assert.ok(r.candidates > 4); assert.equal(r.got, undefined);
 });
-test("a player's case brings its justices into the cast permanently without changing a saved face", () => {
+test("the state and federal benches have distinct permanent portraits before a first case in every starting role", () => {
+  for (const [st, pt, start, sd] of [["OH","D","citizen",4],["TX","R","organizer",43],["MI","D","office",9]]) {
+    const run = runtime(ROOT, FLAGS);
+    run(`render=()=>{};startFresh();newGame(${JSON.stringify({st,pt,start,sd,nm:"Dana Whitfield",age:40,se:"comp"})})`);
+    const before = J(run, '[G.ct.sc.S,G.ct.sc.F].map(ids=>ids.map(id=>[id,G.cast.f[id],G.cast.pin[id]]))');
+    assert.ok(before.every(row => row.length >= 5), start);
+    const all = before.flat();
+    assert.ok(all.every(([id,f,pin])=>id && f && pin), JSON.stringify(before));
+    assert.equal(new Set(all.map(a=>a[1])).size, all.length);
+    run('castSync("test")');
+    assert.deepEqual(J(run,'[G.ct.sc.S,G.ct.sc.F].map(ids=>ids.map(id=>[id,G.cast.f[id],G.cast.pin[id]]))'),before);
+  }
+});
+
+test("a player's case restores a previously incomplete bench permanently without changing a saved face", () => {
   const run = game(4, 0);
+  // Reproduce a prior preview with an unassigned associate justice.
+  run('(()=>{const id=G.ct.sc.S.filter(castReal)[1];delete G.cast.f[id];delete G.cast.pin[id]})()');
   const r = J(run, `(()=>{const ids=G.ct.sc.S.filter(castReal),id=ids.find(i=>!G.cast.f[i]),before=ids.map(i=>G.cast.f[i]);
     G.ct.cs.push({id:8001,lv:"S",st:"trial",own:1});castSync("test");
     const faces=ids.map(i=>G.cast.f[i]);G.ct.cs.pop();castSync("test");
@@ -280,8 +296,63 @@ test("over 24 years every leader and committee chair keeps a painting, though no
   assert.equal(run("CAST.GAP"), 60); let seen = 0; const none = [];
   for (let i = 1; i <= 96; i++) {
     run(`if(!G.USH.includes(__me)){retire(G.USH[0],"left");G.USH[0]=__me}G.off=4;G.mm=[];if(G.en)enClose();G.inbox=G.inbox.filter(i=>i.q>=G.n.q);tick(1)`);
-    const r = J(run, `(()=>{const T=new Set(castFront());for(const ch of CHALL){const L=G.ld[ch];if(L)[L.lead,L.min].forEach(x=>T.add(x))}T.delete(0);return[...T].filter(id=>who(id)&&!who(id).P).map(id=>[id,!!G.cast.f[id]])})()`);
+    const r = J(run, `(()=>{const T=new Set([...castFront(),...G.ct.sc.S,...G.ct.sc.F]);for(const ch of CHALL){const L=G.ld[ch];if(L)[L.lead,L.min].forEach(x=>T.add(x))}T.delete(0);return[...T].filter(id=>who(id)&&!who(id).P).map(id=>[id,!!G.cast.f[id]])})()`);
     seen += r.length; for (const [id, f] of r) if (!f) none.push([i, id]);
   }
   assert.ok(seen > 3000, "leaders looked at: " + seen); assert.deepEqual(none, []);
+});
+test("judicial portraits are age-limited, pinned, reversible across saves and never in the creator", () => {
+  const run=game(20,0,FLAGS,"GA");
+  const ids=J(run, '[...G.ct.sc.S,...G.ct.sc.F].filter(id=>courtPortraits.has(G.cast.f[id]))');
+  assert.ok(ids.length>0);
+  assert.equal(run("PFL.some(e=>courtPortraits.has(e.i))"),false);
+  const before=J(run,'G.cast.f');
+  const save=run("saveText()");
+  const second=game(3,0);
+  assert.ok(second("loadText("+JSON.stringify(save)+")"));
+  assert.deepEqual(J(second,"G.cast.f"),before);
+  for(const id of ids){
+    const f=before[id];
+    assert.equal(second("pfFile(who("+id+")).slice(0,-1)"),f);
+    assert.ok(run("ageFor(who("+id+"))>=45"));
+    assert.ok(run("pfCompatible(lookOf(who("+id+")),courtPortraits.get('"+f+"'))"));
+  }
+  const d=J(run,`(()=>{const id=${ids[0]},m=who(id),saved=m.agx;
+   const held=new Map(),c={old:{},f:{},rel:{},pin:{[id]:1}};
+   try{
+     m.agx=44;castBench(c,[[id,"pin"]],held);const young=c.f[id];
+     m.agx=45;castBench(c,[[id,"pin"]],held);const face=c.f[id];delete c.f[id];
+     castBench(c,[[id,"pin"]],new Map([...courtPortraits].map(([k])=>[k,-1])));
+     return [young,face,c.f[id],[45,54,55,64,65,74,75,96].map(age=>pfBand(age,courtPortraits.get(face)))];
+   }finally{m.agx=saved}
+  })()`);
+  assert.equal(d[0],null); assert.ok(d[1]);assert.equal(d[2],null);
+  assert.deepEqual(d[3],["d","d","e","e","f","f","g","g"]);
+  run("G.ct.sc.S=[];G.ct.sc.F=[];castSync('test')");
+  for(const id of ids)assert.equal(run("G.cast.f["+id+"]"),before[id]);
+});
+test("every senior court portrait has its approved source bytes and matching poster palettes", () => {
+  const sha = require("node:crypto"), sources = require("../tools/casting/judges.json");
+  const dir = path.join(ROOT,"assets","judges");
+  const list = fs.readdirSync(path.join(dir,"portraits")).sort();
+  const names = J(game(4,0), "[...courtPortraits.keys()]");
+  assert.equal(names.length,13);
+  assert.deepEqual(list,names.flatMap(id=>[..."defg"].map(c=>id+c+".webp")).sort());
+  assert.deepEqual(fs.readdirSync(path.join(dir,"posters")).sort(),list.map(f=>f.replace(".webp",".svg")));
+  const template=fs.readFileSync(path.join(ROOT,"assets","posters","studio0020d.svg"),"utf8");
+  const palettes=s=>[...s.matchAll(/tableValues="[^"]+"/g)].map(m=>m[0]);
+  assert.ok(palettes(template).length>=18);
+  assert.equal(Object.keys(sources).length,list.length);
+  const unique = new Set();
+  for(const file of list){
+    const source=Object.keys(sources).find(k=>k.endsWith("/"+file.replace("bench","studio")));
+    const bytes=fs.readFileSync(path.join(dir,"portraits",file));
+    const hash=sha.createHash("sha256").update(bytes).digest("hex");
+    assert.equal(hash,sources[source],file);
+    unique.add(hash);
+    const svg=fs.readFileSync(path.join(dir,"posters",file.replace(".webp",".svg")),"utf8");
+    assert.deepEqual(palettes(svg),palettes(template));
+    assert.ok(svg.includes("data:image/webp;base64,"+bytes.toString("base64")+'"'));
+  }
+  assert.equal(unique.size,list.length);
 });
