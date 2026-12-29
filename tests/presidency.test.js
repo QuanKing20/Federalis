@@ -359,7 +359,7 @@ test("the adviser card gives each candidate's old job and how they would advise,
   const g = pres(); g.run("G.en=null;G.ex.nsa=null;sxOpen().filter(x=>x.k=='pns').forEach(x=>sxEnd(x));PDF=1;STY.pns.mk()");
   const a = json(g, "(()=>{const s=sxOpen().find(x=>x.k=='pns');const r=STY.pns.ask(s);return{opts:r.opts.filter(o=>o.pick).map(o=>o.pick),n:s.d.c.length,why:r.body}})()");
   assert.equal(a.opts.length, a.n); assert.ok(a.n >= 2);
-  for (const k of a.opts) { assert.match(k.want, /would (press for a show of force|argue for talks|weigh each case)/); assert.match(k.role, /^(Formerly|A former officeholder)/); }
+  for (const k of a.opts) { assert.match(k.want, /would (press for a show of force|argue for talks|weigh each case)/); assert.match(k.role, /^(Former|Formerly|A former officeholder)/); }
   assert.equal((a.why.match(/Whoever you name/g) || []).length, 1);
   assert.match(g.run("sxOptsH({id:1,stg:0,due:G.n.q+1,askId:null},STY.pns.ask(sxOpen().find(x=>x.k=='pns')))"), /class="pp pp-/);
 });
@@ -372,7 +372,7 @@ test("the lobbying list says where the member stands and whether the vote matter
 });
 test("one file in one quarter is one entry in the chronology, with the handover as its ending", () => {
   const src = require("fs").readFileSync(require("path").join(__dirname, "../desktop-preview/src/chamber-ch67.js"), "utf8");
-  assert.match(src, /y\.s === x\.s && y\.q === x\.q/); assert.match(src, /x\.t\.map\(z => `<span>/);
+  assert.match(src, /y\.s === x\.s && y\.q === x\.q/); assert.match(src, /x\.t(\.filter\([^`]*)?\.map\(z => `<span>/);
 });
 
 // ---- Paying the price in a call

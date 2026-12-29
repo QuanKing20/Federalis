@@ -395,13 +395,13 @@ test("launcher dossier: a broken promise of yours shows next to theirs", async (
     assert.match(txt, /(?:His|Her) promises, to you and to colleagues: 0 kept · 0 broken/); assert.match(txt, /Your promises to (?:him|her): 2 kept · 1 broken/);
   });
 });
-for (const W of [1440, 1280]) test("launcher Courts at " + W + ": the bench is a compact roll with small round paintings and the docket comes first when cases are pending", async () => {
+for (const W of [1440, 1280]) test("launcher Courts at " + W + ": the bench is one row of poster paintings and the docket comes first when cases are pending", async () => {
   await withGame(W, 720, async p => {
     await newCareer(p);
     const geo = async () => p.evaluate(() => { const b = document.querySelector(".judicial-bench"), d = document.querySelector(".court-docket"), im = [...b.querySelectorAll(".jus .pf img, .jus .pf .pt")].map(i => Math.round(i.getBoundingClientRect().width)), seats = [...b.querySelectorAll(".jus-more")].length, br = b.getBoundingClientRect(), dr = d.getBoundingClientRect(); return { bh: Math.round(br.height), bt: Math.round(br.top), dt: Math.round(dr.top), im, seats, hasCases: d.classList.contains("has-cases"), cols: getComputedStyle(b.querySelector(".bench")).gridTemplateColumns.split(" ").length }; });
     await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me); tab = "Courts"; PRO = null; render(); }); await p.waitForTimeout(800);
     const a = await geo();
-    assert.ok(a.bh <= 640, "the bench is compact: " + a.bh); assert.ok(a.im.length >= 5 && a.im.every(w => w >= 56 && w <= 80), "round paintings 56-80px: " + a.im); assert.ok(a.seats >= 5, "how each justice was seated is still there"); assert.ok(a.cols >= 2, "judges sit in columns");
+    assert.ok(a.bh <= 640, "the bench is compact: " + a.bh); assert.ok(a.im.length >= 5 && a.im.every(w => w >= 78 && w <= 172), "poster paintings 78-172px: " + a.im); assert.ok(a.seats >= 5, "how each justice was seated is still there"); assert.ok(a.cols >= 2, "judges sit in columns");
     assert.equal(a.hasCases, false); assert.ok(a.bt < a.dt, "with no case pending the bench stays first");
     await p.evaluate(() => { ctOpen({ lv: "S", src: "law", t: "Fast-track permits", claim: "fed", own: 1, pl: "state" }, null); render(); }); await p.waitForTimeout(600);
     const c = await geo();

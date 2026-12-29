@@ -1,0 +1,68 @@
+"use strict";
+// Screen checklist, Office, Executive, Courts and History. At 1280x720 the first matter shows its answers without scrolling,
+// the whole bench stands in one row, the levers of office use the width of the page, and History never invents an approval rating.
+const nodeTest = require("node:test"), assert = require("node:assert/strict"), path = require("node:path");
+let chromium; try { ({ chromium } = require("playwright")); } catch (e) { }
+const test = (n, f) => nodeTest(n, { skip: chromium ? false : "playwright is not installed", timeout: 180000 }, f);
+const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function open(b, game, start, q, w = 1280, h = 720) {
+  const p = await b.newPage({ viewport: { width: w, height: h } }); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
+  await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(400);
+  await p.evaluate(([start, q]) => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start }); G.intro = 0; for (let i = 0; i < q; i++) { if (G.en) enClose(); tick(1); } G.mm = []; msg = ""; }, [start, q]);
+  return p;
+}
+const go = (p, t) => p.evaluate(t => { tab = t; render(); scrollTo(0, 0); const m = document.querySelector("main.view"); if (m) m.scrollTop = 0; }, t);
+
+const run = async (port, f) => { const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: port, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] }); try { await f(b, game); } finally { await b.close(); game.server.close(); } };
+const BAR = `[...document.querySelectorAll("button")].find(b => /Advance a quarter/.test(b.innerText)).getBoundingClientRect().top`;
+const govern = (p, off) => p.evaluate(off => { G.off = off; syncSeat(); setExec(off === 2 ? "pres" : "gov", G.me); PRO = null; render(); }, off);
+
+test("Office: the first matter shows two answers at 1280x720, the paper follows a long list, and a citizen's decisions come before the path to the ballot", async () => {
+  await run(30903, async (b, game) => {
+    const p = await open(b, game, "office", 3); await go(p, "Office"); await wait(500);
+    const r = await p.evaluate(BAR => { const bar = eval(BAR), read = document.querySelector(".dk-read"), opts = [...read.querySelectorAll("button")].filter(e => !e.closest(".lnk") && !e.classList.contains("lnk") && e.getBoundingClientRect().height > 20);
+      const F = [...document.querySelectorAll(".dk-file-g > div > *")].filter(e => e.getBoundingClientRect().height).map(e => Math.round(e.getBoundingClientRect().left));
+      return { bar, seen: opts.filter(e => e.getBoundingClientRect().top + 30 < bar).length, sticky: getComputedStyle(document.querySelector(".dk-main")).position, cols: new Set(F).size, hero: document.querySelector(".dk-hero").getBoundingClientRect().height }; }, BAR);
+    assert.ok(r.seen >= 2, "answers in the first view: " + JSON.stringify(r)); assert.equal(r.sticky, "sticky"); assert.equal(r.cols, 2, "the desk file fills two columns"); assert.ok(r.hero < 140, "a low header: " + r.hero); assert.deepEqual(p.errs, []);
+    const c = await open(b, game, "organizer", 3); await go(c, "Office"); await wait(500);
+    const o = await c.evaluate(BAR => { const y = s => document.querySelector(s).getBoundingClientRect().top; return { bar: eval(BAR), desk: y(".office-desk .office-row"), path: y(".office-path"), line: y(".cp-career") }; }, BAR);
+    assert.ok(o.desk < o.bar - 60 && o.desk < o.path && o.path < o.line, JSON.stringify(o)); assert.deepEqual(c.errs, []);
+  });
+});
+
+test("Executive: answers in the first view for a governor and a President, and an opened lever runs the width of the page", async () => {
+  await run(30904, async (b, game) => {
+    for (const off of [1, 2]) {
+      const p = await open(b, game, "office", 3); await govern(p, off); await go(p, "Executive"); await wait(600);
+      const r = await p.evaluate(() => { const L = document.querySelector(".xg-levers"), W = L.getBoundingClientRect().width; const D = [...L.querySelectorAll(":scope > details.xg-acc")]; D.forEach(d => d.open = true); return { W, n: D.length, w: D.map(d => Math.round(d.getBoundingClientRect().width)), wide: document.documentElement.scrollWidth <= innerWidth }; });
+      assert.ok(r.n >= 2 && r.w.every(w => w > r.W * .9), "opened levers are full width: " + JSON.stringify(r)); assert.ok(r.wide); assert.deepEqual(p.errs, []); await p.close();
+    }
+  });
+});
+
+test("Courts: the whole bench is one row with faces on screen at 1280x720, says how a judge gets there, and an open seat keeps its place", async () => {
+  await run(30905, async (b, game) => {
+    const p = await open(b, game, "office", 2);
+    for (const lv of ["F", "S"]) {
+      await p.evaluate(lv => { tab = "Courts"; render(); CTV = lv; render(); }, lv); await wait(500);
+      const r = await p.evaluate(([lv, BAR]) => { const bar = eval(BAR), J = [...document.querySelectorAll(".judicial-bench .jus")]; return { n: J.length, want: G.ct.sc[lv].length, tops: new Set(J.map(e => Math.round(e.getBoundingClientRect().top))).size, face: J.every(e => e.querySelector(".pf").getBoundingClientRect().bottom <= bar), how: document.querySelector(".ct-choose p").textContent, law: lv === "S" ? ctSelText() : "" }; }, [lv, BAR]);
+      assert.equal(r.n, r.want); assert.equal(r.tops, 1, "one row"); assert.ok(r.face, "every face is above the bar");
+      // U.S. Const. art. II sec. 2, art. III sec. 1: https://www.archives.gov/founding-docs/constitution-transcript (opened 2026-12-28)
+      if (lv === "F") assert.match(r.how, /President nominates and the Senate votes.*for life/); else assert.equal(r.how, r.law);
+    }
+    const v = await p.evaluate(() => { G.ct.sc.S[1] = null; G.ct.vac.push({ lv: "S", seat: 1, q: G.n.q }); render(); return { h: document.querySelector(".ct-choose h3").textContent, vac: document.querySelectorAll(".judicial-bench .jus.vac").length, tops: new Set([...document.querySelectorAll(".judicial-bench .jus")].map(e => Math.round(e.getBoundingClientRect().top))).size }; });
+    assert.equal(v.h, "1 seat is open"); assert.equal(v.vac, 1); assert.equal(v.tops, 1); assert.deepEqual(p.errs, []);
+  });
+});
+
+test("History: someone who never held office gets no approval figure, and the search sits above the entries it searches", async () => {
+  await run(30906, async (b, game) => {
+    const p = await open(b, game, "citizen", 3); await go(p, "History"); await wait(600);
+    const t = await p.evaluate(() => document.querySelector(".cp-record").textContent);
+    assert.match(t, /You have not held office yet/); assert.doesNotMatch(t, /5\d%|stood at/); assert.deepEqual(p.errs, []);
+    const q = await open(b, game, "office", 12); await go(q, "History"); await wait(600);
+    const r = await q.evaluate(() => { const y = e => e && e.getBoundingClientRect().top, L = document.querySelector("#al-list"); return { search: y(document.querySelector("#al-q")), list: y(L), text: L.innerText.length, bar: innerHeight }; });
+    assert.ok(r.search != null && r.text > 80 && r.search < r.list && r.search < r.bar - 60, JSON.stringify(r)); assert.deepEqual(q.errs, []);
+  });
+});
