@@ -593,11 +593,14 @@ test("launcher: the quarter message is a quarter report with one line per item, 
   });
 });
 
-test("launcher Energy page: the control-room painting is lit and framed on its wall screens, not the ceiling lights", async () => {
+test("launcher Energy page: the control-room painting stays behind a dark veil and is framed on its wall screens, not the ceiling lights", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(700);
     const r = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('main.view[data-screen="Energy"]')), last = v => v.split(",").pop().trim(); return { y: parseFloat(last(c.backgroundPositionY)), size: last(c.backgroundSize), blend: c.backgroundBlendMode, img: c.backgroundImage }; });
-    assert.ok(r.img.includes("power-grid"), JSON.stringify(r)); assert.match(r.blend, /color-dodge/, "the painting itself is brightened");
+    // The painting was brightened (color-dodge) while the page's figures sat on solid panels. Since the every-screen rework the figures sit straight on
+    // the page, and a brightened painting made them hard to read, so the painting is veiled instead, as on Economy and Justice.
+    assert.ok(r.img.includes("power-grid"), JSON.stringify(r)); assert.doesNotMatch(r.blend, /color-dodge/, "the painting is not brightened behind figures");
+    const veil = [...r.img.matchAll(/rgba\([^)]*?([\d.]+)\)/g)].map(m => +m[1]); assert.ok(veil.length >= 2 && Math.min(...veil) >= .8, "the veil is dark enough for text: " + r.img.slice(0, 160));
     assert.ok(r.y >= 60, JSON.stringify(r)); assert.match(r.size, /^auto 1[2-9]\d%$/, JSON.stringify(r));
   });
 });

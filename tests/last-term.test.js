@@ -235,7 +235,7 @@ test("a President or governor who retires, is term-limited, loses the primary or
 test("a term-limited President is told why they cannot run, before filing closes and never as a missed filing", () => {
   const g = load();
   g.run(`newGame({st:"PA",pt:"D",sd:23,nm:"Lt Gov",start:"office",age:50});G.intro=0;MN.on=0;render=function(){};G.off=2;syncSeat();setExec("pres",G.me);G.me.tm=2;G.me.pt=2;let n=0;while(!ltOn()&&n++<20){tick();G.en=null}`);
-  const r = J(g, "{w:ltOn().why,t:ltWhy(ltOn())}"); assert.equal(r.w, "term"); assert.match(r.t, /cannot run for this office again: .*(Twenty-Second|two terms)/); assert.doesNotMatch(r.t, /file/);
+  const r = J(g, "{w:ltOn().why,t:ltWhy(ltOn())}"); assert.equal(r.w, "limit"); assert.match(r.t, /cannot run for this office again: .*(Twenty-Second|two terms)/); assert.doesNotMatch(r.t, /file/);
 });
 test("a governor elected to another office still hands on the state, and the card offers no staff send-off", () => {
   const g = load();

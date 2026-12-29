@@ -106,7 +106,7 @@ function mfHost(b,chair){const ch=b.ch;
   if(x.st=="committee"&&!(x.hn||x.hd))continue; // the host bill must be moving
   const m=who(x.sp.id);if(!m||m.P||(m.out&&m.out.how))continue;const P=x.ver[ch]||x.p;if(!mfGround(b,bv(x,P)))continue;
   const v0=V(m,bv(x,P));if(v0<=0)continue;
-  for(const q of b.p){if(banWhy(h0(),q)&&b.lvl!=="F"||mfPulls(m,P,q))continue;const Q=mfJoin(P,q),v1=V(m,bv(x,Q));if(v1<=0||v1<v0-.12)continue;const M=members(ch),y0=yesN(M,x,P),y1=yesN(M,x,Q);if(y1<Math.floor(M.length/2)+1||y1<y0-Math.ceil(M.length*.12))continue;/* the host bill must still pass, and the new text may not cost it more than an eighth of the chamber */return{x,m,q,Q,desc:D(q,h0())}}}
+  for(const q of b.p){if(banWhy(h0(),q)&&b.lvl!=="F"||mfPulls(m,P,q))continue;const Q=mfJoin(P,q),v1=V(m,bv(x,Q));if(v1<=0||v1<v0-.12)continue;const M=members(ch),y0=yesN(M,x,P),y1=yesN(M,x,Q);if(y1<Math.floor(M.length/2)+1||y1<y0-Math.ceil(M.length*.12))continue;/* the host bill must still pass, and the new text may not cost it more than an eighth of the chamber */return{x,m,q,Q,desc:D(q,h0(),b.lvl==="F")}}}
  return null}
 function mfTick(){try{if(G.off<0||G.off>5||G.off==1||G.off==2)return;if(G.inbox.some(i=>i.st==="open"&&(i.sub==="mfold"||i.sub==="mccarry")))return;
  for(const b of G.bills){if(mOpen(b)||b.sp.id!=0||b.req||b.st!="committee"||b.ch!=b.org||b.mfo||b.mc!=null)continue;

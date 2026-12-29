@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, "..", "desktop-preview");
 test("twelve years out of office: no two consecutive opening paragraphs match, and the last move and the reason are named", () => {
   const run = runtime(ROOT);
   run("render=()=>{};startFresh();newGame(" + JSON.stringify({ st: "OH", pt: "D", sd: 831, nm: "Out", start: "office", age: 35 }) + ");G.intro=0;MN.on=0;G.off=-1;G.run='none';syncSeat();G.me.car=(G.me.car||[]).concat([{q:0,t:'Lost the 2028 race for U.S. House'}]);G.me.lost=1;var __O=[],__s=new Set()");
-  for (let q = 0; q < 48; q++) run(`tick(1);for(const it of G.inbox){if(it.t&&/Rebuild/.test(it.t)&&!__s.has(it.id)){__s.add(it.id);__O.push(String(it.body).split("\\n")[0]);if(it.st=="open"&&it.opts&&it.opts.length){try{inboxAct(it.id,it.opts[0].id)}catch(e){}}}}`);
+  for (let q = 0; q < 48; q++) run(`tick(1);for(const it of G.inbox){if(it.t&&/^Your year out of office/.test(it.t)&&!__s.has(it.id)){__s.add(it.id);__O.push(String(it.body).split("\\n")[0]);if(it.st=="open"&&it.opts&&it.opts.length){try{inboxAct(it.id,it.opts[0].id)}catch(e){}}}}`);
   const L = JSON.parse(run("JSON.stringify(__O)"));
   assert.ok(L.length >= 8, "enough episodes: " + L.length);
   for (let i = 1; i < L.length; i++) assert.notEqual(L[i].replace(/\d+ years?/g, "N"), L[i - 1].replace(/\d+ years?/g, "N"), "back-to-back repeat at " + i + ": " + L[i]);

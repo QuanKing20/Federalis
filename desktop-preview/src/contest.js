@@ -86,7 +86,9 @@ function strengths(C,c){const o=[],s=cs(C,c);if(s.nid>60)o.push("well known");if
 // in the player's race and an open seat in the world are the same event. Pure: no random stream, so it is safe while rendering.
 function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(typeof cnLast=="function"&&cnLast(hd))return false;const amb=hd.amb==null?.5:hd.amb,
  pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):(w=>cl((.011*Math.max(0,(hd.yrs||0)-4)+(1-amb)*.05)*w[0]+w[1]+(hd.sc?.1:0),0,.5))(mdLeave(hd));
- return eligible(hd,k)&&hn(hd.id,yr)>pr}
+ return eligible(hd,k)&&!tlRace(hd,k,yr)&&hn(hd.id,yr)>pr}
+// the sitting state legislator is barred by the state's term limit from running again in year yr
+function tlRace(hd,k,yr){const c=k=="ss"?"SS":k=="seat"?chOf(hd):"";return(c=="SH"||c=="SS")&&tlOut(hd,c,yr)}
 // The seat a newcomer contests. A party recruits for its own openings before it asks a first-time candidate to take on a
 // sitting member of the same party, and it recruits near where that candidate is already known (the last tie-break is the
 // distance from the candidate's own district). Pure, so the candidacy screen shows the race that will actually be run.
@@ -95,7 +97,8 @@ function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(typeof cnLast=="functio
 // The person who beat you for an office is still in it. When you run for that office again and they will be on the ballot, the race is for their seat:
 // a comeback is a rematch, not a different district (so what you did to them out of office, stories.js rvPressed/rvTruceWith, applies).
 function nemSeat(k,L,yr){const n=G.me&&G.me.nem;if(!n||n.k!==k)return null;const m=(L||[]).find(x=>x.id===n.id&&!x.P);return m&&willRun(m,k,yr,G.home)?m:null}
-function recruitSeat(me,yr){const M=G.leg.filter(m=>!m.P);if(!M.length)return null;const p=me.p,dl=me.dl==null?0:me.dl,
+// In a state that elects half its house at a time (North Dakota), only a seat on this year's ballot can be recruited for.
+function recruitSeat(me,yr){const A=G.leg.filter(m=>!m.P);if(!A.length)return null;const up=A.filter(m=>seatUpC(G.home,"SH",yr,m)),M=up.length?up:A;const p=me.p,dl=me.dl==null?0:me.dl,
  rank=m=>{const open=!willRun(m,"seat",yr,G.home),own=m.p==p;return open?(own?0:1):(own?2:3)};
  return nemSeat("seat",M,yr)||M.slice().sort((a,b)=>rank(a)-rank(b)||Math.abs(a.dl-dl)-Math.abs(b.dl-dl)||a.id-b.id)[0]}
 // ---- building a contest
@@ -177,7 +180,7 @@ function indT(C,x,D,R,st=C.st){const I=C.ind,i=cs(C,I),sa=C.k==="pres"?(C.sa?.[s
 const CORE=.4;
 function indV(a,z){const wD=z.wD,wa=wD*a,wr=(1-wD)*(1-a),sD=wa/Math.max(1e-9,wa+wr);let lD=Math.min(z.t*sD,a*(1-CORE)),lR=Math.min(z.t*(1-sD),(1-a)*(1-CORE));return{D:a-lD,R:1-a-lR,I:lD+lR}}
 function shareOf(C,o={}){const T=termsOf(C,o),d=cl(T.x.sh,.5,99.5),P=T.x.P.filter(p=>p[0]!="Campaign money"&&Math.abs(p[1])>.001);let V={D:d/100,R:1-d/100,I:0};
- if(C.ind){const z=indT(C,T.x,T.D,T.R,o.st),a=cl(d/100,.005,.995),V0=indV(a,z);V=V0;if(V.I>0&&rcvOn(C,o.st||C.st)&&C.nom.D&&C.nom.R&&C.ind)V.w=rcvWin(V,z,C)}return{sh:d,P,V,D:T.D,R:T.R}}
+ if(C.ind){const z=indT(C,T.x,T.D,T.R,o.st),a=cl(d/100,.005,.995),V0=indV(a,z);V=V0;if(V.I>0&&(rcvOn(C,o.st||C.st)||genRunOn(C,o.st||C.st))&&C.nom.D&&C.nom.R&&C.ind)V.w=rcvWin(V,z,C)}return{sh:d,P,V,D:T.D,R:T.R}}
 const winP=V=>V.w?V.w:V.I>V.D&&V.I>V.R?"I":V.D>V.R?"D":"R";
 // An exact tie for first place is settled by a fair draw, as the law of most states provides (NCSL, "Resolving Tied Elections for Legislative Offices": drawing lots or a coin toss in many states, a recount first in some).
 // The draw is a fixed hash of the race, so it never consumes the random stream and a reloaded game draws the same name.
@@ -228,8 +231,14 @@ function rcvOn(C,st){const l=RCVG[st||C.st];return !!l&&l.includes(contestOffice
 // Instant runoff among three candidates: with no majority the weakest is eliminated and its voters go to the other two in proportion to how close each stands to them (ideology; the independent's own pull on both parties is z.wD).
 function rcvWin(V,z,C){const m=["R","D","I"].sort((a,b)=>V[b]-V[a]);/* an exact tie after the transfers is drawn by lot (tieDraw) */if(V[m[0]]>.5)return m[0];const lo=m[2],a=m[0],b=m[1],id=x=>x=="I"?C.ind.ideo:C.nom[x].ideo;
  let w;if(lo=="I"){w=a=="D"?z.wD:1-z.wD}else{const pa=1/(.2+Math.abs(id(lo)-id(a))),pb=1/(.2+Math.abs(id(lo)-id(b)));w=pa/(pa+pb)}
- const x=V[a]+V[lo]*w,y=V[b]+V[lo]*(1-w);return Math.abs(x-y)<1e-9?tieDraw(C,{[a]:1,[b]:1}):x>y?a:b}
-const RUNOFF={AL:50,AR:50,GA:50,MS:50,NC:30,OK:50,SC:50,SD:35,TX:50};
+ const x=V[a]+V[lo]*w,y=V[b]+V[lo]*(1-w),wn=Math.abs(x-y)<1e-9?tieDraw(C,{[a]:1,[b]:1}):x>y?a:b;/* the second count, kept so every screen can show its own percentages */V.ro={w:wn,l:wn==a?b:a,o:lo,ws:100*Math.max(x,y)/(x+y),ls:100*Math.min(x,y)/(x+y)};return wn}
+// South Dakota's runoff (SDCL 12-6-51.1) and Louisiana's party primaries (R.S. 18:410.7) cover only these offices.
+const RUNONLY={SD:["ush","uss","gov"],LA:["ush","uss"]},runTh=C=>{const o=RUNONLY[C.st];return o&&!o.includes(contestOffice(C))?0:RUNOFF[C.st]||0};
+// Days from the November election to its runoff: Georgia the twenty-eighth day (O.C.G.A. 21-2-501(a)(1), S.B. 202 of 2021), Mississippi three weeks (Miss. Code 23-15-193(2)); docs/research/primary-rules.md
+const RODAYS={GA:28,MS:21};
+// A November election that itself needs a majority: every Georgia office here (O.C.G.A. 21-2-501) and the Mississippi governor (Const. s. 140, since 2021). With no majority the top two meet again.
+const GENRUN={GA:["seat","ss","ush","uss","gov"],MS:["gov"]},genRunOn=(C,st)=>(GENRUN[st||C.st]||[]).includes(contestOffice(C));
+const RUNOFF={AL:50,AR:50,GA:50,MS:50,LA:50,NC:30,OK:50,SC:50,SD:35,TX:50};
 // Unmeasured primary-day swing for each candidate (score points): low turnout, late deciders, local feeling. Calibrated so a challenger to a sitting member of their own party
 // wins about as rarely as real ones (Brookings Vital Statistics Table 2-7: 34 of 1,945 House incumbents seeking renomination lost 2012-2020; docs/research/campaign-money.md).
 let PRNOISE=1.6;
@@ -239,7 +248,7 @@ function primStage(C){C.prim={};for(const p of["D","R"]){const L=C.hop[p];if(!L.
    rounds.push({n:nR>1?["Early states","Super Tuesday","Convention"][r]:psys(C)=="t2"?"Top-two primary":psys(C)=="t4"?"Top-four primary":"Primary",res});const w=alive.find(c=>c.id==res[0].id);w.mo=(w.mo||0)+.7;cs(C,w).nid=cl(cs(C,w).nid+6,0,100);
    if(r<nR-1&&alive.length>2){const drop=alive.filter(c=>c.id==res[res.length-1].id)[0];alive=alive.filter(c=>c!==drop);rounds[r].drop=[drop.id]}}
   // Runoff states: without a majority (or the state's lower threshold) on the first ballot the top two meet again. docs/research/primary-rules.md
-  if(nR==1&&alive.length>2&&C.k!="pres"){const th=RUNOFF[C.st],r0=rounds[0].res;if(th&&r0[0].sh<th){const two=r0.slice(0,2).map(x=>alive.find(c=>c.id==x.id)),sc2=two.map(c=>[c,pScore(C,c,p)+(hn(c.id,C.hid.sd+31)-.5)*PRNOISE]),T2=sc2.reduce((a,x)=>a+Math.exp(x[1]/1.5),0),res2=sc2.map(x=>({id:x[0].id,sh:100*Math.exp(x[1]/1.5)/T2})).sort((a,b)=>b.sh-a.sh);
+  if(nR==1&&alive.length>2&&C.k!="pres"){const th=runTh(C),r0=rounds[0].res;if(th&&r0[0].sh<th){const two=r0.slice(0,2).map(x=>alive.find(c=>c.id==x.id)),sc2=two.map(c=>[c,pScore(C,c,p)+(hn(c.id,C.hid.sd+31)-.5)*PRNOISE]),T2=sc2.reduce((a,x)=>a+Math.exp(x[1]/1.5),0),res2=sc2.map(x=>({id:x[0].id,sh:100*Math.exp(x[1]/1.5)/T2})).sort((a,b)=>b.sh-a.sh);
    rounds[0].drop=r0.slice(2).map(x=>x.id);rounds[0].n="First ballot";rounds.push({n:"Runoff",res:res2});const rw=two.find(c=>c.id==res2[0].id);rw.mo=(rw.mo||0)+.4}}
   const w=alive.find(c=>c.id==rounds[rounds.length-1].res[0].id);C.nom[p]=w;C.prim[p]={rounds,win:w.id};
   for(const c of L)if(c!==w){if(!c.P){chron(c,`Lost the ${PN(p)} nomination for ${kn(contestOffice(C))}`);if(c.rsk>.8&&c.amb>.7&&!C.ind&&C.k!="seat"&&rnd()<.04){C.ind=c;C.indN="Independent";c.mnr=0}}else C.out="primary"}}
@@ -260,7 +269,8 @@ let INCSUP=.9;
 let INCEND=.1;
 function endAff(C,m,c){const s=C.cs[c.id];return .9-1.4*Math.abs((m.ideo||0)-(c.ideo||0))+(C.seat===c?INCSUP:0)+.3*(c.int??.5)+.12*(c.hi||0)+.2*(s.nid||0)/100+.15*(s.gnd||0)/100+(c.P?cl((m.rel||0)/40,-.6,.8):(hn(m.id*7+c.id,3)-.5)*.5)-(c.sc?.6:0)}
 function endMarket(C){endLedger(C);if(C.depth!==1||C.ph!=="prim")return;
- for(const {m,t,v} of endorsers(C)){if(endBacking(C,m.id)!=null)continue;const L=(C.hop[m.p]||[]).filter(c=>c&&c.id!==m.id&&C.cs[c.id]);if(L.length<2)continue;
+ const field=new Set([...C.hop.D,...C.hop.R,C.ind].filter(Boolean).map(c=>c.id));
+ for(const {m,t,v} of endorsers(C)){if(endBacking(C,m.id)!=null||field.has(m.id))continue;/* someone running in this race backs nobody else in it */const L=(C.hop[m.p]||[]).filter(c=>c&&c.id!==m.id&&C.cs[c.id]);if(L.length<2)continue;
   const scores=L.map(c=>[c,endAff(C,m,c)]).sort((a,b)=>b[1]-a[1]||a[0].id-b[0].id),best=scores[0][0];
   if(scores[0][1]<.2||hn(m.id*3+7,C.id*29+G.n.q)>.5)continue;
   // A leader backs a challenger to a sitting member only with a reason: someone who owes the challenger (relationship 8 or more, the same line as "would back you"). Leaders backing the incumbent are logged like any other endorsement.

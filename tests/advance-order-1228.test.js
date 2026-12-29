@@ -12,7 +12,7 @@ test("advance: warning first, then the advance, then the quarter report; season 
     const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
     p.on("pageerror", e => errs.push(String(e.message).slice(0, 160)));
     await p.goto(g.url); await p.waitForTimeout(800);
-    await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; G.inbox = []; for (let i = 0; i < 4; i++) { if (G.en) enClose(); G.inbox = []; tick(1); } for (let i = 0; i < 3 && !advBrief(1); i++) { if (G.en) enClose(); tick(1); } render(); });
+    await p.evaluate(() => { /* the first career whose stopping decision does not fall right before election night, which comes ahead of the report */ for (let sd = 5; sd < 25; sd++) { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; G.inbox = []; for (let i = 0; i < 4; i++) { if (G.en) enClose(); G.inbox = []; tick(1); } for (let i = 0; i < 3 && !advBrief(1); i++) { if (G.en) enClose(); tick(1); } if (G.off >= 0 && advBrief(1) && G.n.q < 6) break; } render(); });
     await p.waitForTimeout(600);
     const q0 = await p.evaluate(() => G.n.q);
     // PR 1049 (newer head): a lone polite endorsement request no longer stops the advance, so the fixture needs something that does.

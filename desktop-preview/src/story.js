@@ -16,6 +16,10 @@ const STY={},BN1=["Apex","Harbor","Meridian","Liberty","Granite","Summit","Prair
   spe:["#c9a24e","ballot","Special election"],ele:["#7aa7d9","ballot","Election"],
   // The fallback for an unnamed kind is neutral; it must never borrow another kind's
   // meaning (a special election used to be filed under "Employer").
+  // Every kind has a name of its own (tests/dull-stretches.test.js checks the registry).
+  gra:["#5b9a6a","people","Neighborhood"],grb:["#7aa7d9","ballot","County party"],grc:["#b55a5a","fire","Opposition research"],grd:["#c9a24e","ballot","Petition drive"],gre:["#7aa7d9","mic","Candidate forum"],grf:["#9a8ac9","people","Endorsements"],
+  pro:["#9a8ac9","people","Your protégé"],sig:["#c9a24e","laws","Signature issue"],bur:["#b55a5a","book","Unfinished business"],
+  ins:["#d9a441","chart","Insurance"],bud:["#d9a441","coin","State budget"],sec:["#c9863e","chart","Industry"],vpa:["#7aa7d9","people","Vice President"],
   gen:["#8a93a6","book","Developing situation"]},
  OUTX={led:{beat:["economy","government"],aud:"the whole state",w:{clo:1,site:1,hou:1,cor:1,agf:1,inf:1,crt:1,fed:1,int:1}},her:{beat:["labor","housing","corruption"],aud:"cities and union halls",w:{clo:1.4,site:.7,hou:1.5,cor:1.3,agf:1.3,inf:1,crt:1,fed:.9,int:1}},dis:{beat:["taxes","regulation","spending"],aud:"small towns and business owners",w:{clo:.9,site:1.3,hou:.7,cor:1.3,agf:1.2,inf:.9,crt:1,fed:1.3,int:1}}};
 const sxs=()=>G.sx.st,sxOpen=()=>G.sx.st.filter(s=>s.open),sxLv=()=>[0,1,3].includes(G.off)?"S":[2,4,5].includes(G.off)?"F":"N",sxExec=()=>G.off==1||G.off==2,
@@ -73,7 +77,7 @@ function sxCover(s,h,d,her,dis){const X=G.sx,lean=G.S[s.sc]?G.S[s.sc].lean:0;new
 // a decision the player may take part in
 // every option is single-use within a stage (statements, endorsements, orders, promises and drafted bills can't be repeated for free; the draft stays in the Drafting tab); counted options opt out with rep
 const SXREP=["work","ign"];
-function sxAskOf(s){const T=STY[s.k];if(!T||typeof T.ask!=="function")return null;const a=T.ask(s);if(!a)return a;for(const o of a.opts)if(!o.lock&&!o.rep&&!SXREP.includes(o.id)&&s.used&&s.used[s.stg+":"+o.id])o.lock="already done at this stage";for(const o of a.opts)if(!o.lock&&/\(1 slot\)/.test(o.l)&&G.cap<1)o.lock="your schedule is full this quarter";return a}
+function sxAskOf(s){const T=STY[s.k];if(!T||typeof T.ask!=="function")return null;const a=T.ask(s);if(!a)return a;for(const o of a.opts)if(!o.lock&&!o.rep&&!SXREP.includes(o.id)&&s.used&&s.used[s.stg+":"+o.id])o.lock="already done at this stage";for(const o of a.opts)if(!o.lock&&/\(1 slot/.test(o.l)&&G.cap<1)o.lock="your schedule is full this quarter";return a}
 // The single source of truth for what a story offers the player right now. Buttons, banners, notifications and the case file all read this.
 //  decide  - a live decision with at least one available option (deadline in due)
 //  wait    - you have acted and the world has not answered yet
@@ -81,7 +85,8 @@ function sxAskOf(s){const T=STY[s.k];if(!T||typeof T.ask!=="function")return nul
 //  outcome - the story is over
 function sxLiveAsk(s){if(!s.open||!s.pend||s.sc!=G.home||s.due<G.n.q)return null;const a=sxAskOf(s);return a&&a.opts.some(o=>!o.lock)?a:null}
 function sxStatus(s){if(!s.open)return{k:"outcome",lbl:"View outcome",stamp:"CLOSED"};
- const a=sxLiveAsk(s);if(a){const left=s.due-G.n.q;return{k:"decide",a,left,lbl:left<=0?"Decide now":"Review decision",stamp:s.urg?"BREAKING":"DEVELOPING"}}
+ const a=sxLiveAsk(s);if(a&&s.k=="out"&&!s.loud)return{k:"read",a,left:0,lbl:"Open your desk",stamp:s.plan?"PLAN UNDER WAY":"NO PLAN"};
+ if(a){const left=s.due-G.n.q;return{k:"decide",a,left,lbl:left<=0?"Decide now":"Review decision",stamp:s.urg?"BREAKING":"DEVELOPING"}}
  if(s.sc!=G.home)return{k:"read",lbl:"Read briefing",stamp:"DEVELOPING"};
  if(s.acted||s.act.some(x=>x.q==G.n.q))return{k:"wait",lbl:"Awaiting response",stamp:"AWAITING RESPONSE"};
  return{k:"read",lbl:s.k=="cor"?"View investigation":"Read briefing",stamp:"DEVELOPING"}}
@@ -91,9 +96,10 @@ function sxReturn(s){const la=s.la;if(!la||la.stg!==s.stg)return"";
  const off=(s.ign||0)>la.ig||(s.mute&&s.mute.stg===s.stg&&s.mute.q>la.q);if(!off)return"";
  const nw=s.log.filter(x=>x.q>la.q&&!x.y).map(x=>x.t).slice(-2);
  return`You put this off on ${la.d}. ${nw.length?"Since then: "+nw.map(t=>t.replace(/[.]$/,"")).join("; ")+".":"Nothing new has been recorded since."} `}
+// The desk card lists the choices that can be made now, or only the few that fit when the story names them (a.top); the rest stay in the case file.
 // A story choice can itself use "go"; keep opening the file distinct from it.
-function sxReceiptOptions(a){const opts=a.opts.filter(o=>!o.lock).map(o=>({id:o.id,l:o.l,...(Number.isSafeInteger(o.actor)?{actor:o.actor}:{})}));return opts.concat([{id:opts.some(o=>o.id==="go")?"sxfile":"go",l:"Open the case file"}])}
-function sxAsk(s,urg){if(!s.open||s.sc!=G.home)return;const a=sxAskOf(s);if(!a||!a.opts.some(o=>!o.lock)||s.pend)return;sxRetire(s,"Superseded by a new decision.");s.pend=1;s.asked=1;s.acted=0;s.due=G.n.q+(a.dl==null?2:a.dl);s.urg=urg?1:0;
+function sxReceiptOptions(a){const opts=a.opts.filter(o=>!o.lock&&(!a.top||a.top.includes(o.id))).map(o=>({id:o.id,l:o.l,...(Number.isSafeInteger(o.actor)?{actor:o.actor}:{})}));return opts.concat([{id:opts.some(o=>o.id==="go")?"sxfile":"go",l:a.top?"See every other choice":"Open the case file"}])}
+function sxAsk(s,urg){if(!s.t&&STY[s.k]&&STY[s.k].title)s.t=STY[s.k].title(s);if(!s.open||s.sc!=G.home)return;const a=sxAskOf(s);if(!a||!a.opts.some(o=>!o.lock)||s.pend)return;sxRetire(s,"Superseded by a new decision.");s.pend=1;s.asked=1;s.acted=0;s.due=G.n.q+(a.dl==null?2:a.dl);s.urg=urg?1:0;
  const e=a.mid?{mid:a.mid}:{},it=post("sx",{key:"sx"+s.id+"-"+s.stg,sid:s.id,stage:s.stg,due:s.due,t:a.t,body:sxReturn(s)+a.body,why:a.why,dl:a.dl==null?2:a.dl,opts:sxReceiptOptions(a),pri:urg?3:1,...e});
  s.la={q:G.n.q,stg:s.stg,d:dt(),ig:s.ign||0};
  if(it){s.askId=it.id;if(urg&&!G.sx.halt)G.sx.halt={sid:s.id,t:a.t}}}
@@ -107,7 +113,7 @@ function sxDo0(sid,oid,expectedStage,expectedDue,expectedId,actor){const s=G.sx.
  if(!s||!s.open||!s.pend||s.sc!=G.home||s.due<G.n.q||(expectedStage!=null&&s.stg!==expectedStage)||(expectedDue!=null&&s.due!==expectedDue)||(expectedId!=null&&s.askId!==expectedId))return"";
  const T=STY[s.k],a=sxAskOf(s),o=a&&a.opts.find(x=>x.id==oid);if(!o||o.lock){msg=o&&o.lock?"Not available: "+o.lock:"";render();return""}
  if(actor!=null&&actor!==o.actor){msg="The project team changed. Review who will do the work and choose again.";render();return""}
- const stage=s.stg,promptId=s.askId,it=G.inbox.find(i=>i.st==="open"&&sxReceiptMatches(s,i)),res=sxResolveChoice(s,T,oid);if(res===false)return"";s.used=s.used||{};s.used[stage+":"+oid]=1;s.act.push({q:G.n.q,d:dt(),t:o.l,r:res||"",stage,id:oid});if(!s.open){const h=G.sx.hist.find(x=>x.id===s.id);if(h)h.you=s.act.length}if(s.stg===stage&&s.askId===promptId)s.acted=1;sxLog(s,`You: ${o.l}${res?" — "+res:""}`,1);
+ const stage=s.stg,promptId=s.askId,it=G.inbox.find(i=>i.st==="open"&&sxReceiptMatches(s,i)),res=sxResolveChoice(s,T,oid);if(res===false)return"";s.used=s.used||{};s.used[stage+":"+oid]=1;s.act.push({q:G.n.q,d:dt(),t:o.l,r:res||"",stage,id:oid});if(!s.open){const h=G.sx.hist.find(x=>x.id===s.id);if(h)h.you=s.act.length}if(s.stg===stage&&s.askId===promptId)s.acted=1;sxLog(s,`You: ${o.l}${res?" — "+res:""}`,1);if(G.off<0&&typeof runFresh=="function")runFresh();
  // a decision stays open until you say you are done or the deadline passes, so you can do several things in one quarter
  if(!s.open||s.stg!==stage||s.askId!==promptId||!s.pend){if(it){it.st="done";it.res=res||o.l;it.end=G.n.q}msg=res||"";render();return res||o.l}
  const nx=sxAskOf(s),more=nx&&nx.opts.some(x=>!x.lock&&x.id!="ign");

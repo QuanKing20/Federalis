@@ -325,6 +325,7 @@ function qrOwn(s0,s1){const L=[],used=[];
 function qrBill(id){const b=(G.bills||[]).find(x=>x.id===id);QREP=null;if(b){G.foc=id;if(typeof CHV!=="undefined")CHV=b.ch;tab="Legislature"}render();const m=appMain();if(m)m.scrollTop=0;qrBack()}
 function qrCamp(s0){try{const C=G.camp;if(!C||C.dead)return"";const fresh=(C.log||[]).filter(e=>e.q>=s0.q&&e.t&&!QRTOLD.has(e)),kind=t=>t.split(/[.:]/)[0],raw=fresh.map(e=>String(e.t).replace(/[.\s]+$/,"").replace(/ for legislative seat/g," for the legislature")).filter((t,i,a)=>a.findIndex(x=>kind(x)===kind(t))===i).reverse(),out=[],back={};for(const e of C.log||[])QRTOLD.add(e);
  for(const t of raw){const m=t.match(/^(.+?) \((.+?)\) endorses (.+), the sitting member$/);if(m){(back[m[3]]=back[m[3]]||[]).push(m[1]+(m[2]?" ("+m[2]+")":""));if(back[m[3]].length===1)out.push({b:m[3]});continue}out.push(t)}
+ const res=x=>typeof x==="string"&&/^you (win|lose) the .+ (nomination|primary|runoff)/.test(x)?0:1;out.sort((x,y)=>res(x)-res(y));// the nomination comes first: only five lines fit
  const L=out.map(x=>{if(typeof x==="string")return x.charAt(0).toUpperCase()+x.slice(1);const v=back[x.b],sh=v.slice(0,2).join(" and ");return v.length+" party leader"+(v.length>1?"s":"")+" back"+(v.length>1?"":"s")+" "+x.b+", the sitting member: "+sh+(v.length>2?" and "+(v.length-2)+" more":"")}).slice(0,5);
  return L.length?L.join(". ")+".":""}catch(e){return""}}
 // ---- Quarter report: what changed (old to new), the few events that mattered, one count for the desk. Built once when time advances, read-only afterwards.
@@ -340,7 +341,7 @@ function qrBuild(s0,k,desk,headlines,msgText){if(!s0)return null;const s1=qrSnap
    // "X is cleared." followed by "X was cleared. You took no action." says one thing twice
    tx=tx.filter((t,i)=>!tx.some((z,j)=>j>i&&z.replace(/ is /g," was ").startsWith(t.replace(/ is /g," was "))));
    let out="";for(const t of tx){if((out+" "+t).length>230&&out)break;out+=(out?" ":"")+t}
-   ev.push({sid:st.id,t:st.t||"A development",x:out,id:pc?pc.id:null,nm:pc?"":String(st.d&&st.d.pn&&st.d.pn.nm||""),w:(ent.some(e=>e.y)?3:0)+ent.length+(st.sc==G.home?1:0)})}}catch(e){}
+   ev.push({sid:st.id,t:st.t||(SXC[st.k]||SXC.gen)[2],x:out,id:pc?pc.id:null,nm:pc?"":String(st.d&&st.d.pn&&st.d.pn.nm||""),w:(ent.some(e=>e.y)?3:0)+ent.length+(st.sc==G.home?1:0)})}}catch(e){}
  const own=qrOwn(s0,s1),top=[];came=came.filter(c=>!own.L.some(o=>String(o.t).includes(c.on)));/* a bill of the player's own is told once */for(let n=0;n<Math.max(1,3-own.L.length)&&ev.length;n++){let bi=0;for(let j=1;j<ev.length;j++)if(ev[j].w>ev[bi].w)bi=j;top.push(ev.splice(bi,1)[0])}
 
  const also=[],sn0=new Set();for(const h of headlines||[]){const t=String(h).trim().replace(/^./,c=>c.toUpperCase());if(t.length<12||/no longer applicable\.$/.test(t)||sn0.has(t)||own.used.includes(String(h))||own.used.includes(t)||top.some(e=>t.includes(e.t)))continue;sn0.add(t);also.push(t)}
@@ -369,7 +370,7 @@ function toastH(m){if(typeof chxHas=="function"&&chxHas()&&CXR.msg===m&&(tab=="O
 function ownElecLab(nxt){try{if(!G||!nxt||nxt.k!=="elect"||typeof calNext!=="function")return"";const k=G.off==1?"gov":G.off==2?"pres":({0:"seat",3:"ss",4:"ush",5:"uss"})[G.off];if(!k)return"";const y=calNext(k,null,NEXTY());if(!y||y===NEXTY())return"";
  const lg=typeof legal=="function"?legal(k):null;if(lg&&lg.perm)return"";
  const own=k=="seat"&&G.off==0&&pch()=="SH"?"SH":k=="ss"&&G.off==3?"SS":"",tl=own&&typeof tlimOf=="function"?tlimOf(G.home,own):0;
- if(tl&&(((G.me.hy||{})[G.off]||0)+Math.max(0,y+.85-yNow()))>=tl-.01)return"";
+ if(tl&&tlState(own,y).bar)return"";
  return qlab((y-2027)*4+3)}catch(e){return""}}
 function render0(){const a=$("app"),b=$("bar");
  if(typeof SB!=="undefined"&&SB.enabled&&SB.busy){tfShellReset();a.innerHTML=saveBrowserBusyH();b.style.display="none";LT=null;return}
