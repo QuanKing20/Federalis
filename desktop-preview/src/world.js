@@ -129,7 +129,7 @@ function allyOf(m,persist=true){if(m.al!=null){const a=who(m.al);if(a&&a!==m&&!a
 function nm2(m){const c=chOf(m);return(c=="SS"||c=="USS"?"Sen. ":"Rep. ")+m.nm}
 function platTick(){if(G.off<0||!G.plat||!G.plat.length||G.n.q%4!=3)return;const xl=G.off===1?"S":G.off===2?"F":null,mine=[...G.bills,...G.done].filter(b=>b.sp&&(xl?!!b.req&&b.lvl==xl:b.sp.id==0&&!b.req)&&b.qn!=null&&G.n.q-b.qn<4&&b.p);
  const miss=[];
- G.pls=G.pls||{};for(const c of Object.keys(G.pls))if(!G.plat.map(String).includes(c))delete G.pls[c];for(const c of G.plat){if(mine.some(b=>bx(b).iss.has(c))){delete G.pls[c];pub("platform",.5,`You acted on ${CATS[c]}, as you promised`)}else{miss.push(c);G.pls[c]=(G.pls[c]||0)+1}}
+ G.pls=G.pls||{};for(const c of Object.keys(G.pls))if(!G.plat.map(String).includes(c))delete G.pls[c];for(const c of G.plat){if(mine.some(b=>bx(b).iss.has(c))||xl&&adrKept({l:xl,k:c,q:G.n.q-3})/* an executive also acts by order and by signature: the same test the annual address uses, so the two never contradict each other */){delete G.pls[c];pub("platform",.5,`You acted on ${CATS[c]}, as you promised`)}else{miss.push(c);G.pls[c]=(G.pls[c]||0)+1}}
  if(!miss.length)return;
  for(const c of miss)pub("platform",-.6,`You promised to focus on ${CATS[c]} and did nothing this year`);
  const names=miss.map(c=>CATS[c]),one=names.length==1,list=one?names[0]:names.slice(0,-1).join(", ")+" and "+names[names.length-1];
