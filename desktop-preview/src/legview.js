@@ -166,7 +166,7 @@ const legView = (() => {
     const field = i => `<label class="lg-pick ${surface}"><span>${i === 0 ? "First choice" : "Second choice"}</span>
       <select aria-label="Committee seat preference ${i + 1}" onchange="setPcm(${i},this.value)">
         <option value=""${pc[i] ? "" : " selected"}>${i === 0 ? "Choose a committee" : "No second choice"}</option>
-        ${COMS.map(c => `<option value="${c[0]}"${pc[i] === c[0] ? " selected" : ""}>${E(c[1])}</option>`).join("")}</select></label>`;
+        ${COMS.map(c => `<option value="${c[0]}"${pc[i] === c[0] ? " selected" : ""}>${E(cmName(c[0], st.ch))}</option>`).join("")}</select></label>`;
     return `<div class="lg-requests"><small>Request seats</small>${field(0)}${field(1)}</div>`;
   }
 
@@ -193,7 +193,7 @@ const legView = (() => {
       : `<div class="lg-empty"><p>No bill of yours stands before this chamber: you hold no seat on it. Other members' bills are listed below.</p></div>`;
     return list.map((b, i) => `<article class="lg-order${f === b.id ? " open" : ""}">
       <div class="lg-order-head"><span class="lg-no">${String(i + 1).padStart(2, "0")}</span>
-        <div class="lg-order-t"><b>${E(b.t)}</b><small>${E(standing(b))} · ${E(sponsor(b))}${b.cm ? " · " + E(typeof cmName === "function" ? cmName(b.cm) : b.cm) : ""}</small></div>
+        <div class="lg-order-t"><b>${E(b.t)}</b><small>${E(standing(b))} · ${E(sponsor(b))}${b.cm ? " · " + E(typeof cmName === "function" ? cmName(b.cm, b.ch) : b.cm) : ""}</small></div>
         <div class="lg-order-actions">${b.st === "committee" || b.st === "calendar" ? `<button id="lg-campaign-${b.id}" class="lg-btn quiet campaign" title="Run the campaign for this bill" onclick="focusBill(${b.id})">${G.foc === b.id ? "Close campaign" : "Campaign"}</button>` : ""}
           <button class="lg-btn${f === b.id ? " quiet" : ""}" id="lg-open-${b.id}" aria-expanded="${f === b.id}" onclick="legView.pick('lgFocus',${f === b.id ? "null" : b.id})">${f === b.id ? "Hide details" : "Details"}</button></div></div>
       ${stages(b)}
@@ -203,7 +203,7 @@ const legView = (() => {
   function routineList(ch) {
     const list = routine(ch);
     if (!list.length) return `<p class="lg-note">Nothing else is pending in this chamber.</p>`;
-    return list.map(b => `<div class="lg-routine-row"><span class="lg-stamp">${E(standing(b))}</span><div><b>${E(b.t)}</b><small>${E(sponsor(b))}${b.cm ? " · " + E(typeof cmName === "function" ? cmName(b.cm) : b.cm) : ""}</small></div>${bCard(b)}</div>`).join("");
+    return list.map(b => `<div class="lg-routine-row"><span class="lg-stamp">${E(standing(b))}</span><div><b>${E(b.t)}</b><small>${E(sponsor(b))}${b.cm ? " · " + E(typeof cmName === "function" ? cmName(b.cm, b.ch) : b.cm) : ""}</small></div>${bCard(b)}</div>`).join("");
   }
 
   /** Bills other members have before the chamber, with the projection the whip's office would keep. Read-only. */

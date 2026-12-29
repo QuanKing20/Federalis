@@ -67,6 +67,7 @@ function migrate(x){if(!x||typeof x!="object"||(x.app!=null&&x.app!=="republic")
  // A current save already has its institutions; rebuilding them would erase bills, replace retired people or generate a new executive and court.
  if(v===SAVE_VER&&(!Number.isFinite(x.R)||!saveInstitutions(x.G)))return{err:"That save is damaged: some of its records are missing. Your current game is safe."};
  if(v===SAVE_VER)relinkShared(x.G,x.sh);
+ for(const ch of ["USH","USS"])if(x.G.cm&&Array.isArray(x.G.cm[ch]))for(const c of x.G.cm[ch])if(c&&COMN[ch][c.id])c.nm=COMN[ch][c.id]; /* older careers show the real committee names too */
  for(;v<SAVE_VER;v++)MIGR[v](x.G);return{G:x.G,R:x.R==null||!Number.isFinite(+x.R)?1:+x.R}}
 function saveInstitutions(g){const rec=o=>!!o&&typeof o=="object"&&!Array.isArray(o);
  if(!g.inst||!g.of||!Array.isArray(g.floor)||!["pool","hq","ct","ex","sx","act","cm","ld","ap"].every(k=>rec(g[k])))return false;

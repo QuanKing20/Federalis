@@ -59,7 +59,7 @@ function lvVotes(m,row){const y=new Set(),n=new Set();for(const e of m.mem||[]){
 const lvKnowsWant=m=>!!(m&&!m.P&&(m.wnt||m.chk||m.mt||chKnown(m)));
 function lvWant(m){if(lvAppt(m))return"";if(!lvKnowsWant(m)||m.out)return"";const o=m.obj||{},cb=mdGoals(m).find(g=>g.k=="comeback"),ch=chOf(m);if(cb)return`to win back ${MDN[cb.t]}`;
  if(o.k=="higher"){const b=mdBest(m);return b?`to reach ${MDN[b.k]}`:"higher office"}
- if(o.k=="chair"){const c=ch&&((G.cm&&G.cm[ch])||[]).find(x=>x.id===o.com);return c&&c.chair===m.id?`to keep the ${cmName(o.com)} gavel`:`to chair the ${cmName(o.com)} Committee`}
+ if(o.k=="chair"){const c=ch&&((G.cm&&G.cm[ch])||[]).find(x=>x.id===o.com);return c&&c.chair===m.id?`to keep the ${cmName(o.com,ch)} gavel`:`to chair the ${cmName(o.com,ch)} Committee`}
  if(o.k=="policy"&&CATS[o.cat||m.cat])return`a law on ${CATS[o.cat||m.cat]}`;return"to keep the seat and bring projects home"}
 
 // ---- names people earn. Each is held by one sitting member of a chamber at a time, and only for something counted.

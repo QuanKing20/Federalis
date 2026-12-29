@@ -2,6 +2,9 @@
 // Institutions: four chambers (State House/Senate, U.S. House/Senate) with persistent members, leaders,
 // committees, and a real bill procedure (committee -> calendar -> floor -> other chamber -> conference -> executive -> override).
 const CHN={SH:"State House",SS:"State Senate",USH:"U.S. House",USS:"U.S. Senate"},OFFCH={0:"SH",3:"SS",4:"USH",5:"USS"},CHOFF={SH:0,SS:3,USH:4,USS:5},SLOTS={SH:3,SS:3,USH:3,USS:2},CHALL=["SH","SS","USH","USS"];
+// Real committees of Congress by what each handles (House Rule X, Senate Rule XXV; docs/research/legislative-procedure.md). The six ids are the game's; a state house keeps the plain names.
+const COMN={USH:{fin:"Ways and Means",lab:"Education and Workforce",edu:"Appropriations",hlt:"Energy and Commerce",inf:"Transportation and Infrastructure",hou:"Financial Services"},
+ USS:{fin:"Finance",lab:"Agriculture, Nutrition, and Forestry",edu:"Appropriations",hlt:"Health, Education, Labor, and Pensions",inf:"Environment and Public Works",hou:"Banking, Housing, and Urban Affairs"}};
 const COMS=[["fin","Finance & Revenue"],["lab","Labor & Human Services"],["edu","Education"],["hlt","Health"],["inf","Infrastructure"],["hou","Housing"]],CAT2COM={edu:"edu",hlt:"hlt",inf:"inf",wel:"lab",hou:"hou"};
 // appropriations only: a line-item veto strikes spending items, never tax, credit or exemption provisions (Wisconsin's wider partial veto is a documented simplification)
 const APPR=["sp","program","grant","housing"];
@@ -11,7 +14,7 @@ let IX=null;
 const FEDQ=c=>c[0]=="U",members=ch=>ch=="SH"?G.leg:ch=="SS"?G.sen:ch=="USH"?G.USH:G.USS,pch=()=>OFFCH[G.off]||null;
 const chs=f=>f?["USH","USS"]:(G.home=="NE"?["SH"]:["SH","SS"]),oth=ch=>chs(FEDQ(ch)).find(c=>c!=ch)||null;
 const who=id=>{if(id==0)return G.me;if(!IX){IX=new Map();for(const c of CHALL)for(const m of members(c))if(m.id)IX.set(m.id,m)}return IX.get(id)||(G.pool||{})[id]};
-const nmOf=id=>(who(id)||{nm:"unknown"}).nm,cmte=(ch,id)=>G.cm[ch].find(c=>c.id==id),cmName=id=>COMS.find(c=>c[0]==id)[1],h0=()=>G.S[G.home];
+const nmOf=id=>(who(id)||{nm:"unknown"}).nm,cmte=(ch,id)=>G.cm[ch].find(c=>c.id==id),cmName=(id,ch)=>COMN[ch]&&COMN[ch][id]||COMS.find(c=>c[0]==id)[1],h0=()=>G.S[G.home];
 function nmem(dl,p0,pf){const p=p0||((dl+gs()*4)>0?"D":"R");return dec({id:G.pid++,nm:newName(),p,ideo:pf?ideoFor(p,dl):cl((p=="D"?-.45:.45)+gs()*.27,-1,1),amb:rnd(),loy:rnd(),int:rnd(),rsk:rnd(),yrs:Math.floor(rnd()*8),cash:20+rnd()*30,rel:0,mem:[],cat:pf?pick(DK.find(k=>k.k==pf.ar).pri):pick(Object.keys(CATS)),dl,sc:0,ar:pf?pf.ar:undefined})}
 // House seats by state under the 2020 census apportionment, in force for the 2022 to 2030 elections (electoral votes are these plus two). A game with the 50 states uses the official
 // table; if the state list ever differs, the same method (equal proportions, 2 U.S.C. 2a) runs on the game's populations. Source: Census Bureau, "Apportionment Data" (2020);
@@ -102,7 +105,7 @@ function organize(ch){const M=members(ch);if(!M.length){G.ld[ch]=null;G.cm[ch]=[
    top=(p,n)=>M.filter(m=>m.p==p).sort((a,b)=>aff(b)-aff(a)||a.id-b.id).slice(0,n);
   const a=top(maj,mq),b=top(mn,size-mq),sen=(l,u)=>{const s=l.slice().sort((x,y)=>y.yrs+.5*y.amb-x.yrs-.5*x.amb||x.id-y.id);return s.find(m=>!u.has(m.id))||s[0]};
   const ch0=sen(a,used.c),rk=sen(b,used.r);if(ch0)used.c.add(ch0.id);if(rk)used.r.add(rk.id);
-  return{id,nm,mem:a.concat(b).map(m=>m.id),chair:sxChairs(ch,id,a,(ch0||{}).id),rank:(rk||{}).id}});
+  return{id,nm:cmName(id,ch),mem:a.concat(b).map(m=>m.id),chair:sxChairs(ch,id,a,(ch0||{}).id),rank:(rk||{}).id}});
  if(gave.length)digest(`You lead the ${CHN[ch]} now, so you gave up the chair of the ${andList(gave)} Committee${gave.length>1?"s":""}. A leader runs no committee.`)}
 const isIn=(ch,C,id)=>C.mem.includes(id);
 // ---- bills
@@ -111,7 +114,7 @@ function scaleP(P,f){return P.map(p=>{const q={...p};if(f==1)return q;
  for(const k of NUMF)if(typeof q[k]=="number"&&k!="cap"&&k!="lvl")q[k]=+(q[k]*f).toFixed(2);
  q.sz=+((p.sz==null?1:p.sz)*f).toFixed(3);if(q.t=="housing")q.units=Math.max(1,Math.round(q.units*f));if(q.t=="rentcap")q.cap=Math.min(15,+(q.cap/f).toFixed(1));
  if(q.lvl!=null&&p.d!=null){const a=p.lvl-p.d,lo=q.t=="mw"?LIM.mw[0]:0;q.lvl=Math.max(lo,+(a+q.d).toFixed(2));q.d=+(q.lvl-a).toFixed(2)}return q})}
-function commOf(b){const c={};b.p.forEach(p=>{const k=TYCOM[p.t]||CAT2COM[p.k||p.area]||"fin";c[k]=(c[k]||0)+1});return Object.keys(c).sort((a,b2)=>c[b2]-c[a]||(a<b2?-1:1))[0]}
+function commOf(b){const c={};b.p.forEach(p=>{const k=b.ch=="USS"&&TYCOM[p.t]=="lab"?"hlt":/* wages and workplace rules go to the Senate's labor committee */TYCOM[p.t]||CAT2COM[p.k||p.area]||"fin";c[k]=(c[k]||0)+1});return Object.keys(c).sort((a,b2)=>c[b2]-c[a]||(a<b2?-1:1))[0]}
 // Careers saved before 2026-12-28 hold a bill's history in older words ("President you (D) vetoed the bill (ideology gap 0.65)", "Signed into law by the President (veto overridden)"). The saved line stays as it is; this is how it is shown.
 const histT=t=>String(t==null?"":t).replace(/\b(?:President|Governor) you \([A-Z]\) vetoed the bill/g,"You vetoed the bill").replace(/( vetoed the bill) \(ideology gap -?[\d.]+\)/g,"$1").replace(/Signed into law by the (President|Governor) \(veto overridden\)/g,"Became law over the $1’s veto");
 const log=(b,ch,ev,t)=>{b.hist.push({q:dt(),ch,ev,t});if(b.sp.id==0&&!b.req&&!["intro","rally","amend","conference vote"].includes(ev))digest(`${b.t}: ${t.length>230?t.slice(0,227)+"…":t}`,b.id)};

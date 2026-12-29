@@ -310,7 +310,7 @@ function vxVisit(m,mentor){if(!m||m.P)return"";const T=chType(m),B=VXVISIT[T],c=
  const op=lvOld(m);if(op)C.unshift(["vo"+op.e.q,()=>{lvSpend(m,op);return lvOldSay(m,op)}]);const gs=lvGossip(m);if(gs)C.push([gs.k,()=>gs.t]);
  const b=seat&&G.bills.find(x=>x.sp.id===m.id&&["committee","calendar"].includes(x.st));if(b)C.push(["vb"+b.id,()=>vxFill(vxTurn(m,"v:bill",B.bill).replace("%s",b.st=="calendar"?"waiting for a vote":"in committee"),b.t)]);
  const w=mentor&&dlMine()[0],u=w&&dlUndecided(w);if(u)C.push(["vu"+w.id+"."+u.id,()=>vxFill(vxTurn(m,"v:watch",VXWATCH[T]).replace("%n",()=>u.nm),w.t)]);
- if(B[o.k]&&(seat||o.k=="higher"||o.k=="policy")&&(o.k!="policy"||c))C.push(["vg"+o.k,()=>{const t=vxMine(m,"v:"+o.k,B[o.k]);return t&&t.replace("%m",()=>cmName(o.com)).replace("%c",CATS[o.cat]||c)}]);
+ if(B[o.k]&&(seat||o.k=="higher"||o.k=="policy")&&(o.k!="policy"||c))C.push(["vg"+o.k,()=>{const t=vxMine(m,"v:"+o.k,B[o.k]);return t&&t.replace("%m",()=>cmName(o.com,chOf(m))).replace("%c",CATS[o.cat]||c)}]);
  C.push(["vj",()=>vxJob(m)]);
  if(c)C.push(["vc",()=>{const t=vxMine(m,"v:cause",B.cause);return t&&t.replace("%c",c).replace("%C",vxCap(c))}]);
  const p=posOf(m);for(const i of signature(m,3))if(Math.abs(p[i])>=.8)C.push(["vw"+i,()=>{const t=vxRest(m,"w:",VXVIEW[T]);return t&&t.replace("%a",stArea(i)).replace("%p",stSay(i,p[i]))}]);

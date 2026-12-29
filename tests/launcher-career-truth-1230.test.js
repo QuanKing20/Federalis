@@ -52,7 +52,7 @@ test("the press table counts every new law and economic report the edition holds
 
 test("a company that has decided is no longer 'weighing' it, and a resignation is not still being investigated", async () => {
   const p = await open(1440, 900);
-  const r = await p.evaluate(() => { let n = 0, bad = []; for (let i = 0; i < 24; i++) { tick(); EN = null; ELN = 0; for (const s of G.sx.st) if (s.k === "clo" && /closed|leaves|stays|closes|keeps/i.test(((s.log || []).slice(-1)[0] || {}).t || "")) { n++; if (/weighs closing/.test(s.t)) bad.push(s.t + " / " + s.log.slice(-1)[0].t); } } return { n, bad, op: opinion("led", { h: "Labor Secretary Ann Lee resigns", b: "", k: "scandal", q: "Q3 2035" }) }; });
+  const r = await p.evaluate(() => { let n = 0, bad = []; /* one career may see no company decide, so later careers are read until one does */ for (let sd = 0; sd < 5 && !n; sd++) { if (sd) { newGame({ st: "OH", pt: "D", sd: 500 + sd, nm: "QA", start: "office", age: 40 }); G.intro = 0; MN.on = 0; } for (let i = 0; i < 24; i++) { tick(); EN = null; ELN = 0; for (const s of G.sx.st) if (s.k === "clo" && /closed|leaves|stays|closes|keeps/i.test(((s.log || []).slice(-1)[0] || {}).t || "")) { n++; if (/weighs closing/.test(s.t)) bad.push(s.t + " / " + s.log.slice(-1)[0].t); } } } return { n, bad, op: opinion("led", { h: "Labor Secretary Ann Lee resigns", b: "", k: "scandal", q: "Q3 2035" }) }; });
   assert.ok(r.n > 0, "the career saw a closing decided"); assert.deepEqual(r.bad, []); assert.match(r.op, /resignation/i); assert.doesNotMatch(r.op, /investigation proceeds/);
   await p.context().close();
 });
