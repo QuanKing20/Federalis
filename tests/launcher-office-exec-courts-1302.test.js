@@ -155,7 +155,7 @@ test("Stories never calls a finished matter developing or a missed deadline a mo
     const r = await p.evaluate(() => { tab = "Stories"; render(); const st = d => sxStamp(d);
       return { move: /your move/i.test(document.querySelector("main.view").textContent), missed: G.sx.st.some(s => s.log.some(e => e.y && /^You let the moment pass/.test(e.t))),
         stamps: [st({ k: "site", stg: 2, d: { win: "OH" } }), st({ k: "clo", stg: 1, d: { res: { k: "move" } } }), st({ k: "con", stg: 1, d: { res: 0 } }), st({ k: "con", stg: 0, d: { res: 0 } })],
-        twice: [...document.querySelectorAll(".ch67-feed li")].filter(li => { const h = (li.querySelector("b") || {}).textContent || ""; return [...li.querySelectorAll(":scope>span")].some(s => s.textContent.startsWith(h.replace(/ is cleared$/, " was cleared"))); }).length }; });
+        twice: [...document.querySelectorAll(".ch67-feed li")].filter(li => { const h = (li.querySelector("b") || {}).textContent || ""; const L = [h, ...[...li.querySelectorAll(":scope>span")].map(s => s.textContent)], w = x => x.split(". ")[0].replace(/\.$/, "").replace(/ (is|was) cleared$/, " cleared"); return L.some((x, i) => i && w(x) === w(L[i - 1])); }).length }; });
     assert.equal(r.missed, true, "the example career let a deadline pass"); assert.equal(r.move, false); assert.deepEqual(r.stamps, ["DECIDED", "DECIDED", "UNRESOLVED", "DEVELOPING"]); assert.equal(r.twice, 0); assert.deepEqual(p.errs, []);
   });
 });
