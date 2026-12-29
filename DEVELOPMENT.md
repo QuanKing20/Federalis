@@ -1,4 +1,4 @@
-## 2026-12-29: every screen, 212 of 218 (`claude/project-thread-glmreb`)
+## 2026-12-29: every screen, 217 of 218 (`claude/project-thread-glmreb`)
 - Older campaign layout (Settings, Elections layout C): the header says what to do first when there is no money, free actions stand open, what money buys is folded, and the trail pictures come first.
 - Campaign trail: Visit and Canvass show what the coverage is worth in points in that area (`rkTerrain`, the same 2.4 weight as `termsOf`), so the three areas are a real choice. A field team nobody can pay for is one sentence, not three dead buttons.
 - Winning a contested primary has its own card (`primwin`); a card nobody opened is dropped on election night. The bottom bar names the player's own primary when it comes before the general election.

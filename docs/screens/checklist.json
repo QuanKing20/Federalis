@@ -940,8 +940,10 @@
     "Two bills to sign sit fifth and sixth with no deadline, out of sight at 1280",
     "Left half of the lower page is empty"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "Graphics commit fc4e5687b. Report batch23.",
+   "after": "screens/after/office-governor-later.webp"
   },
   {
    "id": "office-president",
@@ -956,8 +958,10 @@
     "'In the papers' leads with '2027 in review: Ohio' for a president",
     "Left half under 'Desk file' is empty for more than a screen"
    ],
-   "status": "to do",
-   "final": 3
+   "status": "done",
+   "final": 2.5,
+   "note": "Graphics commit fc4e5687b: at 1280x720 the three cheaper answers are under the fold with no sign of more; YOUR WORD says no promises while platform promises count against you. Report batch23.",
+   "after": "screens/after/office-president.webp"
   },
   {
    "id": "office-president-bill-waiting",
@@ -972,8 +976,10 @@
     "Hero says nothing about a bill on the desk",
     "Agenda box says 'sent the legislature no request' and the button says 'Draft a bill'"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "Graphics commit fc4e5687b. Report batch23.",
+   "after": "screens/after/office-president-bill-waiting.webp"
   },
   {
    "id": "office-president-later",
@@ -3305,9 +3311,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "to do",
-   "final": 2,
-   "note": "Tall empty answer cards; the answer-card change (PR 1120) must join first."
+   "status": "done",
+   "final": 3,
+   "note": "Passed on the joined full version (branch screens-on-full): answers in view at 1280x720, list keeps its heading. Report batch22.",
+   "after": "screens/after/unseen-03.webp"
   },
   {
    "id": "unseen-04",
@@ -3448,9 +3455,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "to do",
-   "final": 1.5,
-   "note": "Changes with the presidency work (PR 1052); score after it joins."
+   "status": "done",
+   "final": 3,
+   "note": "Judge file rebuilt; passed on the joined full version. Report batch20.",
+   "after": "screens/after/unseen-15.webp"
   },
   {
    "id": "unseen-16",
@@ -3459,9 +3467,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "to do",
-   "final": 2.5,
-   "note": "Changes with the presidency work (PR 1052); score after it joins."
+   "status": "done",
+   "final": 3,
+   "note": "Department head file rebuilt; passed on the joined full version. Report batch20.",
+   "after": "screens/after/unseen-16.webp"
   },
   {
    "id": "unseen-17",
