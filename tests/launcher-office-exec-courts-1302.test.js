@@ -195,3 +195,17 @@ test("a governor's Office shows Sign and Veto without scrolling, and a crisis le
     assert.ok(r.found, "this career reaches a bill to sign"); assert.equal(r.kids.length, 2); r.kids.forEach(y => assert.ok(y < 672, "above the bottom bar: " + y)); assert.doesNotMatch(r.says, /passed/); assert.deepEqual(p.errs, []);
   });
 });
+
+test("a President's desk opens on the bill that lapses this quarter, says plainly what was left, and reads national papers", async () => {
+  await run(30917, async (b, game) => { const p = await open(b, game, "office", 0);
+    const r = await p.evaluate(() => { startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; setExec("pres", G.me); G.off = 2; syncSeat(); exStale(); officeStaffing(); tab = "Office";
+      for (let i = 0; i < 3; i++) { if (G.en) enClose(); G.mm = []; tick(1); } const x = G.bills.find(z => z.lvl === "F"); if (x) { x.st = "exec"; x.fin = x.fin || x.p; }
+      const c = STY.frc.mk(); c.pend = 1; c.due = G.n.q + 2; G.sx.st.includes(c) || G.sx.st.push(c); sxLog(c, "You let the moment pass: No order was given, and the crisis goes on.", 1);
+      const W = officeWork(), tags = dkQueue(W).map(q => q.tag), row = officeStoryRow(c, 1);
+      G.inbox.push({ id: 99001, k: "sto", t: "Decision: “Family Support Act”", st: "done", q: G.n.q, end: G.n.q + 1, res: "““Family Support Act” is on your desk” closed: You left it undecided: Became law without the President’s signature." });
+      G.news.unshift({ q: "Q4 2027", h: "2027 in review: Ohio", b: "Ohio.", st: "OH" }, { q: "Q4 2027", h: "2027 in review: the nation", b: "The nation." });
+      G.news.length = 2; const press = officePressH(), rec = officeRecentH().replace(/<[^>]*>/g, "|"); return { x: !!x, tags, row: row.replace(/<[^>]*>/g, " "), press, rec }; });
+    assert.ok(r.x, "this career reaches a bill to sign"); assert.equal(r.tags[0], "Signature", r.tags.join()); assert.doesNotMatch(r.row, /let the moment pass/);
+    assert.match(r.press, /the nation/); assert.doesNotMatch(r.press, /review: Ohio/); assert.match(r.rec, /“Family Support Act”\| You left it undecided\. Became law/); assert.doesNotMatch(r.rec, /closed:|Decision:/); assert.deepEqual(p.errs, []);
+  });
+});

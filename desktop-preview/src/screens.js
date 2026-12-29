@@ -384,7 +384,7 @@ function officeWork(){
 // Emergencies, in stories and in the inbox: a foreign crisis for the President, a disaster or an outbreak. They come before everything else on the desk (dkQueue, officeDeskH).
 const isEmerg=s=>!!s&&s.k==="frc"&&G.off===2&&s.stg===0,emergItem=i=>!!i&&i.k==="exec"&&["dis","fda","out"].includes(i.sub);
 // A bill with no decision yet is settled by the calendar this quarter, so it comes before proposals and requests; one already decided can wait at the end.
-const sigRank=b=>(G.act||{})["x"+b.id]===undefined?105:30;
+const sigRank=b=>(G.act||{})["x"+b.id]===undefined?200:30;
 // the story of a bill whose signature row is already on the desk
 const sigStory=s=>s.k==="pvs"&&(G.bills||[]).some(b=>b.id===s.d.bid&&b.st==="exec"&&G.off===(b.lvl=="F"?2:1));
 const officeRoom=()=>G.off===2?"Oval Office":G.off===1?"Governor’s Mansion":G.off===4?"House of Representatives":G.off===5?"United States Senate":G.off===3?"State Senate":G.off===0?"State legislature":G.me&&G.me.held?"Returning to public life":G.me&&G.me.cit===2?"Community organizing":"Your political journey";
@@ -436,9 +436,9 @@ function officeFigsH(){try{const f=[],A=G.apH||[];
 function officeStoryRow(s,inline){
  const st=sxStatus(s),category=(SXC[s.k]||SXC.gen)[2];
  const cp=Object.values(s.cast||{}).find(x=>x&&x.k=="p"),tf=typeof cpTitleFace==="function"?cpTitleFace(s.t,cp?who(cp.id):null):null,pp=tf?tf.m:null;
- return`<div class="office-row office-story">${pp?`<span class="office-face">${cpFace(pp,40,"",pp.nm+(jobSay(pp)?", "+jobSay(pp):""))}<small class="cps-who">${esc(pp.nm)}</small></span>`:""}<div><small class="tag">${esc(category)}</small><b>${esc(s.t||category)}</b><p>${esc((l=>l.replace(/\.$/,"")===s.t&&s.why?s.why:l)((s.log[s.log.length-1]||{}).t||""))}</p></div>${inline&&st.a?"":`<button onclick="sxOpenFile(${s.id})">${esc(st.lbl)}</button>`}</div>${inline&&st.a?officeStoryAsk(s,st):""}`}
+ return`<div class="office-row office-story">${pp?`<span class="office-face">${cpFace(pp,40,"",pp.nm+(jobSay(pp)?", "+jobSay(pp):""))}<small class="cps-who">${esc(pp.nm)}</small></span>`:""}<div><small class="tag">${esc(category)}</small><b>${esc(s.t||category)}</b><p>${esc((l=>l.replace(/\.$/,"")===s.t&&s.why?s.why:l)((l=>st.a&&/^You let the moment pass/.test(l)?"You gave no answer last time, so it is back on your desk.":l)((s.log[s.log.length-1]||{}).t||"")))}</p></div>${inline&&st.a?"":`<button onclick="sxOpenFile(${s.id})">${esc(st.lbl)}</button>`}</div>${inline&&st.a?officeStoryAsk(s,st):""}`}
 // The same question, options and prices as the case file (sxOptsH), so a story is answered where it is read.
-function officeStoryAsk(s,st){const a=st.a,left=st.left,show=a.t&&a.t!==s.t,ps=sxParas(a.body||""),law=q=>/^The law: /.test(q);/* advice stands side by side; what the law says follows the answers, so the answers are in the first view */return`<div class="office-ask" data-story="${s.id}">${show?`<h4>${esc(a.t)}</h4>`:""}${ps.filter(q=>!law(q)).map(q=>`<p class="decision-body${/^[^“”.]{4,60}: “/.test(q)?" say":""}">${esc(q)}</p>`).join("")}<p class="m">${left<=0?"Decide this quarter.":left==1?"Decide before the next quarter ends.":left+" quarters left."}</p>${sxOptsH(s,a)}${ps.filter(law).map(q=>`<p class="decision-body law">${esc(q)}</p>`).join("")}${a.why?`<p class="why"><b>Why it matters:</b> ${esc(a.why)}</p>`:""}<button class="s" onclick="sxOpenFile(${s.id})">Read the whole file</button></div>`}
+function officeStoryAsk(s,st){const a=st.a,left=st.left,show=a.t&&a.t!==s.t,ps=sxParas(a.body||""),law=q=>/^The law: /.test(q);/* advice stands side by side; what the law says follows the answers, so the answers are in the first view */return`<div class="office-ask" data-story="${s.id}"><span class="dk-due">${left<=0?"Decide this quarter":left==1?"Decide before the next quarter ends":left+" quarters left"}</span>${show?`<h4>${esc(a.t)}</h4>`:""}${ps.filter(q=>!law(q)).map(q=>`<p class="decision-body${/^[^“”.]{4,60}: “/.test(q)?" say":""}">${esc(q)}</p>`).join("")}${sxOptsH(s,a)}${ps.filter(law).map(q=>`<p class="decision-body law">${esc(q)}</p>`).join("")}${a.why?`<p class="why"><b>Why it matters:</b> ${esc(a.why)}</p>`:""}<button class="s" onclick="sxOpenFile(${s.id})">Read the whole file</button></div>`}
 // The bill's own story (call the sponsor, explain yourself) opens from the bill, so the desk never lists the same bill twice.
 function signTalk(b){let st=null;try{st=sxOpen().find(s=>s.k==="pvs"&&s.d.bid===b.id&&sxStatus(s).k==="decide")||null}catch(e){}return st?`<button class="s" onclick="sxOpenFile(${st.id})">${st.cast&&st.cast.s?"Call the sponsor or explain":"Explain your decision"}</button>`:""}
 function officeSignatureRow(b){
@@ -601,7 +601,7 @@ function officePeopleH(){
  // what the coolest one holds against the player's bill in this chamber, in their own words
  const cool=rows[last].m,my=exec||last<1?null:dlMine()[0],no=my&&V(cool,dlBv(my))<0?objOf(cool,my,my.ver[my.ch]||my.p).txt:"";
  return`<section class="c office-people" aria-label="Relationships that matter"><header class="office-sec-head"><div><small class="command-kicker">Relationships</small><h3>The people who matter</h3></div><button class="s" onclick="tab='People';render()">Everyone</button></header>
-  ${rows.map(({m,why,ro})=>`<div class="office-person">${portrait(m,64,"office-person-face")}<div class="office-person-body"><b><button class="lnk" onclick="openPro(${m.id})" aria-label="Open dossier for ${esc(ro||role(m)||"Member")} · ${esc(m.nm)}">${esc(ro||role(m)||"Member")} · ${esc(m.nm)}</button></b> <span class="office-person-party">${PB(m.p)}</span> ${lvNickH(m)}${heH(m,`<p>${esc(vxCap(why))}. ${esc(chDealSay(m))} Their view of you: ${esc(relLbl(m))}.${lvLine(m)?` ${esc(lvLine(m))}`:mem(m)?` ${esc(vxCap(mem(m).replace(/[.]+$/,"")))}.`:""}${m===cool&&no?` On your ${esc(my.t)}: “${esc(no)}”`:fact(m)?` ${esc(fact(m))}`:""}</p>`)}</div></div>`).join("")}
+  ${rows.map(({m,why,ro})=>`<div class="office-person">${portrait(m,64,"office-person-face")}<div class="office-person-body"><b><button class="lnk" onclick="openPro(${m.id})" aria-label="Open dossier for ${esc(ro||role(m)||(ch==="USH"?"Representative":ch==="USS"?"Senator":"Member"))} · ${esc(m.nm)}">${esc(ro||role(m)||(ch==="USH"?"Representative":ch==="USS"?"Senator":"Member"))} · ${esc(m.nm)}</button></b> <span class="office-person-party">${PB(m.p)}</span> ${lvNickH(m)}${heH(m,`<p>${esc(vxCap(why))}. ${esc(chDealSay(m))} Their view of you: ${esc(relLbl(m))}.${lvLine(m)?` ${esc(lvLine(m))}`:mem(m)?` ${esc(vxCap(mem(m).replace(/[.]+$/,"")))}.`:""}${m===cool&&no?` On your ${esc(my.t)}: “${esc(no)}”`:fact(m)?` ${esc(fact(m))}`:""}</p>`)}</div></div>`).join("")}
   ${howH(`Trust is built in the Chamber and remembered. A leader who will not schedule a bill cannot be argued with from the Office.`)}</section>`}
 // Constituent casework is real state: every letter is a named resident with a mood.
 // This panel counts what the office has actually done, never an invented approval bonus.
@@ -638,19 +638,19 @@ function officeStaffH(){
 const officeMeNm=()=>G.me&&G.me.nm?G.me.nm:"";
 function officePressH(){
  const state=sn(G.home),abbr=G.home,national=G.off===2;
- const relevant=(G.news||[]).filter(n=>n&&(national||n.st===G.home||String(n.h+" "+n.b).includes(state)||String(n.h+" "+n.b).includes(officeMeNm())||new RegExp("\b"+abbr+"\b").test(n.h||"")));
+ const relevant=(G.news||[]).filter(n=>n&&(national?!/^\d+ in review: (?!the nation$)/.test(n.h||""):n.st===G.home||String(n.h+" "+n.b).includes(state)||String(n.h+" "+n.b).includes(officeMeNm())||new RegExp("\b"+abbr+"\b").test(n.h||"")));
  const recent=relevant.slice(0,2);
  return`<section class="c office-press"><header class="office-sec-head"><h3>In the papers</h3><button class="s" onclick="tab='News';render()">Open press</button></header>${recent.length?recent.map(n=>`<article><small class="m">${esc(n.q)}</small><h4>${esc(n.h)}</h4><p>${esc(n.b.slice(0,150))}${n.b.length>150?"…":""}</p></article>`).join(""):`<p class="m">No paper has written about ${national?"Washington":esc(state)} yet. Advance time to see new developments.</p>`}</section>`}
 function officeRecentH(){
  const now=G.n.q,rows=[],seen=new Set(),qi=lab=>{const m=String(lab).match(/Q([1-4])\s+(\d{4})/);return m?(+m[2]-2027)*4+(+m[1]-1):null};
- const add=(q,t,hi)=>{const k=String(t);if(!k||seen.has(k))return;const i=qi(q);if(i!=null&&now-i>8)return;seen.add(k);rows.push({q,t,hi})};
+ const add=(q,t,hi,hd)=>{const k=(hd||"")+String(t);if(!k||seen.has(k))return;const i=qi(q);if(i!=null&&now-i>8)return;seen.add(k);rows.push({q,t,hi,hd})};
  (G.ms||[]).slice(-3).reverse().forEach(m=>add(m.q,m.t,1));
  // A closed decision leaves the desk; its outcome must not leave with it. Show what the office
  // actually did by default, so an unanswered story or request has a visible answer.
- (G.inbox||[]).filter(i=>i.st!="open"&&i.res).sort((a,b)=>(b.end||0)-(a.end||0)).slice(0,3).forEach(i=>add(qlab(i.end!=null?i.end:i.q),`${i.t} — ${i.res}`,0));
+ (G.inbox||[]).filter(i=>i.st!="open"&&i.res).sort((a,b)=>(b.end||0)-(a.end||0)).slice(0,3).forEach(i=>{const t=String(i.t).replace(/^Decision: /,""),r=String(i.res).replace(/^(?:You let the moment pass on )?“[^”]*”[^:.]{0,40}(?: closed: |\. )/,"").replace(/^You left it undecided: /,"You left it undecided. ");add(qlab(i.end!=null?i.end:i.q),r,0,t)});
  (G.dig||[]).slice(0,8).forEach(x=>{if(!/(you|your|yours)/i.test(String(x.t))&&!String(x.t).includes(officeMeNm()))return;add(x.q,histT(x.t),0)});
  const L=rows.slice(0,4);
- return L.length?`<section class="c office-recent"><h3>Recently</h3>${L.map(x=>`<div class="n"><small class="m">${esc(x.q)}</small> ${x.hi?"★ ":""}${esc(x.t)}</div>`).join("")}</section>`:""}
+ return L.length?`<section class="c office-recent"><h3>Recently</h3>${L.map(x=>`<div class="n"><small class="m">${esc(x.q)}</small> ${x.hi?"★ ":""}${x.hd?`<b>${esc(x.hd)}</b> `:""}${esc(x.t)}</div>`).join("")}</section>`:""}
 // ---- the desk of someone who holds no office yet (private citizen or community organizer): a real path to the ballot
 const orgWord=o=>o<3?"almost nothing":o<9?"small":o<18?"solid":"formidable";
 function citMeters(){const o=oo(),st=ooStand(),
