@@ -1,3 +1,14 @@
+## 2026-12-29: most-played screens from good to excellent (`claude/project-thread-glmreb`, PR 1169)
+Order from the owner, 13:17Z: counts, posters and guide search first, then Executive, Stories, Laws and History, Office, Elections, Chamber, People to 3.5 from a fresh reviewer, then one career by hand. Reports: `docs/screens/reviews/batch35.md` to `batch53.md`; the hand play: `docs/screens/play-notes-1229.md`.
+- **One count.** `officeWork()` is the only count of waiting decisions. Executive counts its own part and links to the rest; Stories says how many more wait on the desk.
+- **Leaders always painted.** Leaders and committee chairs get an existing painting first (`castFront`, `castEarly` in casting.js), reuse is allowed for them, and a face stays with its person after 16 quarters. Limits: `RESERVE` 190, `SOON` 20, `LOW` 45, `SWING` 80. Everybody else may show initials: no new portraits are made.
+- **Guide search** with no match clears the old article.
+- **Stories** tells one story at a time (`storiesB`, chamber-ch67.js); before the first one it shows `firstDay()`. A closed story opened from the report or History stays open (`lastSx`).
+- **Elections** puts the four plans before the trail. What a slot could raise is said once above them (`.cp-inst`). A President's plans use national wording (`nat`).
+- **People** starts with who to talk to. The list repeats what the cards say about a person (`PCSAY`). `jobRow` writes "Former ..." for members of Congress, who serve full time (a simplification; the outside-work rules of the House and Senate are still to verify from a source). At 760 px of height or less the leaders' strip is hidden, because the same people open the list.
+- **Procedure:** a hearing that is set survives the end of a session (`sessHd`), the final check warns when a filing is late (`sessLate`), bills backed by four in five members keep their floor date, safe floor votes no longer interrupt.
+- Known simplification: running in the district next door means the player moves there; Congress uses the six generic committees.
+
 ## 2026-12-29: seventh pass (`claude/project-thread-glmreb`)
 - Elections: at 1280x720 the first Visit and Canvass buttons are in view (compact head, end of ui4.css). When few voters know the player the page says most vote by party (`rkHero`); "ground game" is explained once.
 - Meetings: trade and hand-over answers are a short line with a plain note (`n`), and the count says some members dislike a change when it loses votes. With four or more answers the other person's words are readable in full from 778x745 up.

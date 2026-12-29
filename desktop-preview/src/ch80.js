@@ -151,7 +151,7 @@
     const nx = el("div", "r80-next"); nx.dataset.r80Dyn = "next"; // the two first steps share the row of the chamber tabs, so the list starts higher
     if (tabs) { bar.append(tabs); tabs.append(nx); } else bar.append(nx); if (filt) bar.append(filt);
     const ex = el("div", "r80-extra");
-    ex.innerHTML = `<div class="r80-seg" role="group" aria-label="Dealings with you"><span class="r80-seg-l">Dealings</span>` + [["all", "All"], ["rec", "On record"], ["none", "None yet"], ["rival", "Rivals"]].map(([v, t]) => `<button type="button" data-r80-hist="${v}" aria-pressed="false">${t}</button>`).join("") + `</div><div class="r80-dist" data-r80-dyn="dist"></div>`;
+    ex.innerHTML = `<div class="r80-seg" role="group" aria-label="Dealings with you"><span class="r80-seg-l">Your history</span>` + [["all", "All"], ["rec", "On record"], ["none", "None yet"], ["rival", "Rivals"]].map(([v, t]) => `<button type="button" data-r80-hist="${v}" aria-pressed="false">${t}</button>`).join("") + `</div><div class="r80-dist" data-r80-dyn="dist"></div>`;
     bar.append(ex);
     const sel = bar.querySelector("#people-sort");
     if (sel && !sel.querySelector('option[value="cool"]')) { for (const [v, t] of [["cool", "Coolest first"], ["recent", "Most recent dealing"]]) { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.append(o); } }
@@ -265,7 +265,7 @@
     const st = ws.querySelector("#r80-status"), stTxt = `${d.L.length} of ${d.all.length} ${chOf(G.me) === d.ch ? "colleagues" : "members"}${filtersOn() ? " match" : ""} · ${(CHN[d.ch] || "")}`;
     if (st.textContent !== stTxt) st.textContent = stTxt;
     const cols = ws.querySelector(".r80-cols");
-    if (!cols.children.length) cols.innerHTML = COLS.map(([k, t]) => k ? `<button type="button" data-r80-col="${k}" class="${PSORT === k ? "on" : ""}" aria-pressed="${PSORT === k}">${t}</button>` : `<span>${t}</span>`).join("");
+    if (!cols.children.length) cols.innerHTML = COLS.map(([k, t]) => k ? `<button type="button" data-r80-col="${k}" class="${PSORT === k ? "on" : ""}" aria-pressed="${PSORT === k}">${t}<i class="r80-dir" aria-hidden="true"></i></button>` : `<span>${t}</span>`).join("");
     else COLS.forEach(([k], idx) => { if (!k) return; const b = cols.children[idx]; const on = PSORT === k; if (b.className !== (on ? "on" : "")) b.className = on ? "on" : ""; if (b.getAttribute("aria-pressed") !== String(on)) b.setAttribute("aria-pressed", String(on)); });
     const rows = ws.querySelector('[data-r80-dyn="rows"]');
     const focusRow = b => { ws.querySelectorAll(".r80-row").forEach(r => r.tabIndex = -1); b.tabIndex = 0; b.focus({ preventScroll: true }); };

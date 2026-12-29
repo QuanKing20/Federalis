@@ -352,7 +352,7 @@ function rkTerrain(d){
    ${short?"":`<button class="pc-team${team.left?" active":""}" onclick="precinctTeam('${k}')" ${team.reason?"disabled":""}>${team.left?`Team active through ${qlab(s.precinctUntil[k])}`:`Field team · ${mny(team.cost)}${team.reason?" ("+team.reason+")":""}`}</button>`}
    </div>`
  }).join("")}</div>
- <p>${full?"Schedule full. ":""}${d.pres?"Or spend slots on one kind of place at a time: a tour goes through several states in a quarter. Presence is how strong your campaign is in such places across the country, from 0 to 100.":"Or spend slots one area at a time: reach is how much of it your campaign has covered."}${short?` A field team (${mny(short.cost)}) keeps ${d.pres?"presence":"reach"} from fading for two quarters: ${short.reason}.`:""}</p></section>`
+ <p>${full?"Schedule full. ":""}${d.pres?"Or spend slots on one kind of place at a time: a tour goes through several states in a quarter. Presence is how strong your campaign is in such places across the country, from 0 to 100"+(Object.values(s.pr).every(v=>v<.05)?"; it starts near zero because this campaign has not toured yet.":"."):"Or spend slots one area at a time: reach is how much of it your campaign has covered."}${short?` A field team (${mny(short.cost)}) keeps ${d.pres?"presence":"reach"} from fading for two quarters: ${short.reason}.`:""}</p></section>`
 }
 function rkC(d){
  const {C}=d;if(!d.inR)return rkOut(d);

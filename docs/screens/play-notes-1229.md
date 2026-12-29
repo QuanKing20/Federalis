@@ -40,3 +40,29 @@ double-click on a real PC, other states and offices.
 - Stories choice cards end at different heights.
 - Elections: "Raise money" and "Meet voters" appear twice, once as one step (1 slot) and once as a plan (2 slots); "within the margin" and "points" are not explained on the page.
 - Meetings: "Leave it there" and "What do you say?" show only when the window is tall; an empty place after five answers.
+
+# One career by hand, creation through two elections (2026-12-29, second play)
+
+Rafael Ortega, Republican, Wisconsin State Assembly, seed 41. Every choice made by hand through the real launcher. Elected again in November 2028 (58.7%) and November 2030 (59.2%). 48 faults noted, about 35 fixed; tests in `tests/hand-played-1229.test.js`.
+
+## What was confusing, slow or boring, and what changed
+- The same event came as two cards, or twice in the quarter report: joined, said once.
+- Numbers did not add up beside each other (rounded money, 28 of 32 then 29 of 33, blocs short of the whole chamber): fixed at the source.
+- "It failed, 49 to 47" did not say that 50 were needed; vetoes and leaders' reasons were cut or unclear: whole sentences now.
+- A hearing already set was lost when the session ended; a bill with four in five members behind it was pulled for want of a push; a safe floor vote interrupted the desk. All three changed; rules in `docs/research/legislative-procedure.md`.
+- Filing a bill again threw the player off the desk; it stays open.
+- A clear desk had a half-empty calendar box; work comes first, the calendar is one line.
+- A group asked for a pledge on the player's own bill (a free win): no longer.
+- The first law was reported as taking one quarter instead of six.
+
+## Found after the play, while photographing
+- A finished story opened from the quarter report showed another story.
+- On the first day the Stories page title lay over a card and the page said nothing was waiting while the desk had a decision: new first-day page.
+
+## Not fixed here, sent to the systems thread
+- A minimum-wage rise lowers the income of every fifth of households, the lowest included.
+- Wisconsin's lower house is called State House, not State Assembly.
+- Ohio shows its lieutenant governor's office as empty on the first day.
+
+## Small things left
+- Notices cover a name or button for a few seconds. The start menu has an empty band at 1440. Members outside the leadership can show initials, because new portraits are stopped.
