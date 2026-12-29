@@ -3,9 +3,9 @@
 const test = require("node:test"), assert = require("node:assert/strict"), { runtime, ROOT } = require("./lib/desktop-runtime.js");
 test("a player who lost, came back and later retires is not told about the old loss on the last day or after it", () => {
   let seen = 0;
-  for (const sd of [10, 9, 24, 23, 11, 12, 13, 14, 15, 16]) {
+  for (let sd = 7; sd < 60; sd++) { // the first Vermont career that loses its seat and wins it back
     const run = runtime(ROOT);
-    const back = run(`render=()=>{};startFresh();newGame({st:"PA",pt:"D",sd:${sd},nm:"Nora Whitlock",start:"office",age:44,se:"comp",bg:"teacher",pri:["edu","hlt"]});G.intro=0;MN.on=0;
+    const back = run(`render=()=>{};startFresh();newGame({st:"VT",pt:"D",sd:${sd},nm:"Nora Whitlock",start:"office",age:44,se:"comp",bg:"teacher",pri:["edu","hlt"]});G.intro=0;MN.on=0;
       (()=>{let lost=0;for(let i=0;i<32;i++){if(G.off<0){for(const it of G.inbox.filter(x=>x.st=="open"&&x.k=="run"))for(let k=0;k<3;k++)inboxAct(it.id,"pet");if(G.run!="seat"&&legal("seat").ok&&avail("seat",NEXTY()).ok)setRun("seat")}
       if(G.camp)for(let k=0;k<3;k++)fund();tick(1);G.en=null;G.mm=[];if(!lost&&G.off<0){lost=1;globalThis.S1=officeSituation()}if(lost&&G.off>=0)return 1}return 0})()`);
     if (!back) continue;
