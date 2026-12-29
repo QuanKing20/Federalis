@@ -61,7 +61,7 @@ const rkDoW=(C,k)=>({fund:"Raise money",vol:doorRace(C)?"Knock on doors":"Send v
 function rkMoves(d){
  const {C,s}=d,out=[],cash=G.cash,cap=G.cap,add=(o)=>out.push(o),slotWhy=cap<1?"No schedule slot is left this quarter.":"";
  add({k:"fund",grp:"Money",t:"Fundraise",d:"A slot of calls and dinners; raises campaign funds. "+rushHint(),price:"1 slot",act:"fund()",off:cap<1,why:slotWhy});
- for(const [k,t0,dsc] of [["rec","Record ads","Build favorability on your record; half of the exposure fades each quarter. Buttons show points gained now → "+(d.primary?"by the primary":"on election day")+"."],["att","Contrast ads",`Hit ${d.opp?esc(d.opp.nm.split(" ").slice(-1)[0]):"your opponent"}’s weak point; it backfires if there is none.`],["fld","Field organization",fieldNote(C)]]){
+ for(const [k,t0,dsc] of [["rec","Record ads","Build favorability on your record; half of the exposure fades each quarter. Buttons show points gained now → "+(contestedPrimary(C)?"by the primary":"on election day")+"."],["att","Contrast ads",`Hit ${d.opp?esc(d.opp.nm.split(" ").slice(-1)[0]):"your opponent"}’s weak point; it backfires if there is none.`],["fld","Field organization",fieldNote(C)]]){
   const blocked=k==="att"&&!d.opp;
   const row=adTiers(C).map(t=>{if(k==="fld"){const p=fieldOffer(C,s,t);return {cost:mny(p.cost),see:fieldOutlook(C,t),lab:fieldOfferLabel(p,fieldOutlook(C,t)),act:`fieldBuy(${t})`,off:!!p.reason,why:p.reason,tip:p.reason?"":outlookTip(fieldOutlook(C,t)).trim()}}return {cost:mny(d.A(t)),see:blocked?null:adOutlook(C,k,t,"nat",d.opp),lab:mny(d.A(t))+(blocked?"":t===3&&nidGain(C,k,t,"nat",d.opp)!=null?" · +"+f1(nidGain(C,k,t,"nat",d.opp))+" recognition":adTail(adOutlook(C,k,t,"nat",d.opp))),act:`adBuy('${k}',${t})`,off:blocked||cash<d.A(t),why:blocked?rkNoTarget(d):cash<d.A(t)?`You have ${mny(cash)} in hand.`:"",tip:blocked?"":outlookTip(adOutlook(C,k,t,"nat",d.opp)).trim()}});
   add({k,grp:"Money",t:t0,d:blocked?rkNoTarget(d):dsc,price:"money",tiers:row})}
@@ -116,7 +116,7 @@ function rkHero(){try{
  const out=G.off<0;if(out)race=noOfficeTxt();else if(!(G.run&&G.run!="none"))race="No campaign declared.";if(R&&G.run&&G.run!="none"){race=R.C?esc(rkRaceName(R.C)):"No campaign declared.";if(R.C&&R.C.ph!=="prim"&&me.p!=="I"&&nid<35)race=(G.camp&&!G.camp.dead&&inRace(G.camp)&&+ST.elx===1?"":race+". ")+"Few know your name yet; most vote by party.";const b=pwBallot(R),y=b&&b.cands?b.cands.find(c=>c.you):null;if(y){poll=`<div class="elh-fig"><b>${Math.round(y.sh)}%</b><small>${b.prim?"primary support":"ballot support"}</small></div>`}}
  const E=G.en,mineWon=E&&E.mine&&E.w===me.nm,after=E&&E.mine&&!E.sp&&E.w&&G.n.q-((E.yr-2027)*4+3)<=1&&G.n.q>=(E.yr-2027)*4+3?`<p class="elh-last"><b>${mineWon?`You won the ${E.yr} election`:E.myShare!=null?`You lost the ${E.yr} election to ${esc(E.w)}`:`${esc(E.w)} won the ${E.yr} election without you on the ballot`}</b>${E.myShare!=null?` with ${f1(E.myShare)}% of the vote`:""}. <button type="button" class="lnk" onclick="document.querySelector('.official-result')?.scrollIntoView({block:'start'})">See the full result</button></p>`:"";
  const m=slotMax(),live=G.camp&&!G.camp.dead&&inRace(G.camp)&&+ST.elx===1;
- return`<section class="el-hero${live&&!after?" el-hero-slim":""}" aria-label="Campaign headquarters"><button class="lnk elh-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me,150)}</button><div class="elh-t"><small class="elh-kick">Campaign headquarters · ${esc(qlab(G.n.q))}</small><h2>${esc(me.nm)}</h2><p>${esc(OFF())}${G.home&&G.off!==2?" · "+esc(sn(G.home)):""}. ${race}</p>${after}</div><div class="elh-figs">${poll}${out&&!live?"":`<div class="elh-fig"><b>${nid}%</b><small>name recognition</small></div>`}${live&&!(+ST.elx===1&&G.cap>0)/* the plans below carry both, with what each is worth */?`<div class="elh-go"><button type="button" onclick="fund()" ${G.cap<1?'disabled title="No schedule slot is left this quarter."':""}>Raise money <small>(1 slot)</small></button><button type="button" class="s" onclick="document.querySelector('.trail-map')?.scrollIntoView({block:'center'})">Meet voters</button></div>`:""}</div></section>`}catch(e){return""}}
+ return`<section class="el-hero${live&&!after?" el-hero-slim":""}" aria-label="Campaign headquarters"><button class="lnk elh-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me,150)}</button><div class="elh-t"><small class="elh-kick">Campaign headquarters · ${esc(qlab(G.n.q))}</small><h2>${esc(me.nm)}</h2><p>${esc(OFF())}${G.home&&G.off!==2?" · "+esc(sn(G.home)):""}. ${race}</p>${after}</div><div class="elh-figs">${poll}${out&&!live?"":`<div class="elh-fig"><b>${nid}%</b><small>name recognition${G.off===1&&!live?" in "+esc(sn(G.home)):""}</small></div>`}${live&&!(+ST.elx===1&&G.cap>0)/* the plans below carry both, with what each is worth */?`<div class="elh-go"><button type="button" onclick="fund()" ${G.cap<1?'disabled title="No schedule slot is left this quarter."':""}>Raise money <small>(1 slot)</small></button><button type="button" class="s" onclick="document.querySelector('.trail-map')?.scrollIntoView({block:'center'})">Meet voters</button></div>`:""}</div></section>`}catch(e){return""}}
 function rkFrame(v,body){
  const look=CD.open&&G.camp&&!G.camp.dead&&inRace(G.camp)&&!CD.ask;/* looking at another office: the choice is the page, the race waits below it */
  return`<div class="rkv rkv-${"abc"[v-1]}${look?" rk-looking":""}" data-rk="${v}"><div class="rk-switch" role="group" aria-label="Elections layout (comparison build)">${[1,2,3].map(i=>`<button type="button" class="${i===v?"on":""}" aria-pressed="${i===v}" onclick="stSet('elx',${i})">${esc(RKN[i])}</button>`).join("")}<button type="button" aria-pressed="false" onclick="stSet('elx',0)" data-t="Return to the shipped Elections screen">Original</button></div>${CD.ask&&cdStepH()||rkHero()}${!G.camp&&!CD.ask?rkNext():""}${body}</div>`}
@@ -187,7 +187,7 @@ function rkKeep(d,k){if(!RKDO[k]||d.ph.left<1)return null;const t=campKeep(d.C,R
 function rkLate(d,m){const C=d.C;if(d.ph.left<2||(m.k==="att"&&!d.opp))return"";const o=m.k==="fld"?fieldOutlook(C,2,1):adOutlook(C,m.k,2,"nat",d.opp,1),now=m.see&&m.see[2];return o&&now&&o.fin>=now.fin+.1?`. In the last quarter, ${esc(m.tiers[2].cost)} would add ${rkPts(o.fin)}`:""}
 const rkPts=v=>Math.abs(v)>=.05?sg(v):v>0?"&lt;0.1":"0";
 function rkCard(d,m,top){
- const C=d.C,by=d.primary?"by the primary":"by election day",o=rkTry(d,m.k);let line=m.d,gain="",also="";
+ const C=d.C,by=contestedPrimary(C)?"by the primary":"by election day",o=rkTry(d,m.k);let line=m.d,gain="",also="";
  const fig=(l,v,u,c,cls,bar)=>`<dl class="${cls}"><dt>${l}</dt><dd>${v}${u?` <i>${u}</i>`:""}</dd>${c?`<dd class="cp-l">${c}</dd>`:""}${bar!=null?`<dd class="cp-bar" aria-hidden="true"><span style="width:${cl(bar,0,100).toFixed(0)}%"></span></dd>`:""}</dl>`;
  const keep=o?rkKeep(d,m.k):null;
  if(o)gain=keep!=null?fig("If you keep it up",rkPts(keep),"points",`every quarter ${by.replace("by ","until ")}; this quarter alone ${rkPts(o.fin)}`,"cp-up",keep/top*100):fig("Your share",rkPts(o.fin),"points",`${by}${Math.abs(o.now-o.fin)>=.05?`; ${rkPts(o.now)} today`:""}`,o.fin<-.05?"cp-dn":"cp-up",o.fin>0?o.fin/top*100:0);
@@ -317,54 +317,19 @@ function rkStatePanel(d){
  const R=rkStates(d),K=rkSelId(d,R);
  const r=R[K],near=Math.abs(r.mg)<5;
  return`<div class="rk-sp" aria-live="polite"><div><small>Selected state</small><h4>${esc(sn(K))}</h4><p class="rk-fine">${r.ev} electoral votes</p></div><div><b class="rk-num sm">${f1(r.sh)}%</b><small class="rk-fine">${d.C.ind?"your decided-voter share":"your party’s two-party polling"}</small><small class="rk-fine">${r.win?"Ahead":"Behind"} by ${f1(Math.abs(r.mg))} points${near?" · within five points":""}</small></div><div class="rk-mv-b">${campaignAdButton(d.C,"rec",1,d.opp,K,"Record ads · ")} ${campaignAdButton(d.C,"att",0,d.opp,K,"Contrast ads · ")}</div></div>`}
-// Deterministic vector panoramas. Drawing them never advances the simulation RNG.
-function precinctScene(k){
- const urban=k==="u",town=k==="s",id="pc-"+k;
- const sky=urban?["#172c51","#ac707b","#ffce88"]:town?["#254464","#bd8381","#ffd293"]:["#244456","#9b9b82","#f5bf7f"];
- let art="";
- const rect=(x,y,w,h,c)=>{art+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`};
- const path=(d,c)=>{art+=`<path d="${d}" fill="${c}"/>`};
- const circle=(x,y,r,c)=>{art+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`};
- const tree=(x,y,r,c)=>{rect(x-1,y-r*2,2,r*2,c);circle(x,y-r*2,r,c);circle(x+r*.65,y-r*1.7,r*.7,c);circle(x-r*.6,y-r*1.5,r*.8,c)};
- rect(0,0,400,108,"url(#"+id+")");
- const sun=urban?303:town?105:275;
- circle(sun,52,24,"#ffe0ac33");circle(sun,52,14,"#ffe5af");
- for(let i=0;i<14;i++)rect((i*83)%380,12+i*3,15+(i*9)%50,1.4,"#ffd4aa42");
- path("M0 71Q55 35 120 63T220 62T320 62T420 62V108H0Z","#55596c");
- if(urban){
-  for(let i=0;i<28;i++)rect(i*15,34+i*19%33,14,70,"#39455c");
-  for(let i=0;i<16;i++){
-   const x=25*i,y=16+(i*31)%52,w=19+i%5;
-   rect(x,y,w,92-y,"#182941");rect(x+w-4,y,4,92-y,"#36405a");
-   rect(x+4,y-4,w-10,4,"#202c43");if(i%3===0)rect(x+7,y-14,1,14,"#182941");
-   for(let j=y+4;j<87;j+=6)for(let m=3;m<w-5;m+=5)rect(x+m,j,2.6,3,(i+j+m)%4<2?"#ebbb75":"#455674");
-  }
-  rect(0,89,400,19,"#233d55");
-  for(let i=0;i<90;i++)rect(i*71%395,90+i*7%18,4+i%12,1,i%5?"#576586":"#efba7c");
- }else if(town){
-  for(let i=0;i<30;i++)tree(14*i,82,5+i%6,"#303c4b");
-  for(let i=0;i<7;i++){
-   const x=i*64-11,y=63+i%3*5;
-   rect(x,y,52,35,i%2?"#906055":"#505569");rect(x+37,y-14,6,15,"#533f44");
-   path(`M${x-4} ${y+2}l17 -17h29l16 17Z`,"#17283c");
-   path(`M${x} ${y+1}l12 -13l12 13v29h-24Z`,"#374257");
-   for(let j=0;j<3;j++)rect(x+6+j*17,y+6,8,10,"#f7cc87");
-   rect(x+9,y+5,1,12,"#594c4b");rect(x+23,y+19,8,12,"#242c3b");tree(x+54,96,9+i%4,"#192d36")
-  }
-  rect(0,95,400,13,"#182533");rect(0,97,400,2,"#8b7064");
-  for(let i=0;i<5;i++){rect(36+i*88,51,2,45,"#192230");circle(37+i*88,51,4,"#ffdc90")}
- }else{
-  path("M0 70Q70 55 180 74T400 62V108H0Z","#405b50");
-  path("M0 103Q90 62 215 83T400 76V108H0Z","#947e4f");
-  for(let i=-8;i<12;i++)path(`M${130+i*8} 79L${140+i*41} 108h15Z`,"#4f5741");
-  rect(120,55,18,28,"#dad0ae");circle(129,55,9,"#c4baa4");
-  rect(62,62,66,25,"#873f36");path("M55 63L69 45H111L132 63Z","#293345");
-  path("M87 63L108 48L128 63V87H87Z","#a75840");rect(102,70,12,17,"#2a3034");rect(105,60,6,6,"#ffdb8d");
-  for(const x of [12,27,45,332,358,385])tree(x,92,9+x%8,"#172f33");
-  path("M0 90Q70 80 160 103T400 87V108H0Z","#243934")
- }
- return `<svg class="pc-scenery" viewBox="0 0 400 108" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset=".55" stop-color="${sky[1]}"/><stop offset="1" stop-color="${sky[2]}"/></linearGradient></defs>${art}</svg>`
-}
+// Where the campaign goes, in the poster style of character creation (printart.js): the same four tones, in the player's party color. Generic places; no randomness.
+const PC_ART={
+ u:()=>PA_C(304,46,30,3)+PA_N(17,i=>{const y=30+i*19%34;return PA_R(i*24-4,y,22,108-y,2)})+PA_N(12,i=>{const x=i*35-6,y=18+(i*31)%46,w=26+i%3*3;return PA_R(x,y,w,108-y,i%3?1:0)+(i%4===1?PA_R(x+w/2-1,y-14,2,14,0)+PA_R(x+5,y-4,w-10,4,0):PA_R(x-2,y-3,w+4,4,0))+PA_N(Math.floor((84-y)/11)+1,r=>PA_N(3,c=>PA_R(x+4+c*(w-6)/3,y+7+r*11,4.6,6,(i+r*2+c)%4===1?3:(i%3?0:1))))})
+  +PA_R(0,94,400,14,0)+PA_N(10,i=>PA_R(8+i*42,100,22,2.4,2))+PA_R(170,74,60,20,3)+PA_R(170,74,60,5,1)+PA_N(4,i=>PA_R(175+i*13.5,81,10,7,0))+PA_C(182,95,5,1)+PA_C(218,95,5,1),
+ s:()=>PA_C(92,40,28,3)+PA_P("M0 74q60-26 130-10t130-8 140 6v46H0z",2)+PA_N(4,i=>{const x=22+i*98,w=62,a=i%2;return PA_C(x+80,58,15,1)+PA_C(x+72,66,11,1)+PA_R(x+77,66,5,30,0)+PA_R(x+44,28,8,18,0)+PA_R(x,56,w,40,a?1:3)+PA_P(`M${x-7} 58l${w/2+7} -29 ${w/2+7} 29z`,0)+PA_C(x+w/2,48,4,3)+PA_R(x+7,64,15,14,0)+PA_R(x+9,66,11,10,a?3:2)+PA_R(x+w-22,64,15,14,0)+PA_R(x+w-20,66,11,10,a?3:2)+PA_R(x+w/2-6,70,12,26,0)+PA_C(x+w/2+3,84,1.2,3)})
+  +PA_R(0,95,400,13,1)+PA_N(50,i=>PA_P(`M${i*8+1} 104V91l2.6-3 2.6 3v13z`,3))+PA_R(0,95,400,2.4,3)+PA_R(0,103,400,5,0),
+ r:()=>PA_C(282,46,26,3)+PA_N(9,i=>{const a=Math.PI*(1+i/8),q=(r,t)=>(282+r*Math.cos(t)).toFixed(1)+" "+(46+r*Math.sin(t)).toFixed(1);return PA_P(`M${q(33,a-.06)}L${q(120,a-.06)}L${q(120,a+.06)}L${q(33,a+.06)}z`,3)})
+  +PA_P("M0 70q80-24 170-6t230-10v54H0z",2)+PA_P("M0 86q120-18 400-8v30H0z",1)+PA_N(9,i=>PA_L(`M${232+i*7} 80L${150+i*36} 108`,0,2.6))
+  +PA_R(122,34,22,54,3)+PA_P("M122 36a11 11 0 0 1 22 0z",0)+PA_R(122,50,22,2,1)+PA_R(122,66,22,2,1)
+  +PA_R(44,50,76,42,0)+PA_P("M36 54l14-22h64l14 22z",1)+PA_P("M66 92V48l20-18 20 18v44z",1)+PA_P("M62 50l24-22 24 22-3 3-21-19-21 19z",0)+PA_R(75,66,22,26,3)+PA_L("M76 67l20 24M96 67L76 91",0,2.4)+PA_R(81,46,10,10,3)
+  +PA_L("M352 92l8-46 8 46M355 76h10",0,2.4)+PA_N(6,i=>{const a=i*Math.PI/3,b=a+.36,p=(r,t)=>(360+r*Math.cos(t)).toFixed(1)+" "+(44+r*Math.sin(t)).toFixed(1);return PA_P(`M${p(3,a)}L${p(17,a)}L${p(17,b)}z`,0)})+PA_C(360,44,2.6,3)
+  +PA_C(18,66,14,0)+PA_C(8,74,12,0)+PA_R(14,74,5,20,0)+PA_L("M0 100h400",0,1.6)+PA_N(14,i=>PA_R(6+i*30,94,3,14,0))};
+function precinctScene(k){return`<svg class="pc-scenery" viewBox="0 0 400 108" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="${paVars(G.me&&G.me.p)}"><rect width="400" height="108" fill="var(--t4)"/>${PC_ART[k]()}</svg>`}
 function rkTerrain(d){
  const s=d.s;if(!s)return "";
  const full=G.cap<1,plans=RKT.map(([k])=>precinctPlan(d.C,s,k)),short=!plans.some(t=>t.left||t.reason!==plans[0].reason)&&/^you need /.test(plans[0].reason||"")?plans[0]:null;

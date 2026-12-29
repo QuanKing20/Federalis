@@ -135,6 +135,13 @@ test("People, Office, Chamber and Elections: short lists, faces, folds", { timeo
       assert.equal(r.norel, "true"); assert.ok(r.who > 20); assert.ok(r.g.filter(x => /^(Agree|Differ) on [a-z]/.test(x)).length >= r.who - 1, JSON.stringify([r.who, r.g.length, r.g.filter(x => !/^(Agree|Differ) on [a-z]/.test(x))]));
       assert.deepEqual(r.cols, ["Name", "Party", "Role", "Wing", "You and them"]); assert.equal(r.same, true, "drawing the list changes nothing"); assert.doesNotMatch(r.side, /\d+ each/i); assert.match(r.mv, /what helped you:/);
     });
+    await t.test("plan gains name the right vote, prints stand where no face does, and the picture on the desk is named", async () => {
+      const r = await p.evaluate(() => { const out = {}; newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "office" }); for (let i = 0; i < 3; i++) { if (G.en) enClose(); G.mm = []; tick(1); } if (!G.camp) startCampaign("seat"); const C = G.camp, clean = h => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "); C.ph = "prim"; const m = G.leg.find(m => m.p === "D" && !m.P); C.hop[G.me.p] = [G.me]; out.alone = clean(campaignBriefH(C, null, null, 1)); C.cs[m.id] = csNew(C, m); C.hop[G.me.p] = [G.me, m]; out.two = clean(campaignBriefH(C, null, null, 1));
+        out.art = ["u", "s", "r"].map(k => precinctScene(k)); out.tile = dkArt({ tag: "Executive", t: "Budget season: FY2028" }); out.none = [dkArt({ tag: "Executive", t: "Budget", face: G.me }), dkArt({ tag: "Note", t: "Something else" })]; out.who = sayWho({ nm: "Cliff Hart" }, "A treaty ally asks.\n\nVice President Cliff Hart: “Send the ships.”"); out.grp = clean(grpRows()); G.off = 1; out.nat = Math.round(natKnown("pres") * 100); return out; });
+      assert.match(r.alone, /by election day/); assert.doesNotMatch(r.alone, /by the primary/); assert.match(r.two, /by the primary/);
+      for (const a of r.art) { assert.match(a, /fill="var\(--t3\)"/); assert.doesNotMatch(a, /undefined|NaN/); } assert.match(r.tile, /<svg/); assert.deepEqual(r.none, ["", ""]);
+      assert.equal(r.who, "Vice President Cliff Hart"); assert.match(r.grp, /yet: .+ change that\./); assert.ok(r.nat > 40 && r.nat < 80, "a governor is less known nationally than at home: " + r.nat);
+    });
     assert.deepEqual(errs, []);
   } finally { await b.close(); g.server.close(); }
 });
