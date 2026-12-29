@@ -80,9 +80,9 @@
   function rowHtml(m, ch, sel, i) {
     const ro = roleOf(m, ch), st = seatsOf(m, ch), p = party(m);
     return `<li><button type="button" class="r80-row${sel === m.id ? " on" : ""}${ro ? " r80-lead-" + ro.k : ""}" data-r80-row="${m.id}" data-person="${m.id}" data-party="${p}" data-trust="${m.rv ? "rival" : personTrust(m)}" aria-pressed="${sel === m.id}" tabindex="${i === 0 ? 0 : -1}" onclick="S80open(${Number(m.id)})">` +
-      `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${safe(jobSay(m) || "Public life")} · ${servedSay(m)}</small></span>` +
+      `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${safe(jobSay(m) || "Public life")}${m.st && /^US/.test(ch) ? " · " + safe(typeof sn === "function" ? sn(m.st) : m.st) : ""}${PSORT === "seniority" || !servedYrs(m) ? " · " + servedSay(m) : ""}</small></span>` +
       `<span class="r80-party" data-party="${p}"><i>${p}</i>${partyWord(p)}</span>` +
-      `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}" title="${safe(ro.t)}">${safe(/^Chair, .{17,}/.test(ro.t) ? ro.t.split(" & ")[0] : ro.t)}</em>` : `<span class="r80-dim">${st.length ? st.length + " committee" + (st.length === 1 ? "" : "s") : "No committee seat"}</span>`}</span>` +
+      `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}" title="${safe(ro.t)}">${safe(/^Chair, .{17,}/.test(ro.t) ? ro.t.split(" & ")[0] : ro.t)}</em>` : `<span class="r80-dim" title="${safe(st.join(", ") || "No committee seat")}">${CATS[m.cat] ? "Works on " + safe(CATS[m.cat]) : "Member"}</span>`}</span>` +
       `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m))}</span>` +
       `${relCell(m)}${lvCardH(m, { row: 1 })}</button></li>`;
   }
@@ -96,14 +96,16 @@
       // the two leaders and the chairs are pictured in the band above the list; the rail repeats them only when the band has no pictures
       (document.querySelector("header.scene .people-strip") ? "" : person(ld.lead, LEADN[ch] || "Leader") + person(ld.min, "Minority leader")) +
       `<button type="button" class="r80-grp${g.k === "lead" ? " on" : ""}" data-r80-grp="lead" aria-pressed="${g.k === "lead"}"><span>All leaders and chairs</span><b>${all.filter(m => roleOf(m, ch)).length}</b></button></section>`;
-    h += `<section class="r80-sec" aria-label="Committees"><h3 class="r80-h">Committees <small>${cats.length}</small></h3>` + (cats.length ? cats.map(c => {
+    // every committee the same size: the number is said once
+    const even = cats.length > 1 && cats.every(c => (c.mem || []).length === (cats[0].mem || []).length);
+    h += `<section class="r80-sec" aria-label="Committees"><h3 class="r80-h">Committees <small>${even ? (cats[0].mem || []).length + " members each" : cats.length}</small></h3>` + (cats.length ? cats.map(c => {
       const ch0 = who(c.chair), on = g.k === "cm" && String(g.id) === String(c.id), mine = (c.mem || []).includes(0);
-      return `<button type="button" class="r80-grp${on ? " on" : ""}" data-r80-grp="cm" data-gid="${safe(c.id)}" aria-pressed="${on}"><span>${safe(c.nm)}${mine ? ' <em class="r80-you">your seat</em>' : ""}<small>${ch0 ? "Chair " + safe(ch0.nm) : "No chair"}</small></span><b>${(c.mem || []).length}</b></button>`;
+      return `<button type="button" class="r80-grp${on ? " on" : ""}" data-r80-grp="cm" data-gid="${safe(c.id)}" aria-pressed="${on}"><span>${safe(c.nm)}${mine ? ' <em class="r80-you">your seat</em>' : ""}<small>${ch0 ? "Chair " + safe(ch0.nm) : "No chair"}</small></span>${even ? "" : `<b>${(c.mem || []).length}</b>`}</button>`;
     }).join("") : `<p class="r80-note">This chamber has no standing committees.</p>`) + `</section>`;
     const facs = new Map(); all.forEach(m => { const k = facKey(m); const e = facs.get(k) || { k, n: facName(m), c: 0 }; e.c++; facs.set(k, e); });
     h += `<section class="r80-sec" aria-label="Wings and factions"><h3 class="r80-h">Wings <small>${facs.size}</small></h3>` + [...facs.values()].sort((a, b) => b.c - a.c).map(f => { const on = g.k === "fac" && g.id === f.k; return `<button type="button" class="r80-grp${on ? " on" : ""}" data-r80-grp="fac" data-gid="${safe(f.k)}" aria-pressed="${on}"><span>${safe(f.n)}</span><b>${f.c}</b></button>`; }).join("") + `</section>`;
     const caus = G.cau || [];
-    h += `<section class="r80-sec" aria-label="Caucuses"><h3 class="r80-h">Caucuses <small>${caus.length}</small></h3>` + (caus.length ? caus.map(c => { const on = g.k === "cau" && String(g.id) === String(c.id); return `<button type="button" class="r80-grp${on ? " on" : ""}" data-r80-grp="cau" data-gid="${safe(c.id)}" aria-pressed="${on}"><span>${safe(c.nm)}${c.bip ? "<small>Bipartisan</small>" : ""}</span><b>${(c.mem || []).length}</b></button>`; }).join("") : `<p class="r80-note">No caucuses have formed yet. They appear as members share concerns.</p>`) + `</section>`;
+    if (caus.length) h += `<section class="r80-sec" aria-label="Caucuses"><h3 class="r80-h">Caucuses <small>${caus.length}</small></h3>` + (caus.length ? caus.map(c => { const on = g.k === "cau" && String(g.id) === String(c.id); return `<button type="button" class="r80-grp${on ? " on" : ""}" data-r80-grp="cau" data-gid="${safe(c.id)}" aria-pressed="${on}"><span>${safe(c.nm)}${c.bip ? "<small>Bipartisan</small>" : ""}</span><b>${(c.mem || []).length}</b></button>`; }).join("") : `<p class="r80-note">No caucuses have formed yet. They appear as members share concerns.</p>`) + `</section>`;
     return h;
   }
   // Honest empty states, each says why the list is empty and what to do.
@@ -238,7 +240,7 @@
     const band = document.querySelector("header.scene > .people-band"); if (band && band.dataset.band !== d.ch && typeof peopleBandH === "function") { const h = peopleBandH(d.ch); if (h) band.outerHTML = h; }
     set("rail", railHtml(d));
     // what to do here: open a file, and the two first people worth it
-    const mine = chOf(G.me) === d.ch, met = d.all.some(m => history(m) > 0 || m.rv), lead = who(d.ld.lead), cands = mine && !(G.me.al && G.me.al.mt) && typeof mtCands === "function" && G.n.q - (((G.me.al || {}).mq) == null ? -9 : G.me.al.mq) >= 4 ? mtCands() : [];
+    const mine = chOf(G.me) === d.ch, met = d.all.filter(m => history(m) > 0 || m.rv).length >= 4 || PSORT === "trust" || S.hist === "rec", lead = who(d.ld.lead), cands = mine && !(G.me.al && G.me.al.mt) && typeof mtCands === "function" && G.n.q - (((G.me.al || {}).mq) == null ? -9 : G.me.al.mq) >= 4 ? mtCands() : [];
     ws.dataset.norel = String(!met);
     const why = G.off === 1 || G.off === 2 ? "The chairs decide if your requests are heard." : G.me.cit && !G.me.held ? "Allies in your own party make you a stronger candidate." : "Open a row to read their file and ask for a meeting.";
     // a private citizen begins with their own side: that party's leader, whichever chair they hold

@@ -641,7 +641,7 @@ function officeCaseH(){
  const iss={};C.forEach(c=>iss[c.iss]=(iss[c.iss]||0)+1);
  const top=Object.entries(iss).sort((a,b)=>b[1]-a[1])[0];
  return`<section class="c office-casework" aria-label="Constituency casework"><h3>Casework</h3>
-  <p class="m">${helped?`${helped} resident${helped===1?"":"s"} helped`:"No case taken up yet"}${working?` · ${working} in progress`:""}${waiting?` · ${waiting} still waiting`:""}${upset?` · ${upset} disappointed`:""}.${top?` Most letters concern ${CATS[top[0]]}.`:""}</p>
+  <p class="m">${helped?`${helped} resident${helped===1?"":"s"} helped`:"No case taken up yet"}${working?` · ${working} in progress`:""}${waiting?` · letters wait on your desk`:""}${upset?` · ${upset} disappointed`:""}.${top?` Most letters concern ${CATS[top[0]]}.`:""}</p>
   ${howH(`Taking a case is a favor a resident remembers; a pledge is binding for six quarters. Letters that go unanswered are noticed.`)}</section>`}
 // The strongest thing on record behind a mark for or against the player, as it was written down when it happened.
 function pubWhy(k,v){const e=(G.pub||[]).filter(e=>e.k===k&&e.t&&wt(e)*v>0).sort((a,b)=>Math.abs(wt(b))-Math.abs(wt(a)))[0],t=e?e.t.replace(/\.$/,""):(v>0?"Helped by ":"Hurt by ")+(OFFICE_DRIVER[k]||k);return`${t}${e?` (${qlab(e.q)})`:""}`}

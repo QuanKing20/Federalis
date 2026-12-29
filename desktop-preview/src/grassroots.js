@@ -103,7 +103,7 @@ function grPetitionH(){
     <span><strong>${m.title}</strong><span>${cost}</span></span>
     <span class="fd-gain">${m.id==="vol"&&oo().org<4?"Locked":"+"+m.n}</span>
     <span class="fd-note">${m.note}</span>
-    <span class="fd-after">${m.lock?m.lock:after>=need?"Meets target":after+" total"}</span>${m.lock?"":`<span class="fd-go">Collect now</span>`}
+    <span class="fd-after">${m.lock?m.lock:after>=need?"Meets target":"brings you to "+after}</span>${m.lock?"":`<span class="fd-go">Collect now</span>`}
   </button>`
  };
  return `<section class="pet-card fd" id="petition" aria-label="Petition drive">
