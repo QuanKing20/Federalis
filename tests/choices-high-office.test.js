@@ -106,3 +106,11 @@ test("a department rule: approving, softening and shelving it each begin with wh
     else for (const x of [fin, soft]) assert.match(x, /The department adopts the rule/, at);
   }
 });
+
+test("a foreign crisis: every answer says what it is for, before and after forces are sent", () => {
+  const g = pres(), read = extra => JSON.parse(g.run(`JSON.stringify((()=>{const s=G.sx.st.find(x=>x.k=="frc"&&x.open);${extra}G.cap=4;CXC.clear();return sxStatus(s).a.opts.filter(o=>!o.lock).map(o=>[o.id,chxBodyH(chxNow("s:"+s.id+":"+o.id),o.l).replace(/<[^>]+>/g," ").replace(/\\s+/g," ").trim()])})())`));
+  g.run(`G.sx.st.forEach(s=>s.open=0);sxAsk(STY.frc.mk(),0)`);
+  const a = read(""), b = read(`s.d.res="deploy";s.d.wp=1;s.d.wpd=0;s.d.dq=G.n.q-1;s.stg=1;`);
+  assert.deepEqual(a.map(x => x[0]).filter(x => /sanction|talks|intel|wait/.test(x)).length, 4); assert.deepEqual(b.map(x => x[0]), ["auth", "own", "recall"]);
+  for (const [id, t] of [...a, ...b]) { assert.ok(t.length > 20, id + ": " + t); assert.doesNotMatch(t, /^\W*Sets something in motion/, id); }
+});
