@@ -405,7 +405,7 @@ if(typeof STY!=="undefined"&&STY.frc){
   r.body=`${r.body} ${know}${adv.length?" "+adv.join(" "):""}`;
   const wait=r.opts.findIndex(o=>o.id==="wait"),add=[];
   if(!d.cons)add.push({id:"cons",l:"Consult the leaders of Congress first (1 slot)",lock:sxLock(G.cap>=1,"your schedule is full")});
-  if(!d.know)add.push({id:"intel",l:"Ask for a fresh intelligence assessment (1 slot)",lock:sxLock(G.cap>=1,"your schedule is full")});
+  if(!d.know)add.push({id:"intel",l:"Ask for fresh intelligence (1 slot)",lock:sxLock(G.cap>=1,"your schedule is full")});
   r.opts.splice(wait<0?r.opts.length:wait,0,...add);return r};
  const fx0=STY.frc.act;STY.frc.act=function(s,oid){const d=s.d;
   if(PLPRES()&&!d.res&&d.truth!=null){const f=frInit();

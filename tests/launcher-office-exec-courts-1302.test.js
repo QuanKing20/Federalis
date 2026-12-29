@@ -209,3 +209,13 @@ test("a President's desk opens on the bill that lapses this quarter, says plainl
     assert.match(r.press, /the nation/); assert.doesNotMatch(r.press, /review: Ohio/); assert.match(r.rec, /“Family Support Act”\| You left it undecided\. Became law/); assert.doesNotMatch(r.rec, /closed:|Decision:/); assert.deepEqual(p.errs, []);
   });
 });
+
+test("a crisis names all six answers in the first view at 1280x720, and says what silence does", async () => {
+  await run(30918, async (b, game) => { const p = await open(b, game, "office", 0);
+    await p.evaluate(() => { G.off = 2; syncSeat(); setExec("pres", G.me); exStale(); officeStaffing(); for (let i = 0; i < 3; i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.mm = []; msg = ""; QREP = null; G.bills.forEach(x => { if (x.st === "exec") x.st = "committee"; }); G.sx.st.forEach(s => { s.open = 0; s.pend = 0; }); frInit().ks = ["border", "cyber", "oil"];
+      const c = STY.frc.mk(); if (!G.sx.st.includes(c)) G.sx.st.push(c); if (!c.pend) sxAsk(c, 1); DKS = null; tab = "Office"; render(); });
+    await wait(900);
+    const r = await p.evaluate(BAR => ({ bar: eval(BAR), a: [...document.querySelectorAll(".office-ask .opts>.chx>button")].map(e => [e.textContent, Math.round(e.getBoundingClientRect().top)]), t: document.querySelector(".office-ask").textContent }), BAR);
+    assert.equal(r.a.length, 6, JSON.stringify(r.a)); r.a.forEach(x => assert.ok(x[1] + 22 < r.bar, x[0] + " at " + x[1])); assert.match(r.t, /If you give no answer: *The crisis stays on your desk/); assert.doesNotMatch(r.t, /nobody holds it against you/); assert.deepEqual(p.errs, []);
+  });
+});
