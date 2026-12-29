@@ -47,3 +47,9 @@ test("someone who has only lost never won office, and everybody's painting is th
   const r = J(g, `(()=>{const L=Object.values(G.pool).filter(m=>!m.P&&m.out&&!m.yrs&&!chOf(m)&&!(m.car||[]).some(e=>/^(?:Elected|Became|Moved|Comeback|Appointed)/.test(e.t)));const F=${ALL}.filter(m=>castFaceOf(m.id)).map(m=>{const e=pfIdx().get(castFaceOf(m.id));return pfFile(m)===e.i+pfStages(e)[pfBandOf(ageOf(m))]});return{n:L.length,bad:L.filter(m=>/first won office/.test(bioOf(m))).length,f:F.length,ok:F.filter(Boolean).length}})()`);
   assert.ok(r.n > 0); assert.equal(r.bad, 0); assert.ok(r.f > 50); assert.equal(r.ok, r.f);
 });
+test("losing again does not move the year somebody first won office", () => {
+  const g = start("OH", 14), r = J(g, `(()=>{const m=Object.assign(freshFor("SH",0,"D"),{yrs:1});delete m.fw;const C={ch:"SH"};G.n.q=2;regCand(C,m);const a=firstYr(m);m.out={q:3,how:"defeated"};const b=firstYr(m);G.n.q=9;regCand(C,m);m.out={q:11,how:"defeated"};return[a,b,firstYr(m)]})()`);
+  assert.equal(r[0], r[1]); assert.equal(r[1], r[2], "still " + r[0]);
+  const o = J(g, `(()=>{const m=Object.assign(freshFor("SH",0,"D"),{yrs:1});delete m.fw;G.n.q=3;m.out={q:3,how:"defeated"};G.pool[m.id]=m;const a=firstYr(m);G.n.q=9;regCand({ch:"SH"},m);m.out={q:11,how:"defeated"};return[a,firstYr(m)]})()`);
+  assert.equal(o[0], o[1], "nor in a career saved before the year was stored");
+});
