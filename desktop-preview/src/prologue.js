@@ -59,7 +59,7 @@ function prEffects(i){
  if(i===2){const pp=effP(),sg=pp==="D"?-1:1,brk=NG.pa==="I"?[]:POL.map((a,k)=>[a[1],NG.pos[k]*sg]).filter(x=>x[1]<=-1.5).map(x=>x[0].toLowerCase());
   return["What your beliefs change",[prChip(wzJoin(pp,ixOf(NG.pos))),...prGw(brk.length?0:3,grpOf(NG.pos)),brk.length?prChip(`Your party will fight you on <b class="neg">${esc(pzPol(brk.slice(0,2).join(", ")))}</b>${brk.length>2?` and ${brk.length-2} more`:""}`):""]]}
  if(i===3){const b=BGS.find(x=>x.id===NG.bg)||BGS[0],n=NG.pri.length;
-  return["What your past changes",[...prGw(3),prChip(`Your <b>${esc(CATS[b.x])}</b> bills start with more trust`),prChip(n?`Voters will check <b>${n} promise${n>1?"s":""}</b>`:"No promises to keep, or to run on")]]}
+  return["What your past changes",[...prGw(3),prChip(`Your <b>${esc(CATS[b.x])}</b> bills start with more trust`)]]}
  if(i===4){const st=NG.start,L=typeof LEGSPLIT!=="undefined"&&LEGSPLIT[NG.st]&&LEGSPLIT[NG.st].H,pw=L?(L[0]==="D"?"Democrats":"Republicans"):"",mine=L&&L[0]===effP();
   return["What you walk into",[L?prChip(L[1]===L[2]?"The chamber is tied, so every vote counts":st!=="office"&&Math.abs(L[1]-L[2])<4?"The chamber is split almost evenly":`${pw} hold ${st==="office"?"":"about "}<b>${L[1]} of ${SIZES[NG.st][0]}</b> seats: ${st==="office"?"you are":NG.pa==="I"?"your caucus is":"your party is"} in the <b class="${mine?"pos":"neg"}">${mine?"majority":"minority"}</b>`):"",
    st==="office"?"":prChip(`You start with <b>${prStartMoney(st,NG.st)}</b>${st==="organizer"?", volunteers":""} and <b>${CITSTART[st].nid}%</b> name recognition`)]]}
