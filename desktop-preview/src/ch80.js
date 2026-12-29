@@ -98,7 +98,7 @@
       `<button type="button" class="r80-grp${g.k === "lead" ? " on" : ""}" data-r80-grp="lead" aria-pressed="${g.k === "lead"}"><span>All leaders and chairs</span><b>${all.filter(m => roleOf(m, ch)).length}</b></button></section>`;
     // every committee the same size: the number is said once
     const even = cats.length > 1 && cats.every(c => (c.mem || []).length === (cats[0].mem || []).length);
-    h += `<section class="r80-sec" aria-label="Committees"><h3 class="r80-h">Committees <small>${even ? (cats[0].mem || []).length + " members each" : cats.length}</small></h3>` + (cats.length ? cats.map(c => {
+    h += `<section class="r80-sec" aria-label="Committees"><h3 class="r80-h">Committees <small>${even ? (cats[0].mem || []).length + " each" : cats.length}</small></h3>` + (cats.length ? cats.map(c => {
       const ch0 = who(c.chair), on = g.k === "cm" && String(g.id) === String(c.id), mine = (c.mem || []).includes(0);
       return `<button type="button" class="r80-grp${on ? " on" : ""}" data-r80-grp="cm" data-gid="${safe(c.id)}" aria-pressed="${on}"><span>${safe(c.nm)}${mine ? ' <em class="r80-you">your seat</em>' : ""}<small>${ch0 ? "Chair " + safe(ch0.nm) : "No chair"}</small></span>${even ? "" : `<b>${(c.mem || []).length}</b>`}</button>`;
     }).join("") : `<p class="r80-note">This chamber has no standing committees.</p>`) + `</section>`;

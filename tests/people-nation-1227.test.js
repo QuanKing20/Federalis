@@ -24,7 +24,7 @@ test("People: header count and results count agree and exclude the player", asyn
       return { head: head && head.textContent, line: line && +line[1], seats, all };
     });
     assert.ok(r.head, "header summary exists");
-    assert.equal(r.head.trim(), r.seats + " colleagues", "header counts colleagues without the player");
+    assert.equal(r.head.trim(), r.seats + " colleagues and you", "header counts colleagues without the player");
     assert.equal(r.line, r.seats, "results line agrees with the header");
     assert.equal(r.all, r.seats + 1, "the player is in the chamber list, so the exclusion is real");
   } finally { await browser.close(); }
