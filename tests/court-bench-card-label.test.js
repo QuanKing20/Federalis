@@ -19,8 +19,8 @@ for (const [st, pt, sd] of [["OH", "D", 24], ["VA", "R", 33]]) {
     const cards = html.split('<div class="jus"').slice(1);
     assert.ok(cards.length > 0, st + ": the bench shows cards");
     for (const c of cards) {
-      const m = c.match(/<small class="m">Age \d+ · ([^<]+)<\/small>/);
-      if (!m) continue;
+      const m = c.match(/<small class="m">Age \d+ <span class="jus-lean">([^<]+)<\/span><\/small>/);
+      if (!m) { assert.match(c, /Vacant|vacant|open/, "a card without a lean is an open seat"); continue; }
       const label = m[1].trim();
       const profile = c.slice(0, c.indexOf("<br>"));
       const count = profile.split(label).length - 1;

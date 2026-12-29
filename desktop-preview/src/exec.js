@@ -89,6 +89,8 @@ function cfWhy(nominee,l,jud){const C=members(confirmationCh(l)).filter(x=>!x.P)
  const w=ord.map(t=>({t,x:sum[t]/C.length,k:CFW[t]||(/^The .+’s party$/.test(t)?"opposition to the "+t.slice(4):null)})).filter(o=>o.k&&o.x<-.12).sort((p,q)=>p.x-q.x).slice(0,2);
  return w.length?`${confirmationCh(l)==="SH"?"Legislators":upperOf(l)==="USS"?"Senators":"State senators"} objected mainly to ${w.map((o,i)=>i&&/^the nominee’s /.test(o.k)&&/^the nominee’s /.test(w[0].k)?o.k.replace(/^the nominee’s /,""):o.k).join(" and ")}.`:""}
 function nFail(n,m,r){const a=n.jud?null:agOf(n.l,n.ag);if(a)a.lq=G.n.q;else{const v=G.ct.vac.find(x=>x.lv==n.l&&x.i==n.seat);if(v){v.q=G.n.q;v.f=(v.f||0)+1}}news(`${m.nm} rejected for ${nLab(n)}`,`The ${upN(n.l)} voted ${r.n}–${r.y} against. Opponents: ${r.opp.map(i=>nmOf(i)).join(", ")||"a broad coalition"}. ${cfWhy(m,n.l,!!n.jud)}`,undefined,m);pub("nom",n.jud?-1:-.5,`Your nominee for ${nLab(n)} was rejected`)}
+// The nominee the staff would send up for a court: closeness to the chief executive, ability, and whether the votes are there. Pure, so the card can name the person before the choice.
+function nomStaffPick(n){const c=chief(n.l);return n.cands.map((m,i)=>{const r=cfV(m,n.l,!!n.jud),mg=(r.y-r.n)/Math.max(1,r.y+r.n);return[i,(n.jud?-Math.abs(m.ph-c.ideo)+m.cmp*.4:m.cmp*.6+m.int*.2-Math.abs(m.ideo-c.ideo)*.3)+(r.ok?.9:0)+mg*.8]}).sort((x,y)=>y[1]-x[1])[0][0]}
 function appoint(nid,idx){const E=G.ex,n=E.nom.find(x=>x.id==nid);if(!n||n.st!="pick")return"";if(!n.cands?.length)return "That nomination is no longer available.";const l=n.l,c=chief(l);
  let auto=false;
  // Staff recommendations follow what presidents and governors actually do: they name their own party's people. Cross-party cabinet members are rare (0 to 3 across a whole cabinet, PolitiFact, 10 Feb 2009), so staff cross the aisle only when none of the president's own party's names could win the confirmation vote, and never for a second department at the same time.
@@ -96,7 +98,7 @@ function appoint(nid,idx){const E=G.ex,n=E.nom.find(x=>x.id==nid);if(!n||n.st!="
   rank=ix=>ix.map(i=>[i,sc(n.cands[i],i)]).sort((x,y)=>y[1]-x[1]),all=n.cands.map((m,i)=>i),own=all.filter(i=>n.cands[i].p===c.p),ownOk=own.filter(i=>n.proj[i].ok),
   crossNow=ags(l).filter(a=>{const h=headOf(a);return h&&h.p!==c.p}).length;
   idx=ownOk.length?rank(ownOk)[0][0]:(crossNow>=1&&own.length?rank(own)[0][0]:rank(all)[0][0])}
- else if(idx==null||idx<0){projOf(n);idx=n.cands.map((m,i)=>{const r=n.proj[i],mg=(r.y-r.n)/Math.max(1,r.y+r.n);return[i,(n.jud?-Math.abs(m.ph-c.ideo)+m.cmp*.4:m.cmp*.6+m.int*.2-Math.abs(m.ideo-c.ideo)*.3)+(r.ok?.9:0)+mg*.8]}).sort((x,y)=>y[1]-x[1])[0][0]}
+ else if(idx==null||idx<0){projOf(n);idx=nomStaffPick(n)}
  const m=n.cands[idx];if(!m)return "That nominee is no longer available.";n.pick=idx;
  for(const it of G.inbox||[])if(it.k=="exec"&&it.sub=="nom"&&it.nid===n.id&&it.st=="open"){it.st="done";it.end=G.n.q;it.res=`You nominated ${m.nm}.`} // chosen from the desk or the Courts tab: the inbox card about the same vacancy closes too
  if(G.cast&&G.cast.met)n.cands.forEach((x,i)=>{if(i!==idx&&x&&x.id!=null)delete G.cast.met[x.id]}); // the people not chosen release their faces sooner (casting.js)

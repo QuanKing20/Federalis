@@ -18,9 +18,9 @@ test("Nation comparison is six scorecards in two columns beside the map, with la
   return {n:li.length,x:new Set(li.map(e=>Math.round(e.getBoundingClientRect().left))).size,fs:parseFloat(getComputedStyle(li[0].querySelector("b")).fontSize),h:li[0].getBoundingClientRect().height,c:getComputedStyle(li[0].querySelector("b")).color};});
  await b.close();
  assert.equal(r.n,6);assert.equal(r.x,2);assert.ok(r.fs>=28,"value size "+r.fs);assert.ok(r.h>=100);assert.ok(Math.max(...r.c.match(/\d+/g).slice(0,3).map(Number))<=60,"dark value on the cream card: "+r.c);});
-test("Courts bench: a compact roll of cards, three across, each with a small round painting",async()=>{
+test("Courts bench: one row of cards, a column for every judge, each with a poster painting",async()=>{
  const [b,p]=await go("Courts");
  const r=await p.evaluate(()=>{const j=[...document.querySelectorAll(".judicial-bench .jus")];
   return {n:j.length,x:new Set(j.map(e=>Math.round(e.getBoundingClientRect().left))).size,w:j[0].querySelector(".pf").getBoundingClientRect().width};});
  await b.close();
- assert.equal(r.x,3,"cards per row");assert.ok(r.w>=56&&r.w<=80,"portrait width "+r.w);});
+ assert.equal(r.x,r.n,"every judge has a column");assert.ok(r.n>=5);assert.ok(r.w>=78&&r.w<=172,"portrait width "+r.w);});

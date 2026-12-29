@@ -1,0 +1,173 @@
+"use strict";
+// Screen checklist, Office, Executive, Courts and History. At 1280x720 the first matter shows its answers without scrolling,
+// the whole bench stands in one row, the levers of office use the width of the page, and History never invents an approval rating.
+const nodeTest = require("node:test"), assert = require("node:assert/strict"), path = require("node:path");
+let chromium; try { ({ chromium } = require("playwright")); } catch (e) { }
+const test = (n, f) => nodeTest(n, { skip: chromium ? false : "playwright is not installed", timeout: 180000 }, f);
+const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function open(b, game, start, q, w = 1280, h = 720) {
+  const p = await b.newPage({ viewport: { width: w, height: h } }); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
+  await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(400);
+  await p.evaluate(([start, q]) => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start }); G.intro = 0; for (let i = 0; i < q; i++) { if (G.en) enClose(); tick(1); } G.mm = []; msg = ""; }, [start, q]);
+  return p;
+}
+const go = (p, t) => p.evaluate(t => { tab = t; render(); scrollTo(0, 0); const m = document.querySelector("main.view"); if (m) m.scrollTop = 0; }, t);
+
+const run = async (port, f) => { const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: port, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] }); try { await f(b, game); } finally { await b.close(); game.server.close(); } };
+const BAR = `[...document.querySelectorAll("button")].find(b => /Advance a quarter/.test(b.innerText)).getBoundingClientRect().top`;
+const govern = (p, off) => p.evaluate(off => { G.off = off; syncSeat(); setExec(off === 2 ? "pres" : "gov", G.me); PRO = null; render(); }, off);
+
+test("Office: the first matter shows two answers at 1280x720, the paper follows a long list, and a citizen's decisions come before the path to the ballot", async () => {
+  await run(30903, async (b, game) => {
+    const p = await open(b, game, "office", 3); await go(p, "Office"); await wait(500);
+    const r = await p.evaluate(BAR => { const bar = eval(BAR), read = document.querySelector(".dk-read"), opts = [...read.querySelectorAll("button")].filter(e => !e.closest(".lnk") && !e.classList.contains("lnk") && e.getBoundingClientRect().height > 20);
+      const F = [...document.querySelectorAll(".dk-file-g > div > *")].filter(e => e.getBoundingClientRect().height).map(e => Math.round(e.getBoundingClientRect().left));
+      return { bar, seen: opts.filter(e => e.getBoundingClientRect().top + 30 < bar).length, sticky: getComputedStyle(document.querySelector(".dk-main")).position, cols: new Set(F).size, hero: document.querySelector(".dk-hero").getBoundingClientRect().height }; }, BAR);
+    assert.ok(r.seen >= 2, "answers in the first view: " + JSON.stringify(r)); assert.equal(r.sticky, "sticky"); assert.equal(r.cols, 2, "the desk file fills two columns"); assert.ok(r.hero < 140, "a low header: " + r.hero); assert.deepEqual(p.errs, []);
+    const c = await open(b, game, "organizer", 3); await go(c, "Office"); await wait(500);
+    const o = await c.evaluate(BAR => { const y = s => document.querySelector(s).getBoundingClientRect().top; return { bar: eval(BAR), desk: y(".office-desk .office-row"), path: y(".office-path"), line: y(".cp-career") }; }, BAR);
+    assert.ok(o.desk < o.bar - 60 && o.desk < o.path && o.path < o.line, JSON.stringify(o)); assert.deepEqual(c.errs, []);
+  });
+});
+
+test("Executive: answers in the first view for a governor and a President, and an opened lever runs the width of the page", async () => {
+  await run(30904, async (b, game) => {
+    for (const off of [1, 2]) {
+      const p = await open(b, game, "office", 3); await govern(p, off); await go(p, "Executive"); await wait(600);
+      const r = await p.evaluate(() => { const L = document.querySelector(".xg-levers"), W = L.getBoundingClientRect().width; const D = [...L.querySelectorAll(":scope > details.xg-acc")]; D.forEach(d => d.open = true); return { W, n: D.length, w: D.map(d => Math.round(d.getBoundingClientRect().width)), wide: document.documentElement.scrollWidth <= innerWidth }; });
+      assert.ok(r.n >= 2 && r.w.every(w => w > r.W * .9), "opened levers are full width: " + JSON.stringify(r)); assert.ok(r.wide); assert.deepEqual(p.errs, []); await p.close();
+    }
+  });
+});
+
+test("Courts: the whole bench is one row with faces on screen at 1280x720, says how a judge gets there, and an open seat keeps its place", async () => {
+  await run(30905, async (b, game) => {
+    const p = await open(b, game, "office", 2);
+    for (const lv of ["F", "S"]) {
+      await p.evaluate(lv => { tab = "Courts"; render(); CTV = lv; render(); }, lv); await wait(500);
+      const r = await p.evaluate(([lv, BAR]) => { const bar = eval(BAR), J = [...document.querySelectorAll(".judicial-bench .jus")]; return { n: J.length, want: G.ct.sc[lv].length, tops: new Set(J.map(e => Math.round(e.getBoundingClientRect().top))).size, face: J.every(e => e.querySelector(".pf").getBoundingClientRect().bottom <= bar), how: document.querySelector(".ct-choose p").textContent, law: lv === "S" ? ctSelText() : "" }; }, [lv, BAR]);
+      assert.equal(r.n, r.want); assert.equal(r.tops, 1, "one row"); assert.ok(r.face, "every face is above the bar");
+      // U.S. Const. art. II sec. 2, art. III sec. 1: https://www.archives.gov/founding-docs/constitution-transcript (opened 2026-12-28)
+      if (lv === "F") assert.match(r.how, /President nominates and the Senate votes.*for life/); else assert.equal(r.how, r.law);
+    }
+    const v = await p.evaluate(() => { G.ct.sc.S[1] = null; G.ct.vac.push({ lv: "S", seat: 1, q: G.n.q }); render(); return { h: document.querySelector(".ct-choose h3").textContent, vac: document.querySelectorAll(".judicial-bench .jus.vac").length, tops: new Set([...document.querySelectorAll(".judicial-bench .jus")].map(e => Math.round(e.getBoundingClientRect().top))).size }; });
+    assert.equal(v.h, "1 seat is open"); assert.equal(v.vac, 1); assert.equal(v.tops, 1); assert.deepEqual(p.errs, []);
+  });
+});
+
+test("History: someone who never held office gets no approval figure, and the search sits above the entries it searches", async () => {
+  await run(30906, async (b, game) => {
+    const p = await open(b, game, "citizen", 3); await go(p, "History"); await wait(600);
+    const t = await p.evaluate(() => document.querySelector(".cp-record").textContent);
+    assert.match(t, /You have not held office yet/); assert.doesNotMatch(t, /5\d%|stood at/); assert.deepEqual(p.errs, []);
+    const q = await open(b, game, "office", 12); await go(q, "History"); await wait(400);
+    await q.evaluate(() => document.querySelector("main.view .history-report .subnav button:not(.on)").click()); await wait(600);
+    const r = await q.evaluate(() => { const y = e => e && e.getBoundingClientRect().top, L = document.querySelector("#al-list"); return { search: y(document.querySelector("#al-q")), list: y(L), text: L.innerText.length, bar: innerHeight }; });
+    assert.ok(r.search != null && r.text > 80 && r.search < r.list && r.search < r.bar - 60, JSON.stringify(r)); assert.deepEqual(q.errs, []);
+  });
+});
+
+test("What the fresh reviewer found stays fixed: a President deals with Congress, look-alike news folds, the archive speaks plainly", async () => {
+  await run(30907, async (b, game) => {
+    const p = await open(b, game, "office", 3); await govern(p, 2);
+    const t = await p.evaluate(() => { const r = {}; tab = "Courts"; render(); CTV = "F"; render(); r.court = document.querySelector(".ct-top").innerText; tab = "Executive"; render(); document.querySelectorAll(".xg-acc").forEach(d => d.open = true); r.levers = document.querySelector(".xg-levers").innerText; tab = "History"; HSUB = "me"; render(); r.first = (document.querySelector(".cp-first") || {}).innerText || ""; return r; });
+    assert.doesNotMatch(t.court, /legislature|Draft a bill/); assert.doesNotMatch(t.levers, /[Ss]end to the legislature/); assert.match(t.first, /President of the United States, at/); assert.doesNotMatch(t.first, /President, Ohio/);
+    const q = await open(b, game, "office", 9);
+    const w = await q.evaluate(() => { tab = "History"; HSUB = "world"; render(); const e = [...document.querySelectorAll(".c104-event")], all = document.querySelector("main.view").innerText; const h = document.querySelector(".c104-controls").getBoundingClientRect().height; HSUB = "me"; return { n: e.length, map: e.every(x => x.querySelector(".c104-map svg")), odd: (all.match(/untagged|Retained|State tag/g) || []).length, h }; });
+    assert.ok(w.n >= 3 && w.map, "every entry has its picture: " + JSON.stringify(w)); assert.equal(w.odd, 0); assert.ok(w.h < 190, "the search is one row: " + w.h);
+    await q.evaluate(() => { const o = Object.keys(G.S).filter(x => x !== G.home).slice(0, 3), base = G.sx.st[0]; const add = o.map((st, i) => ({ ...structuredClone(base), id: 90000 + i, k: "clo", sc: st, t: "Plant " + i + " closes", log: [{ q: G.n.q, t: "Plant " + i + " closes." }], open: false, end: G.n.q, act: [], cast: base.cast })); G.sx.st = G.sx.st.concat(add); tab = "Stories"; render(); }); await q.waitForSelector(".ch67-feed li"); await wait(300);
+    const s = await q.evaluate(() => { const f = document.querySelector(".ch67-feed"); return { top: [...f.querySelectorAll("li>b")].filter(e => /^Plant \d closes/.test(e.textContent)).length, all: (f.textContent.match(/Plant \d closes/g) || []).length }; });
+    assert.equal(s.top, 1, "one headline for look-alike closings: " + JSON.stringify(s)); assert.ok(s.all >= 3, "none of them is lost"); assert.deepEqual(p.errs.concat(q.errs), []);
+  });
+});
+
+test("People shows five colleagues at 1280x720, a citizen's first decision is a paper sheet, and the count of bills keeps its number", async () => {
+  await run(30908, async (b, game) => {
+    const p = await open(b, game, "office", 3);
+    await go(p, "People"); await p.waitForSelector(".r80-row"); await wait(400);
+    const n = await p.evaluate(() => { const lim = document.querySelector("main.view").getBoundingClientRect().bottom; return [...document.querySelectorAll(".r80-row")].filter(e => e.getBoundingClientRect().bottom <= lim).length; });
+    assert.ok(n >= 5, "colleagues in the first view: " + n);
+    const t = await p.evaluate(() => { tab = "Courts"; render(); return document.querySelector(".ct-top").innerText; });
+    if (/before (Congress|the legislature)/.test(t)) assert.match(t, /\d+ bills? (is|are) before/); assert.doesNotMatch(t, /^before/m);
+    const q = await open(b, game, "citizen", 3);
+    const bg = await q.evaluate(() => { tab = "Office"; render(); return getComputedStyle(document.querySelector(".office-desk .office-row")).backgroundColor; });
+    assert.equal(bg, "rgb(244, 236, 217)"); assert.deepEqual(p.errs.concat(q.errs), []);
+  });
+});
+
+test("The archive says it opens on the entries that stood out, and one press shows them all", async () => {
+  await run(30909, async (b, game) => {
+    const p = await open(b, game, "office", 3); await p.evaluate(() => { HSUB = "world"; }); await go(p, "History");
+    const head = () => p.evaluate(() => document.querySelector("#c104-results").textContent), total = await p.evaluate(() => ch104All().length), out = await p.evaluate(() => ch104All().filter(e => e.w >= 2).length);
+    assert.ok(total > out); assert.equal(await head(), `${out} matching ${out === 1 ? "entry" : "entries"} that stood out`);
+    await p.click("#c104-all"); assert.equal(await head(), `${total} matching entries`); assert.equal(await p.locator("#c104-all").count(), 0);
+    await p.click("#c104-reset"); assert.ok(await p.locator("#c104-reset").isHidden(), "nothing to clear when nothing is set");
+    const y = await p.evaluate(() => { const e = alEras(), st = {}; for (const x of G.al.ev) if (x.st) (st[alYear(x.q)] = st[alYear(x.q)] || new Set()).add(x.st); return { ok: e.every(r => r.st.size === (st[r.y] || new Set()).size), laws: e.reduce((a, r) => a + r.law, 0), signed: Object.entries(G.al.lb).filter(([k]) => k !== G.home).flatMap(([, l]) => l).filter(x => !["failed", "vetoed", "statement"].includes(x.r)).length }; });
+    assert.ok(y.ok && y.signed > 0 && y.laws >= y.signed, "the year table counts the states and the laws the entries tell of: " + JSON.stringify(y)); assert.deepEqual(p.errs, []);
+  });
+});
+
+test("One word for one thing: judges, look-alike files, decided files", async () => {
+  await run(30910, async (b, game) => {
+    const p = await open(b, game, "citizen", 3); await go(p, "Stories"); await p.waitForSelector(".ch67-lane");
+    const s = await p.evaluate(() => { const els = sxOpen().filter(x => x.sc !== G.home), by = {}; els.forEach(x => by[x.k] = (by[x.k] || 0) + 1); return { most: Math.max(...Object.values(by)), n: els.length, cards: els.every(x => document.querySelector(`.ch67-card[data-sid="${x.id}"]`)), folded: document.querySelectorAll(".ch67-same .ch67-card").length, draft: [...document.querySelectorAll("main.view button")].some(x => /^Draft a bill$/.test(x.textContent)) }; });
+    assert.ok(s.most > 2, "this career has look-alike files: " + JSON.stringify(s)); assert.equal(s.folded, s.most - 1); assert.ok(s.cards, "no file is lost"); assert.ok(!s.draft);
+    const d = await p.evaluate(() => { for (let i = 0; i < 3; i++) { if (G.en) enClose(); tick(1); } return sxOpen().filter(x => x.sc !== G.home && x.d.res).map(x => sxStatus(x).stamp); });
+    assert.ok(d.length && d.every(x => x === "DECIDED"), "a company that has left is not still developing: " + d);
+    const q = await open(b, game, "office", 6);
+    const c = await q.evaluate(() => { tab = "Courts"; render(); const g = [...document.querySelectorAll(".jus")].map(e => [e.dataset.philosophy, e.querySelector(".judicial-profile-meta").textContent]); return { g, strip: document.querySelector(".court-strip").textContent }; });
+    assert.ok(c.g.length); for (const [k, t] of c.g) assert.match(t, k === "mid" ? /no clear lean/ : /leans (mildly|firmly)/); assert.match(c.strip, /seats filled/); assert.doesNotMatch(c.strip, /confirmed/);
+    assert.deepEqual(p.errs.concat(q.errs), []);
+  });
+});
+
+test("A case that waits for the governor stands first on Courts, and a page with something open says so once", async () => {
+  await run(30911, async (b, game) => {
+    const p = await open(b, game, "office", 0);
+    const r = await p.evaluate(() => { startFresh(); newGame({ st: "MI", pt: "D", sd: 21, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; setExec("gov", G.me, "defeated"); G.me.tm = 1; G.off = 1; syncSeat(); exStale(); officeStaffing(); let c; for (let i = 0; i < 40; i++) { if (G.en) enClose(); G.mm = []; c = openI().find(x => x.k === "exec" && x.sub === "ctarg"); if (c) break; tick(1); } msg = ""; tab = "Courts"; CTV = "S"; render(); const d = document.querySelector(".court-decisions"), t = document.querySelector(".ct-top"), m = document.querySelector("main.view"); return { found: !!c, top: d && d.getBoundingClientRect().top, wide: d && d.getBoundingClientRect().width / m.clientWidth, before: d && !!(d.compareDocumentPosition(t) & 4), answer: d && d.querySelector("button").getBoundingClientRect().top }; });
+    assert.ok(r.found, "this career reaches a lawsuit"); assert.ok(r.before && r.top < 330 && r.wide > .85, JSON.stringify(r)); assert.ok(r.answer < 660, "the first answer is in the first view: " + r.answer);
+    const q = await open(b, game, "citizen", 3); await go(q, "Stories"); await q.waitForSelector(".ch67-counts");
+    const s = await q.evaluate(() => [document.querySelector(".ch67-counts").innerText, document.querySelector("main.view").innerText, sxOpen().some(x => sxStatus(x).k === "read" && sxStatus(x).a)]);
+    assert.ok(s[2], "the citizen's own plan is open"); assert.match(s[0], /1 open to you, nothing due/); assert.doesNotMatch(s[1], /nothing to decide now/);
+    await q.evaluate(() => { PCH = "FORMER"; }); await go(q, "People"); const f = await q.evaluate(() => [document.querySelectorAll(".former-desk .person-card").length, document.querySelectorAll(".former-desk .person-open").length]); assert.ok(f[0] > 0); assert.equal(f[0], f[1], "every card says it opens");
+    const tiles = await q.evaluate(() => [...document.querySelectorAll(".former-desk .pf-plate>b")].filter(e => e.offsetParent).length); assert.equal(tiles, 0, "somebody without a painting is a plain line, not a blank tile");
+    assert.deepEqual(p.errs.concat(q.errs), []);
+  });
+});
+
+test("an open court seat shows the nominees as people and names the staff's pick, and the staff's pick is who gets nominated", async () => {
+  await run(30912, async (b, game) => { const p = await open(b, game, "office", 0), errs = p.errs;
+    const r = await p.evaluate(() => {
+      G.off = 2; syncSeat(); setExec("pres", G.me);
+      const C = G.ct, i = C.sc.F.findIndex(id => id && who(id)), j = who(C.sc.F[i]); j.out = { q: G.n.q, how: "retired" }; delete j.now; C.sc.F[i] = null; C.vac.push({ lv: "F", i, q: G.n.q }); ctNom("F", C.vac.find(v => v.lv === "F" && v.i === i));
+      const n = G.ex.nom.find(x => x.jud && x.l === "F" && x.st === "pick"), it = G.inbox.find(x => x.nid === n.id && x.st === "open"); tab = "Courts"; CTV = "F"; const before = JSON.stringify(G.ex); render();
+      const d = document.querySelector(".court-decisions"), cards = [...d.querySelectorAll(".pp-c")], out = { names: n.cands.map(m => m.nm), cards: cards.map(c => c.querySelector(".pp-n").textContent), faces: cards.filter(c => c.querySelector("img.pt")).length, cost: cards.map(c => c.querySelector(".opt-cost").textContent), text: d.textContent, pure: before === JSON.stringify(G.ex) };
+      const staff = /Take my staff’s pick: ([^\n]+?)(?=$|[^\p{L} .'’-])/u.exec([...d.querySelectorAll("button")].map(x => x.textContent).find(t => /staff’s pick/.test(t))); out.staff = staff && staff[1].trim(); inboxAct(it.id, "auto"); out.sent = n.cands[n.pick] && n.cands[n.pick].nm; return out;
+    });
+    assert.deepEqual(r.cards, r.names); assert.equal(r.cards.length, 3); assert.equal(r.faces, 3); assert.ok(r.pure, "drawing the page changed the nominations");
+    r.cost.forEach(c => assert.match(c, /^Senate about \d+ to \d+: likely (confirmed|rejected)$/)); assert.equal(r.staff, r.sent); assert.match(r.text, new RegExp("If you give no answer: your staff nominate " + r.sent)); assert.deepEqual(errs, []);
+  });
+});
+
+test("Stories never calls a finished matter developing or a missed deadline a move, and a headline is not repeated under itself", async () => {
+  await run(30913, async (b, game) => { const p = await open(b, game, "office", 14);
+    const r = await p.evaluate(() => { tab = "Stories"; render(); const st = d => sxStamp(d);
+      return { move: /your move/i.test(document.querySelector("main.view").textContent), missed: G.sx.st.some(s => s.log.some(e => e.y && /^You let the moment pass/.test(e.t))),
+        stamps: [st({ k: "site", stg: 2, d: { win: "OH" } }), st({ k: "clo", stg: 1, d: { res: { k: "move" } } }), st({ k: "con", stg: 1, d: { res: 0 } }), st({ k: "con", stg: 0, d: { res: 0 } })],
+        twice: [...document.querySelectorAll(".ch67-feed li")].filter(li => { const h = (li.querySelector("b") || {}).textContent || ""; const L = [h, ...[...li.querySelectorAll(":scope>span")].map(s => s.textContent)], w = x => x.split(". ")[0].replace(/\.$/, "").replace(/ (is|was) cleared$/, " cleared"); return L.some((x, i) => i && w(x) === w(L[i - 1])); }).length }; });
+    assert.equal(r.missed, true, "the example career let a deadline pass"); assert.equal(r.move, false); assert.deepEqual(r.stamps, ["DECIDED", "DECIDED", "IN THE PAPERS", "DEVELOPING"]); assert.equal(r.twice, 0); assert.deepEqual(p.errs, []);
+  });
+});
+
+test("Outside the chambers: near people first, the rest in groups that add up to everyone, and one search over all of them", async () => {
+  await run(30914, async (b, game) => { const p = await open(b, game, "office", 9);
+    await p.evaluate(() => { PCH = "FORMER"; tab = "People"; render(); });
+    const r = await p.evaluate(() => { const g = fsGroups(), all = former(); return { all: all.length, sum: g.near.length + g.out.reduce((n, x) => n + x[1].length, 0), nearOk: g.near.every(fsNear), folds: [...document.querySelectorAll(".fs-fold")].map(d => [d.open, d.querySelectorAll(".person-card").length, +d.querySelector("summary span").textContent]), name: all[all.length - 1].nm }; });
+    assert.ok(r.all >= 20, "the example career has a long list: " + r.all); assert.equal(r.sum, r.all, "nobody is left out"); assert.ok(r.nearOk); assert.ok(r.folds.length > 1); assert.ok(r.folds.every(x => !x[0] && x[1] === 0 && x[2] > 0));
+    await p.click(".fs-fold:last-of-type summary"); await p.waitForFunction(() => document.querySelector(".fs-fold:last-of-type .person-card"));
+    await p.fill("#fsq", r.name); const f = await p.evaluate(n => ({ hits: [...document.querySelectorAll(".fs-hits .person-name")].map(e => e.textContent), hid: document.querySelector(".fs-all").hidden, focus: document.activeElement.id, n }), r.name);
+    assert.ok(f.hits.length > 0 && f.hits.every(t => t.includes(f.n)), JSON.stringify(f)); assert.equal(f.hid, true); assert.equal(f.focus, "fsq");
+    await p.fill("#fsq", "<i>nobody"); assert.equal(await p.evaluate(() => document.querySelectorAll(".fs-hits i").length), 0); assert.match(await p.textContent(".fs-hits"), /Nobody who left office matches “<i>nobody”/); assert.deepEqual(p.errs, []);
+  });
+});
