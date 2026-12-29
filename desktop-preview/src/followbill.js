@@ -54,7 +54,7 @@ function fbTick(){try{if(G.off<0||!G.bills)return;
   if(b.fbs===stage)continue; // dealt with: it returns only when the bill reaches a new stage
   b.fbs=stage;
   post("chair",{key:"fb"+b.id,sub:"fb",tag:"Your bill",mid:L.mid||undefined,bill:b.id,ch:b.ch,pri:8,dl:3,t:L.head,body:L.body,
-   why:"One card follows this bill from stage to stage. It names the people who decide each one; meeting a holdout or the chair is the same meeting the Legislature tab offers.",opts})}
+   why:"The people named here decide what happens to your bill next. You can meet them from the bill’s page in the Chamber.",opts})}
  // Two or more bills in the other chamber share one card, so the desk never fills with one card per bill.
  const dg=G.inbox.find(i=>i.st==="open"&&i.key==="fbd");
  if(!many){if(dg){dg.st="expired";dg.end=G.n.q;dg.res="Only one bill is left in the other chamber."}return}

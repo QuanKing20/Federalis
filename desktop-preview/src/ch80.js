@@ -351,6 +351,8 @@
     ws.querySelectorAll(".r80-row.on").forEach(r => { r.classList.remove("on"); r.setAttribute("aria-pressed", "false"); });
     release();
     ws.dataset.r80Sig = sigOf(d, null);
+    // Closing gives the player their place in the list back.
+    if (b) { const r = b.getBoundingClientRect(), am = typeof appMain === "function" ? appMain() : null; if (am && (r.bottom < 60 || r.top > am.clientHeight - 60)) b.scrollIntoView({ block: "center" }); }
   }
   /* Open or change the pinned dossier in place: build the same drawer and glance, mark the row
      and focus it without rebuilding the screen or the roster. */
@@ -375,6 +377,12 @@
     PRO = id2; HLP = 0; MNU = 0;
     hint.hidden = true; slot.append(dr);
     slot.dataset.mode = "drawer"; slot.dataset.r80Sel = String(id2);
+    // Beside the list the file sticks under the top bar (ui4.css), so the player keeps their place. It scrolls the page only when the file
+    // starts too low to be read in a low window, or, in one column, when it is anywhere out of view.
+    const am = typeof appMain === "function" ? appMain() : null, side = slot.closest(".r80-doss") || slot, bar = document.querySelector(".top.dossier-ribbon"), list = ws.querySelector(".r80-main");
+    side.scrollTop = 0;
+    const box = side.getBoundingClientRect(), top = (bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0) + 10, one = list && list.getBoundingClientRect().left < box.left + 20 && list.getBoundingClientRect().right > box.left + 20;
+    if (am && box.height && (one ? box.top < top - 2 || box.top > am.clientHeight * .5 : am.clientHeight < 780 && box.top > top + 60)) am.scrollTop += box.top - top;
     release();
     ws.dataset.r80Sig = sigOf(d, id2);
   }

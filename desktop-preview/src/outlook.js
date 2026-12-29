@@ -48,7 +48,7 @@ function cxaH(a,card){if(!a)return"";if(a.num)return a.n==null?"":`<p class="chx
 // ---------- what came of it ----------
 // Kinds whose ending says nothing the player does not already know: the out-of-office menu, a post being filled, a draft being opened.
 const CXMUTE=new Set(["out","pag","pns"]);
-const cxmNow=t=>t.replace(/^.*? wins the (.*?) chair — you\.?$/,"You won the $1 chair.").replace(/(^|[.!?] )([a-z])/g,(m,a,b)=>a+b.toUpperCase()),cxmEnd=t=>/[….!?]$/.test(t)?t:t+".";
+const cxmNow=t=>t.replace(/^.*? wins the (.*?) chair — you\.?$/,"You won the $1 chair.").replace(/(^|[.!?] )([a-z])/g,(m,a,b)=>a+b.toUpperCase()),cxmEnd=t=>/[….!?][”’)]?$/.test(t)?t:t+".";
 const cxmLab=t=>{t=chxPlain(String(t||"").replace(/\s*\((?:1 slot|state funds)[^)]*\)/gi,""));return t};
 // Noted before time moves: which promises were open.
 const chxMark=()=>({dl:(G.dl||[]).filter(d=>d.st=="open").map(d=>d.id)});
@@ -89,8 +89,8 @@ const CXL={
  "frc/0:deploy":"Push the rival back with force. It costs billions, wears on readiness and starts the 60-day clock.","frc/0:sanction":"Squeeze the rival without troops. Prices rise at home, and allies like it less.",
  "frc/0:talks":"Calm things down and keep allies close. It works better the more they trust you.","frc/0:intel":"Find out whether the reports are right before you act. The crisis grows while you wait.",
  "exec/ctarg:a_text":"Tell the judges the words of the law allow it. Works best on judges who read the text closely.","exec/ctarg:a_purp":"Tell the judges what the law is for and what happens without it. Works best on judges who weigh results.",
- "exec/ctarg:narrow":"Give up half of the order so the suit ends now. No judge rules on it, for you or against you.",
  "pgv/0:~":"The governor hears nothing back. They will hold it against you next quarter, and may say so in public.",
+ "exec/ctarg:narrow":"Give up half of the order so the suit ends now. No judge rules on it, for you or against you.",
  "frc/0:~":s=>G.n.q-s.t0>=2?"The crisis is settled without you: it counts as waiting, and voters will hold that against you.":"The crisis stays on your desk. If you never answer, it counts as waiting.",
  "exec/ctarg:~":"Your lawyers pick the argument that fits this case best.",
  "exec/ctarg:a_prec":"Tell the judges that earlier rulings point your way. Works best when the court has ruled on this before.","exec/ctarg:a_def":"Tell the judges this is a choice for elected officials and experts. Works best on judges who are slow to overrule them.",

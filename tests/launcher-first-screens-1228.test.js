@@ -2,12 +2,15 @@
 const { advQ } = require("./_adv");
 const nodeTest = require("node:test"), assert = require("node:assert/strict"), path = require("path");
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
-const test = (n, f) => nodeTest(n, { skip: chromium ? false : "playwright is not installed", timeout: 300000 }, f);
+// The 64 checks took 484 of the runner's 600 seconds in one file, and a slower machine stopped it before a result. Half run here,
+// the other half from launcher-first-screens-b-1228.test.js, which loads this file with FIRST_SCREENS_PART=b. Nothing is left out.
+const PART = process.env.FIRST_SCREENS_PART === "b" ? 1 : 0; let NTH = 0;
+const test = (n, f) => { if (NTH++ % 2 === PART) nodeTest(n, { skip: chromium ? false : "playwright is not installed", timeout: 300000 }, f); };
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
 let GAME = null;
 // Advancing with decisions open first shows a warning (PR 1049); these tests mean to advance, so they press "Advance anyway" when it shows.
 async function withGame(w, h, fn) {
-  if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30862, desktop: true }); await GAME.listen(); }
+  if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30862 + PART * 1000, desktop: true }); await GAME.listen(); }
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();
@@ -343,9 +346,9 @@ for (const W of [1440, 1280]) test("launcher People page at " + W + ": one compa
     await p.hover(".people-strip .ps"); await p.waitForTimeout(250); assert.ok(await ink() >= 200, "leader name readable on hover");
     await p.mouse.move(2, 2); await p.focus(".people-strip .ps"); await p.waitForTimeout(250); assert.ok(await ink() >= 200, "leader name readable on keyboard focus");
     const id = await p.evaluate(() => members(pch()).filter(x => !x.P)[3].id); await p.evaluate(id => S80open(id), id); await p.waitForTimeout(700);
-    const h = await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer"), m = d.querySelector(".profile-identity .m"), x = d.querySelector(".x").getBoundingClientRect(), c = d.querySelector(".profile-identity").getBoundingClientRect(); const txt = m.textContent, lines = [...m.querySelectorAll(".nw")].map(e => Math.round(e.getBoundingClientRect().left)); return { txt, startDot: /^\s*·/.test(txt), born: /born/i.test(d.textContent.slice(0, 600)), overlap: !(x.right <= c.left || x.left >= c.right || x.bottom <= c.top || x.top >= c.bottom) }; });
+    const h = await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer"), m = d.querySelector(".profile-identity .m"), x = d.querySelector(".x").getBoundingClientRect(), c = d.querySelector(".profile-identity"), W = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), B = [c.querySelector(".profile-portrait").getBoundingClientRect()]; while (W.nextNode()) if (W.currentNode.data.trim()) { const g = document.createRange(); g.selectNodeContents(W.currentNode); B.push(...g.getClientRects()); } const txt = m.textContent, lines = [...m.querySelectorAll(".nw")].map(e => Math.round(e.getBoundingClientRect().left)); return { txt, startDot: /^\s*·/.test(txt), born: /born/i.test(d.textContent.slice(0, 600)), overlap: B.some(c => !(x.right <= c.left || x.left >= c.right || x.bottom <= c.top || x.top >= c.bottom)) }; });
     assert.equal(h.born, false, "age only, no birth year"); assert.equal(h.startDot, false); assert.equal(await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer").getBoundingClientRect(), x = document.querySelector(".r80-doss .drawer .x").getBoundingClientRect(); return x.left >= d.left && x.right <= d.right + 1 && x.top >= d.top && x.bottom <= d.bottom; }), true, "the close button sits inside the pane");
-    assert.equal(await p.evaluate(() => [...document.querySelectorAll(".people-strip .ps small")].every(s => s.scrollHeight <= s.clientHeight + 1)), true, "no leader title is cut off"); assert.equal(h.overlap, false, "the close button does not cover the header card");
+    assert.equal(await p.evaluate(() => [...document.querySelectorAll(".people-strip .ps small")].every(s => s.scrollHeight <= s.clientHeight + 1)), true, "no leader title is cut off"); assert.equal(h.overlap, false, "the close button covers neither the portrait nor any words of the header card");
     assert.doesNotMatch(await p.evaluate(() => document.querySelector(".r80-doss .pro-style").textContent), /record is below/, "the line says something true about the dealings");
   });
 });

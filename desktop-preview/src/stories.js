@@ -381,7 +381,7 @@ STY.con={gap:3,title:s=>{const a=s.cast.a,d=a&&AGD.find(x=>x[0]==a.id),nm=sxWho(
  urgent:()=>false,
  step(s){const d=s.d,a=agOf(d.l,d.aid),c=who(s.cast.c.id),age=G.n.q-s.t0;if(!a||!c){sxEnd(s);return}
   if(d.res&&age>=1){sxEnd(s,`${c.nm}’s case was settled${d.how?` (${d.how})`:""}. A thank-you note arrives.`);return}
-  if(!d.res&&s.stg==0&&age>=3){sxStage(s,1);sxLog(s,`${c.nm} gives up on the agency and goes to the paper.`);sxCover(s,`${c.nm}: ${CON_ISS[a.iss][0]} stuck for ${d.mo+3} months`,`${c.nm}, ${aAn(c.job)} ${c.job}, tells the ${OUT[jr0().out].n} that the ${AGT[d.l][d.aid]} has not answered. ${s.acted?"Your office says it is working on it.":"Your office did not return calls."}`,"","");if(!s.acted){remember(c,"slight",-5,"your office ignored them",0);if(G.off>=0)pub("service",-.5,`You ignored a constituent’s case at ${AGT[d.l][d.aid]}`)}}
+  if(!d.res&&s.stg==0&&age>=3){sxStage(s,1);sxLog(s,`${c.nm} gives up on the agency and goes to the paper.`);sxCover(s,`${c.nm}: ${CON_ISS[a.iss][0]} stuck for ${d.mo+3} months`,`${c.nm}, ${aAn(c.job)} ${c.job}, tells the ${OUT[jr0().out].n} that the ${AGT[d.l][d.aid]} has not answered. ${s.acted?"Your office says it is working on it.":"Your office did not return calls."}`,"","");if(!s.acted){remember(c,"slight",-5,"your office ignored them",0);if(G.off>=0)pub("service",-.5,`You ignored a constituent’s case at the ${agDp(d.l,d.aid)}`)}}
   else if(!d.res&&s.stg==1&&age>=3)sxEnd(s,`${c.nm}’s case dragged on without a decision.`)},
  ask(s){const d=s.d,a=agOf(d.l,d.aid),c=who(s.cast.c.id);if(!a||!c||s.stg>0||d.res||G.off<0)return null;const h=headOf(a),opts=[];
   opts.push({id:"call",l:`Call ${h?h.nm:"the agency"} about the case (1 slot)`});
@@ -390,7 +390,7 @@ STY.con={gap:3,title:s=>{const a=s.cast.a,d=a&&AGD.find(x=>x[0]==a.id),nm=sxWho(
   opts.push({id:"order",l:"Direct the agency to expedite it",lock:sxLock(PLGOV()&&d.l=="S"||G.off==2&&d.l=="F","only the chief executive directs this agency")});
   opts.push({id:"press",l:"Tell a reporter about the case"});opts.push({id:"ign",l:"Refer them to the agency help line"});
   return{t:`Constituent case: ${c.nm}`,body:`${s.why} ${conPriv(c)?`${c.nm} would rather keep this out of the papers.`:`${c.nm} says you can tell the story if it helps.`}${conSore(a)?` The department has been careful with you since you went to the press about it.`:""}`,why:"Calling works when the agency head trusts you and the backlog is small. Staff time costs office money. Skipping the line can look like favoritism, and the press helps only if the agency is failing.",dl:3,opts}},
- act(s,oid){const d=s.d,a=agOf(d.l,d.aid),c=who(s.cast.c.id),h=headOf(a),jr=jr0(),ok=(p,how)=>{if(odds(cl(p,.08,.92))){d.res=1;d.how=how;remember(c,"help",7,"your office got their case moving",0);if(G.off>=0)pub("service",.5,`Your office untangled ${c.nm}’s case at ${AGT[d.l][d.aid]}`);return true}return false};
+ act(s,oid){const d=s.d,a=agOf(d.l,d.aid),c=who(s.cast.c.id),h=headOf(a),jr=jr0(),ok=(p,how)=>{if(odds(cl(p,.08,.92))){d.res=1;d.how=how;remember(c,"help",7,"your office got their case moving",0);if(G.off>=0)pub("service",.5,`Your office untangled ${c.nm}’s case at the ${agDp(d.l,d.aid)}`);return true}return false};
   if(oid=="call"){if(!sxSlot())return false;if(h)remember(h,"note",.5,"you called about a constituent",0);return ok(.35+.004*(h?relOf(h):0)-a.bk/160+(a.perf-50)/300+(PLGOV()||G.off==2?.2:0)-(conSore(a)?.2:0),"after your call")?`${h?h.nm:"The agency"} found the file and promised a decision within weeks.`:`${h?h.nm:"The agency"} said the case is “in the queue” and promised nothing.`}
   if(oid=="staff"){G.bud=(G.bud||0)-10;return ok(.62-a.bk/220,"your staff chased it")?"Your caseworker found a missing form and walked it through.":"Your caseworker could not move it; the delay is systemic."}
   if(oid=="hear"){if(!sxSlot())return false;a.ov=(a.ov||0)+2;a.hx=(a.hx||0)+2;if(h)remember(h,"slight",-2,"you used a hearing over a single case",0);pub("service",.2,"You pressed an agency on caseloads");return ok(.6-a.bk/250,"after the hearing")?"The agency’s head promised answers and the file moved that week.":"The head blamed staffing; the file did not move."}
@@ -500,12 +500,12 @@ const ooRd=v=>Math.round(v);
 // The issue of the nth house meeting: your priorities in turn, or the district's first concern if you named none. Pure.
 function ooMeetPri(n){const dk=DK.find(k=>k.k==(G.me.dst&&G.me.dst.ar))||DK[1],L=(G.plat||[]).length?G.plat:[dk.pri[0]];return L[(n-1)%L.length]}
 function ooYearSay(id){const y=ooYear(id),known=`about ${ooRd(y.nid)}% of voters know your name, up from ${ooRd(y.n0)}%`,vol=ooRd(y.org)>ooRd(y.o0)?`about ${ooRd(y.org)} volunteers, up from ${ooRd(y.o0)}`:`the ${ooRd(y.o0)} volunteers you have, kept together`;
- return{paper:`After a year: ${known}. Best before a bigger race, because donors give to names they know.`,
-  door:`After a year: ${known}, and ${vol}. A bit of both, close to home.`,
-  meet:(L=>`After a year: ${known}. ${L.length?`Better standing with ${L.length>1?L.slice(0,-1).join(", ")+" and "+L[L.length-1]:L[0]}. Best if you want a group behind you.`:"No interest group follows the issues you would talk about."}`)([...new Set([1,2,3,4].map(i=>OOG[ooMeetPri((oo().nm2||0)+i)]).filter(k=>k&&G.grp[k]))].map(k=>"the "+GNAME(k).replace(/^The /,""))),
-  fund:`After a year: about ${mny(Math.max(1,ooRd(y.cash)))} for ads and organizers. Voters will not know you better.`,
-  party:`After a year: ${vol}, and one or two colleagues ready to endorse you. Best for a run at county chair or a primary.`,
-  camp:`After a year: three or more colleagues ready to endorse you (${y.al} now). Best for endorsements, but few voters will hear your name.`}[id]||""}
+ return{paper:`After a full year: ${known}. Best before a bigger race, because donors give to names they know.`,
+  door:`After a full year: ${known}, and ${vol}. A bit of both, close to home.`,
+  meet:(L=>`After a full year: ${known}. ${L.length?`Better standing with ${L.length>1?L.slice(0,-1).join(", ")+" and "+L[L.length-1]:L[0]}. Best if you want a group behind you.`:"No interest group follows the issues you would talk about."}`)([...new Set([1,2,3,4].map(i=>OOG[ooMeetPri((oo().nm2||0)+i)]).filter(k=>k&&G.grp[k]))].map(k=>"the "+GNAME(k).replace(/^The /,""))),
+  fund:`After a full year: about ${mny(Math.max(1,ooRd(y.cash)))} for ads and organizers. Voters will not know you better.`,
+  party:`After a full year: ${vol}, and one or two colleagues ready to endorse you. Best for a run at county chair or a primary.`,
+  camp:`After a full year: three or more colleagues ready to endorse you (${y.al} now). Best for endorsements, but few voters will hear your name.`}[id]||""}
 // The colleagues whose hard races the player works: the closest seats first, and the same people until they would endorse (OOW.camp.till), then new ones.
 function ooCampWho(st){const w=OOW.camp,seen=oo().camped||[],pool=st.own.filter(m=>m.rel<w.till).sort((a,b)=>(seen.includes(b.id)?1:0)-(seen.includes(a.id)?1:0)||Math.abs(a.dl||0)-Math.abs(b.dl||0)||a.id-b.id);
  return(pool.length?pool:st.own.slice().sort((a,b)=>Math.abs(a.dl||0)-Math.abs(b.dl||0)||a.id-b.id)).slice(0,w.who)}

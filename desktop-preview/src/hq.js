@@ -289,7 +289,7 @@ function outreachDesc(C,short){const o=outreachNext(C);if(!o)return"";const n=o.
 // One rule for every screen, so the hero, the bar and the Elections tab agree (a default of "the year after" skipped a cycle in two-year chambers).
 function enterYr(k){if(!calOn())return null;const ey=NEXTY(),m=k=="seat"||k=="ss"?calSeatM(k,ey):null,y=calNext(k,m,ey);return y===ey&&!filingOpen()?nextBallotYr(k):y}
 calendar=function(){const e=[],q=G.n.q;
- for(const b of G.bills.filter(x=>x.sp.id==0&&!x.req)){if(b.hd&&b.hd>=q&&!b.hn)e.push([b.hd,`Hearing on ${b.t}`,"hear"]);if(b.fv&&b.fv>=q&&b.st=="calendar")e.push([b.fv,`Floor vote on ${b.t}`,"floor"]);if(b.st=="exec")e.push([q,`${b.t} awaits signature`,"exec"])}
+ for(const b of G.bills.filter(x=>x.sp.id==0&&!x.req)){if(b.hd&&b.hd>=q&&!b.hn)e.push([b.hd,`Hearing on ${b.t}`,"hear"]);if(b.fv&&b.fv>q&&b.st=="calendar")e.push([b.fv,`Floor vote on ${b.t}`,"floor"]);if(b.st=="exec")e.push([q,`${b.t} awaits signature`,"exec"])}
  for(const d of G.dl)if(d.st=="open"&&d.due)e.push([d.due,`Promise due: ${d.t}`,"deal"]);
  const ey=NEXTY(),out=G.camp&&!G.camp.dead&&!inRace(G.camp);
  if(out){const k=contestOffice(G.camp),ny=enterYr(k)||ey+2;e.push([(ny-2027)*4+3,`Next election you can enter: ${OFC[k]?OFC[k].t:"State legislative seat"}, November ${ny}`,"elect"])}
