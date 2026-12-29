@@ -102,3 +102,9 @@ test("a choice comes back: the quarter report names what was chosen and what cam
   }
   assert.match(text, /Q\d 20\d\d, you chose: |You voted /);
 }));
+for (const [w, h] of [[1706, 919], [1280, 720]]) test(`on a lawsuit, what an answer costs and how well it fits stand on their own line under its name, at ${w}x${h}`, () => play(w, h, async p => {
+  await p.evaluate(() => { G.off = 1; syncSeat(); setExec("gov", G.me); G.me.held = 1; for (const i of G.inbox) i.st = "done"; G.sx.st = []; G.ct.pend = []; const O = ORD.permit, o = mkOrder("S", { nm: O.nm(null), doc: O.doc, key: O.key(null), P: s => O.P(s, null), dir: O.dir(), g: O.g(null), proc: 0 }); G.cap = 3; ctOpen({ src: "order", ord: o.id, lv: "S", t: o.nm, P: ordP(o), doc: O.doc, au: .4, par: "D" }, o); tab = "Office"; render(); });
+  await p.waitForTimeout(600); await p.locator("#main-content button:visible", { hasText: "Lawsuit" }).first().click({ timeout: 4000 }); await p.waitForTimeout(600);
+  const L = await p.evaluate(() => [...document.querySelectorAll('#main-content .chx>button[onclick^="inboxAct"]')].filter(e => e.offsetParent && e.querySelector("small")).map(e => { const s = e.querySelector("small").getBoundingClientRect(), r = document.createRange(); r.selectNode(e.firstChild); return { t: e.innerText, under: s.top >= r.getBoundingClientRect().bottom - 1, left: Math.abs(s.left - r.getBoundingClientRect().left) < 2 }; }));
+  assert.equal(L.length, 5, JSON.stringify(L)); assert.ok(L.some(x => /1 slot/.test(x.t))); for (const x of L) assert.ok(x.under && x.left, JSON.stringify(x));
+}));
