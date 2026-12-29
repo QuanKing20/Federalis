@@ -66,14 +66,16 @@ test("a vote is listed once for each chamber", () => {
   const g = desk(2); E(g, `T(${SP});G.bills[0].rc=[{ch:"USH",y:230,n:200,kind:"passage"},{ch:"USS",y:52,n:48,kind:"passage"},{ch:"USS",y:55,n:45,kind:"conference"}]`);
   const v = E(g, "passVotes(G.bills[0])"); assert.match(v, /230–200/); assert.match(v, /55–45/); assert.doesNotMatch(v, /52–48/);
 });
-test("an emergency is first on the desk, ahead of a nomination, another urgent story and a signature", () => {
+test("an emergency due now is first on the desk; one that can wait comes after the bill that lapses this quarter", () => {
   const g = desk(2); E(g, `G.sx.st=[];T(${SP});G.n.q=10;STY.zz={title:()=>"A plant",ask:()=>({t:"A plant",body:"",why:"",opts:[{id:"a",l:"a"}]})};frInit().tn=70;const u=STY.frc.mk();sxOpen().forEach(s=>{s.t=s.t||STY[s.k].title(s);sxAsk(s,0)});G.sx.st.unshift({...JSON.parse(JSON.stringify(u)),id:777777,k:"zz",urg:1,t:"A plant"})`);
   const Q = J(g, "(()=>{const W=officeWork();return{brk:W.brk&&W.brk.k,first:dkQueue(W)[0].tag+'|'+dkQueue(W)[0].t}})()");
-  assert.equal(Q.brk, "frc"); assert.match(Q.first, /^Breaking\|/);
+  assert.equal(Q.brk, "frc"); assert.equal(Q.first, "Signature|Probe Act", "a bill that lapses this quarter comes before a crisis that can wait longer");
+  E(g, 'sxOpen().filter(s=>s.k=="frc").forEach(s=>{s.due=G.n.q;if(s.ask)s.ask.due=G.n.q})');
+  assert.match(J(g, "(()=>{const x=dkQueue(officeWork())[0];return x.tag+'|'+x.t})()"), /^Breaking\|/, "an emergency that cannot wait is first of all");
 });
 test("a Supreme Court vacancy is named, and orders alone wait at the end as optional", () => {
   const g = desk(2); E(g, `G.sx.st=[];T(${SP});G.ex.nom=[];G.ct.vac=[{lv:"F",i:0,q:G.n.q}]`);
-  const x = J(g, "dkQueue(officeWork()).map(x=>[x.tag,x.t])"); assert.deepEqual(x[0], ["Court vacancy", "A seat on the U.S. Supreme Court is empty"]);
+  const x = J(g, "dkQueue(officeWork()).map(x=>[x.tag,x.t])"); assert.deepEqual(x.slice(0, 2), [["Signature", "Probe Act"], ["Court vacancy", "A seat on the U.S. Supreme Court is empty"]]);
   E(g, `G.ct.vac=[];ags("F").forEach(a=>{if(!headOf(a)){const p=mkExec("Secretary","D",0);a.head=p.id}})`);
   const y = J(g, "dkQueue(officeWork()).map(x=>[x.tag,x.t])"); assert.deepEqual(y[y.length - 1], ["Optional", "Orders you may sign"]);
   assert.ok(!y.some(z => z[0] === "Only you"));
