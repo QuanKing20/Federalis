@@ -275,7 +275,9 @@ STY.int={title:s=>`${sxWho(s,"j").nm} is writing about you`,
   if(!sxSlot())return false;
   if(oid=="open"){const w=weak?1.2:.6;remember(j,"help",3,"was candid with them",0);pub("press",w,`You were candid with ${OUT[j.out].n}`);j.log.push({q:G.n.q,t:"Interviewed the player candidly"});sxCover(s,`${j.nm}: ${me.nm} admits “${intQuote(acc)}”`,`${OUT[j.out].n} profile finds a ${intRole()} who ${acc?`passed ${acc} law${acc>1?"s":""}`:"has yet to pass a law"} and talks straight about the rest.`);return`The profile was fair${weak?" and credited your honesty":""}.`}
   const caught=weak&&hidden(hn(j.id.length*13,G.n.q)<j.skep+(.2));if(caught){remember(j,"slight",-5,"caught them spinning",0);pub("press",-1.6,`${OUT[j.out].n} caught you spinning`);j.log.push({q:G.n.q,t:"Caught the player spinning"});sxCover(s,`${me.nm}’s talking points do not survive scrutiny`,`${j.nm} compares the claims to the voting record and the bills that stalled.`);return`${j.nm} checked your claims against the record. It did not go well.`}
-  remember(j,"note",1,"stayed on message",0);pub("press",.4,"You stayed on message with a reporter");return"The profile was favorable, if bland."}};
+  remember(j,"note",1,"stayed on message",0);pub("press",.4,"You stayed on message with a reporter");return"The profile was favorable, if bland."},
+ /* a call that is never returned is a declined interview */
+ auto(s){const j=sxJr(s.d.j);remember(j,"slight",-2,"never heard back about an interview",0);pub("press",-.3,`You never answered ${j.nm}`);return`${j.nm} wrote that you did not return the call.`}};
 // ============================================================ committee chair: a real contest decided by relationships and what you did for people
 STY.chr={title:s=>`The ${s.d.cm} chair`,
  step(s){const d=s.d,age=G.n.q-s.t0;if(age>=3){const M=members(d.ch),C=G.cm[d.ch].find(c=>c.id==d.cid);if(!C){sxEnd(s);return}
