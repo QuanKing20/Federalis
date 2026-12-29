@@ -62,10 +62,13 @@ test("launcher: layout pickers are not on the page, Stories counts and Chamber c
 test("launcher Elections: campaign headquarters hero with portrait, name recognition and funds", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Elections"; render(); }); await p.waitForTimeout(700);
-    const r = await p.evaluate(() => { const h = document.querySelector(".el-hero"), f = h && h.querySelector(".elh-face"); return { has: !!h, face: f && f.getBoundingClientRect().width, top: h && h.getBoundingClientRect().top, figs: h ? [...h.querySelectorAll(".elh-fig small")].map(x => x.textContent) : [], nid: h && /\d+%/.test(h.textContent) }; });
-    assert.ok(r.has && r.face >= 80 && r.top < 200, JSON.stringify(r)); assert.ok(r.figs.includes("name recognition"), JSON.stringify(r.figs)); assert.ok(r.nid);
+    // with an opponent the head-to-head opens the page and shows the player's portrait; without one the hero does
+    const r = await p.evaluate(() => { const h = [...document.querySelectorAll("#main-content :is(.el-hero,.el-vs)")].find(e => e.offsetHeight > 0), f = h && h.querySelector("img.pt"); return { has: !!h, face: f && f.getBoundingClientRect().width, top: h && h.getBoundingClientRect().top  }; });
+    assert.ok(r.has && r.face >= 80 && r.top < 200, JSON.stringify(r));
     // Money is one press away in a race (the sum stands in the top bar); without a race the head itself gives it.
-    const g = await p.evaluate(() => ({ live: !!G.camp, go: [...document.querySelectorAll(".el-hero button")].map(b => b.textContent).join(), txt: document.querySelector(".el-hero").innerText })); if (g.live) assert.match(g.go, /Raise money/); else assert.match(g.txt, /campaign funds/i); assert.match(await p.evaluate(() => document.body.innerText), /Campaign funds/i);
+    const see = () => p.evaluate(() => document.querySelector("#main-content").innerText);
+    assert.match(await see(), (await p.evaluate(() => !!G.camp)) ? /Raise money/ : /campaign funds/i); assert.match(await p.evaluate(() => document.body.innerText), /Campaign funds/i);
+    await p.evaluate(() => document.querySelectorAll("#main-content details").forEach(d => { d.open = true; })); assert.match(await see(), /\d+% of voters know your name/); // under "Why"
   });
 });
 // The president's desk is opened on the cabinet choice, whose candidates carry party badges; which crisis tops the desk otherwise varies with the simulation.
@@ -238,7 +241,7 @@ for (const kind of ["home", "other", "closed"]) test("launcher: the report's Ope
     const sid = await p.evaluate(kind => { const st = G.sx.st.filter(s => s.sc === G.home); const s = st[st.length - 1]; if (kind === "other") s.sc = G.home === "OH" ? "CA" : "OH"; if (kind === "closed") { s.open = false; s.end = G.n.q; } QREP.ev = [{ sid: s.id, t: s.t || "x", x: "", id: null, w: 1 }]; render(); return s.id; }, kind);
     await p.locator(".qr-open").first().click(); await p.waitForTimeout(500);
     const r = await p.evaluate(sid => { const c = document.querySelector('main.view [data-sid="' + sid + '"]'); if (!c) return { found: false }; const b = c.getBoundingClientRect(); return { found: true, top: b.top, bottom: b.bottom, h: innerHeight, sel: SXV, hit: c.classList.contains("qr-hit") || !!c.closest(".qr-hit") }; }, sid);
-    assert.ok(r.found, "card for story " + sid + " is on the page"); assert.ok(r.top >= 0 && r.top < r.h - 40, "visible " + JSON.stringify(r));
+    assert.ok(r.found, "card for story " + sid + " is on the page: " + await p.evaluate(() => tab + " " + SXV + " " + typeof SXV + " " + [...document.querySelectorAll("[data-sid]")].map(e => e.dataset.sid) + " " + JSON.stringify(G.sx.st.map(s => [s.id, s.open, s.end])) + (document.querySelector(".qr") ? " report still open" : ""))); assert.ok(r.top >= 0 && r.top < r.h - 40, "visible " + JSON.stringify(r));
   });
 });
 test("launcher Elections: 'Look at another office' opens a readable panel (no text squeezed to zero width)", async () => {

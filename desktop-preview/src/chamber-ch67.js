@@ -99,7 +99,7 @@
 
   // ---- Stories B: one story at a time, like the Office. The list stands on the left; the chosen story is told on the right: what happened, who is in it, what is at stake.
   // A decision that waits on the Office desk is answered there (or here, behind one press), so the two pages do not show the same answers twice.
-  let pickQ = null, ANS = null;
+  let pickQ = null, ANS = null, lastSx = null;
   const lead = s => { const pc = Object.values(s.cast || {}).find(c => c.k === "p" && who(c.id)); return pc ? who(pc.id) : null; };
   const onDesk = s => G.off >= 0 && officeWork().dec.includes(s);
   const relSay = e => { const r = e.o && !(e.o.out !== undefined && e.o.beat && !e.o.met && G.off < 0 && !(G.me.held)) ? relLbl(e.o) : ""; return !r || /^has not dealt/.test(r) ? "" : "Toward you: " + r.replace(/ (to|toward|of|by) you$/, ""); };
@@ -111,8 +111,9 @@
   const cap = t => String(t || "").replace(/^[a-z]/, c => c.toUpperCase());
   function storiesB(main, orig) {
     const g = groups(), ws = el("div", "ch67-ws ch67-sb sty"), all = [...g.decide, ...g.wait, ...g.read, ...g.els, ...g.closed];
-    if (pickQ !== G.n.q) { pickQ = G.n.q; if (SXV != null && !all.some(s => s.id === SXV && s.open)) SXV = null; }
+    if (pickQ !== G.n.q) { pickQ = G.n.q; if (SXV != null && SXV === lastSx && !all.some(s => s.id === SXV && s.open)) SXV = null; } // a closed story left open last quarter gives way; one just opened from the report or History stays
     let sel = SXV != null ? G.sx.st.find(s => s.id === SXV) : null; if (!sel) sel = g.decide[0] || g.home[0] || g.els[0] || null;
+    lastSx = SXV;
     ws.innerHTML = `<div class="ch67-bar">${counts(g)}</div>`;
     const body = el("div", "sty-body"), list = el("nav", "sty-list"); list.setAttribute("aria-label", "Stories");
     const pet0 = s => s.open && s.k === "grd" && sxStatus(s).k === "read"; // the petition is work the player can do, with a deadline, though it is done on the Elections page
