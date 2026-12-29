@@ -121,3 +121,15 @@ test("an impeachment card says what a defense and silence each mean, and the def
   assert.match(T("defend"), /win over a few/); assert.match(T("quiet"), /two thirds vote against you/); assert.equal(g.run("G.ex.imp.d"), 0, "looking decides nothing");
   assert.ok(g.run(`(()=>{const up=impCh("S")[1];let less=0;for(let s=1;s<9;s+=.5){const a=impVote("S",up,s,0,true).y,b=impVote("S",up,s,1,true).y;if(b>a)return false;if(b<a)less=1}return !!less})()`), "a defense never adds votes to convict, and takes some away");
 });
+
+test("a doubt that stands under every answer is said once for the card, and stays put when only some answers share it", () => {
+  const g = gov(); g.run(`post("exec",{key:"impS",sub:"imp",l:"S",t:"x",body:"x",why:"",opts:[{id:"defend",l:"A"},{id:"quiet",l:"B"}],dl:1,pri:9});var ITS=G.inbox.find(i=>i.key=="impS"||i.t=="x");
+   CXC.clear();CXSIG=chxSig();var P={t:"pub",k:"pub|x",w:-1},W={t:"end",k:"end",w:0},mk=m=>({sure:[],may:m,aim:null,you:null,why:"Because."});
+   CXC.set("i:"+ITS.id+":defend",{runs:[],out:mk([P,W])});CXC.set("i:"+ITS.id+":quiet",{runs:[],out:mk([P])});CXC.set("i:"+ITS.id+":~",{runs:[],out:mk([])})`);
+  const H = o => g.run(`chxFillH("i:"+ITS.id+":${o}",chxOut("i:"+ITS.id+":${o}"),"")`);
+  assert.doesNotMatch(H("defend"), /voters may hold it/); assert.doesNotMatch(H("quiet"), /voters may hold it/);
+  assert.match(H("defend"), /Not certain:<\/b> it may close the file/, "a doubt of one answer stays on that answer");
+  assert.match(H("~"), /Whatever you choose:<\/b> voters may hold it against you/);
+  g.run(`CXC.get("i:"+ITS.id+":quiet").out=mk([])`);
+  assert.match(H("defend"), /voters may hold it against you/); assert.doesNotMatch(H("~"), /Whatever you choose/);
+});

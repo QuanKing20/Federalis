@@ -217,9 +217,9 @@ function formerH(){const ex=[G.gov,G.prs].filter(x=>x&&!x.P),C=G.camp,cands=form
   job=C&&OFC[contestOffice(C)]?OFC[contestOffice(C)].t.replace(/^State legislative seat$/,"the "+(CHN[C.ch]||"legislature")):"office",
   tabs=`<div class="tabs">${CHALL.filter(c=>members(c).length).map(c=>`<button onclick="PCH='${c}';render()">${CHN[c]}</button>`).join("")}<button class="on">Outside the chambers</button></div>`;
  return`<div class="former-desk">${tabs}
- <div class="former-secs">${ex.length?`<section class="wide"><h3 class="ch">In the executive branch now</h3><p class="fs-say">They sign or veto bills and pick who runs the departments.</p>${list(ex,m=>m.now)}</section>`:""}
+ <div class="former-secs">${ex.length?`<section class="wide"><h3 class="ch">In the executive branch now</h3><p class="fs-say">They sign or veto bills and pick who runs the departments.${[...ex,...cands,...fm].every(m=>!m.rel&&!(m.mem||[]).length)?" You have had no dealings with anyone on this page yet.":""}</p>${list(ex,m=>m.now)}</section>`:""}
  ${cands.length?`<section${cands.length>3?` class="wide"`:""}><h3 class="ch">Candidates in the next election</h3><p class="fs-say">They are on the ballot next time. Open one to see what they stand for.</p>${list(cands,()=>`Running for ${job}`)}</section>`:""}
- <section${fm.length>3||!cands.length||cands.length>3?` class="wide"`:""}><h3 class="ch">Former officeholders</h3><p class="fs-say">Out of office now. Some run again, and they remember how you treated them.</p>${list(fm,gone)||"<p class='m'>No one has left office yet.</p>"}</section></div></div>`}
+ <section${fm.length>3||!cands.length||cands.length>3?` class="wide"`:""}><h3 class="ch">Former officeholders</h3><p class="fs-say">Governors and members, here and in other states. Some run again.</p>${list(fm,gone)||"<p class='m'>No one has left office yet.</p>"}</section></div></div>`}
 
 // CH66: src/career.js and src/office.js are pinned to commit 267 by the offline comparison build.
 // Keep them untouched and add the pure town-hall preview and next-cycle calendar replacements here.

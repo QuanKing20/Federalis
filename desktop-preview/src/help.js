@@ -280,7 +280,7 @@ ${gAskGrid()}
 <tr><td><b>Green check on a step</b></td><td>That suggestion is done.</td></tr>
 <tr><td><b>Red or blue (map, seats)</b></td><td>Republican and Democratic leaning. Independents and others carry their own marks.</td></tr>
 <tr><td><b>Cream paper</b></td><td>A document: briefing, bill, newspaper or case file.</td></tr>
-<tr><td><b>Stamp such as DEVELOPING</b></td><td>The state of a story: your choice, breaking, awaiting response, developing, decided, unresolved or closed.</td></tr></table>`)},
+<tr><td><b>Stamp such as DEVELOPING</b></td><td>The state of a story: your choice, breaking, awaiting response, developing, decided, in the papers or closed.</td></tr></table>`)},
 {id:"faq",c:"ref",t:"Questions and troubleshooting",k:"faq troubleshooting problem help stuck cannot greyed out button disabled missing save load export import error blank offline browser reset lost slow freeze",h:GU(`
 <details open><summary>How do I save?</summary><p>The game autosaves every quarter to slot A in this browser. Open <b>Save &amp; Load</b> to save to other slots or <b>Export file</b> to keep a copy you can move to another computer. <b>Import file</b> loads it back.</p></details>
 <details><summary>My save disappeared</summary><p>Use the same browser profile and launcher address as before. This build runs at <b>http://127.0.0.1:47725/</b>. For a career on the older port 47724, export it from that build and import the file here under <b>Save &amp; Load</b>. Save it to an empty slot. Clearing browser data can erase local saves. Keep an exported backup.</p></details>

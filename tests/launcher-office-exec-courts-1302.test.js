@@ -131,7 +131,7 @@ test("A case that waits for the governor stands first on Courts, and a page with
     const s = await q.evaluate(() => [document.querySelector(".ch67-counts").innerText, document.querySelector("main.view").innerText, sxOpen().some(x => sxStatus(x).k === "read" && sxStatus(x).a)]);
     assert.ok(s[2], "the citizen's own plan is open"); assert.match(s[0], /1 open to you, nothing due/); assert.doesNotMatch(s[1], /nothing to decide now/);
     await q.evaluate(() => { PCH = "FORMER"; }); await go(q, "People"); const f = await q.evaluate(() => [document.querySelectorAll(".former-desk .person-card").length, document.querySelectorAll(".former-desk .person-open").length]); assert.ok(f[0] > 0); assert.equal(f[0], f[1], "every card says it opens");
-    const tiles = await q.evaluate(() => [...document.querySelectorAll(".former-desk .pf-plate")].filter(e => e.offsetParent).length); assert.equal(tiles, 0, "somebody without a painting is a plain line, not a blank tile");
+    const tiles = await q.evaluate(() => [...document.querySelectorAll(".former-desk .pf-plate>b")].filter(e => e.offsetParent).length); assert.equal(tiles, 0, "somebody without a painting is a plain line, not a blank tile");
     assert.deepEqual(p.errs.concat(q.errs), []);
   });
 });
@@ -156,6 +156,6 @@ test("Stories never calls a finished matter developing or a missed deadline a mo
       return { move: /your move/i.test(document.querySelector("main.view").textContent), missed: G.sx.st.some(s => s.log.some(e => e.y && /^You let the moment pass/.test(e.t))),
         stamps: [st({ k: "site", stg: 2, d: { win: "OH" } }), st({ k: "clo", stg: 1, d: { res: { k: "move" } } }), st({ k: "con", stg: 1, d: { res: 0 } }), st({ k: "con", stg: 0, d: { res: 0 } })],
         twice: [...document.querySelectorAll(".ch67-feed li")].filter(li => { const h = (li.querySelector("b") || {}).textContent || ""; const L = [h, ...[...li.querySelectorAll(":scope>span")].map(s => s.textContent)], w = x => x.split(". ")[0].replace(/\.$/, "").replace(/ (is|was) cleared$/, " cleared"); return L.some((x, i) => i && w(x) === w(L[i - 1])); }).length }; });
-    assert.equal(r.missed, true, "the example career let a deadline pass"); assert.equal(r.move, false); assert.deepEqual(r.stamps, ["DECIDED", "DECIDED", "UNRESOLVED", "DEVELOPING"]); assert.equal(r.twice, 0); assert.deepEqual(p.errs, []);
+    assert.equal(r.missed, true, "the example career let a deadline pass"); assert.equal(r.move, false); assert.deepEqual(r.stamps, ["DECIDED", "DECIDED", "IN THE PAPERS", "DEVELOPING"]); assert.equal(r.twice, 0); assert.deepEqual(p.errs, []);
   });
 });

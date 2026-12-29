@@ -34,7 +34,7 @@
     return { home, els, closed, decide: home.filter(s => stt(s).k === "decide").sort((a, b) => stt(a).left - stt(b).left), wait: home.filter(s => stt(s).k === "wait"), read: home.filter(s => stt(s).k === "read") };
   }
   function counts(g) {
-    return `<div class="ch67-counts" role="group" aria-label="Situation summary">${g.decide.length ? `<span><b>${g.decide.length}</b> stor${g.decide.length === 1 ? "y needs" : "ies need"} a decision</span>` : g.read.some(s => sxStatus(s).a) ? `<span><b>${g.read.filter(s => sxStatus(s).a).length}</b> open to you, nothing due</span>` : `<span><b>0</b> stories need a decision</span>`}<span><b>${g.home.length}</b> local</span><span><b>${g.els.length}</b> elsewhere</span><span><b>${E(slotsTxt())}</b> actions left this quarter</span></div>`;
+    return `<div class="ch67-counts" role="group" aria-label="Situation summary">${g.decide.length ? `<span><b>${g.decide.length}</b> stor${g.decide.length === 1 ? "y needs" : "ies need"} a decision</span>${desk(g.decide.length)}` : g.read.some(s => sxStatus(s).a) ? `<span><b>${g.read.filter(s => sxStatus(s).a).length}</b> open to you, nothing due</span>` : `<span><b>0</b> stories need a decision</span>`}<span><b>${g.home.length}</b> local</span><span><b>${g.els.length}</b> elsewhere</span><span><b>${E(slotsTxt())}</b> actions left this quarter</span></div>`;
   }
   function cast(s) { const c = sxCastH(s); return c ? `<div class="ch67-sec"><div class="ch67-h">People and institutions</div><div class="cast cast-strip">${c}</div></div>` : ""; }
   function weigh(s) {
@@ -43,6 +43,8 @@
   }
   // what a line adds to the headline or line before it: "X is cleared" over "X was cleared. You took no action." keeps only the second sentence
   const fresh = (h, t) => { t = String(t); const bare = z => z.replace(/\.$/, "").replace(/\b(is|was) cleared$/, "cleared"), i = t.indexOf(". "), first = i > 0 ? t.slice(0, i) : t; return bare(first) !== bare(h) ? t : i > 0 ? t.slice(i + 2) : ""; };
+  // the bottom bar counts the desk as well as the stories, so say where the others are
+  const desk = n => { const k = typeof openI === "function" ? openI().filter(i => i.k !== "sx").length : 0; return k > 0 ? `<span><b>${k}</b> more on your desk</span>` : ""; };
   function chron(s) {
     const rows = s.log.slice().reverse().map(e => `<li class="${e.y ? "you" : ""}"><time>${E(e.d || Q(e.q))}</time><span>${E(histT(e.t))}</span></li>`).join("");
     return `<ol class="ch67-chron">${rows}<li class="origin"><time>${E(Q(s.q))}</time><span>Opened: ${E(s.why)}</span></li></ol>`;
@@ -120,7 +122,7 @@
     const mg = []; for (const x of ev) { const p = mg.find(y => y.s === x.s && y.q === x.q); if (p) p.t.push({ t: histT(x.e.t), y: x.e.y }); else mg.push({ q: x.q, s: x.s, e: x.e, t: [{ t: histT(x.e.t), y: x.e.y }] }); }
     // the same kind of news from other states is one entry with the rest folded under it, not four look-alikes in a row
     const home = s => s.sc === G.home, shown = []; for (const x of mg) { const same = !home(x.s) && !x.t.some(z => z.y) && shown.find(y => !home(y.s) && y.s.k === x.s.k && !y.t.some(z => z.y)); if (same) (same.more = same.more || []).push(x); else shown.push(x); }
-    const ol = el("ol"); shown.slice(0, 14).forEach(x => { const li = el("li", x.t.some(z => z.y) ? "you" : ""); li.style.setProperty("--k", kc(x.s)); li.innerHTML = `<time>${E(x.e.d || Q(x.q))}</time>${last(x.s) === x.s.log[x.s.log.length - 1] && x.q === last(x.s).q ? `<b>${E(tt(x.s))}</b>` : `<b class="was"><i>Earlier, in this file:</i> ${E(tt(x.s))}</b>`}${x.t.map((z, i) => fresh(i ? x.t[i - 1].t : tt(x.s), fresh(tt(x.s), z.t))).filter(Boolean).map(t => `<span>${E(t)}</span>`).join("")}${x.more ? `<details class="ch67-alike"><summary>${x.more.length} more like it</summary>${x.more.map(y => `<span>${E(y.e.d || Q(y.q))}: ${E(tt(y.s))}</span>`).join("")}</details>` : ""}`; ol.append(li); });
+    const ol = el("ol"); shown.slice(0, 14).forEach(x => { const li = el("li", x.t.some(z => z.y) ? "you" : ""); li.style.setProperty("--k", kc(x.s)); li.innerHTML = `<time>${E(x.e.d || Q(x.q))}${last(x.s) === x.s.log[x.s.log.length - 1] && x.q === last(x.s).q ? "" : " · earlier"}</time>${last(x.s) === x.s.log[x.s.log.length - 1] && x.q === last(x.s).q ? `<b>${E(tt(x.s))}</b>` : `<b class="was">${E(tt(x.s))}</b>`}${x.t.map((z, i) => fresh(i ? x.t[i - 1].t : tt(x.s), fresh(tt(x.s), z.t))).filter(Boolean).map(t => `<span>${E(t.replace(/^You let the moment pass: (.+)$/, "$1"))}</span>`).join("")}${x.more ? `<details class="ch67-alike"><summary>${x.more.length} more like it</summary>${x.more.map(y => `<span>${E(y.e.d || Q(y.q))}: ${E(tt(y.s))}</span>`).join("")}</details>` : ""}`; ol.append(li); });
     feed.append(ol); if (!ev.length) feed.append(el("p", "m", "No development has been recorded yet."));
     const more = el("details", "ch67-more"); more.append(el("summary", "", "In the papers and who remembers you")); const papers = moved(orig, ".story-columns > div:last-child"); if (papers) more.append(papers);
     feed.append(more);

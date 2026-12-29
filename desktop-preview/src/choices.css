@@ -79,7 +79,7 @@
 #main-content#main-content[data-screen="Stories"] .dec .opts>.chx{background:linear-gradient(#223040,#1a2532);border:1px solid #58697c}
 #main-content#main-content[data-screen="Stories"] .dec .opts>.chx:hover{border-color:#f0d28a;box-shadow:0 6px 16px #0007;transform:translateY(-1px)}
 #main-content#main-content[data-screen="Stories"] .dec .chx>button,#main-content#main-content[data-screen="Stories"] .dec .chx>button:hover{background:transparent!important;color:#fff6e2!important}
-#main-content#main-content[data-screen="Stories"] .dec .chx .opt-cost{display:inline-block!important;margin-left:8px;padding:1px 7px;border:1px solid #f4cd8573;border-radius:9px;color:#f4dfae!important;font-size:calc(12px*var(--ts,1))!important}
+#main-content#main-content[data-screen="Stories"] .dec .chx .opt-cost{display:table!important;margin:4px 0 0!important;padding:1px 7px;border:1px solid #f4cd8573;border-radius:9px;color:#f4dfae!important;font-size:calc(12px*var(--ts,1))!important}
 #main-content#main-content[data-screen="Stories"] .dec :is(.chx-f,.chx-q){color:#d5dee6}
 #main-content#main-content[data-screen="Stories"] .dec :is(.chx-f,.chx-q) :is(span,p,li,small){color:inherit!important}
 #main-content#main-content[data-screen="Stories"] :is(.dec .chx-f,.chr) b{color:#fff3d6!important}
@@ -145,3 +145,5 @@ body.rm #main-content#main-content .chr>*{animation:none}
 /* out of office: the choices that do not fit yet are folded */
 #main-content#main-content .ox-more{margin:12px 0 4px;border-top:1px solid #ffffff2e;padding-top:8px}
 #main-content#main-content .ox-more>summary{cursor:pointer;min-height:32px;padding:4px 0;font:600 calc(15px*var(--ts,1))/1.5 var(--go-sans,var(--sans));color:#f2dfae}
+/* The cost of an answer always stands on its own line under the name, whatever the length of the name (display:table above). */
+@media (max-height:760px){#main-content#main-content[data-screen="Stories"] .dec .opts>.chx>button{padding-top:7px!important;padding-bottom:3px!important}#main-content#main-content[data-screen="Stories"] .dec .chx .opt-cost{margin-top:2px!important;padding-block:0!important}#main-content#main-content[data-screen="Stories"] .dec .opts>.chx>.chx-f{padding-bottom:7px!important}}
