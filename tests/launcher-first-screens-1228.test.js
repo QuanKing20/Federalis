@@ -2,12 +2,15 @@
 const { advQ } = require("./_adv");
 const nodeTest = require("node:test"), assert = require("node:assert/strict"), path = require("path");
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
-const test = (n, f) => nodeTest(n, { skip: chromium ? false : "playwright is not installed", timeout: 300000 }, f);
+// The 64 checks took 484 of the runner's 600 seconds in one file, and a slower machine stopped it before a result. Half run here,
+// the other half from launcher-first-screens-b-1228.test.js, which loads this file with FIRST_SCREENS_PART=b. Nothing is left out.
+const PART = process.env.FIRST_SCREENS_PART === "b" ? 1 : 0; let NTH = 0;
+const test = (n, f) => { if (NTH++ % 2 === PART) nodeTest(n, { skip: chromium ? false : "playwright is not installed", timeout: 300000 }, f); };
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
 let GAME = null;
 // Advancing with decisions open first shows a warning (PR 1049); these tests mean to advance, so they press "Advance anyway" when it shows.
 async function withGame(w, h, fn) {
-  if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30862, desktop: true }); await GAME.listen(); }
+  if (!GAME) { GAME = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30862 + PART * 1000, desktop: true }); await GAME.listen(); }
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();

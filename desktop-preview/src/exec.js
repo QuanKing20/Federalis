@@ -131,7 +131,7 @@ function mkOrder(l,o){const E=G.ex,c=chief(l),au=ordAuth(l,o.key,o.proc,o.doc),r
  if(typeof ctQueue=="function")ctQueue({src:"order",ord:r.id,lv:l,t:o.nm,P:o.P(G.S[G.home]),doc:o.doc,au:au.v,par:c.p,ag:o.ag});
  return r}
 // An order that is already in force is not signed again (it would stack its effect and add a second copy of the same law); revoke it first.
-function ordInForce(k,a){const l=exLv(),O=Object.hasOwn(ORD,k)?ORD[k]:null;return!!(l&&O&&G.ex&&(G.ex.ord||[]).some(r=>r.st=="active"&&r.l==l&&r.nm==O.nm(a)))}
+function ordInForce(k,a){const l=exLv(),O=Object.hasOwn(ORD,k)?ORD[k]:null;return!!(l&&O&&G.ex&&(G.ex.ord||[]).some(r=>r.st=="active"&&r.l==l&&(r.full||r.nm)==O.nm(a)))}
 function xOrder(k,a){const l=exLv();if(!l){exCan(null,"Signing an executive order");return false}const O=Object.hasOwn(ORD,k)?ORD[k]:null;
  if(!O||k==="surge"&&(!Object.hasOwn(CATS,a)||!agOf(l,a))){msg="That executive order is no longer available.";render();return false}
  if(O.fed&&l!=="F"){msg="Only the Presidency can issue this federal trade order.";render();return false}
@@ -167,7 +167,7 @@ const RULE_LIFE=16,RULE_SHELF=8;
 // Rules that undo each other. A department whose head had one approved does not come back with the other while that administration lasts (E.rm is cleared when it ends).
 const RULEOPP=[["Easier test for hiring independent contractors","Stricter test for hiring independent contractors"],["Tighter conditions on charter-school grants","Fewer conditions on charter-school grants"],["Streamlined benefit enrolment","Benefit work-verification requirement"]],
  ruleOpp=n=>{const p=RULEOPP.find(p=>p.includes(n));return p?p[p[0]===n?1:0]:null};
-function exRules(l,a){const E=G.ex,q=G.n.q,M=E.rm||{},mine=n=>E.ord.some(o=>o.l==l&&o.st=="active"&&o.by===(chief(l).P?0:chief(l).id)&&typeof o.nm=="string"&&o.nm.endsWith("ule: "+n));return ruleSet(l,a.id).filter(R=>{const op=ruleOpp(R[0]);if(op&&((M[l+":"+op]||[])[1]||mine(op)))return false;const k=M[l+":"+R[0]];if(k&&q-k[0]<(k[1]?RULE_LIFE:RULE_SHELF))return false;return!E.ord.some(o=>o.l==l&&o.st=="active"&&o.by===(chief(l).P?0:chief(l).id)&&typeof o.nm=="string"&&o.nm.endsWith("ule: "+R[0]))})}
+function exRules(l,a){const E=G.ex,q=G.n.q,M=E.rm||{},mine=n=>E.ord.some(o=>o.l==l&&o.st=="active"&&o.by===(chief(l).P?0:chief(l).id)&&typeof o.nm=="string"&&(o.full||o.nm).endsWith("ule: "+n));return ruleSet(l,a.id).filter(R=>{const op=ruleOpp(R[0]);if(op&&((M[l+":"+op]||[])[1]||mine(op)))return false;const k=M[l+":"+R[0]];if(k&&q-k[0]<(k[1]?RULE_LIFE:RULE_SHELF))return false;return!E.ord.some(o=>o.l==l&&o.st=="active"&&o.by===(chief(l).P?0:chief(l).id)&&typeof o.nm=="string"&&(o.full||o.nm).endsWith("ule: "+R[0]))})}
 function exRuleSet(l,R,ok){const E=G.ex;(E.rm=E.rm||{})[l+":"+R[0]]=[G.n.q,ok?1:0]}
 function exBrief(){const l=exLv();if(!l)return;const E=G.ex,q=G.n.q,open=openI().filter(i=>i.k=="exec").length;if(open>=3)return;const A=ags(l),ev=[];
  for(const a of A){if(q-a.lq<3&&a.lq>=0)continue;const h=headOf(a);
