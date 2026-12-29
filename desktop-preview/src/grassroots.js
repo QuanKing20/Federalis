@@ -103,11 +103,11 @@ function grPetitionH(){
     <span><strong>${m.title}</strong><span>${cost}</span></span>
     <span class="fd-gain">${m.id==="vol"&&oo().org<4?"Locked":"+"+m.n}</span>
     <span class="fd-note">${m.note}</span>
-    <span class="fd-after">${m.lock?m.lock:after>=need?"Meets target":after+" total"}</span>
+    <span class="fd-after">${m.lock?m.lock:after>=need?"Meets target":after+" total"}</span>${m.lock?"":`<span class="fd-go">Collect now</span>`}
   </button>`
  };
  return `<section class="pet-card fd" id="petition" aria-label="Petition drive">
-  <div class="fd-top"><span>Your next step</span><span${left===0?' class="fd-last"':""}>${timing}</span></div>
+  <div class="fd-top"><small class="command-kicker">Your next step</small><span${left===0?' class="fd-last"':""}>${timing}</span></div>
   <div class="fd-head"><div><h3>${gap?`Collect ${need} signatures to run for the state legislature`:"You have enough signatures to run"}</h3><span>${gap?`${esc(sn(G.home))} asks for them before your name goes on the ballot.${left===0?" Do this before you advance.":""}`:"File as a candidate to put your name on the ballot."}</span></div>
    <span class="fd-dial" style="--fill:${pct}%"><strong>${Math.floor(pct)}%</strong></span></div>
   <div class="fd-line" role="status"><strong>${have} / ${need}</strong><span>${gap?gap+" still needed":"Target reached"}</span></div>

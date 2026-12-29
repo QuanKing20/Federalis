@@ -91,7 +91,7 @@ const CXL={
  "exec/ctarg:a_text":"Tell the judges the words of the law allow it. Works best on judges who read the text closely.","exec/ctarg:a_purp":"Tell the judges what the law is for and what happens without it. Works best on judges who weigh results.",
  "pgv/0:~":"The governor hears nothing back. They will hold it against you next quarter, and may say so in public.",
  "exec/ctarg:narrow":"Give up half of the order so the suit ends now. No judge rules on it, for you or against you.",
- "frc/0:~":s=>G.n.q-s.t0>=2?"The crisis is settled without you: it counts as waiting, and voters will hold that against you.":"The crisis stays on your desk. If you never answer, it counts as waiting.",
+ "frc/0:~":s=>G.n.q-s.t0>=2?"The crisis is settled without you: it counts as waiting, and voters will hold that against you.":"The crisis stays on your desk. If you never answer, it is settled as “Wait and watch”.",
  "exec/ctarg:~":"Your lawyers pick the argument that fits this case best.",
  "exec/ctarg:a_prec":"Tell the judges that earlier rulings point your way. Works best when the court has ruled on this before.","exec/ctarg:a_def":"Tell the judges this is a choice for elected officials and experts. Works best on judges who are slow to overrule them.",
  "exec/adr:none":"Promise nothing. No one can say next year that you failed to deliver.",

@@ -82,7 +82,7 @@
     return `<li><button type="button" class="r80-row${sel === m.id ? " on" : ""}${ro ? " r80-lead-" + ro.k : ""}" data-r80-row="${m.id}" data-person="${m.id}" data-party="${p}" data-trust="${m.rv ? "rival" : personTrust(m)}" aria-pressed="${sel === m.id}" tabindex="${i === 0 ? 0 : -1}" onclick="S80open(${Number(m.id)})">` +
       `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${safe(jobSay(m) || "Public life")} · ${servedSay(m)}</small></span>` +
       `<span class="r80-party" data-party="${p}"><i>${p}</i>${partyWord(p)}</span>` +
-      `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}">${safe(ro.t)}</em>` : `<span class="r80-dim">${st.length ? st.length + " committee" + (st.length === 1 ? "" : "s") : "No committee seat"}</span>`}</span>` +
+      `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}" title="${safe(ro.t)}">${safe(/^Chair, .{17,}/.test(ro.t) ? ro.t.split(" & ")[0] : ro.t)}</em>` : `<span class="r80-dim">${st.length ? st.length + " committee" + (st.length === 1 ? "" : "s") : "No committee seat"}</span>`}</span>` +
       `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m))}</span>` +
       `${relCell(m)}${lvCardH(m, { row: 1 })}</button></li>`;
   }
@@ -240,7 +240,10 @@
     // what to do here: open a file, and the two first people worth it
     const mine = chOf(G.me) === d.ch, met = d.all.some(m => history(m) > 0 || m.rv), lead = who(d.ld.lead), cands = mine && !(G.me.al && G.me.al.mt) && typeof mtCands === "function" && G.n.q - (((G.me.al || {}).mq) == null ? -9 : G.me.al.mq) >= 4 ? mtCands() : [];
     ws.dataset.norel = String(!met);
-    set("next", `<span>Open a row to read their file${G.off >= 0 || G.me.cit ? " and ask for a meeting" : ""}.</span>` + (lead && !lead.P && !history(lead) ? `<button type="button" class="s" onclick="S80open(${lead.id})">Start with the ${safe(String(LEADN[d.ch] || "leader").replace(/^Majority Leader$/, "majority leader"))}</button>` : "") + (cands.length ? `<button type="button" class="s" onclick="document.getElementById('wr-card').scrollIntoView({block:'center'})">Find a mentor</button>` : ""));
+    const why = G.off === 1 || G.off === 2 ? "The chairs decide if your requests are heard." : G.me.cit && !G.me.held ? "Three members of your own party behind you make you a stronger candidate." : "Open a row to read their file and ask for a meeting.";
+    // a private citizen begins with their own side: that party's leader, whichever chair they hold
+    const first = G.me.cit && !G.me.held ? [lead, who(d.ld.min)].find(m => m && !m.P && m.p === G.me.p) || lead : lead;
+    set("next", `<span>${why}</span>` + (first && !first.P && !history(first) ? `<button type="button" class="s" onclick="S80open(${first.id})">Start with ${first === lead ? "the " + safe(String(LEADN[d.ch] || "leader").replace(/^Majority Leader$/, "majority leader")) : "your party’s leader"}</button>` : "") + (G.off === 1 || G.off === 2 ? `<button type="button" class="s" onclick="tab='Executive';render()">See your cabinet</button>` : "") + (cands.length ? `<button type="button" class="s" onclick="document.getElementById('wr-card').scrollIntoView({block:'center'})">Find a mentor</button>` : ""));
     const c = cnt(d.L);
     set("dist", `<small>Showing</small>${splitBar(c)}<small>${c.D} D · ${c.R} R${c.I ? " · " + c.I + " I" : ""}</small>`);
     ws.querySelectorAll("[data-r80-hist]").forEach(b => { const v = String(b.dataset.r80Hist === S.hist); if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v); });

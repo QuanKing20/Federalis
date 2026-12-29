@@ -106,7 +106,7 @@ function dkA(W){
  const short=DKSHORT=!!cur&&Q.length>4&&!/class="chx/.test(cur.h),brief=`<div class="dk-brief${short?"":" dk-wide"}"><small>Briefing · ${esc(dt())} · ${esc(briefSource())}</small>${briefing().map(p=>`<p>${esc(p)}</p>`).join("")}${G.off>=0?dkLineH():""}</div>`;
  return`${dkIdentity()}
  <div class="dk-triage"><nav class="dk-list" aria-label="Waiting on you"><h3>Waiting on you <b>${dkNeed(Q)}</b></h3>${list?`<ul>${list}</ul>`:`<p class="m">Nothing needs a decision this quarter. Routine business runs itself.</p>`}<h3>Next on the calendar</h3>${dkAhead()}${officeRecentH()}</nav>
-  <div class="dk-main">${read}${Q.length?`<details class="dk-more"${short?" open":""}><summary>Your work in motion</summary>${dkBillRows(3)||`<p class="m">No bill of yours is moving.</p>`}${dkOthers(W,2)}${short&&(G.off===1||G.off===2)?officeExecH():""}</details>`:""}${typeof fvLedgerH=="function"?fvLedgerH():""}${short?brief:""}</div>${short?"":brief}</div>`}
+  <div class="dk-main">${read}${Q.length?`<details class="dk-more"${short?" open":""}><summary>Your work in motion</summary>${dkBillRows(3)||`<p class="m">No ${G.off===1||G.off===2?"request":"bill"} of yours is moving.</p>`}${dkOthers(W,2)}${short&&(G.off===1||G.off===2)?officeExecH():""}</details>`:""}${typeof fvLedgerH=="function"?fvLedgerH():""}${short?brief:""}</div>${short?"":brief}</div>`}
 
 // The sheet and the board: every matter is one line, and the one being decided is open on paper, as on the triage desk.
 function dkStack(Q){
