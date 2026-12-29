@@ -4691,7 +4691,6 @@ html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .c
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-plate:is(div,#_#_#_#_#_#_#_){padding:8px 12px!important}
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-heading:is(header,#_#_#_#_#_#_#_){grid-column:2!important;grid-row:1!important;margin:0!important}
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-facts:is(div,#_#_#_#_#_#_#_){grid-column:2!important;grid-row:2!important}
-html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-fact:nth-child(n+3):is(div,#_#_#_#_#_#_#_){display:none!important}
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-transcript:is(div,#_#_#_#_#_#_#_){grid-column:2!important;grid-row:3!important;min-height:0!important;max-height:112px!important;margin:8px 0 0!important}
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-response:is(div,#_#_#_#_#_#_#_){grid-column:1/-1!important;grid-row:4!important;margin:10px 0 0!important}
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-response>h3:is(h3,#_#_#_#_#_#_#_){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important}
@@ -4701,4 +4700,18 @@ html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .c
 @media(max-height:760px) and (max-width:900px){
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-response .cho:is(div,#_#_#_#_#_#_#_#_){grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-response .cho>button:nth-child(5):nth-last-child(-n+2):is(button,#_#_#_#_#_#_#_){grid-column:1/-1!important}
+}
+@media(max-height:760px) and (max-width:900px){
+html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-fact:nth-child(n+3):is(div,#_#_#_#_#_#_#_#_){display:none!important}
+}
+/* where the window has the height, the portrait keeps the whole face */
+@media(min-width:901px) and (min-height:681px) and (max-height:760px){
+html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-grid:is(div,#_#_#_#_#_#_#_#_){grid-template-columns:200px minmax(0,1fr)!important}
+html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-portrait:is(div,#_#_#_#_#_#_#_#_){height:196px!important}
+html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-transcript:is(div,#_#_#_#_#_#_#_#_){max-height:150px!important}
+}
+/* four answers in a short window stand two by two; four thin columns made long ones very tall */
+@media(max-height:760px) and (min-width:901px){
+html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(4):not([onclick="cvAct('leave')"])):not(:has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"]))) .meeting-response .cho:is(div,#_#_#_#_#_#_#_#_){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(4):not([onclick="cvAct('leave')"])):not(:has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"]))) .meeting-response .cho>button:is(button,#_#_#_#_#_#_#_#_){padding:8px 12px!important;font-size:14.5px!important;line-height:1.25!important;min-height:0!important}
 }
