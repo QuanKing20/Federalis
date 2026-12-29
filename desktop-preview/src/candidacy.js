@@ -32,6 +32,7 @@ function avail(k,nx){const c=pch(),o=G.off;
 // campaign funds, and the state party committee covers any shortfall. Everyone else, including a sitting official seeking a higher office for the first time,
 // qualifies on their own: with their own candidate petition or by paying the fee out of their own campaign funds. Independents never receive party money,
 // whatever their record. Nothing here depends on how much the candidate has achieved.
+const balFor=k=>({seat:"a seat in the state legislature",ss:"the State Senate",ush:"the U.S. House",uss:"the U.S. Senate",gov:"governor",pres:"President"})[k]; // the office after "file for" or "the ballot for"
 const balKey=k=>k=="seat"?({SS:"ss",USH:"ush",USS:"uss"}[pch()]||"seat"):k;
 const petHave=key=>Math.round(key=="seat"?(G.me.gr&&G.me.gr.sig)||0:((G.me.pet||{})[key])||0);
 // Only the office the player holds now makes them an established candidate. A past filing or a former seat does not:
@@ -56,7 +57,7 @@ function balFile(C){if(!C||C.fl||C.dead)return false;const r=balRoute(C.k,false)
  else if(C.log)C.log.unshift({q:G.n.q,t:`you file for ${kn(balKey(C.k))}`});
  return true}
 // an automatic campaign (an incumbent's default run for re-election) is filed when the filing period closes; if the candidate cannot qualify, the filing deadline is missed
-function balDeadline(C){if(balFile(C))return;C.dead=1;G.me.nr={yr:C.yr,q:G.n.q,missed:1};campStaffEnd();G.camp=null;post("camp",{key:"miss"+C.yr,sub:"info",t:"You missed the filing deadline",body:`You did not qualify for the ballot for ${kn(balKey(C.k))} before the filing period closed.${filWhy(G.home,C.yr)} ${balText(balKey(C.k))}. You can try again at the next election.`,why:"Ballot access is decided by the filing deadline, not by how well you were polling. Nothing is lost except the chance to run this time.",opts:[{id:"ok",l:"Noted"}]});news("Filing deadline passes",`${G.me.nm} did not file for ${kn(balKey(C.k))} in ${C.yr}.`)}
+function balDeadline(C){if(balFile(C))return;C.dead=1;G.me.nr={yr:C.yr,q:G.n.q,missed:1};campStaffEnd();G.camp=null;post("camp",{key:"miss"+C.yr,sub:"info",t:"You missed the filing deadline",body:`You did not qualify for the ballot for ${balFor(balKey(C.k))} before the filing period closed.${filWhy(G.home,C.yr)} ${balText(balKey(C.k))}. You can try again at the next election.`,why:"Ballot access is decided by the filing deadline, not by how well you were polling. Nothing is lost except the chance to run this time.",opts:[{id:"ok",l:"Noted"}]});news("Filing deadline passes",`${G.me.nm} did not file for ${balFor(balKey(C.k))} in ${C.yr}.`)}
 // signatures for a candidate petition: one slot of door-to-door and desk work; staff and name recognition make a slot go further
 // A citizen collecting for their own State House seat drives the same count Elections shows,
 // so there is one implementation of the petition work instead of two counters.

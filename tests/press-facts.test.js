@@ -20,9 +20,10 @@ test("papers that share a story do not print the same report", () => {
 });
 test("short reports of one sentence are still told three ways", () => {
   const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:7,nm:"Dana Whitfield",start:"office",age:45,se:"comp"});G.intro=0;MN.on=0`);
-  for (const [h, b] of [["Trade partners retaliate", "With tariffs 7.2 points above normal, partners tax American exports, farmers and manufacturers report canceled orders and prices are rising."], ["Budget stalls; programs continue at last year’s levels", "A stopgap measure kept government open."], ["Filing deadline passes", "Dana Whitfield did not file for the State House in 2028."]]) {
-    const T = JSON.parse(run(`(()=>{news(${JSON.stringify(h)},${JSON.stringify(b)});PDD.clear();return JSON.stringify(PDO.map(o=>{const c=pdRead(G.news[0]),w=pdWrite(G.news[0],o);return pdText({...c,w:{[o]:w}},o,w.b,true)}))})()`)); assert.equal(new Set(T).size, 3, T.join(" | "));
+  for (const [h, b] of [["Trade partners retaliate", "With tariffs 7.2 points above normal, partners tax American exports, farmers and manufacturers report canceled orders and prices are rising."], ["Budget stalls; programs continue at last year’s levels", "A stopgap measure kept government open."], ...["seat", "ss", "ush", "uss", "gov", "pres"].map(k => ["Filing deadline passes", `Dana Whitfield did not file for ${run(`balFor("${k}")`)} in 2028.`])]) {
+    const T = JSON.parse(run(`(()=>{news(${JSON.stringify(h)},${JSON.stringify(b)});PDD.clear();return JSON.stringify(PDO.map(o=>{const c=pdRead(G.news[0]),w=pdWrite(G.news[0],o);return pdText({...c,w:{[o]:w}},o,w.b,true)}))})()`)); assert.equal(new Set(T).size, 3, T.join(" | ")); assert.doesNotMatch(T.join(" "), /for (?:legislative seat|U\.S\.|State |undefined)/);
   }
+  assert.match(require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/candidacy.js"), "utf8"), /did not file for \$\{balFor\(balKey\(C\.k\)\)\} in/, "the game writes the office the same way");
 });
 test("the report on the federal deficit is told three ways, with the figures of the report", () => {
   const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:7,nm:"Dana Whitfield",start:"office",age:45,se:"comp"});G.intro=0;MN.on=0;news("Deficit tops 8% of GDP","Washington is borrowing $2.6 trillion a year, pushing up mortgage rates to 7.4%.");PDD.clear()`);
