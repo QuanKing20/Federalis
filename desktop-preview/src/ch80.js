@@ -92,7 +92,7 @@
       `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${m.st && /^US/.test(ch) ? `<span class="r80-stc"><abbr aria-label="${safe(typeof sn === "function" ? sn(m.st) : m.st)}">${safe(m.st)}</abbr> · </span>` : ""}${safe(jobRow(m) || "Public life")}${PSORT === "seniority" || !servedYrs(m) ? " · " + servedSay(m) : ""}</small></span>` +
       `<span class="r80-party" data-party="${p}"><i>${p}</i>${partyWord(p)}</span>` +
       `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}" title="${safe(ro.t)}">${safe(/^Chair, .{17,}/.test(ro.t) ? ro.t.split(" & ")[0] : ro.t)}</em>` : `<span class="r80-dim" title="${safe(st.join(", ") || "No committee seat")}">${CATS[m.cat] ? "Works on " + safe(CATS[m.cat]) : "Member"}</span>`}</span>` +
-      `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m)).replace(/ (Democrats|Republicans)$/, '<span class="fw"> $1</span>')}</span>` +
+      `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m)).replace(/ (Democrats|Republicans)$/, (x, w) => `<span class="fw"> ${w}</span><span class="fwl"> ${w[0]}</span>`)}</span>` +
       `${relCell(m)}<span class="r80-gnd">${inCell ? `<i class="g-y g-mem"></i>${safe(short.replace(/\.$/, ""))}` : ground(m)}</span>${inCell ? "" : line}</button></li>`;
   }
   const cnt = list => { const c = { D: 0, R: 0, I: 0 }; list.forEach(m => c[party(m)]++); return c; };

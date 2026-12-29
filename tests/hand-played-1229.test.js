@@ -163,3 +163,11 @@ test("People: both first steps stand in the page title at every window, and grou
     }
   } finally { await b.close(); await l.close?.(); }
 });
+
+test("words fit the player: resting costs no volunteers nobody has, and an executive signs bills instead of casting votes", () => {
+  const V = require("node:vm"), fs = require("node:fs"), path = require("node:path"), src = fs.readFileSync(path.join(__dirname, "../desktop-preview/src/outlook.js"), "utf8"), f = /"out\/0:ign":(\(\)=>.*?),"out\/0:replan"/.exec(src);
+  assert.ok(f, "the resting line depends on the volunteers"); const say = org => V.runInNewContext("(" + f[1] + ")()", { oo: () => ({ org }), Math });
+  assert.doesNotMatch(say(0), /shrinks/); assert.match(say(6), /volunteer group you have built shrinks/);
+  const g = /function grpRows\(\)\{return`<p class="m grp-key">\$\{(.*?)\} <span>/.exec(fs.readFileSync(path.join(__dirname, "../desktop-preview/src/screens.js"), "utf8")); assert.ok(g);
+  const w = off => V.runInNewContext(g[1], { G: { off } }); assert.doesNotMatch(w(1), /votes you cast/); assert.match(w(2), /sign/); assert.match(w(0), /votes you cast/); assert.match(w(-1), /once you hold office/);
+});
