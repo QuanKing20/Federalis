@@ -150,3 +150,16 @@ test("residents who feel the same about an answer are one line, and one who feel
   assert.equal(say([[901, .3], [902, .3], [903, .3]]), "Ann Lee, Bo Diaz and Cy Park will be a little more satisfied with you.");
   assert.equal(say([[901, .3], [902, -.3]]).split("|").length, 2);
 });
+
+test("People: both first steps stand in the page title at every window, and groups without a view are cards", { timeout: 120000 }, async () => {
+  const { chromium } = require("playwright"), { openLauncher } = require("./helpers/launcher.js"), l = await openLauncher(), b = await chromium.launch();
+  try {
+    const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); await p.goto(l.url); await p.waitForTimeout(1500);
+    await p.evaluate(() => { newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "office" }); G.intro = 0; MN.on = 0; G.mm = []; QREP = null; tab = "People"; render(); });
+    for (const [w, h] of [[1440, 900], [1280, 720], [1138, 613], [1024, 768], [778, 745]]) {
+      await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => render()); await p.waitForTimeout(500);
+      const r = await p.evaluate(() => { const R = e => e.getBoundingClientRect(), hd = R(document.querySelector("header.scene")), B = [...document.querySelectorAll("header.scene .r80-next button")].map(R), T = [...document.querySelectorAll("header.scene h2, header.scene h3, header.scene .pb-bal > span:last-child")].map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }).filter(x => x.width); return { n: document.querySelectorAll(".r80-next").length, b: B.filter(x => x.width > 60 && x.right <= hd.right && x.bottom <= hd.bottom + 1).length, hit: B.some(x => T.some(t => t.left < x.right && t.right > x.left && t.top < x.bottom && t.bottom > x.top)), q: document.querySelectorAll(".grp-q").length, rows: document.querySelectorAll(".grp-r").length }; });
+      assert.equal(r.n, 1, w + ": one row of first steps"); assert.equal(r.b, 2, w + ": both buttons inside the title"); assert.equal(r.hit, false, w + ": no button on top of words"); assert.ok(r.q >= 3); assert.equal(r.q + r.rows, 8, "every group is shown once");
+    }
+  } finally { await b.close(); await l.close?.(); }
+});

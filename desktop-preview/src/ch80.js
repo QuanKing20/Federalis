@@ -152,7 +152,9 @@
     const tabs = dir.querySelector(".people-tabs"), filt = dir.querySelector(".people-filters");
     const nx = el("div", "r80-next"); nx.dataset.r80Dyn = "next"; // the two first steps share the row of the chamber tabs, so the list starts higher
     const fb = el("button", "s r80-flt"); fb.textContent = "Filters"; fb.type = "button"; fb.addEventListener("click", () => { S.flt = !S.flt; fltOn(ws); }); // on a short window the second row opens on request, so the list starts higher
-    if (tabs) { bar.append(tabs); tabs.append(nx, fb); } else bar.append(nx); if (filt) bar.append(filt);
+    const hd = document.querySelector("#main-content header.scene"); // the first steps stand in the page title, where every window has room for both
+    for (const o of document.querySelectorAll(".r80-next")) o.remove();
+    if (hd) hd.append(nx); if (tabs) { bar.append(tabs); if (!hd) tabs.append(nx); tabs.append(fb); } else if (!hd) bar.append(nx); if (filt) bar.append(filt);
     const ex = el("div", "r80-extra");
     ex.innerHTML = `<div class="r80-seg" role="group" aria-label="Dealings with you"><span class="r80-seg-l">Your history</span>` + [["all", "All"], ["rec", "On record"], ["none", "None yet"], ["rival", "Rivals"]].map(([v, t]) => `<button type="button" data-r80-hist="${v}" aria-pressed="false">${t}</button>`).join("") + `</div><div class="r80-dist" data-r80-dyn="dist"></div>`;
     bar.append(ex);
@@ -250,7 +252,7 @@
     // Only rewrite a region when its markup actually changed: on a long roster every DOM write
     // costs a style/layout pass, so a filter or sort must not rebuild the rail or dossier needlessly.
     const cache = ws._r80Cache || (ws._r80Cache = {});
-    const set = (k, v) => { const n = ws.querySelector(`[data-r80-dyn="${k}"]`); if (n && cache[k] !== v) { n.innerHTML = v; cache[k] = v; } return n; };
+    const set = (k, v) => { const n = ws.querySelector(`[data-r80-dyn="${k}"]`) || (k === "next" ? document.querySelector('[data-r80-dyn="next"]') : null); if (n && cache[k] !== v) { n.innerHTML = v; cache[k] = v; } return n; };
     // the band above the list belongs to the chamber that is open, also after a tab switch that keeps the page
     const band = document.querySelector("header.scene > .people-band"); if (band && band.dataset.band !== d.ch && typeof peopleBandH === "function") { const h = peopleBandH(d.ch); if (h) band.outerHTML = h; }
     set("rail", railHtml(d));
