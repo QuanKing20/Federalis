@@ -568,7 +568,7 @@ function cpRoadH() {
   }
   if (!rows.length) return "";
   // Too young today is not too young for good: from the first election the player is old enough for, the seat shows as one to qualify for.
-  for (const r of rows) if (r.st == "wait" && !r.exec) try { const m = plMin(r.k) || 0, a = plAge(); if (a < m) { r.from = ys.findIndex((y, i) => r.ups[i] && a + (y - (filQ(G.home, y) < 0 ? 1 : 0) - Y0()) >= m); if (r.from >= 0) r.why = `From ${ys[r.from]}, when you are old enough (${m})`; } } catch (e) { /* the row keeps its plain wording */ }
+  for (const r of rows) if (r.st == "wait" && !r.exec) try { const m = plMin(r.k) || 0, a = plAge(); if (a < m) { r.from = ys.findIndex((y, i) => r.ups[i] && (typeof ageAt == "function" && /^us[hs]$/.test(r.k) ? ageAt(r.k, y) /* Congress counts the age when the member is sworn in */ : a + (y - (filQ(G.home, y) < 0 ? 1 : 0) - Y0())) >= m); if (r.from >= 0) r.why = `From ${ys[r.from]}, when you are old enough (${m})`; } } catch (e) { /* the row keeps its plain wording */ }
   // Filing for this year's election has closed and the player is not in it: this year's races are no longer a chance, whatever the player qualifies for.
   const shut = !(G.camp && elLive(G.camp)) && !filingOpen();
   // An office far beyond what the player is known for (the Presidency needs no signatures here, so it counts as open to anybody) is not the next chance while a nearer one can be entered.

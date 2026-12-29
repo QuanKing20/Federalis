@@ -64,7 +64,7 @@ function dkPowers(){
  if(G.off>=0){add("Draft a bill","Write the text, check its cost, then file it.","tab='Draft';render()","free");
   if(mine)add("Rally public support",`For “${esc(mine.t)}”; raises attention, buys no votes.`,`rally(${mine.id})`,mny(8)+" + 1 slot",cap<1||G.cash<8,cap<1?"Your schedule is full this quarter.":G.cash<8?"You need "+mny(8)+" in campaign funds.":"");
   if(mine&&ch==="USH"&&mine.st==="calendar"&&!(G.act||{})["d"+mine.id])add("Discharge petition","Pull the bill past the leadership.",`discharge(${mine.id})`,"1 slot",cap<1,"")}
- if(OFFB[G.off]!=null&&G.off>=0)add("Hire a staffer",`Adds a schedule slot; ${omny(SAL)} a quarter.`,"hire()",omny(SAL)+"/qtr",G.stf>=STAFFMAX||!OFFB[G.off],G.stf>=STAFFMAX?"Your office is fully staffed.":"");
+ if(OFFB[G.off]!=null&&G.off>=0){const tight=SAL*((G.stf||0)+1)>(OFFB[G.off]||0);add("Hire a staffer",tight?`Adds a schedule slot, but salaries would pass the ${omny(OFFB[G.off])} your budget grows by each quarter.`:`Adds a schedule slot; ${omny(SAL)} a quarter.`,"hire()",omny(SAL)+"/qtr",G.stf>=STAFFMAX||!OFFB[G.off],G.stf>=STAFFMAX?"Your office is fully staffed.":"")}
  if(G.off===1||G.off===2)add("Run the government","Agencies, orders and the courts.","tab='Executive';render()","free");
  if(G.off<0){add("Plan your comeback","When you can run again, what filing takes and who stands in the way.","tab='Elections';render()","free");
   add("See who remembers you","Former colleagues, groups and voters, and where you stand with each.","tab='People';render()","free");
@@ -72,7 +72,7 @@ function dkPowers(){
  add("Open the Chamber","Committees, the calendar and the floor.","tab='Legislature';render()","free");
  add("Elections","Your seat, the cycle and the campaign.","tab='Elections';render()","free");
  return out}
-const dkPowerBtn=p=>`<button class="${p.act.startsWith("tab=")?"s":""}" onclick="${p.act}" ${p.off?`disabled title="${esc(p.why)}"`:""}><b>${esc(p.t)}</b><small>${p.d}</small>${p.price==="free"||p.d.includes(p.price.replace("/qtr"," a quarter"))?"":`<i>${esc(p.price)}</i>`}</button>`;
+const dkPowerBtn=p=>`<button class="${p.act.startsWith("tab=")||/but salaries would pass/.test(p.d)?"s":""}" onclick="${p.act}" ${p.off?`disabled title="${esc(p.why)}"`:""}><b>${esc(p.t)}</b><small>${p.d}</small>${p.price==="free"||p.d.includes(p.price.replace("/qtr"," a quarter"))?"":`<i>${esc(p.price)}</i>`}</button>`;
 function dkCalendar(n){try{return calendar().slice(0,n||3)}catch(e){return[]}}
 function dkAhead(){const c=dkCalendar(4);return c.length?`<ul class="dk-ahead">${c.map(e=>`<li><small>${esc(e.lab)}</small><b>${esc(e.t)}</b></li>`).join("")}</ul>`:`<p class="m">Nothing is scheduled.</p>`}
 function dkFooter(){return""}

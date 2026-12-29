@@ -200,7 +200,7 @@ function chxFill(L){const by=new Map(),done=[];for(const e of L){const c=chxCard
  chxNote(done)}
 // The held room is a guess, and about a third of rows need more. A row that would push another answer down shows the lines that fit, and the rest when the pointer leaves the answers.
 function chxTight(E,H,B){const end=B.reduce((z,b)=>b[1].width?b[0]:z,null);E.forEach((e,i)=>{if(/:~$/.test(e.dataset.chx)){e.classList.add("chx-one");e.style.maxHeight=H[i]+"px";return}const b=B.find(z=>z[0]===e.closest(CXBOX));if(!b||b[0]===end||e.getBoundingClientRect().height<=H[i]+.5)return;
-  const L=[...e.querySelectorAll(":scope>p,:scope>details,:scope>ul>li,:scope>div")].filter(x=>x.offsetHeight),n=document.createElement("p");n.className="chx-rest";n.textContent="More when the pointer moves away.";e.append(n);
+  const L=[...e.querySelectorAll(":scope>p,:scope>details,:scope>ul>li,:scope>div")].filter(x=>x.offsetHeight),n=document.createElement("p");n.className="chx-rest";n.textContent="Move the pointer off the cards to read the rest.";e.append(n);
   while(L.length>1&&e.getBoundingClientRect().height>H[i]+.5){const x=L.pop();x.dataset.wait="1";x.hidden=true}})}
 function chxLoosen(e){e.classList.remove("chx-one");e.style.maxHeight="";for(const x of e.querySelectorAll("[data-wait]")){delete x.dataset.wait;x.hidden=false}const n=e.querySelector(":scope>.chx-rest");if(n)n.remove()}
 function chxHold(E,H){chxNote(E);E.forEach((e,i)=>{e.dataset.held="1";e.style.minHeight=H[i]+"px";CXHD.set(e.dataset.chx,H[i])})}

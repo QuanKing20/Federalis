@@ -152,7 +152,7 @@ function rD(){const fresh=dfFresh();
 // so it can be shown on the drafting desk without changing the game.
 function dfGate(b,ch){try{const C=cmte(ch,commOf(b)),chair=C?who(C.chair):null,M=C?C.mem.map(who).filter(m=>m&&!m.P):[];if(!C||!chair||!M.length)return null;
  const need=Math.floor(M.length/2)+1,bb=bv(b,(b.ver&&b.ver[ch])||b.p),{yf:y,u}=cntN(M,b,(b.ver&&b.ver[ch])||b.p),ok=chair.P?true:chairOK(chair,b,0);
- return{nm:C.nm,chair,y,u,need,tot:M.length,ok:!!ok,opp:chair.p!=G.me.p}}catch(e){return null}}
+ const me=C.mem.includes(0)?1:0;/* your own vote counts, as it does on the bill's page */return{nm:C.nm,chair,y:y+me,u,need:Math.floor((M.length+me)/2)+1,tot:M.length+me,ok:!!ok,opp:chair.p!=G.me.p}}catch(e){return null}}
 function dfGateH(b,ch){const g=ch==null?null:dfGate(b,ch);if(!g)return"";
  return`<div class="n"><b>The committee gate</b> <small>(${esc(g.nm)} Committee)</small><br>It goes first to the ${esc(g.nm)} Committee, chaired by <b>${esc(g.chair.nm)}</b> (${g.chair.p}). ${g.ok?"The chair would schedule a hearing today.":`The chair would <b>not</b> schedule a hearing today${g.opp?"; the gavel is held by the other party":""}. A meeting with the chair, or enough visible support that the bill is hard to ignore, is what changes that.`} Of its ${g.tot} members, ${g.y} lean Yea and ${g.u} ${g.u==1?"is":"are"} undecided (${g.need} needed to report it to the floor). <small class="m">This is the count today; members move as they hear testimony, meet you, and see the final text.</small></div>`}
 // The filing sheet: the bill as it will be entered, where it goes first, what it costs and how that committee counts today. Pure reading of the draft.

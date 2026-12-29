@@ -471,7 +471,7 @@ function inboxAct(id,oid,actor){const it=G.inbox.find(i=>i.id==id);if(!it||it.st
  if(oid=="signask"&&b){it.st="done";it.res="You asked the executive’s office what it would take.";tab="Legislature";CHV=b.ch;G.foc=b.id;return signAsk(b.id)}
  if(oid=="talk"&&b&&it.mid&&who(it.mid)){it.st="done";it.res=`You went to speak with ${who(it.mid).nm}.`;tab="Legislature";CHV=b.ch;G.foc=b.id;return talk(it.mid,b.id)}
  if(oid=="go"){if(it.sub!=="bud"){it.st="done";it.res="You took it up."}else if(typeof xgBudgetShow==="function")xgBudgetShow();/* the budget reminder stays until the budget is settled */if(it.tab){tab=it.tab;return render()}if(b){tab="Legislature";CHV=b.ch;G.foc=b.id}return render()}
- if(it.k=="hear"){if(oid=="staff")done("Your staff will choose witnesses.")}
+ if(it.k=="hear"){if(oid=="staff"){const hb=G.bills.find(x=>x.id==it.bill);if(hb)hb.wst=1;done("Your staff will choose witnesses.")}}
  else if(it.k=="carry")done(carryAct(it,oid))
  else if(it.k=="sign")done(signAct(it,oid))
  else if(it.k=="obj"||it.k=="floor"){
@@ -616,7 +616,7 @@ function endorseMinds(m){const me=G.me,cross=!!me.p&&m.p!==me.p&&me.aff!=="I",th
 function endorseLine(m,b){const ch=CHALL.find(c=>members(c).includes(m));return(ch?members(ch):[]).filter(x=>!x.P&&x.p===m.p&&x.yrs>=2&&(mdBest(x)||{}).k===b.k).sort((x,y)=>nomLine(y)-nomLine(x)||x.id-y.id)}
 function endorseOdds(m){const b=mdBest(m);if(!b)return null;const L=endorseLine(m,b),i=L.indexOf(m);return{k:b.k,i,n:L.length,good:i>=0&&i<2&&b.p>=.75}}
 function endorseStake(m){const e=endorseOdds(m);if(!e)return"";const o=e.i==0&&e.n>1?`They are first in line among the members here who want ${MDN[e.k]}`:e.i==1?`They are second in line among the members here who want ${MDN[e.k]}`:e.i>1?`${e.i} colleagues are ahead of them in line for ${MDN[e.k]}`:e.i==0?`No colleague here wants ${MDN[e.k]} too`:`They are new here and ${MDN[e.k]} is a big step`;
- return`${o}. ${e.good?"They have a fair chance in November.":"But with how that race leans and how well they are known, winning is still a long shot."} A win puts ${{gov:"the governor",pres:"the President"}[e.k]||"someone there"} in your debt; a loss costs you a little trust.`}
+ return`${o}. ${e.good?`They have a fair chance in the ${NEXTY()} election.`:"But with how that race leans and how well they are known, winning is still a long shot."} A win puts ${{gov:"the governor",pres:"the President"}[e.k]||"someone there"} in your debt; a loss costs you a little trust.`}
 function endorseSays(m){const e=endorseMinds(m),o=[];if(e.cross)o.push(`They are in the other party.${e.L?` ${e.L.nm}, who leads your side here, would take it badly.`:""} ${e.like>0?"Your district leans their way, so many voters would not mind.":"Many of the voters who sent you here would mind."}`);if(e.rv)o.push(`${e.rv.nm} wants the same office and would take it as a choice against them.`);return o.length?" "+o.join(" "):""}
 function endorseHeard(m,rid){const e=endorseMinds(m),rv=rid&&who(rid)||e.rv;if(e.L)remember(e.L,"slight",-4,`you endorsed ${m.nm}, from the other party`,0);if(e.like)pub("endorse",e.like>0?.4:-.8,`You endorsed ${m.nm}, from the other party`);if(!e.cross&&rv&&rv!==m&&!rv.P)remember(rv,"slight",-4,`you endorsed ${m.nm} for the office they wanted`,0)}
 // What one more promise to a resident is worth with the public. The first word on an issue is news; saying it again while the first is still open is not, and people discount someone whose recent promises were broken.
