@@ -13,6 +13,15 @@
 - Bill history: "You vetoed the bill.", "Became law over the President’s veto.". Lines saved by older careers are translated when shown (`histT` in congress.js); the save is not changed. Use `histT` wherever a bill's saved history or a digest line is printed.
 - Known and not checked: none of this was looked at at 1280x720.
 - Tests: `launcher-posters-fit-1231`, `bill-history-wording`.
+
+## Dec 28 LIFE STORIES THAT ADD UP (`claude/project-thread-53dljc`)
+- A State House member of 29 with eight years in office had been a pharmacist first. In six new careers 15% of State House members had first won before 25, some as lawyers and principals.
+- `src/life.js`: minimum ages by state (`LEGAGE`), the youngest age for each job (`LFJ`), `lifeFit`/`lifeSet` (new people are made to fit), `jobSay` (the job as printed; use it instead of `m.job` on screen). Sources and simplifications: `docs/research/life-stories.md`.
+- The year of the first win is stored (`m.fw`). It used to move back a year in every fourth quarter.
+- Careers saved before this keep every age, face and stored job; only wording that cannot be true changes ("former pharmacy student").
+- A new job in `JOBS` needs a line in `LFJ` and in `LVB.job`. Whoever makes a person and then sets `yrs` must call `lifeSet(m)` afterward.
+- Not done: the player's own minimum age is still 21 and 25 in every state.
+
 ## 2026-12-28: paintings to spare at year 12 (`casting.js`)
 
 - Long careers in the U.S. House ran out of paintings around year 12, and people the player had just met showed initials. The last paintings are no longer spent on strangers: heads of state departments (unless the player is their governor or President), new nicknames and seat-only colleagues wait while few are left; men's and women's paintings each keep half of the reserve (`castHalf`).
