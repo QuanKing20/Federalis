@@ -184,14 +184,21 @@ function chxSoon(){if(CXT||!chxLive())return;CXT=setTimeout(chxWork,90)}
 const chxWait=()=>[...document.querySelectorAll("[data-chx]:not([data-done])")].filter(e=>e.offsetParent!==null||e.offsetHeight>0),chxInView=e=>{const r=chxCard(e).getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
 // Fills every waiting card whose answers have all been read. While the pointer is on an answer, every card keeps its room (one above could move it too), so nobody presses the wrong one; it goes when the pointer leaves.
 // Asked by place, not by :hover: after the page is drawn again the browser can take a while to notice what lies under a pointer that has not moved.
-let CXPT=null;const chxKeep=()=>{if(!CXPT)return false;const e=document.elementFromPoint(CXPT[0],CXPT[1]);return!!e&&!!e.closest(".chx")};
+// The room is held while the pointer is anywhere among the answers (the gaps too), or has moved in the last CXCALM ms, because it may be on its way to one.
+const CXCALM=500;let CXPT=null,CXMOV=-1e9,CXLT=0,CXWAS=null;const chxKeep=()=>{if(performance.now()-CXMOV<CXCALM)return true;if(!CXPT)return false;const e=document.elementFromPoint(CXPT[0],CXPT[1]);return!!e&&!!e.closest(".chx-g,.opts,.chx")};
+// Last safeguard, for a finger or a very quick press: rows that move are remembered, and for CXSAFE ms a press does nothing where another answer stood a moment ago.
+const CXSAFE=400,chxBoxes=()=>[...document.querySelectorAll("[data-chx]")].map(e=>e.closest(".chx")).filter(e=>e&&e.offsetParent).map(e=>[e,e.getBoundingClientRect()]);
+function chxMoved(B){if(B.some(([e,r])=>Math.abs(e.getBoundingClientRect().top-r.top)>3))CXWAS={t:performance.now(),B}}
+function chxStray(x,y,el){if(!CXWAS||performance.now()-CXWAS.t>CXSAFE)return false;const now=el.closest&&el.closest(".chx");if(!now)return false;const w=CXWAS.B.find(([e,r])=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom);return!!w&&w[0]!==now}
 function chxFill(L){const by=new Map(),done=[];for(const e of L){const c=chxCard(e);by.has(c)?by.get(c).push(e):by.set(c,[e])}
- for(const E of by.values())if(E.every(e=>chxOut(e.dataset.chx))){const hold=chxKeep(),H=E.map(e=>e.offsetHeight);E.forEach((e,i)=>{e.dataset.done="1";e.classList.remove("chx-r");e.style.minHeight=hold?H[i]+"px":"";if(hold)e.dataset.held="1";else done.push(e);e.innerHTML=chxFillH(e.dataset.chx,chxOut(e.dataset.chx),e.dataset.lab)})}
+ for(const E of by.values())if(E.every(e=>chxOut(e.dataset.chx))){const hold=chxKeep(),B=chxBoxes(),H=E.map(e=>e.offsetHeight);E.forEach((e,i)=>{e.dataset.done="1";e.classList.remove("chx-r");e.style.minHeight=hold?H[i]+"px":"";if(hold)e.dataset.held="1";else done.push(e);e.innerHTML=chxFillH(e.dataset.chx,chxOut(e.dataset.chx),e.dataset.lab)});chxMoved(B);if(hold)chxRelax()}
  chxNote(done)}
 function chxNote(L){if(CXH.size>400)CXH.clear();for(const e of L)CXH.set(e.dataset.chx,e.offsetHeight)}
-function chxLoose(){if(chxKeep())return;const L=[...document.querySelectorAll("[data-held]")];for(const e of L){delete e.dataset.held;e.style.minHeight=""}chxNote(L)}
-if(typeof addEventListener=="function"){addEventListener("pointermove",e=>{CXPT=[e.clientX,e.clientY]},{passive:true});addEventListener("pointerover",e=>{CXPT=[e.clientX,e.clientY]},{passive:true})}
-if(typeof addEventListener=="function")addEventListener("pointerout",e=>{CXPT=e.relatedTarget?[e.clientX,e.clientY]:null;if(typeof requestAnimationFrame=="function"&&document.querySelector("[data-held]"))requestAnimationFrame(chxLoose)},{passive:true});
+function chxRelax(){if(!CXLT)CXLT=setTimeout(()=>{CXLT=0;if(document.querySelector("[data-held]"))chxLoose()},CXCALM/2)}
+function chxLoose(){const L=[...document.querySelectorAll("[data-held]")];if(!L.length)return;if(chxKeep())return chxRelax();const B=chxBoxes();for(const e of L){delete e.dataset.held;e.style.minHeight=""}chxMoved(B);chxNote(L)}
+if(typeof addEventListener=="function"){const at=e=>{CXPT=[e.clientX,e.clientY];CXMOV=performance.now()};for(const n of["pointermove","pointerdown"])addEventListener(n,at,{passive:true,capture:true});
+ document.addEventListener("pointerleave",()=>{CXPT=null},{passive:true});
+ addEventListener("click",e=>{if(e.detail&&chxStray(e.clientX,e.clientY,e.target)){e.stopPropagation();e.preventDefault()}},true)}
 const chxCan=()=>!!G&&!!G.me&&!MN.on&&!CXDRY;
 function chxWork(){CXT=0;if(!chxCan())return;const L=chxWait();if(!L.length)return chxAhead();chxFill(L);
  const W=L.filter(e=>!chxOut(e.dataset.chx)),e=W.find(chxInView)||W[0];if(e)chxStep(e.dataset.chx);CXT=setTimeout(chxWork,4)}

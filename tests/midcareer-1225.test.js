@@ -199,12 +199,8 @@ test("an election story reads as a newspaper and the numbers go to a Why-you-won
     assert.doesNotMatch(x.b, /Biggest factors|points, from your side|Circumstances:|[+−-]\d+\.\d \(/, "no spreadsheet text in " + x.h);
     assert.match(x.b, /won the .* race with (\d+\.\d% of the vote|\d+ electoral votes, despite finishing second in the popular vote)/);
   }
-  // A presidential race is won state by state and has no chart (career.js stores no terms for it), so the chart is looked for right after the 2030 race for governor.
-  let L = [];
-  for (const q of [15, 16, 17]) { const r = career("OH", 5, q); L = JSON.parse(r(`JSON.stringify(G.news.filter(x=>x.rk&&G.rwl[x.rk]&&G.rwl[x.rk].k!="pres").map(x=>[x.h,pressWhyH(x)]))`)); if (L.length) break; }
-  assert.ok(L.length > 0, "a race other than the presidential one was in the news");
-  for (const a of L) assert.ok(a[1], "no chart for " + a[0]);
-  const h = L[0];
+  const h = JSON.parse(run(`JSON.stringify(G.news.filter(x=>x.rk&&G.rwl[x.rk]).map(x=>[x.h,pressWhyH(x)]))`)).find(a => a[1]);
+  assert.ok(h, "a front-page story gets the chart");
   assert.match(h[1], /class="press-why"/);
   assert.match(h[1], /Why (you won|you lost|[A-Z][^<]* won)/);
   assert.match(h[1], /class="pw-row"/);

@@ -54,7 +54,19 @@ test("in a career too long to be read at once, a card settles once and never mov
   await p.evaluate(id => { CXC.clear(); CXH.clear(); const t = performance.now(); sxOpenFile(id); window.__took = performance.now() - t; }, id); assert.ok(await p.evaluate(() => __took) < 900, "the page opens without a long wait");
   await p.waitForTimeout(500); const a = await state(); assert.ok(a.wait > 0, "the card is still being read"); const i = a.top.findIndex(y => y > a.top[0] + 2); assert.ok(i > 0);
   const card = p.locator(".dec .chx:visible").nth(i); await card.scrollIntoViewIfNeeded(); await card.hover(); const b = await state(); await filled(p); await p.waitForTimeout(100); const c = await state();
-  assert.ok(Math.abs(b.top[i] - c.top[i]) <= 2, `moved under the pointer: ${b.top[i]} to ${c.top[i]}`); await p.mouse.move(5, 5); await p.waitForTimeout(200); assert.equal((await state()).held, 0, "room kept after the pointer left");
+  assert.ok(Math.abs(b.top[i] - c.top[i]) <= 2, `moved under the pointer: ${b.top[i]} to ${c.top[i]}`); 
+  // from one answer to the next: the gap between them is not a way out, and the answer aimed at stays where it was
+  const box = await card.boundingBox(); await p.mouse.move(box.x + box.width / 2, box.y - 4, { steps: 4 }); await p.waitForTimeout(700); assert.ok(Math.abs((await state()).top[i] - c.top[i]) <= 2, "moved while the pointer crossed the gap");
+  await p.mouse.move(5, 5); await p.waitForTimeout(1000); assert.equal((await state()).held, 0, "room kept after the pointer left");
+}));
+test("a press where another answer stood a moment ago does nothing; a press a moment later counts", () => play(1440, 900, async p => {
+  await p.evaluate(() => sxOpenFile(sxOpen().find(s => sxStatus(s).k === "decide" && sxStatus(s).a.opts.filter(o => !o.lock).length > 3).id)); await filled(p); await p.waitForTimeout(1000);
+  const r = await p.evaluate(async () => {
+    const L = chxBoxes(), a = L[0], b = L.find(z => z[1].top > a[1].bottom), btn = a[0].querySelector("button"), q = btn.getBoundingClientRect(), x = q.left + 20, y = q.top + 8; let hits = 0; btn.onclick = () => { hits++; };
+    const tap = n => btn.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: n, clientX: x, clientY: y }));
+    tap(1); const calm = hits; hits = 0; chxMoved([[a[0], b[1]], [b[0], a[1]]]); // as if the two had just changed places
+    tap(1); const early = hits; tap(0); const keys = hits - early; await new Promise(r => setTimeout(r, 500)); tap(1); return { calm, early, keys, late: hits - early - keys }; });
+  assert.deepEqual(r, { calm: 1, early: 0, keys: 1, late: 1 });
 }));
 for (const [w, h] of [[1706, 919], [1280, 720]]) test(`every row of answers is as tall as its longest one, on arrival and after an action, at ${w}x${h}`, () => play(w, h, async p => {
   // room left under the longest answer of each row, in pixels
