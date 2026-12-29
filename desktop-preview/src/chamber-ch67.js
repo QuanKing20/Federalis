@@ -111,7 +111,7 @@
     feed.append(el("h3", "", "Chronology <small>all files, newest first</small>"));
     // one file, one quarter: a story that opened and was handed over or closed in the same quarter is one entry with its ending as the last line
     const mg = []; for (const x of ev) { const p = mg.find(y => y.s === x.s && y.q === x.q); if (p) p.t.push({ t: histT(x.e.t), y: x.e.y }); else mg.push({ q: x.q, s: x.s, e: x.e, t: [{ t: histT(x.e.t), y: x.e.y }] }); }
-    const ol = el("ol"); mg.slice(0, 14).forEach(x => { const li = el("li", x.t.some(z => z.y) ? "you" : ""); li.style.setProperty("--k", kc(x.s)); li.innerHTML = `<time>${E(x.e.d || Q(x.q))}</time><b>${E(x.s.t || "")}</b>${x.t.map(z => `<span>${E(z.t)}</span>`).join("")}`; ol.append(li); });
+    const ol = el("ol"); mg.slice(0, 14).forEach(x => { const li = el("li", x.t.some(z => z.y) ? "you" : ""); li.style.setProperty("--k", kc(x.s)); li.innerHTML = `<time>${E(x.e.d || Q(x.q))}</time><b>${E(x.s.t || "")}</b>${x.t.filter(z => z.t.replace(/[.\s]+$/, "") !== (x.s.t || "").replace(/[.\s]+$/, "")).map(z => `<span>${E(z.t)}</span>`).join("")}`; ol.append(li); });
     feed.append(ol); if (!ev.length) feed.append(el("p", "m", "No development has been recorded yet."));
     const more = el("details", "ch67-more"); more.append(el("summary", "", "In the papers and who remembers you")); const papers = moved(orig, ".story-columns > div:last-child"); if (papers) more.append(papers);
     feed.append(more);

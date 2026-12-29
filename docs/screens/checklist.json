@@ -742,7 +742,10 @@
     "The second story line only repeats its own heading",
     "Only 2 of the 5 waiting decisions are listed"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/pop-quarter-report.webp"
   },
   {
    "id": "pop-quarter-report-loss",
@@ -1495,7 +1498,10 @@
     "One leftover Debate preparation card sits beside a wide empty row",
     "Staff cards are all unaffordable, and their titles have odd wide gaps between words"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/elections-primary.webp"
   },
   {
    "id": "elections-general",
@@ -1510,7 +1516,10 @@
     "The page is very long: campaign moves, polling, staff, endorsements, then the road ahead and a campaign file",
     "Every hire and every ad is unaffordable at $0, so much of the page is greyed out"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/elections-general.webp"
   },
   {
    "id": "elections-after-night",
@@ -1540,7 +1549,10 @@
     "The intro is stiff: 'Eligibility, election timing and filing deadlines govern declaration'",
     "Two leftover cards sit on a second row beside a wide empty space"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/elections-other-office.webp"
   },
   {
    "id": "elections-withdraw",
@@ -1858,7 +1870,10 @@
     "The 'Analyze as' drop-down has no arrow",
     "'What the desk understands' is a run-on list with semicolons"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/draft-citizen.webp"
   },
   {
    "id": "draft-legislator",
@@ -1873,7 +1888,10 @@
     "A sample minimum wage bill is already typed in, although the text says to write your own",
     "Drop-down 'Introduce in' has no arrow"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/draft-legislator.webp"
   },
   {
    "id": "draft-governor",
@@ -1977,7 +1995,10 @@
     "'This policy area is not modeled yet' is maker's language, not the game's",
     "The 'Accept the revised bill' button sits in mid-sentence with a stray full stop after it"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/draft-rejected-text.webp"
   },
   {
    "id": "draft-blank",
@@ -1992,7 +2013,10 @@
     "Cards say 'Hearing very likely' three times and do not show cost",
     "Label 'Drafting desk' sits beside the title at 1280 and above it at 1440"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/draft-blank.webp"
   },
   {
    "id": "laws-citizen",
@@ -2061,7 +2085,10 @@
     "'9 bills not yet law' is indented out of line with its heading",
     "Three of the five laws 'in force in Ohio' are federal, which the headline does not say"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/laws-later.webp"
   },
   {
    "id": "laws-year4",
@@ -2076,7 +2103,10 @@
     "The Justice Reinvestment Act row runs to five lines of gray text",
     "No way to see which of the 14 laws were the player's or how they voted"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/laws-year4.webp"
   },
   {
    "id": "courts-citizen",
@@ -2683,8 +2713,10 @@
     "System wording: 'Retained entries', 'State tags show only locations explicitly recorded on events'.",
     "The page is plain text rows with no map or pictures."
    ],
-   "status": "to do",
-   "final": 2
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/graphics-round32.md)",
+   "after": "screens/after/history-world.webp"
   },
   {
    "id": "news-citizen",
@@ -2949,7 +2981,10 @@
     "Four 'Draft a bill' type prompts repeat the same message",
     "'Division' is a British word for a roll call"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-legislature-4.webp"
   },
   {
    "id": "old-office-0",
@@ -3093,7 +3128,10 @@
     "'6.2% GDP' should say 'of GDP'",
     "'Ohio is 39th highest of 50' is an awkward way to say it is among the lowest"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-economy-nat1.webp"
   },
   {
    "id": "old-energy-nat1",
@@ -3108,7 +3146,10 @@
     "'≈272 lives a year' next to air quality is not explained",
     "The long text block repeats the chart"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-energy-nat1.webp"
   },
   {
    "id": "old-justice-nat1",
@@ -3123,7 +3164,10 @@
     "The 55% re-arrest figure is given three times",
     "Flat trend lines under four of the six figures add nothing"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-justice-nat1.webp"
   },
   {
    "id": "old-history-nat1",
@@ -3137,7 +3181,10 @@
     "'Career is just beginning' appears twice",
     "The two cream cards are half empty"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-history-nat1.webp"
   },
   {
    "id": "old-shell-0",
@@ -3151,7 +3198,10 @@
     "The full page leaves the left column empty for its bottom third",
     "Office figures repeat the top bar"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-shell-0.webp"
   },
   {
    "id": "old-shell-2",
@@ -3165,7 +3215,10 @@
     "The count 8 on the green Office button is hard to read",
     "No Guide button in the top bar"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-shell-2.webp"
   },
   {
    "id": "old-executive-desk",
@@ -3180,7 +3233,10 @@
     "On the full page a lone seventh cabinet card leaves a hole and the right side is empty below the levers",
     "'The game then leaves that office empty' breaks the fiction"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-executive-desk.webp"
   },
   {
    "id": "unseen-01",
@@ -3198,7 +3254,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-02.webp"
   },
   {
    "id": "unseen-03",
@@ -3225,7 +3284,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-05.webp"
   },
   {
    "id": "unseen-06",
@@ -3234,7 +3296,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-06.webp"
   },
   {
    "id": "unseen-07",
@@ -3243,7 +3308,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-07.webp"
   },
   {
    "id": "unseen-08",
@@ -3252,7 +3320,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-08.webp"
   },
   {
    "id": "unseen-09",
@@ -3261,7 +3332,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-09.webp"
   },
   {
    "id": "unseen-10",
@@ -3270,7 +3344,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-10.webp"
   },
   {
    "id": "unseen-11",
@@ -3279,7 +3356,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-11.webp"
   },
   {
    "id": "unseen-12",
@@ -3288,7 +3368,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-12.webp"
   },
   {
    "id": "unseen-13",
@@ -3297,7 +3380,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-13.webp"
   },
   {
    "id": "unseen-14",
@@ -3306,7 +3392,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-14.webp"
   },
   {
    "id": "unseen-15",
@@ -3351,7 +3440,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-19.webp"
   },
   {
    "id": "unseen-20",
@@ -3360,7 +3452,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-20.webp"
   },
   {
    "id": "unseen-21",
@@ -3369,7 +3464,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-21.webp"
   },
   {
    "id": "unseen-22",
@@ -3387,7 +3485,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-23.webp"
   },
   {
    "id": "unseen-24",
@@ -3405,7 +3506,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-25.webp"
   },
   {
    "id": "unseen-26",
@@ -3414,7 +3518,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-26.webp"
   },
   {
    "id": "unseen-27",
@@ -3423,7 +3530,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-27.webp"
   },
   {
    "id": "unseen-28",
@@ -3432,7 +3542,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-28.webp"
   },
   {
    "id": "unseen-29",
@@ -3441,7 +3554,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-29.webp"
   },
   {
    "id": "unseen-30",
@@ -3450,7 +3566,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-30.webp"
   },
   {
    "id": "unseen-31",
@@ -3459,7 +3578,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-31.webp"
   },
   {
    "id": "unseen-32",
@@ -3468,7 +3590,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-32.webp"
   }
  ]
 }

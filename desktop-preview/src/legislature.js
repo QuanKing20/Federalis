@@ -447,7 +447,7 @@ const LGX = (() => {
     const icH = typeof ic === "function" ? ic("chamber", 30) : "";
     return `<header class="lgx-a-mast">
       <div class="lgx-a-top"><span>${fed(st.ch) ? "Congress · Washington, D.C." : "Legislature · " + E(place())}</span><span>${E(qlabSafe(G.n.q))}</span></div>
-      <div class="lgx-a-head"><div><h1>${E(CHN[st.ch])}</h1><p class="lgx-a-desc">${st.M.length} seats · ${E(maj)} majority ${hi}–${lo} · ${billsIn(st.ch).length} bill${billsIn(st.ch).length === 1 ? "" : "s"} before the chamber · ${st.records.length} roll call${st.records.length === 1 ? "" : "s"} recorded</p></div><div class="lgx-a-seal" aria-hidden="true">${icH}</div></div>
+      <div class="lgx-a-head"><div><h1>${E(CHN[st.ch])}</h1><p class="lgx-a-desc">${st.M.length} seats · ${E(maj)} majority ${hi}–${lo} · ${billsIn(st.ch).length} bill${billsIn(st.ch).length === 1 ? "" : "s"} before the chamber · ${st.records.length ? `<button type="button" class="lnk lgx-tolast" onclick="document.querySelector('.lgx-division')?.scrollIntoView({block:'center'})">${st.records.length} roll call${st.records.length === 1 ? "" : "s"}: see the last vote</button>` : "no roll calls yet"}</p></div><div class="lgx-a-seal" aria-hidden="true">${icH}</div></div>
       ${chamberTabs(st)}
       ${st.mine ? "" : `<p class="lgx-visitor">${E(membershipLine(st))}</p>`}
     </header>`;

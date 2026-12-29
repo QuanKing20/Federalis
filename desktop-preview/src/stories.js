@@ -508,7 +508,7 @@ STY.out={gap:2,once:0,title:s=>"Out of office: what now?",
    // The desk asks once a year for a plan, and again only when something has changed. The plan then works every quarter by itself (ooPlanRun), and the desk stays open in the file
    // for anything more the player wants to do, without a card. The jobs, their price in slots and what they build are the same as before.
    s.used={};const yr=G.n.q-s.t0>=4,cit=G.me.cit&&!G.me.held,why=ooNews(s);
-   if(yr){const n=s.act.filter(x=>x.q>=s.t0).length;sxLog(s,`Year ${oo().eps} ${cit?"of building your base":"out of office"} ended: you did ${n} thing${n==1?"":"s"}${cit?"":" to rebuild"}.`);oo().eps=(oo().eps||0)+1;s.t0=G.n.q;s.act=s.act.slice(-6);s.ll=ooPick(s)}
+   if(yr){const n=s.act.filter(x=>x.q>=s.t0).length;sxLog(s,`Year ${oo().eps} ${cit?"of building your base":"out of office"} ended: ${n?`you took ${nn(n,"step")}${cit?"":" to rebuild"}`:"you let it pass quietly"}.`);oo().eps=(oo().eps||0)+1;s.t0=G.n.q;s.act=s.act.slice(-6);s.ll=ooPick(s)}
    if(yr||why||s.loud==null)return ooLoud(s,why);
    if(s.pend&&s.loud&&!s.plan)return;ooQuiet(s)},
  ask(s){if(G.off>=0)return null;const o=oo(),me=G.me,st=ooStand(),opts=[],plat=(G.plat||[]).map(k=>OOG[k]).filter(Boolean),dk=DK.find(k=>k.k==(me.dst&&me.dst.ar))||DK[1],pk=dk.pri[0],okb=G.gov&&G.gov.p==me.p&&(G.yrs>=2||(me.hi||0)>=1);
@@ -582,8 +582,8 @@ const spePollTxt=s=>{let p=s.d.hq&&G.camp&&G.camp.sp&&typeof pwPub=="function"?p
 STY.spe={gap:6,once:0,title:s=>"Special election: "+(who(s.d.mid)?who(s.d.mid).nm+"’s seat":"a vacant seat"),
  scan(){if(G.off>=0||G.n.q<4||sxOpen().some(x=>x.k=="spe")||!members("SH").some(m=>!m.P))return[];return[{key:"spe",sc:G.home,w:1.6,cool:14,go:()=>STY.spe.mk()}]},
  mk(){const M=members("SH").filter(m=>!m.P);if(!M.length)return null;const m=M[Math.floor(rnd()*M.length)],why=pick(["was named to a federal post","died after a long illness","resigned to take a private-sector job","resigned for family reasons"]);
-  const t=sxMake("spe",G.home,{p:{k:"p",id:m.id}},{mid:m.id,run:0,bk:0,why},`${m.nm} (${m.p}), who represents ${dAn(m.ar?distAdj(DK.find(k=>k.k==m.ar)):"district")} seat in the ${CHN.SH}, ${why}. The governor has called a special election in two quarters. The seat leans ${m.dl>0?"Democratic":"Republican"} by ${nn(Math.abs(Math.round(m.dl)),"point")}, and turnout in specials is low, so organization counts for more than name recognition.`,{});
-  sxLog(t,`Special election called for ${m.nm}’s seat`);news(`Special election to replace ${m.nm}`,`${m.nm} ${why}. Both parties are looking for nominees.`,undefined,m);return t},
+  const t=sxMake("spe",G.home,{p:{k:"p",id:m.id}},{mid:m.id,run:0,bk:0,why},`${m.nm} (${m.p}), who represents ${dAn(m.ar?distAdj(DK.find(k=>k.k==m.ar)):"district")} seat in the ${CHN.SH}, ${why}. The governor has called a special election for ${qlab(G.n.q+2)}. The seat leans ${m.dl>0?"Democratic":"Republican"} by ${nn(Math.abs(Math.round(m.dl)),"point")}, and turnout in specials is low, so organization counts for more than name recognition.`,{});
+  sxLog(t,`The governor called a special election for ${m.nm}’s seat`);news(`Special election to replace ${m.nm}`,`${m.nm} ${why}. Both parties are looking for nominees.`,undefined,m);return t},
  urgent:()=>false,
  step(s){const d=s.d,m=speMember(s);if(!m){sxEnd(s,"The seat was filled by the regular cycle.");return}if(G.n.q-s.t0<2)return;if(d.run==1&&eligP("seat")){d.run=0;sxLog(s,"You do not yet meet the age requirement for this seat.")}if(d.run==1&&G.off>=0){d.run=0;if(G.camp&&G.camp.sp){campStaffEnd();G.camp=null}sxLog(s,"You returned to office by another route, so your candidacy in this special election lapsed.")}
   if(d.run==1&&d.hq&&G.camp&&G.camp.sp){if(speFinish(s,m))return}
@@ -605,7 +605,7 @@ STY.spe={gap:6,once:0,title:s=>"Special election: "+(who(s.d.mid)?who(s.d.mid).n
    {id:"ad",l:`Buy local ads for ${mny(4)} (1 slot)`,rep:1,lock:sxLock((d.ad||0)<4&&G.cash>=4,(d.ad||0)>=4?"the district is saturated":"not enough campaign money")},
    {id:"en",l:"Ask party leaders to endorse you (1 slot)",lock:sxLock(!d.enAsked,"already asked")},{id:"ign",l:"Leave it for now"}]}}
   if(!m||d.run||G.off>=0||s.stg>0)return null;
-  return{t:`Special election: ${m.nm}’s seat`,body:`${s.why}\n${ooStand().txt}`,why:"Special elections reward organization, party standing and reputation; ideology and money matter less. If your party is the underdog here it can still happen, but the electorate is who it is.",dl:2,opts:[
+  return{t:`Special election: ${m.nm}’s seat`,body:`${s.why}\n${ooStand().txt}`,why:"Special elections reward organization, party standing and reputation; ideology and money matter less. If your party is the underdog here it can still happen, but the electorate is who it is.",dl:cl(s.t0+1-G.n.q,0,2),opts:[
    {id:"run",l:"Seek your party’s nomination and run (1 slot)",lock:eligP("seat")||null},
    {id:"back",l:"Back the party’s likeliest nominee instead (1 slot)",lock:sxLock(d.bk==0,"already done")},{id:"ign",l:"Stay out of it"}]}},
  act(s,oid){const d=s.d,m=speMember(s);if(!m)return false;const me=G.me,o=oo();
