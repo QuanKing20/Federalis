@@ -11,10 +11,13 @@ async function open(w, h) {
   const p = await (await B.newContext({ viewport: { width: w, height: h } })).newPage();
   await p.goto(GAME.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(600);
   if (!SAVE) SAVE = await p.evaluate(() => {
-    MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 26, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0;
+    // Any change to the simulation shifts what one seed plays out, so take the first seed whose career has this shape.
+    for (let sd = 26; sd < 90; sd++) { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0;
     const has = re => (G.ms || []).some(m => re.test(m.k || ""));
     for (let i = 0; i < 30 && !(has(/^primlose/) && G.off < 0 && !G.camp); i++) { if (!has(/^won/)) { if (G.run !== "seat") setRun("seat"); } else if (G.run !== "ush" && !has(/^primlose/)) { fund(); fund(); balDrive("ush"); setRun("ush"); } tick(); EN = null; ELN = 0; }
-    tick(); EN = null; ELN = 0; return saveText(); });
+    tick(); EN = null; ELN = 0; const n = re => G.ms.filter(m => re.test(m.k || "")).length;
+    if (n(/^won/) === 1 && n(/^primlose/) === 1 && !n(/^lost/) && G.off < 0) return saveText(); } return null; });
+  assert.ok(SAVE, "a career with a seat won, then a primary lost");
   assert.equal(await p.evaluate(s => { MN.on = 0; const r = loadText(s); G.intro = 0; EN = null; ELN = 0; render(); return r; }, SAVE), true);
   return p;
 }
