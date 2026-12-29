@@ -1162,9 +1162,9 @@
     "'your move' is shown on old matters where the player let the moment pass",
     "Closed choices are big grey boxes with small pale reasons"
    ],
-   "status": "to do",
-   "final": 2.5,
-   "note": "Answers lack a visible choose cue; chronology repeats.",
+   "status": "done",
+   "final": 3,
+   "note": "Decision first, each answer marked Choose; counts agree.",
    "after": "screens/after/stories-former.webp"
   },
   {

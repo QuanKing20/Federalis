@@ -2,11 +2,11 @@
 
 This file is made by `node tools/qa/screens/checklist.js` from `docs/screens/checklist.json`. Change the JSON, not this file.
 
-**Done: 207 of 218 screens.** Photographed and scored: 218. Known but not photographed yet: 0. The game is not finished while any screen is open.
+**Done: 208 of 218 screens.** Photographed and scored: 218. Known but not photographed yet: 0. The game is not finished while any screen is open.
 
 Scores: 4 polished, 3 good, 2 usable but weak, 1 poor, 0 broken. The score is for the worse of 1440x900 and 1280x720. "First" is the score before any work. "Final" comes from a fresh reviewer who did not do the work. A screen is done only with an after picture and a final score of 3 or more, also when its first score was already 3.
 
-Now: 0 screens score below 1, 1 from 1 to 1.5, 8 from 2 to 2.5, 209 at 3 or more.
+Now: 0 screens score below 1, 1 from 1 to 1.5, 7 from 2 to 2.5, 210 at 3 or more.
 
 Pictures were taken through the real launcher. The new-career steps were clicked through by a script pressing the shipped buttons. The other careers were started by a script and moved forward with the game's own advance button; governor, president and U.S. senator were also put in office by the script. No whole career has been played by hand for this list yet. The Portrait to Review steps of a new career are being reworked in another piece of work and are only scored here.
 
@@ -172,7 +172,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | U.S. senator | [before](screens/before/stories-senator.webp) · [after](screens/after/stories-senator.webp) | 2.5 | 3 | Empty hole under a locked option | done |
 | Governor | [before](screens/before/stories-governor.webp) · [after](screens/after/stories-governor.webp) | 2 | 3 | Option boxes have uneven heights | done |
 | President | [before](screens/before/stories-president.webp) · [after](screens/after/stories-president.webp) | 2.5 | 3 | Cost tags differ between options | done |
-| Former official | [before](screens/before/stories-former.webp) · [after](screens/after/stories-former.webp) | 2.5 | 2.5 | Ragged option grid with holes | to do |
+| Former official | [before](screens/before/stories-former.webp) · [after](screens/after/stories-former.webp) | 2.5 | 3 | Decision first, each answer marked Choose; counts agree. | done |
 
 ## Executive
 
