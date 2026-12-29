@@ -6,6 +6,7 @@ Eighteen laws were passed in matched copies of a state. Sources, figures and sim
 - A rent cap holds rents (`s.rcg`, `rentGap`), not home prices. `s.rcp` is only read for careers saved under the older rule.
 - A committee whose chair left the chamber stopped the whole quarter; it now picks a new chair first (`stepCommittee`).
 - A President or governor who signed a law or an order counts as having acted on that promise (`platTick`, world.js). Second terms (`please`, 18 careers): 13 of 18, against 10 before; 9 of 12 once crime and party sides were corrected; the real figure is about 71%.
+- Long careers and memory (measured 2026-12-29, one idle Ohio career): 90 MB of memory after 40 years against 56 MB after 5; the save text is 6.3 MB and takes 1.1 MB once stored, 0.2 seconds to build. The growth is people who left office (kept by rule). No change needed.
 - Party sides: every crime, energy, immigration, defense and tariff law carried the wrong sign in `lean` (plus is left, unlike `pvOf`), so the wrong party liked it. `law-party-side.test.js` holds the two together.
 - The drafting desk shows crime, prisons, rents and building for the bills that aim at them (`cpAims`, elections.js).
 - Tests: `law-effects-crime-homes`, `executive-promise`. `election-rules-1228` now searches for a career with a runoff.
