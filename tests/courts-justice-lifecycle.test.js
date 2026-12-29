@@ -54,7 +54,7 @@ test("a state vacancy names the state senate and is filled on the state bench", 
   const n = js(g, "G.ex.nom.filter(x=>x.jud&&x.l==='S'&&x.st==='pick').map(x=>x.id)[0]");
   assert.ok(n, "a state vacancy produced a nomination");
   const h = g.run("vCt()");
-  assert.match(h, /6 of 7 seats filled, 1 vacant/, "the strip counts the state bench");
+  assert.match(h, /6 of 7 seats confirmed, 1 vacant/, "the strip counts the state bench");
   assert.match(h, /Vacant/, "the empty seat is drawn");
   assert.match(h, /State Senate has \d+ members/, "the state chamber is named, not the U.S. Senate");
   assert.match(h, /has \d+ members and \d+ votes confirm/, "the card states the votes the nominee needs");
@@ -81,7 +81,7 @@ test("a staff appointment by a non-player chief leaves no phantom vacancy", () =
   assert.ok(js(g, "G.ct.sc.S[2]"), "the governor's staff filled the seat");
   assert.deepEqual(js(g, "G.ct.vac"), [], "the filled seat is not still called vacant");
   const h = g.run("vCt()");
-  assert.match(h, /7 of 7 seats filled/, "the strip counts every seat");
+  assert.match(h, /7 of 7 seats confirmed/, "the strip counts every seat");
   assert.ok(!/seat vacant|1 vacant/.test(h), "no screen text claims a vacancy that the bench does not have");
 });
 

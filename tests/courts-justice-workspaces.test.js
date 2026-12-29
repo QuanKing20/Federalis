@@ -38,7 +38,7 @@ test("the bench strip counts the court it describes", () => {
   assert.equal(value("Docket"), String(model.open), "the docket count is the open cases");
   assert.equal(value("Precedent"), String(model.pr), "the precedent count is the register's");
   assert.match(h, /Nothing is pending\.|cases? pending\./, "the strip says the state in words");
-  assert.match(h, new RegExp(model.filled + " of " + model.seats + " seats filled"), "the sentence and the stat use the same word for a filled seat");
+  assert.match(h, new RegExp(model.filled + " of " + model.seats + " seats confirmed"), "the sentence and the stat use the same word for a confirmed seat");
   const next = js(g, "(function(){const o=G.ct.cs.filter(c=>c.lv==='F'&&c.st!=='closed').sort((a,b)=>a.due-b.due)[0];return o?Math.max(0,o.due-G.n.q):null})()");
   const nr = h.slice(h.indexOf("<small>Next ruling</small>"));
   assert.match(nr, new RegExp("<b>" + (next == null ? "—" : next) + "</b>"), "the next ruling is the soonest open case, in quarters");
