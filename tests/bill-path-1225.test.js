@@ -21,7 +21,7 @@ test("a filed bill in committee shows chair, committee vote and floor, each as a
 });
 test("the chair step is the drafting desk's own estimate, not a second one", () => {
   const run = game(5);
-  const same = run(`(()=>{const b=__b,o=chairOutlook(b.ver[b.ch]||b.p,b.ch,b.t);const s=LGX.billPath(b)[0];return o?s.line.length>20&&esc(o.line).startsWith(s.line.slice(0,40)):s.head==="Committee chair"})()`);
+  const same = run(`(()=>{const b=__b,o=chairOutlook(b.ver[b.ch]||b.p,b.ch,b.t);const s=LGX.billPath(b)[0];return o?s.line.length>20&&esc(o.line.replace(/^It would go to the /,"It is before the ")).startsWith(s.line.slice(0,40)):s.head==="Committee chair"})()`);
   assert.equal(same, true);
 });
 test("drawing the path changes no state and consumes no random numbers", () => {

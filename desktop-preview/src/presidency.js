@@ -410,7 +410,7 @@ if(typeof STY!=="undefined"&&STY.frc){
  const fx0=STY.frc.act;STY.frc.act=function(s,oid){const d=s.d;
   if(PLPRES()&&!d.res&&d.truth!=null){const f=frInit();
    if(oid==="cons"){if(!sxSlot())return false;d.cons=1;const hs=who((G.ld.USH||{}).lead),ss=who((G.ld.USS||{}).lead),L=[hs,ss].filter(x=>x&&!x.P);for(const p of L)remember(p,"help",1.4,"you consulted them before deciding on a foreign crisis",s.id);
-    return L.length?`${L.map(x=>x.nm).join(" and ")} heard you out before you decided. Consulting first does not bind anyone, but a later dispute over the deployment will cost you less.`:"You consulted the leaders of Congress before deciding."}
+    return L.length?`${andList(L.map(x=>x.nm))} heard you out before you decided. Consulting first does not bind anyone, but a later dispute over the deployment will cost you less.`:"You consulted the leaders of Congress before deciding."}
    if(oid==="intel"){if(!sxSlot())return false;f.tn=cl(f.tn+2*d.sev,5,95);const u=hn(f.sd+s.id*7+careerSalt(),G.n.q+41);d.know=d.truth!==1&&u<.75?1:2;
     return d.know===1?(d.truth===0?"The reassessment is firm: the reports are accurate.":"The reassessment finds the original reports were overstated. Key sources were unreliable."):"The reassessment cannot settle it. The picture is still unclear, and the crisis moved while you waited."}}
   const r=fx0.apply(this,arguments);if(PLPRES()&&d.truth!=null&&d.res&&d.rq==null)d.rq=G.n.q;return r};

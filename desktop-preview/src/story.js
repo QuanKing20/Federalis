@@ -204,11 +204,11 @@ function govTick(){const X=G.sx,q=G.n.q;for(const st in X.gv){const m=who(X.gv[s
 function intTick(){const X=G.sx,q=G.n.q;if(q<4||q%12!=3||sxOpen().some(s=>s.k=="int"))return;const j=rPickTop(X.jr,x=>x.skep);if(!j)return;
  const s=sxMake("int",G.home,{j:{k:"j",id:j.id}},{j:j.id,top:null},"A journalist is writing about your record and wants to hear from you.");s.t=STY.int.title(s);sxAsk(s,0)}
 // ---- committee chairs: a vacancy is a real contest decided by relationships, seniority and what members were promised
-function sxChairs(ch,C,a,def){const o=G.cmo&&G.cmo[ch+C];return o!=null&&a.some(m=>m.id==o)?o:def}
+function sxChairs(ch,C,a,def){const o=G.cmo&&G.cmo[ch+C];return o!=null&&a.some(m=>m.id==o)&&!(G.ldx&&G.ld[ch]&&G.ld[ch].lead==o)?o:def}
 function chrTick(){const ch=pch();if(!ch||!G.cm[ch]||!G.ld[ch])return;const X=G.sx,Sn=X.seen.cm=X.seen.cm||{},ld=G.ld[ch],me=G.me;
  for(const C of G.cm[ch]){const key=ch+C.id,prev=Sn[key];Sn[key]=C.chair;if(prev==null||prev==C.chair||sxOpen().some(s=>s.k=="chr"))continue;
-  if(me.p!=ld.maj||!C.mem.includes(0)||(me.yrs||0)<1.25&&G.n.q<5)continue;const cand=[C.chair,prev].filter(id=>id!=null&&who(id)&&who(id).p==ld.maj);
-  for(const id of C.mem){const m=who(id);if(m&&m.p==ld.maj&&!cand.includes(id)&&cand.length<3&&!m.P)cand.push(id)}if(!cand.includes(0))cand.push(0);
+  if(me.p!=ld.maj||G.ldx&&ld.lead==0||!C.mem.includes(0)||(me.yrs||0)<1.25&&G.n.q<5)continue;const cand=[C.chair,prev].filter(id=>id!=null&&who(id)&&who(id).p==ld.maj&&!(G.ldx&&id==ld.lead));
+  for(const id of C.mem){const m=who(id);if(m&&m.p==ld.maj&&!cand.includes(id)&&cand.length<3&&!m.P&&!(G.ldx&&id==ld.lead))cand.push(id)}if(!cand.includes(0))cand.push(0);
   const old=prev!=null?who(prev):null,s=sxMake("chr",G.home,{c:{k:"p",id:cand.find(i=>i!=0)||0}},{ch,cid:C.id,cm:C.nm,cand:cand.slice(0,4),sup:{},work:0},`The ${C.nm} chair is open${old&&!members(ch).includes(old)?`: ${old.nm} is gone`:""}. The majority members on the committee decide who gets the gavel.`);
   s.t=STY.chr.title(s);sxLog(s,`${cand.slice(0,4).map(i=>(who(i)||{}).nm).join(", ")} are in the running.`);news(`Race for ${C.nm} chair opens`,`${andList(cand.slice(0,4).map(i=>(who(i)||{}).nm))} want the gavel in the ${CHN[ch]}.`)}}
 // Someone who never held office is starting out, not rebuilding: the label of the out-of-office file follows the career.

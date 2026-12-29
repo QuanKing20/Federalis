@@ -96,11 +96,14 @@ function organize(ch){const M=members(ch);if(!M.length){G.ld[ch]=null;G.cm[ch]=[
  const mnm=(()=>{const a=pick1(mn);if(!G.lsn||!a||!lmem||sur(a)!=sur(lmem))return a;const sc=leadSc(M,mn),alt=M.filter(m=>m.p==mn&&sur(m)!=sur(lmem)&&!tk.has(sur(m))).sort((x,y)=>sc(y)-sc(x)||x.id-y.id)[0];return alt||a})();
  G.ld[ch]={maj,lead:ldr,min:(mnm||M[0]).id,seats:{D:cnt("D"),R:cnt("R")},q0:same?pv.q0:G.n.q,s0:same?pv.s0:+(cnt(maj)/M.length).toFixed(3),cq:pv?pv.cq:undefined};
  const size=Math.max(5,Math.ceil(M.length/3)),ms=cnt(maj)/M.length,mq=Math.min(size-1,Math.max(1,Math.round(size*ms))),pc=G.pcm||[];
- const used={c:new Set(),r:new Set()};G.cm[ch]=COMS.map(([id,nm],ci)=>{const aff=m=>(CAT2COM[m.cat]==id?3:0)+(id=="fin"?.25*m.yrs+m.amb:.1*m.yrs)+1.5*hn(m.id,ci+7)+(m.P&&pc.includes(id)?20:0)-2.5*(m.bot||0),
+ /* careers begun since 12-29 (G.ldx): the two leaders run no committee, as House Republican Conference Rule 2(d) says of the Speaker (docs/research/legislative-procedure.md); older careers keep their chairs */
+ const gave=G.ldx&&ldr===0?(G.cm[ch]||[]).filter(C=>C.chair===0).map(C=>C.nm):[];
+ const used={c:new Set(G.ldx?[ldr]:[]),r:new Set(G.ldx?[G.ld[ch].min]:[])};G.cm[ch]=COMS.map(([id,nm],ci)=>{const aff=m=>(CAT2COM[m.cat]==id?3:0)+(id=="fin"?.25*m.yrs+m.amb:.1*m.yrs)+1.5*hn(m.id,ci+7)+(m.P&&pc.includes(id)?20:0)-2.5*(m.bot||0),
    top=(p,n)=>M.filter(m=>m.p==p).sort((a,b)=>aff(b)-aff(a)||a.id-b.id).slice(0,n);
   const a=top(maj,mq),b=top(mn,size-mq),sen=(l,u)=>{const s=l.slice().sort((x,y)=>y.yrs+.5*y.amb-x.yrs-.5*x.amb||x.id-y.id);return s.find(m=>!u.has(m.id))||s[0]};
   const ch0=sen(a,used.c),rk=sen(b,used.r);if(ch0)used.c.add(ch0.id);if(rk)used.r.add(rk.id);
-  return{id,nm,mem:a.concat(b).map(m=>m.id),chair:sxChairs(ch,id,a,(ch0||{}).id),rank:(rk||{}).id}})}
+  return{id,nm,mem:a.concat(b).map(m=>m.id),chair:sxChairs(ch,id,a,(ch0||{}).id),rank:(rk||{}).id}});
+ if(gave.length)digest(`You lead the ${CHN[ch]} now, so you gave up the chair of the ${andList(gave)} Committee${gave.length>1?"s":""}. A leader runs no committee.`)}
 const isIn=(ch,C,id)=>C.mem.includes(id);
 // ---- bills
 const bv=(b,P)=>({...b,p:P,i:bi(P),iz:bz(P),def:stat(h0(),P)/rev(h0())});

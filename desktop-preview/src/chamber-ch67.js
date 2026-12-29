@@ -34,7 +34,7 @@
     return { home, els, closed, decide: home.filter(s => stt(s).k === "decide").sort((a, b) => stt(a).left - stt(b).left), wait: home.filter(s => stt(s).k === "wait"), read: home.filter(s => stt(s).k === "read") };
   }
   function counts(g) {
-    return `<div class="ch67-counts" role="group" aria-label="Situation summary">${g.decide.length ? `<span><b>${g.decide.length}</b> stor${g.decide.length === 1 ? "y needs" : "ies need"} a decision</span>${desk(g.decide.length)}` : g.read.some(s => sxStatus(s).a) ? `<span><b>${g.read.filter(s => sxStatus(s).a).length}</b> open to you, nothing due</span>` : `<span><b>0</b> stories need a decision</span>`}<span><b>${g.home.length}</b> local</span><span><b>${g.els.length}</b> elsewhere</span><span><b>${E(slotsTxt())}</b> actions left this quarter</span></div>`;
+    return `<div class="ch67-counts" role="group" aria-label="Situation summary">${g.decide.length ? `<span><b>${g.decide.length}</b> stor${g.decide.length === 1 ? "y needs" : "ies need"} a decision</span>${desk(g.decide.length)}` : g.read.some(s => sxStatus(s).a) ? `<span><b>${g.read.filter(s => sxStatus(s).a).length}</b> open to you, nothing due</span>` : `<span><b>0</b> stories need a decision</span>`}<span><b>${g.home.length}</b> local</span><span><b>${g.els.length}</b> elsewhere</span><span><b>${E(slotsTxt())}</b> schedule slots left</span></div>`;
   }
   function cast(s) { const c = sxCastH(s); return c ? `<div class="ch67-sec"><div class="ch67-h">People and institutions</div><div class="cast cast-strip">${c}</div></div>` : ""; }
   function weigh(s) {

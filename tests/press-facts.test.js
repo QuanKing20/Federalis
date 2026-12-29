@@ -18,6 +18,16 @@ test("papers that share a story do not print the same report", () => {
     const A = sent(a.f.b), B = sent(b.f.b), S = B.filter(x => A.includes(x)), len = L => L.join("").length; if (len(S) / Math.max(1, Math.min(len(A), len(B))) >= .6) mostly++; }
   assert.ok(n > 120, "shared stories: " + n); assert.deepEqual(same, [], "word for word the same"); assert.ok(mostly / n < .05, `mostly the same words: ${mostly} of ${n}`);
 });
+test("short reports of one sentence are still told three ways", () => {
+  const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:7,nm:"Dana Whitfield",start:"office",age:45,se:"comp"});G.intro=0;MN.on=0`);
+  for (const [h, b] of [["Trade partners retaliate", "With tariffs 7.2 points above normal, partners tax American exports, farmers and manufacturers report canceled orders and prices are rising."], ["Budget stalls; programs continue at last year’s levels", "A stopgap measure kept government open."], ["Filing deadline passes", "Dana Whitfield did not file for the State House in 2028."]]) {
+    const T = JSON.parse(run(`(()=>{news(${JSON.stringify(h)},${JSON.stringify(b)});PDD.clear();return JSON.stringify(PDO.map(o=>{const c=pdRead(G.news[0]),w=pdWrite(G.news[0],o);return pdText({...c,w:{[o]:w}},o,w.b,true)}))})()`)); assert.equal(new Set(T).size, 3, T.join(" | "));
+  }
+});
+test("the report on the federal deficit is told three ways, with the figures of the report", () => {
+  const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:7,nm:"Dana Whitfield",start:"office",age:45,se:"comp"});G.intro=0;MN.on=0;news("Deficit tops 8% of GDP","Washington is borrowing $2.6 trillion a year, pushing up mortgage rates to 7.4%.");PDD.clear()`);
+  const T = JSON.parse(run(`JSON.stringify(PDO.map(o=>{const c=pdRead(G.news[0]),w=pdWrite(G.news[0],o);return pdText({...c,w:{[o]:w}},o,w.b,true)}))`)); assert.equal(new Set(T).size, 3, T.join(" | ")); assert.match(T.join(" "), /now pays 7\.4%/); assert.match(T.join(" "), /spends \$2\.6 trillion a year more than it takes in/);
+});
 test("a colleague who attacks the player for the cameras is told differently by each paper, and no paper says \"you\"", () => {
   const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:7,nm:"Dana Whitfield",start:"office",age:45,se:"comp"});G.intro=0;MN.on=0;G.news.unshift({q:"Q8 2099",h:"Ingrid Hayes turns on Dana Whitfield",b:"Ingrid Hayes has found that attacking you gets them on the evening news, and they were on it again this week."});PDD.clear()`);
   const T = JSON.parse(run(`JSON.stringify(PDO.map(o=>{const c=pdRead(G.news[0]),w=pdWrite(G.news[0],o);return pdText({...c,w:{[o]:w}},o,w.b,true)}))`)); assert.equal(new Set(T).size, 3, T.join(" | ")); for (const t of T) { assert.match(t, /Dana Whitfield/); assert.match(t, /Ingrid Hayes/); assert.doesNotMatch(t, /\byou\b/); }

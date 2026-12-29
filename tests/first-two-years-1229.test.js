@@ -93,3 +93,54 @@ test("a close race two years away does not put a card on the desk; a losing one 
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/career.js"), "utf8"); assert.match(src, /st&&st\.lab==="trail"\?6:4/);
   const g = filed(); assert.doesNotMatch(require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/congress.js"), "utf8"), /second reading, and the bill is placed/); assert.ok(g);
 });
+
+test("the start menu says when there is nothing to load, and each ready-made life names party, age and state without a hanging dot", () => {
+  const g = load(); g.run("G=null;MN.on=1;MN.v='main'"); const h = g.run("prTitleH({wings:'',switcher:''})");
+  assert.match(h, /Load career<small>No saves yet\. Open one from a file\.<\/small>/); assert.doesNotMatch(h, /<small>(Republican|Democrat|Independent) ·/);
+  const h2 = g.run("slotMeta=k=>k==='1'?{nm:'A B',off:'Governor',home:'OH',app:{},p:'D',age:50}:null;bestSlot=()=>null;prTitleH({wings:'',switcher:''})"); assert.doesNotMatch(h2, /No saves yet/);
+});
+
+test("the witness list counts what is chosen; the money tile names what a rally costs", () => {
+  const g = filed(); g.run("B.hd=G.n.q+1;setWit(B.id,witCands(B,B.ver[B.ch]||B.p)[0].id)"); assert.match(g.run("witPanel(B)"), /1 of 3 chosen\. Your choices are kept as you tick, and you can change them until the hearing in Q\d \d{4}/); const s = g.run("statusOf(B)"); assert.match(s, /1 of 3 witnesses chosen/); assert.doesNotMatch(s, /choose your witnesses/i);
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/deskview.js"), "utf8"); assert.match(src, /"a rally costs "\+mny\(8\)/);
+});
+
+test("the campaign trail says what reach is and what one visit brings it to", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/raceview.js"), "utf8");
+  assert.match(src, /Reach is how much of an area your campaign has covered\./); assert.match(src, /% reached so far/); assert.equal(src.split("brings reach to ").length, 3);
+});
+
+test("a bill already filed is before its committee, and the chair step says what is likely", () => {
+  const g = filed(); g.run("delete B.hd;delete B.hn"); const h = text(g.run("LGX.billPathH(B)"));
+  assert.match(h, /Committee chair A hearing (is very likely|could go either way|is unlikely)/); assert.match(h, /It is before the .+ Committee/); assert.doesNotMatch(h, /It would go to|Chair: /);
+});
+test("cases that close in one quarter never read alike, and a case keeps its facts from stalled to closed", () => {
+  const g = game(); g.run("G.inbox=G.inbox.filter(i=>i.k!=='con');G.stf=9;G.con.slice(0,4).forEach(c=>c.cs={q:G.n.q-1,again:1});caseTick()");
+  const R = JSON.parse(g.run("JSON.stringify(G.inbox.filter(i=>i.sub==='res').map(i=>[i.body,i.why]))")); assert.equal(R.length, 4);
+  assert.equal(new Set(R.map(r => r[1])).size, 4); assert.equal(new Set(R.map(r => r[0].slice(0, 14))).size, 4); for (const r of R) assert.doesNotMatch(r[0], /\b[WNJT]\b/);
+  assert.doesNotMatch(g.run("JSON.stringify(CASESAY)"), /[Yy]our staff (will|settled)|thanked your staff/, "a player without staff works the case alone");
+  g.run("globalThis.C1=G.con[4];C1.cs={q:G.n.q-1,again:1,w:'a lost form'};G.inbox=[];caseTick()"); assert.match(g.run("G.inbox.find(i=>i.sub==='res').body"), /a lost form/);
+});
+test("three or more names are a list with commas, not a chain of ands", () => {
+  const src = f => require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/" + f), "utf8"), g = game();
+  assert.equal(g.run("andList(['A','B','C'])"), "A, B and C"); assert.doesNotMatch(src("hq.js"), /us\.join\(" and "\)|x\.x\.nm\)\.join/); assert.match(src("hq.js"), /andList\(us\)/);
+});
+
+test("the next step for a hearing says where the witnesses are, folded or open", () => {
+  const g = filed(); g.run("B.hd=G.n.q+1;B.hn=0;G.foc=null"); assert.match(text(g.run("bCard(B)")), /witnesses under “Work on this bill”\./);
+  g.run("G.foc=B.id"); assert.match(text(g.run("bCard(B)")), /witnesses below\./);
+});
+
+test("the chamber says how many bills its short list leaves out, and names whose version a twin title is", () => {
+  const g = game(); g.run(`globalThis.F=(ch,t)=>{const m=members(ch).find(m=>!m.P),b=mkB(t,parse("Give a tax credit of $200 to every veteran.",h0()).P,{id:m.id,p:m.p},h0(),G.bid++);fileBill(b,ch,false);return b};G.bills=[];for(let i=0;i<6;i++)F("SH","Bill "+i);globalThis.T=F("SS","Bill 0");T.ch="SH";CHV="SH";G.off=0;tab="Legislature"`);
+  const h = text(g.run("LGX.render('A')")); assert.match(h, /7 bills before the chamber/); assert.match(h, /2 more are in the full list under “Routine business” below/); assert.match(h, /State House version · /); assert.match(h, /\$200/, "a card says what the bill does");
+  g.run("G.bills=G.bills.slice(0,3)"); const s = text(g.run("LGX.render('A')")); assert.doesNotMatch(s, /more (is|are) in the full list|version · /);
+});
+
+test("in a big chamber a wider margin is still called close", () => {
+  for (const [st, n, edge] of [["OH", 99, 3], ["PA", 203, 6], ["NH", 400, 12]]) {
+    const g = load(); g.run(`render=()=>{};newGame(${JSON.stringify({ st, pt: "D", sd: 7, nm: "Ruth Delgado", start: "office", age: 32 })});G.mm=[];globalThis.B=mkB("X",parse("Give a tax credit of $200 to every veteran.",h0()).P,{id:0,p:"D"},h0(),G.bid++);fileBill(B,"SH",false)`);
+    assert.equal(g.run("members('SH').length"), n); const look = gap => g.run(`voteLook(B,"SH",{y:Math.floor(${n}/2)+${gap}+(vote(G.me,bv(B,B.p))>0?1:0),need:Math.floor(${n}/2)+1,u:0}).k`);
+    assert.equal(look(edge), "close", st); assert.equal(look(edge + 1), "pass", st); assert.equal(look(-edge - 1), "fail", st);
+  }
+});

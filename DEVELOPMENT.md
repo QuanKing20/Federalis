@@ -1,3 +1,22 @@
+## 2026-12-29: fifth pass (`claude/project-thread-glmreb`)
+- Chamber, other members' bills: each card says in one line what the bill does; twin titles name the chamber that wrote them; the list says how many more there are (`businessList`, legislature.js).
+- New careers: the Speaker and the floor leaders run no committee (`G.ldx`, `organize`; source in docs/research/legislative-procedure.md, "Floor leaders do not run a committee"). Test `floor-leaders-1229`.
+- Press: four one-sentence reports (deficit, trade partners, stopgap, missed filing) are told three ways (`PFB`, pressfacts.js).
+- "Likely to pass without you" was wrong 3 times in 115 in chambers of 150 and more; the margin now grows with the chamber (`voteLook`), 0 in 94.
+- A meeting with five long answers no longer runs under the bottom bar in short windows (last block of ui4.css). A player who becomes leader is told the committee chair passes on.
+- Side menu: a shortcut digit shows only on the item under the pointer; Tab shows them all. Review: batch32 (3).
+
+## 2026-12-29: fourth pass (`claude/project-thread-glmreb`)
+- Chamber: who decides your bill next is one wide row per step, words left and faces right ("Closest to the line"); a filed bill "is before" its committee.
+- Casework: reports take turns through different wordings (`CASESAY`, office.js) and a case keeps its facts (`c.cs.w`, optional). Three or more names are a comma list (`andList`).
+- Hearing witnesses fill every row at any number (1 to 6). Tests: `launcher-witness-rows-1229`, end of `first-two-years-1229`. Review: batch31 (3).
+
+## 2026-12-29: third pass, first-hour screens (`claude/project-thread-glmreb`)
+- Start menu: says when there are no saves to load; the ready-made lives keep their short story in a small window; the build number is readable.
+- Hearing witnesses: how many are chosen, that ticks are kept and can change until the hearing, one tick instead of two; the status line no longer repeats the next step.
+- The Office money line names what a rally costs. The campaign trail says what reach is and what a visit brings it to.
+- Reviews: docs/screens/reviews/batch30 and batch30b (all 3 or more). Tests: end of `first-two-years-1229`.
+
 ## 2026-12-29: second pass, one career played for two years (`claude/project-thread-glmreb`)
 - Played from the start menu through a won re-election at 1706x919; every fault and what became of it: docs/screens/play-notes-1229.md. Reviews: docs/screens/reviews/batch25 and batch26 (every repaired page 3).
 - Hearing witnesses are readable; the objections card ends when the committee votes (`objPast`); a meeting ends with its quarter (`procTick`); a called-off floor vote leaves the calendar; a new report from committee shows no made-up leader figure (`calNew`).

@@ -362,19 +362,19 @@ function rkTerrain(d){
  return `<section class="trail-map" aria-label="Campaign trail">
  <div class="trail-label"><strong>Campaign trail</strong><span>Ground game ${f1(s.gnd)} of 100 · ${G.cap} slot${G.cap===1?"":"s"} left</span></div>
  <div class="trail-stops">${RKT.map(([k,l])=>{
-  const team=precinctPlan(d.C,s,k),n=trailForecast(s,k),at=s.pr[k],worth=v=>{const w=((d.C.bl||{})[k]||0)*2.4*(v-at);return w>0&&w<.05?"under 0.1":`+${f1(w)} points`},pct=Math.round(at*100),max=n.ground===s.gnd&&at===n.presence;
+  const team=precinctPlan(d.C,s,k),n=trailForecast(s,k),at=s.pr[k],worth=v=>{const w=((d.C.bl||{})[k]||0)*2.4*(v-at);return w>0&&w<.05?"under 0.1 points":`+${f1(w)} points`},pct=Math.round(at*100),max=n.ground===s.gnd&&at===n.presence;
   return `<div class="trail-stop">
    ${precinctScene(k)}
-   <div class="trail-label"><strong>${l}</strong><span>reach ${pct}% now</span></div>
+   <div class="trail-label"><strong>${l}</strong><span>${pct}% reached so far</span></div>
    <div class="trail-meter"><i style="width:${pct}%"></i></div>
    <div class="trail-pair">
-   <button class="s" onclick="appear('${k}')" data-t="One slot. Meet voters here in person: builds recognition and coverage, with a risk of a gaffe. The points are what this coverage is worth in the vote; areas with more of your voters are worth more." ${full?"disabled":""}>Visit <span>${worth(Math.min(1,at+.4))}<br>reach ${Math.round(Math.min(1,at+.4)*100)}%</span></button>
-   <button class="s" onclick="trailShift('${k}')" data-t="One slot. Knock on doors: raises coverage and your ground game, which fades each quarter unless a field team holds it." ${full||max?"disabled":""}>Canvass <span>${worth(n.presence)}<br>reach ${Math.round(n.presence*100)}%</span></button>
+   <button class="s" onclick="appear('${k}')" data-t="One slot. Meet voters here in person: builds recognition and coverage, with a risk of a gaffe. The points are what this coverage is worth in the vote; areas with more of your voters are worth more." ${full?"disabled":""}>Visit <span>${worth(Math.min(1,at+.4))}<br>brings reach to ${Math.round(Math.min(1,at+.4)*100)}%</span></button>
+   <button class="s" onclick="trailShift('${k}')" data-t="One slot. Knock on doors: raises coverage and your ground game, which fades each quarter unless a field team holds it." ${full||max?"disabled":""}>Canvass <span>${worth(n.presence)}<br>brings reach to ${Math.round(n.presence*100)}%</span></button>
    </div>
    ${short?"":`<button class="pc-team${team.left?" active":""}" onclick="precinctTeam('${k}')" ${team.reason?"disabled":""}>${team.left?`Team active through ${qlab(s.precinctUntil[k])}`:`Field team · ${mny(team.cost)}${team.reason?" ("+team.reason+")":""}`}</button>`}
    </div>`
  }).join("")}</div>
- <p>${full?"Schedule full. ":""}Each action takes one slot. A visit also builds recognition, but a gaffe can cost you. Canvassing also adds ${f1(trailForecast(s,"u").ground-s.gnd)} to your ground game.${short?` A field team keeps an area working for two quarters: ${mny(short.cost)} (${short.reason}).`:" A field team keeps an area working for two quarters: coverage and ground game fade more slowly there."}</p></section>`
+ <p>${full?"Schedule full. ":""}Reach is how much of an area your campaign has covered. Each action takes one slot. A visit also builds recognition, but a gaffe can cost you. Canvassing also adds ${f1(trailForecast(s,"u").ground-s.gnd)} to your ground game.${short?` A field team keeps an area working for two quarters: ${mny(short.cost)} (${short.reason}).`:" A field team keeps an area working for two quarters: coverage and ground game fade more slowly there."}</p></section>`
 }
 function rkC(d){
  const {C}=d;if(!d.inR)return rkOut(d);

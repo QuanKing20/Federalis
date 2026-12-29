@@ -363,7 +363,7 @@ const LGX = (() => {
       else if (b.hd) cs = { state: "next", head: "Hearing scheduled", line: `Chair ${E(chair ? chair.nm : "")} set a hearing for ${E(typeof qlab === "function" ? qlab(b.hd) : "next quarter")}.` };
       else {
         const o = typeof chairOutlook === "function" ? chairOutlook(b.ver[ch] || b.p, ch, b.t) : null;
-        cs = o ? { state: o.ok ? "next" : "risk", head: o.p >= .85 ? "Chair: very likely" : o.p > .15 ? "Chair: could go either way" : "Chair: unlikely", line: E(o.line.split(/ The chair looks again| A chair is less/)[0].replace(/[.”]+$/, m => m.includes("”") ? "”" : ".")), p: o.p }
+        cs = o ? { state: o.ok ? "next" : "risk", head: o.p >= .85 ? "A hearing is very likely" : o.p > .15 ? "A hearing could go either way" : "A hearing is unlikely", line: E(o.line.replace(/^It would go to the /, "It is before the ").split(/ The chair looks again| A chair is less/)[0].replace(/[.”]+$/, m => m.includes("”") ? "”" : ".")), p: o.p }
           : { state: "next", head: "Committee chair", line: `${E(C.nm)} Committee decides whether to hear it.` };
       }
       cs.faces = chair ? [chair] : [];
@@ -387,7 +387,7 @@ const LGX = (() => {
   function billPathH(b) {
     const steps = billPath(b);
     if (!steps || !steps.length) return "";
-    return `<ol class="lgx-path" aria-label="Who decides this bill next, as likelihoods">${steps.map(s => `<li class="lgx-path-${s.state}"><small>${E(s.who)}</small><b>${E(s.head)}</b><span>${s.line}</span>${s.faces && s.faces.length && typeof cpFace === "function" ? `<div class="lgx-path-faces" aria-label="${s.who === "Committee chair" ? "The chair" : "Closest to the line"}">${s.faces.map(m => cpFace(m, 34, m.p === "D" ? "d" : m.p === "R" ? "r" : "", `${m.nm} (${m.p})`)).join("")}<small>${s.who === "Committee chair" ? E(s.faces[0].nm) : "Could go either way"}</small></div>` : ""}</li>`).join("")}</ol>`;
+    return `<ol class="lgx-path" aria-label="Who decides this bill next, as likelihoods">${steps.map(s => `<li class="lgx-path-${s.state}"><small>${E(s.who)}</small><b>${E(s.head)}</b><span>${s.line}</span>${s.faces && s.faces.length && typeof cpFace === "function" ? `<div class="lgx-path-faces" aria-label="${s.who === "Committee chair" ? "The chair" : "Closest to the line"}">${s.faces.map(m => cpFace(m, 34, m.p === "D" ? "d" : m.p === "R" ? "r" : "", `${m.nm} (${m.p})`)).join("")}<small>${s.who === "Committee chair" ? E(s.faces[0].nm) : "Closest to the line"}</small></div>` : ""}</li>`).join("")}</ol>`;
   }
 
   function ownBillsPanel(st, variant) {
@@ -400,17 +400,21 @@ const LGX = (() => {
   }
 
   function businessList(st, limit) {
-    const list = otherBills(st).filter(b => ["committee", "calendar", "conference"].includes(b.st)).slice(0, limit || 5);
+    const all = otherBills(st), list = all.filter(b => ["committee", "calendar", "conference"].includes(b.st)).slice(0, limit || 5), more = all.length - list.length;
+    // Each chamber may write its own bill under the same name, as in life: say whose version a row is.
+    const twin = b => all.some(x => x !== b && x.t === b.t) && b.org ? `${CHN[b.org]} version · ` : "";
+    // One line on what the bill does: signing on costs a slot, so the title alone is not enough to decide.
+    const does = b => { const P = ((b.ver && b.ver[st.ch]) || b.p || []).map(p => D(p, h0(), b.lvl === "F")).filter(Boolean), t = P.slice(0, 2).join("; "); return t ? t[0].toUpperCase() + t.slice(1).replace(/\.$/, "") + (P.length > 2 ? `; and ${P.length - 2} more` : "") + "." : ""; };
     if (!list.length) return `<p class="lgx-note">No other member’s bill is before this chamber.</p>`;
     return `<div class="lgx-biz-list">${list.map(b => {
       const p = b.st === "calendar" ? projected(b, st.ch) : null;
       return `<article class="lgx-biz-row${modeOf() === "b" + b.id ? " shown" : ""}">
-        <div class="lgx-biz-main"><b>${E(b.t)}</b><small>${E(sponsor(b))}${b.cm ? " · " + E(cmLabel(b)) : ""}</small></div>
+        <div class="lgx-biz-main"><b>${E(b.t)}</b><small>${E(twin(b) + sponsor(b))}${b.cm ? " · " + E(cmLabel(b)) : ""}</small>${(t => t ? `<p class="lgx-does">${E(t)}</p>` : "")(does(b))}</div>
         <span class="lgx-stage s-${E(b.st)}">${E(stageName(b))}</span>
         <div class="lgx-biz-proj">${p ? `<small><b>${p.y}</b> likely Yea, ${p.need} needed${p.u ? ` · ${p.u} undecided` : ""}</small>` : ""}</div>
         <div class="lgx-biz-acts"><button type="button" class="lgx-btn secondary small" onclick="HM='${modeOf() === "b" + b.id ? "party" : "b" + b.id}';render()" aria-pressed="${modeOf() === "b" + b.id}" aria-label="${modeOf() === "b" + b.id ? "Stop showing the likely votes" : "Show the likely votes"} on ${E(b.t)} in the seating plan">${modeOf() === "b" + b.id ? "Shown on the seats ✓" : "Show likely votes"}</button>${typeof coSignBtn === "function" ? coSignBtn(b) : ""}</div>
       </article>`;
-    }).join("")}</div>`;
+    }).join("")}</div>${more > 0 ? `<p class="lgx-note lgx-more">${more} more ${more === 1 ? "is" : "are"} in the full list under “Routine business” below.</p>` : ""}`;
   }
 
   function routinePanel(st, variant) {
