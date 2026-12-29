@@ -1,3 +1,7 @@
+## 2026-12-29: department heads keep their faces (`casting.js`)
+
+- Department heads get a painting while 35 that suit them are free (`CAST.HEAD`); the Office's closest and coolest colleague and new nicknames stop at 85 (`CAST.STRANGER`). Before, one limit of 70 left most cabinets as initials by year 12. Figures: docs/research/portrait-casting.md.
+
 ## 2026-12-28: old enough to run, without surprises in old careers
 
 - The state minimum ages (`LEGAGE`, `GOVAGE`) apply to the player in new careers. A career begun before them (`G.cal` below 3) keeps the earlier 21 and 25 wherever the law asks for more (`plMin` in campaign.js), so nobody is barred from a race that was open the day before. The office card states the law and says so.
