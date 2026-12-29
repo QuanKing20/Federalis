@@ -145,8 +145,8 @@ test("a face the player could have seen stays with its person: no changes and no
         run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){globalThis.__err=String(e)}");
       }
       if (i % 10 === 5) run(`{const D=castDealt(),m=members(pch()).find(x=>!x.P&&castKnown().has(x.id)&&!D.has(x.id)&&G.cast.f[x.id]);if(m){for(let k=0;k<12;k++)remember(m,"help",8,"you helped them with a bill")}}`); // a colleague who was only seated nearby starts to matter
-      const s = J(run, `({q:G.n.q,f:G.cast.f,K:[...castKnown()]})`);
-      for (const [id, tier] of s.K) if (tier === "fill") { if (s.f[id]) seatOnly.add(id); } else { if (!s.f[id]) missing++; if (tier === "pin" && seatOnly.delete(id)) promoted++; }
+      const s = J(run, `({q:G.n.q,f:G.cast.f,K:[...castKnown()],front:[...castFront()]})`), low = s.q >= run("CAST.HOLDQ"); // from year 13 a new acquaintance may wait so that a leader never does
+      for (const [id, tier] of s.K) if (tier === "fill") { if (s.f[id]) seatOnly.add(id); } else { if (!s.f[id] && (!low || tier === "pin" || s.front.includes(id))) missing++; if (tier === "pin" && seatOnly.delete(id)) promoted++; }
       for (const [id, f] of Object.entries(s.f)) {
         if (first[id] && first[id] !== f) bad.push(`${st} q${s.q}: person ${id} went from ${first[id]} to ${f}`);
         first[id] = f;
@@ -156,7 +156,7 @@ test("a face the player could have seen stays with its person: no changes and no
     }
     assert.equal(J(run, `globalThis.__err||""`), "", st + ": a quarter threw");
     assert.deepEqual(bad, []);
-    assert.equal(missing, 0, "everyone the player deals with still has a painting");
+    assert.equal(missing, 0, "everyone the player deals with has a painting for 13 years, and leaders, rivals and allies after that too");
     if (promoted > 0) promotedIn.push(st + seed);
   }
   assert.ok(promotedIn.length >= 2, "at least two of the four careers include a seat-only colleague who became important: " + promotedIn);
@@ -256,4 +256,15 @@ test("a player's case brings its justices into the cast permanently without chan
     return {id,faces,held:ids.map(i=>G.cast.f[i]),pinned:ids.every(i=>G.cast.pin[i]),same:before.every((f,i)=>!f||f===faces[i])}})()`);
   assert.ok(r.id && r.pinned && r.same); assert.ok(r.faces.every(Boolean));
   assert.equal(new Set(r.faces).size,r.faces.length); assert.deepEqual(r.held,r.faces);
+});
+
+test("over 24 years every leader and committee chair keeps a painting, though nobody's is reused before 15 years", { timeout: 200000 }, () => {
+  const run = runtime(ROOT, FLAGS); run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st: "FL", pt: "R", sd: 10, nm: "Dana Whitfield", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[];globalThis.__me=G.leg.find(m=>m.P)||G.me;G.USH[0]=__me;G.off=4;pid75Sync("scan")`);
+  assert.equal(run("CAST.GAP"), 60); let seen = 0; const none = [];
+  for (let i = 1; i <= 96; i++) {
+    run(`if(!G.USH.includes(__me)){retire(G.USH[0],"left");G.USH[0]=__me}G.off=4;try{G.mm=[];if(G.en)enClose();G.inbox=G.inbox.filter(i=>i.q>=G.n.q);tick(1)}catch(e){}`);
+    const r = J(run, `(()=>{const T=new Set(castFront());for(const ch of CHALL){const L=G.ld[ch];if(L)[L.lead,L.min].forEach(x=>T.add(x))}T.delete(0);return[...T].filter(id=>who(id)&&!who(id).P).map(id=>[id,!!G.cast.f[id]])})()`);
+    seen += r.length; for (const [id, f] of r) if (!f) none.push([i, id]);
+  }
+  assert.ok(seen > 3000, "leaders looked at: " + seen); assert.deepEqual(none, []);
 });
