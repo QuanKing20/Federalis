@@ -372,7 +372,7 @@ test("the lobbying list says where the member stands and whether the vote matter
 });
 test("one file in one quarter is one entry in the chronology, with the handover as its ending", () => {
   const src = require("fs").readFileSync(require("path").join(__dirname, "../desktop-preview/src/chamber-ch67.js"), "utf8");
-  assert.match(src, /y\.s === x\.s && y\.q === x\.q/); assert.match(src, /x\.t\.map\(z => `<span>/);
+  assert.match(src, /y\.s === x\.s && y\.q === x\.q/); assert.match(src, /x\.t\.filter\(z => z\.t\.replace/, "a line that only repeats the title is left out"); assert.match(src, /\.map\(z => `<span>\$\{E\(z\.t\)\}/);
 });
 
 // ---- Paying the price in a call
