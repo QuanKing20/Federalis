@@ -3932,7 +3932,7 @@
   "src/help.js": "ad04dda7d7c0ae97adabf8b0ae651524fd7999aa447401b8b9caaca318feae6c",
   "src/helpers.js": "eed4e01237c37df6f9c17b2c21b7e6137758f75071a7b8861f3f1fc041cfca9d",
   "src/highoffice.js": "6dd8b5ea8026eacd6cef5eaa96631bbda6f7dfbf187ee8b25dfa4924380201ba",
-  "src/hq.js": "b2a336d44237258234790f94b70ced124d045cce77a2c4b45e56fd85b705398b",
+  "src/hq.js": "fff339398922303c01e0ba448eca2cf4ae571fef373c2f5e32f0cfbd51f3e6ad",
   "src/install.js": "cf04d4921ebfc3096afdb6e2b3f43d4c5422aa9b6a83dc60366f4ebadcb0eb56",
   "src/interface.css": "9d3e90b0ada190962e7363b501206b81e6c9b5e67c641f72f9a6b90323e5a72d",
   "src/justice.js": "0501174718ccefda8b22d41699a5556aab8ff767d70f1c2bbf8aaaf690b94154",
@@ -4018,5 +4018,5 @@
   "src/office-desk.css": "86287ea8ec62b54d52f4a5807d2b7809cfc7df7b7ab8ff20cc6907e655fc854d",
   "src/history-desk.css": "8d5114124491ca9fb1a304e11c8198c05ebefe41dc63df086cc01519190b5eb0",
   "src/stories-desk.css": "f972f6a23d50ede4ab7c1299d8507bf38e0f6057f23c39b47dec541ca95fb7b7",
-  "src/people-desk.css": "9d317f30e153233e93fb4215bf5f62b870ade1d0c07553e3e0a000d3513dabaa"
+  "src/people-desk.css": "1b0df27619c9c1cd268983286eaa563a84793acfa682e402ab203294f543c1f8"
 }
