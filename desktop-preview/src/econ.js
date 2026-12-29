@@ -31,13 +31,23 @@ function ecInit(s){const raw=IND.map((r,i)=>{let e=r[2];if(MIXT[r[0]]&&MIXT[r[0]
   dm:{yo:AGE0[0],wk:AGE0[1],ol:AGE0[2],edu:.34+.08*hsh(s),br:12,nat:0,mig:0,imm:.0006},hs:{st:1,vac:6.5,rt:1,bd:1.1,gp:0,mom:0,pti:0},
   z0:PhiInv(cl(s.pov/100,.02,.4)),pov0:s.pov,w0:s.w,u0:s.u,h0:s.h,prod:1,cpi:1,cons:1,C0:0,hard:0,dsr:0,sav:0,ssPc:0,fedPc:0,sm:{},led:{},R:{}};
  s.ec.edu0=s.ec.dm.edu;s.ls=.48;s.cf=1;s.fg={};s.fg0={};const R={edu:.25,hlt:.9,inf:.5,wel:.7,hou:1.0};for(const k in CATS){s.fg0[k]=s.sp[k]*R[k];s.fg[k]=s.fg0[k]}
- s.ftx={...FED_RATE0};s.fx={cost:0,adm:0,rev:0};s.cmw=0;{const sp0=Object.values(s.sp).reduce((a,b)=>a+b,0);s.oth=Math.max(.02*rev(s),.985*rev(s)-sp0);s.spb0=sp0+s.oth}return s.ec}
+ s.ftx={...FED_RATE0};s.ec.mw0=s.mw;s.ec.tn=takeOf(s,{});s.fx={cost:0,adm:0,rev:0};s.cmw=0;{const sp0=Object.values(s.sp).reduce((a,b)=>a+b,0);s.oth=Math.max(.02*rev(s),.985*rev(s)-sp0);s.spb0=sp0+s.oth}return s.ec}
+// State taxes and payments move local spending for a few years (docs/research/law-effects.md). Money a tax takes from families is not spent in local shops, and money the state pays them is. SPMPC: the share of an extra dollar each
+// income fifth spends. ec.tn is the level households are used to; it follows the real one with a half-life of about two years, because across states tax levels have no steady link to jobs in the long run (Gale, Krupkin and Rueben 2015).
+// Public payrolls and contracts work the same way: a new program or a cut moves unemployment when it happens, then workers move between public and private jobs and the effect fades (PUBADJ, half in about three and a half years; ec.pn is the level the labor market has settled to).
+// Federal taxes and payments are left out: they already move national demand through the federal deficit (macro.js).
+const SPMPC=[1,.95,.9,.8,.6],SQZ=7,SQADJ=.08,PUBADJ=.05,mpcOf=w=>w.reduce((a,x,c)=>a+x*SPMPC[c],0),
+ takeOf=(s,X)=>s.tx.inc/100*RF.inc*eIn(s)*mpcOf(QS.wInc)+s.tx.sal/100*RF.sal*eSa(s)*mpcOf(QS.wSal)+s.tx.corp/100*RF.corp*eCo(s)*mpcOf(QS.wCorp)+s.tx.prop/100*RF.prop*mpcOf(QS.wProp)+(mpcOf(X.ri||[0,0,0,0,0])-.98*((X.cp||0)-(X.fcp||0))-.85*((X.co||0)-(X.fco||0)))/y(s);
 // default national context for projections and tests: a neutral economy
 // Transmission of the national output gap into industry demand. Calibrated by impulse response (tools/sim-macro-irf.js, docs/research/sim-fiscal-fed-review.md section 8): a 4-point negative gap must raise unemployment by about 1.5 points at the peak and take real GDP about as far below its path as the gap says (Okun's law, roughly 0.5 points of unemployment per point of output gap). The earlier value 2.2 produced 0.4 and 0.6.
 const OKUNK=6;
 // Labor productivity compounds without a ceiling in the real record (BLS: nonfarm business output per hour grew about 2.1% a year from 1948 to 2024, roughly 7.5-fold in 76 years). A hard cap of 3 froze productivity after about 70
 // game years while wages and prices kept compounding, which pushed unemployment, borrowing costs and debt steadily upward in long worlds. The bound below only guards the arithmetic.
 const PROD_MAX=60;
+// The wage floor (docs/research/law-effects.md). Its bite is how far it stands above 40% of typical pay. Ordinary raises leave the number of low-wage jobs about unchanged (Cengiz and others 2019) and a floor near typical pay
+// costs many, so the loss grows with the square of the bite. MWJOB: how much of a dearer floor low-wage industries pass into fewer jobs. MWGAIN: how much dearer work at the bottom raises
+// the earnings of the two lowest fifths (Dube 2019; the size sits between that study and the Congressional Budget Office). It compares the floor with the one the career opened on (ec.mw0), both against today's pay, so a state that changes nothing gains and loses nothing.
+const MWJOB=.45,MWLOSS=1.2,MWGAIN=[.27,.13],mwTyp=s=>s.w*1000/2080*.8,mwRel=s=>s.mw/mwTyp(s),mwBite=s=>Math.max(0,mwRel(s)-.4),mwGain=s=>{const T=mwTyp(s),f=w=>Math.max(0,w/T-.3);return f(s.mw)-f(s.ec.mw0)};
 const NATD=()=>({gap:0,inf:2.5,r:3.8,u:4,h:5,tb:6.6,aw:65,mr:6.5,cr:1,tf:0,rt:.6,ex:1,pr:0,sk:0,tp:.5});
 // ------------------------------------------------------------------------------------------------------------
 function ecStep(s,n,X,E){const ec=s.ec,dm=ec.dm,hs=ec.hs,Em=EL.m,q=.25,N={...NATD(),...n},cw=X.cw||s.cmw||0,sdn=G&&G.ex&&G.ex.sd,sdF=sdn&&sdn.l=="F",sdS=sdn&&sdn.l=="S"&&G.home==s.id,R={};
@@ -55,12 +65,12 @@ function ecStep(s,n,X,E){const ec=s.ec,dm=ec.dm,hs=ec.hs,Em=EL.m,q=.25,N={...NAT
  hs.bd=cl(hs.bd+.3*(bt-hs.bd),.2,3.5);hs.st=cl(hs.st*(1+hs.bd/400-.0016-.0005*Math.max(0,hs.vac-6.5)-gr-.0006),.85,1.2);hs.vac=cl(6.5+60*(hs.st-1),2,14);
  hs.rt=cl(hs.rt*(1+.009*(6.5-hs.vac)/6.5*Em-.001*(E("hou")-1)),.7,1.6);
  // ---- 3. industries: demand for labor, margins, investment, firm formation and bankruptcy
- const stress=cl(Math.max(0,N.mr-6.5)/3+Math.max(0,ec.dsr-.2),0,2),dgap=N.gap/100,Cdev=(ec.consR||ec.cons)/(s.ls/.48)-1,T=N.tf/100,tcorp=(s.tx.corp-6)/100+(s.ftx.corp-FED_RATE0.corp)/100*.45;
- const ulc=(s.w/ec.w0)/(ec.prod*ec.cpi),spend=(Object.values(s.sp).reduce((a,b)=>a+b,0)+s.oth)/s.spb0*(s.w/ec.w0)/(ec.cpi*ec.prod);let Dem=0,Ehi=0,INV=0;
- for(let i=0;i<ec.ind.length;i++){const z=ec.ind[i],r=IND[i],wi=s.w*r[3],mwr=(s.mw)/(wi*1000/2080*.8),mwp=r[7]*Math.max(0,mwr-.4)*Em,k=r[0];
-  let dT=1+r[5]*dgap*OKUNK+r[11]*Cdev*.5-mwp-r[6]*.07*stress*(k=="fin"?-.3:1)-r[6]*.4*Math.max(0,1-N.cr)-1.6*(ulc-1)+2*(1-(ec.Dn||1))-r[9]*.5*T*N.rt-r[11]*.2*T+r[10]*.35*T;
+ const stress=cl(Math.max(0,N.mr-6.5)/3+Math.max(0,ec.dsr-.2),0,2),dgap=N.gap/100,Cdev=(ec.consR||ec.cons)/(s.ls/.48)-1,T=N.tf/100,take=takeOf(s,X),sqz=take-(ec.tn==null?(ec.tn=take):ec.tn),tcorp=(s.tx.corp-6)/100+(s.ftx.corp-FED_RATE0.corp)/100*.45;
+ const ulc=(s.w/ec.w0)/(ec.prod*ec.cpi),spend=(Object.values(s.sp).reduce((a,b)=>a+b,0)+s.oth)/s.spb0*(s.w/ec.w0)/(ec.cpi*ec.prod);ec.tn+=SQADJ*sqz;let Dem=0,Ehi=0,INV=0;
+ for(let i=0;i<ec.ind.length;i++){const z=ec.ind[i],r=IND[i],wi=s.w*r[3],mwr=(s.mw)/(wi*1000/2080*.8),mwp=r[7]*Math.max(0,mwr-.4)*Em*MWJOB,k=r[0];
+  let dT=1+r[5]*dgap*OKUNK+r[11]*Cdev*.5-SQZ*r[11]*sqz-mwp-r[6]*.07*stress*(k=="fin"?-.3:1)-r[6]*.4*Math.max(0,1-N.cr)-1.6*(ulc-1)+2*(1-(ec.Dn||1))-r[9]*.5*T*N.rt-r[11]*.2*T+r[10]*.35*T;
   if(k=="gov")dT=1+.9*(spend-1)-(sdS?.3:0)-(sdF?.3:0);
-  if(k=="hed")dT=1+.18*(E("hlt")-1)+.1*(E("edu")-1)+r[5]*dgap*.8+.4*(spend-1);
+  if(k=="hed")dT=1-SQZ*r[11]*sqz+.18*(E("hlt")-1)+.1*(E("edu")-1)+r[5]*dgap*.8+.4*(spend-1);
   if(k=="con")dT=Math.max(.4,dT+.8*(hs.bd/1.1-1)+.5*(E("inf")-1));
   if(sdF&&r[12]>.04&&k!="gov")dT-=.1*r[12]/.25;
   z.d=cl(z.d+.3*(dT-z.d),.05,k=="con"?1.5:1.8);
@@ -70,10 +80,10 @@ function ecStep(s,n,X,E){const ec=s.ec,dm=ec.dm,hs=ec.hs,Em=EL.m,q=.25,N={...NAT
   z.fm=cl(1.2+.15*(gm-r[4])-.06*Math.max(0,s.reg-5)*r[8]-.25*stress,.2,4);z.bk=cl(1.2+.35*Math.max(0,r[4]-gm)+.2*stress+2.5*Math.max(0,1-z.d),.1,15);
   z.f=cl(z.f*(1+(z.fm-z.bk)/400),30,200);z.db=cl(z.db+(z.bk>3?-.004:.002),.1,.9);
   z.e=z.eh*rPower(z.f/100,.35)*rPower(z.d,.6);Dem+=z.e;Ehi+=z.eh;INV+=z.inv*z.eh}
- let tot=0;ec.ind.forEach(z=>tot+=z.e);ec.ind.forEach(z=>z.sh=z.e/tot);const Dn=ec.Dn=Dem/Ehi,ig=INV/Ehi;
+ let tot=0;ec.ind.forEach(z=>tot+=z.e);ec.ind.forEach(z=>z.sh=z.e/tot);const pubD=.6*(ec.ind[SECT.gov].eh*.9*(spend-1)+ec.ind[SECT.hed].eh*(.18*(E("hlt")-1)+.1*(E("edu")-1)+.4*(spend-1))+con.eh*.5*(E("inf")-1));ec.pn=ec.pn||0;const Dn=ec.Dn=Dem/Ehi-ec.pn,ig=INV/Ehi;ec.pn+=PUBADJ*(pubD-ec.pn);
  // ---- 4. labor market: jobs against workers decide unemployment; pay follows tightness and productivity; investment follows margins
- const m=s.mw/(s.w*1000/2080*.8),bd=Math.max(0,m-.4),lwE=ec.ind.reduce((a,z,i)=>a+z.sh*IND[i][7],0),mwE=Math.max(0,bd);
- const utn=3.8+14*lwE*mwE*Em+.12*(s.reg-5)+2.5*Math.max(0,1-N.cr)+N.sk*.6,ut=utn+(Dn<1?55:22)*(1-Dn),ut2b=ut+4*(1-s.inv)+s.sh,ut2=ut2b+(s.ucs?s.ucs[Math.min(s.uq||0,s.ucs.length-1)]:s.ucn&&s.uc==null?(s.uc=s.u-ut2b):s.uc||0),u0=s.u;if(s.ucs)s.uq=(s.uq||0)+1;/* a state that opens on its real unemployment keeps it while nothing changes: s.ucs holds, for each of the first quarters, the gap between the real rate and the model's own target (settleStart in economy.js); older saves have none */s.u=cl(u0+.35*(ut2-u0),2.2,16);s.du=s.u-u0;s.sh*=.7;
+ const m=mwRel(s),bd=mwBite(s),lwE=ec.ind.reduce((a,z,i)=>a+z.sh*IND[i][7],0),mwE=Math.max(0,bd);
+ const utn=3.8+14*lwE*MWLOSS*mwE*mwE*Em+.12*(s.reg-5)+2.5*Math.max(0,1-N.cr)+N.sk*.6,ut=utn+(Dn<1?55:22)*(1-Dn),ut2b=ut+4*(1-s.inv)+s.sh,ut2=ut2b+(s.ucs?s.ucs[Math.min(s.uq||0,s.ucs.length-1)]:s.ucn&&s.uc==null?(s.uc=s.u-ut2b):s.uc||0),u0=s.u;if(s.ucs)s.uq=(s.uq||0)+1;/* a state that opens on its real unemployment keeps it while nothing changes: s.ucs holds, for each of the first quarters, the gap between the real rate and the model's own target (settleStart in economy.js); older saves have none */s.u=cl(u0+.35*(ut2-u0),2.2,16);s.du=s.u-u0;s.sh*=.7;
  const it=1-.012*(s.tx.corp-6)*Em-.025*(s.reg-5)*Em+.08*(E("inf")-1)+.1*(E("edu")-1)-.02*Math.max(0,N.r-4)-X.inv+.1*(ig-1)+.1*(N.cr-1)-.012*Math.max(0,N.tp-.5)*2;s.inv=cl(s.inv+.15*(cl(it,.6,1.3)-s.inv),.6,1.25);
  const ppq=.0030+.0009*(E("edu")-1)+.0007*(E("inf")-1)+.002*(s.inv-1)+.0006*(N.pr||0);ec.prod=cl(ec.prod*(1+ppq),.8,PROD_MAX);
  const wg=N.inf/400+ppq+.0012*(utn+.3-s.u)-.04*(ulc-1)+.0006*(E("edu")-1)+.006*lwE*mwE+cw*s.gcs*s.lw*.48*2080/(s.w*1000)*.25;
@@ -85,9 +95,10 @@ function ecStep(s,n,X,E){const ec=s.ec,dm=ec.dm,hs=ec.hs,Em=EL.m,q=.25,N={...NAT
  // ---- 6. households by income fifth: earnings, capital income, transfers, taxes, consumption, saving, debt, hardship
  const L=y(s),K=.5*y(s)*(.6+.4*s.inv)*(1+.6*(ig-1)),cpi=ec.cpi*=1+N.inf/400,hh=ec.hh,ssPc=ec.ssPc=dm.ol*24000*(s.w/ec.w0),welPc=.4*(s.sp.wel+s.fg.wel)*(1+.35*(E("wel")-1)),F=s.ftx;
  const incR=s.tx.inc/100*RF.inc*eIn(s),salR=s.tx.sal/100*RF.sal*(s.cf||1)*eSa(s),propR=s.tx.prop/100*RF.prop,corpR=s.tx.corp/100*RF.corp*s.inv*eCo(s),irh=.55*N.mr+.45*(N.r+7),hci=(.5*(s.h/ec.h0)+.5*hs.rt)*(1+.2*(N.mr-6.5)/6.5);
- let Ytot=0,Ctot=0,Stot=0,Dsr=0,Hard=0,fedPc=0;const ft={inc:0,pay:0,corp:0,exc:0};
+ if(ec.mw0==null)ec.mw0=s.mw; // careers saved before this rule: only later changes count
+ const mwg=mwGain(s);let Ytot=0,Ctot=0,Stot=0,Dsr=0,Hard=0,fedPc=0;const ft={inc:0,pay:0,corp:0,exc:0};
  for(let c=0;c<5;c++){const z=hh[c],em=1-QS.le[c]*(s.u-ec.u0)/(100-ec.u0)*Em;
-  const lab=5*L*QS.lsh[c]*em*(1+(c<2?.9*bd*.12:0)),cap=5*K*QS.ksh[c],trn=5*(QS.tSS[c]*ssPc+QS.tWel[c]*welPc)+5*(X.cp||0)*(c==0?.6:c==1?.4:0)+(X.co||0),gross=lab+cap+trn;
+  const lab=5*L*QS.lsh[c]*em*(1+(c<2?.9*bd*.12+MWGAIN[c]*mwg:0)),cap=5*K*QS.ksh[c],trn=5*(QS.tSS[c]*ssPc+QS.tWel[c]*welPc)+5*(X.cp||0)*(c==0?.6:c==1?.4:0)+(X.co||0),gross=lab+cap+trn;
   const sT=5*y(s)*(QS.wInc[c]*incR+QS.wSal[c]*salR+QS.wProp[c]*propR+QS.wCorp[c]*corpR)+5*((X.ri||[])[c]||0),fT=5*((X.fri||[])[c]||0)+5*y(s)*(QS.wInc[c]*FB.inc*F.inc/100+QS.wPay[c]*FB.pay*F.pay/100+QS.wCorp[c]*FB.corp*F.corp/100*s.inv+QS.wSal[c]*FB.exc*F.exc/100+QS.wProp[c]*FB.prop*F.prop/100);
   ft.inc+=.2*5*y(s)*QS.wInc[c]*FB.inc*F.inc/100;ft.pay+=.2*5*y(s)*QS.wPay[c]*FB.pay*F.pay/100;ft.corp+=.2*5*y(s)*QS.wCorp[c]*FB.corp*F.corp/100*s.inv;ft.exc+=.2*5*y(s)*(QS.wSal[c]*FB.exc*F.exc/100+QS.wProp[c]*FB.prop*F.prop/100);
   const disp=gross-sT-fT,svr=cl(QS.sv[c]+.012*(N.r-3.8)-.05*(1-ec.cons),-.1,.4),cons=disp*(1-svr);if(!z.Yb)z.Yb=disp;
