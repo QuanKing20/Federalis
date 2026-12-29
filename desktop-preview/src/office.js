@@ -683,14 +683,26 @@ function conLawQ(c,L){const s=L.s,st=L.st,k=st.v&&st.v.k,mine=L.mine!==0;
 // A case the office took up is worked for a quarter and then reported on. Staff decide how often the agency answers; nothing is a flat bonus: a
 // closed case moves that resident's mood, and a stalled one is reported as stalled and left open for one more quarter.
 const CASEV={hou:["a rent-assistance application stuck in review","a landlord dispute with the housing authority"],wel:["a benefits claim the agency had lost","a food-assistance recertification that was denied by mistake"],edu:["a school transfer that had been refused for a missing form","a student’s services plan that had never been filed"],hlt:["an appointment the clinic had cancelled twice","a coverage denial that was reversed on review"],inf:["a pothole report the county had closed unfixed","a bridge-closure complaint that had never been logged"]};
+// Two cases often close in one quarter: each report takes the next wording, so they never read alike, and a case keeps its own facts from first report to last.
+const CASESAY={
+ ok:[["Your office finished the case: W. N, J in T, has been told.","Casework is one of the few things a legislator can finish in a single quarter. A resident remembers it at the next election."],
+  ["It took three calls and a letter, but it is settled: W. N, J in T, thanked your staff by name.","People talk about help they received. It reaches voters no speech does."],
+  ["Good news from T. Your staff settled this one: W. N, J, has the answer in hand.","One solved problem changes one household. That household knows who helped."],
+  ["The agency gave way. N of T, J, no longer has to worry about W.","Agencies move faster when an elected office is on the line."]],
+ stall:[["The agency has not answered your office about W. Your staff will press again next quarter; more staff means more answers.","Agencies answer slowly. The case stays open one more quarter."],
+  ["No reply yet about W. N of T has been told you are still on it.","Each person on your staff makes an answer more likely."],
+  ["The agency says it is “looking into” W, which is what it said a month ago. Your staff will call again next quarter.","A second try usually has a better chance than the first."]],
+ drop:[["The agency never moved on W. Your office told N so plainly, which counts for something.","Not every case can be won."],
+  ["After two quarters there is still no decision about W. Your office called N in T to say there is nothing more it can do.","An honest no is remembered better than silence."]]};
+function caseSay(k,c,w){const L=CASESAY[k],R=(G.inbox||[]).filter(i=>i.k=="con"&&i.sub=="res"),n=R.length,x=L[n%L.length],f=t=>t.replace(/\b[WNJT]\b/g,z=>({W:w,N:c.nm,J:`${aAn(c.job)} ${c.job}`,T:c.town})[z]);return{body:f(x[0]),why:x[1]}}
 function caseTick(){if(G.off<0)return;for(const c of G.con||[]){if(!c.cs||G.n.q<=c.cs.q)continue;
- const v=CASEV[c.iss]||CASEV.inf,w=v[Math.floor(hn(c.id,c.cs.q)*v.length)],again=c.cs.again,ok=(c.id===CXO?.cid||!CXO?odds:(p,u)=>u<p)(Math.min(1,.5+.12*(G.stf||0)+(again?.25:0)),hn(c.id,c.cs.q+31));
+ const v=CASEV[c.iss]||CASEV.inf,w=c.cs.w||(c.cs.w=v[Math.floor(hn(c.id,c.cs.q)*v.length)]),again=c.cs.again,ok=(c.id===CXO?.cid||!CXO?odds:(p,u)=>u<p)(Math.min(1,.5+.12*(G.stf||0)+(again?.25:0)),hn(c.id,c.cs.q+31));
  const old=()=>{for(const i of G.inbox)if(i.k=="con"&&i.sub=="res"&&i.cid==c.id&&i.st=="open"){i.st="done";i.res="Superseded by the outcome below."}};
  if(ok){old();c.mood+=1;c.ck=1;delete c.let;delete c.lt;pub("service",.8,`Your office solved ${c.nm}’s problem in ${c.town}`);
-  post("con",{key:"cr"+c.id+"q"+G.n.q,cid:c.id,sub:"res",t:`Case closed: ${c.nm} of ${c.town}`,body:`Your office finished the case: ${w}. ${c.nm}, ${aAn(c.job)} ${c.job} in ${c.town}, has been told.`,why:"Casework is one of the few things a legislator can finish in a single quarter. A resident remembers it at the next election.",dl:3,nt:1,opts:[{id:"seen",l:"Noted"}]});
+  post("con",{key:"cr"+c.id+"q"+G.n.q,cid:c.id,sub:"res",t:`Case closed: ${c.nm} of ${c.town}`,...caseSay("ok",c,w),dl:3,nt:1,opts:[{id:"seen",l:"Noted"}]});
   if(typeof milestone=="function")milestone("case1","Your office closed its first constituent case");delete c.cs}
- else if(!c.cs.again){c.cs.again=1;post("con",{key:"cr"+c.id+"q"+G.n.q,cid:c.id,sub:"res",t:`Case stalled: ${c.nm} of ${c.town}`,body:`The agency has not answered your office about ${w}. Your staff will press again next quarter; more staff means more answers.`,why:"Agencies answer slowly. The case stays open one more quarter.",dl:3,nt:1,opts:[{id:"seen",l:"Noted"}]})}
- else{old();c.mood+=.2;delete c.cs;post("con",{key:"cr"+c.id+"q"+G.n.q,cid:c.id,sub:"res",t:`Case dropped: ${c.nm} of ${c.town}`,body:`The agency never moved on ${w}. Your office told ${c.nm} so plainly, which counts for something.`,why:"Not every case can be won.",dl:3,nt:1,opts:[{id:"seen",l:"Noted"}]})}}}
+ else if(!c.cs.again){c.cs.again=1;post("con",{key:"cr"+c.id+"q"+G.n.q,cid:c.id,sub:"res",t:`Case stalled: ${c.nm} of ${c.town}`,...caseSay("stall",c,w),dl:3,nt:1,opts:[{id:"seen",l:"Noted"}]})}
+ else{old();c.mood+=.2;delete c.cs;post("con",{key:"cr"+c.id+"q"+G.n.q,cid:c.id,sub:"res",t:`Case dropped: ${c.nm} of ${c.town}`,...caseSay("drop",c,w),dl:3,nt:1,opts:[{id:"seen",l:"Noted"}]})}}}
 // A constituent who wrote in the last eight quarters is less likely to write again, so letters spread across the district.
 // A different law on their concern since the last letter is a new reason to write and costs far less.
 function conRecent(c){if(c.lq==null)return 0;const age=G.n.q-c.lq;if(age>=10)return 0;const L=conLaw(c),same=(L?L.s.id:null)===(c.ll==null?null:c.ll);return c.cs?0:(same?2.6:1.3)*(1-age/10)}

@@ -109,3 +109,18 @@ test("the campaign trail says what reach is and what one visit brings it to", ()
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/raceview.js"), "utf8");
   assert.match(src, /Reach is how much of an area your campaign has covered\./); assert.match(src, /% reached so far/); assert.equal(src.split("brings reach to ").length, 3);
 });
+
+test("a bill already filed is before its committee, and the chair step says what is likely", () => {
+  const g = filed(); g.run("delete B.hd;delete B.hn"); const h = text(g.run("LGX.billPathH(B)"));
+  assert.match(h, /Committee chair A hearing (is very likely|could go either way|is unlikely)/); assert.match(h, /It is before the .+ Committee/); assert.doesNotMatch(h, /It would go to|Chair: /);
+});
+test("cases that close in one quarter never read alike, and a case keeps its facts from stalled to closed", () => {
+  const g = game(); g.run("G.inbox=G.inbox.filter(i=>i.k!=='con');G.stf=9;G.con.slice(0,4).forEach(c=>c.cs={q:G.n.q-1,again:1});caseTick()");
+  const R = JSON.parse(g.run("JSON.stringify(G.inbox.filter(i=>i.sub==='res').map(i=>[i.body,i.why]))")); assert.equal(R.length, 4);
+  assert.equal(new Set(R.map(r => r[1])).size, 4); assert.equal(new Set(R.map(r => r[0].slice(0, 14))).size, 4); for (const r of R) assert.doesNotMatch(r[0], /\b[WNJT]\b/);
+  g.run("globalThis.C1=G.con[4];C1.cs={q:G.n.q-1,again:1,w:'a lost form'};G.inbox=[];caseTick()"); assert.match(g.run("G.inbox.find(i=>i.sub==='res').body"), /a lost form/);
+});
+test("three or more names are a list with commas, not a chain of ands", () => {
+  const src = f => require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/" + f), "utf8"), g = game();
+  assert.equal(g.run("andList(['A','B','C'])"), "A, B and C"); assert.doesNotMatch(src("hq.js"), /us\.join\(" and "\)|x\.x\.nm\)\.join/); assert.match(src("hq.js"), /andList\(us\)/);
+});

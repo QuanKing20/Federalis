@@ -1,3 +1,8 @@
+## 2026-12-29: fourth pass (`claude/project-thread-glmreb`)
+- Chamber: who decides your bill next is one wide row per step, words left and faces right ("Closest to the line"); a filed bill "is before" its committee.
+- Casework: reports take turns through different wordings (`CASESAY`, office.js) and a case keeps its facts (`c.cs.w`, optional). Three or more names are a comma list (`andList`).
+- Hearing witnesses fill every row at any number (1 to 6). Tests: `launcher-witness-rows-1229`, end of `first-two-years-1229`. Review: batch31 (3).
+
 ## 2026-12-29: third pass, first-hour screens (`claude/project-thread-glmreb`)
 - Start menu: says when there are no saves to load; the ready-made lives keep their short story in a small window; the build number is readable.
 - Hearing witnesses: how many are chosen, that ticks are kept and can change until the hearing, one tick instead of two; the status line no longer repeats the next step.

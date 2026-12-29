@@ -65,7 +65,7 @@ const gbThird=t=>{t=String(t||"").replace(/ \((Strike|Add|Set|Cut)[^)]*\)$/,"").
 function gbAct(it,oid,m,done){const e=gbOf(it.mid);if(!e||!m||m.P){done("They have already left.");return}if(!it.opts.some(o=>o.id===oid))return;
  if(it.sub=="letter"||it.sub=="back"){done("You kept the letter.");return}
  if(it.sub=="stump"){gbStump(it,oid,m,e,done);return}
- const F=(e.f||[]).map(who).filter(x=>x&&!x.P&&chOf(x)),nm=L=>L.map(x=>x.nm).join(" and ");
+ const F=(e.f||[]).map(who).filter(x=>x&&!x.P&&chOf(x)),nm=L=>andList(L.map(x=>x.nm));
  if(it.sub=="funeral"){if(oid=="speak"){if(G.cap<1){msg="Your schedule is full this quarter.";return}G.cap--;e.a="speak";F.forEach(x=>remember(x,"help",2,`you spoke at ${m.nm}’s funeral`,0));done(`You spoke for four minutes${e.neg?", and you did not pretend the two of you had been friends":""}. ${F.length?`${nm(F.slice(0,2))} waited afterward to shake your hand.`:"The family thanked you."}`)}
   else if(oid=="sit"){e.a="sit";if(F[0])remember(F[0],"help",1.5,`you came to ${m.nm}’s funeral`,0);done(`You sat at the back.${F[0]?` ${F[0].nm} saw you there.`:""}`)}
   else{e.a="card";done("You wrote the letter by hand. Nobody else will know about it.")}return}

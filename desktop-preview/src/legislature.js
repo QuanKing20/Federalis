@@ -363,7 +363,7 @@ const LGX = (() => {
       else if (b.hd) cs = { state: "next", head: "Hearing scheduled", line: `Chair ${E(chair ? chair.nm : "")} set a hearing for ${E(typeof qlab === "function" ? qlab(b.hd) : "next quarter")}.` };
       else {
         const o = typeof chairOutlook === "function" ? chairOutlook(b.ver[ch] || b.p, ch, b.t) : null;
-        cs = o ? { state: o.ok ? "next" : "risk", head: o.p >= .85 ? "Chair: very likely" : o.p > .15 ? "Chair: could go either way" : "Chair: unlikely", line: E(o.line.split(/ The chair looks again| A chair is less/)[0].replace(/[.”]+$/, m => m.includes("”") ? "”" : ".")), p: o.p }
+        cs = o ? { state: o.ok ? "next" : "risk", head: o.p >= .85 ? "A hearing is very likely" : o.p > .15 ? "A hearing could go either way" : "A hearing is unlikely", line: E(o.line.replace(/^It would go to the /, "It is before the ").split(/ The chair looks again| A chair is less/)[0].replace(/[.”]+$/, m => m.includes("”") ? "”" : ".")), p: o.p }
           : { state: "next", head: "Committee chair", line: `${E(C.nm)} Committee decides whether to hear it.` };
       }
       cs.faces = chair ? [chair] : [];
@@ -387,7 +387,7 @@ const LGX = (() => {
   function billPathH(b) {
     const steps = billPath(b);
     if (!steps || !steps.length) return "";
-    return `<ol class="lgx-path" aria-label="Who decides this bill next, as likelihoods">${steps.map(s => `<li class="lgx-path-${s.state}"><small>${E(s.who)}</small><b>${E(s.head)}</b><span>${s.line}</span>${s.faces && s.faces.length && typeof cpFace === "function" ? `<div class="lgx-path-faces" aria-label="${s.who === "Committee chair" ? "The chair" : "Closest to the line"}">${s.faces.map(m => cpFace(m, 34, m.p === "D" ? "d" : m.p === "R" ? "r" : "", `${m.nm} (${m.p})`)).join("")}<small>${s.who === "Committee chair" ? E(s.faces[0].nm) : "Could go either way"}</small></div>` : ""}</li>`).join("")}</ol>`;
+    return `<ol class="lgx-path" aria-label="Who decides this bill next, as likelihoods">${steps.map(s => `<li class="lgx-path-${s.state}"><small>${E(s.who)}</small><b>${E(s.head)}</b><span>${s.line}</span>${s.faces && s.faces.length && typeof cpFace === "function" ? `<div class="lgx-path-faces" aria-label="${s.who === "Committee chair" ? "The chair" : "Closest to the line"}">${s.faces.map(m => cpFace(m, 34, m.p === "D" ? "d" : m.p === "R" ? "r" : "", `${m.nm} (${m.p})`)).join("")}<small>${s.who === "Committee chair" ? E(s.faces[0].nm) : "Closest to the line"}</small></div>` : ""}</li>`).join("")}</ol>`;
   }
 
   function ownBillsPanel(st, variant) {
