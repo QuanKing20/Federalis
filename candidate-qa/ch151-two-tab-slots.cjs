@@ -51,7 +51,7 @@ async function sameLookingConcurrentWriteConflict(){
   assert.equal(final.text,rec.text,"Continue after reload loads the winning slot exactly");assert.equal(final.r,JSON.parse(rec.text).R);
   assert.deepEqual(errors,[]);
   return {winner:winnerIdx===0?"tabA":"tabB",conflictNotice:results[loserIdx].err,recordRevision:rec.revision,metadataIdentical:true,conflictVisible:loserNotice.visible,reloadExact:final.text===rec.text};
- }finally{await ctx.close();H.removeTestProfile(dir)}
+ }finally{await ctx.close();await H.removeTestProfile(dir)}
 }
 
 async function twoTabsImportSameBackup(){
@@ -80,7 +80,7 @@ async function twoTabsImportSameBackup(){
   const final=await a.evaluate(()=>({q:G.n.q,r:R,text:saveText()}));assert.equal(final.text,q1.text);assert.equal(final.r,q1.r);
   assert.deepEqual(errors,[]);assert.deepEqual(tErrors,[]);
   return {recordRevision:rec.revision,tabStates:states.map(s=>({unsaved:s.unsaved,errA:s.errA?/another tab/i.test(s.errA):false})),reloadExact:final.text===q1.text};
- }finally{await seed.ctx.close();await target.ctx.close();H.removeTestProfile(seed.dir);H.removeTestProfile(target.dir);try{fs.unlinkSync(file)}catch(e){}}
+ }finally{await seed.ctx.close();await target.ctx.close();await H.removeTestProfile(seed.dir);await H.removeTestProfile(target.dir);try{fs.unlinkSync(file)}catch(e){}}
 }
 
 async function twoTabsLegacyUpgradeRace(){
@@ -111,7 +111,7 @@ async function twoTabsLegacyUpgradeRace(){
   const after=await b.evaluate(()=>({q:G.n.q,r:R,text:saveText()}));assert.equal(after.text,first.rec.text);assert.equal(after.r,q1.r);
   assert.deepEqual(errors,[]);assert.deepEqual(tErrors,[]);
   return {upgradeRevision:first.rec.revision,staleConflict:stale.ok===false&&/changed in another tab/i.test(stale.err),legacyPreserved:stale.legacy===packed,reloadExact:after.text===first.rec.text};
- }finally{await seed.ctx.close();await target.ctx.close();H.removeTestProfile(seed.dir);H.removeTestProfile(target.dir)}
+ }finally{await seed.ctx.close();await target.ctx.close();await H.removeTestProfile(seed.dir);await H.removeTestProfile(target.dir)}
 }
 
 async function distinctSaveTimesOrderNewerSlot(){
@@ -140,7 +140,7 @@ async function distinctSaveTimesOrderNewerSlot(){
   assert.equal(loaded,second.text,"Continue loads the later save when save times differ");
   assert.deepEqual(errors,[]);
   return {bestSlot:best.slot,oneTs:best.metas.one&&best.metas.one.ts,twoTs:best.metas.two&&best.metas.two.ts,oneOrder:(best.metas.one&&best.metas.one.continueOrder)??null,twoOrder:(best.metas.two&&best.metas.two.continueOrder)??null,reloadExact:loaded===second.text};
- }finally{await ctx.close();H.removeTestProfile(dir)}
+ }finally{await ctx.close();await H.removeTestProfile(dir)}
 }
 
 async function identicalLookingSlotOrderingTie(){
@@ -171,7 +171,7 @@ async function identicalLookingSlotOrderingTie(){
   if(info.bestSlot!=="2"||info.loadedSlot!=="2")throw Error(`Continue chose slot ${info.loadedSlot} (bestSlot ${info.bestSlot}) instead of the newer identical-looking slot 2: ${JSON.stringify(info)}`);
   assert.deepEqual(errors,[]);
   return info;
- }finally{await ctx.close();H.removeTestProfile(dir)}
+ }finally{await ctx.close();await H.removeTestProfile(dir)}
 }
 
 H.runSuite({

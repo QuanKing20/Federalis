@@ -126,7 +126,7 @@ async function run() {
     app.server.closeAllConnections();
     if (profile) {
       await profile.ctx.close();
-      H.removeTestProfile(profile.dir);
+      await H.removeTestProfile(profile.dir);
     }
   }
 }

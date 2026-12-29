@@ -2,6 +2,10 @@ name: desktop-roster
 on:
   pull_request:
     paths:
+      - 'candidate-qa/ch154a-packaged-graphics.cjs'
+      - 'candidate-qa/desktop-holdout.cjs'
+      - 'candidate-qa/desktop-project-stories.cjs'
+      - 'desktop-preview/src/chamber-ch67.*'
       - 'tools/cert/interaction.cjs'
       - 'candidate-qa/roster-lifecycle-editorial.cjs'
       - '.github/workflows/desktop-roster.yml'
@@ -53,3 +57,8 @@ jobs:
           exit "$failed"
       - name: Report trusted click timings for each desktop route
         run: node tools/cert/interaction.cjs desktop-preview interaction.json
+      - name: Check all 15 desktop routes and five 64-quarter careers
+        run: |
+          node candidate-qa/ch154a-packaged-graphics.cjs --no-shots
+          node candidate-qa/desktop-project-stories.cjs
+          node candidate-qa/desktop-holdout.cjs

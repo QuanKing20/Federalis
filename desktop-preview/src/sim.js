@@ -7,7 +7,18 @@ function tick(sim){const n=G.n,S=G.S,h=S[G.home];
   campStaffEnd();G.camp=null;G.run="none";
   news("Campaign closed at the term limit","The limit in this chamber prevents another term. You can still pursue a different office if eligible.")
  }
- n.q++;resetProjectionQuarter(n.q);if(G.off>=0){G.yrs+=.25;const hy=G.me.hy||(G.me.hy={});hy[G.off]=(hy[G.off]||0)+.25}distSync();if(n.q>=16&&G.ra==null&&typeof reappNews=="function")reappNews();if(n.q>=20&&G.rc==null&&typeof reappEV=="function")reappEV();svTick();wrTick();
+ n.q++;resetProjectionQuarter(n.q);
+ if(G.off>=0){
+  // Keep the service credit expYrs used before this legacy career had an
+  // office history. Cap it before counting the new quarter.
+  if(!G.me.hy){
+   G.me.hy={};
+   if(G.off===1||G.off===5)G.me.hy[G.off]=Math.max(0,Math.min(G.yrs||0,G.me.yrs||0));
+  }
+  G.yrs+=.25;
+  G.me.hy[G.off]=(G.me.hy[G.off]||0)+.25;
+ }
+ distSync();if(n.q>=16&&G.ra==null&&typeof reappNews=="function")reappNews();if(n.q>=20&&G.rc==null&&typeof reappEV=="function")reappEV();svTick();wrTick();
  natStep(n);
  for(const id in S){const s=S[id];
   if(rnd()<rPower(s.risk,3)*.02){const da=2+2*rnd(),dk=pick(typeof hazOf=="function"?hazOf(id):["Hurricane","Wildfire","Flood","Tornado outbreak"]);s.sh+=da;if(G.ex)exDisaster(id,dk,da);news(`${dk} hits ${sn(id)}`,`Business closures lift joblessness about ${f1(s.sh)} points until rebuilding catches up; repair costs strain the state budget.`)}

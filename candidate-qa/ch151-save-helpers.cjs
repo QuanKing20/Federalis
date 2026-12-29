@@ -2,7 +2,7 @@
 // Shared helpers for the CH151 independent desktop save regression tests.
 // Every test uses disposable Chromium profiles, synthetic saves and the packaged
 // desktop launcher at 127.0.0.1:49283. No runtime source is changed by these tests.
-const fs=require("node:fs"),os=require("node:os"),path=require("node:path"),crypto=require("node:crypto");
+const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
 const {chromium}=require("playwright-core");
 const ORIGIN="http://127.0.0.1:49283";
 const CFG=Object.freeze({st:"OH",pt:"D",sd:42,nm:"Perf Tester",ix:-40,start:"office",se:"comp",pri:["edu","hlt"],age:35});
@@ -36,19 +36,15 @@ async function startDesktop(root){
 async function stopDesktop(app){
  await new Promise(done=>app.server.close(done));
 }
-function removeTestProfile(dir){
- const absolute=path.resolve(dir);
- if(path.dirname(absolute)!==path.resolve(os.tmpdir())||!/^ch151-[a-z0-9_-]+-[a-z0-9]{6}$/i.test(path.basename(absolute)))throw Error("Unexpected test profile directory");
- fs.rmSync(absolute,{recursive:true,force:true,maxRetries:4,retryDelay:250});
-}
+const profiles=require("./ch151-profiles.cjs").profileStore();
+const removeTestProfile=profiles.dispose;
 async function freshCtx(tag){
- if(!/^[a-z0-9_-]+$/i.test(tag))throw Error("Invalid profile tag");
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),"ch151-"+tag+"-"));
+ const dir=profiles.create(tag);
  try{
   const ctx=await chromium.launchPersistentContext(dir,{executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,viewport:{width:1440,height:900}});
   return {dir,ctx};
  }catch(e){
-  removeTestProfile(dir);
+  await removeTestProfile(dir);
   throw e;
  }
 }
