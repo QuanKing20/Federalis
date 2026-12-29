@@ -131,6 +131,31 @@ test("A case that waits for the governor stands first on Courts, and a page with
     const s = await q.evaluate(() => [document.querySelector(".ch67-counts").innerText, document.querySelector("main.view").innerText, sxOpen().some(x => sxStatus(x).k === "read" && sxStatus(x).a)]);
     assert.ok(s[2], "the citizen's own plan is open"); assert.match(s[0], /1 open to you, nothing due/); assert.doesNotMatch(s[1], /nothing to decide now/);
     await q.evaluate(() => { PCH = "FORMER"; }); await go(q, "People"); const f = await q.evaluate(() => [document.querySelectorAll(".former-desk .person-card").length, document.querySelectorAll(".former-desk .person-open").length]); assert.ok(f[0] > 0); assert.equal(f[0], f[1], "every card says it opens");
+    const tiles = await q.evaluate(() => [...document.querySelectorAll(".former-desk .pf-plate")].filter(e => e.offsetParent).length); assert.equal(tiles, 0, "somebody without a painting is a plain line, not a blank tile");
     assert.deepEqual(p.errs.concat(q.errs), []);
+  });
+});
+
+test("an open court seat shows the nominees as people and names the staff's pick, and the staff's pick is who gets nominated", async () => {
+  await run(30912, async (b, game) => { const p = await open(b, game, "office", 0), errs = p.errs;
+    const r = await p.evaluate(() => {
+      G.off = 2; syncSeat(); setExec("pres", G.me);
+      const C = G.ct, i = C.sc.F.findIndex(id => id && who(id)), j = who(C.sc.F[i]); j.out = { q: G.n.q, how: "retired" }; delete j.now; C.sc.F[i] = null; C.vac.push({ lv: "F", i, q: G.n.q }); ctNom("F", C.vac.find(v => v.lv === "F" && v.i === i));
+      const n = G.ex.nom.find(x => x.jud && x.l === "F" && x.st === "pick"), it = G.inbox.find(x => x.nid === n.id && x.st === "open"); tab = "Courts"; CTV = "F"; const before = JSON.stringify(G.ex); render();
+      const d = document.querySelector(".court-decisions"), cards = [...d.querySelectorAll(".pp-c")], out = { names: n.cands.map(m => m.nm), cards: cards.map(c => c.querySelector(".pp-n").textContent), faces: cards.filter(c => c.querySelector("img.pt")).length, cost: cards.map(c => c.querySelector(".opt-cost").textContent), text: d.textContent, pure: before === JSON.stringify(G.ex) };
+      const staff = /Take my staff’s pick: ([^\n]+?)(?=$|[^\p{L} .'’-])/u.exec([...d.querySelectorAll("button")].map(x => x.textContent).find(t => /staff’s pick/.test(t))); out.staff = staff && staff[1].trim(); inboxAct(it.id, "auto"); out.sent = n.cands[n.pick] && n.cands[n.pick].nm; return out;
+    });
+    assert.deepEqual(r.cards, r.names); assert.equal(r.cards.length, 3); assert.equal(r.faces, 3); assert.ok(r.pure, "drawing the page changed the nominations");
+    r.cost.forEach(c => assert.match(c, /^Senate about \d+ to \d+: likely (confirmed|rejected)$/)); assert.equal(r.staff, r.sent); assert.match(r.text, new RegExp("If you give no answer: your staff nominate " + r.sent)); assert.deepEqual(errs, []);
+  });
+});
+
+test("Stories never calls a finished matter developing or a missed deadline a move, and a headline is not repeated under itself", async () => {
+  await run(30913, async (b, game) => { const p = await open(b, game, "office", 14);
+    const r = await p.evaluate(() => { tab = "Stories"; render(); const st = d => sxStamp(d);
+      return { move: /your move/i.test(document.querySelector("main.view").textContent), missed: G.sx.st.some(s => s.log.some(e => e.y && /^You let the moment pass/.test(e.t))),
+        stamps: [st({ k: "site", stg: 2, d: { win: "OH" } }), st({ k: "clo", stg: 1, d: { res: { k: "move" } } }), st({ k: "con", stg: 1, d: { res: 0 } }), st({ k: "con", stg: 0, d: { res: 0 } })],
+        twice: [...document.querySelectorAll(".ch67-feed li")].filter(li => { const h = (li.querySelector("b") || {}).textContent || ""; return [...li.querySelectorAll(":scope>span")].some(s => s.textContent.startsWith(h.replace(/ is cleared$/, " was cleared"))); }).length }; });
+    assert.equal(r.missed, true, "the example career let a deadline pass"); assert.equal(r.move, false); assert.deepEqual(r.stamps, ["DECIDED", "DECIDED", "UNRESOLVED", "DEVELOPING"]); assert.equal(r.twice, 0); assert.deepEqual(p.errs, []);
   });
 });

@@ -94,7 +94,7 @@ STY.site={gap:5,title:s=>`${sxWho(s,"b").nm} shops a ${s.d.jobs.toLocaleString()
    for(const k of d.fin){if(k==G.home)continue;const g=sxGov(k),cap=Math.max(0,sxRes(k)*.5),bid=Math.round(Math.min(cap,d.jobs*(SITE$.low+SITE$.amb*(g.ag||.5))/1e6)*(.6+.6*rnd())/5)*5;d.bid[k]=bid;if(bid>0)news(`${sn(k)} offers ${sxM(bid)} to land ${b.nm}`,`Gov. ${g.nm} is ${g.ag>.55?"personally courting the company":"counting on the state’s workforce"} for ${d.jobs.toLocaleString()} jobs.`,undefined,g)}
    // the home state's own governor bids too when the player does not hold that office; a legislator's stand moves the offer
    if(G.off!==1&&d.fin.includes(G.home)){const own=siteOwn(s);d.bid[G.home]=siteBid(d,own);sxLog(s,siteBidSays(d,own))}
-   sxStage(s,1);sxLog(s,`Rival governors bid: ${d.fin.filter(k=>k!=G.home).map(k=>sn(k)+" "+sxM(d.bid[k])).join(", ")}.`)}
+   sxStage(s,1);sxLog(s,`Rival governors bid: ${d.fin.filter(k=>k!=G.home).map(k=>sn(k)+(d.bid[k]>0?" "+sxM(d.bid[k]):" no money")).join(", ")}.`)}
   else if(s.stg==1&&age>=2){const sc=d.fin.map(k=>[k,sxSite(k,b,d.bid[k],d.jobs)+.12*gs()+(k==G.home&&d.term?.12:0)]).sort((a,c)=>c[1]-a[1]),w=sc[0][0];d.win=w;sxStage(s,2);
    b.st=w;b.emp+=d.jobs;sxJobs(w,d.i,Math.round(d.jobs*.6));d.paid=d.bid[w];if(d.paid)sxPay(w,d.paid);const g=sxGov(w);chron(g,`Won ${b.nm}'s ${d.jobs.toLocaleString()}-job plant`);b.log.push({q:G.n.q,t:`Chose ${sn(w)} for a ${d.jobs.toLocaleString()}-job plant`});
    sxLog(s,`${b.nm} chooses ${sn(w)}.`);sxCover(s,`${b.nm} chooses ${sn(w)} for ${d.jobs.toLocaleString()}-job plant`,`${g.nm} called it “a vote of confidence.” The package: ${sxM(d.paid)}. The losing finalists: ${d.fin.filter(k=>k!=w).map(sn).join(", ")}. ${s.why}`);

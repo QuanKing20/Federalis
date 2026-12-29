@@ -84,12 +84,14 @@ function sxAskOf(s){const T=STY[s.k];if(!T||typeof T.ask!=="function")return nul
 //  read    - nothing to decide; the file is a briefing (or an investigation for integrity cases)
 //  outcome - the story is over
 function sxLiveAsk(s){if(!s.open||!s.pend||s.sc!=G.home||s.due<G.n.q)return null;const a=sxAskOf(s);return a&&a.opts.some(o=>!o.lock)?a:null}
+// The stamp on a file nobody can act on: a matter that has been settled, or given up on, is not "developing".
+function sxStamp(s){const d=s.d||{};return d.res||d.win?"DECIDED":s.k=="con"&&s.stg>0?"UNRESOLVED":"DEVELOPING"}
 function sxStatus(s){if(!s.open)return{k:"outcome",lbl:"View outcome",stamp:"CLOSED"};
  const a=sxLiveAsk(s);if(a&&s.k=="out"&&!s.loud)return{k:"read",a,left:0,lbl:"Open your desk",stamp:s.plan?"PLAN UNDER WAY":"NO PLAN"};
- if(a){const left=s.due-G.n.q;return{k:"decide",a,left,lbl:left<=0?"Decide now":"Review decision",stamp:s.urg?"BREAKING":"DEVELOPING"}}
- if(s.sc!=G.home)return{k:"read",lbl:"Read briefing",stamp:s.d&&s.d.res?"DECIDED":"DEVELOPING"};
+ if(a){const left=s.due-G.n.q;return{k:"decide",a,left,lbl:left<=0?"Decide now":"Review decision",stamp:s.urg?"BREAKING":"YOUR CHOICE"}}
+ if(s.sc!=G.home)return{k:"read",lbl:"Read briefing",stamp:sxStamp(s)};
  if(s.acted||s.act.some(x=>x.q==G.n.q))return{k:"wait",lbl:"Awaiting response",stamp:"AWAITING RESPONSE"};
- return{k:"read",lbl:s.k=="cor"?"View investigation":"Read briefing",stamp:s.d&&s.d.res?"DECIDED":"DEVELOPING"}}
+ return{k:"read",lbl:s.k=="cor"?"View investigation":"Read briefing",stamp:sxStamp(s)}}
 // A decision you put off (chose to wait, or let the deadline pass) comes back with a line saying so and what has been recorded since,
 // so it is never the same text twice. Reads the story log only.
 function sxReturn(s){const la=s.la;if(!la||la.stg!==s.stg)return"";
