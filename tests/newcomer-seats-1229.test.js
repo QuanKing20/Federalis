@@ -30,3 +30,14 @@ test("the record opens with local office for somebody who had one, and the years
   assert.ok(r.car.includes("First won local office"), r.car.join(" | ")); assert.ok(r.car.includes(`Took the State House seat ${r.old} left`), r.car.join(" | "));
   assert.ok(!r.car.some(x => /^First elected/.test(x))); assert.equal(r.here, 2); assert.equal(r.all, 7); assert.equal(r.say, "a 2-year member"); assert.equal(r.limit, 2);
 });
+test("a career saved without the dates gets them back when it is opened, and one that has them is left alone", () => {
+  const run = start("OH", 2); for (let i = 0; i < 34; i++) next(run);
+  // older saves lack the date only for members still in the seat they were put into: any later move or comeback wrote one
+  const want = J(run, "CHALL.flatMap(c=>members(c).filter(m=>!m.P).map(m=>({id:m.id,c,mv:m.mv??null,took:(m.car||[]).length===1&&/^(Took the|Elected to a new)/.test(m.car[0].t)})))");
+  run("globalThis.T0=saveText();loadText(T0)"); assert.deepEqual(J(run, "CHALL.flatMap(c=>members(c).filter(m=>!m.P).map(m=>m.mv??null))"), want.map(m => m.mv), "nothing changes in a career that has the dates");
+  run(`for(const m of CHALL.flatMap(members))if((m.car||[]).length===1&&/^(Took the|Elected to a new)/.test(m.car[0].t)){delete m.mv;delete m.fw;m.car.shift()}globalThis.T1=saveText();globalThis.OKL=loadText(T1)`); assert.equal(run("OKL"), true);
+  const got = new Map(J(run, "CHALL.flatMap(members).filter(m=>!m.P).map(m=>[m.id,m.mv??null])")), lost = want.filter(m => m.took), kept = want.filter(m => m.mv === null);
+  assert.ok(lost.length > 10, lost.length + " lost their date"); assert.ok(kept.length > 100); for (const m of kept) assert.equal(got.get(m.id), null, "in office before the career began");
+  const right = lost.filter(m => got.get(m.id) === m.mv).length, near = lost.filter(m => got.get(m.id) !== null && Math.abs(got.get(m.id) - m.mv) <= 2).length;
+  assert.equal(near, lost.length); assert.ok(right / lost.length > .8, right + " of " + lost.length + " exact");
+});
