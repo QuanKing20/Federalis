@@ -747,7 +747,13 @@ function pledgesLapse(){if(G.off>=0)return;const ended=[];for(const d of G.dl){i
 function pledgesDue(){
  pledgesLapse();voidDeals();endorseSettle(2027+Math.floor(G.n.q/4));
  for(const d of G.dl){if(d.st!="open"||d.k!="pledge"||!d.cid)continue;
-  const qualifies=b=>b.sp.id==0&&!b.req&&(b.qn||0)>=d.q-1&&(b.p||[]).some(p=>(p.k||p.area)==d.iss||(d.iss=="hou"&&["housing","rentcap","reg"].includes(p.t))||(d.iss=="wel"&&(["mw","credit","exempt"].includes(p.t)||p.t==="program"&&!(p.k||p.area))))&&(b.hist||[]).some(e=>/markup|passage|law/.test(e.ev)&&pledgeEventInWindow(d,e)&&!(e.ev==="markup"&&/ refused to hold a markup\.$/.test(e.t||"")));
+  // Amendments can change the subject. A law earns credit for the text signed,
+  // while earlier milestones and legacy records without final text use the proposal.
+  const onIssue=p=>(p.k||p.area)==d.iss||(d.iss=="hou"&&["housing","rentcap","reg"].includes(p.t))||(d.iss=="wel"&&(["mw","credit","exempt"].includes(p.t)||p.t==="program"&&!(p.k||p.area)));
+  const qualifies=b=>b.sp.id==0&&!b.req&&(b.qn||0)>=d.q-1&&(b.hist||[]).some(e=>
+   ["markup","passage","law"].includes(e.ev)&&pledgeEventInWindow(d,e)&&
+   !(e.ev==="markup"&&/ refused to hold a markup\.$/.test(e.t||""))&&
+   (e.ev==="law"&&Array.isArray(b.fin)?b.fin:b.p||[]).some(onIssue));
   const hit=G.bills.some(qualifies)||G.done.some(qualifies);
   const c=G.con.find(x=>x.id==d.cid);if(hit){closeDeal(d,true);if(c)c.mood+=1.5}else if(G.n.q>=d.due){closeDeal(d,false,"no bill on the issue reached markup in time");if(c)c.mood-=2}}
 }
