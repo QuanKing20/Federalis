@@ -26,8 +26,8 @@ test("Office: the first matter shows two answers at 1280x720, the paper follows 
       return { bar, seen: opts.filter(e => e.getBoundingClientRect().top + 30 < bar).length, sticky: getComputedStyle(document.querySelector(".dk-main")).position, cols: new Set(F).size, hero: document.querySelector(".dk-hero").getBoundingClientRect().height }; }, BAR);
     assert.ok(r.seen >= 2, "answers in the first view: " + JSON.stringify(r)); assert.equal(r.sticky, "sticky"); assert.equal(r.cols, 2, "the desk file fills two columns"); assert.ok(r.hero < 140, "a low header: " + r.hero); assert.deepEqual(p.errs, []);
     const c = await open(b, game, "organizer", 3); await go(c, "Office"); await wait(500);
-    const o = await c.evaluate(BAR => { const y = s => document.querySelector(s).getBoundingClientRect().top; return { bar: eval(BAR), desk: y(".office-desk :is(.it, .office-row)"), path: y(".office-path"), line: y(".cp-career") }; }, BAR);
-    assert.ok(o.desk < o.bar - 60 && o.desk < o.path && o.path < o.line, JSON.stringify(o)); assert.deepEqual(c.errs, []);
+    const o = await c.evaluate(BAR => { const y = s => document.querySelector(s).getBoundingClientRect().top; return { bar: eval(BAR), desk: y(".office-desk :is(.it, .office-row)"), path: y(".office-path"), line: document.querySelectorAll(".cp-career").length }; }, BAR);
+    assert.ok(o.desk < o.bar - 60 && o.desk < o.path && o.line === 0, "a newcomer has no strip that only says now and the next election: " + JSON.stringify(o)); assert.deepEqual(c.errs, []);
   });
 });
 
