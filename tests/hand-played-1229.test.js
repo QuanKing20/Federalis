@@ -32,3 +32,16 @@ test("a step already told at the top of a story card is not told again under it"
   const g = game(), s = `{act:[{q:0,t:"Call the office",r:"They promised nothing."}],log:[{y:1,t:"You: Call the office — They promised nothing."}]}`;
   assert.equal(g.run(`G.n.q=1;chxEarlierH(${s})`), ""); assert.match(g.run(`chxEarlierH({...${s},log:[{t:"The agency answered."}]})`), /Earlier/);
 });
+test("a lunch says somebody sits on the committee that has your bill only while that is so", () => {
+  const g = game(); g.run(FILE + `;globalThis.cc=cmte("SH",bl.cm);globalThis.on1=who(cc.mem.find(i=>i));globalThis.off1=members("SH").find(m=>!m.P&&!cc.mem.includes(m.id))`);
+  assert.match(g.run("dlLunch(on1)"), /has your bill/); assert.doesNotMatch(g.run("dlLunch(off1)"), /has your bill/); g.run(`bl.ch="SS"`); assert.doesNotMatch(g.run("dlLunch(on1)"), /has your bill/);
+});
+test("a bill that reaches the other chamber asks once who carries it, and says what each candidate brings", () => {
+  const g = game(); g.run(FILE + `;bl.pass={SH:1};bl.ch="SS";bl.st="committee";bl.rc=[];carryPick(bl,"SS");fbTick()`);
+  const L = JSON.parse(g.run(`JSON.stringify(G.inbox.filter(i=>i.st==="open"&&i.bill===bl.id))`)); assert.equal(L.length, 1, L.map(i => i.t).join()); assert.equal(L[0].k, "carry"); assert.match(L[0].body, /Chair .+ (is willing|is not willing)/);
+  const say = L[0].opts.map(o => g.run(`cxlOf("i:${L[0].id}:${o.id}")`)); assert.ok(say.every(s => /in office|New to the chamber/.test(s) && /committee/.test(s)), say.join("|"));
+});
+test("several kept promises on one bill are one line in the quarter report", () => {
+  const g = game(); g.run(FILE + `;globalThis.s0={q:G.n.q,cx:{dl:[]}};for(const m of members("SH").filter(m=>!m.P).slice(0,3)){mkDeal({k:"vote",by:"them",mid:m.id,bill:bl.id,t:bl.t,side:1});const d=G.dl[G.dl.length-1];s0.cx.dl.push(d.id);d.st="kept"}G.n.q++`);
+  const L = JSON.parse(g.run("JSON.stringify(chxCame(s0))")).filter(e => /a vote for/.test(e.on)); assert.equal(L.length, 1); assert.match(L[0].now, /^All of them kept their word\.$/); assert.equal(L[0].ask.split(/, and |, | and /).length, 3);
+});

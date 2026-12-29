@@ -17,7 +17,7 @@ async function open(p, start) {
   await p.evaluate(() => { const d = document.querySelector("details.wz-adv"); if (d) d.open = true; }); await p.locator("#ng-sd").fill("21"); await p.locator("#wnext").click();
   await p.locator("#main-content").waitFor({ state: "visible" });
 }
-const panel = p => p.evaluate(() => { const x = document.querySelector("main.view").innerText, i = x.indexOf("YOUR CREW"); return i < 0 ? "" : x.slice(i, i + 700); });
+const panel = p => p.evaluate(() => { document.querySelectorAll("main.view details").forEach(d => { d.open = true; }); const x = document.querySelector("main.view").innerText, i = x.search(/your crew\n/i); return i < 0 ? "" : x.slice(i, i + 700); });
 test("a citizen with no volunteers sees one clear crew note, then per-program lines once there is capacity", { skip: pw ? false : "playwright is not installed", timeout: 120000 }, async () => {
   const b = await pw.chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   try {

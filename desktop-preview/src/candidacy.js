@@ -249,7 +249,20 @@ function cdReveal(ask){if(typeof setTimeout!=="function"||typeof document==="und
 function cdSel(k){CD.sel=k;CD.ask=null;CD.why="";render();cdReveal(false)}
 function cdAsk(k){CD.sel=k;CD.ask=k;render();cdReveal(true)}
 function cdCancel(){CD.ask=null;CD.why="";render()}
-function cdFile(k){CD.why="";const why=setRun(k);if(why){CD.ask=k;CD.why=why;render()}else CD.ask=null}
+function cdFile(k){
+ // setRun renders before returning. Close the confirmation for that render.
+ CD.ask=null;CD.why="";
+ const why=setRun(k);
+ if(why){CD.ask=k;CD.why=why;render();return}
+ if(k!=="none"&&G.camp?.fl&&typeof document!=="undefined"){
+  const receipt=document.querySelector?.(".pc-file");
+  if(receipt){
+   receipt.open=true;
+   receipt.scrollIntoView?.({block:"center",behavior:"instant"});
+   receipt.querySelector("summary")?.focus({preventScroll:true});
+  }
+ }
+}
 // the declared-candidate card is where a player looks for the campaign; bring the campaign tools into view instead of saying "below"
 // Review links navigate to a visible, keyboard-focusable destination rather than
 // silently rerendering the same screen. This never spends gameplay resources.
@@ -327,7 +340,7 @@ function filedH(nx){const C=G.camp,k=C?contestOffice(C):G.run&&OFC[G.run]?G.run:
  const heldKind={0:"seat",3:"ss",1:"gov",2:"pres",4:"ush",5:"uss"}[G.off];
  if(C&&!C.dead&&inRace(C)&&!C.fl&&C.yr===nx&&k===heldKind) return `<div class="c"><h3>${ic("ballot",14)} Re-election campaign open: ${esc(OFC[k].t)}</h3><p class="m" style="margin-top:0">${k==="pres"?"The presidency":"Your seat"} is on the ${nx} ballot. ${balRoute(C.k).ok?"Your name goes on it by itself at the deadline.":"You still need to qualify before the filing deadline."}</p>
  <p class="m" style="margin:0"><button class="s" onclick="cdOpen()">Look at another office</button> <button class="s" onclick="cdAsk('none')">Withdraw from the race</button></p><p class="m" style="margin:6px 0 0">Withdrawing records that you will not seek re-election and ends this campaign.</p></div>`;
- return `<div class="c"><h3>${ic("ballot",14)} On the ballot: ${esc(OFC[k].t)}</h3><p class="m" style="margin-top:0">You filed for the ${nx} election. ${C&&C.dead?"The race is over; your record and relationships carry forward.":"Filing is behind you; the campaign below decides the result."}</p>
+ return `<div class="c"><h3>${ic("ballot",14)} On the ballot: ${esc(OFC[k].t)}</h3><p class="m" style="margin-top:0">You filed for the ${nx} election. ${C&&C.dead?"The race is over; your record and relationships carry forward.":"Your next step is to campaign for votes."}</p>
  <p class="m" style="margin:0"><button class="s" onclick="cdOpen()">Look at another office</button> ${C&&!C.dead?`<button class="s" onclick="cdAsk('none')">Withdraw from the race</button>`:""}</p>${C&&!C.dead?`<p class="m" style="margin:6px 0 0">Setting aside your filed campaign for the ${esc(kn(k))} ends this race; petition signatures and any filing fee are not returned.</p>`:""}</div>`}
 function cdOpen(){CD.open=!CD.open;if(CD.open)CD.sel=null;render();if(typeof document!=="undefined"&&document.querySelector){const v=document.querySelector("main.view");if(v)v.scrollTop=0}}
 // The question itself, in place of the page's header while it is open: leaving a race or entering one is the only thing on the first view. The words come from consequences().

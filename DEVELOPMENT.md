@@ -4,6 +4,12 @@
 - Stories: an agency's error rate and staff morale are said in words. The reporter card is shorter and names what a broken confidence costs.
 - Tests: last tests of `launcher-rare-screens-1229`, `casework-press-1229`, `deal-handover`. Review: batch34 (3).
 
+## Owner's scorecard of d18e77de9, screen findings (2026-12-29)
+- V1: People no longer falls back to initials for leaders and chairs in any chamber; the Cabinet already shows large posters. Judges stay gray on purpose (gray = no party); their cards now line up.
+- V2/V3/U2: at 200% zoom the decision count keeps its digits on one line and the race calendar becomes two columns inside the page (`tests/launcher-zoom-200-1229.test.js`). All 15 tabs are now also measured for contrast through the launcher (`tests/painted-contrast-1227.test.js`); Stories passes, one pale sentence on Executive was found and fixed.
+- V4: the filing question closes and the ballot receipt opens (the change of draft PR 1166, taken over as it stood, with its test).
+- G4: the winner's card says the oath is in January and that the new desk opens now. Simplification: the game hands over the office in the election quarter, because it moves in quarters and the winner's work starts there.
+
 ## 2026-12-29: sixth pass (`claude/project-thread-glmreb`)
 - Chamber: after any action the browser's scroll anchoring could throw the page thousands of pixels down while the page was rebuilt; it is off for this screen (`overflow-anchor`, end of ui4.css). After a co-sponsor says yes the keyboard stays on the co-sponsor list (`.cos-list`, ch151-focus.js), not on the next Ask.
 - A bill's own page between 720 and 1075 px of card width: co-sponsors stand in one row under both vote columns (`.cmp-co`); before, the left half was empty.

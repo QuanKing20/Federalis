@@ -25,7 +25,7 @@ test("with more friends than count in one race, the page says how many are left 
  for(const h of pages())assert.match(h,new RegExp(`You have ${all-5} more friendly colleagues who are not listed, because they would add almost nothing`));
  for(let i=0;i<5;i++)run("G.cap=9;askEnd(endTargets().find(x=>x.col&&endYes(who(x.id))).id)");
  assert.equal(list(run).filter(x=>x.t==="Colleague").length,0);
- for(const h of pages()){assert.match(h,/Five have endorsed you/);assert.match(h,new RegExp(`You have ${all-5} more friendly colleagues who are not listed`))}
+ for(const h of pages()){assert.match(h,/You have five\./);assert.match(h,new RegExp(`You have ${all-5} more friendly colleagues who are not listed`))}
  const few=start(0);few("CHALL.flatMap(members).forEach(m=>{if(!m.P)m.rel=0})");for(const e of["elEndorseH({},G.camp)","rkEndBlock({},4)"])assert.doesNotMatch(few(e),/not listed/)});
 test("a longer list the player opened stays open after asking somebody, and starts closed in the next race",()=>{const run=start(9),pages=["elEndorseH({},G.camp)","rkEndBlock({},4)"],tag=e=>/<details[^>]*>/.exec(run(e))[0];
  for(const e of pages){assert.doesNotMatch(tag(e),/ open/);assert.match(tag(e),/ontoggle="endFoldTog\(this\)"/)}

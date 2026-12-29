@@ -19,9 +19,9 @@ const CARDS = (g, sub) => J(g, `G.inbox.filter(i=>i.sub=="${sub}"&&i.bill==G.fbT
 
 test("one card follows the bill into the second chamber and names its carrier and chair", () => {
   const g = setup(0);
-  g.run("fbTick()");
-  const c = CARDS(g, "fb");
-  assert.equal(c.length, 1, "exactly one Following card");
+  g.run("fbTick()"); // in the quarter the bill arrives the question of who carries it is that card, and it names the chair too
+  const c = J(g, `G.inbox.filter(i=>i.st=="open"&&i.bill==G.fbT&&(i.k=="carry"||i.sub=="fb"))`);
+  assert.equal(c.length, 1, "exactly one card");
   const who = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT)||G.done.find(x=>x.id==G.fbT);const C=cmte(b.ch,b.cm);return {car:who(b.carry).nm,chair:who(C.chair).nm}})()`);
   assert.ok(c[0].body.includes(who.car), "names the carrier: " + c[0].body);
   assert.ok(/\bChair /.test(c[0].body) && c[0].body.includes(who.chair), "names the chair: " + c[0].body);

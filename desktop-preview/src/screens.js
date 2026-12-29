@@ -1,7 +1,7 @@
 "use strict";
 // Screens for the office layer: Office (inbox, calendar, commitments), Legislature (bill campaigns), People.
 const STG={committee:"in committee",calendar:"on the calendar",conference:"in conference",exec:"awaiting signature",dead:"failed",law:"became law"},LEADN={SH:"Speaker",USH:"Speaker",SS:"Majority Leader",USS:"Majority Leader"};
-const KIND={chair:"Committee chair",vetow:"Veto warning",hear:"Hearing",obj:"Objections",floor:"Floor vote",ask:"Request",con:"Constituent",grp:"Interest group",vote:"Your vote",sto:"Developing story",fail:"Setback",run:"Comeback",exec:"Executive",camp:"Campaign",sx:"Developing story",bye:"Goodbye",high:"High office",priv:"In confidence",sign:"Signature"};
+const KIND={carry:"Your bill",chair:"Committee chair",vetow:"Veto warning",hear:"Hearing",obj:"Objections",floor:"Floor vote",ask:"Request",con:"Constituent",grp:"Interest group",vote:"Your vote",sto:"Developing story",fail:"Setback",run:"Comeback",exec:"Executive",camp:"Campaign",sx:"Developing story",bye:"Goodbye",high:"High office",priv:"In confidence",sign:"Signature"};
 const PB=p=>`<span class="pb p${p}">${p}</span>`;
 const trustValue=r=>`Trust ${sg(r,0)}`;
 const trustLabel=r=>`${trustValue(r)} on a scale from −100 to +100`;
