@@ -20,17 +20,31 @@ Checked 2026-12-28. Question: well-played sitting Presidents won 31 to 34 of 36 
 Recognition was not the cause, and the plans add about 3 points over doing nothing. The fault was approval: it stayed between 44% and 56% whatever happened, so nothing could cost a President the race. Answering every card at random gave the same narrow range.
 
 ## What changed
-Everything that moves approval moves a sitting President's 3.5 times as far (`PRESW`, office.js). Nothing is added to or taken from the average: with no news a President stands at 50%.
+**Corrected 2026-12-29.** Until then this note said well-played Presidents won 51 of 72 (71%) and matched life. That was measured on a two-year term: the script made the player President in January 2027, so the voters decided after 7 quarters. Over a full term the news piles up for twice as long, and the same settings swung far too far both ways. The figures below are for full terms.
 
-| 72 new careers after the change | Result | Real |
-|---|---|---|
-| Approval on election day | 20% to 69% | 32% to 74% |
-| Won again, well played | 51 of 72 (71%) | 15 of 21 (71%) |
-| Won again, doing nothing | 37 of 72 (51%) | |
-| Average share, well played | 53.8% | 53.2% |
+- Everything that moves approval moves a sitting President's 2 times as far (`PRESW`, office.js; it was 3.5). With no news a President stands at 50%.
+- The higher approval already is, the less each gain adds: over 55% gains shrink, and approval never passes 75% (`apprHigh`, office.js). The best real figure in the table Gallup gives for the June or the last reading before a President's own election, 1948 to 2012, is 74% (Johnson, June 1964), then 72% (Eisenhower, June 1956): [Gallup](https://news.gallup.com/poll/311825/presidential-job-approval-related-reelection-historically.aspx), opened 2026-12-29.
+- An order struck down in court costs a President a quarter of what it costs a governor (.55 against 2.2, before the multiplier). It cost the player who answers every card about 12 points by election day.
+- The goodwill at the start and the lift in a crisis abroad were made larger to stay the same size after the lower multiplier (`presidential-approval.md`).
+
+Measured with `tools/qa/play/second-terms.js`: every career runs 16 quarters, inauguration to the November vote, and a test fails if it runs fewer. New careers each time; all use the campaign plans. Approval is on election day.
+
+| Kind of player | Won again, before | Won again, now | Approval, before: lowest / middle / highest | Approval, now |
+|---|---|---|---|---|
+| Ignores every card | 28 of 99 (28%) | 37 of 99 (37%) | 21 / 45 / 61 | 26 / 47 / 57 |
+| Answers at random | 28 of 99 (28%) | 38 of 99 (38%) | 20 / 40 / 63 | 24 / 45 / 59 |
+| Gives the answer voters like best | 22 of 43 (51%) | 52 of 79 (66%) | 21 / 56 / 83 | 26 / 54 / 65 |
+| The same, and sends bills on the promised issue, settles the budget, asks Congress about troops | 32 of 37 (86%) | 71 of 73 (97%) | 35 / 81 / 95 | 43 / 67 / 71 |
+
+Both columns were played on the same version of the game (1e317dd90), with and without this change.
+
+In life 15 of 21 won again (71%), and approval in June of the election year averaged 51%. In Gallup's table everyone at 50% or more, in June or at the last reading, won. The game keeps a little more doubt: 167 of 195 at 50% or more won, and all 69 full-effort Presidents at that mark.
 
 ## Simplifications
-- 3.5 is chosen to match the spread of real approval. It is not a figure from a study.
-- A President who does nothing is refused the nomination in 16 of 72 careers. No sitting President who sought it has been since 1884; in practice the weak ones (1952, 1968) stepped aside.
-- No honeymoon and no steady decline over the term.
+- 2 and the 55% where gains begin to shrink are chosen to match the spread of real approval and the real rate of second terms. They are not figures from a study.
+- The loss for an order struck down in court is our own choice: no source for its size was found. The reason for cutting it is that agency rules are struck down about twice a term here, and few voters follow such cases.
+- Approval cannot reach the 86 to 90% that two Presidents touched for a few weeks in wartime (90%, George W. Bush, 21 to 22 September 2001: [Gallup](https://news.gallup.com/poll/271628/highest-gallup-presidential-job-approval-rating.aspx), opened 2026-12-29). The ceiling is set by what lasted until an election.
+- The full-effort player reads the exact effect of every answer and never forgets anything, so it does better than a person would.
+- A President who ignores every card is refused the nomination in 3 of 99 careers. No sitting President who sought it has been since 1884; in practice the weak ones (1952, 1968) stepped aside.
+- No steady decline over the term is built in.
 - A floor: under 35% each further loss counts for less, and approval never goes below 20% (`apprLow`, office.js). Gallup's lowest reading for any President is 22%, Truman, 9 to 14 February 1952: [Gallup, "Update on Gallup's Lowest Presidential Job Approval Rating"](https://news.gallup.com/poll/23302/Update-Gallups-Lowest-Presidential-Job-Approval-Rating.aspx), opened 2026-12-28. 35 and the way losses shrink are our own choice. Governors have no such floor; no source for them has been opened.

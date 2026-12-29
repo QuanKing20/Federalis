@@ -27,15 +27,19 @@ const relMet=m=>m.mt===1?"has met you once":m.mt===2?"has met you twice":m.mt>2?
 // m.bt counts broken trust in both directions. Somebody who only ever broke their own promise to the player has not been betrayed; they are uneasy about it.
 const relBroke=m=>{const L=(m.mem||[]).filter(e=>e.k=="betray"&&e.t);return L.length>0&&L.every(e=>/^broke their promise /.test(e.t))};
 const relLbl=m=>m.bt&&m.rel<0?relBroke(m)?"uneasy after breaking a promise to you":"feels betrayed by you":m.rel>=40?"close ally":m.rel>=15?"friendly":m.rel>-15?(m.rel<=-5?"cool toward you":m.mem&&m.mem.length?"cordial":relMet(m)||"has not dealt with you"):m.rel>-40?"wary of you":"hostile to you";
-// The whole country watches a President, so the same news moves a President's job approval much further than a governor's or a legislator's. Real Presidents who ran again
+// The whole country watches a President, so the same news moves a President's job approval further than a governor's or a legislator's. Real Presidents who ran again
 // had 32% to 74% approval in June of the election year (docs/research/presidential-reelection.md); without this the game's stayed between 44% and 56%. `m` keeps the
 // multiplier on the entry, so rules that read the size of an act (ethicsStanding) can take it out again. Entries in older careers have no `m` and keep their size.
-const PRESW=3.5;
+const PRESW=2;
 function pub(k,w,t){const m=G.off===2?PRESW:1;w=m>1?+(w*m).toFixed(2):w;CXREV++;if(CXW)CXW.push({pub:1,w,tx:t});G.pub=G.pub||[];G.pub.unshift({q:G.n.q,k,w,t,...(m>1?{m}:{})});if(G.pub.length>150)G.pub.length=150}
 // Every President keeps the backing of a core of the party. Gallup's lowest reading ever is 22% (Truman, February 1952), so under PRESLOW each further loss counts for less and none goes below PRESFLOOR.
 const PRESLOW=35,PRESFLOOR=20;
 const apprLow=x=>G.off===2&&x<PRESLOW?PRESFLOOR+(PRESLOW-PRESFLOOR)*Math.exp((x-PRESLOW)/(PRESLOW-PRESFLOOR)):x;
-const appr=()=>cl(Math.round(apprLow(50+(G.pub||[]).reduce((a,e)=>a+wt(e),0))),5,95);
+// The other party's voters are the hard ones to win, so over PRESHIGH each further gain counts for less and none goes above PRESTOP. The best approval a President has taken into
+// an election since 1948 is 74% (Johnson, June 1964; docs/research/presidential-reelection.md).
+const PRESHIGH=55,PRESTOP=75;
+const apprHigh=x=>G.off===2&&x>PRESHIGH?PRESTOP-(PRESTOP-PRESHIGH)*Math.exp((PRESHIGH-x)/(PRESTOP-PRESHIGH)):x;
+const appr=()=>cl(Math.round(apprHigh(apprLow(50+(G.pub||[]).reduce((a,e)=>a+wt(e),0)))),5,95);
 // Job approval without the economy: the election already counts the economy once ("Economic mood" in vs()), so the "Public record" term reads this.
 const apprX=()=>cl(Math.round(50+(G.pub||[]).reduce((a,e)=>a+(e.k=="econ"?0:wt(e)),0)),5,95);
 // Voters hold whoever runs an economy to account for it: a governor for the state's, a president for the nation's. Each quarter the sentiment index of that economy (the same
