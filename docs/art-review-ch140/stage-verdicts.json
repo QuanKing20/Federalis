@@ -94,34 +94,46 @@
     "size": "640x800"
    },
    "b": {
-    "verdict": "pass",
+    "verdict": "hold",
     "sha256": "89c98f88f823c615d57d803ccbab348c6ae63adf356fa5ec7f017b72f85ddf82",
-    "size": "640x800"
+    "size": "640x800",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "c": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "32df2210ec02565183dcaf82ee39d8214289c60f4ee25762850bb83210aa06dd",
-    "size": "640x800"
+    "size": "640x800",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "d": {
-    "verdict": "pass",
+    "verdict": "hold",
     "sha256": "0e2372756fb919883516865731d0d58a3bd8c5be9d1b9baa15d8cf5316793bda",
-    "size": "640x800"
+    "size": "640x800",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "e": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "9e4c23961d99df5e2678adf729f7f87ea0f50092b5f518c618e5cfeb31676cf5",
-    "size": "640x800"
+    "size": "640x800",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "f": {
-    "verdict": "pass",
+    "verdict": "hold",
     "sha256": "c5260f64ab26559348dc5df79984f19254c27f888e39acb9c49e87fca87fc6ad",
-    "size": "640x800"
+    "size": "640x800",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "g": {
-    "verdict": "pass",
+    "verdict": "hold",
     "sha256": "39bc916ee33ac595635e7b9bbe6d0eaff32d0d4dac352e8e980f13cd335f60c7",
-    "size": "640x800"
+    "size": "640x800",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    }
   }
  },
@@ -551,9 +563,11 @@
   "fix": {},
   "stages": {
    "a": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "029ff8ee2d0710bb0a61cee15207720c4a26b013f154900f88469fb64cf7a337",
-    "size": "640x800"
+    "size": "640x800",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "b": {
     "verdict": "pass",
@@ -566,24 +580,32 @@
     "size": "640x800"
    },
    "d": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "5223ad5ba30f171444a4a7e41d7119aca0a43dbff86bd58f289a7acc98488e08",
-    "size": "640x800"
+    "size": "640x800",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "e": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "1e718450dd2cf3ce1d980bae62c956989f1e34c8de8d5f2f4e69f0579fbd8eaa",
-    "size": "640x800"
+    "size": "640x800",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "f": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "d55468dfcadf8eae13f3ecc1e0686020914fa3cd58f37ea9914aebf0aa7674b5",
-    "size": "640x800"
+    "size": "640x800",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "g": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "19fada412e2a817d2277f1714b8da60dd96511f910354d384420c613150099c3",
-    "size": "640x800"
+    "size": "640x800",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    }
   }
  },
@@ -1265,9 +1287,11 @@
   "fix": {},
   "stages": {
    "a": {
-    "verdict": "advisory",
+    "verdict": "pass",
     "sha256": "3a5709bd01150d29626a5e0cbe7421b0436f5c6f51c509bfe7077c1e06072047",
-    "size": "780x975"
+    "size": "780x975",
+    "superseded_verdict": "advisory",
+    "corrected": "2026-12-29"
    },
    "b": {
     "verdict": "pass",
@@ -1275,9 +1299,11 @@
     "size": "780x975"
    },
    "c": {
-    "verdict": "advisory",
+    "verdict": "pass",
     "sha256": "19fee2c1a75129cf94a634d70dfa8bf3949c940ae0709f184dc6e0ad558ef807",
-    "size": "780x975"
+    "size": "780x975",
+    "superseded_verdict": "advisory",
+    "corrected": "2026-12-29"
    },
    "d": {
     "verdict": "pass",
@@ -1285,9 +1311,11 @@
     "size": "780x975"
    },
    "e": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "bd8ee3d4f42b21e95b26cab2dce11a6654f21a38d311121d6d7247558a33aac6",
-    "size": "780x975"
+    "size": "780x975",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "f": {
     "verdict": "pass",
@@ -1312,29 +1340,39 @@
     "size": "780x975"
    },
    "b": {
-    "verdict": "advisory",
+    "verdict": "hold",
     "sha256": "49b4087d12c5120519e51b5a87627fe26f0be1bcd449b2f3d02c3eec2df2b359",
-    "size": "780x975"
+    "size": "780x975",
+    "superseded_verdict": "advisory",
+    "corrected": "2026-12-29"
    },
    "c": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "71e4bc21548f97e2bbb122b300ad336492bae989fcf9ea329d81e151f8e72cd5",
-    "size": "780x975"
+    "size": "780x975",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "d": {
-    "verdict": "pass",
+    "verdict": "hold",
     "sha256": "3307ed0f1dff6825fa443363c76f7ebcdbe39dea45c5400960ec8301d870e18e",
-    "size": "780x975"
+    "size": "780x975",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "e": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "e7f2796ec5a59a2c6a322cd87a39dc01a653b80c46724e437e3aca87b3856bd9",
-    "size": "780x975"
+    "size": "780x975",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "f": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "872a9bc5dc3076321dbded210b8fe791ae775f25435f60d5007482390b911821",
-    "size": "780x975"
+    "size": "780x975",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "g": {
     "verdict": "pass",
@@ -1374,14 +1412,18 @@
     "size": "780x975"
    },
    "f": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "2387796fabc2b2da6b6c5864bc67e94b317d5f44d20439b37ed90e53a0a7dafa",
-    "size": "780x975"
+    "size": "780x975",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    },
    "g": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "a588feafa78757d75b41e5ef0be61be731dcf3555683583b5ca1d1fa6fee86f3",
-    "size": "1120x1400"
+    "size": "1120x1400",
+    "superseded_verdict": "pass",
+    "corrected": "2026-12-29"
    }
   }
  }

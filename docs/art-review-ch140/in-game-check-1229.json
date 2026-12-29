@@ -1,0 +1,392 @@
+{
+ "studio0017": {
+  "result": "real problem",
+  "finding": "Retired from new careers. Glasses change at nearly every age; g reads as another woman; f has a blue-white glitch on the glasses and blown pink light by the neck; b has a white glitch on the left hinge; d head is much larger.",
+  "stages": {
+   "a": {
+    "age": "18-24",
+    "verdict": "advisory",
+    "painting_sha256": "a38b86749863c2c19c7f6974cb37b6f2de5ea384f0feb1ef92709c9ce905c5ab",
+    "poster_sha256": "528c8df50157cdff21db5fac50834d28577b2780e2047e47962ca37b5519562f"
+   },
+   "b": {
+    "age": "25-34",
+    "verdict": "hold",
+    "painting_sha256": "89c98f88f823c615d57d803ccbab348c6ae63adf356fa5ec7f017b72f85ddf82",
+    "poster_sha256": "19f17fe1cb25625fdb045e827619f6aa279066a2cedea826c49e6d0f3df82b33"
+   },
+   "c": {
+    "age": "35-44",
+    "verdict": "advisory",
+    "painting_sha256": "32df2210ec02565183dcaf82ee39d8214289c60f4ee25762850bb83210aa06dd",
+    "poster_sha256": "4816e1c6333e6c29d0c5f87310dd2e8cf17c98eb89a54fff2ed13b4ecb302cc2"
+   },
+   "d": {
+    "age": "45-54",
+    "verdict": "hold",
+    "painting_sha256": "0e2372756fb919883516865731d0d58a3bd8c5be9d1b9baa15d8cf5316793bda",
+    "poster_sha256": "99479be389d2b88478f07d582884d13513715e945c48fdc62be0cc369e6c5f05"
+   },
+   "e": {
+    "age": "55-64",
+    "verdict": "advisory",
+    "painting_sha256": "9e4c23961d99df5e2678adf729f7f87ea0f50092b5f518c618e5cfeb31676cf5",
+    "poster_sha256": "6c950a5a9bfc2719e2915aa5773be60da19758ead82fe7563799f5171e4bc0b8"
+   },
+   "f": {
+    "age": "65-74",
+    "verdict": "hold",
+    "painting_sha256": "c5260f64ab26559348dc5df79984f19254c27f888e39acb9c49e87fca87fc6ad",
+    "poster_sha256": "953ea058fc0f9091c6e7a1d04bd3281283a91bcaf3b1655f3a015ae613b854d0"
+   },
+   "g": {
+    "age": "75+",
+    "verdict": "hold",
+    "painting_sha256": "39bc916ee33ac595635e7b9bbe6d0eaff32d0d4dac352e8e980f13cd335f60c7",
+    "poster_sha256": "1848c5c3853cf356eb86806905dcc2a26dc6f73a00d8d3396b4ecbf2ebf66de9"
+   }
+  },
+  "nearest_faces": [
+   [
+    "cast253",
+    0.5
+   ],
+   [
+    "cast155",
+    0.5
+   ],
+   [
+    "cast135",
+    0.49
+   ],
+   [
+    "cast275",
+    0.49
+   ],
+   [
+    "cast075",
+    0.48
+   ],
+   [
+    "cast055",
+    0.48
+   ],
+   [
+    "cast093",
+    0.48
+   ]
+  ]
+ },
+ "studio2042": {
+  "result": "real problem",
+  "finding": "Weight flips at almost every age: a thin, b heavy, c thin, d heavy, e thin, f heavier, g leaner. b (25-34) looks older than c (35-44); d (45-54) looks older than e (55-64). Same fault in paintings and posters.",
+  "stages": {
+   "a": {
+    "age": "18-24",
+    "verdict": "pass",
+    "painting_sha256": "2b484e7ab2363b9f448804d12449fb517b22d67ee25f29ad1d7c3816a7719dc2",
+    "poster_sha256": "52e842c2fcf21e9ab5c01d0bf5a621f6dca0825dd5de2d952dfd56db3b5a4ce9"
+   },
+   "b": {
+    "age": "25-34",
+    "verdict": "hold",
+    "painting_sha256": "49b4087d12c5120519e51b5a87627fe26f0be1bcd449b2f3d02c3eec2df2b359",
+    "poster_sha256": "8f260e09df79c1014b6f112063b6a108cbbd170d1bec90c83b490d90e1de0fb4"
+   },
+   "c": {
+    "age": "35-44",
+    "verdict": "advisory",
+    "painting_sha256": "71e4bc21548f97e2bbb122b300ad336492bae989fcf9ea329d81e151f8e72cd5",
+    "poster_sha256": "c6858cfb01a863b00ab7435af9c82e0679f60bb090235ea52ada46bed371c79f"
+   },
+   "d": {
+    "age": "45-54",
+    "verdict": "hold",
+    "painting_sha256": "3307ed0f1dff6825fa443363c76f7ebcdbe39dea45c5400960ec8301d870e18e",
+    "poster_sha256": "02b0227ad6b5c4480caafc975b115fc404e621cdb02381d4f6463ce970f1fd02"
+   },
+   "e": {
+    "age": "55-64",
+    "verdict": "advisory",
+    "painting_sha256": "e7f2796ec5a59a2c6a322cd87a39dc01a653b80c46724e437e3aca87b3856bd9",
+    "poster_sha256": "66fa6ba8156b9032ffb13110ba222bd836c9ebc1ec6e1fa2a9957551548e709e"
+   },
+   "f": {
+    "age": "65-74",
+    "verdict": "advisory",
+    "painting_sha256": "872a9bc5dc3076321dbded210b8fe791ae775f25435f60d5007482390b911821",
+    "poster_sha256": "131b50ef212e9cc40695e64481aecfae445cec0ebab5f6bbd34dd37e2d0cca0e"
+   },
+   "g": {
+    "age": "75+",
+    "verdict": "pass",
+    "painting_sha256": "570502e33856558fe31a47120d292e62a832783ca6c021f0d8816669610d74d2",
+    "poster_sha256": "9ce4b4949449c787adbd4cb8ea551f94656f90ad3759ac8cb4992cb258a98a65"
+   }
+  },
+  "nearest_faces": [
+   [
+    "pilot3014",
+    0.67
+   ],
+   [
+    "pilot3006",
+    0.64
+   ],
+   [
+    "studio2017",
+    0.62
+   ],
+   [
+    "studio2003",
+    0.6
+   ],
+   [
+    "studio2032",
+    0.59
+   ],
+   [
+    "studio2041",
+    0.55
+   ],
+   [
+    "civic4201",
+    0.54
+   ]
+  ]
+ },
+ "studio0028": {
+  "result": "small flaw",
+  "finding": "Retired from new careers. d looks no older than c; e has a dark smudge under the lip; g is a big jump and larger in frame. Posters: a has one blank eye, d a ragged tuft on top, f a dark lump under the ear.",
+  "stages": {
+   "a": {
+    "age": "18-24",
+    "verdict": "advisory",
+    "painting_sha256": "029ff8ee2d0710bb0a61cee15207720c4a26b013f154900f88469fb64cf7a337",
+    "poster_sha256": "ff522b4091dff7a2cb2b35dd1efb01190ef1d976f148530de54f090d1f6c7187"
+   },
+   "b": {
+    "age": "25-34",
+    "verdict": "pass",
+    "painting_sha256": "941508f543bbb21ffbb00239a32287a2656698fab5bfd6b1c1eaadf9058d553e",
+    "poster_sha256": "625f6a505b855dbbf53fa8d27d1dec14fec318b142605159a29eb75b8fbde5e9"
+   },
+   "c": {
+    "age": "35-44",
+    "verdict": "pass",
+    "painting_sha256": "6d3ca975dc8ace2957a20d44f1dbe7da2073fc1ca02edf874339d0f0bcd75f76",
+    "poster_sha256": "e4533456971999ea7011709fa55a9050fd7c9614ad371c526eb7ffb502586ac6"
+   },
+   "d": {
+    "age": "45-54",
+    "verdict": "advisory",
+    "painting_sha256": "5223ad5ba30f171444a4a7e41d7119aca0a43dbff86bd58f289a7acc98488e08",
+    "poster_sha256": "76cb71cc3bbd9461b235525915d4f6c90825fbbd72d9e6c07071f08e0bb1b55d"
+   },
+   "e": {
+    "age": "55-64",
+    "verdict": "advisory",
+    "painting_sha256": "1e718450dd2cf3ce1d980bae62c956989f1e34c8de8d5f2f4e69f0579fbd8eaa",
+    "poster_sha256": "fec94c1be79a8c1a4dd1e68904ef7eb21765b25230fcb170685b291e5256bae2"
+   },
+   "f": {
+    "age": "65-74",
+    "verdict": "advisory",
+    "painting_sha256": "d55468dfcadf8eae13f3ecc1e0686020914fa3cd58f37ea9914aebf0aa7674b5",
+    "poster_sha256": "74b39e46240077038d1d85db2136d3e3814eea16cf5ccd8017dd8b7d90c20a35"
+   },
+   "g": {
+    "age": "75+",
+    "verdict": "advisory",
+    "painting_sha256": "19fada412e2a817d2277f1714b8da60dd96511f910354d384420c613150099c3",
+    "poster_sha256": "70d42a429bd62425bea667f2f0ecd49a9b68fff8112d728d159a17aeb2fbcd84"
+   }
+  },
+  "nearest_faces": [
+   [
+    "cast234",
+    0.56
+   ],
+   [
+    "cast214",
+    0.55
+   ],
+   [
+    "cast134",
+    0.54
+   ],
+   [
+    "cast054",
+    0.54
+   ],
+   [
+    "cast114",
+    0.52
+   ],
+   [
+    "studio2062",
+    0.5
+   ],
+   [
+    "cast032",
+    0.48
+   ]
+  ]
+ },
+ "studio2041": {
+  "result": "small flaw",
+  "finding": "e face is smoother than d; only the hair carries the age.",
+  "stages": {
+   "a": {
+    "age": "18-24",
+    "verdict": "pass",
+    "painting_sha256": "3a5709bd01150d29626a5e0cbe7421b0436f5c6f51c509bfe7077c1e06072047",
+    "poster_sha256": "7bd67a830947bcaeabadaca6bae49c76a069df467f2b250f768e290a4e18c008"
+   },
+   "b": {
+    "age": "25-34",
+    "verdict": "pass",
+    "painting_sha256": "19f04e56a4cf33ccdeff48063a49dfe27ced2983db6faca9d57a2e1588e5c0b8",
+    "poster_sha256": "fb87d46e99d41b457c848f12592469ce8e26f5f333a7956d093ab039d7f1af81"
+   },
+   "c": {
+    "age": "35-44",
+    "verdict": "pass",
+    "painting_sha256": "19fee2c1a75129cf94a634d70dfa8bf3949c940ae0709f184dc6e0ad558ef807",
+    "poster_sha256": "890cf3d40615ff50540bd287d0bf28fac61e820e78aea83a68152f7b9d6e71df"
+   },
+   "d": {
+    "age": "45-54",
+    "verdict": "pass",
+    "painting_sha256": "97500442b12fd70428d8f0446dbc6782f1b60aaf14158c56c1f0431b38d93664",
+    "poster_sha256": "a77fe7829102ebbaab30817fa2e874207e45d9f059173186ba7fa186b00c267e"
+   },
+   "e": {
+    "age": "55-64",
+    "verdict": "advisory",
+    "painting_sha256": "bd8ee3d4f42b21e95b26cab2dce11a6654f21a38d311121d6d7247558a33aac6",
+    "poster_sha256": "3ba1e99b1a2b3d3957bf4ceb6d0b66f53b31321aee8590886806a9911d2bb3dc"
+   },
+   "f": {
+    "age": "65-74",
+    "verdict": "pass",
+    "painting_sha256": "09409ac4918044fe9472735e048a2ad8ae99b655062974a7e41227c6b4490849",
+    "poster_sha256": "71eda0aed1227d095fed931e40224933962313d6325f7fbec5e5a43dba8b13c2"
+   },
+   "g": {
+    "age": "75+",
+    "verdict": "pass",
+    "painting_sha256": "98f3257c6df9982fa21cc488a6c95bb8d938bbd37d337ae9b3fe266e76361c0e",
+    "poster_sha256": "1930b139178fad59ed32488cdcf76126ffa9db2810ea1ab1a31a12105deeee7e"
+   }
+  },
+  "nearest_faces": [
+   [
+    "pilot3018",
+    0.68
+   ],
+   [
+    "studio2064",
+    0.68
+   ],
+   [
+    "pilot3008",
+    0.68
+   ],
+   [
+    "pilot3012",
+    0.64
+   ],
+   [
+    "studio2007",
+    0.64
+   ],
+   [
+    "pilot3004",
+    0.64
+   ],
+   [
+    "studio2010",
+    0.62
+   ]
+  ]
+ },
+ "studio2043": {
+  "result": "small flaw",
+  "finding": "a looks about 27; near-black brows with white hair at f and g. Close to pilot3005 in face.",
+  "stages": {
+   "a": {
+    "age": "18-24",
+    "verdict": "advisory",
+    "painting_sha256": "16a53aec510d949d79a465f420634c6e18c3b703cceaa1edccc035cec0cba57d",
+    "poster_sha256": "3090611b427b2442415e42c91944f3de831d104c90b151f2d41d95340a5f7238"
+   },
+   "b": {
+    "age": "25-34",
+    "verdict": "pass",
+    "painting_sha256": "26bea7d004e5c3f83c07f3efec47af11c5aa4a0a249fb97ae9e5c19cd390f1ea",
+    "poster_sha256": "df7600df6cef5f78fc16235cc461040c867e007ec53d5ee7c2e20f3e6089aa24"
+   },
+   "c": {
+    "age": "35-44",
+    "verdict": "pass",
+    "painting_sha256": "1af753616f40218e6568faaba6cea59a76de0197200f29772ce5d70f127c47b0",
+    "poster_sha256": "ae6817e63ea0922d1652cdbbb025c0b062e40e458efd60e80ec0a9873e97d4f6"
+   },
+   "d": {
+    "age": "45-54",
+    "verdict": "pass",
+    "painting_sha256": "346849c5028d60b3120ae7c8cd2625ba584532afc3e69b04841382be077478f6",
+    "poster_sha256": "7c30b88b29e5ce6e1f5f592eade8be65c31404cb9e821732ead140974b31f138"
+   },
+   "e": {
+    "age": "55-64",
+    "verdict": "pass",
+    "painting_sha256": "5a3745d69dc389938e4d1e96445ec1621e5be5e04f11f4fff0a2220163c00047",
+    "poster_sha256": "4dec4472bad4fa93e4741110ccce16c38d842ca75a2b1530743e71b46325ce4d"
+   },
+   "f": {
+    "age": "65-74",
+    "verdict": "advisory",
+    "painting_sha256": "2387796fabc2b2da6b6c5864bc67e94b317d5f44d20439b37ed90e53a0a7dafa",
+    "poster_sha256": "889b10d3dd70276a24461eccba92db568201aadb0f06f8613005a688ca94d42b"
+   },
+   "g": {
+    "age": "75+",
+    "verdict": "advisory",
+    "painting_sha256": "a588feafa78757d75b41e5ef0be61be731dcf3555683583b5ca1d1fa6fee86f3",
+    "poster_sha256": "7c7d9e5fb193fd5db129a6a03914b28a1d9aa5088292872143a7fa9312f8ce84"
+   }
+  },
+  "nearest_faces": [
+   [
+    "pilot3005",
+    0.73
+   ],
+   [
+    "studio2037",
+    0.73
+   ],
+   [
+    "studio2063",
+    0.71
+   ],
+   [
+    "studio2023",
+    0.7
+   ],
+   [
+    "pilot3011",
+    0.7
+   ],
+   [
+    "pilot3019",
+    0.66
+   ],
+   [
+    "studio2031",
+    0.66
+   ]
+  ]
+ }
+}

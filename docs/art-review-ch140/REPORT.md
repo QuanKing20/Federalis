@@ -1,3 +1,23 @@
+# Correction, 2026-12-29: this section replaces the verdicts below for paintings that are in the game
+
+The review below said it was done "at full size". It was not: I judged from strips about 200 to 300 px wide, and I compared these faces only with each other. `studio2042` was wrongly passed.
+
+Of the 231 paintings below, 35 are in the game unchanged: studio0017, 0028, 2041, 2042 and 2043. 147 are not in the game. The other 49 (studio0015, 0018, 0019, 0020, 0022, 0023, 0024) were replaced in the game by different art with the same names, so **the verdicts below do not apply to those, and I have not reviewed the new versions.**
+
+**How it was checked (2026-12-29, game version `0aeb714d0`).** Every painting viewed at its own pixel size, every poster at 480x600, and both at 56px and 48px with the game's crop. Each person was compared with all 1,883 paintings (269 people) by a face-matching tool, then looked at beside the seven closest people, as painting and poster, and beside a wall of everyone else at ages 45-54. The tool only chose what to look at; the results are visual judgments.
+
+| Person | Result | What is wrong |
+|---|---|---|
+| studio0017 | real problem | Retired from new careers. Glasses change at nearly every age; g reads as another woman; f has a blue-white glitch on the glasses and blown pink light by the neck; b has a white glitch on the left hinge; d head is much larger. |
+| studio2042 | real problem | Weight flips at almost every age: a thin, b heavy, c thin, d heavy, e thin, f heavier, g leaner. b (25-34) looks older than c (35-44); d (45-54) looks older than e (55-64). Same fault in paintings and posters. |
+| studio0028 | small flaw | Retired from new careers. d looks no older than c; e has a dark smudge under the lip; g is a big jump and larger in frame. Posters: a has one blank eye, d a ragged tuft on top, f a dark lump under the ear. |
+| studio2041 | small flaw | e face is smoother than d; only the hair carries the age. |
+| studio2043 | small flaw | a looks about 27; near-black brows with white hair at f and g. Close to pilot3005 in face. |
+
+Per-stage verdicts, ages and hashes are in `in-game-check-1229.json`. No game file was changed.
+
+---
+
 # Art review: #548 batches 1-3, studio2041-2043 (#575), pilot3001-3020
 
 Reviewed 231 paintings (33 identities x 7). Pass 170, advisory 39, hold 21, reject 1. Artistic verdicts are my visual review at full size and in seven-age strips in true age order (a=18-24 ... g=75+). The owner decides. Technical results are separate (automated-qc.json): all 231 files decode as 640x800 WebP.
