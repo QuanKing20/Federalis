@@ -97,7 +97,7 @@ function primMoved(C){const n=primSnap(C),o=C.psnap;if(!n||!o)return[];const sc=
  for(const x in n.t){if(x==="mo"||!PTERM[x])continue;const dl=(n.t[x]-(o.t[x]||0));const pts=dl*k;if(Math.abs(pts)>=.3)r.push([PTERM[x][0].toLowerCase(),pts])}
  // what the player's own measures do not explain is what the rest of the field did; without this line a falling share could be shown with nothing but gains
  const own=Object.keys(n.t).reduce((a,x)=>a+(n.t[x]-(o.t[x]||0))*k,0),rest=n.sh-o.sh-own,top=r.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3);
- if(Math.abs(rest)>=.3)top.push(["your rivals’ campaigns",rest]);return top}
+ if(Math.abs(rest)>=.3)top.push(["what your rivals did",rest]);return top}
 function moved(C){if(!C.snap)return[];const n=snapTerms(C),s1=G.me.p=="D"?1:-1,o=[];for(const k in n.t){const d=(n.t[k]-(C.snap.t[k]||0))*s1;if(Math.abs(d)>=.15)o.push([k,d])}return o.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3)}
 // Staff retain their age and name on payroll. Hiring does not consume election randomness.
 function hqRecruit(r){

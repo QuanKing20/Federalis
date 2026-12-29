@@ -287,7 +287,7 @@ function dangerWatch(C) {
     if (tide <= -.6) add(tide > -1.6 ? 1 : 2, `The national tide runs against your party, about ${f1(-tide)} points in this race.`, "You cannot change it. Offset it with ground game and name recognition at home.");
     const br = (G.dl || []).filter(d => d.by === "me" && d.st === "broken" && G.n.q - (d.end != null ? d.end : d.q) <= 24);
     if (br.length) add(br.length >= 3 ? 2 : 1, `You broke your word on ${br.length} deal${br.length > 1 ? "s" : ""}, such as your promise to ${String(br[br.length - 1].t || "a colleague").replace(/[.]+$/, "")}.`, "Colleagues who were let down recruit and fund challengers. Keep the next deals you make.");
-    if (pr.length) add(1, `${pr.length} platform promise${pr.length > 1 ? "s" : ""} with nothing behind ${pr.length > 1 ? "them" : "it"}: ${pr.map(x => CATS[x.k] || "an issue you named").join(", ")}.`, "A challenger can run an ad on it. File a bill or hold a town hall on the issue before election season.");
+    if (pr.length) add(1, `${pr.length} platform promise${pr.length > 1 ? "s" : ""} with nothing behind ${pr.length > 1 ? "them" : "it"}: ${pr.map(x => CATS[x.k] || "an issue you named").join(", ")}.`, "A challenger can run an ad on it. "+(execOff()?"Send a request, sign an order or raise the budget":"File a bill or hold a town hall")+" on the issue before election season.");
     const op = mainOpp(C);
     if (op && C.ph !== "prim") { const so = cs(C, op), strong = so.nid >= 45 || so.fav >= 8; add(strong ? 2 : so.nid >= 30 ? 1 : 0, strong ? `${op.nm} is a strong challenger: ${Math.round(so.nid)}% know the name.` : `${op.nm} is the challenger (${Math.round(so.nid)}% know the name).`, strong ? "Do not coast: fundraise, run record ads, keep the ground game up." : ""); }
     const pp = typeof pwPub === "function" ? pwPub(C) : null;
@@ -548,7 +548,7 @@ function cpRoadH() {
   const RK = { seat: 0, ss: 1, ush: 2, uss: 3, gov: 3, pres: 4 }, below = k => G.off >= 0 && held && RK[k] < RK[held];
   for (const k of CPLAD) {
     if (below(k)) continue;
-    if (k == "ss" && pch() != "SS" && held != "ss" && !(pch() == "SH" && G.sen.length && ltLimit())) continue; // a term-limited representative is shown the other chamber too
+    if (k == "ss" && G.off >= 0 && pch() != "SS" && held != "ss" && !(pch() == "SH" && G.sen.length && ltLimit())) continue; // a term-limited representative is shown the other chamber too
     if (k == "seat" && ["SS", "USH", "USS"].includes(pch())) continue;
     let o, lg, ups;
     try { o = officeFor(k); lg = legal(k); ups = ys.map(y => calNext(k, null, y) === y); } catch (e) { continue; }
