@@ -3857,7 +3857,7 @@ html body #main-content#main-content .mt2 .meeting-response .cho .cv-n{margin-to
 html body #main-content#main-content .mt2 .meeting-fact:is(.meeting-fact,#_#_#_){font-size:13px!important}}
 html body #main-content#main-content .mt2 .meeting-heading>div:is(div,#_#_#_),html body #main-content#main-content .mt2 .meeting-heading h2:is(h2,#_#_#_#_){max-width:none!important;flex:1 1 auto;min-width:0}
 /* "Leave it there" does what "End meeting" does at the top, so on a short window with many answers only the button stays */
-@media(max-height:760px){html body #main-content#main-content .mt2 .meeting-response .cho:has(>button:nth-child(4))>button[onclick="cvAct('leave')"]:is(button,#_#_#_#_){display:none!important}}
+@media(max-height:760px),(max-width:1100px) and (max-height:900px){html body #main-content#main-content .mt2 .meeting-response .cho:has(>button:nth-child(4))>button[onclick="cvAct('leave')"]:is(button,#_#_#_#_){display:none!important}}
 @media(max-height:680px){
 html body #main-content#main-content .mt2 .meeting-response:not(.meeting-offers) .cho:has(>button:nth-child(4)):not(:has(.lbg,details,section)):is(.cho,#_#_#_){grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important}
 html body #main-content#main-content .mt2 .meeting-response:not(.meeting-offers):not(:has(.cho-end))>h3:is(h3,#_#_#_){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -4683,7 +4683,7 @@ html body .shell #main-content#main-content[data-screen="Legislature"] .lgx-own 
 html body[data-shell="a"] .rail:hover:not(:has(:focus-visible)) .nv[data-key]:not([data-key=""]):not(:hover)::after{opacity:0!important}
 #main-content#main-content[data-screen="Legislature"] .lgx-biz .lgx-biz-main>.lgx-does:is(p,#_#_#_){margin:5px 0 0!important;font-size:15px!important;line-height:1.4!important;color:#1c1608!important;max-width:none!important}
 /* A meeting with five answers or more in a short window: the answers use the whole width in three columns (two in the narrowest), so none runs under the bottom bar. */
-@media(max-height:760px){
+@media(max-height:760px),(max-width:1100px) and (max-height:900px){
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-grid:is(div,#_#_#_#_#_#_#_){display:grid!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;column-gap:18px!important;row-gap:0!important}
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-dialogue:is(div,#_#_#_#_#_#_#_){display:contents!important}
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-person:is(aside,#_#_#_#_#_#_#_){grid-column:1!important;grid-row:1/4!important;align-self:start!important;margin:0!important;position:static!important}
@@ -4697,21 +4697,35 @@ html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .c
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-response .cho:is(div,#_#_#_#_#_#_#_){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px 10px!important}
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-response .cho>button:is(button,#_#_#_#_#_#_#_){padding:7px 12px!important;font-size:14.5px!important;line-height:1.25!important;min-height:0!important}
 }
-@media(max-height:760px) and (max-width:900px){
+@media(max-width:900px) and (max-height:900px){
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-response .cho:is(div,#_#_#_#_#_#_#_#_){grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-response .cho>button:nth-child(5):nth-last-child(-n+2):is(button,#_#_#_#_#_#_#_){grid-column:1/-1!important}
 }
-@media(max-height:760px) and (max-width:900px){
+@media(max-width:900px) and (max-height:900px){
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-fact:nth-child(n+3):is(div,#_#_#_#_#_#_#_#_){display:none!important}
 }
 /* where the window has the height, the portrait keeps the whole face */
-@media(min-width:901px) and (min-height:681px) and (max-height:760px){
+@media(min-width:901px) and (min-height:681px) and (max-height:760px),(min-width:901px) and (max-width:1100px) and (min-height:681px) and (max-height:900px){
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-grid:is(div,#_#_#_#_#_#_#_#_){grid-template-columns:200px minmax(0,1fr)!important}
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-portrait:is(div,#_#_#_#_#_#_#_#_){height:196px!important}
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"])) .meeting-transcript:is(div,#_#_#_#_#_#_#_#_){max-height:150px!important}
 }
 /* four answers in a short window stand two by two; four thin columns made long ones very tall */
-@media(max-height:760px) and (min-width:901px){
+@media(min-width:901px) and (max-height:760px),(min-width:901px) and (max-width:1100px) and (max-height:900px){
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(4):not([onclick="cvAct('leave')"])):not(:has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"]))) .meeting-response .cho:is(div,#_#_#_#_#_#_#_#_){grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html body #main-content#main-content .mt2:not(.mt-pick):has(.meeting-response .cho>button:nth-child(4):not([onclick="cvAct('leave')"])):not(:has(.meeting-response .cho>button:nth-child(5):not([onclick="cvAct('leave')"]))) .meeting-response .cho>button:is(button,#_#_#_#_#_#_#_#_){padding:8px 12px!important;font-size:14.5px!important;line-height:1.25!important;min-height:0!important}
+}
+/* The Chamber is rebuilt in two steps after every action, and the browser's own scroll anchoring then held on to the wrong part and threw the page thousands of pixels down. The game keeps the place itself. */
+html body .shell>.main:has(>main.view[data-screen="Legislature"]),html body .shell>.main:has(main.view[data-screen="Legislature"]){overflow-anchor:none!important}
+html body #main-content#main-content .cos-list:focus:is(div,#_#_#_){outline:none!important}
+html body #main-content#main-content .cos-list:focus-visible:is(div,#_#_#_){outline:3px solid #ecc77c!important;outline-offset:2px!important}
+/* Co-sponsors stand in one full-width row under the vote columns, up to three people across; in the right-hand column alone they left the left half of the bill empty. */
+@container bill-work (max-width:1075px) and (min-width:720px){
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp .cmp-col:nth-child(2):not(.cmp-co):is(div,#_#_#_){grid-row:2!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp .cmp-col.cmp-co:is(div,#_#_#_){grid-column:1/-1!important;grid-row:3!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp .cmp-foot:is(div,#_#_#_){grid-row:4!important}
+html body .shell #main-content#main-content .ch70-work .cmp .cmp-co>.cos-list:is(div,#_#_#_#_#_){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px 22px!important;align-items:start}
+html body .shell #main-content#main-content .ch70-work .cmp .cmp-co>.cos-list>:is(b,small,.row:not(.cmp-p)):is(*,#_#_#_#_#_){grid-column:1/-1!important}
+html body .shell #main-content#main-content .ch70-work .cmp .cmp-co>.cos-list>.cmp-p:is(div,#_#_#_#_#_){display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-items:start!important;column-gap:12px!important;row-gap:8px!important}
+html body .shell #main-content#main-content .ch70-work .cmp .cmp-co>.cos-list>.cmp-p>button:is(button,#_#_#_#_#_){grid-column:2!important;justify-self:start!important;margin:0!important}
 }

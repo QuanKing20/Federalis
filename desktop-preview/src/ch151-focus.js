@@ -170,6 +170,11 @@
         e = v.querySelector('button[onclick^="focusBill("]');
         if (e) return { el: e, scroll: true, anchor: e.closest(".bc") || e };
       }
+      /* A co-sponsor said yes and left the list: focus stays with the list (not on the next Ask, which could cost a slot by accident). */
+      if (/^cosAsk\s*\(/.test(oc)) {
+        e = v.querySelector(".cos-list");
+        if (e && visible(e)) return { el: e, scroll: false, still: true };
+      }
       /* The control is gone, for instance a request that was answered. Focus is parked, and the page stays where the player was reading. */
       e = v.querySelector("#lgx-filter");
       if (e) return { el: e, scroll: false, still: true };

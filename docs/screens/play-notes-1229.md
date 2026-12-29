@@ -35,6 +35,8 @@ double-click on a real PC, other states and offices.
 | A close-race card two years early, with nothing to do | Comes in the election year; a losing race still warns early |
 
 ## Still open
-- Telling a reporter about a case whose owner agreed can still cost public trust; the card shows the cost but not why.
-- Shortcut numbers beside the side menu look like counts while the pointer is over it.
 - Busy quarters: measured over three careers of twelve quarters, 0 to 7 open cards when each is answered, most in the first five. The card about a close race two years away is gone; the rest each ask for something real.
+- A trade or hand-over answer in a meeting is one long bold sentence without a plain second line; "73 Yea now, 68 after" does not say why votes fall.
+- The notice at the top right can cover a name or a button for a few seconds (co-sponsor list in small windows).
+- Stories choice cards: uneven heights and figures without meaning ("error rate is 22% and morale 65").
+- Elections: 8% name recognition beside a 24-point lead, "Ground game" unexplained, trail buttons below the fold at 1280.
