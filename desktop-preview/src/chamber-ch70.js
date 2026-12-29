@@ -143,7 +143,7 @@
         ledger.append(body);
       }
       ledger.append(el("p", "m ch70-none", "Nothing of this kind is recorded yet.")); ledger.querySelector(".ch70-none").hidden = true;
-      ledger.append(el("p", "m ch70-note", "Only dated entries the game stored appear here. The full roll-call list, with search, is in Voting record."));
+      ledger.append(el("p", "m ch70-note", "Your main votes and milestones. Every roll call is under Voting record."));
     }
     // A box with nothing in it stays out of the page: before the first act there is one empty state, and each panel joins once it has something to show.
     const me = G.me, rolls = (me.vs || []).reduce((a, n) => a + (n || 0), 0) || (typeof recOf === "function" ? recOf(me).length : 0), stones = tl && tl.querySelector("ol li");

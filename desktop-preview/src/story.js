@@ -203,3 +203,5 @@ function chrTick(){const ch=pch();if(!ch||!G.cm[ch]||!G.ld[ch])return;const X=G.
   for(const id of C.mem){const m=who(id);if(m&&m.p==ld.maj&&!cand.includes(id)&&cand.length<3&&!m.P)cand.push(id)}if(!cand.includes(0))cand.push(0);
   const old=prev!=null?who(prev):null,s=sxMake("chr",G.home,{c:{k:"p",id:cand.find(i=>i!=0)||0}},{ch,cid:C.id,cm:C.nm,cand:cand.slice(0,4),sup:{},work:0},`The ${C.nm} chair is open${old&&!members(ch).includes(old)?`: ${old.nm} is gone`:""}. The majority members on the committee decide who gets the gavel.`);
   s.t=STY.chr.title(s);sxLog(s,`${cand.slice(0,4).map(i=>(who(i)||{}).nm).join(", ")} are in the running.`);news(`Race for ${C.nm} chair opens`,`${cand.slice(0,4).map(i=>(who(i)||{}).nm).join(", ")} want the gavel in the ${CHN[ch]}.`)}}
+// Someone who never held office is starting out, not rebuilding: the label of the out-of-office file follows the career.
+Object.defineProperty(SXC.out,2,{get:()=>typeof G!=="undefined"&&G&&G.me&&G.me.cit&&!G.me.held?"Getting started":"Rebuilding",configurable:true});

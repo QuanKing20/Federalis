@@ -1,3 +1,11 @@
+## 2026-12-28: Office, Executive, Courts and History, from the screen checklist
+
+- **Office** (`office-desk.css`): a low header, a tight waiting list, the open matter stays beside the list while you scroll (sticky), the desk file in two full columns. A citizen's or organizer's decisions come before the path to the ballot. The order of the list and the optional orders at the top belong to the presidency work (PR 1052) and are not changed here.
+- **Executive** (`exec-desk.css`): decisions, then the levers as a row of cards; an opened lever uses the full width; cabinet four to a row. The strip of counts shows only when an order or a case exists.
+- **Courts** (`courts-desk.css`, `benchCols`, `ctChooseH` in govui.js): the whole bench is one row of posters grouped by philosophy; beside the headline, who picks the judges and whether a seat is open (federal line checked against U.S. Const. art. II sec. 2 and art. III sec. 1, archives.gov, opened 2026-12-28). Nominations and court decisions sit above the bench. A judge's method is written in plain words (`METHW`).
+- **History** (`history-desk.css`): the archive search sits above its entries; quarters out of office carry no approval line; someone who never held office is told so.
+- Tests: `tests/launcher-office-exec-courts-1302.test.js`.
+
 ## 2026-12-28: People and Stories, from the screen checklist
 
 - People: one band (the open chamber, its party balance, where you stand, up to six leaders), one filter row, then the list. The band follows the chamber tab. Your Circle lists people as chips; the drawn map opens under them and nobody falls outside it. Former officials are a card grid. Styles: `people-desk.css`.

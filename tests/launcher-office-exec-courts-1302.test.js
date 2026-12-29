@@ -61,8 +61,23 @@ test("History: someone who never held office gets no approval figure, and the se
     const p = await open(b, game, "citizen", 3); await go(p, "History"); await wait(600);
     const t = await p.evaluate(() => document.querySelector(".cp-record").textContent);
     assert.match(t, /You have not held office yet/); assert.doesNotMatch(t, /5\d%|stood at/); assert.deepEqual(p.errs, []);
-    const q = await open(b, game, "office", 12); await go(q, "History"); await wait(600);
+    const q = await open(b, game, "office", 12); await go(q, "History"); await wait(400);
+    await q.evaluate(() => document.querySelector("main.view .history-report .subnav button:not(.on)").click()); await wait(600);
     const r = await q.evaluate(() => { const y = e => e && e.getBoundingClientRect().top, L = document.querySelector("#al-list"); return { search: y(document.querySelector("#al-q")), list: y(L), text: L.innerText.length, bar: innerHeight }; });
     assert.ok(r.search != null && r.text > 80 && r.search < r.list && r.search < r.bar - 60, JSON.stringify(r)); assert.deepEqual(q.errs, []);
+  });
+});
+
+test("What the fresh reviewer found stays fixed: a President deals with Congress, look-alike news folds, the archive speaks plainly", async () => {
+  await run(30907, async (b, game) => {
+    const p = await open(b, game, "office", 3); await govern(p, 2);
+    const t = await p.evaluate(() => { const r = {}; tab = "Courts"; render(); CTV = "F"; render(); r.court = document.querySelector(".ct-top").innerText; tab = "Executive"; render(); document.querySelectorAll(".xg-acc").forEach(d => d.open = true); r.levers = document.querySelector(".xg-levers").innerText; tab = "History"; HSUB = "me"; render(); r.first = (document.querySelector(".cp-first") || {}).innerText || ""; return r; });
+    assert.doesNotMatch(t.court, /legislature|Draft a bill/); assert.doesNotMatch(t.levers, /[Ss]end to the legislature/); assert.match(t.first, /President of the United States, at/); assert.doesNotMatch(t.first, /President, Ohio/);
+    const q = await open(b, game, "office", 9);
+    const w = await q.evaluate(() => { tab = "History"; HSUB = "world"; render(); const e = [...document.querySelectorAll(".c104-event")], all = document.querySelector("main.view").innerText; const h = document.querySelector(".c104-controls").getBoundingClientRect().height; HSUB = "me"; return { n: e.length, map: e.every(x => x.querySelector(".c104-map svg")), odd: (all.match(/untagged|Retained|State tag/g) || []).length, h }; });
+    assert.ok(w.n >= 3 && w.map, "every entry has its picture: " + JSON.stringify(w)); assert.equal(w.odd, 0); assert.ok(w.h < 190, "the search is one row: " + w.h);
+    await q.evaluate(() => { const o = Object.keys(G.S).filter(x => x !== G.home).slice(0, 3), base = G.sx.st[0]; const add = o.map((st, i) => ({ ...structuredClone(base), id: 90000 + i, k: "clo", sc: st, t: "Plant " + i + " closes", log: [{ q: G.n.q, t: "Plant " + i + " closes." }], open: false, end: G.n.q, act: [], cast: base.cast })); G.sx.st = G.sx.st.concat(add); tab = "Stories"; render(); }); await q.waitForSelector(".ch67-feed li"); await wait(300);
+    const s = await q.evaluate(() => { const f = document.querySelector(".ch67-feed"); return { top: [...f.querySelectorAll("li>b")].filter(e => /^Plant \d closes/.test(e.textContent)).length, all: (f.textContent.match(/Plant \d closes/g) || []).length }; });
+    assert.equal(s.top, 1, "one headline for look-alike closings: " + JSON.stringify(s)); assert.ok(s.all >= 3, "none of them is lost"); assert.deepEqual(p.errs.concat(q.errs), []);
   });
 });

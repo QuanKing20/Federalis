@@ -177,10 +177,10 @@ function xgSwitch() {
 // Choosing a layout turns the older Executive desk preview off, because that one draws after the page and would cover this.
 const xgSet = v => { if (typeof stSet === "function") { if (v && ST.ex2) stSet("ex2", 0, true); stSet("exg", v); } };
 const xgBudgetOpen = X => { const B = X.E.bud; return !!(X.l && B && B.st && B.l === X.l && B.fy); };
-const xgBudgetHint = X => { const B = X.E.bud; return !xgBudgetOpen(X) ? "No budget is open this quarter" : B.st === "done" ? `FY${B.fy} budget settled` : `FY${B.fy} · ${B.st === "talks" ? "negotiating with the legislature" : "being drafted"}`; };
+const xgBudgetHint = X => { const B = X.E.bud; return !xgBudgetOpen(X) ? "No budget is open this quarter" : B.st === "done" ? `FY${B.fy} budget settled` : `FY${B.fy} · ${B.st === "talks" ? `negotiating with ${G.off === 2 ? "Congress" : "the legislature"}` : "being drafted"}`; };
 function xgProgramHint(X) {
   const R = G.bills.filter(b => b.req && b.lvl === X.l && b.st !== "dead" && b.st !== "law").length;
-  return `${R} request${R === 1 ? "" : "s"} in the legislature · ${X.desk.length} bill${X.desk.length === 1 ? "" : "s"} awaiting signature`;
+  return `${R} request${R === 1 ? "" : "s"} in ${G.off === 2 ? "Congress" : "the legislature"} · ${X.desk.length} bill${X.desk.length === 1 ? "" : "s"} awaiting signature`;
 }
 const xgOrdersActive = X => X.E.ord.filter(o => o.st === "active" && o.l === X.l).length;
 

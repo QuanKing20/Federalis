@@ -215,23 +215,22 @@ function ch104Filtered(all){
 }
 function ch104Stats(all){
  const notable=all.filter(e=>e.w>=2).length,player=all.filter(e=>e.ids.includes(0)).length,states=new Set(all.map(e=>e.st).filter(Boolean)).size;
- return `<div class="c104-stats"><div><strong>${all.length}</strong><span>Retained entries</span></div><div><strong>${notable}</strong><span>Notable / landmark</span></div><div><strong>${player}</strong><span>Involving you</span></div><div><strong>${states}</strong><span>States with tagged events</span></div></div>`;
+ return `<div class="c104-stats"><div><strong>${all.length}</strong><span>entries</span></div><div><strong>${notable}</strong><span>stood out</span></div><div><strong>${player}</strong><span>involve you</span></div><div><strong>${states}</strong><span>states</span></div></div>`;
 }
 function ch104Select(id,label,options,value,handler){
  return `<label for="${id}">${label}<select id="${id}" aria-label="${esc(label)}" onchange="${handler}">${options.map(([v,l])=>`<option value="${esc(String(v))}"${String(v)===String(value)?" selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
 }
 function ch104Controls(){
  const all=ch104All(),years=[...new Set(all.map(e=>alYear(e.q)))].sort((a,b)=>b-a),states=Object.keys(G.S).sort((a,b)=>sn(a).localeCompare(sn(b)));
- return `<section class="c c104-controls" aria-label="Archive filters"><div class="c104-intro"><h3>Historical archive</h3><p>Search the world's retained political record. Older entries summarized by the game are not full searchable records.</p></div>${ch104Stats(all)}
- <div class="c104-filtergrid"><label class="c104-search" for="al-q">Search the archive<input id="al-q" type="search" aria-label="Search the archive" data-k="alq" value="${esc(ALQ)}" placeholder="Names, laws, places, or quarter" oninput="ch104Search(this.value)"></label>
- ${ch104Select("c104-kind","Category",[["all","All categories"],...Object.entries(ALK).map(([k,v])=>[k,v[0]])],ALF,"alSet('f',this.value)")}
- ${ch104Select("al-s","State tag",[["","All states / untagged"],...states.map(s=>[s,sn(s)+(s===G.home?" (home)":"")])],ALS_,"alSet('s',this.value)")}
+ return `<section class="c c104-controls" aria-label="Archive filters"><div class="c104-intro"><h3>Historical archive</h3><p>What the country has done since you started: elections, laws, vetoes and rulings.</p></div>${ch104Stats(all)}
+ <div class="c104-filtergrid"><label class="c104-search" for="al-q">Search<input id="al-q" type="search" aria-label="Search the archive" data-k="alq" value="${esc(ALQ)}" placeholder="Names, laws, places, or quarter" oninput="ch104Search(this.value)"></label>
+ ${ch104Select("al-s","State",[["","All states"],...states.map(s=>[s,sn(s)+(s===G.home?" (home)":"")])],ALS_,"alSet('s',this.value)")}
  ${ch104Select("c104-year","Year",[["","All years"],...years.map(y=>[y,String(y)])],CH104_YEAR,"ch104Filter('year',this.value)")}
+ <details class="c104-more"${ALF!=="all"||ALW>2||CH104_SORT!=="new"||CH104_PART?" open":""}><summary>More filters</summary><div> ${ch104Select("c104-kind","Category",[["all","All categories"],...Object.entries(ALK).map(([k,v])=>[k,v[0]])],ALF,"alSet('f',this.value)")}
  ${ch104Select("c104-weight","Significance",[[1,"All entries"],[2,"Notable and landmark"],[3,"Landmark only"]],ALW,"alSet('w',Number(this.value))")}
  ${ch104Select("c104-sort","Order",[["new","Newest first"],["old","Oldest first"]],CH104_SORT,"ch104Filter('sort',this.value)")}
- <label class="c104-check"><input id="c104-player" type="checkbox" aria-label="Involving me only" ${CH104_PART?"checked":""} onchange="ch104Filter('player',this.checked)"> Involving me only</label>
- <button class="s" id="c104-reset" onclick="ch104Reset()">Clear filters</button></div>
- <p class="c104-tags">State tags show only locations explicitly recorded on events; untagged events remain in the all-states view.</p></section>`;
+ <label class="c104-check"><input id="c104-player" type="checkbox" aria-label="Involving me only" ${CH104_PART?"checked":""} onchange="ch104Filter('player',this.checked)"> Involving me only</label></div></details>
+ <button class="s" id="c104-reset" onclick="ch104Reset()">Clear filters</button></div></section>`;
 }
 function ch104Reset(){ALF="all";ALQ="";ALS_="";ALW=1;CH104_YEAR="";CH104_PART=false;CH104_SORT="new";CH104_PAGE=0;render()}
 function ch104Filter(k,v){if(k==="year")CH104_YEAR=v;else if(k==="sort")CH104_SORT=v;else if(k==="player")CH104_PART=v;CH104_PAGE=0;ch104Update()}
@@ -244,9 +243,9 @@ function ch104List(){
  const nav=`<div class="c104-pagination"><button class="s" id="c104-prev" onclick="ch104Move(-1)" ${page===0?"disabled":""}>Previous</button><span>Page ${page+1} of ${pages}</span><button class="s" id="c104-next" onclick="ch104Move(1)" ${page===pages-1?"disabled":""}>Next</button></div>`;
  // The global record summary counts only retained rows. No inferred geography or outcomes.
  const chart=`<details class="c104-breakdown"><summary>Category breakdown</summary>${Object.entries(ALK).map(([k,v])=>`<div class="c104-barline"><span>${esc(v[0])}</span><div class="c104-track" aria-hidden="true"><i style="width:${rows.length?100*(counts[k]||0)/rows.length:0}%"></i></div><b>${counts[k]||0}</b></div>`).join("")}</details>`;
- const cards=shown.map(e=>{const k=ALK[e.k]||[e.k,"map"];return `<article class="c104-event w${e.w}" data-event-id="${esc(String(e.i))}"><div class="c104-meta"><time>${esc(alQ(e.q))}</time><span>${esc(k[0])}</span><span>${esc(e.st?sn(e.st):"No state tag")}</span><span>${e.w>=3?"Landmark":e.w===2?"Notable":"Routine"}${e.arc?" · Archived":""}</span></div><p>${esc(e.t)}</p>${e.ids.length?`<div class="c104-people">${e.ids.map(id=>id===0?'<span class="pill">You</span>':who(id)?`<button class="s sm" onclick="openPro(${Number(id)})">${esc(alNm(id))}</button>`:'<span class="m">Former official</span>').join("")}</div>`:""}</article>`}).join("");
+ const cards=shown.map(e=>{const k=ALK[e.k]||[e.k,"map"];return `<article class="c104-event w${e.w}" data-event-id="${esc(String(e.i))}">${e.st&&typeof castState=="function"?`<span class="c104-map" aria-hidden="true">${castState(e.st)}</span>`:`<span class="c104-map" aria-hidden="true">${ic(k[1],26)}</span>`}<div class="c104-meta"><time>${esc(alQ(e.q))}</time><span>${esc(k[0])}</span><span>${esc(e.st?sn(e.st):"National")}</span><span>${e.w>=3?"Landmark":e.w===2?"Notable":"Routine"}${e.arc?" · Archived":""}</span></div><p>${esc(e.t)}</p>${e.ids.length?`<div class="c104-people">${e.ids.map(id=>id===0?'<span class="pill">You</span>':who(id)?`<button class="s sm" onclick="openPro(${Number(id)})">${esc(alNm(id))}</button>`:'<span class="m">Former official</span>').join("")}</div>`:""}</article>`}).join("");
  const sm=alView().sm,smT=sm?Object.keys(sm).sort().map(d=>`${d}s: ${Object.values(sm[d]).reduce((a,b)=>a+b,0)}`).join(", "):"";
- return `<div class="c104-resulthead"><h3 id="c104-results" tabindex="-1" aria-live="polite">${rows.length} matching ${rows.length===1?"entry":"entries"}</h3><span>${rows.length?`Showing ${from+1}–${from+shown.length} of ${rows.length}`:"No matching entries"}</span></div>${chart}${nav}<div class="c104-events">${cards||'<p class="c104-empty">No retained entries match these filters. Clear filters or broaden your search.</p>'}</div>${smT?`<p class="m">Earlier landmarks retained only as summary counts: ${esc(smT)}.</p>`:""}`;
+ return `<div class="c104-resulthead"><h3 id="c104-results" tabindex="-1" aria-live="polite">${rows.length} matching ${rows.length===1?"entry":"entries"}</h3><span>${rows.length?`Showing ${from+1}–${from+shown.length} of ${rows.length}`:"No matching entries"}</span></div>${chart}${nav}<div class="c104-events">${cards||'<p class="c104-empty">Nothing matches. Clear the filters or try another word.</p>'}</div>${smT?`<p class="m">Older landmarks, counted by decade: ${esc(smT)}.</p>`:""}`;
 }
 function ch104HomeDossier(){
  const g=G.gov;
@@ -304,7 +303,7 @@ function vHist(){return`<section class="economic-report institutional-report his
 let VQ="",VT="all",VL=25;const VTS=[["all","All votes"],["1","Yea"],["0","Nay"],["2","Present"],["3","Not Voting"],["split","Against your party"],["own","On your own bills"],["law","Became law"]];
 function vrList(rec=recOf(G.me)){const q=VQ.trim().toLowerCase(),f=rec.filter(r=>(!q||String(r.t).toLowerCase().includes(q))&&(VT=="all"||(VT=="split"?r.u===0:VT=="own"?!!r.own:VT=="law"?r.st=="law":String(r.y)==VT))),sh=f.slice(0,VL);
  if(!rec.length)return"<p class='m'>No roll calls yet. Your votes will be recorded here for as long as you serve.</p>";if(!f.length)return"<p class='m'>No matching votes. Try another title or clear the filters.</p>";
- return sh.map(r=>`<div class="vr"><b class="${r.y==1?"y":"nn"}">${["NAY","YEA","PRESENT","NOT VOTING"][r.y]||"NAY"}</b><span style="flex:1">${esc(r.t)}${r.own?" <small class='m'>(your bill)</small>":""}</span><small class="m">${r.u===0?"against your party · ":""}${r.st=="law"?"became law · ":r.st=="dead"?"failed · ":""}${qlab(r.q)}</small></div>`).join("")+`<small class="m" style="display:block;margin-top:6px">Showing ${sh.length} of ${f.length}${rec.length>f.length?` (${rec.length} recorded)`:""}.</small>${f.length>sh.length?`<button class="s" onclick="VL+=25;vrUpd()">Show more</button>`:""}`}
+ return sh.map(r=>`<div class="vr"><b class="${r.y==1?"y":"nn"}">${["NAY","YEA","PRESENT","NOT VOTING"][r.y]||"NAY"}</b><span style="flex:1">${esc(r.t)}${r.own?" <small class='m'>(your bill)</small>":""}</span><small class="m">${r.u===0?"against your party · ":""}${r.st=="law"?"became law · ":r.st=="dead"?(r.own&&r.y==1&&(G.ms||[]).some(m=>/first bill passed/i.test(m.t)&&m.q===qlab(r.q))?"passed here, died later · ":"did not become law · "):""}${qlab(r.q)}</small></div>`).join("")+`<small class="m" style="display:block;margin-top:6px">Showing ${sh.length} of ${f.length}${rec.length>f.length?` (${rec.length} recorded)`:""}.</small>${f.length>sh.length?`<button class="s" onclick="VL+=25;vrUpd()">Show more</button>`:""}`}
 function vrClear(){
  const search=document.getElementById("vq"),filter=document.getElementById("vt");
  search.value="";filter.value="all";vrSet();search.focus();

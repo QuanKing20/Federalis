@@ -570,9 +570,11 @@ function officeStandingH(ap,w){
    <div><small>Track record</small><b>${sg(G.trk||0)}</b><span>${(G.trk||0)>1?"seen as effective":(G.trk||0)<-1?"failures noticed":"not yet established"}</span></div>
   </div>
   <p class="m office-drivers">${drv.length?`What moves it: ${drv.map(x=>`${esc(OFFICE_DRIVER[x[0]]||x[0])} ${sg(x[1])}`).join(" · ")}.`:"No record yet. Your first votes and promises will shape it."}</p></section>`}
+// The chosen issues by name on the closed box, so it says something before it is opened.
+function platSay(){const P=(G.plat||[]).filter(k=>CATS[k]);return P.length?`${esc(P.map(k=>CATS[k]).join(", ").replace(/^./,c=>c.toUpperCase()))} · ${typeof platCountH=="function"?platCountH():P.length+" of 3"}`:"Choose up to three issues"}
 function officePlatformH(){
  G.plat=G.plat||[];
- return`<details class="c office-platform"><summary><span>Your platform</span><b>${G.plat.length} of 3</b></summary><p class="m">Choose up to three issues you promised to work on. Voters hold you to them.</p>${platChips()}</details>`}
+ return`<details class="c office-platform"><summary><span>Your platform</span><b>${platSay()}</b></summary><p class="m">Choose up to three issues you promised to work on. Voters hold you to them.</p>${platChips()}</details>`}
 function officeStaffH(){
  const inc=OFFB[G.off]||0,pay=SAL*(G.stf||0),run=G.stf?Math.floor((G.bud||0)/pay):0;
  return`<section class="c office-staff"><h3>Staff and budget</h3>${typeof payTxt=="function"&&payTxt(G.off)?`<p class="m office-pay">${payTxt(G.off)}</p>`:""}<div class="row"><span>${G.stf||0} of ${STAFFMAX} staff ${hp("stf")}<br><small class="m">+${omny(inc)} a quarter · salaries ${omny(pay)}${G.stf?` · ${run} quarter${run===1?"":"s"} of payroll in the bank`:" · no payroll yet"}</small></span></div><p class="m office-staff-note">Each staffer adds a schedule slot and room to prepare one more ${G.off===1||G.off===2?"request to the legislature":"bill"} a quarter — ${slotMax()} slots and ${fileMax()} ${G.off===1||G.off===2?"requests":"bills"} at present.${G.stf?" The chief of staff writes your briefing; the district office answers letters while you are on the floor.":" Without staff you write your own briefing and answer every letter yourself."}</p><button class="s" onclick="hire()" ${G.stf>=STAFFMAX||!inc?"disabled":""} title="${G.stf>=STAFFMAX?"Your office is fully staffed.":!inc?"You hold no office, so there is no payroll.":""}">Hire a staffer (${omny(SAL)}/qtr)</button> <button class="s" onclick="letGo()" ${G.stf?"":"disabled"} title="${G.stf?"":"You have no staff to let go."}">Let one go</button></section>`}
@@ -637,7 +639,7 @@ function vCit(){const me=G.me,h=h0(),d=me.dst,dk=d?DK.find(x=>x.k==d.ar)||DK[1]:
  </div><aside class="office-rail">
   <section class="c"><h3>Grassroots network</h3>${citMeters()}<p class="m">Hover a bar for what it measures. Standing is earned in the field: nothing here can be bought outright.</p></section>
   ${officePlatformH()}
-  <section class="c office-district-note"><h3>Your district</h3><p class="m">${d?`${esc(d.nm)}: ${dAn(dk.n,1)} district. `:""}${h.u!=null?`Unemployment is ${f1(h.u)}%, average pay ${f1(h.w)}k.`:""}</p><p class="m" style="margin-bottom:0">Composition and income shape what your neighbors ask of you.</p></section>
+  <section class="c office-district-note"><h3>Your district</h3><p class="m">${d?`${esc(d.nm)}: ${dAn(dk.n,1)} district. `:""}${h.u!=null?`Unemployment is ${f1(h.u)}%, average pay $${f1(h.w)}k.`:""}</p><p class="m" style="margin-bottom:0">Composition and income shape what your neighbors ask of you.</p></section>
   ${officePressH()}
  </aside></div>`}
 const guideCitH=()=>"";
@@ -657,7 +659,7 @@ function vOf(){
 // ---- People and dossiers
 let PCH="",PPF="all",PRF="all",PSORT="role";
 const personTrust=m=>(m.rel||0)>=15?"friendly":(m.rel||0)<=-15?"wary":"neutral";
-function personCardH(m,title,former=false,priority=false){const tr=personTrust(m),relationship=m.rel||0;return `<button type="button" class="k s person-card" data-person="${m.id}" data-party="${m.aff==="I"?"I":m.p}" data-trust="${tr}" onclick="openPro(${m.id})" aria-label="Open dossier for ${esc(m.nm)}" aria-description="${trustLabel(relationship)}" data-t="${trustTip(relationship)}"><span class="person-art">${portrait(m,110,priority?"priority":"")}</span><span class="person-info"><span class="person-name">${PB(m.p)} ${esc(m.nm)}</span><small class="person-role">${esc(title)}${!former&&m.st?" · "+esc(m.st):""}</small><small class="person-background">${esc(m.job||"Public life")}</small><span class="person-relationship">${rbar(relationship,false)}<small>${esc(relLbl(m))}${m.rv?" · rival":""}</small></span>${former?"":chTagH(m)}</span>${lvCardH(m,{row:1})}</button>`}
+function personCardH(m,title,former=false,priority=false){const tr=personTrust(m),relationship=m.rel||0;return `<button type="button" class="k s person-card" data-person="${m.id}" data-party="${m.aff==="I"?"I":m.p}" data-trust="${tr}" onclick="openPro(${m.id})" aria-label="Open dossier for ${esc(m.nm)}" aria-description="${trustLabel(relationship)}" data-t="${trustTip(relationship)}"><span class="person-art">${portrait(m,110,priority?"priority":"")}</span><span class="person-info"><span class="person-name">${PB(m.p)} ${esc(m.nm)}</span><small class="person-role">${esc(title)}${!former&&m.st?" · "+esc(m.st):""}</small><small class="person-background">${esc(m.job||"Public life")}</small><span class="person-relationship">${former&&!relationship&&!(m.mem||[]).length?"":rbar(relationship,false)}<small>${esc(relLbl(m))}${m.rv?" · rival":""}</small></span>${former?"":chTagH(m)}</span>${lvCardH(m,{row:1})}</button>`}
 // Who actually stands with you, who stands against you, and what is on the record. Every
 // line reads a relationship the game already keeps: a distribution of trust, the members at
 // each end of it, the alliances on the books, the rivalries, and the dated memories that
