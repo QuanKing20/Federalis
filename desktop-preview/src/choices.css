@@ -153,3 +153,5 @@ body.rm #main-content#main-content .chr>*{animation:none}
 
 /* The cost of an answer always stands on its own line under the name, whatever the length of the name (display:table above). */
 @media (max-height:760px){#main-content#main-content[data-screen="Stories"] .dec .opts>.chx>button{padding-top:7px!important;padding-bottom:3px!important}#main-content#main-content[data-screen="Stories"] .dec .chx .opt-cost{margin-top:2px!important;padding-block:0!important}#main-content#main-content[data-screen="Stories"] .dec .opts>.chx>.chx-f{padding-bottom:7px!important}}
+/* how well an argument fits, or what an answer costs (court cases): its own line under the name, on every page */
+#main-content#main-content .chx>button>.opt-fit{display:block!important;margin-top:4px!important;font-size:calc(13px*var(--ts,1))!important;font-weight:600!important;line-height:1.35!important;color:#5b4413!important}
