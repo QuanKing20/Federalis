@@ -22,8 +22,8 @@ function ppPal(m){
  if(m.aff==="I"||m.ind||m.jlv||m.cn||m.ent)return "N";
  if(!m.P&&m.id!=null&&ppStaff(m))return "N";
  return m.p==="D"||m.p==="R"?m.p:"N"}
-// The opening: gray until the party step has been reached once (NG.pk), then the colors of the party.
-const ppNew=()=>!(NG.prm||NG.pk||MN.step>=2)?"U":NG.pa==="I"?"N":NG.pa;
+// The opening: gray until a party has been picked (ngPicked, menu.js), then the colors of the party.
+const ppNew=()=>!ngPicked()?"U":NG.pa==="I"?"N":NG.pa;
 // sz: from 600 on the picture is shown larger than it is, and the X version of the same colors keeps its edges sharp.
 const ppSrc=(f,p,sz)=>ppOn()?`assets/posters/${f}.svg#${PP_PAL[p]?p:"N"}${sz>=600?"X":""}`:`assets/portraits/${f}.webp`;
 const ppAttr=p=>ppOn()?`data-pp="${p}" `:"";

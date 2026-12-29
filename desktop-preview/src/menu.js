@@ -86,7 +86,8 @@ function ngTimeline(){
 function ngAgeHelp(){
  return NG.age<MINAGE.seat?"Begin as a citizen or organizer. You can run for a state legislative seat at "+MINAGE.seat+".":"Your portrait ages with you. You can start in office or build support first.";
 }
-function ngAge(el){NG.age=+el.value;if(NG.age<MINAGE.seat&&NG.start==="office")NG.start="citizen";
+function ngAge(el){NG.age=+el.value;if(NG.age<MINAGE.seat&&NG.start==="office"){NG.start="citizen";NG.st0=1}else if(NG.age>=MINAGE.seat&&NG.st0){if(NG.start==="citizen")NG.start="office";NG.st0=0} // too young for a seat: the seat comes back with the years
+
  const strip=$("ng-timeline");if(strip)strip.innerHTML=ngTimeline();const hint=$("ng-age-help");if(hint)hint.textContent=ngAgeHelp();const l=$("ng-agev");if(l)l.textContent=NG.age;el.style.setProperty("--p",(el.value-el.min)/(el.max-el.min)*100+"%");pvUp();if(pfOn()){pfgUp();const p=$("pf-identity-preview");if(p)p.innerHTML=ngPort(112,0,1)}}
 function ngNm(el){MN.wip=1;NG.nm=el.value;const b=$("wnext");if(b)b.disabled=!NG.nm.trim();pvUp()}
 function ngName(){NG.n++;NG.nm=rndName(NG.app.g,NG.n);const i=$("ng-nm");if(i)i.value=NG.nm;navUp();pvUp()}
@@ -98,9 +99,9 @@ const stOf=x=>x[4]>=.4?1:x[4]<=-.25?-1:0;
 // Before choosing a party the player is told what the national environment is at the start (the same formula the vote model uses, with the
 // nation's starting figures) and what a midterm year would cost the party in the White House.
 function setupTideH(){const n={u:4,mood:0,pp:"R"},a=natTide(n,2028).s*TWS.seat,m=natTide(n,2030).s*TWS.seat;return`<p class="m ng-tide">${a<.25?"At the start the national environment is neutral for a legislative race":`At the start voters lean ${a.toFixed(1)} points toward the Democrats in a legislative race`}. It moves with unemployment and the national mood. The Republicans hold the White House, and a midterm year (the first is 2030) would cost them about ${m.toFixed(1)} points more before the economy is counted.</p>`}
-function ngParty(p){NG.pa=p;NG.cp=p=="I"?(posIdeo(NG.pos)<=0?"D":"R"):p;if(NG.idn!="custom"&&!IDN[p].some(x=>x[0]==NG.idn)){const d=IDN[p][p=="R"?1:2];NG.idn=d[0];NG.pos=d[3].slice();NG.sty=stOf(d)}stpUp();pvUp()}
+function ngParty(p){NG.paOk=1;NG.pa=p;NG.cp=p=="I"?(posIdeo(NG.pos)<=0?"D":"R"):p;if(NG.idn!="custom"&&!IDN[p].some(x=>x[0]==NG.idn)){const d=IDN[p][p=="R"?1:2];NG.idn=d[0];NG.pos=d[3].slice();NG.sty=stOf(d)}stpUp();pvUp()}
 function ngCp(c){NG.cp=c;stpUp();pvUp()}
-function ngIdn(id){const x=IDN_ALL.find(y=>y[0]==id);if(!x)return;NG.idn=id;NG.pos=x[3].slice();NG.sty=stOf(x);NG.pa=IDN.I.includes(x)?"I":IDN.D.includes(x)?"D":"R";NG.cp=NG.pa=="I"?(posIdeo(NG.pos)<=0?"D":"R"):NG.pa;stpUp();pvUp()}
+function ngIdn(id){const x=IDN_ALL.find(y=>y[0]==id);if(!x)return;NG.paOk=1;NG.idn=id;NG.pos=x[3].slice();NG.sty=stOf(x);NG.pa=IDN.I.includes(x)?"I":IDN.D.includes(x)?"D":"R";NG.cp=NG.pa=="I"?(posIdeo(NG.pos)<=0?"D":"R"):NG.pa;stpUp();pvUp()}
 function ngPol(i,v){NG.pos[i]=v;NG.idn="custom";wzMark("pol"+i,v);const l=$("pl-"+i);if(l)l.textContent=POL[i][3][stanceOf(v)];wzMark("idn","custom");const s=$("bsum");if(s)s.innerHTML=bsumH();pvUp()}
 function ngPolKey(e,i,v){const delta={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!delta)return;e.preventDefault();const next=((v+2+delta+5)%5)-2;ngPol(i,next);if(hasDom())document.querySelector('[data-g="pol'+i+'"][data-v="'+next+'"]')?.focus()}
 function ngSty(v){NG.sty=v;wzMark("sty",v);pvUp()}
@@ -208,18 +209,21 @@ function keptHint(){if(G||typeof SB==='undefined'||!SB.enabled)return '';const a
 function keptFullNote(){return typeof saveBrowserFull==='function'&&saveBrowserFull()?saveBrowserFullText():''}
 function keptNoteText(){if(G||typeof SB==='undefined'||!SB.enabled)return '';const a=SB.metas&&SB.metas.A;return a&&!a.bad&&a.nm?' · Your saved career, '+a.nm+', will be kept automatically. Find it under Load career.':''}
 function navH(){const s=MN.step,ok=pfOn()?(ngHasPortrait()&&(s===0||!!NG.nm.trim())):!!NG.nm.trim();return`<button class="s" onclick="${s?"wzGo(-1)":"mnGo('main')"}">${s?"← Back":"← Menu"}</button><span class="sp"></span><small>Step ${s+1} of ${WST.length}${s===WST.length-1?esc(keptNoteText()):""}</small>${s<WST.length-1?`<button id="wnext" onclick="wzGo(1)"${ok?"":" disabled"}>Continue →</button>`:`<button class="big" id="wnext" onclick="wzBegin()"${ok&&!keptFullNote()?"":" disabled"}>Begin your career</button>`}${s===WST.length-1&&keptFullNote()?`<small class="m" role="alert" style="flex-basis:100%">${esc(keptFullNote())} <button class="s" onclick="mnGo('load')">Open Load career</button></small>`:""}`}
-function wzAllowed(n){if(pfOn()){if(n>0&&!ngHasPortrait())return 0;if(n>1&&!NG.nm.trim())return 1}else if(n>0&&!NG.nm.trim())return 0;return n}
+function wzAllowed(n){if(pfOn()){if(n>0&&!ngHasPortrait())return 0;if(n>1&&!NG.nm.trim())return 1}else if(n>0&&!NG.nm.trim())return 0;if(n>2&&!ngPicked())return 2;return n}
+// A party is a choice: nothing is filled in for the player, and the poster stays gray until one is pressed (posters.js ppNew).
+const ngPicked=()=>!!(NG.paOk||NG.prm||MN.step>2);
 function wzGo(d){MN.wip=1;const n=MN.step+d;if(n<0||n>=WST.length)return;wzSet(n)}
-function wzSet(n){n=wzAllowed(n);const e=n!==MN.step&&hasDom()&&$("stp");if(e)e.scrollTop=0;MN.step=n;if(n>=2)NG.pk=1;if(n===5)MN.rv=0;render()} // a new page opens at its top
+function wzSet(n){n=wzAllowed(n);const e=n!==MN.step&&hasDom()&&$("stp");if(e)e.scrollTop=0;MN.step=n;if(n>2)NG.paOk=1;if(n===5)MN.rv=0;render()} // a new page opens at its top
 const partyLab=()=>NG.pa=="I"?"Independent":NG.pa=="D"?"Democrat":"Republican";
 function cfgOf(){const pos=NG.pos.slice();return{start:NG.start||"office",st:NG.st,pt:effP(),aff:NG.pa=="I"?"I":"",sd:NG.sd,se:NG.se,nm:NG.nm,ix:ixOf(pos),bg:NG.bg,app:{...NG.app,...(pfOn()?{pid:(ngMe(),NG.app.pid)}:{})},age:NG.age,pos,idn:NG.idn,pri:NG.pri.slice(),grp:grpOf(pos),loy:-NG.sty*.12,rsk:NG.sty*.12}}
 // starting a career never silently replaces a running one: the player is asked, and can save it first
-function wzBegin(ok){if(keptFullNote()){msg=keptFullNote();render();return}if(wzAllowed(WST.length-1)!==WST.length-1){MN.step=wzAllowed(WST.length-1);render();return}if(G&&ok!==1){MN.on=1;MN.v="ask";MN.ask="replace";render();return}
+function wzBegin(ok){NG.paOk=1; // Begin is only offered on the last page, after the party page
+ if(keptFullNote()){msg=keptFullNote();render();return}if(wzAllowed(WST.length-1)!==WST.length-1){MN.step=wzAllowed(WST.length-1);render();return}if(G&&ok!==1){MN.on=1;MN.v="ask";MN.ask="replace";render();return}
  try{localStorage.setItem("rpsLast",JSON.stringify({...NG,app0:null}))}catch(e){}
  MN.on=0;MN.v="main";MN.step=0;MN.wip=0;newGame(cfgOf())}
 function lastCfg(){try{return JSON.parse(localStorage.getItem("rpsLast")||"null")}catch(e){return null}}
 function startFresh(){if(typeof p102Ensure==="function")p102Ensure(true);NG=NGD();MN.step=0;MN.tab="Face";MN.wip=0;mnGo("new")}
-function startReuse(){if(typeof p102Ensure==="function")p102Ensure(true);const o=lastCfg();if(!o)return startFresh();NG=Object.assign(NGD(),o,{sd:""});NG.app0={...NG.app};NG.keep=NG.app.pid;if(pfOn()&&pfIdx().has(NG.app.pid)){NG.pl=1}NG.seed0=o.seed0||NG.seed0;MN.step=0;MN.tab="Face";MN.wip=1;mnGo("new")}
+function startReuse(){if(typeof p102Ensure==="function")p102Ensure(true);const o=lastCfg();if(!o)return startFresh();NG=Object.assign(NGD(),o,{sd:""});NG.paOk=1;NG.app0={...NG.app};NG.keep=NG.app.pid;if(pfOn()&&pfIdx().has(NG.app.pid)){NG.pl=1}NG.seed0=o.seed0||NG.seed0;MN.step=0;MN.tab="Face";MN.wip=1;mnGo("new")}
 function mnNew(){if(lastCfg())mnGo("newchoice");else startFresh()}
 function newChoiceH(){const o=lastCfg();return`<div class="mn"><button class="s back" onclick="mnGo('main')">← Back</button><div class="pane" style="width:min(760px,94vw)"><h2>New career</h2><p class="m">Start from a blank page, or begin again from the character you created last time.</p>
  <div class="fgrid g2" style="margin-top:18px"><button class="opt" onclick="startFresh()" style="align-items:center;text-align:center;padding:26px 18px"><div style="font-size:42px;color:#c9a24e">✦</div><b style="font-size:20px">Create a new character</b><small>A new face, a blank name and default beliefs.</small></button>

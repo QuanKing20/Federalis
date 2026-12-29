@@ -42,7 +42,7 @@ test("your own staff has no party color, and drawing a face creates nothing", ()
 
 test("a new character has no party color until a party is chosen", () => {
   const run = wiz(); run("ngPid('pilot3009');NG.pa='R';NG.prm=null;MN.step=0"); assert.equal(run("ppNew()"), "U", "gray until the party step: plum would say independent"); assert.match(run("ngPort(200)"), /data-pp="U" src="assets\/posters\/pilot3009\w\.svg#N"/);
-  run("MN.step=2"); assert.equal(run("ppNew()"), "R"); assert.match(run("cwStage()"), /pilot3009\w\.svg#R/); run("NG.pa='I'"); assert.equal(run("ppNew()"), "N");
+  run("MN.step=2"); assert.equal(run("ppNew()"), "U", "still gray on the party page until one is pressed"); run("NG.nm='Dana Reyes'"); assert.equal(run("wzAllowed(5)"), 2); run("ngParty('R')"); assert.equal(run("ppNew()"), "R"); assert.match(run("cwStage()"), /pilot3009\w\.svg#R/); run("NG.pa='I'"); assert.equal(run("ppNew()"), "N");
 });
 
 test("Settings switches to the paintings and back, and everybody keeps the same face", () => {
@@ -89,7 +89,7 @@ test("the large portrait uses the sharp version, and the chosen face can be seen
 
 test("a new party is printed over the old color once; the name plate has the party's color", () => {
   const run = wiz(); run("ngPid('pilot3009');NG.pa='D';MN.step=1"); assert.doesNotMatch(run("prPersonH()"), /pp-was/); assert.match(run("prPersonH()"), /pr-plate" data-pp="U"/);
-  run("MN.step=2"); const h = run("prPersonH()"); assert.match(h, /pp-was/); assert.match(h.split("pp-was")[1], /svg#NX/); assert.match(h, /pr-plate" data-pp="D"/);
+  run("MN.step=2"); assert.doesNotMatch(run("prPersonH()"), /pp-was/); run("ngParty('D')"); const h = run("prPersonH()"); assert.match(h, /pp-was/); assert.match(h.split("pp-was")[1], /svg#NX/); assert.match(h, /pr-plate" data-pp="D"/);
   assert.match(run("prPersonH()"), /pp-was/, "drawn again in the middle, it goes on"); run("PPI.at-=1000"); assert.doesNotMatch(run("prPersonH()"), /pp-was/);
   run("ngPid('pilot3001')"); assert.doesNotMatch(run("prPersonH()"), /pp-was/, "another face is not a change of party");
 });

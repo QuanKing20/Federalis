@@ -75,3 +75,8 @@ html body .op .pr #pv .cw-empty .cw-info h2{font-size:calc(var(--u)*34)}
 @media(max-width:1000px){html body .op .pr #pv .pp-trio small,html body .op .pr #pv .cw-d span{display:none}html body .op .pr #pv :is(.pr-plate,.cw-info){padding-inline:10px}html body .op .pr #pv .cw-years small{font-size:9px}html body .op .pr #pv :is(.cw-years,.cw-like){gap:3px}}
 /* undecided: no color at all */
 html body img.pt.pf[data-pp="U"],html body .op .pr :is(#pv,#stp) img.pt.pf[data-pp="U"],html body .op .pr #stp .pz .pz-age img[data-pp="U"]{filter:grayscale(1) sepia(.14)!important}
+html body .op .pr #pv .cw-id{min-width:0;display:flex;flex-direction:column;gap:4px}
+html body .op .pr #pv .cw-tabs button{white-space:nowrap}
+html body .op .pr #pv .cw-d i{font-style:normal}
+html body .op .pr #pv .cw-d b{white-space:nowrap}
+@media(max-width:1000px){html body .op .pr #pv .cw-d i{display:none}html body .op .pr #pv .cw-top{align-items:flex-start;gap:6px}html body .op .pr #pv .cw-tabs{gap:10px}html body .op .pr #pv .cw-tabs button{font-size:.8rem}html body .op .pr #pv :is(.cw-years,.cw-like) img{height:clamp(48px,8.4vh,104px)}}
