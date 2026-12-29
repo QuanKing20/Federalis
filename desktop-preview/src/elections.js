@@ -531,7 +531,11 @@ function cpElectionPlan() {
       campaign?.out || campaign?.dead ? "Campaign over" : !filingOpen() ? "Filing closed" : "";
     rows.push({ k, t: o.t, ups, st, lim, closed, active, capped, tl, succession, why: succession ? "You hold this office and cannot run for an immediate new term" : st == "held" ? (lim ? (tl ? `${esc(sn(G.home))} limits members to ${nn(tl,"year")}. You cannot serve another term.` : "You hold this office and cannot serve another term") : tl && capped.some(Boolean) ? `You hold this office; ${sn(G.home)} limits members to ${nn(tl,"year")}` : "You hold this office") : st == "open" ? "Open to you" : st == "barred" ? "Barred by law" : st == "fix" ? esc("Within reach: " + lg.bar.split(" (")[0]) : lg.bar ? esc("Cannot run yet: " + lg.bar.split(" (")[0]) : "Cannot run yet", full: lg.bar ? esc((st == "fix" ? (lg.sig ? "Petition required: " : "Within reach: ") : "Cannot run yet: ") + lg.bar) : "" });
   }
-  const first = rows.filter(r => r.st == "open" || r.st == "fix" || (r.st == "held" && !r.lim)).map(r => ({ r, y: ys[r.ups.findIndex((u, i) => u && (i > 0 || !r.closed) && !(r.capped && r.capped[i]))] })).filter(x => x.y).sort((a, b) => a.y - b.y || ({ held: 0, open: 1, fix: 2 }[a.r.st] - { held: 0, open: 1, fix: 2 }[b.r.st]))[0];
+  // Within a cycle, lead with an active race, then an incumbent's seat.
+  // A first-time candidate can still collect signatures for a local seat.
+  const priority = r => r.active ? -3 : r.st === "held" ? -2 :
+    G.off < 0 && !G.me.held && r.k === "seat" ? -1 : r.st === "open" ? 0 : 1;
+  const first = rows.filter(r => r.st == "open" || r.st == "fix" || (r.st == "held" && !r.lim)).map(r => ({ r, y: ys[r.ups.findIndex((u, i) => u && (i > 0 || !r.closed) && !(r.capped && r.capped[i]))] })).filter(x => x.y).sort((a, b) => a.y - b.y || priority(a.r) - priority(b.r))[0];
   return {ys,held,rows,first};
 }
 function cpWait(year) {
