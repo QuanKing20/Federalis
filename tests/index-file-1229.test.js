@@ -44,6 +44,8 @@ test("a career moved from PLAY-REPUBLIC by Export and Import shows the same 15 p
     assert.deepEqual(await faces(F), await faces(L));
     const page = async (p, t) => {
       await p.evaluate(t => { G.mm = []; MN.on = 0; if (typeof qrClose === "function") qrClose(); msg = ""; tab = t; render(); }, t); await p.waitForTimeout(400);
+      // rows not drawn yet stand in at a guessed height (ch80.css), so the page's height depends on timing: draw them all in both pages
+      await p.addStyleTag({ content: "main.view * { content-visibility: visible !important; }" });
       // a decision card fills in what each answer would do a moment after it is drawn (choices.js); compare the finished page
       // the other open cards are read ahead while the player is idle: let both pages finish that, then draw once more
       if (t === "Office" || t === "Stories") { await p.waitForFunction(() => chxAheadKeys().every(k => (CXC.get(k) || {}).out), null, { timeout: 60000 }); await p.evaluate(() => render()); await p.waitForTimeout(400); }
