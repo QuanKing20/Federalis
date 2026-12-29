@@ -74,7 +74,7 @@ function hdReal(pf,id,nD){const L=PVIH[id],n=pf.length;if(!L||L.length!==n)retur
  ix.forEach((i,r)=>{const x=v[r],dl=line(x,z),p=r<nD?"D":"R",own=(p==="D"?1:-1)*(line(x,0)-dl)/2;out[i]={...pf[i],dl:cl(dl,-85,85),...(own>.05?{own:+own.toFixed(1)}:{})};pr[i]=p});return{pf:out,pr}}
 function fedReal(){return!!G.rl&&Object.keys(G.S).length==50&&Object.keys(G.S).every(i=>FEDH[i]&&FEDS[i]&&FEDH[i][0]+FEDH[i][1]==G.ap[i])}
 function initInst(){G.pid=G.pid||1000;G.ap=apportion();G.ev={};G.USH=[];G.USS=[];G.sen=[];G.bills=[];G.done=[];G.act={};G.ld={};G.cm={};G.floor=[];G.recon=-9;G.pcm=null;
- const ids=Object.keys(G.S),h=h0(),real=fedReal();if(real)G.hd=1;ids.forEach((id,i)=>{const s=G.S[id];G.ev[id]=G.ap[id]+2;
+ const ids=Object.keys(G.S),h=h0(),real=fedReal();if(real)G.hd=1;G.opn=1;ids.forEach((id,i)=>{const s=G.S[id];G.ev[id]=G.ap[id]+2;
   {let pf=distBuild(s.lean,G.ap[id],id),pr=null;if(real){const hd=hdReal(pf,id,FEDH[id][0]);if(hd)({pf,pr}=hd);else{pf=legShift(pf,FEDH[id][0]);pr=legParties(pf,FEDH[id][0])}}for(let k=0;k<G.ap[id];k++){const{own,...f}=pf[k];G.USH.push(Object.assign(nmem(f.dl,pr?pr[k]:null,f),{st:id,dist:k+1},own?{own:[own,id+(k+1)]}:{}))}}
   (SENCL[id]?SENCL[id].map(n=>[,1,2,0][n]):[i%3,(i+1)%3]).forEach((c,j)=>{const rp=real?(FEDS[id][j]=="R"?"R":"D"):null,m=Object.assign(nmem(s.lean+gs()*7,rp),{st:id,cls:c});if(rp&&(rp=="D")!=(m.dl>0))m.dl=rp=="D"?4:-4;G.USS.push(m)})});
  if(G.home!="NE"){const N=SIZES[G.home][1],LW=legReal(G.home,"S",N),pf0=distBuild(h.lean,N,G.home),pf=LW?legShift(pf0,LW.D):pf0,LP=LW?legParties(pf,LW.D):null;for(let i=0;i<N;i++)G.sen.push(Object.assign(nmem(pf[i].dl,LP?LP[i]:null,pf[i]),{dist:i+1}))}

@@ -87,8 +87,12 @@ function strengths(C,c){const o=[],s=cs(C,c);if(s.nid>60)o.push("well known");if
 // How often members of Congress leave on their own: 9.9% of House seats (258 of 2,610) and 17% of Senate seats on the ballot (36 of 208) had no sitting member running for them in 2012 to 2022 (Brookings Vital Statistics, tables 2-7
 // and 2-8, opened 2026-12-28; docs/research/moving-up.md). The base brings the player's own state to those rates.
 const LEAVEB={ush:.01,uss:.065};
+// How many years of service the U.S. House is short of the real one when a career opens. Real members had served 8.6 years on average in January 2025 (Congressional Research Service, R48535); a new career's have served 3.5,
+// so few of them would be old hands ready to go and only about 5 seats in 100 came open, against a real 9.9 (Brookings, table 2-7). The missing years count toward leaving until the game's own members have served them.
+// Only in careers begun with this rule (G.opn): nobody in an older career decides to leave because of it. Their shown years, ages and faces do not change. docs/research/moving-up.md
+const TENGAP=5.1,tenGap=(k,yr)=>k==="ush"&&typeof G!=="undefined"&&G&&G.opn?Math.max(0,TENGAP-Math.max(0,yr-2028)):0;
 function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(hd.rt===yr||typeof cnLast=="function"&&cnLast(hd))return false;const amb=hd.amb==null?.5:hd.amb,
- pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):(w=>cl((LEAVEB[k]||0)+(.011*Math.max(0,(hd.yrs||0)-4)+(1-amb)*.05)*w[0]+w[1]+(hd.sc?.1:0),0,.5))(mdLeave(hd));
+ pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):(w=>cl((LEAVEB[k]||0)+(.011*Math.max(0,(hd.yrs||0)+tenGap(k,yr)-4)+(1-amb)*.05)*w[0]+w[1]+(hd.sc?.1:0),0,.5))(mdLeave(hd));
  return eligible(hd,k)&&hn(hd.id,yr)>pr}
 // The seat a newcomer contests. A party recruits for its own openings before it asks a first-time candidate to take on a
 // sitting member of the same party, and it recruits near where that candidate is already known (the last tie-break is the
@@ -99,13 +103,17 @@ function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(hd.rt===yr||typeof cnLa
 // a comeback is a rematch, not a different district (so what you did to them out of office, stories.js rvPressed/rvTruceWith, applies).
 function nemSeat(k,L,yr){const n=G.me&&G.me.nem;if(!n||n.k!==k)return null;const m=(L||[]).find(x=>x.id===n.id&&!x.P);return m&&willRun(m,k,yr,G.home)?m:null}
 // Which seat a run for the State Senate or the U.S. House is for. The Constitution asks a House member to live in the state, not in the district (Article I, section 2; in 1807 the House seated William McCreery although Maryland
-// law asked for a year's residence in the district: Hinds' Precedents, vol. 1, section 414), so the player may pick any House district in the state (G.me.hdp). Without a pick the race is for the district they live in.
+// law asked for a year's residence in the district: Hinds' Precedents, vol. 1, section 414), so the player may pick any House district in the state (G.me.hdp). Without a pick it is the open seat that suits them best (bestOpen), and only when there is none the district they live in,
+// where the sitting member is usually of their own party.
 // A State Senate race goes to an open seat in a district like the player's own when there is one. Pure, so the office page shows the race that will really be run. Sources: docs/research/moving-up.md.
 const OPENNEAR=20,AWAYNID=.5,AWAYPTS=2.5,AWAYPRIM=.35;
 const seatsNear=L=>{const dl=G.me.dl==null?0:G.me.dl;return L.filter(m=>!m.P).sort((a,b)=>Math.abs(a.dl-dl)-Math.abs(b.dl-dl)||a.id-b.id)};
 const homeHD=()=>seatsNear(G.USH.filter(m=>m.st==G.home))[0]||null;
+// The open House seat to offer first: the one where they live, or else the one whose voters are most like their own, never one that leans clearly to the other party. Pure.
+const OPENSIDE=-5;
+function bestOpen(M,yr){const sg=G.me.p==="D"?1:-1,O=M.filter(m=>!willRun(m,"ush",yr,G.home));return O.find(m=>m===homeHD())||O.find(m=>(m.dl||0)*sg>=OPENSIDE)||null}
 function moveUpSeat(k,L,yr){const M=seatsNear(L);
- if(k==="ush"){const h=G.me.hdp;return h&&h.yr===yr&&h.st===G.home&&M.find(m=>m.dist===h.d)||nemSeat(k,L,yr)||M[0]}
+ if(k==="ush"){const h=G.me.hdp;return h&&h.yr===yr&&h.st===G.home&&M.find(m=>m.dist===h.d)||nemSeat(k,L,yr)||bestOpen(M,yr)||M[0]}
  return nemSeat(k,L,yr)||M.find(m=>Math.abs(m.dl-(G.me.dl||0))<=OPENNEAR&&!willRun(m,k,yr,G.home))||M[0]}
 function recruitSeat(me,yr){const M=G.leg.filter(m=>!m.P);if(!M.length)return null;const p=me.p,dl=me.dl==null?0:me.dl,
  rank=m=>{const open=!willRun(m,"seat",yr,G.home),own=m.p==p;return open?(own?0:1):(own?2:3)};

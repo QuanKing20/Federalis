@@ -3,14 +3,33 @@ const test=require("node:test"),assert=require("node:assert/strict"),fs=require(
 const src=fs.readFileSync(path.join(__dirname,"..","candidate-qa","campaign-depth-calibration.cjs"),"utf8"),runtime=new Function("require","process",src.slice(0,src.indexOf("const root="))+"\nreturn runtime;")(require,process),ROOT=path.join(__dirname,"..","desktop-preview");
 const start=(st,pt,sd)=>{const run=runtime(ROOT);run(`render=()=>{};startFresh();newGame({st:"${st}",pt:"${pt}",sd:${sd},nm:"A B",age:42,start:"office",se:"safe"});G.yrs=8;G.cash=60;G.me.pet={ush:9e6};G.inbox=[]`);return run};
 // Everyone in the state's delegation stands again except the member named here.
-const fix=(run,off)=>run(`G.USH.filter(m=>m.st===G.home).sort((a,b)=>Math.abs(a.dl-G.me.dl)-Math.abs(b.dl-G.me.dl)||a.id-b.id).forEach((m,i)=>{m.amb=1;m.yrs=2;m.sc=0;m.dl=G.me.dl+i*${off.gap};m.nm="Member "+i;m.p=G.me.p;if(i===${off.i})m.rt=2028})`);
+const fix=(run,off)=>run(`G.opn=0;G.USH.filter(m=>m.st===G.home).sort((a,b)=>Math.abs(a.dl-G.me.dl)-Math.abs(b.dl-G.me.dl)||a.id-b.id).forEach((m,i)=>{m.amb=1;m.yrs=2;m.sc=0;m.dl=G.me.dl+i*${off.gap};m.nm="Member "+i;m.p=G.me.p;if(i===${off.i})m.rt=2028})`);
+test("the House race offered first is the open seat that suits the player best, then the home district; never a hostile open seat",()=>{
+ const seat=(gap,i,sign=1)=>{const run=start("NC","D",41);fix(run,{gap,i});if(sign<0)run("G.USH.filter(m=>m.st===G.home).find(m=>m.nm==='Member "+i+"').dl=-20");return run("raceSeat('ush',2028).nm")};
+ assert.equal(seat(2,3),"Member 3","an open seat is offered ahead of a sitting member of the player's party");assert.equal(seat(2,0),"Member 0");assert.equal(seat(2,99),"Member 0","nobody is leaving: home");assert.equal(seat(2,3,-1),"Member 0","an open seat the other party usually wins is not offered");
+ const run=start("NC","D",41);fix(run,{gap:2,i:3});run("G.USH.find(m=>m.nm==='Member 5').rt=2028");assert.equal(run("raceSeat('ush',2028).nm"),"Member 3","of two, the one most like home");
+ run("G.me.nem={id:G.USH.find(m=>m.nm==='Member 2').id,k:'ush'}");assert.equal(run("raceSeat('ush',2028).nm"),"Member 2","a rematch stays a rematch")});
+test("before declaring and before filing the game says a sitting member is in the way, and names an open seat instead",()=>{
+ const txt=h=>h.replace(/<[^>]+>/g," ").replace(/\s+/g," "),pages=r=>["detailH('ush',2028)","elOfficeDetail(1,'ush',2028)"].map(x=>txt(r(x)));
+ const run=start("NC","D",41);fix(run,{gap:2,i:3});const d=n=>run(`G.USH.find(m=>m.nm==="Member ${n}").dist`);
+ for(const h of pages(run)){assert.match(h,/nobody in office is running for it/);assert.match(h,new RegExp(`District ${d(3)} is an open seat: nobody in office is running for it\\. We chose it for you\\. You live in District ${d(0)}, where Member 0 is running again`));assert.doesNotMatch(h,/Hard race/)}
+ run(`hdPick(${d(1)})`);for(const h of pages(run)){assert.match(h,/Hard race\. Member 1 already holds this office, is in your own party and is running again/);assert.match(h,/Only about 2 in 100 House members lose a primary/);assert.match(h,new RegExp(`You may still run\\. District ${d(3)} is open`));assert.match(h,/Declare candidacy/)}
+ run("cdAsk('ush')");for(const h of pages(run))assert.match(h,/primary against Member 1, who holds this office/);
+ run("CD.ask=null;G.USH.find(m=>m.nm==='Member 1').p='R'");for(const h of pages(run)){assert.match(h,/Member 1 \(Republican\) holds this office and is running again\. Only about 4 in 100 House members lose in November/);assert.doesNotMatch(h,/Hard race/)}
+ run("cdAsk('ush')");for(const h of pages(run))assert.match(h,/Member 1 \(Republican\) holds this office/);
+ run("cdFile('ush')");assert.equal(run("G.camp.seat.nm"),"Member 1","the hard race is never blocked")});
+test("House seats come open near the real 9.9% from the first election of a new career, and nobody in an older career leaves because of it (Brookings, table 2-7)",()=>{let n=0,o=0;
+ for(const[st,pt,sd]of[["NC","D",41],["OH","R",7],["PA","D",19],["TX","R",33]]){const run=start(st,pt,sd),c=()=>JSON.parse(run("(()=>{const U=G.USH.filter(m=>!m.P);return JSON.stringify([U.length,U.filter(m=>!willRun(m,'ush',2028,m.st)).map(m=>m.id)])})()"));const a=c();n+=a[0];o+=a[1].length;
+  assert.equal(run("G.opn"),1);run("loadText(saveText())");assert.deepEqual(c(),a,"loading changes nobody's plans");
+  run("delete G.opn");const b=c();assert.ok(b[1].length<a[1].length);assert.ok(b[1].every(id=>a[1].includes(id)));assert.equal(run("tenGap('ush',2028)"),0,"an older career has no such years")}
+ assert.ok(o/n>.075&&o/n<.125,`${(100*o/n).toFixed(1)}%`)});
 test("the race is for the home district until the player picks another; any House district in the state may be picked",()=>{
- const run=start("NC","D",41);fix(run,{gap:9,i:3});assert.equal(run("raceSeat('ush',2028).nm"),"Member 0");
- const d=run("G.USH.find(m=>m.nm==='Member 3').dist");run(`hdPick(${d})`);assert.equal(run("raceSeat('ush',2028).nm"),"Member 3");
+ const run=start("NC","D",41);fix(run,{gap:9,i:3});run("G.USH.find(m=>m.nm==='Member 3').rt=null");assert.equal(run("raceSeat('ush',2028).nm"),"Member 0");
+ const d=run("G.USH.find(m=>m.nm==='Member 3').dist");run("G.USH.find(m=>m.nm==='Member 3').rt=2028");run(`hdPick(${d})`);assert.equal(run("raceSeat('ush',2028).nm"),"Member 3");
  run("cdAsk('ush');cdFile('ush')");assert.equal(run("G.camp.seat.nm"),"Member 3","the screen and the race use the same seat");assert.equal(run("G.camp.runs"),false);assert.equal(run("G.camp.away"),1);
  const out=run("G.USH.find(m=>m.st!==G.home).dist+100");run(`hdPick(${out})`);assert.equal(run("G.me.hdp.d"),d,"a district that is not in the state cannot be picked")});
 test("running away from home costs recognition and votes; the district you live in does not",()=>{
- const go=pick=>{const run=start("NC","D",41);fix(run,{gap:2,i:3});run("G.me.nid=40");if(pick)run("hdPick(G.USH.find(m=>m.nm==='Member 3').dist)");run("cdAsk('ush');cdFile('ush')");return run};
+ const go=pick=>{const run=start("NC","D",41);fix(run,{gap:2,i:3});run("G.me.nid=40");run(`hdPick(G.USH.find(m=>m.nm==='Member ${pick?3:0}').dist)`);run("cdAsk('ush');cdFile('ush')");return run};
  const h=go(0),a=go(1);assert.equal(h("cs(G.camp,G.me).nid"),40);assert.equal(a("cs(G.camp,G.me).nid"),20);
  assert.equal(a("termsOf(G.camp,{nom:{D:G.me,R:G.camp.hop.R[0]}}).x.P.find(p=>p[0]==='Local roots')[1]"),-2.5);assert.equal(h("!!termsOf(G.camp,{nom:{D:G.me,R:G.camp.hop.R[0]}}).x.P.find(p=>p[0]==='Local roots')"),false);
  assert.ok(a("pTerms(G.camp,G.me,'D').roots")<0);assert.equal(h("pTerms(G.camp,G.me,'D').roots"),0)});

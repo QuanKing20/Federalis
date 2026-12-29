@@ -10,6 +10,11 @@
 - A President's approval moves 3.5 times as far on the same news (`PRESW`, office.js), so re-election is won about 7 times in 10, as in life (`docs/research/presidential-reelection.md`). Test: tests/president-approval-spread.test.js.
 - Known: a State House seat lost in a district that leans the other way was never won back in 94 tries.
 
+
+## Open House seats (2026-12-29)
+- The House race offered first is the open seat that suits the player best (`bestOpen`, contest.js), not the sitting member at home. `sitSay` (candidacy.js) says who is in the way, on the office page and again before filing. Nothing is blocked.
+- House seats come open near the real 9.9% from the start of new careers (`G.opn`, `tenGap`); older careers are unchanged. Sources, odds by kind of race and simplifications: `docs/research/moving-up.md`. Test: `tests/open-seat-step-up.test.js`.
+
 ## Dec 28 PEOPLE YOU REMEMBER (`claude/project-thread-53dljc`)
 
 - 2026-12-28: new `desktop-preview/src/living.js` and `living.css`. Cards, rows and files show one line about the player taken from that person's recorded memories (`lvLine`), what they want once the player has learned it (`lvWant`), and an earned nickname (`lvNames`: nine names, each counted from votes, laws, favors, promises or a return to office; at most one new name in a chamber per quarter and one sitting holder of each). A dossier says how they got the name and one small habit. Papers and colleagues use the names (`pdRule("nick")`, `lvGossip`).
