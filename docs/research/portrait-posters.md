@@ -43,3 +43,13 @@ Making everything again from the kept cutouts gives the same files byte for byte
 ## Faces for ordinary colleagues (2026-12-28)
 
 New careers do not use thirteen paintings, and the limit below which ordinary colleagues stop getting one did not know that. After ten quarters the player's chamber showed 14, 17, 13, 19, 23 and 19 painted members in six test careers (GA, TX, OH, PA, VA, MI). The thirteen now come off that limit (`castReserve`): 31, 30, 18, 31, 33 and 31. Two more faces of each presentation wait for people who matter for good (`castKeep`), because one 25-year career otherwise left a rival without a face for two quarters. Careers from before keep both limits as they were.
+
+## Single posters cut again (2026-12-29)
+An art check of 35 people at full size (reports in PRs #577 and #592) found posters that came out worse than their painting. Only posters changed: no painting, no new picture, no change to who has which face. `tools/portrait-posters/fix.json` lists each one and what was done.
+
+- **Smile lines joined to the mouth** (cast047 d e, cast049 d e, cast095 d e, cast175 b c d e g, cast261 d e, new09 c d): red cheeks are dark in lightness, so four tones turned them into one dark band. The broad shadow in the lower face is lifted; thin lines and the mouth stay.
+- **Hair color** (pilot3008 a to e, pilot3012 a to e, pilot3018 a to f): the three men differ mostly in hair color. Their hair is now dark, middle and light. Tested in `tests/posters.test.js`. At 65 and over 3008 and 3012 have gray or white hair in the paintings too, so there only the brows, the curls and the clothes tell them apart.
+- **Things that are not the person** (cast095 d: a black strip under the ear; cast047 a: a block of wall): cut off.
+- **Scraps at the edge that read as holes** (pilot3012 a: a cuff; cast175 a b d g: a fingertip): given the darkest tone.
+
+The strip under the ear of cast095 d is still in the painting, which Settings can bring back.

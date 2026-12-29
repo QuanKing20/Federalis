@@ -112,3 +112,15 @@ test("the election-night panel grows with its contents, and its top can always b
   const css = fs.readFileSync(path.join(ROOT, "src/ui4.css"), "utf8");
   assert.match(css, /html body \.night\.nv-a>\.nbox\{max-height:none\}/); assert.match(css, /html body \.night\.nv-a\{align-content:safe center\}/);
 });
+test("the three men who differ mostly in hair color have dark, middle and light hair on their posters, at every age before gray", { timeout: 60000 }, async t => {
+  let pw; try { pw = require("playwright"); } catch { t.skip("Playwright is not installed"); return; }
+  const b = await pw.chromium.launch(); t.after(() => b.close()); const p = await b.newPage();
+  const tone = n => p.evaluate(async src => { // average tone (0 dark to 255 light) of the person in the band above the forehead
+    const i = new Image(); i.src = src; await i.decode(); const c = document.createElement("canvas"); c.width = 480; c.height = 600; const x = c.getContext("2d"); x.drawImage(i, 0, 0);
+    const d = x.getImageData(150, 20, 220, 70).data; let s = 0, k = 0; for (let j = 0; j < d.length; j += 4) if (d[j + 3] > 250) { s += d[j]; k++; } return s / k;
+  }, /data:image\/webp;base64,[^"]+/.exec(fs.readFileSync(path.join(ROOT, "assets/posters", n + ".svg"), "utf8"))[0]);
+  for (const a of "abcde") {
+    const [dark, red, blond] = [await tone("pilot3008" + a), await tone("pilot3012" + a), await tone("pilot3018" + a)];
+    assert.ok(red > dark + 55 && blond > red + 45, `age ${a}: ${[dark, red, blond].map(Math.round)}`);
+  }
+});
