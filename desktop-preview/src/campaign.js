@@ -12,10 +12,12 @@ function mkExec(now,p,dl){const e=Object.assign(nmem(dl,p),{now,yrs:2+Math.floor
 // Somebody new who is put straight into a seat (a successor, a new district): the year they first won any office and the year they took this seat are both kept, as seatIn does.
 // Without the second, their earlier local service was counted against the state's term limit and they were barred after one term.
 function seatNew(m,ch,why){if(!m||m.P)return m;if(m.fw==null)m.fw=careerYear()-Math.floor(m.yrs||0);m.mv=Y0();if(why)chron(m,why);return m}
-// Careers saved before 2026-12-29 kept no date for them. Ids are given in order, so anybody with a higher id was created later: the earliest seat won by somebody created at the same time or after is the
-// year this one was seated. Members who were in office when the career began have lower ids than every newcomer and are left alone. Draws nothing.
-function seatDates(){const won=m=>m&&!m.P&&m.mv!=null&&m.id<50000&&/^(?:Elected to|Took the)/.test(((m.car||[])[0]||{}).t||""),L=[...CHALL.flatMap(members),...Object.values(G.pool||{})].filter(won);if(!L.length)return;
- const first=Math.min(...L.map(m=>m.id));for(const c of CHALL)for(const m of members(c))if(!m.P&&m.mv==null&&m.id>first&&m.id<50000&&m.now==null){m.mv=Math.min(Y0(),...L.filter(x=>x.id>m.id).map(x=>x.mv));if(m.fw==null)m.fw=careerYear()-Math.floor(m.yrs||0)}}
+// Careers saved before 2026-12-29 kept no date for them. Ids are given in order, so anybody with a higher id was created later: the earliest seat won by somebody created after this one is the year this one was
+// seated. Everybody made when a career begins comes first: Congress has 1000 to 1534, the state senate one id a seat from 1535, then the governor, the President, the cabinets, the courts and, for a citizen's
+// career, the member for their district (35 at most). Nobody below that line is a newcomer, whatever their record says: a member from the start can have won another seat later. Draws nothing.
+const firstNew=()=>1535+(G.sen||[]).length+35;
+function seatDates(){const lo=firstNew(),later=m=>m&&!m.P&&m.id>=lo&&m.id<50000,L=[...CHALL.flatMap(members),...Object.values(G.pool||{})].filter(m=>later(m)&&m.mv!=null&&/^(?:Elected to|Took the)/.test(((m.car||[])[0]||{}).t||""));
+ for(const c of CHALL)for(const m of members(c))if(later(m)&&m.mv==null){m.mv=Math.min(Y0(),...L.filter(x=>x.id>m.id).map(x=>x.mv));if(m.fw==null)m.fw=careerYear()-Math.floor(m.yrs||0)}}
 function heir(o,ch){const ap=ch=='USS'&&o.st==G.home&&G.gov&&G.gov!==o&&!G.gov.P?G.gov.p:o.p,f=freshFor(ch,o.dl,ap);if(ap!=o.p)f.appt=1;if(o.st!==undefined)f.st=o.st;if(o.dist!==undefined)f.dist=o.dist;if(o.cls!==undefined)f.cls=o.cls;const sc=calSeatClass(o,ch);if(sc!==undefined)f.calClass=sc;return seatNew(f,ch,`Took the ${CHN[ch]} seat ${o.nm} left`)}
 // Strategic entry, for the unknown candidate used when nobody on the rung below wants the race: a seat that favors a
 // party draws that party's experienced figures, while a hopeless seat draws novices (Bond, Fleisher and Talbert 1997;
