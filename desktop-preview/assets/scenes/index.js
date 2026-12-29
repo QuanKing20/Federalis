@@ -4,140 +4,140 @@ const SCENE_PAINT = {
     "file": "citizen-office.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 69220,
-    "sha256": "b327e9f5ec82173eff8dd92af0c91254cf7c54c62c3e566625e0d9fe9f8f169e"
+    "bytes": 27832,
+    "sha256": "e027057bdac9f68551dbedfe0d99cc1d1dcc02729705ce85260b232e22f18e22"
   },
   "governor-office": {
     "file": "governor-office.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 49584,
-    "sha256": "bc3e8289c277b0b0a7dfc0dbc81d457a2de5954d04bc38b1839c6480f760f494"
+    "bytes": 23786,
+    "sha256": "b4e8f7cfafd3f40f4042ff43293311a49dc104a48d3135f203b2a784cde107fa"
   },
   "legislative-office": {
     "file": "legislative-office.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 40088,
-    "sha256": "d51e903bfc42a687b522ad0617832679d0a8d5c03c9f4b5c08c0e96a94a00eba"
+    "bytes": 25348,
+    "sha256": "d147b6b3de1e7a424d142206ab4a00832574ef4d5b3fa2c1214fd36727ba50c2"
   },
   "justice-institution": {
     "file": "justice-institution.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 56670,
-    "sha256": "3eed9f54a11c9e17e61b6993a94b8e70fe9cf80c202b9b996dc0ca2a293e677f"
+    "bytes": 45684,
+    "sha256": "19b06505517786a5d1cad6037ecd8eec54202575381bd6aacdfbb4e932ff8ea8"
   },
   "press-desk": {
     "file": "press-desk.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 69814,
-    "sha256": "08fd83f486b46972cc59038fc70aa7000dde4a70e6512369cfaf03f3a374c4f1"
+    "bytes": 31266,
+    "sha256": "07533e4c93f37284a6f8a9f35207832bb4e5dff29afdae78d30501f2dbf7e518"
   },
   "house-office": {
     "file": "house-office.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 51762,
-    "sha256": "4c23dea5a3e90fb7c70a55892f45d5eecc50d8a0d57b398a544d28fb46d94ca2"
+    "bytes": 33308,
+    "sha256": "11cba04e7b2e264943425d24908aa277e6ddb5307c2c4209ac65aefb5bb336a4"
   },
   "senate-office": {
     "file": "senate-office.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 51978,
-    "sha256": "a63ae15680a7313d4a604d09b1856b5bcb1dd5ea026cd2dbc9d7818c9f11fe98"
+    "bytes": 40846,
+    "sha256": "3cdaf520443f78116565447a9ecbe1eaa6894322575c097b87a2900a3a4ccb88"
   },
   "president-office": {
     "file": "president-office.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 51738,
-    "sha256": "303c385e0ec7f9096a20ae1656c834c5a18b0d2dc9dee01ceb602f3d5c5c7358"
+    "bytes": 33024,
+    "sha256": "6814078ac1a1de66b46e47cc4c6e7fabf6c602e00f1caa845988e797c8ac36f0"
   },
   "campaign-hq": {
     "file": "campaign-hq.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 73836,
-    "sha256": "0fd3a1bfd19ee9ec7ff6319691410a42d8fb21613df183284082a0b585c1f836"
+    "bytes": 36632,
+    "sha256": "5cb3a827e21c6ccb8488028f1e4f3dc273c4866d874f2e1127bf95a01da83b54"
   },
   "legislative-chamber": {
     "file": "legislative-chamber.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 68670,
-    "sha256": "7d6e6dbe293c21ba01b95ba2715ecb2d3add5db5dc410f6dc2d158050153a35d"
+    "bytes": 31304,
+    "sha256": "a335d0e12842d27e5c2475d27551015d5f09adba6b8d79005007bc488703f828"
   },
   "judicial-chamber": {
     "file": "judicial-chamber.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 36400,
-    "sha256": "aeb284a086b1e20f0210f4697e06f584653cd041adefefd3853733a14c2d88d7"
+    "bytes": 19860,
+    "sha256": "9c064224cc037d0ed983fd94a4d281135b97c0b74e7b64400c87bed6475bc449"
   },
   "news-room": {
     "file": "news-room.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 55744,
-    "sha256": "b904b688a5293c89c489c21f3504f816b21feda98f19c0fecedb7d6aa5e45b0f"
+    "bytes": 23682,
+    "sha256": "bc759bcb01474049218c6c4d930b258e96f08ec0d331bd344de2dd8b2175ddee"
   },
   "archives": {
     "file": "archives.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 75842,
-    "sha256": "4732dcebc619c30e9fb7cd169f0458c2a3bd74145fb6ebbd97d35618a05fa424"
+    "bytes": 115608,
+    "sha256": "76abe514dfb902b60d1252f91092622ab28ae51b3b2deb73e48e2d495ed8cd27"
   },
   "national-atlas": {
     "file": "national-atlas.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 27160,
-    "sha256": "8e6e07f1d3be4018768fd085cd199f0c2d66566943acdc3493f5b0ca5ffbeea0"
+    "bytes": 48984,
+    "sha256": "b2a8812b7881096d5afa2795004d4d710c195e1cc90c7ecec60cfb1af71d1083"
   },
   "economic-office": {
     "file": "economic-office.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 49900,
-    "sha256": "3403078e4a618ca23d66a27ec023d19b5ad745b148d1cfc77ac9ec012347eb92"
+    "bytes": 36418,
+    "sha256": "7d7e7a734f08c459b17248fdc0872908adb540d1261a36764dc22f8fb038f29b"
   },
   "power-grid": {
     "file": "power-grid.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 33260,
-    "sha256": "67617ddec62c7d82fffc5a84e4b29c8c03070f166bb85bb03183c932cd2d4c0d"
+    "bytes": 56366,
+    "sha256": "03a1e82d0b4b98bb72b2ed2ce3443f1d8098f8351b9d4a8591c2966b4e772cf7"
   },
   "drafting-room": {
     "file": "drafting-room.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 55838,
-    "sha256": "38efef0d33bf1129c8a5482f9aca3e3c34164656e8a9eb1940099bef034fb4be"
+    "bytes": 31088,
+    "sha256": "e3ebe16e470fc7945f74ffde58a0a87fa7bdf8f0ab3e61d65138e0ac47e9aa01"
   },
   "law-library": {
     "file": "law-library.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 84920,
-    "sha256": "06b7e796ebf70288a655b0c03bfc7da232cd6eec7308c993672a991d10ef2e87"
+    "bytes": 57326,
+    "sha256": "3763eb1a2c5588e386ddc00afecf18e95ad44a4ea541b1ee68c04f6a39b5aa6e"
   },
   "people-hall": {
     "file": "people-hall.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 65960,
-    "sha256": "bc49a98b95624aed4d1f4ebea91e3a9607210f858afaef236fedc6ff762113eb"
+    "bytes": 51496,
+    "sha256": "40564963e0e104ae79b469e862defda53d8f78eb6d90224aa52193425bc90cc9"
   },
   "situation-room": {
     "file": "situation-room.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 44250,
-    "sha256": "3a8ae95fd00cdb66df44c06d90653fab329af51ecf614ee27ae3941819aa6ccb"
+    "bytes": 25368,
+    "sha256": "7febfd2df5a90b870c96eb5443d67e039daf5cbb1923b161c302c7f3168bb0a3"
   }
 };

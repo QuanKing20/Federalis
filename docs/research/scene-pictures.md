@@ -18,9 +18,12 @@ Seen in our own 20: the same golden sunset in almost every window; gloss on ever
 6. Belongs to the page and the player's office.
 
 ## Sources and rights
-Photographs by Carol M. Highsmith, Library of Congress, Prints and Photographs Division. The rights line of every item page was read on 2026-12-29: "No known restrictions on publication." Items, pages and crops: `tools/scenes/photos.json`; places, matches and gaps: `desktop-preview/assets/scenes/accuracy.json`.
+Photographs by Carol M. Highsmith, Library of Congress, Prints and Photographs Division. The rights line of every item page was read on 2026-12-29: "No known restrictions on publication." They are models only: nothing in the game is a photograph. Items and pages: `tools/scenes/photos.json`; places, matches and gaps: `desktop-preview/assets/scenes/accuracy.json`.
 
 ## Deliberate simplifications
 - One place stands for a kind of place (one state house chamber for all states). It is never captioned as the player's own.
 - A free photograph of the empty Oval Office was not found, so a president sees the White House from the south.
-- Flat tones on purpose; small flags are left out of the picture or too small to draw, because the method cannot keep 50 stars.
+- Flat shapes on purpose, to match "Life before politics". No U.S. flag is drawn, because a small one could not keep 50 stars and 13 stripes.
+
+## Tried and dropped
+The same photographs run through a flat-tone filter. A fresh reviewer, seeing only the screens, called it a "posterize filter", still guessed AI for several, and scored the pages 1.2 to 3.1, while praising the crisp drawn pictures on Stories and Laws. So all 20 were drawn by hand instead (`tools/scenes/draw.js`, `draw-rooms.js`).

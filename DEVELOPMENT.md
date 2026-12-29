@@ -12,7 +12,7 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - **Review of 6227dfcbc:** History's four first cards follow the width of their column; "0 / 0" stays on one line; Choose never covers a plan's title.
 - **A preview changed the game:** trying a minimum-wage bill on a copy wrote the copy's wage (`p.at`) into the real bill, so opening its campaign changed the career. Only a real state may set it now (policy.js; looks-apart-1228).
 - **People list from 1100 px:** the empty sixth column went to the words, so "Chair, Infrastructure" stays whole at 1706 px.
-- **Background pictures** (order 22:58Z): all 20 AI paintings are gone. Real Library of Congress photographs redrawn in flat shapes (`tools/scenes/make.py`), shown at the top right of the page and not stretched behind it. Rubric and sources: docs/research/scene-pictures.md. Tests: `scene-accuracy`, `scene-pictures`.
+- **Background pictures** (order 22:58Z): all 20 AI paintings are gone. Each is drawn by hand in flat shapes after a real place (`tools/scenes/draw.js`, `draw-rooms.js`), shown at the top right of the page and not stretched behind it. Rubric and sources: docs/research/scene-pictures.md. Tests: `scene-accuracy`, `scene-pictures`.
 - **Economy** no longer says "the highest in 1 quarters" in the first year of figures.
 - **Windows under 900 px wide** (`window-fit.css`, last in the page): People shows five names instead of one at 778x745 (filters on request, the strip of leaders repeats the list and is hidden); on Stories up to a few waiting stories stand in a row above the open one. Tests: `window-fit-1229`.
 - Known simplification: running in the district next door means the player moves there; Congress uses the six generic committees.

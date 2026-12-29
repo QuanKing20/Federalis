@@ -15,13 +15,13 @@ DQuann chose this look on 2026-12-28 ("this is perfect"). Every person is shown 
 
 ## Background pictures are real places
 
-DQuann, 2026-12-29: the old painted backgrounds "look ai a bit still like the one with the book", but the layouts are liked. All 20 were replaced. Each picture now starts from a free photograph of a real American place and is simplified into flat shapes (`tools/scenes/make.py`, no image generator). The flat planes and slate and navy shadows match the new illustrated portraits. Research, rubric and scores: `docs/research/scene-pictures.md`.
+DQuann, 2026-12-29: the old painted backgrounds "look ai a bit still like the one with the book", but the layouts are liked. All 20 were replaced. Each picture is now drawn by hand as flat shapes, like the pictures on "Life before politics", with a photograph of a real American place as the model (`tools/scenes/draw.js` and `draw-rooms.js`; no image generator, no photo filter). One palette of 15 colors serves all of them. Research, rubric and scores: `docs/research/scene-pictures.md`.
 
 - The picture stands at the top right of the page, large enough to recognize, and fades into the page color. It is never stretched behind the cards, and words never sit on it without a dark ground.
 - The picture belongs to the page: a president sees the White House, a member of Congress the Capitol.
 - Do not repeat one place on every page, and do not add a picture only to fill space.
 - No recognizable living people, no readable signs, no company names.
-- A new or changed picture needs its line in `tools/scenes/photos.json` (photograph, page, crop) and its entry in `desktop-preview/assets/scenes/accuracy.json` (place, link, rights, what matches, what does not).
+- A new or changed picture needs its line in `tools/scenes/photos.json` (photograph, page) and its entry in `desktop-preview/assets/scenes/accuracy.json` (place, link, rights, what matches, what does not).
 
 ## Pages and papers
 

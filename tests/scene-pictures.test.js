@@ -1,11 +1,12 @@
 "use strict";
-// Background pictures: every one comes from a named, free photograph (tools/scenes/photos.json), and the page shows it at the top right, not stretched behind the cards.
+// Background pictures: every one is drawn after a named photograph (tools/scenes/photos.json), and the page shows it at the top right, not stretched behind the cards.
 const nodeTest = require("node:test"), assert = require("node:assert/strict"), fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
 const R = path.join(__dirname, ".."), dir = path.join(R, "desktop-preview/assets/scenes"), J = f => JSON.parse(fs.readFileSync(f, "utf8"));
 const man = vm.runInNewContext(fs.readFileSync(path.join(dir, "index.js"), "utf8") + ";SCENE_PAINT"), acc = J(path.join(dir, "accuracy.json")).scenes, src = J(path.join(R, "tools/scenes/photos.json")).scenes;
 nodeTest("every background picture names its photograph, its page and its rights, and the file is the one that was checked", () => {
   assert.deepEqual(Object.keys(src).sort(), Object.keys(man).sort());
+  assert.deepEqual(Object.keys(require("../tools/scenes/draw.js").S).sort(), Object.keys(man).sort(), "every picture can be drawn again from code");
   assert.equal(new Set(Object.values(src).map(p => p.id)).size, Object.keys(src).length, "no photograph is used twice");
   for (const [k, p] of Object.entries(src)) {
     assert.match(p.page, new RegExp("^https://www\\.loc\\.gov/item/" + p.id + "/$"), k); assert.ok(p.title.length > 8, k + " title");
