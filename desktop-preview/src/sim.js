@@ -18,11 +18,7 @@ function tick(sim){const n=G.n,S=G.S,h=S[G.home];if(G.camp&&G.camp.k==="pres")na
  campTick();seasonTick();rsTick();
  // cards posted earlier in this quarter may be about an office that an election or a special election has just given or taken
  staleInbox();exStale();
-<<<<<<< HEAD
- lbills();G.cap=slotMax();ooPlanRun();if(!sim)sv("A",1)}
-=======
- lbills();G.cap=slotMax();if(typeof runFresh=="function")runFresh();/* the comeback cards state how fast signatures come in: stories and elections above may have changed that since the card was written */if(!sim)sv("A",1)}
->>>>>>> a76208441 (The comeback card's signature count is what the player gets; the first-day buttons line up)
+ lbills();G.cap=slotMax();ooPlanRun();if(typeof runFresh=="function")runFresh();/* the comeback cards state how fast signatures come in: stories and elections above may have changed that since the card was written */if(!sim)sv("A",1)}
 const seatUp=(o,yr)=>(o==0&&seatUpC(G.home,"SH",yr,G.me))||(o==4&&yr%2==0)||(o==3&&seatUpC(G.home,"SS",yr,G.me))||(o==5&&((members("USS").find(m=>m.P)||{}).cls==clsOf(yr)));
 function driftDist(){const seen=new Set(),f=m=>{if(!m||seen.has(m)||m.dl==null||!m.ar||(m.dst&&m.dst.sw))return;seen.add(m);const t=DK.find(k=>k.k==m.ar);if(!t)return;m.dl=cl(m.dl+t.tr*.7+(rnd()-.5)*.5,-85,85);if(m.dst)m.dst.dl=m.dl};for(const c of CHALL)members(c).forEach(f);f(G.me)}
 // After a presidential election, say what the new balance of power means for laws and nominees, and whether it changed (G.rg remembers the last one; optional, absent in older saves).
