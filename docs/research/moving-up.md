@@ -39,6 +39,8 @@
 - The years, ages and faces of the opening House are unchanged, so a member may leave after few shown years. Making them older would change who gets which painting.
 - A leaving member's reason is not split into "retiring" and "running for another office" as in real life. The leaving rate covers both. Deaths in office are separate (`diesIn`), and resignations between elections are not modeled for the House.
 
+- Any friendly colleague may be asked for an endorsement (`endTargets`), at most ten listed, those who would say yes first. The first two add 0.4 each and every further one half as much as the one before (`collV`), 1.15 in all: about 9 points for somebody at a third of a primary vote. The only figure we could open is for a state party's endorsement in California's June 2012 primary: about 10 points in a survey, and "even larger" in the real results, with no exact number (Masket, Kousser and McGhee, as told in [Washington Monthly, 8 Apr 2013](https://washingtonmonthly.com/2013/04/08/do-political-endorsements-work/), read by a page-reading tool 2026-12-29). That colleagues together are worth about one party's endorsement is a judgment. The weights of a governor (1.2) and a chamber leader (0.8), and the ceiling of 3 for everybody together, are older judgments and have no source.
+
 ## Target for the presidency
 An early front-runner is nominated about two times in three (Pew) and a November race between two parties is close to even, so about one in three for the best-prepared candidate.
 
@@ -92,3 +94,5 @@ Which House race the game offered first, 36 careers and four elections each: a s
 House seats that come open in new careers, first six elections, 4 careers: 9.7% (before about 5% at the first election).
 
 How an open House primary is played decides it (2026-12-29, 24 careers with the same strong record, 10 or 11 of them offered an open seat): a player who only organizes and raises money lost 10 of 11; the same player who also buys ads at the end lost 8 of 10; one who asks for endorsements, meets voters, prepares and buys ads won 10 of 10. The odds were left alone. `primFore` now shows this before the player declares, with typical rivals standing in for those who do not exist until the player files; against the race really built in 40 test races (20 House, 16 Senate, 4 governor) it ran from 1 point low to 15 high, about 4 to 5 high on average, so the page shows a range from 10 points under it to 4 over. That covers 39 of the 40.
+
+Asking friendly colleagues (2026-12-29, open House seats away from home, 36 careers a row, primaries won before and after): strong record 19 and 20; nine friends but no friends among the leaders 14 and 12; middling record 7 and 8. In the review careers, where nine colleagues are very close allies, 9 and 8 seats of 10. Before, each colleague was worth the full 0.4 with no end, but only while fewer than five officials filled the list.

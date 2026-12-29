@@ -467,8 +467,8 @@ function campPlans(C){const me=G.me,s=cs(C,me),left=quartersToElection(C),q=G.n.
  const pg=pressGain(s),b=roadStop(C);
  add("meet",[s.lp!==q?{k:"press",f:localPress}:0,{k:"road",f:()=>appear(b)}].filter(Boolean),K=>out(X=>{const c=mine(X);if(K.includes("press")){c.nid=cl(c.nid+pg.dn,0,100);c.fav=cl(c.fav+pg.df,-60,60)}if(K.includes("road")){c.pr[b]=cl(c.pr[b]+.4,0,1);c.nid=cl(c.nid+roadGain(C,c),0,100);c.fav=cl(c.fav+1.5,-60,60)}}),{b,dn:(s.lp!==q?pg.dn:0)+(G.cap>1||s.lp===q?roadGain(C,s):0)});
  let T=[];try{T=endTargets().filter(x=>{const m=who(x.id);return m&&endYes(m)}).sort((a,b)=>b.v-a.v)}catch(e){}
- // Party leaders: ask those who would say yes, then sit down with those who might be won over.
- const A=T.slice(0,2).map(x=>({k:"ask",x,free:who(x.id).rel>=30,f:()=>askEnd(x.id)})).concat(courtList(C).map(x=>({k:"court",x,f:()=>courtLeader(x.id)}))),end=(X,P)=>{const c=mine(X);P.forEach(p=>c.end=Math.min(3,c.end+p.x.v))},PP=A.slice(0,Math.min(2,Math.max(1,G.cap))),cv=PP.find(p=>p.k==="court");
+ // Endorsements: whatever adds most for the time it takes (a close ally’s word takes none, so it counts double here): asking somebody who would say yes or sitting down with a leader who might be won over.
+ const A=T.slice(0,5).map(x=>({k:"ask",x,free:who(x.id).rel>=30,f:()=>askEnd(x.id)})).concat(courtList(C).map(x=>({k:"court",x,f:()=>courtLeader(x.id)}))).map((p,i)=>[p,p.free?2*p.x.v:p.x.v/(p.k==="court"?p.x.n:1),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(z=>z[0]),end=(X,P)=>{const c=mine(X);P.forEach(p=>c.end=Math.min(3,c.end+p.x.v))},PP=A.slice(0,Math.min(2,Math.max(1,G.cap))),cv=PP.find(p=>p.k==="court");
  add("party",PP,()=>out(X=>end(X,PP.filter(p=>p.k==="ask"))),{court:cv?{...cv.x,fin:out(X=>end(X,[cv])).fin}:null});
  // Debate practice is offered once a vote it can sway is near.
  const prepN=!debateClosed(C)&&(C.ph==="prim"?contestedPrimary(C)&&left<=2:!C.debated)?Math.max(0,2-(s.prep||0)):0;
@@ -588,9 +588,18 @@ function debateClosed(C){
 }
 function prepDebate(){const C=inC();if(!C)return;const why=debateClosed(C);if(why){msg=why;return render()}const s=cs(C,G.me);if(s.prep>=2){msg="Your team says you are as ready as you can be.";return render()}if(!campSlot(C,1))return;s.prep++;msg=`Debate preparation session ${s.prep} of 2 done.`;render()}
 function endRunning(C){const o=new Set();if(!C)return o;const add=c=>{if(c&&c.id!=null&&c!==G.me)o.add(String(c.id))};try{[...(C.hop&&C.hop.D||[]),...(C.hop&&C.hop.R||[]),C.ind,C.seat,C.nom&&C.nom.D,C.nom&&C.nom.R].forEach(add)}catch(e){}return o}
+// Who the player could ask to endorse them: the governor and the party's chamber leaders, and every friendly colleague (up to COLLMAX), whoever else is on the list. Those who would say yes come first, then the weightier names;
+// the screens show the first few and fold the rest away. Each further colleague adds less than the one before (collV): the first two 0.4 each, then half as much each time, so all of them together stay under 1.2, about 9 points for
+// somebody at a third of the primary vote. That is the size of one state party's endorsement in the only study with a figure we could open (about 10 points; docs/research/moving-up.md).
+const COLLMAX=10,collV=n=>+(.4*Math.pow(.5,Math.max(0,n-1))).toFixed(3);
+const endOfficial=id=>!!(G.gov&&G.gov.id===id)||CHALL.some(c=>G.ld[c]&&(G.ld[c].lead===id||G.ld[c].min===id));
+const collN=C=>{const s=C&&C.cs&&C.cs[G.me.id];return s?(s.el||[]).filter(id=>!endOfficial(id)).length:0};
 function endTargets(){const me=G.me,C=G.camp,run=endRunning(C),available=id=>String(endBacking(C,id))!==String(me.id)&&!run.has(String(id)),out=[];if(G.gov&&!G.gov.P&&G.gov.p==me.p)out.push({id:G.gov.id,nm:G.gov.nm,t:"Governor",v:1.2});
  for(const c of CHALL){const l=G.ld[c];if(l){const m=who(l.maj==me.p?l.lead:l.min);if(m&&!m.P)out.push({id:m.id,nm:m.nm,t:`${CHN[c]} ${l.maj==me.p?LEADN[c]:"minority leader"}`,v:.8})}}
- CHALL.flatMap(members).filter(m=>!m.P&&m.p==me.p&&m.rel>=8&&available(m.id)&&!out.some(o=>o.id==m.id)).sort((a,b)=>b.rel-a.rel).slice(0,2).forEach(m=>out.push({id:m.id,nm:m.nm,t:"Colleague",v:.4}));return out.filter((o,i)=>available(o.id)&&out.findIndex(x=>x.id===o.id)===i).slice(0,5)}
+ CHALL.flatMap(members).filter(m=>!m.P&&m.p==me.p&&m.rel>=8&&available(m.id)&&!out.some(o=>o.id==m.id)).map(m=>[m,endYes(m)]).sort((a,b)=>b[1]-a[1]||b[0].rel-a[0].rel||a[0].id-b[0].id).slice(0,COLLMAX).forEach(([m],i)=>{const v=collV(collN(C)+i);if(v>=.05)out.push({id:m.id,nm:m.nm,t:"Colleague",v,col:1})});
+ const L=out.filter((o,i)=>available(o.id)&&out.findIndex(x=>x.id===o.id)===i),yes=new Map(L.map(o=>{const m=who(o.id);return[o.id,m&&endYes(m)?1:0]}));return L.sort((a,b)=>yes.get(b.id)-yes.get(a.id)||b.v-a.v)}
+// The first of a list to ask, and the rest folded away.
+const endFold=(L,row,k=4,cls="")=>L.slice(0,k).map(row).join("")+(L.length>k?`<details class="${cls}"><summary>${L.length-k} more you could ask</summary>${L.slice(k).map(row).join("")}</details>`:"");
 // Same eligibility rule used by the visible endorsement prediction and actual request.
 function endYes(m){const me=G.me;if(endRival(G.camp,m))return false;return m.rel>=15||(m.p==me.p&&m.rel>=3&&Math.abs(m.ideo-me.ideo)<.45&&!(m.fd==0))}
 function endStatus(m){const rival=endRival(G.camp,m);return rival?"already endorsed "+rival.nm:endYes(m)?"would say yes":"unlikely to say yes yet"}
@@ -598,10 +607,10 @@ function endAskH(C,id){
  const m=who(id),free=m&&m.rel>=30,blocked=!m||endRival(C,m)||(!free&&G.cap<1);
  const label=free?"Ask · Free":"Ask · 1 slot";
  const hint=!m?"Unavailable":endRival(C,m)?"Already committed":!free&&G.cap<1?"Your schedule is full this quarter.":free?"A close ally needs no time on your schedule.":"A refusal can cool this relationship.";
- return '<button type="button" class="s" '+(blocked?"disabled":"")+' onclick="askEnd('+id+')" title="'+hint+'">'+label+'</button>'
+ return '<button type="button" class="s" style="white-space:nowrap;flex:none" '+(blocked?"disabled":"")+' onclick="askEnd('+id+')" title="'+hint+'">'+label+'</button>'
 }
 function askEnd(id){const C=inC();if(!C)return;const m=who(id),me=G.me,s=cs(C,me),t=endTargets().find(x=>x.id==id);if(!m||!t)return;const rival=endRival(C,m);if(rival){msg=m.nm+" has already endorsed "+rival.nm+" in this race.";return render()}const free=m.rel>=30;if(!free&&!campSlot(C,1))return;
- const yes=endYes(m);if(yes){s.end=Math.min(3,s.end+t.v);s.el=(s.el||[]).concat(id);endLedger(C)[id]=me.id;remember(m,"help",2,"endorsed your campaign",0);msg=`${m.nm} endorses you (${t.t}).`}
+ const yes=endYes(m);if(yes){s.end=Math.min(3,s.end+(t.col?collV(collN(C)):t.v));s.el=(s.el||[]).concat(id);endLedger(C)[id]=me.id;remember(m,"help",2,"endorsed your campaign",0);msg=`${m.nm} endorses you (${t.t}).`}
  else{remember(m,"slight",-.8,"you asked for an endorsement they were unwilling to give",0);msg=`${m.nm} declines to endorse you${m.rel<0?"; the relationship is too strained":"; you have not given them enough reason yet"}.`}render()}
 function hqHire(r,on){const C=G.camp,q=hqQuote(r,C);if(!q||!C||C.dead){msg="Staff changes require an active campaign.";return render()}
  // Older saves may still have staff after a loss. Permit free dismissal before the next tick.

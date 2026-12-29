@@ -13,6 +13,7 @@
 
 ## Open House seats (2026-12-29)
 - The House race offered first is the open seat that suits the player best (`bestOpen`, contest.js), not the sitting member at home. `sitSay` (candidacy.js) says who is in the way, on the office page and again before filing. Nothing is blocked. For an open seat `primFore` shows about where the player stands in the primary, what holds them back and what to do in time.
+- Any friendly colleague can be asked for an endorsement (`endTargets`, `collV`, career.js); each further one adds less, 1.15 in all. Test: `tests/endorse-colleagues.test.js`.
 - House seats come open near the real 9.9% from the start of new careers (`G.opn`, `tenGap`); older careers are unchanged. Sources, odds by kind of race and simplifications: `docs/research/moving-up.md`. Test: `tests/open-seat-step-up.test.js`.
 
 ## Dec 28 PEOPLE YOU REMEMBER (`claude/project-thread-53dljc`)
