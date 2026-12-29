@@ -51,3 +51,8 @@ test("a save without the list, a damaged list and an edited copy all still open"
   assert.ok(read(row[1]).includes("edited"));
   assert.ok(!read(row[0]).includes("edited"));
 });
+
+test("a card never holds an empty field, which a save would drop and a later change would put back in another place", () => {
+  const { newGame } = require("./desktop-hourly-harness.js"), g = newGame("OH", "D", 5);
+  assert.equal(g.run(`(()=>{const it=post("fail",{key:"zz",t:"T",body:"B",mid:undefined,opts:[{id:"ok",l:"Noted"}]});return Object.keys(G.inbox.find(i=>i.key==="zz")).includes("mid")})()`), false);
+});
