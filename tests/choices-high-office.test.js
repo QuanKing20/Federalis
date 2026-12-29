@@ -94,3 +94,15 @@ test("cards, their answers and the news write out a state's name, never its two 
       g.run(`(()=>{for(const i of G.inbox.filter(i=>i.st=="open")){const o=i.opts[${q}%i.opts.length];if(o)inboxAct(i.id,o.id)}tick(1)})()`); } }
   assert.ok(n > 2000, String(n)); assert.deepEqual([...bad], [], [...bad].join("\n"));
 });
+
+test("a department rule: approving, softening and shelving it each begin with what becomes of the rule", () => {
+  const g = gov("OH", 7), out = JSON.parse(g.run(`JSON.stringify((()=>{const R=[];xNomAll("S");for(const id in RULES)for(const r of RULES[id]){const a=agOf("S",id);if(!a)continue;if(!headOf(a))a.head=ags("S").find(headOf).head;G.inbox.forEach(i=>i.st="done");(G.ex.rm=G.ex.rm||{});for(const x of RULES[id])G.ex.rm["S:"+x[0]]=[G.n.q,x[0]==r[0]?0:1];delete G.ex.rm["S:"+r[0]];
+    briefItem("S","rule",a);const it=G.inbox.find(i=>i.sub=="rule"&&i.st=="open");const T=o=>chxBodyH(chxNow("i:"+it.id+":"+o),"").replace(/<\\/(span|li|p)>/g," ").replace(/<[^>]+>/g,"");R.push([r[0],r[1],T("fin"),T("soft"),T("shelve")])}return R})())`));
+  assert.ok(out.length >= 8, "rules looked at: " + out.length);
+  for (const [nm, d, fin, soft, shelve] of out) {
+    const at = nm + "\n" + [fin, soft, shelve].join("\n");
+    assert.match(shelve.slice(0, 40), /The rule is dropped/, at);
+    if (d) { assert.match(fin, d > 0 ? /gets tighter\./ : /gets looser\./, at); assert.match(soft.slice(0, 400), /half as much as drafted/, at); assert.ok(soft.includes("Revised rule: "), at); }
+    else for (const x of [fin, soft]) assert.match(x, /The department adopts the rule/, at);
+  }
+});
