@@ -35,7 +35,7 @@
   }
   function counts(g) {
     const n = g.decide.length, pet = g.read.some(s => s.k === "grd"), own = g.read.filter(s => sxStatus(s).a || s.k === "grd").length, any = n + own + g.wait.length + g.read.length + g.els.length;
-    return `<div class="ch67-counts" role="group" aria-label="Situation summary">${n ? `<span><b>${n}</b> stor${n === 1 ? "y needs" : "ies need"} a decision</span>${desk(n)}` : own ? `<span><b>${own}</b> open to you${pet && filingLeft() === 0 ? "; the petition closes this quarter" : ", nothing due"}</span>` : any ? `<span><b>0</b> stories need a decision</span>` : ""}</div>`;
+    return `<div class="ch67-counts" role="group" aria-label="Situation summary">${n ? desk(n)/* the list beside the story counts the stories */ : own ? `<span><b>${own}</b> open to you${pet && filingLeft() === 0 ? "; the petition closes this quarter" : ", nothing due"}</span>` : any ? `<span><b>0</b> stories need a decision</span>` : ""}</div>`;
   }
   function cast(s) { const c = sxCastH(s); return c ? `<div class="ch67-sec"><div class="ch67-h">People and institutions</div><div class="cast cast-strip">${c}</div></div>` : ""; }
   function weigh(s) {
@@ -110,14 +110,17 @@
     return m ? `<button class="lnk sty-p" onclick="openPro(${m.id})" aria-label="Open ${E(e.nm)}’s file">${in1}</button>` : `<div class="sty-p">${in1}</div>`; }).join(""); };
   const cap = t => String(t || "").replace(/^[a-z]/, c => c.toUpperCase());
   // Before the first story: what comes here, and what there is to do meanwhile. The count of the desk is the shared one.
+  // The three pictures name kinds of stories that this office really gets (constituents, employers, public works; for a President also governors and Congress).
   function firstDay() {
-    const box = el("section", "sty-first"), n = officeWork().total, nb = billsNow(), fed = billsFed();
-    box.innerHTML = `<div class="sty-first-top"><span class="sty-first-art" style="${typeof paVars === "function" ? E(paVars(G.me && G.me.p)) : ""}">${typeof paArt === "function" ? paArt(G.off === 1 || G.off === 2 ? "office" : "porch") : ""}</span><div><h3>Your first story has not opened yet</h3><p>Stories are people and problems that reach you: somebody whose case is stuck, an employer in trouble, a colleague with a plan of their own. The first usually opens in your next quarter.</p></div></div><h4>Until then</h4>`;
-    const row = el("div", "sty-first-row"), card = (k, h, t, lab, to) => { const b = el("button", "sty-first-c"); b.type = "button"; b.innerHTML = `<i>${ic(k, 22)}</i><b>${E(h)}</b><span>${E(t)}</span><em>${E(lab)}</em>`; b.addEventListener("click", () => { tab = to; render(); }); row.append(b); };
-    if (G.off >= 0) card("office", n ? plural(n, "decision waits", "decisions wait") + " on your desk" : "Your desk is clear", n ? n === 1 ? "It says whether it has a deadline." : "Each one says whether it has a deadline." : "Letters, votes and requests arrive there as the quarters pass.", "Open your desk", "Office");
-    card("people", "Meet people", "See who thinks like you, who does not, and ask for a meeting.", "Open People", "People");
-    card("chamber", plural(nb, "bill is", "bills are") + " before " + (fed ? "Congress" : "the legislature"), "See who wrote them and who would vote for them.", "Open the Chamber", "Legislature");
-    box.append(row); return box;
+    const box = el("section", "sty-first"), n = officeWork().total, nb = billsNow(), fed = billsFed(), pres = G.off === 2, art = typeof paArt === "function" ? paArt : () => "", vars = typeof paVars === "function" ? E(paVars(G.me && G.me.p)) : "";
+    const go = (lab, to, main) => `<button type="button" class="${main ? "sty-go" : "s sty-go2"}" data-to="${to}">${E(lab)}</button>`, desk = G.off >= 0 && n > 0;
+    box.innerHTML = `<div class="sty-first-top"><div><h3>${desk ? "No story yet, but your desk has work" : "Your first story has not opened yet"}</h3><p>Stories are people and problems that reach you. The first usually comes next quarter.${desk ? "" : " Until then, get to know the people you will need."}</p></div>
+      <div class="sty-first-go">${!desk ? go("Meet people", "People", 1) : go(n === 1 ? "Answer the decision on your desk" : `Answer the ${n} decisions on your desk`, "Office", 1)}<span>${desk ? go("Meet people", "People") : ""}${go("See " + plural(nb, "bill", "bills") + " before " + (fed ? "Congress" : "the legislature"), "Legislature")}</span></div></div>
+      <h4>The kinds of stories you will get</h4><div class="sty-first-row" style="${vars}">` + (pres ? [["office", "A governor wants an answer", "So may Congress. You decide, and they remember it."], ["factory", "A big employer may close", "Jobs and a whole town hang on what happens next."], ["bridge", "A bridge or tunnel is failing", "Repair costs money now. Waiting can cost more."]]
+        : [["porch", "Somebody’s case is stuck", "A benefit, a permit, a renewal. They wrote to you."], ["factory", "An employer is about to leave", "Jobs and a whole town hang on what happens next."], ["bridge", "A bridge or tunnel is failing", "Repair costs money now. Waiting can cost more."]])
+        .map(([k, h, t]) => `<div class="sty-first-c"><span class="sty-first-art">${art(k)}</span><b>${E(h)}</b><span>${E(t)}</span></div>`).join("") + `</div>`;
+    box.addEventListener("click", e => { const b = e.target.closest("[data-to]"); if (b) { tab = b.dataset.to; render(); } });
+    return box;
   }
   function storiesB(main, orig) {
     const g = groups(), ws = el("div", "ch67-ws ch67-sb sty"), all = [...g.decide, ...g.wait, ...g.read, ...g.els, ...g.closed];
@@ -137,6 +140,7 @@
         if (many.length > 1) { const d = el("details", "ch67-same"); d.open = many.slice(1).includes(sel); d.append(el("summary", "", `${many.length - 1} more like it: ${E(many.slice(1).map(x => sn(x.sc)).join(", "))}`)); many.slice(1).forEach(x => d.append(row(x))); box.append(d); } } // three or more of one kind: the newest in full, the rest folded by state
       list.append(box); };
     sect("Need your answer", g.decide); sect("Open to you", g.read.filter(s => sxStatus(s).a || pet0(s))); sect("Going on now", [...g.wait, ...g.read.filter(s => !sxStatus(s).a && !pet0(s))]); sect("Elsewhere", g.els); sect("Recently closed", g.closed, 1);
+    if (all.length <= 3 && list.children.length === 1) ws.classList.add("sty-few"); // two or three stories stand in a row above the page, so no empty column is left beside a long story
     if (!all.length) list.append(el("p", "m", "No story has opened yet."));
     const agenda = el("section", "sty-pane"); agenda.setAttribute("aria-label", "The story");
     if (typeof chxReceiptH === "function" && chxHas()) agenda.append(el("div", "ch67-receipt", chxReceiptH()));
@@ -155,7 +159,7 @@
       const why0 = String(s.why || "").replace(/\s+/g, " ").trim(); if (why0) for (const q of a.querySelectorAll("p:not(.sty-why)")) { const t = q.textContent.replace(/\s+/g, " ").trim(); if (t.length > 60 && why0.includes(t)) q.remove(); }
       const go1 = a.querySelector(".sty-go"); if (go1) go1.addEventListener("click", () => { tab = "Office"; PRO = null; dkSel("s" + s.id); });
       const hr = a.querySelector(".sty-here"); if (hr) hr.addEventListener("toggle", () => { ANS = hr.open ? s.id : ANS === s.id ? null : ANS; });
-      try { const pm = face; /* the adviser card shows its people as choices, not as a plate */ if (pm) { a.classList.add("has-face"); const fb = el("button", "lnk ch67-face"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile")); fb.setAttribute("onclick", "openPro(" + pm.id + ")"); const pm2 = ["pcl", "pcn"].includes(s.k) ? Object.values(s.cast || {}).filter(c => c.k == "p" && who(c.id) && c.id != pm.id).map(c => who(c.id))[0] : null; /* a fight between two people shows both faces */ fb.innerHTML = pm2 ? `<span class="ch67-pair">${portrait(pm, 96)}${portrait(pm2, 96)}</span>` : `${portrait(pm, 180)}<span class="sty-cap"><b>${E(pm.nm)}</b><small>${E(cap((sxEnt(Object.values(s.cast).find(c => c.k === "p" && c.id === pm.id)) || {}).sub || ""))}</small></span>`; if (pm.out && pm.out.how === "died") { fb.classList.add("dead"); fb.insertAdjacentHTML("beforeend", "<em class=\"ch67-dead\">Died</em>"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile") + " (deceased)"); } a.prepend(fb); } } catch (e) { /* the card still shows without a face */ }
+      try { const pm = face; /* the adviser card shows its people as choices, not as a plate */ if (pm) { a.classList.add("has-face"); const fb = el("button", "lnk ch67-face"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile")); fb.setAttribute("onclick", "openPro(" + pm.id + ")"); const pm2 = ["pcl", "pcn"].includes(s.k) ? Object.values(s.cast || {}).filter(c => c.k == "p" && who(c.id) && c.id != pm.id).map(c => who(c.id))[0] : null; /* a fight between two people shows both faces */ fb.innerHTML = pm2 ? `<span class="ch67-pair">${portrait(pm, 96)}${portrait(pm2, 96)}</span>` : `${portrait(pm, 180)}<span class="sty-cap"><b>${E(pm.nm)}</b><small>${E(cap((sxEnt(Object.values(s.cast).find(c => c.k === "p" && c.id === pm.id)) || {}).sub || ""))}</small></span>`; if (pm.out && pm.out.how === "died") { fb.classList.add("dead"); fb.insertAdjacentHTML("beforeend", "<em class=\"ch67-dead\">Died</em>"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile") + " (deceased)"); } if (s.k === "out" && pm === G.me && !G.me.held && typeof paArt === "function") { fb.disabled = true; fb.classList.add("sty-pic"); fb.setAttribute("aria-label", "A campaign table with volunteers"); fb.innerHTML = `<span class="sty-print" style="${E(paVars(G.me.p))}">${paArt("stump")}</span>`; } /* the player knows their own face, which stands beside their name above */ a.prepend(fb); } } catch (e) { /* the card still shows without a face */ }
       return a; };
     if (sel) agenda.append(card(sel));
     // world chronology: every stored log entry of every file, newest first (stored quarter numbers only)
