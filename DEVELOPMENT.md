@@ -10,6 +10,7 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - **Procedure:** a hearing that is set survives the end of a session (`sessHd`), the final check warns when a filing is late (`sessLate`), a dated floor vote is kept while the firm Yeas are enough (`datedSafe`, the same rule as PR 1171), safe floor votes no longer interrupt.
 - **Leadership and succession.** Hold back portraits when supply is low. All four chambers are checked directly, and each painting must wait at least 15 years after its previous holder leaves office and the story. See docs/research/portrait-casting.md.
 - **Review of 6227dfcbc:** History's four first cards follow the width of their column; "0 / 0" stays on one line; Choose never covers a plan's title.
+- **A preview changed the game:** trying a minimum-wage bill on a copy wrote the copy's wage (`p.at`) into the real bill, so opening its campaign changed the career. Only a real state may set it now (policy.js; looks-apart-1228).
 - Known simplification: running in the district next door means the player moves there; Congress uses the six generic committees.
 
 ## 2026-12-29: seventh pass (`claude/project-thread-glmreb`)
