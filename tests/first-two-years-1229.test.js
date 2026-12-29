@@ -118,6 +118,7 @@ test("cases that close in one quarter never read alike, and a case keeps its fac
   const g = game(); g.run("G.inbox=G.inbox.filter(i=>i.k!=='con');G.stf=9;G.con.slice(0,4).forEach(c=>c.cs={q:G.n.q-1,again:1});caseTick()");
   const R = JSON.parse(g.run("JSON.stringify(G.inbox.filter(i=>i.sub==='res').map(i=>[i.body,i.why]))")); assert.equal(R.length, 4);
   assert.equal(new Set(R.map(r => r[1])).size, 4); assert.equal(new Set(R.map(r => r[0].slice(0, 14))).size, 4); for (const r of R) assert.doesNotMatch(r[0], /\b[WNJT]\b/);
+  assert.doesNotMatch(g.run("JSON.stringify(CASESAY)"), /[Yy]our staff (will|settled)|thanked your staff/, "a player without staff works the case alone");
   g.run("globalThis.C1=G.con[4];C1.cs={q:G.n.q-1,again:1,w:'a lost form'};G.inbox=[];caseTick()"); assert.match(g.run("G.inbox.find(i=>i.sub==='res').body"), /a lost form/);
 });
 test("three or more names are a list with commas, not a chain of ands", () => {

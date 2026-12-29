@@ -686,12 +686,12 @@ const CASEV={hou:["a rent-assistance application stuck in review","a landlord di
 // Two cases often close in one quarter: each report takes the next wording, so they never read alike, and a case keeps its own facts from first report to last.
 const CASESAY={
  ok:[["Your office finished the case: W. N, J in T, has been told.","Casework is one of the few things a legislator can finish in a single quarter. A resident remembers it at the next election."],
-  ["It took three calls and a letter, but it is settled: W. N, J in T, thanked your staff by name.","People talk about help they received. It reaches voters no speech does."],
-  ["Good news from T. Your staff settled this one: W. N, J, has the answer in hand.","One solved problem changes one household. That household knows who helped."],
+  ["It took three calls and a letter, but it is settled: W. N, J in T, thanked your office by name.","People talk about help they received. It reaches voters no speech does."],
+  ["Good news from T. Your office settled this one: W. N, J, has the answer in hand.","One solved problem changes one household. That household knows who helped."],
   ["The agency gave way. N of T, J, no longer has to worry about W.","Agencies move faster when an elected office is on the line."]],
- stall:[["The agency has not answered your office about W. Your staff will press again next quarter; more staff means more answers.","Agencies answer slowly. The case stays open one more quarter."],
+ stall:[["The agency has not answered your office about W. Your office will press again next quarter; more staff means more answers.","Agencies answer slowly. The case stays open one more quarter."],
   ["No reply yet about W. N of T has been told you are still on it.","Each person on your staff makes an answer more likely."],
-  ["The agency says it is “looking into” W, which is what it said a month ago. Your staff will call again next quarter.","A second try usually has a better chance than the first."]],
+  ["The agency says it is “looking into” W, which is what it said a month ago. Your office will call again next quarter.","A second try usually has a better chance than the first."]],
  drop:[["The agency never moved on W. Your office told N so plainly, which counts for something.","Not every case can be won."],
   ["After two quarters there is still no decision about W. Your office called N in T to say there is nothing more it can do.","An honest no is remembered better than silence."]]};
 function caseSay(k,c,w){const L=CASESAY[k],R=(G.inbox||[]).filter(i=>i.k=="con"&&i.sub=="res"),n=R.length,x=L[n%L.length],f=t=>t.replace(/\b[WNJT]\b/g,z=>({W:w,N:c.nm,J:`${aAn(c.job)} ${c.job}`,T:c.town})[z]);return{body:f(x[0]),why:x[1]}}
