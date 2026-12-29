@@ -42,3 +42,8 @@ test("nobody is called an ally, or said to trust you least, before there is a re
 test("a poll that moved by itself is said to have moved, and a steady one is not", () => {
   const g = race(0); assert.match(g.run("rkStill({hist:[[1,50],[2,53.1]]})"), /moved 3\.1 points/); assert.equal(g.run("rkStill({hist:[[1,50],[2,50.4]]})"), "Little has moved since last quarter.");
 });
+test("a primary card nobody opened does not stand in front of election night", () => {
+  const g = race(300); g.run(`moment("primwin"+G.camp.id,"You won the Democratic primary","x",[["The result:","60% to 40%."]]);moment("keepme","Another card","y",[["a","b"]])`);
+  g.run("for(let i=0;i<8&&!G.en;i++)tick(1)"); assert.ok(g.run("!!G.en"), "election night came");
+  const k = JSON.parse(g.run("JSON.stringify(G.mm.map(m=>m.k))")); assert.ok(k.includes("keepme")); assert.ok(!k.some(x => /^primwin/.test(x)), k.join());
+});
