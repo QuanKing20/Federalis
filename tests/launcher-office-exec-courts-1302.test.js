@@ -159,3 +159,15 @@ test("Stories never calls a finished matter developing or a missed deadline a mo
     assert.equal(r.missed, true, "the example career let a deadline pass"); assert.equal(r.move, false); assert.deepEqual(r.stamps, ["DECIDED", "DECIDED", "IN THE PAPERS", "DEVELOPING"]); assert.equal(r.twice, 0); assert.deepEqual(p.errs, []);
   });
 });
+
+test("Outside the chambers: near people first, the rest in groups that add up to everyone, and one search over all of them", async () => {
+  await run(30914, async (b, game) => { const p = await open(b, game, "office", 9);
+    await p.evaluate(() => { PCH = "FORMER"; tab = "People"; render(); });
+    const r = await p.evaluate(() => { const g = fsGroups(), all = former(); return { all: all.length, sum: g.near.length + g.out.reduce((n, x) => n + x[1].length, 0), nearOk: g.near.every(fsNear), folds: [...document.querySelectorAll(".fs-fold")].map(d => [d.open, d.querySelectorAll(".person-card").length, +d.querySelector("summary span").textContent]), name: all[all.length - 1].nm }; });
+    assert.ok(r.all >= 20, "the example career has a long list: " + r.all); assert.equal(r.sum, r.all, "nobody is left out"); assert.ok(r.nearOk); assert.ok(r.folds.length > 1); assert.ok(r.folds.every(x => !x[0] && x[1] === 0 && x[2] > 0));
+    await p.click(".fs-fold:last-of-type summary"); await p.waitForFunction(() => document.querySelector(".fs-fold:last-of-type .person-card"));
+    await p.fill("#fsq", r.name); const f = await p.evaluate(n => ({ hits: [...document.querySelectorAll(".fs-hits .person-name")].map(e => e.textContent), hid: document.querySelector(".fs-all").hidden, focus: document.activeElement.id, n }), r.name);
+    assert.ok(f.hits.length > 0 && f.hits.every(t => t.includes(f.n)), JSON.stringify(f)); assert.equal(f.hid, true); assert.equal(f.focus, "fsq");
+    await p.fill("#fsq", "<i>nobody"); assert.equal(await p.evaluate(() => document.querySelectorAll(".fs-hits i").length), 0); assert.match(await p.textContent(".fs-hits"), /Nobody who left office matches “<i>nobody”/); assert.deepEqual(p.errs, []);
+  });
+});

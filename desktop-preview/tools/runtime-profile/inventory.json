@@ -3901,7 +3901,7 @@
   "src/data.js": "27c78859b7b6bb30dfb422b4bca1570709ea0fbe020019149bea806375e62e5a",
   "src/dealings.js": "5fb838bbbd4a2d52cb34af60ae375376f36436e362d1b1dcea11c1f107ca20cf",
   "src/deskview.js": "78f6d26dd6af2dd348977d99bad316048ccac4057efe1ecd31f4309b24fd6c72",
-  "src/drafting.js": "7b3609df41a11c3d866583f90f16ebc5bb8a692e561a321fcc143ebaf352db40",
+  "src/drafting.js": "4157ab6b88320af67d7d2725a1261b11e299d2f2f9861604819b06cccfda0948",
   "src/econ.js": "e0605025e58d7e2def86e493d86d90a0cc11adf76158ba0093f28b661692b9d3",
   "src/economy.js": "525030b52dee02d6c4c5f8aae142e36846f634342893dbd9809ada7cb7aad88b",
   "src/econui.js": "d578c8d1b3b1ddf82cd21d92a45f3da57128bb81022243702c0032c6a8a718f0",
@@ -3932,7 +3932,7 @@
   "src/help.js": "ad04dda7d7c0ae97adabf8b0ae651524fd7999aa447401b8b9caaca318feae6c",
   "src/helpers.js": "eed4e01237c37df6f9c17b2c21b7e6137758f75071a7b8861f3f1fc041cfca9d",
   "src/highoffice.js": "6dd8b5ea8026eacd6cef5eaa96631bbda6f7dfbf187ee8b25dfa4924380201ba",
-  "src/hq.js": "05c4e4d7a22d351e4cf08c5f294b9017a57136739375d40a1332af64c7bbdfef",
+  "src/hq.js": "b2a336d44237258234790f94b70ced124d045cce77a2c4b45e56fd85b705398b",
   "src/install.js": "cf04d4921ebfc3096afdb6e2b3f43d4c5422aa9b6a83dc60366f4ebadcb0eb56",
   "src/interface.css": "9d3e90b0ada190962e7363b501206b81e6c9b5e67c641f72f9a6b90323e5a72d",
   "src/justice.js": "0501174718ccefda8b22d41699a5556aab8ff767d70f1c2bbf8aaaf690b94154",
@@ -4018,5 +4018,5 @@
   "src/office-desk.css": "86287ea8ec62b54d52f4a5807d2b7809cfc7df7b7ab8ff20cc6907e655fc854d",
   "src/history-desk.css": "8d5114124491ca9fb1a304e11c8198c05ebefe41dc63df086cc01519190b5eb0",
   "src/stories-desk.css": "f972f6a23d50ede4ab7c1299d8507bf38e0f6057f23c39b47dec541ca95fb7b7",
-  "src/people-desk.css": "2a10778cf1affea107ad91c7ad636c7fee9c0a1f458c06b4cd72f3b010718a78"
+  "src/people-desk.css": "9d317f30e153233e93fb4215bf5f62b870ade1d0c07553e3e0a000d3513dabaa"
 }
