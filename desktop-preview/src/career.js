@@ -104,7 +104,7 @@ function hqRecruit(r){
  const index=Object.keys(HQN).indexOf(r),id=7000000+G.n.q*8+index;
  const u=hs(id,31),start=r==="fld"?18:r==="com"?21:r==="pol"?24:28;
  const first=FN[Math.floor(hs(id,32)*FN.length)],last=LN[Math.floor(hs(id,33)*LN.length)];
- return bornAt({id,nm:freeName(first,last),p:G.me.p,job:HQN[r][0]},start+Math.floor(u*18));
+ return bornAt({id,nm:freeName(notMyFirst(first),last),p:G.me.p,job:HQN[r][0]},start+Math.floor(u*18));
 }
 function hqStaffBio(r){
  const m=G.hqStaff&&G.hqStaff[r];
