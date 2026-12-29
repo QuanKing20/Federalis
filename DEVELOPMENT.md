@@ -7,6 +7,13 @@
 - Reviewers' reports are kept in docs/screens/reviews/ from now on.
 - Tests: `launcher-start-popups-1229`; `banner-standard-1227` (State and Chamber have the compact head) and `bill-document-1227` (analysis beside the bill at 1280) follow the new layouts.
 
+## Every-screen work, second batch of 2026-12-29 (offices, bill desk, law book, older layouts, rare screens)
+- Elections: the offices are cards with their rooms; moves on the campaign come before the filing bar; the ten-year calendar comes after the race. The bill desk names a sentence it cannot use first, with the reason. A law under challenge leads the law book.
+- Fixed: the Chamber layout choice in Settings did nothing (install.js, `lastLg`). A price in a bill's title was drawn as a vote bar on big-moment cards (`momentH`). On Laws the "not saved" notice stood under the title. A failed autosave is one card with "Export this career" and "Retry autosave".
+- Meetings: at 778x745, 1138x613 and 1280x720 every answer is in view without scrolling, also with six offers (measured over 36 members in the test). Offer buttons give the price and the count once (`fxSay`, screens.js).
+- 32 hard-to-reach screens (removal, veto, impeachment, primary loss, term limit, special election ...) were reached by playing or by calling the real function, then photographed. Tests: `tests/launcher-rare-screens-1229.test.js`.
+- Known: files of judges and department heads still speak of a district and a first election; presidency PR 1052 has the fix.
+
 ## 2026-12-29: every screen, up to 112 of 218 (`claude/project-thread-glmreb`)
 - Nation: six cards for the chosen state beside home, counted from the nearer end; the map is colored by rank. Press: a page is read before it is compared, the story list spans the page, and "National edition" is for a President. Chamber: plain words, a bill's own sheet ("Work on this bill") folds what is not needed now.
 - Meetings: in a small window (778 wide) the portrait stays beside the talk, small, so the answers are on screen without scrolling.
