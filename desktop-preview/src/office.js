@@ -572,7 +572,7 @@ function expireInbox(){staleInbox();const said=[];
   if(it.k=="bye"){it.res=gbExpire(it,who(it.mid));continue}
   if(it.k=="priv"){it.res=cnExpire(it,who(it.mid));continue}
   if(it.k=="high"){it.res=hoExpire(it,who(it.mid));continue}
-  if(it.k=="ask"&&(it.sub=="hello"||it.sub=="gap")){it.res=it.sub=="gap"?"You did not answer, and they looked for votes elsewhere.":"You never found the time, and they ate without you.";continue}
+  if(it.k=="ask"&&(it.sub=="hello"||it.sub=="gap")){if(it.sub=="hello")G.me.fq=G.n.q+2;/* the next such invitation waits a year */it.res=it.sub=="gap"?"You did not answer, and they looked for votes elsewhere.":"You never found the time, and they ate without you.";continue}
   if(it.k=="ask"){const m=who(it.mid);if(expiredInvitation(it,m)){it.res="That invitation is no longer available.";continue}if(m)remember(m,"slight",-1,`you never answered their request (${it.t})`,0);if(it.ob){const ob=(G.ob||[]).find(x=>x.id==it.ob);if(ob&&ob.st=="open"){if(!ob.db)obSettle(ob.id,false);else ob.st="lapsed"}}it.res=`${m?m.nm:"They"} noticed that you never answered.`}
   else if(it.k=="con"&&it.sub=="res")it.res="Filed without comment.";
   else if(it.k=="con"){const c=G.con.find(x=>x.id==it.cid);if(c)c.mood-=c.let?1:.3;if(c&&(c.let||(G.sal[c.iss]||0)>1))pub("silence",-.5,`${c.nm} wrote about ${CATS[c.iss]} and heard nothing`);it.res=c?`You did not answer ${c.nm} of ${c.town}; the letter went unanswered.`:"Left unanswered."}

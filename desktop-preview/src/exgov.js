@@ -97,7 +97,7 @@ const xgNm = h => `<button class="lnk xg-nm" onclick="openPro(${h.id})">${xgE(h.
 const xgPf = (h, sz, priority=false) => (h ? `<button class="lnk xg-pf" onclick="openPro(${h.id})" aria-label="Open profile of ${xgE(h.nm)}">${portrait(h, sz,priority?"priority":"")}</button>` : `<span class="xg-pf xg-empty" style="width:${sz}px;height:${sz}px" aria-hidden="true">?</span>`);
 const xgPfStatic = (h, sz) => (h ? `<span class="xg-pf">${portrait(h, sz)}</span>` : `<span class="xg-pf xg-empty" style="width:${sz}px;height:${sz}px" aria-hidden="true">?</span>`);
 const xgFl = fl => fl.map(f => `<span class="xg-fl${f[1] ? " bad" : ""}">${xgE(f[0])}</span>`).join("");
-const xgPerf = a => `<span class="xg-perf" role="img" aria-label="Performance ${Math.round(a.perf)} of 100, ${xgPerfW(a.perf)}"><span class="xg-bar"><i style="width:${cl(a.perf, 0, 100)}%" class="${a.perf < 45 ? "lo" : a.perf < 62 ? "md" : ""}"></i></span><b>${Math.round(a.perf)}</b></span>`;
+const xgPerf = a => `<span class="xg-perf" role="img" aria-label="Performance ${Math.round(a.perf)} of 100, ${xgPerfW(a.perf)}"><span class="xg-bar"><i style="width:${cl(a.perf, 0, 100)}%" class="${a.perf < 42 ? "lo" : a.perf < 55 ? "md" : ""}"></i></span><b>${Math.round(a.perf)}</b></span>`;
 // A closed section stores its builder and draws nothing; opening it builds the body once. An open section (the player
 // opened it earlier) is built now. `XGV.open` survives re-renders; the closures do not outlive the render that made them.
 function xgAcc(X, key, label, hint, build) {

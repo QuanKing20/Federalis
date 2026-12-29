@@ -149,7 +149,7 @@ function rkTrend(d,h){const C=d.C;if(C.ind||!(C.hist&&C.hist.length>1))return"";
  const pub=d.pub&&d.pub.rows&&d.pub.rows.length>1,L=pub?d.pub.rows.map(x=>[x.q,x.two]):C.hist.map(x=>[x[0],d.me.p=="D"?x[1]:100-x[1]]);
  if(!pub&&!d.pres){if(L[L.length-1][0]===G.n.q)L.pop();L.push([G.n.q,d.sh])}
  const v=L.map(x=>x[1]);
- return lineChart([{n:pub?"Published polls, your share of the two-party vote":d.pres?"General election polling in "+sn(G.home):d.pub?"Campaign estimate":"Polling estimate",c:"var(--br)",d:v}],{min:Math.min(30,...v),max:Math.max(70,...v),h:h||120,labels:L.map(x=>qlab(x[0])),title:"Polling trend"})}
+ return lineChart([{n:pub?"Published polls, your share of the two-party vote":d.pres?"Polling for November in your home state, "+sn(G.home):d.pub?"Campaign estimate":"Polling estimate",c:"var(--br)",d:v}],{min:Math.min(30,...v),max:Math.max(70,...v),h:h||120,labels:L.map(x=>qlab(x[0])),title:"Polling trend"})}
 function rkWhy(d){const C=d.C,mv=(C.mv||[]).map(m=>`${esc(m[0])} ${sg(m[1])}`).join(" · ");
  return`${!C.ind?(mv?`Since last quarter: ${mv}${nomAsMe(C)?" (points of your primary share)":""}.`:rkStill(C)):""} ${C.ind?"See Poll Watch for all candidates and undecided voters.":nomAsMe(C)?"":esc(why((C.k=="pres"?shareOf(C,{st:G.home,dl:G.S[G.home].lean,poll:1}):d.p).P,d.me.p=="D"?1:-1))}`}
 // What moves the race, one bar per measured term of the published poll, from the player's side. The names and points are the poll's own terms (termsOf with poll:1);
@@ -212,7 +212,7 @@ function rkOps(d){
  <h4 class="rk-ops-g">Spend your money <small>${esc(hqMoney(G.cash))} in hand. What you keep buys ads in election week.</small></h4><div class="rk-ops-r rk-ops-cash">${cash.map(m=>rkCard(d,m,top)).join("")}</div></section>`}
 // The same news twice is one line: the latest quarter, and how often it has happened.
 function rkLog(L){const o=[];for(const l of L){const x=o.find(y=>y.t===l.t);if(x){x.n++;x.q0=l.q}else o.push({t:l.t,q:l.q,q0:l.q,n:1})}return o.slice(0,8)}
-function rkBattle(d){if(!d.pres)return"";return`<h3 class="rk-h">Battleground states <small>${d.C.ind?"your decided-voter share":"your party’s polling"}</small></h3>${G.cash<=0?`<p class="m">You have no campaign money yet, so ads here have to wait.</p>`:""}${d.gp.close.map(x=>`<div class="rk-mv"><span><b>${esc(sn(x[0]))}</b><small>${f1(d.C.ind?x[1]:d.me.p=="D"?x[1]:100-x[1])}% · ${G.S[x[0]]?ev(G.S[x[0]]):3} EV</small></span><span class="rk-mv-b">${campaignAdButton(d.C,"rec",1,d.opp,x[0],"Ads ")} ${campaignAdButton(d.C,"att",0,d.opp,x[0],"Attack ")}</span></div>`).join("")}`}
+function rkBattle(d){if(!d.pres)return"";return`<h3 class="rk-h">Battleground states <small>${d.C.ind?"your decided-voter share":"your party’s polling"}</small></h3>${G.cash<=0?`<p class="m">You have no campaign money yet, so ads here have to wait.</p>`:""}${d.gp.close.map(x=>`<div class="rk-mv"><span><b>${esc(sn(x[0]))}</b><small>${f1(d.C.ind?x[1]:d.me.p=="D"?x[1]:100-x[1])}% · ${G.S[x[0]]?ev(G.S[x[0]]):3} EV</small></span>${G.cash<=0?`<span class="rk-mv-p">${mny(campaignAdQuote(d.C,"rec",1,x[0],d.opp).cost)} to advertise · ${mny(campaignAdQuote(d.C,"att",0,x[0],d.opp).cost)} to attack</span>`:`<span class="rk-mv-b">${campaignAdButton(d.C,"rec",1,d.opp,x[0],"Ads ")} ${campaignAdButton(d.C,"att",0,d.opp,x[0],"Attack ")}</span>`}</div>`).join("")}`}
 // A 100-mark share gauge. Each mark is one percentage point, not a seat.
 function precinctGauge(share,other){
  let dots="";

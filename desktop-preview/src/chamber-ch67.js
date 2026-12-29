@@ -105,7 +105,7 @@
   const relSay = e => { const r = e.o && !(e.o.out !== undefined && e.o.beat && !e.o.met && G.off < 0 && !(G.me.held)) ? relLbl(e.o) : ""; return !r || /^has not dealt/.test(r) ? "" : "Toward you: " + r.replace(/ (to|toward|of|by) you$/, ""); };
   // Everybody in the story except the person already shown large, and not an office beside the person who holds it.
   const castCards = (s, big) => { const C = Object.values(s.cast || {}), E1 = C.map(c => [c, sxEnt(c)]).filter(x => x[1]), subs = new Set(E1.filter(([c]) => c.k === "p").map(([, e]) => e.sub));
-    return E1.filter(([c, e]) => !(big && c.k === "p" && c.id === big.id) && !(c.k !== "p" && subs.has(e.nm))).map(([c, e]) => { const m = c.k === "p" ? who(c.id) : null, rel = c.k === "g" ? "Toward you: " + (e.rel >= 20 ? "friendly" : e.rel <= -20 ? "hostile" : "neutral") : relSay(e);
+    return E1.filter(([c, e]) => !(big && c.k === "p" && c.id === big.id) && !(c.k !== "p" && subs.has(e.nm)) && !(s.k === "out" && c.k === "j" && !relSay(e))).map(([c, e]) => { const m = c.k === "p" ? who(c.id) : null, rel = c.k === "g" ? "Toward you: " + (e.rel >= 20 ? "friendly" : e.rel <= -20 ? "hostile" : "neutral") : relSay(e);
     const in1 = `${m ? portrait(m, 72) : sxBdg(c.k, kc(s))}<span><b>${E(e.nm)}</b><small>${E(cap(e.sub))}</small>${rel ? `<small>${E(rel)}</small>` : ""}</span>`;
     return m ? `<button class="lnk sty-p" onclick="openPro(${m.id})" aria-label="Open ${E(e.nm)}’s file">${in1}</button>` : `<div class="sty-p">${in1}</div>`; }).join(""); };
   const cap = t => String(t || "").replace(/^[a-z]/, c => c.toUpperCase());
@@ -116,7 +116,7 @@
     ws.innerHTML = `<div class="ch67-bar">${counts(g)}</div>`;
     const body = el("div", "sty-body"), list = el("nav", "sty-list"); list.setAttribute("aria-label", "Stories");
     const say = s => { const st = sxStatus(s); return st.k === "decide" ? dueTxt(st) : st.k === "wait" ? "You answered; they reply next" : st.k === "outcome" ? "Closed " + Q(s.end) : st.a ? "Open to you, no deadline" : s.sc === G.home ? "To read" : where(s); };
-    const row = s => { const on = sel && sel.id === s.id, m = lead(s) || (["out", "grd", "gre", "spe", "chr"].includes(s.k) ? G.me : null), bi = ic((SXC[s.k] || SXC.gen)[1], 22), b = el("button", "sty-row" + (on ? " on" : "") + (sxStatus(s).k === "decide" ? " due" : "")); b.type = "button"; b.dataset.file = s.id; if (on) b.setAttribute("aria-current", "true");
+    const row = s => { const on = sel && sel.id === s.id, m = lead(s) || (["out", "gre", "spe", "chr"].includes(s.k) ? G.me : null), bi = ic((SXC[s.k] || SXC.gen)[1], 22), b = el("button", "sty-row" + (on ? " on" : "") + (sxStatus(s).k === "decide" ? " due" : "")); b.type = "button"; b.dataset.file = s.id; if (on) b.setAttribute("aria-current", "true");
       b.innerHTML = `<span class="sty-ic" style="--k:${kc(s)}">${m ? portrait(m, 48) : bi}</span><span><small>${E(cat(s))}</small><b>${E(tt(s))}</b><em>${E(say(s))}</em></span>`;
       b.addEventListener("click", () => { SXV = s.id; render(); const c = document.querySelector(".sty-pane"); if (c && c.getBoundingClientRect().top < 60 && typeof bringIn === "function") bringIn(c); const r = document.querySelector(`.sty-row[data-file="${s.id}"]`); if (r) r.focus({ preventScroll: true }); }); return b; };
     const sect = (t, arr, fold) => { if (!arr.length) return; const box = el(fold ? "details" : "div", "sty-sec"); if (fold && sel && arr.includes(sel)) box.open = true; box.append(el(fold ? "summary" : "h3", "", `${E(t)} <i>${arr.length}</i>`));

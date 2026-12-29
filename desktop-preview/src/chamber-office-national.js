@@ -6,14 +6,8 @@
 // Pure rendering: creates no people, never calls rnd(), never writes G. Active only under the Chamber foundation theme.
 (function () {
   const on = () => document.documentElement.getAttribute("data-ch-theme") === "foundation";
-  // ---- clean excerpt: whole sentences up to ~230 characters, otherwise the full text clamped by CSS ----
-  function excerpt(text) {
-    const t = String(text || "").trim();
-    if (t.length <= 230) return t;
-    const cut = t.slice(0, 230);
-    const m = cut.match(/^[\s\S]*[.!?](?=\s|$)/);
-    return m && m[0].length >= 60 ? m[0] : t;
-  }
+  // ---- clean excerpt: whole sentences, and "3.8 to 3.8" said as no change (screens.js cutSay, samePut) ----
+  const excerpt = text => cutSay(samePut(text), 190);
   if (typeof officePressH === "function") {
     const original = officePressH;
     officePressH = function () {

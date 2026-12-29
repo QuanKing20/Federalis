@@ -59,6 +59,24 @@ test("People, Office, Chamber and Elections: short lists, faces, folds", { timeo
       const r = await p.evaluate(() => [5, 6, 7, 8, 9].map(sd => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "citizen" }); const s = recruitSeat(G.me, 2028); return { txt: distOf("seat", 2028), lean: cdLean(s.dl), out: outlookOf("seat", 2028).why[0], own: cdLean(G.me.dl) }; }));
       for (const x of r) { assert.ok(x.txt.includes(x.lean), JSON.stringify(x)); assert.ok(x.out.includes(x.lean), JSON.stringify(x)); if (x.own !== x.lean) assert.match(x.txt, /^A district near yours/); }
     });
+    await t.test("news on the desk ends on a whole sentence, and no change is not told as a change", async () => {
+      const r = await p.evaluate(() => [cutSay("The U.S. House voted on Monday. Gov. Lee signed the bill at noon. " + "More was said later in a long account of the day that nobody finished reading at all.", 80), samePut("Unemployment 3.6% to 3.6%, poverty 12.7% to 12.75%, a home costs 3.8 to 3.8 years of income.")]);
+      assert.equal(r[0], "The U.S. House voted on Monday. Gov. Lee signed the bill at noon."); assert.equal(r[1], "Unemployment steady at 3.6%, poverty 12.7% to 12.75%, a home still costs 3.8 years of income.");
+    });
+    await t.test("a citizen in the last quarter to file is told so on the Office page too, and the reporter they never met is not in the story", async () => {
+      await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "citizen" }); G.intro = 0; for (let i = 0; i < 8 && filingLeft() !== 0; i++) { if (G.en) enClose(); tick(1); } });
+      assert.equal(await p.evaluate(() => filingLeft()), 0); await show("Office"); const tx = await p.evaluate(() => document.querySelector("main.view").innerText);
+      assert.match(tx, /0 of 50 signatures\. This is the last quarter to file\./); assert.doesNotMatch(tx, /before the filing (window|deadline)/);
+      await show("Stories"); const st = await p.evaluate(() => document.querySelector(".sty-pane").innerText); assert.match(st, /Make your name/); assert.match(st, /What is at stake/i); assert.doesNotMatch(st, /reporter for|Who is in it/i);
+    });
+    await t.test("a lunch you missed is not offered again under the same name the next quarter", async () => {
+      const r = await p.evaluate(() => { newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "office" }); const seen = []; for (let i = 0; i < 6; i++) { if (G.en) enClose(); tick(1); const h = G.inbox.filter(x => x.sub === "hello"); seen.push({ q: G.n.q, open: h.filter(x => x.st === "open").map(x => x.t), missed: h.filter(x => /ate without you/.test(x.res || "")).map(x => [x.t, x.end]) }); } return seen; });
+      const m = r.find(x => x.missed.length); assert.ok(m, JSON.stringify(r)); assert.match(m.missed[0][0], /^Lunch with .+ or .+\?$/); assert.deepEqual(m.open, []); assert.deepEqual(r[r.indexOf(m) + 1].open, []);
+    });
+    await t.test("a presidential campaign with no money shows prices, not dead buttons, and a plan nobody can take is one line", async () => {
+      const r = await p.evaluate(() => { const G0 = G.cash; const C = { k: "pres" }; const d = { pres: 1, C, me: G.me, opp: null, gp: { close: [["WI", 50]] } }, q = campaignAdQuote; campaignAdQuote = (c, k) => ({ cost: k === "rec" ? 10 : 4, reason: "" }); try { G.cash = 0; const a = rkBattle(d); return { a, btn: (a.match(/<button/g) || []).length }; } finally { G.cash = G0; campaignAdQuote = q; } });
+      assert.equal(r.btn, 0); assert.match(r.a, /to advertise · .* to attack/);
+    });
     assert.deepEqual(errs, []);
   } finally { await b.close(); g.server.close(); }
 });

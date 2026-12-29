@@ -439,7 +439,7 @@ test("launcher: after a defeat the office closes its letters at once and the des
     const r = await p.evaluate(() => { G.inbox.push({ id: G.iid++, k: "con", q: G.n.q, due: G.n.q + 3, st: "open", t: "Letter from Test", body: "x" }); G.off = -1; G.bud = 0; closeOfficeItems(); QREP = null; tab = "Office"; render(); const open = G.inbox.filter(i => i.k === "con" && i.st === "open").length; return { open, txt: document.body.innerText }; });
     assert.equal(r.open, 0, "a letter to a seat the player no longer holds is closed immediately");
     assert.match(r.txt, /You are out of office\./); assert.match(r.txt, /Plan your comeback/); assert.ok(!/Open the Chamber/.test(r.txt), "no chamber shortcut without a seat");
-    assert.match(r.txt, /of voters know your name/i); assert.ok(!/your first quarters/i.test(r.txt), "not labelled as a first quarter");
+    assert.match(r.txt, /name recognition/i, "how many voters know the name stands in the top bar"); assert.ok(!/your first quarters/i.test(r.txt), "not labelled as a first quarter");
   });
 });
 test("launcher: after a real defeat the desk says who won, by how much and what the player leaves behind; popups use the game's own faces; the signed bill lists every provision", async () => {
