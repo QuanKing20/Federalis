@@ -94,7 +94,7 @@ function campaignBriefH(C,pwhy,gp,moves){
 function officialH(){const en=G.en;if(!en||en.none||!en.shares||!en.mine)return"";
  const BL={r:"Rural areas",s:"Suburban areas",u:"City precincts"},rk=en.k&&typeof KN!=="undefined"?kr(en.k)+" election":"race",
  shares=[["D",en.shares.D],["R",en.shares.R],["I",en.shares.I]].filter(x=>Number.isFinite(x[1])&&x[1]>.0001),
- gap=Number.isFinite(en.myPoll)&&Number.isFinite(en.myShare)?en.myShare-en.myPoll:null,tot=en.bl?en.bl.reduce((a,b)=>a+(b.w||0),0):0;
+ gap=pollGap(en),tot=en.bl?en.bl.reduce((a,b)=>a+(b.w||0),0):0;
  return`<section class="c official-result" aria-label="Official result"><header class="office-sec-head"><div><small class="command-kicker">Official result · ${esc(en.yr)} ${esc(rk)}</small><h2>${esc(en.w)} (${esc(en.wp)}) wins${en.ro?en.ro.k=="run"?" the runoff":" the final count":""}</h2><p class="office-desk-note">The count is final${en.fr&&en.fr.length?`, after ${en.fr.filter(f=>!f.ro).length} reporting batches`:""}. This is the result, not a projection.</p></div></header>
  ${en.ro?`<p>${esc(en.w)} won ${en.ro.k=="run"?`the runoff on ${esc(roDay(en.ro.day))}`:"the last count"}, <b>${f1(en.ro.ws)}%</b> to <b>${f1(en.ro.ls)}%</b> for ${esc((en.names&&en.names[en.ro.l])||PN(en.ro.l))}${roEven(en.ro)?", by less than a tenth of a point":""}. Nobody passed half on ${esc(roDay(en.ro.el))}, when the count was:</p>`:""}
  <div class="official-shares">${shares.map(([p,v])=>`<div class="party-${p.toLowerCase()}"><small>${esc((en.names&&en.names[p])||PN(p))} (${p})</small><b>${f1(v*100)}%</b><span>${p===en.wp?"elected":""}</span></div>`).join("")}</div>

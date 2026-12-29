@@ -218,8 +218,8 @@
   function pollNote(en) {
     const share = num(en.myShare), poll = num(en.myPoll);
     if (share == null || poll == null) return "";
-    const gap = share - poll, abs = Math.abs(gap);
-    const rest = Array.isArray(en.mv) ? gap - en.mv.reduce(function(a, x){ return a + (num(x[1]) || 0); }, 0) : 0;
+    const gap = typeof pollGap === "function" ? pollGap(en) : share - poll, abs = Math.abs(gap);
+    const rest = Array.isArray(en.mv) ? gap - en.mv.reduce(function(a, x){ return a + Math.round((num(x[1]) || 0) * 10) / 10; }, 0) : 0;
     return "Last published poll: " + f1H(poll) + "%. " + (en.ro ? roDay(en.ro.el) + ": " : "Final share: ") + f1H(share) + "%, " +
       (abs < 1 ? "within a point of the polling" : f1H(abs) + " points " + (gap > 0 ? "ahead of" : "behind") + " the poll") + "." + (typeof pollMoved === "function" && pollMoved(en) ? " " + pollMoved(en) + (Math.abs(rest) >= .5 ? " The rest, " + (rest > 0 ? "+" : "−") + f1H(Math.abs(rest)) + ", is the poll’s own error." : "") : "") + (en.map ? " " + en.map : "");
   }

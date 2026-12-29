@@ -32,7 +32,9 @@ function namesTaken(){const T=new Set(),add=m=>{if(m&&m.nm)T.add(String(m.nm).to
  add(G.me);add(G.gov);add(G.prs);add(G.fed);if(G.ct&&G.ct.sc)for(const l in G.ct.sc)(G.ct.sc[l]||[]).forEach(add);if(G.ex)for(const n of G.ex.nom||[]){add(n);(n.cands||[]).forEach(add)}
  if(G.sx){(G.sx.jr||[]).forEach(add)}const h=G.camp&&G.camp.hop;if(h)for(const p in h)(h[p]||[]).forEach(add);return T}
 function freeName(f,l,avoid){const T=namesTaken(),ok=n=>!T.has((f+" "+n).toLowerCase())&&!(avoid&&avoid.has(n.toLowerCase()))&&notMine(n)===n;if(ok(l))return f+" "+l;const i=Math.max(0,LN.indexOf(l));for(let k=1;k<LN.length;k++){const n=LN[(i+k)%LN.length];if(ok(n))return f+" "+n}return f+" "+l}
-const newName=()=>{const f=pick(FN);return freeName(f,pick(LN))};
+// First names, in careers begun since 12-29 (G.fnm): nobody invented shares the player's first name either, so an opponent is never "Dana against Dana". The next name of the same kind is taken from the same single draw; older careers are untouched.
+function notMyFirst(f){if(!G||!G.fnm||!G.me||String(G.me.nm||"").trim().split(/\s+/)[0].toLowerCase()!==f.toLowerCase())return f;const kind=n=>FEMN.has(n)?1:MALN.has(n)?2:0,L=FN.filter(n=>kind(n)===kind(f));return L[(L.indexOf(f)+1)%L.length]}
+const newName=()=>{const f=notMyFirst(pick(FN));return freeName(f,pick(LN))};
 
 // a record never keeps a key whose value is undefined: it is not saved, so after a save and load the key would come back at the end of the object and the game would iterate it in a different order
 const noUndef=o=>{for(const k in o)if(o[k]===undefined)delete o[k];return o};
