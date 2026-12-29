@@ -70,6 +70,7 @@ function dkFooter(){return""}
 function dkFrame(v,body){return`<div class="dkv dkv-${"abc"[v-1]}" data-dk="${v}"${v===1&&dk89On()?' data-ch89="1"':''}><div class="dk-switch" role="group" aria-label="Office layout">${[1,2,3].map(i=>`<button type="button" class="${i===v?"on":""}" aria-pressed="${i===v}" onclick="stSet('ofx',${i})">${esc(DKN[i])}</button>`).join("")}<button type="button" aria-pressed="false" onclick="stSet('ofx',0)" data-t="Return to the shipped Office screen">Original</button></div>${body}</div>`}
 // The desk file: every block of the shipped Office screen that a variant's own layout does not already draw.
 // CH56 parity: district, platform, staff, press, recent events, the full list of your bills, agenda, guide, return path.
+let DKSHORT=false;
 function dkFull(v,W){
  const mine=G.bills.filter(b=>b.sp.id==0&&!b.req),w=word(),ap=(G.apH||[]).slice(-16),L=[],R=[];
  if(G.off<0)L.push(officeReturnH());
@@ -77,7 +78,7 @@ function dkFull(v,W){
  if(!G.intro){L.push(agendaH());L.push(guideH())}
  R.push(distH());
  if(v===1){R.push(officePeopleH());R.push(officeStandingH(ap,w));if(G.off>=0)R.push(officeCaseH())}
- R.push(officePlatformH());if(G.off>=0)R.push(officeStaffH());R.push(officePressH());if(v!==1)R.push(officeRecentH());/* the first layout shows it under the calendar */
+ R.push(officePlatformH());if(G.off>=0)R.push(officeStaffH());if(v===1&&!DKSHORT&&(G.off===1||G.off===2))R.push(officeExecH());R.push(officePressH());if(v!==1)R.push(officeRecentH());/* the first layout shows it under the calendar */
  return`<section class="dk-file" aria-label="Desk file"><h3 class="dk-fh">Desk file <small>${G.off<0?"your standing, your platform and the papers":G.off===1||G.off===2?"your agenda, the people you answer to, your allies and your staff":"your bills, your district, your people and your staff"}</small></h3><div class="dk-file-g"><div>${L.join("")}</div><div>${R.join("")}</div></div></section>`}
 function dkRoot(v){
  const W=officeWork(),body=[dkA,dkB,dkC][v-1](W);
@@ -100,10 +101,10 @@ function dkA(W){
  const read=done?`<div class="dk-read dk-done">${chxReceiptH()}</div>`:cur?`<div class="dk-read" aria-live="polite"><small class="dk-kick">${esc(cur.tag)}${dkNeed(Q)>1&&cur.rawExec!==5&&!cur.done?` · ${Q.indexOf(cur)+1} of ${dkNeed(Q)}`:""}</small>${cur.h.replace(`<small class="tag">${esc(cur.tag)}</small>`,"")}</div>`
   :`<div class="dk-read dk-clear"><small class="dk-kick">${dkLost()?"After the defeat":"Desk clear"}</small><h3>${G.off<0?(dkLost()?dkLost().h:"You are out of office."):"Nothing waits on your answer."}</h3><p class="m">${G.off<0?(dkLost()?dkLost().p:"")+"Nothing waits on your answer. Use the time to build a base for the next race.":G.stf>=1?"Your staff handles the routine. This is the work you can start.":"No staff yet, so the routine is yours. This is the work you can start."}</p><div class="dk-powers">${dkPowers().map(dkPowerBtn).join("")}</div>${W.other.length?`<h4>Files to read</h4>${dkOthers(W,3)}`:""}</div>`;
  // beside a long list, a short matter without answers would leave half the page empty: then the work in motion stands open and the briefing under it
- const short=!!cur&&Q.length>4&&!/class="chx/.test(cur.h),brief=`<div class="dk-brief${short?"":" dk-wide"}"><small>Briefing · ${esc(dt())} · ${esc(briefSource())}</small>${briefing().map(p=>`<p>${esc(p)}</p>`).join("")}${G.off>=0?dkLineH():""}</div>`;
+ const short=DKSHORT=!!cur&&Q.length>4&&!/class="chx/.test(cur.h),brief=`<div class="dk-brief${short?"":" dk-wide"}"><small>Briefing · ${esc(dt())} · ${esc(briefSource())}</small>${briefing().map(p=>`<p>${esc(p)}</p>`).join("")}${G.off>=0?dkLineH():""}</div>`;
  return`${dkIdentity()}
  <div class="dk-triage"><nav class="dk-list" aria-label="Waiting on you"><h3>Waiting on you <b>${dkNeed(Q)}</b></h3>${list?`<ul>${list}</ul>`:`<p class="m">Nothing needs a decision this quarter. Routine business runs itself.</p>`}<h3>Next on the calendar</h3>${dkAhead()}${officeRecentH()}</nav>
-  <div class="dk-main">${read}${Q.length?`<details class="dk-more"${short?" open":""}><summary>Your work in motion</summary>${dkBillRows(3)||`<p class="m">No bill of yours is moving.</p>`}${dkOthers(W,2)}${G.off===1||G.off===2?officeExecH():""}</details>`:""}${typeof fvLedgerH=="function"?fvLedgerH():""}${short?brief:""}</div>${short?"":brief}</div>`}
+  <div class="dk-main">${read}${Q.length?`<details class="dk-more"${short?" open":""}><summary>Your work in motion</summary>${dkBillRows(3)||`<p class="m">No bill of yours is moving.</p>`}${dkOthers(W,2)}${short&&(G.off===1||G.off===2)?officeExecH():""}</details>`:""}${typeof fvLedgerH=="function"?fvLedgerH():""}${short?brief:""}</div>${short?"":brief}</div>`}
 
 // The sheet and the board: every matter is one line, and the one being decided is open on paper, as on the triage desk.
 function dkStack(Q){
@@ -113,7 +114,7 @@ function dkStack(Q){
   ?`<div class="dk-read" aria-live="polite"><small class="dk-kick">${esc(x.tag)}${Q.length>1?` · ${i+1} of ${Q.length}`:""}</small>${x.h.replace(`<small class="tag">${esc(x.tag)}</small>`,"")}</div>`
   :`<button class="dk-line" onclick="dkSel('${x.k}')">${x.face?portrait(x.face,36):`<span class="dk-qi" aria-hidden="true">${dk89Icon(x.tag)}</span>`}<span><small>${esc(x.tag)}</small><b>${esc(x.t)}</b></span><em>${x.due?esc(/quarter/.test(x.due)?x.due+" left":x.due[0].toUpperCase()+x.due.slice(1)):""}</em><i aria-hidden="true">Open</i></button>`).join("")}</div>`}
 // The top bar already carries the schedule and the money; one line adds what it does not say.
-const dkLineH=()=>{const inc=OFFB[G.off]||0;return`<p class="dk-note">${[G.off>=0?`${G.stf||0} of ${STAFFMAX} ${execOff()?"senior aides":"staff"} hired${G.stf?"":", so you answer everything yourself"}`:"",inc?`${budLabel()} grows by ${omny(inc)} a quarter`:"",`a rally costs ${mny(8)}`].filter(Boolean).map(esc).join(" · ").replace(/^./,c=>c.toUpperCase())}.</p>`};
+const dkLineH=()=>{const inc=OFFB[G.off]||0;return`<p class="dk-note">${[G.off>=0?`${G.stf||0} of ${STAFFMAX} ${execOff()?"senior aides":"staff"} hired${G.stf?"":", so you answer everything yourself"}`:"",inc?`${budLabel()} grows by ${omny(inc)} a quarter`:"",G.off===1||G.off===2?"":`a rally costs ${mny(8)}`].filter(Boolean).map(esc).join(" · ").replace(/^./,c=>c.toUpperCase())}.</p>`};
 
 // ================= B · Day sheet =================
 function dkB(W){

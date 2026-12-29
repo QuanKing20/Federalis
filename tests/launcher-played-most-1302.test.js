@@ -75,7 +75,16 @@ test("People, Office, Chamber and Elections: short lists, faces, folds", { timeo
     });
     await t.test("a presidential campaign with no money shows prices, not dead buttons, and a plan nobody can take is one line", async () => {
       const r = await p.evaluate(() => { const G0 = G.cash; const C = { k: "pres" }; const d = { pres: 1, C, me: G.me, opp: null, gp: { close: [["WI", 50]] } }, q = campaignAdQuote; campaignAdQuote = (c, k) => ({ cost: k === "rec" ? 10 : 4, reason: "" }); try { G.cash = 0; const a = rkBattle(d); return { a, btn: (a.match(/<button/g) || []).length }; } finally { G.cash = G0; campaignAdQuote = q; } });
-      assert.equal(r.btn, 0); assert.match(r.a, /to advertise · .* to attack/);
+      assert.equal(r.btn, 0); assert.match(r.a, /you can advertise here: \$/); assert.match(r.a, /electoral votes/);
+    });
+    await t.test("a citizen's Elections page: units on every measure, the promises and the map wait in a fold, and the seat's holder is named", async () => {
+      const r = await p.evaluate(() => { newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "citizen" }); G.inbox = []; tab = "Elections"; render(); const m = document.querySelector("main.view"), f = m.querySelector(".rk-first"), box = f && f.closest("details"); const elx = m.innerText; tab = "Office"; render(); return { elx, folded: !!box && !box.open, off: document.querySelector("main.view").innerText }; });
+      assert.ok(r.folded, "record and map are folded"); assert.match(r.elx, /Name recognition: \d+% of \d+%/); assert.match(r.elx, /Campaign funds: \$[\d.]+k of \$[\d.]+k/);
+      assert.doesNotMatch(r.elx, /You hold no office\.[\s\S]*You hold no office/); assert.equal((r.off.match(/Unemployment in Ohio/g) || []).length, 1); assert.doesNotMatch(r.off, /^Your district$/m);
+    });
+    await t.test("old endorsement lines in the log lose the label nobody else sees", async () => {
+      const r = await p.evaluate(() => rkLog([{ t: "Pat Vasquez (Senior colleague) endorsed you", q: "Q1 2028" }, { t: "Pat Vasquez endorsed you", q: "Q4 2027" }]).map(x => x.t));
+      assert.deepEqual(r, ["Pat Vasquez endorsed you"]);
     });
     assert.deepEqual(errs, []);
   } finally { await b.close(); g.server.close(); }

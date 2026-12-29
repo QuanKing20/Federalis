@@ -614,7 +614,7 @@ const endFoldTog=e=>{ENDOPEN=e.open&&G.camp?G.camp.id:null};
 // Why the list is short: only COLLMAX colleagues count in a race. Says how many have endorsed and how many friends are left out. Reads state only.
 function endNote(){const C=G.camp,me=G.me,n=collN(C),run=endRunning(C),shown=endTargets().filter(t=>t.col).length,W=["None","One","Two","Three","Four","Five"],
   left=CHALL.flatMap(members).filter(m=>!m.P&&m.p===me.p&&m.rel>=8&&!endOfficial(m.id)&&!run.has(String(m.id))&&String(endBacking(C,m.id))!==String(me.id)).length-shown;
- return n+shown+left<2?"":`Up to five colleagues count in one race, and each adds less than the last.${n?` ${W[Math.min(5,n)]} ${n===1?"has":"have"} endorsed you.`:""}${left>0?` You have ${left} more friendly colleague${left===1?"":"s"} who ${left===1?"is":"are"} not listed, because they would add almost nothing.`:""}`}
+ return n+shown+left<2?"":`Up to five colleagues count in one race, and each adds less than the last.${n?` You have ${W[Math.min(5,n)].toLowerCase()}. Leaders and governors come on top of the five.`:""}${left>0?` You have ${left} more friendly colleague${left===1?"":"s"} who ${left===1?"is":"are"} not listed, because they would add almost nothing.`:""}`}
 const endFold=(L,row,k=4,cls="")=>L.slice(0,k).map(row).join("")+(L.length>k?`<details class="${cls}" ontoggle="endFoldTog(this)"${ENDOPEN!=null&&G.camp&&G.camp.id===ENDOPEN?" open":""}><summary>${L.length-k} more you could ask</summary>${L.slice(k).map(row).join("")}</details>`:"");
 // Same eligibility rule used by the visible endorsement prediction and actual request.
 function endYes(m){const me=G.me;if(endRival(G.camp,m))return false;return m.rel>=15||(m.p==me.p&&m.rel>=3&&Math.abs(m.ideo-me.ideo)<.45&&!(m.fd==0))}
@@ -626,7 +626,7 @@ function endAskH(C,id){
  return '<button type="button" class="s" style="white-space:nowrap;flex:none" '+(blocked?"disabled":"")+' onclick="askEnd('+id+')" title="'+hint+'">'+label+'</button>'
 }
 function askEnd(id){const C=inC();if(!C)return;const m=who(id),me=G.me,s=cs(C,me),t=endTargets().find(x=>x.id==id);if(!m||!t)return;const rival=endRival(C,m);if(rival){msg=m.nm+" has already endorsed "+rival.nm+" in this race.";return render()}const free=m.rel>=30;if(!free&&!campSlot(C,1))return;
- const yes=endYes(m);if(yes){s.end=Math.min(3,s.end+(t.col?collV(collN(C)):t.v));s.el=(s.el||[]).concat(id);endLedger(C)[id]=me.id;remember(m,"help",2,"endorsed your campaign",0);msg=`${m.nm} endorses you (${t.t}).`}
+ const yes=endYes(m);if(yes){s.end=Math.min(3,s.end+(t.col?collV(collN(C)):t.v));s.el=(s.el||[]).concat(id);endLedger(C)[id]=me.id;remember(m,"help",2,"endorsed your campaign",0);msg=`${m.nm} endorses you${t.t==="Senior colleague"?"":` (${t.t})`}.`}
  else{remember(m,"slight",-.8,"you asked for an endorsement they were unwilling to give",0);msg=`${m.nm} declines to endorse you${m.rel<0?"; the relationship is too strained":"; you have not given them enough reason yet"}.`}render()}
 function hqHire(r,on){const C=G.camp,q=hqQuote(r,C);if(!q||!C||C.dead){msg="Staff changes require an active campaign.";return render()}
  // Older saves may still have staff after a loss. Permit free dismissal before the next tick.

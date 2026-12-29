@@ -22,7 +22,7 @@
   // =============================================== STORIES =====================================================
   const kc = s => (typeof sxKc === "function" ? sxKc(s) : "#8a96a8");
   const cat = s => s.k === "out" && G.me.cit && !G.me.held ? "Getting started" : (SXC[s.k] || SXC.gen)[2];
-  const where = s => (s.k === "frc" || (["pgv", "pcl", "pcn", "pag", "pcb", "pvs", "pnf", "pns"].includes(s.k) && G.off === 2)) ? "National" : s.d && s.d.l === "F" ? "National" : s.sc === G.home ? ([2, 4, 5].includes(G.off) ? "Your home state" : "Your state") : sn(s.sc);
+  const where = s => s.k === "out" && G.me.cit && !G.me.held ? "Your district" : (s.k === "frc" || (["pgv", "pcl", "pcn", "pag", "pcb", "pvs", "pnf", "pns"].includes(s.k) && G.off === 2)) ? "National" : s.d && s.d.l === "F" ? "National" : s.sc === G.home ? ([2, 4, 5].includes(G.off) ? "Your home state" : "Your state") : sn(s.sc);
   const dueTxt = st => st.k !== "decide" ? "" : st.left <= 0 ? "Decide this quarter" : st.left === 1 ? "Decide by next quarter" : "Decide within " + st.left + " quarters";
   // A file saved before its story kept a headline still gets the one its kind gives it.
   const tt = s => s.t || (typeof STY === "object" && STY[s.k] && STY[s.k].title ? STY[s.k].title(s) : "") || "";
@@ -34,8 +34,8 @@
     return { home, els, closed, decide: home.filter(s => stt(s).k === "decide").sort((a, b) => stt(a).left - stt(b).left), wait: home.filter(s => stt(s).k === "wait"), read: home.filter(s => stt(s).k === "read") };
   }
   function counts(g) {
-    const n = g.decide.length, own = g.read.filter(s => sxStatus(s).a).length, any = n + own + g.wait.length + g.read.length + g.els.length;
-    return `<div class="ch67-counts" role="group" aria-label="Situation summary">${n ? `<span><b>${n}</b> stor${n === 1 ? "y needs" : "ies need"} a decision</span>${desk(n)}` : own ? `<span><b>${own}</b> open to you, nothing due</span>` : any ? `<span><b>0</b> stories need a decision</span>` : ""}</div>`;
+    const n = g.decide.length, pet = g.read.some(s => s.k === "grd"), own = g.read.filter(s => sxStatus(s).a || s.k === "grd").length, any = n + own + g.wait.length + g.read.length + g.els.length;
+    return `<div class="ch67-counts" role="group" aria-label="Situation summary">${n ? `<span><b>${n}</b> stor${n === 1 ? "y needs" : "ies need"} a decision</span>${desk(n)}` : own ? `<span><b>${own}</b> open to you${pet && filingLeft() === 0 ? "; the petition closes this quarter" : ", nothing due"}</span>` : any ? `<span><b>0</b> stories need a decision</span>` : ""}</div>`;
   }
   function cast(s) { const c = sxCastH(s); return c ? `<div class="ch67-sec"><div class="ch67-h">People and institutions</div><div class="cast cast-strip">${c}</div></div>` : ""; }
   function weigh(s) {
@@ -115,7 +115,8 @@
     let sel = SXV != null ? G.sx.st.find(s => s.id === SXV) : null; if (!sel) sel = g.decide[0] || g.home[0] || g.els[0] || null;
     ws.innerHTML = `<div class="ch67-bar">${counts(g)}</div>`;
     const body = el("div", "sty-body"), list = el("nav", "sty-list"); list.setAttribute("aria-label", "Stories");
-    const say = s => { const st = sxStatus(s); return st.k === "decide" ? dueTxt(st) : st.k === "wait" ? "You answered; they reply next" : st.k === "outcome" ? "Closed " + Q(s.end) : st.a ? "Open to you, no deadline" : s.sc === G.home ? "To read" : where(s); };
+    const pet0 = s => s.open && s.k === "grd" && sxStatus(s).k === "read"; // the petition is work the player can do, with a deadline, though it is done on the Elections page
+    const say = s => { const st = sxStatus(s); if (pet0(s)) return grRowSay(); return st.k === "decide" ? dueTxt(st) : st.k === "wait" ? "You answered; they reply next" : st.k === "outcome" ? "Closed " + Q(s.end) : st.a ? "Open to you, no deadline" : s.sc === G.home ? "To read" : where(s); };
     const row = s => { const on = sel && sel.id === s.id, m = lead(s) || (["out", "gre", "spe", "chr"].includes(s.k) ? G.me : null), bi = ic((SXC[s.k] || SXC.gen)[1], 22), b = el("button", "sty-row" + (on ? " on" : "") + (sxStatus(s).k === "decide" ? " due" : "")); b.type = "button"; b.dataset.file = s.id; if (on) b.setAttribute("aria-current", "true");
       b.innerHTML = `<span class="sty-ic" style="--k:${kc(s)}">${m ? portrait(m, 48) : bi}</span><span><small>${E(cat(s))}</small><b>${E(tt(s))}</b><em>${E(say(s))}</em></span>`;
       b.addEventListener("click", () => { SXV = s.id; render(); const c = document.querySelector(".sty-pane"); if (c && c.getBoundingClientRect().top < 60 && typeof bringIn === "function") bringIn(c); const r = document.querySelector(`.sty-row[data-file="${s.id}"]`); if (r) r.focus({ preventScroll: true }); }); return b; };
@@ -123,7 +124,7 @@
       const done = new Set(); for (const s of arr) { if (done.has(s)) continue; const like = arr.filter(x => x.k === s.k).sort((a, b) => b.t0 - a.t0 || b.id - a.id), many = !fold && like.length > 2 && s.sc !== G.home ? like : [s]; many.forEach(x => done.add(x)); box.append(row(many[0]));
         if (many.length > 1) { const d = el("details", "ch67-same"); d.open = many.slice(1).includes(sel); d.append(el("summary", "", `${many.length - 1} more like it: ${E(many.slice(1).map(x => sn(x.sc)).join(", "))}`)); many.slice(1).forEach(x => d.append(row(x))); box.append(d); } } // three or more of one kind: the newest in full, the rest folded by state
       list.append(box); };
-    sect("Need your answer", g.decide); sect("Open to you", g.read.filter(s => sxStatus(s).a)); sect("Going on now", [...g.wait, ...g.read.filter(s => !sxStatus(s).a)]); sect("Elsewhere", g.els); sect("Recently closed", g.closed, 1);
+    sect("Need your answer", g.decide); sect("Open to you", g.read.filter(s => sxStatus(s).a || pet0(s))); sect("Going on now", [...g.wait, ...g.read.filter(s => !sxStatus(s).a && !pet0(s))]); sect("Elsewhere", g.els); sect("Recently closed", g.closed, 1);
     if (!all.length) list.append(el("p", "m", "No story has opened yet."));
     const agenda = el("section", "sty-pane"); agenda.setAttribute("aria-label", "The story");
     if (typeof chxReceiptH === "function" && chxHas()) agenda.append(el("div", "ch67-receipt", chxReceiptH()));
@@ -134,7 +135,7 @@
         : st.k === "decide" ? ask
         : st.k === "read" && st.a ? `<details class="ch67-rec ch67-extra"${typeof OODESK !== "undefined" && OODESK ? " open" : ""} ontoggle="OODESK=this.open"><summary>${s.plan ? "Your plan is running. Do something else too, or change it" : "Choose what to do this quarter"} · ${G.cap} slot${G.cap === 1 ? "" : "s"} free</summary>${sxDecH(s)}</details>`
         : st.k === "wait" ? `<p class="sty-note">You have answered. The people involved reply in the coming quarters.</p>` : "";
-      const stake = st.a && st.a.why ? st.a.why : s.stakes, face = s.k !== "pns" ? lead(s) : null, pair = ["pcl", "pcn"].includes(s.k), people = castCards(s, pair ? null : face);
+      const stake = st.a && st.a.why ? st.a.why : s.stakes, face = s.k === "out" ? G.me : s.k !== "pns" ? lead(s) : null, pair = ["pcl", "pcn"].includes(s.k), people = castCards(s, pair ? null : face);
       a.innerHTML = `<header><small>${E(cat(s))} · ${E(where(s))}</small><span class="stamp ${s.open ? "" : "res"}">${E(st.stamp)}</span></header><h3>${E(tt(s))}</h3><p class="sty-why">${E(s.why)}</p>${act}${weigh(s)}
         <div class="sty-two"><section><h4>The story so far</h4><ol class="sty-line">${L.map(e => `<li class="${e.y ? "you" : ""}"><time>${E(e.d || Q(e.q))}</time><p>${e.y && !/^You\b/.test(e.t) ? "<b>You:</b> " : ""}${E(histT(e.t))}</p></li>`).join("") || `<li><time>${E(Q(s.q))}</time><p>The file was opened.</p></li>`}</ol>${s.prior ? `<div class="sty-prior"><h4>The same people, earlier</h4><p>${E(s.prior.t)}. ${E(Q(s.prior.end))}: ${E(s.prior.out)}</p></div>` : ""}</section>
         <section>${people ? `<h4>${face && !pair ? "Also in it" : "Who is in it"}</h4><div class="sty-cast">${people}</div>` : stake ? `<h4>What is at stake</h4><p>${E(stake)}</p>` : ""}</section></div>${people && stake ? `<section class="sty-stake"><h4>What is at stake</h4><p>${E(stake)}</p></section>` : ""}${sxPartH(s)}${typeof sxHomeH === "function" ? sxHomeH(s) : ""}`;
