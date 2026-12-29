@@ -5,6 +5,8 @@ const fs = require("node:fs"),
   path = require("node:path");
 const ROOT = path.resolve(__dirname, "../..");
 const BROWSER = Object.freeze([
+  "rendered UI, labels, tooltips, guide and encyclopedia copy have no common grammar errors",
+  "generated news, inbox and history text has no common grammar errors",
   "1280: the analysis stacks below the bill",
   "1440: the page has a masthead and the analysis sits to its right",
   "Chamber 'Open profile' looks inactive until a member is chosen, keeps focus after the dossier closes, and opens the dossier",
