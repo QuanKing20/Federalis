@@ -41,3 +41,16 @@ test("sfmt signs numbers with a true minus and never shows negative zero", () =>
   assert.equal(run('sfmt(1.2,0)'), "+1");
   assert.equal(run('sfmt(-0.4,0)'), "0");
 });
+
+test("fiscal and policy templates spell out annual rates and point units", () => {
+  // Some labels appear only in conditional forecasts or after a parser error.
+  for (const name of ["natview", "energyui", "econui", "govui", "parser"]) {
+    const file = path.join(__dirname, "..", "desktop-preview", "src", name + ".js");
+    const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+    const errors = [];
+    lines.forEach((line, i) => {
+      if (/\/yr\b|\} (?:pts?|pp)\b|\be\.g\. /.test(line)) errors.push(i + 1);
+    });
+    assert.deepEqual(errors, [], name + " has abbreviated units or a missing comma");
+  }
+});

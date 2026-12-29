@@ -93,7 +93,7 @@ function enMine(s,E){const g=E.g||{},H=(E.h||[]).slice(-60),qs=H.map((x,i)=>qlab
  const rmPct=Math.round(enNum(E.rm)*100),imp=enNum(E.imp),ue=Math.max(0,enNum(E.ue)),extra=[];
  if(ue>.001)extra.push(`${f1(ue*100)}% unserved`);
  if(imp>.3)extra.push(`imports ${f1(imp)} TWh`);
- const kp=[kpi("Electricity price",f1(E.p)+"¢","per kWh · bill $"+Math.round(E.bill).toLocaleString("en-US")+"/yr",E.p>E.p0*1.12?"bad":""),
+ const kp=[kpi("Electricity price",f1(E.p)+"¢","per kWh · bill $"+Math.round(E.bill).toLocaleString("en-US")+" a year",E.p>E.p0*1.12?"bad":""),
   kpi("Spare capacity",rmPct+"%","at the summer peak"+(extra.length?" · "+extra.join(" · "):""),E.rm<.08||ue>.001?"bad":""),
   kpi("Clean power",enPct(g,["win","sol","hyd","nuc"])+"%","of generation"),
   kpi("Emissions",f1(E.co2)+" Mt","CO₂ a year",E.co2>(E.co20||0)*1.1?"bad":""),
