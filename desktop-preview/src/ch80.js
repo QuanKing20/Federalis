@@ -58,7 +58,7 @@
     else if (g.k === "cau") { const c = (G.cau || []).find(x => String(x.id) === String(g.id)); const s = new Set(c ? c.mem : []); L = L.filter(m => s.has(m.id)); }
     else if (g.k === "fac") L = L.filter(m => facKey(m) === String(g.id));
     else if (g.k === "lead") L = L.filter(m => roleOf(m, ch));
-    const ld = G.ld[ch] || {}, rk = m => { const o = roleOf(m, ch); return o ? (o.k === "lead" ? 3 : o.k === "min" ? 2 : 1) : 0; };
+    const ld = G.ld[ch] || {}, rk = m => { const o = roleOf(m, ch); return o ? (o.k === "lead" ? 3 : o.k === "min" ? 2 : 1 - Math.max(0, (G.cm[ch] || []).findIndex(c => c.chair == m.id)) / 100) : 0; };
     const cmp = PSORT === "trust" ? (a, b) => (b.rel || 0) - (a.rel || 0)
       : PSORT === "cool" ? (a, b) => (a.rel || 0) - (b.rel || 0)
       : PSORT === "recent" ? (a, b) => lastQ(b) - lastQ(a) || Math.abs(b.rel || 0) - Math.abs(a.rel || 0)
@@ -85,7 +85,7 @@
   function rowHtml(m, ch, sel, i) {
     const ro = roleOf(m, ch), st = seatsOf(m, ch), p = party(m);
     return `<li><button type="button" class="r80-row${sel === m.id ? " on" : ""}${ro ? " r80-lead-" + ro.k : ""}" data-r80-row="${m.id}" data-person="${m.id}" data-party="${p}" data-trust="${m.rv ? "rival" : personTrust(m)}" aria-pressed="${sel === m.id}" tabindex="${i === 0 ? 0 : -1}" onclick="S80open(${Number(m.id)})">` +
-      `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${safe(jobSay(m) || "Public life")}${m.st && /^US/.test(ch) ? " · " + safe(typeof sn === "function" ? sn(m.st) : m.st) : ""}${PSORT === "seniority" || !servedYrs(m) ? " · " + servedSay(m) : ""}</small></span>` +
+      `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${safe(jobSay(m) || "Public life")}${m.st && /^US/.test(ch) ? ` <span class="r80-st"> · ${safe(typeof sn === "function" ? sn(m.st) : m.st)}</span><span class="r80-st2"> · ${safe(m.st)}</span>` : ""}${PSORT === "seniority" || !servedYrs(m) ? " · " + servedSay(m) : ""}</small></span>` +
       `<span class="r80-party" data-party="${p}"><i>${p}</i>${partyWord(p)}</span>` +
       `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}" title="${safe(ro.t)}">${safe(/^Chair, .{17,}/.test(ro.t) ? ro.t.split(" & ")[0] : ro.t)}</em>` : `<span class="r80-dim" title="${safe(st.join(", ") || "No committee seat")}">${CATS[m.cat] ? "Works on " + safe(CATS[m.cat]) : "Member"}</span>`}</span>` +
       `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m))}</span>` +

@@ -449,7 +449,7 @@ const GWANT={tea:"more money for schools",lab:"a higher minimum wage and welfare
 // the prints of character creation that stand for the same line of work
 const GPRINT={tea:"teacher",lab:"organizer",cha:"owner",rea:"broker",tpa:"cpa",hos:"nurse",sen:"porch",ten:"advocate"};
 const grpSay=r=>r>=20?"supports you":r<=-20?"opposes you":r>=5?"leans your way":r<=-5?"leans against you":"no view yet";
-function grpRows(){return`<p class="m grp-key">Laws you pass, votes you cast and promises you keep on these move them. <span>Against <i></i> For</span></p>`+GROUPS.map(g=>({k:g[0],n:g[1],r:Number(G.grp[g[0]].rel)||0})).sort((a,b)=>Math.abs(b.r)-Math.abs(a.r)).map(x=>`<div class="row n grp-r"><span class="grp-pa" aria-hidden="true" style="${paVars(G.me&&G.me.p)}">${paArt(GPRINT[x.k])}</span><span><b>${esc(x.n)}</b><small class="m">Wants ${esc(GWANT[x.k])}</small></span><span class="grp-s"><small class="m">${grpSay(x.r)}</small>${rbar(x.r)}</span></div>`).join("")}
+function grpRows(){return`<p class="m grp-key">${G.off<0?"They judge you by laws, votes and promises, so most have no view until you hold office.":"Laws you pass, votes you cast and promises you keep on these move them."} <span>Against <i></i> For</span></p>`+GROUPS.map(g=>({k:g[0],n:g[1],r:Number(G.grp[g[0]].rel)||0})).sort((a,b)=>Math.abs(b.r)-Math.abs(a.r)).map(x=>`<div class="row n grp-r"><span class="grp-pa" aria-hidden="true" style="${paVars(G.me&&G.me.p)}">${paArt(GPRINT[x.k])}</span><span><b>${esc(x.n)}</b><small class="m">Wants ${esc(GWANT[x.k])}</small></span><span class="grp-s"><small class="m">${grpSay(x.r)}</small>${rbar(Math.abs(x.r)<5?0:Math.sign(x.r)*Math.min(100,Math.abs(x.r)+20))}</span></div>`).join("")}
 function officeStoryRow(s,inline){
  const st=sxStatus(s),category=(SXC[s.k]||SXC.gen)[2];
  const cp=Object.values(s.cast||{}).find(x=>x&&x.k=="p"),tf=typeof cpTitleFace==="function"?cpTitleFace(s.t,cp?who(cp.id):null):null,pp=tf?tf.m:null;
@@ -776,7 +776,7 @@ function peopleCoalitionH(M){
   tile=(k,m,t)=>m?`<div class="pc-who"><small class="command-kicker">${k}</small><button type="button" class="pc-face" onclick="openPro(${m.id})">${portrait(m,64)}<span><b>${esc(m.nm)}</b><small class="m">${esc(t)}</small><small class="pc-go">Open their file</small></span></button></div>`:"",
   first=t=>{const x=/ on (.+?)\. /.exec(t||"");return x?x[1]:""},said=new Set(),on=(m,a)=>{const x=first(chShared(m,a,said));if(x)said.add(x);return x?(a?"You differ on ":"You agree on ")+x:FNAME(m.fac)};
  return `<h3 class="pc-h">People to start with</h3><div class="people-coalition" aria-label="Where you stand with this chamber">
-  ${dealt.length?tile(best.rel>=15?"Most trusted":"Closest so far",best,relLbl(best)):""}
+  ${dealt.length?tile(best.rel>=15?"Most trusted":"Closest so far",best,(t=>/^(cordial|friendly|warm)$/.test(t)?"They are "+t+" toward you":t[0].toUpperCase()+t.slice(1))(relLbl(best))):""}
   ${dealt.length&&worst.id!==best.id&&worst.rel<0?tile("Coolest toward you",worst,relLbl(worst)):""}
   ${tile("Thinks most like you",near,near?on(near):"")}
   ${reach&&reach!==near?tile("Your best bridge to another party",reach,on(reach)):""}
@@ -805,9 +805,10 @@ function peopleGridH(r){return r.M.map((m,i)=>personCardH(m,r.role(m)||FNAME(m.f
 // Recompute the full chamber, not just the previously rendered shortlist.
 // Only replace results; preserve input focus, shell, scroll and current dossier.
 function peopleRefresh(){if(!G||tab!=="People")return;const box=$("people-cards"),count=$("people-count");if(!box||!count||typeof box.querySelectorAll!=="function")return;const r=peopleResults();box.innerHTML=peopleGridH(r);count.textContent=peopleCountH(r);const more=$("people-more");if(more)more.innerHTML=peopleMoreH(r)}
+const pplCh=c=>(c=="SH"||c=="SS")&&[2,4,5].includes(G.off)&&G.home?`${sn(G.home).length>8?G.home:sn(G.home)} ${c=="SH"?"House":"Senate"}`:CHN[c];
 function vPc(){const r=peopleResults(),{all,ch,chamber}=r;
  const select=(label,id,val,opts,handler)=>`<label class="people-filter"><span>${label}</span><select id="${id}" aria-label="${label}" onchange="${handler}=this.value;peopleRefresh()">${opts.map(([v,t])=>`<option value="${v}" ${val===v?"selected":""}>${t}</option>`).join("")}</select></label>`;
- return `<div class="people-directory">${peopleSummaryH(chamber,ch)}<div class="tabs people-tabs">${all.map(c=>`<button class="${c==ch?"on":""}" onclick="PCH='${c}';render()">${CHN[c]}</button>`).join("")}<input placeholder="Search name, job or wing" id="people-search" aria-label="Search people" value="${esc(PQ)}" oninput="PQ=this.value;peopleRefresh()"></div>
+ return `<div class="people-directory">${peopleSummaryH(chamber,ch)}<div class="tabs people-tabs">${all.map(c=>`<button class="${c==ch?"on":""}" onclick="PCH='${c}';render()">${pplCh(c)}</button>`).join("")}<input placeholder="Search name, job or wing" id="people-search" aria-label="Search people" value="${esc(PQ)}" oninput="PQ=this.value;peopleRefresh()"></div>
  <div class="people-filters">${select("Party","people-party",PPF,[["all","All parties"],["D","Democratic"],["R","Republican"],["I","Independent"]],"PPF")}${select("Relationship","people-trust",PRF,[["all","All relationships"],["friendly","Friendly"],["neutral","Neutral"],["wary","Wary"]],"PRF")}${select("Sort by","people-sort",PSORT,[["role","Leadership first"],["trust","Trust"],["seniority","Seniority"],["name","Name"]],"PSORT")}<button class="s" onclick="PPF='all';PRF='all';PSORT='role';PQ='';render()">Clear filters</button></div>
  <div class="cols people-layout"><div><p class="m people-count" id="people-count" role="status">${peopleCountH(r)}</p><div class="g people-grid" id="people-cards">${peopleGridH(r)}</div><p class="m" id="people-more">${peopleMoreH(r)}</p></div>
  <div>${peopleCoalitionH(chamber)}${wrCard()}<div class="c grp-card"><h3>Interest groups</h3>${grpRows()}</div>
