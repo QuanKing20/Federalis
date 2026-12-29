@@ -61,7 +61,10 @@ function stepS(s,n){n={...NATD(),...n};
  // balanced-budget rule (NASBO: nearly every state must close a projected gap in-year, by reserves first and then cuts): the cut is decided before the quarter's bills are paid, so its savings are booked in the same quarter. It is capped (agencies cannot shed more than a quarter of programmes at once), and what the cap leaves uncovered stays as a NEGATIVE reserve (arrears) that later quarters keep closing. Nothing is forgiven.
  const tg=Math.min(0,.75*s.res),need=Math.max(0,tg-proj); // arrears already on the books are retired over four quarters (a fiscal year), so one bad quarter does not force one enormous cut
  if(need>0&&cq>0){const c=Math.min(CUTCAP,need/(cq/4));for(const k in s.sp)s.sp[k]*=1-c;tot=tot0-c*cq;s.cutq=c;s.cutT+=c}
- s.rv=rv;s.tot=tot;s.res=proj+(tot0-tot)/4;
+ // When savings cover the entire gap, use the target directly. Subtracting
+ // two rounded outlay totals can otherwise start an arrears streak at zero.
+ const covered=need>0&&cq>0&&need<=CUTCAP*(cq/4);
+ s.rv=rv;s.tot=tot;s.res=covered?tg:proj+(tot0-tot)/4;
  stCredit(s,n,rv,fin);
  ec.led={rv,tot,res:s.res,cost:X.cost,adm:X.adm,fg:Object.keys(CATS).reduce((a,k)=>a+s.fg[k],0)};
  const m=R.m;

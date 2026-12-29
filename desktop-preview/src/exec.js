@@ -85,7 +85,16 @@ function resolveVote(it,oid){const n=G.ex.nom.find(x=>x.id==it.nid);if(!n||n.st!
  n.pv=!eligible?null:oid=="auto"?(nomV({...G.me,rel:0,id:9999},m,l,!!n.jud).x>0?1:0):oid=="y"?1:0;const r=cfV(m,l,!!n.jud,n.pv);n.st="done";
  if(n.npc&&!n.jud)npcConfirm(l,agOf(l,n.ag),m,r);else if(r.ok){nFill(n,m);news(`${m.nm} confirmed for ${nLab(n)}`,`Confirmed ${r.y}–${r.n}.`)}else nFail(n,m,r);const c=chief(l);if(eligible&&!c.P&&c.id)remember(c,n.pv?"help":"slight",n.pv?2:-3,`you ${n.pv?"backed":"opposed"} their nominee for ${nLab(n)}`,0)}
 // ---- executive orders and rules: every order is an enacted law item with a stated legal basis, enforced through an agency
-const ORD={surge:{doc:"approp",nm:a=>`Surge funding for ${CATS[a]}`,key:a=>a,P:(s,a)=>{const src=Object.keys(CATS).filter(k=>k!=a).sort((x,y)=>s.sp[y]/s.b[y]-s.sp[x]/s.b[x])[0],d=Math.round(s.b[a]*.06);return[{t:"sp",k:a,d,len:8,o:1},{t:"sp",k:src,d:-d,len:8,o:1}]},dir:()=>-.4,g:a=>[[AGG[a],4]]},
+function surgeSource(s,a){
+ const keys=Object.keys(CATS).filter(k=>k!==a),ratio=k=>s.sp[k]/s.b[k];
+ const best=Math.max(...keys.map(ratio));
+ if(!Number.isFinite(best))return keys.sort((x,y)=>ratio(y)-ratio(x))[0];
+ // Repeated proportional cuts leave tiny differences in otherwise tied ratios.
+ // Compare every candidate to the same maximum and retain the original category order.
+ const tolerance=32*Number.EPSILON*Math.max(1,Math.abs(best));
+ return keys.find(k=>best-ratio(k)<=tolerance);
+}
+const ORD={surge:{doc:"approp",nm:a=>`Surge funding for ${CATS[a]}`,key:a=>a,P:(s,a)=>{const src=surgeSource(s,a),d=Math.round(s.b[a]*.06);return[{t:"sp",k:a,d,len:8,o:1},{t:"sp",k:src,d:-d,len:8,o:1}]},dir:()=>-.4,g:a=>[[AGG[a],4]]},
  permit:{doc:"ultra",nm:()=>"Fast-track permits for construction and housing",key:()=>"reg",P:()=>[{t:"reg",d:-1,len:12,o:1}],dir:()=>.5,proc:1,g:()=>[["rea",5],["ten",-3]]},
  stand:{doc:"ultra",nm:()=>"Tighten safety and consumer-protection standards",key:()=>"reg",P:()=>[{t:"reg",d:1,len:12,o:1}],dir:()=>-.5,proc:1,g:()=>[["lab",3],["cha",-5]]},
  tariff:{doc:"ultra",nm:()=>"Impose emergency tariffs (+5 points for two years)",key:()=>"tar",P:()=>[{t:"tariff",d:5,len:8,o:1}],dir:()=>.4,g:()=>[["lab",3],["cha",-4]],fed:1},
