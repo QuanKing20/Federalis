@@ -34,7 +34,7 @@ ${gMore(["time","How time passes"],["elec-cal","The election calendar"])}`)},
 {id:"ask-law",c:"ask",t:"How do I pass a law?",k:"law bill pass first bill stages committee floor governor sign how",h:GU(`
 <p class="glead">Write it, then win over the people at each stop.</p>
 ${gRoad(["Write","Drafting"],["Committee","The chair decides"],["Your chamber","A majority"],["Other chamber","A second vote"],["The desk","Signed or vetoed"],["Law","Effects begin"])}
-${gSteps(["Write and check","Press Analyze bill. It shows the cost and the likely vote."],["File it","Press Review for introduction, then File this bill."],["Win the votes","Open the bill on Chamber. It names what blocks it and the best next step."],["Give a little","Changing the text usually wins more than asking again."])}
+${gSteps(["Write and check","Press Analyze bill. It shows the cost and the likely vote."],["File it","Press Continue to filing, then File this bill."],["Win the votes","Open the bill on Chamber. It names what blocks it and the best next step."],["Give a little","Changing the text usually wins more than asking again."])}
 <p class="m">Governors and Presidents send a request instead, and a member of the legislature carries it.</p>
 ${gOn("Draft","Write a bill")}${gMore(["walk-law","Passing your first law"],["floor","From committee to law"])}`)},
 {id:"ask-vote",c:"ask",t:"How do I win someone over?",k:"vote trust persuade member meet promise relationship friend why no",h:GU(`

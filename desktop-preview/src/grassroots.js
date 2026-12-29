@@ -51,7 +51,7 @@ function grFieldMoves(){
   ["vol","Volunteer teams",grTeamYield(org),1,0,"Send your team across the district."],
   ["firm","Petition firm",60,0,6,"Save time but lose favorability."]
  ].map(([id,title,n,slots,cash,note,growth])=>{
-  const lock=id==="vol"&&org<4?"Needs 4 volunteers":G.cap<slots?"Schedule full":G.cash<cash?"Need "+balMon(cash-G.cash)+" more":"";
+  const lock=id==="vol"&&org<4?"Needs 4 volunteers":G.cap<slots?"Schedule full":G.cash<cash?"Need "+hqMoney(cash-G.cash)+" more":"";
   return {id,title,n:Math.round(n*balScale(grSigNeed())*runUp),slots,cash,note,lock,growth}
  })
 }
@@ -84,7 +84,7 @@ function grFieldPlan(gap,moves){
  const steps=plan.ids.map(id=>moves.find(m=>m.id===id).title);
  if(plan.firms)steps.push("Petition firm"+(plan.firms>1?" × "+plan.firms:""));
  const n=plan.ids.length;
- return "Finish this quarter for "+(plan.cash?balMon(plan.cash):"free")+" in "+n+" slot"+(n===1?"":"s")+". "+steps.join(" → ")+(plan.firms?". Paid collectors lower favorability.":".")
+ return "Finish this quarter for "+(plan.cash?hqMoney(plan.cash):"free")+" in "+n+" slot"+(n===1?"":"s")+". "+steps.join(" → ")+(plan.firms?". Paid collectors lower favorability.":".")
 }
 function grPetitionH(){
  if(!grCit())return "";
@@ -94,7 +94,7 @@ function grPetitionH(){
  const timing=seatOffCycle()&&seatNextYr()?"Next on the ballot "+seatNextYr():left==null||left<0?"Filing closed":left===0?"Last quarter to file":"File by "+(filQ(G.home,NEXTY())<0?"Q4 "+(NEXTY()-1):"Q"+(filQ(G.home,NEXTY())+1)+" "+NEXTY());
  const moves=grFieldMoves();
  const row=m=>{
-  const cost=[m.slots?"1 slot":"",m.cash?balMon(m.cash):""].filter(Boolean).join(" + ");
+  const cost=[m.slots?"1 slot":"",m.cash?hqMoney(m.cash):""].filter(Boolean).join(" + ");
   const after=have+m.n;
   return `<button type="button" data-drive="${m.id}" onclick="grPetition('${m.id}')" ${m.lock?"disabled":""}>
     <span><strong>${m.title}</strong><span>${cost}</span></span>
@@ -109,7 +109,7 @@ function grPetitionH(){
    <span class="fd-dial" style="--fill:${pct}%"><strong>${Math.floor(pct)}%</strong></span></div>
   <div class="fd-line" role="status"><strong>${have} / ${need}</strong><span>${gap?gap+" still needed":"Target reached"}</span></div>
   <div class="fd-track" role="progressbar" aria-label="Valid signatures" aria-valuenow="${Math.min(have,need)}" aria-valuemax="${need}"><div style="width:${pct}%"></div></div>
-  <div class="fd-res">${G.cap} slots · ${balMon(G.cash)} · ${Math.floor(oo().org)} volunteers</div>
+  <div class="fd-res">You have ${G.cap} schedule slot${G.cap===1?"":"s"}, ${hqMoney(G.cash)} and ${Math.floor(oo().org)} volunteer${Math.floor(oo().org)===1?"":"s"}</div>
   ${left==null||left<0?`<p class="fd-plan">${seatOffCycle()&&seatNextYr()?`This seat is not on the ballot in ${NEXTY()}. It is next up in ${seatNextYr()}, so petition collection for it has not opened.`:"Collection is closed for this election."}</p>`:gap?`<div class="fd-plan">${grFieldPlan(gap,moves)}</div><div class="fd-grid">${moves.map(row).join("")}</div>`:`<p>You have enough signatures. Review the office requirements before filing.</p>`}
   <div class="fd-foot">Valid candidate signatures only. ${left!=null&&left>=0&&b.fee?"You may instead pay "+balMon(b.fee)+" at filing. ":""}${b.v?"":"This state uses an estimated game rule."}</div>
  </section>`

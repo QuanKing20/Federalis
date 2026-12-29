@@ -102,7 +102,7 @@ function rkHero(){try{
  const m=slotMax();
  return`<section class="el-hero" aria-label="Campaign headquarters"><button class="lnk elh-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me,150)}</button><div class="elh-t"><small class="elh-kick">Campaign headquarters · ${esc(qlab(G.n.q))}</small><h2>${esc(me.nm)}</h2><p>${esc(OFF())}${G.home?" · "+esc(sn(G.home)):""}. ${race}</p></div><div class="elh-figs">${poll}<div class="elh-fig"><b>${nid}%</b><small>name recognition</small></div><div class="elh-fig"><b>${esc(hqMoney(G.cash))}</b><small>campaign funds</small></div><div class="elh-fig"><b>${G.cap} of ${m}</b><small>schedule slots</small></div></div></section>`}catch(e){return""}}
 function rkFrame(v,body){
- return`<div class="rkv rkv-${"abc"[v-1]}" data-rk="${v}"><div class="rk-switch" role="group" aria-label="Elections layout (comparison build)">${[1,2,3].map(i=>`<button type="button" class="${i===v?"on":""}" aria-pressed="${i===v}" onclick="stSet('elx',${i})">${esc(RKN[i])}</button>`).join("")}<button type="button" aria-pressed="false" onclick="stSet('elx',0)" data-t="Return to the shipped Elections screen">Original</button></div>${rkHero()}${body}</div>`}
+ return`<div class="rkv rkv-${"abc"[v-1]}" data-rk="${v}"><div class="rk-switch" role="group" aria-label="Elections layout (comparison build)">${[1,2,3].map(i=>`<button type="button" class="${i===v?"on":""}" aria-pressed="${i===v}" onclick="stSet('elx',${i})">${esc(RKN[i])}</button>`).join("")}<button type="button" aria-pressed="false" onclick="stSet('elx',0)" data-t="Return to the shipped Elections screen">Original</button></div>${CD.ask&&cdStepH()||rkHero()}${body}</div>`}
 // The campaign file: everything the shipped Elections screen shows that a variant's own board does not.
 // board: the race board above already holds the field, the primary result, the staff and the log, so the file does not print them again.
 function rkFull(d,board){
@@ -120,7 +120,7 @@ function rkFull(d,board){
 function rkRoot(v){
  const d=rkData();if(!d)return rkFrame(v,rkNone(v));
  const body=[rkA,rkB,rkC][v-1](d);
- const card=`<div class="rk-cd">${rkCdView()}</div>`;
+ CD.top=CD.ask?1:0;/* the question stands at the top of this page, so the card below does not ask it again */let card;try{card=`<div class="rk-cd">${rkCdView()}</div>`}finally{CD.top=0}
  const filing=v===1&&d.inR&&d.C.fl?`<details class="pc-file" ${CD.open||CD.ask?"open":""}><summary>${d.primary?"Primary":"General election"} ballot · Review filing, switch office or withdraw</summary>${card}</details>`:card;
  return rkFrame(v,(G.en&&G.en.mine&&G.en.yr===d.C.yr?officialH():"")+filing+body+rkFull(d,v===1&&d.inR))}
 

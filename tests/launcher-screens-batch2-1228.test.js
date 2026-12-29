@@ -29,6 +29,16 @@ nodeTest("wait screen, a citizen's own file and a private meeting", { skip: chro
       assert.ok(seen.lean > 5, JSON.stringify(seen)); assert.equal(seen.bad, 0); assert.ok(seen.top < 110, "top " + seen.top); assert.ok(seen.end <= seen.foot + 1, `answers end at ${seen.end}, bar at ${seen.foot}`); assert.doesNotMatch(seen.text, /\b(they|them|their)\b/i);
       const over = await p.evaluate(() => { cvAct("thanks"); if (G.cv.opts.length) cvAct("leave"); return { gone: !G.cv }; }); if (!over.gone) { const r = await p.evaluate(() => ({ b: document.querySelector(".cho-end button").getBoundingClientRect().bottom, f: document.querySelector("#bar").getBoundingClientRect().top })); assert.ok(r.b <= r.f, JSON.stringify(r)); }
     });
+    await t.test("whatever a colleague says or asks for, every answer is on the screen and nothing covers it", async () => {
+      await start(p, "office"); await p.evaluate(() => { tab = "Draft"; TXT = "Raise the income tax by 1 point on incomes over $200,000. Spend $300 million on education. Raise the minimum wage by $1."; DR = null; render(); an(); intro(); });
+      await p.waitForFunction(() => ![...document.querySelectorAll("main.view > .c")].some(e => /Saving your career/.test(e.innerText)), null, { timeout: 15000 });
+      for (const [w, h] of [[1138, 613], [1280, 720]]) { await p.setViewportSize({ width: w, height: h });
+        const r = await p.evaluate(() => { const b = G.bills.filter(b => b.sp.id === 0).sort((a, b) => b.id - a.id)[0], n = {}, bad = []; tab = "Legislature"; G.foc = b.id;
+          const look = (k, m) => { document.querySelector("main.view").scrollTop = 0; const foot = document.querySelector("#bar").getBoundingClientRect().top, B = [...document.querySelectorAll(".meeting-response button")].filter(x => x.getClientRects().length), say = document.querySelector(".meeting-transcript").getBoundingClientRect(); n[k] = (n[k] || 0) + 1; const low = Math.max(...B.map(x => x.getBoundingClientRect().bottom)), high = Math.min(...B.map(x => x.getBoundingClientRect().top)); if (!B.length || low > foot || say.bottom > high + 1 || say.height < 40) bad.push([k, m.nm, Math.round(low - foot), Math.round(say.bottom - high)]); };
+          for (const m of members(b.ch).slice(0, 45)) { if (m.P || m.rv) continue; const go = () => { G.cap = 4; G.met = {}; G.cv = null; talk(m.id, b.id); msg = ""; if (G.cv) render(); return G.cv; }; if (!go()) continue; look("open", m); for (const i of G.cv.opts.map(o => o.id).filter(i => /^(ask|counter|soft|ch:push)$/.test(i))) { if (!go()) continue; cvAct(i); if (!G.cv) continue; msg = ""; render(); look(i === "ask" && G.cv.opts.length ? "offer" : i, m); } }
+          return { n, bad }; });
+        assert.ok(r.n.open > 20 && r.n.offer > 0 && r.n.counter > 0, JSON.stringify(r.n)); assert.deepEqual(r.bad, [], w + "x" + h); }
+    });
     assert.deepEqual(faults, []);
   } finally { await browser.close(); await g.close(); }
 });
