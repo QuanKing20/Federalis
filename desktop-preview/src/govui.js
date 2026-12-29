@@ -100,7 +100,7 @@ const ctList=L=>L.length>3?`${L.slice(0,3).join("; ")}; and ${L.length-3} more`:
 function ctEffect(c){const it=c.src=="order"?"order":"law",ref=(c.refs||[]).map(([s,l])=>G.S[s]&&(G.S[s].laws||[]).find(x=>x.id==l)).find(Boolean),inv=c.inv||[],by={};
  for(const p of c.provs){const x=ref&&ref.items[p.i],own=x&&(x.blk||[]).some(b=>b.c==c.id),st=!x?null:x.rep||ref.st=="repealed"?"gone":(x.st=="enj"||x.st=="void")&&!own?x.st+"2":x.st;(by[st]=by[st]||[]).push(p.desc)}
  const T=[],say=(k,t)=>{if(by[k])T.push([t,ctList(by[k])])};
- if(c.st=="closed"){if(c.res=="moot")return[["No ruling",`the ${it} ended before the court decided`]];
+ if(c.st=="closed"){if(c.res=="moot")return[["No ruling",c.nar?"the order was narrowed, so the lawsuit ended":`the ${it} ended before the court decided`]];
   const out=c.provs.filter(p=>inv.includes(p.i)).map(p=>p.desc),keep=c.provs.filter(p=>!inv.includes(p.i)).map(p=>p.desc);
   if(!out.length)return[["What the court changed",`nothing; it upheld the ${it} as written`]];
   return keep.length?[["The court ended",ctList(out)],["It left in place",ctList(keep)]]:[["The court ended",ctList(out)]]}

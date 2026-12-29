@@ -166,11 +166,14 @@ function ctMoot(id,reason){const C=CT();if(!C)return;
 function ctMootAll(){}
 // Narrowing: the office that issued an order may rewrite it while the suit is pending. The old text is gone, so the case ends without a ruling (docs/research/narrowed-orders.md).
 // The order keeps half its reach, and the groups it pleased or angered take back half of that.
-const ctNarrowOrd=c=>{const o=!c.own&&c.src=="order"&&G.ex.ord.find(x=>x.id==c.ord);return o&&o.by===0&&o.l==exLv()&&o.st=="active"&&!o.nar&&c.provs.length&&c.provs.every(p=>typeof(ordP(o)||[])[p.i]?.d=="number")?o:null};
-function ctNarrow(c){const o=ctNarrowOrd(c);if(!o)return false;ctSet(c,c.provs.map(p=>p.i),"act");
- for(const[sid,lid]of o.refs){const s=G.S[sid],L=s&&(s.laws||[]).find(x=>x.id==lid);if(L)for(const it of L.items){if(typeof it.p.d!="number"||it.st!="active"&&it.st!="pending")continue;const on=it.st=="active";if(on)PROV[it.p.t].off?.(s,it);it.p={...it.p,d:Number.isInteger(it.p.d)&&Math.abs(it.p.d)>9?Math.round(it.p.d/2):+(it.p.d/2).toFixed(3)};if(on)PROV[it.p.t].on?.(s,it)}}
- o.nar=G.n.q;for(const g of o.g||[])if(G.grp[g[0]])G.grp[g[0]].rel=cl(G.grp[g[0]].rel-Math.round(g[1]/2),-100,100);
- news(`${chN(o.l)} ${chief(o.l).nm} narrows an order: ${o.nm}`,`The new text does about half as much. ${c.pl} dropped the lawsuit, and no court ruled on the old version.`,undefined,chief(o.l));
+// Not once a judge has struck the order down: rewriting it must not bring it back. `o.full` keeps the name it was signed under, for checks that compare names.
+const ctOrdItems=o=>o.refs.flatMap(([sid,lid])=>{const L=((G.S[sid]||{}).laws||[]).find(x=>x.id==lid);return L?L.items:[]}),ctHalf=d=>Math.sign(d)*(Number.isInteger(d)&&Math.abs(d)>9?Math.round(Math.abs(d)/2):+(Math.abs(d)/2).toFixed(3));
+const ctNarrowOrd=c=>{const o=!c.own&&c.src=="order"&&G.ex.ord.find(x=>x.id==c.ord);return o&&o.by===0&&o.l==exLv()&&o.st=="active"&&o.nar==null&&!ctOrdItems(o).some(i=>i.st=="void")&&c.provs.length&&c.provs.every(p=>typeof(ordP(o)||[])[p.i]?.d=="number")?o:null};
+function ctNarrow(c){const o=ctNarrowOrd(c);if(!o)return false;const d0=Math.abs(ordP(o)[0].d),nm=o.nm.replace(new RegExp("(^|[^\\d.])"+String(d0).replace(".","\\.")+"(?= points?\\b)"),"$1"+Math.abs(ctHalf(d0))),now=`${nm}, narrowed ${qlab(G.n.q)}`;ctSet(c,c.provs.map(p=>p.i),"act");
+ for(const[sid,lid]of o.refs){const s=G.S[sid],L=s&&(s.laws||[]).find(x=>x.id==lid);if(L){L.title=L.title.replace(o.nm,()=>now);for(const it of L.items){if(typeof it.p.d!="number"||it.st!="active"&&it.st!="pending")continue;const on=it.st=="active";if(on)PROV[it.p.t].off?.(s,it);it.p={...it.p,d:ctHalf(it.p.d)};if(on)PROV[it.p.t].on?.(s,it)}}}
+ for(const x of CT().cs)if(x.ord==o.id&&x.st!="closed"){x.sub+=", before it was narrowed";x.nar=1}
+ o.nar=G.n.q;o.full=o.nm;o.nm=now;for(const g of o.g||[])if(G.grp[g[0]])G.grp[g[0]].rel=cl(G.grp[g[0]].rel-g[1]/2,-100,100);
+ news(`${chN(o.l)} ${chief(o.l).nm} narrows an order: ${nm}`,`The new text does about half as much. ${c.pl} dropped the lawsuit, and no court ruled on the old version.`,undefined,chief(o.l));
  ctMoot(o.id,"narrow");return true}
 const CTLATE={appeal:"The appeals judges are not known yet.",sc:"This ruling is final."};
 // ---- the player's choices in court
