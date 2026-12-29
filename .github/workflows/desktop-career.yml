@@ -3,6 +3,10 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'desktop-preview/src/art.js'
+      - 'desktop-preview/src/legview.js'
+      - 'desktop-preview/src/legislature.js'
+      - 'desktop-preview/src/ch160a-desktop-polish.css'
       - 'candidate-qa/portrait-roster-browser.cjs'
       - 'candidate-qa/desktop-report-parity.cjs'
       - 'candidate-qa/verify-petition-poll.cjs'
@@ -78,6 +82,7 @@ jobs:
           node candidate-qa/portrait-roster-browser.cjs desktop-preview browser-receipt.json
           node candidate-qa/desktop-report-parity.cjs desktop-preview graphics-receipt.json
           checks=(
+            desktop-vote-colors desktop-funding desktop-poll-accuracy desktop-poll-sections desktop-poll-density
             hourly-campaign-staff hourly-office-deadlines advance-summary
             campaign-payroll-browser ch154b-852-browser-audit
             ch152-refile-levels ch152-law-receipt-ui ch152-absolute-repeal

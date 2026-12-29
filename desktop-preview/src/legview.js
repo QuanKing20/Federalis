@@ -102,9 +102,9 @@ const legView = (() => {
   }
 
   function legend(m, b) {
-    if (b) return `<i class="lg-sw ok"></i>likely yea <i class="lg-sw un"></i>undecided <i class="lg-sw no"></i>likely nay`;
+    if (b) return `<i class="lg-sw ok"></i>likely yea <i class="lg-sw un"></i>undecided <i class="lg-sw no"></i>likely nay <i class="lg-sw present"></i>present`;
     if (m === "trust") return `<i class="lg-sw ok"></i>trusts you <i class="lg-sw un"></i>neutral <i class="lg-sw no"></i>distrusts you`;
-    return `<i class="lg-sw D"></i>Democrats <i class="lg-sw R"></i>Republicans · darker is further from the center`;
+    return `<i class="lg-sw D" style="background:${chamberPartyKey('D')}"></i>Democrats <i class="lg-sw R" style="background:${chamberPartyKey('R')}"></i>Republicans · darker is further from the center`;
   }
 
   function leaders(ch, ld) {
@@ -411,7 +411,7 @@ const legView = (() => {
           const label = G.me.nm + " · Your vote: " + (action === 1 ? "yea" : action === 0 ? "nay" : "present");
           seat.setAttribute("aria-label", label);
           seat.querySelector("title").textContent = label;
-          seat.querySelector(".seat-tile").setAttribute("fill", action === 1 ? "#86bba0" : action === 0 ? "#d68b82" : "#8c9aa7");
+          seat.querySelector(".seat-tile").setAttribute("fill", action === 1 ? "#86bba0" : action === 0 ? "#d68b82" : "#d9bb81");
         }
         names.push([seat.getAttribute("aria-label"), id]);
       }

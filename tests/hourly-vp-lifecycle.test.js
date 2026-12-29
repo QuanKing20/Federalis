@@ -34,3 +34,19 @@ for(const [st,pt,sd] of [["OH","D",42],["TX","R",43]])test("native "+st+" replac
  run("(()=>{const s=G.sx.st.find(x=>x.id===__qaData.sid),it=G.inbox.find(x=>x.id===s.askId);if(!it)throw Error('Missing receipt');sxExpire(it)})()",ids);
  assert.equal(run(snap,ids),before);
 });
+
+// Native full-pipeline controls: expiry is not a player decision when the VP is no longer in office.
+function nativeVP(stage,mode,cap=3){const run=runtime(ROOT);
+ run("render=()=>{};startFresh();newGame(__qaData);MN.on=0;G.intro=0",{st:"OH",pt:"D",sd:42,nm:"VP QA",start:"office",age:45,se:"comp"});
+ const ids=run(`(()=>{G.off=2;setExec('pres',G.me,'defeated');const v=vpOf(),s=sxMake('vpa',G.home,{v:{k:'p',id:v.id}},{vid:v.id,w:0,r0:relOf(v)},'VP QA');s.t=STY.vpa.title(s);s.stg=__qaData.stage;if(s.stg===1)s.d.w='cer';G.cap=3;sxAsk(s,0);if(!s.pend)throw Error('no receipt');return {sid:s.id,vid:v.id,rid:s.askId}})()`,{stage});
+ assert.equal(run("loadText(saveText())"),true);
+ run(`(()=>{const v=who(__qaData.vid);G.cap=__qaData.cap;switch(__qaData.mode){case 'replaced':vpMake(G.me,true);break;case 'vacant':G.vp=null;break;case 'dead':v.out={how:'died',q:G.n.q};break;case 'missing':delete G.pool[v.id];IX=null;break;case 'former':G.off=1;break}})()`,{...ids,cap,mode});
+ return (expr,data={})=>run(`(()=>{const s=G.sx.st.find(x=>x.id===__qaData.sid),v=who(__qaData.vid),it=G.inbox.find(x=>x.id===__qaData.rid);return ${expr}})()`,{...ids,...data});}
+const effect=at=>at("JSON.stringify({d:s.d,mem:v?.mem||[],press:G.pub,cap:G.cap,sR:G.sx.r,R,player:G.me.vpa,act:s.act||[]})");
+for(const mode of ["replaced","vacant","dead","missing","former"])for(const stage of [0,1])test(`native ${mode} VP stage ${stage} stale action and neutral expiry`,()=>{
+ const at=nativeVP(stage,mode),before=effect(at);assert.equal(at("sxAskOf(s)"),null);assert.equal(at("sxStatus(s).k"),"read");
+ for(const oid of stage===0?["port","cer","trips"]:["back","say","rem"]){assert.equal(at("sxDo(s.id,__qaData.oid,s.stg,s.due,s.askId)",{oid}),"");at("inboxAct(it.id,__qaData.oid)",{oid});assert.equal(at("STY.vpa.act(s,__qaData.oid)",{oid}),false);assert.equal(effect(at),before)}
+ at("(()=>{G.inbox=[it];G.n.q=it.due;G.sx.halt={sid:s.id};expireInbox()})()");assert.equal(effect(at),before);
+ assert.equal(at("s.ign"),0);assert.equal(at("s.open"),0);assert.equal(at("s.pend"),0);assert.equal(at("G.sx.halt"),null);assert.equal(at("it.st"),"expired");assert.equal(at("it.res"),"The vice presidency changed hands.");assert.equal(at("JSON.stringify(s.log.map(x=>[x.t,x.y]))"),JSON.stringify([["The vice presidency changed hands.",0]]));assert.equal(at("G.sx.hist.find(x=>x.id===s.id).you"),0);
+});
+test("native VP: full schedule cannot record a rejected portfolio",()=>{const at=nativeVP(0,"live",0),before=effect(at);assert.equal(at("sxDo(s.id,'port',s.stg,s.due,s.askId)"),"");assert.equal(effect(at),before);assert.equal(at("STY.vpa.act(s,'port')"),false);assert.equal(effect(at),before)});

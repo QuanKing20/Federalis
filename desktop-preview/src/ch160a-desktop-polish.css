@@ -138,7 +138,7 @@ html[data-graphics-sprint="1"] main.view[data-screen="Elections"] .rkv .rk-hq {
     content: attr(title);
     font: 600 11px/1.08 var(--sans, sans-serif);
     padding: 2px 8px;
-    color: #0f1720;
+    color: var(--chart-ink,#0f1720);
   }
   html body .gv-stack em { padding: 2px 8px; text-align: left; }
   html body .gv-rank li { grid-template-columns: 10px minmax(0, 1fr) auto auto; gap: 6px; }
@@ -473,3 +473,13 @@ html[data-graphics-sprint="1"] .shell main#main-content.view[data-screen="Histor
 .rollcall-tiebreak { border-left: 3px solid #e4c58b; background: #a78c591c; padding: 9px 12px; color: #ecd9b6; line-height: 1.45; }
 .rollcall-tiebreak strong, .rollcall-tiebreak span { display: block; }
 .rollcall-tiebreak span { color: #dce6ed; font-size: .9rem; }
+
+@media screen and (forced-colors:none) {
+  .atlas-map .sl:not(.dk), .nv-tilemap :is(.nv-tid,.nv-tv):not(.dk) {fill:#fff}
+  .nv-tilemap .nv-tv {opacity:1}
+}
+
+.lgx-sw.present, .lg-sw.present { background:#d9bb81; }
+:is(.lgs-M1,.lgs-M2) .lg-sw.ok { background:#86bba0; }
+:is(.lgs-M1,.lgs-M2) .lg-sw.un { background:#8c9aa7; }
+:is(.lgs-M1,.lgs-M2) .lg-sw.no { background:#d68b82; }
