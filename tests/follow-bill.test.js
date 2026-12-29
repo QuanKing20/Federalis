@@ -5,7 +5,15 @@ const { previewLoader } = require("../tools/qa/play/preview-load");
 const load = previewLoader();
 const J = (g, code) => JSON.parse(g.run(`JSON.stringify(${code})`));
 // The world is picked so that every scene below happens in it; a different first quarter in Congress moves which one that is.
-function setup(hostile, sd = 30) {
+// Which careers have a chair with a winning amendment moves with every random draw (5 of 24 on 2026-12-29, before and after the law corrections), so that one is looked for.
+let offerSeed = 0;
+function setup(hostile, sd) {
+  if (sd == null && hostile === 3) {
+    for (let s = 20; s < 60 && !offerSeed; s++) { const g = setup(3, s); g.run("tick()"); if (CARDS(g, "fbam").length) offerSeed = s; }
+    assert.ok(offerSeed, "no career from 20 to 59 has a chair who offers an amendment");
+    sd = offerSeed;
+  }
+  sd = sd ?? 30;
   const g = load();
   g.run(`newGame({st:"PA",pt:"D",sd:${sd},nm:"Fb QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}`);
   for (let i = 0; i < 4; i++) g.run("tick()");

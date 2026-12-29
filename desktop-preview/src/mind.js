@@ -2,7 +2,7 @@
 // Every NPC option gets a utility made of NAMED terms (like the vote model V()), so a decision can be shown to the player and tested. Nothing here uses rnd():
 // ties and chance come from hn(id, quarter). Reading functions (mdGoals, mdUtil, mdWhy) are pure; only mdPlanTick writes (m.pl), and only from the tick.
 // Rungs: SH "seat", SS "ss", USH "ush", USS "uss", governor "gov", President "pres". Eligibility (age, term limits, filing) is law and is never overridden here.
-const MDV={seat:1,ss:2,ush:3.2,uss:4.5,gov:4.2,pres:6.5},MDN={seat:"the state House",ss:"the state Senate",ush:"the U.S. House",uss:"the U.S. Senate",gov:"the governor’s office",pres:"the presidency"},
+const MDV={seat:1,ss:2,ush:3.2,uss:4.5,gov:4.2,pres:6.5},MDN={get seat(){const n=loHouse(G&&G.home);return n=="State House"?"the state House":"the "+n},ss:"the state Senate",ush:"the U.S. House",uss:"the U.S. Senate",gov:"the governor’s office",pres:"the presidency"},
  MDCH={SH:"seat",SS:"ss",USH:"ush",USS:"uss"},MDK=["seat","ss","ush","uss","gov","pres"];
 // the rung a person holds now: a number on the MDV scale (0 when out of office)
 function mdRank(m){if(!m)return 0;const c=typeof chOf=="function"?chOf(m):"";if(c)return MDV[MDCH[c]];if(m===G.prs)return MDV.pres;if(m===G.gov||(m.now&&/^Governor/.test(m.now)))return MDV.gov;return 0}

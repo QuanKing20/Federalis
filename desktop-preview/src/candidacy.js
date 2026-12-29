@@ -166,7 +166,7 @@ function openNotice(){if(G.off===1||G.off===2||!G.me||typeof post!=="function")r
  if(H.length)b.push(`U.S. House: ${H.slice(0,3).map(x=>`District ${x.d} (${leanSay(x.m.dl)}${x.home?"; you live there":""})`).join(", ")}${H.length>3?`, and ${H.length-3} more`:""}.`);
  post("camp",{key:"open"+nx,sub:"info",t:L.length===1?`An open seat in ${nx}`:`${L.length} open seats in ${nx}`,body:b.join(" ")+` No sitting official is in the way, so this is the best time to move up. The election is in November ${nx}, and filing closes in about ${left} quarter${left===1?"":"s"}: use them to raise money, get known and win over your party.`,why:"Sitting officials rarely lose, so most people who move up do it when a seat comes open.",dl:3})}
 // "seat" means the player's actual legislative office, not always the State House.
-function officeFor(k){if(k!="seat")return OFC[k];const c=pch(),key={SS:"ss",USH:"ush",USS:"uss"}[c];return key?OFC[key]:{...OFC.seat,t:c=="SH"?(G.home=="NE"?"Nebraska Legislature":"State House of Representatives"):OFC.seat.t}}
+function officeFor(k){if(k!="seat")return OFC[k];const c=pch(),key={SS:"ss",USH:"ush",USS:"uss"}[c];return key?OFC[key]:{...OFC.seat,t:c=="SH"?(G.home=="NE"?"Nebraska Legislature":LOWHOUSE[G.home]?loHouse(G.home):"State House of Representatives"):OFC.seat.t}}
 function distOf(k,nx){const h=G.S[G.home];
  if(k=="seat"){const s=G.off<0&&!pch()?recruitSeat(G.me,nx):null,own=G.me.dst&&G.me.dst.nm;
   if(s&&own&&Math.abs(s.dl-(G.me.dl||0))>=3)return`A district near yours (${cdLean(s.dl)}), in ${sn(G.home)}${willRun(s,"seat",nx,G.home)?", challenging the incumbent":"; the seat is open this cycle"}`;

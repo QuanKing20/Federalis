@@ -1,7 +1,7 @@
 "use strict";
 // Institutions: four chambers (State House/Senate, U.S. House/Senate) with persistent members, leaders,
 // committees, and a real bill procedure (committee -> calendar -> floor -> other chamber -> conference -> executive -> override).
-const CHN={SH:"State House",SS:"State Senate",USH:"U.S. House",USS:"U.S. Senate"},OFFCH={0:"SH",3:"SS",4:"USH",5:"USS"},CHOFF={SH:0,SS:3,USH:4,USS:5},SLOTS={SH:3,SS:3,USH:3,USS:2},CHALL=["SH","SS","USH","USS"];
+const CHN={get SH(){return loHouse(typeof G=="undefined"||!G?"":G.home)},SS:"State Senate",USH:"U.S. House",USS:"U.S. Senate"},OFFCH={0:"SH",3:"SS",4:"USH",5:"USS"},CHOFF={SH:0,SS:3,USH:4,USS:5},SLOTS={SH:3,SS:3,USH:3,USS:2},CHALL=["SH","SS","USH","USS"];
 // Real committees of Congress by what each handles (House Rule X, Senate Rule XXV; docs/research/legislative-procedure.md). The six ids are the game's; a state house keeps the plain names.
 const COMN={USH:{fin:"Ways and Means",lab:"Education and Workforce",edu:"Appropriations",hlt:"Energy and Commerce",inf:"Transportation and Infrastructure",hou:"Financial Services"},
  USS:{fin:"Finance",lab:"Agriculture, Nutrition, and Forestry",edu:"Appropriations",hlt:"Health, Education, Labor, and Pensions",inf:"Environment and Public Works",hou:"Banking, Housing, and Urban Affairs"}};
@@ -676,7 +676,7 @@ function syncSeat(){seatSH();abandonBills();const c=pch();if(c!=="SH")delete G.m
  if(c&&c!="SH"&&!members(c).some(m=>m.P)){const me=G.me,pool=members(c).filter(m=>c=="SS"||m.st==G.home).sort((a,b)=>Math.abs(a.dl-me.dl)-Math.abs(b.dl-me.dl));if(pool[0])seatPlayer(c,pool[0])}
  const pm=c&&members(c).find(m=>m.P);if(pm){const me=G.me;Object.assign(pm,{p:me.p,ideo:me.ideo,loy:me.loy,int:me.int,amb:me.amb,nm:me.nm,yrs:me.yrs})}IX=null;refreshDist();CHALL.forEach(organize)}
 function introOpts(){const o=G.off;return o==0?["SH"]:o==3?["SS"]:o==4?["USH"]:o==5?["USS"]:o==1?chs(false):o==2?chs(true):[]}
-const OFFN=(g=G)=>({0:g.home=="NE"?"State Senator":"State Representative",3:"State Senator",4:"U.S. Representative",5:"U.S. Senator",1:"Governor",2:"President"})[g.off]||(g.me&&g.me.cit&&!g.me.held?(g.me.cit==2?"Community organizer":"Private citizen"):typeof ltWaits=="function"&&g===G&&ltWaits()?"Outgoing official":"Former official");
+const OFFN=(g=G)=>({0:loMember(g.home),3:"State Senator",4:"U.S. Representative",5:"U.S. Senator",1:"Governor",2:"President"})[g.off]||(g.me&&g.me.cit&&!g.me.held?(g.me.cit==2?"Community organizer":"Private citizen"):typeof ltWaits=="function"&&g===G&&ltWaits()?"Outgoing official":"Former official");
 function whip(b,ch){ch=ch||b.ch||introOpts()[0]||"SH";const M=members(ch),yes=M.filter(m=>!m.P&&vote(m,b)>0).length+(pch()==ch?1:0);return{yy:yes,tot:M.length}}
 // ---- elections for the other chambers and player career moves
 const clsOf=yr=>((yr-2028)/2%3+3)%3,NEXTY=()=>{let y=2027+Math.floor(G.n.q/4);if(G.n.q%4>=3)y++;while(y%2!=0&&!calOdd(G.home,y))y++;return y};

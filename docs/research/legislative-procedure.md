@@ -150,3 +150,8 @@ Deliberate simplifications:
 - School bills go to Appropriations in both chambers: in the game they are spending bills, and federal school money is decided there.
 - Welfare bills go to Education and Workforce in the House and Agriculture, Nutrition, and Forestry in the Senate; in life they are split among several committees. Medicare and Medicaid are also Finance's in the Senate.
 - State houses keep plain names, since every state names its own.
+
+## Names of the lower house (opened 2026-12-29)
+Wikipedia, "State legislature (United States)", https://en.wikipedia.org/wiki/State_legislature_(United_States): five states have an Assembly (CA, NV, NY, WI; New Jersey's is the General Assembly), three a House of Delegates (MD, VA, WV), Nebraska one chamber, the Legislature, whose members are senators. Every other state has a House of Representatives, "State House" for short in the game. Code: `LOWHOUSE`, `loHouse`, `loMember` (data.js); test `tests/chamber-names.test.js`.
+- Members are Delegates in MD, VA and WV (https://cnsmaryland.org/1997/03/12/what-do-you-call-a-lawmaker-delegate-or-assemblymanwoman, search only) and Assembly Members in CA, NV, NY and NJ. New York, New Jersey and Nevada often say Assemblyman or Assemblywoman; the game uses the neutral form everywhere. Wisconsin's members use State Representative.
+- News and history written before this change keep the old name.
