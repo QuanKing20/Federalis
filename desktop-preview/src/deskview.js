@@ -82,7 +82,7 @@ function dkRoot(v){
  return dkFrame(v,(G.intro?firstDay():"")+body+dkFull(v,W))}
 
 // After a lost general election: who holds the seat now, by how much it was lost, and what the player leaves behind (all read from stored results, never made up).
-function dkLost(){const l=G.me&&G.me.loss;if(!l||G.off>=0)return null;const acc=[...new Set((G.me.acc||[]).map(a=>a.t))],laws=acc.length?`${acc.length} law${acc.length==1?"":"s"} you carried stay${acc.length==1?"s":""} on the books${acc.length<=2?`: ${acc.map(esc).join(" and ")}`:""}. `:"No law of yours reached the books. ";
+function dkLost(){const l=ltLossNow();if(!l||G.off>=0)return null;const acc=[...new Set((G.me.acc||[]).map(a=>a.t))],laws=acc.length?`${acc.length} law${acc.length==1?"":"s"} you carried stay${acc.length==1?"s":""} on the books${acc.length<=2?`: ${acc.map(esc).join(" and ")}`:""}. `:"No law of yours reached the books. ";
  const who=`${esc(l.w)} (${l.wp=="I"?"ind.":esc(l.wp)})`;
  if(l.prim)return{h:`You lost the ${esc(l.of)} primary.`,p:`${who} won the party's nomination and the race that followed. ${laws}`};
  const m=l.ws==null?null:Math.round((l.ws-l.sh)*10)/10;

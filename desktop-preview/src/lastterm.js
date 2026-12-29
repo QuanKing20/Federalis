@@ -127,7 +127,12 @@ function ltAfter(){const R=G.me&&G.me.lt;if(!R)return"";const a=[];
  if(R.bill=="handed")a.push("Your last bill went on without you.");return a.join(" ")}
 
 // The weeks between a lost election and the oath: the term is not over, but the office takes no new business. Every page says it with this one sentence, so none says "you hold no office" while another hands over the keys.
-function ltWaits(){const r=G.me&&G.me.lt,l=G.me&&G.me.loss;return !!(G.off<0&&r&&l&&!l.prim&&r["L"+l.yr]===G.n.q)}
+// Any way out of office, not only a defeat: a retirement, a term limit or a lost primary has a last day too.
+function ltWaits(){const r=G.me&&G.me.lt,y=ltOutYr();return !!(G.off<0&&y&&r["L"+y]===G.n.q)}
+// The election year of the player's latest exit from office, or 0. Pure.
+function ltOutYr(){const r=G.me&&G.me.lt||{};let y=0;for(const k in r)if(/^L\d+$/.test(k)&&r[k]>=0)y=Math.max(y,+k.slice(1));return y}
+// The lost race that explains why the player is out of office now. A loss from before a later term is history: null. Pure.
+function ltLossNow(){const l=G.me&&G.me.loss;return l&&l.yr>=ltOutYr()?l:null}
 function noOfficeTxt(){return ltWaits()?"Your term ends at the oath in January, and your office takes no new business before then.":"You hold no office."}
 // A general election lost: the seat changes hands on election night, so the weeks before the oath are compressed into one card, one decision about the last day.
 function ltLoss(C,w){try{const win=w&&!w.P&&w.id!=null?w:null;ltLast(C.yr,win,C.k=="gov"||C.k=="pres",C.out!=="primary",C.k=="pres"?"F":"S")}catch(e){}}
