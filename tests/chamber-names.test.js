@@ -16,3 +16,8 @@ test("a career in Wisconsin or Virginia uses the name everywhere it speaks of th
 test("a new career opens with a first in line for the governor", () => {
   const g = newGame("OH", "D", 5); assert.ok(g.run("!!ltOf()")); assert.equal(g.run("ltOf().p"), g.run("G.gov.p"));
 });
+test("on the first day no committee chair or ranking member shares a surname with a floor leader or with another of them", () => {
+  for (const [st, sd] of [["OH", 5], ["WI", 4], ["PA", 1], ["MI", 2]]) { const g = newGame(st, "D", sd);
+    for (const ch of ["SH", "SS"]) { const n = JSON.parse(g.run(`JSON.stringify([...new Set([G.ld.${ch}.lead,G.ld.${ch}.min,...G.cm.${ch}.flatMap(c=>[c.chair,c.rank])])].map(i=>surOf(who(i))))`));
+      assert.ok(n.length > 8); assert.equal(new Set(n).size, n.length, st + sd + ch + " " + n); } }
+});
