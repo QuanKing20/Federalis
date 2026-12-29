@@ -68,7 +68,7 @@ function sxStage(s,n){sxRetire(s,"The situation moved to a new stage.");s.stg=n;
 let sxActing=null;
 function sxResolveChoice(s,T,oid){const previous=sxActing;sxActing=s;try{return T.act(s,oid)}finally{sxActing=previous}}
 function sxEnd(s,t){if(!s.open)return;s.open=0;s.end=G.n.q;if(t)sxLog(s,t);const X=G.sx,you=s.act.length+(sxActing===s?1:0);X.hist.unshift({id:s.id,k:s.k,q:s.q,end:G.n.q,sc:s.sc,t:s.t,out:t||"",you,actors:sxCastKeys(s.cast)});if(s.t&&s.sc)alog("crisis",`${sn(s.sc)}: ${s.t}${t?" — "+t:""}`,{w:you?2:1,st:s.sc,ids:you?[0]:[]});if(X.hist.length>40)X.hist.pop();
- s.pend=0;delete s.askId;sxRetire(s,s.t?`“${s.t}” closed: ${t||"the story ended."}`:(t||"Overtaken by events."))}
+ s.pend=0;delete s.askId;sxRetire(s,s.t?`${/“/.test(s.t)?s.t:`“${s.t}”`} closed: ${t||"the story ended."}`:(t||"Overtaken by events."))}
 // the three outlets report each development in their own way; interest depends on theme, region and their investigative priorities
 function sxCover(s,h,d,her,dis){const X=G.sx,lean=G.S[s.sc]?G.S[s.sc].lean:0;news(h,d);
  for(const o of["led","her","dis"]){const w=(OUTX[o].w[s.k]||1)*(o=="her"?1+Math.max(0,lean)/60:o=="dis"?1+Math.max(0,-lean)/60:1)*(s.sc==G.home?1.3:1);if(hn(s.id*7+G.n.q,o.length+s.stg)>.42*w+.25&&o!="led")continue;

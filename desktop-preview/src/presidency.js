@@ -171,7 +171,7 @@ STY.pag={gap:8,title:s=>`Your agenda in ${s.d.l==="F"?"Congress":"the legislatur
  urgent:()=>false,
  step(s){if(!EXD()||EXL()!==s.d.l){sxEnd(s,"You left the office.");return}if(paOpen()&&!s.d.res){sxEnd(s,"A bill of yours is now before Congress.");return}
   if(s.d.res&&G.n.q-s.t0>=2)sxEnd(s,s.d.res==="bill"?"The drafting desk is where this goes next.":s.d.res==="meet"?"You met both leaders.":"You made your case in public.");
-  else if(!s.d.res&&G.n.q-s.t0>=5)sxEnd(s,"No agenda reached Congress.")},
+  else if(!s.d.res&&G.n.q-s.t0>=5)sxEnd(s,s.d.l==="F"?"No agenda reached Congress.":"No agenda reached the legislature.")},
  ask(s){const d=s.d;if(!EXD()||EXL()!==d.l||d.res)return null;const H=s.cast.h&&who(s.cast.h.id),S=s.cast.s&&who(s.cast.s.id),opts=[];
   opts.push({id:"bill",l:`Send ${d.l==="F"?"Congress":"the legislature"} a bill on ${CATS[d.k]}`});
   if(H||S)opts.push({id:"meet",l:`Meet the leaders${H&&S?` (${H.nm} and ${S.nm})`:""} first (1 slot)`});

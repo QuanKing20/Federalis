@@ -241,26 +241,38 @@ function formerListH(fm){if(!fm.length)return"<p class='m'>No one has left offic
  const say=t=>`<p class="fs-say">${t}</p>`;if(fm.length<FS_FEW)return say("Governors and members, here and in other states. Some run again.")+formerRowsH(fm,formerRole);
  const g=fsGroups();
  return`<div class="fs-head">${say(`${fm.length} people have left office since your career began. Some run again.`)}<label class="fs-find"><span>Find someone</span><input id="fsq" type="search" autocomplete="off" placeholder="Name, state or office" value="${esc(FSQ)}" oninput="fsFind(this.value)"></label></div><div class="fs-hits">${fsHitsH(FSQ)}</div>
- <div class="fs-all"${FSQ.trim()?" hidden":""}><h4>From ${sn(G.home)}, or known to you</h4>${g.near.length?formerRowsH(g.near,formerRole,[],1):say(`Nobody yet. People from ${sn(G.home)} and people you have dealt with are listed here first.`)}
- ${g.out.length?`<h4>Everyone else, by the office they held</h4>`:""}${g.out.map(([t,L])=>`<details class="fs-fold"${FSO===t?" open":""} data-t2="${esc(t)}" ontoggle="fsOpen(this)"><summary><b>${esc(t)}</b> <span>${L.length}</span></summary><div class="fs-in">${FSO===t?formerRowsH(L.slice(0,FS_MAX),formerRole,[],1)+fsMoreH(L.length):""}</div></details>`).join("")}</div>`}
+ <div class="fs-all"${FSQ.trim()?" hidden":""}><h4>From ${sn(G.home)}, or known to you</h4>${g.near.length?formerRowsH(g.near,formerRole):say(`Nobody yet. People from ${sn(G.home)} and people you have dealt with are listed here first.`)}
+ ${g.out.length?`<h4>Everyone else, by the office they held</h4>`:""}${g.out.map(([t,L])=>`<details class="fs-fold"${FSO===t?" open":""} data-t2="${esc(t)}" ontoggle="fsOpen(this)"><summary><b>${esc(t)}</b> <span>${L.length}</span></summary><div class="fs-in">${FSO===t?formerRowsH(L.slice(0,FS_MAX),formerRole)+fsMoreH(L.length):""}</div></details>`).join("")}</div>`}
 const fsMoreH=n=>n>FS_MAX?`<p class="fs-say">${FS_MAX} of ${n} are shown. Search for a name or state to see the others.</p>`:"";
 // A group is drawn when it is opened: a long career has hundreds of people in it.
-function fsOpen(d){const t=d.dataset.t2,b=d.querySelector(".fs-in");if(!d.open){if(FSO===t)FSO="";return}FSO=t;if(!b.innerHTML){const g=fsGroups().out.find(x=>x[0]===t);if(g)b.innerHTML=formerRowsH(g[1].slice(0,FS_MAX),formerRole,[],1)+fsMoreH(g[1].length)}}
+function fsOpen(d){const t=d.dataset.t2,b=d.querySelector(".fs-in");if(!d.open){if(FSO===t)FSO="";return}FSO=t;if(!b.innerHTML){const g=fsGroups().out.find(x=>x[0]===t);if(g)b.innerHTML=formerRowsH(g[1].slice(0,FS_MAX),formerRole)+fsMoreH(g[1].length)}}
 function fsHitsH(v){const q=String(v||"").trim().toLowerCase();if(!q)return"";const L=former().filter(m=>`${m.nm} ${formerRole(m)} ${m.st?sn(m.st):fsUS(m)?"":sn(G.home)} ${m.job||""}`.toLowerCase().includes(q));
- return L.length?`<h4>${L.length} ${L.length===1?"person":"people"} found</h4>${formerRowsH(L.slice(0,FS_MAX),formerRole,[],1)}${L.length>FS_MAX?`<p class="fs-say">The first ${FS_MAX} are shown. Type more to narrow it down.</p>`:""}`:`<p class="fs-say">Nobody who left office matches “${esc(String(v).trim())}”.</p>`}
+ return L.length?`<h4>${L.length} ${L.length===1?"person":"people"} found</h4>${formerRowsH(L.slice(0,FS_MAX),formerRole)}${L.length>FS_MAX?`<p class="fs-say">The first ${FS_MAX} are shown. Type more to narrow it down.</p>`:""}`:`<p class="fs-say">Nobody who left office matches “${esc(String(v).trim())}”.</p>`}
 // Search as the player types, in place; an empty box puts the page back.
 function fsFind(v){FSQ=v;const H=document.querySelector(".former-desk .fs-hits"),A=document.querySelector(".former-desk .fs-all");if(!H||!A)return;H.innerHTML=fsHitsH(v);A.hidden=!!v.trim()}
-// whoever has a painted portrait gets a poster card; everyone else is a plain line, so no blank tile stands where a face should be. In a long list (flat) everybody is a line of one size and a painting stands small in the outline's place
-function formerRowsH(L,t,ex=[],flat=0){const face=m=>typeof pfPick!="function"||!!pfPick(m),pty=m=>m.aff==="I"||m.p==="I"?"Independent":m.p==="D"?"Democrat":"Republican",A=flat?[]:L.filter(face),B=flat?L:L.filter(m=>!face(m)),c=m=>personCardH(m,`${pty(m)} · ${t(m)}`,true),
- big=m=>c(m).replace('<span class="person-open"',`<span class="fs-push"><b>What they push for</b>${profileOf(m).filter(x=>!/a mixed approach$/.test(x)).map(x=>`<span>${esc(x.replace(/^./,z=>z.toUpperCase()))}</span>`).join("")}</span>$&`);
- return(A.length?`<div class="g people-grid former-grid">${A.map(m=>(ex.includes(m)?big:c)(m)).join("")}</div>`:"")+(B.length?`<div class="former-grid former-lines">${B.map(m=>face(m)?c(m).replace("<button ",'<button data-face="1" '):fsUS(m)?c(m).replace("<button ",'<button data-us="1" '):c(m)).join("")}</div>`:"")}
+// What this person has actually done with or to the player, from the record only: an open promise, their votes on the player's bills, or the roll calls both answered. Nothing on the record, nothing said.
+let FSM=null; // the player's own votes and bills, read once each time a list is drawn
+function fsMine(){const B=new Map();for(const b of[...G.bills,...G.done,...(G.arch||[])])if(b.sp&&b.sp.id===0&&!b.req)B.set(String(b.id),1);return{v:new Map((G.me.vr||[]).map(r=>[r[0]+"|"+r[1],r[2]])),b:B}}
+function fsTie(m){const M=FSM||fsMine(),W=["no","one","two","three","four","five","six","seven","eight","nine"],n=x=>W[x]||x,open=(G.dl||[]).filter(d=>d.st==="open"&&d.mid===m.id&&m.id&&d.by==="them");
+ if(open.length)return[`Owes you ${open[0].k==="favor"?"a favor":"a promise"}`,900];
+ const mine=(G.dl||[]).find(d=>d.st==="open"&&d.mid===m.id&&m.id&&d.by==="me");if(mine)return["You owe them a promise",890];
+ const own=new Map();let a=0,z=0;for(const[q,id,c]of m.vr||[]){if(c>1)continue;if(M.b.has(String(id)))own.set(id,c);const p=M.v.get(q+"|"+id);if(p===0||p===1){z++;if(p===c)a++}}
+ if(own.size){const y=[...own.values()].filter(c=>c===1).length;return[own.size===1?`Voted ${y?"for":"against"} your bill`:y===own.size?`Voted for ${own.size===2?"both":"all "+n(own.size)} of your bills`:y?`Voted for ${n(y)} of your ${n(own.size)} bills`:`Voted against ${own.size===2?"both":"all "+n(own.size)} of your bills`,500+own.size]}
+ if(z>1)return[a===z?`With you on ${z===2?"both":"all "+n(z)} votes`:a?`With you on ${n(a)} of ${n(z)} votes`:`Against you on ${z===2?"both":"all "+n(z)} votes`,100+Math.min(z,99)];
+ const r=(m.mem||[]).length||m.rv;return["",r?300:0]}
+// whoever has a painted portrait gets a card; everyone else is a line of text under them, with no picture slot, so no blank tile stands where a face should be. Whoever has a history with the player comes first
+function formerRowsH(L,t,ex=[]){FSM=fsMine();const T=new Map(L.map(m=>[m,fsTie(m)])),face=m=>typeof pfPick!="function"||!!pfPick(m),pty=m=>m.aff==="I"||m.p==="I"?"Independent":m.p==="D"?"Democrat":"Republican",S=ex.length?L:[...L].sort((a,b)=>T.get(b)[1]-T.get(a)[1]),A=S.filter(face),B=S.filter(m=>!face(m)),
+ c=m=>{const k=T.get(m)[0];return personCardH(m,`${pty(m)} · ${t(m)}`,true).replace('<span class="person-open"',()=>(k?`<span class="fs-tie">${esc(k)}</span>`:"")+'<span class="person-open"')},
+ big=m=>c(m).replace('<span class="person-open"',()=>`<span class="fs-push"><b>What they push for</b>${profileOf(m).filter(x=>!/a mixed approach$/.test(x)).map(x=>`<span>${esc(x.replace(/^./,z=>z.toUpperCase()))}</span>`).join("")}</span><span class="person-open"`),line=m=>c(m).replace(/<span class="person-art">.*?<\/span>(?=<span class="person-info">)/s,"");
+ const h=(A.length?`<div class="fs-cards" data-n="${A.length===1?1:A.length===2||A.length===4?2:3}" data-r="${A.length>4?A.length%3:0}">${A.map(m=>(ex.includes(m)?big:c)(m)).join("")}</div>`:"")+(B.length?`<div class="fs-lines">${B.map(line).join("")}</div>`:"");FSM=null;return h}
 function formerH(){const ex=[G.gov,G.prs].filter(x=>x&&!x.P),C=G.camp,cands=formerCands(),fm=former(),
   job=C&&OFC[contestOffice(C)]?OFC[contestOffice(C)].t.replace(/^State legislative seat$/,"the "+(CHN[C.ch]||"legislature")):"office",
   tabs=`<div class="tabs">${CHALL.filter(c=>members(c).length).map(c=>`<button onclick="PCH='${c}';render()">${CHN[c]}</button>`).join("")}<button class="on">Outside the chambers</button></div>`;
- return`<div class="former-desk">${tabs}
- <div class="former-secs">${ex.length?`<section class="wide ex"><h3 class="ch">In the executive branch now</h3><p class="fs-say">They sign or veto bills and pick who runs the departments.${[...ex,...cands,...fm].every(m=>!m.rel&&!(m.mem||[]).length)?" You have had no dealings with anyone on this page yet.":""}</p>${formerRowsH(ex,m=>m.now,ex)}</section>`:""}
- ${cands.length?`<section${cands.length>3?` class="wide"`:""}><h3 class="ch">Candidates in the next election</h3><p class="fs-say">They are on the ballot next time. Open one to see what they stand for.</p>${formerRowsH(cands,()=>`Running for ${job}`)}</section>`:""}
- <section${fm.length>3||!cands.length||cands.length>3?` class="wide"`:""}><h3 class="ch">Former officeholders</h3>${formerListH(fm)}</section></div></div>`}
+ const now=ex.length?`<section class="ex"><h3 class="ch">In the executive branch now</h3><p class="fs-say">They sign or veto bills and pick who runs the departments.</p>${formerRowsH(ex,m=>m.now,ex)}</section>`:"",
+  was=`<section><h3 class="ch">Former officeholders</h3>${formerListH(fm)}</section>`,
+  run=cands.length?`<section><h3 class="ch">Candidates in the next election</h3><p class="fs-say">They are on the ballot next time. Open one to see what they stand for.</p>${formerRowsH(cands,()=>`Running for ${job}`)}</section>`:"";
+ // a long list is what the page is for, so it comes first; a short one follows the governor and the President
+ return`<div class="former-desk">${tabs}<div class="former-secs">${run}${fm.length<FS_FEW?now+was:was+now}</div></div>`}
 
 // CH66: src/career.js and src/office.js are pinned to commit 267 by the offline comparison build.
 // Keep them untouched and add the pure town-hall preview and next-cycle calendar replacements here.
