@@ -48,7 +48,7 @@ New careers do not use thirteen paintings, and the limit below which ordinary co
 An art check of 35 people at full size (reports in PRs #577 and #592) found posters that came out worse than their painting. Only posters changed: no painting, no new picture, no change to who has which face. `tools/portrait-posters/fix.json` lists each one and what was done.
 
 - **Smile lines joined to the mouth** (cast047 d e, cast049 d e, cast095 d e, cast175 b c d e g, cast261 d e, new09 c d): red cheeks are dark in lightness, so four tones turned them into one dark band. The broad shadow in the lower face is lifted; thin lines and the mouth stay.
-- **Hair color** (pilot3008 a to e, pilot3012 a to e, pilot3018 a to f): the three men differ mostly in hair color. Their hair is now dark, middle and light. Tested in `tests/posters.test.js`. At 65 and over 3008 and 3012 have gray or white hair in the paintings too, so there only the brows, the curls and the clothes tell them apart.
+- **Hair color** (pilot3008 a to e, pilot3012 a to e, pilot3018 a to f): the three men differ mostly in hair color. Their hair is now dark, middle and light. Tested in `tests/posters.test.js`. At 65 and over 3008 and 3012 have gray or white hair in the paintings too, so there only the brows, the curls and the clothes tell them apart. The gray temples 3008 has from 55 on are left as painted.
 - **Things that are not the person** (cast095 d: a black strip under the ear; cast047 a: a block of wall): cut off.
 - **Scraps at the edge that read as holes** (pilot3012 a: a cuff; cast175 a b d g: a fingertip): given the darkest tone.
 
