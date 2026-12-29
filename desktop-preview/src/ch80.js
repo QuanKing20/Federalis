@@ -375,6 +375,9 @@
     PRO = id2; HLP = 0; MNU = 0;
     hint.hidden = true; slot.append(dr);
     slot.dataset.mode = "drawer"; slot.dataset.r80Sel = String(id2);
+    // A low window shows only the name card: bring the file up under the top bar so what it says is on the screen.
+    const am = typeof appMain === "function" ? appMain() : null, box = slot.getBoundingClientRect(), bar = document.querySelector(".top.dossier-ribbon");
+    if (am && am.clientHeight < 780 && box.height) { const top = (bar ? bar.getBoundingClientRect().bottom : 0) + 10; if (box.top > top + 60) am.scrollTop += box.top - top; }
     release();
     ws.dataset.r80Sig = sigOf(d, id2);
   }

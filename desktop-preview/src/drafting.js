@@ -171,7 +171,7 @@ function rDside(){const{P}=DR,h=G.S[G.home],me=G.me,mem=introOpts().length>0,fed
  const gate=mem?dfGateH(b,DR.ch):"";
  const intro_=!mem?`<div class="c"><h3>${ic("quill",14)} Introduction</h3><p class="m">Only a member can file a bill. Win a seat, then bring this draft with you: saved drafts stay with your career.</p></div>`:
   DRC&&!why?"":
-  `<div class="c"><h3>${ic("quill",14)} Introduction</h3><p><button class="big" id="dbtn" onclick="dfReview()" ${why?"disabled":""}>Continue to filing</button></p><small class="m">${why?esc(why):`Your staff can prepare ${fileMax()-(G.fl||0)} more this quarter. You will see a final check before the bill is filed.`}</small></div>`;
+  `<div class="c"><h3>${ic("quill",14)} Introduction</h3><p><button class="big" id="dbtn" onclick="dfReview()" ${why?"disabled":""}>Continue to filing</button></p><small class="m">${why?esc(why):`You can file ${fileMax()-(G.fl||0)} more bill${fileMax()-(G.fl||0)===1?"":"s"} this quarter. You will see a final check before the bill is filed.`}</small></div>`;
  return`${intro_}
  ${gate&&!(DRC&&!why)?`<div class="c"><h3>${ic("gavel",14)} Before you file</h3>${gate}</div>`:""}
  <div class="c"><h3>${ic("laws",14)} Legislative history</h3>${hist.length?hist.map(x=>`<div class="n"><b>${esc(x.t)}</b> <small class="m">${esc(x.q0||"")} · ${esc(STG[x.st]||x.st)}</small><br><small class="m">${esc(x.why||"")}</small></div>`).join(""):"<p class='m'>No similar bill has been tried in this game yet.</p>"}</div>`}

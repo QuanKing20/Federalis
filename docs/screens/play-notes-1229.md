@@ -26,6 +26,10 @@ double-click on a real PC, other states and offices.
 | Two gold buttons with two names for one step in Drafting | One name, one gold button |
 | Party letters dark on dark red and blue; stage names wrapping; "has not dealt with you" under every name; an empty corner at 1280 | Fixed |
 | First day: finished platform step took most of the room; empty line above the calendar | PR 1151 (graphics thread) |
+| People at 1440 wide: a click on a name seemed to do nothing, because the file opened 9,600 pixels down the page | The file opens at the top of the left column at every width |
+| Top bar without the player's job in windows under 1360 | The job is always there; "4 of 4 left" instead of "4 / 4" |
+| "Track record 0.0", "platform promises −1.0", "+4.0" in a file | Words: None yet, hurt by, a little warmer toward you |
+| "Hiring fastest: Finance" when every industry is steady | A name only when one is hiring |
 
 ## Still open
 - Two constituent letters in one quarter can use the same sentences.

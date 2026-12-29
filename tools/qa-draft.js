@@ -11,7 +11,7 @@ const out = path.resolve(__dirname, "../qa/screenshots/ui", process.argv[2] || "
   await p.fill("#ttl", "Fish & Game Conservation Act"); await p.fill("#tx", "Spend $400 million on education. Raise sales tax by 0.5 points. Colonize the moon.");
   await p.click("text=Analyze bill"); await shot("02-analysis-with-rejected");
   await p.fill("#tx", "Spend $400 million on education. Raise sales tax by 0.5 points."); await shot("03-stale-after-edit");
-  await p.click("text=Analyze bill"); await p.click("text=Continue to filing"); await shot("04-final-check");
+  await p.click("text=Analyze bill"); await p.click("text=Review for introduction"); await shot("04-final-check");
   await p.evaluate(() => { G.off = 4; syncSeat(); ICH = "USH"; render() }); await p.fill("#tx", "Spend $400 million on education."); await p.click("text=Analyze bill"); await shot("05-federal-analysis");
   await p.evaluate(() => { newGame({ st: "OH", pt: "D", sd: 4, nm: "Pat Lee", ix: -40, start: "citizen", pri: ["edu"], se: "comp" }); tab = "Draft"; TTL = "Practice Act"; TXT = "Spend $200 million on education."; render(); an() }); await shot("06-citizen-practice");
   console.log("errors:", errs.length ? errs : "none"); await b.close();

@@ -67,3 +67,18 @@ test("the card for a race two years away waits; the count on a draft says how ma
   assert.ok(g.run("G.camp.yr>=2030")); assert.equal(g.run(`G.inbox.filter(i=>i.key==="behind"+G.camp.id).length`), 0);
 });
 test("an earlier answer that ends in a quotation gets no second full stop", () => { const g = game(); assert.equal(g.run("cxmEnd('She says: “It adds up.”')"), "She says: “It adds up.”"); assert.equal(g.run("cxmEnd('Done')"), "Done."); });
+
+test("figures a player reads are words where the model's decimals mean nothing", () => {
+  const g = game();
+  assert.equal(g.run("memSay(4.2)"), "much warmer toward you"); assert.equal(g.run("memSay(-.5)"), "a little cooler toward you"); assert.match(g.run("memSay(.1)"), /hardly counts/);
+  g.run("G.pub=[];pub('tax',-3,'You raised the sales tax.');pub('law',2,'');G.trk=1.5"); let h = g.run("officeStandingH([],1)");
+  assert.match(h, /<b>Good<\/b><span>you get bills passed/); assert.match(h, /▼ You raised the sales tax \(Q1 2027\)/); assert.match(h, /▲ Helped by laws passed/); assert.doesNotMatch(h, /[+−]\d\.\d/);
+  g.run("G.trk=0"); assert.match(g.run("officeStandingH([],1)"), /no bill has passed or failed yet/);
+  const bar = g.run("dossierRibbonH(50)"); assert.match(bar, /\d of \d left/); assert.match(bar, /ds-job/);
+});
+
+test("the Economy page names a fastest-hiring industry only when one is hiring", () => {
+  const g = game(), page = "ecState()";
+  g.run("globalThis.EC_=G.S[G.home].ec;EC_.ind.forEach(z=>z.d=1)"); let h = g.run(page); assert.match(h, /No industry is adding workers much faster than usual\. None is cutting back\./); assert.doesNotMatch(h, /Hiring fastest/);
+  g.run("EC_.ind[2].d=1.2;EC_.ind[0].d=.9"); h = g.run(page); assert.match(h, /Hiring fastest: <b>/); assert.match(h, /Cutting back most: <b>/);
+});

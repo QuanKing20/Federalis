@@ -222,7 +222,7 @@ const report = { revision, refusedEndorsements: [], tag, cfg: CFG, setup: opt.wi
     if (!analyzed) return false;
     const gate = await page.locator(".c").filter({ hasText: "Before you file" }).first().innerText().catch(() => "");
     report.milestones.deskGate = report.milestones.deskGate || String(gate).replace(/\s+/g, " ").slice(0, 260);
-    await btn("review for introduction", "Continue to filing");
+    await btn("review for introduction", "Review for introduction");
     const filed = await btn("file this bill", "File this bill");
     if (filed) { report.milestones.firstFiled = report.milestones.firstFiled || { t: chosen.nm, text: chosen.text }; await shot("02-filed-bill"); }
     return filed;

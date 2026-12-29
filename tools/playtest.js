@@ -32,7 +32,7 @@ const url = pathToFileURL(path.join(__dirname, "..", "index.html")).href, log = 
   const infra = p.getByRole("button",{name:/Infrastructure/}).first(); if (await infra.isVisible() && await infra.isEnabled()) await infra.click(); await p.waitForTimeout(200); await shot("office-first-day", true);
   await p.waitForTimeout(200); await shot("office", true);
   await tab("Drafting"); await p.fill("#ttl", "Rural Road Repair Act"); await p.fill("#tx", "Spend $150 million on roads. Raise sales tax by 0.2 points."); await p.click("text=Analyze bill"); await p.waitForTimeout(400); await shot("drafting-desk", true);
-  await p.getByRole("button",{name:"Continue to filing",exact:true}).click(); await p.getByRole("button",{name:"File this bill",exact:true}).click();
+  await p.getByRole("button",{name:"Review for introduction",exact:true}).click(); await p.getByRole("button",{name:"File this bill",exact:true}).click();
   assert.ok(await p.evaluate(()=>[...G.bills,...G.done,...G.arch].some(b=>b.t==="Rural Road Repair Act")),"Filed bill not present"); await p.waitForTimeout(400); await shot("chamber-after-intro", true);
   await adv(1); await tab("Office"); await shot("office-quarter-2", true);
   await tab("Chamber"); await p.click("button:has-text('Run the campaign')").catch(() => log.push("no campaign button yet")); await p.waitForTimeout(300); await shot("chamber-campaign", true);
