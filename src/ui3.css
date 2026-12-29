@@ -162,3 +162,13 @@ html,body{overflow-x:hidden}
 .road .rf{margin-top:6px;border-top:1px solid #223046;padding-top:6px}
 .doc .road,.paper .road{background:rgba(0,0,0,.04);border-color:#c9bfa0}.doc .road .rv,.paper .road .rv{color:#2b2418}
 .road .rn{margin:2px 0 8px;font-size:13px;color:#e6c878;line-height:1.45}.doc .road .rn,.paper .road .rn{color:#7a5a12}
+
+/* Keep the grid report readable when text grows beyond the card. */
+.power-plants { max-width: 100%; overflow-x: auto; }
+@media (max-width: 360px) {
+  .c.power-report { padding-inline: 8px; }
+}
+@media (max-width: 700px) {
+  .power-plants .tb th { text-transform: none; letter-spacing: normal; }
+  .power-plants .tb :is(th, td) { padding-inline: 3px; }
+}
