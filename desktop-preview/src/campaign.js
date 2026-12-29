@@ -209,7 +209,8 @@ function tlGuess(extra=0){const hy=G.me.hy||{},sv=G.me.sv||{},run=sv.run!=null?s
 const tlFiled=(ch,y)=>{if(G.me.tlg)return G.me.tlg===ch+y;const C=G.camp;return !G.me.tls&&!!C&&!!C.fl&&!C.dead&&!C.out&&C.yr===y&&tlKey(C.k)===ch&&(G.off==(ch=="SS"?3:0))};
 function tlState(ch,y=NEXTY()){const lim=tlimOf(G.home,ch);if(!lim)return null;const me=G.me,offs=tlOffs(ch),back=TLBACK[G.home]||0,here=offs.includes(G.off),st=me.tls||tlGuess(),
   last=Math.max(...offs.map(o=>st[o]?st[o].l:-1e9)),free=back&&!here&&last>-1e9?2027+(last+1)/4+back:null; // l is the last quarter served; the seat is empty from the quarter after it
- const now=offs.reduce((a,o)=>a+(st[o]?st[o].y:0),0);let n=now;if(here)n+=tlLeft(y);
+ // Just seated after a long enough break (the quarter of the election night, before tlServe has counted a quarter of the new term): the years of the earlier stretch no longer count.
+ const sum=offs.reduce((a,o)=>a+(st[o]?st[o].y:0),0),now=here&&me.tls&&G.n.q-last>1&&(back&&G.n.q+1-last>back*4||TLRUN.has(G.home)&&sum<lim-.01)?0:sum;let n=now;if(here)n+=tlLeft(y);
  if(free!=null&&(y+1>=free-.01||TLRUN.has(G.home)&&now<lim-.01))n=0;
  const over=tlHit(n,lim,ch);return{lim,yrs:n,now,over,bar:over&&!tlFiled(ch,y),life:!back,free:over&&free!=null?Math.ceil(free-1.01):null,both:TLBOTH.has(G.home)}}
 // one quarter in office (sim.js tick): a stretch restarts after a break long enough to lift the limit

@@ -552,7 +552,9 @@ function cpRoadH() {
   if (!rows.length) return "";
   // Filing for this year's election has closed and the player is not in it: this year's races are no longer a chance, whatever the player qualifies for.
   const shut = !(G.camp && elLive(G.camp)) && !filingOpen();
-  const first = rows.filter(r => r.st == "open" || r.st == "fix" || (r.st == "held" && !r.lim)).map(r => ({ r, y: ys[r.ups.findIndex((u, i) => u && !(shut && i == 0) && !(r.capped && r.capped[i]))] })).filter(x => x.y).sort((a, b) => a.y - b.y || ({ held: 0, open: 1, fix: 2 }[a.r.st] - { held: 0, open: 1, fix: 2 }[b.r.st]))[0];
+  // An office far beyond what the player is known for (the Presidency needs no signatures here, so it counts as open to anybody) is not the next chance while a nearer one can be entered.
+  const far = r => { if (r.st == "held") return 0; try { return viab(r.k).s < .15 ? 1 : 0; } catch (e) { return 0; } };
+  const first = rows.filter(r => r.st == "open" || r.st == "fix" || (r.st == "held" && !r.lim)).map(r => ({ r, y: ys[r.ups.findIndex((u, i) => u && !(shut && i == 0) && !(r.capped && r.capped[i]))] })).filter(x => x.y).map(x => ({ ...x, far: far(x.r) })).sort((a, b) => a.far - b.far || a.y - b.y || ({ held: 0, open: 1, fix: 2 }[a.r.st] - { held: 0, open: 1, fix: 2 }[b.r.st]))[0];
   const run = G.camp && elLive(G.camp) ? G.camp : null, runK = run ? contestOffice(run) : first ? first.r.k : "";
   const head = run ? `You are running for ${klObj(runK)}, ${run.yr}` : first ? `Your next chance: ${first.r.t}, ${first.y}` : "No race is open to you in the next ten years";
   const th = ys.map((y, i) => `<th scope="col" class="${i == 0 ? "now" : ""}">${y}</th>`).join("");

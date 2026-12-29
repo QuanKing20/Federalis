@@ -131,8 +131,10 @@ function ltAfter(){const R=G.me&&G.me.lt;if(!R)return"";const a=[];
 function ltWaits(){const r=G.me&&G.me.lt,y=ltOutYr();return !!(G.off<0&&y&&r["L"+y]===G.n.q)}
 // The election year of the player's latest exit from office, or 0. Pure.
 function ltOutYr(){const r=G.me&&G.me.lt||{};let y=0;for(const k in r)if(/^L\d+$/.test(k)&&r[k]>=0)y=Math.max(y,+k.slice(1));return y}
-// The lost race that explains why the player is out of office now. A loss from before a later term is history: null. Pure.
-function ltLossNow(){const l=G.me&&G.me.loss;return l&&l.yr>=ltOutYr()?l:null}
+// The lost race that explains why the player is out of office now. A loss from before a later term is history: null. A career saved before exits were dated has only its milestones: a race
+// won after the loss ("won" + office + year, or a special election "spe" + quarter) says the same. Pure.
+function ltLossNow(){const l=G.me&&G.me.loss;if(!l||l.yr<ltOutYr())return null;const lq=(l.yr-2027)*4+3;
+ return (G.ms||[]).some(m=>{const w=/^won\D+(\d{4})$/.exec(m.k||""),s=/^spe(\d+)$/.exec(m.k||"");return w&&+w[1]>l.yr||s&&+s[1]>lq})?null:l}
 function noOfficeTxt(){return ltWaits()?"Your term ends at the oath in January, and your office takes no new business before then.":"You hold no office."}
 // A general election lost: the seat changes hands on election night, so the weeks before the oath are compressed into one card, one decision about the last day.
 function ltLoss(C,w){try{const win=w&&!w.P&&w.id!=null?w:null;ltLast(C.yr,win,C.k=="gov"||C.k=="pres",C.out!=="primary",C.k=="pres"?"F":"S")}catch(e){}}
