@@ -40,7 +40,7 @@ async function legacyVersionedSlotsUpgrade(){
   assert.equal(after.q,1);assert.equal(after.r,q1.r);assert.equal(after.text,saved2.text);
   assert.deepEqual(errors,[]);
   return {v10LoadedR:saved1.rec.revision,v8PackedLoadedR:saved2.rec.revision,legacyPreserved:true,reloadExact:after.text===saved2.text};
- }finally{await ctx.close();H.removeTestProfile(dir)}
+ }finally{await ctx.close();await H.removeTestProfile(dir)}
 }
 
 async function legacyPackedAutosaveUpgrade(){
@@ -69,7 +69,7 @@ async function legacyPackedAutosaveUpgrade(){
   assert.equal(after.q,2);assert.equal(after.r,q2.r);assert.equal(after.text,q2.text);
   assert.deepEqual(errors,[]);
   return {loadedQ:loaded.q,shadowRevision:q2.rec.revision,legacyPreserved:q2.legacy===packed,reloadExact:after.text===q2.text};
- }finally{await ctx.close();H.removeTestProfile(dir)}
+ }finally{await ctx.close();await H.removeTestProfile(dir)}
 }
 
 async function olderVersions1to10LoadAndAdvance(){
@@ -117,7 +117,7 @@ async function olderVersions1to10LoadAndAdvance(){
   }
   assert.deepEqual(errors,[]);
   return {versions:[...Array(10)].map((_,i)=>{const x=res["v"+(i+1)];return {v:i+1,ok:x.ok,played:x.played,ver:x.ver,rPreserved:x.rPreserved,sameR:x.sameR,sameText:x.sameText}}),migrationDeterministic:true};
- }finally{await ctx.close();H.removeTestProfile(dir)}
+ }finally{await ctx.close();await H.removeTestProfile(dir)}
 }
 
 async function oldIdbRevisionlessRecordUpgrade(){
@@ -139,7 +139,7 @@ async function oldIdbRevisionlessRecordUpgrade(){
   const after=await p.evaluate(()=>({q:G.n.q,r:R,text:saveText()}));assert.equal(after.text,saved.text);assert.equal(after.r,q1.r);
   assert.deepEqual(errors,[]);
   return {displayedRevision:label.displayed,upgradedRevision:saved.rec.revision,reloadExact:after.text===saved.text};
- }finally{await ctx.close();H.removeTestProfile(dir)}
+ }finally{await ctx.close();await H.removeTestProfile(dir)}
 }
 
 async function corruptLegacyPackedSlotRejected(){
@@ -166,7 +166,7 @@ async function corruptLegacyPackedSlotRejected(){
   assert.match(card.text,/could not be read/i);
   assert.deepEqual(errors,[]);
   return {badMeta:menu.meta,error:menu.err,loadRefused:!blocked.ok,payloadPreserved:current.legacy==="RPP1:AAAA",activeCareerKept:attempt.after===attempt.before,loadActionOffered:card.hasLoad};
- }finally{await ctx.close();H.removeTestProfile(dir)}
+ }finally{await ctx.close();await H.removeTestProfile(dir)}
 }
 
 async function zeroRngRoundTripReload(){
@@ -184,7 +184,7 @@ async function zeroRngRoundTripReload(){
   assert.equal(state.after,0,"RNG state 0 must survive reload");
   assert.deepEqual(errors,[]);
   return state;
- }finally{await ctx.close();H.removeTestProfile(dir)}
+ }finally{await ctx.close();await H.removeTestProfile(dir)}
 }
 
 async function zeroRngLegacySlotUpgrade(){
@@ -202,7 +202,7 @@ async function zeroRngLegacySlotUpgrade(){
   assert.equal(loaded.r,0,"legacy v11 save with R=0 must keep RNG state 0");
   assert.deepEqual(errors,[]);
   return loaded;
- }finally{await ctx.close();H.removeTestProfile(dir)}
+ }finally{await ctx.close();await H.removeTestProfile(dir)}
 }
 
 H.runSuite({

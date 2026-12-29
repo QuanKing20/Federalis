@@ -3,6 +3,10 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'tests/court-consensus.test.js'
+      - 'tests/presidential-experience.test.js'
+      - 'tests/desktop-experience-reload.test.js'
+      - 'tests/qa-owned-cleanup.test.js'
       - '.github/workflows/desktop-saves.yml'
       - 'candidate-qa/ch151-*.cjs'
       - 'candidate-qa/overnight-*.cjs'
@@ -41,6 +45,8 @@ jobs:
           npx --no-install playwright install chromium
       - name: Verify the committed desktop package
         run: npm run package:check
+      - name: Check court nominations, presidential service and browser profile cleanup
+        run: node --test tests/court-consensus.test.js tests/presidential-experience.test.js tests/desktop-experience-reload.test.js tests/qa-owned-cleanup.test.js
       - name: Verify upgrades, interrupted writes, concurrent tabs and backup transfer
         shell: bash
         run: |

@@ -1,0 +1,38 @@
+name: Browser regression
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'desktop-preview/**'
+      - 'tests/*.test.js'
+      - 'tools/ci/browser-coverage.cjs'
+      - '.github/workflows/browser-regression.yml'
+permissions:
+  contents: read
+concurrency:
+  group: browser-regression-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Prepare isolated Chromium
+        run: |
+          npm install --ignore-scripts --no-save --no-audit --no-fund playwright@1.65.2
+          npx --no-install playwright install chromium
+      - name: Run browser tests serially and verify each required result
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/ci/browser-coverage.cjs files > "$RUNNER_TEMP/browser-files"
+          mapfile -t files < "$RUNNER_TEMP/browser-files"
+          node --test --test-concurrency=1 --test-reporter=tap "${files[@]}" | tee "$RUNNER_TEMP/browser.tap"
+          node tools/ci/browser-coverage.cjs verify "$RUNNER_TEMP/browser.tap" | tee -a "$GITHUB_STEP_SUMMARY"
