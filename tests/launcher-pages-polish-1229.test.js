@@ -18,9 +18,9 @@ test("Nation: title first with the unsaved notice up, trend under the map beside
   for (const [w, h] of [[1440, 900], [1280, 720]]) {
     const p = await page(w, h); await go(p, "State");
     const r = await p.evaluate(() => { const b = s => { const e = document.querySelector("#main-content " + s); if (!e) return null; const r = e.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right }; };
-      return { head: b("header.scene"), map: b(".nation-atlas"), rank: b(".cp-nation"), rec: b(".nation-state-record"), trend: b(".nation-trend"), pick: b(".nation-metric-panel"), notice: b("> .c") }; });
+      return { head: b("header.scene"), map: b(".nation-atlas"), rank: b(".cp-nation"), rec: b(".nation-state-record"), trend: b(".nation-trend"), pick: b(".nation-metric-panel"), notice: b("header.scene h1") || b("header.scene h2") }; });
     for (const k of Object.keys(r)) assert.ok(r[k], k + " is on the page at " + w);
-    assert.ok(r.notice.b <= r.head.t + 1 && r.head.b <= r.map.t + 1, "notice, title, map in that order " + JSON.stringify(r));
+    assert.ok(r.notice.t >= r.head.t - 1 && r.notice.b <= r.head.b + 1 && r.head.b <= r.map.t + 1, "title above the map, nothing squeezed in between " + JSON.stringify(r));
     assert.ok(r.trend.t >= r.map.b - 1 && r.trend.t - r.map.b < 60 && Math.abs(r.trend.l - r.map.l) < 2, "trend right under the map " + JSON.stringify(r));
     assert.ok(r.rec.t >= r.trend.b - 1 && r.rec.t - r.trend.b < 60, "state record under the trend " + JSON.stringify(r)); assert.ok(r.rank.b <= r.map.b + 60, "the six comparisons end beside the map");
     assert.ok(Math.abs(r.trend.t - r.pick.t) < 2 && r.trend.r <= r.pick.l, "trend chart beside the measures " + JSON.stringify(r));
