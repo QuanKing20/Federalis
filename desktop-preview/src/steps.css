@@ -213,9 +213,11 @@ html body .op .pr #stp .pz-home .pz-h{margin:0 0 -5px}
 @media(max-width:1000px){.pr #pz-down{margin-left:calc(var(--gap) + 78px);padding:6px 10px!important}.pr #pz-down span{display:none}.pr #pz-down:not([hidden])~#wnav .op-stat{visibility:hidden}}
 /* Politics before a party is picked */
 .pz-pick{margin:4px 0 0;padding:14px 18px;border-left:4px solid #f4cd85;background:#141b25;color:#f6edda}.pz-pick b{font:700 1.3rem/1.2 var(--display,inherit)}.pz-pick p{margin:4px 0 0;font-size:1.02rem}
-.pz-mood p{margin:0;font-size:1.02rem;line-height:1.55;max-width:66ch}
+.pz-mood p{margin:0;font-size:1.02rem;line-height:1.5}
 html body .op .pr #stp .pz .pz-nop .pz-party{flex-direction:column}
-html body .op .pr #stp .pz .pz-nop .pz-pface{flex:none;width:100%;height:clamp(110px,30vh,360px);min-height:0;position:relative}
+html body .op .pr #stp .pz .pz-nop .pz-pface{flex:none;width:100%;height:clamp(100px,calc(52vh - 210px),330px);min-height:0;position:relative}
 html body .op .pr #stp .pz .pz-nop .pz-party:not(.on) .pz-pface{filter:none}
 html body .op .pr #stp .pz .pz-nop .pz-pn{justify-content:flex-start;padding:10px 14px 13px}
 html body .op .pr #stp .pz .pz-nop+.pz-pick{margin-top:clamp(12px,2vh,22px)}
+html body .op .pr #stp .pz .pz-mood p{max-width:none;font-size:1rem}
+.pr #pz-down:not([hidden])~#wnav:has(#wnext:disabled) .op-stat{visibility:hidden} /* the page itself says "Pick a party to go on" */
