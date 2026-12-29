@@ -4598,3 +4598,5 @@ html[data-graphics-sprint="1"] body .shell #main-content#main-content[data-scree
 html[data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .dec .opts>.chx:last-child:nth-child(odd)>button:is(button,#_#_#_){width:auto!important;flex:none;max-width:45%}
 html[data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .dec .opts>.chx:last-child:nth-child(odd)>.chx-f:is(div,#_#_#_){flex:1;padding-bottom:4px!important}
 }
+/* Press in a narrow window: the paper tabs get a row of their own under the title */
+@media(max-width:900px){html body #main-content#main-content[data-screen="News"] header.scene.editorial-hero:is(header,#_#_#_){margin-bottom:50px!important}}

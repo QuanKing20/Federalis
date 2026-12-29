@@ -133,8 +133,15 @@
     return L.length?`<section class="pd-others"><h3>On the other front pages</h3>${L.map(([k,x])=>`<button type="button" data-k="mp-front-${k}" data-mp="outlet" data-value="${k}"><span class="mp-kicker">${safe(OUT[k].n)}</span><strong>${safe(c105Frame(x,k).h)}</strong></button>`).join("")}</section>`:"";
   }
   // An opened story gets the page to itself: the state it is about, from the same figures as the Nation page, instead of the front page's polls and search.
+  // The one state a story is about, or null. The headline decides; the text is asked only when the headline names none, and two states mean it is not certain.
+  // "Washington" alone is the capital, "West Virginia" is not Virginia, and "Arkansas" is not Kansas.
+  function newsState(heads,texts){
+    const named=L=>{let t=L.join(" ");const out=[];for(const k of Object.keys(G.S).sort((a,b)=>sn(b).length-sn(a).length)){const re=new RegExp("\\b"+sn(k)+(k==="WA"?" [Ss]tate":"")+"\\b","g");if(re.test(t)){out.push(k);t=t.replace(re," ")}}return out},h=named(heads),b=h.length?h:named(texts);
+    return b.length===1?b[0]:null;
+  }
+  globalThis.newsState=newsState;
   function moreH(x){
-    const line=c105Frame(x,pub()),t=[x.h,x.b,line.h,line.b].join(" "),id=Object.keys(G.S).filter(k=>t.includes(sn(k))).sort((a,b)=>sn(b).length-sn(a).length)[0];
+    const line=c105Frame(x,pub()),id=newsState([x.h,line.h],[x.b,line.b]);
     if(!id||!Number.isFinite(G.S[id].u))return "";
     const s=G.S[id],g=id===G.home?G.gov:G.ex&&G.sx&&G.sx.gv?who(G.sx.gv[id]):null,f=[["Unemployment",f1(s.u)+"%"],["Average pay","$"+f1(s.w)+"k"],["Poverty",f1(s.pov)+"%"],["Home price",homeYrs(s.h)]];
     return `<section class="mp-more"><h3>${safe(sn(id))} now</h3>${g&&g.nm?`<div class="mp-gov">${portrait(g,64)}<span><small>Governor</small><b>${safe(g.nm)}</b><small>${g.p==="D"?"Democrat":g.p==="R"?"Republican":"Independent"}</small></span></div>`:""}

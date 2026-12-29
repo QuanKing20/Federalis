@@ -5,7 +5,9 @@
 - Words: the midterm is named only in a midterm year; "Likely opponent" before the primary; nobody is an "ally" or "trusts you least" before there is a relationship; a poll that moved by itself is said to have moved.
 - Office in short windows (under 760 pixels tall): a lower header, so a card's answers are in view.
 - Tests: `screen-words-1229`. Reviews: docs/screens/reviews/batch3 to batch13.
-- Open (6): three governor and president Office views, the files of a judge and of a department head (PR 1130 has the fix), the special election page (answer cards, PR 1120). The Office views are with the graphics thread.
+- All 218 scored 3 or more by a fresh reviewer who saw only pictures (reports in docs/screens/reviews/, batch 20 to 24 are the last ones).
+- Joined with the full version f3827ac52. Files of judges and department heads speak of their own work (`judgeBodyH`, `deptBodyH`, govui.js); an opened story card keeps its top in view while the page settles (`qrOpen`); in short windows every answer of a story is in view.
+- Reviewer notes fixed: the state under a news story is the one the headline names or none (`newsState`, media.js); titles keep their capitals (`relLine`); a primary with no rivals reads as settled everywhere (`nomSure`, hq.js); Press tabs below the title in narrow windows. Tests: judge-and-department-files-1229, launcher-open-card-top-1229, review-notes-1229.
 
 ## 2026-12-29: every screen, up to 150 of 218 (`claude/project-thread-glmreb`)
 - Start menu: an empty Load page says there are no careers yet and starts one; replacing a career shows both careers; the autosave is no longer offered as a slot to save into; Settings names the layouts really in use (it said "First design" before a page had been opened).
