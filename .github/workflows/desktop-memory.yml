@@ -1,0 +1,46 @@
+name: Desktop retained memory
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/cert/retained-*.cjs"
+      - "tests/retained-memory-gate.test.js"
+      - ".github/workflows/desktop-memory.yml"
+      - "desktop-preview/src/sim.js"
+      - "desktop-preview/src/save*.js"
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: Baseline commit or branch
+        required: true
+        default: main
+permissions:
+  contents: read
+concurrency:
+  group: desktop-memory-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  retained:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.base.sha || inputs.baseline }}
+          path: prior
+          persist-credentials: false
+          sparse-checkout: desktop-preview
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - run: node --test tests/retained-memory-gate.test.js
+      - run: node tools/cert/retained-memory.cjs prior/desktop-preview desktop-preview retained-memory.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retained-memory
+          path: retained-memory.json
+          if-no-files-found: error
