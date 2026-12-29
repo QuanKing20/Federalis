@@ -14,9 +14,9 @@ test("the start screen says that the people are made up", { skip, timeout: 60000
 });
 test("Economy and Nation give a state one rank and one color, and the first quarter compares instead of leaving a hole", { skip, timeout: 60000 }, async () => {
   await career(); await go("Economy", "st");
-  const e = await p.evaluate(() => ({ cap: document.querySelector(".cp-valmap figcaption").textContent, tiles: [...document.querySelectorAll(".cp-tile .cp-tl-d")].map(x => x.textContent), bars: document.querySelectorAll(".cp-econ-vs .ev-r").length, fill: [...document.querySelectorAll(".cp-valmap svg path")].map(x => x.getAttribute("fill")).filter(x => /^#[0-9a-f]{6}$/.test(x || "")).sort().join("|") }));
+  const e = await p.evaluate(() => ({ cap: document.querySelector(".cp-valmap figcaption").textContent, tiles: [...document.querySelectorAll(".cp-tile .cp-tl-d")].map(x => x.textContent), bars: document.querySelectorAll(".cp-econ-vs .ev-r").length, fill: [...document.querySelectorAll(".cp-valmap svg path")].map(x => x.getAttribute("fill")).filter(x => /^#[0-9a-f]{6}$/.test(x || "") && !["#223140", "#394854"].includes(x) /* the District has no figure */).sort().join("|") }));
   await go("State");
-  const n = await p.evaluate(() => ({ s: [...document.querySelectorAll(".cp-nation li small")].map(x => x.textContent), fill: [...document.querySelectorAll(".nation-atlas svg path")].map(x => x.getAttribute("fill")).filter(x => /^#[0-9a-f]{6}$/.test(x || "")).sort().join("|"), dots: document.querySelectorAll(".cpn-same .cpn-me").length }));
+  const n = await p.evaluate(() => ({ s: [...document.querySelectorAll(".cp-nation li small")].map(x => x.textContent), fill: [...document.querySelectorAll(".nation-atlas svg path")].map(x => x.getAttribute("fill")).filter(x => /^#[0-9a-f]{6}$/.test(x || "") && !["#223140", "#394854"].includes(x) /* the District has no figure */).sort().join("|"), dots: document.querySelectorAll(".cpn-same .cpn-me").length }));
   const rank = /(\d+(?:st|nd|rd|th) (?:lowest|highest) of 50)/.exec(n.s[0])[1];
   assert.ok(e.cap.includes("Ohio is " + rank), e.cap + " / " + n.s[0]); assert.equal(e.tiles[0], rank); assert.equal(e.tiles.length, 4); assert.ok(!e.tiles.includes("First reading")); assert.equal(e.bars, 4);
   assert.ok(e.fill.length > 300); assert.equal(e.fill, n.fill, "the two maps color every state alike");
