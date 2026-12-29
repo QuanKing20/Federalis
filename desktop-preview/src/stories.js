@@ -500,12 +500,12 @@ const ooRd=v=>Math.round(v);
 // The issue of the nth house meeting: your priorities in turn, or the district's first concern if you named none. Pure.
 function ooMeetPri(n){const dk=DK.find(k=>k.k==(G.me.dst&&G.me.dst.ar))||DK[1],L=(G.plat||[]).length?G.plat:[dk.pri[0]];return L[(n-1)%L.length]}
 function ooYearSay(id){const y=ooYear(id),known=`about ${ooRd(y.nid)}% of voters know your name, up from ${ooRd(y.n0)}%`,vol=ooRd(y.org)>ooRd(y.o0)?`about ${ooRd(y.org)} volunteers, up from ${ooRd(y.o0)}`:`the ${ooRd(y.o0)} volunteers you have, kept together`;
- return{paper:`After a year: ${known}. Best before a bigger race, because donors give to names they know.`,
-  door:`After a year: ${known}, and ${vol}. A bit of both, close to home.`,
-  meet:(L=>`After a year: ${known}. ${L.length?`Better standing with ${L.length>1?L.slice(0,-1).join(", ")+" and "+L[L.length-1]:L[0]}. Best if you want a group behind you.`:"No interest group follows the issues you would talk about."}`)([...new Set([1,2,3,4].map(i=>OOG[ooMeetPri((oo().nm2||0)+i)]).filter(k=>k&&G.grp[k]))].map(k=>"the "+GNAME(k).replace(/^The /,""))),
-  fund:`After a year: about ${mny(Math.max(1,ooRd(y.cash)))} for ads and organizers. Voters will not know you better.`,
-  party:`After a year: ${vol}, and one or two colleagues ready to endorse you. Best for a run at county chair or a primary.`,
-  camp:`After a year: three or more colleagues ready to endorse you (${y.al} now). Best for endorsements, but few voters will hear your name.`}[id]||""}
+ return{paper:`After a full year: ${known}. Best before a bigger race, because donors give to names they know.`,
+  door:`After a full year: ${known}, and ${vol}. A bit of both, close to home.`,
+  meet:(L=>`After a full year: ${known}. ${L.length?`Better standing with ${L.length>1?L.slice(0,-1).join(", ")+" and "+L[L.length-1]:L[0]}. Best if you want a group behind you.`:"No interest group follows the issues you would talk about."}`)([...new Set([1,2,3,4].map(i=>OOG[ooMeetPri((oo().nm2||0)+i)]).filter(k=>k&&G.grp[k]))].map(k=>"the "+GNAME(k).replace(/^The /,""))),
+  fund:`After a full year: about ${mny(Math.max(1,ooRd(y.cash)))} for ads and organizers. Voters will not know you better.`,
+  party:`After a full year: ${vol}, and one or two colleagues ready to endorse you. Best for a run at county chair or a primary.`,
+  camp:`After a full year: three or more colleagues ready to endorse you (${y.al} now). Best for endorsements, but few voters will hear your name.`}[id]||""}
 // The colleagues whose hard races the player works: the closest seats first, and the same people until they would endorse (OOW.camp.till), then new ones.
 function ooCampWho(st){const w=OOW.camp,seen=oo().camped||[],pool=st.own.filter(m=>m.rel<w.till).sort((a,b)=>(seen.includes(b.id)?1:0)-(seen.includes(a.id)?1:0)||Math.abs(a.dl||0)-Math.abs(b.dl||0)||a.id-b.id);
  return(pool.length?pool:st.own.slice().sort((a,b)=>Math.abs(a.dl||0)-Math.abs(b.dl||0)||a.id-b.id)).slice(0,w.who)}
