@@ -67,9 +67,9 @@ function mdCauseWon(m,ch){return(G.done||[]).some(b=>b.st=="law"&&G.n.q-(b.qn==n
 function mdWhy(m){if(!m||m.P)return"";const g=mdGoals(m),off=g.find(x=>x.k=="office"),parts=[];
  if(off&&typeof eligible=="function"&&eligible(m,off.t))parts.push(`has their eye on ${MDN[off.t]}`);
  const cb=g.find(x=>x.k=="comeback");if(cb)parts.unshift(`wants to win back ${MDN[cb.t]}`);
- const ch=g.find(x=>x.k=="chair");if(ch&&typeof cmName=="function")parts.push(`wants to chair the ${cmName(ch.t)} Committee`);
+ const ap=typeof apptd==="function"&&apptd(m),ch=g.find(x=>x.k=="chair");if(ch&&!ap&&typeof cmName=="function")parts.push(`wants to chair the ${cmName(ch.t)} Committee`);
  const po=g.find(x=>x.k=="policy");if(po&&typeof CATS!="undefined")parts.push(`is set on passing ${CATS[po.t]||po.t} reform`);
- if(!parts.length){const lg=g.find(x=>x.k=="legacy");parts.push(lg?"is thinking about their legacy":"wants to keep the seat and serve the district")}
+ if(!parts.length){const lg=g.find(x=>x.k=="legacy");parts.push(ap?"wants to do the job well and keep the trust of the person who appointed them":lg?"is thinking about their legacy":"wants to keep the seat and serve the district")}
  return parts.join("; ")}
 // formative events leave durable goals (m.gl): a defeat leaves a wish to win the seat back, a forced exit from a higher rung leaves a score to settle. Called from retire().
 function mdEvent(m,how,ch){if(!m||m.P||ch==null)return;const k=MDCH[ch];if(!k)return;m.gl=(m.gl||[]).filter(g=>g.k!="comeback"&&G.n.q-(g.q0==null?G.n.q:g.q0)<20);

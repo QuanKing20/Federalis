@@ -49,8 +49,9 @@ nodeTest("launcher: campaign moves say what they do, one poll figure, public eth
     assert.ok(r.got >= r.lo - 1e-9 && r.got <= r.hi + 1e-9, `raised ${r.got}, said ${r.lo} to ${r.hi}`); assert.ok(Math.abs(r.say - r.nid) < 1e-6);
     for (const [w, said, did] of r.town) assert.ok(Math.abs(said - did) < 1e-6, `town hall with ${w}: the card says ${said}, favorability moved ${did}`);
     // a real click
-    await show("Elections"); const cap = await p.evaluate(() => G.cap); await p.click('.rk-op[data-move="press"] button'); await p.waitForTimeout(300);
+    await show("Elections"); assert.equal(await p.evaluate(() => document.querySelector(".rk-fold").open), false, "the plans come first; the single moves wait below"); await p.click(".rk-fold > summary"); const cap = await p.evaluate(() => G.cap); await p.click('.rk-op[data-move="press"] button'); await p.waitForTimeout(300);
     assert.equal(await p.evaluate(() => G.cap), cap - 1); assert.match(await p.evaluate(() => document.querySelector('.rk-op[data-move="press"] button').textContent), /Done this quarter/);
+    assert.equal(await p.evaluate(() => document.querySelector(".rk-fold").open), true, "the moves stay open after a move");
     for (const [w, h] of [[1706, 919], [1440, 900], [1038, 993], [778, 745]]) {
       await p.setViewportSize({ width: w, height: h }); await show("Elections");
       const bad = await p.evaluate(() => [...document.querySelectorAll(".rk-op, .rk-op dd, .rk-op dt, .rk-op button, .rk-op b")].filter(e => e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== "inline").map(e => e.className + ":" + e.textContent.slice(0, 40)));

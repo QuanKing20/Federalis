@@ -142,7 +142,8 @@ test("History: the approval under the headline is the live figure on the top bar
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const p = await open(browser);
-    await p.evaluate(() => { for (let i = 0; i < 8; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "History"; render(); }); await p.waitForTimeout(600);
+    // only somebody in office has a job approval, and who wins depends on the career, so seeds are tried until one is still in office
+    await p.evaluate(() => { for (const sd of [5, 12, 14, 19, 2, 4, 7, 9, 11, 21]) { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 8; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); if (G.off >= 0) break; } if (G.off < 0) throw new Error("no career kept its seat"); tab = "History"; render(); }); await p.waitForTimeout(600);
     const r = await p.evaluate(() => ({ head: document.querySelector("#cp-rec-t").parentElement.innerText, bar: document.body.innerText.match(/Job approval\s*\n?\s*(\d+)%/), mk: [...document.querySelectorAll(".cpr-mk")].map(e => ({ face: !!e.querySelector(".cpr-face svg,.cpr-face img"), q: /Q\d \d{4}/.test(e.textContent), age: /age \d+/.test(e.textContent) })), pts: document.querySelectorAll("i.cpr-pt").length }));
     assert.ok(r.bar, "top bar shows approval");
     assert.match(r.head, new RegExp("Job approval is " + r.bar[1] + "% now"));

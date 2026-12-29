@@ -52,7 +52,11 @@ test("with two bills waiting, the one opened from the President's desk is the fi
     for (const i of [0, 1]) { const b = { id: 9000 + i, t: "Test Act " + i, p: parse("Raise the minimum wage by $1.", h0(), true).P, sp: { id: sp.id, p: sp.p, ideo: sp.ideo }, ch: "USH", org: "USH", lvl: "F", st: "exec", ver: {}, pass: { USH: 1, USS: 1 }, hist: [], rc: [], q0: G.n.q }; b.fin = b.p; G.bills.push(b); }
     tab = "Office"; render(); dkSel("b9001");
   });
-  await p.locator(".dk-read button", { hasText: "Review for signature" }).click();
+  // the desk itself holds the signing sheet of the bill picked, with both buttons on screen
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll(".dk-read .sgn")].map(e => e.dataset.bill)), ["9001"]);
+  const d = await p.evaluate(() => { const q = document.querySelector(".dk-read .sgn-c").getBoundingClientRect(), f = document.querySelector(".statusbar"); return [q.top, q.bottom, f ? f.getBoundingClientRect().top : innerHeight]; });
+  assert.ok(d[0] > 0 && d[1] <= d[2], `on the desk, Sign and Veto at ${d}`);
+  await p.evaluate(() => { tab = "Legislature"; CHV = "USH"; G.foc = 9001; render(); });
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll(".lgx-sign .sgn")].map(e => e.dataset.bill)), ["9001", "9000"]);
   const y = await p.evaluate(() => { const q = document.querySelector(".lgx-sign .sgn-c").getBoundingClientRect(), f = document.querySelector(".statusbar"); return [q.top, q.bottom, f ? f.getBoundingClientRect().top : innerHeight]; });
   assert.ok(y[0] > 0 && y[1] <= y[2], `Sign and Veto at ${y}`); assert.deepEqual(p.errs, []); await p.close();

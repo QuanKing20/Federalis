@@ -9,7 +9,7 @@ const SHIPPED = new URL(require("../desktop-preview/tools/runtime-profile/launch
 async function open(browser, q = "") {
   const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href + (q || "?plain=1")); await p.waitForTimeout(600);
-  await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 8; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); });
+  await p.evaluate(() => { MN.on = 0; /* who wins depends on the career, so seeds are tried until one is still in office */ for (const sd of [5, 12, 14, 19, 2, 4, 7, 9, 11, 21]) { startFresh(); newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 8; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); if (G.off >= 0) return; } throw new Error("no career kept its seat"); });
   return p;
 }
 

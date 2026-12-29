@@ -27,7 +27,7 @@ test("losing a race for another office while your own seat is on the ballot says
     const p = await open(b);
     const step0 = async () => { await advClick(p, { timeout: 3000 }).catch(() => { }); await p.waitForTimeout(250); for (let k = 0; k < 4; k++) { const c = p.getByRole("button", { name: /^(Continue|Close|Got it|Skip to results|Skip|Done|Finish|Next report|Acknowledge)/ }); if (await c.first().isVisible().catch(() => 0)) await c.first().click().catch(() => { }); else break; } };
     await step0(); await step0();
-    await p.evaluate(() => { G.me.age0 = 40; G.cap = 9; for (let i = 0; i < 6; i++) fund(); G.me.pet = { ush: 999 }; /* Ohio asks a first-time U.S. House candidate for 50 signatures and a small fee (ORC 3513.05, 3513.10); the game keeps the signatures */ cdAsk("ush"); cdFile("ush"); G.me.fav = 60; G.me.nid = 90; G.me.dl = -45; if (G.me.dst) G.me.dst.dl = -45; if (G.camp) G.camp.dl = -45; });
+    await p.evaluate(() => { G.me.age0 = 40; G.cap = 9; for (let i = 0; i < 6; i++) fund(); G.me.pet = { ush: 999 }; /* Ohio asks a first-time U.S. House candidate for 50 signatures and a small fee (ORC 3513.05, 3513.10); the game keeps the signatures */ cdAsk("ush"); cdFile("ush"); G.me.fav = 60; G.me.nid = 90; G.me.dl = -45; if (G.me.dst) G.me.dst.dl = -45; if (G.camp) { G.camp.dl = -45; G.camp.hop.D = [G.me]; } /* no rival in the primary: this test is about losing in November */ });
     const filed = await p.evaluate(() => JSON.stringify({ run: G.run, camp: G.camp && G.camp.k, off: G.off, q: G.n.q, msg: typeof msg === "string" ? msg : "" }));
     let r = null;
     const grab = async () => { if (!r) r = await p.evaluate(() => G.en && G.en.k === "ush" && G.en.cons ? { cons: G.en.cons, off: G.off } : null); };

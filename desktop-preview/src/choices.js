@@ -9,14 +9,14 @@
 // What the answer does in the world comes first: jobs, agencies, reserves, laws, and the question the matter is about (outlook.js).
 // Limits: who minds and who gains is read at once. Votes and signatures are the exception: the roll call or the signing is held on
 // the copy, because that is when people react to it. How a matter ends is foreseen only for the kinds outlook.js names, in words and as things stand.
-const CXN=3,CXC=new Map(),CXNAV=new Set(["go","bill","talk","signask","hq","ok"]);// "ok" (Noted) only puts a notice away: it decides nothing, so it gets no consequences
+const CXN=3,CXC=new Map(),CXNAV=new Set(["go","bill","talk","signask","hq","ok","norun"]);// "norun" opens the two-step decision not to run again, which says what it means; "ok" (Noted) only puts a notice away: it decides nothing, so it gets no consequences
 let CXNO="",CXR=null,CXPRE=null,CXDRY=0,CXSIG="",CXT=0;
 
 // ---------- reading a game: light, no writes ----------
 // what an answer can set up for later without anyone reacting yet
 const chxLater=()=>JSON.stringify([G.act,(G.sto||[]).map(s=>[s.id,s.st,s.stance]),(G.me.oo||{}),G.plat,G.ex&&[G.ex.pr,G.ex.cr],G.ct&&(G.ct.cs||[]).map(c=>[c.id,c.st,c.arg,c.theory,c.brief])]);
 const chxAg=()=>{const o={};if(G.ex&&G.ex.ag&&G.off>=0){const l=G.off===2?"F":"S";for(const a of Object.values(G.ex.ag[l]||{}))if(a&&a.id)o[l+"|"+a.id]=[a.mor||0,a.stf||0,a.head,a.bk||0]}return o};
-function chxSnap(sid){const s=sid!=null&&G.sx?G.sx.st.find(x=>x.id==sid):null,o={cap:G.cap,bud:G.bud||0,cash:G.cash||0,grp:{},dl:new Map(),ob:new Set(),cmt:new Map(),news:(G.news||[])[0]||null,fav:null,res:null,nid:null,org:(G.me.oo||{}).org,act:chxLater(),std:new Map((G.sto||[]).map(s=>[s.id,s.stance])),con:new Map((G.con||[]).map(c=>[c.id,{m:c.mood||0,cs:!!c.cs}])),ag:chxAg(),eg:G.camp&&!G.camp.dead?(G.camp.eg||[]).length:0,law:new Set((G.laws||[]).slice(0,40)),oid:G.ex?G.ex.oid||0:0,rm:{...(G.ex&&G.ex.rm)},s:s?{open:s.open,stg:s.stg,d:JSON.stringify(s.d||{})}:null};
+function chxSnap(sid){const s=sid!=null&&G.sx?G.sx.st.find(x=>x.id==sid):null,o={cap:G.cap,bud:G.bud||0,cash:G.cash||0,cr:G.cr,grp:{},dl:new Map(),ob:new Set(),cmt:new Map(),news:(G.news||[])[0]||null,fav:null,res:null,nid:null,org:(G.me.oo||{}).org,act:chxLater(),std:new Map((G.sto||[]).map(s=>[s.id,s.stance])),con:new Map((G.con||[]).map(c=>[c.id,{m:c.mood||0,cs:!!c.cs}])),ag:chxAg(),eg:G.camp&&!G.camp.dead?(G.camp.eg||[]).length:0,law:new Set((G.laws||[]).slice(0,40)),oid:G.ex?G.ex.oid||0:0,rm:{...(G.ex&&G.ex.rm)},s:s?{open:s.open,stg:s.stg,d:JSON.stringify(s.d||{})}:null};
  for(const g in G.grp||{})o.grp[g]=G.grp[g].rel;for(const d of G.dl||[])o.dl.set(d.id,d.st);for(const x of G.ob||[])o.ob.add(x.id+x.st);
  for(const b of G.bills||[])if(b.sp&&b.sp.id===0)o.cmt.set(b.id,Object.keys(b.cmt||{}).filter(k=>b.cmt[k]>0).length);
  try{if(G.camp&&!G.camp.dead){const c=G.camp.cs[G.me.id];if(c)o.fav=c.fav,o.cp={gnd:c.gnd||0,nid:c.nid||0,prep:Math.min(2,c.prep||0),vl:G.camp.vl||0}}}catch(e){}
@@ -31,7 +31,7 @@ function chxFacts(a,rec,sid){const b=chxSnap(sid),F=[],put=x=>F.push(x),who1=new
   else if(was=="open"&&(d.st=="kept"||d.st=="broken"))put({t:"word",k:"word:"+d.id+d.st,by:d.by,ok:d.st=="kept",txt:d.t,mid:d.mid,w:d.st=="kept"?1:-1})}
  for(const x of G.ob||[])if(x.st=="open"&&!a.ob.has(x.id+x.st)&&x.db===0)put({t:"owe",k:"owe:"+x.cr,id:x.cr,w:0});
  for(const q of G.bills||[])if(b.cmt.has(q.id)&&a.cmt.has(q.id)){const n=b.cmt.get(q.id)-a.cmt.get(q.id);if(n)put({t:"cmt",k:"cmt:"+q.id,txt:q.t,w:n})}
- for(const[k,l]of[["bud","Office budget"],["cash","Campaign funds"]]){const w=b[k]-a[k];if(Math.abs(w)>=.5)put({t:"mny",k:"mny:"+k,f:k,lab:l,w})}
+ for(const[k,l]of[["bud","Office budget"],["cash","Campaign funds"]]){const w=k=="cash"&&a.cr!=null&&b.cr!=null?(b.cr-a.cr)/cashF():b[k]-a[k];/* funds are shown in the units of the race; a change of race alone moves no money */if(Math.abs(w)>=.5)put({t:"mny",k:"mny:"+k,f:k,lab:l,w})}
  for(const[id,c]of b.con){const p=a.con.get(id);if(!p)continue;if(Math.abs(c.m-p.m)>=.1)put({t:"con",k:"con:"+id,id,w:c.m-p.m});if(c.cs&&!p.cs)put({t:"case",k:"case:"+id,id,w:0})}
  for(const k in b.ag){const p=a.ag[k],c=b.ag[k];if(!p||p[2]!==c[2])continue;const m=c[0]-p[0],f=c[1]-p[1],n=Math.round((c[3]-p[3])*12);if(Math.abs(n)>=6)put({t:"agb",k:"agb:"+k,ag:k,w:n});if(Math.abs(f)>=1)put({t:"agf",k:"agf:"+k,ag:k,w:f});else if(Math.abs(m)>=1)put({t:"agm",k:"agm:"+k,ag:k,w:m})}
  if(b.eg>a.eg)put({t:"eg",k:"eg",w:1});
@@ -56,7 +56,7 @@ function chxFacts(a,rec,sid){const b=chxSnap(sid),F=[],put=x=>F.push(x),who1=new
 // The plan is made INSIDE the trial, when G is already the copy, so nothing it looks up can be a piece of the real game. (A plan made outside once held the real bill, and drawing the card signed and vetoed it.)
 function chxTry(key,seed){const g0=G,keep=[ICH,STC,CD,R,tab,msg,IX,SXV,CHV,PRO,TTL,TXT,TTLX,DR,DRC,DFID,CXW,CXREV,hnK,rndB,rndH,rndN,CXO,CBCQ,CBCM,HM,CHVO,DKS,QREP],why=[...CHWHY],q0=typeof CAST!="undefined"?CAST.quiet:0,rk=typeof CAST!="undefined"?[...CAST.rank]:null;
  const f0=[render,talk,signAsk,sxOpenFile,qrOpen,sv];let out=null;CXDRY++;
- try{G=structuredClone(g0);IX=null;cbcReset();if(typeof CAST!="undefined")CAST.quiet=1;
+ try{G=structuredClone(g0);if(G.cr!=null)cashInit(G);/* a copy loses the link between campaign funds and the account behind them (contest.js) */IX=null;cbcReset();if(typeof CAST!="undefined")CAST.quiet=1;
   render=talk=signAsk=sxOpenFile=qrOpen=()=>{};sv=()=>true;
   if(seed){R=(R^Math.imul(seed,0x9e3779b1))|0;if(G.sx&&G.sx.r!=null)G.sx.r=(G.sx.r^Math.imul(seed,0x85ebca6b))|0;hnK=seed*1.618;rndN=0;rndB=seed==1||seed==-1?-1:seed==2||seed==-2?1:0;rndH=seed==1||seed==-2?-1:seed==2||seed==-1?1:0}
   const p=chxPlan(key);if(!p)return null;const sid=p.sid,a=chxSnap(sid);CXW=[];CXO={p:null,cid:p.aim&&p.aim.cid};const ok=p.fn();out=chxFacts(a,CXW,sid);out.roll=p.roll;out.auto=p.auto;if(p.aim)out.ask={...p.aim,read:null};if(ok===false){if(out.some(f=>f.t!="set"))out.push({t:"open",k:"open",w:0,sig:out.some(f=>f.t=="sig")});else{out=null;CXNO=String(msg||"")}}

@@ -8,7 +8,7 @@ test("a newly elected officeholder starts with the office budget", () => {
   for (let sd = 301; sd < 321 && !checked; sd++) {
     const g = load();
     g.run(`newGame({st:"OH",pt:"D",sd:${sd},nm:"QA",start:"office",age:50});G.intro=0;MN.on=0;`);
-    const file = k => g.run(`(()=>{const r0=render;render=()=>{};window.confirm=()=>true;try{G.me.age0=60;G.cap=9;for(let i=0;i<8;i++)fund();G.me.pet={ush:999,uss:99999,gov:99999};cdAsk("${k}");cdFile("${k}");G.me.fav=70;G.me.nid=95;if(G.camp&&G.camp.k=="${k}")G.camp.dl=40}finally{render=r0}})()`);
+    const file = k => g.run(`(()=>{const r0=render;render=()=>{};window.confirm=()=>true;try{G.me.age0=60;G.cap=9;for(let i=0;i<8;i++)fund();G.me.pet={ush:999,uss:99999,gov:99999};/* a district the other party holds, so no sitting Democrat stands in the primary */const hd=G.USH.find(m=>m.st===G.home&&m.p==="R"&&!m.P);if(hd)G.me.hdp={yr:NEXTY(),st:G.home,d:hd.dist};cdAsk("${k}");cdFile("${k}");G.me.fav=70;G.me.nid=95;if(G.camp&&G.camp.k=="${k}")G.camp.dl=40}finally{render=r0}})()`);
     let filed = false;
     for (let q = 0; q < 40 && !checked; q++) {
       if (!filed && JSON.parse(g.run("JSON.stringify(G.camp||null)")) == null) { file("ush"); filed = !!JSON.parse(g.run("JSON.stringify(!!G.camp&&G.camp.k=='ush')")); }

@@ -122,7 +122,7 @@
     const reqs = (G.bills || []).filter(b => b.req && b.lvl === l && b.st !== "dead" && b.st !== "law");
     const B = G.bud || {};
     const budgetOpen = !!(l && B.st && B.l === l && B.fy);
-    const budgetText = !budgetOpen ? "No budget is open this quarter." : B.st === "done" ? `FY${B.fy} budget settled.` : `FY${B.fy} · ${B.st === "talks" ? "negotiating with the legislature" : "being drafted"}.`;
+    const budgetText = !budgetOpen ? "No budget is open this quarter." : B.st === "done" ? `FY${B.fy} budget settled.` : `FY${B.fy} · ${B.st === "talks" ? `negotiating with ${B.l === "F" ? "Congress" : "the legislature"}` : "being drafted"}.`;
     const laws = (G.laws || []).filter(x => (l === "F" ? x.fed : !x.fed)).slice(0, 4);
     return `<aside class="cir-exec-standing" aria-label="Standing record">
       <h3>Standing record</h3>

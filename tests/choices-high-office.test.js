@@ -80,9 +80,10 @@ test("disaster aid: what Washington leaves out, the state pays, and its governor
 });
 
 test("the cards state what each answer means before it is picked", () => {
-  const g = pres(); g.run("exDisaster('MA','Flood',4)"); const id = g.run("openI().find(i=>i.sub=='fda'&&i.did==G.ex.did).id");
+  const g0 = pres(), g = g0; g.run("exDisaster('MA','Flood',4)"); const id = g.run("openI().find(i=>i.sub=='fda'&&i.did==G.ex.did).id");
   const L = J(g, `["full","part","deny"].map(o=>cxlOf("i:${id}:"+o))`); for (const l of L) assert.match(l, /\$[\d.,]+/); assert.equal(new Set(L).size, 3);
-  for (const s of ["lay", "hou", "hot", "tar"]) { g.run(`G.inbox.forEach(i=>i.st="done");ecnPost("X","lab","${s}",${s == "lay" || s == "hot" ? 1 : null},"x")`); assert.match(g.run(`cxlOf("i:"+G.inbox.find(i=>i.k=="ecn"&&i.st=="open").id+":visit")`), /Neither side gets a promise/); }
+  // a President hears about tariffs only; layoffs, housing and hiring at home belong to the governor
+  const G1 = gov(); for (const [g, s] of [[G1, "lay"], [G1, "hou"], [G1, "hot"], [g0, "tar"]]) { g.run(`G.inbox.forEach(i=>i.st="done");ecnPost("X","lab","${s}",${s == "lay" || s == "hot" ? 1 : null},"x")`); assert.match(g.run(`cxlOf("i:"+G.inbox.find(i=>i.k=="ecn"&&i.st=="open").id+":visit")`), /Neither side gets a promise/); }
 });
 
 test("cards, their answers and the news write out a state's name, never its two letters", () => {
@@ -96,7 +97,7 @@ test("cards, their answers and the news write out a state's name, never its two 
 });
 
 test("a department rule: approving, softening and shelving it each begin with what becomes of the rule", () => {
-  const g = gov("OH", 7), out = JSON.parse(g.run(`JSON.stringify((()=>{const R=[];xNomAll("S");for(const id in RULES)for(const r of RULES[id]){const a=agOf("S",id);if(!a)continue;if(!headOf(a))a.head=ags("S").find(headOf).head;G.inbox.forEach(i=>i.st="done");(G.ex.rm=G.ex.rm||{});for(const x of RULES[id])G.ex.rm["S:"+x[0]]=[G.n.q,x[0]==r[0]?0:1];delete G.ex.rm["S:"+r[0]];
+  const g = gov("OH", 7), out = JSON.parse(g.run(`JSON.stringify((()=>{const R=[];xNomAll("S");for(const id in RULES)for(const r of RULES[id]){const a=agOf("S",id);if(!a)continue;if(!headOf(a))a.head=ags("S").find(headOf).head;G.inbox.forEach(i=>i.st="done");(G.ex.rm=G.ex.rm||{});for(const x of RULES[id])G.ex.rm["S:"+x[0]]=[G.n.q,0];delete G.ex.rm["S:"+r[0]];
     briefItem("S","rule",a);const it=G.inbox.find(i=>i.sub=="rule"&&i.st=="open");const T=o=>chxBodyH(chxNow("i:"+it.id+":"+o),"").replace(/<\\/(span|li|p)>/g," ").replace(/<[^>]+>/g,"");R.push([r[0],r[1],T("fin"),T("soft"),T("shelve")])}return R})())`));
   assert.ok(out.length >= 8, "rules looked at: " + out.length);
   for (const [nm, d, fin, soft, shelve] of out) {

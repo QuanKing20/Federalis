@@ -208,6 +208,7 @@ test("a bill headed for a lopsided loss warns the player, and pulling it leaves 
   assert.match(c[0].body, /would vote to report it; \d+ are needed/);
   const trk0 = g.run("G.trk||0"), pubs0 = g.run("(G.pub||[]).filter(p=>p.k=='fail').length");
   g.run(`inboxAct(${c[0].id},"fbpull")`);
+  assert.match(g.run("G.bills.concat(G.done).find(x=>x.id==G.fbT).why"), /leaders set it aside at your request/, "a bill past its first chamber is not the sponsor's to withdraw (docs/research/gutted-bills.md)");
   assert.equal(BILL(g).st, "dead");
   assert.equal(g.run("(G.pub||[]).filter(p=>p.k=='fail').length"), pubs0, "no failure on the public record");
   assert.equal(g.run("G.trk||0"), trk0);

@@ -15,7 +15,7 @@ Wikipedia, "120th United States Congress", sections "Party summary" and "Members
 - Before this change the game built each chamber from district lean with noise, so a new game showed about 220-215 Republican in the House and 60-40 Republican in the Senate, which is not the real Congress.
 
 ## Implementation
-`FEDH` (House delegation per state, [D, R]) and `FEDS` (party of each state's two senators in `SENCL` order) in `src/congress.js`. `initInst` uses them when the game is a real-start game (`G.rl`) and the 50 states and the apportionment match. Districts keep their fictional lean; `legShift`/`legParties` (the same method used for state chambers) make exactly the real number lean Democratic, so the first election does not undo the split. A senator whose party differs from the state's lean gets a small lean of their own party's side.
+`FEDH` (House delegation per state, [D, R]) and `FEDS` (party of each state's two senators in `SENCL` order) in `src/congress.js`. `initInst` uses them when the game is a real-start game (`G.rl`) and the 50 states and the apportionment match. Since 2026-12-28 the districts of a new career have the real spread of leans and the parties are seated in order of lean (house-districts.md). Before that `legShift`/`legParties` made exactly the real number lean Democratic, which kept the House Democratic after 77 of 80 later elections. A senator whose party differs from the state's lean gets a small lean of their own party's side.
 Saves already in progress keep their people and are not rebuilt.
 
 ## Simplifications

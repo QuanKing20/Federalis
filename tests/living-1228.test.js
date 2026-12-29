@@ -48,10 +48,10 @@ test("breaks with the party are counted only on party-line votes", () => {
 });
 
 test("names stay rare, and a career with them is the same every time", () => {
-  const run = () => { const g = start({ st: "TX", sd: 3, pt: "R" }); for (let i = 0; i < 32; i++) g("G.inbox=[];tick(1)"); return J(g, `CHALL.map(ch=>[members(ch).length,members(ch).filter(m=>m.nk).map(m=>[m.id,m.nk])])`); };
+  const run = (o = { st: "TX", sd: 3, pt: "R" }) => { const g = start(o); for (let i = 0; i < 32; i++) g("G.inbox=[];tick(1)"); return J(g, `CHALL.map(ch=>[members(ch).length,members(ch).filter(m=>m.nk).map(m=>[m.id,m.nk,(m.car||[]).some(e=>e.q>m.nk.q&&/^Comeback: won /.test(e.t||""))])])`); };
   const a = run(); assert.deepEqual(a, run());
-  const n = a.reduce((x, c) => x + c[1].length, 0); assert.ok(n >= 3, "somebody earned a name in eight years: " + n);
-  for (const [size, L] of a) { assert.ok(L.length <= Math.max(4, size * .05), L.length + " of " + size); assert.equal(new Set(L.map(x => x[1].k)).size, L.length); }
+  const b = run({ st: "OH", sd: 5, pt: "D" }), n = [...a, ...b].reduce((x, c) => x + c[1].length, 0); assert.ok(n >= 3, "somebody earned a name in eight years, over two careers: " + n);
+  for (const [size, L] of [...a, ...b]) { assert.ok(L.length <= Math.max(4, size * .05), L.length + " of " + size); const sat = L.filter(x => !x[2]); /* somebody who left with a name and won their way back keeps it, even if it was given to another in between */ assert.equal(new Set(sat.map(x => x[1].k)).size, sat.length); }
 });
 
 test("what they want shows only once the player has learned it", () => {
@@ -146,7 +146,9 @@ test("in a narrow window names on the roster are whole words, and the file goes 
   } finally { await b.close(); game.server.close(); }
 });
 test("somebody appointed gets no campaign story and no seat to keep", () => {
-  const g = start(), r = J(g, `(()=>{const m=${M}[4];m.wnt=1;m.mt=3;const why=LVB.why.length,full=lvBio(m).split(". ").length;globalThis.apptd=x=>x===m;const all=${M}.slice(0,150).map(x=>{const h=globalThis.apptd;globalThis.apptd=()=>true;const t=lvBio(x);globalThis.apptd=h;return t}).join(" ");const o=[lvBio(m)+all,lvWant(m),lvCardH(m).includes("Wants")];delete globalThis.apptd;return{full,o,again:lvBio(m).split(". ").length}})()`);
+  // the same people, once as members and once as somebody named to a post (apptd() in exec.js: a competence score, no seat)
+  const g = start(), r = J(g, `(()=>{const as=x=>({...x,id:x.id+800000,cmp:60,st:"",dist:0,nsj:0}),L=${M}.slice(0,150),m=as(L[4]);m.wnt=1;m.mt=3;const full=lvBio(L[4]).split(". ").length;return{ap:L.map(as).every(x=>apptd(x)),before:L.some(x=>apptd(x)),o:[lvBio(m)+" "+L.map(x=>lvBio(as(x))).join(" "),lvWant(m),lvCardH(m).includes("Wants")],again:lvBio(L[4]).split(". ").length,full}})()`);
+  assert.equal(r.ap, true); assert.equal(r.before, false);
   assert.doesNotMatch(r.o[0], /\b(?:ran (?:for|because|on|against|after|to)|to run|candidate|race|campaign sign|opponent|yard sign|filing fee|politician|politics|office after|campaign)\b/); assert.equal(r.o[1], ""); assert.equal(r.o[2], false); assert.equal(r.again, r.full);
 });
 test("somebody who has died is written about in the past, and the living keep the biography they had", () => {

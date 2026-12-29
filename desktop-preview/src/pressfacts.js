@@ -124,7 +124,9 @@ const PFB = {
   jobless: (e, y) => e.b ? { her: `A year ago ${e.a}% of the workforce was unemployed. Now it is ${e.b}%.`, dis: e.w || undefined } : null,
   rateh: (e, y) => { const m = y.b.match(/approved (\d+%) of the (.+?) requested; bills rise about ([\d.]+%)/); return m ? { her: `Households will pay about ${m[3]} more for the same electricity.`, dis: `The company asked for ${m[2]}. The commission gave it ${m[1]} of that.` } : null; },
   jret: (e, y) => { const m = y.b.match(/\((.+?)\) leaves the (.+?) at (\d+)\. (.+?) \((\w)\) will name/); return m ? { her: `${m[4]}, a ${pdParty(m[5])}, will choose the next justice.`, dis: `${e.nm} leaves at ${m[3]}. The justice was ${m[1]}.` } : null; },
-  jnew: (e, y) => { const v = (y.b.match(/confirmed (\d+–\d+)/) || [])[1]; return e.ph ? { her: `Court watchers place ${pdLast(e.nm)} as ${pdAn(e.ph)} ${e.ph}.`, dis: v ? `The Senate vote was ${v}.` : "There was no confirmation vote." } : null; }
+  jnew: (e, y) => { const v = (y.b.match(/confirmed (\d+–\d+)/) || [])[1]; return e.ph ? { her: `Court watchers place ${pdLast(e.nm)} as ${pdAn(e.ph)} ${e.ph}.`, dis: v ? `The Senate vote was ${v}.` : "There was no confirmation vote." } : null; },
+  // somebody who makes the news by attacking the player (dealings.js): one sentence, so each paper gets its own
+  spat: (e, y) => { const m = y.b.match(/^(.+?) has found that attacking (?:you|.+?) gets them on the evening news/), nm = G.me.nm; return m ? { her: `${m[1]} was on the evening news again this week, criticizing ${nm}.`, dis: `Attacking ${nm} gets ${m[1]} on television, so the attacks keep coming.` } : null; }
 };
 const pdAn = w => /^[aeiou]/i.test(w) ? "an" : "a";
 
@@ -196,6 +198,7 @@ pfMany("moust", /^\w+ governors are voted out$/, 6, [3, 2.4, 2.4], { ic: "ballot
 
 // ---- Kinds of story that come back year after year have several headlines. (e: what the desk read, y: the report)
 const PFV = {
+  stcut: e => ({ led: [`Reserve runs dry and ${e.P} cuts every program`], her: [`The reserve is gone, and public programs in ${e.P} pay for it`, `Schools and clinics lose money as ${e.P} runs short`], dis: [`${e.P} runs out of money, and the budget rule makes the cuts`] }),
   weigh: (e, y) => { const n = (y.b.match(/employing ([\d,]+) people/) || [])[1]; return { led: [`${e.P} operation is under review at ${e.c}`, `${e.c} may leave ${e.P}`, `Future of ${e.c} in ${e.P} is in doubt`], her: n ? [`${n} workers in ${e.P} wait for word from ${e.c}`, `Will ${e.c} stay? ${n} paychecks depend on it`, `${e.c} puts ${n} ${e.P} jobs in question`, `Uneasy days for ${n} workers at ${e.c}`] : [], dis: [`${e.c} finds it hard to make money in ${e.P}`, `${e.P} could lose ${e.c}`, `Why ${e.c} is thinking of leaving ${e.P}`] }; },
   close: (e, y) => { const n = (y.b.match(/([\d,]+) (?:workers|jobs)/) || [])[1]; return { led: e.to ? [`${e.c} moves its ${e.P} work to ${e.to}`] : [`${e.c} shuts down in ${e.P}`, `${e.c} ends operations in ${e.P}`], her: n ? [`${e.P} loses ${n} jobs at ${e.c}`, `The last shift: ${e.c} lets ${n} workers go`, `Out of work: ${n} people at ${e.c}`, `${e.c} leaves ${n} ${e.P} workers without a job`] : [], dis: e.to ? [`${e.to} wins ${e.c} away from ${e.P}`, `${e.c} packs up for ${e.to}`] : [`${e.c} gives up on ${e.P}`, `The sums did not add up for ${e.c} in ${e.P}`] }; },
   veto: e => e.w && e.held ? { led: [`Too few votes to save the ${e.T}`, `${e.T} dies as override falls short`, `Veto of the ${e.T} survives override vote`], her: [`${pdOwn(pdLast(e.w))} veto ends the ${e.T}`, ...(e.both ? [`The ${e.T} had a majority. It needed more`] : [])], dis: [`${pdLast(e.w)} blocks the ${e.T}, and the veto sticks`, `The ${e.T} meets a veto and loses`, `No rescue for the ${e.T}`] } : null,
@@ -255,7 +258,7 @@ Object.assign(PFT, {
     her: `${f.does ? `${T} would ${pdWill(f.does)}. ` : ""}${go}`, dis: `${f.pl && f.cl ? `${f.pl} argues that it involves ${f.cl}. ` : ""}${e.k === "down" || e.k === "hold" ? "The judges sided with the challenge" : e.k === "part" ? "The judges agreed in part" : "The judges were not persuaded"}${V ? `, ${V}` : ""}.` }; },
   steer: (e, y, f) => ({ her: `The contracts were padded, invoices show${f.ag ? `, under the ${f.ag}` : ""}. ${f.by ? `${f.by} broke the story.` : ""}`.trim(), dis: `${f.p ? `${pdLast(e.nm)} is a ${pdParty(f.p)}. ` : ""}The bill for the overcharging, ${e.m}, falls on taxpayers.` })
 });
-Object.assign(PFR, { steer: (e, x) => { const m = x.b.match(/^(.+?) obtained invoices showing overbilling (?:at|under the) (.+?)\./), a = m && actorOf(x), f = {}; if (m) { f.by = m[1]; f.ag = m[2]; } if (a && a.nm === e.nm && /[DR]/.test(a.p)) f.p = a.p; return f; } });
+Object.assign(PFR, { steer: (e, x) => { const m = x.b.match(/^(.+?) obtained invoices showing overbilling (?:at|under) (?:the )?(.+?)\./), a = m && actorOf(x), f = {}; if (m) { f.by = m[1]; f.ag = m[2]; } if (a && a.nm === e.nm && /[DR]/.test(a.p)) f.p = a.p; return f; } });
 Object.assign(PFB, {
   lawrev: (e, y) => { const s = (y.b.match(/Its sponsor (?:was|is) (.+? \(\w\))/) || [])[1], n = (y.b.match(/(\d+) other state laws?/) || [])[1], u = y.b.match(/Unemployment ([−+]?[\d.]+) points against the national trend, poverty ([−+]?[\d.]+), housing costs ([−+]?[\d.]+)/); if (!s) return null;
     return u ? { her: `Against the other states, poverty moved ${u[2]} points and housing costs ${u[3]}.`, dis: `Unemployment moved ${u[1]} points against the national trend. The sponsor was ${s}.` }

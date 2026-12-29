@@ -41,7 +41,7 @@ Simplifications: the whip count and signing promises use the game's own vote mod
 ## Crisis abroad (2026-12-28)
 - **Sources opened 2026-12-28** (law.cornell.edu): 50 U.S.C. 1542 (https://www.law.cornell.edu/uscode/text/50/1542) the President "in every possible instance shall consult with Congress before introducing United States Armed Forces into hostilities or into situations where imminent involvement in hostilities is clearly indicated", and regularly afterwards; 50 U.S.C. 1543(a) (/1543) a written report to the Speaker and the President pro tempore within 48 hours when forces are introduced into hostilities, into a foreign nation equipped for combat (supply, repair, training deployments excepted), or in numbers that substantially enlarge forces already there; 50 U.S.C. 1544(b) (/1544) forces terminated within sixty calendar days of the report unless Congress has declared war, enacted a specific authorization or extended the period (or cannot meet after an armed attack); 50 U.S.C. 1541 (/1541) purpose and policy. The Attorney General's line in the card states 1543(a) and 1544(b) and the consultation request of 1542.
 - **Shape:** advisers who disagree (the most hawkish and most dovish of the Vice President and cabinet heads by their own defense beliefs, `posOf`), agencies' confidence that is only loosely tied to the truth (`pcTruth`: reports accurate / unclear / overstated), "consult the leaders of Congress first" (remembered by both leaders; cuts later oversight pressure by 40%, foreign.js `wpStep`), "ask for a fresh assessment" (settles it three times in four, costs tension), and a reveal three quarters after the decision (`pcReveal`) that says whether the briefing was right and changes approval, tension, allied confidence and what each adviser remembers.
-- **Simplifications (with reasons):** countries are not named, to keep them general; the game has no State or Defense department, so the advisers are the Vice President and the departments that exist; consultation is one decision rather than a continuing duty; the reveal is one event per crisis; Congress is not asked to declare war (existing model, see war-powers.md); the crisis never opens in the last four quarters of a term so a farewell stays quiet.
+- **Simplifications (with reasons):** countries are not named, to keep them general; the game has no State or Defense department, so the advisers are the Vice President and the departments that exist; consultation is one decision rather than a continuing duty; the reveal is one event per crisis; Congress is not asked to declare war (existing model, see war-powers.md). How often crises come was changed later the same day: see crises-abroad.md.
 - **Tests:** `tests/presidency.test.js` (advisers, confidence, law line, consult, assessment, reveal, term-end gate).
 
 ## Round 4: National Security Adviser, lobbying, gate fix (2026-12-28)
@@ -49,7 +49,7 @@ Sources opened 2026-12-28: 50 U.S.C. 3021 (https://www.law.cornell.edu/uscode/te
 - Game: `STY.pns` offers two or three former officeholders with a hawk, dove or pragmatist leaning (from `posOf(...)[POLX.defense]`); the choice takes effect at once with no Senate vote and is always one of the two voices in a crisis abroad. If none is named when the first crisis opens, the staff put one forward. Tests: `tests/presidency.test.js` (National Security Adviser).
 - Simplifications: the game has no Departments of State or Defense, so the adviser stands in for that voice; only people already in the game are offered; an active officer's Senate confirmation to keep rank is not modelled.
 - Lobbying: `lobbyOk`/`lobbyBills` reuse `talk` for members of the chamber that holds a bill at the executive's level, before the bill reaches the signing desk.
-- Crisis gate: `pdTermLeft()` counts quarters to the next presidential election (`NEXTY()` jumped after November and counted midterms); no crisis opens in the last six.
+- Crisis gate: `pdTermLeft()` counts quarters to the next presidential election (`NEXTY()` jumped after November and counted midterms); no crisis opens in the election quarter (the earlier six-quarter gap was dropped, see crises-abroad.md).
 
 ## Round 5: lobbying with a price, War Powers paragraph (2026-12-28)
 - A call only reveals the member's objection; the President can now answer it in the conversation: promise to sign a bill of theirs (a `sign` deal, kept or broken like any other), have the sponsor accept a change (only a sponsor of the President's party, or one who trusts you, takes it), call in a favor, visit the district, or ask the member's own ally to speak first. Own-party members weigh the call more (x1.5), opponents less (x0.6).
@@ -79,3 +79,37 @@ Sources opened 2026-12-28: 50 U.S.C. 3021 (https://www.law.cornell.edu/uscode/te
 - **A legislator's own Senate bill** (bill page, following cards) counts to 60 in the same words as a call.
 - Because Congress files different bills, a new game with the same seed no longer unfolds exactly as before. The following-a-bill tests were moved to another seed; the chair's offer appeared in 2 of 6 worlds both before and after.
 - Played through the launcher: a state legislator, a U.S. House member and a senator (call, accept the change, compare the Chamber count: 42, 218 and 42 as promised), and a governor.
+
+## Round 11: first group after a full term played (2026-12-28)
+- Undecided bills follow the real clock (docs/research/unsigned-bills.md): law without a signature, or a pocket veto when a Congress ends. The player is warned by name before advancing.
+- The desk, the Executive page, the Chamber page and the bill's story show every provision of the final version, and what it was when filed if it changed. One bill is one entry. A chamber's vote is listed once.
+- Winning the presidency or a governorship opens a first day in office with the recorded result, the old job, and what waits. Election night leads there instead of to the campaign page.
+- Emergencies (foreign crisis, disaster, outbreak) are always first; an empty Supreme Court seat is named; orders the player may sign are listed last as optional and not counted. A new quarter opens on the first item.
+- A re-elected President keeps the open files; a promoted governor's files go to the next governor, not the Vice President.
+- A sitting President is known to practically everyone (97, Pew source in unsigned-bills.md). In the election year the President is asked about a second term, with "Do not run again".
+- Text: sanctions are no longer called restraint, departments are named by department, "presidential election", the state's name in court titles, and the smaller mistakes from the list.
+
+## Round 13: a national desk and an agenda that remembers (2026-12-28)
+- A President no longer gets plants shopping for state money, power-plant permits, utility rates or company closings in the old home state. They are the governor's business there. Files of those kinds already open are handed over at the swearing-in.
+- The year in review a President reads is the nation's (unemployment, inflation, growth, from the record `macro.js` keeps). The quarter report puts a crisis and White House matters first, and shows one person's face once.
+- "Your agenda in Congress", the platform card and the yearly check on the annual address now name what is already law on that issue: budgets that raised it, signed bills and orders (`agDone`, exec.js). Before, a President could name education the priority, raise its budget and sign an education law, and still be told nothing had been done. A law passed over a veto is not credited.
+- No new real-world rule was added. Simplification: anything federal enacted on the issue since the President took office counts, except over a veto, whoever wrote it.
+
+### Found while playing Round 13 in the launcher (2026-12-28)
+- A pragmatist adviser gave a hawk's speech in a crisis. A pragmatist now has lines of their own, and says how sure the agencies are.
+- The three people offered as security adviser are one from the military, one from diplomacy and one from universities or the policy staff.
+- Appointed people (department heads, nominees, the adviser) no longer have an election history, a district, a seat or a caucus on their page. In a new career, department heads come from their department's field.
+- A failing state department is the governor's file and no longer opens for a President.
+- A sponsor cannot withdraw a bill that has passed a chamber: see gutted-bills.md.
+- Simplification: every state department head is appointed in the game. Most states elect their attorney general, so nothing is said about how a state post is filled.
+
+## Round 16: what was slow or confusing in the first year (2026-12-28)
+A President's first year was played in the launcher from Q4 2028 to Q1 2030 (seed 44), the findings were fixed, and the same year was played again.
+- A story is answered on the desk, in every office, with the same options and prices as its case file. The reason someone calls is shown above the answers; it used to be folded away under "The record".
+- A bill already decided moves to the end of the list as "You will sign it" or "You will veto it" and no longer counts as waiting. The bar, the list and the quarter report use one count.
+- The agenda for Congress comes in the second quarter, after the annual address and the budget request. **Source:** the President submits the budget "on or after the first Monday in January but not later than the first Monday in February" (31 U.S.C. 1105(a), https://www.law.cornell.edu/uscode/text/31/1105, opened 2026-12-28). Simplification: the game's budget fight itself stays in the third and fourth quarters, because a quarter is the shortest step and that is when Congress has to finish.
+- A state helped within four quarters does not ask again for damage no more than a quarter worse: the same aid is extended, paid for and reported. Simplification: in law each declaration is a separate decision by the President (42 U.S.C. 5170, https://www.law.cornell.edu/uscode/text/42/5170, opened 2026-12-28); a repeat of the same question a few months later was not a new choice. A refusal is always asked again.
+- When no single step in a budget wins a vote, a member asks for two or three.
+- A federal bill's cost per person divides by the whole country; it used to divide by the President's home state ($251 instead of $9 for a $3 billion bill). A bill is "requested by" a President or governor, who cannot introduce one.
+- Tests: `tests/president-first-year.test.js`.
+- From the independent review of 2c3fef1e: refusing a House or Senate leader's price costs votes only in the chamber that leader runs; the budget desk gives the expected loss before the vote and the result names the leader. A leader never names a price that would sink a budget with the votes. Letters about layoffs, homes and hiring in the old home state stay with the governor; a President gets the tariff letter, with national wording. A department whose head had a rule approved does not propose its opposite while that administration lasts (`RULEOPP`).
