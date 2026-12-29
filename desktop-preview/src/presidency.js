@@ -320,7 +320,7 @@ function pdHandoff(from){if(!G.sx)return;const line=from>=0&&from!==2?`Your succ
  // The district letters already in the inbox belong to the old seat too.
  // (and the requests, votes, group notes, leadership and platform cards of the legislator’s job)
  for(const it of G.inbox||[])if(it.st==="open"&&(["con","ask","vote","ecn"].includes(it.k)||it.k==="sto"&&/^(pl|ld)/.test(String(it.key||"")))){it.st="done";it.res=line;it.end=G.n.q}}
-if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const was=G.off,held=!!(G.prs&&G.prs.P),r=se0.apply(this,arguments);try{if((k==="pres"||k==="gov")&&w&&w.P&&G.ex&&typeof exTransition==="function")exTransition();if(k==="pres"&&w&&w.P&&!held){pdHandoff(was);pub("honey",2,"Voters gave their new President the benefit of the doubt")}}catch(e){}return r}}
+if(typeof setExec==="function"){const se0=setExec;setExec=function(k,w){const was=G.off,held=!!(G.prs&&G.prs.P),r=se0.apply(this,arguments);try{if((k==="pres"||k==="gov")&&w&&w.P&&G.ex&&typeof exTransition==="function")exTransition();if(k==="pres"&&w&&w.P&&!held){pdHandoff(was);pub("honey",3,"Voters gave their new President the benefit of the doubt")}}catch(e){}return r}}
 // The outgoing party's department heads leave on the day the player is sworn in, not at the next quarter: before this the Office said every department had a head until the first quarter was advanced, then that seven did not (exec.js runs the same transition in exTick).
 
 
@@ -396,7 +396,7 @@ function pcTruth(s){const f=frInit(),u=hn(f.sd+s.id*3+careerSalt(),G.n.q+17),pg=
 // The War Powers paragraph is law, not opinion, so it is always on the card: in the Attorney General's voice when the AG is not one of the two arguing, otherwise as the plain statement of the law.
 const PCWP=l=>{const t="Sending forces in starts the clock under the War Powers Resolution: a written report to Congress within 48 hours, and sixty days to win its authorization before they must come home. The law also asks you to consult Congress before sending forces in.",p=l!=null?who(l):null;return p?`Attorney General ${p.nm}: “${t}”`:`The law: ${t}`};
 if(typeof STY!=="undefined"&&STY.frc){
- const fm0=STY.frc.mk;STY.frc.mk=function(){const s=fm0.apply(this,arguments);if(!s||!PLPRES())return s;/* the country closes ranks at first, for a quarter or two (presidential-approval.md) */pub("rally",Math.min(1.2,+(.6*s.d.sev).toFixed(2)),"The country closed ranks behind the President in a crisis");const d=s.d,A=pcAdvisers(),t=pcTruth(s);d.truth=t.truth;d.conf=t.conf;
+ const fm0=STY.frc.mk;STY.frc.mk=function(){const s=fm0.apply(this,arguments);if(!s||!PLPRES())return s;/* the country closes ranks at first, for a quarter or two (presidential-approval.md) */pub("rally",Math.min(2.1,+(1.05*s.d.sev).toFixed(2)),"The country closed ranks behind the President in a crisis");const d=s.d,A=pcAdvisers(),t=pcTruth(s);d.truth=t.truth;d.conf=t.conf;
   if(A){d.adv={h:A.hawk.p.id,d:A.dove.p.id,l:A.law?A.law.p.id:null};s.cast.h={k:"p",id:A.hawk.p.id};s.cast.d={k:"p",id:A.dove.p.id};if(A.law)s.cast.l={k:"p",id:A.law.p.id}}return s};
  const fa0=STY.frc.ask;STY.frc.ask=function(s){const r=fa0.apply(this,arguments),d=s.d;if(!r||!PLPRES()||d.res||d.truth==null)return r;
   const say=(id,k)=>{const p=id!=null&&who(id);return p?`${pcRole(p)} ${p.nm}: “${G.ex.nsa&&G.ex.nsa.id===id&&PNL(p)==="pragmatist"?(d.know?"":PCMC[d.conf]||"")+PCM[d.ty]:PCV[d.ty][k]}”`:""},
