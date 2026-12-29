@@ -1,0 +1,285 @@
+{
+ "about": "Photographs behind the background pictures. All by Carol M. Highsmith, Library of Congress, Prints and Photographs Division.",
+ "scenes": {
+  "drafting-room": {
+   "id": "2017880767",
+   "page": "https://www.loc.gov/item/2017880767/",
+   "file": "LC-DIG-highsm-43863",
+   "title": "Historic library in the North Carolina Capitol in Raleigh",
+   "settings": {
+    "crop": [
+     0.15,
+     0.4,
+     0.8,
+     0.887
+    ]
+   }
+  },
+  "legislative-chamber": {
+   "id": "2016630496",
+   "page": "https://www.loc.gov/item/2016630496/",
+   "file": "LC-DIG-highsm-39678",
+   "title": "The House of Representatives chamber at the Iowa State Capitol, dedicated in 1884 in Des Moines",
+   "settings": {
+    "crop": [
+     0.1,
+     0.38,
+     0.9,
+     0.98
+    ]
+   }
+  },
+  "judicial-chamber": {
+   "id": "2010719371",
+   "page": "https://www.loc.gov/item/2010719371/",
+   "file": "LC-DIG-highsm-10514",
+   "title": "1933 Conference room, James R. Browning U.S. Court of Appeals Building, San Francisco, California",
+   "settings": {
+    "crop": [
+     0.12,
+     0.409,
+     0.82,
+     1
+    ]
+   }
+  },
+  "law-library": {
+   "id": "2020741840",
+   "page": "https://www.loc.gov/item/2020741840/",
+   "file": "LC-DIG-highsm-67065",
+   "title": "Scene in the library of the Kansas Capitol, often called the Kansas Statehouse locally, in Topeka",
+   "settings": {
+    "crop": [
+     0.2,
+     0.3,
+     1,
+     0.892
+    ]
+   }
+  },
+  "archives": {
+   "id": "2020741984",
+   "page": "https://www.loc.gov/item/2020741984/",
+   "file": "LC-DIG-highsm-67063",
+   "title": "Scene in the library of the Kansas Capitol, often called the Kansas Statehouse locally, in Topeka",
+   "settings": {
+    "crop": [
+     0,
+     0.2,
+     1,
+     0.876
+    ]
+   }
+  },
+  "people-hall": {
+   "id": "2018700473",
+   "page": "https://www.loc.gov/item/2018700473/",
+   "file": "LC-DIG-highsm-52397",
+   "title": "Hallway at the New York Capitol in Albany",
+   "settings": {
+    "crop": [
+     0,
+     0.2,
+     1,
+     0.955
+    ]
+   }
+  },
+  "justice-institution": {
+   "id": "2010719068",
+   "page": "https://www.loc.gov/item/2010719068/",
+   "file": "LC-DIG-highsm-03477",
+   "title": "Full lobby, U.S. Courthouse, Tallahassee, Florida",
+   "settings": {
+    "crop": [
+     0.1,
+     0.2,
+     0.95,
+     0.837
+    ]
+   }
+  },
+  "situation-room": {
+   "id": "2013634087",
+   "page": "https://www.loc.gov/item/2013634087/",
+   "file": "LC-DIG-highsm-18490",
+   "title": "Conference room at the Interior Department Building, Washington, D.C.",
+   "settings": {
+    "crop": [
+     0.1,
+     0.325,
+     0.9,
+     1
+    ]
+   }
+  },
+  "news-room": {
+   "id": "2011634401",
+   "page": "https://www.loc.gov/item/2011634401/",
+   "file": "LC-DIG-highsm-16208",
+   "title": "Radio station studio",
+   "settings": {
+    "crop": [
+     0.05,
+     0.3,
+     0.85,
+     0.882
+    ]
+   }
+  },
+  "press-desk": {
+   "id": "2017885037",
+   "page": "https://www.loc.gov/item/2017885037/",
+   "file": "LC-DIG-highsm-48407",
+   "title": "In the tiny, cluttered offices of the weekly Saguache Crescent newspaper, publisher Dean Coombs still sets type the VERY old-fashioned way, on a vintage linotype machine that spits out lead type, hot to the touch, row by row",
+   "settings": {
+    "crop": [
+     0,
+     0.25,
+     1,
+     1
+    ]
+   }
+  },
+  "power-grid": {
+   "id": "2015630228",
+   "page": "https://www.loc.gov/item/2015630228/",
+   "file": "LC-DIG-highsm-29991",
+   "title": "Procession of electrical transmission towers in Van Zandt County in northeast Texas",
+   "settings": {
+    "crop": [
+     0,
+     0.12,
+     1,
+     0.963
+    ]
+   }
+  },
+  "governor-office": {
+   "id": "2016631971",
+   "page": "https://www.loc.gov/item/2016631971/",
+   "file": "LC-DIG-highsm-41153",
+   "title": "Desk inside the Lilly House at the Indianapolis Museum of Art in Indiana's capital city",
+   "settings": {
+    "crop": [
+     0,
+     0.25,
+     1,
+     1
+    ]
+   }
+  },
+  "president-office": {
+   "id": "2010630940",
+   "page": "https://www.loc.gov/item/2010630940/",
+   "file": "LC-DIG-highsm-04961",
+   "title": "The White House, Washington, D.C.",
+   "settings": {
+    "crop": [
+     0.1,
+     0.271,
+     0.9,
+     1
+    ]
+   }
+  },
+  "national-atlas": {
+   "id": "2016630611",
+   "page": "https://www.loc.gov/item/2016630611/",
+   "file": "LC-DIG-highsm-39793",
+   "title": "Amish farm outside Kalona, Iowa",
+   "settings": {
+    "crop": [
+     0.03,
+     0.55,
+     0.56,
+     0.947
+    ]
+   }
+  },
+  "house-office": {
+   "id": "2010630189",
+   "page": "https://www.loc.gov/item/2010630189/",
+   "file": "LC-DIG-highsm-04194",
+   "title": "United States Capitol, Washington, D.C.",
+   "settings": {
+    "crop": [
+     0.1,
+     0.17,
+     0.95,
+     0.761
+    ]
+   }
+  },
+  "senate-office": {
+   "id": "2010641918",
+   "page": "https://www.loc.gov/item/2010641918/",
+   "file": "LC-DIG-highsm-10107",
+   "title": "The United States Capitol building sits atop Capitol Hill at the eastern end of the National Mall, Washington, D.C.",
+   "settings": {
+    "crop": [
+     0.2,
+     0.11,
+     1.0,
+     0.487
+    ]
+   }
+  },
+  "campaign-hq": {
+   "id": "2016631539",
+   "page": "https://www.loc.gov/item/2016631539/",
+   "file": "LC-DIG-highsm-40721",
+   "title": "Part of a block on the Carroll County Courthouse square in Delphi, Indiana",
+   "settings": {
+    "crop": [
+     0.14,
+     0.054,
+     0.96,
+     1.0
+    ]
+   }
+  },
+  "citizen-office": {
+   "id": "2019690721",
+   "page": "https://www.loc.gov/item/2019690721/",
+   "file": "LC-DIG-highsm-58297",
+   "title": "This is a Victorian cottage in Stoystown, Pennsylvania. It says so, right on a sign on the front porch",
+   "settings": {
+    "crop": [
+     0,
+     0.17,
+     0.9,
+     0.886
+    ]
+   }
+  },
+  "legislative-office": {
+   "id": "2017661000",
+   "page": "https://www.loc.gov/item/2017661000/",
+   "file": "LC-DIG-highsm-44468",
+   "title": "Conference room. United States Post Office and Courthouse, Athens, Georgia",
+   "settings": {
+    "crop": [
+     0,
+     0.15,
+     0.98,
+     0.977
+    ]
+   }
+  },
+  "economic-office": {
+   "id": "2020724325",
+   "page": "https://www.loc.gov/item/2020724325/",
+   "file": "LC-DIG-highsm-61123",
+   "title": "Container shipyard and its loading/unloading apparatuses in the busy port of Norfolk, Virginia",
+   "settings": {
+    "crop": [
+     0.2,
+     0.2,
+     1.0,
+     0.875
+    ]
+   }
+  }
+ }
+}

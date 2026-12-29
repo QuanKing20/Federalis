@@ -40,8 +40,10 @@ test("People from 1100 px up: no role breaks inside a word or leaves its column,
     const p = await (await b.newContext({ viewport: { width: 1706, height: 919 } })).newPage(); await p.goto(g.url); await p.waitForTimeout(1200); await game(p, "office");
     for (const met of [false, true]) {
       if (met) await p.evaluate(() => { for (const m of members("SH").filter(m => !m.P).slice(0, 8)) { m.rel = 20; remember(m, "help", 12, "you helped them"); } });
-      for (const [w, h] of [[1706, 919], [1440, 900], [1138, 613]]) { await p.setViewportSize({ width: w, height: h }); await show(p, "People");
+      for (const [w, h] of [[1920, 1080], [1706, 919], [1440, 900], [1280, 720], [1138, 613]]) { await p.setViewportSize({ width: w, height: h }); await show(p, "People");
         const r = await p.evaluate(() => [...document.querySelectorAll(".r80-row .r80-badge")].map(e => { const t = document.createRange(); t.selectNodeContents(e); return { t: e.textContent, lines: new Set([...t.getClientRects()].map(q => Math.round(q.top))).size, over: e.getBoundingClientRect().right > e.closest(".r80-role").getBoundingClientRect().right + 1 }; }));
+        const tall = await p.evaluate(() => { const r = document.querySelector(".r80-row"), y = [...r.children].filter(e => e.offsetParent).map(e => e.getBoundingClientRect()), top = Math.max(...y.map(q => q.top)), end = Math.min(...y.map(q => q.bottom)); return { h: r.offsetHeight, one: top < end }; });
+        assert.ok(tall.one, w + " met " + met + ": every cell of a name stands on one line, row " + tall.h);
         assert.ok(r.some(x => x.t === "Chair, Infrastructure"), "the longest role is there"); assert.deepEqual(r.filter(x => x.lines > 1 || x.over), [], w + " met " + met); }
     }
   } finally { await b.close(); await g.close(); }

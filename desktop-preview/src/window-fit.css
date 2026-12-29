@@ -25,7 +25,21 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_) .sty.sty-few>.sty-body{gap:0!important}
 }
 /* From 1100 px the list gives its room to the words: before the player has dealings a sixth column stood empty while "Chair, Infrastructure" broke inside the word at 1706 px (the groups and the file stand beside the list from 1600). */
-@media (min-width:1100px){
+/* From 1231 to 1554 px the Wing column is shown, so the five columns must not apply there: the last cell fell under the row. */
+@media (min-width:1100px) and (max-width:1230px),(min-width:1555px) and (max-width:1740px){
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="People"]:is(main,#_#_#_#_#_#_#_#_#_) .r80-ws[data-norel="true"] :is(.r80-row,.r80-cols),html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="People"]:is(main,#_#_#_#_#_#_#_#_#_) .r80-ws[data-norel="true"] .r80-row.r80-row{grid-template-columns:48px minmax(0,1.25fr) 48px minmax(156px,.7fr) minmax(0,1.3fr)!important}
+}
+@media (min-width:1100px){
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="People"]:is(main,#_#_#_#_#_#_#_#_#_) .r80-badge.r80-badge{overflow-wrap:normal!important;word-break:normal!important;white-space:nowrap!important}
 }
+/* Background pictures (2026-12-29). A picture stretched behind the whole page showed only as large blurred shapes between the cards.
+   It now stands at the top right of the page at a size where the place can be recognized, fades into the page color, and scrolls away with the header. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen][data-screen]:is(main,#_#_#_#_#_#_#_#_#_#_){--art-w:clamp(380px,41vw,860px);background-color:#0b131e!important;background-image:linear-gradient(90deg,#0b131e calc(100% - var(--art-w)),#0b131e00 calc(100% - var(--art-w)*.45)),linear-gradient(180deg,#0b131e26 0,#0b131e26 calc(var(--art-w)*.2),#0b131e calc(var(--art-w)*.5)),var(--office-bg,none)!important;background-size:auto,auto,var(--art-w) auto!important;background-position:0 0,0 0,100% 0!important;background-repeat:no-repeat!important;background-attachment:scroll!important;background-blend-mode:normal!important}
+/* Drafting has a tall header, so its picture has room to be larger. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Draft"][data-screen="Draft"]:is(main,#_#_#_#_#_#_#_#_#_){--art-w:clamp(420px,50vw,1040px)}
+/* The Office header drew the same picture a second time, stretched across its own box. The page's picture shows through instead. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_) :is(.office-head,.dk-hero)>img.scene-paint{visibility:hidden!important}
+/* The words of the Office header keep a dark ground on the left; the right side stays clear for the picture. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"][data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_){--art-w:clamp(360px,37vw,780px)}
+@media (min-width:1100px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_) :is(.office-head,.dk-hero){background:linear-gradient(90deg,#0b131ef2 0,#0b131ee6 48%,#0b131e00 72%)!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_) :is(.office-head,.dk-hero):is(::before,::after){background:none!important}}
