@@ -25,6 +25,8 @@ test("election night fades in once and stays solid through every batch; the resu
     assert.deepEqual(r.fades.filter(x => x === "fade"), ["fade"], "the opening fade plays once"); assert.equal(r.ended, 1, "the opening fade finished"); assert.equal(r.low, 0, "frames with the desk showing through"); assert.equal(r.fades.filter(x => x === "result").length, 1, "the result rises once");
     // a later election night opens with its own fade
     await p.evaluate(() => { enClose(); G.mm = []; render(); }); assert.equal(await p.locator(".night").count(), 0);
-    await p.evaluate(() => { FADES.length = 0; G.en.seen = 0; render(); }); await p.waitForTimeout(500); assert.ok((await p.evaluate(() => FADES)).includes("fade"), "the next night fades in again");
+    await p.evaluate(() => { FADES.length = 0; G.en.seen = 0; render(); });
+    // Waits for the fade itself, not half a second: on a busy machine the first frame, and with it the start of the animation, can come later than that.
+    const again = await p.waitForFunction(() => FADES.includes("fade"), null, { timeout: 15000 }).then(() => true, () => false); assert.ok(again, "the next night fades in again");
   } finally { await b.close(); game.server.close(); }
 });
