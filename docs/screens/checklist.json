@@ -301,7 +301,10 @@
     "The 2 bills not yet law line is indented and does not line up with its heading",
     "Eight labels explained before there is any law gives a new player little to use"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The bill count is right and the label list is folded away.",
+   "after": "screens/after/empty-laws.webp"
   },
   {
    "id": "empty-history",
@@ -662,7 +665,7 @@
    "area": "Office",
    "name": "Citizen",
    "first": 2.5,
-   "worst": "The first decision sits below the fold at both sizes ('What needs a decision' is cut off at 1440 and unseen at 1280) while a nearly empty timeline fills the middle of the window.",
+   "worst": "Empty platform box; no cream decision sheet",
    "others": [
     "The next election is said four times in one view: hero line, big '2028', timeline and bottom bar",
     "'Your platform 2 of 3' is an empty box with a small arrow and does not say what it is",
@@ -670,14 +673,15 @@
     "'average pay 57.7k' has no dollar sign",
     "Counter says 1 decision but two items with equal gold buttons follow; the 'Your crew' block is long, small and grey"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "office-organizer",
    "area": "Office",
    "name": "Community organizer",
    "first": 2.5,
-   "worst": "The three waiting decisions start below the fold at both sizes, while a nearly empty timeline fills the middle of the first view.",
+   "worst": "Empty platform box; no cream decision sheet",
    "others": [
     "The next election is given four times in one view",
     "'Your platform 2 of 3' is an empty box with a tiny arrow",
@@ -685,7 +689,8 @@
     "Four rows of 'No one runs it yet' push the people who offer to lead them far down",
     "Career news calls the player 'a private citizen' nobody has heard of, while the hero says community organizer known to 17%"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "office-first-quarter",
@@ -700,7 +705,10 @@
     "Budget, staff, slots and funds repeat the top bar exactly",
     "The 'Your first term' guide for newcomers is about two screens down and then leaves a long empty left column"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The fourth card drops alone onto a second row at 1280",
+   "after": "screens/after/office-first-quarter.webp"
   },
   {
    "id": "office-legislator",
@@ -715,7 +723,10 @@
     "'Draft a bill' button appears twice, one box above the other",
     "Left half of the lower page is empty for more than a screen"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The left list is long",
+   "after": "screens/after/office-legislator.webp"
   },
   {
    "id": "office-year4",
@@ -730,7 +741,10 @@
     "Timeline writes 'state legislative, re-elected once', which is not a full phrase",
     "Seven of eight items show different urgency with only small grey text"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Header is crowded at 1280",
+   "after": "screens/after/office-year4.webp"
   },
   {
    "id": "office-senator",
@@ -745,14 +759,17 @@
     "Hannah Hart is both 'the colleague who trusts you least' and 'cordial'",
     "Hero art is so dark that the room hardly shows; left half of the lower page is empty"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The answers start at the fold at 1280",
+   "after": "screens/after/office-senator.webp"
   },
   {
    "id": "office-governor",
    "area": "Office",
    "name": "Governor",
    "first": 2.5,
-   "worst": "Ten waiting items run down a narrow list about a thousand pixels long while the paper beside it ends early, leaving a big hole that shows only blurred background.",
+   "worst": "Score again once PR 1052 joins",
    "others": [
     "At 1440 a full-width box 'Saving your career (1 save to finish)' pushes the whole page down",
     "The page opens on item 4 of 10 ('Only you') although three items above it are due before advancing",
@@ -760,14 +777,15 @@
     "'Your best working relationship' and 'trusts you least' are both followed by 'has not dealt with you'",
     "Below 'Desk file' the left half is empty for more than a screen"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 3
   },
   {
    "id": "office-governor-bill-waiting",
    "area": "Office",
    "name": "Governor, a bill to sign",
    "first": 2.5,
-   "worst": "The bill waiting for signature is fifth in the list with no deadline, cut off at 1440 and invisible at 1280, while the page opens on optional orders instead.",
+   "worst": "The waiting bill is fifth in the list; score again after PR 1052",
    "others": [
     "The hero summary lists departments, cases and orders but never says a bill is on the desk",
     "Ten items make a list far longer than the paper beside it, leaving a large hole of blurred background",
@@ -775,14 +793,15 @@
     "The left half of the page is empty for more than a screen under 'Desk file'",
     "'Draft a bill' button although a governor sends requests, not bills"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "office-governor-later",
    "area": "Office",
    "name": "Governor, a busy quarter",
    "first": 2.5,
-   "worst": "Thirteen waiting items make one very long narrow list, and next to it more than a screen height is empty blurred background.",
+   "worst": "Two waiting bills are fifth and sixth; score again after PR 1052",
    "others": [
     "The same bill is listed twice: 'Signature: Schools Investment Act' and 'Your desk: Schools Investment Act is on your desk'",
     "The list is not in order of urgency: 'before advancing' items sit at positions 1, 8, 9 and 13, and the page opens on item 2",
@@ -790,14 +809,15 @@
     "Two bills to sign sit fifth and sixth with no deadline, out of sight at 1280",
     "Left half of the lower page is empty"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "office-president",
    "area": "Office",
    "name": "President",
    "first": 2.5,
-   "worst": "The page opens on item 3, optional orders in legal shorthand, while two matters marked 'before advancing' wait above it, and at 1280 the selected item is cut by the bottom bar.",
+   "worst": "Score again once PR 1052 joins",
    "others": [
     "'Name recognition 8%' is shown for the President of the United States",
     "Orders are the same two a governor gets, with '41% legal authority; no statute covers this; inherent powers only'",
@@ -805,14 +825,15 @@
     "'In the papers' leads with '2027 in review: Ohio' for a president",
     "Left half under 'Desk file' is empty for more than a screen"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 3
   },
   {
    "id": "office-president-bill-waiting",
    "area": "Office",
    "name": "President, a bill to sign",
    "first": 2.5,
-   "worst": "The Health Access Act waiting for signature is seventh in a thirteen-item list, out of sight at both sizes, while the page opens on optional orders at item 5.",
+   "worst": "The waiting bill is seventh; score again after PR 1052",
    "others": [
     "Three items marked 'before advancing' sit above the opened one and one more sits below it; at 1280 the selected item is not visible at all",
     "A list over a thousand pixels long stands beside a screen-high hole of blurred flag",
@@ -820,14 +841,15 @@
     "Hero says nothing about a bill on the desk",
     "Agenda box says 'sent the legislature no request' and the button says 'Draft a bill'"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "office-president-later",
    "area": "Office",
    "name": "President, a busy quarter",
    "first": 2.5,
-   "worst": "The waiting count disagrees with itself in one view: 13 in the list heading, 14 in the side menu and bottom bar.",
+   "worst": "Counts disagree, 14 and 13; score again after PR 1052",
    "others": [
     "The paper joins two unrelated jobs, naming a secretary and signing orders, under one vague list title 'A nomination or order is yours to make'",
     "The Health Access Act appears twice in the list, as 'Signature' and as 'Your desk'",
@@ -835,7 +857,8 @@
     "A circled '1' beside the secretary heading explains nothing",
     "Left half under 'Desk file' is empty for more than a screen"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "office-former",
@@ -850,14 +873,17 @@
     "The lower page leaves the whole left half empty for over a screen",
     "Grey 'Advance a quarter' button and grey accents look disabled"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The locked run card does not look locked",
+   "after": "screens/after/office-former.webp"
   },
   {
    "id": "stories-citizen",
    "area": "Stories",
    "name": "Citizen",
    "first": 2.5,
-   "worst": "Someone who never held office gets the title 'Out of office: what now?' and the warning 'a comeback is never guaranteed', then a wall of 15 choices nearly two screens long.",
+   "worst": "13 options in a ragged grid; four near-identical plant stories",
    "others": [
     "At 1280 no choice can be read in the first view; only two titles show above the bar",
     "Half of the chronology is near-identical hotel closures in other states (Nebraska, Illinois, Maine, Hawaii)",
@@ -865,9 +891,8 @@
     "Odd choices leave gaps in the grid, and the last project boxes are stretched and mostly empty",
     "Page title is indented and does not line up with 'Agenda' or the cards"
    ],
-   "status": "done",
-   "final": 3,
-   "note": "Rebuilt around the open decision (PR 1116). Left over: three stories elsewhere tell the same tale.",
+   "status": "to do",
+   "final": 2.5,
    "after": "screens/after/stories-citizen.webp"
   },
   {
@@ -883,7 +908,10 @@
     "A person who never held office is told 'Out of office' and 'a comeback is never guaranteed', and 'almost nobody knows your name' beside 17%",
     "The county party file has large empty boxes with one line each"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Blank right half beside two options",
+   "after": "screens/after/stories-organizer.webp"
   },
   {
    "id": "stories-legislator",
@@ -900,7 +928,7 @@
    ],
    "status": "done",
    "final": 3,
-   "note": "Rebuilt around the open decision (PR 1116). Left over: \"your own staff\" is offered with 0 staff.",
+   "note": "Empty hole under a locked option",
    "after": "screens/after/stories-legislator.webp"
   },
   {
@@ -917,8 +945,8 @@
     "'2 need a decision' here against '8 decisions waiting' in the bottom bar"
    ],
    "status": "done",
-   "final": 3.5,
-   "note": "What was said, what changed and what it cost, with one Done button (PR 1116).",
+   "final": 3,
+   "note": "The next card starts right at the fold",
    "after": "screens/after/stories-after-choice.webp"
   },
   {
@@ -934,7 +962,10 @@
     "The chronology is a long column of small text with the same stories repeated (Ohio Energy three times)",
     "The warehouse background has nothing to do with the question asked"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Second card is cut by the fold at 1280",
+   "after": "screens/after/stories-year4.webp"
   },
   {
    "id": "stories-senator",
@@ -951,7 +982,7 @@
    ],
    "status": "done",
    "final": 3,
-   "note": "Rebuilt around the open decision (PR 1116). Left over: a federal case is tagged \"Your state\".",
+   "note": "Empty hole under a locked option",
    "after": "screens/after/stories-senator.webp"
   },
   {
@@ -969,7 +1000,7 @@
    ],
    "status": "done",
    "final": 3,
-   "note": "Rebuilt around the open decision (PR 1116). Left over: two near-identical constituent cases in a row.",
+   "note": "Option boxes have uneven heights",
    "after": "screens/after/stories-governor.webp"
   },
   {
@@ -985,14 +1016,17 @@
     "Security adviser candidates are a tenant lawyer, a small-business owner and a nurse practitioner, which reads oddly",
     "At 1440 the headline wraps to three lines and pushes choices down"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Cost tags differ between options",
+   "after": "screens/after/stories-president.webp"
   },
   {
    "id": "stories-former",
    "area": "Stories",
    "name": "Former official",
    "first": 2.5,
-   "worst": "At 1280x720 the first view is a wall of four paragraphs with no choice visible at all.",
+   "worst": "Ragged option grid with holes",
    "others": [
     "Chronology and cards repeat each headline word for word underneath ('Granite Hospitality cuts 4,510 jobs in Nevada')",
     "The chronology runs nearly two screens of small text, mostly other states' closures",
@@ -1000,7 +1034,8 @@
     "'your move' is shown on old matters where the player let the moment pass",
     "Closed choices are big grey boxes with small pale reasons"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "executive-citizen",
@@ -1015,7 +1050,10 @@
     "'adequate · +0.7% education' does not say what the percentage means; it sits off-line from the bar and wraps unevenly",
     "One empty slot in the second cabinet row; title line reads 'EXECUTIVE BRANCH  The executive branch'"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Party badges wrap unevenly at 1280",
+   "after": "screens/after/executive-citizen.webp"
   },
   {
    "id": "executive-legislator",
@@ -1030,7 +1068,10 @@
     "'Your role', which says what a legislator can do here, is at the bottom and gives no button to the budget or an inquiry",
     "Performance notes wrap unevenly so cards in one row do not line up"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Party badges wrap unevenly at 1280",
+   "after": "screens/after/executive-legislator.webp"
   },
   {
    "id": "executive-governor",
@@ -1045,7 +1086,10 @@
     "Below the two columns the right third of the page is empty for more than a screen",
     "Budget text sits cramped against the side box and gives '$1804 per person' without a comma"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "One open decision fills the window at 1280",
+   "after": "screens/after/executive-governor.webp"
   },
   {
    "id": "executive-governor-bill-waiting",
@@ -1060,14 +1104,17 @@
     "The bill's sponsor shows only initials 'RL' instead of a face",
     "A line with nothing above it starts the right half of the sheet"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "The sponsor shows initials instead of a portrait",
+   "after": "screens/after/executive-governor-bill-waiting.webp"
   },
   {
    "id": "executive-governor-all-open",
    "area": "Executive",
    "name": "Governor, every section open",
    "first": 2.5,
-   "worst": "With the levers open, everything is squeezed into a narrow right column that runs about a screen and a half past the rest of the page beside empty space.",
+   "worst": "Levers are a long column of small dim text",
    "others": [
     "At 1280x720 the levers are not visible at all in the first view, only the decision list",
     "Executive orders are small grey text with lower-case sentences starting mid-air ('add about $320 million a year...')",
@@ -1075,14 +1122,15 @@
     "Closed decision rows have no arrow or button, so it is not obvious they open",
     "Zero orders and zero cases are stated twice at the top"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "executive-president",
    "area": "Executive",
    "name": "President",
    "first": 2.5,
-   "worst": "At 1280x720 the choices for the first decision are cut off after one line, and the third choice is out of sight.",
+   "worst": "Says \"legislature\" for Congress; every answer shows the same effect",
    "others": [
     "The first two effects shown for 'Approve' and 'Negotiate' are nearly the same, and the differences are hidden behind '4 more effects'",
     "The budget wording says 'legislature' and 'their districts' and the button says 'Send to the legislature', where a president deals with Congress",
@@ -1090,7 +1138,8 @@
     "Zero orders and zero cases are stated twice at the top",
     "Cabinet cards show unlabelled 'adequate' and 'cordial', then seven equal Replace buttons, with an empty right third beside them"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "executive-president-bill-waiting",
@@ -1105,14 +1154,17 @@
     "Zero orders and zero cases are stated twice",
     "Sponsor shows only initials 'HH'"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The next section is cut by the bottom bar at 1280",
+   "after": "screens/after/executive-president-bill-waiting.webp"
   },
   {
    "id": "executive-president-all-open",
    "area": "Executive",
    "name": "President, every section open",
    "first": 2,
-   "worst": "The opened levers form a narrow small-print column about two screens longer than the rest of the page, with the whole area to its left empty.",
+   "worst": "Long small-text levers list; says \"legislature\" for Congress",
    "others": [
     "Emergency buttons at the bottom of the column are stacked touching each other with ragged widths, and a serious step looks like any other button",
     "Executive orders are small grey text with sentences that start in lower case",
@@ -1120,14 +1172,15 @@
     "At 1280x720 none of the levers can be seen in the first view",
     "Closed decision rows show no arrow or button to say they open"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "people-citizen",
    "area": "People",
    "name": "Citizen",
    "first": 2,
-   "worst": "At 1280x720 the banner, portraits and filters use up the first 460 px, so only one of the 99 people is visible in the list.",
+   "worst": "Initials tiles beside painted portraits; few rows fit at 1280",
    "others": [
     "A private citizen is told they have '99 colleagues'",
     "The same leaders appear four times in the first view at 1440: portrait strip, Leadership box, list and 'Start with'",
@@ -1135,7 +1188,8 @@
     "In a new game the banner bar only says 'Neutral 99 100%', which tells the player nothing",
     "At 1280 portraits touch the box above and 'Revenue' and 'Infrastructure' sit on the bottom edge of the strip"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "people-legislator",
@@ -1152,7 +1206,7 @@
    ],
    "status": "done",
    "final": 3,
-   "note": "Rebuilt list and leaders strip (PR 1116). Left over: only three rows fit at 1280x720.",
+   "note": "Only about four rows show at 1280",
    "after": "screens/after/people-legislator.webp"
   },
   {
@@ -1160,7 +1214,7 @@
    "area": "People",
    "name": "President",
    "first": 1.5,
-   "worst": "The banner shows the wrong people: on the U.S. House tab it says '99 colleagues' and pictures Speaker Mahoney and Ohio state committee chairs, while the list below says 435 colleagues and Speaker Omar Thatcher.",
+   "worst": "Initials tiles beside painted portraits",
    "others": [
     "At 1280 only one of 435 members is visible",
     "The president sees members of Congress called 'colleagues', and nothing here points to the cabinet or staff",
@@ -1168,14 +1222,15 @@
     "Almost everyone below the leaders is a card with initials rather than a face",
     "'Neutral +2 · 1 on record' is unclear shorthand and wraps awkwardly"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "people-senate",
    "area": "People",
    "name": "State Senate list",
    "first": 2,
-   "worst": "The banner portraits do not match the tab: State Senate is open, but the strip still shows the House Speaker, the House minority leader and House chairs.",
+   "worst": "Initials tiles beside painted portraits",
    "others": [
     "At 1280 only one of 33 senators is visible",
     "Two different minority leaders (Ibarra above, Jablonski below) appear on one screen with no chamber named",
@@ -1183,14 +1238,15 @@
     "The list is one narrow column with empty space on both sides for most of the page",
     "'Majority Leader' and 'Minority leader' use different capital letters"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "people-former",
    "area": "People",
    "name": "Former officials and candidates",
    "first": 2,
-   "worst": "The page is mostly empty: one or two cards hug the left edge and about two thirds of the width is bare background, all the way down.",
+   "worst": "Lower half is empty; the bars have no label",
    "others": [
     "The tab is 'Former & candidates' but the first view shows the sitting governor and president",
     "Jobs are printed twice on the same card ('RETIRED TEACHER' then 'retired teacher')",
@@ -1198,7 +1254,8 @@
     "No search or filters here, and the tabs look different from the other People tabs",
     "At 1280 only two people show and their job lines are cut off by the bottom bar"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "people-no-match",
@@ -1215,7 +1272,7 @@
    ],
    "status": "done",
    "final": 3,
-   "note": "Says what was searched and offers one way out (PR 1116). Left over: the rest of the page is blank.",
+   "note": "Large blank area beside the empty result",
    "after": "screens/after/people-no-match.webp"
   },
   {
@@ -1223,7 +1280,7 @@
    "area": "People",
    "name": "Year 4",
    "first": 1.5,
-   "worst": "The Your Circle chart is broken at the bottom: the one strained person is cut in half and has no name, so the player cannot tell who it is.",
+   "worst": "Only three rows show at 1280; \"neutral\" contradicts \"3 lean your way\"",
    "others": [
     "The page contradicts itself: 'Friendly 0, Wary 0' at the top but '3 close ties and 1 strained' just below",
     "The chart fills the first view with four small dots in a huge empty panel and pushes the people list off screen",
@@ -1231,7 +1288,8 @@
     "You are a plain gold dot, although your portrait exists",
     "Voss and Xiong are called close ties here but listed as 'Neutral +5' lower down"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "elections-citizen",
@@ -1246,7 +1304,10 @@
     "Large empty areas lower down: a hole in the left column and a blank half in the State Legislative Seat panel",
     "At 1280 the table is cut at the Governor row, so the President row and the colour key are hidden"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The countdown gives no exact date",
+   "after": "screens/after/elections-citizen.webp"
   },
   {
    "id": "elections-organizer",
@@ -1261,7 +1322,10 @@
     "Offices and signature needs are listed three times down the page",
     "Large empty holes in the left column and in the State Legislative Seat panel"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The countdown gives no exact date",
+   "after": "screens/after/elections-organizer.webp"
   },
   {
    "id": "elections-legislator",
@@ -1276,7 +1340,10 @@
     "'Ask · 1 slot' wraps onto two lines on three of four endorsement buttons",
     "Contrast ads says 'No opponent to target' although an opponent is shown at the top"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The primary countdown is shown twice",
+   "after": "screens/after/elections-legislator.webp"
   },
   {
    "id": "elections-primary",
@@ -1351,7 +1418,10 @@
     "'It stays in force through every other election until then' is hard to understand",
     "The top of the page still celebrates 'You lead by 30.9 points' with no sign of the pending choice"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The card under the question repeats part of it",
+   "after": "screens/after/elections-withdraw.webp"
   },
   {
    "id": "elections-senator",
@@ -1366,7 +1436,10 @@
     "Half the page width is empty beside rivals and endorsements",
     "'Exploring another office' is an unclear button label"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The primary countdown is shown twice",
+   "after": "screens/after/elections-senator.webp"
   },
   {
    "id": "elections-governor",
@@ -1381,7 +1454,10 @@
     "At 1280 the Governor and President rows are cut off, the two that matter most",
     "'15000 valid petition signatures' has no comma"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Most of the office table is below the fold at 1280",
+   "after": "screens/after/elections-governor.webp"
   },
   {
    "id": "elections-president",
@@ -1396,7 +1472,10 @@
     "Battleground states are plain rows with greyed-out buttons and no map",
     "The banner calls the president 'President · Ohio' while the top bar says Washington, D.C."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The campaign trail starts at the fold",
+   "after": "screens/after/elections-president.webp"
   },
   {
    "id": "elections-former",
@@ -1668,7 +1747,10 @@
     "The intro still says 'Pick one to load it'",
     "At 1280x720 the card buttons are also below the fold and the right third is empty"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The bill opens in view with one gold button for the next step.",
+   "after": "screens/after/draft-loaded.webp"
   },
   {
    "id": "draft-analysis",
@@ -1683,7 +1765,10 @@
     "Doubled divider lines and heavy padding above Legal review and What each part costs",
     "The vote bar is blue here but green on the starter cards"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Price, vote count and the next button come first.",
+   "after": "screens/after/draft-analysis.webp"
   },
   {
    "id": "draft-filing-sheet",
@@ -1698,7 +1783,10 @@
     "Bill title field cuts off its suggestion",
     "'Bills left this quarter 2 this one uses one' reads awkwardly"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "The last check opens at the top with the filing button in view.",
+   "after": "screens/after/draft-filing-sheet.webp"
   },
   {
    "id": "draft-rejected-text",
@@ -1743,7 +1831,10 @@
     "'7 bills not yet law' is indented out of line with its heading",
     "The top line touches the panel below it, so the list looks glued on"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Plain empty state, then bills on the way and rules in force.",
+   "after": "screens/after/laws-citizen.webp"
   },
   {
    "id": "laws-legislator",
@@ -1758,7 +1849,10 @@
     "Empty lower left half of the main panel at 1440x900",
     "'8 bills not yet law' is indented out of line with its heading"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Plain empty state first, then bills on the way and rules in force.",
+   "after": "screens/after/laws-legislator.webp"
   },
   {
    "id": "laws-president",
@@ -1773,7 +1867,10 @@
     "'The lawbook' is printed three times in the top 200 pixels",
     "'12 bills not yet law' is indented out of line with its heading"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Now about the United States, with the bills before Congress.",
+   "after": "screens/after/laws-president.webp"
   },
   {
    "id": "laws-later",
@@ -1810,7 +1907,7 @@
    "area": "Courts",
    "name": "Citizen",
    "first": 3,
-   "worst": "The first view gives nothing to do or decide: a big banner says no law is challenged, then a roster of justices follows.",
+   "worst": "Names break into three lines at 1280",
    "others": [
     "At 1280x720 only the liberal justices show, so the 5 to 4 split is hidden",
     "'No cases' is told four times: banner, Docket, Precedent and the closing strip",
@@ -1818,7 +1915,8 @@
     "The closing strip repeats facts already shown above",
     "Uneven gaps around 'How a case moves through the courts'"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "courts-legislator",
@@ -1833,14 +1931,17 @@
     "'Alignment, not predicted votes.' is a clipped, unclear phrase",
     "Closing strip repeats facts already shown"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Two names are centered while the rest are left-aligned",
+   "after": "screens/after/courts-legislator.webp"
   },
   {
    "id": "courts-federal",
    "area": "Courts",
    "name": "Federal courts",
    "first": 3,
-   "worst": "The first view gives nothing to do or decide: a big banner says no law is challenged, then a roster of justices follows.",
+   "worst": "Names break into three lines at 1280",
    "others": [
     "At 1280x720 only the liberal justices show, so the 5 to 4 split is hidden",
     "'No cases' is told four times down the page",
@@ -1848,7 +1949,8 @@
     "The closing strip repeats facts already shown above",
     "'Alignment, not predicted votes.' is a clipped, unclear phrase"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "courts-governor",
@@ -1863,14 +1965,17 @@
     "A liberal row with 0 takes space and says only 'No liberal on this bench.'",
     "Uneven empty gap above 'How a case moves through the courts'"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "One name is centered while the rest are left-aligned",
+   "after": "screens/after/courts-governor.webp"
   },
   {
    "id": "courts-president",
    "area": "Courts",
    "name": "President",
    "first": 3,
-   "worst": "The first view gives a president nothing to do and does not mention the power to nominate; that is only hinted in a small Nominees box about 1,400 pixels down.",
+   "worst": "Names break into three lines; two near-empty panels",
    "others": [
     "At 1280x720 only the liberal justices show, so the 5 to 4 split is hidden",
     "'No cases' is told four times down the page",
@@ -1878,7 +1983,8 @@
     "Closing strip repeats facts already shown",
     "'Alignment, not predicted votes.' is a clipped, unclear phrase"
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "state-citizen",
@@ -2198,7 +2304,7 @@
    "area": "History",
    "name": "Citizen",
    "first": 2,
-   "worst": "The text says approval 'stood at 50% when your service ended' and draws an approval line, but this player is a private citizen who has never held office.",
+   "worst": "Mostly empty career panel; offers a citizen \"Draft a bill\"",
    "others": [
     "A flat 50% line fills most of the first view with no information.",
     "At 1280 the useful 'Your record starts with your first act' panel is off screen.",
@@ -2206,14 +2312,15 @@
     "The buttons offer 'Draft a bill' and 'Meet colleagues' to someone with no office or colleagues.",
     "The painted archive shows through the see-through chart panel, so small grey text is harder to read."
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "history-legislator",
    "area": "History",
    "name": "Legislator",
    "first": 3,
-   "worst": "The nearly flat approval chart takes half the 1440 view and says little this early in a career.",
+   "worst": "Stretched flat chart",
    "others": [
     "At 1280 the chart is cut off before its line appears.",
     "The first day is Q1 2027 but the timeline says the record begins in Q2 2027.",
@@ -2221,14 +2328,15 @@
     "The page ends in a list of categories with nothing in them yet.",
     "The painted archive shows through the see-through chart panel, so small grey text is harder to read."
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "history-governor",
    "area": "History",
    "name": "Governor",
    "first": 3,
-   "worst": "The nearly flat approval chart takes half the 1440 view and says little this early in a career.",
+   "worst": "Stretched flat chart; \"No race won yet\" for an elected governor",
    "others": [
     "At 1280 the chart is cut off before its line appears.",
     "The first day is Q1 2027 but the timeline says the record begins in Q2 2027.",
@@ -2236,14 +2344,15 @@
     "The page ends in a list of categories with nothing in them yet.",
     "The painted archive shows through the see-through chart panel, so small grey text is harder to read."
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "history-president",
    "area": "History",
    "name": "President",
    "first": 3,
-   "worst": "The nearly flat approval chart takes half the 1440 view and says little this early in a career.",
+   "worst": "Stretched flat chart; \"President, Ohio\"",
    "others": [
     "'President, Ohio' in the first-day card reads oddly next to 'Washington, D.C.' in the top bar.",
     "At 1280 the chart is cut off before its line appears.",
@@ -2251,14 +2360,15 @@
     "The two cream cards are about a third empty and stand out sharply against the dark page.",
     "The page ends in a list of categories with nothing in them yet."
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "history-former",
    "area": "History",
    "name": "Former official",
    "first": 2.5,
-   "worst": "The chart line carries on and rises after the player left office, although the text above it says there is no job approval now.",
+   "worst": "Ragged filters and an empty milestones box",
    "others": [
     "The headline 'A defeat' is abrupt; it does not say which race or when.",
     "The career record filter buttons wrap into three ragged rows of different widths.",
@@ -2266,14 +2376,15 @@
     "At 1280 the record totals are off screen.",
     "The advice to talk to colleagues and move bills no longer fits someone out of office."
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "history-after-term",
    "area": "History",
    "name": "After one term",
    "first": 2.5,
-   "worst": "The approval chart is nearly flat and takes most of the first view, saying little for the space it uses.",
+   "worst": "Flat chart; filter buttons in ragged rows",
    "others": [
     "At 1280 the record totals (laws, roll calls, attendance) are off screen.",
     "The career record filter buttons wrap into three ragged rows of different widths.",
@@ -2281,14 +2392,15 @@
     "'Only dated entries the game stored appear here' is system talk, not player wording.",
     "The painted archive shows through the see-through chart panel, so small grey text is harder to read."
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "history-year4",
    "area": "History",
    "name": "Year 4",
    "first": 2.5,
-   "worst": "The totals row is cut in half by the bottom bar at 1440 and fully off screen at 1280.",
+   "worst": "Tall dead band in the timeline; a bill both \"passed\" and \"failed\" ",
    "others": [
     "The marker line for 'Your first bill passed' runs through the label 'Won the state legislative race'.",
     "The career record filter buttons wrap into three ragged rows of different widths.",
@@ -2296,14 +2408,15 @@
     "A very large blank area is left at the lower right of the page.",
     "The two wins use different markers (a tick and a portrait) with no reason given."
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2.5
   },
   {
    "id": "history-world",
    "area": "History",
    "name": "The world",
    "first": 2,
-   "worst": "The search and filters that control the list are at the very bottom of a long page, so the player sees '3 matching entries' with no sign of what they match.",
+   "worst": "The filter form takes the first view; developer wording",
    "others": [
     "Previous and Next buttons sit above a single page of three entries.",
     "'The other 49 states' says 'Pick a state above', but there is no picker above it, and it lists only ten states.",
@@ -2311,7 +2424,8 @@
     "System wording: 'Retained entries', 'State tags show only locations explicitly recorded on events'.",
     "The page is plain text rows with no map or pictures."
    ],
-   "status": "to do"
+   "status": "to do",
+   "final": 2
   },
   {
    "id": "news-citizen",
@@ -2653,7 +2767,10 @@
     "'Rank 1 is the highest value' makes 39th in unemployment look bad when it is good",
     "The intro says pick any state, but no state is in view"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "State labels are small",
+   "after": "screens/after/old-state-nat1.webp"
   },
   {
    "id": "old-state-nat2",
@@ -2667,7 +2784,10 @@
     "The full page leaves about 460 pixels blank on the right all the way down",
     "Rank wording is confusing: 39th is good for unemployment"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Middle colors are close to each other",
+   "after": "screens/after/old-state-nat2.webp"
   },
   {
    "id": "old-economy-nat1",

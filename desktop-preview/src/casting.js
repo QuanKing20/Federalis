@@ -41,7 +41,9 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
  for(const b of G.bills||[])if(b.sp&&b.sp.id===0&&b.carry&&["committee","calendar"].includes(b.st)&&castReal(b.carry)&&castPrints(b.carry,CAST.OFFICE))put(b.carry,"act");
  for(const s of G.sto||[])if(s.st==="open")for(const id of [s.mid,s.lid])if(castReal(id))put(id,"act");
  // everyone running against the player for the nomination is somebody the player is up against; the other party's hopefuls wait until one of them is nominated
- const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");if(C.seat&&!C.seat.P)put(C.seat.id,"act");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[])])if(m&&!m.P){put(m.id,m.p===G.me.p?"act":"fill");if(!CAST.rank.has(m.id))CAST.rank.set(m.id,1)}}
+ const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");if(C.seat&&!C.seat.P)put(C.seat.id,"act");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[])])if(m&&!m.P){put(m.id,m.p===G.me.p?"act":"fill");if(!CAST.rank.has(m.id))CAST.rank.set(m.id,1)}
+  // before the primary the Elections page already sets the player beside the other party's likeliest candidate at portrait size
+  if(C.ph==="prim"&&inRace(C)&&G.me.aff!=="I"){const m=cand(C,G.me.p==="D"?"R":"D");if(m&&castReal(m.id)&&castPrints(m.id,CAST.OFFICE))put(m.id,"act")}}
  // a meeting this quarter, or an open matter on the desk that this person brought: the player is looking at them
  for(const id of Object.keys(G.met||{}))if(G.met[id]===q&&castReal(+id))put(+id,"act");
  for(const it of G.inbox||[])if(it.st==="open"&&castReal(it.mid))put(it.mid,"act");

@@ -1,7 +1,9 @@
 // First three screens of docs/SCREEN-CHECKLIST.md, through the real launcher: text must be readable where it stands,
 // buttons must be in sight, and nothing may run off its page.
-const test = require("node:test"), assert = require("node:assert/strict");
-const { openLauncher } = require("./helpers/launcher"), { chromium } = require("playwright");
+const { test: nodeTest } = require("node:test"), assert = require("node:assert/strict");
+const { openLauncher } = require("./helpers/launcher");
+let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
+const test = (n, f) => nodeTest(n, { skip: chromium ? false : "playwright is not installed" }, f);
 
 // Contrast of every line of text inside sel against the nearest solid or gradient background behind it.
 const weak = (p, sel) => p.evaluate(sel => {

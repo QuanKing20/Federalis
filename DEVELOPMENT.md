@@ -1,3 +1,11 @@
+## 2026-12-29: every screen, up to 46 of 218 (`claude/project-thread-glmreb`)
+
+- Elections (`raceview.js`): without a campaign the page opens on one next step (`rkNext`: petition, filing, fee, or the wait until the next chance); while a race runs, the head to head and the campaign come first and "leave this race" last. The road ahead puts the seat you hold, then the nearest and smallest office, first (`cpRoadH`), and says "Not while you are governor" instead of "Within reach".
+- Wrong before: `calNext("uss")` gave a sitting senator the other seat's year; a sitting President's recognition drifted to about 55% (`FAME_PRES`, source in docs/research/campaign-money.md); petition costs were off by the campaign-money factor; the primary bar drew 46.5% against 30% as if they made the whole; committee seats in a person's file carried an invented date.
+- The other party's likely candidate gets a painting before the primary, as long as paintings are in stock (`castKnown`).
+- A routine save reports itself in the side menu's foot and no longer pushes the page down.
+- Drafting, Laws, private meetings, older Nation maps and the Dispatch side menu: see docs/SCREEN-CHECKLIST.md for what each one still lacks.
+- Tests: `launcher-screens-batch3-1229`, `launcher-screens-batch4-1229`.
 ## 2026-12-28: every screen, first nine (`claude/project-thread-glmreb`)
 
 - docs/SCREEN-CHECKLIST.md lists every known screen with a picture, a score and its worst problem; it is made from docs/screens/checklist.json by `node tools/qa/screens/checklist.js`. `tools/qa/screens/tour.js` takes the pictures through the real launcher. A screen is done only with an after picture and 3 or more from a reviewer who did none of the work.

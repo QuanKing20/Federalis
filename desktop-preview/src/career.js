@@ -7,8 +7,9 @@ function instLead(){const pl=typeof pch=="function"?pch():null;if(!pl||G.off<0||
  const cs=(G.cm&&G.cm[pl])||[],chair=cs.some(c=>c.chair==0),rank=!chair&&cs.some(c=>c.rank==0),L=G.ld&&G.ld[pl],lead=!!(L&&(L.lead==0||L.min==0));
  return{chair:chair?1:0,rank:rank?1:0,lead:lead?1:0,pts:(chair?3:rank?1.5:0)+(lead?6:0)}}
 // A sitting governor is known to about 87% of voters in the state and a sitting U.S. senator to about 78% (Marquette Law School Poll, Wisconsin, 805 registered voters, 26-31 Oct 2021: 13% did not know enough about Gov. Evers, 22% about Sens. Johnson and Baldwin; https://www.wispolitics.com/2021/marquette-university-mu-law-school-poll-finds-state-incumbents-lagging-in-approval-favorability-one-year-before-2022-elections/?pdf=109684, opened 2026-12-28). Recognition drifts toward these over the first years in office.
-const FAME_GOV=85,FAME_USS=76;
-function fame(){const me=G.me;return cl(Math.max(G.off===1?FAME_GOV:G.off===5?FAME_USS:0,8+(me.hi||0)*14+G.yrs*1.4+(me.acc||[]).length*3+instLead().pts+(appr()-50)*.25+(G.off<0&&G.me.cit&&!G.me.held?Math.min(25,oo().org*.7+((G.me.gr&&G.me.gr.acc)||[]).filter(a=>!a.lost).length*5):0)),3,95)}
+// The same poll: only 4% could not rate the President (page opened again 2026-12-29). The game caps recognition at 95.
+const FAME_GOV=85,FAME_USS=76,FAME_PRES=95;
+function fame(){const me=G.me;return cl(Math.max(G.off===2?FAME_PRES:G.off===1?FAME_GOV:G.off===5?FAME_USS:0,8+(me.hi||0)*14+G.yrs*1.4+(me.acc||[]).length*3+instLead().pts+(appr()-50)*.25+(G.off<0&&G.me.cit&&!G.me.held?Math.min(25,oo().org*.7+((G.me.gr&&G.me.gr.acc)||[]).filter(a=>!a.lost).length*5):0)),3,95)}
 function standing(){const me=G.me,all=CHALL.flatMap(c=>members(c)).filter(m=>!m.P),leads=CHALL.map(c=>G.ld[c]).filter(Boolean).map(l=>who(l.maj==me.p?l.lead:l.min)).filter(m=>m&&!m.P);
  return{laws:(me.acc||[]).length,ally:all.filter(m=>m.p==me.p&&m.rel>=8).length,par:(leads.length?leads.reduce((a,m)=>a+m.rel,0)/leads.length:0)+instLead().pts,fame:fame(),hi:me.hi||0,yrs:G.yrs}}
 function ready(k){const n=NEED[k];if(!n)return{ok:1,items:[]};const s=standing(),it=[],bar=eligP(k),add=(t,have,need,ok)=>it.push({t,have,need,ok:ok!=null?ok:have>=need});

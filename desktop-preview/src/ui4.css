@@ -3841,3 +3841,80 @@ html body #main-content#main-content .mt2 .meeting-response:not(.meeting-offers)
 html body #main-content#main-content .mt2 .meeting-response:not(.meeting-offers):not(:has(.cho-end))>h3:is(h3,#_#_#_){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 html body #main-content#main-content .mt2 .meeting-transcript:is(.meeting-transcript,#_#_#_){min-height:96px}}
 @media(max-height:760px){html body #main-content#main-content .mt2.mt-pick .meeting-facts:is(.meeting-facts,#_#_#_){display:none!important}}
+/* while the leave-this-race question is open, the button that opened it steps aside */
+html body #main-content:has(.cd-step .cd-out) button[onclick="cdAsk('none')"]{display:none!important}
+html body #main-content#main-content .mt2 .meeting-response .cho .cv-n b{color:#1f5d36;font-weight:650}
+/* Dispatch layout: the side menu sits beside the page, open or folded, and never on top of it */
+html body[data-shell="b"] .shell .rail:is(.rail,#_#_#_){width:var(--rw)!important;box-shadow:none!important}
+html body[data-shell="b"][data-rail="open"]{--rw:200px}
+html body[data-shell="b"][data-rail="shut"] .shell .rail .nv span:not(.nb):is(span,#_#_#_){display:none!important}
+html body[data-shell="b"][data-rail="shut"] .shell .rail .ng:is(.ng,#_#_#_){height:1px!important;margin:6px!important;padding:0!important;font-size:0!important;background:var(--sh-line)!important}
+html body[data-shell="b"][data-rail="shut"] .shell .rail .nv .nb:is(.nb,#_#_#_){position:absolute!important;top:2px;left:25px;margin:0!important;background:#ecc77c!important;color:#231a08!important}
+html body[data-shell="b"] .shell .rail .nv .nb:is(.nb,#_#_#_){background:#ecc77c!important;color:#231a08!important;min-width:20px;text-align:center}
+html body[data-shell="b"][data-rail="open"] .shell .rail .foot:is(.foot,#_#_#_){display:flex!important;flex-direction:row!important;flex-wrap:nowrap;justify-content:space-between;gap:0!important}
+html body[data-shell="b"][data-rail="open"] .shell .rail .foot .nv:is(.nv,#_#_#_){flex:0 0 30px;width:30px!important;min-width:0;padding:0!important;justify-content:center;gap:0!important}
+html body[data-shell="b"][data-rail="open"] .shell .rail .foot .nv span:is(span,#_#_#_){display:none!important}
+@media(max-height:760px){html body[data-shell="b"] .shell .rail nav .nv:is(.nv,#_#_#_){min-block-size:32px!important}html body[data-shell="b"] .shell .rail .ng:is(.ng,#_#_#_){margin:3px 6px!important}}
+/* Nation, the two older layouts: full width, the map first, then the comparison */
+html body #main-content#main-content>.nv-nation:is(.nv-nation,#_#_#_){grid-column:1/-1!important;width:100%!important;max-width:none!important;gap:14px}
+html body #main-content#main-content .nv-nation>.nv-metrics{order:1}html body #main-content#main-content .nv-nation>.nv-grid{order:2}html body #main-content#main-content .nv-nation>.cp-nation{order:3}html body #main-content#main-content .nv-nation>.nv-foot{order:4}
+html body #main-content#main-content .nv-nation>.nv-head:is(.nv-head,#_#_#_){min-height:0!important;padding:14px 20px!important;align-items:center!important}
+html body #main-content#main-content .nv-nation>.nv-grid:is(.nv-grid,#_#_#_){display:grid!important;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr)!important;gap:18px!important;align-items:start}
+html body #main-content#main-content .nv-nation .nv-tilemap{display:block;max-height:calc(100dvh - 330px);margin:auto}
+html body #main-content#main-content .nv-nation .nv-stage>svg{max-height:calc(100dvh - 310px);display:block;margin:auto}
+@media(max-height:760px){html body #main-content#main-content .nv-nation>.nv-head h2:is(h2,#_#_#_){font-size:22px!important;margin:0!important}html body #main-content#main-content .nv-nation>.nv-head :is(.nv-kick,small){display:none}}
+html body #main-content#main-content .nv-nation>.nv-metrics:is(.nv-metrics,#_#_#_){background:rgba(10,17,26,.9);border-radius:10px;padding:8px 10px!important;gap:6px!important}
+html body #main-content#main-content .nv-nation .nv-mrow:is(.nv-mrow,#_#_#_) .nv-ml{white-space:nowrap}
+@media(max-height:680px){html body #main-content#main-content .nv-nation>.nv-metrics button:is(button,#_#_#_){padding:4px 9px!important;font-size:13px!important;min-height:30px}html body #main-content#main-content .nv-nation .nv-stage>svg,html body #main-content#main-content .nv-nation .nv-tilemap{max-height:calc(100dvh - 318px)}html body[data-shell="b"] .shell .rail nav .nv:is(.nv,#_#_#_){min-block-size:29px!important}}
+html body[data-shell="b"]:has(.shell) #rp-build{display:none!important}
+.nv-tt{font:500 24px "Republic Serif",Georgia,serif;fill:#fbf3e0}.nv-ts{font:500 14px var(--sans);fill:#d5dbe3}
+.nvr .nv-tilemap .nv-tid{font-size:14px}.nvr .nv-tilemap .nv-tv{font-size:12.5px;opacity:1}
+html body #main-content#main-content .nv-nation .nv-mrow:is(.nv-mrow,#_#_#_){grid-template-columns:minmax(0,1fr) auto 62px!important}html body #main-content#main-content .nv-nation .nv-mrow:is(.nv-mrow,#_#_#_) b{white-space:nowrap}
+html body #main-content#main-content .nv-nation .nv-stage-b:is(.nv-stage-b,#_#_#_){background:radial-gradient(120% 120% at 30% 0,#17324a,#0b1722 70%)!important;padding:12px!important}
+html body #main-content#main-content .nv-nation .nv-stage-b .nv-tilemap{max-height:calc(100dvh - 300px)}
+@media(max-height:680px){html body #main-content#main-content .nv-nation .nv-stage-b .nv-tilemap{max-height:calc(100dvh - 270px)}}
+/* Dispatch bars: the name always shows, labels stay on one line, menu headings are whole or a plain line */
+@media(max-width:1699px){html body[data-shell="b"] .shell .dossier-ribbon:is(.dossier-ribbon,#_#_#_){--dispatch-end:14px!important;--dispatch-area:2/1/3/-1!important;grid-template-columns:minmax(240px,auto) minmax(0,1fr) auto!important}html body[data-shell="b"] .shell .dossier-identity h2:is(h2,#_#_#_){display:block!important}html body[data-shell="b"] .shell .dossier-identity .sub:is(.sub,#_#_#_){display:block!important;white-space:nowrap}}
+html body[data-shell="b"] .shell .dossier-label{white-space:nowrap}
+html body[data-shell="b"] .shell .dossier-metric:is(.dossier-metric,#_#_#_){border-radius:6px!important;padding-bottom:8px!important}
+html body[data-shell="b"] .shell .rail .nv.on:is(.nv,#_#_#_){background:rgba(236,199,124,.18)!important;color:#fbf3e0!important;box-shadow:inset 3px 0 #ecc77c!important;border-radius:4px!important}html body[data-shell="b"] .shell .rail .nv.on:is(.nv,#_#_#_) :is(.ic,svg){color:#ecc77c!important}
+@media(max-height:760px){html body[data-shell="b"] .shell .rail .ng:is(.ng,#_#_#_){height:1px!important;font-size:0!important;padding:0!important;margin:5px 8px!important;background:var(--sh-line)!important}}
+html body[data-shell="b"][data-rail="shut"] .shell .rail .foot:is(.foot,#_#_#_){display:grid!important;grid-template-columns:1fr 1fr;gap:0!important}html body[data-shell="b"][data-rail="shut"] .shell .rail .foot .nv:is(.nv,#_#_#_){padding:0!important;justify-content:center;gap:0!important;min-width:0;min-block-size:30px!important}
+/* Elections without a campaign: the next step comes right after your name */
+html body #main-content#main-content .rkv>:is(.rk-next,.rk-next-pet):is(section,div,#_#_#_){order:-1!important}
+html body #main-content#main-content .rkv>.rk-next:is(.rk-next,#_#_#_){display:flex!important;align-items:center;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;padding:22px 26px!important;background:rgba(10,17,26,.94)!important;border:0!important;border-left:4px solid #ecc77c!important;border-radius:10px;margin:0!important}
+html body #main-content#main-content .rkv>.rk-next.urgent{border-left-color:#e08a7c!important}
+html body #main-content#main-content .rk-next>div:first-child{flex:1 1 380px}
+html body #main-content#main-content .rk-next h2:is(h2,#_#_#_){font:500 30px/1.2 "Republic Serif",Georgia,serif!important;color:#fbf3e0!important;margin:4px 0 6px!important}
+html body #main-content#main-content .rk-next p:is(p,#_#_#_){font-size:16px!important;line-height:1.5;color:#e3e9f0!important;margin:0!important;max-width:62ch}
+html body #main-content#main-content .rk-next-go{display:flex;gap:12px;flex-wrap:wrap}
+html body #main-content#main-content :is(.rk-next-go,.fd) :is(button:not(.s):not([data-drive])):is(button,#_#_#_){background:#ecc77c!important;border:1px solid #ecc77c!important;color:#231a08!important;min-height:46px;padding:10px 22px!important;font-size:16px!important;font-weight:650}
+html body #main-content#main-content .rk-next-go button.s:is(button,#_#_#_){min-height:46px;padding:10px 18px!important;font-size:15px!important}
+html body #main-content#main-content .rk-next-go button:disabled{opacity:.55!important}
+html body #main-content#main-content .rk-next-pet .pet-card.fd:is(.pet-card,#_#_#_){margin:0!important;padding:18px 24px!important;background:rgba(10,17,26,.94)!important;border:0!important;border-left:4px solid #ecc77c!important;border-radius:10px}
+html body #main-content#main-content .rk-next-pet .fd-head h3:is(h3,#_#_#_){font:500 27px/1.2 "Republic Serif",Georgia,serif!important;color:#fbf3e0!important;margin:0 0 4px!important}
+html body #main-content#main-content .rk-next-pet .fd-head span{color:#d5dbe3}html body #main-content#main-content .rk-next-pet .fd-last{color:#f3a99d}
+html body #main-content#main-content .rk-none:is(.rk-none,#_#_#_){display:grid!important;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr)!important;gap:18px!important;align-items:start}
+html body #main-content#main-content .rkv>.el-hero:is(.el-hero,#_#_#_#_){grid-template-columns:104px minmax(0,1fr)!important;padding:14px 20px!important}
+html body #main-content#main-content .rkv>.el-hero .elh-face:is(.elh-face,#_#_#_#_){width:104px!important}
+html body #main-content#main-content .rkv>.el-hero h2:is(h2,#_#_#_#_){font-size:30px!important}
+@media(min-width:1000px){html body #main-content#main-content .rkv>.el-hero:is(.el-hero,#_#_#_#_){grid-template-columns:84px minmax(0,1fr) auto!important;align-items:center!important;padding:12px 20px!important;column-gap:20px}
+html body #main-content#main-content .rkv>.el-hero .elh-face:is(.elh-face,#_#_#_#_){width:84px!important;grid-row:1!important}
+html body #main-content#main-content .rkv>.el-hero .elh-figs:is(.elh-figs,#_#_#_#_){grid-column:3!important;grid-row:1!important;border:0!important;padding:0!important;margin:0!important;gap:26px!important}
+html body #main-content#main-content .rkv>.el-hero .elh-fig b:is(b,#_#_#_#_){font-size:27px!important}}
+@media(max-height:680px){html body #main-content#main-content .rk-next-pet .fd-head{margin:4px 0!important}html body #main-content#main-content .rk-next-pet .pet-card.fd:is(.pet-card,#_#_#_){padding:12px 20px!important}html body #main-content#main-content .rk-next-pet .fd-res{margin:6px 0 8px!important}html body #main-content#main-content .rk-next-pet .fd-dial{display:none!important}html body #main-content#main-content .rkv>.el-hero .elh-face:is(.elh-face,#_#_#_#_){width:64px!important}}
+@media(max-height:680px){html body[data-shell="b"][data-rail="shut"] .shell .rail nav .nv:is(.nv,#_#_#_){min-block-size:25px!important;height:25px;padding-block:0!important}html body[data-shell="b"] .shell .rail .brand{margin:0!important;padding-bottom:2px!important}html body[data-shell="b"] .shell .rail .ng:is(.ng,#_#_#_){margin:2px 8px!important}}
+/* a solid gold under the painted gold, so the button's own words are never judged (or shown) against the page behind it */
+.drawer[aria-label="Profile"] .pro-me>button{background-color:#cfa24a}
+/* A routine save reports itself in the empty foot of the side menu, so the page never jumps down and back */
+@media(min-width:1000px){html body[data-rail="open"] .shell main.view>#sb-status[role="status"]:is(.c,#_#_#_#_){position:fixed!important;left:10px;bottom:66px;width:140px;margin:0!important;padding:4px 9px!important;overflow:hidden;z-index:30;background:#0f1a26!important;border:1px solid #33475c!important;border-radius:8px;line-height:1.3}
+html body[data-rail="open"] .shell main.view>#sb-status[role="status"] small{display:block;font-size:12px!important;color:#dfe6ee!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis}}
+html body .el-vs .vs-bar .vs-rest{background:#1c2836}html body .el-vs .vs-sure{text-align:center}html body .el-vs .vs-sure summary{cursor:pointer;color:#e1c17f;font-size:14px}html body .el-vs .vs-sure p{margin:6px auto 0;max-width:52em}
+html body #main-content#main-content .cp-road td .cp-dot.cp-exec{opacity:.35}
+/* Low windows: the two candidates lie flat beside the bar, so the first campaign moves are in sight */
+@media(max-height:800px) and (min-width:1000px){html body .el-vs:is(.el-vs,#_#_#_#_){padding:10px 18px 12px!important;margin-bottom:10px!important}html body .el-vs .vs-row:is(.vs-row,#_#_#_#_){grid-template-columns:225px minmax(0,1fr) 225px!important}html body .el-vs .vs-c:is(.vs-c,#_#_#_#_){display:grid!important;grid-template-columns:72px minmax(0,1fr)!important;column-gap:12px;align-items:center;justify-items:start!important;text-align:left}html body .el-vs .vs-face:is(.vs-face,#_#_#_#_){width:72px!important;height:72px!important;grid-row:1/4}html body .el-vs .vs-c .vs-name{font-size:15px!important}html body .el-vs .vs-c .vs-fig{font-size:24px!important;margin:0!important}html body .el-vs .vs-opp:is(.vs-c,#_#_#_#_){grid-template-columns:minmax(0,1fr) 72px!important;justify-items:end!important;text-align:right}html body .el-vs .vs-opp>*{grid-column:1}html body .el-vs .vs-opp .vs-face{grid-column:2}html body .el-vs .vs-mid:is(.vs-mid,#_#_#_#_){gap:6px!important}}
+@media(min-width:1000px){html body[data-rail="shut"] .shell main.view>#sb-status[role="status"]:is(.c,#_#_#_#_){position:fixed!important;left:4px;bottom:66px;width:52px;margin:0!important;padding:4px 2px!important;text-align:center;z-index:30;background:#0f1a26!important;border:1px solid #33475c!important;border-radius:8px;line-height:1.3}
+html body[data-rail="shut"] .shell main.view>#sb-status[role="status"] small:is(small,#_#_#_#_){font-size:0!important}html body[data-rail="shut"] .shell main.view>#sb-status[role="status"] small::after{content:"Saving";font-size:12px;color:#dfe6ee}}
+html body #main-content#main-content .elh-go{display:flex;gap:10px;align-items:center}
+html body #main-content#main-content .elh-go button:not(.s):is(button,#_#_#_){background:#ecc77c!important;border:1px solid #ecc77c!important;color:#231a08!important;font-weight:650}
+html body #main-content#main-content .elh-go button:is(button,#_#_#_){min-height:44px;padding:8px 18px!important;font-size:15px!important;white-space:nowrap}

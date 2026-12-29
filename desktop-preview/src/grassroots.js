@@ -51,7 +51,7 @@ function grFieldMoves(){
   ["vol","Volunteer teams",grTeamYield(org),1,0,"Send your team across the district."],
   ["firm","Petition firm",60,0,6,"Save time but lose favorability."]
  ].map(([id,title,n,slots,cash,note,growth])=>{
-  const lock=id==="vol"&&org<4?"Needs 4 volunteers":G.cap<slots?"Schedule full":G.cash<cash?"Need "+hqMoney(cash-G.cash)+" more":"";
+  const lock=id==="vol"&&org<4?"Needs 4 volunteers":G.cap<slots?"Schedule full":G.cash<cash*.98?"Need "+hqMoney(cash-G.cash)+" more":"";
   return {id,title,n:Math.round(n*balScale(grSigNeed())*runUp),slots,cash,note,lock,growth}
  })
 }
@@ -93,10 +93,11 @@ function grPetitionH(){
  const left=filingLeft(),gap=Math.max(0,need-have),pct=Math.min(100,100*have/need);
  const timing=seatOffCycle()&&seatNextYr()?"Next on the ballot "+seatNextYr():left==null||left<0?"Filing closed":left===0?"Last quarter to file":"File by "+(filQ(G.home,NEXTY())<0?"Q4 "+(NEXTY()-1):"Q"+(filQ(G.home,NEXTY())+1)+" "+NEXTY());
  const moves=grFieldMoves();
+ const plan=gap?grFieldRoute(gap):null,best=plan&&plan.ids[0];
  const row=m=>{
   const cost=[m.slots?"1 slot":"",m.cash?hqMoney(m.cash):""].filter(Boolean).join(" + ");
   const after=have+m.n;
-  return `<button type="button" data-drive="${m.id}" onclick="grPetition('${m.id}')" ${m.lock?"disabled":""}>
+  return `<button type="button" class="${m.id===best?"best":""}" data-drive="${m.id}" onclick="grPetition('${m.id}')" ${m.lock?"disabled":""}>
     <span><strong>${m.title}</strong><span>${cost}</span></span>
     <span class="fd-gain">${m.id==="vol"&&oo().org<4?"Locked":"+"+m.n}</span>
     <span class="fd-note">${m.note}</span>
@@ -104,14 +105,14 @@ function grPetitionH(){
   </button>`
  };
  return `<section class="pet-card fd" id="petition" aria-label="Petition drive">
-  <div class="fd-top"><span>${esc(sn(G.home))} · Petition drive</span><span>${timing}</span></div>
-  <div class="fd-head"><div><h3>Ballot access</h3><span>${esc(officeFor("seat").t)}</span></div>
+  <div class="fd-top"><span>Your next step</span><span${left===0?' class="fd-last"':""}>${timing}</span></div>
+  <div class="fd-head"><div><h3>${gap?`Collect ${need} signatures to run for the state legislature`:"You have enough signatures to run"}</h3><span>${gap?`${esc(sn(G.home))} asks for them before your name goes on the ballot.${left===0?" Do this before you advance.":""}`:"File as a candidate to put your name on the ballot."}</span></div>
    <span class="fd-dial" style="--fill:${pct}%"><strong>${Math.floor(pct)}%</strong></span></div>
   <div class="fd-line" role="status"><strong>${have} / ${need}</strong><span>${gap?gap+" still needed":"Target reached"}</span></div>
   <div class="fd-track" role="progressbar" aria-label="Valid signatures" aria-valuenow="${Math.min(have,need)}" aria-valuemax="${need}"><div style="width:${pct}%"></div></div>
   <div class="fd-res">You have ${G.cap} schedule slot${G.cap===1?"":"s"}, ${hqMoney(G.cash)} and ${Math.floor(oo().org)} volunteer${Math.floor(oo().org)===1?"":"s"}</div>
-  ${left==null||left<0?`<p class="fd-plan">${seatOffCycle()&&seatNextYr()?`This seat is not on the ballot in ${NEXTY()}. It is next up in ${seatNextYr()}, so petition collection for it has not opened.`:"Collection is closed for this election."}</p>`:gap?`<div class="fd-plan">${grFieldPlan(gap,moves)}</div><div class="fd-grid">${moves.map(row).join("")}</div>`:`<p>You have enough signatures. Review the office requirements before filing.</p>`}
-  <div class="fd-foot">Valid candidate signatures only. ${left!=null&&left>=0&&b.fee?"You may instead pay "+balMon(b.fee)+" at filing. ":""}${b.v?"":"This state uses an estimated game rule."}</div>
+  ${left==null||left<0?`<p class="fd-plan">${seatOffCycle()&&seatNextYr()?`This seat is not on the ballot in ${NEXTY()}. It is next up in ${seatNextYr()}, so petition collection for it has not opened.`:"Collection is closed for this election."}</p>`:gap?`<div class="fd-plan">${grFieldPlan(gap,moves)}</div><div class="fd-grid">${moves.map(row).join("")}</div>`:`<p>You have enough signatures.</p><p><button type="button" class="fd-file" onclick="cdAsk('seat')">File as a candidate</button></p>`}
+  <div class="fd-foot">${left!=null&&left>=0&&b.fee?"You may instead pay "+balMon(b.fee)+" at filing. ":""}${b.v?"":"This state uses an estimated game rule."}</div>
  </section>`
 }
 function grPetition(oid){
@@ -124,7 +125,7 @@ function grPetition(oid){
  const g=grS();
  if(m.lock){msg=m.lock;return render()}
  if(m.slots)G.cap-=m.slots;
- if(m.cash)G.cash-=m.cash;
+ if(m.cash)G.cash=Math.max(0,G.cash-m.cash);
  g.sig=(g.sig||0)+m.n;
  if(oid==="walk"){ooC("nid",1.4);ooOrg(.6)}
  if(oid==="vol")ooOrg(.4);

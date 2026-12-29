@@ -248,10 +248,10 @@ function menuH(){const pick=svSlotPick();return`<div class="svp"><div class="pan
 let LT=null,LD=null;
 /* Shared shell variants (ST.shell: 0 current, 1 Ledger, 2 Dispatch). Presentation only: reads state, never writes G. */
 const SHELLS=["Current","Ledger (labelled rail, slim bars)","Dispatch (icon rail, command strip)"];
-function shellAttrs(ni){const b=document.body;if(!b)return;const v=+ST.shell||0;if(v)b.dataset.shell=v==2?"b":"a";else delete b.dataset.shell;b.dataset.off=G&&G.off!=null?G.off:"";b.dataset.open=ni?1:0;b.dataset.rail=ST.rail===1?"open":ST.rail===0?"shut":"auto"}
+function shellAttrs(ni){const b=document.body;if(!b)return;const v=+ST.shell||0;if(v)b.dataset.shell=v==2?"b":"a";else delete b.dataset.shell;b.dataset.off=G&&G.off!=null?G.off:"";b.dataset.open=ni?1:0;b.dataset.rail=railOpenNow()?"open":"shut"}
 function shellDecH(ni){if(!(+ST.shell))return"";const w=ni?ni+(ni==1?" decision waiting":" decisions waiting"):"Desk clear";return`<button class="s dec" aria-label="${ni?w+", open your desk":"Desk clear, open your desk"}" onclick="tab='Office';PRO=null;render()" data-t="Open your desk: ${ni?ni+" matters need a decision":"nothing is waiting"}">${ic("mail",16)}<b>${ni}</b><span>${w}</span></button>`}
-/* Dispatch rail: the icon rail opens on hover; this button keeps it open (or shut) and the choice is remembered. Wide windows open it by default. */
-function railOpenNow(){return ST.rail===1||(ST.rail!==0&&innerWidth>=1700)}
+/* Dispatch rail: names show and the page makes room for them; this button folds it to icons and the choice is remembered. It never lies over the page. */
+function railOpenNow(){return ST.rail!==0}
 function shellPinH(){if(+ST.shell!==2)return"";const o=railOpenNow();return`<button class="nv rail-pin" aria-pressed="${o}" aria-label="${o?"Collapse the menu to icons":"Keep the menu open with names"}" data-t="${o?"Collapse the menu to icons":"Keep the menu open with names"}" onclick="stSet('rail',railOpenNow()?0:1)">${ic("pin",19)}<span>${o?"Collapse menu":"Keep menu open"}</span></button>`}
 function render(){
  const s=snap();render0();

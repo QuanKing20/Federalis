@@ -2,19 +2,19 @@
 
 This file is made by `node tools/qa/screens/checklist.js` from `docs/screens/checklist.json`. Change the JSON, not this file.
 
-**Done: 16 of 218 screens.** Photographed and scored: 186. Known but not photographed yet: 32. The game is not finished while any screen is open.
+**Done: 46 of 218 screens.** Photographed and scored: 186. Known but not photographed yet: 32. The game is not finished while any screen is open.
 
 Scores: 4 polished, 3 good, 2 usable but weak, 1 poor, 0 broken. The score is for the worse of 1440x900 and 1280x720. "First" is the score before any work. "Final" comes from a fresh reviewer who did not do the work. A screen is done only with an after picture and a final score of 3 or more, also when its first score was already 3.
 
-Now: 0 screens score below 1, 8 from 1 to 1.5, 117 from 2 to 2.5, 61 at 3 or more.
+Now: 0 screens score below 1, 1 from 1 to 1.5, 106 from 2 to 2.5, 79 at 3 or more.
 
 Pictures were taken through the real launcher. The new-career steps were clicked through by a script pressing the shipped buttons. The other careers were started by a script and moved forward with the game's own advance button; governor, president and U.S. senator were also put in office by the script. No whole career has been played by hand for this list yet. The Portrait to Review steps of a new career are being reworked in another piece of work and are only scored here.
 
 ## Next three
 
-1. **People: President** (1.5). The banner shows the wrong people: on the U.S. House tab it says '99 colleagues' and pictures Speaker Mahoney and Ohio state committee chairs, while the list below says 435 colleagues and Speaker Omar Thatcher.
-2. **People: Year 4** (1.5). The Your Circle chart is broken at the bottom: the one strained person is cut in half and has no name, so the player cannot tell who it is.
-3. **Elections: Withdraw question** (1.5). The withdraw confirmation is not in the first view at either size: it starts about 1,200 px down the page, so pressing Withdraw can look as if nothing useful happened.
+1. **Older layouts: Menu and bars, Dispatch** (1.5). The opened side menu lies on top of the page and covers the portrait, the player's name in the top bar and the start of every item in the Waiting on you list.
+2. **Start: Settings, "Other page layouts" open** (2). At 1280x720 the Back button lies over the Settings heading as the page scrolls, so the two collide.
+3. **Start: Goodbye screen** (2). The farewell screen is a few lines on a blank dark background with no art, so the game ends on its plainest screen.
 
 ## Start
 
@@ -52,10 +52,10 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| First quarter, no laws yet | [before](screens/before/empty-laws.webp) | 2 | – | The page contradicts itself: the top panel says 5 bills are before the legislature, while the list below is headed 2 bills not yet law. | to do |
-| Citizen | [before](screens/before/laws-citizen.webp) | 2 | – | At 1280x720 the first view is a legend of eight labels for laws that do not exist; the Draft a bill and See bills buttons and the real list of bills are out of sight. | to do |
-| Legislator | [before](screens/before/laws-legislator.webp) | 2 | – | At 1280x720 the first view is a legend of eight labels for laws that do not exist; the Draft a bill and See bills buttons and the real list of bills are out of sight. | to do |
-| President | [before](screens/before/laws-president.webp) | 1.5 | – | A president is shown 'The lawbook · Ohio' and 'No law is in force in Ohio', while the list underneath is all U.S. House and Senate bills. | to do |
+| First quarter, no laws yet | [before](screens/before/empty-laws.webp) · [after](screens/after/empty-laws.webp) | 2 | 3 | The bill count is right and the label list is folded away. | done |
+| Citizen | [before](screens/before/laws-citizen.webp) · [after](screens/after/laws-citizen.webp) | 2 | 3 | Plain empty state, then bills on the way and rules in force. | done |
+| Legislator | [before](screens/before/laws-legislator.webp) · [after](screens/after/laws-legislator.webp) | 2 | 3 | Plain empty state first, then bills on the way and rules in force. | done |
+| President | [before](screens/before/laws-president.webp) · [after](screens/after/laws-president.webp) | 1.5 | 3 | Now about the United States, with the bills before Congress. | done |
 | After one term | [before](screens/before/laws-later.webp) | 3 | – | The law shown first is a poor example, with little to say, while the two laws being challenged in court get no lead or link at the top. | to do |
 | Year 4 | [before](screens/before/laws-year4.webp) | 2.5 | – | The long table leaves the right side empty for more than half the page, about 1,200 pixels, under a short detail panel. | to do |
 
@@ -64,14 +64,14 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
 | First quarter, nothing recorded yet | [before](screens/before/empty-history.webp) | 3 | – | At 1280x720 the four action buttons (Draft a bill and so on) are below the fold. | to do |
-| Citizen | [before](screens/before/history-citizen.webp) | 2 | – | The text says approval 'stood at 50% when your service ended' and draws an approval line, but this player is a private citizen who has never held office. | to do |
-| Legislator | [before](screens/before/history-legislator.webp) | 3 | – | The nearly flat approval chart takes half the 1440 view and says little this early in a career. | to do |
-| Governor | [before](screens/before/history-governor.webp) | 3 | – | The nearly flat approval chart takes half the 1440 view and says little this early in a career. | to do |
-| President | [before](screens/before/history-president.webp) | 3 | – | The nearly flat approval chart takes half the 1440 view and says little this early in a career. | to do |
-| Former official | [before](screens/before/history-former.webp) | 2.5 | – | The chart line carries on and rises after the player left office, although the text above it says there is no job approval now. | to do |
-| After one term | [before](screens/before/history-after-term.webp) | 2.5 | – | The approval chart is nearly flat and takes most of the first view, saying little for the space it uses. | to do |
-| Year 4 | [before](screens/before/history-year4.webp) | 2.5 | – | The totals row is cut in half by the bottom bar at 1440 and fully off screen at 1280. | to do |
-| The world | [before](screens/before/history-world.webp) | 2 | – | The search and filters that control the list are at the very bottom of a long page, so the player sees '3 matching entries' with no sign of what they match. | to do |
+| Citizen | [before](screens/before/history-citizen.webp) | 2 | 2.5 | Mostly empty career panel; offers a citizen "Draft a bill" | to do |
+| Legislator | [before](screens/before/history-legislator.webp) | 3 | 2.5 | Stretched flat chart | to do |
+| Governor | [before](screens/before/history-governor.webp) | 3 | 2.5 | Stretched flat chart; "No race won yet" for an elected governor | to do |
+| President | [before](screens/before/history-president.webp) | 3 | 2.5 | Stretched flat chart; "President, Ohio" | to do |
+| Former official | [before](screens/before/history-former.webp) | 2.5 | 2.5 | Ragged filters and an empty milestones box | to do |
+| After one term | [before](screens/before/history-after-term.webp) | 2.5 | 2.5 | Flat chart; filter buttons in ragged rows | to do |
+| Year 4 | [before](screens/before/history-year4.webp) | 2.5 | 2.5 | Tall dead band in the timeline; a bill both "passed" and "failed"  | to do |
+| The world | [before](screens/before/history-world.webp) | 2 | 2 | The filter form takes the first view; developer wording | to do |
 
 ## Drafting
 
@@ -82,9 +82,9 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Legislator | [before](screens/before/draft-legislator.webp) | 2.5 | – | At 1280x720 all three 'Use this bill' buttons are below the bottom bar, so the main action is not visible. | to do |
 | Governor | [before](screens/before/draft-governor.webp) | 2 | – | At 1280x720 the starter cards are cut off before the vote counts and 'Use this bill' buttons, so the player sees no action at all. | to do |
 | President | [before](screens/before/draft-president.webp) | 2 | – | At 1280x720 the starter cards are cut off before the vote counts and 'Use this bill' buttons, so the player sees no action at all. | to do |
-| After "Use this bill" | [before](screens/before/draft-loaded.webp) | 1.5 | – | After pressing 'Use this bill' nothing visible changes except a small pop-up: the loaded text and the Analyze button it tells you to press are out of sight at both sizes. | to do |
-| Analysis | [before](screens/before/draft-analysis.webp) | 2 | – | At 1280x720 the first view shows no analysis at all, only the starter cards again, so a player who pressed Analyze sees no result. | to do |
-| Final check before filing | [before](screens/before/draft-filing-sheet.webp) | 2 | – | At 1440x900 the final check and its File this bill button are not in view; they sit about 1,900 pixels down, under the whole drafting page. | to do |
+| After "Use this bill" | [before](screens/before/draft-loaded.webp) · [after](screens/after/draft-loaded.webp) | 1.5 | 3 | The bill opens in view with one gold button for the next step. | done |
+| Analysis | [before](screens/before/draft-analysis.webp) · [after](screens/after/draft-analysis.webp) | 2 | 3 | Price, vote count and the next button come first. | done |
+| Final check before filing | [before](screens/before/draft-filing-sheet.webp) · [after](screens/after/draft-filing-sheet.webp) | 2 | 3.5 | The last check opens at the top with the filing button in view. | done |
 | Text the desk cannot use | [before](screens/before/draft-rejected-text.webp) | 2 | – | The rejection is easy to miss: at 1440x900 it is a plain white line near the bottom of a side panel, and at 1280x720 it is not in view at all except for a grayed-out button. | to do |
 | Empty page | [before](screens/before/draft-blank.webp) | 2.5 | – | At 1280x720 all three 'Use this bill' buttons are below the bottom bar and the first card's vote count is cut, so the main action is not visible. | to do |
 
@@ -144,19 +144,19 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/office-citizen.webp) | 2.5 | – | The first decision sits below the fold at both sizes ('What needs a decision' is cut off at 1440 and unseen at 1280) while a nearly empty timeline fills the middle of the window. | to do |
-| Community organizer | [before](screens/before/office-organizer.webp) | 2.5 | – | The three waiting decisions start below the fold at both sizes, while a nearly empty timeline fills the middle of the first view. | to do |
-| Legislator, first quarter | [before](screens/before/office-first-quarter.webp) | 3 | – | The page says 'nothing to do' three times in the first view ('Waiting on you 0', 'Desk clear', 'Nothing waits on your answer') before offering the four starting actions. | to do |
-| Legislator, first year | [before](screens/before/office-legislator.webp) | 2.5 | – | At 1280x720 the choices for the open request are cut off at their titles, so the player cannot see what each one does. | to do |
-| Legislator, year 4 | [before](screens/before/office-year4.webp) | 3 | – | The left half of the page is empty for more than a screen under 'Desk file' while the right column carries everything. | to do |
-| U.S. senator | [before](screens/before/office-senator.webp) | 2.5 | – | At 1280x720 a close vote must be decided but none of the voting choices is visible; only the top edge of the boxes shows above the bar. | to do |
-| Governor | [before](screens/before/office-governor.webp) | 2.5 | – | Ten waiting items run down a narrow list about a thousand pixels long while the paper beside it ends early, leaving a big hole that shows only blurred background. | to do |
-| Governor, a bill to sign | [before](screens/before/office-governor-bill-waiting.webp) | 2.5 | – | The bill waiting for signature is fifth in the list with no deadline, cut off at 1440 and invisible at 1280, while the page opens on optional orders instead. | to do |
-| Governor, a busy quarter | [before](screens/before/office-governor-later.webp) | 2.5 | – | Thirteen waiting items make one very long narrow list, and next to it more than a screen height is empty blurred background. | to do |
-| President | [before](screens/before/office-president.webp) | 2.5 | – | The page opens on item 3, optional orders in legal shorthand, while two matters marked 'before advancing' wait above it, and at 1280 the selected item is cut by the bottom bar. | to do |
-| President, a bill to sign | [before](screens/before/office-president-bill-waiting.webp) | 2.5 | – | The Health Access Act waiting for signature is seventh in a thirteen-item list, out of sight at both sizes, while the page opens on optional orders at item 5. | to do |
-| President, a busy quarter | [before](screens/before/office-president-later.webp) | 2.5 | – | The waiting count disagrees with itself in one view: 13 in the list heading, 14 in the side menu and bottom bar. | to do |
-| Former official | [before](screens/before/office-former.webp) | 2.5 | – | At 1280x720 none of the choices for the open decision are visible: a seven-line paragraph and the big banner push them below the bar. | to do |
+| Citizen | [before](screens/before/office-citizen.webp) | 2.5 | 2.5 | Empty platform box; no cream decision sheet | to do |
+| Community organizer | [before](screens/before/office-organizer.webp) | 2.5 | 2.5 | Empty platform box; no cream decision sheet | to do |
+| Legislator, first quarter | [before](screens/before/office-first-quarter.webp) · [after](screens/after/office-first-quarter.webp) | 3 | 3 | The fourth card drops alone onto a second row at 1280 | done |
+| Legislator, first year | [before](screens/before/office-legislator.webp) · [after](screens/after/office-legislator.webp) | 2.5 | 3 | The left list is long | done |
+| Legislator, year 4 | [before](screens/before/office-year4.webp) · [after](screens/after/office-year4.webp) | 3 | 3 | Header is crowded at 1280 | done |
+| U.S. senator | [before](screens/before/office-senator.webp) · [after](screens/after/office-senator.webp) | 2.5 | 3 | The answers start at the fold at 1280 | done |
+| Governor | [before](screens/before/office-governor.webp) | 2.5 | 3 | Score again once PR 1052 joins | to do |
+| Governor, a bill to sign | [before](screens/before/office-governor-bill-waiting.webp) | 2.5 | 2.5 | The waiting bill is fifth in the list; score again after PR 1052 | to do |
+| Governor, a busy quarter | [before](screens/before/office-governor-later.webp) | 2.5 | 2.5 | Two waiting bills are fifth and sixth; score again after PR 1052 | to do |
+| President | [before](screens/before/office-president.webp) | 2.5 | 3 | Score again once PR 1052 joins | to do |
+| President, a bill to sign | [before](screens/before/office-president-bill-waiting.webp) | 2.5 | 2.5 | The waiting bill is seventh; score again after PR 1052 | to do |
+| President, a busy quarter | [before](screens/before/office-president-later.webp) | 2.5 | 2.5 | Counts disagree, 14 and 13; score again after PR 1052 | to do |
+| Former official | [before](screens/before/office-former.webp) · [after](screens/after/office-former.webp) | 2.5 | 3 | The locked run card does not look locked | done |
 | A request told in confidence | none | – | – |  | not photographed yet |
 | A roll call you must vote on | none | – | – |  | not photographed yet |
 
@@ -164,28 +164,28 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/stories-citizen.webp) · [after](screens/after/stories-citizen.webp) | 2.5 | 3 | Rebuilt around the open decision (PR 1116). Left over: three stories elsewhere tell the same tale. | done |
-| Community organizer | [before](screens/before/stories-organizer.webp) | 2 | – | The first file has no headline: it opens with a grey label and a plain sentence, so the most important card looks weaker than the one below it. | to do |
-| Legislator | [before](screens/before/stories-legislator.webp) · [after](screens/after/stories-legislator.webp) | 2 | 3 | Rebuilt around the open decision (PR 1116). Left over: "your own staff" is offered with 0 staff. | done |
-| Right after a choice | [before](screens/before/stories-after-choice.webp) · [after](screens/after/stories-after-choice.webp) | 3 | 3.5 | What was said, what changed and what it cost, with one Done button (PR 1116). | done |
-| Legislator, year 4 | [before](screens/before/stories-year4.webp) | 2.5 | – | The four choices in the first file sit in oversized boxes that are more than half empty, so at 1280 the last two are cut to their titles. | to do |
-| U.S. senator | [before](screens/before/stories-senator.webp) · [after](screens/after/stories-senator.webp) | 2.5 | 3 | Rebuilt around the open decision (PR 1116). Left over: a federal case is tagged "Your state". | done |
-| Governor | [before](screens/before/stories-governor.webp) · [after](screens/after/stories-governor.webp) | 2 | 3 | Rebuilt around the open decision (PR 1116). Left over: two near-identical constituent cases in a row. | done |
-| President | [before](screens/before/stories-president.webp) | 2.5 | – | The page is a very long stack of four files in which most choice boxes are tall and nearly empty, many with only 'Reading who this touches...'. | to do |
-| Former official | [before](screens/before/stories-former.webp) | 2.5 | – | At 1280x720 the first view is a wall of four paragraphs with no choice visible at all. | to do |
+| Citizen | [before](screens/before/stories-citizen.webp) · [after](screens/after/stories-citizen.webp) | 2.5 | 2.5 | 13 options in a ragged grid; four near-identical plant stories | to do |
+| Community organizer | [before](screens/before/stories-organizer.webp) · [after](screens/after/stories-organizer.webp) | 2 | 3 | Blank right half beside two options | done |
+| Legislator | [before](screens/before/stories-legislator.webp) · [after](screens/after/stories-legislator.webp) | 2 | 3 | Empty hole under a locked option | done |
+| Right after a choice | [before](screens/before/stories-after-choice.webp) · [after](screens/after/stories-after-choice.webp) | 3 | 3 | The next card starts right at the fold | done |
+| Legislator, year 4 | [before](screens/before/stories-year4.webp) · [after](screens/after/stories-year4.webp) | 2.5 | 3 | Second card is cut by the fold at 1280 | done |
+| U.S. senator | [before](screens/before/stories-senator.webp) · [after](screens/after/stories-senator.webp) | 2.5 | 3 | Empty hole under a locked option | done |
+| Governor | [before](screens/before/stories-governor.webp) · [after](screens/after/stories-governor.webp) | 2 | 3 | Option boxes have uneven heights | done |
+| President | [before](screens/before/stories-president.webp) · [after](screens/after/stories-president.webp) | 2.5 | 3 | Cost tags differ between options | done |
+| Former official | [before](screens/before/stories-former.webp) | 2.5 | 2.5 | Ragged option grid with holes | to do |
 
 ## Executive
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Seen by a citizen | [before](screens/before/executive-citizen.webp) | 3 | – | At 1280x720 the banner takes half the window, so only three of the seven cabinet cards show in full and the next row is cut by the bottom bar. | to do |
-| Seen by a legislator | [before](screens/before/executive-legislator.webp) | 3 | – | At 1280x720 the banner takes half the window, so only three of seven cabinet cards show in full. | to do |
-| Governor | [before](screens/before/executive-governor.webp) | 2.5 | – | At 1280x720 the first decision shows only the headings of two choices; the third choice and all consequences are below the fold, under a tall title banner and an 'all quiet' strip. | to do |
-| Governor, bills to sign | [before](screens/before/executive-governor-bill-waiting.webp) | 3 | – | At 1280x720 the Sign and Veto buttons are cut off by the bottom bar, so the one thing to do here needs a scroll. | to do |
-| Governor, every section open | [before](screens/before/executive-governor-all-open.webp) | 2.5 | – | With the levers open, everything is squeezed into a narrow right column that runs about a screen and a half past the rest of the page beside empty space. | to do |
-| President | [before](screens/before/executive-president.webp) | 2.5 | – | At 1280x720 the choices for the first decision are cut off after one line, and the third choice is out of sight. | to do |
-| President, bills to sign | [before](screens/before/executive-president-bill-waiting.webp) | 3 | – | Large blank cream area at the lower left of the signing sheet while the vote figures and choices are squeezed into the right half. | to do |
-| President, every section open | [before](screens/before/executive-president-all-open.webp) | 2 | – | The opened levers form a narrow small-print column about two screens longer than the rest of the page, with the whole area to its left empty. | to do |
+| Seen by a citizen | [before](screens/before/executive-citizen.webp) · [after](screens/after/executive-citizen.webp) | 3 | 3 | Party badges wrap unevenly at 1280 | done |
+| Seen by a legislator | [before](screens/before/executive-legislator.webp) · [after](screens/after/executive-legislator.webp) | 3 | 3 | Party badges wrap unevenly at 1280 | done |
+| Governor | [before](screens/before/executive-governor.webp) · [after](screens/after/executive-governor.webp) | 2.5 | 3 | One open decision fills the window at 1280 | done |
+| Governor, bills to sign | [before](screens/before/executive-governor-bill-waiting.webp) · [after](screens/after/executive-governor-bill-waiting.webp) | 3 | 3.5 | The sponsor shows initials instead of a portrait | done |
+| Governor, every section open | [before](screens/before/executive-governor-all-open.webp) | 2.5 | 2.5 | Levers are a long column of small dim text | to do |
+| President | [before](screens/before/executive-president.webp) | 2.5 | 2.5 | Says "legislature" for Congress; every answer shows the same effect | to do |
+| President, bills to sign | [before](screens/before/executive-president-bill-waiting.webp) · [after](screens/after/executive-president-bill-waiting.webp) | 3 | 3 | The next section is cut by the bottom bar at 1280 | done |
+| President, every section open | [before](screens/before/executive-president-all-open.webp) | 2 | 2.5 | Long small-text levers list; says "legislature" for Congress | to do |
 | Choosing a department head | none | – | – |  | not photographed yet |
 | Budget sent, passed or refused | none | – | – |  | not photographed yet |
 | A crisis | none | – | – |  | not photographed yet |
@@ -195,29 +195,29 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/people-citizen.webp) | 2 | – | At 1280x720 the banner, portraits and filters use up the first 460 px, so only one of the 99 people is visible in the list. | to do |
-| Legislator | [before](screens/before/people-legislator.webp) · [after](screens/after/people-legislator.webp) | 2.5 | 3 | Rebuilt list and leaders strip (PR 1116). Left over: only three rows fit at 1280x720. | done |
-| President | [before](screens/before/people-president.webp) | 1.5 | – | The banner shows the wrong people: on the U.S. House tab it says '99 colleagues' and pictures Speaker Mahoney and Ohio state committee chairs, while the list below says 435 colleagues and Speaker Omar Thatcher. | to do |
-| State Senate list | [before](screens/before/people-senate.webp) | 2 | – | The banner portraits do not match the tab: State Senate is open, but the strip still shows the House Speaker, the House minority leader and House chairs. | to do |
-| Former officials and candidates | [before](screens/before/people-former.webp) | 2 | – | The page is mostly empty: one or two cards hug the left edge and about two thirds of the width is bare background, all the way down. | to do |
-| Search with no match | [before](screens/before/people-no-match.webp) · [after](screens/after/people-no-match.webp) | 2.5 | 3 | Says what was searched and offers one way out (PR 1116). Left over: the rest of the page is blank. | done |
-| Year 4 | [before](screens/before/people-year4.webp) | 1.5 | – | The Your Circle chart is broken at the bottom: the one strained person is cut in half and has no name, so the player cannot tell who it is. | to do |
+| Citizen | [before](screens/before/people-citizen.webp) | 2 | 2.5 | Initials tiles beside painted portraits; few rows fit at 1280 | to do |
+| Legislator | [before](screens/before/people-legislator.webp) · [after](screens/after/people-legislator.webp) | 2.5 | 3 | Only about four rows show at 1280 | done |
+| President | [before](screens/before/people-president.webp) | 1.5 | 2.5 | Initials tiles beside painted portraits | to do |
+| State Senate list | [before](screens/before/people-senate.webp) | 2 | 2.5 | Initials tiles beside painted portraits | to do |
+| Former officials and candidates | [before](screens/before/people-former.webp) | 2 | 2.5 | Lower half is empty; the bars have no label | to do |
+| Search with no match | [before](screens/before/people-no-match.webp) · [after](screens/after/people-no-match.webp) | 2.5 | 3 | Large blank area beside the empty result | done |
+| Year 4 | [before](screens/before/people-year4.webp) | 1.5 | 2.5 | Only three rows show at 1280; "neutral" contradicts "3 lean your way" | to do |
 
 ## Elections
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/elections-citizen.webp) | 2 | – | Filing closes this quarter, but the first view never says so clearly: the warning and the petition buttons sit below the fold, so a player could press Advance and miss the race. | to do |
-| Community organizer | [before](screens/before/elections-organizer.webp) | 2 | – | The headline tells an unelected organizer 'Your next chance: President, 2028', which the page itself calls a long shot further down, while the realistic state seat closes for filing this quarter and that warning is below the fold. | to do |
-| Legislator | [before](screens/before/elections-legislator.webp) | 2.5 | – | The first view shows a poll but none of the campaign actions; the only page buttons in sight are 'Exploring another office' and 'Withdraw from the race', and at 1280 the bottom bar cuts into them. | to do |
+| Citizen | [before](screens/before/elections-citizen.webp) · [after](screens/after/elections-citizen.webp) | 2 | 3 | The countdown gives no exact date | done |
+| Community organizer | [before](screens/before/elections-organizer.webp) · [after](screens/after/elections-organizer.webp) | 2 | 3 | The countdown gives no exact date | done |
+| Legislator | [before](screens/before/elections-legislator.webp) · [after](screens/after/elections-legislator.webp) | 2.5 | 3 | The primary countdown is shown twice | done |
 | Primary campaign | [before](screens/before/elections-primary.webp) | 2.5 | – | Campaign actions are all below the fold; at 1280 the first view ends on a collapsed 'review filing, switch office or withdraw' bar. | to do |
 | General election campaign | [before](screens/before/elections-general.webp) | 2.5 | – | The election is one quarter away, yet every campaign action is below the fold; at 1280 the first view ends on a collapsed 'switch office or withdraw' bar. | to do |
 | After election night | [before](screens/before/elections-after-night.webp) | 3 | – | The last line, 'Your record and your promises are on the table again; the next race starts from here', is vague and does not tell the player what to do next. | to do |
 | Exploring another office | [before](screens/before/elections-other-office.webp) | 2 | – | After asking to explore another office, the choices are barely in view: at 1440 the cards are cut in half and at 1280 not one card can be seen. | to do |
-| Withdraw question | [before](screens/before/elections-withdraw.webp) | 1.5 | – | The withdraw confirmation is not in the first view at either size: it starts about 1,200 px down the page, so pressing Withdraw can look as if nothing useful happened. | to do |
-| U.S. senator | [before](screens/before/elections-senator.webp) | 2 | – | The election date contradicts itself: the page says your seat is on the 2028 ballot, while the bottom bar says 'Your election: Q4 2030' and the Road Ahead table shows no Senate race in 2028. | to do |
-| Governor | [before](screens/before/elections-governor.webp) | 2 | – | The page contradicts itself: the Road Ahead table says the legislative seat and U.S. House are 'Within reach', while the cards below say they are not open because 'You hold executive office'. | to do |
-| President | [before](screens/before/elections-president.webp) | 2 | – | A long stretch lower down uses only the left half: rivals, endorsements and battleground states are stacked in one column beside more than a full screen of empty space. | to do |
+| Withdraw question | [before](screens/before/elections-withdraw.webp) · [after](screens/after/elections-withdraw.webp) | 1.5 | 3 | The card under the question repeats part of it | done |
+| U.S. senator | [before](screens/before/elections-senator.webp) · [after](screens/after/elections-senator.webp) | 2 | 3 | The primary countdown is shown twice | done |
+| Governor | [before](screens/before/elections-governor.webp) · [after](screens/after/elections-governor.webp) | 2 | 3 | Most of the office table is below the fold at 1280 | done |
+| President | [before](screens/before/elections-president.webp) · [after](screens/after/elections-president.webp) | 2 | 3 | The campaign trail starts at the fold | done |
 | Former official | [before](screens/before/elections-former.webp) | 2 | – | Nothing in the first view can be acted on: it is a banner and an eligibility table, and the gold petition button is at the very bottom of a page nearly four screens long. | to do |
 | Question before you declare for an office | none | – | – |  | not photographed yet |
 | Petition drive in progress | none | – | – |  | not photographed yet |
@@ -247,11 +247,11 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/courts-citizen.webp) | 3 | – | The first view gives nothing to do or decide: a big banner says no law is challenged, then a roster of justices follows. | to do |
-| Legislator (state courts) | [before](screens/before/courts-legislator.webp) | 3 | – | The first view gives nothing to do or decide: a big banner says no law is challenged, then a roster of judges follows. | to do |
-| Federal courts | [before](screens/before/courts-federal.webp) | 3 | – | The first view gives nothing to do or decide: a big banner says no law is challenged, then a roster of justices follows. | to do |
-| Governor | [before](screens/before/courts-governor.webp) | 3 | – | The first view gives a governor nothing to do: a big banner says no law is challenged, then a roster of judges with no word on the governor's own power over the court. | to do |
-| President | [before](screens/before/courts-president.webp) | 3 | – | The first view gives a president nothing to do and does not mention the power to nominate; that is only hinted in a small Nominees box about 1,400 pixels down. | to do |
+| Citizen | [before](screens/before/courts-citizen.webp) | 3 | 2.5 | Names break into three lines at 1280 | to do |
+| Legislator (state courts) | [before](screens/before/courts-legislator.webp) · [after](screens/after/courts-legislator.webp) | 3 | 3 | Two names are centered while the rest are left-aligned | done |
+| Federal courts | [before](screens/before/courts-federal.webp) | 3 | 2.5 | Names break into three lines at 1280 | to do |
+| Governor | [before](screens/before/courts-governor.webp) · [after](screens/after/courts-governor.webp) | 3 | 3 | One name is centered while the rest are left-aligned | done |
+| President | [before](screens/before/courts-president.webp) | 3 | 2.5 | Names break into three lines; two near-empty panels | to do |
 | A case in progress | none | – | – |  | not photographed yet |
 | A seat to fill, as governor or president | none | – | – |  | not photographed yet |
 
@@ -329,8 +329,8 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Elections, Original | [before](screens/before/old-elections-0.webp) | 2 | – | The things you can do, such as fundraising and appearances, sit about two screens down a very long page, and the first view has no campaign action. | to do |
 | Elections, standings sheet | [before](screens/before/old-elections-2.webp) | 2 | – | The full page is over 4,200 pixels long and has a huge empty hole under the tan polling sheet while the action list runs on beside it. | to do |
 | Elections, terrain desk | [before](screens/before/old-elections-3.webp) | 2 | – | The full page is over 4,200 pixels long with a big empty hole under the nomination card, and no campaign action shows in the first view. | to do |
-| Nation, A | [before](screens/before/old-state-nat1.webp) | 1.5 | – | The whole right third of the page is empty, and the map this page is about is squeezed into a tiny box below the fold (not visible at all at 1280). | to do |
-| Nation, B | [before](screens/before/old-state-nat2.webp) | 1.5 | – | The whole right third of the page is empty, and the state tiles are squeezed into a tiny box below the fold (not visible at all at 1280). | to do |
+| Nation, A | [before](screens/before/old-state-nat1.webp) · [after](screens/after/old-state-nat1.webp) | 1.5 | 3 | State labels are small | done |
+| Nation, B | [before](screens/before/old-state-nat2.webp) · [after](screens/after/old-state-nat2.webp) | 1.5 | 3 | Middle colors are close to each other | done |
 | Economy, A and B | [before](screens/before/old-economy-nat1.webp) | 2 | – | The main chart is a flat line at the bottom of a large empty dark box, leaving a hole in the middle of the first view, and at 1280 the chart is below the fold. | to do |
 | Energy, A and B | [before](screens/before/old-energy-nat1.webp) | 2.5 | – | The flat clip-art row of plants in the header looks childish beside the painted background and takes a large share of the first view. | to do |
 | Justice, A and B | [before](screens/before/old-justice-nat1.webp) | 2.5 | – | The buttons that let you act, Draft a justice bill, are at the very bottom of a page more than two screens long, with no pointer to them at the top. | to do |
