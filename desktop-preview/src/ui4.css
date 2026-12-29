@@ -4508,9 +4508,9 @@ html body #main-content#main-content[data-screen="Elections"] .rk-fine:is(small,
 html body #main-content#main-content[data-screen="Elections"] .rk-stage .rk-fine:is(small,p,div,span,#_#_#_){color:#cdd6de!important;font-weight:400!important;font-size:13px!important}
 /* A money button that cannot be used looks it */
 html body #main-content#main-content[data-screen="Elections"] :is(.rk-mv-b,.el-op-ctl) button:disabled:is(button,#_#_#_){opacity:.55!important;cursor:not-allowed!important}
-/* People to choose between, on the older paper cards */
-html body #main-content#main-content .pp .pp-n:is(b,#_#_#_){color:#1b1710!important}
-html body #main-content#main-content .pp .pp-want:is(p,#_#_#_){color:#3d3323!important}
+/* People to choose between, on paper cards (inbox and Office desk); the cards on Stories are dark and keep their light ink */
+html body #main-content#main-content :is(.it,.office-ask) .pp .pp-n:is(b,#_#_#_){color:#1b1710!important}
+html body #main-content#main-content :is(.it,.office-ask) .pp .pp-want:is(p,#_#_#_){color:#3d3323!important}
 /* Older Chamber layout */
 html body #main-content#main-content[data-screen="Legislature"] .lg1-low>.lg1-cell:is(section,#_#_#_){align-self:start!important;height:auto!important}
 html body #main-content#main-content[data-screen="Legislature"] :is(.lg1-cell,.lg2-notices) td:last-child{white-space:nowrap}
