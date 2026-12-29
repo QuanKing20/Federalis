@@ -11,6 +11,7 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - **Leaders over 24 years:** from year 13 on the last 18 paintings of each kind are held for leaders, rivals and allies (`CAST.KEEPL`); 15 years before any reuse stands. Measured in docs/research/portrait-casting.md.
 - **Review of 6227dfcbc:** History's four first cards follow the width of their column; "0 / 0" stays on one line; Choose never covers a plan's title.
 - **A preview changed the game:** trying a minimum-wage bill on a copy wrote the copy's wage (`p.at`) into the real bill, so opening its campaign changed the career. Only a real state may set it now (policy.js; looks-apart-1228).
+- **Windows under 900 px wide** (`small-window.css`, last in the page): People shows five names instead of one at 778x745 (filters on request, the strip of leaders repeats the list and is hidden); on Stories up to a few waiting stories stand in a row above the open one. Tests: `small-window-1229`.
 - Known simplification: running in the district next door means the player moves there; Congress uses the six generic committees.
 
 ## 2026-12-29: seventh pass (`claude/project-thread-glmreb`)
