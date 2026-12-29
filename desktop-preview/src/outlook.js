@@ -86,7 +86,7 @@ const CXL_PRJ={hear:"Win the site yourself, in front of the neighbors. If it goe
   cut:"Stay inside the money you have. It will be smaller, and less likely to open.",kit:"Change minds one at a time, so fewer people stand in the way at the opening.",rally:"Outnumber the opponents at the next meeting. A thin turnout helps them.",push:"Save the quarter. The opponents stay opponents, and the opening gets harder.",
   share:"Share the credit. It helps the opening, and they will remember it if the project opens.",own:"Keep the credit with the people who did the work. It helps the opening a little less."};
 const CXL={
- "frc/0:deploy":"Push the rival back with force. It costs billions, wears on readiness and starts the 60-day clock.","frc/0:sanction":"Squeeze the rival without troops. Prices rise at home, and allies like it less.",
+ "frc/0:deploy":"Push the rival back with force. It costs billions, wears on readiness and starts the 60-day limit on fighting without Congress.","frc/0:sanction":"Squeeze the rival without troops. Prices rise at home, and allies like it less.",
  "frc/0:talks":"Calm things down and keep allies close. It works better the more they trust you.","frc/0:intel":"Find out whether the reports are right before you act. The crisis grows while you wait.",
  "exec/ctarg:a_text":"Tell the judges the words of the law allow it. Works best on judges who read the text closely.","exec/ctarg:a_purp":"Tell the judges what the law is for and what happens without it. Works best on judges who weigh results.",
  "pgv/0:~":"The governor hears nothing back. They will hold it against you next quarter, and may say so in public.",

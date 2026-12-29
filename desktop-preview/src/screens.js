@@ -764,7 +764,7 @@ function peopleCoalitionH(M){
  const last=mem.sort((a,b)=>b.e.q-a.e.q).slice(0,4);
  if(!dealt.length&&!allies.length&&!rivals.length)return""; // the page head already counts nobody friendly and nobody wary
  return `<div class="people-coalition" aria-label="Coalition and opposition">
-  ${dealt.length?`<div><small class="command-kicker">${best.rel>=15?"Most trusted":"Closest so far"}</small><b>${esc(best.nm)}</b><small class="m">${esc(relLbl(best))} · ${msign(Number(best.rel)||0)}${Math.abs(Number(best.rel)||0)}</small></div>
+  ${dealt.length?`<div><small class="command-kicker">${best.rel>=15?"Most trusted":"Closest so far"}</small><b>${esc(best.nm)}</b><small class="m">${esc(relLbl(best))}</small></div>
   ${worst.id!==best.id&&worst.rel<0?`<div><small class="command-kicker">Coolest toward you</small><b>${esc(worst.nm)}</b><small class="m">${esc(relLbl(worst))} · ${msign(Number(worst.rel)||0)}${Math.abs(Number(worst.rel)||0)}</small></div>`:""}`:`<div class="people-coalition-empty"><small class="command-kicker">No record yet</small><p class="m">Nobody in this chamber has a record with you yet. Trust stays neutral until a bill, a promise or a favor is actually on the record.</p></div>`}
   <div><small class="command-kicker">Alliances</small><b>${allies.length?allies.length:"None"}</b><small class="m">${allies.length?`declared ally${allies.length==1?"":"ies"}`:"no alliance declared"}</small></div>
   <div><small class="command-kicker">Rivalries</small><b>${rivals.length?rivals.length:"None"}</b><small class="m">${rivals.length?`rival${rivals.length==1?"":"s"} working against your bills`:"no open rivalry"}</small></div>

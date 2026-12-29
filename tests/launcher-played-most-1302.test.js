@@ -130,6 +130,11 @@ test("People, Office, Chamber and Elections: short lists, faces, folds", { timeo
       const r = await p.evaluate(() => { newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "citizen" }); for (let i = 0; i < 3; i++) { if (G.en) enClose(); G.mm = []; tick(1); } const open = shellDecH(0); G.me.gr = G.me.gr || {}; const q = balRoute; balRoute = () => ({ ok: true, b: { sig: 50 } }); const done = shellDecH(0); balRoute = q; return [open, done, shellDecH(2)].map(h => h.replace(/<[^>]+>/g, " ")); });
       assert.match(r[0], /Signatures needed/); assert.match(r[1], /Desk clear/); assert.match(r[2], /2 decisions waiting/);
     });
+    await t.test("a colleague row says where you agree or differ, the committee count is plain, and the estimate stands out", async () => {
+      const r = await p.evaluate(async () => { newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "office" }); const before = JSON.stringify(G); tab = "People"; render(); await new Promise(f => setTimeout(f, 700)); const ws = document.querySelector(".r80-ws"), g = [...document.querySelectorAll(".r80-row .r80-gnd")].map(x => x.textContent.trim()); const who = [...document.querySelectorAll(".r80-row")].length; const cols = [...document.querySelectorAll(".r80-cols>*")].filter(x => x.offsetWidth).map(x => x.innerText); const say = primFore("pres", 2028); return { norel: ws.dataset.norel, g, who, cols, same: before === JSON.stringify(G), side: document.querySelector("main.view").innerText, mv: rkWhy.toString() }; });
+      assert.equal(r.norel, "true"); assert.ok(r.who > 20); assert.ok(r.g.filter(x => /^(Agree|Differ) on [a-z]/.test(x)).length >= r.who - 1, JSON.stringify([r.who, r.g.length, r.g.filter(x => !/^(Agree|Differ) on [a-z]/.test(x))]));
+      assert.deepEqual(r.cols, ["Name", "Party", "Role", "Wing", "You and them"]); assert.equal(r.same, true, "drawing the list changes nothing"); assert.doesNotMatch(r.side, /\d+ each/i); assert.match(r.mv, /what helped you:/);
+    });
     assert.deepEqual(errs, []);
   } finally { await b.close(); g.server.close(); }
 });

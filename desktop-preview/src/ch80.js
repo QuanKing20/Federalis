@@ -77,6 +77,11 @@
     // so a location flag made the next tick see a new signature and rebuild the roster a second time.
     return JSON.stringify([d.ch, PQ, PPF, PRF, PSORT, S.hist, S.grp, S.all === capKey(d), sel, G.q == null ? "" : G.q, d.L.map(m => m.id + ":" + (m.rel || 0) + ":" + history(m) + (m.mt || (m.chk ? "k" : ""))).join(","), sel != null ? 1 : 0]);
   }
+  // where the player and this member stand closest, or, when nothing is shared, where they stand furthest apart (positions both hold in public; reads only)
+  function ground(m) {
+    if (typeof chShared !== "function") return "";
+    try { const a = /agree on (.+?)\. /.exec(chShared(m)); if (a) return `<i class="g-y"></i>Agree on ${safe(a[1])}`; const b = /furthest apart on (.+?)\. /.exec(chShared(m, 1)); return b ? `<i class="g-n"></i>Differ on ${safe(b[1])}` : ""; } catch (e) { return ""; }
+  }
   function rowHtml(m, ch, sel, i) {
     const ro = roleOf(m, ch), st = seatsOf(m, ch), p = party(m);
     return `<li><button type="button" class="r80-row${sel === m.id ? " on" : ""}${ro ? " r80-lead-" + ro.k : ""}" data-r80-row="${m.id}" data-person="${m.id}" data-party="${p}" data-trust="${m.rv ? "rival" : personTrust(m)}" aria-pressed="${sel === m.id}" tabindex="${i === 0 ? 0 : -1}" onclick="S80open(${Number(m.id)})">` +
@@ -84,7 +89,7 @@
       `<span class="r80-party" data-party="${p}"><i>${p}</i>${partyWord(p)}</span>` +
       `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}" title="${safe(ro.t)}">${safe(/^Chair, .{17,}/.test(ro.t) ? ro.t.split(" & ")[0] : ro.t)}</em>` : `<span class="r80-dim" title="${safe(st.join(", ") || "No committee seat")}">${CATS[m.cat] ? "Works on " + safe(CATS[m.cat]) : "Member"}</span>`}</span>` +
       `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m))}</span>` +
-      `${relCell(m)}${lvCardH(m, { row: 1 })}</button></li>`;
+      `${relCell(m)}<span class="r80-gnd">${ground(m)}</span>${lvCardH(m, { row: 1 })}</button></li>`;
   }
   const cnt = list => { const c = { D: 0, R: 0, I: 0 }; list.forEach(m => c[party(m)]++); return c; };
   function splitBar(c) { const n = (c.D + c.R + c.I) || 1; return `<span class="r80-split" role="img" aria-label="Democratic ${c.D}, Republican ${c.R}, Independent ${c.I}"><i class="d" style="width:${c.D / n * 100}%"></i><i class="i" style="width:${c.I / n * 100}%"></i><i class="r" style="width:${c.R / n * 100}%"></i></span>`; }
@@ -98,7 +103,7 @@
       `<button type="button" class="r80-grp${g.k === "lead" ? " on" : ""}" data-r80-grp="lead" aria-pressed="${g.k === "lead"}"><span>All leaders and chairs</span><b>${all.filter(m => roleOf(m, ch)).length}</b></button></section>`;
     // every committee the same size: the number is said once
     const even = cats.length > 1 && cats.every(c => (c.mem || []).length === (cats[0].mem || []).length);
-    h += `<section class="r80-sec" aria-label="Committees"><h3 class="r80-h">Committees <small>${even ? (cats[0].mem || []).length + " each" : cats.length}</small></h3>` + (cats.length ? cats.map(c => {
+    h += `<section class="r80-sec" aria-label="Committees"><h3 class="r80-h">Committees <small>${cats.length}</small></h3>` + (cats.length ? cats.map(c => {
       const ch0 = who(c.chair), on = g.k === "cm" && String(g.id) === String(c.id), mine = (c.mem || []).includes(0);
       return `<button type="button" class="r80-grp${on ? " on" : ""}" data-r80-grp="cm" data-gid="${safe(c.id)}" aria-pressed="${on}"><span>${safe(c.nm)}${mine ? ' <em class="r80-you">your seat</em>' : ""}<small>${ch0 ? "Chair " + safe(ch0.nm) : "No chair"}</small></span>${even ? "" : `<b>${(c.mem || []).length}</b>`}</button>`;
     }).join("") : `<p class="r80-note">This chamber has no standing committees.</p>`) + `</section>`;
@@ -216,7 +221,7 @@
     });
     return ws;
   }
-  const COLS = [["name", "Name"], ["", "Party"], ["role", "Standing"], ["", "Wing"], ["trust", "Relationship"]];
+  const COLS = [["name", "Name"], ["", "Party"], ["role", "Role"], ["", "Wing"], ["trust", "Relationship"], ["", "You and them"]];
   /* Interactive rebuilds (filter, sort, clear, search result) on a long roster show the first rows
      at once and append the rest over the next frames, so the click paints before the whole list is
      built. A fresh mount still renders in one pass (the off-screen skip in ch80.css handles it). */
