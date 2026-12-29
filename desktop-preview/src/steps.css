@@ -210,7 +210,7 @@ html body .op .pr #stp .pz-home .pz-h{margin:0 0 -5px}
 @media(max-height:950px) and (min-width:1001px){html body .op .pr #stp .pz .pz-party{flex-direction:row}html body .op .pr #stp .pz .pz-pface{flex:none;width:38%;height:auto;min-height:clamp(98px,15vh,150px);position:relative}html body .op .pr #stp .pz .pz-pface img{position:absolute;inset:0}html body .op .pr #stp .pz .pz-pn{justify-content:center;padding:6px 9px 6px 12px}html body .op .pr #stp .pz .pz-party b{font-size:clamp(1.04rem,1.35vw,1.3rem)}html body .op .pr #stp .pz .pz-party b:before{display:none}}
 @media(max-height:800px) and (min-width:1001px){html body .op .pr #stp .pz .pz-cau{margin:3px 0 -38px}html body .op .pr #stp .pz .pz-party small{font-size:.82rem}html body .op .pr #stp .pz .stat3 small{font-size:.72rem;letter-spacing:0!important}html body .op .pr #stp .pz .stat3>div{padding-inline:5px 0}}
 @media(max-width:1400px){html body .op .pr #stp .pz .pz-cau+.pz-h small{display:none}}
-@media(max-width:1000px){.pr #pz-down{margin-left:calc(var(--gap) + 78px);padding:6px 10px!important}.pr #pz-down span{display:none}.pr #pz-down:not([hidden])~#wnav .op-stat{visibility:hidden}}
+@media(max-width:1000px){.pr #pz-down{margin-left:calc(var(--gap) + 100px);padding:6px 10px!important}.pr #pz-down span{display:none}.pr #pz-down:not([hidden])~#wnav .op-stat{visibility:hidden}}
 /* Politics before a party is picked */
 .pz-pick{margin:4px 0 0;padding:14px 18px;border-left:4px solid #f4cd85;background:#141b25;color:#f6edda}.pz-pick b{font:700 1.3rem/1.2 var(--display,inherit)}.pz-pick p{margin:4px 0 0;font-size:1.02rem}
 .pz-mood p{margin:0;font-size:1.02rem;line-height:1.5}

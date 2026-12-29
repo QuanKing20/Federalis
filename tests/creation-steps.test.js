@@ -39,7 +39,7 @@ test("trying an identity keeps the answers given by hand", () => {
   run("pzMix()"); assert.equal(run("NG.idn+(''+NG.pos===''+mine)"), "customtrue");
 });
 test("what the player promised is theirs: another job never changes it, and a fourth is refused", () => {
-  const run = wiz(); run("NG.pri=['edu','hlt']");
+  const run = wiz(); run("ngBg('nurse');ngBg('owner')"); assert.deepEqual(J(run, "NG.pri"), ["inf", "edu", "hlt"], "an untouched card follows the job"); run("ngPri('inf')"); assert.deepEqual(J(run, "NG.pri"), ["edu", "hlt"]);
   for (const b of J(run, "BGS.map(b=>b.id)")) { run(`ngBg("${b}")`); assert.deepEqual(J(run, "NG.pri"), ["edu", "hlt"], b); }
   run("NG.pri=['edu','hlt','inf'];ngPri('wel')"); assert.deepEqual(J(run, "NG.pri"), ["edu", "hlt", "inf"]);
   assert.ok(parseFloat(run('pzNmSize("Bo Li")')) > parseFloat(run('pzNmSize("Montgomeryfeatherstonehaughwhit")')), "a long word is printed smaller");
@@ -100,7 +100,7 @@ test("launcher: the whole way by mouse and keyboard, readable and inside the win
       for (const none of [false, true]) { const hit = await p.evaluate(none => { wzSet(2); if (none) { NG.paOk = 0; NG.prm = null; render(); } const d = $("pz-down"); d.hidden = false; const a = d.getBoundingClientRect(); return [...document.querySelectorAll("#stp,#prfx,#wnav button,#wnav .op-stat")].filter(e => { const r = e.getBoundingClientRect(); return r.width && getComputedStyle(e).visibility !== "hidden" && r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top; }).map(e => e.className + e.id); }, none); assert.deepEqual(hit, [], at + ": More below covers nothing"); }
       await p.evaluate(() => { NG.paOk = 1; render(); });
       if (width > 1000 && height > 700) { const low = await p.evaluate(async () => { const out = [], over = n => { const s = $("stp"), d = s.scrollHeight - s.clientHeight; if (d > 0) out.push(n + " " + d); }, wait = () => new Promise(r => setTimeout(r, 40)); ngParty("I");
-        wzSet(3); for (const x of BGS) { NG.pri = ["edu", "hlt", "hou"]; ngBg(x.id); ngPri("inf"); await wait(); over(x.id); } wzSet(4); for (const st of ["TX", "MA", "ME", "VT", "NE", "HI"]) for (const k of ["office", "organizer", "citizen"]) { NG.st = st; NG.start = k; render(); await wait(); over(st + k); } return out; }); assert.deepEqual(low, [], at + ": no job, promise or start pushes a line out of view"); }
+        wzSet(3); NG.priT = 1; for (const x of BGS) { NG.pri = ["edu", "hlt", "hou"]; ngBg(x.id); ngPri("inf"); await wait(); over(x.id); } wzSet(4); for (const st of ["TX", "MA", "ME", "VT", "NE", "HI"]) for (const k of ["office", "organizer", "citizen"]) { NG.st = st; NG.start = k; render(); await wait(); over(st + k); } return out; }); assert.deepEqual(low, [], at + ": no job, promise or start pushes a line out of view"); }
       await p.evaluate(() => wzSet(4)); await p.waitForTimeout(120); if (width > 1000 && height > 700) assert.equal(await p.locator("#pz-down").isVisible(), false, at + ": the seat is in view without scrolling");
     }
     assert.deepEqual(errs, []);
