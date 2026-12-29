@@ -96,7 +96,7 @@ test("cards, their answers and the news write out a state's name, never its two 
 });
 
 test("a department rule: approving, softening and shelving it each begin with what becomes of the rule", () => {
-  const g = gov("OH", 7), out = JSON.parse(g.run(`JSON.stringify((()=>{const R=[];xNomAll("S");for(const id in RULES)for(const r of RULES[id]){const a=agOf("S",id);if(!a)continue;if(!headOf(a))a.head=ags("S").find(headOf).head;G.inbox.forEach(i=>i.st="done");(G.ex.rm=G.ex.rm||{});for(const x of RULES[id])G.ex.rm["S:"+x[0]]=[G.n.q,x[0]==r[0]?0:1];delete G.ex.rm["S:"+r[0]];
+  const g = gov("OH", 7), out = JSON.parse(g.run(`JSON.stringify((()=>{const R=[];xNomAll("S");for(const id in RULES)for(const r of RULES[id]){const a=agOf("S",id);if(!a)continue;if(!headOf(a))a.head=ags("S").find(headOf).head;G.inbox.forEach(i=>i.st="done");(G.ex.rm=G.ex.rm||{});for(const x of RULES[id])G.ex.rm["S:"+x[0]]=[G.n.q,0];delete G.ex.rm["S:"+r[0]];
     briefItem("S","rule",a);const it=G.inbox.find(i=>i.sub=="rule"&&i.st=="open");const T=o=>chxBodyH(chxNow("i:"+it.id+":"+o),"").replace(/<\\/(span|li|p)>/g," ").replace(/<[^>]+>/g,"");R.push([r[0],r[1],T("fin"),T("soft"),T("shelve")])}return R})())`));
   assert.ok(out.length >= 8, "rules looked at: " + out.length);
   for (const [nm, d, fin, soft, shelve] of out) {
@@ -113,4 +113,11 @@ test("a foreign crisis: every answer says what it is for, before and after force
   const a = read(""), b = read(`s.d.res="deploy";s.d.wp=1;s.d.wpd=0;s.d.dq=G.n.q-1;s.stg=1;`);
   assert.deepEqual(a.map(x => x[0]).filter(x => /sanction|talks|intel|wait/.test(x)).length, 4); assert.deepEqual(b.map(x => x[0]), ["auth", "own", "recall"]);
   for (const [id, t] of [...a, ...b]) { assert.ok(t.length > 20, id + ": " + t); assert.doesNotMatch(t, /^\W*Sets something in motion/, id); }
+});
+
+test("an impeachment card says what a defense and silence each mean, and the defense does count at the trial", () => {
+  const g = gov(); g.run(`G.ex.imp={l:"S",st:"trial",q:G.n.q,tq:G.n.q+1,sev:3,d:0};G.cap=4;post("exec",{key:"impT",sub:"imp",l:"S",t:"x",body:"x",why:"",opts:[{id:"defend",l:"Mount a public defense (1 slot)"},{id:"quiet",l:"Say nothing"}],dl:1,pri:9})`);
+  const id = g.run(`G.inbox.find(i=>i.sub=="imp"&&i.st=="open").id`), T = o => g.run(`chxBodyH(chxNow("i:${id}:${o}"),"")`).replace(/<[^>]+>/g, " ");
+  assert.match(T("defend"), /win over a few/); assert.match(T("quiet"), /two thirds vote against you/); assert.equal(g.run("G.ex.imp.d"), 0, "looking decides nothing");
+  assert.ok(g.run(`(()=>{const up=impCh("S")[1];let less=0;for(let s=1;s<9;s+=.5){const a=impVote("S",up,s,0,true).y,b=impVote("S",up,s,1,true).y;if(b>a)return false;if(b<a)less=1}return !!less})()`), "a defense never adds votes to convict, and takes some away");
 });
