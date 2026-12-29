@@ -24,7 +24,7 @@ test("the pages say what is true: years, ages, seats and the ballot's own rules"
   const run = wiz();
   assert.match(run("pzTimeline()"), /45–54<\/b><small>from 2032/, "40 in 2027 is 45 in 2032"); assert.match(run("pzTimeline()"), /data-k="pz-age6"[^>]*disabled/, "nobody starts at 75");
   const b = run("pzName()"); assert.ok(b.indexOf("State Representative") < b.indexOf("Vote for not more than one") && b.indexOf("Vote for not more than one") < b.indexOf("pz-bn"), "office, then how many, then the names");
-  run("NG.age=19;NG.start='citizen';NG.st='AZ'"); assert.match(run("pzHome()"), /data-v="office"[^>]*disabled/); assert.match(run("pzHome()"), /Arizona asks for age 25\. You are 19\./);
+  run("NG.age=19;NG.start='citizen';NG.st='AZ'"); assert.match(run("pzHome()"), /data-v="office"[^>]*disabled/); assert.match(run("pzHome()"), /Arizona asks for age 25, you are 19\./);
   assert.equal(J(run, "PZ_SE.map(x=>x[1])").join(), "20,0,-10", "the same leans as seatLean and sim.js");
   run("NG.age=40;NG.start='office';NG.st='NE'"); assert.match(run("pzReview()"), /State senator in the unicameral Legislature/); assert.doesNotMatch(run("pzHome()"), /undefined|NaN/);
 });
@@ -49,7 +49,7 @@ test("the Politics page counts beliefs alone, and the parties' figures come from
   assert.match(at(), /Goodwill, out of 100/); const split = J(run, "Object.entries(LEGSPLIT).filter(x=>x[0]!=='NE').map(x=>x[1].H).filter(Boolean)");
   for (const p of ["D", "R"]) assert.ok(run("pzPolitics()").includes(`Leads ${split.filter(h => h[0] === p && h[1] > h[2]).length} state houses.`));
   assert.match(require("node:fs").readFileSync(path.join(ROOT, "src/sim.js"), "utf8"), /G=\{S,home:st,n:\{q:0,[^}]*pp:"R"/, "a career opens with a Republican president");
-  assert.match(run("pzHome()"), /Texas elected a Democratic House/, "a split state says so"); assert.doesNotMatch(run("NG.st='OH';pzHome()"), /elected a/); run("NG.st='TX'");
+  assert.match(run("pzHome()"), /Texas elected a Democratic House/, "a split state says so"); assert.doesNotMatch(run("NG.st='OH';pzHome()"), /elected a/); assert.match(run("NG.st='AK';pzHome()+prEffects(4)[1][0]"), /A coalition runs Alaska.s House[^]*A Democratic-led coalition holds about <b>25 of 40/); assert.match(run("NG.st='VT';prEffects(4)[1][0]"), /Democrats and allies hold about <b>112 of 150/); assert.match(run("NG.st='NE';prEffects(4)[1][0]"), /Nonpartisan, but about <b>31 of 49/); run("NG.st='TX'");
   assert.match(run("prEffects(4)[1][0]"), /Democrats hold about <b>83 of 150/, "Texas elected a Democratic House in 2026 (82, and a vacancy the game fills)"); assert.match(run("pzHome()"), /Leans for president: <b class="d">blue<\/b> Democratic, <b class="r">red<\/b> Republican/, "so the map says what its colors mean");
 });
 test("drawing the pages changes nothing: no seeded random draw, no change to an open career", () => {
@@ -117,6 +117,6 @@ test("the age for a first seat follows the state, and pages before Home state sp
   const run = wiz();
   const slide = a => run(`ngAge({value:${a},min:18,max:70,style:{setProperty(){}}})`);
   run("NG.start='office';NG.st='OH';NG.stOk=0;NG.prm=null;MN.step=1"); slide(23); assert.match(run("prEffects(1)[1][0]"), /State House <b>at 18 to 25, by state/); assert.match(run("ngAgeHelp()"), /Some states/); assert.equal(run("NG.start"), "office");
-  run("ngState('AZ')"); assert.equal(run("NG.start"), "citizen", "too young there"); assert.match(run("pzHome()"), /Arizona asks for age 25\. You are 23\./); assert.match(run("prEffects(1)[1][0]"), /from 2029/);
+  run("ngState('AZ')"); assert.equal(run("NG.start"), "citizen", "too young there"); assert.match(run("pzHome()"), /Arizona asks for age 25, you are 23\./); assert.match(run("prEffects(1)[1][0]"), /from 2029/);
   run("ngState('OH')"); assert.equal(run("NG.start"), "office", "the seat comes back with another state"); run("ngState('AZ')"); slide(25); assert.equal(run("NG.start"), "office"); assert.match(run("prEffects(1)[1][0]"), /now/);
 });

@@ -232,3 +232,4 @@ html body .op .pr #stp .pz .stat3{grid-template-columns:minmax(0,1.1fr) minmax(0
 @media(min-width:1001px){.pr.op-step-4 .pr-fx{min-height:calc(2.8rem + 32px);align-content:flex-start}}
 @media(max-height:800px) and (min-width:1001px){.pr.op-step-4 .pr-fx{min-height:calc(2.6rem + 17px)}}
 html body .op .pr #stp .pz .stat3>div{padding-right:0}
+@media(max-height:800px) and (min-width:1001px){html body .op .pr.op-step-4 #stp h2{font-size:1.86rem;line-height:1.12;margin-bottom:3px}}
