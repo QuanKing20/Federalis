@@ -14,12 +14,14 @@ Making everything again from the kept cutouts gives the same files byte for byte
 
 ## Who gets which color (`ppPal`, src/posters.js)
 - Blue and red follow the party badge the game shows next to a name, also for governors, cabinet members and candidates.
-- Plum: independents (also those who caucus with a party), judges, constituents and neighbors, heads of private companies, your own staff, and a new character until the party step.
+- Plum: independents (also those who caucus with a party), judges, constituents and neighbors, heads of private companies, and your own staff.
+- Gray: a new character until the player picks a party on the Politics step (`ngPicked`, `ppNew`). The owner asked for it because plum already says "independent". No party is filled in for the player any more; the later steps open after the pick.
 - Judges are plum although the game knows which party appointed them, so that a color never says that a judge votes with a party. A deliberate simplification.
 
 ## In the opening
 - The large portrait is a printed poster with a paper margin. After step 1 the character's name is printed on it, on a plate in the party's color.
-- Step 1 shows the chosen face in blue, red and plum. Looking at a color chooses nothing.
+- Step 1 shows the chosen face in gray, with three color dots to see it in blue, red and plum. Looking at a color chooses nothing.
+- The big poster has one frame, the same size and in the same place, on all six steps (tested in five window sizes).
 - When the party changes, the new color is printed over the old one (0.9 seconds; at once with reduced motion).
 
 ## People not used in new careers (`PF_OUT`)

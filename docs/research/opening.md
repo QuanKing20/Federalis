@@ -40,3 +40,4 @@ The owner asked for Identity, Politics, Background, Home state and Review "the s
 - The caucus named on Politics and Review is the one the career assigns (`facOf`). Before, the pages used other limits and named a wrong caucus for three of ten identities. Goodwill on Politics counts beliefs only; Background adds the job.
 - Another job no longer changes the player's promises. Trying an identity keeps answers given by hand ("Your own mix" brings them back).
 - Scored by reviewers who did not do the work, 0 to 4: see docs/SCREEN-CHECKLIST.md when that list lands.
+- The owner approved this style on 2026-12-28 and asked for four corrections, all made: every identity card in full at 1440x900 and 1280x720, with "More below" beside Back where it covers nothing; a larger map, and every share on one scale and in one color (45% fills a bar); ages past 70 shown normally, with the ages a career can start at; one portrait frame on all six steps and gray until a party is picked.

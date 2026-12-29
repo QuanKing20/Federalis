@@ -215,7 +215,7 @@ html body .op .pr #stp .pz-home .pz-h{margin:0 0 -5px}
 .pz-pick{margin:4px 0 0;padding:14px 18px;border-left:4px solid #f4cd85;background:#141b25;color:#f6edda}.pz-pick b{font:700 1.3rem/1.2 var(--display,inherit)}.pz-pick p{margin:4px 0 0;font-size:1.02rem}
 .pz-mood p{margin:0;font-size:1.02rem;line-height:1.5}
 html body .op .pr #stp .pz .pz-nop .pz-party{flex-direction:column}
-html body .op .pr #stp .pz .pz-nop .pz-pface{flex:none;width:100%;height:clamp(100px,calc(52vh - 210px),330px);min-height:0;position:relative}
+html body .op .pr #stp .pz .pz-nop .pz-pface{flex:none;width:100%;height:clamp(100px,calc(54vh - 246px),330px);min-height:0;position:relative}
 html body .op .pr #stp .pz .pz-nop .pz-party:not(.on) .pz-pface{filter:none}
 html body .op .pr #stp .pz .pz-nop .pz-pn{justify-content:flex-start;padding:10px 14px 13px}
 html body .op .pr #stp .pz .pz-nop+.pz-pick{margin-top:clamp(12px,2vh,22px)}
