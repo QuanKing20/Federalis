@@ -87,9 +87,9 @@ function sxLiveAsk(s){if(!s.open||!s.pend||s.sc!=G.home||s.due<G.n.q)return null
 function sxStatus(s){if(!s.open)return{k:"outcome",lbl:"View outcome",stamp:"CLOSED"};
  const a=sxLiveAsk(s);if(a&&s.k=="out"&&!s.loud)return{k:"read",a,left:0,lbl:"Open your desk",stamp:s.plan?"PLAN UNDER WAY":"NO PLAN"};
  if(a){const left=s.due-G.n.q;return{k:"decide",a,left,lbl:left<=0?"Decide now":"Review decision",stamp:s.urg?"BREAKING":"DEVELOPING"}}
- if(s.sc!=G.home)return{k:"read",lbl:"Read briefing",stamp:"DEVELOPING"};
+ if(s.sc!=G.home)return{k:"read",lbl:"Read briefing",stamp:s.d&&s.d.res?"DECIDED":"DEVELOPING"};
  if(s.acted||s.act.some(x=>x.q==G.n.q))return{k:"wait",lbl:"Awaiting response",stamp:"AWAITING RESPONSE"};
- return{k:"read",lbl:s.k=="cor"?"View investigation":"Read briefing",stamp:"DEVELOPING"}}
+ return{k:"read",lbl:s.k=="cor"?"View investigation":"Read briefing",stamp:s.d&&s.d.res?"DECIDED":"DEVELOPING"}}
 // A decision you put off (chose to wait, or let the deadline pass) comes back with a line saying so and what has been recorded since,
 // so it is never the same text twice. Reads the story log only.
 function sxReturn(s){const la=s.la;if(!la||la.stg!==s.stg)return"";

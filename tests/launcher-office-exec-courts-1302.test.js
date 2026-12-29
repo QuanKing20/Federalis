@@ -101,6 +101,23 @@ test("The archive says it opens on the entries that stood out, and one press sho
     const p = await open(b, game, "office", 3); await p.evaluate(() => { HSUB = "world"; }); await go(p, "History");
     const head = () => p.evaluate(() => document.querySelector("#c104-results").textContent), total = await p.evaluate(() => ch104All().length), out = await p.evaluate(() => ch104All().filter(e => e.w >= 2).length);
     assert.ok(total > out); assert.equal(await head(), `${out} matching ${out === 1 ? "entry" : "entries"} that stood out`);
-    await p.click("#c104-all"); assert.equal(await head(), `${total} matching entries`); assert.equal(await p.locator("#c104-all").count(), 0); assert.deepEqual(p.errs, []);
+    await p.click("#c104-all"); assert.equal(await head(), `${total} matching entries`); assert.equal(await p.locator("#c104-all").count(), 0);
+    await p.click("#c104-reset"); assert.ok(await p.locator("#c104-reset").isHidden(), "nothing to clear when nothing is set");
+    const y = await p.evaluate(() => { const e = alEras(), st = {}; for (const x of G.al.ev) if (x.st) (st[alYear(x.q)] = st[alYear(x.q)] || new Set()).add(x.st); return { ok: e.every(r => r.st.size === (st[r.y] || new Set()).size), laws: e.reduce((a, r) => a + r.law, 0), signed: Object.entries(G.al.lb).filter(([k]) => k !== G.home).flatMap(([, l]) => l).filter(x => !["failed", "vetoed", "statement"].includes(x.r)).length }; });
+    assert.ok(y.ok && y.signed > 0 && y.laws >= y.signed, "the year table counts the states and the laws the entries tell of: " + JSON.stringify(y)); assert.deepEqual(p.errs, []);
+  });
+});
+
+test("One word for one thing: judges, look-alike files, decided files", async () => {
+  await run(30910, async (b, game) => {
+    const p = await open(b, game, "citizen", 3); await go(p, "Stories"); await p.waitForSelector(".ch67-lane");
+    const s = await p.evaluate(() => { const els = sxOpen().filter(x => x.sc !== G.home), by = {}; els.forEach(x => by[x.k] = (by[x.k] || 0) + 1); return { most: Math.max(...Object.values(by)), n: els.length, cards: els.every(x => document.querySelector(`.ch67-card[data-sid="${x.id}"]`)), folded: document.querySelectorAll(".ch67-same .ch67-card").length, draft: [...document.querySelectorAll("main.view button")].some(x => /^Draft a bill$/.test(x.textContent)) }; });
+    assert.ok(s.most > 2, "this career has look-alike files: " + JSON.stringify(s)); assert.equal(s.folded, s.most - 1); assert.ok(s.cards, "no file is lost"); assert.ok(!s.draft);
+    const d = await p.evaluate(() => { for (let i = 0; i < 3; i++) { if (G.en) enClose(); tick(1); } return sxOpen().filter(x => x.sc !== G.home && x.d.res).map(x => sxStatus(x).stamp); });
+    assert.ok(d.length && d.every(x => x === "DECIDED"), "a company that has left is not still developing: " + d);
+    const q = await open(b, game, "office", 6);
+    const c = await q.evaluate(() => { tab = "Courts"; render(); const g = [...document.querySelectorAll(".jus")].map(e => [e.dataset.philosophy, e.querySelector(".judicial-profile-meta").textContent]); return { g, strip: document.querySelector(".court-strip").textContent }; });
+    assert.ok(c.g.length); for (const [k, t] of c.g) assert.match(t, k === "mid" ? /no clear lean/ : /leans (mildly|firmly)/); assert.match(c.strip, /seats filled/); assert.doesNotMatch(c.strip, /confirmed/);
+    assert.deepEqual(p.errs.concat(q.errs), []);
   });
 });
