@@ -37,6 +37,11 @@
 - Known: a State House seat lost in a district that leans the other way was never won back in 94 tries.
 
 
+## 2026-12-29: the yearly plan out of office is a real choice (`stories.js`, `outlook.js`)
+- A plan's work counts in full each quarter (it was silently paid at 45% as a repeat). A former member can plan door-knocking, house meetings or fundraisers too. Helping colleagues stays with the same people until they would endorse; before, it moved on every quarter and earned nobody.
+- Each card says what a year of the plan adds up to (`ooYearSay`). It reads the same table as the work itself (`OOW`); `tests/yearly-plan.test.js` checks it against a played year.
+- No plan clearly wins more seats back, and the card says so. Known gap: after a very close loss the game looks harsher than the one study read. Sources and measurements: `docs/research/comebacks.md`.
+
 ## Open House seats (2026-12-29)
 - The House race offered first is the open seat that suits the player best (`bestOpen`, contest.js), not the sitting member at home. `sitSay` (candidacy.js) says who is in the way, on the office page and again before filing. Nothing is blocked. For an open seat `primFore` shows about where the player stands in the primary, what holds them back and what to do in time.
 - Any friendly colleague can be asked for an endorsement (`endTargets`, `collV`, career.js); each further one adds less, five at most in a race and 1.15 in all; `endNote` says how many friends are left out, and the opened list stays open (`endFoldTog`). Test: `tests/endorse-colleagues.test.js`.

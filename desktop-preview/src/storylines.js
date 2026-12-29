@@ -264,7 +264,8 @@ STY.sec={gap:99,title:s=>`${sn(s.sc)}’s ${INDS[s.d.k].n} under strain`,scan:()
    d.aid=-1;pub("service",-.5,`You left ${I.n} to the market`);return"No help is coming from the state."}
   if(oid==="ext"){sxPay(s.sc,M);sxJobs(s.sc,d.i,Math.round(d.jobs*(d.aid===2?.3:.15)));sxEnd(s,"You extended the help. The industry stabilized, at a price.");return"Extended."}
   sxEnd(s,"You ended the help on schedule.");pub("service",-.2,"You ended help for a struggling industry");return"The help ends as promised."},
- auto:s=>s.stg===0?(s.d.aid=-1,"The slump continued without a decision from you."):"The help lapsed."};
+ /* silence is the same choice as standing aside, so it costs the same */
+ auto(s){STY.sec.act(s,s.stg===0?"none":"end");return s.stg===0?"The slump continued without a decision from you.":"The help lapsed."}};
 
 // A governor is shown a plant search only when the state is a plausible site for it: the plant's industry is at least about as common in the state as nationally (location quotient 0.95 or more).
 // Other governors' states still compete for it off screen; the player is just not shown a contest they could not win.
