@@ -18,7 +18,7 @@ async function open(p, start) {
   await p.locator("#main-content").waitFor({ state: "visible" });
 }
 const nav = (p, t) => p.locator(".rail nav").getByRole("button", { name: t, exact: true }).click().then(() => p.waitForTimeout(250));
-const on = p => p.evaluate(() => [...document.querySelectorAll("main.view [aria-pressed=true], main.view .subnav button.on")].map(x => x.innerText.trim()).join("/"));
+const on = p => p.evaluate(() => [...document.querySelectorAll("main.view [aria-pressed=true], main.view .subnav button.on")].filter(x => !x.matches(".cp-tile")).map(x => x.innerText.trim()).join("/"));
 for (const [start, courts, econ, other] of [["office", "Alabama courts", "Your state", "Federal courts"], ["citizen", "Federal courts", "The nation", "Alabama courts"]]) {
   test(`${start} start: Courts opens on ${courts}, Economy on ${econ}, and a switch is remembered`, { skip: pw ? false : "playwright is not installed", timeout: 120000 }, async () => {
     const b = await pw.chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } });

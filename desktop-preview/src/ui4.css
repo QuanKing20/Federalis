@@ -4428,3 +4428,8 @@ html body #main-content#main-content[data-screen="Elections"] .rk-ballot>footer>
 html body #main-content#main-content[data-screen="Elections"] .rk-ballot svg:is(svg,#_#_#_){max-height:170px!important}
 html body #main-content#main-content[data-screen="Elections"] .rk-ballot svg text:is(text,#_#_#_){fill:#3b3222!important}
 html body #main-content#main-content[data-screen="Elections"] .rkv .rk-num:is(b,#_#_#_){word-spacing:0!important;letter-spacing:0!important}
+/* Words over a painting always have a dark ground behind them: the Chamber title and the state comparison (found by the contrast check, 2026-12-29). */
+html body .shell #main-content#main-content[data-screen="Legislature"] .cir-mast:is(header,#_#_#_#_){background:linear-gradient(90deg,#080d14f2 0,#080d14e0 48%,#080d1400 66%)!important;border-radius:10px!important;padding:10px 0 10px 16px!important}
+html body .shell #main-content#main-content[data-screen="State"]>.cp-nation:is(section,#_#_#_#_){background:#0a111aeb!important;border:1px solid #ecc77c38!important;border-radius:12px!important;padding:14px 16px!important}
+@media(min-width:1341px){html body .shell #main-content#main-content[data-screen="State"]>.cp-nation li b:is(b,#_#_#_#_){font-size:28px!important}}
+html body .shell #main-content#main-content[data-screen="News"] .mp-mast h2:is(h2,#_#_#_#_){font-size:46px!important;line-height:60px!important}
