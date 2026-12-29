@@ -116,6 +116,6 @@ test("letter and group buttons say what they commit you to before you press them
     return {pl:optL(it,it.opts[0]),live,quiet,gp:optL(gi,gi.opts[0])}})()`);
   assert.match(r.pl, /promise due in six quarters/);
   assert.match(r.live, /costs standing/);
-  assert.match(r.quiet, /nothing rides on this one/);
+  assert.match(r.quiet, /few people here ask about it/);
   assert.match(r.gp, /judged at the vote/);
 });

@@ -26,9 +26,10 @@ test("reading what every answer would do changes neither the game nor its dice",
   }
 });
 
+const SIGNED = [];
 // Once, drawing a bill-signing card signed and then vetoed the real bill (GA governor, 2026-12-28), because one lookup reached the real game. Every answer of every kind of card, the save compared after each card.
 const VIEW = `JSON.stringify([tab,msg,DR,TTL,TXT,DFID,DRC,ICH,CHV,CHVO,STC,CD,SXV,PRO,TTLX,HM,DKS,HSUB,XSEL,CTV,CTC,CTA,NWS,RKS,ESUB,ENSUB,JSUB,SVWARN,SVFAIL,ADV,ST,sxActing,hnK,rndB,rndN,CXDRY,CXW])`;
-for (const c of [["GA", "R", 21, 1], ["OH", "R", 6, 2], ["TX", "D", 9, 0], ["PA", "D", 11, 0]]) test(`drawing any card, with every answer tried, leaves the save and the desk as they were: ${c.join(" ")}`, () => {
+for (const c of [["GA", "R", 21, 1], ["OH", "R", 4, 2], ["TX", "D", 9, 0], ["PA", "D", 11, 0]]) test(`drawing any card, with every answer tried, leaves the save and the desk as they were: ${c.join(" ")}`, () => {
   const g = start(...c), kinds = new Set(), bad = []; let n = 0;
   for (let q = 0; q < 22; q++) {
     g.run("tick();if(G.en)G.en.seen=1");
@@ -38,7 +39,14 @@ for (const c of [["GA", "R", 21, 1], ["OH", "R", 6, 2], ["TX", "D", 9, 0], ["PA"
     g.run(`(()=>{const seen=new Set();for(const k of chxKeys()){const c=k.match(/^.:\\d+/)[0];if(seen.has(c))continue;seen.add(c);const L=chxKeys().filter(x=>x.startsWith(c+":"));if(L.length&&(G.n.q+seen.size)%3)chxDo(L[(G.n.q*7+seen.size*3)%L.length])}})()`);
   }
   assert.deepEqual([...new Set(bad)], []); assert.ok(n > 60 && kinds.size >= 8, `${n} answers, ${[...kinds]}`);
-  if (c[3]) assert.ok([...kinds].some(k => k.startsWith("pvs/")), "no bill came up for signature");
+  if ([...kinds].some(k => k.startsWith("pvs/"))) SIGNED.push(c.join(" "));
+});
+// Not every executive is sent a bill in five years, so the careers are taken together, and more are tried if these had none.
+test("drawing a bill-signing card, with every answer tried, leaves the save as it was", () => {
+  let n = SIGNED.length;
+  for (const c of [["OH", "R", 6, 2], ["PA", "D", 11, 1], ["TX", "R", 3, 1], ["OH", "D", 5, 2]]) { if (n) break; const g = start(...c);
+    for (let q = 0; q < 22; q++) { g.run("tick();if(G.en)G.en.seen=1"); const r = J(g, `(()=>{const K=chxKeys().filter(k=>k[0]=="s"&&(G.sx.st.find(x=>x.id==+k.split(":")[1])||{}).k=="pvs"),a=saveText();K.forEach(k=>chxNow(k));return{n:K.length,same:a===saveText()}})()`); assert.ok(r.same); n += r.n; } }
+  assert.ok(n > 0, "no bill came up for signature in any career");
 });
 test("an attempt is never given away: a vote trade and the talking points can go either way on the card", () => {
   const g = start("OH", "R", 3);

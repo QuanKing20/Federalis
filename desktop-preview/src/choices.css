@@ -42,9 +42,11 @@
 .qr-came small{display:block;color:#e3c070;font-size:.86rem;line-height:1.4}
 #main-content#main-content .chx-w0{margin:0 0 7px!important;padding:0!important;max-width:none!important;font-size:calc(13.5px*var(--ts,1))!important;line-height:1.45!important}
 @media (max-height:640px){#main-content#main-content .dec .chx-e{margin:0!important;line-height:1.25!important}#main-content#main-content .dec .chx-e+.opts{margin-top:4px!important}}
+@media (max-height:760px){#main-content#main-content .ch67-card.decide :is(.ch67-now,.decision-heading){display:none!important}#main-content#main-content .ch67-agenda>.ch67-lane:first-child>h3{display:none!important}#main-content#main-content .dec .decision-body{line-height:1.4!important;margin-bottom:4px!important}}
+@media (max-height:640px){#main-content#main-content .dec .sx-decision-status{margin:4px 0!important}#main-content#main-content .dec .sx-decision-status>span{padding:3px 10px!important;min-height:0!important;line-height:1.25!important}html body .shell #main-content#main-content[data-screen="Stories"]>header.scene{min-height:0!important;padding-top:4px!important;padding-bottom:2px!important}html body .shell #main-content#main-content[data-screen="Stories"]>header.scene h2{font-size:1.5rem!important}#main-content#main-content .ch67-bar{margin-top:0!important;margin-bottom:6px!important;padding-top:0!important;padding-bottom:4px!important}}
 #main-content#main-content .dec .chx-aim{flex-direction:column;align-items:flex-start}
 /* room kept for an answer that was not read yet when the card was drawn, so the buttons below do not move while the lines are filled in */
-#main-content#main-content :is(.chx-g,.opts):has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:12.6em}
+#main-content#main-content :is(.chx-g,.opts):has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:15.6em}
 #main-content#main-content .it .chx-g:has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:7em}
 #main-content#main-content .chx-d{position:relative;z-index:1;margin:6px 0 0;padding:0;border:0;background:none;width:auto}
 #main-content#main-content .chx-d>summary{display:list-item;width:fit-content;list-style:disclosure-closed inside;min-height:24px;padding:2px 0;cursor:pointer;color:inherit!important;background:none!important;border:0!important;font:600 calc(13px*var(--ts,1))/1.5 var(--go-sans,var(--sans))!important;letter-spacing:0!important;text-transform:none!important;text-decoration:underline;text-underline-offset:3px}
@@ -112,7 +114,27 @@ body.rm #main-content#main-content .chr>*{animation:none}
 #main-content#main-content .chx-g>button{grid-column:1/-1;justify-self:start;margin:2px 0 0!important;padding:8px 14px!important;min-height:38px!important;width:auto!important;background:transparent!important;color:#4a3510!important;border:1px solid #8a7650!important;box-shadow:none!important;font-size:calc(14px*var(--ts,1))!important}
 #main-content#main-content .chx-g>button:hover{background:#fffaf0!important}
 #main-content#main-content .chx-g>button:disabled{opacity:.6}
-/* an odd last answer takes the whole row, so no card leaves a hole beside it */
-#main-content#main-content .chx-g>.chx:last-child:nth-child(odd):not(:first-child){grid-column:1/-1}
+/* even rows: three answers share one row, four stand two by two, five go three and two; below that width two to a row, and an odd last one takes the whole row */
+@media (min-width:760px){#main-content#main-content .chx-g{grid-template-columns:repeat(6,minmax(0,1fr))}
+#main-content#main-content .chx-g>.chx{grid-column:span 3}
+#main-content#main-content .chx-g>.chx:nth-child(odd):not(:first-child):not(:has(~.chx)){grid-column:1/-1}}
+@media (min-width:1180px){#main-content#main-content .chx-g>.chx:first-child:nth-last-child(3 of .chx),#main-content#main-content .chx-g>.chx:first-child:nth-last-child(3 of .chx)~.chx,
+#main-content#main-content .chx-g>.chx:first-child:nth-last-child(n+5 of .chx),#main-content#main-content .chx-g>.chx:first-child:nth-last-child(n+5 of .chx)~.chx{grid-column:span 2}
+#main-content#main-content .chx-g>.chx:first-child:nth-last-child(5 of .chx)~.chx:nth-last-child(-n+2 of .chx){grid-column:span 3}}
+/* the count on a vote card, with what is at stake beside it */
+#main-content#main-content .chx-ns{display:flex;flex-wrap:wrap;align-items:center;gap:4px 34px}
+#main-content#main-content .chx-ns>.chx-e{flex:1 1 320px;margin:8px 0!important}
+#main-content#main-content .chx-n{display:flex;flex-wrap:wrap;gap:8px 26px;margin:8px 0;padding:0 26px 0 0;border-right:1px solid #8a765080}
+#main-content#main-content .chx-n div{display:flex;flex-direction:column-reverse}
+#main-content#main-content .chx-n dt{margin:0;color:#574a33;font:600 calc(13px*var(--ts,1))/1.35 var(--go-sans,var(--sans))}
+#main-content#main-content .chx-n dd{margin:0;color:#2a2218;font:600 calc(27px*var(--ts,1))/1.1 var(--serif,Georgia,serif);font-variant-numeric:tabular-nums}
 /* a pick-a-person card already shows the face and says what the person would do */
 #main-content#main-content .pp-c .chx-f :is(.chx-p,.chx-set){display:none}
+
+/* stories: an answer left alone at the end of its rows takes the whole row, like on the desk */
+@media (min-width:1100px){html body .shell #main-content#main-content[data-screen="Stories"] .ch67-card .dec .opts>:last-child:nth-child(odd):not(:first-child){grid-column:1/-1}}
+
+/* out of office: the choices that do not fit yet are folded */
+#main-content#main-content .ox-more{margin:12px 0 4px;border-top:1px solid #ffffff2e;padding-top:8px}
+#main-content#main-content .ox-more>summary{cursor:pointer;min-height:32px;padding:4px 0;font:600 calc(15px*var(--ts,1))/1.5 var(--go-sans,var(--sans));color:#f2dfae}
+#main-content#main-content .opts.ox-fit:has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:9em}
