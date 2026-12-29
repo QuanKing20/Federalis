@@ -190,7 +190,8 @@ test("a bar that waiting cannot lift is a flag on the eligibility result, not a 
 });
 
 test("an election story reads as a newspaper and the numbers go to a Why-you-won chart", () => {
-  const run = career("OH", 5, 24);
+  // right after Ohio elects its governor and House in November 2030: a presidential story carries no chart, and by the sixth year it can be the only election story left in the papers
+  const run = career("OH", 5, 15);
   assert.ok(run("!!G.rwl && Object.keys(G.rwl).length>0"), "the election stored its chart terms");
   const items = JSON.parse(run(`JSON.stringify(G.news.filter(x=>x.rk&&G.rwl[x.rk]).map(x=>({h:x.h,b:x.b})))`));
   assert.ok(items.length >= 1);
