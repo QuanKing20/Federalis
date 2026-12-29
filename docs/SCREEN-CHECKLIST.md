@@ -2,17 +2,17 @@
 
 This file is made by `node tools/qa/screens/checklist.js` from `docs/screens/checklist.json`. Change the JSON, not this file.
 
-**Done: 217 of 218 screens.** Photographed and scored: 218. Known but not photographed yet: 0. The game is not finished while any screen is open.
+**Done: 218 of 218 screens.** Photographed and scored: 218. Known but not photographed yet: 0. The game is not finished while any screen is open.
 
 Scores: 4 polished, 3 good, 2 usable but weak, 1 poor, 0 broken. The score is for the worse of 1440x900 and 1280x720. "First" is the score before any work. "Final" comes from a fresh reviewer who did not do the work. A screen is done only with an after picture and a final score of 3 or more, also when its first score was already 3.
 
-Now: 0 screens score below 1, 0 from 1 to 1.5, 1 from 2 to 2.5, 217 at 3 or more.
+Now: 0 screens score below 1, 0 from 1 to 1.5, 0 from 2 to 2.5, 218 at 3 or more.
 
 Pictures were taken through the real launcher. The new-career steps were clicked through by a script pressing the shipped buttons. The other careers were started by a script and moved forward with the game's own advance button; governor, president and U.S. senator were also put in office by the script. No whole career has been played by hand for this list yet. The Portrait to Review steps of a new career are being reworked in another piece of work and are only scored here.
 
 ## Next three
 
-1. **Office: President** (2.5). Score again once PR 1052 joins
+
 
 ## Start
 
@@ -151,7 +151,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Governor | [before](screens/before/office-governor.webp) · [after](screens/after/office-governor.webp) | 2.5 | 3 | One clear decision, briefing below (graphics thread, d8719d46d). | done |
 | Governor, a bill to sign | [before](screens/before/office-governor-bill-waiting.webp) · [after](screens/after/office-governor-bill-waiting.webp) | 2.5 | 3 | The bill opens as a signing sheet with votes, Sign and Veto (graphics thread, d8719d46d). | done |
 | Governor, a busy quarter | [before](screens/before/office-governor-later.webp) · [after](screens/after/office-governor-later.webp) | 2.5 | 3 | Graphics commit fc4e5687b. Report batch23. | done |
-| President | [before](screens/before/office-president.webp) · [after](screens/after/office-president.webp) | 2.5 | 2.5 | Score again once PR 1052 joins | done |
+| President | [before](screens/before/office-president.webp) · [after](screens/after/office-president.webp) | 2.5 | 3 | Graphics commit ef2349428. Report batch24. | done |
 | President, a bill to sign | [before](screens/before/office-president-bill-waiting.webp) · [after](screens/after/office-president-bill-waiting.webp) | 2.5 | 3 | Graphics commit fc4e5687b. Report batch23. | done |
 | President, a busy quarter | [before](screens/before/office-president-later.webp) · [after](screens/after/office-president-later.webp) | 2.5 | 3 | One matter leads, two plain answers (graphics thread, d8719d46d). | done |
 | Former official | [before](screens/before/office-former.webp) · [after](screens/after/office-former.webp) | 2.5 | 3 | The locked run card does not look locked | done |

@@ -959,8 +959,8 @@
     "Left half under 'Desk file' is empty for more than a screen"
    ],
    "status": "done",
-   "final": 2.5,
-   "note": "Graphics commit fc4e5687b: at 1280x720 the three cheaper answers are under the fold with no sign of more; YOUR WORD says no promises while platform promises count against you. Report batch23.",
+   "final": 3,
+   "note": "Graphics commit ef2349428. Report batch24.",
    "after": "screens/after/office-president.webp"
   },
   {
