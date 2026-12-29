@@ -58,11 +58,20 @@ jobs:
           cmd /c "`"$d\START-REPUBLIC.cmd`" --no-open"
           Start-Sleep 3
           $r2 = Get-Page "http://127.0.0.1:47725/index.html"; if (-not $r2 -or $r2.StatusCode -ne 200) { throw "game stopped answering after a second start" }
-          # stop
-          & "$d\runtime\node.exe" "$d\tools\runtime-profile\desktop.cjs" --stop
+          # stop with the file a player double-clicks, still with no Node on the PATH
+          $said = cmd /c "`"$d\STOP-REPUBLIC.cmd`" < nul 2>&1" | Out-String
+          "STOP-REPUBLIC.cmd said: $said"
+          if ($LASTEXITCODE -ne 0 -or $said -notmatch 'Republic was stopped') { throw "STOP-REPUBLIC.cmd did not stop the game" }
           Start-Sleep 3
           $r3 = Get-Page "http://127.0.0.1:47725/index.html"; if ($r3) { throw "the game still answers after stop" }
-          "start, second start and stop all behaved"
+          # ROLLBACK.cmd must find the bundled Node too, and stop again
+          cmd /c "`"$d\ROLLBACK.cmd`" < nul"
+          if ($LASTEXITCODE -ne 0) { throw "ROLLBACK.cmd did not start the game" }
+          $r4 = Get-Page "http://127.0.0.1:47725/index.html"; if (-not $r4 -or $r4.StatusCode -ne 200) { throw "the game did not answer after ROLLBACK.cmd" }
+          cmd /c "`"$d\STOP-REPUBLIC.cmd`" < nul"
+          Start-Sleep 3
+          if (Get-Page "http://127.0.0.1:47725/index.html") { throw "the game still answers after ROLLBACK.cmd and stop" }
+          "start, second start, stop and rollback all behaved"
       - name: Normal start (hidden game, browser opens), timing, survives the starter being killed, and leaves a foreign program on the port alone
         shell: pwsh
         run: |
