@@ -92,7 +92,7 @@
       `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${m.st && /^US/.test(ch) ? `<span class="r80-stc"><abbr aria-label="${safe(typeof sn === "function" ? sn(m.st) : m.st)}">${safe(m.st)}</abbr> · </span>` : ""}${safe(jobRow(m) || "Public life")}${PSORT === "seniority" || !servedYrs(m) ? " · " + servedSay(m) : ""}</small></span>` +
       `<span class="r80-party" data-party="${p}"><i>${p}</i>${partyWord(p)}</span>` +
       `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}" title="${safe(ro.t)}">${safe(/^Chair, .{17,}/.test(ro.t) ? ro.t.split(" & ")[0] : ro.t)}</em>` : `<span class="r80-dim" title="${safe(st.join(", ") || "No committee seat")}">${CATS[m.cat] ? "Works on " + safe(CATS[m.cat]) : "Member"}</span>`}</span>` +
-      `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m)).replace(/ (Democrats|Republicans)$/, '<span class="fw"> $1</span>')}</span>` +
+      `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m)).replace(/ (Democrats|Republicans)$/, (x, w) => `<span class="fw"> ${w}</span><span class="fwl"> ${w[0]}</span>`)}</span>` +
       `${relCell(m)}<span class="r80-gnd">${inCell ? `<i class="g-y g-mem"></i>${safe(short.replace(/\.$/, ""))}` : ground(m)}</span>${inCell ? "" : line}</button></li>`;
   }
   const cnt = list => { const c = { D: 0, R: 0, I: 0 }; list.forEach(m => c[party(m)]++); return c; };
@@ -152,7 +152,9 @@
     const tabs = dir.querySelector(".people-tabs"), filt = dir.querySelector(".people-filters");
     const nx = el("div", "r80-next"); nx.dataset.r80Dyn = "next"; // the two first steps share the row of the chamber tabs, so the list starts higher
     const fb = el("button", "s r80-flt"); fb.textContent = "Filters"; fb.type = "button"; fb.addEventListener("click", () => { S.flt = !S.flt; fltOn(ws); }); // on a short window the second row opens on request, so the list starts higher
-    if (tabs) { bar.append(tabs); tabs.append(nx, fb); } else bar.append(nx); if (filt) bar.append(filt);
+    const hd = document.querySelector("#main-content header.scene"); // the first steps stand in the page title, where every window has room for both
+    for (const o of document.querySelectorAll(".r80-next")) o.remove();
+    if (hd) hd.append(nx); if (tabs) { bar.append(tabs); if (!hd) tabs.append(nx); tabs.append(fb); } else if (!hd) bar.append(nx); if (filt) bar.append(filt);
     const ex = el("div", "r80-extra");
     ex.innerHTML = `<div class="r80-seg" role="group" aria-label="Dealings with you"><span class="r80-seg-l">Your history</span>` + [["all", "All"], ["rec", "On record"], ["none", "None yet"], ["rival", "Rivals"]].map(([v, t]) => `<button type="button" data-r80-hist="${v}" aria-pressed="false">${t}</button>`).join("") + `</div><div class="r80-dist" data-r80-dyn="dist"></div>`;
     bar.append(ex);
@@ -250,7 +252,7 @@
     // Only rewrite a region when its markup actually changed: on a long roster every DOM write
     // costs a style/layout pass, so a filter or sort must not rebuild the rail or dossier needlessly.
     const cache = ws._r80Cache || (ws._r80Cache = {});
-    const set = (k, v) => { const n = ws.querySelector(`[data-r80-dyn="${k}"]`); if (n && cache[k] !== v) { n.innerHTML = v; cache[k] = v; } return n; };
+    const set = (k, v) => { const n = ws.querySelector(`[data-r80-dyn="${k}"]`) || (k === "next" ? document.querySelector('[data-r80-dyn="next"]') : null); if (n && cache[k] !== v) { n.innerHTML = v; cache[k] = v; } return n; };
     // the band above the list belongs to the chamber that is open, also after a tab switch that keeps the page
     const band = document.querySelector("header.scene > .people-band"); if (band && band.dataset.band !== d.ch && typeof peopleBandH === "function") { const h = peopleBandH(d.ch); if (h) band.outerHTML = h; }
     set("rail", railHtml(d));
