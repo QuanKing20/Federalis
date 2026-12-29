@@ -58,6 +58,8 @@ test("meetings: every answer is in view without scrolling, at 778x745, 1138x613 
     await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(400);
     const r = await p.evaluate(async () => { const x = G.bills.find(b => b.sp && b.sp.id === 0), cut = []; let n = 0, six = 0;
       for (const m of members("SH").filter(m => !m.P).slice(0, 36)) { G.cap = 4; G.met = {}; G.cv = null; talk(m.id, x.id); if (!G.cv) continue;
+        // who offers a trade or a hand-over depends on the career, so every sixth meeting gets both, in the game's own long words: five answers beside "leave"
+        if (n % 6 === 0 && G.cv.opts.some(o => o.id === "leave")) { const o = G.cv.opts.filter(o => !["tradepress", "handover", "leave"].includes(o.id)).slice(0, 3); while (o.length < 3) o.push({ id: "push", l: "Press for a yes, right now" }); G.cv.opts = [...o, { id: "tradepress", l: `Trade: reshape their “${x.t}” for Chair ${m.nm}: phase it in over three years, and back it if they back yours` }, { id: "handover", l: `Ask ${m.nm} (${m.p}) to sponsor it, so Chair ${m.nm} will hear it. You stay a co-sponsor; the credit becomes ${m.nm}’s` }, { id: "leave", l: "Leave it there" }]; render(); }
         for (const step of [0, 1]) { if (step) { if (!G.cv.opts.some(o => o.id === "counter")) break; cvAct("counter"); } await new Promise(r => setTimeout(r, 40)); n++;
           const bar = document.querySelector("#bar").getBoundingClientRect().top, bs = [...document.querySelectorAll(".meeting-response .cho button")].filter(e => e.offsetHeight); if (bs.length >= 5) six++; const low = Math.max(...bs.map(e => e.getBoundingClientRect().bottom)); if (low > bar + 1) cut.push([m.nm, step, bs.length, Math.round(low - bar)]); } cvAct("leave"); }
       return { n, six, cut }; });

@@ -14,7 +14,7 @@ test("a career from before keeps its chairs", () => {
   const g = start("OH", "D", 7); g.run("delete G.ldx;CHALL.forEach(organize)"); assert.ok(both(g).length > 0);
 });
 test("a player who becomes the leader is told that the chair goes to someone else", () => {
-  const g = start("OH", "R", 7); g.run("globalThis.SAID=[];digest=t=>{SAID.push(t)};G.cm.SH[0].chair=0;G.lov=G.lov||{};G.lov.SH=0;organize('SH')");
+  const g = start("OH", "R", 7); g.run("globalThis.SAID=[];digest=t=>{SAID.push(t)};G.cm.SH[0].chair=0;globalThis.LS=leadSc;leadSc=(M,p)=>{const f=LS(M,p);return m=>m.P?999:f(m)};organize('SH')");
   assert.equal(g.run("G.ld.SH.lead"), 0); assert.ok(!g.run("G.cm.SH.some(c=>c.chair===0)")); assert.match(g.run("SAID.join(' ')"), /You lead the State House now, so you gave up the chair of the .+ Committee\./);
   g.run("SAID=[];organize('SH')"); assert.equal(g.run("SAID.length"), 0, "said once");
 });
