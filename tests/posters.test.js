@@ -103,9 +103,9 @@ test("everything beside the wall is about the face being pointed at, and pointin
 
 test("the thirteen come off the reserve, so ordinary colleagues in a new career are painted as often as before", () => {
   const run = career("pilot3009"), n = "members('SH').filter(m=>!m.P&&G.cast.f[m.id]).length", now = run(n);
-  assert.equal(run("castReserve()"), 177); assert.equal(run("castKeep()"), 8);
+  assert.equal(run("castReserve()"), 202); assert.equal(run("castKeep()"), 8);
   const old = wiz(); old("var set=[...PF_OUT];PF_OUT.clear();ngPid('pilot3009');NG.nm='Dana Reyes';NG.pa='D';wzBegin()"); assert.equal(now, old(n), "the same number as with every painting in use");
-  run("delete G.cast.out"); assert.equal(run("castReserve()"), 190); assert.equal(run("castKeep()"), 6, "a career from before keeps its limit");
+  run("delete G.cast.out"); assert.equal(run("castReserve()"), 215); assert.equal(run("castKeep()"), 6, "a career from before keeps its limit");
 });
 
 test("the election-night panel grows with its contents, and its top can always be reached", () => {

@@ -62,3 +62,33 @@ run("Chamber layout set in Settings survives reopening and explicit design URLs 
   await p.evaluate(()=>comparisonStorage.setItem("chamberPreference","__proto__"));
   assert.equal(await open(),3);
 });
+
+run("the federal bench compares every judge at desktop zoom, including the open background", async (p, open) => {
+  await open();
+  await p.evaluate(() => {
+    MN.on=0;startFresh();
+    newGame({st:"OH",pt:"D",sd:5,ix:-40,se:"comp",nm:"Dana Whitfield",age:36,bg:"teacher",pri:["edu","hlt"],start:"office"});
+    G.intro=0;tab="Courts";render();
+  });
+  await p.getByRole("button",{name:"Federal courts",exact:true}).click();
+  const cards=p.locator(".judicial-bench .jus");
+  assert.equal(await cards.count(),9);
+  assert.ok(await cards.locator(".bench-method").count()>0);
+  assert.equal(await cards.locator(".pf-plate").count(),0);
+  assert.equal(await p.locator(".jus:has(.jus-chief) .pf img").count(),1);
+  await cards.first().locator("summary").focus();
+  await p.keyboard.press("Enter");
+  for (const [width,height] of [[640,360],[720,450],[960,540],[1280,720],[1440,900]]) {
+    await p.setViewportSize({width,height});
+    const bad=await p.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.querySelectorAll(".judicial-bench .bench,.bench-method,.jus,.jus-more[open]>small")].filter(el=>
+        el.scrollWidth>el.clientWidth+1 && !el.classList.contains("jus") ||
+        el.classList.contains("bench-method") && el.scrollHeight>el.clientHeight+1 ||
+        el.getBoundingClientRect().right>innerWidth+1
+      ).map(el=>el.className);
+    });
+    assert.deepEqual(bad,[],"width "+width);
+    assert.equal(await p.locator(".jus-more[open]").count(),1);
+  }
+});
