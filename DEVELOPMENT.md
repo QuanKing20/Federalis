@@ -1,3 +1,11 @@
+## 2026-12-29: second pass, one career played for two years (`claude/project-thread-glmreb`)
+- Played from the start menu through a won re-election at 1706x919; every fault and what became of it: docs/screens/play-notes-1229.md. Reviews: docs/screens/reviews/batch25 and batch26 (every repaired page 3).
+- Hearing witnesses are readable; the objections card ends when the committee votes (`objPast`); a meeting ends with its quarter (`procTick`); a called-off floor vote leaves the calendar; a new report from committee shows no made-up leader figure (`calNew`).
+- A party presses its member back only against a bill most of the party would oppose (character.js). A lunch says what wins that vote.
+- The bill desk has one gold button, "Continue to filing", and the filed bill says so on its card.
+- People: the opened file has a named place in the grid (`people` block at the end of ui4.css); before, it landed under the last row between 1180 and 1540 wide. Office standing and first-term steps speak in words (`memSay`, `.gd-step`).
+- Tests: `first-two-years-1229`, `launcher-people-file-1229`.
+
 ## 2026-12-29: every screen, 218 of 218 (`claude/project-thread-glmreb`)
 - Older campaign layout (Settings, Elections layout C): the header says what to do first when there is no money, free actions stand open, what money buys is folded, and the trail pictures come first.
 - Campaign trail: Visit and Canvass show what the coverage is worth in points in that area (`rkTerrain`, the same 2.4 weight as `termsOf`), so the three areas are a real choice. A field team nobody can pay for is one sentence, not three dead buttons.

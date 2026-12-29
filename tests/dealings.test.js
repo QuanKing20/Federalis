@@ -57,7 +57,7 @@ test("a rival of each kind attacks in a different way and names the grievance; a
   assert.equal(seen.size, 7);
 });
 test("a promise that would be broken on the floor is announced first, and settling it makes it hold", () => {
-  const g = game(), r = J(g, `(()=>{const m=others().find(x=>x.p!=G.me.p&&x.id!=G.ld[CH].lead&&x.id!=G.ld[CH].min);only([[m,"crusader"]]);let i=0;while(!((1-(m.int=.05))*.45>hn(m.id,MY.id+.5))&&i++<400)MY.id=G.bid++;fixV(()=>.4);chGive(m,MY,"");
+  const g = game(), r = J(g, `(()=>{const m=others().find(x=>x.p!=G.me.p&&x.id!=G.ld[CH].lead&&x.id!=G.ld[CH].min);only([[m,"crusader"]]);let i=0;while(!((1-(m.int=.05))*.45>hn(m.id,MY.id+.5))&&i++<400)MY.id=G.bid++;fixV(x=>x.id===m.id||x.p!==m.p?.4:-.4);/* their own side is against the bill: a party does not press a member over a bill it backs */chGive(m,MY,"");
    const bb=bv(MY,MY.p),f=()=>{ballots(members(CH),bb,MY);return m.v};const before=f();chTick();const it=G.inbox.find(x=>x.sub=="waver");inboxAct(it.id,"fix");return{before,why:it.body,after:f(),still:chBreaks(m,MY)}})()`);
   assert.equal(r.before, 0, "the test case really is a promise that breaks"); assert.match(r.why, /pressing them to come back/); assert.equal(r.after, 1); assert.equal(r.still, null);
 });

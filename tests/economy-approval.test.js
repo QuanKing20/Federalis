@@ -46,5 +46,5 @@ test("the text appears once a year and names the real unemployment rate", () => 
 test("the Office screen names the economy among what moves approval", () => {
   const run = game(1);
   quarters(run, 10, -1.6);
-  assert.match(run("officeStandingH((G.apH||[]).slice(-16),word())"), /What moves it: the economy −[0-9.]+/);
+  assert.match(run("officeStandingH((G.apH||[]).slice(-16),word())"), /What voters remember<\/b><span class="od-dn">▼ .*economy/);
 });

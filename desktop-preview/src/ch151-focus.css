@@ -33,7 +33,7 @@
 /* 8. Draft analysis: the heading is a programmatic focus target so the view can
    land on the results after Analyze bill. It keeps the shared visible focus
    ring and a small scroll margin under the top bar. The final-check heading is
-   the scroll anchor for Review for introduction, with the same margin. */
+   the scroll anchor for Continue to filing, with the same margin. */
 .view[data-screen="Draft"] .draft-analysis-title,
 .view[data-screen="Draft"] .dfconf > h3 { scroll-margin-top: 10px; }
 

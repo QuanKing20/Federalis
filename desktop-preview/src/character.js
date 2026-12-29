@@ -196,7 +196,9 @@ const CHWENT={keeper:"I gave you my word, and I broke it. The bill was no longer
 const chPullLine=(m,b)=>{const L=[CHPULL[chType(m)],...VXPULL[chType(m)]];return L[((m.mem||[]).filter(e=>/^you made it right with them over /.test(e.t||"")).length+Math.floor(hn(m.id||0,41)*3))%L.length]};
 function chBreaks(m,b){const c=b.cmt&&b.cmt[m.id];if(!(c>0))return null;const parts=[],v=V(m,bv(b,b.ver[b.ch]||b.p),parts),mk=t=>({t,say:chPullLine(m,b),fix:"Sit down with them and settle it (1 slot)",cost:1});
  if(v<=0){const w=parts.filter(p=>p[0]!="noise").sort((a,z)=>a[1]-z[1])[0];return mk(`something outweighs it: ${w?w[2]:"the bill as it now stands"}`)}
- return c===1&&m.p!=b.sp.p&&chType(m)!="keeper"&&(1-m.int)*.45>hn(m.id,b.id+.5)?mk(`${PTYN[m.p]?PTYN[m.p][1]:"their own party"} are pressing them to come back to their own side`):null}
+ // Their own side presses them only against a bill it does not back: most of the members of their party in the chamber would vote no.
+ const own=()=>{const M=members(b.ch).filter(x=>!x.P&&x.p==m.p),z=bv(b,b.ver[b.ch]||b.p);return M.filter(x=>vote(x,z)>0).length*2<=M.length};
+ return c===1&&m.p!=b.sp.p&&chType(m)!="keeper"&&(1-m.int)*.45>hn(m.id,b.id+.5)&&own()?mk(`${PTYN[m.p]?PTYN[m.p][1]:"their own party"} are pressing them to come back to their own side`):null}
 // what they say after voting against a promise; read before the vote is remembered
 const chWent=(m,b)=>{const x=chBreaks(m,b);return`${m.nm}: “${CHWENT[chType(m)]}”${x?` What moved them: ${x.t.replace(/^something outweighs it: /,"")}.`:""}`};
 // the end of a meeting: a promise that is already under strain shows, and a no comes with what would have worked

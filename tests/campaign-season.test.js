@@ -18,7 +18,7 @@ test("campaign season opens once, in the election year, with the poll, the stake
   assert.match(it[0].body, /election year and your seat is on the ballot/);
   assert.match(it[0].body, /Latest published poll|No public poll has been published yet/);
   assert.match(it[0].body, /At stake: another term/);
-  assert.match(it[0].body, /schedule slots? this quarter and .* in the campaign fund/);
+  assert.match(it[0].body, /schedule slots? a quarter, and the campaign fund holds \$/);
   assert.deepEqual(it[0].opts, ["hq", "later"]);
   const id = J(g, `G.inbox.find(i=>i.sub=="season").id`);
   assert.equal(g.run(`(()=>{tab="Office";inboxAct(${id},"hq");return tab})()`), "Elections");

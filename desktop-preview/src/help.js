@@ -84,7 +84,7 @@ ${gAskGrid()}
 <p>This follows one bill from idea to law, as a state legislator.</p>
 <details><summary>1. Decide what you want and whether it is realistic</summary><p>Open <b>People</b> and <b>Chamber</b>. Find the committee chair and the swing members, and read what they believe. A bill the chair opposes rarely leaves committee.</p></details>
 <details><summary>2. Draft and analyze</summary><p>On <b>Drafting</b>, give the bill a title, write a provision such as “Spend $50 million on education.” and press <b>Analyze bill</b>. Read the cost, the legal review and the projected vote.</p></details>
-<details><summary>3. Introduce it</summary><p>Press <b>Review for introduction</b>, check the title, text and chamber, then <b>File this bill</b>. It is now in the committee.</p></details>
+<details><summary>3. Introduce it</summary><p>Press <b>Continue to filing</b>, check the title, text and chamber, then <b>File this bill</b>. It is now in the committee.</p></details>
 <details><summary>4. Build support</summary><p>Under <b>Chamber</b>, open the bill. The <b>Where it stands</b> panel names what blocks it and the best next step; <b>Blocs</b> shows how each faction stands and what it objects to. Meet the swing votes; each tells you what it would take. A hearing with witnesses can move opinion. Compromise by amending the bill: the title and your name stay on it.</p></details>
 <details><summary>5. Advance and follow it</summary><p>Advance a quarter. Watch the bill’s stage: committee, calendar, floor, the other chamber, the executive. At each vote the roll call shows who voted Yea, Nay, Present or Not Voting.</p></details>
 <details><summary>6. After it passes</summary><p>The governor (or President) signs or vetoes. A signed bill appears in <b>Laws</b> with its effective date. Its effects arrive over the following quarters, and courts may hear challenges.</p></details>`)},
@@ -152,7 +152,7 @@ ${gAskGrid()}
 <li>Write the text, or use the template buttons under the box to add common provisions.</li>
 <li>Press <b>Analyze bill</b>. The desk reads every sentence, prices it, lists who gains and loses, and counts the likely vote.</li>
 <li>Read the <b>legal review</b>. Anything the desk could not model is listed as <b>not recognized</b>, with the reason.</li>
-<li>Press <b>Review for introduction</b>. This is the last check: it shows exactly what will be filed, under which title, in which chamber. Press <b>File this bill</b> to introduce it.</li></ol></details>
+<li>Press <b>Continue to filing</b>. This is the last check: it shows exactly what will be filed, under which title, in which chamber. Press <b>File this bill</b> to introduce it.</li></ol></details>
 <details><summary>What counts as a change</summary><p>The analysis belongs to the exact title, text and chamber you analyzed. Edit any of them and the analysis is marked <b>out of date</b>; you must analyze again before the bill can be introduced. An old analysis can never be filed with new text.</p><p>Analyzing is only a reading: it does not use a bill slot, does not use a bill number and does not change the game.</p></details>
 <details><summary>When part of the text is not recognized</summary><p>The desk never drops a sentence silently. If something cannot be modeled, you are asked to either <b>Return to editing</b> and fix the wording, or <b>Accept the revised bill</b>, which files only the recognized provisions and keeps the unrecognized wording out of the law. The bill’s record states which choice you made.</p></details>
 <details><summary>Examples the desk understands</summary>
@@ -231,7 +231,7 @@ ${gAskGrid()}
 <details><summary>Reading a roll call</summary><p>Votes are recorded as Yea, Nay, Present or Not Voting. See <i>From committee to law</i> for how many votes a bill needs in each chamber.</p></details>`)},
 {id:"s-draft",c:"scr",t:"Drafting",k:"drafting bill title analyze introduce",h:GU(`
 <p>Write and analyze bills. The page is a sheet of paper with a separate <b>Bill Title</b> field above the text, and cards on the right showing cost, effects and the projected vote.</p>
-<details><summary>What to do here</summary><p>Title the bill, write the text, press <b>Analyze bill</b>, read the legal review, then <b>Review for introduction</b>. Full instructions are in <i>Drafting a bill</i>.</p></details>
+<details><summary>What to do here</summary><p>Title the bill, write the text, press <b>Analyze bill</b>, read the legal review, then <b>Continue to filing</b>. Full instructions are in <i>Drafting a bill</i>.</p></details>
 <details><summary>What to check before filing</summary><p>That the analysis is current (not marked out of date), that nothing important was rejected, that the chamber is the one you want and that your staff can still prepare a bill this quarter (the screen tells you the limit).</p></details>`)},
 {id:"s-laws",c:"scr",t:"Laws",k:"laws lawbook enacted repeal amend",h:GU(`
 <p>The lawbook: every enacted law, with its title, provisions, effective date and effects.</p>

@@ -48,7 +48,7 @@ function cxaH(a,card){if(!a)return"";if(a.num)return a.n==null?"":`<p class="chx
 // ---------- what came of it ----------
 // Kinds whose ending says nothing the player does not already know: the out-of-office menu, a post being filled, a draft being opened.
 const CXMUTE=new Set(["out","pag","pns"]);
-const cxmNow=t=>t.replace(/^.*? wins the (.*?) chair — you\.?$/,"You won the $1 chair.").replace(/(^|[.!?] )([a-z])/g,(m,a,b)=>a+b.toUpperCase()),cxmEnd=t=>/[….!?]$/.test(t)?t:t+".";
+const cxmNow=t=>t.replace(/^.*? wins the (.*?) chair — you\.?$/,"You won the $1 chair.").replace(/(^|[.!?] )([a-z])/g,(m,a,b)=>a+b.toUpperCase()),cxmEnd=t=>/[….!?][”’)]?$/.test(t)?t:t+".";
 const cxmLab=t=>{t=chxPlain(String(t||"").replace(/\s*\((?:1 slot|state funds)[^)]*\)/gi,""));return t};
 // Noted before time moves: which promises were open.
 const chxMark=()=>({dl:(G.dl||[]).filter(d=>d.st=="open").map(d=>d.id)});
