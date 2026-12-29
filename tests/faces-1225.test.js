@@ -40,8 +40,8 @@ test("the map frames the home state and says what it shows", () => {
 });
 test("roll-out: the bench shows every seat, the circle puts a face on every node, a story card shows the person in its cast", () => {
   const run = game(5, 24), cast = "sxOpen().filter(s=>(s.sc==G.home||s.k==='frc')&&Object.values(s.cast||{}).some(x=>x&&x.k=='p')).length";
-  // Some quarters have no open home-state story with a person in it; the board is read at the first of the next six that does.
-  for (let i = 0; i < 6 && !run(cast); i++) run("tick(1);G.en=null");
+  // Some quarters have no open home-state story with a person in it; the board is read at the first of the next twelve that does (measured 2026-12-29 over 24 careers of nine years: dry spells of up to twelve).
+  for (let i = 0; i < 12 && !run(cast); i++) run("tick(1);G.en=null");
   run(`(()=>{const M=members(pch()).filter(m=>!m.P);M.slice(0,6).forEach((m,i)=>m.rel=6+i);M[7].rel=-5})()`);
   const before = run("JSON.stringify(G)");
   const lv = run("(typeof CTV!=='undefined'&&CTV)||(G.off==0||G.off==1?'S':'F')"), seats = run(`G.ct.sc[${JSON.stringify(lv)}].length`);
@@ -64,10 +64,10 @@ test("another member's bill on the Chamber list offers whatever co-sign control 
   const run = game(5, 6);
   run(`(()=>{const sp=members(pch()).find(m=>!m.P&&m.p!=G.me.p);const b=mkB("Rival Act",[{t:"sp",k:"inf",d:20,o:1}],sp,h0(),G.bid++);fileBill(b,pch(),false);G.bills.push(b)})()`);
   const has = () => run(`(()=>{const h=LGX.render("A");LGX.reset();return /<i id="cosign-probe"/.test(h)})()`);
-  assert.match(run(`(()=>{const h=LGX.render("A");LGX.reset();return h})()`), /Project vote/, "another member bill is listed");
+  assert.match(run(`(()=>{const h=LGX.render("A");LGX.reset();return h})()`), /Show likely votes/, "another member bill is listed");
   assert.equal(run("typeof coSignBtn"), "function", "the game defines a co-sign control (co-sponsor credit)");
   const own = run(`(()=>{const h=LGX.render("A");LGX.reset();return /cosAsk|co-sponsor|Co-sign|Cosign/i.test(h)})()`);
-  assert.equal(own, true, "the game's own co-sign button appears beside Project vote");
+  assert.equal(own, true, "the game's own co-sign button appears beside Show likely votes");
   run(`coSignBtn=b=>'<i id="cosign-probe"></i>'`);
   assert.equal(has(), true, "a replacement control is shown in the same place");
 });

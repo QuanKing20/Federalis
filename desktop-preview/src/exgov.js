@@ -135,7 +135,7 @@ function xgNomH(n, l, bare) {
   // The gold button marks the strongest option only: the candidate with the best chamber margin who would likely be confirmed and has neither ethics questions nor a thin résumé. Nobody is highlighted otherwise.
   let best = -1; n.proj.forEach((r, i) => { const m = n.cands[i]; if (r.ok && m.int >= 0.4 && m.cmp >= 0.45 && (best < 0 || r.y - r.n > n.proj[best].y - n.proj[best].n)) best = i; });
   const row = (m, i) => { const r = n.proj[i];
-    return `<div class="cand">${portrait(m, 44)}<div><b>${xgE(m.nm)}</b> ${PB(m.p)} <small class="m">${xgE(m.job)}</small><br><small class="m">${m.cmp > 0.68 ? "highly capable" : m.cmp < 0.45 ? "thin résumé" : "capable"} · ${m.int > 0.65 ? "clean record" : m.int < 0.4 ? "ethics questions" : "ordinary record"} · ${xgIdeoW(m.ideo)}${i === 2 ? " · bipartisan pick" : ""}</small><br><small class="${r.ok ? "xg-ok" : "xg-no"}">Chamber outlook ${r.y}–${r.n}: ${r.ok ? "likely confirmed" : "likely rejected"}</small></div><button class="${i === best ? "" : "s"}" onclick="xNom(${n.id},${i})"${i === best ? ' title="Best chance of confirmation among candidates with a clean record and a sound résumé. It is not a recommendation."' : ""}>Nominate</button></div>`; };
+    return `<div class="cand">${portrait(m, 44)}<div><b>${xgE(m.nm)}</b> ${PB(m.p)} <small class="m">${xgE(jobSay(m))}</small><br><small class="m">${m.cmp > 0.68 ? "highly capable" : m.cmp < 0.45 ? "thin résumé" : "capable"} · ${m.int > 0.65 ? "clean record" : m.int < 0.4 ? "ethics questions" : "ordinary record"} · ${xgIdeoW(m.ideo)}${i === 2 ? " · bipartisan pick" : ""}</small><br><small class="${r.ok ? "xg-ok" : "xg-no"}">Chamber outlook ${r.y}–${r.n}: ${r.ok ? "likely confirmed" : "likely rejected"}</small></div><button class="${i === best ? "" : "s"}" onclick="xNom(${n.id},${i})"${i === best ? ' title="Best chance of confirmation among candidates with a clean record and a sound résumé. It is not a recommendation."' : ""}>Nominate</button></div>`; };
   const rows = n.cands.map(row), rest = rows.length - 1;
   return `<div class="xg-nom">${bare ? "" : `<b>${xgE(AGT[l][n.ag])}</b>`}<div class="xg-cands" data-n="${rows.length}">${rows.join("")}</div>${rest > 0 ? `<button type="button" class="lnk xg-more" aria-expanded="false" onclick="const n=this.closest('.xg-nom');n.classList.toggle('all');this.setAttribute('aria-expanded',n.classList.contains('all'));this.textContent=n.classList.contains('all')?'Show only the first candidate':'${rest} other candidate${rest > 1 ? "s" : ""}'">${rest} other candidate${rest > 1 ? "s" : ""}</button>` : ""}</div>`;
 }
@@ -158,7 +158,7 @@ function xgItem(X, r, compact) {
   const it = r.it, m = it.mid ? who(it.mid) : null, hot = r.left <= 0, l = X.l;
   const ag = it.ag ? (AGD.find(x => x[0] === it.ag) || [0, ""])[1] : "";
   const head = `<div class="xg-q-h">${m ? xgPf(m, 40) : ""}<div><small class="xg-tag">${xgE((it.tag||KIND[it.k]) || "Note")}${ag ? " · " + xgE(ag) : ""}</small><b>${xgE(it.t)}</b></div><span class="xg-due${hot ? " hot" : ""}">${xgDue(r.left)}</span></div>`;
-  const body = `<p>${xgE(it.body)}</p>${relLine(m, m && m.job)}${it.why ? `<p class="xg-why"><b>Why it matters:</b> ${xgE(it.why)}</p>` : ""}${r.bill ? xgSafe("The bill’s desk notes", () => deskH(r.bill)) : ""}`;
+  const body = `<p>${xgE(it.body)}</p>${relLine(m, m && jobSay(m))}${it.why ? `<p class="xg-why"><b>Why it matters:</b> ${xgE(it.why)}</p>` : ""}${r.bill ? xgSafe("The bill’s desk notes", () => deskH(r.bill)) : ""}`;
   const cands = r.kind === "cab" && X.noms.length ? X.noms.map(n => xgNomH(n, l)).join("") + `<div class="xg-act"><button class="s" onclick="xNomAll('${l}')">Staff nominate for every vacancy</button></div>` : "";
   if (compact) return `<li class="xg-q${hot ? " hot" : ""}">${head}${xgOpts(it)}<details class="xg-more"><summary>Briefing and consequences</summary>${body}</details>${cands}</li>`;
   return `<li class="xg-q${hot ? " hot" : ""}">${head}${body}${cands}${xgOpts(it)}</li>`;
@@ -292,12 +292,12 @@ function xgRender(mode) {
 // The Settings screen belongs to the shared shell, so the preview adds its own row beside "Executive desk (preview)".
 function xgSettingsRow() {
   if (typeof document === "undefined" || document.getElementById("xg-setrow")) return;
-  const rows = [...document.querySelectorAll(".setr")], at = rows.find(r => /Executive desk \(preview\)/.test(r.textContent));
+  const rows = [...document.querySelectorAll(".setr")], at = rows.find(r => /Older Executive desk/.test(r.textContent));
   if (!at) return;
-  const cur = xgMode(), O = [["", "Original"], ["a", "A · Briefing"], ["b", "B · Cabinet room"]];
+  const cur = xgMode(), O = [["", "First design"], ["a", "Decisions first (standard)"], ["b", "Cabinet room"]];
   const d = document.createElement("div");
   d.className = "setr"; d.id = "xg-setrow";
-  d.innerHTML = `<div><b>Executive</b><small>Decisions first, or a cabinet workspace. Choosing one switches the older desk design off.</small></div><div class="ctl"><select aria-label="Executive screen layout" onchange="xgSet(this.value)">${O.map(x => `<option value="${x[0]}"${cur === x[0] ? " selected" : ""}>${x[1]}</option>`).join("")}</select></div>`;
+  d.innerHTML = `<div><b>Executive</b><small>How the matters and people of the executive are laid out.</small></div><div class="ctl"><select aria-label="Executive screen layout" onchange="xgSet(this.value)">${O.map(x => `<option value="${x[0]}"${cur === x[0] ? " selected" : ""}>${x[1]}</option>`).join("")}</select></div>`;
   at.parentNode.insertBefore(d, at);
 }
 

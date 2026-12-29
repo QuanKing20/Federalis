@@ -23,9 +23,9 @@ test("advance: warning first, then the advance, then the quarter report; season 
     assert.equal(await p.evaluate(() => G.n.q), q0, "the warning must not advance the quarter");
     assert.equal(await p.locator(".qr-back").count(), 0, "no quarter report while only the warning is showing");
     assert.ok(await p.locator("#bar .adv").isVisible(), "the bar must say what advancing will do with the open decisions");
-    assert.match(await p.locator("#bar button.big").first().textContent(), /Advance anyway/);
+    assert.match(await p.locator("#bar").textContent(), /Advance anyway/);
     // 2. Advance anyway: one quarter passes and the report comes
-    await p.click("#bar button.big"); await p.waitForTimeout(1500);
+    await p.click("#bar button:has-text(\"Advance anyway\")"); await p.waitForTimeout(1500);
     assert.equal(await p.evaluate(() => G.n.q), q0 + 1, "Advance anyway moves exactly one quarter");
     assert.ok(await p.locator(".qr-back").isVisible(), "the quarter report follows the advance");
     // 3. the campaign note and the Elections tab read the same published poll

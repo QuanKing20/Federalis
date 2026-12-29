@@ -173,7 +173,7 @@ function importSave(inp){
  const current=()=>generation===importGeneration&&career===G&&inp.isConnected!==false;
  const fail=reason=>{
   if(!current())return;
-  MN.txt=MN.ask=MN.fname=null;MN.on=1;MNU=0;MN.v="load";MN.importError=reason;render();
+  MN.txt=MN.ask=MN.fname=null;MN.on=1;MNU=0;MN.v="load";MN.importError=reason;MN.bad={nm:f.name,for:reason};render();
  };
  // The file limit is in bytes, checked before allocating a string.
  if(f.size>96*1024*1024)return fail("Save files must be 96 MiB or smaller. Your current game is untouched.");
@@ -219,17 +219,18 @@ function advBrief(k=1){const v=[],a=[],g=[],o=[],st=[],ln=[],pv=[],yr=k>1;
   else if(yr&&((it.pri||0)>=4||it.k=="sign"||it.k=="hear"||it.k=="obj"))o.push(it)}
  // A single quarter stops only for what the player would notice: a vote, a person who asked, a group. A year also names story decisions and sums up letters.
  // A vote cast "as you would vote yourself" and a polite endorsement request lapse at no cost the player would notice, so on their own they never stop the advance; they are named only when something else does.
- const mild=i=>i.k=="ask"&&i.sub=="endorse",a2=a.filter(i=>!mild(i)),all=[...pv,...v,...a,...g,...o,...st],n=pv.length+a2.length+g.length+o.length+st.length;if(!n)return null;const pl=(c,w)=>c+" "+w+(c==1?"":"s"),P=[];
+ const free=i=>i.k=="ask"&&(i.sub=="hello"||i.sub=="gap"),mild=i=>i.k=="ask"&&i.sub=="endorse"||free(i),a2=a.filter(i=>!mild(i)),all=[...pv,...v,...a,...g,...o,...st],n=pv.length+a2.length+g.length+o.length+st.length;if(!n)return null;const pl=(c,w)=>c+" "+w+(c==1?"":"s"),P=[];
  if(pv.length){const w=who(pv[0].mid);P.push((w?w.nm:"someone")+", who told you something in confidence, will hear nothing from you")}
  if(v.length)P.push(pl(v.length,"vote")+" will be cast as you would vote yourself");
- if(a.length)P.push(pl(a.length,"request")+" will lapse and "+(a.length==1?"the person who asked":"the people who asked")+" will remember");
+ {const m=a.filter(i=>!free(i)),h=a.filter(free);if(m.length)P.push(pl(m.length,"request")+" will lapse and "+(m.length==1?"the person who asked":"the people who asked")+" will remember");if(h.length)P.push(h.length==1?"one visitor will go away without seeing you, and will not hold it against you":h.length+" visitors will go away without seeing you, and will not hold it against you")}
  if(g.length)P.push(pl(g.length,"group request")+" will lapse, and "+(g.length==1?"the group":"the groups")+" will read "+(g.length==1?"it":"them")+" as a snub");
  if(st.length)P.push((st.length==1?"this story decision":"these story decisions")+" will pass without you: "+st.slice(0,3).map(i=>"“"+String(i.t||"a decision").replace(/[.!?]$/,"")+"”").join("; ")+(st.length>3?" and "+(st.length-3)+" more":""));
  if(o.length)P.push(pl(o.length,"other decision")+" will be settled by the ordinary rule");
  if(ln.length)P.push(pl(ln.length,"constituent letter")+" will go unanswered");
  return{sig:[...all,...ln].map(i=>i.id).join(","),ids:[...all,...ln].map(i=>i.id),txt:P.join("; ")+(yr?" over the next "+k+" quarters. Matters that arrive later in the year will be handled by your staff":"")+".",n}}
 function advBar(){if(!ADV||!G||MN.on)return"";const br=advBrief(ADV.k);if(!br||br.sig!==ADV.sig||ADV.go)return"";
- return`<span class="nx adv" data-t="${esc(br.txt)}" title="${esc(br.txt)}" role="status">${esc(br.txt)}</span><button onclick="advGo()" class="big">Advance anyway</button><button class="s" onclick="advReview()">Review first</button>`}
+ const its=br.ids.map(id=>G.inbox.find(i=>i.id===id)).filter(Boolean),face=its.map(i=>i.mid!=null&&who(i.mid)).filter(Boolean).filter((m,i,A)=>A.indexOf(m)===i).slice(0,3),nm=its.slice(0,2).map(i=>"“"+String(i.t||"a decision").replace(/[.!?]$/,"")+"”"),more=its.length-nm.length;
+ return`<div class="adv-ask" role="alertdialog" aria-label="Matters are waiting">${face.length?`<span class="adv-faces">${face.map(m=>portrait(m,64)).join("")}</span>`:""}<div class="adv-t"><b>${its.length===1?"One matter is":its.length+" matters are"} still waiting for your answer</b><p>${esc(nm.join(more>0?", ":" and "))}${more>0?esc(" and "+more+" more"):""}.</p><p class="adv nx" role="status">If you advance now: ${esc(br.txt)}</p></div><div class="adv-go"><button onclick="advReview()" class="big">Review first</button><button class="s" onclick="advGo()">Advance anyway</button></div></div>`}
 function advGo(){if(!ADV)return;const k=ADV.k,br=advBrief(k);if(br)for(const it of G.inbox)if(br.ids.includes(it.id))it.bd=1;ADV.go=1;nq(k);ADV=null}
 function advReview(){ADV=null;tab="Office";PRO=null;render()}
 function nq(k){

@@ -201,7 +201,7 @@ function chBreaks(m,b){const c=b.cmt&&b.cmt[m.id];if(!(c>0))return null;const pa
 const chWent=(m,b)=>{const x=chBreaks(m,b);return`${m.nm}: “${CHWENT[chType(m)]}”${x?` What moved them: ${x.t.replace(/^something outweighs it: /,"")}.`:""}`};
 // the end of a meeting: a promise that is already under strain shows, and a no comes with what would have worked
 function chAfter(cv,m,b){if(cv.aft||cv.opts.length||cv.pick||!b.cmt&&!["committee","calendar"].includes(b.st))return;cv.aft=1;if(b.cmt&&b.cmt[m.id]>0){const x=chBreaks(m,b);if(x)cv.lines.push(`${m.nm} said yes, and then looked over at the door. It may not hold: ${x.t}. You should hear from them if it starts to slip.`);return}
- const t=chNext(m,b);if(t)cv.lines.push(`What would have worked: ${t}`)}
+ const t=chNext(m,b);if(t)cv.lines.push(`${V(m,bv(b,b.ver[b.ch]||b.p))>.05?"For a firm yes":"What would have worked"}: ${t}`)}
 function chNext(m,b){const P=b.ver[b.ch]||b.p,v=V(m,bv(b,P)),T=chType(m),cause=CATS[m.cat]||"what matters at home",f=v<=.05&&(fixesFor(m,b,P,objOf(m,b,P).key)||[]).find(x=>x.ok);
  if(f)return`a change to the bill. ${f.a.l.replace(/[.]+$/,"")}, and they can vote for it.`;if(v<-.5)return"nothing on this bill. Spend the time on somebody closer to it, and come back to them with another one.";
  if(T=="keeper")return credOf().b&&credOf().c<.6?"a better record. Keep your next promises, and ask again.":"a bill closer to what they told their voters. They do not trade and cannot be hurried.";
@@ -260,4 +260,4 @@ function chStand(m,area,pos,mine,ai){const T=chType(m),own=ai==null?0:posOf(m)[a
  homebody:[`On ${area}, folks at home think ${pos}. They’d be fine with this.`,`On ${area}, folks at home think ${pos}. They’d ask me what happened.`]}[T][mine?0:1]}
 // people who weigh every word do not clip them either
 const chPlain=t=>t.replace(/can’t/g,"cannot").replace(/won’t/g,"will not").replace(/n’t/g," not").replace(/I’m/g,"I am").replace(/’ve/g," have").replace(/’ll/g," will").replace(/’d/g," would").replace(/(that|what|it|there|someone|who)’s/gi,"$1 is");
-const chJobLine=m=>{const L=CHJOB[m.job];if(!L)return"";const t=chPick(L,m,1);return chType(m)=="keeper"?chPlain(t):t};
+const chJobLine=m=>{const L=CHJOB[m.job];if(!L||lifeYears(m)<(m.job=="tenant lawyer"?3:0))return"";const t=chPick(L,m,1);return chType(m)=="keeper"?chPlain(t):t};

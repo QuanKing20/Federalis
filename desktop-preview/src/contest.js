@@ -75,7 +75,8 @@ function restoreIndependentStock(C){const c=C.ind,keep=R;
  R=(Math.imul((C.id|0)^0x51ed270b,0x9e3779b1)^Math.imul((c.id|0)^0x85ebca6b,0xc2b2ae35))|0;
  try{C.cs[c.id]=csNew(C,c)}finally{R=keep}}
 const cs=(C,c)=>C.cs[c.id]||(C.cs[c.id]=csNew(C,c)),cand=(C,p)=>C.nom[p]||(C.hop[p]||[]).slice().sort((a,b)=>pScore(C,b,p)-pScore(C,a,p))[0]||null,STRAT={attack:"hard-hitting attack campaign",ground:"grassroots organization",frontrunner:"cautious front-runner campaign",air:"heavy television advertising"};
-function regCand(C,c){if(c.P||chOf(c)||c.now||pool()[c.id])return c;c.out={q:G.n.q,how:"candidate"};c.lv=c.lv||C.ch;pool()[c.id]=c;return c}
+// Somebody who has held office keeps the year they first won it when they run again: it used to be counted back from the last race they lost, so a second loss moved it.
+function regCand(C,c){if(c.P)return c;if(!(chOf(c)||c.now||pool()[c.id])){c.out={q:G.n.q,how:"candidate"};c.lv=c.lv||C.ch;pool()[c.id]=c}if(c.fw==null&&c.yrs>0)c.fw=firstYr(c);return c}
 function weak(C,c){const o=[];if(c.sc)o.push([.9,"an ethics scandal"]);if(c.P){if((C.abs||0)>=3)o.push([.35+(C.abs||0)*.1,"missing votes to campaign"]);if(G.trk<-1)o.push([.6,"bills that failed"]);if(appr()<45)o.push([.5,"low approval"])}
  else{// In a party primary the voters are the party's own (primScore rewards positions on the party's side of the center), so only leaning the other way is a weakness there; a top-two primary and November use the whole electorate.
   const prim=C.ph==="prim"&&(c.p==="D"||c.p==="R")&&c.aff!=="I"&&!psys(C),mis=prim?c.ideo*sgn(c.p):Math.abs(c.ideo+C.dl/40*.6);if(mis>.6)o.push([.6,prim?"positions out of step with primary voters":"positions out of step with the district"]);if((c.yrs||0)<1&&!C.seat)o.push([.4,"never having held office"]);if((c.yrs||0)>10&&(c.int||.5)<.4)o.push([.5,"a career politician with a spotty word"]);if((c.cash||30)<25)o.push([.3,"a thin war chest"])}

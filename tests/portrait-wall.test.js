@@ -66,14 +66,14 @@ nodeTest("launcher: choose from the wall by mouse and keyboard, swap to a simila
     await p.evaluate(() => { const r = document.querySelector("#stp").getBoundingClientRect(); [...document.querySelectorAll(".cw-t")].find(b => { const q = b.getBoundingClientRect(); return q.top > r.top + 80 && q.bottom < r.bottom && b.querySelector(".cw-k"); }).click(); });
     assert.equal(await p.evaluate(() => document.querySelector("#stp").scrollTop), top0, "choosing does not move the wall");
     assert.equal(await p.locator(".cw-t.on").count(), 1);
-    const one = await p.evaluate(() => NG.app.pid); await p.click(".cw-like button:not(.on)");
+    const one = await p.evaluate(() => NG.app.pid); await p.click('[data-k="cw-tab1"]'); await p.click(".cw-like button:not(.on)");
     const two = await p.evaluate(() => NG.app.pid); assert.notEqual(two, one); assert.equal(await p.getAttribute(".cw-t.on", "data-v"), two, "the wall shows the similar face that was taken");
-    await p.click('[data-k="cw-age6"]'); assert.match(await p.innerText(".cw-stage"), /Age 75\+/);
+    await p.click('[data-k="cw-tab0"]'); await p.click('[data-k="cw-age6"]'); assert.match(await p.innerText(".cw-stage"), /Age 75\+/);
     await p.focus(".cw-t.on"); const n0 = await p.evaluate(() => +document.activeElement.dataset.n); await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowDown");
     const n1 = await p.evaluate(() => +document.activeElement.dataset.n); assert.ok(n1 > n0 + 3, "arrow keys move across and down"); await p.keyboard.press("Enter");
     assert.equal(await p.evaluate(() => +document.querySelector(".cw-t.on").dataset.n), n1);
     await p.click(".cw-pick"); assert.equal(await p.locator(".cw-t.on").count(), 1); const face = await p.evaluate(() => NG.app.pid);
-    await p.click("#wnext"); await p.fill("#ng-nm", "Dana Whitfield"); for (let i = 0; i < 4; i++) await p.click("#wnext");
+    await p.click("#wnext"); await p.fill("#ng-nm", "Dana Whitfield"); await p.click("#wnext"); await p.click('[data-g="pa"][data-v="D"]'); for (let i = 0; i < 3; i++) await p.click("#wnext");
     assert.match(await p.innerText("#stp h2"), /Review your candidacy/);
     for (const [k, step] of [["start", 4], ["life", 3], ["bel", 2], ["plat", 3]]) { await p.click(`[data-k="rv-${k}"]`); assert.equal(await p.evaluate(() => MN.step), step); await p.click('[data-k="op-step5"]'); }
     await p.click("#wnext"); await p.waitForFunction(() => G && G.me); assert.equal(await p.evaluate(() => G.me.app.pid), face, "the career begins with the chosen face");

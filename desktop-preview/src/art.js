@@ -59,7 +59,7 @@ function bornAt(m,age){
  return m;
 }
 function generationMember(m,ch){
- const min=MINAGE[MDCH[ch]||({GOV:"gov",PRES:"pres"})[ch]||"seat"];
+ const min=lifeMin(ch,ch==="GOV"&&m.st||G.home);
  const seed=hs(m.id,161),years=Math.max(0,Math.floor(m.yrs||0));
  // Some first-time challengers come from local organizing instead of a long term in office.
  const rising=seed<.18&&ch!=="PRES"&&ch!=="GOV";
@@ -67,7 +67,7 @@ function generationMember(m,ch){
  if(rising&&age<35&&m.amb>=.7)m.rising=1;
  bornAt(m,age);
  if(age<26)m.job=hs(m.id,165)<.5?"community organizer":"district aide";
- return m;
+ return lifeFit(m,rising);
 }
 // One migration per old career. New entrants are dated by their creation path.
 function dateCareer(legacy){
@@ -82,6 +82,7 @@ function dateCareer(legacy){
    if(m.out&&m.out.how==="died")m.birthYear=2027+Math.floor(m.out.q/4)-age;
   }else if(ch)generationMember(m,ch);
   else if(!Number.isInteger(m.birthYear))bornAt(m,legacyAge(m));
+  if(!legacy&&m.fw==null)m.fw=careerYear()-Math.floor(m.yrs||0); // the year of the first win, fixed for good
   seen.set(m.id,m.birthYear);
  }
  for(const ch of CHALL)for(const m of members(ch))date(m,ch);
@@ -119,7 +120,7 @@ function lineChart(ser,o={}){
  const gid="vz"+c.replace(/[^0-9a-z]/gi,"");return (o.area!==false&&ser.length===1?'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity=".42"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient></defs><path class="viz-area" d="M'+first[0]+','+(h-B)+' L'+p.replace(/ /g," L")+' L'+last[0]+','+(h-B)+' Z" fill="url(#'+gid+')" opacity="1"/>':"")+'<rect class="viz-end" x="'+(last[0]-3)+'" y="'+(last[1]-3)+'" width="6" height="6" rx="3" fill="'+c+'" stroke="#0d141c" stroke-width="1.5"/>'+'<polyline class="viz-line" fill="none" stroke="'+c+'" '+(dash?'stroke-dasharray="'+dash+'" ':"")+'points="'+p+'"><title>'+esc(s.n)+'</title></polyline>'
  }).join("")).join("");
  const summary=ser.map((s,i)=>{const points=s.d.map((v,j)=>[j,v]).filter(x=>vizFinite(x[1]));if(!points.length)return "";const last=points.at(-1),label=(o.labels||[])[last[0]],prev=points.at(-2),delta=prev&&prev[0]===last[0]-1?last[1]-prev[1]:null;
- return '<div class="viz-current"><small><svg class="viz-swatch" width="18" height="8" aria-hidden="true"><path d="M0 4H18" stroke="'+esc(s.c)+'" stroke-width="2" stroke-dasharray="'+dashes[i%dashes.length]+'"/></svg>'+esc(s.n)+'</small><b>'+fmt(last[1])+'</b>'+(label?'<small>'+esc(label)+'</small>':"")+(delta!=null?'<small class="viz-change">Change: '+(delta>0?"+":"")+fmt(delta)+'</small>':"")+'</div>'}).join("");
+ return '<div class="viz-current"><small><svg class="viz-swatch" width="18" height="8" aria-hidden="true"><path d="M0 4H18" stroke="'+esc(s.c)+'" stroke-width="2" stroke-dasharray="'+dashes[i%dashes.length]+'"/></svg>'+esc(s.n)+'</small><b>'+fmt(last[1])+'</b>'+(label?'<small>'+esc(label)+'</small>':"")+(delta!=null?'<small class="viz-change">'+(/[1-9]/.test(fmt(delta))?'Change: '+(delta>0?"+":"")+fmt(delta):'No real change')+'</small>':"")+'</div>'}).join("");
  return '<div class="viz-chart"><div class="viz-summary">'+summary+'</div><svg class="chart" viewBox="0 0 '+w+' '+h+'" width="100%" role="img" aria-label="'+esc(o.title||"Chart")+'">'+grid+labels+series+'</svg></div>'
 }
 function gauge(v,max,label,c){const p=Number.isFinite(v)&&max>0?cl(v/max,0,1):0;return '<div class="viz-gauge" role="img" aria-label="'+esc(label)+': '+esc(String(Math.round(v)))+' out of '+esc(String(max))+'"><div class="viz-gauge-track"><i style="width:'+(p*100)+'%;background:'+esc(c||"var(--br)")+'"></i><span style="left:'+(p*100)+'%"></span></div><small><span>0</span><span>'+esc(String(max))+'</span></small></div>'}

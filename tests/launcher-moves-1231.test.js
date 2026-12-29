@@ -63,7 +63,7 @@ nodeTest("launcher: campaign moves say what they do, one poll figure, public eth
       const w = await p.evaluate(s => [...document.querySelectorAll("#main-content " + s)].filter(e => e.offsetHeight).map(e => { const r = document.createRange(); r.selectNodeContents(e); const n = new Set([...r.getClientRects()].map(x => Math.round(x.top / 6))).size; return n > 2 ? e.textContent.length / n : 0; }), s);
       assert.ok(w.length, t + ": the paragraphs are there"); assert.ok(Math.max(...w) <= 88, `${t}: characters a line ${w.map(Math.round)}`);
     }
-    await show("Economy"); const tiny = await p.evaluate(() => [...document.querySelectorAll(".kp>span")].map(e => parseFloat(getComputedStyle(e).fontSize))); assert.ok(tiny.length && Math.min(...tiny) >= 12, "Economy tiles: " + tiny);
+    await show("Economy"); const tiny = await p.evaluate(() => [...document.querySelectorAll(".kp>span, .cp-tile>*")].filter(e => e.offsetHeight).map(e => parseFloat(getComputedStyle(e).fontSize))); assert.ok(tiny.length && Math.min(...tiny) >= 12, "Economy tiles: " + tiny);
     assert.deepEqual(faults, []);
   } finally { await browser.close(); game.server.close(); if (game.server.closeAllConnections) game.server.closeAllConnections(); }
 });

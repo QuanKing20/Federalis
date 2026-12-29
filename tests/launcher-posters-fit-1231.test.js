@@ -9,7 +9,7 @@ nodeTest.after(async () => { await browser?.close(); game?.server.close(); });
 async function open(viewport = { width: 1706, height: 919 }) {
   const p = await browser.newPage({ viewport }), errs = []; p.on("pageerror", e => errs.push(e.message)); p.errs = errs;
   await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof castPlate === "function");
-  await p.evaluate(() => { startFresh(); newGame({ seed: 7, st: "OH" }); G.intro = 0; MN.on = 0; tab = "People"; render(); });
+  await p.evaluate(() => { startFresh(); newGame({ sd: 7, st: "OH" }); G.intro = 0; MN.on = 0; tab = "People"; render(); });
   return p;
 }
 // background and ink of every initials card on the page, with the WCAG contrast between them

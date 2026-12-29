@@ -228,3 +228,9 @@ test("colleagues who are only seated leave as many women's paintings as men's", 
   for (const [st, sd] of [["GA", 20], ["OH", 5], ["TX", 3]]) { const run = game(sd, 0, FLAGS, st), r = J(run, "({half:castHalf(),free:[0,2].map(g=>castFree(g,999)),seat:Object.keys(G.cast.f).filter(id=>castKnown().get(+id)==='fill').length})");
     assert.ok(r.seat > 5, "some are painted: " + r.seat); assert.ok(Math.min(...r.free) >= r.half - 1 && r.half >= 100, st + ": " + JSON.stringify(r)); }
 });
+test("department heads keep faces after other strangers stop getting them", () => {
+  const run = game(2, 0); run("for(const e of PFL){const g=e.g;if(!castHold().has(e.i)&&castFree(g,999)>50)G.cast.rel[e.i]=[G.n.q,3,60,-1,G.n.q]}"); assert.deepEqual(J(run, "[0,2].map(g=>castFree(g,999))"), [50, 50]);
+  const id = J(run, "(()=>{const a=G.ex.ag.S.find(a=>castReal(a.head)),id=a.head;delete G.cast.f[id];who(id).mem=[];return id})()");
+  assert.equal(run(`castKnown().get(${id})`), "act", "a department head, fifty paintings left"); run('pid75Sync("quarter")'); assert.ok(run(`!!castFaceOf(${id})`), "and gets one");
+  assert.equal(J(run, `(()=>{const m=members("USS").find(m=>!m.P&&m.st!==G.home&&!castFaceOf(m.id)&&!castKnown().has(m.id));m.nk={k:"back",q:0,h:"x"};return castKnown().has(m.id)})()`), false, "a stranger with a new nickname waits");
+});

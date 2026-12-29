@@ -11,7 +11,7 @@
 //  5. State is G.cast only: {v,ag:1 (corrected age orders, pface.js),out:1 (PF_OUT paintings are not given out, pface.js),f:{id:face},pin:{id:1},seen:{id:q},rel:{face:[q,band]},old:{id:face}}. G.cast is optional in saves (no SAVE_VER change).
 // RESERVE: people who are only seated are painted from spare capacity and stop being painted while fewer faces than this are castable, so everyone the player deals with can always get one.
 // WF, CAP: how strongly a general appearance already in use counts against a painting (a seat-only holder counts WF of a known one).
-const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:85,OFFICE:35,STRANGER:70,SWING:88,SWINGN:6,SWINGQ:3,WF:.2,CAP:40,LOOK:60,ROOM:1.5,PINW:1.5,GONE:.15,SAT:.1,KEEP:6,HOME_MAX:160,quiet:0,rank:new Map()};
+const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:85,OFFICE:35,STRANGER:85,HEAD:35,SWING:88,SWINGN:6,SWINGQ:3,WF:.2,CAP:40,LOOK:60,ROOM:1.5,PINW:1.5,GONE:.15,SAT:.1,KEEP:6,HOME_MAX:160,quiet:0,rank:new Map()};
 const castOn=()=>typeof p75On=="function"&&p75On()&&typeof G!="undefined"&&!!G&&!!G.cast&&G.cast.v===1&&!G.cast.off;
 // A new career has thirteen paintings fewer (PF_OUT). They come off the reserve, or ordinary colleagues would pay for them: 18 to 25 painted in the player's chamber after ten quarters instead of 26 to 34.
 const castReserve=()=>CAST.RESERVE-(G.cast.out?PF_OUT.size:0);
@@ -30,14 +30,14 @@ const castSig=e=>!!e&&(Math.abs(e.w||0)>=10||e.k!=="vote"&&(e.k!=="note"&&e.k!==
 function castRecent(m,q){for(const e of m.mem||[])if(castSig(e)&&q-e.q<=CAST.LEAVE)return true;return false}
 function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fill:0,act:1,pin:2},put=(id,t)=>{if(typeof id!=="number"||!(id>0))return;if(!K.has(id)||rk[t]>rk[K.get(id)])K.set(id,t)};
  for(const id of pfProminent())put(id,"pin");
- const mine=(typeof pch=="function"?pch():null)||"SH",cms=(G.cm&&G.cm[mine])||[],home=G.home,myCm=new Set();for(const c of cms)if((c.mem||[]).includes(0))for(const id of c.mem)myCm.add(id);
+ const mine=(typeof pch=="function"?pch():null)||(G.off===2?"USH":"SH"),cms=(G.cm&&G.cm[mine])||[],home=G.home,myCm=new Set();for(const c of cms)if((c.mem||[]).includes(0))for(const id of c.mem)myCm.add(id);
  // the committee chairs of the chamber the player works in or governs beside; somebody out of office (G.off<0) deals with none of them
  if(!(G.off<0))for(const c of cms)put(c.chair,"act");
  try{const A=typeof wrS=="function"?wrS():null;if(A&&A.mt)put(A.mt.id,"pin")}catch(e){}
  // the heads of the player's own state departments, or of the federal ones when the player is President (the Executive screen shows one or the other). (pfProminent means to list them but reads G.ex.ag as a
  // list, so it never did; it is left alone because careers without casting depend on what it returns.) They keep the painting while they serve.
- // A governor or President works with them and always sees a face. For anybody else they are names on the Executive screen: painted while there are paintings to spare (STRANGER), or they would use up about 24 of them in twelve years in Congress.
- {const A=G.ex&&G.ex.ag||{};for(const l of ["S","F"])if(l===(G.off===2?"F":"S"))for(const a of A[l]||[])if(a.head!=null&&castReal(a.head)&&(G.off===1||G.off===2||castPrints(a.head,CAST.STRANGER)))put(a.head,"act")}
+ // A governor or President works with them and always sees a face. For anybody else they are names on the Executive screen: painted while more than the last few that suit them are free (HEAD), because the page is opened often; other strangers stop much earlier (STRANGER) and so pay for it.
+ {const A=G.ex&&G.ex.ag||{};for(const l of ["S","F"])if(l===(G.off===2?"F":"S"))for(const a of A[l]||[])if(a.head!=null&&castReal(a.head)&&(G.off===1||G.off===2||castPrints(a.head,CAST.HEAD)))put(a.head,"act")}
  {const p=castLead();if(p&&castPrints(p.id))put(p.id,"act")}
  // the Office shows the closest colleague and the coolest one at portrait size every time it is opened (officePeopleH, screens.js)
  {const ch=(typeof pch=="function"&&pch())||(G.off===2?"USH":G.off===1?"SH":null),M=ch?members(ch).filter(m=>m&&!m.P&&m.id!==0).sort((a,b)=>(b.rel||0)-(a.rel||0)):[];for(const m of M.length?[M[0],M[M.length-1]]:[])if(castPrints(m.id,CAST.STRANGER))put(m.id,"act")}
@@ -45,7 +45,9 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
  for(const b of G.bills||[])if(b.sp&&b.sp.id===0&&b.carry&&["committee","calendar"].includes(b.st)&&castReal(b.carry)&&castPrints(b.carry,CAST.OFFICE))put(b.carry,"act");
  for(const s of G.sto||[])if(s.st==="open")for(const id of [s.mid,s.lid])if(castReal(id))put(id,"act");
  // everyone running against the player for the nomination is somebody the player is up against; the other party's hopefuls wait until one of them is nominated
- const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");if(C.seat&&!C.seat.P)put(C.seat.id,"act");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[])])if(m&&!m.P){put(m.id,m.p===G.me.p?"act":"fill");if(!CAST.rank.has(m.id))CAST.rank.set(m.id,1)}}
+ const C=G.camp;if(C&&!C.dead){for(const m of [C.nom&&C.nom.D,C.nom&&C.nom.R,C.ind])if(m&&!m.P)put(m.id,"pin");if(C.seat&&!C.seat.P)put(C.seat.id,"act");for(const m of [...((C.hop&&C.hop.D)||[]),...((C.hop&&C.hop.R)||[])])if(m&&!m.P){put(m.id,m.p===G.me.p?"act":"fill");if(!CAST.rank.has(m.id))CAST.rank.set(m.id,1)}
+  // before the primary the Elections page already sets the player beside the other party's likeliest candidate at portrait size
+  if(C.ph==="prim"&&inRace(C)&&G.me.aff!=="I"){const m=cand(C,G.me.p==="D"?"R":"D");if(m&&castReal(m.id)&&castPrints(m.id,CAST.OFFICE))put(m.id,"act")}}
  // a meeting this quarter, or an open matter on the desk that this person brought: the player is looking at them
  for(const id of Object.keys(G.met||{}))if(G.met[id]===q&&castReal(+id))put(+id,"act");
  for(const it of G.inbox||[])if(it.st==="open"&&castReal(it.mid))put(it.mid,"act");
@@ -63,7 +65,7 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
 function castNear(m,mine,home,myCm,big){if(FEDQ(mine)&&m.st===home)return 0;if(myCm.has(m.id))return 1;if(!big)return 3;return m.p===G.me.p?2:null}
 // The person the paper of record leads with, when that story is about a person (pressdesk.js); the other two papers print a face only if the person already has one. Pure.
 function castLead(){try{const x=G.news&&G.news.length?pressOf("led").lead:null,m=x&&pdFace(x);return m&&castReal(m.id)&&who(m.id)===m?m:null}catch(e){return null}}
-// PRESS, STRANGER, OFFICE: men's and women's paintings are separate stocks and run out at different times, so each is counted by itself. When the kind that suits a person runs low the paper prints without a photograph (PRESS), and the closest and coolest colleague on the Office, a new nickname and the head of a department the player does not run show a plate (STRANGER; at 60 one term-limits career still ran out, at 70 none did). OFFICE is for the colleague carrying the player's bill. What is left goes to people the player deals with.
+// PRESS, STRANGER, OFFICE: men's and women's paintings are separate stocks and run out at different times, so each is counted by itself. When the kind that suits a person runs low the paper prints without a photograph (PRESS), and the closest and coolest colleague on the Office and a new nickname show a plate (STRANGER), and much later the head of a department the player does not run (HEAD). With one limit for all three, 60 left a gap in one career and 70 cost most cabinets their faces by year 12. OFFICE is for the colleague carrying the player's bill. What is left goes to people the player deals with.
 const castPrints=(id,least)=>G.cast.f[id]!=null||castFree(lookOf(who(id)).g,least||CAST.PRESS)>=(least||CAST.PRESS);
 const castReal=id=>{if(typeof id!=="number"||!(id>0))return false;const m=who(id);return!!m&&!m.P};
 function castDealt(){return new Map([...castKnown()].filter(([,t])=>t!=="fill"))}

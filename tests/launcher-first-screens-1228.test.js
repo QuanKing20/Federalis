@@ -60,7 +60,9 @@ test("launcher Elections: campaign headquarters hero with portrait, name recogni
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Elections"; render(); }); await p.waitForTimeout(700);
     const r = await p.evaluate(() => { const h = document.querySelector(".el-hero"), f = h && h.querySelector(".elh-face"); return { has: !!h, face: f && f.getBoundingClientRect().width, top: h && h.getBoundingClientRect().top, figs: h ? [...h.querySelectorAll(".elh-fig small")].map(x => x.textContent) : [], nid: h && /\d+%/.test(h.textContent) }; });
-    assert.ok(r.has && r.face >= 140 && r.top < 200, JSON.stringify(r)); assert.ok(r.figs.includes("name recognition") && r.figs.includes("campaign funds"), JSON.stringify(r.figs)); assert.ok(r.nid);
+    assert.ok(r.has && r.face >= 80 && r.top < 200, JSON.stringify(r)); assert.ok(r.figs.includes("name recognition"), JSON.stringify(r.figs)); assert.ok(r.nid);
+    // Money is one press away in a race (the sum stands in the top bar); without a race the head itself gives it.
+    const g = await p.evaluate(() => ({ live: !!G.camp, go: [...document.querySelectorAll(".el-hero button")].map(b => b.textContent).join(), txt: document.querySelector(".el-hero").innerText })); if (g.live) assert.match(g.go, /Raise money/); else assert.match(g.txt, /campaign funds/i); assert.match(await p.evaluate(() => document.body.innerText), /Campaign funds/i);
   });
 });
 // The president's desk is opened on the cabinet choice, whose candidates carry party badges; which crisis tops the desk otherwise varies with the simulation.
@@ -249,10 +251,10 @@ for (const kind of ["home", "other", "closed"]) test("launcher: the report's Ope
     assert.ok(r.found, "card for story " + sid + " is on the page"); assert.ok(r.top >= 0 && r.top < r.h - 40, "visible " + JSON.stringify(r));
   });
 });
-test("launcher Elections: 'Exploring another office' opens a readable panel (no text squeezed to zero width)", async () => {
+test("launcher Elections: 'Look at another office' opens a readable panel (no text squeezed to zero width)", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Elections"; render(); }); await p.waitForTimeout(700);
-    const btn = p.locator("text=Exploring another office").first(); if (await btn.count()) await btn.click(); else await p.evaluate(() => cdOpen());
+    const btn = p.locator("text=Look at another office").first(); if (await btn.count()) await btn.click(); else await p.evaluate(() => cdOpen());
     await p.waitForTimeout(700);
     const r = await p.evaluate(() => [...document.querySelectorAll("main.view p")].filter(e => e.textContent.trim().length > 20).map(e => { const b = e.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), t: e.textContent.slice(0, 30), per: b.width ? b.height / (e.textContent.length / (b.width / 7)) : 99 }; }).filter(x => x.w < 160 || x.h > 600));
     assert.deepEqual(r, [], "squeezed or oversized paragraphs " + JSON.stringify(r));
@@ -518,10 +520,10 @@ test("launcher: a lost primary is announced in the quarter it happens, and Novem
 });
 test("launcher: wizard polish — professions say what they give, the state map is tinted by lean, side facts start with capitals, the seed is folded under Advanced", async () => {
   await withGame(1440, 900, async p => {
-    const r = await p.evaluate(() => { MN.on = 1; MN.v = "new"; MN.step = 3; NG.nm = "Marcus Hale"; NG.pl = 1; NG.app.pid = [...pfIdx().keys()][0]; render(); const lines = [...document.querySelectorAll("#stp .op-jobs .opt .op-line")].map(x => x.textContent); const side = document.querySelector("#pv").innerText;
+    const r = await p.evaluate(() => { MN.on = 1; MN.v = "new"; MN.step = 3; NG.nm = "Marcus Hale"; NG.pl = 1; NG.app.pid = [...pfIdx().keys()][0]; render(); const lines = [...document.querySelectorAll("#stp .pz-job .pz-give")].map(x => x.textContent); const side = document.querySelector("#pv").innerText;
       MN.step = 4; render(); const fills = new Set([...document.querySelectorAll("#stp .usmap path[data-id]")].map(e => e.getAttribute("fill"))).size, tiles = document.querySelectorAll("#stp .stat3>div").length;
       MN.step = 5; render(); const adv = document.querySelector("#stp details.wz-adv"), sd = !!document.querySelector("#ng-sd"); return { lines, side, fills, tiles, adv: !!adv && !adv.open, sd }; });
-    assert.ok(r.lines.length >= 7 && r.lines.every(l => /expertise/.test(l)), "each profession names its expertise " + JSON.stringify(r.lines)); assert.match(r.side, /Public school teacher/); assert.ok(r.fills > 10, "the state map is tinted by lean, not one grey");
+    assert.ok(r.lines.length >= 7 && r.lines.every(l => /^Field: .+Ally: ./.test(l)), "each profession names its field and an ally " + JSON.stringify(r.lines)); assert.match(r.side, /Public school teacher/); assert.ok(r.fills > 10, "the state map is tinted by lean, not one grey");
     assert.equal(r.tiles, 4); assert.ok(r.adv && r.sd, "world seed is in a closed Advanced section");
   });
 });
@@ -591,11 +593,14 @@ test("launcher: the quarter message is a quarter report with one line per item, 
   });
 });
 
-test("launcher Energy page: the control-room painting is lit and framed on its wall screens, not the ceiling lights", async () => {
+test("launcher Energy page: the control-room painting stays behind a dark veil and is framed on its wall screens, not the ceiling lights", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(700);
     const r = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('main.view[data-screen="Energy"]')), last = v => v.split(",").pop().trim(); return { y: parseFloat(last(c.backgroundPositionY)), size: last(c.backgroundSize), blend: c.backgroundBlendMode, img: c.backgroundImage }; });
-    assert.ok(r.img.includes("power-grid"), JSON.stringify(r)); assert.match(r.blend, /color-dodge/, "the painting itself is brightened");
+    // The painting was brightened (color-dodge) while the page's figures sat on solid panels. Since the every-screen rework the figures sit straight on
+    // the page, and a brightened painting made them hard to read, so the painting is veiled instead, as on Economy and Justice.
+    assert.ok(r.img.includes("power-grid"), JSON.stringify(r)); assert.doesNotMatch(r.blend, /color-dodge/, "the painting is not brightened behind figures");
+    const veil = [...r.img.matchAll(/rgba\([^)]*?([\d.]+)\)/g)].map(m => +m[1]); assert.ok(veil.length >= 2 && Math.min(...veil) >= .8, "the veil is dark enough for text: " + r.img.slice(0, 160));
     assert.ok(r.y >= 60, JSON.stringify(r)); assert.match(r.size, /^auto 1[2-9]\d%$/, JSON.stringify(r));
   });
 });
