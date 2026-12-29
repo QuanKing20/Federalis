@@ -11,7 +11,7 @@ test("the midterm is named only in a midterm year", () => {
 });
 test("each area on the trail shows what a visit is worth there, and the game moves by exactly that", () => {
   const g = race(500), h = g.run("rkTerrain(rkData())"), t = text(h);
-  const pts = [...t.matchAll(/Visit (?:\+([\d.]+) points|(under 0\.1)) reach (\d+)%/g)]; assert.equal(pts.length, 3, t);
+  const pts = [...t.matchAll(/Visit (?:\+([\d.]+) points|(under 0\.1) points) brings reach to (\d+)%/g)]; assert.equal(pts.length, 3, t);
   assert.ok(new Set(pts.map(p => p[1])).size > 1, "areas with more voters are worth more");
   ["u", "s", "r"].forEach((k, i) => {
     const v = JSON.parse(g.run(`(()=>{const C=G.camp,s=cs(C,G.me),a=s.pr.${k},f=()=>termsOf(C,{nom:{D:G.me,R:C.hop.R[0]},poll:1}).x.P.find(z=>z[0]==="Local presence")[1],b=f();s.pr.${k}=Math.min(1,a+.4);const c=f();s.pr.${k}=a;return JSON.stringify([b,c])})()`));

@@ -1,3 +1,9 @@
+## 2026-12-29: third pass, first-hour screens (`claude/project-thread-glmreb`)
+- Start menu: says when there are no saves to load; the ready-made lives keep their short story in a small window; the build number is readable.
+- Hearing witnesses: how many are chosen, that ticks are kept and can change until the hearing, one tick instead of two; the status line no longer repeats the next step.
+- The Office money line names what a rally costs. The campaign trail says what reach is and what a visit brings it to.
+- Reviews: docs/screens/reviews/batch30 and batch30b (all 3 or more). Tests: end of `first-two-years-1229`.
+
 ## 2026-12-29: second pass, one career played for two years (`claude/project-thread-glmreb`)
 - Played from the start menu through a won re-election at 1706x919; every fault and what became of it: docs/screens/play-notes-1229.md. Reviews: docs/screens/reviews/batch25 and batch26 (every repaired page 3).
 - Hearing witnesses are readable; the objections card ends when the committee votes (`objPast`); a meeting ends with its quarter (`procTick`); a called-off floor vote leaves the calendar; a new report from committee shows no made-up leader figure (`calNew`).

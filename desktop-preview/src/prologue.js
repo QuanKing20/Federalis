@@ -17,7 +17,7 @@ function prStart(k){const x=PR_PEOPLE.find(y=>y.k===k);if(!x)return;if(typeof p1
 const prChosen=()=>PR_PEOPLE.find(x=>x.k===NG.prm&&x.nm===NG.nm);
 function prPeopleH(){const L=PR_PEOPLE.map(x=>({x,e:pfKnown(x.pid)})).filter(o=>o.e);if(!pfOn()||!L.length)return"";
  return `<div class="pr-people" role="group" aria-label="Ready-made people">${L.map(({x,e})=>`<button type="button" class="pr-pp" data-k="prm-${x.k}" onclick="prStart('${x.k}')">${pfThumb(e,x.age,420,x.pa).replace('alt="Portrait option" loading="lazy"','alt="" loading="eager"')}
-  <span class="pr-ppt"><small class="pr-hard">${x.hard}</small><b>${esc(x.nm)}</b><small>${x.pa==="D"?"Democrat":x.pa==="R"?"Republican":"Independent"} · ${x.age} · ${esc(sn(x.st))}</small><em>${esc(x.hook)}</em></span></button>`).join("")}</div>`}
+  <span class="pr-ppt"><small class="pr-hard">${x.hard}</small><b>${esc(x.nm)}</b><small>${x.pa==="D"?"Democrat":x.pa==="R"?"Republican":"Independent"}, age ${x.age}<br>${esc(sn(x.st))}</small><em>${esc(x.hook)}</em></span></button>`).join("")}</div>`}
 // ---- the room behind the page
 const prRoom=off=>/^President/.test(off)?"president-office":/^Governor/.test(off)?"governor-office":/^U\.S\. Sen/.test(off)?"senate-office":/^U\.S\. Rep/.test(off)?"house-office":/^State /.test(off)?"legislative-office":"citizen-office";
 const prStepRoom=i=>i===0?"people-hall":i===1?"press-desk":i===2?"legislative-chamber":i===3?({organizer:"campaign-hq",advocate:"campaign-hq",cpa:"economic-office",broker:"economic-office"}[NG.bg]||"citizen-office"):i===4?"national-atlas":NG.start==="office"?"legislative-office":NG.start==="organizer"?"campaign-hq":"citizen-office";
@@ -25,7 +25,7 @@ const prRoomH=k=>`<div class="pr-room" aria-hidden="true">${scenePaintH(k,"pr-pa
 // ---- title
 const prAct=(label,fn,sub,cls)=>`<button type="button" class="op-act${cls?" "+cls:""}" onclick="${fn}"><span>${label}${sub?`<small>${sub}</small>`:""}</span><span aria-hidden="true">→</span></button>`;
 function prTitleH(o){const b=G?null:bestSlot(),m=G?metaOf():b&&b[1],notes=(!G&&typeof saveBrowserUnopenedH==="function"?saveBrowserUnopenedH():"")+(!G&&typeof saveBrowserElsewhereH==="function"?saveBrowserElsewhereH():"");
- const wip=MN.wip?prAct("Resume character creation","mnGo('new')",esc(NG.nm||"New candidate")+" · step "+(MN.step+1)+" of 6"):"",load=prAct(G?"Save & load":"Load career","mnGo('load')");
+ const wip=MN.wip?prAct("Resume character creation","mnGo('new')",esc(NG.nm||"New candidate")+" · step "+(MN.step+1)+" of 6"):"",load=prAct(G?"Save & load":"Load career","mnGo('load')",G||m?"":typeof loadNone==="function"&&!loadNone()?"":"No saves yet. Open one from a file.");
  const foot=`<footer class="op-foot"><button onclick="mnGo('set')">${ic("gear",17)} Settings</button><button onclick="mnExit()">${G?"Save and quit":"Exit"}</button></footer>`;
  const brand=`<header class="pr-brand">${o.wings}<h1>Republic</h1>${o.switcher}</header>`;
  if(m){const facts=[m.home?esc(sn(m.home)):"",m.age?"Age "+m.age:"",m.ap!=null?m.ap+"% approval":""].filter(Boolean).join(" · ");

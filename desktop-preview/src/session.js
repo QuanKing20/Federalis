@@ -8,7 +8,7 @@
  // Shadow DOM keeps the game's own styles (which restyle alerts, bold text and buttons) away from these notices.
  const css=".n{position:fixed;left:0;right:0;top:0;padding:12px 18px;font:600 15px/1.4 'Segoe UI',system-ui,sans-serif;text-align:center;color:#1b1406;background:#f0c869;border-bottom:2px solid #8a6a1f;box-shadow:0 4px 18px #0008}"+
   ".n b{font-weight:800}.n button{margin-left:12px;font:inherit;padding:2px 10px;cursor:pointer;color:#1b1406;background:#fff3cf;border:1px solid #8a6a1f;border-radius:3px}"+
-  ".t{position:fixed;right:var(--rp-bx,10px);bottom:var(--rp-by,6px);font:13px/1 'Segoe UI',system-ui,sans-serif;color:#d9bf86;opacity:.85;letter-spacing:.04em;pointer-events:none}";
+  ".t{position:fixed;right:var(--rp-bx,10px);bottom:var(--rp-by,6px);font:13px/1 'Segoe UI',system-ui,sans-serif;color:#f0dcae;background:#0b1119d9;padding:5px 8px;border-radius:3px;letter-spacing:.04em;pointer-events:none}";
  const host=(id,z)=>{let h=document.getElementById(id);if(!h){h=document.createElement("div");h.id=id;h.style.cssText="position:fixed;left:0;right:0;top:0;height:0;z-index:"+z;h.attachShadow({mode:"open"}).innerHTML="<style>"+css+"</style><div class='x'></div>";document.body.appendChild(h)}return h};
  const note=(id,html)=>{const h=host(id,2147483000),r=h.shadowRoot.querySelector(".x");r.className="n";r.setAttribute("role","alert");r.innerHTML=html;return h};
  const drop=id=>{const n=document.getElementById(id);if(n)n.remove()};

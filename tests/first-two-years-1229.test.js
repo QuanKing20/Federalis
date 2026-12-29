@@ -93,3 +93,19 @@ test("a close race two years away does not put a card on the desk; a losing one 
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/career.js"), "utf8"); assert.match(src, /st&&st\.lab==="trail"\?6:4/);
   const g = filed(); assert.doesNotMatch(require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/congress.js"), "utf8"), /second reading, and the bill is placed/); assert.ok(g);
 });
+
+test("the start menu says when there is nothing to load, and each ready-made life names party, age and state without a hanging dot", () => {
+  const g = load(); g.run("G=null;MN.on=1;MN.v='main'"); const h = g.run("prTitleH({wings:'',switcher:''})");
+  assert.match(h, /Load career<small>No saves yet\. Open one from a file\.<\/small>/); assert.doesNotMatch(h, /<small>(Republican|Democrat|Independent) ·/);
+  const h2 = g.run("slotMeta=k=>k==='1'?{nm:'A B',off:'Governor',home:'OH',app:{},p:'D',age:50}:null;bestSlot=()=>null;prTitleH({wings:'',switcher:''})"); assert.doesNotMatch(h2, /No saves yet/);
+});
+
+test("the witness list counts what is chosen; the money tile names what a rally costs", () => {
+  const g = filed(); g.run("B.hd=G.n.q+1;setWit(B.id,witCands(B,B.ver[B.ch]||B.p)[0].id)"); assert.match(g.run("witPanel(B)"), /1 of 3 chosen\. Your choices are kept as you tick, and you can change them until the hearing in Q\d \d{4}/); const s = g.run("statusOf(B)"); assert.match(s, /1 of 3 witnesses chosen/); assert.doesNotMatch(s, /choose your witnesses/i);
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/deskview.js"), "utf8"); assert.match(src, /"a rally costs "\+mny\(8\)/);
+});
+
+test("the campaign trail says what reach is and what one visit brings it to", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/raceview.js"), "utf8");
+  assert.match(src, /Reach is how much of an area your campaign has covered\./); assert.match(src, /% reached so far/); assert.equal(src.split("brings reach to ").length, 3);
+});
