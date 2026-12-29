@@ -224,6 +224,7 @@ test("first day: the platform is one slim strip, no issue moves when it is chose
   await run(30919, async (b, game) => { const p = await open(b, game, "office", 0);
     const look = n => p.evaluate(n => { G.intro = 1; G.plat = ["edu", "hlt", "inf"].slice(0, n); tab = "Office"; render(); const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.height].map(Math.round); };
       return { strip: R(document.querySelector(".ar-wide")), open: [...document.querySelectorAll(".ar-step:not(.ar-wide)")].map(R), chips: [...document.querySelectorAll(".ar-wide .plat-chip")].map(R), go: (document.querySelector(".ar-wide .fdd button") || {}).textContent || "" }; }, n);
+    const ready = async () => { await p.waitForTimeout(100); await p.evaluate(() => document.fonts.ready.then(() => 1)); await p.waitForTimeout(150); }; await look(0); await ready(); await look(3); await ready(); // measure in the game's own letters: a slow start still shows the stand-in font, which is wider
     const a = await look(0), c = await look(2), d = await look(3);
     for (const x of [a, c, d]) { assert.equal(x.open.length, 2); assert.ok(x.strip[2] < 110, "strip height " + x.strip[2]); x.open.forEach(o => assert.ok(o[2] > x.strip[2], "an open step has more room")); assert.ok(x.chips.length >= 3); }
     for (const x of [c, d]) x.chips.forEach((k, i) => assert.ok(Math.abs(k[1] - a.chips[i][1]) <= 1, "issue moved " + k[1] + " from " + a.chips[i][1])); assert.match(c.go, /Continue with 2/); assert.match(d.go, /Continue to your desk/);
