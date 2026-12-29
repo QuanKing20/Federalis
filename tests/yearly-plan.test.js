@@ -6,6 +6,7 @@ const load = previewLoader();
 function out(sd = 1) { // a former State House member with the yearly card open and nothing else on the calendar
   const g = load();
   g.run(`MN.on=0;startFresh();newGame({st:"GA",pt:"D",sd:${sd},nm:"Gina Hart",start:"office",age:42,se:"comp"});G.intro=0;G.me.pet={seat:9e6};for(let i=0;i<9&&G.off===0;i++){G.inbox=[];G.mm=[];if(G.en)enClose();tick(1)}for(let i=0;i<2;i++){G.inbox=[];G.mm=[];if(G.en)enClose();tick(1)}G.mm=[];if(G.en)enClose();var S=()=>sxOpen().find(x=>x.k=="out");var ST0=()=>({nid:G.me.nid!=null?G.me.nid:fame(),org:oo().org,al:ooStand().al,cash:G.cash})`);
+  if (g.run("G.off") !== -1 && sd < 40) return out(sd + 1); // this member won again: take the next career that lost its seat
   assert.equal(g.run("G.off"), -1, "the career is out of office"); assert.equal(g.run("S().loud"), 1, "the yearly card is open");
   return g;
 }

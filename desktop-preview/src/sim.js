@@ -87,7 +87,9 @@ function relinkShared(g,rows){if(!Array.isArray(rows))return;
   const k=p[p.length-1];return o&&typeof o=="object"&&Object.hasOwn(o,k)&&o[k]&&typeof o[k]=="object"?{o,k,v:o[k]}:null};
  for(const r of rows){if(!Array.isArray(r))continue;const a=at(r[0]);if(!a)continue;let t=null;
   for(let i=1;i<r.length;i++){const b=at(r[i]);if(!b||b.v===a.v)continue;if(t===null)t=JSON.stringify(a.v);if(JSON.stringify(b.v)===t)b.o[b.k]=a.v}}}
-const saveText=()=>JSON.stringify({app:"republic",v:SAVE_VER,G,R,sh:saveShared(G)});
+// One place builds what is written, for the direct path and for the browser's save worker (save-browser.js).
+const saveSnap=()=>({app:"republic",v:SAVE_VER,G,R,sh:saveShared(G)});
+const saveText=()=>JSON.stringify(saveSnap());
 // loading is transactional: the new game is built and smoke-tested on the side, and the current career is only replaced when everything works
 // A save file is data from outside the game. Beyond the right fields it must have the right SHAPE: every loop over the states, the quarter counter and the office are
 // read as trusted by the rest of the game, so a map with an extra key, a negative or fractional quarter or an array in place of the player is refused here, before it can replace a running career.

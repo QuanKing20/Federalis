@@ -186,7 +186,7 @@ function saveWorkerSnapshot(){
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>saveWorkerUnavailable(w,"Snapshot worker timed out"),30000);
   SBWorkerPending.set(id,{worker:w,resolve,reject,timer});
-  try{w.postMessage({id,snapshot:{app:"republic",v:SAVE_VER,G,R}})}
+  try{w.postMessage({id,snapshot:saveSnap()})}
   catch(e){clearTimeout(timer);SBWorkerPending.delete(id);try{resolve(saveBrowserDirectText())}catch(err){reject(err)}}
  });
 }
