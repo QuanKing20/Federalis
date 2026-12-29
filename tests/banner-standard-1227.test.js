@@ -23,7 +23,7 @@ test("every main screen uses the same banner: painted pages are compact (Press i
     for (const t of ["People", "Draft", "Laws", "State", "News", "Courts", "Justice", "Economy", "Energy", "History", "Legislature"]) {
       await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(350);
       const r = await p.evaluate(() => { const v = document.querySelector("main.view"), h = v.querySelector("header.scene,header.economic-mast,header.cir-mast"); if (!h) return null; const T = h.querySelector("h1,h2"); return { h: h.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(T).fontSize) }; });
-      if (!r || r.h < (["Economy", "Energy", "Justice"].includes(t) ? 34 : ["News", "History", "Courts"].includes(t) ? 40 : t === "State" ? 45 : t === "Legislature" ? 85 : t === "People" ? 70 /* the first steps share the title's line since 2026-12-29 */ : 110) || r.h > 230 || r.fs < (["Economy", "Energy", "Justice", "State", "Legislature"].includes(t) ? 30 : t === "News" ? 20 : 40)) bad.push(t + ":" + JSON.stringify(r));
+      if (!r || r.h < (["Economy", "Energy", "Justice"].includes(t) ? 34 : ["News", "History", "Courts"].includes(t) ? 40 : t === "State" ? 45 : t === "Legislature" ? 85 : 110) || r.h > 230 || r.fs < (["Economy", "Energy", "Justice", "State", "Legislature"].includes(t) ? 30 : t === "News" ? 20 : 40)) bad.push(t + ":" + JSON.stringify(r));
     }
     assert.deepEqual(bad, [], "banners differ: " + bad.join("; "));
   } finally { await b.close(); }

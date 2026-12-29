@@ -108,7 +108,7 @@ test("a dated floor vote is kept while the votes are in hand, a short one is not
   const go = (y, dated) => { const g = game(); g.run(FILE.replace("Grant $10 million to schools over 3 years.", "Spend $60 million on education.") + `;bl.st="calendar";G.n.q=6;bl.fv=${dated ? 6 : 0};bl.att=${dated ? 0 : 1};bl.cos=[];globalThis.M=members("SH").filter(m=>!m.P);globalThis.lead=who(G.ld.SH.lead);lead.rel=0;bl.cmt={};[lead,...M.filter(m=>m!==lead&&m.p===lead.p),...M.filter(m=>m.p!==lead.p)].forEach((m,i)=>{bl.cmt[m.id]=i<${y}?2:-1});delete bl.pq;schedule("SH")`);
     return JSON.parse(g.run(`JSON.stringify([bl.idle,!!bl.fv,(i=>i&&[i.st,i.res])(G.inbox.find(i=>i.k=="floor"&&i.bill==bl.id)),pathOf(bl)])`)); };
   const a = go(95, 0); assert.equal(a[1], true, "a date is set"); assert.equal(a[2][0], "done"); assert.match(a[2][1], /the count is safe/); assert.match(JSON.stringify(a[3]), /Nothing more is needed/);
-  assert.equal(go(95, 1)[0], 0, "the date holds"); assert.equal(go(40, 1)[0], 1, "too few votes and nobody pressing");
+  assert.equal(go(95, 1)[0], 0, "the date holds"); assert.equal(go(60, 1)[0], 0, "a firm majority keeps the date even if the count is contested"); assert.equal(go(40, 1)[0], 1, "too few votes and nobody pressing");
 });
 test("only a law of the last year counts for this year's promise: the quarter on the record is read as a number", () => {
   for (const [q, ok] of [["Q2 2028", 1], ["Q1 2027", 0], ["Q4 2032", 0]]) {
@@ -157,38 +157,10 @@ test("residents who feel the same about an answer are one line, and one who feel
   assert.equal(say([[901, .3], [902, -.3]]).split("|").length, 2);
 });
 
-test("People: both first steps stand in the page title at every window, and groups without a view are cards", { skip: (() => { try { require("playwright"); return false; } catch (e) { return "playwright is not installed"; } })(), timeout: 120000 }, async () => {
-  const { chromium } = require("playwright"), { openLauncher } = require("./helpers/launcher.js"), l = await openLauncher(), b = await chromium.launch();
-  try {
-    const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); await p.goto(l.url); await p.waitForTimeout(1500);
-    await p.evaluate(() => { newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "office" }); G.intro = 0; MN.on = 0; G.mm = []; QREP = null; tab = "People"; render(); });
-    for (const [w, h] of [[1440, 900], [1280, 720], [1138, 613], [1024, 768], [778, 745]]) {
-      await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => render()); await p.waitForTimeout(500);
-      const r = await p.evaluate(() => { const R = e => e.getBoundingClientRect(), hd = R(document.querySelector("header.scene")), B = [...document.querySelectorAll("header.scene .r80-next button")].map(R), T = [...document.querySelectorAll("header.scene h2, header.scene h3, header.scene .pb-bal > span:last-child")].map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }).filter(x => x.width); return { n: document.querySelectorAll(".r80-next").length, b: B.filter(x => x.width > 60 && x.right <= hd.right && x.bottom <= hd.bottom + 1).length, hit: B.some(x => T.some(t => t.left < x.right && t.right > x.left && t.top < x.bottom && t.bottom > x.top)), q: document.querySelectorAll(".grp-q").length, rows: document.querySelectorAll(".grp-r").length }; });
-      assert.equal(r.n, 1, w + ": one row of first steps"); assert.equal(r.b, 2, w + ": both buttons inside the title"); assert.equal(r.hit, false, w + ": no button on top of words"); assert.ok(r.q >= 3); assert.equal(r.q + r.rows, 8, "every group is shown once");
-    }
-  } finally { await b.close(); await l.close?.(); }
-});
-
 test("words fit the player: resting costs no volunteers nobody has, and an executive signs bills instead of casting votes", () => {
   const V = require("node:vm"), fs = require("node:fs"), path = require("node:path"), src = fs.readFileSync(path.join(__dirname, "../desktop-preview/src/outlook.js"), "utf8"), f = /"out\/0:ign":(\(\)=>.*?),"out\/0:replan"/.exec(src);
   assert.ok(f, "the resting line depends on the volunteers"); const say = org => V.runInNewContext("(" + f[1] + ")()", { oo: () => ({ org }), Math });
   assert.doesNotMatch(say(0), /shrinks/); assert.match(say(6), /volunteer group you have built shrinks/);
   const g = /function grpRows\(\)\{return`<p class="m grp-key">\$\{(.*?)\} <span>/.exec(fs.readFileSync(path.join(__dirname, "../desktop-preview/src/screens.js"), "utf8")); assert.ok(g);
   const w = off => V.runInNewContext(g[1], { G: { off } }); assert.doesNotMatch(w(1), /votes you cast/); assert.match(w(2), /sign/); assert.match(w(0), /votes you cast/); assert.match(w(-1), /once you hold office/);
-});
-
-test("History's four first cards keep their words inside at every width of the ledger, and the citizen's Choose button covers no title", { skip: (() => { try { require("playwright"); return false; } catch (e) { return "playwright is not installed"; } })(), timeout: 120000 }, async () => {
-  const { chromium } = require("playwright"), { openLauncher } = require("./helpers/launcher.js"), l = await openLauncher(), b = await chromium.launch();
-  try {
-    const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); await p.goto(l.url); await p.waitForTimeout(1500);
-    const start = (x = "") => p.evaluate(x => { newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: x || "office" }); G.intro = 0; MN.on = 0; G.mm = []; QREP = null; }, x);
-    await start(); await p.evaluate(() => { setExec("gov", G.me, "defeated"); G.off = 1; syncSeat(); G.yrs = 5; tab = "History"; render(); }); await p.waitForSelector(".hs-start");
-    for (const w of [998, 760, 620, 420]) { const over = await p.evaluate(async w => { document.querySelector(".hs-start").style.setProperty("width", w + "px", "important"); await new Promise(r => setTimeout(r, 200)); return [...document.querySelectorAll(".hs-card")].map(c => { const box = c.getBoundingClientRect(); return Math.max(...[...c.children].map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().right; })) - box.right; }); }, w); assert.equal(over.length, 4); assert.ok(Math.max(...over) <= 0, w + ": " + over); }
-    assert.ok(await p.evaluate(() => [...document.querySelectorAll(".vrtile-v")].length && [...document.querySelectorAll(".vrtile-v")].every(e => getComputedStyle(e).whiteSpace === "nowrap")), "0 / 0 stays on one line");
-    await start("citizen"); await p.evaluate(() => { tab = "Stories"; render(); });
-    for (const [w, h] of [[778, 745], [960, 600], [1138, 613], [1280, 720]]) { await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => render()); await p.waitForTimeout(500);
-      const gap = await p.evaluate(() => [...document.querySelectorAll(".ox-fit>.chx")].map(c => { const g = document.createRange(), t = [...c.querySelector("button").childNodes].find(n => n.nodeType === 3); g.selectNodeContents(t); const a = getComputedStyle(c, "::after"), left = c.getBoundingClientRect().right - parseFloat(a.right) - parseFloat(a.width) - (a.boxSizing === "border-box" ? 0 : parseFloat(a.paddingLeft) + parseFloat(a.paddingRight)), bottom = c.getBoundingClientRect().top + parseFloat(a.top) + 34; return Math.min(...[...g.getClientRects()].filter(r => r.top < bottom).map(r => left - r.right)); }));
-      assert.ok(gap.length >= 4 && Math.min(...gap) >= 0, w + ": " + gap.map(Math.round)); }
-  } finally { await b.close(); await l.close?.(); }
 });

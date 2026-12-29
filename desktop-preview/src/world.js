@@ -130,12 +130,12 @@ function nm2(m){const c=chOf(m);return(c=="SS"||c=="USS"?"Sen. ":"Rep. ")+m.nm}
 // procTick resolves votes and signatures before the Q4 check. Players file after it,
 // so last Q4's filings count now, whereas last Q4's decisions already counted.
 function platformActions(){
- let filed=0;
+ const mine=[];
  const now=G.n.q,xl=G.off===1?"S":G.off===2?"F":null,issues=new Set();
  const count=P=>{for(const c of bx({p:P}).iss)issues.add(c)};
  for(const b of [...G.bills,...G.done]){
   if(!b.sp||!b.p||!(xl?b.req&&b.lvl===xl:b.sp.id===0&&!b.req))continue;
-  if(Number.isInteger(b.qn)&&b.qn>=0&&b.qn>=now-4&&b.qn<now){filed++;count(b.p)}
+  if(Number.isInteger(b.qn)&&b.qn>=0&&b.qn>=now-4&&b.qn<now){mine.push(b);count(b.p)}
   for(const h of b.hist||[]){
    if(h.ev!=="law"&&h.ev!=="passage")continue;
    const q=billEventQuarter(h);
@@ -144,9 +144,9 @@ function platformActions(){
    count(h.ev==="law"?(b.fin||chamber||b.p):(chamber||b.p));
   }
  }
- return {acted:issues,did:filed,xl};
+ return {acted:issues,mine,xl};
 }
-function platTick(){if(G.off<0||!G.plat||!G.plat.length||G.n.q%4!=3)return;const {acted,did,xl}=platformActions();
+function platTick(){if(G.off<0||!G.plat||!G.plat.length||G.n.q%4!=3)return;const {acted,mine,xl}=platformActions(),did=mine.length;
  const miss=[];
  G.pls=G.pls||{};for(const c of Object.keys(G.pls))if(!G.plat.map(String).includes(c))delete G.pls[c];for(const c of G.plat){if(acted.has(c)){delete G.pls[c];pub("platform",.5,`You acted on ${CATS[c]}, as you promised`)}else{miss.push(c);G.pls[c]=(G.pls[c]||0)+1}}
  if(!miss.length)return;
@@ -154,7 +154,7 @@ function platTick(){if(G.off<0||!G.plat||!G.plat.length||G.n.q%4!=3)return;const
  const run=Math.max(...miss.map(c=>G.pls[c]||1)),names=miss.filter(c=>(G.pls[c]||1)==run)/* only the promises that waited that long */.map(c=>CATS[c]),one=names.length==1,list=one?names[0]:names.slice(0,-1).join(", ")+" and "+names[names.length-1];
  if(run>3&&run%2)return;
  // A first missed year with other bills filed is only a press line; the desk card is for a year with nothing filed, or for a promise left unanswered a second year.
- if(run<2&&did)return;const yrs=run>10?String(run):["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"][run]||run,kind=xl?"proposal":"bill",other=did?`You did file ${did===1?"one "+kind:did+" "+kind+"s"} this year, but none on ${one?"it":"those issues"}.`:`You filed no ${kind}s of any kind this year.`;
+ if(run<2&&mine.length)return;const yrs=run>10?String(run):["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"][run]||run,kind=xl?"proposal":"bill",other=did?`You did file ${did===1?"one "+kind:did+" "+kind+"s"} this year, but none on ${one?"it":"those issues"}.`:`You filed no ${kind}s of any kind this year.`;
  post("sto",{key:"pl"+miss.join("")+G.n.q,off:G.off,tab:"Draft",t:run<2?(one?`Your platform on ${list} is slipping`:`Your platform is slipping on ${list}`):run==2?`A second year without action on ${list}`:`Opponents are running against your record on ${list}`,body:run<2?(one?`Voters expected action on ${list} this year. Opponents say your platform was only words.`:`Voters expected action on ${list} this year, and none of those promises produced ${xl?"a proposal":"a bill"}. Opponents say the platform was only words.`):`${run==2?"Another year has passed":yrs+" years have passed"} with ${one?"your promise on "+list:"your promises on "+list} unanswered. ${other} ${run==2?"Local columnists have started to notice.":run==3?"Challengers now quote the platform back to you.":"The promise has become a line in your opponents’ speeches."}`,why:`Platform promises are checked each year. ${xl?"Sending the legislature a proposal on":"Filing a bill on"} ${one?"the issue":"any of them"} answers the criticism.`,dl:3,opts:[{id:"go",l:xl?"Send a proposal":"Draft a bill"},{id:"ok",l:"Noted"}],pri:2})}
 function worldTick(){try{vpEnsure();presExit()}catch(e){}try{ltEnsure();govExit()}catch(e){}try{econAppr()}catch(e){}if(G.me&&G.me.cit&&G.off>=0&&!G.me.held){G.me.held=1;try{grSworn()}catch(e){}}platTick();try{pwRecord()}catch(e){}cauTick();mdLeadTick();G.fav=G.fav||[];favPrune();obTick();G.apH=G.apH||[];G.apH.push(appr());if(G.apH.length>160)G.apH.shift();
  // 1) NPC bills: sponsors line up undecided colleagues; favors are promised and later repaid

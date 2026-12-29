@@ -293,10 +293,9 @@ function easyBill(b,ch){const ld=G.ld[ch],oc={SH:"SS",SS:"SH",USH:"USS",USS:"USH
 function easyMark(b,ch,M){return easyBill(b,ch)&&yesN(M,b,b.ver[ch]||b.p)>=Math.ceil(M.length*.6)}
 function easyFloor(b,ch){if(!easyBill(b,ch))return false;const w=whipN(b,ch);return w.y>=Math.ceil((w.tot||members(ch).length)*.6)}
 // Leaders pull a scheduled vote when they lack the votes, not because the sponsor went quiet (Roll Call, July 31, 2013; docs/research/legislative-procedure.md). A date already given holds while the firm Yeas are enough.
-function datedSafe(b,ch){if(!b.fv||b.fv!==G.n.q)return false;const w=whipN(b,ch);return w.yf>=w.need}
-// A public leaning is not a commitment. Only waive a reminder when the same
-// low-opposition count is safe enough to take the decision off the player's desk.
+// A majority holds a date. A reminder is still useful until opposition is negligible.
 const safeFloorCount=w=>w.yf>=w.need*1.3&&w.nf<=w.tot*.1;
+function datedSafe(b,ch){if(!b.fv||b.fv!==G.n.q)return false;const w=whipN(b,ch);return w.yf>=w.need}
 function schedule(ch){const cal=G.bills.filter(b=>b.st=="calendar"&&b.ch==ch);if(!cal.length)return;const ld=G.ld[ch],L=who(ld.lead),M=members(ch),maj=M.filter(m=>m.p==ld.maj),out=[];
  for(const b of cal){const bb=bv(b,b.ver[ch]||b.p);let yes=0,majorityYes=0;
   // Vote strength is deterministic and does not change between these counts.
@@ -309,8 +308,7 @@ function schedule(ch){const cal=G.bills.filter(b=>b.st=="calendar"&&b.ch==ch);if
   // while the count is genuinely uncertain. (A bill reported 32-1 by committee then waited out on the calendar under the older rule.)
   // Momentum fades each quarter, but the fact that the sponsor has pressed the bill does not: a bill that was worked once must not
   // be treated as abandoned because the member spent the next quarter on something else.
-  const mine=b.sp.id==0&&!b.req,idle=mine&&!pressOK(b)&&(b.att||0)<.3&&L.rel<25&&b.sp.id!=ld.lead&&b.ldw!==ld.lead
-   &&!datedSafe(b,ch)&&!(all>=.8&&ym>=.6&&safeFloorCount(whipN(b,ch)))/* nearly nobody against it: no push is needed */,given=b.ldp!=null&&b.ldp===ld.lead&&!L.P; /* ldp: a date this leader gave; ldw: the leader said what it takes and needs no more pressing (fbAnswer, followbill.js). A new leader is bound by neither. */b.idle=idle?1:0;const ok=a!==undefined?a==1:given||(b.lref||(lv>-.1&&(ym>=.5||b.req)))&&!idle;b.sc={ym:+ym.toFixed(2),all:+all.toFixed(2),lv:+lv.toFixed(2)};
+  const mine=b.sp.id==0&&!b.req,idle=mine&&!pressOK(b)&&(b.att||0)<.3&&L.rel<25&&b.sp.id!=ld.lead&&b.ldw!==ld.lead&&!datedSafe(b,ch),given=b.ldp!=null&&b.ldp===ld.lead&&!L.P; /* ldp: a date this leader gave; ldw: the leader said what it takes and needs no more pressing (fbAnswer, followbill.js). A new leader is bound by neither. */b.idle=idle?1:0;const ok=a!==undefined?a==1:given||(b.lref||(lv>-.1&&(ym>=.5||b.req)))&&!idle;b.sc={ym:+ym.toFixed(2),all:+all.toFixed(2),lv:+lv.toFixed(2)};
   // A close vote on a colleague's bill, announced to the player for this quarter, is held within the usual slots unless a player leader blocks it: their ballot card promised it.
   // The player's own bill keeps its date too while the votes are in hand (datedSafe). If the count is short and nobody is pressing, the leader pulls it, as its card warns.
   if(b.fv&&b.fv===G.n.q&&a!==0&&(!mine||datedSafe(b,ch))){out.push([1e6,b]);continue}

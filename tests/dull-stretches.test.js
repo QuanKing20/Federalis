@@ -326,14 +326,14 @@ function group({ y = 80, rel = 0, desk = 1, own = 0, deal = "", ago = 1 } = {}) 
   const g = start("OH");
   return J(g, `const P=parse("Raise the minimum wage by $3.",h0()).P,m=members("SH").find(x=>!x.P);G.bills=[];const b=mkB("Wage Act",P,{id:${own}?0:m.id,p:m.p},h0(),G.bid++);fileBill(b,"SH",false);b.st="calendar";b.ver.SH=b.p;
     for(const k in G.grp)G.grp[k].rel=${rel};G.dl=[];if("${deal}")for(const k in G.grp)G.dl.push({k:"pledge",by:"me",mid:0,bill:-1,grp:k,st:"${deal}",q:G.n.q-${ago},t:"x"});G.gpq={};
-    G.inbox=${desk}?[{id:9001,k:"ask",st:"open",q:G.n.q,opts:[{id:"a"},{id:"b"}]}]:[];const ids=new Set(members('SH').filter(x=>!x.P).slice(0,${y}).map(x=>x.id));V=x=>ids.has(x.id)?1:-1;const r=rnd;rnd=()=>.1;try{genGrp()}finally{rnd=r}const i=G.inbox.find(i=>i.k=="grp");return i?i.body:null`);
+    G.inbox=${desk}?[{id:9001,k:"ask",st:"open",q:G.n.q,opts:[{id:"a"},{id:"b"}]}]:[];const ids=new Set(members('SH').filter(x=>!x.P).slice(0,${y}).map(x=>x.id));V=x=>ids.has(x.id)?1:-1;const r=rnd;rnd=()=>.1;try{genGrp()}finally{rnd=r}const i=G.inbox.find(i=>i.k=="grp");if(i&&${own}&&i.opts.some(o=>o.id==="pledge"))throw Error("A sponsor was asked for a pledge");return i?i.body:null`);
 }
 test("a routine group position stays off a desk that already has something to decide", () => { assert.equal(group(), null); });
 test("the same position comes when the quarter would otherwise be empty", () => { assert.match(group({ desk: 0 }), /Wage Act/); });
 test("a close count, a history or your own bill brings the group to the desk, and the card says which", () => {
   assert.match(group({ y: 47 }), /The count is close \(\d+ Yea, \d+ Nay, \d+ undecided; 50 needed\), so a few votes, yours included, may decide it/); assert.equal(group({ y: 54 }), null, "four over is not close");
   assert.match(group({ rel: 30 }), /count you as a friend/); assert.match(group({ rel: -30 }), /have been against you/);
-  assert.match(group({ deal: "broken" }), /broke your last pledge/); assert.match(group({ deal: "kept" }), /kept your last pledge/); assert.match(group({ own: 1 }), /It is your bill/); assert.equal(group({ deal: "broken", ago: 9 }), null, "an old pledge is not news forever");
+  assert.match(group({ deal: "broken" }), /broke your last pledge/); assert.match(group({ deal: "kept" }), /kept your last pledge/); assert.match(group({ own: 1 }), /It is your bill/); assert.match(group({ own: 1, desk: 0 }), /It is your bill/); assert.equal(group({ deal: "broken", ago: 9 }), null, "an old pledge is not news forever");
 });
 
 // ---- item 6: the Rebuilding card
