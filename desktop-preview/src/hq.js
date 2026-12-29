@@ -213,9 +213,9 @@ function formerH(){const ex=[G.gov,G.prs].filter(x=>x&&!x.P),C=G.camp,cands=form
   gone=m=>{const w=wasOf(m),s=pstat(m).replace(/^Former officeholder, d/,"D");return w?`${w}${/\d{4}$/.test(s)?". "+s:""}`:pstat(m)};
  const tabs=`<div class="tabs">${CHALL.filter(c=>members(c).length).map(c=>`<button onclick="PCH='${c}';render()">${CHN[c]}</button>`).join("")}<button class="on">Former &amp; candidates</button></div>`;
  return`<div class="former-desk">${tabs}
- <div class="former-secs"> ${cands.length?`<section><h3 class="ch">Candidates in the next election</h3><div class="g people-grid former-grid">${cands.map(m=>row(m,`Running for ${C&&OFC[contestOffice(C)]?OFC[contestOffice(C)].t.replace(/^State legislative seat$/,"the "+(CHN[C.ch]||"legislature")):"office"}`)).join("")}</div></section>`:""}
- <section${fm.length>4?` class="wide"`:""}><h3 class="ch">Former officeholders</h3><div class="g people-grid former-grid">${fm.map(m=>row(m,gone(m))).join("")||"<p class='m'>No one has left office yet.</p>"}</div></section>
- <section><h3 class="ch">In the executive branch now</h3><div class="g people-grid former-grid">${ex.map(m=>row(m,m.now)).join("")}</div></section></div></div>`}
+ <div class="former-secs"> ${cands.length?`<section><h3 class="ch">Candidates in the next election</h3><p class="fs-say">They are on the ballot next time. Open one to see what they stand for.</p><div class="g people-grid former-grid">${cands.map(m=>row(m,`Running for ${C&&OFC[contestOffice(C)]?OFC[contestOffice(C)].t.replace(/^State legislative seat$/,"the "+(CHN[C.ch]||"legislature")):"office"}`)).join("")}</div></section>`:""}
+ <section${fm.length>4?` class="wide"`:""}><h3 class="ch">Former officeholders</h3><p class="fs-say">Out of office now. Some run again, and they remember how you treated them.</p><div class="g people-grid former-grid">${fm.map(m=>row(m,gone(m))).join("")||"<p class='m'>No one has left office yet.</p>"}</div></section>
+ <section><h3 class="ch">In the executive branch now</h3><p class="fs-say">They sign or veto bills and pick who runs the departments.</p><div class="g people-grid former-grid">${ex.map(m=>row(m,m.now)).join("")}</div></section></div></div>`}
 
 // CH66: src/career.js and src/office.js are pinned to commit 267 by the offline comparison build.
 // Keep them untouched and add the pure town-hall preview and next-cycle calendar replacements here.

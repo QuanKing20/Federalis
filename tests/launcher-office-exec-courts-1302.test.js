@@ -121,3 +121,16 @@ test("One word for one thing: judges, look-alike files, decided files", async ()
     assert.deepEqual(p.errs.concat(q.errs), []);
   });
 });
+
+test("A case that waits for the governor stands first on Courts, and a page with something open says so once", async () => {
+  await run(30911, async (b, game) => {
+    const p = await open(b, game, "governor", 1);
+    const r = await p.evaluate(() => { let c; for (let i = 0; i < 40; i++) { if (G.en) enClose(); G.mm = []; c = openI().find(x => x.k === "exec" && x.sub === "ctarg"); if (c) break; tick(1); } msg = ""; tab = "Courts"; CTV = "S"; render(); const d = document.querySelector(".court-decisions"), t = document.querySelector(".ct-top"), m = document.querySelector("main.view"); return { found: !!c, top: d && d.getBoundingClientRect().top, wide: d && d.getBoundingClientRect().width / m.clientWidth, before: d && !!(d.compareDocumentPosition(t) & 4), answer: d && d.querySelector("button").getBoundingClientRect().top }; });
+    assert.ok(r.found, "this career reaches a lawsuit"); assert.ok(r.before && r.top < 330 && r.wide > .85, JSON.stringify(r)); assert.ok(r.answer < 660, "the first answer is in the first view: " + r.answer);
+    const q = await open(b, game, "citizen", 3); await go(q, "Stories"); await q.waitForSelector(".ch67-counts");
+    const s = await q.evaluate(() => [document.querySelector(".ch67-counts").innerText, document.querySelector("main.view").innerText, sxOpen().some(x => sxStatus(x).k === "read" && sxStatus(x).a)]);
+    assert.ok(s[2], "the citizen's own plan is open"); assert.match(s[0], /1 open to you, nothing due/); assert.doesNotMatch(s[1], /nothing to decide now/);
+    await q.evaluate(() => { PCH = "FORMER"; }); await go(q, "People"); const f = await q.evaluate(() => [document.querySelectorAll(".former-desk .person-card").length, document.querySelectorAll(".former-desk .person-open").length]); assert.ok(f[0] > 0); assert.equal(f[0], f[1], "every card says it opens");
+    assert.deepEqual(p.errs.concat(q.errs), []);
+  });
+});
