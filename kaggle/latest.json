@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "kaggle-monitor",
   "kernel": "dquannking/republic-sdxl-pilot",
-  "observedAt": "2026-12-29T18:00:48Z",
+  "observedAt": "2026-12-29T21:26:13Z",
   "status": "complete",
   "benchmark": {
     "gpuCount": 2,
