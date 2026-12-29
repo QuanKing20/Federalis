@@ -235,11 +235,11 @@
  },
  "studio2041": {
   "result": "small flaw",
-  "finding": "e face is smoother than d; only the hair carries the age.",
+  "finding": "e face is smoother than d; only the hair carries the age. The step between the youngest ages is small.",
   "stages": {
    "a": {
     "age": "18-24",
-    "verdict": "pass",
+    "verdict": "advisory",
     "painting_sha256": "3a5709bd01150d29626a5e0cbe7421b0436f5c6f51c509bfe7077c1e06072047",
     "poster_sha256": "7bd67a830947bcaeabadaca6bae49c76a069df467f2b250f768e290a4e18c008"
    },
@@ -251,7 +251,7 @@
    },
    "c": {
     "age": "35-44",
-    "verdict": "pass",
+    "verdict": "advisory",
     "painting_sha256": "19fee2c1a75129cf94a634d70dfa8bf3949c940ae0709f184dc6e0ad558ef807",
     "poster_sha256": "890cf3d40615ff50540bd287d0bf28fac61e820e78aea83a68152f7b9d6e71df"
    },

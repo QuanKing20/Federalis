@@ -1287,11 +1287,9 @@
   "fix": {},
   "stages": {
    "a": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "3a5709bd01150d29626a5e0cbe7421b0436f5c6f51c509bfe7077c1e06072047",
-    "size": "780x975",
-    "superseded_verdict": "advisory",
-    "corrected": "2026-12-29"
+    "size": "780x975"
    },
    "b": {
     "verdict": "pass",
@@ -1299,11 +1297,9 @@
     "size": "780x975"
    },
    "c": {
-    "verdict": "pass",
+    "verdict": "advisory",
     "sha256": "19fee2c1a75129cf94a634d70dfa8bf3949c940ae0709f184dc6e0ad558ef807",
-    "size": "780x975",
-    "superseded_verdict": "advisory",
-    "corrected": "2026-12-29"
+    "size": "780x975"
    },
    "d": {
     "verdict": "pass",

@@ -11,7 +11,7 @@ Of the 231 paintings below, 35 are in the game unchanged: studio0017, 0028, 2041
 | studio0017 | real problem | Retired from new careers. Glasses change at nearly every age; g reads as another woman; f has a blue-white glitch on the glasses and blown pink light by the neck; b has a white glitch on the left hinge; d head is much larger. |
 | studio2042 | real problem | Weight flips at almost every age: a thin, b heavy, c thin, d heavy, e thin, f heavier, g leaner. b (25-34) looks older than c (35-44); d (45-54) looks older than e (55-64). Same fault in paintings and posters. |
 | studio0028 | small flaw | Retired from new careers. d looks no older than c; e has a dark smudge under the lip; g is a big jump and larger in frame. Posters: a has one blank eye, d a ragged tuft on top, f a dark lump under the ear. |
-| studio2041 | small flaw | e face is smoother than d; only the hair carries the age. |
+| studio2041 | small flaw | e face is smoother than d; only the hair carries the age. The step between the youngest ages is small. |
 | studio2043 | small flaw | a looks about 27; near-black brows with white hair at f and g. Close to pilot3005 in face. |
 
 Per-stage verdicts, ages and hashes are in `in-game-check-1229.json`. No game file was changed.
