@@ -31,7 +31,13 @@ const surOf=m=>String(m&&m.nm||"").trim().split(/\s+/).pop().toLowerCase(),notMi
 function namesTaken(){const T=new Set(),add=m=>{if(m&&m.nm)T.add(String(m.nm).toLowerCase())};if(!G)return T;for(const L of[G.leg,G.sen,G.USH,G.USS,G.con])if(L)L.forEach(add);const pl=G.pool||{};for(const id in pl)add(pl[id]);
  add(G.me);add(G.gov);add(G.prs);add(G.fed);if(G.ct&&G.ct.sc)for(const l in G.ct.sc)(G.ct.sc[l]||[]).forEach(add);if(G.ex)for(const n of G.ex.nom||[]){add(n);(n.cands||[]).forEach(add)}
  if(G.sx){(G.sx.jr||[]).forEach(add)}const h=G.camp&&G.camp.hop;if(h)for(const p in h)(h[p]||[]).forEach(add);return T}
-function freeName(f,l,avoid){const T=namesTaken(),ok=n=>!T.has((f+" "+n).toLowerCase())&&!(avoid&&avoid.has(n.toLowerCase()))&&notMine(n)===n;if(ok(l))return f+" "+l;const i=Math.max(0,LN.indexOf(l));for(let k=1;k<LN.length;k++){const n=LN[(i+k)%LN.length];if(ok(n))return f+" "+n}return f+" "+l}
+// An election invents hundreds of newcomers. Building the list for each one made late election quarters take over a second, so one list serves the whole election
+// night and grows with every name given out. It never outlives the election, so a reloaded career gets the same names.
+let NMT=null;
+function oneNameList(fn){const prev=NMT;NMT={g:G,s:null};try{return fn()}finally{NMT=prev}}
+function namesNow(){if(!NMT||NMT.g!==G)return namesTaken();return NMT.s||(NMT.s=namesTaken())}
+function freeName(f,l,avoid){const n=freeName0(f,l,avoid);if(NMT&&NMT.g===G&&NMT.s)NMT.s.add(n.toLowerCase());return n}
+function freeName0(f,l,avoid){const T=namesNow(),ok=n=>!T.has((f+" "+n).toLowerCase())&&!(avoid&&avoid.has(n.toLowerCase()))&&notMine(n)===n;if(ok(l))return f+" "+l;const i=Math.max(0,LN.indexOf(l));for(let k=1;k<LN.length;k++){const n=LN[(i+k)%LN.length];if(ok(n))return f+" "+n}return f+" "+l}
 // First names, in careers begun since 12-29 (G.fnm): nobody invented shares the player's first name either, so an opponent is never "Dana against Dana". The next name of the same kind is taken from the same single draw; older careers are untouched.
 function notMyFirst(f){if(!G||!G.fnm||!G.me||String(G.me.nm||"").trim().split(/\s+/)[0].toLowerCase()!==f.toLowerCase())return f;const kind=n=>FEMN.has(n)?1:MALN.has(n)?2:0,L=FN.filter(n=>kind(n)===kind(f));return L[(L.indexOf(f)+1)%L.length]}
 const newName=()=>{const f=notMyFirst(pick(FN));return freeName(f,pick(LN))};
