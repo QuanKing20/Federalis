@@ -48,8 +48,9 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
  // A governor or President works with them and always sees a face. For anybody else they are names on the Executive screen: painted while more than the last few that suit them are free (HEAD), because the page is opened often; other strangers stop much earlier (STRANGER) and so pay for it.
  {const A=G.ex&&G.ex.ag||{};for(const l of ["S","F"])if(l===(G.off===2?"F":"S"))for(const a of A[l]||[])if(a.head!=null&&castReal(a.head)&&(G.off===1||G.off===2||castPrints(a.head,CAST.HEAD)))put(a.head,"act")}
  {const p=castLead();if(p&&castPrints(p.id))put(p.id,"act")}
- // the Office shows the closest colleague and the coolest one at portrait size every time it is opened (officePeopleH, screens.js)
- {const ch=(typeof pch=="function"&&pch())||(G.off===2?"USH":G.off===1?"SH":null),M=ch?members(ch).filter(m=>m&&!m.P&&m.id!==0).sort((a,b)=>(b.rel||0)-(a.rel||0)):[];for(const m of M.length?[M[0],M[M.length-1]]:[])if(castPrints(m.id,CAST.STRANGER))put(m.id,"act")}
+ // A tie between neutral strangers is not a relationship. Office can show a
+ // painted colleague in that case. Reserve these places for actual ties.
+ {const ch=(typeof pch=="function"&&pch())||(G.off===2?"USH":G.off===1?"SH":null),M=ch?members(ch).filter(m=>m&&!m.P&&m.id!==0).sort((a,b)=>(b.rel||0)-(a.rel||0)):[];for(const m of M.length?[M[0],M[M.length-1]]:[])if(m.rel&&castPrints(m.id,CAST.STRANGER))put(m.id,"act")}
  // whoever carries the player's bill in the other chamber is named on the Office and in every note about that bill
  for(const b of G.bills||[])if(b.sp&&b.sp.id===0&&b.carry&&["committee","calendar"].includes(b.st)&&castReal(b.carry)&&castPrints(b.carry,CAST.OFFICE))put(b.carry,"act");
  for(const s of G.sto||[])if(s.st==="open")for(const id of [s.mid,s.lid])if(castReal(id))put(id,"act");
@@ -92,6 +93,10 @@ function castPick(m,hold,legN,q,tier,K){const a=lookOf(m),id=m.id,C=G.cast,pe=ca
  let L=PFL.filter(e=>e.i!==pe&&!hold.has(e.i)&&gate(e)&&pfCompatible(a,e)).map(e=>({e,c:score(e)}));
  // Two different paintings can still read as the same person (dark hair and glasses, say). Prefer the general appearance least used so far among the people already cast.
  if(L.length){const used=new Map();for(const [f,h] of hold){const e=ix.get(f);if(e)used.set(castType(e),(used.get(castType(e))||0)+(C.met[h]?1:CAST.WF))}
+  // Avoid a sixth similar appearance if another compatible painting is free.
+  // Never trade away an existing identity or an appropriate match for variety.
+  const varied=L.filter(x=>(used.get(castType(x.e))||0)<5);
+  if(varied.length)L=varied;
   const low=Math.min(...L.map(x=>used.get(castType(x.e))||0));for(const x of L)x.c+=Math.min(CAST.CAP,3*((used.get(castType(x.e))||0)-low))}
  castApart(L,hold,pe,tier,K);
  if(!L.length){ // widen skin tone before giving up; never share, never break the cooldown
@@ -113,7 +118,13 @@ function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
   const f=C.f[id],m=who(id);C.rel[f]=[q,m?pfBandOf(ageFor(m)):0,CAST.GAP,id];C.old[id]=f;delete C.f[id]}
  for(const f of Object.keys(C.rel)){const r=C.rel[f],m=who(r[3]);if(m&&(m.now||seated.has(m.id)))r[4]=q}
  let hold=castHold();const legN=new Map(),front=castFront();
- const order=[...K].filter(([id])=>C.f[id]==null).sort((a,b)=>({pin:0,act:1,fill:2}[a[1]])-({pin:0,act:1,fill:2}[b[1]])||(a[1]==='fill'?(CAST.rank.get(a[0])||0)-(CAST.rank.get(b[0])||0):0)||a[0]-b[0]);
+ // Place people with fewer compatible looks first within each priority tier.
+ const options=new Map(),pending=[...K].filter(([id])=>C.f[id]==null);
+ if(pending.length>1)for(const [id,t] of pending)if(t!=="fill"&&who(id)){
+  const a=lookOf(who(id));
+  options.set(id,new Set(PFL.filter(e=>!hold.has(e.i)&&!(C.out&&PF_OUT.has(e.i))&&pfCompatible(a,e)).map(castType)).size);
+ }
+ const order=pending.sort((a,b)=>({pin:0,act:1,fill:2}[a[1]])-({pin:0,act:1,fill:2}[b[1]])||(a[1]==='fill'?(CAST.rank.get(a[0])||0)-(CAST.rank.get(b[0])||0):(options.get(a[0])||0)-(options.get(b[0])||0))||a[0]-b[0]);
  for(const [id,t] of order){const m=who(id);if(!m||m.P)continue;if(t==="fill"){if(castAvail()<castReserve())break;const g=lookOf(m).g,n=castHalf();if(castFree(g,n,hold)<n)continue}if(t==="act"&&!front.has(id)&&!castSpare(m,hold))continue;const f=castPick(m,hold,legN,q,t,K);if(f){C.f[id]=f;hold=castHold()}}
  for(const f of Object.keys(C.rel))if(q-castGone(f)>CAST.GAP*2)delete C.rel[f];
  return castStats()}

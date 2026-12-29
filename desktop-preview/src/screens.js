@@ -628,7 +628,9 @@ function officePeopleH(){
  if(shown)add(shown,shown!==best?exec?"one of the members open to you so far":"one of the colleagues open to you so far":exec?near?"your best working relationship in the legislature":"the member most open to you so far":near?"your strongest ally in the chamber":"the colleague most open to you so far");
  const rv=M.filter(m=>m.rv).sort((a,b)=>(a.rel||0)-(b.rel||0))[0];
  if(exec)add(M.find(m=>m.id===ld.min),`leads the minority in the ${CHN[ch]}`);
- if(rv||(byRel[byRel.length-1].rel||0)<=(exec?-5:0))add(rv||byRel[byRel.length-1],rv?"is working against you":(byRel[byRel.length-1].rel||0)<=-5?"the colleague who trusts you least":"the colleague furthest from you so far");
+ const lastColleague=byRel[byRel.length-1];
+ const least=!lastColleague.rel&&typeof castOn==="function"&&castOn()?byRel.slice().reverse().find(m=>!m.rel&&castFaceOf(m.id)!=null&&!rows.some(r=>r.m===m))||lastColleague:lastColleague;
+ if(rv||(least.rel||0)<=(exec?-5:0))add(rv||least,rv?"is working against you":(least.rel||0)<=-5?"the colleague who trusts you least":"the colleague furthest from you so far");
  const mem=m=>{const e=vxWeigh(m);return e?e.t:""},last=rows.length-1;
  // a vote or a courtesy says little about somebody: then the card adds what the two agree on, or, for the coolest one, what keeps them apart
  const fact=m=>m!==rows[last].m&&mem(m)&&!vxDull(mem(m))?"":chShared(m,rows[last].m===m);

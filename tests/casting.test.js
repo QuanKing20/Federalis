@@ -115,7 +115,7 @@ test("the nameplate shows party, chamber and seat at card size and initials alon
   assert.match(small, /pf-plate-xs/);
 });
 test("casting spreads general appearances: the important people do not look alike as a group", () => {
-  for (const [st, seed] of [["GA", 2], ["GA", 7], ["TX", 7], ["CA", 7]]) {
+  for (const [st, seed] of [["GA", 2], ["GA", 7], ["TX", 7], ["CA", 7], ["GA", 20], ["TX", 3]]) {
     const run = game(seed, 0, FLAGS, st);
     const r = J(run, `(()=>{const c={};let n=0;for(const [id,t] of castKnown()){if(t==="fill")continue;const e=pfPick(who(id));if(!e)continue;n++;const k=castType(e);c[k]=(c[k]||0)+1}return{n,top:Math.max(...Object.values(c))}})()`);
     assert.ok(r.n >= 25, "enough important people to compare: " + r.n);
