@@ -13,6 +13,6 @@ test("the opening is one sentence and the rest waits behind a disclosure",()=>{c
 test("each plan shows one line, its gain and its cost; the sentences are under Why",()=>{const{h,p}=view(),cards=h.split('data-plan="').slice(1);assert.equal(cards.length,p.length);assert.ok(p.length>=4);
  for(const c of cards){const k=c.slice(0,c.indexOf('"')),q=p.find(x=>x.k===k),open=c.slice(0,c.indexOf("<details"));assert.ok(!q.done);
   assert.equal((open.match(/<small>/g)||[]).length,1,k);assert.ok(txt(/<small>([\s\S]*?)<\/small>/.exec(open)[1]).length<=80,k);
-  const want=k==="party"&&q.court!=null&&!q.ask?q.court:q.fin,got=txt(/<dt>Gain<\/dt><dd>([\s\S]*?)<\/dd>/.exec(open)[1]);
+  const want=k==="party"&&q.court!=null&&!q.ask?q.court:q.fin,got=txt((k==="fund"?/worth ([^<]*?) points/:/<dt>Gain<\/dt><dd>([\s\S]*?)<\/dd>/).exec(open)[1]);if(k==="fund")assert.match(open,/<dt>Gain<\/dt><dd>\$\d/,"raising money shows the money first");
   assert.equal(Math.abs(parseFloat(got.replace("−","-"))-want)<=.0501,true,`${k}: shows ${got}, plan says ${want}`);
-  assert.match(open,/<dt>Give up<\/dt><dd>[^<]*\d/,k);assert.doesNotMatch(open,/You gain:/);assert.match(c,/<details[\s\S]*You gain:[\s\S]*You give up:[\s\S]*Your race:/,k)}});
+  assert.match(open,/<dt>Instead of<\/dt><dd>[^<]*\d/,k);assert.doesNotMatch(open,/You gain:/);assert.match(c,/<details[\s\S]*You gain:[\s\S]*You give up:[\s\S]*Your race:/,k)}});

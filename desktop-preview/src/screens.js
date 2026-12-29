@@ -772,15 +772,15 @@ function peopleCoalitionH(M){
  const last=mem.sort((a,b)=>b.e.q-a.e.q).slice(0,4);
  // The members whose positions on the 14 areas sit nearest to and farthest from the player's, weighted by how much both care: true before the first meeting, and a place to start.
  const me=G.me,mine=me&&posOf(me),ms=me&&salOf(me),gap=m=>{const a=posOf(m),w=salOf(m);let d=0,t=0;for(let i=0;i<a.length;i++){const k=w[i]+ms[i];d+=k*Math.abs(a[i]-mine[i]);t+=k}return d/t},
-  L=mine&&M.length>5?M.map(m=>[m,gap(m)]).sort((a,b)=>a[1]-b[1]||a[0].id-b[0].id):[],near=L[0]&&L[0][0],farP=L.filter(x=>x[0].p===me.p&&me.p!=="I"),odd=farP.length>3?farP[farP.length-1][0]:null,across=L.filter(x=>x[0].p!==me.p),reach=across.length?across[0][0]:null,
-  tile=(k,m,t)=>m?`<div class="pc-who"><small class="command-kicker">${k}</small><button type="button" class="pc-face" onclick="openPro(${m.id})">${portrait(m,64)}<span><b>${esc(m.nm)}</b><small class="m">${esc(t)}</small><small class="pc-go">Open their file</small></span></button></div>`:"",
-  first=t=>{const x=/ on (.+?)\. /.exec(t||"");return x?x[1]:""},said=new Set(),on=(m,a)=>{const x=first(chShared(m,a,said));if(x)said.add(x);return x?(a?"You differ on ":"You agree on ")+x:FNAME(m.fac)};
+  L=mine&&M.length>5?M.map(m=>[m,gap(m)]).sort((a,b)=>a[1]-b[1]||a[0].id-b[0].id):[],pf1=x=>{try{return pfOn()&&!!pfPick(x[0])}catch(e){return false}},ag1=x=>/ agree on /.test(chShared(x[0])),face1=(X,any)=>{const T=X.slice(0,12),A=any?T:T.filter(ag1);return (A.find(pf1)||A[0]||T.find(pf1)||T[0]||[])[0]||null},near=face1(me.p!=="I"&&L.some(x=>x[0].p===me.p)?L.filter(x=>x[0].p===me.p):L),farP=L.filter(x=>x[0].p===me.p&&me.p!=="I"),odd=farP.length>3?face1(farP.slice(Math.max(1,farP.length-8)).reverse(),1):null,across=L.filter(x=>x[0].p!==me.p),
+  tile=(k,m,[t,q])=>m?`<div class="pc-who"><small class="command-kicker">${k}</small><button type="button" class="pc-face" onclick="openPro(${m.id})">${portrait(m,64)}<span><b>${esc(m.nm)}</b><small class="m">${esc(t)}</small>${q?`<q class="pc-say">“${esc(q)}”</q>`:""}<small class="pc-go">Open their file</small></span></button></div>`:"",
+  first=t=>{const x=/ on (.+?)\. /.exec(t||"");return x?x[1]:""},said=new Set(),on=(m,a)=>{const tx=chShared(m,a,said),x=first(tx);if(x)said.add(x);const w=/ says? (we should .+)$/.exec(tx);return x?[(a?"You differ on ":"You agree on ")+x,w?w[1][0].toUpperCase()+w[1].slice(1):""]:[FNAME(m.fac)]},nearT=near?on(near):[""],fresh=across.slice(0,24).filter(x=>{const t=chShared(x[0],0,said);return / agree on /.test(t)&&!said.has(first(t))}),reach=face1(fresh.length?fresh:across);
  return `<h3 class="pc-h">People to start with</h3><div class="people-coalition" aria-label="Where you stand with this chamber">
-  ${dealt.length?tile(best.rel>=15?"Most trusted":"Closest so far",best,(t=>/^(cordial|friendly|warm)$/.test(t)?"They are "+t+" toward you":t[0].toUpperCase()+t.slice(1))(relLbl(best))):""}
-  ${dealt.length&&worst.id!==best.id&&worst.rel<0?tile("Coolest toward you",worst,relLbl(worst)):""}
-  ${tile("Thinks most like you",near,near?on(near):"")}
-  ${reach&&reach!==near?tile("Your best bridge to another party",reach,on(reach)):""}
-  ${odd&&odd!==near?tile("Hardest to win in your party",odd,on(odd,1)):""}
+  ${dealt.length?tile(best.rel>=15?"Most trusted":"Closest so far",best,[(t=>/^(cordial|friendly|warm)$/.test(t)?"They are "+t+" toward you":t[0].toUpperCase()+t.slice(1))(relLbl(best))]):""}
+  ${dealt.length&&worst.id!==best.id&&worst.rel<0?tile("Coolest toward you",worst,[relLbl(worst)]):""}
+  ${tile("Thinks like you",near,nearT)}${me.p==="I"?["D","R"].filter(p=>!near||near.p!==p).map(p=>{const m=face1(L.filter(x=>x[0].p===p));return m&&m!==near?tile(`A bridge to the ${PN(p)}s`,m,on(m)):""}).join(""):""}
+  ${me.p!=="I"&&reach&&reach!==near?tile(`A bridge to the ${reach?reach.p==="I"?"independents":PN(reach.p)+"s":""}`,reach,on(reach)):""}
+  ${odd&&odd!==near?tile("Hard to win in your party",odd,on(odd,1)):""}
   ${allies.length?`<div><small class="command-kicker">Alliances</small><b>${allies.length}</b><small class="m">declared all${allies.length==1?"y":"ies"}</small></div>`:""}
   ${rivals.length?`<div><small class="command-kicker">Rivalries</small><b>${rivals.length}</b><small class="m">rival${rivals.length==1?"":"s"} working against your bills</small></div>`:""}
  </div>
@@ -805,10 +805,11 @@ function peopleGridH(r){return r.M.map((m,i)=>personCardH(m,r.role(m)||FNAME(m.f
 // Recompute the full chamber, not just the previously rendered shortlist.
 // Only replace results; preserve input focus, shell, scroll and current dossier.
 function peopleRefresh(){if(!G||tab!=="People")return;const box=$("people-cards"),count=$("people-count");if(!box||!count||typeof box.querySelectorAll!=="function")return;const r=peopleResults();box.innerHTML=peopleGridH(r);count.textContent=peopleCountH(r);const more=$("people-more");if(more)more.innerHTML=peopleMoreH(r)}
+const chHome=()=>G.off>=4;
 const pplCh=c=>(c=="SH"||c=="SS")&&[2,4,5].includes(G.off)&&G.home?`${sn(G.home).length>8?G.home:sn(G.home)} ${c=="SH"?"House":"Senate"}`:CHN[c];
 function vPc(){const r=peopleResults(),{all,ch,chamber}=r;
  const select=(label,id,val,opts,handler)=>`<label class="people-filter"><span>${label}</span><select id="${id}" aria-label="${label}" onchange="${handler}=this.value;peopleRefresh()">${opts.map(([v,t])=>`<option value="${v}" ${val===v?"selected":""}>${t}</option>`).join("")}</select></label>`;
- return `<div class="people-directory">${peopleSummaryH(chamber,ch)}<div class="tabs people-tabs">${all.map(c=>`<button class="${c==ch?"on":""}" onclick="PCH='${c}';render()">${pplCh(c)}</button>`).join("")}<input placeholder="Search name, job or wing" id="people-search" aria-label="Search people" value="${esc(PQ)}" oninput="PQ=this.value;peopleRefresh()"></div>
+ return `<div class="people-directory">${peopleSummaryH(chamber,ch)}<div class="tabs people-tabs">${(G.off===2||chHome()?[...all].sort((a,b)=>/^US/.test(b)-/^US/.test(a)):all).map(c=>`<button class="${c==ch?"on":""}" onclick="PCH='${c}';render()">${pplCh(c)}</button>`).join("")}<input placeholder="Search name, job or wing" id="people-search" aria-label="Search people" value="${esc(PQ)}" oninput="PQ=this.value;peopleRefresh()"></div>
  <div class="people-filters">${select("Party","people-party",PPF,[["all","All parties"],["D","Democratic"],["R","Republican"],["I","Independent"]],"PPF")}${select("Relationship","people-trust",PRF,[["all","All relationships"],["friendly","Friendly"],["neutral","Neutral"],["wary","Wary"]],"PRF")}${select("Sort by","people-sort",PSORT,[["role","Leadership first"],["trust","Trust"],["seniority","Seniority"],["name","Name"]],"PSORT")}<button class="s" onclick="PPF='all';PRF='all';PSORT='role';PQ='';render()">Clear filters</button></div>
  <div class="cols people-layout"><div><p class="m people-count" id="people-count" role="status">${peopleCountH(r)}</p><div class="g people-grid" id="people-cards">${peopleGridH(r)}</div><p class="m" id="people-more">${peopleMoreH(r)}</p></div>
  <div>${peopleCoalitionH(chamber)}${wrCard()}<div class="c grp-card"><h3>Interest groups</h3>${grpRows()}</div>

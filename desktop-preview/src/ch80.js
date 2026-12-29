@@ -78,12 +78,13 @@
     return JSON.stringify([d.ch, PQ, PPF, PRF, PSORT, S.hist, S.grp, S.all === capKey(d), sel, G.q == null ? "" : G.q, d.L.map(m => m.id + ":" + (m.rel || 0) + ":" + history(m) + (m.mt || (m.chk ? "k" : ""))).join(","), sel != null ? 1 : 0]);
   }
   // where the player and this member stand closest, or, when nothing is shared, where they stand furthest apart (positions both hold in public; reads only)
+  const near = []; // the subjects of the last three rows
   function ground(m) {
     if (typeof chShared !== "function") return "";
-    try { const a = /agree on (.+?)\. /.exec(chShared(m)); if (a) return `<i class="g-y"></i>Agree on ${safe(a[1])}`; const b = /furthest apart on (.+?)\. /.exec(chShared(m, 1)); return b ? `<i class="g-n"></i>Differ on ${safe(b[1])}` : ""; } catch (e) { return ""; }
+    try { const a = /agree on (.+?)\. /.exec(chShared(m, 0, new Set(near))); if (a) near.push(a[1]), near.splice(0, near.length - 3); if (a) return `<i class="g-y"></i>Agree on ${safe(a[1])}`; const b = /furthest apart on (.+?)\. /.exec(chShared(m, 1)); return b ? `<i class="g-n"></i>Differ on ${safe(b[1])}` : ""; } catch (e) { return ""; }
   }
   function rowHtml(m, ch, sel, i) {
-    const ro = roleOf(m, ch), st = seatsOf(m, ch), p = party(m);
+    const ro = roleOf(m, ch), st = seatsOf(m, ch), p = party(m); if (!i) near.length = 0;
     return `<li><button type="button" class="r80-row${sel === m.id ? " on" : ""}${ro ? " r80-lead-" + ro.k : ""}" data-r80-row="${m.id}" data-person="${m.id}" data-party="${p}" data-trust="${m.rv ? "rival" : personTrust(m)}" aria-pressed="${sel === m.id}" tabindex="${i === 0 ? 0 : -1}" onclick="S80open(${Number(m.id)})">` +
       `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${safe(jobSay(m) || "Public life")}${m.st && /^US/.test(ch) ? ` <span class="r80-st"> · ${safe(typeof sn === "function" ? sn(m.st) : m.st)}</span><span class="r80-st2"> · ${safe(m.st)}</span>` : ""}${PSORT === "seniority" || !servedYrs(m) ? " · " + servedSay(m) : ""}</small></span>` +
       `<span class="r80-party" data-party="${p}"><i>${p}</i>${partyWord(p)}</span>` +
@@ -155,8 +156,9 @@
     const grid = el("div", "r80-grid");
     grid.innerHTML = `<aside class="r80-rail" aria-label="Leadership, committees and wings" data-r80-dyn="rail"></aside><section class="r80-main" aria-label="Colleagues"><div class="r80-head"><p class="r80-status" id="r80-status" role="status"></p><div class="r80-next" data-r80-dyn="next"></div><div class="r80-cols" role="group" aria-label="Sort the roster"></div></div><ul class="r80-list" role="list" data-r80-dyn="rows" aria-label="Roster"></ul></section><aside class="r80-doss" aria-label="Pinned dossier"><div class="r80-dossbody" data-r80-dyn="doss"></div></aside>`;
     const layout = dir.querySelector(".people-layout"), side = layout && layout.children[1];
+    const start = el("section", "r80-start"), co = dir.querySelector(".people-coalition"), coH = dir.querySelector(".pc-h"); start.setAttribute("aria-label", "People to start with"); if (co) start.append(...(coH ? [coH] : []), co);
     const ledger = el("section", "r80-ledger"); ledger.setAttribute("aria-label", "Relationship ledger"); if (side) ledger.append(side);
-    ws.append(bar, grid, ledger); dir.append(ws); dir.dataset.r80Mounted = "1"; ws.dataset.r80Fresh = "1";
+    ws.append(...(co ? [start] : []), bar, grid, ledger); dir.append(ws); dir.dataset.r80Mounted = "1"; ws.dataset.r80Fresh = "1";
     /* The production Clear filters button sits in the bar and calls render() inline, which rebuilds the whole
        screen, the hidden legacy card grid and all 435 rows. Clear the same filters in place and refill the
        roster over the next frames, as a sort or filter change already does. Runs in capture so the inline
@@ -247,7 +249,7 @@
     // what to do here: open a file, and the two first people worth it
     const mine = chOf(G.me) === d.ch, met = d.all.filter(m => history(m) > 0 || m.rv).length >= 4 || PSORT === "trust" || S.hist === "rec", lead = who(d.ld.lead), cands = mine && !(G.me.al && G.me.al.mt) && typeof mtCands === "function" && G.n.q - (((G.me.al || {}).mq) == null ? -9 : G.me.al.mq) >= 4 ? mtCands() : [];
     ws.dataset.norel = String(!met);
-    const why = G.off === 1 || G.off === 2 ? "The chairs decide if your requests are heard." : G.me.cit && !G.me.held ? "Allies in your own party make you a stronger candidate." : "Open a row to read their file and ask for a meeting.";
+    const why = G.off === 1 || G.off === 2 ? "The chairs decide if your requests are heard." : G.me.cit && !G.me.held ? "Allies in your own party make you a stronger candidate." : "Open a row to read a file or ask to meet.";
     // a private citizen begins with their own side: that party's leader, whichever chair they hold
     const first = G.me.cit && !G.me.held ? [lead, who(d.ld.min)].find(m => m && !m.P && m.p === G.me.p) || lead : lead;
     set("next", `<span>${why}</span>` + (first && !first.P && !history(first) ? `<button type="button" class="s" onclick="S80open(${first.id})">Start with ${first === lead ? "the " + safe(String(LEADN[d.ch] || "leader").replace(/^Majority Leader$/, "majority leader")) : "your party’s leader"}</button>` : "") + (G.off === 1 || G.off === 2 ? `<button type="button" class="s" onclick="tab='Executive';render()">See your cabinet</button>` : "") + (cands.length ? `<button type="button" class="s" onclick="document.getElementById('wr-card').scrollIntoView({block:'center'})">Find a mentor</button>` : ""));
