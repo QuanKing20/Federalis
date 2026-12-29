@@ -31,7 +31,7 @@ nodeTest("the bar under each step says what the game then does: goodwill, seats,
     ["organizer", "VA", "R", "modR", "nurse", "['hlt']"], ["organizer", "TX", "I", "icent", "owner", "[]"], ["citizen", "CA", "I", "icent", "owner", "['inf']"]]) {
     const run = wiz();
     run(`(()=>{const id=IDN.${pa}.find(x=>x[0]==="${idn}");Object.assign(NG,{nm:"Dana Reyes",age:40,pa:"${pa}",cp:"${pa === "I" ? "D" : pa}",idn:"${idn}",pos:id[3].slice(),sty:stOf(id),bg:"${bg}",st:"${st}",start:"${start}",pri:${pri}});ngPid("pilot3001")})()`);
-    const said = J(run, "Object.fromEntries(prGoodwill().map(x=>[x[2],x[1]]))"), walk = run("prEffects(4)[1].join(' ')"), split = J(run, `LEGSPLIT.${st}.H`);
+    const said = J(run, "Object.fromEntries(prGoodwill().map(x=>[x[2],x[1]]))"), walk = run("prEffects(4)[1].join(' ')"), raw = J(run, `LEGSPLIT.${st}.H`), split = [raw[0], raw[1] + raw[3] + raw[4]];
     run("wzBegin()");
     for (const g of J(run, "Object.keys(G.grp)")) assert.equal(run(`G.grp["${g}"].rel||0`), said[g] || 0, start + " " + pa + " " + g);
     const have = run(`members("SH").filter(m=>m.p==="${split[0]}").length`);
@@ -106,4 +106,10 @@ nodeTest("launcher: two clicks from the title to the first day, the same face th
     assert.match(await page.evaluate(() => getComputedStyle(document.querySelector(".cw-t")).backgroundImage), /svg/, "a tile shows a figure until its painting has loaded");
     assert.deepEqual(errs, []);
   } finally { await browser.close(); game.server.close(); if (game.server.closeAllConnections) game.server.closeAllConnections(); }
+});
+
+nodeTest("in every state the seat count said in creation is the career's, within one seat", () => {
+  const run = wiz(); run("Object.assign(NG,{nm:'Dana Reyes',age:40});ngPid('pilot3001')");
+  for (const st of J(run, "Object.keys(LEGSPLIT)")) { run(`G=null;ngParty("D");NG.st="${st}";NG.start="office"`); const said = run("prEffects(4)[1][0]"); run("newGame(cfgOf())"); const n = J(run, "['D','R'].map(p=>members('SH').filter(m=>m.p===p).length)"), m = said.match(/(Democrats|Republicans) hold about <b>(\d+) of (\d+)/);
+    if (m) { assert.ok(Math.abs(n[m[1] === "Democrats" ? 0 : 1] - m[2]) <= 1, st + ": " + said + " / " + n); assert.equal(n[0] + n[1], +m[3], st); } else assert.ok(Math.abs(n[0] - n[1]) < 6, st + ": " + said + " / " + n); }
 });

@@ -83,11 +83,16 @@ function ngTimeline(){
  const ages=[18,25,35,45,55,65,75],band=pfBandOf(NG.age);
  return ages.map((age,i)=>`<figure class="${i===band?"age-current":""}" ${i===band?'aria-current="true"':""}>${ngPort(104,age-NG.age,1)}<figcaption>${age}${i===6?"+":"–"+(ages[i+1]-1)}</figcaption></figure>`).join("");
 }
-function ngAgeHelp(){
- return NG.age<MINAGE.seat?"Begin as a citizen or organizer. You can run for a state legislative seat at "+MINAGE.seat+".":"Your portrait ages with you. You can start in office or build support first.";
+// The age for a first seat belongs to the state (legAge, campaign.js). Until the Home state page the state is only a default, so the pages before it speak for every state.
+const ngSeatAge=()=>typeof legAge==="function"?legAge("seat",NG.st):MINAGE.seat,ngStKnown=()=>!!(NG.stOk||NG.prm||MN.step>3);
+const ngSeatAges=()=>{if(ngStKnown())return[ngSeatAge(),ngSeatAge()];const L=typeof LEGAGE==="object"?[21,...Object.values(LEGAGE).map(x=>x[0])]:[MINAGE.seat];return[Math.min(...L),Math.max(...L)]};
+const ngYoung=()=>NG.age<ngSeatAge();
+// Too young for a seat here: the career begins without one, and the seat comes back with the years or with another state.
+function ngFit(){if(ngYoung()&&NG.start==="office"){NG.start="citizen";NG.st0=1}else if(!ngYoung()&&NG.st0){if(NG.start==="citizen")NG.start="office";NG.st0=0}}
+function ngAgeHelp(){const[lo,hi]=ngSeatAges();
+ return NG.age<lo?"Begin as a citizen or organizer. You can run for a state legislative seat at "+lo+".":NG.age<hi?"Some states let you hold a legislative seat at your age. Others ask you to be as old as "+hi+".":"Your portrait ages with you. You can start in office or build support first.";
 }
-function ngAge(el){NG.age=+el.value;if(NG.age<MINAGE.seat&&NG.start==="office"){NG.start="citizen";NG.st0=1}else if(NG.age>=MINAGE.seat&&NG.st0){if(NG.start==="citizen")NG.start="office";NG.st0=0} // too young for a seat: the seat comes back with the years
-
+function ngAge(el){NG.age=+el.value;ngFit();
  const strip=$("ng-timeline");if(strip)strip.innerHTML=ngTimeline();const hint=$("ng-age-help");if(hint)hint.textContent=ngAgeHelp();const l=$("ng-agev");if(l)l.textContent=NG.age;el.style.setProperty("--p",(el.value-el.min)/(el.max-el.min)*100+"%");pvUp();if(pfOn()){pfgUp();const p=$("pf-identity-preview");if(p)p.innerHTML=ngPort(112,0,1)}}
 function ngNm(el){MN.wip=1;NG.nm=el.value;const b=$("wnext");if(b)b.disabled=!NG.nm.trim();pvUp()}
 function ngName(){NG.n++;NG.nm=rndName(NG.app.g,NG.n);const i=$("ng-nm");if(i)i.value=NG.nm;navUp();pvUp()}
@@ -116,10 +121,10 @@ function ngPri(k){const i=NG.pri.indexOf(k);if(i>=0)NG.pri.splice(i,1);else if(N
 // ---- constituency
 const ngEc={};
 function ngEcon(st){if(ngEc[st])return ngEc[st];const R0=R;R=17;let s;try{s=mk(st)}finally{R=R0}const e0=typeof ECOSTART!=="undefined"?ECOSTART[st]:null;if(e0)s.u=e0[0];const ind=s.ec.ind.map((x,i)=>[IND[i][1],x.e]).sort((a,b)=>b[1]-a[1]).slice(0,3);return ngEc[st]={ind,u:s.u,pov:s.pov}}
-function ngState(id){if(RAW.split(",").some(a=>a.split(":")[0]==id)){NG.st=id;stpUp();pvUp()}}
+function ngState(id){if(RAW.split(",").some(a=>a.split(":")[0]==id)){NG.st=id;NG.stOk=1;ngFit();stpUp();pvUp()}}
 const suState=ngState;
 function ngSeat(k){NG.se=k;stpUp();pvUp()}
-function ngStart(k){if(k==="office"&&NG.age<MINAGE.seat)return;NG.start=k;stpUp();pvUp();render()}
+function ngStart(k){if(k==="office"&&ngYoung())return;NG.st0=0;NG.start=k;stpUp();pvUp();render()}
 const STARTS=[["office","Sitting legislator","You already hold a seat in the state legislature and begin with a desk, a budget, staff and a chamber to work. The traditional path."],["organizer","Community organizer","No office, but you have a volunteer base and a coalition that backs you. You build standing, then run for a seat that belongs to someone else."],["citizen","Private citizen","Nobody knows your name and nobody owes you anything. You build a network, win allies and money, and earn a place on the ballot from the ground up."]];
 // ---- the preview side-panel
 function ngMe(yrs){return{id:0,P:1,app:NG.app,agx:NG.age+(yrs||0),p:effP(),pp:ppNew(),nm:NG.nm}}
@@ -213,7 +218,7 @@ function wzAllowed(n){if(pfOn()){if(n>0&&!ngHasPortrait())return 0;if(n>1&&!NG.n
 // A party is a choice: nothing is filled in for the player, and the poster stays gray until one is pressed (posters.js ppNew).
 const ngPicked=()=>!!(NG.paOk||NG.prm||MN.step>2);
 function wzGo(d){MN.wip=1;const n=MN.step+d;if(n<0||n>=WST.length)return;wzSet(n)}
-function wzSet(n){n=wzAllowed(n);const e=n!==MN.step&&hasDom()&&$("stp");if(e)e.scrollTop=0;MN.step=n;if(n>2)NG.paOk=1;if(n===5)MN.rv=0;render()} // a new page opens at its top
+function wzSet(n){n=wzAllowed(n);const e=n!==MN.step&&hasDom()&&$("stp");if(e)e.scrollTop=0;MN.step=n;if(n>2)NG.paOk=1;if(n>3){NG.stOk=1;ngFit()}if(n===5)MN.rv=0;render()} // a new page opens at its top
 const partyLab=()=>NG.pa=="I"?"Independent":NG.pa=="D"?"Democrat":"Republican";
 function cfgOf(){const pos=NG.pos.slice();return{start:NG.start||"office",st:NG.st,pt:effP(),aff:NG.pa=="I"?"I":"",sd:NG.sd,se:NG.se,nm:NG.nm,ix:ixOf(pos),bg:NG.bg,app:{...NG.app,...(pfOn()?{pid:(ngMe(),NG.app.pid)}:{})},age:NG.age,pos,idn:NG.idn,pri:NG.pri.slice(),grp:grpOf(pos),loy:-NG.sty*.12,rsk:NG.sty*.12}}
 // starting a career never silently replaces a running one: the player is asked, and can save it first
@@ -223,7 +228,7 @@ function wzBegin(ok){NG.paOk=1; // Begin is only offered on the last page, after
  MN.on=0;MN.v="main";MN.step=0;MN.wip=0;newGame(cfgOf())}
 function lastCfg(){try{return JSON.parse(localStorage.getItem("rpsLast")||"null")}catch(e){return null}}
 function startFresh(){if(typeof p102Ensure==="function")p102Ensure(true);NG=NGD();MN.step=0;MN.tab="Face";MN.wip=0;mnGo("new")}
-function startReuse(){if(typeof p102Ensure==="function")p102Ensure(true);const o=lastCfg();if(!o)return startFresh();NG=Object.assign(NGD(),o,{sd:""});NG.paOk=1;NG.app0={...NG.app};NG.keep=NG.app.pid;if(pfOn()&&pfIdx().has(NG.app.pid)){NG.pl=1}NG.seed0=o.seed0||NG.seed0;MN.step=0;MN.tab="Face";MN.wip=1;mnGo("new")}
+function startReuse(){if(typeof p102Ensure==="function")p102Ensure(true);const o=lastCfg();if(!o)return startFresh();NG=Object.assign(NGD(),o,{sd:""});NG.paOk=NG.stOk=1;NG.app0={...NG.app};NG.keep=NG.app.pid;if(pfOn()&&pfIdx().has(NG.app.pid)){NG.pl=1}NG.seed0=o.seed0||NG.seed0;MN.step=0;MN.tab="Face";MN.wip=1;mnGo("new")}
 function mnNew(){if(lastCfg())mnGo("newchoice");else startFresh()}
 function newChoiceH(){const o=lastCfg();return`<div class="mn"><button class="s back" onclick="mnGo('main')">← Back</button><div class="pane" style="width:min(760px,94vw)"><h2>New career</h2><p class="m">Start from a blank page, or begin again from the character you created last time.</p>
  <div class="fgrid g2" style="margin-top:18px"><button class="opt" onclick="startFresh()" style="align-items:center;text-align:center;padding:26px 18px"><div style="font-size:42px;color:#c9a24e">✦</div><b style="font-size:20px">Create a new character</b><small>A new face, a blank name and default beliefs.</small></button>

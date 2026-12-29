@@ -111,3 +111,11 @@ test("the seat comes back when the age does, unless another start was picked", (
   run("ngAge({value:40,min:18,max:70,style:{setProperty(){}}})"); assert.equal(run("NG.start"), "office");
   run("ngAge({value:19,min:18,max:70,style:{setProperty(){}}});ngStart('organizer');ngAge({value:40,min:18,max:70,style:{setProperty(){}}})"); assert.equal(run("NG.start"), "organizer");
 });
+
+test("the age for a first seat follows the state, and pages before Home state speak for every state", () => {
+  const run = wiz(); run(`if(typeof legAge!=="function"){globalThis.LEGAGE={AZ:[25,25],OH:[18,18]};globalThis.legAge=(k,st)=>(LEGAGE[st]||[21,25])[0]}`); // the ages by state arrive with their own change
+  const slide = a => run(`ngAge({value:${a},min:18,max:70,style:{setProperty(){}}})`);
+  run("NG.start='office';NG.st='OH';NG.stOk=0;NG.prm=null;MN.step=1"); slide(23); assert.match(run("prEffects(1)[1][0]"), /State House <b>at 18 to 25, by state/); assert.match(run("ngAgeHelp()"), /Some states/); assert.equal(run("NG.start"), "office");
+  run("ngState('AZ')"); assert.equal(run("NG.start"), "citizen", "too young there"); assert.match(run("pzHome()"), /Arizona asks for age 25\. You are 23\./); assert.match(run("prEffects(1)[1][0]"), /from 2029/);
+  run("ngState('OH')"); assert.equal(run("NG.start"), "office", "the seat comes back with another state"); run("ngState('AZ')"); slide(25); assert.equal(run("NG.start"), "office"); assert.match(run("prEffects(1)[1][0]"), /now/);
+});
