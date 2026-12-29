@@ -293,12 +293,12 @@ function xgRender(mode) {
 // The Settings screen belongs to the shared shell, so the preview adds its own row beside "Executive desk (preview)".
 function xgSettingsRow() {
   if (typeof document === "undefined" || document.getElementById("xg-setrow")) return;
-  const rows = [...document.querySelectorAll(".setr")], at = rows.find(r => /Executive desk \(preview\)/.test(r.textContent));
+  const rows = [...document.querySelectorAll(".setr")], at = rows.find(r => /Older Executive desk/.test(r.textContent));
   if (!at) return;
-  const cur = xgMode(), O = [["", "Original"], ["a", "A · Briefing"], ["b", "B · Cabinet room"]];
+  const cur = xgMode(), O = [["", "First design"], ["a", "Decisions first (standard)"], ["b", "Cabinet room"]];
   const d = document.createElement("div");
   d.className = "setr"; d.id = "xg-setrow";
-  d.innerHTML = `<div><b>Executive</b><small>Decisions first, or a cabinet workspace. Choosing one switches the older desk design off.</small></div><div class="ctl"><select aria-label="Executive screen layout" onchange="xgSet(this.value)">${O.map(x => `<option value="${x[0]}"${cur === x[0] ? " selected" : ""}>${x[1]}</option>`).join("")}</select></div>`;
+  d.innerHTML = `<div><b>Executive</b><small>How the matters and people of the executive are laid out.</small></div><div class="ctl"><select aria-label="Executive screen layout" onchange="xgSet(this.value)">${O.map(x => `<option value="${x[0]}"${cur === x[0] ? " selected" : ""}>${x[1]}</option>`).join("")}</select></div>`;
   at.parentNode.insertBefore(d, at);
 }
 

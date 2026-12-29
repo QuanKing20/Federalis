@@ -35,10 +35,10 @@
       put(l, P.seat, P.fig); put(r, P.sign, P.own, P.biz, P.div);
       put(board, l, r); put(low, P.lead, P.cau, P.rec);
     } else {
-      // Rail board: your desk on the left, the plan in the middle with its figures below, the floor (business and last division) on the right.
-      const l = el("div", "ch70-col ch70-l"), m = el("div", "ch70-col ch70-m"), r = el("div", "ch70-col ch70-r");
-      put(l, P.sign, P.own, P.lead); put(m, P.seat, P.fig); put(r, P.biz, P.div);
-      put(board, l, m, r); put(low, P.cau, P.rec);
+      // The plan with its figures and the last roll call on the left, your desk and the bills on the right; the leaders in one row underneath.
+      const l = el("div", "ch70-col ch70-m"), r = el("div", "ch70-col ch70-r");
+      put(l, P.seat, P.fig, P.own ? P.div : P.lead); put(r, P.sign, P.own, P.biz, P.own ? null : P.div);
+      put(board, l, r); if (P.lead) { P.lead.classList.add("ch70-lead"); if (P.own) put(board, P.lead); } put(low, P.cau, P.rec);
     }
     const anchor = P.mast || null;
     if (anchor) anchor.after(board); else root.prepend(board);

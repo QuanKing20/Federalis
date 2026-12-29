@@ -64,10 +64,10 @@ test("another member's bill on the Chamber list offers whatever co-sign control 
   const run = game(5, 6);
   run(`(()=>{const sp=members(pch()).find(m=>!m.P&&m.p!=G.me.p);const b=mkB("Rival Act",[{t:"sp",k:"inf",d:20,o:1}],sp,h0(),G.bid++);fileBill(b,pch(),false);G.bills.push(b)})()`);
   const has = () => run(`(()=>{const h=LGX.render("A");LGX.reset();return /<i id="cosign-probe"/.test(h)})()`);
-  assert.match(run(`(()=>{const h=LGX.render("A");LGX.reset();return h})()`), /Project vote/, "another member bill is listed");
+  assert.match(run(`(()=>{const h=LGX.render("A");LGX.reset();return h})()`), /Show likely votes/, "another member bill is listed");
   assert.equal(run("typeof coSignBtn"), "function", "the game defines a co-sign control (co-sponsor credit)");
   const own = run(`(()=>{const h=LGX.render("A");LGX.reset();return /cosAsk|co-sponsor|Co-sign|Cosign/i.test(h)})()`);
-  assert.equal(own, true, "the game's own co-sign button appears beside Project vote");
+  assert.equal(own, true, "the game's own co-sign button appears beside Show likely votes");
   run(`coSignBtn=b=>'<i id="cosign-probe"></i>'`);
   assert.equal(has(), true, "a replacement control is shown in the same place");
 });

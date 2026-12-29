@@ -83,26 +83,36 @@ const rkRaceName=C=>`${C.yr} ${kr(contestOffice(C))} race`;
 // CH68: the CH56 views show the filed-status card (production cdView) with phase-accurate wording in a primary.
 const rkCdView=()=>{const h=typeof cdView==="function"?cdView():"";const C=G.camp;return !C||C.ph!=="prim"?h:h.replace("On the ballot:","On the primary ballot:").replace(/You filed for the (\d{4}) election\./,"You filed for the $1 primary.")};
 // The no-race state: facts the player can act on (filing window, the offices open to them and what is missing).
+// Without a campaign, the page opens on the one thing to do next: what it is, when it must be done, and the button for it.
+function rkWhen(nx){if(!filingOpen())return`Filing for ${nx} has closed.`;const q=(nx-2027)*4+filQ(G.home,nx)-G.n.q,d=filTxt(G.home,nx);return q<=0?`Filing closes this quarter (${d}), so do this before you advance.`:`Filing closes in ${q} quarter${q===1?"":"s"} (${d}).`}
+function rkNext(){
+ const nx=NEXTY(),when=rkWhen(nx),nr=G.me.nr&&G.me.nr.yr===nx,held=cpHeld(),own=G.off==1?"gov":G.off==2?"pres":"seat",urgent=filingOpen()&&(nx-2027)*4+filQ(G.home,nx)-G.n.q<=0;
+ const say=k=>k==="gov"?"governor":k==="pres"?"president":k==="seat"?"the state legislature":klObj(k),raise=c=>`<button type="button" class="${c||""}" onclick="fund()" ${G.cap<1?'disabled title="No schedule slot is left this quarter."':""}>Raise money <small>(1 slot)</small></button>`,look=k=>`<button type="button" class="s" onclick="cdSel('${k}')">Look at the race for ${esc(say(k))}</button>`;
+ const card=(h,p,b,u)=>`<section class="rk-next${u?" urgent":""}" aria-label="Your next step"><div><small class="command-kicker">Your next step</small><h2>${esc(h)}</h2><p>${esc(p)}</p></div><div class="rk-next-go">${b}</div></section>`;
+ if(nr)return card(`You are sitting out the ${nx} election.`,filingOpen()?`You can still change your mind. ${when}`:"That stands until the election is over.",raise());
+ if(held){const y=calNext(held,null,nx),L=legal(own);
+  if(y===nx&&L.ok&&filingOpen())return card(`Run again for ${say(held)}.`,when,`<button type="button" onclick="cdAsk('${own}')">File as a candidate</button>${raise("s")}`,urgent);
+  const o=filingOpen()?["pres","gov","uss","ush","ss"].find(k=>k!==held&&avail(k,nx).ok&&legal(k).ok):null;
+  if(o&&y&&y!==nx)return card(`You could run for ${say(o)} in ${nx}.`,`Your term runs until the ${y} election, so you can also wait and build a war chest. ${when}`,look(o).replace(' class="s"','')+raise("s"));
+  return card(y&&y!==nx?`Your seat is not on the ballot until ${y}.`:L.ok?`Filing for ${nx} has closed.`:"The law does not let you run for this office again.",o?`You could run for ${say(o)} in ${nx} instead. ${when}`:"There is nothing to file now. Build your record and raise money.",raise()+(o?look(o):""))}
+ const fix=k=>{const l=legal(k);return l.ok||!l.perm&&/^you need /.test(l.bar||"")},k=filingOpen()?["seat","ss","ush","uss","gov","pres"].find(k=>avail(k,nx).ok&&fix(k)):null;
+ if(!k){const y=calNext("seat",null,filingOpen()?nx:nx+1);return card(filingOpen()?"No race is open to you right now.":`Filing for ${nx} has closed.`,`${y?`The next state legislative race is in ${y}. `:""}Until then, meet people, build your name and raise money.`,raise())}
+ const b=legal(k).ok?null:balRoute(k);
+ if(!b)return card(`You can run for ${say(k)}.`,`${when} You are ${aAn(viab(k).lbl)} ${viab(k).lbl.toLowerCase()} today.`,`<button type="button" onclick="cdAsk('${k}')">File as a candidate</button>${raise("s")}`,urgent);
+ if(b.b.sig){const pet=k==="seat"?grPetitionH():"";if(pet)return`<div class="rk-next-pet">${pet}</div>`;return card(`Collect ${b.b.sig.toLocaleString("en-US")} signatures to run for ${say(k)}.`,`You have ${b.have}. ${when}`,`<button type="button" onclick="balDrive('${k}')" ${G.cap<1?"disabled":""}>Collect signatures <small>(1 slot)</small></button>${raise("s")}`,urgent)}
+ return card(`Raise ${balMon(b.b.fee)} to run for ${say(k)}.`,`That is the filing fee. ${when}`,raise(),urgent)}
 function rkNone(v){
- const nx=NEXTY(),opts=runOpts(nx).filter(o=>o[0]!=="none"),fl=typeof filingLeft==="function"?filingLeft():null,nr=G.me.nr&&G.me.nr.yr===nx;
- const msgT=nr?`You decided to sit out the ${nx} election. That stands until the election is over.`:fl===0?`Filing closes this quarter. Declare before advancing.`:fl!=null&&fl>0?`Filing for ${nx} stays open for ${fl} more quarter${fl===1?"":"s"}.`:`You are not on the ballot this cycle. Build your record and relationships.`;
- const rows=opts.map(([k,l,miss])=>{
-  const a=avail(k,nx),lg=legal(k);
-  const why=nr?"Sitting out this election":!a.ok?a.why:!filingOpen()?"Filing closed":!lg.ok?lg.bar:"";
-  const hint=miss&&miss.length?"Eligible. Campaign weaknesses include "+miss.map(i=>reqSay(i.t)).join(", ")+".":"You meet the filing requirements.";
-  return `<div class="rk-open${why?" lock":""}"><span><b>${esc(l)}</b><small>${why?esc(why):esc(hint)}</small></span><span class="rk-tag ${why?"":"go"}">${why?"not yet":"open"}</span></div>`
- }).join("");
- return`<div class="rk-none"><section class="rk-pane"><header><small>Explore offices · ${nx}</small><h2>${esc(msgT)}</h2></header>${rows?`<div class="rk-opens">${rows}</div>`:""}<p><button onclick="fund()" ${G.cap<1?'disabled title="No schedule slot is left this quarter."':""}>Fundraise <small>(a slot)</small></button></p></section><div class="rk-none-cd">${officialH()}${grPetitionH()}${rkCdView()}</div><aside class="rk-pane">${ladderH()}${recordH()}${lastH()}</aside></div>`}
+ return`<div class="rk-none"><div class="rk-none-cd">${officialH()}${rkCdView()}</div><aside class="rk-pane">${ladderH()}${recordH()}${lastH()}</aside></div>`}
 
 // ---------- shared chrome ----------
 // Campaign headquarters hero: the candidate, the race, and the two numbers a campaign lives on. Reads state only.
 function rkHero(){try{
  const me=G.me,R=typeof pwRace==="function"?pwRace():null,nid=Math.round(pwNid());let poll="",race="No race declared yet. Name recognition decides how far a campaign can reach before it starts.";
- let ny=null;try{const kk=G.off==1?"gov":G.off==2?"pres":({0:"seat",3:"ss",4:"ush",5:"uss"})[G.off];if(kk&&typeof calNext==="function")ny=calNext(kk,null,NEXTY())}catch(e){}const nyT=ny?` Your next election is in ${ny}.`:"";const out=G.off<0;if(out)race=noOfficeTxt()+" The road ahead shows what you could run for next.";else if(!(G.run&&G.run!="none"))race="No campaign declared."+nyT+" The road ahead shows what is open to you and when.";if(R&&G.run&&G.run!="none"){race=R.C?esc(rkRaceName(R.C)):("No campaign declared."+nyT);const b=pwBallot(R),y=b&&b.cands?b.cands.find(c=>c.you):null;if(y)poll=`<div class="elh-fig"><b>${Math.round(y.sh)}%</b><small>${b.prim?"primary support":"ballot support"}</small></div>`}
- const m=slotMax();
- return`<section class="el-hero" aria-label="Campaign headquarters"><button class="lnk elh-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me,150)}</button><div class="elh-t"><small class="elh-kick">Campaign headquarters · ${esc(qlab(G.n.q))}</small><h2>${esc(me.nm)}</h2><p>${esc(OFF())}${G.home?" · "+esc(sn(G.home)):""}. ${race}</p></div><div class="elh-figs">${poll}<div class="elh-fig"><b>${nid}%</b><small>name recognition</small></div><div class="elh-fig"><b>${esc(hqMoney(G.cash))}</b><small>campaign funds</small></div><div class="elh-fig"><b>${G.cap} of ${m}</b><small>schedule slots</small></div></div></section>`}catch(e){return""}}
+ const out=G.off<0;if(out)race=noOfficeTxt();else if(!(G.run&&G.run!="none"))race="No campaign declared.";if(R&&G.run&&G.run!="none"){race=R.C?esc(rkRaceName(R.C)):"No campaign declared.";const b=pwBallot(R),y=b&&b.cands?b.cands.find(c=>c.you):null;if(y)poll=`<div class="elh-fig"><b>${Math.round(y.sh)}%</b><small>${b.prim?"primary support":"ballot support"}</small></div>`}
+ const m=slotMax(),live=G.camp&&!G.camp.dead&&inRace(G.camp)&&+ST.elx===1;
+ return`<section class="el-hero" aria-label="Campaign headquarters"><button class="lnk elh-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me,150)}</button><div class="elh-t"><small class="elh-kick">Campaign headquarters · ${esc(qlab(G.n.q))}</small><h2>${esc(me.nm)}</h2><p>${esc(OFF())}${G.home&&G.off!==2?" · "+esc(sn(G.home)):""}. ${race}</p></div><div class="elh-figs">${poll}<div class="elh-fig"><b>${nid}%</b><small>name recognition</small></div>${live?`<div class="elh-go"><button type="button" onclick="fund()" ${G.cap<1?'disabled title="No schedule slot is left this quarter."':""}>Raise money <small>(1 slot)</small></button><button type="button" class="s" onclick="document.querySelector('.trail-map')?.scrollIntoView({block:'center'})">Meet voters</button></div>`:`<div class="elh-fig"><b>${esc(hqMoney(G.cash))}</b><small>campaign funds</small></div><div class="elh-fig"><b>${G.cap} of ${m}</b><small>schedule slots</small></div>`}</div></section>`}catch(e){return""}}
 function rkFrame(v,body){
- return`<div class="rkv rkv-${"abc"[v-1]}" data-rk="${v}"><div class="rk-switch" role="group" aria-label="Elections layout (comparison build)">${[1,2,3].map(i=>`<button type="button" class="${i===v?"on":""}" aria-pressed="${i===v}" onclick="stSet('elx',${i})">${esc(RKN[i])}</button>`).join("")}<button type="button" aria-pressed="false" onclick="stSet('elx',0)" data-t="Return to the shipped Elections screen">Original</button></div>${rkHero()}${body}</div>`}
+ return`<div class="rkv rkv-${"abc"[v-1]}" data-rk="${v}"><div class="rk-switch" role="group" aria-label="Elections layout (comparison build)">${[1,2,3].map(i=>`<button type="button" class="${i===v?"on":""}" aria-pressed="${i===v}" onclick="stSet('elx',${i})">${esc(RKN[i])}</button>`).join("")}<button type="button" aria-pressed="false" onclick="stSet('elx',0)" data-t="Return to the shipped Elections screen">Original</button></div>${CD.ask&&cdStepH()||rkHero()}${!G.camp&&!CD.ask?rkNext():""}${body}</div>`}
 // The campaign file: everything the shipped Elections screen shows that a variant's own board does not.
 // board: the race board above already holds the field, the primary result, the staff and the log, so the file does not print them again.
 function rkFull(d,board){
@@ -120,9 +130,10 @@ function rkFull(d,board){
 function rkRoot(v){
  const d=rkData();if(!d)return rkFrame(v,rkNone(v));
  const body=[rkA,rkB,rkC][v-1](d);
- const card=`<div class="rk-cd">${rkCdView()}</div>`;
+ CD.top=CD.ask?1:0;/* the question stands at the top of this page, so the card below does not ask it again */let card;try{card=`<div class="rk-cd">${rkCdView()}</div>`}finally{CD.top=0}
  const filing=v===1&&d.inR&&d.C.fl?`<details class="pc-file" ${CD.open||CD.ask?"open":""}><summary>${d.primary?"Primary":"General election"} ballot · Review filing, switch office or withdraw</summary>${card}</details>`:card;
- return rkFrame(v,(G.en&&G.en.mine&&G.en.yr===d.C.yr?officialH():"")+filing+body+rkFull(d,v===1&&d.inR))}
+ const front=filing!==card||CD.open||CD.ask||!d.inR;/* while a race runs, the race comes first and the ways out of it last */
+ return rkFrame(v,(G.en&&G.en.mine&&G.en.yr===d.C.yr?officialH():"")+(front?filing:"")+body+(front?"":filing)+rkFull(d,v===1&&d.inR))}
 
 // The race's result when it is over for the player: the same wording as the shipped tab.
 function rkOut(d){const C=d.C;return`<section class="rk-pane rk-out"><header><small>${esc(rkRaceName(C))}</small><h2>${C.out==="primary"?"You lost the primary.":"You are not on the November ballot."}</h2></header><p class="m">${C.nom[d.me.p]?esc(C.nom[d.me.p].nm)+" carries your party.":"The race goes on without you."}</p></section>`}

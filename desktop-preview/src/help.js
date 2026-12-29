@@ -34,7 +34,7 @@ ${gMore(["time","How time passes"],["elec-cal","The election calendar"])}`)},
 {id:"ask-law",c:"ask",t:"How do I pass a law?",k:"law bill pass first bill stages committee floor governor sign how",h:GU(`
 <p class="glead">Write it, then win over the people at each stop.</p>
 ${gRoad(["Write","Drafting"],["Committee","The chair decides"],["Your chamber","A majority"],["Other chamber","A second vote"],["The desk","Signed or vetoed"],["Law","Effects begin"])}
-${gSteps(["Write and check","Press Analyze bill. It shows the cost and the likely vote."],["File it","Press Review for introduction, then File this bill."],["Win the votes","Open the bill on Chamber. It names what blocks it and the best next step."],["Give a little","Changing the text usually wins more than asking again."])}
+${gSteps(["Write and check","Press Analyze bill. It shows the cost and the likely vote."],["File it","Press Continue to filing, then File this bill."],["Win the votes","Open the bill on Chamber. It names what blocks it and the best next step."],["Give a little","Changing the text usually wins more than asking again."])}
 <p class="m">Governors and Presidents send a request instead, and a member of the legislature carries it.</p>
 ${gOn("Draft","Write a bill")}${gMore(["walk-law","Passing your first law"],["floor","From committee to law"])}`)},
 {id:"ask-vote",c:"ask",t:"How do I win someone over?",k:"vote trust persuade member meet promise relationship friend why no",h:GU(`
@@ -244,7 +244,7 @@ ${gAskGrid()}
 <details><summary>Bills and matters waiting for you</summary><p>Each bill sent to you is a sheet with the final votes, how many votes would override a veto, the departments’ advice, and the buttons to sign or veto it. Everything else is a row; open a row to see the choices. What you signed, vetoed and ordered is kept under <b>Your career</b> in History.</p></details>
 <details><summary>Getting a budget passed</summary><p>A state budget needs a majority of each chamber. The federal budget needs 218 votes in the House and 60 in the Senate, so the President’s first draft is an opening offer. Congress names a price. You can meet it, change the numbers, or hold to them and take the vote, once a quarter. If no budget passes by the new year, last year’s spending carries on.</p></details>
 <details><summary>If you do not</summary><p>You can still read how the government is run: who leads each agency, how it is performing and what the governor or president has ordered.</p></details>
-<details><summary>The preview desk</summary><p>In <b>Settings</b>, under Other page layouts, <b>Executive desk (preview)</b> draws this tab as a working desk: decisions as memoranda, the cabinet as a roster, and the queue of business in a column beside it. The Executive screen also has a layout switch: <b>A · Briefing</b>, <b>B · Cabinet room</b> or <b>Original</b>. Original is the classic screen, and every control on a layout is the same action as on the original.</p></details>
+<details><summary>The older desk</summary><p>In <b>Settings</b>, under Other page layouts, <b>Older Executive desk</b> draws this tab as a working desk: decisions as memoranda, the cabinet as a roster, and the queue of business in a column beside it. The Executive screen also has a layout switch: <b>A · Briefing</b>, <b>B · Cabinet room</b> or <b>Original</b>. Original is the classic screen, and every control on a layout is the same action as on the original.</p></details>
 <details><summary>Why an action is unavailable</summary><p>The button says why: not your office, no statutory authority, already used this quarter, or no schedule slot.</p></details>`)},
 {id:"s-courts",c:"scr",t:"Courts",k:"courts justices cases rulings precedent",h:GU(`
 <p>Justices, pending cases, rulings and precedents.</p>
@@ -334,9 +334,13 @@ function gResults(q){
 function gResultsH(q){
  const hits=gResults(q);
  if(!hits.length)return `<p role="status" class="m" style="padding:8px 4px;overflow-wrap:anywhere">No topic matches “${esc(q)}”. Try a shorter word such as “vote”, “trust” or “budget”.</p>`;
- return `<p role="status" class="m" style="margin:4px 8px 10px">${hits.length} ${hits.length===1?"topic":"topics"} · Enter opens the first</p>`+
- hits.map(t=>`<button class="gi${t.id==GCUR?" on":""}" data-id="${t.id}" onclick="gGo('${t.id}')" style="overflow-wrap:anywhere"><small style="display:block;color:var(--br)">${GCAT.find(c=>c[0]===t.c)[1]}</small>${t.t}</button>`).join("")
+ return `<p role="status" class="m" style="margin:4px 8px 10px">${hits.length} ${hits.length===1?"topic":"topics"} found</p>`+
+ hits.map(t=>`<button class="gi${t.id==GCUR?" on":""}" data-id="${t.id}" onclick="gGo('${t.id}')" style="overflow-wrap:anywhere"><small style="display:block;color:var(--br)">${GCAT.find(c=>c[0]===t.c)[1]}</small>${t.t}${gSnip(t,q)}</button>`).join("")
 }
+// The sentence that holds the word, so a result says why it is one.
+function gSnip(t,q){const w=gNorm(q);if(!w)return"";const p=t.h.replace(/<\/(?:td|th|dt)>\s*(?=<(?:td|dd))/gi,": ").replace(/<\/(?:p|li|summary|h\d|dt|dd|div|tr)>|<br\s*\/?>/gi," ").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&nbsp;/g," ").replace(/&lt;|&gt;/g,"").replace(/\s+/g," "),i=p.toLowerCase().indexOf(w);if(i<0||t.t.toLowerCase().includes(w))return"";
+ const st=Math.max(0,p.slice(0,i).search(/[^.!?]*$/)),b=i-st>50?p.indexOf(" ",i-45)+1:st,e=Math.min(p.length,i+w.length+60),x=p.slice(b,e).replace(/\s+\S*$/,m=>e<p.length?"":m),k=x.toLowerCase().indexOf(w);
+ return`<span class="gi-snip">${b>st?"… ":""}${esc(x.slice(0,k))}<mark>${esc(x.slice(k,k+w.length))}</mark>${esc(x.slice(k+w.length))}${e<p.length&&!/[.!?]\s*$/.test(x)?" …":""}</span>`}
 // Everything starts closed: categories in the index and sections in an article. Sections open by themselves only when the player deliberately
 // asks for them: contextual help for the current screen opens that topic's sections; choosing a search result opens the sections that match.
 let GOPEN={};
@@ -348,10 +352,14 @@ function gTog(e){if(!GQ.trim())GOPEN[e.dataset.c]=e.open}
 function gBodyH(id,mode){const t=GT.find(x=>x.id==id)||GT[0],c=GCAT.find(x=>x[0]==t.c)[1],i=GT.indexOf(t),pv=GT[i-1],nx=GT[i+1],w=gNorm(GQ).split(/\s+/).filter(Boolean);
  const body=t.h.replace(/<details( open)?>([\s\S]*?)<\/details>/g,(m,o,inner)=>{const open=mode=="ctx"||(mode=="search"&&(!w.length||w.some(a=>gPlain(inner).includes(a))));return`<details${open?" open":""}>${inner}</details>`});
  const art=(GASK.find(a=>a[0]==t.id)||[])[3]||GART[t.c]||"archives",ref=body.replace(/<i>([^<]{3,80})<\/i>/g,(m,x)=>{const r=GT.find(y=>y.t==x&&y.id!=t.id);return r?`<button class="glk" onclick="gGo('${r.id}')">${x}</button>`:m});
- return`<header class="gph"><img src="assets/scenes/${art}.webp" alt=""><div><div class="gk">${c}</div><h2>${t.t}</h2></div></header><div class="gbd">${ref}</div><div class="gn">${pv?`<button class="s" onclick="gGo('${pv.id}')">← ${pv.t}</button>`:"<span></span>"}${nx?`<button class="s" onclick="gGo('${nx.id}')">${nx.t} →</button>`:""}</div>`}
+ return`<header class="gph"><img src="assets/scenes/${art}.webp" alt=""><div><div class="gk">${c}</div><h2>${t.t}</h2></div></header><div class="gbd">${mode==="search"?gFound(t):""}${ref}</div><div class="gn">${pv?`<button class="s" onclick="gGo('${pv.id}')">← ${pv.t}</button>`:"<span></span>"}${nx?`<button class="s" onclick="gGo('${nx.id}')">${nx.t} →</button>`:""}</div>`}
 function gGo(id,mode){GCUR=id;if(mode===undefined)mode=GQ.trim()?"search":0;GMODE=mode;if(mode)GOPEN[gCatOf(id)]=true;const b=$("gb");if(b){b.innerHTML=gBodyH(id,mode);b.scrollTop=0}const l=$("gl");if(l){const d=l.querySelector&&l.querySelector('.gcd[data-c="'+gCatOf(id)+'"]');if(d)d.open=true;l.querySelectorAll?l.querySelectorAll(".gi").forEach(e=>e.classList.toggle("on",e.dataset.id==id)):0}}
 function gHome(){GQ="";const q=$("gq");if(q)q.value="";const l=$("gl");GOPEN={};if(l)l.innerHTML=gListH();gGo("welcome",0)}
-function gSearch(v){GQ=v;const l=$("gl");if(l){l.innerHTML=gListH();l.scrollTop=0}}
+// The page on the right follows the search: the best match opens beside the list, at the part that holds the word. The list keeps the keyboard.
+function gSearch(v){GQ=v;const l=$("gl"),q=gNorm(v),h=q.length>2?gResults(v)[0]:null;if(h&&h.id!==GCUR||h&&GMODE!=="search")gGo(h.id,"search");if(l){l.innerHTML=gListH();l.scrollTop=0}
+}
+// In a search, the sentence that holds the word stands first on the page.
+function gFound(t){const x=gSnip(t,GQ);return x?`<div class="g-found"><small>In this topic</small>${x}</div>`:""}
 function gEnter(e){
  if(e.key!="Enter"||e.isComposing||!gNorm(GQ))return;
  const first=gResults(GQ)[0];

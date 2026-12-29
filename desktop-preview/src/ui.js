@@ -29,7 +29,7 @@ function ch103Value(k,v){
  if(k==="mig")return ch103Signed(v)+"%";
  return f1(v)+"%";
 }
-const nationTxt=n=>`The national economy is ${n.rec?"in recession":n.gap>1.5?"running hot":n.gap<-1.5?"weaker than usual":"running at about its usual pace"}. Prices are rising ${f1(n.inf)}% a year, ${f1(n.u)}% of workers are out of a job, and the Federal Reserve’s interest rate is ${f1(n.r)}%. The President is a ${n.pp==="D"?"Democrat":"Republican"}.`;
+const nationTxt=n=>`The national economy is ${n.rec?"in recession":n.gap>1.5?"running hot":n.gap<-1.5?"weaker than usual":"running at about its usual pace"}. Prices are rising ${f1(n.inf)}% a year, ${f1(n.u)}% of workers are out of a job, and the Federal Reserve’s interest rate is ${f1(n.r)}%. ${G.off===2?"You are the President.":`The President is ${G.prs&&G.prs.nm?esc(G.prs.nm)+", a":"a"} ${(G.prs&&G.prs.p||n.pp)==="D"?"Democrat":(G.prs&&G.prs.p||n.pp)==="I"?"independent":"Republican"}.`}`;
 function ch103Tip(id,k){return sn(id)+": "+(G.S[id]?ch103Value(k,G.S[id][k]):"Not recorded")}
 function ch103Select(id){
  if(!Object.hasOwn(G.S,id))return;
@@ -38,20 +38,20 @@ function ch103Select(id){
  if(map){document.querySelector('.nation-atlas path.st[data-id="'+id+'"]')?.focus({preventScroll:true})}
 }
 function ch103Picker(sid){
- return `<label class="c103-state-pick" for="c103-state">Inspect state <select id="c103-state" onchange="ch103Select(this.value)">${Object.keys(G.S).sort((a,b)=>sn(a).localeCompare(sn(b))).map(id=>`<option value="${esc(id)}"${id===sid?" selected":""}>${esc(sn(id))}${id===G.home?" (home)":""}</option>`).join("")}</select></label>`;
+ return `<label class="c103-state-pick" for="c103-state">State <select id="c103-state" onchange="ch103Select(this.value)">${Object.keys(G.S).sort((a,b)=>sn(a).localeCompare(sn(b))).map(id=>`<option value="${esc(id)}"${id===sid?" selected":""}>${esc(sn(id))}${id===G.home?" (home)":""}</option>`).join("")}</select></label>`;
 }
 function ch103Dossier(sid){
  const s=G.S[sid],h=G.S[G.home],own=sid===G.home;
  const def=[["u","Unemployment"," points",1],["w","Average pay","k",1],["pov","Poverty"," points",1],["h","Home price"," years",1],["pop","Population","M",2],["lean","Partisan lean"," points",0]];
  const delta=(k,a,b,suf,n)=>{if(!Number.isFinite(a)||!Number.isFinite(b))return "—";let v=+(a-b).toFixed(n);return k==="w"?(v>0?"+":v<0?"−":"")+"$"+Math.abs(v).toFixed(n)+suf:ch103Signed(v,n)+suf};
- const table=`<table class="c103-comparison"><thead><tr><th scope="col">Measure</th><th scope="col">${esc(sn(sid))}</th>${own?"":`<th scope="col">${esc(sn(G.home))}</th><th scope="col">Difference</th>`}</tr></thead><tbody>${def.map(([k,l,suf,n])=>`<tr><th scope="row">${l}</th><td>${esc(ch103Value(k,s[k]))}</td>${own?"":`<td>${esc(ch103Value(k,h[k]))}</td><td>${esc(delta(k,s[k],h[k],suf,n))}</td>`}</tr>`).join("")}</tbody></table>`;
- return `<div class="c103-dossier"><div class="c103-record-head"><h3>${esc(sn(sid))}</h3><span>${own?"Your state":"Compared with "+esc(sn(G.home))}</span></div>${table}${own?"":'<p class="c103-note">Difference = selected state minus home (rounded). Positive partisan points indicate a more Democratic lean; negative points indicate a more Republican lean.</p>'}<div class="c103-notes"><h4>What is behind these figures</h4><p>${esc(s.why.u||"No data yet.")}</p><p>${esc(s.why.b||"")}</p></div></div>`;
+ const table=`<table class="c103-comparison"><thead><tr><th scope="col">Measure</th><th scope="col">${esc(sn(sid))}</th>${own?"":`<th scope="col">${esc(sn(G.home))}</th><th scope="col">Difference</th>`}</tr></thead><tbody>${def.filter(d=>!own||d[0]==="pop"||d[0]==="lean").map(([k,l,suf,n])=>`<tr><th scope="row">${l}</th><td>${esc(ch103Value(k,s[k]))}</td>${own?"":`<td>${esc(ch103Value(k,h[k]))}</td><td>${esc(delta(k,s[k],h[k],suf,n))}</td>`}</tr>`).join("")}</tbody></table>`;
+ return `<div class="c103-dossier"><div class="c103-record-head"><h3>${esc(sn(sid))}</h3><span>${own?"Your state":"Compared with "+esc(sn(G.home))}</span></div>${table}${own?"":`<p class="c103-note">A plus sign means ${esc(sn(sid))} has more than ${esc(sn(G.home))}. For partisan lean, plus is more Democratic.</p>`}<div class="c103-notes"><h4>What is behind these figures</h4><p>${esc(s.why.u||"No data yet.")}</p><p>${esc(s.why.b||"")}</p></div></div>`;
 }
 
 function vO(){if(MET==="u"&&!vO.auto){const u=Object.values(G.S).map(x=>x.u).filter(Number.isFinite);if(u.length&&Math.min(...u)===Math.max(...u)){MET="lean";vO.auto=1}}const h=G.S[G.home],H=h.hist,sid=SSEL&&G.S[SSEL]?SSEL:G.home,s=G.S[sid],mets={lean:"Partisan lean",u:"Unemployment",pov:"Poverty",h:"Home price",hd:"Financial hardship",mig:"Net migration",mood:"Voter mood"},
  K=[["u","Unemployment",f1(h.u)+"%",0],["w","Average pay",`$${f1(h.w)}k`,1],["pov","Poverty",f1(h.pov)+"%",3],["h","Home price",homeYrs(h.h),4],["pop","Population",f2(h.pop)+"M",2],["b","Rainy-day fund",(Math.round(h.res)<0?`$${Math.abs(Math.round(h.res))} in debt each`:`$${Math.abs(Math.round(h.res))} each`),5]],cg=h.w/h.w0,qs=H.map((_,i)=>qlab(G.n.q-H.length+1+i)),kk=K.find(k=>k[0]==kp)||K[0];
  const rv=Object.keys(TX).map(k=>[TX[k],y(h)*RF[k]*h.tx[k]/100*(k=="corp"?h.inv:1)]),sp=[...Object.keys(CATS).map(k=>[CATS[k],h.sp[k]*cg]),["other",h.oth*cg]],ser=H.map(x=>x[kk[3]]);
- return`<div class="cols"><div><div class="c nation-atlas"><h3>${ic("map",14)} The United States <select ${ch103On()?'id="c103-metric"':""} aria-label="National map metric" onchange="MET=this.value;render()" style="margin-left:auto">${Object.keys(mets).map(k=>`<option value="${k}" ${k==MET?"selected":""}>${mets[k]}</option>`).join("")}</select></h3>
+ return`<div class="cols"><div><div class="c nation-atlas"><h3><label for="c103-metric">Show</label> <select ${ch103On()?'id="c103-metric"':""} aria-label="National map metric" onchange="MET=this.value;render()" >${Object.keys(mets).map(k=>`<option value="${k}" ${k==MET?"selected":""}>${mets[k]}</option>`).join("")}</select></h3>
  ${ch103On()?ch103Picker(sid):""}
  ${usMap({fill:mapCol,sel:ch103On()?sid:SSEL,home:G.home,click:ch103On()?"ch103Select":"selSt",tip:id=>ch103On()?ch103Tip(id,MET):G.S[id]?`${sn(id)}: ${f1(G.S[id][MET])}${MET=="lean"?" (+ is Democratic)":""}`:sn(id)})}
  ${nationMapLegend(MET)}</div>
@@ -63,10 +63,12 @@ function vO(){if(MET==="u"&&!vO.auto){const u=Object.values(G.S).map(x=>x.u).fil
 function atlasMetricColor(t){t=cl(t,0,1);const a=[65,131,145],b=[211,164,93];return "rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")+")"}
 function nationMapLegend(metric){
  const values=Object.values(G.S).map(x=>x[metric]).filter(Number.isFinite),lo=Math.min(...values),hi=Math.max(...values),unit=["u","pov"].includes(metric)?"%":"",fmt=v=>ch103On()?ch103Value(metric,v):f1(v)+unit;
- const scale=metric==="lean"?'<div class="atlas-legend-parties"><span><i style="background:#c78672"></i>Republican lean</span><span><i style="background:#52616b"></i>Even</span><span><i style="background:#73a1c7"></i>Democratic lean</span></div>':!values.length?'<p class="m">No metric data</p>':lo===hi?'<p class="m">All states have the same recorded value: '+fmt(lo)+'</p>':'<div class="atlas-scale"><div class="atlas-gradient" style="background:linear-gradient(90deg,'+atlasMetricColor(0)+','+atlasMetricColor(1)+')"></div><div><span>Low · '+fmt(lo)+'</span><span>'+fmt((lo+hi)/2)+'</span><span>High · '+fmt(hi)+'</span></div></div>';
- return '<div class="nation-map-legend atlas-key" aria-label="Map color legend">'+scale+'<div class="atlas-legend-parties"><span><i class="atlas-home-key"></i>Home state</span><span><i class="atlas-selected-key"></i>Selected state</span></div></div><p class="m nation-map-caption">Select a state to inspect its figures. '+(metric==="lean"?"Colors show partisan lean.":"Colors show relative recorded values, not a judgment of policy success.")+'</p>';
+ const scale=metric==="lean"?'<div class="atlas-legend-parties"><span><i style="background:#c78672"></i>Republican lean</span><span><i style="background:#52616b"></i>Even</span><span><i style="background:#73a1c7"></i>Democratic lean</span></div>':!values.length?'<p class="m">No metric data</p>':lo===hi?'<p class="m">All states have the same recorded value: '+fmt(lo)+'</p>':'<div class="atlas-scale"><div class="atlas-gradient" style="background:linear-gradient(90deg,'+rankHeat([0,1],natGood(metric)).at(0)+','+rankHeat([0,1],natGood(metric)).at(.5)+','+rankHeat([0,1],natGood(metric)).at(1)+')"></div><div><span>Lowest · '+fmt(lo)+'</span><span>Highest · '+fmt(hi)+'</span></div></div>';
+ return '<div class="nation-map-legend atlas-key" aria-label="Map color legend">'+scale+'<div class="atlas-legend-parties"><span><i class="atlas-home-key"></i>Home state</span><span><i class="atlas-selected-key"></i>Selected state</span></div></div><p class="m nation-map-caption">Click a state to see its figures. '+(metric==="lean"?"":"Teal is the better end, red the worse.")+'</p>';
 }
-function mapCol(id){const s=G.S[id];if(!s||!Number.isFinite(s[MET]))return "#394854";if(MET==="lean")return col(s[MET],"lean");const v=Object.values(G.S).map(x=>x[MET]).filter(Number.isFinite),mn=Math.min(...v),mx=Math.max(...v);return mx===mn?"#52616b":atlasMetricColor((s[MET]-mn)/(mx-mn))}
+function mapCol(id){const s=G.S[id];if(!s||!Number.isFinite(s[MET]))return "#394854";if(MET==="lean")return col(s[MET],"lean");const v=Object.values(G.S).map(x=>x[MET]).filter(Number.isFinite),mn=Math.min(...v),mx=Math.max(...v);return mx===mn?"#52616b":rankHeat(v,natGood(MET)).of(s[MET])}
+// Measures where more is better; for the others less is better.
+const natGood=k=>k==="mood"||k==="mig";
 
 const selSt=id=>{SSEL=id;render()};
 // ---- laws
@@ -167,11 +169,11 @@ function lawRecordHead(L,h,overlay){
 }
 function lawBaselineH(h){
  const tm=k=>typeof calTerm==="function"&&calTerm(G.home,k)?calTerm(G.home,k).replace(" term",""):null,rows=[["Income tax, top rate",f1(h.tx.inc)+"%"],["Sales tax, state rate",f1(h.tx.sal)+"%"],["Corporate tax, top rate",f1(h.tx.corp)+"%"],["Property tax",f1(h.tx.prop)+"%"],["Minimum wage","$"+f2(h.mw)+" an hour"],["Regulation",f1(h.reg)+" on a 0 to 10 scale (5 is typical)"],["State House term",tm("seat")],["State Senate term",tm("ss")],["Governor’s term",tm("gov")]].filter(r=>r[1]);
- return `<div class="c law-baseline"><h3>Rules in force today in ${esc(sn(G.home))}</h3><p class="m">Not a law you passed: the state’s current tax rates, wage floor and terms of office. Only a law, a court or an election changes them.</p><div class="law-register-summary" style="grid-template-columns:repeat(3,1fr)">${rows.map(r=>`<div><b>${esc(r[1])}</b><small>${esc(r[0])}</small></div>`).join("")}</div></div>`}
+ return `<div class="c law-baseline"><h3>Rules in force today in ${esc(sn(G.home))}</h3><p class="m">The state’s current tax rates, wage floor and terms of office. Only a law, a court or an election changes them.</p><div class="law-register-summary" style="grid-template-columns:repeat(3,1fr)">${rows.map(r=>`<div><b>${esc(r[1])}</b><small>${esc(r[0])}</small></div>`).join("")}</div></div>`}
 // What is before the legislature now (pure: reads G.bills, creates nothing). A new player's lawbook is empty; this shows where the law is being made.
 function lawPendingH(){try{const ST_ORD={exec:0,conference:1,calendar:2,committee:3},L=(G.bills||[]).filter(b=>Object.hasOwn(ST_ORD,b.st)&&(b.lvl?b.lvl==="F":!!isFedCh(b.ch))===(G.off===2||G.off===4||G.off===5)).sort((a,b)=>ST_ORD[a.st]-ST_ORD[b.st]||a.id-b.id);if(!L.length)return"";
  const row=b=>{const sp=b.sp&&b.sp.id?who(b.sp.id):null;return`<div class="law-pending-row"><span><b>${esc(b.t)}</b><small>${esc(STG[b.st]||b.st)} · ${esc(CHN[b.ch]||"")} · ${b.sp&&b.sp.id===0?"your bill":sp?esc(sp.nm)+" ("+esc(sp.p)+")":"leadership"}</small></span><button class="s" onclick="tab='Legislature';CHV='${b.ch}';G.foc=${b.id};render()">Open</button></div>`};
- return`<section class="doc law-pending" aria-label="Before the legislature"><h3>Before the legislature <small class="m">${L.length} bill${L.length===1?"":"s"} not yet law</small></h3>${L.slice(0,6).map(row).join("")}${L.length>6?`<p class="m">and ${L.length-6} more in the Chamber.</p>`:""}</section>`}catch(e){return""}}
+ return`<section class="doc law-pending" aria-label="Bills not yet law"><h3>${G.off===2||G.off===4||G.off===5?"Before Congress":"Before the legislature"} <small class="m">${L.length} bill${L.length===1?"":"s"} not yet law</small></h3>${L.slice(0,6).map(row).join("")}${L.length>6?`<p class="m">and ${L.length-6} more in the Chamber.</p>`:""}</section>`}catch(e){return""}}
 function vLaws(){const h=G.S[G.home],qn=q=>qlab(q),big=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?Math.round(n/1e3)+"k":String(Math.round(n*100)/100);
  const L=[...(h.laws||[])].reverse(),overlay=typeof CH52!=="undefined"&&CH52.on(),head=lawRecordHead(L,h,overlay);
  const docsA=L.map((l,li)=>{const counts=lawRecordCounts(l),total=l.items.length;
@@ -247,11 +249,11 @@ function menuH(){const pick=svSlotPick();return`<div class="svp"><div class="pan
  <div class="svp-file"><h3>A copy you can keep</h3><p class="m">Export this career to a file to back it up or move it to another computer.</p><p><button class="s" onclick="exportSave()">Export file</button> <button class="s" onclick="$('imp').click()">Import file</button> <button class="s" onclick="mnGo('load')">All saved careers</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="importSave(this)"></p></div></div>`}
 let LT=null,LD=null;
 /* Shared shell variants (ST.shell: 0 current, 1 Ledger, 2 Dispatch). Presentation only: reads state, never writes G. */
-const SHELLS=["Current","Ledger (labelled rail, slim bars)","Dispatch (icon rail, command strip)"];
-function shellAttrs(ni){const b=document.body;if(!b)return;const v=+ST.shell||0;if(v)b.dataset.shell=v==2?"b":"a";else delete b.dataset.shell;b.dataset.off=G&&G.off!=null?G.off:"";b.dataset.open=ni?1:0;b.dataset.rail=ST.rail===1?"open":ST.rail===0?"shut":"auto"}
+const SHELLS=["First design","Menu at the side, figures on top (standard)","Side menu, everything in one strip"];
+function shellAttrs(ni){const b=document.body;if(!b)return;const v=+ST.shell||0;if(v)b.dataset.shell=v==2?"b":"a";else delete b.dataset.shell;b.dataset.off=G&&G.off!=null?G.off:"";b.dataset.open=ni?1:0;b.dataset.rail=railOpenNow()?"open":"shut"}
 function shellDecH(ni){if(!(+ST.shell))return"";const w=ni?ni+(ni==1?" decision waiting":" decisions waiting"):"Desk clear";return`<button class="s dec" aria-label="${ni?w+", open your desk":"Desk clear, open your desk"}" onclick="tab='Office';PRO=null;render()" data-t="Open your desk: ${ni?ni+" matters need a decision":"nothing is waiting"}">${ic("mail",16)}<b>${ni}</b><span>${w}</span></button>`}
-/* Dispatch rail: the icon rail opens on hover; this button keeps it open (or shut) and the choice is remembered. Wide windows open it by default. */
-function railOpenNow(){return ST.rail===1||(ST.rail!==0&&innerWidth>=1700)}
+/* Dispatch rail: names show and the page makes room for them; this button folds it to icons and the choice is remembered. It never lies over the page. */
+function railOpenNow(){return ST.rail!==0}
 function shellPinH(){if(+ST.shell!==2)return"";const o=railOpenNow();return`<button class="nv rail-pin" aria-pressed="${o}" aria-label="${o?"Collapse the menu to icons":"Keep the menu open with names"}" data-t="${o?"Collapse the menu to icons":"Keep the menu open with names"}" onclick="stSet('rail',railOpenNow()?0:1)">${ic("pin",19)}<span>${o?"Collapse menu":"Keep menu open"}</span></button>`}
 function render(){
  const s=snap();render0();
@@ -385,7 +387,7 @@ let shellRowDone=0;
 (function () {
   const wrap = () => { if (shellRowDone || typeof setH !== "function" || typeof setRow !== "function") return; shellRowDone = 1; const base = setH;
   setH = function () {
-    const html = base.apply(this, arguments), at = html.indexOf("Executive desk (preview)"), marker = at < 0 ? -1 : html.lastIndexOf('<div class="setr">', at);
+    const html = base.apply(this, arguments), at = html.indexOf("Older Executive desk"), marker = at < 0 ? -1 : html.lastIndexOf('<div class="setr">', at);
     const row = setRow("Menu and status bars", "Where the page list and your figures sit.",
       `<select id="shell-sel" aria-label="Interface shell" onchange="stSet('shell',Number(this.value))">${SHELLS.map((s, i) => `<option value="${i}" ${(+ST.shell || 0) === i ? "selected" : ""}>${s}</option>`).join("")}</select>`);
     return marker < 0 ? html : html.slice(0, marker) + row + html.slice(marker);

@@ -739,7 +739,7 @@
 #petition.fd .fd-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr))}
 #petition.fd button[data-drive]{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;min-width:0;text-align:left;padding:11px 12px;border:1px solid #496077!important;border-radius:6px;color:#ffda91!important;background:#1b3041!important;white-space:normal;box-shadow:none;font:inherit;cursor:pointer}
 #petition.fd button[data-drive] strong{display:block;color:#f7f3e8!important;font-size:1.05em}
-#petition.fd button[data-drive=rally]:enabled{background:linear-gradient(135deg,#254c49,#17363b)!important;border-color:#64c3a9!important}
+#petition.fd button.best:enabled{background:linear-gradient(135deg,#254c49,#17363b)!important;border-color:#64c3a9!important}
 #petition.fd button[data-drive]:disabled{opacity:1;cursor:default;background:#152430!important;border-color:#324352!important;color:#d3bba5!important}
 #petition.fd button[data-drive]:enabled:is(:hover,:focus-visible){outline:2px solid #f8cf85;outline-offset:1px}
 #petition.fd .fd-gain{font:600 24px var(--serif);color:#99edcf}

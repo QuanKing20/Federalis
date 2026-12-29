@@ -63,7 +63,7 @@ function dkPowers(){
  add("Open the Chamber","Committees, the calendar and the floor.","tab='Legislature';render()","free");
  add("Elections","Your seat, the cycle and the campaign.","tab='Elections';render()","free");
  return out}
-const dkPowerBtn=p=>`<button class="${p.act.startsWith("tab=")?"s":""}" onclick="${p.act}" ${p.off?`disabled title="${esc(p.why)}"`:""}><b>${esc(p.t)}</b><small>${p.d}</small><i>${esc(p.price)}</i></button>`;
+const dkPowerBtn=p=>`<button class="${p.act.startsWith("tab=")?"s":""}" onclick="${p.act}" ${p.off?`disabled title="${esc(p.why)}"`:""}><b>${esc(p.t)}</b><small>${p.d}</small>${p.price==="free"||p.d.includes(p.price.replace("/qtr"," a quarter"))?"":`<i>${esc(p.price)}</i>`}</button>`;
 function dkCalendar(n){try{return calendar().slice(0,n||3)}catch(e){return[]}}
 function dkAhead(){const c=dkCalendar(4);return c.length?`<ul class="dk-ahead">${c.map(e=>`<li><small>${esc(e.lab)}</small><b>${esc(e.t)}</b></li>`).join("")}</ul>`:`<p class="m">Nothing is scheduled.</p>`}
 function dkFooter(){return""}
@@ -104,16 +104,26 @@ function dkA(W){
   <div class="dk-main">${read}${Q.length?`<details class="dk-more"><summary>Your work in motion</summary>${dkBillRows(3)||`<p class="m">No bill of yours is moving.</p>`}${dkOthers(W,2)}${G.off===1||G.off===2?officeExecH():""}</details>`:""}${typeof fvLedgerH=="function"?fvLedgerH():""}
   <div class="dk-brief"><small>Briefing · ${esc(dt())} · ${esc(briefSource())}</small>${briefing().map(p=>`<p>${esc(p)}</p>`).join("")}</div></div></div>`}
 
+// The sheet and the board: every matter is one line, and the one being decided is open on paper, as on the triage desk.
+function dkStack(Q){
+ const done=typeof chxHas=="function"&&chxHas();
+ if(done)DKS=null;else if(!Q.some(x=>x.k===DKS))DKS=Q[0]?Q[0].k:null;
+ return`<div class="dk-main dk-stack">${done?`<div class="dk-read dk-done">${chxReceiptH()}</div>`:""}${Q.map((x,i)=>x.k===DKS
+  ?`<div class="dk-read" aria-live="polite"><small class="dk-kick">${esc(x.tag)}${Q.length>1?` · ${i+1} of ${Q.length}`:""}</small>${x.h.replace(`<small class="tag">${esc(x.tag)}</small>`,"")}</div>`
+  :`<button class="dk-line" onclick="dkSel('${x.k}')">${x.face?portrait(x.face,36):`<span class="dk-qi" aria-hidden="true">${dk89Icon(x.tag)}</span>`}<span><small>${esc(x.tag)}</small><b>${esc(x.t)}</b></span><em>${x.due?esc(/quarter/.test(x.due)?x.due+" left":x.due[0].toUpperCase()+x.due.slice(1)):""}</em><i aria-hidden="true">Open</i></button>`).join("")}</div>`}
+// The top bar already carries the schedule and the money; one line adds what it does not say.
+const dkLineH=()=>{const inc=OFFB[G.off]||0;return`<p class="dk-note">${[G.off>=0?`${G.stf||0} of ${STAFFMAX} ${execOff()?"senior aides":"staff"} hired${G.stf?"":", so you answer everything yourself"}`:"",inc?`${budLabel()} grows by ${omny(inc)} a quarter`:"",`a rally costs ${mny(8)}`].filter(Boolean).map(esc).join(" · ").replace(/^./,c=>c.toUpperCase())}.</p>`};
+
 // ================= B · Day sheet =================
 function dkB(W){
  const Q=dkQueue(W),slots=slotMax();
  const lane=(name,sub,body,cls)=>`<section class="dk-lane ${cls||""}"><header><h3>${name}</h3><small>${sub}</small></header><div class="dk-lane-b">${body}</div></section>`;
- const wait=Q.length?Q.map(x=>`<div class="dk-slot${x.hi?" hi":""}">${x.h}</div>`).join(""):`<p class="dk-empty">Nothing needs a decision this quarter. Routine business runs itself.</p><div class="dk-powers">${dkPowers().slice(0,4).map(dkPowerBtn).join("")}</div>`;
+ const wait=Q.length?dkStack(Q):`${typeof chxHas=="function"&&chxHas()?dkStack(Q):""}<p class="dk-empty">Nothing needs a decision this quarter. Routine business runs itself.</p><div class="dk-powers">${dkPowers().slice(0,4).map(dkPowerBtn).join("")}</div>`;
  const motion=(dkBillRows(4)||`<p class="m">No bill of yours is in motion.</p>`)+dkOthers(W,3)+(G.off===1||G.off===2?officeExecH():(pch()&&!Q.length?"":""));
  const standing=`${officePeopleH()}${officeStandingH((G.apH||[]).slice(-16),word())}${G.off>=0?officeCaseH():""}`;
  return`${dkIdentity()}
- <section class="dk-sheet" aria-label="This quarter"><div class="dk-sheet-h"><div><small>${esc(qlab(G.n.q))}</small><h2>Your quarter</h2></div><div class="dk-bigpips" role="img" aria-label="${G.cap} of ${slots} slots left">${Array.from({length:slots},(_,i)=>`<i class="${i<G.cap?"on":""}"><b>${i+1}</b><span>${i<G.cap?"free":"spent"}</span></i>`).join("")}</div>${dkMeters().replace('class="dk-meters"','class="dk-meters dk-inline"')}</div>
- <p class="m dk-sheet-n">Each decision, rally or campaign day takes a slot; staff add slots. Advancing a quarter refills them.</p></section>
+ <section class="dk-sheet" aria-label="This quarter"><div class="dk-sheet-h"><div><small>${esc(qlab(G.n.q))}</small><h2>Your quarter</h2></div><div class="dk-bigpips" role="img" aria-label="${G.cap} of ${slots} slots left">${Array.from({length:slots},(_,i)=>`<i class="${i<G.cap?"on":""}"><b>${i+1}</b><span>${i<G.cap?"free":"spent"}</span></i>`).join("")}</div></div>
+ <p class="m dk-sheet-n">Each decision, rally or campaign day takes a slot; staff add slots. Advancing a quarter refills them.</p>${dkLineH()}</section>
  ${lane("Waiting on you",Q.length?`${Q.length} item${Q.length===1?"":"s"}`:"clear",wait,"wait")}
  ${lane("In motion","your bills and open situations",motion,"motion")}
  ${lane("Standing","who you can count on",standing,"stand")}
@@ -130,9 +140,9 @@ function dkResults(){
 function dkC(W){
  const Q=dkQueue(W),res=dkResults(),pw=dkPowers();
  return`${dkIdentity()}
- <section class="dk-powerbar" aria-label="What your office can do now"><header><h3>Within your authority now</h3>${dkMeters().replace('class="dk-meters"','class="dk-meters dk-inline"')}</header><div class="dk-powers">${pw.map(dkPowerBtn).join("")}</div></section>
+ <section class="dk-powerbar" aria-label="What your office can do now"><header><h3>What you can start now</h3>${dkLineH()}</header><div class="dk-powers">${pw.map(dkPowerBtn).join("")}</div></section>
  <div class="dk-board">
-  <section class="dk-col"><header><h3>Decide</h3><b>${dkNeed(Q)}</b></header>${Q.length?Q.map(x=>`<div class="dk-card${x.hi?" hi":""}">${x.h}</div>`).join(""):`<p class="dk-empty">Nothing needs a decision.</p>`}</section>
-  <section class="dk-col"><header><h3>Moving</h3><b>${dkMine().length+W.other.length}</b></header>${dkBillRows(5)||`<p class="m">No bill of yours is moving. Drafting is where a record starts.</p>`}${dkOthers(W,3)}${G.off===1||G.off===2?officeExecH():""}<h4>Next on the calendar</h4>${dkAhead()}</section>
-  <section class="dk-col"><header><h3>Result</h3><b>${res.length}</b></header>${res.length?res.map(x=>`<div class="dk-res${x.hi?" hi":""}"><small>${esc(x.q)}</small><span>${x.hi?"★ ":""}${esc(x.t)}</span></div>`).join(""):`<p class="m">No outcomes on the record yet. They appear here as decisions close.</p>`}${officeStandingH((G.apH||[]).slice(-16),word())}${officePeopleH()}</section>
+  <section class="dk-col dk-col-main"><header><h3>Waiting on you</h3><b>${dkNeed(Q)}</b></header>${Q.length?dkStack(Q):`${typeof chxHas=="function"&&chxHas()?dkStack(Q):""}<p class="dk-empty">Nothing needs a decision.</p>`}</section>
+  <section class="dk-col"><header><h3>In motion</h3><b>${dkMine().length+W.other.length}</b></header>${dkBillRows(5)||`<p class="m">No bill of yours is moving. Drafting is where a record starts.</p>`}${dkOthers(W,3)}${G.off===1||G.off===2?officeExecH():""}<h4>Next on the calendar</h4>${dkAhead()}</section>
+  <section class="dk-col"><header><h3>What came of it</h3><b>${res.length}</b></header>${res.length?res.map(x=>`<div class="dk-res${x.hi?" hi":""}"><small>${esc(x.q)}</small><span>${x.hi?"★ ":""}${esc(x.t)}</span></div>`).join(""):`<p class="m">No outcomes on the record yet. They appear here as decisions close.</p>`}${officeStandingH((G.apH||[]).slice(-16),word())}${officePeopleH()}</section>
  </div>`}

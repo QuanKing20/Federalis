@@ -5,58 +5,42 @@
   const LG_VALUE = ["original", "M1", "M2", "A", "B"];
   const dialog = document.createElement("dialog");
   dialog.id = "designs"; dialog.setAttribute("aria-labelledby", "designTitle");
-  const labels = ["Opening", "Navigation", "Elections", "Press", "Legislature", "Executive", "Election night", "Chamber layer", "People", "Courts", "Stories", "Laws & Draft", "Refinement", "National screens"];
-  const options = [
-    [["A", "Civic"], ["B", "Gazette"], ["C", "Chamber"]],
-    [["A", "A · Ledger (shared shell)"], ["B", "B · Dispatch (shared shell)"], ["proto-a", "Earlier A · Slate prototype"], ["proto-b", "Earlier B · Top navigation"]],
-    [["A", "A"], ["B", "B"], ["C", "C"], ["D", "D · Chamber Console"], ["E", "E · Chamber Folio"]],
-    [["A", "Print"], ["B", "Broadcast"], ["C", "C · Chamber Gallery"], ["D", "D · Chamber Folio"]],
-    [["M1", "M1 · Division Floor"], ["M2", "M2 · Order Paper"], ["A", "A · Institutional Chamber"], ["B", "B · Floor Operations"]],
-    [["a", "A · Briefing"], ["b", "B · Cabinet room"]],
-    [["A", "A · Broadcast"], ["B", "B · Dossier"]],
-    [["foundation", "Foundation · tokens and materials"], ["chamber-a", "Chamber 01 · A · Institutional"], ["chamber-b", "Chamber 01 · B · Command desk"]],
-    [["A", "A · Portrait gallery"], ["B", "B · Influence roll"]],
-    [["A", "A · The bench"], ["B", "B · Docket first"]],
-    [["A", "A · Case file"], ["B", "B · Front page"]],
-    [["A", "A · Statute book"], ["B", "B · Review desk"]],
-    [["on", "On · Institutional refinement"], ["classic", "Classic A/B"]],
-    [["A", "A · Atlas, ledger, pipeline, timeline"], ["B", "B · As A, with an equal-area tile map"]]
-  ];
+  // Every choice in plain words: [value, name, what you will see]. The order of the fields is Preview.fields.
+  const OLD = ["original", "First version", "The plainest arrangement, from before the redesigns."];
+  const CHOICES = {
+    opening: ["Title screen and new career", [OLD, ["A", "Card near the center", "The menu card stands close to the center."], ["B", "Newspaper", "The card near the center, with newspaper-style steps in character creation."], ["C", "Side by side", "The title on the left and the menu card on the right."]]],
+    shell: ["Menu and top bar", [["original", "First version", "A wide menu on the left with named groups and a gold Advance button."], ["A", "Open menu", "The menu on the left is always open, and your figures run along the top."], ["B", "Folding menu", "The menu folds down to icons and opens when you point at it."], ["proto-a", "Slim top bar", "The first version’s menu with a slimmer top bar."], ["proto-b", "Menu on top", "All pages in one row along the top, so the page is wider."]]],
+    theme: ["Colors and materials", [["original", "Plain", "No extra color or material."], ["foundation", "Brass and slate", "Dark panels with brass lines, used across the game."], ["chamber-a", "Institutional", "Brass and slate with squarer, quieter panels."], ["chamber-b", "Command desk", "Brass and slate with stronger panel edges."]]],
+    refine: ["Page titles", [["on", "Slim", "Chamber and Executive open with a slim title over the picture."], ["classic", "Boxed", "Chamber and Executive open with a boxed title band."]]],
+    elections: ["Elections", [["original", "First version", "Looks the same as Campaign headquarters now."], ["A", "Briefing", "Looks the same as Campaign headquarters now."], ["B", "Broadcast", "Looks the same as Campaign headquarters now."], ["C", "Campaign headquarters", "Your portrait, the head-to-head and the next contest."], ["D", "Campaign console", "Two columns: campaign work on the left, polls on the right."], ["E", "Campaign folio", "Two columns with your figures in one row at the top."]]],
+    night: ["Election night", [OLD, ["A", "Broadcast", "Results come in as on television."], ["B", "Case file", "Results laid out as a written file."]]],
+    people: ["People", [OLD, ["A", "Portrait gallery", "Chambers as plain tabs above the list."], ["B", "Influence roll", "Chambers as buttons above the list."]]],
+    stories: ["Stories", [["original", "First version", "Looks the same as Case file now."], ["A", "Case file", "One situation at a time, with its history beside it."], ["B", "Front page", "Looks the same as Case file now."]]],
+    press: ["Press", [["original", "First version", "Dark pages with a news wire on top."], ["A", "Printed newspaper", "Black ink on cream paper."], ["B", "News broadcast", "Blue panels, with the poll beside the top story."], ["C", "Gallery", "Dark pages with a large headline."], ["D", "Folio", "Dark pages in three columns."]]],
+    legislature: ["Chamber", [OLD, ["M1", "Chamber floor", "A dark room with the seats beside your bills."], ["M2", "Printed daily calendar", "Everything before the chamber on one sheet of paper."], ["A", "Institutional", "The chamber, your bills and the leaders in dark panels."], ["B", "Floor operations", "Your desk, the seats and the last vote side by side."]]],
+    executive: ["Executive", [["original", "First version", "A list of departments and how well they work."], ["a", "Cabinet cards", "The governor or President on top, then a card for every department head."], ["b", "Cabinet room", "Pick a department from a list and read about it beside the list."]]],
+    courts: ["Courts", [OLD, ["A", "Judges first", "The bench on top, the cases under it."], ["B", "Cases first", "The cases on top, the bench under them."]]],
+    laws: ["Laws and drafting", [OLD, ["A", "Lawbook", "The laws in force as a book of records."], ["B", "Review desk", "Looks the same as Lawbook now."]]],
+    national: ["Nation, Economy, Energy, Justice, History", [OLD, ["A", "Map and charts", "A state map, tables and timelines."], ["B", "Square map and charts", "The same, but every state has the same size on the map."]]]
+  };
+  const GROUPS = [["The whole game", ["opening", "shell", "theme", "refine"]], ["Your career", ["elections", "night", "people", "stories", "press"]], ["Government and nation", ["legislature", "executive", "courts", "laws", "national"]]];
   dialog.innerHTML = `<form method="dialog">
-<small>REPUBLIC &nbsp; / &nbsp; CHAMBER CONSOLIDATED V8</small><h2 id="designTitle">Compare designs</h2>
-<p>Changes last until you reload. Your career stays in place. Preview saves use their own <code>republic.compare12</code> browser namespace.</p>
-<div class="choices"><button type="button" value="dusk">Suggested dark</button><button type="button" value="original">All original</button></div>
-${Preview.fields.map((f, i) => `<label>${labels[i]}<select name="${f}">${f === "refine" ? "" : '<option value="original">Original</option>'}${options[i].map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>`).join("")}
-<div class="prev-import"><button type="button" id="prev-import-btn">Import previous preview save…</button><div id="prev-import-list" hidden></div></div>
-<div class="lanes"><small>SHARED CHAMBER LANES</small><p id="lanes-note"></p></div>
-<p>Opening applies to the main menu and new careers. Navigation selects the shared interface shell (A Ledger, B Dispatch) or keeps an earlier prototype (Slate, Top navigation); its state stays in sync with the Settings Interface shell control. Executive choices stay in sync with Settings. Election night applies when an election is called. The Chamber layer applies the scoped foundation tokens and components. People, Courts, Stories and Laws apply their treatments in every chamber theme; Refinement switches the A/B Legislature and Executive screens between the institutional refinement and the released classic versions. National screens redraw State (Nation), Economy, Energy, Justice and History and stay in sync with the Settings National screens control. Alt+G reopens this panel.</p>
-<footer><button value="cancel" type="button">Cancel</button><button value="apply">Apply designs</button></footer></form>`;
+<header><h2 id="designTitle">Page designs</h2><p>Your choices last until you close the game. They never change your career.</p>
+<div class="choices" role="group" aria-label="Quick choices"><button type="button" value="dusk">The usual look</button><button type="button" value="original">Original layouts everywhere</button></div></header>
+<div class="designs-body">${GROUPS.map(([title, list]) => `<fieldset><legend>${title}</legend>${list.map(f => `<div class="ds-row"><label for="ds-${f}">${CHOICES[f][0]}</label><p id="ds-${f}-note"></p><select id="ds-${f}" name="${f}" aria-describedby="ds-${f}-note">${CHOICES[f][1].map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></div>`).join("")}</fieldset>`).join("")}
+<fieldset class="prev-import"><legend>Careers from an older copy</legend><p>If you played an older copy of Republic in this browser, you can copy a career from it. Nothing you have now is replaced.</p><button type="button" id="prev-import-btn">Look for older careers</button><div id="prev-import-list" hidden></div></fieldset></div>
+<footer><button type="button" class="ds-more" hidden>More choices below ↓</button><button value="cancel" type="button">Cancel</button><button value="apply">Use these designs</button></footer></form>`;
   document.body.append(dialog);
   const form = dialog.querySelector("form");
-  function fill(values) { Preview.fields.forEach((k, i) => { form.elements[k].value = values[i]; if (form.elements[k].value !== values[i]) form.elements[k].value = k === "refine" ? "classic" : "original"; }); }
-  function laneNote() {
-    const note = dialog.querySelector("#lanes-note");
-    const L = Preview.lanes || {};
-    const n = document.createElement("span");
-    const parts = [];
-    const order = ["shell", "theme", "art", "peopleCourts", "storiesLaws", "institutional", "national"];
-    const keys = order.filter(k => L[k]);
-    for (const k of Object.keys(L)) if (!keys.includes(k) && L[k] && typeof L[k] === "object" && L[k].status) keys.push(k);
-    for (const k of keys) {
-      const lane = L[k];
-      let state;
-      if (lane.status === "pending_handoff") state = "pending handoff";
-      else if (lane.status === "integrated_in_preview") {
-        const ref = lane.prs && lane.prs.length ? "PRs #" + lane.prs.join(" + #") : lane.pr ? "PR #" + lane.pr : "commit " + String(lane.head || lane.commit || "").slice(0, 8);
-        state = `integrated in this preview (${ref}); owner choice not inferred`;
-      } else state = String(lane.status || "ready");
-      const label = lane.label || (k === "theme" ? "Shared theme" : k === "art" ? "Scene art" : k);
-      parts.push(`${label}: ${lane.owner || lane.id || "lane"} — ${state}.`);
-    }
-    n.textContent = parts.join(" ");
-    note.replaceChildren(n);
-  }
-  Preview.open = () => { fill(Preview.fields.map(k => Preview[k])); dialog.querySelector("#prev-import-list").hidden = true; laneNote(); dialog.showModal(); };
+  function notes() { for (const f of Preview.fields) { const v = form.elements[f].value, c = CHOICES[f][1].find(o => o[0] === v); dialog.querySelector(`#ds-${f}-note`).textContent = c ? c[2] : ""; } }
+  function fill(values) { Preview.fields.forEach((k, i) => { form.elements[k].value = values[i]; if (form.elements[k].value !== values[i]) form.elements[k].value = k === "refine" ? "classic" : "original"; }); notes(); }
+  form.addEventListener("change", notes);
+  // Say when there is more to see: the list can end neatly between two rows and look complete.
+  const body = dialog.querySelector(".designs-body"), more = dialog.querySelector(".ds-more");
+  const moreCheck = () => { more.hidden = body.scrollHeight - body.scrollTop - body.clientHeight < 24; };
+  body.addEventListener("scroll", moreCheck); window.addEventListener("resize", () => { if (dialog.open) moreCheck(); });
+  more.onclick = () => body.scrollBy({ top: body.clientHeight * .8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  Preview.open = () => { fill(Preview.fields.map(k => Preview[k])); dialog.querySelector("#prev-import-list").hidden = true; dialog.showModal(); body.scrollTop = 0; moreCheck(); };
   dialog.querySelectorAll(".choices button").forEach(b => b.onclick = () => fill(Preview.presets[b.value]));
   form.querySelector("[value=cancel]").onclick = () => dialog.close();
   form.onsubmit = e => {
@@ -83,25 +67,25 @@ ${Preview.fields.map((f, i) => `<label>${labels[i]}<select name="${f}">${f === "
     prevList.replaceChildren(); prevList.hidden = false;
     const note = document.createElement("p"); note.className = "prev-import-note"; note.setAttribute("role","status");
     if (!slots.length) {
-      note.textContent = "No earlier preview saves were found in this browser. You can also use Load career → Import save file with a file exported from an earlier preview.";
+      note.textContent = "No older careers were found in this browser. If you exported one to a file, use Load career, then Import save file.";
       prevList.append(note); return;
     }
-    note.textContent = "Stored in earlier preview namespaces (compare11, compare10, compare09, compare08, compare07, compare06 or compare05). Importing copies a career into an empty manual slot without replacing the autosave. Your current career and older save stay intact. Loading is a separate action.";
+    note.textContent = "Choose a career to copy it into an empty save slot. It is not opened until you load it.";
     prevList.append(note);
     for (const s of slots) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "prev-slot";
-      b.textContent = `${s.label} · ${s.slot === "A" ? "Autosave" : "Slot " + s.slot} · ${s.nm}${s.off ? " · " + s.off : ""}${s.when ? " · " + s.when : ""}`;
+      b.textContent = `${s.slot === "A" ? "Autosave" : "Slot " + s.slot} · ${s.nm}${s.off ? " · " + s.off : ""}${s.when ? " · " + s.when : ""}`;
       b.onclick = () => {
         const result = Preview.importPrevious(s.ns, s.slot);
         if (!result.ok) {
-          note.textContent = result.reason === "full" ? "No empty manual save slot. Nothing was overwritten. Open the earlier preview to export that career to a file, then use Import save file in the career archive." : result.reason === "invalid" ? "That earlier save is damaged or unsupported. Nothing was changed." : "The earlier save could not be copied. Existing saves are untouched.";
+          note.textContent = result.reason === "full" ? "No empty manual save slot. Nothing was overwritten. Export one of your careers to a file under Load career, then try again." : result.reason === "invalid" ? "That earlier save is damaged or unsupported. Nothing was changed." : "The earlier save could not be copied. Existing saves are untouched.";
           return;
         }
-        note.textContent = (result.already ? "Already copied into Slot " : "Copied into Slot ") + result.slot + ". Your current career and all existing saves are unchanged. Open the archive to load it.";
+        note.textContent = (result.already ? "Already copied into Slot " : "Copied into Slot ") + result.slot + ". Your current career and all existing saves are unchanged. Open Load career to play it.";
         b.disabled = true;
         if (!prevList.querySelector(".prev-open-archive")) {
-          const open = document.createElement("button"); open.type = "button"; open.className = "prev-open-archive"; open.textContent = "Open career archive";
+          const open = document.createElement("button"); open.type = "button"; open.className = "prev-open-archive"; open.textContent = "Open Load career";
           open.onclick = () => { dialog.close(); mnGo("load"); };
           prevList.append(open);
         }

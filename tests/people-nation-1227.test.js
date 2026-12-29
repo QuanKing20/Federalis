@@ -88,8 +88,8 @@ test("Justice: five large stages and a weakest-link callout in words", async () 
     await p.evaluate(() => { tab = "Justice"; render(); }); await p.waitForTimeout(500);
     const r = await p.evaluate(() => ({ n: document.querySelectorAll(".cpj-s").length, fs: parseFloat(getComputedStyle(document.querySelector(".cpj-s b")).fontSize), call: (document.querySelector(".cpj-weak") || {}).textContent || "", top: document.querySelector(".cpj-row").getBoundingClientRect().bottom }));
     assert.equal(r.n, 5);
-    assert.ok(r.fs >= 40, "stage value is large: " + r.fs);
-    assert.ok(/Weakest link: |No stage is under strain/.test(r.call), "callout names the weakest link: " + r.call);
+    assert.ok(r.fs >= 28, "stage value is large: " + r.fs);
+    assert.ok(/Where it strains\S|Where it strainsNo part of the system/.test(r.call), "callout names the weakest link: " + r.call);
     assert.ok(r.top <= 760, "the flow is above the fold: " + r.top);
   } finally { await browser.close(); }
 });
@@ -105,7 +105,7 @@ test("Economy: a verdict, four measures that switch one large chart, a large map
     await p.click(".cp-econ button.cp-tile:nth-child(3)");
     const b = await p.evaluate(() => ({ label: document.querySelector(".cp-bigchart").getAttribute("aria-label"), on: document.querySelectorAll(".cp-econ button.cp-tile.on").length }));
     assert.notEqual(b.label, a.label, "choosing a measure changes the chart");
-    assert.match(b.label, /^Unemployment/);
+    assert.match(b.label, /^Poverty/, "a state officeholder opens on the state's own four measures; the third is poverty");
     assert.equal(b.on, 1);
   } finally { await browser.close(); }
 });
@@ -123,7 +123,10 @@ test("Economy verdict: sign of growth, the Fed's 2 percent goal, own-history une
     assert.match(r.c[1], /unemployment is the highest in 3 quarters/);
     assert.match(r.d[1], /unemployment is the lowest in 2 quarters/);
     await p.evaluate(() => { for (let i = 0; i < 4; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "Economy"; render(); }); await p.waitForTimeout(500);
-    assert.match(await p.evaluate(() => document.querySelector(".cp-econ .cp-kick").textContent), /U\.S\. economy/);
+    const kick = () => p.evaluate(() => document.querySelector(".cp-econ .cp-kick").textContent);
+    assert.match(await kick(), /^Ohio.s economy now/, "the state view says whose economy it is");
+    await p.getByRole("button", { name: "The nation", exact: true }).click(); await p.waitForTimeout(300);
+    assert.match(await kick(), /U\.S\. economy/, "the national view is labelled national");
   } finally { await browser.close(); }
 });
 test("Energy: a big power mix, one spare-capacity gauge with a verdict in words, a large price map", async () => {

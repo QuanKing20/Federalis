@@ -224,17 +224,31 @@
     const secs = [...orig.querySelectorAll(":scope > section.policy-portfolio")]; if (!secs.length) return null;
     const d = el("details", "ch67-more"); d.append(el("summary", "", "Measured outcomes and laws passed without you")); secs.forEach(s => d.append(s)); return d;
   }
+  // Whose laws this page holds: a President and members of Congress work on the nation's laws, everybody else on the state's.
+  const lawFed = () => G.off === 2 || G.off === 4 || G.off === 5, lawPlace = () => lawFed() ? "United States" : sn(G.home);
+  /* The national counterpart of the state's rules list. Terms and the override: U.S. Constitution, Art. I secs. 2, 3 and 7, Art. II sec. 1. The two money figures are this game's own. */
+  function fedRules() {
+    const F = G.F || {}, w = el("div", "c law-baseline"), R = [["U.S. House term", "Two years"], ["U.S. Senate term", "Six years"], ["President’s term", "Four years"], ["Votes to override a veto", "Two thirds of each chamber"]];
+    if (Number.isFinite(F.dpt)) R.push(["Federal debt", Math.round(F.dpt) + "% of the economy"]);
+    if (Number.isFinite(F.def)) R.push([F.def < 0 ? "Yearly surplus" : "Yearly deficit", f1(Math.abs(F.def)) + "% of the economy"]);
+    w.innerHTML = `<h3>Where the nation stands today</h3><p class="m">What was already in place before any new law.</p><div class="law-register-summary">${R.map(r => `<div><b>${E(r[1])}</b><small>${E(r[0])}</small></div>`).join("")}</div>`; return w;
+  }
   function emptyLaws(orig) {
-    const nb = (G.bills || []).length, w = el("div", "ch67-empty");
-    w.innerHTML = `<h3>The lawbook is empty</h3><p>No law is in force in ${E(sn(G.home))} under this career. ${plural(nb, "bill is", "bills are")} before the legislature now. A law appears here once one is enacted, with each provision, its measured effects and any court challenge.</p><h4>How a provision is labeled</h4><dl>${KS.map(k => `<dt>${chip(k, lab(k))}</dt><dd>${E(DESC[k])}</dd>`).join("")}</dl>`;
-    const row = el("div", "ch67-actions"); row.append(go("Draft a bill", "Draft"), go("See bills in the Chamber", "Legislature")); w.append(row); return w;
+    const nb = (G.bills || []).filter(b => ["exec", "conference", "calendar", "committee"].includes(b.st) && (b.lvl ? b.lvl === "F" : !!isFedCh(b.ch)) === lawFed()).length, w = el("div", "ch67-empty ch67-empty2");
+    const mine = G.off === 1 ? "A bill becomes law when you sign it." : G.off === 2 ? "A bill becomes law when Congress passes it and you sign it." : G.off < 0 ? "Laws are made by the people in office. When one passes, you can read here what it does." : "Your first law will be listed here, with what it costs and what it changes.";
+    w.innerHTML = `<small class="ch67-kick">${E(lawPlace())}</small><h3>No new law yet</h3><p>${E(mine)} ${nb ? `${plural(nb, "bill is", "bills are")} before ${lawFed() ? "Congress" : "the legislature"} now.` : `Nothing is before ${lawFed() ? "Congress" : "the legislature"} now.`}</p>`;
+    const row = el("div", "ch67-actions"), a = go(G.off < 0 ? "Practice writing a bill" : "Draft a bill", "Draft"), b = go("See the bills", "Legislature");
+    /* a governor or President signs bills, so the bills come first for them; a lawmaker writes one */
+    (G.off === 1 || G.off === 2 ? b : a).classList.remove("s"); row.append(...(G.off === 1 || G.off === 2 ? [b, a] : [a, b])); w.append(row);
+    const d = el("details", "ch67-legend"); d.innerHTML = `<summary>What the labels on a law mean</summary><dl>${KS.map(k => `<dt>${chip(k, lab(k))}</dt><dd>${E(DESC[k])}</dd>`).join("")}</dl>`; w.append(d);
+    return w;
   }
 
   // ---- Laws A: register (table with compact status controls; the selected law's provisions and history alongside)
   function lawsA(main, orig) {
     const data = lawsData(), ws = el("div", "ch67-ws ch67-la");
-    ws.innerHTML = `<div class="ch67-bar"><div>${data.length ? leadH(data) : `<small class="ch67-kick">The lawbook · ${E(sn(G.home))}</small>`}</div></div>`;
-    if (!data.length) { ws.append(emptyLaws(orig)); { const pn = pendEl(); if (pn) ws.append(pn); } const o = outcomes(orig); if (o) ws.append(o); return ws; }
+    ws.innerHTML = `<div class="ch67-bar"><div>${data.length ? leadH(data) : `<small class="ch67-kick">The lawbook · ${E(lawPlace())}</small>`}</div></div>`;
+    if (!data.length) { ws.replaceChildren(emptyLaws(orig)); { const pn = pendEl(); if (pn) ws.append(pn); } if (lawFed()) ws.append(fedRules()); else { const bs = orig.querySelector(".law-baseline"); if (bs) ws.append(bs); } const o = outcomes(orig); if (o) ws.append(o); return ws; }
     ws.append(controls(data));
     const body = el("div", "ch67-la-body"), reg = el("div", "ch67-reg"); reg.setAttribute("role", "group"); reg.setAttribute("aria-label", "Laws");
     reg.append(el("div", "ch67-reg-head", "<span>Law</span><span>Enacted</span><span>Level</span><span>Status</span>"));
@@ -251,8 +265,8 @@
   // ---- Laws B: statute book (chapters by year, each law an expandable entry; provisions in place)
   function lawsB(main, orig) {
     const data = lawsData(), ws = el("div", "ch67-ws ch67-lb");
-    ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">The lawbook · ${E(sn(G.home))}</small></div></div>`;
-    if (!data.length) { ws.append(emptyLaws(orig)); { const pn = pendEl(); if (pn) ws.append(pn); } const o = outcomes(orig); if (o) ws.append(o); return ws; }
+    ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">The lawbook · ${E(lawPlace())}</small></div></div>`;
+    if (!data.length) { ws.replaceChildren(emptyLaws(orig)); { const pn = pendEl(); if (pn) ws.append(pn); } if (lawFed()) ws.append(fedRules()); else { const bs = orig.querySelector(".law-baseline"); if (bs) ws.append(bs); } const o = outcomes(orig); if (o) ws.append(o); return ws; }
     const ctl = controls(data), body = el("div", "ch67-lb-body"), rail = el("nav", "ch67-rail"); rail.setAttribute("aria-label", "Statute book");
     const book = el("div", "ch67-book"), yr = L => (Q(L.q).match(/\d{4}/) || ["Undated"])[0], ys = [...new Set(data.map(l => yr(l.L)))];
     for (const y of ys) { const g = el("section", "ch67-group"); g.append(el("h3", "", "Enacted " + E(y)));
