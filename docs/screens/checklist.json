@@ -904,8 +904,10 @@
     "'Your best working relationship' and 'trusts you least' are both followed by 'has not dealt with you'",
     "Below 'Desk file' the left half is empty for more than a screen"
    ],
-   "status": "to do",
-   "final": 3
+   "status": "done",
+   "final": 3,
+   "note": "One clear decision, briefing below (graphics thread, d8719d46d).",
+   "after": "screens/after/office-governor.webp"
   },
   {
    "id": "office-governor-bill-waiting",
@@ -920,8 +922,10 @@
     "The left half of the page is empty for more than a screen under 'Desk file'",
     "'Draft a bill' button although a governor sends requests, not bills"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "The bill opens as a signing sheet with votes, Sign and Veto (graphics thread, d8719d46d).",
+   "after": "screens/after/office-governor-bill-waiting.webp"
   },
   {
    "id": "office-governor-later",
@@ -984,8 +988,10 @@
     "A circled '1' beside the secretary heading explains nothing",
     "Left half under 'Desk file' is empty for more than a screen"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "One matter leads, two plain answers (graphics thread, d8719d46d).",
+   "after": "screens/after/office-president-later.webp"
   },
   {
    "id": "office-former",
@@ -1396,9 +1402,10 @@
     "No search or filters here, and the tabs look different from the other People tabs",
     "At 1280 only two people show and their job lines are cut off by the bottom bar"
    ],
-   "status": "to do",
-   "final": 2.5,
-   "note": "Row cut at 1280, one line repeated on every card."
+   "status": "done",
+   "final": 3,
+   "note": "People you know first, with one true line each; the rest folded and searchable (graphics thread, d8719d46d).",
+   "after": "screens/after/people-former.webp"
   },
   {
    "id": "people-no-match",

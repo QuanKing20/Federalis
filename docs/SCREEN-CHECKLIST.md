@@ -2,11 +2,11 @@
 
 This file is made by `node tools/qa/screens/checklist.js` from `docs/screens/checklist.json`. Change the JSON, not this file.
 
-**Done: 208 of 218 screens.** Photographed and scored: 218. Known but not photographed yet: 0. The game is not finished while any screen is open.
+**Done: 212 of 218 screens.** Photographed and scored: 218. Known but not photographed yet: 0. The game is not finished while any screen is open.
 
 Scores: 4 polished, 3 good, 2 usable but weak, 1 poor, 0 broken. The score is for the worse of 1440x900 and 1280x720. "First" is the score before any work. "Final" comes from a fresh reviewer who did not do the work. A screen is done only with an after picture and a final score of 3 or more, also when its first score was already 3.
 
-Now: 0 screens score below 1, 1 from 1 to 1.5, 7 from 2 to 2.5, 210 at 3 or more.
+Now: 0 screens score below 1, 1 from 1 to 1.5, 4 from 2 to 2.5, 213 at 3 or more.
 
 Pictures were taken through the real launcher. The new-career steps were clicked through by a script pressing the shipped buttons. The other careers were started by a script and moved forward with the game's own advance button; governor, president and U.S. senator were also put in office by the script. No whole career has been played by hand for this list yet. The Portrait to Review steps of a new career are being reworked in another piece of work and are only scored here.
 
@@ -14,7 +14,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 1. **Pop-ups: File of a judge** (1.5). 
 2. **Elections: Runoff or special election** (2). 
-3. **Office: Governor, a bill to sign** (2.5). The waiting bill is fifth in the list; score again after PR 1052
+3. **Office: Governor, a busy quarter** (2.5). Two waiting bills are fifth and sixth; score again after PR 1052
 
 ## Start
 
@@ -150,12 +150,12 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Legislator, first year | [before](screens/before/office-legislator.webp) · [after](screens/after/office-legislator.webp) | 2.5 | 3 | The left list is long | done |
 | Legislator, year 4 | [before](screens/before/office-year4.webp) · [after](screens/after/office-year4.webp) | 3 | 3 | Header is crowded at 1280 | done |
 | U.S. senator | [before](screens/before/office-senator.webp) · [after](screens/after/office-senator.webp) | 2.5 | 3 | The answers start at the fold at 1280 | done |
-| Governor | [before](screens/before/office-governor.webp) | 2.5 | 3 | Score again once PR 1052 joins | to do |
-| Governor, a bill to sign | [before](screens/before/office-governor-bill-waiting.webp) | 2.5 | 2.5 | The waiting bill is fifth in the list; score again after PR 1052 | to do |
+| Governor | [before](screens/before/office-governor.webp) · [after](screens/after/office-governor.webp) | 2.5 | 3 | One clear decision, briefing below (graphics thread, d8719d46d). | done |
+| Governor, a bill to sign | [before](screens/before/office-governor-bill-waiting.webp) · [after](screens/after/office-governor-bill-waiting.webp) | 2.5 | 3 | The bill opens as a signing sheet with votes, Sign and Veto (graphics thread, d8719d46d). | done |
 | Governor, a busy quarter | [before](screens/before/office-governor-later.webp) | 2.5 | 2.5 | Two waiting bills are fifth and sixth; score again after PR 1052 | to do |
 | President | [before](screens/before/office-president.webp) | 2.5 | 3 | Score again once PR 1052 joins | to do |
 | President, a bill to sign | [before](screens/before/office-president-bill-waiting.webp) | 2.5 | 2.5 | The waiting bill is seventh; score again after PR 1052 | to do |
-| President, a busy quarter | [before](screens/before/office-president-later.webp) | 2.5 | 2.5 | Counts disagree, 14 and 13; score again after PR 1052 | to do |
+| President, a busy quarter | [before](screens/before/office-president-later.webp) · [after](screens/after/office-president-later.webp) | 2.5 | 3 | One matter leads, two plain answers (graphics thread, d8719d46d). | done |
 | Former official | [before](screens/before/office-former.webp) · [after](screens/after/office-former.webp) | 2.5 | 3 | The locked run card does not look locked | done |
 | A request told in confidence | none · [after](screens/after/unseen-18.webp) | – | 3 | A private talk fits whole at 1440 and 1280. | done |
 | A roll call you must vote on | none · [after](screens/after/unseen-19.webp) | – | 3 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
@@ -199,7 +199,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Legislator | [before](screens/before/people-legislator.webp) · [after](screens/after/people-legislator.webp) | 2.5 | 3 | Only about four rows show at 1280 | done |
 | President | [before](screens/before/people-president.webp) · [after](screens/after/people-president.webp) | 1.5 | 3 | Relationship words wrap at 1280. | done |
 | State Senate list | [before](screens/before/people-senate.webp) · [after](screens/after/people-senate.webp) | 2 | 3 | The relationship column says "No dealings yet" on every row. | done |
-| Former officials and candidates | [before](screens/before/people-former.webp) | 2 | 2.5 | Lower half is empty; the bars have no label | to do |
+| Former officials and candidates | [before](screens/before/people-former.webp) · [after](screens/after/people-former.webp) | 2 | 3 | People you know first, with one true line each; the rest folded and searchable (graphics thread, d8719d46d). | done |
 | Search with no match | [before](screens/before/people-no-match.webp) · [after](screens/after/people-no-match.webp) | 2.5 | 3 | Large blank area beside the empty result | done |
 | Year 4 | [before](screens/before/people-year4.webp) · [after](screens/after/people-year4.webp) | 1.5 | 3 | Most rows read Neutral 0. | done |
 

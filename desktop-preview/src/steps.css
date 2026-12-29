@@ -231,3 +231,5 @@ html body .op .pr #stp .pz .pz-bars span{white-space:nowrap}
 html body .op .pr #stp .pz .stat3{grid-template-columns:minmax(0,1.1fr) minmax(0,1.16fr) minmax(0,1fr) minmax(0,.88fr)!important}
 html body .op .pr #stp .pz .stat3>div{padding-right:0}
 @media(max-height:800px) and (min-width:1001px){html body .op .pr.op-step-4 #stp h2{font-size:1.86rem;line-height:1.12;margin-bottom:3px}}
+/* coming back from the review adds a third button: in a small window the bar is packed tighter, so "More" and it both fit */
+@media(max-width:1000px){html body .op .pr #wnav:has(.op-rv){gap:8px}html body .op .pr #wnav:has(.op-rv) .op-stat{display:none}html body .op .pr #wnav .op-rv{padding:10px 9px;font-size:.9rem;white-space:nowrap}html body .op .pr #wnav:has(.op-rv) #wnext{min-width:0;padding:12px 11px;font-size:.96rem;white-space:nowrap}html body .op .pr #wnav:has(.op-rv) .op-prev{padding-inline:9px;white-space:nowrap}.pr #pz-down:has(~#wnav .op-rv){margin-left:calc(var(--gap) + 85px);white-space:nowrap}}
