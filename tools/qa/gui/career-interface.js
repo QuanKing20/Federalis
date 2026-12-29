@@ -325,7 +325,7 @@ async function career(browser, scenario, probe = null) {
       );
       await click(
         page.getByRole("button", {
-          name: "Review for introduction",
+          name: "Continue to filing",
           exact: true,
         }),
         "review custom legislation",

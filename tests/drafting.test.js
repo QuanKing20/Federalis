@@ -45,7 +45,7 @@ test("a federal $400 million proposal is analyzed at national scale", () => {
 test("a private citizen sees a practice desk with no filing controls or committee claims", () => {
   const g = load(); g.run('newGame({st:"OH",pt:"D",sd:4,nm:"Pat",ix:-40,start:"citizen",pri:["edu"],se:"comp"})'); g.run("render=function(){}");
   set(g, "Practice Act", "Spend $200 million on education."); g.run("an()");
-  const h = g.run("vD()"); assert.match(h, /Practice desk/); assert.ok(!/Review for introduction/.test(h) || /disabled/.test(h.slice(h.indexOf("Review for introduction") - 80, h.indexOf("Review for introduction"))));
+  const h = g.run("vD()"); assert.match(h, /Practice desk/); assert.ok(!/Continue to filing/.test(h) || /disabled/.test(h.slice(h.indexOf("Continue to filing") - 80, h.indexOf("Continue to filing"))));
   assert.ok(!/decide whether it clears committee/.test(h)); assert.match(h, /Only a member can file a bill/); assert.match(h, /Practice count/);
   g.run("intro()"); assert.equal(g.run("G.bills.filter(b=>b.sp.id==0).length"), 0);
 });

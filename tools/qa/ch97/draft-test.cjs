@@ -26,7 +26,7 @@ for(const [w,h,seed,start] of [...panel.viewports.map(([w,h])=>[w,h,7,'office'])
   result.rejectedBlocked=await Promise.all(pages.map(async p=>await p.locator('#dbtn').isDisabled()&&await p.evaluate(()=>DR.bad.length>0)));
   for(let p of pages){await p.locator('#tx').fill(txt);await p.getByRole('button',{name:'Analyze bill',exact:true}).click();}
   const r0=await Promise.all(pages.map(state));
-  for(let p of pages)await p.getByRole('button',{name:'Review for introduction',exact:true}).click();
+  for(let p of pages)await p.getByRole('button',{name:'Continue to filing',exact:true}).click();
   const r1=await Promise.all(pages.map(state));result.reviewPure=r0.every((v,i)=>v===r1[i])&&new Set(r1).size===1;
   const bills=await a.evaluate(()=>G.bills.length);
   for(let p of pages)await p.getByRole('button',{name:'File this bill',exact:true}).click();

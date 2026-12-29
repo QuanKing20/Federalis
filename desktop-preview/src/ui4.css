@@ -4589,3 +4589,35 @@ html[data-graphics-sprint="1"] body .shell #main-content#main-content[data-scree
 }
 /* Press in a narrow window: the paper tabs get a row of their own under the title */
 @media(max-width:900px){html body #main-content#main-content[data-screen="News"] header.scene.editorial-hero:is(header,#_#_#_){margin-bottom:50px!important}}
+
+/* 1229 play-through: a hearing's witnesses could not be read on the bill paper (dark ink on dark boxes) */
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc .wt:is(label,#_#_#_#_#_){background:#fff!important;border:1px solid #cbb88a!important;border-radius:8px!important;padding:12px 14px!important;color:#2a2218!important;line-height:1.45!important}
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc .wt:is(label,#_#_#_#_#_):hover{border-color:#8a6a1f!important}
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc .wt:is(label,#_#_#_#_#_):has(input:checked){background:#f6e7bd!important;border-color:#8a6a1f!important;box-shadow:inset 0 0 0 1px #8a6a1f!important}
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc .wt input:is(input,#_#_#_#_#_){appearance:auto!important;color-scheme:light!important;accent-color:#1c2f45!important;width:18px!important;height:18px!important;background:#fff!important;vertical-align:-3px!important}
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc .wt b:is(b,#_#_#_#_#_){font-size:15.5px!important}
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc .wt small:is(small,#_#_#_#_#_){font-size:14px!important;color:#4a3d28!important}
+/* the party letter stays white on its red, blue or plum tile */
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc .pb:is(span,#_#_#_#_#_){color:#fff!important}
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc .wt .wt-s:is(small,#_#_#_#_#_#_#_){display:block!important;margin:4px 0 0!important;font-weight:600!important}
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc .wt .wt-s.up:is(small,#_#_#_#_#_#_#_){color:#1f6038!important}
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc .wt .wt-s.dn:is(small,#_#_#_#_#_#_#_){color:#8d2f28!important}
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc .wt br{display:none}
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc .wt .wt-s+br+small:is(small,#_#_#_#_#_#_#_){display:block!important;margin-top:3px!important}
+@media(min-width:1000px){html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .cmp-top>.n:has(>.wt:nth-of-type(4)):is(div,#_#_#_#_#_){grid-template-columns:1fr 1fr!important}}
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc .wt .wt-s i.wt-w:is(i,#_#_#_#_#_#_#_#_){color:#8a4b00!important;font-style:normal!important}
+html body .shell #main-content#main-content[data-screen="Legislature"] .ch70-work .bc .wt .wt-s i:is(i,#_#_#_#_#_#_#_){font-style:normal!important;color:#4a3d28!important}
+/* two columns: the long list of groups runs down the left, the two lists of people share the right, so no corner stays empty */
+@container bill-work (max-width:1075px) and (min-width:720px){
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp .cmp-col:nth-child(2):not(:nth-last-child(2)){grid-column:1;grid-row:2/span 2}
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp .cmp-col:nth-child(3):not(:nth-last-child(2)){grid-column:2;grid-row:2}
+ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content .ch70-work .cmp .cmp-col:nth-child(4){grid-column:2;grid-row:3}}
+html body .shell #main-content#main-content[data-screen="Legislature"] .bc .bc-new:is(p,#_#_#_#_#_){margin:8px 0!important;padding:7px 11px!important;border-radius:6px!important;background:#1f6038!important;color:#fff!important;font:600 14.5px/1.4 var(--sans)!important}
+/* the five stages of a bill stay on one line in a narrow card */
+html body .shell #main-content#main-content[data-screen="Legislature"] .bc>.stg:is(div,#_#_#_#_#_){flex-wrap:nowrap!important}
+html body .shell #main-content#main-content[data-screen="Legislature"] .bc>.stg>span:is(span,#_#_#_#_#_){flex:1 1 auto!important;min-width:0!important;padding-left:4px!important;padding-right:4px!important;letter-spacing:0!important;text-transform:none!important;font-size:13px!important;white-space:nowrap!important}
+/* two people to choose between: names, wants and buttons line up side by side */
+html body .shell #main-content#main-content .pp-c .pp-top:is(div,#_#_#_){min-height:84px!important}
+html body .shell #main-content#main-content .pp-c .pp-go:is(button,#_#_#_){margin-top:0!important}
+/* one gold button leads on; the copy beside the text is the quiet one */
+html body .shell #main-content#main-content #dbtn2#dbtn2:is(button,#_#_#_){background:#fffaf0!important;color:#2a2218!important;border:1px solid #8a6a1f!important;box-shadow:none!important}

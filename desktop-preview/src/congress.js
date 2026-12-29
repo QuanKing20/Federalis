@@ -564,17 +564,19 @@ const sessName=b=>b.lvl=="F"?"Congress":"legislative session";
 function dyingCheck(b){if(b.sp.id!=0||b.req||b.st!="committee"||b.dn||!(b.age>=2)||dieIn(b)>3||typeof dyingNote!="function")return;
  if(b.hn?b.hnq===G.n.q:b.hd)return;const C=cmte(b.ch,b.cm);dyingNote(b,who(C.chair),C)}
 const dieIn=b=>b.hn?Math.max(1,9-(b.age||0)):Math.min(sessLeft(b),Math.max(1,9-(b.age||0)));
-function procTick(){G.slots={};
+// A hearing and the committee vote can fall in one quarter. The card that says "markup is next" is then about something already settled.
+function objPast(b){if(b.st=="committee"||b.sp.id!==0)return;for(const i of G.inbox||[])if(i.st==="open"&&i.key==="obj"+b.id){i.st="expired";i.end=G.n.q;i.res=b.st=="calendar"?"The committee has already reported the bill.":"The committee has already voted."}}
+function procTick(){G.slots={};G.cv=null; /* a meeting belongs to the quarter it was held in */
  // the floor managers work their chambers before the leaders count: a commitment won here is in the tally the leader reads
  for(const b of G.bills)if(b.st=="calendar"&&b.carry)carryWhip(b,b.ch);
  dischargeStep();
  CHALL.forEach(schedule);
  for(const b of [...G.bills]){sessMark(b);if(b.st=="committee"&&!b.hn&&sessEnded(b)){kill(b,b.ch,`The ${sessName(b)} ended with the bill still in the ${(cmte(b.ch,b.cm)||{nm:"committee"}).nm} Committee without a hearing; a bill that has not been heard when the session ends dies and must be filed again.`);continue}
-  if(b.st=="committee"){b.age++;stepCommittee(b);dyingCheck(b)}else if(b.st=="calendar"){if(b.sched)floor(b);else if(b.fv&&b.fv>G.n.q){}else{b.cal++;if(b.cal==1||b.cal==5)log(b,b.ch,"calendar",`${b.fv?"Taken off the floor schedule":"Not scheduled"}: ${leaderWhy(b)}`);if(b.cal==1&&b.idle&&typeof calendarNote=="function")calendarNote(b);if(b.cal>8)kill(b,b.ch,`Never reached the floor: ${leaderWhy(b)}`)}}
+  if(b.st=="committee"){b.age++;stepCommittee(b);dyingCheck(b);objPast(b)}else if(b.st=="calendar"){if(b.sched)floor(b);else if(b.fv&&b.fv>G.n.q){}else{b.cal++;if(b.cal==1||b.cal==5)log(b,b.ch,"calendar",`${b.fv?"Taken off the floor schedule":"Not scheduled"}: ${leaderWhy(b)}`);if(b.cal==1&&b.idle&&typeof calendarNote=="function")calendarNote(b);if(b.cal>8)kill(b,b.ch,`Never reached the floor: ${leaderWhy(b)}`)}}
   else if(b.st=="conference")conference(b);else if(b.st=="exec")execStep(b)}
  mergeTwins()
  pruneOtherStateLaws()
- const keep=[];for(const b of G.bills){if(b.st=="dead"||b.st=="law"){delete b.ver;G.done.unshift(b)}else keep.push(b)}G.bills=keep;if(G.cv&&(!G.bills.some(b=>b.id===G.cv.bid)||!who(G.cv.mid)))G.cv=null;for(const b of G.done.slice(60))G.arch.unshift(slimB(b));G.done=G.done.slice(0,60);if(G.arch.length>800)G.arch.length=800;
+ const keep=[];for(const b of G.bills){if(b.st=="dead"||b.st=="law"){delete b.ver;G.done.unshift(b)}else keep.push(b)}G.bills=keep;for(const b of G.done.slice(60))G.arch.unshift(slimB(b));G.done=G.done.slice(0,60);if(G.arch.length>800)G.arch.length=800;
  voidDeals();
  for(const k in G.act){const id=+k.slice(1);if(!G.bills.some(b=>b.id==id))delete G.act[k]}}
 const slimB=b=>({id:b.id,t:b.t,sp:b.sp,st:b.st,why:b.why,q0:b.q0,lvl:b.lvl,org:b.org,hist:b.sp.id==0?b.hist:b.hist.filter(e=>/passage|law|veto|override|dead/.test(e.ev)),hr:b.sp.id==0?b.hr:undefined,p:b.p,rc:[],slim:1});

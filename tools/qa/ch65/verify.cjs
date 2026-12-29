@@ -407,7 +407,7 @@ async function runAxe(p) {
       const b0 = await p.evaluate(() => JSON.stringify([G, R]));
       await p.locator("main.view button").filter({ hasText: "Analyze bill" }).click(); await p.waitForTimeout(450);
       const b1 = await p.evaluate(() => JSON.stringify([G, R]));
-      await p.locator("main.view button").filter({ hasText: "Review for introduction" }).click(); await p.waitForTimeout(450);
+      await p.locator("main.view button").filter({ hasText: "Continue to filing" }).click(); await p.waitForTimeout(450);
       const fileBtn = p.locator("main.view button, .drawer button").filter({ hasText: /^File this bill$/ }).first();
       let filed = false;
       if (await fileBtn.count()) { await fileBtn.click(); await p.waitForTimeout(500); filed = (await p.evaluate(() => JSON.stringify([G.bills, G.R]))) !== JSON.stringify([JSON.parse(b1)[0].bills, JSON.parse(b1)[1]]); }

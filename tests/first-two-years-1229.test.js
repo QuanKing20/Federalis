@@ -1,0 +1,69 @@
+"use strict";
+// Faults found by playing one new career from the start menu for two in-game years (docs/screens/play-notes-1229.md).
+const test = require("node:test"), assert = require("node:assert/strict");
+const load = require("../tools/qa/play/preview-load").previewLoader();
+const text = h => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+function game() { const g = load(); g.run(`render=()=>{};newGame(${JSON.stringify({ st: "OH", pt: "D", sd: 7, nm: "Ruth Delgado", start: "office", age: 32, se: "comp" })});G.intro=0;MN.on=0;G.mm=[]`); return g; }
+// files a small, popular bill the way the Drafting desk does
+function filed() { const g = game(); g.run(`TXT="Give a tax credit of $200 to every veteran.";globalThis.B=(()=>{const n=G.bills.length,b=mkB("Veterans credit",parse(TXT,h0()).P,{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,"SH",false);return b})()`); return g; }
+test("filing a bill says so and names the first stop", () => {
+  const g = game(); g.run(`TXT="Give a tax credit of $200 to every veteran.";TTL="";an();DRC=1;intro()`);
+  const card = () => text(g.run("bCard(G.bills.find(b=>b.sp.id===0))")); assert.match(card(), /Filed\. It goes to the .+ Committee first\./);
+  g.run("G.n.q++"); assert.doesNotMatch(card(), /Filed\. It goes/);
+});
+test("a card that says markup is next goes away when the committee votes in the same quarter", () => {
+  const g = filed(); g.run(`B.st="calendar";post("obj",{key:"obj"+B.id,bill:B.id,t:"Objections",body:"x",why:"Markup is next.",dl:1,opts:[{id:"ok",l:"Proceed to markup"}]});objPast(B)`);
+  const i = JSON.parse(g.run(`JSON.stringify(G.inbox.find(i=>i.key==="obj"+B.id))`)); assert.equal(i.st, "expired"); assert.match(i.res, /already reported/);
+  g.run(`B.st="committee";G.inbox=[];post("obj",{key:"obj"+B.id,bill:B.id,t:"Objections",body:"x",why:"Markup is next.",dl:1,opts:[]});objPast(B)`);
+  assert.equal(g.run(`G.inbox[0].st`), "open", "while the committee still has the bill the card stays");
+});
+test("a meeting ends with its quarter", () => {
+  const g = filed(); g.run(`const m=members("SH").find(m=>!m.P);G.cap=4;talk(m.id,B.id)`); assert.ok(g.run("!!G.cv"), "the meeting is on");
+  g.run("tick(1)"); assert.equal(g.run("G.cv"), null);
+});
+test("a vote the leader called off is not on the calendar for this quarter", () => {
+  const g = filed(), q = () => g.run(`calendar().filter(e=>e.k==="floor").length`);
+  g.run(`B.st="calendar";B.fv=G.n.q+1`); assert.equal(q(), 1); g.run("B.fv=G.n.q"); assert.equal(q(), 0);
+});
+test("a bill the committee has just reported is not said to be refused by the leader", () => {
+  const g = filed(), why = () => g.run("pathOf(B).L.join(' ')");
+  g.run(`B.st="calendar";B.cal=0;delete B.sc`); assert.match(why(), /just sent it here\. .+ decides next quarter/); assert.doesNotMatch(why(), /0% of the majority/);
+  g.run(`B.cal=1;B.sc={lv:-.4,ym:.3,all:.4}`); assert.match(why(), /did not schedule it .*30% of the majority caucus/);
+});
+test("promises on a bill say who promised whom, and a promised Yea is not called leaning", () => {
+  const g = filed(); g.run(`globalThis.M=members("SH").find(m=>!m.P);G.cap=4;talk(M.id,B.id);chGive(M,B)`);
+  assert.match(g.run("convoH()"), /Promised you a Yea/);
+  assert.match(text(g.run("campaign(B)")), /promised you a Yea on this bill/);
+});
+test("the next campaign for a seat you hold begins; you did not open it", () => {
+  const g = game(); g.run("tick(1)"); const t = g.run("(G.camp.log||[]).map(l=>l.t).join('|')");
+  assert.match(t, /the campaign for your seat in 2028 begins/); assert.doesNotMatch(t, /you open a campaign/);
+});
+test("a settled case names the department, not its head", () => {
+  const g = game(); const t = g.run(`(()=>{const out=[];for(const id of ["wel","inf","hlt"])out.push(agDp("S",id));return out.join("|")})()`);
+  assert.doesNotMatch(t, /Commissioner|Director/); assert.match(t, /^state Department of /);
+  assert.ok(!require("node:fs").readFileSync(require.resolve("../desktop-preview/src/stories.js"), "utf8").includes("s case at ${AGT"), "the record names the office");
+});
+test("the bottom bar never cuts a bill title at a comma inside a number", () => {
+  const src = require("node:fs").readFileSync(require.resolve("../desktop-preview/src/ui.js"), "utf8"), m = /nxtT=nxt\?(nxW\(nxt\.t\)[^:]+):null/.exec(src); assert.ok(m);
+  const cut = t => Function("nxW", "nxt", "return " + m[1])(x => x, { t });
+  assert.equal(cut("Hearing on Build 500 homes at $200,000 each"), "Hearing on Build 500 homes at $200,000 each"); assert.equal(cut("General election, November 2028"), "General election");
+});
+test("witness cards say in plain words whose side they take", () => {
+  const g = filed(); g.run("B.hd=G.n.q+1;B.hn=0"); const h = g.run("campaign(B)");
+  assert.ok((h.match(/class="wt"/g) || []).length >= 2, h.slice(0, 300)); assert.match(text(h), /Speaks for it|Speaks against it|Takes no side/); assert.doesNotMatch(text(h), /claims the projections do not support|unemployment \+?0\.0 points, poverty \+?0\.0/);
+});
+test("lunch with a colleague tells you what wins their vote", () => {
+  const g = game(); g.run(`globalThis.M=members(pch()).filter(m=>!m.P);globalThis.out="";dlHelloAct({mid:M[0].id,m2:M[1].id},"yes",M[0],null,t=>{out=t})`);
+  assert.match(g.run("out"), /You sat down with .+What wins their vote: [a-z]/); assert.ok(g.run("out").toLowerCase().includes(g.run("CHT[chType(M[0])].want").toLowerCase()));
+});
+test("a party does not pull its member back from a bill the party itself backs", () => {
+  const g = game(), r = JSON.parse(g.run(`(()=>{const o={pressed:0,wrong:0,backed:0};for(const [i,t] of ["Give a tax credit of $200 to every veteran.","Raise the minimum wage by $3.","Spend $400 million on welfare.","Cap rent increases at 3%."].entries())for(let k=0;k<12;k++){const b=mkB("T"+i+k,parse(t,h0()).P,{id:0,p:"D"},h0(),5000+i*50+k);fileBill(b,"SH",false);const R=members("SH").filter(m=>!m.P&&m.p==="R"),z=bv(b,b.p),yes=R.filter(m=>vote(m,z)>0).length,back=yes*2>R.length;if(back)o.backed++;for(const m of R){b.cmt={};b.cmt[m.id]=1;const x=chBreaks(m,b);if(x&&/pressing them/.test(x.t)){o.pressed++;if(back)o.wrong++}}}return JSON.stringify(o)})()`));
+  assert.ok(r.backed > 0 && r.pressed > 0, "both kinds of bill were tried: " + JSON.stringify(r)); assert.equal(r.wrong, 0);
+});
+test("the card for a race two years away waits; the count on a draft says how many are undecided", () => {
+  const g = game(); g.run("for(let i=0;i<12&&G.n.q<7;i++){tick(1);if(G.en){G.en=null}}"); assert.equal(g.run("G.n.q"), 7);
+  if (!g.run("!!G.camp")) return assert.ok(g.run("G.off<0"), "no campaign only when the seat was lost");
+  assert.ok(g.run("G.camp.yr>=2030")); assert.equal(g.run(`G.inbox.filter(i=>i.key==="behind"+G.camp.id).length`), 0);
+});
+test("an earlier answer that ends in a quotation gets no second full stop", () => { const g = game(); assert.equal(g.run("cxmEnd('She says: “It adds up.”')"), "She says: “It adds up.”"); assert.equal(g.run("cxmEnd('Done')"), "Done."); });
