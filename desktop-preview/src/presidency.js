@@ -38,6 +38,8 @@ function pgBody(s,g,c){const n=G.n,id=s.d.st,st=sn(id),same=g.p===(G.prs&&G.prs.
  const who_=`${g.p==="D"?"Democratic":g.p==="R"?"Republican":"Independent"} Gov. ${g.nm} is on the line.`,
   ties=c.k==="den"?" The governor has not forgotten the refusal.":rl>=15?` The governor ${relLbl(g)}.`:rl<=-15?` The governor ${relLbl(g)}.`:"";
  return`${first} ${who_} ${same?"They share your party and expect to be heard.":"They belong to the other party, and any answer will be read on both sides."}${ties}`}
+// how far unemployment has moved since the governor called
+const pgvDu=du=>du?`${du>0?"up":"down"} ${f1(Math.abs(du))} point${Math.abs(du)===1?"":"s"} since the call`:"the same as when they called";
 STY.pgv={gap:6,title:s=>`${sn(s.d.st)}’s governor is on the line`,
  scan(){if(!PDF||!PRESD()||G.n.q<3)return[];const o=[];for(const id in G.S){if(id===G.home&&false)continue;const g=sxGov(id);if(!g||g.P)continue;const c=pgCause(id);if(!c)continue;
   o.push({key:"pgv"+id,sc:G.home,w:c.w,cool:10,go:()=>STY.pgv.mk(id,c)})}return o},
@@ -50,8 +52,8 @@ STY.pgv={gap:6,title:s=>`${sn(s.d.st)}’s governor is on the line`,
   if(!d.res&&(s.ign>0||age>=3)){d.res="none";d.rq=G.n.q;remember(g,"slight",-3.5,`you did not return their call about ${sn(d.st)}`,0);pub("federalism",-.4,`You did not return the call from ${sn(d.st)}’s governor`);
    if(hn(g.id,G.n.q+d.st.length)<(g.p===G.prs.p?.25:.6))sxCover(s,`Gov. ${g.nm} says Washington never called back`,`${sn(d.st)}’s governor says the White House ignored the state while ${d.ck==="jobs"?"jobs disappeared":d.ck==="bills"?"the bills piled up":"repairs went unpaid"}.`);
    sxLog(s,"The White House never answered.")}
-  if(d.res&&d.rq!=null&&G.n.q-d.rq>=(d.res==="none"?1:2)){const z=G.S[d.st],du=+(z.u-d.u0).toFixed(1),line=d.res==="none"?`${sn(d.st)} was left to manage on its own. Unemployment is ${f1(z.u)}% (${du>0?"up":"down"} ${f1(Math.abs(du))} point${Math.abs(du)===1?"":"s"} since the call).`:
-    `${sn(d.st)}’s unemployment rate is ${f1(z.u)}% (${du>0?"up":"down"} ${f1(Math.abs(du))} point${Math.abs(du)===1?"":"s"} since the call). Gov. ${g.nm} ${relLbl(g)}.`;
+  if(d.res&&d.rq!=null&&G.n.q-d.rq>=(d.res==="none"?1:2)){const z=G.S[d.st],du=+(z.u-d.u0).toFixed(1),line=d.res==="none"?`${sn(d.st)} was left to manage on its own. Unemployment is ${f1(z.u)}% (${pgvDu(du)}).`:
+    `${sn(d.st)}’s unemployment rate is ${f1(z.u)}% (${pgvDu(du)}). Gov. ${g.nm} ${/betrayed|has not|has met/.test(relLbl(g))?"":"is "}${relLbl(g).replace(/^close ally/,"a close ally")}.`;
    chron(g,d.res==="none"?`Called the White House about ${sn(d.st)} and got no answer`:`Dealt with the White House over ${sn(d.st)}`);sxEnd(s,line)}},
  ask(s){const d=s.d,g=who(s.cast.g.id);if(!PRESD()||d.res||!g)return null;const sec=agOf("F",pgSec(d.ck)),h=sec&&headOf(sec),opts=[];
   opts.push({id:"grant",l:`Send a federal grant (${usdM(d.amt)})`});

@@ -20,7 +20,7 @@ function dkPick(orig){const v=dkOn();return v&&G&&G.me&&!dkCit()?()=>dkRoot(v):o
 function dkSel(k){DKS=k;if(typeof chxClear=="function")chxClear();render();if(typeof document==="undefined"||!document.querySelector)return;
  const c=document.querySelector(".dk-read");if(!c||!c.getBoundingClientRect)return;
  const r=c.getBoundingClientRect(),hd=document.querySelector(".top"),ft=document.querySelector(".statusbar"),top=hd?hd.getBoundingClientRect().bottom:0,bot=ft?ft.getBoundingClientRect().top:innerHeight;
- if(r.top<top||(r.bottom>bot&&r.top>top+80)){c.style.scrollMarginTop=Math.round(top+12)+"px";c.scrollIntoView({block:"start",behavior:"auto"})}}
+ if(r.top<top||(r.bottom>bot&&r.top>top+80)){const m=c.closest&&c.closest(".main"),pad=m?parseFloat(getComputedStyle(m).scrollPaddingTop)||0:0;/* the page already keeps room for the bar at the top; asking for it twice left the card half way down */c.style.scrollMarginTop=Math.max(0,Math.round(top+12-pad))+"px";c.scrollIntoView({block:"start",behavior:"auto"})}}
 
 // ---------- shared pieces ----------
 function dkIdentity(){

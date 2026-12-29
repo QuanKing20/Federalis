@@ -91,3 +91,12 @@ test("small wording: tax totals, approval labels, zero growth, lawsuits and stat
   const lab = J(g, "OFFICE_DRIVER"); for (const k of used) assert.ok(k in lab || ["scandal"].includes(k), `"${k}" has a plain label`); assert.ok(used.size > 20);
   assert.equal(E(g, 'ctSays({claim:"ultra",src:"order",lv:"F"})'), "that it goes further than Congress allowed"); for (const k of J(g, "Object.keys(CLAIM)")) assert.match(E(g, `ctSays({claim:"${k}",src:"law",lv:"S"})`), /^that it (?!is an? )/);
 });
+
+test("a year in the White House and a call that was answered are told in whole sentences", () => {
+  const g = start(2); call(g);
+  // the line in the quarter report: every way a governor can feel about the President, and a rate that did not move
+  for (const rel of [45, 20, 0, -10, -25, -60]) for (const du of [0, 1, -.3]) {
+    const t = E(g, `(()=>{const s=sxOpen().find(x=>x.k==="pgv"),d=s.d,g=who(s.cast.g.id),z=G.S[d.st];g.rel=${rel};g.bt=0;g.mem=[{q:G.n.q,k:"help",w:1,t:"x"}];d.res="fund";d.rq=G.n.q-3;d.u0=z.u-(${du});s.log=[];STY.pgv.step(s);const L=s.log.map(x=>x.t).join(" ")+" "+(s.end||"")+" "+(s.o||"");s.open=1;d.res=0;return L})()`);
+    assert.match(t, /Gov\. [A-Z][^.]* (?:is |feels |has not )/, t); assert.doesNotMatch(t, /0\.0 point/, t); if (!du) assert.match(t, /the same as when they called/);
+  }
+});

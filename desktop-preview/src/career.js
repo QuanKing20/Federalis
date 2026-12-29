@@ -262,7 +262,7 @@ function seasonTick(){try{const C=G.camp,me=G.me;if(!C||C.dead||!me||G.off<0||G.
   post("camp",{key:"season"+C.id,sub:"season",race:C.id,pri:16,dl:2,t:k==="pres"&&G.off===2?`${yr}: will you seek a second term?`:`Campaign season: ${yr} ${k==="pres"?"presidential election":KN[k]?kr(k)+" ":""}election`,
    body:`${k==="pres"&&G.off===2?`${yr} is an election year. Your party expects you to run again, and you are entered unless you say no.`:`${yr} is an election year and ${same?"your seat is on the ballot":`you are running for ${kn(k)}`}.`} ${C.ph==="prim"?"A primary comes first. ":""}${when}\n${seasonPoll(f)}${line?"\n"+line:""}\n${same?`At stake: another term. A loss ends your time as ${OFF()} when the new term begins.`:`This race is for another office. ${calNext(own1,null,yr)===yr?`Your own term as ${OFF()} ends when the new one begins, so a loss leaves you out of office.`:`If you lose, you stay ${OFF()} until your term ends.`}`} ${slots}${G.cash<=0?" The fund is empty, so raising money comes first.":""}`,
    why:"Campaign work happens in the quarters before the election and most of it fades each quarter. Headquarters shows the poll, the race and every campaign action.",
-   opts:k==="pres"&&G.off===2?[{id:"hq",l:"Run again: open campaign headquarters"},{id:"sit",l:"Do not run again"},{id:"later",l:"Decide later"}]:[{id:"hq",l:"Open campaign headquarters"},{id:"later",l:"Not now"}]});return}
+   opts:k==="pres"&&G.off===2?[{id:"hq",l:"Run again: open campaign headquarters"},{id:"norun",l:"Do not run again"},{id:"later",l:"Decide later"}]:[{id:"hq",l:"Open campaign headquarters"},{id:"later",l:"Not now"}]});return}
  if(!st||st.lab==="ahead"){if(st)C.bw={g:st.g,l:st.lab,q:G.n.q};return}
  const was=C.bw||null,open=G.inbox.find(i=>i.st==="open"&&i.key==="behind"+C.id),opp=f.on,
   nums=f.p&&!(f.p.opp<10&&f.p.und>25)?`: ${f.p.you}% to ${f.p.opp}%`:"",head=st.lab==="trail"?`You trail ${opp}${nums}`:`Too close to call against ${opp}${nums}`,
@@ -354,7 +354,7 @@ function rsFavor(it,oid,m,done){if(!m||m.P||m.out?.how==="died")return done("The
 // Whether the player, who holds a seat, can still step back from a campaign for another office to their own seat: filing for it must still be open.
 function ownSeatOpen(C){try{return!!(C&&C.k!=="seat"&&[0,3,4,5].includes(G.off)&&typeof filingOpen==="function"&&filingOpen()&&(avail("seat",C.yr)||{}).ok)}catch(e){return false}}
 function seasonAct(it,oid){const done=t=>{it.st="done";it.res=t;it.end=G.n.q};if(oid==="own"){const why=setRun("seat");done(why?why:"You went back to your own seat.");return}
- if(oid=="sit"){done("You opened the decision not to run again.");tab="Elections";PRO=null;return cdAsk("none")} // the ordinary two-step decision: what it means first, then confirm
+ if(oid=="norun"){done("You opened the decision not to run again.");tab="Elections";PRO=null;return cdAsk("none")} // the ordinary two-step decision: what it means first, then confirm
  if(oid=="hq"){done("You opened campaign headquarters.");tab="Elections";PRO=null;return render()}
  if(oid=="later"){done("You left the campaign for now. Campaign work only counts in the quarter you do it.");return render()}}
 function campAct(it,oid){if(it.st!=="open")return;if(it.sub==="season"||it.sub==="behind")return seasonAct(it,oid);const C=G.camp,me=G.me,done=t=>{it.st="done";it.res=t;it.end=G.n.q};

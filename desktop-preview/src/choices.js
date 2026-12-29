@@ -9,7 +9,7 @@
 // What the answer does in the world comes first: jobs, agencies, reserves, laws, and the question the matter is about (outlook.js).
 // Limits: who minds and who gains is read at once. Votes and signatures are the exception: the roll call or the signing is held on
 // the copy, because that is when people react to it. How a matter ends is foreseen only for the kinds outlook.js names, in words and as things stand.
-const CXN=3,CXC=new Map(),CXNAV=new Set(["go","bill","talk","signask","hq","ok"]);// "ok" (Noted) only puts a notice away: it decides nothing, so it gets no consequences
+const CXN=3,CXC=new Map(),CXNAV=new Set(["go","bill","talk","signask","hq","ok","norun"]);// "norun" opens the two-step decision not to run again, which says what it means; "ok" (Noted) only puts a notice away: it decides nothing, so it gets no consequences
 let CXNO="",CXR=null,CXPRE=null,CXDRY=0,CXSIG="",CXT=0;
 
 // ---------- reading a game: light, no writes ----------
