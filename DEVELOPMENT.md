@@ -15,6 +15,11 @@
 - The House race offered first is the open seat that suits the player best (`bestOpen`, contest.js), not the sitting member at home. `sitSay` (candidacy.js) says who is in the way, on the office page and again before filing. Nothing is blocked. For an open seat `primFore` shows about where the player stands in the primary, what holds them back and what to do in time.
 - Any friendly colleague can be asked for an endorsement (`endTargets`, `collV`, career.js); each further one adds less, five at most in a race and 1.15 in all; `endNote` says how many friends are left out, and the opened list stays open (`endFoldTog`). Test: `tests/endorse-colleagues.test.js`.
 - House seats come open near the real 9.9% from the start of new careers (`G.opn`, `tenGap`); older careers are unchanged. Sources, odds by kind of race and simplifications: `docs/research/moving-up.md`. Test: `tests/open-seat-step-up.test.js`.
+## 2026-12-29: department heads old enough for the careers behind them (`life.js`)
+
+- `LFJ` now has an age for the 37 jobs that department heads, nominees and judges come from, the presidency's lists included. A new job on any of those lists needs a line there; `life-stories.test.js` draws nominees and fails without one.
+- Court nominees are fitted after their job is chosen; "retired" constituents are at least 62 (`lifeRest`). Sources and judgments: docs/research/life-stories.md, "Senior posts".
+
 ## 2026-12-29: department heads keep their faces (`casting.js`)
 
 - Department heads get a painting while 35 that suit them are free (`CAST.HEAD`); the Office's closest and coolest colleague and new nicknames stop at 85 (`CAST.STRANGER`). Before, one limit of 70 left most cabinets as initials by year 12. Figures: docs/research/portrait-casting.md.
