@@ -545,7 +545,7 @@ const LGX = (() => {
     const p = projected(b, st.ch);
     const total = Math.max(1, p.tot), yp = p.y / total * 100, up = p.u / total * 100, np = p.n / total * 100;
     const short = p.need - p.y;
-    const blocs = (() => { try { return typeof coalOf === "function" ? coalOf(b) : []; } catch (e) { return []; } })();
+    const blocs = (() => { try { return typeof coalOf === "function" ? coalOf(b,true) : []; } catch (e) { return []; } })();
     const fm = f => (typeof FNAME === "function" ? FNAME(f) : String(f));
     return `<section class="lgx-panel lgx-floor" aria-label="${p.committee ? "Committee count" : "Floor count"}">
       <header class="lgx-panel-head"><h2>${p.committee ? "Committee count" : "Floor count"}</h2><span class="lgx-stage s-${E(b.st)}">${E(stageName(b))}</span></header>
@@ -554,7 +554,7 @@ const LGX = (() => {
       <div class="lgx-b-whip" role="img" aria-label="${p.y} likely yea, ${p.u} undecided, ${p.n} likely nay of ${p.tot} seats">${p.y ? `<span class="y" style="width:${yp}%"></span>` : ""}${p.u ? `<span class="u" style="width:${up}%"></span>` : ""}${p.n ? `<span class="n" style="width:${np}%"></span>` : ""}</div>
       <dl class="lgx-b-counts"><div><dt>Likely yea</dt><dd>${p.y}</dd></div><div><dt>Undecided</dt><dd>${p.u}</dd></div><div><dt>Likely nay</dt><dd>${p.n}</dd></div><div><dt>Needed</dt><dd>${p.need}</dd></div></dl>
       <p class="lgx-b-verdict ${short <= 0 ? "ok" : "warn"}">${short <= 0 ? `Projected to pass with ${p.y - p.need} to spare.` : `Short by ${short} vote${short === 1 ? "" : "s"}${p.u ? `, with ${p.u} undecided` : ""}.`} <small>Projection from current positions, not a recorded result.</small></p>
-      ${blocs.length ? `<div class="lgx-b-blocs"><h4>Coalition blocs</h4>${blocs.map(x => `<div class="lgx-b-bloc"><div class="lgx-b-bloc-t"><b>${E(fm(x.f))}</b><small>${x.y} Yea · ${x.u} undecided · ${x.n} Nay</small>${x.con ? `<p>Most cited concern (${x.cn}): “${E(x.con)}”</p>` : ""}</div>${st.mine && x.w ? `<button type="button" class="lgx-btn secondary small" onclick="talk(${x.w.m.id},${b.id})" title="Talk to the member of this bloc closest to yes">Talk</button>` : ""}</div>`).join("")}</div>` : ""}
+      ${blocs.length ? `<div class="lgx-b-blocs"><h4>Coalition blocs</h4>${blocs.map(x => `<div class="lgx-b-bloc"><div class="lgx-b-bloc-t"><b>${x.f?E(fm(x.f)):"Everyone else"}</b><small>${x.y} Yea · ${x.u} undecided · ${x.n} Nay</small>${x.con ? `<p>Most cited concern (${x.cn}): “${E(x.con)}”</p>` : ""}</div>${st.mine && x.w ? `<button type="button" class="lgx-btn secondary small" onclick="talk(${x.w.m.id},${b.id})" title="Talk to the member of this bloc closest to yes">Talk</button>` : ""}</div>`).join("")}</div>` : ""}
       <div class="lgx-floor-acts"><button type="button" class="lgx-btn secondary small" onclick="HM='b${b.id}';render()">Show likely vote on seats</button>${st.mine && G.foc !== b.id && ["committee", "calendar"].includes(b.st) ? `<button type="button" class="lgx-btn small" onclick="focusBill(${b.id})">Open campaign</button>` : ""}</div>
     </section>`;
   }

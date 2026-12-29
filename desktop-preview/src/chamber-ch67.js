@@ -157,7 +157,14 @@
         <section>${people ? `<h4>${face && !pair ? "Also in it" : "Who is in it"}</h4><div class="sty-cast">${people}</div>` : stake ? `<h4>What is at stake</h4><p>${E(stake)}</p>` : ""}</section></div>${people && stake ? `<section class="sty-stake"><h4>What is at stake</h4><p>${E(stake)}</p></section>` : ""}${sxPartH(s)}${typeof sxHomeH === "function" ? sxHomeH(s) : ""}`;
       // the question often opens with the words the card already begins with: said once
       const why0 = String(s.why || "").replace(/\s+/g, " ").trim(); if (why0) for (const q of a.querySelectorAll("p:not(.sty-why)")) { const t = q.textContent.replace(/\s+/g, " ").trim(); if (t.length > 60 && why0.includes(t)) q.remove(); }
-      const go1 = a.querySelector(".sty-go"); if (go1) go1.addEventListener("click", () => { tab = "Office"; PRO = null; dkSel("s" + s.id); });
+      const go1 = a.querySelector(".sty-go"); if (go1) go1.addEventListener("click", () => { tab = "Office"; PRO = null; dkSel("s" + s.id);
+        const action = document.querySelector(".dk-read .opts button:not([disabled])");
+        if (action) {
+          action.focus({ preventScroll: true });
+          const rect = action.getBoundingClientRect(), hd = document.querySelector(".top"), ft = document.querySelector(".cmd");
+          if (rect.top < (hd ? hd.getBoundingClientRect().bottom : 0) || rect.bottom > (ft ? ft.getBoundingClientRect().top : innerHeight)) action.scrollIntoView({block:"center"});
+        }
+      });
       const hr = a.querySelector(".sty-here"); if (hr) hr.addEventListener("toggle", () => { ANS = hr.open ? s.id : ANS === s.id ? null : ANS; });
       try { const pm = face; /* the adviser card shows its people as choices, not as a plate */ if (pm) { a.classList.add("has-face"); const fb = el("button", "lnk ch67-face"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile")); fb.setAttribute("onclick", "openPro(" + pm.id + ")"); const pm2 = ["pcl", "pcn"].includes(s.k) ? Object.values(s.cast || {}).filter(c => c.k == "p" && who(c.id) && c.id != pm.id).map(c => who(c.id))[0] : null; /* a fight between two people shows both faces */ fb.innerHTML = pm2 ? `<span class="ch67-pair">${portrait(pm, 96)}${portrait(pm2, 96)}</span>` : `${portrait(pm, 180)}<span class="sty-cap"><b>${E(pm.nm)}</b><small>${E(cap((sxEnt(Object.values(s.cast).find(c => c.k === "p" && c.id === pm.id)) || {}).sub || ""))}</small></span>`; if (pm.out && pm.out.how === "died") { fb.classList.add("dead"); fb.insertAdjacentHTML("beforeend", "<em class=\"ch67-dead\">Died</em>"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile") + " (deceased)"); } if (s.k === "out" && pm === G.me && !G.me.held && typeof paArt === "function") { fb.disabled = true; fb.classList.add("sty-pic"); fb.setAttribute("aria-label", "A campaign table with volunteers"); fb.innerHTML = `<span class="sty-print" style="${E(paVars(G.me.p))}">${paArt("stump")}</span>`; } /* the player knows their own face, which stands beside their name above */ a.prepend(fb); } } catch (e) { /* the card still shows without a face */ }
       return a; };

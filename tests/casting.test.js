@@ -39,12 +39,12 @@ test("pinned people keep their face for life and released faces wait out the coo
   let viol = [];
   for (let q = 1; q <= 64; q++) {
     run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){globalThis.__err=String(e)}");
-    const s = J(run, `({q:G.n.q,f:G.cast.f,pin:G.cast.pin,met:G.cast.met,soon:G.cast.soon||{}})`), chair = f => s.soon[f] === s.q && s.q - holders[f].q >= 4; // a committee chair may take a stranger's painting after five years when the stock is low (its own test below)
+    const s = J(run, `({q:G.n.q,f:G.cast.f,pin:G.cast.pin,met:G.cast.met})`);
     for (const [id, f] of Object.entries(s.f)) {
       if (s.pin[id] && seen[id] && seen[id] !== f) viol.push("pinned face changed " + id);
       seen[id] = f;
       const h = holders[f];
-      if (h && h.id !== id && s.q - h.q < 60 && !chair(f)) viol.push(`face ${f} ${h.id}->${id} after ${s.q - h.q}q (met ${h.met}) q${s.q} rel ${JSON.stringify(J(run,"G.cast.rel[\""+f+"\"]"))} old ${JSON.stringify(J(run,"[G.cast.old[\""+h.id+"\"],G.cast.old[\""+id+"\"]]"))}`);
+      if (h && h.id !== id && s.q - h.q < 60) viol.push(`face ${f} ${h.id}->${id} after ${s.q - h.q}q (met ${h.met}) q${s.q} rel ${JSON.stringify(J(run,"G.cast.rel[\""+f+"\"]"))} old ${JSON.stringify(J(run,"[G.cast.old[\""+h.id+"\"],G.cast.old[\""+id+"\"]]"))}`);
     }
     const now = new Set(Object.values(s.f));
     for (const [id, f] of Object.entries(s.f)) holders[f] = { id, q: s.q, met: !!s.met[id] };
@@ -115,11 +115,11 @@ test("the nameplate shows party, chamber and seat at card size and initials alon
   assert.match(small, /pf-plate-xs/);
 });
 test("casting spreads general appearances: the important people do not look alike as a group", () => {
-  for (const [st, seed] of [["GA", 2], ["GA", 7], ["TX", 7], ["CA", 7]]) {
+  for (const [st, seed] of [["GA", 2], ["GA", 7], ["TX", 7], ["CA", 7], ["GA", 20], ["TX", 3]]) {
     const run = game(seed, 0, FLAGS, st);
     const r = J(run, `(()=>{const c={};let n=0;for(const [id,t] of castKnown()){if(t==="fill")continue;const e=pfPick(who(id));if(!e)continue;n++;const k=castType(e);c[k]=(c[k]||0)+1}return{n,top:Math.max(...Object.values(c))}})()`);
     assert.ok(r.n >= 25, "enough important people to compare: " + r.n);
-    assert.ok(r.top <= Math.max(5, Math.ceil(r.n / 9)), `${st} seed ${seed}: ${r.top} of ${r.n} share one general appearance`);
+    assert.ok(r.top <= 5, `${st} seed ${seed}: ${r.top} of ${r.n} share one general appearance`);
   }
 });
 test("a large nameplate draws the outline of the state its member represents; a small one stays plain", () => {
@@ -145,12 +145,12 @@ test("a face the player could have seen stays with its person: no changes and no
         run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){globalThis.__err=String(e)}");
       }
       if (i % 10 === 5) run(`{const D=castDealt(),m=members(pch()).find(x=>!x.P&&castKnown().has(x.id)&&!D.has(x.id)&&G.cast.f[x.id]);if(m){for(let k=0;k<12;k++)remember(m,"help",8,"you helped them with a bill")}}`); // a colleague who was only seated nearby starts to matter
-      const s = J(run, `({q:G.n.q,f:G.cast.f,soon:G.cast.soon||{},K:[...castKnown()]})`);
+      const s = J(run, `({q:G.n.q,f:G.cast.f,K:[...castKnown()]})`);
       for (const [id, tier] of s.K) if (tier === "fill") { if (s.f[id]) seatOnly.add(id); } else { if (!s.f[id]) missing++; if (tier === "pin" && seatOnly.delete(id)) promoted++; }
       for (const [id, f] of Object.entries(s.f)) {
-        if (first[id] && first[id] !== f && !s.soon[first[id]]) bad.push(`${st} q${s.q}: person ${id} went from ${first[id]} to ${f}`);
+        if (first[id] && first[id] !== f) bad.push(`${st} q${s.q}: person ${id} went from ${first[id]} to ${f}`);
         first[id] = f;
-        if (last[f] && last[f][0] !== id && s.q - last[f][1] < 60 && !(s.soon[f] === s.q && s.q - last[f][1] >= 4)) bad.push(`${st} q${s.q}: ${f} moved from ${last[f][0]} to ${id} after ${s.q - last[f][1]} quarters`);
+        if (last[f] && last[f][0] !== id && s.q - last[f][1] < 60) bad.push(`${st} q${s.q}: ${f} moved from ${last[f][0]} to ${id} after ${s.q - last[f][1]} quarters`);
         last[f] = [id, s.q];
       }
     }
@@ -226,7 +226,7 @@ test("the last paintings are not spent on strangers: department heads, nicknames
 });
 test("colleagues who are only seated leave as many women's paintings as men's", () => {
   for (const [st, sd] of [["GA", 20], ["OH", 5], ["TX", 3]]) { const run = game(sd, 0, FLAGS, st), r = J(run, "({half:castHalf(),free:[0,2].map(g=>castFree(g,999)),seat:Object.keys(G.cast.f).filter(id=>castKnown().get(+id)==='fill').length})");
-    assert.ok(r.seat > 5, "some are painted: " + r.seat); assert.ok(Math.min(...r.free) >= r.half - 2 && r.half >= 85, st + ": " + JSON.stringify(r)); }
+    assert.ok(r.seat > 5, "some are painted: " + r.seat); assert.ok(Math.min(...r.free) >= r.half - 1 && r.half >= 100, st + ": " + JSON.stringify(r)); }
 });
 test("department heads keep faces after other strangers stop getting them", () => {
   const run = game(2, 0); run("for(const e of PFL){const g=e.g;if(!castHold().has(e.i)&&castFree(g,999)>50)G.cast.rel[e.i]=[G.n.q,3,60,-1,G.n.q]}"); assert.deepEqual(J(run, "[0,2].map(g=>castFree(g,999))"), [50, 50]);
@@ -241,10 +241,19 @@ test("leaders, committee chairs in every chamber and the two people next in line
       const r = J(run, `(()=>{const ids=new Set(castFront());for(const ch of CHALL){const L=G.ld[ch];if(L)[L.lead,L.min].forEach(x=>ids.add(x))}ids.delete(0);const L=[...ids].filter(id=>who(id)&&!who(id).P),f=L.map(id=>G.cast.f[id]);return{n:L.length,no:L.filter(id=>!G.cast.f[id]),own:new Set(f).size}})()`);
       assert.ok(r.n >= 24, "chairs were found: " + r.n); assert.deepEqual(r.no, [], `seed ${sd}, office ${off}, year ${y}`); assert.equal(r.own, r.n, "nobody shares a face"); } }
 });
-test("when paintings run low a chair may take one early, but only from somebody the player never dealt with, gone five years or more", () => {
+test("even a chair cannot take anyone’s face early when the stock runs out", () => {
   const run = game(2, 0), r = J(run, `(()=>{const q=G.n.q=40,ch=G.cm.USS.map(c=>c.chair).filter(castReal),id=ch.find(x=>lookOf(who(x)).g===0)||ch[0],g=lookOf(who(id)).g||0,L=PFL.filter(e=>(e.g||0)===g&&!castHold().has(e.i)&&!PF_OUT.has(e.i)&&e.i!==castPlayerFace()).map(e=>e.i);
     const mk=(i,n,ago,mem,pin)=>{G.pool[n]={id:n,nm:"Old "+n,p:"D",ideo:0,mem:mem?[{q:1,k:"help",w:20}]:[],age:80,out:{q:q-ago,how:"retired"}};G.cast.rel[i]=[q-ago,1,60,n];if(pin)G.cast.pin[n]=1};
     L.forEach((i,k)=>k===0?mk(i,70000,19):k===1?mk(i,70001,30,1):k===2?mk(i,70002,30,0,1):k===3?mk(i,70003,24):k===4?mk(i,70004,28):mk(i,70100+k,2));
-    delete G.cast.f[id];delete G.cast.old[id];G.cast.f={...G.cast.f};castSync("test");return{got:G.cast.f[id],want:L[4]}})()`);
-  assert.equal(r.got, r.want);
+    const free=G.cast.f[id];delete G.cast.f[id];delete G.cast.old[id];G.cast.f={...G.cast.f};mk(free,79999,12);castSync("test");return{got:G.cast.f[id],candidates:L.length}})()`);
+  assert.ok(r.candidates > 4); assert.equal(r.got, undefined);
+});
+test("a player's case brings its justices into the cast permanently without changing a saved face", () => {
+  const run = game(4, 0);
+  const r = J(run, `(()=>{const ids=G.ct.sc.S.filter(castReal),id=ids.find(i=>!G.cast.f[i]),before=ids.map(i=>G.cast.f[i]);
+    G.ct.cs.push({id:8001,lv:"S",st:"trial",own:1});castSync("test");
+    const faces=ids.map(i=>G.cast.f[i]);G.ct.cs.pop();castSync("test");
+    return {id,faces,held:ids.map(i=>G.cast.f[i]),pinned:ids.every(i=>G.cast.pin[i]),same:before.every((f,i)=>!f||f===faces[i])}})()`);
+  assert.ok(r.id && r.pinned && r.same); assert.ok(r.faces.every(Boolean));
+  assert.equal(new Set(r.faces).size,r.faces.length); assert.deepEqual(r.held,r.faces);
 });

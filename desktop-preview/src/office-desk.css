@@ -243,3 +243,10 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_) .dk-list .office-recent h3+.n{border-top:0!important}
 /* nothing recent yet: the calendar is one line, not a half-empty box */
 @media (min-width:861px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_) .dk-list:has(+.dk-main .dk-clear):not(:has(.office-recent)){display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:4px 34px!important;padding:10px 18px!important;align-content:center!important}html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_) .dk-list:has(+.dk-main .dk-clear):not(:has(.office-recent))>*{margin:0!important;border:0!important;padding-block:0!important;flex:0 0 auto!important}html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_) .dk-list:has(+.dk-main .dk-clear):not(:has(.office-recent)) :is(.row,.n,div,p,li,ul){border:0!important;padding-block:0!important;margin-block:0!important}}
+
+/* At desktop zoom, give the name a full column. Approval and colleagues
+   share the next row instead of squeezing the identity to zero width. */
+@media (max-width:860px) {
+  html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_) .dk-hero.dk-hero{grid-template-columns:max-content minmax(0,1fr)!important}
+  html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_) .dk-hero .office-head-figs{grid-row:2!important;grid-column:1/-1!important;justify-content:start!important;flex-wrap:wrap!important;max-width:100%!important}
+}

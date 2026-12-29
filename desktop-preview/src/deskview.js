@@ -19,7 +19,9 @@ const dkWho=s=>{const c=Object.values(s.cast||{}).find(c=>c.k==="p"&&who(c.id));
 const dkCit=()=>G.off<0&&G.me.cit&&!G.me.held;
 function dkPick(orig){const v=dkOn();return v&&G&&G.me&&!dkCit()?()=>dkRoot(v):orig}
 // The list can be longer than the window: after a pick, the item's card must be on screen, or the click looks as if it did nothing.
-function dkSel(k){DKS=k;if(typeof chxClear=="function")chxClear();render();if(typeof document==="undefined"||!document.querySelector)return;
+// An explicit choice, including a link from Stories, belongs to this quarter.
+const deskQuarter=()=> (G.pws||0)+":"+G.n.q;
+function dkSel(k){DKQ=deskQuarter();DKS=k;if(typeof chxClear=="function")chxClear();render();if(typeof document==="undefined"||!document.querySelector)return;
  const c=document.querySelector(".dk-read");if(!c||!c.getBoundingClientRect)return;
  const r=c.getBoundingClientRect(),hd=document.querySelector(".top"),ft=document.querySelector(".statusbar"),top=hd?hd.getBoundingClientRect().bottom:0,bot=ft?ft.getBoundingClientRect().top:innerHeight;
  if(r.top<top||(r.bottom>bot&&r.top>top+80)){const m=c.closest&&c.closest(".main"),pad=m?parseFloat(getComputedStyle(m).scrollPaddingTop)||0:0;/* the page already keeps room for the bar at the top; asking for it twice left the card half way down */c.style.scrollMarginTop=Math.max(0,Math.round(top+12-pad))+"px";c.scrollIntoView({block:"start",behavior:"auto"})}}
@@ -105,7 +107,7 @@ function dkLost(){const l=ltLossNow();if(!l||G.off>=0)return null;const acc=[...
  return{h:`You lost the ${esc(l.of)} race to ${esc(l.w)}.`,p:`${who} won ${l.ws==null?"":`${f1(l.ws)}% to your ${f1(l.sh)}%${m!=null?`, a margin of ${f1(m)} point${m==1?"":"s"}`:""}, and ${G.n.y>l.yr?"holds the seat now":"takes the seat in January"}. `}${laws}`}}
 // ================= A · Triage =================
 function dkA(W){
- const now=(G.pws||0)+":"+G.n.q,Q=dkQueue(W);/* a new quarter opens on the most important item, not on the one read last */if(DKQ!==now){if(DKQ!==null)DKS=null;DKQ=now}if(!Q.some(x=>x.k===DKS))DKS=Q[0]?Q[0].k:null;
+ const now=deskQuarter(),Q=dkQueue(W);/* a new quarter opens on the most important item, not on the one read last */if(DKQ!==now){if(DKQ!==null)DKS=null;DKQ=now}if(!Q.some(x=>x.k===DKS))DKS=Q[0]?Q[0].k:null;
  const cur=Q.find(x=>x.k===DKS);
  const list=Q.length?Q.map(x=>`<li><button class="dk-q${x.k===DKS?" on":""}${x.hi?" hi":""}" aria-pressed="${x.k===DKS}" onclick="dkSel('${x.k}')">${x.face?portrait(x.face,48):`<span class="dk-qi${dkArt(x)?" dk-pa":""}" aria-hidden="true">${dkArt(x)||(dk89On()?dk89Icon(x.tag):"")}</span>`}<span><small>${esc(x.tag)}</small><b>${esc(x.t)}</b>${x.due?`<em>${esc(x.due)}</em>`:""}</span></button></li>`).join(""):"";
  const done=typeof chxHas=="function"&&chxHas();if(done)DKS=null;

@@ -9,7 +9,7 @@ test("a change on the quarter report is the difference between the two figures b
   const m = h.match(/\$(\d+)k [▲▼] [+−]\$(\d+)k ?was \$(\d+)k/); assert.ok(m, h); assert.equal(+m[1] - +m[3], +m[2]);
 });
 test("the groups on a bill's page add up to the whole chamber", () => {
-  const g = game(); g.run(FILE + `;bl.st="calendar"`); const n = JSON.parse(g.run(`JSON.stringify([coalOf(bl).reduce((a,x)=>a+x.y+x.u+x.n,0),members("SH").filter(m=>!m.P).length])`));
+  const g = game(); g.run(FILE + `;bl.st="calendar"`); const n = JSON.parse(g.run(`JSON.stringify([coalOf(bl,true).reduce((a,x)=>a+x.y+x.u+x.n,0),members("SH").filter(m=>!m.P).length])`));
   assert.ok(n[1] > 50); assert.equal(n[0], n[1]); assert.match(g.run("coalH(bl)"), /Freedom Caucus/);
 });
 test("a pledge to a group is a promise to that group, not to the player", () => {
@@ -176,4 +176,19 @@ test("words fit the player: resting costs no volunteers nobody has, and an execu
   assert.doesNotMatch(say(0), /shrinks/); assert.match(say(6), /volunteer group you have built shrinks/);
   const g = /function grpRows\(\)\{return`<p class="m grp-key">\$\{(.*?)\} <span>/.exec(fs.readFileSync(path.join(__dirname, "../desktop-preview/src/screens.js"), "utf8")); assert.ok(g);
   const w = off => V.runInNewContext(g[1], { G: { off } }); assert.doesNotMatch(w(1), /votes you cast/); assert.match(w(2), /sign/); assert.match(w(0), /votes you cast/); assert.match(w(-1), /once you hold office/);
+});
+
+test("History's four first cards keep their words inside at every width of the ledger, and the citizen's Choose button covers no title", { timeout: 120000 }, async () => {
+  const { chromium } = require("playwright"), { openLauncher } = require("./helpers/launcher.js"), l = await openLauncher(), b = await chromium.launch();
+  try {
+    const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); await p.goto(l.url); await p.waitForTimeout(1500);
+    const start = (x = "") => p.evaluate(x => { newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: x || "office" }); G.intro = 0; MN.on = 0; G.mm = []; QREP = null; }, x);
+    await start(); await p.evaluate(() => { setExec("gov", G.me, "defeated"); G.off = 1; syncSeat(); G.yrs = 5; tab = "History"; render(); }); await p.waitForSelector(".hs-start");
+    for (const w of [998, 760, 620, 420]) { const over = await p.evaluate(async w => { document.querySelector(".hs-start").style.setProperty("width", w + "px", "important"); await new Promise(r => setTimeout(r, 200)); return [...document.querySelectorAll(".hs-card")].map(c => { const box = c.getBoundingClientRect(); return Math.max(...[...c.children].map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().right; })) - box.right; }); }, w); assert.equal(over.length, 4); assert.ok(Math.max(...over) <= 0, w + ": " + over); }
+    assert.ok(await p.evaluate(() => [...document.querySelectorAll(".vrtile-v")].length && [...document.querySelectorAll(".vrtile-v")].every(e => getComputedStyle(e).whiteSpace === "nowrap")), "0 / 0 stays on one line");
+    await start("citizen"); await p.evaluate(() => { tab = "Stories"; render(); });
+    for (const [w, h] of [[778, 745], [960, 600], [1138, 613], [1280, 720]]) { await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => render()); await p.waitForTimeout(500);
+      const gap = await p.evaluate(() => [...document.querySelectorAll(".ox-fit>.chx")].map(c => { const g = document.createRange(), t = [...c.querySelector("button").childNodes].find(n => n.nodeType === 3); g.selectNodeContents(t); const a = getComputedStyle(c, "::after"), left = c.getBoundingClientRect().right - parseFloat(a.right) - parseFloat(a.width) - (a.boxSizing === "border-box" ? 0 : parseFloat(a.paddingLeft) + parseFloat(a.paddingRight)), bottom = c.getBoundingClientRect().top + parseFloat(a.top) + 34; return Math.min(...[...g.getClientRects()].filter(r => r.top < bottom).map(r => left - r.right)); }));
+      assert.ok(gap.length >= 4 && Math.min(...gap) >= 0, w + ": " + gap.map(Math.round)); }
+  } finally { await b.close(); await l.close?.(); }
 });

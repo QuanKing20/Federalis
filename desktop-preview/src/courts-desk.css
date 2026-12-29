@@ -60,3 +60,25 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"]:is(main,#_#_#_#_#_) .court-decisions .pp-c.pp-c .pp-want.pp-want>span{color:#6b4e10!important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"]:is(main,#_#_#_#_#_) .court-decisions .it>p.nom-none{grid-column:1/-1!important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"]:is(main,#_#_#_#_#_) .judicial-bench .jus :is(.lnk,b,a,button){text-align:center!important}
+/* The bench compares interpretive methods until a justice enters the player's case. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"]:is(main,#_#_#_#_#_) .judicial-bench .jus .pf.bench-method{
+ --ink:#efce91;display:flex!important;align-items:center;justify-content:center;flex-direction:column;gap:8px;
+ background:radial-gradient(ellipse at top,#334356,#1e2d3e 85%);color:var(--ink);padding:8px;box-sizing:border-box;
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"]:is(main,#_#_#_#_#_) .judicial-bench .jus .pf.bench-method>span{
+ display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:46px;height:46px;
+ box-shadow:inset 0 0 0 3px #27384b,inset 0 0 0 4px #b79d6959;
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"]:is(main,#_#_#_#_#_) .judicial-bench .jus .pf.bench-method .ic{color:var(--ink)!important;width:24px!important;height:24px!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"]:is(main,#_#_#_#_#_) .judicial-bench .jus .pf.bench-method strong{font:600 .91rem/1.12 var(--serif)!important;color:#ffe6b4!important;text-wrap:balance;overflow-wrap:anywhere;text-align:center}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"]:is(main,#_#_#_#_#_) .judicial-bench .jus .pf.bench-method[data-method="prec"]{--ink:#a2ceef;background:radial-gradient(ellipse at top,#27425a,#112739)}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"]:is(main,#_#_#_#_#_) .judicial-bench .jus .pf.bench-method[data-method="def"]{--ink:#a5d4bd;background:radial-gradient(ellipse at top,#294c4c,#162b32)}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"]:is(main,#_#_#_#_#_) .judicial-bench .jus .pf.bench-method[data-method="purp"]{--ink:#efbba8;background:radial-gradient(ellipse at top,#543f46,#30252d)}
+/* At desktop zoom, let each bench group wrap in reading order. Keep the
+   background in its own card so opening it cannot cover a judge below it. */
+@media (max-width:1100px){
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"]:is(main,#_#_#_#_#_) .judicial-bench .bench{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"]:is(main,#_#_#_#_#_) .judicial-bench .bench>:is(.judicial-band,.jb-cards){grid-column:1/-1!important;grid-row:auto!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"]:is(main,#_#_#_#_#_) .judicial-bench .bench .jb-cards:not(.none){grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr))!important;align-items:start}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Courts"]:is(main,#_#_#_#_#_) .judicial-bench .bench .jus-more[open]>small{position:static!important;display:block;width:auto!important;overflow-wrap:anywhere;box-shadow:none;padding:6px;border:0}
+}

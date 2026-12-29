@@ -520,6 +520,7 @@ function inboxAct(id,oid,actor){const it=G.inbox.find(i=>i.id==id);if(!it||it.st
   else{const let0=!!c.let;c.mood-=let0?1:.3;const live=let0||(G.sal[c.iss]||0)>1;if(live)pub("silence",-.5,`${c.nm} wrote about ${CATS[c.iss]} and heard nothing`);done(let0?`No reply sent. ${c.nm} had your word once and now has silence, and tells people so.`:live?`No reply sent. ${CATS[c.iss][0].toUpperCase()+CATS[c.iss].slice(1)} is a live concern in your district, and word gets around.`:"No reply sent. Nothing rides on this one.")}}
  else if(it.k=="ecn"){ecnAns(it,oid,done)}
  else if(it.k=="grp"){const g=it.g,side=it.side;
+  if(oid==="pledge"&&b.sp&&b.sp.id===0&&!b.req){msg="As sponsor you already have a position on this bill.";render();return}
   if(oid=="pledge"){mkDeal({k:"pledge",by:"me",mid:0,bill:b.id,side:side>0?1:0,grp:g,t:`${side>0?"support":"oppose"} ${b.t} (pledge to the ${GNAME(g)})`});G.grp[g].rel=cl(G.grp[g].rel+6,-100,100);done("You made a public pledge.")}
   else if(oid=="hear"){G.grp[g].rel=cl(G.grp[g].rel+1,-100,100);grpAns(it,"hear");done("You heard them out without committing. If you then vote the way they asked, they will notice.")}
   else{const ally=G.grp[g].rel>=20;G.grp[g].rel=cl(G.grp[g].rel-(ally?4:2),-100,100);grpAns(it,"ign");done(ally?"You didn’t engage. A group that counts you as a friend noticed.":"You didn’t engage.")}}
@@ -737,8 +738,11 @@ function grpCause(g,b,w){
  if(old)return old.st==="kept"?"They remember that you kept your last pledge to them.":"They remember that you broke your last pledge to them.";
  const r=G.grp[g].rel;return r>=20?"They count you as a friend and expect to hear from you.":r<=-20?"They have been against you, and this is a chance to change that.":""}
 function genGrp(){const c=pch();if(!c||G.inbox.some(i=>i.k=="grp"&&i.st=="open"))return;const busy=G.inbox.some(i=>i.st=="open"&&(i.opts||[]).length>1),bs=G.bills.filter(b=>b.ch==c&&(b.st=="committee"||b.st=="calendar")&&!bottled(b)&&!G.dl.some(d=>d.bill==b.id&&d.grp)&&!G.inbox.some(i=>i.bill==b.id&&i.k=="grp"));
-   for(const b of bs){const x=bx(bv(b,b.ver[b.ch]||b.p));let w=null;for(const[g,nm]of GROUPS){if(Math.abs(x.gs[g])>=.7&&rnd()<.6&&!(G.gpq&&G.gpq[g+b.t]>G.n.q-12)){w=w||whipN(b,c);if(b.sp.id===0&&!b.req)continue;/* nobody asks a sponsor to promise a vote on their own bill */const cause=grpCause(g,b,w);if(!cause&&busy)continue; /* a routine position comes to the desk only in a quarter that would otherwise have nothing to decide */(G.gpq=G.gpq||{})[g+b.t]=G.n.q;
-  post("grp",{key:"g"+g+b.id,g,side:x.gs[g]>0?1:-1,bill:b.id,ch:b.ch,t:`The ${ownOf(nm)} position on “${b.t}”`,body:grpBody(g,nm,b,x)+(cause?" "+cause:""),why:"Groups endorse and fund candidates they trust. A pledge wins their backing now and again when you keep it, and costs you heavily if you break it. Hearing them out keeps your hands free and earns a little more if you then vote their way. Ignoring a group costs standing, and more if you then vote against it.",dl:2,opts:[{id:"pledge",l:`Pledge to ${x.gs[g]>0?"support":"oppose"} it`},{id:"hear",l:"Hear them out, no promise"},{id:"ign",l:"Ignore"}]});return}}}}
+   for(const b of bs){const x=bx(bv(b,b.ver[b.ch]||b.p));let w=null;for(const[g,nm]of GROUPS){if(Math.abs(x.gs[g])>=.7&&rnd()<.6&&!(G.gpq&&G.gpq[g+b.t]>G.n.q-12)){w=w||whipN(b,c);const own=b.sp.id===0&&!b.req;
+  // A sponsor has already taken a side. Only an objection needs their attention.
+  if(own&&x.gs[g]>0)continue;
+  const cause=own?"It is your bill, so they brought their objection to you.":grpCause(g,b,w);if(!cause&&busy)continue; /* a routine position comes to the desk only in a quarter that would otherwise have nothing to decide */(G.gpq=G.gpq||{})[g+b.t]=G.n.q;
+  post("grp",{key:"g"+g+b.id,g,side:x.gs[g]>0?1:-1,bill:b.id,ch:b.ch,t:`The ${ownOf(nm)} position on “${b.t}”`,body:own?`The ${nm} opposes “${b.t}” because of ${x.bad[g]||"its provisions"}. ${cause}`:grpBody(g,nm,b,x)+(cause?" "+cause:""),why:own?"Hearing the group out helps your standing and leaves your vote open. Ignoring them costs standing, especially if you vote against them.":"Groups endorse and fund candidates they trust. A pledge wins their backing now and again when you keep it, and costs you heavily if you break it. Hearing them out keeps your hands free and earns a little more if you then vote their way. Ignoring a group costs standing, and more if you then vote against it.",dl:2,opts:[...own?[]:[{id:"pledge",l:`Pledge to ${x.gs[g]>0?"support":"oppose"} it`}],{id:"hear",l:"Hear them out, no promise"},{id:"ign",l:"Ignore"}]});return}}}}
 // reintroduce a failed bill (BL-033). Returns the result line that closes the prompt, or null when the schedule has no room (the prompt stays open and nothing is filed).
 // An identical bill that is already live in that chamber is refused with its name, whoever sponsors it; an amended text is a new bill and is welcome.
 function refile(b){const opts=introOpts();if(!opts.includes(b.org)){msg="You no longer sit in that chamber.";return"You no longer sit in that chamber, so the bill could not be reintroduced."}
@@ -792,10 +796,13 @@ function momentH(){const m=G&&G.mm&&G.mm[0];if(!m)return"";const mood=/^veto/.te
 function milestone(k,t){if(G.ms.some(x=>x.k==k))return;G.ms.push({k,q:dt(),t});alog("people",t+".",{w:2,ids:[0]});if(!/^(won|back|prim)/.test(k))news(t,"A career milestone, recorded in your history and on the record your rivals will run against."); // election milestones already ran as the election-night story; a second headline for the same night only repeats it
  digest(t)}
 // History uses dt() labels. Keep the old bill-date fallback for undated saves.
-function pledgeEventInWindow(d,e){
+function billEventQuarter(e){
  const stamp=/^Q([1-4]) (\d{4})$/.exec(e.q);
- if(!stamp)return true;
- const quarter=(Number(stamp[2])-2027)*4+Number(stamp[1])-1;
+ return stamp?(Number(stamp[2])-2027)*4+Number(stamp[1])-1:null;
+}
+function pledgeEventInWindow(d,e){
+ const quarter=billEventQuarter(e);
+ if(quarter==null)return true;
  return (d.q==null||quarter>=d.q)&&(d.due==null||quarter<=d.due);
 }
 // Only an actual docket outcome voids a bill promise. Missing records alone prove nothing.
