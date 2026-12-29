@@ -19,6 +19,7 @@ A bill could reach the President with its main purpose gone and its old title st
 
 ## Rules in the game
 - Conferees who will not take an amount only one chamber passed try half of it before they drop it.
+- Conferees who can agree on nothing make no report. The bill dies there, and its record says what each side would not take.
 - A tax that was only there to pay for the main point never goes on alone: no amendment and no budget-only bill can leave just the tax, and conferees left with only the tax make no report.
 - An amendment never raises the same tax the bill cuts.
 - If the main point is still lost, the sponsor may force a recorded vote in the first chamber to put it back, ask the leaders to set the bill aside, or accept what is left. A restored bill must pass both chambers. Leaders of the sponsor's party agree to set it aside; leaders of the other party refuse.

@@ -37,6 +37,12 @@ test("conferees left with only the tax make no report", () => {
   const g = bill(false, HEALTH, "Health Access Act"); E(g, `V=(m,b)=>(b.p||[]).some(p=>p.t==="sp")?-1:1;conference(B)`);
   assert.equal(E(g, "B.st"), "dead"); assert.match(E(g, "B.why"), /could not agree/);
 });
+test("chambers that agree on nothing get no compromise: the conference fails and the record says why", () => {
+  const g = bill(false, HOMES); E(g, `B.ver.SH=[{t:"sp",k:"hou",d:80}];B.ver.SS=[{t:"reg",d:-1}];YES=false;conference(B)`);
+  assert.equal(E(g, "B.st"), "dead");
+  assert.match(E(g, "B.why"), /^The conference failed\. The State House and the State Senate .*no provision in common.*There was no conference report/);
+  assert.doesNotMatch(J(g, "B.hist.map(h=>h.t)").join(" "), /agreed on a compromise|empty bill/);
+});
 test("no amendment leaves only the tax, and none raises the tax the bill cuts", () => {
   const g = bill(false, HEALTH);
   assert.ok(J(g, `amendOpts({...B,p:${HOMES}},${HOMES}).map(a=>a.kind)`).includes("strike"), "a strike is still offered when something is left");

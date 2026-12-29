@@ -366,9 +366,10 @@ function conference(b){if(b.gut){const g=b.gut;for(const i of G.inbox)if(i.st===
  // An amount only one chamber passed can be settled anywhere between that amount and nothing, so the conferees try half of it before they drop it.
  let final=P,half=0;if(lone.length&&yes*2<=conf.length){const H=P.map(p=>lone.includes(p)?sc1(p,.5):p);
   if(JSON.stringify(H)!=JSON.stringify(P)&&!badP(H)&&yesN(conf,b,H)*2>conf.length){final=H;half=1}else{final=P.filter(p=>!lone.includes(p));drop.push(...lone)}}
+ // conferees may fail to agree, and then there is no report to vote on (CRS 98-696, docs/research/gutted-bills.md)
+ if(!final.length)return kill(b,b.ch,`The conference failed. The ${CHN[b.org]} and the ${CHN[o]} had passed bills with no provision in common, and too few conferees would accept what only one chamber had passed${drop.length?`: ${provList(drop,b.lvl=="F")}`:""}. There was no conference report to vote on.`);
  if(onlyPay(b,final))return kill(b,b.ch,`The conferees could not agree on the provision ${gutSay(b,final)}. Only the tax to pay for it was left, so there was no conference report.`);
  log(b,b.ch,"conference",`Conference committee (${conf.length} conferees) agreed on a compromise averaging both versions${half?`; it kept half of what only one chamber had passed (${provList(final.filter((p,i)=>lone.includes(P[i])),b.lvl=="F")})`:""}${drop.length?`; it dropped what only one chamber had passed: ${drop.map(p=>`“${D(p,h0(),b.lvl=="F").replace(/^./,c=>c.toUpperCase())}”`).join(", ")}`:""}.`);
- if(!final.length)return kill(b,b.ch,"Conference produced an empty bill.");
  if(!b.gk&&gutted(b,final))return gutStep(b,final,1);
  finalVotes(b,final)}
 // both chambers vote on the final text
