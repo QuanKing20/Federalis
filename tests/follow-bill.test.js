@@ -263,11 +263,11 @@ test("a close committee loss is warned one quarter before the vote, with a real 
   assert.equal(BILL(g).st, "dead", "the vote came the following quarter");
 });
 test("when the chair who carried the bill loses in their own committee, the failure says so", () => {
-  const g = setup(8); g.run("fbTick()"); g.run("tick()");
+  const g = setup(8); g.run("fbTick();(()=>{const b=G.bills.find(x=>x.id==G.fbT);b.carry=cmte(b.ch,b.cm).chair})()"); g.run("tick()");
   const t = J(g, `(()=>{const b=G.bills.concat(G.done).find(x=>x.id==G.fbT);const C=cmte(b.ch,b.cm);return {same:b.carry==C.chair,txt:fbEnd(b,b.ch)}})()`);
   if (t.same) assert.match(t.txt, /carried it, and the .* Committee that .* chairs voted it down anyway/);
   else assert.match(t.txt, /led the .* Committee that stopped it/);
-  assert.ok(t.same, "this seed makes the chair the carrier, so the first branch is exercised");
+  assert.ok(t.same, "the chair is the carrier here, so the first branch is exercised");
 });
 test("the first calendar card speaks plainly and offers to press the leader", () => {
   const g = setup(0);
