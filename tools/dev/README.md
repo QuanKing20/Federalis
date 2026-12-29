@@ -1,0 +1,31 @@
+# Reproducing a gameplay regression
+
+From the repository root, run the current regression cases with Node.
+
+```sh
+node --test tests/dev-toolkit-corpus.test.js tests/dev-toolkit-replay.test.js tests/constituency-governor.test.js tests/toolkit-foundation.test.js
+```
+
+The root game covers competing laws, governor approval and district restoration.
+The second reading for other members' laws runs against the desktop game.
+The synthetic crash tests the replay mechanism separately.
+
+For historical comparisons, use a trusted checkout containing the listed commits.
+The runner executes their game scripts locally. A shallow checkout can run the
+current tests without the old Git objects.
+
+```sh
+node tools/dev/replay/scenarios.js
+node tools/dev/replay-capture.js district-reload-rewrite --rev=f933a28c250175a2d8c5ee59f637806b294396a9 --minimize
+node tools/dev/historical-repro.js
+```
+
+Capture succeeds when the selected failure repeats on the same build. With
+`--minimize`, the smaller sequence must reproduce it twice as well. The full
+comparison requires the expected signature on the original revision and a
+clean result on both the full and reduced sequences on the control. Four
+controls use the current root game. The twelve-quarter case uses its historical
+fix in addition to the current desktop test.
+
+Reports go to `qa-report/toolkit`. A single-deletion minimum means each remaining
+action matters in this sequence. Shorter sequences may exist.
