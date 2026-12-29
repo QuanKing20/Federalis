@@ -52,3 +52,18 @@ test("losing again does not move the year somebody first won office", () => {
   const o = J(g, `(()=>{const m=Object.assign(freshFor("SH",0,"D"),{yrs:1});delete m.fw;G.n.q=3;m.out={q:3,how:"defeated"};G.pool[m.id]=m;const a=firstYr(m);G.n.q=9;regCand({ch:"SH"},m);m.out={q:11,how:"defeated"};return[a,firstYr(m)]})()`);
   assert.equal(o[0], o[1], "nor in a career saved before the year was stored");
 });
+test("department heads, nominees and judges were old enough for the job behind them", () => {
+  const g = start("OH", 7), r = J(g, `(()=>{const seen=new Set(),no=new Set(),bad=[],look=m=>{seen.add(m.job);if(!LFJ[m.job]){no.add(m.job);return}if(lifeYears(m)<LIFEYRS)bad.push(m.job+" at "+lifeWin(m));if(jobSay(m)!==m.job&&!/^retired/.test(m.job))bad.push(jobSay(m))};
+    for(const l of["F","S"])for(const a of AGD)for(let i=0;i<60;i++){look(xcand(l,a[0],"D"));if(i<20)look(mkSec(l,a[0],"R",0))}return{no:[...no],bad:bad.slice(0,5),n:seen.size}})()`);
+  assert.deepEqual(r.no, [], "a job without an age in LFJ"); assert.deepEqual(r.bad, []); assert.ok(r.n >= 10, r.n + " jobs drawn");
+  const c = J(g, `(()=>{const out=[];for(let i=0;i<30;i++){G.ex.nom=[];G.ct.sc.F[0]=null;G.ct.vac=[{lv:"F",i:0,q:0,f:0}];ctNom("F",G.ct.vac[0]);for(const m of G.ex.nom[0].cands)out.push([m.job,LFJ[m.job]?lifeYears(m):-1])}return out})()`);
+  assert.equal(c.length, 90, c.length + " court nominees"); assert.deepEqual(c.filter(x => x[1] < 3).slice(0, 5), []);
+});
+test("a department head of an older career who was too young for the job is shown as what they were, and keeps the age", () => {
+  const g = start("OH", 7), r = J(g, `(()=>{const m=who(G.ex.ag.S[0].head);m.job="university president";m.yrs=4;m.fw=careerYear()-4;m.birthYear=careerYear()-40;const a=[jobSay(m),ageOf(m)];m.birthYear=careerYear()-55;return[...a,jobSay(m)]})()`);
+  assert.deepEqual(r, ["former professor", 40, "university president"]);
+});
+test("somebody called retired is old enough to be", () => {
+  const g = start("OH", 7), r = J(g, `[["retired machinist",30],["retired teacher",30],["retired machinist",70],["line cook",30]].map(([job,a])=>{const m=bornAt({id:9,job},a);lifeRest(m);return ageOf(m)})`);
+  assert.ok(r[0] >= 62 && r[0] < 74, String(r[0])); assert.ok(r[1] >= 52 && r[1] < 64, String(r[1])); assert.deepEqual(r.slice(2), [70, 30]);
+});

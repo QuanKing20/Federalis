@@ -1,3 +1,8 @@
+## 2026-12-29: department heads old enough for the careers behind them (`life.js`)
+
+- `LFJ` now has an age for the 37 jobs that department heads, nominees and judges come from, the presidency's lists included. A new job on any of those lists needs a line there; `life-stories.test.js` draws nominees and fails without one.
+- Court nominees are fitted after their job is chosen; "retired" constituents are at least 62 (`lifeRest`). Sources and judgments: docs/research/life-stories.md, "Senior posts".
+
 ## 2026-12-29: department heads keep their faces (`casting.js`)
 
 - Department heads get a painting while 35 that suit them are free (`CAST.HEAD`); the Office's closest and coolest colleague and new nicknames stop at 85 (`CAST.STRANGER`). Before, one limit of 70 left most cabinets as initials by year 12. Figures: docs/research/portrait-casting.md.
