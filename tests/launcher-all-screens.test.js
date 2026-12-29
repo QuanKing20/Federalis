@@ -18,7 +18,9 @@ test("through the launcher, a career opens and all 15 screens load every file th
     assert.equal(names.length, 15, "tab count " + names.length);
     for (const n of names) {
       await page.evaluate(n => { tab = n; render(); }, n); await page.waitForTimeout(500);
-      await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach(i => i.loading = "eager")); await page.waitForTimeout(300);
+      await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach(i => i.loading = "eager"));
+      // On a slow machine a picture may still be on its way: wait for every one to finish, then judge. One that never finishes, or finishes empty, still counts as broken.
+      await page.waitForFunction(() => [...document.querySelectorAll("img")].every(i => !i.src || i.complete), null, { timeout: 15000 }).catch(() => {});
       const broken = await page.evaluate(() => [...document.querySelectorAll("img")].filter(i => i.src && (!i.complete || !i.naturalWidth)).length + document.querySelectorAll(".portrait-error").length);
       if (broken) bad.push(n + ": " + broken + " broken pictures or placeholders");
     }
