@@ -1,0 +1,89 @@
+name: Desktop package verification
+on:
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: Baseline revision for a byte-identical simulation comparison
+        required: true
+        default: main
+  pull_request:
+    branches: [main]
+    paths:
+      - 'desktop-preview/**'
+      - 'tools/cert/endurance.cjs'
+      - 'tools/cert/package.py'
+      - 'tools/cert/verify.cjs'
+      - 'tools/cert/transfer.cjs'
+      - 'tools/cert/interaction.cjs'
+      - 'candidate-qa/ch151-*.cjs'
+      - 'candidate-qa/ch156-runtime-http.cjs'
+      - '.github/workflows/desktop-cert.yml'
+permissions:
+  contents: read
+concurrency:
+  group: desktop-package-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  offline:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      REV: ${{ github.sha }}
+      BASE: ${{ github.event.pull_request.base.sha || inputs.baseline }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.base.sha || inputs.baseline }}
+          path: prior
+          persist-credentials: false
+          sparse-checkout: desktop-preview
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Prepare browser on disposable runner
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.65.2
+          if ($LASTEXITCODE) { exit 1 }
+          node node_modules/playwright/cli.js install chromium
+      - name: Build and independently inspect ZIP entries
+        run: |
+          if ((git rev-parse HEAD) -ne $env:REV) { throw 'candidate revision' }
+          $actualBase = git -C prior rev-parse HEAD
+          if ($env:GITHUB_EVENT_NAME -eq "pull_request" -and $actualBase -ne $env:BASE) { throw 'baseline revision' }
+          python tools/cert/package.py $env:REV receipts
+          if ($LASTEXITCODE) { exit 1 }
+          $actualBase | Set-Content receipts/baseline.txt
+      - name: Extract independently and check both trees against checkout
+        run: |
+          Expand-Archive -LiteralPath receipts/Republic.zip -DestinationPath WindowsExtract -ErrorAction Stop
+          node tools/cert/verify.cjs receipts $env:REV WindowsExtract
+      - name: Verify every HTTP resource and script policy
+        run: node candidate-qa/ch156-runtime-http.cjs "receipts/Republic QA – Québec"
+      - name: Trusted pointer navigation with browser event timing
+        run: node tools/cert/interaction.cjs "receipts/Republic QA – Québec" receipts/interaction.json
+      - name: Transfer prior career across fresh profiles
+        run: node tools/cert/transfer.cjs prior/desktop-preview WindowsExtract receipts/transfer.json
+      - name: Fault injection and recovery on extracted package
+        run: |
+          $failed = 0
+          foreach ($suite in 'backup-transfer','interrupted-saves','save-upgrades','two-tab-slots') {
+            node "candidate-qa/ch151-$suite.cjs" "receipts/Republic QA – Québec" "--out=receipts/$suite.json" > $null
+            if ($LASTEXITCODE) { $failed++ }
+          }
+          if ($failed) { throw "$failed recovery suites failed" }
+      - name: Compare timing, peak RSS and raw saves for an unchanged simulation
+        if: github.event_name == 'workflow_dispatch'
+        run: node tools/cert/endurance.cjs prior/desktop-preview WindowsExtract receipts/endurance.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-cert-${{ github.sha }}
+          path: |
+            receipts/*.json
+            receipts/baseline.txt
+          if-no-files-found: error
+          retention-days: 7
