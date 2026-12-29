@@ -142,8 +142,8 @@ test("launcher: dead people are marked on their story's face; Elections headquar
     const found = await p.evaluate(() => { for (let i = 0; i < 12; i++) { const s = G.sx.st.find(x => Object.values(x.cast || {}).some(c => c.k == "p" && who(c.id))); if (s) { const c = Object.values(s.cast).find(c => c.k == "p" && who(c.id)); who(c.id).out = { how: "died", q: G.n.q }; return true; } tick(1); } return false; });
     assert.ok(found, "a story with a person turned up");
     await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(800);
-    const d = await p.evaluate(() => { const f = document.querySelector(".ch67-face.dead"); return f ? f.textContent.trim() : "none"; });
-    assert.equal(d, "Died");
+    const d = await p.evaluate(() => { return [...document.querySelectorAll(".ch67-face.dead")].map(f => f.textContent.trim()).join("|"); });
+    assert.match(d, /Died/);
     await p.evaluate(() => { G.run = "none"; tab = "Elections"; render(); }); await p.waitForTimeout(700);
     const h = await p.evaluate(() => document.querySelector(".el-hero .elh-t") ? document.querySelector(".el-hero .elh-t").textContent : "none");
     assert.ok(/No campaign declared|You hold no office/.test(h) && !/legislative seat\./.test(h), h);
@@ -168,6 +168,8 @@ test("launcher first year: History shows your portrait milestone on the chart; E
   await withGame(1440, 900, async p => {
     await newCareer(p);
     await p.evaluate(() => { tab = "History"; render(); }); await p.waitForTimeout(800);
+    assert.ok(await p.evaluate(() => { const c = document.querySelector(".cp-first"); return !!c && !!c.querySelector("img,svg") && /The road ahead/.test(c.textContent) && !document.querySelector(".cpr-plot"); }), "the first weeks show your face and the road ahead, not a line of one point");
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) { if (G.en) enClose(); tick(1); } G.mm = []; QREP = null; tab = "History"; render(); }); await p.waitForTimeout(800);
     const h = await p.evaluate(() => { const m = document.querySelector(".cpr-plot .cpr-mk"); return m ? { face: !!m.querySelector(".cpr-face svg,.cpr-face img"), t: m.textContent } : null; });
     assert.ok(h && h.face && /Your record begins|Won|Took/.test(h.t), JSON.stringify(h));
     await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(800);

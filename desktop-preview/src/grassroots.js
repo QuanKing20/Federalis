@@ -84,7 +84,9 @@ function grFieldPlan(gap,moves){
  const steps=plan.ids.map(id=>moves.find(m=>m.id===id).title);
  if(plan.firms)steps.push("Petition firm"+(plan.firms>1?" × "+plan.firms:""));
  const n=plan.ids.length;
- return "Finish this quarter for "+(plan.cash?hqMoney(plan.cash):"free")+" in "+n+" slot"+(n===1?"":"s")+". "+steps.join(" → ")+(plan.firms?". Paid collectors lower favorability.":".")
+ const runs=[];for(const t of steps){const l=runs[runs.length-1];if(l&&l.t===t)l.n++;else runs.push({t,n:1})}
+ const say=runs.map((x,i)=>(i?x.t[0].toLowerCase()+x.t.slice(1):x.t)+(x.n>1?" "+["","","twice","three times","four times","five times","six times","seven times","eight times"][x.n]:"")).join(", then ");
+ return "You can finish this quarter: "+say[0].toLowerCase()+say.slice(1)+" ("+n+" slot"+(n===1?"":"s")+", "+(plan.cash?hqMoney(plan.cash):"free")+")."+(plan.firms?" Paid collectors lower favorability.":"")
 }
 function grPetitionH(){
  if(!grCit())return "";

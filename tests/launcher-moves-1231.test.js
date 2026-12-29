@@ -26,7 +26,7 @@ nodeTest("launcher: campaign moves say what they do, one poll figure, public eth
     await p.evaluate(() => { const h = ags("S").map(headOf).find(h => h); h.sc = 1; render(); }); await p.waitForTimeout(300);
     assert.ok(await p.evaluate(() => /ethics questions/i.test(document.querySelector("#main-content").innerText)), "an open probe is public"); await p.evaluate(() => { ags("S").map(headOf).forEach(h => { if (h) h.sc = 0; }); });
 
-    await show("Elections");
+    await show("Elections"); await p.evaluate(() => document.querySelectorAll("main.view details.rk-fold").forEach(d => d.open = true));
     const el = await p.evaluate(() => { const C = G.camp, S = pollAsMe(C), me = f1(S.sh); return { me, head: document.querySelector(".vs-me .vs-fig").textContent.replace("%", ""), line: document.querySelector(".rk-stand .viz-current b").textContent, opp: document.querySelector(".rk-tbl").innerText, cards: [...document.querySelectorAll(".rk-ops .rk-op")].map(e => e.dataset.move).sort() }; });
     assert.equal(el.head, el.me); assert.equal(el.line, el.me, "the chart ends on the figure at the top of the page");
     assert.match(el.opp, /3 years in public life, holds no office now/); assert.doesNotMatch(el.opp, /years in office/);

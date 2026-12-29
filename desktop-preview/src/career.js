@@ -158,7 +158,7 @@ function campTick(){const me=G.me,yr=Y0(),q=G.n.q;if(G.off===2){me.nid=Math.max(
  awayTick(C);C.mv=nomAsMe(C)?primMoved(C):moved(C);C.snap=snapTerms(C);C.psnap=nomAsMe(C)?primSnap(C):null;(C.hist??=[]).push([G.n.q,pollAsMe(C,C.k=="pres"?{st:G.home,dl:G.S[G.home].lean}:{}).sh]);if(C.hist.length>14)C.hist.shift();
  if(C.ph==="prim"&&inRace(C))endMarket(C);
  // A national nomination gives its warning a quarter ahead: the early states vote in January and the last primaries close in early June (docs/research/presidential-primary-calendar.md).
- if(C.ph=="prim"&&C.k=="pres"&&(rel==-1||rel==0)&&(C.fz||0)<rel+2){C.fz=rel+2;C.log.unshift({q:G.n.q,t:rel==-1?"the early states vote next quarter: the campaign you build now is what they see":"the early states begin voting; the nomination is decided when the last primaries close in early June"})}
+ if(C.ph=="prim"&&C.k=="pres"&&(rel==-1||rel==0)&&(C.fz||0)<rel+2){C.fz=rel+2;C.log.unshift({q:G.n.q,t:rel==-1?"The early states vote next quarter: the campaign you build now is what they see":"The early states begin voting; the nomination is decided when the last primaries close in early June"})}
  // ">=": a campaign saved after its state's primary quarter moved earlier (Alabama and Louisiana to March, Virginia to June) still holds that primary, at the next quarter. primResolve moves C.ph on, so it is held once.
  if(C.ph=="prim"&&rel>=priQc(C)&&rel<=3)primResolve(C);
  if(C.ph=="gen"&&ey&&qy==2)debateRun(C);
