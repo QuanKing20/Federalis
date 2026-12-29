@@ -397,17 +397,37 @@ const LGX = (() => {
     return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-cards">${mine.map(b => `<article class="lgx-bill-card${open && G.foc === b.id ? " focused" : ""}" id="lgx-bill-${b.id}" data-bill="${b.id}">${bCard(b)}${billPathH(b)}</article>`).join("")}</div></section>`;
   }
 
+  // One line on what the bill does: signing on costs a slot, so the title alone is not enough to decide.
+  const billSummary = (b, ch) => { const P = ((b.ver && b.ver[ch]) || b.p || []).map(p => D(p, h0(), b.lvl === "F")).filter(Boolean), t = P.slice(0, 2).join("; "); return t ? t[0].toUpperCase() + t.slice(1).replace(/\.$/, "") + (P.length > 2 ? `; and ${P.length - 2} more` : "") + "." : ""; };
+
+  // A sponsor can follow the bill after passage without becoming a member here.
+  function visitorBills(st) {
+    if (st.mine) return "";
+    const bills = ownBills(st);
+    if (!bills.length) return "";
+    bills.sort((a, b) => Number(b.id === G.foc) - Number(a.id === G.foc));
+    return `<section class="lgx-panel lgx-own" aria-label="Bills you sponsored">
+      <h2>Your bills before the ${E(CHN[st.ch])}</h2>
+      <div class="lgx-cards">${bills.map(b => {
+        const last = b.hist[b.hist.length - 1];
+        return `<article class="lgx-bill-card${b.id === G.foc ? " focused" : ""}" data-sponsored="${b.id}">
+          <div><div class="bc"><b>${E(b.t)}</b>
+          <p class="m">${E(stageName(b))}${b.cm ? " · " + E(cmLabel(b)) : ""}${b.carry ? " · Carried by " + E(nmOfId(b.carry)) : ""}</p>
+          <p class="lgx-does">${E(billSummary(b, st.ch))}</p>
+          ${last ? `<p><b>${E(last.q)}</b> · ${E(histT(last.t))}</p>` : ""}
+          ${histH(b)}</div></div></article>`;
+      }).join("")}</div></section>`;
+  }
+
   function businessList(st, limit) {
     const all = otherBills(st), list = all.filter(b => ["committee", "calendar", "conference"].includes(b.st)).slice(0, limit || 5), more = all.length - list.length;
     // Each chamber may write its own bill under the same name, as in life: say whose version a row is.
     const twin = b => all.some(x => x !== b && x.t === b.t) && b.org ? `${CHN[b.org]} version · ` : "";
-    // One line on what the bill does: signing on costs a slot, so the title alone is not enough to decide.
-    const does = b => { const P = ((b.ver && b.ver[st.ch]) || b.p || []).map(p => D(p, h0(), b.lvl === "F")).filter(Boolean), t = P.slice(0, 2).join("; "); return t ? t[0].toUpperCase() + t.slice(1).replace(/\.$/, "") + (P.length > 2 ? `; and ${P.length - 2} more` : "") + "." : ""; };
     if (!list.length) return `<p class="lgx-note">No other member’s bill is before this chamber.</p>`;
     return `<div class="lgx-biz-list">${list.map(b => {
       const p = b.st === "calendar" ? projected(b, st.ch) : null;
       return `<article class="lgx-biz-row${modeOf() === "b" + b.id ? " shown" : ""}">
-        <div class="lgx-biz-main"><b>${E(b.t)}</b><small>${E(twin(b) + sponsor(b))}${b.cm ? " · " + E(cmLabel(b)) : ""}</small>${(t => t ? `<p class="lgx-does">${E(t)}</p>` : "")(does(b))}</div>
+        <div class="lgx-biz-main"><b>${E(b.t)}</b><small>${E(twin(b) + sponsor(b))}${b.cm ? " · " + E(cmLabel(b)) : ""}</small>${(t => t ? `<p class="lgx-does">${E(t)}</p>` : "")(billSummary(b, st.ch))}</div>
         <span class="lgx-stage s-${E(b.st)}">${E(stageName(b))}</span>
         <div class="lgx-biz-proj">${p ? `<small><b>${p.y}</b> likely Yea, ${p.need} needed${p.u ? ` · ${p.u} undecided` : ""}</small>` : ""}</div>
         <div class="lgx-biz-acts"><button type="button" class="lgx-btn secondary small" onclick="HM='${modeOf() === "b" + b.id ? "party" : "b" + b.id}';render()" aria-pressed="${modeOf() === "b" + b.id}" aria-label="${modeOf() === "b" + b.id ? "Stop showing the likely votes" : "Show the likely votes"} on ${E(b.t)} in the seating plan">${modeOf() === "b" + b.id ? "Shown on the seats ✓" : "Show likely votes"}</button>${typeof coSignBtn === "function" ? coSignBtn(b) : ""}</div>
@@ -546,6 +566,7 @@ const LGX = (() => {
       ${mastheadA(st)}
       ${meetingBlock()}
       ${signatureBlock()}
+      ${visitorBills(st)}
       <div class="lgx-a-hero">
         ${seatingPanel(st, mode, sel)}
         <div class="lgx-a-side">
@@ -574,6 +595,7 @@ const LGX = (() => {
       ${mastheadB(st)}
       ${meetingBlock()}
       ${signatureBlock()}
+      ${visitorBills(st)}
       ${kpisB(st)}
       <section class="lgx-panel lgx-b-next" aria-label="Next actions">
         <header class="lgx-panel-head"><div><h2>${st.mine ? "Your next actions" : "Observe the chamber"}</h2><p class="lgx-sub">${st.mine ? "Your bills in motion, in the order the chamber will take them, with the next step." : "The floor is open to read: bills, committees and roll calls."}</p></div>${st.mine ? `<button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button>` : ""}</header>

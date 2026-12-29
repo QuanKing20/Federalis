@@ -117,6 +117,20 @@ const SEAT_OWN=new Set(["mem"]);
 function relinkSeatCareer(){const me=G.me,ch=pch();if(!ch||ch==="SH")return;const seat=members(ch).find(m=>m.P&&m.id===0);if(!seat||seat===me)return;
  for(const k of Object.keys(me)){if(SEAT_OWN.has(k))continue;const a=me[k],b=seat[k];if(a&&b&&typeof a==="object"&&typeof b==="object"&&a!==b&&JSON.stringify(a)===JSON.stringify(b))seat[k]=a}
 }
+// Accepting a neighborhood volunteer puts the story's volunteer object on
+// the active roster. JSON splits it into two copies. Only reunite identical
+// records from accepted offers, never replace a different historical record.
+function relinkCrewStories(){
+ const leaders=G.me.crew?.ld,stories=G.sx?.st;
+ if(!Array.isArray(leaders)||!leaders.length||!Array.isArray(stories))return;
+ for(const story of stories){
+  if(story?.k!=="crw"||story.d?.kd!=="back"||!story.used?.["0:brun"])continue;
+  const v=story.d.vol;
+  if(!v?.m?.id)continue;
+  const leader=leaders.find(l=>l?.m?.id===v.m.id);
+  if(leader&&JSON.stringify(leader)===JSON.stringify(v))story.d.vol=leader;
+ }
+}
 // A nominee is a person too, and a confirmed one already lives in G.pool (seat() and ctSeat() write them there). JSON
 // writes that person once in the pool and again in every nominee record that names them (G.ex.nom[].nm and the chosen
 // .cands[] entry), so a loaded game kept a frozen copy there while every later bookkeeping change (a resignation, a
@@ -131,7 +145,7 @@ function relinkNominees(){const P=G.pool||{};for(const n of (G.ex&&G.ex.nom)||[]
 function loadText(t){const oG=G,oR=R,oIX=IX,oDR=DR,back=m=>{G=oG;R=oR;IX=oIX;DR=oDR;msg=m;return false};DR=null;
  try{const x=parseSave(t);if(!x||typeof x!="object")throw 0;const m=migrate(x);if(m.err)return back(m.err);if(!saveCore(m.G))return back("That save is damaged; your current game is untouched.");
   G=m.G;R=m.R;IX=null;cashInit();if(!G.inst)initInst();if(!G.of)initOffice();campInit();exInit();ctInit();if(!G.sx)sxInit();
-  if(!saveOk(G)||!Number.isFinite(R))throw 0;relinkMe();relinkSeatCareer();relinkNominees();whyFresh(G);dateCareer(true);seatDates();refreshDist(1);vOf();dt();appr();openI();MN.on=0;dfReset();SVWARN=0;SVFAIL="";return true}catch(e){return back("That save could not be read; your current game is untouched.")}}
+  if(!saveOk(G)||!Number.isFinite(R))throw 0;relinkMe();relinkSeatCareer();relinkCrewStories();relinkNominees();whyFresh(G);dateCareer(true);seatDates();refreshDist(1);vOf();dt();appr();openI();MN.on=0;dfReset();SVWARN=0;SVFAIL="";return true}catch(e){return back("That save could not be read; your current game is untouched.")}}
 // Long careers outgrow the browser's ~5 MB localStorage quota (a 35-year save is about 6 MB of JSON), so slots are stored
 // packed (src/pack.js) and read back transparently. Reads accept plain JSON too, so saves written before packing still load.
 const SAVE_PACK_AT=1500000; // below this a plain save is small enough that packing would only cost time
