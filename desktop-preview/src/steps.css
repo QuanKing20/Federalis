@@ -231,3 +231,7 @@ html body .op .pr #stp .pz .pz-bars span{white-space:nowrap}
 html body .op .pr #stp .pz .stat3{grid-template-columns:minmax(0,1.1fr) minmax(0,1.16fr) minmax(0,1fr) minmax(0,.88fr)!important}
 html body .op .pr #stp .pz .stat3>div{padding-right:0}
 @media(max-height:800px) and (min-width:1001px){html body .op .pr.op-step-4 #stp h2{font-size:1.86rem;line-height:1.12;margin-bottom:3px}}
+/* Home state: the bar below always has room for its second line, so the map and the seat cards stay put from state to state and start to start. The page fits, so it needs no fade, and the map gets that room. */
+@media(min-width:1001px) and (min-height:701px){html body .op .pr.op-step-4 #stp{-webkit-mask:none;mask:none;padding-bottom:9px}.pr.op-step-4 .pr-fx{min-height:calc(2.8rem + 28px);align-content:flex-start}}
+@media(min-width:1001px) and (min-height:701px) and (max-height:800px){.pr.op-step-4 .pr-fx{min-height:calc(2.6rem + 18px)}}
+@media(min-width:1001px) and (max-height:950px){html body .op .pr #stp .pz .pz-seats small span{display:none}}
