@@ -59,7 +59,7 @@ test("a President's bill is priced for the nation, requested rather than introdu
   const P = E(g, "natPop()"), h = E(g, "cpDraftH()"), m = /about \$([\d.]+) per person in the country/.exec(h); assert.ok(m, h.slice(0, 900)); assert.ok(Math.abs(+m[1] - 600 / P) < 1, m[1]); assert.doesNotMatch(h, /statewide/);
   const i = E(g, "impactH(DR)"); assert.match(i, /this costs \$600 million a year across the nation/); assert.doesNotMatch(i, /0\.0B/);
   E(g, 'document.documentElement.dataset=document.documentElement.dataset||{};document.documentElement.dataset.ch97="1"'); const d = E(g, "vD()"); assert.match(d, /requested by President QA/); assert.match(d, /id="dbtn2" onclick="dfReview\(\)"/); assert.ok(d.indexOf('id="dbtn2"') < d.indexOf('id="ttl"'), "above the title box");
-  E(g, 'dfReview()'); assert.match(E(g, "rDside()"), /Final check before filing/);
+  E(g, 'dfReview()'); assert.equal(E(g, "vD()").split("Final check before filing").length, 2, "the final check stands once, at the top of the page");
 });
 test("refusing a leader's price is counted on the desk, costs votes only in their chamber, and is named after the vote", () => {
   let told = 0, named = 0, close = 0;

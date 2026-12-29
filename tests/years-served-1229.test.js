@@ -23,6 +23,11 @@ test("the first year is said in words, and the stored count is left alone", () =
   assert.equal(r[0], 0); assert.equal(r[1], "first year"); assert.equal(r[2], 1); assert.doesNotMatch(r[3], /year/);
   assert.equal(run("JSON.stringify(G)"), before);
 });
+test("the newspapers can still read how long a beaten member served", () => {
+  const run = start(5), says = J(run, `[1,7,8,11,18,19].map(n=>servedMem({yrs:n+1,fw:careerYear()-n}))`);
+  assert.deepEqual(says, ["a 1-year member", "a 7-year member", "an 8-year member", "an 11-year member", "an 18-year member", "a 19-year member"]);
+  for (const s of says) assert.match(s, /^an? (\d+)-year member$/);
+});
 test("an appointed official's first year in government stays the same as time passes", () => {
   const run = start(7), ids = J(run, `ags("F").filter(a=>who(a.head)).map(a=>a.head)`), yr = () => ids.map(id => run(`(()=>{const m=who(${id});return m?(/first entered government service in (\\d+)/.exec(apptBio(m))||[])[1]||"":"gone"})()`));
   const a = yr(); for (let i = 0; i < 8; i++) next(run); const b = yr(), both = a.map((x, i) => [x, b[i]]).filter(p => p[0] && p[1] && p[1] !== "gone");

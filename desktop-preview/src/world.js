@@ -14,6 +14,8 @@ function traits(m){return chKnown(m)?[heT(m,BIOK[chType(m)])]:[]}
 // leaving: the count when the term being served runs out in January. Somebody already gone is counted to the year they left.
 function servedYrs(m,leaving){const y=Math.floor(m&&m.yrs||0);return m&&m.fw!=null&&!m.jlv&&!m.ent?Math.max(0,Math.min(y,(m.out?2027+Math.floor(m.out.q/4):careerYear())-m.fw-(leaving||m.out?0:1))):y}
 const servedSay=(m,leaving)=>{const n=servedYrs(m,leaving);return n?`${n} year${n==1?"":"s"}`:"first year"};
+// The newspapers read this sentence back (pressfacts.js, pressdesk.js), so it keeps its shape: "a 6-year member", "an 8-year member".
+const servedMem=m=>{const n=Math.max(1,servedYrs(m,1));return`${/^(?:8|11$|18$)/.test(n)?"an":"a"} ${n}-year member`};
 function firstYr(m){if(m.fw!=null)return m.fw;let y=2027+Math.floor(((m.out?m.out.q:G.n.q)+(m.out||chOf(m)?1:0))/4)-(m.yrs||0),out=null;for(const e of m.car||[]){if(/^(?:Lost the .+ seat to|Retired from the) /.test(e.t||""))out=e.q;else if(out!=null&&/^Comeback: won /.test(e.t||"")){y-=Math.floor((e.q+1)/4)-Math.floor((out+1)/4);out=null}}return y}
 function bioOf(m){if(typeof apptd==="function"&&apptd(m))return apptBio(m);const f=isF(m),first=m.nm.split(" ")[0],tr=traits(m),sub=f?"She":"He",yr=firstYr(m);
  const o=lvBio(m);
