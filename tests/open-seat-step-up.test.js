@@ -18,6 +18,19 @@ test("before declaring and before filing the game says a sitting member is in th
  run("CD.ask=null;G.USH.find(m=>m.nm==='Member 1').p='R'");for(const h of pages(run)){assert.match(h,/Member 1 \(Republican\) holds this office and is running again\. Only about 4 in 100 House members lose in November/);assert.doesNotMatch(h,/Hard race/)}
  run("cdAsk('ush')");for(const h of pages(run))assert.match(h,/Member 1 \(Republican\) holds this office/);
  run("cdFile('ush')");assert.equal(run("G.camp.seat.nm"),"Member 1","the hard race is never blocked")});
+test("before declaring, an open primary is explained: where the player stands today, what holds them back and what can still be done in time",()=>{
+ const go=allies=>{const run=start("NC","D",41);fix(run,{gap:2,i:3});run("G.me.nid=30;G.camp=null");if(!allies)run("CHALL.flatMap(members).concat(G.gov).forEach(m=>{if(m&&!m.P)m.rel=-20})");else run("endTargets().slice(0,2).forEach(x=>who(x.id).rel=40)");return run},P=r=>JSON.parse(r("JSON.stringify(primFore('ush',2028))"));
+ const a=go(1),n=go(0),x=P(a),y=P(n),end=o=>o.does.find(d=>d.k==="end").t;
+ assert.equal(x.n,2);assert.match(x.t,/^Your first contest is the Democratic primary, in \d quarters\. Expect two rivals, one of them well known and well funded\. If it were held today, you would get about \d+%\.$/);
+ const up=+/bring you to about (\d+)%/.exec(end(x))[1];assert.ok(up>x.you,`${x.you} to ${up}`);assert.match(end(y),/None would endorse you today/);
+ assert.match(x.does.find(d=>d.k==="nid").t,/About 15% know you in this district/,"half as well known away from home");assert.match(x.does.find(d=>d.k==="ad").t,/just before the primary/);
+ for(const q of["detailH('ush',2028)","elOfficeDetail(1,'ush',2028)"]){assert.match(a(q),/Your party’s primary\./);assert.match(a(q),/Ask for endorsements\./)}
+ a("cdAsk('ush')");assert.match(a("detailH('ush',2028)"),/Expect two rivals/,"said again before filing");
+ n("hdPick(homeHD().dist)");assert.equal(n("primFore('ush',2028)"),null,"a sitting member has a card of their own (primAhead)")});
+test("the primary forecast is close to the race that is really built, and looking at it changes nothing",()=>{let d=0,n=0;
+ for(const[st,pt,sd]of[["NC","D",41],["OH","R",7],["PA","D",19],["TX","R",33],["GA","D",2],["MI","R",3]]){const run=start(st,pt,sd);fix(run,{gap:2,i:3});run("G.me.nid=40;G.camp=null");const b=run("saveText()"),f=run("primFore('ush',2028).you");run("primFore('gov',2028);primFore('uss',2028);primFore('pres',2028)");assert.equal(run("saveText()"),b);
+  run("cdAsk('ush');cdFile('ush')");assert.equal(run("G.camp.k"),"ush");const real=run("primShares(G.camp,G.camp.hop[G.me.p],G.me.p)[G.me.id]");assert.ok(Math.abs(real-f)<14,`${st}: said ${f}, really ${real.toFixed(0)}`);d+=f-real;n++}
+ assert.ok(Math.abs(d/n)<5,`off by ${(d/n).toFixed(1)} on average`)});
 test("House seats come open near the real 9.9% from the first election of a new career, and nobody in an older career leaves because of it (Brookings, table 2-7)",()=>{let n=0,o=0;
  for(const[st,pt,sd]of[["NC","D",41],["OH","R",7],["PA","D",19],["TX","R",33]]){const run=start(st,pt,sd),c=()=>JSON.parse(run("(()=>{const U=G.USH.filter(m=>!m.P);return JSON.stringify([U.length,U.filter(m=>!willRun(m,'ush',2028,m.st)).map(m=>m.id)])})()"));const a=c();n+=a[0];o+=a[1].length;
   assert.equal(run("G.opn"),1);run("loadText(saveText())");assert.deepEqual(c(),a,"loading changes nobody's plans");

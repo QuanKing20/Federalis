@@ -90,3 +90,5 @@ Chances for a state legislator at the next House or governor election, measured 
 
 Which House race the game offered first, 36 careers and four elections each: a sitting member of the player's own party 140 times of 144. After the change, at the first election, 29 of 48, and an open seat 19 of 48. Taking whatever is offered now wins 5 of 48 (middling) and 16 of 48 (strong).
 House seats that come open in new careers, first six elections, 4 careers: 9.7% (before about 5% at the first election).
+
+How an open House primary is played decides it (2026-12-29, 24 careers with the same strong record, 10 or 11 of them offered an open seat): a player who only organizes and raises money lost 10 of 11; the same player who also buys ads at the end lost 8 of 10; one who asks for endorsements, meets voters, prepares and buys ads won 10 of 10. The odds were left alone. `primFore` now shows this before the player declares, with typical rivals standing in for those who do not exist until the player files; it was within 14 points of the real race in 6 test careers and within 5 on average.
