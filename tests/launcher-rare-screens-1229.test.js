@@ -52,9 +52,9 @@ test("a save that failed says so and offers both ways out; quiet storage says no
   await p.evaluate(() => { SVFAIL = ""; SB.pending = 0; mnGo("load"); }); await p.waitForTimeout(300); assert.equal(await p.locator("#sb-status").count(), 0);
   await p.evaluate(() => { SB.pending = 1; render(); }); assert.match(await p.locator("#sb-status").innerText(), /Saving your career/); await p.evaluate(() => { SB.pending = 0; });
 }));
-test("meetings: every answer is in view without scrolling, at 778x745, 1138x613 and 1280x720", () => game(async p => {
+test("meetings: every answer is in view without scrolling, at 778x745, 1138x613, 1280x720 and 1024x768", () => game(async p => {
   await career(p); await p.evaluate(() => { tab = "Draft"; render(); starterUse(0); an(); DRC = 1; intro(); tab = "Legislature"; const x = G.bills.find(b => b.sp && b.sp.id === 0); G.foc = x.id; CHV = x.ch; render(); });
-  for (const [w, h] of [[778, 745], [1138, 613], [1280, 720]]) {
+  for (const [w, h] of [[778, 745], [1138, 613], [1280, 720], [1024, 768]]) {
     await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(400);
     const r = await p.evaluate(async () => { const x = G.bills.find(b => b.sp && b.sp.id === 0), cut = []; let n = 0, six = 0;
       for (const m of members("SH").filter(m => !m.P).slice(0, 36)) { G.cap = 4; G.met = {}; G.cv = null; talk(m.id, x.id); if (!G.cv) continue;
@@ -65,4 +65,14 @@ test("meetings: every answer is in view without scrolling, at 778x745, 1138x613 
       return { n, six, cut }; });
     assert.ok(r.n >= 30 && r.six >= 1, `measured ${r.n} meetings, ${r.six} with five or more answers`); assert.deepEqual(r.cut, [], `${w}x${h}: answers under the bottom bar`);
   }
+}));
+test("a co-sponsor's yes leaves the page where it was and the keyboard on the list, not at the top", () => game(async p => {
+  await career(p); await p.evaluate(() => { tab = "Draft"; render(); starterUse(0); an(); DRC = 1; intro(); tab = "Legislature"; const x = G.bills.find(b => b.sp && b.sp.id === 0); G.foc = x.id; CHV = x.ch; for (const m of members("SH")) m.rel = 60; render(); });
+  await p.waitForTimeout(500); const ask = p.locator("#main-content button[onclick^=cosAsk]:visible").first(); await ask.scrollIntoViewIfNeeded(); await p.waitForTimeout(150);
+  // at this width the co-sponsors stand in one row under both vote columns; on the right alone they left the left half empty
+  const box = await p.evaluate(() => { const r = e => e.getBoundingClientRect(), c = [...document.querySelectorAll(".ch70-work .cmp>.cmp-col")].map(r), o = r(document.querySelector(".cmp-co")), w = r(document.querySelector(".ch70-work .cmp")); return { n: c.length, wide: o.width / w.width, below: c.slice(0, -1).every(x => x.bottom <= o.top + 1), names: [...document.querySelectorAll(".cmp-co .lnk")].map(e => e.getClientRects().length) }; });
+  assert.ok(box.n === 3 && box.wide > .98 && box.below, JSON.stringify(box)); assert.ok(box.names.length && box.names.every(n => n === 1), "names on one line");
+  const at = () => p.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return { y: appMain().scrollTop, cos: (G.bills.find(b => b.sp && b.sp.id === 0).cos || []).length, list: a.matches(".cos-list"), tag: a.tagName + "#" + a.id, seen: r.bottom > 0 && r.top < innerHeight }; });
+  const a = await at(); await ask.click(); await p.waitForTimeout(800); const b = await at();
+  assert.equal(b.cos, a.cos + 1, "they signed"); assert.ok(Math.abs(b.y - a.y) < 60, `the page moved from ${a.y} to ${b.y}`); assert.ok(b.list && b.seen, "the keyboard is at " + b.tag);
 }));

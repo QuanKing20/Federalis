@@ -1,3 +1,10 @@
+## 2026-12-29: sixth pass (`claude/project-thread-glmreb`)
+- Chamber: after any action the browser's scroll anchoring could throw the page thousands of pixels down while the page was rebuilt; it is off for this screen (`overflow-anchor`, end of ui4.css). After a co-sponsor says yes the keyboard stays on the co-sponsor list (`.cos-list`, ch151-focus.js), not on the next Ask.
+- A bill's own page between 720 and 1075 px of card width: co-sponsors stand in one row under both vote columns (`.cmp-co`); before, the left half was empty.
+- Meetings at 1024x768 and similar windows use the compact layout: every answer is above the bottom bar.
+- Constituent case: telling a reporter costs public trust only if the agency was never asked (`d.tried`, optional), and the card says so. "Refer them to the help line" says what follows.
+- The filing-deadline story names the office in plain words. Tests: `casework-press-1229`, last two of `launcher-rare-screens-1229`, `press-facts`. Review: batch33 (3).
+
 ## 2026-12-29: fifth pass (`claude/project-thread-glmreb`)
 - Chamber, other members' bills: each card says in one line what the bill does; twin titles name the chamber that wrote them; the list says how many more there are (`businessList`, legislature.js).
 - New careers: the Speaker and the floor leaders run no committee (`G.ldx`, `organize`; source in docs/research/legislative-procedure.md, "Floor leaders do not run a committee"). Test `floor-leaders-1229`.
