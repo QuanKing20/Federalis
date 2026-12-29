@@ -124,3 +124,8 @@ test("three or more names are a list with commas, not a chain of ands", () => {
   const src = f => require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/" + f), "utf8"), g = game();
   assert.equal(g.run("andList(['A','B','C'])"), "A, B and C"); assert.doesNotMatch(src("hq.js"), /us\.join\(" and "\)|x\.x\.nm\)\.join/); assert.match(src("hq.js"), /andList\(us\)/);
 });
+
+test("the next step for a hearing says where the witnesses are, folded or open", () => {
+  const g = filed(); g.run("B.hd=G.n.q+1;B.hn=0;G.foc=null"); assert.match(text(g.run("bCard(B)")), /witnesses under “Work on this bill”\./);
+  g.run("G.foc=B.id"); assert.match(text(g.run("bCard(B)")), /witnesses below\./);
+});
