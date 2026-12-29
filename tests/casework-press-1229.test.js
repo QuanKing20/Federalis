@@ -15,7 +15,7 @@ const play = (first, priv = false, perf = 80) => {
 test("the card says why the press can cost trust, and it does", () => {
   const r = play(false);
   assert.match(r.line, /have not asked the agency yet.*lose public trust/);
-  assert.match(r.line, /through [A-Z].*, a reporter\. The department will take/);
+  assert.match(r.line, /through [A-Z].*, a reporter\. The department takes/);
   assert.match(r.said, /had not asked the agency first, so you look hasty/);
   assert.deepEqual(r.lost, [-.5]);
 });
@@ -28,10 +28,16 @@ test("a player who asked the agency first pays nothing and is not told they rush
 test("a resident who asked for privacy: the card and the answer both name what it costs, asked first or not, and whether the agency was failing or not", () => {
   for (const [first, perf] of [[true, 80], [false, 80], [true, 30], [false, 30]]) {
     const r = play(first, true, perf);
-    assert.match(r.line, /asked you not to, so you lose their trust and some of the public’s/);
-    assert.match(r.said, /had asked you to keep it private\. They trust you much less now, and so does the public, a little/);
+    assert.match(r.line, /^Break a confidence .*: you lose .+’s trust and some of the public’s\./);
+    assert.match(r.said, /had asked you to keep it private\. They trust you less now, and so does the public, a little/);
     assert.doesNotMatch(r.said, /nobody blames you/);
     assert.ok(r.lost.includes(-.6), JSON.stringify(r)); assert.equal(r.lost.includes(-.5), !first && perf === 80);
   }
   assert.doesNotMatch(play(true, false, 30).said, /private/);
+});
+test("a contracting story describes the agency in words, not as an error rate and a morale figure", () => {
+  const g = load(); g.run(`MN.on=0;newGame({st:"OH",pt:"D",sd:7,nm:"QA",start:"office",age:44});G.intro=0`);
+  const why = (err, mor) => g.run(`(()=>{const a=G.ex.ag.S.find(x=>headOf(x));a.err=${err};a.mor=${mor};const n=G.sx.st.length;STY.cor.mk("S",a,headOf(a));return G.sx.st[n].why})()`);
+  assert.match(why(.22, 65), /the agency makes mistakes in about 2 in 10 of its cases, and its staff are in good spirits\.$/);
+  assert.match(why(.02, 45), /mistakes in few of its cases, and its staff are uneasy\.$/); assert.match(why(.98, 20), /mistakes in nearly all of its cases, and its staff are worn down\.$/);
 });

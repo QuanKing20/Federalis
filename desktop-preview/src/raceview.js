@@ -113,7 +113,7 @@ function rkNone(v){
 // Campaign headquarters hero: the candidate, the race, and the two numbers a campaign lives on. Reads state only.
 function rkHero(){try{
  const me=G.me,R=typeof pwRace==="function"?pwRace():null,nid=Math.round(pwNid());let poll="",race="No race declared yet. Name recognition decides how far a campaign can reach before it starts.";
- const out=G.off<0;if(out)race=noOfficeTxt();else if(!(G.run&&G.run!="none"))race="No campaign declared.";if(R&&G.run&&G.run!="none"){race=R.C?esc(rkRaceName(R.C)):"No campaign declared.";const b=pwBallot(R),y=b&&b.cands?b.cands.find(c=>c.you):null;if(y)poll=`<div class="elh-fig"><b>${Math.round(y.sh)}%</b><small>${b.prim?"primary support":"ballot support"}</small></div>`}
+ const out=G.off<0;if(out)race=noOfficeTxt();else if(!(G.run&&G.run!="none"))race="No campaign declared.";if(R&&G.run&&G.run!="none"){race=R.C?esc(rkRaceName(R.C)):"No campaign declared.";if(R.C&&R.C.ph!=="prim"&&me.p!=="I"&&nid<35)race=(G.camp&&!G.camp.dead&&inRace(G.camp)&&+ST.elx===1?"":race+". ")+"Few know your name yet; most vote by party.";const b=pwBallot(R),y=b&&b.cands?b.cands.find(c=>c.you):null;if(y){poll=`<div class="elh-fig"><b>${Math.round(y.sh)}%</b><small>${b.prim?"primary support":"ballot support"}</small></div>`}}
  const E=G.en,mineWon=E&&E.mine&&E.w===me.nm,after=E&&E.mine&&!E.sp&&E.w&&G.n.q-((E.yr-2027)*4+3)<=1&&G.n.q>=(E.yr-2027)*4+3?`<p class="elh-last"><b>${mineWon?`You won the ${E.yr} election`:E.myShare!=null?`You lost the ${E.yr} election to ${esc(E.w)}`:`${esc(E.w)} won the ${E.yr} election without you on the ballot`}</b>${E.myShare!=null?` with ${f1(E.myShare)}% of the vote`:""}. <button type="button" class="lnk" onclick="document.querySelector('.official-result')?.scrollIntoView({block:'start'})">See the full result</button></p>`:"";
  const m=slotMax(),live=G.camp&&!G.camp.dead&&inRace(G.camp)&&+ST.elx===1;
  return`<section class="el-hero" aria-label="Campaign headquarters"><button class="lnk elh-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me,150)}</button><div class="elh-t"><small class="elh-kick">Campaign headquarters · ${esc(qlab(G.n.q))}</small><h2>${esc(me.nm)}</h2><p>${esc(OFF())}${G.home&&G.off!==2?" · "+esc(sn(G.home)):""}. ${race}</p>${after}</div><div class="elh-figs">${poll}<div class="elh-fig"><b>${nid}%</b><small>name recognition</small></div>${live?`<div class="elh-go"><button type="button" onclick="fund()" ${G.cap<1?'disabled title="No schedule slot is left this quarter."':""}>Raise money <small>(1 slot)</small></button><button type="button" class="s" onclick="document.querySelector('.trail-map')?.scrollIntoView({block:'center'})">Meet voters</button></div>`:`<div class="elh-fig"><b>${esc(hqMoney(G.cash))}</b><small>campaign funds</small></div><div class="elh-fig"><b>${G.cap} of ${m}</b><small>schedule slots</small></div>`}</div></section>`}catch(e){return""}}
@@ -360,7 +360,7 @@ function rkTerrain(d){
  const s=d.s;if(!s)return "";
  const full=G.cap<1,plans=RKT.map(([k])=>precinctPlan(d.C,s,k)),short=!plans.some(t=>t.left||t.reason!==plans[0].reason)&&/^you need /.test(plans[0].reason||"")?plans[0]:null;
  return `<section class="trail-map" aria-label="Campaign trail">
- <div class="trail-label"><strong>Campaign trail</strong><span>Ground game ${f1(s.gnd)} of 100 · ${G.cap} slot${G.cap===1?"":"s"} left</span></div>
+ <div class="trail-label"><strong>Campaign trail</strong><span data-t="Your ground game: volunteers and organizers who knock on doors and bring your voters out.">Ground game ${Math.round(s.gnd)} of 100 · ${G.cap} slot${G.cap===1?"":"s"} left</span></div>
  <div class="trail-stops">${RKT.map(([k,l])=>{
   const team=precinctPlan(d.C,s,k),n=trailForecast(s,k),at=s.pr[k],worth=v=>{const w=((d.C.bl||{})[k]||0)*2.4*(v-at);return w>0&&w<.05?"under 0.1 points":`+${f1(w)} points`},pct=Math.round(at*100),max=n.ground===s.gnd&&at===n.presence;
   return `<div class="trail-stop">
@@ -374,7 +374,7 @@ function rkTerrain(d){
    ${short?"":`<button class="pc-team${team.left?" active":""}" onclick="precinctTeam('${k}')" ${team.reason?"disabled":""}>${team.left?`Team active through ${qlab(s.precinctUntil[k])}`:`Field team · ${mny(team.cost)}${team.reason?" ("+team.reason+")":""}`}</button>`}
    </div>`
  }).join("")}</div>
- <p>${full?"Schedule full. ":""}Reach is how much of an area your campaign has covered. Each action takes one slot. A visit also builds recognition, but a gaffe can cost you. Canvassing also adds ${f1(trailForecast(s,"u").ground-s.gnd)} to your ground game.${short?` A field team keeps an area working for two quarters: ${mny(short.cost)} (${short.reason}).`:" A field team keeps an area working for two quarters: coverage and ground game fade more slowly there."}</p></section>`
+ <p>${full?"Schedule full. ":""}Reach is how much of an area your campaign has covered. Each action takes one slot. A visit also builds recognition, but a gaffe can cost you. Canvassing also adds ${Math.round(trailForecast(s,"u").ground-s.gnd)} to your ground game, the volunteers who bring your voters out.${short?` A field team keeps an area working for two quarters: ${mny(short.cost)} (${short.reason}).`:" A field team keeps an area working for two quarters: reach and volunteers fade more slowly there."}</p></section>`
 }
 function rkC(d){
  const {C}=d;if(!d.inR)return rkOut(d);

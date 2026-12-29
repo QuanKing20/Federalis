@@ -1,3 +1,9 @@
+## 2026-12-29: seventh pass (`claude/project-thread-glmreb`)
+- Elections: at 1280x720 the first Visit and Canvass buttons are in view (compact head, end of ui4.css). When few voters know the player the page says most vote by party (`rkHero`); "ground game" is explained once.
+- Meetings: trade and hand-over answers are a short line with a plain note (`n`), and the count says some members dislike a change when it loses votes. With four or more answers the other person's words are readable in full from 778x745 up.
+- Stories: an agency's error rate and staff morale are said in words. The reporter card is shorter and names what a broken confidence costs.
+- Tests: last tests of `launcher-rare-screens-1229`, `casework-press-1229`, `deal-handover`. Review: batch34 (3).
+
 ## 2026-12-29: sixth pass (`claude/project-thread-glmreb`)
 - Chamber: after any action the browser's scroll anchoring could throw the page thousands of pixels down while the page was rebuilt; it is off for this screen (`overflow-anchor`, end of ui4.css). After a co-sponsor says yes the keyboard stays on the co-sponsor list (`.cos-list`, ch151-focus.js), not on the next Ask.
 - A bill's own page between 720 and 1075 px of card width: co-sponsors stand in one row under both vote columns (`.cmp-co`); before, the left half was empty.
