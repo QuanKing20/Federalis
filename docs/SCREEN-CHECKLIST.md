@@ -2,11 +2,11 @@
 
 This file is made by `node tools/qa/screens/checklist.js` from `docs/screens/checklist.json`. Change the JSON, not this file.
 
-**Done: 46 of 218 screens.** Photographed and scored: 186. Known but not photographed yet: 32. The game is not finished while any screen is open.
+**Done: 74 of 218 screens.** Photographed and scored: 186. Known but not photographed yet: 32. The game is not finished while any screen is open.
 
 Scores: 4 polished, 3 good, 2 usable but weak, 1 poor, 0 broken. The score is for the worse of 1440x900 and 1280x720. "First" is the score before any work. "Final" comes from a fresh reviewer who did not do the work. A screen is done only with an after picture and a final score of 3 or more, also when its first score was already 3.
 
-Now: 0 screens score below 1, 1 from 1 to 1.5, 106 from 2 to 2.5, 79 at 3 or more.
+Now: 0 screens score below 1, 1 from 1 to 1.5, 81 from 2 to 2.5, 104 at 3 or more.
 
 Pictures were taken through the real launcher. The new-career steps were clicked through by a script pressing the shipped buttons. The other careers were started by a script and moved forward with the game's own advance button; governor, president and U.S. senator were also put in office by the script. No whole career has been played by hand for this list yet. The Portrait to Review steps of a new career are being reworked in another piece of work and are only scored here.
 
@@ -14,7 +14,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 1. **Older layouts: Menu and bars, Dispatch** (1.5). The opened side menu lies on top of the page and covers the portrait, the player's name in the top bar and the start of every item in the Waiting on you list.
 2. **Start: Settings, "Other page layouts" open** (2). At 1280x720 the Back button lies over the Settings heading as the page scrolls, so the two collide.
-3. **Start: Goodbye screen** (2). The farewell screen is a few lines on a blank dark background with no art, so the game ends on its plainest screen.
+3. **Pop-ups: Your own file, as a legislator** (2). The player's own page is the emptiest one: a broken sentence ('public school teacher. liberal in the Mainstream Democrats.') and two career lines, then a third or more of the panel is blank.
 
 ## Start
 
@@ -31,7 +31,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Question before starting over a running career | [before](screens/before/start-confirm-replace.webp) | 2.5 | – | The three-line explanation about autosave slot A and free slots is confusing: it says the career goes away and also that it is kept automatically. | to do |
 | New career, reuse your last character or start fresh | [before](screens/before/start-new-choice.webp) | 3.5 | – | At 1440x900 there is a wide empty gap between the two main choices and the row of ready-made people. | to do |
 | "Saving your career" waiting screen | [before](screens/before/start-busy.webp) · [after](screens/after/start-busy.webp) | 1.5 | 3.5 | The room behind, your poster, one plain sentence and a bar that moves. Left over: the build number still shows in the corner. | done |
-| Goodbye screen | [before](screens/before/start-goodbye.webp) | 2 | – | The farewell screen is a few lines on a blank dark background with no art, so the game ends on its plainest screen. | to do |
+| Goodbye screen | [before](screens/before/start-goodbye.webp) · [after](screens/after/start-goodbye.webp) | 2 | 3.5 | Shows who you were and that the career is kept. | done |
 | Designs window (Alt+G) | [before](screens/before/start-designs.webp) · [after](screens/after/start-designs.webp) | 0.5 | 3 | Rewritten in plain words, every choice explained, all choices kept. Left over: no small pictures of each choice, and nothing shows which quick choice is active. | done |
 | Delete a kept career | none | – | – |  | not photographed yet |
 | Save failed, or no room left | none | – | – |  | not photographed yet |
@@ -77,11 +77,11 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| First quarter | [before](screens/before/empty-draft.webp) | 2 | – | At 1280x720 the three starter bills are squeezed into the left two thirds beside a large empty area, and their Use this bill buttons fall below the fold. | to do |
+| First quarter | [before](screens/before/empty-draft.webp) · [after](screens/after/empty-draft.webp) | 2 | 3 | Three ready bills with faces and one button each. | done |
 | Citizen (practice desk) | [before](screens/before/draft-citizen.webp) | 2.5 | – | At 1280x720 the text box where you write is below the fold, and the right third of the window is empty because the help panels have moved out of view. | to do |
 | Legislator | [before](screens/before/draft-legislator.webp) | 2.5 | – | At 1280x720 all three 'Use this bill' buttons are below the bottom bar, so the main action is not visible. | to do |
-| Governor | [before](screens/before/draft-governor.webp) | 2 | – | At 1280x720 the starter cards are cut off before the vote counts and 'Use this bill' buttons, so the player sees no action at all. | to do |
-| President | [before](screens/before/draft-president.webp) | 2 | – | At 1280x720 the starter cards are cut off before the vote counts and 'Use this bill' buttons, so the player sees no action at all. | to do |
+| Governor | [before](screens/before/draft-governor.webp) · [after](screens/after/draft-governor.webp) | 2 | 3 | Three ready bills with real vote counts. | done |
+| President | [before](screens/before/draft-president.webp) · [after](screens/after/draft-president.webp) | 2 | 3 | Three ready bills with real vote counts in Congress. | done |
 | After "Use this bill" | [before](screens/before/draft-loaded.webp) · [after](screens/after/draft-loaded.webp) | 1.5 | 3 | The bill opens in view with one gold button for the next step. | done |
 | Analysis | [before](screens/before/draft-analysis.webp) · [after](screens/after/draft-analysis.webp) | 2 | 3 | Price, vote count and the next button come first. | done |
 | Final check before filing | [before](screens/before/draft-filing-sheet.webp) · [after](screens/after/draft-filing-sheet.webp) | 2 | 3.5 | The last check opens at the top with the filing button in view. | done |
@@ -95,20 +95,20 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | First page | [before](screens/before/guide-index.webp) | 3 | – | At 1280x720 the second row of question cards is cut at the bottom edge and the last two topic groups in the left list are hidden with no scroll hint. | to do |
 | Opened from a screen | [before](screens/before/guide-for-screen.webp) | 2.5 | – | At 1280x720 the left topic list shows no sign of which page is open: the open 'Screen by screen > Office' entry is below the visible list and nothing hints that the list scrolls. | to do |
 | A long topic | [before](screens/before/guide-long-topic.webp) | 2.5 | – | The walkthrough opens as six closed bars with no explanation showing, so the page looks empty and the player must click six times to read it. | to do |
-| Search with a result | [before](screens/before/guide-search.webp) | 2 | – | Searching 'filibuster' gives only a bare 'Glossary' link with no matching sentence, while the right side still shows an unrelated walkthrough. | to do |
+| Search with a result | [before](screens/before/guide-search.webp) · [after](screens/after/guide-search.webp) | 2 | 3 | The hit is marked in the list and in the topic. | done |
 | Search with no result | [before](screens/before/guide-search-empty.webp) | 2.5 | – | The no-match state is three small lines above a long empty column, and the suggested words are plain text instead of buttons. | to do |
 
 ## Election night
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| State race, before the first votes | [before](screens/before/night-opening.webp) | 2 | – | At 1280x720 (picture already at batch 1 of 6) the 'Next report' and 'Skip to results' buttons are off the bottom of the screen. | to do |
-| State race, half counted | [before](screens/before/night-midway.webp) | 2 | – | At 1280x720 the 'Next report' and 'Skip to results' buttons are off the bottom of the screen, so the player sees no way to continue. | to do |
-| State race, won | [before](screens/before/night-result.webp) | 3 | – | At 1280x720 the Continue button is cut by the bottom edge of the screen. | to do |
+| State race, before the first votes | [before](screens/before/night-opening.webp) · [after](screens/after/night-opening.webp) | 2 | 3 | Faces, one bar, buttons in view. | done |
+| State race, half counted | [before](screens/before/night-midway.webp) · [after](screens/after/night-midway.webp) | 2 | 3 | Faces, one bar, buttons in view. | done |
+| State race, won | [before](screens/before/night-result.webp) · [after](screens/after/night-result.webp) | 3 | 3 | Winner, shares and what comes next. | done |
 | State race, lost | [before](screens/before/night-result-lost.webp) | 3.5 | – | The poll explanation is small and dense: it says 4.8 points behind but lists changes that total only 3.3. | to do |
-| Presidential race, start | [before](screens/before/night-president-opening.webp) | 2 | – | At 1280x720 the page is scrolled so the 'Live' header is cut off the top and the buttons sit against the bottom edge: the screen does not fit. | to do |
-| Presidential race, half counted | [before](screens/before/night-president-midway.webp) | 2 | – | At 1280x720 the 'Next report' and 'Skip to results' buttons are below the bottom edge of the screen. | to do |
-| Presidential race, result | [before](screens/before/night-president-result.webp) | 2 | – | At 1280x720 the Continue button is below the bottom edge (only its top outline shows), and the winner's name shrinks to a small heading above a large empty area. | to do |
+| Presidential race, start | [before](screens/before/night-president-opening.webp) · [after](screens/after/night-president-opening.webp) | 2 | 3 | Every listed call adds up to the totals. | done |
+| Presidential race, half counted | [before](screens/before/night-president-midway.webp) · [after](screens/after/night-president-midway.webp) | 2 | 3 | The race to 270 reads at a glance. | done |
+| Presidential race, result | [before](screens/before/night-president-result.webp) · [after](screens/after/night-president-result.webp) | 2 | 3 | Electoral votes, closest states and what comes next. | done |
 | Primary night | none | – | – |  | not photographed yet |
 | Winning the presidency | none | – | – |  | not photographed yet |
 
@@ -116,7 +116,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Warning before you advance with open requests | [before](screens/before/pop-advance-warning.webp) | 2 | – | The warning is one gray line in the bottom bar; it names neither the request nor the person, and 'Advance anyway' is the brightest button, so it is easy to miss and click through. | to do |
+| Warning before you advance with open requests | [before](screens/before/pop-advance-warning.webp) · [after](screens/after/pop-advance-warning.webp) | 2 | 3 | Names the matters and says plainly what happens to each. | done |
 | Your own file, as a citizen | [before](screens/before/pop-citizen-dossier.webp) · [after](screens/after/pop-citizen-dossier.webp) | 1.5 | 3 | Says who you are, what you believe, what you promised and what to do next; nobody who never held a seat is called elected. Left over: party and wing are said twice at the top. | done |
 | Your own file, as a legislator | [before](screens/before/pop-own-dossier.webp) | 2 | – | The player's own page is the emptiest one: a broken sentence ('public school teacher. liberal in the Mainstream Democrats.') and two career lines, then a third or more of the panel is blank. | to do |
 | A colleague's file | [before](screens/before/pop-colleague-dossier.webp) | 3 | – | What the player can do is at the bottom, below the first view at both sizes, and its button shortens the bill name to 'Build 500 homes over 3 years at $2' ($200,000). | to do |
@@ -269,33 +269,33 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/economy-citizen.webp) | 2 | – | The big chart in the middle left draws a flat 2.0% line under a large empty dark area, so the centre of the first view looks unfinished; at 1280x720 the line is off screen and only the empty box shows. | to do |
-| Your state | [before](screens/before/economy-legislator.webp) | 2 | – | The page is titled Ohio economic conditions, but the headline, all four cards and the chart are national; Ohio's own numbers start below the fold. | to do |
-| The nation | [before](screens/before/economy-nation.webp) | 2 | – | The big chart in the middle left draws a flat 2.0% line under a large empty dark area, so the centre of the first view looks unfinished; at 1280x720 the line is off screen and only the empty box shows. | to do |
-| Federal budget | [before](screens/before/economy-federal-budget.webp) | 2 | – | The first view is titled Federal fiscal report but shows only growth, inflation and the unemployment map; every budget figure is below the fold. | to do |
-| Governor | [before](screens/before/economy-governor.webp) | 2 | – | The page is titled Michigan economic conditions, but the headline, all four cards and the chart are national; Michigan's own numbers start below the fold. | to do |
-| President | [before](screens/before/economy-president.webp) | 2 | – | The big chart in the middle left draws a flat 2.0% line under a large empty dark area, so the centre of the first view looks unfinished; at 1280x720 the line is off screen and only the empty box shows. | to do |
+| Citizen | [before](screens/before/economy-citizen.webp) · [after](screens/after/economy-citizen.webp) | 2 | 3 | National headline, four figures, one chart and the map in the first view. | done |
+| Your state | [before](screens/before/economy-legislator.webp) · [after](screens/after/economy-legislator.webp) | 2 | 3 | Opens on the state's own numbers beside the nation's. | done |
+| The nation | [before](screens/before/economy-nation.webp) · [after](screens/after/economy-nation.webp) | 2 | 3 | National headline, four figures, one chart and the map in the first view. | done |
+| Federal budget | [before](screens/before/economy-federal-budget.webp) · [after](screens/after/economy-federal-budget.webp) | 2 | 3.5 | What Washington takes in, spends and borrows on one scale. | done |
+| Governor | [before](screens/before/economy-governor.webp) · [after](screens/after/economy-governor.webp) | 2 | 3 | Opens on the state's own numbers, with a way into the budget. | done |
+| President | [before](screens/before/economy-president.webp) · [after](screens/after/economy-president.webp) | 2 | 3 | The nation first, with the federal budget one press away. | done |
 
 ## Energy
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/energy-citizen.webp) | 2.5 | – | The bright orange and teal background painting shows through between and behind the panels, competing with the text and making the page look busy. | to do |
-| Your grid | [before](screens/before/energy-legislator.webp) | 2.5 | – | The bright orange and teal background painting shows through between and behind the panels, competing with the text and making the page look busy. | to do |
-| The nation | [before](screens/before/energy-nation.webp) | 2.5 | – | It opens comparing Ohio with Ohio, so the Selected and Home columns are identical and every difference is 0; nothing useful shows until a state is picked, and no text says so. | to do |
-| Policy | [before](screens/before/energy-policy.webp) | 3 | – | The line 'State drafting jurisdiction · filing chamber available' under the heading is jargon that tells the player nothing. | to do |
-| President | [before](screens/before/energy-president.webp) | 2 | – | The president is shown 'Your grid' for Ohio, titled as Ohio's electricity system, instead of the national picture. | to do |
+| Citizen | [before](screens/before/energy-citizen.webp) · [after](screens/after/energy-citizen.webp) | 2.5 | 3 | The grid in one line, one bar and what is being built. | done |
+| Your grid | [before](screens/before/energy-legislator.webp) · [after](screens/after/energy-legislator.webp) | 2.5 | 3 | The grid in one line and a clear way to an energy bill. | done |
+| The nation | [before](screens/before/energy-nation.webp) · [after](screens/after/energy-nation.webp) | 2.5 | 3 | Map and comparison side by side; colors by rank. | done |
+| Policy | [before](screens/before/energy-policy.webp) · [after](screens/after/energy-policy.webp) | 3 | 3.5 | Eight ready bills on cream cards. | done |
+| President | [before](screens/before/energy-president.webp) · [after](screens/after/energy-president.webp) | 2 | 3 | The nation first, and what Congress can and cannot do. | done |
 | A plant being built | none | – | – |  | not photographed yet |
 
 ## Justice
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/justice-citizen.webp) | 2.5 | – | The nine ready-made justice bills, the only things to do here, are below the first view at both sizes. | to do |
-| Your state | [before](screens/before/justice-legislator.webp) | 2.5 | – | The nine ready-made justice bills, the only things to do here, are below the first view at both sizes. | to do |
-| Compare states | [before](screens/before/justice-compare.webp) | 3 | – | Alabama is chosen for no stated reason, and police, beds and re-arrest are almost the same as Ohio's, so half the table says nothing. | to do |
-| Governor | [before](screens/before/justice-governor.webp) | 2.5 | – | The nine ready-made justice bills, the only things to do here, are below the first view at both sizes. | to do |
-| President | [before](screens/before/justice-president.webp) | 2 | – | The president is shown Ohio's justice system as 'Your state' with nothing saying what a president can do; the page's last line says federal drug and immigration law 'is not yours to change'. | to do |
+| Citizen | [before](screens/before/justice-citizen.webp) · [after](screens/after/justice-citizen.webp) | 2.5 | 3 | Where it strains, five cards, then the bills. | done |
+| Your state | [before](screens/before/justice-legislator.webp) · [after](screens/after/justice-legislator.webp) | 2.5 | 3 | Where it strains, five cards, then the bills. | done |
+| Compare states | [before](screens/before/justice-compare.webp) · [after](screens/after/justice-compare.webp) | 3 | 3 | Map, comparison and all fifty states. | done |
+| Governor | [before](screens/before/justice-governor.webp) · [after](screens/after/justice-governor.webp) | 2.5 | 3 | Where it strains, five cards, then the bills. | done |
+| President | [before](screens/before/justice-president.webp) · [after](screens/after/justice-president.webp) | 2 | 3 | Says what Washington can do, with two ways there. | done |
 
 ## Press
 

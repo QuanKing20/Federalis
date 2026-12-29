@@ -384,7 +384,7 @@ let shellRowDone=0;
 (function () {
   const wrap = () => { if (shellRowDone || typeof setH !== "function" || typeof setRow !== "function") return; shellRowDone = 1; const base = setH;
   setH = function () {
-    const html = base.apply(this, arguments), at = html.indexOf("Executive desk (preview)"), marker = at < 0 ? -1 : html.lastIndexOf('<div class="setr">', at);
+    const html = base.apply(this, arguments), at = html.indexOf("Older Executive desk"), marker = at < 0 ? -1 : html.lastIndexOf('<div class="setr">', at);
     const row = setRow("Menu and status bars", "Where the page list and your figures sit.",
       `<select id="shell-sel" aria-label="Interface shell" onchange="stSet('shell',Number(this.value))">${SHELLS.map((s, i) => `<option value="${i}" ${(+ST.shell || 0) === i ? "selected" : ""}>${s}</option>`).join("")}</select>`);
     return marker < 0 ? html : html.slice(0, marker) + row + html.slice(marker);

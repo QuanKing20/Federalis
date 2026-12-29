@@ -3,8 +3,8 @@
 async function advClick(p, o) {
   await p.click("#bar button.big", o);
   await p.waitForTimeout(80);
-  const t = await p.locator("#bar button.big").first().textContent().catch(() => "");
-  if (/Advance anyway/.test(t || "")) await p.click("#bar button.big", o);
+  const go = p.locator("#bar button:has-text(\"Advance anyway\")");
+  if (await go.isVisible().catch(() => false)) await go.click(o);
 }
 module.exports = { advClick };
 // Same for the labelled button: press "Advance a quarter", then "Advance anyway" when the bar asks first.

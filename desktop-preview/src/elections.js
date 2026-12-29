@@ -623,18 +623,39 @@ function cpSpark(vals, w, h) {
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="3" fill="currentColor"/></svg>`;
 }
 // Economy: four vital signs from the model's own quarterly history, each with its direction since last quarter.
-let ECI = 0;
-const ECT = [["Real growth", 2, 1], ["Inflation", 3, 0], ["Unemployment", 4, -1], ["Federal policy rate", 5, 0]];
-// One large chart of the chosen measure over the stored quarters. Pure: it reads G.n.hist and draws, nothing else.
-function cpEconChartH(i) {
-  const H = (G.n.hist || []).slice(-12), T = ECT[i] || ECT[0]; if (H.length < 2) return "";
-  const v = H.map(r => r[T[1]]), lo = Math.min(...v), hi = Math.max(...v), sp = hi - lo || 1, W = 680, Hh = 250, L = 52, R = 66, Tp = 20, Bt = 34;
+let ECI = -1, ECIS = "";
+const ECT = [["Real growth", 2, 1], ["Inflation", 3, 0], ["Unemployment", 4, -1], ["Fed policy rate", 5, 0]];
+const ecPct = v => f1(v).replace("-", "−") + "%";
+// What the head of each Economy page shows: the state its own numbers, the budget page its two totals, the nation the four vital signs. Each measure: name, values by quarter, wording, good direction,
+// the smallest span worth filling the chart with (so a change of a tenth never looks like a cliff), one plain sentence, and a goal line where there is one. Pure: it only reads.
+function cpEconSrc(sub) {
+  const n = G.n, F = G.F || {}, h = G.S[G.home], w = h.why || {};
+  if (sub === "st") {
+    const now = [h.u, h.w, h.pop, h.pov, h.h], R = (h.hist || []).slice(-60), H = R.length ? R : [now], q = H.map((_, i) => n.q - H.length + 1 + i), col = i => H.map(r => r[i]), d = h.u - n.u, same = Math.abs(d) < .1;
+    const pay = Math.abs(h.rwg || 0) < .05 ? "buys the same as a year ago" : `buys ${f1(Math.abs(h.rwg))}% ${h.rwg > 0 ? "more" : "less"} than a year ago`;
+    return { q, kick: sn(G.home) + "’s economy now", t: same ? "Unemployment matches the nation" : (d < 0 ? "Lower" : "Higher") + " unemployment than the nation", s: `${f1(h.u)}% here, ${f1(n.u)}% nationally. Average pay is $${f1(h.w)}k a year, which ${pay}.`,
+      T: [["Unemployment", col(0), ecPct, -1, 1, w.u || ""], ["Average pay", col(1), v => "$" + f1(v) + "k", 1, 2, `The average worker’s pay ${pay}.`], ["Poverty", col(3), ecPct, -1, 1, `${f1(h.hd || 0)}% of households struggle to pay for basics.`], ["Home price", col(4), v => f1(v) + " years", 0, .6, `A typical home costs ${f1(h.h)} years of income.`]] };
+  }
+  const R = (n.hist || []).slice(-60), H = R.length ? R : [[n.q, 0, n.gg, n.inf, n.u, n.r, n.mr, F.def || 0, F.dpt || 0]], q = H.map(r => r[0]), col = i => H.map(r => r[i]);
+  if (sub === "fed") { const gap = F.out.tot - F.rev.tot;
+    return { q, kick: "The federal budget now", t: gap > 0 ? `Washington borrows ${Math.round(gap / F.out.tot * 100)} cents of every dollar it spends` : "Washington takes in more than it spends", s: `It takes in ${bn(F.rev.tot)} a year and spends ${bn(F.out.tot)}. It owes ${bn(F.debt)} in all.`,
+      T: [["Deficit", col(7), ecPct, -1, 1, "What Washington borrows in a year, as a share of everything the country produces."], ["Debt", col(8), ecPct, -1, 6, "Everything Washington owes, as a share of what the country produces in a year."]] }; }
+  const vd = cpEconVerdict(H.slice(-12), n.rec);
+  return { q, kick: "The U.S. economy now", t: vd[0], s: vd[1], T: [["Real growth", col(2), ecPct, 1, 1.5, "How much more the country makes than a year ago, after prices are taken out."], ["Inflation", col(3), ecPct, 0, 1, "How fast prices are rising. The Federal Reserve aims for 2%.", 2], ["Unemployment", col(4), ecPct, -1, 1, "People who want a job and have none, out of everyone working or looking."], ["Fed policy rate", col(5), ecPct, 0, 1, `The Federal Reserve sets it. Loans follow: a mortgage now costs ${f1(n.mr)}%.`]] };
+}
+// The measure that moved most for its size opens the page; a flat line tells the player nothing.
+const cpEconPick = T => T.map((t, i) => [Math.abs(Math.max(...t[1]) - Math.min(...t[1])) / t[4], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])[0][1];
+// One large chart of the chosen measure over the stored quarters. Pure: it reads the recorded history and draws, nothing else.
+function cpEconChartH(i, src) {
+  const S = src || cpEconSrc(typeof ESUB === "undefined" ? "ov" : ESUB), T = S.T[i] || S.T[0], v = T[1], note = `<p class="cp-econ-say"><b>${esc(T[0])}.</b> ${esc(T[5])}</p>`;
+  if (v.length < 2) return `<p class="cp-econ-first">The chart starts when this quarter ends.</p>${note}`;
+  const goal = T[6], all = goal == null ? v : [...v, goal], a = Math.min(...all), b = Math.max(...all), sp = Math.max(b - a, T[4]), mid = (a + b) / 2, lo = Math.max(0, mid - sp / 2) === 0 && a >= 0 ? 0 : mid - sp / 2, hi = lo + sp, W = 680, Hh = 210, L = 74, R = 88, Tp = 16, Bt = 30;
   const X = k => L + k / (v.length - 1) * (W - L - R), Y = x => Tp + (1 - (x - lo) / sp) * (Hh - Tp - Bt);
-  const pts = v.map((x, k) => `${X(k).toFixed(1)},${Y(x).toFixed(1)}`).join(" "), mid = (lo + hi) / 2;
-  const grid = [hi, mid, lo].map(g => `<line x1="${L}" x2="${W - R}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="#ffffff30" stroke-dasharray="4 5"/><text x="${L - 8}" y="${(Y(g) + 4).toFixed(1)}" text-anchor="end" fill="#e6edf3" font-size="13">${f1(g).replace("-", "−")}%</text>`).join("");
-  const xs = [0, Math.floor((v.length - 1) / 2), v.length - 1].map(k => `<text x="${X(k).toFixed(1)}" y="${Hh - 10}" text-anchor="${k == 0 ? "start" : k == v.length - 1 ? "end" : "middle"}" fill="#e6edf3" font-size="13">${esc(qlab(H[k][0]))}</text>`).join("");
-  const last = v.length - 1;
-  return `<svg class="cp-bigchart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(T[0])} over the last ${v.length} quarters, now ${f1(v[last])} percent">${grid}${xs}<polygon points="${L},${Hh - Bt} ${pts} ${X(last).toFixed(1)},${Hh - Bt}" fill="#d9b25f" opacity=".16"/><polyline points="${pts}" fill="none" stroke="#f0d28a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last).toFixed(1)}" cy="${Y(v[last]).toFixed(1)}" r="6" fill="#f0d28a"/><text x="${(X(last) + 12).toFixed(1)}" y="${(Y(v[last]) + 5).toFixed(1)}" fill="#fff" font-size="16" font-weight="700">${f1(v[last]).replace("-", "−")}%</text></svg>`;
+  const pts = v.map((x, k) => `${X(k).toFixed(1)},${Y(x).toFixed(1)}`).join(" ");
+  const grid = [hi, (lo + hi) / 2, lo].map(g => `<line x1="${L}" x2="${W - R}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="#ffffff30" stroke-dasharray="4 5"/><text x="${L - 8}" y="${(Y(g) + 4).toFixed(1)}" text-anchor="end" fill="#e6edf3" font-size="13">${T[2](g)}</text>`).join("");
+  const xs = [...new Set(v.length < 5 ? v.map((_, k) => k) : [0, Math.floor((v.length - 1) / 2), v.length - 1])].map(k => `<text x="${X(k).toFixed(1)}" y="${Hh - 8}" text-anchor="${k == 0 ? "start" : k == v.length - 1 ? "end" : "middle"}" fill="#e6edf3" font-size="13">${esc(qlab(S.q[k]))}</text>`).join("");
+  const last = v.length - 1, gl = goal == null ? "" : `<line x1="${L}" x2="${W - R}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}" stroke="#7fd0c4" stroke-width="2"/><text x="${W - R + 8}" y="${(Y(goal) + (Math.abs(Y(goal) - Y(v[last])) < 20 ? 22 : 4)).toFixed(1)}" fill="#7fd0c4" font-size="13">goal ${T[2](goal)}</text>`;
+  return `<svg class="cp-bigchart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(T[0])} over the last ${v.length} quarters, now ${esc(T[2](v[last]).replace("%", " percent"))}">${grid}${gl}${xs}<polygon points="${L},${Hh - Bt} ${pts} ${X(last).toFixed(1)},${Hh - Bt}" fill="#d9b25f" opacity=".16"/><polyline points="${pts}" fill="none" stroke="#f0d28a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${v.map((x, k) => v.length > 16 && k !== last ? "" : `<circle cx="${X(k).toFixed(1)}" cy="${Y(x).toFixed(1)}" r="${k === last ? 6 : 3.5}" fill="#f0d28a"/>`).join("")}<text x="${(X(last) + 12).toFixed(1)}" y="${(Y(v[last]) + 5).toFixed(1)}" fill="#fff" font-size="16" font-weight="700">${T[2](v[last])}</text></svg>${note}`;
 }
 function cpEconSet(i) {
   ECI = i; const c = document.getElementById("cp-econ-chart"); if (c) c.innerHTML = cpEconChartH(i);
@@ -650,17 +671,17 @@ function cpEconVerdict(H, rec) {
   const low = Math.min(...H.slice(-5).map(x => x[4])), up = u - low, why = !rec || Math.round(g * 10) / 10 < 0 ? "" : up >= .5 ? ` It counts as a recession because unemployment has climbed ${f1(up)} points from its low of the past year, even though output is still growing.` : " Output is growing again, but the recession is not over until that lasts two quarters in a row.";
   return [`${gw}, ${iw}`, `Real growth ${f1(g)}%, inflation ${f1(inf)}%, unemployment ${f1(u)}%${uw ? "; " + uw : ""}.${why} National figures.`];
 }
-// Economy: the verdict, four measures to switch between, one large chart, and the state map, from the model's own quarterly history.
+// Economy: the verdict, the measures to switch between, one large chart, and the state map (or the budget's two sides), from the model's own quarterly history.
 function cpEconH() {
-  const H = (G.n.hist || []).slice(-12); if (H.length < 2) return "";
-  if (ECI < 0 || ECI >= ECT.length) ECI = 0;
-  const tiles = ECT.map(([l, i, good], k) => {
-    const v = H.map(r => r[i]), now = v[v.length - 1], d = now - v[v.length - 2];
+  const sub = typeof ESUB === "undefined" ? "ov" : ESUB, S = cpEconSrc(sub);
+  const at = ECIS === sub && ECI >= 0 && ECI < S.T.length ? ECI : cpEconPick(S.T);
+  const tiles = S.T.map(([l, v, say, good, span], k) => {
+    const now = v[v.length - 1], d = v.length > 1 ? now - v[v.length - 2] : 0, step = say(now).replace(/[\d.]+/, f1(Math.abs(d))).replace(/^−/, "").replace("%", " points");
     const dir = Math.abs(d) < 0.05 ? "flat" : d > 0 ? "up" : "down", tone = !good || dir == "flat" ? "n" : (d * good > 0 ? "g" : "b");
-    return `<button type="button" class="cp-tile cp-t-${tone}${k == ECI ? " on" : ""}" aria-pressed="${k == ECI}" onclick="cpEconSet(${k})"><span class="cp-tl-l">${l}</span><b>${f1(now)}%</b><span class="cp-tl-d">${dir == "flat" ? "Unchanged" : (dir == "up" ? "Up " : "Down ") + f1(Math.abs(d)) + " points"} since last quarter</span></button>`;
+    return `<button type="button" class="cp-tile cp-t-${tone}${k == at ? " on" : ""}" aria-pressed="${k == at}" onclick="ECIS='${sub}';cpEconSet(${k})"><span class="cp-tl-l">${l}</span><b>${say(now)}</b><span class="cp-tl-d">${sub === "fed" ? "of the economy. " : ""}${v.length < 2 ? "First reading" : dir == "flat" ? "No change" : `<span aria-label="${dir == "up" ? "Up" : "Down"} ${step} since last quarter">${dir == "up" ? "▲" : "▼"} ${step}</span>`}</span></button>`;
   }).join("");
-  const vd = cpEconVerdict(H, G.n.rec);
-  return `<section class="cp cp-econ" aria-labelledby="cp-econ-t"><header><span class="cp-kick">The U.S. economy now</span><h2 id="cp-econ-t">${esc(vd[0])}</h2><p class="cp-verdict-sub">${esc(vd[1])}</p></header><div class="cp-econ-main"><div class="cp-tiles" role="group" aria-label="Choose a measure">${tiles}</div><div id="cp-econ-chart" class="cp-econ-chart">${cpEconChartH(ECI)}</div><small class="cp-foot">Latest ${H.length} quarters. Choose a measure to chart it.</small></div><div class="cp-econ-map">${cpValMapH(k => G.S[k].u, v => f1(v) + "%", "Unemployment by state", "Unemployment rate by state.")}</div></section>`;
+  const side = sub === "fed" ? fiscalBalanceH(G.F.rev.tot, G.F.out.tot, G.F.gdp) : cpValMapH(k => G.S[k].u, v => f1(v) + "%", "Unemployment by state", "Unemployment rate by state.");
+  return `<section class="cp cp-econ cp-econ-${sub}" aria-labelledby="cp-econ-t"><header><span class="cp-kick">${esc(S.kick)}</span><h2 id="cp-econ-t">${esc(S.t)}</h2><p class="cp-verdict-sub">${esc(S.s)}</p></header><div class="cp-econ-main"><div class="cp-tiles" role="group" aria-label="Choose what the chart shows" style="--n:${S.T.length}">${tiles}</div><div id="cp-econ-chart" class="cp-econ-chart">${cpEconChartH(at, S)}</div></div><div class="cp-econ-map">${side}</div></section>`;
 }
 // Executive: every department on one board: its head, and how well it is performing.
 function cpExecH() {
@@ -791,11 +812,13 @@ function cpJusticeH() {
     ["Cleared by police", Math.round(clr * 100) + "%", "of violent offenses", clr * 100, clr < .4 ? "bad" : "ok", f1(J.po) + " officers per 1,000 residents"],
     ["Convicted", Math.round(cf * 100) + "%", "of cases filed", cf * 100, J.bl > .25 ? "bad" : "ok", J.bl > .25 ? "Courts are backlogged" : "Courts are keeping up", sp(9, 100, "#c9a24e")],
     ["In prison", Math.round(occ * 100) + "% full", Math.round(inm).toLocaleString("en-US") + " of " + Math.round(J.cap).toLocaleString("en-US") + " beds", Math.min(100, occ * 100), occ > 1.05 ? "bad" : occ > .92 ? "warn" : "ok", occ > 1 ? "Over capacity" : "Room to spare: " + Math.round((1 - occ) * 100) + "%", sp(4, 100, "#7fc79b")],
-    ["Back within 3 years", Math.round(J.rr * 100) + "%", "of those released are re-arrested", J.rr * 100, J.rr > .5 ? "bad" : "ok", "Rehabilitation, crowding, sentence length and joblessness all move this", sp(5, 100, "#e0796f")]];
+    ["Back within 3 years", Math.round(J.rr * 100) + "%", "of those released are re-arrested", J.rr * 100, J.rr > .5 ? "bad" : "ok", "The lower, the better", sp(5, 100, "#e0796f")]];
   const cells = stg.map((x, i) => `<li class="cpj-s cpj-${x[4]}"><small>${esc(x[0])}</small><b>${esc(x[1])}</b><span>${esc(x[2])}</span><div class="cpj-bar" aria-hidden="true"><i style="width:${Math.max(3, Math.min(100, x[3]))}%"></i></div><em>${esc(x[5])}</em>${x[6] || ""}</li>${i < stg.length - 1 ? '<li class="cpj-arr" aria-hidden="true">›</li>' : ""}`).join("");
   const bad = stg.filter(x => x[4] == "bad"), warn = stg.filter(x => x[4] == "warn"), weak = bad[0] || warn[0];
-  const call = weak ? `<p class="cpj-weak"><b>Weakest link: ${esc(weak[0])}.</b> ${esc(weak[1])} ${esc(weak[2])}. ${esc(weak[5])}.${bad.length + warn.length > 1 ? " Also under strain: " + esc(bad.concat(warn).filter(x => x !== weak).map(x => x[0]).join(", ")) + "." : ""}</p>` : `<p class="cpj-weak cpj-fine"><b>No stage is under strain.</b> Every step from offense to release is holding.</p>`;
-  return `<section class="cp cp-justice" aria-label="How the justice system is working"><h3>Where the system holds and where it strains</h3><ol class="cpj-row">${cells}</ol>${call}</section>`;
+  const HEAD = { "Offenses": "Violent crime is climbing", "Cleared by police": "Most violent crimes go unsolved", "Convicted": "The courts cannot keep up", "In prison": occ > 1 ? "The prisons are over full" : "The prisons are nearly full", "Back within 3 years": "More than half of those released are arrested again" };
+  const also = bad.concat(warn).filter(x => x !== weak).map(x => (HEAD[x[0]] || x[0])), low = t => t.charAt(0).toLowerCase() + t.slice(1);
+  const call = `<header class="cpj-weak${weak ? "" : " cpj-fine"}"><span class="cp-kick">Where it strains</span><h2>${esc(weak ? HEAD[weak[0]] : "No part of the system is under strain")}</h2><p>${esc(weak ? (also.length ? "Also, " + also.map(low).join(", and ") + ". " : "") + (weak[0] === "Back within 3 years" ? "Rehabilitation, less crowding, shorter sentences and more jobs all bring that down." : weak[5] + ".") : "Every step from offense to release is holding.")}</p></header>`;
+  return `<section class="cp cp-justice" aria-label="How the justice system is working">${call}<ol class="cpj-row">${cells}</ol></section>`;
 }
 // ---- Nation: the home state against the other forty-nine on six measures (rank and spread), pure reading of G.S.
 function cpNationH() {
@@ -831,6 +854,7 @@ function cpInsert(tab, html) {
   try { add = tab == "Elections" ? (cpVersusTop() + (fileAt >= 0 ? "" : cpRoadH())) : tab == "Office" ? cpCareerH() : tab == "Economy" ? cpEconH() : tab == "Executive" ? cpExecH() : tab == "People" ? cpCircleH() : tab == "History" ? cpFirstH() + cpRecordH() : tab == "Laws" ? cpLawsH() : tab == "Stories" ? cpStoriesH() : ""; } catch (e) { add = ""; }
   if (!add) return html;
   if (tab == "History") { if (typeof HSUB != "undefined" && HSUB !== "me") return html; const j = html.indexOf('<div class="subnav">'); return j >= 0 ? html.slice(0, j) + cpAfterFirst(html.slice(j), add, "</div>") : cpAfterFirst(html, add, "</header>"); }
+  if (tab == "Economy") { const j = html.indexOf('<div class="subnav"'); if (j >= 0) return html.slice(0, j) + cpAfterFirst(html.slice(j), add, "</div>"); }
   if (tab == "Economy" || tab == "People" || tab == "Stories") return cpAfterFirst(html, add, "</header>");
   if (tab == "Executive") { const j = html.indexOf('<div class="xg-wrap'); if (j >= 0) return html.slice(0, j) + add + html.slice(j); }
   if (tab == "Executive") return cpAfterFirst(html, add);

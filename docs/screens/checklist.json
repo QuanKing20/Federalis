@@ -170,7 +170,10 @@
     "No portrait, date or summary of the career that was saved",
     "A build code shows in the corner"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "Shows who you were and that the career is kept.",
+   "after": "screens/after/start-goodbye.webp"
   },
   {
    "id": "start-designs",
@@ -333,7 +336,10 @@
     "The text box comes filled with a sample bill (minimum wage, education, sales tax) that the player did not write and is not told is an example",
     "At 1280 the small Drafting desk label sits beside the title, not above it as at 1440"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Three ready bills with faces and one button each.",
+   "after": "screens/after/empty-draft.webp"
   },
   {
    "id": "guide-index",
@@ -390,7 +396,10 @@
     "'Enter opens the first' is terse",
     "The searched word is not highlighted anywhere"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The hit is marked in the list and in the topic.",
+   "after": "screens/after/guide-search.webp"
   },
   {
    "id": "guide-search-empty",
@@ -417,7 +426,10 @@
     "'6 reporting batches ahead' is printed twice at 1440",
     "'As the count came in' is past tense before any votes, and 'each real reporting batch' is odd wording"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Faces, one bar, buttons in view.",
+   "after": "screens/after/night-opening.webp"
   },
   {
    "id": "night-midway",
@@ -431,7 +443,10 @@
     "The progress box and the candidate box almost touch, while other gaps are wider",
     "Small gold capital labels and the chart legend are about 10-11 px"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Faces, one bar, buttons in view.",
+   "after": "screens/after/night-midway.webp"
   },
   {
    "id": "night-result",
@@ -445,7 +460,10 @@
     "'All precincts reporting' and '100%' are repeated up to five times",
     "The portrait floats between the headline and an empty right corner"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Winner, shares and what comes next.",
+   "after": "screens/after/night-result.webp"
   },
   {
    "id": "night-result-lost",
@@ -473,7 +491,10 @@
     "'DC reports.' and 'CT reports.' are codes, not names",
     "The map's grid background ends in hard vertical edges inside a wider frame, and Alaska and Hawaii spill past it"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Every listed call adds up to the totals.",
+   "after": "screens/after/night-president-opening.webp"
   },
   {
    "id": "night-president-midway",
@@ -488,7 +509,10 @@
     "'IA reports.' and 'SD reports.' use postal codes instead of state names",
     "'D share' for Republican wins makes the closest-states list hard to read, and the D/R letters do not line up"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The race to 270 reads at a glance.",
+   "after": "screens/after/night-president-midway.webp"
   },
   {
    "id": "night-president-result",
@@ -503,7 +527,10 @@
     "'Closest states NM 49.7 MN 50.5 NJ 51.1' gives codes and numbers with no meaning stated",
     "The final map is not shown on the result screen"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Electoral votes, closest states and what comes next.",
+   "after": "screens/after/night-president-result.webp"
   },
   {
    "id": "pop-advance-warning",
@@ -517,7 +544,10 @@
     "The numbers in small boxes beside the menu names (2, 3, 4 ... 0) look like counts of waiting items; Justice shows 0",
     "At 1280 the two answers to the request are cut off by the bottom bar"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Names the matters and says plainly what happens to each.",
+   "after": "screens/after/pop-advance-warning.webp"
   },
   {
    "id": "pop-citizen-dossier",
@@ -1718,7 +1748,10 @@
     "'Democrats hold the State House...; Democrats hold the State Senate' repeats itself",
     "All three cards carry the same two tags, so the tags tell the player nothing"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Three ready bills with real vote counts.",
+   "after": "screens/after/draft-governor.webp"
   },
   {
    "id": "draft-president",
@@ -1733,7 +1766,10 @@
     "Two chairs show only initials instead of a portrait",
     "'Speaks to your country' appears on all three cards and tells nothing"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Three ready bills with real vote counts in Congress.",
+   "after": "screens/after/draft-president.webp"
   },
   {
    "id": "draft-loaded",
@@ -2074,7 +2110,10 @@
     "Large empty space at the lower right beside the Federal finances charts.",
     "The chart's date labels skip Q3 2027 and are unevenly spaced."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "National headline, four figures, one chart and the map in the first view.",
+   "after": "screens/after/economy-citizen.webp"
   },
   {
    "id": "economy-legislator",
@@ -2089,7 +2128,10 @@
     "The People and State budget cards are more than half empty.",
     "The state summary strip (unemployment, pay, poverty) comes after the long tables instead of first."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Opens on the state's own numbers beside the nation's.",
+   "after": "screens/after/economy-legislator.webp"
   },
   {
    "id": "economy-nation",
@@ -2104,7 +2146,10 @@
     "Large empty space at the lower right beside the Federal finances charts.",
     "The chart's date labels skip Q3 2027 and are unevenly spaced."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "National headline, four figures, one chart and the map in the first view.",
+   "after": "screens/after/economy-nation.webp"
   },
   {
    "id": "economy-federal-budget",
@@ -2119,7 +2164,10 @@
     "Revenue and spending bars start from the middle on a plus/minus scale, so half of every bar track is empty.",
     "Jargon: 'term premium 0.09', 'Other mandatory', 'signed scale'."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "What Washington takes in, spends and borrows on one scale.",
+   "after": "screens/after/economy-federal-budget.webp"
   },
   {
    "id": "economy-governor",
@@ -2134,7 +2182,10 @@
     "The People and State budget cards are more than half empty.",
     "Revenue minus spending shows $14, but the budget card's own figures ($1,817 and $1,804) give $13."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Opens on the state's own numbers, with a way into the budget.",
+   "after": "screens/after/economy-governor.webp"
   },
   {
    "id": "economy-president",
@@ -2149,7 +2200,10 @@
     "Large empty space at the lower right beside the Federal finances charts.",
     "Nothing in the first view says what a president can do about the economy."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The nation first, with the federal budget one press away.",
+   "after": "screens/after/economy-president.webp"
   },
   {
    "id": "energy-citizen",
@@ -2164,7 +2218,10 @@
     "Lower on the page the map and capacity cards leave a gap and the cards end at uneven heights.",
     "The price range reads '12.0¢ to 12.0¢' although the line moves."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The grid in one line, one bar and what is being built.",
+   "after": "screens/after/energy-citizen.webp"
   },
   {
    "id": "energy-legislator",
@@ -2179,7 +2236,10 @@
     "Plant details wrap awkwardly ('in permitting, 1 / quarter left').",
     "Large blank areas at the lower left and in the 'Where the power comes from' card."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The grid in one line and a clear way to an energy bill.",
+   "after": "screens/after/energy-legislator.webp"
   },
   {
    "id": "energy-nation",
@@ -2194,7 +2254,10 @@
     "The number columns are not lined up with their headings on the right.",
     "The bright background shows through behind two rows of tabs."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Map and comparison side by side; colors by rank.",
+   "after": "screens/after/energy-nation.webp"
   },
   {
    "id": "energy-policy",
@@ -2207,7 +2270,10 @@
     "Only two bills fit on screen at 1280.",
     "Terms such as 'firm power' and 'reserve margin' are not explained."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "Eight ready bills on cream cards.",
+   "after": "screens/after/energy-policy.webp"
   },
   {
    "id": "energy-president",
@@ -2222,7 +2288,10 @@
     "The energy mix is repeated in five places down the page.",
     "The policy note tells the president what 'the federal government can' do, without linking it to the player's own powers."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The nation first, and what Congress can and cannot do.",
+   "after": "screens/after/energy-president.webp"
   },
   {
    "id": "justice-citizen",
@@ -2237,7 +2306,10 @@
     "The change is given 'since the start' in one place and 'in two years' in another, with different figures.",
     "Huge three-point charts make the page very long, and 'Decriminalise' uses British spelling."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Where it strains, five cards, then the bills.",
+   "after": "screens/after/justice-citizen.webp"
   },
   {
    "id": "justice-legislator",
@@ -2252,7 +2324,10 @@
     "The 'This quarter' box uses only the left half and repeats the same figures again.",
     "The change is given 'since the start' in one place and 'in two years' in another, with different figures."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Where it strains, five cards, then the bills.",
+   "after": "screens/after/justice-legislator.webp"
   },
   {
    "id": "justice-compare",
@@ -2267,7 +2342,10 @@
     "Technical note: 'current stocks', 'not a measured cohort'.",
     "The subtitle 'Public institutions' adds nothing."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Map, comparison and all fifty states.",
+   "after": "screens/after/justice-compare.webp"
   },
   {
    "id": "justice-governor",
@@ -2282,7 +2360,10 @@
     "The 'This quarter' box uses only the left half and repeats the same figures again.",
     "The change is given 'since the start' in one place and 'in two years' in another, with different figures."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Where it strains, five cards, then the bills.",
+   "after": "screens/after/justice-governor.webp"
   },
   {
    "id": "justice-president",
@@ -2297,7 +2378,10 @@
     "'Weakest link: Back within 3 years' repeats the card above it and reads awkwardly as a sentence.",
     "The 'This quarter' box uses only the left half and repeats the same figures again."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Says what Washington can do, with two ways there.",
+   "after": "screens/after/justice-president.webp"
   },
   {
    "id": "history-citizen",

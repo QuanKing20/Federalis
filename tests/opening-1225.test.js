@@ -43,7 +43,7 @@ test("design switches are hidden unless Settings turns them on", () => {
   assert.doesNotMatch(off + offStep, /op-switch/, "no switches by default");
   run("ST.dsg=1");
   assert.match(run("Opening.screen()||''"), /op-switch/, "Settings brings them back");
-  assert.match(run("setH()"), /Opening screen designs \(preview\)/);
+  assert.match(run("setH()"), /Older opening designs/);
 });
 test("the review names the caucus you would join", () => {
   const run = wiz();

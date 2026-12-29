@@ -1,3 +1,9 @@
+## 2026-12-29: every screen, up to 74 of 218 (`claude/project-thread-glmreb`)
+- Economy: `cpEconSrc(sub)` in elections.js gives the head of each of the three pages (state, nation, budget); the chart opens on the measure that moved most, never stretches a tiny change, and the old duplicate strips are gone.
+- Energy and Justice: title and page buttons share one line; a headline from the model comes first; ready bills are cream cards; maps use `rankHeat` (color by rank). People who work in Washington open on the whole country (`usView()`).
+- Election night: Maine and Nebraska calls show their split, so the listed votes equal the totals. Advancing no longer stops for a visitor who will not mind.
+- Known: the game starts every state with the same bed occupancy, re-arrest and police figures; the comparison says so in one line instead of showing three rows of zeros.
+
 ## 2026-12-29: every screen, up to 46 of 218 (`claude/project-thread-glmreb`)
 
 - Elections (`raceview.js`): without a campaign the page opens on one next step (`rkNext`: petition, filing, fee, or the wait until the next chance); while a race runs, the head to head and the campaign come first and "leave this race" last. The road ahead puts the seat you hold, then the nearest and smallest office, first (`cpRoadH`), and says "Not while you are governor" instead of "Within reach".

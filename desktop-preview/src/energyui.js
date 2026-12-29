@@ -1,6 +1,10 @@
 "use strict";
 // Milestone 14 phase 2: the Energy tab, and the four institutional stories (rate case, grid emergency, plant dispute, employer demanding power).
-let ENSUB="st",ENMET="clean",ENSEL=null;
+let ENSUB="st",ENMET="price",ENSEL=null,ENSUA=null;
+// Someone who works in Washington opens on the whole country; everyone else on their own state's grid. Applied once per career, so a later choice is remembered.
+const usView=()=>[2,4,5].includes(G.off);
+// The state the comparison opens on until the player picks one: the cheapest power in the country (or the second, when that is home). Comparing home with itself says nothing.
+const enBest=()=>Object.keys(G.S).filter(id=>id!==G.home&&Number.isFinite(G.S[id].en?.p)).sort((a,b)=>G.S[a].en.p-G.S[b].en.p||(a<b?-1:1))[0]||G.home;
 const enGWh=g=>Object.values(g||{}).reduce((a,b)=>a+b,0),
  enPct=(g,ks)=>Math.round(100*ks.reduce((a,k)=>a+(g[k]||0),0)/Math.max(1e-9,enGWh(g))),
  enPctT=(g,k)=>(g[k]||0)>0&&enPct(g,[k])===0?"under 1%":enPct(g,[k])+"%",
@@ -54,11 +58,11 @@ function enPeopleH(s){const E=s.en,A=E.act||{},row=(r,id,t)=>{const m=id!=null&&
  return row(`${E.ut}: owns the wires and most plants, may earn a set profit on ${sxM(E.rb)} of equipment`,A.ceo,"President and CEO of "+E.ut)+row("Sets rates through hearings; a new party in the governor’s office usually brings a new chair",A.puc,"Chair, Public Utilities Commission")+row("Speaks for residential customers in every rate case",A.adv,"Consumer advocate")+row("Files comments and lawsuits against new plants and permits",A.env,"Clean Air Alliance")
   +(biz||[]).map(b=>`<div class="n"><b>${esc(b.nm)}</b> <small class="m">${esc(b.ceo)}, ${b.emp.toLocaleString("en-US")} employees</small><br><small class="m">An energy-intensive employer; its margins move with electricity prices and reliability.</small></div>`).join("")}
 const yrN=n=>`${n} year${n==1?"":"s"}`;
-function vEnergy(s0){let s=G.S[G.home],E=s.en,base="";
+function vEnergy(s0){if(ENSUA!==G){ENSUA=G;ENSEL=null;ENSUB=usView()&&G.S[G.home].en?"map":"st"}let s=G.S[G.home],E=s.en,base="";
  if(!E){s=enPreviewGrid(s);E=s.en;base=`<div class="c"><h3>${ic("bolt",14)} Opening grid report</h3><p class="m">This is the system you inherit in ${sn(G.home)}: the plants that exist today and how they serve the state. Quarterly measurements of prices, emissions and reliability begin when the first quarter closes.</p></div>`}
 
- const T=[["st","Your grid"],["map","The nation"],["law","Policy"]];
- return `<section class="economic-report institutional-report" aria-label="Energy report">${reportMastH("Grid operations",sn(G.home)+" · "+(ENSUB==="map"?"national comparison":ENSUB==="law"?"policy agenda":"electricity system"))}`+base+`<div class="subnav">${T.map(t=>`<button class="${t[0]==ENSUB?"on":""}" aria-pressed="${t[0]===ENSUB}" onclick="ENSUB='${t[0]}';render()">${t[1]}</button>`).join("")}</div>`+(ENSUB=="map"?(base?`<div class="c"><p class="m">The national comparison fills in after the first quarter, when every state’s grid has been measured. Until then only your own state’s inherited grid is shown (see Your grid).</p></div>`:enMapH()):ENSUB=="law"?enLawH(s):enMine(s,E))+"</section>"}
+ const T=[["st",usView()?sn(G.home)+"’s grid":"Your grid"],["map","The nation"],["law","Energy bills"]];
+ return `<section class="economic-report institutional-report" aria-label="Energy report">${reportMastH("Grid operations",ENSUB==="map"?"Power across the nation":ENSUB==="law"?"Energy bills":"The power grid of "+sn(G.home))}`+base+`<div class="subnav">${T.map(t=>`<button class="${t[0]==ENSUB?"on":""}" aria-pressed="${t[0]===ENSUB}" onclick="ENSUB='${t[0]}';render()">${t[1]}</button>`).join("")}</div>`+(ENSUB=="map"?(base?`<div class="c"><p class="m">The national comparison fills in after the first quarter, when every state’s grid has been measured. Until then only your own state’s inherited grid is shown (see Your grid).</p></div>`:enMapH()):ENSUB=="law"?enLawH(s):enMine(s,E))+"</section>"}
 function enMine(s,E){const g=E.g||{},H=(E.h||[]).slice(-60),qs=H.map((x,i)=>qlab(G.n.q-H.length+1+i)),cap=ENS.map(k=>[k,E.c[k]]).filter(x=>x[1]>.005),pj=E.pj.filter(j=>j.st!="dead");
  const kp=[kpi("Electricity price",f1(E.p)+"¢","per kWh · bill $"+Math.round(E.bill).toLocaleString("en-US")+" a year",E.p>E.p0*1.12?"bad":""),
  
@@ -103,25 +107,31 @@ function en107Pick(id,control="map"){
  if(!G.S[id]?.en)return;ENSEL=id;render();
  document.querySelector(control==="select"?"#en107-state":'.c107-map path[data-id="'+id+'"]')?.focus()
 }
+// Colors states by rank: teal at the better end, red at the worse. Shared by the Energy and Justice maps.
+function rankHeat(vals,good){const L=vals.slice().sort((a,b)=>a-b),A=[63,143,138],B=[216,195,122],C=[200,88,77];
+ const at=t=>{t=good?1-t:t;const z=t<.5?A.map((x,i)=>x+(B[i]-x)*t*2):B.map((x,i)=>x+(C[i]-x)*(t-.5)*2);return "#"+z.map(x=>Math.round(x).toString(16).padStart(2,"0")).join("")};
+ return{at,of:v=>at(L.length<2||L[0]===L[L.length-1]?.5:Math.max(0,L.findIndex(x=>x>=v))/(L.length-1))}}
 function en107Map(){
  const ids=Object.keys(G.S).filter(id=>G.S[id].en).sort((a,b)=>sn(a).localeCompare(sn(b)));
  if(!ids.length)return '<p class="m">No measured grids yet.</p>';
- const sel=ids.includes(ENSEL)?ENSEL:ids.includes(G.home)?G.home:ids[0],s=G.S[sel],E=s.en,home=G.S[G.home],m=ENM[ENMET]||ENM.clean;
+ const sel=ids.includes(ENSEL)?ENSEL:enBest(),own=!ids.includes(ENSEL)&&sel!==G.home,s=G.S[sel],E=s.en,home=G.S[G.home],m=ENM[ENMET]||ENM.clean;
  const vals=ids.map(id=>m[1](G.S[id])).filter(Number.isFinite),lo=Math.min(...vals),hi=Math.max(...vals);
  const mix=t=>"#"+[0,1,2].map(i=>Math.round(parseInt("232c3a".slice(i*2,i*2+2),16)*(1-t)+parseInt(m[3].slice(1+i*2,3+i*2),16)*t).toString(16).padStart(2,"0")).join("");
- const fill=id=>{const v=G.S[id]?.en?m[1](G.S[id]):NaN;return Number.isFinite(v)?mix(lo===hi?.6:.2+.8*(v-lo)/(hi-lo)):"var(--un)"};
+ const fill=id=>{const v=G.S[id]?.en?m[1](G.S[id]):NaN;return Number.isFinite(v)?heat.of(v):"var(--un)"};
+ // Colored by rank, not by distance: one very dear state (Hawaii) would otherwise turn the other forty-nine the same color. Green is the better end where there is one.
+ const good=ENMET==="clean"||ENMET==="rm",heat=rankHeat(vals,good);
  const n=v=>en107Num(v,ENMET==="price"||ENMET==="co2"?1:0)+m[2];
  const tab=Object.keys(ENM).map(k=>`<button class="${k===ENMET?"on":""}" aria-pressed="${k===ENMET}" data-en107-metric="${k}" onclick="en107Metric('${k}')">${esc(ENM[k][0])}</button>`).join("");
  const options=ids.map(id=>`<option value="${id}" ${id===sel?"selected":""}>${esc(sn(id))}${id===G.home?" (home)":""}</option>`).join("");
- const rows=en107Rows.map(([key,label,unit,read,d])=>{const a=read(E,s),b=home?.en?read(home.en,home):NaN;return `<tr data-en107-key="${key}"><th scope="row">${label}<small>${unit}</small></th><td>${en107Num(a,d)}</td><td>${en107Num(b,d)}</td><td>${en107Delta(a-b,d)}</td></tr>`}).join("");
- return `<div class="c107-energy"><div class="subnav c107-metrics">${tab}</div><div class="c107-layout">
+ const rows=en107Rows.map(([key,label,unit,read,d])=>{const at=(e,z)=>+read(e,z).toFixed(d),a=at(E,s),b=home?.en?at(home.en,home):NaN;return `<tr data-en107-key="${key}"><th scope="row">${label}<small>${unit}</small></th><td>${en107Num(a,d)}</td><td>${en107Num(b,d)}</td><td>${en107Delta(a-b,d)}</td></tr>`}).join("");
+ return `${usView()?`<p class="jfed"><span>Congress can tax fuel, pay for clean power and set national rules. Only a state can approve a plant or set what its people pay.</span> <button type="button" class="jgo" onclick="ENSUB='law';render()">See the energy bills</button></p>`:""}<div class="c107-energy"><div class="subnav c107-metrics">${tab}</div><div class="c107-layout">
  <section class="c c107-map" aria-label="National grid map"><h3>${esc(m[0])} by state</h3><label class="c107-select" for="en107-state">Compare state<select id="en107-state" onchange="en107Pick(this.value,'select')">${options}</select></label>
  ${usMap({fill,sel,home:G.home,click:"en107Pick",tip:id=>G.S[id]?.en?`${sn(id)}: ${n(m[1](G.S[id]))}`:`${id}: no measured grid`})}
- <div class="c107-legend"><span>Low · ${n(lo)}</span><i style="background:linear-gradient(90deg,${mix(lo===hi?.6:.2)},${mix(lo===hi?.6:1)})"></i><span>High · ${n(hi)}</span></div><p class="m">${lo===hi?"All measured states have the same value.":"Dark colors indicate lower values; brighter colors indicate higher values."} Unmeasured areas are not included.</p></section>
- <section class="c c107-record" aria-label="Selected state grid"><div class="c107-head"><h3>${esc(sn(sel))}</h3><span>${sel===G.home?"Home grid":esc(sn(G.home))+" comparison"}</span></div>
- <p class="c107-utility">${esc(E.ut)} · ${cnt(E.pj.filter(j=>j.st!=="dead").length,"project")} in the pipeline</p>
- <table class="c107-table"><thead><tr><th scope="col">Measure</th><th scope="col">Selected</th><th scope="col">Home</th><th scope="col">Difference</th></tr></thead><tbody>${rows}</tbody></table>
- <p class="m">Difference = selected minus home, using unrounded values. Percentage differences are percentage points. Higher values are not always better.</p>
+ <div class="c107-legend"><span>Low · ${n(lo)}</span><i style="background:linear-gradient(90deg,${heat.at(0)},${heat.at(.5)},${heat.at(1)})"></i><span>High · ${n(hi)}</span></div><p class="m">${lo===hi?"All measured states have the same value.":`Colored by rank among the states. Teal is ${good?"the most":"the least"}, red is ${good?"the least":"the most"}.`}</p></section>
+ <section class="c c107-record" aria-label="Selected state grid"><div class="c107-head"><h3>${esc(sn(sel))}</h3><span>${sel===G.home?"Your home state":"compared with "+esc(sn(G.home))}</span></div>
+ ${own?`<p class="c107-why">The cheapest power ${enBest()===Object.keys(G.S).filter(id=>G.S[id].en).sort((a,b)=>G.S[a].en.p-G.S[b].en.p)[0]?"in the country":"outside your state"}. Pick any state on the map to compare it.</p>`:""}<p class="c107-utility">${esc(E.ut)} · ${cnt(E.pj.filter(j=>j.st!=="dead").length,"project")} in the pipeline</p>
+ <table class="c107-table"><thead><tr><th scope="col">Measure</th><th scope="col">${esc(sn(sel))}</th><th scope="col">${esc(sn(G.home))}</th><th scope="col">Difference</th></tr></thead><tbody>${rows}</tbody></table>
+ <p class="m">A plus sign means ${esc(sn(sel))} has more than ${esc(sn(G.home))}. More is not always better.</p>
  <h3>Generation history</h3>${enStack(E)}</section></div></div>`;
 }
 function en107Pipe(E){
@@ -142,8 +152,8 @@ function enMapH(){if(en107On())return en107Map();const m=ENM[ENMET],ids=Object.k
  ${(G.al&&G.al.lb&&G.al.lb[sel]||[]).filter(e=>e.a=="env"&&e.st=="active").slice(0,3).map(e=>`<div class="n"><b>${esc(e.t)}</b> <small class="m">${esc(e.x||"")}</small></div>`).join("")}</div></div>`}
 function enPick(id){ENSEL=id;render()}
 function enLawH(s){const T=enTpl(s),ch=enDraftCh(),fed=FEDQ(ch),available=T.filter((_,i)=>!enTemplateBlock(i,ch)).length;
- return `<section class="c energy-policy-desk"><header><div><h3>Energy legislation</h3><p class="m">${fed?"Federal":"State"} drafting jurisdiction · ${introOpts().length?"filing chamber available":"analysis only; no filing authority"}.</p></div><b>${available} / ${T.length} available</b></header>
- <div class="energy-policy-grid">${T.map((t,i)=>{const blocked=enTemplateBlock(i,ch);return `<article class="energy-policy-card"><div class="energy-policy-card-head"><h4>${esc(t[0])}</h4><small>${EN_TPL_STATE_ONLY.has(i)?"State only":"State or federal"}</small></div><p class="energy-policy-text">${esc(t[2])}</p><p>${esc(t[3])}</p><button type="button" class="s" onclick="eDraft(${i})" ${blocked?"disabled":""}>${blocked?esc(blocked):"Open draft"}</button></article>`}).join("")}</div></section>`
+ return `<section class="c energy-policy-desk"><header><div><h3>${introOpts().length?"Pick a bill to start from":"Eight bills to read and test"}</h3><p class="m">${introOpts().length?"Each one opens on your drafting desk, where you see what it costs and who would vote for it before you file.":"You hold no office that can file a bill now. You can still open each one and see what it would do."}${available<T.length?` ${T.length-available} of them only a state can pass.`:""}</p></div></header>
+ <div class="energy-policy-grid">${T.map((t,i)=>{const blocked=enTemplateBlock(i,ch);return `<article class="energy-policy-card"><div class="energy-policy-card-head"><i class="ebc-i" aria-hidden="true">${ic(["target","coin","bolt","office","draft","fire","chart","gavel"][i],26)}</i><h4>${esc(t[0])}</h4></div><p class="energy-policy-text">${esc(t[2])}</p><p>${esc(t[3])}</p><button type="button" onclick="eDraft(${i})" ${blocked?"disabled":""}>${blocked?(EN_TPL_STATE_ONLY.has(i)&&fed?"Only a state can pass this":"No later date is possible"):introOpts().length?"Use this bill":"Read it on the desk"}</button></article>`}).join("")}</div></section>`
 }
 // ================================================================== stories
 SXC.rate=["#d9a441","coin","Utility rates"];SXC.grid=["#b55a5a","bell","Grid emergency"];SXC.plant=["#5b9a6a","office","Power plant"];SXC.ind=["#c9863e","fire","Employer"];

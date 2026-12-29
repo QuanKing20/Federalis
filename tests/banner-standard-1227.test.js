@@ -14,6 +14,7 @@ async function open(browser, q = "") {
 }
 
 async function go(tab,q){const browser=await chromium.launch({args:["--allow-file-access-from-files"]});const p=await open(browser,q);await p.evaluate(t=>{tab=t;render();},tab);await p.waitForTimeout(500);return [browser,p];}
+// Economy, Energy and Justice: since 2026-12-29 the title shares one line with the page buttons and the verdict below is the large heading (the "Life before politics" standard).
 test("every main screen uses the same banner: painted pages are compact (Press is a thin strip), others about 200px, titles 40px or larger", async () => {
   const [b, p] = await go("People");
   try {
@@ -21,7 +22,7 @@ test("every main screen uses the same banner: painted pages are compact (Press i
     for (const t of ["People", "Draft", "Laws", "State", "News", "Courts", "Justice", "Economy", "Energy", "History", "Legislature"]) {
       await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(350);
       const r = await p.evaluate(() => { const v = document.querySelector("main.view"), h = v.querySelector("header.scene,header.economic-mast,header.cir-mast"); if (!h) return null; const T = h.querySelector("h1,h2"); return { h: h.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(T).fontSize) }; });
-      if (!r || r.h < (t === "News" ? 40 : ["Draft", "Laws", "State", "Courts", "Justice", "Economy", "Energy", "History", "Legislature"].includes(t) ? 110 : 195) || r.h > (t === "People" ? 330 : 230) || r.fs < (t === "News" ? 20 : 40)) bad.push(t + ":" + JSON.stringify(r));
+      if (!r || r.h < (["Economy", "Energy", "Justice"].includes(t) ? 34 : t === "News" ? 40 : ["Draft", "Laws", "State", "Courts", "Justice", "Economy", "Energy", "History", "Legislature"].includes(t) ? 110 : 195) || r.h > (t === "People" ? 330 : 230) || r.fs < (["Economy", "Energy", "Justice"].includes(t) ? 30 : t === "News" ? 20 : 40)) bad.push(t + ":" + JSON.stringify(r));
     }
     assert.deepEqual(bad, [], "banners differ: " + bad.join("; "));
   } finally { await b.close(); }
