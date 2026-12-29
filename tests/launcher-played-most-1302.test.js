@@ -43,6 +43,22 @@ test("People, Office, Chamber and Elections: short lists, faces, folds", { timeo
       const c = p.locator("main.view details.rk-fold:not([open]) > summary").first(); await c.click(); await p.waitForTimeout(400);
       assert.ok(await p.evaluate(n => [...document.querySelectorAll("main.view details.rk-fold")].filter(d => d.open).length > n, r.filter(Boolean).length));
     });
+    await t.test("a tied Senate: the Vice President breaks the tie for the President's nominee, and only then", async () => { // senate.gov/legislative/TieVotes.htm, opened 2026-12-29
+      const r = await p.evaluate(() => { const old = nomV, C = members("USS"), n = C[0], run = yes => { const y = new Set(C.slice(0, yes).map(m => m.id)); nomV = m => ({ x: y.has(m.id) ? 1 : -1 }); const v = cfV(n, "F", false); return [v.y, v.ok, v.tie || 0]; };
+        try { return { size: C.length, even: run(C.length / 2), under: run(C.length / 2 - 1), over: run(C.length / 2 + 1) }; } finally { nomV = old; } });
+      assert.deepEqual(r.even, [r.size / 2, true, 1]); assert.equal(r.under[1], false); assert.deepEqual(r.over.slice(1), [true, 0]);
+    });
+    await t.test("People and Office count the same letters", async () => {
+      const r = await p.evaluate(() => { const wrote = conWrote().map(c => c.nm); tab = "People"; render(); const c = [...document.querySelectorAll("main.view .c")].find(e => /^Constituents who wrote/.test(e.textContent)); return { wrote, all: G.con.length, rows: c.querySelectorAll(".row").length }; });
+      assert.equal(r.rows, r.wrote.length); assert.ok(r.wrote.length < r.all, "residents who never wrote are not listed as waiting");
+    });
+    await t.test("a repeated line in the campaign log is told once, with how often", async () => {
+      const r = await p.evaluate(() => rkLog([{ q: 3, t: "A" }, { q: 2, t: "B" }, { q: 1, t: "A" }])); assert.deepEqual(r, [{ t: "A", q: 3, q0: 1, n: 2 }, { t: "B", q: 2, q0: 2, n: 1 }]);
+    });
+    await t.test("a citizen reads one story about the seat: the lean named with it is the lean of that seat", async () => {
+      const r = await p.evaluate(() => [5, 6, 7, 8, 9].map(sd => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "citizen" }); const s = recruitSeat(G.me, 2028); return { txt: distOf("seat", 2028), lean: cdLean(s.dl), out: outlookOf("seat", 2028).why[0], own: cdLean(G.me.dl) }; }));
+      for (const x of r) { assert.ok(x.txt.includes(x.lean), JSON.stringify(x)); assert.ok(x.out.includes(x.lean), JSON.stringify(x)); if (x.own !== x.lean) assert.match(x.txt, /^A district near yours/); }
+    });
     assert.deepEqual(errs, []);
   } finally { await b.close(); g.server.close(); }
 });

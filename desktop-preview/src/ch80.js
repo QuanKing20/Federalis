@@ -257,7 +257,7 @@
     stopFill(); const tok = fillSeq;
     let pendingFocus = null;
     const shown = d.L.slice(0, capN(d, sel)), rest = d.L.length - shown.length;
-    const moreH = rest ? `<li class="r80-more"><button type="button" data-r80-all>Show the other ${rest}</button><small>Or search by name above.</small></li>` : "";
+    const moreH = rest ? `<li class="r80-more"><button type="button" data-r80-all>Show the other ${rest}</button><small>Or search by name above. A member’s portrait appears once you deal with them.</small></li>` : "";
     if (!d.L.length) { setFast(false); rows.innerHTML = `<li>${emptyHtml(d)}</li>`; }
     else if (fresh) { setFast(false); rows.innerHTML = shown.map((m, i) => rowHtml(m, d.ch, sel, i)).join("") + moreH; }
     else {

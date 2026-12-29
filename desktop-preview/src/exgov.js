@@ -190,7 +190,7 @@ function xgCabTable(X) {
     const nom = r.h ? null : X.E.nom.find(n => n.l === show && n.ag === r.id && n.st === "vote"), m = nom && nom.cands ? nom.cands[nom.pick] : null, fl = r.fl.filter(f => f[0] !== "Acting head" && !/^(Failing|Struggling)$/.test(f[0])).slice(0, 2);
     const rel = r.h && (r.h.mem || []).length ? relLbl(r.h) : "", eff = r.eff != null && Math.abs(r.eff) >= 1 ? `Its ${CATS[r.a.iss]} money goes ${Math.abs(r.eff)}% ${r.eff >= 0 ? "further" : "less far"}` : "";
     const say = r.h ? `${xmSkill(r.h)}${l && r.h.int > 0.65 ? ", clean record" : ""}` : m ? `Waits for the ${upN(show)} vote` : "";
-    return `<li class="xm-card${r.h || m ? "" : " xm-open"}" data-ag="${r.id}"><div class="xm-top">${xmFace(r.h || m)}<div class="xm-t"><h4>${xgE(r.dept)}</h4><p class="xm-nm">${r.h ? `${xgNm(r.h)} ${PB(r.h.p)}` : m ? `${xgE(m.nm)} ${PB(m.p)}` : "Acting head"}</p>${say ? `<p>${say}</p>` : ""}</div></div>
+    return `<li class="xm-card${r.h || m ? "" : " xm-open"}" data-ag="${r.id}"><div class="xm-top">${xmFace(r.h || m, r.id)}<div class="xm-t"><h4>${xgE(r.dept)}</h4><p class="xm-nm">${r.h ? `${xgNm(r.h)} ${PB(r.h.p)}` : m ? `${xgE(m.nm)} ${PB(m.p)}` : "Acting head"}</p>${say ? `<p>${say}</p>` : ""}</div></div>
       ${eff ? `<p class="xm-eff">${eff}</p>` : ""}${rel || fl.length ? `<p class="xm-fl">${rel ? `<span class="xg-fl">${xgE(rel)}</span>` : ""}${xgFl(fl)}</p>` : ""}<div class="xm-perf"><span>Performance</span>${xgPerf(r.a)}<em>${xgPerfW(r.a.perf)}</em></div>
       ${!l ? "" : r.h ? `<button class="s xm-go" onclick="xFire('${show}','${r.id}')" aria-label="Replace ${xgE(r.h.nm)}">Replace</button>` : m ? "" : `<button class="s xm-go xm-pickgo" onclick="xmPick('${r.id}',1)" aria-label="Choose a nominee for ${xgE(r.title)}">Choose a nominee</button>`}</li>`; }).join("")}</ul>`;
 }
@@ -220,9 +220,11 @@ function xgMatters(X) {
     + (rest.length ? `<section class="xg-sec xg-rows" aria-labelledby="xga-q"><div class="xg-sh"><h3 id="xga-q">Needs your decision <b>${rest.length}</b></h3>${link}</div><ol class="xg-list">${rest.map(row).join("")}</ol></section>` : bills.length ? "" : `<section class="xg-sec xg-rows xg-quiet" aria-labelledby="xga-q"><div class="xg-sh"><h3 id="xga-q">Nothing here needs an answer</h3>${link}</div><p class="xg-none">Department heads come to you when they need a decision. Until then you can ask for a law, plan the budget or sign an order below.</p></section>`);
 }
 // ---- filling a post ----
-const xmFace = h => (h ? `<button class="lnk xm-face" onclick="openPro(${h.id})" aria-label="Open profile of ${xgE(h.nm)}">${portrait(h, 96)}</button>` : `<span class="xm-face xm-none" aria-hidden="true"></span>`);
+// A post run by an acting official shows the department’s own sign, not a person who is not there.
+const XMIC = { edu: "book", hlt: "shield", inf: "map", wel: "people", hou: "home", com: "coin", jus: "gavel" };
+const xmFace = (h, dep) => (h ? `<button class="lnk xm-face" onclick="openPro(${h.id})" aria-label="Open profile of ${xgE(h.nm)}">${portrait(h, 96)}</button>` : `<span class="xm-face xm-none${dep ? " xm-dep" : ""}" aria-hidden="true">${dep ? ic(XMIC[dep] || "office", 34) : ""}</span>`);
 const xmSkill = m => (m.cmp > 0.68 ? "Highly capable" : m.cmp < 0.45 ? "Thin résumé" : "Capable");
-const xmVoteH = (r, l) => (r ? `${upN(l)} about ${r.y} to ${r.n}: ${r.ok ? "likely confirmed" : "likely rejected"}` : "");
+const xmVoteH = (r, l) => (r ? `${upN(l)} about ${r.y} to ${r.n}: ${r.tie ? "the Vice President can break the tie" : r.ok ? "likely confirmed" : "likely rejected"}` : "");
 const xmPost = l => { const v = cabOpen(l), p = deskPick(l, "cab"); return v.some(a => a.id === XGV.post) ? XGV.post : v[0] ? v[0].id : p ? p.ag : null; };
 function xmCabPick(X) {
   const l = X.l, V = cabOpen(l), id = xmPost(l), n = X.noms.find(z => z.ag === id), a = agOf(l, id), ready = X.noms.length;

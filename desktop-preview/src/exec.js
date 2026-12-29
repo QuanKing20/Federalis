@@ -49,7 +49,9 @@ const confirmationCh=l=>l==="S"&&G.home==="NE"?"SH":upperOf(l);
 // A confirmation belongs to the sitting member of the confirming chamber, not to the executive desk.
 const canConfirmationVote=l=>pch()===confirmationCh(l)&&members(confirmationCh(l)).some(m=>m.P);
 function cfV(n,l,jud,pv=n.pv){const C=members(confirmationCh(l)),r={y:0,n:0,opp:[],P:null};for(const m of C){let v;if(m.P)v=pv==null?(nomV({...m,ideo:G.me.ideo,p:G.me.p,rel:0,id:9999},n,l,jud).x>0?1:-1):pv?1:-1;else{const z=nomV(m,n,l,jud);v=z.x}
-  if(v>0)r.y++;else{r.n++;if(!m.P&&r.opp.length<3)r.opp.push(m.id)}}r.ok=r.y>C.length/2;r.tot=C.length;return r}
+  if(v>0)r.y++;else{r.n++;if(!m.P&&r.opp.length<3)r.opp.push(m.id)}}r.ok=r.y>C.length/2;r.tot=C.length;
+ // An evenly divided Senate: the President’s own Vice President votes for the nominee (docs/research/executive-departments.md, "A tied confirmation").
+ if(l==="F"&&r.y===r.n&&r.y>0&&typeof vpOf==="function"&&vpOf()){r.ok=true;r.tie=1}return r}
 // Only the player's own government can leave the memory of a dismissal by the player: a legislator watches a governor remove an official, and does not do it.
 // How well a dismissal stands up when the person tells their side: 2 a finding against them is public, 1 the department's record or an investigation speaks for it, 0 only your word.
 const FIREDFX={"corruption finding":2,performance:1,"oversight investigation":1},FIREDW={"you replaced them":"","ethics complaint":"an ethics complaint","corruption finding":"a corruption finding",performance:"the department’s performance","oversight investigation":"an oversight investigation"},firedWhy=w=>w in FIREDW?FIREDW[w]:w||"",
@@ -73,7 +75,7 @@ function npcConfirm(l,a,n,r){
  seat(l,a,n);news(`${n.nm} confirmed as ${AGT[l][a.id]}`,`${n.nm} (${n.p}), ${jobSay(n)}, was confirmed ${r.y}–${r.n}.`,undefined,n)}
 const nmOf2=n=>n.nm;
 function seat(l,a,n){delete a.rej;n.now=AGT[l][a.id];n.ag=a.id;n.lv=l;n.hi=Math.max(n.hi||0,1);pool()[n.id]=n;chron(n,`Confirmed as ${AGT[l][a.id]}`);a.head=n.id;a.mor=Math.min(100,a.mor+6);IX=null}
-function projOf(n){n.proj=n.cands.map(m=>{const r=cfV(m,n.l,!!n.jud);return{y:r.y,n:r.n,ok:r.ok}})}
+function projOf(n){n.proj=n.cands.map(m=>{const r=cfV(m,n.l,!!n.jud);return{y:r.y,n:r.n,ok:r.ok,...(r.tie?{tie:1}:{})}})}
 function openNom(l,a){const E=G.ex;if(E.nom.some(n=>n.l==l&&n.ag==a.id&&(n.st=="pick"||n.st=="vote")))return;const c=chief(l),cs3=[0,1,2].map(i=>xcand(l,a.id,i==2?(c.p=="D"?"R":"D"):c.p));cs3[2].ideo=cl(cs3[2].ideo*.35,-1,1);
  const n={id:E.nid++,l,ag:a.id,cands:cs3,st:"pick",q:G.n.q};projOf(n);E.nom.push(n);
  // People you are choosing between get their faces when the list is made (casting.js; done here, in the action that creates the nomination, never while drawing).
@@ -105,7 +107,7 @@ function appoint(nid,idx){const E=G.ex,n=E.nom.find(x=>x.id==nid);if(!n||n.st!="
  if(c.P&&!n.npc){remember(m,"help",n.jud?5:4,`you nominated them for ${nLab(n)}`,0);n.cands.forEach((x,i)=>{if(i!==idx&&x&&!x.P)remember(x,"slight",-1.5,`you passed them over for ${nLab(n)}`,0)})} // the people on the short list remember who was chosen
  if(n.jud&&l==="S"&&typeof ctConfirms=="function"&&!ctConfirms()){n.st="done";nFill(n,m);news(`${m.nm} appointed to the ${CTN(l)}`,`${m.nm} (${m.p}), ${jobSay(m)}, was named to the ${CTN(l)}. No confirmation vote is held in ${sn(G.home)}.`,undefined,m);return`${m.nm} was appointed. ${sn(G.home)} holds no confirmation vote for its Supreme Court.`}
  if(canConfirmationVote(l)){n.st="vote";n.nm=m;n.idx=idx;post("exec",{key:"cv"+n.id,sub:"cvote",nid:n.id,t:`Confirmation vote: ${m.nm}`,body:`${c.nm} nominates ${m.nm} (${m.p}, ${jobSay(m)}) for ${nLab(n)}. How do you vote?`,why:"Your vote counts in the roll call; colleagues remember it.",opts:[{id:"y",l:"Vote to confirm"},{id:"n",l:"Vote against"},{id:"auto",l:"Follow my judgment"}],dl:1,pri:4});return`${m.nm} has been nominated; the vote is yours to cast.`}
- n.st="done";const r=cfV(m,l,!!n.jud);if(hidden(r.ok)){nFill(n,m);news(`${m.nm} confirmed for ${nLab(n)}`,`${m.nm} (${m.p}), ${jobSay(m)}, won confirmation ${r.y}–${r.n}.${r.opp.length?" Opponents included "+r.opp.map(i=>nmOf(i)).join(", ")+".":""}${auto&&m.p!==c.p?` Staff named a nominee of the other party because none of ${c.nm}’s own party’s names could win the vote.`:""}`,undefined,m);return`${m.nm} was confirmed ${r.y}–${r.n}.`}
+ n.st="done";const r=cfV(m,l,!!n.jud);if(hidden(r.ok)){nFill(n,m);news(`${m.nm} confirmed for ${nLab(n)}`,`${m.nm} (${m.p}), ${jobSay(m)}, won confirmation ${r.y}–${r.n}${r.tie?", with the Vice President breaking the tie":""}.${r.opp.length?" Opponents included "+r.opp.map(i=>nmOf(i)).join(", ")+".":""}${auto&&m.p!==c.p?` Staff named a nominee of the other party because none of ${c.nm}’s own party’s names could win the vote.`:""}`,undefined,m);return`${m.nm} was confirmed ${r.y}–${r.n}.`}
  nFail(n,m,r);return`${m.nm} was rejected ${r.n}–${r.y}. ${cfWhy(m,l,!!n.jud)} ${n.jud?"The seat stays empty until you try again.":"The department is run by an acting head; name someone else."}`.replace("  "," ")}
 function resolveVote(it,oid){const n=G.ex.nom.find(x=>x.id==it.nid);if(!n||n.st!="vote")return;const m=n.nm,l=n.l,eligible=canConfirmationVote(l);if(n.cands&&Number.isInteger(n.idx)&&n.cands[n.idx])n.cands[n.idx]=m; // restore selected nominee identity after JSON reload
  n.pv=!eligible?null:oid=="auto"?(nomV({...G.me,rel:0,id:9999},m,l,!!n.jud).x>0?1:0):oid=="y"?1:0;const r=cfV(m,l,!!n.jud,n.pv);n.st="done";
