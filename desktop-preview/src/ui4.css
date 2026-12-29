@@ -4227,6 +4227,8 @@ html body .shell #main-content#main-content[data-screen="State"] .nation-metric-
 html body #main-content#main-content[data-screen="Elections"] .rkv .rk-num:is(b,#_#_#_){word-spacing:0!important;letter-spacing:0!important}
 /* Words over a painting always have a dark ground behind them: the Chamber title and the state comparison (found by the contrast check, 2026-12-29). */
 html body .shell #main-content#main-content[data-screen="Legislature"] .cir-mast:is(header,#_#_#_#_){background:linear-gradient(90deg,#080d14f2 0,#080d14e0 48%,#080d1400 66%)!important;border-radius:10px!important;padding:10px 0 10px 16px!important}
+/* a visitor reads one more line, as wide as the page: the dark panel runs under all of it */
+html body .shell #main-content#main-content[data-screen="Legislature"] .cir-mast:has(.lgx-visitor):is(header,#_#_#_#_){background:linear-gradient(90deg,#080d14f2 0,#080d14e0 100%)!important;padding-right:16px!important}
 html body .shell #main-content#main-content[data-screen="State"]>.cp-nation:is(section,#_#_#_#_){background:#0a111aeb!important;border:1px solid #ecc77c38!important;border-radius:12px!important;padding:14px 16px!important}
 @media(min-width:1341px){html body .shell #main-content#main-content[data-screen="State"]>.cp-nation li b:is(b,#_#_#_#_){font-size:28px!important}}
 html body .shell #main-content#main-content[data-screen="News"] .mp-mast h2:is(h2,#_#_#_#_){font-size:46px!important;line-height:60px!important}
