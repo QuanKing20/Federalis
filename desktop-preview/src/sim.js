@@ -258,12 +258,14 @@ function advBrief(k=1){const v=[],a=[],g=[],o=[],st=[],ln=[],pv=[],yr=k>1;
  if(v.length)P.push(pl(v.length,"vote")+" will be cast as you would vote yourself");
  {const m=a.filter(i=>!free(i)),h=a.filter(free);if(m.length)P.push(pl(m.length,"request")+" will lapse and "+(m.length==1?"the person who asked":"the people who asked")+" will remember");if(h.length)P.push(h.length==1?"one visitor will go away without seeing you, and will not hold it against you":h.length+" visitors will go away without seeing you, and will not hold it against you")}
  if(g.length)P.push(pl(g.length,"group request")+" will lapse, and "+(g.length==1?"the group":"the groups")+" will read "+(g.length==1?"it":"them")+" as a snub");
- if(st.length)P.push((st.length==1?"this story decision":"these story decisions")+" will pass without you: "+st.slice(0,3).map(i=>"“"+String(i.t||"a decision").replace(/[.!?]$/,"")+"”").join("; ")+(st.length>3?" and "+(st.length-3)+" more":""));
+ if(st.length)P.push((st.length==1?"this story decision":"these story decisions")+" will pass without you: "+st.slice(0,3).map(i=>advQ(i)).join("; ")+(st.length>3?" and "+(st.length-3)+" more":""));
  if(o.length)P.push(pl(o.length,"other decision")+" will be settled by the ordinary rule");
  if(ln.length)P.push(pl(ln.length,"constituent letter")+" will go unanswered");
  return{sig:[...bl.map(b=>"b"+b.id),...all,...ln.map(i=>i)].map(i=>i.id??i).join(","),ids:[...all,...ln].map(i=>i.id),txt:P.join("; ")+(yr?" over the next "+k+" quarters. Matters that arrive later in the year will be handled by your staff":"")+".",n}}
+// A matter's title in quotation marks; a bill's name inside it takes single ones.
+function advQ(i){return"“"+String(i.t||"a decision").replace(/[.!?]$/,"").replace(/“/g,"‘").replace(/”/g,"’")+"”"}
 function advBar(){if(!ADV||!G||MN.on)return"";const br=advBrief(ADV.k);if(!br||br.sig!==ADV.sig||ADV.go)return"";
- const its=br.ids.map(id=>G.inbox.find(i=>i.id===id)).filter(Boolean),face=its.map(i=>i.mid!=null&&who(i.mid)).filter(Boolean).filter((m,i,A)=>A.indexOf(m)===i).slice(0,3),nm=its.slice(0,2).map(i=>"“"+String(i.t||"a decision").replace(/[.!?]$/,"")+"”"),more=its.length-nm.length;
+ const its=br.ids.map(id=>G.inbox.find(i=>i.id===id)).filter(Boolean),face=its.map(i=>i.mid!=null&&who(i.mid)).filter(Boolean).filter((m,i,A)=>A.indexOf(m)===i).slice(0,3),nm=its.slice(0,2).map(i=>advQ(i)),more=its.length-nm.length;
  return`<div class="adv-ask" role="alertdialog" aria-label="Matters are waiting">${face.length?`<span class="adv-faces">${face.map(m=>portrait(m,64)).join("")}</span>`:""}<div class="adv-t"><b>${its.length===1?"One matter is":its.length+" matters are"} still waiting for your answer</b><p>${esc(nm.join(more>0?", ":" and "))}${more>0?esc(" and "+more+" more"):""}.</p><p class="adv nx" role="status">If you advance now: ${esc(br.txt)}</p></div><div class="adv-go"><button onclick="advReview()" class="big">Review first</button><button class="s" onclick="advGo()">Advance anyway</button></div></div>`}
 function advGo(){if(!ADV)return;const k=ADV.k,br=advBrief(k);if(br)for(const it of G.inbox)if(br.ids.includes(it.id))it.bd=1;ADV.go=1;nq(k);ADV=null}
 function advReview(){ADV=null;tab="Office";PRO=null;const b=deskOpen()[0];if(b&&typeof dkSel==="function"){DKS="b"+b.id;DKQ=(G.pws||0)+":"+G.n.q}render()}

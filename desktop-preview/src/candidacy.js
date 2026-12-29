@@ -52,7 +52,7 @@ function balRoute(k,reuse=true){const key=balKey(k),b=balOf(G.home,key),ind=G.me
  return R({ok:true,route:b.sig?(ind?"staff":"party"):"none"})}
 // the moment of filing: the fee leaves the campaign account (and only that account); a petition costs nothing here
 function balFile(C){if(!C||C.fl||C.dead)return false;const r=balRoute(C.k,false);if(!r.ok)return false;C.fl=1;C.how=r.route;C.fee=0;C.pty=0;G.me.fld=G.me.fld||{};G.me.fld[r.key]=1;
- if(r.route=="fee"){const pay=Math.min(Math.max(0,G.cr),r.fee);G.cr=Math.max(0,G.cr-pay);C.fee=pay;C.pty=r.est&&!r.ind?Math.max(0,r.fee-pay):0;C.log&&C.log.unshift({q:G.n.q,t:C.pty>0?`you file for ${kn(balKey(C.k))}: ${balMon(pay)} filing fee paid from your campaign funds, ${balMon(C.pty)} covered by your party committee`:`you file for ${kn(balKey(C.k))} and pay the ${balMon(pay)} filing fee`})}
+ if(r.route=="fee"){const pay=Math.min(Math.max(0,G.cr),r.fee);G.cr=Math.max(0,G.cr-pay);C.fee=pay;C.pty=r.est&&!r.ind?Math.max(0,r.fee-pay):0;C.log&&C.log.unshift({q:G.n.q,t:C.pty>0&&!(pay>0)?`you file for ${kn(balKey(C.k))}; your party committee pays the ${balMon(C.pty)} filing fee`:C.pty>0?`you file for ${kn(balKey(C.k))}: ${balMon(pay)} filing fee paid from your campaign funds, ${balMon(C.pty)} covered by your party committee`:`you file for ${kn(balKey(C.k))} and pay the ${balMon(pay)} filing fee`})}
  else if(r.route=="petition"&&C.log)C.log.unshift({q:G.n.q,t:`you file for ${kn(balKey(C.k))} with ${r.have} valid petition signatures`});
  else if(C.log)C.log.unshift({q:G.n.q,t:`you file for ${kn(balKey(C.k))}`});
  return true}

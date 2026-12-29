@@ -362,8 +362,8 @@ const LGX = (() => {
       if (b.hn) cs = { state: "done", head: "Chair has held the hearing", line: `${E(C.nm)} Committee, Chair ${E(chair ? chair.nm : "")}.` };
       else if (b.hd) cs = { state: "next", head: "Hearing scheduled", line: `Chair ${E(chair ? chair.nm : "")} set a hearing for ${E(typeof qlab === "function" ? qlab(b.hd) : "next quarter")}.` };
       else {
-        const o = typeof chairOutlook === "function" ? chairOutlook(b.ver[ch] || b.p, ch, b.t) : null;
-        cs = o ? { state: o.ok ? "next" : "risk", head: o.p >= .85 ? "A hearing is very likely" : o.p > .15 ? "A hearing could go either way" : "A hearing is unlikely", line: E(o.line.replace(/^It would go to the /, "It is before the ").split(/ The chair looks again| A chair is less/)[0].replace(/[.”]+$/, m => m.includes("”") ? "”" : ".")), p: o.p }
+        const o = typeof chairFiled === "function" ? chairFiled(b) : null;
+        cs = o ? { state: o.ok ? "next" : "risk", head: o.head, line: E(o.line), p: o.p }
           : { state: "next", head: "Committee chair", line: `${E(C.nm)} Committee decides whether to hear it.` };
       }
       cs.faces = chair ? [chair] : [];
@@ -390,13 +390,20 @@ const LGX = (() => {
     return `<ol class="lgx-path" aria-label="Who decides this bill next, as likelihoods">${steps.map(s => `<li class="lgx-path-${s.state}"><small>${E(s.who)}</small><b>${E(s.head)}</b><span>${s.line}</span>${s.faces && s.faces.length && typeof cpFace === "function" ? `<div class="lgx-path-faces" aria-label="${s.who === "Committee chair" ? "The chair" : "Closest to the line"}">${s.faces.map(m => cpFace(m, 34, m.p === "D" ? "d" : m.p === "R" ? "r" : "", `${m.nm} (${m.p})`)).join("")}<small>${s.who === "Committee chair" ? E(s.faces[0].nm) : "Closest to the line"}</small></div>` : ""}</li>`).join("")}</ol>`;
   }
 
+  /* A bill of the player's that left this chamber has not vanished: it is named here, with where it stands and the way to it. */
+  function awayBills(st) { return G.bills.filter(b => b.sp && b.sp.id === 0 && !b.req && b.org === st.ch && b.ch !== st.ch && ["committee", "calendar", "conference"].includes(b.st)); }
+  function awayBillsH(L) {
+    return L.map(b => `<div class="lgx-away"><p><b>${E(b.t)}</b> passed here and is now in the ${E(CHN[b.ch])}. ${E(statusOf(b))}</p><button type="button" class="lgx-btn" onclick="CHV='${b.ch}';G.foc=${b.id};render()">See it in the ${E(CHN[b.ch])}</button></div>`).join("");
+  }
+
   function ownBillsPanel(st, variant) {
     if (!st.mine) return "";
     const mine = ownBills(st);
-    const open = G.foc && mine.some(b => b.id === G.foc);
-    const head = `<header class="lgx-panel-head"><div><h2>${variant === "A" ? "Your legislation" : "Your desk"}</h2><p class="lgx-sub">Bills you have filed in the ${E(CHN[st.ch])}.</p></div><div class="lgx-head-acts"><span class="lgx-chip">${slots()} slot${slots() === 1 ? "" : "s"} left</span>${mine.length ? `<button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button>` : ""}</div></header>`;
+    const open = G.foc && mine.some(b => b.id === G.foc), gone = awayBills(st);
+    const head = `<header class="lgx-panel-head"><div><h2>${variant === "A" ? "Your legislation" : "Your desk"}</h2><p class="lgx-sub">Bills you have filed in the ${E(CHN[st.ch])}.</p></div><div class="lgx-head-acts"><span class="lgx-chip">${slots()} slot${slots() === 1 ? "" : "s"} left</span>${mine.length || gone.length ? `<button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button>` : ""}</div></header>`;
+    if (!mine.length && gone.length) return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-empty">${awayBillsH(gone)}</div></section>`;
     if (!mine.length) return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-empty"><p>No bill of yours is before the ${E(CHN[st.ch])} yet. Write a proposal, check what it costs, then file it.</p><button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button></div></section>`;
-    return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-cards">${mine.map(b => `<article class="lgx-bill-card${open && G.foc === b.id ? " focused" : ""}" id="lgx-bill-${b.id}" data-bill="${b.id}">${bCard(b)}${billPathH(b)}</article>`).join("")}</div></section>`;
+    return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-cards">${mine.map(b => `<article class="lgx-bill-card${open && G.foc === b.id ? " focused" : ""}" id="lgx-bill-${b.id}" data-bill="${b.id}">${bCard(b)}${billPathH(b)}</article>`).join("")}</div>${gone.length ? `<div class="lgx-empty">${awayBillsH(gone)}</div>` : ""}</section>`;
   }
 
   // One line on what the bill does: signing on costs a slot, so the title alone is not enough to decide.

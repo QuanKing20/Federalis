@@ -21,9 +21,13 @@ test("lost primary: the desk names the remaining term and the bills that would d
   g.run(`G.bills=G.bills.filter(b=>b.id!=9001)`);
   assert.equal(g.run("saveText()"), before, "reading the text changes nothing");
 });
-test("the road from filing to signature never says 1 quarters", () => {
-  const fs = require("fs"), s = fs.readFileSync(require("path").join(__dirname, "..", "desktop-preview", "src", "congress.js"), "utf8");
-  assert.ok(!/G\.n\.q-\(b\.qn\|\|G\.n\.q\)==1\?"":"s"\} from filing/.test(s));
+test("the road from filing to signature counts the quarters, also for a bill filed in a career's first quarter", () => {
+  for (const [filed, now, say] of [[0, 13, "13 quarters"], [0, 1, "1 quarter"], [3, 8, "5 quarters"]]) {
+    const g = load();
+    g.run(`newGame({st:"MI",pt:"D",sd:77,nm:"QA",start:"office",age:40});G.intro=0;MN.on=0;G.mm=[]`);
+    g.run(`globalThis.B=mkB("Road Act",[{t:'sp',k:'edu',d:44,o:1}],G.me,h0(),G.bid++);fileBill(B,"SH",false);B.qn=${filed};G.n.q=${now};B.ver={SH:B.p,SS:B.p};B.st="exec";B.fin=B.p;lawOf(B)`);
+    const t = g.run("JSON.stringify(G.mm)"); assert.match(t, new RegExp(`${say} from filing to signature`), t.slice(0, 400));
+  }
 });
 test("running for another office warns that the own-seat filing closes with the deadline", () => {
   const g = load();
