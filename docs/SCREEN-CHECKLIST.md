@@ -2,11 +2,11 @@
 
 This file is made by `node tools/qa/screens/checklist.js` from `docs/screens/checklist.json`. Change the JSON, not this file.
 
-**Done: 74 of 218 screens.** Photographed and scored: 186. Known but not photographed yet: 32. The game is not finished while any screen is open.
+**Done: 112 of 218 screens.** Photographed and scored: 186. Known but not photographed yet: 32. The game is not finished while any screen is open.
 
 Scores: 4 polished, 3 good, 2 usable but weak, 1 poor, 0 broken. The score is for the worse of 1440x900 and 1280x720. "First" is the score before any work. "Final" comes from a fresh reviewer who did not do the work. A screen is done only with an after picture and a final score of 3 or more, also when its first score was already 3.
 
-Now: 0 screens score below 1, 1 from 1 to 1.5, 81 from 2 to 2.5, 104 at 3 or more.
+Now: 0 screens score below 1, 1 from 1 to 1.5, 50 from 2 to 2.5, 135 at 3 or more.
 
 Pictures were taken through the real launcher. The new-career steps were clicked through by a script pressing the shipped buttons. The other careers were started by a script and moved forward with the game's own advance button; governor, president and U.S. senator were also put in office by the script. No whole career has been played by hand for this list yet. The Portrait to Review steps of a new career are being reworked in another piece of work and are only scored here.
 
@@ -64,13 +64,13 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
 | First quarter, nothing recorded yet | [before](screens/before/empty-history.webp) | 3 | – | At 1280x720 the four action buttons (Draft a bill and so on) are below the fold. | to do |
-| Citizen | [before](screens/before/history-citizen.webp) | 2 | 2.5 | Mostly empty career panel; offers a citizen "Draft a bill" | to do |
-| Legislator | [before](screens/before/history-legislator.webp) | 3 | 2.5 | Stretched flat chart | to do |
-| Governor | [before](screens/before/history-governor.webp) | 3 | 2.5 | Stretched flat chart; "No race won yet" for an elected governor | to do |
-| President | [before](screens/before/history-president.webp) | 3 | 2.5 | Stretched flat chart; "President, Ohio" | to do |
-| Former official | [before](screens/before/history-former.webp) | 2.5 | 2.5 | Ragged filters and an empty milestones box | to do |
-| After one term | [before](screens/before/history-after-term.webp) | 2.5 | 2.5 | Flat chart; filter buttons in ragged rows | to do |
-| Year 4 | [before](screens/before/history-year4.webp) | 2.5 | 2.5 | Tall dead band in the timeline; a bill both "passed" and "failed"  | to do |
+| Citizen | [before](screens/before/history-citizen.webp) · [after](screens/after/history-citizen.webp) | 2 | 3 | A private citizen is offered Draft a bill. | done |
+| Legislator | [before](screens/before/history-legislator.webp) · [after](screens/after/history-legislator.webp) | 3 | 3 | Two paper cards are half blank. | done |
+| Governor | [before](screens/before/history-governor.webp) · [after](screens/after/history-governor.webp) | 3 | 3 | Two paper cards are half blank. | done |
+| President | [before](screens/before/history-president.webp) · [after](screens/after/history-president.webp) | 3 | 3 | Says "the legislature" to a President. | done |
+| Former official | [before](screens/before/history-former.webp) · [after](screens/after/history-former.webp) | 2.5 | 3 | A former official is offered Draft a bill. | done |
+| After one term | [before](screens/before/history-after-term.webp) · [after](screens/after/history-after-term.webp) | 2.5 | 3 | The action buttons sit far below the text. | done |
+| Year 4 | [before](screens/before/history-year4.webp) · [after](screens/after/history-year4.webp) | 2.5 | 3 | One chart label is a three-line block. | done |
 | The world | [before](screens/before/history-world.webp) | 2 | 2 | The filter form takes the first view; developer wording | to do |
 
 ## Drafting
@@ -144,8 +144,8 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/office-citizen.webp) | 2.5 | 2.5 | Empty platform box; no cream decision sheet | to do |
-| Community organizer | [before](screens/before/office-organizer.webp) | 2.5 | 2.5 | Empty platform box; no cream decision sheet | to do |
+| Citizen | [before](screens/before/office-citizen.webp) · [after](screens/after/office-citizen.webp) | 2.5 | 3 | The platform box can be blank. | done |
+| Community organizer | [before](screens/before/office-organizer.webp) · [after](screens/after/office-organizer.webp) | 2.5 | 3 | "No one runs it yet" appears four times. | done |
 | Legislator, first quarter | [before](screens/before/office-first-quarter.webp) · [after](screens/after/office-first-quarter.webp) | 3 | 3 | The fourth card drops alone onto a second row at 1280 | done |
 | Legislator, first year | [before](screens/before/office-legislator.webp) · [after](screens/after/office-legislator.webp) | 2.5 | 3 | The left list is long | done |
 | Legislator, year 4 | [before](screens/before/office-year4.webp) · [after](screens/after/office-year4.webp) | 3 | 3 | Header is crowded at 1280 | done |
@@ -172,7 +172,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | U.S. senator | [before](screens/before/stories-senator.webp) · [after](screens/after/stories-senator.webp) | 2.5 | 3 | Empty hole under a locked option | done |
 | Governor | [before](screens/before/stories-governor.webp) · [after](screens/after/stories-governor.webp) | 2 | 3 | Option boxes have uneven heights | done |
 | President | [before](screens/before/stories-president.webp) · [after](screens/after/stories-president.webp) | 2.5 | 3 | Cost tags differ between options | done |
-| Former official | [before](screens/before/stories-former.webp) | 2.5 | 2.5 | Ragged option grid with holes | to do |
+| Former official | [before](screens/before/stories-former.webp) · [after](screens/after/stories-former.webp) | 2.5 | 3 | Finished stories still tagged Developing. | done |
 
 ## Executive
 
@@ -182,10 +182,10 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Seen by a legislator | [before](screens/before/executive-legislator.webp) · [after](screens/after/executive-legislator.webp) | 3 | 3 | Party badges wrap unevenly at 1280 | done |
 | Governor | [before](screens/before/executive-governor.webp) · [after](screens/after/executive-governor.webp) | 2.5 | 3 | One open decision fills the window at 1280 | done |
 | Governor, bills to sign | [before](screens/before/executive-governor-bill-waiting.webp) · [after](screens/after/executive-governor-bill-waiting.webp) | 3 | 3.5 | The sponsor shows initials instead of a portrait | done |
-| Governor, every section open | [before](screens/before/executive-governor-all-open.webp) | 2.5 | 2.5 | Levers are a long column of small dim text | to do |
-| President | [before](screens/before/executive-president.webp) | 2.5 | 2.5 | Says "legislature" for Congress; every answer shows the same effect | to do |
+| Governor, every section open | [before](screens/before/executive-governor-all-open.webp) · [after](screens/after/executive-governor-all-open.webp) | 2.5 | 3 | Some dollar figures lack commas. | done |
+| President | [before](screens/before/executive-president.webp) · [after](screens/after/executive-president.webp) | 2.5 | 3 | Option cards differ in height. | done |
 | President, bills to sign | [before](screens/before/executive-president-bill-waiting.webp) · [after](screens/after/executive-president-bill-waiting.webp) | 3 | 3 | The next section is cut by the bottom bar at 1280 | done |
-| President, every section open | [before](screens/before/executive-president-all-open.webp) | 2 | 2.5 | Long small-text levers list; says "legislature" for Congress | to do |
+| President, every section open | [before](screens/before/executive-president-all-open.webp) · [after](screens/after/executive-president-all-open.webp) | 2 | 3 | "A balanced proposal" sits above a deficit figure. | done |
 | Choosing a department head | none | – | – |  | not photographed yet |
 | Budget sent, passed or refused | none | – | – |  | not photographed yet |
 | A crisis | none | – | – |  | not photographed yet |
@@ -195,13 +195,13 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/people-citizen.webp) | 2 | 2.5 | Initials tiles beside painted portraits; few rows fit at 1280 | to do |
+| Citizen | [before](screens/before/people-citizen.webp) · [after](screens/after/people-citizen.webp) | 2 | 3 | The relationship column says "No dealings yet" on every row. | done |
 | Legislator | [before](screens/before/people-legislator.webp) · [after](screens/after/people-legislator.webp) | 2.5 | 3 | Only about four rows show at 1280 | done |
-| President | [before](screens/before/people-president.webp) | 1.5 | 2.5 | Initials tiles beside painted portraits | to do |
-| State Senate list | [before](screens/before/people-senate.webp) | 2 | 2.5 | Initials tiles beside painted portraits | to do |
+| President | [before](screens/before/people-president.webp) · [after](screens/after/people-president.webp) | 1.5 | 3 | Relationship words wrap at 1280. | done |
+| State Senate list | [before](screens/before/people-senate.webp) · [after](screens/after/people-senate.webp) | 2 | 3 | The relationship column says "No dealings yet" on every row. | done |
 | Former officials and candidates | [before](screens/before/people-former.webp) | 2 | 2.5 | Lower half is empty; the bars have no label | to do |
 | Search with no match | [before](screens/before/people-no-match.webp) · [after](screens/after/people-no-match.webp) | 2.5 | 3 | Large blank area beside the empty result | done |
-| Year 4 | [before](screens/before/people-year4.webp) | 1.5 | 2.5 | Only three rows show at 1280; "neutral" contradicts "3 lean your way" | to do |
+| Year 4 | [before](screens/before/people-year4.webp) · [after](screens/after/people-year4.webp) | 1.5 | 3 | Most rows read Neutral 0. | done |
 
 ## Elections
 
@@ -229,14 +229,14 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 |---|---|---|---|---|---|
 | Citizen | [before](screens/before/legislature-citizen.webp) | 3 | – | Large empty holes in the middle of the page: nothing under Leadership and below THE CHAMBER while the right column runs on for about 400 more pixels. | to do |
 | Community organizer | [before](screens/before/legislature-organizer.webp) | 3 | – | Large empty holes in the middle of the page: nothing under Leadership and below THE CHAMBER while the right column runs on for about 400 more pixels. | to do |
-| Legislator | [before](screens/before/legislature-legislator.webp) | 3 | – | The right column is crowded and uneven: buttons wrap under some bills and sit beside each other under others, and every Co-sponsor button is as bright as Draft a bill. | to do |
-| Legislator, year 4 | [before](screens/before/legislature-year4.webp) | 2.5 | – | A very large empty hole, about 500 pixels tall and three quarters of the width, sits in the middle of the page beside the long Recorded division column. | to do |
-| U.S. senator | [before](screens/before/legislature-senator.webp) | 3 | – | The right column is crowded and uneven: bill buttons wrap to a second row under some bills and not others, and every Co-sponsor button is as bright as Draft a bill. | to do |
-| Governor | [before](screens/before/legislature-governor.webp) | 3 | – | Nothing here lets a governor act: the note says you sign or veto, but there is no button or link to bills on their way to the desk. | to do |
+| Legislator | [before](screens/before/legislature-legislator.webp) · [after](screens/after/legislature-legislator.webp) | 3 | 3 | A Speaker can also chair a committee. | done |
+| Legislator, year 4 | [before](screens/before/legislature-year4.webp) · [after](screens/after/legislature-year4.webp) | 2.5 | 3 | A Speaker can also chair a committee. | done |
+| U.S. senator | [before](screens/before/legislature-senator.webp) · [after](screens/after/legislature-senator.webp) | 3 | 3 | The Vice President shows initials. | done |
+| Governor | [before](screens/before/legislature-governor.webp) · [after](screens/after/legislature-governor.webp) | 3 | 3 | Little to do here for a governor until a bill arrives. | done |
 | President | [before](screens/before/legislature-president.webp) | 2.5 | – | A very large empty hole, about 550 pixels tall and three quarters of the width, sits in the middle of the page beside the long Recorded division column. | to do |
-| State Senate | [before](screens/before/chamber-senate.webp) | 3 | – | Empty holes on the page: nothing under Leadership and beside THE CHAMBER while the right column runs on. | to do |
+| State Senate | [before](screens/before/chamber-senate.webp) · [after](screens/after/chamber-senate.webp) | 3 | 3 | Some chairs show initials. | done |
 | U.S. House | [before](screens/before/chamber-us-house.webp) | 2.5 | – | The long Recorded division column leaves a very large empty hole, about 500 pixels tall and two thirds of the width, in the middle of the page. | to do |
-| Seats colored by likely vote | [before](screens/before/chamber-whip-count.webp) | 2.5 | – | The seats are colored by likely vote but no Yea, Nay and Undecided totals are shown for the bill, so the player must count seats. | to do |
+| Seats colored by likely vote | [before](screens/before/chamber-whip-count.webp) · [after](screens/after/chamber-whip-count.webp) | 2.5 | 3 | The plan starts lower because the count comes first. | done |
 | Your own bill open | [before](screens/before/chamber-own-bill.webp) | 2.5 | – | The bill's working area is a dense wall of small gray text: member lines and bracketed explanations at about 12px crammed into three columns. | to do |
 | Meeting a member about your bill | [before](screens/before/chamber-meeting.webp) · [after](screens/after/chamber-meeting.webp) | 1.5 | 3 | The meeting comes first on the page: the poster, where they stand, what they said, and your answers as cards that say what each does. Left over: "Cordial" can stand over a line that says he was not pleased. | done |
 | Hearing on your bill | none | – | – |  | not photographed yet |
@@ -247,11 +247,11 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/courts-citizen.webp) | 3 | 2.5 | Names break into three lines at 1280 | to do |
+| Citizen | [before](screens/before/courts-citizen.webp) · [after](screens/after/courts-citizen.webp) | 3 | 3 | Moderate and centrist labels disagree. | done |
 | Legislator (state courts) | [before](screens/before/courts-legislator.webp) · [after](screens/after/courts-legislator.webp) | 3 | 3 | Two names are centered while the rest are left-aligned | done |
-| Federal courts | [before](screens/before/courts-federal.webp) | 3 | 2.5 | Names break into three lines at 1280 | to do |
+| Federal courts | [before](screens/before/courts-federal.webp) · [after](screens/after/courts-federal.webp) | 3 | 3 | Moderate and centrist labels disagree. | done |
 | Governor | [before](screens/before/courts-governor.webp) · [after](screens/after/courts-governor.webp) | 3 | 3 | One name is centered while the rest are left-aligned | done |
-| President | [before](screens/before/courts-president.webp) | 3 | 2.5 | Names break into three lines; two near-empty panels | to do |
+| President | [before](screens/before/courts-president.webp) · [after](screens/after/courts-president.webp) | 3 | 3 | Moderate and centrist labels disagree. | done |
 | A case in progress | none | – | – |  | not photographed yet |
 | A seat to fill, as governor or president | none | – | – |  | not photographed yet |
 
@@ -259,11 +259,11 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/state-citizen.webp) | 2.5 | – | At 1280 the bottom third of the map, the colour key and the last row of cards are cut off by the bottom bar. | to do |
-| Legislator | [before](screens/before/state-legislator.webp) | 2.5 | – | At 1280 the bottom third of the map, the colour key and the last row of cards are cut off by the bottom bar. | to do |
-| Governor | [before](screens/before/state-governor.webp) | 2.5 | – | At 1280 the bottom third of the map, the colour key and the last row of cards are cut off by the bottom bar. | to do |
-| President | [before](screens/before/state-president.webp) | 2 | – | 'National conditions' says 'The President is a Republican' while the player is the president and a Democrat. | to do |
-| Another state chosen | [before](screens/before/nation-other-state.webp) | 2 | – | After California is chosen, the right-hand cards still show only Ohio; California's figures are below the first view, so picking a state seems to do nothing. | to do |
+| Citizen | [before](screens/before/state-citizen.webp) · [after](screens/after/state-citizen.webp) | 2.5 | 3 | The lower trend chart has few points early on. | done |
+| Legislator | [before](screens/before/state-legislator.webp) · [after](screens/after/state-legislator.webp) | 2.5 | 3 | The lower trend chart has few points early on. | done |
+| Governor | [before](screens/before/state-governor.webp) · [after](screens/after/state-governor.webp) | 2.5 | 3 | The lower trend chart has few points early on. | done |
+| President | [before](screens/before/state-president.webp) · [after](screens/after/state-president.webp) | 2 | 3 | The lower trend chart has few points early on. | done |
+| Another state chosen | [before](screens/before/nation-other-state.webp) · [after](screens/after/nation-other-state.webp) | 2 | 3 | The lower charts stay on the home state. | done |
 
 ## Economy
 
@@ -304,15 +304,15 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Citizen | [before](screens/before/news-citizen.webp) | 3 | – | At 1280x720 two rows of tabs and the big nameplate push the lead story down, so its text and chart are cut off by the bottom bar. | to do |
 | President | [before](screens/before/news-president.webp) | 3 | – | At 1280x720 the header and nameplate take over half the window and the lead story is cut off mid-sentence. | to do |
 | Year 4 | [before](screens/before/news-year4.webp) | 2.5 | – | At 1280x720 the header, nameplate, tabs and search box fill the window, and the lead headline itself is cut off by the bottom bar with no story text visible. | to do |
-| The Capitol Ledger | [before](screens/before/press-led.webp) | 3 | – | At 1280x720 the header, two tab rows and nameplate push the lead story down so it is cut off after three lines. | to do |
-| Commonwealth Herald | [before](screens/before/press-her.webp) | 3 | – | At 1280x720 the header, two tab rows and nameplate use over half the window, cutting off the map picture under the lead story. | to do |
-| The Free Dispatch | [before](screens/before/press-dis.webp) | 3 | – | At 1280x720 the header, two tab rows and nameplate leave room for only the headline and two lines of the lead story. | to do |
-| Your state's news | [before](screens/before/press-section-ohio.webp) | 2.5 | – | The right column is blank paper for most of the page because only two stories are listed. | to do |
-| National news | [before](screens/before/press-section-national.webp) | 2 | – | The National section holds one story, and it is about Ohio lawmakers three quarters ago, so the section looks wrong and empty. | to do |
-| All stories | [before](screens/before/press-section-all-stories.webp) | 2.5 | – | At 1280x720 the lead headline is cut in half by the bottom bar and only one story of 21 is visible, though this view is for browsing the list. | to do |
+| The Capitol Ledger | [before](screens/before/press-led.webp) · [after](screens/after/press-led.webp) | 3 | 3 | First column of the coverage table can be empty. | done |
+| Commonwealth Herald | [before](screens/before/press-her.webp) · [after](screens/after/press-her.webp) | 3 | 3 | The approval line is flat early on. | done |
+| The Free Dispatch | [before](screens/before/press-dis.webp) · [after](screens/after/press-dis.webp) | 3 | 3 | The approval line is flat early on. | done |
+| Your state's news | [before](screens/before/press-section-ohio.webp) · [after](screens/after/press-section-ohio.webp) | 2.5 | 3 | Few stories early in a career. | done |
+| National news | [before](screens/before/press-section-national.webp) · [after](screens/after/press-section-national.webp) | 2 | 3 | Few stories early in a career. | done |
+| All stories | [before](screens/before/press-section-all-stories.webp) · [after](screens/after/press-section-all-stories.webp) | 2.5 | 3 | Headline styles differ between wire reports. | done |
 | One story open | [before](screens/before/press-story-open.webp) | 2.5 | – | Opening a story looks almost the same as the front page: only a faint yellow highlight in the list changes, and there is no fuller article or way back. | to do |
 | Search with no result | [before](screens/before/press-search-empty.webp) · [after](screens/after/press-search-empty.webp) | 0 | 3 | Rewritten: the page names the search, says what it read and what to try, and gives one button to undo it. Left over: a strip of unrelated notes under the answer. | done |
-| Poll Watch | [before](screens/before/press-pollwatch.webp) | 2.5 | – | The main poll box is half empty at 1440, with a pointless 'Recorded sample total 100%' line, because the only candidate polled is the player. | to do |
+| Poll Watch | [before](screens/before/press-pollwatch.webp) · [after](screens/after/press-pollwatch.webp) | 2.5 | 3 | With no opponent the ballot poll says little. | done |
 | A paper on the day you lose | none | – | – |  | not photographed yet |
 
 ## Older layouts

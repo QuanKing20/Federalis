@@ -14,14 +14,15 @@ async function page(w, h) {
 const go = async (p, t) => { await p.evaluate(t => { tab = t; render(); }, t); await p.waitForTimeout(700); };
 nodeTest.after(async () => { if (B) await B.close(); if (GAME) { GAME.server.close(); if (GAME.server.closeAllConnections) GAME.server.closeAllConnections(); } });
 
-test("Nation: title first with the unsaved notice up, state record under the map, trend beside its measures, no empty column", async () => {
+test("Nation: title first with the unsaved notice up, trend under the map beside its measures, state record below, no empty column", async () => {
   for (const [w, h] of [[1440, 900], [1280, 720]]) {
     const p = await page(w, h); await go(p, "State");
     const r = await p.evaluate(() => { const b = s => { const e = document.querySelector("#main-content " + s); if (!e) return null; const r = e.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right }; };
       return { head: b("header.scene"), map: b(".nation-atlas"), rank: b(".cp-nation"), rec: b(".nation-state-record"), trend: b(".nation-trend"), pick: b(".nation-metric-panel"), notice: b("> .c") }; });
     for (const k of Object.keys(r)) assert.ok(r[k], k + " is on the page at " + w);
     assert.ok(r.notice.b <= r.head.t + 1 && r.head.b <= r.map.t + 1, "notice, title, map in that order " + JSON.stringify(r));
-    assert.ok(r.rec.t >= r.map.b - 1 && r.rec.t - r.map.b < 60 && Math.abs(r.rec.l - r.map.l) < 2, "record right under the map " + JSON.stringify(r));
+    assert.ok(r.trend.t >= r.map.b - 1 && r.trend.t - r.map.b < 60 && Math.abs(r.trend.l - r.map.l) < 2, "trend right under the map " + JSON.stringify(r));
+    assert.ok(r.rec.t >= r.trend.b - 1 && r.rec.t - r.trend.b < 60, "state record under the trend " + JSON.stringify(r)); assert.ok(r.rank.b <= r.map.b + 60, "the six comparisons end beside the map");
     assert.ok(Math.abs(r.trend.t - r.pick.t) < 2 && r.trend.r <= r.pick.l, "trend chart beside the measures " + JSON.stringify(r));
     await p.context().close();
   }
@@ -52,15 +53,10 @@ test("Press: every line of the front page is readable, the race figures and the 
 
 test("Economy: each national measure is charted once, and the value label never sits on the line", async () => {
   const p = await page(1440, 900); await p.evaluate(() => { ESUA = G; ESUB = "ov"; }); await go(p, "Economy");
-  // The charts are added a frame after the page; on a busy computer that can take over a second.
-  await p.waitForSelector('.ch76-workspace[aria-label="Economic trajectory"]', { state: "attached", timeout: 15000 }); await p.waitForSelector(".cp-bigchart circle", { state: "attached", timeout: 15000 });
-  const r = await p.evaluate(async () => { const SEL = '.ch76-workspace[aria-label="Economic trajectory"]';
-    // each redraw (a finished save causes one) puts this section back a frame later, so wait for it in the page itself and measure in the same step
-    for (const t = Date.now(); !document.querySelector(SEL) && Date.now() - t < 20000;) await new Promise(f => setTimeout(f, 10));
-    const vis = e => e.getClientRects().length > 0, sec = document.querySelector(SEL), svg = document.querySelector(".cp-bigchart");
-    const c = svg.querySelector("circle").getBoundingClientRect(), t = [...svg.querySelectorAll("text")].pop().getBoundingClientRect();
-    return { extra: [...sec.querySelectorAll("svg")].filter(vis).length, ranges: [...sec.querySelectorAll(".ch76-range")].filter(vis).length, big: [...document.querySelectorAll(".cp-bigchart")].filter(vis).length, gap: t.left - c.right, year: [...document.querySelectorAll(".economic-year")].filter(vis).map(e => e.innerText).join(" "), over: t.right - svg.getBoundingClientRect().right }; });
-  assert.equal(r.big, 1); assert.equal(r.extra, 0); assert.equal(r.ranges, 4, "the range of each measure stays"); assert.ok(r.gap >= 0, "label clear of the line " + r.gap); assert.ok(r.over <= 0, "label inside the chart " + r.over);
+  await p.waitForSelector(".cp-bigchart circle", { state: "attached", timeout: 15000 });
+  const r = await p.evaluate(() => { const vis = e => e.getClientRects().length > 0, svg = document.querySelector(".cp-bigchart"), c = svg.querySelector("circle").getBoundingClientRect(), t = [...svg.querySelectorAll("text")].pop().getBoundingClientRect();
+    return { old: document.querySelectorAll('.ch76-workspace[aria-label="Economic trajectory"] svg').length, big: [...document.querySelectorAll(".cp-bigchart")].filter(vis).length, gap: t.left - c.right, year: document.querySelector("#main-content").innerText, over: t.right - svg.getBoundingClientRect().right }; });
+  assert.equal(r.big, 1); assert.equal(r.old, 0, "the second copy of the charts is gone"); assert.ok(r.gap >= 0, "label clear of the line " + r.gap); assert.ok(r.over <= 0, "label inside the chart " + r.over);
   assert.match(r.year, /not proof that any one policy/);
   await p.context().close();
 });

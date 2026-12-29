@@ -23,11 +23,13 @@ test("the justice chain shows the model's own rates, stage by stage, and hides t
 test("the nation strip ranks the home state exactly as the states stand", () => {
   const run = game(5, 6), before = run("JSON.stringify(G)");
   const html = run("cpNationH()");
-  assert.equal((html.match(/<li><span class="cpn-l">/g) || []).length, 6);
-  const rank = run("(()=>{const v=Object.keys(G.S).map(i=>G.S[i].u);return v.filter(x=>x>G.S[G.home].u).length+1})()");
-  assert.match(html, new RegExp(`Unemployment[\\s\\S]*?${rank}(st|nd|rd|th) of 50`));
+  assert.equal((html.match(/<li class="cpn-[gnb]"><span class="cpn-l">/g) || []).length, 6);
+  // Counted from the nearer end, and the word says which end.
+  const [low, high] = JSON.parse(run("JSON.stringify((()=>{const v=Object.keys(G.S).map(i=>G.S[i].u),u=G.S[G.home].u;return [v.filter(x=>x<u).length+1,v.filter(x=>x>u).length+1]})())"));
+  const n = Math.min(low, high), word = high < low ? "highest" : "lowest", nth = k => k + (k % 10 == 1 && k != 11 ? "st" : k % 10 == 2 && k != 12 ? "nd" : k % 10 == 3 && k != 13 ? "rd" : "th");
+  assert.match(html, new RegExp(`Unemployment[\\s\\S]*?<small>${n === 1 ? word[0].toUpperCase() + word.slice(1) : nth(n) + " " + word} of 50`));
   const avg = run("(()=>{const v=Object.keys(G.S).map(i=>G.S[i].u);return v.reduce((a,b)=>a+b,0)/v.length})()");
-  assert.ok(html.includes("avg " + avg.toFixed(1) + "%"), "the average is the fifty-state mean");
+  assert.ok(html.includes("average " + avg.toFixed(1) + "%"), "the average is the fifty-state mean");
   assert.match(run("cpInsert('State','<div class=\"nv-metrics\"></div>')"), /cp-nation[\s\S]*nv-metrics/);
   assert.equal(run("JSON.stringify(G)"), before);
 });

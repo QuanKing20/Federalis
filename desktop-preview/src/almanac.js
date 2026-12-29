@@ -287,7 +287,7 @@ function alStateH(x){const m=x.m,pos=posOf(m),sig=signature(m,3);
  ${x.L.sp&&who(x.L.sp)?`<div class="n"><small class="m">Legislative leaders</small><br><b>${esc(who(x.L.sp).nm)}</b> ${PB(who(x.L.sp).p)} Speaker${x.L.mn&&who(x.L.mn)?` · <b>${esc(who(x.L.mn).nm)}</b> ${PB(who(x.L.mn).p)} minority leader`:""}</div>`:""}
  ${alLawH(x.st)}
  <div class="n"><small class="m">Recent record</small>${x.acts.length?x.acts.slice(0,6).map(a=>`<div>${alQ(a.q)} · ${esc(a.t)}</div>`).join(""):"<div>Nothing yet.</div>"}</div>
- <div class="n"><small class="m">Economy</small><br>Unemployment ${f1(x.s.u)}% · homes ${f2(x.s.h)}× income · top income tax rate ${f1(x.s.tx.inc)}% · minimum wage $${f2(x.s.mw)}</div></div>`}
+ <div class="n"><small class="m">Economy</small><br>Unemployment ${f1(x.s.u)}% · a home costs ${f1(x.s.h)} years of income · top income tax rate ${f1(x.s.tx.inc)}% · minimum wage $${f2(x.s.mw)}</div></div>`}
 // ---------- conversation context: what a politician says first comes from what really happened between you ----------
 function ctxLines(m,b,bb){const out=[],q=G.n.q,told=[];
  for(const e of m.mem||[]){if(!e.t||q-e.q>28||e.b&&e.b==b.id&&0)continue;if(vxDull(e.t))continue;const w=Math.abs(wt(e))*(1+(e.b&&e.b!=b.id?.15:0));if(w>=1.6&&!told.some(x=>x.e.t===e.t))told.push({e,w})}

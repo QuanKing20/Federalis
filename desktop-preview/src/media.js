@@ -22,7 +22,7 @@
   function mast(){
     const o=OUT[pub()];
     if(mode==="B")return `<div class="mp-bug">${mark}<strong>${PWV?"Poll Watch":"Republic"}</strong><span>${PWV?"Research desk":"Politics"}</span><time>${safe(sn(G.home))} &nbsp; / &nbsp; ${dt()}</time></div>`;
-    return `<header class="mp-mast"><div>${PWV?"Public opinion":safe(o.s)}</div><h2>${PWV?"Poll Watch":(pub()==="led"?seal:"")+safe(o.n)}</h2><div>${safe(sn(G.home))} edition<br>${dt()}</div></header>`;
+    return `<header class="mp-mast"><div>${PWV?"Public opinion":safe(o.s)}</div><h2>${PWV?"Poll Watch":(pub()==="led"?seal:"")+safe(o.n)}</h2><div>${G.off===2?"National":safe(sn(G.home))} edition<br>${dt()}</div></header>`;
   }
   const key = x => JSON.stringify([x.h,x.b]);
   const federal = /\b(?:president|federal|congress|white house|national|supreme court|U\.S\.|new law in washington:)/i;
@@ -56,10 +56,10 @@
     return '<form class="c105-search" aria-label="Search press reports"><label>Search reports<input name="query" type="search" value="'+safe(c105Query)+'" placeholder="Headline or report" autocomplete="off"></label><label>Category<select name="category">'+opts([["","All categories"],...Object.entries(c105Beds).map(([k,v])=>[k,k==="law"?"Enacted legislation":k==="fail"?"Stalled legislation":v])],c105Category)+'</select></label><label>Quarter<select name="date">'+opts([["","All quarters"],...dates.map(v=>[v,v])],c105Date)+'</select></label><label>Order<select name="order">'+opts([["new","Newest first"],["old","Oldest first"]],c105Order)+'</select></label><button type="submit">Search archive</button><button type="button" data-c105-clear>Clear</button><p class="c105-count" role="status">'+items.length+(items.length===1?" story ":" stories ")+(filter==="edition"?"in this edition":filter==="all"?(c105Query||c105Category||c105Date?"found":"in the archive"):"from this paper")+(filter==="all"?"":". The archive holds "+rows.length+(rows.length===1?" report":" reports")+" you can search")+'.</p></form>';
   }
   // The same event in all three papers: what each one printed, or that it left the story out.
-  function c105Compare(x){
+  function c105Compare(x,open){
     if(!x)return "";
     const ran=Object.keys(OUT).filter(k=>pdCarried(x,k)).length;
-    return '<details class="c105-compare"><summary>How the three papers handled this ('+ran+' of 3 ran it)</summary><div class="c105-outlets">'+Object.entries(OUT).map(([k,o])=>{
+    return '<details class="c105-compare"'+(open?" open":"")+'><summary>How the three papers handled this ('+ran+' of 3 ran it)</summary><div class="c105-outlets">'+Object.entries(OUT).map(([k,o])=>{
       if(!pdCarried(x,k))return '<section class="c105-skipped"><h3>'+safe(o.n)+'</h3><p>Did not run this story.</p></section>';
       const f=c105Frame(x,k);
       return '<section><h3>'+safe(o.n)+'</h3><p class="c105-head">'+safe(f.h)+'</p><p>'+safe(f.b)+'</p><p class="c105-editorial"><b>Its editors:</b> '+safe(c105Opinion(k,x).replace(/^On today’s lead: /,""))+'</p></section>';
@@ -84,6 +84,9 @@
     c105Reset();filter="all";index=0;limit=10;c105Refresh(b,'.c105-search input');
   });
 
+  const elsewhere=text=>Object.keys(G.S).some(k=>k!==G.home&&text.includes(sn(k)));
+  const opened=()=>c105On()&&c105Selected!==null&&(filter==="all"||index>0);
+  const back=()=>opened()?`<p class="mp-back">${ctrl("back",0,"← Back to "+(filter==="all"?"all stories":filter==="edition"?"the front page":filter==="home"?safe(sn(G.home))+" news":"national news"))}</p>`:"";
   function stories(){
     const {lead,rest}=pressOf(pub());
     if(c105On()&&filter==="all")return c105FilterRows(c105Rows());
@@ -94,9 +97,9 @@
       seen.add(id);
       if(filter==="all")return true;
       if(!pdCarried(x,pub()))return false;
-      const text=x.h+" "+x.b;
-      if(filter==="national")return federal.test(text);
-      return text.toLowerCase().includes(loc)||text.split(/[^A-Za-z]+/).includes(G.home);
+      // As printed, too: a report that only says "lawmakers" is printed with the state's name.
+      const line=c105Frame(x,pub()), text=[x.h,x.b,line.h,line.b].join(" "), home=text.toLowerCase().includes(loc)||text.split(/[^A-Za-z]+/).includes(G.home);
+      return filter==="home"?home:federal.test(text)?!home||/^(?:New law in Washington|The (?:House|Senate)|President|Congress)/i.test(x.h):!home&&elsewhere(text);
     }).map(x=>({...x,k:nkind(x)}));
   }
   const filters=()=>`<nav class="mp-filter" aria-label="Story selection">${[["edition","Front page"],["home",sn(G.home)],["national","National"],["all","All stories"]].map(([k,t])=>ctrl("filter",k,safe(t),filter===k)).join("")}</nav>`;
@@ -135,17 +138,20 @@
   }
   function list(items){
     const count=items.length;if(!count)return "";
-    return `<section class="mp-index"><div class="mp-row"><h3>${filter==="all"&&c105On()?(c105Query||c105Category||c105Date?"Search results":"All stories"):mode==="A"?"In this edition":"News desk"}</h3><span>${count} ${count===1?"story":"stories"}</span></div>
-      ${filter==="home"||filter==="national"?`<p class="mp-note">Stories this paper has run that mention ${filter==="home"?safe(sn(G.home)):"national affairs"}.</p>`:""}
-      ${items.slice(0,limit).map((x,i)=>ctrl("story",i,`<span class="pd-ico" aria-hidden="true">${ic(pdIcon(x,pub()),18)}</span><span><span class="mp-kicker">${byline(x)}</span><strong>${safe(c105Frame(x,pub()).h)}</strong></span>`,i===index)).join("")}
+    const wide=mode==="A"&&c105On()&&filter==="all"&&!opened();
+    return `<section class="mp-index${wide?" mp-wide":""}"><div class="mp-row"><h3>${filter==="all"&&c105On()?(c105Query||c105Category||c105Date?"Search results":"All stories, "+(c105Order==="old"?"oldest":"newest")+" first"):filter==="home"?safe(sn(G.home))+" news":filter==="national"?"National news":mode==="A"?"In this edition":"News desk"}</h3><span>${count} ${count===1?"story":"stories"}</span></div>
+      ${filter==="home"||filter==="national"?`<p class="mp-note">${filter==="home"?"What "+safe(OUT[pub()].n)+" has printed about "+safe(sn(G.home)):"What "+safe(OUT[pub()].n)+" has printed about Washington and the other states"}, newest first.</p>`:""}
+      ${items.slice(0,limit).map((x,i)=>ctrl("story",i,`<span class="pd-ico" aria-hidden="true">${ic(pdIcon(x,pub()),18)}</span><span><span class="mp-kicker">${byline(x)}</span><strong>${safe(c105Frame(x,pub()).h)}</strong>${wide?`<small class="mp-gist">${safe(gist(c105Frame(x,pub()).b))}</small>`:""}</span>`,wide?undefined:i===index)).join("")}
       ${count>limit?ctrl("more",0,"Show more ↓"):""}</section>`;
   }
-  function wire(){
-    const notes=(G.buzz||[]).slice(0,6);
+  // The first sentence of a story; a very long one stops at a word.
+  const gist=b=>{const s=String(b||""),m=s.match(/^.{30,}?(?<!\b(?:Gov|Sen|Rep|Lt|St|Dr|Jr|Sr|Mr|Ms|Mrs|U\.S|[A-Z]))[.?!](?= [A-Z“]|$)/),t=m?m[0]:s;return t.length<=170?t:t.slice(0,165).replace(/\s+\S*$/,"")+"…"};
+  function wire(n=6){
+    const notes=(G.buzz||[]).slice(0,n);
     return `<section class="mp-wire"><h3>Capitol notebook</h3>${notes.length?notes.map(b=>`<div><b>${safe(b.k)}</b><time>${quarter(b)}</time><p>${safe(b.t)}</p></div>`).join(""):'<p>No items in the notebook yet.</p>'}</section>`;
   }
   function source(x){
-    return x?`${safe(firm(x))} · ${quarter(x)}${x.n?' · n='+safe(x.n):""}${Number.isFinite(x.moe)?" · ±"+x.moe+" points":""}`:"Model estimate · No published poll for this matchup";
+    return x?`${safe(firm(x))} · ${quarter(x)}${x.n?' · '+safe(x.n)+' voters asked':""}${Number.isFinite(x.moe)?" · ±"+x.moe+" points":""}`:"Model estimate · No published poll for this matchup";
   }
   function read(){
     const race=pwRace(),polls=G.pw||[],here=pwHere(race),last=here.at(-1),latest=last;
@@ -166,12 +172,12 @@
     return `<section class="mp-ballot"><div class="mp-kicker">${last?"Published poll":"Ballot estimate"} · ${safe(race.scope)}</div><h3>${raceLabel(race)}</h3>
       ${field.map(c=>bar(c.nm,c.sh,c.you?"mine":"rival",[c.p,c.you?"You":""].filter(Boolean).join(" · "))).join("")}
       ${bar("Undecided",und,"unknown")}
-      <p class="mp-note">${source(last)}</p>${pw106On()?pw106Status(last):""}${!field.some(c=>c.you)?`<p class="mp-note">You are not listed in this field.</p>`:""}
-      ${field.length===1?'<p class="mp-note">Only one candidate is listed in this field.</p>':""}
+      <p class="mp-note">${source(last)}</p>${pw106On()&&last&&(last.accounting!==1||pw106Total(last)!==100)?pw106Status(last):""}${!field.some(c=>c.you)?`<p class="mp-note">You are not listed in this field.</p>`:""}
+      ${field.length===1&&field[0].you?'<p class="mp-note"><b>Nobody has filed against you yet.</b> This poll asks only whether voters would pick you, so expect the number to fall when an opponent appears.</p>':""}
       ${rating?`<div class="mp-rating"><b>${safe(rating.lab)}</b>Last ${Math.min(3,here.length)} · ${pwAvg(x=>x.you,3,here).toFixed(1)}% vs ${pwAvg(x=>x.opp,3,here).toFixed(1)}%</div>`:""}</section>`;
   }
   const clamp=v=>Math.min(100,Math.max(0,v));
-  const measures={you:"Ballot",nid:"Name ID",fav:"Favorable",job:"Approval"};
+  const measures={you:"Ballot",nid:"Name recognition",fav:"Favorable",job:"Job approval"};
   // Fixed percentage axis, observed quarters only. Missing readings and phase changes break a line.
   function chart(d,metric,compact=false){
     const ballotSeries=metric==="you";
@@ -236,32 +242,34 @@
       const row=x=>`<tr><th scope="row">${quarter(x)}</th><td>${safe(firm(x))}<small>${safe(x.n||"—")} likely voters${Number.isFinite(x.moe)?" · ±"+x.moe+" points":""}</small></td>
         <td>${safe(x.sc||"")} · ${safe(KN[x.k]||x.k)} ${safe(x.yr)} ${x.ph==="pre"?"pre-campaign":safe(pwPhase(x.ph))}<small>${Array.isArray(x.f)&&pw106On()?(x.f.length?x.f.map(c=>safe(c[0])+" "+fmt(c[2])).join(" · "):"No listed candidates"):x.f?.length?x.f.map(c=>safe(c[0])+" "+fmt(c[2])).join(" · "):fmt(x.you)+" vs "+fmt(x.opp)}</small></td>
         <td>${fmt(x.und)}${pw106On()&&x.accounting!==1?`<span class="c106-poll-flag">Legacy · total ${pw106Total(x)===null?"unavailable":pw106Total(x)+"%"}</span>`:""}</td><td>${fmt(x.nid)}</td></tr>`;
-      const table=(data,title)=>`<h3>${title} · ${data.length}</h3>${!data.length?'<p>No published polls in this group.</p>':`<div class="mp-table"><table><thead><tr><th>Quarter</th><th>Pollster</th><th>Field</th><th>Undecided</th><th>Name ID</th></tr></thead><tbody>${data.slice().reverse().map(row).join("")}</tbody></table></div>`}`;
+      const table=(data,title)=>`<h3>${title} · ${data.length}</h3>${!data.length?'<p>No published polls in this group.</p>':`<div class="mp-table"><table><thead><tr><th>Quarter</th><th>Pollster</th><th>Field</th><th>Undecided</th><th>Know your name</th></tr></thead><tbody>${data.slice().reverse().map(row).join("")}</tbody></table></div>`}`;
       const old=polls.filter(x=>!here.includes(x));
       return header+`<div class="mp-archive">${table(here,"Current matchup")}${old.length?`<details><summary>Earlier polls of other races (${old.length})</summary>${table(old,"Earlier polls")}</details>`:""}</div>`;
     }
     const trend=`<div class="mp-history"><nav class="mp-filter" aria-label="Trend">${Object.entries(measures).map(([k,t])=>ctrl("metric",k,t,series===k)).join("")}</nav>${chart(d,series)}
-      <p class="mp-note">${series!=="job"?"This matchup only.":"Across recorded races."} Up to 16 polls. Gaps indicate missing observations. Changes include sampling noise.</p></div>`;
+      <p class="mp-note">${series!=="job"?"This matchup only.":"Across recorded races."} Up to 16 polls. A gap means no poll that quarter. Small moves can be chance.</p></div>`;
     const foot=`<details class="mp-method"><summary>How to read these figures</summary>
       <p>Ballot shares include undecided voters. ${pw106On()?"New recorded samples balance to 100%; legacy totals are retained as originally published. Ballot trends omit legacy samples that do not balance.":"Rounded results may not add to 100%."} A dashed line tracks the opponent field, which can change across polls. The rating uses your recent margins against the main opponent, normalized to the two shares. It is not a forecast.</p>
       <p>${last&&Number.isFinite(last.moe)?`The latest sample has a margin of ±${last.moe} points per share. For a gap, allow roughly ±${(2*last.moe).toFixed(1)} points.`:last?"The latest published poll has no recorded margin of error.":"Estimates are not surveys and have no reported sampling error."} Approval in the summary is current. The approval chart uses published surveys.</p>
       <p>Earlier saves without race identifiers use the office as a match, as in the original report.</p></details>`;
-    return header+`<div class="mp-overview">${mode==="B"?trend+ballot(d):ballot(d)+trend}</div>${indicators(d)}${foot}`;
+    return header+indicators(d)+`<div class="mp-overview">${mode==="B"?trend+ballot(d):ballot(d)+trend}</div>${foot}`;
   }
   function front(d){
     const items=stories().map(x=>c105On()?({...x,k:c105Kind(x)}):x);
     if(index>=items.length)index=0;
     if(c105On()&&c105Selected!==null){const at=items.findIndex(x=>c105Key(x)===c105Selected);if(at>=0)index=at;else{index=0;c105Selected=null;}}
     const x=items[index],line=leadH(x);
-    const scope=`<div class="mp-context mp-row">${filters()}<span>${mode==="B"?safe(OUT[pub()].n)+" · "+safe(OUT[pub()].s):safe(G.me.nm)+" · "+safe(G.home)}</span></div>`;
+    const scope=`<div class="mp-context mp-row">${filters()}<span>${mode==="B"?safe(OUT[pub()].n)+" · "+safe(OUT[pub()].s):dt()}</span></div>`;
     const jump=ctrl("poll","open","Open Poll Watch →");
     // The archive search sits on top only when the archive is open; otherwise the front page comes first.
     const all=filter==="all",search=c105On()?`<div class="mp-search-wrap${all?"":" pd-last"}">${c105Controls(items)}</div>`:"",first=all?search:"",last=all?"":search;
     if(!x&&c105On())return scope+first+(mode==="A"?`<div class="mp-spread mp-none">${line}</div>`:line)+last+wire();
-    if(mode==="A")return scope+first+`<div class="mp-spread"><div>${line}${comment(x)}${c105On()?c105Compare(x):""}
+    if(mode==="A"&&all&&c105On()&&!opened())return scope+first+`<div class="mp-spread mp-none">${list(items)}</div>`+wire();
+    const few=items.length<4;   // the notebook goes under whichever column is shorter
+    if(mode==="A")return scope+first+`<div class="mp-spread"><div>${back()}${line}${comment(x)}${c105On()?c105Compare(x,opened()&&Object.keys(OUT).filter(k=>pdCarried(x,k)).length>1):""}
       <section class="mp-brief"><div class="mp-row"><h3>Poll Watch</h3>${jump}</div>
       <p>${safe(G.me.nm)} · ${pwJob()?"Job approval "+fmt(appr()):"Name recognition "+fmt(pwTrue().nid)+" · No office held"}</p>
-      ${chart(d,pwJob()?"job":"nid",true)}</section></div><div class="pd-col">${list(items)}${others()}</div></div>${last}${wire()}`;
+      ${chart(d,pwJob()?"job":"nid",true)}</section>${few?"":wire(6)}</div><div class="pd-col">${list(items)}${others()}${few?wire(4):""}</div></div>${last}`;
     const enough=d.here.length>1;
     return scope+first+`<div class="mp-studio"><div class="mp-desk">
       <div class="mp-ribbon"><span>${index===0&&filter==="edition"?"Top story":"Briefing"}</span><b>${safe(OUT[pub()].n)}</b></div>
@@ -292,6 +300,7 @@
       case "poll":PWV=1;section="overview";break;
       case "filter":filter=v;index=0;limit=10;if(c105On())c105Reset();break;
       case "story":index=Number(v);if(c105On()){const x=stories()[index];c105Selected=x?c105Key(x):null;}break;
+      case "back":index=0;c105Selected=null;break;
       case "more":limit+=10;break;
       case "section":section=v;break;
       case "metric":series=v;break;
@@ -302,7 +311,7 @@
     root.outerHTML=window.vN();
     const keep=mp==="metric";
     main.scrollTop=keep?scroll:0;
-    const target=mp==="more"?document.querySelector('[data-mp="story"][data-value="'+(limit-10)+'"]'):mp==="story"?document.getElementById("mp-headline"):document.querySelector('[data-k="'+k+'"]');
+    const target=mp==="more"?document.querySelector('[data-mp="story"][data-value="'+(limit-10)+'"]'):mp==="story"?document.getElementById("mp-headline"):mp==="back"?document.querySelector('[data-mp="filter"][aria-pressed=true]'):document.querySelector('[data-k="'+k+'"]');
     (target||document.querySelector(".mp-nav button[aria-pressed=true],.press-tabs .on")||document.getElementById("main-content")).focus({preventScroll:mp!=="more"});
   });
 })();

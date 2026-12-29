@@ -703,8 +703,10 @@
     "'average pay 57.7k' has no dollar sign",
     "Counter says 1 decision but two items with equal gold buttons follow; the 'Your crew' block is long, small and grey"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "The platform box can be blank.",
+   "after": "screens/after/office-citizen.webp"
   },
   {
    "id": "office-organizer",
@@ -719,8 +721,10 @@
     "Four rows of 'No one runs it yet' push the people who offer to lead them far down",
     "Career news calls the player 'a private citizen' nobody has heard of, while the hero says community organizer known to 17%"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "\"No one runs it yet\" appears four times.",
+   "after": "screens/after/office-organizer.webp"
   },
   {
    "id": "office-first-quarter",
@@ -1064,8 +1068,10 @@
     "'your move' is shown on old matters where the player let the moment pass",
     "Closed choices are big grey boxes with small pale reasons"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "Finished stories still tagged Developing.",
+   "after": "screens/after/stories-former.webp"
   },
   {
    "id": "executive-citizen",
@@ -1152,8 +1158,10 @@
     "Closed decision rows have no arrow or button, so it is not obvious they open",
     "Zero orders and zero cases are stated twice at the top"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "Some dollar figures lack commas.",
+   "after": "screens/after/executive-governor-all-open.webp"
   },
   {
    "id": "executive-president",
@@ -1168,8 +1176,10 @@
     "Zero orders and zero cases are stated twice at the top",
     "Cabinet cards show unlabelled 'adequate' and 'cordial', then seven equal Replace buttons, with an empty right third beside them"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "Option cards differ in height.",
+   "after": "screens/after/executive-president.webp"
   },
   {
    "id": "executive-president-bill-waiting",
@@ -1202,8 +1212,10 @@
     "At 1280x720 none of the levers can be seen in the first view",
     "Closed decision rows show no arrow or button to say they open"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "\"A balanced proposal\" sits above a deficit figure.",
+   "after": "screens/after/executive-president-all-open.webp"
   },
   {
    "id": "people-citizen",
@@ -1218,8 +1230,10 @@
     "In a new game the banner bar only says 'Neutral 99 100%', which tells the player nothing",
     "At 1280 portraits touch the box above and 'Revenue' and 'Infrastructure' sit on the bottom edge of the strip"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "The relationship column says \"No dealings yet\" on every row.",
+   "after": "screens/after/people-citizen.webp"
   },
   {
    "id": "people-legislator",
@@ -1252,8 +1266,10 @@
     "Almost everyone below the leaders is a card with initials rather than a face",
     "'Neutral +2 · 1 on record' is unclear shorthand and wraps awkwardly"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "Relationship words wrap at 1280.",
+   "after": "screens/after/people-president.webp"
   },
   {
    "id": "people-senate",
@@ -1268,8 +1284,10 @@
     "The list is one narrow column with empty space on both sides for most of the page",
     "'Majority Leader' and 'Minority leader' use different capital letters"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "The relationship column says \"No dealings yet\" on every row.",
+   "after": "screens/after/people-senate.webp"
   },
   {
    "id": "people-former",
@@ -1318,8 +1336,10 @@
     "You are a plain gold dot, although your portrait exists",
     "Voss and Xiong are called close ties here but listed as 'Neutral +5' lower down"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "Most rows read Neutral 0.",
+   "after": "screens/after/people-year4.webp"
   },
   {
    "id": "elections-citizen",
@@ -1565,7 +1585,10 @@
     "'Color seats by' drop-down has no arrow",
     "Heading 'THE CHAMBER' is in capitals, unlike all others"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "A Speaker can also chair a committee.",
+   "after": "screens/after/legislature-legislator.webp"
   },
   {
    "id": "legislature-year4",
@@ -1580,7 +1603,10 @@
     "'Latest retained roll call per bill in this chamber' is technical wording",
     "Bill buttons wrap unevenly in the right column"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "A Speaker can also chair a committee.",
+   "after": "screens/after/legislature-year4.webp"
   },
   {
    "id": "legislature-senator",
@@ -1595,7 +1621,10 @@
     "A 60-vote rule is shown as 'Cloture', but the bill list does not say that 57 likely yeas may fall short",
     "Committee choice boxes have no button or word on what happens"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The Vice President shows initials.",
+   "after": "screens/after/legislature-senator.webp"
   },
   {
    "id": "legislature-governor",
@@ -1610,7 +1639,10 @@
     "'Recorded division' is a British term; Americans say roll call vote",
     "The same 'As Governor, you do not sit...' sentence appears twice"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Little to do here for a governor until a bill arrives.",
+   "after": "screens/after/legislature-governor.webp"
   },
   {
    "id": "legislature-president",
@@ -1640,7 +1672,10 @@
     "'Recorded division' and 'divisions recorded' are British terms; Americans say roll call vote",
     "'Project vote' does not say what it will do"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Some chairs show initials.",
+   "after": "screens/after/chamber-senate.webp"
   },
   {
    "id": "chamber-us-house",
@@ -1670,7 +1705,10 @@
     "'Recorded division' box says the plan shows current alignment while it is showing a projected vote",
     "Co-sponsor buttons wrap to a second row unevenly"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The plan starts lower because the count comes first.",
+   "after": "screens/after/chamber-whip-count.webp"
   },
   {
    "id": "chamber-own-bill",
@@ -1951,8 +1989,10 @@
     "The closing strip repeats facts already shown above",
     "Uneven gaps around 'How a case moves through the courts'"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "Moderate and centrist labels disagree.",
+   "after": "screens/after/courts-citizen.webp"
   },
   {
    "id": "courts-legislator",
@@ -1985,8 +2025,10 @@
     "The closing strip repeats facts already shown above",
     "'Alignment, not predicted votes.' is a clipped, unclear phrase"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "Moderate and centrist labels disagree.",
+   "after": "screens/after/courts-federal.webp"
   },
   {
    "id": "courts-governor",
@@ -2019,8 +2061,10 @@
     "Closing strip repeats facts already shown",
     "'Alignment, not predicted votes.' is a clipped, unclear phrase"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "Moderate and centrist labels disagree.",
+   "after": "screens/after/courts-president.webp"
   },
   {
    "id": "state-citizen",
@@ -2035,7 +2079,10 @@
     "Lower panels have large empty areas, and the same home-state figures appear three times.",
     "'Union 50 · Ohio inspected' is an odd label that tells the player nothing useful."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The lower trend chart has few points early on.",
+   "after": "screens/after/state-citizen.webp"
   },
   {
    "id": "state-legislator",
@@ -2050,7 +2097,10 @@
     "Lower panels have large empty areas, and the same home-state figures appear three times.",
     "'Union 50 · Ohio inspected' is an odd label that tells the player nothing useful."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The lower trend chart has few points early on.",
+   "after": "screens/after/state-legislator.webp"
   },
   {
    "id": "state-governor",
@@ -2065,7 +2115,10 @@
     "Lower panels have large empty areas, and the same home-state figures appear three times.",
     "The 'about average' marker is a stretched blue oval sitting off its bar, which looks like a drawing fault."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The lower trend chart has few points early on.",
+   "after": "screens/after/state-governor.webp"
   },
   {
    "id": "state-president",
@@ -2080,7 +2133,10 @@
     "The key for the green, red and blue dots is below the first view.",
     "The page is built around Ohio as the home state, with nothing from the president's point of view."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The lower trend chart has few points early on.",
+   "after": "screens/after/state-president.webp"
   },
   {
    "id": "nation-other-state",
@@ -2095,7 +2151,10 @@
     "The key for the green, red and blue dots is below the first view.",
     "'Union 50 · California inspected' is an odd label that tells the player nothing useful."
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The lower charts stay on the home state.",
+   "after": "screens/after/nation-other-state.webp"
   },
   {
    "id": "economy-citizen",
@@ -2396,8 +2455,10 @@
     "The buttons offer 'Draft a bill' and 'Meet colleagues' to someone with no office or colleagues.",
     "The painted archive shows through the see-through chart panel, so small grey text is harder to read."
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "A private citizen is offered Draft a bill.",
+   "after": "screens/after/history-citizen.webp"
   },
   {
    "id": "history-legislator",
@@ -2412,8 +2473,10 @@
     "The page ends in a list of categories with nothing in them yet.",
     "The painted archive shows through the see-through chart panel, so small grey text is harder to read."
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "Two paper cards are half blank.",
+   "after": "screens/after/history-legislator.webp"
   },
   {
    "id": "history-governor",
@@ -2428,8 +2491,10 @@
     "The page ends in a list of categories with nothing in them yet.",
     "The painted archive shows through the see-through chart panel, so small grey text is harder to read."
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "Two paper cards are half blank.",
+   "after": "screens/after/history-governor.webp"
   },
   {
    "id": "history-president",
@@ -2444,8 +2509,10 @@
     "The two cream cards are about a third empty and stand out sharply against the dark page.",
     "The page ends in a list of categories with nothing in them yet."
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "Says \"the legislature\" to a President.",
+   "after": "screens/after/history-president.webp"
   },
   {
    "id": "history-former",
@@ -2460,8 +2527,10 @@
     "At 1280 the record totals are off screen.",
     "The advice to talk to colleagues and move bills no longer fits someone out of office."
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "A former official is offered Draft a bill.",
+   "after": "screens/after/history-former.webp"
   },
   {
    "id": "history-after-term",
@@ -2476,8 +2545,10 @@
     "'Only dated entries the game stored appear here' is system talk, not player wording.",
     "The painted archive shows through the see-through chart panel, so small grey text is harder to read."
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "The action buttons sit far below the text.",
+   "after": "screens/after/history-after-term.webp"
   },
   {
    "id": "history-year4",
@@ -2492,8 +2563,10 @@
     "A very large blank area is left at the lower right of the page.",
     "The two wins use different markers (a tick and a portrait) with no reason given."
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "One chart label is a three-line block.",
+   "after": "screens/after/history-year4.webp"
   },
   {
    "id": "history-world",
@@ -2563,7 +2636,10 @@
     "Tall approval chart shows only a flat line",
     "Q1 column in the coverage table is empty"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "First column of the coverage table can be empty.",
+   "after": "screens/after/press-led.webp"
   },
   {
    "id": "press-her",
@@ -2577,7 +2653,10 @@
     "Blank paper under the right column on the full page",
     "Tall approval chart shows only a flat line"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The approval line is flat early on.",
+   "after": "screens/after/press-her.webp"
   },
   {
    "id": "press-dis",
@@ -2591,7 +2670,10 @@
     "Tall approval chart shows only a flat line",
     "Three papers have different voices but the same page layout"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The approval line is flat early on.",
+   "after": "screens/after/press-dis.webp"
   },
   {
    "id": "press-section-ohio",
@@ -2605,7 +2687,10 @@
     "The lead crams five statistics into one run-on sentence",
     "At 1280 the lead text and chart are cut off"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Few stories early in a career.",
+   "after": "screens/after/press-section-ohio.webp"
   },
   {
    "id": "press-section-national",
@@ -2619,7 +2704,10 @@
     "The front page has a Mississippi governor story that is missing here",
     "At 1280 the story and picture are cut off"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Few stories early in a career.",
+   "after": "screens/after/press-section-national.webp"
   },
   {
    "id": "press-section-all-stories",
@@ -2633,7 +2721,10 @@
     "One 'Wire report' badge breaks across two lines",
     "Wire report headlines such as 'Oregon: Public Investment Act' say nothing about what happened"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Headline styles differ between wire reports.",
+   "after": "screens/after/press-section-all-stories.webp"
   },
   {
    "id": "press-story-open",
@@ -2678,7 +2769,10 @@
     "The ballot chart is a flat line between two points",
     "The poll reads 'Unchanged' at 70% with no opponent, and nothing says what that means for the player"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "With no opponent the ballot poll says little.",
+   "after": "screens/after/press-pollwatch.webp"
   },
   {
    "id": "old-legislature-0",

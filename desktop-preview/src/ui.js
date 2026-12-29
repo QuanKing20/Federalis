@@ -29,7 +29,7 @@ function ch103Value(k,v){
  if(k==="mig")return ch103Signed(v)+"%";
  return f1(v)+"%";
 }
-const nationTxt=n=>`The national economy is ${n.rec?"in recession":n.gap>1.5?"running hot":n.gap<-1.5?"weaker than usual":"running at about its usual pace"}. Prices are rising ${f1(n.inf)}% a year, ${f1(n.u)}% of workers are out of a job, and the Federal Reserve’s interest rate is ${f1(n.r)}%. The President is a ${n.pp==="D"?"Democrat":"Republican"}.`;
+const nationTxt=n=>`The national economy is ${n.rec?"in recession":n.gap>1.5?"running hot":n.gap<-1.5?"weaker than usual":"running at about its usual pace"}. Prices are rising ${f1(n.inf)}% a year, ${f1(n.u)}% of workers are out of a job, and the Federal Reserve’s interest rate is ${f1(n.r)}%. ${G.off===2?"You are the President.":`The President is ${G.prs&&G.prs.nm?esc(G.prs.nm)+", a":"a"} ${(G.prs&&G.prs.p||n.pp)==="D"?"Democrat":(G.prs&&G.prs.p||n.pp)==="I"?"independent":"Republican"}.`}`;
 function ch103Tip(id,k){return sn(id)+": "+(G.S[id]?ch103Value(k,G.S[id][k]):"Not recorded")}
 function ch103Select(id){
  if(!Object.hasOwn(G.S,id))return;
@@ -38,20 +38,20 @@ function ch103Select(id){
  if(map){document.querySelector('.nation-atlas path.st[data-id="'+id+'"]')?.focus({preventScroll:true})}
 }
 function ch103Picker(sid){
- return `<label class="c103-state-pick" for="c103-state">Inspect state <select id="c103-state" onchange="ch103Select(this.value)">${Object.keys(G.S).sort((a,b)=>sn(a).localeCompare(sn(b))).map(id=>`<option value="${esc(id)}"${id===sid?" selected":""}>${esc(sn(id))}${id===G.home?" (home)":""}</option>`).join("")}</select></label>`;
+ return `<label class="c103-state-pick" for="c103-state">State <select id="c103-state" onchange="ch103Select(this.value)">${Object.keys(G.S).sort((a,b)=>sn(a).localeCompare(sn(b))).map(id=>`<option value="${esc(id)}"${id===sid?" selected":""}>${esc(sn(id))}${id===G.home?" (home)":""}</option>`).join("")}</select></label>`;
 }
 function ch103Dossier(sid){
  const s=G.S[sid],h=G.S[G.home],own=sid===G.home;
  const def=[["u","Unemployment"," points",1],["w","Average pay","k",1],["pov","Poverty"," points",1],["h","Home price"," years",1],["pop","Population","M",2],["lean","Partisan lean"," points",0]];
  const delta=(k,a,b,suf,n)=>{if(!Number.isFinite(a)||!Number.isFinite(b))return "—";let v=+(a-b).toFixed(n);return k==="w"?(v>0?"+":v<0?"−":"")+"$"+Math.abs(v).toFixed(n)+suf:ch103Signed(v,n)+suf};
- const table=`<table class="c103-comparison"><thead><tr><th scope="col">Measure</th><th scope="col">${esc(sn(sid))}</th>${own?"":`<th scope="col">${esc(sn(G.home))}</th><th scope="col">Difference</th>`}</tr></thead><tbody>${def.map(([k,l,suf,n])=>`<tr><th scope="row">${l}</th><td>${esc(ch103Value(k,s[k]))}</td>${own?"":`<td>${esc(ch103Value(k,h[k]))}</td><td>${esc(delta(k,s[k],h[k],suf,n))}</td>`}</tr>`).join("")}</tbody></table>`;
- return `<div class="c103-dossier"><div class="c103-record-head"><h3>${esc(sn(sid))}</h3><span>${own?"Your state":"Compared with "+esc(sn(G.home))}</span></div>${table}${own?"":'<p class="c103-note">Difference = selected state minus home (rounded). Positive partisan points indicate a more Democratic lean; negative points indicate a more Republican lean.</p>'}<div class="c103-notes"><h4>What is behind these figures</h4><p>${esc(s.why.u||"No data yet.")}</p><p>${esc(s.why.b||"")}</p></div></div>`;
+ const table=`<table class="c103-comparison"><thead><tr><th scope="col">Measure</th><th scope="col">${esc(sn(sid))}</th>${own?"":`<th scope="col">${esc(sn(G.home))}</th><th scope="col">Difference</th>`}</tr></thead><tbody>${def.filter(d=>!own||d[0]==="pop"||d[0]==="lean").map(([k,l,suf,n])=>`<tr><th scope="row">${l}</th><td>${esc(ch103Value(k,s[k]))}</td>${own?"":`<td>${esc(ch103Value(k,h[k]))}</td><td>${esc(delta(k,s[k],h[k],suf,n))}</td>`}</tr>`).join("")}</tbody></table>`;
+ return `<div class="c103-dossier"><div class="c103-record-head"><h3>${esc(sn(sid))}</h3><span>${own?"Your state":"Compared with "+esc(sn(G.home))}</span></div>${table}${own?"":`<p class="c103-note">A plus sign means ${esc(sn(sid))} has more than ${esc(sn(G.home))}. For partisan lean, plus is more Democratic.</p>`}<div class="c103-notes"><h4>What is behind these figures</h4><p>${esc(s.why.u||"No data yet.")}</p><p>${esc(s.why.b||"")}</p></div></div>`;
 }
 
 function vO(){if(MET==="u"&&!vO.auto){const u=Object.values(G.S).map(x=>x.u).filter(Number.isFinite);if(u.length&&Math.min(...u)===Math.max(...u)){MET="lean";vO.auto=1}}const h=G.S[G.home],H=h.hist,sid=SSEL&&G.S[SSEL]?SSEL:G.home,s=G.S[sid],mets={lean:"Partisan lean",u:"Unemployment",pov:"Poverty",h:"Home price",hd:"Financial hardship",mig:"Net migration",mood:"Voter mood"},
  K=[["u","Unemployment",f1(h.u)+"%",0],["w","Average pay",`$${f1(h.w)}k`,1],["pov","Poverty",f1(h.pov)+"%",3],["h","Home price",homeYrs(h.h),4],["pop","Population",f2(h.pop)+"M",2],["b","Rainy-day fund",(Math.round(h.res)<0?`$${Math.abs(Math.round(h.res))} in debt each`:`$${Math.abs(Math.round(h.res))} each`),5]],cg=h.w/h.w0,qs=H.map((_,i)=>qlab(G.n.q-H.length+1+i)),kk=K.find(k=>k[0]==kp)||K[0];
  const rv=Object.keys(TX).map(k=>[TX[k],y(h)*RF[k]*h.tx[k]/100*(k=="corp"?h.inv:1)]),sp=[...Object.keys(CATS).map(k=>[CATS[k],h.sp[k]*cg]),["other",h.oth*cg]],ser=H.map(x=>x[kk[3]]);
- return`<div class="cols"><div><div class="c nation-atlas"><h3>${ic("map",14)} The United States <select ${ch103On()?'id="c103-metric"':""} aria-label="National map metric" onchange="MET=this.value;render()" style="margin-left:auto">${Object.keys(mets).map(k=>`<option value="${k}" ${k==MET?"selected":""}>${mets[k]}</option>`).join("")}</select></h3>
+ return`<div class="cols"><div><div class="c nation-atlas"><h3><label for="c103-metric">Show</label> <select ${ch103On()?'id="c103-metric"':""} aria-label="National map metric" onchange="MET=this.value;render()" >${Object.keys(mets).map(k=>`<option value="${k}" ${k==MET?"selected":""}>${mets[k]}</option>`).join("")}</select></h3>
  ${ch103On()?ch103Picker(sid):""}
  ${usMap({fill:mapCol,sel:ch103On()?sid:SSEL,home:G.home,click:ch103On()?"ch103Select":"selSt",tip:id=>ch103On()?ch103Tip(id,MET):G.S[id]?`${sn(id)}: ${f1(G.S[id][MET])}${MET=="lean"?" (+ is Democratic)":""}`:sn(id)})}
  ${nationMapLegend(MET)}</div>
@@ -63,10 +63,12 @@ function vO(){if(MET==="u"&&!vO.auto){const u=Object.values(G.S).map(x=>x.u).fil
 function atlasMetricColor(t){t=cl(t,0,1);const a=[65,131,145],b=[211,164,93];return "rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")+")"}
 function nationMapLegend(metric){
  const values=Object.values(G.S).map(x=>x[metric]).filter(Number.isFinite),lo=Math.min(...values),hi=Math.max(...values),unit=["u","pov"].includes(metric)?"%":"",fmt=v=>ch103On()?ch103Value(metric,v):f1(v)+unit;
- const scale=metric==="lean"?'<div class="atlas-legend-parties"><span><i style="background:#c78672"></i>Republican lean</span><span><i style="background:#52616b"></i>Even</span><span><i style="background:#73a1c7"></i>Democratic lean</span></div>':!values.length?'<p class="m">No metric data</p>':lo===hi?'<p class="m">All states have the same recorded value: '+fmt(lo)+'</p>':'<div class="atlas-scale"><div class="atlas-gradient" style="background:linear-gradient(90deg,'+atlasMetricColor(0)+','+atlasMetricColor(1)+')"></div><div><span>Low · '+fmt(lo)+'</span><span>'+fmt((lo+hi)/2)+'</span><span>High · '+fmt(hi)+'</span></div></div>';
- return '<div class="nation-map-legend atlas-key" aria-label="Map color legend">'+scale+'<div class="atlas-legend-parties"><span><i class="atlas-home-key"></i>Home state</span><span><i class="atlas-selected-key"></i>Selected state</span></div></div><p class="m nation-map-caption">Select a state to inspect its figures. '+(metric==="lean"?"Colors show partisan lean.":"Colors show relative recorded values, not a judgment of policy success.")+'</p>';
+ const scale=metric==="lean"?'<div class="atlas-legend-parties"><span><i style="background:#c78672"></i>Republican lean</span><span><i style="background:#52616b"></i>Even</span><span><i style="background:#73a1c7"></i>Democratic lean</span></div>':!values.length?'<p class="m">No metric data</p>':lo===hi?'<p class="m">All states have the same recorded value: '+fmt(lo)+'</p>':'<div class="atlas-scale"><div class="atlas-gradient" style="background:linear-gradient(90deg,'+rankHeat([0,1],natGood(metric)).at(0)+','+rankHeat([0,1],natGood(metric)).at(.5)+','+rankHeat([0,1],natGood(metric)).at(1)+')"></div><div><span>Lowest · '+fmt(lo)+'</span><span>Highest · '+fmt(hi)+'</span></div></div>';
+ return '<div class="nation-map-legend atlas-key" aria-label="Map color legend">'+scale+'<div class="atlas-legend-parties"><span><i class="atlas-home-key"></i>Home state</span><span><i class="atlas-selected-key"></i>Selected state</span></div></div><p class="m nation-map-caption">Click a state to see its figures. '+(metric==="lean"?"":"Teal is the better end, red the worse.")+'</p>';
 }
-function mapCol(id){const s=G.S[id];if(!s||!Number.isFinite(s[MET]))return "#394854";if(MET==="lean")return col(s[MET],"lean");const v=Object.values(G.S).map(x=>x[MET]).filter(Number.isFinite),mn=Math.min(...v),mx=Math.max(...v);return mx===mn?"#52616b":atlasMetricColor((s[MET]-mn)/(mx-mn))}
+function mapCol(id){const s=G.S[id];if(!s||!Number.isFinite(s[MET]))return "#394854";if(MET==="lean")return col(s[MET],"lean");const v=Object.values(G.S).map(x=>x[MET]).filter(Number.isFinite),mn=Math.min(...v),mx=Math.max(...v);return mx===mn?"#52616b":rankHeat(v,natGood(MET)).of(s[MET])}
+// Measures where more is better; for the others less is better.
+const natGood=k=>k==="mood"||k==="mig";
 
 const selSt=id=>{SSEL=id;render()};
 // ---- laws

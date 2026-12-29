@@ -99,9 +99,9 @@ const LGX = (() => {
   };
   const need = ch => Math.floor(members(ch).length / 2) + 1;
   const membershipLine = st => {
-    if (st.my && st.my !== st.ch) return "You sit in the " + CHN[st.my] + ". The " + CHN[st.ch] + " is read here as a visitor.";
-    if (G.off === 1 || G.off === 2) return "As " + (G.off === 2 ? "President" : "Governor") + ", you do not sit in this chamber. You sign or veto what it passes, and you can read its floor, committees and roll calls.";
-    return "You hold no seat in this chamber. The floor, committees and roll calls are open to you as a member of the public.";
+    if (st.my && st.my !== st.ch) return "You serve in the " + CHN[st.my] + ", so here you can watch but not vote.";
+    if (G.off === 1 || G.off === 2) return "As " + (G.off === 2 ? "President" : "Governor") + ", you sign or veto what both chambers pass. " + (() => { const n = (G.bills || []).filter(b => b.st === "exec" && (b.lvl === "F" ? 2 : 1) === G.off).length; return n ? (n === 1 ? "One bill is" : n + " bills are") + " waiting for you below." : "No bill is waiting for you now."; })();
+    return "Anyone may watch. You hold no seat here, so you cannot vote or file a bill, but you can open any member’s page and ask for a meeting.";
   };
   const votingText = (y, n, p, nv) => `${y} Yea, ${n} Nay` + (p ? `, ${p} Present` : "") + (nv ? `, ${nv} Not Voting` : "");
 
@@ -197,11 +197,16 @@ const LGX = (() => {
     return `<div class="lgx-plan">${html}</div>`;
   }
 
+  // The whole chamber, not the committee, because every seat on the plan is colored.
+  function countLine(b, ch) {
+    const p = projected(Object.assign({}, b, { st: "calendar" }), ch), gate = ch === "USS" && !b.clo, short = p.need - p.y;
+    return `<div class="lgx-count" role="status"><span class="y"><b>${p.y}</b> likely Yea</span><span class="u"><b>${p.u}</b> undecided</span><span class="n"><b>${p.n}</b> likely Nay</span><span><b>${p.need}</b> needed to pass</span><p>${short > 0 ? `${short} short of passing today.` : "Enough to pass if nobody changes sides."}${gate ? " Most bills also need 60 Yeas to end debate." : ""} An estimate, not a vote.</p></div>`;
+  }
   function seatingPanel(st, mode, b) {
     return `<section class="lgx-panel lgx-seating" aria-labelledby="lgx-seating-title">
-      <header class="lgx-panel-head"><h2 id="lgx-seating-title">The seating</h2><p class="lgx-legend">${legend(st, mode, b)}</p></header>
+      <header class="lgx-panel-head"><h2 id="lgx-seating-title">${b ? "How they would vote: " + E(b.t) : mode === "trust" ? "Who trusts you" : "Who sits here"}</h2><p class="lgx-legend">${legend(st, mode, b)}</p></header>${b ? countLine(b, st.ch) : ""}
       ${seatingMarkup(st, mode, b)}
-      <div class="lgx-plan-bar">${filterSelect(st, mode)}<p class="lgx-note">Each seat is one member. Click a seat to read that member’s dossier.</p></div>
+      <div class="lgx-plan-bar">${filterSelect(st, mode)}<p class="lgx-note">Click a seat to read about that member.</p></div>
       ${memberFinder(st)}
     </section>`;
   }
@@ -218,7 +223,7 @@ const LGX = (() => {
     const exec = fed(st.ch) ? G.prs : G.gov;
     const myCs = ((G.cm && G.cm[st.ch]) || []).filter(c => (c.mem || []).includes(0));
     return `<section class="lgx-panel lgx-leaders" aria-label="Leadership">
-      <h2>Leadership</h2>
+      <h2>Who leads</h2>
       <div class="lgx-leader-list">${ldrCard(who(st.ld.lead), (typeof LEADN !== "undefined" && LEADN[st.ch]) || "Leader")}${ldrCard(who(st.ld.min), "Minority leader")}${ldrCard(exec, fed(st.ch) ? "President" : "Governor")}${st.ch === "USS" && typeof vpOf === "function" && vpOf() ? ldrCard(vpOf(), "Vice President · presides, breaks ties") : ""}</div>
       <p class="lgx-rule">${E(ruleOf(st.ch))}</p>
       ${st.mine && !myCs.length ? `<p class="lgx-note">You hold no committee seat in this chamber.</p>` : ""}
@@ -242,8 +247,8 @@ const LGX = (() => {
     return `<dl class="lgx-figures">
       <div><dt>Seats</dt><dd><b>${st.M.length}</b><small>${st.d} D · ${st.M.length - st.d} R</small></dd></div>
       <div><dt>Majority</dt><dd><b>${need(st.ch)}</b><small>of ${st.M.length} seats</small></dd></div>
-      ${st.ch === "USS" ? `<div><dt>Cloture</dt><dd><b>60</b><small>Yeas to end debate</small></dd></div>` : ""}
-      <div><dt>Projected ${p && p.committee ? "yea in committee" : "yea"}</dt><dd><b>${p ? p.y : "—"}</b><small>${p ? `${E(tn)} · ${p.u} undecided · ${p.need} of ${p.tot} needed` : "no bill in focus"}</small></dd></div>
+      ${st.ch === "USS" ? `<div><dt>To end debate</dt><dd><b>60</b><small>Yeas, called cloture</small></dd></div>` : ""}
+      <div><dt>${p && p.committee ? "Next committee vote" : "Next floor vote"}</dt><dd><b>${p ? p.y : "—"}</b><small>${p ? `likely Yea on the ${E(tn)}. It needs ${p.need}.` : "no bill in focus"}</small></dd></div>
       ${st.mine ? `<div><dt>Your schedule</dt><dd><b>${slots()}</b><small>slot${slots() === 1 ? "" : "s"} left this quarter</small></dd></div>` : ""}
     </dl>`;
   }
@@ -253,11 +258,12 @@ const LGX = (() => {
     if (!b) return `<section class="lgx-panel lgx-division" aria-label="Last roll call"><h2>Last roll call</h2><p class="lgx-note">No roll call has been recorded in the ${E(CHN[ch])} yet. The seating plan shows current alignment, not a recorded vote.</p></section>`;
     const r = b.rcl, y = Array.isArray(r.y) ? r.y : [], n = Array.isArray(r.n) ? r.n : [], p = Array.isArray(r.p) ? r.p : [], nv = Array.isArray(r.nv) ? r.nv : [];
     const total = y.length + n.length + p.length + nv.length;
-    const groups = voteGroups(r), prev = st.records.slice(1);
+    const groups = voteGroups(r), prev = st.records.slice(1), won = !(b.st === "dead" && !(b.pass && b.pass[ch])) && (fed(ch) ? y.length > n.length : y.length >= need(ch));
+    const again = !won && (G.bills || []).some(x => x.id !== b.id && x.ch === ch && x.t === b.t);
     return `<section class="lgx-panel lgx-division" aria-label="Last roll call">
-      <header class="lgx-panel-head"><h2>Last roll call</h2><span class="lgx-stamp">${E(r.kind || "Roll call")}</span></header>
+      <header class="lgx-panel-head"><h2>Last roll call</h2><span class="lgx-stamp ${won ? "won" : "lost"}">${won ? "Passed" : "Failed"} ${y.length} to ${n.length}</span></header>
       <h3 class="lgx-div-title">${E(b.t)}</h3>
-      <p class="lgx-sub">${E(st.records[0].date)} · ${total} members recorded · ${E(votingText(y.length, n.length, p.length, nv.length))} · grouped by the vote, not by party.</p>
+      <p class="lgx-sub">${E(st.records[0].date)} · ${E(r.kind || "Roll call")}${won || fed(ch) ? "" : ` · ${need(ch)} Yeas were needed`}.${again ? " A new bill with the same name is before the chamber now." : ""}</p>
       <div class="lgx-vote-totals">${groups.map(([k, label, ids]) => `<div class="lgx-vote-total v-${k}"><small>${label}</small><b>${ids.length}</b></div>`).join("")}</div>
       ${personalVote(groups)}${full ? voteDetails(b) : ""}
       ${prev.length ? `<div class="lgx-div-recent">
@@ -267,7 +273,7 @@ const LGX = (() => {
             ${prev.map(({ bill: x, date }) => `<option value="${E(String(x.id))}">${E(date)} · ${E(x.t)} · ${x.rcl.y.length}–${x.rcl.n.length}</option>`).join("")}
           </select>
         </label>
-        <small>Latest retained roll call per bill in this chamber.</small>
+        <small>The last vote on each bill in this chamber.</small>
         <div data-previous-result></div>
       </div>` : ""}
     </section>`;
@@ -295,12 +301,12 @@ const LGX = (() => {
       </article>`;
     }).join("");
     const big = list.some(c => (c.mem || []).length > 40);
-    const req = st.mine ? `<div class="lgx-seat-req"><label class="lgx-pick"><span>First committee choice</span><select aria-label="Committee seat preference 1" onchange="setPcm(0,this.value)"><option value=""${(G.pcm || [])[0] ? "" : " selected"}>Choose a committee</option>${COMS.map(c => `<option value="${c[0]}"${(G.pcm || [])[0] === c[0] ? " selected" : ""}>${E(c[1])}</option>`).join("")}</select></label><label class="lgx-pick"><span>Second choice</span><select aria-label="Committee seat preference 2" onchange="setPcm(1,this.value)"><option value=""${(G.pcm || [])[1] ? "" : " selected"}>No second choice</option>${COMS.map(c => `<option value="${c[0]}"${(G.pcm || [])[1] === c[0] ? " selected" : ""}>${E(c[1])}</option>`).join("")}</select></label></div>` : "";
-    const myLine = st.mine ? `<p class="lgx-sub">${myCs.length ? `Your committees: ${myCs.map(c => E(c.nm) + (c.chair === 0 ? " (chair)" : "")).join(", ")}.` : "You hold no committee seat yet. Requests below are weighed with seniority and party quotas."}</p>` : `<p class="lgx-sub">${E(membershipLine(st))}</p>`;
+    const req = st.mine ? `<div class="lgx-seat-req"><label class="lgx-pick"><span>The committee you want</span><select aria-label="Committee seat preference 1" onchange="setPcm(0,this.value)"><option value=""${(G.pcm || [])[0] ? "" : " selected"}>Choose a committee</option>${COMS.map(c => `<option value="${c[0]}"${(G.pcm || [])[0] === c[0] ? " selected" : ""}>${E(c[1])}</option>`).join("")}</select></label><label class="lgx-pick"><span>Second choice</span><select aria-label="Committee seat preference 2" onchange="setPcm(1,this.value)"><option value=""${(G.pcm || [])[1] ? "" : " selected"}>No second choice</option>${COMS.map(c => `<option value="${c[0]}"${(G.pcm || [])[1] === c[0] ? " selected" : ""}>${E(c[1])}</option>`).join("")}</select></label></div>` : "";
+    const myLine = st.mine ? `<p class="lgx-sub">${myCs.length ? `Your committees: ${myCs.map(c => E(c.nm) + (c.chair === 0 ? " (chair)" : "")).join(", ")}.` : "You hold no committee seat yet. Requests below are weighed with seniority and party quotas."}</p>` : "";
     return `<section class="lgx-panel lgx-committees" aria-label="Committees">
       <header class="lgx-panel-head"><div><h2>Committees of the ${E(CHN[st.ch])}</h2>${myLine}</div></header>
       <div class="lgx-comm-grid">${cards || `<p class="lgx-note">No committees are organized in this chamber.</p>`}</div>
-      ${big ? `<p class="lgx-note">Use the seating plan to open any member’s dossier.</p>` : ""}
+      ${big ? `<p class="lgx-note">The game groups the work of Congress into six large committees. Click a seat above to read about any member.</p>` : ""}
       ${req}
     </section>`;
   }
@@ -388,7 +394,7 @@ const LGX = (() => {
     if (!st.mine) return "";
     const mine = ownBills(st);
     const open = G.foc && mine.some(b => b.id === G.foc);
-    const head = `<header class="lgx-panel-head"><div><h2>${variant === "A" ? "Your legislation" : "Your desk"}</h2><p class="lgx-sub">Bills you have introduced in the ${E(CHN[st.ch])}. Open a campaign to work votes, amendments and the whip count.</p></div><div class="lgx-head-acts"><span class="lgx-chip">${slots()} slot${slots() === 1 ? "" : "s"} left</span>${mine.length ? `<button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button>` : ""}</div></header>`;
+    const head = `<header class="lgx-panel-head"><div><h2>${variant === "A" ? "Your legislation" : "Your desk"}</h2><p class="lgx-sub">Bills you have filed in the ${E(CHN[st.ch])}.</p></div><div class="lgx-head-acts"><span class="lgx-chip">${slots()} slot${slots() === 1 ? "" : "s"} left</span>${mine.length ? `<button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button>` : ""}</div></header>`;
     if (!mine.length) return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-empty"><p>No bill of yours is before the ${E(CHN[st.ch])} yet. Write a proposal, check what it costs, then file it.</p><button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button></div></section>`;
     return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-cards">${mine.map(b => `<article class="lgx-bill-card${open && G.foc === b.id ? " focused" : ""}" id="lgx-bill-${b.id}" data-bill="${b.id}">${bCard(b)}${billPathH(b)}</article>`).join("")}</div></section>`;
   }
@@ -398,11 +404,11 @@ const LGX = (() => {
     if (!list.length) return `<p class="lgx-note">No other member’s bill is before this chamber.</p>`;
     return `<div class="lgx-biz-list">${list.map(b => {
       const p = b.st === "calendar" ? projected(b, st.ch) : null;
-      return `<article class="lgx-biz-row">
+      return `<article class="lgx-biz-row${modeOf() === "b" + b.id ? " shown" : ""}">
         <div class="lgx-biz-main"><b>${E(b.t)}</b><small>${E(sponsor(b))}${b.cm ? " · " + E(cmLabel(b)) : ""}</small></div>
         <span class="lgx-stage s-${E(b.st)}">${E(stageName(b))}</span>
-        <div class="lgx-biz-proj">${p ? `<b>${p.y}</b><small>of ${p.tot} likely yea · ${p.u} undecided</small>` : `<small>${E(b.st === "committee" ? "in committee" : "in conference")}</small>`}</div>
-        <button type="button" class="lgx-btn secondary small" onclick="HM='b${b.id}';render()" aria-label="Color the seating plan by likely vote on ${E(b.t)}">Project vote</button>${typeof coSignBtn === "function" ? coSignBtn(b) : ""}
+        <div class="lgx-biz-proj">${p ? `<small><b>${p.y}</b> likely Yea, ${p.need} needed${p.u ? ` · ${p.u} undecided` : ""}</small>` : ""}</div>
+        <div class="lgx-biz-acts"><button type="button" class="lgx-btn secondary small" onclick="HM='${modeOf() === "b" + b.id ? "party" : "b" + b.id}';render()" aria-pressed="${modeOf() === "b" + b.id}" aria-label="${modeOf() === "b" + b.id ? "Stop showing the likely votes" : "Show the likely votes"} on ${E(b.t)} in the seating plan">${modeOf() === "b" + b.id ? "Shown on the seats ✓" : "Show likely votes"}</button>${typeof coSignBtn === "function" ? coSignBtn(b) : ""}</div>
       </article>`;
     }).join("")}</div>`;
   }
@@ -440,7 +446,7 @@ const LGX = (() => {
     const maj = st.ld.maj === "D" ? "Democratic" : "Republican";
     const icH = typeof ic === "function" ? ic("chamber", 30) : "";
     return `<header class="lgx-a-mast">
-      <div class="lgx-a-top"><span>Legislature · ${E(place())}</span><span>${E(qlabSafe(G.n.q))}</span></div>
+      <div class="lgx-a-top"><span>${fed(st.ch) ? "Congress · Washington, D.C." : "Legislature · " + E(place())}</span><span>${E(qlabSafe(G.n.q))}</span></div>
       <div class="lgx-a-head"><div><h1>${E(CHN[st.ch])}</h1><p class="lgx-a-desc">${st.M.length} seats · ${E(maj)} majority ${hi}–${lo} · ${billsIn(st.ch).length} bill${billsIn(st.ch).length === 1 ? "" : "s"} before the chamber · ${st.records.length} roll call${st.records.length === 1 ? "" : "s"} recorded</p></div><div class="lgx-a-seal" aria-hidden="true">${icH}</div></div>
       ${chamberTabs(st)}
       ${st.mine ? "" : `<p class="lgx-visitor">${E(membershipLine(st))}</p>`}
@@ -548,7 +554,7 @@ const LGX = (() => {
       ${committeePanel(st)}
       ${st.mine ? ownBillsPanel(st, "A") : ""}
       <div class="lgx-a-grid">
-        <section class="lgx-panel lgx-biz" aria-label="Chamber business"><header class="lgx-panel-head"><div><h2>Chamber business</h2><p class="lgx-sub">Other members’ bills before the ${E(CHN[st.ch])}. The chair controls the floor.</p></div></header>${businessList(st, 5)}</section>
+        <section class="lgx-panel lgx-biz" aria-label="Chamber business"><header class="lgx-panel-head"><div><h2>Bills in this chamber</h2><p class="lgx-sub">${st.mine ? "Bills other members have filed." : "What the members are working on now."}</p></div></header>${businessList(st, 5)}</section>
         ${divisionPanel(st, true)}
       </div>
       <div class="lgx-a-grid">
