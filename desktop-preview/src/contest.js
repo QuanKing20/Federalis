@@ -189,6 +189,9 @@ const DOORPTS=10,DOORN=600,DOORMAX=.25,VOTESHARE=.45;
 const doorRace=C=>{const k=contestOffice(C);return k==="seat"||k==="ss"};
 function doorVoters(C){const h=G.S[C.st]||h0(),z=SIZES[h.id]||[100,40];return Math.max(500,h.pop*1e6*VOTESHARE/z[contestOffice(C)==="ss"?1:0])}
 const doorShare=(C,s)=>s&&s.met&&doorRace(C)?Math.min(DOORMAX,s.met/doorVoters(C)):0;
+// A newcomer is marked down for a short record. Someone defending the office they hold is not: they are never less experienced in it than a challenger, and the
+// vote they gain for holding it (vs(), 2.5 points each way) is what was measured: about 5.3 points and 30 points more likely to win (docs/research/incumbents.md). The national race keeps its own rule (expLine).
+const holdExp=(C,x)=>C.seat&&C.seat===G.me&&C.k!=="pres"?Math.max(0,x):x;
 function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),D=o.nom&&o.nom.D||cand(C,"D"),R=o.nom&&o.nom.R||cand(C,"R"),d=cs(C,D),r=cs(C,R),fq=k=="pres"||k=="uss"||k=="ush",mood=fq?.6*S.mood+.4*G.n.mood:.6*h0().mood+.4*G.n.mood,ps=fq?G.n.pp:G.gov.p,dl=o.dl!=null?o.dl:C.dl,sa=C.sa[st]||{D:0,R:0},bl=blocsOf(st),iss=k=="pres"?issuesOf(st):C.iss,s1=G.me.p=="D"?1:-1;
  const pb=["u","s","r"].reduce((a,b)=>a+bl[b]*(d.pr[b]-r.pr[b]),0)*2.4,isT=iss.reduce((a,x)=>a+x.sal*(ISSD[x.k]*.9+recT(C,D,x.k)-recT(C,R,x.k))*.9,0);
  const ex=[["Name recognition",1.8*(nidV(d.nid)-nidV(r.nid))/100],["Favorability",3*(d.fav-r.fav)/100],["Advertising",A_(d.ad+(sa.D||0))-A_(r.ad+(sa.R||0))],["Ground game",1.8*(d.gnd-r.gnd)/100],["Local presence",pb],["Endorsements",cl(d.end-r.end,-3,3)],["Local issues",isT]];{const dm=doorShare(C,d)-doorShare(C,r);if(dm)ex.push(["Voters you met",DOORPTS*dm])}if(C.away&&(D.P||R.P))ex.push(["Local roots",(D.P?-1:1)*AWAYPTS]);
@@ -197,7 +200,7 @@ function termsOf(C,o={}){const k=contestOffice(C),st=o.st||C.st,S=G.S[st]||h0(),
   const ic=C.seat&&(C.seat===D||C.seat===R)?C.seat:null;
   if(ic){const sg=ic.p==="D"?1:-1;ex.push(["Incumbent’s record",+(-sg*1.5*cl(mdVuln(ic),-1,1)).toFixed(2)]);if(ownPts(ic,C.ch))ex.push(["Personal following",ownPts(ic,C.ch)]);if(ic.P&&typeof appr=="function")ex.push(["Job approval",+(sg*(appr()-50)*APPRW).toFixed(2)])}}
  if(C.ph!="prim"||o.late)ex.push(["Debate",cl(d.deb-r.deb,-3,3)]);
- if(D.P||R.P||C.ind&&C.ind.P){const pe=pollEx(k);ex.push(...pe,...wrTerms(C,s1),...msgTerms(C,D,R,iss,s1),["Experience",s1*(cl(k=="pres"?expYrs():G.yrs,0,k=="pres"?16:12)*.3-(k=="pres"?4:2)+(G.me.cit&&!G.me.held&&G.me.gr&&k=="seat"?cl((G.me.gr.acc||[]).reduce((a,x)=>a+(x.lost?.15:x.part?.35:.6),0),0,1.7):0))])}
+ if(D.P||R.P||C.ind&&C.ind.P){const pe=pollEx(k);ex.push(...pe,...wrTerms(C,s1),...msgTerms(C,D,R,iss,s1),["Experience",s1*holdExp(C,cl(k=="pres"?expYrs():G.yrs,0,k=="pres"?16:12)*.3-(k=="pres"?4:2)+(G.me.cit&&!G.me.held&&G.me.gr&&k=="seat"?cl((G.me.gr.acc||[]).reduce((a,x)=>a+(x.lost?.15:x.part?.35:.6),0),0,1.7):0))])}
  if(!o.poll){ex.push(["Late deciders",C.hid.ld],["Turnout",C.hid.tu*(d.gnd-r.gnd)/60])}
  if(o.poll&&C.ph!="prim"&&k!="pres"){const la=lateAds(C,D,R);if(Math.abs(la)>.005)ex.push(["Money still to spend",la])}
  const nz=o.poll?0:(k=="pres"?C.hid.sw+(hn(st.charCodeAt(0)*31+st.charCodeAt(1),C.hid.sd)-.5)*3.4:C.hid.nz);
