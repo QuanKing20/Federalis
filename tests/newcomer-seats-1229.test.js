@@ -41,3 +41,16 @@ test("a career saved without the dates gets them back when it is opened, and one
   const right = lost.filter(m => got.get(m.id) === m.mv).length, near = lost.filter(m => got.get(m.id) !== null && Math.abs(got.get(m.id) - m.mv) <= 2).length;
   assert.equal(near, lost.length); assert.ok(right / lost.length > .8, right + " of " + lost.length + " exact");
 });
+test("every career starts below the line that newcomers are counted from, in small and large legislatures, one house or two", () => {
+  for (const [st, how] of [["OH", "office"], ["NE", "office"], ["NH", "citizen"], ["GA", "citizen"], ["MN", "organizer"], ["AK", "office"]]) {
+    const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame({st:"${st}",pt:"D",sd:4,ix:0,se:"comp",nm:"Dana Whitfield",age:40,bg:"teacher",pri:["edu","hlt"],start:"${how}"});G.intro=0`);
+    const [pid, lo] = J(run, "[G.pid,firstNew()]"); assert.ok(pid <= lo && pid >= lo - 12, `${st} ${how}: first new id ${pid}, line ${lo}`);
+  }
+});
+test("a member from the start who later won another seat does not make the rest look like newcomers", () => {
+  const run = start("OH", 2), first = J(run, "CHALL.flatMap(members).filter(m=>!m.P).map(m=>m.id)"); for (let i = 0; i < 20; i++) next(run);
+  run(`{const m=members("USH").find(m=>m.id===${first.find(i => i >= 1000 && i < 1020)})||members("USH").find(m=>m.id>=1000&&m.id<1100);m.mv=2028;m.car=[{q:7,t:"Elected to the U.S. House"}]}`);
+  const c = "CHALL.flatMap(members).filter(m=>!m.P).map(m=>[m.id,m.mv??null,m.fw??null,tlYears(m,chOf(m))])", before = J(run, c);
+  run("loadText(saveText())"); const now = new Map(J(run, c).map(x => [x[0], x])), old = before.filter(x => first.includes(x[0]));
+  assert.ok(old.length > 200, old.length + " members from the start"); for (const x of old) assert.deepEqual(now.get(x[0]), x);
+});
