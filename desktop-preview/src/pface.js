@@ -78,19 +78,25 @@ function pfRecover(img){
   const stages=e.bench?"defg":pfStages(e),target=stages.indexOf(img.dataset.pfOrigin ||= match[2]);
   const order=[...stages].sort((a,b)=>Math.abs(stages.indexOf(a)-target)-Math.abs(stages.indexOf(b)-target));
   const next=order.find(b=>!tried.has(b));
-  if(next){img.src=file.slice(0,file.lastIndexOf("/")+1)+e.i+next+match[3];return}
+  if(next){
+   if(img.style)img.style.setProperty("object-view-box",pfInset(e.i+next,+img.getAttribute("width")));
+   img.src=file.slice(0,file.lastIndexOf("/")+1)+e.i+next+match[3];return}
  }
  img.removeAttribute("onerror");
  img.outerHTML=portraitUnavailable({sz:img.getAttribute("width"),nm:img.alt,cls:"pf-fallback"})
 }
 // Source-specific framing keeps faces at a consistent scale without changing source art.
 const pfInsets={cast075e:17,cast103e:14,cast112b:12,cast112e:10,cast115c:9,cast255g:10,cast185e:19};
-function pfFrame(file,size){
+function pfInset(file,size){
  const crop={bench0041d:15,bench0041e:19,bench0041f:0,bench0041g:38}[file];
  const inset=crop??Math.max(size<=56?16:0,pfInsets[file]||0,file.startsWith("cast158")?6:file.startsWith("cast253")?10:0);
  if(!inset)return "";
  const top=inset>=16?2:0;
- return 'style="object-view-box:inset('+top+'% '+inset/2+'% '+(inset-top)+'% '+inset/2+'%)" ';
+ return 'inset('+top+'% '+inset/2+'% '+(inset-top)+'% '+inset/2+'%)';
+}
+function pfFrame(file,size){
+ const inset=pfInset(file,size);
+ return inset?'style="object-view-box:'+inset+'" ':"";
 }
 function pfImg(m,sz,cls){if(!pfOn()||!m)return null;const f=pfFile(m);if(!f)return null;const mir=!(m.P||(typeof G!="undefined"&&G&&G.pf&&G.pf[m.id]))&&pfHash(m.id||0,"mirror")>.5;
  return`<img ${pfFrame(f,sz)}class="pt pf ${esc(cls||"")}${mir?" pfm":""}" ${ppAttr(ppPal(m))}src="${ppSrc(f,ppPal(m),sz)}" width="${sz}" height="${Math.round(sz*1.2)}" alt="${esc(m.nm?"Portrait of "+m.nm:"Portrait")}" loading="${/(^|\s)priority(\s|$)/.test(cls||"")?"eager":"lazy"}" decoding="async" draggable="false" onerror="pfRecover(this)">`}

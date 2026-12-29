@@ -199,7 +199,7 @@ test("when the library runs low the paper prints without a photograph and the fa
 });
 test("men's and women's paintings are counted apart, so one running out stops only the photographs that would use it", () => {
   const run = game(2, 2);
-  const r = J(run, `(()=>{const q=G.n.q,free=g=>PFL.filter(e=>e.g===g&&!PF_OUT.has(e.i)&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i]),M=members("USH").filter(x=>!x.P&&G.cast.f[x.id]==null),w=M.find(x=>lookOf(x).g===0),n=M.find(x=>lookOf(x).g===2);
+  const r = J(run, `(()=>{const q=G.n.q,free=g=>PFL.filter(e=>e.g===g&&e.i!==castPlayerFace()&&!PF_OUT.has(e.i)&&!Object.values(G.cast.f).includes(e.i)&&!G.cast.rel[e.i]),M=members("USH").filter(x=>!x.P&&G.cast.f[x.id]==null),w=M.find(x=>lookOf(x).g===0),n=M.find(x=>lookOf(x).g===2);
    const before=[castFree(0,999)===free(0).length,castFree(2,999)===free(2).length];for(const e of free(0).slice(20))G.cast.rel[e.i]=[q,0,60,-1];
    return{before,left:castFree(0,999),woman:castPrints(w.id),man:castPrints(n.id),total:castAvail()>=CAST.PRESS}})()`);
   assert.deepEqual(r, { before: [true, true], left: 20, woman: false, man: true, total: true });
@@ -336,7 +336,7 @@ test("every senior court portrait has its approved source bytes and matching pos
   const dir = path.join(ROOT,"assets","judges");
   const list = fs.readdirSync(path.join(dir,"portraits")).sort();
   const names = J(game(4,0), "[...courtPortraits.keys()]");
-  assert.equal(names.length,13);
+  assert.equal(names.length,17);
   assert.deepEqual(list,names.flatMap(id=>[..."defg"].map(c=>id+c+".webp")).sort());
   assert.deepEqual(fs.readdirSync(path.join(dir,"posters")).sort(),list.map(f=>f.replace(".webp",".svg")));
   const template=fs.readFileSync(path.join(ROOT,"assets","posters","studio0020d.svg"),"utf8");
@@ -345,7 +345,9 @@ test("every senior court portrait has its approved source bytes and matching pos
   assert.equal(Object.keys(sources).length,list.length);
   const unique = new Set();
   for(const file of list){
-    const source=Object.keys(sources).find(k=>k.endsWith("/"+file.replace("bench","studio")));
+    const found=/^bench1(123|181|190|296)([d-g])/.exec(file);
+    const original=found?"cast"+found[1]+"-"+[42,57,72,85]["defg".indexOf(found[2])]+".webp":file.replace("bench","studio");
+    const source=Object.keys(sources).find(k=>k.endsWith("/"+original));
     const bytes=fs.readFileSync(path.join(dir,"portraits",file));
     const hash=sha.createHash("sha256").update(bytes).digest("hex");
     assert.equal(hash,sources[source],file);
@@ -373,5 +375,34 @@ test("retired judicial faces stay with saved owners and never enter new assignme
     const id = Object.keys(old).find(id => old[id] === f);
     assert.ok(id && faces[id] && faces[id] !== f);
     assert.equal(restored("pfFile(who("+id+")).slice(0,-1)"), f);
+  }
+});
+
+test("opening reserves exclude the player's own portrait even when it is not in the NPC map", () => {
+  for (const [st,sd] of [["GA",20],["TX",3],["OH",5],["OH",4]]) {
+    const run=game(sd,0,FLAGS,st);
+    const stock=J(run,`(()=>{
+      const held=new Set([...Object.values(G.cast.f),castPlayerFace()]);
+      const usable=PFL.filter(e=>!held.has(e.i)&&!PF_OUT.has(e.i)&&!G.cast.rel[e.i]);
+      return {actual:[0,2].map(g=>usable.filter(e=>e.g===g).length),
+        counted:[0,2].map(g=>castFree(g,999)),total:castAvail(),reserve:castReserve()};
+    })()`);
+    assert.deepEqual(stock.counted,stock.actual,st);
+    assert.equal(stock.reserve,202);
+    assert.ok(stock.total>=stock.reserve-1,JSON.stringify({st,stock}));
+    assert.ok(Math.min(...stock.actual)>=100,JSON.stringify({st,stock}));
+  }
+});
+
+test("a missing painted or poster frame retries with the replacement crop",()=>{
+  const run=game(4,0);
+  for(const src of ["assets/judges/portraits/bench0041f.webp","assets/judges/posters/bench0041f.svg#R"]){
+    const result=J(run,`(()=>{
+      const img={parentNode:1,dataset:{},src:${JSON.stringify(src)},getAttribute(k){return k==="width"?"118":this.src},
+        style:{setProperty(k,v){this[k]=v}}};
+      pfRecover(img);
+      return [img.src,img.style["object-view-box"]];
+    })()`);
+    assert.deepEqual(result,[src.replace("41f","41e"),"inset(2% 9.5% 17% 9.5%)"]);
   }
 });
