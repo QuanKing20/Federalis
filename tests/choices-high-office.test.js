@@ -113,7 +113,7 @@ test("a foreign crisis: every answer says what it is for, before and after force
   g.run(`G.sx.st.forEach(s=>s.open=0);sxAsk(STY.frc.mk(),0)`);
   const a = read(""), b = read(`s.d.res="deploy";s.d.wp=1;s.d.wpd=0;s.d.dq=G.n.q-1;s.stg=1;`);
   assert.deepEqual(a.map(x => x[0]).filter(x => /sanction|talks|intel|wait/.test(x)).length, 4); assert.deepEqual(b.map(x => x[0]), ["auth", "own", "recall"]);
-  for (const [id, t] of [...a, ...b]) { assert.ok(t.length > 20, id + ": " + t); assert.doesNotMatch(t, /^\W*Sets something in motion/, id); }
+  for (const [id, t] of [...a, ...b]) { assert.ok(t.length > 20, id + ": " + t); assert.doesNotMatch(t, /^\W*(Sets something in motion|The result comes later)/, id); }
 });
 
 test("an impeachment card says what a defense and silence each mean, and the defense does count at the trial", () => {

@@ -136,8 +136,8 @@ function chxSay(f,past,o={}){const up=f.w>0,dir=f.w>0?"up":f.w<0?"dn":"eq",B=t=>
   case"sig":return{dir:"up",ic:"book",h:`${B(Math.round(f.w)+" valid signatures")} ${past?"were added to":"for"} your petition.`};
   case"news":return{dir:"eq",ic:"news",h:past?`${B("In the papers")}: “${esc(chxCut(f.txt,110))}”.`:`${B("The papers")} will report it.`};
   case"end":return{dir:"eq",ic:"book",h:past?`${B("This file is closed.")}`:`${B("Closes this file")} for good.`};
-  case"stg":return{dir:"eq",ic:"book",h:past?`${B("The matter has moved on")} to its next stage.`:`${B("Moves the matter on")} to its next stage.`};
-  case"set":return{dir:"eq",c:" chx-set",ic:"clock",h:`${B(past?"Set in motion.":"Sets something in motion.")} What comes of it shows in later quarters.`}}
+  case"stg":return{dir:"eq",ic:"book",h:past?`${B("The matter has moved on")} to its next stage.`:`${B("Opens the next part")} of this story.`};
+  case"set":return{dir:"eq",c:" chx-set",ic:"clock",h:`${B("The result comes later.")} You will see it in a quarter or more.`}}
  return null}
 function chxTheirs(f,past){const n=`<b>${esc(f.mid!=null&&who(f.mid)?who(f.mid).nm:f.dk=="sign"?"The executive":"They")}</b>`;return f.dk=="vote"?`${n} ${past?"promised you":"will promise you"} a vote for “${esc(chxCut(f.txt,80))}”.`:`${n} ${past?"owes you":"will owe you"} this: ${esc(chxCut(f.txt,100))}.`}
 const CXORD={jobs:.05,agb:.3,side:1,ord:.2,rul:.2,open:1,con:2.5,case:1.4,agf:.3,agm:1,eg:1.3,law:.1,word:0,deal:1,owe:1.5,who:2,grp:3,pub:3.5,cmt:1.2,fav:3.2,gnd:2.8,vl:2.7,prep:2.9,nid:4,org:4,res:.4,mny:5,cap:6,news:7,end:8,stg:8,set:9};
@@ -159,7 +159,7 @@ function chxTop(S,n){const top=S.slice(0,n),bad=top.some(f=>chxMinds(f)||f.t=="w
 // The lines under one answer: the two things that matter most, what is not certain, and the rest on request.
 // First what it does in the world and what it aims for, then who minds; the rest opens on request.
 // The facts of an answer that are told (S), and what depends on the dice (may).
-function chxTold(o,lab){const paid=/slot|\$/i.test(lab||"");let S=chxFold(o.sure).filter(f=>!(f.t=="cap"||f.t=="mny"&&paid||f.t=="set"&&(o.roll||o.why||cxaH(o.aim,1))));const c=chxCrowd(S,4);S=chxOrder(c.F);const real=S.filter(f=>f.t!="set");if(real.length>1||real.some(f=>["deal","case","open","law","ord","rul","eg","side"].includes(f.t)))S=real;
+function chxTold(o,lab){const paid=/slot|\$/i.test(lab||"");let S=chxFold(o.sure).filter(f=>!(f.t=="cap"||f.t=="mny"&&paid||(f.t=="set"||f.t=="stg")&&(o.roll||o.why||cxaH(o.aim,1))));const c=chxCrowd(S,4);S=chxOrder(c.F);const real=S.filter(f=>f.t!="set");if(real.length>1||real.some(f=>["deal","case","open","law","ord","rul","eg","side"].includes(f.t)))S=real;
  return{S,c,may:chxMays(o.may.filter(f=>!["cap","mny","set","news"].includes(f.t)&&!S.some(x=>x.k==f.k)))}}
 // "Not certain" lines that stand under every answer of a card help nobody choose: they are said once, at the foot of the card. Only when every answer has been read.
 function chxSame(key){const m=/^([is]):(\d+):/.exec(key);if(!m||CXSIG!==chxSig())return[];let O=null;if(m[1]=="i"){const it=G.inbox.find(i=>i.id==+m[2]);O=it&&it.k!="vote"&&it.opts.filter(o=>!CXISNAV(o.id))}else{const s=G.sx&&G.sx.st.find(x=>x.id==+m[2]),a=s&&sxStatus(s).a;O=a&&a.opts.filter(o=>!o.lock)}
@@ -248,7 +248,7 @@ inboxAct=function(id,oid,...rest){/* rest: the helper an option names (projects.
  try{return _chxInbox(id,oid,...rest)}finally{chxDone()}};
 sxDo=function(sid,oid){if(CXDRY||CXPRE)return _chxSx.apply(this,arguments);const s=G.sx.st.find(x=>x.id==sid);if(!s)return _chxSx.apply(this,arguments);const a=sxAskOf(s),o=a&&a.opts.find(x=>x.id==oid);
  chxOpen("s",sid,oid,o?o.l:"",s.t||"",sid,null);CXPRE.n=s.act.length;try{return _chxSx.apply(this,arguments)}finally{chxDone()}};
-render=function(){if(CXPRE&&!CXDRY)chxSettle();const live=!CXDRY&&chxLive();if(live&&CXHD.size&&!chxKeep())CXHD.clear();const r=_chxRender.apply(this,arguments);if(!CXDRY&&G&&G.me){if(live)chxRehold();chxFirst();chxSoon()}return r};
+render=function(){if(CXPRE&&!CXDRY)chxSettle();const live=!CXDRY&&chxLive();if(live&&CXHD.size&&!chxKeep())CXHD.clear();const fr=live&&document.activeElement&&document.activeElement.closest&&!!document.activeElement.closest(".chr h3");const r=_chxRender.apply(this,arguments);if(fr&&document.activeElement===document.body){/* the automatic save draws the page again: whoever was reading the receipt stays on it */const h=[...document.querySelectorAll(".chr h3")].find(e=>e.offsetParent);if(h)try{h.focus({preventScroll:true})}catch(e){}}if(!CXDRY&&G&&G.me){if(live)chxRehold();chxFirst();chxSoon()}return r};
 // Applies a choice of a panel that joined through CXP and leaves its receipt: chxAct("plan:2","Knock on doors","This quarter’s campaign plan").
 // The choice sets msg to one sentence saying what happened. Put chxReceiptH() in the panel where chxHas("x") is true.
 function chxAct(key,lab,title){const p=chxPlan(key);if(!p||CXDRY||CXPRE)return;msg="";chxOpen("x",key,"",lab,title,null,null);let ok;try{ok=p.fn()}finally{if(ok===false&&CXPRE)CXPRE.no=1;if(ok===false)CXR=null;chxDone()}render();if(chxHas("x"))chxSeen()}

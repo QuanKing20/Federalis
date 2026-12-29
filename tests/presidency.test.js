@@ -287,10 +287,10 @@ test("every kind of crisis has its own advice, and the kinds added for a Preside
 test("the cabinet is the same before and after the first quarter: the outgoing party's heads leave when the player is sworn in", () => {
   const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:80,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
   g.run("G.en=null;G.off=1;syncSeat();setExec('gov',G.me)");
-  const vac = () => g.run("ags('S').filter(a=>!headOf(a)).length"), sit = () => g.run("officeSituation()").split(".")[0];
+  const vac = () => g.run("ags('S').filter(a=>!headOf(a)).length"), sit = () => g.run("officeExecH()").replace(/<[^>]+>/g, " "); /* the empty posts are told once, on the Departments tile */
   const v0 = vac(), s0 = sit(); assert.ok(v0 > 0, "the other party's heads have left: " + v0);
   g.run("exTransition()"); assert.equal(vac(), v0, "the quarter's own transition changes nothing more"); assert.equal(sit(), s0);
-  assert.match(s0, /department.* without a confirmed head/);
+  assert.match(s0, v0 === g.run("ags('S').length") ? /all run by acting heads/ : /without|acting/);
 });
 test("district letters from the old seat are closed with a line when the player is sworn in, and the line names no party letter", () => {
   const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:91,nm:"QA",start:"office",age:55});G.intro=0;MN.on=0;render=function(){}`);
@@ -509,7 +509,7 @@ test("in an executive's call the ways to pay are one labelled group with gold on
 });
 test("the adviser card has no separate plate: its people are the choices", () => {
   const src = require("fs").readFileSync(require("path").join(__dirname, "../desktop-preview/src/chamber-ch67.js"), "utf8");
-  assert.match(src, /face = s\.k !== "pns" \? lead\(s\) : null/);
+  assert.match(src, /face = s\.k === "out" \? G\.me : s\.k !== "pns" \? lead\(s\) : null/);
 });
 test("the adviser card carries its story kind and hides the deadline box so the Name buttons fit a 720-pixel screen", () => {
   const fs = require("fs"), p = require("path"), r = f => fs.readFileSync(p.join(__dirname, "../desktop-preview/src", f), "utf8");

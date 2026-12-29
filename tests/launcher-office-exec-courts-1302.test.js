@@ -129,7 +129,7 @@ test("A case that waits for the governor stands first on Courts, and a page with
     assert.ok(r.found, "this career reaches a lawsuit"); assert.ok(r.before && r.top < 330 && r.wide > .85, JSON.stringify(r)); assert.ok(r.answer < 660, "the first answer is in the first view: " + r.answer);
     const q = await open(b, game, "citizen", 3); await go(q, "Stories"); await q.waitForSelector(".ch67-counts");
     const s = await q.evaluate(() => [document.querySelector(".ch67-counts").innerText, document.querySelector("main.view").innerText, sxOpen().some(x => sxStatus(x).k === "read" && sxStatus(x).a)]);
-    assert.ok(s[2], "the citizen's own plan is open"); assert.match(s[0], /1 open to you, nothing due/); assert.doesNotMatch(s[1], /nothing to decide now/);
+    assert.ok(s[2], "the citizen's own plan is open"); assert.match(s[0], /2 open to you; the petition closes this quarter/); assert.doesNotMatch(s[1], /nothing to decide now/);
     await q.evaluate(() => { PCH = "FORMER"; }); await go(q, "People"); const f = await q.evaluate(() => [document.querySelectorAll(".former-desk .person-card").length, document.querySelectorAll(".former-desk .person-open").length]); assert.ok(f[0] > 0); assert.equal(f[0], f[1], "every card says it opens");
     const tiles = await q.evaluate(() => [...document.querySelectorAll(".former-desk .pf-plate>b")].filter(e => e.offsetParent).length); assert.equal(tiles, 0, "somebody without a painting is a plain line, not a blank tile");
     assert.deepEqual(p.errs.concat(q.errs), []);

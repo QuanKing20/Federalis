@@ -28,6 +28,9 @@ for (const [w, h] of [[1440, 900], [960, 600]]) {
     assert.ok(cards.length >= 2 && cards.every(c => !c.over), JSON.stringify(cards)); assert.ok(cards.some(c => /warmer toward you|cooler toward you|You give your word/.test(c.t)));
     await p.locator(".dk-read .chx button").first().click(); await p.waitForTimeout(400);
     const r = await receipt(p); assert.ok(r && r.seen && r.focus && r.n === 1 && !r.wide, JSON.stringify(r)); assert.match(r.text, /What changed|When the roll is called|right away/);
+    const kept = await p.evaluate(() => { render(); return document.activeElement === [...document.querySelectorAll(".chr h3")].find(e => e.offsetParent); }); assert.ok(kept, "a page drawn again by the automatic save keeps the reader on the receipt");
+    const stuck = await p.evaluate(async () => { const m = document.querySelector(".dk-main"), s = appMain(); if (getComputedStyle(m).position !== "sticky") return null; s.scrollTop = 260; await new Promise(r => setTimeout(r, 200)); const r = [m.getBoundingClientRect().top, document.querySelector(".top").getBoundingClientRect().bottom]; s.scrollTop = 0; return r; });
+    if (w === 1440) assert.ok(stuck && stuck[0] >= stuck[1], "the card rests below the top bar while the list scrolls: " + stuck);
     await p.locator(".chr-go:visible").click(); await p.waitForTimeout(300); assert.equal(await receipt(p), null); assert.ok(await p.locator(".dk-read").count());
   }));
   test(`Stories at ${w}: the same forecast and receipt`, () => play(w, h, async p => {
