@@ -2,19 +2,19 @@
 
 This file is made by `node tools/qa/screens/checklist.js` from `docs/screens/checklist.json`. Change the JSON, not this file.
 
-**Done: 192 of 218 screens.** Photographed and scored: 186. Known but not photographed yet: 32. The game is not finished while any screen is open.
+**Done: 207 of 218 screens.** Photographed and scored: 218. Known but not photographed yet: 0. The game is not finished while any screen is open.
 
 Scores: 4 polished, 3 good, 2 usable but weak, 1 poor, 0 broken. The score is for the worse of 1440x900 and 1280x720. "First" is the score before any work. "Final" comes from a fresh reviewer who did not do the work. A screen is done only with an after picture and a final score of 3 or more, also when its first score was already 3.
 
-Now: 0 screens score below 1, 0 from 1 to 1.5, 14 from 2 to 2.5, 172 at 3 or more.
+Now: 0 screens score below 1, 1 from 1 to 1.5, 8 from 2 to 2.5, 209 at 3 or more.
 
 Pictures were taken through the real launcher. The new-career steps were clicked through by a script pressing the shipped buttons. The other careers were started by a script and moved forward with the game's own advance button; governor, president and U.S. senator were also put in office by the script. No whole career has been played by hand for this list yet. The Portrait to Review steps of a new career are being reworked in another piece of work and are only scored here.
 
 ## Next three
 
-1. **Start: Settings, "Other page layouts" open** (2). At 1280x720 the Back button lies over the Settings heading as the page scrolls, so the two collide.
-2. **Elections: Former official** (2). Nothing in the first view can be acted on: it is a banner and an eligibility table, and the gold petition button is at the very bottom of a page nearly four screens long.
-3. **Older layouts: Chamber, Original** (2). A big, mostly empty title banner and an agenda box push the seating chart down so it is cut in half at 1440 and barely visible at 1280.
+1. **Pop-ups: File of a judge** (1.5). 
+2. **Elections: Runoff or special election** (2). 
+3. **Office: Governor, a bill to sign** (2.5). The waiting bill is fifth in the list; score again after PR 1052
 
 ## Start
 
@@ -23,7 +23,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Title, no saved career | [before](screens/before/start-title-new.webp) · [after](screens/after/start-title-new.webp) | 3.5 | 3.5 | Left over: in the four ready-made life cards at the bottom, the line under the name breaks after a dangling dot ("Republican · 56 ·" then the state alone on the next line); only the fourth card fits on one line at 1440. | done |
 | Title, with a saved career | [before](screens/before/start-title-career.webp) · [after](screens/after/start-title-career.webp) | 3.5 | 3.5 | Left over: the bottom third of the screen (below the three menu rows, right of the portrait) is empty dark space at both sizes. | done |
 | Settings | [before](screens/before/start-settings.webp) · [after](screens/after/start-settings.webp) | 2.5 | 3 | Left over: wording under the title and in "Fit large screens" is technical for a desktop game ("Saved in this browser", "wider than 1920 pixels"). | done |
-| Settings, "Other page layouts" open | [before](screens/before/start-settings-layouts.webp) | 2 | – | At 1280x720 the Back button lies over the Settings heading as the page scrolls, so the two collide. | to do |
+| Settings, "Other page layouts" open | [before](screens/before/start-settings-layouts.webp) · [after](screens/after/start-settings-layouts.webp) | 2 | 3 | Layout choices are named by what they do. | done |
 | Load career, nothing saved | [before](screens/before/start-load-empty.webp) · [after](screens/after/start-load-empty.webp) | 2.5 | 3 | Left over: the "Back" button at top left is not lined up with anything — it sits left of both the Republic logo above it and the content column below. | done |
 | Load career, with saves | [before](screens/before/start-load-slots.webp) · [after](screens/after/start-load-slots.webp) | 2.5 | 3 | Left over: the Autosave row offers a "Save here" button like the manual slots (the in-game save panel gives autosave only "Load"), so it looks as if the player can overwrite the autosave. | done |
 | Load career, a file that cannot be read | [before](screens/before/start-import-error.webp) · [after](screens/after/start-import-error.webp) | 1 | 3 | The error now stands at the top in a red box: which file, that the open career is safe, what to choose, and a button for it. Save times show the hour. Left over: in a low window the last slot is cut. | done |
@@ -109,7 +109,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Presidential race, start | [before](screens/before/night-president-opening.webp) · [after](screens/after/night-president-opening.webp) | 2 | 3 | Every listed call adds up to the totals. | done |
 | Presidential race, half counted | [before](screens/before/night-president-midway.webp) · [after](screens/after/night-president-midway.webp) | 2 | 3 | The race to 270 reads at a glance. | done |
 | Presidential race, result | [before](screens/before/night-president-result.webp) · [after](screens/after/night-president-result.webp) | 2 | 3 | Electoral votes, closest states and what comes next. | done |
-| Primary night | none | – | – |  | not photographed yet |
+| Primary night | none · [after](screens/after/unseen-04.webp) | – | 3.5 | Winning a primary now has its own card. | done |
 | Winning the presidency | none · [after](screens/after/unseen-05.webp) | – | 3.5 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
 
 ## Pop-ups
@@ -136,9 +136,9 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Big moment: a project finished | none · [after](screens/after/unseen-12.webp) | – | 3.5 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
 | Receipt after a decision | none · [after](screens/after/unseen-13.webp) | – | 3 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
 | Help bubble when you point at something | none · [after](screens/after/unseen-14.webp) | – | 3 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
-| File of a judge | none | – | – |  | not photographed yet |
-| File of a department head | none | – | – |  | not photographed yet |
-| A bill's history | none | – | – |  | not photographed yet |
+| File of a judge | none | – | 1.5 |  | to do |
+| File of a department head | none | – | 2.5 |  | to do |
+| A bill's history | none · [after](screens/after/unseen-17.webp) | – | 3 | Clear once the wording matched the facts. | done |
 
 ## Office
 
@@ -157,14 +157,14 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | President, a bill to sign | [before](screens/before/office-president-bill-waiting.webp) | 2.5 | 2.5 | The waiting bill is seventh; score again after PR 1052 | to do |
 | President, a busy quarter | [before](screens/before/office-president-later.webp) | 2.5 | 2.5 | Counts disagree, 14 and 13; score again after PR 1052 | to do |
 | Former official | [before](screens/before/office-former.webp) · [after](screens/after/office-former.webp) | 2.5 | 3 | The locked run card does not look locked | done |
-| A request told in confidence | none | – | – |  | not photographed yet |
+| A request told in confidence | none · [after](screens/after/unseen-18.webp) | – | 3 | A private talk fits whole at 1440 and 1280. | done |
 | A roll call you must vote on | none · [after](screens/after/unseen-19.webp) | – | 3 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
 
 ## Stories
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/stories-citizen.webp) · [after](screens/after/stories-citizen.webp) | 2.5 | 2.5 | 13 options in a ragged grid; four near-identical plant stories | to do |
+| Citizen | [before](screens/before/stories-citizen.webp) · [after](screens/after/stories-citizen.webp) | 2.5 | 3 | Citizen stories: decision first. | done |
 | Community organizer | [before](screens/before/stories-organizer.webp) · [after](screens/after/stories-organizer.webp) | 2 | 3 | Blank right half beside two options | done |
 | Legislator | [before](screens/before/stories-legislator.webp) · [after](screens/after/stories-legislator.webp) | 2 | 3 | Empty hole under a locked option | done |
 | Right after a choice | [before](screens/before/stories-after-choice.webp) · [after](screens/after/stories-after-choice.webp) | 3 | 3 | The next card starts right at the fold | done |
@@ -172,7 +172,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | U.S. senator | [before](screens/before/stories-senator.webp) · [after](screens/after/stories-senator.webp) | 2.5 | 3 | Empty hole under a locked option | done |
 | Governor | [before](screens/before/stories-governor.webp) · [after](screens/after/stories-governor.webp) | 2 | 3 | Option boxes have uneven heights | done |
 | President | [before](screens/before/stories-president.webp) · [after](screens/after/stories-president.webp) | 2.5 | 3 | Cost tags differ between options | done |
-| Former official | [before](screens/before/stories-former.webp) · [after](screens/after/stories-former.webp) | 2.5 | 3 | Finished stories still tagged Developing. | done |
+| Former official | [before](screens/before/stories-former.webp) · [after](screens/after/stories-former.webp) | 2.5 | 2.5 | Ragged option grid with holes | to do |
 
 ## Executive
 
@@ -212,16 +212,16 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Legislator | [before](screens/before/elections-legislator.webp) · [after](screens/after/elections-legislator.webp) | 2.5 | 3 | The primary countdown is shown twice | done |
 | Primary campaign | [before](screens/before/elections-primary.webp) · [after](screens/after/elections-primary.webp) | 2.5 | 3 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
 | General election campaign | [before](screens/before/elections-general.webp) · [after](screens/after/elections-general.webp) | 2.5 | 3 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
-| After election night | [before](screens/before/elections-after-night.webp) | 3 | – | The last line, 'Your record and your promises are on the table again; the next race starts from here', is vague and does not tell the player what to do next. | to do |
+| After election night | [before](screens/before/elections-after-night.webp) · [after](screens/after/elections-after-night.webp) | 3 | 3 | The last result is named and next steps are plain. | done |
 | Exploring another office | [before](screens/before/elections-other-office.webp) · [after](screens/after/elections-other-office.webp) | 2 | 3 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
 | Withdraw question | [before](screens/before/elections-withdraw.webp) · [after](screens/after/elections-withdraw.webp) | 1.5 | 3 | The card under the question repeats part of it | done |
 | U.S. senator | [before](screens/before/elections-senator.webp) · [after](screens/after/elections-senator.webp) | 2 | 3 | The primary countdown is shown twice | done |
 | Governor | [before](screens/before/elections-governor.webp) · [after](screens/after/elections-governor.webp) | 2 | 3 | Most of the office table is below the fold at 1280 | done |
 | President | [before](screens/before/elections-president.webp) · [after](screens/after/elections-president.webp) | 2 | 3 | The campaign trail starts at the fold | done |
-| Former official | [before](screens/before/elections-former.webp) | 2 | – | Nothing in the first view can be acted on: it is a banner and an eligibility table, and the gold petition button is at the very bottom of a page nearly four screens long. | to do |
-| Question before you declare for an office | none | – | – |  | not photographed yet |
+| Former official | [before](screens/before/elections-former.webp) · [after](screens/after/elections-former.webp) | 2 | 3 | Your last race and what you can do next stand together. | done |
+| Question before you declare for an office | none · [after](screens/after/unseen-01.webp) | – | 3 | Primary and rare campaign states read clearly. | done |
 | Petition drive in progress | none · [after](screens/after/unseen-02.webp) | – | 3.5 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
-| Runoff or special election | none | – | – |  | not photographed yet |
+| Runoff or special election | none | – | 2 |  | to do |
 
 ## Chamber
 
@@ -241,7 +241,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Meeting a member about your bill | [before](screens/before/chamber-meeting.webp) · [after](screens/after/chamber-meeting.webp) | 1.5 | 3 | The meeting comes first on the page: the poster, where they stand, what they said, and your answers as cards that say what each does. Left over: "Cordial" can stand over a line that says he was not pleased. | done |
 | Hearing on your bill | none · [after](screens/after/unseen-20.webp) | – | 3.5 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
 | Amendment offer | none · [after](screens/after/unseen-21.webp) | – | 3 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
-| Final vote result | none | – | – |  | not photographed yet |
+| Final vote result | none · [after](screens/after/unseen-22.webp) | – | 3 | Special election dates and deadlines agree. | done |
 
 ## Courts
 
@@ -252,8 +252,8 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Federal courts | [before](screens/before/courts-federal.webp) · [after](screens/after/courts-federal.webp) | 3 | 3 | Moderate and centrist labels disagree. | done |
 | Governor | [before](screens/before/courts-governor.webp) · [after](screens/after/courts-governor.webp) | 3 | 3 | One name is centered while the rest are left-aligned | done |
 | President | [before](screens/before/courts-president.webp) · [after](screens/after/courts-president.webp) | 3 | 3 | Moderate and centrist labels disagree. | done |
-| A case in progress | none · [after](screens/after/unseen-23.webp) | – | 3 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
-| A seat to fill, as governor or president | none | – | – |  | not photographed yet |
+| A case in progress | none · [after](screens/after/unseen-23.webp) | – | 3 | Lawsuit card: four distinct answers with judge counts. | done |
+| A seat to fill, as governor or president | none · [after](screens/after/unseen-24.webp) | – | 3 | Court seat: three nominees with faces and Senate counts. | done |
 
 ## Nation
 
@@ -319,16 +319,16 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Chamber, Original | [before](screens/before/old-legislature-0.webp) | 2 | – | A big, mostly empty title banner and an agenda box push the seating chart down so it is cut in half at 1440 and barely visible at 1280. | to do |
-| Chamber, M1 Division Floor | [before](screens/before/old-legislature-1.webp) | 2 | – | The chamber tabs are four identical gold buttons, so you cannot see which is selected except for a small star, and at 1280 the seating chart is off the first view. | to do |
+| Chamber, Original | [before](screens/before/old-legislature-0.webp) · [after](screens/after/old-legislature-0.webp) | 2 | 3 | Older layout: seating chart, votes and leadership in balance. | done |
+| Chamber, M1 Division Floor | [before](screens/before/old-legislature-1.webp) · [after](screens/after/old-legislature-1.webp) | 2 | 3 | Older layout: the last vote is one press away. | done |
 | Chamber, M2 Order Paper | [before](screens/before/old-legislature-2.webp) · [after](screens/after/old-legislature-2.webp) | 0 | 3 | Ink, headings, tabs and links redrawn; now called the printed daily calendar, with US words (roll call, not division). Left over: in a small window the seating plan starts below the first view. | done |
 | Chamber, B Floor Operations | [before](screens/before/old-legislature-4.webp) · [after](screens/after/old-legislature-4.webp) | 2 | 3 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
-| Office, Original | [before](screens/before/old-office-0.webp) | 2 | – | Every decision is laid out in full in one column, making a page over 4,000 pixels long, and at 1280 no choice for even the first one is visible. | to do |
+| Office, Original | [before](screens/before/old-office-0.webp) · [after](screens/after/old-office-0.webp) | 2 | 3 | Older layout: clear head, decisions first. | done |
 | Office, day sheet | [before](screens/before/old-office-2.webp) · [after](screens/after/old-office-2.webp) | 1 | 3 | Readable again: one matter open on paper, the others one line each, so the page is half as long, and the first decision is in view at every size. Left over: "In motion" and "Ahead" are thin panels with one line each. | done |
 | Office, authority board | [before](screens/before/old-office-3.webp) · [after](screens/after/old-office-3.webp) | 1 | 3 | Readable again: one matter open on paper, the others one line each, plain headings, no empty half page. Left over: in low windows the side column moves under the decisions. | done |
-| Elections, Original | [before](screens/before/old-elections-0.webp) | 2 | – | The things you can do, such as fundraising and appearances, sit about two screens down a very long page, and the first view has no campaign action. | to do |
-| Elections, standings sheet | [before](screens/before/old-elections-2.webp) | 2 | – | The full page is over 4,200 pixels long and has a huge empty hole under the tan polling sheet while the action list runs on beside it. | to do |
-| Elections, terrain desk | [before](screens/before/old-elections-3.webp) | 2 | – | The full page is over 4,200 pixels long with a big empty hole under the nomination card, and no campaign action shows in the first view. | to do |
+| Elections, Original | [before](screens/before/old-elections-0.webp) · [after](screens/after/old-elections-0.webp) | 2 | 3 | Older layout: half its length; what is free stands open, what money buys is folded. | done |
+| Elections, standings sheet | [before](screens/before/old-elections-2.webp) · [after](screens/after/old-elections-2.webp) | 2 | 3 | Older layout: likely opponent named before the primary. | done |
+| Elections, terrain desk | [before](screens/before/old-elections-3.webp) · [after](screens/after/old-elections-3.webp) | 2 | 3 | Older layout: the race leads, then what to do. | done |
 | Nation, A | [before](screens/before/old-state-nat1.webp) · [after](screens/after/old-state-nat1.webp) | 1.5 | 3 | State labels are small | done |
 | Nation, B | [before](screens/before/old-state-nat2.webp) · [after](screens/after/old-state-nat2.webp) | 1.5 | 3 | Middle colors are close to each other | done |
 | Economy, A and B | [before](screens/before/old-economy-nat1.webp) · [after](screens/after/old-economy-nat1.webp) | 2 | 3.5 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |

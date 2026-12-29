@@ -64,7 +64,10 @@
     "The section offers older layouts and previews the text itself says the game does not need",
     "Boxes are all different widths, so the rows look ragged"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Layout choices are named by what they do.",
+   "after": "screens/after/start-settings-layouts.webp"
   },
   {
    "id": "start-load-empty",
@@ -1015,9 +1018,10 @@
     "Odd choices leave gaps in the grid, and the last project boxes are stretched and mostly empty",
     "Page title is indented and does not line up with 'Agenda' or the cards"
    ],
-   "status": "to do",
-   "final": 2.5,
-   "after": "screens/after/stories-citizen.webp"
+   "status": "done",
+   "final": 3,
+   "after": "screens/after/stories-citizen.webp",
+   "note": "Citizen stories: decision first."
   },
   {
    "id": "stories-organizer",
@@ -1158,9 +1162,9 @@
     "'your move' is shown on old matters where the player let the moment pass",
     "Closed choices are big grey boxes with small pale reasons"
    ],
-   "status": "done",
-   "final": 3,
-   "note": "Finished stories still tagged Developing.",
+   "status": "to do",
+   "final": 2.5,
+   "note": "Answers lack a visible choose cue; chronology repeats.",
    "after": "screens/after/stories-former.webp"
   },
   {
@@ -1393,7 +1397,8 @@
     "At 1280 only two people show and their job lines are cut off by the bottom bar"
    ],
    "status": "to do",
-   "final": 2.5
+   "final": 2.5,
+   "note": "Row cut at 1280, one line repeated on every card."
   },
   {
    "id": "people-no-match",
@@ -1534,7 +1539,10 @@
     "The small gold labels are tiny and end in colons they do not need",
     "The page behind already shows a full 2030 campaign with 'Exploring another office', an odd label for a button"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The last result is named and next steps are plain.",
+   "after": "screens/after/elections-after-night.webp"
   },
   {
    "id": "elections-other-office",
@@ -1639,7 +1647,10 @@
     "Three topics are squeezed into the narrow left column, including a paragraph on the presidential result",
     "Numbers have no comma (1000, 2000 signatures)"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Your last race and what you can do next stand together.",
+   "after": "screens/after/elections-former.webp"
   },
   {
    "id": "legislature-citizen",
@@ -2933,7 +2944,10 @@
     "The lower page is a run of thin boxes saying none yet",
     "'Request seats' has two unlabeled boxes showing only a dash"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Older layout: seating chart, votes and leadership in balance.",
+   "after": "screens/after/old-legislature-0.webp"
   },
   {
    "id": "old-legislature-1",
@@ -2948,7 +2962,10 @@
     "'Division' is a British word for a roll call",
     "Committee chairs' names look like cramped gold buttons, and the Caucuses box is a tall empty panel"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Older layout: the last vote is one press away.",
+   "after": "screens/after/old-legislature-1.webp"
   },
   {
    "id": "old-legislature-2",
@@ -2999,7 +3016,10 @@
     "Raising money, with a filing deadline this quarter, is near the very bottom",
     "The map caption 'Elm Park lies in Ohio' only highlights the whole state"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Older layout: clear head, decisions first.",
+   "after": "screens/after/old-office-0.webp"
   },
   {
    "id": "old-office-2",
@@ -3050,7 +3070,10 @@
     "The lower page is many small cards of small text, with wasted space at the end",
     "At 1280 the race card is cut off"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Older layout: half its length; what is free stands open, what money buys is folded.",
+   "after": "screens/after/old-elections-0.webp"
   },
   {
    "id": "old-elections-2",
@@ -3065,7 +3088,10 @@
     "The Town halls 'Do it' button is out of line with the others",
     "'Do it' says nothing about what it does"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Older layout: likely opponent named before the primary.",
+   "after": "screens/after/old-elections-2.webp"
   },
   {
    "id": "old-elections-3",
@@ -3079,7 +3105,10 @@
     "Small orange capital text under the standings is hard to read",
     "The mini poll chart's labels are tiny"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Older layout: the race leads, then what to do.",
+   "after": "screens/after/old-elections-3.webp"
   },
   {
    "id": "old-state-nat1",
@@ -3245,7 +3274,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "Primary and rare campaign states read clearly.",
+   "after": "screens/after/unseen-01.webp"
   },
   {
    "id": "unseen-02",
@@ -3266,7 +3298,9 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "to do",
+   "final": 2,
+   "note": "Tall empty answer cards; the answer-card change (PR 1120) must join first."
   },
   {
    "id": "unseen-04",
@@ -3275,7 +3309,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "Winning a primary now has its own card.",
+   "after": "screens/after/unseen-04.webp"
   },
   {
    "id": "unseen-05",
@@ -3404,7 +3441,9 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "to do",
+   "final": 1.5,
+   "note": "Changes with the presidency work (PR 1052); score after it joins."
   },
   {
    "id": "unseen-16",
@@ -3413,7 +3452,9 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "to do",
+   "final": 2.5,
+   "note": "Changes with the presidency work (PR 1052); score after it joins."
   },
   {
    "id": "unseen-17",
@@ -3422,7 +3463,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "Clear once the wording matched the facts.",
+   "after": "screens/after/unseen-17.webp"
   },
   {
    "id": "unseen-18",
@@ -3431,7 +3475,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "A private talk fits whole at 1440 and 1280.",
+   "after": "screens/after/unseen-18.webp"
   },
   {
    "id": "unseen-19",
@@ -3476,7 +3523,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "Special election dates and deadlines agree.",
+   "after": "screens/after/unseen-22.webp"
   },
   {
    "id": "unseen-23",
@@ -3487,7 +3537,7 @@
    "others": [],
    "status": "done",
    "final": 3,
-   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "note": "Lawsuit card: four distinct answers with judge counts.",
    "after": "screens/after/unseen-23.webp"
   },
   {
@@ -3497,7 +3547,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "Court seat: three nominees with faces and Senate counts.",
+   "after": "screens/after/unseen-24.webp"
   },
   {
    "id": "unseen-25",

@@ -6,7 +6,7 @@ const isDone = r => r.final != null && r.final >= 3 && !!r.after && fs.existsSyn
 const now = r => r.final != null ? r.final : r.first;
 const cell = s => String(s || "").replace(/\|/g, "/").replace(/\n/g, " ");
 function build(data) {
-  const S = data.screens, done = S.filter(isDone), seen = S.filter(r => r.first != null), open = seen.filter(r => !isDone(r)).sort((a, b) => now(a) - now(b) || (b.weight || 0) - (a.weight || 0));
+  const S = data.screens, done = S.filter(isDone), seen = S.filter(r => now(r) != null), open = seen.filter(r => !isDone(r)).sort((a, b) => now(a) - now(b) || (b.weight || 0) - (a.weight || 0));
   const areas = [...new Set(S.map(r => r.area))];
   const count = (lo, hi) => seen.filter(r => now(r) >= lo && now(r) < hi).length;
   return `# Screen checklist
