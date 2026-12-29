@@ -274,3 +274,14 @@ test("a governor in distant news gets a face on the first call, and a home matte
   })()`);
   assert.deepEqual(r, { distant: false, local: true, called: true, painted: true, same: true, known: "act" });
 });
+
+test("over 24 years every leader and committee chair keeps a painting, though nobody's is reused before 15 years", { timeout: 200000 }, () => {
+  const run = runtime(ROOT, FLAGS); run(`render=()=>{};startFresh();newGame(${JSON.stringify({ st: "FL", pt: "R", sd: 10, nm: "Dana Whitfield", start: "office", age: 40, se: "comp" })});G.intro=0;MN.on=0;G.inbox=[];globalThis.__me=G.leg.find(m=>m.P)||G.me;G.USH[0]=__me;G.off=4;pid75Sync("scan")`);
+  assert.equal(run("CAST.GAP"), 60); let seen = 0; const none = [];
+  for (let i = 1; i <= 96; i++) {
+    run(`if(!G.USH.includes(__me)){retire(G.USH[0],"left");G.USH[0]=__me}G.off=4;G.mm=[];if(G.en)enClose();G.inbox=G.inbox.filter(i=>i.q>=G.n.q);tick(1)`);
+    const r = J(run, `(()=>{const T=new Set(castFront());for(const ch of CHALL){const L=G.ld[ch];if(L)[L.lead,L.min].forEach(x=>T.add(x))}T.delete(0);return[...T].filter(id=>who(id)&&!who(id).P).map(id=>[id,!!G.cast.f[id]])})()`);
+    seen += r.length; for (const [id, f] of r) if (!f) none.push([i, id]);
+  }
+  assert.ok(seen > 3000, "leaders looked at: " + seen); assert.deepEqual(none, []);
+});
