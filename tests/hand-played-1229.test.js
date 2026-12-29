@@ -157,7 +157,7 @@ test("residents who feel the same about an answer are one line, and one who feel
   assert.equal(say([[901, .3], [902, -.3]]).split("|").length, 2);
 });
 
-test("People: both first steps stand in the page title at every window, and groups without a view are cards", { timeout: 120000 }, async () => {
+test("People: both first steps stand in the page title at every window, and groups without a view are cards", { skip: (() => { try { require("playwright"); return false; } catch (e) { return "playwright is not installed"; } })(), timeout: 120000 }, async () => {
   const { chromium } = require("playwright"), { openLauncher } = require("./helpers/launcher.js"), l = await openLauncher(), b = await chromium.launch();
   try {
     const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); await p.goto(l.url); await p.waitForTimeout(1500);
@@ -178,7 +178,7 @@ test("words fit the player: resting costs no volunteers nobody has, and an execu
   const w = off => V.runInNewContext(g[1], { G: { off } }); assert.doesNotMatch(w(1), /votes you cast/); assert.match(w(2), /sign/); assert.match(w(0), /votes you cast/); assert.match(w(-1), /once you hold office/);
 });
 
-test("History's four first cards keep their words inside at every width of the ledger, and the citizen's Choose button covers no title", { timeout: 120000 }, async () => {
+test("History's four first cards keep their words inside at every width of the ledger, and the citizen's Choose button covers no title", { skip: (() => { try { require("playwright"); return false; } catch (e) { return "playwright is not installed"; } })(), timeout: 120000 }, async () => {
   const { chromium } = require("playwright"), { openLauncher } = require("./helpers/launcher.js"), l = await openLauncher(), b = await chromium.launch();
   try {
     const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); await p.goto(l.url); await p.waitForTimeout(1500);

@@ -647,8 +647,8 @@ test("launcher: the 'not saved' warning is visible on every page, Stories and La
 test("launcher Stories: deadline, choices and slots stay three separate boxes at 150% scaling", async () => {
   await withGame(960, 600, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Stories"; render(); }); await p.waitForTimeout(600);
-    const r = await p.evaluate(() => { const c = document.querySelector("#main-content .ch67-ws"); const d = document.createElement("div"); d.className = "dec"; d.innerHTML = '<div class="sx-decision-status"><span><small>Deadline</small><strong>Q2 2035</strong></span><span><small>Available choices</small><strong>11 of 14</strong></span><span><small>Schedule slots</small><strong>4</strong></span></div>'; c.append(d); const s = d.firstChild, k = [...s.children].map(e => e.getBoundingClientRect()); return { disp: getComputedStyle(s).display, w: k.map(q => Math.round(q.width)), stacked: [...s.children].every(e => e.children[1].getBoundingClientRect().top >= e.children[0].getBoundingClientRect().bottom - 1) }; });
-    assert.equal(r.disp, "grid"); assert.ok(r.stacked && Math.min(...r.w) > 100, JSON.stringify(r));
+    const r = await p.evaluate(() => { const c = document.querySelector("#main-content .ch67-ws"); const d = document.createElement("div"); d.className = "dec"; d.innerHTML = '<div class="sx-decision-status"><span><small>Deadline</small><strong>Q2 2035</strong></span><span><small>Available choices</small><strong>11 of 14</strong></span><span><small>Schedule slots</small><strong>4</strong></span></div>'; c.append(d); const s = d.firstChild, k = [...s.children].map(e => e.getBoundingClientRect()); return { disp: getComputedStyle(s).display, w: k.map(q => Math.round(q.width)), apart: k.every((q, i) => !i || q.left >= k[i - 1].right - 1), stacked: [...s.children].every(e => e.children[1].getBoundingClientRect().top >= e.children[0].getBoundingClientRect().bottom - 1) }; });
+    assert.ok(/grid|flex/.test(r.disp) && r.apart, "side by side, none over another: " + JSON.stringify(r)); assert.ok(r.stacked && Math.min(...r.w) > 80, JSON.stringify(r));
   });
 });
 

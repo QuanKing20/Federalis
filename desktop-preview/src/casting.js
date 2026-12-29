@@ -97,7 +97,7 @@ function castPick(m,hold,legN,q,tier,K){const a=lookOf(m),id=m.id,C=G.cast,pe=ca
   // Avoid a sixth similar appearance if another compatible painting is free.
   // Never trade away an existing identity or an appropriate match for variety.
   const varied=L.filter(x=>(used.get(castType(x.e))||0)<5);
-  if(varied.length)L=varied;
+  const worn=new Set([...hold].filter(([,h])=>(K&&K.get(h)||"fill")!=="fill").map(x=>x[0]).concat(pe||[]).map(castLook));if(varied.length&&!q||varied.some(x=>!worn.has(castLook(x.e.i)))||!L.some(x=>!worn.has(castLook(x.e.i)))&&varied.length)L=varied; // but after the first day, when everybody is dealt at once, never at the price of a look somebody the player deals with already wears
   const low=Math.min(...L.map(x=>used.get(castType(x.e))||0));for(const x of L)x.c+=Math.min(CAST.CAP,3*((used.get(castType(x.e))||0)-low))}
  castApart(L,hold,pe,tier,K);
  if(!L.length){ // widen skin tone before giving up; never share, never break the cooldown

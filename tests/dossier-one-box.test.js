@@ -13,20 +13,23 @@ test("dossier: one heading and one box for how they deal, never a nested box", a
     await p.goto(g.url); await p.waitForTimeout(800);
     await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; G.inbox = []; for (let i = 0; i < 2; i++) { if (G.en) enClose(); G.inbox = []; tick(1); } tab = "People"; render(); });
     await p.waitForTimeout(700);
-    await p.getByText('Speaker').first().click(); await p.waitForTimeout(900);
+    const head = await p.evaluate(() => document.querySelector("#main-content header.scene").getBoundingClientRect().height);
+    assert.ok(head < 100, "in a tall window the title row stays one row, no sentence one word to a line: " + head);
+    await p.getByText(/^Chair, /).filter({ visible: true }).first().click(); await p.waitForTimeout(900);
     const r = await p.evaluate(() => {
       const s = document.querySelector('[data-slot="personality"]'); if (!s) return null;
       const vis = e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return b.width > 0 && b.height > 0 && c.display !== "none" && c.visibility !== "hidden"; };
       const kick = [...s.querySelectorAll("small")].filter(vis).map(e => e.textContent.trim());
       const inner = s.querySelector(".chr-box"), cs = inner && getComputedStyle(inner);
       const gl = document.querySelector('.r80-doss .r80-glance'); const glance = gl ? gl.textContent : "";
-      return { kick, glance, innerBorder: cs ? cs.borderTopWidth + "/" + cs.borderLeftWidth : "none" };
+      const dr = document.querySelector(".r80-doss .drawer"), id = +document.querySelector("[data-r80-sel]").dataset.r80Sel;
+      return { kick, glance, file: dr.textContent, seats: G.cm.SH.filter(c => c.mem.includes(id)).map(c => c.nm), innerBorder: cs ? cs.borderTopWidth + "/" + cs.borderLeftWidth : "none" };
     });
     assert.ok(r, "the personality slot must be in the open dossier");
     assert.equal(r.kick.length, 1, "exactly one visible heading, found: " + JSON.stringify(r.kick));
     assert.ok(r.innerBorder === "none" || r.innerBorder === "0px/0px", "no box inside the box, inner border is " + r.innerBorder);
     assert.ok(!/Born|Toward you|Standing|Nothing on record/.test(r.glance), "the old facts table must not repeat what the dossier already says: " + r.glance.slice(0, 80));
-    assert.match(r.glance, /Committees/, "the committees row stays");
+    assert.ok(r.seats.length && r.seats.every(n => r.file.includes(n)), "the file names every committee the person sits on: " + r.seats);
     assert.deepEqual(errs, [], "page errors");
   } finally { await browser.close(); await g.close(); }
 });
