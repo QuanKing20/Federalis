@@ -2,19 +2,17 @@
 
 This file is made by `node tools/qa/screens/checklist.js` from `docs/screens/checklist.json`. Change the JSON, not this file.
 
-**Done: 212 of 218 screens.** Photographed and scored: 218. Known but not photographed yet: 0. The game is not finished while any screen is open.
+**Done: 217 of 218 screens.** Photographed and scored: 218. Known but not photographed yet: 0. The game is not finished while any screen is open.
 
 Scores: 4 polished, 3 good, 2 usable but weak, 1 poor, 0 broken. The score is for the worse of 1440x900 and 1280x720. "First" is the score before any work. "Final" comes from a fresh reviewer who did not do the work. A screen is done only with an after picture and a final score of 3 or more, also when its first score was already 3.
 
-Now: 0 screens score below 1, 1 from 1 to 1.5, 4 from 2 to 2.5, 213 at 3 or more.
+Now: 0 screens score below 1, 0 from 1 to 1.5, 1 from 2 to 2.5, 217 at 3 or more.
 
 Pictures were taken through the real launcher. The new-career steps were clicked through by a script pressing the shipped buttons. The other careers were started by a script and moved forward with the game's own advance button; governor, president and U.S. senator were also put in office by the script. No whole career has been played by hand for this list yet. The Portrait to Review steps of a new career are being reworked in another piece of work and are only scored here.
 
 ## Next three
 
-1. **Pop-ups: File of a judge** (1.5). 
-2. **Elections: Runoff or special election** (2). 
-3. **Office: Governor, a busy quarter** (2.5). Two waiting bills are fifth and sixth; score again after PR 1052
+1. **Office: President** (2.5). Score again once PR 1052 joins
 
 ## Start
 
@@ -136,8 +134,8 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Big moment: a project finished | none · [after](screens/after/unseen-12.webp) | – | 3.5 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
 | Receipt after a decision | none · [after](screens/after/unseen-13.webp) | – | 3 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
 | Help bubble when you point at something | none · [after](screens/after/unseen-14.webp) | – | 3 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
-| File of a judge | none | – | 1.5 |  | to do |
-| File of a department head | none | – | 2.5 |  | to do |
+| File of a judge | none · [after](screens/after/unseen-15.webp) | – | 3 | Judge file rebuilt; passed on the joined full version. Report batch20. | done |
+| File of a department head | none · [after](screens/after/unseen-16.webp) | – | 3 | Department head file rebuilt; passed on the joined full version. Report batch20. | done |
 | A bill's history | none · [after](screens/after/unseen-17.webp) | – | 3 | Clear once the wording matched the facts. | done |
 
 ## Office
@@ -152,9 +150,9 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | U.S. senator | [before](screens/before/office-senator.webp) · [after](screens/after/office-senator.webp) | 2.5 | 3 | The answers start at the fold at 1280 | done |
 | Governor | [before](screens/before/office-governor.webp) · [after](screens/after/office-governor.webp) | 2.5 | 3 | One clear decision, briefing below (graphics thread, d8719d46d). | done |
 | Governor, a bill to sign | [before](screens/before/office-governor-bill-waiting.webp) · [after](screens/after/office-governor-bill-waiting.webp) | 2.5 | 3 | The bill opens as a signing sheet with votes, Sign and Veto (graphics thread, d8719d46d). | done |
-| Governor, a busy quarter | [before](screens/before/office-governor-later.webp) | 2.5 | 2.5 | Two waiting bills are fifth and sixth; score again after PR 1052 | to do |
-| President | [before](screens/before/office-president.webp) | 2.5 | 3 | Score again once PR 1052 joins | to do |
-| President, a bill to sign | [before](screens/before/office-president-bill-waiting.webp) | 2.5 | 2.5 | The waiting bill is seventh; score again after PR 1052 | to do |
+| Governor, a busy quarter | [before](screens/before/office-governor-later.webp) · [after](screens/after/office-governor-later.webp) | 2.5 | 3 | Graphics commit fc4e5687b. Report batch23. | done |
+| President | [before](screens/before/office-president.webp) · [after](screens/after/office-president.webp) | 2.5 | 2.5 | Score again once PR 1052 joins | done |
+| President, a bill to sign | [before](screens/before/office-president-bill-waiting.webp) · [after](screens/after/office-president-bill-waiting.webp) | 2.5 | 3 | Graphics commit fc4e5687b. Report batch23. | done |
 | President, a busy quarter | [before](screens/before/office-president-later.webp) · [after](screens/after/office-president-later.webp) | 2.5 | 3 | One matter leads, two plain answers (graphics thread, d8719d46d). | done |
 | Former official | [before](screens/before/office-former.webp) · [after](screens/after/office-former.webp) | 2.5 | 3 | The locked run card does not look locked | done |
 | A request told in confidence | none · [after](screens/after/unseen-18.webp) | – | 3 | A private talk fits whole at 1440 and 1280. | done |
@@ -221,7 +219,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | Former official | [before](screens/before/elections-former.webp) · [after](screens/after/elections-former.webp) | 2 | 3 | Your last race and what you can do next stand together. | done |
 | Question before you declare for an office | none · [after](screens/after/unseen-01.webp) | – | 3 | Primary and rare campaign states read clearly. | done |
 | Petition drive in progress | none · [after](screens/after/unseen-02.webp) | – | 3.5 | fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md) | done |
-| Runoff or special election | none | – | 2 |  | to do |
+| Runoff or special election | none · [after](screens/after/unseen-03.webp) | – | 3 | Passed on the joined full version (branch screens-on-full): answers in view at 1280x720, list keeps its heading. Report batch22. | done |
 
 ## Chamber
 
