@@ -96,6 +96,8 @@ function willRun(hd,k,yr,st){if(!hd||hd.P)return true;if(hd.rt===yr||typeof cnLa
  pr=k=="gov"||k=="pres"?((hd.tm||1)>=(k=="gov"?govCap(st||G.home):2)?1:.1*(1-amb)):(w=>cl((LEAVEB[k]||0)+(.011*Math.max(0,(hd.yrs||0)+tenGap(k,yr)-4)+(1-amb)*.05)*w[0]+w[1]+(hd.sc?.1:0),0,.5))(mdLeave(hd));
  return eligible(hd,k)&&!tlRace(hd,k,yr)&&hn(hd.id,yr)>pr}
 // the sitting state legislator is barred by the state's term limit from running again in year yr
+// Why a seat is open: the year they came in makes the count plain (5 full years served can still mean 8 by the next term)
+function tlSay(m){const n=tlimOf(G.home,chOf(m)),y=m.fw;return n?`barred by the ${n}-year term limit${y!=null&&!m.jlv&&!m.ent&&careerYear()+1-y<=n?`, in office since ${y}`:""}`:"barred by the term limit"}
 function tlRace(hd,k,yr){const c=k=="ss"?"SS":k=="seat"?chOf(hd):"";return(c=="SH"||c=="SS")&&tlOut(hd,c,yr)}
 // The seat a newcomer contests. A party recruits for its own openings before it asks a first-time candidate to take on a
 // sitting member of the same party, and it recruits near where that candidate is already known (the last tie-break is the

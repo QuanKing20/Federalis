@@ -108,8 +108,8 @@ test("People, Office, Chamber and Elections: short lists, faces, folds", { timeo
       assert.match(r.t, /Open a row to read their file/); assert.match(r.t, /Start with the/); assert.match(r.t, /Find a mentor/); assert.equal(r.none, 0); assert.ok(r.some > 0, "the column comes back"); assert.ok(r.opened);
     });
     await t.test("a citizen reads who holds the home seat by name, once the lean is written one way", async () => {
-      const r = await p.evaluate(() => { for (let sd = 1; sd < 40; sd++) { newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "citizen" }); if (!distOf("seat", 2028).startsWith(G.me.dst.nm)) break; } const own = G.leg[0]; return { s: citSeatSay(G.me.dst, 2028), own: own.nm, news: G.news.map(n => n.b).join(" ") }; });
-      assert.ok(r.s.includes(r.own)); assert.doesNotMatch(r.s, /Someone else/); assert.match(r.s, /leans (D|R)\+\d+/); assert.ok(r.news.includes(r.own + " ("));
+      const r = await p.evaluate(() => { for (let sd = 1; sd < 40; sd++) { newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "citizen" }); if (!distOf("seat", 2028).startsWith(G.me.dst.nm)) break; } const own = G.leg[0]; return { tl: tlSay(Object.assign(G.leg[1], { fw: 2021, jlv: null, ent: null })), s: citSeatSay(G.me.dst, 2028), own: own.nm, news: G.news.map(n => n.b).join(" ") }; });
+      assert.ok(r.s.includes(r.own)); assert.match(r.tl, /8-year term limit, in office since 2021/); assert.doesNotMatch(r.s, /Someone else/); assert.match(r.s, /leans (D|R)\+\d+/); assert.ok(r.news.includes(r.own + " ("));
     });
     assert.deepEqual(errs, []);
   } finally { await b.close(); g.server.close(); }
