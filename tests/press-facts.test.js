@@ -18,6 +18,10 @@ test("papers that share a story do not print the same report", () => {
     const A = sent(a.f.b), B = sent(b.f.b), S = B.filter(x => A.includes(x)), len = L => L.join("").length; if (len(S) / Math.max(1, Math.min(len(A), len(B))) >= .6) mostly++; }
   assert.ok(n > 120, "shared stories: " + n); assert.deepEqual(same, [], "word for word the same"); assert.ok(mostly / n < .05, `mostly the same words: ${mostly} of ${n}`);
 });
+test("a colleague who attacks the player for the cameras is told differently by each paper, and no paper says \"you\"", () => {
+  const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:7,nm:"Dana Whitfield",start:"office",age:45,se:"comp"});G.intro=0;MN.on=0;G.news.unshift({q:"Q8 2099",h:"Ingrid Hayes turns on Dana Whitfield",b:"Ingrid Hayes has found that attacking you gets them on the evening news, and they were on it again this week."});PDD.clear()`);
+  const T = JSON.parse(run(`JSON.stringify(PDO.map(o=>{const c=pdRead(G.news[0]),w=pdWrite(G.news[0],o);return pdText({...c,w:{[o]:w}},o,w.b,true)}))`)); assert.equal(new Set(T).size, 3, T.join(" | ")); for (const t of T) { assert.match(t, /Dana Whitfield/); assert.match(t, /Ingrid Hayes/); assert.doesNotMatch(t, /\byou\b/); }
+});
 test("only a recorded party leader is quoted beyond what the report itself says, never the player", () => {
   let n = 0; for (const d of DAYS) for (const p of d.papers) for (const x of p) for (const m of x.f.b.matchAll(/([A-Z][\w’-]+ [A-Z][\w’-]+), the (?:Democratic|Republican) leader in the [^,]+, said: “/g)) { n++; assert.ok(LEAD.has(m[1]), m[1] + " leads a party"); assert.notEqual(m[1], "Dana Whitfield"); }
   assert.ok(n >= 5, "leaders quoted: " + n);

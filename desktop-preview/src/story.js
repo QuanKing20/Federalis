@@ -95,7 +95,7 @@ function sxStatus(s){if(!s.open)return{k:"outcome",lbl:"View outcome",stamp:"CLO
 function sxReturn(s){const la=s.la;if(!la||la.stg!==s.stg)return"";
  const off=(s.ign||0)>la.ig||(s.mute&&s.mute.stg===s.stg&&s.mute.q>la.q);if(!off)return"";
  const nw=s.log.filter(x=>x.q>la.q&&!x.y).map(x=>x.t).slice(-2);
- return`You put this off on ${la.d}. ${nw.length?"Since then: "+nw.map(t=>t.replace(/[.]$/,"")).join("; ")+".":"Nothing new has been recorded since."} `}
+ return`You put this off in ${la.d}. ${nw.length?"Since then: "+nw.map(t=>t.replace(/[.]$/,"")).join("; ")+".":"Nothing new has been recorded since."} `}
 // The desk card lists the choices that can be made now, or only the few that fit when the story names them (a.top); the rest stay in the case file.
 // A story choice can itself use "go"; keep opening the file distinct from it.
 function sxReceiptOptions(a){const opts=a.opts.filter(o=>!o.lock&&(!a.top||a.top.includes(o.id))).map(o=>({id:o.id,l:o.l,...(Number.isSafeInteger(o.actor)?{actor:o.actor}:{})}));return opts.concat([{id:opts.some(o=>o.id==="go")?"sxfile":"go",l:a.top?"See every other choice":"Open the case file"}])}

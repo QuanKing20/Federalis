@@ -7,6 +7,10 @@ const FRK={
  border:{t:"Clash on a disputed frontier",why:"Forces of a rival power and an allied nation exchanged fire on a disputed frontier. The ally has asked for support and the rival has warned against interference.",news:"Fighting erupts on a disputed frontier",nb:"A rival power and an American ally exchanged fire overnight. Allied governments are watching Washington."},
  cyber:{t:"Cyberattack on American infrastructure",why:"Hackers linked to a foreign government disrupted payment systems and parts of the power grid. Companies are restoring service and investigators are tracing the intrusion.",news:"Cyberattack disrupts payments and power",nb:"Officials say a foreign government is behind the intrusion. Businesses report days of lost sales."},
  oil:{t:"Oil supply disrupted overseas",why:"A conflict abroad has closed a major shipping route. Crude oil prices are jumping and analysts expect higher gasoline and shipping costs.",news:"Oil jumps as a shipping route closes",nb:"Prices at the pump are rising and airlines and trucking firms warn of higher costs."},
+ // three more kinds reach a President (docs/research/crises-abroad.md): the record of real crises is not only borders and shipping
+ test:{t:"A hostile power tests a nuclear weapon",why:"A government already under sanctions has set off a nuclear device underground and says it can now fit one to a missile. Neighboring allies want to know what Washington will do.",news:"Nuclear test alarms the world",nb:"Seismic stations picked up the blast before dawn. Allies nearby have called emergency meetings.",pres:1},
+ chem:{t:"Chemical weapons used on civilians",why:"A government fighting a civil war appears to have used a banned gas on a rebel town. Hundreds are reported dead, and allies are asking whether Washington will answer.",news:"Gas attack kills hundreds in a civil war",nb:"Doctors describe victims who could not breathe. The government denies it used a banned weapon.",pres:1},
+ embassy:{t:"American embassy under siege",why:"Armed men backed by a foreign government have surrounded an American embassy, and staff are sheltering inside. Local police have pulled back.",news:"Armed crowd surrounds an American embassy",nb:"Families of the staff are waiting for word. The host government says it is trying to restore order.",pres:1},
  ally:{t:"An ally asks for help",why:"A treaty ally faces a military buildup on its border and has asked Washington for ships, aircraft and a public show of support.",news:"An ally appeals to Washington",nb:"The government of a treaty ally asked for American forces as tensions on its border rise."}};
 // all chance here comes from hashes of a per-game seed and the quarter, so it never consumes (or disturbs) any random stream
 function frInit(){return G.fr||(G.fr={tn:38,rd:50,al:60,n:0,last:-9,sd:Math.abs(Math.floor(R))%100003})}
@@ -22,7 +26,7 @@ function frFx(s,o){const d=s.d,F=G.F,n=G.n,f=frInit(),sv=d.sev,ally=Math.max(.3,
  if(o=="deploy"){const c=Math.round(10*sv*(1.4-f.rd/100)*10)/10;fxOneOff(c);f.tn=cl(f.tn-9*sv*(f.rd/100+.35),5,95);f.rd=cl(f.rd-6*sv,5,100);f.al=cl(f.al+4,0,100);Object.assign(s.d,{dq:G.n.q,wp:1,c});sxStage(s,1);t=`Forces deploy. The operation costs about $${c} billion and wears on readiness. The President's report to Congress is due within 48 hours, and the 60-day War Powers clock is running.`}
  else if(o=="sanction"){n.sk=(n.sk||0)+.22*sv;f.tn=cl(f.tn-5*sv*ally,5,95);f.al=cl(f.al-3,0,100);t="Sanctions take effect. They squeeze the rival, and the disruption raises prices at home."}
  else if(o=="talks"){f.tn=cl(f.tn-8*sv*ally,5,95);f.al=cl(f.al+2,0,100);t="Diplomats work the problem for weeks. Allies, trusted to share the burden, hold the line."}
- else{f.tn=cl(f.tn+6*sv,5,95);f.al=cl(f.al-4,0,100);pub("foreign",-1.2*sv,"The White House waited as a foreign crisis deepened");t="No response. The crisis deepens and allies question American resolve."}
+ else{f.tn=cl(f.tn+6*sv,5,95);f.al=cl(f.al-4,0,100);pub("foreign",-.4*sv,"The White House waited as a foreign crisis deepened");t="No response. The crisis deepens and allies question American resolve."}
  s.d.res=o;return t}
 // ---- War Powers Resolution (50 U.S.C. 1541-1548; see docs/research/war-powers.md). A deployment into hostilities starts a 60-day clock (about one quarter here); unless Congress authorizes it the forces must come home, and
 // presidents in practice continue on Article II authority and pay a political price. Authorization is a real vote by the 435 and 100 members, each judged on their own defense and foreign-policy beliefs, party and the crisis; both
@@ -47,16 +51,16 @@ function wpStep(s){const d=s.d,f=frInit(),da=G.n.q-d.dq;if(d.wp===4||d.dq==null)
  if(da>=1){fxOneOff(d.c*.3);f.rd=cl(f.rd-1.2*d.sev,5,100)}
  if(!PLPRES()&&d.wp===1&&da>=1&&!d.seek){d.seek=1;if(wpVote(d.sev).ok)sxLog(s,wpAuthorize(s)); // a President asks only when the count is there (1991 and 2002 asked and won; Syria 2013 asked and backed away)
   else{d.wpd=1;sxLog(s,"The President continues on constitutional authority and files the required report.")}}
- if((d.wp===1||d.wp===3)&&da>=2){const opp=wpOpp(),k=(d.wp===3?1.8:1)*(d.cons?.6:1);pub("foreign",-(.5+1*opp)*k,"The deployment has outlasted the War Powers Resolution's 60 days without authorization");
+ if((d.wp===1||d.wp===3)&&da>=2){const opp=wpOpp(),k=(d.wp===3?1.8:1)*(d.cons?.6:1);pub("foreign",-(.15+.35*opp)*k,"The deployment has outlasted the War Powers Resolution's 60 days without authorization");
   // Funding limits must never undo an existing deeper deficit-deal cut.
   if(opp>0&&G.F)G.F.dfx=Math.min(G.F.dfx,Math.max(.6,G.F.dfx*(1-.012*opp*k)));
   if(!d.ovs){d.ovs=1;news("Lawmakers say the deployment has outrun the War Powers clock",`The 60 days have passed without an authorization. ${opp>0?"Opposition leaders in Congress threaten funding limits.":"Members of both parties ask for a vote."}`);sxLog(s,"Oversight begins: the clock has run without authorization.")}}}
 STY.frc={title:s=>s.d.t,gap:8,
  scan(){const f=frInit(),b=(f.tn-44)/10;if(G.off<0||G.n.q<8||b<.1||G.n.q-f.last<6)return[];return[{key:"fr"+Math.floor(G.n.q/4),sc:G.home,w:5+b*5,cool:6,go:()=>STY.frc.mk()}]},
- mk(){const f=frInit(),K=["border","cyber","oil","ally"][Math.floor(frH(f,2,G.n.q)*4)],sv=Math.round(cl(1+(f.tn-46)/20-(f.rd-50)/70,.5,2.5)*10)/10,k=FRK[K],p=frPres();
-  f.last=G.n.q;f.n++;
+ mk(){const f=frInit(),L=PLPRES()?Object.keys(FRK).filter(k=>!(f.ks||[]).includes(k)):["border","cyber","oil","ally"],/* a President never meets a kind again until three others have come */K=L[Math.floor(frH(f,2,G.n.q)*L.length)],sv=Math.round(cl(1+(f.tn-46)/20-(f.rd-50)/70,.5,2.5)*10)/10,k=FRK[K],p=frPres();
+  f.last=G.n.q;f.n++;if(PLPRES())f.ks=[...(f.ks||[]),K].slice(-3);
   const s=sxMake("frc",G.home,p&&!p.P?{p:{k:"p",id:p.id}}:{},{t:k.t,ty:K,sev:sv,res:0},k.why,{her:"Defense hawks demand a firm response.",dis:"Critics say the administration let tensions build."});
-  sxLog(s,k.t+".");sxCover(s,k.news,k.nb,"A foreign crisis tests Washington","A foreign crisis tests the administration");
+  sxLog(s,PLPRES()?k.nb.split(". ")[0].replace(/\.$/,"")+".":k.t+".");sxCover(s,k.news,k.nb,"A foreign crisis tests Washington","A foreign crisis tests the administration");
   if(K=="oil")G.n.sk=(G.n.sk||0)+.3*sv;if(K=="cyber"){G.n.sk=(G.n.sk||0)+.12*sv;fxOneOff(3*sv)}
   return s},
  urgent:s=>s.stg==0&&PLPRES(),

@@ -2,7 +2,7 @@
 // Office layer: persistent relationships built from remembered behavior, factions, interest groups,
 // substantive amendments, negotiation (deals/commitments), hearings with testimony, inbox, stories, consequences.
 // ---- memory: every relationship is the decayed sum of things that actually happened
-const HL={vote:10,help:12,slight:12,betray:30,kept:20,sw:20,end:12,note:8,met:6,breach:14};
+const HL={vote:10,help:12,slight:12,betray:30,kept:20,sw:20,end:12,note:8,met:6,breach:14,honey:3,rally:2};
 // Relationship memories repeatedly use the same half-life exponent. Memoize
 // exact results only; no approximation, no save fields and bounded across careers.
 const memoryDecayPower=new Map(),MEMORY_DECAY_LIMIT=512;
@@ -27,8 +27,15 @@ const relMet=m=>m.mt===1?"has met you once":m.mt===2?"has met you twice":m.mt>2?
 // m.bt counts broken trust in both directions. Somebody who only ever broke their own promise to the player has not been betrayed; they are uneasy about it.
 const relBroke=m=>{const L=(m.mem||[]).filter(e=>e.k=="betray"&&e.t);return L.length>0&&L.every(e=>/^broke their promise /.test(e.t))};
 const relLbl=m=>m.bt&&m.rel<0?relBroke(m)?"uneasy after breaking a promise to you":"feels betrayed by you":m.rel>=40?"close ally":m.rel>=15?"friendly":m.rel>-15?(m.rel<=-5?"cool toward you":m.mem&&m.mem.length?"cordial":relMet(m)||"has not dealt with you"):m.rel>-40?"wary of you":"hostile to you";
-function pub(k,w,t){CXREV++;if(CXW)CXW.push({pub:1,w,tx:t});G.pub=G.pub||[];G.pub.unshift({q:G.n.q,k,w,t});if(G.pub.length>150)G.pub.length=150}
-const appr=()=>cl(Math.round(50+(G.pub||[]).reduce((a,e)=>a+wt(e),0)),5,95);
+// The whole country watches a President, so the same news moves a President's job approval much further than a governor's or a legislator's. Real Presidents who ran again
+// had 32% to 74% approval in June of the election year (docs/research/presidential-reelection.md); without this the game's stayed between 44% and 56%. `m` keeps the
+// multiplier on the entry, so rules that read the size of an act (ethicsStanding) can take it out again. Entries in older careers have no `m` and keep their size.
+const PRESW=3.5;
+function pub(k,w,t){const m=G.off===2?PRESW:1;w=m>1?+(w*m).toFixed(2):w;CXREV++;if(CXW)CXW.push({pub:1,w,tx:t});G.pub=G.pub||[];G.pub.unshift({q:G.n.q,k,w,t,...(m>1?{m}:{})});if(G.pub.length>150)G.pub.length=150}
+// Every President keeps the backing of a core of the party. Gallup's lowest reading ever is 22% (Truman, February 1952), so under PRESLOW each further loss counts for less and none goes below PRESFLOOR.
+const PRESLOW=35,PRESFLOOR=20;
+const apprLow=x=>G.off===2&&x<PRESLOW?PRESFLOOR+(PRESLOW-PRESFLOOR)*Math.exp((x-PRESLOW)/(PRESLOW-PRESFLOOR)):x;
+const appr=()=>cl(Math.round(apprLow(50+(G.pub||[]).reduce((a,e)=>a+wt(e),0))),5,95);
 // Job approval without the economy: the election already counts the economy once ("Economic mood" in vs()), so the "Public record" term reads this.
 const apprX=()=>cl(Math.round(50+(G.pub||[]).reduce((a,e)=>a+(e.k=="econ"?0:wt(e)),0)),5,95);
 // Voters hold whoever runs an economy to account for it: a governor for the state's, a president for the nation's. Each quarter the sentiment index of that economy (the same
@@ -171,10 +178,10 @@ function amendOpts(b,P){const s=h0(),o=[],name=p=>D(p,s,b.lvl=="F").replace(/^./
   if((c>0||t=="tax"&&p.d>0)&&!(p.dl>=4))o.push({id:`dl${i}`,kind:"delay",i,l:`Phase in #${i+1} one year later`,d:`“${dn}” starts a year later.`,fn:Q=>Q.map((q,j)=>j==i?{...q,dl:(q.dl||0)+4}:q)});
   if(P.length>1&&(!p.o||P.filter(q=>q.o).length>1))o.push({id:`st${i}`,kind:"strike",i,l:`Strike #${i+1}`,d:`“${dn}” is struck from the bill.`,fn:Q=>Q.filter((_,j)=>j!=i)})});
  const txN=k=>b.lvl=="F"?"federal "+(k=="sal"?"excise":TX[k]):TX[k];if(stat(s,P)>.004*rev(s)){const k=["sal","inc"].filter(kk=>!banWhy(s,{t:"tax",k:kk,d:1})).map(kk=>{const one=-stat(s,[{t:"tax",k:kk,d:1}]),d=Math.min(3,Math.ceil(stat(s,P)/one*20)/20);return{kk,d}});
-  k.forEach(({kk,d})=>{if(d>0)o.push({id:`of${kk}`,kind:"offset",l:`Pay for it with a ${f2(d)}-point ${txN(kk)} tax increase`,d:`A ${f2(d)}-point ${txN(kk)} tax increase is added to cover the cost.`,fn:Q=>[...Q,{t:"tax",k:kk,d,dl:Math.max(0,...Q.map(q=>q.dl||0)),sup:"full",f:1}]})})}
+  k.forEach(({kk,d})=>{if(d>0&&!P.some(p=>p.t=="tax"&&p.k==kk&&p.d<0)/* never raise the tax the bill cuts */)o.push({id:`of${kk}`,kind:"offset",l:`Pay for it with a ${f2(d)}-point ${txN(kk)} tax increase`,d:`A ${f2(d)}-point ${txN(kk)} tax increase is added to cover the cost.`,fn:Q=>[...Q,{t:"tax",k:kk,d,dl:Math.max(0,...Q.map(q=>q.dl||0)),sup:"full",f:1}]})})}
  const cat=CATS[b.ec]?b.ec:null;
  for(const ec of Object.keys(CATS))o.push({id:`em:${ec}`,kind:"earmark",cat:ec,l:`Add ${/^[aeiou]/.test(CATS[ec])?"an":"a"} ${CATS[ec]} grant for local projects`,d:`A two-year ${CATS[ec]} grant of about ${usdM(Math.max(2,Math.round(s.pop*6)))} is added for local projects.`,fn:Q=>[...Q,{t:"grant",area:ec,k:ec,total:Math.max(2,Math.round(s.pop*6))*1e6,len:8,dl:0,sup:"partial"}]});
- return o.filter(a=>{const Q=a.fn(P);return Q.length&&!badP(Q)})}
+ return o.filter(a=>{const Q=a.fn(P);return Q.length&&!badP(Q)&&!onlyPay(b,Q)})}
 function badP(P){const s=h0(),x={tx:{...s.tx},mw:s.mw,reg:s.reg,sp:{...s.sp},dbr:0,pc:0,ex:{},rc:0};for(let i=0;i<P.length;i++){const w=vld({...P[i]},x,Object.assign(Object.create(s),{tx:s.tx,mw:s.mw,reg:s.reg,sp:s.sp}),i);if(w)return w}return null}
 // how far an amendment moves the bill's substance (used to pick the least distorting compromise)
 const dist=(b,P,Q)=>Math.abs(bi(P)-bi(Q))+Math.abs(P.length-Q.length)*.05+Math.abs(stat(h0(),P)-stat(h0(),Q))/Math.max(50,rev(h0()))*3;
@@ -434,6 +441,7 @@ function inboxAct(id,oid,actor){const it=G.inbox.find(i=>i.id==id);if(!it||it.st
  const done=t=>{it.st="done";it.res=t||res;it.end=G.n.q};
  if(it.sub==="rsfav"){rsFavor(it,oid,m,done);if(it.st==="done"){msg=it.res;render()}return}
  const pending=b&&G.bills.includes(b)&&["committee","calendar","conference"].includes(b.st);
+ if(it.sub=="gut"&&/^gut(obj|drop|ok)$/.test(oid)){done(gutAct(it,oid));msg=it.res;return render()}
  if(it.sub=="fbam"&&typeof fbAmendAct=="function"&&(oid=="fbyes"||oid=="fbno")){done(pending?fbAmendAct(it,oid):"The committee has already acted on that bill.");msg=it.res;return render()}
  if(typeof mcAct=="function"&&it.sub=="mccarry"&&MCOPS.has(oid)){done(mcAct(it,oid));msg=it.res;return render()}
  if(typeof mfAct=="function"&&it.sub=="mfold"&&MCOPS.has(oid)){done(mfAct(it,oid));msg=it.res;return render()}
@@ -458,13 +466,13 @@ function inboxAct(id,oid,actor){const it=G.inbox.find(i=>i.id==id);if(!it||it.st
  if(it.sub=="waver"){chWaverAct(it,oid,m,b,done);if(it.st=="done")msg=it.res;return render()}
  if(oid=="signask"&&b){it.st="done";it.res="You asked the executive’s office what it would take.";tab="Legislature";CHV=b.ch;G.foc=b.id;return signAsk(b.id)}
  if(oid=="talk"&&b&&it.mid&&who(it.mid)){it.st="done";it.res=`You went to speak with ${who(it.mid).nm}.`;tab="Legislature";CHV=b.ch;G.foc=b.id;return talk(it.mid,b.id)}
- if(oid=="go"){it.st="done";it.res="You took it up.";if(it.tab){tab=it.tab;return render()}if(b){tab="Legislature";CHV=b.ch;G.foc=b.id}return render()}
+ if(oid=="go"){if(it.sub!=="bud"){it.st="done";it.res="You took it up."}else if(typeof xgBudgetShow==="function")xgBudgetShow();/* the budget reminder stays until the budget is settled */if(it.tab){tab=it.tab;return render()}if(b){tab="Legislature";CHV=b.ch;G.foc=b.id}return render()}
  if(it.k=="hear"){if(oid=="staff")done("Your staff will choose witnesses.")}
  else if(it.k=="carry")done(carryAct(it,oid))
  else if(it.k=="sign")done(signAct(it,oid))
  else if(it.k=="obj"||it.k=="floor"){
   if(it.sub=="clot"&&b&&b.cdoffer&&b.ch=="USS"){const d=b.cdoffer;b.cdoffer=null;
-   if(oid=="take"){b.ver.USS=d.P.map(p=>({...p}));b.cdeal=1;log(b,"USS","cloture",`You accepted an amendment to win cloture: ${d.names.join("; ")}.`.replace(/\.\.$/,"."));pub("floor",.4,`You amended your ${b.t} to break a filibuster`);done("You accepted the amendment. The Senate can vote on the revised bill.")}
+   if(oid=="take"){b.ver.USS=d.P.map(p=>({...p}));b.cdeal=1;if(gutted(b,d.P))b.gc=1;log(b,"USS","cloture",`You accepted an amendment to win cloture: ${d.names.join("; ")}.`.replace(/\.\.$/,"."));pub("floor",.4,`You amended your ${b.t} to break a filibuster`);done("You accepted the amendment. The Senate can vote on the revised bill.")}
    else{b.cdeal=-1;done("You held your text. The filibuster stands.")}}
   else if(it.k=="obj"){
    const w=b&&["committee","calendar"].includes(b.st)?(()=>{try{return whipN(b,b.ch)}catch(e){return null}})():null;
@@ -552,6 +560,7 @@ function staleInbox(){for(const it of G.inbox){if(it.st!="open")continue;const g
 // chamber really acted without you. Decisions the player could have taken are also written to the
 // digest, so the desk never loses an item silently.
 function expireInbox(){staleInbox();const said=[];
+ /* a letter about open posts closes quietly once every post has a name */for(const it of G.inbox)if(it.st=="open"&&it.sub=="cab"&&!((G.ex&&G.ex.nom)||[]).some(n=>n.st==="pick"&&!n.jud&&n.l==it.l)){it.st="done";it.end=G.n.q;it.res="You filled every post yourself."}
  for(const it of G.inbox)if(it.st=="open"&&it.k=="ask"&&it.sub=="senapp"&&(!G.gov||!G.gov.P||G.off!=1)){it.st="expired";senAppDo(it,null)} // office lost: the desk closes
  for(const it of G.inbox){if(it.st!="open"||it.due>G.n.q)continue;it.st="expired";it.end=G.n.q;if(it.k=="ask"&&it.sub=="senapp"){senAppDo(it,null);continue}
   const b=it.bill?(G.bills.find(x=>x.id==it.bill)||G.done.find(x=>x.id==it.bill)||(G.arch||[]).find(x=>x.id==it.bill)):null,bt=b?`“${b.t}”`:"the bill";
@@ -563,6 +572,7 @@ function expireInbox(){staleInbox();const said=[];
   if(it.k=="ask"){const m=who(it.mid);if(expiredInvitation(it,m)){it.res="That invitation is no longer available.";continue}if(m)remember(m,"slight",-1,`you never answered their request (${it.t})`,0);if(it.ob){const ob=(G.ob||[]).find(x=>x.id==it.ob);if(ob&&ob.st=="open"){if(!ob.db)obSettle(ob.id,false);else ob.st="lapsed"}}it.res="You never answered; they noticed."}
   else if(it.k=="con"&&it.sub=="res")it.res="Filed without comment.";
   else if(it.k=="con"){const c=G.con.find(x=>x.id==it.cid);if(c&&c.let)c.mood-=1;if(c&&(c.let||(G.sal[c.iss]||0)>1))pub("silence",-.5,`${c.nm} wrote about ${CATS[c.iss]} and heard nothing`);it.res=c?`You did not answer ${c.nm} of ${c.town}; the letter went unanswered.`:"Left unanswered."}
+  else if(it.sub=="gut")it.res=b&&b.gut?`You did not answer, so ${bt} goes on as it is now.`:"The bill has already moved on.";
   else if(it.k=="grp"||it.k=="ecn"){if(!G.grp[it.g]||it.k==="grp"&&(!b||!G.bills.includes(b)||!["committee","calendar","conference"].includes(b.st)||pch()!==b.ch||it.ch&&it.ch!==b.ch)){it.res="That group request is no longer applicable.";continue}G.grp[it.g].rel=cl(G.grp[it.g].rel-1,-100,100);it.res=`You left the ${GNAME(it.g)} unanswered; they read it as a snub.`}
   else if(it.k=="sx"){sxExpire(it);it.res=it.res||"Left unanswered."}
   else if(it.k=="camp"){if(campaignMessageClosed(it)){it.res="This campaign message is no longer applicable."}else{if(it.sub=="atk"){const s=cs(G.camp,G.me);s.fav=cl(s.fav-4,-60,60)}it.res="Left unanswered."}}

@@ -140,8 +140,9 @@ function xgNomH(n, l, bare) {
   return `<div class="xg-nom">${bare ? "" : `<b>${xgE(AGT[l][n.ag])}</b>`}<div class="xg-cands" data-n="${rows.length}">${rows.join("")}</div>${rest > 0 ? `<button type="button" class="lnk xg-more" aria-expanded="false" onclick="const n=this.closest('.xg-nom');n.classList.toggle('all');this.setAttribute('aria-expanded',n.classList.contains('all'));this.textContent=n.classList.contains('all')?'Show only the first candidate':'${rest} other candidate${rest > 1 ? "s" : ""}'">${rest} other candidate${rest > 1 ? "s" : ""}</button>` : ""}</div>`;
 }
 const xgOpts = it => `<div class="xg-act">${it.opts.map((o, i) => `<button class="${i ? "s" : ""}" onclick="${it.sub === "bud" && o.id === "go" ? `xgBudgetGo(${it.id})` : `inboxAct(${it.id},'${o.id}')`}">${xgE(o.l)}</button>`).join("")}</div>`;
-// "Open the budget desk": resolve the decision, open the Budget section and bring it into view.
-function xgBudgetGo(id) { XGV.open.bud = true; inboxAct(id, "go"); setTimeout(() => { const e = document.querySelector(".xg-levers .xg-acc[open]") || document.querySelector(".xg-levers"); if (e && e.scrollIntoView) e.scrollIntoView({ block: "start" }); }, 60); }
+// "Open the budget desk", from any page (inboxAct calls xgBudgetShow): open the Budget section and bring it into view.
+function xgBudgetGo(id) { inboxAct(id, "go"); }
+function xgBudgetShow() { XGV.open.bud = true; setTimeout(() => { const e = document.querySelector(".xg-levers .xg-acc[open]") || document.querySelector(".xg-levers"); bringIn(e); }, 60); }
 // Line-item veto (44 states): the governor may strike spending items; the legislature votes on putting them back. A choice here also means signing the rest.
 const ilvSet = (id, i) => { const k = "i" + id, a = G.act[k] || [], j = a.indexOf(i); G.act[k] = j >= 0 ? a.filter(z => z !== i) : [...a, i].sort((p, q) => p - q); if (G.act[k].length && G.act["x" + id] === undefined) G.act["x" + id] = 1; msg = G.act[k].length ? "You will sign the bill and strike the items marked. The legislature can vote to restore them." : "No items marked: the bill will be signed as passed."; render() };
 function xgIlv(b) {
@@ -152,7 +153,7 @@ function xgIlv(b) {
 function xgBillRow(X, b) {
   const ch = G.act["x" + b.id], sp = b.sp && b.sp.id ? who(b.sp.id) : null;
   return `<li class="xg-q xg-bill hot"><div class="xg-q-h">${sp ? xgPf(sp, 40) : ""}<div><small class="xg-tag">Bill awaiting your signature${sp ? " · introduced by " + xgE(sp.nm) : ""}</small><b>${xgE(b.t)}</b></div><span class="xg-due hot">This quarter</span></div>
-    ${xgIlv(b)}<div class="xg-act"><button class="${ch === 0 ? "s" : ""}" aria-pressed="${ch === 1}" onclick="setAct('x${b.id}',1)">Sign${ch === 1 ? " (chosen)" : ""}</button><button class="s" aria-pressed="${ch === 0}" onclick="setAct('x${b.id}',0)">Veto${ch === 0 ? " (chosen)" : ""}</button>${ch === undefined ? '<small class="m">Unchosen, the bill is decided on your record when the quarter ends.</small>' : ""}</div>${xgSafe("The bill’s desk notes", () => deskH(b))}</li>`;
+    ${finText(b) ? `<p class="m">${xgE(finText(b))}</p>` : ""}${finDiff(b) ? `<p class="m">${xgE(finDiff(b))}</p>` : ""}${xgIlv(b)}<div class="xg-act"><button class="${ch === 0 ? "s" : ""}" aria-pressed="${ch === 1}" onclick="setAct('x${b.id}',1)">Sign${ch === 1 ? " (chosen)" : ""}</button><button class="s" aria-pressed="${ch === 0}" onclick="setAct('x${b.id}',0)">Veto${ch === 0 ? " (chosen)" : ""}</button>${ch === undefined ? '<small class="m">' + unsgLine(b) + "</small>" : ""}</div>${xgSafe("The bill’s desk notes", () => deskH(b))}</li>`;
 }
 function xgItem(X, r, compact) {
   const it = r.it, m = it.mid ? who(it.mid) : null, hot = r.left <= 0, l = X.l;
@@ -177,7 +178,7 @@ function xgSwitch() {
 // Choosing a layout turns the older Executive desk preview off, because that one draws after the page and would cover this.
 const xgSet = v => { if (typeof stSet === "function") { if (v && ST.ex2) stSet("ex2", 0, true); stSet("exg", v); } };
 const xgBudgetOpen = X => { const B = X.E.bud; return !!(X.l && B && B.st && B.l === X.l && B.fy); };
-const xgBudgetHint = X => { const B = X.E.bud; return !xgBudgetOpen(X) ? "No budget is open this quarter" : B.st === "done" ? `FY${B.fy} budget settled` : `FY${B.fy} · ${B.st === "talks" ? "negotiating with the legislature" : "being drafted"}`; };
+const xgBudgetHint = X => { const B = X.E.bud; return !xgBudgetOpen(X) ? "No budget is open this quarter" : B.st === "done" ? `FY${B.fy} budget settled` : `FY${B.fy} · ${B.st === "talks" ? `negotiating with ${B.l === "F" ? "Congress" : "the legislature"}` : "being drafted"}`; };
 function xgProgramHint(X) {
   const R = G.bills.filter(b => b.req && b.lvl === X.l && b.st !== "dead" && b.st !== "law").length;
   return `${R} request${R === 1 ? "" : "s"} in the legislature · ${X.desk.length} bill${X.desk.length === 1 ? "" : "s"} awaiting signature`;

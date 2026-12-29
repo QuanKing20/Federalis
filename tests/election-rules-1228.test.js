@@ -99,7 +99,7 @@ test("someone running in the race does not endorse a rival in it", () => {
 
 test("a senate card gives one next election, not two", () => {
   let n = 0;
-  for (const st of ["AR", "TN", "MN", "OH", "PA", "FL"]) for (const sd of [21, 22, 23]) { start(st, { sd, age: 40 });
+  for (const st of ["AR", "TN", "MN", "OH", "PA", "FL"]) for (const sd of [21, 22, 23, 24, 25, 26]) { start(st, { sd, age: 40 });
     const why = run('avail("ss",NEXTY()).why||""'), m = /the next election is (\d{4})/.exec(why); if (!m) continue; n++; assert.equal(run('calNext("ss")'), +m[1], st + " " + sd); }
   assert.ok(n >= 4, "off-year senate seats were seen: " + n);
 });
@@ -122,9 +122,9 @@ test("November runoffs are held on the day the law sets: four weeks later in Geo
   for (const st of run("Object.keys(GENRUN).join()").split(",")) assert.ok(run(`RODAYS.${st}`), st);
 });
 
-// Two whole Mississippi campaigns for governor that nobody wins outright: seed 6 wins the runoff, seed 20 loses it.
+// Two whole Mississippi campaigns for governor that nobody wins outright: seed 26 wins the runoff, seed 20 loses it.
 const played = sd => { run('window.__NIGHT_VARIANT__="A"'); start("MS", { pt: "R", sd, nm: "Pat Vale", age: 44 }); run('G.mm=[];G.cash=900;G.me.nid=60;cdFile("gov");G.camp.hop.R=[G.me];cs(G.camp,G.me).nid=60;var k9=0;while(!G.en&&k9++<9)tick()'); };
-for (const [sd, won] of [[6, true], [20, false]]) test(`a governor's race settled in a runoff is told as one on election night, in the papers and in History (${won ? "won" : "lost"})`, () => {
+for (const [sd, won] of [[26, true], [20, false]]) test(`a governor's race settled in a runoff is told as one on election night, in the papers and in History (${won ? "won" : "lost"})`, () => {
   played(sd); const en = JSON.parse(run("JSON.stringify(G.en)")), ro = en.ro; assert.ok(ro, "nobody passed half"); assert.equal(ro.k, "run"); assert.equal(ro.day, "November 23, 2027");
   assert.ok(Object.values(en.shares).every(x => x <= .5)); assert.ok(Math.abs(ro.ws + ro.ls - 100) < 1e-6 && ro.ws > 50); assert.equal(en.w === "Pat Vale", won);
   const at = t => { run(`G.en.t=${t}`); return run("nightH()").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "); }, n = en.fr.length;

@@ -8,6 +8,8 @@ const pwSgn=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1);
 // a signed bar: the center mark is zero, gold/green grows right, red grows left
 const pwBar=(v,max,tip)=>{const w=Math.min(50,Math.abs(v)/max*50);return`<span class="mtb sg" data-t="${esc(tip||"")}" tabindex="0"><u></u><i style="${v>=0?`left:50%;width:${w}%;background:var(--ok)`:`right:50%;width:${w}%;background:var(--no)`}"></i></span>`};
 const pwPos=(v,max,tip)=>`<span class="mtb" data-t="${esc(tip||"")}" tabindex="0"><i style="left:0;width:${Math.min(100,v/max*100)}%;background:var(--br)"></i></span>`;
+// What moved approval most since quarter q0, in the words the news used: at most two things, those that pulled the way approval went (d; both ways when it did not move). Pure.
+const apprSince=(q0,d)=>{const L=(G.pub||[]).filter(e=>e.q>=q0&&Math.abs(wt(e))>=1&&(!d||e.w*d>0)),by=new Map();for(const e of L){const t=e.k==="econ"?`the ${G.off===2?"nation":"state"}’s economy`:e.t;if(t)by.set(t,(by.get(t)||0)+wt(e))}return[...by].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,2).map(x=>x[0].replace(/\.$/,""))};
 function pwDrivers(){const dr={};for(const e of G.pub||[])dr[e.k]=(dr[e.k]||0)+wt(e);return Object.entries(dr).filter(x=>Math.abs(x[1])>=.3).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,8)}
 // One row of press navigation. The mastheads and Poll Watch used to be two stacked rows of tabs, and the right 40 % of
 // both rows was empty. The mastheads are the papers, not a second level, so they share the row with the report; the
@@ -60,7 +62,7 @@ function pollWatchH(){const me=G.me,h=h0(),job=pwJob(),P=G.pw||[],t=pwTrue(),R=p
  <div class="c"><h3>${ic("target",14)} Race analysis</h3>
   <div class="pwr"><span>Electorate</span><small class="m w9">${dl===null?"A nationwide race has no single district lean.":esc(scope)+" "+(Math.abs(dl)<.5?"is evenly divided":"leans "+lean+" by "+Math.abs(Math.round(dl))+" point"+(Math.abs(Math.round(dl))==1?"":"s")+", "+edge)+"."}</small></div>
   <div class="pwr"><span>Incumbent</span><small class="m w9">${held?"You currently hold this office.":R.C&&R.C.runs===false?"The incumbent is not running for this office.":inc?pwWho(inc)+" currently holds this office.":"The seat is open."}</small></div>
-  <div class="pwr"><span>Your base</span><small class="m w9">${vb&&vb.items&&vb.items.length?vb.items.map(i=>i.t.replace(/ \(.*\)/,"").toLowerCase()+" "+i.have+" of "+i.need).join(", ")+".":"Your record in office is your base."}</small></div>
+  <div class="pwr"><span>Your base</span><small class="m w9">${vb&&vb.items&&vb.items.length?vb.items.map((i,n)=>(n?reqSay:String)(i.t.replace(/ \(.*\)/,""))+": "+(i.need?i.have+" of "+i.need:i.have)).join("; ")+".":"Your record in office is your base."}</small></div>
   ${weak&&weak.fr<1?`<div class="pwr"><span>Biggest gap</span><small class="m w9">${esc(weak.t.replace(/ \(.*\)/,""))}: ${weak.have} against ${weak.need} that a credible campaign usually has. This is a political benchmark, not a filing requirement.</small></div>`:""}
   <p class="m" style="margin-bottom:0">Polls measure opinion now. They cannot show what a campaign, a debate or a scandal will do to it.</p></div>
  </div><div>

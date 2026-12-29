@@ -1,3 +1,21 @@
+## Dec 28 REAL CHOICES IN CAMPAIGNS (`claude/campaign-choices-next`)
+- The ranked advice list is now plans side by side (`campPlans`, career.js; cards in `campaignBriefH`, hq.js), each with what it gains, gives up and the facts of the race. New moves: training volunteer leaders (`trainLeaders`) and private meetings with party leaders (`courtLeader`).
+- Rivals answer (`rivalAnswer`, contest.js): the November opponent practices for the debate, and a rival losing ground runs a drive, a press tour or a contrast. A governor's national recognition starts at 53%, not 85% (`natKnown`).
+- Sources, sizes that are judgments, and the measured odds: docs/research/presidential-campaign-choices.md. Test: candidate-qa/advice-worth-following.cjs.
+- Plan cards are readable at a glance (one line, gain and cost in large figures, the rest under Why); the opening is one sentence. Test: tests/campaign-plans-glance.test.js.
+- After a lost primary the desk names the nominee of the player's own party and the November winner separately (`me.loss.nw`, `primLossT`).
+- Moving up (`docs/research/moving-up.md`, sources and odds before and after): a House district picker with a cost for running away from home, open seats at real rates and announced early, rivals with records, laws that add less each time, up to five in a presidential primary. "The road ahead" never offers an office below the one held. Tests: tests/open-seat-step-up.test.js, tests/road-ahead-next-chance.test.js.
+- Small races (`docs/research/small-races.md`): a candidate for a legislature knocks on doors in person (`driveOn`, term "Voters you met"); cards say what a move adds up to if kept up (`campKeep`). Elections shows plans first and the single moves in a fold (`rkPlansFirst`). Test: tests/small-race-doors.test.js.
+- House districts (`docs/research/house-districts.md`): new careers use the real 2026 Cook leans (`PVIH`, `hdReal`) and a national swing in elections to Congress (`congTide`), so the House changes hands (`G.hd`; older careers unchanged). Test: tests/house-districts.test.js; long run: candidate-qa/house-control.cjs.
+- A President's approval moves 3.5 times as far on the same news (`PRESW`, office.js), so re-election is won about 7 times in 10, as in life (`docs/research/presidential-reelection.md`). Test: tests/president-approval-spread.test.js.
+- Known: a State House seat lost in a district that leans the other way was never won back in 94 tries.
+
+
+## Open House seats (2026-12-29)
+- The House race offered first is the open seat that suits the player best (`bestOpen`, contest.js), not the sitting member at home. `sitSay` (candidacy.js) says who is in the way, on the office page and again before filing. Nothing is blocked. For an open seat `primFore` shows about where the player stands in the primary, what holds them back and what to do in time.
+- Any friendly colleague can be asked for an endorsement (`endTargets`, `collV`, career.js); each further one adds less, five at most in a race and 1.15 in all; `endNote` says how many friends are left out, and the opened list stays open (`endFoldTog`). Test: `tests/endorse-colleagues.test.js`.
+- House seats come open near the real 9.9% from the start of new careers (`G.opn`, `tenGap`); older careers are unchanged. Sources, odds by kind of race and simplifications: `docs/research/moving-up.md`. Test: `tests/open-seat-step-up.test.js`.
+
 ## 2026-12-28: posters on every page, and plain words for a veto
 
 - Every main page, meetings, signing sheets, election night and the quarter report were looked at at 1706x919 with the campaign posters on. Four things clashed and were fixed: members without a face now have a pale initials card in the poster colors (`castPlate` carries `data-pp`; the paintings setting keeps the dark card), two people at odds share a story picture half and half, coin-size faces zoom to the face, and names on People no longer touch the faces.
@@ -1958,6 +1976,10 @@ A retiring player's seat is now a real open-seat race (district lean, tide, prim
 
 ## Dull stretches (2026-12-28)
 Research, causes and counts in docs/research/dull-stretches.md; tests in `tests/dull-stretches.test.js`. Comeback: the supporters' card collects the signatures itself (`runDress`, `runAnswer` "pet") and `genFile` warns before filing closes.
+
+## House districts, second pass (2026-12-28)
+Members elected against their district's lean have a "Personal following" (`ownPts`, congress.js) that ends when they leave, so the first House election is not a rout every time. Numbers: docs/research/house-districts.md. Trying an answer on a copy of the game (choices.js) now keeps the link between `G.cash` and `G.cr`; without `cashInit` on the copy, forecasts missed every change made to the account itself.
+
 Term limits: `tlState` (campaign.js) is the rule for the player and `tlOut`/`tlBar` the same rule for other politicians, counted to the end of the term and by state (`TLBACK`, `TLBOTH`, `TLFULL`, `TLRUN`; sources in docs/research/term-limits.md); `ltLimitCard` says so when the last term begins. Optional fields `G.me.tls`, `G.me.tlg`, `G.me.tlo`, `m.tly`.
 Pressing a leader: `fbAnswer`, `fbSetVote`, `fbPriceAct` (followbill.js) and `ldp`/`ldw` in `schedule()` (congress.js).
 Bill ideas: `starterOpen`, `starterMine`, `STARTERS2` (drafting.js).
