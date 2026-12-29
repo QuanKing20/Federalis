@@ -82,6 +82,19 @@ test("People, Office, Chamber and Elections: short lists, faces, folds", { timeo
       assert.ok(r.folded, "record and map are folded"); assert.match(r.elx, /Name recognition: \d+% of \d+%/); assert.match(r.elx, /Campaign funds: \$[\d.]+k of \$[\d.]+k/);
       assert.doesNotMatch(r.elx, /You hold no office\.[\s\S]*You hold no office/); assert.equal((r.off.match(/Unemployment in Ohio/g) || []).length, 1); assert.doesNotMatch(r.off, /^Your district$/m);
     });
+    await t.test("a governor whose seat is not up: the page opens on an office on this ballot, says one thing about the others, and shows the term limit", async () => {
+      const r = await p.evaluate(() => { newGame({ st: "MI", pt: "D", sd: 21, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); setExec("gov", G.me, "defeated"); G.me.tm = 1; G.off = 1; syncSeat(); G.camp = null; G.inbox = []; CD.sel = null; tab = "Elections"; render(); const sel = CD.sel, m = document.querySelector("main.view"), grid = m.innerText, dots = [...m.querySelectorAll(".cp-road tr")].find(x => /governor/i.test(x.textContent)); const barred = dots.querySelectorAll(".cp-barred").length; cdSel("seat"); const d = document.querySelector(".cdp-detail").innerText; return { sel, ok: avail(sel, NEXTY()).ok, grid, d, barred }; });
+      assert.equal(r.sel, "pres"); assert.ok(r.ok); assert.doesNotMatch(r.grid, /Not seeking re-election|You hold executive office/); assert.equal(r.barred, 1, "a third straight term is barred in Michigan");
+      assert.match(r.d, /Not while you are governor/); assert.doesNotMatch(r.d, /Incumbent|Filing fee|Constituency|next on the ballot/);
+    });
+    await t.test("a President sees that a third term is barred", async () => {
+      const r = await p.evaluate(() => { G.off = 2; syncSeat(); setExec("pres", G.me); G.me.tm = 1; G.me.pt = 1; CD.sel = null; render(); const row = [...document.querySelectorAll(".cp-road tr")].find(x => /^\s*president/i.test(x.textContent)); return [row.querySelectorAll(".cp-held").length, row.querySelectorAll(".cp-barred").length]; });
+      assert.deepEqual(r, [1, 2]);
+    });
+    await t.test("a citizen's open petition is the first card on the desk, with its own button", async () => {
+      const r = await p.evaluate(() => { newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "citizen" }); G.inbox = []; for (let i = 0; i < 3; i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.inbox = []; tab = "Office"; render(); const row = document.querySelector(".office-desk .office-row"), b = row.querySelector("button"), n = G.me.gr && balRoute("seat").have; b.click(); return { t: row.innerText, b: b.innerText, more: balRoute("seat").have > n, gold: document.querySelectorAll(".office-path .office-career-action").length }; });
+      assert.match(r.t, /of \d+ signatures/); assert.match(r.b, /Collect signatures/); assert.ok(r.more, "the button collects");
+    });
     await t.test("old endorsement lines in the log lose the label nobody else sees", async () => {
       const r = await p.evaluate(() => rkLog([{ t: "Pat Vasquez (Senior colleague) endorsed you", q: "Q1 2028" }, { t: "Pat Vasquez endorsed you", q: "Q4 2027" }]).map(x => x.t));
       assert.deepEqual(r, ["Pat Vasquez endorsed you"]);

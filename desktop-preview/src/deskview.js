@@ -79,6 +79,8 @@ function dkFull(v,W){
  R.push(distH());
  if(v===1){R.push(officePeopleH());R.push(officeStandingH(ap,w));if(G.off>=0)R.push(officeCaseH())}
  R.push(officePlatformH());if(G.off>=0)R.push(officeStaffH());if(v===1&&!DKSHORT&&(G.off===1||G.off===2))R.push(officeExecH());R.push(officePressH());if(v!==1)R.push(officeRecentH());/* the first layout shows it under the calendar */
+ // running the government already stands on the desk above: the boxes left are dealt so that both columns end together
+ if(v===1&&DKSHORT&&(G.off===1||G.off===2)&&!G.intro){L.length=0;R.length=0;L.push(distH(),officePeopleH(),officeCaseH(),agendaH(),guideH());R.push(officeStandingH(ap,w),officePlatformH(),officeStaffH(),officePressH())}
  return`<section class="dk-file" aria-label="Desk file"><h3 class="dk-fh">Desk file <small>${G.off<0?"your standing, your platform and the papers":G.off===1||G.off===2?"your agenda, the people you answer to, your allies and your staff":"your bills, your district, your people and your staff"}</small></h3><div class="dk-file-g"><div>${L.join("")}</div><div>${R.join("")}</div></div></section>`}
 function dkRoot(v){
  const W=officeWork(),body=[dkA,dkB,dkC][v-1](W);

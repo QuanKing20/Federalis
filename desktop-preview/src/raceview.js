@@ -106,8 +106,8 @@ function rkNext(){
  if(!b)return card(`You can run for ${say(k)}.`,`${when} You are ${aAn(viab(k).lbl)} ${viab(k).lbl.toLowerCase()} today.`,`<button type="button" onclick="cdAsk('${k}')">File as a candidate</button>${raise("s")}`,urgent);
  if(b.b.sig){const pet=k==="seat"?grPetitionH():"";if(pet)return`<div class="rk-next-pet">${pet}</div>`;return card(`Collect ${b.b.sig.toLocaleString("en-US")} signatures to run for ${say(k)}.`,`You have ${b.have}. ${when}`,`<button type="button" onclick="balDrive('${k}')" ${G.cap<1?"disabled":""}>Collect signatures <small>(1 slot)</small></button>${raise("s")}`,urgent)}
  return card(`Raise ${balMon(b.b.fee)} to run for ${say(k)}.`,`That is the filing fee. ${when}`,raise(),urgent)}
-function rkNone(v){const side=ladderH()+recordH()+lastH(),first=G.off<0&&!!G.me.cit&&!G.me.held;/* somebody with no record has little to read here: it waits folded */
- return`<div class="rk-none"><div class="rk-none-cd">${officialH()}${rkCdView()}</div>${first?rkFoldH("rec0","Your promises and the map","what you say you stand for, and how each state leans",0,`<div class="rk-pane rk-first">${side}</div>`):`<aside class="rk-pane">${side}</aside>`}</div>`}
+function rkNone(v){const side=ladderH()+recordH()+lastH(),first=G.off<0&&!!G.me.cit&&!G.me.held;/* reading, not the next step: it waits folded */
+ return`<div class="rk-none"><div class="rk-none-cd">${officialH()}${rkCdView()}</div>${rkFoldH("rec0",first?"Your promises and the map":"Your record and the map",first?"what you say you stand for, and how each state leans":"what you have done in office, and how each state leans",0,`<div class="rk-pane rk-first">${side}</div>`)}</div>`}
 
 // ---------- shared chrome ----------
 // Campaign headquarters hero: the candidate, the race, and the two numbers a campaign lives on. Reads state only.
@@ -150,8 +150,8 @@ function rkTrend(d,h){const C=d.C;if(C.ind||!(C.hist&&C.hist.length>1))return"";
  if(!pub&&!d.pres){if(L[L.length-1][0]===G.n.q)L.pop();L.push([G.n.q,d.sh])}
  const v=L.map(x=>x[1]);
  return lineChart([{n:pub?"Published polls, your share of the two-party vote":d.pres?"Polling for November in your home state, "+sn(G.home):d.pub?"Campaign estimate":"Polling estimate",c:"var(--br)",d:v}],{min:Math.min(30,...v),max:Math.max(70,...v),h:h||120,labels:L.map(x=>qlab(x[0])),title:"Polling trend"})}
-function rkWhy(d){const C=d.C,mv=(C.mv||[]).map(m=>`${esc(m[0])} ${sg(m[1])}`).join(" · ");
- return`${!C.ind?(mv?`Since last quarter: ${mv}${nomAsMe(C)?" (points of your primary share)":""}.`:rkStill(C)):""} ${C.ind?"See Poll Watch for all candidates and undecided voters.":nomAsMe(C)?"":esc(why((C.k=="pres"?shareOf(C,{st:G.home,dl:G.S[G.home].lean,poll:1}):d.p).P,d.me.p=="D"?1:-1))}`}
+function rkWhy(d){const C=d.C,M=C.mv||[],pt=x=>f1(Math.abs(x)),say=(L,w)=>L.length?`${w} ${L.map(m=>`${esc(m[0])} (${pt(m[1])})`).join(", ")}`:"",mv=[say(M.filter(m=>m[1]>0),"helped by"),say(M.filter(m=>m[1]<0),"hurt by")].filter(Boolean).join("; ");
+ return`${!C.ind?(mv?`Since last quarter you were ${mv}, in points of ${nomAsMe(C)?"your primary share":"the vote"}.`:rkStill(C)):""} ${C.ind?"See Poll Watch for all candidates and undecided voters.":nomAsMe(C)?"":esc(why((C.k=="pres"?shareOf(C,{st:G.home,dl:G.S[G.home].lean,poll:1}):d.p).P,d.me.p=="D"?1:-1))}`}
 // What moves the race, one bar per measured term of the published poll, from the player's side. The names and points are the poll's own terms (termsOf with poll:1);
 // the note says what the term reads and what can change it. The bars never print a total: a poll has a margin of error, and the difference would give away the exact count.
 const RKFORCE={"Partisan lean":"How the voters here usually vote. Campaigning does not change it.","Economic mood":"How the economy feels to voters. The party in power gets the credit or the blame.","Ideology fit":"How close your politics are to these voters, against your opponent’s.","Incumbency":"What holding the seat is worth.","Personal following":"Voters who back the sitting member, not the party. It goes when that member leaves.","Name recognition":"Local press raises it.","Favorability":"What voters who know you think. Town halls and record ads move it.","Advertising":"Ads on both sides so far. They fade each quarter.","Ground game":"Volunteers and field organization, yours against theirs.","Local presence":"Days spent with city, suburban and rural voters.","Endorsements":"Officials and groups on each side.","Local issues":"Records and positions on what voters here care about.","National tide":"The country’s mood toward the president’s party.","Incumbent’s record":"How the sitting member’s record looks to voters.","Job approval":"Yours in office. Laws that work and kept deals lift it.","Debate":"How the debate went.","Public record":"The votes and laws voters connect with you.","Interest groups":"How organized groups feel about you.","Experience":"Your years in office. It grows with time.","Money still to spend":"Cash each side can still put into election-week ads.","Age and stamina":"Voters’ doubts about an older candidate.","Recent defeat":"A loss voters still remember. It fades."};
@@ -265,8 +265,8 @@ function rkA(d){
  return`<div class="rk-phase"><header class="rk-bar-head"><div><small>${esc(rkRaceName(C))}${d.pr?" · "+PN(d.me.p)+" nomination":""}</small><h2>${d.primary&&nomSure(C)?"Nobody is running against you for the nomination":d.primary?"Win the nomination":"Win the general election"}</h2></div><div class="rk-bar-left"><b>${ph.left}</b><small>quarter${ph.left===1?"":"s"} to ${ph.target}</small></div></header>
  ${rkTrack(d)}</div>
  ${rkVsShown()?"":precinctMatch(d)}
- ${rkTerrain(d)}
  ${rkPlansFirst(d)}
+ ${rkTerrain(d)}
  <div class="rk-board${d.primary?" rk-early":""}">
   ${rkFoldH("poll","The polls and what moves them",d.primary?"your standing over time, and what a rival could use":"the trend, the reasons and the campaign log",1,`<div class="rk-half"><section class="rk-pane rk-stand${F?" rk-wide":""}"><h3 class="rk-h">${rkVsShown()&&!d.pres?"What is moving the race":rkVsShown()?"If you are nominated":"Where you stand"}</h3>${rkVsShown()?d.pres?rkStandH(d,0,1):"":rkStandH(d)}${F?`<div class="rk-two rf-two"><div class="rf-poll">${rkTrend(d,215)}</div>${F}</div>`:`${d.pres&&rkTrend(d,110)?`<details class="rk-home"><summary>November polling in ${esc(sn(G.home))}, your home state</summary><div>${rkTrend(d,110)}</div></details>`:rkTrend(d,110)}<p class="m rk-why">${rkWhy(d)}</p>`}${rkGaps(d)}</section>
   <section class="rk-pane rk-moves">${typeof elWatchH=="function"?elWatchH(d.C):""}${C.log.length?`<h3 class="rk-h">Campaign log</h3>${rkLog(C.log).map(l=>`<div class="rk-log"><small>${qlab(l.q)}</small> ${esc(l.t)}${l.n>1?` <small>(${l.n} times since ${qlab(l.q0)})</small>`:""}</div>`).join("")}`:""}</section></div>`)}
@@ -383,7 +383,7 @@ function rkTerrain(d){
    ${short?"":`<button class="pc-team${team.left?" active":""}" onclick="precinctTeam('${k}')" ${team.reason?"disabled":""}>${team.left?`Team active through ${qlab(s.precinctUntil[k])}`:`Field team · ${mny(team.cost)}${team.reason?" ("+team.reason+")":""}`}</button>`}
    </div>`
  }).join("")}</div>
- <p>${full?"Schedule full. ":""}Reach is how much of an area your campaign has covered. Each action takes one slot. A visit also builds recognition, but a gaffe can cost you. Canvassing also adds ${Math.round(trailForecast(s,"u").ground-s.gnd)} to your ground game, the volunteers who bring your voters out.${short?` A field team keeps an area working for two quarters: ${mny(short.cost)} (${short.reason}).`:" A field team keeps an area working for two quarters: reach and volunteers fade more slowly there."}</p></section>`
+ <p>${full?"Schedule full. ":""}Or spend slots one area at a time: reach is how much of it your campaign has covered. Canvassing also adds ${Math.round(trailForecast(s,"u").ground-s.gnd)} to your ground game.${short?` A field team (${mny(short.cost)}) keeps reach from fading for two quarters: ${short.reason}.`:""}</p></section>`
 }
 function rkC(d){
  const {C}=d;if(!d.inR)return rkOut(d);

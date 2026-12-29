@@ -553,14 +553,17 @@ function cpRoadH() {
     let o, lg, ups;
     try { o = officeFor(k); lg = legal(k); ups = ys.map(y => calNext(k, null, y) === y); } catch (e) { continue; }
     if (!o || !ups.some(Boolean)) continue;
-    const exec = (G.off == 1 || G.off == 2) && k !== held && !avail(k, y0).ok && /executive office|are President/.test(avail(k, y0).why || ""), fixable = !exec && !lg.ok && !lg.perm && /^you need /.test(lg.bar || ""), st = k === held ? "held" : exec ? "wait" : lg.ok ? "open" : lg.perm ? "barred" : fixable ? "fix" : "wait";
+    const exec = (G.off == 1 || G.off == 2) && k !== held && !avail(k, y0).ok && /executive office|are President|Not while you are/.test(avail(k, y0).why || ""), fixable = !exec && !lg.ok && !lg.perm && /^you need /.test(lg.bar || ""), st = k === held ? "held" : exec ? "wait" : lg.ok ? "open" : lg.perm ? "barred" : fixable ? "fix" : "wait";
     const own = k == "seat" && G.off == 0 && pch() == "SH" ? "SH" : k == "ss" && G.off == 3 ? "SS" : "", tl = st == "held" && own ? tlimOf(G.home, own) : 0;
     // years in office at each election (the same rule eligP uses): past the limit, the seat can no longer be run for
     const cap0 = tl ? ys.find(y => tlState(own, y).bar) : null, back = TLBACK[G.home] || 99;
     // barred from the first election past the limit until the state lets a former member return
     const capped = ys.map(y => cap0 != null && y >= cap0 && y < cap0 + back);
+    // a governor's or President's limit counts terms won, not years: the race after the last allowed win is barred
+    const wins = st == "held" && (k == "pres" || k == "gov") ? (k == "pres" ? 2 : govCap(G.home)) : 0; let had = Math.max(G.me.tm || 1, k == "pres" ? presTerms(G.me) : 0);
+    if (wins) ys.forEach((y, i) => { if (!ups[i]) return; if (had >= wins) { capped[i] = true; if (k == "gov" && !govLife(G.home)) had = 0; } else had++; });
     const lim = st == "held" && (lg.perm || capped[0]);
-    rows.push({ k, exec, t: o.t, ups, st, lim, capped, tl, why: st == "held" ? (lim ? "You hold this office; the law bars another term" : tl && capped.some(Boolean) ? `You hold this office; ${sn(G.home)} limits members to ${nn(tl,"year")}` : "You hold this office") : st == "open" ? (k === "pres" ? "Open to you: your party’s primaries decide" : "Open to you") : st == "barred" ? "Barred by law" : st == "fix" ? cpNeed(lg.bar) : exec ? `Not while you are ${G.off == 2 ? "President" : "governor"}` : lg.bar ? esc("Cannot run yet: " + lg.bar.split(" (")[0]) : "Cannot run yet", full: lg.bar ? esc((st == "fix" ? "Within reach: " : "Cannot run yet: ") + lg.bar) : "" });
+    rows.push({ k, exec, t: o.t, ups, st, lim, capped, tl, why: st == "held" ? (lim ? "You hold this office; the law bars another term" : wins && capped.some(Boolean) ? (k == "pres" ? "You hold this office; a President can win it twice" : `You hold this office; ${esc(sn(G.home))} allows ${wins == 1 ? "one term" : "two terms"}${govLife(G.home) ? "" : " in a row"}`) : tl && capped.some(Boolean) ? `You hold this office; ${sn(G.home)} limits members to ${nn(tl,"year")}` : "You hold this office") : st == "open" ? (k === "pres" ? "Open to you: your party’s primaries decide" : "Open to you") : st == "barred" ? "Barred by law" : st == "fix" ? cpNeed(lg.bar) : exec ? `Not while you are ${G.off == 2 ? "President" : "governor"}` : lg.bar ? esc("Cannot run yet: " + lg.bar.split(" (")[0]) : "Cannot run yet", full: lg.bar ? esc((st == "fix" ? "Within reach: " : "Cannot run yet: ") + lg.bar) : "" });
   }
   if (!rows.length) return "";
   // Filing for this year's election has closed and the player is not in it: this year's races are no longer a chance, whatever the player qualifies for.

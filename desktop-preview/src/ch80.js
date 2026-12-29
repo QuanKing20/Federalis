@@ -41,10 +41,10 @@
   // Relationship: written by what actually happened, never by a flat number alone.
   function relCell(m) {
     const n = history(m), r = Number(m.rel || 0), tr = personTrust(m), w = Math.min(50, Math.abs(r) / 2);
-    if (!n && !m.rv) { const met = typeof chTagH === "function" ? chTagH(m) : ""; return `<span class="r80-rel r80-norec" data-trust="none"><i class="r80-track" aria-hidden="true"></i><span>${met || (typeof relMet === "function" && relMet(m)) ? "You have met" : "No dealings yet"}</span>${met}</span>`; }
+    if (!n && !m.rv) { const met = typeof chTagH === "function" ? chTagH(m) : ""; return `<span class="r80-rel r80-norec" data-trust="none"><i class="r80-track" aria-hidden="true"></i><span>${met || (typeof relMet === "function" && relMet(m)) ? "You have met" : `<span aria-label="No dealings yet" title="No dealings yet">–</span>`}</span>${met}</span>`; }
     const lab = m.rv ? "Rival" : tr === "friendly" ? "Friendly" : tr === "wary" ? "Wary" : ({ cordial: "Cordial", "cool toward you": "Cool" })[relLbl(m)] || "Neutral";
     const fill = r >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
-    return `<span class="r80-rel" data-trust="${m.rv ? "rival" : tr}"><i class="r80-track" aria-hidden="true"><b style="${fill}"></b></i><span><b>${lab}</b>${r ? ` ${r > 0 ? "+" : ""}${r}` : ""} <small class="nw">${n} dealing${n === 1 ? "" : "s"}</small></span>${typeof chTagH === "function" ? chTagH(m) : ""}</span>`;
+    return `<span class="r80-rel" data-trust="${m.rv ? "rival" : tr}"><i class="r80-track" aria-hidden="true"><b style="${fill}"></b></i><span><b>${lab}</b>${r ? ` ${r > 0 ? "+" : ""}${r}` : ""}<br><small class="nw">${n} dealing${n === 1 ? "" : "s"}</small></span>${typeof chTagH === "function" ? chTagH(m) : ""}</span>`;
   }
   function results() {
     const r = peopleResults(), ch = r.ch, q = String(PQ || "").trim().toLowerCase();
