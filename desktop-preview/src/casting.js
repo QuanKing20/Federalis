@@ -11,7 +11,7 @@
 //  5. State is G.cast only: {v,ag:1 (corrected age orders, pface.js),out:1 (PF_OUT paintings are not given out, pface.js),f:{id:face},pin:{id:1},seen:{id:q},rel:{face:[q,band]},old:{id:face}}. G.cast is optional in saves (no SAVE_VER change).
 // RESERVE: people who are only seated are painted from spare capacity and stop being painted while fewer faces than this are castable, so everyone the player deals with can always get one.
 // WF, CAP: how strongly a general appearance already in use counts against a painting (a seat-only holder counts WF of a known one).
-const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:85,OFFICE:35,STRANGER:85,HEAD:35,SWING:88,SWINGN:6,SWINGQ:3,WF:.2,CAP:40,LOOK:60,ROOM:1.5,PINW:1.5,GONE:.15,SAT:.1,KEEP:6,HOME_MAX:160,quiet:0,rank:new Map()};
+const CAST={LEAVE:16,FILL:4,GAP:60,RESERVE:215,PRESS:92,OFFICE:35,STRANGER:98,HEAD:50,SWING:88,SWINGN:6,SWINGQ:3,WF:.2,CAP:40,LOOK:60,ROOM:1.5,PINW:1.5,GONE:.15,SAT:.1,KEEP:6,FRONT:40,CHAIRS:24,HOME_MAX:160,quiet:0,rank:new Map()};
 const castOn=()=>typeof p75On=="function"&&p75On()&&typeof G!="undefined"&&!!G&&!!G.cast&&G.cast.v===1&&!G.cast.off;
 // A new career has thirteen paintings fewer (PF_OUT). They come off the reserve, or ordinary colleagues would pay for them: 18 to 25 painted in the player's chamber after ten quarters instead of 26 to 34.
 const castReserve=()=>CAST.RESERVE-(G.cast.out?PF_OUT.size:0);
@@ -31,11 +31,11 @@ function castRecent(m,q){for(const e of m.mem||[])if(castSig(e)&&q-e.q<=CAST.LEA
 function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fill:0,act:1,pin:2},put=(id,t)=>{if(typeof id!=="number"||!(id>0))return;if(!K.has(id)||rk[t]>rk[K.get(id)])K.set(id,t)};
  // The bench can contain 18 people who have never heard a case involving
  // the player. Feature each chief justice from the start and the full court
- // when it hears a player case. A justice
+ // on taking executive office or when it hears a player case. A justice
  // already painted (including on an older save) keeps that painting for life.
  const bench=new Set();
  if(G.ct&&G.ct.sc)for(const lv of ["S","F"]){
-  const involved=(G.ct.cs||[]).some(c=>c.lv===lv&&c.st!=="closed"&&ctPlayerCase(c));
+  const involved=(lv==="S"?G.off===1:G.off===2)||(G.ct.cs||[]).some(c=>c.lv===lv&&c.st!=="closed"&&ctPlayerCase(c));
   if(!involved)for(const id of (G.ct.sc[lv]||[]).slice(1))bench.add(id);
  }
  for(const id of pfProminent())if(!bench.has(id)||G.cast.pin[id]||G.cast.f[id])put(id,"pin");
@@ -61,7 +61,14 @@ function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fil
  // a meeting this quarter, or an open matter on the desk that this person brought: the player is looking at them
  for(const id of Object.keys(G.met||{}))if(G.met[id]===q&&castReal(+id))put(+id,"act");
  for(const it of G.inbox||[])if(it.st==="open"&&castReal(it.mid))put(it.mid,"act");
- for(const s of ((G.sx&&G.sx.st)||[]))if(s.open)for(const c of Object.values(s.cast||{}))if(c&&c.k==="p")put(c.id,"act");
+ // A governor in another state’s news is a background figure until
+ // the player calls or speaks up. Local matters, the player’s contacts,
+ // open letters and everyone with a painting keep their usual priority.
+ for(const s of (G.sx&&G.sx.st)||[])if(s.open)for(const c of Object.values(s.cast||{})){
+  if(!c||c.k!=="p")continue;
+  const m=who(c.id),remote=m&&m.gv&&s.sc&&s.sc!==G.home&&!s.oth&&!s.acted;
+  if(!remote||castPrints(c.id,CAST.STRANGER))put(c.id,"act");
+ }
  for(const ch of CHALL){const M=members(ch),big=M.length>CAST.HOME_MAX;
   for(const m of M){if(m.P)continue;
    if(m.rv||m.bt>0||Math.abs(relPeek(m))>=40)put(m.id,"pin");
@@ -92,11 +99,24 @@ function castPick(m,hold,legN,q,tier,K){const a=lookOf(m),id=m.id,C=G.cast,pe=ca
  const score=e=>pfCost(a,e)+pfHash(id,e.i)*.9+(legN.get(e.i)||0)*2.5+bandPen(e);
  let L=PFL.filter(e=>e.i!==pe&&!hold.has(e.i)&&gate(e)&&pfCompatible(a,e)).map(e=>({e,c:score(e)}));
  // Two different paintings can still read as the same person (dark hair and glasses, say). Prefer the general appearance least used so far among the people already cast.
- if(L.length){const used=new Map();for(const [f,h] of hold){const e=ix.get(f);if(e)used.set(castType(e),(used.get(castType(e))||0)+(C.met[h]?1:CAST.WF))}
-  // Avoid a sixth similar appearance if another compatible painting is free.
-  // Never trade away an existing identity or an appropriate match for variety.
-  const varied=L.filter(x=>(used.get(castType(x.e))||0)<5);
-  if(varied.length)L=varied;
+ if(L.length){const used=new Map(),visible=new Map();K=K||castKnown();
+  for(const [f,h] of hold){
+   const e=ix.get(f);if(!e)continue;
+   const type=castType(e);
+   used.set(type,(used.get(type)||0)+(C.met[h]?1:CAST.WF));
+   if(K.get(h)==="pin"||K.get(h)==="act")visible.set(type,(visible.get(type)||0)+1);
+  }
+  // Count the people in the story now. A returning cast can already include
+  // more than five of one type. Keep their identities and avoid increasing
+  // that peak while still preferring individually distinct paintings.
+  const ceiling=Math.max(5,...visible.values());
+  const varied=tier==='fill'?L:L.filter(x=>(visible.get(castType(x.e))||0)<ceiling);
+  if(varied.length&&tier!=='fill'){
+   // At the opening we can spread types over an empty roster. Later
+   // the exact look matters more than a broad hair/glasses grouping.
+   if(!q)L=varied;
+   else for(const x of L)if((visible.get(castType(x.e))||0)>=ceiling)x.c+=CAST.LOOK/2;
+  }
   const low=Math.min(...L.map(x=>used.get(castType(x.e))||0));for(const x of L)x.c+=Math.min(CAST.CAP,3*((used.get(castType(x.e))||0)-low))}
  castApart(L,hold,pe,tier,K);
  if(!L.length){ // widen skin tone before giving up; never share, never break the cooldown
@@ -128,8 +148,17 @@ function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
  for(const [id,t] of order){const m=who(id);if(!m||m.P)continue;if(t==="fill"){if(castAvail()<castReserve())break;const g=lookOf(m).g,n=castHalf();if(castFree(g,n,hold)<n)continue}if(t==="act"&&!front.has(id)&&!castSpare(m,hold))continue;const f=castPick(m,hold,legN,q,t,K);if(f){C.f[id]=f;hold=castHold()}}
  for(const f of Object.keys(C.rel))if(q-castGone(f)>CAST.GAP*2)delete C.rel[f];
  return castStats()}
-// The last few faces that could suit a person are kept for the people who matter for good (rivals, allies, mentors, leaders). Their own old face is always theirs.
-function castSpare(m,hold){const C=G.cast;return!!C.old[m.id]&&!hold.has(C.old[m.id])||castFree(lookOf(m).g,castKeep()+1,hold)>castKeep()}
+// Leave room for a change of government. The four chambers have 24
+// chairs, eight floor leaders and two successors between them. When fewer
+// than this group plus KEEP remain in the whole library, protect against
+// a turnover concentrated in one presentation. Uncast acquaintances are
+// still listed in castKnown and receive a painting as stock recovers.
+function castSpare(m,hold){
+ const C=G.cast;
+ if(C.old[m.id]&&!hold.has(C.old[m.id]))return true;
+ const free=castFree(lookOf(m).g,CAST.CHAIRS+1,hold);
+ return free>CAST.CHAIRS||(free>castKeep()&&castAvail()>=CAST.FRONT)
+}
 // When the 15 years of a released painting began: the last quarter its holder had a post or a seat, or was in the player's story, whichever came last. While they hold a post the years do not run at all, and
 // they start again whenever somebody comes back to office and leaves (rel[f][4], written by castSync, is the last quarter they were seen in one). A holder of whom nothing is known counts from the day it was put away.
 function castGone(f){const C=G.cast,r=C.rel[f];if(!r)return-1e9;const m=who(r[3]),p=r[4]==null?-1e9:r[4];if(!m)return r[0];if(m.now||!m.out&&r[4]==null&&chOf(m))return G.n.q;return m.out&&Number.isFinite(m.out.q)?castMax(p,castMax(m.out.q,C.seen[r[3]]||0)):castMax(p,r[0])}
@@ -173,6 +202,21 @@ portraitSvg=function(m,sz,cls){if(castOn()&&m&&!m.P&&pfOn()&&!pfPick(m))return c
 // A newspaper prints a photograph when it has one. The front page always does; an older or inside story about somebody the player has never met runs without.
 const pressPhoto=m=>!castOn()||!m||m.P||!!pfPick(m);
 // A dealing is an explicit action: the person it concerns is cast at once, so their painting shows on the same screen. Seat-only people wait for the quarter.
+// Executive succession can happen between quarter boundaries. The new
+// governor or president now works with the whole bench. Cast at the
+// handoff itself so merely opening Courts never changes a save.
+const _castExec=setExec;
+setExec=function(k,w){
+ const result=_castExec.apply(this,arguments);
+ if(castOn()&&w===G.me&&G.ct&&G.ct.sc){
+  const ids=G.ct.sc[k==="gov"?"S":"F"]||[];
+  for(const id of ids)if(castReal(id)){
+   castMeet(id);
+   if(G.cast.f[id])G.cast.pin[id]=1;
+  }
+ }
+ return result;
+};
 const _castRemember=remember;
 remember=function(m,k,w){const r=_castRemember.apply(this,arguments);
  try{if(castOn()&&!CAST.quiet&&castSig({k,w})&&m&&!m.P&&typeof m.id==="number"&&m.id>0&&G.cast.f[m.id]==null&&who(m.id)===m)castNow(m)}catch(e){}return r};

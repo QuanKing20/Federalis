@@ -130,10 +130,21 @@
     if (S.hist === "rec" && !why.slice(1).length) return `<div class="r80-empty" data-r80-empty="norecord"><b>Nobody has a record with you yet</b><p>Relationships start blank. A bill, a promise or a favor puts a colleague on the record.</p><button type="button" class="s" data-r80-clear>Show everyone</button></div>`;
     return `<div class="r80-empty" data-r80-empty="filters"><b>Nobody matches</b><p>Filters in force: ${why.join(", ") || "none"}. Out of ${d.all.length} members.</p><button type="button" class="s" data-r80-clear>Clear filters</button></div>`;
   }
+  function attachGlance(slot, dr, m, ch) {
+    const gl = slot.querySelector(".r80-glance");
+    if (gl) gl.remove();
+    // Keep committee assignments available when the selected profile tab changes.
+    if (dr.querySelector('[data-slot="personality"]')) dr.insertAdjacentHTML("beforebegin", glanceHtml(m, ch, true));
+    else {
+      const idn = dr.querySelector(".profile-identity");
+      if (idn) idn.insertAdjacentHTML("afterend", glanceHtml(m, ch, false));
+      else dr.insertAdjacentHTML("afterbegin", glanceHtml(m, ch, false));
+    }
+  }
   function glanceHtml(m, ch, slim) {
     const ro = roleOf(m, ch), st = seatsOf(m, ch), mem = (m.mem || []).filter(real).slice(-1)[0];
     // The new dossier already shows age, standing, wing, relationship and dealings; only the committees are not in it, so it keeps that one row.
-    if (slim) return st.length ? `<div class="r80-glance r80-slim" data-r80-glance="${m.id}"><div class="r80-g-row"><span class="r80-g-k">Committees</span><span>${st.map(s => `<em class="r80-pill">${safe(s)}</em>`).join("")}</span></div></div>` : "";
+    if (slim) return st.length ? `<details class="r80-glance r80-slim" data-r80-glance="${m.id}"><summary>Committees (${st.length})</summary><div class="r80-assignments">${st.map(s => `<em class="r80-pill">${safe(s)}</em>`).join("")}</div></details>` : `<div class="r80-glance r80-slim" data-r80-glance="${m.id}">Committees · No current assignments</div>`;
     return `<div class="r80-glance" data-r80-glance="${m.id}"><div class="r80-g-row"><span class="r80-g-k">Age</span><span>${ageOf(m)} · Born ${careerYear()-ageOf(m)}${m.rising&&ageOf(m)<35?" · Rising star":""}</span></div><div class="r80-g-row"><span class="r80-g-k">Standing</span><span>${ro ? `<em class="r80-badge r80-b-${ro.k}">${safe(ro.t)}</em>` : "Rank-and-file member"} · ${servedSay(m)}</span></div>` +
       `<div class="r80-g-row"><span class="r80-g-k">Wing</span><span>${safe(facName(m))}</span></div>` +
       `<div class="r80-g-row"><span class="r80-g-k">Committees</span><span>${st.length ? st.map(s => `<em class="r80-pill">${safe(s)}</em>`).join("") : '<span class="r80-dim">None</span>'}</span></div>` +
@@ -154,7 +165,13 @@
     const fb = el("button", "s r80-flt"); fb.textContent = "Filters"; fb.type = "button"; fb.addEventListener("click", () => { S.flt = !S.flt; fltOn(ws); }); // on a short window the second row opens on request, so the list starts higher
     const hd = document.querySelector("#main-content header.scene"); // the first steps stand in the page title, where every window has room for both
     for (const o of document.querySelectorAll(".r80-next")) o.remove();
-    if (hd) hd.append(nx); if (tabs) { bar.append(tabs); if (!hd) tabs.append(nx); tabs.append(fb); } else if (!hd) bar.append(nx); if (filt) bar.append(filt);
+    if (hd) {
+      // Place the visible first steps before the alternate directory's
+      // leadership strip in reading order. The grid sets the visual position.
+      const band=hd.querySelector(":scope > .people-band");
+      hd.insertBefore(nx,band);
+    }
+    if (tabs) { bar.append(tabs); if (!hd) tabs.append(nx); tabs.append(fb); } else if (!hd) bar.append(nx); if (filt) bar.append(filt);
     const ex = el("div", "r80-extra");
     ex.innerHTML = `<div class="r80-seg" role="group" aria-label="Dealings with you"><span class="r80-seg-l">Your history</span>` + [["all", "All"], ["rec", "On record"], ["none", "None yet"], ["rival", "Rivals"]].map(([v, t]) => `<button type="button" data-r80-hist="${v}" aria-pressed="false">${t}</button>`).join("") + `</div><div class="r80-dist" data-r80-dyn="dist"></div>`;
     bar.append(ex);
@@ -323,7 +340,7 @@
         if (ext) { slot.append(ext); dr = slot.querySelector(".drawer"); }
         if (dr) {
           dr.hidden = false; dr.setAttribute("role", "region"); dr.removeAttribute("aria-modal"); dr.setAttribute("aria-label", "Pinned dossier: " + sm.nm);
-          let gl = slot.querySelector(".r80-glance"); if (gl) gl.remove(); const idn = dr.querySelector(".profile-identity"); if (idn) idn.insertAdjacentHTML("afterend", glanceHtml(sm, d.ch, !!dr.querySelector('[data-slot="personality"]'))); else dr.insertAdjacentHTML("afterbegin", glanceHtml(sm, d.ch, !!dr.querySelector('[data-slot="personality"]')));
+          attachGlance(slot, dr, sm, d.ch);
         }
       }
       if (dr) {
@@ -335,6 +352,8 @@
         slot.dataset.mode = "empty"; delete slot.dataset.r80Sel;
       }
     } else {
+      const gl=slot.querySelector(":scope > .r80-glance");
+      if(gl)gl.remove();
       if (dr) { dr.classList.remove("drawer"); dr.classList.add("r80-drawer-parked"); dr.hidden = true; }
       if (hint) hint.hidden = false;
       slot.dataset.mode = "empty"; delete slot.dataset.r80Sel;
@@ -378,6 +397,8 @@
     PRO = null;
     // Attribute-only changes: hide and park the drawer, show the hint, so no childList observer runs.
     dr.classList.remove("drawer"); dr.classList.add("r80-drawer-parked"); dr.hidden = true;
+    const gl = slot.querySelector(":scope > .r80-glance");
+    if (gl) gl.hidden = true;
     hint.hidden = false;
     delete slot.dataset.r80Sel; slot.dataset.mode = "empty";
     const d = results();
@@ -404,11 +425,11 @@
     if (rb) { rb.classList.add("on"); rb.setAttribute("aria-pressed", "true"); }
     const tpl = document.createElement("template");
     tpl.innerHTML = `<div class="drawer" role="region" aria-label="Pinned dossier: ${safe(m.nm)}"><button type="button" class="x" aria-label="Close">×</button>${proH(m)}</div>`;
-    const dr = tpl.content.firstElementChild, idn = dr.querySelector(".profile-identity");
-    /* the dossier already states age, wing, committees (Career), standing and the last dealing once; a second table repeated them */ void idn;
+    const dr = tpl.content.firstElementChild;
     const old = slot.querySelector(".drawer, .r80-drawer-parked"); if (old) old.remove();
     PRO = id2; HLP = 0; MNU = 0;
     hint.hidden = true; slot.append(dr);
+    attachGlance(slot, dr, m, d.ch);
     slot.dataset.mode = "drawer"; slot.dataset.r80Sel = String(id2);
     // Beside the list the file sticks under the top bar (ui4.css), so the player keeps their place. It scrolls the page only when the file
     // starts too low to be read in a low window, or, in one column, when it is anywhere out of view.

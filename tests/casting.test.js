@@ -257,3 +257,20 @@ test("a player's case brings its justices into the cast permanently without chan
   assert.ok(r.id && r.pinned && r.same); assert.ok(r.faces.every(Boolean));
   assert.equal(new Set(r.faces).size,r.faces.length); assert.deepEqual(r.held,r.faces);
 });
+
+
+test("a governor in distant news gets a face on the first call, and a home matter always counts", () => {
+  const run = game(5, 0);
+  const r = J(run, `(()=>{
+   render=()=>{};G.cap=4;
+   const [a,b]=Object.keys(G.sx.gv).filter(st=>st!==G.home&&!G.cast.f[G.sx.gv[st]]&&who(G.sx.gv[st])?.gv);
+   const story=(st,sc)=>({id:G.sx.sid++,sc,open:1,cast:{g:{k:"p",id:G.sx.gv[st]}},act:[],log:[]});
+   const away=story(a,a),home=story(b,G.home),id=away.cast.g.id;
+   for(const e of PFL)if(!castHold().has(e.i)&&castFree(e.g,999)>60)G.cast.rel[e.i]=[0,0,60,-1];
+   G.sx.st.push(away,home);pid75Sync("test");
+   const distant=!!G.cast.f[id],local=!!G.cast.f[home.cast.g.id];
+   sxOther(away.id,"call");const face=G.cast.f[id];pid75Sync("test");
+   return {distant,local,called:!!away.oth,painted:!!face,same:G.cast.f[id]===face,known:castKnown().get(id)};
+  })()`);
+  assert.deepEqual(r, { distant: false, local: true, called: true, painted: true, same: true, known: "act" });
+});

@@ -99,3 +99,14 @@ It still rises. Pushing it lower would mean changing faces already given, which 
 
 ## Retired paintings (2026-12-28)
 DQuann retired studio0015, studio0017, studio0018, studio0019, studio0024 and studio0028. `CAST_RETIRED` keeps them out of the library used for new careers (`castLib`). The files stay, and a career where somebody already has one keeps it.
+
+## Chamber and Courts follow-up (2026-12-29)
+
+The current desk, chamber and succession screens can show the leadership of all four chambers. They all need distinct paintings. For a new career the full court is cast on executive succession or when it hears a player case. Chief justices are featured immediately. Previously assigned faces, including those on an imported save, stay with their owners.
+
+The library still has a hard limit. No portrait comes back for another person until at least 60 quarters after the previous holder's last seat, post or participation in the story. If the library is exhausted, even a chair must wait. The following changes allocate the existing library and never select a different committee chair, election outcome or character to suit a portrait.
+
+- A stranger leading the front page takes a new painting while at least 92 of that presentation remain. The threshold is 98 for nicknames, incidental relationships and a distant governor seen only in another state's news. Helping the governor or speaking about the event counts as a dealing on that screen. Home-state stories and open letters do not have this news restriction. State department heads have their own threshold of 50 unless the player runs the executive. Existing assignments stay visible.
+- When fewer than 40 paintings remain across both stocks, set aside up to 24 of each presentation for visible offices and permanent characters. This allows for 24 committee chairs, eight floor leaders and two successors, plus a margin of six, with lopsided turnover. A returning holder has first claim on their own available portrait. In a long career, fresh contacts can still show initials when the reserve is needed.
+- The initial cast spreads broad hair and glasses categories among the current people. For a later introduction, prefer an individually distinct likeness even when several people already share broad features. A change in prominence never triggers a recast.
+- The career scanner now checks the chamber, floor and succession rosters directly every quarter, including years 13–25. Keep the existing meeting, mail, uniqueness, persistence and reuse checks. The separate remote-governor control verifies the local and contact paths while the stock is constrained.

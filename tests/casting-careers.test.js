@@ -8,6 +8,7 @@ const CAREERS = [ // state, seed, party, how the player spends it, quarters
 for (const [st, seed, pt, mode, quarters] of CAREERS) test(`casting promises hold every quarter: ${st} seed ${seed} ${pt}, ${mode}, ${quarters} quarters`, () => {
   const o = career({ st, seed, pt, mode, quarters });
   assert.equal(o.errors, 0, "every quarter ran");
+  assert.deepEqual(o.frontMissing.slice(0, 5), [], "every current leader, chair and successor has a painting even after 12 years");
   // Meeting a stranger every quarter for more than 12 years can use up the library; from then on only new acquaintances may wait behind a nameplate.
   assert.deepEqual(o.missing.filter(x => x[0] <= 48 || x[2] === "pin").slice(0, 5), [], "nobody the player deals with, and nobody who wrote to them, lacks a painting");
   assert.deepEqual(o.shared, [], "no shared faces"); assert.deepEqual(o.changed, [], "no changed faces"); assert.deepEqual(o.early, [], "no reuse inside 15 years of the last post, seat or part in the story, and none while they hold one"); if (quarters >= 100) assert.ok(o.reused >= 15, "paintings really were reused: " + o.reused);
