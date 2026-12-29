@@ -4230,3 +4230,7 @@ html body .shell #main-content#main-content[data-screen="Legislature"] .cir-mast
 html body .shell #main-content#main-content[data-screen="State"]>.cp-nation:is(section,#_#_#_#_){background:#0a111aeb!important;border:1px solid #ecc77c38!important;border-radius:12px!important;padding:14px 16px!important}
 @media(min-width:1341px){html body .shell #main-content#main-content[data-screen="State"]>.cp-nation li b:is(b,#_#_#_#_){font-size:28px!important}}
 html body .shell #main-content#main-content[data-screen="News"] .mp-mast h2:is(h2,#_#_#_#_){font-size:46px!important;line-height:60px!important}
+.pro-bench .pro-track{background:linear-gradient(90deg,#3f6fb0,#8b93a0 50%,#b8443f)}
+.pro-work .pro-track{background:linear-gradient(90deg,#b8443f,#c99a45 50%,#4fa37a)}
+.pro-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 2px}.pro-nums>div{padding:9px 11px;border:1px solid #ecc77c38;border-radius:6px;background:#0a111a80}.pro-nums :is(span,b,small){display:block}.pro-nums span,.pro-nums small{font-size:.82rem;color:#c9c0ae}.pro-nums b{font:700 1.3rem/1.25 "Republic Serif",serif;color:#fbf3e0}
+html body .pro-act>small.command-kicker+p.m{margin-top:-6px}
