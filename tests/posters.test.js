@@ -41,8 +41,8 @@ test("your own staff has no party color, and drawing a face creates nothing", ()
 });
 
 test("a new character has no party color until a party is chosen", () => {
-  const run = wiz(); run("ngPid('pilot3009');NG.pa='R';NG.prm=null;MN.step=0"); assert.equal(run("ppNew()"), "N");
-  run("MN.step=2"); assert.equal(run("ppNew()"), "R"); assert.match(run("cwStage()"), /pilot3009\w\.svg#R/); run("NG.pa='I'"); assert.equal(run("ppNew()"), "N");
+  const run = wiz(); run("ngPid('pilot3009');NG.pa='R';NG.prm=null;MN.step=0"); assert.equal(run("ppNew()"), "U", "gray until the party step: plum would say independent"); assert.match(run("ngPort(200)"), /data-pp="U" src="assets\/posters\/pilot3009\w\.svg#N"/);
+  run("MN.step=2"); assert.equal(run("ppNew()"), "U", "still gray on the party page until one is pressed"); run("NG.nm='Dana Reyes'"); assert.equal(run("wzAllowed(5)"), 2); run("ngParty('R')"); assert.equal(run("ppNew()"), "R"); assert.match(run("cwStage()"), /pilot3009\w\.svg#R/); run("NG.pa='I'"); assert.equal(run("ppNew()"), "N");
 });
 
 test("Settings switches to the paintings and back, and everybody keeps the same face", () => {
@@ -81,15 +81,15 @@ test("no combination of filters leads to an empty wall", () => {
 
 test("the large portrait uses the sharp version, and the chosen face can be seen in all three colors before a party is chosen", () => {
   const run = wiz(); run("ngPid('pilot3009');MN.step=0;NG.pa='D';NG.prm=null");
-  const big = () => /class="cw-big">.*?src="([^"]+)"/.exec(run("cwStage()"))[1], trio = [...run("cwStage()").split('class="pp-trio"')[1].split('class="cw-info"')[0].matchAll(/svg#(\w+)"/g)].map(m => m[1]);
+  const big = () => /class="cw-big">.*?src="([^"]+)"/.exec(run("cwStage()"))[1], trio = [...run("cwStage()").matchAll(/data-k="pp-c(\w)"/g)].map(m => m[1]);
   assert.match(big(), /#NX$/); assert.deepEqual(trio, ["D", "R", "N"]);
   const before = run("JSON.stringify(NG)"); run("ppLook('R')"); assert.match(big(), /#RX$/); assert.equal(run("JSON.stringify(NG)"), before, "looking is not choosing");
   run("ppLook('N')"); assert.match(big(), /#NX$/); run("ST.pst='paint'"); assert.doesNotMatch(run("cwStage()"), /pp-trio/); run("ST.pst='poster'");
 });
 
 test("a new party is printed over the old color once; the name plate has the party's color", () => {
-  const run = wiz(); run("ngPid('pilot3009');NG.pa='D';MN.step=1"); assert.doesNotMatch(run("prPersonH()"), /pp-was/); assert.match(run("prPersonH()"), /pr-plate" data-pp="N"/);
-  run("MN.step=2"); const h = run("prPersonH()"); assert.match(h, /pp-was/); assert.match(h.split("pp-was")[1], /svg#NX/); assert.match(h, /pr-plate" data-pp="D"/);
+  const run = wiz(); run("ngPid('pilot3009');NG.pa='D';MN.step=1"); assert.doesNotMatch(run("prPersonH()"), /pp-was/); assert.match(run("prPersonH()"), /pr-plate" data-pp="U"/);
+  run("MN.step=2"); assert.doesNotMatch(run("prPersonH()"), /pp-was/); run("ngParty('D')"); const h = run("prPersonH()"); assert.match(h, /pp-was/); assert.match(h.split("pp-was")[1], /svg#NX/); assert.match(h, /pr-plate" data-pp="D"/);
   assert.match(run("prPersonH()"), /pp-was/, "drawn again in the middle, it goes on"); run("PPI.at-=1000"); assert.doesNotMatch(run("prPersonH()"), /pp-was/);
   run("ngPid('pilot3001')"); assert.doesNotMatch(run("prPersonH()"), /pp-was/, "another face is not a change of party");
 });
@@ -97,7 +97,7 @@ test("a new party is printed over the old color once; the name plate has the par
 test("everything beside the wall is about the face being pointed at, and pointing chooses nothing", () => {
   const run = wiz(); run("ngPid('pilot3009');MN.step=0"); const before = run("JSON.stringify(NG)"), h = run("cwStage(pfIdx().get('pilot3001'))");
   const shown = [...h.split("<h3")[0].matchAll(/posters\/(\w+)[a-g]\.svg/g)].map(m => m[1]);
-  assert.equal(shown.length, 11, "large, three colors, seven ages"); assert.deepEqual([...new Set(shown)], ["pilot3001"]);
+  assert.equal(shown.length, 8, "large and seven ages"); assert.deepEqual([...new Set(shown)], ["pilot3001"]);
   assert.ok(h.includes(run("esc(cwDesc(pfIdx().get('pilot3001')))"))); assert.equal(run("JSON.stringify(NG)"), before);
 });
 

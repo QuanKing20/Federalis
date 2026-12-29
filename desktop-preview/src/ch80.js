@@ -49,7 +49,7 @@
   function results() {
     const r = peopleResults(), ch = r.ch, q = String(PQ || "").trim().toLowerCase();
     let L = r.chamber.filter(m => (PPF === "all" || party(m) === PPF) && (PRF === "all" || personTrust(m) === PRF) &&
-      (!q || m.nm.toLowerCase().includes(q) || (m.job || "").toLowerCase().includes(q) || facName(m).toLowerCase().includes(q)));
+      (!q || m.nm.toLowerCase().includes(q) || (jobSay(m) || "").toLowerCase().includes(q) || facName(m).toLowerCase().includes(q)));
     if (S.hist === "rec") L = L.filter(m => history(m) > 0);
     else if (S.hist === "none") L = L.filter(m => history(m) === 0 && !m.rv);
     else if (S.hist === "rival") L = L.filter(m => m.rv);
@@ -76,7 +76,7 @@
   function rowHtml(m, ch, sel, i) {
     const ro = roleOf(m, ch), st = seatsOf(m, ch), p = party(m);
     return `<li><button type="button" class="r80-row${sel === m.id ? " on" : ""}${ro ? " r80-lead-" + ro.k : ""}" data-r80-row="${m.id}" data-person="${m.id}" data-party="${p}" data-trust="${m.rv ? "rival" : personTrust(m)}" aria-pressed="${sel === m.id}" tabindex="${i === 0 ? 0 : -1}" onclick="S80open(${Number(m.id)})">` +
-      `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${safe(m.job || "Public life")} · ${Number(m.yrs || 0)} year${(m.yrs || 0) == 1 ? "" : "s"}</small></span>` +
+      `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${safe(jobSay(m) || "Public life")} · ${Number(m.yrs || 0)} year${(m.yrs || 0) == 1 ? "" : "s"}</small></span>` +
       `<span class="r80-party" data-party="${p}"><i>${p}</i>${partyWord(p)}</span>` +
       `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}">${safe(ro.t)}</em>` : `<span class="r80-dim">${st.length ? st.length + " committee" + (st.length === 1 ? "" : "s") : "No committee seat"}</span>`}</span>` +
       `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m))}</span>` +

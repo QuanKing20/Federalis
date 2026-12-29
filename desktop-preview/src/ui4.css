@@ -4009,7 +4009,7 @@ html body #main-content#main-content[data-screen="Economy"] .fb-row .fiscal-tota
 
 @media(max-width:1020px){html body #main-content#main-content[data-screen="Economy"] section.cp-econ:is(section,#_#_#_){grid-template-columns:1fr!important}html body #main-content#main-content[data-screen="Economy"] section.cp-econ .cp-tiles:is(div,#_#_#_){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 /* Energy and Justice on the approved standard: a calm dark room behind, cream cards for what the player can do. */
-html body .shell #main-content#main-content[data-screen="Energy"]:is(main,#_#_#_){background-image:linear-gradient(180deg,#0a111ad4,#0a111aee),var(--office-bg,none)!important;background-blend-mode:normal!important}
+html body .shell #main-content#main-content[data-screen="Energy"]:is(main,#_#_#_){background-image:linear-gradient(180deg,#0a111ad4,#0a111aee),var(--office-bg,none)!important;background-blend-mode:normal!important;background-size:auto,auto 130%!important;background-position:0 0,50% 100%!important}
 html body #main-content#main-content[data-screen="Energy"] .energy-policy-desk:is(section,#_#_#_){background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
 html body #main-content#main-content[data-screen="Energy"] .energy-policy-desk>header:is(header,#_#_#_){border:0!important;padding:0 0 12px!important}
 html body #main-content#main-content[data-screen="Energy"] .energy-policy-desk>header h3:is(h3,#_#_#_){font:600 24px/1.2 "Republic Serif",Georgia,serif!important;color:#fbf3e0!important;margin:0 0 4px!important}

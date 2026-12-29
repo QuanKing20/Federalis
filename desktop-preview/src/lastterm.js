@@ -61,7 +61,7 @@ function ltTick(){ltLimitCard();const L=ltOn();if(!L)return;const me=G.me,R=ltRe
   post("lt",{key:"ltK"+k,sub:"ltback",tag:"Your successor",mid:cs[0].id,cands:cs.map(m=>m.id),pri:17,dl:3,t:"Who should take your seat?",
    body:`The party will field someone for your seat in November. ${cs.length>1?"Each of these people is willing to come back for it.":cs.map(m=>`${m.nm} (${m.p}) held office for ${m.yrs||1} years${m.out&&m.out.how=="defeated"?" and lost a race":m.out&&m.out.how=="retired"?" and retired":""}, and is willing to come back for it.`).join(" ")} Someone you back is remembered as your choice, and the seat goes to them when you leave; without a choice the party's newcomer takes it.`,
    why:"Backing someone costs one schedule slot and puts your name on the choice. They will remember it, and so will the people who wanted the seat for someone else.",
-   opts:[...cs.map(m=>({id:"ltb"+m.id,l:`Back ${m.nm} (1 slot)`,pick:{mid:m.id,role:`${m.job||"Former member"}, held office ${m.yrs||1} year${(m.yrs||1)==1?"":"s"}${m.out&&m.out.how=="defeated"?" and lost a race":m.out&&m.out.how=="retired"?" and retired":""}`,want:"your seat, and your backing for it"}})),{id:"ltnone",l:"Stay out of it"}]})}}
+   opts:[...cs.map(m=>({id:"ltb"+m.id,l:`Back ${m.nm} (1 slot)`,pick:{mid:m.id,role:`${jobSay(m)||"Former member"}, held office ${m.yrs||1} year${(m.yrs||1)==1?"":"s"}${m.out&&m.out.how=="defeated"?" and lost a race":m.out&&m.out.how=="retired"?" and retired":""}`,want:"your seat, and your backing for it"}})),{id:"ltnone",l:"Stay out of it"}]})}}
  if(L.left<=1&&!R["c"+k]&&R["a"+k]){R["c"+k]=G.n.q;
   post("lt",{key:"ltC"+k,sub:"ltfare",tag:"Farewell",pri:19,dl:2,t:ltExec()?"Your last weeks in office":"Your last weeks in the chamber",body:`${ltWhy(L)} You will not be here when the next term begins. ${ltExec()?`Last orders and last petitions are yours to decide until the oath. Leaders decide how they are remembered: some address ${ltWhere()}, some leave without a word, and a few use the last day to settle accounts.`:"Members decide how they are remembered: some speak, some walk out without a word, and a few use the last day to settle accounts."}`,
    why:"What you say is judged against your record. Settling a score costs you with the people who watch it.",
@@ -127,7 +127,14 @@ function ltAfter(){const R=G.me&&G.me.lt;if(!R)return"";const a=[];
  if(R.bill=="handed")a.push("Your last bill went on without you.");return a.join(" ")}
 
 // The weeks between a lost election and the oath: the term is not over, but the office takes no new business. Every page says it with this one sentence, so none says "you hold no office" while another hands over the keys.
-function ltWaits(){const r=G.me&&G.me.lt,l=G.me&&G.me.loss;return !!(G.off<0&&r&&l&&!l.prim&&r["L"+l.yr]===G.n.q)}
+// Any way out of office, not only a defeat: a retirement, a term limit or a lost primary has a last day too.
+function ltWaits(){const r=G.me&&G.me.lt,y=ltOutYr();return !!(G.off<0&&y&&r["L"+y]===G.n.q)}
+// The election year of the player's latest exit from office, or 0. Pure.
+function ltOutYr(){const r=G.me&&G.me.lt||{};let y=0;for(const k in r)if(/^L\d+$/.test(k)&&r[k]>=0)y=Math.max(y,+k.slice(1));return y}
+// The lost race that explains why the player is out of office now. A loss from before a later term is history: null. A career saved before exits were dated has only its milestones: a race
+// won after the loss ("won" + office + year, or a special election "spe" + quarter) says the same. Pure.
+function ltLossNow(){const l=G.me&&G.me.loss;if(!l||l.yr<ltOutYr())return null;const lq=(l.yr-2027)*4+3;
+ return (G.ms||[]).some(m=>{const w=/^won\D+(\d{4})$/.exec(m.k||""),s=/^spe(\d+)$/.exec(m.k||"");return w&&+w[1]>l.yr||s&&+s[1]>lq})?null:l}
 function noOfficeTxt(){return ltWaits()?"Your term ends at the oath in January, and your office takes no new business before then.":"You hold no office."}
 // A general election lost: the seat changes hands on election night, so the weeks before the oath are compressed into one card, one decision about the last day.
 function ltLoss(C,w){try{const win=w&&!w.P&&w.id!=null?w:null;ltLast(C.yr,win,C.k=="gov"||C.k=="pres",C.out!=="primary",C.k=="pres"?"F":"S")}catch(e){}}

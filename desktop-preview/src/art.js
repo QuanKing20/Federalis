@@ -59,7 +59,7 @@ function bornAt(m,age){
  return m;
 }
 function generationMember(m,ch){
- const min=MINAGE[MDCH[ch]||({GOV:"gov",PRES:"pres"})[ch]||"seat"];
+ const min=lifeMin(ch,ch==="GOV"&&m.st||G.home);
  const seed=hs(m.id,161),years=Math.max(0,Math.floor(m.yrs||0));
  // Some first-time challengers come from local organizing instead of a long term in office.
  const rising=seed<.18&&ch!=="PRES"&&ch!=="GOV";
@@ -67,7 +67,7 @@ function generationMember(m,ch){
  if(rising&&age<35&&m.amb>=.7)m.rising=1;
  bornAt(m,age);
  if(age<26)m.job=hs(m.id,165)<.5?"community organizer":"district aide";
- return m;
+ return lifeFit(m,rising);
 }
 // One migration per old career. New entrants are dated by their creation path.
 function dateCareer(legacy){
@@ -82,6 +82,7 @@ function dateCareer(legacy){
    if(m.out&&m.out.how==="died")m.birthYear=2027+Math.floor(m.out.q/4)-age;
   }else if(ch)generationMember(m,ch);
   else if(!Number.isInteger(m.birthYear))bornAt(m,legacyAge(m));
+  if(!legacy&&m.fw==null)m.fw=careerYear()-Math.floor(m.yrs||0); // the year of the first win, fixed for good
   seen.set(m.id,m.birthYear);
  }
  for(const ch of CHALL)for(const m of members(ch))date(m,ch);

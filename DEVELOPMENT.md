@@ -23,6 +23,14 @@
 - 32 hard-to-reach screens (removal, veto, impeachment, primary loss, term limit, special election ...) were reached by playing or by calling the real function, then photographed. Tests: `tests/launcher-rare-screens-1229.test.js`.
 - Known: files of judges and department heads still speak of a district and a first election; presidency PR 1052 has the fix.
 
+## 2026-12-29: department heads keep their faces (`casting.js`)
+
+- Department heads get a painting while 35 that suit them are free (`CAST.HEAD`); the Office's closest and coolest colleague and new nicknames stop at 85 (`CAST.STRANGER`). Before, one limit of 70 left most cabinets as initials by year 12. Figures: docs/research/portrait-casting.md.
+
+## 2026-12-28: old enough to run, without surprises in old careers
+
+- The state minimum ages (`LEGAGE`, `GOVAGE`) apply to the player in new careers. A career begun before them (`G.cal` below 3) keeps the earlier 21 and 25 wherever the law asks for more (`plMin` in campaign.js), so nobody is barred from a race that was open the day before. The office card states the law and says so.
+
 ## 2026-12-29: every screen, up to 112 of 218 (`claude/project-thread-glmreb`)
 - Nation: six cards for the chosen state beside home, counted from the nearer end; the map is colored by rank. Press: a page is read before it is compared, the story list spans the page, and "National edition" is for a President. Chamber: plain words, a bill's own sheet ("Work on this bill") folds what is not needed now.
 - Meetings: in a small window (778 wide) the portrait stays beside the talk, small, so the answers are on screen without scrolling.
@@ -62,6 +70,15 @@
 - Bill history: "You vetoed the bill.", "Became law over the President’s veto.". Lines saved by older careers are translated when shown (`histT` in congress.js); the save is not changed. Use `histT` wherever a bill's saved history or a digest line is printed.
 - Known and not checked: none of this was looked at at 1280x720.
 - Tests: `launcher-posters-fit-1231`, `bill-history-wording`.
+
+## Dec 28 LIFE STORIES THAT ADD UP (`claude/project-thread-53dljc`)
+- A State House member of 29 with eight years in office had been a pharmacist first. In six new careers 15% of State House members had first won before 25, some as lawyers and principals.
+- `src/life.js`: minimum ages by state (`LEGAGE`), the youngest age for each job (`LFJ`), `lifeFit`/`lifeSet` (new people are made to fit), `jobSay` (the job as printed; use it instead of `m.job` on screen). Sources and simplifications: `docs/research/life-stories.md`.
+- The year of the first win is stored (`m.fw`). It used to move back a year in every fourth quarter.
+- Careers saved before this keep every age, face and stored job; only wording that cannot be true changes ("former pharmacy student").
+- A new job in `JOBS` needs a line in `LFJ` and in `LVB.job`. Whoever makes a person and then sets `yrs` must call `lifeSet(m)` afterward.
+- Not done: the player's own minimum age is still 21 and 25 in every state.
+
 ## 2026-12-28: paintings to spare at year 12 (`casting.js`)
 
 - Long careers in the U.S. House ran out of paintings around year 12, and people the player had just met showed initials. The last paintings are no longer spent on strangers: heads of state departments (unless the player is their governor or President), new nicknames and seat-only colleagues wait while few are left; men's and women's paintings each keep half of the reserve (`castHalf`).
@@ -74,6 +91,13 @@
 - A promise at least 12 quarters old can come back in that person's words (`lvOld`), at most one in 6 quarters.
 - Six paintings DQuann retired are never given out in new careers (`CAST_RETIRED`, casting.js); people who have them keep them.
 - Optional saved fields only (`m.nk m.pb m.hb m.wnt m.oq G.lv`), no save-version change. Rules and simplifications: docs/research/npc-character.md, last section. Tests: tests/living-1228.test.js.
+## 2026-12-28: the other five steps of making a character
+
+- Identity, Politics, Background, Home state and Review are redrawn to match the portrait step (`desktop-preview/src/steps.js`, `printart.js`, `steps.css`; docs/research/opening.md): a ballot, party posters, job prints, a state sheet and a campaign flyer, in the player's party colors. Same choices and same rules as before; no save change, no `rnd()`.
+- Ten new drawings are code (`PA_ART`), four flat tones each. No picture was generated.
+- Fixed: a new step opened scrolled to where the last one was; the pages named the wrong caucus for Blue Dog, Reform Democrat and Fiscal Conservative (`wzFac` now uses `facOf`); trying another job replaced promises already chosen; the hidden save note made the window 67 px too tall, so the wheel slid the page up.
+- After the owner's review: no party is filled in (`ngPicked`); the poster is gray until one is picked; one portrait frame on all six steps; whole identity cards; a larger map; one scale and color for shares; seat counts and first-seat ages match the career by state (`ngFit`, `ngSeatAges`).
+- Known limits: Politics is long; Review scrolls at 1280x720, and a "More below" sign says so; smaller windows scroll more; the ballot is a generic sample. Tests: `tests/creation-steps.test.js`.
 
 ## 2026-12-28: the opening, redesigned (everything before the first quarter)
 

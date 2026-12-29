@@ -83,7 +83,7 @@ function rkCandInfo(d,c){const w=weak(d.C,c),st=strengths(d.C,c);
  return{st:st.length?"Strengths: "+st.join(", "):"",wk:d.known?(w[1]?"Weak point: "+w[1]:"No obvious weakness"):"Weak point unknown (town halls or a pollster reveal it)"}}
 // Someone who sits in a chamber gets the chamber by name; anyone else has years in public life (the same words the dossiers use), not in an office.
 function rkYears(c){const y=Math.floor(c.yrs||0),ch=CHALL.find(x=>members(x).includes(c)),n=y+(y==1?" year":" years");return ch?(y?n+" in the ":"first year in the ")+CHN[ch]:y?n+" in public life, holds no office now":"political newcomer"}
-function rkJob(c){return[c.job||"",c.st&&c.st!=G.home?c.st:"",(c.hi||0)>=2?"statewide figure":rkYears(c)].filter(Boolean).join(" · ")}
+function rkJob(c){return[jobSay(c)||"",c.st&&c.st!=G.home?c.st:"",(c.hi||0)>=2?"statewide figure":rkYears(c)].filter(Boolean).join(" · ")}
 const rkRaceName=C=>`${C.yr} ${kr(contestOffice(C))} race`;
 // CH68: the CH56 views show the filed-status card (production cdView) with phase-accurate wording in a primary.
 const rkCdView=()=>{const h=typeof cdView==="function"?cdView():"";const C=G.camp;return !C||C.ph!=="prim"?h:h.replace("On the ballot:","On the primary ballot:").replace(/You filed for the (\d{4}) election\./,"You filed for the $1 primary.")};
