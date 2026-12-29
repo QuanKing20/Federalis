@@ -333,11 +333,14 @@ function gResults(q){
 }
 function gResultsH(q){
  const hits=gResults(q);
- if(!hits.length)return `<p role="status" class="m" style="padding:8px 4px;overflow-wrap:anywhere">No topic matches “${esc(q)}”. Try a shorter word such as “vote”, “trust” or “budget”.</p>`;
+ if(!hits.length)return `<p role="status" class="m" style="padding:8px 4px;overflow-wrap:anywhere">No topic matches “${esc(q)}”. Try a shorter word, or one of these.</p><div class="g-try">${["vote","trust","budget","petition","approval"].map(w=>`<button class="s" onclick="gTry('${w}')">${w}</button>`).join("")}</div>`;
  return `<p role="status" class="m" style="margin:4px 8px 10px">${hits.length} ${hits.length===1?"topic":"topics"} found</p>`+
  hits.map(t=>`<button class="gi${t.id==GCUR?" on":""}" data-id="${t.id}" onclick="gGo('${t.id}')" style="overflow-wrap:anywhere"><small style="display:block;color:var(--br)">${GCAT.find(c=>c[0]===t.c)[1]}</small>${t.t}${gSnip(t,q)}</button>`).join("")
 }
 // The sentence that holds the word, so a result says why it is one.
+function gTry(w){const e=$("gq");if(e){e.value=w;e.focus()}gSearch(w)}
+// What a closed section holds: its first sentence, so a page of closed rows still says something.
+const gGist=inner=>{const p=inner.replace(/^[\s\S]*?<\/summary>/,"").replace(/<\/(?:p|li|td|th|div|dt|dd)>/gi," ").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim(),x=(p.match(/^.*?[.!?:](?=\s|$)/)||[p])[0];return x.length>120?x.slice(0,118).replace(/\s+\S*$/,"")+" …":x.replace(/:$/,".")};
 function gSnip(t,q){const w=gNorm(q);if(!w)return"";const p=t.h.replace(/<\/(?:td|th|dt)>\s*(?=<(?:td|dd))/gi,": ").replace(/<\/(?:p|li|summary|h\d|dt|dd|div|tr)>|<br\s*\/?>/gi," ").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&nbsp;/g," ").replace(/&lt;|&gt;/g,"").replace(/\s+/g," "),i=p.toLowerCase().indexOf(w);if(i<0||t.t.toLowerCase().includes(w))return"";
  const st=Math.max(0,p.slice(0,i).search(/[^.!?]*$/)),b=i-st>50?p.indexOf(" ",i-45)+1:st,e=Math.min(p.length,i+w.length+60),x=p.slice(b,e).replace(/\s+\S*$/,m=>e<p.length?"":m),k=x.toLowerCase().indexOf(w);
  return`<span class="gi-snip">${b>st?"… ":""}${esc(x.slice(0,k))}<mark>${esc(x.slice(k,k+w.length))}</mark>${esc(x.slice(k+w.length))}${e<p.length&&!/[.!?]\s*$/.test(x)?" …":""}</span>`}
@@ -350,7 +353,7 @@ function gListH(){if(gNorm(GQ))return gResultsH(GQ);return GCAT.map(c=>{const ts
 }
 function gTog(e){if(!GQ.trim())GOPEN[e.dataset.c]=e.open}
 function gBodyH(id,mode){const t=GT.find(x=>x.id==id)||GT[0],c=GCAT.find(x=>x[0]==t.c)[1],i=GT.indexOf(t),pv=GT[i-1],nx=GT[i+1],w=gNorm(GQ).split(/\s+/).filter(Boolean);
- const body=t.h.replace(/<details( open)?>([\s\S]*?)<\/details>/g,(m,o,inner)=>{const open=mode=="ctx"||(mode=="search"&&(!w.length||w.some(a=>gPlain(inner).includes(a))));return`<details${open?" open":""}>${inner}</details>`});
+ const body=t.h.replace(/<details( open)?>([\s\S]*?)<\/details>/g,(m,o,inner)=>{const open=mode=="ctx"||(mode=="search"&&(!w.length||w.some(a=>gPlain(inner).includes(a))));return`<details${open?" open":""}>${open?inner:inner.replace("</summary>",`<small class="g-gist">${gGist(inner)}</small></summary>`)}</details>`});
  const art=(GASK.find(a=>a[0]==t.id)||[])[3]||GART[t.c]||"archives",ref=body.replace(/<i>([^<]{3,80})<\/i>/g,(m,x)=>{const r=GT.find(y=>y.t==x&&y.id!=t.id);return r?`<button class="glk" onclick="gGo('${r.id}')">${x}</button>`:m});
  return`<header class="gph"><img src="assets/scenes/${art}.webp" alt=""><div><div class="gk">${c}</div><h2>${t.t}</h2></div></header><div class="gbd">${mode==="search"?gFound(t):""}${ref}</div><div class="gn">${pv?`<button class="s" onclick="gGo('${pv.id}')">← ${pv.t}</button>`:"<span></span>"}${nx?`<button class="s" onclick="gGo('${nx.id}')">${nx.t} →</button>`:""}</div>`}
 function gGo(id,mode){GCUR=id;if(mode===undefined)mode=GQ.trim()?"search":0;GMODE=mode;if(mode)GOPEN[gCatOf(id)]=true;const b=$("gb");if(b){b.innerHTML=gBodyH(id,mode);b.scrollTop=0}const l=$("gl");if(l){const d=l.querySelector&&l.querySelector('.gcd[data-c="'+gCatOf(id)+'"]');if(d)d.open=true;l.querySelectorAll?l.querySelectorAll(".gi").forEach(e=>e.classList.toggle("on",e.dataset.id==id)):0}}

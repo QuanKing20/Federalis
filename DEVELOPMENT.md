@@ -1,3 +1,28 @@
+## 2026-12-29: every screen, 212 of 218 (`claude/project-thread-glmreb`)
+- Older campaign layout (Settings, Elections layout C): the header says what to do first when there is no money, free actions stand open, what money buys is folded, and the trail pictures come first.
+- Campaign trail: Visit and Canvass show what the coverage is worth in points in that area (`rkTerrain`, the same 2.4 weight as `termsOf`), so the three areas are a real choice. A field team nobody can pay for is one sentence, not three dead buttons.
+- Winning a contested primary has its own card (`primwin`); a card nobody opened is dropped on election night. The bottom bar names the player's own primary when it comes before the general election.
+- Words: the midterm is named only in a midterm year; "Likely opponent" before the primary; nobody is an "ally" or "trusts you least" before there is a relationship; a poll that moved by itself is said to have moved.
+- Office in short windows (under 760 pixels tall): a lower header, so a card's answers are in view.
+- Tests: `screen-words-1229`. Reviews: docs/screens/reviews/batch3 to batch13.
+- Open (6): three governor and president Office views, the files of a judge and of a department head (PR 1130 has the fix), the special election page (answer cards, PR 1120). The Office views are with the graphics thread.
+
+## 2026-12-29: every screen, up to 150 of 218 (`claude/project-thread-glmreb`)
+- Start menu: an empty Load page says there are no careers yet and starts one; replacing a career shows both careers; the autosave is no longer offered as a slot to save into; Settings names the layouts really in use (it said "First design" before a page had been opened).
+- Handbook: closed sections show their first sentence, a failed search offers words to try. Notices show the person they name. Files put what you can do right after the biography, and bill titles are no longer cut at "$2".
+- Quarter report: what waits on the desk stands beside the buttons; unanswered groups share one line. A defeat opens on the result, not on an empty picture.
+- Press: an opened story shows the state it is about (governor, four figures, a way to the map) instead of the front page's polls and search; a President's front page never opens on the home state's yearly figures.
+- Own bill: the groups use the same line between leaning and undecided (0.12) as every other count, so the figures agree.
+- Reviewers' reports are kept in docs/screens/reviews/ from now on.
+- Tests: `launcher-start-popups-1229`; `banner-standard-1227` (State and Chamber have the compact head) and `bill-document-1227` (analysis beside the bill at 1280) follow the new layouts.
+
+## Every-screen work, second batch of 2026-12-29 (offices, bill desk, law book, older layouts, rare screens)
+- Elections: the offices are cards with their rooms; moves on the campaign come before the filing bar; the ten-year calendar comes after the race. The bill desk names a sentence it cannot use first, with the reason. A law under challenge leads the law book.
+- Fixed: the Chamber layout choice in Settings did nothing (install.js, `lastLg`). A price in a bill's title was drawn as a vote bar on big-moment cards (`momentH`). On Laws the "not saved" notice stood under the title. A failed autosave is one card with "Export this career" and "Retry autosave".
+- Meetings: at 778x745, 1138x613 and 1280x720 every answer is in view without scrolling, also with six offers (measured over 36 members in the test). Offer buttons give the price and the count once (`fxSay`, screens.js).
+- 32 hard-to-reach screens (removal, veto, impeachment, primary loss, term limit, special election ...) were reached by playing or by calling the real function, then photographed. Tests: `tests/launcher-rare-screens-1229.test.js`.
+- Known: files of judges and department heads still speak of a district and a first election; presidency PR 1052 has the fix.
+
 ## Dec 28 REAL CHOICES IN CAMPAIGNS (`claude/campaign-choices-next`)
 - The ranked advice list is now plans side by side (`campPlans`, career.js; cards in `campaignBriefH`, hq.js), each with what it gains, gives up and the facts of the race. New moves: training volunteer leaders (`trainLeaders`) and private meetings with party leaders (`courtLeader`).
 - Rivals answer (`rivalAnswer`, contest.js): the November opponent practices for the debate, and a rival losing ground runs a drive, a press tour or a contrast. A governor's national recognition starts at 53%, not 85% (`natKnown`).

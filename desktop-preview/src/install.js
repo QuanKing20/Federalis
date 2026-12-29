@@ -99,7 +99,7 @@
   }, true);
   let lastExec = null;
   let lastShell = null;
-  let lastNat = null;
+  let lastNat = null, lastLg = null;
   const execWant = () => Preview.executive === "a" || Preview.executive === "b" ? Preview.executive : "";
   const shellWant = () => Preview.shell === "A" ? 1 : Preview.shell === "B" ? 2 : 0;
   const shellValue = n => n === 2 ? "B" : n === 1 ? "A" : "original";
@@ -127,7 +127,10 @@
     Opening.select(Preview.opening);
     Object.assign(window, Opening.active() ? enhanced : base);
     if (typeof ST !== "undefined") {
-      ST.lg = Preview.lgIndex(Preview.legislature);
+      // Settings calls stSet("lg", ...). Adopt that change before drawing; without this the Chamber row in Settings did nothing.
+      const curLg = Number(ST.lg) || 0, lgNames = ["original", "M1", "M2", "A", "B"];
+      if (lastLg !== null && curLg !== lastLg && Preview.lgIndex(Preview.legislature) === lastLg && lgNames[curLg]) Preview.legislature = lgNames[curLg];
+      ST.lg = lastLg = Preview.lgIndex(Preview.legislature);
       const cur = ST.exg === "a" || ST.exg === "b" ? ST.exg : "";
       // The footer switch and Settings call xgSet(), which changes ST.exg directly. Adopt that change before drawing.
       if (lastExec !== null && cur !== lastExec) Preview.executive = cur || "original";

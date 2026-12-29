@@ -538,7 +538,7 @@ const pdCarried = (x, o) => pdDay(x.q)[o].some(y => y === x || pdKey(y) === pdKe
 function pressOf(o) {
   const N = pdNews(); if (!N.length) return { lead: undefined, rest: [] };
   const qs = [...new Set(N.map(x => x.q))]; let L = pdDay(qs[0])[o].slice(0, PDSIZE[o]); if (qs[1] && L.length < PDSIZE[o]) L = L.concat(pdDay(qs[1])[o].slice(0, PDSIZE[o] - L.length));
-  if (!L.length) L = [N[0]]; const hs = L.map(x => pdWrite(x, o).h); L = L.filter((x, i) => hs.indexOf(hs[i]) === i); L = L.map(x => ({ ...x, k: nkind(x) })); if (G.off === 2 && L.length > 1 && pdRead(L[0]).R && pdRead(L[0]).R.t === "year" && L[1].q === L[0].q) L.push(L.shift());   // a President’s front page does not open on one state’s yearly figures
+  if (!L.length) L = [N[0]]; const hs = L.map(x => pdWrite(x, o).h); L = L.filter((x, i) => hs.indexOf(hs[i]) === i); L = L.map(x => ({ ...x, k: nkind(x) })); if (G.off === 2 && L.length > 1 && pdRead(L[0]).R && pdRead(L[0]).R.t === "year") L.push(L.shift());   // a President’s front page does not open on one state’s yearly figures
   return { lead: L[0], rest: L.slice(1) };
 }
 function framed(x, o) { return pdRan(x, o) ? { ...pdWrite(x, o), b: pdText(pdRead(x), o, pdWrite(x, o).b, PDO.filter(k => pdRan(x, k)).length > 1) } : { h: pdUp(pdThird(pdRead(x).x.h, 1)), b: pdThird(pdRead(x).x.b), d: "", wire: true }; }

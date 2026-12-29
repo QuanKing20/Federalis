@@ -14,7 +14,7 @@ async function page(w, h) {
 const go = async (p, t) => { await p.evaluate(t => { tab = t; render(); }, t); await p.waitForTimeout(700); };
 nodeTest.after(async () => { if (B) await B.close(); if (GAME) { GAME.server.close(); if (GAME.server.closeAllConnections) GAME.server.closeAllConnections(); } });
 
-test("Nation: title first with the unsaved notice up, trend under the map beside its measures, state record below, no empty column", async () => {
+test("Nation: title above the map, trend under the map beside its measures, state record below, no empty column", async () => {
   for (const [w, h] of [[1440, 900], [1280, 720]]) {
     const p = await page(w, h); await go(p, "State");
     const r = await p.evaluate(() => { const b = s => { const e = document.querySelector("#main-content " + s); if (!e) return null; const r = e.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right }; };

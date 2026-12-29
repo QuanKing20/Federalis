@@ -12,7 +12,10 @@
     "At 1280 the line that says what you do in the game is dropped",
     "Details break with a dangling dot (Democrat · 38 ·)"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "Left over: in the four ready-made life cards at the bottom, the line under the name breaks after a dangling dot (\"Republican · 56 ·\" then the state alone on the next line); only the fourth card fits on one line at 1440.",
+   "after": "screens/after/start-title-new.webp"
   },
   {
    "id": "start-title-career",
@@ -25,7 +28,10 @@
     "Settings and Save and quit are small and far from the main menu",
     "Save and quit has no icon while Settings has one"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "Left over: the bottom third of the screen (below the three menu rows, right of the portrait) is empty dark space at both sizes.",
+   "after": "screens/after/start-title-career.webp"
   },
   {
    "id": "start-settings",
@@ -40,7 +46,10 @@
     "Interface scale and Text size, and Animations and Reduce motion, overlap in purpose",
     "Description text is small for a settings page"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: wording under the title and in \"Fit large screens\" is technical for a desktop game (\"Saved in this browser\", \"wider than 1920 pixels\").",
+   "after": "screens/after/start-settings.webp"
   },
   {
    "id": "start-settings-layouts",
@@ -55,7 +64,10 @@
     "The section offers older layouts and previews the text itself says the game does not need",
     "Boxes are all different widths, so the rows look ragged"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Layout choices are named by what they do.",
+   "after": "screens/after/start-settings-layouts.webp"
   },
   {
    "id": "start-load-empty",
@@ -69,7 +81,10 @@
     "The rows are see-through, so shelves and table legs show behind them",
     "The Back button sits further left than both the logo and the page content"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the \"Back\" button at top left is not lined up with anything — it sits left of both the Republic logo above it and the content column below.",
+   "after": "screens/after/start-load-empty.webp"
   },
   {
    "id": "start-load-slots",
@@ -84,7 +99,10 @@
     "Slot 3's Save here button fills the full height of its row, with no space around it",
     "The Back button does not line up with the logo or the page content"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the Autosave row offers a \"Save here\" button like the manual slots (the in-game save panel gives autosave only \"Load\"), so it looks as if the player can overwrite the autosave.",
+   "after": "screens/after/start-load-slots.webp"
   },
   {
    "id": "start-import-error",
@@ -115,7 +133,10 @@
     "The background is a plain dark blank, unlike the painted menu screens",
     "The gold button and corners are in an older style than the flat gold buttons on the title and creation screens"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the box \"You are about to open\" does not say which slot or save date is being opened, and the button says only \"Load that save without saving\".",
+   "after": "screens/after/start-confirm-load.webp"
   },
   {
    "id": "start-confirm-replace",
@@ -128,7 +149,10 @@
     "The background is a plain dark blank, unlike the painted menu screens",
     "The gold button is in an older style than the flat gold buttons on the title screen"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the option that discards progress (\"Begin a new career without saving\") has the same quiet style as \"Export\" and \"Cancel\", so nothing warns the player.",
+   "after": "screens/after/start-confirm-replace.webp"
   },
   {
    "id": "start-new-choice",
@@ -140,7 +164,10 @@
     "The four ready-made people are the same row as on the title screen, so this page mostly repeats it",
     "Details break with a dangling dot (Republican · 56 ·)"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: at 1440 there is a large empty band in the middle of the page between the \"Create a new character\" button and the row of life cards.",
+   "after": "screens/after/start-new-choice.webp"
   },
   {
    "id": "start-busy",
@@ -204,7 +231,10 @@
     "The three skin-tone circles carry no label",
     "The same message (it ages with you for the whole career) appears both under the poster and in the bottom strip"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt and scored in the setup steps thread (draft PR 1128).",
+   "after": "screens/after/create-1-portrait.webp"
   },
   {
    "id": "create-2-identity",
@@ -217,7 +247,10 @@
     "The Suggest a name button has square corners beside a rounded name box",
     "The line under the slider mixes two ideas: the portrait ages, and starting in office or not"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt and scored in the setup steps thread (draft PR 1128).",
+   "after": "screens/after/create-2-identity.webp"
   },
   {
    "id": "create-3-politics",
@@ -231,7 +264,10 @@
     "The bottom strip wraps to three lines at 1280 and uses up space for the choices",
     "The party cards for Democrats and Republicans have near-identical text that says little"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt and scored in the setup steps thread (draft PR 1128).",
+   "after": "screens/after/create-3-politics.webp"
   },
   {
    "id": "create-4-background",
@@ -245,7 +281,10 @@
     "Accountant and auditor gives Infrastructure expertise, which does not follow from its text about numbers",
     "Tall narrow cards wrap into many short lines, and the gold line repeats the description above it"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt and scored in the setup steps thread (draft PR 1128).",
+   "after": "screens/after/create-4-background.webp"
   },
   {
    "id": "create-5-state",
@@ -260,7 +299,10 @@
     "There is an empty block under the state list on the full page",
     "The map has no key for its shades of red and blue"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt and scored in the setup steps thread (draft PR 1128). Left over: small northeastern states are hard to click on the map; the list covers it.",
+   "after": "screens/after/create-5-state.webp"
   },
   {
    "id": "create-6-review",
@@ -274,7 +316,10 @@
     "Age is written lowercase after a dot (age 47), unlike the poster",
     "Only five of the fourteen issues are shown and nothing says so"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt and scored in the setup steps thread (draft PR 1128).",
+   "after": "screens/after/create-6-review.webp"
   },
   {
    "id": "arrival-first-day",
@@ -289,7 +334,10 @@
     "On the full page the left column is empty from Your legislation down, while the right column holds a long stack of seven panels",
     "Open the Chamber is offered twice in the first view at 1440"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: too many highlighted things compete at once — three gold buttons in the briefing, a gold \"Hire a staffer\" card below, and the green \"Advance a quarter\" — so step 1 (\"File your platform\") does not stand out as the first thing to do",
+   "after": "screens/after/arrival-first-day.webp"
   },
   {
    "id": "empty-laws",
@@ -321,7 +369,10 @@
     "The next election is stated in the white card, in the lower panel and in the bottom bar",
     "The Your record tiles look clickable but read as descriptions"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the two cream cards at top right (\"What you promised\", \"What comes next\") are half empty, with a blank lower half.",
+   "after": "screens/after/empty-history.webp"
   },
   {
    "id": "empty-draft",
@@ -353,7 +404,10 @@
     "The current page is not marked in the left list",
     "'There is no score' is said twice on the same page"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "Left over: at 1280 the left list is cut at \"Economy and public policy\" with a fade, hiding \"Screen by screen\" and \"Reference\".",
+   "after": "screens/after/guide-index.webp"
   },
   {
    "id": "guide-for-screen",
@@ -368,7 +422,10 @@
     "The page is all text, with no picture of the screen it explains",
     "'Letters from residents' is dense and hard to follow ('measured at six quarters', 'takes the case')"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: at 1440 slivers of the game behind show at the handbook's left edge (a cut-off piece of the portrait/top bar at top left, a gold fragment at bottom left).",
+   "after": "screens/after/guide-for-screen.webp"
   },
   {
    "id": "guide-long-topic",
@@ -382,7 +439,10 @@
     "The left list does not mark which page is open",
     "At 1280 the last two topic groups are hidden with no scroll hint"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: at 1440 the lower part of the cream page under the two navigation buttons is empty, and with every step closed the page reads as a bare list of headings.",
+   "after": "screens/after/guide-long-topic.webp"
   },
   {
    "id": "guide-search",
@@ -412,7 +472,10 @@
     "The unrelated walkthrough page stays open on the right",
     "At 1440 the bottom quarter of the page is blank paper"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: after a failed search the right side still shows an unrelated article (\"Walkthrough: passing your first law\"), which looks like a search result.",
+   "after": "screens/after/guide-search-empty.webp"
   },
   {
    "id": "night-opening",
@@ -476,7 +539,10 @@
     "At 1280 the bottom edge of the panel runs off the screen, though Continue is fully visible",
     "Small caption labels are about 10 px"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "Left over: the explanation paragraph under \"Final margin\" is a dense run of numbers, and it says \"5.4 points behind the poll\" when the figures shown (46.3% and 40.8%) differ by 5.5.",
+   "after": "screens/after/night-result-lost.webp"
   },
   {
    "id": "night-president-opening",
@@ -578,7 +644,10 @@
     "'Sits on Education' does not say it is a committee",
     "'Character, alignment and interest groups' hides the interesting part"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: at 1440 the bottom third of the panel is empty after \"No recorded floor votes yet.\"",
+   "after": "screens/after/pop-own-dossier.webp"
   },
   {
    "id": "pop-colleague-dossier",
@@ -592,7 +661,10 @@
     "'What she remembers about you: Nothing yet' repeats the point a third time",
     "The lower career list is plain compared with the cards above"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the same fact is said twice in a row — \"You have not dealt with Ada Mahoney yet\" in one box and \"Ada has not dealt with you\" as the big line in the next.",
+   "after": "screens/after/pop-colleague-dossier.webp"
   },
   {
    "id": "pop-other-dossier",
@@ -607,7 +679,10 @@
     "'OH SD 3' repeats 'State Senate, district 3' as a code",
     "The ally is also only initials"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: same repetition — \"You have not dealt with Imani Mbeki yet\" then \"Imani has not dealt with you\" directly below.",
+   "after": "screens/after/pop-other-dossier.webp"
   },
   {
    "id": "pop-moment-defeat",
@@ -621,7 +696,10 @@
     "Headings end in colons ('THE RESULT:') although they stand on their own line",
     "It mostly repeats the election-night result just shown"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "Left over: the painting in the header band is so dark that it reads as a murky smudge rather than a scene.",
+   "after": "screens/after/pop-moment-defeat.webp"
   },
   {
    "id": "pop-moment-law",
@@ -634,7 +712,10 @@
     "Headings end in colons although they stand on their own line",
     "The vote bar has no Yea and Nay labels"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "Left over: the body is thin for a career milestone — \"What changes\" and \"Who helped\" are one short line each.",
+   "after": "screens/after/pop-moment-law.webp"
   },
   {
    "id": "pop-notice",
@@ -647,7 +728,10 @@
     "The small boxed numbers beside the menu names look like counts of waiting items",
     "At 1280 the two answers on the letter are cut off by the bottom bar"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: at 1280 the three answer choices for the request are entirely below the fold; at 1440 they are cut off mid-card.",
+   "after": "screens/after/pop-notice.webp"
   },
   {
    "id": "pop-quarter-report",
@@ -661,7 +745,10 @@
     "The second story line only repeats its own heading",
     "Only 2 of the 5 waiting decisions are listed"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/pop-quarter-report.webp"
   },
   {
    "id": "pop-quarter-report-loss",
@@ -675,7 +762,10 @@
     "The 9% name recognition box stretches across the full width with nothing beside it",
     "'You let the moment pass: The case sat in the queue' is awkward"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: two of the three \"What mattered\" rows start with the same phrase \"You let the moment pass:\" followed by a capital letter mid-sentence.",
+   "after": "screens/after/pop-quarter-report-loss.webp"
   },
   {
    "id": "pop-save-load",
@@ -688,7 +778,10 @@
     "'All saved careers' sits beside export and import without saying what it does",
     "The bottom third of the panel is blank at 1440"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the \"Load\" button on the autosave row is dark on dark and easy to miss.",
+   "after": "screens/after/pop-save-load.webp"
   },
   {
    "id": "office-citizen",
@@ -811,8 +904,10 @@
     "'Your best working relationship' and 'trusts you least' are both followed by 'has not dealt with you'",
     "Below 'Desk file' the left half is empty for more than a screen"
    ],
-   "status": "to do",
-   "final": 3
+   "status": "done",
+   "final": 3,
+   "note": "One clear decision, briefing below (graphics thread, d8719d46d).",
+   "after": "screens/after/office-governor.webp"
   },
   {
    "id": "office-governor-bill-waiting",
@@ -827,8 +922,10 @@
     "The left half of the page is empty for more than a screen under 'Desk file'",
     "'Draft a bill' button although a governor sends requests, not bills"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "The bill opens as a signing sheet with votes, Sign and Veto (graphics thread, d8719d46d).",
+   "after": "screens/after/office-governor-bill-waiting.webp"
   },
   {
    "id": "office-governor-later",
@@ -891,8 +988,10 @@
     "A circled '1' beside the secretary heading explains nothing",
     "Left half under 'Desk file' is empty for more than a screen"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "One matter leads, two plain answers (graphics thread, d8719d46d).",
+   "after": "screens/after/office-president-later.webp"
   },
   {
    "id": "office-former",
@@ -925,9 +1024,10 @@
     "Odd choices leave gaps in the grid, and the last project boxes are stretched and mostly empty",
     "Page title is indented and does not line up with 'Agenda' or the cards"
    ],
-   "status": "to do",
-   "final": 2.5,
-   "after": "screens/after/stories-citizen.webp"
+   "status": "done",
+   "final": 3,
+   "after": "screens/after/stories-citizen.webp",
+   "note": "Citizen stories: decision first."
   },
   {
    "id": "stories-organizer",
@@ -1070,7 +1170,7 @@
    ],
    "status": "done",
    "final": 3,
-   "note": "Finished stories still tagged Developing.",
+   "note": "Decision first, each answer marked Choose; counts agree.",
    "after": "screens/after/stories-former.webp"
   },
   {
@@ -1302,8 +1402,10 @@
     "No search or filters here, and the tabs look different from the other People tabs",
     "At 1280 only two people show and their job lines are cut off by the bottom bar"
    ],
-   "status": "to do",
-   "final": 2.5
+   "status": "done",
+   "final": 3,
+   "note": "People you know first, with one true line each; the rest folded and searchable (graphics thread, d8719d46d).",
+   "after": "screens/after/people-former.webp"
   },
   {
    "id": "people-no-match",
@@ -1408,7 +1510,10 @@
     "One leftover Debate preparation card sits beside a wide empty row",
     "Staff cards are all unaffordable, and their titles have odd wide gaps between words"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/elections-primary.webp"
   },
   {
    "id": "elections-general",
@@ -1423,7 +1528,10 @@
     "The page is very long: campaign moves, polling, staff, endorsements, then the road ahead and a campaign file",
     "Every hire and every ad is unaffordable at $0, so much of the page is greyed out"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/elections-general.webp"
   },
   {
    "id": "elections-after-night",
@@ -1438,7 +1546,10 @@
     "The small gold labels are tiny and end in colons they do not need",
     "The page behind already shows a full 2030 campaign with 'Exploring another office', an odd label for a button"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "The last result is named and next steps are plain.",
+   "after": "screens/after/elections-after-night.webp"
   },
   {
    "id": "elections-other-office",
@@ -1453,7 +1564,10 @@
     "The intro is stiff: 'Eligibility, election timing and filing deadlines govern declaration'",
     "Two leftover cards sit on a second row beside a wide empty space"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/elections-other-office.webp"
   },
   {
    "id": "elections-withdraw",
@@ -1540,7 +1654,10 @@
     "Three topics are squeezed into the narrow left column, including a paragraph on the presidential result",
     "Numbers have no comma (1000, 2000 signatures)"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Your last race and what you can do next stand together.",
+   "after": "screens/after/elections-former.webp"
   },
   {
    "id": "legislature-citizen",
@@ -1555,7 +1672,10 @@
     "'Color seats by' drop-down has no arrow, so it looks like a text box",
     "Most committee chairs show initials instead of a portrait"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: 'Routine business' says it is open for voting to someone who cannot vote.",
+   "after": "screens/after/legislature-citizen.webp"
   },
   {
    "id": "legislature-organizer",
@@ -1570,7 +1690,10 @@
     "'Recorded division' is a British term; Americans say roll call vote",
     "'Routine business' strip has no arrow or button to show it opens"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: 'Routine business' says it is open for voting to someone who cannot vote.",
+   "after": "screens/after/legislature-organizer.webp"
   },
   {
    "id": "legislature-legislator",
@@ -1657,7 +1780,10 @@
     "'Latest retained roll call per bill in this chamber' is technical wording",
     "Five of six committee chairs show initials instead of a portrait"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: 435 seats are very small to click; the Speaker is also listed as a committee chair.",
+   "after": "screens/after/legislature-president.webp"
   },
   {
    "id": "chamber-senate",
@@ -1690,7 +1816,10 @@
     "'Latest retained roll call per bill in this chamber' is technical wording",
     "The 'Choose a bill (1)' box has its right edge clipped"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: two bills share a title; the header counts 7 bills and the list shows 5.",
+   "after": "screens/after/chamber-us-house.webp"
   },
   {
    "id": "chamber-whip-count",
@@ -1723,7 +1852,10 @@
     "'momentum strong' is a dim lower-case fragment beside 'Awaiting the chair.'",
     "Seating chart is pushed about 2,000 pixels down"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the three columns under the vote bar (committee, \"Who could change their mind\", \"Co-sponsors\") are dense small text, and the phrase \"has not dealt with you\" is repeated on every single person.",
+   "after": "screens/after/chamber-own-bill.webp"
   },
   {
    "id": "chamber-meeting",
@@ -1756,7 +1888,10 @@
     "The 'Analyze as' drop-down has no arrow",
     "'What the desk understands' is a run-on list with semicolons"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/draft-citizen.webp"
   },
   {
    "id": "draft-legislator",
@@ -1771,7 +1906,10 @@
     "A sample minimum wage bill is already typed in, although the text says to write your own",
     "Drop-down 'Introduce in' has no arrow"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/draft-legislator.webp"
   },
   {
    "id": "draft-governor",
@@ -1875,7 +2013,10 @@
     "'This policy area is not modeled yet' is maker's language, not the game's",
     "The 'Accept the revised bill' button sits in mid-sentence with a stray full stop after it"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/draft-rejected-text.webp"
   },
   {
    "id": "draft-blank",
@@ -1890,7 +2031,10 @@
     "Cards say 'Hearing very likely' three times and do not show cost",
     "Label 'Drafting desk' sits beside the title at 1280 and above it at 1440"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/draft-blank.webp"
   },
   {
    "id": "laws-citizen",
@@ -1959,7 +2103,10 @@
     "'9 bills not yet law' is indented out of line with its heading",
     "Three of the five laws 'in force in Ohio' are federal, which the headline does not say"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/laws-later.webp"
   },
   {
    "id": "laws-year4",
@@ -1974,7 +2121,10 @@
     "The Justice Reinvestment Act row runs to five lines of gray text",
     "No way to see which of the 14 laws were the player's or how they voted"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/laws-year4.webp"
   },
   {
    "id": "courts-citizen",
@@ -2581,8 +2731,10 @@
     "System wording: 'Retained entries', 'State tags show only locations explicitly recorded on events'.",
     "The page is plain text rows with no map or pictures."
    ],
-   "status": "to do",
-   "final": 2
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/graphics-round32.md)",
+   "after": "screens/after/history-world.webp"
   },
   {
    "id": "news-citizen",
@@ -2595,7 +2747,10 @@
     "The editors' note says one quarter is not a trend, but the story compares a full year",
     "The name recognition chart further down is a nearly flat line on a 0 to 100 scale in a very tall box"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: blank cream beside the Capitol notebook; the name recognition chart is a flat line near 0.",
+   "after": "screens/after/news-citizen.webp"
   },
   {
    "id": "news-president",
@@ -2608,7 +2763,10 @@
     "Blank paper under the right column on the full page",
     "Tall approval chart shows only a flat line"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the lead story is a single short sentence with empty space under it beside the map, so the front page feels thin.",
+   "after": "screens/after/news-president.webp"
   },
   {
    "id": "news-year4",
@@ -2622,7 +2780,10 @@
     "The lead story is one sentence with a gap beneath it",
     "The state seat vote 24-7 breaks across two lines in the list"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: a one-sentence lead leaves a gap beside the photo.",
+   "after": "screens/after/news-year4.webp"
   },
   {
    "id": "press-led",
@@ -2738,7 +2899,10 @@
     "At 1280 the text and chart are cut off",
     "Blank paper under the right column on the full page"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: opening the story shows no more text than the front page did — one sentence — so \"opening\" it gives the reader nothing new except a small facts box further down.",
+   "after": "screens/after/press-story-open.webp"
   },
   {
    "id": "press-search-empty",
@@ -2787,7 +2951,10 @@
     "The lower page is a run of thin boxes saying none yet",
     "'Request seats' has two unlabeled boxes showing only a dash"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Older layout: seating chart, votes and leadership in balance.",
+   "after": "screens/after/old-legislature-0.webp"
   },
   {
    "id": "old-legislature-1",
@@ -2802,7 +2969,10 @@
     "'Division' is a British word for a roll call",
     "Committee chairs' names look like cramped gold buttons, and the Caucuses box is a tall empty panel"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Older layout: the last vote is one press away.",
+   "after": "screens/after/old-legislature-1.webp"
   },
   {
    "id": "old-legislature-2",
@@ -2835,7 +3005,10 @@
     "Four 'Draft a bill' type prompts repeat the same message",
     "'Division' is a British word for a roll call"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-legislature-4.webp"
   },
   {
    "id": "old-office-0",
@@ -2850,7 +3023,10 @@
     "Raising money, with a filing deadline this quarter, is near the very bottom",
     "The map caption 'Elm Park lies in Ohio' only highlights the whole state"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Older layout: clear head, decisions first.",
+   "after": "screens/after/old-office-0.webp"
   },
   {
    "id": "old-office-2",
@@ -2901,7 +3077,10 @@
     "The lower page is many small cards of small text, with wasted space at the end",
     "At 1280 the race card is cut off"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Older layout: half its length; what is free stands open, what money buys is folded.",
+   "after": "screens/after/old-elections-0.webp"
   },
   {
    "id": "old-elections-2",
@@ -2916,7 +3095,10 @@
     "The Town halls 'Do it' button is out of line with the others",
     "'Do it' says nothing about what it does"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Older layout: likely opponent named before the primary.",
+   "after": "screens/after/old-elections-2.webp"
   },
   {
    "id": "old-elections-3",
@@ -2930,7 +3112,10 @@
     "Small orange capital text under the standings is hard to read",
     "The mini poll chart's labels are tiny"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Older layout: the race leads, then what to do.",
+   "after": "screens/after/old-elections-3.webp"
   },
   {
    "id": "old-state-nat1",
@@ -2979,7 +3164,10 @@
     "'6.2% GDP' should say 'of GDP'",
     "'Ohio is 39th highest of 50' is an awkward way to say it is among the lowest"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-economy-nat1.webp"
   },
   {
    "id": "old-energy-nat1",
@@ -2994,7 +3182,10 @@
     "'≈272 lives a year' next to air quality is not explained",
     "The long text block repeats the chart"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-energy-nat1.webp"
   },
   {
    "id": "old-justice-nat1",
@@ -3009,7 +3200,10 @@
     "The 55% re-arrest figure is given three times",
     "Flat trend lines under four of the six figures add nothing"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-justice-nat1.webp"
   },
   {
    "id": "old-history-nat1",
@@ -3023,7 +3217,10 @@
     "'Career is just beginning' appears twice",
     "The two cream cards are half empty"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-history-nat1.webp"
   },
   {
    "id": "old-shell-0",
@@ -3037,7 +3234,10 @@
     "The full page leaves the left column empty for its bottom third",
     "Office figures repeat the top bar"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-shell-0.webp"
   },
   {
    "id": "old-shell-2",
@@ -3051,7 +3251,10 @@
     "The count 8 on the green Office button is hard to read",
     "No Guide button in the top bar"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-shell-2.webp"
   },
   {
    "id": "old-executive-desk",
@@ -3066,7 +3269,10 @@
     "On the full page a lone seventh cabinet card leaves a hole and the right side is empty below the levers",
     "'The game then leaves that office empty' breaks the fiction"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/old-executive-desk.webp"
   },
   {
    "id": "unseen-01",
@@ -3075,7 +3281,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "Primary and rare campaign states read clearly.",
+   "after": "screens/after/unseen-01.webp"
   },
   {
    "id": "unseen-02",
@@ -3084,7 +3293,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-02.webp"
   },
   {
    "id": "unseen-03",
@@ -3093,7 +3305,9 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "to do",
+   "final": 2,
+   "note": "Tall empty answer cards; the answer-card change (PR 1120) must join first."
   },
   {
    "id": "unseen-04",
@@ -3102,7 +3316,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "Winning a primary now has its own card.",
+   "after": "screens/after/unseen-04.webp"
   },
   {
    "id": "unseen-05",
@@ -3111,7 +3328,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-05.webp"
   },
   {
    "id": "unseen-06",
@@ -3120,7 +3340,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-06.webp"
   },
   {
    "id": "unseen-07",
@@ -3129,7 +3352,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-07.webp"
   },
   {
    "id": "unseen-08",
@@ -3138,7 +3364,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-08.webp"
   },
   {
    "id": "unseen-09",
@@ -3147,7 +3376,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-09.webp"
   },
   {
    "id": "unseen-10",
@@ -3156,7 +3388,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-10.webp"
   },
   {
    "id": "unseen-11",
@@ -3165,7 +3400,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-11.webp"
   },
   {
    "id": "unseen-12",
@@ -3174,7 +3412,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-12.webp"
   },
   {
    "id": "unseen-13",
@@ -3183,7 +3424,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-13.webp"
   },
   {
    "id": "unseen-14",
@@ -3192,7 +3436,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-14.webp"
   },
   {
    "id": "unseen-15",
@@ -3201,7 +3448,9 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "to do",
+   "final": 1.5,
+   "note": "Changes with the presidency work (PR 1052); score after it joins."
   },
   {
    "id": "unseen-16",
@@ -3210,7 +3459,9 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "to do",
+   "final": 2.5,
+   "note": "Changes with the presidency work (PR 1052); score after it joins."
   },
   {
    "id": "unseen-17",
@@ -3219,7 +3470,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "Clear once the wording matched the facts.",
+   "after": "screens/after/unseen-17.webp"
   },
   {
    "id": "unseen-18",
@@ -3228,7 +3482,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "A private talk fits whole at 1440 and 1280.",
+   "after": "screens/after/unseen-18.webp"
   },
   {
    "id": "unseen-19",
@@ -3237,7 +3494,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-19.webp"
   },
   {
    "id": "unseen-20",
@@ -3246,7 +3506,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-20.webp"
   },
   {
    "id": "unseen-21",
@@ -3255,7 +3518,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-21.webp"
   },
   {
    "id": "unseen-22",
@@ -3264,7 +3530,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "Special election dates and deadlines agree.",
+   "after": "screens/after/unseen-22.webp"
   },
   {
    "id": "unseen-23",
@@ -3273,7 +3542,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "Lawsuit card: four distinct answers with judge counts.",
+   "after": "screens/after/unseen-23.webp"
   },
   {
    "id": "unseen-24",
@@ -3282,7 +3554,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "Court seat: three nominees with faces and Senate counts.",
+   "after": "screens/after/unseen-24.webp"
   },
   {
    "id": "unseen-25",
@@ -3291,7 +3566,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-25.webp"
   },
   {
    "id": "unseen-26",
@@ -3300,7 +3578,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-26.webp"
   },
   {
    "id": "unseen-27",
@@ -3309,7 +3590,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-27.webp"
   },
   {
    "id": "unseen-28",
@@ -3318,7 +3602,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-28.webp"
   },
   {
    "id": "unseen-29",
@@ -3327,7 +3614,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-29.webp"
   },
   {
    "id": "unseen-30",
@@ -3336,7 +3626,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-30.webp"
   },
   {
    "id": "unseen-31",
@@ -3345,7 +3638,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-31.webp"
   },
   {
    "id": "unseen-32",
@@ -3354,7 +3650,10 @@
    "first": null,
    "worst": "",
    "others": [],
-   "status": "not photographed yet"
+   "status": "done",
+   "final": 3.5,
+   "note": "fresh reviewer, 2026-12-29 (docs/screens/reviews/batch2-A/B/C.md)",
+   "after": "screens/after/unseen-32.webp"
   }
  ]
 }

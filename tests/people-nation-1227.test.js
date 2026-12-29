@@ -88,6 +88,7 @@ test("Justice: five large stages and a weakest-link callout in words", async () 
     await p.evaluate(() => { tab = "Justice"; render(); }); await p.waitForTimeout(500);
     const r = await p.evaluate(() => ({ n: document.querySelectorAll(".cpj-s").length, fs: parseFloat(getComputedStyle(document.querySelector(".cpj-s b")).fontSize), call: (document.querySelector(".cpj-weak") || {}).textContent || "", top: document.querySelector(".cpj-row").getBoundingClientRect().bottom }));
     assert.equal(r.n, 5);
+    // 28px: the five stages became cream cards with a label over and a line under each figure (2026-12-29); 40px broke "Back within 3 years" onto two lines at 1280.
     assert.ok(r.fs >= 28, "stage value is large: " + r.fs);
     assert.ok(/Where it strains\S|Where it strainsNo part of the system/.test(r.call), "callout names the weakest link: " + r.call);
     assert.ok(r.top <= 760, "the flow is above the fold: " + r.top);

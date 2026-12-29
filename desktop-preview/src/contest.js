@@ -22,8 +22,8 @@ function natTide(n=G.n,yr=Y0()){const pp=n.pp||"R",un=cl((n.u-4.4)/1.1,-1,1.4),m
 // One plain sentence for the player: who the environment favors and by how much in this kind of race. Uses the same numbers as the vote model.
 function tideNote(k="seat",n=G.n,yr=Y0()){const td=natTide(n,yr),pts=td.s*(TWS[k]||.45),to=td.pp==="R"?"Democrats":"Republicans",wh=td.pp==="R"?"Republicans":"Democrats",
  race=k==="pres"?"presidential":k==="gov"?"governor’s":k==="uss"?"Senate":k==="ush"?"House":"legislative";
- if(pts<.25)return`The national environment is about neutral for a ${race} race this year. It moves with unemployment and the national mood, and turns against the ${wh} (who hold the White House) in midterm years.`;
- return`Voters are leaning toward ${to} this year: about ${pts.toFixed(1)} point${pts.toFixed(1)==="1.0"?"":"s"} in a ${race} race, against the ${wh} who hold the White House. It moves with unemployment and the national mood, and it is stronger in midterm years.`}
+ if(pts<.25)return`The national environment is about neutral for a ${race} race this year. It moves with unemployment and the national mood${yr%4===2?`, and in a midterm year like this one it turns against the ${wh}, who hold the White House`:""}.`;
+ return`Voters are leaning toward ${to} this year: about ${pts.toFixed(1)} point${pts.toFixed(1)==="1.0"?"":"s"} in a ${race} race, against the ${wh} who hold the White House. It moves with unemployment and the national mood${yr%4===2?", and it is stronger in a midterm year like this one":""}.`}
 const totPop=()=>Object.values(G.S).reduce((a,s)=>a+s.pop,0),A_=x=>2.2*Math.log10(1+x);
 // "seat" selects the held district. Rules follow the contest's recorded
 // chamber, even after a loss has cleared the player's current office.
