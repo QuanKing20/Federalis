@@ -159,22 +159,31 @@ function ctMoot(id,reason){const C=CT();if(!C)return;
  C.pend=C.pend.filter(x=>!(x.src=="order"&&x.ord==id));
  for(const c of C.cs)if(c.ord==id&&c.st!="closed"){
   ctSet(c,c.provs.map(p=>p.i),"act");c.st="closed";c.end=G.n.q;c.res="moot";
-  const receipt=reason==="lapse"?"The emergency order lapsed and the case became moot.":"The order was revoked and the case became moot.";
+  const receipt=reason==="narrow"?"You narrowed the order and the lawsuit ended without a ruling.":reason==="lapse"?"The emergency order lapsed and the case became moot.":"The order was revoked and the case became moot.";
   for(const it of G.inbox||[])if(it.sub==="ctarg"&&it.cid===c.id&&it.st==="open"){it.st="expired";it.end=G.n.q;it.res=receipt}
   const s=G.sto.find(x=>x.id==c.sid);if(s){s.lines.push({q:dt(),t:receipt});s.st="done"}
  }}
 function ctMootAll(){}
+// Narrowing: the office that issued an order may rewrite it while the suit is pending. The old text is gone, so the case ends without a ruling (docs/research/narrowed-orders.md).
+// The order keeps half its reach, and the groups it pleased or angered take back half of that.
+const ctNarrowOrd=c=>{const o=!c.own&&c.src=="order"&&G.ex.ord.find(x=>x.id==c.ord);return o&&o.by===0&&o.l==exLv()&&o.st=="active"&&!o.nar&&c.provs.length&&c.provs.every(p=>typeof(ordP(o)||[])[p.i]?.d=="number")?o:null};
+function ctNarrow(c){const o=ctNarrowOrd(c);if(!o)return false;ctSet(c,c.provs.map(p=>p.i),"act");
+ for(const[sid,lid]of o.refs){const s=G.S[sid],L=s&&(s.laws||[]).find(x=>x.id==lid);if(L)for(const it of L.items){if(typeof it.p.d!="number"||it.st!="active"&&it.st!="pending")continue;const on=it.st=="active";if(on)PROV[it.p.t].off?.(s,it);it.p={...it.p,d:Number.isInteger(it.p.d)&&Math.abs(it.p.d)>9?Math.round(it.p.d/2):+(it.p.d/2).toFixed(3)};if(on)PROV[it.p.t].on?.(s,it)}}
+ o.nar=G.n.q;for(const g of o.g||[])if(G.grp[g[0]])G.grp[g[0]].rel=cl(G.grp[g[0]].rel-Math.round(g[1]/2),-100,100);
+ news(`${chN(o.l)} ${chief(o.l).nm} narrows an order: ${o.nm}`,`The new text does about half as much. ${c.pl} dropped the lawsuit, and no court ruled on the old version.`,undefined,chief(o.l));
+ ctMoot(o.id,"narrow");return true}
 const CTLATE={appeal:"The appeals judges are not known yet.",sc:"This ruling is final."};
 // ---- the player's choices in court
 function ctPlayerCase(c){const l=exLv();return c.own||c.sp===0||(l&&(c.src=="order"?(G.ex.ord.find(o=>o.id==c.ord)||{}).l==l:c.lv==l))}
 // After the first hearing the lawyers keep the line you chose. They come back once at most, and only when it has just lost.
 function ctAskAgain(c){if(!c.arg)return true;const lost=c.own?!(c.inv||[]).length:(c.inv||[]).length>0;if(!lost||c.asked)return false;c.asked=1;return true}
 function ctDefence(c,later){const l=exLv();if(!ctPlayerCase(c))return;if(later&&!ctAskAgain(c))return;const o=c.src=="order"?G.ex.ord.find(x=>x.id==c.ord):null,pred=o&&o.by!=0&&l&&chief(l).p!=(o.by&&who(o.by)?who(o.by).p:0);c.side=c.own?"pl":null;
- const bench=sitting(c.lv),cnt=m=>bench.filter(j=>j.me==m).length,jn=c.lv==="F"?"justices":"judges",opts=["text","purp","prec","def"].map(a=>({id:"a_"+a,l:`${ARGS[a]}: ${c.own?ARGN[a].toLowerCase():(ARGC[c.claim]||ARGC.ultra)[a]} (${argFit(c,a)>.7?"strong":argFit(c,a)>.4?"fair":"weak"} here; ${cnt(a)} of ${bench.length} ${jn})`}));if(pred&&!later)opts.push({id:"a_none",l:"Decline to defend your predecessor’s order"});
+ const bench=sitting(c.lv),cnt=m=>bench.filter(j=>j.me==m).length,jn=c.lv==="F"?"justices":"judges",opts=["text","purp","prec","def"].map(a=>({id:"a_"+a,l:`${ARGS[a]}: ${c.own?ARGN[a].toLowerCase():(ARGC[c.claim]||ARGC.ultra)[a]} (${argFit(c,a)>.7?"strong":argFit(c,a)>.4?"fair":"weak"} here; ${cnt(a)} of ${bench.length} ${jn})`}));if(ctNarrowOrd(c))opts.push({id:"narrow",l:"Narrow the order and end the lawsuit (1 slot)"});if(pred&&!later)opts.push({id:"a_none",l:"Decline to defend your predecessor’s order"});
  // Two suits over the same measure read identically otherwise; the docket number and filing quarter are what tells them apart on the desk.
  post("exec",{key:"ct"+c.id+":"+c.st,sub:"ctarg",cid:c.id,stage:c.st,t:`${later?"Appeal: ":"Lawsuit: "}${c.nm} · No. ${c.id}`,body:`${c.pl} challenges “${c.sub}”, arguing ${ctSays(c)}. Filed ${qlab(c.q)}. ${c.provs.length>1?`${c.provs.length} separate provisions are at issue and the court can strike some and keep others. `:""}${later?`${c.arg?`You argued “${ARGS[c.arg].toLowerCase()}”`:"Your side"} and lost${c.provs.length>1&&!c.own?` on ${c.inv.length} of ${c.provs.length}`:""}. ${c.st==="sc"?`The ${CTN(c.lv)} hears it next.`:"Three appeals judges hear it next."} You may keep that line or change it.`:`Judge ${c.judge.nm.replace(/^Judge /,"")} hears it first and ${JHOW[c.judge.me]}. If you win, your lawyers keep the same line all the way up.`}`,why:later?`${CTLATE[c.st]} An argument works best on judges who already think that way.`:`${c.src==="order"?"An order stands on the law behind it":"A law starts with the benefit of the doubt"}, and the claim here is ${ctSays(c)}. The number after each argument is how many of the ${CTN(c.lv)}’s ${jn} think that way, which matters if the case goes that far.`,opts,dl:Math.max(1,c.due-G.n.q),pri:5,mid:null})}
 function ctAct(it,oid,exp){const c=CT().cs.find(x=>x.id==it.cid),done=t=>{it.st=exp?"expired":"done";it.res=t;it.end=G.n.q};if(!c||c.st=="closed")return done("The case had already ended.");if(ctPromptStage(it,c)!==c.st){it.st="expired";it.end=G.n.q;it.res="That hearing had already ended.";return}
  if(!ctPlayerCase(c))return done("You no longer have authority over this case.");
+ if(oid=="narrow"){if(!ctNarrowOrd(c))return done("That order can no longer be narrowed.");if(G.cap<1){msg="Your schedule is full this quarter.";return}G.cap--;ctNarrow(c);return done("You narrowed the order. It does about half as much, and the lawsuit ended without a ruling.")}
  if(oid=="a_none"){c.nodef=1;c.arg="def";ctSet(c,c.provs.map(p=>p.i),"void");c.inv=c.provs.map(p=>p.i);ctClose(c,c.inv);const s=G.sto.find(x=>x.id==c.sid);if(s){s.lines.push({q:dt(),t:"The administration declined to defend its predecessor’s order; it was struck by consent."});s.st="done"}return done("You declined to defend the order; it was struck without a fight.")}
  const a=oid=="auto"?ctAuto(c):oid.slice(2);if(c.sp===0&&!c.own&&oid!="auto"&&G.cap>=1)G.cap--;c.arg=a;return done(`Your lawyers will argue: ${ARGN[a].toLowerCase()}.`)}
 function ctFile(o){const ord=o.ord?G.ex.ord.find(x=>x.id==o.ord):null;return ctOpen({...o,own:1},ord)}

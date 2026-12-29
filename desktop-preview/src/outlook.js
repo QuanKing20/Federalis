@@ -89,6 +89,7 @@ const CXL={
  "frc/0:deploy":"Push the rival back with force. It costs billions, wears on readiness and starts the 60-day clock with Congress.","frc/0:sanction":"Squeeze the rival without troops. Prices rise at home, and allies like it less.",
  "frc/0:talks":"Calm things down and keep allies close. It works better the more they trust you.","frc/0:intel":"Find out whether the reports are right before you act. The crisis grows while you wait.",
  "exec/ctarg:a_text":"Tell the judges the words of the law allow it. Works best on judges who read the text closely.","exec/ctarg:a_purp":"Tell the judges what the law is for and what happens without it. Works best on judges who weigh results.",
+ "exec/ctarg:narrow":"Give up half of the order so the suit ends now. No judge rules on it, for you or against you.",
  "exec/ctarg:a_prec":"Tell the judges that earlier rulings point your way. Works best when the court has ruled on this before.","exec/ctarg:a_def":"Tell the judges this is a choice for elected officials and experts. Works best on judges who are slow to overrule them.",
  "exec/adr:none":"Promise nothing. No one can say next year that you failed to deliver.",
  "exec/probe:coop":"Limit the damage if the department did something wrong.","exec/probe:stone":"Keep the papers private. If the department did something wrong, this costs you the most.","exec/probe:fire":"Get ahead of the report. If the department is cleared, you removed someone for nothing.",
