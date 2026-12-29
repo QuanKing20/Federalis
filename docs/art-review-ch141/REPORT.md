@@ -21,16 +21,22 @@ All 140 pilot files and all 70 files of the ten repaired people are in the game 
 | cast267 | small flaw | c: hoop earring appears once, with a gold speck in the hair. Hair dark at 75+. Close to cast047 and new09. |
 | new09 | small flaw | Paintings fine. Large posters c and d: heavy mouth folds; d has a dark speck above the hair. |
 | new23 | small flaw | Shirt missing at f and a, then present. Poster d: pale hole by the jaw; d and e: fuzzy smear on top of the hair. Very close to cast131 and cast251. |
-| pilot3004 | small flaw | Close to pilot3020 and civic4301 in face; moustache and glasses keep them apart. Poster a: dark patch over the lip. |
+| pilot3002 | small flaw | 35-44 and 45-54 look almost the same. |
+| pilot3003 | small flaw | 35-44 and 45-54 look almost the same. |
+| pilot3004 | small flaw | Close to pilot3020 and civic4301 in face; moustache and glasses keep them apart. Poster a: dark patch over the lip. 35-44 and 45-54 look almost the same. |
 | pilot3005 | small flaw | g: near-black brows with white hair. Close to studio2043 in face; hairstyle keeps them apart. |
-| pilot3011 | small flaw | f and g: near-black brows with white hair. Close to studio2023 (both low bun). |
+| pilot3006 | small flaw | 35-44 and 45-54 look almost the same. |
+| pilot3010 | small flaw | 35-44 and 45-54 look almost the same. |
+| pilot3011 | small flaw | f and g: near-black brows with white hair. Close to studio2023 (both low bun). 35-44 and 45-54 look almost the same. |
+| pilot3013 | small flaw | 35-44 and 45-54 look almost the same. |
+| pilot3014 | small flaw | 35-44 and 45-54 look almost the same. |
 | pilot3015 | small flaw | Posters d and e: stray gray-purple smudge at the right edge beside the hair. |
-| pilot3016 | small flaw | d looks about 38 for 45-54; dark brows with white hair at f and g. |
+| pilot3016 | small flaw | d looks about 38 for 45-54; dark brows with white hair at f and g. 35-44 and 45-54 look almost the same. |
 | pilot3017 | small flaw | Very close to studio2030: same short curls and round glasses. |
 | pilot3019 | small flaw | Posters c to g: the gold wreath pin turns into a white laurel that looks like a clothing brand logo. |
 | pilot3020 | small flaw | c and d look too young for 35-54. Close to pilot3004 and civic4301. |
 
-**Fine (9):** pilot3001, pilot3002, pilot3003, pilot3006, pilot3007, pilot3009, pilot3010, pilot3013, pilot3014.
+**Fine (3):** pilot3001, pilot3007, pilot3009.
 
 Per-stage verdicts, ages and hashes are in `in-game-check-1229.json`. No game file was changed.
 
