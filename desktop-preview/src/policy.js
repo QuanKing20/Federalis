@@ -163,7 +163,12 @@ PROV.housing={sup:"full",stat:(s,p)=>p.units/((p.len||16)/4)*p.cost/pp(s),lean:(
   const hh=pp(s)/2.5,rate=p.units/(p.len/4)/hh;if(rate>.015)return`${(rate*100).toFixed(1)}% of the housing stock a year exceeds realistic construction capacity (max 1.5%)`;return null},
  tk(s,it,X,rat,P){const p=it.p,rt=it.rt,qa=rt.qa++,yrs=p.len/4,hh=P/2.5;rt.pipe=rt.pipe||[0,0,0,0];
   const cap=cl(1-.06*(s.reg-5),.4,1.3),uc=p.cost*(1+.05*(s.reg-5)),st=qa<yrs*4?p.units/(yrs*4)*cap*(1-rPower(.5,qa+1))*rat:0,done=rt.pipe.shift();rt.pipe.push(st);
-  X.hb+=1.2*done/hh;X.cost+=st*uc*4/P;X.adm+=st*uc*4/P*.04;rec(it,"started",st);rec(it,"homesCompleted",done);rec(it,"spent",st*uc);it.out.unitCost=Math.round(uc)},
+  X.hb+=1.2*done/hh;X.cost+=st*uc*4/P;X.adm+=st*uc*4/P*.04;rec(it,"started",st);rec(it,"homesCompleted",done);
+  // Book each construction charge in cents for the report. Keep the
+  // full-precision cost and fractional starts in the simulation above.
+  if(st>0)it.out.spent=(Math.round((it.out.spent||0)*100)+Math.round(st*uc*100))/100;
+  else if(it.out.spent==null)it.out.spent=0;
+  it.out.unitCost=Math.round(uc)},
  msg:(p,s,A,B)=>`Construction runs ${(p.len)/4} years with a 1-year build lag; stricter regulation slows and raises the cost of building. Housing cost ratio ${sg(B.h-A.h)} over the window.`};
 PROV.bracket={sup:"partial",note:"income distribution approximated (lognormal); behavioral response works through investment",
  stat:(s,p)=>-p.d/100*y(s)*(s.$fed?FB.inc:RF.inc)*brSh(s,p),lean:p=>Math.sign(p.d)*.5,
