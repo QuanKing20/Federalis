@@ -11,7 +11,7 @@ test("a colleague's request names one provision, not the whole bill", () => {
 test("explainers that repeat a screen are short", () => {
   assert.ok(words(between("stories.js", "Calling works", "\",dl:3")) <= 36, "constituent case explainer");
   assert.ok(words(between("drafting.js", "Taxes, credits, housing", "</p>")) <= 36, "drafting help");
-  assert.ok(words(between("ui.js", "Not a law you passed", "</p>")) <= 28, "rules-in-force note");
+  assert.ok(words(between("ui.js", "current tax rates, wage floor and terms of office", "</p>")) <= 28, "rules-in-force note");
   // the letter explainer is built from the situation: measured as the player reads it, plain and at its longest
   const g = require("../tools/qa/play/preview-load").previewLoader()(); g.run(`MN.on=0;newGame({st:"OH",pt:"R",sd:3,nm:"QA",start:"office",age:44});G.intro=0`);
   assert.ok(words(g.run(`plSays("hou",G.con[0])`)) <= 20, "letter explainer"); g.run(`for(const i of [0,1])mkDeal({k:"pledge",by:"me",mid:0,cid:G.con[i].id,iss:"hou",t:"x",due:G.n.q+6});closeDeal(G.dl[G.dl.length-1],false,"x")`);

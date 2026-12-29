@@ -43,13 +43,14 @@ test("buttons on the bill page show hover and a keyboard focus ring", async () =
     assert.ok(f.st !== "none" && f.w >= 2, "focus ring on " + JSON.stringify(f));
   } finally { await browser.close(); }
 });
-test("1280: the analysis stacks below the bill", async () => {
+// It used to stack below the bill at this width. Since the every-screen rework the two stand side by side here too, so the answer is on screen when Analyze is pressed.
+test("1280: the analysis sits beside the bill", async () => {
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const p = await open(browser, 1280);
     await p.evaluate(() => { an(); }); await p.waitForTimeout(500);
     const g = await geo(p);
-    assert.ok(g.a.t >= g.e.b - 2, `analysis top ${g.a.t} is below the bill bottom ${g.e.b}`);
+    assert.ok(g.a.l >= g.e.r - 2 && g.a.t >= 0 && g.a.t < 400, `analysis (left ${g.a.l}, top ${g.a.t}) is beside the bill (right ${g.e.r}) and in view`);
   } finally { await browser.close(); }
 });
 test("keyboard still edits the bill and a saved draft still loads", async () => {

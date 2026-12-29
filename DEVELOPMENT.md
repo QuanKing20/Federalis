@@ -6,6 +6,38 @@
 
 - The state minimum ages (`LEGAGE`, `GOVAGE`) apply to the player in new careers. A career begun before them (`G.cal` below 3) keeps the earlier 21 and 25 wherever the law asks for more (`plMin` in campaign.js), so nobody is barred from a race that was open the day before. The office card states the law and says so.
 
+## 2026-12-29: every screen, up to 112 of 218 (`claude/project-thread-glmreb`)
+- Nation: six cards for the chosen state beside home, counted from the nearer end; the map is colored by rank. Press: a page is read before it is compared, the story list spans the page, and "National edition" is for a President. Chamber: plain words, a bill's own sheet ("Work on this bill") folds what is not needed now.
+- Meetings: in a small window (778 wide) the portrait stays beside the talk, small, so the answers are on screen without scrolling.
+- Energy: the control-room painting is no longer brightened, because the figures now sit straight on the page; the test says so. The note under the mix again gives the date the data was read.
+- Joined with the shared line at f4e4c0c5c: its runoffs, term limits, group letters and later bill ideas, with this branch's layout and shorter wording.
+- Known: "$200,000 each" is cut in a colleague's file; two bills can share a title; the top bar drops the role line at 1280.
+- Tests: `nation-press-chamber-1229`, `launcher-meeting-view-1231` (now also 778x745).
+
+## 2026-12-29: every screen, up to 74 of 218 (`claude/project-thread-glmreb`)
+- Economy: `cpEconSrc(sub)` in elections.js gives the head of each of the three pages (state, nation, budget); the chart opens on the measure that moved most, never stretches a tiny change, and the old duplicate strips are gone.
+- Energy and Justice: title and page buttons share one line; a headline from the model comes first; ready bills are cream cards; maps use `rankHeat` (color by rank). People who work in Washington open on the whole country (`usView()`).
+- Election night: Maine and Nebraska calls show their split, so the listed votes equal the totals. Advancing no longer stops for a visitor who will not mind.
+- Known: the game starts every state with the same bed occupancy, re-arrest and police figures; the comparison says so in one line instead of showing three rows of zeros.
+
+## 2026-12-29: every screen, up to 46 of 218 (`claude/project-thread-glmreb`)
+
+- Elections (`raceview.js`): without a campaign the page opens on one next step (`rkNext`: petition, filing, fee, or the wait until the next chance); while a race runs, the head to head and the campaign come first and "leave this race" last. The road ahead puts the seat you hold, then the nearest and smallest office, first (`cpRoadH`), and says "Not while you are governor" instead of "Within reach".
+- Wrong before: `calNext("uss")` gave a sitting senator the other seat's year; a sitting President's recognition drifted to about 55% (`FAME_PRES`, source in docs/research/campaign-money.md); petition costs were off by the campaign-money factor; the primary bar drew 46.5% against 30% as if they made the whole; committee seats in a person's file carried an invented date.
+- The other party's likely candidate gets a painting before the primary, as long as paintings are in stock (`castKnown`).
+- A routine save reports itself in the side menu's foot and no longer pushes the page down.
+- Drafting, Laws, private meetings, older Nation maps and the Dispatch side menu: see docs/SCREEN-CHECKLIST.md for what each one still lacks.
+- Tests: `launcher-screens-batch3-1229`, `launcher-screens-batch4-1229`.
+## 2026-12-28: every screen, first nine (`claude/project-thread-glmreb`)
+
+- docs/SCREEN-CHECKLIST.md lists every known screen with a picture, a score and its worst problem; it is made from docs/screens/checklist.json by `node tools/qa/screens/checklist.js`. `tools/qa/screens/tour.js` takes the pictures through the real launcher. A screen is done only with an after picture and 3 or more from a reviewer who did none of the work.
+- Press: a search with no result was cream text on cream paper. It now names the search and what it read, and one button clears it (`emptyH` in media.js). While a search is on, the title band is slim so the answer is in view in a low window.
+- Chamber, "Printed daily calendar" (was "M2 · Order Paper"): dark ink again, visible selected tab, names as links, one way to start a bill. US words in all layouts: roll call, not division. A bill that has passed the other chamber says so (`standing` in legview.js), and its progress strip names the chamber it is in (`stages` in screens.js).
+- Page designs window (Alt+G): plain words, a line under every choice, both buttons always in sight, no developer text. All options and the copy of older careers are kept (install.js).
+- Save or load: a file that will not open is named at the top in a red box with the next step (`loadNoteH` in menu.js).
+- Older Office layouts, day sheet and authority board: one matter is open on paper and the others are one line each (`dkStack` in deskview.js), as on the triage desk; in a low window the decision comes right under the name.
+- Wait screen (`saveBrowserBusyH`, `SB_WAIT` holds the words for every reason to wait), the player's own file (`proMeH`; a citizen who never held a seat is not called elected), and private meetings (`convoH`: first on the page, poster, facts, answers as cards; `CVNOTE` says what an answer does and must match `cvAct`). A colleague who leans Yea is no longer asked to keep quiet about a no they never gave.
+- Tests: `launcher-screens-batch2-1228`, `launcher-screens-batch1-1228`. Known limit: some design choices now look the same as each other, and the window says so.
 ## 2026-12-28: posters on every page, and plain words for a veto
 
 - Every main page, meetings, signing sheets, election night and the quarter report were looked at at 1706x919 with the campaign posters on. Four things clashed and were fixed: members without a face now have a pale initials card in the poster colors (`castPlate` carries `data-pp`; the paintings setting keeps the dark card), two people at odds share a story picture half and half, coin-size faces zoom to the face, and names on People no longer touch the faces.
