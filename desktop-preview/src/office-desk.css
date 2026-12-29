@@ -104,7 +104,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 }
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_) .arrival .ar-close{white-space:nowrap!important;flex:none!important}
 /* In a smaller window the ticks already say what was filed, so the button keeps its place on the same line */
-@media(min-width:700px) and (max-width:1250px){
+@media(min-width:700px) and (max-width:1275px){
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_) .arrival .ar-step.ar-wide>div>.fdd{flex:1 1 150px!important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_) .arrival .ar-step.ar-wide>div>.fdd>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_) .arrival .ar-lede{max-width:none!important}
@@ -114,7 +114,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 /* First day: the count reads easily, the hint stands beside the issues, and one gold button leads each step */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_) .arrival .ar-chips-head small{font-size:14px!important;color:#f0e4c4!important;opacity:1!important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_) .arrival .ar-step .big.alt{background:#1b2a35!important;color:#fff8e4!important;border:1px solid #8f9ba4!important}
-@media(min-width:1251px){
+@media(min-width:1276px){
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_) .arrival .ar-step.ar-wide>div>.fdd>span{margin-right:auto!important;text-align:left!important;padding-left:4px!important;white-space:nowrap!important;letter-spacing:0!important;font-size:14px!important}
 }
 /* With three issues ticked, the ticks say what was filed; the sentence stays for a screen reader */
@@ -127,4 +127,8 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_) .arrival .ar-step.ar-wide{min-height:148px!important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_) .arrival .ar-step.ar-wide>div{align-content:flex-start!important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_) .dk-list:has(+.dk-main .dk-clear)+.dk-main .dk-powers{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(min-width:900px) and (max-width:1000px){
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_) .arrival .ar-step.ar-wide{min-height:130px!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_) .arrival .ar-step.ar-wide>div{align-content:flex-start!important}
 }
