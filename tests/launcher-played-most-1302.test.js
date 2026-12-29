@@ -99,6 +99,18 @@ test("People, Office, Chamber and Elections: short lists, faces, folds", { timeo
       const r = await p.evaluate(() => rkLog([{ t: "Pat Vasquez (Senior colleague) endorsed you", q: "Q1 2028" }, { t: "Pat Vasquez endorsed you", q: "Q4 2027" }]).map(x => x.t));
       assert.deepEqual(r, ["Pat Vasquez endorsed you"]);
     });
+    await t.test("a governor's closed offices are one short list, and the viability block stays in one column", async () => {
+      const r = await p.evaluate(() => { newGame({ st: "MI", pt: "D", sd: 21, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); setExec("gov", G.me, "defeated"); G.me.tm = 1; G.off = 1; syncSeat(); G.camp = null; G.inbox = []; CD.sel = null; tab = "Elections"; render(); const m = document.querySelector("main.view"), k = m.querySelector(".cdp-keep"), rects = k ? k.getClientRects().length : 0; const offs = [...m.querySelectorAll(".cdp-offs button")]; offs[0].click(); const pressed = document.querySelectorAll('.cdp-offs button[aria-pressed="true"]').length; return { cards: m.querySelectorAll(".candidacy-grid > *").length, offs: offs.length, rects, pressed, all: CDO.length }; });
+      assert.equal(r.cards + r.offs, r.all, "no office is lost"); assert.ok(r.offs >= 3); assert.equal(r.rects, 1); assert.equal(r.pressed, 1);
+    });
+    await t.test("People says what to do first, and hides the relationship column until there is a relationship", async () => {
+      const r = await p.evaluate(async () => { const wait = () => new Promise(f => setTimeout(f, 400)); newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "office" }); tab = "People"; render(); await wait(); const w = document.querySelector(".r80-ws"), n = w.querySelector(".r80-next"), vis = () => [...document.querySelectorAll(".r80-row .r80-rel")].filter(x => x.offsetWidth).length, a = { t: n.innerText, none: vis() }; const lead = G.leg.find(m => !m.P); remember(lead, "kept", 3, "kept a promise"); render(); await wait(); a.some = vis(); [...document.querySelectorAll(".r80-next button")][0].click(); await wait(); a.opened = !!(document.querySelector(".r80-ws .dossier, .dossier, .r80-ws[data-mode=drawer], .pf-in") || G.pro || PRO); return a; });
+      assert.match(r.t, /Open a row to read their file/); assert.match(r.t, /Start with the/); assert.match(r.t, /Find a mentor/); assert.equal(r.none, 0); assert.ok(r.some > 0, "the column comes back"); assert.ok(r.opened);
+    });
+    await t.test("a citizen reads who holds the home seat by name, once the lean is written one way", async () => {
+      const r = await p.evaluate(() => { for (let sd = 1; sd < 40; sd++) { newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "citizen" }); if (!distOf("seat", 2028).startsWith(G.me.dst.nm)) break; } const own = G.leg[0]; return { s: citSeatSay(G.me.dst, 2028), own: own.nm, news: G.news.map(n => n.b).join(" ") }; });
+      assert.ok(r.s.includes(r.own)); assert.doesNotMatch(r.s, /Someone else/); assert.match(r.s, /leans (D|R)\+\d+/); assert.ok(r.news.includes(r.own + " ("));
+    });
     assert.deepEqual(errs, []);
   } finally { await b.close(); g.server.close(); }
 });

@@ -146,7 +146,7 @@
     const sel = bar.querySelector("#people-sort");
     if (sel && !sel.querySelector('option[value="cool"]')) { for (const [v, t] of [["cool", "Coolest first"], ["recent", "Most recent dealing"]]) { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.append(o); } }
     const grid = el("div", "r80-grid");
-    grid.innerHTML = `<aside class="r80-rail" aria-label="Leadership, committees and wings" data-r80-dyn="rail"></aside><section class="r80-main" aria-label="Colleagues"><div class="r80-head"><p class="r80-status" id="r80-status" role="status"></p><div class="r80-cols" role="group" aria-label="Sort the roster"></div></div><ul class="r80-list" role="list" data-r80-dyn="rows" aria-label="Roster"></ul></section><aside class="r80-doss" aria-label="Pinned dossier"><div class="r80-dossbody" data-r80-dyn="doss"></div></aside>`;
+    grid.innerHTML = `<aside class="r80-rail" aria-label="Leadership, committees and wings" data-r80-dyn="rail"></aside><section class="r80-main" aria-label="Colleagues"><div class="r80-head"><p class="r80-status" id="r80-status" role="status"></p><div class="r80-next" data-r80-dyn="next"></div><div class="r80-cols" role="group" aria-label="Sort the roster"></div></div><ul class="r80-list" role="list" data-r80-dyn="rows" aria-label="Roster"></ul></section><aside class="r80-doss" aria-label="Pinned dossier"><div class="r80-dossbody" data-r80-dyn="doss"></div></aside>`;
     const layout = dir.querySelector(".people-layout"), side = layout && layout.children[1];
     const ledger = el("section", "r80-ledger"); ledger.setAttribute("aria-label", "Relationship ledger"); if (side) ledger.append(side);
     ws.append(bar, grid, ledger); dir.append(ws); dir.dataset.r80Mounted = "1"; ws.dataset.r80Fresh = "1";
@@ -237,6 +237,10 @@
     // the band above the list belongs to the chamber that is open, also after a tab switch that keeps the page
     const band = document.querySelector("header.scene > .people-band"); if (band && band.dataset.band !== d.ch && typeof peopleBandH === "function") { const h = peopleBandH(d.ch); if (h) band.outerHTML = h; }
     set("rail", railHtml(d));
+    // what to do here: open a file, and the two first people worth it
+    const mine = chOf(G.me) === d.ch, met = d.all.some(m => history(m) > 0 || m.rv), lead = who(d.ld.lead), cands = mine && !(G.me.al && G.me.al.mt) && typeof mtCands === "function" && G.n.q - (((G.me.al || {}).mq) == null ? -9 : G.me.al.mq) >= 4 ? mtCands() : [];
+    ws.dataset.norel = String(!met);
+    set("next", `<span>Open a row to read their file${G.off >= 0 || G.me.cit ? " and ask for a meeting" : ""}.</span>` + (lead && !lead.P && !history(lead) ? `<button type="button" class="s" onclick="S80open(${lead.id})">Start with the ${safe(String(LEADN[d.ch] || "leader").replace(/^Majority Leader$/, "majority leader"))}</button>` : "") + (cands.length ? `<button type="button" class="s" onclick="document.getElementById('wr-card').scrollIntoView({block:'center'})">Find a mentor</button>` : ""));
     const c = cnt(d.L);
     set("dist", `<small>Showing</small>${splitBar(c)}<small>${c.D} D · ${c.R} R${c.I ? " · " + c.I + " I" : ""}</small>`);
     ws.querySelectorAll("[data-r80-hist]").forEach(b => { const v = String(b.dataset.r80Hist === S.hist); if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v); });
@@ -257,7 +261,7 @@
     stopFill(); const tok = fillSeq;
     let pendingFocus = null;
     const shown = d.L.slice(0, capN(d, sel)), rest = d.L.length - shown.length;
-    const moreH = rest ? `<li class="r80-more"><button type="button" data-r80-all>Show the other ${rest}</button><small>Or search by name above. A member’s portrait appears once you deal with them.</small></li>` : "";
+    const moreH = rest ? `<li class="r80-more"><button type="button" data-r80-all>Show the other ${rest}</button><small>Or search by name above. Some members have no portrait yet. Everyone you deal with gets one.</small></li>` : "";
     if (!d.L.length) { setFast(false); rows.innerHTML = `<li>${emptyHtml(d)}</li>`; }
     else if (fresh) { setFast(false); rows.innerHTML = shown.map((m, i) => rowHtml(m, d.ch, sel, i)).join("") + moreH; }
     else {
