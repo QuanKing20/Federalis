@@ -24,3 +24,8 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_) .sty.sty-few>.sty-body>.sty-pane{margin:0!important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_) .sty.sty-few>.sty-body{gap:0!important}
 }
+/* From 1100 px the list gives its room to the words: before the player has dealings a sixth column stood empty while "Chair, Infrastructure" broke inside the word at 1706 px (the groups and the file stand beside the list from 1600). */
+@media (min-width:1100px){
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="People"]:is(main,#_#_#_#_#_#_#_#_#_) .r80-ws[data-norel="true"] :is(.r80-row,.r80-cols),html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="People"]:is(main,#_#_#_#_#_#_#_#_#_) .r80-ws[data-norel="true"] .r80-row.r80-row{grid-template-columns:48px minmax(0,1.25fr) 48px minmax(156px,.7fr) minmax(0,1.3fr)!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="People"]:is(main,#_#_#_#_#_#_#_#_#_) .r80-badge.r80-badge{overflow-wrap:normal!important;word-break:normal!important;white-space:nowrap!important}
+}

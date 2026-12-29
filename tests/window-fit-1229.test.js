@@ -1,5 +1,5 @@
 "use strict";
-// Windows under 900 px wide (small-window.css): the list on People starts high enough to be a list, and a second waiting story is in view on Stories.
+// Windows under 900 px wide (window-fit.css): the list on People starts high enough to be a list, and a second waiting story is in view on Stories.
 const nodeTest = require("node:test"), assert = require("node:assert/strict");
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
 const test = (n, f) => nodeTest(n, { skip: chromium ? false : "playwright is not installed", timeout: 120000 }, f);
@@ -32,5 +32,17 @@ test("Stories at 778x745: a portrait keeps its own room, and no words run over i
     await p.evaluate(() => { setExec("gov", G.me, "defeated"); G.off = 1; syncSeat(); for (let i = 0; i < 6; i++) { G.mm = []; tick(1); if (G.en) enClose(); } G.mm = []; }); await show(p, "Stories");
     const r = await p.evaluate(() => { const c = document.querySelector(".ch67-card.has-face"), f = c && c.querySelector(".ch67-face:not(.sty-pic)"), w = c && c.querySelector(".sty-why"); if (!f || !w) return null; const im = f.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(w); return [...t.getClientRects()].filter(q => q.top < im.bottom - 2 && q.bottom > im.top + 2 && q.left < im.right - 2 && q.right > im.left + 2).length; });
     assert.notEqual(r, null, "a story with a person's portrait is open"); assert.equal(r, 0, "lines of text over the portrait: " + r);
+  } finally { await b.close(); await g.close(); }
+});
+test("People from 1100 px up: no role breaks inside a word or leaves its column, before and after the first dealings", async () => {
+  const g = await openLauncher(), b = await chromium.launch();
+  try {
+    const p = await (await b.newContext({ viewport: { width: 1706, height: 919 } })).newPage(); await p.goto(g.url); await p.waitForTimeout(1200); await game(p, "office");
+    for (const met of [false, true]) {
+      if (met) await p.evaluate(() => { for (const m of members("SH").filter(m => !m.P).slice(0, 8)) { m.rel = 20; remember(m, "help", 12, "you helped them"); } });
+      for (const [w, h] of [[1706, 919], [1440, 900], [1138, 613]]) { await p.setViewportSize({ width: w, height: h }); await show(p, "People");
+        const r = await p.evaluate(() => [...document.querySelectorAll(".r80-row .r80-badge")].map(e => { const t = document.createRange(); t.selectNodeContents(e); return { t: e.textContent, lines: new Set([...t.getClientRects()].map(q => Math.round(q.top))).size, over: e.getBoundingClientRect().right > e.closest(".r80-role").getBoundingClientRect().right + 1 }; }));
+        assert.ok(r.some(x => x.t === "Chair, Infrastructure"), "the longest role is there"); assert.deepEqual(r.filter(x => x.lines > 1 || x.over), [], w + " met " + met); }
+    }
   } finally { await b.close(); await g.close(); }
 });
