@@ -140,7 +140,7 @@ function senAppDo(it,oid){const ch="USS",m=who(it.mid2),done=t=>{it.st=it.st=="e
  if(!G.gov||!G.gov.P||G.off!=1){ // the governorship changed hands before the player decided: the sitting governor fills the seat by the state's rule (mdSucceed), or a newcomer does
   const i=members(ch).indexOf(m);retire(m,"retired","Resigned from the Senate amid scandal");const sc=mdSucceed(m,ch),seat={st:m.st,dist:m.dist,cls:m.cls,dl:m.dl};
   if(sc){seatIn(members(ch),i,sc,seat,ch);if(sc.app)sc.w.appt=1;chron(sc.w,`${sc.how}, taking the Senate seat ${m.nm} left`);alog("vacancy",`${sc.w.nm} (${sc.w.p}) takes the Senate seat ${m.nm} vacated, ${sc.how}.`,{w:3,ids:[sc.w.id,m.id],st:G.home});news(`${sc.w.nm} named to the Senate`,`${sc.how.replace(/^./,c=>c.toUpperCase())}, to the seat ${m.nm} left.`,undefined,sc.w)}
-  else members(ch)[i]=Object.assign(nmem(m.dl,m.p),{st:m.st,dist:m.dist,cls:m.cls});IX=null;organize(ch);
+  else members(ch)[i]=seatNew(Object.assign(nmem(m.dl,m.p),{st:m.st,dist:m.dist,cls:m.cls}),ch);IX=null;organize(ch);
   return done("You left the governorship before you named a successor; your successor filled the seat.")}
  const j=oid&&/^c\d+$/.test(oid)?+oid.slice(1):0,pick=it.cands[j]||it.cands[0],w=who(pick.id),i=members(ch).indexOf(m);
  if(!w||w.out||i<0)return done("That seat is no longer open.");
