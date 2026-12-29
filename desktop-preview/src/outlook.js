@@ -120,6 +120,7 @@ const CXL={
  "frc/0:talks":"Calm things down and bring allies along. If the threat is real, talks buy time but do not end it.","frc/0:intel":"Find out if the first reports are right. The check may settle nothing, and tension grows while you wait.",
  "frc/1:auth":"Put it to a vote of the House and Senate. A yes ends the clock. A no costs you with voters, and you must then choose.","frc/1:own":"Keep the forces there without a vote. Voters will like it less as time passes, and Congress may cut defense money.",
  "frc/1:recall":"End the deployment and the dispute over it. Tension abroad rises, and allies trust you a little less.",
+ "exec/imp:defend":"Tell your side before the trial. It can win over a few of the people who decide if you keep your job.","exec/imp:quiet":"Say nothing and rest on your record. If two thirds vote against you, you are out of office.",
  "gra/0:inc":"Get a letter from their office to the county. They may say it is not their matter.","gra/0:ign":"Let others speak up. Without more support the cause may lose.",
  "grb/0:ign":"Keep your distance for now. The party moves on to other business.",
  "hou/0:sup":"Get more homes built, which takes years. This opens a draft for you to finish.","hou/0:cap":"Hold down rent increases by law. This opens a draft for you to finish.","hou/0:ign":"Spend nothing on it now. If prices keep climbing, voters hold it against you.",
