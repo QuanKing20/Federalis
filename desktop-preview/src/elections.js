@@ -542,6 +542,7 @@ function lawSponsorH(l, sz) {
 // "you need 15000 valid petition signatures and have 0 signatures" becomes "First collect 15,000 petition signatures"
 function cpNeed(bar) { const m = /^you need ([\d,]+) valid petition signatures/.exec(bar || ""); return m ? `First collect ${(+m[1].replace(/,/g, "")).toLocaleString("en-US")} petition signatures` : esc("First: " + String(bar || "").split(" (")[0]); }
 const CPLAD = ["seat", "ss", "ush", "uss", "gov", "pres"];
+const far1 = k => { try { return viab(k).s < .15; } catch (e) { return false; } };
 function cpRoadH() {
   const y0 = NEXTY(), ys = Array.from({ length: 10 }, (_, i) => y0 + i), held = cpHeld(), rows = [];
   // Someone in office moves up or stays: offices below the one they hold are not their next race. A President has nowhere higher to go.
@@ -563,7 +564,7 @@ function cpRoadH() {
     const wins = st == "held" && (k == "pres" || k == "gov") ? (k == "pres" ? 2 : govCap(G.home)) : 0; let had = Math.max(G.me.tm || 1, k == "pres" ? presTerms(G.me) : 0);
     if (wins) ys.forEach((y, i) => { if (!ups[i]) return; if (had >= wins) { capped[i] = true; if (k == "gov" && !govLife(G.home)) had = 0; } else had++; });
     const lim = st == "held" && (lg.perm || capped[0]);
-    rows.push({ k, exec, t: o.t, ups, st, lim, capped, tl, why: st == "held" ? (lim ? "You hold this office; the law bars another term" : wins && capped.some(Boolean) ? (k == "pres" ? "You hold this office; a President can win it twice, so a second win is the last" : `You hold this office; ${esc(sn(G.home))} allows ${wins == 1 ? "one term" : "two terms"}${govLife(G.home) ? "" : " in a row"}`) : tl && capped.some(Boolean) ? `You hold this office; ${sn(G.home)} limits members to ${nn(tl,"year")}` : "You hold this office") : st == "open" ? (k === "pres" ? "Open to you: your party’s primaries decide" : "Open to you") : st == "barred" ? "Barred by law" : st == "fix" ? cpNeed(lg.bar) : exec ? `Not while you are ${G.off == 2 ? "President" : "governor"}` : lg.bar ? esc("Cannot run yet: " + lg.bar.split(" (")[0]) : "Cannot run yet", full: lg.bar ? esc((st == "fix" ? "Within reach: " : "Cannot run yet: ") + lg.bar) : "" });
+    rows.push({ k, exec, t: o.t, ups, st, lim, capped, tl, why: st == "held" ? (lim ? "You hold this office; the law bars another term" : wins && capped.some(Boolean) ? (k == "pres" ? "You hold this office; a President can win it twice, so a second win is the last" : `You hold this office; ${esc(sn(G.home))} allows ${wins == 1 ? "one term" : "two terms"}${govLife(G.home) ? "" : " in a row"}`) : tl && capped.some(Boolean) ? `You hold this office; ${sn(G.home)} limits members to ${nn(tl,"year")}` : "You hold this office") : st == "open" ? (k === "pres" ? "Open to you: your party’s primaries decide" + (far1(k) ? ", and today it is a long shot" : "") : "Open to you") : st == "barred" ? "Barred by law" : st == "fix" ? cpNeed(lg.bar) : exec ? `Not while you are ${G.off == 2 ? "President" : "governor"}` : lg.bar ? esc("Cannot run yet: " + lg.bar.split(" (")[0]) : "Cannot run yet", full: lg.bar ? esc((st == "fix" ? "Within reach: " : "Cannot run yet: ") + lg.bar) : "" });
   }
   if (!rows.length) return "";
   // Too young today is not too young for good: from the first election the player is old enough for, the seat shows as one to qualify for.
