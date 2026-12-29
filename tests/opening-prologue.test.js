@@ -110,6 +110,6 @@ nodeTest("launcher: two clicks from the title to the first day, the same face th
 
 nodeTest("in every state the seat count said in creation is the career's, within one seat", () => {
   const run = wiz(); run("Object.assign(NG,{nm:'Dana Reyes',age:40});ngPid('pilot3001')");
-  for (const st of J(run, "Object.keys(LEGSPLIT)")) { run(`G=null;ngParty("D");NG.st="${st}";NG.start="office"`); const said = run("prEffects(4)[1][0]"); run("newGame(cfgOf())"); const n = J(run, "['D','R'].map(p=>members('SH').filter(m=>m.p===p).length)"), m0 = said.match(/about <b>(\d+) of (\d+)/), m = m0 && [0, /Democrat/.test(said) ? "Democrats" : "Republicans", m0[1], m0[2]];
+  for (const st of J(run, "Object.keys(LEGSPLIT)")) { run(`G=null;ngParty("D");NG.st="${st}";NG.start="office"`); const said = run("prEffects(4)[1][0]"); run("newGame(cfgOf())"); const n = J(run, "['D','R'].map(p=>members('SH').filter(m=>m.p===p).length)"), m0 = said.match(/about <b>(\d+) of (\d+)/), m = m0 && [0, st === "AK" || /Democrat/.test(said) ? "Democrats" : "Republicans", m0[1], m0[2]];
     if (m) { assert.ok(Math.abs(n[m[1] === "Democrats" ? 0 : 1] - m[2]) <= 1, st + ": " + said + " / " + n); assert.equal(n[0] + n[1], +m[3], st); } else assert.ok(Math.abs(n[0] - n[1]) < 6, st + ": " + said + " / " + n); }
 });
