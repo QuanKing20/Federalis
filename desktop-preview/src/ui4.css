@@ -2511,7 +2511,7 @@ html body main.view[data-screen="Legislature"] .lgx-biz-row .lgx-biz-main b{font
 html body main.view[data-screen="Legislature"] .lgx-biz-row .lgx-biz-main small{display:block;color:#c9d2da;font-size:.88rem;margin-top:2px}
 html body main.view[data-screen="Legislature"] .lgx-biz-row .lgx-btn.secondary{background:transparent;border:1px solid #ffffff40;color:#e8edf1}
 
-.arrival .ar-step .big.alt{background:transparent;color:#fff8e4;border:1px solid #ffffff66;margin-left:6px}
+.arrival .ar-step .big.alt{background:transparent;color:#fff8e4;border:1px solid #ffffff66;margin-left:0}
 .pro-gone{background:#7b8ca633 !important;color:#fff8e4 !important;border:1px solid #ffffff55 !important}
 /* Allies as faces: states stay readable (light on dark) when hovered, focused or pressed */
 html body .drawer[aria-label="Profile"] .pro-face{background:#ffffff12 !important;color:#fff !important}
@@ -3502,6 +3502,28 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-conte
 /* Election night: the frame grows with the result inside it, and the page scrolls; it used to stop short in a low window */
 html body .night.nv-a .nva-desk.nva-desk{height:auto!important;max-height:none!important;flex:0 0 auto!important;margin-block:auto!important}
 html body .night.nv-a.nv-a{align-items:safe center!important;align-content:safe center!important}
+
+/* Election night with three candidates: each column keeps its face, name and share inside itself. Then the runoff: who goes on, and the second count above the first. */
+.night.nv-a .nva-st-row:has(.nva-st:nth-of-type(3)){gap:12px}
+.night.nv-a .nva-st-row:has(.nva-st:nth-of-type(3)) .nva-st{flex-direction:column;gap:6px;text-align:center}
+.night.nv-a .nva-st-row:has(.nva-st:nth-of-type(3)) .nva-st-txt{align-items:center;max-width:100%}
+.night.nv-a .nva-stage .nva-st-row:has(.nva-st:nth-of-type(3)) .nva-st .nva-face{width:112px !important;height:112px !important}
+.night.nv-a .nva-stage .nva-st-row:has(.nva-st:nth-of-type(3)) .nva-st-pct{font-size:2.6rem}
+.night.nv-a .nva-st-row:has(.nva-st:nth-of-type(3)) .nva-st-name{font-size:1.25rem}
+.night.nv-a .nva-second{margin:0 0 12px;padding:14px 18px;text-align:center;border-radius:10px;background:#0b1722e6;border:1px solid #f0d28a88}
+.night.nv-a .nva-second h3{margin:4px 0;font:600 1.6rem/1.15 Georgia,serif;color:#fff3cf}
+.night.nv-a .nva-second p{margin:4px 0;font-size:1.05rem;color:#e6edf5}
+.night.nv-a .nva-second-row{display:flex;align-items:center;justify-content:center;gap:22px;margin:10px 0 6px}
+.night.nv-a .nva-second-row>div{display:flex;align-items:center;gap:12px;text-align:left}
+.night.nv-a .nva-second-row b{display:block;font:600 1.15rem/1.2 Georgia,serif;color:#fff8e4}
+.night.nv-a .nva-second-row small{font-size:.85rem;color:#d7e0ea}
+.night.nv-a .nva-second-h{margin:4px 0 6px;font:600 1.05rem Georgia,serif;color:#fff3cf}
+html body .night.nv-a .nva-result.nva-ro h3#broadcast-winner{font-size:clamp(2rem,3.4vw,3.1rem)!important;line-height:1.08!important}
+html body .night.nv-a .nva-result.nva-ro .nva-first{font-size:1rem}
+@media(max-height:820px){.night.nv-a .nva-stage:has(+.nva-second) .nva-st-row:has(.nva-st:nth-of-type(3)) .nva-st .nva-face{width:76px !important;height:76px !important}
+.night.nv-a .nva-stage:has(+.nva-second) .nva-st-row .nva-st-pct{font-size:2rem!important}
+.night.nv-a .nva-second{padding:8px 14px;margin-bottom:8px}.night.nv-a .nva-second .nva-face{width:40px !important;height:40px !important}.night.nv-a .nva-second-row{margin:4px 0}
+html body .night.nv-a .nva-result.nva-ro .nva-result-head .nva-face{width:104px !important;height:104px !important}html body .night.nv-a .nva-ro .nva-split{min-height:74px}html body .night.nv-a .nva-ro .nva-split i{padding:6px 8px;gap:2px}}
 .mp .pd-nb{white-space:nowrap}
 /* ---- Campaign posters on every page ----
    A member nobody has been cast as yet gets a printed card in the posters' own flat colors (PP_PAL in posters.js), so a list no longer switches between pale posters and dark plates. The paintings setting keeps the dark plate. */

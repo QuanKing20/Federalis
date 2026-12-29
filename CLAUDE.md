@@ -2,7 +2,7 @@
 
 > **Mandatory first read:** [Permanent owner directive and team handbook](docs/OWNER-DIRECTIVE.md). It governs team ownership, autonomous next assignments, costs, QA, artwork and communication. Existing technical invariants below remain in force. Where older milestone notes prohibit binary art or describe a procedural-only portrait engine, the approved curated painted portrait library is the specific exception; ChatGPT owns its integration. The owner authorizes evidence-gated merges (including main); spending and release approval remain owner-only. See the current handbook. Read the latest repository evidence rather than treating historical milestone notes as current implementation status.
 
-The owner has NO programming experience and a Claude Pro budget only. Act independently, keep explanations short, never add paid services/APIs, and always give plain "how to run it" steps for user-visible changes.
+The owner has NO programming experience and has a Claude Max plan (since 2026-12-28; it was Pro before). Do not cut work short or skip screens to save usage. Use the strongest model available for design decisions and final reviews. Several helpers may inspect and review at once, but only one may edit shared style files at a time. Act independently, keep explanations short, never add paid services/APIs, and always give plain "how to run it" steps for user-visible changes.
 
 ## Architecture (no build step; must work by double-clicking index.html)
 - `index.html` loads classic scripts (NOT ES modules — they break on file://) in this order:

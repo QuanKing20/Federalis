@@ -198,8 +198,12 @@ test("an election story reads as a newspaper and the numbers go to a Why-you-won
     assert.doesNotMatch(x.b, /Biggest factors|points, from your side|Circumstances:|[+−-]\d+\.\d \(/, "no spreadsheet text in " + x.h);
     assert.match(x.b, /won the .* race with (\d+\.\d% of the vote|\d+ electoral votes, despite finishing second in the popular vote)/);
   }
-  const h = JSON.parse(run(`JSON.stringify(G.news.filter(x=>x.rk&&G.rwl[x.rk]).map(x=>[x.h,pressWhyH(x)]))`)).find(a => a[1]);
-  assert.ok(h, "a front-page story gets the chart");
+  // A presidential race is won state by state and has no chart (career.js stores no terms for it), so the chart is looked for right after the 2030 race for governor.
+  let L = [];
+  for (const q of [15, 16, 17]) { const r = career("OH", 5, q); L = JSON.parse(r(`JSON.stringify(G.news.filter(x=>x.rk&&G.rwl[x.rk]&&G.rwl[x.rk].k!="pres").map(x=>[x.h,pressWhyH(x)]))`)); if (L.length) break; }
+  assert.ok(L.length > 0, "a race other than the presidential one was in the news");
+  for (const a of L) assert.ok(a[1], "no chart for " + a[0]);
+  const h = L[0];
   assert.match(h[1], /class="press-why"/);
   assert.match(h[1], /Why (you won|you lost|[A-Z][^<]* won)/);
   assert.match(h[1], /class="pw-row"/);
@@ -219,14 +223,17 @@ test("the road-ahead and career centerpieces draw real state without changing it
 });
 
 test("the editors' note on an election gives a view tied to the paper, and the road ahead honours term limits", () => {
-  const run = career("OH", 5, 24);
+  let run = null;
+  for (let sd = 5; sd < 25 && !run; sd++) { const r = career("OH", sd, 24); if (r("G.off===0&&G.me.hy&&G.me.hy[0]===6")) run = r; } // a member re-elected three times
+  assert.ok(run, "a career in twenty reached a fourth term");
   const lead = JSON.parse(run(`JSON.stringify(G.news.filter(x=>x.rk&&G.rwl[x.rk]&&G.rwl[x.rk].who)[0]||null)`));
   assert.ok(lead, "an election story exists");
   const her = run(`opinion("her",${JSON.stringify(lead)})`), dis = run(`opinion("dis",${JSON.stringify(lead)})`);
   assert.doesNotMatch(her, /On today’s lead|“/);
   assert.notEqual(her, dis, "a progressive and a conservative paper do not write the same note");
   const road = run(`(G.off=0,cpRoadH())`);
-  assert.match(road, /limits members to \d+ years/);
+  // six years served, so the term now running ends at eight: Ohio allows no other (Ohio Constitution, Article II, Section 2)
+  assert.match(road, /the law bars another term/);
   assert.match(road, /class="cp-dot cp-barred"/);
 });
 

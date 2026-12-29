@@ -16,7 +16,7 @@ test("when a kind has said everything, the next person gives their own name and 
 });
 test("the visitors of the first two years each arrive, speak and tell their job in their own way", () => {
   for (const sd of [14, 21]) {
-    const r = J(start(sd), `(()=>{const out=[];members("SH").forEach(m=>{if(!m.P)m.job=m.id%2?"attorney":"pharmacist"});for(let i=0;i<9;i++){const was=G.inbox.length;dlHello();for(const it of G.inbox)if(it.sub=="hello"&&it.st=="open"){out.push([it.body,it.mid]);it.st="done"}G.n.q++}return out.map(([b,id])=>{const m=who(id);return b.replace(m.nm,"X")})})()`);
+    const r = J(start(sd), `(()=>{const out=[];members("SH").forEach(m=>{if(!m.P)m.job=m.id%2?"attorney":"pharmacist"});for(let i=0;i<9;i++){const was=G.inbox.length;dlHello();for(const it of G.inbox)if(it.sub=="hello"&&it.st=="open"){const[a,b]=[it.mid,it.m2].map(i=>it.body.indexOf(who(i).nm+" ("));out.push([it.body.slice(a,b),it.mid],[it.body.slice(b),it.m2]);it.st="done"}G.n.q++}return out.map(([b,id])=>{const m=who(id);return b.replace(m.nm,"X")})})()`);
     assert.ok(r.length >= 5, "visitors: " + r.length); const arrive = r.map(b => /\) (.+?) “/.exec(b)[1]), said = r.map(b => /“(.+?)”/.exec(b)[1]);
     assert.equal(new Set(arrive).size, r.length, arrive.join("|")); assert.equal(new Set(said).size, r.length); assert.equal(r.filter(b => /before politics/.test(b)).length, 2, "two jobs in the chamber: two stories");
   }

@@ -33,7 +33,7 @@ function crewYield(l,f){const o=oo(),pk=((G.plat||[]).map(k=>OOG[k]).filter(Bool
  if(l.pr=="door"){const n=Math.round(70+f*230);ooOrg(.9*f);ooC("nid",2.0*f);if(typeof grCanCollect==="function"&&grCanCollect()){const g=grS();g.sig=(g.sig||0)+Math.round(n*.09)}t=crewV(l,[`${n0}’s teams reached about ${n} homes`,`${n0} ran three canvass nights and logged ${n} doors`,`about ${n} households heard from ${n0}’s volunteers`,`${n0}’s canvass covered ${n} homes and kept the lists current`])}
  else if(l.pr=="fund"){const a=Math.max(0,Math.round(.5+3*f));G.cash+=a;t=a?crewV(l,[`${n0}’s finance committee raised ${mny(a)}`,`a house party and a phone bank brought in ${mny(a)} for ${n0}’s committee`,`${n0} collected ${mny(a)} in small checks`]):`${n0}’s finance committee raised almost nothing`}
  else if(l.pr=="press"){const n=Math.max(0,Math.round(1+f*6));ooC("nid",1.6*f);ooC("fav",.7*f);t=crewV(l,[`${n} letters and op-eds from ${n0}’s team ran in local papers`,`${n0} placed ${n} pieces with local reporters and the weekly paper`,`${n0}’s team got your name into ${n} local stories`])}
- else{const g=G.grp[pk];if(g)g.rel=cl(g.rel+1.2*f,-100,100);ooC("nid",.4*f);t=crewV(l,[`${n0} kept up the ${GNAME(pk)} relationship`,`${n0} sat in on two ${GNAME(pk)} meetings for you`,`${n0} brought the ${GNAME(pk)}’s concerns back to you`])}
+ else{const g=G.grp[pk];if(g)g.rel=cl(g.rel+1.2*f,-100,100);ooC("nid",.4*f);t=crewV(l,[`${n0} kept up the ${GNAME(pk)} relationship`,`${n0} sat in on two ${GNAME(pk)} meetings for you`,`${n0} brought the ${ownOf(GNAME(pk))} concerns back to you`])}
  return t}
 function crewQuarter(){const c=crewS(),o=oo(),out=[];
  for(const l of [...c.ld]){
@@ -57,7 +57,7 @@ function crewRivalEnter(C){const c=G.me&&G.me.crew,r=c&&c.riv;if(!r||r.gone||r.r
  if((typeof ageOf==="function"&&ageOf(r.m)<21)||r.m.p!=G.me.p||(r.met&&r.str<9&&r.m.rel>=2))return null;const m=r.m;m.hi=Math.min(1,r.str/14);m.yrs=Math.min(Math.round(r.str/2),Math.max(0,ageOf(m)-21));m.cash=22+r.str*2.2;m.amb=.85;m.rsk=.55;m.loy=.5;
  if(C.hop[G.me.p].includes(m))return null;regCand(C,m);if(!C.hop[G.me.p].includes(m))C.hop[G.me.p].push(m);r.run=C.yr;C.log.unshift({q:G.n.q,t:`${m.nm}, ${m.job}, files against you in the primary`});alog("campaign",`${m.nm} challenges ${G.me.nm} in the primary`,{w:1,ids:[m.id]});return m}
 // ---- events
-function crewEv(){const c=crewS(),q=G.n.q;if(sxOpen().some(s=>s.k=="crw"))return;const open=k=>!(c.ev[k]!=null&&q-c.ev[k]<(k=="fight"?3:5)),W=[];
+function crewEv(){const c=crewS(),q=G.n.q;if(sxOpen().some(s=>s.k=="crw"))return;if(c.fu&&q>=c.fu.q)return crewBack();const open=k=>!(c.ev[k]!=null&&q-c.ev[k]<(k=="fight"?3:5)),W=[];
  const tired=c.ld.filter(l=>l.fat>=2.5);if(tired.length&&open("burn"))W.push(["burn",6,{i:tired[0].m.id}]);
  if(c.ld.length>=2&&open("feud")){const a=c.ld.slice().sort((x,y)=>x.loy-y.loy)[0],b=c.ld.find(x=>x!==a&&(x.pr!=a.pr));if(b)W.push(["feud",1.2,{i:a.m.id,j:b.m.id}])}
  const amb=c.ld.find(l=>l.amb>.6&&l.loy>=.45&&q-l.since>=3&&!l.asked);if(amb&&open("ask"))W.push(["ask",2.2,{i:amb.m.id}]);
@@ -67,14 +67,18 @@ function crewEv(){const c=crewS(),q=G.n.q;if(sxOpen().some(s=>s.k=="crw"))return
  if(crewRivalReady(c,q)&&q>=3&&oo().org>=4&&open("riv0"))W.push(["riv0",4,{}]);
  if(!W.length||rnd()>.55)return;let r=rnd()*W.reduce((a,x)=>a+x[1],0),w=W[0];for(const x of W){r-=x[1];if(r<=0){w=x;break}}
  const kd=w[0],d=Object.assign({kd},w[2]);if(kd=="riv0")crewRival();if(crewRivalStory(d)&&c.riv)d.rid=c.riv.m.id;c.ev[kd]=q;
- const t=sxMake("crw",G.home,{},d,crewWhy(d));t.t=d.tt=crewTitle(t);sxLog(t,t.why);sxAsk(t,0)}
+ const t=sxMake("crw",G.home,{},d,crewWhy(d));d.tt=t.t=crewTitle(t);sxLog(t,t.why);sxAsk(t,0)}
+// Someone from a neighborhood meeting comes back one quarter later: a person who liked what they heard wants to help, a person who did not wants an answer. c.fu is optional ({q, ok, me, pk}).
+function crewBack(){const c=crewS(),f=c.fu;delete c.fu;if(G.n.q-f.q>3)return;const free=PRGO.find(p=>!crewOf(p))||"door",v=crewMk("fri",free);v.job="a neighbor who was at the meeting on "+CATS[f.pk];if(f.ok)v.loy=Math.max(v.loy,.8);
+ const d={kd:"back",ok:f.ok?1:0,went:f.went,pk:f.pk,vol:v},t=sxMake("crw",G.home,{v:{k:"p",id:v.m.id,nm:v.m.nm}},d,crewWhy(d));d.tt=t.t=crewTitle(t);sxLog(t,t.why);sxAsk(t,0)}
+const crewRoom=x=>crewS().ld.length<crewMax()&&!crewOf(x.pr);
 // Rival receipts belong to a live organizer, not a retired candidate or their successor.
 // Old saves without rid retain their existing active rival until normal story expiry.
 const crewRivalStory=d=>["poach","forum","riv0"].includes(d.kd);
 function crewStoryRival(d){const r=G.me.crew&&G.me.crew.riv;return r&&!r.gone&&(d.rid==null||d.rid===r.m.id)?r:null}
 function crewLd(d,k){const c=G.me.crew,id=d[k||"i"];return c&&c.ld.find(l=>l.m.id==id)}
 function crewTitle(s){const d=s.d,l=crewLd(d),b=crewLd(d,"j"),r=G.me.crew&&G.me.crew.riv;
- return d.kd=="burn"&&l?`${l.m.nm} is worn out`:d.kd=="feud"&&l&&b?`${l.m.nm} and ${b.m.nm} are at odds`:d.kd=="ask"&&l?`${l.m.nm} wants more responsibility`:d.kd=="poach"&&l?`A rival is courting ${l.m.nm}`:d.kd=="forum"&&r?`${r.m.nm} goes after you at a public forum`:d.kd=="riv0"&&r?`${r.m.nm} is building a following`:d.kd=="fight"?"A neighborhood meeting you could shape":"From your crew"}
+ return d.kd=="burn"&&l?`${l.m.nm} is worn out`:d.kd=="feud"&&l&&b?`${l.m.nm} and ${b.m.nm} are at odds`:d.kd=="ask"&&l?`${l.m.nm} wants more responsibility`:d.kd=="poach"&&l?`A rival is courting ${l.m.nm}`:d.kd=="forum"&&r?`${r.m.nm} goes after you at a public forum`:d.kd=="riv0"&&r?`${r.m.nm} is building a following`:d.kd=="fight"?"A neighborhood meeting you could shape":d.kd=="back"?(d.ok?`${d.vol.m.nm} wants to help you`:`${d.vol.m.nm} is still waiting for an answer`):"From your crew"}
 function crewWhy(d){const c=G.me.crew,l=crewLd(d),b=crewLd(d,"j"),r=c.riv,dk=DK.find(k=>k.k==(G.me.dst&&G.me.dst.ar))||DK[1],PN2=l?PRG[l.pr].n.toLowerCase():"";
  if(d.kd=="burn"&&l)return`${l.m.nm}, ${l.job}, has run your ${PN2} for ${G.n.q-l.since} quarter${G.n.q-l.since==1?"":"s"} and looks it. ${crewSk(l)[0].toUpperCase()+crewSk(l).slice(1)} people burn out when nobody notices the work.`;
  if(d.kd=="feud"&&l&&b)return`${l.m.nm} says ${b.m.nm}’s ${PRG[b.pr].n.toLowerCase()} is taking the credit and the volunteers. ${b.m.nm} says ${l.m.nm} never returns calls. Both have asked you to settle it.`;
@@ -82,6 +86,7 @@ function crewWhy(d){const c=G.me.crew,l=crewLd(d),b=crewLd(d,"j"),r=c.riv,dk=DK.
  if(d.kd=="poach"&&l&&r)return`${r.m.nm} has offered ${l.m.nm} a place in their organization. ${l.m.nm} has not answered yet, and has come to tell you first.`;
  if(d.kd=="forum"&&r)return`At a neighborhood forum ${r.m.nm}, ${r.m.job}, called you an outsider who showed up when it was time to ask for votes. Several people nodded.`;
  if(d.kd=="riv0")return`${r.m.nm}, ${r.m.job}, has been holding meetings in your district. They belong to ${G.me.aff=="I"?"neither party":"your party"}’s world and have the same donors’ phone numbers as you. Sooner or later you will meet in the same race.`;
+ if(d.kd=="back"){const n=d.vol.m.nm,on=CATS[d.pk];return d.ok?`${n} was at the meeting on ${on} ${d.went=="send"?"and heard your volunteer speak":"and heard you speak"}. They have called twice since, and they know most of their street.`:d.went=="ign"?`${n} was at the meeting on ${on} and looked for someone from your side. Nobody came, and they have been telling neighbors so.`:`${n} was at the meeting on ${on} and asked a question that ${d.went=="send"?"your volunteer":"you"} could not answer. They are still asking it, now to other people.`}
  return`A neighborhood meeting on ${CATS[d.pk]} is planned for next week. The people who show up will remember who spoke and who sent a representative.`}
 // Private organizing receipts can still be open on election night, before the next story tick.
 function crewAsk(s){if(!crewOn())return null;const d=s.d,c=G.me.crew,l=crewLd(d),b=crewLd(d,"j"),r=c&&c.riv,k=d.kd,o=[];if(!c||crewRivalStory(d)&&!crewStoryRival(d))return null;
@@ -93,7 +98,9 @@ function crewAsk(s){if(!crewOn())return null;const d=s.d,c=G.me.crew,l=crewLd(d)
  if(k=="forum"){o.push({id:"resp",l:"Answer in person at the next forum (1 slot)"});const p=crewOf("press");o.push({id:"pr",l:p?`Have ${p.m.nm}’s team answer in the press`:"Have your press team answer",lock:sxLock(!!p&&!(p.rest>0),p?"your press leader is resting":"you have no press program")});o.push({id:"ign",l:"Let it go"})}
  if(k=="riv0"){o.push({id:"meet",l:`Meet ${r.m.nm} (1 slot)`});o.push({id:"ign",l:"Keep your head down and your volunteers busy"})}
  if(k=="fight"){const p=c.ld.find(l=>!(l.rest>0));o.push({id:"me",l:"Go and speak yourself (1 slot)"});o.push({id:"send",l:p?`Send ${p.m.nm}`:"Send a volunteer",lock:sxLock(!!p,c.ld.length?"your volunteers are resting":"no volunteer leads a team for you yet")});o.push({id:"ign",l:"Stay away"})}
- return{t:d.tt,body:s.why,why:"Crew decisions have lasting effects: the people you handle well stay and work harder; the ones you ignore burn out, quarrel, and eventually leave, often to the other side.",dl:2,opts:o}}
+ if(k=="back"){const v=d.vol,n=v.m.nm;if(d.ok){o.push({id:"brun",l:`Ask ${n} to run your ${PRG[v.pr].n.toLowerCase()}`,lock:sxLock(crewRoom(v),crewOf(v.pr)?"someone already runs it":"your organization is too small for another leader")});o.push({id:"bstr",l:`Go door to door with ${n} on their street (1 slot)`});o.push({id:"bthx",l:"Thank them and leave it there"})}
+  else{o.push({id:"bans",l:"Go back with an answer (1 slot)"});o.push({id:"bcal",l:`Call ${n} and hear them out`});o.push({id:"bno",l:"Let it go"})}}
+ return{t:d.tt,body:s.why,why:k=="back"?"This comes from the meeting last quarter. People talk to their neighbors about how you treat them.":"Crew decisions have lasting effects: the people you handle well stay and work harder; the ones you ignore burn out, quarrel, and eventually leave, often to the other side.",dl:2,opts:o}}
 function crewAct(s,oid){if(!crewOn())return false;const d=s.d,c=G.me.crew,l=crewLd(d),b=crewLd(d,"j"),r=c.riv,k=d.kd,me=G.me,rm=(m,w,t)=>m&&remember(m,w>0?"help":"slight",w,t,0),end=t=>{sxEnd(s,t);return t};
  if(crewRivalStory(d)&&!crewStoryRival(d))return false;
  if(k=="burn"){if(oid=="rest"){l.rest=1;l.loy=+cl(l.loy+.06,0,1).toFixed(2);rm(l.m,1,"you let them rest when they were exhausted");return end(`${l.m.nm} takes the quarter off. The ${PRG[l.pr].n.toLowerCase()} will be quiet for a quarter, and ${crewFn(l)} will be back.`)}
@@ -115,9 +122,15 @@ function crewAct(s,oid){if(!crewOn())return false;const d=s.d,c=G.me.crew,l=crew
   r.str+=1;ooC("fav",-.5);return end(`You let it go. ${r.m.nm}’s line was repeated at the next three meetings.`)}
  if(k=="riv0"){if(oid=="meet"){if(!sxSlot())return false;r.met=1;remember(r.m,"note",2,"you reached out to them as a colleague",0);const ally=rnd()<.35;if(ally){r.str=Math.max(0,r.str-2.5);return end(`You and ${r.m.nm} talked for an hour. They are not going to stand aside, but they say they would rather argue about ideas than names.`)}return end(`${r.m.nm} was polite and noncommittal. You now know their face, and they know yours.`)}
   return end(`You kept your head down. ${r.m.nm} kept holding meetings.`)}
- if(k=="fight"){const pk=d.pk,g=G.grp[OOG[pk]],nm=CATS[pk];if(oid=="me"){if(!sxSlot())return false;const p=cl(.5+.012*(me.nid||fame()),.3,.85);if(rnd()<p){ooC("nid",3);ooC("fav",2.5);ooOrg(1.2);if(g)g.rel=cl(g.rel+3,-100,100);c.ld.forEach(x=>{x.loy=+cl(x.loy+.04,0,1).toFixed(2)});return end(`You spoke on ${nm} and took questions for an hour. People left knowing where you stand, and your volunteers noticed you came yourself.`)}
+ if(k=="back"){const v=d.vol,n=v.m.nm,g=G.grp[OOG[d.pk]];if(oid=="brun"){if(!crewRoom(v))return false;v.since=G.n.q;c.ld.push(v);rm(v.m,2,"you trusted them after one meeting");c.hist.unshift({q:G.n.q,t:`${n} took over your ${PRG[v.pr].n.toLowerCase()} after a neighborhood meeting`});return end(`${n} said yes before you finished asking. They now run your ${PRG[v.pr].n.toLowerCase()}, and are still learning how.`)}
+  if(oid=="bstr"){if(!sxSlot())return false;ooOrg(1);ooC("nid",1.5);ooC("fav",1);return end(`You walked the street with ${n}, who introduced you at every door. Some of the people you met signed up to help.`)}
+  if(oid=="bthx")return end(`You thanked ${n}. They did not call again.`);
+  if(oid=="bans"){if(!sxSlot())return false;ooC("fav",1.8);ooC("nid",.8);if(g)g.rel=cl(g.rel+2,-100,100);return end(`You came back with an answer on ${CATS[d.pk]}. ${n} said it was more than most people do.`)}
+  if(oid=="bcal"){const ok=rnd()<.5;ooC("fav",ok?.6:-.4);return end(ok?`${n} talked for forty minutes and ended by thanking you for the call.`:`${n} heard an apology instead of an answer, and said so to the neighbors.`)}
+  ooC("fav",-.8);return end(`You let it go. ${n} did not.`)}
+ if(k=="fight"){c.fu={q:G.n.q+1,ok:0,went:oid,pk:d.pk};const good=()=>{c.fu.ok=1};const pk=d.pk,g=G.grp[OOG[pk]],nm=CATS[pk];if(oid=="me"){if(!sxSlot()){delete c.fu;return false}const p=cl(.5+.012*(me.nid||fame()),.3,.85);if(rnd()<p){good();ooC("nid",3);ooC("fav",2.5);ooOrg(1.2);if(g)g.rel=cl(g.rel+3,-100,100);c.ld.forEach(x=>{x.loy=+cl(x.loy+.04,0,1).toFixed(2)});return end(`You spoke on ${nm} and took questions for an hour. People left knowing where you stand, and your volunteers noticed you came yourself.`)}
    ooC("nid",1.5);ooC("fav",-1);return end(`The meeting on ${nm} got heated and you did not have the answers. Some people stayed to help; more left.`)}
-  if(oid=="send"){const p=c.ld.find(l=>!(l.rest>0));if(!p)return false;const q=p.sk*(1-.16*p.fat);if(rnd()<.35+.5*q){ooC("nid",1.5);ooC("fav",1);ooOrg(.6);if(g)g.rel=cl(g.rel+1,-100,100);p.loy=+cl(p.loy+.07,0,1).toFixed(2);rm(p.m,1,"you trusted them to speak for you");return end(`${p.m.nm} spoke well on ${nm} and said you would follow up. People noted that you have a team.`)}
+  if(oid=="send"){const p=c.ld.find(l=>!(l.rest>0));if(!p){delete c.fu;return false}const q=p.sk*(1-.16*p.fat);if(rnd()<.35+.5*q){good();ooC("nid",1.5);ooC("fav",1);ooOrg(.6);if(g)g.rel=cl(g.rel+1,-100,100);p.loy=+cl(p.loy+.07,0,1).toFixed(2);rm(p.m,1,"you trusted them to speak for you");return end(`${p.m.nm} spoke well on ${nm} and said you would follow up. People noted that you have a team.`)}
    p.loy=+cl(p.loy-.04,0,1).toFixed(2);ooC("fav",-.5);return end(`${p.m.nm} was put on the spot at the meeting on ${nm}. It did not go well, and some asked why you were not there.`)}
   ooC("fav",-.4);return end(`You stayed away. The meeting on ${nm} went ahead without you.`)}
  return""}
@@ -128,7 +141,9 @@ function crewAuto(s){if(!crewOn())return "Your private organizing role is no lon
  if(k=="ask"&&l){l.asked=1;l.loy=+cl(l.loy-.12,0,1).toFixed(2);return`${l.m.nm} waited for an answer and did not get one.`}
  if(k=="poach"&&l&&r){const x=l;crewLose(x,`they took a place with ${r.m.nm}`);r.str+=1.5;return`${x.m.nm} took the rival’s offer.`}
  if(k=="forum"&&r){r.str+=1;return"the line stuck."}
- if(k=="riv0"&&r){return"the rival kept building."}return"the meeting went ahead without you."}
+ if(k=="riv0"&&r){return"the rival kept building."}
+ if(k=="back"){if(!d.ok)ooC("fav",-.8);return`${d.vol.m.nm} did not hear from you.`}
+ if(k=="fight")G.me.crew.fu={q:G.n.q+1,ok:0,went:"ign",pk:d.pk};return"the meeting went ahead without you."}
 STY.crw={gap:0,once:0,title:s=>s.d.tt||"From your crew",scan:()=>[],
  step(s){if(G.off>=0||!G.me.crew)sxEnd(s,"Events overtook it.");else if(crewRivalStory(s.d)&&!crewStoryRival(s.d))sxEnd(s,"The rival is no longer organizing against you.");else if(s.ign||G.n.q-s.q>3)sxEnd(s,"It was settled by events.")},
  ask:s=>crewAsk(s),act:(s,oid)=>crewAct(s,oid),auto:s=>crewAuto(s)};
