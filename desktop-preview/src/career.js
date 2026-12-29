@@ -316,7 +316,7 @@ function risingStarEnter(C){try{const me=G.me;if(!C||C.rs||!me||me.aff==="I")ret
   open=L.filter(m=>!done(m));
  // 1. an ambitious protégé files for the same higher office: with a weak or cold tie always, after a warm ending only sometimes (a climber you helped can still turn on you)
  const riv=open.find(m=>kd(m)==="climber"&&canRun(m)&&(lean(m)==="rival"||lean(m)==="weak"||(lean(m)==="neutral"&&hn(m.id,C.yr)<.5)||(lean(m)==="ally"&&hn(m.id,C.yr)<.4)));
- if(riv){const warm=lean(riv)==="ally";regCand(C,riv);C.hop[me.p].push(riv);riv.cash=Math.max(riv.cash||0,30);C.rs=1;Object.assign(rec(riv),{q:G.n.q,yr:C.yr,out:"rival"});
+ if(riv){const warm=lean(riv)==="ally";regCand(C,riv);C.hop[me.p].push(riv);riv.cash=Math.max(riv.cash||0,30);cs(C,riv);C.rs=1;Object.assign(rec(riv),{q:G.n.q,yr:C.yr,out:"rival"});
   const w=recall(riv,warm),q=warm?`“${w?capFirst(w)+". ":""}I owe you a great deal, and I am running anyway.”`:`“${w?capFirst(w)+". ":""}${["It is my turn now.","I learned how this works from you.","I am not waiting any longer."][Math.floor(hn(riv.id,C.yr)*3)%3]}”`;
   C.log.unshift({q:G.n.q,t:`${riv.nm}, whom you helped early in their career, files for the same office`});alog("campaign",`${riv.nm} runs against ${me.nm}, who had helped them early`,{w:2,ids:[riv.id]});
   post("sto",{key:"rs"+riv.id+C.yr,tab:"Elections",t:`${riv.nm}, whom you mentored, files against you`,body:`${riv.nm}${rsWho(riv)} is in the same primary. ${q}`,why:warm?"Gratitude and ambition are not the same thing. A climber can mean both.":"Someone you helped early knows how you work. They are ambitious and the tie is not close enough to hold them back.",dl:3,opts:[{id:"go",l:"See the race"},{id:"ok",l:"Noted"}],pri:3});return riv}
