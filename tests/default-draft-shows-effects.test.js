@@ -15,9 +15,9 @@ test("the sample bill's analysis shows movement inside the two-year window, with
 
 const acc0 = () => { const g = require("../tools/qa/play/preview-load").previewLoader()(); g.run('newGame({st:"OH",pt:"D",sd:21,nm:"Acc QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}'); return g; };
 test("'Accept the revised bill' appears only when something fileable is left after the rejections", () => {
-  const g = acc0(); const see = t => g.run(`TTL="";TXT=${JSON.stringify(t)};DR=null;an();DR.acc=0;dfLegal()`);
+  const g = acc0(); const see = t => g.run(`TTL="";TXT=${JSON.stringify(t)};DR=null;an();DR.acc=0;dfBadH()`);
   const none = see("Build a moon base."), some = see("Spend $5 million on police. Build a moon base.");
-  assert.ok(!none.includes("Accept the revised bill"), "nothing was understood, so there is no revised bill"); assert.match(none, /no revised bill to accept/);
+  assert.ok(!none.includes("Accept the revised bill"), "nothing was understood, so there is no revised bill"); assert.match(none, /Nothing in this draft can be filed as written/);
   g.run(`TTL="";TXT="Build a moon base.";DR=null;an();dfAccept()`); assert.notEqual(g.run("DR.acc"), 1, "and accepting does nothing");
   assert.ok(some.includes("Accept the revised bill"), "one provision survives, so the player may file without the other");
 });

@@ -1,0 +1,5 @@
+# Batch 12
+
+| id | score | what works | worst problems |
+|---|---|---|---|
+| old-elections-0 | 3 | Clear first view at both sizes: office title, "First: raise money" prompt with button, big "You lead by 31.0 points" bar with both portraits, then three illustrated campaign-trail cards with Visit/Canvass. Nothing clipped or overlapping at 1280. Good hierarchy, consistent dark/gold look, plain next step in the bottom bar. Road-ahead calendar is readable and has a legend. | Trail cards say "2% reached" in the header but "42% reached"/"22% reached" inside the buttons, with no hint these are the result after acting. Number jargon: "Ground game 5.9 of 100", "0.0 points banked", "+6.0 organization", "under 0.1". Long, dense page (about 2.5 screens at 1440) of small text; Endorsements column is narrow, with tiny portraits and four-line wraps. "Raise money" and the office title each appear twice. At 1280 the "Primary campaign" badge is gone and the main actions (fundraise, town halls, endorsements) are below the fold. Empty band under the calendar. |

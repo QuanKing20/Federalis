@@ -72,7 +72,7 @@ function seg1(c,dir,cur){ // one segment -> {P:[],W:[],bad?}
    d=+d.toFixed(2);if(!d)return fail(`${TX[k]} tax would not change`);P.push({t:"tax",k,d,...(zr||to?{lvl:+(cu+d).toFixed(2)}:{})})}
   return{P,W}}
  if(has(/minimum wage/)){
-  if(/\b(index(ed)?|cost of living|automatic|tipped|youth|teen|training)\b/.test(c))return fail("wage indexing and special wage classes are not modeled yet");
+  if(/\b(index(ed)?|cost of living|automatic|tipped|youth|teen|training)\b/.test(c))return fail("the game has no wage indexing or special wage classes yet");
   const pc=pctOf(c),a=money(c),nm=c.match(/(\d+(?:\.\d+)?)/);let d;
   if(zr)d=7.25-cur.mw;else if(!nm)return fail("no amount given");else if(pc&&pc.rel&&!to)d=cur.mw*pc.v/100*(dn?-1:1);else{const v=a!=null?a:+nm[1];d=to?v-cur.mw:dn?-v:v}
   d=+d.toFixed(2);return d?{P:[{t:"mw",d,...(zr||to?{lvl:+(cur.mw+d).toFixed(2)}:{})}],W}:fail("minimum wage would not change")}
@@ -88,7 +88,7 @@ function seg1(c,dir,cur){ // one segment -> {P:[],W:[],bad?}
   if(zr)d=-cur.sp[k];else if(a!=null)d=(pp0?a:a/1e6/cur.pop)*(dn?-1:1);else if(pc&&pc.rel)d=cur.sp[k]*pc.v/100*(dn?-1:1);else return fail("no dollar amount or percentage given");
   d=+d.toFixed(2);if(!d)return fail("amount is too small to matter");
   return{P:[{t:"sp",k,d,means:el.means?1:0}],W}}
- return fail("this policy area is not modeled yet")}
+ return fail("the game has no such law yet")}
 function parseFunding(t){const m=t.match(/,?\s*\b(?:funded|paid for|financed|offset|covered)\s+(?:by|through|with|from)\s+(.+)$/);return m?{main:t.slice(0,m.index),fund:m[1]}:{main:t,fund:null}}
 function vld(p,x,s,n){ // validate one provision against the running bill state x; commits on success
  if(n>=LIM.maxProv)return`a bill may contain at most ${LIM.maxProv} provisions`;

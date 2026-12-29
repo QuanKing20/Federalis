@@ -102,7 +102,7 @@
       return filter==="home"?home:federal.test(text)?!home||/^(?:New law in Washington|The (?:House|Senate)|President|Congress)/i.test(x.h):!home&&elsewhere(text);
     }).map(x=>({...x,k:nkind(x)}));
   }
-  const filters=()=>`<nav class="mp-filter" aria-label="Story selection">${[["edition","Front page"],["home",sn(G.home)],["national","National"],["all","All stories"]].map(([k,t])=>ctrl("filter",k,safe(t),filter===k)).join("")}</nav>`;
+  const filters=()=>`<nav class="mp-filter" aria-label="Story selection">${[["edition","Front page"],["home",(G.off===2?"Home: ":"")+sn(G.home)],["national","National"],["all","All stories"]].map(([k,t])=>ctrl("filter",k,safe(t),filter===k)).join("")}</nav>`;
   function byline(x){
     return `<span class="mp-tag">${(c105On()?c105Beds:beds)[x.k]||"News"}</span> <time>${safe(x.q)}</time>${pdCarried(x,pub())?"":' <span class="pd-wire">Wire report</span>'}`;
   }
@@ -131,6 +131,22 @@
     if(filter!=="edition")return "";
     const L=Object.keys(OUT).filter(k=>k!==pub()).map(k=>[k,pressOf(k).lead]).filter(z=>z[1]);
     return L.length?`<section class="pd-others"><h3>On the other front pages</h3>${L.map(([k,x])=>`<button type="button" data-k="mp-front-${k}" data-mp="outlet" data-value="${k}"><span class="mp-kicker">${safe(OUT[k].n)}</span><strong>${safe(c105Frame(x,k).h)}</strong></button>`).join("")}</section>`:"";
+  }
+  // An opened story gets the page to itself: the state it is about, from the same figures as the Nation page, instead of the front page's polls and search.
+  // The one state a story is about, or null. The headline decides; the text is asked only when the headline names none, and two states mean it is not certain.
+  // "Washington" alone is the capital, "West Virginia" is not Virginia, and "Arkansas" is not Kansas.
+  function newsState(heads,texts){
+    const named=L=>{let t=L.join(" ");const out=[];for(const k of Object.keys(G.S).sort((a,b)=>sn(b).length-sn(a).length)){const re=new RegExp("\\b"+sn(k)+(k==="WA"?" [Ss]tate":"")+"\\b","g");if(re.test(t)){out.push(k);t=t.replace(re," ")}}return out},h=named(heads),b=h.length?h:named(texts);
+    return b.length===1?b[0]:null;
+  }
+  globalThis.newsState=newsState;
+  function moreH(x){
+    const line=c105Frame(x,pub()),id=newsState([x.h,line.h],[x.b,line.b]);
+    if(!id||!Number.isFinite(G.S[id].u))return "";
+    const s=G.S[id],g=id===G.home?G.gov:G.ex&&G.sx&&G.sx.gv?who(G.sx.gv[id]):null,f=[["Unemployment",f1(s.u)+"%"],["Average pay","$"+f1(s.w)+"k"],["Poverty",f1(s.pov)+"%"],["Home price",homeYrs(s.h)]];
+    return `<section class="mp-more"><h3>${safe(sn(id))} now</h3>${g&&g.nm?`<div class="mp-gov">${portrait(g,64)}<span><small>Governor</small><b>${safe(g.nm)}</b><small>${g.p==="D"?"Democrat":g.p==="R"?"Republican":"Independent"}</small></span></div>`:""}
+      <dl>${f.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+      <button type="button" onclick="SSEL='${id}';tab='${id===G.home?"State":"Nation"}';render()">${id===G.home?"Open your state":"See it on the map of the nation"} →</button></section>`;
   }
   function comment(x){
     if(!x)return "";
@@ -265,11 +281,11 @@
     const all=filter==="all",search=c105On()?`<div class="mp-search-wrap${all?"":" pd-last"}">${c105Controls(items)}</div>`:"",first=all?search:"",last=all?"":search;
     if(!x&&c105On())return scope+first+(mode==="A"?`<div class="mp-spread mp-none">${line}</div>`:line)+last+wire();
     if(mode==="A"&&all&&c105On()&&!opened())return scope+first+`<div class="mp-spread mp-none">${list(items)}</div>`+wire();
-    const few=items.length<4;   // the notebook goes under whichever column is shorter
+    const few=items.length<5;   // the notebook goes under whichever column is shorter
     if(mode==="A")return scope+first+`<div class="mp-spread"><div>${back()}${line}${comment(x)}${c105On()?c105Compare(x,opened()&&Object.keys(OUT).filter(k=>pdCarried(x,k)).length>1):""}
-      <section class="mp-brief"><div class="mp-row"><h3>Poll Watch</h3>${jump}</div>
+      ${opened()?moreH(x):`<section class="mp-brief"><div class="mp-row"><h3>Poll Watch</h3>${jump}</div>
       <p>${safe(G.me.nm)} · ${pwJob()?"Job approval "+fmt(appr()):"Name recognition "+fmt(pwTrue().nid)+" · No office held"}</p>
-      ${chart(d,pwJob()?"job":"nid",true)}</section>${few?"":wire(6)}</div><div class="pd-col">${list(items)}${others()}${few?wire(4):""}</div></div>${last}`;
+      ${chart(d,pwJob()?"job":"nid",true)}</section>`}${few?"":wire(6)}</div><div class="pd-col">${list(items)}${others()}${few?wire(4):""}</div></div>${opened()?"":last}`;
     const enough=d.here.length>1;
     return scope+first+`<div class="mp-studio"><div class="mp-desk">
       <div class="mp-ribbon"><span>${index===0&&filter==="edition"?"Top story":"Briefing"}</span><b>${safe(OUT[pub()].n)}</b></div>

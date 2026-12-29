@@ -31,7 +31,7 @@
     const plate = variant === "A" && typeof scenePaintH === "function" ? scenePaintH("legislative-chamber", "cir-plate") : "";
     header.innerHTML = `${plate}<div class="cir-mast-copy">
       <small class="cir-kicker">${E(kicker)}</small>
-      <div class="cir-mast-row"><h1>${h1 ? h1.innerHTML : "Legislature"}</h1>${desc ? `<p>${E(desc.textContent.trim())}</p>` : ""}</div>
+      <div class="cir-mast-row"><h1>${h1 ? h1.innerHTML : "Legislature"}</h1>${desc ? `<p>${desc.innerHTML}</p>` : ""}</div>
       <div class="cir-mast-foot">${balance ? balance.outerHTML : ""}<div class="cir-mast-tabs"></div></div>
       ${visitor ? visitor.outerHTML : ""}
     </div>`;

@@ -90,6 +90,7 @@ const CXL={
  "frc/0:talks":"Calm things down and keep allies close. It works better the more they trust you.","frc/0:intel":"Find out whether the reports are right before you act. The crisis grows while you wait.",
  "exec/ctarg:a_text":"Tell the judges the words of the law allow it. Works best on judges who read the text closely.","exec/ctarg:a_purp":"Tell the judges what the law is for and what happens without it. Works best on judges who weigh results.",
  "exec/ctarg:a_prec":"Tell the judges that earlier rulings point your way. Works best when the court has ruled on this before.","exec/ctarg:a_def":"Tell the judges this is a choice for elected officials and experts. Works best on judges who are slow to overrule them.",
+ "exec/imp:defend":"Argue your case in public. It can win over a few of the votes at the trial.","exec/imp:quiet":"Keep the slot. Your record and your party’s loyalty decide the trial.",
  "exec/adr:none":"Promise nothing. No one can say next year that you failed to deliver.",
  "exec/probe:coop":"Limit the damage if the department did something wrong.","exec/probe:stone":"Keep the papers private. If the department did something wrong, this costs you the most.","exec/probe:fire":"Get ahead of the report. If the department is cleared, you removed someone for nothing.",
  "exec/eth:fire":"End it today. If the complaint is thin, you lose a capable person.","exec/eth:ig":"Find out first. The review reports in two quarters.","exec/eth:def":"Trust them. If the complaint is true, reporters will keep digging.",

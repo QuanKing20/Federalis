@@ -40,7 +40,7 @@
     return s.oth ? `<p class="m"><small>You have weighed in.</small></p>` : `<div class="dec" style="--k:${kc(s)}"><b>${G.off===2?"A state matter, but a President can weigh in":"Not your state, but you can weigh in"}</b><div class="opts"><button class="s" onclick="sxOther(${s.id},'call')">Call the governor (1 slot)</button> <button class="s" onclick="sxOther(${s.id},'say')">Make a statement</button></div></div>`;
   }
   function chron(s) {
-    const rows = s.log.slice().reverse().map(e => `<li class="${e.y ? "you" : ""}"><time>${E(e.d || Q(e.q))}</time><span>${E(histT(e.t))}${e.y ? " <em>(your move)</em>" : ""}</span></li>`).join("");
+    const rows = s.log.slice().reverse().map(e => `<li class="${e.y ? "you" : ""}"><time>${E(e.d || Q(e.q))}</time><span>${E(histT(e.t))}${e.y && !/^You let/.test(e.t) ? " <em>(your move)</em>" : ""}</span></li>`).join("");
     return `<ol class="ch67-chron">${rows}<li class="origin"><time>${E(Q(s.q))}</time><span>Opened: ${E(s.why)}</span></li></ol>`;
   }
   function brief(s) {
@@ -111,7 +111,7 @@
     feed.append(el("h3", "", "Chronology <small>all files, newest first</small>"));
     // one file, one quarter: a story that opened and was handed over or closed in the same quarter is one entry with its ending as the last line
     const mg = []; for (const x of ev) { const p = mg.find(y => y.s === x.s && y.q === x.q); if (p) p.t.push({ t: histT(x.e.t), y: x.e.y }); else mg.push({ q: x.q, s: x.s, e: x.e, t: [{ t: histT(x.e.t), y: x.e.y }] }); }
-    const ol = el("ol"); mg.slice(0, 14).forEach(x => { const li = el("li", x.t.some(z => z.y) ? "you" : ""); li.style.setProperty("--k", kc(x.s)); li.innerHTML = `<time>${E(x.e.d || Q(x.q))}</time><b>${E(x.s.t || "")}</b>${x.t.map(z => `<span>${E(z.t)}</span>`).join("")}`; ol.append(li); });
+    const ol = el("ol"); mg.slice(0, 14).forEach(x => { const li = el("li", x.t.some(z => z.y && !/^You let/.test(z.t)) ? "you" : ""); li.style.setProperty("--k", kc(x.s)); li.innerHTML = `<time>${E(x.e.d || Q(x.q))}</time><b>${E(x.s.t || "")}</b>${x.t.filter(z => z.t.replace(/[.\s]+$/, "") !== (x.s.t || "").replace(/[.\s]+$/, "")).map(z => `<span>${E(z.t)}</span>`).join("")}`; ol.append(li); });
     feed.append(ol); if (!ev.length) feed.append(el("p", "m", "No development has been recorded yet."));
     const more = el("details", "ch67-more"); more.append(el("summary", "", "In the papers and who remembers you")); const papers = moved(orig, ".story-columns > div:last-child"); if (papers) more.append(papers);
     feed.append(more);
@@ -246,7 +246,8 @@
 
   // ---- Laws A: register (table with compact status controls; the selected law's provisions and history alongside)
   function lawsA(main, orig) {
-    const data = lawsData(), ws = el("div", "ch67-ws ch67-la");
+    // a law under challenge can still be lost, so it is read first; the rest stay newest first
+    const data = lawsData().slice().sort((a, b) => (suing(b.L) ? 1 : 0) - (suing(a.L) ? 1 : 0)), ws = el("div", "ch67-ws ch67-la");
     ws.innerHTML = `<div class="ch67-bar"><div>${data.length ? leadH(data) : `<small class="ch67-kick">The lawbook · ${E(lawPlace())}</small>`}</div></div>`;
     if (!data.length) { ws.replaceChildren(emptyLaws(orig)); { const pn = pendEl(); if (pn) ws.append(pn); } if (lawFed()) ws.append(fedRules()); else { const bs = orig.querySelector(".law-baseline"); if (bs) ws.append(bs); } const o = outcomes(orig); if (o) ws.append(o); return ws; }
     ws.append(controls(data));

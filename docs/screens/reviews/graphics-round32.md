@@ -1,0 +1,13 @@
+# Graphics review, round 32 (independent, pictures only)
+
+Compared with the approved standard (campaign-poster step 3). Scores are for the worse of 1440x900 and 1280x720.
+Note: people-former has no -tall picture in the round32 folder; it was judged from the two sizes that exist.
+
+| Screen | Score | Why | Worst remaining problem |
+|---|---|---|---|
+| people-former | 2.5 | Tidy three-column cards with clear headings, but the page is thin: four cards, then the lower half of the window is empty and nothing tells the player what to do with these people. | "No prior interaction" is repeated on all four cards (Sam Dietrich, Lee Voss, Dwight Ruiz, Chris Sandoval) and no card shows a button or a hint that it can be opened; below the cards about 40% of the 1440 view is blank. |
+| stories-citizen | 2.5 | Strong title, readable cards and a useful chronology, but the first view contradicts itself about whether there is anything to do. | Header says "BRIEFINGS nothing to decide now", the counter says "0 need a decision" and the bottom bar says "Desk clear", yet the first card is stamped "NO PLAN" with a big yellow button "Choose what to do this quarter · 4 slots free". Also at 1280 the "BRIEFINGS" heading is gone (first card sits straight under the title) and the Chronology box cuts its last entry mid-line ("belongs to someone else."). |
+| courts-state | 3 | Looks finished: good courthouse art, clear empty-state with two buttons, plain explanation of how judges are chosen, handsome bench of portraits grouped by lean. | The same "nothing is happening" fact is told four times down the page ("No law is being challenged now", Docket "0 pending / No cases pending", "No precedent yet", and the bottom "State bench" strip "Nothing is pending"), with a blank gap between Precedent and "How a case moves through the courts". Smaller: the Chief Justice card (Quinn Iverson) is taller than the other six so the row is uneven; "leans mildly" does not say which way; at 1280 names and leans fall below the fold. |
+| history-world | 3 | Clean first view: clear title, counts, simple filters and three well-set entries with state shapes and name buttons; reads as an almanac. | Lower sections are loose: "Currents in State House" (the player's own chamber blocs) sits under "The world"; "Latest from other states" says "Pick any state above" but nothing above is a state list (only the State filter); its lines mix formats ("Education Savings Act — Education" vs "Public spending: Public Investment Act vetoed"); "Year by year" is a table with a single row. |
+
+Seen on all four at 1280: the line under the player's name ("State Representative · Ohio · Democrat") disappears from the top bar.
