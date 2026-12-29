@@ -260,4 +260,4 @@ function chStand(m,area,pos,mine,ai){const T=chType(m),own=ai==null?0:posOf(m)[a
  homebody:[`On ${area}, folks at home think ${pos}. They’d be fine with this.`,`On ${area}, folks at home think ${pos}. They’d ask me what happened.`]}[T][mine?0:1]}
 // people who weigh every word do not clip them either
 const chPlain=t=>t.replace(/can’t/g,"cannot").replace(/won’t/g,"will not").replace(/n’t/g," not").replace(/I’m/g,"I am").replace(/’ve/g," have").replace(/’ll/g," will").replace(/’d/g," would").replace(/(that|what|it|there|someone|who)’s/gi,"$1 is");
-const chJobLine=m=>{const L=CHJOB[m.job];if(!L)return"";const t=chPick(L,m,1);return chType(m)=="keeper"?chPlain(t):t};
+const chJobLine=m=>{const L=CHJOB[m.job];if(!L||lifeYears(m)<(m.job=="tenant lawyer"?3:0))return"";const t=chPick(L,m,1);return chType(m)=="keeper"?chPlain(t):t};

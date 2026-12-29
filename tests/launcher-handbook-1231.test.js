@@ -10,7 +10,7 @@ nodeTest.after(async () => { await browser?.close(); game?.server.close(); });
 async function open(career, viewport = { width: 1706, height: 919 }) {
   const p = await browser.newPage({ viewport }), errs = []; p.on("pageerror", e => errs.push(e.message)); p.errs = errs;
   await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof openGuide === "function");
-  if (career) await p.evaluate(() => { startFresh(); newGame({ seed: 7, st: "OH" }); G.intro = 0; MN.on = 0; render(); });
+  if (career) await p.evaluate(() => { startFresh(); newGame({ sd: 7, st: "OH" }); G.intro = 0; MN.on = 0; render(); });
   return p;
 }
 test("the first page answers eight questions, each on one short page", async () => {
