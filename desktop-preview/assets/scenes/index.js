@@ -67,8 +67,8 @@ const SCENE_PAINT = {
     "file": "legislative-chamber.webp",
     "width": 1600,
     "height": 900,
-    "bytes": 101852,
-    "sha256": "d54c2cd15eb3010a5953912e44d716dc4272e8a88abaef12b9feaa3a471c4788"
+    "bytes": 68670,
+    "sha256": "7d6e6dbe293c21ba01b95ba2715ecb2d3add5db5dc410f6dc2d158050153a35d"
   },
   "judicial-chamber": {
     "file": "judicial-chamber.webp",

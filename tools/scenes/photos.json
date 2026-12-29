@@ -16,16 +16,16 @@
    }
   },
   "legislative-chamber": {
-   "id": "2016630496",
-   "page": "https://www.loc.gov/item/2016630496/",
-   "file": "LC-DIG-highsm-39678",
-   "title": "The House of Representatives chamber at the Iowa State Capitol, dedicated in 1884 in Des Moines",
+   "id": "2021757541",
+   "page": "https://www.loc.gov/item/2021757541/",
+   "file": "LC-DIG-highsm-69320",
+   "title": "The Senate chamber of the South Dakota Capitol in Pierre, the capital city of that state",
    "settings": {
     "crop": [
-     0.1,
-     0.38,
-     0.9,
-     0.98
+     0.08,
+     0.33,
+     0.92,
+     1.038
     ]
    }
   },
