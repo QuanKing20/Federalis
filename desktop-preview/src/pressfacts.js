@@ -108,9 +108,6 @@ const PFT = {
 };
 // kinds whose recorded report holds enough for three papers: no extra facts needed, so older saves get these as well
 const PFB = {
-  // two of the crises in foreign.js (FRK), each told from its own facts there; the first paper prints the report itself
-  abroad: (e, y) => /^An ally appeals/.test(y.h) ? { her: "A military buildup across the border has a treaty ally worried. Its government wants American ships, aircraft and a public show of support.", dis: "A treaty ally wants American ships and aircraft on its side of a tense border. What it gets is for the President to decide first." }
-    : /^Fighting erupts/.test(y.h) ? { her: "Soldiers of a rival power and of an American ally shot at each other on a frontier both claim. The ally has asked for support.", dis: "The rival power has warned other countries to stay out. The ally wants Washington to back it." } : null,
   cham: (e, y) => { const b = pdThird(y.b), i = b.match(/(\d+) incumbents? lost/), r = b.match(/(\d+) retired/), l = b.match(/leader ([^)]+)\)/), m = b.match(/Statewide mood .+?favored the (\w+)\./), gap = Math.abs(e.d - e.r), maj = e.d > e.r ? "D" : "R"; if (!i || !r || !gap) return null; return {
     her: `${l ? `${l[1]} will decide which bills in the ${e.ch} get a vote.` : m ? `The mood of the state favored the ${m[1]}.` : ""} ${pdAdj(maj)} members hold ${Math.max(e.d, e.r)} of the ${e.d + e.r} seats.`.trim(),
     dis: `${+i[1] ? `${i[1]} member${+i[1] === 1 ? "" : "s"} asked for another term and did not get one.` : "No sitting member was voted out."}${+r[1] ? ` Another ${r[1]} did not run.` : ""} The ${pdAdj(maj)} majority is ${gap} seat${gap === 1 ? "" : "s"}.` }; },
