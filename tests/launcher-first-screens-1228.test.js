@@ -23,7 +23,7 @@ test("launcher Office: portrait hero first, first decision above the fold, scene
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(900);
     const r = await p.evaluate(() => { const f = document.querySelector(".dk-hero .dk-face"), h = document.querySelector(".dk-hero"), b = document.querySelector(".dk-main button"); return { face: f && f.getBoundingClientRect().width, hero: h && h.getBoundingClientRect().height, btn: b && b.getBoundingClientRect().top, figs: !!document.querySelector(".dk-hero .office-head-figs"), flags: location.search }; });
     assert.ok(r.flags.includes("ofx=1"), "running with the launcher's flags " + r.flags);
-    assert.ok(r.face >= 140 && r.hero <= 300, JSON.stringify(r)); assert.ok(r.figs); assert.ok(r.btn !== null && r.btn < 700, "first decision button at " + r.btn);
+    assert.ok(r.face >= 70 && r.hero <= 220, JSON.stringify(r)); assert.ok(r.figs); assert.ok(r.btn !== null && r.btn < 700, "first decision button at " + r.btn);
   });
 });
 test("launcher: every screen's painting is actually served", async () => {

@@ -81,3 +81,17 @@ test("What the fresh reviewer found stays fixed: a President deals with Congress
     assert.equal(s.top, 1, "one headline for look-alike closings: " + JSON.stringify(s)); assert.ok(s.all >= 3, "none of them is lost"); assert.deepEqual(p.errs.concat(q.errs), []);
   });
 });
+
+test("People shows five colleagues at 1280x720, a citizen's first decision is a paper sheet, and the count of bills keeps its number", async () => {
+  await run(30908, async (b, game) => {
+    const p = await open(b, game, "office", 3);
+    await go(p, "People"); await p.waitForSelector(".r80-row"); await wait(400);
+    const n = await p.evaluate(() => { const lim = document.querySelector("main.view").getBoundingClientRect().bottom; return [...document.querySelectorAll(".r80-row")].filter(e => e.getBoundingClientRect().bottom <= lim).length; });
+    assert.ok(n >= 5, "colleagues in the first view: " + n);
+    const t = await p.evaluate(() => { tab = "Courts"; render(); return document.querySelector(".ct-top").innerText; });
+    if (/before (Congress|the legislature)/.test(t)) assert.match(t, /\d+ bills? (is|are) before/); assert.doesNotMatch(t, /^before/m);
+    const q = await open(b, game, "citizen", 3);
+    const bg = await q.evaluate(() => { tab = "Office"; render(); return getComputedStyle(document.querySelector(".office-desk .office-row")).backgroundColor; });
+    assert.equal(bg, "rgb(244, 236, 217)"); assert.deepEqual(p.errs.concat(q.errs), []);
+  });
+});

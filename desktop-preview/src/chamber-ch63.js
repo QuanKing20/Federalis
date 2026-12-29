@@ -37,7 +37,7 @@
     const ul = el("ul");
     if (fed) ul.append(el("li", "", "Federal cases arise from federal laws and executive orders. None has been challenged yet."));
     else ul.append(el("li", "", n ? n + (n === 1 ? " enacted state law" : " enacted state laws") + " could be challenged; none has been yet." : "No state law has been enacted, so the state courts have nothing to hear."));
-    ul.append(el("li", "", bills + (bills === 1 ? " bill is" : " bills are") + fed ? " before Congress." : " before the legislature."));
+    ul.append(el("li", "", bills + (bills === 1 ? " bill is" : " bills are") + (fed ? " before Congress." : " before the legislature.")));
     box.append(ul);
     const row = el("div", "ch63-actions"); row.append(go("Review the lawbook", "Laws"), ...(G.off >= 0 && !(G.off === 1 || G.off === 2) ? [go("Draft a bill", "Draft")] : []));
     const ex = document.querySelector('[data-tab="Executive"], [data-nav="Executive"]'); if (ex || (window.exLv && exLv())) row.append(go("Open the Executive desk", "Executive"));
