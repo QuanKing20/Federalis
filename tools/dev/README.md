@@ -29,3 +29,20 @@ fix in addition to the current desktop test.
 
 Reports go to `qa-report/toolkit`. A single-deletion minimum means each remaining
 action matters in this sequence. Shorter sequences may exist.
+
+## Finding the files behind a task
+
+Run the commands from the repository root. They inspect the root game's classic
+scripts and report the checked-out revision where available.
+
+```sh
+node tools/dev/brief.js refreshDist --max=1200
+node tools/dev/depmap.js lawLedger --json
+node tools/dev/depmap.js --map
+```
+
+The briefing names candidate definitions, callers and relevant tests. The map
+uses script load order and local bindings to filter likely references. Dynamic
+property access, aliases and generated functions can make the results incomplete.
+Check the code before deciding which tests to run. The text cap applies to the
+briefing, including its heading. JSON output also contains revision and file metadata.
