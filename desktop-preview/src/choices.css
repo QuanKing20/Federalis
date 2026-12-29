@@ -145,6 +145,9 @@ body.rm #main-content#main-content .chr>*{animation:none}
 /* out of office: the choices that do not fit yet are folded */
 #main-content#main-content .ox-more{margin:12px 0 4px;border-top:1px solid #ffffff2e;padding-top:8px}
 #main-content#main-content .ox-more>summary{cursor:pointer;min-height:32px;padding:4px 0;font:600 calc(15px*var(--ts,1))/1.5 var(--go-sans,var(--sans));color:#f2dfae}
+/* on paper (the Office desk and inbox cards) the fold needs dark ink */
+#main-content#main-content :is(.office-ask,.it) .ox-more{border-top-color:#8a744480}
+#main-content#main-content :is(.office-ask,.it) .ox-more>summary{color:#4a3a18}
 
 /* a story answered on the desk: the same cards as every other choice there, in even rows */
 #main-content#main-content .office-ask .opts:has(>.chx){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:14px 0 0}
