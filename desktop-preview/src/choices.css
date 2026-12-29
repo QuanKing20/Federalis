@@ -45,9 +45,9 @@
 @media (max-height:760px){#main-content#main-content .ch67-card.decide :is(.ch67-now,.decision-heading){display:none!important}#main-content#main-content .ch67-agenda>.ch67-lane:first-child>h3{display:none!important}#main-content#main-content .dec .decision-body{line-height:1.4!important;margin-bottom:4px!important}}
 @media (max-height:640px){#main-content#main-content .dec .sx-decision-status{margin:4px 0!important}#main-content#main-content .dec .sx-decision-status>span{padding:3px 10px!important;min-height:0!important;line-height:1.25!important}html body .shell #main-content#main-content[data-screen="Stories"]>header.scene{min-height:0!important;padding-top:4px!important;padding-bottom:2px!important}html body .shell #main-content#main-content[data-screen="Stories"]>header.scene h2{font-size:1.5rem!important}#main-content#main-content .ch67-bar{margin-top:0!important;margin-bottom:6px!important;padding-top:0!important;padding-bottom:4px!important}}
 #main-content#main-content .dec .chx-aim{flex-direction:column;align-items:flex-start}
-/* room kept for an answer that was not read yet when the card was drawn, so the buttons below do not move while the lines are filled in */
-#main-content#main-content :is(.chx-g,.opts):has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:15.6em}
-#main-content#main-content .it .chx-g:has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:7em}
+/* room held while an answer is read for the first time; pale lines, not an empty box. The held height and the lines go when the card fills in (chxFill) */
+#main-content#main-content :is(.chx-g,.opts):has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:9em}
+#main-content#main-content .chx>.chx-r::after{content:"";display:block;height:44px;margin-top:10px;border-radius:4px;opacity:.16;background:linear-gradient(currentColor,currentColor) 0 0/82% 10px no-repeat,linear-gradient(currentColor,currentColor) 0 17px/64% 10px no-repeat,linear-gradient(currentColor,currentColor) 0 34px/73% 10px no-repeat}
 #main-content#main-content .chx-d{position:relative;z-index:1;margin:6px 0 0;padding:0;border:0;background:none;width:auto}
 #main-content#main-content .chx-d>summary{display:list-item;width:fit-content;list-style:disclosure-closed inside;min-height:24px;padding:2px 0;cursor:pointer;color:inherit!important;background:none!important;border:0!important;font:600 calc(13px*var(--ts,1))/1.5 var(--go-sans,var(--sans))!important;letter-spacing:0!important;text-transform:none!important;text-decoration:underline;text-underline-offset:3px}
 #main-content#main-content .chx-d[open]>summary{list-style-type:disclosure-open;margin-bottom:6px}
@@ -137,4 +137,3 @@ body.rm #main-content#main-content .chr>*{animation:none}
 /* out of office: the choices that do not fit yet are folded */
 #main-content#main-content .ox-more{margin:12px 0 4px;border-top:1px solid #ffffff2e;padding-top:8px}
 #main-content#main-content .ox-more>summary{cursor:pointer;min-height:32px;padding:4px 0;font:600 calc(15px*var(--ts,1))/1.5 var(--go-sans,var(--sans));color:#f2dfae}
-#main-content#main-content .opts.ox-fit:has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:9em}

@@ -40,12 +40,29 @@ for (const [w, h] of [[1440, 900], [960, 600]]) {
 test("answers do not move under the pointer while their lines are filled in", () => play(1440, 900, async p => {
   let rows = 0;
   for (const id of await p.evaluate(() => sxOpen().filter(s => sxStatus(s).a).map(s => s.id))) {
-    const r = await p.evaluate(async id => { CXC.clear(); sxOpenFile(id); const tops = () => [...document.querySelectorAll(".dec .chx>button")].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().top + appMain().scrollTop);
+    await p.evaluate(id => sxOpenFile(id), id); await p.locator(".dec .chx>button").first().hover().catch(() => {}); // the pointer is on the card, as it is for someone about to choose
+    const r = await p.evaluate(async id => { CXC.clear(); render(); const tops = () => [...document.querySelectorAll(".dec .chx>button")].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().top + appMain().scrollTop);
       await new Promise(r => setTimeout(r, 60)); const a = tops(), t = Date.now(); while (Date.now() - t < 15000 && [...document.querySelectorAll("[data-chx]")].some(e => e.offsetParent && !e.dataset.done)) await new Promise(r => setTimeout(r, 30));
       return tops().map((y, i) => Math.round(Math.abs(y - a[i]))); }, id);
     rows += r.length; assert.ok(r.every(d => d <= 12), `moved by ${r}`);
   }
   assert.ok(rows >= 4, `${rows} answers`);
+}));
+test("in a career too long to be read at once, a card settles once and never moves the answer under the pointer", () => play(1440, 900, async p => {
+  const id = await p.evaluate(() => { const real = chxStep; chxStep = function () { const t = performance.now(); while (performance.now() - t < 45); return real.apply(this, arguments); }; return sxOpen().find(s => sxStatus(s).k === "decide" && sxStatus(s).a.opts.filter(o => !o.lock).length > 3).id; });
+  const state = () => p.evaluate(() => { const L = [...document.querySelectorAll(".dec .chx")].filter(e => e.offsetParent); return { top: L.map(e => Math.round(e.getBoundingClientRect().top)), wait: L.filter(e => !e.querySelector("[data-done]")).length, held: document.querySelectorAll("[data-held]").length, n: L.length }; });
+  await p.evaluate(id => { CXC.clear(); CXH.clear(); const t = performance.now(); sxOpenFile(id); window.__took = performance.now() - t; }, id); assert.ok(await p.evaluate(() => __took) < 900, "the page opens without a long wait");
+  await p.waitForTimeout(500); const a = await state(); assert.ok(a.wait > 0, "the card is still being read"); const i = a.top.findIndex(y => y > a.top[0] + 2); assert.ok(i > 0);
+  const card = p.locator(".dec .chx:visible").nth(i); await card.scrollIntoViewIfNeeded(); await card.hover(); const b = await state(); await filled(p); await p.waitForTimeout(100); const c = await state();
+  assert.ok(Math.abs(b.top[i] - c.top[i]) <= 2, `moved under the pointer: ${b.top[i]} to ${c.top[i]}`); await p.mouse.move(5, 5); await p.waitForTimeout(200); assert.equal((await state()).held, 0, "room kept after the pointer left");
+}));
+for (const [w, h] of [[1706, 919], [1280, 720]]) test(`every row of answers is as tall as its longest one, on arrival and after an action, at ${w}x${h}`, () => play(w, h, async p => {
+  // room left under the longest answer of each row, in pixels
+  const spare = () => p.evaluate(() => { const rows = new Map(); for (const c of document.querySelectorAll("[data-screen] .chx")) { if (!c.offsetParent) continue; const r = c.getBoundingClientRect(), last = [...c.querySelectorAll(".chx-f>*"), c.querySelector("button")].filter(e => e && e.offsetParent).map(e => e.getBoundingClientRect().bottom), k = Math.round(r.top); rows.set(k, Math.min(rows.has(k) ? rows.get(k) : 1e9, Math.round(r.bottom - Math.max(...last)))); } return [...rows.values()]; });
+  let n = 0, late = 0; const ids = await p.evaluate(() => sxOpen().filter(s => sxStatus(s).k === "decide").map(s => s.id)); assert.ok(ids.length);
+  for (const id of ids) { late += await p.evaluate(id => { CXC.clear(); CXH.clear(); tab = "Office"; render(); CXC.clear(); CXH.clear(); sxOpenFile(id); return performance.now() && [...document.querySelectorAll(".dec .chx>.chx-f")].filter(e => e.offsetParent && e.getBoundingClientRect().top < innerHeight && !e.dataset.done).length; }, id); await filled(p); const L = await spare(); n += L.length; assert.ok(L.every(x => x <= 24), `room left on arrival: ${L}`); }
+  await p.evaluate(() => { G.cap--; render(); }); await filled(p); const L = await spare(); assert.ok(L.length && L.every(x => x <= 24), `room left after an action: ${L}`); assert.ok(n >= 2, `${n} rows`);
+  if (late) console.log(`# ${late} answers were read after the page was drawn (a slow machine)`);
 }));
 test("a choice comes back: the quarter report names what was chosen and what came of it", () => play(1440, 900, async p => {
   let text = "";

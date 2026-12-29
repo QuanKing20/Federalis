@@ -170,15 +170,30 @@ function chxMay(f){const up=f.w>0;switch(f.t){case"who":return`${esc(chxNm(f))} 
 
 // ---------- on the page ----------
 const chxLive=()=>typeof document!="undefined"&&!!document.body&&typeof document.body.appendChild=="function"&&typeof structuredClone=="function"&&typeof setTimeout=="function";
-const CXH=new Map(); // room kept per answer while nothing has changed
-function chxSlot(key,lab){if(CXDRY||!chxLive())return"";const c=CXC.get(key),o=c&&CXSIG===chxSig()?c.out:null;chxSoon();return`<div class="chx-f${o?"":" chx-r"}" data-chx="${esc(key)}" data-lab="${esc(lab||"")}" aria-live="off"${o?' data-done="1"':""}${o&&CXH.has(key)&&CXH.get(key)[0]===CXSIG?` style="min-height:${CXH.get(key)[1]}px"`:""}>${o?chxFillH(key,o,lab):`<span class="chx-w">Reading who this touches…</span>`}</div>`}
+// A card fills in all at once, when every answer on it has been read, and then each row is as tall as its longest answer: no room is left over.
+// Shown for the first time, it is read before the page is painted if that takes no longer than CXFIRST ms (chxFirst). In a long career a try takes longer; then the answers hold room (choices.css) and settle once.
+// Drawn again after an action, an answer holds the height it had last time (CXH), so nothing moves.
+const CXH=new Map(),CXFIRST=600,chxCard=e=>e.closest(".dec,.it")||e.closest(".opts,.chx-g")||e,chxOut=k=>CXSIG===chxSig()&&(CXC.get(k)||{}).out||null;
+function chxSlot(key,lab){if(CXDRY||!chxLive())return"";const c=CXC.get(key),o=c&&CXSIG===chxSig()?c.out:null;chxSoon();return`<div class="chx-f${o?"":" chx-r"}" data-chx="${esc(key)}" data-lab="${esc(lab||"")}" aria-live="off"${o?' data-done="1"':""}${!o&&CXH.has(key)?` style="min-height:${CXH.get(key)}px"`:""}>${o?chxFillH(key,o,lab):`<span class="chx-w">Reading who this touches…</span>`}</div>`}
 function chxFillH(key,o,lab){if(!/:~$/.test(key))return chxBodyH(o,lab);if(!o||o.none)return"";const am=o.aim&&o.aim.lv!=null?` ${esc(o.aim.q)}: ${CXAW[o.aim.lv]}.`:"",S=chxOrder(chxCrowd(chxFold(o.sure).filter(f=>f.t!="cap"&&f.t!="set"),2).F).slice(0,2),x=S.map(f=>chxSay(f,0,{brief:1})).filter(Boolean);
  return`<p><b>If you give no answer:</b> ${o.why?esc(o.why)+" ":""}${x.length?x.map(z=>z.h.replace(/^<b>(.*?)<\/b>/,"$1")).join(" "):o.why||am?"":"nobody holds it against you right away."}${am}</p>`}
 function chxSoon(){if(CXT||!chxLive())return;CXT=setTimeout(chxWork,90)}
-function chxWork(){CXT=0;if(!G||!G.me||MN.on||CXDRY)return;const L=[...document.querySelectorAll("[data-chx]:not([data-done])")].filter(e=>e.offsetParent!==null||e.offsetHeight>0);if(!L.length)return chxAhead();
- const key=L[0].dataset.chx,o=chxStep(key);
- if(o)for(const e of L)if(e.dataset.chx===key){if(e.classList.contains("chx-r")&&innerHeight>700){const h=e.offsetHeight;CXH.set(key,[CXSIG,h]);e.style.minHeight=h+"px"}/* the room kept stays, so the rows below never jump up */e.dataset.done="1";e.innerHTML=chxFillH(key,o,e.dataset.lab)}
- CXT=setTimeout(chxWork,o?12:4)}
+const chxWait=()=>[...document.querySelectorAll("[data-chx]:not([data-done])")].filter(e=>e.offsetParent!==null||e.offsetHeight>0),chxInView=e=>{const r=chxCard(e).getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
+// Fills every waiting card whose answers have all been read. While the pointer is on an answer, every card keeps its room (one above could move it too), so nobody presses the wrong one; it goes when the pointer leaves.
+const chxKeep=()=>!!document.querySelector(".chx:hover");
+function chxFill(L){const by=new Map(),done=[];for(const e of L){const c=chxCard(e);by.has(c)?by.get(c).push(e):by.set(c,[e])}
+ for(const E of by.values())if(E.every(e=>chxOut(e.dataset.chx))){const hold=chxKeep(),H=E.map(e=>e.offsetHeight);E.forEach((e,i)=>{e.dataset.done="1";e.classList.remove("chx-r");e.style.minHeight=hold?H[i]+"px":"";if(hold)e.dataset.held="1";else done.push(e);e.innerHTML=chxFillH(e.dataset.chx,chxOut(e.dataset.chx),e.dataset.lab)})}
+ chxNote(done)}
+function chxNote(L){if(CXH.size>400)CXH.clear();for(const e of L)CXH.set(e.dataset.chx,e.offsetHeight)}
+function chxLoose(){if(chxKeep())return;const L=[...document.querySelectorAll("[data-held]")];for(const e of L){delete e.dataset.held;e.style.minHeight=""}chxNote(L)}
+if(typeof addEventListener=="function")addEventListener("pointerout",()=>{if(typeof requestAnimationFrame=="function"&&document.querySelector("[data-held]"))requestAnimationFrame(chxLoose)},{passive:true});
+const chxCan=()=>!!G&&!!G.me&&!MN.on&&!CXDRY;
+function chxWork(){CXT=0;if(!chxCan())return;const L=chxWait();if(!L.length)return chxAhead();chxFill(L);
+ const W=L.filter(e=>!chxOut(e.dataset.chx)),e=W.find(chxInView)||W[0];if(e)chxStep(e.dataset.chx);CXT=setTimeout(chxWork,4)}
+// Cards the player is about to see for the first time are read before the page is painted, for at most CXFIRST ms. Not under a report or an election night, which must open at once.
+function chxFirst(){if(!chxLive()||!chxCan())return;const L=chxWait().filter(e=>!CXH.has(e.dataset.chx)&&chxInView(e));if(!L.length)return;
+ const r=chxCard(L[0]).getBoundingClientRect(),x=document.elementFromPoint(r.left+r.width/2,(Math.max(r.top,0)+Math.min(r.bottom,innerHeight))/2);if(!x||!chxCard(L[0]).contains(x))return;
+ const t=performance.now(),N=L.filter(e=>!chxOut(e.dataset.chx)).length;let n=0;for(const e of L)while(!chxOut(e.dataset.chx)){const d=performance.now()-t;if(d>CXFIRST||n==2&&d/2*4*N>CXFIRST)return void chxFill(L);chxStep(e.dataset.chx);n++}chxFill(L)}
 // Nothing on the page is waiting: read the other open cards ahead while the player is idle, so they open with their lines in place and no room has to be kept for them.
 let CXIN=0;const chxAheadKeys=()=>{const K=[];if(G.en&&!G.en.seen)return K;for(const it of G.inbox)if(it.st=="open"&&it.k!="sx"&&!it.even&&it.opts.length>1&&officeInboxItem(it))for(const o of it.opts)if(!CXNAV.has(o.id))K.push("i:"+it.id+":"+o.id);
  for(const s of sxOpen()){const a=sxStatus(s).a;if(a&&!a.even){for(const o of a.opts)if(!o.lock)K.push("s:"+s.id+":"+o.id);K.push("s:"+s.id+":~")}}return K};
@@ -206,7 +221,7 @@ inboxAct=function(id,oid,...rest){/* rest: the helper an option names (projects.
  try{return _chxInbox(id,oid,...rest)}finally{chxDone()}};
 sxDo=function(sid,oid){if(CXDRY||CXPRE)return _chxSx.apply(this,arguments);const s=G.sx.st.find(x=>x.id==sid);if(!s)return _chxSx.apply(this,arguments);const a=sxAskOf(s),o=a&&a.opts.find(x=>x.id==oid);
  chxOpen("s",sid,oid,o?o.l:"",s.t||"",sid,null);CXPRE.n=s.act.length;try{return _chxSx.apply(this,arguments)}finally{chxDone()}};
-render=function(){if(CXPRE&&!CXDRY)chxSettle();const r=_chxRender.apply(this,arguments);if(!CXDRY&&G&&G.me)chxSoon();return r};
+render=function(){if(CXPRE&&!CXDRY)chxSettle();const r=_chxRender.apply(this,arguments);if(!CXDRY&&G&&G.me){chxFirst();chxSoon()}return r};
 // Applies a choice of a panel that joined through CXP and leaves its receipt: chxAct("plan:2","Knock on doors","This quarter’s campaign plan").
 // The choice sets msg to one sentence saying what happened. Put chxReceiptH() in the panel where chxHas("x") is true.
 function chxAct(key,lab,title){const p=chxPlan(key);if(!p||CXDRY||CXPRE)return;msg="";chxOpen("x",key,"",lab,title,null,null);let ok;try{ok=p.fn()}finally{if(ok===false&&CXPRE)CXPRE.no=1;if(ok===false)CXR=null;chxDone()}render();if(chxHas("x"))chxSeen()}
