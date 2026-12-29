@@ -70,8 +70,8 @@ function rkMoves(d){
 // Every endorsement the shipped screen offers: the first four are visible, the rest are one disclosure away.
 function rkEnds(d){try{return endTargets().map(t=>{const m=who(t.id);return{t,m,line:m?relLbl(m)+" · "+endStatus(m):""}})}catch(e){return[]}}
 const rkEndRow=e=>`<div class="rk-end"><span class="studio-endorser">${e.m?`<button class="lnk studio-endorser-face" aria-label="Open profile of ${esc(e.t.nm)}" onclick="openPro(${e.t.id})">${portrait(e.m,32)}</button>`:""}<span><b>${esc(e.t.nm)}</b><small>${esc(e.t.t)}${e.line?" · "+esc(e.line):""}</small></span></span>${endAskH(G.camp,e.t.id)}</div>`;
-function rkEndBlock(d,n){const L=rkEnds(d),k=n||4;if(!L.length)return`<p class="m rk-fine">No one else to ask right now.</p>`;
- return endFold(L,rkEndRow,k,"rk-more")+(L.filter(e=>e.t.col).length>1?`<p class="m rk-fine">Each further colleague adds less than the last.</p>`:"")}
+function rkEndBlock(d,n){const L=rkEnds(d),k=n||4;const note=endNote(),fine=note?`<p class="m rk-fine">${note}</p>`:"";if(!L.length)return`<p class="m rk-fine">No one else to ask right now.</p>`+fine;
+ return endFold(L,rkEndRow,k,"rk-more")+fine}
 const rkBtn=(x,cls="s")=>`<button class="${cls}" onclick="${x.act}" ${x.off?`disabled title="${esc(x.why)}"`:x.tip?` title="${esc(x.tip)}"`:""}>${esc(x.lab)}</button>`;
 function rkFace(c,sz){return c?portrait(c,sz):""}
 function rkCandInfo(d,c){const w=weak(d.C,c),st=strengths(d.C,c);

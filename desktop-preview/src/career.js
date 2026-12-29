@@ -588,18 +588,25 @@ function debateClosed(C){
 }
 function prepDebate(){const C=inC();if(!C)return;const why=debateClosed(C);if(why){msg=why;return render()}const s=cs(C,G.me);if(s.prep>=2){msg="Your team says you are as ready as you can be.";return render()}if(!campSlot(C,1))return;s.prep++;msg=`Debate preparation session ${s.prep} of 2 done.`;render()}
 function endRunning(C){const o=new Set();if(!C)return o;const add=c=>{if(c&&c.id!=null&&c!==G.me)o.add(String(c.id))};try{[...(C.hop&&C.hop.D||[]),...(C.hop&&C.hop.R||[]),C.ind,C.seat,C.nom&&C.nom.D,C.nom&&C.nom.R].forEach(add)}catch(e){}return o}
-// Who the player could ask to endorse them: the governor and the party's chamber leaders, and every friendly colleague (up to COLLMAX), whoever else is on the list. Those who would say yes come first, then the weightier names;
+// Who the player could ask to endorse them: the governor and the party's chamber leaders, and every friendly colleague (up to COLLMAX), whoever else is on the list: a sixth would add less than 0.05. Those who would say yes come first, then the weightier names;
 // the screens show the first few and fold the rest away. Each further colleague adds less than the one before (collV): the first two 0.4 each, then half as much each time, so all of them together stay under 1.2, about 9 points for
 // somebody at a third of the primary vote. That is the size of one state party's endorsement in the only study with a figure we could open (about 10 points; docs/research/moving-up.md).
-const COLLMAX=10,collV=n=>+(.4*Math.pow(.5,Math.max(0,n-1))).toFixed(3);
+const COLLMAX=5,collV=n=>+(.4*Math.pow(.5,Math.max(0,n-1))).toFixed(3);
 const endOfficial=id=>!!(G.gov&&G.gov.id===id)||CHALL.some(c=>G.ld[c]&&(G.ld[c].lead===id||G.ld[c].min===id));
 const collN=C=>{const s=C&&C.cs&&C.cs[G.me.id];return s?(s.el||[]).filter(id=>!endOfficial(id)).length:0};
 function endTargets(){const me=G.me,C=G.camp,run=endRunning(C),available=id=>String(endBacking(C,id))!==String(me.id)&&!run.has(String(id)),out=[];if(G.gov&&!G.gov.P&&G.gov.p==me.p)out.push({id:G.gov.id,nm:G.gov.nm,t:"Governor",v:1.2});
  for(const c of CHALL){const l=G.ld[c];if(l){const m=who(l.maj==me.p?l.lead:l.min);if(m&&!m.P)out.push({id:m.id,nm:m.nm,t:`${CHN[c]} ${l.maj==me.p?LEADN[c]:"minority leader"}`,v:.8})}}
- CHALL.flatMap(members).filter(m=>!m.P&&m.p==me.p&&m.rel>=8&&available(m.id)&&!out.some(o=>o.id==m.id)).map(m=>[m,endYes(m)]).sort((a,b)=>b[1]-a[1]||b[0].rel-a[0].rel||a[0].id-b[0].id).slice(0,COLLMAX).forEach(([m],i)=>{const v=collV(collN(C)+i);if(v>=.05)out.push({id:m.id,nm:m.nm,t:"Colleague",v,col:1})});
+ CHALL.flatMap(members).filter(m=>!m.P&&m.p==me.p&&m.rel>=8&&available(m.id)&&!out.some(o=>o.id==m.id)).map(m=>[m,endYes(m)]).sort((a,b)=>b[1]-a[1]||b[0].rel-a[0].rel||a[0].id-b[0].id).slice(0,Math.max(0,COLLMAX-collN(C))).forEach(([m],i)=>out.push({id:m.id,nm:m.nm,t:"Colleague",v:collV(collN(C)+i),col:1}));
  const L=out.filter((o,i)=>available(o.id)&&out.findIndex(x=>x.id===o.id)===i),yes=new Map(L.map(o=>{const m=who(o.id);return[o.id,m&&endYes(m)?1:0]}));return L.sort((a,b)=>yes.get(b.id)-yes.get(a.id)||b.v-a.v)}
 // The first of a list to ask, and the rest folded away.
-const endFold=(L,row,k=4,cls="")=>L.slice(0,k).map(row).join("")+(L.length>k?`<details class="${cls}"><summary>${L.length-k} more you could ask</summary>${L.slice(k).map(row).join("")}</details>`:"");
+// A list the player opened stays open while they work through it; the next race starts closed. This is screen state, never saved.
+let ENDOPEN=null;
+const endFoldTog=e=>{ENDOPEN=e.open&&G.camp?G.camp.id:null};
+// Why the list is short: only COLLMAX colleagues count in a race. Says how many have endorsed and how many friends are left out. Reads state only.
+function endNote(){const C=G.camp,me=G.me,n=collN(C),run=endRunning(C),shown=endTargets().filter(t=>t.col).length,W=["None","One","Two","Three","Four","Five"],
+  left=CHALL.flatMap(members).filter(m=>!m.P&&m.p===me.p&&m.rel>=8&&!endOfficial(m.id)&&!run.has(String(m.id))&&String(endBacking(C,m.id))!==String(me.id)).length-shown;
+ return n+shown+left<2?"":`Up to five colleagues count in one race, and each adds less than the last.${n?` ${W[Math.min(5,n)]} ${n===1?"has":"have"} endorsed you.`:""}${left>0?` You have ${left} more friendly colleague${left===1?"":"s"} who ${left===1?"is":"are"} not listed, because they would add almost nothing.`:""}`}
+const endFold=(L,row,k=4,cls="")=>L.slice(0,k).map(row).join("")+(L.length>k?`<details class="${cls}" ontoggle="endFoldTog(this)"${ENDOPEN!=null&&G.camp&&G.camp.id===ENDOPEN?" open":""}><summary>${L.length-k} more you could ask</summary>${L.slice(k).map(row).join("")}</details>`:"");
 // Same eligibility rule used by the visible endorsement prediction and actual request.
 function endYes(m){const me=G.me;if(endRival(G.camp,m))return false;return m.rel>=15||(m.p==me.p&&m.rel>=3&&Math.abs(m.ideo-me.ideo)<.45&&!(m.fd==0))}
 function endStatus(m){const rival=endRival(G.camp,m);return rival?"already endorsed "+rival.nm:endYes(m)?"would say yes":"unlikely to say yes yet"}

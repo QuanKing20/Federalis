@@ -27,6 +27,16 @@ test("before declaring, an open primary is explained: where the player stands to
  for(const q of["detailH('ush',2028)","elOfficeDetail(1,'ush',2028)"]){assert.match(a(q),/Your party’s primary\./);assert.match(a(q),/Ask for endorsements\./)}
  a("cdAsk('ush')");assert.match(a("detailH('ush',2028)"),/Expect two rivals/,"said again before filing");
  n("hdPick(homeHD().dist)");assert.equal(n("primFore('ush',2028)"),null,"a sitting member has a card of their own (primAhead)")});
+test("the forecast never suggests asking somebody who may run for the same office, and one point is not \"1 points\"",()=>{let named=0,held=0,one=0;
+ for(const[st,pt,sd]of[["NC","D",41],["OH","R",7],["PA","D",19],["TX","R",33],["GA","D",2],["MI","R",3]]){const run=start(st,pt,sd);run("G.camp=null;G.gov.p=G.me.p;endTargets().forEach(x=>who(x.id).rel=40)");
+  const wide=()=>JSON.parse(run("JSON.stringify(hopefuls('pres',G.me.p,99,false).map(m=>m.nm))")),end=()=>run("primFore('pres',2028).does[0].t");
+  // The governor is made the least likely of those who want it, so they are outside the likely field shown but may still run.
+  run("G.gov.amb=.01;G.gov.yrs=0;G.gov.hi=0;G.gov.cash=1");const W=wide();assert.ok(W.length>5);const t=end();assert.match(t,/would say yes today/);
+  const g=run("G.gov.nm");if(W.includes(g))held++;for(const nm of W)assert.ok(!t.includes(nm+" ("),`${st}: ${nm} may run`);named++;
+  run("CHALL.flatMap(members).forEach(m=>{if(!m.P)m.rel=-20})");if(W.includes(g))assert.match(end(),new RegExp(g+" \\(Governor\\) likes you, but may run for this office too"));
+  // A weak friend: a single point.
+  run("CHALL.flatMap(members).filter(m=>m.p===G.me.p&&!m.P&&!hopefuls('pres',G.me.p,99,false).includes(m)).slice(0,1).forEach(m=>m.rel=40);G.me.nid=5");const u=end();assert.doesNotMatch(u,/\b1 points/);if(/about 1 point\./.test(u))one++}
+ assert.equal(named,6);assert.ok(held>=4,"governors who may run: "+held);assert.ok(one>=1,"a one-point gain was seen")});
 test("the primary forecast is close to the race that is really built, and looking at it changes nothing",()=>{let d=0,n=0;
  for(const[st,pt,sd]of[["NC","D",41],["OH","R",7],["PA","D",19],["TX","R",33],["GA","D",2],["MI","R",3]]){const run=start(st,pt,sd);fix(run,{gap:2,i:3});run("G.me.nid=40;G.camp=null");const b=run("saveText()"),f=run("primFore('ush',2028).you"),lo=run("primFore('ush',2028).lo"),hi=run("primFore('ush',2028).hi");run("primFore('gov',2028);primFore('uss',2028);primFore('pres',2028)");assert.equal(run("saveText()"),b);
   run("cdAsk('ush');cdFile('ush')");assert.equal(run("G.camp.k"),"ush");const real=run("primShares(G.camp,G.camp.hop[G.me.p],G.me.p)[G.me.id]");assert.ok(real>=lo-1&&real<=hi+1,`${st}: said ${lo} to ${hi}, really ${real.toFixed(0)}`);d+=f-real;n++}
