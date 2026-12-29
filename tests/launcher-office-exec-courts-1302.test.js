@@ -219,3 +219,16 @@ test("a crisis names all six answers in the first view at 1280x720, and says wha
     assert.equal(r.a.length, 6, JSON.stringify(r.a)); r.a.forEach(x => assert.ok(x[1] + 22 < r.bar, x[0] + " at " + x[1])); assert.match(r.t, /If you give no answer: *The crisis stays on your desk/); assert.doesNotMatch(r.t, /nobody holds it against you/); assert.deepEqual(p.errs, []);
   });
 });
+
+test("first day: the platform is one slim strip, no issue moves when it is chosen, and the calendar box starts with its title", async () => {
+  await run(30919, async (b, game) => { const p = await open(b, game, "office", 0);
+    const look = n => p.evaluate(n => { G.intro = 1; G.plat = ["edu", "hlt", "inf"].slice(0, n); tab = "Office"; render(); const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.height].map(Math.round); };
+      return { strip: R(document.querySelector(".ar-wide")), open: [...document.querySelectorAll(".ar-step:not(.ar-wide)")].map(R), chips: [...document.querySelectorAll(".ar-wide .plat-chip")].map(R), go: (document.querySelector(".ar-wide .fdd button") || {}).textContent || "" }; }, n);
+    const a = await look(0), c = await look(2), d = await look(3);
+    for (const x of [a, c, d]) { assert.equal(x.open.length, 2); assert.ok(x.strip[2] < 110, "strip height " + x.strip[2]); x.open.forEach(o => assert.ok(o[2] > x.strip[2], "an open step has more room")); assert.ok(x.chips.length >= 3); }
+    for (const x of [c, d]) x.chips.forEach((k, i) => assert.ok(Math.abs(k[1] - a.chips[i][1]) <= 1, "issue moved " + k[1] + " from " + a.chips[i][1])); assert.match(c.go, /Continue with 2/); assert.match(d.go, /Continue to your desk/);
+    await p.setViewportSize({ width: 778, height: 745 }); const n0 = await look(0), n3 = await look(3); assert.equal(n0.strip[2], n3.strip[2], "narrow window: the strip keeps its height"); assert.deepEqual(n0.open.map(x => x[1]), n3.open.map(x => x[1])); await p.setViewportSize({ width: 1280, height: 720 });
+    const cal = await p.evaluate(() => { G.intro = 0; render(); const l = document.querySelector(".dk-list"), h = [...l.querySelectorAll("h3")].find(e => e.offsetHeight), s = getComputedStyle(h); return { t: h.textContent, gap: h.getBoundingClientRect().top - l.getBoundingClientRect().top, line: parseFloat(s.borderTopWidth), pad: parseFloat(s.paddingTop), listW: l.getBoundingClientRect().width, listH: l.getBoundingClientRect().height, mainW: document.querySelector(".dk-main").getBoundingClientRect().width }; });
+    assert.match(cal.t, /Next on the calendar/); assert.ok(cal.gap < 20, "gap " + cal.gap); assert.equal(cal.line + cal.pad, 0); assert.ok(Math.abs(cal.listW - cal.mainW) <= 2 && cal.listH < 60, "a clear desk has no empty column beside it"); assert.deepEqual(p.errs, []);
+  });
+});
