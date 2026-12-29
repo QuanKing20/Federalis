@@ -3,7 +3,6 @@
 - Campaign trail: Visit and Canvass show what the coverage is worth in points in that area (`rkTerrain`, the same 2.4 weight as `termsOf`), so the three areas are a real choice. A field team nobody can pay for is one sentence, not three dead buttons.
 - Winning a contested primary has its own card (`primwin`); a card nobody opened is dropped on election night. The bottom bar names the player's own primary when it comes before the general election.
 - Words: the midterm is named only in a midterm year; "Likely opponent" before the primary; nobody is an "ally" or "trusts you least" before there is a relationship; a poll that moved by itself is said to have moved.
-- Office in short windows (under 760 pixels tall): a lower header, so a card's answers are in view.
 - Tests: `screen-words-1229`. Reviews: docs/screens/reviews/batch3 to batch13.
 - All 218 scored 3 or more by a fresh reviewer who saw only pictures (reports in docs/screens/reviews/, batch 20 to 24 are the last ones).
 - Joined with the full version f3827ac52. Files of judges and department heads speak of their own work (`judgeBodyH`, `deptBodyH`, govui.js); an opened story card keeps its top in view while the page settles (`qrOpen`); in short windows every answer of a story is in view.
