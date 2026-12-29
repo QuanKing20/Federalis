@@ -444,9 +444,10 @@ function officeFigsH(){try{const f=[],A=G.apH||[];
 function grRowSay(){const b=balRoute("seat"),l=filingLeft();return`${b.have} of ${b.b.sig} signatures.${l===0?" This is the last quarter to file.":""}`}
 // "Vice President Cliff Hart" where the file quotes them that way, else the name alone.
 const sayWho=(m,t)=>{const x=sxParas(String(t||"")).map(q=>/^([^“”.:]{4,60}): “/.exec(q)).find(x=>x&&x[1].endsWith(m.nm));return x?x[1]:m.nm};
-// Interest groups on the People page: the ones that have taken a side get a line each, the rest share one sentence.
-function grpRows(){const L=GROUPS.map(g=>({n:g[1],r:Number(G.grp[g[0]].rel)||0})),side=L.filter(x=>Math.abs(x.r)>=20).sort((a,b)=>b.r-a.r),calm=L.filter(x=>Math.abs(x.r)<20).sort((a,b)=>b.r-a.r),near=calm.filter(x=>Math.abs(x.r)>=5);
- return side.map(x=>`<div class="row n"><span><b>${esc(x.n)}</b> <small class="m">${rbar(x.r)}</small></span><small class="m">${x.r>0?"supports you":"opposes you"}</small></div>`).join("")+near.map(x=>`<div class="row n"><span><b>${esc(x.n)}</b> <small class="m">${rbar(x.r)}</small></span><small class="m">${x.r>0?"leans your way":"leans against you"}</small></div>`).join("")+(calm.length>near.length?`<p class="m grp-calm">${side.length||near.length?"The others have":"No group has"} ${side.length||near.length?"no view of you yet":"a view of you yet"}: ${esc(andList(calm.filter(x=>!near.includes(x)).map(x=>x.n)))}. Bills, promises and town halls change that.</p>`:"")}
+// Interest groups on the People page: what wins each one over (the same provisions gstance in office.js scores) and where it stands on the player.
+const GWANT={tea:"more money for schools",lab:"a higher minimum wage and welfare spending",cha:"lower business taxes and fewer rules",rea:"more homebuilding and less regulation",tpa:"tax cuts and no deficit",hos:"more money for healthcare",sen:"benefits for seniors, lower property taxes",ten:"rent limits and more housing"};
+const grpSay=r=>r>=20?"supports you":r<=-20?"opposes you":r>=5?"leans your way":r<=-5?"leans against you":"no view yet";
+function grpRows(){return GROUPS.map(g=>({k:g[0],n:g[1],r:Number(G.grp[g[0]].rel)||0})).sort((a,b)=>Math.abs(b.r)-Math.abs(a.r)).map(x=>`<div class="row n grp-r"><span><b>${esc(x.n)}</b><small class="m">Wants ${esc(GWANT[x.k])}</small></span><span class="grp-s"><small class="m">${grpSay(x.r)}</small>${Math.abs(x.r)>=5?rbar(x.r):""}</span></div>`).join("")}
 function officeStoryRow(s,inline){
  const st=sxStatus(s),category=(SXC[s.k]||SXC.gen)[2];
  const cp=Object.values(s.cast||{}).find(x=>x&&x.k=="p"),tf=typeof cpTitleFace==="function"?cpTitleFace(s.t,cp?who(cp.id):null):null,pp=tf?tf.m:null;
@@ -767,12 +768,19 @@ function peopleCoalitionH(M){
   rivals=M.filter(m=>m.rv),allies=M.filter(m=>m.al!=null),mem=[];
  for(const m of M)for(const e of m.mem||[])if(e.t)mem.push({m,e});
  const last=mem.sort((a,b)=>b.e.q-a.e.q).slice(0,4);
- if(!dealt.length&&!allies.length&&!rivals.length)return""; // the page head already counts nobody friendly and nobody wary
- return `<div class="people-coalition" aria-label="Coalition and opposition">
-  ${dealt.length?`<div><small class="command-kicker">${best.rel>=15?"Most trusted":"Closest so far"}</small><b>${esc(best.nm)}</b><small class="m">${esc(relLbl(best))}</small></div>
-  ${worst.id!==best.id&&worst.rel<0?`<div><small class="command-kicker">Coolest toward you</small><b>${esc(worst.nm)}</b><small class="m">${esc(relLbl(worst))} · ${msign(Number(worst.rel)||0)}${Math.abs(Number(worst.rel)||0)}</small></div>`:""}`:`<div class="people-coalition-empty"><small class="command-kicker">No record yet</small><p class="m">Nobody in this chamber has a record with you yet. Trust stays neutral until a bill, a promise or a favor is actually on the record.</p></div>`}
-  <div><small class="command-kicker">Alliances</small><b>${allies.length?allies.length:"None"}</b><small class="m">${allies.length?`declared ally${allies.length==1?"":"ies"}`:"no alliance declared"}</small></div>
-  <div><small class="command-kicker">Rivalries</small><b>${rivals.length?rivals.length:"None"}</b><small class="m">${rivals.length?`rival${rivals.length==1?"":"s"} working against your bills`:"no open rivalry"}</small></div>
+ // The members whose positions on the 14 areas sit nearest to and farthest from the player's, weighted by how much both care: true before the first meeting, and a place to start.
+ const me=G.me,mine=me&&posOf(me),ms=me&&salOf(me),gap=m=>{const a=posOf(m),w=salOf(m);let d=0,t=0;for(let i=0;i<a.length;i++){const k=w[i]+ms[i];d+=k*Math.abs(a[i]-mine[i]);t+=k}return d/t},
+  L=mine&&M.length>5?M.map(m=>[m,gap(m)]).sort((a,b)=>a[1]-b[1]||a[0].id-b[0].id):[],near=L[0]&&L[0][0],farP=L.filter(x=>x[0].p===me.p&&me.p!=="I"),odd=farP.length>3?farP[farP.length-1][0]:null,across=L.filter(x=>x[0].p!==me.p),reach=across.length?across[0][0]:null,
+  tile=(k,m,t)=>m?`<div class="pc-who"><small class="command-kicker">${k}</small><button type="button" class="pc-face" onclick="openPro(${m.id})">${portrait(m,44)}<span><b>${esc(m.nm)}</b><small class="m">${esc(t)}</small></span></button></div>`:"",
+  first=t=>{const x=/ on (.+?)\. /.exec(t||"");return x?x[1]:""},on=(m,a)=>{const x=first(chShared(m,a));return x?(a?"You differ on ":"You agree on ")+x:FNAME(m.fac)};
+ return `<div class="people-coalition" aria-label="Where you stand with this chamber">
+  ${dealt.length?tile(best.rel>=15?"Most trusted":"Closest so far",best,relLbl(best)):""}
+  ${dealt.length&&worst.id!==best.id&&worst.rel<0?tile("Coolest toward you",worst,relLbl(worst)):""}
+  ${tile("Thinks most like you",near,near?on(near):"")}
+  ${reach&&reach!==near?tile("Closest in another party",reach,on(reach)):""}
+  ${odd&&odd!==near?tile("Furthest from you in your party",odd,on(odd,1)):""}
+  ${allies.length?`<div><small class="command-kicker">Alliances</small><b>${allies.length}</b><small class="m">declared all${allies.length==1?"y":"ies"}</small></div>`:""}
+  ${rivals.length?`<div><small class="command-kicker">Rivalries</small><b>${rivals.length}</b><small class="m">rival${rivals.length==1?"":"s"} working against your bills</small></div>`:""}
  </div>
  ${last.length?`<div class="people-ledger"><small class="command-kicker">What this chamber remembers</small>${last.map(x=>`<div class="n"><small class="m">${esc(qlab(x.e.q))}</small> <b>${esc(x.m.nm)}</b> ${esc(x.e.t)}${x.e.w<0?` <small class="dn">${f1(x.e.w)}</small>`:""}</div>`).join("")}</div>`:""}`}
 // The bar used to be a single grey block on a screen that had 98 neutral colleagues and nobody else: it read as progress
