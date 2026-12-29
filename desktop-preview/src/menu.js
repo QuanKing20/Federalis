@@ -14,7 +14,8 @@ const WST=["Identity","Appearance","Beliefs","Background","Constituency","Summar
 // ---- character creation data
 const STYL=[["inst","Institutionalist","Works through party and committee; trusted by the whips.",-1],["prag","Pragmatist","Inside when it helps, outside when it must.",0],["insg","Insurgent","Runs against the system: bolder, less loyal, louder.",1]];
 const ixOf=p=>Math.round(100*posIdeo(p));
-function wzFac(pt,ix,pa){if(pa=="I")return"Independent, caucusing with the "+(pt=="D"?"Democrats":"Republicans");return pt=="D"?(ix<-60?"Progressive Caucus":ix<-25?"Mainstream Democrats":ix<=10?"Blue Dog Coalition":"Maverick Democrat"):(ix>60?"Freedom Caucus":ix>25?"Mainstream Republicans":ix>=-10?"Moderate Republicans":"Maverick Republican")}
+// The caucus the career really assigns: the same rule as the game (facOf, office.js).
+function wzFac(pt,ix,pa){if(pa=="I")return"Independent, caucusing with the "+(pt=="D"?"Democrats":"Republicans");return FACS[facOf({p:pt,ideo:ix/100})][0]}
 const IXL=v=>v<-70?"Far left":v<-30?"Liberal":v<-10?"Center-left":v<=10?"Centrist":v<30?"Center-right":v<70?"Conservative":"Far right";
 // the stances that define a person, strongest first
 const posTop=(p,n=4)=>POL.map((a,i)=>[i,Math.abs(p[i])*POLW[i]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
@@ -82,10 +83,16 @@ function ngTimeline(){
  const ages=[18,25,35,45,55,65,75],band=pfBandOf(NG.age);
  return ages.map((age,i)=>`<figure class="${i===band?"age-current":""}" ${i===band?'aria-current="true"':""}>${ngPort(104,age-NG.age,1)}<figcaption>${age}${i===6?"+":"–"+(ages[i+1]-1)}</figcaption></figure>`).join("");
 }
-function ngAgeHelp(){
- return NG.age<legAge("seat",NG.st)?"Begin as a citizen or organizer. You can run for a state legislative seat at "+legAge("seat",NG.st)+".":"Your portrait ages with you. You can start in office or build support first.";
+// The age for a first seat belongs to the state (legAge, campaign.js). Until the Home state page the state is only a default, so the pages before it speak for every state.
+const ngSeatAge=()=>legAge("seat",NG.st),ngStKnown=()=>!!(NG.stOk||NG.prm||MN.step>3);
+const ngSeatAges=()=>{if(ngStKnown())return[ngSeatAge(),ngSeatAge()];const L=Object.values(LEGAGE).map(x=>x[0]);return[Math.min(...L),Math.max(...L)]};
+const ngYoung=()=>NG.age<ngSeatAge();
+// Too young for a seat here: the career begins without one, and the seat comes back with the years or with another state.
+function ngFit(){if(ngYoung()&&NG.start==="office"){NG.start="citizen";NG.st0=1}else if(!ngYoung()&&NG.st0){if(NG.start==="citizen")NG.start="office";NG.st0=0}}
+function ngAgeHelp(){const[lo,hi]=ngSeatAges();
+ return NG.age<lo?"Begin as a citizen or organizer. You can run for a state legislative seat at "+lo+".":NG.age<hi?"Some states let you hold a legislative seat at your age. Others ask you to be as old as "+hi+".":"Your portrait ages with you. You can start in office or build support first.";
 }
-function ngAge(el){NG.age=+el.value;if(NG.age<legAge("seat",NG.st)&&NG.start==="office")NG.start="citizen";
+function ngAge(el){NG.age=+el.value;ngFit();
  const strip=$("ng-timeline");if(strip)strip.innerHTML=ngTimeline();const hint=$("ng-age-help");if(hint)hint.textContent=ngAgeHelp();const l=$("ng-agev");if(l)l.textContent=NG.age;el.style.setProperty("--p",(el.value-el.min)/(el.max-el.min)*100+"%");pvUp();if(pfOn()){pfgUp();const p=$("pf-identity-preview");if(p)p.innerHTML=ngPort(112,0,1)}}
 function ngNm(el){MN.wip=1;NG.nm=el.value;const b=$("wnext");if(b)b.disabled=!NG.nm.trim();pvUp()}
 function ngName(){NG.n++;NG.nm=rndName(NG.app.g,NG.n);const i=$("ng-nm");if(i)i.value=NG.nm;navUp();pvUp()}
@@ -97,9 +104,9 @@ const stOf=x=>x[4]>=.4?1:x[4]<=-.25?-1:0;
 // Before choosing a party the player is told what the national environment is at the start (the same formula the vote model uses, with the
 // nation's starting figures) and what a midterm year would cost the party in the White House.
 function setupTideH(){const n={u:4,mood:0,pp:"R"},a=natTide(n,2028).s*TWS.seat,m=natTide(n,2030).s*TWS.seat;return`<p class="m ng-tide">${a<.25?"At the start the national environment is neutral for a legislative race":`At the start voters lean ${a.toFixed(1)} points toward the Democrats in a legislative race`}. It moves with unemployment and the national mood. The Republicans hold the White House, and a midterm year (the first is 2030) would cost them about ${m.toFixed(1)} points more before the economy is counted.</p>`}
-function ngParty(p){NG.pa=p;NG.cp=p=="I"?(posIdeo(NG.pos)<=0?"D":"R"):p;if(NG.idn!="custom"&&!IDN[p].some(x=>x[0]==NG.idn)){const d=IDN[p][p=="R"?1:2];NG.idn=d[0];NG.pos=d[3].slice();NG.sty=stOf(d)}stpUp();pvUp()}
+function ngParty(p){NG.paOk=1;NG.pa=p;NG.cp=p=="I"?(posIdeo(NG.pos)<=0?"D":"R"):p;if(NG.idn!="custom"&&!IDN[p].some(x=>x[0]==NG.idn)){const d=IDN[p][p=="R"?1:2];NG.idn=d[0];NG.pos=d[3].slice();NG.sty=stOf(d)}stpUp();pvUp()}
 function ngCp(c){NG.cp=c;stpUp();pvUp()}
-function ngIdn(id){const x=IDN_ALL.find(y=>y[0]==id);if(!x)return;NG.idn=id;NG.pos=x[3].slice();NG.sty=stOf(x);NG.pa=IDN.I.includes(x)?"I":IDN.D.includes(x)?"D":"R";NG.cp=NG.pa=="I"?(posIdeo(NG.pos)<=0?"D":"R"):NG.pa;stpUp();pvUp()}
+function ngIdn(id){const x=IDN_ALL.find(y=>y[0]==id);if(!x)return;NG.paOk=1;NG.idn=id;NG.pos=x[3].slice();NG.sty=stOf(x);NG.pa=IDN.I.includes(x)?"I":IDN.D.includes(x)?"D":"R";NG.cp=NG.pa=="I"?(posIdeo(NG.pos)<=0?"D":"R"):NG.pa;stpUp();pvUp()}
 function ngPol(i,v){NG.pos[i]=v;NG.idn="custom";wzMark("pol"+i,v);const l=$("pl-"+i);if(l)l.textContent=POL[i][3][stanceOf(v)];wzMark("idn","custom");const s=$("bsum");if(s)s.innerHTML=bsumH();pvUp()}
 function ngPolKey(e,i,v){const delta={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!delta)return;e.preventDefault();const next=((v+2+delta+5)%5)-2;ngPol(i,next);if(hasDom())document.querySelector('[data-g="pol'+i+'"][data-v="'+next+'"]')?.focus()}
 function ngSty(v){NG.sty=v;wzMark("sty",v);pvUp()}
@@ -109,15 +116,16 @@ function bsumH(){const ix=ixOf(NG.pos),pp=effP(),f=wzFac(pp,ix,NG.pa),nr=nearest
  return`<div class="stat3"><div><small>Overall</small><b>${IXL(ix)}</b></div><div><small>You sit with</small><b style="font-size:calc(15px*var(--ts))">${f}</b></div><div><small>Closest identity</small><b style="font-size:calc(15px*var(--ts))">${nr.d<.34?nr.nm:"Your own mix"}</b></div></div>
  <p class="m" style="margin:10px 0 0">${brk.length&&NG.pa!="I"?`<b style="color:#e0a050">Breaks with your party on:</b> ${brk.join(", ")}. Expect friction in primaries and with leadership. `:NG.pa=="I"?`As an independent you have no party machine or primary, but nobody owes you a vote either. `:""}${top.length?`Starting goodwill: ${top.join(" · ")}.`:"You start with no strong group ties."}</p>`}
 // ---- background and platform
-function ngBg(id){NG.bg=id;const b=BGS.find(x=>x.id==id);if(b&&!NG.pri.includes(b.x)){NG.pri=[b.x].concat(NG.pri.filter(x=>x!=b.x)).slice(0,3)}stpUp();pvUp()}
-function ngPri(k){const i=NG.pri.indexOf(k);if(i>=0)NG.pri.splice(i,1);else if(NG.pri.length<3)NG.pri.push(k);else{msg="Pick at most three: a platform is a promise you will be held to.";render();return}wzMark("pri",k);const n=$("pri-n");if(n)n.textContent=NG.pri.length+" of 3 chosen";document.querySelectorAll&&document.querySelectorAll('[data-g="pri"]').forEach(b=>b.classList.toggle("on",NG.pri.includes(b.dataset.v)));pvUp()}
+// A job suggests its own field as a promise until the player has touched the promises; after that they are the player's.
+function ngBg(id){NG.bg=id;const b=BGS.find(x=>x.id===id);if(b&&!NG.priT&&!NG.prm)NG.pri=[b.x,...["edu","hlt"].filter(k=>k!==b.x)];stpUp();pvUp()}
+function ngPri(k){NG.priT=1;const i=NG.pri.indexOf(k);if(i>=0)NG.pri.splice(i,1);else if(NG.pri.length<3)NG.pri.push(k);else{const w=$("pri-n");if(w&&w.closest&&w.closest(".pz")){w.textContent="Three is the limit.";w.classList.add("lim");return}msg="Pick at most three: a platform is a promise you will be held to.";render();return}wzMark("pri",k);const n=$("pri-n");if(n){n.textContent=NG.pri.length+" of 3 chosen";n.classList&&n.classList.remove("lim")}document.querySelectorAll&&document.querySelectorAll('[data-g="pri"]').forEach(b=>b.setAttribute("aria-pressed",b.classList.toggle("on",NG.pri.includes(b.dataset.v))));pvUp()}
 // ---- constituency
 const ngEc={};
 function ngEcon(st){if(ngEc[st])return ngEc[st];const R0=R;R=17;let s;try{s=mk(st)}finally{R=R0}const e0=typeof ECOSTART!=="undefined"?ECOSTART[st]:null;if(e0)s.u=e0[0];const ind=s.ec.ind.map((x,i)=>[IND[i][1],x.e]).sort((a,b)=>b[1]-a[1]).slice(0,3);return ngEc[st]={ind,u:s.u,pov:s.pov}}
-function ngState(id){if(RAW.split(",").some(a=>a.split(":")[0]==id)){NG.st=id;if(NG.age<legAge("seat",NG.st)&&NG.start==="office")NG.start="citizen";stpUp();pvUp()}}
+function ngState(id){if(RAW.split(",").some(a=>a.split(":")[0]==id)){NG.st=id;NG.stOk=1;ngFit();stpUp();pvUp()}}
 const suState=ngState;
 function ngSeat(k){NG.se=k;stpUp();pvUp()}
-function ngStart(k){if(k==="office"&&NG.age<legAge("seat",NG.st))return;NG.start=k;stpUp();pvUp();render()}
+function ngStart(k){if(k==="office"&&ngYoung())return;NG.st0=0;NG.start=k;stpUp();pvUp();render()}
 const STARTS=[["office","Sitting legislator","You already hold a seat in the state legislature and begin with a desk, a budget, staff and a chamber to work. The traditional path."],["organizer","Community organizer","No office, but you have a volunteer base and a coalition that backs you. You build standing, then run for a seat that belongs to someone else."],["citizen","Private citizen","Nobody knows your name and nobody owes you anything. You build a network, win allies and money, and earn a place on the ballot from the ground up."]];
 // ---- the preview side-panel
 function ngMe(yrs){return{id:0,P:1,app:NG.app,agx:NG.age+(yrs||0),p:effP(),pp:ppNew(),nm:NG.nm}}
@@ -179,7 +187,7 @@ if(s==2){const pa=NG.pa,themes=[["Economy",[0,1,2,12]],["Society",[3,4,5,6,7,8]]
 function conH(){const row=RAW.split(",").map(a=>a.split(":")).find(a=>a[0]==NG.st)||RAW.split(",")[0].split(":"),pop=+row[1],ln=+row[2],N=SIZES[NG.st],u=URB[NG.st]||70,w=dkw(u/100),T=w.reduce((a,b)=>a+b,0),ec=ngEcon(NG.st),
   home=(effP()=="D")==(ln>0),opp=effP()=="D"?"Republican":"Democratic";
  return`<h2>Where will you serve?</h2><p class="lede">Choose a state and how your career begins. Every start is a real path with its own early game.</p>
-${fl("How does your career begin?")}<div class="fgrid g3">${STARTS.map(x=>`<button class="opt${NG.start==x[0]?" on":""}" ${x[0]==="office"&&NG.age<legAge("seat",NG.st)?'disabled title="Available at age '+legAge("seat",NG.st)+'"':""} data-g="start" data-v="${x[0]}" onclick="ngStart('${x[0]}')"><b>${x[1]}</b><small>${x[0]==="office"&&NG.age<legAge("seat",NG.st)?"You must be "+legAge("seat",NG.st)+" to hold a seat in "+esc(sn(NG.st))+". Start another way and run when you are old enough.":x[2]}</small></button>`).join("")}</div>
+${fl("How does your career begin?")}<div class="fgrid g3">${STARTS.map(x=>`<button class="opt${NG.start==x[0]?" on":""}" ${x[0]==="office"&&ngYoung()?'disabled title="Available at age '+ngSeatAge()+'"':""} data-g="start" data-v="${x[0]}" onclick="ngStart('${x[0]}')"><b>${x[1]}</b><small>${x[0]==="office"&&ngYoung()?"You must be "+legAge("seat",NG.st)+" to hold a seat in "+esc(sn(NG.st))+". Start another way and run when you are old enough.":x[2]}</small></button>`).join("")}</div>
  <div class="fgrid" style="grid-template-columns:minmax(240px,340px) minmax(0,1fr);align-items:start"><div><div class="c" style="margin:0;padding:10px">${usMap({fill:id=>col(+((RAW.split(",").map(a=>a.split(":")).find(a=>a[0]==id)||[0,0,0])[2])*1.6,"lean"),sel:NG.st,click:"ngState",labels:false,tip:id=>sn(id)})}</div>
   <select id="ng-st" style="width:100%;margin-top:10px" onchange="ngState(this.value)" aria-label="State">${RAW.split(",").map(a=>a.split(":")[0]).sort((a,b)=>sn(a).localeCompare(sn(b))).map(id=>`<option value="${id}"${id==NG.st?" selected":""}>${sn(id)}</option>`).join("")}</select></div>
  <div><h3 style="margin:0 0 4px;font-size:26px">${sn(NG.st)}</h3><div class="stat3"><div><small>People</small><b>${pop}M</b></div><div><small>State leans</small><b style="color:${ln>=0?"#7fa6e0":"#e08a82"}">${ln>=0?"D +"+Math.round(ln):"R +"+Math.round(-ln)}</b></div><div><small>Urban</small><b>${u}%</b></div><div><small>Legislature</small><b>${NG.st=="NE"?"Unicameral":N[0]+" seats"}</b></div></div>
@@ -207,18 +215,21 @@ function keptHint(){if(G||typeof SB==='undefined'||!SB.enabled)return '';const a
 function keptFullNote(){return typeof saveBrowserFull==='function'&&saveBrowserFull()?saveBrowserFullText():''}
 function keptNoteText(){if(G||typeof SB==='undefined'||!SB.enabled)return '';const a=SB.metas&&SB.metas.A;return a&&!a.bad&&a.nm?' · Your saved career, '+a.nm+', will be kept automatically. Find it under Load career.':''}
 function navH(){const s=MN.step,ok=pfOn()?(ngHasPortrait()&&(s===0||!!NG.nm.trim())):!!NG.nm.trim();return`<button class="s" onclick="${s?"wzGo(-1)":"mnGo('main')"}">${s?"← Back":"← Menu"}</button><span class="sp"></span><small>Step ${s+1} of ${WST.length}${s===WST.length-1?esc(keptNoteText()):""}</small>${s<WST.length-1?`<button id="wnext" onclick="wzGo(1)"${ok?"":" disabled"}>Continue →</button>`:`<button class="big" id="wnext" onclick="wzBegin()"${ok&&!keptFullNote()?"":" disabled"}>Begin your career</button>`}${s===WST.length-1&&keptFullNote()?`<small class="m" role="alert" style="flex-basis:100%">${esc(keptFullNote())} <button class="s" onclick="mnGo('load')">Open Load career</button></small>`:""}`}
-function wzAllowed(n){if(pfOn()){if(n>0&&!ngHasPortrait())return 0;if(n>1&&!NG.nm.trim())return 1}else if(n>0&&!NG.nm.trim())return 0;return n}
+function wzAllowed(n){if(pfOn()){if(n>0&&!ngHasPortrait())return 0;if(n>1&&!NG.nm.trim())return 1}else if(n>0&&!NG.nm.trim())return 0;if(n>2&&!ngPicked())return 2;return n}
+// A party is a choice: nothing is filled in for the player, and the poster stays gray until one is pressed (posters.js ppNew).
+const ngPicked=()=>!!(NG.paOk||NG.prm||MN.step>2);
 function wzGo(d){MN.wip=1;const n=MN.step+d;if(n<0||n>=WST.length)return;wzSet(n)}
-function wzSet(n){MN.step=wzAllowed(n);render()}
+function wzSet(n){n=wzAllowed(n);const e=n!==MN.step&&hasDom()&&$("stp");if(e)e.scrollTop=0;MN.step=n;if(n>2)NG.paOk=1;if(n>3){NG.stOk=1;ngFit()}if(n===5)MN.rv=0;render()} // a new page opens at its top
 const partyLab=()=>NG.pa=="I"?"Independent":NG.pa=="D"?"Democrat":"Republican";
 function cfgOf(){const pos=NG.pos.slice();return{start:NG.start||"office",st:NG.st,pt:effP(),aff:NG.pa=="I"?"I":"",sd:NG.sd,se:NG.se,nm:NG.nm,ix:ixOf(pos),bg:NG.bg,app:{...NG.app,...(pfOn()?{pid:(ngMe(),NG.app.pid)}:{})},age:NG.age,pos,idn:NG.idn,pri:NG.pri.slice(),grp:grpOf(pos),loy:-NG.sty*.12,rsk:NG.sty*.12}}
 // starting a career never silently replaces a running one: the player is asked, and can save it first
-function wzBegin(ok){if(keptFullNote()){msg=keptFullNote();render();return}if(wzAllowed(WST.length-1)!==WST.length-1){MN.step=wzAllowed(WST.length-1);render();return}if(G&&ok!==1){MN.on=1;MN.v="ask";MN.ask="replace";render();return}
+function wzBegin(ok){NG.paOk=1; // Begin is only offered on the last page, after the party page
+ if(keptFullNote()){msg=keptFullNote();render();return}if(wzAllowed(WST.length-1)!==WST.length-1){MN.step=wzAllowed(WST.length-1);render();return}if(G&&ok!==1){MN.on=1;MN.v="ask";MN.ask="replace";render();return}
  try{localStorage.setItem("rpsLast",JSON.stringify({...NG,app0:null}))}catch(e){}
  MN.on=0;MN.v="main";MN.step=0;MN.wip=0;newGame(cfgOf())}
 function lastCfg(){try{return JSON.parse(localStorage.getItem("rpsLast")||"null")}catch(e){return null}}
 function startFresh(){if(typeof p102Ensure==="function")p102Ensure(true);NG=NGD();MN.step=0;MN.tab="Face";MN.wip=0;mnGo("new")}
-function startReuse(){if(typeof p102Ensure==="function")p102Ensure(true);const o=lastCfg();if(!o)return startFresh();NG=Object.assign(NGD(),o,{sd:""});NG.app0={...NG.app};NG.keep=NG.app.pid;if(pfOn()&&pfIdx().has(NG.app.pid)){NG.pl=1}NG.seed0=o.seed0||NG.seed0;MN.step=0;MN.tab="Face";MN.wip=1;mnGo("new")}
+function startReuse(){if(typeof p102Ensure==="function")p102Ensure(true);const o=lastCfg();if(!o)return startFresh();NG=Object.assign(NGD(),o,{sd:""});NG.paOk=NG.stOk=NG.priT=1;NG.app0={...NG.app};NG.keep=NG.app.pid;if(pfOn()&&pfIdx().has(NG.app.pid)){NG.pl=1}NG.seed0=o.seed0||NG.seed0;MN.step=0;MN.tab="Face";MN.wip=1;mnGo("new")}
 function mnNew(){if(lastCfg())mnGo("newchoice");else startFresh()}
 function newChoiceH(){const o=lastCfg();return`<div class="mn"><button class="s back" onclick="mnGo('main')">← Back</button><div class="pane" style="width:min(760px,94vw)"><h2>New career</h2><p class="m">Start from a blank page, or begin again from the character you created last time.</p>
  <div class="fgrid g2" style="margin-top:18px"><button class="opt" onclick="startFresh()" style="align-items:center;text-align:center;padding:26px 18px"><div style="font-size:42px;color:#c9a24e">✦</div><b style="font-size:20px">Create a new character</b><small>A new face, a blank name and default beliefs.</small></button>

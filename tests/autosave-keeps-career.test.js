@@ -11,7 +11,7 @@ async function begin(p, name) {
   for (let i = 0; i < 16; i++) {
     const vis = []; for (const e of await p.$$("button")) if (await e.isVisible()) vis.push(e);
     const l = vis[vis.length - 1];
-    if (await l.isDisabled()) { const nm = p.locator("#ng-nm"); if (await nm.count()) { await nm.fill(name); await p.waitForTimeout(200); continue; } return false; }
+    if (await l.isDisabled()) { const pa = p.locator('[data-g="pa"][data-v="D"]'); if (await pa.count()) { await pa.click(); await p.waitForTimeout(200); continue; } const nm = p.locator("#ng-nm"); if (await nm.count()) { await nm.fill(name); await p.waitForTimeout(200); continue; } return false; }
     await l.click(); await p.waitForTimeout(500);
     if (!await p.evaluate(() => MN.on && (MN.v === "new" || MN.v === "ask"))) break;
   }
@@ -166,7 +166,7 @@ test("the kept-career promise is visible on the real main menu and on the last w
     await p.locator("button:visible", { hasText: "New career" }).first().click(); await p.waitForTimeout(600);
     const fresh = p.getByText(/Start fresh|Fresh character|New character/i); if (await fresh.count()) { await fresh.first().click(); await p.waitForTimeout(500); }
     await p.locator("img.pf").first().click(); await p.waitForTimeout(300);
-    for (let i = 0; i < 8 && await p.evaluate(() => MN.step < 5); i++) { const nm = p.locator("#ng-nm"); if (await nm.count() && await nm.isVisible()) await nm.fill("Boris Quill"); await p.evaluate(() => wzGo(1)); await p.waitForTimeout(400); }
+    for (let i = 0; i < 8 && await p.evaluate(() => MN.step < 5); i++) { const nm = p.locator("#ng-nm"); if (await nm.count() && await nm.isVisible()) await nm.fill("Boris Quill"); await p.evaluate(() => { if (MN.step === 2) ngParty("D"); wzGo(1); }); await p.waitForTimeout(400); }
     assert.match(await bodyText(p), /Alma Rivera[^\n]*(kept|Load career)/i, "the last step before Begin says it too");
     await p.locator("#wnext").click(); await p.waitForFunction(() => !!G, null, { timeout: 15000 });
     await advance(p);
@@ -187,7 +187,7 @@ test("a full archive warns before the new career begins, a kept career can be de
     await p.locator("img.pf").first().click(); await p.waitForTimeout(300);
     for (let i = 0; i < 8 && await p.evaluate(() => MN.step < 5); i++) {
       const nm = p.locator("#ng-nm"); if (await nm.count() && await nm.isVisible()) await nm.fill("Boris Quill");
-      await p.evaluate(() => wzGo(1)); await p.waitForTimeout(400);
+      await p.evaluate(() => { if (MN.step === 2) ngParty("D"); wzGo(1); }); await p.waitForTimeout(400);
     }
     assert.equal(await p.evaluate(() => MN.step), 5, "reached the last step");
     const txt = await bodyText(p);
