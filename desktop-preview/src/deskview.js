@@ -56,7 +56,7 @@ function dkQueue(W){
  return q.map((x,i)=>({x,i,r:rk(x)})).sort((a,b)=>b.r-a.r||a.i-b.i).map(o=>o.x)}
 function dkMine(){return G.bills.filter(b=>b.sp&&b.sp.id==0&&!b.req)}
 function dkBillRows(n){return dkMine().slice(0,n||4).map(b=>`<div class="dk-row"><span><small class="dk-tag">${esc(STG[b.st]||b.st)}</small><b>${esc(b.t)}</b><em>${esc(statusOf(b))}</em></span><button class="s" onclick="tab='Legislature';CHV='${b.ch}';G.foc=${b.id};render()">Open</button></div>`).join("")}
-function dkOthers(W,n){return W.other.slice(0,n||3).map(s=>{const st=sxStatus(s),cat=(SXC[s.k]||SXC.gen)[2];return`<div class="dk-row"><span><small class="dk-tag">${esc(cat)}</small><b>${esc(s.t||cat)}</b><em>${esc((s.log[s.log.length-1]||{}).t||"")}</em></span><button class="s" onclick="sxOpenFile(${s.id})">${esc(st.lbl)}</button></div>`}).join("")}
+function dkOthers(W,n){return W.other.slice(0,n||3).map(s=>{const st=sxStatus(s),cat=(SXC[s.k]||SXC.gen)[2];return`<div class="dk-row"><span><small class="dk-tag">${esc(cat)}</small><b>${esc(s.t||cat)}</b><em>${esc(sxSay((s.log[s.log.length-1]||{}).t))}</em></span><button class="s" onclick="sxOpenFile(${s.id})">${esc(st.k==="wait"?"Open the file":st.lbl)}</button></div>`}).join("")}
 // What the office can actually do now, each one a real handler with its own price.
 function dkPowers(){
  const out=[],cap=G.cap,ch=pch(),add=(t,d,act,price,off,why)=>out.push({t,d,act,price,off:!!off,why:why||""});

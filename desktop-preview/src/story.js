@@ -84,6 +84,8 @@ function sxAskOf(s){const T=STY[s.k];if(!T||typeof T.ask!=="function")return nul
 //  read    - nothing to decide; the file is a briefing (or an investigation for integrity cases)
 //  outcome - the story is over
 function sxLiveAsk(s){if(!s.open||!s.pend||s.sc!=G.home||s.due<G.n.q)return null;const a=sxAskOf(s);return a&&a.opts.some(o=>!o.lock)?a:null}
+// A step the player took, told as what came of it: the log keeps "You: <answer> (1 slot) \u2014 <result>", the page shows the result.
+const sxSay=t=>String(t||"").replace(/^You: .+? \u2014 (?=\S)/,"");
 // The stamp on a file nobody can act on: a matter that has been settled, or given up on, is not "developing".
 function sxStamp(s){const d=s.d||{};return d.res||d.win?"DECIDED":s.k=="con"&&s.stg>0?"IN THE PAPERS":"DEVELOPING"}
 function sxStatus(s){if(!s.open)return{k:"outcome",lbl:"View outcome",stamp:"CLOSED"};

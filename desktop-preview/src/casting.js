@@ -11,7 +11,7 @@
 //  5. State is G.cast only: {v,ag:1 (corrected age orders, pface.js),out:1 (PF_OUT paintings are not given out, pface.js),f:{id:face},pin:{id:1},seen:{id:q},rel:{face:[q,band]},old:{id:face}}. G.cast is optional in saves (no SAVE_VER change).
 // RESERVE: people who are only seated are painted from spare capacity and stop being painted while fewer faces than this are castable, so everyone the player deals with can always get one.
 // WF, CAP: how strongly a general appearance already in use counts against a painting (a seat-only holder counts WF of a known one).
-const CAST={LEAVE:16,FILL:4,GAP:60,SOON:20,LOW:45,RESERVE:190,PRESS:85,OFFICE:35,STRANGER:85,HEAD:35,SWING:88,SWINGN:6,SWINGQ:3,WF:.2,CAP:40,LOOK:60,ROOM:1.5,PINW:1.5,GONE:.15,SAT:.1,KEEP:6,HOME_MAX:160,quiet:0,rank:new Map()};
+const CAST={LEAVE:16,FILL:4,GAP:60,SOON:20,LOW:45,RESERVE:190,PRESS:85,OFFICE:35,STRANGER:85,HEAD:35,SWING:80,SWINGN:6,SWINGQ:3,WF:.2,CAP:40,LOOK:60,ROOM:1.5,PINW:1.5,GONE:.15,SAT:.1,KEEP:6,HOME_MAX:160,quiet:0,rank:new Map()};
 const castOn=()=>typeof p75On=="function"&&p75On()&&typeof G!="undefined"&&!!G&&!!G.cast&&G.cast.v===1&&!G.cast.off;
 // A new career has thirteen paintings fewer (PF_OUT). They come off the reserve, or ordinary colleagues would pay for them: 18 to 25 painted in the player's chamber after ten quarters instead of 26 to 34.
 const castReserve=()=>CAST.RESERVE-(G.cast.out?PF_OUT.size:0);

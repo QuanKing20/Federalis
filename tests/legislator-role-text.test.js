@@ -6,5 +6,5 @@ test("role text follows the office held", () => {
   const t = o => g.run(`(()=>{G.off=${o};return xgRole()})()`);
   assert.ok(/House/.test(t(4)) && /Senate confirms/.test(t(4)) && !/you confirm nominees/.test(t(4)));
   assert.ok(/senator you confirm nominees/.test(t(5)));
-  assert.ok(/pass budgets/.test(t(0)) && !/you confirm nominees/.test(t(0)));
+  assert.ok(/pass the budget/.test(t(0)) && !/you confirm nominees/.test(t(0)));
 });

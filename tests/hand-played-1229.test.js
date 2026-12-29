@@ -83,3 +83,35 @@ test("the final check says when the session is about to end", () => {
   const g = game(), at = (q, l) => g.run(`G.n.q=${q};sessLate("${l}")`);
   assert.equal(at(0, "S"), ""); assert.match(at(7, "S"), /This legislative session ends when Q1 2029 begins\. A bill with no hearing set before Q2 2029 dies .+Filed in Q1 2029, it would have two full years/); assert.match(at(6, "F"), /This Congress ends when Q1 2029 begins/); assert.equal(at(8, "F"), "");
 });
+test("a file row says what came of your last step, not the log line, and its button names what it does", () => {
+  const g = game(); assert.equal(g.run('sxSay("You: Build a coalition (1 slot) \u2014 Two members agreed.")'), "Two members agreed."); assert.equal(g.run('sxSay("The probe began.")'), "The probe began.");
+});
+test("a bill whose witnesses are settled does not ask for witnesses, and no group asks a sponsor to pledge their own bill", () => {
+  const g = game(); g.run(FILE + ";bl.hd=G.n.q+1;bl.hn=0;bl.wit=[]"); const h = () => text(g.run("JSON.stringify(pathOf(bl))"));
+  assert.match(h(), /Choose up to three witnesses/); g.run("bl.wst=1"); assert.doesNotMatch(h(), /Choose up to three/); assert.match(h(), /your staff will choose/);
+  const n = own => g.run(`globalThis.sd=1;rnd=()=>.3;bl.st="calendar";bl.sp=${own ? "{id:0,p:G.me.p}" : `{id:members("SH").find(m=>!m.P).id,p:"D"}`};G.bills=[bl];G.gpq={};G.inbox=[];genGrp();G.inbox.filter(i=>i.k=="grp"&&i.bill==bl.id).length`);
+  assert.equal(n(true), 0); assert.equal(n(false), 1);
+});
+test("an amendment is named in plain words, and quoted words inside speech use single marks", () => {
+  const g = game(); g.run(`globalThis.b1=mkB("Senior Pay Act",parse("Pay $100 a year to every senior.",h0()).P,{id:0,p:G.me.p},h0(),G.bid++)`);
+  const o = JSON.parse(g.run("JSON.stringify(amendOpts(b1,b1.p).map(a=>[a.l,a.d]))")); assert.ok(o.length > 3); assert.ok(o.some(x => x[0] === "Cut it to half of its size")); assert.ok(o.every(x => !/#\d|\d+% of its size/.test(x.join())), JSON.stringify(o));
+  assert.equal(g.run('inQ("“A” is cut.")'), "‘A’ is cut.");
+});
+test("a long event in the quarter report ends at a sentence", () => {
+  const g = game(); g.run(FILE + ";G.dig=[];log(bl,'SH','hearing','Hearing before the committee. Witnesses: '+'a very long name of a witness, '.repeat(5)+'and one more. Objections: Calvin Petrov — it has no audit safeguards and will not pass the way it is written now, say others.')");
+  const t = g.run("G.dig[0].t"); assert.doesNotMatch(t, /…/); assert.match(t, /[.]$/); assert.doesNotMatch(t, /Objections/);
+});
+test("a failed override is told as a sentence", () => {
+  const g = game(); assert.equal(g.run('vetoSay("Veto sustained: override failed (State House, Yeas 50, Nays 47; State Senate, Yeas 17, Nays 14; two-thirds of those present and voting needed in each chamber).")'), "It was vetoed, and the override fell short: 50 to 47 in the State House and 17 to 14 in the State Senate"); assert.equal(g.run('vetoSay("Never reached the floor.")'), "Never reached the floor.");
+});
+test("a bill four in five members back keeps its floor date without the sponsor pressing; an uncertain one does not", () => {
+  const go = y => { const g = game(); g.run(FILE.replace("Grant $10 million to schools over 3 years.", "Spend $60 million on education.") + `;bl.st="calendar";bl.fv=0;bl.att=0;bl.cos=[];globalThis.M=members("SH").filter(m=>!m.P);globalThis.lead=who(G.ld.SH.lead);lead.rel=0;bl.cmt={};[lead,...M.filter(m=>m!==lead&&m.p===lead.p),...M.filter(m=>m.p!==lead.p)].forEach((m,i)=>{bl.cmt[m.id]=i<${y}?2:-1});delete bl.pq;G.n.q=6;schedule("SH")`);
+    return JSON.parse(g.run(`JSON.stringify([bl.idle,!!bl.fv,(i=>i&&[i.st,i.res])(G.inbox.find(i=>i.k=="floor"&&i.bill==bl.id)),pathOf(bl)])`)); };
+  const a = go(95), b = go(60); assert.equal(a[0], 0); assert.equal(a[1], true); assert.equal(b[0], 1);
+  assert.equal(a[2][0], "done"); assert.match(a[2][1], /the count is safe/); assert.match(JSON.stringify(a[3]), /Nothing more is needed/);
+});
+test("the card on who carries a bill names each senator once and knows a chair calls the hearing", () => {
+  const g = game(); g.run(FILE + `;bl.st="committee";bl.ch="SS";bl.org="SH";delete bl.carry;members("SS").forEach(m=>{(bl.cmt=bl.cmt||{})[m.id]=1});G.inbox=[];globalThis.car=carryPick(bl,"SS");globalThis.it=G.inbox.find(i=>i.k=="carry")`);
+  const o = JSON.parse(g.run("JSON.stringify([it.opts.map(x=>x.l.replace(/^Keep /,'').replace(/ \\(committee\\)$/,'')),it.t])")); assert.equal(new Set(o[0]).size, o[0].length); assert.ok(o[0].length > 1); assert.match(o[1], /“School Repair Act”/);
+  g.run(`cmte("SS",bl.cm).chair=car.id`); assert.match(g.run('carrySay(it,"staff")'), /chair of the committee, so the hearing is theirs to call/); assert.match(g.run('carryGate(bl,"SS")'), /^They chair the /);
+});

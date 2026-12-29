@@ -84,7 +84,9 @@ test("a sitting governor or president opens the Elections brief on their own off
   run(`G.run="none";G.off=2;CD.sel=null;cdView()`);
   assert.equal(run(`CD.sel`), "pres");
   run(`G.off=1;CD.sel=null;cdView()`);
-  assert.equal(run(`CD.sel`), "gov");
+  // the governor's own office, unless it is not on the next ballot: then the first office the player could run for in that cycle
+  assert.equal(run(`avail("gov",NEXTY()).ok||CD.sel!=="gov"&&avail(CD.sel,NEXTY()).ok&&legal(CD.sel).ok?1:0`), 1);
+  run(`globalThis.y0=G.n.q;while(!avail("gov",NEXTY()).ok&&G.n.q<16)G.n.q++;CD.sel=null;cdView()`); assert.equal(run(`CD.sel`), "gov"); run("G.n.q=y0");
   run(`G.off=0;CD.sel=null;cdView()`);
   assert.equal(run(`CD.sel`), "seat");
 });
