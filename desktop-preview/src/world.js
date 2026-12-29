@@ -214,7 +214,7 @@ function opinion(o,lead,kindOverride){const a=appr(),h0_=h0(),mood=G.n.mood,l=OU
   return `The voters have chosen, and the paper’s job now is to hold the result to account. ${R.who?"The winner":"You"} will be measured by the first budget, the first appointments and whether campaign promises survive contact with the legislature.`}
  return pdEditorial(o,lead,kind);
  }
- return l<0?`Working families will judge ${G.home}’s leaders on whether ${e}. With ${t}, the question is who gets the benefit of the doubt.`:l>0?`The budget office keeps score even when politicians do not. ${e[0].toUpperCase()+e.slice(1)}. With ${t}, the bills now moving will show who is serious about spending.`:`${e[0].toUpperCase()+e.slice(1)}. With ${t}, the next session will test whether the parties can still cut deals.`}
+ return l<0?`Working families will judge ${sn(G.home)}’s leaders on whether ${e}. With ${t}, the question is who gets the benefit of the doubt.`:l>0?`The budget office keeps score even when politicians do not. ${e[0].toUpperCase()+e.slice(1)}. With ${t}, the bills now moving will show who is serious about spending.`:`${e[0].toUpperCase()+e.slice(1)}. With ${t}, the next session will test whether the parties can still cut deals.`}
 
 // ---- caucuses (M11): persistent coalitions of members who share a concern. Their chairs read bills and the caucus backs or opposes them; members follow, loyal members more than free agents.
 // The stance is stored on the bill (b.cau) and enters every member's vote through V() as an explainable "caucus" term.

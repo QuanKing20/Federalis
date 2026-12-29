@@ -85,3 +85,40 @@ test("the cards state what each answer means before it is picked", () => {
   // a President hears about tariffs only; layoffs, housing and hiring at home belong to the governor
   const G1 = gov(); for (const [g, s] of [[G1, "lay"], [G1, "hou"], [G1, "hot"], [g0, "tar"]]) { g.run(`G.inbox.forEach(i=>i.st="done");ecnPost("X","lab","${s}",${s == "lay" || s == "hot" ? 1 : null},"x")`); assert.match(g.run(`cxlOf("i:"+G.inbox.find(i=>i.k=="ecn"&&i.st=="open").id+":visit")`), /Neither side gets a promise/); }
 });
+
+test("cards, their answers and the news write out a state's name, never its two letters", () => {
+  const codes = Object.keys(J(load(), "STN")).filter(c => c !== "DC"), re = new RegExp(`(?<![\\w&(-])(${codes.join("|")})(?![\\w)-])`); assert.equal(codes.length, 50); assert.ok(re.test("says OH will not enforce")); const bad = new Set(); let n = 0;
+  for (const [st, off, sd] of [["OH", 0, 4], ["WI", 2, 9], ["CO", 1, 3]]) { const g = start(st, "D", sd);
+    if (off) g.run(`setExec("${off === 1 ? "gov" : "pres"}",${off === 1 ? "G.me" : "{nm:G.me.nm,p:G.me.p,ideo:G.me.ideo,int:G.me.int,id:0,P:1}"},"elected");G.off=${off};syncSeat()`);
+    for (let q = 0; q < 14; q++) { if (off === 2) g.run(`briefItem("F","dispF",null);if(${q}%4==0)exDisaster(["CO","MA","TX"][${q / 4 | 0}%3],"Flood",4)`); if (off === 1 && q % 5 === 0) g.run(`exDisaster(G.home,"Flood",4)`);
+      for (const [k, t] of J(g, `[...G.inbox.flatMap(i=>[i.t,i.body,i.why,i.res,...(i.opts||[]).map(o=>o.l)].map(t=>[i.k+"/"+(i.sub||""),t])),...G.news.flatMap(n=>[["news",n.h],["news",n.b]])].filter(x=>typeof x[1]=="string")`)) { n++; const m = re.exec(t); if (m) bad.add(`${k}: ${t.slice(Math.max(0, m.index - 40), m.index + 40)}`); }
+      g.run(`(()=>{for(const i of G.inbox.filter(i=>i.st=="open")){const o=i.opts[${q}%i.opts.length];if(o)inboxAct(i.id,o.id)}tick(1)})()`); } }
+  assert.ok(n > 2000, String(n)); assert.deepEqual([...bad], [], [...bad].join("\n"));
+});
+
+test("a department rule: approving, softening and shelving it each begin with what becomes of the rule", () => {
+  const g = gov("OH", 7), out = JSON.parse(g.run(`JSON.stringify((()=>{const R=[];xNomAll("S");for(const id in RULES)for(const r of RULES[id]){const a=agOf("S",id);if(!a)continue;if(!headOf(a))a.head=ags("S").find(headOf).head;G.inbox.forEach(i=>i.st="done");(G.ex.rm=G.ex.rm||{});for(const x of RULES[id])G.ex.rm["S:"+x[0]]=[G.n.q,0];delete G.ex.rm["S:"+r[0]];
+    briefItem("S","rule",a);const it=G.inbox.find(i=>i.sub=="rule"&&i.st=="open");const T=o=>chxBodyH(chxNow("i:"+it.id+":"+o),"").replace(/<\\/(span|li|p)>/g," ").replace(/<[^>]+>/g,"");R.push([r[0],r[1],T("fin"),T("soft"),T("shelve")])}return R})())`));
+  assert.ok(out.length >= 8, "rules looked at: " + out.length);
+  for (const [nm, d, fin, soft, shelve] of out) {
+    const at = nm + "\n" + [fin, soft, shelve].join("\n");
+    assert.match(shelve.slice(0, 40), /The rule is dropped/, at);
+    if (d) { assert.match(fin, d > 0 ? /gets tighter\./ : /gets looser\./, at); assert.match(soft.slice(0, 400), /half as much as drafted/, at); assert.ok(soft.includes("Revised rule: "), at); }
+    else for (const x of [fin, soft]) assert.match(x, /The department adopts the rule/, at);
+  }
+});
+
+test("a foreign crisis: every answer says what it is for, before and after forces are sent", () => {
+  const g = pres(), read = extra => JSON.parse(g.run(`JSON.stringify((()=>{const s=G.sx.st.find(x=>x.k=="frc"&&x.open);${extra}G.cap=4;CXC.clear();return sxStatus(s).a.opts.filter(o=>!o.lock).map(o=>[o.id,chxBodyH(chxNow("s:"+s.id+":"+o.id),o.l).replace(/<[^>]+>/g," ").replace(/\\s+/g," ").trim()])})())`));
+  g.run(`G.sx.st.forEach(s=>s.open=0);sxAsk(STY.frc.mk(),0)`);
+  const a = read(""), b = read(`s.d.res="deploy";s.d.wp=1;s.d.wpd=0;s.d.dq=G.n.q-1;s.stg=1;`);
+  assert.deepEqual(a.map(x => x[0]).filter(x => /sanction|talks|intel|wait/.test(x)).length, 4); assert.deepEqual(b.map(x => x[0]), ["auth", "own", "recall"]);
+  for (const [id, t] of [...a, ...b]) { assert.ok(t.length > 20, id + ": " + t); assert.doesNotMatch(t, /^\W*Sets something in motion/, id); }
+});
+
+test("an impeachment card says what a defense and silence each mean, and the defense does count at the trial", () => {
+  const g = gov(); g.run(`G.ex.imp={l:"S",st:"trial",q:G.n.q,tq:G.n.q+1,sev:3,d:0};G.cap=4;post("exec",{key:"impT",sub:"imp",l:"S",t:"x",body:"x",why:"",opts:[{id:"defend",l:"Mount a public defense (1 slot)"},{id:"quiet",l:"Say nothing"}],dl:1,pri:9})`);
+  const id = g.run(`G.inbox.find(i=>i.sub=="imp"&&i.st=="open").id`), T = o => g.run(`chxBodyH(chxNow("i:${id}:${o}"),"")`).replace(/<[^>]+>/g, " ");
+  assert.match(T("defend"), /win over a few/); assert.match(T("quiet"), /two thirds vote against you/); assert.equal(g.run("G.ex.imp.d"), 0, "looking decides nothing");
+  assert.ok(g.run(`(()=>{const up=impCh("S")[1];let less=0;for(let s=1;s<9;s+=.5){const a=impVote("S",up,s,0,true).y,b=impVote("S",up,s,1,true).y;if(b>a)return false;if(b<a)less=1}return !!less})()`), "a defense never adds votes to convict, and takes some away");
+});
