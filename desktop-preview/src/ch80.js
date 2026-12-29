@@ -11,7 +11,7 @@
   // An explicit CH57 layout (?ch57=A|B|C) owns the People tab; the desk yields instead of fighting it for the same DOM.
   if (params.get("ch57") || params.get("ch53")) { html.dataset.ch80Yield = "ch57"; return; }
   html.dataset.ch80 = "1";
-  const S = { grp: { k: "all", id: null }, hist: "all", refocus: null, scrollY: null, sig: "" };
+  const S = { grp: { k: "all", id: null }, hist: "all", refocus: null, scrollY: null, sig: "", all: "" };
   let raf = 0;
   const safe = s => esc(s == null ? "" : s);
   const party = m => m && m.aff === "I" ? "I" : (m && m.p === "R" ? "R" : "D");
@@ -68,10 +68,14 @@
     return { r, ch, all: r.chamber, L: L.slice().sort(cmp), ld };
   }
   const filtersOn = () => (PQ || "").trim() || PPF !== "all" || PRF !== "all" || S.hist !== "all" || S.grp.k !== "all";
+  /* A long chamber (435 names) shows its first 60 rows and one button for the rest; a search, a filter or a
+     sort looks through everyone, and the open person's row is always among the rows on the page. */
+  const CAP = 60, capKey = d => JSON.stringify([d.ch, PQ, PPF, PRF, S.hist, S.grp]);
+  const capN = (d, sel) => { const n = d.L.length; if (n <= CAP + 15 || S.all === capKey(d)) return n; const i = sel == null ? -1 : d.L.findIndex(m => m.id === sel); return Math.max(CAP, i + 1); };
   function sigOf(d, sel) {
     // Use the selected person, not the transient drawer location: update() moves the drawer out of #app,
     // so a location flag made the next tick see a new signature and rebuild the roster a second time.
-    return JSON.stringify([d.ch, PQ, PPF, PRF, PSORT, S.hist, S.grp, sel, G.q == null ? "" : G.q, d.L.map(m => m.id + ":" + (m.rel || 0) + ":" + history(m) + (m.mt || (m.chk ? "k" : ""))).join(","), sel != null ? 1 : 0]);
+    return JSON.stringify([d.ch, PQ, PPF, PRF, PSORT, S.hist, S.grp, S.all === capKey(d), sel, G.q == null ? "" : G.q, d.L.map(m => m.id + ":" + (m.rel || 0) + ":" + history(m) + (m.mt || (m.chk ? "k" : ""))).join(","), sel != null ? 1 : 0]);
   }
   function rowHtml(m, ch, sel, i) {
     const ro = roleOf(m, ch), st = seatsOf(m, ch), p = party(m);
@@ -198,6 +202,7 @@
       if (g) { const k = g.dataset.r80Grp, id = g.dataset.gid == null ? null : g.dataset.gid; S.grp = (S.grp.k === k && String(S.grp.id) === String(id)) || (k === "lead" && S.grp.k === "lead") ? { k: "all", id: null } : { k, id }; return tick(true); }
       const h = e.target.closest && e.target.closest("[data-r80-hist]"); if (h) { S.hist = h.dataset.r80Hist; return tick(true); }
       if (e.target.closest && e.target.closest("[data-r80-clear]")) { clearDesk(ws); const f = results().L[0]; S.refocus = f ? f.id : null; tick(true); return; }
+      if (e.target.closest && e.target.closest("[data-r80-all]")) { const d = results(), nxt = d.L[capN(d, null)]; S.all = capKey(d); S.refocus = nxt ? nxt.id : null; return tick(true); }
       const c = e.target.closest && e.target.closest("[data-r80-col]");
       if (c) { PSORT = c.dataset.r80Col; const s = ws.querySelector("#people-sort"); if (s) s.value = PSORT; return tick(true); }
     });
@@ -251,11 +256,13 @@
     const setFast = on => { if (on) { if (rows.dataset.r80Fast !== "1") rows.dataset.r80Fast = "1"; } else if (rows.dataset.r80Fast) delete rows.dataset.r80Fast; };
     stopFill(); const tok = fillSeq;
     let pendingFocus = null;
+    const shown = d.L.slice(0, capN(d, sel)), rest = d.L.length - shown.length;
+    const moreH = rest ? `<li class="r80-more"><button type="button" data-r80-all>Show the other ${rest}</button><small>Or search by name above.</small></li>` : "";
     if (!d.L.length) { setFast(false); rows.innerHTML = `<li>${emptyHtml(d)}</li>`; }
-    else if (fresh) { setFast(false); rows.innerHTML = d.L.map((m, i) => rowHtml(m, d.ch, sel, i)).join(""); }
+    else if (fresh) { setFast(false); rows.innerHTML = shown.map((m, i) => rowHtml(m, d.ch, sel, i)).join("") + moreH; }
     else {
-      const L = d.L, make = (from, to) => { let h = ""; for (let i = from; i < to; i++) h += rowHtml(L[i], d.ch, sel, i); return h; };
-      if (L.length <= FIRST_ROWS) { setFast(false); rows.innerHTML = make(0, L.length); }
+      const L = shown, make = (from, to) => { let h = ""; for (let i = from; i < to; i++) h += rowHtml(L[i], d.ch, sel, i); return h; };
+      if (L.length <= FIRST_ROWS) { setFast(false); rows.innerHTML = make(0, L.length) + moreH; }
       else {
         setFast(true);
         rows.innerHTML = make(0, FIRST_ROWS);
@@ -269,7 +276,7 @@
           next = end;
           if (pendingFocus) { const f = rows.querySelector(pendingFocus); if (f) { focusRow(f); pendingFocus = null; } }
           if (next < L.length) fillRaf = requestAnimationFrame(later);
-          else setFast(false);
+          else { setFast(false); if (moreH) rows.insertAdjacentHTML("beforeend", moreH); }
         };
         fillRaf = requestAnimationFrame(later);
       }

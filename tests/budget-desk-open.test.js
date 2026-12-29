@@ -29,8 +29,8 @@ test("the budget desk opens and comes into view from its decision", { skip: pw ?
     }
     assert.ok(await p.evaluate(() => G.ex.bud && G.ex.bud.st === "draft"), "a budget must open within 12 quarters");
     await p.evaluate(() => { tab = "Executive"; render(); }); await p.waitForTimeout(300);
-    // the desk is already open, with its controls, without any click
-    assert.ok(await p.locator('.xg-levers button[onclick^="bSubmit"]').first().isVisible(), "the budget desk must be open while a budget is being drafted");
+    // while the decision waits at the top, the desk below stays closed: the page says it once (DQuann, 2026-12-29: no repeated facts)
+    assert.equal(await p.locator('.xg-levers button[onclick^="bSubmit"]').count(), 0);
     // the decision's own button resolves it and keeps the desk open and in view
     await p.evaluate(() => { XGV.open = {}; render(); });
     await p.getByRole("button", { name: "Open the budget desk" }).first().click(); await p.waitForTimeout(500);

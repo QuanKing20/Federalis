@@ -14,7 +14,7 @@ test("in a small window or on an enlarged screen the first choice of a waiting s
         MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0;
         for (let i = 0; i < 6; i++) { if (G.en) enClose(); G.inbox = []; tick(1); } G.mm = [];
         const wait = () => new Promise(r => setTimeout(r, 400)); tab = "Stories"; render(); scrollTo(0, 0); await wait();
-        const c = document.querySelector(".ch67-card.decide .dec .opts button").getBoundingClientRect(), bar = [...document.querySelectorAll("button")].find(b => /Advance a quarter/.test(b.innerText)).getBoundingClientRect();
+        const c = document.querySelector(".ch67-card.decide .sty-go, .ch67-card.decide .dec .opts button").getBoundingClientRect(), bar = [...document.querySelectorAll("button")].find(b => /Advance a quarter/.test(b.innerText)).getBoundingClientRect();
         tab = "Draft"; render(); await wait();
         return { bottom: c.bottom, bar: bar.top, wide: document.documentElement.scrollWidth <= innerWidth, tops: [...document.querySelectorAll(".dfx-tray button")].map(x => Math.round(x.getBoundingClientRect().top)) };
       });

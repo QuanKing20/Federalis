@@ -749,20 +749,30 @@ function cprStory(ms) {
 // with your portrait at the age you were then (the same face, aged by the look system). Pure reading of G.apH, G.ms and the player's look.
 // A new career has no wins or losses to draw yet, so the page opens on its first chapter: the first day, the promises filed, and what comes next.
 const cpFresh = () => G.off >= 0 && (G.yrs || 0) < 4 && cprStory(G.ms || []) === "No race has been won or lost yet";
+// Somebody who has never held office and never run: the page opens on who they are and the way in, not on an empty chart.
+const cpNewcomer = () => !!(G.me.cit && !G.me.held && G.off < 0) && cprStory(G.ms || []) === "No race has been won or lost yet";
+function cpNewcomerH() {
+  const me = G.me, P = G.plat || [], age = typeof ageOf == "function" ? ageOf(me) : null, nid = typeof pwNid == "function" ? Math.round(pwNid()) : null, el = calendar().find(e => e.k == "elect"); // every career opens in the first quarter of 2027
+  const ny = typeof enterYr == "function" ? enterYr("seat") : null, inn = G.camp && inRace(G.camp);
+  return `<section class="cp cp-first" aria-labelledby="cp-first-t"><div class="cpf-day"><button type="button" class="lnk cpf-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me, 168)}</button><div><span class="cp-kick">Your life so far</span><h2 id="cp-first-t">${esc(me.nm)}, ${me.cit == 2 ? "community organizer" : "private citizen"}</h2><p>${esc(sn(G.home))}${age != null ? `, age ${age}` : ""}. You have not held office yet.${nid != null ? ` ${nid}% of voters know your name.` : ""}</p></div></div>
+  <div class="cpf-card"><h3>What you stand for</h3>${P.length ? `<ul>${P.map(k => `<li><b>${esc(CATS[k][0].toUpperCase() + CATS[k].slice(1))}</b></li>`).join("")}</ul><p>These become your promises on the day you take office.</p>` : `<p>You have not chosen your issues yet. You can choose up to three once you hold office.</p>`}</div>
+  <div class="cpf-road"><h3>The road ahead</h3><ol><li class="done"><b>You began</b><small>${esc(qlab(0))}</small></li><li class="now"><b>${inn ? "You are running" : "Make your name in the district"}</b><small>Today, ${esc(qlab(G.n.q))}</small></li>${inn ? "" : `<li><b>File to run</b><small>${ny ? `For the ${ny} election` : "When a seat is on the ballot"}</small></li>`}${el ? `<li><b>${ny || inn ? "Your first election day" : "General election"}</b><small>${esc(el.lab === "this quarter" ? "This quarter" : /November \d{4}/.exec(el.t) ? /November \d{4}/.exec(el.t)[0] : el.lab)}</small></li>` : ""}</ol></div></section>`;
+}
 function cpFirstH() {
+  if (cpNewcomer()) return cpNewcomerH();
   if (!cpFresh()) return "";
   const me = G.me, q0 = Math.max(0, G.n.q - Math.round((G.yrs || 0) * 4)), P = G.plat || [], age = me.age0 != null ? me.age0 + Math.floor(q0 / 4) : null;
   const D = me.dst, ch = pch(), face = portrait(Object.assign(Object.create(me), { agx: age != null ? age : undefined }), 168);
   const kk = G.off == 1 ? "gov" : G.off == 2 ? "pres" : ({ 0: "seat", 3: "ss", 4: "ush", 5: "uss" })[G.off], y = kk && typeof calNext == "function" ? calNext(kk) : null, eq = y ? (y - 2027) * 4 + 3 : null, left = eq != null ? eq - G.n.q : null;
   const next = calendar().filter(e => e.k !== "elect" && e.k !== "review").slice(0, 2);
   const mine = [...G.bills, ...G.done].filter(b => b.sp && b.sp.id == 0 && !b.req), law = mine.find(b => b.st == "law");
-  const step = law ? "" : mine.length ? "Your first law: get a bill of yours signed." : G.off == 1 || G.off == 2 ? (G.me.xr || []).some(x => x.k == "s" || x.k == "o") ? "A request of your own that becomes law." : "Your first signature on a law." : "Your first bill: file one in Drafting.";
+  const step = law ? "" : mine.length ? "Get a bill of yours signed" : G.off == 1 || G.off == 2 ? (G.me.xr || []).some(x => x.k == "s" || x.k == "o") ? "Get a request of yours made law" : "Sign your first law" : "Write your first bill";
   return `<section class="cp cp-first" aria-labelledby="cp-first-t"><div class="cpf-day"><button type="button" class="lnk cpf-face" onclick="openPro(0)" aria-label="Open your own dossier">${face}</button><div><span class="cp-kick">Your first day · ${esc(qlab(q0))}</span><h2 id="cp-first-t">${esc(me.nm)} takes office</h2><p>${esc(G.off === 2 ? "President of the United States" : OFF())}${G.home && G.off !== 2 ? ", " + esc(sn(G.home)) : ""}${age != null ? `, at ${age}` : ""}.${ch && D && D.nm ? ` You speak for ${esc(D.nm)}.` : ""}</p></div></div>
-  <div class="cpf-card"><h3>What you promised</h3>${P.length ? `<ul>${P.map(k => { const a = agendaOf(k); return `<li><b>${esc(CATS[k][0].toUpperCase() + CATS[k].slice(1))}</b><span class="cpf-t cpf-${a.c}">${esc(a.t)}</span></li>`; }).join("")}</ul><p>Voters judge you on these.</p>` : `<p>You have filed no platform. The Office page lets you choose up to three promises.</p>`}</div>
-  <div class="cpf-card"><h3>What comes next</h3><ol>${step ? `<li>${step}</li>` : ""}${next.map(e => `<li>${esc(e.t)}<small>${esc(e.lab)}</small></li>`).join("")}${left != null && left >= 0 ? `<li>Your first re-election<small>November ${y}, ${left === 0 ? "this quarter" : nn(left, "quarter") + " away"}</small></li>` : ""}</ol></div></section>`;
+  <div class="cpf-card"><h3>What you promised</h3>${P.length ? `<ul>${P.map(k => { const a = agendaOf(k); return `<li><b>${esc(CATS[k][0].toUpperCase() + CATS[k].slice(1))}</b><span class="cpf-t cpf-${a.c}">${esc(a.t)}</span></li>`; }).join("")}</ul><p>Voters judge you on these. ${G.off == 1 || G.off == 2 ? "Ask for a law" : "File a bill"} on one to start it.</p>` : `<p>You have filed no platform. The Office page lets you choose up to three promises.</p>`}</div>
+  <div class="cpf-road"><h3>The road ahead</h3><ol><li class="done"><b>You took office</b><small>${esc(qlab(q0))}</small></li>${G.n.q > q0 || step ? `<li class="now"><b>${step || "You are here"}</b><small>Today, ${esc(qlab(G.n.q))}</small></li>` : ""}${next.map(e => `<li><b>${esc(e.t)}</b><small>${esc(e.lab === "this quarter" ? "This quarter" : e.lab)}</small></li>`).join("")}${left != null && left >= 0 ? `<li><b>Your first re-election</b><small>November ${y}, ${left === 0 ? "this quarter" : nn(left, "quarter") + " away"}</small></li>` : ""}</ol></div></section>`;
 }
 function cpRecordH() {
-  const A = (G.apH || []).slice(-28); if (A.length < 3) return "";
+  const A = (G.apH || []).slice(-28); if (A.length < 3 || cpFresh() && A.length < 4) return ""; // the first year is told by the road above; a line of three points says nothing yet
   const never = !!(G.me.cit && !G.me.held); // nobody rates the work of someone who never held office, so there is no approval line to draw
   const n = A.length, q0 = G.n.q - (n - 1), LO = Math.max(0, Math.floor(Math.min(...A)) - 2), HI = LO + Math.max(8, Math.ceil((Math.max(...A) + 2 - LO) / 4) * 4);
   const held = typeof pwJob == "function" && !!pwJob(), live0 = held && typeof appr == "function" ? Math.round(appr()) : null;
@@ -877,7 +887,7 @@ function cpInsert(tab, html) {
   if (fileAt >= 0) { try { html = html.slice(0, fileAt) + cpRoadH() + html.slice(fileAt); } catch (e) { /* the page stands without the calendar */ } }
   const lateRoad = tab == "Elections" && fileAt < 0 && html.includes('class="el-c-grid"') && typeof elLive == "function" && elLive(G.camp);
   if (lateRoad) { const k = html.lastIndexOf("</div>"); try { html = html.slice(0, k) + cpRoadH() + html.slice(k); } catch (e) { /* the page stands without the calendar */ } }
-  try { add = tab == "Elections" ? (cpVersusTop() + (fileAt >= 0 || lateRoad ? "" : cpRoadH())) : tab == "Office" ? cpCareerH() : tab == "Economy" ? cpEconH() : tab == "Executive" ? cpExecH() : tab == "People" ? cpCircleH() : tab == "History" ? cpFirstH() + cpRecordH() : tab == "Laws" ? cpLawsH() : tab == "Stories" ? cpStoriesH() : ""; } catch (e) { add = ""; }
+  try { add = tab == "Elections" ? (cpVersusTop() + (fileAt >= 0 || lateRoad ? "" : cpRoadH())) : tab == "Office" ? cpCareerH() : tab == "Economy" ? cpEconH() : tab == "Executive" ? cpExecH() : tab == "People" ? cpCircleH() : tab == "History" ? cpFirstH() + (cpNewcomer() ? "" : cpRecordH()) : tab == "Laws" ? cpLawsH() : tab == "Stories" ? cpStoriesH() : ""; } catch (e) { add = ""; }
   if (!add) return html;
   if (tab == "History") { if (typeof HSUB != "undefined" && HSUB !== "me") return html; const j = html.indexOf('<div class="subnav">'); return j >= 0 ? html.slice(0, j) + cpAfterFirst(html.slice(j), add, "</div>") : cpAfterFirst(html, add, "</header>"); }
   if (tab == "Economy") { const j = html.indexOf('<div class="subnav"'); if (j >= 0) return html.slice(0, j) + cpAfterFirst(html.slice(j), add, "</div>"); }

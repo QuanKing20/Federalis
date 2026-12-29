@@ -244,12 +244,10 @@ const LGX = (() => {
     /* Presentation: a long bill title ends on a word boundary with an ellipsis
        instead of being cut mid-word ("... Act of th"). Same 28-character cap. */
     const tn = b ? (b.t.length > 26 ? b.t.slice(0, 26).replace(/\s+\S*$/, "").replace(/\s+(of|and|the|to|for|in|on|a|an)$/, "") + "…" : b.t) : "";
-    return `<dl class="lgx-figures">
-      <div><dt>Seats</dt><dd><b>${st.M.length}</b><small>${st.d} D · ${st.M.length - st.d} R</small></dd></div>
+    return `<dl class="lgx-figures"><!-- seats and free slots stand in the page header and the top bar -->
       <div><dt>Majority</dt><dd><b>${need(st.ch)}</b><small>of ${st.M.length} seats</small></dd></div>
       ${st.ch === "USS" ? `<div><dt>To end debate</dt><dd><b>60</b><small>Yeas, called cloture</small></dd></div>` : ""}
       <div><dt>${p && p.committee ? "Next committee vote" : "Next floor vote"}</dt><dd><b>${p ? p.y : "—"}</b><small>${p ? `likely Yea on ${b.sp && b.sp.id === 0 && !b.req ? "your bill" : "the " + E(tn)}. It needs ${p.need}.` : "no bill in focus"}</small></dd></div>
-      ${st.mine ? `<div><dt>Your schedule</dt><dd><b>${slots()}</b><small>slot${slots() === 1 ? "" : "s"} left this quarter</small></dd></div>` : ""}
     </dl>`;
   }
 
@@ -394,7 +392,7 @@ const LGX = (() => {
     if (!st.mine) return "";
     const mine = ownBills(st);
     const open = G.foc && mine.some(b => b.id === G.foc);
-    const head = `<header class="lgx-panel-head"><div><h2>${variant === "A" ? "Your legislation" : "Your desk"}</h2><p class="lgx-sub">Bills you have filed in the ${E(CHN[st.ch])}.</p></div><div class="lgx-head-acts"><span class="lgx-chip">${slots()} slot${slots() === 1 ? "" : "s"} left</span>${mine.length ? `<button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button>` : ""}</div></header>`;
+    const head = `<header class="lgx-panel-head"><div><h2>${variant === "A" ? "Your legislation" : "Your desk"}</h2><p class="lgx-sub">Bills you have filed in the ${E(CHN[st.ch])}.</p></div><div class="lgx-head-acts">${variant === "A" ? "" : `<span class="lgx-chip">${slots()} slot${slots() === 1 ? "" : "s"} left</span>`}${mine.length ? `<button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button>` : ""}</div></header>`;
     if (!mine.length) return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-empty"><p>No bill of yours is before the ${E(CHN[st.ch])} yet. Write a proposal, check what it costs, then file it.</p><button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button></div></section>`;
     return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-cards">${mine.map(b => `<article class="lgx-bill-card${open && G.foc === b.id ? " focused" : ""}" id="lgx-bill-${b.id}" data-bill="${b.id}">${bCard(b)}${billPathH(b)}</article>`).join("")}</div></section>`;
   }

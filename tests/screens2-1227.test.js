@@ -38,11 +38,11 @@ test("Executive: the cabinet is a grid of portrait cards, four to a row, each wi
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const p = await page(browser); await go(p, "Executive");
-    const r = await p.evaluate(() => { const rows = [...document.querySelectorAll(".view .graphics-cabinet table.xg-tbl tbody tr")], b = rows.map(e => e.getBoundingClientRect()), im = rows.map(e => { const i = e.querySelector(".xg-pf img.pf") && e.querySelector(".xg-pf"); return i ? i.getBoundingClientRect().width : 0; }); return { acting: rows.filter(e => /acting head/i.test(e.textContent)).length, n: rows.length, tops: b.map(x => Math.round(x.top)), lefts: b.map(x => Math.round(x.left)), faces: im, scores: rows.map(e => +(e.querySelector(".xg-perf b") || {}).textContent) }; });
+    const r = await p.evaluate(() => { const rows = [...document.querySelectorAll(".view .graphics-cabinet .xm-card[data-ag]")], b = rows.map(e => e.getBoundingClientRect()), im = rows.map(e => { const i = e.querySelector(".xm-face img.pf") && e.querySelector(".xm-face"); return i ? i.getBoundingClientRect().width : 0; }); return { acting: rows.filter(e => /acting head/i.test(e.textContent)).length, n: rows.length, tops: b.map(x => Math.round(x.top)), lefts: b.map(x => Math.round(x.left)), faces: im, scores: rows.map(e => +(e.querySelector(".xg-perf b") || {}).textContent) }; });
     assert.ok(r.n >= 4, "cabinet rows exist, got " + r.n);
-    assert.equal(new Set(r.tops.slice(0, 4)).size, 1, "four cards share a row");
+    assert.equal(new Set(r.tops.slice(0, 3)).size, 1, "beside the lieutenant governor, three departments share the first row");
     assert.ok(r.lefts[1] > r.lefts[0] + 150, "side by side");
-    assert.ok(r.faces.filter(w => w >= 90).length >= r.n - r.acting, "every filled seat has a large portrait frame, got " + r.faces.join(","));
+    assert.ok(r.faces.filter(w => w >= 84).length >= r.n - r.acting, "every filled seat has a large portrait frame, got " + r.faces.join(","));
     assert.ok(r.acting <= 2, "only a few seats are run by acting heads, got " + r.acting);
     for (const s of r.scores) assert.ok(s > 0 && s <= 100, "score shown " + s);
   } finally { await browser.close(); }

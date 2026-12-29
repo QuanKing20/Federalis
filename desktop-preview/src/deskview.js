@@ -14,6 +14,8 @@ const dk89On=()=>typeof location!=="undefined"&&new URLSearchParams(location.sea
 const dk89Icon=t=>ic(({"Interest group":"handshake","Constituent":"people","Integrity":"shield","Request":"mail","Hearing":"gavel","Objections":"laws","Floor vote":"ballot","Your vote":"ballot","Developing story":"news","Setback":"trend","Comeback":"trend","Executive":"office","Campaign":"flag","Breaking":"bolt","Only you":"office","Signature":"quill"})[t]||"draft",18);
 function dkUrl(){if(DKU)return;DKU=1;try{if(typeof location!=="undefined"&&location.search){const v=new URLSearchParams(location.search).get("ofx");if(v!=null&&/^[0123]$/.test(v))ST.ofx=+v}}catch(e){}}
 const dkOn=()=>{if(typeof ST==="undefined")return 0;dkUrl();return ST.ofx>0&&ST.ofx<=3?ST.ofx|0:0};
+// The first person in a story, so the list shows the same face as the Stories page.
+const dkWho=s=>{const c=Object.values(s.cast||{}).find(c=>c.k==="p"&&who(c.id));return c?who(c.id):["out","grd","gre","spe","chr"].includes(s.k)?G.me:null};
 const dkCit=()=>G.off<0&&G.me.cit&&!G.me.held;
 function dkPick(orig){const v=dkOn();return v&&G&&G.me&&!dkCit()?()=>dkRoot(v):orig}
 // The list can be longer than the window: after a pick, the item's card must be on screen, or the click looks as if it did nothing.
@@ -28,19 +30,17 @@ function dkIdentity(){
  const art=typeof officeSceneH==="function"?officeSceneH(G.off,"",((G.home||"OH").charCodeAt(0)+G.off+3)):"";
  return`<header class="dk-id dk-hero${art?" has-art":""}">${art}<button class="lnk dk-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me,170,"priority")}</button><div class="dk-id-t"><small>${esc(officeRoom())} · ${esc(dt())}</small><h2>${esc(me.nm)} <span>${PB(me.p)} ${esc(party)}</span></h2><p>${esc(fed?"President of the United States":OFF())}${!fed?" · "+esc(sn(G.home)):""}. ${esc(officeSituation())}</p></div>${typeof officeFigsH==="function"?officeFigsH():""}</header>`}
 function dkPips(){const m=slotMax();return`<span class="dk-pips" role="img" aria-label="${G.cap} of ${m} schedule slots left">${Array.from({length:m},(_,i)=>`<i class="${i<G.cap?"on":""}"></i>`).join("")}</span>`}
-function dkMeters(){
- const inc=OFFB[G.off]||0;
- return`<div class="dk-meters"><div><small>Schedule slots</small>${dkPips()}<b>${G.cap} of ${slotMax()}</b></div><div><small>${budLabel()}</small><b>${esc(omny(G.bud||0))}</b><span>${inc?"+"+esc(omny(inc))+" a quarter":"no payroll"}</span></div><div><small>${execOff()?"Senior aides":"Staff"}</small><b>${G.stf||0} of ${STAFFMAX}</b><span>${G.stf?"briefing and casework covered":"you answer it all yourself"}</span></div><div><small>Campaign funds</small><b>${esc(hqMoney(G.cash))}</b><span>${G.cash>=8?"enough for a rally":"a rally costs "+mny(8)}</span></div></div>`}
 // One normalized list of everything that waits on a decision: the same sources and the same order as the shipped desk.
 /* how many entries need a decision: orders the player may sign are listed but never counted, as in officeWork().total */const dkNeed=Q=>Q.filter(x=>x.rawExec!==5&&!x.done).length;
 function dkQueue(W){
  const q=[],cab=deskCab(W.inbox);
- const exec=(G.off===1||G.off===2)?officeExecDeskH():"",xt=exec?officeExecTitle():null;
- // a vacancy is a decision only the officeholder can take; with none open, the card holds orders the player may sign and waits at the end of the list
- if(exec)q.push(xt?{k:"x",tag:xt.tag,t:xt.t,due:"",hi:1,h:exec,rawExec:xt.court?108:90}:{k:"x",tag:"Optional",t:"Orders you may sign",due:"",h:exec,rawExec:5});
- if(W.brk)q.push({k:"s"+W.brk.id,tag:"Breaking",t:W.brk.t,due:"",hi:1,h:officeStoryRow(W.brk,1)});
+ // a vacancy is a decision only the officeholder can take: a court seat is one, the cabinet is one (execNeeds). With none open, one card holds the orders the player may sign and waits at the end of the list
+ if(G.off===1||G.off===2){const l=exLv(),N=execNeeds(l),ord=l&&G.ex?officeOrdersH(l):"";
+  N.forEach((x,i)=>{const xt=officeExecTitle(x.k);q.push({k:i?"x"+x.k:"x",tag:xt.tag,t:xt.t,due:"",hi:1,h:officeExecDeskH0(x.k)+(i===N.length-1?ord:""),rawExec:xt.court?108:90})});
+  if(!N.length&&ord)q.push({k:"x",tag:"Optional",t:"Orders you may sign",due:"",h:ord,rawExec:5})}
+ if(W.brk)q.push({k:"s"+W.brk.id,tag:"Breaking",t:W.brk.t,due:"",hi:1,h:officeStoryRow(W.brk,1),face:dkWho(W.brk)});
  for(const it of W.inbox)if(!cab.includes(it)){const left=it.due-G.n.q;q.push({k:"i"+it.id,tag:(it.tag||KIND[it.k])||"Note",t:it.t,due:left<=1?"before advancing":left+" quarters",h:itemH(it),face:it.mid?who(it.mid):null})}
- for(const s of W.dec)if(s!==W.brk)q.push({k:"s"+s.id,tag:(SXC[s.k]||SXC.gen)[2],t:s.t||(SXC[s.k]||SXC.gen)[2],due:"",h:officeStoryRow(s,1)});
+ for(const s of W.dec)if(s!==W.brk)q.push({k:"s"+s.id,tag:(SXC[s.k]||SXC.gen)[2],t:s.t||(SXC[s.k]||SXC.gen)[2],due:"",h:officeStoryRow(s,1),face:dkWho(s)});
  for(const b of W.sig)q.push({k:"b"+b.id,done:sigDone(b)?1:0,tag:sigDone(b)?(G.act["x"+b.id]===1?"You will sign it":"You will veto it"):"Signature",t:b.t,due:"",h:signH(b,signTalk(b)?`<p class="sgn-talk">${signTalk(b)}</p>`:"")});
  // most important first (deskRank in office.js): a bill waits for this quarter only, so it comes before a crisis that can still wait a quarter; the sort is stable, so equal ranks keep their order
  const rk=x=>x.rawExec?x.rawExec:x.k[0]=="s"&&W.brk&&x.k=="s"+W.brk.id?(isEmerg(W.brk)?(sxStatus(W.brk).left>0?190:999):85):x.done?3:x.k[0]=="b"?sigRank(G.bills.find(b=>"b"+b.id==x.k)):x.k[0]=="i"?(i=>(emergItem(i)?300:0)+deskRank(i))(W.inbox.find(i=>"i"+i.id==x.k)):x.k[0]=="s"?45:20;
@@ -73,7 +73,7 @@ function dkFrame(v,body){return`<div class="dkv dkv-${"abc"[v-1]}" data-dk="${v}
 function dkFull(v,W){
  const mine=G.bills.filter(b=>b.sp.id==0&&!b.req),w=word(),ap=(G.apH||[]).slice(-16),L=[],R=[];
  if(G.off<0)L.push(officeReturnH());
- if(G.off>=0&&!(G.off===1||G.off===2))L.push(officeBillsH(mine,!(W.total===0&&pch())));
+ if(G.off>=0&&!(G.off===1||G.off===2)&&(mine.length||G.intro||!(G.plat||[]).length))/* with no bill of yours the agenda says so and carries the button */L.push(officeBillsH(mine,!(W.total===0&&pch())));
  if(!G.intro){L.push(agendaH());L.push(guideH())}
  R.push(distH());
  if(v===1){R.push(officePeopleH());R.push(officeStandingH(ap,w));if(G.off>=0)R.push(officeCaseH())}
@@ -95,14 +95,14 @@ function dkLost(){const l=ltLossNow();if(!l||G.off>=0)return null;const acc=[...
 function dkA(W){
  const now=(G.pws||0)+":"+G.n.q,Q=dkQueue(W);/* a new quarter opens on the most important item, not on the one read last */if(DKQ!==now){if(DKQ!==null)DKS=null;DKQ=now}if(!Q.some(x=>x.k===DKS))DKS=Q[0]?Q[0].k:null;
  const cur=Q.find(x=>x.k===DKS);
- const list=Q.length?Q.map(x=>`<li><button class="dk-q${x.k===DKS?" on":""}${x.hi?" hi":""}" aria-pressed="${x.k===DKS}" onclick="dkSel('${x.k}')">${x.face?portrait(x.face,36):`<span class="dk-qi" aria-hidden="true">${dk89On()?dk89Icon(x.tag):""}</span>`}<span><small>${esc(x.tag)}</small><b>${esc(x.t)}</b>${x.due?`<em>${esc(x.due)}</em>`:""}</span></button></li>`).join(""):"";
+ const list=Q.length?Q.map(x=>`<li><button class="dk-q${x.k===DKS?" on":""}${x.hi?" hi":""}" aria-pressed="${x.k===DKS}" onclick="dkSel('${x.k}')">${x.face?portrait(x.face,48):`<span class="dk-qi" aria-hidden="true">${dk89On()?dk89Icon(x.tag):""}</span>`}<span><small>${esc(x.tag)}</small><b>${esc(x.t)}</b>${x.due?`<em>${esc(x.due)}</em>`:""}</span></button></li>`).join(""):"";
  const done=typeof chxHas=="function"&&chxHas();if(done)DKS=null;
  const read=done?`<div class="dk-read dk-done">${chxReceiptH()}</div>`:cur?`<div class="dk-read" aria-live="polite"><small class="dk-kick">${esc(cur.tag)}${dkNeed(Q)>1&&cur.rawExec!==5&&!cur.done?` · ${Q.indexOf(cur)+1} of ${dkNeed(Q)}`:""}</small>${cur.h.replace(`<small class="tag">${esc(cur.tag)}</small>`,"")}</div>`
   :`<div class="dk-read dk-clear"><small class="dk-kick">${dkLost()?"After the defeat":"Desk clear"}</small><h3>${G.off<0?(dkLost()?dkLost().h:"You are out of office."):"Nothing waits on your answer."}</h3><p class="m">${G.off<0?(dkLost()?dkLost().p:"")+"Nothing waits on your answer. Use the time to build a base for the next race.":G.stf>=1?"Your staff handles the routine. This is the work you can start.":"No staff yet, so the routine is yours. This is the work you can start."}</p><div class="dk-powers">${dkPowers().map(dkPowerBtn).join("")}</div>${W.other.length?`<h4>Files to read</h4>${dkOthers(W,3)}`:""}</div>`;
- return`${dkIdentity()}${dkMeters()}
+ return`${dkIdentity()}
  <div class="dk-triage"><nav class="dk-list" aria-label="Waiting on you"><h3>Waiting on you <b>${dkNeed(Q)}</b></h3>${list?`<ul>${list}</ul>`:`<p class="m">Nothing needs a decision this quarter. Routine business runs itself.</p>`}<h3>Next on the calendar</h3>${dkAhead()}</nav>
   <div class="dk-main">${read}${Q.length?`<details class="dk-more"><summary>Your work in motion</summary>${dkBillRows(3)||`<p class="m">No bill of yours is moving.</p>`}${dkOthers(W,2)}${G.off===1||G.off===2?officeExecH():""}</details>`:""}${typeof fvLedgerH=="function"?fvLedgerH():""}
-  <div class="dk-brief"><small>Briefing · ${esc(dt())} · ${esc(briefSource())}</small>${briefing().map(p=>`<p>${esc(p)}</p>`).join("")}</div></div></div>`}
+  <div class="dk-brief"><small>Briefing · ${esc(dt())} · ${esc(briefSource())}</small>${briefing().map(p=>`<p>${esc(p)}</p>`).join("")}${G.off>=0?dkLineH():""}</div></div></div>`}
 
 // The sheet and the board: every matter is one line, and the one being decided is open on paper, as on the triage desk.
 function dkStack(Q){

@@ -35,12 +35,12 @@ test("Stories: the first answers show at 1280x720, boxes are no taller than thei
   const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     for (const kind of ["organizer", "office"]) {
-      const p = await open(b, game, kind, 2); await go(p, "Stories");
+      const p = await open(b, game, kind, 2); await go(p, "Stories"); const fold = p.locator(".sty-here>summary"); if (await fold.count()) await fold.first().click(); // the desk is where answers live; they open here too
       await p.waitForFunction(() => { const c = document.querySelector(".ch67-card.decide"); return c && !c.querySelector("[data-chx]:not([data-done])"); }, null, { timeout: 20000 }); await wait(200);
       const r = await p.evaluate(() => { const c = document.querySelector(".ch67-card.decide"), bar = [...document.querySelectorAll("button")].find(b => /Advance a quarter/.test(b.innerText)).getBoundingClientRect().top;
-        return { bar, btn: c.querySelector(".opts button").getBoundingClientRect().bottom, heads: [...document.querySelectorAll(".ch67-card>h3")].map(h => h.textContent.trim()), feed: [...document.querySelectorAll(".ch67-feed li>b")].map(h => h.textContent.trim()),
+        return { bar, btn: c.querySelector(".opts button").getBoundingClientRect().bottom, cards: document.querySelectorAll(".ch67-card").length, go: (g => g && g.getBoundingClientRect().bottom)(document.querySelector(".sty-go")), heads: [...document.querySelectorAll(".ch67-card>h3, .sty-row b")].map(h => h.textContent.trim()), feed: [...document.querySelectorAll(".ch67-feed li>b")].map(h => h.textContent.trim()),
           slack: [...c.querySelectorAll(".opts .chx")].map(x => { const k = x.querySelector(".chx-f"), l = k.lastElementChild; return l ? Math.round(x.getBoundingClientRect().bottom - l.getBoundingClientRect().bottom) : 0; }), title: c.querySelector("h3").textContent, all: document.querySelector("main").innerText }; });
-      assert.ok(r.btn < r.bar - 40, `${kind}: first answer ends at ${r.btn}, the bar starts at ${r.bar}`); assert.ok(r.heads.length && r.heads.every(Boolean), "every card has a headline"); assert.ok(r.feed.every(Boolean), "every chronology entry names its file");
+      assert.equal(r.cards, 1, "one story at a time"); const first = r.go || r.btn; assert.ok(first < r.bar - 40, `${kind}: the way to answer ends at ${first}, the bar starts at ${r.bar}`); assert.ok(r.heads.length && r.heads.every(Boolean), "every card has a headline"); assert.ok(r.feed.every(Boolean), "every chronology entry names its file");
       assert.ok(Math.max(...r.slack) <= 24, kind + ": empty room inside a box " + r.slack);
       if (kind === "organizer") { assert.match(r.all, /Make your name in the district/); assert.doesNotMatch(r.all, /comeback|Out of office/); }
       assert.deepEqual(p.errs, []); await p.close();

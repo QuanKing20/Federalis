@@ -69,14 +69,14 @@ test("Report screens: painted page, short title strip, and Courts shows every ju
     assert.equal(over, 0, "a portrait never covers the judge's name");
   } finally { await browser.close(); }
 });
-test("Executive: the governor has a portrait beside the name, zero counters fold to one line, all departments sit above the fold", async () => {
+test("Executive: the governor has a portrait beside the name, no line of zeros, all departments sit above the fold", async () => {
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const p = await open(browser);
     await p.evaluate(() => { tab = "Executive"; render(); }); await p.waitForTimeout(500);
-    const r = await p.evaluate(() => { const f = document.querySelector(".xhero .xhero-face"), q = document.querySelector(".cir-exec-record"), ag = [...document.querySelectorAll(".graphics-cabinet table.xg-tbl tbody tr")]; return { fw: f && f.getBoundingClientRect().width, quiet: q && q.classList.contains("cir-exec-quiet"), qh: q && q.getBoundingClientRect().height, n: ag.length, bottom: Math.max(...ag.map(e => e.getBoundingClientRect().bottom)) }; });
+    const r = await p.evaluate(() => { const f = document.querySelector(".xhero .xhero-face"), q = document.querySelector(".cir-exec-record"), ag = [...document.querySelectorAll(".graphics-cabinet .xm-card[data-ag]")]; return { fw: f && f.getBoundingClientRect().width, quiet: q && q.classList.contains("cir-exec-quiet"), qh: q && q.getBoundingClientRect().height, n: ag.length, bottom: Math.max(...ag.map(e => e.getBoundingClientRect().bottom)) }; });
     assert.ok(r.fw >= 88, "the governor's portrait shows: " + r.fw);
-    assert.ok(r.quiet && r.qh <= 50, "all-zero record is one line: " + r.qh);
+    assert.equal(r.quiet, null, "nothing on the page counts zeros");
     assert.equal(r.n, 7);
     assert.ok(r.bottom <= 850, "all seven departments are above the fold: " + r.bottom);
   } finally { await browser.close(); }

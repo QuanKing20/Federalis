@@ -34,7 +34,8 @@
     return { home, els, closed, decide: home.filter(s => stt(s).k === "decide").sort((a, b) => stt(a).left - stt(b).left), wait: home.filter(s => stt(s).k === "wait"), read: home.filter(s => stt(s).k === "read") };
   }
   function counts(g) {
-    return `<div class="ch67-counts" role="group" aria-label="Situation summary">${g.decide.length ? `<span><b>${g.decide.length}</b> stor${g.decide.length === 1 ? "y needs" : "ies need"} a decision</span>${desk(g.decide.length)}` : g.read.some(s => sxStatus(s).a) ? `<span><b>${g.read.filter(s => sxStatus(s).a).length}</b> open to you, nothing due</span>` : `<span><b>0</b> stories need a decision</span>`}<span><b>${g.home.length}</b> local</span><span><b>${g.els.length}</b> elsewhere</span><span><b>${E(slotsTxt())}</b> schedule slots left</span></div>`;
+    const n = g.decide.length, own = g.read.filter(s => sxStatus(s).a).length, any = n + own + g.wait.length + g.read.length + g.els.length;
+    return `<div class="ch67-counts" role="group" aria-label="Situation summary">${n ? `<span><b>${n}</b> stor${n === 1 ? "y needs" : "ies need"} a decision</span>${desk(n)}` : own ? `<span><b>${own}</b> open to you, nothing due</span>` : any ? `<span><b>0</b> stories need a decision</span>` : ""}</div>`;
   }
   function cast(s) { const c = sxCastH(s); return c ? `<div class="ch67-sec"><div class="ch67-h">People and institutions</div><div class="cast cast-strip">${c}</div></div>` : ""; }
   function weigh(s) {
@@ -44,7 +45,7 @@
   // what a line adds to the headline or line before it: "X is cleared" over "X was cleared. You took no action." keeps only the second sentence
   const fresh = (h, t) => { t = String(t); const bare = z => z.replace(/\.$/, "").replace(/\b(is|was) cleared$/, "cleared"), i = t.indexOf(". "), first = i > 0 ? t.slice(0, i) : t; return bare(first) !== bare(h) ? t : i > 0 ? t.slice(i + 2) : ""; };
   // the bottom bar counts the desk as well as the stories, so say where the others are
-  const desk = n => { const k = typeof openI === "function" ? openI().filter(i => i.k !== "sx").length : 0; return k > 0 ? `<span><b>${k}</b> more on your desk</span>` : ""; };
+  const desk = n => { const k = Math.max(0, officeWork().total - n); return k > 0 ? `<span><b>${k}</b> more on your desk</span>` : ""; };
   function chron(s) {
     const rows = s.log.slice().reverse().map(e => `<li class="${e.y ? "you" : ""}"><time>${E(e.d || Q(e.q))}</time><span>${E(histT(e.t))}</span></li>`).join("");
     return `<ol class="ch67-chron">${rows}<li class="origin"><time>${E(Q(s.q))}</time><span>Opened: ${E(s.why)}</span></li></ol>`;
@@ -96,37 +97,64 @@
     ws.append(more); return ws;
   }
 
-  // ---- Stories B: agenda (what is due, with the decision options on the card; world chronology alongside)
+  // ---- Stories B: one story at a time, like the Office. The list stands on the left; the chosen story is told on the right: what happened, who is in it, what is at stake.
+  // A decision that waits on the Office desk is answered there (or here, behind one press), so the two pages do not show the same answers twice.
+  let pickQ = null, ANS = null;
+  const lead = s => { const pc = Object.values(s.cast || {}).find(c => c.k === "p" && who(c.id)); return pc ? who(pc.id) : null; };
+  const onDesk = s => G.off >= 0 && officeWork().dec.includes(s);
+  const relSay = e => { const r = e.o ? relLbl(e.o) : ""; return !r || /^has not dealt/.test(r) ? "" : "Toward you: " + r.replace(/ (to|toward|of|by) you$/, ""); };
+  // Everybody in the story except the person already shown large, and not an office beside the person who holds it.
+  const castCards = (s, big) => { const C = Object.values(s.cast || {}), E1 = C.map(c => [c, sxEnt(c)]).filter(x => x[1]), subs = new Set(E1.filter(([c]) => c.k === "p").map(([, e]) => e.sub));
+    return E1.filter(([c, e]) => !(big && c.k === "p" && c.id === big.id) && !(c.k !== "p" && subs.has(e.nm))).map(([c, e]) => { const m = c.k === "p" ? who(c.id) : null, rel = c.k === "g" ? "Toward you: " + (e.rel >= 20 ? "friendly" : e.rel <= -20 ? "hostile" : "neutral") : relSay(e);
+    const in1 = `${m ? portrait(m, 72) : sxBdg(c.k, kc(s))}<span><b>${E(e.nm)}</b><small>${E(cap(e.sub))}</small>${rel ? `<small>${E(rel)}</small>` : ""}</span>`;
+    return m ? `<button class="lnk sty-p" onclick="openPro(${m.id})" aria-label="Open ${E(e.nm)}’s file">${in1}</button>` : `<div class="sty-p">${in1}</div>`; }).join(""); };
+  const cap = t => String(t || "").replace(/^[a-z]/, c => c.toUpperCase());
   function storiesB(main, orig) {
-    const g = groups(), ws = el("div", "ch67-ws ch67-sb");
-    ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">Agenda · ${E(Q(G.n.q))}</small></div>${counts(g)}</div>`;
-    const body = el("div", "ch67-sb-body"), agenda = el("section", "ch67-agenda"); agenda.setAttribute("aria-label", "Agenda");
-    if (typeof chxReceiptH === "function" && chxHas()) { const rc = el("div", "ch67-receipt", chxReceiptH()); agenda.append(rc); }
-    const card = (s, open) => { const st = sxStatus(s), a = el("article", "ch67-card " + st.k); a.style.setProperty("--k", kc(s)); a.dataset.sid = s.id; a.dataset.sk = s.k;
-      a.innerHTML = `<header><small>${E(cat(s))} · ${E(where(s))}</small><span class="stamp ${s.open ? "" : "res"}">${E(st.stamp)}</span></header><h3>${E(tt(s))}</h3>${last(s).t && fresh(tt(s), last(s).t) && !(st.a && /^You let the moment pass/.test(last(s).t)) && !(st.a && String(st.a.body || "").includes(last(s).t)) ? `<p class="ch67-now"><small class="m">${E(last(s).d || "")}</small> ${E(last(s).t)}</p>` : ""}${st.k === "decide" ? sxDecH(s) : st.k === "read" && st.a ? `<details class="ch67-rec ch67-extra"${typeof OODESK !== "undefined" && OODESK ? " open" : ""} ontoggle="OODESK=this.open"><summary>${s.plan ? "Your plan is running. Do something else too, or change it" : "Choose what to do this quarter"} · ${G.cap} slot${G.cap === 1 ? "" : "s"} free</summary>${sxDecH(s)}</details>` : ""}${st.k === "wait" ? `<p class="m">You have made your move. The people involved will respond.</p>` : ""}${weigh(s)}`;
-      try { const pc = Object.values(s.cast || {}).find(c => c.k == "p" && who(c.id)), pm = pc && s.k !== "pns" ? who(pc.id) : null; /* the adviser card shows its people as choices, not as a plate */ if (pm) { a.classList.add("has-face"); const fb = el("button", "lnk ch67-face"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile")); fb.setAttribute("onclick", "openPro(" + pm.id + ")"); const pm2 = ["pcl", "pcn"].includes(s.k) ? Object.values(s.cast || {}).filter(c => c.k == "p" && who(c.id) && c.id != pm.id).map(c => who(c.id))[0] : null; /* a fight between two people shows both faces */ fb.innerHTML = pm2 ? `<span class="ch67-pair">${portrait(pm, 62)}${portrait(pm2, 62)}</span>` : portrait(pm, 150); if (pm.out && pm.out.how === "died") { fb.classList.add("dead"); fb.insertAdjacentHTML("beforeend", "<em class=\"ch67-dead\">Died</em>"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile") + " (deceased)"); } a.prepend(fb); } } catch (e) { /* the card still shows without a face */ }
-      const d = el("details", "ch67-rec"); if (open) d.open = true; d.innerHTML = `<summary>The file: people, stakes, record</summary>${brief(s)}${sxPartH(s)}<h4>Chronology</h4>${chron(s)}`; a.append(d); return a; };
-    const lane = (title, note, arr, open) => { if (!arr.length) return; const l = el("div", "ch67-lane"); l.append(el("h3", "", E(title) + " <small>" + E(note) + "</small>")); arr.forEach(s => l.append(card(s, open))); agenda.append(l); };
-    lane("Decide", "a live choice with a real cost", g.decide, false); lane("Awaiting response", "you have acted", g.wait, false); lane("Open to you", "no deadline: do it when it suits you", g.read.filter(s => sxStatus(s).a), false); lane("Briefings", "to read, nothing to answer", g.read.filter(s => !sxStatus(s).a), false);
-    if (!g.home.length) agenda.append(empty(g));
-    if (g.els.length) { const l = el("div", "ch67-lane"); l.append(el("h3", "", "Elsewhere <small>other states and the nation</small>")); // three or more files of one kind: the newest is told in full, the rest are folded under it by state, so four plant reviews do not read as one story four times
-      const done = new Set(); for (const s of g.els) { if (done.has(s)) continue; const like = g.els.filter(x => x.k === s.k), many = like.length > 2 ? like.sort((a, b) => b.t0 - a.t0 || b.id - a.id) : [s]; many.forEach(x => done.add(x)); l.append(card(many[0], false));
-        if (many.length > 1) { const d = el("details", "ch67-same"); d.append(el("summary", "", `${many.length - 1} more like it: ${E(many.slice(1).map(x => sn(x.sc)).join(", "))}`)); many.slice(1).forEach(x => d.append(card(x, false))); l.append(d); } }
-      agenda.append(l); }
-    if (g.closed.length) { const l = el("details", "ch67-lane ch67-closed"); l.append(el("summary", "", "Recently closed (" + g.closed.length + ")")); g.closed.forEach(s => l.append(card(s, false))); agenda.append(l); }
+    const g = groups(), ws = el("div", "ch67-ws ch67-sb sty"), all = [...g.decide, ...g.wait, ...g.read, ...g.els, ...g.closed];
+    if (pickQ !== G.n.q) { pickQ = G.n.q; if (SXV != null && !all.some(s => s.id === SXV && s.open)) SXV = null; }
+    let sel = SXV != null ? G.sx.st.find(s => s.id === SXV) : null; if (!sel) sel = g.decide[0] || g.home[0] || g.els[0] || null;
+    ws.innerHTML = `<div class="ch67-bar">${counts(g)}</div>`;
+    const body = el("div", "sty-body"), list = el("nav", "sty-list"); list.setAttribute("aria-label", "Stories");
+    const say = s => { const st = sxStatus(s); return st.k === "decide" ? dueTxt(st) : st.k === "wait" ? "You answered; they reply next" : st.k === "outcome" ? "Closed " + Q(s.end) : st.a ? "Open to you, no deadline" : s.sc === G.home ? "To read" : where(s); };
+    const row = s => { const on = sel && sel.id === s.id, m = lead(s) || (["out", "grd", "gre", "spe", "chr"].includes(s.k) ? G.me : null), bi = ic((SXC[s.k] || SXC.gen)[1], 22), b = el("button", "sty-row" + (on ? " on" : "") + (sxStatus(s).k === "decide" ? " due" : "")); b.type = "button"; b.dataset.file = s.id; if (on) b.setAttribute("aria-current", "true");
+      b.innerHTML = `<span class="sty-ic" style="--k:${kc(s)}">${m ? portrait(m, 48) : bi}</span><span><small>${E(cat(s))}</small><b>${E(tt(s))}</b><em>${E(say(s))}</em></span>`;
+      b.addEventListener("click", () => { SXV = s.id; render(); const c = document.querySelector(".sty-pane"); if (c && c.getBoundingClientRect().top < 60 && typeof bringIn === "function") bringIn(c); const r = document.querySelector(`.sty-row[data-file="${s.id}"]`); if (r) r.focus({ preventScroll: true }); }); return b; };
+    const sect = (t, arr, fold) => { if (!arr.length) return; const box = el(fold ? "details" : "div", "sty-sec"); if (fold && sel && arr.includes(sel)) box.open = true; box.append(el(fold ? "summary" : "h3", "", `${E(t)} <i>${arr.length}</i>`));
+      const done = new Set(); for (const s of arr) { if (done.has(s)) continue; const like = arr.filter(x => x.k === s.k).sort((a, b) => b.t0 - a.t0 || b.id - a.id), many = !fold && like.length > 2 && s.sc !== G.home ? like : [s]; many.forEach(x => done.add(x)); box.append(row(many[0]));
+        if (many.length > 1) { const d = el("details", "ch67-same"); d.open = many.slice(1).includes(sel); d.append(el("summary", "", `${many.length - 1} more like it: ${E(many.slice(1).map(x => sn(x.sc)).join(", "))}`)); many.slice(1).forEach(x => d.append(row(x))); box.append(d); } } // three or more of one kind: the newest in full, the rest folded by state
+      list.append(box); };
+    sect("Need your answer", g.decide); sect("Open to you", g.read.filter(s => sxStatus(s).a)); sect("Going on now", [...g.wait, ...g.read.filter(s => !sxStatus(s).a)]); sect("Elsewhere", g.els); sect("Recently closed", g.closed, 1);
+    if (!all.length) list.append(el("p", "m", "No story has opened yet."));
+    const agenda = el("section", "sty-pane"); agenda.setAttribute("aria-label", "The story");
+    if (typeof chxReceiptH === "function" && chxHas()) agenda.append(el("div", "ch67-receipt", chxReceiptH()));
+    if (!g.home.length && SXV == null) agenda.append(empty(g));
+    const card = s => { const st = sxStatus(s), a = el("article", "ch67-card " + st.k); a.style.setProperty("--k", kc(s)); a.dataset.sid = s.id; a.dataset.sk = s.k;
+      const L = s.log.slice().reverse().filter(e => e.t), desk = st.k === "decide" && onDesk(s), ask = st.k === "decide" ? sxDecH(s) : "", nA = st.a && st.a.opts ? st.a.opts.length : 0;
+      const act = desk ? `<div class="sty-ask"><p><b>${E(st.left <= 0 ? "Your answer is due this quarter." : `Your answer is due by ${Q(G.n.q + st.left)}.`)}</b></p><button type="button" class="sty-go">Answer on your desk</button><details class="sty-here"${ANS === s.id || typeof chxHas === "function" && chxHas() ? " open" : ""}><summary>Or answer here</summary>${ask}</details></div>`
+        : st.k === "decide" ? ask
+        : st.k === "read" && st.a ? `<details class="ch67-rec ch67-extra"${typeof OODESK !== "undefined" && OODESK ? " open" : ""} ontoggle="OODESK=this.open"><summary>${s.plan ? "Your plan is running. Do something else too, or change it" : "Choose what to do this quarter"} · ${G.cap} slot${G.cap === 1 ? "" : "s"} free</summary>${sxDecH(s)}</details>`
+        : st.k === "wait" ? `<p class="sty-note">You have answered. The people involved reply in the coming quarters.</p>` : "";
+      const stake = st.a && st.a.why ? st.a.why : s.stakes, face = s.k !== "pns" ? lead(s) : null, pair = ["pcl", "pcn"].includes(s.k), people = castCards(s, pair ? null : face);
+      a.innerHTML = `<header><small>${E(cat(s))} · ${E(where(s))}</small><span class="stamp ${s.open ? "" : "res"}">${E(st.stamp)}</span></header><h3>${E(tt(s))}</h3><p class="sty-why">${E(s.why)}</p>${act}${weigh(s)}
+        <div class="sty-two"><section><h4>The story so far</h4><ol class="sty-line">${L.map(e => `<li class="${e.y ? "you" : ""}"><time>${E(e.d || Q(e.q))}</time><p>${e.y && !/^You\b/.test(e.t) ? "<b>You:</b> " : ""}${E(histT(e.t))}</p></li>`).join("") || `<li><time>${E(Q(s.q))}</time><p>The file was opened.</p></li>`}</ol>${s.prior ? `<div class="sty-prior"><h4>The same people, earlier</h4><p>${E(s.prior.t)}. ${E(Q(s.prior.end))}: ${E(s.prior.out)}</p></div>` : ""}${people && stake ? `<h4>What is at stake</h4><p>${E(stake)}</p>` : ""}</section>
+        <section>${people ? `<h4>${face && !pair ? "Also in it" : "Who is in it"}</h4><div class="sty-cast">${people}</div>` : stake ? `<h4>What is at stake</h4><p>${E(stake)}</p>` : ""}</section></div>${sxPartH(s)}${typeof sxHomeH === "function" ? sxHomeH(s) : ""}`;
+      const go1 = a.querySelector(".sty-go"); if (go1) go1.addEventListener("click", () => { tab = "Office"; PRO = null; dkSel("s" + s.id); });
+      const hr = a.querySelector(".sty-here"); if (hr) hr.addEventListener("toggle", () => { ANS = hr.open ? s.id : ANS === s.id ? null : ANS; });
+      try { const pm = face; /* the adviser card shows its people as choices, not as a plate */ if (pm) { a.classList.add("has-face"); const fb = el("button", "lnk ch67-face"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile")); fb.setAttribute("onclick", "openPro(" + pm.id + ")"); const pm2 = ["pcl", "pcn"].includes(s.k) ? Object.values(s.cast || {}).filter(c => c.k == "p" && who(c.id) && c.id != pm.id).map(c => who(c.id))[0] : null; /* a fight between two people shows both faces */ fb.innerHTML = pm2 ? `<span class="ch67-pair">${portrait(pm, 96)}${portrait(pm2, 96)}</span>` : `${portrait(pm, 180)}<span class="sty-cap"><b>${E(pm.nm)}</b><small>${E(cap((sxEnt(Object.values(s.cast).find(c => c.k === "p" && c.id === pm.id)) || {}).sub || ""))}</small></span>`; if (pm.out && pm.out.how === "died") { fb.classList.add("dead"); fb.insertAdjacentHTML("beforeend", "<em class=\"ch67-dead\">Died</em>"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile") + " (deceased)"); } a.prepend(fb); } } catch (e) { /* the card still shows without a face */ }
+      return a; };
+    if (sel) agenda.append(card(sel));
     // world chronology: every stored log entry of every file, newest first (stored quarter numbers only)
     const ev = []; for (const s of G.sx.st) for (const e of s.log) ev.push({ q: e.q, s, e });
-    ev.sort((a, b) => b.q - a.q || b.s.id - a.s.id); const feed = el("aside", "ch67-feed"); feed.setAttribute("aria-label", "Chronology of all files");
-    feed.append(el("h3", "", "Chronology <small>all files, newest first</small>"));
+    ev.sort((a, b) => b.q - a.q || b.s.id - a.s.id); const feed = el("details", "ch67-feed sty-fold"); feed.setAttribute("aria-label", "All stories by date");
+    feed.append(el("summary", "", "Everything that happened, newest first"));
     // one file, one quarter: a story that opened and was handed over or closed in the same quarter is one entry with its ending as the last line
     const mg = []; for (const x of ev) { const p = mg.find(y => y.s === x.s && y.q === x.q); if (p) p.t.push({ t: histT(x.e.t), y: x.e.y }); else mg.push({ q: x.q, s: x.s, e: x.e, t: [{ t: histT(x.e.t), y: x.e.y }] }); }
     // the same kind of news from other states is one entry with the rest folded under it, not four look-alikes in a row
     const home = s => s.sc === G.home, shown = []; for (const x of mg) { const same = !home(x.s) && !x.t.some(z => z.y) && shown.find(y => !home(y.s) && y.s.k === x.s.k && !y.t.some(z => z.y)); if (same) (same.more = same.more || []).push(x); else shown.push(x); }
     const ol = el("ol"); shown.slice(0, 14).forEach(x => { const li = el("li", x.t.some(z => z.y && !/^You let/.test(z.t)) ? "you" : ""); li.style.setProperty("--k", kc(x.s)); li.innerHTML = `<time>${E(x.e.d || Q(x.q))}${last(x.s) === x.s.log[x.s.log.length - 1] && x.q === last(x.s).q ? "" : " · earlier"}</time>${last(x.s) === x.s.log[x.s.log.length - 1] && x.q === last(x.s).q ? `<b>${E(tt(x.s))}</b>` : `<b class="was">${E(tt(x.s))}</b>`}${x.t.filter(z => z.t).map((z, i, L) => fresh(i ? L[i - 1].t : tt(x.s), fresh(tt(x.s), z.t))).filter(Boolean).map(z => `<span>${E(z.replace(/^You let the moment pass: (.+)$/, "$1").replace(/^[a-z]/, c => c.toUpperCase()))}</span>`).join("")}${x.more ? `<details class="ch67-alike"><summary>${x.more.length} more like it</summary>${x.more.map(y => `<span>${E(y.e.d || Q(y.q))}: ${E(tt(y.s))}</span>`).join("")}</details>` : ""}`; ol.append(li); });
     feed.append(ol); if (!ev.length) feed.append(el("p", "m", "No development has been recorded yet."));
-    const more = el("details", "ch67-more"); more.append(el("summary", "", "In the papers and who remembers you")); const papers = moved(orig, ".story-columns > div:last-child"); if (papers) more.append(papers);
-    feed.append(more);
-    body.append(agenda, feed); ws.append(body); return ws;
+    const more = el("details", "ch67-more sty-fold"); more.append(el("summary", "", "In the papers and who remembers you")); const papers = moved(orig, ".story-columns > div:last-child"); if (papers) more.append(papers);
+    const foot = el("div", "sty-foot"); foot.append(feed, more); body.append(list, agenda); ws.append(body, foot); return ws;
   }
 
   // =============================================== LAWS ========================================================
@@ -244,15 +272,36 @@
     if (Number.isFinite(F.def)) R.push([F.def < 0 ? "Yearly surplus" : "Yearly deficit", f1(Math.abs(F.def)) + "% of the economy"]);
     w.innerHTML = `<h3>Where the nation stands today</h3><p class="m">What was already in place before any new law.</p><div class="law-register-summary">${R.map(r => `<div><b>${E(r[1])}</b><small>${E(r[0])}</small></div>`).join("")}</div>`; return w;
   }
-  function emptyLaws(orig) {
-    const nb = (G.bills || []).filter(b => ["exec", "conference", "calendar", "committee"].includes(b.st) && (b.lvl ? b.lvl === "F" : !!isFedCh(b.ch)) === lawFed()).length, w = el("div", "ch67-empty ch67-empty2");
-    const mine = G.off === 1 ? "A bill becomes law when you sign it." : G.off === 2 ? "A bill becomes law when Congress passes it and you sign it." : G.off < 0 ? "Laws are made by the people in office. When one passes, you can read here what it does." : "Your first law will be listed here, with what it costs and what it changes.";
-    w.innerHTML = `<small class="ch67-kick">${E(lawPlace())}</small><h3>No new law yet</h3><p>${E(mine)} ${nb ? `${plural(nb, "bill is", "bills are")} before ${lawFed() ? "Congress" : "the legislature"} now.` : `Nothing is before ${lawFed() ? "Congress" : "the legislature"} now.`}</p>`;
-    const row = el("div", "ch67-actions"), a = go(G.off < 0 ? "Practice writing a bill" : "Draft a bill", "Draft"), b = go("See the bills", "Legislature");
-    /* a governor or President signs bills, so the bills come first for them; a lawmaker writes one */
-    (G.off === 1 || G.off === 2 ? b : a).classList.remove("s"); row.append(...(G.off === 1 || G.off === 2 ? [b, a] : [a, b])); w.append(row);
-    const d = el("details", "ch67-legend"); d.innerHTML = `<summary>What the labels on a law mean</summary><dl>${KS.map(k => `<dt>${chip(k, lab(k))}</dt><dd>${E(DESC[k])}</dd>`).join("")}</dl>`; w.append(d);
+  // The first weeks: no new law is in the book yet. The page offers three first bills already checked with the chamber, the bills closest to becoming law, and the rules everybody lives under today.
+  const LW_ART = { schools: "teacher", health: "nurse", "health care": "nurse", housing: "advocate", "roads and bridges": "broker", rents: "advocate", welfare: "advocate", energy: "broker", "tax relief": "cpa", "business tax": "cpa", spending: "cpa", wages: "owner", families: "porch", veterans: "stump" };
+  const lwStep = b => b.st === "exec" ? 3 : b.st === "conference" || b.org && b.ch !== b.org ? 2 : b.st === "calendar" ? 1 : 0;
+  function lwNear() {
+    const f = lawFed(), one = !f && G.home === "NE", names = ["Committee", "Floor vote", ...(one ? [] : ["Second chamber"]), f ? "President" : "Governor"];
+    const L = (G.bills || []).filter(b => ["exec", "conference", "calendar", "committee"].includes(b.st) && (b.lvl ? b.lvl === "F" : !!isFedCh(b.ch)) === f).sort((x, y) => lwStep(y) - lwStep(x) || (y.sp && y.sp.id === 0) - (x.sp && x.sp.id === 0) || x.id - y.id);
+    if (!L.length) return null;
+    const row = b => { const sp = b.sp && b.sp.id === 0 ? G.me : b.sp && b.sp.id ? who(b.sp.id) : null, at = Math.min(names.length - 1, one && lwStep(b) === 3 ? 2 : lwStep(b));
+      const next = b.st === "exec" ? (G.off === 1 || G.off === 2 ? "Waiting for your signature" : `The ${f ? "President" : "governor"} signs or vetoes it next`) : b.st === "conference" ? "The two chambers are settling one text" : b.st === "calendar" ? `The ${CHN[b.ch] || "chamber"} votes on it next` : `A ${CHN[b.ch] || ""} committee has to hear it`;
+      return `<li class="law-pending-row lw-row"><span class="lw-face">${sp ? portrait(sp, 48) : ic("laws", 22)}</span><span class="lw-b"><b>${E(b.t)}</b><small>${b.sp && b.sp.id === 0 ? "Your bill" : sp ? E(sp.nm) + " (" + E(sp.p) + ")" : "From the leadership"}. ${E(next)}.</small></span><span class="lw-track" role="img" aria-label="Step ${at + 1} of ${names.length}: ${E(names[at])}">${names.map((n, i) => `<i class="${i < at ? "done" : i === at ? "at" : ""}"><u></u>${E(n)}</i>`).join("")}</span><button class="s" aria-label="Open ${E(b.t)}" onclick="tab='Legislature';CHV='${b.ch}';G.foc=${b.id};render()">Open</button></li>`; };
+    const w = el("section", "law-pending lw-near"); w.setAttribute("aria-label", "Bills not yet law");
+    w.innerHTML = `<h3>Closest to becoming law</h3><p class="lw-sub">${plural(L.length, "bill is", "bills are")} before ${f ? "Congress" : "the legislature"}. Gold marks the step each one is at.</p><ul>${L.slice(0, 5).map(row).join("")}</ul>${L.length > 5 ? `<p class="lw-sub"><button class="lnk" onclick="tab='Legislature';render()">See the other ${L.length - 5} in the Chamber</button></p>` : ""}`;
     return w;
+  }
+  function emptyLaws(orig) {
+    const ex = G.off === 1 || G.off === 2, out = G.off < 0, f = lawFed(), house = f ? "Congress" : "the legislature", w = el("section", "ch67-empty ch67-empty2 lw-first");
+    let ideas = []; try { ideas = typeof starterIdeas === "function" ? starterIdeas() : []; } catch (e) { ideas = []; }
+    const t = out ? "No new law has passed yet" : ex ? "Put your name on a law" : "Write your first law", say = out ? "Laws are made by the people in office. You can practice on a bill now, so you know the work before you run." : G.off === 1 ? "A bill becomes law when you sign it. You can also ask your party’s leader in the legislature to file one for you." : G.off === 2 ? "A bill becomes law when Congress passes it and you sign it. You can also ask your party’s leader in Congress to file one for you." : "It will be listed on this page, with what it costs and what it changes.";
+    w.innerHTML = `<small class="ch67-kick">${E(lawPlace())}</small><h3>${t}</h3><p>${E(say)}${ideas.length ? ` ${ideas.length === 1 ? "Here is a first bill" : `Here are ${ideas.length === 2 ? "two" : "three"} first bills`}, checked with ${ex ? "that" : "your"} chamber today.` : ""}</p>`;
+    if (ideas.length) { const g = el("ul", "lw-cards"); g.innerHTML = ideas.map((x, i) => { const win = x.yy * 2 > x.tot; return `<li><button type="button" class="lw-card" onclick="tab='Draft';starterUse(${i})"><span class="lw-art" style="${paVars(null)}">${paArt(LW_ART[x.area] || "office", "")}</span><b>${E(x.text.replace(/\.$/, ""))}</b><span class="lw-vote"><span class="lw-bar"><i class="${win ? "win" : "lose"}" style="width:${Math.round(x.yy / x.tot * 100)}%"></i><u></u></span><small>${x.yy} of ${x.tot} would vote Yea today</small></span><em>Start with this bill</em></button></li>`; }).join(""); w.append(g); }
+    const row = el("div", "ch67-actions"), a = go(out ? "Practice writing a bill" : ideas.length ? "Write my own bill" : "Draft a bill", "Draft"), c = go("See the bills", "Legislature");
+    /* a governor or President signs bills, so the bills come first for them; a lawmaker writes one */
+    (ex ? c : a).classList.remove("s"); row.append(...(ex ? [c, a] : [a, c])); w.append(row);
+    return w;
+  }
+  function firstLaws(ws, orig) {
+    const left = el("div", "lw-left"), side = el("aside", "lw-side"), near = lwNear(), bs = lawFed() ? fedRules() : orig.querySelector(".law-baseline"), o = outcomes(orig);
+    left.append(emptyLaws(orig)); if (near) left.append(near); if (o) left.append(o); if (bs) side.append(bs);
+    const d = el("details", "ch67-legend"); d.innerHTML = `<summary>What the labels on a law mean</summary><dl>${KS.map(k => `<dt>${chip(k, lab(k))}</dt><dd>${E(DESC[k])}</dd>`).join("")}</dl>`; side.append(d);
+    ws.classList.add("lw"); ws.replaceChildren(left, side); return ws;
   }
 
   // ---- Laws A: register (table with compact status controls; the selected law's provisions and history alongside)
@@ -260,7 +309,7 @@
     // a law under challenge can still be lost, so it is read first; the rest stay newest first
     const data = lawsData().slice().sort((a, b) => (suing(b.L) ? 1 : 0) - (suing(a.L) ? 1 : 0)), ws = el("div", "ch67-ws ch67-la");
     ws.innerHTML = `<div class="ch67-bar"><div>${data.length ? leadH(data) : `<small class="ch67-kick">The lawbook · ${E(lawPlace())}</small>`}</div></div>`;
-    if (!data.length) { ws.replaceChildren(emptyLaws(orig)); { const pn = pendEl(); if (pn) ws.append(pn); } if (lawFed()) ws.append(fedRules()); else { const bs = orig.querySelector(".law-baseline"); if (bs) ws.append(bs); } const o = outcomes(orig); if (o) ws.append(o); return ws; }
+    if (!data.length) return firstLaws(ws, orig);
     ws.append(controls(data));
     const body = el("div", "ch67-la-body"), reg = el("div", "ch67-reg"); reg.setAttribute("role", "group"); reg.setAttribute("aria-label", "Laws");
     reg.append(el("div", "ch67-reg-head", "<span>Law</span><span>Enacted</span><span>Level</span><span>Status</span>"));
@@ -278,7 +327,7 @@
   function lawsB(main, orig) {
     const data = lawsData(), ws = el("div", "ch67-ws ch67-lb");
     ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">The lawbook · ${E(lawPlace())}</small></div></div>`;
-    if (!data.length) { ws.replaceChildren(emptyLaws(orig)); { const pn = pendEl(); if (pn) ws.append(pn); } if (lawFed()) ws.append(fedRules()); else { const bs = orig.querySelector(".law-baseline"); if (bs) ws.append(bs); } const o = outcomes(orig); if (o) ws.append(o); return ws; }
+    if (!data.length) return firstLaws(ws, orig);
     const ctl = controls(data), body = el("div", "ch67-lb-body"), rail = el("nav", "ch67-rail"); rail.setAttribute("aria-label", "Statute book");
     const book = el("div", "ch67-book"), yr = L => (Q(L.q).match(/\d{4}/) || ["Undated"])[0], ys = [...new Set(data.map(l => yr(l.L)))];
     for (const y of ys) { const g = el("section", "ch67-group"); g.append(el("h3", "", "Enacted " + E(y)));

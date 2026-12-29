@@ -59,7 +59,7 @@ test("Courts: the whole bench is one row with faces on screen at 1280x720, says 
 test("History: someone who never held office gets no approval figure, and the search sits above the entries it searches", async () => {
   await run(30906, async (b, game) => {
     const p = await open(b, game, "citizen", 3); await go(p, "History"); await wait(600);
-    const t = await p.evaluate(() => document.querySelector(".cp-record").textContent);
+    const t = await p.evaluate(() => document.querySelector(".cp-first").textContent);
     assert.match(t, /You have not held office yet/); assert.doesNotMatch(t, /5\d%|stood at/); assert.deepEqual(p.errs, []);
     const q = await open(b, game, "office", 12); await go(q, "History"); await wait(400);
     await q.evaluate(() => document.querySelector("main.view .history-report .subnav button:not(.on)").click()); await wait(600);
@@ -76,7 +76,7 @@ test("What the fresh reviewer found stays fixed: a President deals with Congress
     const q = await open(b, game, "office", 9);
     const w = await q.evaluate(() => { tab = "History"; HSUB = "world"; render(); const e = [...document.querySelectorAll(".c104-event")], all = document.querySelector("main.view").innerText; const h = document.querySelector(".c104-controls").getBoundingClientRect().height; HSUB = "me"; return { n: e.length, map: e.every(x => x.querySelector(".c104-map svg")), odd: (all.match(/untagged|Retained|State tag/g) || []).length, h }; });
     assert.ok(w.n >= 3 && w.map, "every entry has its picture: " + JSON.stringify(w)); assert.equal(w.odd, 0); assert.ok(w.h < 190, "the search is one row: " + w.h);
-    await q.evaluate(() => { const o = Object.keys(G.S).filter(x => x !== G.home).slice(0, 3), base = G.sx.st[0]; const add = o.map((st, i) => ({ ...structuredClone(base), id: 90000 + i, k: "clo", sc: st, t: "Plant " + i + " closes", log: [{ q: G.n.q, t: "Plant " + i + " closes." }], open: false, end: G.n.q, act: [], cast: base.cast })); G.sx.st = G.sx.st.concat(add); tab = "Stories"; render(); }); await q.waitForSelector(".ch67-feed li"); await wait(300);
+    await q.evaluate(() => { const o = Object.keys(G.S).filter(x => x !== G.home).slice(0, 3), base = G.sx.st[0]; const add = o.map((st, i) => ({ ...structuredClone(base), id: 90000 + i, k: "clo", sc: st, t: "Plant " + i + " closes", log: [{ q: G.n.q, t: "Plant " + i + " closes." }], open: false, end: G.n.q, act: [], cast: base.cast })); G.sx.st = G.sx.st.concat(add); tab = "Stories"; render(); }); await q.waitForSelector(".ch67-feed li", { state: "attached" }); await wait(300);
     const s = await q.evaluate(() => { const f = document.querySelector(".ch67-feed"); return { top: [...f.querySelectorAll("li>b")].filter(e => /^Plant \d closes/.test(e.textContent)).length, all: (f.textContent.match(/Plant \d closes/g) || []).length }; });
     assert.equal(s.top, 1, "one headline for look-alike closings: " + JSON.stringify(s)); assert.ok(s.all >= 3, "none of them is lost"); assert.deepEqual(p.errs.concat(q.errs), []);
   });
@@ -110,8 +110,8 @@ test("The archive says it opens on the entries that stood out, and one press sho
 
 test("One word for one thing: judges, look-alike files, decided files", async () => {
   await run(30910, async (b, game) => {
-    const p = await open(b, game, "citizen", 3); await go(p, "Stories"); await p.waitForSelector(".ch67-lane");
-    const s = await p.evaluate(() => { const els = sxOpen().filter(x => x.sc !== G.home), by = {}; els.forEach(x => by[x.k] = (by[x.k] || 0) + 1); return { most: Math.max(...Object.values(by)), n: els.length, cards: els.every(x => document.querySelector(`.ch67-card[data-sid="${x.id}"]`)), folded: document.querySelectorAll(".ch67-same .ch67-card").length, draft: [...document.querySelectorAll("main.view button")].some(x => /^Draft a bill$/.test(x.textContent)) }; });
+    const p = await open(b, game, "citizen", 3); await go(p, "Stories"); await p.waitForSelector(".sty-list");
+    const s = await p.evaluate(() => { const els = sxOpen().filter(x => x.sc !== G.home), by = {}; els.forEach(x => by[x.k] = (by[x.k] || 0) + 1); return { most: Math.max(...Object.values(by)), n: els.length, cards: els.every(x => document.querySelector(`.sty-row[data-file="${x.id}"]`)), folded: document.querySelectorAll(".ch67-same .sty-row").length, draft: [...document.querySelectorAll("main.view button")].some(x => /^Draft a bill$/.test(x.textContent)) }; });
     assert.ok(s.most > 2, "this career has look-alike files: " + JSON.stringify(s)); assert.equal(s.folded, s.most - 1); assert.ok(s.cards, "no file is lost"); assert.ok(!s.draft);
     const d = await p.evaluate(() => { for (let i = 0; i < 3; i++) { if (G.en) enClose(); tick(1); } return sxOpen().filter(x => x.sc !== G.home && x.d.res).map(x => sxStatus(x).stamp); });
     assert.ok(d.length && d.every(x => x === "DECIDED"), "a company that has left is not still developing: " + d);

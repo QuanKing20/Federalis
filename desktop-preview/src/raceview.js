@@ -133,7 +133,7 @@ function rkFull(d,board){
  else if(!d.inR)bits.push(hqRetainedH(C));
  if(C.log.length&&!board)bits.push(`<div class="c"><h3>Campaign log</h3>${C.log.slice(0,8).map(l=>`<div class="n"><small class="m">${qlab(l.q)}</small> ${esc(l.t)}</div>`).join("")}</div>`);
  const rest=`${ladderH()}${recordH()}${ap.length>1&&!board?`<div class="c"><h3>${ic("chart",14)} Your approval ${hp("appr")}</h3>${lineChart([{n:"Approval",c:"var(--br)",d:ap}],{min:0,max:100,area:1,labels:ap.map((_,i)=>qlab(G.n.q-ap.length+1+i)),title:"Approval over time"})}</div>`:""}${lastH()}`;
- return`<section class="rk-file" aria-label="Campaign file"><h3 class="rk-h">Campaign file <small>your standing, your record and past races</small></h3><div class="rk-file-g"><div>${bits.join("")}</div><div>${rest}</div></div></section>`}
+ return`<section class="rk-file" aria-label="Campaign file">${rkFoldH("file","Campaign file","your standing, your record, past races and the map",0,`<div class="rk-file-g">${bits.length?`<div>${bits.join("")}</div>`:""}<div>${rest}</div></div>`)}</section>`}
 function rkRoot(v){
  const d=rkData();if(!d)return rkFrame(v,rkNone(v));
  const body=[rkA,rkB,rkC][v-1](d);
@@ -247,6 +247,10 @@ function precinctMatch(d){
 // Once opened or closed by hand the fold stays that way for the quarter, because every move redraws the page. A view state only: never saved.
 let RKF={q:-1,o:0};
 function rkFold(e){RKF={q:G.n.q,o:e.parentNode.open?0:1}}
+// The rest of the headquarters folds under one line each, so the page is the race and the plans; what was opened stays open while the game is on screen. Never saved.
+const RKO={};
+const rkFoldH=(k,t,sub,open,body)=>`<details class="rk-fold rk-sec" data-fold="${k}" ${(RKO[k]==null?open:RKO[k])?"open":""}><summary onclick="RKO['${k}']=!this.parentNode.open"><b>${t}</b> <small>${sub}</small></summary>${body}</details>`;
+const rkAsk=n=>n?`${n} ${n===1?"person":"people"} you could ask`:"nobody left to ask now";
 function rkPlansFirst(d){const b=campaignBriefH(d.C,d.pwhy,d.gp,1),ops=rkOps(d);if(!b)return ops;
  const plan=/onclick="campPlan\([^"]*"\s*>/.test(b),open=RKF.q===G.n.q?RKF.o:!plan||G.cap<slotMax();
  return`<div class="rk-plans">${b}</div><details class="rk-fold" ${open?"open":""}><summary onclick="rkFold(this)"><b>Or choose each move yourself</b> <small>${G.cap} of ${slotMax()} schedule slots · ${esc(hqMoney(G.cash))} left</small></summary>${ops}</details>`}
@@ -259,10 +263,10 @@ function rkA(d){
  ${rkTerrain(d)}
  ${rkPlansFirst(d)}
  <div class="rk-board${d.primary?" rk-early":""}">
-  <section class="rk-pane rk-stand${F?" rk-wide":""}"><h3 class="rk-h">${rkVsShown()&&!d.primary&&!d.pres?"What is moving the race":"Where you stand"}</h3>${rkVsShown()&&!d.primary&&!d.pres?"":rkStandH(d)}${F?`<div class="rk-two rf-two"><div class="rf-poll">${rkTrend(d,215)}</div>${F}</div>`:`${rkTrend(d,110)}<p class="m rk-why">${rkWhy(d)}</p>`}${rkGaps(d)}</section>
-  <section class="rk-pane rk-moves">${typeof elWatchH=="function"?elWatchH(d.C):""}${C.log.length?`<h3 class="rk-h">Campaign log</h3>${C.log.slice(0,8).map(l=>`<div class="rk-log"><small>${qlab(l.q)}</small> ${esc(l.t)}</div>`).join("")}`:""}</section>
-  <section class="rk-pane rk-fieldp"><h3 class="rk-h">${d.primary?"Your rivals for the nomination":"Your opponents"}</h3>${d.riv.length?rkField(d):`<p class="m">${rkNoRival(d.primary)}</p>`}${d.primary?`<p class="m rk-fine">${C.k=="pres"?"Delegates are decided round by round. ":"The nomination is decided in one round. "}Your standing in the party, not the general-election poll, is what you have to move.</p>`:""}${C.prim&&C.prim[d.me.p]?`<h3 class="rk-h">${PN(d.me.p)} primary result</h3>${C.prim[d.me.p].rounds.map(r=>`<div class="rk-fine">${esc(r.n)}: ${r.res.map(x=>`${esc((who(x.id)||{nm:"?"}).nm)} ${f1(x.sh)}%`).join(" · ")}${r.drop?` (${esc(dropTxt(r))})`:""}</div>`).join("")}`:""}<h3 class="rk-h">Endorsements <small>${f1(d.s?d.s.end:0)} points banked</small></h3>${rkEndBlock(d)}${rkBattle(d)}</section>
-  <section class="rk-pane rk-crew"><div class="rk-staff">${hqStaffH(C)}</div></section>
+  ${rkFoldH("poll","The polls and what moves them",d.primary?"your standing over time, and what a rival could use":"the trend, the reasons and the campaign log",1,`<div class="rk-half"><section class="rk-pane rk-stand${F?" rk-wide":""}"><h3 class="rk-h">${rkVsShown()&&!d.primary&&!d.pres?"What is moving the race":"Where you stand"}</h3>${rkVsShown()&&!d.primary&&!d.pres?"":rkStandH(d)}${F?`<div class="rk-two rf-two"><div class="rf-poll">${rkTrend(d,215)}</div>${F}</div>`:`${rkTrend(d,110)}<p class="m rk-why">${rkWhy(d)}</p>`}${rkGaps(d)}</section>
+  <section class="rk-pane rk-moves">${typeof elWatchH=="function"?elWatchH(d.C):""}${C.log.length?`<h3 class="rk-h">Campaign log</h3>${C.log.slice(0,8).map(l=>`<div class="rk-log"><small>${qlab(l.q)}</small> ${esc(l.t)}</div>`).join("")}`:""}</section></div>`)}
+  ${rkFoldH("ends",d.primary&&!d.riv.length?"Endorsements":d.riv.length>1?"Rivals and endorsements":"Opponent and endorsements",rkAsk(rkEnds(d).length),d.riv.length>1,`<section class="rk-pane rk-fieldp"><h3 class="rk-h">${d.primary?"Your rivals for the nomination":"Your opponents"}</h3>${d.riv.length?rkField(d):`<p class="m">${rkNoRival(d.primary)}</p>`}${d.primary?`<p class="m rk-fine">${C.k=="pres"?"Delegates are decided round by round. ":"The nomination is decided in one round. "}Your standing in the party, not the general-election poll, is what you have to move.</p>`:""}${C.prim&&C.prim[d.me.p]?`<h3 class="rk-h">${PN(d.me.p)} primary result</h3>${C.prim[d.me.p].rounds.map(r=>`<div class="rk-fine">${esc(r.n)}: ${r.res.map(x=>`${esc((who(x.id)||{nm:"?"}).nm)} ${f1(x.sh)}%`).join(" · ")}${r.drop?` (${esc(dropTxt(r))})`:""}</div>`).join("")}`:""}<h3 class="rk-h">Endorsements <small>${f1(d.s?d.s.end:0)} points banked</small></h3>${rkEndBlock(d)}${rkBattle(d)}</section>`)}
+  ${rkFoldH("crew","Your campaign team",(n=>n?`${n} of ${Object.keys(HQN).length} hired`:"nobody hired yet")(Object.keys(HQN).filter(k=>HQ()[k]).length),0,`<section class="rk-pane rk-crew"><div class="rk-staff">${hqStaffH(C)}</div></section>`)}
  </div>`}
 
 // ================= B · Standings sheet (muted ballot-style paper) =================
