@@ -44,3 +44,11 @@ test("a career saved with a cap under the older rule still releases what it held
   const r = g.run(`(()=>{const s=JSON.parse(JSON.stringify(G.S.OH));enact(s,{t:"X",p:[{t:'rentcap',cap:3}]},"X",G.n.q);sched(s,G.n.q+1);const L=s.laws[s.laws.length-1];stepS(s,{});s.rcp=.5;const h=s.h;repealLaw(s,L.id);return[s.h-h,s.rcp]})()`);
   assert.ok(r[0] >= .35 - 1e-9 && r[0] < .4, "price gap: " + r[0]); assert.equal(r[1], 0);
 });
+test("cases the courts cannot hear wait in a backlog, which grows, lowers convictions, survives a save and clears when money returns", () => {
+  const r = JSON.parse(g.run(`JSON.stringify((()=>{const run=(m,n,s0)=>{const s=s0||JSON.parse(JSON.stringify(G.S.OH));s.jx||jxInit(s);if(m!=null)enact(s,{t:"X",p:[{t:'jus',k:'courts',d:m*s.jx.b0.c}]},"X",G.n.q);for(let q=1;q<=n;q++){sched(s,G.n.q+q);stepS(s,{})}return s},o=s=>{const J=s.jx;return[J.pend,J.bl,J.cr,J.pc.v,J.pc.p+J.pc.d]};
+    const full=run(null,8),cut=run(-.3,8),more=run(.3,8);const kept=JSON.parse(JSON.stringify(cut));const a=run(null,4,JSON.parse(JSON.stringify(cut))),b=run(null,4,kept),back=run(.6,12,JSON.parse(JSON.stringify(cut)));return{full:o(full),cut:o(cut),more:o(more),a:o(a),b:o(b),back:o(back),J0:JCR}})())`));
+  assert.ok(r.cut[0] > r.full[0] && r.cut[1] > .3, "a cut builds a backlog: " + JSON.stringify(r)); assert.ok(r.cut[2] < r.J0 - .02, "and lowers convictions");
+  assert.equal(r.cut[3], 0, "no violent case waits"); assert.ok(Math.abs(r.cut[0] - r.cut[4]) < 1e-6, "the backlog is the cases that wait");
+  assert.equal(r.more[1], 0, "with room to spare there is no backlog"); assert.equal(r.more[2], r.J0);
+  assert.deepEqual(r.a, r.b); assert.ok(r.back[1] < r.cut[1], "money clears it");
+});

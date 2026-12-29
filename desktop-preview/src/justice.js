@@ -62,15 +62,17 @@ function jxStep(s,n){const J=s.jx||jxInit(s),X=(s.px&&s.px.jx)||jxX({}),pp=jpp(s
  J.pc=J.pc||{v:J.pend*.2,p:J.pend*.5,d:J.pend*.3};const Q={},PR={};let tq=0;for(const c of JCN){Q[c]=J.pc[c]+A[c]*q;tq+=Q[c]}
  // A court that cannot hear everything hears the violent cases first.
  const proc=Math.min(tq,capC*q);{let left=proc;for(const c of JCN){PR[c]=Math.min(Q[c],left);left-=PR[c];J.pc[c]=Q[c]-PR[c]}}
- J.hd={};for(const c of JCN)J.hd[c]=A[c]>0?cl(PR[c]/(A[c]*q),0,1):1; // the share of new cases that get a hearingJ.pend=Math.max(0,tq-proc);J.bl=J.pend/Math.max(1,capC);J.cr=JCR*(1-.35*Math.min(1,J.bl/.5));
+ J.hd={};for(const c of JCN)J.hd[c]=A[c]>0?cl(PR[c]/(A[c]*q),0,1):1; // the share of new cases that get a hearing
+ J.pend=Math.max(0,tq-proc);J.bl=J.pend/Math.max(1,capC);const slow=JCR*(1-.35*Math.min(1,J.bl/.5));
  // About a quarter of the people locked up are waiting for trial: faster courts shorten that wait and slower ones lengthen it.
- const wait=cl(1.04*ar/Math.max(1,capC)+J.bl/.4,.5,2.5),pre=1-JPRE+JPRE*wait;J.wait=wait;
+ const busy=1.04*ar/Math.max(1,capC),wait=cl(busy+J.bl/.4,.5,2.5),pre=c=>1-JPRE+JPRE*(J.pc[c]>0?wait:cl(busy,.5,2.5));J.wait=wait; // only the kinds of case that queue wait for the backlog
  // Sentencing releases are an annualized flow from opening inmates; never release more than that stock in a quarter.
  // Admissions in this step are new inmates, not part of the opening cohort.
  // sentencing, admissions, releases
  let adm=0,rel=0,dvc=0,cvA=0;J.ho=J.ho||[];
- for(const c of JCN){const cv=PR[c]/q*J.cr;cvA+=cv;const sh=cl(JK[c].pr*(J.si||1)*(1+.22*mf(c))*(1-X.div[c])*(c=="d"?(1-JPOSS*dec)/(1-.7*dec):1),0,.95),len=Math.max(.2,JK[c].len*X.sen[c]*(1+.15*mf(c))*pre),a=cv*sh,out=Math.min(J.inm[c]/q,J.inm[c]/len*(1+2.2*Math.max(0,J.oc-1.05)));
+ for(const c of JCN){const cv=PR[c]/q*(J.pc[c]>0?slow:JCR);/* delay loses convictions only in the kinds of case that wait */cvA+=cv;const sh=cl(JK[c].pr*(J.si||1)*(1+.22*mf(c))*(1-X.div[c])*(c=="d"?(1-JPOSS*dec)/(1-.7*dec):1),0,.95),len=Math.max(.2,JK[c].len*X.sen[c]*(1+.15*mf(c))*pre(c)),a=cv*sh,out=Math.min(J.inm[c]/q,J.inm[c]/len*(1+2.2*Math.max(0,J.oc-1.05)));
   J.inm[c]=Math.max(0,J.inm[c]+q*(a-out));adm+=a;rel+=out;dvc+=cv*JK[c].pr*X.div[c]}
+ J.cr=J.pend>0&&proc>0?cvA*q/proc:JCR; // the share of heard cases that end in conviction, across every kind of case
  J.prA=proc/q;J.cvA=cvA;J.capC=capC;
  // The measure the Justice tab prints is the share of cases FILED that end in conviction, not the conditional rate among the
  // cases a court could reach: when the docket backs up most cases are never heard, and the two numbers diverge by orders of
