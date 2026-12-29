@@ -49,6 +49,7 @@ test("the Politics page counts beliefs alone, and the parties' figures come from
   assert.match(at(), /Goodwill, out of 100/); const split = J(run, "Object.entries(LEGSPLIT).filter(x=>x[0]!=='NE').map(x=>x[1].H).filter(Boolean)");
   for (const p of ["D", "R"]) assert.ok(run("pzPolitics()").includes(`Leads ${split.filter(h => h[0] === p && h[1] > h[2]).length} state houses.`));
   assert.match(require("node:fs").readFileSync(path.join(ROOT, "src/sim.js"), "utf8"), /G=\{S,home:st,n:\{q:0,[^}]*pp:"R"/, "a career opens with a Republican president");
+  assert.match(run("pzHome()"), /Texas elected a Democratic House/, "a split state says so"); assert.doesNotMatch(run("NG.st='OH';pzHome()"), /elected a/); run("NG.st='TX'");
   assert.match(run("prEffects(4)[1][0]"), /Democrats hold about <b>83 of 150/, "Texas elected a Democratic House in 2026 (82, and a vacancy the game fills)"); assert.match(run("pzHome()"), /Leans for president: <b class="d">blue<\/b> Democratic, <b class="r">red<\/b> Republican/, "so the map says what its colors mean");
 });
 test("drawing the pages changes nothing: no seeded random draw, no change to an open career", () => {
@@ -99,7 +100,7 @@ test("launcher: the whole way by mouse and keyboard, readable and inside the win
       for (const none of [false, true]) { const hit = await p.evaluate(none => { wzSet(2); if (none) { NG.paOk = 0; NG.prm = null; render(); } const d = $("pz-down"); d.hidden = false; const a = d.getBoundingClientRect(); return [...document.querySelectorAll("#stp,#prfx,#wnav button,#wnav .op-stat")].filter(e => { const r = e.getBoundingClientRect(); return r.width && getComputedStyle(e).visibility !== "hidden" && r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top; }).map(e => e.className + e.id); }, none); assert.deepEqual(hit, [], at + ": More below covers nothing"); }
       await p.evaluate(() => { NG.paOk = 1; render(); });
       if (width > 1000 && height > 700) { const low = await p.evaluate(async () => { const out = [], over = n => { const s = $("stp"), d = s.scrollHeight - s.clientHeight; if (d > 0) out.push(n + " " + d); }, wait = () => new Promise(r => setTimeout(r, 40)); ngParty("I");
-        wzSet(3); for (const x of BGS) { NG.pri = ["edu", "hlt", "hou"]; ngBg(x.id); ngPri("inf"); await wait(); over(x.id); } wzSet(4); for (const st of ["TX", "MA"]) for (const k of ["office", "organizer", "citizen"]) { NG.st = st; NG.start = k; render(); await wait(); over(st + k); } return out; }); assert.deepEqual(low, [], at + ": no job, promise or start pushes a line out of view"); }
+        wzSet(3); for (const x of BGS) { NG.pri = ["edu", "hlt", "hou"]; ngBg(x.id); ngPri("inf"); await wait(); over(x.id); } wzSet(4); for (const st of ["TX", "MA", "ME", "VT", "NE", "HI"]) for (const k of ["office", "organizer", "citizen"]) { NG.st = st; NG.start = k; render(); await wait(); over(st + k); } return out; }); assert.deepEqual(low, [], at + ": no job, promise or start pushes a line out of view"); }
       await p.evaluate(() => wzSet(4)); await p.waitForTimeout(120); if (width > 1000 && height > 700) assert.equal(await p.locator("#pz-down").isVisible(), false, at + ": the seat is in view without scrolling");
     }
     assert.deepEqual(errs, []);

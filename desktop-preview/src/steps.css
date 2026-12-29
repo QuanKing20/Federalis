@@ -227,3 +227,8 @@ html body .op .pr #stp .pz .pz-mood p{max-width:none;font-size:1rem}
 @media(max-height:800px) and (min-width:1001px){html body .op .pr.op-step-4 #stp h2{margin-bottom:0}html body .op .pr #stp .pz .pz-state select{padding-block:0 2px;margin-bottom:3px}html body .op .pr #stp .pz .pz-two{margin-top:3px}}
 @media(max-height:800px) and (min-width:1001px){html body .op .pr #stp .pz-home{gap:9px!important;margin-top:5px}}
 html body .op .pr #stp .pz .stat3>div{padding-left:9px}html body .op .pr #stp .pz .stat3>div:first-child{padding-left:2px}
+html body .op .pr #stp .pz .pz-bars span{white-space:nowrap}
+html body .op .pr #stp .pz .stat3{grid-template-columns:minmax(0,1.1fr) minmax(0,1.16fr) minmax(0,1fr) minmax(0,.88fr)!important}
+@media(min-width:1001px){.pr.op-step-4 .pr-fx{min-height:calc(2.8rem + 32px);align-content:flex-start}}
+@media(max-height:800px) and (min-width:1001px){.pr.op-step-4 .pr-fx{min-height:calc(2.6rem + 17px)}}
+html body .op .pr #stp .pz .stat3>div{padding-right:0}
