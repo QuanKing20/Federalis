@@ -5,6 +5,11 @@
 - Bill history: "You vetoed the bill.", "Became law over the President’s veto.". Lines saved by older careers are translated when shown (`histT` in congress.js); the save is not changed. Use `histT` wherever a bill's saved history or a digest line is printed.
 - Known and not checked: none of this was looked at at 1280x720.
 - Tests: `launcher-posters-fit-1231`, `bill-history-wording`.
+## 2026-12-28: paintings to spare at year 12 (`casting.js`)
+
+- Long careers in the U.S. House ran out of paintings around year 12, and people the player had just met showed initials. The last paintings are no longer spent on strangers: heads of state departments (unless the player is their governor or President), new nicknames and seat-only colleagues wait while few are left; men's and women's paintings each keep half of the reserve (`castHalf`).
+- Faces already given out stay. Careers in casting-careers: GA 19, GA 20 and TX 31 added. Reasons and figures: docs/research/portrait-casting.md. Known limit, unchanged: from about year 14 some new acquaintances have no painting.
+
 ## Dec 28 PEOPLE YOU REMEMBER (`claude/project-thread-53dljc`)
 
 - 2026-12-28: new `desktop-preview/src/living.js` and `living.css`. Cards, rows and files show one line about the player taken from that person's recorded memories (`lvLine`), what they want once the player has learned it (`lvWant`), and an earned nickname (`lvNames`: nine names, each counted from votes, laws, favors, promises or a return to office; at most one new name in a chamber per quarter and one sitting holder of each). A dossier says how they got the name and one small habit. Papers and colleagues use the names (`pdRule("nick")`, `lvGossip`).
