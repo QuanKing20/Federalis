@@ -347,12 +347,12 @@ function rkTerrain(d){
    <div class="trail-meter"><i style="width:${pct}%"></i></div>
    <div class="trail-pair">
    <button class="s" onclick="appear('${k}')" data-t="One slot. Meet voters here in person: builds recognition and coverage, with a risk of a gaffe. The points are what this coverage is worth in the vote; areas with more of your voters are worth more." ${full?"disabled":""}>${d.pres?"Tour":"Visit"} <span>${worth(Math.min(1,at+.4))}<br>${d.pres?`presence rises to ${Math.round(Math.min(1,at+.4)*100)}`:`brings reach to ${Math.round(Math.min(1,at+.4)*100)}%`}</span></button>
-   <button class="s" onclick="trailShift('${k}')" data-t="One slot. Knock on doors: raises coverage and your ground game, which fades each quarter unless a field team holds it." ${full||max?"disabled":""}>${d.pres?"Organize":"Canvass"} <span>${worth(n.presence)}<br>${d.pres?`presence rises to ${Math.round(n.presence*100)}`:`brings reach to ${Math.round(n.presence*100)}%`}</span></button>
+   <button class="s" onclick="trailShift('${k}')" data-t="One slot. Knock on doors: raises coverage and your ground game, which fades each quarter unless a field team holds it." ${full||max?"disabled":""}>${d.pres?"Organize":"Canvass"} <span>${worth(n.presence)}<br>${d.pres?`presence rises to ${Math.round(n.presence*100)}`:`brings reach to ${Math.round(n.presence*100)}%`}${n.ground>s.gnd?`<br>adds ${Math.round(n.ground-s.gnd)} to ground game`:""}</span></button>
    </div>
    ${short?"":`<button class="pc-team${team.left?" active":""}" onclick="precinctTeam('${k}')" ${team.reason?"disabled":""}>${team.left?`Team active through ${qlab(s.precinctUntil[k])}`:`Field team · ${mny(team.cost)}${team.reason?" ("+team.reason+")":""}`}</button>`}
    </div>`
  }).join("")}</div>
- <p>${full?"Schedule full. ":""}${d.pres?"Or spend slots on one kind of place at a time: a tour goes through several states in a quarter. Presence is how strong your campaign is in such places across the country, from 0 to 100. Organizing also adds":"Or spend slots one area at a time: reach is how much of it your campaign has covered. Canvassing also adds"} ${Math.round(trailForecast(s,"u").ground-s.gnd)} to your ground game.${short?` A field team (${mny(short.cost)}) keeps ${d.pres?"presence":"reach"} from fading for two quarters: ${short.reason}.`:""}</p></section>`
+ <p>${full?"Schedule full. ":""}${d.pres?"Or spend slots on one kind of place at a time: a tour goes through several states in a quarter. Presence is how strong your campaign is in such places across the country, from 0 to 100.":"Or spend slots one area at a time: reach is how much of it your campaign has covered."}${short?` A field team (${mny(short.cost)}) keeps ${d.pres?"presence":"reach"} from fading for two quarters: ${short.reason}.`:""}</p></section>`
 }
 function rkC(d){
  const {C}=d;if(!d.inR)return rkOut(d);

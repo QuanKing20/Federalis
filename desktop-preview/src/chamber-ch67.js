@@ -109,12 +109,23 @@
     const in1 = `${m ? portrait(m, 72) : sxBdg(c.k, kc(s))}<span><b>${E(e.nm)}</b><small>${E(cap(e.sub))}</small>${rel ? `<small>${E(rel)}</small>` : ""}</span>`;
     return m ? `<button class="lnk sty-p" onclick="openPro(${m.id})" aria-label="Open ${E(e.nm)}’s file">${in1}</button>` : `<div class="sty-p">${in1}</div>`; }).join(""); };
   const cap = t => String(t || "").replace(/^[a-z]/, c => c.toUpperCase());
+  // Before the first story: what comes here, and what there is to do meanwhile. The count of the desk is the shared one.
+  function firstDay() {
+    const box = el("section", "sty-first"), n = officeWork().total, nb = billsNow(), fed = billsFed();
+    box.innerHTML = `<div class="sty-first-top"><span class="sty-first-art" style="${typeof paVars === "function" ? E(paVars(G.me && G.me.p)) : ""}">${typeof paArt === "function" ? paArt("porch") : ""}</span><div><h3>Your first story has not opened yet</h3><p>Stories are people and problems that reach you: somebody whose case is stuck, an employer in trouble, a colleague with a plan of their own. The first usually opens in your next quarter.</p></div></div><h4>Until then</h4>`;
+    const row = el("div", "sty-first-row"), card = (k, h, t, lab, to) => { const b = el("button", "sty-first-c"); b.type = "button"; b.innerHTML = `<i>${ic(k, 22)}</i><b>${E(h)}</b><span>${E(t)}</span><em>${E(lab)}</em>`; b.addEventListener("click", () => { tab = to; render(); }); row.append(b); };
+    if (G.off >= 0) card("office", n ? plural(n, "decision waits", "decisions wait") + " on your desk" : "Your desk is clear", n ? "Each one says whether it has a deadline." : "Letters, votes and requests arrive there as the quarters pass.", "Open your desk", "Office");
+    card("people", "Meet people", "See who thinks like you, who does not, and ask for a meeting.", "Open People", "People");
+    card("chamber", plural(nb, "bill is", "bills are") + " before " + (fed ? "Congress" : "the legislature"), "See who wrote them and who would vote for them.", "Open the Chamber", "Legislature");
+    box.append(row); return box;
+  }
   function storiesB(main, orig) {
     const g = groups(), ws = el("div", "ch67-ws ch67-sb sty"), all = [...g.decide, ...g.wait, ...g.read, ...g.els, ...g.closed];
     if (pickQ !== G.n.q) { pickQ = G.n.q; if (SXV != null && SXV === lastSx && !all.some(s => s.id === SXV && s.open)) SXV = null; } // a closed story left open last quarter gives way; one just opened from the report or History stays
     let sel = SXV != null ? G.sx.st.find(s => s.id === SXV) : null; if (!sel) sel = g.decide[0] || g.home[0] || g.els[0] || null;
     lastSx = SXV;
     ws.innerHTML = `<div class="ch67-bar">${counts(g)}</div>`;
+    if (!all.length && SXV == null) { ws.classList.add("sty-none"); ws.innerHTML = ""; ws.append(firstDay()); const pp = moved(orig, ".story-columns > div:last-child"); if (pp && /remember/i.test(pp.textContent) && (G.me.mem || []).length) { const d = el("details", "sty-fold"); d.append(el("summary", "", "In the papers and who remembers you"), pp); ws.append(d); } return ws; }
     const body = el("div", "sty-body"), list = el("nav", "sty-list"); list.setAttribute("aria-label", "Stories");
     const pet0 = s => s.open && s.k === "grd" && sxStatus(s).k === "read"; // the petition is work the player can do, with a deadline, though it is done on the Elections page
     const say = s => { const st = sxStatus(s); if (pet0(s)) return grRowSay(); return st.k === "decide" ? dueTxt(st) : st.k === "wait" ? "You answered; they reply next" : st.k === "outcome" ? "Closed " + Q(s.end) : st.a ? "Open to you, no deadline" : s.sc === G.home ? "To read" : where(s); };

@@ -81,12 +81,13 @@
   const near = []; // the subjects of the last three rows
   function ground(m) {
     if (typeof chShared !== "function") return "";
+    const c = typeof PCSAY !== "undefined" && PCSAY[m.id]; if (c) { if (!c[0]) near.push(c[1]), near.splice(0, near.length - 3); return `<i class="g-${c[0] ? "n" : "y"}"></i>${c[0] ? "Differ" : "Agree"} on ${safe(c[1])}`; } // the card above names this subject: say the same here
     try { const a = /agree on (.+?)\. /.exec(chShared(m, 0, new Set(near))); if (a) near.push(a[1]), near.splice(0, near.length - 3); if (a) return `<i class="g-y"></i>Agree on ${safe(a[1])}`; const b = /furthest apart on (.+?)\. /.exec(chShared(m, 1)); return b ? `<i class="g-n"></i>Differ on ${safe(b[1])}` : ""; } catch (e) { return ""; }
   }
   function rowHtml(m, ch, sel, i) {
     const ro = roleOf(m, ch), st = seatsOf(m, ch), p = party(m); if (!i) near.length = 0;
     return `<li><button type="button" class="r80-row${sel === m.id ? " on" : ""}${ro ? " r80-lead-" + ro.k : ""}" data-r80-row="${m.id}" data-person="${m.id}" data-party="${p}" data-trust="${m.rv ? "rival" : personTrust(m)}" aria-pressed="${sel === m.id}" tabindex="${i === 0 ? 0 : -1}" onclick="S80open(${Number(m.id)})">` +
-      `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${safe(jobSay(m) || "Public life")}${m.st && /^US/.test(ch) ? ` <span class="r80-st"> · ${safe(typeof sn === "function" ? sn(m.st) : m.st)}</span><span class="r80-st2"> · ${safe(m.st)}</span>` : ""}${PSORT === "seniority" || !servedYrs(m) ? " · " + servedSay(m) : ""}</small></span>` +
+      `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${m.st && /^US/.test(ch) ? `<span class="r80-stc"><abbr aria-label="${safe(typeof sn === "function" ? sn(m.st) : m.st)}">${safe(m.st)}</abbr> · </span>` : ""}${safe(jobRow(m) || "Public life")}${PSORT === "seniority" || !servedYrs(m) ? " · " + servedSay(m) : ""}</small></span>` +
       `<span class="r80-party" data-party="${p}"><i>${p}</i>${partyWord(p)}</span>` +
       `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}" title="${safe(ro.t)}">${safe(/^Chair, .{17,}/.test(ro.t) ? ro.t.split(" & ")[0] : ro.t)}</em>` : `<span class="r80-dim" title="${safe(st.join(", ") || "No committee seat")}">${CATS[m.cat] ? "Works on " + safe(CATS[m.cat]) : "Member"}</span>`}</span>` +
       `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m))}</span>` +
@@ -147,14 +148,15 @@
     const ws = el("div", "r80-ws");
     const bar = el("div", "r80-bar");
     const tabs = dir.querySelector(".people-tabs"), filt = dir.querySelector(".people-filters");
-    if (tabs) bar.append(tabs); if (filt) bar.append(filt);
+    const nx = el("div", "r80-next"); nx.dataset.r80Dyn = "next"; // the two first steps share the row of the chamber tabs, so the list starts higher
+    if (tabs) { bar.append(tabs); tabs.append(nx); } else bar.append(nx); if (filt) bar.append(filt);
     const ex = el("div", "r80-extra");
     ex.innerHTML = `<div class="r80-seg" role="group" aria-label="Dealings with you"><span class="r80-seg-l">Dealings</span>` + [["all", "All"], ["rec", "On record"], ["none", "None yet"], ["rival", "Rivals"]].map(([v, t]) => `<button type="button" data-r80-hist="${v}" aria-pressed="false">${t}</button>`).join("") + `</div><div class="r80-dist" data-r80-dyn="dist"></div>`;
     bar.append(ex);
     const sel = bar.querySelector("#people-sort");
     if (sel && !sel.querySelector('option[value="cool"]')) { for (const [v, t] of [["cool", "Coolest first"], ["recent", "Most recent dealing"]]) { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.append(o); } }
     const grid = el("div", "r80-grid");
-    grid.innerHTML = `<aside class="r80-rail" aria-label="Leadership, committees and wings" data-r80-dyn="rail"></aside><section class="r80-main" aria-label="Colleagues"><div class="r80-head"><p class="r80-status" id="r80-status" role="status"></p><div class="r80-next" data-r80-dyn="next"></div><div class="r80-cols" role="group" aria-label="Sort the roster"></div></div><ul class="r80-list" role="list" data-r80-dyn="rows" aria-label="Roster"></ul></section><aside class="r80-doss" aria-label="Pinned dossier"><div class="r80-dossbody" data-r80-dyn="doss"></div></aside>`;
+    grid.innerHTML = `<aside class="r80-rail" aria-label="Leadership, committees and wings" data-r80-dyn="rail"></aside><section class="r80-main" aria-label="Colleagues"><div class="r80-head"><p class="r80-status" id="r80-status" role="status"></p><div class="r80-cols" role="group" aria-label="Sort the roster"></div></div><ul class="r80-list" role="list" data-r80-dyn="rows" aria-label="Roster"></ul></section><aside class="r80-doss" aria-label="Pinned dossier"><div class="r80-dossbody" data-r80-dyn="doss"></div></aside>`;
     const layout = dir.querySelector(".people-layout"), side = layout && layout.children[1];
     const start = el("section", "r80-start"), co = dir.querySelector(".people-coalition"), coH = dir.querySelector(".pc-h"); start.setAttribute("aria-label", "People to start with"); if (co) start.append(...(coH ? [coH] : []), co);
     const ledger = el("section", "r80-ledger"); ledger.setAttribute("aria-label", "Relationship ledger"); if (side) ledger.append(side);

@@ -101,7 +101,7 @@ function grPetitionH(){
   const after=have+m.n;
   return `<button type="button" class="${m.id===best?"best":""}" data-drive="${m.id}" onclick="grPetition('${m.id}')" ${m.lock?"disabled":""}>
     <span><strong>${m.title}</strong><span>${cost}</span></span>
-    <span class="fd-gain">${m.id==="vol"&&oo().org<4?"Locked":"+"+m.n}</span>
+    <span class="fd-gain">${m.id==="vol"&&oo().org<4?"Locked":"+"+m.n+" <i>signatures</i>"}</span>
     <span class="fd-note">${m.note}</span>
     <span class="fd-after">${m.lock?m.lock:after>=need?"Meets target":"brings you to "+after}</span>${m.lock?"":`<span class="fd-go">Collect now</span>`}
   </button>`

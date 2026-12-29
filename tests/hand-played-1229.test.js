@@ -115,3 +115,17 @@ test("the card on who carries a bill names each senator once and knows a chair c
   const o = JSON.parse(g.run("JSON.stringify([it.opts.map(x=>x.l.replace(/^Keep /,'').replace(/ \\(committee\\)$/,'')),it.t])")); assert.equal(new Set(o[0]).size, o[0].length); assert.ok(o[0].length > 1); assert.match(o[1], /“School Repair Act”/);
   g.run(`cmte("SS",bl.cm).chair=car.id`); assert.match(g.run('carrySay(it,"staff")'), /chair of the committee, so the hearing is theirs to call/); assert.match(g.run('carryGate(bl,"SS")'), /^They chair the /);
 });
+test("the People list says a member of Congress held their job before, and a state legislator holds it", () => {
+  const g = game(), j = JSON.parse(g.run(`JSON.stringify(["USH","SH"].map(c=>members(c).filter(m=>!m.P).map(m=>[jobSay(m),jobRow(m)])))`));
+  assert.ok(j[0].length > 300 && j[1].length > 50); for (const [a, b] of j[0]) if (a) assert.match(b, /^(Former|Retired) /, b);
+  const sit = j[1].find(([a]) => a && !/^(former|retired)/.test(a)); assert.equal(sit[1], sit[0][0].toUpperCase() + sit[0].slice(1));
+});
+test("the People list says the same about a person as the card above it", () => {
+  const g = game(), j = JSON.parse(g.run(`(()=>{const h=peopleCoalitionH(members("SH").filter(m=>!m.P));return JSON.stringify([h.replace(/<[^>]+>/g," "),Object.values(PCSAY)])})()`));
+  assert.ok(j[1].length >= 3, JSON.stringify(j[1])); for (const [apart, on] of j[1]) assert.ok(j[0].includes((apart ? "You differ on " : "You agree on ") + on), on);
+});
+test("before the first story the Stories page says so without claiming the desk is empty", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/chamber-ch67.js"), "utf8"), a = src.indexOf("function firstDay()"), f = src.slice(a, src.indexOf("function storiesB"));
+  assert.ok(a > 0); assert.match(f, /officeWork\(\)\.total/); assert.match(f, /waits/); assert.doesNotMatch(f, /Nothing is waiting/);
+  const g = game(); let q = 0; while (q < 4 && !g.run("G.sx.st.length")) { g.run("tick(1);G.mm=[]"); q++; } assert.ok(q <= 1, "the first story opened after " + q + " quarters, the page says the next one");
+});
