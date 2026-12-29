@@ -45,3 +45,41 @@ test("several kept promises on one bill are one line in the quarter report", () 
   const g = game(); g.run(FILE + `;globalThis.s0={q:G.n.q,cx:{dl:[]}};for(const m of members("SH").filter(m=>!m.P).slice(0,3)){mkDeal({k:"vote",by:"them",mid:m.id,bill:bl.id,t:bl.t,side:1});const d=G.dl[G.dl.length-1];s0.cx.dl.push(d.id);d.st="kept"}G.n.q++`);
   const L = JSON.parse(g.run("JSON.stringify(chxCame(s0))")).filter(e => /a vote for/.test(e.on)); assert.equal(L.length, 1); assert.match(L[0].now, /^All of them kept their word\.$/); assert.equal(L[0].ask.split(/, and |, | and /).length, 3);
 });
+test("a leader who would endorse you if asked can be asked right there", () => {
+  const g = game(); g.run(`for(let i=0;i<4;i++){tick(1);G.en=null}G.inbox=[];globalThis.t1=endTargets()[0];who(t1.id).rel=20;G.cap=2`); const h = q => g.run(`chxEndAsk({res:${q}})`);
+  const b = h('"You sat down with "+t1.nm+", who would now endorse you if you asked."'); assert.match(b, /onclick="chxClose\(\);askEnd\(\d+\)">Ask .+ for an endorsement \(1 slot\)/); assert.equal(h('"They are warmer."'), "");
+  g.run("G.cap=0"); assert.match(h('"You sat down with "+t1.nm+", who would now endorse you if you asked."'), /disabled/);
+});
+test("an endorsement you asked for is told in the next quarter report, in the past tense", () => {
+  const g = game(); g.run(`for(let i=0;i<4;i++){tick(1);G.en=null}G.inbox=[];globalThis.t1=endTargets()[0];who(t1.id).rel=40;globalThis.sq=qrSnap();G.camp.log.forEach(e=>QRTOLD.add(e));askEnd(t1.id);G.camp.log.unshift({q:G.n.q,t:"you meet privately with Gus Lombardi"})`);
+  const t = g.run("qrCamp(sq)"); assert.ok(t.includes(g.run("t1.nm") + " (") && /\) endorsed you/.test(t), t); assert.match(t, /You met privately with Gus/);
+});
+test("a first law says how long it took, also for a bill filed in the first quarter of the career", () => {
+  const g = game(); g.run(FILE + ";G.n.q=6"); assert.equal(g.run("bl.qn"), 0);
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/congress.js"), "utf8"); assert.ok(src.includes("b.qn??G.n.q") && !/b\.qn\|\|G\.n\.q/.test(src));
+});
+test("election night names only what moved after the last poll, and a second term is a re-election", () => {
+  const g = game(); let s = 0; g.run("for(let i=0;i<7;i++){tick(1);if(!G.en)G.mm=[]}"); const e = JSON.parse(g.run("JSON.stringify([G.en&&G.en.mine,G.en&&G.en.mv,G.en&&G.en.cons,G.en&&G.en.myPoll,G.pw[G.pw.length-1].q])"));
+  assert.equal(e[0], true); assert.ok(Number.isFinite(e[3])); assert.ok(e[1].every(x => x[0] !== "Debate"), JSON.stringify(e[1])); if (/^You w/.test(e[2])) assert.match(e[2], /^You were re-elected as State Representative/);
+});
+test("a law signed this year counts as acting on a platform promise, whenever the bill was filed", () => {
+  const g = game(); g.run(FILE + `;globalThis.k=[...bx(bl).iss][0];G.plat=[k,"hlt"].filter((c,i,a)=>CATS[c]&&a.indexOf(c)===i);G.pls={hlt:1};G.n.q=7;G.bills=[];G.done=[bl];bl.qn=0;bl.st="law";bl.hist=[{q:"Q1 2027",ev:"intro"},{q:"Q3 2028",ev:"law"}];G.inbox=[];platTick()`);
+  assert.equal(g.run("G.plat.length"), 2); assert.equal(g.run("G.pls[k]"), undefined); const t = g.run("G.inbox.map(i=>i.t).join()"); assert.match(t, /second year/i); assert.ok(!t.includes(g.run("CATS[k]")), t);
+  g.run(`bl.hist=[{q:"Q1 2027",ev:"intro"}];G.pls={hlt:1};platTick()`); assert.equal(g.run("G.pls[k]"), 1);
+});
+test("people cards name the other party's members right, and give the reason somebody is cool", () => {
+  const g = game(); g.run(`globalThis.M=members("SH").filter(m=>!m.P);remember(M[0],"help",6,"you helped",0);remember(M[1],"slight",-12,"you endorsed their rival",0);M[1].rel=-9`); const h = text(g.run("peopleCoalitionH(M)"));
+  assert.doesNotMatch(h, /Democratics/); assert.match(h, /A bridge to the Democrats/); assert.match(h, /Coolest toward you .+?You endorsed their rival\./);
+});
+test("a leadership fight says whose caucus votes", () => {
+  const g = game(); g.run(`G.n.q=8;rnd=()=>.01;members("SH").forEach(m=>{m.amb=.9;m.yrs=5;m.rel=0});G.sto=[];G.inbox=[];leadChallenge()`); const t = g.run(`G.inbox.map(i=>i.body).join()`);
+  assert.match(t, /You have no vote in the Democratic caucus/); assert.match(t, /Nobody in that caucus counts you as a friend yet/); assert.doesNotMatch(t, /1 members|0 caucus/);
+});
+test("a hearing already set is held, even when the session has turned over; a bill without one still dies", () => {
+  const g = game(), r = JSON.parse(g.run(`(()=>{const o=[];for(const lvl of ["S","F"]){G.n.q=9;const b={lvl,qn:7,st:"committee",hd:9,hn:0};o.push([sessEnded(b),sessLeft(b),sessEnded({lvl,qn:7,st:"committee"})])}return JSON.stringify(o)})()`));
+  assert.deepEqual(r, [[false, 1, true], [false, 1, true]]);
+});
+test("the final check says when the session is about to end", () => {
+  const g = game(), at = (q, l) => g.run(`G.n.q=${q};sessLate("${l}")`);
+  assert.equal(at(0, "S"), ""); assert.match(at(7, "S"), /This legislative session ends when Q1 2029 begins\. A bill with no hearing set before Q2 2029 dies .+Filed in Q1 2029, it would have two full years/); assert.match(at(6, "F"), /This Congress ends when Q1 2029 begins/); assert.equal(at(8, "F"), "");
+});

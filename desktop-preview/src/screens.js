@@ -1,7 +1,7 @@
 "use strict";
 // Screens for the office layer: Office (inbox, calendar, commitments), Legislature (bill campaigns), People.
 const STG={committee:"in committee",calendar:"on the calendar",conference:"in conference",exec:"awaiting signature",dead:"failed",law:"became law"},LEADN={SH:"Speaker",USH:"Speaker",SS:"Majority Leader",USS:"Majority Leader"};
-const KIND={carry:"Your bill",chair:"Committee chair",vetow:"Veto warning",hear:"Hearing",obj:"Objections",floor:"Floor vote",ask:"Request",con:"Constituent",grp:"Interest group",vote:"Your vote",sto:"Developing story",fail:"Setback",run:"Comeback",exec:"Executive",camp:"Campaign",sx:"Developing story",bye:"Goodbye",high:"High office",priv:"In confidence",sign:"Signature"};
+const KIND={carry:"Your bill",ecn:"Economy",chair:"Committee chair",vetow:"Veto warning",hear:"Hearing",obj:"Objections",floor:"Floor vote",ask:"Request",con:"Constituent",grp:"Interest group",vote:"Your vote",sto:"Developing story",fail:"Setback",run:"Comeback",exec:"Executive",camp:"Campaign",sx:"Developing story",bye:"Goodbye",high:"High office",priv:"In confidence",sign:"Signature"};
 const PB=p=>`<span class="pb p${p}">${p}</span>`;
 const trustValue=r=>`Trust ${sg(r,0)}`;
 const trustLabel=r=>`${trustValue(r)} on a scale from −100 to +100`;
@@ -691,7 +691,7 @@ function officeRecentH(){
  // actually did by default, so an unanswered story or request has a visible answer.
  (G.inbox||[]).filter(i=>i.st!="open"&&i.res&&!(/^(?:Decision: )?Name your /.test(i.t)&&(G.off===1||G.off===2)&&ags(G.off===1?"S":"F").some(a=>!headOf(a))/* the empty posts stand on the desk */)).sort((a,b)=>(b.end||0)-(a.end||0)).slice(0,3).forEach(i=>{const t=String(i.t).replace(/^Decision: /,""),r=String(i.res).replace(/^(?:You let the moment pass on )?“[^”]*”[^:.]{0,40}(?: closed: |\. )/,"").replace(/^You left it undecided: /,"You left it undecided. ");add(qlab(i.end!=null?i.end:i.q),r,0,t)});
  (G.dig||[]).slice(0,8).forEach(x=>{if(!/(you|your|yours)/i.test(String(x.t))&&!String(x.t).includes(officeMeNm()))return;add(x.q,histT(x.t),0)});
- const L=rows.slice(0,4);
+ const L=rows.slice(0,4).map((x,i)=>[x,i]).sort((a,b)=>(qi(b[0].q)??-1)-(qi(a[0].q)??-1)||a[1]-b[1]).map(x=>x[0])/* newest first */;
  return L.length?`<section class="c office-recent"><h3>Recently</h3>${L.map(x=>`<div class="n"><small class="m">${esc(x.q)}</small> ${x.hi?"★ ":""}${x.hd?`<b>${esc(String(x.hd).replace(/^Name your (.+)$/,"$1: still empty"))}</b> `:""}${esc(x.t)}</div>`).join("")}</section>`:""}
 // ---- the desk of someone who holds no office yet (private citizen or community organizer): a real path to the ballot
 const orgWord=o=>o<3?"almost nothing":o<9?"small":o<18?"solid":"formidable";
@@ -778,9 +778,9 @@ function peopleCoalitionH(M){
   first=t=>{const x=/ on (.+?)\. /.exec(t||"");return x?x[1]:""},said=new Set(),on=(m,a)=>{const tx=chShared(m,a,said),x=first(tx);if(x)said.add(x);const w=/ says? (we should .+)$/.exec(tx);return x?[(a?"You differ on ":"You agree on ")+x,w?w[1][0].toUpperCase()+w[1].slice(1):""]:[FNAME(m.fac)]},nearT=near?on(near):[""],fresh=across.slice(0,24).filter(x=>{const t=chShared(x[0],0,said);return / agree on /.test(t)&&!said.has(first(t))}),reach=face1(fresh.length?fresh:across);
  return `<h3 class="pc-h">People to start with</h3><div class="people-coalition" aria-label="Where you stand with this chamber">
   ${dealt.length?tile(best.rel>=15?"Most trusted":"Closest so far",best,[(t=>/^(cordial|friendly|warm)$/.test(t)?"They are "+t+" toward you":t[0].toUpperCase()+t.slice(1))(relLbl(best)),(e=>e?up1a(e.t):"")((best.mem||[]).filter(e=>e&&e.t).slice(-1)[0])]):""}
-  ${dealt.length&&worst.id!==best.id&&worst.rel<0?tile("Coolest toward you",worst,[relLbl(worst)]):""}
+  ${dealt.length&&worst.id!==best.id&&worst.rel<0?tile("Coolest toward you",worst,[(t=>/^cool/.test(t)?"They are "+t:t[0].toUpperCase()+t.slice(1))(relLbl(worst)),(e=>e?up1a(e.t):"")((worst.mem||[]).filter(e=>e&&e.t&&e.w<0).slice(-1)[0])]):""}
   ${tile("Thinks like you",near,nearT)}${me.p==="I"?["D","R"].filter(p=>!near||near.p!==p).map(p=>{const m=face1(L.filter(x=>x[0].p===p));return m&&m!==near?tile(`A bridge to the ${PN(p)}s`,m,on(m)):""}).join(""):""}
-  ${me.p!=="I"&&reach&&reach!==near?tile(`A bridge to the ${reach?reach.p==="I"?"independents":PN(reach.p)+"s":""}`,reach,on(reach)):""}
+  ${me.p!=="I"&&reach&&reach!==near?tile(`A bridge to the ${reach?reach.p==="I"?"independents":PN(reach.p).replace("Democratic","Democrat")+"s":""}`,reach,on(reach)):""}
   ${odd&&odd!==near?tile("Hard to win in your party",odd,on(odd,1)):""}
   ${allies.length?`<div><small class="command-kicker">Alliances</small><b>${allies.length}</b><small class="m">declared all${allies.length==1?"y":"ies"}</small></div>`:""}
   ${rivals.length?`<div><small class="command-kicker">Rivalries</small><b>${rivals.length}</b><small class="m">rival${rivals.length==1?"":"s"} working against your bills</small></div>`:""}

@@ -192,8 +192,8 @@ function primResolve(C){const me=G.me,was=C.hop[me.p].includes(me),pre=was&&C.ho
  for(const pp of["D","R"])if(C.prim[pp]&&C.nom[pp]!==me&&C.seat&&C.seat!==me&&C.hop[pp].includes(C.seat)&&C.nom[pp]!==C.seat)C.log.unshift({q:G.n.q,t:`incumbent ${C.seat.nm} loses the ${PN(pp)} primary to ${C.nom[pp].nm}`})}
 // The notice for a debate. A margin that rounds to 0.0 is a draw: nobody "took the debate by 0.0 points".
 function debateNote(x,w,l,won,nominee,top,prep){const ax=Math.abs(x);
- if(ax<.05)return{t:"Debate night",body:`${w.nm} and ${l.nm} finished within a tenth of a point of spin of each other on ${top}. Commentators called it a draw.`};
- return{t:won?"You won the debate":nominee?"You lost the debate":"Debate night",body:`${w.nm} took the debate by ${f1(ax)} points of spin: ${won?(prep>0?`your preparation (${prep} session${prep==1?"":"s"}) and command of ${top} showed`:`you went in without a preparation session, and your command of ${top} still showed`):`${l.nm} was less ready on ${top}`}. Commentators ${ax>1.4?"called it decisive":"called it narrow"}.`}}
+ if(ax<.05)return{t:"Debate night",body:`${w.nm} and ${l.nm} were even on ${top}. Commentators called it a draw.`};
+ return{t:won?"You won the debate":nominee?"You lost the debate":"Debate night",body:`${w.nm===G.me.nm?"You":w.nm} came out ahead: ${won?(prep>0?`your preparation (${prep} session${prep==1?"":"s"}) and command of ${top} showed`:`you went in without a preparation session, and your command of ${top} still showed`):`${l.nm} was less ready on ${top}`}. Commentators ${ax>1.4?"called it decisive":"called it narrow"}.`}}
 function debateRun(C){const me=G.me;C.debated=1;const pf=(c,s)=>(c.int-.5)*1.4+(c.P?recLaws((me.acc||[]).length)*.8:.1)+s.prep*.6*(c.P&&HQ().com?1.3:1)+gs()*.9-(c.rsk>.7&&!(c.P&&HQ().mgr)?.2:0),D=C.nom.D,R=C.nom.R;if(!D||!R)return;
  const d=pf(D,cs(C,D)),r=pf(R,cs(C,R)),x=cl(d-r,-2.4,2.4);cs(C,D).deb=x/2;cs(C,R).deb=-x/2;const w=x>0?D:R,l=x>0?R:D,top=C.iss[0]?ISSN[C.iss[0].k]:"the economy";
  C.log.unshift({q:G.n.q,t:Math.abs(x)<.05?`debate: no clear winner; the exchange on ${top} was even`:`debate: ${w.nm} is judged the winner; the exchange on ${top} decided it`});
@@ -248,7 +248,7 @@ function seasonFacts(C){const R=pwRace(),rows=pwHere(R),p=(typeof pwPub=="functi
   who1=!p&&est&&C.ph==="prim"?cand(C,G.me.p==="D"?"R":"D"):opp;
  return{p,opp,left,qy,k:contestOffice(C),est,/* before the first poll the only figure is a general-election estimate, so it is never pinned on a rival from the player's own primary */on:!p&&est&&opp&&opp.p===G.me.p?`the ${PN(G.me.p==="D"?"R":"D")} nominee`:who1?`${who1.nm} (${PN(who1.p)})`:"your opponent"}}
 function seasonPoll(f){const p=f.p;if(!p)return`No public poll has been published yet; your name is known to about ${Math.round(pwNid())}% of voters.`;
- return p.opp<10&&p.und>25?`Latest published poll: you ${p.you}% with ${p.und}% undecided; no challenger has broken through yet (margin of error ±${p.moe} points, ${p.n} voters).`:`Latest published poll: you ${p.you}%, ${f.on} ${p.opp}%, ${p.und}% undecided (margin of error ±${p.moe} points, ${p.n} voters).`}
+ return p.opp<10&&p.und>25?`Latest published poll: you ${p.you}% with ${p.und}% undecided; no opponent is known yet, so expect a closer race once there is one (margin of error ±${p.moe} points, ${p.n} voters).`:`Latest published poll: you ${p.you}%, ${f.on} ${p.opp}%, ${p.und}% undecided (margin of error ±${p.moe} points, ${p.n} voters).`}
 // What would help most: the largest public term that works against the player and that campaign activity can move. Pure reading of the same terms the headquarters shows.
 function seasonHelp(C){try{const sg=G.me.p==="D"?1:-1,say={"Name recognition":"Name recognition is the widest gap: visits and town halls build it.","Favorability":"Favorability is the widest gap: constituent work and a clean record move it.","Advertising":"Advertising is the widest gap: your opponent is on the air more than you are, so fundraising comes first.","Ground game":"The ground game is the widest gap: canvassing and a field team close it.","Endorsements":"Endorsements are the widest gap: ask allies and groups to back you.","Local issues":"Local issues are the widest gap: take up a district concern at a town hall.","Money still to spend":"Money is the widest gap: your opponent has more left to spend."};
  const P=shareOf(C,{poll:1}).P.filter(p=>say[p[0]]).map(p=>[p[0],sg*p[1]]).sort((x,y)=>x[1]-y[1]);return P.length&&P[0][1]<-0.3?say[P[0][0]]:""}catch(e){return""}}
@@ -626,7 +626,7 @@ function endAskH(C,id){
  return '<button type="button" class="s" style="white-space:nowrap;flex:none" '+(blocked?"disabled":"")+' onclick="askEnd('+id+')" title="'+hint+'">'+label+'</button>'
 }
 function askEnd(id){const C=inC();if(!C)return;const m=who(id),me=G.me,s=cs(C,me),t=endTargets().find(x=>x.id==id);if(!m||!t)return;const rival=endRival(C,m);if(rival){msg=m.nm+" has already endorsed "+rival.nm+" in this race.";return render()}const free=m.rel>=30;if(!free&&!campSlot(C,1))return;
- const yes=endYes(m);if(yes){s.end=Math.min(3,s.end+(t.col?collV(collN(C)):t.v));s.el=(s.el||[]).concat(id);endLedger(C)[id]=me.id;remember(m,"help",2,"endorsed your campaign",0);msg=`${m.nm} endorses you${t.t==="Senior colleague"?"":` (${t.t})`}.`}
+ const yes=endYes(m);if(yes){s.end=Math.min(3,s.end+(t.col?collV(collN(C)):t.v));s.el=(s.el||[]).concat(id);endLedger(C)[id]=me.id;remember(m,"help",2,"endorsed your campaign",0);C.log.unshift({q:G.n.q,t:`${m.nm} (${t.t}) endorses you`,a:1});msg=`${m.nm} endorses you${t.t==="Senior colleague"?"":` (${t.t})`}.`}
  else{remember(m,"slight",-.8,"you asked for an endorsement they were unwilling to give",0);msg=`${m.nm} declines to endorse you${m.rel<0?"; the relationship is too strained":"; you have not given them enough reason yet"}.`}render()}
 function hqHire(r,on){const C=G.camp,q=hqQuote(r,C);if(!q||!C||C.dead){msg="Staff changes require an active campaign.";return render()}
  // Older saves may still have staff after a loss. Permit free dismissal before the next tick.
@@ -756,7 +756,7 @@ function mkNight(C,ex,R,yr,out){const en={yr,fr:[],sum:[],seen:0,t:0},c=C||ex.fi
  // The history stores the Democratic share. Presidential entries are home-state polls,
  // and a three-way race cannot infer Republican or independent support from that share.
  en.myPoll=!onBallot||c.k==="pres"||ind?null:pubP&&mine?pubP.two:!c.ind&&Number.isFinite(poll)?(me.p==="D"?poll:100-poll):null;
- try{if(c.k!=="pres"&&c.snap&&c.snap.t&&r.P&&onBallot){const sg=me.p==="D"?1:-1;en.mv=r.P.map(x=>[x[0],(x[1]-(c.snap.t[x[0]]||0))*sg]).filter(x=>Math.abs(x[1])>=.8).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(x=>[x[0],+x[1].toFixed(1)])}}catch(e){}
+ try{const t0=pubP&&mine&&c.psn||(c.snap&&c.snap.t);if(c.k!=="pres"&&t0&&r.P&&onBallot){const sg=me.p==="D"?1:-1;en.mv=r.P.map(x=>[x[0],(x[1]-(t0[x[0]]||0))*sg]).filter(x=>Math.abs(x[1])>=.8).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(x=>[x[0],+x[1].toFixed(1)])}}catch(e){}
  // A presidential result is explained from the national terms and the last projection: one swing reaches every state at once, so close states tend to fall together.
  if(c.k==="pres"&&onBallot&&!ind){try{const row=(G.pw||[]).filter(x=>x.rk&&x.rk.startsWith("pres|"+yr+"|")&&x.rk.endsWith("|gen")&&x.you>0&&x.opp>0).at(-1),i=row&&c.ind&&Array.isArray(row.f)?(row.f.find(z=>z[1]==="I"&&!z[3])||[])[2]||0:0,s=me.p==="D"?1:-1,N=c.nsnap;
   if(row)en.myPoll=100*row.you/(row.you+row.opp+i);
@@ -780,7 +780,7 @@ function rwStore(h,o){G.rwl=G.rwl||{};G.rwl[h]=o;const ks=Object.keys(G.rwl);whi
 // The distance between the poll and the vote, from the two figures as the player reads them (one decimal), so that a subtraction by hand gives the same.
 function pollGap(en){return Number.isFinite(en.myPoll)&&Number.isFinite(en.myShare)?Math.round((+en.myShare.toFixed(1)-+en.myPoll.toFixed(1))*10)/10:null}
 function pollMoved(en){const mv=en&&en.mv;if(!mv||!mv.length)return"";const w=x=>x==="Local factors"?(en.k==="pres"?"a national swing no poll had shown":"local factors no poll could see"):x==="Late deciders"?"voters who decided late":x==="Turnout"?"turnout":(RW_WORD[x]||x.toLowerCase());
- return (en.k==="pres"?"Since your last quarter ended: ":"After that poll: ")+mv.map(x=>`${w(x[0])} ${x[1]>0?"+":"\u2212"}${f1(Math.abs(x[1]))}`).join(", ")+" (points of share)."}
+ return (en.k==="pres"?"Since your last quarter ended: ":"After that poll: ")+mv.map(x=>`${x[0]==="Advertising"&&x[1]<0?"your opponent’s advertising":w(x[0])} ${x[1]>0?"+":"\u2212"}${f1(Math.abs(x[1]))}`).join(", ")+" (points of share)."}
 function raceTerms(P,s){return (P||[]).map(x=>[x[0],x[1]*s]).filter(x=>Math.abs(x[1])>=.05).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))}
 function raceStory(C,r,won,mine){
  const pv=contestPopularShares(C,r),c=[[C.nom.D,"D"],[C.nom.R,"R"],...(C.ind?[[C.ind,"I"]]:[])].filter(x=>x[0]),pt=p=>p=="I"?"independent":p;
@@ -798,7 +798,7 @@ function raceStory(C,r,won,mine){
  else{if(neg.length)t+=` ${rwList(neg.slice(0,2).map(nm)).replace(/^./,m=>m.toUpperCase())} cost you the race${pos.length?`, even with ${nm(pos[0])} on your side`:""}.`}
  return t}
 function consq(C,r){if(!C)return"";const me=G.me,w=r.winner,won=w===me,k=contestOffice(C),nx=NEXTY();
- if(won)return k=="pres"?"You won the presidency. The oath is taken on January 20. Your new desk opens now, and Congress, the press and the world are watching every decision you make.":`You won the election for ${OFFN()}. Most officials take the oath in January, and your term begins with the new year. Your new desk opens now. The people who worked for you expect to be heard, and your opponents will be back.`;
+ if(won)return k=="pres"?"You won the presidency. The oath is taken on January 20. Your new desk opens now, and Congress, the press and the world are watching every decision you make.":`${C.seat===me?`You were re-elected as ${OFFN()}. Your new term begins in January, and your work here goes on without a break`:`You won the election for ${OFFN()}. Most officials take the oath in January, and your term begins with the new year. Your new desk opens now`}. The people who worked for you expect to be heard, and your opponents will be back.`;
  const mine=C.nom[me.p]===me||C.ind===me;return `${mine?"You lost":"You were eliminated before November"}. ${G.off<0||(G.off!=1&&G.off!=2&&C.k!="seat"&&typeof seatUp==="function"&&seatUp(G.off,C.yr))?`Your record, relationships and name recognition carry into your next campaign. The next election is ${nx}: rebuild, raise money, and run again.`:`You keep your current office. ${w.nm} is the new face to watch.`}`}
 // Playback state is local to an election screen. Timer ticks must not alter saves.
 const electionPlayback=new WeakMap();

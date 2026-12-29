@@ -330,7 +330,7 @@ function qrCamp(s0){try{const C=G.camp;if(!C||C.dead)return"";const fresh=(C.log
  for(const t of raw){const m=t.match(/^(.+?) \((.+?)\) endorses (.+), the sitting member$/);if(m){(back[m[3]]=back[m[3]]||[]).push(m[1]+(m[2]?" ("+m[2]+")":""));if(back[m[3]].length===1)out.push({b:m[3]});continue}out.push(t)}
  const res=x=>typeof x==="string"&&/^you (win|lose) the .+ (nomination|primary|runoff)/.test(x)?0:1;out.sort((x,y)=>res(x)-res(y));// the nomination comes first: only five lines fit
  const L=out.map(x=>{if(typeof x==="string")return x.charAt(0).toUpperCase()+x.slice(1);const v=back[x.b],sh=v.slice(0,2).join(" and ");return v.length+" party leader"+(v.length>1?"s":"")+" back"+(v.length>1?"":"s")+" "+x.b+", the sitting member: "+sh+(v.length>2?" and "+(v.length-2)+" more":"")}).slice(0,5);
- return L.length?L.join(". ")+".":""}catch(e){return""}}
+ return L.length?(L.join(". ")+".").replace(/\bYou (meet|file|win|lose|open|hire|spend|hold|raise)\b/g,(m,v)=>"You "+({meet:"met",file:"filed",win:"won",lose:"lost",open:"opened",hire:"hired",spend:"spent",hold:"held",raise:"raised"})[v]).replace(/\) endorses you\b/g,") endorsed you"):""}catch(e){return""}}
 // ---- Quarter report: what changed (old to new), the few events that mattered, one count for the desk. Built once when time advances, read-only afterwards.
 function qrSnap(){const o={q:G.n.q,dg:(G.dig||[])[0],off:G.off,cash:G.cash,bud:G.bud};try{o.cp=qrStand()}catch(e){}try{o.cx=chxMark()}catch(e){}try{o.ap=Math.round(appr())}catch(e){}try{o.nid=Math.round(pwNid())}catch(e){}
  try{if(G.off>=0){const M=members(pch()).filter(m=>!m.P);o.fr=M.filter(m=>personTrust(m)=="friendly").length;o.wa=M.filter(m=>personTrust(m)=="wary").length}}catch(e){}return o}
