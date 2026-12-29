@@ -66,6 +66,13 @@
 - A promise at least 12 quarters old can come back in that person's words (`lvOld`), at most one in 6 quarters.
 - Six paintings DQuann retired are never given out in new careers (`CAST_RETIRED`, casting.js); people who have them keep them.
 - Optional saved fields only (`m.nk m.pb m.hb m.wnt m.oq G.lv`), no save-version change. Rules and simplifications: docs/research/npc-character.md, last section. Tests: tests/living-1228.test.js.
+## 2026-12-28: the other five steps of making a character
+
+- Identity, Politics, Background, Home state and Review are redrawn to match the portrait step (`desktop-preview/src/steps.js`, `printart.js`, `steps.css`; docs/research/opening.md): a ballot, party posters, job prints, a state sheet and a campaign flyer, in the player's party colors. Same choices and same rules as before; no save change, no `rnd()`.
+- Ten new drawings are code (`PA_ART`), four flat tones each. No picture was generated.
+- Fixed: a new step opened scrolled to where the last one was; the pages named the wrong caucus for Blue Dog, Reform Democrat and Fiscal Conservative (`wzFac` now uses `facOf`); trying another job replaced promises already chosen; the hidden save note made the window 67 px too tall, so the wheel slid the page up.
+- After the owner's review: no party is filled in (`ngPicked`); the poster is gray until one is picked; one portrait frame on all six steps; whole identity cards; a larger map; one scale and color for shares; seat counts and first-seat ages match the career by state (`ngFit`, `ngSeatAges`).
+- Known limits: Politics is long; Review scrolls at 1280x720, and a "More below" sign says so; smaller windows scroll more; the ballot is a generic sample. Tests: `tests/creation-steps.test.js`.
 
 ## 2026-12-28: the opening, redesigned (everything before the first quarter)
 
