@@ -250,7 +250,7 @@ function stepCommittee(b){const ch=b.ch,C=cmte(ch,b.cm),chair=who(C.chair),M=C.m
   const fa=typeof fbAmend=="function"?fbAmend(b,ch,c,chair,C,need,orig,M):"";if(fa=="wait")return;
   if(fa=="hold"){P2=V0;names=[];if(orig<need)return kill(b,ch,`${C.nm} Committee voted ${orig}–${M.length-orig} against reporting. Chair ${chair.nm} (${chair.p}) had offered to move the bill with an amendment; you held your text, and the committee did not have the votes without it.`)}}
  const y=yesN(M,b,P2);
- if(y>=need){if(P2!==V0)b.am=(b.am||0)+names.length;b.ver[ch]=P2;b.st="calendar";b.cal=0;b.att=Math.max(b.att||0,.5);/* a committee majority reporting a bill is itself momentum: the bill must not look abandoned the week after */log(b,ch,"markup",`${names.length?names.join(" ")+" ":""}Markup: ${C.nm} Committee voted ${y}–${M.length-y} to report the bill to the floor${isFedCh(ch)?"":"; second reading, and the bill is placed on the calendar"}.`)}
+ if(y>=need){if(P2!==V0)b.am=(b.am||0)+names.length;b.ver[ch]=P2;b.st="calendar";b.cal=0;b.att=Math.max(b.att||0,.5);/* a committee majority reporting a bill is itself momentum: the bill must not look abandoned the week after */log(b,ch,"markup",`${names.length?names.join(" ")+" ":""}Markup: ${C.nm} Committee voted ${y}–${M.length-y} to report the bill to the floor${isFedCh(ch)?"":". It now waits on the calendar until the chamber’s leaders set a floor vote"}.`)}
  else kill(b,ch,`${C.nm} Committee ${y*2==M.length?`tied ${y}–${y}, so the motion to report failed`:`voted ${y}–${M.length-y} against reporting`}; no compromise amendment (budget offset, means-test, pilot, audits, local projects) could win a majority.`)}
 const me0=m=>m?"you":"a member";
 // ---- discharge petitions (House Rule XV, clause 2)

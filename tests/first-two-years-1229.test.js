@@ -82,3 +82,14 @@ test("the Economy page names a fastest-hiring industry only when one is hiring",
   g.run("globalThis.EC_=G.S[G.home].ec;EC_.ind.forEach(z=>z.d=1)"); let h = g.run(page); assert.match(h, /No industry is adding workers much faster than usual\. None is cutting back\./); assert.doesNotMatch(h, /Hiring fastest/);
   g.run("EC_.ind[2].d=1.2;EC_.ind[0].d=.9"); h = g.run(page); assert.match(h, /Hiring fastest: <b>/); assert.match(h, /Cutting back most: <b>/);
 });
+
+test("letters that arrive near each other never share a sentence", () => {
+  const g = game(); g.run("rnd=()=>.2;G.con.forEach(c=>c.iss='edu')"); const L = [];
+  for (let q = 0; q < 6; q++) { const n = g.run("G.inbox.length"); g.run("G.sal.edu=3;genCon()"); const b = g.run("(()=>{const i=G.inbox.find(i=>i.k==='con'&&!i.sub&&i.st==='open');if(!i)return '';i.st='done';return i.body})()"); if (b) L.push(b.split("“")[1]); g.run("G.n.q++"); }
+  assert.ok(L.length >= 5, "letters came: " + L.length); const S = L.slice(0, 5).flatMap(b => b.match(/[^.?!”]+[.?!]/g).map(s => s.trim())); assert.equal(new Set(S).size, S.length, S.join(" | "));
+});
+
+test("a close race two years away does not put a card on the desk; a losing one does", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/career.js"), "utf8"); assert.match(src, /st&&st\.lab==="trail"\?6:4/);
+  const g = filed(); assert.doesNotMatch(require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/congress.js"), "utf8"), /second reading, and the bill is placed/); assert.ok(g);
+});

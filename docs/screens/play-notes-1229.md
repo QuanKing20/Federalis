@@ -30,10 +30,11 @@ double-click on a real PC, other states and offices.
 | Top bar without the player's job in windows under 1360 | The job is always there; "4 of 4 left" instead of "4 / 4" |
 | "Track record 0.0", "platform promises −1.0", "+4.0" in a file | Words: None yet, hurt by, a little warmer toward you |
 | "Hiring fastest: Finance" when every industry is steady | A name only when one is hiring |
+| Two letters with the same sentences | Five openings and eight closings per concern; none returns within the last dozen letters |
+| "second reading, and the bill is placed on the calendar" | "It now waits on the calendar until the chamber's leaders set a floor vote" |
+| A close-race card two years early, with nothing to do | Comes in the election year; a losing race still warns early |
 
 ## Still open
-- Two constituent letters in one quarter can use the same sentences.
 - Telling a reporter about a case whose owner agreed can still cost public trust; the card shows the cost but not why.
-- The report's "second reading, and the bill is placed on the calendar" is correct but hard to read.
 - Shortcut numbers beside the side menu look like counts while the pointer is over it.
-- Bills shown on the desk a few at a time: 7 to 8 decisions in one quarter is a lot for a new player.
+- Busy quarters: measured over three careers of twelve quarters, 0 to 7 open cards when each is answered, most in the first five. The card about a close race two years away is gone; the rest each ask for something real.
