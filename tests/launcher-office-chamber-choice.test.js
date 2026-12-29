@@ -73,7 +73,7 @@ run("the federal bench compares every judge at desktop zoom, including the open 
   await p.getByRole("button",{name:"Federal courts",exact:true}).click();
   const cards=p.locator(".judicial-bench .jus");
   assert.equal(await cards.count(),9);
-  assert.ok(await cards.locator(".bench-method").count()>0);
+  assert.equal(await cards.locator(".pf img").count(),9,"every justice has a picture on the card");
   assert.equal(await cards.locator(".pf-plate").count(),0);
   assert.equal(await p.locator(".jus:has(.jus-chief) .pf img").count(),1);
   await cards.first().locator("summary").focus();

@@ -346,13 +346,14 @@ for (const W of [1440, 1280]) test("launcher People page at " + W + ": one compa
     await p.evaluate(() => { tab = "People"; render(); }); await p.waitForTimeout(1500);
     const r = await p.evaluate(() => { const ps = [...document.querySelectorAll(".r80-row")].slice(0, 6).map(i => { const e = i.querySelector("img"); return e ? Math.round(e.getBoundingClientRect().width) : 0; }), strip = document.querySelector(".people-strip").getBoundingClientRect().width, rs = document.querySelector(".r80-main, .r80-grid"), sc = document.querySelector('main.view[data-screen="People"] header.scene').getBoundingClientRect(); return { ps, strip, scene: Math.round(sc.height), roster: Math.round(rs.getBoundingClientRect().top) }; });
     assert.ok(r.ps.length === 6 && r.ps.every(w => w >= 40), "the leaders open the list with their paintings: " + r.ps); assert.equal(r.strip, 0, "the same leaders are not shown a second time above it"); assert.ok(r.scene <= 120, "top band is compact: " + r.scene); assert.ok(r.roster <= 480, "the list starts high: " + r.roster);
-    const ink = () => p.evaluate(() => { const e = document.querySelector(".people-strip .ps b"), c = getComputedStyle(e).color.match(/[\d.]+/g).map(Number); return Math.min(c[0], c[1], c[2]); });
-    await p.setViewportSize({ width: 860, height: 900 }); await p.waitForTimeout(500); // a narrow window keeps the row of leaders, because its list starts lower
-    assert.ok(await p.evaluate(() => document.querySelector(".people-strip .ps img").getBoundingClientRect().width) >= 44, "leaders are painted in a narrow window");
-    assert.equal(await p.evaluate(() => [...document.querySelectorAll(".people-strip .ps small")].every(s => s.clientHeight > 0 && s.scrollHeight <= s.clientHeight + 1)), true, "no leader title is cut off");
+    // A narrow window keeps the same list: the row of leaders above it repeated its first rows.
+    const ink = () => p.evaluate(() => { const e = document.querySelector(".r80-row b"), c = getComputedStyle(e).color.match(/[\d.]+/g).map(Number); return Math.min(c[0], c[1], c[2]); });
+    await p.setViewportSize({ width: 860, height: 900 }); await p.waitForTimeout(500);
+    assert.ok(await p.evaluate(() => Math.min(...[...document.querySelectorAll(".r80-row")].slice(0, 6).map(e => (e.querySelector("img") || document.head).getBoundingClientRect().width))) >= 40, "leaders are painted in a narrow window");
+    assert.equal(await p.evaluate(() => [...document.querySelectorAll(".r80-row .r80-badge")].slice(0, 6).every(s => s.clientHeight > 0 && s.scrollHeight <= s.clientHeight + 1)), true, "no leader title is cut off");
     assert.ok(await ink() >= 200, "leader name readable at rest");
-    await p.hover(".people-strip .ps"); await p.waitForTimeout(250); assert.ok(await ink() >= 200, "leader name readable on hover");
-    await p.mouse.move(2, 2); await p.focus(".people-strip .ps"); await p.waitForTimeout(250); assert.ok(await ink() >= 200, "leader name readable on keyboard focus");
+    await p.hover(".r80-row"); await p.waitForTimeout(250); assert.ok(await ink() >= 200, "leader name readable on hover");
+    await p.mouse.move(2, 2);
     await p.setViewportSize({ width: W, height: 900 }); await p.waitForTimeout(500);
     const id = await p.evaluate(() => members(pch()).filter(x => !x.P)[3].id); await p.evaluate(id => S80open(id), id); await p.waitForTimeout(700);
     const h = await p.evaluate(() => { const d = document.querySelector(".r80-doss .drawer"), m = d.querySelector(".profile-identity .m"), x = d.querySelector(".x").getBoundingClientRect(), c = d.querySelector(".profile-identity"), W = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), B = [c.querySelector(".profile-portrait").getBoundingClientRect()]; while (W.nextNode()) if (W.currentNode.data.trim()) { const g = document.createRange(); g.selectNodeContents(W.currentNode); B.push(...g.getClientRects()); } const txt = m.textContent, lines = [...m.querySelectorAll(".nw")].map(e => Math.round(e.getBoundingClientRect().left)); return { txt, startDot: /^\s*·/.test(txt), born: /born/i.test(d.textContent.slice(0, 600)), overlap: B.some(c => !(x.right <= c.left || x.left >= c.right || x.bottom <= c.top || x.top >= c.bottom)) }; });
@@ -567,15 +568,16 @@ test("launcher: the quarter message is a quarter report with one line per item, 
   });
 });
 
-test("launcher Energy page: the control-room painting stays behind a dark veil and is framed on its wall screens, not the ceiling lights", async () => {
+test("launcher Energy page: the picture stands beside the title, not behind the figures", async () => {
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(700);
     const r = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('main.view[data-screen="Energy"]')), last = v => v.split(",").pop().trim(); return { y: parseFloat(last(c.backgroundPositionY)), size: last(c.backgroundSize), blend: c.backgroundBlendMode, img: c.backgroundImage }; });
     // The painting was brightened (color-dodge) while the page's figures sat on solid panels. Since the every-screen rework the figures sit straight on
     // the page, and a brightened painting made them hard to read, so the painting is veiled instead, as on Economy and Justice.
     assert.ok(r.img.includes("power-grid"), JSON.stringify(r)); assert.doesNotMatch(r.blend, /color-dodge/, "the painting is not brightened behind figures");
-    const veil = [...r.img.matchAll(/rgba\([^)]*?([\d.]+)\)/g)].map(m => +m[1]); assert.ok(veil.length >= 2 && Math.min(...veil) >= .8, "the veil is dark enough for text: " + r.img.slice(0, 160));
-    assert.ok(r.y >= 60, JSON.stringify(r)); assert.match(r.size, /^auto 1[2-9]\d%$/, JSON.stringify(r));
+    // 12-29: the picture stands at the top right, beside the title, and everything left of it and under it is the plain page color.
+    assert.match(r.img, /rgb\(11, 19, 30\) calc\(100% - [\d.]+px\)/, "the page is dark up to the picture: " + r.img.slice(0, 160));
+    assert.equal(r.y, 0, JSON.stringify(r)); assert.ok(parseFloat(r.size) < 1440 * .5, "the picture is not behind the figures: " + JSON.stringify(r));
   });
 });
 

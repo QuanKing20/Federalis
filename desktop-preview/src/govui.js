@@ -83,7 +83,7 @@ function benchRec(lv){const R={};try{for(const c of G.ct.cs){if(c.lv!==lv||c.st!
 const METHW={text:"Goes by the exact words of a law",purp:"Goes by what a law was meant to do",prec:"Sticks to earlier rulings",def:"Leaves most choices to lawmakers"};
 // The bench drawn as one row of posters: one column per judge, grouped by philosophy. A philosophy nobody holds gets no column.
 // The heading over a group says which way its judges lean; the card says only how far.
-const phDeg=x=>phBand(x)==="mid"?"no clear lean":Math.abs(x)<.55?"leans mildly":"leans firmly";
+const phDeg=x=>phBand(x)==="mid"?"no clear lean":(Math.abs(x)<.55?"mildly ":"firmly ")+(phBand(x)==="lib"?"liberal":"conservative");
 const benchCols=B=>{let at=1;const v=[["lib"],["mid"],["con"],["vac"]].map(([k])=>{const n=B.filter(m=>m?phBand(m.ph)===k:k==="vac").length,r=n?`--${k}:${at}/span ${n};`:"";at+=n;return r}).join("");return `--seats:${B.length};${v}`};
 // A judge who has not heard our case yet can still be compared at a glance.
 // Present the actual interpretive method used by the case model.

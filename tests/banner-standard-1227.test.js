@@ -38,7 +38,7 @@ test("Office: the room is the page background, decisions are papers, figures are
       return { bgImg: cs.backgroundImage, att: cs.backgroundAttachment, paper: ics.backgroundImage, ink: ics.color, nf: f.length, fs: f.length ? parseFloat(getComputedStyle(f[0]).fontSize) : 0, mapW: m ? m.getBoundingClientRect().width : 0, labels: [...document.querySelectorAll(".office-head-figs dt")].map(e => e.textContent), repeats: /job approval|campaign funds|budget/i.test(fig ? fig.textContent : "") && !/since last quarter/i.test(fig.textContent) };
     });
     assert.match(r.bgImg, /assets\/scenes\/[a-z-]+\.webp/, "the scene painting is the page background: " + r.bgImg);
-    assert.equal(r.att, "fixed", "and stays fixed while the page scrolls");
+    assert.equal(r.att, "scroll", "and leaves with the header instead of standing behind the cards");
     assert.match(r.paper, /gradient/, "the first decision is a paper");
     const lum = c => { const [a, b2, d] = c.match(/\d+/g).slice(0, 3).map(Number); return (0.2126 * a + 0.7152 * b2 + 0.0722 * d) / 255; };
     assert.ok(lum(r.ink) < 0.2, "ink on the paper is dark: " + r.ink);
@@ -62,14 +62,14 @@ test("Office: the first request and its buttons are visible without scrolling at
     } finally { await b.close(); }
   }
 });
-test("Elections, Chamber, Drafting, Laws and People use their scene painting as a fixed page background", async () => {
+test("Elections, Chamber, Drafting, Laws and People use their scene painting at the top of the page", async () => {
   const [b, p] = await go("Elections");
   try {
     const bad = [];
     for (const t of ["Elections", "Legislature", "Draft", "Laws", "People", "Stories", "State", "News"]) {
       await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(700);
       const r = await p.evaluate(() => { const cs = getComputedStyle(document.querySelector("main.view")); return { img: cs.backgroundImage, att: cs.backgroundAttachment }; });
-      if (!/assets\/scenes\/[a-z-]+\.webp/.test(r.img) || r.att !== "fixed") bad.push(t + ": " + r.img.slice(0, 80) + " " + r.att);
+      if (!/assets\/scenes\/[a-z-]+\.webp/.test(r.img) || r.att !== "scroll") bad.push(t + ": " + r.img.slice(0, 80) + " " + r.att);
     }
     assert.deepEqual(bad, [], bad.join("; "));
   } finally { await b.close(); }

@@ -58,7 +58,7 @@ const Opening = (() => {
       ${MN.wip?action("Resume character creation","mnGo('new')",esc(NG.nm||"New candidate")+" · "+(MN.step+1)+" of 6"):""}
       ${action("New career","mnNew()",!G&&typeof keptHint==="function"?esc(keptHint()):"")}${action(G?"Save & load":"Load career","mnGo('load')")}
       </div>`;
-    const foot=`<footer class="op-foot"><span>Political sandbox</span><button onclick="mnGo('set')">${ic("gear",17)} Settings</button><button onclick="mnExit()">${G?"Save and quit":"Exit"}</button></footer>`;
+    const foot=`<footer class="op-foot"><span>Political sandbox</span><button onclick="mnGo('set')">${ic("gear",17)} Settings</button><button onclick="mnExit()">${G?"Save and quit":"Exit"}</button><span class="op-made-up">The people in this game are made up. Any likeness to a real person is a coincidence.</span></footer>`;
     const content=mode==="A"?`<div class="op-civic"><div>${wings}<h1>Republic</h1><p>From your first vote to the highest office.</p></div>${play}</div>`:
       mode==="B"?`<div class="op-paper"><div class="op-date"><span>American politics</span>✦<span>Career edition</span></div><h1>Republic</h1>
         <div class="op-columns"><div>${dome()}<div class="op-caption">The United States Capitol &nbsp; / &nbsp; Washington, D.C.</div></div>

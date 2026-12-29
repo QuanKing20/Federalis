@@ -124,7 +124,7 @@
     const line=c105Frame(x,pub());
     return `<article class="mp-lead"><div class="mp-copy"><div class="mp-kicker">${byline(x)}</div>
       <h3 tabindex="-1" id="mp-headline">${safe(line.h).replace(/\bre-elected\b/g,'<span class="pd-nb">$&</span>')}</h3>
-      <div class="pd-body">${pdPicture(x,pub())}<p>${safe(line.b)}</p>${typeof pressWhyH==="function"?pressWhyH(x):""}</div></div></article>`;
+      <div class="pd-body${String(line.b||"").length<230?" pd-short":""}">${pdPicture(x,pub())}<p>${safe(line.b)}</p>${typeof pressWhyH==="function"?pressWhyH(x):""}</div></div></article>`;
   }
   // What the other two papers put on top this quarter; choosing one opens that paper.
   function others(){
@@ -154,6 +154,7 @@
   }
   function list(items){
     const count=items.length;if(!count)return "";
+    if(count===1&&filter==="edition"&&!opened())return ""; // the one story is the lead beside it
     const wide=mode==="A"&&c105On()&&filter==="all"&&!opened();
     return `<section class="mp-index${wide?" mp-wide":""}"><div class="mp-row"><h3>${filter==="all"&&c105On()?(c105Query||c105Category||c105Date?"Search results":"All stories, "+(c105Order==="old"?"oldest":"newest")+" first"):filter==="home"?safe(sn(G.home))+" news":filter==="national"?"National news":mode==="A"?"In this edition":"News desk"}</h3><span>${count} ${count===1?"story":"stories"}</span></div>
       ${filter==="home"||filter==="national"?`<p class="mp-note">${filter==="home"?"What "+safe(OUT[pub()].n)+" has printed about "+safe(sn(G.home)):"What "+safe(OUT[pub()].n)+" has printed about Washington and the other states"}, newest first.</p>`:""}
@@ -163,7 +164,7 @@
   // The first sentence of a story; a very long one stops at a word.
   const gist=b=>{const s=String(b||""),m=s.match(/^.{30,}?(?<!\b(?:Gov|Sen|Rep|Lt|St|Dr|Jr|Sr|Mr|Ms|Mrs|U\.S|[A-Z]))[.?!](?= [A-Z“]|$)/),t=m?m[0]:s;return t.length<=170?t:t.slice(0,165).replace(/\s+\S*$/,"")+"…"};
   function wire(n=6){
-    const notes=(G.buzz||[]).slice(0,n);
+    const notes=(G.buzz||[]).slice(0,n);if(!notes.length)return "";
     return `<section class="mp-wire"><h3>Capitol notebook</h3>${notes.length?notes.map(b=>`<div><b>${safe(b.k)}</b><time>${quarter(b)}</time><p>${safe(b.t)}</p></div>`).join(""):'<p>No items in the notebook yet.</p>'}</section>`;
   }
   function source(x){

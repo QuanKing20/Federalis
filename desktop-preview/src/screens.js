@@ -217,7 +217,7 @@ function pickCost(l){const m=String(l).match(/[(]([^)]*slot[^)]*|[$][^)]*)[)] *$
 const CXISNAV=id=>typeof CXNAV!="undefined"&&CXNAV.has(id);
 function nomineesH(it,n){const noC=n.l==="S"&&!ctConfirms(),v=noC?[]:n.cands.map(m=>cfV(m,n.l,true));
  return pickPeopleH(n.cands.map((m,i)=>({m,role:`${jobSay(m).replace(/^./,x=>x.toUpperCase())}, age ${ageOf(m)} · ${m.int>.7?"spotless record":m.int<.45?"ethics questions":"ordinary record"}`,wantL:"Leaning",want:`${ph(m.ph).replace(/^./,x=>x.toUpperCase())}${m.cons?`. ${m.p=="D"?"Democratic":"Republican"} consensus pick`:""}`,
-  btn:"Nominate",cost:v[i]?`${upN(n.l)} about ${v[i].y} to ${v[i].n}: ${v[i].ok?"likely confirmed":"likely rejected"}`:"",fx:typeof chxSlot=="function"?chxSlot("i:"+it.id+":c"+i,"Nominate "+m.nm):"",go:`inboxAct(${it.id},'c${i}')`})),{label:it.t})}
+  btn:"Nominate",cost:v[i]?`${upN(n.l)} about ${v[i].y} to ${v[i].n}: ${v[i].tie?"the Vice President can break the tie":v[i].ok?"likely confirmed":"likely rejected"}`:"",fx:typeof chxSlot=="function"?chxSlot("i:"+it.id+":c"+i,"Nominate "+m.nm):"",go:`inboxAct(${it.id},'c${i}')`})),{label:it.t})}
 function itemH(it){let chx=false;const m=it.mid?who(it.mid):null,left=it.due-G.n.q;
  // An action that needs an office is not offered to someone who holds none (inboxAct refuses it too).
  const campaign=it.k==="camp",stale=campaign&&campaignMessageClosed(it);
@@ -570,7 +570,7 @@ function officeExecDeskH0(kind){
    // Whose agenda this would be is the decision itself, so the sheet names it from the
    // nominee's own beliefs rather than leaving the player to guess.
    const al=Math.abs(m.ideo-G.me.ideo)<.28?"politically close to you":(m.ideo>0)!==(G.me.ideo>0)?"from the other party’s wing":m.ideo>G.me.ideo?"to your right":"to your left";
-   return`<div class="office-choice">${portrait(m,40)}<div><b>${esc(m.nm)}</b> ${PB(m.p)}<br><small class="m">${esc(line)} · ${esc(al)}</small><br><small class="${o&&o.ok?"up":"dn"}">${o?`${upN(l)} outlook: ${esc(o.y)}–${esc(o.n)}, ${o.ok?"likely confirmed":"likely rejected"}`:"No projection"}</small></div><button class="s" onclick="xNom(${pick.id},${i})">Nominate</button></div>`}).join("");
+   return`<div class="office-choice">${portrait(m,40)}<div><b>${esc(m.nm)}</b> ${PB(m.p)}<br><small class="m">${esc(line)} · ${esc(al)}</small><br><small class="${o&&o.ok?"up":"dn"}">${o?`${upN(l)} outlook: ${esc(o.y)}–${esc(o.n)}, ${o.tie?"the Vice President can break the tie":o.ok?"likely confirmed":"likely rejected"}`:"No projection"}</small></div><button class="s" onclick="xNom(${pick.id},${i})">Nominate</button></div>`}).join("");
   return`<section class="c office-desk office-decide" aria-label="A nomination awaiting your choice"><header class="office-sec-head"><div><small class="command-kicker">Executive desk</small><h2>${jd?`A seat on the ${CTN(l)} is yours to fill`:`Name your ${AGT[l][pick.ag]}`}</h2><p class="office-desk-note">${vac.length>1?`First of ${vac.length} empty posts; the next follows when you choose. `:""}The ${upN(l)} has ${tot} members and it takes ${need} votes to confirm. Outlook is today’s arithmetic, not a promise.</p></div><span class="office-count" role="img" aria-label="1 decision waiting">1</span></header>${rows}<p class="m office-work-foot">A defeat here costs a quarter and some standing, ${jd?"and the seat stays empty until someone is confirmed.":"and the post stays with an acting head until someone is confirmed."}</p></section>`;
  }
  const jv=kind==="court"?courtOpen(l):[];
