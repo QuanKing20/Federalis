@@ -18,7 +18,7 @@ Read by eye from the curves in Uppal's Figures 2 and 3(a), so each is approximat
 
 ## What the game does
 - A yearly plan (`OOYR`, stories.js) is steady work and counts in full each quarter. The numbers for one quarter are in `OOW`; the card's yearly figure (`ooYear`, `ooYearSay`) reads the same table, and `tests/yearly-plan.test.js` checks it against a played year.
-- Volunteer contact moves few votes (see small-races.md), so no plan carries a flat vote bonus. Each builds something different: recognition (paper), volunteers (party committees), endorsing colleagues (their hard races), money (fundraisers), an interest group (house meetings), or a mix close to home (door-knocking).
+- Volunteer contact moves few votes (see small-races.md), so no plan carries a flat vote bonus. Each builds something different: recognition (paper), volunteers (party committees), endorsing colleagues (their hard races), money (fundraisers), the interest groups that follow your issues (house meetings; the card names them, or says there are none), or a mix close to home (door-knocking).
 
 ## Measured, State House seat lost in a competitive district (22 losers for each plan)
 Averages at the comeback election. A careful scripted player, not a person.

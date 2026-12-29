@@ -41,3 +41,13 @@ test("the card says what a year adds up to, and drawing it changes nothing", () 
   assert.match(g.run("sxAskOf(S()).body"), /No plan wins a seat by itself/);
   assert.equal(g.run("saveText()"), b);
 });
+test("the house-meetings card names the groups a year of meetings really reaches", () => {
+  const groups = `Object.keys(G.grp).filter((k,i)=>G.grp[k].rel>G0[i]).map(k=>GNAME(k).replace(/^The /,""))`;
+  for (const pl of ["[]", '["edu","hlt"]', '["env"]']) {
+    const g = out(); g.run(`G.plat=${pl};globalThis.G0=Object.values(G.grp).map(x=>x.rel)`); const t = g.run('ooYearSay("meet")');
+    // the meetings alone, so nothing else moves a group
+    g.run('for(let i=0;i<4;i++){G.n.q++;G.cap=4;S().used={};sxRng(()=>STY.out.act(S(),"meet"))}'); const won = J(g, groups);
+    if (pl === '["env"]') { assert.deepEqual(won, []); assert.match(t, /No interest group follows/); }
+    else { assert.equal(won.length, pl === "[]" ? 1 : 2, pl); for (const n of won) assert.ok(t.includes(n), `${n} in: ${t}`); }
+  }
+});
