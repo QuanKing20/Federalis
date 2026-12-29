@@ -4586,3 +4586,15 @@ html body #main-content#main-content[data-screen="Elections"] .el-c-rail :is(sma
 html body #main-content#main-content[data-screen="Elections"] .el-c-rail .el-warn-text:is(span,#_#_#_){color:#ecc77c!important}
 html body #main-content#main-content[data-screen="Elections"] .el-c-main :is(small,.el-note):is(*,#_#_#_){color:#d6e0e7!important}
 html body #main-content#main-content[data-screen="Elections"] .el-c .el-watch h3.ch:is(h3,#_#_#_){border-bottom:0!important;margin:0!important;padding:0 0 4px!important}
+/* Stories: the list beside the cards keeps its heading in view under the top bar, and fades where it goes on instead of cutting a line in half */
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-feed:is(aside,#_#_#_){top:68px!important;max-height:calc(100vh - 136px)!important}
+html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-feed>ol:is(ol,#_#_#_){padding-bottom:26px;-webkit-mask:linear-gradient(#000 calc(100% - 40px),transparent);mask:linear-gradient(#000 calc(100% - 40px),transparent)}
+/* In a short window a story's three facts take one line each and a choice on its own row puts its words beside its name, so every answer is in view */
+@media(max-height:760px) and (min-width:1000px){
+html[data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .dec .sx-decision-status>span:is(span,#_#_#_){display:flex!important;flex-direction:row!important;align-items:baseline;gap:7px!important;min-height:0!important}
+html[data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .dec .sx-decision-status:is(div,#_#_#_){grid-template-columns:auto auto auto!important;padding:7px 0!important}
+html[data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .dec .sx-decision-status :is(small,strong):is(small,strong,#_#_#_){flex:none!important;white-space:nowrap}
+html[data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .dec .opts>.chx:last-child:nth-child(odd):is(div,#_#_#_){flex-direction:row!important;align-items:baseline}
+html[data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .dec .opts>.chx:last-child:nth-child(odd)>button:is(button,#_#_#_){width:auto!important;flex:none;max-width:45%}
+html[data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .dec .opts>.chx:last-child:nth-child(odd)>.chx-f:is(div,#_#_#_){flex:1;padding-bottom:4px!important}
+}
