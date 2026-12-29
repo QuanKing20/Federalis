@@ -169,7 +169,7 @@ function openNotice(){if(G.off===1||G.off===2||!G.me||typeof post!=="function")r
 function officeFor(k){if(k!="seat")return OFC[k];const c=pch(),key={SS:"ss",USH:"ush",USS:"uss"}[c];return key?OFC[key]:{...OFC.seat,t:c=="SH"?(G.home=="NE"?"Nebraska Legislature":"State House of Representatives"):OFC.seat.t}}
 function distOf(k,nx){const h=G.S[G.home];
  if(k=="seat"){const s=G.off<0&&!pch()?recruitSeat(G.me,nx):null,own=G.me.dst&&G.me.dst.nm;
-  if(s&&own&&cdLean(s.dl)!==cdLean(G.me.dl||0))return`A district near yours (${cdLean(s.dl)}), in ${sn(G.home)}${willRun(s,"seat",nx,G.home)?", challenging the incumbent":"; the seat is open this cycle"}`;
+  if(s&&own&&cdLean(s.dl)!==cdLean(G.me.dl||0))return`The district next door (${cdLean(s.dl)}), in ${sn(G.home)}: you would move there to run${willRun(s,"seat",nx,G.home)?", challenging the incumbent":"; the seat is open this cycle"}`;
   return own?`${G.me.dst.nm}, ${cdLean(G.me.dl||0)}`:"Your legislative district"}
  if(k=="ss"||k=="ush"){const s=raceSeat(k,nx);const hh=k=="ush"?homeHD():null;return s?`${k=="ush"?`District ${s.dist}${s===hh?", where you live":", away from home"}`:"A district near yours"} (${cdLean(s.dl)}), in ${sn(G.home)}${willRun(s,k,nx,G.home)?"":"; no sitting member is running"}`:"A district in "+sn(G.home)}
  if(k=="pres")return"The nation: 538 electoral votes";return`All of ${sn(G.home)} (${cdLean(h.lean)})`}

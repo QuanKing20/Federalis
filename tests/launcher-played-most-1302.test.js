@@ -57,7 +57,7 @@ test("People, Office, Chamber and Elections: short lists, faces, folds", { timeo
     });
     await t.test("a citizen reads one story about the seat: the lean named with it is the lean of that seat", async () => {
       const r = await p.evaluate(() => [5, 6, 7, 8, 9].map(sd => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "citizen" }); const s = recruitSeat(G.me, 2028); return { txt: distOf("seat", 2028), lean: cdLean(s.dl), out: outlookOf("seat", 2028).why[0], own: cdLean(G.me.dl) }; }));
-      for (const x of r) { assert.ok(x.txt.includes(x.lean), JSON.stringify(x)); assert.ok(x.out.includes(x.lean), JSON.stringify(x)); if (x.own !== x.lean) assert.match(x.txt, /^A district near yours/); }
+      for (const x of r) { assert.ok(x.txt.includes(x.lean), JSON.stringify(x)); assert.ok(x.out.includes(x.lean), JSON.stringify(x)); if (x.own !== x.lean) assert.match(x.txt, /^The district next door/); }
     });
     await t.test("news on the desk ends on a whole sentence, and no change is not told as a change", async () => {
       const r = await p.evaluate(() => [cutSay("The U.S. House voted on Monday. Gov. Lee signed the bill at noon. " + "More was said later in a long account of the day that nobody finished reading at all.", 80), samePut("Unemployment 3.6% to 3.6%, poverty 12.7% to 12.75%, a home costs 3.8 to 3.8 years of income.")]);
@@ -141,6 +141,10 @@ test("People, Office, Chamber and Elections: short lists, faces, folds", { timeo
       assert.match(r.alone, /by election day/); assert.doesNotMatch(r.alone, /by the primary/); assert.match(r.two, /by the primary/);
       for (const a of r.art) { assert.match(a, /fill="var\(--t3\)"/); assert.doesNotMatch(a, /undefined|NaN/); } assert.match(r.tile, /<svg/); assert.deepEqual(r.none, ["", ""]);
       assert.equal(r.who, "Vice President Cliff Hart"); assert.match(r.grp, /yet: .+ change that\./); assert.ok(r.nat > 40 && r.nat < 80, "a governor is less known nationally than at home: " + r.nat);
+    });
+    await t.test("a national race is not told in one district's words, and recognition says where it is measured", async () => {
+      const r = await p.evaluate(() => { const out = {}, clean = h => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "); newGame({ st: "OH", pt: "D", sd: 7, ix: -40, se: "safe", nm: "Dana Whitfield", age: 44, bg: "teacher", pri: ["edu"], start: "office" }); for (let i = 0; i < 3; i++) { if (G.en) enClose(); G.mm = []; tick(1); } if (!G.camp) startCampaign("seat"); const s = cs(G.camp, G.me); out.own = clean(rkTerrain({ s, C: G.camp })); out.nat = clean(rkTerrain({ s, C: G.camp, pres: 1 })); out.where = [nidWhere()]; G.camp = null; G.off = 1; out.where.push(nidWhere()); G.off = 2; out.where.push(nidWhere()); return out; });
+      assert.match(r.own, /Visit .+brings reach to \d+%/); assert.match(r.nat, /Tour .+presence rises to \d+/); assert.doesNotMatch(r.nat, /reach|precincts|%/); assert.deepEqual(r.where, ["in your district", "in Ohio", "nationwide"]);
     });
     assert.deepEqual(errs, []);
   } finally { await b.close(); g.server.close(); }
