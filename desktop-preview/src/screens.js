@@ -446,8 +446,10 @@ function grRowSay(){const b=balRoute("seat"),l=filingLeft();return`${b.have} of 
 const sayWho=(m,t)=>{const x=sxParas(String(t||"")).map(q=>/^([^“”.:]{4,60}): “/.exec(q)).find(x=>x&&x[1].endsWith(m.nm));return x?x[1]:m.nm};
 // Interest groups on the People page: what wins each one over (the same provisions gstance in office.js scores) and where it stands on the player.
 const GWANT={tea:"more money for schools",lab:"a higher minimum wage and welfare spending",cha:"lower business taxes and fewer rules",rea:"more homebuilding and less regulation",tpa:"tax cuts and no deficit",hos:"more money for healthcare",sen:"benefits for seniors, lower property taxes",ten:"rent limits and more housing"};
+// the prints of character creation that stand for the same line of work
+const GPRINT={tea:"teacher",lab:"organizer",cha:"owner",rea:"broker",tpa:"cpa",hos:"nurse",sen:"porch",ten:"advocate"};
 const grpSay=r=>r>=20?"supports you":r<=-20?"opposes you":r>=5?"leans your way":r<=-5?"leans against you":"no view yet";
-function grpRows(){return GROUPS.map(g=>({k:g[0],n:g[1],r:Number(G.grp[g[0]].rel)||0})).sort((a,b)=>Math.abs(b.r)-Math.abs(a.r)).map(x=>`<div class="row n grp-r"><span><b>${esc(x.n)}</b><small class="m">Wants ${esc(GWANT[x.k])}</small></span><span class="grp-s"><small class="m">${grpSay(x.r)}</small>${Math.abs(x.r)>=5?rbar(x.r):""}</span></div>`).join("")}
+function grpRows(){return`<p class="m grp-key">Laws you pass, votes you cast and promises you keep on these move them. <span>Against <i></i> For</span></p>`+GROUPS.map(g=>({k:g[0],n:g[1],r:Number(G.grp[g[0]].rel)||0})).sort((a,b)=>Math.abs(b.r)-Math.abs(a.r)).map(x=>`<div class="row n grp-r"><span class="grp-pa" aria-hidden="true" style="${paVars(G.me&&G.me.p)}">${paArt(GPRINT[x.k])}</span><span><b>${esc(x.n)}</b><small class="m">Wants ${esc(GWANT[x.k])}</small></span><span class="grp-s"><small class="m">${grpSay(x.r)}</small>${rbar(x.r)}</span></div>`).join("")}
 function officeStoryRow(s,inline){
  const st=sxStatus(s),category=(SXC[s.k]||SXC.gen)[2];
  const cp=Object.values(s.cast||{}).find(x=>x&&x.k=="p"),tf=typeof cpTitleFace==="function"?cpTitleFace(s.t,cp?who(cp.id):null):null,pp=tf?tf.m:null;
@@ -771,14 +773,14 @@ function peopleCoalitionH(M){
  // The members whose positions on the 14 areas sit nearest to and farthest from the player's, weighted by how much both care: true before the first meeting, and a place to start.
  const me=G.me,mine=me&&posOf(me),ms=me&&salOf(me),gap=m=>{const a=posOf(m),w=salOf(m);let d=0,t=0;for(let i=0;i<a.length;i++){const k=w[i]+ms[i];d+=k*Math.abs(a[i]-mine[i]);t+=k}return d/t},
   L=mine&&M.length>5?M.map(m=>[m,gap(m)]).sort((a,b)=>a[1]-b[1]||a[0].id-b[0].id):[],near=L[0]&&L[0][0],farP=L.filter(x=>x[0].p===me.p&&me.p!=="I"),odd=farP.length>3?farP[farP.length-1][0]:null,across=L.filter(x=>x[0].p!==me.p),reach=across.length?across[0][0]:null,
-  tile=(k,m,t)=>m?`<div class="pc-who"><small class="command-kicker">${k}</small><button type="button" class="pc-face" onclick="openPro(${m.id})">${portrait(m,44)}<span><b>${esc(m.nm)}</b><small class="m">${esc(t)}</small></span></button></div>`:"",
-  first=t=>{const x=/ on (.+?)\. /.exec(t||"");return x?x[1]:""},on=(m,a)=>{const x=first(chShared(m,a));return x?(a?"You differ on ":"You agree on ")+x:FNAME(m.fac)};
- return `<div class="people-coalition" aria-label="Where you stand with this chamber">
+  tile=(k,m,t)=>m?`<div class="pc-who"><small class="command-kicker">${k}</small><button type="button" class="pc-face" onclick="openPro(${m.id})">${portrait(m,64)}<span><b>${esc(m.nm)}</b><small class="m">${esc(t)}</small><small class="pc-go">Open their file</small></span></button></div>`:"",
+  first=t=>{const x=/ on (.+?)\. /.exec(t||"");return x?x[1]:""},said=new Set(),on=(m,a)=>{const x=first(chShared(m,a,said));if(x)said.add(x);return x?(a?"You differ on ":"You agree on ")+x:FNAME(m.fac)};
+ return `<h3 class="pc-h">People to start with</h3><div class="people-coalition" aria-label="Where you stand with this chamber">
   ${dealt.length?tile(best.rel>=15?"Most trusted":"Closest so far",best,relLbl(best)):""}
   ${dealt.length&&worst.id!==best.id&&worst.rel<0?tile("Coolest toward you",worst,relLbl(worst)):""}
   ${tile("Thinks most like you",near,near?on(near):"")}
-  ${reach&&reach!==near?tile("Closest in another party",reach,on(reach)):""}
-  ${odd&&odd!==near?tile("Furthest from you in your party",odd,on(odd,1)):""}
+  ${reach&&reach!==near?tile("Your best bridge to another party",reach,on(reach)):""}
+  ${odd&&odd!==near?tile("Hardest to win in your party",odd,on(odd,1)):""}
   ${allies.length?`<div><small class="command-kicker">Alliances</small><b>${allies.length}</b><small class="m">declared all${allies.length==1?"y":"ies"}</small></div>`:""}
   ${rivals.length?`<div><small class="command-kicker">Rivalries</small><b>${rivals.length}</b><small class="m">rival${rivals.length==1?"":"s"} working against your bills</small></div>`:""}
  </div>

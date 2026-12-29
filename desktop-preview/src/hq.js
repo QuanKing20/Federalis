@@ -298,7 +298,7 @@ calendar=function(){const e=[],q=G.n.q;
   const ny=enterYr("seat")||ey+2;
   e.push([(ny-2027)*4+3,ny===ey?`General election, November ${ey}`:`Next election you can enter: State legislative seat, November ${ny}`,"elect"])}
  else e.push([(ey-2027)*4+3,`General election, November ${ey}`,"elect"]);
- {const C=G.camp;if(C&&inRace(C)&&C.ph==="prim"&&C.ind!==G.me)e.push([(C.yr-2027)*4+priQc(C),C.k==="pres"?"Your party’s presidential primaries":!nomSure(C)?"Your party’s primary":"Your party names you its nominee","prim"])}
+ {const C=G.camp;if(C&&inRace(C)&&C.ph==="prim"&&C.ind!==G.me)e.push([(C.yr-2027)*4+priQc(C),C.k==="pres"?"The last presidential primaries of your party":!nomSure(C)?"Your party’s primary":"Your party names you its nominee","prim"])}
  for(const s of G.snap)if(!s.done)e.push([s.q+6,`Voters judge your ${s.t}`,"review"]);
  return e.sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>({q:x[0],t:x[1],k:x[2],lab:x[0]<=q?"this quarter":qlab(x[0])}))};
 
