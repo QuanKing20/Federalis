@@ -104,11 +104,17 @@ test("a long event in the quarter report ends at a sentence", () => {
 test("a failed override is told as a sentence", () => {
   const g = game(); assert.equal(g.run('vetoSay("Veto sustained: override failed (State House, Yeas 50, Nays 47; State Senate, Yeas 17, Nays 14; two-thirds of those present and voting needed in each chamber).")'), "It was vetoed, and the override fell short: 50 to 47 in the State House and 17 to 14 in the State Senate"); assert.equal(g.run('vetoSay("Never reached the floor.")'), "Never reached the floor.");
 });
-test("a bill four in five members back keeps its floor date without the sponsor pressing; an uncertain one does not", () => {
-  const go = y => { const g = game(); g.run(FILE.replace("Grant $10 million to schools over 3 years.", "Spend $60 million on education.") + `;bl.st="calendar";bl.fv=0;bl.att=0;bl.cos=[];globalThis.M=members("SH").filter(m=>!m.P);globalThis.lead=who(G.ld.SH.lead);lead.rel=0;bl.cmt={};[lead,...M.filter(m=>m!==lead&&m.p===lead.p),...M.filter(m=>m.p!==lead.p)].forEach((m,i)=>{bl.cmt[m.id]=i<${y}?2:-1});delete bl.pq;G.n.q=6;schedule("SH")`);
+test("a dated floor vote is kept while the votes are in hand, a short one is not, and a safe count asks nothing", () => {
+  const go = (y, dated) => { const g = game(); g.run(FILE.replace("Grant $10 million to schools over 3 years.", "Spend $60 million on education.") + `;bl.st="calendar";G.n.q=6;bl.fv=${dated ? 6 : 0};bl.att=${dated ? 0 : 1};bl.cos=[];globalThis.M=members("SH").filter(m=>!m.P);globalThis.lead=who(G.ld.SH.lead);lead.rel=0;bl.cmt={};[lead,...M.filter(m=>m!==lead&&m.p===lead.p),...M.filter(m=>m.p!==lead.p)].forEach((m,i)=>{bl.cmt[m.id]=i<${y}?2:-1});delete bl.pq;schedule("SH")`);
     return JSON.parse(g.run(`JSON.stringify([bl.idle,!!bl.fv,(i=>i&&[i.st,i.res])(G.inbox.find(i=>i.k=="floor"&&i.bill==bl.id)),pathOf(bl)])`)); };
-  const a = go(95), b = go(60); assert.equal(a[0], 0); assert.equal(a[1], true); assert.equal(b[0], 1);
-  assert.equal(a[2][0], "done"); assert.match(a[2][1], /the count is safe/); assert.match(JSON.stringify(a[3]), /Nothing more is needed/);
+  const a = go(95, 0); assert.equal(a[1], true, "a date is set"); assert.equal(a[2][0], "done"); assert.match(a[2][1], /the count is safe/); assert.match(JSON.stringify(a[3]), /Nothing more is needed/);
+  assert.equal(go(95, 1)[0], 0, "the date holds"); assert.equal(go(40, 1)[0], 1, "too few votes and nobody pressing");
+});
+test("only a law of the last year counts for this year's promise: the quarter on the record is read as a number", () => {
+  for (const [q, ok] of [["Q2 2028", 1], ["Q1 2027", 0], ["Q4 2032", 0]]) {
+    const g = game(); g.run(FILE + `;globalThis.k=[...bx(bl).iss][0];G.plat=[k];G.pls={};G.n.q=7;G.bills=[];G.done=[bl];bl.qn=1;bl.hist=[{q:"${q}",ev:"law"}];platTick()`);
+    assert.equal(g.run("G.pls[k]||0"), ok ? 0 : 1, q);
+  }
 });
 test("the card on who carries a bill names each senator once and knows a chair calls the hearing", () => {
   const g = game(); g.run(FILE + `;bl.st="committee";bl.ch="SS";bl.org="SH";delete bl.carry;members("SS").forEach(m=>{(bl.cmt=bl.cmt||{})[m.id]=1});G.inbox=[];globalThis.car=carryPick(bl,"SS");globalThis.it=G.inbox.find(i=>i.k=="carry")`);

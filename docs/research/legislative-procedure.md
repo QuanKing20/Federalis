@@ -137,3 +137,8 @@ Sources opened 2026-12-29: House Republican Conference Rules, 115th Congress, Ru
 Before: in 22 of 24 new careers the U.S. House Speaker also chaired a committee (measured, 6 states, 4 seeds each).
 Game: in careers begun from now on (`G.ldx`) the majority leader or Speaker chairs no committee and the minority leader is no ranking member while the party has anyone else to name, in all four chambers (`organize`, congress.js; `sxChairs`, story.js). Older careers keep their chairs.
 A player who becomes the leader gives up a chair and is told so. **Simplifications:** a very small minority still names its leader as ranking member (31 such posts across 49 states at the start); a leader may still sit on several committees; the same rule stands for the Senate and for every state. **To verify:** Senate practice and individual state rules (some state leaders do lead a rules committee); no source for those was opened.
+
+## A dated floor vote is pulled for lack of votes (added 2026-12-29)
+Source opened 2026-12-29: Roll Call, July 31, 2013, https://rollcall.com/2013/07/31/needing-votes-house-gop-pulls-3-suspension-bills/ : House leaders took three bills off the floor schedule because they could not muster the votes.
+Before: a leader who had set a date for the player's bill dropped it a quarter later whenever the sponsor had not pressed it, however strong the count (found by hand: 25 Yea to 12 Nay, 20 needed, pulled).
+Now: a date holds while the firm Yeas reach the number needed (`datedSafe`, congress.js). A vote that looks short, with nobody pressing, is still pulled, and the card says so. An undated bill still needs its sponsor to press for a date.
