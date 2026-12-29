@@ -6,7 +6,7 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const { previewLoader } = require("../tools/qa/play/preview-load");
 const L = previewLoader();
 const TICK = `tick();try{if(G.en&&!G.en.seen){enSkip();enClose()}}catch(e){}`;
-const LAW = { "tax+1": "Raise the income tax by 1 point.", "mw+2": "Raise the minimum wage by $2.", "mw+5": "Raise the minimum wage by $5." };
+const LAW = { "tax+1": "Raise the income tax by 1 point.", "mw+2": "Raise the minimum wage by $2.", "mw+5": "Raise the minimum wage by $5.", "mw+8": "Raise the minimum wage by $8." };
 function trial(st, pt, sd, warm, law, k) {
   const g0 = L();
   g0.run(`newGame({st:"${st}",pt:"${pt}",sd:${sd},nm:"D",start:"office",age:40,se:"safe"});G.intro=0;MN.on=0;render=function(){}`);
@@ -27,7 +27,7 @@ function scenario(st, pt, seeds, warm, law, k) {
   return used;
 }
 // The six-quarter row reads twenty-four: over twelve its median moved between 0.37 and 0.51 with unrelated changes, over twenty-four between 0.25 and 0.33.
-for (const [st, pt, sd, warm, law, k, n = 12] of [["TX", "R", 7, 6, "mw+5", 12], ["FL", "R", 7, 6, "mw+5", 6, 24], ["FL", "R", 7, 6, "mw+2", 6]]) {
+for (const [st, pt, sd, warm, law, k, n = 12] of [["TX", "R", 7, 6, "mw+8", 12], ["FL", "R", 7, 6, "mw+5", 6, 24], ["FL", "R", 7, 6, "mw+2", 6]]) {
   test(`${st} seed ${sd}, law enacted after ${warm} quarters (${law}), review at ${k} quarters: direction and size match the counterfactual`, () => {
     const rs = scenario(st, pt, Array.from({ length: n }, (_, i) => sd + i), warm, law, k);
     assert.ok(rs.length >= 2, "scenario: the law really moves unemployment (|true effect| > 0.35) in at least two of the seeds: " + rs.length);

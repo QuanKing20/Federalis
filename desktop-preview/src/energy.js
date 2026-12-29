@@ -58,12 +58,15 @@ function enDisp(s,E,P,N,w,init){const pop=s.pop,cap=E.c,yr=enYr(),q=G.n.q,sd=E.s
  let U=Math.max(0,R0-gc-gg);const imp=Math.min(U,trx*8.76*.5);U-=imp;const ue=U/need;
  const pw=Math.min(400,Math.max(gg>.02*R0?mcg:0,gc>.02*R0?mcc:0,mcg*.9)+120*Math.max(0,.12-rmH)+(ue>0?150:0));
  // costs, $ million a year (TWh x $/MWh = $M; GW x $/kW-yr = $M)
- const sub={},subT=ENS.reduce((a,k)=>{sub[k]=(P.sub[k]||0)+(P.rec&&P.rec[k]||0);return a+sub[k]*g[k]},0);
+ const sub={},subT=ENS.reduce((a,k)=>{sub[k]=P.sub[k]||0;return a+sub[k]*g[k]},0);
  const fuel=gc*10.5*N.c+gg*7*N.g,vc=ENS.reduce((a,k)=>a+g[k]*ENP[k].vo,0),carbon=cp*(gc*.95+gg*.4),env=(gc*2.2+gg*.5)*Math.max(0,rg-5),impc=imp*pw*1.3,fixed=ENS.reduce((a,k)=>a+cap[k]*ENP[k].fo,0),td=D*36/rPower(E.gq,.4)*(E.esc||1);
  const fuelc=fuel+carbon+impc,RRn=fuel+vc+carbon+env+impc+fixed+td-subT*(P.pass==null?1:P.pass),co2=gc*.95+gg*.4;
  const hz=3+40*Math.exp(-(rmH+.02)*14),H=cl((2.5/E.gq+hz)*(1+(ue>0?8*ue/.05:0)),2,400);
  const abt=cl(rg/10,0,1),PI=gc*(1-.6*abt)+gg*.12*(1-.4*abt),PIpc=PI/pop,aq=25+110*(1-Math.exp(-PIpc/3)),deaths=9*PI;
  return{D,peak,firm,rm,g,cur,pw,mcc,mcg,fuelc,RRn,co2,H,aq,PI,PIpc,deaths,imp,ue,U,hot,cp,sub,subT,carbon,vc,fixed,fuel,td,env,impc,cfw,cfs}}
+// A renewable or clean standard (docs/research/law-effects.md): utilities build toward next years' target and buy credits for the part they have not built, and customers pay for both. Nobody outside the state pays for a
+// standard, so its credits never count as a subsidy that lowers rates. RECP is dollars per megawatt-hour, set so that a typical standard costs a few percent of the bill.
+const RECP=25,RPSAHEAD=12,rpsKs=r=>r.clean?["win","sol","hyd","nuc"]:["win","sol","hyd"],rpsShare=(E,r)=>enSh(E.g||{},0,rpsKs(r))*100;
 // merge state policy (px.en) and federal policy (enF): subsidies and prices add, rules take the stricter or faster setting
 // Coal closure and emissions reduction are independent obligations. Preserve the old primary field and its earliest-year ordering for single-rule saves and readers.
 function enAddStandard(o,r){if(!r)return;if(!o.std){o.std=r;return}
@@ -83,13 +86,13 @@ function enPre(s,X){const E=s.en;if(!E)return;X.inv+=cl(.2*(E.p/E.p0-1)*.15+.004
 function enStep(s,n,N=enNat()){const E=s.en||enInit(s,N),real=G&&G.S&&G.S[s.id]===s,P=enMerge(s.px&&s.px.en,s.enF);s.enF=null;E.P=null;
  const q=G.n.q,yr=enYr(),pop=s.pop,w=hn(E.sd,q)*2-1;
  // renewable portfolio: the shadow price of a credit rises with the shortfall; a retirement rule or emissions cap raises a carbon-like cost until it is met
- E.rps=P.rps;if(P.rps){const t=P.rps.pct*enPolicyProgress(P.rps,q),sh=enSh(E.g||{},0,P.rps.clean?["win","sol","hyd","nuc"]:["win","sol","hyd"])*100;E.rsf=Math.max(0,(t-sh)/Math.max(5,t));P.rec={win:0,sol:0,hyd:0,nuc:0};const v=45*Math.min(1,E.rsf*3);for(const k of P.rps.clean?["win","sol","hyd","nuc"]:["win","sol","hyd"])P.rec[k]=v}else{E.rsf=0;P.rec=null}
+ E.rps=P.rps;if(P.rps){const t=P.rps.pct*enPolicyProgress(P.rps,q),sh=rpsShare(E,P.rps);if(E.rps0==null)E.rps0=sh;E.rsf=Math.max(0,(t-sh)/Math.max(5,t));P.rec={win:0,sol:0,hyd:0,nuc:0};const v=45*Math.min(1,E.rsf*3);for(const k of rpsKs(P.rps))P.rec[k]=v;E.rcc=RECP/1000*Math.max(0,t-E.rps0)}else{E.rsf=0;P.rec=null;delete E.rps0;delete E.rcc}
  // A zero target is satisfied at zero emissions; positive emissions still drive the price to its existing cap.
  const cut=enStandard(P,"cut");if(cut){const t=(E.co20||1)*(1-cut.pct/100*enPolicyProgress(cut,q)),emissions=E.co2??E.co20,excess=t>0?emissions/t-1:emissions>0?Infinity:-1;E.lam=cl((E.lam||0)+.35*excess*20,0,160)}else E.lam=Math.max(0,(E.lam||0)*.8-.5);
  E.esc=Math.min(1.5,(E.esc||1)*1.0012);E.hf*=1+.0015-.0012*Math.min(3,(P.ef||0)/20);E.gq+=.06*(cl(.6+.4*Math.min(1.1,E.cr)+.6*Math.tanh((P.gi||0)/25),.5,1.6)-E.gq);E.tr*=1+.001*Math.max(0,(P.gi||0))/10;
  const R=enDisp(s,E,P,N,w);E.P=P;E.g=R.g;E.rm=R.rm;E.co2=R.co2;E.H=R.H;E.aq+=.3*(R.aq-E.aq);E.deaths=R.deaths;E.pw=R.pw;E.D=R.D;E.cur=R.cur;E.hot=R.hot;E.imp=R.imp;E.ue=R.ue;E.PIpc=R.PIpc;E.sb=R.subT;E.ctr=P.ct*(R.g.coal*.95+R.g.gas*.4);
  // rate making: the fuel clause follows fuel and carbon costs at once; everything else changes only through a rate case
- const nonf=(R.RRn-R.fuelc)/(R.D*10)+.1*E.rb/(R.D*10),fcl=R.fuelc/(R.D*10);E.fcl+=.5*(fcl-E.fcl);E.nf=nonf;
+ const nonf=(R.RRn-R.fuelc)/(R.D*10)+.1*E.rb/(R.D*10),fcl=R.fuelc/(R.D*10)+(E.rcc||0);E.fcl+=.5*(fcl-E.fcl);E.nf=nonf;
  if(nonf<E.base)E.base+=.06*(nonf-E.base);
  if(!E.rc&&nonf-E.base>.012*E.p0&&q-E.lq>=8){E.rc={ask:+(nonf-E.base).toFixed(3),q,a:null,hold:0}}
  if(E.rc&&!E.rc.hold&&q-E.rc.q>=2)enRateDecide(s,E.rc.a==null?E.pa:E.rc.a,real);
@@ -135,6 +138,10 @@ function enTick(){const N=enNat(),q=G.n.q,X=G.sx;let cum=0;
   const need=(1.18-fut/(pk*(1+.012*5)))*pk,room=.012*ENS.reduce((a,k)=>a+cap[k],0),cp=P.ct+E.lam;let started=0;
   if(need>.02*pk&&E.cr>.55&&under.filter(j=>j.own!="merchant").length<5){const cand=ENS.filter(k=>k!="hyd"&&!(k=="coal"&&(P.std||cp>25||E.rg+P.ab>7))&&!(k=="nuc"&&E.wf<.3)).map(k=>{const sub=(P.sub[k]||0)+(P.rec&&P.rec[k]||0),sc=enLcoe(k,N,cp,sub)+(1-ENP[k].fm)*35+(k=="nuc"?10:0)+(P.ps[k]!=null?-8*P.ps[k]:0);return{k,sc}}).sort((a,b)=>a.sc-b.sc);
    const k=cand[0].k,gw=Math.min(need/ENP[k].fm,room*(k=="nuc"?.7:2));if(gw>.01*pk){enStart(s,k,gw,"util","the utility needs firm capacity: reserve margin is heading below 17%");started++}}
+  // a clean or renewable standard is an order: utilities start wind and solar farms for the target three years out, as fast as crews and the grid allow
+  if(P.rps){const t=P.rps.pct*enPolicyProgress(P.rps,q+RPSAHEAD),D=ENS.reduce((a,k)=>a+(g[k]||0),0),out=k=>8.76*ENP[k].cf,wip=pj.reduce((a,j)=>a+(j.st!="dead"&&(j.src=="win"||j.src=="sol")?j.gw*out(j.src):0),0);
+   let gap=Math.max(0,t-rpsShare(E,P.rps))/100*D-wip;const tot=ENS.reduce((a,k)=>a+cap[k],0);
+   for(const k of enLcoe("sol",N,0,P.sub.sol||0)<=enLcoe("win",N,0,P.sub.win||0)?["sol","win"]:["win","sol"]){const gw=Math.min(gap/out(k),.012*tot);if(gw<=.005*pk||pj.length>=28)break;enStart(s,k,gw,"util",`the ${P.rps.clean?"clean":"renewable"} electricity law requires it`);gap-=gw*out(k);started++}}
   // renewables follow the money: credits, credit prices and the wholesale price against what a wind or solar farm costs
   for(const k of["sol","win"]){if(started>1||under.filter(j=>j.src==k).length>1)continue;const sub=(P.sub[k]||0)+(P.rec&&P.rec[k]||0),val=E.pw*.75+sub,lc=enLcoe(k,N,0,0),mgn=(val-lc)/lc;if(mgn>0&&hn(E.sd,q*5+k.length)<.7){const gw=Math.min(room,(.004+.03*Math.min(1,mgn))*Math.max(.3,ENS.reduce((a,x)=>a+cap[x],0)));if(gw>.005*pk)enStart(s,k,gw,"merchant","wind and solar developers see credits and prices that cover their costs")}}
   // projects advance

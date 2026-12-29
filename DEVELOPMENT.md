@@ -1,3 +1,15 @@
+## 2026-12-29: what laws really do (`claude/project-thread-8il2eh`)
+Fifty laws were passed in matched copies of a state and compared with published evidence. Sources, figures and simplifications: docs/research/law-effects.md.
+- Minimum wage: every raise used to make the poorest poorer. Now the two lowest fifths gain, and jobs are lost mainly when the floor nears typical pay (`MWJOB`, `MWGAIN`, econ.js). `ec.mw0` is the floor at the start of the career.
+- State taxes and payments push local demand for a while and the push fades (`takeOf`, `ec.tn`); the unemployment effect of public spending fades too (`ec.pn`).
+- Rules on business: a change moves jobs a quarter as much, and lighter rules cost the lowest paid a little (`regEff`, `regHarm`, `ec.rg0`). `ec.*` fields are optional: an older career starts counting from what it has.
+- Clean power: its credits were counted as outside money, so a mandate lowered bills, and nobody built for the target. Utilities now build three years ahead and buy credits for the rest (`RECP`, `RPSAHEAD`, energy.js).
+- Approval after a law was a flat +3. `voterMood` (beliefs.js) reads the law, national polls by party and the lean of the voters who judge you; -2 to +5. The bill desk shows it beforehand.
+- Wording: percentages for police, courts and rehabilitation; "double", "triple", "halve", "in half"; teacher raises (the state's share).
+- Congress counts age at the swearing-in (`ageAt`, campaign.js).
+- Tests: `law-effects-minwage`, `law-effects-budget`, `law-voters`, `law-wording`, `congress-age`. `law-review-accuracy` uses an $8 raise in Texas because $5 no longer costs enough jobs to measure.
+- Second terms (`second-terms.js please`, seeds 1 to 24): 13 of 24 against 15 of 24 before.
+
 ## 2026-12-29: sixth pass (`claude/project-thread-glmreb`)
 - Chamber: after any action the browser's scroll anchoring could throw the page thousands of pixels down while the page was rebuilt; it is off for this screen (`overflow-anchor`, end of ui4.css). After a co-sponsor says yes the keyboard stays on the co-sponsor list (`.cos-list`, ch151-focus.js), not on the next Ask.
 - A bill's own page between 720 and 1075 px of card width: co-sponsors stand in one row under both vote columns (`.cmp-co`); before, the left half was empty.

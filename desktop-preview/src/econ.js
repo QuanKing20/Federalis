@@ -31,11 +31,14 @@ function ecInit(s){const raw=IND.map((r,i)=>{let e=r[2];if(MIXT[r[0]]&&MIXT[r[0]
   dm:{yo:AGE0[0],wk:AGE0[1],ol:AGE0[2],edu:.34+.08*hsh(s),br:12,nat:0,mig:0,imm:.0006},hs:{st:1,vac:6.5,rt:1,bd:1.1,gp:0,mom:0,pti:0},
   z0:PhiInv(cl(s.pov/100,.02,.4)),pov0:s.pov,w0:s.w,u0:s.u,h0:s.h,prod:1,cpi:1,cons:1,C0:0,hard:0,dsr:0,sav:0,ssPc:0,fedPc:0,sm:{},led:{},R:{}};
  s.ec.edu0=s.ec.dm.edu;s.ls=.48;s.cf=1;s.fg={};s.fg0={};const R={edu:.25,hlt:.9,inf:.5,wel:.7,hou:1.0};for(const k in CATS){s.fg0[k]=s.sp[k]*R[k];s.fg[k]=s.fg0[k]}
- s.ftx={...FED_RATE0};s.ec.mw0=s.mw;s.ec.tn=takeOf(s,{});s.fx={cost:0,adm:0,rev:0};s.cmw=0;{const sp0=Object.values(s.sp).reduce((a,b)=>a+b,0);s.oth=Math.max(.02*rev(s),.985*rev(s)-sp0);s.spb0=sp0+s.oth}return s.ec}
+ s.ftx={...FED_RATE0};s.ec.mw0=s.mw;s.ec.rg0=s.reg;s.ec.tn=takeOf(s,{});s.fx={cost:0,adm:0,rev:0};s.cmw=0;{const sp0=Object.values(s.sp).reduce((a,b)=>a+b,0);s.oth=Math.max(.02*rev(s),.985*rev(s)-sp0);s.spb0=sp0+s.oth}return s.ec}
 // State taxes and payments move local spending for a few years (docs/research/law-effects.md). Money a tax takes from families is not spent in local shops, and money the state pays them is. SPMPC: the share of an extra dollar each
 // income fifth spends. ec.tn is the level households are used to; it follows the real one with a half-life of about two years, because across states tax levels have no steady link to jobs in the long run (Gale, Krupkin and Rueben 2015).
 // Public payrolls and contracts work the same way: a new program or a cut moves unemployment when it happens, then workers move between public and private jobs and the effect fades (PUBADJ, half in about three and a half years; ec.pn is the level the labor market has settled to).
 // Federal taxes and payments are left out: they already move national demand through the federal deficit (macro.js).
+// General rules on business (docs/research/law-effects.md): studies find that more or fewer rules leave total employment about unchanged, and that safety rules cut injuries. So a change of rules during the career moves
+// jobs, margins and investment by REGJOB of the old strength, and lighter rules cost working families REGHARM of their earnings a point, most at the bottom, where the dangerous jobs are. ec.rg0 is the level the career started with.
+const REGJOB=.25,REGHARM=.0015,REGW=[1.6,1.3,1,.7,.4],regEff=s=>{const r=s.ec.rg0==null?s.reg:s.ec.rg0;return r+REGJOB*(s.reg-r)},regHarm=s=>s.ec.rg0==null?0:REGHARM*(s.ec.rg0-s.reg);
 const SPMPC=[1,.95,.9,.8,.6],SQZ=7,SQADJ=.08,PUBADJ=.05,mpcOf=w=>w.reduce((a,x,c)=>a+x*SPMPC[c],0),
  takeOf=(s,X)=>s.tx.inc/100*RF.inc*eIn(s)*mpcOf(QS.wInc)+s.tx.sal/100*RF.sal*eSa(s)*mpcOf(QS.wSal)+s.tx.corp/100*RF.corp*eCo(s)*mpcOf(QS.wCorp)+s.tx.prop/100*RF.prop*mpcOf(QS.wProp)+(mpcOf(X.ri||[0,0,0,0,0])-.98*((X.cp||0)-(X.fcp||0))-.85*((X.co||0)-(X.fco||0)))/y(s);
 // default national context for projections and tests: a neutral economy
@@ -58,7 +61,8 @@ function ecStep(s,n,X,E){const ec=s.ec,dm=ec.dm,hs=ec.hs,Em=EL.m,q=.25,N={...NAT
  const yo1=yo0+br-fYW-yo0*dY+.12*mig,wk1=wk0+fYW-fWO-wk0*dW+.88*mig,ol1=ol0+fWO-ol0*dO,tt=yo1+wk1+ol1,gr=tt-1;
  s.pop*=tt;dm.yo=yo1/tt;dm.wk=wk1/tt;dm.ol=ol1/tt;dm.nat=(br-yo0*dY-wk0*dW-ol0*dO)*400;dm.mig=mig*400;s.mig=mig*400;
  dm.edu=cl(dm.edu+.0004*(E("edu")-1)+.0001*(ec.prod-1),.2,.8);
- s.ls=cl(dm.wk*(PAR_W+.12*(dm.edu-ec.edu0)-.002*(s.reg-5))+dm.ol*PAR_O,.35,.6);
+ if(ec.rg0==null)ec.rg0=s.reg;const rgE=regEff(s);// careers saved before this rule: only later changes count
+ s.ls=cl(dm.wk*(PAR_W+.12*(dm.edu-ec.edu0)-.002*(rgE-5))+dm.ol*PAR_O,.35,.6);
  // ---- 2. housing: building responds to prices, mortgage rates, credit, land-use rules and construction capacity
  const con=ec.ind[SECT.con],lu=cl(.05*(s.reg-5)+(X.lu||0),-.3,.5);
  const bt=1.1*(1+.45*(s.h-H0)/H0-.5*(N.mr-6.5)/3-.9*lu*Em+.5*(N.cr-1)+.3*(cl(E("hou"),.5,2)-1)+.25*(cl(con.d,.6,1.3)-1)-(sdF||sdS?.15:0)+(X.hb||0)*.8-.09*(hs.vac-6.5));
@@ -74,17 +78,17 @@ function ecStep(s,n,X,E){const ec=s.ec,dm=ec.dm,hs=ec.hs,Em=EL.m,q=.25,N={...NAT
   if(k=="con")dT=Math.max(.4,dT+.8*(hs.bd/1.1-1)+.5*(E("inf")-1));
   if(sdF&&r[12]>.04&&k!="gov")dT-=.1*r[12]/.25;
   z.d=cl(z.d+.3*(dT-z.d),.05,k=="con"?1.5:1.8);
-  const cost=-.35*r[8]*(s.reg-5)*Em-20*tcorp*(z.m/6)*Em-r[6]*.3*(N.mr-6.5)*z.db*Em-6*mwp-cw*r[12]*.8+4.5*(z.d-1)-30*T*r[13]-8*T*r[9]*N.rt+4*r[10]*T-14*(ulc-1)-.45*(s.en?s.en.ix:0)*(EIK[k]||0)+1.2*(E("inf")-1)*(k=="trd"||k=="mfg"?1:.3);
+  const cost=-.35*r[8]*(rgE-5)*Em-20*tcorp*(z.m/6)*Em-r[6]*.3*(N.mr-6.5)*z.db*Em-6*mwp-cw*r[12]*.8+4.5*(z.d-1)-30*T*r[13]-8*T*r[9]*N.rt+4*r[10]*T-14*(ulc-1)-.45*(s.en?s.en.ix:0)*(EIK[k]||0)+1.2*(E("inf")-1)*(k=="trd"||k=="mfg"?1:.3);
   if(k!="gov"){z.m+=.35*(r[4]+cost-z.m)}
   const gm=k=="gov"?r[4]:z.m;z.inv=cl(z.inv+.2*(1+.05*(gm-r[4])-.1*Math.max(0,N.mr-7)+.25*(N.cr-1)-z.inv),.5,1.5);
-  z.fm=cl(1.2+.15*(gm-r[4])-.06*Math.max(0,s.reg-5)*r[8]-.25*stress,.2,4);z.bk=cl(1.2+.35*Math.max(0,r[4]-gm)+.2*stress+2.5*Math.max(0,1-z.d),.1,15);
+  z.fm=cl(1.2+.15*(gm-r[4])-.06*Math.max(0,rgE-5)*r[8]-.25*stress,.2,4);z.bk=cl(1.2+.35*Math.max(0,r[4]-gm)+.2*stress+2.5*Math.max(0,1-z.d),.1,15);
   z.f=cl(z.f*(1+(z.fm-z.bk)/400),30,200);z.db=cl(z.db+(z.bk>3?-.004:.002),.1,.9);
   z.e=z.eh*rPower(z.f/100,.35)*rPower(z.d,.6);Dem+=z.e;Ehi+=z.eh;INV+=z.inv*z.eh}
  let tot=0;ec.ind.forEach(z=>tot+=z.e);ec.ind.forEach(z=>z.sh=z.e/tot);const pubD=.6*(ec.ind[SECT.gov].eh*.9*(spend-1)+ec.ind[SECT.hed].eh*(.18*(E("hlt")-1)+.1*(E("edu")-1)+.4*(spend-1))+con.eh*.5*(E("inf")-1));ec.pn=ec.pn||0;const Dn=ec.Dn=Dem/Ehi-ec.pn,ig=INV/Ehi;ec.pn+=PUBADJ*(pubD-ec.pn);
  // ---- 4. labor market: jobs against workers decide unemployment; pay follows tightness and productivity; investment follows margins
  const m=mwRel(s),bd=mwBite(s),lwE=ec.ind.reduce((a,z,i)=>a+z.sh*IND[i][7],0),mwE=Math.max(0,bd);
- const utn=3.8+14*lwE*MWLOSS*mwE*mwE*Em+.12*(s.reg-5)+2.5*Math.max(0,1-N.cr)+N.sk*.6,ut=utn+(Dn<1?55:22)*(1-Dn),ut2b=ut+4*(1-s.inv)+s.sh,ut2=ut2b+(s.ucs?s.ucs[Math.min(s.uq||0,s.ucs.length-1)]:s.ucn&&s.uc==null?(s.uc=s.u-ut2b):s.uc||0),u0=s.u;if(s.ucs)s.uq=(s.uq||0)+1;/* a state that opens on its real unemployment keeps it while nothing changes: s.ucs holds, for each of the first quarters, the gap between the real rate and the model's own target (settleStart in economy.js); older saves have none */s.u=cl(u0+.35*(ut2-u0),2.2,16);s.du=s.u-u0;s.sh*=.7;
- const it=1-.012*(s.tx.corp-6)*Em-.025*(s.reg-5)*Em+.08*(E("inf")-1)+.1*(E("edu")-1)-.02*Math.max(0,N.r-4)-X.inv+.1*(ig-1)+.1*(N.cr-1)-.012*Math.max(0,N.tp-.5)*2;s.inv=cl(s.inv+.15*(cl(it,.6,1.3)-s.inv),.6,1.25);
+ const utn=3.8+14*lwE*MWLOSS*mwE*mwE*Em+.12*(rgE-5)+2.5*Math.max(0,1-N.cr)+N.sk*.6,ut=utn+(Dn<1?55:22)*(1-Dn),ut2b=ut+4*(1-s.inv)+s.sh,ut2=ut2b+(s.ucs?s.ucs[Math.min(s.uq||0,s.ucs.length-1)]:s.ucn&&s.uc==null?(s.uc=s.u-ut2b):s.uc||0),u0=s.u;if(s.ucs)s.uq=(s.uq||0)+1;/* a state that opens on its real unemployment keeps it while nothing changes: s.ucs holds, for each of the first quarters, the gap between the real rate and the model's own target (settleStart in economy.js); older saves have none */s.u=cl(u0+.35*(ut2-u0),2.2,16);s.du=s.u-u0;s.sh*=.7;
+ const it=1-.012*(s.tx.corp-6)*Em-.025*(rgE-5)*Em+.08*(E("inf")-1)+.1*(E("edu")-1)-.02*Math.max(0,N.r-4)-X.inv+.1*(ig-1)+.1*(N.cr-1)-.012*Math.max(0,N.tp-.5)*2;s.inv=cl(s.inv+.15*(cl(it,.6,1.3)-s.inv),.6,1.25);
  const ppq=.0030+.0009*(E("edu")-1)+.0007*(E("inf")-1)+.002*(s.inv-1)+.0006*(N.pr||0);ec.prod=cl(ec.prod*(1+ppq),.8,PROD_MAX);
  const wg=N.inf/400+ppq+.0012*(utn+.3-s.u)-.04*(ulc-1)+.0006*(E("edu")-1)+.006*lwE*mwE+cw*s.gcs*s.lw*.48*2080/(s.w*1000)*.25;
  s.w*=1+wg;s.rwg=wg*400-N.inf;
@@ -98,7 +102,7 @@ function ecStep(s,n,X,E){const ec=s.ec,dm=ec.dm,hs=ec.hs,Em=EL.m,q=.25,N={...NAT
  if(ec.mw0==null)ec.mw0=s.mw; // careers saved before this rule: only later changes count
  const mwg=mwGain(s);let Ytot=0,Ctot=0,Stot=0,Dsr=0,Hard=0,fedPc=0;const ft={inc:0,pay:0,corp:0,exc:0};
  for(let c=0;c<5;c++){const z=hh[c],em=1-QS.le[c]*(s.u-ec.u0)/(100-ec.u0)*Em;
-  const lab=5*L*QS.lsh[c]*em*(1+(c<2?.9*bd*.12+MWGAIN[c]*mwg:0)),cap=5*K*QS.ksh[c],trn=5*(QS.tSS[c]*ssPc+QS.tWel[c]*welPc)+5*(X.cp||0)*(c==0?.6:c==1?.4:0)+(X.co||0),gross=lab+cap+trn;
+  const lab=5*L*QS.lsh[c]*em*(1+(c<2?.9*bd*.12+MWGAIN[c]*mwg:0))*(1-regHarm(s)*REGW[c]),cap=5*K*QS.ksh[c],trn=5*(QS.tSS[c]*ssPc+QS.tWel[c]*welPc)+5*(X.cp||0)*(c==0?.6:c==1?.4:0)+(X.co||0),gross=lab+cap+trn;
   const sT=5*y(s)*(QS.wInc[c]*incR+QS.wSal[c]*salR+QS.wProp[c]*propR+QS.wCorp[c]*corpR)+5*((X.ri||[])[c]||0),fT=5*((X.fri||[])[c]||0)+5*y(s)*(QS.wInc[c]*FB.inc*F.inc/100+QS.wPay[c]*FB.pay*F.pay/100+QS.wCorp[c]*FB.corp*F.corp/100*s.inv+QS.wSal[c]*FB.exc*F.exc/100+QS.wProp[c]*FB.prop*F.prop/100);
   ft.inc+=.2*5*y(s)*QS.wInc[c]*FB.inc*F.inc/100;ft.pay+=.2*5*y(s)*QS.wPay[c]*FB.pay*F.pay/100;ft.corp+=.2*5*y(s)*QS.wCorp[c]*FB.corp*F.corp/100*s.inv;ft.exc+=.2*5*y(s)*(QS.wSal[c]*FB.exc*F.exc/100+QS.wProp[c]*FB.prop*F.prop/100);
   const disp=gross-sT-fT,svr=cl(QS.sv[c]+.012*(N.r-3.8)-.05*(1-ec.cons),-.1,.4),cons=disp*(1-svr);if(!z.Yb)z.Yb=disp;

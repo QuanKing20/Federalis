@@ -66,6 +66,45 @@ function salOf0(m){const id=m.id||0,s=[];for(let a=0;a<POLN;a++)s.push(.7+hs(id,
  for(const k of CAT2POL[m.cat]||[])s[POLX[k]]+=.6;const ar=ARP[m.ar]||{};for(const k in ar)s[POLX[k]]+=Math.min(.3,Math.abs(ar[k]));
  return s.map(v=>Math.round(v*100)/100)}
 function signature(m,n=3){const p=posOf(m),s=salOf(m);return POL.map((a,i)=>[i,s[i]*(.6+Math.abs(p[i])/2)]).sort((x,y)=>y[1]-x[1]).slice(0,n).map(x=>x[0])}
+// ---- how voters take a law (sources, dates and simplifications: docs/research/law-effects.md)
+// [Democrats for, Democrats against, Republicans for, Republicans against], in percent, from published national polls. A change with no poll behind it is absent and leaves voters neutral.
+// Pew printed the share who would raise each kind of spending and said that no more than about a quarter would cut any of them, so 25 stands for "against" there.
+const VPOLL={mw:[87,13,28,72],edu:[72,25,72,25],inf:[64,25,57,25],hlt:[73,25,27,25],wel:[60,25,60,25],high:[74,19,43,27],corp:[81,19,43,32],tax:[3,49,3,60],reg:[40,20,6,68],rentcap:[86,14,79,21],
+ police:[34,25,61,5],defense:[26,31,56,10],tariff:[7,93,71,28],immig:[41,16,10,48],ctax:[70,30,70,30],erps:[61,39,61,39],decrim:[85,15,40,60],lenient:[63,32,63,32],treat:[67,26,67,26]},
+ VHIGH=2e5,VAREA={edu:"schools",hlt:"health care",inf:"roads and bridges",wel:"help for the poor",hou:"housing"};
+// One provision: [poll, +1 when it does what the poll asks or -1 when it does the opposite, size 0 to 1, plain name], or null when no poll covers it.
+function voterItem(p,cost){const d=p.d||0,up=d>0,u1=up?1:-1,sz=(x,k)=>cl(Math.abs(x)/k,.15,1),T=VPOLL;
+ switch(p.t){
+  case"mw":case"cmw":return[T.mw,u1,sz(d,2),up?"the higher minimum wage":"the lower minimum wage"];
+  case"sp":case"program":case"grant":{const k=p.k||p.area,x=cost||d;return T[k]?[T[k],x>0?1:-1,sz(x,30),(x>0?"more money for ":"the cuts to ")+VAREA[k]]:null}
+  case"tax":case"bracket":{if(!d)return null;const co=p.k=="corp";return co||p.t=="bracket"&&p.above>=VHIGH?[co?T.corp:T.high,u1,sz(d,2),(up?"higher":"lower")+" taxes on "+(co?"corporations":"high incomes")]:[T.tax,u1,sz(d,1),up?"the tax increase":"the tax cut"]}
+  case"credit":case"exempt":return[T.tax,-1,sz(cost,60),"the tax break"];
+  case"reg":return[T.reg,u1,sz(d,1.5),up?"the tighter rules on business":"the looser rules on business"];
+  case"rentcap":return[T.rentcap,1,1,"the cap on rents"];
+  case"jus":return p.k=="police"?[T.police,u1,sz(d,20),up?"more money for police":"the cuts to police"]:p.k=="rehab"?[T.treat,u1,sz(d,10),up?"more treatment and rehabilitation":"the cuts to rehabilitation"]:null;
+  case"sent":return p.cat=="d"?[T.lenient,p.m<1?1:-1,1,p.m<1?"shorter drug sentences":"longer drug sentences"]:null;
+  case"mand":return p.cat=="d"?[T.lenient,p.rm?1:-1,1,p.rm?"the end of mandatory drug sentences":"mandatory drug sentences"]:null;
+  case"divert":return(p.cats||[]).includes("d")?[T.treat,1,1,"treatment instead of prison"]:null;
+  case"decrim":return p.sub=="m"?[T.decrim,1,1,"the end of marijuana arrests"]:null;
+  case"defense":return[T.defense,u1,sz(d,10),up?"more money for defense":"the defense cuts"];
+  case"tariff":return[T.tariff,u1,sz(d,5),up?"the higher tariffs":"the lower tariffs"];
+  case"immig":return[T.immig,u1,sz(d,20),up?"more legal immigration":"less legal immigration"];
+  case"ctax":return[T.ctax,1,1,"the carbon tax"];
+  case"erps":return[T.erps,1,1,"the clean power rule"]}
+ return null}
+// The lean (+ = Democratic, in points of margin) of the voters who judge the player: the nation for a President, the state for a governor, the district for a member.
+const voterLean=()=>G.off==2?0:G.off==1?(h0().lean||0):(G.me.dl||0);
+// Getting something done is worth 2 by itself, less the more voters dislike it.
+// How a law sits with those voters: net from -1 (nearly all against) to 1 (nearly all for), w its size in approval points, and the parts they liked and disliked most.
+function voterMood(P,pc,lean){const D=cl(.5+(lean||0)/200,.1,.9),L=[];let n=0,sum=0;
+ for(const p of P||[]){let c=0;try{c=pc?pc(p):0}catch(e){}const it=voterItem(p,c);if(!it)continue;const[a,b,x,y]=it[0],v=it[1]*((a-b)*D+(x-y)*(1-D))/100;L.push([it[3],v*it[2],v]);n+=v*it[2];sum+=it[2]}
+ const net=n/Math.max(1,sum),by=[...L].sort((a,b)=>b[1]-a[1]),t=by[0],b=by[by.length-1];
+ return{net,w:+cl(2*(1+2*Math.min(0,Math.max(net,-.5)))+5*net,-2,5).toFixed(1),like:t&&t[2]>.1?t[0]:"",dis:b&&b[2]<-.1?b[0]:""}}
+const voterMoodOf=(P,f)=>{const s=f?natView(h0()):h0();return voterMood(P,p=>stat(s,[p]),voterLean())};
+// The same reading as a clause for a sentence about the law; empty when voters have no strong view.
+const voterSay=m=>m.like&&m.dis?`voters liked ${m.like} but not ${m.dis}`:m.like?`voters liked ${m.like}`:m.dis?`voters did not want ${m.dis}`:"";
+// Broad tax increases past the first point cost approval on top (the first point is in the reaction above); taxes on high incomes and corporations do not, because most voters want them.
+const broadTax=P=>(P||[]).reduce((a,p)=>a+(p.d>0&&(p.t=="tax"&&p.k!="corp"||p.t=="bracket"&&!(p.above>=VHIGH))?p.d*(p.t=="bracket"?.5:1):0),0);
 // ---- what a bill pushes on each area (-1 toward the activist-government pole, +1 toward the market/order pole)
 function pvOf(P,pc){const v=new Array(POLN).fill(0),add=(k,x)=>{v[POLX[k]]+=x},mag=(x,k)=>Math.max(0,Math.min(1,Math.abs(x)/k));
  for(const p of P||[]){const t=p.t,d=p.d||0,sg=Math.sign(d);let c=0;try{c=pc?pc(p):0}catch(e){}

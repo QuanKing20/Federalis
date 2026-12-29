@@ -102,7 +102,7 @@ const jusCat=c=>/\b(violent|assault|murder|homicide|robbery|rape|armed)\b/.test(
 // every offense category a clause names (violent / property / drug); "non-violent" names property and drug; "all crimes" names all three
 const jusCats=c=>{const o=[];if(/\b(all|every) (?:crimes?|offen[cs]es|offenders)\b/.test(c))return["v","p","d"];const nv=/\bnon-?\s?violent\b/.test(c),c2=nv?c.replace(/\bnon-?\s?violent\b/g,""):c;if(/\b(violent|assault|murder|homicide|robbery|rape|armed|gun)\b/.test(c2))o.push("v");if(nv||/\b(property|theft|burglary|larceny|fraud|shoplift\w*|vandal\w*)\b/.test(c2))o.push("p");if(nv||/\b(drugs?|narcotic\w*|marijuana|cannabis|possession|opioid\w*)\b/.test(c2))o.push("d");return JCN.filter(x=>o.includes(x))};
 PROV.jus={sup:"full",stat:(s,p)=>p.d,lean:p=>({police:.55,courts:.05,rehab:-.45,prev:-.5})[p.k]*(p.d>0?1:-1),
- desc:(p,s)=>p.n?`${p.d>0?"hire":"cut"} ${Math.abs(p.n).toLocaleString("en-US")} police officers (about ${usd(Math.abs(p.d)*s.pop*1e6)} a year)`:`${p.d>0?"increase":"cut"} funding for ${jusN[p.k]} by ${usd(Math.abs(p.d))} per person a year`,
+ desc:(p,s)=>p.n?`${p.d>0?"hire":"cut"} ${Math.abs(p.n).toLocaleString("en-US")} police officers (the state’s share is about ${usd(Math.abs(p.d)*s.pop*1e6)} a year)`:`${p.d>0?"increase":"cut"} funding for ${jusN[p.k]} by ${usd(Math.abs(p.d))} per person a year`,
  val:(p,x,s)=>{const J=s.jx||jxInit(s);x.jb=x.jb||{police:0,courts:0,rehab:0,prev:0};const key={police:"p",courts:"c",rehab:"r",prev:"v"}[p.k],nv=x.jb[p.k]+p.d,base=J.b0[key];
   if(nv<-.9*base)return`cannot cut ${jusN[p.k]} by more than 90% of its starting budget ($${f2(base)} per person)`;if(nv>3*base)return`${jusN[p.k]} cannot grow beyond four times its starting budget ($${f2(base)} per person) in one bill`;x.jb[p.k]=nv;return null},
  tk(s,it,X){const J=jxX(X),p=it.p,k={police:"p",courts:"c",rehab:"r",prev:"v"}[p.k];J.b[k]+=p.d;X.cost+=p.d},
@@ -157,5 +157,5 @@ PARSERS.unshift(function justice(c,ctx){const{cur}=ctx,pol=/\b(police|policing|o
  const k=reh?"rehab":prv?"prev":pol&&!crt?"police":crt&&!pol?"courts":pol?"police":null;if(!k)return null;if(!(ctx.hv||/\b(hire|recruit|train|staff)\b/.test(c)))return{why:"say whether to increase or cut funding"};
  const per=period(c);if(per.bad)return{why:per.bad};let d,nn;
  if(k=="police"&&cnt!=null&&/officers?/.test(n[3])){d=cnt*jxOfficer(cur)/pp;nn=Math.round(cnt)}else if(k=="courts"&&cnt!=null&&/judges?/.test(n[3])){d=cnt*8*jxOfficer(cur)/pp}
- else if(a!=null)d=a*per.m/pp;else return{why:`give an amount for ${jusN[k]} (e.g., “$80 million a year” ${k=="police"?"or “hire 2,000 officers”":""})`};
+ else if(a!=null)d=a*per.m/pp;else{const pc=pctOf(c);if(!pc||!pc.rel||ctx.to)return{why:`say how much ${jusN[k]} funding changes, e.g. “by 10 percent” or “by $80 million a year”${k=="police"?", or how many officers to hire (“hire 2,000 officers”)":""}`};d=J.b[{police:"p",courts:"c",rehab:"r",prev:"v"}[k]]*pc.v/100}
  d=+(dn?-d:d).toFixed(3);if(!d)return{why:"amount is too small to matter"};const p={t:"jus",k,d};if(nn)p.n=dn?-nn:nn;return{P:[p],W:[]}});

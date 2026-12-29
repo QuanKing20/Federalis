@@ -39,12 +39,24 @@ function takeDate(c){ // effective date -> {c:rest,dl}|{c,err}
  return{c,dl}}
 function money(c){let m=c.match(/\$\s*(\d+(?:\.\d+)?)\s*(trillion|billion|million|thousand|bn|b|m|k)?\b/)||c.match(/(\d+(?:\.\d+)?)\s*(trillion|billion|million|thousand|bn|mm|m|b|k)\b/);
  if(m)return+m[1]*(UNIT[m[2]]||1);m=c.match(/(\d+(?:\.\d+)?)\s*dollars?\b/);return m?+m[1]:null}
+// Public school teachers for each resident (3,231,992 in 2024-25 for about 340 million people) and their average pay ($74,495): NEA, Rankings and Estimates, August 2026.
+// States provide 48.0% of public school money (same report, 2025-26); school districts pay most of the rest, so the state budget carries that share of a raise.
+const TEACHPER=.0095,TEACHPAY=74495,TEACHSH=.48;
+// "Double X", "triple X", "halve X" and "cut X in half" become the percentage they mean. The percentage goes before any timing or funding words.
+const plainTimes=t=>t.replace(/(^|[.;\n]\s*)(double|triple|quadruple|halve)\s+([^.;\n]+)/g,(m,a,v,r)=>{const i=r.search(/,|\s+(?:for \d|over \d|starting|beginning|effective|until|through|paid|funded|using|from the)\b/),h=i<0?r.trimEnd():r.slice(0,i),e=i<0?"":r.slice(i);return`${a}${v=="halve"?"cut":"increase"} ${h} by ${{double:100,triple:200,quadruple:300,halve:50}[v]} percent${e}`})
+ .replace(/\b(?:in|by) half\b(?!\s+(?:a|of|percent|point))/g,"by 50 percent");
 function pctOf(c){const m=c.match(/(\d+(?:\.\d+)?)\s*(percent|percentage points?|points?|pts?)\b/);return m?{v:+m[1],rel:m[2]=="percent"}:null}
 function seg1(c,dir,cur){ // one segment -> {P:[],W:[],bad?}
  const S=c,fail=why=>({P:[],bad:{c:S,why},W:[]});
  if(/(^|\s)-\s*\$?\d|\bnegative\b|\bminus\b/.test(c))return fail("negative numbers are not allowed; use “cut” or “reduce” instead");
  if(NEG.test(c)&&!(/\brents?\b/.test(c)&&/\b(increases?|hikes?|growth)\b/.test(c)&&/\b(ban|bans|prohibit\w*|forbid\w*|outlaw\w*|stop|prevent\w*)\b/.test(c)&&!/\b(not|never|no longer|without|except|unless)\b/.test(c)))return fail("negated or prohibitive instructions are not modeled; say what the law should do (e.g., cut, cap, repeal)");
  const hv=DN.test(c)||UP.test(c);let verb=DN.test(c)?-1:UP.test(c)?1:0;if(!verb)verb=dir;const dn=verb<0,zr=ZERO.test(c),to=/\bto\s+\$?\d/.test(c);
+ // Teachers are paid out of education spending, so a raise for them is an education increase of the same cost (counts and pay: docs/research/law-effects.md).
+ if(/\bteachers?\b/.test(c)&&/\b(pay|paid|salar\w*|wages?|raises?|bonus\w*|compensation)\b/.test(c)){const a=money(c),pc=pctOf(c),per=a!=null?a:pc&&pc.rel?TEACHPAY*pc.v/100:null;
+  if(cur.$fed)return fail("teacher pay is set by the states; Congress can raise education spending instead");
+  if(per==null||to)return fail("say how much each teacher’s pay changes, e.g. “raise teacher pay by $3,000” or “raise teacher pay by 5 percent”");
+  const down=/\b(cut|cuts|reduce|reduces|lower|lowers|decrease|decreases)\b/.test(c),d=+((down?-1:1)*per*TEACHPER*TEACHSH).toFixed(2);if(!d)return fail("amount is too small to matter");
+  return{P:[{t:"sp",k:"edu",d,means:0}],W:["Teacher pay counts as education spending. The figure is the state’s share, 48 percent; school districts pay the rest."]}}
  const el=elOf(c);if(el.c)c=el.c;const ctx={cur,el,dn,zr,to,dir,hv},has=r=>r.test(c);
 
  if(/\b(defense|defence|military|armed forces|pentagon)\b/.test(c)&&/\b(spending|budget|funding|appropriations?)\b/.test(c)){ // federal: the filing step rejects it at state level
@@ -85,7 +97,7 @@ function seg1(c,dir,cur){ // one segment -> {P:[],W:[],bad?}
  const k=Object.keys(CK).find(z=>CK[z].test(c));
  if(k){if(el.g||el.cap){const r=progFrom(c,ctx,k);return r.why?fail(r.why):{P:r.P,W}}
   const pc=pctOf(c),a=money(c),pp0=/\bper (person|capita|resident)\b/.test(c);let d;
-  if(zr)d=-cur.sp[k];else if(a!=null)d=(pp0?a:a/1e6/cur.pop)*(dn?-1:1);else if(pc&&pc.rel)d=cur.sp[k]*pc.v/100*(dn?-1:1);else return fail("no dollar amount or percentage given");
+  if(zr)d=-cur.sp[k];else if(a!=null)d=(pp0?a:a/1e6/cur.pop)*(dn?-1:1);else if(pc&&pc.rel)d=cur.sp[k]*pc.v/100*(dn?-1:1);else return fail(`no dollar amount or percentage given; say how much, e.g. “increase ${AREAN[k]} spending by 5 percent” or “spend $200 million a year on ${AREAN[k]}”`);
   d=+d.toFixed(2);if(!d)return fail("amount is too small to matter");
   return{P:[{t:"sp",k,d,means:el.means?1:0}],W}}
  return fail("the game has no such law yet")}
@@ -108,7 +120,7 @@ const geoPlace=c=>{const m=c.match(GEOC);return m?m[0]:null};
 function parse(t,s,fed){if(fed)s=natView(s);const bad=[],warn=[],all=[];let gdl=null,res=false,hasFund=false,title=null;
  t=String(t||"");if(t.length>LIM.maxLen){return{P:[],bad:[{c:t.slice(0,60)+"…",why:`bill text is longer than ${LIM.maxLen} characters`}],warn,dl:0,fund:{},sup:{full:0,partial:0,unsupported:1},title}}
  const tm=t.match(/^\s*(?:title|name)\s*:\s*([^\n;]+)/i);if(tm){title=tm[1].trim().slice(0,60);t=t.slice(tm[0].length)}
- t=t.toLowerCase().replace(/(^|[^\w.])\.(?=\d)/g,"$10.").replace(/\b(violence|crime|gang) prevention\b/g,"$1 reduction").replace(/(\d),(?=\d{3}\b)/g,"$1").replace(/(\d)\s*%/g,"$1 percent").replace(/\bhalf\s+(?:a|of\s+a)\s+(?:percentage\s+)?(point|percent)\b/g,"0.5 $1").replace(/\b(?:a\s+)?quarter\s+(?:of\s+a\s+)?(?:percentage\s+)?(point|percent)\b/g,"0.25 $1").replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty-five|twenty|thirty|forty|fifty|sixty|seventy-five|seventy|eighty|ninety|hundred)\b(?=\s*(?:years?|months?|quarters?|points?|percent|million|billion|thousand|dollars?))/g,(x,w)=>NUMW[w]);
+ t=plainTimes(t.toLowerCase()).replace(/(^|[^\w.])\.(?=\d)/g,"$10.").replace(/\b(violence|crime|gang) prevention\b/g,"$1 reduction").replace(/(\d),(?=\d{3}\b)/g,"$1").replace(/(\d)\s*%/g,"$1 percent").replace(/\bhalf\s+(?:a|of\s+a)\s+(?:percentage\s+)?(point|percent)\b/g,"0.5 $1").replace(/\b(?:a\s+)?quarter\s+(?:of\s+a\s+)?(?:percentage\s+)?(point|percent)\b/g,"0.25 $1").replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty-five|twenty|thirty|forty|fifty|sixty|seventy-five|seventy|eighty|ninety|hundred)\b(?=\s*(?:years?|months?|quarters?|points?|percent|million|billion|thousand|dollars?))/g,(x,w)=>NUMW[w]);
  const AM="\\$?\\d+(?:\\.\\d+)?\\s*(?:k|thousand|million|m)?",dl$=a=>a.trim().startsWith("$")?a.trim():"$"+a.trim();
  t=t.replace(new RegExp("\\bbetween\\s+("+AM+")\\s+(?:and|to)\\s+("+AM+")","g"),(m,a,b)=>"between "+dl$(a)+" thru "+dl$(b)).replace(new RegExp("\\b(?:over|above|more than)\\s+("+AM+")\\s+(?:and|but)\\s+(?:under|below|less than)\\s+("+AM+")","g"),(m,a,b)=>"between "+dl$(a)+" thru "+dl$(b));
  t=t.replace(/\b(?:people|residents|persons|adults|citizens|those|everyone|anyone)\s+(?:over|older than|aged)\s+6[05](?:\s+(?:and|or)\s+(?:over|older|up))?\b/g,"seniors").replace(/\b6[05]\s+(?:and|or)\s+(?:over|older)\b/g,"seniors");
