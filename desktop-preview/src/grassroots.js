@@ -202,7 +202,7 @@ STY.grc={gap:0,once:0,title:s=>"Opposition research",scan:()=>[],
 STY.grd={gap:0,once:0,title:s=>"Petition drive",scan:()=>[],
  mk(){const t=sxMake("grd",G.home,{},{},`In ${sn(G.home)}, a first-time candidate qualifies with ${balText()}, collected from voters in the district. The filing period closes ${filTxt(G.home,NEXTY(),filKey("seat"))}.`);t.t="The ballot is not open to you yet";t.stakes=GRD_WHY;sxLog(t,`${grSigNeed()} signatures required`);return t},
  urgent:()=>false,
- step(s){const g=grS();s.stg=(s.stg||0)+1;if(G.run=="seat"){g.ev.grd=1;sxEnd(s,"You filed with your signatures.")}else if(!filingOpen()){/* a closed drive must not be the last one: a citizen still needs the signatures in a later cycle */g.ev.grd=0;sxEnd(s,"The filing period closed.")}},
+ step(s){const g=grS();s.stg=(s.stg||0)+1;if(G.run=="seat"){g.ev.grd=1;sxEnd(s,"You filed with your signatures.")}else if(!filingOpen()){/* a closed drive must not be the last one: a citizen still needs the signatures in a later cycle */g.ev.grd=0;s.t="You missed this ballot";sxEnd(s,"The filing period closed before you had the signatures.")}},
  auto:()=>"The petition clipboards stayed in the car."};
 // ---- The forum with the incumbent
 // A forum belongs to the live general-election race that invited the candidate.

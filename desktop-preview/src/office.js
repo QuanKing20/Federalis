@@ -27,15 +27,19 @@ const relMet=m=>m.mt===1?"has met you once":m.mt===2?"has met you twice":m.mt>2?
 // m.bt counts broken trust in both directions. Somebody who only ever broke their own promise to the player has not been betrayed; they are uneasy about it.
 const relBroke=m=>{const L=(m.mem||[]).filter(e=>e.k=="betray"&&e.t);return L.length>0&&L.every(e=>/^broke their promise /.test(e.t))};
 const relLbl=m=>m.bt&&m.rel<0?relBroke(m)?"uneasy after breaking a promise to you":"feels betrayed by you":m.rel>=40?"close ally":m.rel>=15?"friendly":m.rel>-15?(m.rel<=-5?"cool toward you":m.mem&&m.mem.length?"cordial":relMet(m)||"has not dealt with you"):m.rel>-40?"wary of you":"hostile to you";
-// The whole country watches a President, so the same news moves a President's job approval much further than a governor's or a legislator's. Real Presidents who ran again
+// The whole country watches a President, so the same news moves a President's job approval further than a governor's or a legislator's. Real Presidents who ran again
 // had 32% to 74% approval in June of the election year (docs/research/presidential-reelection.md); without this the game's stayed between 44% and 56%. `m` keeps the
 // multiplier on the entry, so rules that read the size of an act (ethicsStanding) can take it out again. Entries in older careers have no `m` and keep their size.
-const PRESW=3.5;
+const PRESW=2;
 function pub(k,w,t){const m=G.off===2?PRESW:1;w=m>1?+(w*m).toFixed(2):w;CXREV++;if(CXW)CXW.push({pub:1,w,tx:t});G.pub=G.pub||[];G.pub.unshift({q:G.n.q,k,w,t,...(m>1?{m}:{})});if(G.pub.length>150)G.pub.length=150}
 // Every President keeps the backing of a core of the party. Gallup's lowest reading ever is 22% (Truman, February 1952), so under PRESLOW each further loss counts for less and none goes below PRESFLOOR.
 const PRESLOW=35,PRESFLOOR=20;
 const apprLow=x=>G.off===2&&x<PRESLOW?PRESFLOOR+(PRESLOW-PRESFLOOR)*Math.exp((x-PRESLOW)/(PRESLOW-PRESFLOOR)):x;
-const appr=()=>cl(Math.round(apprLow(50+(G.pub||[]).reduce((a,e)=>a+wt(e),0))),5,95);
+// The other party's voters are the hard ones to win, so over PRESHIGH each further gain counts for less and none goes above PRESTOP. The best approval a President has taken into
+// an election since 1948 is 74% (Johnson, June 1964; docs/research/presidential-reelection.md).
+const PRESHIGH=55,PRESTOP=75;
+const apprHigh=x=>G.off===2&&x>PRESHIGH?PRESTOP-(PRESTOP-PRESHIGH)*Math.exp((PRESHIGH-x)/(PRESTOP-PRESHIGH)):x;
+const appr=()=>cl(Math.round(apprHigh(apprLow(50+(G.pub||[]).reduce((a,e)=>a+wt(e),0)))),5,95);
 // Job approval without the economy: the election already counts the economy once ("Economic mood" in vs()), so the "Public record" term reads this.
 const apprX=()=>cl(Math.round(50+(G.pub||[]).reduce((a,e)=>a+(e.k=="econ"?0:wt(e)),0)),5,95);
 // Voters hold whoever runs an economy to account for it: a governor for the state's, a president for the nation's. Each quarter the sentiment index of that economy (the same
@@ -560,7 +564,7 @@ function staleInbox(){for(const it of G.inbox){if(it.st!="open")continue;const g
 // chamber really acted without you. Decisions the player could have taken are also written to the
 // digest, so the desk never loses an item silently.
 function expireInbox(){staleInbox();const said=[];
- /* a letter about open posts closes quietly once every post has a name */for(const it of G.inbox)if(it.st=="open"&&it.sub=="cab"&&!((G.ex&&G.ex.nom)||[]).some(n=>n.st==="pick"&&!n.jud&&n.l==it.l)){it.st="done";it.end=G.n.q;it.res="You filled every post yourself."}
+ /* a letter about open posts closes quietly once every post has a name */for(const it of G.inbox)if(it.st=="open"&&it.sub=="cab"&&!((G.ex&&G.ex.nom)||[]).some(n=>n.st==="pick"&&!n.jud&&n.l==it.l)){it.st="done";it.end=G.n.q;it.res=ags(it.l||(G.off===2?"F":"S")).some(a=>!headOf(a))?"Acting officials still run the posts without a confirmed head.":"Every post has a confirmed head."}
  for(const it of G.inbox)if(it.st=="open"&&it.k=="ask"&&it.sub=="senapp"&&(!G.gov||!G.gov.P||G.off!=1)){it.st="expired";senAppDo(it,null)} // office lost: the desk closes
  for(const it of G.inbox){if(it.st!="open"||it.due>G.n.q)continue;it.st="expired";it.end=G.n.q;if(it.k=="ask"&&it.sub=="senapp"){senAppDo(it,null);continue}
   const b=it.bill?(G.bills.find(x=>x.id==it.bill)||G.done.find(x=>x.id==it.bill)||(G.arch||[]).find(x=>x.id==it.bill)):null,bt=b?`“${b.t}”`:"the bill";
@@ -569,7 +573,7 @@ function expireInbox(){staleInbox();const said=[];
   if(it.k=="priv"){it.res=cnExpire(it,who(it.mid));continue}
   if(it.k=="high"){it.res=hoExpire(it,who(it.mid));continue}
   if(it.k=="ask"&&(it.sub=="hello"||it.sub=="gap")){it.res=it.sub=="gap"?"You did not answer, and they looked for votes elsewhere.":"You never found the time, and they ate without you.";continue}
-  if(it.k=="ask"){const m=who(it.mid);if(expiredInvitation(it,m)){it.res="That invitation is no longer available.";continue}if(m)remember(m,"slight",-1,`you never answered their request (${it.t})`,0);if(it.ob){const ob=(G.ob||[]).find(x=>x.id==it.ob);if(ob&&ob.st=="open"){if(!ob.db)obSettle(ob.id,false);else ob.st="lapsed"}}it.res="You never answered; they noticed."}
+  if(it.k=="ask"){const m=who(it.mid);if(expiredInvitation(it,m)){it.res="That invitation is no longer available.";continue}if(m)remember(m,"slight",-1,`you never answered their request (${it.t})`,0);if(it.ob){const ob=(G.ob||[]).find(x=>x.id==it.ob);if(ob&&ob.st=="open"){if(!ob.db)obSettle(ob.id,false);else ob.st="lapsed"}}it.res=`${m?m.nm:"They"} noticed that you never answered.`}
   else if(it.k=="con"&&it.sub=="res")it.res="Filed without comment.";
   else if(it.k=="con"){const c=G.con.find(x=>x.id==it.cid);if(c&&c.let)c.mood-=1;if(c&&(c.let||(G.sal[c.iss]||0)>1))pub("silence",-.5,`${c.nm} wrote about ${CATS[c.iss]} and heard nothing`);it.res=c?`You did not answer ${c.nm} of ${c.town}; the letter went unanswered.`:"Left unanswered."}
   else if(it.sub=="gut")it.res=b&&b.gut?`You did not answer, so ${bt} goes on as it is now.`:"The bill has already moved on.";
@@ -767,7 +771,7 @@ function moment(k,kicker,title,lines){G.mm=G.mm||[];if(G.mm.some(x=>x.k==k))retu
 function mmNext(){if(G.mm&&G.mm.length)G.mm.shift();render()}
 function momentH(){const m=G&&G.mm&&G.mm[0];if(!m)return"";const mood=/^veto/.test(String(m.k))?"veto":/^law/.test(String(m.k))?"law":/^office/.test(String(m.k))?"office":/^lose/.test(String(m.k))?"lose":/^removed/.test(String(m.k))?"removed":"plain",
  glyph={law:"\u00A7",office:"\u2605",veto:"VETO",lose:"",removed:"",plain:""}[mood],
- tiles=m.lines.map((l,i)=>{const lab=typeof l==="string"?"":String(l[0]).replace(/:\s*$/,""),txt=typeof l==="string"?l:l[1],v=/vote|passed|yea/i.test(lab+" "+txt)?/(\d+)\s*(?:to|\u2013|-|,|and)\s*(?:Nays?\s*)?(\d+)/i.exec(txt):null,bar=v&&+v[1]+ +v[2]>0?`<span class="mmt-bar" role="img" aria-label="${+v[1]} for, ${+v[2]} against"><i style="width:${Math.round(+v[1]/(+v[1]+ +v[2])*100)}%"></i></span>`:"";
+ tiles=m.lines.map((l,i)=>{const lab=typeof l==="string"?"":String(l[0]).replace(/:\s*$/,""),txt=typeof l==="string"?l:l[1],v=/\b(?:votes?|passed|yeas?|convict)\b/i.test(lab+" "+txt)?/(?<![\d$,.])(\d+)(?: to convict)?\s*(?:to|\u2013|-|, |and)\s*(?:Nays?\s*)?(\d+)(?![\d,.]*\d)/i.exec(txt):null,bar=v&&+v[1]+ +v[2]>0?`<span class="mmt-bar" role="img" aria-label="${+v[1]} for, ${+v[2]} against"><i style="width:${Math.round(+v[1]/(+v[1]+ +v[2])*100)}%"></i></span>`:"";
   return`<div class="mmt${i===0?" mmt-lead":""}"><p>${lab?`<b>${esc(lab)}:</b> `:""}${esc(txt)}</p>${bar}</div>`}).join("");
  return`<div class="mm" data-mood="${mood}" role="dialog" aria-label="${esc(m.kicker)}"><div class="mmc mmc-cine"><div class="mmh">${momentScene(m)}<div class="mmh-shade"></div><div class="mmh-t"><small class="kick">${esc(m.kicker)} \u00B7 ${esc(m.q)}</small><h2>${esc(m.title)}</h2></div><span class="mmh-face">${G.me?portrait(G.me,120,"priority"):""}<small>${esc(G.me&&G.me.nm||"")}</small></span>${glyph?`<span class="mmh-seal" aria-hidden="true">${glyph}</span>`:""}</div><div class="mmb">${tiles}</div><div class="mmf"><button class="big" onclick="mmNext()">${G.mm.length>1?`Continue (${G.mm.length-1} more)`:"Continue"}</button></div></div></div>`}
 function milestone(k,t){if(G.ms.some(x=>x.k==k))return;G.ms.push({k,q:dt(),t});alog("people",t+".",{w:2,ids:[0]});if(!/^(won|back|prim)/.test(k))news(t,"A career milestone, recorded in your history and on the record your rivals will run against."); // election milestones already ran as the election-night story; a second headline for the same night only repeats it

@@ -29,8 +29,8 @@ function saveBrowserStatusH(){const problems=Object.entries(SB.errors),pending=S
   (MN.on?"":'<button class="s" onclick="mnGo(\'load\')">Choose a save slot</button>')+"</div>":"";
  const kept=G&&SB.keptShow?'<div class="c" role="status" style="margin:8px 12px">'+esc(SB.keptShow)+' <button class="s" onclick="SB.keptShow=\'\';render()">OK</button></div>':"";
  if(kept)notice=kept+notice;
- // Only expose storage status in the archive/menu or while a write/error needs attention.
- if(G&&!MN.on&&!pending&&!problems.length)return notice;
+ // Only speak about storage while a write is running or something went wrong; "nothing to save" is not news.
+ if(!pending&&!problems.length)return notice+(G&&!MN.on?"":refreshed);
  return notice+refreshed+'<div class="c" id="sb-status" role="'+(problems.length?"alert":"status")+'" style="margin:8px 12px"><small>'+saveBrowserPendingText(pending)+'</small>'+problems.map(([k,m])=>'<p><b>'+esc(k==="A"?"Autosave":"Slot "+k)+':</b> '+esc(m)+'</p>').join("")+(problems.length&&G?'<button class="s" onclick="exportSave()">Export current career</button>':'')+'</div>'}
 // Bind menu choices to the displayed storage revision. Keep large snapshots out
 // of the menu cache. A failed semantic load only excludes that exact revision.
@@ -240,7 +240,7 @@ async function saveBrowserKeepEarlier(meta){
   for(const k of [...SB_KEPT,"1","2","3"]){
    if(SB.metas[k])continue;
    try{await SB.store.keep(k,{text:cur.text,meta:label});saveBrowserRemember(k,await SB.store.read(k));
-    SB.keptNote="The newer autosave of "+stored.nm+" ("+stored.when+") was kept automatically in "+(SB_KEPT.includes(k)?"a kept slot":"slot "+k)+". Find it under Load career.";SBNewerAuto.delete(career);return k}
+    SB.keptNote="The newer autosave of "+stored.nm+" ("+stored.when+") was kept automatically"+(SB_KEPT.includes(k)?"":" in slot "+k)+". Find it under Load career.";SBNewerAuto.delete(career);return k}
    catch(e){if(e&&e.name==="SaveExists")continue;throw Object.assign(Error("keep failed"),{name:"SaveKeepError",cause:e})}
   }
   throw Object.assign(Error("no room"),{name:"SaveKeepError"});
@@ -250,8 +250,8 @@ async function saveBrowserKeepEarlier(meta){
   try{
    await SB.store.keep(k,{text:cur.text,meta:label});
    const rec=await SB.store.read(k);saveBrowserRemember(k,rec);
-   SB.keptNote=lost?"The newer autosave of "+stored.nm+" ("+stored.when+") was kept automatically in "+(SB_KEPT.includes(k)?"a kept slot":"slot "+k)+". Find it under Load career."
-    :"Your earlier career, "+stored.nm+", was kept automatically in "+(SB_KEPT.includes(k)?"a kept slot":"slot "+k)+". Find it under Load career.";
+   SB.keptNote=lost?"The newer autosave of "+stored.nm+" ("+stored.when+") was kept automatically"+(SB_KEPT.includes(k)?"":" in slot "+k)+". Find it under Load career."
+    :"Your earlier career, "+stored.nm+", was kept automatically"+(SB_KEPT.includes(k)?"":" in slot "+k)+". Find it under Load career.";
    if(lost)SBNewerAuto.delete(career);
    return k;
   }catch(e){if(e&&e.name==="SaveExists")continue;throw Object.assign(Error("keep failed"),{name:"SaveKeepError",cause:e})}

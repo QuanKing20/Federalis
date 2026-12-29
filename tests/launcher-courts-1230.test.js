@@ -20,7 +20,7 @@ const sue = (p, own) => p.evaluate(own => {
 }, own);
 const caseText = p => p.evaluate(() => { render(); return [...document.querySelectorAll(".judicial-case")].find(a => a.textContent.includes("Fair Pay Act")).querySelector(".ct-eff").textContent; });
 
-test("every judge sits beside the heading that names their philosophy, once each, at every window size", async () => {
+test("every judge sits under the heading that names their philosophy, all in one row, once each, at every window size", async () => {
   for (const [w, h] of [[1440, 900], [1280, 720], [960, 600]]) {
     const p = await court(w, h);
     for (const lv of ["F", "S"]) for (const vac of [0, 1]) {
@@ -31,7 +31,7 @@ test("every judge sits beside the heading that names their philosophy, once each
         for (const b of document.querySelectorAll(".bench > .judicial-band")) {
           const c = b.nextElementSibling, k = ["lib", "mid", "con", "vac"].find(x => b.classList.contains(x)), x = b.getBoundingClientRect(), y = c.getBoundingClientRect(), t = b.querySelector("span");
           got[k] = [...c.querySelectorAll(".jus h4 button")].map(e => +e.getAttribute("onclick").match(/\d+/)[0]);
-          if (+b.querySelector("strong").textContent !== c.querySelectorAll(".jus").length) bad.push(k + " count"); if (Math.abs(x.top - y.top) > 1 || x.right > y.left) bad.push(k + " not beside its judges");
+          if (+b.querySelector("strong").textContent !== c.querySelectorAll(".jus").length) bad.push(k + " count"); if (!c.querySelector(".jus")) continue; if (x.bottom > y.top + 1 || Math.abs(x.left - y.left) > 1 || Math.abs(x.right - y.right) > 1) bad.push(k + " not above its judges"); if (new Set([...c.querySelectorAll(".jus")].map(e => Math.round(e.getBoundingClientRect().top))).size !== 1) bad.push(k + " not in one row");
           if (t.getBoundingClientRect().height > 26) bad.push(k + " heading breaks"); if (y.right > main.right + 1) bad.push(k + " runs out");
         }
         const n = document.querySelectorAll(".judicial-bench .vac.jus").length; G.ct.sc[lv][1] = keep; return { want, got, bad, n };

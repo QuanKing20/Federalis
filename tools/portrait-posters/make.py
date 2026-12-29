@@ -14,6 +14,14 @@ HERE = os.path.dirname(os.path.abspath(__file__)); GAME = os.path.join(HERE, "..
 PAINTINGS = os.path.join(GAME, "assets/portraits/"); OUT = os.path.join(GAME, "assets/posters/")
 SKIN = json.load(open(os.path.join(HERE, "skin.json")))  # measured lightness (CIE L*, 0..100) of each person's face, median of seven ages
 TAG = dict(re.findall(r"(\w+):[A-Z]([lmd])", open(os.path.join(GAME, "src/castwall.js")).read()))  # the skin tone judged by eye for the menu's filters
+# Single pictures that needed a hand, as {picture: {what: value}}; why each is there: docs/research/portrait-posters.md.
+#   fold  0..1: how much of the shadow and blush in the lower face is lifted, so smile lines stay lines and do not join the mouth
+#   hair  the tone of the hair at its 5th, 30th, 60th and 90th percentile of light, for people whom only the hair color tells apart
+#   gray  areas the hair tone leaves alone, so gray temples stay gray
+#   light areas of skin that take at least the cheek's tone, for a shadow that reads as a smudge
+#   cut   areas (x,y points in the 480x600 picture) that are not the person: wall, a stray strip
+#   ink   areas that take the darkest tone, for a scrap of hand or cuff at the edge of the picture that reads as a hole
+FIX = json.load(open(os.path.join(HERE, "fix.json")))
 # Four tones, dark to light, then the background. The same numbers are in PP_PAL (src/posters.js); tests/posters.test.js compares them.
 PAL = dict(D=["#0e243e", "#2c5c86", "#9dbccc", "#f0e6d6", "#c6d3d3"], R=["#381218", "#9c2c2c", "#e09e86", "#f3ead6", "#e5cdb7"], N=["#26222e", "#605468", "#b0a4a0", "#f2ead8", "#d6d0c6"])
 WORK = "."
@@ -40,16 +48,37 @@ def matte(im,m='lite',g=1.0,size=1024):
 
 # ---- tones
 _d=None
-def face(im):
+def face(im,mouth=False):
     global _d
     if _d is None:_d=cv2.FaceDetectorYN.create(os.path.join(WORK,'m','yunet.onnx'),'',(320,320),.5)
     h,w=im.shape[:2];_d.setInputSize((w,h));_,f=_d.detect((255*(im/255.)**.7).astype(np.uint8))
     if f is None:return None
-    f=max(f,key=lambda q:q[2]*q[3]);return [int(v) for v in f[:4]]
+    f=max(f,key=lambda q:q[2]*q[3])
+    if mouth:return [float(v) for v in f[10:14]]  # its two corners
+    return [int(v) for v in f[:4]]
 def skin_tone(L,tag):
     # where the middle and the lit side of the face land on the 0..1 tone scale: measured skin lightness, steadied by the tone judged by eye
     k=.5*L+.5*{'l':57,'m':51,'d':42}[tag]
     return dict(vm=float(np.interp(k,[40,51,58],[.37,.47,.56])),vh=float(np.interp(k,[40,51,58],[.62,.76,.85])))
+def unfold(im,v,a,f,k):
+    """lift broad shadow between the eyes and the chin towards the tone of the cheek, but keep what is thin (folds) or is the mouth"""
+    x,y,fw,fh=f;h,w=v.shape;Y,X=np.mgrid[:h,:w].astype(np.float32);cx,cy=x+fw/2,y+fh*.76
+    r=((X-cx)/(fw*.44))**2+((Y-cy)/(fh*.24))**2;m=np.clip((1.15-r)*3,0,1)
+    x1,y1,x2,y2=face(im,True);mw=abs(x2-x1);mo=((X-(x1+x2)/2)/(mw*.56))**2+((Y-(y1+y2)/2-(X-(x1+x2)/2)*(y2-y1)/max(mw,1))/(mw*.24))**2;m*=np.clip((mo-1)*2,0,1)
+    m*=np.clip(cv2.distanceTransform((a>.5).astype(np.uint8),cv2.DIST_L2,5)/10-.6,0,1)  # the outline of the face stays
+    b=cv2.GaussianBlur(v,(0,0),fw*.045);t=np.maximum(b,np.percentile(v[r<1],60))
+    return v+m*k*(t-b),1-.6*k*m
+def hair(im,a,f):
+    """mask of the hair, found from the picture's own colors, starting at the top of the head"""
+    x,y,fw,fh=f;h,w=im.shape[:2];g=np.full((h,w),cv2.GC_PR_FGD,np.uint8);g[a<.5]=cv2.GC_BGD;g[int(y+fh*.95):]=cv2.GC_BGD
+    c=np.zeros((h,w),np.uint8);cv2.ellipse(c,(x+fw//2,y+int(fh*.6)),(int(fw*.42),int(fh*.42)),0,0,360,1,-1);g[c>0]=cv2.GC_BGD
+    top=np.zeros((h,w),bool);top[:max(1,int(y-fh*.02))]=True;g[top&(a>.8)]=cv2.GC_FGD
+    cv2.setRNGSeed(1);cv2.grabCut(im,g,None,np.zeros((1,65)),np.zeros((1,65)),6,cv2.GC_INIT_WITH_MASK)
+    return (g==cv2.GC_FGD)|(g==cv2.GC_PR_FGD)
+def area(shape,L,soft):
+    m=np.zeros(shape,np.float32)
+    for c in L:cv2.fillPoly(m,[np.array(c,np.int32)],1)
+    return cv2.GaussianBlur(m,(0,0),soft)
 def level(im,a,P):
     """gray 0..3 tone index picture (float) for a 480x600 BGR painting and its matte"""
     h,w=im.shape[:2];L=cv2.cvtColor(im,cv2.COLOR_BGR2LAB)[...,0].astype(np.float32)
@@ -62,11 +91,16 @@ def level(im,a,P):
     v=np.interp(L,[lo,lo+(mid-lo)*.5,mid,hi,255],[0,min(P["dk"],P["vm"]-.1),P['vm'],P['vh'],1.05]).astype(np.float32)
     # hair and clothes keep a little more of their middle tone than the face, as in the approved samples
     w=cv2.GaussianBlur(m.astype(np.float32),(0,0),8);u=np.interp(L,[lo,lo+(mid-lo)*.5,mid,hi,255],[0,min(P["do"],P["vm"]-.09),P['vm'],P['vh'],1.05]).astype(np.float32);v=v*w+u*(1-w)
+    if P.get('fold'):v,calm=unfold(im,v,a,f,P['fold'])
+    if P.get('light'):k=area(L.shape,P['light'],2);v=v*(1-k)+np.maximum(v,.58)*k
+    for c in P.get('ink',[]):v[cv2.fillPoly(np.zeros((h,v.shape[1]),np.uint8),[np.array(c,np.int32)],1)>0]=0
+    if P.get('hair'):
+        H=hair(im,a,f);k=cv2.GaussianBlur(H.astype(np.float32),(0,0),2.5)*(1-area(L.shape,P.get('gray',[]),3));v=v*(1-k)+k*np.interp(L,np.percentile(L[H],[0,5,30,60,90,100]),[0]+P['hair']+[1.05]).astype(np.float32)
     s=cv2.bilateralFilter(v,0,P['bs'],P['bd'])
     base=cv2.GaussianBlur(v,(0,0),P['ds'])
     det=np.clip(cv2.GaussianBlur(v,(0,0),1.0)-base,-.3,.3)
     face_w=cv2.GaussianBlur(m.astype(np.float32),(0,0),14)
-    return s+det*(P['kf']*face_w+P['kh']*(1-face_w)),f
+    return s+det*(P['kf']*face_w+P['kh']*(1-face_w))*(calm if P.get('fold') else 1),f
 T0=dict(vh=.85,do=.38,dk=.27,pm=45,ph=88,vm=.56,bs=.12,bd=3,ds=9,kf=.9,kh=1.1,t=(.27,.47,.66))
 def poster(im,a,P=T0,S=2):
     """returns index image 0..3 as smooth gray (0,85,170,255) and alpha, 480x600"""
@@ -114,7 +148,9 @@ _F="".join(_filter(k,x) for k in "DRN" for x in (0,1))
 _S="rect{fill:%s}image{filter:url(#n)}"%PAL["N"][4]+"".join("#%s:target~rect{fill:%s}#%s:target~image{filter:url(#%s)}"%(i,PAL[i[0]][4],i,i.lower()) for i in IDS if i!="N")
 def wrap(b):return '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 480 600"><style>%s</style>%s%s<rect width="480" height="600"/><image width="480" height="600" href="data:image/webp;base64,%s"/></svg>\n'%(_S,_F,''.join('<g id="%s"/>'%i for i in IDS),base64.b64encode(b).decode())
 def make(n):
-    cv2.setNumThreads(1);i=n[:-1];g,a=poster(painting(n),whole(cutout(n)),dict(T0,**skin_tone(SKIN[i],TAG[i])))
+    cv2.setNumThreads(1);i=n[:-1];x=FIX.get(n,{});a=cutout(n)
+    for c in x.get('cut',[]):a=np.where(cv2.fillPoly(np.zeros(a.shape,np.uint8),[np.array(c,np.int32)],1)>0,0,a)
+    g,a=poster(painting(n),whole(a),dict(T0,**skin_tone(SKIN[i],TAG[i]),**{k:x[k] for k in ('fold','hair','ink','gray','light') if k in x}))
     s=wrap(webp(g,a));open(OUT+n+'.svg','w',newline='\n').write(s);return len(s)
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('--work',required=True);ap.add_argument('names',nargs='*');o=ap.parse_args();WORK=o.work

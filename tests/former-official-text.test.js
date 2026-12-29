@@ -19,5 +19,5 @@ test("History heading for a former official names no current job approval",()=>{
 });
 test("trail buttons use plain sentences, not arrows",()=>{
  const fs=require("fs");const s=fs.readFileSync(path.join(__dirname,"..","desktop-preview","src","raceview.js"),"utf8");
- assert.ok(!/Visit -> |\+\$\{[^}]*\} ground/.test(s));assert.ok(/raises coverage to/.test(s));
+ assert.ok(!/Visit -> |\+\$\{[^}]*\} ground/.test(s));assert.ok(/reach \$\{Math\.round/.test(s));
 });

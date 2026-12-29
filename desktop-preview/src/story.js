@@ -68,7 +68,7 @@ function sxStage(s,n){sxRetire(s,"The situation moved to a new stage.");s.stg=n;
 let sxActing=null;
 function sxResolveChoice(s,T,oid){const previous=sxActing;sxActing=s;try{return T.act(s,oid)}finally{sxActing=previous}}
 function sxEnd(s,t){if(!s.open)return;s.open=0;s.end=G.n.q;if(t)sxLog(s,t);const X=G.sx,you=s.act.length+(sxActing===s?1:0);X.hist.unshift({id:s.id,k:s.k,q:s.q,end:G.n.q,sc:s.sc,t:s.t,out:t||"",you,actors:sxCastKeys(s.cast)});if(s.t&&s.sc)alog("crisis",`${sn(s.sc)}: ${s.t}${t?" — "+t:""}`,{w:you?2:1,st:s.sc,ids:you?[0]:[]});if(X.hist.length>40)X.hist.pop();
- s.pend=0;delete s.askId;sxRetire(s,s.t?`“${s.t}” closed: ${t||"the story ended."}`:(t||"Overtaken by events."))}
+ s.pend=0;delete s.askId;sxRetire(s,s.t?`${/“/.test(s.t)?s.t:`“${s.t}”`} closed: ${t||"the story ended."}`:(t||"Overtaken by events."))}
 // the three outlets report each development in their own way; interest depends on theme, region and their investigative priorities
 function sxCover(s,h,d,her,dis){const X=G.sx,lean=G.S[s.sc]?G.S[s.sc].lean:0;news(h,d);
  for(const o of["led","her","dis"]){const w=(OUTX[o].w[s.k]||1)*(o=="her"?1+Math.max(0,lean)/60:o=="dis"?1+Math.max(0,-lean)/60:1)*(s.sc==G.home?1.3:1);if(hn(s.id*7+G.n.q,o.length+s.stg)>.42*w+.25&&o!="led")continue;
@@ -84,12 +84,14 @@ function sxAskOf(s){const T=STY[s.k];if(!T||typeof T.ask!=="function")return nul
 //  read    - nothing to decide; the file is a briefing (or an investigation for integrity cases)
 //  outcome - the story is over
 function sxLiveAsk(s){if(!s.open||!s.pend||s.sc!=G.home||s.due<G.n.q)return null;const a=sxAskOf(s);return a&&a.opts.some(o=>!o.lock)?a:null}
+// The stamp on a file nobody can act on: a matter that has been settled, or given up on, is not "developing".
+function sxStamp(s){const d=s.d||{};return d.res||d.win?"DECIDED":s.k=="con"&&s.stg>0?"IN THE PAPERS":"DEVELOPING"}
 function sxStatus(s){if(!s.open)return{k:"outcome",lbl:"View outcome",stamp:"CLOSED"};
  const a=sxLiveAsk(s);if(a&&s.k=="out"&&!s.loud)return{k:"read",a,left:0,lbl:"Open your desk",stamp:s.plan?"PLAN UNDER WAY":"NO PLAN"};
- if(a){const left=s.due-G.n.q;return{k:"decide",a,left,lbl:left<=0?"Decide now":"Review decision",stamp:s.urg?"BREAKING":"DEVELOPING"}}
- if(s.sc!=G.home)return{k:"read",lbl:"Read briefing",stamp:"DEVELOPING"};
+ if(a){const left=s.due-G.n.q;return{k:"decide",a,left,lbl:left<=0?"Decide now":"Review decision",stamp:s.urg?"BREAKING":"YOUR CHOICE"}}
+ if(s.sc!=G.home)return{k:"read",lbl:"Read briefing",stamp:sxStamp(s)};
  if(s.acted||s.act.some(x=>x.q==G.n.q))return{k:"wait",lbl:"Awaiting response",stamp:"AWAITING RESPONSE"};
- return{k:"read",lbl:s.k=="cor"?"View investigation":"Read briefing",stamp:"DEVELOPING"}}
+ return{k:"read",lbl:s.k=="cor"?"View investigation":"Read briefing",stamp:sxStamp(s)}}
 // A decision you put off (chose to wait, or let the deadline pass) comes back with a line saying so and what has been recorded since,
 // so it is never the same text twice. Reads the story log only.
 function sxReturn(s){const la=s.la;if(!la||la.stg!==s.stg)return"";
@@ -139,7 +141,7 @@ function sxInbox(it,oid,done,actor){const s=G.sx.st.find(x=>x.id==it.sid);
  if(it.st==="open"&&!(s.open&&s.pend))done(r||"Decision closed.")}
 function sxExpire(it){const s=G.sx.st.find(x=>x.id==it.sid);if(!sxReceiptMatches(s,it)){it.res=it.res||"This decision is no longer current.";return}
  s.pend=0;delete s.askId;if(G.sx.halt&&G.sx.halt.sid==s.id)G.sx.halt=null;
- if(s.acted){it.res=`You acted on “${s.t||"the story"}”, then let the rest of the deadline pass.`;return}s.ign++;const T=STY[s.k];const r=T&&T.auto?T.auto(s):"";if(s.k!="out")sxLog(s,"You let the moment pass"+(r?": "+r:"."),1);it.res=`You let the moment pass${s.t?` on “${s.t}”`: ""}. ${r||"The matter went forward without you."}`}
+ if(s.acted){it.res=`You acted on “${s.t||"the story"}”, then let the rest of the deadline pass.`;return}s.ign++;const T=STY[s.k];const r=T&&T.auto?T.auto(s):"";if(s.k!="out")sxLog(s,"You let the moment pass"+(r?": "+r.replace(/^The /,"the "):"."),1);it.res=`You let the moment pass${s.t?` on “${s.t}”`: ""}. ${r||"The matter went forward without you."}`}
 // ---- the quarterly tick
 function sxTick(){sxInit();return sxRng(sxTick0)}
 function sxTick0(){const X=G.sx;X.halt=null;if(typeof pfAssign=="function")pfAssign();const q=G.n.q;
@@ -184,7 +186,7 @@ function govTick(){const X=G.sx,q=G.n.q;for(const st in X.gv){const m=who(X.gv[s
    if(lose||term||up||vac){const old=m.nm,p=!up&&!vac&&lose?(m.p=="D"?"R":"D"):m.p;if(up){chron(m,"Left the governorship of "+sn(st)+" for higher office")}else{m.out={q,how:vac?"resigned":lose?"defeated":"retired"};delete m.now;chron(m,vac?"Resigned the governorship":lose?"Lost the governorship":"Left the governorship")}const n=Object.assign(sxPerson(s.lean,p),{now:"Governor of "+st,st,hi:2,gv:1,ap:55,yrs:0,gq:q+16,cmp:.5,tr:0});lifeSet(generationMember(n,"GOV"),lifeMin("GOV",st));G.pool[n.id]=n;X.gv[st]=n.id;chron(n,vac?`Took over as governor of ${st}`:`Elected governor of ${st}`);
     alog('state',vac?`${n.nm} (${n.p}) takes over as governor of ${sn(st)} after ${old} resigned.`:`${n.nm} (${n.p}) is elected governor of ${sn(st)}${lose&&!up?`, ousting ${old}`:`, succeeding ${old}`}.`,{w:2,st,ids:[n.id,m.id]});{const flip=n.p!==m.p,ouster=lose&&!up&&!vac,party=n.p=="D"?"Democrats":"Republicans",ttl=vac?`${n.nm} becomes governor of ${sn(st)}`:ouster&&flip?`${n.nm} ousts Gov. ${m.nm} in ${sn(st)}`:flip?`${party} win the open governorship of ${sn(st)}`:ouster?`${n.nm} replaces Gov. ${m.nm} in ${sn(st)}, same party`:`${n.nm} elected governor of ${sn(st)}`;
     // Fifty governors' races would otherwise fill the news every four years: report the home state, party flips and ousters; the almanac (alog above) records every one.
-    if(st===G.home||flip||ouster||vac)news(ttl,`${vac?`${old} resigned`:lose&&!up?`${old} lost with ${Math.round(m.ap)}% approval`:up?`${old} left for higher office`:`${old} stepped aside`}; ${n.p=="D"?"Democrat":"Republican"} ${n.nm} takes over a state with ${f1(s.u)}% unemployment and a home costs ${f1(s.h)} years of income.`,undefined,n)}}
+    if(st===G.home||flip||ouster||vac)news(ttl,`${vac?`${old} resigned`:lose&&!up?`${old} lost with ${Math.round(m.ap)}% approval`:up?`${old} left for higher office`:`${old} stepped aside`}; ${n.p=="D"?"Democrat":"Republican"} ${n.nm} takes over a state where unemployment is ${f1(s.u)}% and a home costs ${f1(s.h)} years of income.`,undefined,n)}}
    else{m.tr=(m.tr||0)+1;m.gq=q+16;alog('state',`Gov. ${m.nm} (${m.p}) wins another term in ${sn(st)}.`,{w:1,st,ids:[m.id]});if(st===G.home||m.ap>=62||m.ap<46)news(m.ap>=62&&st!==G.home?`${m.nm} wins re-election in ${sn(st)} by a wide margin`:m.ap<46&&st!==G.home?`${m.nm} survives in ${sn(st)}`:`${m.nm} wins another term in ${sn(st)}`,`The governor was returned with ${Math.round(m.ap)}% approval${m.ap<46?", a narrow escape":""}, helped by ${s.u<5?"a tight job market":"a divided opposition"}.`,undefined,m)}}
   // a governor's quarter: agendas are in almanac.js (alAgenda); here only the reaction to the White House
   // A governor does not make the same attack on the White House every year: at most once every eight quarters.
@@ -209,3 +211,5 @@ function chrTick(){const ch=pch();if(!ch||!G.cm[ch]||!G.ld[ch])return;const X=G.
   for(const id of C.mem){const m=who(id);if(m&&m.p==ld.maj&&!cand.includes(id)&&cand.length<3&&!m.P)cand.push(id)}if(!cand.includes(0))cand.push(0);
   const old=prev!=null?who(prev):null,s=sxMake("chr",G.home,{c:{k:"p",id:cand.find(i=>i!=0)||0}},{ch,cid:C.id,cm:C.nm,cand:cand.slice(0,4),sup:{},work:0},`The ${C.nm} chair is open${old&&!members(ch).includes(old)?`: ${old.nm} is gone`:""}. The majority members on the committee decide who gets the gavel.`);
   s.t=STY.chr.title(s);sxLog(s,`${cand.slice(0,4).map(i=>(who(i)||{}).nm).join(", ")} are in the running.`);news(`Race for ${C.nm} chair opens`,`${andList(cand.slice(0,4).map(i=>(who(i)||{}).nm))} want the gavel in the ${CHN[ch]}.`)}}
+// Someone who never held office is starting out, not rebuilding: the label of the out-of-office file follows the career.
+Object.defineProperty(SXC.out,2,{get:()=>typeof G!=="undefined"&&G&&G.me&&G.me.cit&&!G.me.held?"Getting started":"Rebuilding",configurable:true});

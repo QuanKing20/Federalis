@@ -248,7 +248,7 @@ const LGX = (() => {
       <div><dt>Seats</dt><dd><b>${st.M.length}</b><small>${st.d} D · ${st.M.length - st.d} R</small></dd></div>
       <div><dt>Majority</dt><dd><b>${need(st.ch)}</b><small>of ${st.M.length} seats</small></dd></div>
       ${st.ch === "USS" ? `<div><dt>To end debate</dt><dd><b>60</b><small>Yeas, called cloture</small></dd></div>` : ""}
-      <div><dt>${p && p.committee ? "Next committee vote" : "Next floor vote"}</dt><dd><b>${p ? p.y : "—"}</b><small>${p ? `likely Yea on the ${E(tn)}. It needs ${p.need}.` : "no bill in focus"}</small></dd></div>
+      <div><dt>${p && p.committee ? "Next committee vote" : "Next floor vote"}</dt><dd><b>${p ? p.y : "—"}</b><small>${p ? `likely Yea on ${b.sp && b.sp.id === 0 && !b.req ? "your bill" : "the " + E(tn)}. It needs ${p.need}.` : "no bill in focus"}</small></dd></div>
       ${st.mine ? `<div><dt>Your schedule</dt><dd><b>${slots()}</b><small>slot${slots() === 1 ? "" : "s"} left this quarter</small></dd></div>` : ""}
     </dl>`;
   }
@@ -416,7 +416,7 @@ const LGX = (() => {
   function routinePanel(st, variant) {
     const other = otherBills(st);
     return `<details class="lgx-routine" data-ch="${E(st.ch)}" ontoggle="LGX.openRoutine(this)">
-      <summary><span>Routine business in the ${E(CHN[st.ch])}</span><small>${other.length} bill${other.length === 1 ? "" : "s"} handled by the chamber · open for voting, amendments and records</small></summary>
+      <summary><span>Routine business in the ${E(CHN[st.ch])}</span><small>${other.length} bill${other.length === 1 ? "" : "s"} handled by the chamber · ${st.mine ? "open to vote, amend or read the record" : "open to read the record"}</small></summary>
       <div class="lgx-cards" data-lgx-body></div>
     </details>`;
   }
@@ -447,7 +447,7 @@ const LGX = (() => {
     const icH = typeof ic === "function" ? ic("chamber", 30) : "";
     return `<header class="lgx-a-mast">
       <div class="lgx-a-top"><span>${fed(st.ch) ? "Congress · Washington, D.C." : "Legislature · " + E(place())}</span><span>${E(qlabSafe(G.n.q))}</span></div>
-      <div class="lgx-a-head"><div><h1>${E(CHN[st.ch])}</h1><p class="lgx-a-desc">${st.M.length} seats · ${E(maj)} majority ${hi}–${lo} · ${billsIn(st.ch).length} bill${billsIn(st.ch).length === 1 ? "" : "s"} before the chamber · ${st.records.length} roll call${st.records.length === 1 ? "" : "s"} recorded</p></div><div class="lgx-a-seal" aria-hidden="true">${icH}</div></div>
+      <div class="lgx-a-head"><div><h1>${E(CHN[st.ch])}</h1><p class="lgx-a-desc">${st.M.length} seats · ${E(maj)} majority ${hi}–${lo} · ${billsIn(st.ch).length} bill${billsIn(st.ch).length === 1 ? "" : "s"} before the chamber · ${st.records.length ? `<button type="button" class="lnk lgx-tolast" onclick="document.querySelector('.lgx-division')?.scrollIntoView({block:'center'})">${st.records.length} roll call${st.records.length === 1 ? "" : "s"}: see the last vote</button>` : "no roll calls yet"}</p></div><div class="lgx-a-seal" aria-hidden="true">${icH}</div></div>
       ${chamberTabs(st)}
       ${st.mine ? "" : `<p class="lgx-visitor">${E(membershipLine(st))}</p>`}
     </header>`;

@@ -31,6 +31,6 @@ test("the executive record separates bills awaiting signature", { skip: pw ? fal
     await p.locator(".rail nav").getByRole("button", { name: "Executive", exact: true }).first().click(); await p.waitForTimeout(400);
     const ex = await p.evaluate(() => document.querySelector("#main-content").innerText);
     assert.doesNotMatch(ex, /Education Funding ActClinic Access Act|Clinic Access ActEducation Funding Act/, "bill titles run together");
-    assert.match(ex, /Education Funding Act; Clinic Access Act|Clinic Access Act; Education Funding Act/);
+    for (const t of ["Education Funding Act", "Clinic Access Act"]) assert.match(ex, new RegExp("(^|\\n|; )" + t + "(\\n|;|$)", "m"), t + " stands on its own, on its signing sheet or in a list");
   } finally { await b.close(); }
 });

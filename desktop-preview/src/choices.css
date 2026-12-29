@@ -150,5 +150,6 @@ body.rm #main-content#main-content .chr>*{animation:none}
 #main-content#main-content .office-ask .opts:has(>.chx){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:14px 0 0}
 #main-content#main-content .office-ask .opts:has(>.chx)>.chx{max-width:none}
 #main-content#main-content .office-ask .opts:has(>.chx)>button{width:100%;max-width:none;text-align:left}
+
 /* The cost of an answer always stands on its own line under the name, whatever the length of the name (display:table above). */
 @media (max-height:760px){#main-content#main-content[data-screen="Stories"] .dec .opts>.chx>button{padding-top:7px!important;padding-bottom:3px!important}#main-content#main-content[data-screen="Stories"] .dec .chx .opt-cost{margin-top:2px!important;padding-block:0!important}#main-content#main-content[data-screen="Stories"] .dec .opts>.chx>.chx-f{padding-bottom:7px!important}}
