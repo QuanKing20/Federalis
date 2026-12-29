@@ -26,7 +26,7 @@ const prRoomH=k=>`<div class="pr-room" aria-hidden="true">${scenePaintH(k,"pr-pa
 const prAct=(label,fn,sub,cls)=>`<button type="button" class="op-act${cls?" "+cls:""}" onclick="${fn}"><span>${label}${sub?`<small>${sub}</small>`:""}</span><span aria-hidden="true">→</span></button>`;
 function prTitleH(o){const b=G?null:bestSlot(),m=G?metaOf():b&&b[1],notes=(!G&&typeof saveBrowserUnopenedH==="function"?saveBrowserUnopenedH():"")+(!G&&typeof saveBrowserElsewhereH==="function"?saveBrowserElsewhereH():"");
  const wip=MN.wip?prAct("Resume character creation","mnGo('new')",esc(NG.nm||"New candidate")+" · step "+(MN.step+1)+" of 6"):"",load=prAct(G?"Save & load":"Load career","mnGo('load')");
- const foot=`<footer class="op-foot"><button onclick="mnGo('set')">${ic("fire",17)} Settings</button><button onclick="mnExit()">${G?"Save and quit":"Exit"}</button></footer>`;
+ const foot=`<footer class="op-foot"><button onclick="mnGo('set')">${ic("gear",17)} Settings</button><button onclick="mnExit()">${G?"Save and quit":"Exit"}</button></footer>`;
  const brand=`<header class="pr-brand">${o.wings}<h1>Republic</h1>${o.switcher}</header>`;
  if(m){const facts=[m.home?esc(sn(m.home)):"",m.age?"Age "+m.age:"",m.ap!=null?m.ap+"% approval":""].filter(Boolean).join(" · ");
   return `<main class="pr-title pr-has">${prRoomH(prRoom(m.off||""))}${brand}

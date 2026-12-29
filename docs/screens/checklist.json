@@ -12,7 +12,10 @@
     "At 1280 the line that says what you do in the game is dropped",
     "Details break with a dangling dot (Democrat · 38 ·)"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "Left over: in the four ready-made life cards at the bottom, the line under the name breaks after a dangling dot (\"Republican · 56 ·\" then the state alone on the next line); only the fourth card fits on one line at 1440.",
+   "after": "screens/after/start-title-new.webp"
   },
   {
    "id": "start-title-career",
@@ -25,7 +28,10 @@
     "Settings and Save and quit are small and far from the main menu",
     "Save and quit has no icon while Settings has one"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "Left over: the bottom third of the screen (below the three menu rows, right of the portrait) is empty dark space at both sizes.",
+   "after": "screens/after/start-title-career.webp"
   },
   {
    "id": "start-settings",
@@ -40,7 +46,10 @@
     "Interface scale and Text size, and Animations and Reduce motion, overlap in purpose",
     "Description text is small for a settings page"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: wording under the title and in \"Fit large screens\" is technical for a desktop game (\"Saved in this browser\", \"wider than 1920 pixels\").",
+   "after": "screens/after/start-settings.webp"
   },
   {
    "id": "start-settings-layouts",
@@ -69,7 +78,10 @@
     "The rows are see-through, so shelves and table legs show behind them",
     "The Back button sits further left than both the logo and the page content"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the \"Back\" button at top left is not lined up with anything — it sits left of both the Republic logo above it and the content column below.",
+   "after": "screens/after/start-load-empty.webp"
   },
   {
    "id": "start-load-slots",
@@ -84,7 +96,10 @@
     "Slot 3's Save here button fills the full height of its row, with no space around it",
     "The Back button does not line up with the logo or the page content"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the Autosave row offers a \"Save here\" button like the manual slots (the in-game save panel gives autosave only \"Load\"), so it looks as if the player can overwrite the autosave.",
+   "after": "screens/after/start-load-slots.webp"
   },
   {
    "id": "start-import-error",
@@ -115,7 +130,10 @@
     "The background is a plain dark blank, unlike the painted menu screens",
     "The gold button and corners are in an older style than the flat gold buttons on the title and creation screens"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the box \"You are about to open\" does not say which slot or save date is being opened, and the button says only \"Load that save without saving\".",
+   "after": "screens/after/start-confirm-load.webp"
   },
   {
    "id": "start-confirm-replace",
@@ -128,7 +146,10 @@
     "The background is a plain dark blank, unlike the painted menu screens",
     "The gold button is in an older style than the flat gold buttons on the title screen"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the option that discards progress (\"Begin a new career without saving\") has the same quiet style as \"Export\" and \"Cancel\", so nothing warns the player.",
+   "after": "screens/after/start-confirm-replace.webp"
   },
   {
    "id": "start-new-choice",
@@ -140,7 +161,10 @@
     "The four ready-made people are the same row as on the title screen, so this page mostly repeats it",
     "Details break with a dangling dot (Republican · 56 ·)"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: at 1440 there is a large empty band in the middle of the page between the \"Create a new character\" button and the row of life cards.",
+   "after": "screens/after/start-new-choice.webp"
   },
   {
    "id": "start-busy",
@@ -204,7 +228,10 @@
     "The three skin-tone circles carry no label",
     "The same message (it ages with you for the whole career) appears both under the poster and in the bottom strip"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt and scored in the setup steps thread (draft PR 1128).",
+   "after": "screens/after/create-1-portrait.webp"
   },
   {
    "id": "create-2-identity",
@@ -217,7 +244,10 @@
     "The Suggest a name button has square corners beside a rounded name box",
     "The line under the slider mixes two ideas: the portrait ages, and starting in office or not"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt and scored in the setup steps thread (draft PR 1128).",
+   "after": "screens/after/create-2-identity.webp"
   },
   {
    "id": "create-3-politics",
@@ -231,7 +261,10 @@
     "The bottom strip wraps to three lines at 1280 and uses up space for the choices",
     "The party cards for Democrats and Republicans have near-identical text that says little"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt and scored in the setup steps thread (draft PR 1128).",
+   "after": "screens/after/create-3-politics.webp"
   },
   {
    "id": "create-4-background",
@@ -245,7 +278,10 @@
     "Accountant and auditor gives Infrastructure expertise, which does not follow from its text about numbers",
     "Tall narrow cards wrap into many short lines, and the gold line repeats the description above it"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt and scored in the setup steps thread (draft PR 1128).",
+   "after": "screens/after/create-4-background.webp"
   },
   {
    "id": "create-5-state",
@@ -260,7 +296,10 @@
     "There is an empty block under the state list on the full page",
     "The map has no key for its shades of red and blue"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt and scored in the setup steps thread (draft PR 1128). Left over: small northeastern states are hard to click on the map; the list covers it.",
+   "after": "screens/after/create-5-state.webp"
   },
   {
    "id": "create-6-review",
@@ -274,7 +313,10 @@
     "Age is written lowercase after a dot (age 47), unlike the poster",
     "Only five of the fourteen issues are shown and nothing says so"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Rebuilt and scored in the setup steps thread (draft PR 1128).",
+   "after": "screens/after/create-6-review.webp"
   },
   {
    "id": "arrival-first-day",
@@ -289,7 +331,10 @@
     "On the full page the left column is empty from Your legislation down, while the right column holds a long stack of seven panels",
     "Open the Chamber is offered twice in the first view at 1440"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: too many highlighted things compete at once — three gold buttons in the briefing, a gold \"Hire a staffer\" card below, and the green \"Advance a quarter\" — so step 1 (\"File your platform\") does not stand out as the first thing to do",
+   "after": "screens/after/arrival-first-day.webp"
   },
   {
    "id": "empty-laws",
@@ -321,7 +366,10 @@
     "The next election is stated in the white card, in the lower panel and in the bottom bar",
     "The Your record tiles look clickable but read as descriptions"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the two cream cards at top right (\"What you promised\", \"What comes next\") are half empty, with a blank lower half.",
+   "after": "screens/after/empty-history.webp"
   },
   {
    "id": "empty-draft",
@@ -353,7 +401,10 @@
     "The current page is not marked in the left list",
     "'There is no score' is said twice on the same page"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "Left over: at 1280 the left list is cut at \"Economy and public policy\" with a fade, hiding \"Screen by screen\" and \"Reference\".",
+   "after": "screens/after/guide-index.webp"
   },
   {
    "id": "guide-for-screen",
@@ -368,7 +419,10 @@
     "The page is all text, with no picture of the screen it explains",
     "'Letters from residents' is dense and hard to follow ('measured at six quarters', 'takes the case')"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: at 1440 slivers of the game behind show at the handbook's left edge (a cut-off piece of the portrait/top bar at top left, a gold fragment at bottom left).",
+   "after": "screens/after/guide-for-screen.webp"
   },
   {
    "id": "guide-long-topic",
@@ -382,7 +436,10 @@
     "The left list does not mark which page is open",
     "At 1280 the last two topic groups are hidden with no scroll hint"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: at 1440 the lower part of the cream page under the two navigation buttons is empty, and with every step closed the page reads as a bare list of headings.",
+   "after": "screens/after/guide-long-topic.webp"
   },
   {
    "id": "guide-search",
@@ -412,7 +469,10 @@
     "The unrelated walkthrough page stays open on the right",
     "At 1440 the bottom quarter of the page is blank paper"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: after a failed search the right side still shows an unrelated article (\"Walkthrough: passing your first law\"), which looks like a search result.",
+   "after": "screens/after/guide-search-empty.webp"
   },
   {
    "id": "night-opening",
@@ -476,7 +536,10 @@
     "At 1280 the bottom edge of the panel runs off the screen, though Continue is fully visible",
     "Small caption labels are about 10 px"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "Left over: the explanation paragraph under \"Final margin\" is a dense run of numbers, and it says \"5.4 points behind the poll\" when the figures shown (46.3% and 40.8%) differ by 5.5.",
+   "after": "screens/after/night-result-lost.webp"
   },
   {
    "id": "night-president-opening",
@@ -578,7 +641,10 @@
     "'Sits on Education' does not say it is a committee",
     "'Character, alignment and interest groups' hides the interesting part"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: at 1440 the bottom third of the panel is empty after \"No recorded floor votes yet.\"",
+   "after": "screens/after/pop-own-dossier.webp"
   },
   {
    "id": "pop-colleague-dossier",
@@ -592,7 +658,10 @@
     "'What she remembers about you: Nothing yet' repeats the point a third time",
     "The lower career list is plain compared with the cards above"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the same fact is said twice in a row — \"You have not dealt with Ada Mahoney yet\" in one box and \"Ada has not dealt with you\" as the big line in the next.",
+   "after": "screens/after/pop-colleague-dossier.webp"
   },
   {
    "id": "pop-other-dossier",
@@ -607,7 +676,10 @@
     "'OH SD 3' repeats 'State Senate, district 3' as a code",
     "The ally is also only initials"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: same repetition — \"You have not dealt with Imani Mbeki yet\" then \"Imani has not dealt with you\" directly below.",
+   "after": "screens/after/pop-other-dossier.webp"
   },
   {
    "id": "pop-moment-defeat",
@@ -621,7 +693,10 @@
     "Headings end in colons ('THE RESULT:') although they stand on their own line",
     "It mostly repeats the election-night result just shown"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "Left over: the painting in the header band is so dark that it reads as a murky smudge rather than a scene.",
+   "after": "screens/after/pop-moment-defeat.webp"
   },
   {
    "id": "pop-moment-law",
@@ -634,7 +709,10 @@
     "Headings end in colons although they stand on their own line",
     "The vote bar has no Yea and Nay labels"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3.5,
+   "note": "Left over: the body is thin for a career milestone — \"What changes\" and \"Who helped\" are one short line each.",
+   "after": "screens/after/pop-moment-law.webp"
   },
   {
    "id": "pop-notice",
@@ -647,7 +725,10 @@
     "The small boxed numbers beside the menu names look like counts of waiting items",
     "At 1280 the two answers on the letter are cut off by the bottom bar"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: at 1280 the three answer choices for the request are entirely below the fold; at 1440 they are cut off mid-card.",
+   "after": "screens/after/pop-notice.webp"
   },
   {
    "id": "pop-quarter-report",
@@ -675,7 +756,10 @@
     "The 9% name recognition box stretches across the full width with nothing beside it",
     "'You let the moment pass: The case sat in the queue' is awkward"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: two of the three \"What mattered\" rows start with the same phrase \"You let the moment pass:\" followed by a capital letter mid-sentence.",
+   "after": "screens/after/pop-quarter-report-loss.webp"
   },
   {
    "id": "pop-save-load",
@@ -688,7 +772,10 @@
     "'All saved careers' sits beside export and import without saying what it does",
     "The bottom third of the panel is blank at 1440"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the \"Load\" button on the autosave row is dark on dark and easy to miss.",
+   "after": "screens/after/pop-save-load.webp"
   },
   {
    "id": "office-citizen",
@@ -1555,7 +1642,10 @@
     "'Color seats by' drop-down has no arrow, so it looks like a text box",
     "Most committee chairs show initials instead of a portrait"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: 'Routine business' says it is open for voting to someone who cannot vote.",
+   "after": "screens/after/legislature-citizen.webp"
   },
   {
    "id": "legislature-organizer",
@@ -1570,7 +1660,10 @@
     "'Recorded division' is a British term; Americans say roll call vote",
     "'Routine business' strip has no arrow or button to show it opens"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: 'Routine business' says it is open for voting to someone who cannot vote.",
+   "after": "screens/after/legislature-organizer.webp"
   },
   {
    "id": "legislature-legislator",
@@ -1657,7 +1750,10 @@
     "'Latest retained roll call per bill in this chamber' is technical wording",
     "Five of six committee chairs show initials instead of a portrait"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: 435 seats are very small to click; the Speaker is also listed as a committee chair.",
+   "after": "screens/after/legislature-president.webp"
   },
   {
    "id": "chamber-senate",
@@ -1690,7 +1786,10 @@
     "'Latest retained roll call per bill in this chamber' is technical wording",
     "The 'Choose a bill (1)' box has its right edge clipped"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: two bills share a title; the header counts 7 bills and the list shows 5.",
+   "after": "screens/after/chamber-us-house.webp"
   },
   {
    "id": "chamber-whip-count",
@@ -1723,7 +1822,10 @@
     "'momentum strong' is a dim lower-case fragment beside 'Awaiting the chair.'",
     "Seating chart is pushed about 2,000 pixels down"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the three columns under the vote bar (committee, \"Who could change their mind\", \"Co-sponsors\") are dense small text, and the phrase \"has not dealt with you\" is repeated on every single person.",
+   "after": "screens/after/chamber-own-bill.webp"
   },
   {
    "id": "chamber-meeting",
@@ -2595,7 +2697,10 @@
     "The editors' note says one quarter is not a trend, but the story compares a full year",
     "The name recognition chart further down is a nearly flat line on a 0 to 100 scale in a very tall box"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: blank cream beside the Capitol notebook; the name recognition chart is a flat line near 0.",
+   "after": "screens/after/news-citizen.webp"
   },
   {
    "id": "news-president",
@@ -2608,7 +2713,10 @@
     "Blank paper under the right column on the full page",
     "Tall approval chart shows only a flat line"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: the lead story is a single short sentence with empty space under it beside the map, so the front page feels thin.",
+   "after": "screens/after/news-president.webp"
   },
   {
    "id": "news-year4",
@@ -2622,7 +2730,10 @@
     "The lead story is one sentence with a gap beneath it",
     "The state seat vote 24-7 breaks across two lines in the list"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: a one-sentence lead leaves a gap beside the photo.",
+   "after": "screens/after/news-year4.webp"
   },
   {
    "id": "press-led",
@@ -2738,7 +2849,10 @@
     "At 1280 the text and chart are cut off",
     "Blank paper under the right column on the full page"
    ],
-   "status": "to do"
+   "status": "done",
+   "final": 3,
+   "note": "Left over: opening the story shows no more text than the front page did — one sentence — so \"opening\" it gives the reader nothing new except a small facts box further down.",
+   "after": "screens/after/press-story-open.webp"
   },
   {
    "id": "press-search-empty",

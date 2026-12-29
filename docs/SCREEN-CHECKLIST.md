@@ -2,11 +2,11 @@
 
 This file is made by `node tools/qa/screens/checklist.js` from `docs/screens/checklist.json`. Change the JSON, not this file.
 
-**Done: 112 of 218 screens.** Photographed and scored: 186. Known but not photographed yet: 32. The game is not finished while any screen is open.
+**Done: 150 of 218 screens.** Photographed and scored: 186. Known but not photographed yet: 32. The game is not finished while any screen is open.
 
 Scores: 4 polished, 3 good, 2 usable but weak, 1 poor, 0 broken. The score is for the worse of 1440x900 and 1280x720. "First" is the score before any work. "Final" comes from a fresh reviewer who did not do the work. A screen is done only with an after picture and a final score of 3 or more, also when its first score was already 3.
 
-Now: 0 screens score below 1, 1 from 1 to 1.5, 50 from 2 to 2.5, 135 at 3 or more.
+Now: 0 screens score below 1, 1 from 1 to 1.5, 30 from 2 to 2.5, 155 at 3 or more.
 
 Pictures were taken through the real launcher. The new-career steps were clicked through by a script pressing the shipped buttons. The other careers were started by a script and moved forward with the game's own advance button; governor, president and U.S. senator were also put in office by the script. No whole career has been played by hand for this list yet. The Portrait to Review steps of a new career are being reworked in another piece of work and are only scored here.
 
@@ -14,22 +14,22 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 1. **Older layouts: Menu and bars, Dispatch** (1.5). The opened side menu lies on top of the page and covers the portrait, the player's name in the top bar and the start of every item in the Waiting on you list.
 2. **Start: Settings, "Other page layouts" open** (2). At 1280x720 the Back button lies over the Settings heading as the page scrolls, so the two collide.
-3. **Pop-ups: Your own file, as a legislator** (2). The player's own page is the emptiest one: a broken sentence ('public school teacher. liberal in the Mainstream Democrats.') and two career lines, then a third or more of the panel is blank.
+3. **Elections: Exploring another office** (2). After asking to explore another office, the choices are barely in view: at 1440 the cards are cut in half and at 1280 not one card can be seen.
 
 ## Start
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Title, no saved career | [before](screens/before/start-title-new.webp) | 3.5 | – | The Settings link in the bottom left uses a flame icon, which does not suggest settings. | to do |
-| Title, with a saved career | [before](screens/before/start-title-career.webp) | 3.5 | – | The Settings link in the bottom left uses a flame icon, which does not suggest settings. | to do |
-| Settings | [before](screens/before/start-settings.webp) | 2.5 | – | At 1280x720 the Back button sits on top of the panel's gold edge and crowds the heading, and it touches the panel corner at 1440. | to do |
+| Title, no saved career | [before](screens/before/start-title-new.webp) · [after](screens/after/start-title-new.webp) | 3.5 | 3.5 | Left over: in the four ready-made life cards at the bottom, the line under the name breaks after a dangling dot ("Republican · 56 ·" then the state alone on the next line); only the fourth card fits on one line at 1440. | done |
+| Title, with a saved career | [before](screens/before/start-title-career.webp) · [after](screens/after/start-title-career.webp) | 3.5 | 3.5 | Left over: the bottom third of the screen (below the three menu rows, right of the portrait) is empty dark space at both sizes. | done |
+| Settings | [before](screens/before/start-settings.webp) · [after](screens/after/start-settings.webp) | 2.5 | 3 | Left over: wording under the title and in "Fit large screens" is technical for a desktop game ("Saved in this browser", "wider than 1920 pixels"). | done |
 | Settings, "Other page layouts" open | [before](screens/before/start-settings-layouts.webp) | 2 | – | At 1280x720 the Back button lies over the Settings heading as the page scrolls, so the two collide. | to do |
-| Load career, nothing saved | [before](screens/before/start-load-empty.webp) | 2.5 | – | With no saves the page is just four empty rows; nothing says there are no careers yet and there is no button to start one. | to do |
-| Load career, with saves | [before](screens/before/start-load-slots.webp) | 2.5 | – | At 1280x720 the Export and Import buttons are cut to thin outlines at the bottom edge, with no text visible. | to do |
+| Load career, nothing saved | [before](screens/before/start-load-empty.webp) · [after](screens/after/start-load-empty.webp) | 2.5 | 3 | Left over: the "Back" button at top left is not lined up with anything — it sits left of both the Republic logo above it and the content column below. | done |
+| Load career, with saves | [before](screens/before/start-load-slots.webp) · [after](screens/after/start-load-slots.webp) | 2.5 | 3 | Left over: the Autosave row offers a "Save here" button like the manual slots (the in-game save panel gives autosave only "Load"), so it looks as if the player can overwrite the autosave. | done |
 | Load career, a file that cannot be read | [before](screens/before/start-import-error.webp) · [after](screens/after/start-import-error.webp) | 1 | 3 | The error now stands at the top in a red box: which file, that the open career is safe, what to choose, and a button for it. Save times show the hour. Left over: in a low window the last slot is cut. | done |
-| Question before loading over a running career | [before](screens/before/start-confirm-load.webp) | 2.5 | – | The three-line explanation about autosave slot A and free slots is hard to follow, just when the player needs a clear warning. | to do |
-| Question before starting over a running career | [before](screens/before/start-confirm-replace.webp) | 2.5 | – | The three-line explanation about autosave slot A and free slots is confusing: it says the career goes away and also that it is kept automatically. | to do |
-| New career, reuse your last character or start fresh | [before](screens/before/start-new-choice.webp) | 3.5 | – | At 1440x900 there is a wide empty gap between the two main choices and the row of ready-made people. | to do |
+| Question before loading over a running career | [before](screens/before/start-confirm-load.webp) · [after](screens/after/start-confirm-load.webp) | 2.5 | 3 | Left over: the box "You are about to open" does not say which slot or save date is being opened, and the button says only "Load that save without saving". | done |
+| Question before starting over a running career | [before](screens/before/start-confirm-replace.webp) · [after](screens/after/start-confirm-replace.webp) | 2.5 | 3 | Left over: the option that discards progress ("Begin a new career without saving") has the same quiet style as "Export" and "Cancel", so nothing warns the player. | done |
+| New career, reuse your last character or start fresh | [before](screens/before/start-new-choice.webp) · [after](screens/after/start-new-choice.webp) | 3.5 | 3 | Left over: at 1440 there is a large empty band in the middle of the page between the "Create a new character" button and the row of life cards. | done |
 | "Saving your career" waiting screen | [before](screens/before/start-busy.webp) · [after](screens/after/start-busy.webp) | 1.5 | 3.5 | The room behind, your poster, one plain sentence and a bar that moves. Left over: the build number still shows in the corner. | done |
 | Goodbye screen | [before](screens/before/start-goodbye.webp) · [after](screens/after/start-goodbye.webp) | 2 | 3.5 | Shows who you were and that the career is kept. | done |
 | Designs window (Alt+G) | [before](screens/before/start-designs.webp) · [after](screens/after/start-designs.webp) | 0.5 | 3 | Rewritten in plain words, every choice explained, all choices kept. Left over: no small pictures of each choice, and nothing shows which quick choice is active. | done |
@@ -40,13 +40,13 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Step 1, Portrait | [before](screens/before/create-1-portrait.webp) | 3.5 | – | At 1280x720 the Pick for me button drops onto a line of its own, which costs height and leaves only about two rows of faces in view. | to do |
-| Step 2, Identity | [before](screens/before/create-2-identity.webp) | 3.5 | – | At 1440x900 there is a wide empty gap between the row of ages and the bottom strip. | to do |
-| Step 3, Politics | [before](screens/before/create-3-politics.webp) | 3 | – | At 1280x720 the second row of political identities is entirely hidden, so Blue Dog, Reform Democrat and Your own mix are easy to miss. | to do |
-| Step 4, Background | [before](screens/before/create-4-background.webp) | 2.5 | – | The campaign promises, a second decision on this step, are hidden below the fold: only a faded sliver of the heading shows at 1440 and nothing at 1280. | to do |
-| Step 5, Home state | [before](screens/before/create-5-state.webp) | 2.5 | – | At 1280x720 the map is cut in half and the state list and seat choice are out of sight, so the main task of picking a state looks broken off. | to do |
-| Step 6, Review | [before](screens/before/create-6-review.webp) | 3 | – | The five-step bars under each belief have no labels at either end, so the player cannot tell what the position means. | to do |
-| First day in office | [before](screens/before/arrival-first-day.webp) | 2.5 | – | The Welcome briefing takes nearly the whole first view, so at 1280x720 the desk below it (Waiting on you, the work you can start) is cut off after two lines. | to do |
+| Step 1, Portrait | [before](screens/before/create-1-portrait.webp) · [after](screens/after/create-1-portrait.webp) | 3.5 | 3 | Rebuilt and scored in the setup steps thread (draft PR 1128). | done |
+| Step 2, Identity | [before](screens/before/create-2-identity.webp) · [after](screens/after/create-2-identity.webp) | 3.5 | 3 | Rebuilt and scored in the setup steps thread (draft PR 1128). | done |
+| Step 3, Politics | [before](screens/before/create-3-politics.webp) · [after](screens/after/create-3-politics.webp) | 3 | 3 | Rebuilt and scored in the setup steps thread (draft PR 1128). | done |
+| Step 4, Background | [before](screens/before/create-4-background.webp) · [after](screens/after/create-4-background.webp) | 2.5 | 3 | Rebuilt and scored in the setup steps thread (draft PR 1128). | done |
+| Step 5, Home state | [before](screens/before/create-5-state.webp) · [after](screens/after/create-5-state.webp) | 2.5 | 3 | Rebuilt and scored in the setup steps thread (draft PR 1128). Left over: small northeastern states are hard to click on the map; the list covers it. | done |
+| Step 6, Review | [before](screens/before/create-6-review.webp) · [after](screens/after/create-6-review.webp) | 3 | 3 | Rebuilt and scored in the setup steps thread (draft PR 1128). | done |
+| First day in office | [before](screens/before/arrival-first-day.webp) · [after](screens/after/arrival-first-day.webp) | 2.5 | 3 | Left over: too many highlighted things compete at once — three gold buttons in the briefing, a gold "Hire a staffer" card below, and the green "Advance a quarter" — so step 1 ("File your platform") does not stand out as the first thing to do | done |
 
 ## Laws
 
@@ -63,7 +63,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| First quarter, nothing recorded yet | [before](screens/before/empty-history.webp) | 3 | – | At 1280x720 the four action buttons (Draft a bill and so on) are below the fold. | to do |
+| First quarter, nothing recorded yet | [before](screens/before/empty-history.webp) · [after](screens/after/empty-history.webp) | 3 | 3 | Left over: the two cream cards at top right ("What you promised", "What comes next") are half empty, with a blank lower half. | done |
 | Citizen | [before](screens/before/history-citizen.webp) · [after](screens/after/history-citizen.webp) | 2 | 3 | A private citizen is offered Draft a bill. | done |
 | Legislator | [before](screens/before/history-legislator.webp) · [after](screens/after/history-legislator.webp) | 3 | 3 | Two paper cards are half blank. | done |
 | Governor | [before](screens/before/history-governor.webp) · [after](screens/after/history-governor.webp) | 3 | 3 | Two paper cards are half blank. | done |
@@ -92,11 +92,11 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| First page | [before](screens/before/guide-index.webp) | 3 | – | At 1280x720 the second row of question cards is cut at the bottom edge and the last two topic groups in the left list are hidden with no scroll hint. | to do |
-| Opened from a screen | [before](screens/before/guide-for-screen.webp) | 2.5 | – | At 1280x720 the left topic list shows no sign of which page is open: the open 'Screen by screen > Office' entry is below the visible list and nothing hints that the list scrolls. | to do |
-| A long topic | [before](screens/before/guide-long-topic.webp) | 2.5 | – | The walkthrough opens as six closed bars with no explanation showing, so the page looks empty and the player must click six times to read it. | to do |
+| First page | [before](screens/before/guide-index.webp) · [after](screens/after/guide-index.webp) | 3 | 3.5 | Left over: at 1280 the left list is cut at "Economy and public policy" with a fade, hiding "Screen by screen" and "Reference". | done |
+| Opened from a screen | [before](screens/before/guide-for-screen.webp) · [after](screens/after/guide-for-screen.webp) | 2.5 | 3 | Left over: at 1440 slivers of the game behind show at the handbook's left edge (a cut-off piece of the portrait/top bar at top left, a gold fragment at bottom left). | done |
+| A long topic | [before](screens/before/guide-long-topic.webp) · [after](screens/after/guide-long-topic.webp) | 2.5 | 3 | Left over: at 1440 the lower part of the cream page under the two navigation buttons is empty, and with every step closed the page reads as a bare list of headings. | done |
 | Search with a result | [before](screens/before/guide-search.webp) · [after](screens/after/guide-search.webp) | 2 | 3 | The hit is marked in the list and in the topic. | done |
-| Search with no result | [before](screens/before/guide-search-empty.webp) | 2.5 | – | The no-match state is three small lines above a long empty column, and the suggested words are plain text instead of buttons. | to do |
+| Search with no result | [before](screens/before/guide-search-empty.webp) · [after](screens/after/guide-search-empty.webp) | 2.5 | 3 | Left over: after a failed search the right side still shows an unrelated article ("Walkthrough: passing your first law"), which looks like a search result. | done |
 
 ## Election night
 
@@ -105,7 +105,7 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 | State race, before the first votes | [before](screens/before/night-opening.webp) · [after](screens/after/night-opening.webp) | 2 | 3 | Faces, one bar, buttons in view. | done |
 | State race, half counted | [before](screens/before/night-midway.webp) · [after](screens/after/night-midway.webp) | 2 | 3 | Faces, one bar, buttons in view. | done |
 | State race, won | [before](screens/before/night-result.webp) · [after](screens/after/night-result.webp) | 3 | 3 | Winner, shares and what comes next. | done |
-| State race, lost | [before](screens/before/night-result-lost.webp) | 3.5 | – | The poll explanation is small and dense: it says 4.8 points behind but lists changes that total only 3.3. | to do |
+| State race, lost | [before](screens/before/night-result-lost.webp) · [after](screens/after/night-result-lost.webp) | 3.5 | 3.5 | Left over: the explanation paragraph under "Final margin" is a dense run of numbers, and it says "5.4 points behind the poll" when the figures shown (46.3% and 40.8%) differ by 5.5. | done |
 | Presidential race, start | [before](screens/before/night-president-opening.webp) · [after](screens/after/night-president-opening.webp) | 2 | 3 | Every listed call adds up to the totals. | done |
 | Presidential race, half counted | [before](screens/before/night-president-midway.webp) · [after](screens/after/night-president-midway.webp) | 2 | 3 | The race to 270 reads at a glance. | done |
 | Presidential race, result | [before](screens/before/night-president-result.webp) · [after](screens/after/night-president-result.webp) | 2 | 3 | Electoral votes, closest states and what comes next. | done |
@@ -118,15 +118,15 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 |---|---|---|---|---|---|
 | Warning before you advance with open requests | [before](screens/before/pop-advance-warning.webp) · [after](screens/after/pop-advance-warning.webp) | 2 | 3 | Names the matters and says plainly what happens to each. | done |
 | Your own file, as a citizen | [before](screens/before/pop-citizen-dossier.webp) · [after](screens/after/pop-citizen-dossier.webp) | 1.5 | 3 | Says who you are, what you believe, what you promised and what to do next; nobody who never held a seat is called elected. Left over: party and wing are said twice at the top. | done |
-| Your own file, as a legislator | [before](screens/before/pop-own-dossier.webp) | 2 | – | The player's own page is the emptiest one: a broken sentence ('public school teacher. liberal in the Mainstream Democrats.') and two career lines, then a third or more of the panel is blank. | to do |
-| A colleague's file | [before](screens/before/pop-colleague-dossier.webp) | 3 | – | What the player can do is at the bottom, below the first view at both sizes, and its button shortens the bill name to 'Build 500 homes over 3 years at $2' ($200,000). | to do |
-| File of someone in another office | [before](screens/before/pop-other-dossier.webp) | 2.5 | – | With no portrait, the person is shown as an initials card ('IM' over a state shape), which looks like a placeholder beside the painted colleagues. | to do |
-| Big moment: defeat | [before](screens/before/pop-moment-defeat.webp) | 2.5 | – | 'Your term ends at the oath in January' is out of date: the screen behind already says Q1 2029 and 'Former official'. | to do |
-| Big moment: a law signed | [before](screens/before/pop-moment-law.webp) | 3.5 | – | The text under the big title is thin: one short line on what changes and one name for who helped. | to do |
-| Short notice in the corner | [before](screens/before/pop-notice.webp) | 3 | – | The notice is a plain black box with no icon or portrait, and 'They will remember it' does not say whether that is good or bad. | to do |
+| Your own file, as a legislator | [before](screens/before/pop-own-dossier.webp) · [after](screens/after/pop-own-dossier.webp) | 2 | 3 | Left over: at 1440 the bottom third of the panel is empty after "No recorded floor votes yet." | done |
+| A colleague's file | [before](screens/before/pop-colleague-dossier.webp) · [after](screens/after/pop-colleague-dossier.webp) | 3 | 3 | Left over: the same fact is said twice in a row — "You have not dealt with Ada Mahoney yet" in one box and "Ada has not dealt with you" as the big line in the next. | done |
+| File of someone in another office | [before](screens/before/pop-other-dossier.webp) · [after](screens/after/pop-other-dossier.webp) | 2.5 | 3 | Left over: same repetition — "You have not dealt with Imani Mbeki yet" then "Imani has not dealt with you" directly below. | done |
+| Big moment: defeat | [before](screens/before/pop-moment-defeat.webp) · [after](screens/after/pop-moment-defeat.webp) | 2.5 | 3.5 | Left over: the painting in the header band is so dark that it reads as a murky smudge rather than a scene. | done |
+| Big moment: a law signed | [before](screens/before/pop-moment-law.webp) · [after](screens/after/pop-moment-law.webp) | 3.5 | 3.5 | Left over: the body is thin for a career milestone — "What changes" and "Who helped" are one short line each. | done |
+| Short notice in the corner | [before](screens/before/pop-notice.webp) · [after](screens/after/pop-notice.webp) | 3 | 3 | Left over: at 1280 the three answer choices for the request are entirely below the fold; at 1440 they are cut off mid-card. | done |
 | Quarter report | [before](screens/before/pop-quarter-report.webp) | 3 | – | 'You open a campaign for the legislature' is stated under 'Your campaign' with no date, cost or next step. | to do |
-| Quarter report after losing | [before](screens/before/pop-quarter-report-loss.webp) | 2.5 | – | At 1280x720 the line '2 decisions are waiting on your desk' is hidden behind the button row, with no sign that there is more to read. | to do |
-| Save & load panel | [before](screens/before/pop-save-load.webp) | 3 | – | The three empty slots come first and the only real save, the autosave, is at the bottom. | to do |
+| Quarter report after losing | [before](screens/before/pop-quarter-report-loss.webp) · [after](screens/after/pop-quarter-report-loss.webp) | 2.5 | 3 | Left over: two of the three "What mattered" rows start with the same phrase "You let the moment pass:" followed by a capital letter mid-sentence. | done |
+| Save & load panel | [before](screens/before/pop-save-load.webp) · [after](screens/after/pop-save-load.webp) | 3 | 3 | Left over: the "Load" button on the autosave row is dark on dark and easy to miss. | done |
 | Big moment: sworn in | none | – | – |  | not photographed yet |
 | Big moment: your bill passes a chamber | none | – | – |  | not photographed yet |
 | Big moment: vetoed | none | – | – |  | not photographed yet |
@@ -227,17 +227,17 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/legislature-citizen.webp) | 3 | – | Large empty holes in the middle of the page: nothing under Leadership and below THE CHAMBER while the right column runs on for about 400 more pixels. | to do |
-| Community organizer | [before](screens/before/legislature-organizer.webp) | 3 | – | Large empty holes in the middle of the page: nothing under Leadership and below THE CHAMBER while the right column runs on for about 400 more pixels. | to do |
+| Citizen | [before](screens/before/legislature-citizen.webp) · [after](screens/after/legislature-citizen.webp) | 3 | 3 | Left over: 'Routine business' says it is open for voting to someone who cannot vote. | done |
+| Community organizer | [before](screens/before/legislature-organizer.webp) · [after](screens/after/legislature-organizer.webp) | 3 | 3 | Left over: 'Routine business' says it is open for voting to someone who cannot vote. | done |
 | Legislator | [before](screens/before/legislature-legislator.webp) · [after](screens/after/legislature-legislator.webp) | 3 | 3 | A Speaker can also chair a committee. | done |
 | Legislator, year 4 | [before](screens/before/legislature-year4.webp) · [after](screens/after/legislature-year4.webp) | 2.5 | 3 | A Speaker can also chair a committee. | done |
 | U.S. senator | [before](screens/before/legislature-senator.webp) · [after](screens/after/legislature-senator.webp) | 3 | 3 | The Vice President shows initials. | done |
 | Governor | [before](screens/before/legislature-governor.webp) · [after](screens/after/legislature-governor.webp) | 3 | 3 | Little to do here for a governor until a bill arrives. | done |
-| President | [before](screens/before/legislature-president.webp) | 2.5 | – | A very large empty hole, about 550 pixels tall and three quarters of the width, sits in the middle of the page beside the long Recorded division column. | to do |
+| President | [before](screens/before/legislature-president.webp) · [after](screens/after/legislature-president.webp) | 2.5 | 3 | Left over: 435 seats are very small to click; the Speaker is also listed as a committee chair. | done |
 | State Senate | [before](screens/before/chamber-senate.webp) · [after](screens/after/chamber-senate.webp) | 3 | 3 | Some chairs show initials. | done |
-| U.S. House | [before](screens/before/chamber-us-house.webp) | 2.5 | – | The long Recorded division column leaves a very large empty hole, about 500 pixels tall and two thirds of the width, in the middle of the page. | to do |
+| U.S. House | [before](screens/before/chamber-us-house.webp) · [after](screens/after/chamber-us-house.webp) | 2.5 | 3 | Left over: two bills share a title; the header counts 7 bills and the list shows 5. | done |
 | Seats colored by likely vote | [before](screens/before/chamber-whip-count.webp) · [after](screens/after/chamber-whip-count.webp) | 2.5 | 3 | The plan starts lower because the count comes first. | done |
-| Your own bill open | [before](screens/before/chamber-own-bill.webp) | 2.5 | – | The bill's working area is a dense wall of small gray text: member lines and bracketed explanations at about 12px crammed into three columns. | to do |
+| Your own bill open | [before](screens/before/chamber-own-bill.webp) · [after](screens/after/chamber-own-bill.webp) | 2.5 | 3 | Left over: the three columns under the vote bar (committee, "Who could change their mind", "Co-sponsors") are dense small text, and the phrase "has not dealt with you" is repeated on every single person. | done |
 | Meeting a member about your bill | [before](screens/before/chamber-meeting.webp) · [after](screens/after/chamber-meeting.webp) | 1.5 | 3 | The meeting comes first on the page: the poster, where they stand, what they said, and your answers as cards that say what each does. Left over: "Cordial" can stand over a line that says he was not pleased. | done |
 | Hearing on your bill | none | – | – |  | not photographed yet |
 | Amendment offer | none | – | – |  | not photographed yet |
@@ -301,16 +301,16 @@ Pictures were taken through the real launcher. The new-career steps were clicked
 
 | Screen | Picture | First | Final | Worst problem, or what changed | Status |
 |---|---|---|---|---|---|
-| Citizen | [before](screens/before/news-citizen.webp) | 3 | – | At 1280x720 two rows of tabs and the big nameplate push the lead story down, so its text and chart are cut off by the bottom bar. | to do |
-| President | [before](screens/before/news-president.webp) | 3 | – | At 1280x720 the header and nameplate take over half the window and the lead story is cut off mid-sentence. | to do |
-| Year 4 | [before](screens/before/news-year4.webp) | 2.5 | – | At 1280x720 the header, nameplate, tabs and search box fill the window, and the lead headline itself is cut off by the bottom bar with no story text visible. | to do |
+| Citizen | [before](screens/before/news-citizen.webp) · [after](screens/after/news-citizen.webp) | 3 | 3 | Left over: blank cream beside the Capitol notebook; the name recognition chart is a flat line near 0. | done |
+| President | [before](screens/before/news-president.webp) · [after](screens/after/news-president.webp) | 3 | 3 | Left over: the lead story is a single short sentence with empty space under it beside the map, so the front page feels thin. | done |
+| Year 4 | [before](screens/before/news-year4.webp) · [after](screens/after/news-year4.webp) | 2.5 | 3 | Left over: a one-sentence lead leaves a gap beside the photo. | done |
 | The Capitol Ledger | [before](screens/before/press-led.webp) · [after](screens/after/press-led.webp) | 3 | 3 | First column of the coverage table can be empty. | done |
 | Commonwealth Herald | [before](screens/before/press-her.webp) · [after](screens/after/press-her.webp) | 3 | 3 | The approval line is flat early on. | done |
 | The Free Dispatch | [before](screens/before/press-dis.webp) · [after](screens/after/press-dis.webp) | 3 | 3 | The approval line is flat early on. | done |
 | Your state's news | [before](screens/before/press-section-ohio.webp) · [after](screens/after/press-section-ohio.webp) | 2.5 | 3 | Few stories early in a career. | done |
 | National news | [before](screens/before/press-section-national.webp) · [after](screens/after/press-section-national.webp) | 2 | 3 | Few stories early in a career. | done |
 | All stories | [before](screens/before/press-section-all-stories.webp) · [after](screens/after/press-section-all-stories.webp) | 2.5 | 3 | Headline styles differ between wire reports. | done |
-| One story open | [before](screens/before/press-story-open.webp) | 2.5 | – | Opening a story looks almost the same as the front page: only a faint yellow highlight in the list changes, and there is no fuller article or way back. | to do |
+| One story open | [before](screens/before/press-story-open.webp) · [after](screens/after/press-story-open.webp) | 2.5 | 3 | Left over: opening the story shows no more text than the front page did — one sentence — so "opening" it gives the reader nothing new except a small facts box further down. | done |
 | Search with no result | [before](screens/before/press-search-empty.webp) · [after](screens/after/press-search-empty.webp) | 0 | 3 | Rewritten: the page names the search, says what it read and what to try, and gives one button to undo it. Left over: a strip of unrelated notes under the answer. | done |
 | Poll Watch | [before](screens/before/press-pollwatch.webp) · [after](screens/after/press-pollwatch.webp) | 2.5 | 3 | With no opponent the ballot poll says little. | done |
 | A paper on the day you lose | none | – | – |  | not photographed yet |

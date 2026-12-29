@@ -1,3 +1,12 @@
+## 2026-12-29: every screen, up to 150 of 218 (`claude/project-thread-glmreb`)
+- Start menu: an empty Load page says there are no careers yet and starts one; replacing a career shows both careers; the autosave is no longer offered as a slot to save into; Settings names the layouts really in use (it said "First design" before a page had been opened).
+- Handbook: closed sections show their first sentence, a failed search offers words to try. Notices show the person they name. Files put what you can do right after the biography, and bill titles are no longer cut at "$2".
+- Quarter report: what waits on the desk stands beside the buttons; unanswered groups share one line. A defeat opens on the result, not on an empty picture.
+- Press: an opened story shows the state it is about (governor, four figures, a way to the map) instead of the front page's polls and search; a President's front page never opens on the home state's yearly figures.
+- Own bill: the groups use the same line between leaning and undecided (0.12) as every other count, so the figures agree.
+- Reviewers' reports are kept in docs/screens/reviews/ from now on.
+- Tests: `launcher-start-popups-1229`; `banner-standard-1227` (State and Chamber have the compact head) and `bill-document-1227` (analysis beside the bill at 1280) follow the new layouts.
+
 ## 2026-12-29: every screen, up to 112 of 218 (`claude/project-thread-glmreb`)
 - Nation: six cards for the chosen state beside home, counted from the nearer end; the map is colored by rank. Press: a page is read before it is compared, the story list spans the page, and "National edition" is for a President. Chamber: plain words, a bill's own sheet ("Work on this bill") folds what is not needed now.
 - Meetings: in a small window (778 wide) the portrait stays beside the talk, small, so the answers are on screen without scrolling.

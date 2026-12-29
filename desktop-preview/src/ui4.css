@@ -4224,3 +4224,37 @@ html body .shell #main-content#main-content[data-screen="State"] .nation-metric-
 @container (max-width:700px){html body #main-content#main-content .mt2 .meeting-grid:is(.meeting-grid,#_#_#_#_){grid-template-columns:172px minmax(0,1fr)!important;padding:12px}html body #main-content#main-content .mt2 .meeting-dialogue:is(.meeting-dialogue,#_#_#_#_){padding:0 0 0 16px!important}html body #main-content#main-content .mt2 .meeting-facts:is(.meeting-facts,#_#_#_#_){grid-template-columns:repeat(2,minmax(0,1fr))!important}html body #main-content#main-content .mt2 .meeting-heading h2:is(h2,#_#_#_#_){font-size:20px!important}html body #main-content#main-content .mt2 .meeting-heading:is(.meeting-heading,#_#_#_#_){flex-wrap:nowrap;align-items:flex-start;gap:12px}html body #main-content#main-content .mt2 .meeting-response:is(.meeting-response,#_#_#_#_) h3{font-size:18px!important;margin-bottom:6px!important}html body #main-content#main-content .mt2 .meeting-response .cho>button:is(button,#_#_#_#_){min-height:0;padding:9px 13px!important;font-size:15px!important;line-height:1.3!important}}
 @media(max-width:900px){html body #main-content#main-content .mt2 .meeting-response .cho:is(.cho,#_#_#_){gap:7px 10px!important}html body #main-content#main-content .mt2 .meeting-response .cho .cv-n{margin-top:2px;line-height:1.25!important}html body #main-content#main-content .mt2 .meeting-dialogue:is(.meeting-dialogue,#_#_#_#_){max-height:calc(100dvh - 184px)}}
 @container (max-width:460px){html body #main-content#main-content .mt2 .meeting-heading:is(.meeting-heading,#_#_#_#_){flex-wrap:wrap}html body #main-content#main-content .mt2 .meeting-grid:is(.meeting-grid,#_#_#_#_){grid-template-columns:minmax(0,1fr)!important}html body #main-content#main-content .mt2 .meeting-dialogue:is(.meeting-dialogue,#_#_#_#_){padding:14px 0 0!important}html body #main-content#main-content .mt2 .meeting-portrait:is(.meeting-portrait,#_#_#_#_){max-width:172px}}
+/* Before a career is replaced: whose career it is, in the same poster and painted room as the title page; one gold button for the safe choice */
+.mn.mn-ask{background:#0a0e15}.mn-ask .pr-room:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#080c13f2,#080c13d9 60%,#080c1399)}
+html body .mn.mn-ask .pane.ask-pane:is(.pane,#_#_#_){display:grid;grid-template-columns:auto minmax(0,560px);gap:clamp(28px,4vw,64px);align-items:center;width:auto;max-width:min(1060px,94vw);background:none!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:auto;max-height:96vh}
+.ask-face :is(img,svg){display:block;width:auto!important;height:min(66vh,540px)!important;aspect-ratio:4/5;object-fit:cover;border:0!important;border-radius:6px!important;box-shadow:0 0 0 1px #f4cd8577,0 30px 70px #000c}
+html body .mn .ask-pane h2:is(h2,#_#_#_){font:400 clamp(28px,3vw,42px)/1.1 var(--serif)!important;color:#fbf3e0!important;margin:0 0 10px!important}
+.ask-pane p{font-size:16px;line-height:1.5;color:#e6e1d6;margin:0}.ask-now b{color:#ecc77c}.ask-pane [role=alert]{margin-top:10px;color:#ffb4a4}
+.ask-to{display:flex;gap:14px;align-items:center;margin:14px 0 0;padding:10px 14px;background:#10161fed;border:1px solid #ecc77c38;border-radius:10px}.ask-to :is(img,svg){border-radius:5px;flex:none}.ask-to span{display:grid;gap:1px}.ask-to small,.ask-to i{font:400 14px/1.4 var(--sans);color:#d5dae0}.ask-to b{font:400 20px/1.2 var(--serif);color:#fbf3e0}
+.ask-pane .ask-why{margin-top:14px}
+html body .mn .ask-pane button:is(button,#_#_#_){min-height:46px;font-size:16px!important}
+@media(max-width:820px){html body .mn.mn-ask .pane.ask-pane:is(.pane,#_#_#_){grid-template-columns:minmax(0,1fr)}.ask-face{display:none}}
+/* No saved careers yet */
+.load-none{padding:22px 24px;background:#10161fed;border:1px solid #ecc77c38;border-left:5px solid #ecc77c;border-radius:10px;margin-top:14px}.load-none b{font:400 26px/1.2 var(--serif);color:#fbf3e0}.load-none p{margin:6px 0 16px!important;font-size:16px!important;color:#e6e1d6!important}
+html body .mn .load-none button:is(button,#_#_#_){min-height:46px;padding:0 22px!important;font-size:16px!important}
+/* Notices show the person they name */
+html body .toasts .toast.toast-who:is(.toast,#_#_#_){display:flex!important;gap:14px;align-items:center;padding:12px 16px!important;background:#0b141ff2!important}.toast-who :is(img,svg){flex:none;border-radius:6px}
+/* Handbook: closed sections say what they hold, the topic list fades where it goes on, and suggested words are buttons */
+.g-gist{display:block;margin:3px 0 0 16px;font:400 14px/1.45 var(--sans);color:#5b5340}details[open]>summary>.g-gist{display:none}
+.g-try{display:flex;flex-wrap:wrap;gap:8px;padding:4px}html body .g-try button:is(button,#_#_#_){min-height:36px;padding:0 14px!important;font-size:14px!important}
+.gl #gl{-webkit-mask:linear-gradient(#000 calc(100% - 34px),transparent);mask:linear-gradient(#000 calc(100% - 34px),transparent);padding-bottom:34px!important}
+/* Your own bill: each group's words use the full width of the column, with its button under them */
+#main-content#main-content[data-screen="Legislature"] .ch70-work .bc .cmp-col .cmp-gate~.n>.row:is(.row,#_#_#_){display:block!important}#main-content#main-content[data-screen="Legislature"] .ch70-work .bc .cmp-col .cmp-gate~.n>.row>button:is(button,#_#_#_){margin-top:8px!important}
+/* An opened story: the state it is about */
+#main-content#main-content .mp-more:is(section,#_#_#_){background:#fffaf0!important;border:1px solid #d8c79c!important;border-left:5px solid #1c2f45!important;border-radius:10px;padding:16px 18px;margin:16px 0!important;color:#241d10}
+.mp-more h3{font:600 22px/1.2 "Republic Serif",Georgia,serif!important;margin:0 0 12px!important;color:#241d10!important}.mp-gov{display:flex;gap:12px;align-items:center;margin-bottom:12px}.mp-gov :is(img,svg){border-radius:6px;flex:none}.mp-gov span{display:grid}.mp-gov b{font:600 18px/1.25 var(--serif);color:#241d10}#main-content#main-content .mp-more small:is(small,#_#_#_){font-size:14px!important;color:#4c4230!important}
+.mp-more dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}.mp-more dl>div{background:#efe6d3;border-radius:8px;padding:10px 12px}.mp-more dt{font-size:14px;color:#4c4230}.mp-more dd{margin:2px 0 0;font:600 20px/1.2 var(--serif);color:#241d10}
+#main-content#main-content .mp-more button:is(button,#_#_#_){background:#1c2f45!important;color:#fffaf0!important;border:0!important;border-radius:8px!important;min-height:42px;padding:0 16px!important;font-size:15px!important}
+@media(max-width:1300px){.mp-more dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* When the title already says everything the bill does, the status line takes the empty place on the left */
+#main-content#main-content[data-screen="Legislature"] .ch70-work .bc:not(:has(>.bc-what))>.st:is(p,#_#_#_){grid-column:1/-1!important;margin:2px 0 6px!important}
+/* Quarter report: what waits on the desk stands beside the buttons, always in view; a single figure takes one line */
+.qr footer .qr-desk{margin:0 auto 0 0!important;align-self:center}.qr-figs:has(>.qr-fig:only-child) .qr-fig{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+/* A big moment: a last fact on its own line uses the whole line, and a defeat does not open on an empty picture */
+html body .mm .mmt:last-child:nth-child(even):not(:nth-child(2)){grid-column:1/-1}
+html body .mm[data-mood=lose] .mmh:is(.mmh,#_#_#_){height:clamp(150px,24vh,210px)!important;min-height:0!important}

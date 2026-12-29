@@ -18,11 +18,12 @@ async function go(tab,q){const browser=await chromium.launch({args:["--allow-fil
 test("every main screen uses the same banner: painted pages are compact (Press is a thin strip), others about 200px, titles 40px or larger", async () => {
   const [b, p] = await go("People");
   try {
+    // State and Chamber took the compact head of the every-screen rework (title beside the page buttons, no tall painting), like Economy, Energy and Justice before them.
     const bad = [];
     for (const t of ["People", "Draft", "Laws", "State", "News", "Courts", "Justice", "Economy", "Energy", "History", "Legislature"]) {
       await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(350);
       const r = await p.evaluate(() => { const v = document.querySelector("main.view"), h = v.querySelector("header.scene,header.economic-mast,header.cir-mast"); if (!h) return null; const T = h.querySelector("h1,h2"); return { h: h.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(T).fontSize) }; });
-      if (!r || r.h < (["Economy", "Energy", "Justice"].includes(t) ? 34 : t === "News" ? 40 : ["Draft", "Laws", "State", "Courts", "Justice", "Economy", "Energy", "History", "Legislature"].includes(t) ? 110 : 195) || r.h > (t === "People" ? 330 : 230) || r.fs < (["Economy", "Energy", "Justice"].includes(t) ? 30 : t === "News" ? 20 : 40)) bad.push(t + ":" + JSON.stringify(r));
+      if (!r || r.h < (["Economy", "Energy", "Justice"].includes(t) ? 34 : t === "News" ? 40 : t === "State" ? 45 : t === "Legislature" ? 85 : ["Draft", "Laws", "State", "Courts", "Justice", "Economy", "Energy", "History", "Legislature"].includes(t) ? 110 : 195) || r.h > (t === "People" ? 330 : 230) || r.fs < (["Economy", "Energy", "Justice", "State", "Legislature"].includes(t) ? 30 : t === "News" ? 20 : 40)) bad.push(t + ":" + JSON.stringify(r));
     }
     assert.deepEqual(bad, [], "banners differ: " + bad.join("; "));
   } finally { await b.close(); }
