@@ -1,3 +1,13 @@
+## 2026-12-29: careers, saves and a law passed by hand (`claude/project-thread-8il2eh`, PR 1171)
+- Saves: a save split objects that two places share, so a reloaded career drifted. `saveSnap()` (sim.js) is the one way to build a save; it lists shared places in `sh`, and `relinkShared` rejoins them. The browser's save worker must use `saveSnap()` too.
+- Elections: someone defending their own seat is never marked down for inexperience (`holdExp`, contest.js; docs/research/incumbents.md). `oneNameList` (util.js) keeps one list of names for an election; the worst late-career quarter fell from 1.4 to 0.2 seconds.
+- Relationships grow through years of service (`wrServe`, alliance.js; docs/research/working-ties.md).
+- A career opens on the law of January 1, 2027 (`ECOSTART`, economy.js; docs/research/state-economy-2026.md). Update that table, its note and `tests/opening-law-2027.test.js` together. Georgia's 2027 income tax rate was not announced anywhere we could open.
+- A dated floor vote holds while the firm Yeas are enough (`datedSafe`, congress.js). 40 bills: ignored 0 to 7 laws, worked 13 to 13.
+- A filed bill has one answer from its chair (`chairFiled`, drafting.js); the desk still shows odds before filing.
+- Committees of Congress carry real names (`COMN`, congress.js): use `cmName(id, chamber)`.
+- Lesson: `b.qn` is 0 in a career's first quarter. Test for null, never with `||`.
+
 ## 2026-12-29: what laws really do (`claude/project-thread-8il2eh`)
 Fifty laws were passed in matched copies of a state and compared with published evidence. Sources, figures and simplifications: docs/research/law-effects.md.
 - Minimum wage: every raise used to make the poorest poorer. Now the two lowest fifths gain, and jobs are lost mainly when the floor nears typical pay (`MWJOB`, `MWGAIN`, econ.js). `ec.mw0` is the floor at the start of the career.
