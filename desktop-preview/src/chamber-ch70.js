@@ -83,8 +83,8 @@
   const KINDS = { ms: "Milestone", law: "Law", veto: "Veto", ord: "Order", word: "Pledge", vote: "Key vote" };
   const entry = f => `<li class="ch70-ev k-${f.k}" data-kind="${f.k}"><time>${E(ql(f.q))}</time><span class="ch70-badge">${E(f.k==="word"&&f.d.startsWith("Endorsement")?"Backing":KINDS[f.k])}</span><p><b>${E(f.t)}</b>${f.d ? `<small>${E(f.d)}</small>` : ""}</p></li>`;
   function facts() {
-    const me = G.me, off = typeof OFFN === "function" ? OFFN() : "", yrs = pubYrs(), ne = nextElection(), nb = (G.bills || []).length;
-    return `${typeof cpFresh === "function" && cpFresh() ? "" : `<li>${E(off || "Public life")} · ${plural(yrs, "year")} in public life.</li>`}<li>${plural(nb, "bill is", "bills are")} before ${G.off == 2 ? "Congress" : "the legislature"}.</li>${ne ? `<li>Next election: ${E(ne)}.</li>` : ""}`;
+    const me = G.me, off = typeof OFFN === "function" ? OFFN() : "", yrs = pubYrs(), ne = nextElection(), nb = billsNow();
+    return `${typeof cpFresh === "function" && cpFresh() ? "" : `<li>${E(off || "Public life")} · ${plural(yrs, "year")} in public life.</li>`}<li>${plural(nb, "bill is", "bills are")} before ${billsFed() ? "Congress" : "the legislature"}.</li>${ne ? `<li>Next election: ${E(ne)}.</li>` : ""}`;
   }
   function emptyRecord() {
     const w = el("div", "ch70-empty");

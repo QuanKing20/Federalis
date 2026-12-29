@@ -97,10 +97,10 @@
   function sparseStories(main) {
     const quiet = main.querySelector(".story-columns > div:first-child > .c"); if (!quiet || quiet.dataset.ch59 || !/No situation/.test(quiet.textContent)) return;
     quiet.dataset.ch59 = "1"; quiet.classList.add("ch59-quiet");
-    const n = (G.bills || []).length, panel = el("div", "ch59-agenda");
+    const n = billsNow(), panel = el("div", "ch59-agenda");
     panel.append(el("h3", "", "While the file is quiet"));
     const ul = el("ul");
-    ul.append(el("li", "", n + (n === 1 ? " bill is" : " bills are") + " before the legislature. Your vote and your relationships move them."));
+    ul.append(el("li", "", n + (n === 1 ? " bill is" : " bills are") + (billsFed() ? " before Congress" : " before the legislature") + ". Your vote and your relationships move them."));
     const s = slots(); if (s) ul.append(el("li", "", s.charAt(0).toUpperCase() + s.slice(1) + "."));
     const e = nextE(); if (e) ul.append(el("li", "", "Next election: " + e + "."));
     panel.append(ul);
@@ -119,10 +119,10 @@
     const empty = cs.find(c => /No laws enacted yet/.test(c.textContent)); if (!empty || empty.dataset.ch59) return;
     empty.dataset.ch59 = "1"; empty.classList.add("ch59-lawbook-empty");
     const legend = cs.find(c => /fully supported/.test(c.textContent)); if (legend) legend.hidden = true;
-    const n = (G.bills || []).length;
+    const n = billsNow();
     empty.textContent = "";
     empty.append(el("h3", "", "The lawbook is empty"));
-    empty.append(el("p", "m", "No law is in force in your state under this career. " + n + (n === 1 ? " bill is" : " bills are") + " in the legislature now; a law appears here once one is enacted, with its provisions, measured effects and court challenges."));
+    empty.append(el("p", "m", "No law is in force in your state under this career. " + n + (n === 1 ? " bill is" : " bills are") + (billsFed() ? " in Congress" : " in the legislature") + " now; a law appears here once one is enacted, with its provisions, measured effects and court challenges."));
     const row = el("div", "ch59-actions"); row.append(goBtn("Draft a bill", "Draft"), goBtn("See bills in the Chamber", "Legislature"));
     empty.append(row);
   }

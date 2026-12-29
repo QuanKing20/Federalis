@@ -31,7 +31,7 @@
     const lead = main.querySelector(".ct-lead") || dock, old = main.querySelector(".ch63-docket-empty");
     if (!empty) { if (old) old.remove(); return; }
     if (old) return;
-    const fed = typeof CTV !== "undefined" && CTV === "F", n = ((G.S[G.home] || {}).laws || []).length, bills = (G.bills || []).filter(b => !!fed === (b.lvl === "F")).length;
+    const fed = typeof CTV !== "undefined" && CTV === "F", n = ((G.S[G.home] || {}).laws || []).length, bills = billsNow(fed);
     const box = el("div", "ch63-docket-empty");
     box.append(el("h4", "", "What can reach this court"));
     const ul = el("ul");
