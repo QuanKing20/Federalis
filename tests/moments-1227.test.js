@@ -9,6 +9,15 @@ function game(seed, q) {
   for (let i = 0; i < q; i++) run("try{G.mm=[];if(G.en)enClose();G.inbox=[];tick(1)}catch(e){}");
   return run;
 }
+// An election night with the player on the ballot. Which seeds keep an idle member in office until 2030 changes whenever the world's elections change, so the first that does is used.
+function ownNight() {
+  for (let sd = 5; sd < 25; sd++) {
+    const run = runtime(ROOT);
+    run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:${sd},ix:-40,se:"comp",nm:"Dana Whitfield",age:36,bg:"teacher",pri:["edu","hlt"],start:"office"});G.intro=0;G.inbox=[];for(let i=0;i<13;i++){G.mm=[];tick(1)}G.en=null;MN.on=0;for(let i=0;i<4&&!G.en;i++){tick(1)}`);
+    if (run('!!G.en&&G.en.D===G.me.nm&&!!G.en.R')) return run;
+  }
+  assert.fail("no career in twenty reached an election night of its own");
+}
 test("the moment card carries the player's face, every line as a tile, and a vote bar that matches the vote", () => {
   const run = game(5, 4);
   const h = run(`(()=>{G.mm=[];moment("law9001","Signed into law","Probe <b>Act</b>",[["What it does:","Lengthens the school year."],["Vote:","Passed 61 to 33."],["Next:","Takes effect next quarter."]]);return momentH()})()`);
@@ -21,8 +30,7 @@ test("the moment card carries the player's face, every line as a tile, and a vot
   assert.ok(!/mmt-bar/.test(n), "no bar where there is no vote");
 });
 test("election night shows the player's own face and the named opponent's, and the final split bar adds up to the recorded shares", () => {
-  const run = runtime(ROOT);
-  run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:5,ix:-40,se:"comp",nm:"Dana Whitfield",age:36,bg:"teacher",pri:["edu","hlt"],start:"office"});G.intro=0;G.inbox=[];for(let i=0;i<13;i++){G.mm=[];tick(1)}G.en=null;MN.on=0;for(let i=0;i<4&&!G.en;i++){tick(1)}`);
+  const run = ownNight();
   run(`globalThis.__NIGHT_VARIANT__="A"`); // the variant the shipped game starts on (install.js Preview.night)
   const live = run("nightH()");
   assert.ok(live.length > 1000, "election night drew");
@@ -40,8 +48,7 @@ test("election night shows the player's own face and the named opponent's, and t
   assert.ok(shown.some(m => Math.abs(+m[1] - mine) < 0.06), "the player's segment is the player's recorded share (" + mine.toFixed(1) + ")");
 });
 test("every segment of the final split bar names its candidate and party, in races with two or three candidates", () => {
-  const run = runtime(ROOT);
-  run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:5,ix:-40,se:"comp",nm:"Dana Whitfield",age:36,bg:"teacher",pri:["edu","hlt"],start:"office"});G.intro=0;G.inbox=[];for(let i=0;i<13;i++){G.mm=[];tick(1)}G.en=null;MN.on=0;for(let i=0;i<4&&!G.en;i++){tick(1)}`);
+  const run = ownNight();
   run(`globalThis.__NIGHT_VARIANT__="A"`);
   run("enSkip()");
   const two = run("nightH()");

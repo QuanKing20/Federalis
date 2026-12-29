@@ -144,3 +144,6 @@ html[data-ch67on] #main-content > header.scene h2 { font-size: 24px; margin: 0; 
 
 .ch67-ws .stamp { color: #e6c878 !important; border-color: #a98530 !important; opacity: 1 !important; }
 .ch67-ws .stamp.res { color: #a9d8b8 !important; border-color: #4f8a64 !important; }
+
+/* out of office: the desk that stays open while the year's plan runs */
+.ch67-extra > summary { color: var(--ink, #e8edf2); font-size: 15px; font-weight: 600; padding: 6px 0; }

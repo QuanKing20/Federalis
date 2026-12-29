@@ -49,7 +49,7 @@ test("the Chamber shows the same sheets above the seating plan, and drawing them
 });
 test("each other matter is a row: one opens at a time, by mouse and by keyboard, and its answers work", async () => {
   const p = await exec(1);
-  await p.evaluate(() => { G.bills = G.bills.filter(b => b.id < 9000); xNomAll("S"); G.inbox = []; const a = ags("S").find(x => headOf(x)); for (const i of [1, 2]) post("exec", { key: "t" + i, sub: "res", ag: a.id, l: "S", mid: headOf(a).id, t: "Matter " + i, body: "Body text " + i, why: "Reason " + i, opts: [{ id: "talk", l: "Talk (1 slot)" }, { id: "let", l: "Let them go" }] }); render(); });
+  await p.evaluate(() => { G.bills = G.bills.filter(b => b.id < 9000); xNomAll("S"); G.inbox = []; const two = ags("S").filter(x => headOf(x)); /* two officials: when one leaves, their own other matters close with them */ for (const i of [1, 2]) post("exec", { key: "t" + i, sub: "res", ag: two[i - 1].id, l: "S", mid: headOf(two[i - 1]).id, t: "Matter " + i, body: "Body text " + i, why: "Reason " + i, opts: [{ id: "talk", l: "Talk (1 slot)" }, { id: "let", l: "Let them go" }] }); render(); });
   const n = await p.locator(".xg-r > details").count(); assert.ok(n >= 2); assert.equal(await p.locator(".xg-r > details[open]").count(), 1);
   const s = p.locator(".xg-r summary", { hasText: "Matter 2" }); if (await p.locator(".xg-r > details[open]", { hasText: "Matter 2" }).count()) await s.click();
   await s.focus(); await p.keyboard.press("Enter"); await p.waitForTimeout(200);

@@ -84,8 +84,8 @@ function ngTimeline(){
  return ages.map((age,i)=>`<figure class="${i===band?"age-current":""}" ${i===band?'aria-current="true"':""}>${ngPort(104,age-NG.age,1)}<figcaption>${age}${i===6?"+":"–"+(ages[i+1]-1)}</figcaption></figure>`).join("");
 }
 // The age for a first seat belongs to the state (legAge, campaign.js). Until the Home state page the state is only a default, so the pages before it speak for every state.
-const ngSeatAge=()=>typeof legAge==="function"?legAge("seat",NG.st):MINAGE.seat,ngStKnown=()=>!!(NG.stOk||NG.prm||MN.step>3);
-const ngSeatAges=()=>{if(ngStKnown())return[ngSeatAge(),ngSeatAge()];const L=typeof LEGAGE==="object"?[21,...Object.values(LEGAGE).map(x=>x[0])]:[MINAGE.seat];return[Math.min(...L),Math.max(...L)]};
+const ngSeatAge=()=>legAge("seat",NG.st),ngStKnown=()=>!!(NG.stOk||NG.prm||MN.step>3);
+const ngSeatAges=()=>{if(ngStKnown())return[ngSeatAge(),ngSeatAge()];const L=Object.values(LEGAGE).map(x=>x[0]);return[Math.min(...L),Math.max(...L)]};
 const ngYoung=()=>NG.age<ngSeatAge();
 // Too young for a seat here: the career begins without one, and the seat comes back with the years or with another state.
 function ngFit(){if(ngYoung()&&NG.start==="office"){NG.start="citizen";NG.st0=1}else if(!ngYoung()&&NG.st0){if(NG.start==="citizen")NG.start="office";NG.st0=0}}
@@ -186,7 +186,7 @@ if(s==2){const pa=NG.pa,themes=[["Economy",[0,1,2,12]],["Society",[3,4,5,6,7,8]]
 function conH(){const row=RAW.split(",").map(a=>a.split(":")).find(a=>a[0]==NG.st)||RAW.split(",")[0].split(":"),pop=+row[1],ln=+row[2],N=SIZES[NG.st],u=URB[NG.st]||70,w=dkw(u/100),T=w.reduce((a,b)=>a+b,0),ec=ngEcon(NG.st),
   home=(effP()=="D")==(ln>0),opp=effP()=="D"?"Republican":"Democratic";
  return`<h2>Where will you serve?</h2><p class="lede">Choose a state and how your career begins. Every start is a real path with its own early game.</p>
-${fl("How does your career begin?")}<div class="fgrid g3">${STARTS.map(x=>`<button class="opt${NG.start==x[0]?" on":""}" ${x[0]==="office"&&NG.age<MINAGE.seat?'disabled title="Available at age 21"':""} data-g="start" data-v="${x[0]}" onclick="ngStart('${x[0]}')"><b>${x[1]}</b><small>${x[0]==="office"&&NG.age<MINAGE.seat?"You can hold this seat from age 21.":x[2]}</small></button>`).join("")}</div>
+${fl("How does your career begin?")}<div class="fgrid g3">${STARTS.map(x=>`<button class="opt${NG.start==x[0]?" on":""}" ${x[0]==="office"&&ngYoung()?'disabled title="Available at age '+ngSeatAge()+'"':""} data-g="start" data-v="${x[0]}" onclick="ngStart('${x[0]}')"><b>${x[1]}</b><small>${x[0]==="office"&&ngYoung()?"You must be "+legAge("seat",NG.st)+" to hold a seat in "+esc(sn(NG.st))+". Start another way and run when you are old enough.":x[2]}</small></button>`).join("")}</div>
  <div class="fgrid" style="grid-template-columns:minmax(240px,340px) minmax(0,1fr);align-items:start"><div><div class="c" style="margin:0;padding:10px">${usMap({fill:id=>col(+((RAW.split(",").map(a=>a.split(":")).find(a=>a[0]==id)||[0,0,0])[2])*1.6,"lean"),sel:NG.st,click:"ngState",labels:false,tip:id=>sn(id)})}</div>
   <select id="ng-st" style="width:100%;margin-top:10px" onchange="ngState(this.value)" aria-label="State">${RAW.split(",").map(a=>a.split(":")[0]).sort((a,b)=>sn(a).localeCompare(sn(b))).map(id=>`<option value="${id}"${id==NG.st?" selected":""}>${sn(id)}</option>`).join("")}</select></div>
  <div><h3 style="margin:0 0 4px;font-size:26px">${sn(NG.st)}</h3><div class="stat3"><div><small>People</small><b>${pop}M</b></div><div><small>State leans</small><b style="color:${ln>=0?"#7fa6e0":"#e08a82"}">${ln>=0?"D +"+Math.round(ln):"R +"+Math.round(-ln)}</b></div><div><small>Urban</small><b>${u}%</b></div><div><small>Legislature</small><b>${NG.st=="NE"?"Unicameral":N[0]+" seats"}</b></div></div>

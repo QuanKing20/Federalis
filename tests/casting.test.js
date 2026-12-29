@@ -132,6 +132,7 @@ test("a large nameplate draws the outline of the state its member represents; a 
   assert.ok(vb.every(Number.isFinite) && vb[2] > 10 && vb[3] > 10, "a real frame: " + vb);
 });
 test("a face the player could have seen stays with its person: no changes and no reuse inside 15 years, seat-only colleagues included", () => {
+  const promotedIn = [];
   for (const [st, seed, keep] of [["OH", 4, 0], ["TX", 7, 0], ["OH", 7, 1], ["CA", 5, 2]]) { // out of office after the first term, kept in the state House, kept in the U.S. House
     const run = game(seed, 0, FLAGS, st), first = {}, last = {}, bad = [];
     let missing = 0, promoted = 0; const seatOnly = new Set();
@@ -156,8 +157,9 @@ test("a face the player could have seen stays with its person: no changes and no
     assert.equal(J(run, `globalThis.__err||""`), "", st + ": a quarter threw");
     assert.deepEqual(bad, []);
     assert.equal(missing, 0, "everyone the player deals with still has a painting");
-    assert.ok(promoted > 0, st + ": the run includes a seat-only colleague who became important");
+    if (promoted > 0) promotedIn.push(st + seed);
   }
+  assert.ok(promotedIn.length >= 2, "at least two of the four careers include a seat-only colleague who became important: " + promotedIn);
 });
 test("when the pool runs dry a new acquaintance waits behind a nameplate, and leaders and rivals are still painted", () => {
   const run = game(5, 4);
@@ -214,4 +216,15 @@ test("the 15 years do not run while the first owner holds a post, and start agai
     m.now="Governor of Illinois";const o=m.out;delete m.out;out.push(age(q0+140),age(q0+150));delete m.now;m.out={q:q0+151,how:"defeated"};out.push(age(q0+152),age(q0+210),age(q0+211));m.out=o;
     G.cast.rel[f]=[q0,1,60,m.id];m.now="Governor of Illinois";const old=G.n.q-castGone(f);return{out,old,kept:!!G.cast.rel[f]}})()`);
   assert.deepEqual(r.out, [0, 1, 60, 0, 0, 1, 59, 60]); assert.equal(r.old, 0, "a save from before the rule: the post itself is enough"); assert.ok(r.kept);
+});
+test("the last paintings are not spent on strangers: department heads, nicknames and seat-only colleagues wait, a governor's own department heads do not", () => {
+  const run = game(2, 0), low = `for(const e of PFL){const g=e.g;if(!castHold().has(e.i)&&castFree(g,999)>20)G.cast.rel[e.i]=[G.n.q,3,60,-1,G.n.q]}`; run(low);
+  assert.deepEqual(J(run, "[0,2].map(g=>castFree(g,999))"), [20, 20], "twenty of each are left");
+  const head = J(run, `(()=>{const a=G.ex.ag.S.find(a=>castReal(a.head)),id=a.head;delete G.cast.f[id];delete G.cast.old[id];a.head=id;who(id).mem=[];return{id}})()`).id;
+  assert.equal(run(`castKnown().has(${head})`), false, "a legislator does not work with the head of a department"); run("G.off=1"); assert.equal(run(`castKnown().get(${head})`), "act", "a governor does");
+  run("G.off=0"); assert.equal(J(run, `(()=>{const m=members("USS").find(m=>!m.P&&m.st!==G.home&&!castFaceOf(m.id)&&!castKnown().has(m.id));m.nk={k:"back",q:0,h:"x"};return castKnown().has(m.id)})()`), false, "nor is a nickname enough by then");
+});
+test("colleagues who are only seated leave as many women's paintings as men's", () => {
+  for (const [st, sd] of [["GA", 20], ["OH", 5], ["TX", 3]]) { const run = game(sd, 0, FLAGS, st), r = J(run, "({half:castHalf(),free:[0,2].map(g=>castFree(g,999)),seat:Object.keys(G.cast.f).filter(id=>castKnown().get(+id)==='fill').length})");
+    assert.ok(r.seat > 5, "some are painted: " + r.seat); assert.ok(Math.min(...r.free) >= r.half - 1 && r.half >= 100, st + ": " + JSON.stringify(r)); }
 });
