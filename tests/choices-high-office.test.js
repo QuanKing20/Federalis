@@ -115,3 +115,10 @@ test("a foreign crisis: every answer says what it is for, before and after force
   assert.deepEqual(a.map(x => x[0]).filter(x => /sanction|talks|intel|wait/.test(x)).length, 4); assert.deepEqual(b.map(x => x[0]), ["auth", "own", "recall"]);
   for (const [id, t] of [...a, ...b]) { assert.ok(t.length > 20, id + ": " + t); assert.doesNotMatch(t, /^\W*Sets something in motion/, id); }
 });
+
+test("an impeachment card says what a defense and silence each mean, and the defense does count at the trial", () => {
+  const g = gov(); g.run(`G.ex.imp={l:"S",st:"trial",q:G.n.q,tq:G.n.q+1,sev:3,d:0};G.cap=4;post("exec",{key:"impT",sub:"imp",l:"S",t:"x",body:"x",why:"",opts:[{id:"defend",l:"Mount a public defense (1 slot)"},{id:"quiet",l:"Say nothing"}],dl:1,pri:9})`);
+  const id = g.run(`G.inbox.find(i=>i.sub=="imp"&&i.st=="open").id`), T = o => g.run(`chxBodyH(chxNow("i:${id}:${o}"),"")`).replace(/<[^>]+>/g, " ");
+  assert.match(T("defend"), /win over a few/); assert.match(T("quiet"), /two thirds vote against you/); assert.equal(g.run("G.ex.imp.d"), 0, "looking decides nothing");
+  assert.ok(g.run(`(()=>{const up=impCh("S")[1];let less=0;for(let s=1;s<9;s+=.5){const a=impVote("S",up,s,0,true).y,b=impVote("S",up,s,1,true).y;if(b>a)return false;if(b<a)less=1}return !!less})()`), "a defense never adds votes to convict, and takes some away");
+});

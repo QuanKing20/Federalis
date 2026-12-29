@@ -119,6 +119,7 @@ const CXL={
  "camp/season:later":"Let the campaign wait. You can open it at any time under Elections.","camp/behind:later":"Leave the campaign as it is. You can change it at any time under Elections.","camp/eg:no":"Stay free of their agenda, and go without their help.",
  "exec/cab:auto":"Fill the posts today with the names most likely to be confirmed. You do not choose who they are.","exec/disp:comp":"Carry out the order. Your agencies follow it for as long as it stands.",
  "frc/1:auth":"Put it to a vote of the House and Senate. A yes ends the clock. A no costs you with voters, and you must then choose.",
+ "exec/imp:defend":"Tell your side before the trial. It can win over a few of the people who decide if you keep your job.","exec/imp:quiet":"Say nothing and rest on your record. If two thirds vote against you, you are out of office.",
  "gra/0:inc":"Get a letter from their office to the county. They may say it is not their matter.","gra/0:ign":"Let others speak up. Without more support the cause may lose.",
  "grb/0:ign":"Keep your distance for now. The party moves on to other business.",
  "hou/0:sup":"Get more homes built, which takes years. This opens a draft for you to finish.","hou/0:cap":"Hold down rent increases by law. This opens a draft for you to finish.","hou/0:ign":"Spend nothing on it now. If prices keep climbing, voters hold it against you.",
