@@ -169,7 +169,7 @@ b.big,span.big{font:600 28px/1 var(--serif);display:block;margin:3px 0}.mo.hi{co
 @media(max-width:1000px){.desk{grid-template-columns:1fr}}
 
 .mm{position:fixed;inset:0;z-index:95;background:rgba(5,8,12,.82);display:grid;place-items:center;padding:20px;animation:fade .4s}
-.mmc{max-width:640px;width:100%;background:linear-gradient(180deg,#1b2433,#141b27);border:1px solid #c9a24e;border-top:5px solid #c9a24e;border-radius:6px;padding:26px 32px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:rise .5s}
+.mmc{display:flex;flex-direction:column;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);min-width:0;max-width:640px;width:100%;background:linear-gradient(180deg,#1b2433,#141b27);border:1px solid #c9a24e;border-top:5px solid #c9a24e;border-radius:6px;padding:26px 32px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:rise .5s}
 .mmc .kick{letter-spacing:.18em;text-transform:uppercase;color:#c9a24e}.mmc h2{font:700 28px var(--serif);margin:6px 0 14px}.mmc p{margin:8px 0;line-height:1.45}.mmc button{margin-top:16px}
 @keyframes rise{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
 /* justice comparison table */
