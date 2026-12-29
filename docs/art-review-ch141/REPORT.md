@@ -1,3 +1,41 @@
+# Correction, 2026-12-29: this section replaces the verdicts below for paintings that are in the game
+
+The review below passed all 20 pilots and all ten repairs. That was too generous: I judged from small strips, never opened the 56px strip, viewed only the pilots at 48px, and did not compare the faces with the rest of the game.
+
+All 140 pilot files and all 70 files of the ten repaired people are in the game unchanged. In the repaired sets, `g` is the 35-44 picture (45-54 for cast261), not 75+. studio2061-2064 and the other #581 files are not in the game: different art now uses those names, so **the #581 verdicts below, including 2064d and 2064e, do not apply to it, and I have not reviewed the new versions.**
+
+**How it was checked (2026-12-29, game version `0aeb714d0`).** Every painting viewed at its own pixel size, every poster at 480x600, and both at 56px and 48px with the game's crop. Each person was compared with all 1,883 paintings (269 people) by a face-matching tool, then looked at beside the seven closest people, as painting and poster, and beside a wall of everyone else at ages 45-54. The tool only chose what to look at; the results are visual judgments.
+
+| Person | Result | What is wrong |
+|---|---|---|
+| cast047 | real problem | Large posters d and e only: mouth line joins the cheek folds and reads as a huge grin. Poster a keeps a block of background over the shoulder. Paintings: small flaws only (lapels vanish at d and e, c looks about 48). |
+| cast049 | real problem | d (65-74) has a rounder, broader face than c and e and reads as another woman; visible at 48px. Earring comes and goes. Large poster e: mouth folds merge into one dark shape. |
+| cast095 | real problem | d (65-74) has a stray black strip hanging under the ear, plain in painting and poster. Large posters d and e: mouth folds merge into one dark shape. Earring changes between ages. |
+| cast175 | real problem | d (65-74) and e (75+) read as another woman: straight black hair instead of brown waves, different nose and brow. No gray at 65 or older. Visible even at 48px. Poster d also has heavy dark mouth folds; posters a, g, b keep a pale sliver at the bottom edge. |
+| cast261 | real problem | Large posters d and e only: dark band across the mouth, worst at e. Paintings: b (35-44) looks as old as the repaired g (45-54); the top bun is gone at d. |
+| pilot3008 | real problem | As posters 3008, 3012 and 3018 look like nearly the same man, because hair color is what separates them. Closest at 75+. Paintings are easier to tell apart until the hair turns white. |
+| pilot3012 | real problem | See pilot3008: as posters 3008, 3012 and 3018 look like nearly the same man. Poster a has a stray white half-oval at bottom left. |
+| pilot3018 | real problem | See pilot3008: as posters 3008, 3012 and 3018 look like nearly the same man. |
+| cast195 | small flaw | a: broken necklace ends in a dark hook. Hair is black at 75+. Close to cast155. |
+| cast263 | small flaw | Eye color changes (gray, brown, blue). Hair dark at 75+. Poster d: collar breaks into white blocks. Close to cast223. |
+| cast267 | small flaw | c: hoop earring appears once, with a gold speck in the hair. Hair dark at 75+. Close to cast047 and new09. |
+| new09 | small flaw | Paintings fine. Large posters c and d: heavy mouth folds; d has a dark speck above the hair. |
+| new23 | small flaw | Shirt missing at f and a, then present. Poster d: pale hole by the jaw; d and e: fuzzy smear on top of the hair. Very close to cast131 and cast251. |
+| pilot3004 | small flaw | Close to pilot3020 and civic4301 in face; moustache and glasses keep them apart. Poster a: dark patch over the lip. |
+| pilot3005 | small flaw | g: near-black brows with white hair. Close to studio2043 in face; hairstyle keeps them apart. |
+| pilot3011 | small flaw | f and g: near-black brows with white hair. Close to studio2023 (both low bun). |
+| pilot3015 | small flaw | Posters d and e: stray gray-purple smudge at the right edge beside the hair. |
+| pilot3016 | small flaw | d looks about 38 for 45-54; dark brows with white hair at f and g. |
+| pilot3017 | small flaw | Very close to studio2030: same short curls and round glasses. |
+| pilot3019 | small flaw | Posters c to g: the gold wreath pin turns into a white laurel that looks like a clothing brand logo. |
+| pilot3020 | small flaw | c and d look too young for 35-54. Close to pilot3004 and civic4301. |
+
+**Fine (9):** pilot3001, pilot3002, pilot3003, pilot3006, pilot3007, pilot3009, pilot3010, pilot3013, pilot3014.
+
+Per-stage verdicts, ages and hashes are in `in-game-check-1229.json`. No game file was changed.
+
+---
+
 # Art review CH141: #581 (53cfc09) and integrated #587 (5e7befb)
 
 Artistic verdicts are my visual review (the owner decides). Technical facts (digests) are separate. No runtime change, nothing activated.
