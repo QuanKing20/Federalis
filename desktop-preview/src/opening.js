@@ -3,7 +3,7 @@
 const Opening = (() => {
   let mode = Preview.opening;
   const active = () => ["A","B","C"].includes(mode);
-  const originalStepH=stepH, originalMenu=menuScreen, originalGrid=pfGridH;
+  const originalStepH=stepH, originalMenu=menuScreen;
   const names = ["Civic", "Gazette", "Chamber"];
   const num = i => String(i).padStart(2,"0");
   const repeat = (n, fn) => Array.from({length:n}, (_,i) => fn(i)).join("");
@@ -45,11 +45,15 @@ const Opening = (() => {
     render();
   }
   const heading = () => `<header class="op-head"><div>${wings} Republic</div>${switcher()}</header>`;
+  const staged=()=>mode==="C"&&pfOn(); // the default opening is drawn by prologue.js; A and B stay as preview designs
+  const stage=()=>({wings,switcher:switcher(),labels,step,nav,profile});
   function title(){
+    if(staged())return prTitleH(stage());
     const b=G?null:bestSlot(), m=G?metaOf():b?.[1];
     const action=(label,fn,sub="")=>`<button type="button" class="op-act" onclick="${fn}"><span>${label}${sub?`<small>${sub}</small>`:""}</span><span aria-hidden="true">→</span></button>`;
     const play=`<div class="op-play">
       ${!G&&typeof saveBrowserUnopenedH==="function"?saveBrowserUnopenedH():""}
+      ${!G&&typeof saveBrowserElsewhereH==="function"?saveBrowserElsewhereH():""}
       ${m?action(G?"Resume career":"Continue",G?"mnClose()":typeof SB!=="undefined"&&SB.enabled?"saveBrowserContinue()":`mnLoad('${b[0]}')`,[m.nm,m.off,m.when].filter(Boolean).map(esc).join(" · ")):""}
       ${MN.wip?action("Resume character creation","mnGo('new')",esc(NG.nm||"New candidate")+" · "+(MN.step+1)+" of 6"):""}
       ${action("New career","mnNew()",!G&&typeof keptHint==="function"?esc(keptHint()):"")}${action(G?"Save & load":"Load career","mnGo('load')")}
@@ -64,7 +68,11 @@ const Opening = (() => {
   }
   const labels=()=>[...(pfOn()?["Portrait","Identity"]:["Identity","Appearance"]),"Politics","Background","Home state","Review"];
   function profile(){
+    if(staged())return MN.step===0?cwStage():prPersonH();
+    if(pfOn()&&MN.step===0)return cwStage();
     const bg=BGS.find(b=>b.id===NG.bg)||BGS[0], empty=pfOn()&&!ngHasPortrait();
+    if(MN.step===5&&!empty)return `<div class="op-person">${ngPort(280,0,1)}<h2>${esc(NG.nm.trim()||"Your candidate")}</h2><p>${partyLab()} · ${NG.age} · ${esc(sn(NG.st))}</p></div>
+      <div class="rv-first"><b>Your first quarter</b><p>${NG.start==="office"?"Meet your colleagues and decide which issue to bring to the floor.":NG.start==="organizer"?"Turn your volunteer base into a coalition for your first race.":"Build name recognition and raise money before seeking office."}</p></div>`;
     const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s,facts=[["Party",partyLab()],["Outlook",IXL(ixOf(NG.pos))],["Profession",esc(cap(careerBackground(bg,NG.age).job))],["Home",esc(sn(NG.st))],["Start",STARTS.find(x=>x[0]===NG.start)?.[1]||"Sitting legislator"]];
     return `<div class="op-person">${empty?`<div class="op-unset">${wings}<span>Select a face</span></div>`:ngPort(280,0,1)}
       <h2>${esc(NG.nm.trim()||"Your candidate")}</h2><p>${partyLab()} · ${NG.age} · ${esc(NG.st)}</p></div>
@@ -74,23 +82,20 @@ const Opening = (() => {
   function nav(){
     const i=MN.step,locked=wzAllowed(i+1)!==i+1,full=i===5&&typeof keptFullNote==="function"?keptFullNote():"",hint=i===5&&!full&&typeof keptHint==="function"?keptHint():"";
     return `<button class="op-prev" onclick="${i?"wzGo(-1)":"mnGo('main')"}">← ${i?"Back":"Menu"}</button>
-      <span role="status">${full?`<b>${esc(full)}</b> <button type="button" onclick="mnGo('load')">Open Load career</button>`:locked?(i===0&&pfOn()?"Select a portrait to continue":"Enter a name to continue"):`Step ${i+1} of 6`+(hint?" · "+esc(hint):"")}</span>
+      <span class="op-stat" role="status">${full?`<b>${esc(full)}</b> <button type="button" onclick="mnGo('load')">Open Load career</button>`:locked?(i===0&&pfOn()?"Select a portrait to continue":"Enter a name to continue"):`Step ${i+1} of 6`+(hint?" · "+esc(hint):"")}</span>
       <button id="wnext" onclick="${i===5?"Opening.begin()":"wzGo(1)"}" ${locked||full?"disabled":""}>${i===5?"Begin your career":labels()[i+1]} →</button>`;
   }
   // Retain the original controls and bindings, including the alternate procedural editor.
   function step(){
-    const i=MN.step, index=`<div class="op-index">Career &nbsp; / &nbsp; ${num(i+1)} &nbsp; ${labels()[i]}</div>`;
-    const titles=["Choose a portrait","Sign your name","Set your politics","Life before politics","Choose your starting point","Review your candidacy"];
-    const subtitles=["Select a face to see your candidate. You can change it before you begin.",
+    const i=MN.step, C=staged(), index=C?"":`<div class="op-index">Career &nbsp; / &nbsp; ${num(i+1)} &nbsp; ${labels()[i]}</div>`;
+    const titles=["Choose your face","Sign your name","Set your politics","Life before politics","Choose your starting point","Review your candidacy"];
+    const subtitles=[`Select a face to see it large, at every age. A number means there are more faces like that one, ${pfList(PFF_DEF()).length} portraits in all.`,
       "This is the name voters will see on the ballot.", "Choose a party and a starting outlook. Fine-tune individual issues below.",
-      "Your profession introduces allies and a policy specialty. Choose up to three promises below.",
+      "Your old job brings allies and a subject you know. Your promises are below.",
       "Enter office now or earn your first seat. Then pick a state and district.",
-      "Check the file below. Select any step above to change it."];
+      "This is who you will be on day one. Change anything before you begin."];
     if(pfOn()&&i===0){
-      const n=Math.max(1,Math.ceil(pfList().length/PF_PAGE));
-      const pages=repeat(n,j=>`<option value="${j}" ${j===(NG.pgp||0)?"selected":""}>${j+1}</option>`);
-      return index+`<div class="op-jump"><label>Page <select aria-label="Portrait page" onchange="ngGalleryPage(Number(this.value)-(NG.pgp||0))">${pages}</select> of ${n}</label></div>
-        <h2>${titles[0]}</h2><p class="lede">${subtitles[0]}</p><div id="pfg">${pfGridH()}</div>`;
+      return index+`<h2>${titles[0]}</h2><p class="lede">${C?`Point at a face to see it large. A number means more faces like that one, ${pfList(PFF_DEF()).length} in all.`:subtitles[0]}</p><div id="pfg">${pfGridH()}</div>`;
     }
     if(i===4)return index+conH()
       .replace("Where will you serve?",titles[4])
@@ -132,17 +137,19 @@ const Opening = (() => {
       }
     }
     if(i===5){
-      find(".stamp")?.remove();find(".dossier").firstElementChild.remove();
       if(mode==="B"){
         find("h2").textContent=NG.nm+" enters "+sn(NG.st)+" politics";
-        find(".dossier h3").remove();
+        find(".rv-name").remove();
         find(".lede").textContent="Career edition   /   "+sn(NG.st)+"   /   First quarter";
       }
       if(mode==="C")find("h2").textContent="Review your candidacy";
       find("#ng-sd").setAttribute("aria-label","World seed (optional)");
-      const lead=document.createElement("div");lead.className="op-brief";
-      lead.textContent=NG.start==="office"?"Quarter one · Meet your colleagues and decide which issue to bring to the floor.":NG.start==="organizer"?"Quarter one · Turn your volunteer base into a coalition for your first race.":"Quarter one · Build name recognition and raise money before seeking office.";
-      find(".dossier").after(lead);
+    }
+    if(C){
+      // The bar under the page (prEffects) carries these facts now, live.
+      find("#bsum")?.remove();find(".op-brief")?.remove();
+      const tide=find(".ng-tide");if(tide){const d=document.createElement("details"),t=document.createElement("summary");t.textContent="The national mood on day one";d.append(t,tide);host.append(d)}
+      const ready=i===5&&prChosen();if(ready){find("h2").textContent="Meet "+ready.nm;find(".lede").textContent=ready.hook+" Begin now, or change anything first."}
     }
     find("#ng-nm")?.setAttribute("aria-label","Full name");
     find("#ng-age")?.setAttribute("aria-label","Starting age");
@@ -150,6 +157,7 @@ const Opening = (() => {
     return index+host.innerHTML;
   }
   function wizard(){
+    if(staged())return prWizardH(stage());
     return `<main class="op-stage op-step-${MN.step}">${heading()}
     <nav class="op-route" aria-label="Character creation">${labels().map((t,i)=>`<button onclick="wzSet(${i})" data-k="op-step${i}" ${i===MN.step?'aria-current="step"':""} ${wzAllowed(i)!==i?"disabled":""}><span>${i<MN.step?"✓":num(i+1)}</span> ${t}</button>`).join("")}</nav>
     <section id="stp" tabindex="-1" aria-label="${labels()[MN.step]}">${step()}</section>
@@ -158,15 +166,16 @@ const Opening = (() => {
   }
   function archive(){
     const host=document.createElement("div"),load=MN.v==="load";
+    if(!load&&staged())return prChoiceH(stage());
     host.innerHTML=load?loadH():newChoiceH();
     const pane=host.querySelector(".pane"), slots=host.querySelectorAll(".slotc");
-    const title=load?{A:"Your careers",B:"The archives",C:"Continue your career"}[mode]:"New career";
+    const title=load?{A:"Your careers",B:"The archives",C:G?"Save or load":"Continue your career"}[mode]:"New career";
     pane.querySelector("h2").textContent=title;
     slots.forEach((slot,i)=>{
       const lab=slot.querySelector("b"),name=lab?lab.textContent.toLowerCase():(i?"slot "+i:"autosave");
       slot.querySelectorAll("button").forEach(b=>b.setAttribute("aria-label",b.textContent+" · "+name));
     });
-    return heading()+host.innerHTML;
+    return (load&&staged()?prRoomH("archives"):"")+heading()+host.innerHTML;
   }
   function screen(){
     if(!["main","new","load","newchoice"].includes(MN.v))return "";
@@ -176,7 +185,7 @@ const Opening = (() => {
   function begin(){
     if(G||ST.rm||!ST.fx||!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches)return wzBegin();
     if($("wnext").disabled)return;
-    $("wnext").disabled=true;
+    const go=$("wnext");go.disabled=true;go.classList.add("busy");go.textContent="Starting your career…"; // the world takes a moment to build: say so instead of turning grey
     document.startViewTransition(()=>wzBegin());
   }
   {
@@ -185,12 +194,6 @@ const Opening = (() => {
     window.stepH=step;
     window.pvH=profile;
     window.navH=nav;
-    window.pfGridH=()=>{
-      const markup=originalGrid();
-      if(!ngHasPortrait())return markup;
-      const n=PFL.findIndex(e=>e.i===NG.app.pid)+1;
-      return markup.replace(`aria-label="Choose portrait ${n}"`,`aria-label="Selected portrait ${n}"`);
-    };
     // Keep partial updates from the original wizard in sync with preview-only controls.
     document.addEventListener("input",e=>{
       if(e.target.id!=="ng-nm"||!e.target.closest(".op"))return;
@@ -201,13 +204,7 @@ const Opening = (() => {
       if(!active())return;const button=e.target.closest("button");
       if(!button||!e.composedPath().some(node=>node.classList?.contains("op")))return;
       const key=button.dataset.k;
-      if(key?.startsWith("pf-")){
-        const page=document.querySelector(".op-jump select");
-        if(page)page.value=NG.pgp||0;
-        const next=document.querySelector('[data-k="'+key+'"]');
-        if(next?.disabled)document.querySelector(".op-jump select")?.focus();
-      }
-      if(button.dataset.g==="pid"||button.getAttribute("onclick")==="ngName()")
+      if(button.dataset.g==="pid"||key==="cw-pick"||button.getAttribute("onclick")==="ngName()")
         document.querySelectorAll(".op-route button").forEach((b,i)=>b.disabled=wzAllowed(i)!==i);
       if(button.dataset.g==="pri")
         document.querySelectorAll('.op [data-g="pri"]').forEach(b=>b.setAttribute("aria-pressed",b.classList.contains("on")));

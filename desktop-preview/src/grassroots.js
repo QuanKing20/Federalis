@@ -27,7 +27,7 @@ function grTick(){if(typeof balVolTick==="function")balVolTick();if(!grCit())ret
  if(q>=2&&filingSoon()&&grCanCollect())go("grd",0,1);
  const C=G.camp;if(C&&!C.dead&&inRace(C)&&G.run=="seat"){if(!g.ev["gre"+C.yr]&&!open("gre")&&C.ph=="gen"){g.ev["gre"+C.yr]=1;const t=STY.gre.mk();if(t)sxAsk(t,0)}
   if(!g.ev["grf"+C.yr]&&!open("grf")){g.ev["grf"+C.yr]=1;const t=STY.grf.mk();if(t)sxAsk(t,0)}}}
-// quarters left before the filing deadline (the end of the first quarter of the election year); null when no window is open
+// quarters left before the filing deadline (filQ, the state's own deadline); null when no window is open
 // The state legislative seat can be off the ballot in the coming cycle while filing is open for other offices; say which.
 function seatOffCycle(){return filingOpen()&&!seatUpC(G.home,"SH",NEXTY(),calSeatM("seat",NEXTY()))}
 function seatNextYr(){try{return calNext("seat")}catch(e){return null}}
@@ -91,7 +91,7 @@ function grPetitionH(){
  const {b,have,route}=balRoute("seat"),need=b.sig;
  if(!need||route==="filed"||G.run==="seat")return "";
  const left=filingLeft(),gap=Math.max(0,need-have),pct=Math.min(100,100*have/need);
- const timing=seatOffCycle()&&seatNextYr()?"Next on the ballot "+seatNextYr():left==null||left<0?"Filing closed":left===0?"Last quarter to file":"File by Q1 "+NEXTY();
+ const timing=seatOffCycle()&&seatNextYr()?"Next on the ballot "+seatNextYr():left==null||left<0?"Filing closed":left===0?"Last quarter to file":"File by "+(filQ(G.home,NEXTY())<0?"Q4 "+(NEXTY()-1):"Q"+(filQ(G.home,NEXTY())+1)+" "+NEXTY());
  const moves=grFieldMoves();
  const row=m=>{
   const cost=[m.slots?"1 slot":"",m.cash?balMon(m.cash):""].filter(Boolean).join(" + ");
@@ -199,7 +199,7 @@ STY.grc={gap:0,once:0,title:s=>"Opposition research",scan:()=>[],
   return""},auto:()=>"You did not return the call."};
 // ---- Ballot access: a real legal requirement for a first-time candidate
 STY.grd={gap:0,once:0,title:s=>"Petition drive",scan:()=>[],
- mk(){const t=sxMake("grd",G.home,{},{},`In ${sn(G.home)}, a first-time candidate qualifies with ${balText()}, collected from voters in the district. The filing period closes ${filTxt(G.home,NEXTY())}.`);t.t="The ballot is not open to you yet";t.stakes=GRD_WHY;sxLog(t,`${grSigNeed()} signatures required`);return t},
+ mk(){const t=sxMake("grd",G.home,{},{},`In ${sn(G.home)}, a first-time candidate qualifies with ${balText()}, collected from voters in the district. The filing period closes ${filTxt(G.home,NEXTY(),filKey("seat"))}.`);t.t="The ballot is not open to you yet";t.stakes=GRD_WHY;sxLog(t,`${grSigNeed()} signatures required`);return t},
  urgent:()=>false,
  step(s){const g=grS();s.stg=(s.stg||0)+1;if(G.run=="seat"){g.ev.grd=1;sxEnd(s,"You filed with your signatures.")}else if(!filingOpen()){/* a closed drive must not be the last one: a citizen still needs the signatures in a later cycle */g.ev.grd=0;sxEnd(s,"The filing period closed.")}},
  auto:()=>"The petition clipboards stayed in the car."};
@@ -229,7 +229,7 @@ STY.grf={gap:0,once:0,title:s=>"Endorsement interviews",scan:()=>[],
  urgent:()=>false,step(s){if(!grfRace(s)){sxEnd(s,"Your campaign is no longer in this race; the endorsement interviews ended.");return}s.stg=(s.stg||0)+1;if(G.n.q-s.t0>=3)sxEnd(s,"The endorsement season ended.")},
  ask(s){const C=grfRace(s);if(!C)return null;const me=G.me,pk=(G.plat||[]).filter(k=>OOG[k]).map(k=>OOG[k]),g1=pk[0]||"tea",g2=pk[1]||"lab",used=s.d.used||(s.d.used={});
   return{t:"Endorsement interviews",body:`Your platform ties you to the ${GNAME(g1)} and the ${GNAME(g2)}. Each can decide to endorse you, and the newspaper’s editorial board interviews every candidate. An endorsement sends a signal to voters who have not made up their minds.`,why:"Endorsements follow trust and track record. A group that already trusts you, a platform it shares and a record it can point to make a yes more likely; asking too early costs little but wastes a slot.",dl:2,opts:[
-   {id:"g1",l:`Seek the ${GNAME(g1)}’s endorsement (1 slot)`,lock:(C.eg||[]).includes(g1)?"this group already endorsed your campaign":sxLock(!used.g1,"you already asked")},{id:"g2",l:`Seek the ${GNAME(g2)}’s endorsement (1 slot)`,lock:(C.eg||[]).includes(g2)?"this group already endorsed your campaign":sxLock(!used.g2,"you already asked")},{id:"ed",l:"Interview with the newspaper’s editorial board (1 slot)",lock:sxLock(!used.ed,"you already did")},{id:"ign",l:"Skip the interviews"}]}},
+   {id:"g1",l:`Seek the ${ownOf(GNAME(g1))} endorsement (1 slot)`,lock:(C.eg||[]).includes(g1)?"this group already endorsed your campaign":sxLock(!used.g1,"you already asked")},{id:"g2",l:`Seek the ${ownOf(GNAME(g2))} endorsement (1 slot)`,lock:(C.eg||[]).includes(g2)?"this group already endorsed your campaign":sxLock(!used.g2,"you already asked")},{id:"ed",l:"Interview with the newspaper’s editorial board (1 slot)",lock:sxLock(!used.ed,"you already did")},{id:"ign",l:"Skip the interviews"}]}},
  act(s,oid){const C=grfRace(s);if(!C)return false;const g=grS(),me=G.me,pk=(G.plat||[]).filter(k=>OOG[k]).map(k=>OOG[k]),g1=pk[0]||"tea",g2=pk[1]||"lab",u=s.d.used||(s.d.used={});
   const win=(gid,lab)=>{if((C.eg||[]).includes(gid)||u[oid])return false;const gr=G.grp[gid],p=cl(.22+gr.rel*.006+g.acc.length*.07+((G.plat||[]).some(k=>OOG[k]==gid)?.12:0)+.003*oo().org,.08,.85);
    if(!sxSlot())return false;u[oid]=1;if(rnd()<p){C.eg=(C.eg||[]).concat(gid);gr.rel=cl(gr.rel+8,-100,100);ooC("end",.7);G.cash+=Math.round(3+Math.max(0,gr.rel)*.06);ooC("nid",2);news(`${lab} endorses ${me.nm}`,`The endorsement cites ${me.nm}’s work in the district.`);return`The ${lab} endorsed you. Its members will see your name on their mailers, and its political committee sent a check.`}

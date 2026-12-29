@@ -5,7 +5,8 @@ const { runtime, ROOT } = require("./lib/desktop-runtime.js");
 function wiz() { const run = runtime(ROOT); run("render=()=>{};startFresh();MN.on=1"); return run; }
 test("portrait filters narrow the real library and keep every face reachable", () => {
   const run = wiz();
-  const all = run("PFL.length"); assert.ok(all >= 200);
+  // thirteen people are kept out of new careers (PF_OUT); everybody else must be reachable
+  const all = run("PFL.filter(e=>!PF_OUT.has(e.i)).length"); assert.ok(all >= 200);
   assert.equal(run("pfList().length"), all, "no filter shows every portrait");
   run("pfFilter('gl',1)");
   const withGlasses = run("pfList().length");

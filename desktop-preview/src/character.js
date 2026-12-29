@@ -6,12 +6,12 @@
 // chVote and chWaverAct change the game. No random numbers: choices of wording use hn(). See docs/research/npc-character.md.
 const CHT={
  keeper:{n:"Keeps their word",want:"Your record. They promise only to people who keep promises, and they never trade votes.",mem:"A broken word stays with them for decades.",brk:"They release themselves if you break your word to anyone."},
- dealer:{n:"Dealmaker",want:"Something in return. They will take an IOU or a swap, but never promise for free.",mem:"They shrug off slights, even a string of them. Unpaid debts are another matter.",brk:"They walk if you vote against their bills while they are holding a promise to you."},
- fighter:{n:"Fighter",want:"A straight question and a bill that is not watered down. You can press them hard.",mem:"They flare up fast and cool down fast, unless you make a habit of it.",brk:"They walk if the bill is amended after they sign on."},
+ dealer:{n:"Dealmaker",want:"Something in return. They will take an IOU or a swap, but will not promise for free.",mem:"They shrug off slights, even several in a row. Unpaid debts are another matter.",brk:"They walk if you vote against their bills while they are holding a promise to you."},
+ fighter:{n:"Fighter",want:"A straight question and a bill that is not watered down. You can press them hard.",mem:"They flare up fast. They cool down just as fast, unless you make a habit of it.",brk:"They walk if the bill is amended after they sign on."},
  loyalist:{n:"Party loyalist",want:"Their party leader’s blessing. Win the leader and they follow.",mem:"They keep track of votes and of who stood with whom.",brk:"They walk if their leader turns against the bill."},
  climber:{n:"Climber",want:"The spotlight. They want to announce it with you and share the credit.",mem:"Last year is old news to them, good or bad. Being crossed again and again is not.",brk:"They walk if the bill looks like a loser."},
  crusader:{n:"True believer",want:"Their cause, and only their cause.",mem:"What you do on their cause counts double.",brk:"They walk if you vote against their cause."},
- homebody:{n:"Home first",want:"Something they can point to back home.",mem:"They remember a kindness for years, and let a wrong go sooner.",brk:"They walk if the part that helps their district is taken out."}
+ homebody:{n:"Home first",want:"Something they can point to back home.",mem:"They remember a kindness for years. They let a wrong go sooner.",brk:"They walk if the part that helps their district is taken out."}
 };
 // ---- who is what: the strongest of the stored traits, with a small fixed personal lean so that near-ties do not all fall the same way
 function chScore(m){const a=m.amb??.5,l=m.loy??.5,i=m.int??.5,r=m.rsk??.5,j=k=>(hs(m.id||0,900+k)-.5)*.22;
@@ -26,6 +26,12 @@ const CHHINT={keeper:"You will find that I say the same thing twice, on purpose.
 const chHint=m=>CHHINT[chType(m)];
 // how someone deals, as a sentence about them
 const CHSAY={keeper:n=>`${n} expects people to keep their word, and keeps their own.`,dealer:n=>`${n} never gives a vote away for free.`,fighter:n=>`${n} likes a straight fight and hates to see a bill watered down.`,loyalist:n=>`${n} goes where the party leader goes.`,climber:n=>`${n} likes to be on the winning side.`,crusader:n=>`${n} came here for one cause and measures everyone by it.`,homebody:n=>`${n} thinks first about what people at home will say.`};
+// Two sentences about somebody who is otherwise only a job title: how they deal, once the player has learned it, and one fact the two share. (pure)
+const chDealSay=m=>chKnown(m)?CHSAY[chType(m)](m.nm.split(" ")[0]):"";
+function chShared(m,apart){const me=G.me;if(!me||!m||m.P)return"";const a=posOf(m),b=posOf(me),n=m.nm.split(" ")[0],sa=salOf(m),sb=salOf(me),L=i=>POL[i][1].toLowerCase(),S=(i,p)=>stLab(i,p[i]).toLowerCase(),top=f=>{const L=a.map((v,i)=>[i,f(v,b[i],i)]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]||x[0]-y[0]).slice(0,3);return L[Math.floor(G.n.q/4)%(L.length||1)]}; // a different one of the three strongest each year
+ if(apart){const w=top((v,u,i)=>Math.abs(v-u)>=1?Math.abs(v-u)*sa[i]:0);return w?`You and ${n} are furthest apart on ${L(w[0])}. What ${n} wants there: ${S(w[0],a)}.`:""}
+ const w=top((v,u,i)=>v*u>0&&Math.abs(v)>=.5&&stanceOf(v)===stanceOf(u)?Math.min(Math.abs(v),Math.abs(u))*(sa[i]+sb[i]):0);if(w)return`You and ${n} agree on ${L(w[0])}: ${S(w[0],a)}.`;
+ return CATS[m.cat]?`${n} is best known here for work on ${CATS[m.cat]}.`:""}
 // The leader a member answers to in a chamber (null when nobody holds the post).
 function chLeader(m,ch){const ld=G.ld&&G.ld[ch];return ld?who(m.p==ld.maj?ld.lead:ld.min)||null:null}
 const chWhy=t=>String(t||"").trim().replace(/[.]+$/,"").replace(/^[A-Z](?=[a-z ])/,c=>c.toLowerCase());
@@ -77,7 +83,7 @@ const chCz=(m,t)=>typeof t=="string"?t.replace(/%c/g,CATS[m.cat]||"their lives")
 // each meeting opens with the next greeting, so two visits in a row never begin alike
 // "new" is for the first meeting only. Later ones start from the record when there is something new to say about it (chPast), and otherwise from one of five lines
 const chPool=m=>m.rel>=15?"warm":m.rel<=-15?"cold":!m.mt&&!chDeals(m)?"new":m.rel>=3?"warm":"back";
-function chOpen(m,plain){const h=plain?null:cnOpen(m)||chPast(m);if(h)return h.t;const L=CHV_[chType(m)][chPool(m)];return chCz(m,L[(L.indexOf(chPick(L,m,0))+(m.mt||0))%L.length])}
+function chOpen(m,plain){const h=plain?null:cnOpen(m)||chPast(m);if(h)return h.t;if(chPool(m)=="new")return vxNew(m).t;const L=CHV_[chType(m)][chPool(m)];return chCz(m,L[(L.indexOf(chPick(L,m,0))+(m.mt||0))%L.length])}
 // What has changed since the last meeting, read from what is already stored: %b your newest law, %n how many of your bills they voted for, %y how long it has been
 const CHPAST={
  keeper:{law:"I see that %b is law now. That took patience.",votes:"I have voted for %n of your bills. I looked it up before you came.",gap:"It has been %y since we last sat down. I noticed."},
@@ -98,7 +104,7 @@ function chFirst(t){t=String(t||"").trim().replace(/[.]+$/,"").replace(/ \((Stri
  {const w=/^you (kept|broke) your word: (?:vote for )?([A-Z].*)$/.exec(t);if(w)return`you gave me your word on ${w[2]}, and you ${w[1]} it`;if(/^you (kept|broke) your word: /.test(t))return`you gave me your word, and you ${/^you kept/.test(t)?"kept":"broke"} it`}
  const fix={"thanked you for working with them":"you thanked me for working with you","was pressed after saying no":"you kept pushing after I said no","asked for a trade they could not honor":"you asked me for a trade I could not honor","something that went badly between you":"things went badly between us","something you did for them":"you did something for me","backed them in the leadership fight":"you backed me in the leadership fight","backed their opponent in the leadership fight":"you backed my opponent in the leadership fight"};
  if(fix[t])return fix[t];
- const keep=[];let s=t.replace(/“[^”]*”/g,x=>`\u0001${keep.push(x)-1}\u0001`);
+ const keep=[];let s=t.replace(/“[^”]*”/g,x=>`\u0001${keep.push(x)-1}\u0001`);if(typeof heNames=="function")for(const n of heNames(s))s=s.split(n).join(`\u0001${keep.push(n)-1}\u0001`);
  s=s.replace(/^they used\b/,"I used").replace(/\bthey (could|voted|asked|wanted)\b/g,"I $1").replace(/ when they left$/," when I left").replace(/\btheir promise\b/,"my promise").replace(/\btheir\b/g,/^you shook |vouched for you on /.test(t)?"their":"my").replace(/\bwarned them\b/g,"warned me").replace(/\bthem\b/g,"me").replace(/\bthemselves\b/g,"myself");
  if(/^[a-z]/.test(s)&&!/^(you|your|the|a|an|I|things|someone|colleagues)\b/.test(s))s="I "+s;
  return s.replace(/\u0001(\d+)\u0001/g,(_,i)=>keep[+i])}
@@ -143,10 +149,10 @@ function chTalk(cv,m,b,v){const T=chType(m),i=cv.opts.findIndex(o=>o.id=="leave"
  if(T=="keeper"&&cv.opts.some(o=>o.id=="trade"||o.id=="tradepress")){cv.opts=cv.opts.filter(o=>o.id!="trade"&&o.id!="tradepress");cv.lines.push(`${m.nm}: “Before you offer: I do not trade votes. A bill is worth voting for or it is not.”`)}
  if(T=="crusader"&&cv.opts.some(o=>o.id=="trade")){const tb=tradeFor(m);if(tb&&!chOnCause(m,tb)){cv.opts=cv.opts.filter(o=>o.id!="trade")}}
  if(v>-.1&&v<=.45&&!(b.cmt&&b.cmt[m.id]>0)){
-  if(["dealer","climber","crusader"].includes(T)){const p=chPrice(m,b,v),o=(p.opts||[]).filter(x=>x.id.startsWith("ch:"));if(o.length&&(T!="climber"||v>.05)){extra.push(...o);cv.lines.push(`${m.nm}: “${T=="dealer"||T=="climber"?vxTurn(m,"alt",VX[T].alt,b.id):p.say}”`)}}
+  if(["dealer","climber","crusader"].includes(T)){const p=chPrice(m,b,v),o=(p.opts||[]).filter(x=>x.id.startsWith("ch:"));if(o.length&&(T!="climber"||v>.05)){extra.push(...o);if(!cv.again||T!="crusader")cv.lines.push(`${m.nm}: “${T=="dealer"||T=="climber"?vxTurn(m,"alt",VX[T].alt,b.id):p.say}”`)}}
   extra.push({id:"ch:push",l:"Press for a yes, right now"})}
  if(extra.length){const j=cv.opts.findIndex(o=>o.id=="leave");cv.opts.splice(j<0?cv.opts.length:j,0,...extra)}
- if((m.chk||0)<2)m.chk=(m.chk||0)+1;{const v=cnOpen(m),h=v?null:chPast(m);if(v)cnOf(m.id).op=1;if(h)m.op=[...(m.op||[]),h.k].slice(-8)}m.mt=(m.mt||0)+1;m.mq=G.n.q;if(!m.chr)m.chr=T}
+ if((m.chk||0)<2)m.chk=(m.chk||0)+1;{const v=cnOpen(m),h=v?null:chPast(m);if(v)cnOf(m.id).op=1;if(h)m.op=[...(m.op||[]),h.k].slice(-8);if(h&&h.old)lvSpend(m,h.old)}m.mt=(m.mt||0)+1;m.mq=G.n.q;if(!m.chr)m.chr=T}
 // answers to a button; returns true when it handled it
 function chAct(oid,cv,m,b){const say=t=>cv.lines.push(t),them=t=>say(`${m.nm}: “${t}”`),P=()=>b.ver[b.ch]||b.p,v=()=>V(m,bv(b,P())),T=chType(m),done=()=>{cv.opts=[];cv.pick=0};
  if(oid=="ask"){say("You: “Can I count on your vote?”");const p=chPrice(m,b,v());them(p.say);
@@ -237,14 +243,21 @@ function chDealH(m){const c=chKeyOf(m);if(!c)return"";
  return`<section class="chr-box" data-chr="${c.k}" aria-label="How they deal"><small class="command-kicker">How they deal</small><h3>${esc(c.n)}</h3><blockquote>“${esc(chOpen(m))}”</blockquote><dl><dt>Wants</dt><dd>${esc(c.want)}</dd><dt>Remembers</dt><dd>${esc(c.mem)}</dd><dt>Breaks with you</dt><dd>${esc(c.brk)}</dd></dl></section>`}
 function chFactH(m){const c=chKeyOf(m);return!c?"":c.known?`<div class="meeting-fact chr-fact" data-chr="${c.k}"><small>How they deal</small><b>${esc(c.n)}</b><span>${esc(c.want)}</span></div>`:`<div class="meeting-fact chr-fact" data-chr="hint"><small>How they deal</small><span>You are still getting to know them. Listen to what they ask for.</span></div>`}
 // where they stand on the bill's biggest question, said the way they would say it
-function chStand(m,area,pos,mine){const T=chType(m);return{
+// `ai` is the area's index in POL. A loyalist quotes what their party's members in that chamber hold on average, and says so when they stand somewhere else; a homebody speaks for the folks at home only when the district leans that way.
+function chSideLine(m,ai){const M=members(chOf(m)||pch()||"SH").filter(x=>!x.P&&x.p===m.p);return M.length<3?null:M.reduce((s,x)=>s+posOf(x)[ai],0)/M.length}
+function chStand(m,area,pos,mine,ai){const T=chType(m),own=ai==null?0:posOf(m)[ai];
+ if(T==="loyalist"&&ai!=null){const l=chSideLine(m,ai),n=l==null?0:Math.round(l);
+  if(l==null||n*own<=0)return l==null?`On ${area} my view is this: ${pos}. ${mine?"This fits.":"This doesn’t fit."}`:`On ${area}, our side’s line is this: ${stSay(ai,l)}. Mine is different: ${pos}. ${mine?"So this fits me, not them.":"So this doesn’t fit me, whatever they say."}`;
+  pos=stSay(ai,l)}
+ if(T==="homebody"&&ai!=null&&own*(m.dl||0)>0&&Math.abs(m.dl)>=10)return`On ${area}, I’m not where most folks at home are. I think ${pos}. ${mine?"I’d be fine with this. I’d still have to explain it to them.":"They’d like this better than I do."}`;
+ return{
  keeper:[`On ${area} I have said the same thing for years: ${pos}. This bill agrees with me.`,`On ${area} I have said the same thing for years: ${pos}. This bill asks me to say something else.`],
- dealer:[`On ${area} you know my number: ${pos}. You’re close to it.`,`On ${area} you know my number: ${pos}. You’re a long way off.`],
- fighter:[`${area.replace(/^./,c=>c.toUpperCase())}? My position is ${pos}, and I’ll say so to anyone. You’re on the right side of it.`,`${area.replace(/^./,c=>c.toUpperCase())}? My position is ${pos}, and I’ll say so to anyone. You’re on the wrong side of it.`],
- loyalist:[`Our side’s line on ${area} is ${pos}. This fits.`,`Our side’s line on ${area} is ${pos}. This doesn’t fit.`],
+ dealer:[`On ${area} you know what I ask for: ${pos}. You’re close to it.`,`On ${area} you know what I ask for: ${pos}. You’re a long way off.`],
+ fighter:[`${area.replace(/^./,c=>c.toUpperCase())}? I’ll say it to anyone: ${pos}. You’re on the right side of it.`,`${area.replace(/^./,c=>c.toUpperCase())}? I’ll say it to anyone: ${pos}. You’re on the wrong side of it.`],
+ loyalist:[`On ${area}, our side’s line is this: ${pos}. This fits.`,`On ${area}, our side’s line is this: ${pos}. This doesn’t fit.`],
  climber:[`I’m on tape about ${area}: ${pos}. This helps me.`,`I’m on tape about ${area}: ${pos}. Somebody would play that back.`],
- crusader:[`I believe in ${pos} on ${area}. So does this bill, more or less.`,`I believe in ${pos} on ${area}. This bill doesn’t.`],
- homebody:[`On ${area}, folks at home expect ${pos}. They’d be fine with this.`,`On ${area}, folks at home expect ${pos}. They’d ask me what happened.`]}[T][mine?0:1]}
+ crusader:[`I came here with a belief about ${area}: ${pos}. This bill believes it too, more or less.`,`I came here with a belief about ${area}: ${pos}. This bill doesn’t share it.`],
+ homebody:[`On ${area}, folks at home think ${pos}. They’d be fine with this.`,`On ${area}, folks at home think ${pos}. They’d ask me what happened.`]}[T][mine?0:1]}
 // people who weigh every word do not clip them either
 const chPlain=t=>t.replace(/can’t/g,"cannot").replace(/won’t/g,"will not").replace(/n’t/g," not").replace(/I’m/g,"I am").replace(/’ve/g," have").replace(/’ll/g," will").replace(/’d/g," would").replace(/(that|what|it|there|someone|who)’s/gi,"$1 is");
 const chJobLine=m=>{const L=CHJOB[m.job];if(!L)return"";const t=chPick(L,m,1);return chType(m)=="keeper"?chPlain(t):t};

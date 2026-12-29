@@ -227,7 +227,7 @@ const legView = (() => {
     return `<div class="lg-meeting-wrap ${surface}"><p class="lg-meeting-cap">${surface === "paper" ? "Record of meeting" : "Live meeting in the chamber"}</p>${html}</div>`;
   }
   const gallery = () => G.off < 0
-    ? `<p class="lg-gallery">Public gallery. You hold no office: read the docket, the seating and the recorded divisions. Business is handled by the members.</p>` : "";
+    ? `<p class="lg-gallery">Public gallery. ${noOfficeTxt()} Read the docket, the seating and the recorded divisions. Business is handled by the members.</p>` : "";
 
   // ---------------------------------------------------------------- M1 — the Division Floor
   function floorMast(st, ch, maj) {
@@ -249,7 +249,7 @@ const legView = (() => {
       <header class="lg1-galhead">
         <small class="lg1-kick">Visitors’ gallery · ${E(place())}</small>
         <h2>The public gallery</h2>
-        <p>You hold no office. The chamber is open to you as a member of the public: its seating, its papers and its recorded divisions.</p>
+        <p>${noOfficeTxt()} The chamber is open to you as a member of the public: its seating, its papers and its recorded divisions.</p>
         <p class="lg1-sub">${E(CHN[ch])} · ${st.M.length} seats · ${maj} majority ${Math.max(st.d, st.M.length - st.d)}–${Math.min(st.d, st.M.length - st.d)} · ${nn(billsIn(ch).length,"bill")} before the chamber</p>
         <nav class="lg1-chambers" aria-label="Chambers">${chamberTabs(ch, "lg1-ch")}</nav>
       </header>

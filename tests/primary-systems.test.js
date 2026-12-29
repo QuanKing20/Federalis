@@ -32,12 +32,10 @@ test("ranked-choice counting in November: the independent's voters go to the nea
 test("election night says when ranked-choice transfers change the winner, and a tie after the count is drawn", () => {
   const run = game();
   const C = `{st:"ME",k:"uss",ch:"USS",yr:2030,nom:{D:{id:1,nm:"Dee Dunn",p:"D",ideo:-.5},R:{id:2,nm:"Ray Ames",p:"R",ideo:.5}},ind:{id:3,nm:"Ivy Lowe",p:"I",ideo:.2}}`;
-  const flip = run(`raceStory(${C},{V:{D:.40,R:.38,I:.22},w:"R"},false,false)`);
-  assert.match(flip, /^Ray Ames \(R\) won the .* race on ranked-choice transfers\./, flip);
-  assert.match(flip, /Dee Dunn \(D\) led the first count with 40\.0% but fell short of a majority/, flip);
-  assert.match(flip, /First-round results: .*Dee Dunn \(D\) 40\.0%/, flip);
-  const plain = run(`raceStory(${C},{V:{D:.40,R:.38,I:.22},w:"D"},false,false)`);
-  assert.doesNotMatch(plain, /ranked-choice/, "when the leader also wins the count, nothing is said about transfers");
+  const told = (wD) => run(`(()=>{const C=${C},V={D:.40,R:.38,I:.22};V.w=rcvWin(V,{wD:${wD}},C);return raceStory(C,{V,w:V.w},false,false)})()`), flip = told(.15);
+  // .38 + .22 * .85 = 56.7% against .40 + .22 * .15 = 43.3%
+  assert.match(flip, /^Ray Ames \(R\) won the .* race in the ranked-choice count with 56\.7% of the vote, ahead of Dee Dunn \(D\) at 43\.3%\. Nobody passed half on November 5: the first choices were Dee Dunn \(D\) 40\.0%, Ray Ames \(R\) 38\.0% and Ivy Lowe \(independent\) 22\.0%\. Ivy Lowe finished last/, flip);
+  const keep = told(.85); assert.match(keep, /^Dee Dunn \(D\) won the .* race in the ranked-choice count with 58\.7%/, "told the same way when the first-round leader also wins the count");
   const tie = JSON.parse(run(`JSON.stringify((()=>{const V={D:.4,R:.4,I:.2},C=${C};return [rcvWin(V,{wD:.5},C),winP(V)]})())`));
   assert.ok(["D", "R"].includes(tie[0]), "a tie after the count is settled between the two tied candidates, by the same fair draw");
 });

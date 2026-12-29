@@ -44,6 +44,10 @@
     if (anchor) anchor.after(board); else root.prepend(board);
     // A live meeting is the main event: it takes the full width above the board, never a 300 px column.
     if (P.meet) board.before(P.meet);
+    // Bills waiting for the player's signature are the reason a governor or a President opens this page.
+    if (P.sign) board.before(P.sign);
+    // So is a bill you are working on: its people, count and offers need the page's width. The seating plan and the rest follow below it.
+    if (P.own && P.own.querySelector(".lgx-bill-card.focused")) { P.own.classList.add("ch70-work"); board.before(P.own); }
     // below the board: committees, then leaders/caucus/record, then routine business; unrecognised content stays after them
     board.after(...[P.comm, low, P.rout].filter(Boolean));
     // wrappers emptied by the move are hidden (kept in the DOM so nothing is dropped)
@@ -60,33 +64,37 @@
   function feed() {
     const me = G.me, out = [], seen = new Set();
     const add = (q, k, t, d) => { if (q == null || !t) return; const key = q + "|" + k + "|" + t; if (seen.has(key)) return; seen.add(key); out.push({ q, k, t: String(t), d: d || "" }); };
-    for (const x of (G.ms || [])) add(qn(x.q), "ms", x.t);
-    for (const x of (me.car || [])) add(x.q, "ms", x.t);
+    for (const x of msTrue(G.ms || [])) add(qn(x.q), "ms", x.t);
+    for (const x of carTrue(me.car)) add(x.q, "ms", x.t);
     for (const a of (me.acc || [])) add(a.q, "law", a.t, "Law you sponsored" + (typeof CHN === "object" && CHN[a.ch] ? " · " + CHN[a.ch] : ""));
     for (const d of (G.dl || [])) if (d.by === "me" && d.t) {
       const label = typeof wordStatus === "function" ? wordStatus(d) : d.st;
       const due = typeof wordDeadline === "function" ? wordDeadline(d) : "";
-      add(d.q, "word", d.t, [label, due, d.end == null ? "" : "Closed " + ql(d.end), d.why].filter(Boolean).join(" · "));
+      add(d.q, "word", d.t.charAt(0).toUpperCase() + d.t.slice(1), [label, due, d.end == null ? "" : "Closed " + ql(d.end), d.why].filter(Boolean).join(" · "));
     }
+    // What an executive leaves behind: the bills decided at the desk (execRec, congress.js) and the orders signed while in office.
+    for (const x of (me.xr || [])) add(x.q, "vwp".includes(x.k) ? "veto" : "law", x.t, { s: "You signed it into law", o: "Your office signed it in your name", v: "You vetoed it", u: "It became law without your signature", p: "It died unsigned when Congress ended", w: "You vetoed it, and the legislature overrode you" }[x.k]);
+    for (const o of (G.ex && G.ex.ord || [])) if (o.by === 0) add(o.q, "ord", o.nm, (o.kind === "rule" ? "Rule your administration issued" : "Order you signed") + (o.st === "active" ? " · in force" : " · no longer in force"));
     let rec = []; try { rec = typeof recOf === "function" ? recOf(me) : []; } catch (e) {}
     for (const r of rec) if (r.own || r.st === "law") add(r.q, "vote", r.t, ["Nay", "Yea", "Present", "Not Voting"][r.y] + (r.own ? " · your bill" : "") + (r.st === "law" ? " · became law" : ""));
     out.sort((a, b) => b.q - a.q);
     return out;
   }
-  const KINDS = { ms: "Milestone", law: "Law", word: "Pledge", vote: "Key vote" };
+  const KINDS = { ms: "Milestone", law: "Law", veto: "Veto", ord: "Order", word: "Pledge", vote: "Key vote" };
   const entry = f => `<li class="ch70-ev k-${f.k}" data-kind="${f.k}"><time>${E(ql(f.q))}</time><span class="ch70-badge">${E(f.k==="word"&&f.d.startsWith("Endorsement")?"Backing":KINDS[f.k])}</span><p><b>${E(f.t)}</b>${f.d ? `<small>${E(f.d)}</small>` : ""}</p></li>`;
   function facts() {
-    const me = G.me, off = typeof OFFN === "function" ? OFFN() : "", yrs = Math.floor(G.yrs || 0), ne = nextElection(), nb = (G.bills || []).length;
-    return `<li>${E(off || "Public life")} · ${plural(yrs, "year")} in public life.</li><li>${plural(nb, "bill is", "bills are")} before the legislature.</li>${ne ? `<li>Next election: ${E(ne)}.</li>` : ""}`;
+    const me = G.me, off = typeof OFFN === "function" ? OFFN() : "", yrs = pubYrs(), ne = nextElection(), nb = (G.bills || []).length;
+    return `${typeof cpFresh === "function" && cpFresh() ? "" : `<li>${E(off || "Public life")} · ${plural(yrs, "year")} in public life.</li>`}<li>${plural(nb, "bill is", "bills are")} before the legislature.</li>${ne ? `<li>Next election: ${E(ne)}.</li>` : ""}`;
   }
   function emptyRecord() {
     const w = el("div", "ch70-empty");
-    w.innerHTML = `<h3>Your record starts with your first act</h3><p>Nothing has been recorded yet. Each of these appears here, dated, the quarter it happens:</p><ul class="ch70-will"><li><b>Milestones</b> such as an election won or lost</li><li><b>Laws</b> that carry your name, with what they did</li><li><b>Promises</b> you made and how the recorded vote judged them</li><li><b>Key votes</b> on your bills and on bills that became law</li></ul><ul class="ch70-facts">${facts()}</ul>`;
-    const row = el("div", "ch70-actions"); row.append(go("Open the Chamber", "Legislature", "ch70-go"), go("Draft a bill", "Draft"), go("Meet colleagues", "People")); w.append(row); return w;
+    const exec = G.off == 1 || G.off == 2, kinds = exec ? [["ballot", "Milestones", "An election won or lost, a new office"], ["quill", "Bills decided", "Each one you sign or veto"], ["gavel", "Orders", "Each order you sign and each rule your departments issue"], ["handshake", "Promises", "What you said, and whether you kept it"]] : [["ballot", "Milestones", "An election won or lost, a new office"], ["quill", "Laws", "Each one that carries your name, and what it did"], ["handshake", "Promises", "What you said, and how the recorded vote judged it"], ["gavel", "Key votes", "Your votes on your own bills and on bills that became law"]];
+    w.innerHTML = `<h3>Your record starts with your first act</h3><p>Nothing is on it yet. The quarter something happens, it appears here with its date.</p><ul class="ch70-will">${kinds.map(([i, t, d]) => `<li>${typeof ic === "function" ? `<i class="ch70-wi">${ic(i, 20)}</i>` : ""}<b>${t}</b><span>${d}</span></li>`).join("")}</ul><ul class="ch70-facts">${facts()}</ul>`;
+    const row = el("div", "ch70-actions"); row.append(exec ? go("Open Executive", "Executive") : go("Draft a bill", "Draft"), go("Open the Chamber", "Legislature"), go("Open Laws", "Laws"), go("Meet colleagues", "People")); w.append(row); return w;
   }
   function chips(ws, list) {
     const n = k => list.filter(f => f.k === k).length, bar = el("div", "ch70-chips"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Show in the record");
-    const defs = [["all", "All", list.length], ["ms", "Milestones", n("ms")], ["law", "Laws", n("law")], ["word", "Commitments", n("word")], ["vote", "Key votes", n("vote")]];
+    const defs = [["all", "All", list.length], ["ms", "Milestones", n("ms")], ["law", "Laws", n("law")], ...(n("veto") ? [["veto", "Vetoes", n("veto")]] : []), ["ord", "Orders", n("ord")], ["word", "Commitments", n("word")], ["vote", "Key votes", n("vote")]];
     for (const [k, lab, c] of defs) { const b = el("button", "s ch70-chip" + (k === "all" ? " on" : "")); b.type = "button"; b.dataset.k = k; b.setAttribute("aria-pressed", k === "all"); b.innerHTML = `${E(lab)} <i>${c}</i>`;
       if (k !== "all" && !c) b.disabled = true;
       b.addEventListener("click", () => { for (const x of bar.querySelectorAll("button")) { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }
@@ -104,7 +112,7 @@
     if (!cols || !cs.length) return false;
     const sheet = cs[0], [leftCol, rightCol] = [...cols.children], leftCs = [...leftCol.children], rightCs = [...rightCol.children];
     const byH = (arr, re) => arr.find(c => re.test(((c.querySelector(":scope > h3") || {}).textContent) || ""));
-    const votes = byH(leftCs, /voting record/i), laws = byH(leftCs, /laws you sponsored/i), word = sec.querySelector(".career-word") || byH(leftCs, /your word/i), allies = byH(rightCs, /allies and rivals/i), tl = byH(rightCs, /career timeline/i);
+    const votes = byH(leftCs, /voting record/i), laws = byH(leftCs, /laws you sponsored|your agenda in law/i), word = sec.querySelector(".career-word") || byH(leftCs, /your word/i), allies = byH(rightCs, /allies and rivals/i), tl = byH(rightCs, /career timeline/i);
     const list = feed(), ws = el("div", "ch70-hist ch70-" + V.toLowerCase());
     ws.dataset.ch70 = V;
     // the ledger replaces the 14-item timeline; the original timeline is kept collapsed so nothing is dropped
@@ -137,20 +145,24 @@
       ledger.append(el("p", "m ch70-none", "Nothing of this kind is recorded yet.")); ledger.querySelector(".ch70-none").hidden = true;
       ledger.append(el("p", "m ch70-note", "Only dated entries the game stored appear here. The full roll-call list, with search, is in Voting record."));
     }
+    // A box with nothing in it stays out of the page: before the first act there is one empty state, and each panel joins once it has something to show.
+    const me = G.me, rolls = (me.vs || []).reduce((a, n) => a + (n || 0), 0) || (typeof recOf === "function" ? recOf(me).length : 0), stones = tl && tl.querySelector("ol li");
+    const none = !list.length && !rolls && !word && !(me.acc || []).length;
     const side = el("div", "ch70-side"), low = el("div", "ch70-low");
-    if (V === "A") { for (const c of [word, votes, allies, laws]) if (c) side.append(c); }
-    else { for (const c of [word, votes, laws, allies]) if (c) low.append(c); }
+    if (V === "A") { for (const c of [rolls ? votes : null, word]) if (c) side.append(c); }
+    else { for (const c of [word, rolls ? votes : null, laws, allies]) if (c) low.append(c); }
     // the untouched timeline survives, collapsed, so the production record is complete in both designs
-    if (tl) { const d = el("details", "c ch70-oldtl"); d.innerHTML = `<summary>Production timeline (latest 14 events)</summary>`; d.append(tl.querySelector("ol, p") || tl); (V === "A" ? side : low).append(d); }
-    const row = el("div", "ch70-actions"); row.append(go("Open the Chamber", "Legislature"), go("Draft a bill", "Draft"), go("Open Laws", "Laws"), go("Meet colleagues", "People"));
+    if (stones) { const d = el("details", "c ch70-oldtl"); d.innerHTML = `<summary>Milestones and career moves (latest 14)</summary>`; d.append(tl.querySelector("ol, p") || tl); (V === "A" ? side : low).append(d); }
+    const row = el("div", "ch70-actions"), exec = G.off == 1 || G.off == 2; row.append(...(exec ? [go("Open Executive", "Executive")] : []), go("Open the Chamber", "Legislature"), ...(exec ? [] : [go("Draft a bill", "Draft")]), go("Open Laws", "Laws"), go("Meet colleagues", "People"));
     sheet.classList.add("ch70-sheet");
-    ws.append(sheet);
-    if (V === "A") { const grid = el("div", "ch70-grid"); grid.append(ledger, side); ws.append(grid); } else { ws.append(ledger, low); }
-    ws.append(row);
+    if (none) { ws.classList.add("ch70-first"); ws.append(ledger); ledger.querySelector("h3").remove(); }
+    else ws.append(sheet);
+    if (none) ; else if (V === "A") { const grid = el("div", "ch70-grid"); const left = el("div", "ch70-left"), bare = el("div"); left.append(ledger); /* with few roll calls to list, the second column would stand empty */ for (const c of [laws, allies]) if (c) (rolls > (c === allies ? 5 : 0) ? left : bare).append(c); const old = side.querySelector(".ch70-oldtl"); if (old) old.before(...bare.children); else side.append(...bare.children); grid.append(left, side); ws.append(grid); } else { ws.append(ledger, low); }
+    if (!none) ws.append(row);
     // empty originals are removed from the page flow (kept hidden so nothing is dropped)
     const orig = el("div", "ch70-orig"); orig.hidden = true; orig.append(cols); ws.append(orig);
     const sub = sec.querySelector(":scope > .subnav"); if (sub) sub.after(ws); else sec.append(ws);
-    for (const c of cs) if (c !== sheet && !ws.contains(c)) orig.append(c);
+    for (const c of cs) if ((none || c !== sheet) && !ws.contains(c)) orig.append(c);
     return true;
   }
 

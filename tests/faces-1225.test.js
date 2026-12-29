@@ -39,21 +39,23 @@ test("the map frames the home state and says what it shows", () => {
   assert.equal(run("JSON.stringify(G)"), before);
 });
 test("roll-out: the bench shows every seat, the circle puts a face on every node, a story card shows the person in its cast", () => {
-  const run = game(5, 24);
+  const run = game(5, 24), cast = "sxOpen().filter(s=>(s.sc==G.home||s.k==='frc')&&Object.values(s.cast||{}).some(x=>x&&x.k=='p')).length";
+  // Some quarters have no open home-state story with a person in it; the board is read at the first of the next six that does.
+  for (let i = 0; i < 6 && !run(cast); i++) run("tick(1);G.en=null");
   run(`(()=>{const M=members(pch()).filter(m=>!m.P);M.slice(0,6).forEach((m,i)=>m.rel=6+i);M[7].rel=-5})()`);
   const before = run("JSON.stringify(G)");
   const lv = run("(typeof CTV!=='undefined'&&CTV)||(G.off==0||G.off==1?'S':'F')"), seats = run(`G.ct.sc[${JSON.stringify(lv)}].length`);
-  const bench = run("cpBenchFaces((typeof CTV!=='undefined'&&CTV)||(G.off==0||G.off==1?'S':'F'))");
-  assert.equal((bench.match(/class="cp-bf"/g) || []).length, seats);
+  const bench = run(`benchH(${JSON.stringify(lv)})`);
+  assert.equal((bench.match(/class="jus(?: vac)?"/g) || []).length, seats);
   const filled = run(`G.ct.sc[${JSON.stringify(lv)}].filter(Boolean).length`);
-  assert.equal((bench.match(/data-pid=/g) || []).length, filled, "one real face per seated justice");
-  assert.equal((bench.match(/cpf-vac/g) || []).length, seats - filled, "a vacancy is an empty seat, not a face");
+  assert.equal((bench.match(/class="jus" data-philosophy="(?:lib|mid|con)"><div class="pf"><[^]*?openPro\(\d+\)/g) || []).length, filled, "one real face per seated justice");
+  assert.equal((bench.match(/class="jus vac"/g) || []).length, seats - filled, "a vacancy is an empty seat, not a face");
   const circle = run("cpCircleH()");
   const nodes = (circle.match(/class="cp-n /g) || []).length;
   assert.ok(nodes >= 3, "the circle is drawn with the ties set above (got " + nodes + ")");
   assert.equal((circle.match(/<foreignObject/g) || []).length, nodes);
   const board = run("cpStoriesH()");
-  const withPerson = run("sxOpen().filter(s=>(s.sc==G.home||s.k==='frc')&&Object.values(s.cast||{}).some(x=>x&&x.k=='p')).length");
+  const withPerson = run(cast);
   assert.ok(withPerson > 0, "an open story has a person in its cast");
   assert.ok((board.match(/data-pid=/g) || []).length >= 1, "the board shows that person's face");
   assert.equal(run("JSON.stringify(G)"), before);
@@ -80,7 +82,7 @@ test("a story card that shows a person's face also names them, so the face is ne
 
 test("over many careers, the face on a story card is the person the title names, or carries their name beside it", () => {
   let cards = 0;
-  for (const [seed, q] of [[3, 10], [5, 14], [9, 18], [12, 22], [21, 26], [30, 16], [44, 20], [57, 24], [61, 12]]) {
+  for (const [seed, q] of [[3, 10], [5, 14], [9, 18], [12, 22], [21, 26], [30, 16], [44, 20], [57, 24], [61, 12], [33, 18], [70, 20], [75, 14], [68, 18], [75, 20], [82, 24]]) {
     const run = game(seed, q);
     const res = JSON.parse(run(`JSON.stringify(cpStoriesH().split('<li class="cps-card').slice(1).map(li=>{const pid=(li.match(/data-pid="(\\d+)"/)||[])[1],p=pid?who(+pid):null;return {pid,title:(li.match(/<b>([^<]*)<\\/b>/)||[])[1]||"",wn:(li.match(/class="cps-who">([^<]*)</)||[])[1]||"",nm:p?p.nm:null}}))`));
     for (const r of res) { if (!r.pid) continue; cards++; if (!r.title.includes(r.nm)) assert.ok(r.wn.startsWith(r.nm), `seed ${seed}: face of ${r.nm} on "${r.title}" has no name beside it`); }

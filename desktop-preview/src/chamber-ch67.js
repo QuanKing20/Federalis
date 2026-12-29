@@ -17,7 +17,7 @@
   const Q = n => (typeof qlab === "function" ? qlab(n) : String(n));
   const go = (label, to) => { const b = el("button", "s ch67-go"); b.type = "button"; b.textContent = label; b.addEventListener("click", () => { try { tab = to; render(); } catch (e) {} }); return b; };
   const plural = (n, a, b) => n + " " + (n === 1 ? a : (b || a + "s"));
-  const big = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(Math.round(n * 100) / 100);
+  const big = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n >= 10 ? Math.round(n) : Math.round(n * 100) / 100);
 
   // =============================================== STORIES =====================================================
   const kc = s => (typeof sxKc === "function" ? sxKc(s) : "#8a96a8");
@@ -40,7 +40,7 @@
     return s.oth ? `<p class="m"><small>You have weighed in.</small></p>` : `<div class="dec" style="--k:${kc(s)}"><b>${G.off===2?"A state matter, but a President can weigh in":"Not your state, but you can weigh in"}</b><div class="opts"><button class="s" onclick="sxOther(${s.id},'call')">Call the governor (1 slot)</button> <button class="s" onclick="sxOther(${s.id},'say')">Make a statement</button></div></div>`;
   }
   function chron(s) {
-    const rows = s.log.slice().reverse().map(e => `<li class="${e.y ? "you" : ""}"><time>${E(e.d || Q(e.q))}</time><span>${E(e.t)}${e.y ? " <em>(your move)</em>" : ""}</span></li>`).join("");
+    const rows = s.log.slice().reverse().map(e => `<li class="${e.y ? "you" : ""}"><time>${E(e.d || Q(e.q))}</time><span>${E(histT(e.t))}${e.y ? " <em>(your move)</em>" : ""}</span></li>`).join("");
     return `<ol class="ch67-chron">${rows}<li class="origin"><time>${E(Q(s.q))}</time><span>Opened: ${E(s.why)}</span></li></ol>`;
   }
   function brief(s) {
@@ -75,6 +75,7 @@
     sect("Needs your decision", g.decide); sect("Open in " + sn(G.home), [...g.wait, ...g.read]); sect("Elsewhere", g.els); sect("Recently closed", g.closed);
     if (!all.length) list.append(el("p", "m", "No files yet."));
     const pane = el("section", "ch67-pane"); pane.setAttribute("aria-label", "Selected file");
+    if (typeof chxReceiptH === "function" && chxHas()) pane.append(el("div", "ch67-receipt", chxReceiptH()));
     if (!g.home.length) pane.append(empty(g));
     if (sel) {
       const st = sxStatus(sel), c = el("article", "ch67-case"); c.style.setProperty("--k", kc(sel));
@@ -94,8 +95,9 @@
     const g = groups(), ws = el("div", "ch67-ws ch67-sb");
     ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">Agenda · ${E(Q(G.n.q))}</small></div>${counts(g)}</div>`;
     const body = el("div", "ch67-sb-body"), agenda = el("section", "ch67-agenda"); agenda.setAttribute("aria-label", "Agenda");
+    if (typeof chxReceiptH === "function" && chxHas()) { const rc = el("div", "ch67-receipt", chxReceiptH()); agenda.append(rc); }
     const card = (s, open) => { const st = sxStatus(s), a = el("article", "ch67-card " + st.k); a.style.setProperty("--k", kc(s)); a.dataset.sid = s.id; a.dataset.sk = s.k;
-      a.innerHTML = `<header><small>${E(cat(s))} · ${E(where(s))}</small><span class="stamp ${s.open ? "" : "res"}">${E(st.stamp)}</span></header><h3>${E(s.t || "")}</h3>${last(s).t ? `<p class="ch67-now"><small class="m">${E(last(s).d || "")}</small> ${E(last(s).t)}</p>` : ""}${st.k === "decide" ? `<div class="ch67-due">${E(dueTxt(st))}</div>` + sxDecH(s) : ""}${st.k === "wait" ? `<p class="m">You have made your move. The people involved will respond.</p>` : ""}${weigh(s)}`;
+      a.innerHTML = `<header><small>${E(cat(s))} · ${E(where(s))}</small><span class="stamp ${s.open ? "" : "res"}">${E(st.stamp)}</span></header><h3>${E(s.t || "")}</h3>${last(s).t ? `<p class="ch67-now"><small class="m">${E(last(s).d || "")}</small> ${E(last(s).t)}</p>` : ""}${st.k === "decide" ? sxDecH(s) : st.k === "read" && st.a ? `<details class="ch67-rec ch67-extra"${typeof OODESK !== "undefined" && OODESK ? " open" : ""} ontoggle="OODESK=this.open"><summary>${s.plan ? "Your plan is running. Do something else too, or change it" : "Nothing planned. Do something this quarter"} · ${G.cap} slot${G.cap === 1 ? "" : "s"} free</summary>${sxDecH(s)}</details>` : ""}${st.k === "wait" ? `<p class="m">You have made your move. The people involved will respond.</p>` : ""}${weigh(s)}`;
       try { const pc = Object.values(s.cast || {}).find(c => c.k == "p" && who(c.id)), pm = pc && s.k !== "pns" ? who(pc.id) : null; /* the adviser card shows its people as choices, not as a plate */ if (pm) { a.classList.add("has-face"); const fb = el("button", "lnk ch67-face"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile")); fb.setAttribute("onclick", "openPro(" + pm.id + ")"); const pm2 = ["pcl", "pcn"].includes(s.k) ? Object.values(s.cast || {}).filter(c => c.k == "p" && who(c.id) && c.id != pm.id).map(c => who(c.id))[0] : null; /* a fight between two people shows both faces */ fb.innerHTML = pm2 ? `<span class="ch67-pair">${portrait(pm, 62)}${portrait(pm2, 62)}</span>` : portrait(pm, 150); if (pm.out && pm.out.how === "died") { fb.classList.add("dead"); fb.insertAdjacentHTML("beforeend", "<em class=\"ch67-dead\">Died</em>"); fb.setAttribute("aria-label", "Open " + (pm.nm || "profile") + " (deceased)"); } a.prepend(fb); } } catch (e) { /* the card still shows without a face */ }
       const d = el("details", "ch67-rec"); if (open) d.open = true; d.innerHTML = `<summary>The file: people, stakes, record</summary>${brief(s)}${sxPartH(s)}<h4>Chronology</h4>${chron(s)}`; a.append(d); return a; };
     const lane = (title, note, arr, open) => { if (!arr.length) return; const l = el("div", "ch67-lane"); l.append(el("h3", "", E(title) + " <small>" + E(note) + "</small>")); arr.forEach(s => l.append(card(s, open))); agenda.append(l); };
@@ -108,7 +110,7 @@
     ev.sort((a, b) => b.q - a.q || b.s.id - a.s.id); const feed = el("aside", "ch67-feed"); feed.setAttribute("aria-label", "Chronology of all files");
     feed.append(el("h3", "", "Chronology <small>all files, newest first</small>"));
     // one file, one quarter: a story that opened and was handed over or closed in the same quarter is one entry with its ending as the last line
-    const mg = []; for (const x of ev) { const p = mg.find(y => y.s === x.s && y.q === x.q); if (p) p.t.push({ t: x.e.t, y: x.e.y }); else mg.push({ q: x.q, s: x.s, e: x.e, t: [{ t: x.e.t, y: x.e.y }] }); }
+    const mg = []; for (const x of ev) { const p = mg.find(y => y.s === x.s && y.q === x.q); if (p) p.t.push({ t: histT(x.e.t), y: x.e.y }); else mg.push({ q: x.q, s: x.s, e: x.e, t: [{ t: histT(x.e.t), y: x.e.y }] }); }
     const ol = el("ol"); mg.slice(0, 14).forEach(x => { const li = el("li", x.t.some(z => z.y) ? "you" : ""); li.style.setProperty("--k", kc(x.s)); li.innerHTML = `<time>${E(x.e.d || Q(x.q))}</time><b>${E(x.s.t || "")}</b>${x.t.map(z => `<span>${E(z.t)}</span>`).join("")}`; ol.append(li); });
     feed.append(ol); if (!ev.length) feed.append(el("p", "m", "No development has been recorded yet."));
     const more = el("details", "ch67-more"); more.append(el("summary", "", "In the papers and who remembers you")); const papers = moved(orig, ".story-columns > div:last-child"); if (papers) more.append(papers);
@@ -130,9 +132,9 @@
     const h = G.S[G.home], L = l.L;
     return L.items.map(it => { const c = CH52.itemCat(L, it), why = CH52.itemWhy(L, it);
       const when = [it.st === "pending" && it.start != null ? "starts " + Q(it.start) : "", it.end != null && it.st !== "ended" ? "until " + Q(it.end) : ""].filter(Boolean).join(" · ");
-      const applied = lawRecordBoundedNote(it), out = Object.keys(it.out || {}).map(k => (OUTL[k] || k) + " " + big(it.out[k])).join(" · ") || (applied ? "no other outcomes recorded" : "no measurable outcomes yet");
+      const applied = lawRecordBoundedNote(it), out = Object.keys(it.out || {}).map(k => (OUTL[k] || k) + " " + big(it.out[k])).join(" · ") || "";
       const cases = (it.blk || []).map(x => "case #" + x.c + (x.m === "void" ? " (struck)" : " (paused)")).join(", ");
-      return `<li class="ch67-prov" data-k="${c}"><div class="ch67-ptop">${chip(c, lab(c))}<span class="ch67-kind">${badge(it.p)}</span>${when ? `<small class="ch67-when">${E(when)}</small>` : ""}</div><p>${cap1(D(it.p, h, it.fed))}</p>${why ? `<small class="ch67-why">${E(why)}</small>` : ""}${applied ? `<small class="law-record-applied">${E(applied)}</small>` : ""}<small class="ch67-out">${E(cap1(out))}${cases ? " · court record: " + E(cases) : ""}</small></li>`; }).join("");
+      return `<li class="ch67-prov" data-k="${c}"><div class="ch67-ptop">${l.cats.length > 1 ? chip(c, lab(c)) : ""}${it.p.sup === "partial" ? `<span class="ch67-kind">${badge(it.p)} simplified in this game</span>` : ""}${when ? `<small class="ch67-when">${E(when)}</small>` : ""}</div><p>${cap1(D(it.p, h, it.fed))}</p>${why ? `<small class="ch67-why">${E(why)}</small>` : ""}${applied ? `<small class="law-record-applied">${E(applied)}</small>` : ""}${out ? `<small class="ch67-out">${E(cap1(out))}</small>` : ""}${cases ? `<small class="ch67-out">Court record: ${E(cases)}</small>` : ""}</li>`; }).join("");
   }
   function history(l) {
     const L = l.L, ev = [`<li><time>${E(Q(L.q))}</time><span>Enacted as a ${E(lvl(L).toLowerCase())}${L.ord ? "; created by executive order" : ""}.</span></li>`];
@@ -143,15 +145,25 @@
     ev.push(`<li class="ch67-now"><time>${E(Q(G.n.q))}</time><span>Now: ${E(l.badge)}.</span></li>`);
     return `<ol class="ch67-hist">${ev.join("")}</ol>`;
   }
+  // The lawsuits about this law, from the docket (newest first), in the Courts page's own words.
+  const suits = L => ((G.ct && G.ct.cs) || []).filter(c => (c.refs || []).some(r => r[0] === G.home && r[1] === L.id)).reverse();
+  const suing = L => suits(L).some(c => c.st !== "closed");
+  const courtH = L => { const S = suits(L); return S.length && typeof ctEffectH === "function" ? `<h3>In court</h3>${S.map(c => `<div class="ch67-suit"><b>${E(c.nm)}</b>${ctEffectH(c)}<small>${c.st === "closed" ? "Decided " + E(Q(c.end)) : "Next ruling " + E(Q(Math.max(c.due, G.n.q)))}</small></div>`).join("")}` : ""; };
+  const gist = L => { const h = G.S[G.home], P = L.items.map(it => D(it.p, h, it.fed)); return cap1(E(P.length > 2 ? P.slice(0, 2).join("; ") + "; and " + (P.length - 2) + " more" : P.join("; "))); };
   function lawDetail(l) {
     const d = el("section", "ch67-detail"); d.dataset.id = l.L.id; d.hidden = true; d.setAttribute("aria-label", l.L.title);
-    d.innerHTML = `<header><small>${E(lvl(l.L))} · enacted ${E(Q(l.L.q))}${l.L.ord ? " · executive order" : ""}</small><h2>${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}</h2><div>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}</div></header><h3>Provisions (${l.L.items.length})</h3><ul class="ch67-provs">${provs(l)}</ul><h3>History in the record</h3>${history(l)}`;
-    const row = el("div", "ch67-actions"); row.append(go("Draft a repeal or amendment", "Draft"), go("Open the Legislature", "Legislature")); if (l.cats.some(k => k === "susp" || k === "struck")) row.append(go("Open the Courts", "Courts")); d.append(row);
+    d.innerHTML = `<header><small>${E(lvl(l.L))} · enacted ${E(Q(l.L.q))}${l.L.ord ? " · executive order" : ""}</small><h2>${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}</h2><div>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}</div></header><h3>Provisions (${l.L.items.length})</h3><ul class="ch67-provs">${provs(l)}</ul>${courtH(l.L)}${typeof lawChangedH === "function" ? `<h3>What happened since</h3>${lawChangedH(l.L)}` : ""}<h3>History in the record</h3>${history(l)}`;
+    const row = el("div", "ch67-actions"); row.append(go("Draft a repeal or amendment", "Draft"), go("Open the Legislature", "Legislature")); if (suits(l.L).length || l.cats.some(k => k === "susp" || k === "struck")) row.append(go("Open the Courts", "Courts")); d.append(row);
     return d;
+  }
+  // One sentence for the page: how many laws bind the state now, and how many a court could still change.
+  function leadH(data) {
+    const on = data.filter(l => l.cats.includes("inforce")).length, sue = data.filter(l => suing(l.L)).length, off = data.length - on;
+    return `<h3 class="ch67-lead">${on ? plural(on, "law is", "laws are") : "No law is"} in force in ${E(sn(G.home))}${sue ? `; ${sue === 1 ? "one is" : sue + " are"} being challenged in court` : ""}</h3>${off ? `<p class="m">${plural(off, "more is", "more are")} in the book but not in force now.</p>` : ""}`;
   }
   function controls(data) {
     const n = k => data.filter(l => l.cats.includes(k)).length, mixed = data.filter(l => l.cats.length > 1).length, w = el("div", "ch67-controls");
-    const chips = [["all", data.length]].concat(KS.map(k => [k, n(k)])).concat([["mixed", mixed]]);
+    const chips = [["all", data.length]].concat(KS.map(k => [k, n(k)])).concat([["mixed", mixed]]).filter(([k, c]) => c || k === "all" || k === LF); // a status no law has is not offered
     w.innerHTML = `<label class="ch67-search"><span>Search the lawbook</span><input id="ch67-q" type="search" data-k="ch67-q" autocomplete="off" placeholder="Title, provision, status, case no." value="${E(LQ)}"></label><div class="ch67-chips" role="group" aria-label="Filter laws by status">${chips.map(([k, c]) => `<button type="button" class="ch67-fc" data-f="${k}" aria-pressed="${LF === k}" ${c || k === "all" ? "" : "disabled"} data-t="${E(lab(k) + (DESC[k] ? ": " + DESC[k] : ""))}"><span>${E(lab(k))}</span><b>${c}</b></button>`).join("")}</div><p class="m ch67-count" role="status" aria-live="polite"></p>`;
     return w;
   }
@@ -168,6 +180,17 @@
     }
     const detailWrap=lazyDetails?ws.querySelector(".ch67-detail-wrap"):null;
     let mountedId=null;
+    // In a narrow window there is no second column: the law opens under its own row, not below the whole list.
+    const narrow = matchMedia("(max-width: 1100px)"), home = detailWrap && detailWrap.parentNode;
+    // Beside a long list the open law stays in view. One taller than the window can still be scrolled to its end, with no scroll bar of its own.
+    function stick() { const sc = ws.closest(".main"), bar = sc && sc.querySelector(":scope > header.top"); if (detailWrap) detailWrap.style.top = Math.min((bar ? bar.offsetHeight : 0) + 8, (sc ? sc.clientHeight : innerHeight) - detailWrap.offsetHeight - 8) + "px"; }
+    if (detailWrap) detailWrap.addEventListener("toggle", stick, true);
+    function place() {
+      if (!detailWrap || !home) return; const r = narrow.matches && selL != null ? rowById.get(String(selL)) : null;
+      if (r && !r.hidden) { if (r.nextSibling !== detailWrap) r.after(detailWrap); } else if (detailWrap.parentNode !== home) home.append(detailWrap);
+      stick();
+    }
+    narrow.addEventListener("change", function moved() { if (ws.isConnected) place(); else narrow.removeEventListener("change", moved); });
     const count = ws.querySelector(".ch67-count"), sub = ws.querySelectorAll(".ch67-group");
     function apply() {
       const q = LQ.trim().toLowerCase(); let shown = 0, firstId = null;
@@ -184,6 +207,7 @@
           mountedId=id;
         }
       }else dets.forEach((d, id) => { d.hidden = String(selL) !== id; });
+      place();
       for (const b of ws.querySelectorAll(".ch67-fc")) b.setAttribute("aria-pressed", b.dataset.f === LF);
       if (count) count.textContent = "Showing " + shown + " of " + data.length + " law" + (data.length === 1 ? "" : "s") + (LF === "all" ? "" : " · status: " + lab(LF)) + (q ? " · search: “" + LQ.trim() + "”" : "");
       const none = ws.querySelector(".ch67-none"); if (none) none.hidden = shown > 0;
@@ -209,13 +233,13 @@
   // ---- Laws A: register (table with compact status controls; the selected law's provisions and history alongside)
   function lawsA(main, orig) {
     const data = lawsData(), ws = el("div", "ch67-ws ch67-la");
-    ws.innerHTML = `<div class="ch67-bar"><div><small class="ch67-kick">The lawbook · ${E(sn(G.home))}</small></div></div>`;
+    ws.innerHTML = `<div class="ch67-bar"><div>${data.length ? leadH(data) : `<small class="ch67-kick">The lawbook · ${E(sn(G.home))}</small>`}</div></div>`;
     if (!data.length) { ws.append(emptyLaws(orig)); { const pn = pendEl(); if (pn) ws.append(pn); } const o = outcomes(orig); if (o) ws.append(o); return ws; }
     ws.append(controls(data));
     const body = el("div", "ch67-la-body"), reg = el("div", "ch67-reg"); reg.setAttribute("role", "group"); reg.setAttribute("aria-label", "Laws");
     reg.append(el("div", "ch67-reg-head", "<span>Law</span><span>Enacted</span><span>Level</span><span>Status</span>"));
     data.forEach(l => { const b = el("button", "ch67-row"); b.type = "button"; b.dataset.law = l.L.id;
-      b.innerHTML = `<span class="ch67-t">${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}${l.L.ord ? " <small>(order)</small>" : ""}</span><span>${E(Q(l.L.q))}</span><span>${E(lvl(l.L).replace(" law", ""))}</span><span>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}${l.cats.length > 1 ? "" : ""}</span>`; reg.append(b); });
+      b.innerHTML = `<span class="ch67-t">${E(l.L.title.replace(/^\[Federal\]\s*/, ""))}${l.L.ord ? " <small>(order)</small>" : ""}<small class="ch67-gist">${gist(l.L)}</small></span><span>${E(Q(l.L.q))}</span><span>${E(lvl(l.L).replace(" law", ""))}</span><span>${l.cats.length ? l.cats.map(k => chip(k, lab(k))).join(" ") : chip("none", "No provisions")}${suing(l.L) ? " " + chip("susp", "In court") : ""}</span>`; reg.append(b); });
     reg.append(el("p", "m ch67-none", "No law matches. Clear the search or choose All laws.")); reg.querySelector(".ch67-none").hidden = true;
     const det = el("div", "ch67-detail-wrap");
     // The eager path is retained only as a paired browser benchmark control.

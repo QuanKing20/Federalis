@@ -111,7 +111,7 @@ test("file storage (no IndexedDB) keeps the earlier career too, or leaves the au
   if (!pw) return t.skip("Playwright not installed");
   const b = await pw.chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   try {
-    await p.goto("file://" + path.join(root, "index.html")); await p.waitForTimeout(2000);
+    await p.goto("file://" + path.join(root, "index.html") + "?plain=1"); await p.waitForTimeout(2000);
     assert.ok(await begin(p, "Alma Rivera"));
     await p.evaluate(() => sv("A", 1));
     await p.evaluate(() => { G = null; MN.on = 1; MN.v = "main"; render() });
@@ -257,22 +257,25 @@ test("the Save drawer starts on the first empty numbered slot, then on this care
     assert.ok(await begin(p, "Alma Rivera")); await advance(p);
     await p.evaluate(() => { if (document.querySelector(".qr-back")) qrClose(); });
     await openDrawer(p);
-    assert.deepEqual(await p.locator("#sv-sl option").allInnerTexts().then(a => a.map(x => x.slice(0, 6))), ["Choose", "Slot 1", "Slot 2", "Slot 3"], "only numbered slots can be saved to");
-    assert.equal(await p.locator("#sv-sl").inputValue(), "1", "starts on the first empty numbered slot");
-    await p.locator("#sv-sl").locator("xpath=..").getByRole("button", { name: "Save" }).click(); await settle(p); await p.waitForTimeout(500);
+    // One card per slot since Dec 28: the cards replace the two drop-down lists, and every rule below is the same as before.
+    const card = k => p.locator(`.svc[data-slot="${k}"]`), picked = () => p.locator(".svc-pick").evaluateAll(l => l.map(e => e.dataset.slot));
+    assert.deepEqual(await p.locator(".svc").evaluateAll(l => l.map(e => [e.dataset.slot, [...e.querySelectorAll("button")].filter(b => /^Save/.test(b.textContent)).length])), [["1", 1], ["2", 1], ["3", 1], ["A", 0]], "only numbered slots can be saved to");
+    assert.deepEqual(await picked(), ["1"], "starts on the first empty numbered slot");
+    await card(1).getByRole("button", { name: "Save" }).click(); await settle(p); await p.waitForTimeout(500);
     assert.equal((await names(p))["1"], "Alma Rivera", "saved by hand to slot 1");
-    await openDrawer(p); assert.equal(await p.locator("#sv-sl").inputValue(), "1", "this career's own slot is chosen next time, not the next empty one");
+    await openDrawer(p); assert.deepEqual(await picked(), ["1"], "this career's own slot is chosen next time, not the next empty one");
+    assert.match(await card(1).innerText(), /this career[\s\S]*Alma Rivera[\s\S]*Save again/);
     // all numbered slots hold other careers: the player must choose, and the replacement is named
     await p.evaluate(async () => { const A = await SB.store.peek("A"); for (const k of ["2", "3"]) await SB.store.keep(k, { text: A.text, meta: Object.assign({}, A.meta, { nm: "Other " + k, careerId: "x" + k }) }); const o = await SB.store.peek("1"); await saveBrowserRefreshArchive(false).catch(() => {}); });
-    await p.evaluate(async () => { for (const k of ["1", "2", "3"]) { const r = await SB.store.read(k); saveBrowserRemember(k, r) } MNSV = ""; MNU = 1; render(); });
-    await p.evaluate(() => { SB.metas["1"] = Object.assign({}, SB.metas["1"], { careerId: "someone-else", nm: "Other 1" }); MNSV = ""; render(); }); await p.waitForTimeout(300);
-    assert.equal(await p.locator("#sv-sl").inputValue(), "", "all full: nothing is chosen for the player");
-    const save = p.locator("#sv-sl").locator("xpath=..").getByRole("button", { name: "Save" });
-    await save.click(); await p.waitForTimeout(300); assert.match(await bodyText(p), /Choose a slot for this career first/);
-    await p.locator("#sv-sl").selectOption("2"); await p.waitForTimeout(300);
-    await p.locator("#sv-sl").locator("xpath=..").getByRole("button", { name: "Save" }).click(); await p.waitForTimeout(300);
+    await p.evaluate(async () => { for (const k of ["1", "2", "3"]) { const r = await SB.store.read(k); saveBrowserRemember(k, r) } MNU = 1; render(); });
+    await p.evaluate(() => { SB.metas["1"] = Object.assign({}, SB.metas["1"], { careerId: "someone-else", nm: "Other 1" }); render(); }); await p.waitForTimeout(300);
+    assert.deepEqual(await picked(), [], "all full: nothing is chosen for the player");
+    await card(2).getByRole("button", { name: "Save" }).click(); await p.waitForTimeout(300);
     assert.match(await bodyText(p), /Slot 2 holds Other 2.*Saving here replaces it/s, "the replacement is named first");
     assert.notEqual((await names(p))["2"], "Alma Rivera", "nothing was replaced yet");
+    await p.getByRole("button", { name: "Keep it" }).click(); await p.waitForTimeout(300);
+    assert.equal(await p.locator(".svc-ask").count(), 0); assert.notEqual((await names(p))["2"], "Alma Rivera", "keeping it changes nothing");
+    await card(2).getByRole("button", { name: "Save" }).click(); await p.waitForTimeout(300);
     await p.getByRole("button", { name: "Replace it" }).click(); await settle(p); await p.waitForTimeout(600);
     assert.equal((await names(p))["2"], "Alma Rivera", "replaced only after the second, named press");
   });

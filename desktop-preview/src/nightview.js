@@ -70,13 +70,14 @@
     return { en, fr, T, fin, cur, hasFrames, pct, pres: en.k === "pres" };
   }
   function titleOf(en) {
-    if (en.title != null && String(en.title).trim()) return String(en.title);
     const y = en.yr != null ? String(en.yr) : "";
+    if (en.k && y && typeof kr === "function") return y + " " + kr(en.k) + " election"; // nights saved with the older "2028 President election" read correctly too
+    if (en.title != null && String(en.title).trim()) return String(en.title);
     return (y + " " + knH(en.k) + " election").trim();
   }
   function resultWins(en) {
     const w = en.w != null && String(en.w).trim() ? String(en.w) : "";
-    return w ? w + " wins" : "Result recorded";
+    return w ? w + " wins" + (en.ro ? (en.ro.k === "run" ? " the runoff" : " the count") : "") : "Result recorded";
   }
   function statusText(env) {
     const note = env.T > 0 && env.cur.note ? String(env.cur.note) : "";
@@ -84,10 +85,15 @@
     if (env.T > 0) return note || "Results are updating.";
     return env.hasFrames ? "Waiting for the first results." : "Reporting data unavailable.";
   }
+  // A second count (a runoff or a ranked-choice count) is one more step of the night, not another reporting batch.
+  function batches(env) { return env.fr.filter(function(f){ return !(f && f.ro); }).length; }
+  function dayH(d) { return escH(typeof roDay === "function" ? roDay(d) : String(d || "")); }
+  function byP(list, p) { return list.filter(function(c){ return c.p === p; })[0] || { p: p, n: pnH(p) }; }
   function batchText(env) {
     if (!env.hasFrames) return "no reporting batches recorded";
-    if (env.T <= 0) return env.fr.length + " reporting batch" + (env.fr.length === 1 ? "" : "es") + " ahead";
-    return "Reporting batch " + env.T + " of " + env.fr.length;
+    const n = batches(env);
+    if (env.T <= 0) return n + " reporting batch" + (n === 1 ? "" : "es") + " ahead";
+    return "Reporting batch " + Math.min(env.T, n) + " of " + n;
   }
   function reportingLabel(env) {
     return env.pres ? "States reporting" : "Precincts reporting";
@@ -124,7 +130,8 @@
   }
   // The final shares as one bar split by party, so the margin is seen at a glance.
   function shareSplit(list, en, env) {
-    const sh = finalSharePct(en, env.fr); if (!sh) return "";
+    let sh = finalSharePct(en, env.fr); if (!sh) return "";
+    if (en.ro) { sh = {}; sh[en.ro.w] = en.ro.ws; sh[en.ro.l] = en.ro.ls; }
     const parts = list.map(function(c){ return [c, num(sh[c.p])]; }).filter(function(x){ return x[1] != null && x[1] > 0; });
     if (parts.length < 2) return "";
     return '<div class="nva-split" role="img" aria-label="' + escH(parts.map(function(x){ return x[0].n + " " + f1H(x[1]) + "%"; }).join(", ")) + '">' +
@@ -212,8 +219,8 @@
     const share = num(en.myShare), poll = num(en.myPoll);
     if (share == null || poll == null) return "";
     const gap = share - poll, abs = Math.abs(gap);
-    return "Last published poll: " + f1H(poll) + "%. Final share: " + f1H(share) + "% — " +
-      (abs < 1 ? "within a point of the polling" : f1H(abs) + " points " + (gap > 0 ? "ahead of" : "behind") + " the polling") + "." + (typeof pollMoved === "function" && pollMoved(en) ? " " + pollMoved(en) : "");
+    return "Last published poll: " + f1H(poll) + "%. " + (en.ro ? roDay(en.ro.el) + ": " : "Final share: ") + f1H(share) + "% — " +
+      (abs < 1 ? "within a point of the polling" : f1H(abs) + " points " + (gap > 0 ? "ahead of" : "behind") + " the polling") + "." + (typeof pollMoved === "function" && pollMoved(en) ? " " + pollMoved(en) : "") + (en.map ? " " + en.map : "");
   }
   function blocs(en) {
     if (!Array.isArray(en.bl)) return [];
@@ -384,10 +391,11 @@
     const leadP = (lead && (lead.margin == null || lead.margin >= 0.05)) ? lead.c.p : null;
     const rows = list.length ? rowsA(env, list, shares, false, leadP) : '<p class="nva-muted">Candidate returns are unavailable for this race.</p>';
     const stage = stageA(env, list, shares, lead);
-    if (stage) return stage + '<div class="nva-grid nva-grid-solo"><section class="nva-chart-card"><header><h3>As the count came in</h3><span>' + (env.T > 0 ? 'Through batch ' + env.T + ' of ' + env.fr.length : 'Awaiting returns') + '</span></header>' +
+    if (stage && env.cur.hold && env.en.ro) return stage + secondA(env, list);
+    if (stage) return stage + '<div class="nva-grid nva-grid-solo"><section class="nva-chart-card"><header><h3>As the count came in</h3><span>' + (env.T > 0 ? 'Through batch ' + env.T + ' of ' + batches(env) : 'Awaiting returns') + '</span></header>' +
       trendChart(env, list, true) + '</section></div>';
     return '<div class="nva-grid"><section class="nva-board"><header><h3>Vote comparison</h3><span>Reported share</span></header>' + rows + marginLineA(env, list, shares, false) + '</section>' +
-      '<section class="nva-chart-card"><header><h3>As the count came in</h3><span>' + (env.T > 0 ? 'Through batch ' + env.T + ' of ' + env.fr.length : 'Awaiting returns') + '</span></header>' +
+      '<section class="nva-chart-card"><header><h3>As the count came in</h3><span>' + (env.T > 0 ? 'Through batch ' + env.T + ' of ' + batches(env) : 'Awaiting returns') + '</span></header>' +
       trendChart(env, list) + '<div class="nva-note"><span>Latest report</span><p>' + escH(statusText(env)) + '</p></div></section></div>';
   }
   // The live stage: the candidates facing each other, their running shares in large type, one wide bar that moves with each report.
@@ -402,9 +410,21 @@
         '<strong class="nva-st-pct">' + (v == null ? "—" : f1H(v) + "<em>%</em>") + '</strong></div></div>';
     });
     const segs = c.map(function(x, i){ return '<i class="nva-p-' + pClass(x.p) + '" style="width:' + (tot > 0 && vals[i] != null ? (vals[i] / tot * 100).toFixed(2) : (100 / c.length).toFixed(2)) + '%"></i>'; }).join("");
-    const stat = lead && lead.margin != null && lead.margin >= 0.05 ? '<b>' + escH(lead.c.n) + '</b> leads by <b>' + f1H(lead.margin) + '</b> points' : (lead ? 'Level so far' : 'No votes have been reported yet');
+    const stat = lead && lead.margin != null && lead.margin >= 0.05 ? '<b>' + escH(lead.c.n) + '</b> leads by <b>' + f1H(lead.margin) + '</b> points' + (env.cur.hold ? ', short of half' : '') : (lead ? 'Level so far' : 'No votes have been reported yet');
     return '<section class="nva-stage" aria-label="Candidates and running vote shares"><div class="nva-st-row">' + cols.join('<span class="nva-vs" aria-hidden="true">vs</span>') + '</div>' +
       '<div class="nva-wide' + (tot > 0 ? "" : " is-empty") + '" role="img" aria-label="Share of the vote reported so far">' + segs + '</div><p class="nva-st-lead">' + stat + '</p></section>';
+  }
+  // Nobody passed half: the result of the first count, who goes on, who is out, and what happens next.
+  function secondA(env, list) {
+    const ro = env.en.ro, run = ro.k === "run", a = byP(list, ro.f), b = byP(list, ro.f === ro.w ? ro.l : ro.w), out = byP(list, ro.o);
+    const you = isPlayerCand(env.en, out.n), st = placeSt(env.en), who = function(c){ return isPlayerCand(env.en, c.n) ? "You" : escH(c.n); };
+    return '<section class="nva-second" aria-label="' + (run ? "Runoff" : "Ranked-choice count") + '"><span class="nva-kicker">' + (run ? "Runoff · " + escH(ro.day) : "Ranked-choice count") + '</span><h3>Nobody reached half</h3>' +
+      '<p>' + (run ? (st ? escH(st) + ' requires a majority, so the top two meet again on <b>' + dayH(ro.day) + '</b>.' : 'The top two meet again on <b>' + dayH(ro.day) + '</b>.') : 'The last-place ballots now move to each voter’s next choice.') + '</p>' +
+      '<div class="nva-second-row">' + [a, b].map(function(c){ return '<div class="nva-p-' + pClass(c.p) + '">' + faceFor(env.en, c.n, 64, c.p) + '<span><b>' + who(c) + '</b><small>' + escH(pnH(c.p)) + ' · goes on</small></span></div>'; }).join('<span class="nva-vs" aria-hidden="true">vs</span>') + '</div>' +
+      '<p class="nva-second-out">' + (you ? 'You finished third and are out.' : escH(out.n) + ' finished third and is out.') + '</p></section>';
+  }
+  function placeSt(en) {
+    try { return sn((G.camp && G.camp.st) || G.home) || ""; } catch (e) { return ""; }
   }
   // Where the race is: the state, and for a seat the player's own district, from stored data only.
   function placeA(en) {
@@ -422,7 +442,7 @@
       const ev = evData(env);
       if (ev) out += '<div class="nva-final-ev">' + evBoardA(env, ev, true) + '</div>';
       const shares = finalSharePct(en, env.fr);
-      if (shares && list.length) out += '<div class="nva-final-shares"><h4>National popular vote</h4>' + rowsA(en, list, shares, true, null) + '</div>';
+      if (shares && list.length) out += '<div class="nva-final-shares"><h4>National popular vote' + (function(){ const l = leaderOf(list, shares); return l && l.margin != null ? ' · ' + escH(l.c.n) + ' by ' + f1H(l.margin) + ' points' : ''; })() + '</h4>' + rowsA(en, list, shares, true, null) + '</div>';
       if (Array.isArray(en.close) && en.close.length) {
         out += '<p class="nva-close"><span>Closest states</span> ' + en.close.slice(0, 6).map(function(x){ return '<b>' + escH(x) + '</b>'; }).join(" ") + '</p>';
       }
@@ -430,6 +450,7 @@
     }
     const shares = finalSharePct(en, env.fr);
     if (!shares || !list.length) return "";
+    if (en.ro) return '<p class="nva-margin nva-first"><span>' + (en.ro.k === "run" ? "First vote, " + dayH(en.ro.el) : "First choices") + '</span> ' + list.slice().sort(function(a, b){ return (num(shares[b.p]) || 0) - (num(shares[a.p]) || 0); }).map(function(c){ return escH(c.n) + ' <b>' + f1H(shares[c.p]) + '%</b>'; }).join(", ") + '. Nobody reached half.</p>';
     return '<div class="nva-final-shares">' + rowsA(en, list, shares, true, null) + marginLineA(en, list, shares, true) + '</div>';
   }
   function finalA(env, list) {
@@ -439,21 +460,22 @@
     const kind = personalKind(en);
     const party = winnerPartyLabel(en);
     let personal = "";
-    if (kind === "win") personal = "You won this race.";
-    else if (kind === "loss") personal = "You lost this race.";
+    const ro = en.ro, run = ro && ro.k === "run", inRo = ro && !isPlayerCand(en, byP(list, ro.o).n);
+    if (kind === "win") personal = ro ? (run ? "You won the runoff." : "You won the ranked-choice count.") : "You won this race.";
+    else if (kind === "loss") personal = !ro ? "You lost this race." : !inRo ? "You finished third in November and were not in the final two." : run ? "You lost the runoff." : "You lost the ranked-choice count.";
     else if (kind === "primary") personal = "You were eliminated in the primary and were not on the November ballot.";
     else if (kind === "not-ballot") personal = "You were not on the November ballot.";
     else if (kind === "other") personal = "Result of this race.";
-    const shareLine = onBallot(en) ? '<span class="nva-your-share">Your final share: <b>' + f1H(en.myShare) + '%</b></span>' : "";
+    const shareLine = onBallot(en) && ro ? '<span class="nva-your-share">' + (inRo ? 'Your share: <b>' + f1H(kind === "win" ? ro.ws : ro.ls) + '%</b>, after ' : 'You had ') + f1H(en.myShare) + '% on ' + dayH(ro.el) + '</span>' : onBallot(en) ? '<span class="nva-your-share">Your final share: <b>' + f1H(en.myShare) + '%</b></span>' : "";
     const poll = pollNote(en);
     const wl = list.filter(function(c){ return en.wp ? c.p === en.wp : c.n === en.w; })[0];
     const hero = wl ? faceFor(en, wl.n, 112, wl.p) : "";
     const fs = list.length ? shareSplit(list, en, env) : "";
-    return '<div class="res broadcast-result nva-result nva-k-' + escH(kind) + ' nva-w-' + (party ? escH(party.charAt(0).toLowerCase()) : "x") + '"><div class="nva-result-head"><div><div class="broadcast-result-kicker">Official result' +
+    return '<div class="res broadcast-result nva-result nva-k-' + escH(kind) + (ro ? ' nva-ro' : '') + ' nva-w-' + (party ? escH(party.charAt(0).toLowerCase()) : "x") + '"><div class="nva-result-head"><div><div class="broadcast-result-kicker">' + (ro ? (run ? "Runoff result · " + escH(ro.day) : "Ranked-choice result") : "Official result") +
       (party ? ' · ' + escH(party) : '') + '</div><h3 id="broadcast-winner">' + escH(resultWins(en)) + '</h3>' +
       ((personal || shareLine) ? '<p class="nva-personal">' + escH(personal) + (personal && shareLine ? ' ' : '') + shareLine + '</p>' : '') +
       '</div>' + hero + '<div class="nva-final-stamp">FINAL' + (env.hasFrames ? ' · 100% REPORTING' : '') + '</div></div>' +
-      fs + finalGraphicA(env, list) + (poll ? '<p class="nva-poll">' + escH(poll) + '</p>' : '') +
+      (ro && fs ? '<h4 class="nva-second-h">' + (run ? "The runoff, " + dayH(ro.day) : "The last count") + ' · ' + escH(en.w) + ' wins by ' + (f1H(ro.ws) === f1H(ro.ls) ? 'less than a tenth of a point' : f1H(Math.round(ro.ws * 10) / 10 - Math.round(ro.ls * 10) / 10) + ' points') + '</h4>' : '') + fs + finalGraphicA(env, list) + (poll ? '<p class="nva-poll">' + escH(poll) + '</p>' : '') +
       (cons ? '<div class="nva-outcome"><h4>Political outcome</h4><p>' + escH(cons) + '</p></div>' : '') +
       (items.length ? '<details class="nva-also nva-also-wrap"><summary>National and other results <b>' + items.length + '</b></summary>' + items.map(function(x){
         return '<details class="nva-detail"><summary>' + escH(x[0]) + '</summary><p>' + escH(x[1]) + '</p></details>';
@@ -469,7 +491,7 @@
     const offBallot = en.mine && !onBallot(en) ? (personalKind(en) === "primary" ? "Not on the November ballot · eliminated in the primary" : "Not on the November ballot") : "";
     const raceKicker = (pres ? "Presidential race" : "Race for office") + (en.pl ? " · " + (offBallot || "Your campaign") : "");
     const body = env.fin ? finalA(env, list) : bodyA(env, list) +
-      '<div class="nva-actions"><button type="button" id="election-step" class="nv-btn" onclick="electionReportStep()">Next report</button>' +
+      '<div class="nva-actions"><button type="button" id="election-step" class="nv-btn" onclick="electionReportStep()">' + (env.cur.hold && en.ro ? (en.ro.k === "run" ? "Go to the runoff, " + dayH(en.ro.day) : "Count the next choices") : "Next report") + '</button>' +
       '<button type="button" id="election-skip" class="nv-btn nv-ghost" onclick="enSkip()">Skip to results</button></div>';
     return '<div class="night nv-a" data-night-variant="A" role="dialog" aria-modal="true" aria-label="Election night" aria-describedby="broadcast-race">' +
       '<div class="nbox nva-desk' + (pres ? ' nva-pres' : '') + '">' +
@@ -524,7 +546,7 @@
       '<div><span>Reporting</span><b>' + escH(batchText(env)) + '</b></div><div><span>Status</span><b>' + (env.T > 0 ? "Count in progress" : "Awaiting first return") + '</b></div></div>' +
       meterH(env, "nvb-meter") + '<div class="nvb-two"><section><h3>Count at this stage</h3>' + main + '</section>' +
       '<section><h3>Reporting ledger</h3>' + (ledger ? '<ol class="nvb-ledger">' + ledger + '</ol>' : '<p class="nvb-muted">The first reporting batch has not arrived.</p>') + '</section></div>' +
-      '<div class="nvb-controls"><button type="button" id="election-step" class="nv-btn" onclick="electionReportStep()">Next report</button>' +
+      '<div class="nvb-controls"><button type="button" id="election-step" class="nv-btn" onclick="electionReportStep()">' + (env.cur.hold && en.ro ? (en.ro.k === "run" ? "Go to the runoff, " + dayH(en.ro.day) : "Count the next choices") : "Next report") + '</button>' +
       '<button type="button" id="election-skip" class="nv-btn nv-ghost" onclick="enSkip()">Skip to results</button></div></div>';
   }
   function bFinal(en, env, list) {
@@ -613,7 +635,7 @@
       '<header class="nvb-mast"><div class="nvb-brand"><span class="nvb-org">Republic · Political Results Dossier</span><span class="nvb-sub">' + (env.fin ? "Final return" : "Count in progress") + (en.yr != null ? ' · ' + escH(String(en.yr)) : '') + '</span></div>' +
       '<div class="nvb-filestrip"><div><span>Race</span><b>' + escH(knH(en.k)) + '</b></div><div><span>Reporting</span><b>' + pctText + '</b></div><div><span>Status</span><b>' + (env.fin ? "Called" : "Live count") + '</b></div></div></header>' +
       '<div class="nvb-titleblock"><span class="nvb-kicker">' + (env.fin ? "Official result" : "Live count") + '</span><h2 id="nv-b-title">' + escH(titleOf(en)) + '</h2>' +
-      '<p class="nvb-deck">' + (env.fin ? 'The count is final' + (env.hasFrames ? ' after ' + env.fr.length + ' reporting batches' : '') + '.' : 'Actual returns are added batch by batch; no projection is shown.') + (en.mine && !onBallot(en) ? (personalKind(en) === "primary" ? ' You were eliminated in the primary and are not on the November ballot.' : ' You were not on the November ballot.') : '') + '</p></div>' +
+      '<p class="nvb-deck">' + (env.fin ? 'The count is final' + (env.hasFrames ? ' after ' + batches(env) + ' reporting batches' : '') + '.' : 'Actual returns are added batch by batch; no projection is shown.') + (en.mine && !onBallot(en) ? (personalKind(en) === "primary" ? ' You were eliminated in the primary and are not on the November ballot.' : ' You were not on the November ballot.') : '') + '</p></div>' +
       (env.fin ? bFinal(en, env, list) : bCount(en, env, list)) +
       '<div class="nv-sr" role="status" aria-live="polite">' + escH(statusText(env)) + '</div></div></div>';
   }
@@ -622,7 +644,9 @@
     let en = null;
     try { en = (typeof G !== "undefined" && G) ? G.en : null; } catch (e) {}
     const v = activeVariant();
-    if (!v || !en || en.seen || en.none) return BASE();
-    return v === "A" ? nightA(en) : nightB(en);
+    const html = !v || !en || en.seen || en.none ? BASE() : v === "A" ? nightA(en) : nightB(en);
+    // Each batch redraws the page. A night already on screen must not play its opening fade again, nor a result that is already up its entrance (night.css).
+    const up = typeof document !== "undefined" && document.querySelector ? document.querySelector(".night") : null;
+    return html && up ? html.replace('class="night', 'class="night nv-up' + (up.querySelector && up.querySelector(".nva-result") ? " nv-told" : "")) : html;
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -63,8 +63,8 @@ test("a debt you owe is passed on to a colleague who stays, or refused at a pric
 test("a favor they owe you is spent on two introductions; without one it is a single word with a friend", () => {
   for (const fav of [1, 0]) {
     const r = J(game(), `(()=>{const m=P[3];bond(m);${fav ? `mkDeal({k:"favor",by:"them",mid:m.id,t:"return the favor for x"});` : ""}leave(m);gbTick();const it=visit(m),F=gbOf(m.id).f.map(who),r0=F.map(relPeek),k0=F.map(chKnown);inboxAct(it.id,"vouch");
-      return{up:F.map((x,i)=>relPeek(x)>r0[i]),known:F.map((x,i)=>!k0[i]&&chKnown(x)),deal:G.dl.map(d=>d.st),mem:F[0].mem.slice(-1)[0].t,nm:m.nm,p:F.every(x=>x.p===m.p&&members(CH).includes(x))}})()`);
-    assert.deepEqual(r.up, [true, !!fav]); assert.deepEqual(r.known, [true, !!fav]); assert.deepEqual(r.deal, fav ? ["kept"] : []); assert.equal(r.mem, `${r.nm} vouched for you on their last day`); assert.equal(r.p, true);
+      return{up:F.map((x,i)=>relPeek(x)>r0[i]),known:F.map((x,i)=>!k0[i]&&chKnown(x)),deal:G.dl.map(d=>d.st),mem:F[0].mem.slice(-1)[0].t,nm:m.nm,his:isF(m)?"her":"his",p:F.every(x=>x.p===m.p&&members(CH).includes(x))}})()`);
+    assert.deepEqual(r.up, [true, !!fav]); assert.deepEqual(r.known, [true, !!fav]); assert.deepEqual(r.deal, fav ? ["kept"] : []); assert.equal(r.mem, `${r.nm} vouched for you on ${r.his} last day`); assert.equal(r.p, true);
   }
 });
 test("a promise to finish their work is kept by a law of yours on it, broken when three years pass, and they write either way", () => {
@@ -138,4 +138,8 @@ test("the profile names every shade of a relationship, a cool one included", () 
 test("nobody in the chamber opens two meetings running with the same words", () => {
   const r = J(game(), `P.map(m=>{m.mt=0;const a=chOpen(m);m.mt=1;const b=chOpen(m);m.mt=2;return a!==b&&b!==chOpen(m)})`);
   assert.ok(r.length > 20); assert.ok(r.every(x => x), r.filter(x => !x).length + " repeat themselves");
+});
+test("a friend offers once in a race, and stops offering after being left waiting twice", () => {
+  const r = J(game(), `(()=>{const m=P.find(x=>x.p===G.me.p);bond(m);leave(m);gbTick();inboxAct(visit(m).id,"well");G.n.q+=3;G.run="ss";const n=()=>G.inbox.filter(i=>i.sub=="stump").length,out=[];for(let race=0;race<4;race++){G.camp=buildContest("ss",Y0()+1);G.camp.id=900+race;const C=G.camp;C.hop[G.me.p]=C.hop[G.me.p].concat(G.me).filter((x,i,a)=>a.indexOf(x)===i);for(let q=0;q<4;q++){gbTick();G.n.q++;expireInbox()}out.push(n())}return out})()`);
+  assert.deepEqual(r, [1, 2, 2, 2]);
 });

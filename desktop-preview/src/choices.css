@@ -1,0 +1,140 @@
+/* Choices: consequences under each answer, the quarter strip, and the receipt after a decision (choices.js).
+   The id is doubled because older sheets style buttons and text on these cards with very heavy selectors. */
+#main-content#main-content .chx-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;margin:14px 0 0}
+#main-content#main-content .chx{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:5px;transition:border-color .15s,box-shadow .15s,transform .15s}
+#main-content#main-content .chx>button{width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:4px 4px 0 0!important;box-shadow:none!important;text-align:left!important;justify-content:flex-start!important;white-space:normal!important;padding:12px 14px 8px!important;font-size:calc(15.5px*var(--ts,1))!important;line-height:1.35!important;min-height:0!important;transform:none!important}
+/* the whole card answers, not only the words on it */
+#main-content#main-content .chx>button::after{content:"";position:absolute;inset:0;border-radius:5px;background:none!important;box-shadow:none!important;opacity:1!important;transform:none!important;width:auto!important;height:auto!important}
+#main-content#main-content .chx>button:focus-visible{outline:none!important}
+#main-content#main-content .chx-f{padding:0 14px 12px;min-height:2.6em;font:400 calc(13.5px*var(--ts,1))/1.45 var(--go-sans,var(--sans))}
+#main-content#main-content :is(.chx-f,.chr) ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#main-content#main-content :is(.chx-f,.chr) li{display:flex;align-items:flex-start;gap:7px;margin:0;padding:0;border:0;background:none}
+#main-content#main-content :is(.chx-f,.chr) li>span:last-child{min-width:0;overflow-wrap:anywhere}
+#main-content#main-content .chx-a{flex:0 0 13px;font-size:11px!important;line-height:1.9!important;text-align:center}
+#main-content#main-content .chx-p{flex:0 0 26px;width:26px;height:26px;border-radius:50%;overflow:hidden;margin-top:-1px}
+#main-content#main-content .chx-p :is(img,svg,.pt){width:26px!important;height:26px!important;min-width:0!important;border:0!important;border-radius:50%!important;object-fit:cover;object-position:top}
+#main-content#main-content :is(.chx-f,.chr) :is(b,i){font-size:inherit!important;font-family:inherit!important;letter-spacing:0!important}
+#main-content#main-content :is(.chx-f,.chr) b{font-weight:700!important;font-style:normal}
+#main-content#main-content :is(.chx-f,.chr) i{font-style:italic}
+#main-content#main-content :is(.chx-m,.chx-0){margin:6px 0 0!important;padding:0!important;font-size:calc(13px*var(--ts,1))!important;line-height:1.45!important}
+#main-content#main-content .chx-k{display:block;margin:0 0 4px;font-size:calc(12px*var(--ts,1))!important;font-weight:700}
+#main-content#main-content .chx-w{font-style:italic}
+#main-content#main-content .chx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#main-content#main-content :is(.it,.dec)>.chx-f{padding:12px 0 0;min-height:0}
+#main-content#main-content :is(.it,.dec)>.chx-f p{margin:0!important;max-width:80ch;font-size:calc(14px*var(--ts,1))!important;line-height:1.5!important}
+#main-content#main-content .chx-q{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:8px 0 0;font:400 calc(13.5px*var(--ts,1))/1.4 var(--go-sans,var(--sans))}
+#main-content#main-content .chx-pips{display:inline-flex;gap:4px;flex:none}
+#main-content#main-content .chx-pips i{display:block;width:20px;height:7px;border-radius:2px;border:1px solid currentColor;opacity:.55}
+#main-content#main-content .chx-pips i.on{background:currentColor;opacity:1}
+#main-content#main-content .pp-c>.chx-f{padding:6px 0 0}
+
+/* what it does in the world: the first line under an answer, with a five-step gauge that repeats the word */
+#main-content#main-content :is(.chx-f,.chr) .chx-aim{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 8px!important;padding:0!important;max-width:none!important;font-size:calc(14.5px*var(--ts,1))!important;line-height:1.4!important}
+#main-content#main-content .chx-mt{display:inline-flex;gap:3px;flex:none}
+#main-content#main-content .chx-mt i{display:block;width:16px;height:6px;border-radius:1px;border:1px solid currentColor;opacity:.6}
+#main-content#main-content .chx-mt i.on{background:currentColor;opacity:1}
+#main-content#main-content .chr .chx-aim{margin:14px 0 0!important;font-size:calc(16px*var(--ts,1))!important}
+#main-content#main-content .chx-e{margin:12px 0 0!important;max-width:80ch;font-size:calc(14.5px*var(--ts,1))!important;line-height:1.5!important}
+#main-content#main-content :is(.it,.dk-done) .chx-e b{color:inherit!important}
+#main-content#main-content[data-screen="Stories"] .dec .chx-e{color:#d5dee6!important}
+#main-content#main-content[data-screen="Stories"] .dec .chx-e b{color:#fff3d6!important}
+.qr-came li{border-color:#f0c86966;background:#f0c86914}
+.qr-came small{display:block;color:#e3c070;font-size:.86rem;line-height:1.4}
+#main-content#main-content .chx-w0{margin:0 0 7px!important;padding:0!important;max-width:none!important;font-size:calc(13.5px*var(--ts,1))!important;line-height:1.45!important}
+@media (max-height:640px){#main-content#main-content .dec .chx-e{margin:0!important;line-height:1.25!important}#main-content#main-content .dec .chx-e+.opts{margin-top:4px!important}}
+@media (max-height:760px){#main-content#main-content .ch67-card.decide :is(.ch67-now,.decision-heading){display:none!important}#main-content#main-content .ch67-agenda>.ch67-lane:first-child>h3{display:none!important}#main-content#main-content .dec .decision-body{line-height:1.4!important;margin-bottom:4px!important}}
+@media (max-height:640px){#main-content#main-content .dec .sx-decision-status{margin:4px 0!important}#main-content#main-content .dec .sx-decision-status>span{padding:3px 10px!important;min-height:0!important;line-height:1.25!important}html body .shell #main-content#main-content[data-screen="Stories"]>header.scene{min-height:0!important;padding-top:4px!important;padding-bottom:2px!important}html body .shell #main-content#main-content[data-screen="Stories"]>header.scene h2{font-size:1.5rem!important}#main-content#main-content .ch67-bar{margin-top:0!important;margin-bottom:6px!important;padding-top:0!important;padding-bottom:4px!important}}
+#main-content#main-content .dec .chx-aim{flex-direction:column;align-items:flex-start}
+/* room kept for an answer that was not read yet when the card was drawn, so the buttons below do not move while the lines are filled in */
+#main-content#main-content :is(.chx-g,.opts):has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:15.6em}
+#main-content#main-content .it .chx-g:has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:7em}
+#main-content#main-content .chx-d{position:relative;z-index:1;margin:6px 0 0;padding:0;border:0;background:none;width:auto}
+#main-content#main-content .chx-d>summary{display:list-item;width:fit-content;list-style:disclosure-closed inside;min-height:24px;padding:2px 0;cursor:pointer;color:inherit!important;background:none!important;border:0!important;font:600 calc(13px*var(--ts,1))/1.5 var(--go-sans,var(--sans))!important;letter-spacing:0!important;text-transform:none!important;text-decoration:underline;text-underline-offset:3px}
+#main-content#main-content .chx-d[open]>summary{list-style-type:disclosure-open;margin-bottom:6px}
+
+/* on the desk: ink on cream paper */
+#main-content#main-content .it .chx{background:#fffaf0;border:1px solid #a8935f;box-shadow:0 2px 0 #cbb88a}
+#main-content#main-content .it .chx:hover{border-color:#6b4a12;box-shadow:0 5px 14px #5a431a44;transform:translateY(-1px)}
+#main-content#main-content :is(.it,.dec) .chx:focus-within:has(button:focus-visible){outline:3px solid #8a5a12;outline-offset:2px}
+#main-content#main-content .it .chx>button,#main-content#main-content .it .chx>button:hover{background:transparent!important;color:#2a2418!important}
+#main-content#main-content .it .chx-f,#main-content#main-content .it .chx-q{color:#443a28}
+#main-content#main-content .it :is(.chx-f,.chx-q) :is(span,p,li,small){color:inherit!important}
+#main-content#main-content .it .chx-f b{color:#2a2218!important}
+#main-content#main-content .it .chx-f i{color:#5a4d34!important}
+#main-content#main-content .it .chx-q{border-top:1px solid #8a7a5a55}
+#main-content#main-content :is(.it,.dk-done) .chx-up>.chx-a{color:#1f6b3f!important}
+#main-content#main-content :is(.it,.dk-done) .chx-dn>.chx-a{color:#a32a22!important}
+#main-content#main-content :is(.it,.dk-done) .chx-tie>.chx-a{color:#75490a!important}
+#main-content#main-content :is(.it,.dk-done) .chx-eq>.chx-a{color:#665a3f!important}
+
+/* in a story: light on dark */
+#main-content#main-content[data-screen="Stories"] .dec .opts>.chx{background:linear-gradient(#223040,#1a2532);border:1px solid #58697c}
+#main-content#main-content[data-screen="Stories"] .dec .opts>.chx:hover{border-color:#f0d28a;box-shadow:0 6px 16px #0007;transform:translateY(-1px)}
+#main-content#main-content[data-screen="Stories"] .dec .chx>button,#main-content#main-content[data-screen="Stories"] .dec .chx>button:hover{background:transparent!important;color:#fff6e2!important}
+#main-content#main-content[data-screen="Stories"] .dec .chx .opt-cost{display:inline-block!important;margin-left:8px;padding:1px 7px;border:1px solid #f4cd8573;border-radius:9px;color:#f4dfae!important;font-size:calc(12px*var(--ts,1))!important}
+#main-content#main-content[data-screen="Stories"] .dec :is(.chx-f,.chx-q){color:#d5dee6}
+#main-content#main-content[data-screen="Stories"] .dec :is(.chx-f,.chx-q) :is(span,p,li,small){color:inherit!important}
+#main-content#main-content[data-screen="Stories"] :is(.dec .chx-f,.chr) b{color:#fff3d6!important}
+#main-content#main-content[data-screen="Stories"] :is(.dec .chx-f,.chr) i{color:#bccad5!important}
+#main-content#main-content[data-screen="Stories"] .dec .chx-q{border-top:1px solid #ffffff24}
+#main-content#main-content[data-screen="Stories"] :is(.dec,.chr) li.chx-up>span.chx-a.chx-a{color:#84dba4!important}
+#main-content#main-content[data-screen="Stories"] :is(.dec,.chr) li.chx-dn>span.chx-a.chx-a{color:#ff9d92!important}
+#main-content#main-content[data-screen="Stories"] :is(.dec,.chr) li.chx-tie>span.chx-a.chx-a{color:#f0c869!important}
+#main-content#main-content[data-screen="Stories"] :is(.dec,.chr) li.chx-eq>span.chx-a.chx-a{color:#a9b7c3!important}
+
+/* the receipt */
+#main-content#main-content .chr{font:400 calc(16px*var(--ts,1))/1.55 var(--go-sans,var(--sans))}
+#main-content#main-content .chr>*{animation:chrIn .34s ease-out both}
+#main-content#main-content .chr>:nth-child(n+4){animation-delay:.12s}
+#main-content#main-content .chr>:nth-child(n+6){animation-delay:.24s}
+@keyframes chrIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+#main-content#main-content .chr-k{display:block;margin:0 0 6px;font-weight:700;font-size:calc(13px*var(--ts,1))!important}
+#main-content#main-content .chr h3{margin:0!important;font:400 calc(30px*var(--ts,1))/1.18 var(--go-serif,var(--serif))!important;letter-spacing:-.01em;outline:none}
+#main-content#main-content .chr-on{margin:4px 0 0!important;font-size:calc(15px*var(--ts,1))!important}
+#main-content#main-content .chr-res{margin:14px 0 0!important;max-width:70ch;font:400 calc(18px*var(--ts,1))/1.5 var(--go-serif,var(--serif))!important}
+#main-content#main-content .chr h4{margin:18px 0 8px!important;padding:12px 0 0!important;font:700 calc(14px*var(--ts,1))/1.3 var(--go-sans,var(--sans))!important;letter-spacing:0!important;text-transform:none!important;border-top:1px solid #8a7a5a66!important}
+#main-content#main-content .chr .chx-p{flex-basis:36px;width:36px;height:36px;margin-top:-5px}
+#main-content#main-content .chr .chx-p :is(img,svg,.pt){width:36px!important;height:36px!important}
+#main-content#main-content .chr .chr-l{gap:12px}
+#main-content#main-content .chr-n{margin:16px 0 0!important}
+#main-content#main-content .chr-b{margin-top:16px}
+#main-content#main-content .chr-b .chr-go{min-height:44px;padding:11px 20px;font-weight:700;white-space:normal;text-align:left}
+#main-content#main-content .dk-done .chr :is(p,li,span){color:#3a3121!important}
+#main-content#main-content .dk-done .chr :is(h3,h4,b){color:#2a2218!important}
+#main-content#main-content .dk-done .chr i{color:#5a4d34!important}
+#main-content#main-content .dk-done .chr-k{color:#6b4f12!important}
+#main-content#main-content .dk-done .chr-b .chr-go{background:#2b2416!important;color:#f6ecd4!important}
+#main-content#main-content[data-screen="Stories"] .chr{margin:0 0 18px;padding:20px 24px;background:linear-gradient(#152230f7,#0f1a25f7);border:1px solid #f0d28a80;border-top:4px solid #f0c869;border-radius:6px;color:#d5dee6}
+#main-content#main-content[data-screen="Stories"] .chr :is(p,li,span){color:#d5dee6!important}
+#main-content#main-content[data-screen="Stories"] .chr :is(h3,h4){color:#fff3d6!important}
+#main-content#main-content[data-screen="Stories"] .chr-k{color:#f0c869!important}
+@media (prefers-reduced-motion:reduce){#main-content#main-content .chr>*{animation:none}#main-content#main-content .chx{transition:none;transform:none!important}}
+body.rm #main-content#main-content .chr>*{animation:none}
+/* ways to look before answering (read the bill, open the file, go and talk) are not answers: small, under the answers */
+#main-content#main-content .chx-g>button{grid-column:1/-1;justify-self:start;margin:2px 0 0!important;padding:8px 14px!important;min-height:38px!important;width:auto!important;background:transparent!important;color:#4a3510!important;border:1px solid #8a7650!important;box-shadow:none!important;font-size:calc(14px*var(--ts,1))!important}
+#main-content#main-content .chx-g>button:hover{background:#fffaf0!important}
+#main-content#main-content .chx-g>button:disabled{opacity:.6}
+/* even rows: three answers share one row, four stand two by two, five go three and two; below that width two to a row, and an odd last one takes the whole row */
+@media (min-width:760px){#main-content#main-content .chx-g{grid-template-columns:repeat(6,minmax(0,1fr))}
+#main-content#main-content .chx-g>.chx{grid-column:span 3}
+#main-content#main-content .chx-g>.chx:nth-child(odd):not(:first-child):not(:has(~.chx)){grid-column:1/-1}}
+@media (min-width:1180px){#main-content#main-content .chx-g>.chx:first-child:nth-last-child(3 of .chx),#main-content#main-content .chx-g>.chx:first-child:nth-last-child(3 of .chx)~.chx,
+#main-content#main-content .chx-g>.chx:first-child:nth-last-child(n+5 of .chx),#main-content#main-content .chx-g>.chx:first-child:nth-last-child(n+5 of .chx)~.chx{grid-column:span 2}
+#main-content#main-content .chx-g>.chx:first-child:nth-last-child(5 of .chx)~.chx:nth-last-child(-n+2 of .chx){grid-column:span 3}}
+/* the count on a vote card, with what is at stake beside it */
+#main-content#main-content .chx-ns{display:flex;flex-wrap:wrap;align-items:center;gap:4px 34px}
+#main-content#main-content .chx-ns>.chx-e{flex:1 1 320px;margin:8px 0!important}
+#main-content#main-content .chx-n{display:flex;flex-wrap:wrap;gap:8px 26px;margin:8px 0;padding:0 26px 0 0;border-right:1px solid #8a765080}
+#main-content#main-content .chx-n div{display:flex;flex-direction:column-reverse}
+#main-content#main-content .chx-n dt{margin:0;color:#574a33;font:600 calc(13px*var(--ts,1))/1.35 var(--go-sans,var(--sans))}
+#main-content#main-content .chx-n dd{margin:0;color:#2a2218;font:600 calc(27px*var(--ts,1))/1.1 var(--serif,Georgia,serif);font-variant-numeric:tabular-nums}
+/* a pick-a-person card already shows the face and says what the person would do */
+#main-content#main-content .pp-c .chx-f :is(.chx-p,.chx-set){display:none}
+
+/* stories: an answer left alone at the end of its rows takes the whole row, like on the desk */
+@media (min-width:1100px){html body .shell #main-content#main-content[data-screen="Stories"] .ch67-card .dec .opts>:last-child:nth-child(odd):not(:first-child){grid-column:1/-1}}
+
+/* out of office: the choices that do not fit yet are folded */
+#main-content#main-content .ox-more{margin:12px 0 4px;border-top:1px solid #ffffff2e;padding-top:8px}
+#main-content#main-content .ox-more>summary{cursor:pointer;min-height:32px;padding:4px 0;font:600 calc(15px*var(--ts,1))/1.5 var(--go-sans,var(--sans));color:#f2dfae}
+#main-content#main-content .opts.ox-fit:has(>.chx~.chx~.chx)>.chx:not(:last-child)>.chx-r{min-height:9em}

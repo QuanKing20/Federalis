@@ -27,7 +27,7 @@ function jSpark(vals,col){const V=vals.filter(v=>v!=null);if(V.length<3)return""
 // Where this state stands among the fifty. Each row is one measure, one scale of its own, and the state's own rank;
 // the ticks are the other states' real values, so the position is readable without a national average the model lacks.
 const ord=n=>{const m=n%100;return n+(m>=11&&m<=13?"th":n%10===1?"st":n%10===2?"nd":n%10===3?"rd":"th")};
-function jStandH(s,J){const ids=Object.keys(G.S).filter(id=>G.S[id]&&G.S[id].jx),mine=s.id;
+function jStandH(s,J){const ids=Object.keys(G.S).filter(id=>G.S[id]&&G.S[id].jx),mine=s.id;if(ids.length<10)return""; // the other states are measured when the first quarter closes
  const rows=[["Violent crime","per 100,000 residents",id=>G.S[id].jx.O.v,id=>Math.round(G.S[id].jx.O.v)],
   ["Prison population","per 100,000 residents",id=>jsum(G.S[id].jx.inm)/Math.max(1,G.S[id].pop*10),id=>Math.round(jsum(G.S[id].jx.inm)/Math.max(1,G.S[id].pop*10))],
   ["Re-offending","released and re-arrested within three years",id=>G.S[id].jx.rr*100,id=>Math.round(G.S[id].jx.rr*100)+"%"]];
@@ -48,8 +48,8 @@ function jMine(s,J){const H=(J.h||[]).slice(-60),qs=H.map((x,i)=>qlab(G.n.q-H.le
  return`<div class="kpis justice-kpis">${kpRow}</div>
  <div class="just-brief"><small class="command-kicker">This quarter · ${esc(qlab(G.n.q))}</small><p>${esc(jxBrief(s))}</p><p class="m">${esc(jxWhy(s))}</p></div>
  <div class="cols"><div>
- <div class="c"><h3>${ic("chart",14)} ${j109On()?"Annualized crime rate by quarter":"Crime, quarter by quarter"}</h3>${reportSeriesH([{label:"Violent crime",unit:"per 100,000 residents",color:EC[0],values:H.map(x=>x[0])},{label:"Property crime",unit:"per 100,000 residents",color:EC[2],values:H.map(x=>x[1])}],qs)}<p class="m">${j109On()?"Modeled offenses, not arrests. Police capacity affects clearances and can also deter offending.":"Reported offenses, not arrests: policing changes how many are cleared, not how many happen."}</p></div>
- ${j109On()?`<div class="c"><h3>Court and public safety activity</h3>${j109Activity(s,J)}</div>`:""}<div class="c"><h3>${ic("office",14)} Prisons</h3>${lineChart([{n:"Prison population",c:EC[1],d:H.map(x=>x[3])},{n:"Beds (as built at the time)",c:EC[0],d:H.map(x=>x[8]!=null?x[8]:null)}],{labels:qs,title:"Prison population and beds"})}<p class="m">Prison numbers follow arrests, convictions and sentence length, not the crime rate alone, and they respond slowly: a sentence imposed today is still being served years from now.</p></div>
+ ${H.length<2?"":`<div class="c"><h3>${ic("chart",14)} ${j109On()?"Annualized crime rate by quarter":"Crime, quarter by quarter"}</h3>${reportSeriesH([{label:"Violent crime",unit:"per 100,000 residents",color:EC[0],values:H.map(x=>x[0])},{label:"Property crime",unit:"per 100,000 residents",color:EC[2],values:H.map(x=>x[1])}],qs)}<p class="m">${j109On()?"Modeled offenses, not arrests. Police capacity affects clearances and can also deter offending.":"Reported offenses, not arrests: policing changes how many are cleared, not how many happen."}</p></div>`}
+ ${j109On()?`<div class="c"><h3>Court and public safety activity</h3>${j109Activity(s,J)}</div>`:""}<div class="c"><h3>${ic("office",14)} Prisons</h3>${H.length<2?"":lineChart([{n:"Prison population",c:EC[1],d:H.map(x=>x[3])},{n:"Beds (as built at the time)",c:EC[0],d:H.map(x=>x[8]!=null?x[8]:null)}],{labels:qs,title:"Prison population and beds"})}<p class="m">Prison numbers follow arrests, convictions and sentence length, not the crime rate alone, and they respond slowly: a sentence imposed today is still being served years from now.</p></div>
  </div><div>
  ${jStandH(s,J)}
  <div class="c"><h3>${ic("people",14)} Who runs it</h3>${jInst(s,J)}</div>
@@ -64,7 +64,7 @@ const j109On=()=>document.documentElement.dataset.ch109==="1";
 const j109Metrics=[
  ["v","Violent crime","annualized / 100,000",0],["dv","Change since start","%",1],
  ["im","Prison population","people / 100,000",0],["oc","Bed occupancy","%",1],
- ["rr","Re-arrest risk","modeled 3-year %",1],["po","Police","officers / 1,000",2]];
+ ["rr","Re-arrest risk","% within 3 years",1],["po","Police","officers / 1,000",2]];
 function j109Row(s){const J=s.jx;return{id:s.id,v:J.O.v,dv:J.V0?(J.O.v/J.V0-1)*100:null,im:jsum(J.inm)/(s.pop*10),oc:J.cap>0?jsum(J.inm)/J.cap*100:null,rr:J.rr*100,po:J.po}}
 function j109Fmt(v,d){return Number.isFinite(v)?v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/^-/,"−"):"—"}
 function j109Change(k,v,focus){if(k==="state")J109SEL=v;else J109SORT=v;const m=document.querySelector("main.view"),y=m?.scrollTop||0,ly=document.querySelector(".j109-list")?.scrollTop||0;render();const n=document.querySelector("main.view");if(n)n.scrollTop=y;const list=document.querySelector(".j109-list");if(list)list.scrollTop=ly;document.getElementById(focus)?.focus({preventScroll:true})}
@@ -79,9 +79,9 @@ function j109Cmp(){
  <section class="c j109-ranks" aria-label="State rankings"><div class="j109-heading"><h3>National comparison</h3><label for="j109-sort">Rank by <select id="j109-sort" onchange="j109Change('sort',this.value,this.id)">${j109Metrics.map(([key,n])=>`<option value="${key}" ${key===k[0]?"selected":""}>${n}</option>`).join("")}</select></label></div><p class="m">${all.length} states · highest first · ${k[2]}. Rank is not a quality score.</p><ol class="j109-list">${rank.map((r,i)=>{const v=r[k[0]],scale=Math.max(1,...rank.map(x=>Math.abs(x[k[0] ]||0)));return `<li data-j109-id="${r.id}"><span>${i+1}</span><button class="s" id="j109-${r.id}" aria-pressed="${r.id===selected.id}" onclick="j109Change('state','${r.id}',this.id)">${esc(sn(r.id))}${r.id===home.id?' <small>Home</small>':""}</button><span class="j109-track" aria-hidden="true"><i class="${v<0?'negative':''}" style="width:${100*Math.abs(v||0)/scale}%"></i></span><b>${j109Fmt(v,k[3])}</b></li>`}).join("")}</ol></section></div>`;
 }
 function j109Activity(s,J){
- const stages=[["Offenses",jsum(J.O)*s.pop*10],["Arrests",jsum(J.A)],["Cases processed",J.prA],["Convictions",J.cvA],["Prison admissions",J.h?.length?J.adm:null],["Prison releases",J.h?.length?J.rel:null]];
+ const stages=[["Offenses",jsum(J.O)*s.pop*10],["Arrests",jsum(J.A)],...(J.h?.length?[["Cases processed",J.prA],["Convictions",J.cvA],["Prison admissions",J.adm],["Prison releases",J.rel]].filter(x=>Number.isFinite(x[1])):[])];
  const max=Math.max(1,...stages.map(x=>Number.isFinite(x[1])?x[1]:0));
- return `<div class="j109-activity"><p class="m">Annualized activity at the current quarter; these are separate counts, not a single group of people followed through the system.</p><dl>${stages.map(([n,v])=>`<div><dt>${n}</dt><dd>${Number.isFinite(v)?j109Fmt(v,0):"Not recorded"}<span aria-hidden="true" class="j109-track"><i style="width:${Number.isFinite(v)?100*v/max:0}%"></i></span></dd></div>`).join("")}</dl><p class="m">Courts may process cases filed in earlier quarters. Convictions and admissions are model totals, not estimated offense-type allocations.</p></div>`;
+ return `<div class="j109-activity"><p class="m">Annualized activity at the current quarter; these are separate counts, not a single group of people followed through the system.</p><dl>${stages.map(([n,v])=>`<div><dt>${n}</dt><dd>${Number.isFinite(v)?j109Fmt(v,0):"—"}<span aria-hidden="true" class="j109-track"><i style="width:${Number.isFinite(v)?100*v/max:0}%"></i></span></dd></div>`).join("")}</dl><p class="m">${J.h?.length?"Courts may process cases filed in earlier quarters. Convictions and admissions are model totals, not estimated offense-type allocations.":"The courts and prisons report their first counts when the quarter closes."}</p></div>`;
 }
 
 function jCmp(){if(j109On())return j109Cmp();const me=G.home,rows=Object.keys(G.S).filter(id=>G.S[id].jx).map(id=>{const s=G.S[id],J=s.jx;return{id,v:J.O.v,im:jsum(J.inm)/(s.pop*10),oc:J.oc,rr:J.rr,po:J.po,dv:J.V0?(J.O.v-J.V0)/J.V0:0}}).sort((a,b)=>b.v-a.v);

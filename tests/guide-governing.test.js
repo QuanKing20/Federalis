@@ -46,9 +46,9 @@ test("term-limit topic matches the TLIM table and the governor rules", () => {
   assert.equal(by(8).length + by(12).length, Object.keys(tl).length, "only 8 and 12 year limits");
   const sec = y => new RegExp(y === 8 ? "Eight years:([^.]*)\\." : "Twelve years:([^.]*)\\.").exec(t)[1];
   for (const y of [8, 12]) { inText(sec(y), by(y).map(c => STN[c])); for (const c of Object.keys(STN).filter(c => !by(y).includes(c))) assert.ok(!new RegExp("\\b" + STN[c] + "\\b").test(sec(y)), STN[c] + " is not an " + y + "-year state"); }
-  assert.match(camp, /thirteen states set no limit/); assert.match(camp, /nine states have a lifetime limit/);
-  assert.equal(/GVLIFE=new Set\(\[([^\]]+)\]/.exec(camp)[1].match(/"[A-Z]{2}"/g).length, 9);
-  assert.ok(t.includes("Thirteen states set no limit") && t.includes("nine allow two terms in a lifetime"));
+  assert.match(camp, /thirteen states set no limit/); assert.match(camp, /two terms in a lifetime \(each constitution/);
+  assert.equal(/GVLIFE=new Set\(\[([^\]]+)\]/.exec(camp)[1].match(/"[A-Z]{2}"/g).length, 10);
+  assert.ok(t.includes("Thirteen states set no limit") && t.includes("ten allow two terms in a lifetime"));
 });
 test("runoff topic matches the RUNOFF thresholds", () => {
   const ro = eval("(" + /const RUNOFF=(\{[^}]+\})/.exec(read("contest.js"))[1] + ")"), t = textOf(topic("elec-runoff"));

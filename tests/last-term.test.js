@@ -8,7 +8,7 @@ function setup(sit) {
   const g = load();
   g.run('newGame({st:"PA",pt:"D",sd:23,nm:"Lt QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}');
   g.run(`(()=>{const c=pch(),src=G.bills.find(x=>x.p&&x.p.length&&x.lvl=="S");const b=mkB("Last Act",JSON.parse(JSON.stringify(src.p)),{id:0,p:G.me.p},h0(),G.bid++);fileBill(b,c,false);G.ltT=b.id;
-   const ms=members(c).filter(m=>!m.P&&m.p==G.me.p);b.cos=[ms[0].id,ms[1].id];G.me.nr={yr:seatYr(),q:G.n.q}})()`);
+   const ms=members(c).filter(m=>!m.P&&m.p==G.me.p);b.cos=[ms[0].id,ms[1].id];G.me.nr={yr:seatYr(),q:G.n.q};G.run="none"})()`);
   return g;
 }
 const CARDS = (g, sub) => J(g, `G.inbox.filter(i=>i.sub=="${sub}").map(i=>({id:i.id,st:i.st,t:i.t,body:i.body,opts:i.opts.map(o=>o.id)}))`);
@@ -151,23 +151,31 @@ test("when the seat changes hands, the unanswered farewell and bill cards close 
   const open = J(g, `G.inbox.filter(i=>i.st=="open"&&/^lt/.test(i.sub||"")).map(i=>i.sub)`);
   assert.deepEqual(open, ["ltlast"], JSON.stringify(open));
 });
-test("a retiring player is asked whom to back for the seat; the backed person takes it, and no backing leaves the party's newcomer", () => {
-  const run = back => {
-    const g = setup(); toWindow(g);
-    g.run(`(()=>{let n=0;while(ltOn()&&ltOn().left>2&&n++<6)tick();tick();ltTick()})()`);
-    const c = J(g, `G.inbox.filter(i=>i.sub=="ltback"&&i.st=="open").map(i=>({id:i.id,cands:i.cands,opts:i.opts.map(o=>o.id),t:i.t}))`);
-    return { g, c };
-  };
-  const { g, c } = run(true);
+test("a retiring player is asked whom to back for the seat; backing costs a slot, the person remembers it, and the seat is then decided by a real race", () => {
+  const g = setup(); toWindow(g);
+  g.run(`(()=>{let n=0;while(ltOn()&&ltOn().left>2&&n++<6)tick();tick();ltTick()})()`);
+  const c = J(g, `G.inbox.filter(i=>i.sub=="ltback"&&i.st=="open").map(i=>({id:i.id,cands:i.cands,opts:i.opts.map(o=>o.id),t:i.t}))`);
   assert.equal(c.length, 1, "the successor card is posted without a nominee: " + JSON.stringify(c));
   assert.ok(c[0].opts.some(o => /^ltb\d+$/.test(o)) && c[0].opts.includes("ltnone"));
   const id = c[0].cands[0];
-  const r = J(g, `(()=>{G.cap=2;const it=G.inbox.find(i=>i.sub=="ltback");const t=ltAct(it,"ltb${id}");const cap=G.cap;let n=0;while(G.off>=0&&n++<14)tick();const w=members("SH").some(m=>m.id==${id});return{t,cap,w,off:G.off,mem:(who(${id}).mem||[]).some(x=>/backed them/.test(x.t||""))}})()`);
-  assert.equal(r.cap, 1, "costs a slot"); assert.ok(r.mem, "the candidate remembers");
-  assert.ok(r.w, "the backed person holds the seat after the election: " + JSON.stringify(r));
-  const b = run(false);
-  const r2 = J(b.g, `(()=>{const it=G.inbox.find(i=>i.sub=="ltback");ltAct(it,"ltnone");let n=0;while(G.off>=0&&n++<14)tick();return{back:G.me.lt.back,off:G.off}})()`);
-  assert.equal(r2.back, 0);
+  const r = J(g, `(()=>{G.cap=2;const it=G.inbox.find(i=>i.sub=="ltback");const t=ltAct(it,"ltb${id}");const cap=G.cap;let n=0;while(G.off>=0&&n++<14)tick();const R=G.me.lt;return{t,cap,off:G.off,res:R.res,pri:R.pri,mem:(who(${id}).mem||[]).some(x=>/for your seat/.test(x.t||""))}})()`);
+  assert.equal(r.cap, 1, "costs a slot"); assert.ok(r.mem, "the candidate remembers standing with them: " + JSON.stringify(r));
+  assert.ok(r.res && r.res.id != null && r.pri, "the seat was decided by the race and the primary result is recorded: " + JSON.stringify(r));
+  assert.ok(J(g, `members("SH").some(m=>m.id==${r.res.id})`), "the winner holds the seat");
+});
+test("an open seat is a real race: a seat that leans the player's way holds, one that leans the other way flips, and backing does not buy a certain win", () => {
+  const res = { safe: 0, lost: 0, backedLost: 0, n: 0 };
+  for (const [dir, back] of [[1, 0], [-1, 0], [-1, 1]]) {
+    for (const sd of [31, 32, 33]) {
+      const g = load();
+      g.run(`newGame({st:"OH",pt:"D",sd:${sd},nm:"Lt QA",start:"office",age:40,se:"safe"});G.intro=0;MN.on=0;render=function(){}`);
+      const r = J(g, `(()=>{G.me.nr={yr:seatYr(),q:G.n.q};G.run="none";G.me.dl=${dir * 25};let n=0;while(!ltOn()&&n++<30)tick();ltTick();${back ? "const c=ltCands();if(c.length)ltRec().back=c[0].id;" : ""}n=0;while(G.off>=0&&n++<14)tick();return ltRec().res})()`);
+      assert.ok(r, "a result exists");
+      if (dir == 1) { assert.equal(r.flip, false, "a 25-point seat for the player's party holds"); res.safe++ }
+      else { assert.equal(r.flip, true, "a 25-point seat for the other party flips, backed or not: " + JSON.stringify(r)); if (back) res.backedLost++; else res.lost++ }
+    }
+  }
+  assert.equal(res.safe + res.lost + res.backedLost, 9);
 });
 test("the card for backing a successor is on the desk, not only in the data", () => {
   const g = setup(); toWindow(g);
@@ -183,6 +191,22 @@ test("only people from the player's own state and party are offered for the seat
   g2.run(`(()=>{for(const k of Object.keys(pool()))delete pool()[k];let n=0;while(ltOn()&&n++<14)tick()})()`);
   assert.equal(J(g2, `G.inbox.filter(i=>i.sub=="ltback").length`), 0);
   assert.equal(J(g2, "G.off"), -1, "the player still leaves office normally");
+});
+test("the research note records the open-seat table and its sources", () => {
+  const n = fs.readFileSync(require("path").join(__dirname, "../docs/research/last-months.md"), "utf8");
+  assert.match(n, /The open seat of a retiring player/);
+  assert.match(n, /ballotpedia\.org\/Election_results,_2022:_U\.S\._Congress/);
+  assert.match(n, /\| -3 to 3 \| 176 \| 44% \|/);
+});
+test("a player who runs for another office leaves a real open-seat race behind: lopsided seats go to the party that leans that way", () => {
+  for (const [dir, flip, sd] of [[1, false, 41], [-1, true, 41], [-1, true, 42]]) {
+    const g = load();
+    g.run(`newGame({st:"OH",pt:"D",sd:${sd},nm:"Lt QA",start:"office",age:40,se:"safe"});G.intro=0;MN.on=0;render=function(){}`);
+    const r = J(g, `(()=>{G.run="ss";G.me.dl=${dir * 25};const i0=members("SH").findIndex(m=>m.P);let n=0;while(G.off>=0&&n++<30)tick();const w=members("SH")[i0];return{off:G.off,p:w.p,P:!!w.P,res:G.me.lt&&G.me.lt.res}})()`);
+    assert.equal(r.off, -1, "the player left the seat: " + JSON.stringify(r));
+    assert.equal(r.P, false, "a newcomer holds the seat: " + JSON.stringify(r));
+    assert.equal(r.p != "D", flip, "the old seat is held by the party the district leans to: " + JSON.stringify(r));
+  }
 });
 // ---- the transition briefing reaches every President and governor who leaves at an election (docs/research/last-months.md)
 function leave(off, how, st = "PA") {
@@ -211,7 +235,7 @@ test("a President or governor who retires, is term-limited, loses the primary or
 test("a term-limited President is told why they cannot run, before filing closes and never as a missed filing", () => {
   const g = load();
   g.run(`newGame({st:"PA",pt:"D",sd:23,nm:"Lt Gov",start:"office",age:50});G.intro=0;MN.on=0;render=function(){};G.off=2;syncSeat();setExec("pres",G.me);G.me.tm=2;G.me.pt=2;let n=0;while(!ltOn()&&n++<20){tick();G.en=null}`);
-  const r = J(g, "{w:ltOn().why,t:ltWhy(ltOn())}"); assert.equal(r.w, "term"); assert.match(r.t, /cannot run for this office again: .*(Twenty-Second|two terms)/); assert.doesNotMatch(r.t, /file/);
+  const r = J(g, "{w:ltOn().why,t:ltWhy(ltOn())}"); assert.equal(r.w, "limit"); assert.match(r.t, /cannot run for this office again: .*(Twenty-Second|two terms)/); assert.doesNotMatch(r.t, /file/);
 });
 test("a governor elected to another office still hands on the state, and the card offers no staff send-off", () => {
   const g = load();

@@ -7,7 +7,7 @@ const ROOT = path.join(__dirname, "..");
 async function open(b) {
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   p.setDefaultTimeout(10000);
-  await p.goto(pathToFileURL(path.join(ROOT, "desktop-preview/index.html")).href);
+  await p.goto(pathToFileURL(path.join(ROOT, "desktop-preview/index.html")).href + "?plain=1");
   await p.locator('button[onclick="mnNew()"]').click();
   const fresh = p.locator('button[onclick="startFresh()"]');
   await p.locator('button[onclick="startFresh()"], #pfg, #ng-nm').first().waitFor({ state: "visible" });

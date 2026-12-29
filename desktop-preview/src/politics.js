@@ -18,7 +18,7 @@ function mem(h,id,fp,pf){pf=pf||distBuild(h.lean,1,h.id)[0];const dl=pf.dl,p=fp|
 // incumbents were re-elected (OpenSecrets), mean House tenure is 8.5 years (CRS R47470). 3.0 gives 3.3%. See docs/research/npc-electoral-calibration.md.
 const LOCAL_NZ=3;
 function vs(o){const{dl,ci,oi,mood,ps,iD,iR,sD,sR,ex=[],nz}=o,m=cl(-dl/40,-1,1),P=[["Partisan lean",dl/2],["Economic mood",(ps=="D"?1:-1)*mood*3.5],["Ideology fit",4*(Math.abs(m-oi)-Math.abs(m-ci))],["Incumbency",iD?2.5:iR?-2.5:0],["Campaign money",2.2*Math.log10(1+sD/25)-2.2*Math.log10(1+sR/25)],...ex,["Local factors",nz===undefined?gs()*LOCAL_NZ:nz]];return{sh:50+P.reduce((a,x)=>a+x[1],0),P}}
-const hn=(a,b)=>{const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)};
+const hn=(a,b)=>{const x=Math.sin(a*12.9898+b*78.233+hnK)*43758.5453;return rndL(x-Math.floor(x))};
 // the "uniform" wage a conservative reform returns to: the 2027 federal floor, kept in step with inflation, set as a level so a late-passing bill can never push wages below it
 const MWFLOOR=()=>Math.round(7.25*rPower(1.025,G.n.q/4)*4)/4;
 const wageUniformityEligible=s=>s.mw>1.15*MWFLOOR()&&s.mw<=MWFLOOR()+2.5;
@@ -65,7 +65,7 @@ function genBill(s,i,sp,ex,hard,lv){let best,bs=-9,ba=-1;const mm=sp&&sp.id>0&&s
  // The recent-title exclusion still applies here: a title already in force is not a label that can be reused. If every
  // title is excluded, no bill is written and the caller skips the chamber this quarter.
  if(!best)for(let x=0;x<BL.length;x++){const c=BL[x];if(ex&&ex.has(c[0]))continue;if(hard&&hard.has(c[0]))continue;if(c[4]&&lv&&c[4]!=lv)continue;const[v,a]=score(c);if(c[0]==="Wage Uniformity Act"&&!wageUniformityEligible(s))continue;if(lv==="F"&&STATE_TAX_TITLES.includes(c[0]))continue;if(v>bs){bs=v;best=c;ba=a}}
- if(!best)return null;const b=mkB(best[0],lv==="F"?fedParts(best[3](s)):best[3](s),sp,s);if(ba>=0)b.ag=ba;return b}
+ if(!best)return null;const b=mkB(best[0],lv==="F"?fedParts(best[3](s)):lawfulTax(s,best[3](s)),sp,s)/* a state constitution binds that state's laws, not a bill in Congress */;if(ba>=0)b.ag=ba;return b}
 // Every bill that reaches a hearing asks for a projection, and each call replays the same eight quarters for the
 // no-bill baseline. The baseline is kept for the state and quarter, validated against the full state text: if a law
 // was enacted, a ruling applied or a budget changed between two hearings the text differs and it is recomputed, so a

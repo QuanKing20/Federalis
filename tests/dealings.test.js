@@ -71,11 +71,11 @@ test("whoever votes with or against the player because of their history says whi
   assert.deepEqual(r.map(x => x[0]), ["a", "b"]); assert.match(r[0][1], /You signed my bridge bill/); assert.match(r[1][1], /You killed my bridge bill/);
 });
 test("the label comes after about two dealings; before that a hint, and the biography keeps quiet", () => {
-  const g = game(), r = J(g, `(()=>{const m=others()[5];only([[m,"keeper"]]);m.mem=[];m.chk=0;m.int=.99;const s=()=>[chBoxH(m).includes("Keeps their word"),chBoxH(m).includes("You will find that I say the same thing twice"),bioOf(m).includes("keeping their word"),chTagH(m)!=""];const a=s();m.chk=1;const b=s();m.chk=2;return[a,b,s()]})()`);
+  const g = game(), r = J(g, `(()=>{const m=others()[5];only([[m,"keeper"]]);m.mem=[];m.chk=0;m.int=.99;const w=heT(m,"their word"),s=()=>[chBoxH(m).includes("Keeps their word"),chBoxH(m).includes("You will find that I say the same thing twice"),bioOf(m).includes("keeping "+w),chTagH(m)!=""];const a=s();m.chk=1;const b=s();m.chk=2;return[a,b,s()]})()`);
   assert.deepEqual(r, [[false, false, false, false], [false, true, false, false], [true, false, true, true]]);
 });
-test("a new member meets every kind or nearly every kind within two years, one visitor a quarter, and drawing changes nothing", () => {
-  const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:4,nm:"QA",start:"office",age:40,se:"safe"});G.intro=0;MN.on=0;globalThis.n=[];for(let q=0;q<7;q++){G.mm=[];if(!pch())break;tick(1);const L=G.inbox.filter(i=>i.sub=="hello"&&i.st=="open");n.push(L.length);for(const it of L)inboxAct(it.id,"yes")}`);
+test("a new member meets every kind or nearly every kind within two years, two at a time, and drawing changes nothing", () => {
+  const g = load(); g.run(`newGame({st:"OH",pt:"D",sd:4,nm:"QA",start:"office",age:40,se:"safe"});G.intro=0;MN.on=0;globalThis.n=[];for(let q=0;q<7;q++){G.mm=[];if(!pch())break;tick(1);const L=G.inbox.filter(i=>i.sub=="hello"&&i.st=="open");n.push(L.length);for(const it of L){const a=who(it.mid),b=who(it.m2);inboxAct(it.id,"yes");if(!(a.chk>0&&!b.chk&&b.mem.some(e=>/had lunch with/.test(e.t))&&chType(a)!==chType(b)))throw Error("lunch")}}`);
   assert.ok(Math.max(...J(g, "n")) === 1); assert.ok(J(g, `new Set(G.me.fy).size`) >= 6); assert.equal(J(g, `new Set(G.me.fy).size===G.me.fy.length`), true);
 });
 test("after a no the player hears what would have worked", () => {
@@ -88,6 +88,6 @@ test("everything here is the same on every run and survives a save", () => {
   b.run(`loadText(saveText())`); a.run("tick(1)"); b.run("tick(1)"); assert.deepEqual(J(a, s), J(b, s));
 });
 test("a first visit lapses when the player leaves the chamber: nobody greets a President as a new member", () => {
-  const g = game(), r = J(g, `(()=>{const p=()=>G.inbox.filter(i=>i.sub=="hello"&&i.st=="open").length;G.inbox=[];G.me.fy=[];G.yrs=0;dlHello();const a=p();dlHello();const still=p();G.off=2;dlHello();return{a,still,b:p()}})()`);
+  const g = game(), r = J(g, `(()=>{const p=()=>G.inbox.filter(i=>i.sub=="hello"&&i.st=="open").length;G.inbox=[];G.me.fy=[];delete G.me.fq;G.yrs=0;dlHello();const a=p();dlHello();const still=p();G.off=2;dlHello();return{a,still,b:p()}})()`);
   assert.equal(r.a, 1); assert.ok(r.still >= 1); assert.equal(r.b, 0);
 });

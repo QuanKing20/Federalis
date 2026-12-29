@@ -196,7 +196,7 @@ test("an election story reads as a newspaper and the numbers go to a Why-you-won
   assert.ok(items.length >= 1);
   for (const x of items) {
     assert.doesNotMatch(x.b, /Biggest factors|points, from your side|Circumstances:|[+−-]\d+\.\d \(/, "no spreadsheet text in " + x.h);
-    assert.match(x.b, /won the .* race with \d+\.\d% of the vote/);
+    assert.match(x.b, /won the .* race with (\d+\.\d% of the vote|\d+ electoral votes, despite finishing second in the popular vote)/);
   }
   const h = JSON.parse(run(`JSON.stringify(G.news.filter(x=>x.rk&&G.rwl[x.rk]).map(x=>[x.h,pressWhyH(x)]))`)).find(a => a[1]);
   assert.ok(h, "a front-page story gets the chart");
@@ -219,14 +219,17 @@ test("the road-ahead and career centerpieces draw real state without changing it
 });
 
 test("the editors' note on an election gives a view tied to the paper, and the road ahead honours term limits", () => {
-  const run = career("OH", 5, 24);
+  let run = null;
+  for (let sd = 5; sd < 25 && !run; sd++) { const r = career("OH", sd, 24); if (r("G.off===0&&G.me.hy&&G.me.hy[0]===6")) run = r; } // a member re-elected three times
+  assert.ok(run, "a career in twenty reached a fourth term");
   const lead = JSON.parse(run(`JSON.stringify(G.news.filter(x=>x.rk&&G.rwl[x.rk]&&G.rwl[x.rk].who)[0]||null)`));
   assert.ok(lead, "an election story exists");
   const her = run(`opinion("her",${JSON.stringify(lead)})`), dis = run(`opinion("dis",${JSON.stringify(lead)})`);
   assert.doesNotMatch(her, /On today’s lead|“/);
   assert.notEqual(her, dis, "a progressive and a conservative paper do not write the same note");
   const road = run(`(G.off=0,cpRoadH())`);
-  assert.match(road, /limits members to \d+ years/);
+  // six years served, so the term now running ends at eight: Ohio allows no other (Ohio Constitution, Article II, Section 2)
+  assert.match(road, /the law bars another term/);
   assert.match(road, /class="cp-dot cp-barred"/);
 });
 
@@ -245,7 +248,7 @@ test("economy, executive and courts centerpieces draw real state and sit after t
   const run = career("OH", 5, 10);
   run(`G.off=1`);
   const before = run("JSON.stringify([G.n.q,G.n.hist.length,G.ct.cs.length,Object.keys(G.pool).length])");
-  const eco = run("cpEconH()"), exe = run("cpExecH()"), crt = run("cpCourtsH()");
+  const eco = run("cpEconH()"), exe = run("cpExecH()"), crt = run(`vCt()`);
   assert.equal(run("JSON.stringify([G.n.q,G.n.hist.length,G.ct.cs.length,Object.keys(G.pool).length])"), before, "rendering changes nothing");
   assert.equal((eco.match(/class="cp-tile /g) || []).length, 4);
   assert.match(eco, /Real growth[\s\S]*Inflation[\s\S]*Unemployment[\s\S]*policy rate/);
@@ -253,8 +256,10 @@ test("economy, executive and courts centerpieces draw real state and sit after t
   const n = run("ags(exLv()||'S').length");
   assert.equal((exe.match(/class="cp-ag"/g) || []).length, n, "one cell per department");
   assert.match(exe, /aria-label="Performance \d+ of 100"/);
-  assert.match(crt, /class="cp-bench" role="img" aria-label="\d+ liberal, \d+ moderate, \d+ conservative, \d+ vacant"/);
-  assert.equal((crt.match(/<li class="(on)?"><b>\d+<\/b>/g) || []).length, 4, "four docket stages");
+  const seats = [...crt.matchAll(/<div class="judicial-band (lib|mid|con|vac)"><span>[^<]+<\/span><strong>(\d+)<\/strong>/g)];
+  assert.deepEqual(seats.slice(0, 3).map(x => x[1]), ["lib", "mid", "con"]); assert.equal(seats.reduce((a, x) => a + +x[2], 0), run("G.ct.sc[CTV].length"), "every seat is counted once");
+  assert.equal((crt.match(/class="court-stage( on)?"/g) || []).length, 4, "four docket stages");
+  assert.equal(run(`cpInsert("Courts",'<section>x</section>')`), "<section>x</section>", "the bench is drawn once, not again in a second panel");
   assert.match(run(`cpInsert("Economy",'<section><header>H</header></section><p>x</p>')`), /<\/header><section class="cp cp-econ"/);
   assert.match(run(`cpInsert("Executive",'<div class="xhero"></div><div class="xg-wrap"></div>')`), /xhero"><\/div><section class="cp cp-exec"[\s\S]*<div class="xg-wrap"/);
 });

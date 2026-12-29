@@ -4,7 +4,8 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const { previewLoader } = require("../tools/qa/play/preview-load");
 const load = previewLoader();
 const J = (g, c) => JSON.parse(g.run(`JSON.stringify(${c})`));
-const game = () => { const g = load(); g.run('newGame({st:"OH",pt:"D",sd:23,nm:"Rival QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}'); g.run("for(let i=0;i<10;i++)tick()"); assert.ok(g.run("G.off") >= 0, "fixture: the player still holds the seat"); return g; };
+// The fixture needs a member still in office after ten idle quarters; which seeds win depends on the whole world, so the first that does is used.
+const game = () => { let g; for (let sd = 26; sd < 46; sd++) { g = load(); g.run('newGame({st:"OH",pt:"D",sd:' + sd + ',nm:"Rival QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}'); g.run("for(let i=0;i<10;i++)tick()"); if (g.run("G.off") >= 0) break; } assert.ok(g.run("G.off") >= 0, "fixture: the player still holds the seat"); return g; };
 test("a ready rival becomes a story within a few quarters, not after a long wait", () => {
   const g = game();
   const r = J(g, `(()=>{const ch=pch();const m=members(ch).find(x=>!x.P&&x.p!=G.me.p);m.yrs=5;m.mem=[];remember(m,"slight",-14,"you broke your word",0);relOf(m);

@@ -12,6 +12,10 @@ Careers are saved in your browser on this computer. Use the same PC user and the
 To keep a backup, use Save & Load > Export file inside the game.
 Saved careers are never moved or deleted when you start a newer version of the game.
 
+YOU CAN ALSO DOUBLE-CLICK index.html
+It is the same game in your browser. The browser keeps its careers apart from the ones saved with PLAY-REPUBLIC.cmd.
+To move a career, use Save & Load > Export career to file in one, then Load career > Import save file in the other.
+
 HELP INSIDE THE GAME
 Press H during a career to open the handbook. Type a topic and press Enter.
 The build number (bottom right of the opening screen) tells you which version you are playing.
@@ -19,7 +23,6 @@ The build number (bottom right of the opening screen) tells you which version yo
 TROUBLESHOOTING
 - A yellow bar says "The game window was closed": double-click PLAY-REPUBLIC.cmd again, then press F5. Your careers are safe.
 - A yellow bar says "A different version of Republic is now running": press F5 to load it.
-- A yellow bar says "This page was opened directly from the folder": close it and double-click PLAY-REPUBLIC.cmd instead.
 - Starting the game while an older version is running asks whether to switch. Saved careers are not touched.
 - To play in a normal browser tab instead of the game window, run PLAY-REPUBLIC.cmd --tab.
 - To stop the game now, run STOP-REPUBLIC.cmd.

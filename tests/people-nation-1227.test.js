@@ -9,7 +9,7 @@ const SKIP = chromium ? false : "playwright is not installed";
 const test = (n, f) => nodeTest(n, { skip: SKIP, timeout: 240000 }, f);
 async function open(browser) {
   const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
-  await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href); await p.waitForTimeout(600);
+  await p.goto(pathToFileURL(path.join(__dirname, "..", "desktop-preview", "index.html")).href + "?plain=1"); await p.waitForTimeout(600);
   await p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd: 5, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; });
   return p;
 }
@@ -48,7 +48,7 @@ test("Nation: map hero above the fold beside the scorecards; Press banner is a t
     assert.ok(st.bg, "Stories has a painting as its page background");
   } finally { await browser.close(); }
 });
-test("Report screens: painted page, short title strip, and the bench portraits are the Courts hero", async () => {
+test("Report screens: painted page, short title strip, and Courts shows every judge once, with a face, under the right heading", async () => {
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   try {
     const p = await open(browser);
@@ -60,9 +60,13 @@ test("Report screens: painted page, short title strip, and the bench portraits a
     }
     assert.deepEqual(bad, [], "report screens differ: " + bad.join("; "));
     await p.evaluate(() => { tab = "Courts"; render(); }); await p.waitForTimeout(400);
-    const f = await p.evaluate(() => [...document.querySelectorAll(".cp-bench-faces .cp-bf")].map(e => Math.round(e.querySelector("img,svg").getBoundingClientRect().width)));
-    assert.ok(f.length >= 5, "bench faces shown, got " + f.length);
-    assert.ok(Math.min(...f) >= 80, "bench portraits are large: " + f.join(","));
+    // the reviewed Courts redesign (c54fda293) replaced the strip of large portraits with one roll of the bench, grouped by philosophy
+    const f = await p.evaluate(() => { const cards = [...document.querySelectorAll(".judicial-bench .jus")], L = ["F", "S"].map(lv => benchOf(lv).filter(Boolean)).find(B => cards.some(e => e.innerText.includes(B[0].nm)));
+      return { want: L.map(m => m.nm + "|" + { lib: "Liberal", mid: "Centrist", con: "Conservative" }[phBand(m.ph)]).sort(), got: cards.map(e => e.querySelector("h4").innerText.replace(/^(Chief )?Justice /, "") + "|" + e.closest(".jb-cards").previousElementSibling.querySelector("span").textContent).sort(), w: cards.map(e => { const i = e.querySelector(".pf img, .pf .pt"); return i ? Math.round(i.getBoundingClientRect().width) : 0; }) }; });
+    assert.ok(f.want.length >= 5, "a full bench: " + f.want.length); assert.deepEqual(f.got, f.want, "every judge once, under their own heading");
+    assert.ok(f.w.every(w => w >= 56 && w <= 80), "every judge has a painted face of 56 to 80 px: " + f.w);
+    const over = await p.evaluate(() => [...document.querySelectorAll(".judicial-bench .jus")].filter(j => j.querySelector(".pf").getBoundingClientRect().right > j.querySelector("h4").getBoundingClientRect().left).length);
+    assert.equal(over, 0, "a portrait never covers the judge's name");
   } finally { await browser.close(); }
 });
 test("Executive: the governor has a large portrait, zero counters fold to one line, all departments sit above the fold", async () => {
@@ -70,7 +74,7 @@ test("Executive: the governor has a large portrait, zero counters fold to one li
   try {
     const p = await open(browser);
     await p.evaluate(() => { tab = "Executive"; render(); }); await p.waitForTimeout(500);
-    const r = await p.evaluate(() => { const f = document.querySelector(".xhero .xhero-face"), q = document.querySelector(".cir-exec-record"), ag = [...document.querySelectorAll(".cp-exec .cp-ag")]; return { fw: f && f.getBoundingClientRect().width, quiet: q && q.classList.contains("cir-exec-quiet"), qh: q && q.getBoundingClientRect().height, n: ag.length, bottom: Math.max(...ag.map(e => e.getBoundingClientRect().bottom)) }; });
+    const r = await p.evaluate(() => { const f = document.querySelector(".xhero .xhero-face"), q = document.querySelector(".cir-exec-record"), ag = [...document.querySelectorAll(".graphics-cabinet table.xg-tbl tbody tr")]; return { fw: f && f.getBoundingClientRect().width, quiet: q && q.classList.contains("cir-exec-quiet"), qh: q && q.getBoundingClientRect().height, n: ag.length, bottom: Math.max(...ag.map(e => e.getBoundingClientRect().bottom)) }; });
     assert.ok(r.fw >= 140, "governor portrait is large: " + r.fw);
     assert.ok(r.quiet && r.qh <= 50, "all-zero record is one line: " + r.qh);
     assert.equal(r.n, 7);
@@ -111,9 +115,10 @@ test("Economy verdict: sign of growth, the Fed's 2 percent goal, own-history une
     const p = await open(browser);
     const r = await p.evaluate(() => {
       const row = (g, i, u) => [0, 0, g, i, u], H = [row(1, 2, 5), row(1, 2, 4), row(1, 2, 6)];
-      return { a: cpEconVerdict([row(1, 2, 5), row(-0.4, 3.1, 4)]), b: cpEconVerdict([row(1, 2, 5), row(0.2, 2.0, 4.5)]), c: cpEconVerdict(H), d: cpEconVerdict([row(1, 2, 5), row(2, 1.5, 4)]) };
+      return { a: cpEconVerdict([row(1, 2, 5), row(-0.4, 3.1, 4)]), b: cpEconVerdict([row(1, 2, 5), row(0.2, 2.0, 4.5)]), c: cpEconVerdict(H), d: cpEconVerdict([row(1, 2, 5), row(2, 1.5, 4)]), e: cpEconVerdict([row(1, 2, 5), row(0.4, 2.4, 4.7)], 1) };
     });
     assert.match(r.a[0], /^Shrinking, inflation above the Fed's 2% goal$/);
+    assert.match(r.e[0], /^In recession, /, "the headline never says Growing while the briefing says recession");
     assert.match(r.b[0], /^Growing, inflation at or under the Fed's 2% goal$/);
     assert.match(r.c[1], /unemployment is the highest in 3 quarters/);
     assert.match(r.d[1], /unemployment is the lowest in 2 quarters/);

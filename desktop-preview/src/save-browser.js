@@ -17,7 +17,7 @@ const SBUnsavedImports=new WeakSet();
 // protection. Only an equally recent or newer commit for this career counts.
 const SBUnsavedAutosaves=new WeakMap();
 function saveBrowserBusyH(){return '<div class="mn"><div class="pane" role="status" aria-live="polite"><h2>'+esc(SB.busy)+'</h2><p>Waiting for browser storage. Do not close this tab.</p></div></div>'}
-function saveBrowserPendingText(pending){return "Large-career storage preview · IndexedDB"+(pending?" · "+pending+" save"+(pending===1?"":"s")+" pending":" · No pending writes")}
+function saveBrowserPendingText(pending){return pending?`Saving your career (${pending} ${pending===1?"save":"saves"} to finish). Keep this window open.`:Object.keys(SB.errors).length?"Part of your progress could not be saved.":"Nothing is waiting to be saved."}
 function saveBrowserStatusH(){const problems=Object.entries(SB.errors),pending=SB.pending;
  const unsaved=SBUnsavedImports.has(G);
  const refreshed=SB.continueNotice?'<p role="status">'+esc(SB.continueNotice)+'</p>':"";
@@ -197,6 +197,11 @@ function saveBrowserSameCareer(stored,career){
  if(!stored)return true;
  if(stored.careerId)return stored.careerId===careerIdOf(career);
  return SBLoadedFrom.get(career)==="A"; // an older autosave without an id: the same career only if this one was loaded from it
+}
+// The browser keeps careers saved by a double-clicked index.html apart from careers saved by PLAY-REPUBLIC. With nothing saved here, the title screen says so.
+function saveBrowserElsewhereH(){
+ if(typeof location==="undefined"||location.protocol!=="file:"||!SB.enabled||!SB.ready||SB.busy||Object.values(SB.metas).some(Boolean))return"";
+ return`<p class="op-unopened" role="note">No career is saved here yet. If you have been playing with <b>PLAY-REPUBLIC</b>, your careers are safe there; this page keeps its own. To bring one here, open it with PLAY-REPUBLIC, go to the main menu, then <b>Save &amp; load</b>, and choose <b>Export career to file</b>. Then come back to this page and choose <b>Load career</b> and <b>Import save file</b>.</p>`;
 }
 async function saveBrowserKeepEarlier(meta){
  const career=G;if(!career||!SB.store||typeof SB.store.keep!=="function")return null;
