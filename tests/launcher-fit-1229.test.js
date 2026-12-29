@@ -41,11 +41,11 @@ test("launcher: every page fits the window at laptop sizes and Windows scaling o
       }
     }
     assert.deepEqual(bad, {}, "pages that do not fit: " + JSON.stringify(bad, null, 1).slice(0, 1500));
-    // the six leaders on People are all inside the window at the sizes that broke
-    for (const [w, h] of [[1280, 800], [1152, 720], [1024, 640], [1093, 615]]) {
+    // the six leaders on People are all inside the window; from 900 px up they open the list instead of standing in a row above it
+    for (const [w, h] of [[890, 800], [860, 640], [800, 615]]) {
       await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => { tab = "People"; render(); }); await p.waitForTimeout(300);
       const L = await p.evaluate(() => [...document.querySelectorAll(".people-strip .ps")].map(e => { const r = e.getBoundingClientRect(); return { r: Math.round(r.right), n: (e.querySelector("b") || {}).textContent }; }));
-      assert.ok(L.length >= 6, "six leaders at " + w); assert.ok(L.every(x => x.r <= w && x.n), "every leader and name inside the window at " + w + ": " + JSON.stringify(L));
+      assert.ok(L.length >= 6, "six leaders at " + w); assert.ok(L.every(x => x.r > 0 && x.r <= w && x.n), "every leader and name inside the window at " + w + ": " + JSON.stringify(L));
     }
   } finally { await browser.close(); game.server.close(); if (game.server.closeAllConnections) game.server.closeAllConnections(); }
 });

@@ -69,7 +69,7 @@ test("a law signed this year counts as acting on a platform promise, whenever th
 });
 test("people cards name the other party's members right, and give the reason somebody is cool", () => {
   const g = game(); g.run(`globalThis.M=members("SH").filter(m=>!m.P);remember(M[0],"help",6,"you helped",0);remember(M[1],"slight",-12,"you endorsed their rival",0);M[1].rel=-9`); const h = text(g.run("peopleCoalitionH(M)"));
-  assert.doesNotMatch(h, /Democratics/); assert.match(h, /A bridge to the Democrats/); assert.match(h, /Coolest toward you .+?You endorsed their rival\./);
+  assert.doesNotMatch(h, /Democratics/); assert.match(h, /Bridge to the Democrats/); assert.match(h, /Coolest toward you .+?You endorsed their rival\./);
 });
 test("a leadership fight says whose caucus votes", () => {
   const g = game(); g.run(`G.n.q=8;rnd=()=>.01;members("SH").forEach(m=>{m.amb=.9;m.yrs=5;m.rel=0});G.sto=[];G.inbox=[];leadChallenge()`); const t = g.run(`G.inbox.map(i=>i.body).join()`);
@@ -126,6 +126,27 @@ test("the People list says the same about a person as the card above it", () => 
 });
 test("before the first story the Stories page says so without claiming the desk is empty", () => {
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../desktop-preview/src/chamber-ch67.js"), "utf8"), a = src.indexOf("function firstDay()"), f = src.slice(a, src.indexOf("function storiesB"));
-  assert.ok(a > 0); assert.match(f, /officeWork\(\)\.total/); assert.match(f, /waits/); assert.doesNotMatch(f, /Nothing is waiting/);
+  assert.ok(a > 0); assert.match(f, /officeWork\(\)\.total/); assert.match(f, /on your desk/); assert.match(f, /"Office", 1/); assert.doesNotMatch(f, /Nothing is waiting/);
   const g = game(); let q = 0; while (q < 4 && !g.run("G.sx.st.length")) { g.run("tick(1);G.mm=[]"); q++; } assert.ok(q <= 1, "the first story opened after " + q + " quarters, the page says the next one");
+});
+
+test("the first step of the People cards: nobody twice, words that fit the views, and a leader where nobody close has a painting", () => {
+  let led = 0;
+  for (const pt of ["R", "D"]) for (const sd of [41, 7, 11]) {
+    const g = game({ sd, pt }), j = JSON.parse(g.run(`(()=>{const M=members("SH").filter(m=>!m.P),h=peopleCoalitionH(M),ids=[...h.matchAll(/openPro\\((\\d+)\\)/g)].map(x=>+x[1]);
+      pfPick=m=>{const l=G.ld.SH;return[l.lead,l.min].includes(m.id)};const h2=peopleCoalitionH(M).replace(/<[^>]+>/g," "),lead=[who(G.ld.SH.lead),who(G.ld.SH.min)].find(m=>m&&!m.P&&m.p===G.me.p);
+      return JSON.stringify({ids,h:h.replace(/<[^>]+>/g," "),h2,lead:lead&&lead.nm,on:pfOn()})})()`));
+    assert.ok(j.ids.length >= 2, j.h); assert.equal(new Set(j.ids).size, j.ids.length, j.h);
+    for (const c of j.h.split("Open their file")) if (/Bridge to the|Thinks like you/.test(c)) assert.doesNotMatch(c, /You differ on/, c);
+    if (j.on && j.lead) { led++; assert.match(j.h2, new RegExp("(Leads your party here|Thinks like you)\\s+" + j.lead), j.h2); }
+  }
+  assert.ok(led > 0, "at least one career must reach the leader's card");
+});
+
+test("residents who feel the same about an answer are one line, and one who feels otherwise keeps their own", () => {
+  const g = game(); g.run(`G.con=[["Ann Lee","nurse"],["Bo Diaz","baker"],["Cy Park","clerk"]].map(([nm,job],i)=>({id:901+i,nm,job}))`);
+  const say = L => g.run(`chxTold({sure:${JSON.stringify(L.map(([id, w]) => ({ t: "con", id, w, k: "c" + id })))},may:[]},"").S.map(f=>chxSay(f,0,{brief:1}).h.replace(/<[^>]+>/g,"")).join("|")`);
+  assert.equal(say([[901, .3], [902, .3]]), "Ann Lee, nurse, and Bo Diaz, baker, will be a little more satisfied with you.");
+  assert.equal(say([[901, .3], [902, .3], [903, .3]]), "Ann Lee, Bo Diaz and Cy Park will be a little more satisfied with you.");
+  assert.equal(say([[901, .3], [902, -.3]]).split("|").length, 2);
 });

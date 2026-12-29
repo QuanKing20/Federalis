@@ -11,7 +11,7 @@
   // An explicit CH57 layout (?ch57=A|B|C) owns the People tab; the desk yields instead of fighting it for the same DOM.
   if (params.get("ch57") || params.get("ch53")) { html.dataset.ch80Yield = "ch57"; return; }
   html.dataset.ch80 = "1";
-  const S = { grp: { k: "all", id: null }, hist: "all", refocus: null, scrollY: null, sig: "", all: "" };
+  const S = { grp: { k: "all", id: null }, hist: "all", flt: false, refocus: null, scrollY: null, sig: "", all: "" };
   let raf = 0;
   const safe = s => esc(s == null ? "" : s);
   const party = m => m && m.aff === "I" ? "I" : (m && m.p === "R" ? "R" : "D");
@@ -79,19 +79,21 @@
   }
   // where the player and this member stand closest, or, when nothing is shared, where they stand furthest apart (positions both hold in public; reads only)
   const near = []; // the subjects of the last three rows
+  const brief = t => String(t).replace("energy and the environment", "energy"); // the list has a narrow column; the file says it in full
   function ground(m) {
     if (typeof chShared !== "function") return "";
-    const c = typeof PCSAY !== "undefined" && PCSAY[m.id]; if (c) { if (!c[0]) near.push(c[1]), near.splice(0, near.length - 3); return `<i class="g-${c[0] ? "n" : "y"}"></i>${c[0] ? "Differ" : "Agree"} on ${safe(c[1])}`; } // the card above names this subject: say the same here
-    try { const a = /agree on (.+?)\. /.exec(chShared(m, 0, new Set(near))); if (a) near.push(a[1]), near.splice(0, near.length - 3); if (a) return `<i class="g-y"></i>Agree on ${safe(a[1])}`; const b = /furthest apart on (.+?)\. /.exec(chShared(m, 1)); return b ? `<i class="g-n"></i>Differ on ${safe(b[1])}` : ""; } catch (e) { return ""; }
+    const c = typeof PCSAY !== "undefined" && PCSAY[m.id]; if (c) { if (!c[0]) near.push(c[1]), near.splice(0, near.length - 3); return `<i class="g-${c[0] ? "n" : "y"}"></i>${c[0] ? "Differ" : "Agree"} on ${safe(brief(c[1]))}`; } // the card above names this subject: say the same here
+    try { const a = /agree on (.+?)\. /.exec(chShared(m, 0, new Set(near))); const stale = a && near.includes(a[1]); if (a && !stale) { near.push(a[1]); near.splice(0, near.length - 3); return `<i class="g-y"></i>Agree on ${safe(brief(a[1]))}`; } const b = /furthest apart on (.+?)\. /.exec(chShared(m, 1)); /* where the only shared cause was just named three times, the quarrel says more */ if (!b && a) return `<i class="g-y"></i>Agree on ${safe(brief(a[1]))}`; return b ? `<i class="g-n"></i>Differ on ${safe(brief(b[1]))}` : ""; } catch (e) { return ""; }
   }
   function rowHtml(m, ch, sel, i) {
     const ro = roleOf(m, ch), st = seatsOf(m, ch), p = party(m); if (!i) near.length = 0;
+    const line = lvCardH(m, { row: 1 }), short = String(line).replace(/<[^>]+>/g, "").trim(), inCell = short && short.length <= 30;
     return `<li><button type="button" class="r80-row${sel === m.id ? " on" : ""}${ro ? " r80-lead-" + ro.k : ""}" data-r80-row="${m.id}" data-person="${m.id}" data-party="${p}" data-trust="${m.rv ? "rival" : personTrust(m)}" aria-pressed="${sel === m.id}" tabindex="${i === 0 ? 0 : -1}" onclick="S80open(${Number(m.id)})">` +
       `${face(m, 40)}<span class="r80-who"><b>${safe(m.nm)}</b><small>${m.st && /^US/.test(ch) ? `<span class="r80-stc"><abbr aria-label="${safe(typeof sn === "function" ? sn(m.st) : m.st)}">${safe(m.st)}</abbr> · </span>` : ""}${safe(jobRow(m) || "Public life")}${PSORT === "seniority" || !servedYrs(m) ? " · " + servedSay(m) : ""}</small></span>` +
       `<span class="r80-party" data-party="${p}"><i>${p}</i>${partyWord(p)}</span>` +
       `<span class="r80-role">${ro ? `<em class="r80-badge r80-b-${ro.k}" title="${safe(ro.t)}">${safe(/^Chair, .{17,}/.test(ro.t) ? ro.t.split(" & ")[0] : ro.t)}</em>` : `<span class="r80-dim" title="${safe(st.join(", ") || "No committee seat")}">${CATS[m.cat] ? "Works on " + safe(CATS[m.cat]) : "Member"}</span>`}</span>` +
-      `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m))}</span>` +
-      `${relCell(m)}<span class="r80-gnd">${ground(m)}</span>${lvCardH(m, { row: 1 })}</button></li>`;
+      `<span class="r80-fac" title="${safe(st.join(", "))}"><i class="r80-dot" style="--h:${(Number(facKey(m).replace(/\D/g, "")) * 47 + 20) % 360}"></i>${safe(facName(m)).replace(/ (Democrats|Republicans)$/, '<span class="fw"> $1</span>')}</span>` +
+      `${relCell(m)}<span class="r80-gnd">${inCell ? `<i class="g-y g-mem"></i>${safe(short.replace(/\.$/, ""))}` : ground(m)}</span>${inCell ? "" : line}</button></li>`;
   }
   const cnt = list => { const c = { D: 0, R: 0, I: 0 }; list.forEach(m => c[party(m)]++); return c; };
   function splitBar(c) { const n = (c.D + c.R + c.I) || 1; return `<span class="r80-split" role="img" aria-label="Democratic ${c.D}, Republican ${c.R}, Independent ${c.I}"><i class="d" style="width:${c.D / n * 100}%"></i><i class="i" style="width:${c.I / n * 100}%"></i><i class="r" style="width:${c.R / n * 100}%"></i></span>`; }
@@ -149,7 +151,8 @@
     const bar = el("div", "r80-bar");
     const tabs = dir.querySelector(".people-tabs"), filt = dir.querySelector(".people-filters");
     const nx = el("div", "r80-next"); nx.dataset.r80Dyn = "next"; // the two first steps share the row of the chamber tabs, so the list starts higher
-    if (tabs) { bar.append(tabs); tabs.append(nx); } else bar.append(nx); if (filt) bar.append(filt);
+    const fb = el("button", "s r80-flt"); fb.textContent = "Filters"; fb.type = "button"; fb.addEventListener("click", () => { S.flt = !S.flt; fltOn(ws); }); // on a short window the second row opens on request, so the list starts higher
+    if (tabs) { bar.append(tabs); tabs.append(nx, fb); } else bar.append(nx); if (filt) bar.append(filt);
     const ex = el("div", "r80-extra");
     ex.innerHTML = `<div class="r80-seg" role="group" aria-label="Dealings with you"><span class="r80-seg-l">Your history</span>` + [["all", "All"], ["rec", "On record"], ["none", "None yet"], ["rival", "Rivals"]].map(([v, t]) => `<button type="button" data-r80-hist="${v}" aria-pressed="false">${t}</button>`).join("") + `</div><div class="r80-dist" data-r80-dyn="dist"></div>`;
     bar.append(ex);
@@ -232,7 +235,10 @@
   const FIRST_ROWS = 40, NEXT_ROWS = 200;
   let fillSeq = 0, fillRaf = 0, fillTimer = 0;
   function stopFill() { fillSeq++; if (fillRaf) cancelAnimationFrame(fillRaf); fillRaf = 0; clearTimeout(fillTimer); fillTimer = 0; }
+  // the row stays open while something in it is chosen
+  function fltOn(ws) { const bar = ws.querySelector(".r80-bar"), b = bar && bar.querySelector(".r80-flt"); if (!b) return; const on = S.flt || PPF !== "all" || PRF !== "all" || PSORT !== "role" || S.hist !== "all"; bar.classList.toggle("flt-on", on); b.setAttribute("aria-expanded", String(on)); }
   function update(dir, ws) {
+    fltOn(ws);
     const d = results(), sel = typeof PRO !== "undefined" && PRO != null && who(PRO) && !who(PRO).P ? PRO : null;
     // Use the selected person, not the transient drawer location: update() moves the drawer out of #app,
     // so a location flag made the next tick see a new signature and rebuild the roster a second time.
@@ -254,7 +260,7 @@
     const why = G.off === 1 || G.off === 2 ? "The chairs decide if your requests are heard." : G.me.cit && !G.me.held ? "Allies in your own party make you a stronger candidate." : "Open a row to read a file or ask to meet.";
     // a private citizen begins with their own side: that party's leader, whichever chair they hold
     const first = G.me.cit && !G.me.held ? [lead, who(d.ld.min)].find(m => m && !m.P && m.p === G.me.p) || lead : lead;
-    set("next", `<span>${why}</span>` + (first && !first.P && !history(first) ? `<button type="button" class="s" onclick="S80open(${first.id})">Start with ${first === lead ? "the " + safe(String(LEADN[d.ch] || "leader").replace(/^Majority Leader$/, "majority leader")) : "your party’s leader"}</button>` : "") + (G.off === 1 || G.off === 2 ? `<button type="button" class="s" onclick="tab='Executive';render()">See your cabinet</button>` : "") + (cands.length ? `<button type="button" class="s" onclick="document.getElementById('wr-card').scrollIntoView({block:'center'})">Find a mentor</button>` : ""));
+    set("next", `<span>${why}</span>` + (first && !first.P && !history(first) ? `<button type="button" class="s" onclick="S80open(${first.id})">${first === lead ? "Start with the " + safe(String(LEADN[d.ch] || "leader").replace(/^Majority Leader$/, "majority leader")) : "Your party’s leader"}</button>` : "") + (G.off === 1 || G.off === 2 ? `<button type="button" class="s" onclick="tab='Executive';render()">See your cabinet</button>` : "") + (G.me.cit && !G.me.held && typeof bringIn === "function" ? `<button type="button" class="s" onclick="bringIn(document.querySelector('.r80-ledger'))">Groups to win over</button>` : "") + (cands.length ? `<button type="button" class="s" onclick="document.getElementById('wr-card').scrollIntoView({block:'center'})">Find a mentor</button>` : ""));
     const c = cnt(d.L);
     set("dist", `<small>Showing</small>${splitBar(c)}<small>${c.D} D · ${c.R} R${c.I ? " · " + c.I + " I" : ""}</small>`);
     ws.querySelectorAll("[data-r80-hist]").forEach(b => { const v = String(b.dataset.r80Hist === S.hist); if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v); });
