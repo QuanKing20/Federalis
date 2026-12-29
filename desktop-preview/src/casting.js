@@ -137,7 +137,7 @@ pfPick.memo=_castPick.memo;
 function castSeat(m){for(const ch of CHALL){if(members(ch).includes(m)){const d=m.dist,st=m.st||G.home||"";return ch==="USS"?["U.S. Senate",st]:ch==="USH"?["U.S. House",st+(d?"-"+d:"")]:ch==="SS"?["State Senate",st+(d?" SD "+d:"")]:["State House",st+(d?" HD "+d:"")]}} // not in a chamber: say what they do now, and "Former" only of somebody who has left office
  const st=m.st||"",X=(G.sx&&G.sx.gv)||{},A=(G.ex&&G.ex.ag)||{};if(m===G.gov||G.gov&&m.id===G.gov.id)return["Governor",G.home||st];if(G.prs&&m.id===G.prs.id)return["President",""];for(const k in X)if(X[k]===m.id)return["Governor",k];
  for(const l in A)for(const a of A[l]||[])if(a.head===m.id)return["Department head",l==="S"?G.home:""];for(const B of Object.values((G.ct&&G.ct.sc)||{}))if((B||[]).some(j=>j===m.id||j&&j.id===m.id))return["Justice",st];
- return[m.out?"Former":"",st]}
+ return[m.out?(m.out.how==="candidate"?"Candidate":"Former"):"",st]}
 const CAST_PARTY={D:"Dem",R:"Rep",I:"Ind"};
 // The outline of the state a member represents, from the game's own map data (US Census boundaries), framed to fill its box. Pure and cached.
 const CAST_MAP=new Map();

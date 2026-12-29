@@ -52,7 +52,7 @@ function starterH(){const v=starterIdeas();if(!v.length)return"";
 function dfSplit(){const m=String(TXT||"").match(/^\s*(?:title|name)\s*:\s*([^\n;]+)\n?/i);if(m){TTL=m[1].trim().slice(0,60);TXT=TXT.slice(m[0].length)}}
 // Everything on the desk belongs to one career. A new game or a loaded save starts with a clean desk; unfinished text never travels between careers.
 const DFTXT="Raise the minimum wage by $2. Spend $400 million on education. Raise the sales tax by 0.2 points. This law takes effect in 1 year.";
-function dfReset(){STC=null;TTL="";TTLX=0;TXT=DFTXT;DR=null;DRC=0;DFID=0;ICH="";CHV="SH";CHVO=null;CD={sel:null,ask:null};PRO=null;SXV=null;sel=null}
+function dfReset(){if(typeof FSQ!="undefined"){FSQ="";FSO=""}STC=null;TTL="";TTLX=0;TXT=DFTXT;DR=null;DRC=0;DFID=0;ICH="";CHV="SH";CHVO=null;CD={sel:null,ask:null};PRO=null;SXV=null;sel=null}
 // An analysis is a snapshot of the world. It stays valid only while the draft, the chamber, the quarter, the office, the laws in force and
 // the bill numbering are what they were when it was made. Time passing changes the economy and the legislature, so it ends the analysis.
 function dfCtx(){const h=G.S[G.home];return[G.n.q,G.home,G.off,G.bid,(h.laws||[]).length].join("|")}

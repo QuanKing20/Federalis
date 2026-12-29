@@ -35,6 +35,6 @@ test("the People banner shows the chamber's real leaders, and drawing it changes
   assert.equal(run2("JSON.stringify(G)"), state0, "rendering must not mutate the game");
   const names = JSON.parse(run2(`JSON.stringify((()=>{const ch=chOf(G.me)||"SH",ld=G.ld[ch];return [who(ld.lead).nm,who(ld.min).nm]})())`));
   assert.match(html, /class="people-strip"/);
-  for (const n of names) assert.ok(html.includes(`data-t="${n}"`), n + " is in the strip");
+  for (const n of names) assert.ok(html.includes(`data-t="${n}, `), n + " is in the strip");
   assert.ok((html.match(/class="ps"/g) || []).length >= 3);
 });

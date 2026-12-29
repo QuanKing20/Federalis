@@ -4539,14 +4539,6 @@ html body #main-content#main-content[data-screen="Elections"] .rk-ballot h2:is(h
 html body #main-content#main-content[data-screen="Elections"] .rk-ballot-wrap>.rk-ballot:is(article,#_#_#_,#_#_#_#_){width:100%!important;box-sizing:border-box!important;align-self:stretch!important}
 html body #main-content#main-content[data-screen="Elections"] .el-trail:is(div,#_#_#_){display:block!important;margin:0 0 12px!important;padding:0!important;background:none!important;border:0!important;order:-2!important}
 html body #main-content#main-content[data-screen="Elections"] .el-head-c .el-c-headline>div:is(div,#_#_#_){background:none!important;box-shadow:none!important}
-/* Office in a short window: a lower header, so the matter in front of you and its answers fit */
-@media(max-height:760px) and (min-width:1100px){
-html body #main-content#main-content[data-screen="Office"] .dk-hero .dk-face:is(button,#_#_#_){width:112px!important;height:120px!important;min-height:0!important;align-self:start!important;overflow:hidden!important}
-html body #main-content#main-content[data-screen="Office"] .dk-hero .dk-face :is(img,svg,span):is(*,#_#_#_){width:100%!important;height:100%!important;max-height:none!important;object-fit:cover;object-position:top}
-html body #main-content#main-content[data-screen="Office"] .dk-hero:is(header,#_#_#_){min-height:0!important;height:auto!important;position:relative!important;padding-block:14px!important}
-html body #main-content#main-content[data-screen="Office"] .dk-hero .dk-id-t:is(div,#_#_#_){position:static!important;overflow:visible!important;padding-bottom:0!important}
-html body #main-content#main-content[data-screen="Office"] .dk-hero .office-head-figs:is(dl,#_#_#_){grid-area:auto!important;z-index:2;position:absolute!important;right:26px!important;top:24px!important;margin:0!important;border:0!important;text-align:right;background:#0a111ad9!important;padding:10px 14px!important;border-radius:8px!important;width:auto!important}
-}
 html body #main-content#main-content[data-screen="Elections"] :is(.el-staff-fold,.el-context-fold,.el-poll-fold,.el-money-fold):is(details,#_#_#_){background:#0a111aeb!important;border:1px solid #ecc77c38!important;border-radius:8px!important;padding:12px 14px!important;margin:0 0 12px!important}
 html body #main-content#main-content[data-screen="Elections"] :is(.el-staff-fold,.el-context-fold,.el-poll-fold,.el-money-fold)>summary:is(summary,#_#_#_){display:flex!important;align-items:baseline;gap:10px;cursor:pointer;padding:0!important}
 html body #main-content#main-content[data-screen="Elections"] :is(.el-staff-fold,.el-context-fold,.el-poll-fold,.el-money-fold)>summary::before{content:"▸";color:#ecc77c}
@@ -4586,9 +4578,6 @@ html body #main-content#main-content[data-screen="Elections"] .el-c-rail :is(sma
 html body #main-content#main-content[data-screen="Elections"] .el-c-rail .el-warn-text:is(span,#_#_#_){color:#ecc77c!important}
 html body #main-content#main-content[data-screen="Elections"] .el-c-main :is(small,.el-note):is(*,#_#_#_){color:#d6e0e7!important}
 html body #main-content#main-content[data-screen="Elections"] .el-c .el-watch h3.ch:is(h3,#_#_#_){border-bottom:0!important;margin:0!important;padding:0 0 4px!important}
-/* Stories: the list beside the cards keeps its heading in view under the top bar, and fades where it goes on instead of cutting a line in half */
-html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-feed:is(aside,#_#_#_){top:68px!important;max-height:calc(100vh - 136px)!important}
-html[data-graphics-sprint="1"] body .shell main.view[data-screen="Stories"] .ch67-feed>ol:is(ol,#_#_#_){padding-bottom:26px;-webkit-mask:linear-gradient(#000 calc(100% - 40px),transparent);mask:linear-gradient(#000 calc(100% - 40px),transparent)}
 /* In a short window a story's three facts take one line each and a choice on its own row puts its words beside its name, so every answer is in view */
 @media(max-height:760px) and (min-width:1000px){
 html[data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"] .dec .sx-decision-status>span:is(span,#_#_#_){display:flex!important;flex-direction:row!important;align-items:baseline;gap:7px!important;min-height:0!important}

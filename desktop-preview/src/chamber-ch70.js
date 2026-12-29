@@ -73,7 +73,7 @@
       add(d.q, "word", d.t.charAt(0).toUpperCase() + d.t.slice(1), [label, due, d.end == null ? "" : "Closed " + ql(d.end), d.why].filter(Boolean).join(" · "));
     }
     // What an executive leaves behind: the bills decided at the desk (execRec, congress.js) and the orders signed while in office.
-    for (const x of (me.xr || [])) add(x.q, "vwp".includes(x.k) ? "veto" : "law", x.t, { s: "You signed it into law", o: "Your office signed it in your name", v: "You vetoed it", u: "It became law without your signature", p: "It died unsigned when Congress ended", w: "You vetoed it, and the legislature overrode you" }[x.k]);
+    for (const x of (me.xr || [])) add(x.q, "vwp".includes(x.k) ? "veto" : "law", x.t, { s: "You signed it into law", o: "Your office signed it in your name", v: "You vetoed it", u: "It became law without your signature", p: "It died unsigned when Congress ended", w: "You vetoed it, and " + (G.off == 2 ? "Congress" : "the legislature") + " overrode you" }[x.k]);
     for (const o of (G.ex && G.ex.ord || [])) if (o.by === 0) add(o.q, "ord", o.nm, (o.kind === "rule" ? "Rule your administration issued" : "Order you signed") + (o.st === "active" ? " · in force" : " · no longer in force"));
     let rec = []; try { rec = typeof recOf === "function" ? recOf(me) : []; } catch (e) {}
     for (const r of rec) if (r.own || r.st === "law") add(r.q, "vote", r.t, ["Nay", "Yea", "Present", "Not Voting"][r.y] + (r.own ? " · your bill" : "") + (r.st === "law" ? " · became law" : ""));
@@ -84,13 +84,13 @@
   const entry = f => `<li class="ch70-ev k-${f.k}" data-kind="${f.k}"><time>${E(ql(f.q))}</time><span class="ch70-badge">${E(f.k==="word"&&f.d.startsWith("Endorsement")?"Backing":KINDS[f.k])}</span><p><b>${E(f.t)}</b>${f.d ? `<small>${E(f.d)}</small>` : ""}</p></li>`;
   function facts() {
     const me = G.me, off = typeof OFFN === "function" ? OFFN() : "", yrs = pubYrs(), ne = nextElection(), nb = (G.bills || []).length;
-    return `${typeof cpFresh === "function" && cpFresh() ? "" : `<li>${E(off || "Public life")} · ${plural(yrs, "year")} in public life.</li>`}<li>${plural(nb, "bill is", "bills are")} before the legislature.</li>${ne ? `<li>Next election: ${E(ne)}.</li>` : ""}`;
+    return `${typeof cpFresh === "function" && cpFresh() ? "" : `<li>${E(off || "Public life")} · ${plural(yrs, "year")} in public life.</li>`}<li>${plural(nb, "bill is", "bills are")} before ${G.off == 2 ? "Congress" : "the legislature"}.</li>${ne ? `<li>Next election: ${E(ne)}.</li>` : ""}`;
   }
   function emptyRecord() {
     const w = el("div", "ch70-empty");
     const exec = G.off == 1 || G.off == 2, kinds = exec ? [["ballot", "Milestones", "An election won or lost, a new office"], ["quill", "Bills decided", "Each one you sign or veto"], ["gavel", "Orders", "Each order you sign and each rule your departments issue"], ["handshake", "Promises", "What you said, and whether you kept it"]] : [["ballot", "Milestones", "An election won or lost, a new office"], ["quill", "Laws", "Each one that carries your name, and what it did"], ["handshake", "Promises", "What you said, and how the recorded vote judged it"], ["gavel", "Key votes", "Your votes on your own bills and on bills that became law"]];
     w.innerHTML = `<h3>Your record starts with your first act</h3><p>Nothing is on it yet. The quarter something happens, it appears here with its date.</p><ul class="ch70-will">${kinds.map(([i, t, d]) => `<li>${typeof ic === "function" ? `<i class="ch70-wi">${ic(i, 20)}</i>` : ""}<b>${t}</b><span>${d}</span></li>`).join("")}</ul><ul class="ch70-facts">${facts()}</ul>`;
-    const row = el("div", "ch70-actions"); row.append(exec ? go("Open Executive", "Executive") : go("Draft a bill", "Draft"), go("Open the Chamber", "Legislature"), go("Open Laws", "Laws"), go("Meet colleagues", "People")); w.append(row); return w;
+    const row = el("div", "ch70-actions"); row.append(exec ? go("Open Executive", "Executive") : G.off >= 0 ? go("Draft a bill", "Draft") : go("Open Elections", "Elections"), go("Open the Chamber", "Legislature"), go("Open Laws", "Laws"), go("Meet colleagues", "People")); w.append(row); return w;
   }
   function chips(ws, list) {
     const n = k => list.filter(f => f.k === k).length, bar = el("div", "ch70-chips"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Show in the record");
@@ -143,7 +143,7 @@
         ledger.append(body);
       }
       ledger.append(el("p", "m ch70-none", "Nothing of this kind is recorded yet.")); ledger.querySelector(".ch70-none").hidden = true;
-      ledger.append(el("p", "m ch70-note", "Only dated entries the game stored appear here. The full roll-call list, with search, is in Voting record."));
+      ledger.append(el("p", "m ch70-note", "Your main votes and milestones. Every roll call is under Voting record."));
     }
     // A box with nothing in it stays out of the page: before the first act there is one empty state, and each panel joins once it has something to show.
     const me = G.me, rolls = (me.vs || []).reduce((a, n) => a + (n || 0), 0) || (typeof recOf === "function" ? recOf(me).length : 0), stones = tl && tl.querySelector("ol li");
@@ -153,7 +153,7 @@
     else { for (const c of [word, rolls ? votes : null, laws, allies]) if (c) low.append(c); }
     // the untouched timeline survives, collapsed, so the production record is complete in both designs
     if (stones) { const d = el("details", "c ch70-oldtl"); d.innerHTML = `<summary>Milestones and career moves (latest 14)</summary>`; d.append(tl.querySelector("ol, p") || tl); (V === "A" ? side : low).append(d); }
-    const row = el("div", "ch70-actions"), exec = G.off == 1 || G.off == 2; row.append(...(exec ? [go("Open Executive", "Executive")] : []), go("Open the Chamber", "Legislature"), ...(exec ? [] : [go("Draft a bill", "Draft")]), go("Open Laws", "Laws"), go("Meet colleagues", "People"));
+    const row = el("div", "ch70-actions"), exec = G.off == 1 || G.off == 2; row.append(...(exec ? [go("Open Executive", "Executive")] : []), go("Open the Chamber", "Legislature"), ...(exec || G.off < 0 ? [] : [go("Draft a bill", "Draft")]), go("Open Laws", "Laws"), go("Meet colleagues", "People"));
     sheet.classList.add("ch70-sheet");
     if (none) { ws.classList.add("ch70-first"); ws.append(ledger); ledger.querySelector("h3").remove(); }
     else ws.append(sheet);
