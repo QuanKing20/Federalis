@@ -71,7 +71,10 @@ function csNew(C,c){const inc=C.seat===c;const z=csNew0(C,c);if(typeof rvPressed
 function csNew0(C,c,mean){const inc=C.seat===c,rnd_=mean?()=>.5:rnd,gs_=mean?()=>0:gs;return{nid:cl(Math.max(10+(c.hi||0)*16+(c.yrs||0)*1.5+(inc?32:0)+(c.P?(G.me.nid||0)*.5:0)+rnd_()*10,inc&&!c.P&&contestOffice(C)=="uss"?SENFLOOR+hn(c.id||0,C.yr+3)*14:0),4,97),fav:Math.round(gs_()*5)-(c.sc?14:0),ad:0,gnd:cl(15+rnd_()*18,0,100),pr:{u:.1,s:.1,r:.1},end:0,deb:0,prep:0,cash:c.P?G.cash:Math.round((c.cash||30)*FS[contestOffice(C)]*(inc?1.3:1)*(.7+(c.amb||.5)*.6)),sp:0,st:C.depth===1&&!c.P?openStyle(c,inc):c.rsk>.62?"attack":c.loy>.62||(c.cash||30)<28?"ground":inc?"frontrunner":"air"}}
 // Old saves could contain an independent entrant with no stock. Repair once during
 // career loading on a contest-local seeded stream, preserving the career's RNG.
-function restoreIndependentStock(C){const c=C.ind,keep=R;
+function restoreIndependentStock(C){initLateStock(C,C.ind)}
+// Late entrants missed buildContest's initial pass. Never let reading a poll
+// decide when the career draws random numbers, or reset an existing campaign.
+function initLateStock(C,c){if(C.cs[c.id])return;const keep=R;
  R=(Math.imul((C.id|0)^0x51ed270b,0x9e3779b1)^Math.imul((c.id|0)^0x85ebca6b,0xc2b2ae35))|0;
  try{C.cs[c.id]=csNew(C,c)}finally{R=keep}}
 const cs=(C,c)=>C.cs[c.id]||(C.cs[c.id]=csNew(C,c)),cand=(C,p)=>C.nom[p]||(C.hop[p]||[]).slice().sort((a,b)=>pScore(C,b,p)-pScore(C,a,p))[0]||null,STRAT={attack:"hard-hitting attack campaign",ground:"grassroots organization",frontrunner:"cautious front-runner campaign",air:"heavy television advertising"};
