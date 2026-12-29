@@ -17,6 +17,7 @@ const BROWSER = Object.freeze([
   "MA after two rejections a hostile Senate gets a consensus nominee it can confirm",
   "NJ after two rejections a hostile Senate gets a consensus nominee it can confirm",
   "Nation comparison is six scorecards in three columns with large values",
+  "People searches beyond the shortlist and preserves focus and saved state",
   "People shows a colleague portrait above the quarter bar at 1152x720",
   "People: every card's trust meter spans the card and sits under the role",
   "Press: the front page is newsprint with dark ink; the coverage matrix is below the stories; Poll Watch keeps the dark view",
