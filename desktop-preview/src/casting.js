@@ -148,6 +148,10 @@ const courtPortraits=new Map([
  ["bench0037",0,[0,1],3,0,0],
  ["bench0040",2,[2,3],2,0,1],
  ["bench0041",0,[6,7],0,1,0],
+ ["bench1123",0,[0,1],2,0,0],
+ ["bench1181",0,[0,1],3,0,0],
+ ["bench1190",2,[6,7],0,0,1],
+ ["bench1296",2,[4,5],0,0,0],
 ].map(([i,g,sk,hc,gl,fh])=>[i,{i,g,sk,hc,gl,fh,bench:true}]));
 // Keep retired portraits resolvable for existing saves, but never assign them again.
 const courtRetired=new Set(["bench0016","bench0030"]);
@@ -197,9 +201,7 @@ function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
  }
  // Within the same proximity tier, prefer caucus colleagues and then
  // senior members over an arbitrary ID. Only spend uncommitted stock.
- // Two retired bench sets now draw from ordinary stock on opening day.
- // Allow one extra opening assignment while retaining at least 100 per presentation.
- const reserve=q===0&&C.out?castReserve()-1:castReserve();
+ const reserve=castReserve();
  const peers=new Map();
  if(castAvail()>=reserve)for(const [id,t] of pending)if(t==="fill"){
   const m=who(id);if(m)peers.set(id,{party:m.p===G.me.p?1:0,years:m.yrs||0});
@@ -225,7 +227,7 @@ function castSpare(m,hold){
 // they start again whenever somebody comes back to office and leaves (rel[f][4], written by castSync, is the last quarter they were seen in one). A holder of whom nothing is known counts from the day it was put away.
 function castGone(f){const C=G.cast,r=C.rel[f];if(!r)return-1e9;const m=who(r[3]),p=r[4]==null?-1e9:r[4];if(!m)return r[0];if(m.now||!m.out&&r[4]==null&&chOf(m))return G.n.q;return m.out&&Number.isFinite(m.out.q)?castMax(p,castMax(m.out.q,C.seen[r[3]]||0)):castMax(p,r[0])}
 // How many paintings that could suit this presentation (men's and women's are separate stocks) can be given out now; stops counting at `most`.
-function castFree(g,most,hold){const C=G.cast,q=G.n.q,h=hold||castHold();let n=0;g=g==null?0:g;for(const e of PFL)if(e.g===g&&!h.has(e.i)&&!(C.out&&PF_OUT.has(e.i))&&!(C.rel[e.i]&&q-castGone(e.i)<CAST.GAP)&&++n>=most)break;return n}
+function castFree(g,most,hold){const C=G.cast,q=G.n.q,h=hold||castHold(),pe=castPlayerFace();let n=0;g=g==null?0:g;for(const e of PFL)if(e.g===g&&e.i!==pe&&!h.has(e.i)&&!(C.out&&PF_OUT.has(e.i))&&!(C.rel[e.i]&&q-castGone(e.i)<CAST.GAP)&&++n>=most)break;return n}
 function castAvail(){const C=G.cast,held=new Set(Object.values(C.f)),pe=castPlayerFace();let cool=0;for(const f of Object.keys(C.rel))if(!held.has(f)&&f!==pe&&G.n.q-castGone(f)<CAST.GAP)cool++;if(C.out)for(const f of PF_OUT)if(f!==pe&&pfIdx().has(f))cool++;return PFL.length-held.size+[...held].filter(f=>courtPortraits.has(f)).length-cool-(pe&&!held.has(pe)?1:0)}
 function castStats(){const C=G.cast,R=pid75Roster(),K=castKnown(),by=new Map();let painted=0,known=0,kPainted=0,fill=0,fillPainted=0;
  for(const [,id,m] of R){const f=castFaceOf(id);if(f){painted++;by.set(f,(by.get(f)||0)+1)}}
