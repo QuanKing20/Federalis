@@ -13,7 +13,7 @@ function svFloor(s){return s.tot>0?Math.min(38,5+.4*s.tot)*rPower(.96,s.gap):0}
 // Whole years in public life, the one figure every page prints. A term is recorded a quarter short (the first quarter is the oath), so four years in office reads as four.
 const pubYrs=()=>Math.floor((G.yrs||0)+.25);
 // tick() has already advanced G.yrs; a newly seeded total includes this quarter.
-function svTick(){const me=G.me,fresh=!me.sv,s=svRec(),pc=G.off>=0&&[0,3,4,5].includes(G.off)?pch():null;if(s.pc&&s.pc!=pc)wrBonds(s.pc);s.pc=pc;
+function svTick(){const me=G.me,fresh=!me.sv,s=svRec(),pc=G.off>=0&&[0,3,4,5].includes(G.off)?pch():null;if(s.pc&&s.pc!=pc)wrBonds(s.pc);s.pc=pc;if(pc&&s.run>0&&s.run%4===0)wrServe(pc);
  if(G.off>=0){if(!fresh)s.tot++;s.run++;s.gap=0;if([0,3,4,5].includes(G.off))me.yrs=+(s.run/4).toFixed(2)}
  else{if(s.run>0){s.lq=G.n.q;s.run=0;s.d=(me.lost||0);me.yrs=0;pchron(`Left office after ${pubYrs()} year${pubYrs()==1?"":"s"} in public life`)}s.gap++;const f=svFloor(s);if(f>(me.nid||0))me.nid=+f.toFixed(1)}}
 const defeatFade=()=>{const s=G.me.sv;if(!s||s.lq==null||G.off>=0&&s.run>4)return 0;return Math.max(0,1-(G.n.q-s.lq)/12)};
@@ -160,7 +160,14 @@ function wrCard(){if(!G.me||G.off==null)return"";const me=G.me,A=me.al||{xp:0,pr
 // ---- lasting ties and the national network (independent playtest 01: supportive colleagues fell 84 -> 5 -> 0 within eight quarters of leaving Congress)
 // Cause, measured: ties made by voting and favors halve every 10-12 quarters, and a governor has no chamber to renew them in. Serving together leaves a bond that lasts
 // years; keeping a tie warm takes your time, and a governor or president can choose to spend it on the delegation, the party's governors and old colleagues who run for office.
-function wrBonds(ch){const out=[];for(const m of members(ch)){if(m.P)continue;const r=relPeek(m);if(r<12)continue;remember(m,"bond",+Math.min(20,r).toFixed(1),`served with you in the ${CHN[ch]}`,0);out.push(m.id)}
+// The bond is one memory per person, never a stack. It builds each year you serve together (wrServe, half of the way toward the tie you have earned by votes, favors
+// and talk), and leaving settles it (wrBonds). Until 2026-12 it appeared only on the last day, so six years of good work left a member without a friend.
+// docs/research/working-ties.md
+const BONDMAX=20,BONDMIN=8;
+const wrBondOf=m=>(m.mem||[]).filter(e=>e.k==="bond").pop();
+function wrBondSet(m,ch,w){const e=wrBondOf(m),t=`served with you in the ${CHN[ch]}`;w=+Math.min(BONDMAX,w).toFixed(1);if(e){e.w=w;e.q=G.n.q;e.t=t;CXREV++;relOf(m)}else remember(m,"bond",w,t,0)}
+function wrServe(ch){for(const m of members(ch)){if(m.P)continue;const e=wrBondOf(m),had=e?wt(e):0,r=relPeek(m)-had;if(r<BONDMIN)continue;const goal=Math.min(BONDMAX,r);if(goal<=had)continue;wrBondSet(m,ch,had+(goal-had)/2)}}
+function wrBonds(ch){const out=[];for(const m of members(ch)){if(m.P)continue;const r=relPeek(m);if(r<12)continue;wrBondSet(m,ch,r);out.push(m.id)}
  if(out.length)digest(`You leave the ${CHN[ch]}. ${out.length} colleague${out.length==1?"":"s"} you worked with will remember it for years.`);return out}
 // the people worth keeping: every chamber and the other governors, ranked by what they could do for you and how much attention the tie needs (read-only)
 function wrTies(){const me=G.me,A=me.al||{},seen=new Set(),out=[];
