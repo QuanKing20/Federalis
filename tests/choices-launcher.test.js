@@ -40,7 +40,7 @@ for (const [w, h] of [[1440, 900], [960, 600]]) {
 test("answers do not move under the pointer while their lines are filled in", () => play(1440, 900, async p => {
   let rows = 0;
   for (const id of await p.evaluate(() => sxOpen().filter(s => sxStatus(s).a).map(s => s.id))) {
-    await p.evaluate(id => sxOpenFile(id), id); await p.locator(".dec .chx>button").first().hover().catch(() => {}); // the pointer is on the card, as it is for someone about to choose
+    await p.evaluate(id => sxOpenFile(id), id); await p.waitForTimeout(1200); await p.locator(".ch67-card .dec .chx>button:visible").first().hover(); // the finished card, not the first draft it replaces; the automatic save has drawn the page once more; the pointer is on the card, as it is for someone about to choose
     const r = await p.evaluate(async id => { CXC.clear(); render(); const tops = () => [...document.querySelectorAll(".dec .chx>button")].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().top + appMain().scrollTop);
       await new Promise(r => setTimeout(r, 60)); const a = tops(), t = Date.now(); while (Date.now() - t < 15000 && [...document.querySelectorAll("[data-chx]")].some(e => e.offsetParent && !e.dataset.done)) await new Promise(r => setTimeout(r, 30));
       return tops().map((y, i) => Math.round(Math.abs(y - a[i]))); }, id);
@@ -48,16 +48,31 @@ test("answers do not move under the pointer while their lines are filled in", ()
   }
   assert.ok(rows >= 4, `${rows} answers`);
 }));
+test("an answer that is drawn with its lines keeps its height when it has to be read again", () => play(1440, 900, async p => {
+  const r = await p.evaluate(async () => { const id = sxOpen().find(s => sxStatus(s).k === "decide").id; for (const o of sxStatus(sxOpen().find(s => s.id === id)).a.opts) if (!o.lock) chxNow("s:" + id + ":" + o.id);
+    CXH.clear(); sxOpenFile(id); await new Promise(r => setTimeout(r, 100)); const L = [...document.querySelectorAll(".dec .chx>.chx-f")].filter(e => e.offsetParent && e.dataset.done); return { n: L.length, known: L.filter(e => CXH.get(e.dataset.chx) === e.offsetHeight).length }; });
+  assert.ok(r.n > 1, "answers drawn with their lines"); assert.equal(r.known, r.n);
+}));
 test("in a career too long to be read at once, a card settles once and never moves the answer under the pointer", () => play(1440, 900, async p => {
   const id = await p.evaluate(() => { const real = chxStep; chxStep = function () { const t = performance.now(); while (performance.now() - t < 45); return real.apply(this, arguments); }; return sxOpen().find(s => sxStatus(s).k === "decide" && sxStatus(s).a.opts.filter(o => !o.lock).length > 3).id; });
   const state = () => p.evaluate(() => { const L = [...document.querySelectorAll(".dec .chx")].filter(e => e.offsetParent); return { top: L.map(e => Math.round(e.getBoundingClientRect().top)), wait: L.filter(e => !e.querySelector("[data-done]")).length, held: document.querySelectorAll("[data-held]").length, n: L.length }; });
   await p.evaluate(id => { CXC.clear(); CXH.clear(); const t = performance.now(); sxOpenFile(id); window.__took = performance.now() - t; }, id); assert.ok(await p.evaluate(() => __took) < 900, "the page opens without a long wait");
-  await p.waitForTimeout(500); const a = await state(); assert.ok(a.wait > 0, "the card is still being read"); const i = a.top.findIndex(y => y > a.top[0] + 2); assert.ok(i > 0);
-  const card = p.locator(".dec .chx:visible").nth(i); await card.scrollIntoViewIfNeeded(); await card.hover(); const b = await state(); await filled(p); await p.waitForTimeout(100); const c = await state();
+  await p.waitForTimeout(1300); /* the automatic save draws the page once more, about 0.8 s after a file opens */ const a = await state(); assert.ok(a.wait > 0, "the card is still being read"); const i = a.top.findIndex(y => y > a.top[0] + 2); assert.ok(i > 0);
+  const card = p.locator(".ch67-card .dec .chx:visible").nth(i); await card.scrollIntoViewIfNeeded(); await card.hover(); const b = await state(); await filled(p); await p.waitForTimeout(100); const c = await state();
   assert.ok(Math.abs(b.top[i] - c.top[i]) <= 2, `moved under the pointer: ${b.top[i]} to ${c.top[i]}`); 
   // from one answer to the next: the gap between them is not a way out, and the answer aimed at stays where it was
   const box = await card.boundingBox(); await p.mouse.move(box.x + box.width / 2, box.y - 4, { steps: 4 }); await p.waitForTimeout(700); assert.ok(Math.abs((await state()).top[i] - c.top[i]) <= 2, "moved while the pointer crossed the gap");
   await p.mouse.move(5, 5); await p.waitForTimeout(1000); assert.equal((await state()).held, 0, "room kept after the pointer left");
+}));
+for (const [w, h] of [[1440, 900], [960, 600]]) test(`lines that need more room than was held wait until the pointer leaves, and no answer moves meanwhile, at ${w}x${h}`, () => play(w, h, async p => {
+  const id = await p.evaluate(() => { chxFirst = () => {}; const real = chxBodyH; chxBodyH = (o, l) => real(o, l) + "<p>One more line about this answer, long enough to need the room.</p>".repeat(6); return sxOpen().find(s => sxStatus(s).k === "decide" && sxStatus(s).a.opts.filter(o => !o.lock).length > 3).id; });
+  await p.evaluate(id => sxOpenFile(id), id); await p.waitForTimeout(300); // the page is up; the lines are read again from here, with the pointer on an answer
+  await p.evaluate(() => { clearTimeout(CXT); CXT = 1; CXC.clear(); CXH.clear(); render(); }); await p.locator(".ch67-card .dec .chx:visible").first().hover(); await p.waitForTimeout(100);
+  const at = () => p.evaluate(() => [...document.querySelectorAll(".dec .chx>button")].filter(e => e.offsetParent).map(e => Math.round(e.getBoundingClientRect().top + appMain().scrollTop))), a = await at();
+  await p.evaluate(() => { CXT = 0; chxSoon(); }); await filled(p); await p.waitForTimeout(700); const b = await at();
+  assert.ok(b.length > 3 && b.every((y, i) => Math.abs(y - a[i]) <= 12), `from ${a} to ${b}`); assert.ok(await p.locator(".chx-rest:visible").count() > 0, "the card says there is more");
+  await p.evaluate(() => render()); await p.waitForTimeout(100); const c = await at(); assert.ok(c.every((y, i) => Math.abs(y - a[i]) <= 12), `drawn again: from ${a} to ${c}`);
+  await p.mouse.move(5, 5); await p.waitForTimeout(1200); assert.equal(await p.evaluate(() => document.querySelectorAll("[data-wait],.chx-rest,.chx-one,[data-held]").length), 0, "everything is shown once the pointer has left");
 }));
 test("a press where another answer stood a moment ago does nothing; a press a moment later counts", () => play(1440, 900, async p => {
   await p.evaluate(() => sxOpenFile(sxOpen().find(s => sxStatus(s).k === "decide" && sxStatus(s).a.opts.filter(o => !o.lock).length > 3).id)); await filled(p); await p.waitForTimeout(1000);
