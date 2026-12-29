@@ -209,10 +209,11 @@ const ch104On=()=>typeof location!=="undefined"&&new URLSearchParams(location.se
 let CH104_YEAR="",CH104_PART=false,CH104_SORT="new",CH104_PAGE=0;
 const CH104_SIZE=24;
 function ch104All(){const a=alView();return [...a.ev,...alArc()]}
-function ch104Filtered(all){
+function ch104Filtered(all,w=ALW){
  const q=ALQ.trim().toLowerCase(),fields=e=>[e.t,e.st?sn(e.st):"",ALK[e.k]?.[0]||e.k,alQ(e.q),...e.ids.map(id=>id===0?"you "+G.me.nm:alNm(id))].join(" ").toLowerCase();
- return all.filter(e=>(ALF==="all"||e.k===ALF)&&e.w>=ALW&&(!ALS_||e.st===ALS_)&&(!CH104_YEAR||String(alYear(e.q))===CH104_YEAR)&&(!CH104_PART||e.ids.includes(0))&&(!q||fields(e).includes(q))).sort((a,b)=>(CH104_SORT==="old"?1:-1)*(a.q-b.q||a.i-b.i));
+ return all.filter(e=>(ALF==="all"||e.k===ALF)&&e.w>=w&&(!ALS_||e.st===ALS_)&&(!CH104_YEAR||String(alYear(e.q))===CH104_YEAR)&&(!CH104_PART||e.ids.includes(0))&&(!q||fields(e).includes(q))).sort((a,b)=>(CH104_SORT==="old"?1:-1)*(a.q-b.q||a.i-b.i));
 }
+const ch104Rows1=()=>ch104Filtered(ch104All(),1).length;
 function ch104Stats(all){
  const notable=all.filter(e=>e.w>=2).length,player=all.filter(e=>e.ids.includes(0)).length,states=new Set(all.map(e=>e.st).filter(Boolean)).size;
  return `<div class="c104-stats"><div><strong>${all.length}</strong><span>entries</span></div><div><strong>${notable}</strong><span>stood out</span></div><div><strong>${player}</strong><span>involve you</span></div><div><strong>${states}</strong><span>states</span></div></div>`;
@@ -245,7 +246,7 @@ function ch104List(){
  const chart=`<details class="c104-breakdown"><summary>Category breakdown</summary>${Object.entries(ALK).map(([k,v])=>`<div class="c104-barline"><span>${esc(v[0])}</span><div class="c104-track" aria-hidden="true"><i style="width:${rows.length?100*(counts[k]||0)/rows.length:0}%"></i></div><b>${counts[k]||0}</b></div>`).join("")}</details>`;
  const cards=shown.map(e=>{const k=ALK[e.k]||[e.k,"map"];return `<article class="c104-event w${e.w}" data-event-id="${esc(String(e.i))}">${e.st&&typeof castState=="function"?`<span class="c104-map" aria-hidden="true">${castState(e.st)}</span>`:`<span class="c104-map" aria-hidden="true">${ic(k[1],26)}</span>`}<div class="c104-meta"><time>${esc(alQ(e.q))}</time><span>${esc(k[0])}</span><span>${esc(e.st?sn(e.st):"National")}</span><span>${e.w>=3?"Landmark":e.w===2?"Notable":"Routine"}${e.arc?" · Archived":""}</span></div><p>${esc(e.t)}</p>${e.ids.length?`<div class="c104-people">${e.ids.map(id=>id===0?'<span class="pill">You</span>':who(id)?`<button class="s sm" onclick="openPro(${Number(id)})">${esc(alNm(id))}</button>`:'<span class="m">Former official</span>').join("")}</div>`:""}</article>`}).join("");
  const sm=alView().sm,smT=sm?Object.keys(sm).sort().map(d=>`${d}s: ${Object.values(sm[d]).reduce((a,b)=>a+b,0)}`).join(", "):"";
- return `<div class="c104-resulthead"><h3 id="c104-results" tabindex="-1" aria-live="polite">${rows.length} matching ${rows.length===1?"entry":"entries"}</h3><span>${rows.length?`Showing ${from+1}–${from+shown.length} of ${rows.length}`:"No matching entries"}</span></div>${chart}${nav}<div class="c104-events">${cards||'<p class="c104-empty">Nothing matches. Clear the filters or try another word.</p>'}</div>${smT?`<p class="m">Older landmarks, counted by decade: ${esc(smT)}.</p>`:""}`;
+ return `<div class="c104-resulthead"><h3 id="c104-results" tabindex="-1" aria-live="polite">${rows.length} matching ${rows.length===1?"entry":"entries"}${ALW>1?` that ${ALW>2?"changed the country":"stood out"}`:""}</h3><span>${ALW>1&&ch104Rows1()>rows.length?`<button class="s sm" id="c104-all" onclick="alSet('w',1)">Show all ${ch104Rows1()}</button> `:""}${rows.length?`Showing ${from+1}–${from+shown.length} of ${rows.length}`:"No matching entries"}</span></div>${chart}${nav}<div class="c104-events">${cards||'<p class="c104-empty">Nothing matches. Clear the filters or try another word.</p>'}</div>${smT?`<p class="m">Older landmarks, counted by decade: ${esc(smT)}.</p>`:""}`;
 }
 function ch104HomeDossier(){
  const g=G.gov;

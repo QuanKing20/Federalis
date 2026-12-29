@@ -95,3 +95,12 @@ test("People shows five colleagues at 1280x720, a citizen's first decision is a 
     assert.equal(bg, "rgb(244, 236, 217)"); assert.deepEqual(p.errs.concat(q.errs), []);
   });
 });
+
+test("The archive says it opens on the entries that stood out, and one press shows them all", async () => {
+  await run(30909, async (b, game) => {
+    const p = await open(b, game, "office", 3); await p.evaluate(() => { HSUB = "world"; }); await go(p, "History");
+    const head = () => p.evaluate(() => document.querySelector("#c104-results").textContent), total = await p.evaluate(() => ch104All().length), out = await p.evaluate(() => ch104All().filter(e => e.w >= 2).length);
+    assert.ok(total > out); assert.equal(await head(), `${out} matching ${out === 1 ? "entry" : "entries"} that stood out`);
+    await p.click("#c104-all"); assert.equal(await head(), `${total} matching entries`); assert.equal(await p.locator("#c104-all").count(), 0); assert.deepEqual(p.errs, []);
+  });
+});
