@@ -314,7 +314,46 @@ function dwTrap(e){const dr=hasDom()&&document.querySelector("aside.drawer");if(
  const F=Array.from(dr.querySelectorAll('button,[href],input,select,textarea,summary,[tabindex]:not([tabindex="-1"])')).filter(x=>!x.disabled&&x.offsetParent!==null);if(!F.length)return false;
  const f=F[0],l=F[F.length-1],a=document.activeElement,out=!dr.contains(a);
  if(out||(e.shiftKey&&a===f)||(!e.shiftKey&&a===l)){e.preventDefault();(e.shiftKey&&!out?l:f).focus();return true}return false}
-function onKey(e){if(dwTrap(e))return;if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,tn=t&&t.tagName,typing=tn=="INPUT"&&!/^(range|checkbox|radio|button)$/.test(t.type)||tn=="TEXTAREA"||tn=="SELECT";
+// Only the visible moment owns the keyboard. Election night can cover a queued moment.
+let momentReturn=null;
+function mmFocus(s){
+ if(!hasDom())return;
+ const card=document.querySelector(".mm"),bar=document.getElementById("bar");
+ if(bar)bar.inert=!!card;
+ if(card){
+  if(!momentReturn)momentReturn={key:s&&s.k,tab};
+  for(const el of card.parentNode.children)if(el!==card)el.inert=true;
+  card.querySelector("button").focus({preventScroll:true});
+ }else if(momentReturn){
+  const prior=momentReturn;momentReturn=null;
+  if(MN.on||!G||document.querySelector(".night"))return;
+  const drawer=document.querySelector("aside.drawer");
+  let target;
+  if(prior.key&&prior.tab===tab&&prior.key[0]!=="@"){
+   try{target=document.querySelector(prior.key)}catch(e){}
+  }
+  if(drawer&&!drawer.contains(target))target=drawer.querySelector("button.x");
+  (target||document.querySelector("button.nv.on"))?.focus({preventScroll:true});
+ }
+}
+function mmKey(e){
+ if(!G||!G.mm||!G.mm.length||MN.on)return false;
+ const card=hasDom()&&document.querySelector(".mm");
+ if(hasDom()&&!card)return false;
+ if(e.key==="Escape"){
+  e.preventDefault();
+  if(!e.repeat)mmNext();
+ }else if(e.key==="Tab"){
+  e.preventDefault();
+  if(card)card.querySelector("button").focus({preventScroll:true});
+ }else if(card&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+  const box=card.querySelector(".mm-details");
+  const step={ArrowUp:-40,ArrowDown:40,PageUp:-box.clientHeight,PageDown:box.clientHeight,Home:-box.scrollHeight,End:box.scrollHeight};
+  if(Object.hasOwn(step,e.key)){e.preventDefault();box.scrollTop+=step[e.key]}
+ }
+ return true;
+}
+function onKey(e){if(mmKey(e)||dwTrap(e))return;if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,tn=t&&t.tagName,typing=tn=="INPUT"&&!/^(range|checkbox|radio|button)$/.test(t.type)||tn=="TEXTAREA"||tn=="SELECT";
  if(e.key=="Escape"){if(MN.on){if(MN.v==="ask")askCancel();else if(MN.v==="overwrite")mnGo("load");else if(MN.v=="new")mnGo("main");else if(MN.v!="main")mnClose();else if(G)mnClose();return}if(G){if(PRO!=null||HLP||MNU)closeDw();else mnGo("main")}return}
  if(typing||MN.on||!G)return;const k=e.key,i="1234567890".indexOf(k);
  if(i>=0&&i<TABS.length){tab=TABS[i][0];PRO=null;render();return}
