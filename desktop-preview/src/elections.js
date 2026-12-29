@@ -854,9 +854,11 @@ function cpInsert(tab, html) {
   // the cabinet below already shows every department, its head and its score: the board is for layouts without one
   if (tab == "Executive" && html.includes('id="xga-c"')) return html;
   // While you are in a race the ten-year calendar comes after this race's board, not before it.
-  const fileAt = tab == "Elections" && html.includes('class="rk-board"') ? html.indexOf('<section class="rk-file"') : -1;
+  const fileAt = tab == "Elections" && /class="rk-(board|ballot-wrap|terrain)/.test(html) ? html.indexOf('<section class="rk-file"') : -1;
   if (fileAt >= 0) { try { html = html.slice(0, fileAt) + cpRoadH() + html.slice(fileAt); } catch (e) { /* the page stands without the calendar */ } }
-  try { add = tab == "Elections" ? (cpVersusTop() + (fileAt >= 0 ? "" : cpRoadH())) : tab == "Office" ? cpCareerH() : tab == "Economy" ? cpEconH() : tab == "Executive" ? cpExecH() : tab == "People" ? cpCircleH() : tab == "History" ? cpFirstH() + cpRecordH() : tab == "Laws" ? cpLawsH() : tab == "Stories" ? cpStoriesH() : ""; } catch (e) { add = ""; }
+  const lateRoad = tab == "Elections" && fileAt < 0 && html.includes('class="el-c-grid"') && typeof elLive == "function" && elLive(G.camp);
+  if (lateRoad) { const k = html.lastIndexOf("</div>"); try { html = html.slice(0, k) + cpRoadH() + html.slice(k); } catch (e) { /* the page stands without the calendar */ } }
+  try { add = tab == "Elections" ? (cpVersusTop() + (fileAt >= 0 || lateRoad ? "" : cpRoadH())) : tab == "Office" ? cpCareerH() : tab == "Economy" ? cpEconH() : tab == "Executive" ? cpExecH() : tab == "People" ? cpCircleH() : tab == "History" ? cpFirstH() + cpRecordH() : tab == "Laws" ? cpLawsH() : tab == "Stories" ? cpStoriesH() : ""; } catch (e) { add = ""; }
   if (!add) return html;
   if (tab == "History") { if (typeof HSUB != "undefined" && HSUB !== "me") return html; const j = html.indexOf('<div class="subnav">'); return j >= 0 ? html.slice(0, j) + cpAfterFirst(html.slice(j), add, "</div>") : cpAfterFirst(html, add, "</header>"); }
   if (tab == "Economy") { const j = html.indexOf('<div class="subnav"'); if (j >= 0) return html.slice(0, j) + cpAfterFirst(html.slice(j), add, "</div>"); }

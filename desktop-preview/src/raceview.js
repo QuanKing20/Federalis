@@ -48,11 +48,12 @@ function rkStand(d){
   :{lab:d.pub?"General election · last published poll":d.C.ind?"General election · three-way model":d.primary?"General election · if you win the nomination":"General election · polling estimate",big:d.pub?`${d.pub.you}–${d.pub.opp}%`:rkPct(d.sh),unit:"",sub:d.pub?`Published poll, ${qlab(d.pub.q)}: ${d.pub.ind?`${d.pub.indN||"the independent"} ${d.pub.ind}%, `:""}${d.pub.und}% undecided · ±${f1(2*d.pub.moe)} on the lead. Campaign estimate today: ${rkPct(d.sh)}.`:d.C.ind?"Three-way model, not a published poll":`±${f1(d.p.moe)} points · two-party vote`,note:d.primary?"Polling against the likely opponent. It cannot be moved until the nomination is settled.":"Polls carry a margin of error and cannot see turnout or late deciders."};
  return out}
 function rkStandH(d,big){const s=rkStand(d),P=s.prim;
- return`<div class="rk-stand-pair${big?" big":""}">${P?`<div class="rk-stat prim"><small>Primary standing · ${esc(PN(d.me.p))} nomination</small><b class="rk-num">${rkPct(P.v)}</b><span class="rk-verdict">${rkOrd(P.rank)} of ${P.n} · ${P.youLead?"leading":"behind"}</span><small class="rk-fine">${P.txt}</small></div>`:""}
+ return`<div class="rk-stand-pair${big?" big":""}">${P?`<div class="rk-stat prim"><small>Primary standing · ${esc(PN(d.me.p))} nomination</small>${P.n<2?`<b class="rk-num rk-alone">Unopposed so far</b>`:`<b class="rk-num">${rkPct(P.v)}</b><span class="rk-verdict">${rkOrd(P.rank)} of ${P.n} · ${P.youLead?"leading":"behind"}</span>`}<small class="rk-fine">${P.txt}</small></div>`:""}
  <div class="rk-stat gen ${d.lead?"ahead":"behind"}${P?" sub":""}"><small>${esc(s.gen.lab)}</small><b class="rk-num">${esc(s.gen.big)}<i>${esc(s.gen.unit)}</i></b>${P?"":`<span class="rk-verdict">${d.lead?"Ahead":"Behind"}</span>`}<small class="rk-fine">${esc(s.gen.sub)}</small><small class="rk-fine">${esc(s.gen.note)}</small></div></div>`}
 // The figure a candidate has in the last published poll, or null when there is none: every panel prints the poll before the model.
 const rkPub=(d,c)=>!d.pub||!c?null:c===d.me?d.pub.you:c===d.C.ind?d.pub.ind:d.pub.opp;
 // The moves a campaign can make this quarter, with their real price. One list, three presentations.
+const RKDO={fund:"Raise money",vol:"Send volunteers",press:"Call reporters",town:"Hold a town hall",debate:"Prepare"};
 function rkMoves(d){
  const {C,s}=d,out=[],cash=G.cash,cap=G.cap,add=(o)=>out.push(o),slotWhy=cap<1?"No schedule slot is left this quarter.":"";
  add({k:"fund",grp:"Money",t:"Fundraise",d:"A slot of calls and dinners; raises campaign funds. "+rushHint(),price:"1 slot",act:"fund()",off:cap<1,why:slotWhy});
@@ -112,7 +113,8 @@ function rkHero(){try{
  const m=slotMax(),live=G.camp&&!G.camp.dead&&inRace(G.camp)&&+ST.elx===1;
  return`<section class="el-hero" aria-label="Campaign headquarters"><button class="lnk elh-face" onclick="openPro(0)" aria-label="Open your own dossier">${portrait(me,150)}</button><div class="elh-t"><small class="elh-kick">Campaign headquarters · ${esc(qlab(G.n.q))}</small><h2>${esc(me.nm)}</h2><p>${esc(OFF())}${G.home&&G.off!==2?" · "+esc(sn(G.home)):""}. ${race}</p></div><div class="elh-figs">${poll}<div class="elh-fig"><b>${nid}%</b><small>name recognition</small></div>${live?`<div class="elh-go"><button type="button" onclick="fund()" ${G.cap<1?'disabled title="No schedule slot is left this quarter."':""}>Raise money <small>(1 slot)</small></button><button type="button" class="s" onclick="document.querySelector('.trail-map')?.scrollIntoView({block:'center'})">Meet voters</button></div>`:`<div class="elh-fig"><b>${esc(hqMoney(G.cash))}</b><small>campaign funds</small></div><div class="elh-fig"><b>${G.cap} of ${m}</b><small>schedule slots</small></div>`}</div></section>`}catch(e){return""}}
 function rkFrame(v,body){
- return`<div class="rkv rkv-${"abc"[v-1]}" data-rk="${v}"><div class="rk-switch" role="group" aria-label="Elections layout (comparison build)">${[1,2,3].map(i=>`<button type="button" class="${i===v?"on":""}" aria-pressed="${i===v}" onclick="stSet('elx',${i})">${esc(RKN[i])}</button>`).join("")}<button type="button" aria-pressed="false" onclick="stSet('elx',0)" data-t="Return to the shipped Elections screen">Original</button></div>${CD.ask&&cdStepH()||rkHero()}${!G.camp&&!CD.ask?rkNext():""}${body}</div>`}
+ const look=CD.open&&G.camp&&!G.camp.dead&&inRace(G.camp)&&!CD.ask;/* looking at another office: the choice is the page, the race waits below it */
+ return`<div class="rkv rkv-${"abc"[v-1]}${look?" rk-looking":""}" data-rk="${v}"><div class="rk-switch" role="group" aria-label="Elections layout (comparison build)">${[1,2,3].map(i=>`<button type="button" class="${i===v?"on":""}" aria-pressed="${i===v}" onclick="stSet('elx',${i})">${esc(RKN[i])}</button>`).join("")}<button type="button" aria-pressed="false" onclick="stSet('elx',0)" data-t="Return to the shipped Elections screen">Original</button></div>${CD.ask&&cdStepH()||rkHero()}${!G.camp&&!CD.ask?rkNext():""}${body}</div>`}
 // The campaign file: everything the shipped Elections screen shows that a variant's own board does not.
 // board: the race board above already holds the field, the primary result, the staff and the log, so the file does not print them again.
 function rkFull(d,board){
@@ -132,7 +134,7 @@ function rkRoot(v){
  const body=[rkA,rkB,rkC][v-1](d);
  CD.top=CD.ask?1:0;/* the question stands at the top of this page, so the card below does not ask it again */let card;try{card=`<div class="rk-cd">${rkCdView()}</div>`}finally{CD.top=0}
  const filing=v===1&&d.inR&&d.C.fl?`<details class="pc-file" ${CD.open||CD.ask?"open":""}><summary>${d.primary?"Primary":"General election"} ballot · Review filing, switch office or withdraw</summary>${card}</details>`:card;
- const front=filing!==card||CD.open||CD.ask||!d.inR;/* while a race runs, the race comes first and the ways out of it last */
+ const front=CD.open||CD.ask||!d.inR;/* while a race runs, the race comes first and the ways out of it last */
  return rkFrame(v,(G.en&&G.en.mine&&G.en.yr===d.C.yr?officialH():"")+(front?filing:"")+body+(front?"":filing)+rkFull(d,v===1&&d.inR))}
 
 // The race's result when it is over for the player: the same wording as the shipped tab.
@@ -155,7 +157,7 @@ function rkForcesH(d){const P=rkForces(d);if(!P)return"";
  const top=P.slice(0,5),rest=P.slice(5),mx=Math.max(...top.map(x=>Math.abs(x[1]))),mv=d.C.mv||[],up=P.filter(x=>x[1]>0).length;
  const row=x=>{const t=mv.find(m=>m[0]===x[0]);return`<li class="${x[1]>0?"rf-up":"rf-dn"}"><b>${esc(x[0])}${t&&Math.abs(t[1])>=.05?` <em>${esc(sg(t[1]))} since last quarter</em>`:""}</b><span class="rf-bar" aria-hidden="true"><i style="--w:${(Math.abs(x[1])/mx*50).toFixed(1)}%"></i></span><strong>${esc(sg(x[1]))}</strong><small>${esc(RKFORCE[x[0]]||"")}</small></li>`};
  return`<div class="rk-forces"><p class="rf-h"><span>◀ Hurting you</span><b>Points of the vote${d.C.k=="pres"?" in "+esc(sn(G.home)):""}</b><span>Helping you ▶</span></p><ul>${top.map(row).join("")}</ul>${rest.length?`<details><summary>${rest.length} smaller ${rest.length===1?"factor":"factors"}</summary><ul>${rest.map(row).join("")}</ul></details>`:""}<p class="m rk-fine">${up} of ${P.length} measures help you. A poll has a margin of error, so the bars do not add up to it exactly.</p></div>`}
-const rkTrack=d=>{const ph=d.ph;return`<ol class="rk-track" aria-label="Race calendar">${ph.steps.map((s,i)=>`<li class="${i<ph.cur?"dn":i===ph.cur?"on":""}" ${i===ph.cur?'aria-current="step"':""}><span class="rk-dot"></span><b>${s[0]}</b><small>${i===0?"now":qlab(s[1])}</small></li>`).join("")}</ol>`};
+const rkTrack=d=>{const ph=d.ph;return`<ol class="rk-track" aria-label="Race calendar">${ph.steps.map((s,i)=>`<li class="${i<ph.cur?"dn":i===ph.cur?"on":""}" ${i===ph.cur?'aria-current="step"':""}><span class="rk-dot"></span><b>${s[0]}</b><small>${i===0?(ph.cur>0?"under way":"now"):qlab(s[1])}</small></li>`).join("")}</ol>`};
 const rkSlots=()=>{const m=slotMax();return`<span class="rk-pips" role="img" aria-label="${G.cap} of ${m} schedule slots left">${Array.from({length:m},(_,i)=>`<i class="${i<G.cap?"on":""}"></i>`).join("")}</span>`};
 const rkWallet=()=>`<div class="rk-wallet"><span><small>Campaign funds</small><b>${esc(hqMoney(G.cash))}</b></span><span><small>Schedule</small>${rkSlots()}</span></div>`;
 const rkGaps=(d,n)=>d.pwhy&&d.pwhy.rows.length?`<h3 class="rk-h">Where the primary is decided</h3><p class="m rk-fine">Against ${esc(d.pwhy.lead.nm)}, the gain if you were level on each measure:</p>${d.pwhy.rows.slice(0,n||9).map(r=>`<div class="rk-gap"><span><b>${esc(r.label)}</b><small>${esc(r.help)}</small></span><b class="up">+${f1(r.gain)}</b></div>`).join("")}`:"";
@@ -187,7 +189,7 @@ function rkCard(d,m,top){
  else if(m.k==="town"){const t=townPlan(C),nm=esc(CATS[t.k]);line=`They will ask about ${nm}.`;/* an evening also moves what voters care about, so the card gives the part that is certain */gain=fig("Favorability",sg(t.f),"points",t.f<0?"voters expected an answer":t.laws?"you can point to a result":t.filed?"credit for trying":"for showing up",t.f<0?"cp-dn":"cp-up");also=fig("Your answer",t.laws?"A law":t.filed?"A bill":t.pledged?"A promise":"Nothing yet","",t.laws?`${t.laws} you got passed`:t.filed?"nothing enacted yet":t.pledged?"with no bill behind it":"you can only listen","cp-na")}
  else if(m.k==="rec")line="Tell voters about your record. Half of an ad fades each quarter.";
  else if(m.k==="debate"){const shut=debateClosed(C);line=shut||"Practice against a stand-in. What you practice counts on the night.";const p=[0,1].map(i=>`<i class="${i<d.s.prep?"on":""}"></i>`).join("");gain=`<dl class="cp-na"><dt>Sessions done</dt><dd>${d.s.prep} <i>of 2</i></dd><dd class="rk-ses" aria-hidden="true">${p}</dd></dl>`;also=shut?"":fig("Debate",d.ph.steps.some(s=>s[0]==="Debate")?esc(qlab(d.ph.b+2)):"—","",C.ph==="prim"?"counts in the primary too":"","cp-na")}
- const doIt={fund:"Raise money",vol:"Send volunteers",press:"Call reporters",town:"Hold a town hall",debate:"Prepare"}[m.k]||"Go";
+ const doIt=RKDO[m.k]||"Go";
  const btn=m.tiers?`<div class="rk-tier">${m.tiers.map((x,i)=>{const T=m.see[i],off=x.off;return`<button class="s" onclick="${x.act}" ${off?`disabled title="${esc(x.why)}"`:x.tip?`title="${esc(x.tip)}"`:""}><b>${esc(x.cost)}</b><span>${T?`${rkPts(T.fin)} points`:"no target yet"}</span><i class="cp-bar" aria-hidden="true"><span style="width:${T?cl(T.fin/top*100,0,100).toFixed(0):0}%"></span></i></button>`}).join("")}</div>`
   :`<button class="s" onclick="${m.act}" ${m.off?`disabled title="${esc(m.why)}"`:""}>${m.off&&m.why&&!/slot is left/.test(m.why)?esc(m.why.replace(/\.$/,"")):m.off?"No slot left":doIt+" · 1 slot"}</button>`;
  return`<article class="rk-op camp-plan" data-move="${m.k}"><header><span class="rk-op-i" aria-hidden="true">${ic(RKART[m.k],20)}</span><b>${esc(m.t)}</b></header><small>${line}</small>${gain||also?`<div class="cp-fig">${gain}${also}</div>`:""}${m.tiers?`<small class="rk-tier-h">What it adds to your share ${by}</small>`:""}${btn}</article>`}
@@ -236,12 +238,12 @@ function precinctMatch(d){
 function rkA(d){
  const {C}=d;if(!d.inR)return rkOut(d);
  const ph=d.ph,F=rkForcesH(d);
- return`<header class="rk-bar-head"><div><small>${esc(rkRaceName(C))}${d.pr?" · "+PN(d.me.p)+" nomination":""}</small><h2>${d.primary?"Win the nomination":"Win the general election"}</h2></div><div class="rk-bar-left"><b>${ph.left}</b><small>quarter${ph.left===1?"":"s"} to ${ph.target}</small></div></header>
- ${rkTrack(d)}
+ return`<div class="rk-phase"><header class="rk-bar-head"><div><small>${esc(rkRaceName(C))}${d.pr?" · "+PN(d.me.p)+" nomination":""}</small><h2>${d.primary?"Win the nomination":"Win the general election"}</h2></div><div class="rk-bar-left"><b>${ph.left}</b><small>quarter${ph.left===1?"":"s"} to ${ph.target}</small></div></header>
+ ${rkTrack(d)}</div>
  ${rkVsShown()?"":precinctMatch(d)}
  ${rkTerrain(d)}
  ${rkOps(d)}
- <div class="rk-board">
+ <div class="rk-board${d.primary?" rk-early":""}">
   <section class="rk-pane rk-stand${F?" rk-wide":""}"><h3 class="rk-h">${rkVsShown()&&!d.primary&&!d.pres?"What is moving the race":"Where you stand"}</h3>${rkVsShown()&&!d.primary&&!d.pres?"":rkStandH(d)}${F?`<div class="rk-two rf-two"><div class="rf-poll">${rkTrend(d,215)}</div>${F}</div>`:`${rkTrend(d,110)}<p class="m rk-why">${rkWhy(d)}</p>`}${rkGaps(d)}</section>
   <section class="rk-pane rk-moves">${typeof elWatchH=="function"?elWatchH(d.C):""}${C.log.length?`<h3 class="rk-h">Campaign log</h3>${C.log.slice(0,8).map(l=>`<div class="rk-log"><small>${qlab(l.q)}</small> ${esc(l.t)}</div>`).join("")}`:""}</section>
   <section class="rk-pane rk-fieldp"><h3 class="rk-h">${d.primary?"Your rivals for the nomination":"Your opponents"}</h3>${d.riv.length?rkField(d):`<p class="m">No named opponent yet; the field settles after the primary.</p>`}${d.primary?`<p class="m rk-fine">${C.k=="pres"?"Delegates are decided round by round. ":"The nomination is decided in one round. "}Your standing in the party, not the general-election poll, is what you have to move.</p>`:""}${C.prim&&C.prim[d.me.p]?`<h3 class="rk-h">${PN(d.me.p)} primary result</h3>${C.prim[d.me.p].rounds.map(r=>`<div class="rk-fine">${esc(r.n)}: ${r.res.map(x=>`${esc((who(x.id)||{nm:"?"}).nm)} ${f1(x.sh)}%`).join(" · ")}${r.drop?` (${esc(dropTxt(r))})`:""}</div>`).join("")}`:""}<h3 class="rk-h">Endorsements <small>${f1(d.s?d.s.end:0)} points banked</small></h3>${rkEndBlock(d)}${rkBattle(d)}</section>
@@ -266,7 +268,7 @@ function rkB(d){
    <footer>${rkStandH(d)}${rkTrend(d,96)}<p class="m">${rkWhy(d)}</p></footer>
   </article>
   <aside class="rk-office" aria-label="Campaign office" id="campaign"><header><small>Campaign office · ${esc(qlab(G.n.q))}</small><h3>${d.ph.left} quarter${d.ph.left===1?"":"s"} to ${d.ph.target}</h3>${rkTrack(d)}${rkWallet()}</header>
-   <div class="rk-todo">${rkMoves(d).map(m=>`<div class="rk-item"><span class="rk-box" aria-hidden="true"></span><div><b>${esc(m.t)}</b> <small class="rk-price">${esc(m.price)}</small><p>${m.d}</p><div class="rk-mv-b">${m.tiers?m.tiers.map(x=>rkBtn(x)).join(""):rkBtn({lab:"Do it",act:m.act,off:m.off,why:m.why})}</div></div></div>`).join("")}</div>
+   <div class="rk-todo">${rkMoves(d).map(m=>`<div class="rk-item"><span class="rk-box" aria-hidden="true"></span><div><b>${esc(m.t)}</b> <small class="rk-price">${esc(m.price)}</small><p>${m.d}</p><div class="rk-mv-b">${m.tiers?m.tiers.map(x=>rkBtn(x)).join(""):rkBtn({lab:RKDO[m.k]||"Go",act:m.act,off:m.off,why:m.why})}</div></div></div>`).join("")}</div>
    ${rkGaps(d)}
    <h3 class="rk-h">Endorsements</h3>${rkEndBlock(d)}${rkBattle(d)}</aside></div>`}
 
@@ -373,7 +375,7 @@ function rkC(d){
    <div class="rk-two">${rkTrend(d,100)}<p class="m">${rkWhy(d)}</p></div></section>
   <aside class="rk-dispatch" id="campaign"><header><small>Dispatch · ${esc(qlab(G.n.q))}</small>${rkWallet()}</header>
    ${rkTrack(d)}
-   <div class="rk-dgroup">${["Money","Time"].map(g=>`<h3 class="rk-h">${g==="Money"?"Spend":"Spend time"}</h3>${mv.filter(m=>m.grp===g).map(m=>`<div class="rk-mv"><span><b>${esc(m.t)}</b><small>${m.d}</small></span><span class="rk-mv-b">${m.tiers?m.tiers.map(x=>rkBtn(x)).join(""):rkBtn({lab:"Do it",act:m.act,off:m.off,why:m.why})}</span></div>`).join("")}`).join("")}</div>
+   <div class="rk-dgroup">${["Money","Time"].map(g=>`<h3 class="rk-h">${g==="Money"?"Spend":"Spend time"}</h3>${mv.filter(m=>m.grp===g).map(m=>`<div class="rk-mv"><span><b>${esc(m.t)}</b><small>${m.d}</small></span><span class="rk-mv-b">${m.tiers?m.tiers.map(x=>rkBtn(x)).join(""):rkBtn({lab:RKDO[m.k]||"Go",act:m.act,off:m.off,why:m.why})}</span></div>`).join("")}`).join("")}</div>
    <h3 class="rk-h">Endorsements <small>${f1(d.s?d.s.end:0)} points banked</small></h3>${rkEndBlock(d)}
    ${rkGaps(d,3)}
   </aside></div>`}

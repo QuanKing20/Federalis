@@ -259,7 +259,7 @@ test("the Save drawer starts on the first empty numbered slot, then on this care
     await openDrawer(p);
     // One card per slot since Dec 28: the cards replace the two drop-down lists, and every rule below is the same as before.
     const card = k => p.locator(`.svc[data-slot="${k}"]`), picked = () => p.locator(".svc-pick").evaluateAll(l => l.map(e => e.dataset.slot));
-    assert.deepEqual(await p.locator(".svc").evaluateAll(l => l.map(e => [e.dataset.slot, [...e.querySelectorAll("button")].filter(b => /^Save/.test(b.textContent)).length])), [["1", 1], ["2", 1], ["3", 1], ["A", 0]], "only numbered slots can be saved to");
+    assert.deepEqual(await p.locator(".svc").evaluateAll(l => l.map(e => [e.dataset.slot, [...e.querySelectorAll("button")].filter(b => /^Save/.test(b.textContent)).length])), [["A", 0], ["1", 1], ["2", 1], ["3", 1]], "the autosave stands first since 1229, and only numbered slots can be saved to");
     assert.deepEqual(await picked(), ["1"], "starts on the first empty numbered slot");
     await card(1).getByRole("button", { name: "Save" }).click(); await settle(p); await p.waitForTimeout(500);
     assert.equal((await names(p))["1"], "Alma Rivera", "saved by hand to slot 1");

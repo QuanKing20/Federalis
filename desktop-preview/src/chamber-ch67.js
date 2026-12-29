@@ -246,7 +246,8 @@
 
   // ---- Laws A: register (table with compact status controls; the selected law's provisions and history alongside)
   function lawsA(main, orig) {
-    const data = lawsData(), ws = el("div", "ch67-ws ch67-la");
+    // a law under challenge can still be lost, so it is read first; the rest stay newest first
+    const data = lawsData().slice().sort((a, b) => (suing(b.L) ? 1 : 0) - (suing(a.L) ? 1 : 0)), ws = el("div", "ch67-ws ch67-la");
     ws.innerHTML = `<div class="ch67-bar"><div>${data.length ? leadH(data) : `<small class="ch67-kick">The lawbook · ${E(lawPlace())}</small>`}</div></div>`;
     if (!data.length) { ws.replaceChildren(emptyLaws(orig)); { const pn = pendEl(); if (pn) ws.append(pn); } if (lawFed()) ws.append(fedRules()); else { const bs = orig.querySelector(".law-baseline"); if (bs) ws.append(bs); } const o = outcomes(orig); if (o) ws.append(o); return ws; }
     ws.append(controls(data));

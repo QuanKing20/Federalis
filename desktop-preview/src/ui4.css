@@ -4258,3 +4258,173 @@ html body .toasts .toast.toast-who:is(.toast,#_#_#_){display:flex!important;gap:
 /* A big moment: a last fact on its own line uses the whole line, and a defeat does not open on an empty picture */
 html body .mm .mmt:last-child:nth-child(even):not(:nth-child(2)){grid-column:1/-1}
 html body .mm[data-mood=lose] .mmh:is(.mmh,#_#_#_){height:clamp(150px,24vh,210px)!important;min-height:0!important}
+/* ===== Elections: the race on one strip, the moves before the paperwork, and offices shown with their rooms ===== */
+html body #main-content#main-content[data-screen="Elections"] .rk-looking>:is(.el-vs,.el-hero,.cp-road,.pc-match,#_#_#_){display:none!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-phase:is(.rk-phase,#_#_#_){display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:8px 34px;align-items:center;padding:10px 20px!important;margin:0!important;background:#0a111aeb!important;border:1px solid #ecc77c38!important;border-radius:8px}
+html body #main-content#main-content[data-screen="Elections"] .rk-phase .rk-bar-head:is(header,#_#_#_){display:block!important;padding:0!important;margin:0!important;background:none!important;border:0!important;min-height:0!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-phase .rk-bar-head:is(header,#_#_#_)::before,html body #main-content#main-content[data-screen="Elections"] .rk-phase .rk-bar-head:is(header,#_#_#_)::after{display:none!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-phase h2:is(h2,#_#_#_){font-size:24px!important;margin:2px 0 0!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-phase .rk-bar-left:is(div,#_#_#_){display:none!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-phase .rk-track:is(ol,#_#_#_){margin:0!important;padding-top:4px!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-ops .rk-ops-time:is(div,#_#_#_){grid-template-columns:repeat(5,minmax(0,1fr))!important}
+@media(max-width:1400px){html body #main-content#main-content[data-screen="Elections"] .rk-ops .rk-ops-time:is(div,#_#_#_){grid-template-columns:repeat(6,minmax(0,1fr))!important}html body #main-content#main-content[data-screen="Elections"] .rk-ops .rk-ops-time>*:is(*,#_#_#_){grid-column:span 2!important}html body #main-content#main-content[data-screen="Elections"] .rk-ops .rk-ops-time>*:nth-child(n+4):is(*,#_#_#_){grid-column:span 3!important}}
+html body #main-content#main-content[data-screen="Elections"] .cdp-h:is(header,#_#_#_){display:flex!important;justify-content:space-between;align-items:flex-start;gap:24px;margin:0 0 12px!important;padding:0!important;border:0!important;background:none!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp-h h3:is(h3,#_#_#_){font:500 28px/1.2 "Republic Serif",Georgia,serif!important;color:#fbf3e0!important;margin:0 0 4px!important;padding:0!important;border:0!important;letter-spacing:0!important;text-transform:none!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp-h p:is(p,#_#_#_){margin:0!important;font-size:15px!important;color:#e6dcc8!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp-h button:is(button,#_#_#_){flex:none;min-height:42px;padding:9px 18px!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .candidacy-grid:is(div,#_#_#_){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc:is(button,#_#_#_){display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-auto-rows:min-content;align-content:start;gap:3px 10px!important;padding:0 14px 11px!important;overflow:hidden;background:#fffaf0!important;border:0!important;border-top:5px solid #8b8371!important;border-radius:8px!important;color:#2a2218!important;box-shadow:0 3px 12px #0007!important;text-align:left!important;height:auto!important;min-height:0!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc.cdp-run:is(button,#_#_#_){border-top-color:#1f6b3f!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc.cdp-sig:is(button,#_#_#_){border-top-color:#c8902f!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc.cdp-bar:is(button,#_#_#_){border-top-color:#a32a22!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc:is(button,#_#_#_):hover{background:#fff!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc.on:is(button,#_#_#_){outline:3px solid #ecc77c!important;outline-offset:2px}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdp-art:is(img,#_#_#_){grid-column:1/-1;display:block;width:calc(100% + 28px)!important;max-width:none!important;margin:0 -14px 7px!important;height:clamp(96px,14vh,132px)!important;object-fit:cover!important;object-position:70% 45%!important;border-radius:0!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc b:is(b,#_#_#_){grid-column:1;font:600 19px/1.2 "Republic Serif",Georgia,serif!important;color:#2a2218!important;-webkit-text-fill-color:#2a2218!important;letter-spacing:0!important;word-spacing:0!important;text-align:left!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc .tag:is(span,#_#_#_){grid-column:2;grid-row:auto;order:0!important;align-self:center;white-space:nowrap;font:600 12px/1.2 "Republic Sans",sans-serif!important;letter-spacing:0!important;text-transform:none!important;padding:4px 8px!important;border:0!important;border-radius:4px!important;background:#e4dccb!important;color:#4a4132!important;-webkit-text-fill-color:currentColor!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc .st-run:is(span,#_#_#_){background:#d5ead9!important;color:#17512f!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc .st-sig:is(span,#_#_#_){background:#f3dfb5!important;color:#5e3f08!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc .st-bar:is(span,#_#_#_){background:#f6d8d3!important;color:#7d1c14!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc small:is(small,#_#_#_){grid-column:1/-1;display:block!important;font:400 14px/1.4 "Republic Sans",sans-serif!important;color:#4a4132!important;-webkit-text-fill-color:#4a4132!important;border:0!important;padding:0!important;margin:0!important;text-align:left!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc .candidacy-reason:is(small,#_#_#_){font-weight:600!important;color:#2a2218!important;-webkit-text-fill-color:#2a2218!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc[onclick="cdAsk('none')"]:is(button,#_#_#_){grid-column:1/-1;grid-template-columns:auto auto 1fr;align-items:center;gap:4px 12px!important;padding:10px 14px!important;border-top:0!important;background:#efe6d3!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc[onclick="cdAsk('none')"] small:is(small,#_#_#_){grid-column:3}
+html body #main-content#main-content[data-screen="Elections"] .cdp-cal:is(p,#_#_#_){margin:10px 0 0!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp-cal small{font-size:13px!important;color:#c9bfae!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp-act:is(div,#_#_#_){border-left:4px solid #ecc77c;padding:4px 0 4px 16px;margin:10px 0 16px}
+html body #main-content#main-content[data-screen="Elections"] .cdp-detail>h3:is(h3,#_#_#_){font:500 26px/1.2 "Republic Serif",Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;color:#fbf3e0!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp-detail :is(.n,p,small):is(*,#_#_#_){font-size:15px!important;max-width:none}
+html body #main-content#main-content[data-screen="Elections"] .rk-alone:is(b,#_#_#_){font-size:26px!important}
+/* out of a race: the offices use the whole width, the record and past results sit below them */
+html body #main-content#main-content[data-screen="Elections"] .rk-none:is(div,#_#_#_#_){grid-template-columns:minmax(0,1fr)!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-none>*:is(*,#_#_#_#_){grid-column:1/-1!important;grid-row:auto!important;width:auto!important;margin:0!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-none-cd:is(div,#_#_#_#_){display:flex!important;flex-direction:column;gap:14px;order:0!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-none-cd>.cdp{order:0}
+html body #main-content#main-content[data-screen="Elections"] .rk-none-cd>.cdp-detail{order:1}
+html body #main-content#main-content[data-screen="Elections"] .rk-none-cd>:not(.cdp,.cdp-detail){order:2}
+html body #main-content#main-content[data-screen="Elections"] .rk-none>.rk-pane:is(aside,#_#_#_#_){order:1!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-items:start!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-none>.rk-pane>*:is(*,#_#_#_#_){margin:0!important}
+@media(max-width:900px){html body #main-content#main-content[data-screen="Elections"] .rk-none>.rk-pane:is(aside,#_#_#_#_){grid-template-columns:minmax(0,1fr)!important}html body #main-content#main-content[data-screen="Elections"] .cdp .candidacy-grid:is(div,#_#_#_){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* before the nomination: rivals and endorsements side by side instead of one long column with nothing beside it */
+html body #main-content#main-content[data-screen="Elections"] .rk-early>.rk-fieldp:is(section,#_#_#_){grid-column:1/-1!important;columns:2;column-gap:40px}
+html body #main-content#main-content[data-screen="Elections"] .rk-early>.rk-fieldp>h3:last-of-type{break-before:column}
+html body #main-content#main-content[data-screen="Elections"] .rk-early>.rk-fieldp>*{break-inside:avoid}
+html body #main-content#main-content[data-screen="Elections"] .cdp-detail>.cols:is(div,#_#_#_){display:block!important;columns:2;column-gap:40px}
+html body #main-content#main-content[data-screen="Elections"] .cdp-detail>.cols>div:is(div,#_#_#_){border:0!important;padding:0!important;margin:0!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp-detail>.cols>div>*{break-inside:avoid}
+html body #main-content#main-content[data-screen="Elections"] .cdp-detail>.cols .ch:is(h3,#_#_#_){break-after:avoid;font:600 19px/1.3 "Republic Serif",Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;color:#ecc77c!important;margin:14px 0 4px!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp-detail>.cols .ch :is(small,b):is(*,#_#_#_){font:inherit!important;letter-spacing:0!important;text-transform:none!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp-detail>.cols>div:first-child>.ch:first-child:is(h3,#_#_#_){margin-top:0!important}
+html body #main-content#main-content[data-screen="Elections"] .cdp .cdc[onclick="cdAsk('none')"].on:is(button,#_#_#_){outline:0!important}
+/* ===== Drafting: the page you write on is in the first view, and text the desk cannot use says so first ===== */
+html body #main-content#main-content[data-screen="Draft"] .df-bad:is(.doc,#_#_#_){background:#fffaf0!important;border:0!important;border-left:5px solid #a32a22!important;border-radius:8px!important;padding:14px 20px 16px!important;margin:0 0 12px!important;color:#2a2218!important}
+html body #main-content#main-content[data-screen="Draft"] .df-bad.acc:is(.doc,#_#_#_){border-left-color:#1f6b3f!important}
+html body #main-content#main-content[data-screen="Draft"] .df-bad h3:is(h3,#_#_#_){font:600 22px/1.25 "Republic Serif",Georgia,serif!important;color:#7d1c14!important;margin:0 0 6px!important;padding:0!important;border:0!important;letter-spacing:0!important;text-transform:none!important}
+html body #main-content#main-content[data-screen="Draft"] .df-bad.acc h3:is(h3,#_#_#_){color:#17512f!important}
+html body #main-content#main-content[data-screen="Draft"] .df-bad p:is(p,#_#_#_){font-size:15px!important;line-height:1.5!important;color:#2a2218!important;margin:0 0 8px!important}
+html body #main-content#main-content[data-screen="Draft"] .df-bad q{font-weight:600;color:#7d1c14}
+html body #main-content#main-content[data-screen="Draft"] .df-bad button:is(button,#_#_#_){background:#1c2f45!important;color:#fff8e8!important;border:0!important;min-height:42px;padding:10px 18px!important;margin:2px 0 0!important}
+html body #main-content#main-content[data-screen="Draft"] .df-bad button:is(button,#_#_#_):disabled{background:#8b8371!important}
+html body #main-content#main-content[data-screen="Draft"] .draft-toolbar:is(header,#_#_#_){display:none!important}
+html body #main-content#main-content[data-screen="Draft"] .draft-columns:is(div,#_#_#_){margin-top:0!important}
+html body #main-content#main-content[data-screen="Draft"] .draft-editor.doc>.ch:is(div,#_#_#_){display:none!important}
+html body #main-content#main-content[data-screen="Draft"] .draft-editor.doc:is(.doc,#_#_#_){padding-top:18px!important}
+html body #main-content#main-content[data-screen="Draft"] .draft-editor.doc .bill-mast:is(div,#_#_#_){display:flex!important;justify-content:space-between;align-items:baseline;gap:12px;padding:0 0 6px!important;margin:4px 0 8px!important}
+html body #main-content#main-content[data-screen="Draft"] .draft-editor.doc .bill-mast b:is(b,#_#_#_){order:-1;font-size:24px!important;margin:0!important;letter-spacing:.14em!important}
+html body #main-content#main-content[data-screen="Draft"] .draft-editor.doc .bill-mast small:is(small,#_#_#_){letter-spacing:.06em!important;order:1;font-size:12px!important}
+html body #main-content#main-content[data-screen="Draft"] .draft-editor.doc .bill-mast i:is(i,#_#_#_){order:0;font-size:15px!important}
+html body #main-content#main-content[data-screen="Draft"] .draft-editor.doc .dfnote:is(div,#_#_#_){font-size:14px!important;margin:0 0 10px!important;padding-top:2px!important;padding-bottom:2px!important}
+html body #main-content#main-content[data-screen="Draft"] .draft-editor.doc .dfl:is(label,#_#_#_){margin:8px 0 3px!important}
+html body #main-content#main-content[data-screen="Draft"] .draft-editor.doc .bill-mast :is(b,small):is(*,#_#_#_){white-space:nowrap}
+html body #main-content#main-content[data-screen="Draft"]>header:is(.scene,.command-hero,#_#_#_){min-height:0!important;height:auto!important;padding:10px 18px!important;margin-bottom:10px!important}
+html body #main-content#main-content[data-screen="Draft"] .df-bad:is(div,#_#_#_){scroll-margin-top:12px}
+@media(max-width:1400px){html body #main-content#main-content[data-screen="Draft"] .draft-editor.doc:is(.doc,#_#_#_){padding-left:24px!important;padding-right:24px!important}html body #main-content#main-content[data-screen="Draft"] .draft-editor.doc .bill-mast i:is(i,#_#_#_){font-size:14px!important}}
+/* ===== The older layouts: the same page order rules as the standard ones ===== */
+/* Office, original layout: decisions start in the first view, the timeline follows them */
+html body #main-content#main-content[data-screen="Office"]:has(>.office-front):not(:has(>.dkv,.dk-read)):is(main,#_#_#_){display:flex!important;flex-direction:column}
+html body #main-content#main-content[data-screen="Office"]:has(>.office-front)>.cp-career:is(section,#_#_#_){order:5;margin-top:14px!important}
+html body #main-content#main-content[data-screen="Office"]>.office-head.has-art:has(~.office-front):is(section,#_#_#_){grid-template-columns:104px minmax(0,1fr) auto!important;min-height:0!important;padding:10px 16px!important;gap:4px 20px!important;align-items:center!important;background:#0a111ad9!important;border:1px solid #ecc77c38!important;border-radius:8px;margin-bottom:12px!important}
+html body #main-content#main-content[data-screen="Office"]>.office-head.has-art:has(~.office-front) .office-head-portrait:is(button,#_#_#_){width:104px!important;height:112px!important;grid-row:1!important;grid-column:1!important}
+html body #main-content#main-content[data-screen="Office"]>.office-head.has-art:has(~.office-front) .office-head-portrait :is(img,svg):is(*,#_#_#_){width:104px!important;height:112px!important;object-fit:cover!important}
+html body #main-content#main-content[data-screen="Office"]>.office-head.has-art:has(~.office-front) h1:is(h1,#_#_#_){font-size:32px!important;margin:0!important}
+html body #main-content#main-content[data-screen="Office"]>.office-head.has-art:has(~.office-front) .office-head-figs:is(dl,#_#_#_){grid-column:3!important;grid-row:1!important;border:0!important;margin:0!important;padding:0!important;width:auto!important}
+html body #main-content#main-content[data-screen="Office"]>.office-head.has-art:has(~.office-front) :is(.office-head-role,.office-head-line):is(p,#_#_#_){margin:2px 0!important;max-width:none!important}
+/* Chamber, original layout: seats first, the agenda and drafting after */
+html body #main-content#main-content[data-screen="Legislature"]:has(>.tabs):is(main,#_#_#_){display:flex!important;flex-direction:column}
+html body #main-content#main-content[data-screen="Legislature"]:has(>.tabs)>header.scene:is(header,#_#_#_){order:-4;min-height:0!important;height:auto!important;padding:0!important;margin:0 0 8px!important}
+html body #main-content#main-content[data-screen="Legislature"]:has(>.tabs)>header.scene .cap:is(div,#_#_#_){position:static!important;padding:8px 18px!important;min-height:0!important;height:auto!important}
+html body #main-content#main-content[data-screen="Legislature"]:has(>.tabs)>header.scene :is(h1,h2):is(*,#_#_#_){font-size:30px!important;margin:0!important}
+html body #main-content#main-content[data-screen="Legislature"]:has(>.tabs)>.tabs:is(div,#_#_#_){order:-3;margin:0 0 10px!important}
+html body #main-content#main-content[data-screen="Legislature"]:has(>.tabs)>.cols{order:-2}
+html body #main-content#main-content[data-screen="Legislature"]:has(>.tabs)>.career-brief{order:-1}
+html body #main-content#main-content[data-screen="Legislature"]:has(>.tabs)>:is(.c,.cols):is(*,#_#_#_){background:#0a111aeb!important;border:1px solid #ecc77c30!important;border-radius:8px;margin:0 0 12px!important;padding:14px 18px!important}
+html body #main-content#main-content[data-screen="Legislature"]:has(>.tabs)>.cols>.c:is(div,#_#_#_){background:none!important;border:0!important;padding:0!important}
+/* Chamber floor layout: the selected chamber is marked, the seats and the figures share the first view */
+html body #main-content#main-content[data-screen="Legislature"] .lg1-chambers .lg1-ch:is(button,#_#_#_){background:#fffaf0!important;color:#2a2218!important;border:1px solid #cbb88a!important;border-radius:6px!important;margin-right:6px!important}
+html body #main-content#main-content[data-screen="Legislature"] .lg1-chambers .lg1-ch.on:is(button,#_#_#_){background:#1c2f45!important;color:#fff8e8!important;border-color:#ecc77c!important;box-shadow:0 0 0 1px #ecc77c!important}
+html body #main-content#main-content[data-screen="Legislature"] .lgs-M1:is(div,#_#_#_){display:flex!important;flex-direction:column}
+html body #main-content#main-content[data-screen="Legislature"] .lg1-recordrow:is(div,#_#_#_){order:2}
+html body #main-content#main-content[data-screen="Legislature"] .lg1-low{order:3}html body #main-content#main-content[data-screen="Legislature"] .lg1-routine{order:4}
+html body #main-content#main-content[data-screen="Legislature"] .lg1-desk:is(div,#_#_#_){display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;gap:18px!important;align-items:start!important}
+html body #main-content#main-content[data-screen="Legislature"] .lg1-room:is(div,#_#_#_){order:-1;margin:0!important}
+html body #main-content#main-content[data-screen="Legislature"] .lg1-mast .lg1-mast-in:is(div,#_#_#_){padding-top:8px!important;padding-bottom:4px!important}
+html body #main-content#main-content[data-screen="Legislature"] .lg1-chairbtn,html body #main-content#main-content[data-screen="Legislature"] .lg1-cell .lg-table button:is(button,#_#_#_){background:none!important;border:0!important;color:#ecc77c!important;text-decoration:underline;padding:2px 0!important;min-height:0!important;text-align:left!important;white-space:normal!important}
+/* Floor schedule layout: what you can do, the count and the pipeline before the committees; no hole beside the count */
+html body #main-content#main-content[data-screen="Legislature"] .lgx-b:is(div,#_#_#_){display:flex!important;flex-direction:column;gap:12px}
+html body #main-content#main-content[data-screen="Legislature"] .lgx-b>*:is(*,#_#_#_){margin:0!important;order:6}
+html body #main-content#main-content[data-screen="Legislature"] .lgx-b>.cir-mast:is(*,#_#_#_){order:0}
+html body #main-content#main-content[data-screen="Legislature"] .lgx-b>.cir-strip:is(*,#_#_#_){order:1;background:#0a111aeb!important;border:1px solid #ecc77c30!important;border-radius:8px}
+html body #main-content#main-content[data-screen="Legislature"] .lgx-b>.ch70-board:is(*,#_#_#_){order:2}
+html body #main-content#main-content[data-screen="Legislature"] .lgx-b>.lgx-b-next:is(*,#_#_#_){order:3}
+html body #main-content#main-content[data-screen="Legislature"] .lgx-b>.lgx-b-cols:is(div,#_#_#_){order:4;display:block!important}
+html body #main-content#main-content[data-screen="Legislature"] .lgx-b>.lgx-b-cols>.lgx-b-side:is(aside,#_#_#_){width:auto!important;max-width:none!important;margin:0!important}
+html body #main-content#main-content[data-screen="Legislature"] .lgx-b>.lgx-b-pipeline:is(*,#_#_#_){order:5}
+html body #main-content#main-content[data-screen="Legislature"] .lgx-b-next .lgx-empty:is(div,#_#_#_){min-height:0!important;height:auto!important}
+/* Elections, standings sheet and map layouts: actions run three across under the standings */
+html body #main-content#main-content[data-screen="Elections"] :is(.rk-ballot-wrap,.rk-terrain):is(div,#_#_#_){display:block!important}
+html body #main-content#main-content[data-screen="Elections"] :is(.rk-ballot-wrap,.rk-terrain)>:is(article,aside,section):is(*,#_#_#_){width:auto!important;max-width:none!important;position:static!important;margin:0 0 14px!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-office .rk-todo:is(div,#_#_#_){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-office .rk-item:is(div,#_#_#_){display:block!important;background:#fffaf0!important;color:#2a2218!important;border:0!important;border-top:5px solid #1c2f45!important;border-radius:8px!important;padding:12px 14px!important;margin:0!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-office .rk-item :is(b,p,small,span):is(*,#_#_#_){color:#2a2218!important;-webkit-text-fill-color:currentColor!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-office .rk-item .rk-box{display:none!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-office .rk-item button:is(button,#_#_#_){background:#1c2f45!important;color:#fff8e8!important;border:0!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-office .rk-item button :is(b,small,span):is(*,#_#_#_){color:inherit!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-office .rk-item button:is(button,#_#_#_):disabled{background:#e6d9b8!important;color:#5a4d34!important}
+@media(max-width:1200px){html body #main-content#main-content[data-screen="Elections"] .rk-office .rk-todo:is(div,#_#_#_){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* Energy, large map layout: the plants stand beside the title, not under it */
+html body #main-content#main-content[data-screen="Energy"] .nv-skywrap:is(div,#_#_#_){background:#0a111aeb!important}
+html body #main-content#main-content[data-screen="Energy"] .nv-skywrap>svg:first-child:is(svg,#_#_#_){filter:saturate(.45) brightness(.95);opacity:.8}
+/* Justice, large map layout */
+html body #main-content#main-content[data-screen="Justice"] .nv-golaw:is(button,#_#_#_){background:#1c2f45!important;color:#fff8e8!important;border:1px solid #ecc77c80!important;border-radius:6px!important;min-height:38px;padding:8px 16px!important;margin-left:10px!important}
+/* History, large map layout: the first-day row is shorter on low windows so the career chart starts in view */
+@media(max-height:780px){html body #main-content#main-content[data-screen="History"] .nv-hist>.cp-first :is(img,svg):is(*,#_#_#_){max-height:120px!important;width:auto!important}html body #main-content#main-content[data-screen="History"] .nv-hist>.cp-record:is(section,#_#_#_){margin-top:10px!important}}
+html body #main-content#main-content[data-screen="Elections"] .rk-alone:is(b,#_#_#_){word-spacing:0!important;letter-spacing:0!important}
+html body #main-content#main-content[data-screen="Elections"] .el-head-c:is(header,#_#_#_){display:grid!important;grid-template-columns:96px minmax(0,1fr)!important;gap:2px 20px!important;align-items:center!important;background:#0a111ae0!important;border:1px solid #ecc77c38!important;border-radius:8px;padding:12px 18px!important;min-height:0!important}
+html body #main-content#main-content[data-screen="Elections"] .el-head-c .el-head-face:is(button,#_#_#_){grid-column:1!important;grid-row:1/3!important;width:96px!important;height:116px!important;margin:0!important;position:static!important}
+html body #main-content#main-content[data-screen="Elections"] .el-head-c .el-head-face :is(img,svg):is(*,#_#_#_){width:100%!important;height:100%!important;object-fit:cover!important}
+html body #main-content#main-content[data-screen="Elections"] .el-head-c .el-c-headline:is(div,#_#_#_){grid-column:2!important;grid-row:1!important;background:none!important;padding:0!important;margin:0!important}
+html body #main-content#main-content[data-screen="Elections"] .el-head-c :is(h1,h2):is(*,#_#_#_){font-size:30px!important;line-height:1.15!important;margin:2px 0!important}
+html body #main-content#main-content[data-screen="Elections"] .el-head-c .el-c-metrics:is(dl,#_#_#_){grid-column:2!important;grid-row:2!important;display:grid!important;grid-template-columns:repeat(6,auto)!important;gap:10px!important;background:none!important;padding:6px 0 0!important;margin:0!important;border:0!important}
+html body #main-content#main-content[data-screen="Elections"] .el-head-c .el-c-metrics>*:is(*,#_#_#_){border:0!important;padding:0!important;margin:0!important}
+html body #main-content#main-content[data-screen="Elections"] .el-head-c .el-c-metrics dd:is(dd,#_#_#_){font-size:21px!important}
+/* Menu and bars, original: every page is in the menu on a low window; the tools below it stand in one row, as in the standard menu */
+@media(min-width:900px) and (max-height:1000px){
+body:not([data-shell]) .rail .foot:is(.foot,#_#_#_){display:flex!important;flex-direction:row!important;justify-content:space-between;gap:2px;padding:6px 8px!important}
+body:not([data-shell]) .rail .foot .nv:is(.nv,#_#_#_){width:36px!important;min-width:0!important;height:36px!important;min-height:36px!important;padding:0!important;display:grid!important;place-items:center;margin:0!important}
+body:not([data-shell]) .rail .foot .nv>span:is(span,#_#_#_){display:none!important}
+body:not([data-shell]) .rail nav:is(nav,#_#_#_){display:flex!important;flex-direction:column;overflow:auto;flex:1 1 auto!important}
+body:not([data-shell]) .rail nav .nv:is(.nv,#_#_#_){min-height:0!important;height:auto!important;flex:0 1 32px!important;padding-top:4px!important;padding-bottom:4px!important;margin:0!important}
+body:not([data-shell]) .rail nav .ng:is(.ng,#_#_#_){margin:6px 0 1px!important;padding-top:4px!important;padding-bottom:0!important;flex:none}
+}
+@media(min-width:900px) and (max-height:760px){body:not([data-shell]) .rail nav .nv:is(.nv,#_#_#_){flex-basis:27px!important;padding-top:2px!important;padding-bottom:2px!important}body:not([data-shell]) .rail nav .ng:is(.ng,#_#_#_){margin:3px 0 0!important;padding-top:2px!important}}
+/* Older Executive desk: a short head, so the first decision and its answers are in view */
+html body #main-content#main-content[data-screen="Executive"] .graphics-exec>.xhero:is(.xhero,#_#_#_){height:auto!important;min-height:0!important;margin:0 0 8px!important;padding:0!important}
+html body #main-content#main-content[data-screen="Executive"] .graphics-exec>.xhero .ht:is(div,#_#_#_){position:static!important;padding:6px 18px!important;min-height:0!important;align-items:center!important}
+html body #main-content#main-content[data-screen="Executive"] .graphics-exec>.xhero h2:is(h2,#_#_#_){font-size:28px!important;margin:0!important}
+html body #main-content#main-content[data-screen="Executive"] .graphics-exec .cir-exec-quiet:is(section,#_#_#_){margin:0 0 8px!important}
+/* Standings sheet: the sheet is as tall as its figures */
+html body #main-content#main-content[data-screen="Elections"] .rk-ballot>footer:is(footer,#_#_#_){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)!important;gap:6px 28px!important;align-items:start}
+html body #main-content#main-content[data-screen="Elections"] .rk-ballot>footer>p:is(p,#_#_#_){grid-column:1/-1}
+html body #main-content#main-content[data-screen="Elections"] .rk-ballot svg:is(svg,#_#_#_){max-height:170px!important}
+html body #main-content#main-content[data-screen="Elections"] .rk-ballot svg text:is(text,#_#_#_){fill:#3b3222!important}
+html body #main-content#main-content[data-screen="Elections"] .rkv .rk-num:is(b,#_#_#_){word-spacing:0!important;letter-spacing:0!important}
