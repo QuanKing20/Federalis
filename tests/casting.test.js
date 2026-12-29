@@ -215,3 +215,14 @@ test("the 15 years do not run while the first owner holds a post, and start agai
     G.cast.rel[f]=[q0,1,60,m.id];m.now="Governor of Illinois";const old=G.n.q-castGone(f);return{out,old,kept:!!G.cast.rel[f]}})()`);
   assert.deepEqual(r.out, [0, 1, 60, 0, 0, 1, 59, 60]); assert.equal(r.old, 0, "a save from before the rule: the post itself is enough"); assert.ok(r.kept);
 });
+test("the last paintings are not spent on strangers: department heads, nicknames and seat-only colleagues wait, a governor's own department heads do not", () => {
+  const run = game(2, 0), low = `for(const e of PFL){const g=e.g;if(!castHold().has(e.i)&&castFree(g,999)>20)G.cast.rel[e.i]=[G.n.q,3,60,-1,G.n.q]}`; run(low);
+  assert.deepEqual(J(run, "[0,2].map(g=>castFree(g,999))"), [20, 20], "twenty of each are left");
+  const head = J(run, `(()=>{const a=G.ex.ag.S.find(a=>castReal(a.head)),id=a.head;delete G.cast.f[id];delete G.cast.old[id];a.head=id;who(id).mem=[];return{id}})()`).id;
+  assert.equal(run(`castKnown().has(${head})`), false, "a legislator does not work with the head of a department"); run("G.off=1"); assert.equal(run(`castKnown().get(${head})`), "act", "a governor does");
+  run("G.off=0"); assert.equal(J(run, `(()=>{const m=members("USS").find(m=>!m.P&&m.st!==G.home&&!castFaceOf(m.id)&&!castKnown().has(m.id));m.nk={k:"back",q:0,h:"x"};return castKnown().has(m.id)})()`), false, "nor is a nickname enough by then");
+});
+test("colleagues who are only seated leave as many women's paintings as men's", () => {
+  for (const [st, sd] of [["GA", 20], ["OH", 5], ["TX", 3]]) { const run = game(sd, 0, FLAGS, st), r = J(run, "({half:castHalf(),free:[0,2].map(g=>castFree(g,999)),seat:Object.keys(G.cast.f).filter(id=>castKnown().get(+id)==='fill').length})");
+    assert.ok(r.seat > 5, "some are painted: " + r.seat); assert.ok(Math.min(...r.free) >= r.half - 1 && r.half >= 100, st + ": " + JSON.stringify(r)); }
+});
