@@ -393,7 +393,7 @@ const officeRoom=()=>G.off===2?"Oval Office":G.off===1?"Governor’s Mansion":G.
 // A governor or President whose approval moved four points or more since last quarter is told what did it.
 function apprSay(){const A=G.apH||[];if(A.length<2||typeof apprSince!=="function")return"";const d=Math.round(A[A.length-1]-A[A.length-2]);if(Math.abs(d)<4)return"";const w=apprSince(G.n.q-1,d);
  /* two promises left alone are one reason, said once */const pr=w.map(x=>(/^You promised to focus on (.+) and did nothing this year$/.exec(x)||[])[1]).filter(Boolean);if(pr.length>1){const i=w.findIndex(x=>/^You promised to focus on /.test(x));const r=w.filter(x=>!/^You promised to focus on .+ and did nothing this year$/.test(x));r.splice(i,0,`You promised to focus on ${pr.slice(0,-1).join(", ")} and ${pr[pr.length-1]} and did nothing this year`);w.length=0;w.push(...r)}
- return w.length?` Approval ${d<0?"fell":"rose"} ${Math.abs(d)} points, mostly because ${w.map(x=>/^You /.test(x)?x.replace(/^You/,"you"):`of this: ${x}`).join("; ")}.`:""}
+ return w.length?` Approval ${d<0?"fell":"rose"} ${Math.abs(d)} points, mostly ${[w.filter(x=>/^You /.test(x)).map(x=>x.replace(/^You/,"you")).join("; "),w.filter(x=>!/^You /.test(x)).join("; ")].map((x,i)=>x&&(i?"because of this: ":"because ")+x).filter(Boolean).join(", and ")}.`:""}
 function officeSituation(){
  const nxt=calendar().find(e=>e.k=="elect");
  if(G.off===1||G.off===2){const l=G.off===1?"S":"F",A=ags(l),vac=A.filter(a=>!headOf(a)).length,cs=G.ct.cs.filter(x=>x.st!="closed"&&x.lv===l).length,ord=(G.ex?G.ex.ord:[]).filter(o=>o.l==l&&o.st=="active").length,ap=apprSay()/* when approval moved, that is the news; the lines that report nothing make room for it */;
