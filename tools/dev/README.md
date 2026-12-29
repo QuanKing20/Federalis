@@ -46,3 +46,12 @@ uses script load order and local bindings to filter likely references. Dynamic
 property access, aliases and generated functions can make the results incomplete.
 Check the code before deciding which tests to run. The text cap applies to the
 briefing, including its heading. JSON output also contains revision and file metadata.
+
+## Check the task set
+
+Run `node tools/dev/eval/verify-tasks.js --git --record` to compare all 24
+historical file lists with Git and validate the saved evidence. With no flags,
+a shallow checkout reports when it uses only the committed record. That check
+establishes internal consistency. Use `--git` to require the actual history.
+Optional `--api` checks require a GitHub token and repository name. Missing
+responses fail that check. The fixture tests make no network requests.
