@@ -61,7 +61,7 @@ function prEffects(i){
  if(i===3){const b=BGS.find(x=>x.id===NG.bg)||BGS[0],n=NG.pri.length;
   return["What your past changes",[...prGw(3),prChip(`Your <b>${esc(CATS[b.x])}</b> bills start with more trust`)]]}
  if(i===4){const st=NG.start,L=typeof LEGSPLIT!=="undefined"&&LEGSPLIT[NG.st]&&LEGSPLIT[NG.st].H,pw=L?(L[0]==="D"?"Democrats":"Republicans"):"",mine=L&&L[0]===effP();
-  return["What you walk into",[L?prChip(L[1]===L[2]?"The chamber is tied, so every vote counts":st!=="office"&&Math.abs(L[1]-L[2])<4?"The chamber is split almost evenly":`${pw} hold ${st==="office"?"":"about "}<b>${L[1]} of ${SIZES[NG.st][0]}</b> seats: ${st==="office"?"you are":NG.pa==="I"?"your caucus is":"your party is"} in the <b class="${mine?"pos":"neg"}">${mine?"majority":"minority"}</b>`):"",
+  return["What you walk into",[L?prChip(L[1]===L[2]?"The chamber is tied, so every vote counts":Math.abs(L[1]-L[2])<4?"The chamber is split almost evenly":`${pw} hold about <b>${L[1]} of ${SIZES[NG.st][0]}</b> seats: ${st==="office"?"you are in":NG.pa==="I"?"you caucus with":"your party is in"} the <b class="${mine?"pos":"neg"}">${mine?"majority":"minority"}</b>`):"",
    st==="office"?"":prChip(`You start with <b>${prStartMoney(st,NG.st)}</b>${st==="organizer"?", volunteers":""} and <b>${CITSTART[st].nid}%</b> name recognition`)]]}
  return["Your first quarter",[prChip(NG.start==="office"?"Meet your colleagues and decide which issue to bring to the floor.":NG.start==="organizer"?"Turn your volunteers into a coalition for your first race.":"Build name recognition and raise money before seeking office.")]]}
 // The Politics step counts beliefs alone; the job is chosen on the next page and adds its own ties there.

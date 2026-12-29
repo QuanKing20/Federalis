@@ -35,7 +35,7 @@ nodeTest("the bar under each step says what the game then does: goodwill, seats,
     run("wzBegin()");
     for (const g of J(run, "Object.keys(G.grp)")) assert.equal(run(`G.grp["${g}"].rel||0`), said[g] || 0, start + " " + pa + " " + g);
     const have = run(`members("SH").filter(m=>m.p==="${split[0]}").length`);
-    if (start === "office") assert.ok(walk.includes(`<b>${split[1]} of `)), assert.ok(Math.abs(have - split[1]) <= 1);
+    if (start === "office") assert.ok(walk.includes(`about <b>${split[1]} of `), "the seat you take may have been held by either party"), assert.ok(Math.abs(have - split[1]) <= 1);
     else { assert.ok(/about <b>|almost evenly/.test(walk)); assert.ok(Math.abs(have - split[1]) <= 2); assert.ok(walk.includes(`<b>${run("G.me.nid")}%</b>`)); assert.ok(walk.includes(`<b>${run("mny(G.cash)")}</b>`), start + " " + st + " is told the balance the career shows"); }
   }
 });
