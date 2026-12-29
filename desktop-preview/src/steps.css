@@ -39,11 +39,12 @@ html body .op .pr #stp .pz-life{grid-column:1/-1;display:flex;flex-direction:col
 html body .op .pr #stp .pz-life h3{margin:0 0 10px;font:600 1rem/1.3 var(--sans);color:var(--accent)}
 html body .op .pr #stp #ng-timeline[data-pz]{width:100%;max-width:none;margin:0;box-sizing:border-box;flex:1 1 0;min-height:190px;max-height:420px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(6px,.8vw,14px)}
 html body .op .pr #stp .pz .pz-age{display:flex;flex-direction:column;gap:0;padding:0;border:0;background:none!important;color:var(--ink);text-align:center;opacity:1;min-height:0;border-radius:0}
-html body .op .pr #stp .pz .pz-age img{flex:1 1 0;min-height:0;width:100%!important;height:0!important;aspect-ratio:auto;object-fit:cover;object-position:50% 20%;box-sizing:border-box;border:4px solid #efe5d2!important;border-radius:0!important;box-shadow:0 8px 18px #0009;transition:translate .16s ease;filter:none!important}
-html body .op .pr #stp .pz .pz-age.was img{opacity:.5}
-html body .op .pr #stp .pz .pz-age:disabled img{border-color:transparent!important;box-shadow:none;opacity:.62}
-html body .op .pr #stp .pz .pz-age:hover:not(:disabled) img{translate:0 -4px;opacity:1}
-html body .op .pr #stp .pz .pz-age.on img{outline:3px solid var(--accent)!important;outline-offset:2px}
+html body .op .pr #stp .pz .pz-af{flex:1 1 0;min-height:0;display:block;box-sizing:border-box;border:4px solid #efe5d2;overflow:hidden;box-shadow:0 8px 18px #0009;transition:translate .16s ease}
+html body .op .pr #stp .pz .pz-af img{display:block;width:100%!important;height:100%!important;aspect-ratio:auto;object-fit:cover;object-position:50% 20%;border:0!important;border-radius:0!important}
+html body .op .pr #stp .pz .pz-age.was .pz-af{opacity:.6}
+html body .op .pr #stp .pz .pz-age:disabled{cursor:default}
+html body .op .pr #stp .pz .pz-age:hover:not(:disabled) .pz-af{translate:0 -4px;opacity:1}
+html body .op .pr #stp .pz .pz-age.on .pz-af{outline:3px solid var(--accent);outline-offset:2px}
 html body .op .pr #stp .pz .pz-age b{padding-top:9px;font-size:1rem;text-align:center;white-space:nowrap}
 html body .op .pr #stp .pz .pz-age small{font-size:.86rem;text-align:center;color:#d6cdbd}
 html body .op .pr #stp .pz button.pz-age.on:not(.pz-party) :is(b,small){color:var(--accent)!important}
@@ -51,7 +52,7 @@ html body .op .pr #stp .pz button.pz-age.on:not(.pz-party) :is(b,small){color:va
 html body .op .pr #stp .pz :is(.pz-parties,.pz-ids,.pz-starts,.pz-seats){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.1vw,18px);padding:0 5px}
 html body .op .pr #stp .pz .pz-party{background:var(--t4);color:#f6edda}
 html body .op .pr #stp .pz .pz-party.on{background:var(--t4);color:#f6edda}
-html body .op .pr #stp .pz .pz-pface{display:block;height:clamp(110px,20vh,230px);overflow:hidden;background:var(--t4)}
+html body .op .pr #stp .pz .pz-pface{display:block;height:clamp(74px,calc(12vh + 2.2vw - 16px),230px);overflow:hidden;background:var(--t4)}
 html body .op .pr #stp .pz .pz-pface img{display:block;width:100%!important;height:100%!important;object-fit:cover;object-position:50% 16%;border:0!important;border-radius:0!important;box-shadow:none}
 html body .op .pr #stp .pz .pz-pn{display:flex;flex-direction:column;gap:3px;flex:1;padding:10px 14px 12px;background:#1b2330}
 html body .op .pr #stp .pz [data-pp="D"] .pz-pn{background:#173a5c}
@@ -117,8 +118,9 @@ html body .op .pr #stp .pz .pz-start>span{flex:1;min-width:0;padding:9px 12px;di
 html body .op .pr #stp .pz .pz-start:disabled{opacity:1;filter:none;background:#141b25}
 html body .op .pr #stp .pz .pz-start:disabled>.pa{opacity:.4}
 html body .op .pr #stp .pz .pz-start:disabled :is(b,small){color:#d6cdbd!important}
-html body .op .pr #stp .pz .pz-place{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(14px,1.8vw,30px);align-items:start;padding:0 5px}
-html body .op .pr #stp .pz .pz-map svg{display:block;width:100%;height:auto;max-height:clamp(200px,32vh,420px);filter:drop-shadow(0 12px 18px #0008)}
+html body .op .pr #stp .pz .pz-place{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(14px,1.8vw,30px);align-items:stretch;padding:0 5px}
+html body .op .pr #stp .pz .pz-map{display:flex;flex-direction:column;min-height:0}
+html body .op .pr #stp .pz .pz-map svg{display:block;flex:1 1 0;width:100%;height:0;min-height:190px;filter:drop-shadow(0 12px 18px #0008)}
 html body .op .pr #stp .pz .pz-map small{display:block;margin-top:6px;font:400 .88rem/1.35 var(--sans);color:#d6cdbd}
 html body .op .pr #stp .pz .pz-state select{width:100%;font:400 1.9rem/1.2 var(--serif);padding:2px 34px 4px 10px;margin:0 0 10px;background-color:#0f151ef2;border:1px solid #f4cd8566;border-radius:4px;color:var(--ink)}
 html body .op .pr #stp .pz .pz-state option{font:400 1rem var(--sans)}
@@ -131,7 +133,7 @@ html body .op .pr #stp .pz .stat3 b{font:400 1.36rem/1.2 var(--serif);white-spac
 html body .op .pr #stp .pz .pz-two{display:grid;gap:10px;margin-top:10px}
 html body .op .pr #stp .pz .pz-two h3{margin:0 0 5px;font:600 .95rem/1.3 var(--sans);color:var(--accent)}
 .pz-bars{display:grid;gap:4px}
-.pz-bars>div{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 2.6em;gap:10px;align-items:center;font:500 .9rem/1.25 var(--sans)}
+.pz-bars>div{display:grid;grid-template-columns:minmax(0,10.4em) minmax(0,1fr) 2.4em;gap:8px;align-items:center;font:500 .9rem/1.25 var(--sans)}
 .pz-bars i{height:9px;background:#ffffff1c;overflow:hidden}
 .pz-bars u{display:block;height:100%;max-width:100%;background:#d9b765}
 .pz-bars b{text-align:right;font-weight:600}
@@ -182,9 +184,8 @@ html body .op .pr #stp .pz .pz-s .wz-tbl dd{margin:0;font:600 1rem/1.32 var(--sa
 html body .op .pr #stp .pz :is(.pz-age,.pz-a,.pz-tick,.pz-tabs button,.pz-cau .cp).on{box-shadow:none}
 html body .op .pr #stp .pz .pz-age:disabled{filter:none;opacity:1!important}
 @media(max-width:1400px){html body .op .pr #stp .pz .pz-top{gap:12px;padding-inline:18px 14px}html body .op .pr #stp .pz .pz-top span{font-size:.88rem}html body .op .pr #stp .pz .pz-top .wz-map svg{height:46px}}
-/* the sign that the page goes on below, on the line above the bar */
-.pr #pz-down{grid-area:fx;align-self:start;justify-self:center;z-index:5;margin-top:-38px;box-shadow:0 4px 14px #000c;padding:7px 16px!important;border:1px solid #f4cd85!important;border-radius:18px!important;background:#141b25!important;color:#f4cd85!important;font:600 .92rem/1.2 var(--sans)!important}
-html body .op .pr:not(.op-step-0) #stp:has(~#pz-down:not([hidden])){-webkit-mask:linear-gradient(#000 calc(100% - 74px),#0003 calc(100% - 42px),transparent);mask:linear-gradient(#000 calc(100% - 74px),#0003 calc(100% - 42px),transparent)}
+/* the sign that the page goes on below: beside Back, so it never covers anything */
+.pr #pz-down{grid-area:nav;align-self:center;justify-self:start;margin:0 0 clamp(12px,2.2vh,24px) calc(var(--gap) + 92px);z-index:5;box-shadow:none;padding:7px 16px!important;border:1px solid #f4cd85!important;border-radius:18px!important;background:#141b25!important;color:#f4cd85!important;font:600 .92rem/1.2 var(--sans)!important}
 html body .op .pr #stp .pz .pz-tc{flex:none;margin-left:auto;padding:4px 2px;border:0;background:none!important;color:#f6edda;font:600 .92rem/1.3 var(--sans);text-decoration:underline;text-underline-offset:3px}
 /* the save note is a line for screen readers here: in the page it made the window 67 px too tall, and the wheel slid everything up. A real problem still shows. */
 #app:has(main.pr)>.c{position:fixed;left:50%;bottom:10px;translate:-50% 0;z-index:60;max-width:min(92vw,640px);margin:0!important}
@@ -194,7 +195,19 @@ html body .op .pr #stp .pz .pz-tc{flex:none;margin-left:auto;padding:4px 2px;bor
 html body .op .pr:not(.op-step-0) #stp{-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:26px}
 html body .op .pr #wnav .op-rv{margin-left:auto;padding:12px 18px;border:1px solid #f4cd8588;border-radius:4px;background:none;color:var(--ink);font:600 1rem/1.2 var(--sans)}
 @media(max-height:910px){html body .op .pr #stp .pz .pz-seats small span{display:none}.pz-bars>div:nth-child(3){display:none}}
-@media(max-height:950px){html body .op .pr #stp .pz .pz-map svg{max-height:24vh}html body .op .pr.op-step-4 #stp .lede{display:none}html body .op .pr.op-step-4 #stp h2{margin-bottom:12px}html body .op .pr.op-step-4 #stp .pz{gap:9px}html body .op .pr #stp .pz .pz-s>.pa{height:10vh}html body .op .pr:not(.op-step-0) #stp .lede{margin-bottom:10px}}
+@media(max-height:950px){html body .op .pr.op-step-4 #stp .lede{display:none}html body .op .pr.op-step-4 #stp h2{margin-bottom:12px}html body .op .pr #stp .pz .pz-s>.pa{height:10vh}html body .op .pr:not(.op-step-0) #stp .lede{margin-bottom:10px}}
 @media(max-height:800px){html body .op .pr:not(.op-step-0) #stp h2{font-size:2.05rem;margin-bottom:2px}html body .op .pr:not(.op-step-0) #stp .lede{font-size:1rem;margin-bottom:7px}.pr:not(.op-step-0) .pr-fx{padding:9px 0 6px;gap:2px 14px;min-height:0}.pr:not(.op-step-0) :is(.pr-fx li,.pr-fxt){font-size:.92rem}html body .op .pr #stp .pz{gap:9px}}
 @media(max-height:800px){html body .op .pr.op-step-4 #stp h2{margin-bottom:9px}}
-@media(max-height:800px) and (min-width:1001px){html body .op .pr #stp .pz .pz-two>div+div,html body .op .pr #stp .pz .pz-seats small span{display:none}html body .op .pr #stp .pz .pz-map svg{max-height:20vh}html body .op .pr #stp .pz .pz-seats .pz-c{padding:7px 12px 8px}html body .op .pr #stp .pz .pz-job b{font-size:.98rem}html body .op .pr #stp .pz .pz-give{font-size:.82rem;line-height:1.28}html body .op .pr #stp .pz .pz-jt{padding:5px 7px 7px 9px;gap:1px}html body .op .pr #stp .pz .pz-jobs{gap:9px}html body .op .pr #stp .pz .pz-job>.pa{aspect-ratio:2.25}html body .op .pr #stp .pz .pz-pledge{padding:7px 12px}html body .op .pr #stp .pz .pz-pledge>b{font-size:1.2rem}html body .op .pr #stp .pz .pz-pledge>small span{display:none}html body .op .pr #stp .pz .pz-tick{min-height:24px;font-size:.94rem}html body .op .pr #stp #ng-timeline[data-pz]{min-height:178px}html body .op .pr #stp .pz-id{gap:10px 24px}html body .op .pr #stp .pz-sign .pz-in{margin-bottom:10px}html body .op .pr #stp .pz-ballot{padding:10px 16px}}
+@media(max-height:800px) and (min-width:1001px){html body .op .pr #stp .pz .pz-seats .pz-c{padding:7px 12px 8px}html body .op .pr #stp .pz .pz-job b{font-size:.98rem}html body .op .pr #stp .pz .pz-give{font-size:.82rem;line-height:1.28}html body .op .pr #stp .pz .pz-jt{padding:5px 7px 7px 9px;gap:1px}html body .op .pr #stp .pz .pz-jobs{gap:9px}html body .op .pr #stp .pz .pz-job>.pa{aspect-ratio:2.25}html body .op .pr #stp .pz .pz-pledge{padding:7px 12px}html body .op .pr #stp .pz .pz-pledge>b{font-size:1.2rem}html body .op .pr #stp .pz .pz-pledge>small span{display:none}html body .op .pr #stp .pz .pz-tick{min-height:24px;font-size:.94rem}html body .op .pr #stp #ng-timeline[data-pz]{min-height:178px}html body .op .pr #stp .pz-id{gap:10px 24px}html body .op .pr #stp .pz-sign .pz-in{margin-bottom:10px}html body .op .pr #stp .pz-ballot{padding:10px 16px}}
+@media(max-height:800px) and (min-width:1001px){html body .op .pr #stp .pz .pz-ids .pz-c{padding:8px 11px 11px;gap:2px}html body .op .pr #stp .pz .pz-ids .pz-c b{font-size:1.06rem}html body .op .pr #stp .pz .pz-ids .pz-c small{font-size:.84rem;line-height:1.28;margin-bottom:4px}html body .op .pr #stp .pz .pz-pn{padding:6px 12px 8px}html body .op .pr #stp .pz .pz-party small{font-size:.86rem;line-height:1.28}html body .op .pr #stp .pz .pz-state select{font-size:1.4rem;margin-bottom:6px}html body .op .pr #stp .pz .stat3 b{font-size:1.08rem}html body .op .pr #stp .pz .stat3>div{padding:4px 2px 5px 7px}html body .op .pr #stp .pz .pz-two{gap:6px;margin-top:6px}html body .op .pr #stp .pz .pz-two h3{margin-bottom:3px;font-size:.88rem}.pz-bars{gap:2px}.pz-bars>div{font-size:.82rem;line-height:1.2}}
+html body .op .pr #stp .pz-home{gap:clamp(11px,1.9vh,20px)!important}
+html body .op .pr #stp .pz-home .pz-h{margin:0 0 -5px}
+@media(max-height:800px) and (min-width:1001px){html body .op .pr #stp .pz .pz-start b{font-size:.98rem}html body .op .pr #stp .pz .pz-start small{font-size:.84rem;line-height:1.26}html body .op .pr #stp .pz .pz-start>span{padding-block:5px}html body .op .pr #stp .pz .pz-seats .pz-c b{font-size:1.06rem}}
+@media(max-width:1400px) and (min-width:1101px){html body .op .pr #stp .cw-f{gap:5px}html body .op .pr #stp .cw-f select{width:108px;padding-inline:9px}html body .op .pr #stp .cw-f button:not(.sw):not([aria-label]){padding-inline:8px;font-size:.84rem}}
+/* an independent also picks a caucus: it stands on the heading's own line, so nothing below moves */
+@media(min-width:1001px){html body .op .pr #stp .pz .pz-cau{align-self:flex-end;flex-wrap:nowrap;margin:0 0 calc(-26px - clamp(10px,1.6vh,16px));height:26px;position:relative;z-index:1;gap:8px;font-size:.94rem}html body .op .pr #stp .pz .pz-cau small{display:none}html body .op .pr #stp .pz .pz-cau .cp{padding:3px 12px;min-height:0;font-size:.92rem}html body .op .pr #stp .pz .pz-cau+.pz-h{margin-block:4px 0}}
+/* the face beside the words, whole, like the ways to start */
+@media(max-height:950px) and (min-width:1001px){html body .op .pr #stp .pz .pz-party{flex-direction:row}html body .op .pr #stp .pz .pz-pface{flex:none;width:38%;height:auto;min-height:clamp(98px,15vh,150px);position:relative}html body .op .pr #stp .pz .pz-pface img{position:absolute;inset:0}html body .op .pr #stp .pz .pz-pn{justify-content:center;padding:6px 9px 6px 12px}html body .op .pr #stp .pz .pz-party b{font-size:clamp(1.04rem,1.35vw,1.3rem)}html body .op .pr #stp .pz .pz-party b:before{display:none}}
+@media(max-height:800px) and (min-width:1001px){html body .op .pr #stp .pz .pz-cau{margin:3px 0 -38px}html body .op .pr #stp .pz .pz-party small{font-size:.82rem}html body .op .pr #stp .pz .stat3 small{font-size:.72rem;letter-spacing:0!important}html body .op .pr #stp .pz .stat3>div{padding-inline:5px 0}}
+@media(max-width:1400px){html body .op .pr #stp .pz .pz-cau+.pz-h small{display:none}}
+@media(max-width:1000px){.pr #pz-down{margin-left:calc(var(--gap) + 70px);padding:6px 10px!important}.pr #pz-down span{display:none}.pr #pz-down:not([hidden])~#wnav .op-stat{visibility:hidden}}

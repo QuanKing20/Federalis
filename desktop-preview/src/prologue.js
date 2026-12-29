@@ -56,28 +56,30 @@ function prEffects(i){
  if(i===0)return["Your look",["Only your picture. It never changes a vote.","It ages with you for the whole career."].map(t=>prChip(t))];
  if(i===1)return["When you may run",[["State House",MINAGE.seat],["U.S. House",MINAGE.ush],["U.S. Senate",MINAGE.uss],["President",MINAGE.pres]].map(([n,a])=>prChip(`${n} <b>${prAt(a)}</b>`))];
  if(i===2){const pp=effP(),sg=pp==="D"?-1:1,brk=NG.pa==="I"?[]:POL.map((a,k)=>[a[1],NG.pos[k]*sg]).filter(x=>x[1]<=-1.5).map(x=>x[0].toLowerCase());
-  return["What your beliefs change",[prChip(wzJoin(pp,ixOf(NG.pos))),...prGw(4,grpOf(NG.pos)),brk.length?prChip(`Your party will fight you on <b class="neg">${esc(pzPol(brk.slice(0,3).join(", ")))}</b>${brk.length>3?` and ${brk.length-3} more`:""}`):""]]}
+  return["What your beliefs change",[prChip(wzJoin(pp,ixOf(NG.pos))),...prGw(brk.length?0:3,grpOf(NG.pos)),brk.length?prChip(`Your party will fight you on <b class="neg">${esc(pzPol(brk.slice(0,2).join(", ")))}</b>${brk.length>2?` and ${brk.length-2} more`:""}`):""]]}
  if(i===3){const b=BGS.find(x=>x.id===NG.bg)||BGS[0],n=NG.pri.length;
   return["What your past changes",[...prGw(3),prChip(`Your <b>${esc(CATS[b.x])}</b> bills start with more trust`),prChip(n?`Voters will check <b>${n} promise${n>1?"s":""}</b>`:"No promises to keep, or to run on")]]}
  if(i===4){const st=NG.start,L=typeof LEGSPLIT!=="undefined"&&LEGSPLIT[NG.st]&&LEGSPLIT[NG.st].H,pw=L?(L[0]==="D"?"Democrats":"Republicans"):"",mine=L&&L[0]===effP();
   return["What you walk into",[L?prChip(L[1]===L[2]?"The chamber is tied, so every vote counts":st!=="office"&&Math.abs(L[1]-L[2])<4?"The chamber is split almost evenly":`${pw} hold ${st==="office"?"":"about "}<b>${L[1]} of ${SIZES[NG.st][0]}</b> seats: ${st==="office"?"you are":NG.pa==="I"?"your caucus is":"your party is"} in the <b class="${mine?"pos":"neg"}">${mine?"majority":"minority"}</b>`):"",
-   prChip(st==="office"?"You start with a desk, a budget and a vote":`You start with <b>${prStartMoney(st,NG.st)}</b>${st==="organizer"?", volunteers":""} and <b>${CITSTART[st].nid}%</b> name recognition`)]]}
+   st==="office"?"":prChip(`You start with <b>${prStartMoney(st,NG.st)}</b>${st==="organizer"?", volunteers":""} and <b>${CITSTART[st].nid}%</b> name recognition`)]]}
  return["Your first quarter",[prChip(NG.start==="office"?"Meet your colleagues and decide which issue to bring to the floor.":NG.start==="organizer"?"Turn your volunteers into a coalition for your first race.":"Build name recognition and raise money before seeking office.")]]}
 // The Politics step counts beliefs alone; the job is chosen on the next page and adds its own ties there.
 const prBeliefs=g=>GROUPS.map(([k,n])=>[n,Math.max(-100,Math.min(100,g[k]||0)),k]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
 const prGw=(n,g)=>(g?prBeliefs(g):prGoodwill()).slice(0,n).map((x,i)=>prChip((i?"":"Goodwill, out of 100: ")+x[0],x[1]));
 function prFxH(){const [t,L]=prEffects(MN.step);return `<b class="pr-fxt">${t}</b><ul>${L.join("")}</ul>`}
+// The plate never grows, so a long name is printed smaller.
+const prNmK=nm=>nm.length<=14?1:nm.length<=20?.8:.66;
 // ---- the person who stands beside every step
 function prPersonH(){const bg=careerBackground(BGS.find(b=>b.id===NG.bg)||BGS[0],NG.age),nm=NG.nm.trim(),i=MN.step;
  return `<div class="pr-face op-person">${ngHasPortrait()?ngPort(640,0,1).replace('loading="lazy"','loading="eager"')+ppInk(ngMe()):""}</div>
- <div class="pr-plate" ${ppAttr(ppPal(ngMe()))}><h2${nm?"":' class="un"'}>${esc(nm||"Your name here")}</h2><p>${i>=2?partyLab()+" · ":""}Age ${NG.age}${i>=4?" · "+esc(sn(NG.st)):""}</p>${i>=3?`<p class="pr-life">${esc(PR_CAP(bg.job))}${i===5?" · "+(NG.start==="office"?"State legislator":NG.start==="organizer"?"Community organizer":"Private citizen"):""}</p>`:""}</div>`}
+ <div class="pr-plate" ${ppAttr(ppPal(ngMe()))}><h2${nm?"":' class="un"'} style="--k:${prNmK(nm)}">${esc(nm||"Your name here")}</h2><p>${i>=2?partyLab()+" · ":""}Age ${NG.age}${i>=4?" · "+esc(sn(NG.st)):""}</p>${i>=3?`<p class="pr-life">${esc(PR_CAP(bg.job))}${i===5?" · "+(NG.start==="office"?"State legislator":NG.start==="organizer"?"Community organizer":"Private citizen"):""}</p>`:""}</div>`}
 let PR_AT=null; // the step last drawn, so a page fades in when it opens and never while it is being edited
 function prWizardH(o){const i=MN.step,moved=PR_AT!==i;PR_AT=i;const L=o.labels();
  return `<main class="pr pr-wiz op-step-${i}${moved?" pr-in":""}">${prRoomH(prStepRoom(i))}
  <aside id="pv" aria-label="Your character">${o.profile()}</aside>
  <nav class="op-route" aria-label="Character creation">${L.map((t,n)=>`<button onclick="wzSet(${n})" data-k="op-step${n}" ${n===i?'aria-current="step"':""} class="${n<i?"done":""}" ${wzAllowed(n)!==n?"disabled":""}><i aria-hidden="true"></i>${t}</button>`).join("")}${o.switcher}</nav>
  <section id="stp" tabindex="-1" aria-label="${L[i]}">${o.step()}</section>
- ${i?`<button type="button" id="pz-down" tabindex="-1" aria-hidden="true" hidden onclick="pzDown()">${i===4?"Your seat is below":"More below"} ↓</button>`:""}<div id="prfx" class="pr-fx" role="status" aria-label="What this changes">${prFxH()}</div>
+ ${i?`<button type="button" id="pz-down" tabindex="-1" aria-hidden="true" hidden onclick="pzDown()">More<span> below</span> ↓</button>`:""}<div id="prfx" class="pr-fx" role="status" aria-label="What this changes">${prFxH()}</div>
  <footer id="wnav">${o.nav()}</footer></main>`}
 // Every small update of the wizard already calls pvUp(); the bar follows it.
 {const up=pvUp;window.pvUp=()=>{up();const e=$("prfx");if(e)e.innerHTML=prFxH()}}
