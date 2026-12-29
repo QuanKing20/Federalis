@@ -1,5 +1,7 @@
 ## 2026-12-29: fifth pass (`claude/project-thread-glmreb`)
 - Chamber, other members' bills: each card says in one line what the bill does; twin titles name the chamber that wrote them; the list says how many more there are (`businessList`, legislature.js).
+- New careers: the Speaker and the floor leaders run no committee (`G.ldx`, `organize`; source in docs/research/legislative-procedure.md, "Floor leaders do not run a committee"). Test `floor-leaders-1229`.
+- "Likely to pass without you" was wrong 3 times in 115 in chambers of 150 and more; the margin now grows with the chamber (`voteLook`), 0 in 94.
 - Side menu: a shortcut digit shows only on the item under the pointer; Tab shows them all. Review: batch32 (3).
 
 ## 2026-12-29: fourth pass (`claude/project-thread-glmreb`)

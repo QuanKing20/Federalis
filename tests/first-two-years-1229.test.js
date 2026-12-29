@@ -136,3 +136,11 @@ test("the chamber says how many bills its short list leaves out, and names whose
   const h = text(g.run("LGX.render('A')")); assert.match(h, /7 bills before the chamber/); assert.match(h, /2 more are in the full list under “Routine business” below/); assert.match(h, /State House version · /); assert.match(h, /\$200/, "a card says what the bill does");
   g.run("G.bills=G.bills.slice(0,3)"); const s = text(g.run("LGX.render('A')")); assert.doesNotMatch(s, /more (is|are) in the full list|version · /);
 });
+
+test("in a big chamber a wider margin is still called close", () => {
+  for (const [st, n, edge] of [["OH", 99, 3], ["PA", 203, 6], ["NH", 400, 12]]) {
+    const g = load(); g.run(`render=()=>{};newGame(${JSON.stringify({ st, pt: "D", sd: 7, nm: "Ruth Delgado", start: "office", age: 32 })});G.mm=[];globalThis.B=mkB("X",parse("Give a tax credit of $200 to every veteran.",h0()).P,{id:0,p:"D"},h0(),G.bid++);fileBill(B,"SH",false)`);
+    assert.equal(g.run("members('SH').length"), n); const look = gap => g.run(`voteLook(B,"SH",{y:Math.floor(${n}/2)+${gap}+(vote(G.me,bv(B,B.p))>0?1:0),u:0}).k`);
+    assert.equal(look(edge), "close", st); assert.equal(look(edge + 1), "pass", st); assert.equal(look(-edge - 1), "fail", st);
+  }
+});
