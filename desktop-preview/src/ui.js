@@ -247,7 +247,7 @@ function menuH(){const pick=svSlotPick();return`<div class="svp"><div class="pan
  <div class="svp-file"><h3>A copy you can keep</h3><p class="m">Export this career to a file to back it up or move it to another computer.</p><p><button class="s" onclick="exportSave()">Export file</button> <button class="s" onclick="$('imp').click()">Import file</button> <button class="s" onclick="mnGo('load')">All saved careers</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="importSave(this)"></p></div></div>`}
 let LT=null,LD=null;
 /* Shared shell variants (ST.shell: 0 current, 1 Ledger, 2 Dispatch). Presentation only: reads state, never writes G. */
-const SHELLS=["Current","Ledger (labelled rail, slim bars)","Dispatch (icon rail, command strip)"];
+const SHELLS=["First design","Menu at the side, figures on top (standard)","Side menu, everything in one strip"];
 function shellAttrs(ni){const b=document.body;if(!b)return;const v=+ST.shell||0;if(v)b.dataset.shell=v==2?"b":"a";else delete b.dataset.shell;b.dataset.off=G&&G.off!=null?G.off:"";b.dataset.open=ni?1:0;b.dataset.rail=railOpenNow()?"open":"shut"}
 function shellDecH(ni){if(!(+ST.shell))return"";const w=ni?ni+(ni==1?" decision waiting":" decisions waiting"):"Desk clear";return`<button class="s dec" aria-label="${ni?w+", open your desk":"Desk clear, open your desk"}" onclick="tab='Office';PRO=null;render()" data-t="Open your desk: ${ni?ni+" matters need a decision":"nothing is waiting"}">${ic("mail",16)}<b>${ni}</b><span>${w}</span></button>`}
 /* Dispatch rail: names show and the page makes room for them; this button folds it to icons and the choice is remembered. It never lies over the page. */

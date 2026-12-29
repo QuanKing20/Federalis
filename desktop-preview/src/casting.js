@@ -27,7 +27,7 @@ const castSig=e=>!!e&&(Math.abs(e.w||0)>=10||e.k!=="vote"&&(e.k!=="note"&&e.k!==
 function castRecent(m,q){for(const e of m.mem||[])if(castSig(e)&&q-e.q<=CAST.LEAVE)return true;return false}
 function castKnown(){const K=new Map(),q=G.n.q;CAST.rank=new Map();const rk={fill:0,act:1,pin:2},put=(id,t)=>{if(typeof id!=="number"||!(id>0))return;if(!K.has(id)||rk[t]>rk[K.get(id)])K.set(id,t)};
  for(const id of pfProminent())put(id,"pin");
- const mine=(typeof pch=="function"?pch():null)||"SH",cms=(G.cm&&G.cm[mine])||[],home=G.home,myCm=new Set();for(const c of cms)if((c.mem||[]).includes(0))for(const id of c.mem)myCm.add(id);
+ const mine=(typeof pch=="function"?pch():null)||(G.off===2?"USH":"SH"),cms=(G.cm&&G.cm[mine])||[],home=G.home,myCm=new Set();for(const c of cms)if((c.mem||[]).includes(0))for(const id of c.mem)myCm.add(id);
  // the committee chairs of the chamber the player works in or governs beside; somebody out of office (G.off<0) deals with none of them
  if(!(G.off<0))for(const c of cms)put(c.chair,"act");
  try{const A=typeof wrS=="function"?wrS():null;if(A&&A.mt)put(A.mt.id,"pin")}catch(e){}

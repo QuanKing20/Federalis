@@ -331,9 +331,13 @@ function gResults(q){
 function gResultsH(q){
  const hits=gResults(q);
  if(!hits.length)return `<p role="status" class="m" style="padding:8px 4px;overflow-wrap:anywhere">No topic matches “${esc(q)}”. Try a shorter word such as “vote”, “trust” or “budget”.</p>`;
- return `<p role="status" class="m" style="margin:4px 8px 10px">${hits.length} ${hits.length===1?"topic":"topics"} · Enter opens the first</p>`+
- hits.map(t=>`<button class="gi${t.id==GCUR?" on":""}" data-id="${t.id}" onclick="gGo('${t.id}')" style="overflow-wrap:anywhere"><small style="display:block;color:var(--br)">${GCAT.find(c=>c[0]===t.c)[1]}</small>${t.t}</button>`).join("")
+ return `<p role="status" class="m" style="margin:4px 8px 10px">${hits.length} ${hits.length===1?"topic":"topics"} found</p>`+
+ hits.map(t=>`<button class="gi${t.id==GCUR?" on":""}" data-id="${t.id}" onclick="gGo('${t.id}')" style="overflow-wrap:anywhere"><small style="display:block;color:var(--br)">${GCAT.find(c=>c[0]===t.c)[1]}</small>${t.t}${gSnip(t,q)}</button>`).join("")
 }
+// The sentence that holds the word, so a result says why it is one.
+function gSnip(t,q){const w=gNorm(q);if(!w)return"";const p=t.h.replace(/<\/(?:td|th|dt)>\s*(?=<(?:td|dd))/gi,": ").replace(/<\/(?:p|li|summary|h\d|dt|dd|div|tr)>|<br\s*\/?>/gi," ").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&nbsp;/g," ").replace(/&lt;|&gt;/g,"").replace(/\s+/g," "),i=p.toLowerCase().indexOf(w);if(i<0||t.t.toLowerCase().includes(w))return"";
+ const st=Math.max(0,p.slice(0,i).search(/[^.!?]*$/)),b=i-st>50?p.indexOf(" ",i-45)+1:st,e=Math.min(p.length,i+w.length+60),x=p.slice(b,e).replace(/\s+\S*$/,m=>e<p.length?"":m),k=x.toLowerCase().indexOf(w);
+ return`<span class="gi-snip">${b>st?"… ":""}${esc(x.slice(0,k))}<mark>${esc(x.slice(k,k+w.length))}</mark>${esc(x.slice(k+w.length))}${e<p.length&&!/[.!?]\s*$/.test(x)?" …":""}</span>`}
 // Everything starts closed: categories in the index and sections in an article. Sections open by themselves only when the player deliberately
 // asks for them: contextual help for the current screen opens that topic's sections; choosing a search result opens the sections that match.
 let GOPEN={};
@@ -345,10 +349,14 @@ function gTog(e){if(!GQ.trim())GOPEN[e.dataset.c]=e.open}
 function gBodyH(id,mode){const t=GT.find(x=>x.id==id)||GT[0],c=GCAT.find(x=>x[0]==t.c)[1],i=GT.indexOf(t),pv=GT[i-1],nx=GT[i+1],w=gNorm(GQ).split(/\s+/).filter(Boolean);
  const body=t.h.replace(/<details( open)?>([\s\S]*?)<\/details>/g,(m,o,inner)=>{const open=mode=="ctx"||(mode=="search"&&(!w.length||w.some(a=>gPlain(inner).includes(a))));return`<details${open?" open":""}>${inner}</details>`});
  const art=(GASK.find(a=>a[0]==t.id)||[])[3]||GART[t.c]||"archives",ref=body.replace(/<i>([^<]{3,80})<\/i>/g,(m,x)=>{const r=GT.find(y=>y.t==x&&y.id!=t.id);return r?`<button class="glk" onclick="gGo('${r.id}')">${x}</button>`:m});
- return`<header class="gph"><img src="assets/scenes/${art}.webp" alt=""><div><div class="gk">${c}</div><h2>${t.t}</h2></div></header><div class="gbd">${ref}</div><div class="gn">${pv?`<button class="s" onclick="gGo('${pv.id}')">← ${pv.t}</button>`:"<span></span>"}${nx?`<button class="s" onclick="gGo('${nx.id}')">${nx.t} →</button>`:""}</div>`}
+ return`<header class="gph"><img src="assets/scenes/${art}.webp" alt=""><div><div class="gk">${c}</div><h2>${t.t}</h2></div></header><div class="gbd">${mode==="search"?gFound(t):""}${ref}</div><div class="gn">${pv?`<button class="s" onclick="gGo('${pv.id}')">← ${pv.t}</button>`:"<span></span>"}${nx?`<button class="s" onclick="gGo('${nx.id}')">${nx.t} →</button>`:""}</div>`}
 function gGo(id,mode){GCUR=id;if(mode===undefined)mode=GQ.trim()?"search":0;GMODE=mode;if(mode)GOPEN[gCatOf(id)]=true;const b=$("gb");if(b){b.innerHTML=gBodyH(id,mode);b.scrollTop=0}const l=$("gl");if(l){const d=l.querySelector&&l.querySelector('.gcd[data-c="'+gCatOf(id)+'"]');if(d)d.open=true;l.querySelectorAll?l.querySelectorAll(".gi").forEach(e=>e.classList.toggle("on",e.dataset.id==id)):0}}
 function gHome(){GQ="";const q=$("gq");if(q)q.value="";const l=$("gl");GOPEN={};if(l)l.innerHTML=gListH();gGo("welcome",0)}
-function gSearch(v){GQ=v;const l=$("gl");if(l){l.innerHTML=gListH();l.scrollTop=0}}
+// The page on the right follows the search: the best match opens beside the list, at the part that holds the word. The list keeps the keyboard.
+function gSearch(v){GQ=v;const l=$("gl"),q=gNorm(v),h=q.length>2?gResults(v)[0]:null;if(h&&h.id!==GCUR||h&&GMODE!=="search")gGo(h.id,"search");if(l){l.innerHTML=gListH();l.scrollTop=0}
+}
+// In a search, the sentence that holds the word stands first on the page.
+function gFound(t){const x=gSnip(t,GQ);return x?`<div class="g-found"><small>In this topic</small>${x}</div>`:""}
 function gEnter(e){
  if(e.key!="Enter"||e.isComposing||!gNorm(GQ))return;
  const first=gResults(GQ)[0];

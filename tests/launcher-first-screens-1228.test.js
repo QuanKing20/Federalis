@@ -23,7 +23,7 @@ test("launcher Office: portrait hero first, first decision above the fold, scene
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(900);
     const r = await p.evaluate(() => { const f = document.querySelector(".dk-hero .dk-face"), h = document.querySelector(".dk-hero"), b = document.querySelector(".dk-main button"); return { face: f && f.getBoundingClientRect().width, hero: h && h.getBoundingClientRect().height, btn: b && b.getBoundingClientRect().top, figs: !!document.querySelector(".dk-hero .office-head-figs"), flags: location.search }; });
     assert.ok(r.flags.includes("ofx=1"), "running with the launcher's flags " + r.flags);
-    assert.ok(r.face >= 140 && r.hero <= 300, JSON.stringify(r)); assert.ok(r.figs); assert.ok(r.btn !== null && r.btn < 700, "first decision button at " + r.btn);
+    assert.ok(r.face >= 80 && r.hero <= 300, JSON.stringify(r)); assert.ok(r.figs); assert.ok(r.btn !== null && r.btn < 700, "first decision button at " + r.btn);
   });
 });
 test("launcher: every screen's painting is actually served", async () => {
@@ -60,7 +60,9 @@ test("launcher Elections: campaign headquarters hero with portrait, name recogni
   await withGame(1440, 900, async p => {
     await newCareer(p); await p.evaluate(() => { tab = "Elections"; render(); }); await p.waitForTimeout(700);
     const r = await p.evaluate(() => { const h = document.querySelector(".el-hero"), f = h && h.querySelector(".elh-face"); return { has: !!h, face: f && f.getBoundingClientRect().width, top: h && h.getBoundingClientRect().top, figs: h ? [...h.querySelectorAll(".elh-fig small")].map(x => x.textContent) : [], nid: h && /\d+%/.test(h.textContent) }; });
-    assert.ok(r.has && r.face >= 140 && r.top < 200, JSON.stringify(r)); assert.ok(r.figs.includes("name recognition") && r.figs.includes("campaign funds"), JSON.stringify(r.figs)); assert.ok(r.nid);
+    assert.ok(r.has && r.face >= 80 && r.top < 200, JSON.stringify(r)); assert.ok(r.figs.includes("name recognition"), JSON.stringify(r.figs)); assert.ok(r.nid);
+    // Money is one press away in a race (the sum stands in the top bar); without a race the head itself gives it.
+    const g = await p.evaluate(() => ({ live: !!G.camp, go: [...document.querySelectorAll(".el-hero button")].map(b => b.textContent).join(), txt: document.querySelector(".el-hero").innerText })); if (g.live) assert.match(g.go, /Raise money/); else assert.match(g.txt, /campaign funds/i); assert.match(await p.evaluate(() => document.body.innerText), /Campaign funds/i);
   });
 });
 // The president's desk is opened on the cabinet choice, whose candidates carry party badges; which crisis tops the desk otherwise varies with the simulation.

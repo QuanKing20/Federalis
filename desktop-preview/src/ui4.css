@@ -3918,3 +3918,34 @@ html body[data-rail="shut"] .shell main.view>#sb-status[role="status"] small:is(
 html body #main-content#main-content .elh-go{display:flex;gap:10px;align-items:center}
 html body #main-content#main-content .elh-go button:not(.s):is(button,#_#_#_){background:#ecc77c!important;border:1px solid #ecc77c!important;color:#231a08!important;font-weight:650}
 html body #main-content#main-content .elh-go button:is(button,#_#_#_){min-height:44px;padding:8px 18px!important;font-size:15px!important;white-space:nowrap}
+/* Goodbye, settings, drafting start, guide search, the question before advancing */
+html body .mn.sb-wait.bye h2{margin-bottom:10px!important}html body .bye .sb-say p{max-width:42ch}html body .bye-go{margin-top:22px}html body .bye-go .big{min-height:48px;padding:10px 24px;font-size:17px}
+html body .mn.set-mn{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start!important;padding:14px 0 14px!important;height:100vh;box-sizing:border-box;overflow:hidden!important}
+html body .mn.set-mn>.back{position:static!important;align-self:flex-start;margin:0 0 10px max(20px,calc(50vw - 620px))!important}
+html body .mn.set-mn>.pane{flex:1 1 auto;min-height:0;max-height:none!important}
+html body #main-content#main-content .dfstart:is(section,#_#_#_){padding:14px 20px 18px!important;max-width:none!important;width:auto!important}
+html body #main-content#main-content .dfstart>p:is(p,#_#_#_){max-width:110ch!important;font-size:15px!important}
+@media(max-height:800px){html body #main-content#main-content[data-screen="Draft"]:has(.dfstart:not(.dfstart-fold)) :is(.desk-institution,.draft-counsel){display:none!important}}
+html body .gi .gi-snip{display:block;font-size:13px;line-height:1.4;color:#c9d2dc;margin-top:4px;white-space:normal}html body .gi .gi-snip mark{background:#ecc77c;color:#1c1608;padding:0 2px;border-radius:2px}
+html body #bar:has(.adv-ask){height:auto!important;flex-wrap:nowrap!important;gap:18px;padding:12px 18px!important;border-top:2px solid #ecc77c!important}
+html body #bar .adv-ask{display:flex;align-items:center;gap:18px;flex:1 1 auto;min-width:0}html body #bar .adv-faces{display:flex;gap:6px;flex:none}html body #bar .adv-faces>*{width:52px!important;height:62px!important;border:2px solid #efe6d3;object-fit:cover}
+html body #bar .adv-t{flex:1 1 auto;min-width:0}html body #bar .adv-t b{display:block;font:500 21px/1.2 "Republic Serif",Georgia,serif;color:#fbf3e0}html body #bar .adv-t p:is(p,#_#_#_){margin:3px 0 0!important;font-size:14px!important;line-height:1.4;color:#d5dbe3!important;white-space:normal!important;overflow:visible!important;max-width:none!important;display:block!important}html body #bar .adv-t p.adv{color:#f0cf95!important}
+html body #bar .adv-go{display:flex;gap:10px;flex:none}
+/* Election night: the buttons stand in the head, beside the count */
+html body .night.nv-a .nva-race{display:flex;align-items:center;gap:22px}html body .night.nv-a .nva-race>div:first-child{flex:1 1 auto;min-width:0}
+html body .night.nv-a .nva-actions:is(.nva-actions,#_#_#_){margin:0!important;flex:none;flex-wrap:nowrap}html body .night.nv-a .nva-actions .nv-btn{min-height:46px;padding:8px 20px;font-size:16px}
+html body .night.nv-a .nva-actions .nv-primary:is(button,#_#_#_){background:#ecc77c!important;border-color:#ecc77c!important;color:#231a08!important}
+@media(max-height:800px){html body .night.nv-a .nva-result-head h3:is(h3,#_#_#_){font-size:clamp(34px,3.6vw,46px)!important;line-height:1.1!important}html body .night.nv-a .nva-result-head .nva-face:is(.nva-face,#_#_#_){width:92px!important;height:92px!important}html body .night.nv-a .nva-map-frame .usmap{max-height:265px}}
+html body .gbd .g-hit:is(tr,p,li,dt),html body .gbd tr.g-hit td{background:#f3dca0!important}
+html body #bar:has(.adv-ask) :is(.when,.dec){display:none!important}html body #bar .adv-t p:is(p,#_#_#_){text-wrap:wrap!important;width:auto!important}
+@media(max-height:800px){html body #main-content#main-content[data-screen="Draft"] .draft-columns:has(.dfstart:not(.dfstart-fold)){margin-top:0!important}html body #main-content#main-content[data-screen="Draft"] .draft-workspace:has(section.dfstart)>.draft-toolbar:is(.draft-toolbar,#_#_#_){display:none!important}html body #main-content#main-content[data-screen="Draft"]:has(section.dfstart)>header.scene:is(.scene,#_#_#_){height:78px!important;min-height:0!important;margin-bottom:8px!important}html body #main-content#main-content[data-screen="Draft"]:has(section.dfstart)>header.scene .cap:is(.cap,#_#_#_){height:78px!important;min-height:0!important;padding-block:12px!important}}
+@media(max-height:680px){html body #main-content#main-content .dfstart-card:is(.dfstart-card,#_#_#_){gap:5px!important;padding:9px 12px!important}html body #main-content#main-content .dfs-chair :is(.pt,img,svg):is(img,svg,.pt,#_#_#_){width:32px!important;height:38px!important}html body #main-content#main-content section.dfstart>p{margin:0 0 4px!important;line-height:1.35!important}html body #main-content#main-content .dfstart-card>button{min-height:32px!important;padding-block:4px!important}}
+html body .night.nv-a .nva-evbar-gap{flex:1 1 auto;background:none}
+html body .night.nv-a .nva-ev-side:has(.nva-face):is(.nva-ev-side,#_#_#_){display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:14px;align-items:center;text-align:left}html body .night.nv-a .nva-ev-side .nva-face:is(.nva-face,#_#_#_){width:72px!important;height:72px!important;grid-row:1/4;grid-column:1}html body .night.nv-a .nva-ev-side:has(.nva-face)>:not(.nva-face){grid-column:2}
+html body .night.nv-a .nva-ev-r:has(.nva-face):is(.nva-ev-side,#_#_#_){grid-template-columns:minmax(0,1fr) 72px;text-align:right}html body .night.nv-a .nva-ev-r .nva-face:is(.nva-face,#_#_#_){grid-column:2}html body .night.nv-a .nva-ev-r:has(.nva-face)>:not(.nva-face){grid-column:1}
+html body .night.nv-a .nva-map-frame .usmap{background:none!important;filter:none}html body .night.nv-a :is(.nva-poll,.nva-close,.nva-personal){font-size:14px!important;color:#e4dccb!important}
+html body .gbd .g-found{margin:0 0 16px;padding:12px 16px;border-left:4px solid #c79a3c;background:#f3e6c4;color:#2a2418}html body .gbd .g-found small{display:block;font-weight:650;color:#6b4a10}html body .gbd .g-found .gi-snip{font-size:17px;line-height:1.45}html body .gbd .g-found mark{background:#ecc77c;color:#1c1608}
+@media(max-width:1400px){html[data-graphics-sprint="1"][data-graphics-sprint="1"] body .gdw:is(.gdw,#_#_#_){width:100vw!important;max-width:none!important;border-radius:0!important}}
+html body #main-content#main-content .draft-editor .draft-actions button:is(button,#_#_#_){min-height:44px}
+html body #main-content#main-content .draft-editor .draft-actions:is(.draft-actions,#_#_#_){align-items:stretch!important}
+html body .night.nv-a .usmap>rect{fill:none!important;stroke:none!important}
