@@ -149,6 +149,8 @@ const courtPortraits=new Map([
  ["bench0040",2,[2,3],2,0,1],
  ["bench0041",0,[6,7],0,1,0],
 ].map(([i,g,sk,hc,gl,fh])=>[i,{i,g,sk,hc,gl,fh,bench:true}]));
+// Keep retired portraits resolvable for existing saves, but never assign them again.
+const courtRetired=new Set(["bench0016","bench0030"]);
 function castBench(C,pending,hold,leaders=false){
  if(!G.ct||!G.ct.sc)return;
  const bench=new Set([...G.ct.sc.S,...G.ct.sc.F]),choices=[];
@@ -156,7 +158,7 @@ function castBench(C,pending,hold,leaders=false){
  for(const [id] of pending){
   if(!ids.has(id)||C.f[id]||C.old[id]||!C.pin[id])continue;
   const m=who(id);if(!m||m.P||!(ageFor(m)>=45))continue;
-  const a=lookOf(m),list=[...courtPortraits.values()].filter(e=>!hold.has(e.i)&&!C.rel[e.i]&&pfCompatible(a,e));
+  const a=lookOf(m),list=[...courtPortraits.values()].filter(e=>!courtRetired.has(e.i)&&!hold.has(e.i)&&!C.rel[e.i]&&pfCompatible(a,e));
   const cost=e=>pfCost(a,e)+pfHash(id,e.i);
   choices.push({id,list:list.sort((x,y)=>cost(x)-cost(y))});
  }
@@ -195,15 +197,18 @@ function castSync(why){const C=G.cast,q=G.n.q,K=castKnown(),ix=pfIdx();
  }
  // Within the same proximity tier, prefer caucus colleagues and then
  // senior members over an arbitrary ID. Only spend uncommitted stock.
+ // Two retired bench sets now draw from ordinary stock on opening day.
+ // Allow one extra opening assignment while retaining at least 100 per presentation.
+ const reserve=q===0&&C.out?castReserve()-1:castReserve();
  const peers=new Map();
- if(castAvail()>=castReserve())for(const [id,t] of pending)if(t==="fill"){
+ if(castAvail()>=reserve)for(const [id,t] of pending)if(t==="fill"){
   const m=who(id);if(m)peers.set(id,{party:m.p===G.me.p?1:0,years:m.yrs||0});
  }
  const peerOrder=(a,b)=>(CAST.rank.get(a)||0)-(CAST.rank.get(b)||0)
   ||(peers.get(b)?.party||0)-(peers.get(a)?.party||0)
   ||(peers.get(b)?.years||0)-(peers.get(a)?.years||0);
  const order=pending.sort((a,b)=>({pin:0,act:1,fill:2}[a[1]])-({pin:0,act:1,fill:2}[b[1]])||(a[1]==='fill'?peerOrder(a[0],b[0]):(options.get(a[0])||0)-(options.get(b[0])||0))||a[0]-b[0]);
- for(const [id,t] of order){if(C.f[id]!=null)continue;const m=who(id);if(!m||m.P)continue;if(t==="fill"){if(castAvail()<castReserve())break;const g=lookOf(m).g,n=castHalf();if(castFree(g,n,hold)<n)continue}if(t==="act"&&!front.has(id)&&!castSpare(m,hold))continue;const f=castPick(m,hold,legN,q,t,K);if(f){C.f[id]=f;hold=castHold()}}
+ for(const [id,t] of order){if(C.f[id]!=null)continue;const m=who(id);if(!m||m.P)continue;if(t==="fill"){if(castAvail()<reserve)break;const g=lookOf(m).g,n=castHalf();if(castFree(g,n,hold)<n)continue}if(t==="act"&&!front.has(id)&&!castSpare(m,hold))continue;const f=castPick(m,hold,legN,q,t,K);if(f){C.f[id]=f;hold=castHold()}}
  for(const f of Object.keys(C.rel))if(q-castGone(f)>CAST.GAP*2)delete C.rel[f];
  return castStats()}
 // After three presidential terms, preserve stock for turnover before

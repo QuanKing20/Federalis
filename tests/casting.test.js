@@ -356,3 +356,22 @@ test("every senior court portrait has its approved source bytes and matching pos
   }
   assert.equal(unique.size,list.length);
 });
+
+test("retired judicial faces stay with saved owners and never enter new assignments", () => {
+  const run = game(20, 0, FLAGS, "GA");
+  const retired = ["bench0016", "bench0030"];
+  const faces = J(run, "G.cast.f");
+  for (const f of retired) assert.ok(!Object.values(faces).includes(f));
+  // Recreate the previous preview with these two portraits already assigned.
+  run("courtRetired.clear(); G.cast=castFresh(); castSync('test')");
+  const old = J(run, "G.cast.f");
+  const saved = run("saveText()");
+  const restored = game(3, 0);
+  assert.ok(restored("loadText("+JSON.stringify(saved)+")"));
+  assert.deepEqual(J(restored, "G.cast.f"), old);
+  for (const f of retired) {
+    const id = Object.keys(old).find(id => old[id] === f);
+    assert.ok(id && faces[id] && faces[id] !== f);
+    assert.equal(restored("pfFile(who("+id+")).slice(0,-1)"), f);
+  }
+});
