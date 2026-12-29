@@ -61,19 +61,19 @@
 #main-content#main-content .chx-d[open]>summary{list-style-type:disclosure-open;margin-bottom:6px}
 
 /* on the desk: ink on cream paper */
-#main-content#main-content .it .chx{background:#fffaf0;border:1px solid #a8935f;box-shadow:0 2px 0 #cbb88a}
-#main-content#main-content .it .chx:hover{border-color:#6b4a12;box-shadow:0 5px 14px #5a431a44;transform:translateY(-1px)}
-#main-content#main-content :is(.it,.dec) .chx:focus-within:has(button:focus-visible){outline:3px solid #8a5a12;outline-offset:2px}
-#main-content#main-content .it .chx>button,#main-content#main-content .it .chx>button:hover{background:transparent!important;color:#2a2418!important}
-#main-content#main-content .it .chx-f,#main-content#main-content .it .chx-q{color:#443a28}
-#main-content#main-content .it :is(.chx-f,.chx-q) :is(span,p,li,small){color:inherit!important}
-#main-content#main-content .it .chx-f b{color:#2a2218!important}
-#main-content#main-content .it .chx-f i{color:#5a4d34!important}
-#main-content#main-content .it .chx-q{border-top:1px solid #8a7a5a55}
-#main-content#main-content :is(.it,.dk-done) .chx-up>.chx-a{color:#1f6b3f!important}
-#main-content#main-content :is(.it,.dk-done) .chx-dn>.chx-a{color:#a32a22!important}
-#main-content#main-content :is(.it,.dk-done) .chx-tie>.chx-a{color:#75490a!important}
-#main-content#main-content :is(.it,.dk-done) .chx-eq>.chx-a{color:#665a3f!important}
+#main-content#main-content :is(.it,.office-ask) .chx{background:#fffaf0;border:1px solid #a8935f;box-shadow:0 2px 0 #cbb88a}
+#main-content#main-content :is(.it,.office-ask) .chx:hover{border-color:#6b4a12;box-shadow:0 5px 14px #5a431a44;transform:translateY(-1px)}
+#main-content#main-content :is(.it,.office-ask,.dec) .chx:focus-within:has(button:focus-visible){outline:3px solid #8a5a12;outline-offset:2px}
+#main-content#main-content :is(.it,.office-ask) .chx>button,#main-content#main-content :is(.it,.office-ask) .chx>button:hover{background:transparent!important;color:#2a2418!important}
+#main-content#main-content :is(.it,.office-ask) .chx-f,#main-content#main-content :is(.it,.office-ask) .chx-q{color:#443a28}
+#main-content#main-content :is(.it,.office-ask) :is(.chx-f,.chx-q) :is(span,p,li,small){color:inherit!important}
+#main-content#main-content :is(.it,.office-ask) .chx-f b{color:#2a2218!important}
+#main-content#main-content :is(.it,.office-ask) .chx-f i{color:#5a4d34!important}
+#main-content#main-content :is(.it,.office-ask) .chx-q{border-top:1px solid #8a7a5a55}
+#main-content#main-content :is(.it,.office-ask,.dk-done) .chx-up>.chx-a{color:#1f6b3f!important}
+#main-content#main-content :is(.it,.office-ask,.dk-done) .chx-dn>.chx-a{color:#a32a22!important}
+#main-content#main-content :is(.it,.office-ask,.dk-done) .chx-tie>.chx-a{color:#75490a!important}
+#main-content#main-content :is(.it,.office-ask,.dk-done) .chx-eq>.chx-a{color:#665a3f!important}
 
 /* in a story: light on dark */
 #main-content#main-content[data-screen="Stories"] .dec .opts>.chx{background:linear-gradient(#223040,#1a2532);border:1px solid #58697c}
@@ -145,3 +145,8 @@ body.rm #main-content#main-content .chr>*{animation:none}
 /* out of office: the choices that do not fit yet are folded */
 #main-content#main-content .ox-more{margin:12px 0 4px;border-top:1px solid #ffffff2e;padding-top:8px}
 #main-content#main-content .ox-more>summary{cursor:pointer;min-height:32px;padding:4px 0;font:600 calc(15px*var(--ts,1))/1.5 var(--go-sans,var(--sans));color:#f2dfae}
+
+/* a story answered on the desk: the same cards as every other choice there, in even rows */
+#main-content#main-content .office-ask .opts:has(>.chx){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:14px 0 0}
+#main-content#main-content .office-ask .opts:has(>.chx)>.chx{max-width:none}
+#main-content#main-content .office-ask .opts:has(>.chx)>button{width:100%;max-width:none;text-align:left}
