@@ -66,13 +66,28 @@ function migrate(x){if(!x||typeof x!="object"||(x.app!=null&&x.app!=="republic")
  if(!bare&&(!Number.isSafeInteger(x.v)||x.v<1))return{err:"That save has no valid version number. Your current game is untouched."};let v=bare?SAVE_VER:x.v;if(v>SAVE_VER)return{err:"That save is from a newer version of the game. Your current game is safe."};
  // A current save already has its institutions; rebuilding them would erase bills, replace retired people or generate a new executive and court.
  if(v===SAVE_VER&&(!Number.isFinite(x.R)||!saveInstitutions(x.G)))return{err:"That save is damaged: some of its records are missing. Your current game is safe."};
+ if(v===SAVE_VER)relinkShared(x.G,x.sh);
  for(;v<SAVE_VER;v++)MIGR[v](x.G);return{G:x.G,R:x.R==null||!Number.isFinite(+x.R)?1:+x.R}}
 function saveInstitutions(g){const rec=o=>!!o&&typeof o=="object"&&!Array.isArray(o);
  if(!g.inst||!g.of||!Array.isArray(g.floor)||!["pool","hq","ct","ex","sx","act","cm","ld","ap"].every(k=>rec(g[k])))return false;
  if(!Object.keys(SIZES).every(id=>Number.isFinite(g.ap[id])))return false;
  return CHALL.every(ch=>ch==="SS"&&!g.sen?.length||g.cm[ch]&&g.ld[ch])}
 let SVWARN=0,SVFAIL=""; // transient UI status, never part of the saved simulation
-const saveText=()=>JSON.stringify({app:"republic",v:SAVE_VER,G,R});
+// JSON writes an object that two parts of the game share (an opponent who also sits in the chamber, a bill's text and its
+// saved version) once per place, so a loaded career used to hold separate copies that drifted apart. The save therefore also
+// lists what was shared: [first place, other place, ...], each place a path of keys. Older saves have no list and older builds ignore it.
+function saveShared(g){const first=new Map(),out=[],path=n=>{const p=[];for(;n.up;n=n.up)p.push(n.k);return p.reverse()};
+ const walk=(o,up,arr)=>{for(const k of Object.keys(o)){const v=o[k];if(!v||typeof v!="object")continue;const f=first.get(v);
+  if(!f){const n={up,k:arr?+k:k,row:null};first.set(v,n);walk(v,n,Array.isArray(v))}
+  else{if(!f.row)out.push(f.row=[path(f)]);f.row.push([...path(up),arr?+k:k])}}};
+ const root={up:null};first.set(g,{up:null,row:null});walk(g,root,false);return out}
+// Rejoin on load, only where the two copies still say the same thing: an edited or already split save keeps both histories.
+function relinkShared(g,rows){if(!Array.isArray(rows))return;
+ const at=p=>{if(!Array.isArray(p)||!p.length)return null;let o=g;for(let i=0;i<p.length-1;i++){if(!o||typeof o!="object"||!Object.hasOwn(o,p[i]))return null;o=o[p[i]]}
+  const k=p[p.length-1];return o&&typeof o=="object"&&Object.hasOwn(o,k)&&o[k]&&typeof o[k]=="object"?{o,k,v:o[k]}:null};
+ for(const r of rows){if(!Array.isArray(r))continue;const a=at(r[0]);if(!a)continue;let t=null;
+  for(let i=1;i<r.length;i++){const b=at(r[i]);if(!b||b.v===a.v)continue;if(t===null)t=JSON.stringify(a.v);if(JSON.stringify(b.v)===t)b.o[b.k]=a.v}}}
+const saveText=()=>JSON.stringify({app:"republic",v:SAVE_VER,G,R,sh:saveShared(G)});
 // loading is transactional: the new game is built and smoke-tested on the side, and the current career is only replaced when everything works
 // A save file is data from outside the game. Beyond the right fields it must have the right SHAPE: every loop over the states, the quarter counter and the office are
 // read as trusted by the rest of the game, so a map with an extra key, a negative or fractional quarter or an array in place of the player is refused here, before it can replace a running career.

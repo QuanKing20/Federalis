@@ -32,6 +32,9 @@ for (const [strategy, st, pt, sd] of [["grassroots", "OH", "D", 338], ["organize
     const split = JSON.stringify(old);
     assert.ok(resumed.run("loadText(__qaData)", split));
     assert.equal(resumed.run(shared), count - 1);
-    assert.ok(resumed.run("saveText()") === split);
+    // The career itself is untouched; the list of shared objects (sh) no longer names the pair that was split.
+    const { sh, ...kept } = JSON.parse(split), { sh: now, ...after } = JSON.parse(resumed.run("saveText()"));
+    assert.ok(JSON.stringify(after) === JSON.stringify(kept));
+    assert.equal(now.length, sh.length - 1);
   });
 }
