@@ -76,6 +76,12 @@ test("a leader's price never sinks a budget that has the votes", () => {
     if (v) { n++; assert.deepEqual(v, [true, false, 0]); } }
   assert.ok(n >= 3, String(n));
 });
+test("when refusing a price would sink the federal budget, the marked button is the one that meets it", () => {
+  let sink = 0, hold = 0; for (let sd = 1; sd <= 8; sd++) for (const r of ["1,1,0", "1,1,1", "0,1,1", "0,0,1"]) { const g = start(2, sd, 1, 'st:"TX",pt:"R"'); const v = J(g, `(()=>{while(G.n.q%4!==2)G.n.q++;G.ex.bd={};G.ex.bud={};bOpen();const B=G.ex.bud;[B.req.edu,B.req.hlt,B.req.inf]=[${r}];bSubmit();if(!B.dem||!B.dem.length)return null;return{i:bGold(),fail:bSnubFx().some(s=>s.y<s.need),ok:B.dem.map((d,i)=>!!(bDemandFx(i)||{}).ok),h:budH()}})()`); if (!v) continue;
+    const send = /<button class="([^"]*)" onclick="bSubmit/.exec(v.h)[1], acc = [...v.h.matchAll(/<button class="([^"]*)" onclick="bAccept/g)].map(x => x[1]);
+    if (v.fail && v.ok.includes(true)) { sink++; assert.equal(send, "s"); assert.equal(acc.filter(c => c === "").length, 1); assert.equal(acc.indexOf(""), v.ok.indexOf(true)); } else { hold++; assert.equal(send, ""); assert.ok(acc.every(c => c === "s")); } }
+  assert.ok(sink >= 1 && hold >= 1, `sink ${sink}, hold ${hold}`);
+});
 test("letters about the old home state's layoffs, homes and hiring do not reach a President; tariffs do", () => {
   const n = (off, sub) => { const g = start(off); E(g, `G.inbox=[];ecnPost("Steel","lab","${sub}",null,"Unemployment in GA climbed. They want the state to act.")`); return J(g, 'G.inbox.filter(i=>i.k==="ecn").map(i=>i.body)'); };
   for (const s of ["lay", "hou", "hot"]) { assert.equal(n(2, s).length, 0, s); assert.equal(n(1, s).length, 1, s); } const t = n(2, "tar"); assert.equal(t.length, 1); assert.doesNotMatch(t[0], /GA|the state/);
