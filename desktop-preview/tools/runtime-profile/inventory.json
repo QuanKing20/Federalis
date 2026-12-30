@@ -4135,7 +4135,7 @@
   "src/save-store.js": "063159f8f64a5171e6ae28178aeee658cd461626e92fa8416badad6ea34971da",
   "src/save-worker.js": "173838c4a8d05604b6f8f497cac5efbcf7ece040add598df20fa0ffa547dac18",
   "src/scenes.js": "e87f317e56238f87a4c297c8186f4ef67b08cb729b0cda25b346ce9a6adab85a",
-  "src/screens.js": "25a34dde59ea9ce1184f5aea30462b7624959419e428b0b0213e166408df475b",
+  "src/screens.js": "35d7d3b9be932f216d06e4b94f8f33e494affb210aa81c514eae5f88d1e007a2",
   "src/session.js": "daf3b83aee022686b379c8922c252f98deb6783969845e971d750a460bc50010",
   "src/sim.js": "16b2b08ebf7ccb583c88d4cb85f61714632d062703762fa78cc0da00e9aff5f4",
   "src/window-fit.css": "5c7fd3522a6842bf76b0d9a275f359e3bc737b4dc2f829e634c4c4008f993777",
@@ -4157,5 +4157,5 @@
   "src/vw-civic.css": "464031f7447349c494d200f89af974bf692ae4b4c59db28e13967230d339ccc6",
   "src/world.js": "2347dc86418efd6bf9f423b2b276a6561f15bfdf9f1715904471b623acb40d18",
   "src/stage.js": "aa82e94e00699bd9ca3b24ccc1219151c6576fadf68694a9f5922bcaad7290f1",
-  "src/stage.css": "1afb7fdbfebd7fa73385b80b53ddd6f6cbe0a8e9802d5293e25154641fcc06ff"
+  "src/stage.css": "364605091fce5d2ad5c98e4e29e8c059817b545455bd6915b3dc60aee737cebf"
 }
