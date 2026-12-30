@@ -171,3 +171,14 @@ test("choosing a National Security Adviser: three people to choose from, no post
     assert.ok(c.n >= 2 && c.rows === 1, JSON.stringify(c)); assert.ok(c.act >= 1, "an answer is in view: " + JSON.stringify(c)); assert.deepEqual(m.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
+
+test("two bills to sign stand side by side with both answers in view, and no empty panel beside them", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30963, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const Q = require("../tools/qa/screens/lib.js"), p = await open(b, game, "office", 0, 1706, 919); await Q.career(p, "governor"); await Q.adv(p, 8); await p.evaluate(() => { G.mm = []; }); await go(p, "Executive");
+    const r = await p.evaluate(() => { const bar = document.querySelector("footer.foot, .foot").getBoundingClientRect().top; return { n: document.querySelectorAll(".xg-sheets>.xg-q").length, plates: [...document.querySelectorAll(".xg-sheets .bst-print")].filter(e => e.offsetWidth).length, ans: [...document.querySelectorAll(".xg-sheets button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar) }; });
+    assert.ok(r.n >= 2, "this career has two bills to sign"); assert.equal(r.plates, 0); assert.ok(r.ans.length >= 4 && r.ans.slice(0, 4).every(Boolean), JSON.stringify(r));
+    await p.setViewportSize({ width: 1138, height: 613 }); await go(p, "Executive");
+    assert.deepEqual(await p.evaluate(() => { const bar = document.querySelector("footer.foot, .foot").getBoundingClientRect().top; return [...document.querySelector(".xg-sheets .sgn").querySelectorAll("button")].filter(e => /^(Sign|Veto)/.test(e.textContent.trim())).map(e => e.getBoundingClientRect().bottom <= bar); }), [true, true], "in a short window the first bill's answers are in view"); assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});
