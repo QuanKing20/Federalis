@@ -4,7 +4,7 @@ const nodeTest = require("node:test"), assert = require("node:assert/strict"), p
 let chromium; try { ({ chromium } = require("playwright")); } catch (e) { }
 const { start } = require("../desktop-preview/tools/runtime-profile/launch.cjs");
 nodeTest("six bills left unsigned in one quarter: one page, all six named, Continue in view at 778x745", { skip: chromium ? false : "playwright is not installed", timeout: 120000 }, async () => {
-  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30987, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 32987, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const p = await b.newPage({ viewport: { width: 778, height: 745 } }), errs = []; p.on("pageerror", e => errs.push(e.message));
     await p.goto(game.origin + "/"); await p.waitForFunction(() => typeof newGame === "function" && typeof MN !== "undefined"); await p.waitForTimeout(400);
