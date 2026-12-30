@@ -31,6 +31,8 @@ ten states, first reelection to the State House, evenly split district:
 
 Same play, safe seat: 20 of 20. Seat that leans to the other party: 5 of 20.
 
+Measured again 2026-12-30 over 80 careers (seeds 500 to 579). The `statesman` script had stopped campaigning in earnest: it counted refused ads as moves, met no voters and never prepared for a debate, and won again in 43 of 80 (54%). With a volunteer drive, meetings and debate preparation, still without paid ads, it won 48 of 80 (60%), within chance of the 65% aimed at. The rule was not changed.
+
 ## Simplifications
 
 - One number for all states and chambers; real advantages differ with staff, pay and term length.
