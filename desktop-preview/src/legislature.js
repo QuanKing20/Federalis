@@ -82,7 +82,9 @@ const LGX = (() => {
   }
   const billsIn = ch => (G.bills || []).filter(b => b.ch === ch);
   const ownBills = st => billsIn(st.ch).filter(b => b.sp.id === 0 && !b.req);
-  const otherBills = st => billsIn(st.ch).filter(b => !(b.sp.id === 0 && !b.req));
+  // What the governor or the President asked for stands first: it is the bill they came to see.
+  const askedFor = b => !!b.req && (G.off === 1 || G.off === 2) && b.lvl === (G.off === 1 ? "S" : "F");
+  const otherBills = st => billsIn(st.ch).filter(b => !(b.sp.id === 0 && !b.req)).sort((a, b) => askedFor(b) - askedFor(a));
   const doneBills = ch => (G.done || []).filter(b => b.org === ch || b.ch === ch);
   const selectedBill = st => {
     const m = modeOf();
@@ -426,6 +428,12 @@ const LGX = (() => {
       }).join("")}</div></section>`;
   }
 
+  // An executive wins votes by calling members (presidency.js lobbyInfo): the calls most likely to move this bill, offered where the count stands. Pure.
+  function callsH(b) {
+    if (typeof lobbyInfo !== "function" || !["committee", "calendar"].includes(b.st)) return "";
+    const L = swingOf(b, b.ch, b.st === "committee", 12).filter(m => !(G.met && G.met[m.id] === G.n.q)).map(m => ({ m, i: lobbyInfo(m, b) })).filter(x => x.i && x.i.gain > 0).sort((x, y) => y.i.gain - x.i.gain).slice(0, 3);
+    return L.length ? `<div class="lgx-calls"><p class="lgx-note">A call from you could win a vote. Members closest to the line:</p>${L.map(({ m }) => { const free = (m.rel || 0) >= 30; return `<button type="button" class="lgx-btn secondary small" ${!free && G.cap < 1 ? `disabled title="Your schedule is full this quarter."` : ""} onclick="talk(${m.id},${b.id});proMeet(${m.id})">Call ${E(m.nm)} (${E(m.p)})${free ? "" : " · 1 slot"}</button>`; }).join(" ")}</div>` : "";
+  }
   function businessList(st, limit) {
     const all = otherBills(st), list = all.filter(b => ["committee", "calendar", "conference"].includes(b.st)).slice(0, limit || 5), more = all.length - list.length;
     // Each chamber may write its own bill under the same name, as in life: say whose version a row is.
@@ -434,10 +442,10 @@ const LGX = (() => {
     return `<div class="lgx-biz-list">${list.map(b => {
       const p = b.st === "calendar" ? projected(b, st.ch) : null;
       return `<article class="lgx-biz-row${modeOf() === "b" + b.id ? " shown" : ""}">
-        <div class="lgx-biz-main"><b>${E(b.t)}</b><small>${E(twin(b) + sponsor(b))}${b.cm ? " · " + E(cmLabel(b)) : ""}</small>${(t => t ? `<p class="lgx-does">${E(t)}</p>` : "")(billSummary(b, st.ch))}</div>
+        <div class="lgx-biz-main"><b>${E(b.t)}</b><small>${askedFor(b) ? `<strong>You asked for this.</strong> Carried by ` : ""}${E((twin(b) + sponsor(b)).replace(askedFor(b) ? " · executive request" : /^$/, ""))}${b.cm ? " · " + E(cmLabel(b)) : ""}</small>${(t => t ? `<p class="lgx-does">${E(t)}</p>` : "")(billSummary(b, st.ch))}</div>
         <span class="lgx-stage s-${E(b.st)}">${E(stageName(b))}</span>
         <div class="lgx-biz-proj">${p ? `<small><b>${p.y}</b> likely Yea, ${p.need} needed${p.u ? ` · ${p.u} undecided` : ""}</small>` : ""}</div>
-        <div class="lgx-biz-acts"><button type="button" class="lgx-btn secondary small" onclick="HM='${modeOf() === "b" + b.id ? "party" : "b" + b.id}';render()" aria-pressed="${modeOf() === "b" + b.id}" aria-label="${modeOf() === "b" + b.id ? "Stop showing the likely votes" : "Show the likely votes"} on ${E(b.t)} in the seating plan">${modeOf() === "b" + b.id ? "Shown on the seats ✓" : "Show likely votes"}</button>${typeof coSignBtn === "function" ? coSignBtn(b) : ""}</div>
+        <div class="lgx-biz-acts"><button type="button" class="lgx-btn secondary small" onclick="HM='${modeOf() === "b" + b.id ? "party" : "b" + b.id}';render()" aria-pressed="${modeOf() === "b" + b.id}" aria-label="${modeOf() === "b" + b.id ? "Stop showing the likely votes" : "Show the likely votes"} on ${E(b.t)} in the seating plan">${modeOf() === "b" + b.id ? "Shown on the seats ✓" : "Show likely votes"}</button>${typeof coSignBtn === "function" ? coSignBtn(b) : ""}</div>${askedFor(b) ? billPathH(b) + callsH(b) : ""}
       </article>`;
     }).join("")}</div>${more > 0 ? `<p class="lgx-note lgx-more">${more} more ${more === 1 ? "is" : "are"} in the full list under “Routine business” below.</p>` : ""}`;
   }

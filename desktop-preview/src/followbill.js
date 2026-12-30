@@ -118,7 +118,7 @@ function fbEnd(b,ch){try{if(!b||b.req||!b.sp||b.sp.id!=0||!b.org||ch==b.org||!b.
  return" "+parts.join(" ")}catch(e){return""}}
 
 // An amendment in plain words, finishing the sentence "would vote for it if ...". The provision is named by what it does, never by the editor's label.
-function fbWords(b,P,a){try{const sm=h0(),p=a.i!=null?P[a.i]:null,low=t=>t.replace(/^./,c=>c.toLowerCase()),prov=p?`the provision to ${low(D(p,sm))}`:"";
+function fbWords(b,P,a){try{const sm=h0(),p=a.i!=null?P[a.i]:null,low=t=>t.replace(/^./,c=>c.toLowerCase()),prov=p?`the provision to ${low(D(p,sm,b.lvl==="F"))}`:"";
  const f=/sc\d+:([.\d]+)/.exec(a.id);
  if(a.kind=="scale")return`${prov} were cut to ${f&&+f[1]==.5?"half":"three-quarters"} of its size`;
  if(a.kind=="means")return`${prov} were limited to households earning under $40,000`;
