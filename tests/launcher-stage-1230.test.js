@@ -463,10 +463,11 @@ test("a settled story leads with what happened, and dates, names and the player'
     await go(p, "History"); const h = await p.evaluate(() => [Math.max(...[...document.querySelectorAll(".cpr-pt")].map(e => e.getBoundingClientRect().bottom)), document.querySelector("#bar").getBoundingClientRect().top, [...document.querySelectorAll(".cpr-mk")].every((e, i, L) => L.every(f => { if (f === e) return true; const T = x => [...x.querySelectorAll("b,.cpr-t")].map(z => z.getBoundingClientRect()); return !T(e).some(a => T(f).some(c => a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1)); }))]);
     assert.ok(h[0] < h[1], `the line ends at ${h[0]}, bar at ${h[1]}`); assert.ok(h[2], "no two milestones write over each other");
     // the race: plans before the calendar in a short window, and room under the buttons in a wide one
-    const q = await open(b, game, "office", 12, 1138, 613); await go(q, "Elections");
+    // the member's own seat is on the ballot this year, whatever quarter that is in this career
+    const q = await open(b, game, "office", 1, 1138, 613); await q.evaluate(() => { for (let i = 0; i < 16 && !(G.off >= 0 && G.camp && !G.camp.dead && inRace(G.camp) && G.camp.yr === NEXTY() && G.n.q % 4 < 2); i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.mm = []; QREP = null; }); await go(q, "Elections");
     const e = await q.evaluate(() => [document.querySelector(".camp-plan .cp-fig").getBoundingClientRect().bottom, document.querySelector("#bar").getBoundingClientRect().top]); assert.ok(e[0] < e[1], `the first plan's gain is in view: ${e}`);
     await q.setViewportSize({ width: 1706, height: 919 }); await go(q, "Elections"); const w = await q.evaluate(() => [document.querySelector(".career-tasks").dataset.n, Math.max(...[...document.querySelectorAll(".camp-plan>button")].slice(0, 3).map(e => e.getBoundingClientRect().bottom)), document.querySelector("#bar").getBoundingClientRect().top]); assert.ok(w[0] < 5 && w[1] <= w[2] - 12, `room for a line that wraps: ${w}`);
     const bar = await q.evaluate(() => { for (let i = 0; i < 6 && !(calendar()[0] && calendar()[0].k === "elect"); i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.mm = []; render(); return [!!(G.camp && inRace(G.camp)), document.querySelector("#bar .nx").textContent]; });
-    assert.ok(bar[0], "still on the ballot"); assert.match(bar[1], /^Next: Your election · Q4 2030/); assert.deepEqual([...p.errs, ...q.errs], []);
+    assert.ok(bar[0], "still on the ballot"); assert.match(bar[1], /^Next: Your election · Q4 20\d\d/); assert.deepEqual([...p.errs, ...q.errs], []);
   } finally { await b.close(); game.server.close(); }
 });
