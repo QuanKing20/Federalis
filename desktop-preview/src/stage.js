@@ -17,7 +17,7 @@ const stgPosterH = (m, lines) => `<aside class="bst-p p-${stgPc(m)}"><div class=
 function stgLead(t, n) { const S = String(t || "").match(/[^]*?[.!?](?=\s+[A-Z“]|$)\s*/g) || [String(t || "")]; return [S.slice(0, n).join("").trim(), S.slice(n).join("").trim()]; }
 
 // A picture for a bill or a law, by what it is about (the drawings of the setup pages, printart.js).
-const STG_ART = [[/school|teach|educat|college|student/i, "teacher"], [/health|hospital|medic|insur/i, "nurse"], [/hous|rent|home/i, "advocate"], [/road|bridge|transit|infrastruct/i, "bridge"], [/famil|child|welfare|veteran|senior/i, "porch"], [/energy|power|permit|construct|build/i, "broker"], [/union|labor/i, "organizer"], [/tariff|factor|manufact|industr/i, "factory"], [/tax|budget|spend|debt/i, "cpa"], [/wage|business|regulat|job/i, "owner"]];
+const STG_ART = [[/tax|budget|spend|debt/i, "cpa"], [/school|teach|educat|college|student/i, "teacher"], [/health|hospital|medic|insur/i, "nurse"], [/hous|rent|home/i, "advocate"], [/road|bridge|transit|infrastruct/i, "bridge"], [/famil|child|welfare|veteran|senior/i, "porch"], [/energy|power|permit|construct|build/i, "broker"], [/union|labor/i, "organizer"], [/tariff|factor|manufact|industr/i, "factory"], [/wage|business|regulat|job/i, "owner"]];
 function stgPrintH(text, name, line, kind) {
   const k = kind || (STG_ART.find(x => x[0].test(text)) || [0, "office"])[1];
   return `<aside class="bst-p bst-print" style="${esc(paVars(G.me && G.me.p))}"><div class="bst-pic">${paArt(k)}</div><div class="bst-n"><b>${esc(name)}</b>${line ? `<em>${esc(line)}</em>` : ""}</div></aside>`;
@@ -48,8 +48,10 @@ function stgPeopleH(T) {
   const where = Math.max(2, Math.min(98, 50 + (m.rel || 0) / 2)), n = (m.mem || []).filter(e => e && e.t).length;
   const claim = /^They are /.test(x.t) ? x.t.replace("They are", m.nm.split(" ")[0] + " is") : x.t === stgUp(rel) ? `${m.nm.split(" ")[0]} is ${rel} toward you` : x.t;
   const mine = my || exec ? [] : G.bills.filter(b => b.sp && b.sp.id == 0 && !b.req && b.ch === ch), b = mine.find(y => y.id == G.foc) || mine[0], free = (m.rel || 0) >= 30;
+  // the newest thing this colleague did or saw is the headline; without one, what you share or dispute
+  const did = x.q && !/^We should/.test(x.q) && x.q.length < 96 ? `${m.nm.split(" ")[0]} ${x.q[0].toLowerCase()}${quoted(x.q).slice(1).replace(/\.$/, "").replace(/\.”$/, "”")}` : "";
   return stgH({ k: "people", scene: "people-hall", lab: "One person to know", poster: stgPosterH(m, [stgPn(stgPc(m)) + (jobSay(m) ? " · " + jobSay(m) : ""), FNAME(m.fac)]),
-    kick: esc(x.k), h: esc(claim), say,
+    kick: esc(x.k), h: esc(did || claim), say: did ? `<p class="bst-lead">${esc(/ is /.test(claim) ? claim : m.nm.split(" ")[0] + ": " + claim.toLowerCase())}.</p>` : say,
     facts: [["In the chamber", esc(role)], ["Where you stand", `<span class="bst-bar" role="img" aria-label="${esc(trustLabel(m.rel || 0))}"><i style="left:${where}%"></i></span><em class="bst-barl"><i>Wary</i><i>Friendly</i></em>${n ? n + (n === 1 ? " dealing" : " dealings") + " so far" : "You have not dealt with each other"}`], ["Wants", esc(stgUp(goal))]],
     ask: "What do you do?",
     acts: [b ? { main: 1, t: `Talk about “${proTitle(b.t)}”`, n: free ? `${first} takes your call. No schedule slot.` : "Uses a schedule slot. Their view of the bill can change.", on: `talk(${m.id},${b.id});proMeet(${m.id})` }

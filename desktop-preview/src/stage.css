@@ -265,6 +265,8 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   & .vs-face{margin-bottom:5px!important}
   & .vs-name{font-size:15px!important;text-align:center;overflow-wrap:anywhere}
   & .vs-c .vs-fig{font-size:26px!important}
+  & .vs-c>:is(.vs-name,small,.vs-fig){width:100%!important;max-width:none!important;text-align:center!important;justify-content:center!important}
+  & .vs-verdict+.vs-bar{margin-top:0}
   & .vs-verdict{font-size:34px!important;margin-bottom:10px!important}
   & .vs-bar{height:22px!important;margin-bottom:8px!important}
   & .vs-note{font-size:14px!important}
@@ -289,3 +291,80 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 /* The person on the stage comes first in every window. */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="People"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .r80-start:has(.bst){display:block!important;order:-3!important;margin-top:0!important}
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bst-story .sty-print svg{display:block;width:100%!important;height:auto!important;aspect-ratio:4/3.9}
+/* Second look: what a fresh reviewer named on each page. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .bst-story{grid-template-rows:auto 1fr}
+  & .bst-story>.bst-p{grid-column:1;grid-row:1}
+  & .bst-story>.bst-t{grid-column:2;grid-row:1/3}
+  & .bst-story>.bst-side{grid-column:1;grid-row:2;padding:16px 2px 0}
+  & .bst-side :is(p,.chx-f){margin:0 0 12px!important;padding:0!important;border:0!important;background:none!important;font:400 16px/1.5 var(--sans)!important;color:#f0e8d8!important}
+  & .bst-side b{color:#ecc77c!important}
+  & .bst-story:not(:has(>.bst-p))>.bst-side{grid-column:1;grid-row:auto}
+  & .bst-story:not(:has(>.bst-p))>.bst-t{grid-column:1;grid-row:auto}
+  & .bst-story header .stamp:not(.res){display:none!important}
+  & .bst-story .opts>.chx{display:flex!important;flex-direction:column!important}
+  & .bst-story .opts>.chx::after{position:static!important;margin:auto 14px 14px!important;padding:10px!important;text-align:center!important;border-radius:6px!important;font:600 16px/1.2 var(--sans)!important;background:#ecc77c!important;border:1px solid #c79a45!important;color:#1d2530!important;transform:none!important;width:auto!important}
+  & .bst-story .opts>.chx:hover::after{background:#f6d892!important}
+  & .bst-story .opts>.chx>button{padding-right:16px!important}
+  & .bst-story .opts>.chx .opt-cost{display:block!important;margin:5px 0 0!important;padding:0!important;border:0!important;background:none!important;text-align:left!important;text-transform:none!important;letter-spacing:0!important;font:600 14px/1.3 var(--sans)!important;color:#7a4d08!important}
+  & .bst-story .opts:has(.opt-cost)>.chx:not(:has(.opt-cost))>.chx-f::before{content:"No slot needed";display:block;margin:0 0 6px;font:600 14px/1.3 var(--sans);color:#5d5947}
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Office"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .it-facts{display:flex;flex-wrap:wrap;gap:12px 30px;margin:14px 0 4px;padding:12px 0 0;border-top:1px solid #b99b5c88}
+  & .it-facts>div{margin:0;min-width:0}
+  & .it-facts dt{margin:0;font:600 13.5px/1.3 var(--sans);color:#7a4d08}
+  & .it-facts dd{margin:2px 0 0;font:600 18px/1.3 var(--sans);color:#1d2530}
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .el-vs{
+  & .vs-face>*{object-position:50% 0!important}
+  & .vs-three{position:relative;height:40px!important;display:flex!important;overflow:hidden}
+  & .vs-three>i{height:100%!important;display:flex!important;align-items:center;justify-content:center;flex:none}
+  & .vs-three>u{left:50%!important}
+  & .vs-three .vs-rest{background:#3a4653!important}
+  & .vs-three .vs-rest em{font:600 15px/1 var(--sans);color:#f3ead6;white-space:nowrap}
+  &:has(.vs-me .pD) .vs-a,&:has(.vs-opp .pD) .vs-b{background:#5b8fc9!important}
+  &:has(.vs-me .pR) .vs-a,&:has(.vs-opp .pR) .vs-b{background:#c9615a!important}
+  &:has(.vs-me .pI) .vs-a,&:has(.vs-opp .pI) .vs-b{background:#8d5a9e!important}
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .cpf-sofar{display:flex;flex-wrap:wrap;gap:10px 44px;margin:20px 0 0!important;padding:14px 0 0!important;border-top:1px solid #ecc77c55}
+  & .cpf-sofar>div{margin:0!important}
+  & .cpf-sofar dt{font:600 14px/1.3 var(--sans);color:#ecc77c;margin:0}
+  & .cpf-sofar dd{font:500 27px/1.2 "Republic Serif",Georgia,serif;color:#fff8e8;margin:3px 0 0}
+  & .cpr-plate{display:block;background:#17375c;padding:10px 14px 12px;text-align:left;line-height:1.2}
+  & .cpr-plate b{display:block;font:500 23px/1.15 "Republic Serif",Georgia,serif;color:#fbf3e0}
+  & .cpr-plate em{display:block;font:400 14px/1.35 var(--sans);color:#f0e8d8;margin-top:3px}
+  & .cpr-badge svg{width:16px;height:16px}
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Laws"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .lw-card>em{display:block!important;margin-top:12px!important;padding:11px!important;text-align:center;border-radius:6px;background:#ecc77c!important;color:#1d2530!important;font:600 16px/1.2 var(--sans)!important;text-decoration:none!important}
+  & .ch67-count:empty{display:none}
+}
+@media(max-width:1300px),(max-height:760px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .vs-three{height:28px!important}
+  & .vs-three .vs-rest em{font-size:13px}
+  & .bst-side :is(p,.chx-f){font-size:13.5px!important;line-height:1.4!important;margin-bottom:8px!important}
+  & .bst-story .opts>.chx::after{padding:7px!important;font-size:14px!important;margin:auto 10px 10px!important}
+  & .cpf-sofar{margin-top:10px!important;padding-top:8px!important;gap:6px 26px}
+  & .cpf-sofar dd{font-size:19px}
+  & .cpf-sofar dt{font-size:13px}
+  & .cpr-plate b{font-size:17px}
+  & .it-facts dd{font-size:15.5px}
+}}
+@media(min-width:1300px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .cpr-poster{display:block!important;align-self:start!important;height:auto!important}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .cpr-poster>:first-child{display:block!important;width:100%!important;height:auto!important}}
+@media(min-width:1400px){
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .el-vs .vs-mid{align-self:start;padding-top:26px}
+  & .el-vs+.el-hero+.rk-phase{position:relative;z-index:2;width:calc(100% - 556px)!important;margin:-128px auto 40px!important;background:none!important;border:0!important;box-shadow:none!important}
+}
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Legislature"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .lgx-seating .lgx-count{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:2px 26px;width:100%!important;max-width:none!important;margin:0 0 2px!important}
+  & .lgx-count>span{display:block!important;min-width:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#dfe5ea!important;font:400 16px/1.4 var(--sans)!important}
+  & .lgx-count>span b{display:inline!important;margin:0 5px 0 0;font:500 26px/1.1 "Republic Serif",Georgia,serif!important;color:#fff8e8!important}
+  & .lgx-count>.y b{color:#8fd3ac!important}
+  & .lgx-count>.n b{color:#eb9d94!important}
+  & .lgx-count p{margin:0!important;flex:0 0 auto;width:auto!important;max-width:none!important}
+  & .lgx-seating .chamber-plan-title{display:none!important}
+}

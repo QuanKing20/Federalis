@@ -78,7 +78,15 @@ const LGX = (() => {
   }
   function modeOf() {
     const m = (typeof HM !== "undefined" && HM) ? HM : "party";
+    if (m === "auto") { const b = nextVote(shownCh()); return b ? "b" + b.id : "party"; }
     return m === "trust" ? "trust" : (String(m).startsWith("b") ? String(m) : "party");
+  }
+  // The question before the chamber: a bill ready for the floor, the player's own first, then the one nearest to the line.
+  const shownCh = () => { try { return state().ch; } catch (e) { return null; } };
+  function nextVote(ch) {
+    const L = ch ? (G.bills || []).filter(b => b.ch === ch && b.st === "calendar") : []; if (!L.length) return null;
+    const own = b => b.sp && b.sp.id === 0 && !b.req ? 0 : 1, far = b => { const p = projected(b, ch); return Math.abs(p.need - p.y); };
+    return L.slice().sort((x, y) => own(x) - own(y) || far(x) - far(y) || x.id - y.id)[0];
   }
   const billsIn = ch => (G.bills || []).filter(b => b.ch === ch);
   const ownBills = st => billsIn(st.ch).filter(b => b.sp.id === 0 && !b.req);
@@ -156,7 +164,7 @@ const LGX = (() => {
   function chamberTabs(st) {
     return `<nav class="lgx-chambers" aria-label="Chambers">${st.all.map(c => {
       const mine = st.my === c, cur = c === st.ch;
-      return `<button type="button" id="lgx-tab-${c}" class="lgx-chamber${cur ? " on" : ""}" aria-pressed="${cur}" aria-label="${E(CHN[c])}${mine ? " · your chamber" : ""}" onclick="CHV='${c}';HM='party';render()">${E(CHN[c])}${mine ? ` <span class="lgx-star" aria-hidden="true">★</span>` : ""}</button>`;
+      return `<button type="button" id="lgx-tab-${c}" class="lgx-chamber${cur ? " on" : ""}" aria-pressed="${cur}" aria-label="${E(CHN[c])}${mine ? " · your chamber" : ""}" onclick="CHV='${c}';HM='auto';render()">${E(CHN[c])}${mine ? ` <span class="lgx-star" aria-hidden="true">★</span>` : ""}</button>`;
     }).join("")}</nav>`;
   }
 
@@ -204,7 +212,7 @@ const LGX = (() => {
   }
   function seatingPanel(st, mode, b) {
     return `<section class="lgx-panel lgx-seating" aria-labelledby="lgx-seating-title">
-      <header class="lgx-panel-head"><h2 id="lgx-seating-title">${b ? "How they would vote: " + E(b.t) : mode === "trust" ? "Who trusts you" : "Who sits here"}</h2><p class="lgx-legend">${legend(st, mode, b)}</p></header>${b ? countLine(b, st.ch) : ""}
+      <header class="lgx-panel-head"><h2 id="lgx-seating-title">${b ? (b.st === "calendar" ? "The next vote: " : "How they would vote: ") + E(b.t) : mode === "trust" ? "Who trusts you" : "Who sits here"}</h2><p class="lgx-legend">${legend(st, mode, b)}</p></header>${b ? countLine(b, st.ch) : ""}
       ${seatingMarkup(st, mode, b)}
       <div class="lgx-plan-bar">${filterSelect(st, mode)}<p class="lgx-note">Click a seat to read about that member.</p></div>
       ${memberFinder(st)}
