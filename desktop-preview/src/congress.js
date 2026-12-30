@@ -698,7 +698,7 @@ function leadBill(ch){const o=oth(ch),h=h0(),M=members(ch),O=o?members(o):[],ld=
  const ex=recentTitles(false),maj=M.filter(m=>!m.P&&m.p==ld.maj),omaj=O.filter(m=>!m.P&&m.p==(G.ld[o]||{}).maj),yes=(X,bb)=>X.length?X.filter(m=>!m.P&&V(m,bb)>0).length/X.length:1,as=maj.find(m=>m.id!==L.id)||L/* counted under another name: a sponsor always votes for their own bill */;let best=null,bs=0;
  for(const c of BL){const need=c[2](h);if(c[4]&&c[4]!="S"||ex.has(c[0])||c[0]==="Wage Uniformity Act"&&!wageUniformityEligible(h)||need<.25||noCut(h,c[3](h)))continue;const P0=liveCut(h,lawfulTax(h,c[3](h)));if(!P0.length)continue;
   // as large as the votes allow: the full bill first, then half of it, then a quarter
-  for(const f of[1,.5,.25]){const P=f==1?P0:narrower(P0,f),b=mkB(c[0],P,{id:as.id,p:ld.maj},h,-1),bb=bv(b,P);if(V(L,bb)<=0||yes(maj,bb)<.5||yes(omaj,bb)<.5)continue; // neither majority brings up a bill most of its own members oppose
+  for(const f of[1,.5,.25]){const P=f==1?P0:narrower(P0,f).map(p=>p.t=="tax"?{...p,d:Math.sign(p.d)*Math.max(.1,Math.round(Math.abs(p.d)*20)/20)}:p)/* a real rate, in steps of a twentieth of a point */,b=mkB(c[0],P,{id:as.id,p:ld.maj},h,-1),bb=bv(b,P);if(V(L,bb)<=0||yes(maj,bb)<.5||yes(omaj,bb)<.5)continue; // neither majority brings up a bill most of its own members oppose
    const n=Math.min(yes(M,bb),yes(O,bb));if(n<=.52)continue;const z=Math.min(n,.65)+.1*need+.05*f;if(z>bs){bs=z;best={c,P}}break}}
  if(!best)return null;const bb=bv(mkB(best.c[0],best.P,{id:as.id,p:ld.maj},h,-1),best.P),busy=new Set(G.bills.map(b=>b.sp.id)),sp=maj.filter(m=>!busy.has(m.id)).map(m=>[V(m,bb)+.5*m.amb,m]).sort((x,y)=>y[0]-x[0]||x[1].id-y[1].id)[0];
  return sp?mkB(best.c[0],best.P,{id:sp[1].id,p:sp[1].p},h,-1):null}
