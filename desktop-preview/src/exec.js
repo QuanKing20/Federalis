@@ -34,10 +34,13 @@ function exInit(){const E=G.ex=G.ex||{ag:{F:[],S:[]},ord:[],oid:1,em:{},dis:[],n
 // Before this, every department stood at 90 to 98 of 100 within about ten years, whoever ran it. Real scores for the federal government stayed between 63 and 72 from 1999 to 2025
 // while its spending grew several times over (docs/research/department-performance.md).
 const AGUSED=.08,AGMOST=.15,agNew=a=>AGMOST*Math.tanh(((a.bud||1)-(a.ub??1))/AGMOST);
+// A shutdown is over within the quarter (the longest on record is 76 days), the people sent home come back with back pay, and a year later the public's score for federal services is one or two
+// points lower (docs/research/department-performance.md, "Shutdowns"). It used to last two to four quarters and leave every department near 35 of 100 for years.
+const SDHIT={stf:3,bk:2,perf:6};
+function sdStart(l,npc){G.ex.sd={q:G.n.q,l,end:G.n.q,...(npc?{npc:1}:{})};for(const a of ags(l)){a.stf=Math.max(15,a.stf-SDHIT.stf);a.bk=Math.min(40,a.bk+SDHIT.bk);a.perf=Math.max(5,a.perf-SDHIT.perf)}exFx()}
 function agBud(l,a){if(!CATS[a.iss])return 1;const s=h0(),b=s.b[a.iss]||1;let d=0;for(const L of s.laws||[]){if(L.st!="active"||/^\[Federal/.test(L.title)!=(l=="F"))continue;for(const it of L.items)if(it.st=="active"&&it.p.t=="sp"&&it.p.k==a.iss)d+=it.p.d}return cl(1+d/b,.4,2)}
 function agStep(l,a){const h=headOf(a),c=chief(l),bud=agBud(l,a);a.bud=bud;a.ub=(a.ub??1)+AGUSED*(bud-(a.ub??1));const nw=agNew(a),cmp=h?h.cmp??.5:.35,al=h?1-Math.min(1,Math.abs(h.ideo-c.ideo)/1.6):.5;
  const ts=cl(60+nw*220+(a.hx||0),15,100);a.stf+=.22*(ts-a.stf);a.hx*=.85;
- const sdw=sdOn(l)?1:0;if(sdw){a.stf=Math.max(15,a.stf-9);a.bk=Math.min(40,a.bk+6);a.perf=Math.max(5,a.perf-8)}
  a.mor=cl(a.mor+.18*((50+20*al+(h?0:-16)+(a.stf>55?4:-8)-(a.ov||0)*4)-a.mor),0,100);a.bk=cl(a.bk+(a.stf<50?(50-a.stf)*.12:-(a.stf-50)*.1),0,40);
  a.perf+=.3*(perfTarget(a,cmp)-a.perf);a.err=cl(a.err+.15*((h?(1-h.int)*.7:.5)+(a.mor<35?.2:0)+(a.ov||0)*.1-a.err),0,1);a.ov=Math.max(0,(a.ov||0)-.05)}
 const perfTarget=(a,cmp)=>cl(20+36*cmp+.25*a.stf+.18*a.mor+agNew(a)*60-a.bk*.5,5,98);
@@ -513,7 +516,7 @@ function bEnact(neg,say){const B=G.ex.bud,l=B.l,E=G.ex;E.bd=E.bd||{};if(E.bd[l+B
  B.st="done";B.out="passed";budDone(`Your FY${B.fy} budget passed.`);const ch=chief(l);news(`FY${B.fy} budget ${neg?"passes after negotiation":"passes"}`,`${chN(l)} ${ch.nm}’s budget: ${BAREA.filter(k=>B.req[k]).map(k=>`${CATS[k]} ${B.req[k]>0?"+":"−"}${Math.abs(B.req[k]*4)}%`).join(", ")||"no changes"}.${G.n.q%4>=1?" It takes effect immediately.":""}`,undefined,ch);
  if(ch.P){pub("budget",neg?.5:.9,"Your budget passed");for(const d of G.dl||[])if(plMine(d)&&B.req[d.iss]>0)d.bud=G.n.q}for(const k of BAREA)if(B.req[k]>0){const g=AGG[k];G.grp[g].rel=cl(G.grp[g].rel+B.req[k]*1.5,-100,100)}else if(B.req[k]<0)G.grp[AGG[k]].rel=cl(G.grp[AGG[k]].rel+B.req[k]*2,-100,100);if(say)msg=`Your FY${B.fy} budget passed${neg?" after negotiation":""}: ${BAREA.filter(k=>B.req[k]).map(k=>`${CATS[k]} ${B.req[k]>0?"+":"−"}${Math.abs(B.req[k]*4)}%`).join(", ")||"no changes"}. It is law and spending changes with it.`;render()}
 function bAuto(){const B=G.ex.bud;if(!B||B.st=="done"||B.fy!=2027+Math.floor(G.n.q/4))return;const t=bTally();if(t.ok&&(B.l!=="F"||B.rd))return bEnact(1);B.st="done";B.out="stalled";budDone("No budget passed before the new year.");G.ex.bd=G.ex.bd||{};G.ex.bd[B.l+B.fy]=1;const opp=(G.ld[lowerOf(B.l)]||{}).maj!=chief(B.l).p;
- if(opp&&rnd()<.4){G.ex.sd={q:G.n.q,l:B.l};for(const a of ags(B.l))a.mor=Math.max(0,a.mor-10);pub("budget",B.l==="F"?-1:-2.5,"A budget impasse shut down parts of government");news("Government shutdown",`No budget was passed. Non-essential services in the ${lvN(B.l)} government are suspended until a deal is reached.`)}
+ if(opp&&rnd()<.4){sdStart(B.l);for(const a of ags(B.l))a.mor=Math.max(0,a.mor-10);pub("budget",B.l==="F"?-1:-2.5,"A budget impasse shut down parts of government");news("Government shutdown",`No budget was passed. Non-essential services in the ${lvN(B.l)} government are suspended until a deal is reached.`)}
  else{pub("budget",B.l==="F"?-.15:-.6,"Your budget stalled; programs continue at last year’s levels");news("Budget stalls; programs continue at last year’s levels","A stopgap measure kept government open.")}}
 // ---- emergencies expire; the legislature must extend them
 // ---- impeachment (U.S. Const. Art. I sec. 2 cl. 5, sec. 3 cl. 6-7, Art. II sec. 4; state constitutions differ, all treated alike): the lower chamber impeaches by majority, the upper chamber tries the case and convicts
@@ -583,7 +586,7 @@ function exAddress(){const E=G.ex,q=G.n.q,l=exLv();if(!l||q%4!=0||q<1||(E.adrQ||
  post("exec",{key:"adr"+q,sub:"adr",l,t:`The annual address`,body:`It is time for your annual address to ${l=="F"?"Congress and the country":"the legislature and the state"}. You can make one issue the priority of the year. It will draw attention and pressure to it, and the press will check next year what you actually did about it.`,why:"Naming a priority costs a slot and draws public attention to the issue; members hear from their voters. A priority you neglect is held against you a year later. Choosing none keeps your options open.",opts:[...ks.map(k=>({id:"k:"+k,l:`Make ${CATS[k]} the priority of the year (1 slot)${(G.plat||[]).includes(k)?" · on your platform":""}`})),{id:"none",l:"Give a general report"}],dl:2,pri:3})}
 // Briefings written for another level of government (a governor's items after winning the Presidency) used to stay open until clicked.
 function exStale(){const l=exLv();for(const it of G.inbox||[]){if(it.k!="exec"||it.st!="open"||it.sub==="cvote"||it.sub==="ctarg")continue;const m=exMessageLevel(it);if(!l||m&&m!==l){it.st="expired";it.res="You no longer hold that office; the matter passed to your successor.";it.end=G.n.q}}}
-function exTick(){if(!G.ex)exInit();const E=G.ex,q=G.n.q;exTransition();exExpire();exStale();if(typeof slTick=="function")slTick();
+function exTick(){if(!G.ex)exInit();const E=G.ex,q=G.n.q;exTransition();exExpire();exStale();if(E.sd&&q>E.sd.q){E.sd.end=E.sd.q;sdBackPay();E.sd=null}if(typeof slTick=="function")slTick();
  for(const l of["F","S"])for(const a of E.ag[l]){agStep(l,a);const h=headOf(a);
      if(!h&&!E.nom.some(n=>n.l==l&&n.ag==a.id&&(n.st=="pick"||n.st=="vote"))&&q-(a.lq==null?-99:a.lq)>=2){if(chief(l).P)openNom(l,a);else npcAppoint(l,a)}
   else if(h&&(a.mor<25||relOf(h)<=-6&&a.mor<45)&&rnd()<.3)exLeave(l,a,a.mor<25?"has lost its sense of purpose":"no longer feels heard by the "+chN(l).toLowerCase())}
@@ -594,4 +597,4 @@ function exTick(){if(!G.ex)exInit();const E=G.ex,q=G.n.q;exTransition();exExpire
  exCr();for(const l of["F","S"])if(!chief(l).P&&rnd()<.07)npcOrder(l);
  exProbes();exOutbreak();if(exLv())exBrief();if(exLv())exAddress();
  if(exLv()&&q%4==2)bOpen();if(q%4==2&&!exLv()){const l=chief("S"),bh=[`Governor ${l.nm} unveils a budget for FY${fyOf()}`,`${l.nm} proposes a FY${fyOf()} budget`,`Budget season opens: ${l.nm} sends a FY${fyOf()} plan to the legislature`][q%3];news(bh,`The ${l.p=="D"?"Democratic":"Republican"} governor asks the legislature for ${l.p=="D"?"higher spending on health, schools and welfare":"restraint and lower taxes"}.`)}
- if(G.ex.bud&&G.ex.bud.st!="done"&&q%4==0)bAuto();if(G.ex.sd&&q>(G.ex.sd.end!=null?G.ex.sd.end:G.ex.sd.q+1)){sdBackPay();G.ex.sd=null}}
+ if(G.ex.bud&&G.ex.bud.st!="done"&&q%4==0)bAuto();}
