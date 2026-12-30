@@ -244,7 +244,7 @@ function xmPick(id, go) { XGV.post = id; XGV.row = "cab"; render(); if (go) { co
 function xgRowTog(e, k) { e.preventDefault(); const d = e.currentTarget.parentElement; XGV.row = d.open ? "" : k; const top = d.getBoundingClientRect().top; render(); const n = document.querySelector(`.xg-r details[data-k="${k}"]`); if (n) { const s = n.querySelector("summary"); if (s) s.focus({ preventScroll: true }); window.scrollBy(0, n.getBoundingClientRect().top - top); } }
 function xgA(X) {
   const { l, show, rows } = X, E = X.E;
-  const avg = Math.round(rows.reduce((s, r) => s + r.a.perf, 0) / rows.length);
+  const avg = Math.round(rows.reduce((s, r) => s + r.a.perf, 0) / rows.length), low = rows.reduce((m, r) => r.a.perf < m.a.perf ? r : m, rows[0]);
   const queue = l ? xgMatters(X) : "";
   const cab = `<section class="xg-sec" aria-labelledby="xga-c"><div class="xg-sh"><h3 id="xga-c">${l ? "Your cabinet" : "The cabinet"}</h3><small>Average performance ${avg} of 100</small></div>${xgCabTable(X)}</section>`;
   const nOrd = xgOrdersActive(X), nPr = X.probes.length;
@@ -253,7 +253,7 @@ function xgA(X) {
     ${xgAcc(X, "bud", "Plan the budget", xgBudgetHint(X), xgBudgetOpen(X) ? budH : null)}
     ${xgAcc(X, "ord", "Sign an executive order", `Takes 1 slot${nOrd ? ` · ${nOrd} in force` : ""}`, () => ordCatH(l) + (X.E.ord.length ? `<h4 class="xm-sub">Orders in force and recent ones</h4>` + ordsH() : ""))}
     ${nPr ? xgAcc(X, "prb", "Under investigation", `${nPr} inquir${nPr === 1 ? "y" : "ies"}`, () => probesH()) : ""}</section>`
-    : `<section class="xg-sec xg-levers"><div class="xg-sh"><h3>Executive orders</h3></div>${xgSafe("Orders in force", ordsH)}${nPr ? xgSafe("Investigations", probesH) : ""}</section>${G.off === 0 || G.off > 2 ? `<section class="xg-sec xg-from"><div class="xg-sh"><h3>What you can do from here</h3></div><div class="xg-from-b"><button type="button" onclick="tab='Draft';render()">Draft a bill for a department</button><button type="button" class="s" onclick="openPro(${+X.chief.id})">Open ${show === "F" ? "the President" : "the governor"}’s file</button></div></section>` : ""}`;
+    : `<section class="xg-sec xg-levers"><div class="xg-sh"><h3>Executive orders</h3></div>${xgSafe("Orders in force", ordsH)}${nPr ? xgSafe("Investigations", probesH) : ""}</section>${G.off === 0 || G.off > 2 ? `<section class="xg-sec xg-from"><div class="xg-sh"><h3>${low.a.perf<avg-1?`${xgE(low.dept)} is the weakest department, at ${Math.round(low.a.perf)} of 100.`:"The departments are doing about equally well."}</h3><p>${show==="F"?"The President":"The governor"} ${low.a.perf<avg-1?"picks its head. You vote on its money.":"picks their heads. You vote on their money."}</p></div><div class="xg-from-b"><button type="button" onclick="tab='Draft';render()">Draft a bill for a department</button><button type="button" class="s" onclick="openPro(${+X.chief.id})">Open ${show === "F" ? "the President" : "the governor"}’s file</button></div></section>` : ""}`;
   return `<div class="xg xg-a" data-xg="a">${xgHero(X)}<div class="xg-wrap"><div class="xg-main">${queue}${cab}</div><div class="xg-side">${levers}</div></div>${xgSwitch()}</div>`;
 }
 

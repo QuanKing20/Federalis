@@ -519,6 +519,9 @@ function cpMapH(play, opt) {
 
 // Where one state stands among the others, counted from the nearer end: "12th lowest of 50", never "39th highest" on one page and "12th lowest" on another. Equal values everywhere have no rank.
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+// Better or worse than the average state, with the same margin for "about average" as the Nation page (6% of the spread).
+function stTone(key, me, good) { const v = Object.values(G.S).map(s => s[key]).filter(Number.isFinite), a = v.reduce((x, y) => x + y, 0) / v.length, sp = Math.max(...v) - Math.min(...v);
+  return Math.abs(me - a) < sp * .06 ? "n" : (me - a) * good > 0 ? "g" : "b"; }
 function stRankSay(v, me) {
   const v2 = v.filter(Number.isFinite), up = v2.filter(x => x > me + 1e-9).length + 1, dn = v2.filter(x => x < me - 1e-9).length + 1;
   return up === 1 && dn === 1 ? "the same in every state" : `${Math.min(up, dn) === 1 ? "" : nth(Math.min(up, dn)) + " "}${dn <= up ? "lowest" : "highest"} of ${v2.length}`;
@@ -710,7 +713,7 @@ function cpEconH() {
   const at = ECIS === sub && ECI >= 0 && ECI < S.T.length ? ECI : cpEconPick(S.T);
   const tiles = S.T.map(([l, v, say, good, span, , , key], k) => {
     const now = v[v.length - 1], d = v.length > 1 ? now - v[v.length - 2] : 0, step = say(now).replace(/[\d.]+/, f1(Math.abs(d))).replace(/^−/, "").replace("%", " points");
-    const dir = Math.abs(d) < 0.05 ? "flat" : d > 0 ? "up" : "down", tone = !good || dir == "flat" ? "n" : (d * good > 0 ? "g" : "b");
+    const dir = Math.abs(d) < 0.05 ? "flat" : d > 0 ? "up" : "down", tone = v.length < 2 && key && sub === "st" ? stTone(key, now, good || -1) : !good || dir == "flat" ? "n" : (d * good > 0 ? "g" : "b");
     return `<button type="button" class="cp-tile cp-t-${tone}${k == at ? " on" : ""}" aria-pressed="${k == at}" onclick="ECIS='${sub}';cpEconSet(${k})"><span class="cp-tl-l">${l}</span><b>${say(now)}</b><span class="cp-tl-d">${sub === "fed" ? "of the economy" + (v.length < 2 ? "" : ". ") : ""}${v.length < 2 ? (key ? stRankSay(Object.values(G.S).map(s => s[key]), now).replace(/^[a-z]/, c => c.toUpperCase()) : "") : dir == "flat" ? "About the same" : `<span aria-label="${dir == "up" ? "Up" : "Down"} ${step} since last quarter">${dir == "up" ? "▲" : "▼"} ${step}</span>`}</span></button>`;
   }).join("");
   const side = sub === "fed" ? fiscalBalanceH(G.F.rev.tot, G.F.out.tot, G.F.gdp) : cpValMapH(k => G.S[k].u, v => f1(v) + "%", "Unemployment by state", "Unemployment rate by state.");

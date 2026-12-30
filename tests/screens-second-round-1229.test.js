@@ -80,7 +80,7 @@ test("a nominee likely to be rejected has a quiet button whose words can be read
 });
 test("a legislator with no bill is told to write one, and that button alone is gold", { skip, timeout: 60000 }, async () => {
   await career(); await go("Office"); assert.equal(await p.locator(".dk-clear h3").textContent(), "Write your first bill.");
-  assert.deepEqual(await p.locator(".dk-powers button:not(.s) b").allTextContents(), ["Draft a bill"]);
+  assert.deepEqual(await p.locator(".dk-powers button:not(.s) b").allTextContents(), ["Start with this bill"]);
 });
 test("every picture ends above the first panel and reaches the window's edge; no box is drawn over it", { skip, timeout: 60000 }, async () => {
   await career(); await p.setViewportSize({ width: 1706, height: 919 });
@@ -110,4 +110,14 @@ test("Energy says what the average state has, an empty docket shows no row of ze
   assert.deepEqual(await p.evaluate(() => [G.ct.cs.length, document.querySelectorAll(".court-docket .court-stages").length]), [0, 0]);
   await p.evaluate(() => { tab = "News"; render(); });
   assert.equal(await p.evaluate(() => !!document.querySelector(".pd-col .mp-brief") && document.querySelectorAll(".mp-brief").length === 1), true);
+});
+test("first pages open with something to do: a checked bill, three people, the weakest department, signatures so far", { skip, timeout: 90000 }, async () => {
+  await career(); await p.setViewportSize({ width: 1706, height: 919 }); await go("Office");
+  const o = await p.evaluate(() => { const x = starterIdeas()[0]; return { want: [x.text, `${x.yy} of ${x.tot} would vote Yea today`], got: [document.querySelector(".dk-idea").textContent, document.querySelector(".dk-votes span").textContent], pass: x.yy * 2 > x.tot, text: x.text }; });
+  assert.ok(o.pass); assert.deepEqual(o.got, o.want);
+  await p.locator(".dk-one button").click(); await p.waitForTimeout(300); assert.deepEqual(await p.evaluate(() => [tab, TXT]), ["Draft", o.text]);
+  await go("Executive"); const e = await p.evaluate(() => { const L = ags("S").map(a => [Math.round(a.perf), (AGD.find(x => x[0] === a.id) || [])[1]]).sort((a, b) => a[0] - b[0]); return [document.querySelector(".xg-from h3").textContent, L[0]]; });
+  assert.ok(e[0].startsWith(e[1][1]) && e[0].includes(e[1][0] + " of 100"), JSON.stringify(e));
+  await go("Stories"); assert.equal(await p.locator(".sty-first h3").textContent(), "Start with these three people"); assert.equal(await p.locator(".sty-meet button").count(), 3);
+  await go("Elections"); assert.equal(await p.evaluate(() => { const h = document.querySelector(".rkv > .el-hero"); return h ? getComputedStyle(h).backdropFilter : "none"; }), "none", "the drawing behind the head is not blurred");
 });

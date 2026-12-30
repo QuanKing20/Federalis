@@ -15,17 +15,18 @@ async function open(browser, q = "") {
 
 async function go(tab,q){const browser=await chromium.launch({args:["--allow-file-access-from-files"]});const p=await open(browser,q);await p.evaluate(t=>{tab=t;render();},tab);await p.waitForTimeout(500);return [browser,p];}
 // Economy, Energy and Justice: since 2026-12-29 the title shares one line with the page buttons and the verdict below is the large heading (the "Life before politics" standard).
-test("every main screen uses the same banner: painted pages are compact (Press is a thin strip), others about 200px, titles 40px or larger", async () => {
+// Since 2026-12-30 one title size for every page, on the same dark ground; the drawing stands in its own band at the right.
+test("every main screen uses the same banner: one title size, a compact head, no page with a tall painting", async () => {
   const [b, p] = await go("People");
   try {
-    // State and Chamber took the compact head of the every-screen rework (title beside the page buttons, no tall painting), like Economy, Energy and Justice before them.
-    const bad = [];
+    const bad = [], sizes = {};
     for (const t of ["People", "Draft", "Laws", "State", "News", "Courts", "Justice", "Economy", "Energy", "History", "Legislature"]) {
       await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(350);
-      const r = await p.evaluate(() => { const v = document.querySelector("main.view"), h = v.querySelector("header.scene,header.economic-mast,header.cir-mast"); if (!h) return null; const T = h.querySelector("h1,h2"); return { h: h.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(T).fontSize) }; });
-      if (!r || r.h < (["Economy", "Energy", "Justice"].includes(t) ? 34 : ["News", "History", "Courts"].includes(t) ? 40 : t === "State" ? 45 : t === "Legislature" ? 85 : 110) || r.h > 230 || r.fs < (["Economy", "Energy", "Justice", "State", "Legislature"].includes(t) ? 30 : t === "News" ? 20 : 40)) bad.push(t + ":" + JSON.stringify(r));
+      const r = await p.evaluate(() => { const h = document.querySelector("main.view").querySelector("header.scene,header.economic-mast,header.cir-mast"); if (!h) return null; const T = h.querySelector("h1,h2"); return { h: h.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(T).fontSize) }; });
+      if (!r || r.h < 34 || r.h > 150) bad.push(t + ":" + JSON.stringify(r)); else sizes[t] = r.fs;
     }
     assert.deepEqual(bad, [], "banners differ: " + bad.join("; "));
+    assert.equal(new Set(Object.values(sizes)).size, 1, "one title size: " + JSON.stringify(sizes)); assert.ok(sizes.People >= 28);
   } finally { await b.close(); }
 });
 test("Office: the room is the page background, decisions are papers, figures are new facts, the district has a map", async () => {
