@@ -67,10 +67,10 @@ const SESS = hn => {
 test("the session clock kills a bill that never had a hearing", () => {
   const r = SESS(0);
   assert.equal(r.st, "dead");
-  assert.match(r.why, /session ended with the bill still in the .* Committee without a hearing/);
+  assert.match(r.why, /session ended before the bill became law: it was in the .* Committee of the .* without a hearing/);
 });
-test("a bill that already had its hearing is carried through the end-of-session rush", () => {
-  assert.notEqual(SESS(1).st, "dead");
+test("a bill that had its hearing dies with a two-year legislature too", () => {
+  const r = SESS(1); assert.equal(r.st, "dead"); assert.match(r.why, /ended before the bill became law/); assert.doesNotMatch(r.why, /without a hearing/);
 });
 // The notice used to be written before the committee acted, so the quarter a hearing was held it still said none had been scheduled.
 test("no 'has not scheduled a hearing' notice while a hearing is set, or in the quarter it is held", () => {
@@ -83,7 +83,7 @@ test("no 'has not scheduled a hearing' notice while a hearing is set, or in the 
   assert.ok(set.hd > set.q, "a hearing was set"); assert.equal(set.n, 0, "no notice when one was just set: " + set.why);
   assert.equal(none.n, 1, "a bill the chair refuses is still warned about"); assert.match(none.why, /declined to schedule a hearing/);
 });
-// A bill carried over a session boundary because it had just moved was told it had a whole new session left, and died the next quarter.
+// The number of quarters a player is told is the number they get, in two-year and one-year sessions.
 test("the quarters left agree with the quarter the clock kills the bill, whenever it was filed and last moved", () => {
   const g = load(); g.run('newGame({st:"OH",pt:"D",sd:21,nm:"Left QA",start:"office",age:40});G.intro=0;MN.on=0;render=function(){}');
   const r = SC(g, `(()=>{const bad=[];let n=0;for(const st of ["OH","FL","NJ"]){G.home=st;for(let qn=1;qn<=9;qn++)for(let lm=qn;lm<=qn+9;lm++)for(let q=lm;q<=lm+3;q++){const b={lvl:"S",qn,lm};

@@ -23,3 +23,5 @@ Every real step still happens (committee, both chambers, governor). A bill nobod
 **Measured after** (same bot, seeds 5-16, OH Democrat): law at quarter 7 or 8 in 6 of 12 where it was 9 (the rest 12-15 or dead); the bill passes the State House in about quarter 4. PA Republican (minority): 6 in 10 of 12, was 9. Unchanged controls: friendly states stay at 6.
 
 **First chamber passage.** The first time the player's own bill passes its first chamber the game records a milestone ("Your first bill passed the State House") and shows a moment, so the first-year win is visible before it becomes law.
+
+**Since 2026-12-30** the same-day markup (60% of the committee in favor, and the sponsor has pressed the bill) applies to every bill of the player's, not only the first. A safe count in the second chamber is voted on at once, and an executive who would sign does so on arrival. An ordinary starter bill now becomes law in 5 quarters instead of 7, and in a friendly state in 3 instead of 4 (24 careers, 8 states). See [bill-pace.md](bill-pace.md).

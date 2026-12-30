@@ -12,7 +12,7 @@ function setup(st, sd) {
   return g;
 }
 // The committee's report gives a bill a push that fades. Here it has faded before the leader ever gave a date, which is when nobody pressing matters.
-const quiet = g => { g.run("{const b=G.bills.find(x=>x.id==B.id);if(b&&b.st=='calendar'&&!b.fv){b.att=0;b.pq=null}}"); g.run("tick()"); };
+const quiet = g => { g.run("{const b=G.bills.find(x=>x.id==B.id);if(b&&b.st=='calendar'){b.fv=0;b.sched=0;b.att=0;b.pq=null}}"); g.run("tick()"); };
 const state = g => J(g, `(()=>{const b=G.bills.find(x=>x.id==B.id)||G.done.find(x=>x.id==B.id);const it=G.inbox.find(i=>i.k=="chair"&&i.st=="open"&&i.bill==B.id&&/floor vote/.test(i.t));return {q:G.n.q,st:b&&b.st,ch:b&&b.ch,cal:b&&b.cal,it:it&&{id:it.id,t:it.t,body:it.body,opts:it.opts.map(o=>o.l),mid:it.mid}}})()`);
 test("an unpressed bill on the floor calendar gets a desk notice naming the leader, and meeting the leader schedules it", () => {
   for (const [st, sd] of [["CA", 92], ["NY", 93]]) {
