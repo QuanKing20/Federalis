@@ -56,3 +56,10 @@ test("a grudge is told from the speaker's side, and residents count time in year
   assert.equal(g.run('chFirst("stood by them during the ethics probe")'), "you stood by me during the ethics probe");
   assert.deepEqual(J(g, "[1,2,3,4,6,8,9,13].map(spanQ)"), ["three months", "six months", "nine months", "a year", "more than a year", "two years", "more than two years", "more than three years"]);
 });
+test("a dam or a levee protects homes and carries no traffic; a bridge carries traffic", () => {
+  const seen = new Set();
+  for (let sd = 1; sd < 14; sd++) { const g = newGame("OH", "D", sd); g.run("render=()=>{};MN.on=0;G.intro=0");
+    const r = J(g, `(()=>{const s=sxRng(()=>STY.inf.mk("OH")),a=sxCover,L=[];const w=infWet(s.d.nm);sxCover=(z,h,b)=>{L.push(h+" "+b)};const R=rnd;try{rnd=()=>0;s.t0=G.n.q-1;STY.inf.step(s)}finally{sxCover=a;rnd=R}return{nm:s.d.nm,w,why:s.why,L:L.join(" ")}})()`);
+    seen.add(r.w); assert.equal(/Dam|Levee/.test(r.nm), r.w); if (r.w) { assert.match(r.why, /protects about \d+,000 homes/); assert.doesNotMatch(r.why + r.L, /vehicles|Traffic|reroute/); } else assert.match(r.why, /vehicles a day/); assert.match(r.L, r.w ? /homes and shops downstream/ : /Traffic and freight reroute/); }
+  assert.equal(seen.size, 2);
+});
