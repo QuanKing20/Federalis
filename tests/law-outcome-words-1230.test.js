@@ -19,3 +19,6 @@ test("a state that is out of savings shows what it owes, never a negative amount
   const g = newGame("WI", "D", 47), page = r => g.run(`h0().res=${r};ecState()`);
   assert.match(page(-46), /Has unpaid bills of<\/span><b>\$46/); assert.doesNotMatch(page(-46), /\$-/); assert.match(page(210), /Has saved<\/span><b>\$210/);
 });
+test("a federal law's count in the player's state is called that, and a nationwide figure is not", () => {
+  const g = newGame("WI", "D", 47); assert.equal(g.run('outsOf({fed:1,out:{started:71,homesCompleted:31}}).join("|")'), "in Wisconsin, 71 homes started|31 homes finished"); assert.equal(g.run('outsOf({fed:1,out:{rate:4}}).join("|")'), "tariffs are " + g.run("f1(4)") + " points above normal"); assert.equal(g.run('outsOf({out:{started:71}}).join("|")'), "71 homes started");
+});

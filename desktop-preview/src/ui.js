@@ -80,7 +80,8 @@ const OUTW={spent:v=>`$${outN(v)} spent`,admin:v=>`$${outN(v)} to run it`,revenu
  homesCompleted:v=>`${outN(v)} homes finished`,started:v=>`${outN(v)} homes started`,eligible:v=>`${outN(v)} people can get it`,enrolled:v=>`${outN(v)} people get it`,claims:v=>`${outN(v)} people claim it`,unitCost:v=>`$${outN(v)} for each home`,
  incomeShare:v=>`it covers ${Math.round(v*100)}% of all income`,rate:v=>`tariffs are ${f1(v)} points above normal`,retaliation:v=>`other countries match about ${Math.round(v*100)}% of it`,level:v=>Math.abs(v)<.5?"":`legal immigration is ${Math.round(Math.abs(v))}% ${v<0?"below":"above"} its usual level`,
  index:v=>Math.abs(v-1)<.005?"":`defense spending is ${Math.round(Math.abs(v-1)*100)}% ${v<1?"below":"above"} where it began`,rentGap:v=>v>=.1?`rents are ${f1(v)}% lower than without it`:"no effect yet: rents rise more slowly than the limit",suppressedPressure:()=>"",superseded:()=>""};
-const outSay=(k,v)=>OUTW[k]&&Number.isFinite(v)&&(v||k=="rentGap")?OUTW[k](v):"",outsOf=it=>Object.entries(it.out||{}).map(([k,v])=>outSay(k,v)).filter(Boolean);
+const OUTUS=new Set(["rate","retaliation","level","index"]);
+const outSay=(k,v)=>OUTW[k]&&Number.isFinite(v)&&(v||k=="rentGap")?OUTW[k](v):"",outsOf=it=>{const L=Object.entries(it.out||{}).map(([k,v])=>[k,outSay(k,v)]).filter(x=>x[1]),i=it.fed?L.findIndex(x=>!OUTUS.has(x[0])):-1;if(i>=0)L[i][1]=`in ${sn(G.home)}, ${L[i][1]}`;return L.map(x=>x[1])}; // a federal law is counted in the player's own state, so the first count says so
 // Read-only policy record grounded in actual enactment and recorded outcome reviews.
 function policyOutcomeH(s,compact=false){
  const l=policyLaw(s,h0()),age=Math.max(0,G.n.q-s.q),reviews=s.lg||{},keys=[2,6,12],latest=keys.filter(k=>reviews[k]).at(-1),e=latest?reviews[latest]:null;
