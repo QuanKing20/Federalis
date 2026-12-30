@@ -360,6 +360,7 @@ test("Stories: a story picked far down the list, by mouse or keyboard, comes int
     for (const [w, h] of [[1706, 919], [1138, 613], [778, 745]]) {
       const p = await open(b, game, "office", 12, w, h); await go(p, "Stories");
       for (const how of ["mouse", "Enter"]) {
+        await p.waitForFunction(() => { const L = [...document.querySelectorAll("[data-chx]")].filter(e => e.offsetParent); return L.every(e => e.dataset.done); }, null, { timeout: 20000 });
         const t = await p.evaluate(() => { const L = [...document.querySelectorAll(".sty-row:not(.on)")].filter(e => e.checkVisibility({ contentVisibilityAuto: false }) && !e.closest("details:not([open])")), r = L[L.length - 1], m = appMain(); if (!r) return null; r.scrollIntoView({ block: "center" }); r.focus({ preventScroll: true }); const q = r.getBoundingClientRect(), s = document.querySelector(".sty-pane h3").getBoundingClientRect(); return { id: r.dataset.file, x: q.left + q.width / 2, y: q.top + q.height / 2, off: s.bottom < m.getBoundingClientRect().top }; });
         assert.ok(t, "another story to pick"); if (h === 613) assert.ok(t.off, "the open story is out of sight before the pick");
         if (how === "mouse") await p.mouse.click(t.x, t.y); else await p.keyboard.press("Enter");
@@ -367,6 +368,9 @@ test("Stories: a story picked far down the list, by mouse or keyboard, comes int
         const r = await p.evaluate(id => { const k = document.querySelector(`.sty-pane [data-sid="${id}"] h3`), q = k.getBoundingClientRect(), o = document.elementFromPoint(q.left + 20, q.top + q.height / 2); const bar = document.querySelector("header.top").getBoundingClientRect(); return { hit: !!o && k.contains(o), under: bar.top < 5 && q.top < bar.bottom - 1, focus: document.activeElement === k, gap: Math.max(0, ...[...document.querySelectorAll(".sty-sec")].filter(e => e.offsetWidth).map(e => { const L = [...e.children].filter(c => c.offsetHeight); return Math.round(e.getBoundingClientRect().bottom - L[L.length - 1].getBoundingClientRect().bottom); })) }; }, t.id);
         assert.deepEqual([r.hit, r.under, r.focus], [true, false, true], `${w}x${h} ${how}`); assert.ok(r.gap <= 24, "no empty space under a group: " + r.gap);
       }
+      // the keyboard is given to the headline once: moved on to something else, it stays there
+      const kept = await p.evaluate(async () => { const r = [...document.querySelectorAll(".sty-row:not(.on)")].find(e => e.checkVisibility({ contentVisibilityAuto: false }) && !e.closest("details:not([open])")), id = r.dataset.file; r.click(); const t0 = performance.now(); while (performance.now() - t0 < 6000) { const h = document.querySelector(`.sty-pane [data-sid="${id}"] h3`); if (h && document.activeElement === h) break; await new Promise(q => requestAnimationFrame(q)); } const b = document.querySelector(".sty-row:not(.on)"); b.focus({ preventScroll: true }); for (let i = 0; i < 15; i++) await new Promise(q => requestAnimationFrame(q)); return document.activeElement === b || document.activeElement.className; });
+      assert.equal(kept, true, `${w}x${h}: the keyboard stays where it was moved`);
       assert.deepEqual(p.errs, []); await p.close();
     }
   } finally { await b.close(); game.server.close(); }

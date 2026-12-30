@@ -131,12 +131,12 @@
   /* A story picked from the list opens above it. The page is filled in a frame or two after render(), so this waits for the story itself, brings it into view and puts the keyboard on its headline. A player who scrolls or presses something meanwhile is left alone. */
   let showing = 0;
   function showStory(id) {
-    const me = ++showing, t0 = performance.now(), moved = () => { if (me === showing) showing++; }, EV = ["wheel", "touchstart", "pointerdown", "keydown"]; let seen = 0;
+    const me = ++showing, t0 = performance.now(), moved = () => { if (me === showing) showing++; }, EV = ["wheel", "touchstart", "pointerdown", "keydown"]; let seen = 0, given = 0;
     EV.forEach(e => window.addEventListener(e, moved, { once: true, passive: true, capture: true }));
     const done = () => EV.forEach(e => window.removeEventListener(e, moved, { capture: true }));
     const look = () => { if (me !== showing || tab !== "Stories") return done();
       const c = document.querySelector(`main.view .sty-pane [data-sid="${id}"]`), h = c && c.querySelector("h3");
-      if (h && h.offsetWidth) { const m = (typeof appMain === "function" && appMain() || document.documentElement).getBoundingClientRect(), r = h.getBoundingClientRect(), bar = document.querySelector("header.top"), b = bar ? bar.getBoundingClientRect() : null, /* the top bar covers the start of the page */ top = Math.max(0, m.top, b && b.top <= m.top + 2 ? b.bottom : 0); if (r.top < top || r.bottom > Math.min(m.bottom, innerHeight) - 80) bringIn(c.closest(".sty-pane")); if (document.activeElement !== h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (++seen > 8) return done(); } /* a few frames more: the page can still be drawn again */
+      if (h && h.offsetWidth) { const m = (typeof appMain === "function" && appMain() || document.documentElement).getBoundingClientRect(), r = h.getBoundingClientRect(), bar = document.querySelector("header.top"), b = bar ? bar.getBoundingClientRect() : null, /* the top bar covers the start of the page */ top = Math.max(0, m.top, b && b.top <= m.top + 2 ? b.bottom : 0); if (r.top < top || r.bottom > Math.min(m.bottom, innerHeight) - 80) bringIn(c.closest(".sty-pane")); /* once; again only when a redraw took the headline away, never from something else that has the keyboard */ const at = document.activeElement; if (at !== h && (!given || !at || at === document.body || at === document.documentElement || at.matches("main"))) { given = 1; h.tabIndex = -1; h.focus({ preventScroll: true }); } if (++seen > 8) return done(); } /* a few frames more: the page can still be drawn again */
       if (performance.now() - t0 < 4000) requestAnimationFrame(look); else done(); };
     requestAnimationFrame(look);
   }

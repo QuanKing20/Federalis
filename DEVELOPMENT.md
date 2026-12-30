@@ -113,6 +113,7 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - Executive: a judicial nominee's card says how they judge (`METHW`) above the button. Signing: one sentence for an acting head who can carry the law out.
 - Stories: on a slow computer the lower answers appeared 66 px too low and moved up; the room kept for unread effects now fits the card (`.chx-r`, 84 px from 1300 px up).
 - Stories: a story picked while scrolled down no longer opens with its headline under the top bar. Elections: five plans stand in one row at 1600 px and wider, with small pictures, so every plan's button is in the first view.
+- Stories: a picked story takes the keyboard once (again only if a redraw removed it), and while the pointer is on a story in the list the answers above keep their height, so the row does not move away from a press.
 - Tests: the last three in tests/launcher-stage-1230.test.js. Fresh scores before these fixes: 3.0 to 3.5, docs in the project's round-ten-before folder; not scored again.
 
 ## ROUND NINE (12-30): Chamber, Laws, History, Stories
