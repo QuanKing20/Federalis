@@ -287,7 +287,7 @@ function guideH(){if(G.guideOff||G.off!=0||G.n.q>=16||!G.me.dst)return"";const L
 const DADJ={core:"urban-core",inner:"inner-suburban",outer:"outer-suburban",town:"small-city and college-town",farm:"farm-country",resort:"retirement and resort"},distAdj=k=>k&&DADJ[k.k]||(k&&k.n)||"";
 const dAn=(w,c)=>{const a=/^[aeiou]/i.test(w)?"an":"a";return c?a[0].toUpperCase()+a.slice(1)+" "+w:a+" "+w};
 function distH(){const me=G.me,d=me.dst;if(!d||G.off<0||!me.P)return"";const k=DK.find(x=>x.k==d.ar)||DK[1],dl=me.dl!=null?me.dl:d.dl,mg=Math.abs(Math.round(dl)),side=dl>0?"Democratic":"Republican",own=(dl>0)==(me.p=="D"),kind=mg>=22?"safe":mg>=10?"leaning":"competitive",tr=k.tr>.4?"drifting Democratic":k.tr<-.4?"drifting Republican":"politically stable";
- const sw=d.sw,top=Object.entries(G.sal||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>CATS[x[0]]).filter(Boolean),h=G.S[G.home];
+ const sw=d.sw,top=careTop().slice(0,3).map(k=>CATS[k]),h=G.S[G.home];
  // A statewide or national office does not answer to one district. The district archetype's
  // income index, industry label and drift describe a single seat, so the governor and the
  // president read the figures their own level of government actually keeps: the state's
@@ -317,7 +317,7 @@ function distLeanTxt(me,stateLean){const dl=me.dl==null?stateLean:me.dl,own=me.p
  return own>=12?`where voters lean ${side} by ${pts}, a safe seat for your party`:own>=4?`where voters lean ${side} by ${pts}, which favors your party`:own>-4?(n?`where the parties are nearly even (${side} by ${pts})`:"where the parties are even"):`where voters lean ${side} by ${pts}, which is against your party, so every win has to be earned`}
 function firstDayExec(){const me=G.me,gv=G.off===1,h=h0(),nat=G.n||{},lean=Math.round(h.lean||0),
  chs=(gv?["SH","SS"]:["USH","USS"]).filter(ch=>members(ch).length>0),hold=chs.map(ch=>{const L=G.ld&&G.ld[ch],M=members(ch),d=M.filter(m=>m.p==="D").length,mj=Math.max(d,M.length-d);return L?`the ${CHN[ch]} is held by the ${L.maj==="D"?"Democrats":"Republicans"}, ${mj} to ${M.length-mj}`:""}).filter(Boolean),
- fd=me.fd&&me.fd.off===G.off?me.fd:null,mine=chs.every(ch=>G.ld&&G.ld[ch]&&G.ld[ch].maj===me.p),conc=Object.entries(G.sal||{}).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>CATS[x[0]]);
+ fd=me.fd&&me.fd.off===G.off?me.fd:null,mine=chs.every(ch=>G.ld&&G.ld[ch]&&G.ld[ch].maj===me.p),conc=careTop().slice(0,2).map(k=>CATS[k]);
  const where=gv?`You are Governor of ${sn(G.home)}, a state of ${f2(h.pop)} million where ${lean?`voters lean ${lean>0?"Democratic":"Republican"} by ${Math.abs(lean)} point${Math.abs(lean)==1?"":"s"}`:"voters are evenly split"}${(me.p=="D")==(lean>0)?", which favors your party":", which is against your party"}. Unemployment is ${f1(h.u)}%, average pay $${f1(h.w)}k${conc.length?`, and residents write mostly about ${conc.join(" and ")}`:""}.`
   :`You are President of the United States. Nationally, unemployment is ${f1(nat.u)}%, inflation ${f1(nat.inf)}% and growth ${f1(nat.gg)}% a year${conc.length?`, and the letters you receive are mostly about ${conc.join(" and ")}`:""}.`;
  const holdS=hold.length?`${hold.join("; ").replace(/^./,c=>c.toUpperCase())}.`:"";
@@ -330,7 +330,7 @@ function firstDayExec(){const me=G.me,gv=G.off===1,h=h0(),nat=G.n||{},lean=Math.
   `<p>${where}</p>${hold.length?`<p>Laws are made by the ${gv?"legislature":"Congress"}, and it holds the money: ${hold.join(" and ")}. ${mine?(chs.length>1?"Both chambers are held by your party":"The legislature is held by your party")+", which makes your agenda easier but not automatic.":(chs.length>1?"At least one chamber is held by the other party":"The other party holds the legislature")+", so every request has to be negotiated."} You sign or veto what it passes.</p>`:""}
   <p><b>Your responsibilities:</b> run the departments through the people you appoint, sign or veto bills, issue orders within your legal authority, and answer the crises that reach your desk. Routine government runs without you.</p>
  <p><b>Along the top:</b> the <b>schedule</b> is how many actions you can take each quarter and refills when you advance; the <b>discretionary fund</b> pays senior aides, so spend it when you need more hands; <b>campaign funds</b> matter only when you run again. Hover any of them for details.</p><p class="m">Click any department head or portrait to read a politician’s dossier before you ask them for anything.</p>`)}
-function firstDay(){if(G.off===1||G.off===2)return firstDayExec();const h=h0(),me=G.me,ch=pch(),ld=ch?G.ld[ch]:null,N=SIZES[G.home],bg=BGS.find(b=>b.id==me.bg),conc=Object.entries(G.sal||{}).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>CATS[x[0]]);
+function firstDay(){if(G.off===1||G.off===2)return firstDayExec();const h=h0(),me=G.me,ch=pch(),ld=ch?G.ld[ch]:null,N=SIZES[G.home],bg=BGS.find(b=>b.id==me.bg),conc=careTop().slice(0,2).map(k=>CATS[k]);
  const lean=Math.round(h.lean||0),dn=me.dst?`${esc(me.dst.nm)}, ${dAn(distAdj(DK.find(x=>x.k==me.dst.ar)||DK[1]))} district`:"a district",
   s1=`You represent ${dn} in ${sn(G.home)}, ${distLeanTxt(me,lean)}.`,
   s2=ld?`The ${CHN[ch]} is held by the ${ld.maj=="D"?"Democrats":"Republicans"}, led by ${esc(nmOf(ld.lead))}, and Governor ${esc(G.gov.nm)} (${G.gov.p}) holds the veto.`:"";

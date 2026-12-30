@@ -5,7 +5,7 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const { runtime, ROOT } = require("./lib/desktop-runtime.js");
 test("the President's defiance card says what suing and withholding cost and risk, with the legal limits", () => {
   const run = runtime(ROOT); run(`render=()=>{};startFresh();newGame({st:"OH",pt:"D",sd:5,nm:"Dana Whitfield",start:"office",age:50,se:"comp"});MN.on=0;G.inbox=[];setExec('pres',{nm:G.me.nm,p:'D',ideo:0,int:50,id:0,P:1},"defeated");G.off=2;G.gov.p="R"`);
-  run("briefItem(\"F\",\"dispF\",null)"); const it = JSON.parse(run(`JSON.stringify(G.inbox.find(i=>i.sub=="dispF"))`));
+  run(`G.ex.ord.push({id:9001,l:"F",st:"active",nm:"Fair Rents Order",q:G.n.q,by:0});briefItem("F","dispF",null)`); const it = JSON.parse(run(`JSON.stringify(G.inbox.find(i=>i.sub=="dispF"))`));
   assert.ok(it, "the dispute card is posted");
   const L = Object.fromEntries(it.opts.map(o => [o.id, o.l]));
   assert.match(L.sue, /no slot.*courts decide.*you can lose/); assert.match(L.cut, /8% of housing and 4% of welfare funds for four quarters.*lawsuit is likely/); assert.match(L.talk, /1 slot/);

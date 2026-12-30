@@ -402,6 +402,13 @@ function compromise(b,V0,M,need){let P=V0,names=[];for(let k=0;k<2;k++){const ba
 // ---- setup and upgrade of the office layer (new games and old saves)
 const JOBC={wel:["home-care aide","single parent of two","retired postal worker"],hou:["renter","landlord","restaurant owner"],edu:["high-school teacher","community-college student"],hlt:["night-shift nurse","retired veteran"],inf:["truck driver","small-farm owner","machinist"]};
 const TOWN=()=>pick(["Maple","River","Oak","Cedar","Lake","Fair","Green","Stone","Pine"])+pick(["ton","field","ville","port","burg","dale","ford"]);
+// What voters care about, for every line that ranks the five issues. Three parts: the steady share of adults who call it a top priority (Pew Research Center, January 2023: health care costs 60,
+// education 57, problems of poor people 47, roads, bridges and transit 42; housing 47 is worked out from the June 2026 University of Texas poll, see docs/research/issue-priorities.md), how the state stands on it,
+// and the attention it gets now (G.sal, which fades). Pure: it changes nothing and never touches the vote model.
+const CAREB={hlt:.60,edu:.57,wel:.47,hou:.47,inf:.42};
+function voterCare(k,l){const h=h0(),D=G.ex&&G.ex.ag&&G.ex.ag[l||(G.off===2?"F":"S")],a=D&&D.find(x=>x.id===k);
+ return CAREB[k]+(a?cl((62-a.perf)*.004,-.1,.12):0)+(k==="hou"?cl((h.h-5)*.04,-.1,.16):k==="wel"?cl((h.pov-11)*.02,-.08,.12):0)+cl(((G.sal||{})[k]||0)*.12,0,.36)}
+const careTop=l=>Object.keys(CATS).sort((a,b)=>voterCare(b,l)-voterCare(a,l));
 function issueNow(){const h=h0(),w={hou:.5+Math.max(0,h.h-4.5),wel:.5+Math.max(0,h.pov-9)*.5,edu:.7,hlt:.7,inf:.5+Math.max(0,h.u-5)*.6};for(const k in w)w[k]+=(G.sal[k]||0)*.5;let r=rnd()*Object.values(w).reduce((a,b)=>a+b,0);for(const k in w){r-=w[k];if(r<=0)return k}return"edu"}
 function initOffice(){G.me=G.me||G.leg.find(m=>m.P)||G.leg[0];Object.assign(G,{pub:G.pub||[],rep:G.rep||{k:0,b:0},inbox:G.inbox||[],dl:G.dl||[],sto:G.sto||[],dig:G.dig||[],sal:G.sal||{},did:G.did||1,iid:G.iid||1,trk:G.trk||0,arch:G.arch||[],ms:G.ms||[],lov:G.lov||{},snap:G.snap||[],nlaws:G.nlaws||[]});
  G.grp=G.grp||Object.fromEntries(GROUPS.map(g=>[g[0],{rel:0}]));
