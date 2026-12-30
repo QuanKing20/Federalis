@@ -119,10 +119,10 @@ function sxDo0(sid,oid,expectedStage,expectedDue,expectedId,actor){const s=G.sx.
  if(actor!=null&&actor!==o.actor){msg="The project team changed. Review who will do the work and choose again.";render();return""}
  const stage=s.stg,promptId=s.askId,it=G.inbox.find(i=>i.st==="open"&&sxReceiptMatches(s,i)),res=sxResolveChoice(s,T,oid);if(res===false)return"";s.used=s.used||{};s.used[stage+":"+oid]=1;s.act.push({q:G.n.q,d:dt(),t:o.l,r:res||"",stage,id:oid});if(!s.open){const h=G.sx.hist.find(x=>x.id===s.id);if(h)h.you=s.act.length}if(s.stg===stage&&s.askId===promptId)s.acted=1;sxLog(s,`You: ${o.l}${res?" — "+res:""}`,1);if(G.off<0&&typeof runFresh=="function")runFresh();
  // a decision stays open until you say you are done or the deadline passes, so you can do several things in one quarter
- if(!s.open||s.stg!==stage||s.askId!==promptId||!s.pend){if(it){it.st="done";it.res=res||o.l;it.end=G.n.q}msg=res||"";render();return res||o.l}
+ if(!s.open||s.stg!==stage||s.askId!==promptId||!s.pend){if(it){it.st="done";it.res=res||`You chose “${o.l.replace(/ \(1 slot\)$/,"").replace(/“/g,"‘").replace(/”/g,"’")}.”`;it.end=G.n.q}msg=res||"";render();return res||o.l}
  const nx=sxAskOf(s),more=nx&&nx.opts.some(x=>!x.lock&&x.id!="ign");
  if(G.sx.halt&&G.sx.halt.sid==sid)G.sx.halt=null;
- if(oid=="ign"||!more||!s.open||T.once){s.pend=0;if(oid=="ign")s.mute={stg:s.stg,q:G.n.q+4};if(it){it.st="done";it.res=res||o.l;it.end=G.n.q}}else if(it){it.opts=sxReceiptOptions(nx);it.body=nx.body}
+ if(oid=="ign"||!more||!s.open||T.once){s.pend=0;if(oid=="ign")s.mute={stg:s.stg,q:G.n.q+4};if(it){it.st="done";it.res=res||`You chose “${o.l.replace(/ \(1 slot\)$/,"").replace(/“/g,"‘").replace(/”/g,"’")}.”`;it.end=G.n.q}}else if(it){it.opts=sxReceiptOptions(nx);it.body=nx.body}
  msg=res||"";render();return res||o.l}
 // optional involvement in stories elsewhere: no inbox pressure, just a call or a statement if you want it
 function sxOtherGov(s){return (s.cast.g&&s.cast.g.id!=null?who(s.cast.g.id):null)||sxGov(s.sc)}

@@ -24,8 +24,7 @@ const probe = (g, id, sign) => J(g, `(()=>{const b=G.bills.find(x=>x.id==${id}),
   m=(a)=>a.reduce((s,i)=>s+who(i).mem.filter(e=>e.b==b.id&&/${sign ? "signed" : "vetoed"}/.test(e.t)).reduce((z,e)=>z+e.w,0),0),ap0=appr();
   deskEcho(b,${sign});return {ny:Y.length,nn:N.length,yw:m(Y),nw:m(N),dAp:appr()-ap0,dig:G.dig[0]&&G.dig[0].t||(G.dig[0]&&JSON.stringify(G.dig[0]))}})()`);
 test("a veto is remembered against the members who voted for the bill and for the ones who voted against it", () => {
-  const { g, id } = atDesk();
-  const r = probe(g, id, false);
+  let r = null; for (let sd = 80; sd < 92 && !(r && r.ny > 3 && r.nn > 3); sd++) { const d = atDeskSeed(sd); if (d) r = probe(d.g, d.id, false); } // which bill comes first depends on the career: look for one that divided the members
   assert.ok(r.ny > 3 && r.nn > 3, "scenario: a divided roll call");
   assert.ok(Math.abs(r.yw / r.ny + 1.5) < 1e-6, `Yea voters ${r.yw / r.ny}`);
   assert.ok(Math.abs(r.nw / r.nn - .8) < 1e-6, `Nay voters ${r.nw / r.nn}`);

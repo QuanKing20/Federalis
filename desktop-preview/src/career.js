@@ -394,7 +394,7 @@ function campAct(it,oid){if(it.st!=="open")return;if(it.sub==="season"||it.sub==
  else if(it.sub=="eg"&&C){if(oid=="yes"){s.end=Math.min(3,s.end+.55);C.eg=(C.eg||[]).concat(it.g);G.grp[it.g].rel=cl(G.grp[it.g].rel+3,-100,100);done(`The ${GNAME(it.g)} endorsed you.`)}else done("You declined.")}
  else if(it.sub=="gaf"&&C){const opp=campaignMessageOpponent(it,C);if(oid=="ad"&&opp){G.cash-=ad;buyAds(C,me,ad*adEffK(C,"nat"),"nat");s.sp-=ad*(adEffK(C,"nat")-1);const r=hit(C,me,opp,.9*(1+.25*HQ().com));done(r.back?"The attack looked petty and cost you favorability.":"The ad landed.")}else{s.fav=cl(s.fav+1,-60,60);done("You stayed above it; voters noticed.")}}
    else if(it.sub=="left"){fundsAct(it,oid);done(it.res||"Noted.")}
-   else if(it.sub=="info")done("Noted. The exchange is part of the campaign story now; its effect shows in the next poll.");
+   else if(it.sub=="info")done(/^deb/.test(it.key||"")?"Noted. The exchange is part of the campaign story now; its effect shows in the next poll.":"Noted.");
   else done("Noted.");render()}
 // ---- player activities (every one costs money, schedule slots, or both)
 const inC=()=>{const C=G.camp;if(!C||G.run=="none"){msg="Declare a campaign first.";render();return null}if(!inRace(C)){msg="You are no longer in the race.";render();return null}return C};

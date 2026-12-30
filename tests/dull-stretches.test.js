@@ -183,7 +183,8 @@ test("a term-limited member cannot come straight back, and Michigan's total foll
 test("over twenty Ohio years no other member sits past eight years in a row, a successor's share of somebody else's term aside", () => {
   const g = start("OH"); g.run("G.off=-1;syncSeat()");
   let bad = 0, seen = 0;
-  for (let i = 0; i < 80; i++) { g.run("tick()"); if (i % 8 == 1 && i > 16) { const r = J(g, `const L=G.leg.concat(G.sen).filter(m=>!m.P&&m.mv!=null).map(m=>Y0()-1-m.mv-(/^Took the/.test(((m.car||[])[0]||{}).t||"")?tlLen("OH",chOf(m))/2:0));return[L.filter(y=>y>=8).length,L.length]`); bad += r[0]; seen += r[1]; } }
+  for (let i = 0; i < 80; i++) { g.run("tick()"); if (i % 8 == 1 && i > 16) { const r = J(g, `const L=G.leg.concat(G.sen).filter(m=>!m.P&&m.mv!=null).map(m=>Y0()-1-m.mv-((m.car||[]).some(c=>/^Took the|chosen to fill the vacancy/.test(c.t||""))?tlLen("OH",chOf(m))/2:0));return[L.filter(y=>y>=8).length,L.length]`); bad += r[0]; seen += r[1]; } }
+  // Ohio does not count the rest of somebody else's term (docs/research/term-limits.md): somebody named to a Senate seat in 2027 may finish that term and then serve two of their own
   assert.ok(seen > 300, "members checked " + seen); assert.equal(bad, 0);
 });
 
