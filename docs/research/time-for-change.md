@@ -10,7 +10,7 @@ Read 2026-12-30.
 In 14 careers of 34 years, a party asking for a third term or more won 60 of 90 elections (66%, average share 51.9%). In 9 of the 14, one party held the White House for 20 years or more.
 
 ## The rule (`changeTerm`, `TFC`, `whTerms` in contest.js)
-A party that has won two or more terms running starts 3.5 points of the vote behind in the presidential race, whoever it nominates. The player sees it on Elections and among the forces that move a race.
+A party that has won two or more terms running starts 3.5 points of the vote behind in the presidential race, whoever it nominates. In a presidential race the player sees it among the measures that help or hurt them (seen in the launcher at 1706x919, 2026-12-30).
 
 | | Real | Game before (14 careers) | Game at 3.5 (24 careers) |
 |---|---|---|---|
