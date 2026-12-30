@@ -27,6 +27,7 @@ test("two legislators with one last name are told apart in the Office head", () 
 test("no card says a judge is quick to strike laws down and leaves choices to lawmakers", () => {
   const run = start("OH");
   for (let rs = 0; rs <= 1; rs += .05) for (const pr of [.1, .5, .9]) for (const ed of [.1, .5, .9]) { const s = run(`jusMark({me:"def",rs:${rs},pr:${pr},ed:${ed}})`); assert.doesNotMatch(s, /strike down/, `rs ${rs}: ${s}`); }
+  assert.doesNotMatch(run(`(()=>{benchOf("S").forEach(m=>{m.me="def";m.rs=.1});return benchH("S")})()`), /activist/, "nor does the background say so");
   assert.equal(run(`jusMark({me:"text",rs:.05,pr:.5,ed:.5})`), "Quick to strike down laws", "the other judges keep that line");
 });
 test("Courts in a narrow window: the note is clear of its heading and a lone judge keeps a card's size", { skip: (() => { try { require.resolve("playwright"); return false; } catch (e) { return "playwright is not installed"; } })(), timeout: 60000 }, async () => {
