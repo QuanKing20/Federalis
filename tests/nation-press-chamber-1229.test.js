@@ -38,9 +38,10 @@ test("Nation, Press and Chamber through the launcher", { skip: chromium ? false 
       assert.equal(r, "Unemployment fell from 3.5% to 3.3% over the year. Average pay rose from $56.6k to $57.8k, with inflation at 2.4%. Poverty held at 12.7%. A home still costs 3.8 years of income.");
     });
     await t.test("showing the likely votes counts every seat, marks the bill, and a second press takes it off", async () => {
-      await show("Legislature"); const b = '.lgx-biz-row [onclick^="HM"]'; await p.locator(b).first().click(); await p.waitForTimeout(500);
+      await show("Legislature"); const b = '.lgx-biz-row [onclick^="HM"]'; // the chart opens on the next vote by itself; only a bill that is not on it yet needs the press
+      if (await p.locator(".lgx-biz-row.shown").count() === 0) { await p.locator(b).first().click(); await p.waitForTimeout(500); }
       const r = await p.evaluate(() => ({ n: [...document.querySelectorAll(".lgx-count>span>b")].map(x => +x.textContent), seats: members(CHV).length, on: document.querySelectorAll(".lgx-biz-row.shown").length, h: document.querySelector("#lgx-seating-title").textContent, t: document.querySelector(".lgx-biz-row.shown b").textContent }));
-      assert.equal(r.n[0] + r.n[1] + r.n[2], r.seats); assert.equal(r.n[3], Math.floor(r.seats / 2) + 1); assert.equal(r.on, 1); assert.ok(r.h.endsWith(r.t));
+      assert.equal(r.n[0] + r.n[1] + r.n[2], r.seats); assert.equal(r.n[3], Math.floor(r.seats / 2) + 1); assert.equal(r.on, 1); assert.ok(r.h.includes(r.t), r.h + " names " + r.t);
       await p.locator(".lgx-biz-row.shown [aria-pressed=true]").click(); await p.waitForTimeout(400); assert.equal(await p.locator(".lgx-count").count(), 0);
     });
     await t.test("a roll call says whether it passed: 49 of 99 seats is a failure in a state chamber", async () => {

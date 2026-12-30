@@ -509,7 +509,7 @@ test("in an executive's call the ways to pay are one labelled group with gold on
 });
 test("the adviser card has no separate plate: its people are the choices", () => {
   const src = require("fs").readFileSync(require("path").join(__dirname, "../desktop-preview/src/chamber-ch67.js"), "utf8");
-  assert.match(src, /face = s\.k === "out" \? G\.me : s\.k !== "pns" \? lead\(s\) : null/);
+  assert.match(src, /face = s\.k === "out" \? G\.me : s\.k !== "pns" && s\.k !== "site" \? lead\(s\) : null/); // the page itself is looked at in tests/launcher-stage-1230.test.js
 });
 test("the adviser card carries its story kind and hides the deadline box so the Name buttons fit a 720-pixel screen", () => {
   const fs = require("fs"), p = require("path"), r = f => fs.readFileSync(p.join(__dirname, "../desktop-preview/src", f), "utf8");

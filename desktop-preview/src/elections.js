@@ -836,7 +836,7 @@ function cpRecordH() {
     const age = G.me && G.me.age0 != null ? G.me.age0 + Math.floor(m.q / 4) : null, said = m.w || m.t, tone = /^Won/i.test(said) ? "w" : /^Lost|Defeat/i.test(said) ? "l" : "n";
     const face = typeof portrait == "function" && G.me ? portrait(Object.assign(Object.create(G.me), { agx: age != null ? age : undefined }), 64) : "";
     const ends = m === marks[0] || m === marks[marks.length - 1], badge = tone == "w" ? "✓" : tone == "l" ? "✕" : /\b(bill|law|budget)\b/i.test(said) ? ic("laws", 16) : "★";
-    const ek = m === marks[0] ? " cpr-first" : m === marks[marks.length - 1] ? " cpr-last" : "";
+    const ek = m === marks[0] || (m === marks[marks.length - 1] && X(m.i) < 9) ? " cpr-first" : m === marks[marks.length - 1] && X(m.i) > 40 ? " cpr-last" : ""; // the last label reads to the left only where there is room to its left
     return `<div class="cpr-mk cpr-${tone} cpr-r${row}${ek}" style="--x:${X(m.i).toFixed(2)}%;--yf:${(Y(A[m.i]) / 100).toFixed(3)}"><span class="cpr-face${ends ? "" : " cpr-badge"}">${ends ? face : `<i aria-hidden="true">${badge}</i>`}</span><b>${esc(m.ql)}${age != null ? " · age " + age : ""}</b><span class="cpr-t">${esc(m.t)}</span><i class="cpr-ln" aria-hidden="true"></i></div><i class="cpr-pt cpr-${tone}" style="--x:${X(m.i).toFixed(2)}%;--yf:${(Y(A[m.i]) / 100).toFixed(3)};--r:${row}"></i>`;
   }).join("");
   // what the career line does not say: the promises still open and what comes next

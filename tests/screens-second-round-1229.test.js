@@ -27,7 +27,7 @@ test("ranks: ties, ends and equal values", { skip, timeout: 60000 }, async () =>
 });
 test("first day: Stories offers three people to meet, Press does not list its one story twice, Energy has something to do", { skip, timeout: 60000 }, async () => {
   await career(); await go("Stories");
-  assert.equal(await p.locator(".sty-meet>button").count(), 3); await p.locator(".sty-meet>button").first().click(); await p.waitForTimeout(400); assert.ok(await p.evaluate(() => PRO != null), "a card opens the person's file"); await p.evaluate(() => { PRO = null; render(); });
+  assert.equal(await p.locator(".sty-meet .bst-cand button:not(.bst-p)").count(), 3); await p.locator(".sty-meet .bst-cand button:not(.bst-p)").first().click(); await p.waitForTimeout(400); assert.ok(await p.evaluate(() => PRO != null), "a card opens the person's file"); await p.evaluate(() => { PRO = null; render(); });
   await go("News"); const w = await p.evaluate(() => { const L = [...new Set(document.querySelector(".mp").innerText.split("\n"))], h = document.querySelector("#mp-headline").textContent; return { n: document.querySelector(".mp").innerText.split(h).length - 1, empty: /No items in the notebook/.test(document.querySelector(".mp").innerText), L: L.length }; });
   assert.equal(w.n, 1); assert.equal(w.empty, false);
   await go("Energy"); await p.locator(".en-open button").click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => ENSUB), "law");
@@ -79,13 +79,14 @@ test("a nominee likely to be rejected has a quiet button whose words can be read
   assert.deepEqual(c, [true, "rgba(0, 0, 0, 0)", "rgb(91, 35, 32)"]);
 });
 test("a legislator with no bill is told to write one, and that button alone is gold", { skip, timeout: 60000 }, async () => {
-  await career(); await go("Office"); assert.equal(await p.locator(".dk-clear h3").textContent(), "Write your first bill.");
+  await career(); await go("Office"); assert.equal(await p.locator(".dk-clear h3").textContent(), "Write your first bill");
   assert.deepEqual(await p.locator(".dk-powers button:not(.s) b").allTextContents(), ["Start with this bill"]);
 });
 test("every picture ends above the first panel and reaches the window's edge; no box is drawn over it", { skip, timeout: 60000 }, async () => {
   await career(); await p.setViewportSize({ width: 1706, height: 919 });
-  for (const [t, s] of [["Stories", ".sty-first"], ["People", ".pc-who"], ["Laws", ".law-baseline"], ["News", ".mp-A"], ["History", ".cpf-day"], ["Economy", ".cp-econ"], ["Energy", ".ch76-lead"], ["Justice", ".cp-justice"], ["State", ".cp-nation"], ["Courts", ".ct-lead"], ["Elections", ".rk-next"], ["Office", ".dk-main"]]) {
-    await go(t); const r = await p.evaluate(s => { const m = document.querySelector("#main-content"), c = getComputedStyle(m); return { art: m.getBoundingClientRect().top + parseFloat(c.getPropertyValue("--art-h")), top: document.querySelector(s).getBoundingClientRect().top, pos: c.backgroundPosition.split(",").pop().trim() }; }, s);
+  for (const [t, s] of [["Stories", ".sty-first"], ["People", ".pc-who"], ["Laws", ".law-baseline"], ["News", ".mp-A"], ["History", ".cp-first"], ["Economy", ".cp-econ"], ["Energy", ".ch76-lead"], ["Justice", ".cp-justice"], ["State", ".cp-nation"], ["Courts", ".ct-lead"], ["Elections", ".rk-next"], ["Office", ".dk-main"]]) {
+    await go(t); const r = await p.evaluate(s => { const m = document.querySelector("#main-content"), c = getComputedStyle(m); return { shown: /scenes\//.test(c.backgroundImage), stage: !!m.querySelector(".bst .bst-pic img,.bst .bst-pic .pt,.bst .bst-pic svg"), art: m.getBoundingClientRect().top + parseFloat(c.getPropertyValue("--art-h")), top: document.querySelector(s).getBoundingClientRect().top, pos: c.backgroundPosition.split(",").pop().trim() }; }, s);
+    if (!r.shown) { assert.ok(["Stories", "People"].includes(t) && r.stage, t + ": no picture at the top, so people stand on the stage"); continue; } // these two open on people instead of a place (stage.js)
     assert.ok(r.top >= r.art - 6, t + ": the panel starts at " + r.top + ", the picture ends at " + r.art); assert.match(r.pos, /^(100%|calc\(100% - 0px\)) /, t);
   }
 });
@@ -118,7 +119,7 @@ test("first pages open with something to do: a checked bill, three people, the w
   await p.locator(".dk-one button").click(); await p.waitForTimeout(300); assert.deepEqual(await p.evaluate(() => [tab, TXT]), ["Draft", o.text]);
   await go("Executive"); const e = await p.evaluate(() => { const L = ags("S").map(a => [Math.round(a.perf), (AGD.find(x => x[0] === a.id) || [])[1]]).sort((a, b) => a[0] - b[0]); return [document.querySelector(".xg-from h3").textContent, L[0]]; });
   assert.ok(e[0].startsWith(e[1][1]) && e[0].includes(e[1][0] + " of 100"), JSON.stringify(e));
-  await go("Stories"); assert.equal(await p.locator(".sty-first h3").textContent(), "Start with these three people"); assert.equal(await p.locator(".sty-meet button").count(), 3);
+  await go("Stories"); assert.equal(await p.locator(".bst-first h3").first().textContent(), "Who will you meet first?"); assert.equal(await p.locator(".sty-meet .bst-cand button:not(.bst-p)").count(), 3);
   await go("Elections"); assert.equal(await p.evaluate(() => { const h = document.querySelector(".rkv > .el-hero"); return h ? getComputedStyle(h).backdropFilter : "none"; }), "none", "the drawing behind the head is not blurred");
 });
 test("a picture is shown whole or not at all: none behind the welcome or a race under way, and no figure stands on it", { skip, timeout: 90000 }, async () => {

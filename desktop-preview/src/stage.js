@@ -43,23 +43,41 @@ function stgWho(id) {
   const b = document.querySelector(`#main-content .pc-face[data-who="${Number(id)}"]`); if (b && b.offsetParent) b.focus({ preventScroll: true }); else { const a = document.querySelector("#main-content .bst-people .bst-c button"); if (a) a.focus({ preventScroll: true }); }
 }
 const stgCoalitionH = (h, id) => h.replace(/class="pc-face" onclick="openPro\((\d+)\)"/g, (x, i) => `class="pc-face" data-who="${i}" aria-pressed="${+i === id}" onclick="stgWho(${i})"`).replace(/<small class="pc-go">Open their file<\/small>/g, "");
-// A memory of what you did reads from your side, with the colleague named once: "You never answered Silas’s request".
-const stgYou = (t, n) => stgUp(t.replace(/\s*\([^)]*\)\.?$/, "").replace(/\.$/, "").replace(/\b(their|them)\b/, w => w === "their" ? n + "’s" : n));
+// A memory as one full sentence, with the colleague named: "You never answered Silas’s request", "Thea voted for your “Clean Water Act”".
+// Memories are stored without a subject. The two lists say who acted; anything they do not cover gets no sentence, so nobody is credited with somebody else's act.
+const STG_YOUDID = /^(?:backed (?:them|their opponent) in the leadership fight|stood by them during|called for their resignation|stayed neutral in the leadership|called about the chair vote|asked for a trade they|promised to sign their bill)/;
+const STG_THEYDID = /^(?:agreed to (?:co-sponsor|sponsor|mentor) you|worked with you to pass|stood with you (?:on|to pass)|gave you a (?:commitment|vote)|joined you when|backed you when|endorsed your|voted (?:for|against|Present on) your|took over your|accepted your|rebuffed your|broke their promise on your|repaid (?:you|a favor with a commitment on your)|heard that you|worked out a compromise on your|met you off|ran your column|struck a vote trade with you)/;
+function stgMem(m, e) {
+  let t = String(e && e.t || "").trim().replace(/\s*\([^)]*\)\.?$/, "").replace(/\.$/, ""); if (!t || !m || !m.nm) return "";
+  const n = m.nm.split(" ")[0], b = [...G.bills, ...(G.done || [])].filter(y => y.t && t.includes(" " + y.t)).sort((a, c) => c.t.length - a.t.length)[0], v = /^you (kept|broke) your word: (.+)$/.exec(t);
+  // the first word that stands for the colleague becomes the name, the later ones he or she; what is inside a title is left alone
+  const name = s => { let done = 0; const p = s.split(/(“[^”]*”)/).map((x, i) => i % 2 || done ? x : x.replace(/\b(?:(their|them)\b|they ([a-z]+))/, (w, a, v) => { done = 1; return a === "their" ? n + "’s" : a ? n : n + " " + heV(v); })).join(""); const at = p.indexOf(n); return done ? p.slice(0, at + n.length) + heT(m, p.slice(at + n.length)) : p; };
+  if (b && !t.includes("“" + b.t)) t = t.replace(" " + b.t, () => " “" + b.t + "”");
+  if (t === "your farewell speech") return n + " was in the room for your farewell speech";
+  if (v) return `You ${v[1]} your word to ${n}: ${t.slice(t.indexOf(": ") + 2)}`;
+  if (STG_YOUDID.test(t)) t = "you " + t;
+  if (/^(?:you|your)\b/.test(t)) return stgUp(name(t));
+  if (/^they /.test(t)) return n + " " + heT(m, t.slice(5));
+  if (STG_THEYDID.test(t)) return n + " " + heT(m, t);
+  if (/^[A-Z].* vouched for you$/.test(t)) return t + " with " + n;
+  if (/^(?!The )[A-Z][^“]* (?:told|warned|asked) them\b.*\byour?\b/.test(t)) return name(t);
+  return "";
+}
+// The newest dealing that makes a sentence.
+const stgLast = (m, ok) => (m.mem || []).filter(e => e && e.t && (!ok || ok(e))).reverse().map(e => stgMem(m, e)).find(Boolean) || "";
 function stgPeopleH(T) {
   const x = T.find(y => y.id === STGP) || T[0], m = x && who(x.id); if (!m || m.P) return "";
   const ch = chOf(m), ld = G.ld[ch] || {}, cm = (G.cm[ch] || []).find(c => c.chair === m.id), my = G.me.cit && !G.me.held, exec = G.off === 1 || G.off === 2, first = esc(m.nm.split(" ")[0]);
   const role = m.id === ld.lead ? LEADN[ch] || "Leader" : m.id === ld.min ? "Minority leader" : cm ? "Chairs " + cm.nm : ((G.cm[ch] || []).filter(c => (c.mem || []).includes(m.id)).map(c => c.nm)[0] || "");
   const goal = m.obj && m.obj.t ? heT(m, m.obj.t.replace(/^(wants to|hopes to|is determined to|is using the gavel to)\s+/, "")) : "", rel = relLbl(m).replace(/\s*\(.*\)$/, "");
-  // a title inside a memory reads as a title: Voted for your “Safe Streets Act”.
-  const quoted = t => { const b = [...G.bills, ...(G.done || [])].find(y => y.t && t.includes(" " + y.t)); return b ? t.replace(" " + b.t, " “" + b.t + "”").replace("”.", ".”") : t; };
-  const say = x.q ? /^We should/.test(x.q) ? `<blockquote>“${esc(x.q)}”</blockquote>` : `<p class="bst-say">${esc(quoted(x.q))}</p>` : "";
+  const said = x.q && /^We should/.test(x.q), say = said ? `<blockquote>“${esc(x.q)}”</blockquote>` : "";
   const where = Math.max(2, Math.min(98, 50 + (m.rel || 0) / 2)), n = (m.mem || []).filter(e => e && e.t).length;
   const claim = /^They are /.test(x.t) ? x.t.replace("They are", m.nm.split(" ")[0] + " is") : x.t === stgUp(rel) ? `${m.nm.split(" ")[0]} is ${rel} toward you` : x.t;
   const mine = my || exec ? [] : G.bills.filter(b => b.sp && b.sp.id == 0 && !b.req && b.ch === ch), b = mine.find(y => y.id == G.foc) || mine[0], free = (m.rel || 0) >= 30, away = b ? null : G.bills.find(y => y.sp && y.sp.id == 0 && !y.req && y.org === ch && y.ch !== ch);
   // the same call the Office offers (wrReach): only when it would be taken
   const last = ((G.me.al || {}).rc || {})[m.id], hour = G.off >= 0 && G.cap > 0 && !(last != null && G.n.q - last < 4) && !(m.rv && (m.rel || 0) < -30);
   // the newest thing this colleague did or saw is the headline; without one, what you share or dispute
-  const did = x.q && !/^We should/.test(x.q) && x.q.length < 96 ? /^you(r|’ve)?\b/i.test(x.q) ? stgYou(quoted(x.q), m.nm.split(" ")[0]) : `${m.nm.split(" ")[0]} ${x.q[0].toLowerCase()}${quoted(x.q).slice(1).replace(/\.$/, "").replace(/\.”$/, "”")}` : "";
+  const did = x.q && !said && x.q.length < 110 ? x.q : "";
   return stgH({ k: "people", scene: "people-hall", lab: "One person to know", poster: stgPosterH(m, [stgPn(stgPc(m)) + (jobSay(m) ? " · " + jobSay(m) : ""), FNAME(m.fac)]),
     kick: esc(x.k), h: esc(did || claim), say: did ? (t => t ? `<p class="bst-lead">${esc(t)}.</p>` : "")((/ (agree|differ) on .+?(?=\. )/.exec(chShared(m, 0) + " ") || [""])[0].replace(/^ /, "You ")) : say,
     facts: [["In the chamber", esc(role)], ["Where you stand", `<span class="bst-bar" role="img" aria-label="${esc(trustLabel(m.rel || 0))}"><i style="left:${where}%"></i></span><em class="bst-barl"><i>Wary</i><i>Friendly</i></em>${n ? esc(stgUp(rel)) + ", after " + (n === 1 ? "one dealing" : n + " dealings") : "You have not dealt with each other"}`], ["Wants", esc(stgUp(goal))]],
