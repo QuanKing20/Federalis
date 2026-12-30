@@ -103,7 +103,7 @@ function rkNext(){
   const o=filingOpen()?["pres","gov","uss","ush","ss"].find(k=>k!==held&&avail(k,nx).ok&&legal(k).ok):null;
   if(o&&y&&y!==nx&&far(o))return card(`Build for ${y}, when your seat is next on the ballot.`,`Laws, allies and money made now decide that race. You could run for ${say(o)} in ${nx}, but today it would be a long shot. ${when}`,raise()+look(o));
   if(o&&y&&y!==nx)return card(`You could run for ${say(o)} in ${nx}.`,`Your term runs until the ${y} election, so you can also wait and build a war chest. ${when}`,look(o).replace(' class="s"','')+raise("s"));
-  return card(y&&y!==nx?`Your seat is not on the ballot until ${y}.`:L.ok?`Filing for ${nx} has closed.`:"The law does not let you run for this office again.",o?`You could run for ${say(o)} in ${nx} instead. ${when}`:"There is nothing to file now. Build your record and raise money.",raise()+(o?look(o):""))}
+  return card(y&&y!==nx?`Your seat is not on the ballot until ${y}.`:L.ok?`Filing for ${nx} has closed.`:"The law does not let you run for this office again.",o?`You could run for ${say(o)} in ${nx} instead. ${when}`:"Until then, build your record and raise money.",raise()+(o?look(o):""))}
  const fix=k=>{const l=legal(k);return l.ok||!l.perm&&/^you need /.test(l.bar||"")},k=filingOpen()?["seat","ss","ush","uss","gov","pres"].find(k=>avail(k,nx).ok&&fix(k)):null;
  if(!k){const y=calNext("seat",null,filingOpen()?nx:nx+1);return card(filingOpen()?"No race is open to you right now.":`Filing for ${nx} has closed.`,`${y?`The next state legislative race is in ${y}. `:""}Until then, meet people, build your name and raise money.`,raise())}
  const b=legal(k).ok?null:balRoute(k);

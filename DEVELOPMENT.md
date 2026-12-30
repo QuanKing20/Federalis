@@ -81,7 +81,9 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - Chamber: the steps of a bill (Hearing to Signature) read as a line, not as buttons; "Draft another" is quiet while a bill of yours moves; the seat key names your seat where you sit; "Markup is next" is said once.
 - Laws: a bill whose hearing is over says so (it used to say it still had to be heard); one title with its sentence. History: "Your record", percent marks, a taller line, labels in fewer rows, promises below the portrait. Stories: the whole answer is the button, so its label is a small tag and five answers fit at 1706x919.
 - Elections: once filing has closed it says so, instead of "One office is open to you". The veto button no longer repeats the vote count beside it.
-- Tests: the last three in tests/launcher-stage-1230.test.js.
+- After a fresh reviewer (Laws, Elections 3.5; President's Office 2.9): the "you trail" card shows figures like the election-year card (`seasonNowH` takes both) and campaign cards no longer print the card's own expiry as "2 quarters left"; the open story is not listed under itself; the Chamber says when even every undecided vote would not pass a bill; the empty "nothing is moving" line is gone when files follow; a Vice President's story is placed in the White House; tabs stand clear of the picture at 1138x613.
+- Kept on purpose: "Stay out of it" beside "If you give no answer" on Stories, and the card title repeated under its tab on Executive.
+- Tests: the last four in tests/launcher-stage-1230.test.js.
 
 ## BUTTONS THAT DID NOTHING (12-30, reviewer's withdrawn yes)
 

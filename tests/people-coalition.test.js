@@ -17,7 +17,7 @@ test("an untouched chamber is stated plainly, not drawn as a meaningful chart", 
   const h = g.run("PCH='SH';vPc()");
   assert.match(h, /No record yet/, "the empty state says there is no record");
   assert.match(h, /Trust stays neutral/, "it explains how trust is earned");
-  assert.doesNotMatch(h, /Most trusted|Closest so far|Knows your work/, "no invented ally is named");
+  assert.doesNotMatch(h, /Most trusted|Closest in this chamber|Knows your work/, "no invented ally is named");
 });
 
 test("the coalition block names the members at each end of the trust distribution", () => {
@@ -27,7 +27,7 @@ test("the coalition block names the members at each end of the trust distributio
     remember(M[1],'betray',-7,'you broke a promise on their bill');
     globalThis.__best=M[0].nm;globalThis.__worst=M[1].nm`);
   const h = g.run("PCH='SH';vPc()");
-  assert.match(h, /Most trusted|Closest so far|Knows your work/, "the nearest member is named, and not called trusted before they are");
+  assert.match(h, /Most trusted|Closest in this chamber|Knows your work/, "the nearest member is named, and not called trusted before they are");
   assert.match(h, /Coolest toward you/, "the least friendly member is named");
   assert.ok(h.includes(g.run("globalThis.__best")), "the name is the real member");
   assert.ok(h.includes(g.run("globalThis.__worst")), "the name is the real member");

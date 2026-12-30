@@ -324,3 +324,18 @@ test("Elections: once filing has closed the page does not say an office is open 
     const z = await head(); assert.equal(z[0], false); assert.match(z[1], /Filing for 2028 has closed/); assert.doesNotMatch(z[1], /open to you|do you want|deadline/); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
+
+test("one fact once: a campaign warning gives figures and no false deadline, an open story is not listed under itself, and a hopeless count says so", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30977, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 5, 1138, 613);
+    const card = await p.evaluate(() => { const C = G.camp; const it = { id: 990001, k: "camp", sub: "behind", race: C.id, st: "open", due: G.n.q + 2, t: "You trail X: 46% to 51%", body: "Latest published poll: you 46%, X 51%.\nYou are behind.\n\nSince last quarter: your standing is down 2.0 points.", opts: [{ id: "hq", l: "Open campaign headquarters" }, { id: "later", l: "Not now" }] }; const d = document.createElement("div"); d.innerHTML = itemH(it); return d.textContent; });
+    assert.doesNotMatch(card, /quarters left|Latest published poll/); assert.match(card, /Campaign fund/); assert.match(card, /in \d quarters?/); assert.match(card, /down 2\.0 points/);
+    for (let i = 0; i < 12; i++) { if (await p.evaluate(() => (G.sx.st || []).filter(s => s.open && sxStatus(s).k === "decide").length >= 1)) break; await p.evaluate(() => { if (G.en) enClose(); G.mm = []; tick(1); G.mm = []; QREP = null; }); }
+    await go(p, "Stories");
+    const r = await p.evaluate(() => ({ on: [...document.querySelectorAll(".sty-row.on")].filter(e => e.offsetWidth).length, big: !!document.querySelector(".bst-story"), secs: [...document.querySelectorAll(".sty-sec")].filter(e => e.offsetWidth).map(e => [+e.querySelector("i").textContent, e.querySelectorAll(".sty-row:not(.on)").length]) }));
+    assert.ok(r.big, "a story stands open"); assert.equal(r.on, 0); for (const [n, rows] of r.secs) assert.equal(n, rows, "the count is the rows under it");
+    await go(p, "Legislature"); const c = await p.evaluate(() => { const e = document.querySelector(".lgx-count"); if (!e) return null; const n = [...e.querySelectorAll("b")].map(x => +x.textContent), q = e.querySelector("p"); return { n, t: q.textContent, cut: q.scrollWidth > q.clientWidth + 1 }; });
+    assert.ok(c, "a count is on the page"); assert.equal(/would not pass it/.test(c.t), c.n[0] + c.n[1] < c.n[3] && c.n[1] > 0, JSON.stringify(c)); assert.equal(c.cut, false); assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});

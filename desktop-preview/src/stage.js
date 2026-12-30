@@ -84,7 +84,7 @@ function stgPeopleH(T) {
     ask: "What do you do?",
     acts: [b || !hour ? null : { main: 1, t: `Spend an hour with ${first}`, n: "Uses a schedule slot. They will remember that you made time for them.", on: `wrReach(${m.id})` },
       b ? { main: 1, t: `Talk about “${proTitle(b.t)}”`, n: free ? `${first} takes your call. No schedule slot.` : "Uses a schedule slot. Their view of the bill can change.", on: `talk(${m.id},${b.id});proMeet(${m.id})` }
-      : !my && !exec && chOf(G.me) === ch ? { main: !hour, t: `Write a bill ${first} could back`, n: away ? `“${proTitle(away.t)}” has moved on to the ${CHN[away.ch] || "other chamber"}. Here you need a new one.` : "You have no bill before this chamber to talk about yet.", on: "tab='Draft';render()" } : null,
+      : !my && !exec && chOf(G.me) === ch ? { main: !hour, t: `Write a bill ${first} could back`, n: away ? `“${proTitle(away.t)}” has moved on to the ${CHN[away.ch] || "other chamber"}. Here you need a new one.` : "Nothing of yours is before this chamber. A bill gives you something to ask for.", on: "tab='Draft';render()" } : null,
     { main: !hour && (my || exec || chOf(G.me) !== ch), t: `Read ${first}’s file`, n: "Votes, committees, allies and what they remember of you.", on: `S80open(${m.id})` }] });
 }
 
