@@ -424,7 +424,7 @@ function officeFigsH(){try{const f=[],A=G.apH||[];
  // Only things the top bar does not already show: movement since last quarter and the warmest and coolest ties.
  if(typeof pwJob==="function"&&pwJob()&&A.length>=2){const d=Math.round((A[A.length-1]-A[A.length-2])*10)/10,ab=Math.abs(d);if(d!==0)f.push(`<div class="ohf ${d>0?"up":"dn"}"><dd data-count="${ab}" data-pre="${d>0?"+":"\u2212"}">${d>0?"+":"\u2212"}${ab}</dd><dt>job approval ${d>0?"up":"down"} since last quarter</dt></div>`)}
  const all=[];for(const c of (typeof CHALL!=="undefined"?CHALL:[]))for(const m of members(c))if(m&&m.id&&!m.P&&Number.isFinite(m.rel))all.push(m);
- const close=all.filter(m=>m.rel>=5).sort((a,b)=>b.rel-a.rel||a.id-b.id)[0],cold=all.filter(m=>m.rel<=-3).sort((a,b)=>a.rel-b.rel||a.id-b.id)[0],nm=m=>esc(String(m.nm||"").split(" ").slice(-1)[0]);
+ const close=all.filter(m=>m.rel>=5).sort((a,b)=>b.rel-a.rel||a.id-b.id)[0],cold=all.filter(m=>m.rel<=-3).sort((a,b)=>a.rel-b.rel||a.id-b.id)[0],last=m=>String(m.nm||"").split(" ").slice(-1)[0],nm=m=>/* two people with one last name: the initial tells them apart (a full name does not fit beside the player's) */esc((CHALL.some(c=>{const L=members(c);return L.includes(m)&&L.some(x=>x!==m&&last(x)===last(m))})?String(m.nm)[0]+". ":"")+last(m));
  if(close)f.push(`<div class="ohf ohf-person"><button class="lnk ohf-face" onclick="openPro(${close.id})" aria-label="Open ${esc(close.nm||"")}'s dossier" title="${esc(close.nm||"")}">${portrait(close,52)}</button><dd>${nm(close)}</dd><dt>your warmest tie</dt></div>`);
  if(cold)f.push(`<div class="ohf ohf-person"><button class="lnk ohf-face" onclick="openPro(${cold.id})" aria-label="Open ${esc(cold.nm||"")}'s dossier" title="${esc(cold.nm||"")}">${portrait(cold,52)}</button><dd>${nm(cold)}</dd><dt>your coolest tie</dt></div>`);
  if(!f.length)return""; // nothing has moved yet, and the date already stands beside it
@@ -737,19 +737,21 @@ function citizenBriefH(){
 // Two people can hold two seats: the one that covers the player's own district, and the one the party would run the player for. Say which is which, by name.
 function citSeatSay(d,yr){if(!d||typeof distOf!=="function"||distOf("seat",yr).startsWith(d.nm))return"";const m=typeof recruitSeat==="function"?recruitSeat(G.me,yr):null,lean=(/\(([DR])\+(\d+)\)/.exec(distOf("seat",yr))||[]);
  const own=G.leg&&G.leg.find(x=>x&&!x.P&&(x.dst?x.dst.nm===d.nm:x.dl===d.dl))||null/* in a new career the holder of the home seat has only its lean stored */;
- return` ${own?`${esc(own.nm)} (${own.p}) holds its seat`:"Someone else holds its seat"}, so you would run in the district next door${lean[1]?`, which leans ${PN(lean[1])} by ${lean[2]} point${lean[2]=="1"?"":"s"}`:""}.${m&&!m.P?` ${esc(m.nm)} (${m.p}) holds that one${typeof tlRace==="function"&&tlRace(m,"seat",yr)?" and must leave it under the term limit":willRun(m,"seat",yr,G.home)?" and can run again":" and is not running again"}.`:""}`}
-function vCit(){const me=G.me,h=h0(),d=me.dst,dk=d?DK.find(x=>x.k==d.ar)||DK[1]:DK[1],dl=d?d.dl:0,mg=Math.abs(Math.round(dl)),yr=NEXTY(),qs=Math.max(0,(yr-2027)*4+3-G.n.q),cal=calendar(),W=officeWork();
+ const L=lean[1]?`, which leans ${PN(lean[1])} by ${lean[2]} point${lean[2]=="1"?"":"s"}`:"",mv=m&&!m.P?typeof tlRace==="function"&&tlRace(m,"seat",yr)?"must leave under the term limit":willRun(m,"seat",yr,G.home)?"can run again":"is not running again":"";
+ return` <b>You would run next door${L}.</b>${mv?` ${esc(m.nm)} (${m.p}) holds that seat and ${mv}.`:""} ${own?`Your own district’s seat belongs to ${esc(own.nm)} (${own.p})`:"Someone else holds your own district’s seat"}.`}
+function vCit(){const me=G.me,h=h0(),d=me.dst,dk=d?DK.find(x=>x.k==d.ar)||DK[1]:DK[1],dl=d?d.dl:0,mg=Math.abs(Math.round(dl)),yr=NEXTY(),qs=Math.max(0,(yr-2027)*4+3-G.n.q),cal=calendar(),W=officeWork(),
+ /* nobody yet: one box says so, instead of a second one with four empty programs */bare=oo().org<.5&&!ooStand().al&&!((me.crew||{}).ld||[]).length;
  return`${officeHeaderH()}
  <div class="office-front"><div class="office-main">
   ${citizenBriefH()}${officeDeskColH(W)}
-  <div class="doc office-brief"><div class="memo"><div class="dateline">Briefing · ${dt()} · ${esc(briefSource())}</div>
-   <p>You are ${me.cit==2?"a community organizer":"a private citizen"} in ${d?`${esc(d.nm)}, ${dAn(distAdj(dk))} district`:"your district"} of ${esc(sn(G.home))}. ${d?`It leans ${mg?(dl>=0?"Democratic":"Republican")+" by "+mg+" point"+(mg===1?"":"s"):"neither way"}${me.aff==="I"?", and an independent must win voters of both parties":!mg?"":(me.p==="D")===(dl>0)?", toward your party":", away from your party"}.`:""}${citSeatSay(d,yr)}${h.u!=null?` Unemployment in ${esc(sn(G.home))} is ${f1(h.u)}%, and average pay is $${f1(h.w)}k.`:""}</p>
-   ${(l=>l===0?"":`<p>${l==null||l<0?"Filing for "+yr+" has closed, so the time now goes into standing.":"Nobody wins on name alone: the quarters before the filing deadline are for earning standing."}</p>`)(filingLeft())}</div></div>
   ${G.intro?"":agendaH()}
  </div><aside class="office-rail">
-  <section class="c"><h3>Grassroots network</h3>${oo().org<.5&&!ooStand().al?`<p class="m">No volunteers and no party allies yet. You earn both in the field: knock on doors, help with a project, back your party’s candidates. Money cannot buy them.</p>`:citMeters()+`<p class="m">You earn both in the field. Money cannot buy them.</p>`}</section>
+  <div class="doc office-brief"><div class="memo"><div class="dateline">Briefing · ${dt()} · ${esc(briefSource())}</div>
+   <p>You are ${me.cit==2?"a community organizer":"a private citizen"} in ${d?`${esc(d.nm)}, ${dAn(distAdj(dk))} district`:"your district"} of ${esc(sn(G.home))}. ${d?`It leans ${mg?(dl>=0?"Democratic":"Republican")+" by "+mg+" point"+(mg===1?"":"s"):"neither way"}${me.aff==="I"?", and an independent must win voters of both parties":!mg?"":(me.p==="D")===(dl>0)?", toward your party":", away from your party"}.`:""}</p>${(x=>x?`<p class="brief-race">${x.trim()}</p>`:"")(citSeatSay(d,yr))}${h.u!=null?`<p>Unemployment in ${esc(sn(G.home))} is ${f1(h.u)}%, and average pay is $${f1(h.w)}k.</p>`:""}
+   ${(l=>l===0?"":`<p>${l==null||l<0?"Filing for "+yr+" has closed, so the time now goes into standing.":"Nobody wins on name alone: the quarters before the filing deadline are for earning standing."}</p>`)(filingLeft())}</div></div>
+  <section class="c"><h3>Grassroots network</h3>${oo().org<.5&&!ooStand().al?`<p class="m">No volunteers and no party allies yet. You earn both in the field: knock on doors, help with a project, back your party’s candidates. Money cannot buy them.</p>${bare?`<h4>Your crew</h4><p class="m"><b>No program has a leader yet.</b> A volunteer can lead one for you, such as a neighborhood canvass, once your organization reaches 3 (now ${Math.round(oo().org)}).</p>`:""}`:citMeters()+`<p class="m">You earn both in the field. Money cannot buy them.</p>`}</section>
   ${officePlatformH()}
-  ${officePressH()}${crewH()}
+  ${officePressH()}${bare?"":crewH()}
  </aside></div>`}
 const guideCitH=()=>"";
 function vOf(){

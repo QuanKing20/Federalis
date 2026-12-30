@@ -189,7 +189,8 @@ STY.vpa={gap:99,title:s=>{const v=who(s.cast.v.id);return`Vice President ${v?v.n
 // ---- shared stories that vary with the player (used by stories.js)
 // The candid-interview quote follows the player's record instead of one fixed line; the role noun follows the office held.
 function intRole(){return G.off===2?"president":G.off===1?"governor":"legislator"}
-function intQuote(acc){const b=G.rep?G.rep.b:0,k=G.rep?G.rep.k:0,h=hn(G.home.charCodeAt(0)*31+G.home.charCodeAt(1)+(G.me.id||0),G.n.q+11),pick=a=>a[Math.floor(h*a.length)],sn_=G.off===2?"this country":sn(G.home),ex=G.off===1||G.off===2;if(ex)acc=(G.me.xr||[]).filter(x=>x.k==="s").length/* a governor or President signs laws, and passes none */;
+/* what the player can point to: a governor or President signs laws, everyone else passes them */const lawsDone=acc=>G.off===1||G.off===2?(G.me.xr||[]).filter(x=>x.k==="s").length:acc;
+function intQuote(acc){const b=G.rep?G.rep.b:0,k=G.rep?G.rep.k:0,h=hn(G.home.charCodeAt(0)*31+G.home.charCodeAt(1)+(G.me.id||0),G.n.q+11),pick=a=>a[Math.floor(h*a.length)],sn_=G.off===2?"this country":sn(G.home),ex=G.off===1||G.off===2;
  if(b>k)return pick(["I owe voters a better record than this","I promised "+sn_+" more than I delivered","I know what I said, and I know what I did"]);
  if(acc>=3)return pick(["I am proud of the record, and there is more to do",acc+" laws are a start, not an answer for "+sn_,"We have done a lot in "+sn_+", and I am not finished"]);
  if(acc>=1)return pick(["I have started something, and I mean to finish it","One law will not change "+sn_+", but it is a start","I have a first law behind me and a lot left to do"]);
