@@ -16,7 +16,7 @@ const stgTone = m => { const t = stgPc(m); return t !== "I" && typeof ppPal === 
 const stgPosterH = (m, lines) => `<aside class="bst-p p-${stgTone(m)}"><div class="bst-pic">${portrait(m, 190, "priority")}</div><div class="bst-n"><b>${esc(m.nm)}</b>${lines.filter(Boolean).map(l => `<em>${esc(l)}</em>`).join("")}</div></aside>`;
 
 // The first n sentences of a briefing, and the rest: the stage says the first part large and folds the other away.
-function stgLead(t, n) { const S = String(t || "").match(/[^]*?[.!?](?=\s+[A-Z“]|$)\s*/g) || [String(t || "")]; return [S.slice(0, n).join("").trim(), S.slice(n).join("").trim()]; }
+function stgLead(t, n) { const S = String(t || "").trim().split(/(?<=[.!?][”"’)]?)(?<!\b(?:Gov|Sen|Rep|Dr|Mr|Ms|St|Jr|Sr|Lt|U\.S)\.)\s+(?=[A-Z“$\d])/); return [S.slice(0, n).join(" "), S.slice(n).join(" ")]; }
 
 // A picture for a bill or a law, by what it is about (the drawings of the setup pages, printart.js).
 const STG_ART = [[/\bplant\b/i, "factory"], [/permit|construct/i, "broker"], [/tax|budget|spend|debt/i, "cpa"], [/school|teach|educat|college|student/i, "teacher"], [/health|hospital|medic|insur/i, "nurse"], [/hous|rent|home/i, "advocate"], [/road|bridge|transit|infrastruct/i, "bridge"], [/famil|child|welfare|veteran|senior/i, "porch"], [/energy|power|permit|construct|build/i, "broker"], [/union|labor/i, "organizer"], [/tariff|factor|manufact|industr|\bplant\b/i, "factory"], [/wage|business|regulat|job/i, "owner"]];
@@ -86,4 +86,17 @@ function stgPeopleH(T) {
       b ? { main: 1, t: `Talk about “${proTitle(b.t)}”`, n: free ? `${first} takes your call. No schedule slot.` : "Uses a schedule slot. Their view of the bill can change.", on: `talk(${m.id},${b.id});proMeet(${m.id})` }
       : !my && !exec && chOf(G.me) === ch ? { main: !hour, t: `Write a bill ${first} could back`, n: away ? `“${proTitle(away.t)}” has moved on to the ${CHN[away.ch] || "other chamber"}. Here you need a new one.` : "You have no bill before this chamber to talk about yet.", on: "tab='Draft';render()" } : null,
     { main: !hour && (my || exec || chOf(G.me) !== ch), t: `Read ${first}’s file`, n: "Votes, committees, allies and what they remember of you.", on: `S80open(${m.id})` }] });
+}
+
+// The private meeting: what the other person says takes whatever room the answers leave above the bottom bar, no more and no less.
+// Fixed limits in the styles cut a long reply while space stood empty, and pushed the last answers under the bar in others.
+function stgMeetFit() {
+  const t = typeof document !== "undefined" && document.querySelector && document.querySelector(".meeting-room .meeting-transcript"), R = t && t.closest(".meeting-room"); if (!t || !R.getBoundingClientRect || !t.offsetHeight) return;
+  const D = R.querySelector(".meeting-dialogue"), a = document.querySelector("header.top"), b = document.querySelector("#bar"), w = innerWidth + "x" + innerHeight; if (!D || !a || !b) return;
+  if (t.dataset.fit !== w) { t.dataset.fit = w; for (const k of ["max-height", "min-height"]) t.style.removeProperty(k); R.classList.remove("mt-tight"); D.style.setProperty("max-height", "none", "important"); }
+  const room = b.getBoundingClientRect().top - a.getBoundingClientRect().bottom - 16, end = () => { const y = R.getBoundingClientRect().top; return Math.max(...[...R.querySelectorAll("button,.meeting-response>*")].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect().bottom)) - y; };
+  const go = () => { const has = t.offsetHeight, need = t.scrollHeight + (has - t.clientHeight), h = Math.floor(Math.max(72, Math.min(need, has + room - end()))); if (Math.abs(h - has) > 1) for (const k of ["min-height", "max-height"]) t.style.setProperty(k, h + "px", "important"); return t.scrollHeight - t.clientHeight; };
+  if (go() > 1 && !R.classList.contains("mt-tight")) { R.classList.add("mt-tight"); go(); }
+  // At the top of the page the room starts a little lower than after the page has gone to it: go those few dots further, only while the meeting opens.
+  const n = +(t.dataset.n || 0), over = R.getBoundingClientRect().top + end() - b.getBoundingClientRect().top + 6, m = typeof appMain === "function" && appMain(); if (n < 3) { t.dataset.n = n + 1; if (m && over > 0 && over <= 26) m.scrollTop += over; }
 }
