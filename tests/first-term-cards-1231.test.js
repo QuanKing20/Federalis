@@ -22,3 +22,12 @@ test("the agenda card names the right lawmakers", () => {
 test("a plant deal is not remembered against you by its own card", () => {
   const g = start("gov"); g.run('G.me.ssd={p:"back",q:1};G.n.q=4'); assert.match(g.run("sitePast({})"), /In 2027 you backed a deal like this/); assert.equal(g.run('sitePast({pos:"back"})'), "");
 });
+test("a vote promised after you had chosen another way replaces the choice, says so, and is kept", () => {
+  const g = start(); g.run('for(let i=0;i<6&&!G.bills.some(b=>b.ch===pch()&&b.sp&&b.sp.id&&!b.lvlx);i++)tick()');
+  const r = J(g, `(()=>{const b=G.bills.find(b=>b.ch===pch()&&b.sp&&b.sp.id);G.dl=[];b.st="calendar";G.inbox=[];
+    post("vote",{key:"v"+b.id,bill:b.id,ch:b.ch,t:"Vote",body:"Your own instinct is to vote Nay.",opts:[{id:"y",l:"Vote Yea"},{id:"p",l:"Vote Present"}]});const v=G.inbox[0];inboxAct(v.id,"p");
+    post("vote",{key:"v2"+b.id,bill:b.id,ch:b.ch,t:"Vote",body:"Your own instinct is to vote Nay.",opts:[{id:"y",l:"Vote Yea"},{id:"p",l:"Vote Present"}]});
+    const was=G.act["v"+b.id];post("ask",{key:"t"+b.id,sub:"trade",mid:b.sp.id,bill:b.id,ch:b.ch,t:"Ask",body:"",opts:[{id:"yes",l:"Promise your vote"}]});const a=G.inbox.find(i=>i.k==="ask");inboxAct(a.id,"yes");
+    ballots(members(b.ch),bv(b,b.ver&&b.ver[b.ch]||b.p),b);return {was,now:G.act["v"+b.id]??null,res:a.res,card:G.inbox.find(i=>i.key==="v2"+b.id).body,mine:members(b.ch).find(m=>m.P).v}})()`);
+  assert.equal(r.was, 2); assert.equal(r.now, null); assert.match(r.res, /This replaces your earlier choice to vote Present\./); assert.match(r.card, /You promised .* your Yea on it/); assert.equal(r.mine, 1);
+});

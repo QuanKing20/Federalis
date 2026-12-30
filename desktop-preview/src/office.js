@@ -200,7 +200,11 @@ const dealWhy=w=>{w=String(w||"").trim().replace(/[.]+$/,"");return w?w.charAt(0
 function voidNote(ds){const mine=ds.filter(d=>d.by=="me");if(!mine.length)return;
  if(mine.length==1){const w=dealWhy(mine[0].why);digest(`Your promise to ${mine[0].t} ended without a vote${w?`: ${w}`:""}. It counts neither as kept nor as broken.`)}
  else digest(`${mine.length} of your promises ended without a vote and count neither as kept nor as broken (the ledger gives each reason).`)}
-function mkDeal(o){G.did=G.did||1;const d={id:G.did++,q:G.n.q,st:"open",...o};if(d.k=="vote"&&d.by=="them"&&d.bill&&d.am==null)d.am=(G.bills.find(x=>x.id==d.bill)||{}).am||0;G.dl.push(d);if(G.dl.length>200)G.dl=G.dl.filter(x=>x.st=="open").concat(G.dl.filter(x=>x.st!="open").slice(-100));return d}
+// A promise made after you had already chosen how to vote is the newer word: the old choice is dropped, so the promise is not broken without your knowing. A vote card still waiting for an answer says so too.
+function voteWord(d){if(d.by!=="me"||d.bill==null||!["trade","vote","pledge"].includes(d.k)||!G.act)return;const k="v"+d.bill,was=G.act[k],w=d.side===0?0:1;if(was!==undefined&&was!==w){delete G.act[k];d.rep=was}
+ const b=G.bills.find(x=>x.id==d.bill),c=G.inbox.find(i=>i.k==="vote"&&i.st==="open"&&i.bill==d.bill),t=b&&c&&typeof myPledge==="function"?myPledge(b):"";if(t&&!c.body.includes("You promised "))c.body=c.body.replace("Your own instinct is ",t+" Your own instinct is ")}
+const voteRep=d=>d.rep===undefined?"":` This replaces your earlier choice to vote ${["Nay","Yea","Present"][d.rep]}.`;
+function mkDeal(o){G.did=G.did||1;const d={id:G.did++,q:G.n.q,st:"open",...o};if(d.k=="vote"&&d.by=="them"&&d.bill&&d.am==null)d.am=(G.bills.find(x=>x.id==d.bill)||{}).am||0;G.dl.push(d);if(G.dl.length>200)G.dl=G.dl.filter(x=>x.st=="open").concat(G.dl.filter(x=>x.st!="open").slice(-100));voteWord(d);return d}
 // A private broken commitment travels along plausible political ties, not through every chamber at random.
 // A public breach still affects the general public through pub(); indirect reports do not count as personal betrayals.
 function promiseAudience(d,m){
@@ -508,7 +512,7 @@ function inboxAct(id,oid,actor){const it=G.inbox.find(i=>i.id==id);if(!it||it.st
    if(it.st==="done"){msg=it.res;render()}
    return;
   }
-  if(oid=="yes"){if(it.sub=="trade"&&b){mkDeal({k:"trade",by:"me",mid:m.id,bill:b.id,t:`vote for ${b.t}`,side:1});if(it.ob)obSettle(it.ob,true);remember(m,"help",3,`you agreed to back their ${b.t}`,b.id);wordHeard(b,it.op);done(`You promised to vote for ${b.t}. “${chLine(m,it.ob?"paid":"yes")}”`)}
+  if(oid=="yes"){if(it.sub=="trade"&&b){const pd=mkDeal({k:"trade",by:"me",mid:m.id,bill:b.id,t:`vote for ${b.t}`,side:1});if(it.ob)obSettle(it.ob,true);remember(m,"help",3,`you agreed to back their ${b.t}`,b.id);wordHeard(b,it.op);done(`You promised to vote for ${b.t}.${voteRep(pd)} “${chLine(m,it.ob?"paid":"yes")}”`)}
     else if(it.sub=="endorse"){mkDeal({k:"endorse",by:"me",mid:m.id,yr:it.yr,fromOffice:m.now||"",fromMove:m.mv??null,t:`endorse ${m.nm}`});remember(m,"help",5,"you endorsed their campaign",0);endorseHeard(m,it.rv);done(`You endorsed them. “${chLine(m,"yes")}”`)}}
   // Backing the other contender is the same public promise, made to someone else, in front of the person who asked.
   else if(oid=="riv"&&it.sub=="endorse"){const o=who(it.rv);if(!o||o.P||o.out||(G.dl||[]).some(d=>d.st=="open"&&d.k=="endorse"&&d.mid==o.id)){done("That endorsement is no longer yours to give.");msg=it.res;return render()}
