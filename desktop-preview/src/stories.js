@@ -493,13 +493,13 @@ const OOYR={door:"Knock doors in your district",meet:"Host house meetings on you
 // What one quarter of each job brings. The action (STY.out.act) and the card's yearly figure (ooYearSay) read the same numbers.
 const OOW={paper:{nid:()=>2.6,fav:.9},door:{nid:org=>1.6+Math.min(1.6,org*.07),org:1.2},meet:{nid:()=>1.4,fav:.8,org:.8,grp:2.5},party:{org:2.5,help:2.5},camp:{org:1,help:4,who:3,till:10},fund:{}};
 // What a year of one job adds up to if nothing else is done, in the units the top bar shows. Pure.
-function ooYear(id){const me=G.me,w=OOW[id]||{},st=ooStand();let nid=pwNid(),org=oo().org;const n0=nid,o0=org;
- for(let i=0;i<4;i++){org=cl(org*.94+(w.org||0),0,40);if(w.nid)nid=cl(nid+w.nid(org)*cl((100-nid)/75,.1,1.2),3,98)}
+function ooYear(id){const me=G.me,w=OOW[id]||{},st=ooStand();let nid=pwNid(),org=oo().org;const n0=nid,o0=org,fade=homeKnown()>=nid?HOMEFADE:1;/* what the district remembers of a former member fades while the work adds to it */
+ for(let i=0;i<4;i++){nid*=fade;org=cl(org*.94+(w.org||0),0,40);if(w.nid)nid=cl(nid+w.nid(org)*cl((100-nid)/75,.1,1.2),3,98)}
  const p=cl(.45+.02*o0+.04*st.al+.002*n0,.2,.9),cash=4*(p*(2+o0*.18+st.al*.5+n0*.05)+(1-p));return{n0,nid,o0,org,al:st.al,cash}}
 const ooRd=v=>Math.round(v);
 // The issue of the nth house meeting: your priorities in turn, or the district's first concern if you named none. Pure.
 function ooMeetPri(n){const dk=DK.find(k=>k.k==(G.me.dst&&G.me.dst.ar))||DK[1],L=(G.plat||[]).length?G.plat:[dk.pri[0]];return L[(n-1)%L.length]}
-function ooYearSay(id){const y=ooYear(id),known=`about ${ooRd(y.nid)}% of voters know your name, up from ${ooRd(y.n0)}%`,vol=ooRd(y.org)>ooRd(y.o0)?`about ${ooRd(y.org)} volunteers, up from ${ooRd(y.o0)}`:`the ${ooRd(y.o0)} volunteers you have, kept together`;
+function ooYearSay(id){const y=ooYear(id),known=`about ${ooRd(y.nid)}% of voters know your name, ${ooRd(y.nid)>ooRd(y.n0)?`up from ${ooRd(y.n0)}%`:"holding steady where it would otherwise fade"}`,vol=ooRd(y.org)>ooRd(y.o0)?`about ${ooRd(y.org)} volunteers, up from ${ooRd(y.o0)}`:`the ${ooRd(y.o0)} volunteers you have, kept together`;
  return{paper:`After a full year: ${known}. Best before a bigger race, because donors give to names they know.`,
   door:`After a full year: ${known}, and ${vol}. A bit of both, close to home.`,
   meet:(L=>`After a full year: ${known}. ${L.length?`Better standing with ${L.length>1?L.slice(0,-1).join(", ")+" and "+L[L.length-1]:L[0]}. Best if you want a group behind you.`:"No interest group follows the issues you would talk about."}`)([...new Set([1,2,3,4].map(i=>OOG[ooMeetPri((oo().nm2||0)+i)]).filter(k=>k&&G.grp[k]))].map(k=>"the "+GNAME(k).replace(/^The /,""))),
@@ -574,7 +574,7 @@ STY.out={gap:2,once:0,title:s=>G.me.cit&&!G.me.held?"Make your name in the distr
   if(oid=="meet"){if(!sxSlot())return false;const dk=DK.find(k=>k.k==(me.dst&&me.dst.ar))||DK[1],nm=o.nm2=(o.nm2||0)+1,pk=ooMeetPri(nm),g=G.grp[OOG[pk]];if(g)g.rel=cl(g.rel+OOW.meet.grp,-100,100);ooC("nid",OOW.meet.nid());ooC("fav",OOW.meet.fav);ooOrg(OOW.meet.org);
    const V=[`You hosted a house meeting on ${CATS[pk]}. About thirty neighbors came, argued about it, and left with your name and phone number.`,`A neighbor lent you her living room for a talk on ${CATS[pk]}. Fewer people came than you hoped, but the ones who did stayed an hour and two offered to host the next one.`,`The meeting on ${CATS[pk]} ran long. A man in the back challenged your numbers; you said you would find out and write to him, and you will.`,`You held a meeting in a church basement. Forty chairs, thirty-one people, and a long line of questions about ${CATS[pk]} afterward.`,`You tried a smaller format: eight people around a kitchen table, one subject, ${CATS[pk]}. It was the most honest conversation of the month.`];return V[(nm-1)%V.length]+(g?` The ${GNAME(OOG[pk])} noticed.`:"")}
   if(oid=="fund"){if(!sxSlot())return false;const p=cl(.45+.02*o.org+.04*st.al+.002*fame(),.2,.9);
-   if(rnd()<p){const amt=Math.round(1+o.org*.18+st.al*.5+(me.nid||fame())*.05+rnd()*2);G.cash+=amt;return `Friends, neighbors and a few small donors gave ${mny(amt)} at a kitchen-table fundraiser.`}
+   if(rnd()<p){const amt=Math.round(1+o.org*.18+st.al*.5+pwNid()*.05+rnd()*2);G.cash+=amt;return `Friends, neighbors and a few small donors gave ${mny(amt)} at a kitchen-table fundraiser.`}
    G.cash+=1;return "The evening raised only $1k. People like you, but most have never given to a campaign."}
 return""},auto:()=>"The quarter passed quietly."};
 
