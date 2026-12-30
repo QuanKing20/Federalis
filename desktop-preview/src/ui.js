@@ -312,9 +312,10 @@ function tfBar(b,html){
 // The bottom bar names the next election on the calendar, which is often not the player's own (a governor is up in 2030 while the legislature votes in 2028).
 // This returns the label of the player's own next election, or "" when it is the one already shown, when none remains (a term limit) or when they hold no office.
 // The player's standing in the race now, as the headquarters shows it: the primary standing in a contested primary, else the polling model's two-party share. Reads only.
-function qrStand(){const C=G.camp,me=G.me;if(!C||C.dead||typeof inRace!=="function"||!inRace(C)||C.k==="pres"||C.ind===me)return null;
+function qrStand(){const C=G.camp,me=G.me;if(!C||C.dead||typeof inRace!=="function"||!inRace(C)||C.ind===me)return null;
  if(C.ph==="prim"&&C.hop&&C.hop[me.p]&&C.hop[me.p].length>1){const v=primShares(C,C.hop[me.p],me.p)[me.id];return Number.isFinite(v)?{lab:"Primary standing",v}:null}
- if(C.ph==="prim")return null;const x=pollAsMe(C),v=me.p==="D"?x.sh:100-x.sh;return Number.isFinite(v)?{lab:"Race standing",v}:null}
+ if(C.ph==="prim")return null;if(C.k==="pres")return{lab:"Projected electoral votes",v:presPoll(C).ev,f:"n"};// a presidential race is won state by state
+ const x=pollAsMe(C),v=me.p==="D"?x.sh:100-x.sh;return Number.isFinite(v)?{lab:"Race standing",v}:null}
 const QRTOLD=new WeakSet(); // campaign entries an earlier report has already told
 // The player's own news since the last report, which always leads: an election won or lost, then each of their bills that moved, in the order it happened. Reads only.
 function qrOwn(s0,s1){const L=[],used=[];
@@ -330,13 +331,13 @@ function qrCamp(s0){try{const C=G.camp;if(!C||C.dead)return"";const fresh=(C.log
  for(const t of raw){const m=t.match(/^(.+?) \((.+?)\) endorses (.+), the sitting member$/);if(m){(back[m[3]]=back[m[3]]||[]).push(m[1]+(m[2]?" ("+m[2]+")":""));if(back[m[3]].length===1)out.push({b:m[3]});continue}out.push(t)}
  const res=x=>typeof x==="string"&&/^you (win|lose) the .+ (nomination|primary|runoff)/.test(x)?0:1;out.sort((x,y)=>res(x)-res(y));// the nomination comes first: only five lines fit
  const L=out.map(x=>{if(typeof x==="string")return x.charAt(0).toUpperCase()+x.slice(1);const v=back[x.b],sh=v.slice(0,2).join(" and ");return v.length+" party leader"+(v.length>1?"s":"")+" back"+(v.length>1?"":"s")+" "+x.b+", the sitting member: "+sh+(v.length>2?" and "+(v.length-2)+" more":"")}).slice(0,5);
- return L.length?(L.join(". ")+".").replace(/\bYou (meet|file|win|lose|open|hire|spend|hold|raise|train|petition)\b/g,(m,v)=>"You "+({meet:"met",file:"filed",win:"won",lose:"lost",open:"opened",hire:"hired",spend:"spent",hold:"held",raise:"raised",train:"trained",petition:"petitioned"})[v]).replace(/( filed for [^.]*? and) pay /g,"$1 paid ").replace(/\) endorses you\b/g,") endorsed you"):""}catch(e){return""}}
+ return L.length?(L.join(". ")+".").replace(/\bYou (meet|file|win|lose|open|hire|spend|hold|raise|train|petition|pitch)\b/g,(m,v)=>"You "+({meet:"met",file:"filed",win:"won",lose:"lost",open:"opened",hire:"hired",spend:"spent",hold:"held",raise:"raised",train:"trained",petition:"petitioned",pitch:"pitched"})[v]).replace(/( filed for [^.]*? and) pay /g,"$1 paid ").replace(/\) endorses you\b/g,") endorsed you").replace(/\bVolunteers knock on doors for you/,"Volunteers knocked on doors for you").replace(/\band your volunteers knock on doors; you meet about/,"and your volunteers knocked on doors; you met about").replace(/\bVoters at home notice how/,"Voters at home noticed how").replace(/ is judged the winner; the exchange/," was judged the winner; the exchange").replace(/ attacks you on /g," attacked you on ").replace(/ answers your organization /g," answered your organization "):""}catch(e){return""}}
 // ---- Quarter report: what changed (old to new), the few events that mattered, one count for the desk. Built once when time advances, read-only afterwards.
 function qrSnap(){const o={q:G.n.q,dg:(G.dig||[])[0],off:G.off,cash:G.cash,bud:G.bud};try{o.cp=qrStand()}catch(e){}try{o.cx=chxMark()}catch(e){}try{o.ap=Math.round(appr())}catch(e){}try{o.nid=Math.round(pwNid())}catch(e){}
  try{if(G.off>=0){const M=members(pch()).filter(m=>!m.P);o.fr=M.filter(m=>personTrust(m)=="friendly").length;o.wa=M.filter(m=>personTrust(m)=="wary").length}}catch(e){}return o}
-function qrBuild(s0,k,desk,headlines,msgText){if(!s0)return null;const s1=qrSnap(),rows=[],row=(lab,a,b,f,up)=>{if(a==null||b==null||isNaN(a)||isNaN(b))return;if(a===b&&lab!=="Job approval"&&lab!=="Name recognition")return;rows.push({lab,a,b,f,up})};
+function qrBuild(s0,k,desk,headlines,msgText){if(!s0)return null;const s1=qrSnap(),rows=[],row=(lab,a,b,f,up)=>{if(a==null||b==null||isNaN(a)||isNaN(b))return;if(a===b&&lab!=="Job approval"&&lab!=="Name recognition"&&!(s1.cp&&lab===s1.cp.lab))return;rows.push({lab,a,b,f,up})};
  if(G.off>=0){row("Job approval",s0.ap,s1.ap,"pct",1);if((G.off===1||G.off===2)&&rows[0]&&s0.ap!==s1.ap)try{const w=apprSince(s0.q+1,s1.ap-s0.ap);rows[0].why=w.length?`Mostly: ${w.join("; ")}.`:s1.ap>s0.ap?"Earlier bad news is fading.":"Earlier good news is fading."}catch(e){}}else row("Name recognition",s0.nid,s1.nid,"pct",1);
- if(s0.cp&&s1.cp&&s0.cp.lab===s1.cp.lab)row(s1.cp.lab,s0.cp.v,s1.cp.v,"pct",1);row("Campaign funds",s0.cash,s1.cash,"mny",1);if(G.off>=0)row("Office budget",s0.bud,s1.bud,"omny",1);if(s0.fr!=null)row("Friendly colleagues",s0.fr,s1.fr,"n",1);
+ if(s0.cp&&s1.cp&&s0.cp.lab===s1.cp.lab)row(s1.cp.lab,s0.cp.v,s1.cp.v,s1.cp.f||"pct",1);row("Campaign funds",s0.cash,s1.cash,"mny",1);if(G.off>=0)row("Office budget",s0.bud,s1.bud,"omny",1);if(s0.fr!=null)row("Friendly colleagues",s0.fr,s1.fr,"n",1);
  let came=[];try{came=typeof chxCame=="function"?chxCame(s0):[]}catch(e){}
  const ev=[];try{for(const st of (G.sx&&G.sx.st)||[]){const ent=(st.log||[]).filter(e=>e.q>s0.q&&e.t);if(!ent.length||came.some(c=>c.sid===st.id))continue;
    const pc=Object.values(st.cast||{}).find(c=>c.k=="p"&&who(c.id));let tx=[];const seen=new Set();
@@ -377,10 +378,12 @@ function toastH(m){if(typeof chxHas=="function"&&chxHas()&&CXR.msg===m&&(tab=="O
  const f=toastWho(m);return`<div class="toast${f?" toast-who":""}">${f?portrait(f,44):""}<span>${esc(String(m).slice(0,900))}</span></div>`}
 // The person a notice is about, when it names somebody with a painting. Reads only.
 function toastWho(m){if(!G||typeof members!=="function"||typeof pfOn!=="function"||!pfOn())return null;const t=String(m);for(const c of["SH","SS","USH","USS"])for(const x of members(c)||[])if(x&&!x.P&&x.nm&&t.includes(x.nm))return x;return null}
-function ownElecLab(nxt){try{if(!G||!nxt||nxt.k!=="elect"||typeof calNext!=="function")return"";const k=G.off==1?"gov":G.off==2?"pres":({0:"seat",3:"ss",4:"ush",5:"uss"})[G.off];if(!k)return"";const y=calNext(k,null,NEXTY());if(!y||y===NEXTY())return"";
+function ownElecLab(nxt){try{if(!G||!nxt||nxt.k!=="elect"||typeof calNext!=="function")return"";if(G.camp&&!G.camp.dead&&inRace(G.camp)&&G.camp.yr===NEXTY())return"";/* the election shown is the one the player is running in */const k=G.off==1?"gov":G.off==2?"pres":({0:"seat",3:"ss",4:"ush",5:"uss"})[G.off];if(!k)return"";const y=calNext(k,null,NEXTY());if(!y||y===NEXTY())return"";
  const lg=typeof legal=="function"?legal(k):null;if(lg&&lg.perm)return"";
  const own=k=="seat"&&G.off==0&&pch()=="SH"?"SH":k=="ss"&&G.off==3?"SS":"",tl=own&&typeof tlimOf=="function"?tlimOf(G.home,own):0;
  if(tl&&tlState(own,y).bar)return"";
+ // the limit counts terms won (the road chart on Elections uses the same rule)
+ const wins=k=="pres"?2:k=="gov"?govCap(G.home):0;if(wins&&Math.max(G.me.tm||1,k=="pres"?presTerms(G.me):0)>=wins)return"";
  return qlab((y-2027)*4+3)}catch(e){return""}}
 function render0(){const a=$("app"),b=$("bar");
  if(typeof SB!=="undefined"&&SB.enabled&&SB.busy){tfShellReset();a.innerHTML=saveBrowserBusyH();b.style.display="none";LT=null;return}

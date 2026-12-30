@@ -19,3 +19,14 @@
 - The published poll itself is unbiased where there are only two candidates: 0.1 points above the model (standard error 0.4). The rest of the gap is within sampling error for 48 races.
 
 This lean is left as it is and stated here; counting unspent money in presidential polls, as other races do, would remove most of the first part.
+
+## The last poll now counts the debate, and asks 1,300 people (2026-12-30)
+
+A race played by hand had the last poll at 56.4% and the count at 49.5%. Two causes were found in 95 scripted November races.
+
+- **The poll was older than it looked.** Every other race retakes its poll when the debate is held; the presidential race did not, so the last published poll had been taken before it. It does now. The average miss fell from 4.0 to 3.1 points of two-party share, and the average lean from 3.8 to 2.7 points against a player who does nothing in the last quarter.
+- **The sample was small.** Source opened: https://en.wikipedia.org/wiki/Nationwide_opinion_polling_for_the_2024_United_States_presidential_election. The first 25 Harris-Trump polls of October and November 2024 listed there range from 671 to 8,918 people, median about 1,300 (TIPP 1,302 with a margin of 2.7; Marist 1,297; YouGov 1,310). The game used 800, as for a governor. It now uses 1,300, margin 2.7.
+
+What is left over after the named reasons is stated on election night as chance in the poll itself. **Simplification:** the game shows one poll a quarter, not an average of many; an average would miss by less.
+
+**Test:** `tests/presidential-race-screens.test.js`.

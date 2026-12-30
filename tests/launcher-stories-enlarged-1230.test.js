@@ -37,12 +37,14 @@ test("answer on your desk opens the selected story before the first office visit
       p.on("pageerror", e => errors.push(e.message));
       await p.goto(g.url);
       await p.waitForFunction(() => typeof newGame === "function" && SB.ready);
-      await p.evaluate(() => {
-        MN.on=0; startFresh();
-        newGame({st:"OH",pt:"D",sd:5,ix:-40,se:"comp",nm:"Dana Whitfield",age:36,bg:"teacher",pri:["edu","hlt"],start:"office"});
+      await p.evaluate(async () => {
+        // The first seed whose lead story offers two answers or more: any change to the simulation shifts what one seed plays out.
+        for(let sd=5;sd<45;sd++){MN.on=0; startFresh();
+        newGame({st:"OH",pt:"D",sd,ix:-40,se:"comp",nm:"Dana Whitfield",age:36,bg:"teacher",pri:["edu","hlt"],start:"office"});
         G.intro=0;
         for(let i=0;i<6;i++){if(G.en)enClose();G.inbox=[];tick(1)}
-        G.mm=[];tab="Stories";render();
+        G.mm=[];tab="Stories";render();await new Promise(r=>setTimeout(r,150));
+        if(document.querySelectorAll(".ch67-card.decide .opts button[onclick^=sxDo]").length>=2)break}
       });
       await p.evaluate(() => document.fonts.ready);
       const go=p.locator(".ch67-card.decide .sty-go");

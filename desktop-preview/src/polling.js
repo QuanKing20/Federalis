@@ -12,7 +12,7 @@ const pwNum=(k)=>{const q=G.n.q,s=pwSeed();return hn(s+k,q*3.1)+hn(s+k*2,q*5.7+1
 const pwStock=()=>{const C=G.camp;return C&&C.k&&!C.dead&&!C.res&&(inRace(C)||C.out==="primary")?C.cs?.[G.me.id]:null};
 function pwNid(){const me=G.me,s=pwStock();return cl(s?s.nid:Math.max(me.nid!=null?me.nid:fame(),ownKnown()),1,99)}
 // The figure for one office: a member known at home is not yet known across the state.
-function pwNidFor(k){const me=G.me,s=pwStock();if(s&&contestOffice(G.camp)===k||!s&&G.off>=0&&k===pwKey())return pwNid();return cl(me.nid!=null?me.nid:fame(),1,99)}
+function pwNidFor(k){const me=G.me,s=pwStock();if(s&&contestOffice(G.camp)===k||!s&&G.off>=0&&k===pwKey())return pwNid();return cl((me.nid!=null?me.nid:fame())*natKnown(k),1,99)}
 // favorability among those who know you: reputation, groups, the district's partisanship, and (for office holders) job performance
 function pwFavAmong(){const me=G.me,s=pwStock(),f=s?s.fav:(me.fav||0),gr=Object.values(G.grp||{}),mean=gr.length?gr.reduce((a,g)=>a+g.rel,0)/gr.length:0,dl=me.dst&&Number.isFinite(me.dst.dl)?me.dst.dl:h0().lean,al=cl((me.p=="D"?1:-1)*dl*.1,-3,3);
  return cl(50+f*.5+mean*.12+al+(pwJob()?(appr()-50)*.5:0),20,82)}
@@ -90,7 +90,9 @@ function pwDisplayBallot(b){
  return {...b,field,und:shares.at(-1),you:mine<0?0:shares[mine],opp:other<0?0:shares[other]};
 }
 // the sample behind a poll
-function pwSample(R=pwRace()){const wide=["gov","pres","uss"].includes(R.k),n=wide?800:400;return{n,moe:Math.round(196*Math.sqrt(.25/n)*10)/10}}
+// National presidential polls ask more people: the 25 Harris-Trump polls of October and November 2024 read for docs/research/presidential-poll-miss.md have a median sample of about 1,300.
+const PRESN=1300;
+function pwSample(R=pwRace()){const n=R.k==="pres"?PRESN:["gov","uss"].includes(R.k)?800:400;return{n,moe:Math.round(196*Math.sqrt(.25/n)*10)/10}}
 // one published poll for this quarter (kept in G.pw, an optional field)
 // CH106: deterministic sample accounting, versioned per newly recorded poll.
 function pw106On(){return typeof document!=="undefined"&&document.documentElement.dataset.ch106==="1"}
