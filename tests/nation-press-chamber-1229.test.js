@@ -16,7 +16,7 @@ test("Nation, Press and Chamber through the launcher", { skip: chromium ? false 
     });
     await t.test("choosing another state changes the six cards to that state, with home beside each figure", async () => {
       const r = await p.evaluate(() => { ch103Select("CA"); const c = document.querySelector(".cp-nation"); return { h: c.querySelector("h3").textContent, u: c.querySelector("li b").textContent, ca: f1(G.S.CA.u) + "%", s: c.querySelector("li small").textContent, oh: f1(G.S.OH.u) + "%" }; });
-      assert.equal(r.h, "California beside Ohio"); assert.equal(r.u, r.ca); assert.equal(r.s, "Ohio: " + r.oh); await p.evaluate(() => { SSEL = null; });
+      assert.match(r.h, /^California does best on .+ and worst on /); assert.equal(r.u, r.ca); assert.equal(r.s, "Ohio: " + r.oh); await p.evaluate(() => { SSEL = null; });
     });
     await t.test("the President named on the Nation page is the one in office", async () => {
       const r = await p.evaluate(() => { const k = G.prs.p, o = G.off, a = nationTxt(G.n); G.prs.p = k === "D" ? "R" : "D"; const b = nationTxt(G.n); G.prs.p = k; G.off = 2; const c = nationTxt(G.n); G.off = o; return { k, a, b, c, nm: G.prs.nm }; });

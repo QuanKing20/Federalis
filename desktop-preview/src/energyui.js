@@ -64,14 +64,19 @@ function vEnergy(s0){if(ENSUA!==G){ENSUA=G;ENSEL=null;ENSUB=usView()&&G.S[G.home
 
  const T=[["st",usView()?sn(G.home)+"’s grid":"Your grid"],["map","The nation"],["law","Energy bills"]];
  return `<section class="economic-report institutional-report" aria-label="Energy report">${reportMastH("Grid operations",ENSUB==="map"?"Power across the nation":ENSUB==="law"?"Energy bills":"The power grid of "+sn(G.home))}`+base+`<div class="subnav">${T.map(t=>`<button class="${t[0]==ENSUB?"on":""}" aria-pressed="${t[0]===ENSUB}" onclick="ENSUB='${t[0]}';render()">${t[1]}</button>`).join("")}</div>`+(ENSUB=="map"?(base?`<div class="c"><p class="m">The national comparison fills in after the first quarter, when every state’s grid has been measured. Until then only your own state’s inherited grid is shown (see Your grid).</p></div>`:enMapH()):ENSUB=="law"?enLawH(s):enMine(s,E))+"</section>"}
+// What the average state shows in this game today, so a figure can be judged. Read only: a state whose grid is not running yet is worked out on a copy.
+let ENUS=null;
+function enUsual(){const k=G.n.q+"|"+G.S[G.home].en?.p;if(ENUS&&ENUS.g===G&&ENUS.k===k)return ENUS;
+ const L=Object.values(G.S).map(enPreviewGrid),av=f=>L.reduce((a,x)=>a+f(x),0)/L.length;
+ return ENUS={g:G,k,p:av(x=>x.en.p),cl:av(x=>enPct(x.en.g||{},["win","sol","hyd","nuc"])),co2:av(x=>x.en.co2/x.pop),aq:av(x=>x.en.aq)}}
 function enMine(s,E){const g=E.g||{},H=(E.h||[]).slice(-60),qs=H.map((x,i)=>qlab(G.n.q-H.length+1+i)),cap=ENS.map(k=>[k,E.c[k]]).filter(x=>x[1]>.005),pj=E.pj.filter(j=>j.st!="dead");
- const kp=[kpi("Electricity price",f1(E.p)+"¢","per kWh · bill $"+Math.round(E.bill).toLocaleString("en-US")+" a year",E.p>E.p0*1.12?"bad":""),
+ const U=enUsual(),kp=[kpi("Electricity price",f1(E.p)+"¢","per kWh; the average state pays "+f1(U.p)+"¢. Bill: $"+Math.round(E.bill).toLocaleString("en-US")+" a year",E.p>E.p0*1.12?"bad":""),
  
-  kpi("Clean power",enPct(g,["win","sol","hyd","nuc"])+"%","of generation"),
-  kpi("Emissions",f1(E.co2),"million metric tons of CO₂ a year",E.co2>(E.co20||0)*1.1?"bad":""),
+  kpi("Clean power",enPct(g,["win","sol","hyd","nuc"])+"%","of generation; the average state has "+Math.round(U.cl)+"%"),
+  kpi("Emissions",f1(E.co2/s.pop)+" t","of CO₂ per resident a year; the average state "+f1(U.co2)+" t",E.co2>(E.co20||0)*1.1?"bad":""),
   Number.isFinite(E.rm)?kpi("Spare capacity",Math.round(E.rm*100)+"%",E.rm<.08?"dangerously thin":E.rm<.15?"thin; planners want 15 to 20%":"planners want 15 to 20%",E.rm<.08?"bad":""):"",
   kpi("Outages",Math.round(E.H)+" min","per customer a year"+(E.H>E.H0*1.8?"; "+Math.round(E.H0)+" is usual here":""),E.H>E.H0*1.8?"bad":""),
-  kpi("Air quality",Math.round(E.aq),"index; lower is cleaner. Costs about "+Math.round(E.deaths||0)+" lives a year",E.aq>(E.aq0||70)*1.1?"bad":"")].join("");
+  kpi("Air quality",Math.round(E.aq),"lower is cleaner; the average state has "+Math.round(U.aq)+". Costs about "+Math.round(E.deaths||0)+" lives a year",E.aq>(E.aq0||70)*1.1?"bad":"")].join("");
  const acts=(s.laws||[]).filter(L=>L.st!="repealed").flatMap(L=>L.items.filter(it=>["ecredit","ctax","erps","estd","epermit","egrid","eeff","eenv","erate","eplant"].includes(it.p.t)&&it.st!="ended"&&it.st!="void").map(it=>[L.title,it])),
   fed=(s.laws||[]).filter(L=>L.st!="repealed"&&L.fed).length;
  return`<div class="kpis">${kp}</div><div class="cols"><div>

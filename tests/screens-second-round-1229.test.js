@@ -100,3 +100,14 @@ test("every scene stands whole: the band holds the picture's subject", { skip, t
   for (const [k, [a, b]] of Object.entries(S)) { const r = await p.evaluate(k => { const m = document.querySelector("#main-content"), was = m.style.getPropertyValue("--office-bg"); m.style.setProperty("--office-bg", `url("assets/scenes/${k}.webp")`); const c = getComputedStyle(m), w = parseFloat(c.backgroundSize.split(",").pop()), y = parseFloat(c.getPropertyValue("--art-y")), h = parseFloat(c.getPropertyValue("--art-h")); m.style.setProperty("--office-bg", was); return [y, y + h / (w / 400)]; }, k);
     assert.ok(r[0] <= a + 4 && r[1] >= b - 6, k + " shows " + r.map(Math.round) + " of its subject " + [a, b]); }
 });
+test("Energy says what the average state has, an empty docket shows no row of zeros, and a short edition fills its side column", { skip, timeout: 60000 }, async () => {
+  await career(); await p.setViewportSize({ width: 1706, height: 919 });
+  await p.evaluate(() => { tab = "Energy"; G.mm = []; render(); });
+  const e = await p.evaluate(() => { const was = JSON.stringify(G), L = Object.values(G.S).map(enPreviewGrid), a = L.reduce((t, x) => t + x.en.p, 0) / L.length; render(); return { pure: JSON.stringify(G) === was, want: "the average state pays " + f1(a) + "¢", kp: [...document.querySelectorAll(".kpis .kp")].map(x => x.textContent) }; });
+  assert.ok(e.pure, "reading the other states changes nothing"); assert.ok(e.kp[0].includes(e.want), e.kp[0]);
+  assert.equal(e.kp.filter(t => /average state/.test(t)).length, 4);
+  await p.evaluate(() => { tab = "Courts"; render(); });
+  assert.deepEqual(await p.evaluate(() => [G.ct.cs.length, document.querySelectorAll(".court-docket .court-stages").length]), [0, 0]);
+  await p.evaluate(() => { tab = "News"; render(); });
+  assert.equal(await p.evaluate(() => !!document.querySelector(".pd-col .mp-brief") && document.querySelectorAll(".mp-brief").length === 1), true);
+});

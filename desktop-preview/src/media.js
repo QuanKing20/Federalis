@@ -282,11 +282,11 @@
     const all=filter==="all",search=c105On()?`<div class="mp-search-wrap${all?"":" pd-last"}">${c105Controls(items)}</div>`:"",first=all?search:"",last=all?"":search;
     if(!x&&c105On())return scope+first+(mode==="A"?`<div class="mp-spread mp-none">${line}</div>`:line)+last+wire();
     if(mode==="A"&&all&&c105On()&&!opened())return scope+first+`<div class="mp-spread mp-none">${list(items)}</div>`+wire();
-    const few=items.length<5;   // the notebook goes under whichever column is shorter
-    if(mode==="A")return scope+first+`<div class="mp-spread"><div>${back()}${line}${comment(x)}${c105On()?c105Compare(x,opened()&&Object.keys(OUT).filter(k=>pdCarried(x,k)).length>1):""}
-      ${opened()?moreH(x):`<section class="mp-brief"><div class="mp-row"><h3>Poll Watch</h3>${jump}</div>
+    const few=items.length<5,polls=()=>`<section class="mp-brief"><div class="mp-row"><h3>Poll Watch</h3>${jump}</div>
       <p>${safe(G.me.nm)} · ${pwJob()?"Job approval "+fmt(appr()):"Name recognition "+fmt(pwTrue().nid)+" · No office held"}</p>
-      ${chart(d,pwJob()?"job":"nid",true)}</section>`}${few?"":wire(6)}</div><div class="pd-col">${list(items)}${others()}${few?wire(4):""}</div></div>${opened()?"":last}`;
+      ${chart(d,pwJob()?"job":"nid",true)}</section>`;   // the notebook goes under whichever column is shorter
+    if(mode==="A")return scope+first+`<div class="mp-spread"><div>${back()}${line}${comment(x)}${c105On()?c105Compare(x,opened()&&Object.keys(OUT).filter(k=>pdCarried(x,k)).length>1):""}
+      ${opened()?moreH(x):few?"":polls()}${few?"":wire(6)}</div><div class="pd-col">${list(items)}${others()}${few?(opened()?"":polls())+wire(4):""}</div></div>${opened()?"":last}`;
     const enough=d.here.length>1;
     return scope+first+`<div class="mp-studio"><div class="mp-desk">
       <div class="mp-ribbon"><span>${index===0&&filter==="edition"?"Top story":"Briefing"}</span><b>${safe(OUT[pub()].n)}</b></div>
