@@ -457,7 +457,7 @@ function ooLead(s){const me=G.me,o=oo(),n=o.eps||1,lost=me.lost||0,cit=me.cit&&!
  const yrs=n+" year"+(n==1?"":"s"),L=[
   `${cit?"You are still building from the ground up":"You have been out of office for about "+yrs}. ${lost?`${lost} lost race${lost==1?"":"s"} ${lost==1?"is":"are"} on your record, and `:""}${lost?"voters":"Voters"} and party colleagues are watching what you do with the time.`,
   `${cit?"Another year of community work begins":"Another year outside the chamber begins"}. The people who count in your party remember what you did, not what you promise.`,
-  `${cit?"Your name is still new in the district":"Your successor is settling in"}. Whatever you build this year, you build slowly: nothing here is automatic, and ${cit?"nobody owes you the seat":"a comeback is never guaranteed"}.`,
+  `${cit?"Your name is still new in the district":me.nem&&G.n.q-me.nem.q>5?"Someone else sits in your old seat now":"Your successor is settling in"}. Whatever you build this year, you build slowly: nothing here is automatic, and ${cit?"nobody owes you the seat":"a comeback is never guaranteed"}.`,
   `${n>=3?`After ${yrs} the district is used to someone else.`:"The district is getting used to someone else."} Standing comes from neighbors, colleagues, groups and reporters who see you at work.`,
   `${lost>1?`You have lost ${lost} races, so every new run will be judged against them.`:"The next election is the next chance."} What you do this year decides whether you are ready for it.`];
  const i=Number.isInteger(s.ll)?(s.ll+Math.floor((G.n.q-s.t0)/2))%L.length:(n+lost+(s.act||[]).length)%L.length;

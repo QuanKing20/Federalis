@@ -3,7 +3,7 @@
 const apClose=()=>{const A=G.apH;if(A&&A.length&&pwJob())A[A.length-1]=appr()};
 /* careers from before the year of the first win was stored: it is settled as the quarter opens, because somebody who leaves in the middle of a December quarter has not yet been credited with that year */
 function fwSettle(){for(const c of CHALL)for(const m of members(c))if(m&&!m.P&&m.id&&m.fw==null)m.fw=firstYr(m)}
-function tick(sim){homeKeep();fwSettle();apClose();const n=G.n,S=G.S,h=S[G.home];if(G.camp&&G.camp.k==="pres")natSnap(G.camp);
+function tick(sim){homeKeep();leaveKeep();fwSettle();apClose();const n=G.n,S=G.S,h=S[G.home];if(G.camp&&G.camp.k==="pres")natSnap(G.camp);
  n.q++;if(G.off>=0){G.yrs+=.25;const hy=G.me.hy||(G.me.hy={});hy[G.off]=(hy[G.off]||0)+.25;tlServe()}distSync();if(n.q>=16&&G.ra==null&&typeof reappNews=="function")reappNews();if(n.q>=20&&G.rc==null&&typeof reappEV=="function")reappEV();svTick();wrTick();
  natStep(n);
  for(const id in S){const s=S[id];

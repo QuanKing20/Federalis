@@ -100,12 +100,14 @@ function chPast(m){if(!m.mt||m.rel<=-15)return null;const said=m.op||[],V_=CHPAS
  return o?{k:o.k,t:o.t.replace(/^[a-z]/,c=>c.toUpperCase())}:null}
 const chObjTxt=(m,left,k)=>vxPick(vxObj(m,"ideo",left),m,k);
 // A stored memory is written about the person ("voted for your bill", "you signed their bill"). Spoken aloud it has to be in the first person.
+// Memories written with the player as the unspoken subject. In the other person's mouth they begin with "you": without it, someone whose resignation the player demanded said "I called for my resignation".
+const CHYOU=/^(?:called for their resignation|stood by them during|backed the rate case|sided (?:with the utility|against the project)|stood with (?:consumers|the community)|testified against the rate case|ordered old plants|kept the plants available|fast-tracked the permit|cleared the way|brokered a community agreement|phoned about a pending case)/;
 function chFirst(t){t=String(t||"").trim().replace(/[.]+$/,"").replace(/ \((Strike|Add|Set|Cut)\b[^)]*\)$/,"").replace(/ for (legislative seat|State Senate|U\.S\. House|U\.S\. Senate)$/," for the $1");
  {const w=/^you (kept|broke) your word: (?:vote for )?([A-Z].*)$/.exec(t);if(w)return`you gave me your word on ${w[2]}, and you ${w[1]} it`;if(/^you (kept|broke) your word: /.test(t))return`you gave me your word, and you ${/^you kept/.test(t)?"kept":"broke"} it`}
  const fix={"thanked you for working with them":"you thanked me for working with you","was pressed after saying no":"you kept pushing after I said no","asked for a trade they could not honor":"you asked me for a trade I could not honor","something that went badly between you":"things went badly between us","something you did for them":"you did something for me","backed them in the leadership fight":"you backed me in the leadership fight","backed their opponent in the leadership fight":"you backed my opponent in the leadership fight"};
- if(fix[t])return fix[t];
+ if(fix[t])return fix[t];if(CHYOU.test(t))t="you "+t;
  const keep=[];let s=t.replace(/“[^”]*”/g,x=>`\u0001${keep.push(x)-1}\u0001`);if(typeof heNames=="function")for(const n of heNames(s))s=s.split(n).join(`\u0001${keep.push(n)-1}\u0001`);
- s=s.replace(/^they used\b/,"I used").replace(/\bthey (could|voted|asked|wanted)\b/g,"I $1").replace(/ when they left$/," when I left").replace(/\btheir promise\b/,"my promise").replace(/\btheir\b/g,/^you shook |vouched for you on /.test(t)?"their":"my").replace(/\bwarned them\b/g,"warned me").replace(/\bthem\b/g,"me").replace(/\bthemselves\b/g,"myself");
+ s=s.replace(/^they used\b/,"I used").replace(/\bthey (could|voted|asked|wanted)\b/g,"I $1").replace(/ when they left$/," when I left").replace(/\bbefore they were\b/,"before I was").replace(/\btheir promise\b/,"my promise").replace(/\btheir\b/g,/^you shook |vouched for you on /.test(t)?"their":"my").replace(/\bwarned them\b/g,"warned me").replace(/\bthem\b/g,"me").replace(/\bthemselves\b/g,"myself");
  if(/^[a-z]/.test(s)&&!/^(you|your|the|a|an|I|things|someone|colleagues)\b/.test(s))s="I "+s;
  return s.replace(/\u0001(\d+)\u0001/g,(_,i)=>keep[+i])}
 // Turned around for a grievance or a thank-you in each temperament's own way.

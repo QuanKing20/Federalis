@@ -687,6 +687,8 @@ function conLaw(c){if(typeof lgStory!="function")return null;const scan=(S,mine)
  return (oth.s.q||0)>(own.s.q||0)?oth:own}
 const conDot=t=>{const x=String(t||"");return x?(/[.!?]$/.test(x)?x:x+"."):""};
 // what the resident says about the law: the measured result in their own words; a law judged failing offers an amendment
+// People count time in months and years, not in quarters.
+const spanQ=n=>n<4?["a few weeks","three months","six months","nine months"][Math.max(0,n)]:n===4?"a year":n<8?"more than a year":`${n%4?"more than ":""}${CHNUM[Math.floor(n/4)]||Math.floor(n/4)} years`;
 function conLawQ(c,L){const s=L.s,st=L.st,k=st.v&&st.v.k,mine=L.mine!==0;
  if(!mine){// another member carried it: the resident judges the law, and asks the player, who did not write it
   if(k=="good")return`The ${s.t} was not your bill, but it did what it promised: ${conDot((st.g||[])[0])||"it is making a difference."}`;
@@ -695,12 +697,12 @@ function conLawQ(c,L){const s=L.s,st=L.st,k=st.v&&st.v.k,mine=L.mine!==0;
   // No family writes the same paragraph twice: the count of earlier letters about this law picks the phrasing.
   const prev=Math.max((G.inbox||[]).filter(i=>i.k=="con"&&i.sid===s.id).length,(c.lc||1)-1);
   const hh=h0(),age=Math.max(1,G.n.q-s.q),cond=({hou:`A home here costs ${f1(hh.h)} years of income`,wel:`Poverty here is ${f1(hh.pov)}%`,inf:`Unemployment here is ${f1(hh.u)}%`,hlt:`People here wait months for a routine appointment`,edu:`Class sizes here are still growing`})[c.iss]||`Nothing here looks different`;
-  return [`The ${s.t} went through ${age} quarters ago, and ${cond.toLowerCase()}. I cannot tell whether the two are connected, and nobody in this town can.`,
+  return [`The ${s.t} went through ${spanQ(age)} ago, and ${cond.replace(/^./,x=>x.toLowerCase())}. I cannot tell whether the two are connected, and nobody in this town can.`,
    `They passed the ${s.t}. ${cond}. If that is the result, it is not enough, and if it is not, nobody has explained why.`,
-   `The ${s.t} passed ${age} quarters ago. ${cond}. People ask me what changed, and I have no answer.`,
-   `I voted for people who said the ${s.t} would help. ${cond}, ${age} quarters later. I would like somebody to check.`,
+   `The ${s.t} passed ${spanQ(age)} ago. ${cond}. People ask me what changed, and I have no answer.`,
+   `I voted for people who said the ${s.t} would help. ${cond}, ${spanQ(age)} later. I would like somebody to check.`,
    `When the ${s.t} passed, they held a ceremony. ${cond}. Nobody has come back to look.`,
-   `My sister says to give the ${s.t} time. It has been ${age} quarters, and ${cond.replace(/^./,x=>x.toLowerCase())}.`][prev%6]}
+   `My sister says to give the ${s.t} time. It has been ${spanQ(age)}, and ${cond.replace(/^./,x=>x.toLowerCase())}.`][prev%6]}
  if(k=="good")return`The ${s.t} was meant to help with ${CATS[c.iss]}. From where I sit, ${conDot((st.g||[])[0])||"it is making a difference."} I did not expect to say that.`;
  if(k=="bad")return`The ${s.t} was supposed to fix ${CATS[c.iss]}. Instead ${conDot((st.b||[])[0])||"nothing I can see has changed."}`;
  return`The ${s.t} passed, but I cannot tell yet whether it reached ${c.town}. People here are still asking when it will.`}

@@ -42,3 +42,17 @@ test("trailing by forty points is not called your lead", () => {
   const g = start(), f = (y, o) => g.run(`(()=>{const k=spePoll;spePoll=()=>({n:400,moe:4.9,you:${y},opp:${o},und:19});try{return spePollTxt({d:{opp:{nm:"Chris Wozniak"}}})}finally{spePoll=k}})()`);
   assert.match(f(20, 60), /Their lead is outside/); assert.match(f(60, 20), /Your lead is outside/);
 });
+test("who the cards say is on the ballot is who runs: nobody announced as running retires on election night, and nobody leaving stays", () => {
+  let n = 0, left = 0;
+  for (const [st, p, s] of [["OH", "D", 9], ["GA", "R", 3], ["PA", "D", 4]]) { const g = newGame(st, p, s); g.run("render=()=>{};MN.on=0;G.intro=0");
+    for (let i = 0; i < 14; i++) g.run("tick(1);G.mm=[];G.inbox=[]"); assert.equal(g.run("G.n.q%4"), 2);
+    const k = { SH: "seat", SS: "ss", USH: "ush" }, before = J(g, `["SH","SS","USH"].flatMap(c=>members(c).filter(m=>!m.P&&(c!=="USH"||m.st===G.home)&&seatUpC(G.home,c,Y0(),m)).map(m=>[m.id,c,willRun(m,(${JSON.stringify(k)})[c],Y0(),G.home)]))`);
+    g.run("tick(1)"); const after = J(g, `(${JSON.stringify(before)}).map(([id,c,w])=>{const m=who(id);return [w,!!members(c).find(x=>x.id===id),m&&m.out&&m.out.how||""]})`);
+    for (const [w, sits, how] of after) { n++; if (!w) { left++; assert.equal(sits, false, st + ": someone who said they would leave stayed"); } else assert.notEqual(how, "retired", st + ": someone on the ballot retired"); } }
+  assert.ok(n > 300 && left > 5, `${n} members, ${left} leaving`);
+});
+test("a grudge is told from the speaker's side, and residents count time in years", () => {
+  const g = start(); assert.equal(g.run('chFirst("called for their resignation before they were cleared")'), "you called for my resignation before I was cleared");
+  assert.equal(g.run('chFirst("stood by them during the ethics probe")'), "you stood by me during the ethics probe");
+  assert.deepEqual(J(g, "[1,2,3,4,6,8,9,13].map(spanQ)"), ["three months", "six months", "nine months", "a year", "more than a year", "two years", "more than two years", "more than three years"]);
+});
