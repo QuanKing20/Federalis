@@ -37,3 +37,19 @@ Measured again 2026-12-30 over 80 careers (seeds 500 to 579). The `statesman` sc
 
 - One number for all states and chambers; real advantages differ with staff, pay and term length.
 - The study is old and later work often finds a smaller advantage in Congress, so the 2.5 points were not raised.
+
+## How well a sitting member is known (2026-12-30)
+The fault: the game gave every other sitting member a 32-point head start in name recognition, and the player none. A player defending a seat began at 8% known, behind challengers at 14 to 21%.
+
+What was opened (2026-12-30): Siena Research Institute polls of likely voters in single New York State Senate districts, about 400 to 450 people each. "Known" here is favorable plus unfavorable, the share with an opinion; first poll of each race.
+- September 11-17, 2008 (https://scri.siena.edu/wp-content/uploads/2018/08/092408_September_SNY_Senate_Poll_Release.pdf). Sitting senators: Trunzo 73, Craig Johnson 53, Maltese 64, Darrel Aubertine 79, Robach 81. Their challengers: 62, 25, 58, 49, 61. Johnson and Aubertine were "the two newest senators", both recently elected in hard-fought special elections.
+- September 30 to October 5, 2008 (https://sri.siena.edu/wp-content/uploads/2018/08/October_8_2008_SNY_Senate_Poll_Release.pdf). Sitting senators: Oppenheimer 76, Alesi 72, Stachowski 53, Volker 81. Challengers: 40, 24, 78 (Delano, already a public figure), 42.
+- So nine sitting senators averaged 70% known and nine challengers 49%, five or six weeks before the vote. Seven of the nine senators led their race, one was tied and one trailed.
+- Kansas, 10th Senate District, August 9-21, 2016, 500 voters (https://www2.ljworld.com/weblogs/capitol-report/2016/aug/23/poll-depicts-disengaged-voters-in-one-se/): Senator Pilcher-Cook 63 known, challenger Hiatt 21. A poll paid for by the challenger.
+- Naming a legislator unprompted is much rarer: fewer than 20% could (Johns Hopkins survey of 1,500, December 2018, https://conduitstreet.mdcounties.org/2018/12/14/hopkins-study-shows-how-little-your-residents-know-about-state-government/). The game measures "has heard of you", not "can name you".
+
+The rule (`seatKnown`, `ownKnown` in contest.js): a sitting state or U.S. House member starts a re-election at 42 points, plus 1.5 per year and 16 per step up the ladder, plus up to 10 of chance for others and 5 for the player. A first-term member stands at 47%, near the lowest real figure (53%), because the race opens up to two years before the vote and a House district gets less coverage than a State Senate race. What holding the seat adds stays in the district: a run for another office starts from the old, lower figure (`G.me.nid`, `pwNidFor`).
+
+Measured on 160 careers (seeds 500-579 and 600-679, even districts, first re-election): with a real campaign 108 wins (68%), before 102 (64%); goal about 65%. With no campaign at all 68 wins (43%), before 54 (34%).
+
+Simplifications: New York senators have large districts and staffs, and no independent poll of a state House district was found, so the lower chamber's figure is an estimate. A member who loses the seat goes back to the wider figure at once, though real voters would remember them for a while.

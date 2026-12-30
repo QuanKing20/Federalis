@@ -10,7 +10,9 @@ const pwNum=(k)=>{const q=G.n.q,s=pwSeed();return hn(s+k,q*3.1)+hn(s+k*2,q*5.7+1
 // The campaign\'s recognition stock keeps counting after a lost primary, until the result is applied and written back to the person (applyContest); otherwise the
 // months after a loss showed the old, lower figure from before the campaign.
 const pwStock=()=>{const C=G.camp;return C&&C.k&&!C.dead&&!C.res&&(inRace(C)||C.out==="primary")?C.cs?.[G.me.id]:null};
-function pwNid(){const me=G.me,s=pwStock();return cl(s?s.nid:(me.nid!=null?me.nid:fame()),1,99)}
+function pwNid(){const me=G.me,s=pwStock();return cl(s?s.nid:Math.max(me.nid!=null?me.nid:fame(),ownKnown()),1,99)}
+// The figure for one office: a member known at home is not yet known across the state.
+function pwNidFor(k){const me=G.me,s=pwStock();if(s&&contestOffice(G.camp)===k||!s&&G.off>=0&&k===pwKey())return pwNid();return cl(me.nid!=null?me.nid:fame(),1,99)}
 // favorability among those who know you: reputation, groups, the district's partisanship, and (for office holders) job performance
 function pwFavAmong(){const me=G.me,s=pwStock(),f=s?s.fav:(me.fav||0),gr=Object.values(G.grp||{}),mean=gr.length?gr.reduce((a,g)=>a+g.rel,0)/gr.length:0,dl=me.dst&&Number.isFinite(me.dst.dl)?me.dst.dl:h0().lean,al=cl((me.p=="D"?1:-1)*dl*.1,-3,3);
  return cl(50+f*.5+mean*.12+al+(pwJob()?(appr()-50)*.5:0),20,82)}
