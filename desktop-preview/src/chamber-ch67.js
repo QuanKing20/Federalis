@@ -128,6 +128,18 @@
     box.addEventListener("click", e => { const b = e.target.closest("[data-to]"); if (b) { tab = b.dataset.to; render(); } });
     return box;
   }
+  /* A story picked from the list opens above it. The page is filled in a frame or two after render(), so this waits for the story itself, brings it into view and puts the keyboard on its headline. A player who scrolls or presses something meanwhile is left alone. */
+  let showing = 0;
+  function showStory(id) {
+    const me = ++showing, t0 = performance.now(), moved = () => { if (me === showing) showing++; }, EV = ["wheel", "touchstart", "pointerdown", "keydown"]; let seen = 0;
+    EV.forEach(e => window.addEventListener(e, moved, { once: true, passive: true, capture: true }));
+    const done = () => EV.forEach(e => window.removeEventListener(e, moved, { capture: true }));
+    const look = () => { if (me !== showing || tab !== "Stories") return done();
+      const c = document.querySelector(`main.view .sty-pane [data-sid="${id}"]`), h = c && c.querySelector("h3");
+      if (h && h.offsetWidth) { const m = (typeof appMain === "function" && appMain() || document.documentElement).getBoundingClientRect(), r = h.getBoundingClientRect(), top = Math.max(0, m.top); if (r.top < top || r.bottom > Math.min(m.bottom, innerHeight) - 80) bringIn(c.closest(".sty-pane")); if (document.activeElement !== h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (++seen > 8) return done(); } /* a few frames more: the page can still be drawn again */
+      if (performance.now() - t0 < 4000) requestAnimationFrame(look); else done(); };
+    requestAnimationFrame(look);
+  }
   function storiesB(main, orig) {
     const g = groups(), ws = el("div", "ch67-ws ch67-sb sty"), all = [...g.decide, ...g.wait, ...g.read, ...g.els, ...g.closed];
     if (pickQ !== G.n.q) { pickQ = G.n.q; if (SXV != null && SXV === lastSx && !all.some(s => s.id === SXV && s.open)) SXV = null; } // a closed story left open last quarter gives way; one just opened from the report or History stays
@@ -140,7 +152,7 @@
     const say = s => { const st = sxStatus(s); if (pet0(s)) return grRowSay(); return st.k === "decide" ? dueTxt(st) : st.k === "wait" ? "You answered; they reply next" : st.k === "outcome" ? "Closed " + Q(s.end) : st.a ? "Open to you, no deadline" : s.sc === G.home ? "To read" : where(s); };
     const row = s => { const on = sel && sel.id === s.id, m = lead(s) || (["out", "gre", "spe", "chr"].includes(s.k) ? G.me : null), bi = ic((SXC[s.k] || SXC.gen)[1], 22), b = el("button", "sty-row" + (on ? " on" : "") + (sxStatus(s).k === "decide" ? " due" : "")); b.type = "button"; b.dataset.file = s.id; if (on) b.setAttribute("aria-current", "true");
       b.innerHTML = `<span class="sty-ic" style="--k:${kc(s)}">${m ? portrait(m, 48) : bi}</span><span><small>${E(cat(s))}</small><b>${E(tt(s))}</b><em>${E(say(s))}</em></span>`;
-      b.addEventListener("click", () => { SXV = s.id; render(); const c = document.querySelector(".sty-pane"); if (c && c.getBoundingClientRect().top < 60 && typeof bringIn === "function") bringIn(c); const r = document.querySelector(`.sty-row[data-file="${s.id}"]`); const h = r && r.offsetWidth ? r : document.querySelector(".sty-pane h3"); if (h) { if (h !== r) h.tabIndex = -1; h.focus({ preventScroll: true }); } }); return b; };
+      b.addEventListener("click", () => { SXV = s.id; render(); showStory(s.id); }); return b; };
     const sect = (t, arr, fold) => { if (!arr.length) return; const n = arr.filter(s => !(sel && sel.id === s.id)).length; /* the story that stands open above is not listed a second time */ const box = el(fold ? "details" : "div", "sty-sec"); if (fold && sel && arr.includes(sel)) box.open = true; if (!n) box.classList.add("sty-open1"); box.append(el(fold ? "summary" : "h3", "", `${E(t)} <i>${n}</i>`));
       const done = new Set(); for (const s of arr) { if (done.has(s)) continue; const like = arr.filter(x => x.k === s.k).sort((a, b) => b.t0 - a.t0 || b.id - a.id), many = !fold && like.length > 2 && s.sc !== G.home ? like : [s]; many.forEach(x => done.add(x)); box.append(row(many[0]));
         if (many.length > 1) { const d = el("details", "ch67-same"); d.open = many.slice(1).includes(sel); d.append(el("summary", "", `${many.length - 1} more like it: ${E(many.slice(1).map(x => sn(x.sc)).join(", "))}`)); many.slice(1).forEach(x => d.append(row(x))); box.append(d); } } // three or more of one kind: the newest in full, the rest folded by state

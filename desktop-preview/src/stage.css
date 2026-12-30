@@ -183,7 +183,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   & .bst-first .bst-cb button{margin-top:auto!important}
   & .sty-list[hidden]{display:none!important}
   & .sty-list{display:flex;flex-wrap:wrap;gap:10px 22px;width:auto!important;margin:0 0 16px!important;padding:0!important;border:0!important;background:none!important}
-  & .sty-list>.sty-sec{flex:1 1 280px;min-width:0;margin:0!important;padding:0!important}
+  & .sty-list>.sty-sec{flex:0 0 auto;min-width:0;margin:0!important;padding:0!important}
   & .sty-list>.sty-sec .sty-row{margin:0 0 6px!important}
   & .sty-under{padding:20px 24px;border-radius:12px;background:#0f1a25;border:1px solid #2b3d4f}
 }

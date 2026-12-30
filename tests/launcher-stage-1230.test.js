@@ -351,3 +351,21 @@ test("Nation names the best and worst of every measure it shows, and the Chamber
     assert.deepEqual(wide, []); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
+
+test("Stories: a story picked far down the list, by mouse or keyboard, comes into view with the keyboard on its headline", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30983, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    for (const [w, h] of [[1706, 919], [1138, 613], [778, 745]]) {
+      const p = await open(b, game, "office", 12, w, h); await go(p, "Stories");
+      for (const how of ["mouse", "Enter"]) {
+        const t = await p.evaluate(() => { const L = [...document.querySelectorAll(".sty-row:not(.on)")].filter(e => e.checkVisibility({ contentVisibilityAuto: false }) && !e.closest("details:not([open])")), r = L[L.length - 1], m = appMain(); if (!r) return null; r.scrollIntoView({ block: "center" }); r.focus({ preventScroll: true }); const q = r.getBoundingClientRect(), s = document.querySelector(".sty-pane h3").getBoundingClientRect(); return { id: r.dataset.file, x: q.left + q.width / 2, y: q.top + q.height / 2, off: s.bottom < m.getBoundingClientRect().top }; });
+        assert.ok(t, "another story to pick"); if (h === 613) assert.ok(t.off, "the open story is out of sight before the pick");
+        if (how === "mouse") await p.mouse.click(t.x, t.y); else await p.keyboard.press("Enter");
+        await p.waitForFunction(id => { const c = document.querySelector(`.sty-pane [data-sid="${id}"]`), k = c && c.querySelector("h3"); return k && document.activeElement === k; }, t.id, { timeout: 8000 }); await p.waitForTimeout(500);
+        const r = await p.evaluate(id => { const k = document.querySelector(`.sty-pane [data-sid="${id}"] h3`), q = k.getBoundingClientRect(), o = document.elementFromPoint(q.left + 20, q.top + q.height / 2); return { hit: !!o && k.contains(o), focus: document.activeElement === k, gap: Math.max(0, ...[...document.querySelectorAll(".sty-sec")].filter(e => e.offsetWidth).map(e => { const L = [...e.children].filter(c => c.offsetHeight); return Math.round(e.getBoundingClientRect().bottom - L[L.length - 1].getBoundingClientRect().bottom); })) }; }, t.id);
+        assert.deepEqual([r.hit, r.focus], [true, true], `${w}x${h} ${how}`); assert.ok(r.gap <= 24, "no empty space under a group: " + r.gap);
+      }
+      assert.deepEqual(p.errs, []); await p.close();
+    }
+  } finally { await b.close(); game.server.close(); }
+});

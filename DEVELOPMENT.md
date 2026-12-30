@@ -84,7 +84,8 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - After a fresh reviewer (Laws, Elections 3.5; President's Office 2.9): the "you trail" card shows figures like the election-year card (`seasonNowH` takes both) and campaign cards no longer print the card's own expiry as "2 quarters left"; the open story is not listed under itself; the Chamber says when even every undecided vote would not pass a bill; the empty "nothing is moving" line is gone when files follow; a Vice President's story is placed in the White House; tabs stand clear of the picture at 1138x613.
 - Kept on purpose: "Stay out of it" beside "If you give no answer" on Stories, and the card title repeated under its tab on Executive.
 - Reported on PR 1182 and checked here: the Nation headline ranked only four of its six measures (now every measure on which states differ); the Chamber at 640 px wide (200% zoom) squeezed its title and side column (now one column); a citizen was told to ask members for a meeting, which no citizen can do.
-- Tests: the last five in tests/launcher-stage-1230.test.js.
+- Stories, found by the reviewer: picking a story far down the list opened it above the window, out of sight, with the keyboard place lost (the page is filled a frame after render()). `showStory` waits for the story, brings it into view and focuses its headline; groups in the list no longer stand 280 px tall.
+- Tests: the last six in tests/launcher-stage-1230.test.js.
 
 ## BUTTONS THAT DID NOTHING (12-30, reviewer's withdrawn yes)
 
