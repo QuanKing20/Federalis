@@ -26,8 +26,15 @@ Sources, all opened 2026-12-28: spending bills, CRS R47106, https://www.everycrs
 - The federal budget needs a majority of the House and 60 votes in the Senate. A state budget still needs a majority of each chamber; state rules were not looked at here.
 - Congress answers the first draft with a price. Each member who names one votes for the budget once it is met; if no single step wins anybody, no price is named. The President may meet it, change the numbers, or hold to them and take the vote.
 - The count on the desk is an estimate; on the day some members move. Refusing a leader's request costs a little support.
-- One vote a quarter. The desk opens in the third quarter, so there are two chances before the new year.
+- One vote a quarter. The federal desk opens in the third quarter, a state one in the first, so there are two chances each year ("The calendar", below).
 - A budget that was never sent does not pass by itself. The reminder stays on the desk until the budget is settled.
+
+## The calendar (opened 2026-12-30)
+- The President must send a budget between the first Monday in January and the first Monday in February, for the year that starts the next October 1: 31 U.S.C. 1105(a), https://www.law.cornell.edu/uscode/text/31/1105 . The spending bills themselves are what Congress argues over from summer until after October 1 (CRS R42388, above). So in the summer and fall of 2027 the open question is fiscal year 2028, as the desk says. Its letter used to call that the President's proposal being "due"; it now says the year is about to start and the money is not voted.
+- States: most governors send their budget in late fall or early winter, with deadlines from November 1 to March; 25 states give a new governor longer. National Association of State Budget Officers, Budget Processes in the States (2021), page 4: https://higherlogicdownload.s3.amazonaws.com/NASBO/9d2d2db1-c943-4f1b-b750-0fca152d64c2/UploadedImages/Budget%20Processess/NASBO_2021_Budget_Processes_in_the_States_S.pdf
+- The spending year starts July 1 in 46 states, April 1 in New York, September 1 in Texas, October 1 in Alabama and Michigan: NASBO, read in a search summary 2026-12-30 (the same list on KFF's page).
+- A governor's desk opened in July, after the year it was named for had begun in 46 states. It now opens in January and must pass by summer.
+- Simplified: the President's February proposal is not a separate step. Every state has the same January to June season, though New York must finish by April and Alabama, Michigan and Texas have longer. States that write two-year budgets write one each year here.
 
 ## Simplifications
 - Every Senate budget vote is a 60-vote test, so unanimous consent never lets one through with less.

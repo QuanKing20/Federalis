@@ -78,9 +78,11 @@ function servTick(){for(const c of CHALL)for(const m of members(c))if(!m.P)m.yrs
 // every election has a national swing of its own. Fixed by the career and the year, so nothing is drawn from the random stream. Only careers that opened with the real districts (G.hd) have it.
 // The whole national part, the economy included, levels off near USCAP points of the vote: the House has not moved by more than 74 seats at once since the war.
 const USSWING=1,USCAP=5;
-function congTide(ch,yr=Y0()){if(!G.hd||ch!=="USH"&&ch!=="USS")return 0;const td=natTide(G.n,yr),z=[1,2,3,4].reduce((a,i)=>a+hn(careerSalt()+i*97,yr*7+i)-.5,0)*Math.sqrt(3);
- const sg=td.pp==="D"?1:-1,econ=sg*G.n.mood*3.5,all=econ-sg*td.s*TWS.ush+z*USSWING;return +(USCAP*Math.tanh(all/USCAP)-econ).toFixed(2)}
-function chamberRace(ch,mood,ps,filt){const M=members(ch),t={D:0,R:0},ev=[];const ct=congTide(ch),nt=ct?[["National tide",ct]]:[];let ret=0,def=0,back=0,up=0;
+// Coattails: for each point of the two-party vote that the Democratic nominee for President stands above (or below) 50%, points of the vote for Congress. Pure.
+const COATK=.34,coatOf=res=>{if(!res||!res.st)return 0;let d=0,r=0;for(const[k,x]of Object.entries(res.st)){const w=G.S[k]?G.S[k].pop:.7;d+=w*x.V.D;r+=w*x.V.R}return d+r>0?COATK*(100*d/(d+r)-50):0};
+function congTide(ch,yr=Y0(),coat=0){if(!G.hd||ch!=="USH"&&ch!=="USS")return 0;const td=natTide(G.n,yr),z=[1,2,3,4].reduce((a,i)=>a+hn(careerSalt()+i*97,yr*7+i)-.5,0)*Math.sqrt(3);
+ const sg=td.pp==="D"?1:-1,econ=sg*G.n.mood*3.5,all=econ-sg*td.s*TWS.ush+z*USSWING+coat;return +(USCAP*Math.tanh(all/USCAP)-econ).toFixed(2)}
+function chamberRace(ch,mood,ps,filt,coat=0){const M=members(ch),t={D:0,R:0},ev=[];const ct=congTide(ch,Y0(),coat),nt=ct?[["National tide",ct]]:[];let ret=0,def=0,back=0,up=0;
  for(let i=0;i<M.length;i++){const m=M[i];const op=m.P&&typeof ltOpen=="function"&&ltOpen(m,ch);if((m.P&&!op)||(filt&&!filt(m)))continue;const d=m.p=="D",s=op?ltSeatOf(m,ch):{st:m.st,dist:m.dist,cls:m.cls,dl:m.dl},mo=mood(op?Object.assign({p:m.p},s):m),pr=op?1:retirePr(m),dead=op?false:diesIn(m),lead=G.ld[ch]&&(G.ld[ch].lead==m.id||G.ld[ch].min==m.id);
   /* a retiring player's seat is an open seat like any other: a real race on the district's lean and the tide; the person the player backed may win the primary and gets a little in November (lastterm.js) */
   const tlo=!dead&&tlOut(m,ch);if(op||rnd()<pr||dead||tlo||m.rt===Y0()){const a=nominee(ch,"D",s,m),b=nominee(ch,"R",s,m),bk=op?ltBackPrimary(m,a,b):null,ex=bk?[["Outgoing member’s endorsement",(m.p=="D"?1:-1)*bk.pts]]:[],x=vs({dl:s.dl,ci:a.w.ideo,oi:b.w.ideo,mood:mo,ps,sD:a.w.cash||30,sR:b.w.cash||30,ex:[...ex,...nt]}),w=x.sh>50?a:b;
