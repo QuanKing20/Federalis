@@ -339,3 +339,15 @@ test("one fact once: a campaign warning gives figures and no false deadline, an 
     assert.ok(c, "a count is on the page"); assert.equal(/would not pass it/.test(c.t), c.n[0] + c.n[1] < c.n[3] && c.n[1] > 0, JSON.stringify(c)); assert.equal(c.cut, false); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
+
+test("Nation names the best and worst of every measure it shows, and the Chamber fits a page at 200% zoom", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30979, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 4, 640, 360);
+    const bad = await p.evaluate(() => { const K = [["unemployment", "u", -1], ["average pay", "w", 1], ["poverty", "pov", -1], ["home price", "h", -1], ["voter mood", "mood", 1], ["net migration", "mig", 1]], out = []; let late = 0; tab = "Nation";
+      for (const id of Object.keys(G.S)) { SSEL = id; const d = document.createElement("div"); d.innerHTML = cpNationH(); const h = d.querySelector("h3").textContent, m = / does best on (.+) and worst on (.+)$/.exec(h); if (!m) continue; const R = Object.fromEntries(K.map(([l, k, g]) => [l, Object.values(G.S).filter(s => (s[k] - G.S[id][k]) * g > 1e-9).length])), v = Object.values(R); if (R[m[1]] !== Math.min(...v) || R[m[2]] !== Math.max(...v)) out.push([h, R]); if (/voter mood|net migration/.test(h)) late++; } return { out, late }; });
+    assert.deepEqual(bad.out, []); assert.ok(bad.late > 0, "mood and migration can win too");
+    await go(p, "Legislature"); const wide = await p.evaluate(() => [...document.querySelectorAll("main.view .cir-mast *, main.view .lgx-swing, main.view .lgx-biz-row, main.view .lgx-biz-acts, main.view .lgx-biz-list")].filter(e => e.offsetWidth && getComputedStyle(e).display !== "inline" && !["SELECT", "BUTTON"].includes(e.tagName) && getComputedStyle(e).position !== "absolute" && (e.scrollWidth > e.clientWidth + 2 || e.getBoundingClientRect().right > innerWidth + 1)).map(e => e.className + " " + e.clientWidth + " " + e.scrollWidth));
+    assert.deepEqual(wide, []); assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});

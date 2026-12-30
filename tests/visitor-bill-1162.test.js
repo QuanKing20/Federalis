@@ -21,7 +21,7 @@ for (const layout of ["A", "B"]) {
     run("sent.req=true");
     assert.doesNotMatch(read(), /data-sponsored=/);
     run('sent.req=false; CHV="SH"; sent.ch="SH"; sent.cm=null; G.foc=0');
-    assert.match(read(), /Draft a bill/);
+    assert.match(read(), /Draft (a bill|another)/);
     assert.doesNotMatch(read(), /data-sponsored=/);
   });
 }

@@ -897,8 +897,8 @@ function cpJusticeH() {
 }
 // The sentence above the tiles: the measure where the state stands best among the fifty, and the one where it stands worst.
 function cpNationSay(sid, M) {
-  const L = M.slice(0, 4).map(([l, k, , good]) => { const v = Object.keys(G.S).map(i => G.S[i][k]).filter(Number.isFinite), me = G.S[sid][k]; return [l, v.filter(x => (x - me) * good > 1e-9).length + 1]; }).sort((a, b) => a[1] - b[1]), a = L[0], z = L[L.length - 1], w = x => x[0].toLowerCase();
-  if (a[1] === z[1]) return esc(sn(sid)) + " against the other states";
+  const L = M.map(([l, k, , good]) => { const v = Object.keys(G.S).map(i => G.S[i][k]).filter(Number.isFinite), me = G.S[sid][k]; return Math.max(...v) - Math.min(...v) < 1e-9 ? null /* no tile is shown for a measure on which all states are equal */ : [l, v.filter(x => (x - me) * good > 1e-9).length + 1]; }).filter(Boolean).sort((a, b) => a[1] - b[1]), a = L[0], z = L[L.length - 1], w = x => x[0].toLowerCase();
+  if (!a || a[1] === z[1]) return esc(sn(sid)) + " against the other states";
   return `${esc(sn(sid))} does best on ${w(a)} and worst on ${w(z)}`;
 }
 // ---- Nation: the home state against the other forty-nine on six measures (rank and spread), pure reading of G.S.
