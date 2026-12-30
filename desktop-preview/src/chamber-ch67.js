@@ -29,6 +29,10 @@
   // A file saved before its story kept a headline still gets the one its kind gives it.
   const tt = s => s.t || (typeof STY === "object" && STY[s.k] && STY[s.k].title ? STY[s.k].title(s) : "") || "";
   const last = s => s.log[s.log.length - 1] || {};
+  // A story that waits for no answer leads with what happened last, when one short sentence about the same people or place says it: "Heritage Systems chooses South Dakota", not the question it opened with.
+  const told = s => s.k !== "grd" && s.log.length > 1 && !sxStatus(s).a && ["read", "outcome"].includes(sxStatus(s).k);
+  const now = s => { if (!told(s)) return tt(s); const e = last(s), t = histT(e.t || "").replace(/\.$/, ""), N = tt(s).match(/[A-Z][\w’'-]{3,}/g) || []; return !e.y && t && t.length <= 90 && !/[:;]|[a-z]\. /.test(t) && N.some(w => t.includes(w)) ? t : tt(s); };
+  const newest = L => L.slice().sort((a, b) => (last(b).q ?? b.t0 ?? 0) - (last(a).q ?? a.t0 ?? 0))[0];
   const slotsTxt = () => { const e = document.querySelector(".dossier-slots"), m = e && /(\d+)\s*\/\s*(\d+)/.exec(e.textContent); return m ? m[1] + " of " + m[2] : String(G.cap); };
   function groups() {
     const open = sxOpen(), home = open.filter(s => s.sc === G.home), els = open.filter(s => s.sc !== G.home), closed = G.sx.st.filter(s => !s.open).slice(-4).reverse();
@@ -37,7 +41,7 @@
   }
   function counts(g) {
     const n = g.decide.length, pet = g.read.some(s => s.k === "grd"), own = g.read.filter(s => sxStatus(s).a || s.k === "grd").length, any = n + own + g.wait.length + g.read.length + g.els.length;
-    return `<div class="ch67-counts" role="group" aria-label="Situation summary">${n ? desk(n)/* the list beside the story counts the stories */ : own ? `<span><b>${own}</b> open to you${pet && filingLeft() === 0 ? "; the petition closes this quarter" : ", nothing due"}</span>` : any ? `<span><b>0</b> stories need a decision</span>` : ""}</div>`;
+    return `<div class="ch67-counts" role="group" aria-label="Situation summary">${n ? desk(n)/* the list beside the story counts the stories */ : own ? `<span><b>${own}</b> open to you${pet && filingLeft() === 0 ? "; the petition closes this quarter" : ", nothing due"}</span>` : any ? `<span>Nothing here needs an answer</span>` : ""}</div>`;
   }
   function cast(s) { const c = sxCastH(s); return c ? `<div class="ch67-sec"><div class="ch67-h">People and institutions</div><div class="cast cast-strip">${c}</div></div>` : ""; }
   function weigh(s) {
@@ -143,15 +147,15 @@
   function storiesB(main, orig) {
     const g = groups(), ws = el("div", "ch67-ws ch67-sb sty"), all = [...g.decide, ...g.wait, ...g.read, ...g.els, ...g.closed];
     if (pickQ !== G.n.q) { pickQ = G.n.q; if (SXV != null && SXV === lastSx && !all.some(s => s.id === SXV && s.open)) SXV = null; } // a closed story left open last quarter gives way; one just opened from the report or History stays
-    let sel = SXV != null ? G.sx.st.find(s => s.id === SXV) : null; if (!sel) sel = g.decide[0] || g.home[0] || g.els[0] || null;
+    let sel = SXV != null ? G.sx.st.find(s => s.id === SXV) : null; if (!sel) sel = g.decide[0] || g.home.find(s => sxStatus(s).a || s.k === "grd") || newest(g.home) || newest(g.els) || null;
     lastSx = SXV;
     ws.innerHTML = `<div class="ch67-bar">${counts(g)}</div>`;
     if (!all.length && SXV == null) { ws.classList.add("sty-none"); ws.innerHTML = ""; ws.append(firstDay()); const pp = moved(orig, ".story-columns > div:last-child"); if (pp && /remember/i.test(pp.textContent) && (G.me.mem || []).length) { const d = el("details", "sty-fold"); d.append(el("summary", "", "In the papers and who remembers you"), pp); ws.append(d); } return ws; }
     const body = el("div", "sty-body"), list = el("nav", "sty-list"); list.setAttribute("aria-label", "Stories");
     const pet0 = s => s.open && s.k === "grd" && sxStatus(s).k === "read"; // the petition is work the player can do, with a deadline, though it is done on the Elections page
-    const say = s => { const st = sxStatus(s); if (pet0(s)) return grRowSay(); return st.k === "decide" ? dueTxt(st) : st.k === "wait" ? "You answered; they reply next" : st.k === "outcome" ? "Closed " + Q(s.end) : st.a ? "Open to you, no deadline" : s.sc === G.home ? "To read" : where(s); };
+    const say = s => { const st = sxStatus(s); if (pet0(s)) return grRowSay(); return st.k === "decide" ? dueTxt(st) : st.k === "wait" ? "You answered; they reply next" : st.k === "outcome" ? "Closed " + Q(s.end) : st.a ? "Open to you, no deadline" : s.sc === G.home ? Q(last(s).q ?? s.q) : where(s); };
     const row = s => { const on = sel && sel.id === s.id, m = lead(s) || (["out", "gre", "spe", "chr"].includes(s.k) ? G.me : null), bi = ic((SXC[s.k] || SXC.gen)[1], 22), b = el("button", "sty-row" + (on ? " on" : "") + (sxStatus(s).k === "decide" ? " due" : "")); b.type = "button"; b.dataset.file = s.id; if (on) b.setAttribute("aria-current", "true");
-      b.innerHTML = `<span class="sty-ic" style="--k:${kc(s)}">${m ? portrait(m, 48) : bi}</span><span><small>${E(cat(s))}</small><b>${E(tt(s))}</b><em>${E(say(s))}</em></span>`;
+      b.innerHTML = `<span class="sty-ic" style="--k:${kc(s)}">${m ? portrait(m, 48) : bi}</span><span><small>${E(cat(s))}</small><b>${E(now(s))}</b><em>${E(say(s))}</em></span>`;
       b.addEventListener("click", () => { SXV = s.id; render(); showStory(s.id); }); return b; };
     const sect = (t, arr, fold) => { if (!arr.length) return; const n = arr.filter(s => !(sel && sel.id === s.id)).length; /* the story that stands open above is not listed a second time */ const box = el(fold ? "details" : "div", "sty-sec"); if (fold && sel && arr.includes(sel)) box.open = true; if (!n) box.classList.add("sty-open1"); box.append(el(fold ? "summary" : "h3", "", `${E(t)} <i>${n}</i>`));
       const done = new Set(); for (const s of arr) { if (done.has(s)) continue; const like = arr.filter(x => x.k === s.k).sort((a, b) => b.t0 - a.t0 || b.id - a.id), many = !fold && like.length > 2 && s.sc !== G.home ? like : [s]; many.forEach(x => done.add(x)); box.append(row(many[0]));
@@ -172,14 +176,18 @@
         : st.k === "read" && st.a ? `<details class="ch67-rec ch67-extra"${typeof OODESK !== "undefined" && OODESK ? " open" : ""} ontoggle="OODESK=this.open"><summary>${s.plan ? "Your plan is running. Do something else too, or change it" : "Choose what to do this quarter"} · ${G.cap} slot${G.cap === 1 ? "" : "s"} free</summary>${sxDecH(s)}</details>`
         : st.k === "wait" ? `<p class="sty-note">You have answered. The people involved reply in the coming quarters.</p>` : "";
       const stake = st.a && st.a.why ? st.a.why : s.stakes, face = s.k === "out" ? G.me : s.k !== "pns" && s.k !== "site" ? lead(s) : null, pair = ["pcl", "pcn"].includes(s.k), people = castCards(s, pair ? null : face);
-      const [why1, why2] = stgLead(s.why, 2);
-      a.innerHTML = `<div class="bst bst-story"><div class="bst-t"><header><small class="bst-k">${E(cat(s))} · ${E(where(s))}${st.k === "decide" ? ` · ${st.left <= 0 ? "answer this quarter" : `answer by ${E(Q(G.n.q + st.left))}`}` : ""}</small><span class="stamp ${s.open ? "" : "res"}">${E(st.stamp)}</span></header><h3>${E(tt(s))}</h3><p class="sty-why bst-lead">${E(why1)}</p>${why2 ? `<details class="bst-more"><summary>More on this</summary><p>${E(why2)}</p></details>` : ""}${act}${weigh(s)}</div></div>
-        <div class="sty-file"><div class="sty-two"><section><h4>The story so far</h4><ol class="sty-line">${L.map(e => `<li class="${e.y ? "you" : ""}"><time>${E(e.d || Q(e.q))}</time><p>${e.y && !/^You\b/.test(e.t) ? "<b>You:</b> " : ""}${E(histT(e.t))}</p></li>`).join("") || `<li><time>${E(Q(s.q))}</time><p>The file was opened.</p></li>`}</ol>${s.prior ? `<div class="sty-prior"><h4>The same people, earlier</h4><p>${E(s.prior.t)}. ${E(Q(s.prior.end))}: ${E(s.prior.out)}</p></div>` : ""}</section>
+      // Nothing to answer: the steps that led here stand on the stage with their dates, and the page says where the work is.
+      const quiet = told(s), head = now(s), moved1 = head !== tt(s), steps = !quiet ? [] : L.filter((e, i) => !(i === 0 && histT(e.t).replace(/\.$/, "") === head)).slice(0, 3);
+      const [why1, why2] = moved1 ? ["", s.why] : (P => /Changed on the way here\.$/.test(P[0]) ? stgLead(s.why, 1) : P)(stgLead(s.why, 2)); // "Changed on the way here" says nothing without the sentence after it
+      const nd = G.off >= 0 && s.open && !act ? officeWork().total : 0, desk1 = nd ? `<p class="sty-to"><button type="button" class="sty-desk" data-desk="1">${nd === 1 ? "Answer the decision on your desk" : `Answer the ${nd} decisions on your desk`}</button></p>` : "";
+      a.innerHTML = `<div class="bst bst-story"><div class="bst-t"><header><small class="bst-k">${E(cat(s))} · ${E(where(s))}${st.k === "decide" ? ` · ${st.left <= 0 ? "answer this quarter" : `answer by ${E(Q(G.n.q + st.left))}`}` : ""}</small><span class="stamp ${s.open ? "" : "res"}">${E(st.stamp)}</span></header><h3>${E(head)}</h3>${why1 ? `<p class="sty-why bst-lead">${E(why1)}</p>` : ""}${steps.length ? `<ol class="sty-steps" aria-label="How it got here">${steps.map(e => `<li><time>${E(e.d || Q(e.q))}</time><span>${e.y && !/^You\b/.test(e.t) ? "You: " : ""}${E(histT(e.t))}</span></li>`).join("")}</ol>` : ""}${why2 ? `<details class="bst-more"><summary>${moved1 ? "How it began" : "More on this"}</summary><p>${E(why2)}</p></details>` : ""}${act}${weigh(s)}${desk1}</div></div>
+        <div class="sty-file"><div class="sty-two"><section${quiet && L.length <= 4 && !s.prior ? " hidden" : ""}><h4>The story so far</h4><ol class="sty-line">${L.map(e => `<li class="${e.y ? "you" : ""}"><time>${E(e.d || Q(e.q))}</time><p>${e.y && !/^You\b/.test(e.t) ? "<b>You:</b> " : ""}${E(histT(e.t))}</p></li>`).join("") || `<li><time>${E(Q(s.q))}</time><p>The file was opened.</p></li>`}</ol>${s.prior ? `<div class="sty-prior"><h4>The same people, earlier</h4><p>${E(s.prior.t)}. ${E(Q(s.prior.end))}: ${E(s.prior.out)}</p></div>` : ""}</section>
         <section>${people ? `<h4>${face && !pair ? "Also in it" : "Who is in it"}</h4><div class="sty-cast">${people}</div>` : stake ? `<h4>What is at stake</h4><p>${E(stake)}</p>` : ""}</section></div>${people && stake ? `<section class="sty-stake"><h4>What is at stake</h4><p>${E(stake)}</p></section>` : ""}${sxPartH(s)}</div>${typeof sxHomeH === "function" ? sxHomeH(s) : ""}`;
       // the question often opens with the words the card already begins with: said once
       const why0 = String(s.why || "").replace(/\s+/g, " ").trim(); if (why0) for (const q of a.querySelectorAll("p:not(.sty-why):not(.bst-more p)")) { const t = q.textContent.replace(/\s+/g, " ").trim(); if (t.length > 60 && why0.includes(t)) q.remove(); else if (t.length > why0.length && t.startsWith(why0)) q.textContent = t.slice(why0.length).trim(); }
       // the headline already says what the first question is about
       const dh = a.querySelector(".decision-heading"); if (dh && s.log.length < 2) dh.remove();
+      { const d = a.querySelector("[data-desk]"); if (d) d.addEventListener("click", () => { tab = "Office"; render(); }); }
       const box = a.querySelector(".bst");
       // two advisers who disagree stand side by side
       { const S = [...a.querySelectorAll(".bst-t .dec p.decision-body")].filter(p => /^[^“”.]{4,60}: “/.test(p.textContent.trim()) && !/^Attorney General/.test(p.textContent.trim())); if (S.length === 2) { const w = el("div", "sty-says"); S[0].before(w); for (const p of S) { const t = p.textContent.trim(), i = t.indexOf(": “"); p.innerHTML = `<b>${E(t.slice(0, i))}</b>${E(t.slice(i + 2))}`; w.append(p); } } }

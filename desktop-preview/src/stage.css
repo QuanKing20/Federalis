@@ -775,3 +775,36 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 /* People: a headline with a long bill title keeps to the height of a short one, so the list of colleagues still begins in the window. */
 @media(min-width:1300px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="People"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bst-t>h2.bst-long{font-size:28px!important;line-height:1.15!important;max-width:none!important;min-height:43px}}
 @media(max-width:1299px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="People"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bst-t>h2.bst-long{font-size:23px!important;line-height:1.15!important;max-width:none!important;min-height:30px}}
+
+/* ROUND ELEVEN: a story that waits for no answer shows its dated steps and the way to the work. */
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .sty-steps{list-style:none!important;margin:16px 0 0!important;padding:0!important;max-width:44em}
+  & .sty-steps li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 14px;margin:0!important;padding:9px 0!important;border:0!important;border-top:1px solid #ecc77c33!important;background:none!important;font:400 17px/1.45 var(--sans)!important;color:#f0e8d8!important}
+  & .sty-steps li:first-child{border-top:0!important}
+  & .sty-steps time{color:#ecc77c!important;font:600 15px/1.6 var(--sans)!important;white-space:nowrap}
+  & .sty-to{margin:16px 0 0!important}
+  & .sty-to .sty-desk{font:650 17px/1.25 var(--sans)!important;padding:12px 20px!important;min-height:46px!important;background:#ecc77c!important;color:#1c1509!important;border:1px solid #ecc77c!important;border-radius:8px!important;box-shadow:none!important}
+  & .sty-to .sty-desk:hover{background:#ffdc95!important}
+  & .sty-two:has(>section[hidden]){grid-template-columns:minmax(0,1fr)!important}
+}
+html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content:is(main,#_#_#_#_#_#_#_#_#_#_#_#_) .sgn .sgn-g{margin:0!important;font-size:17px!important;line-height:1.5!important;color:#2a2218!important}
+/* History in a short window: a middle event has its mark beside its date, so the approval line comes into view. */
+@media(max-height:780px) and (min-width:700px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="History"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .cpr-face:not(.cpr-badge),& .cpr-face:not(.cpr-badge) :is(svg,img){width:44px!important;height:44px!important}
+  & .cpr-badge{display:none!important}
+  & .cpr-plot.cpr-3{--band:232px!important;--ph:96px!important}
+  & .cpr-3 .cpr-mk.cpr-r1{--top:86px!important;top:86px!important}
+  & .cpr-3 .cpr-mk.cpr-r2{--top:154px!important;top:154px!important}
+}}
+/* Room under a row of plans for a line that wraps on another machine. */
+@media(min-width:1300px) and (max-height:960px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .camp-brief{padding-top:6px!important}
+  & .camp-brief .cp-inst{margin:2px 0 4px!important}
+  & .career-tasks:not([data-n="5"])>.camp-plan{padding-top:10px!important}
+}}
+/* Elections in a short window: the plans come before the calendar of the race. */
+@media(max-height:780px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_){
+  & .rkv-a>.rk-phase{order:2!important}
+  & .rkv-a>.rk-plans{order:1!important}
+  & .rkv-a>.rk-plans~*{order:3}
+}}

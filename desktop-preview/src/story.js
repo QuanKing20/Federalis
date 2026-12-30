@@ -90,7 +90,7 @@ const sxSay=t=>String(t||"").replace(/^You: .+? \u2014 (?=\S)/,"");
 function sxStamp(s){const d=s.d||{};return d.res||d.win?"DECIDED":s.k=="con"&&s.stg>0?"IN THE PAPERS":"DEVELOPING"}
 function sxStatus(s){if(!s.open)return{k:"outcome",lbl:"View outcome",stamp:"CLOSED"};
  const a=sxLiveAsk(s);if(a&&s.k=="out"&&!s.loud)return{k:"read",a,left:0,lbl:"Open your desk",stamp:s.plan?"PLAN UNDER WAY":"NOT STARTED"};
- if(a){const left=s.due-G.n.q;return{k:"decide",a,left,lbl:left<=0?"Decide now":"Review decision",stamp:s.urg?"BREAKING":"YOUR CHOICE"}}
+ if(a){const left=s.k==="pvs"?0/* the bill itself is decided when this quarter ends */:s.due-G.n.q;return{k:"decide",a,left,lbl:left<=0?"Decide now":"Review decision",stamp:s.urg?"BREAKING":"YOUR CHOICE"}}
  if(s.sc!=G.home)return{k:"read",lbl:"Read briefing",stamp:sxStamp(s)};
  if(s.acted||s.act.some(x=>x.q==G.n.q))return{k:"wait",lbl:"Awaiting response",stamp:"AWAITING RESPONSE"};
  return{k:"read",lbl:s.k=="cor"?"View investigation":"Read briefing",stamp:sxStamp(s)}}

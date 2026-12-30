@@ -50,7 +50,7 @@ function dkQueue(W){
   N.forEach((x,i)=>{const xt=officeExecTitle(x.k);q.push({k:i?"x"+x.k:"x",tag:xt.tag,t:xt.t,due:"",hi:1,h:officeExecDeskH0(x.k),rawExec:xt.court?108:90})});
   if(ord)q.push({k:"xo"/* never the key of the vacancy card: filling a seat must not turn that card into this one */,tag:"Optional",t:"Orders you may sign",due:"",h:ord,rawExec:5})}
  if(W.brk)q.push({k:"s"+W.brk.id,tag:"Breaking",t:W.brk.t,due:"",hi:1,h:officeStoryRow(W.brk,1),face:W.brk.k==="site"?null:dkWho(W.brk)});
- for(const it of W.inbox)if(!cab.includes(it)){const left=it.due-G.n.q;q.push({k:"i"+it.id,tag:(it.tag||KIND[it.k])||"Note",t:it.t,due:left<=1?"this quarter":it.k==="camp"&&(it.sub==="season"||it.sub==="behind")?"":left+" quarters",h:itemH(it),face:it.mid?who(it.mid):null})}
+ for(const it of W.inbox)if(!cab.includes(it)){const left=it.due-G.n.q;q.push({k:"i"+it.id,tag:it.k==="camp"&&it.sub==="behind"?"Your election":(it.tag||KIND[it.k])||"Note",t:it.k==="vote"?voteT(it.t):it.t,due:left<=1?"this quarter":it.k==="camp"&&(it.sub==="season"||it.sub==="behind")?"":left+" quarters",h:itemH(it),face:it.mid?who(it.mid):null})}
  for(const s of W.dec)if(s!==W.brk)q.push({k:"s"+s.id,tag:(SXC[s.k]||SXC.gen)[2],t:s.t||(SXC[s.k]||SXC.gen)[2],due:(l=>l==null?"":l<=0?"this quarter":l===1?"by next quarter":l+" quarters")(sxStatus(s).left),h:officeStoryRow(s,1),face:s.k==="site"?null:dkWho(s)});
  for(const b of W.sig)q.push({k:"b"+b.id,done:sigDone(b)?1:0,tag:sigDone(b)?(G.act["x"+b.id]===1?"You will sign it":"You will veto it"):"Signature",t:b.t,due:"",h:signH(b,signTalk(b)?`<p class="sgn-talk">${signTalk(b)}</p>`:"")});
  // most important first (deskRank in office.js): a bill waits for this quarter only, so it comes before a crisis that can still wait a quarter; the sort is stable, so equal ranks keep their order
@@ -59,7 +59,7 @@ function dkQueue(W){
 // A governor or President files nothing in person: what is theirs is what they asked their own legislature for.
 function dkMine(){const l=G.off===1?"S":G.off===2?"F":"";return G.bills.filter(b=>l?b.req&&b.lvl===l:b.sp&&b.sp.id==0&&!b.req)}
 function dkBillRows(n){return dkMine().slice(0,n||4).map(b=>`<div class="dk-row"><span><small class="dk-tag">${esc(STG[b.st]||b.st)}</small><b>${esc(b.t)}</b><em>${b.req?`In the ${esc(CHN[b.ch])}. `:""}${esc(statusOf(b))}</em></span><button class="s" onclick="tab='Legislature';CHV='${b.ch}';G.foc=${b.id};render()">Open</button></div>`).join("")}
-function dkOthers(W,n){return W.other.slice(0,n||3).map(s=>{const st=sxStatus(s),cat=(SXC[s.k]||SXC.gen)[2];return`<div class="dk-row"><span><small class="dk-tag">${esc(cat)}</small><b>${esc(s.t||cat)}</b><em>${(t=>t?"So far: "+esc(t):"")(sxSay((s.log[s.log.length-1]||{}).t))}</em></span><button class="s" onclick="sxOpenFile(${s.id})">${esc(st.k==="wait"?"Open the file":st.lbl)}</button></div>`}).join("")}
+function dkOthers(W,n){return W.other.slice(0,n||3).map(s=>{const st=sxStatus(s),cat=(SXC[s.k]||SXC.gen)[2];return`<div class="dk-row"><span><small class="dk-tag">${esc(cat)}</small><b>${esc(s.t||cat)}</b><em>${(t=>t?"Latest: "+esc(t):"")(sxSay((s.log[s.log.length-1]||{}).t))}</em></span><button class="s" onclick="sxOpenFile(${s.id})">${esc(st.k==="wait"?"Open the file":st.lbl)}</button></div>`}).join("")}
 // A legislator with no bill yet has one clear next step, the same one the History page names.
 const dkNoBill=()=>G.off>=0&&pch()&&!dkMine().length&&!(G.me.laws||0);
 // The drawing for each kind of starter bill, shared with the Laws page.
@@ -128,7 +128,7 @@ function dkA(W){
  const short=DKSHORT=!!cur&&Q.length>4&&!/class="chx/.test(cur.h),brief=`<div class="dk-brief${short?"":" dk-wide"}"><small>Briefing · ${esc(dt())} · ${esc(briefSource())}</small>${briefing().map(p=>`<p>${esc(p)}</p>`).join("")}${G.off>=0?dkLineH():""}</div>`;
  return`${dkIdentity()}
  <div class="dk-triage"><nav class="dk-list" aria-label="Waiting on you"><h3>Waiting on you <b>${dkNeed(Q)}</b></h3>${list?`<ul>${list}</ul>`:`<p class="m">Nothing needs a decision this quarter. Routine business runs itself.</p>`}<h3>Next on the calendar</h3>${dkAhead()}${officeRecentH()}</nav>
-  <div class="dk-main">${read}${Q.length?`<details class="dk-more"${short?" open":""}><summary>Your work in motion</summary>${dkBillRows(3)||(W.other.length?"":`<p class="m">No ${G.off===1||G.off===2?"request":"bill"} of yours is moving.</p>`)}${dkOthers(W,2)}${short&&(G.off===1||G.off===2)?officeExecH():""}</details>`:""}${typeof fvLedgerH=="function"?fvLedgerH():""}${short?brief:""}</div>${short?"":brief}</div>`}
+  <div class="dk-main">${read}${Q.length?`<details class="dk-more"${short?" open":""}><summary>${dkMine().length?"Your work in motion":W.other.length?"Latest on your stories":"Your work in motion"}</summary>${dkBillRows(3)||(W.other.length?"":`<p class="m">No ${G.off===1||G.off===2?"request":"bill"} of yours is moving.</p>`)}${dkOthers(W,2)}${short&&(G.off===1||G.off===2)?officeExecH():""}</details>`:""}${typeof fvLedgerH=="function"?fvLedgerH():""}${short?brief:""}</div>${short?"":brief}</div>`}
 
 // The sheet and the board: every matter is one line, and the one being decided is open on paper, as on the triage desk.
 function dkStack(Q){
