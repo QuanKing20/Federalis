@@ -11,7 +11,18 @@ const PP_PAL={
 };
 // U, undecided: a new character before the party step. The plum files shown without color (posters.css), so nobody reads the poster as an independent's.
 const PP_U=["#25262a","#5b5d61","#a7a8a9","#ece8df","#d3d3d0"];
-const ppOn=()=>!(typeof ST!="undefined"&&ST&&ST.pst==="paint");
+// This preview always shows the reviewed illustrations, including for old
+// careers. Do not rewrite a user's stored poster preference.
+const PP_REVIEW_ROOT="assets/portraits-v11/";
+const ppOn=()=>false;
+function ppReviewed(id){
+ if(/^bench/.test(id))return typeof courtPortraits!=="undefined"&&courtPortraits.has(id)&&!courtRetired.has(id);
+ return !PF_OUT.has(id);
+}
+function ppLegacySrc(f){
+ const root=/^bench[0-9]{4}[d-g]$/.test(f)?"assets/judges":"assets";
+ return root+"/portraits/"+f+".webp";
+}
 // Your own staff and the people asking to join it. A read of what is already there: nothing is created while drawing.
 const ppStaff=m=>{const c=typeof G!="undefined"&&G&&G.me&&G.me.crew;return !!c&&((c.ld||[]).some(l=>l.m&&l.m.id===m.id)||!!(c.cd&&(c.cd.l||[]).some(l=>l.m&&l.m.id===m.id)))};
 // Whose colors: Democrats blue, Republicans red. The third set is for independents, judges (jlv), constituents and neighbors (cn), heads of private companies (ent), staff,
@@ -24,11 +35,8 @@ function ppPal(m){
  return m.p==="D"||m.p==="R"?m.p:"N"}
 // The opening: gray until a party has been picked (ngPicked, menu.js), then the colors of the party.
 const ppNew=()=>!ngPicked()?"U":NG.pa==="I"?"N":NG.pa;
-// sz: from 600 on the picture is shown larger than it is, and the X version of the same colors keeps its edges sharp.
-const ppSrc=(f,p,sz)=>{
- const root=/^bench[0-9]{4}[d-g]$/.test(f)?"assets/judges":"assets";
- return ppOn()?`${root}/posters/${f}.svg#${PP_PAL[p]?p:"N"}${sz>=600?"X":""}`:`${root}/portraits/${f}.webp`;
-};
+// Retired IDs have no replacement. Saved owners keep their existing artwork.
+const ppSrc=f=>ppReviewed(f.slice(0,-1))?PP_REVIEW_ROOT+f+".webp":ppLegacySrc(f);
 const ppAttr=p=>ppOn()?`data-pp="${p}" `:"";
 // ---- step 1: the chosen face in all three colors. Looking only: the party is chosen in step 3.
 let PPV=null; // the color being looked at (null: the character's own)
@@ -40,3 +48,4 @@ const PPI={who:null,now:null,from:null,at:-1e9,MS:900};
 function ppInk(m){if(!ppOn()||!ngHasPortrait())return "";const c=ppPal(m),w=m.app&&m.app.pid,t=typeof performance!="undefined"?performance.now():0;
  if(PPI.who===w&&PPI.now&&PPI.now!==c){PPI.from=PPI.now;PPI.at=t}else if(PPI.who!==w)PPI.at=-1e9;PPI.who=w;PPI.now=c;
  return t-PPI.at<PPI.MS&&PPI.from!==c?`<span class="pp-was" aria-hidden="true" style="animation-delay:${Math.round(PPI.at-t)}ms">${pfImg({...m,pp:PPI.from},640,"").replace('loading="lazy"','loading="eager"')}</span>`:""}
+
