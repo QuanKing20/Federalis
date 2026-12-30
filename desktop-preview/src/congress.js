@@ -692,9 +692,19 @@ function refiles(){const out=[];for(const ch of CHALL){const M=members(ch);for(c
 // per chamber, so a full state calendar cannot starve Congress of new business).
 // Members file more bills in the first year of a two-year legislature: 61% to 63% of the measures of the 116th, 117th and 118th Congress (Senate résumés of activity, docs/research/bill-pace.md).
 const FILEN=[2,1,1,1,1,1,1,0];function fileN(l){const[len,off]=sessCfg({lvl:l});return len==8?FILEN[((G.n.q-off)%8+8)%8]:1}
+// A chamber's leaders bring bills of their own that can pass, instead of leaving the whole agenda to chance (docs/research/leaders-bills.md). Each state chamber's majority does this in every other quarter, the two chambers by turns:
+// the bill is the one, of those a member could file today, with the most votes in the weaker of the two chambers, and only if the leader and most of the majority in each chamber want it. It takes the place of a member's own filing, so no more bills are filed than before. Pure: no random draw.
+function leadBill(ch){const o=oth(ch),h=h0(),M=members(ch),O=o?members(o):[],ld=G.ld[ch],L=ld&&who(ld.lead);if(!L||L.P||!M.length)return null;
+ const ex=recentTitles(false),maj=M.filter(m=>!m.P&&m.p==ld.maj),omaj=O.filter(m=>!m.P&&m.p==(G.ld[o]||{}).maj),yes=(X,bb)=>X.length?X.filter(m=>!m.P&&V(m,bb)>0).length/X.length:1,as=maj.find(m=>m.id!==L.id)||L/* counted under another name: a sponsor always votes for their own bill */;let best=null,bs=0;
+ for(const c of BL){const need=c[2](h);if(c[4]&&c[4]!="S"||ex.has(c[0])||c[0]==="Wage Uniformity Act"&&!wageUniformityEligible(h)||need<.25||noCut(h,c[3](h)))continue;const P0=liveCut(h,lawfulTax(h,c[3](h)));if(!P0.length)continue;
+  // as large as the votes allow: the full bill first, then half of it, then a quarter
+  for(const f of[1,.5,.25]){const P=f==1?P0:narrower(P0,f),b=mkB(c[0],P,{id:as.id,p:ld.maj},h,-1),bb=bv(b,P);if(V(L,bb)<=0||yes(maj,bb)<.5||yes(omaj,bb)<.5)continue; // neither majority brings up a bill most of its own members oppose
+   const n=Math.min(yes(M,bb),yes(O,bb));if(n<=.52)continue;const z=Math.min(n,.65)+.1*need+.05*f;if(z>bs){bs=z;best={c,P}}break}}
+ if(!best)return null;const bb=bv(mkB(best.c[0],best.P,{id:as.id,p:ld.maj},h,-1),best.P),busy=new Set(G.bills.map(b=>b.sp.id)),sp=maj.filter(m=>!busy.has(m.id)).map(m=>[V(m,bb)+.5*m.amb,m]).sort((x,y)=>y[0]-x[0]||x[1].id-y[1].id)[0];
+ return sp?mkB(best.c[0],best.P,{id:sp[1].id,p:sp[1].p},h,-1):null}
 function lbills(){if(G.bills.length>96)return;refiles();const plan=[["SH",fileN("S")],["SS",fileN("S")],["USH",2+(fileN("F")-1)],["USS",fileN("F")]];
  const per=c=>G.bills.filter(b=>(b.ch==c||b.org==c)&&b.st!='dead'&&b.st!='law').length;
- for(const[ch,k]of plan){const M=members(ch).filter(m=>!m.P);if(!M.length||per(ch)>26)continue;for(let i=0;i<k;i++){let r=rnd()*M.reduce((a,m)=>a+m.amb+.1,0),m=M[0];for(const x of M){r-=x.amb+.1;if(r<=0){m=x;break}}{const nb=npcBill(ch,m);if(!nb||billDup(ch,nb.p))continue;fileBill(nb,ch)}}}}
+ for(const[ch,k]of plan){const M=members(ch).filter(m=>!m.P);if(!M.length||per(ch)>26)continue;const lb=(ch=="SH"||ch=="SS")&&k>0&&(G.n.q+(ch=="SS"?1:0))%2==0?leadBill(ch):null;if(lb&&!billDup(ch,lb.p)){lb.id=G.bid++;fileBill(lb,ch)}for(let i=lb?1:0;i<k;i++){let r=rnd()*M.reduce((a,m)=>a+m.amb+.1,0),m=M[0];for(const x of M){r-=x.amb+.1;if(r<=0){m=x;break}}{const nb=npcBill(ch,m);if(!nb||billDup(ch,nb.p))continue;fileBill(nb,ch)}}}}
 // ---- player seats, introduction
 function seatPlayer(ch,target){const M=members(ch),me=G.me,i=M.indexOf(target);if(i<0)return;if(target&&!target.P&&target.id&&!(pool()[target.id]&&pool()[target.id].out))retire(target,"defeated",`Lost the ${CHN[ch]} seat to ${me.nm}`);M[i]=retainSeatClass(noUndef({...me,id:0,P:1,st:target.st,dist:target.dist,cls:target.cls,dl:target.dl,mem:[],cash:0}),target,ch);IX=null}
 function unseat(ch){const M=members(ch);const i=M.findIndex(m=>m.P);if(i>=0&&ch!="SH"){const old=M[i];M[i]=seatNew(retainSeatClass(noUndef(Object.assign(nmem(old.dl),{st:old.st,dist:old.dist,cls:old.cls})),old,ch),ch);IX=null}}
