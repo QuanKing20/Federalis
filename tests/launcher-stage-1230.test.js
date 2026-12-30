@@ -219,7 +219,7 @@ test("Executive at 778x745: the cabinet choice uses the whole panel with three c
   } finally { await b.close(); game.server.close(); }
 });
 
-test("Office with bills to sign: Sign and Veto begin in view at 1138x613 and 778x745, the matters stand in one row in a narrow window, and picking the last one keeps it in view", async () => {
+test("Office with bills to sign: Sign and Veto begin in view at 1138x613 and 778x745, in a narrow window the open matter comes before the list, no card is cut, and picking the last one shows it", async () => {
   const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30966, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
   try {
     const Q = require("../tools/qa/screens/lib.js"), p = await open(b, game, "office", 0, 1138, 613); await Q.career(p, "governor"); await Q.adv(p, 8); await p.evaluate(() => { G.mm = []; });
@@ -227,9 +227,9 @@ test("Office with bills to sign: Sign and Veto begin in view at 1138x613 and 778
       await p.setViewportSize({ width: w, height: h }); await go(p, "Office");
       const r = await p.evaluate(() => { const bar = document.querySelector("#bar").getBoundingClientRect().top, m = document.querySelector("#main-content"); return { over: m.scrollWidth - m.clientWidth, y: [...document.querySelectorAll(".dk-read .sgn-c button")].map(e => Math.round(bar - e.getBoundingClientRect().top)) }; });
       assert.equal(r.y.length, 2); assert.ok(r.over <= 1 && r.y.every(y => y >= 60), w + ": " + JSON.stringify(r)); }
-    const tops = await p.evaluate(() => [...document.querySelectorAll(".dk-q")].map(e => Math.round(e.getBoundingClientRect().top))); assert.ok(tops.length > 3 && new Set(tops).size === 1, "one row: " + tops);
+    const q = await p.evaluate(() => { const m = document.querySelector("#main-content").getBoundingClientRect(), L = [...document.querySelectorAll(".dk-q")].map(e => e.getBoundingClientRect()); return { n: L.length, cut: L.filter(r => r.left < m.left || r.right > m.right).length, first: document.querySelector(".dk-read").getBoundingClientRect().top < Math.min(...L.map(r => r.top)) }; }); assert.ok(q.n > 3 && !q.cut && q.first, JSON.stringify(q));
     await p.evaluate(() => { const L = document.querySelectorAll(".dk-q"); L[L.length - 1].click(); }); await p.waitForTimeout(400);
-    const v = await p.evaluate(() => { const q = document.querySelector(".dk-q.on").getBoundingClientRect(), u = document.querySelector(".dk-q.on").closest("ul").getBoundingClientRect(); return [q.left - u.left, u.right - q.right]; }); assert.ok(v.every(x => x >= -2), "the open matter is in view: " + v); assert.deepEqual(p.errs, []);
+    const v = await p.evaluate(() => { const r = document.querySelector(".dk-read").getBoundingClientRect(); return [Math.round(r.top), document.querySelector(".top").getBoundingClientRect().bottom, document.querySelector(".dk-q.on") === [...document.querySelectorAll(".dk-q")].pop()]; }); assert.ok(v[0] >= v[1] - 2 && v[0] < 400 && v[2], "the picked matter is in view: " + v); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
 

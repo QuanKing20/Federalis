@@ -83,7 +83,7 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - The page heading (`.scene > .cap`) lay over the buttons at the right end of its strip at 960 and narrower and took every press. It no longer catches presses.
 - President's primary: the race calendar lay over "How sure is this?"; the "Raise money" card's second column ran off the card. The cost is now one line under the gain.
 - Answers with the keyboard: `chxFill` keeps the focused answer where it is while the cards above fill in (a slow computer pushed it under the top bar; the online run found it).
-- Office in small windows: Sign and Veto follow the votes, and what waits is one row under 900 px.
+- Office in small windows: Sign and Veto follow the votes, and under 900 px the open matter comes before the list of what waits (no sideways list: `launcher-fit-1229` forbids cut cards).
 - Tests: `launcher-buttons-free-1230` asks, for four kinds of player at five sizes, what lies at the middle of every button in the first view of every page. Pictures and Playwright's own click both miss a covered button (its click scrolls first), so use `mouse.click` at the place.
 
 **SECOND FULL CHECK OF THE STAGE PAGES (12-30).**
