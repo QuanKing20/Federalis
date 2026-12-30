@@ -97,7 +97,7 @@ const xgNm = h => `<button class="lnk xg-nm" onclick="openPro(${h.id})">${xgE(h.
 const xgPf = (h, sz, priority=false) => (h ? `<button class="lnk xg-pf" onclick="openPro(${h.id})" aria-label="Open profile of ${xgE(h.nm)}">${portrait(h, sz,priority?"priority":"")}</button>` : `<span class="xg-pf xg-empty" style="width:${sz}px;height:${sz}px" aria-hidden="true">?</span>`);
 const xgPfStatic = (h, sz) => (h ? `<span class="xg-pf">${portrait(h, sz)}</span>` : `<span class="xg-pf xg-empty" style="width:${sz}px;height:${sz}px" aria-hidden="true">?</span>`);
 const xgFl = fl => fl.map(f => `<span class="xg-fl${f[1] ? " bad" : ""}">${xgE(f[0])}</span>`).join("");
-const xgPerf = a => `<span class="xg-perf" role="img" aria-label="Performance ${Math.round(a.perf)} of 100, ${xgPerfW(a.perf)}"><span class="xg-bar"><i style="width:${cl(a.perf, 0, 100)}%" class="${a.perf < 42 ? "lo" : a.perf < 55 ? "md" : ""}"></i></span><b>${Math.round(a.perf)}</b></span>`;
+const xgPerf = a => `<span class="xg-perf" role="img" aria-label="Performance ${Math.round(a.perf)} of 100, ${xgPerfW(a.perf)}"><span class="xg-bar"><i style="width:${cl(a.perf, 0, 100)}%" class="${a.perf < 42 ? "lo" : a.perf < 55 ? "md" : a.perf < 72 ? "ok" : ""}"></i></span><b>${Math.round(a.perf)}</b></span>`;
 // A closed section stores its builder and draws nothing; opening it builds the body once. An open section (the player
 // opened it earlier) is built now. `XGV.open` survives re-renders; the closures do not outlive the render that made them.
 function xgAcc(X, key, label, hint, build) {
@@ -195,7 +195,7 @@ function xgCabTable(X) {
       ${!l ? "" : r.h ? `<button class="s xm-go" onclick="xFire('${show}','${r.id}')" aria-label="Replace ${xgE(r.h.nm)}">Replace</button>` : m ? "" : `<button class="s xm-go xm-pickgo" onclick="xmPick('${r.id}',1)" aria-label="Choose a nominee for ${xgE(r.title)}">Choose a nominee</button>`}</li>`; }).join("")}</ul>`;
 }
 // What a legislator's desk really covers: state legislators pass the state budget; the Senate alone confirms federal nominees; the House does not.
-function xgRole() { const o = G.off; return o < 0 ? "You hold no office. You can read how the government is run, but you decide nothing here." : o == 4 ? "As a member of the House you pass the federal budget, can investigate and can impeach; the Senate confirms nominees." : o == 5 ? "As a senator you confirm nominees, pass the federal budget and can investigate." : "As a legislator you pass the budget and can open an investigation. Some states also let senators confirm these heads." }
+function xgRole() { const o = G.off; return o < 0 ? "You hold no office. You can read how the government is run, but you decide nothing here." : o == 4 ? "As a member of the House you pass the federal budget, can investigate and can impeach; the Senate confirms nominees." : o == 5 ? "As a senator you confirm nominees, pass the federal budget and can investigate." : "As a legislator you vote on the budget that pays for these departments. In some states senators also confirm their heads." }
 // Layout A: bills to sign first, side by side, then every other matter as a row that opens. The most urgent one is open until the player opens another.
 // A matter with a single way forward shows its button in the row. The rows use the same decision cards as the Office and Courts screens.
 const xgKey0 = r => r.kind + (r.it ? r.it.id : "");
@@ -244,7 +244,7 @@ function xmPick(id, go) { XGV.post = id; XGV.row = "cab"; render(); if (go) { co
 function xgRowTog(e, k) { e.preventDefault(); const d = e.currentTarget.parentElement; XGV.row = d.open ? "" : k; const top = d.getBoundingClientRect().top; render(); const n = document.querySelector(`.xg-r details[data-k="${k}"]`); if (n) { const s = n.querySelector("summary"); if (s) s.focus({ preventScroll: true }); window.scrollBy(0, n.getBoundingClientRect().top - top); } }
 function xgA(X) {
   const { l, show, rows } = X, E = X.E;
-  const avg = Math.round(rows.reduce((s, r) => s + r.a.perf, 0) / rows.length);
+  const avg = Math.round(rows.reduce((s, r) => s + r.a.perf, 0) / rows.length), low = rows.reduce((m, r) => r.a.perf < m.a.perf ? r : m, rows[0]);
   const queue = l ? xgMatters(X) : "";
   const cab = `<section class="xg-sec" aria-labelledby="xga-c"><div class="xg-sh"><h3 id="xga-c">${l ? "Your cabinet" : "The cabinet"}</h3><small>Average performance ${avg} of 100</small></div>${xgCabTable(X)}</section>`;
   const nOrd = xgOrdersActive(X), nPr = X.probes.length;
@@ -253,7 +253,7 @@ function xgA(X) {
     ${xgAcc(X, "bud", "Plan the budget", xgBudgetHint(X), xgBudgetOpen(X) ? budH : null)}
     ${xgAcc(X, "ord", "Sign an executive order", `Takes 1 slot${nOrd ? ` · ${nOrd} in force` : ""}`, () => ordCatH(l) + (X.E.ord.length ? `<h4 class="xm-sub">Orders in force and recent ones</h4>` + ordsH() : ""))}
     ${nPr ? xgAcc(X, "prb", "Under investigation", `${nPr} inquir${nPr === 1 ? "y" : "ies"}`, () => probesH()) : ""}</section>`
-    : `<section class="xg-sec xg-levers"><div class="xg-sh"><h3>Executive orders</h3></div>${xgSafe("Orders in force", ordsH)}${nPr ? xgSafe("Investigations", probesH) : ""}</section>`;
+    : `<section class="xg-sec xg-levers"><div class="xg-sh"><h3>Executive orders</h3></div>${xgSafe("Orders in force", ordsH)}${nPr ? xgSafe("Investigations", probesH) : ""}</section>${G.off === 0 || G.off > 2 ? `<section class="xg-sec xg-from"><div class="xg-sh"><h3>${low.a.perf<avg-1?`${xgE(low.dept)} is the weakest department, at ${Math.round(low.a.perf)} of 100.`:"The departments are doing about equally well."}</h3><p>${show==="F"?"The President":"The governor"} ${low.a.perf<avg-1?"picks its head. You vote on its money.":"picks their heads. You vote on their money."}</p></div><div class="xg-from-b"><button type="button" onclick="tab='Draft';render()">Draft a bill for a department</button><button type="button" class="s" onclick="openPro(${+X.chief.id})">Open ${show === "F" ? "the President" : "the governor"}’s file</button></div></section>` : ""}`;
   return `<div class="xg xg-a" data-xg="a">${xgHero(X)}<div class="xg-wrap"><div class="xg-main">${queue}${cab}</div><div class="xg-side">${levers}</div></div>${xgSwitch()}</div>`;
 }
 

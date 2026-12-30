@@ -121,8 +121,8 @@ test("Economy verdict: sign of growth, the Fed's 2 percent goal, own-history une
     assert.match(r.a[0], /^Shrinking, inflation above the Fed’s 2% goal$/);
     assert.match(r.e[0], /^In recession, /, "the headline never says Growing while the briefing says recession");
     assert.match(r.b[0], /^Growing, inflation at or under the Fed’s 2% goal$/);
-    assert.match(r.c[1], /unemployment is the highest in 3 quarters/);
-    assert.match(r.d[1], /unemployment is the lowest in 2 quarters/);
+    assert.doesNotMatch(r.c[1], /highest in/, "three quarters are too few to call a record");
+    assert.doesNotMatch(r.d[1], /lowest in/);
     await p.evaluate(() => { for (let i = 0; i < 4; i++) { try { if (G.en) enClose(); G.inbox = []; G.mm = []; tick(1); } catch (e) { /* keep going */ } } if (G.en) enClose(); tab = "Economy"; render(); }); await p.waitForTimeout(500);
     const kick = () => p.evaluate(() => document.querySelector(".cp-econ .cp-kick").textContent);
     assert.match(await kick(), /^Ohio.s economy now/, "the state view says whose economy it is");

@@ -13,13 +13,15 @@ DQuann chose this look on 2026-12-28 ("this is perfect"). Every person is shown 
 - The paintings stay in the package. Settings, "Portrait style", brings them back, and everybody keeps the same face in both. Old careers keep every face they have.
 - No portraits are generated or trained unless DQuann asks. A poster is made only from a painting that already exists.
 
-## Rooms are painted
+## Background pictures are real places
 
-Scenes behind the pages (offices, chambers, courtrooms, campaign rooms, the press desk) are brush-painted rooms with warm light and dark, quiet space. They give a page its place. They must never compete with text: words sit on a panel, not on the painting.
+DQuann, 2026-12-29: the old painted backgrounds "look ai a bit still like the one with the book", but the layouts are liked. All 20 were replaced. Each picture is now drawn by hand as flat shapes, like the pictures on "Life before politics", with a photograph of a real American place as the model (`tools/scenes/draw.js` and `draw-rooms.js`; no image generator, no photo filter). One palette of 15 colors serves all of them. Research, rubric and scores: `docs/research/scene-pictures.md`.
 
-- The painting belongs to the page: a president sees Washington, not a statehouse.
-- Do not repeat one room on every page, and do not add a scene only to fill space.
-- A changed or replaced painting needs its entry in `desktop-preview/assets/scenes/accuracy.json` (see CLAUDE.md).
+- The picture stands at the top right of the page, large enough to recognize, and fades into the page color. It is never stretched behind the cards, and words never sit on it without a dark ground.
+- The picture belongs to the page: a president sees the White House, a member of Congress the Capitol.
+- Do not repeat one place on every page, and do not add a picture only to fill space.
+- No recognizable living people, no readable signs, no company names.
+- A new or changed picture needs its line in `tools/scenes/photos.json` (photograph, page) and its entry in `desktop-preview/assets/scenes/accuracy.json` (place, link, rights, what matches, what does not).
 
 ## Pages and papers
 

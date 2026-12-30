@@ -110,7 +110,7 @@ function grPetitionH(){
   <div class="fd-top"><small class="command-kicker">Your next step</small><span${left===0?' class="fd-last"':""}>${timing}</span></div>
   <div class="fd-head"><div><h3>${gap?`Collect ${need} signatures to run for the state legislature`:"You have enough signatures to run"}</h3><span>${gap?`${esc(sn(G.home))} asks for them before your name goes on the ballot.${left===0?" Do this before you advance.":""}`:"File as a candidate to put your name on the ballot."}</span></div>
    <span class="fd-dial" style="--fill:${pct}%"><strong>${Math.floor(pct)}%</strong></span></div>
-  <div class="fd-line" role="status"><strong>${have} / ${need}</strong><span>${gap?gap+" still needed":"Target reached"}</span></div>
+  <div class="fd-line" role="status"><strong>${have} / ${need}</strong><span${gap?' class="fd-short"':""}>${gap?gap+" still needed":"Target reached"}</span></div>
   <div class="fd-track" role="progressbar" aria-label="Valid signatures" aria-valuenow="${Math.min(have,need)}" aria-valuemax="${need}"><div style="width:${pct}%"></div></div>
   <div class="fd-res">You have ${G.cap} schedule slot${G.cap===1?"":"s"}, ${hqMoney(G.cash)} and ${Math.floor(oo().org)} volunteer${Math.floor(oo().org)===1?"":"s"}</div>
   ${left==null||left<0?`<p class="fd-plan">${seatOffCycle()&&seatNextYr()?`This seat is not on the ballot in ${NEXTY()}. It is next up in ${seatNextYr()}, so petition collection for it has not opened.`:"Collection is closed for this election."}</p>`:gap?`<div class="fd-plan">${grFieldPlan(gap,moves)}</div><div class="fd-grid">${moves.map(row).join("")}</div>`:`<p>You have enough signatures.</p><p><button type="button" class="fd-file" onclick="cdAsk('seat')">File as a candidate</button></p>`}

@@ -59,11 +59,20 @@ function dkQueue(W){
 function dkMine(){return G.bills.filter(b=>b.sp&&b.sp.id==0&&!b.req)}
 function dkBillRows(n){return dkMine().slice(0,n||4).map(b=>`<div class="dk-row"><span><small class="dk-tag">${esc(STG[b.st]||b.st)}</small><b>${esc(b.t)}</b><em>${esc(statusOf(b))}</em></span><button class="s" onclick="tab='Legislature';CHV='${b.ch}';G.foc=${b.id};render()">Open</button></div>`).join("")}
 function dkOthers(W,n){return W.other.slice(0,n||3).map(s=>{const st=sxStatus(s),cat=(SXC[s.k]||SXC.gen)[2];return`<div class="dk-row"><span><small class="dk-tag">${esc(cat)}</small><b>${esc(s.t||cat)}</b><em>${esc(sxSay((s.log[s.log.length-1]||{}).t))}</em></span><button class="s" onclick="sxOpenFile(${s.id})">${esc(st.k==="wait"?"Open the file":st.lbl)}</button></div>`}).join("")}
+// A legislator with no bill yet has one clear next step, the same one the History page names.
+const dkNoBill=()=>G.off>=0&&pch()&&!dkMine().length&&!(G.me.laws||0);
+// The drawing for each kind of starter bill, shared with the Laws page.
+const BILL_ART = { schools: "teacher", health: "nurse", "health care": "nurse", housing: "advocate", "roads and bridges": "broker", rents: "advocate", welfare: "advocate", energy: "broker", "tax relief": "cpa", "business tax": "cpa", spending: "cpa", wages: "owner", families: "porch", veterans: "cpa" };
+// The first of the three bills the Drafting page checked with the chamber, with its votes; without one that would pass, the plain way in.
+const dkIdea=()=>{try{const x=(typeof starterIdeas==="function"?starterIdeas():[])[0];return x&&x.yy*2>x.tot?x:null}catch(e){return null}};
+function dkFirstBill(){const x=dkIdea();
+ if(!x)return`<p class="m">Nothing waits on your answer, so the quarter is yours. The Drafting page has bills to start from.</p><div class="dk-powers dk-one">${dkPowers().filter(p=>p.lead).map(dkPowerBtn).join("")}</div>`;
+ return`<p class="dk-idea">${esc(x.text)}</p><div class="dk-votes"><i aria-hidden="true"><b style="width:${Math.round(x.yy/x.tot*100)}%"></b><u></u></i><span>${x.yy} of ${x.tot} would vote Yea today${x.promised?`. You promised to act on ${esc(CATS[x.cat])}.`:""}</span></div><div class="dk-powers dk-one"><button onclick="tab='Draft';starterUse(0)"><b>Start with this bill</b><small>You can change it before you file it.</small></button></div>`}
 // What the office can actually do now, each one a real handler with its own price.
 function dkPowers(){
  const out=[],cap=G.cap,ch=pch(),add=(t,d,act,price,off,why)=>out.push({t,d,act,price,off:!!off,why:why||""});
  const mine=dkMine().filter(b=>["committee","calendar"].includes(b.st)&&b.ch===ch).sort((a,b)=>(b.st==="calendar")-(a.st==="calendar")||a.id-b.id)[0];
- if(G.off>=0){add("Draft a bill","Write the text, check its cost, then file it.","tab='Draft';render()","free");
+ if(G.off>=0){add("Draft a bill","Write the text, check its cost, then file it.","tab='Draft';render()","free");out[0].lead=dkNoBill();
   if(mine)add("Rally public support",`For “${esc(mine.t)}”; raises attention, buys no votes.`,`rally(${mine.id})`,mny(8)+" + 1 slot",cap<1||G.cash<8,cap<1?"Your schedule is full this quarter.":G.cash<8?"You need "+mny(8)+" in campaign funds.":"");
   if(mine&&ch==="USH"&&mine.st==="calendar"&&!(G.act||{})["d"+mine.id])add("Discharge petition","Pull the bill past the leadership.",`discharge(${mine.id})`,"1 slot",cap<1,"")}
  if(OFFB[G.off]!=null&&G.off>=0){const tight=SAL*((G.stf||0)+1)>(OFFB[G.off]||0);add("Hire a staffer",tight?`Adds a schedule slot, but salaries would pass the ${omny(OFFB[G.off])} your budget grows by each quarter.`:`Adds a schedule slot; ${omny(SAL)} a quarter.`,"hire()",omny(SAL)+"/qtr",G.stf>=STAFFMAX||!OFFB[G.off],G.stf>=STAFFMAX?"Your office is fully staffed.":"")}
@@ -74,7 +83,7 @@ function dkPowers(){
  add("Open the Chamber","Committees, the calendar and the floor.","tab='Legislature';render()","free");
  add("Elections","Your seat, the cycle and the campaign.","tab='Elections';render()","free");
  return out}
-const dkPowerBtn=p=>`<button class="${p.act.startsWith("tab=")||/but salaries would pass/.test(p.d)?"s":""}" onclick="${p.act}" ${p.off?`disabled title="${esc(p.why)}"`:""}><b>${esc(p.t)}</b><small>${p.d}</small>${p.price==="free"||p.d.includes(p.price.replace("/qtr"," a quarter"))?"":`<i>${esc(p.price)}</i>`}</button>`;
+const dkPowerBtn=p=>`<button class="${p.lead?"":dkNoBill()||p.act.startsWith("tab=")||/but salaries would pass/.test(p.d)?"s":""}" onclick="${p.act}" ${p.off?`disabled title="${esc(p.why)}"`:""}><b>${esc(p.t)}</b><small>${p.d}</small>${p.price==="free"||p.d.includes(p.price.replace("/qtr"," a quarter"))?"":`<i>${esc(p.price)}</i>`}</button>`;
 function dkCalendar(n){try{return calendar().slice(0,n||3)}catch(e){return[]}}
 function dkAhead(){const c=dkCalendar(4);return c.length?`<ul class="dk-ahead">${c.map(e=>`<li><small>${esc(e.lab)}</small><b>${esc(e.t)}</b></li>`).join("")}</ul>`:`<p class="m">Nothing is scheduled.</p>`}
 function dkFooter(){return""}
@@ -112,6 +121,7 @@ function dkA(W){
  const list=Q.length?Q.map(x=>`<li><button class="dk-q${x.k===DKS?" on":""}${x.hi?" hi":""}" aria-pressed="${x.k===DKS}" onclick="dkSel('${x.k}')">${x.face?portrait(x.face,48):`<span class="dk-qi${dkArt(x)?" dk-pa":""}" aria-hidden="true">${dkArt(x)||(dk89On()?dk89Icon(x.tag):"")}</span>`}<span><small>${esc(x.tag)}</small><b>${esc(x.t)}</b>${x.due?`<em>${esc(x.due)}</em>`:""}</span></button></li>`).join(""):"";
  const done=typeof chxHas=="function"&&chxHas();if(done)DKS=null;
  const read=done?`<div class="dk-read dk-done">${chxReceiptH()}</div>`:cur?`<div class="dk-read" aria-live="polite"><small class="dk-kick">${esc(cur.tag)}${dkNeed(Q)>1&&cur.rawExec!==5&&!cur.done?` · ${Q.indexOf(cur)+1} of ${dkNeed(Q)}`:""}</small>${cur.h.replace(`<small class="tag">${esc(cur.tag)}</small>`,"")}</div>`
+  :dkNoBill()?`<div class="dk-read dk-clear dk-first"><div class="dk-lead" style="${typeof paVars==="function"?paVars(G.me.p):""}"><div class="dk-lead-art" aria-hidden="true">${typeof paArt==="function"?paArt((x=>x&&BILL_ART[x.area]||"cpa")(dkIdea())):""}</div><div><h3>Write your first bill.</h3>${dkFirstBill()}</div></div><div class="dk-powers dk-rest">${dkPowers().filter(p=>!p.lead||dkIdea()).map(p=>dkPowerBtn(p.lead?{...p,lead:false,t:"Write your own bill"}:p)).join("")}</div>${W.other.length?`<h4>Files to read</h4>${dkOthers(W,3)}`:""}</div>`
   :`<div class="dk-read dk-clear"><small class="dk-kick">${dkLost()?"After the defeat":"Desk clear"}</small><h3>${G.off<0?(dkLost()?dkLost().h:"You are out of office."):"Nothing waits on your answer."}</h3><p class="m">${G.off<0?(dkLost()?dkLost().p:"")+"Nothing waits on your answer. Use the time to build a base for the next race.":G.stf>=1?"Your staff handles the routine. This is the work you can start.":"No staff yet, so the routine is yours. This is the work you can start."}</p><div class="dk-powers">${dkPowers().map(dkPowerBtn).join("")}</div>${W.other.length?`<h4>Files to read</h4>${dkOthers(W,3)}`:""}</div>`;
  // beside a long list, a short matter without answers would leave half the page empty: then the work in motion stands open and the briefing under it
  const short=DKSHORT=!!cur&&Q.length>4&&!/class="chx/.test(cur.h),brief=`<div class="dk-brief${short?"":" dk-wide"}"><small>Briefing · ${esc(dt())} · ${esc(briefSource())}</small>${briefing().map(p=>`<p>${esc(p)}</p>`).join("")}${G.off>=0?dkLineH():""}</div>`;

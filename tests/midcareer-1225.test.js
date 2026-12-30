@@ -263,7 +263,8 @@ test("economy, executive and courts centerpieces draw real state and sit after t
   assert.match(exe, /aria-label="Performance \d+ of 100"/);
   const seats = [...crt.matchAll(/<div class="judicial-band (lib|mid|con|vac)"><span>[^<]+<\/span><strong>(\d+)<\/strong>/g)];
   assert.deepEqual(seats.slice(0, 3).map(x => x[1]), ["lib", "mid", "con"]); assert.equal(seats.reduce((a, x) => a + +x[2], 0), run("G.ct.sc[CTV].length"), "every seat is counted once");
-  assert.equal((crt.match(/class="court-stage( on)?"/g) || []).length, 4, "four docket stages");
+  assert.equal((crt.match(/class="court-stage( on)?"/g) || []).length, run("G.ct.cs.some(c=>c.lv==CTV&&c.st!=\"closed\")") ? 4 : 0, "four docket stages, and none while no case is open");
+  assert.equal((run("courtStagesH(CTV)").match(/class="court-stage( on)?"/g) || []).length, 4);
   assert.equal(run(`cpInsert("Courts",'<section>x</section>')`), "<section>x</section>", "the bench is drawn once, not again in a second panel");
   assert.match(run(`cpInsert("Economy",'<section><header>H</header></section><p>x</p>')`), /<\/header><section class="cp cp-econ[ "]/);
   assert.match(run(`cpInsert("Executive",'<div class="xhero"></div><div class="xg-wrap"></div>')`), /xhero"><\/div><section class="cp cp-exec"[\s\S]*<div class="xg-wrap"/);

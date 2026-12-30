@@ -15,17 +15,18 @@ async function open(browser, q = "") {
 
 async function go(tab,q){const browser=await chromium.launch({args:["--allow-file-access-from-files"]});const p=await open(browser,q);await p.evaluate(t=>{tab=t;render();},tab);await p.waitForTimeout(500);return [browser,p];}
 // Economy, Energy and Justice: since 2026-12-29 the title shares one line with the page buttons and the verdict below is the large heading (the "Life before politics" standard).
-test("every main screen uses the same banner: painted pages are compact (Press is a thin strip), others about 200px, titles 40px or larger", async () => {
+// Since 2026-12-30 one title size for every page, on the same dark ground; the drawing stands in its own band at the right.
+test("every main screen uses the same banner: one title size, a compact head, no page with a tall painting", async () => {
   const [b, p] = await go("People");
   try {
-    // State and Chamber took the compact head of the every-screen rework (title beside the page buttons, no tall painting), like Economy, Energy and Justice before them.
-    const bad = [];
+    const bad = [], sizes = {};
     for (const t of ["People", "Draft", "Laws", "State", "News", "Courts", "Justice", "Economy", "Energy", "History", "Legislature"]) {
       await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(350);
-      const r = await p.evaluate(() => { const v = document.querySelector("main.view"), h = v.querySelector("header.scene,header.economic-mast,header.cir-mast"); if (!h) return null; const T = h.querySelector("h1,h2"); return { h: h.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(T).fontSize) }; });
-      if (!r || r.h < (["Economy", "Energy", "Justice"].includes(t) ? 34 : ["News", "History", "Courts"].includes(t) ? 40 : t === "State" ? 45 : t === "Legislature" ? 85 : 110) || r.h > 230 || r.fs < (["Economy", "Energy", "Justice", "State", "Legislature"].includes(t) ? 30 : t === "News" ? 20 : 40)) bad.push(t + ":" + JSON.stringify(r));
+      const r = await p.evaluate(() => { const h = document.querySelector("main.view").querySelector("header.scene,header.economic-mast,header.cir-mast"); if (!h) return null; const T = h.querySelector("h1,h2"); return { h: h.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(T).fontSize) }; });
+      if (!r || r.h < 34 || r.h > 150) bad.push(t + ":" + JSON.stringify(r)); else sizes[t] = r.fs;
     }
     assert.deepEqual(bad, [], "banners differ: " + bad.join("; "));
+    assert.equal(new Set(Object.values(sizes)).size, 1, "one title size: " + JSON.stringify(sizes)); assert.ok(sizes.People >= 28);
   } finally { await b.close(); }
 });
 test("Office: the room is the page background, decisions are papers, figures are new facts, the district has a map", async () => {
@@ -38,7 +39,7 @@ test("Office: the room is the page background, decisions are papers, figures are
       return { bgImg: cs.backgroundImage, att: cs.backgroundAttachment, paper: ics.backgroundImage, ink: ics.color, nf: f.length, fs: f.length ? parseFloat(getComputedStyle(f[0]).fontSize) : 0, mapW: m ? m.getBoundingClientRect().width : 0, labels: [...document.querySelectorAll(".office-head-figs dt")].map(e => e.textContent), repeats: /job approval|campaign funds|budget/i.test(fig ? fig.textContent : "") && !/since last quarter/i.test(fig.textContent) };
     });
     assert.match(r.bgImg, /assets\/scenes\/[a-z-]+\.webp/, "the scene painting is the page background: " + r.bgImg);
-    assert.equal(r.att, "fixed", "and stays fixed while the page scrolls");
+    assert.equal(r.att, "scroll", "and leaves with the header instead of standing behind the cards");
     assert.match(r.paper, /gradient/, "the first decision is a paper");
     const lum = c => { const [a, b2, d] = c.match(/\d+/g).slice(0, 3).map(Number); return (0.2126 * a + 0.7152 * b2 + 0.0722 * d) / 255; };
     assert.ok(lum(r.ink) < 0.2, "ink on the paper is dark: " + r.ink);
@@ -62,14 +63,15 @@ test("Office: the first request and its buttons are visible without scrolling at
     } finally { await b.close(); }
   }
 });
-test("Elections, Chamber, Drafting, Laws and People use their scene painting as a fixed page background", async () => {
+test("Elections, Chamber, Drafting, Laws and People use their scene painting at the top of the page", async () => {
   const [b, p] = await go("Elections");
   try {
     const bad = [];
     for (const t of ["Elections", "Legislature", "Draft", "Laws", "People", "Stories", "State", "News"]) {
       await p.evaluate(x => { tab = x; render(); }, t); await p.waitForTimeout(700);
-      const r = await p.evaluate(() => { const cs = getComputedStyle(document.querySelector("main.view")); return { img: cs.backgroundImage, att: cs.backgroundAttachment }; });
-      if (!/assets\/scenes\/[a-z-]+\.webp/.test(r.img) || r.att !== "fixed") bad.push(t + ": " + r.img.slice(0, 80) + " " + r.att);
+      const r = await p.evaluate(() => { const cs = getComputedStyle(document.querySelector("main.view")); return { img: cs.backgroundImage, att: cs.backgroundAttachment, race: !!document.querySelector(".el-vs") }; });
+      if (t === "Elections" && r.race) { if (r.img !== "none") bad.push("a race under way starts at the top, so no strip of a picture shows behind it"); continue; }
+      if (!/assets\/scenes\/[a-z-]+\.webp/.test(r.img) || r.att !== "scroll") bad.push(t + ": " + r.img.slice(0, 80) + " " + r.att);
     }
     assert.deepEqual(bad, [], bad.join("; "));
   } finally { await b.close(); }

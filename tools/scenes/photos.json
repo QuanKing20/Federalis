@@ -1,0 +1,125 @@
+{
+ "about": "Photographs used as models for the hand-drawn background pictures (draw.js, draw-rooms.js). No photograph is in the game. All by Carol M. Highsmith, Library of Congress, Prints and Photographs Division.",
+ "scenes": {
+  "drafting-room": {
+   "id": "2017880767",
+   "page": "https://www.loc.gov/item/2017880767/",
+   "file": "LC-DIG-highsm-43863",
+   "title": "Historic library in the North Carolina Capitol in Raleigh"
+  },
+  "legislative-chamber": {
+   "id": "2021757541",
+   "page": "https://www.loc.gov/item/2021757541/",
+   "file": "LC-DIG-highsm-69320",
+   "title": "The Senate chamber of the South Dakota Capitol in Pierre, the capital city of that state"
+  },
+  "judicial-chamber": {
+   "id": "2010719371",
+   "page": "https://www.loc.gov/item/2010719371/",
+   "file": "LC-DIG-highsm-10514",
+   "title": "1933 Conference room, James R. Browning U.S. Court of Appeals Building, San Francisco, California"
+  },
+  "law-library": {
+   "id": "2020741840",
+   "page": "https://www.loc.gov/item/2020741840/",
+   "file": "LC-DIG-highsm-67065",
+   "title": "Scene in the library of the Kansas Capitol, often called the Kansas Statehouse locally, in Topeka"
+  },
+  "archives": {
+   "id": "2020741984",
+   "page": "https://www.loc.gov/item/2020741984/",
+   "file": "LC-DIG-highsm-67063",
+   "title": "Scene in the library of the Kansas Capitol, often called the Kansas Statehouse locally, in Topeka"
+  },
+  "people-hall": {
+   "id": "2018700473",
+   "page": "https://www.loc.gov/item/2018700473/",
+   "file": "LC-DIG-highsm-52397",
+   "title": "Hallway at the New York Capitol in Albany"
+  },
+  "justice-institution": {
+   "id": "2010719068",
+   "page": "https://www.loc.gov/item/2010719068/",
+   "file": "LC-DIG-highsm-03477",
+   "title": "Full lobby, U.S. Courthouse, Tallahassee, Florida"
+  },
+  "situation-room": {
+   "id": "2013634087",
+   "page": "https://www.loc.gov/item/2013634087/",
+   "file": "LC-DIG-highsm-18490",
+   "title": "Conference room at the Interior Department Building, Washington, D.C."
+  },
+  "news-room": {
+   "id": "2011634401",
+   "page": "https://www.loc.gov/item/2011634401/",
+   "file": "LC-DIG-highsm-16208",
+   "title": "Radio station studio"
+  },
+  "press-desk": {
+   "id": "2017885037",
+   "page": "https://www.loc.gov/item/2017885037/",
+   "file": "LC-DIG-highsm-48407",
+   "title": "In the tiny, cluttered offices of the weekly Saguache Crescent newspaper, publisher Dean Coombs still sets type the VERY old-fashioned way, on a vintage linotype machine that spits out lead type, hot to the touch, row by row"
+  },
+  "power-grid": {
+   "id": "2015630228",
+   "page": "https://www.loc.gov/item/2015630228/",
+   "file": "LC-DIG-highsm-29991",
+   "title": "Procession of electrical transmission towers in Van Zandt County in northeast Texas"
+  },
+  "governor-office": {
+   "id": "2016631971",
+   "page": "https://www.loc.gov/item/2016631971/",
+   "file": "LC-DIG-highsm-41153",
+   "title": "Desk inside the Lilly House at the Indianapolis Museum of Art in Indiana's capital city"
+  },
+  "president-office": {
+   "id": "2010630940",
+   "page": "https://www.loc.gov/item/2010630940/",
+   "file": "LC-DIG-highsm-04961",
+   "title": "The White House, Washington, D.C."
+  },
+  "national-atlas": {
+   "id": "2016630611",
+   "page": "https://www.loc.gov/item/2016630611/",
+   "file": "LC-DIG-highsm-39793",
+   "title": "Amish farm outside Kalona, Iowa"
+  },
+  "house-office": {
+   "id": "2010630189",
+   "page": "https://www.loc.gov/item/2010630189/",
+   "file": "LC-DIG-highsm-04194",
+   "title": "United States Capitol, Washington, D.C."
+  },
+  "senate-office": {
+   "id": "2010641918",
+   "page": "https://www.loc.gov/item/2010641918/",
+   "file": "LC-DIG-highsm-10107",
+   "title": "The United States Capitol building sits atop Capitol Hill at the eastern end of the National Mall, Washington, D.C."
+  },
+  "campaign-hq": {
+   "id": "2016631539",
+   "page": "https://www.loc.gov/item/2016631539/",
+   "file": "LC-DIG-highsm-40721",
+   "title": "Part of a block on the Carroll County Courthouse square in Delphi, Indiana"
+  },
+  "citizen-office": {
+   "id": "2019690721",
+   "page": "https://www.loc.gov/item/2019690721/",
+   "file": "LC-DIG-highsm-58297",
+   "title": "This is a Victorian cottage in Stoystown, Pennsylvania. It says so, right on a sign on the front porch"
+  },
+  "legislative-office": {
+   "id": "2017884898",
+   "page": "https://www.loc.gov/item/2017884898/",
+   "file": "LC-DIG-highsm-48268",
+   "title": "The state capitol in Concord, New Hampshire"
+  },
+  "economic-office": {
+   "id": "2020724325",
+   "page": "https://www.loc.gov/item/2020724325/",
+   "file": "LC-DIG-highsm-61123",
+   "title": "Container shipyard and its loading/unloading apparatuses in the busy port of Norfolk, Virginia"
+  }
+ }
+}

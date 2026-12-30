@@ -124,13 +124,13 @@
     const line=c105Frame(x,pub());
     return `<article class="mp-lead"><div class="mp-copy"><div class="mp-kicker">${byline(x)}</div>
       <h3 tabindex="-1" id="mp-headline">${safe(line.h).replace(/\bre-elected\b/g,'<span class="pd-nb">$&</span>')}</h3>
-      <div class="pd-body">${pdPicture(x,pub())}<p>${safe(line.b)}</p>${typeof pressWhyH==="function"?pressWhyH(x):""}</div></div></article>`;
+      <div class="pd-body${String(line.b||"").length<230?" pd-short":""}">${pdPicture(x,pub())}<p>${safe(line.b)}</p>${typeof pressWhyH==="function"?pressWhyH(x):""}</div></div></article>`;
   }
   // What the other two papers put on top this quarter; choosing one opens that paper.
   function others(){
     if(filter!=="edition")return "";
     const L=Object.keys(OUT).filter(k=>k!==pub()).map(k=>[k,pressOf(k).lead]).filter(z=>z[1]);
-    return L.length?`<section class="pd-others"><h3>On the other front pages</h3>${L.map(([k,x])=>`<button type="button" data-k="mp-front-${k}" data-mp="outlet" data-value="${k}"><span class="mp-kicker">${safe(OUT[k].n)}</span><strong>${safe(c105Frame(x,k).h)}</strong></button>`).join("")}</section>`:"";
+    return L.length?`<section class="pd-others"><h3>On the other front pages</h3>${L.map(([k,x])=>`<button type="button" data-k="mp-front-${k}" data-mp="outlet" data-value="${k}"><span class="mp-kicker">${safe(OUT[k].n)}</span><strong>${safe(c105Frame(x,k).h)}</strong><span class="pd-other-b">${safe(String(c105Frame(x,k).b||"").split(/(?<!\b(?:U\.S|D\.C|Gov|Sen|Rep|Dr|St|No|[A-Z]))(?<=\.) (?=[A-Z])/)[0])}</span></button>`).join("")}</section>`:"";
   }
   // An opened story gets the page to itself: the state it is about, from the same figures as the Nation page, instead of the front page's polls and search.
   // The one state a story is about, or null. The headline decides; the text is asked only when the headline names none, and two states mean it is not certain.
@@ -154,6 +154,7 @@
   }
   function list(items){
     const count=items.length;if(!count)return "";
+    if(count===1&&filter==="edition"&&!opened())return ""; // the one story is the lead beside it
     const wide=mode==="A"&&c105On()&&filter==="all"&&!opened();
     return `<section class="mp-index${wide?" mp-wide":""}"><div class="mp-row"><h3>${filter==="all"&&c105On()?(c105Query||c105Category||c105Date?"Search results":"All stories, "+(c105Order==="old"?"oldest":"newest")+" first"):filter==="home"?safe(sn(G.home))+" news":filter==="national"?"National news":mode==="A"?"In this edition":"News desk"}</h3><span>${count} ${count===1?"story":"stories"}</span></div>
       ${filter==="home"||filter==="national"?`<p class="mp-note">${filter==="home"?"What "+safe(OUT[pub()].n)+" has printed about "+safe(sn(G.home)):"What "+safe(OUT[pub()].n)+" has printed about Washington and the other states"}, newest first.</p>`:""}
@@ -163,7 +164,7 @@
   // The first sentence of a story; a very long one stops at a word.
   const gist=b=>{const s=String(b||""),m=s.match(/^.{30,}?(?<!\b(?:Gov|Sen|Rep|Lt|St|Dr|Jr|Sr|Mr|Ms|Mrs|U\.S|[A-Z]))[.?!](?= [A-Z“]|$)/),t=m?m[0]:s;return t.length<=170?t:t.slice(0,165).replace(/\s+\S*$/,"")+"…"};
   function wire(n=6){
-    const notes=(G.buzz||[]).slice(0,n);
+    const notes=(G.buzz||[]).slice(0,n);if(!notes.length)return "";
     return `<section class="mp-wire"><h3>Capitol notebook</h3>${notes.length?notes.map(b=>`<div><b>${safe(b.k)}</b><time>${quarter(b)}</time><p>${safe(b.t)}</p></div>`).join(""):'<p>No items in the notebook yet.</p>'}</section>`;
   }
   function source(x){
@@ -200,7 +201,7 @@
     const rows=(metric==="job"?d.polls:d.here).slice(-16);
     const valid=rows.filter(x=>Number.isFinite(x[metric])&&(!pw106On()||!ballotSeries||pw106Chartable(x,metric)));
     const title=ballotSeries?"Your ballot share":{nid:"Name recognition",fav:"Favorable opinion",job:"Job approval"}[metric];
-    if(valid.length<2)return `<section class="mp-chart"><h3>${title}</h3><p class="mp-note">${valid.length?quarter(valid[0])+" · "+fmt(valid[0][metric])+". ":""}Two published readings are needed for a trend.${metric!=="job"?" Only polls of this matchup count.":""}</p></section>`;
+    if(valid.length<2)return `<section class="mp-chart"><h3>${title}</h3><p class="mp-note">${valid.length&&!compact?quarter(valid[0])+" · "+fmt(valid[0][metric])+". ":""}Two published readings are needed for a trend.${metric!=="job"?" Only polls of this matchup count.":""}</p></section>`;
     const first=rows[0].q,last=rows.at(-1).q,span=Math.max(1,last-first);
     const px=q=>42+440*(q-first)/span,py=v=>148-clamp(v)*1.32;
     const draw=(k,other)=>{
@@ -281,11 +282,11 @@
     const all=filter==="all",search=c105On()?`<div class="mp-search-wrap${all?"":" pd-last"}">${c105Controls(items)}</div>`:"",first=all?search:"",last=all?"":search;
     if(!x&&c105On())return scope+first+(mode==="A"?`<div class="mp-spread mp-none">${line}</div>`:line)+last+wire();
     if(mode==="A"&&all&&c105On()&&!opened())return scope+first+`<div class="mp-spread mp-none">${list(items)}</div>`+wire();
-    const few=items.length<5;   // the notebook goes under whichever column is shorter
-    if(mode==="A")return scope+first+`<div class="mp-spread"><div>${back()}${line}${comment(x)}${c105On()?c105Compare(x,opened()&&Object.keys(OUT).filter(k=>pdCarried(x,k)).length>1):""}
-      ${opened()?moreH(x):`<section class="mp-brief"><div class="mp-row"><h3>Poll Watch</h3>${jump}</div>
+    const few=items.length<5,polls=()=>`<section class="mp-brief"><div class="mp-row"><h3>Poll Watch</h3>${jump}</div>
       <p>${safe(G.me.nm)} · ${pwJob()?"Job approval "+fmt(appr()):"Name recognition "+fmt(pwTrue().nid)+" · No office held"}</p>
-      ${chart(d,pwJob()?"job":"nid",true)}</section>`}${few?"":wire(6)}</div><div class="pd-col">${list(items)}${others()}${few?wire(4):""}</div></div>${opened()?"":last}`;
+      ${chart(d,pwJob()?"job":"nid",true)}</section>`;   // the notebook goes under whichever column is shorter
+    if(mode==="A")return scope+first+`<div class="mp-spread"><div>${back()}${line}${comment(x)}${c105On()?c105Compare(x,opened()&&Object.keys(OUT).filter(k=>pdCarried(x,k)).length>1):""}
+      ${opened()?moreH(x):few?"":polls()}${few?"":wire(6)}</div><div class="pd-col">${list(items)}${others()}${few?(opened()?"":polls())+wire(4):""}</div></div>${opened()?"":last}`;
     const enough=d.here.length>1;
     return scope+first+`<div class="mp-studio"><div class="mp-desk">
       <div class="mp-ribbon"><span>${index===0&&filter==="edition"?"Top story":"Briefing"}</span><b>${safe(OUT[pub()].n)}</b></div>
