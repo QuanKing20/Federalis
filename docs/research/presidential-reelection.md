@@ -40,6 +40,10 @@ Both columns were played on the same version of the game (1e317dd90), with and w
 
 In life 15 of 21 won again (71%), and approval in June of the election year averaged 51%. In Gallup's table everyone at 50% or more, in June or at the last reading, won. The game keeps a little more doubt: 167 of 195 at 50% or more won, and all 69 full-effort Presidents at that mark.
 
+## When a President starts (opened 2026-12-30)
+- Clinton filed on April 14, 1995, George W. Bush on May 16, 2003, and Obama on April 4, 2011. Trump qualified on his first day in 2017 and held his official launch on June 18, 2019. So all four began between April and June of the year before the vote: https://ca.news.yahoo.com/count-springtime-election-announcement-biden-130000000.html
+- The game asked "will you seek a second term?" in January of the election year, with the early states about to vote and the campaign fund empty. It now asks a President in the spring before. Governors and members are still asked when the election year begins; no source for them was opened.
+
 ## Simplifications
 - 2 and the 55% where gains begin to shrink are chosen to match the spread of real approval and the real rate of second terms. They are not figures from a study.
 - The loss for an order struck down in court is our own choice: no source for its size was found. The reason for cutting it is that agency rules are struck down about twice a term here, and few voters follow such cases.
