@@ -735,18 +735,19 @@ function citizenBriefH(){
 function citSeatSay(d,yr){if(!d||typeof distOf!=="function"||distOf("seat",yr).startsWith(d.nm))return"";const m=typeof recruitSeat==="function"?recruitSeat(G.me,yr):null,lean=(/\(([DR])\+(\d+)\)/.exec(distOf("seat",yr))||[]);
  const own=G.leg&&G.leg.find(x=>x&&!x.P&&(x.dst?x.dst.nm===d.nm:x.dl===d.dl))||null/* in a new career the holder of the home seat has only its lean stored */;
  return` ${own?`${esc(own.nm)} (${own.p}) holds its seat`:"Someone else holds its seat"}, so you would run in the district next door${lean[1]?`, which leans ${PN(lean[1])} by ${lean[2]} point${lean[2]=="1"?"":"s"}`:""}.${m&&!m.P?` ${esc(m.nm)} (${m.p}) holds that one${typeof tlRace==="function"&&tlRace(m,"seat",yr)?" and must leave it under the term limit":willRun(m,"seat",yr,G.home)?" and can run again":" and is not running again"}.`:""}`}
-function vCit(){const me=G.me,h=h0(),d=me.dst,dk=d?DK.find(x=>x.k==d.ar)||DK[1]:DK[1],dl=d?d.dl:0,mg=Math.abs(Math.round(dl)),yr=NEXTY(),qs=Math.max(0,(yr-2027)*4+3-G.n.q),cal=calendar(),W=officeWork();
+function vCit(){const me=G.me,h=h0(),d=me.dst,dk=d?DK.find(x=>x.k==d.ar)||DK[1]:DK[1],dl=d?d.dl:0,mg=Math.abs(Math.round(dl)),yr=NEXTY(),qs=Math.max(0,(yr-2027)*4+3-G.n.q),cal=calendar(),W=officeWork(),
+ /* nobody yet: one box says so, instead of a second one with four empty programs */bare=oo().org<.5&&!ooStand().al&&!((me.crew||{}).ld||[]).length;
  return`${officeHeaderH()}
  <div class="office-front"><div class="office-main">
   ${citizenBriefH()}${officeDeskColH(W)}
+  ${G.intro?"":agendaH()}
+ </div><aside class="office-rail">
   <div class="doc office-brief"><div class="memo"><div class="dateline">Briefing · ${dt()} · ${esc(briefSource())}</div>
    <p>You are ${me.cit==2?"a community organizer":"a private citizen"} in ${d?`${esc(d.nm)}, ${dAn(distAdj(dk))} district`:"your district"} of ${esc(sn(G.home))}. ${d?`It leans ${mg?(dl>=0?"Democratic":"Republican")+" by "+mg+" point"+(mg===1?"":"s"):"neither way"}${me.aff==="I"?", and an independent must win voters of both parties":!mg?"":(me.p==="D")===(dl>0)?", toward your party":", away from your party"}.`:""}${citSeatSay(d,yr)}${h.u!=null?` Unemployment in ${esc(sn(G.home))} is ${f1(h.u)}%, and average pay is $${f1(h.w)}k.`:""}</p>
    ${(l=>l===0?"":`<p>${l==null||l<0?"Filing for "+yr+" has closed, so the time now goes into standing.":"Nobody wins on name alone: the quarters before the filing deadline are for earning standing."}</p>`)(filingLeft())}</div></div>
-  ${G.intro?"":agendaH()}
- </div><aside class="office-rail">
-  <section class="c"><h3>Grassroots network</h3>${oo().org<.5&&!ooStand().al?`<p class="m">No volunteers and no party allies yet. You earn both in the field: knock on doors, help with a project, back your party’s candidates. Money cannot buy them.</p>`:citMeters()+`<p class="m">You earn both in the field. Money cannot buy them.</p>`}</section>
+  <section class="c"><h3>Grassroots network</h3>${oo().org<.5&&!ooStand().al?`<p class="m">No volunteers and no party allies yet. You earn both in the field: knock on doors, help with a project, back your party’s candidates. Money cannot buy them.</p>${bare?`<h4>Your crew</h4><p class="m"><b>No program has a leader yet.</b> A volunteer can lead one for you, such as a neighborhood canvass, once your organization reaches 3 (now ${Math.round(oo().org)}).</p>`:""}`:citMeters()+`<p class="m">You earn both in the field. Money cannot buy them.</p>`}</section>
   ${officePlatformH()}
-  ${officePressH()}${crewH()}
+  ${officePressH()}${bare?"":crewH()}
  </aside></div>`}
 const guideCitH=()=>"";
 function vOf(){

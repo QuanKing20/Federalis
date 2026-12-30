@@ -81,3 +81,9 @@ test("a new bill starts on an empty sheet with a readable example; Analyze then 
   await p.click(".draft-actions button >> text=Analyze bill"); assert.match(await p.textContent("#dst"), /^The sheet is empty/); assert.equal(await p.evaluate(() => document.activeElement.id + " " + DR), "tx null");
   await p.keyboard.type("Raise the minimum wage by $2."); assert.match(await p.textContent("#dst"), /^Next: analyze it/); await p.click(".draft-actions button >> text=Analyze bill"); assert.equal(await p.evaluate(() => DR.P.length), 1);
 });
+test("a new citizen reads the race first, beside the decisions, and one box says there is nobody yet", { skip, timeout: 60000 }, async () => {
+  await p.setViewportSize({ width: 1440, height: 900 }); await L.career(p, "citizen"); await go("Office");
+  const see = () => p.evaluate(() => { const b = document.querySelector(".office-brief").getBoundingClientRect(); return { n: document.querySelectorAll(".office-brief").length, b: b.bottom, x: b.left, desk: document.querySelector(".office-main > *").getBoundingClientRect().right, open: document.querySelectorAll(".crew-open").length, crew: [...document.querySelectorAll(".office-front h3,.office-front h4")].filter(e => /Your crew/.test(e.textContent)).map(e => e.tagName).join() }; });
+  const a = await see(); assert.equal(a.n, 1); assert.ok(a.b < 850 && a.x > a.desk, JSON.stringify(a)); assert.equal(a.open, 0); assert.equal(a.crew, "H4");
+  await p.evaluate(() => { oo().org = 4; render(); }); assert.equal((await see()).crew, "H3", "with volunteers the crew has its own panel again");
+});
