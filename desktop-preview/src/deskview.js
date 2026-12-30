@@ -22,6 +22,7 @@ function dkPick(orig){const v=dkOn();return v&&G&&G.me&&!dkCit()?()=>dkRoot(v):o
 // An explicit choice, including a link from Stories, belongs to this quarter.
 const deskQuarter=()=> (G.pws||0)+":"+G.n.q;
 function dkSel(k){DKQ=deskQuarter();DKS=k;if(typeof chxClear=="function")chxClear();render();if(typeof document==="undefined"||!document.querySelector)return;
+ {const q=document.querySelector(".dk-q.on"),u=q&&q.closest&&q.closest("ul");if(u&&u.scrollWidth>u.clientWidth+4){const a=q.getBoundingClientRect(),b=u.getBoundingClientRect();u.scrollLeft+=a.left-b.left-(b.width-a.width)/2}}/* in a narrow window the matters stand in one row: the open one stays in view */
  const c=document.querySelector(".dk-read");if(!c||!c.getBoundingClientRect)return;
  const r=c.getBoundingClientRect(),hd=document.querySelector(".top"),ft=document.querySelector(".statusbar"),top=hd?hd.getBoundingClientRect().bottom:0,bot=ft?ft.getBoundingClientRect().top:innerHeight;
  if(r.top<top||(r.bottom>bot&&r.top>top+80)){const m=c.closest&&c.closest(".main"),pad=m?parseFloat(getComputedStyle(m).scrollPaddingTop)||0:0;/* the page already keeps room for the bar at the top; asking for it twice left the card half way down */c.style.scrollMarginTop=Math.max(0,Math.round(top+12-pad))+"px";c.scrollIntoView({block:"start",behavior:"auto"})}}

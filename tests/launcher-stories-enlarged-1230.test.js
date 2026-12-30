@@ -42,3 +42,19 @@ test("the story's own answers stand on its card, reach the keyboard and are not 
     }
   } finally { await b.close(); await g.close(); }
 });
+
+test("someone who chooses with the keyboard stays on the answer in view while the cards above fill in, on a slow computer too", async () => {
+  const g = await require("./helpers/launcher.js").openLauncher(), b = await chromium.launch();
+  try {
+    const p = await b.newPage({ viewport: { width: 640, height: 360 } }); await p.goto(g.url); await p.waitForFunction(() => typeof newGame === "function" && SB.ready);
+    const r = await p.evaluate(async () => {
+      const Q = ".bst-story .opts button[onclick^=sxDo]", wait = t => new Promise(r => setTimeout(r, t));
+      for (let sd = 5; sd < 45; sd++) { MN.on = 0; startFresh(); newGame({ st: "OH", pt: "D", sd, ix: -40, se: "comp", nm: "Dana Whitfield", age: 36, bg: "teacher", pri: ["edu", "hlt"], start: "office" }); G.intro = 0; for (let i = 0; i < 6; i++) { if (G.en) enClose(); G.inbox = []; tick(1); } G.mm = []; tab = "Stories"; render(); await wait(150); if (document.querySelectorAll(Q).length >= 3) break; }
+      await wait(1500); const L = [...document.querySelectorAll(Q)], F = [...document.querySelectorAll(".bst-story [data-chx][data-done]")].filter(e => e.offsetParent); if (L.length < 3 || F.length < 3) return null;
+      // A slow computer: the cards above are still waiting, with other heights, when the player has reached the third answer.
+      F.forEach(e => { delete e.dataset.done; e.style.minHeight = e.offsetHeight + 60 + "px"; }); L[2].focus(); L[2].scrollIntoView({ block: "center" }); await wait(0);
+      const a = L[2].getBoundingClientRect().top; chxFill(F); const now = L[2].getBoundingClientRect().top; await wait(400); return { a, now, later: L[2].getBoundingClientRect().top, on: document.activeElement === L[2] };
+    });
+    assert.ok(r, "a story with three answers was found"); assert.ok(r.on && Math.abs(r.now - r.a) <= 2 && Math.abs(r.later - r.a) <= 2, JSON.stringify(r));
+  } finally { await b.close(); await g.close(); }
+});
