@@ -2,7 +2,7 @@
 // Third round of the weakest screens, 2026-12-30: Courts, Drafting, a citizen's Office, a President's Office, checked in the real launcher; and the one interest group with a plural name.
 const { test, before, after } = require("node:test"), assert = require("node:assert/strict");
 let chromium = null; try { chromium = require("playwright").chromium; } catch (e) { /* skip */ }
-const { openLauncher } = require("./helpers/launcher"), L = require("../tools/qa/screens/lib.js"), skip = chromium ? false : "playwright is not installed";
+const { openLauncher } = require("./helpers/launcher"), L = chromium && require("../tools/qa/screens/lib.js") /* it needs playwright too */, skip = chromium ? false : "playwright is not installed";
 let g, b, p;
 before(async () => { if (skip) return; g = await openLauncher(); b = await chromium.launch(); p = await (await b.newContext({ viewport: { width: 1706, height: 919 } })).newPage(); await p.goto(g.url); await p.waitForTimeout(1200); });
 after(async () => { if (b) await b.close(); if (g) await g.close(); });
