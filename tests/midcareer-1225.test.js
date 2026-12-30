@@ -43,7 +43,7 @@ test("empty cabinet posts are one row that shows the names for one post at a tim
   run(`setExec("gov",G.me,"defeated");G.me.tm=1;G.off=1;syncSeat();exStale();officeStaffing();tick(1);G.en=null;G.mm=[]`);
   assert.ok(run("cabOpen('S').length") >= 2, "several posts are empty");
   const html = run("(()=>{const X=xgCtx('S','S');return xmCabPick(X)})()");
-  assert.equal((html.match(/<h4>/g) || []).length, 1, "one post is open"); assert.equal((html.match(/onclick="xmPick\(/g) || []).length, run("cabOpen('S').length"), "a button for every empty post");
+  assert.equal((html.match(/<h2>/g) || []).length, 1, "one post is open"); assert.equal((html.match(/onclick="xmPick\(/g) || []).length, run("cabOpen('S').length"), "a button for every empty post");
 });
 
 test("the state budget panel does not print a zero change", () => {

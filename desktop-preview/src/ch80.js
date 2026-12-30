@@ -182,7 +182,7 @@
     const grid = el("div", "r80-grid");
     grid.innerHTML = `<aside class="r80-rail" aria-label="Leadership, committees and wings" data-r80-dyn="rail"></aside><section class="r80-main" aria-label="Colleagues"><div class="r80-head"><p class="r80-status" id="r80-status" role="status"></p><div class="r80-cols" role="group" aria-label="Sort the roster"></div></div><ul class="r80-list" role="list" data-r80-dyn="rows" aria-label="Roster"></ul></section><aside class="r80-doss" aria-label="Pinned dossier"><div class="r80-dossbody" data-r80-dyn="doss"></div></aside>`;
     const layout = dir.querySelector(".people-layout"), side = layout && layout.children[1];
-    const start = el("section", "r80-start"), co = dir.querySelector(".people-coalition"), coH = dir.querySelector(".pc-h"); start.setAttribute("aria-label", "People to start with"); if (co) start.append(...(coH ? [coH] : []), co);
+    const start = el("section", "r80-start"), co = dir.querySelector(".people-coalition"), coH = dir.querySelector(".pc-h"); start.setAttribute("aria-label", "People to start with"); if (co) start.append(...[dir.querySelector(".bst-people"), coH, co].filter(Boolean));
     const ledger = el("section", "r80-ledger"); ledger.setAttribute("aria-label", "Relationship ledger"); if (side) ledger.append(side);
     ws.append(...(co ? [start] : []), bar, grid, ledger); dir.append(ws); dir.dataset.r80Mounted = "1"; ws.dataset.r80Fresh = "1";
     /* The production Clear filters button sits in the bar and calls render() inline, which rebuilds the whole

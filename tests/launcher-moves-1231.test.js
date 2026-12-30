@@ -15,7 +15,7 @@ nodeTest("launcher: campaign moves say what they do, one poll figure, public eth
     await show("History");
     const day1 = await p.evaluate(() => document.querySelector(".cp-first").innerText);
     assert.match(day1, /Walter Haas takes office/); assert.match(day1, /Education\s+Not started/); assert.match(day1, /November 2028/);
-    await p.evaluate(() => { for (let i = 0; i < 4; i++) { tick(1); if (G.en) G.en.seen = 1; } G.mm = []; });
+    await p.evaluate(() => { for (let i = 0; i < 4; i++) { tick(1); if (G.en) G.en.seen = 1; } G.mm = []; G.ms.push({ t: "Won the State House race", q: qlab(G.n.q) }); /* the career line opens with the first race told */ });
     await show("History");
     const ap = await p.evaluate(() => { const m = /Job approval is (\d+)% now; over these \d+ quarters (?:it ranged from (\d+)% to (\d+)%|it has not moved)/.exec(document.querySelector(".cpr-sub").textContent); return m && m.slice(1).map(Number); });
     assert.ok(ap, "the approval sentence is there"); if (ap[1]) assert.ok(ap[0] >= ap[1] && ap[0] <= ap[2], "today's approval lies inside the range it names: " + ap);

@@ -259,6 +259,12 @@ function seasonStand(f){const p=f.p;let g=null,lab=null;
  else if(p)return{g:99,lab:"ahead",txt:""};
  if(lab==null)return null;
  return{g,lab,txt:!p&&f.est?`An early estimate from the seat's lean, the national mood and your standing puts you at ${f.est.you}% to ${f.est.opp}% of the two-party vote`:""}}
+// The election letter was written when the year began; on the desk it shows the race as it stands now, in three figures. Reads only what the public can see.
+function seasonNowH(it){try{const C=G.camp;if(!C||it.sub!=="season"||it.race!==C.id||C.dead)return"";
+ const f=seasonFacts(C),p=f.p,left=(C.yr-2027)*4+3-G.n.q,own1=({0:"seat",1:"gov",2:"pres",3:"ss",4:"ush",5:"uss"})[G.off],same=f.k===own1,st=seasonStand(f);
+ const lead=`${C.yr} is an election year and ${same?"your seat is on the ballot":`you are running for ${kn(f.k)}`}. ${same?`A loss ends your time as ${OFF()} when the new term begins.`:calNext(own1,null,C.yr)===C.yr?`Your own term as ${OFF()} ends when the new one begins, so a loss leaves you out of office.`:`If you lose, you stay ${OFF()} until your term ends.`}`;
+ const F=[["Latest poll",p?`You ${p.you}%, ${f.opp?esc(f.opp.nm.split(" ").pop()):"opponent"} ${p.opp}%`:st&&st.lab?`None yet. ${st.lab==="trail"?"You start behind":st.lab==="close"?"It looks close":"You start ahead"}`:"None published yet"],["Know your name",Math.round(pwNid())+"% of voters"],["Campaign fund",mny(G.cash)],["Election",left<=0?"This quarter":`${qlab(G.n.q+left)}, in ${left} quarter${left===1?"":"s"}`]];
+ return`<p>${esc(lead)}${C.ph==="prim"?" A primary comes first.":""}</p><dl class="it-facts">${F.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`}catch(e){return""}}
 function seasonTick(){try{const C=G.camp,me=G.me;if(!C||C.dead||!me||G.off<0||G.run==="none"||!inRace(C))return;
  const elYear=C.yr===Y0(),f=seasonFacts(C),yr=C.yr,k=f.k,st=seasonStand(f),when=!elYear?`The election is in ${C.yr}.`:f.left>=1?`The general election is in Q4, ${f.left} quarter${f.left==1?"":"s"} after this one.`:"The general election is this quarter: it is the last chance to act.",own=ownSeatOpen(C),
   own1=({0:"seat",1:"gov",2:"pres",3:"ss",4:"ush",5:"uss"})[G.off],same=k===own1,sl=slotMax(),slots=`You get ${sl} schedule slot${sl==1?"":"s"} a quarter, and the campaign fund holds ${mny(G.cash)}.`,

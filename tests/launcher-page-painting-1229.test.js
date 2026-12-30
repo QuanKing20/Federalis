@@ -15,7 +15,7 @@ nodeTest("every main page has its picture at the top right, between a quarter an
         PRO = null; tab = t; render(); await new Promise(z => setTimeout(z, 350));
         const c = getComputedStyle(document.querySelector("main.view")), split = s => s.split(/,(?![^(]*\))/).map(x => x.trim()), L = []; let d = 0, cur = "";
         for (const ch of c.backgroundImage) { if (ch === "(") d++; if (ch === ")") d--; if (ch === "," && !d) { L.push(cur.trim()); cur = ""; } else cur += ch; } L.push(cur.trim());
-        const i = L.findIndex(x => /scenes\//.test(x)); if (i < 0) return { t, none: 1 };
+        const i = L.findIndex(x => /scenes\//.test(x)); if (i < 0) { const s = document.querySelector("#main-content .bst .bst-art, #main-content .bst .bst-pic"), q = s && s.getBoundingClientRect(); if (q && q.width) return { t, width: innerWidth * .4, need: innerWidth }; /* its picture stands behind the subject of the page (stage.js) */ return { t, none: 1 }; }
         const S = split(c.backgroundSize), size = S[i % S.length], img = new Image(); img.src = /url\("([^"]+)"\)/.exec(L[i])[1]; await img.decode();
         const [w, h = "auto"] = size.split(" "), ratio = img.naturalWidth / img.naturalHeight, px = (v, whole) => v.endsWith("%") ? parseFloat(v) / 100 * whole : parseFloat(v);
         const width = size === "cover" ? 1e9 : w !== "auto" ? px(w, innerWidth) : h !== "auto" ? px(h, innerHeight) * ratio : img.naturalWidth;

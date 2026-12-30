@@ -73,7 +73,7 @@ function xgQueue(X) {
   if (X.em) out.push({ kind: "em", em: X.em, left: Math.max(0, X.em.q1 - G.n.q), w: -1 });
   return out.sort((a, b) => a.w - b.w);
 }
-const xgDue = left => (left <= 0 ? "This quarter" : left === 1 ? "By next quarter" : left + " quarters left");
+const xgDue = left => (left <= 1 ? "This quarter" : left + " quarters left");
 
 // ---------- shared pieces ----------
 // A builder that throws must never blank the screen or fail silently: the section says so, and the failure is counted.
@@ -164,7 +164,7 @@ function xgItem(X, r, compact) {
 }
 function xgRowH(X, r, compact) {
   if (r.kind === "item") return xgItem(X, r, compact);
-  if (r.kind === "bill") return compact ? xgBillRow(X, r.b) : `<li class="xg-q xg-bill">${xgSafe("The bill", () => signH(r.b))}</li>`;
+  if (r.kind === "bill") return compact ? xgBillRow(X, r.b) : `<li class="xg-q xg-bill">${stgPrintH(r.b.t, "On your desk", "")}${xgSafe("The bill", () => signH(r.b))}</li>`;
   if (r.kind === "cab" || r.kind === "court") { const T = officeExecTitle(r.kind); return `<li class="xg-q"><div class="xg-q-h"><div><small class="xg-tag">${T.tag}</small><b>${xgE(T.t)}</b></div><span class="xg-due">No deadline</span></div>${r.kind === "cab" ? xmCabPick(X) : xmCourtPick(X.l)}</li>`; }
   const e = r.em;
   return `<li class="xg-q hot"><div class="xg-q-h"><div><small class="xg-tag">Emergency</small><b>${xgE(e.k)}: emergency powers in force</b></div><span class="xg-due hot">Until ${qlab(e.q1)}</span></div><p>Orders issued under emergency powers end with the emergency unless the legislature extends it.</p></li>`;
@@ -202,22 +202,29 @@ const xgKey0 = r => r.kind + (r.it ? r.it.id : "");
 const xgOneWay = r => r.kind === "item" && r.it.opts.length === 1 && !r.bill;
 function xgMatters(X) {
   const bills = X.queue.filter(r => r.kind === "bill"), rest = X.queue.filter(r => r.kind !== "bill" && r.kind !== "em"), first = rest.find(r => !xgOneWay(r)), l = X.l;
-  const cur = XGV.row !== undefined && (XGV.row === "" || rest.some(r => xgKey0(r) === XGV.row)) ? XGV.row : first ? xgKey0(first) : "";
+  const cur = XGV.row !== undefined && rest.some(r => xgKey0(r) === XGV.row) ? XGV.row : first ? xgKey0(first) : "";
   // Together with the undecided bills this is part of the count on the Office page; the rest of that count is named beside it, so the two pages always add up.
   const mine = rest.length + bills.filter(r => !sigDone(r.b)).length, more = Math.max(0, X.W.total - mine);
   const link = more ? `<button class="lnk xm-more" onclick="tab='Office';render()">${more} more ${more === 1 ? "decision waits" : "decisions wait"} on your Office desk</button>` : "";
   const em = X.em ? `<p class="xm-em"><b>${xgE(X.em.k)}: emergency powers in force until ${qlab(X.em.q1)}.</b> Orders issued under them end then, unless the legislature extends the emergency.</p>` : "";
-  const row = r => {
-    const it = r.it, k = xgKey0(r), m = it && it.mid ? who(it.mid) : null, hot = r.left <= 0;
-    const ag = it ? it.ag : "", T = it ? null : officeExecTitle(r.kind), own = it ? it.tag || ({ bud: "Budget" })[it.sub] || (it.k === "exec" ? (ag ? "" : /^Lawsuit/.test(it.t) ? "Court case" : /^Clemency/.test(it.t) ? "Clemency" : /address/i.test(it.t) ? "Speech" : "Your office") : KIND[it.k]) || (ag ? "" : "Note") : T.tag, tag = `${own}${ag ? (own ? " · " : "") + ((AGD.find(x => x[0] === ag) || [0, ""])[1]) : ""}`;
-    const head = `<span class="xg-r-f">${m ? portrait(m, 40) : `<i>${ic(!it ? "people" : it.sub === "bud" ? "laws" : "draft", 20)}</i>`}</span><span class="xg-r-t"><small>${xgE(tag)}</small><b>${xgE(it ? it.t : T.t)}</b></span><span class="xg-due${hot ? " hot" : ""}">${it ? xgDue(r.left) : "No deadline"}</span>`;
-    if (xgOneWay(r)) return `<li class="xg-r xg-r-1"><div class="xg-r-h">${head}</div><p>${xgE(it.body)}${it.why ? " " + xgE(it.why) : ""}</p>${xgOpts(it)}</li>`;
-    const body = () => r.kind === "cab" ? xmCabPick(X) : r.kind === "court" ? xmCourtPick(l) : it.sub === "bud" ? `<ol class="xg-plain">${xgItem(X, r, false)}</ol>` : itemH(it);
-    return `<li class="xg-r"><details name="xgq" data-k="${k}"${cur === k ? " open" : ""}><summary class="xg-r-h" onclick="xgRowTog(event,'${k}')">${head}</summary>${cur === k ? `<div class="xg-r-b">${xgSafe("This matter", body)}</div>` : ""}</details></li>`;
+  const meta = r => {
+    const it = r.it, m = it && it.mid ? who(it.mid) : null, ag = it ? it.ag : "", T = it ? null : officeExecTitle(r.kind);
+    const own = it ? it.tag || ({ bud: "Budget" })[it.sub] || (it.k === "exec" ? (ag ? "" : /^Lawsuit/.test(it.t) ? "Court case" : /^Clemency/.test(it.t) ? "Clemency" : /address/i.test(it.t) ? "Speech" : "Your office") : KIND[it.k]) || (ag ? "" : "Note") : T.tag;
+    return { it, k: xgKey0(r), m, t: it ? it.t : T.t, tag: `${own}${ag ? (own ? " · " : "") + ((AGD.find(x => x[0] === ag) || [0, ""])[1]) : ""}`, hot: r.left <= 0, due: it ? xgDue(r.left) : "No deadline" };
+  };
+  // Every matter has a tab; one stands on the stage at a time (stage.js).
+  const now = rest.find(r => xgKey0(r) === cur) || rest[0];
+  const tabOf = r => { const M = meta(r), on = r === now; return `<button type="button" role="tab" class="xg-t${on ? " on" : ""}" data-k="${M.k}" aria-selected="${on}" tabindex="${on ? 0 : -1}" onclick="xgMat('${M.k}')" onkeydown="xgMatKey(event)"><span class="xg-r-f">${M.m ? portrait(M.m, 40) : `<i>${ic(!M.it ? "people" : M.it.sub === "bud" ? "laws" : "draft", 20)}</i>`}</span><span class="xg-t-t"><b>${xgE(M.t)}</b><small>${xgE(M.tag)}${M.it ? ` · <em${M.hot ? ' class="hot"' : ""}>${M.due}</em>` : ""}</small></span></button>`; };
+  const stage = r => { const M = meta(r), it = M.it, kick = `${xgE(M.tag)} · ${M.due}`;
+    if (r.kind === "cab") return xmCabPick(X);
+    const poster = M.m ? stgPosterH(M.m, [jobSay(M.m)]) : r.kind === "court" ? "" : stgPrintH(M.t, M.tag.split(" · ")[0], "", stgDeskKind({ tag: "executive", t: M.t }));
+    if (xgOneWay(r)) { const [lead, more] = stgLead(it.body, 2); return stgH({ k: "item", scene: X.show === "F" ? "president-office" : "governor-office", poster, kick, h: xgE(it.t), say: `<p class="bst-lead">${xgE(lead)}</p>${more || it.why ? `<details class="bst-more"><summary>More on this</summary><p>${xgE([more, it.why].filter(Boolean).join(" "))}</p></details>` : ""}`,
+      acts: it.opts.map((o, i) => ({ main: !i, t: xgE(o.l), on: it.sub === "bud" && o.id === "go" ? `xgBudgetGo(${it.id})` : `inboxAct(${it.id},'${o.id}')` })) }); }
+    return stgH({ k: "item", poster, kick, h: xgE(M.t), say: `<div class="xg-r-b">${r.kind === "court" ? xmCourtPick(l) : it.sub === "bud" ? `<ol class="xg-plain">${xgItem(X, r, false)}</ol>` : itemH(it)}</div>` });
   };
   const n = bills.filter(r => !sigDone(r.b)).length;
   return em + (bills.length ? `<section class="xg-sec xg-sign" aria-labelledby="xga-b"><div class="xg-sh"><h3 id="xga-b">${n ? `Waiting for your signature <b>${n}</b>` : "You have decided these bills"}</h3>${rest.length ? "" : link}</div><ol class="xg-list xg-sheets" data-n="${bills.length}">${bills.map(r => xgRowH(X, r, false)).join("")}</ol></section>` : "")
-    + (rest.length ? `<section class="xg-sec xg-rows" aria-labelledby="xga-q"><div class="xg-sh"><h3 id="xga-q">Needs your decision <b>${rest.length}</b></h3>${link}</div><ol class="xg-list">${rest.map(row).join("")}</ol></section>` : bills.length ? "" : `<section class="xg-sec xg-rows xg-quiet" aria-labelledby="xga-q"><div class="xg-sh"><h3 id="xga-q">Nothing here needs an answer</h3>${link}</div><p class="xg-none">Department heads come to you when they need a decision. Until then you can ask for a law, plan the budget or sign an order below.</p></section>`);
+    + (rest.length ? `<section class="xg-sec xg-rows xg-desk" aria-labelledby="xga-q"><div class="xg-sh"><h3 id="xga-q">Needs your decision <b>${rest.length}</b></h3>${link}</div>${rest.length > 1 ? `<div class="xg-tl" role="tablist" aria-labelledby="xga-q">${rest.map(tabOf).join("")}</div>` : ""}<div class="xg-now" data-k="${xgKey0(now)}"${rest.length > 1 ? ' role="tabpanel"' : ""}>${xgSafe("This matter", () => stage(now))}</div></section>` : bills.length ? "" : `<section class="xg-sec xg-rows xg-quiet" aria-labelledby="xga-q"><div class="xg-sh"><h3 id="xga-q">Nothing here needs an answer</h3>${link}</div><p class="xg-none">Department heads come to you when they need a decision. Until then you can ask for a law, plan the budget or sign an order below.</p></section>`);
 }
 // ---- filling a post ----
 // A post run by an acting official shows the department’s own sign, not a person who is not there.
@@ -228,20 +235,27 @@ const xmVoteH = (r, l) => (r ? `${upN(l)} about ${r.y} to ${r.n}: ${r.tie ? "the
 const xmPost = l => { const v = cabOpen(l), p = deskPick(l, "cab"); return v.some(a => a.id === XGV.post) ? XGV.post : v[0] ? v[0].id : p ? p.ag : null; };
 function xmCabPick(X) {
   const l = X.l, V = cabOpen(l), id = xmPost(l), n = X.noms.find(z => z.ag === id), a = agOf(l, id), ready = X.noms.length;
-  const chips = V.length > 1 ? `<div class="xm-posts" role="group" aria-label="Empty posts">${V.map(z => `<button class="s${z.id === id ? " on" : ""}" aria-pressed="${z.id === id}" onclick="xmPick('${z.id}')">${xgE((AGD.find(q => q[0] === z.id) || [0, z.id])[1])}</button>`).join("")}</div>` : "";
-  const list = n ? pickPeopleH(n.cands.map((m, i) => { const lean = xgIdeoW(m.ideo); return { m, role: `${jobSay(m).replace(/^./, c => c.toUpperCase())}. ${xmSkill(m)}, ${m.int > 0.65 ? "clean record" : m.int < 0.4 ? "ethics questions" : "ordinary record"}.`, wantL: "Views", want: lean + (Math.abs(m.ideo - G.me.ideo) < 0.28 ? ", close to yours" : (m.ideo > 0) !== (G.me.ideo > 0) ? ", from the other side" : m.ideo > G.me.ideo ? ", to your right" : ", to your left"), btn: "Nominate " + m.nm, cost: xmVoteH(n.proj && n.proj[i], l), best: i === nomBest(n), go: `xNom(${n.id},${i})` }; }), { label: "Nominees for " + AGT[l][id] })
-    : `<div class="xg-act"><button onclick="officeNameHead('${l}','${id}')">Ask your staff for three names</button></div>`;
-  return `<div class="it xm-pick">${chips}<h4>${xgE(AGT[l][id])}</h4><p>An acting official runs the department now, at ${Math.round(a.perf)} of 100 (${xgPerfW(a.perf)}). Your choice needs a vote of the ${upN(l)}.</p>${list}${ready > 1 ? `<div class="xm-all"><button class="s" onclick="xNomAll('${l}')">Let staff choose for all ${ready} posts</button><span>They send the names most likely to be confirmed.</span></div>` : ""}</div>`;
+  const nm = z => xgE((AGD.find(q => q[0] === z) || [0, z])[1]);
+  const chips = V.length > 1 ? `<div class="xm-posts" role="group" aria-label="Empty posts">${V.map(z => `<button class="s${z.id === id ? " on" : ""}" aria-pressed="${z.id === id}" onclick="xmPick('${z.id}')">${nm(z.id)}</button>`).join("")}</div>` : "";
+  const view = m => xgIdeoW(m.ideo) + (Math.abs(m.ideo - G.me.ideo) < 0.28 ? ", close to yours" : (m.ideo > 0) !== (G.me.ideo > 0) ? ", from the other side" : m.ideo > G.me.ideo ? ", to your right" : ", to your left");
+  const card = (m, i) => { const r = n.proj && n.proj[i], best = i === nomBest(n), all = r ? Math.max(1, r.y + r.n) : 1;
+    return `<article class="bst-cand">${stgPosterH(m, [stgPn(stgPc(m)) + " · " + jobSay(m)])}<div class="bst-cb"><p>${xmSkill(m)}, ${m.int > 0.65 ? "clean record" : m.int < 0.4 ? "ethics questions" : "ordinary record"}<br>${xgE(stgUp(view(m)))}</p>${r ? `<div class="bst-vote ${r.ok ? "ok" : "no"}" role="img" aria-label="${xgE(xmVoteH(r, l))}"><i style="width:${Math.round(r.y / all * 100)}%"></i></div><p class="bst-vl"><b>${r.y} to ${r.n}</b> ${r.tie ? "The Vice President breaks a tie" : r.ok ? "Likely confirmed" : "Likely rejected"}</p>` : ""}<button type="button" class="${best ? "best" : ""}" onclick="xNom(${n.id},${i})" aria-label="Nominate ${xgE(m.nm)}">Nominate</button></div></article>`; };
+  return stgH({ k: "cab", scene: X.show === "F" ? "president-office" : "governor-office", lab: "Fill your cabinet", kick: `${xgE(AGT[l][id])} · an acting official runs it now, at ${Math.round(a.perf)} of 100 (${xgPerfW(a.perf)})`, h: `Who should run ${nm(id)}?`,
+    say: n ? `<div class="bst-cands">${n.cands.slice(0, 4).map(card).join("")}</div><p class="bst-vn">The bar is the ${upN(l)} vote you can expect today. The line marks half.</p>` : "", acts: n ? [] : [{ main: 1, t: "Ask your staff for three names", n: `Your choice needs a vote of the ${upN(l)}.`, on: `officeNameHead('${l}','${id}')` }],
+    foot: chips || ready > 1 ? `<div class="bst-next">${chips ? `<em>Empty posts</em>${chips}` : ""}${ready > 1 ? `<button class="s" onclick="xNomAll('${l}')" data-t="They send the names most likely to be confirmed.">Let staff choose for all ${ready} posts</button>` : ""}</div>` : "" });
 }
 function xmCourtPick(l) {
   const n = deskPick(l, "court"), it = n && G.inbox.find(i => i.sub === "nom" && i.nid === n.id && i.st === "open");
   if (it) return itemH(it);
   return `<div class="it xm-pick"><p>A justice shapes every ruling that reaches the bench, often for decades.</p>${n ? `<div class="xg-act"><button onclick="tab='Courts';CTV='${l}';render()">See the names</button></div>` : `<div class="xg-act"><button onclick="officeCourtNom('${l}',${(courtOpen(l)[0] || {}).i})">Ask your staff for three names</button></div>`}</div>`;
 }
-// Open the cabinet row on one post, from a chip in the row or from the empty card in the cabinet.
-function xmPick(id, go) { XGV.post = id; XGV.row = "cab"; render(); if (go) { const n = document.querySelector('.xg-r details[data-k="cab"]'); if (n) { bringIn(n); const s = n.querySelector("summary"); if (s) s.focus({ preventScroll: true }); } } }
-// Drawn again rather than toggled, so only the open matter's cards are built.
-function xgRowTog(e, k) { e.preventDefault(); const d = e.currentTarget.parentElement; XGV.row = d.open ? "" : k; const top = d.getBoundingClientRect().top; render(); const n = document.querySelector(`.xg-r details[data-k="${k}"]`); if (n) { const s = n.querySelector("summary"); if (s) s.focus({ preventScroll: true }); window.scrollBy(0, n.getBoundingClientRect().top - top); } }
+// Put the cabinet on the stage at one post, from a button under the stage or from the empty card in the cabinet.
+function xmPick(id, go) { XGV.post = id; XGV.row = "cab"; render(); if (go) bringIn(document.querySelector(".xg-desk")); }
+function xgMat(k) { XGV.row = k; render(); const t = document.querySelector(`.xg-t[data-k="${k}"]`); if (t) t.focus({ preventScroll: true }); }
+function xgMatKey(e) {
+  const T = [...document.querySelectorAll(".xg-t")], i = T.indexOf(e.currentTarget), j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: T.length - 1 }[e.key]; if (j === undefined || i < 0) return;
+  e.preventDefault(); xgMat(T[(j + T.length) % T.length].dataset.k);
+}
 function xgA(X) {
   const { l, show, rows } = X, E = X.E;
   const avg = Math.round(rows.reduce((s, r) => s + r.a.perf, 0) / rows.length), low = rows.reduce((m, r) => r.a.perf < m.a.perf ? r : m, rows[0]);

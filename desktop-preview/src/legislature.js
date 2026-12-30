@@ -78,7 +78,15 @@ const LGX = (() => {
   }
   function modeOf() {
     const m = (typeof HM !== "undefined" && HM) ? HM : "party";
+    if (m === "auto") { const b = nextVote(shownCh()); return b ? "b" + b.id : "party"; }
     return m === "trust" ? "trust" : (String(m).startsWith("b") ? String(m) : "party");
+  }
+  // The question before the chamber: a bill ready for the floor, the player's own first, then the one nearest to the line.
+  const shownCh = () => { try { return state().ch; } catch (e) { return null; } };
+  function nextVote(ch) {
+    const L = ch ? (G.bills || []).filter(b => b.ch === ch && b.st === "calendar") : []; if (!L.length) return null;
+    const own = b => b.sp && b.sp.id === 0 && !b.req ? 0 : 1, far = b => { const p = projected(b, ch); return Math.abs(p.need - p.y); };
+    return L.slice().sort((x, y) => own(x) - own(y) || far(x) - far(y) || x.id - y.id)[0];
   }
   const billsIn = ch => (G.bills || []).filter(b => b.ch === ch);
   const ownBills = st => billsIn(st.ch).filter(b => b.sp.id === 0 && !b.req);
@@ -158,12 +166,12 @@ const LGX = (() => {
   function chamberTabs(st) {
     return `<nav class="lgx-chambers" aria-label="Chambers">${st.all.map(c => {
       const mine = st.my === c, cur = c === st.ch;
-      return `<button type="button" id="lgx-tab-${c}" class="lgx-chamber${cur ? " on" : ""}" aria-pressed="${cur}" aria-label="${E(CHN[c])}${mine ? " · your chamber" : ""}" onclick="CHV='${c}';HM='party';render()">${E(CHN[c])}${mine ? ` <span class="lgx-star" aria-hidden="true">★</span>` : ""}</button>`;
+      return `<button type="button" id="lgx-tab-${c}" class="lgx-chamber${cur ? " on" : ""}" aria-pressed="${cur}" aria-label="${E(CHN[c])}${mine ? " · your chamber" : ""}" onclick="CHV='${c}';HM='auto';render()">${E(CHN[c])}${mine ? ` <span class="lgx-star" aria-hidden="true">★</span>` : ""}</button>`;
     }).join("")}</nav>`;
   }
 
   function legend(st, mode, b) {
-    if (b) return `<i class="lgx-sw ok"></i>Likely yea <i class="lgx-sw un"></i>Undecided <i class="lgx-sw no"></i>Likely nay`;
+    if (b) return `<i class="lgx-sw ok"></i>Likely Yea <i class="lgx-sw un"></i>Undecided <i class="lgx-sw no"></i>Likely Nay`;
     if (mode === "trust") return `<i class="lgx-sw ok"></i>Trusts you <i class="lgx-sw un"></i>Neutral <i class="lgx-sw no"></i>Distrusts you`;
     return `<i class="lgx-sw D"></i>Democrats (${st.d}) <i class="lgx-sw R"></i>Republicans (${st.M.length - st.d}) <span class="lgx-legend-note">darker = further from the center</span>`;
   }
@@ -202,11 +210,23 @@ const LGX = (() => {
   // The whole chamber, not the committee, because every seat on the plan is colored.
   function countLine(b, ch) {
     const p = projected(Object.assign({}, b, { st: "calendar" }), ch), gate = ch === "USS" && !b.clo, short = p.need - p.y;
-    return `<div class="lgx-count" role="status"><span class="y"><b>${p.y}</b> likely Yea</span><span class="u"><b>${p.u}</b> undecided</span><span class="n"><b>${p.n}</b> likely Nay</span><span><b>${p.need}</b> needed to pass</span><p>${short > 0 ? `${short} short of passing today.` : "Enough to pass if nobody changes sides."}${gate ? " Most bills also need 60 Yeas to end debate." : ""} An estimate, not a vote.</p></div>`;
+    return `<div class="lgx-count" role="status"><span class="y"><b>${p.y}</b> likely Yea</span><span class="u"><b>${p.u}</b> undecided</span><span class="n"><b>${p.n}</b> likely Nay</span><span><b>${p.need}</b> needed to pass</span><p>${short > 0 ? "" : gate && p.y < 60 ? "A majority backs it." : "Enough to pass if nobody changes sides."}${gate ? " Most bills also need 60 Yeas to end debate." : ""} An estimate, not a vote.</p></div>`;
+  }
+  // The question of the day in one line, from the same count as the seats.
+  function headlineOf(b, ch) {
+    const p = projected(b, ch), short = p.need - p.y;
+    return `<small class="lgx-next">The next vote</small>${E(b.t)} ${short > 0 ? `is ${short} vote${short === 1 ? "" : "s"} short` : ch === "USS" && !b.clo && p.y < 60 ? `is ${60 - p.y} vote${60 - p.y === 1 ? "" : "s"} short of ending debate` : "has the votes today"}`;
+  }
+  // Up to three members who have not made up their minds on this bill, the closest first: the people worth a talk before the vote.
+  function swingRow(b, st) {
+    if (b.st !== "calendar") return "";
+    const x = bv(b, b.ver[st.ch] || b.p), seen = m => { try { return pfOn() && !!pfPick(m); } catch (e) { return false; } };
+    const all = members(st.ch).filter(m => !m.P).map(m => [m, Math.abs(V(m, x))]).filter(z => z[1] <= .12), more = all.length - 3, L = all.sort((p, q) => seen(q[0]) - seen(p[0]) || p[1] - q[1] || p[0].id - q[0].id).slice(0, 3);
+    return L.length ? `<div class="lgx-swing"><b>Undecided</b>${L.map(([m], i) => `<button type="button"${i ? "" : ' class="first"'} onclick="openPro(${m.id})" aria-label="Meet ${E(m.nm)}, undecided on ${E(b.t)}">${portrait(m, 48)}<span>${E(m.nm)}<small>${m.aff === "I" ? "Independent" : m.p === "D" ? "Democrat" : "Republican"} · Meet</small></span></button>`).join("")}${more > 0 ? `<span>and ${more} more</span>` : ""}</div>` : "";
   }
   function seatingPanel(st, mode, b) {
     return `<section class="lgx-panel lgx-seating" aria-labelledby="lgx-seating-title">
-      <header class="lgx-panel-head"><h2 id="lgx-seating-title">${b ? "How they would vote: " + E(b.t) : mode === "trust" ? "Who trusts you" : "Who sits here"}</h2><p class="lgx-legend">${legend(st, mode, b)}</p></header>${b ? countLine(b, st.ch) : ""}
+      <header class="lgx-panel-head"><h2 id="lgx-seating-title">${b ? (b.st === "calendar" ? headlineOf(b, st.ch) : "How they would vote: " + E(b.t)) : mode === "trust" ? "Who trusts you" : "Who sits here"}</h2><p class="lgx-legend">${legend(st, mode, b)}</p></header>${b ? countLine(b, st.ch) + swingRow(b, st) : ""}
       ${seatingMarkup(st, mode, b)}
       <div class="lgx-plan-bar">${filterSelect(st, mode)}<p class="lgx-note">Click a seat to read about that member.</p></div>
       ${memberFinder(st)}

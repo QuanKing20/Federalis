@@ -35,5 +35,6 @@ test("Courts in a narrow window: the note is clear of its heading and a lone jud
   const g = await openLauncher(), b = await chromium.launch(); try { const p = await (await b.newContext({ viewport: { width: 778, height: 745 } })).newPage(); await p.goto(g.url); await p.waitForTimeout(1200); await L.career(p, "legislator");
     const r = await p.evaluate(async () => { benchOf("S").forEach((m, i) => { m.ph = i == 0 ? -.5 : i < 5 ? .5 : 0; }); tab = "Courts"; G.mm = []; render(); await new Promise(f => setTimeout(f, 400)); const R = s => document.querySelector(s).getBoundingClientRect(); return { h: R(".judicial-bench>h3").bottom, n: R(".judicial-alignment").top, w: [...document.querySelectorAll(".bench .jus")].map(e => e.getBoundingClientRect().width) }; });
     assert.ok(r.n >= r.h - 1, JSON.stringify(r)); assert.ok(Math.max(...r.w) < 200 && Math.max(...r.w) - Math.min(...r.w) < 2, JSON.stringify(r.w));
+    for (const w of [1024, 1100]) { await p.setViewportSize({ width: w, height: 640 }); await p.waitForTimeout(300); const x = await p.evaluate(() => Math.max(...[...document.querySelectorAll('.bench .jus')].map(e => e.getBoundingClientRect().width))); assert.ok(x < 230, `${w}: a card is ${x} wide`); }
   } finally { await b.close(); await g.close(); }
 });

@@ -28,7 +28,7 @@ nodeTest("launcher: each page says a thing once, and a lost election has one ans
     const ex = await p.evaluate(() => { const b = [...document.querySelectorAll("#main-content .graphics-cabinet .xm-card[data-ag]")].map(e => ({ n: [...e.querySelectorAll("button")].map(b => b.textContent.trim()).find(x => / /.test(x)), y: e.getBoundingClientRect().bottom })), t = document.querySelector("#main-content").innerText; return b.map(x => [x.n, t.split(x.n).length - 1, x.y]); });
     assert.equal(ex.length, 7); for (const [n, c, y] of ex) { assert.equal(c, 1, n + " appears once"); assert.ok(y <= 860, n + " is on the first screen: " + y); }
     await show("History");
-    const hi = await p.evaluate(() => { const y = s => document.querySelector(s).getBoundingClientRect().top; return { nav: y(".history-report>.subnav"), chart: y(".history-report>.cp-record"), charts: document.querySelectorAll("#main-content .cp-record").length }; });
+    const hi = await p.evaluate(() => { const y = s => document.querySelector(s).getBoundingClientRect().top; return { nav: y(".history-report>.subnav"), chart: y(".history-report>:is(.cp-record,.cp-first)"), charts: document.querySelectorAll("#main-content :is(.cp-record,.cp-first)").length }; });
     assert.ok(hi.nav < hi.chart, "the History tabs sit above the career chart " + JSON.stringify(hi)); assert.equal(hi.charts, 1);
 
     await show("Elections");

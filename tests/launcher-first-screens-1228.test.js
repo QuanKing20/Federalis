@@ -24,9 +24,9 @@ const newCareer = p => p.evaluate(() => { MN.on = 0; startFresh(); newGame({ st:
 test("launcher Office: portrait hero first, first decision above the fold, scene painting served", async () => {
   await withGame(1440, 900, async (p, game) => {
     await newCareer(p); await p.evaluate(() => { tab = "Office"; render(); }); await p.waitForTimeout(900);
-    const r = await p.evaluate(() => { const f = document.querySelector(".dk-hero .dk-face"), h = document.querySelector(".dk-hero"), b = document.querySelector(".dk-main button"); return { face: f && f.getBoundingClientRect().width, hero: h && h.getBoundingClientRect().height, btn: b && b.getBoundingClientRect().top, figs: !!document.querySelector(".dk-hero .office-head-figs"), flags: location.search }; });
+    const r = await p.evaluate(() => { const f = document.querySelector(".dk-hero .dk-face"), h = document.querySelector(".dk-hero"), b = document.querySelector(".dk-main button"); return { art: (document.querySelector(".dk-staged .bst-pic,.dk-lead-art") || h).getBoundingClientRect().width, hero: h && h.getBoundingClientRect().height, btn: b && b.getBoundingClientRect().top, figs: !!document.querySelector(".dk-hero .office-head-figs"), flags: location.search }; });
     assert.ok(r.flags.includes("ofx=1"), "running with the launcher's flags " + r.flags);
-    assert.ok(r.face >= 70 && r.hero <= 220, JSON.stringify(r)); assert.ok(r.figs); assert.ok(r.btn !== null && r.btn < 700, "first decision button at " + r.btn);
+    assert.ok(r.hero <= 220 && r.art >= 150, "a low head, and the matter on the desk has the large picture " + JSON.stringify(r)); assert.ok(r.figs); assert.ok(r.btn !== null && r.btn < 700, "first decision button at " + r.btn);
   });
 });
 test("launcher: every screen's painting is actually served", async () => {
@@ -55,7 +55,7 @@ test("launcher: layout pickers are not on the page, Stories counts and Chamber c
     const c = await p.evaluate(() => { const e = document.querySelector(".ch67-counts"); return e ? getComputedStyle(e).backgroundColor : "missing"; });
     assert.notEqual(c, "missing", "Stories counts exist"); assert.notEqual(c, "rgba(0, 0, 0, 0)", "counts have a glass background " + c);
     await p.evaluate(() => { tab = "Legislature"; render(); }); await p.waitForTimeout(600);
-    const g = await p.evaluate(() => [...document.querySelectorAll(".ch70-col > .lgx-biz, .ch70-col > .lgx-own, .ch70-col > section")].map(e => getComputedStyle(e).backgroundImage + " " + getComputedStyle(e).backgroundColor));
+    const g = await p.evaluate(() => [...document.querySelectorAll(".ch70-col > .lgx-biz, .ch70-col > .lgx-own, .ch70-col > section")].filter(e => !e.matches(".lgx-seating") && !e.querySelector(":scope > .lgx-seating"))/* the floor itself stands on the page */.map(e => getComputedStyle(e).backgroundImage + " " + getComputedStyle(e).backgroundColor));
     assert.ok(g.length >= 2 && g.every(x => /gradient|rgb\(/.test(x)), "Chamber columns have a backing, glass or solid " + JSON.stringify(g));
   });
 });
@@ -81,7 +81,7 @@ for (const [label, setup] of [["legislator", ""], ["governor", "G.off=1;syncSeat
     const r = await p.evaluate(() => {
       const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
       const papers = [...document.querySelectorAll(".dk-main .dk-read:not(.dk-clear)")], bad = [];
-      for (const pp of papers) for (const e of pp.querySelectorAll("*")) {
+      for (const pp of papers) for (const e of pp.querySelectorAll("*")) { if (e.closest("svg.pa")) continue; /* lettering inside a drawing is part of the picture */
         if (!(e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))) continue;
         const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none") continue;
         let bg = null, n = e; while (n && n !== pp && !bg) { const b = getComputedStyle(n).backgroundColor; if (b && !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(b)) bg = b; n = n.parentElement; }
@@ -105,7 +105,7 @@ test("launcher Laws: the Level column shows the whole word, Press archive labels
     await newCareer(p); await p.evaluate(() => { tab = "Laws"; render(); }); await p.waitForTimeout(800);
     // a fresh career has no laws yet, so test the register's column rule on a probe row inside the Laws page
     const cols = await p.evaluate(() => { const v = document.querySelector("main.view"), r = document.createElement("div"); r.className = "ch67-row"; v.append(r); const c = getComputedStyle(r).gridTemplateColumns.split(" ").map(parseFloat); r.remove(); return c; });
-    assert.equal(cols.length, 4, JSON.stringify(cols)); assert.ok(cols[2] >= 60 && cols[1] >= 60, "Level column wide enough for 'Federal': " + JSON.stringify(cols));
+    assert.equal(cols.length, 6, JSON.stringify(cols)); assert.ok(cols[2] >= 60 && cols[3] >= 60, "Level column wide enough for 'Federal': " + JSON.stringify(cols));
     await p.evaluate(() => { tab = "News"; render(); }); await p.waitForTimeout(800);
     const c = await p.evaluate(() => { const e = document.querySelector(".c105-search label"); return e ? getComputedStyle(e).color : "missing"; });
     const m = c.match(/\d+/g).map(Number); assert.ok(m[0] < 80 && m[1] < 80 && m[2] < 60, "label ink must be dark on the grey panel, got " + c);
@@ -174,7 +174,7 @@ test("launcher first year: History shows your portrait milestone on the chart; E
     assert.ok(await p.evaluate(() => { const c = document.querySelector(".cp-first"); return !!c && !!c.querySelector("img,svg") && /The road ahead/.test(c.textContent) && !document.querySelector(".cpr-plot"); }), "the first weeks show your face and the road ahead, not a line of one point");
     await p.evaluate(() => { for (let i = 0; i < 4; i++) { if (G.en) enClose(); tick(1); } G.mm = []; QREP = null; tab = "History"; render(); }); await p.waitForTimeout(800);
     const h = await p.evaluate(() => { const m = document.querySelector(".cpr-plot .cpr-mk"); return m ? { face: !!m.querySelector(".cpr-face svg,.cpr-face img"), t: m.textContent } : null; });
-    assert.ok(h && h.face && /Your record begins|Won|Took/.test(h.t), JSON.stringify(h));
+    assert.ok(h && h.face && /Your record begins|After your first quarter|Won|Took/.test(h.t), JSON.stringify(h));
     await p.evaluate(() => { tab = "Energy"; render(); }); await p.waitForTimeout(800);
     const e = await p.evaluate(() => { const l = document.querySelector(".ch76-lead h3"); return l ? l.textContent : "none"; });
     assert.ok(/supplies \d+% of Ohio’s electricity/.test(e) || /supplies \d+% of Texas’s electricity/.test(e), e);
@@ -345,7 +345,7 @@ for (const W of [1440, 1280]) test("launcher People page at " + W + ": one compa
     await newCareer(p);
     await p.evaluate(() => { tab = "People"; render(); }); await p.waitForTimeout(1500);
     const r = await p.evaluate(() => { const ps = [...document.querySelectorAll(".r80-row")].slice(0, 6).map(i => { const e = i.querySelector("img"); return e ? Math.round(e.getBoundingClientRect().width) : 0; }), strip = document.querySelector(".people-strip").getBoundingClientRect().width, rs = document.querySelector(".r80-main, .r80-grid"), sc = document.querySelector('main.view[data-screen="People"] header.scene').getBoundingClientRect(); return { ps, strip, scene: Math.round(sc.height), roster: Math.round(rs.getBoundingClientRect().top) }; });
-    assert.ok(r.ps.length === 6 && r.ps.every(w => w >= 40), "the leaders open the list with their paintings: " + r.ps); assert.equal(r.strip, 0, "the same leaders are not shown a second time above it"); assert.ok(r.scene <= 120, "top band is compact: " + r.scene); assert.ok(r.roster <= 480, "the list starts high: " + r.roster);
+    assert.ok(r.ps.length === 6 && r.ps.every(w => w >= 40), "the leaders open the list with their paintings: " + r.ps); assert.equal(r.strip, 0, "the same leaders are not shown a second time above it"); assert.ok(r.scene <= 120, "top band is compact: " + r.scene); assert.ok(r.roster <= 850, /* one person stands on the page first; the list still begins in the window */ "the list starts high: " + r.roster);
     // A narrow window keeps the same list: the row of leaders above it repeated its first rows.
     const ink = () => p.evaluate(() => { const e = document.querySelector(".r80-row b"), c = getComputedStyle(e).color.match(/[\d.]+/g).map(Number); return Math.min(c[0], c[1], c[2]); });
     await p.setViewportSize({ width: 860, height: 900 }); await p.waitForTimeout(500);
@@ -587,7 +587,7 @@ test("launcher History: only the first and last markers carry your portrait; eve
     const r = await p.evaluate(() => { const m = [...document.querySelectorAll(".cpr-mk")]; return { n: m.length, faces: m.filter(e => e.querySelector(".cpr-face img, .cpr-face svg") && !e.querySelector(".cpr-badge")).length, badges: m.filter(e => e.querySelector(".cpr-badge i")).length }; });
     assert.ok(r.n >= 4, JSON.stringify(r)); assert.equal(r.faces, 2, JSON.stringify(r)); assert.equal(r.badges, r.n - 2, JSON.stringify(r));
     const g = await p.evaluate(() => {
-      const h2 = document.querySelector("#cp-rec-t").textContent, sub = document.querySelector(".cpr-sub").textContent, sec = document.querySelector(".cp-record").getBoundingClientRect();
+      const h2 = document.querySelector("#cp-rec-t").textContent, sub = document.querySelector(".cpr-sub").textContent, sec = document.querySelector(".cp-record .cpr-plot").getBoundingClientRect();
       const pts = [...document.querySelectorAll(".cpr-pt")], lines = [...document.querySelectorAll(".cpr-ln")], mk = [...document.querySelectorAll(".cpr-mk")];
       const gaps = lines.map((l, i) => { const a = l.getBoundingClientRect(), b = pts[i].getBoundingClientRect(); return { dy: Math.round(b.top + b.height / 2 - a.bottom), dx: Math.round((b.left + b.width / 2) - (a.left + a.width / 2)), h: Math.round(a.height) }; });
       return { h2, sub, bottom: Math.round(sec.bottom), gaps, n: mk.length };
@@ -671,12 +671,12 @@ test("launcher History: the headline counts the whole career, not only the quart
       const w = t => ({ t }), won = w("Won the state legislative race"), lost = w("Lost the state legislative race"), prim = w("Lost the Democratic primary for governor"), left = w("Left office at the end of your term");
       const out = { four: cprStory([won, won, won, won, left]), nom: cprStory([w("Won the Democratic nomination for Governor"), won]), many: cprStory([won, lost, won, lost, won, prim]), none: cprStory([w("Passed a first bill")]) };
       const start = () => { const d = document.createElement("div"); d.innerHTML = cpRecordH(); return [d.querySelector(".cpr-first .cpr-t").textContent, d.querySelector("#cp-rec-t").textContent]; };
-      G.ms = []; G.apH = [50, 50, 50, 50]; out.young = start();
+      G.ms = []; G.n.q = 18; G.yrs = 4.5; /* the first term has its own road, without a chart */ G.apH = Array(18).fill(50); out.young = start();
       G.n.q = 40; G.apH = Array(41).fill(50); G.ms = [{ k: "a", q: qlab(7), t: won.t }, { k: "b", q: qlab(23), t: won.t }]; out.old = start(); G.ms.push({ k: "c", q: qlab(40), t: lost.t }); tab = "History"; render(); return out;
     });
     assert.equal(r.four, "Four election wins, then out of office"); assert.equal(r.many, "Three election wins, one lost primary and two defeats".replace("one lost", "a lost")); assert.equal(r.nom, "One election win so far", "a nomination is not an election win"); assert.equal(r.none, "No race has been won or lost yet");
     await p.waitForTimeout(500); const box = await p.evaluate(() => [document.querySelector(".cpr-last").getBoundingClientRect().right, document.querySelector(".cp-record").getBoundingClientRect().right]);
     assert.ok(box[0] <= box[1] - 8, "the last marker stays inside the panel: " + box);
-    assert.equal(r.young[0], "Your record begins"); assert.deepEqual(r.old, ["The chart starts here", "Two election wins so far"]);
+    assert.equal(r.young[0], "After your first quarter"); assert.deepEqual(r.old, ["The chart starts here", "Two election wins so far"]);
   });
 });

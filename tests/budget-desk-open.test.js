@@ -33,6 +33,7 @@ test("the budget desk opens and comes into view from its decision", { skip: pw ?
     assert.equal(await p.locator('.xg-levers button[onclick^="bSubmit"]').count(), 0);
     // the decision's own button resolves it and keeps the desk open and in view
     await p.evaluate(() => { XGV.open = {}; render(); });
+    const bt = p.locator(".xg-t", { hasText: /budget/i }); if (await bt.count()) { await bt.first().click(); await p.waitForTimeout(200); } // each matter has its own tab
     await p.getByRole("button", { name: "Open the budget desk" }).first().click(); await p.waitForTimeout(500);
     assert.ok(await p.locator('.xg-levers button[onclick^="bSubmit"]').first().isVisible());
     const box = await p.locator('.xg-levers .xg-acc[open]').first().boundingBox();

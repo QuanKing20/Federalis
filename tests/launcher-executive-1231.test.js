@@ -47,15 +47,15 @@ test("the Chamber shows the same sheets above the seating plan, and drawing them
   assert.ok(await p.evaluate(() => document.querySelector(".lgx-sign").getBoundingClientRect().bottom <= document.querySelector(".lgx-seating").getBoundingClientRect().top + 1));
   await go(p, "Office"); await p.evaluate(() => { const b = [...document.querySelectorAll("button[onclick^=dkSel]")].find(x => /Signature/i.test(x.textContent)); b.click(); }); assert.equal(await p.locator(".dk-read .sgn").count(), 1); await p.close();
 });
-test("each other matter is a row: one opens at a time, by mouse and by keyboard, and its answers work", async () => {
+test("each other matter is a tab: one opens at a time, by mouse and by keyboard, and its answers work", async () => {
   const p = await exec(1);
   await p.evaluate(() => { G.bills = G.bills.filter(b => b.id < 9000); xNomAll("S"); G.inbox = []; const two = ags("S").filter(x => headOf(x)); /* two officials: when one leaves, their own other matters close with them */ for (const i of [1, 2]) post("exec", { key: "t" + i, sub: "res", ag: two[i - 1].id, l: "S", mid: headOf(two[i - 1]).id, t: "Matter " + i, body: "Body text " + i, why: "Reason " + i, opts: [{ id: "talk", l: "Talk (1 slot)" }, { id: "let", l: "Let them go" }] }); render(); });
-  const n = await p.locator(".xg-r > details").count(); assert.ok(n >= 2); assert.equal(await p.locator(".xg-r > details[open]").count(), 1);
-  const s = p.locator(".xg-r summary", { hasText: "Matter 2" }); if (await p.locator(".xg-r > details[open]", { hasText: "Matter 2" }).count()) await s.click();
+  const n = await p.locator(".xg-t").count(); assert.ok(n >= 2); assert.equal(await p.locator(".xg-t[aria-selected=true]").count(), 1); assert.equal(await p.locator(".xg-now").count(), 1);
+  const s = p.locator(".xg-t", { hasText: "Matter 2" });
   await s.focus(); await p.keyboard.press("Enter"); await p.waitForTimeout(200);
-  assert.equal(await p.locator(".xg-r > details[open]").count(), 1); assert.match(await p.locator(".xg-r > details[open]").innerText(), /Body text 2[\s\S]*Reason 2/);
-  assert.ok(await p.evaluate(() => document.activeElement.matches(".xg-r summary")), "focus stays on the row");
-  await p.locator(".xg-r > details[open] button", { hasText: "Let them go" }).click(); assert.notEqual(await p.evaluate(() => G.inbox.find(i => i.key === "t2").st), "open"); assert.equal(await p.evaluate(() => G.inbox.find(i => i.key === "t1").st), "open"); assert.deepEqual(p.errs, []); await p.close();
+  assert.equal(await p.locator(".xg-t[aria-selected=true]").count(), 1); assert.match(await p.locator(".xg-now").innerText(), /Body text 2[\s\S]*Reason 2/);
+  assert.ok(await p.evaluate(() => document.activeElement.matches(".xg-t.on")), "focus stays on the tab");
+  await p.locator(".xg-now button", { hasText: "Let them go" }).click(); assert.notEqual(await p.evaluate(() => G.inbox.find(i => i.key === "t2").st), "open"); assert.equal(await p.evaluate(() => G.inbox.find(i => i.key === "t1").st), "open"); assert.deepEqual(p.errs, []); await p.close();
 });
 for (const [w, h] of [[1706, 919], [1038, 993], [778, 745]]) test(`Executive and Chamber are readable and fit at ${w}×${h}`, async () => {
   for (const off of [1, 2]) { const p = await exec(off, { width: w, height: h });
