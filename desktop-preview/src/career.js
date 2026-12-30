@@ -323,7 +323,7 @@ function risingStarEnter(C){try{const me=G.me;if(!C||C.rs||!me||me.aff==="I")ret
  // 2. someone who owes the player endorses; how much it is worth depends on who they are
  const inRc=m=>["D","R"].some(p=>(C.hop[p]||[]).includes(m)||C.nom&&C.nom[p]===m),ally=open.find(m=>lean(m)==="ally"&&!inRc(m)); // someone running in this race does not endorse the player in it
  if(ally){const s=cs(C,me),kind=kd(ally);s.end=Math.min(3,s.end+(RSV[kind]||.4));remember(ally,"help",2,"backed you when you ran again",0);C.rs=1;Object.assign(rec(ally),{q:G.n.q,yr:C.yr,out:"ally"});
-  C.log.unshift({q:G.n.q,t:`${ally.nm}, whom you helped early in their career, endorses you`});alog("campaign",`${ally.nm} endorses ${me.nm}, who helped them early`,{w:1,ids:[ally.id]});
+  C.log.unshift({q:G.n.q,t:`${ally.nm}, whom you helped early in their career, endorsed you`});alog("campaign",`${ally.nm} endorses ${me.nm}, who helped them early`,{w:1,ids:[ally.id]});
   post("sto",{key:"rs"+ally.id+C.yr,tab:"Elections",t:`${ally.nm} backs your campaign`,body:`${ally.nm}${rsWho(ally)||","} whom you took on early, has endorsed you. ${quote(ally,"ally",true)}`,why:"People you helped early remember what you did when they come to repay it. Their endorsement feeds your campaign.",dl:3,opts:[{id:"go",l:"See the race"},{id:"ok",l:"Noted"}],pri:2});return ally}
  // 3. someone the player let down does not come back as an ally: they decline to endorse, and say why
  const cold=open.find(m=>lean(m)==="rival"||relOf(m)<=-4);

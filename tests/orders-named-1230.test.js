@@ -1,0 +1,32 @@
+"use strict";
+// Executive orders: the button and the click give the same reason, and two orders never share one name in the record.
+const test=require("node:test"),assert=require("node:assert/strict"),{newGame}=require("./desktop-hourly-harness.js");
+const gov=(s=5)=>{const g=newGame("OH","D",s);g.run("render=function(){};syncSeat();setExec('gov',G.me);G.cap=9;G.off=1");return g};
+const pres=(s=5)=>{const g=newGame("OH","D",s);g.run("render=function(){};G.off=2;syncSeat();setExec('pres',G.me);G.cap=9");return g};
+const sheet=g=>g.run("EXPROTO.renderString('L2')");
+test("an order in force cannot be signed again: the desk says why before the click",()=>{
+ const g=gov();g.run("xOrder('surge','edu')");assert.equal(g.run("ordInForce('surge','edu')"),true);
+ assert.match(g.run("ordShut('surge','edu')"),/already in force/);
+ const n=g.run("G.ex.ord.length");g.run("xOrder('surge','edu')");assert.equal(g.run("G.ex.ord.length"),n);assert.match(g.run("msg"),/already in force/);
+ const h=sheet(g);assert.match(h,/disabled>In force<\/button><p class="xp-L2-note">That order is already in force/);assert.ok(!h.includes("xOrder('surge','edu')"))});
+test("a tariff that is over is refused for its real reason: run out, ended by you, or struck down",()=>{
+ const g=pres();g.run("xOrder('tariff')");assert.ok(g.run("G.ex.ord.some(r=>!r.by&&/ariff/.test(r.nm))"),"signed");
+ const say=st=>g.run(`(()=>{const r=G.ex.ord.find(r=>!r.by&&/ariff/.test(r.nm));r.st="${st}";return ordShut("tariff")})()`);
+ assert.match(say("expired"),/had its 150 days/);assert.match(say("struck"),/court struck this tariff down/);assert.match(say("revoked"),/You ended this tariff before/);
+ assert.match(sheet(g),/disabled>Not available<\/button>/);
+ for(const st of["struck","revoked"])assert.doesNotMatch(say(st),/has had its/)});
+test("other executives never sign an order that is still in force, and no two orders share a name",()=>{
+ for(const [st,p,s] of[["OH","D",5],["TX","R",7],["CA","D",9],["PA","R",11]]){const g=newGame(st,p,s);g.run("for(let i=0;i<28;i++)tick()");
+  const L=JSON.parse(g.run("JSON.stringify(G.ex.ord.map(r=>({l:r.l,nm:r.nm,full:r.full||r.nm,q:r.q,st:r.st})))"));assert.ok(L.length>1);
+  for(const l of["F","S"]){const A=L.filter(r=>r.l===l),act=A.filter(r=>r.st==="active").map(r=>r.full);
+   assert.equal(new Set(A.map(r=>r.nm)).size,A.length,"names: "+A.map(r=>r.nm).join(" | "));assert.equal(new Set(act).size,act.length,"in force twice: "+act.join(" | "))}}
+ const g=gov(),names=()=>JSON.parse(g.run("JSON.stringify(G.ex.ord.filter(r=>!r.by).map(r=>[r.nm,r.full]))"));
+ g.run("xOrder('surge','edu');G.ex.ord.find(r=>!r.by).st='revoked';G.n.q+=3;G.cap=9;xOrder('surge','edu')");const [b,a]=names().sort((x,y)=>(x[1]?0:1)-(y[1]?0:1));
+ assert.equal(names().length,2);assert.equal(b[1],a[0]);assert.match(b[0],/\(Q\d 20\d\d\)$/);assert.equal(g.run("ordInForce('surge','edu')"),true,"the dated order still counts as this one")});
+test("the emergency card says it does not reach tariffs (Learning Resources v. Trump, 2026)",()=>{const g=pres();assert.match(g.run("natEmH()"),/except those on tariffs/)});
+test("a federal budget of cuts never says borrowing pushes rates up",()=>{const g=pres(),say=n=>g.run(`budFiscal({l:"F",req:Object.fromEntries(BAREA.map(k=>[k,${n}]))})`);
+ assert.match(say(3),/more borrowing pushes mortgage rates up/);assert.match(say(-3),/less borrowing takes a little pressure off/);assert.doesNotMatch(say(-3),/pushes mortgage rates up/)});
+test("the three answers of an annual address read differently and name your own department",()=>{
+ for(const s of[5,6,7,8]){const g=s%2?gov(s):pres(s);g.run("for(let i=0;i<4;i++)tick();G.n.q=Math.ceil(G.n.q/4)*4;G.ex.adrQ=-9;exAddress()");
+  const L=JSON.parse(g.run("(()=>{const i=G.inbox.find(i=>i.sub==='adr'&&i.st==='open');return JSON.stringify(i.opts.filter(o=>/^k:/.test(o.id)).map(o=>cxlOf('i:'+i.id+':'+o.id)))})()"));
+  assert.equal(L.length,3);assert.equal(new Set(L).size,3,L.join(" | "));for(const t of L){assert.match(t,/Your Department of/);assert.ok(t.length<170,t)}}});

@@ -30,7 +30,7 @@ function campNews(C,s,primary,left,gp){const q=G.n.q,b=(C.yr-2027)*4,L=(C.log||[
  const end=L.map(e=>/^(.+?) \((.+?)\) endorses (.+?)(?:,|;|$)/.exec(e.t)).filter(Boolean),them=[...new Set(end.filter(m=>m[3]!=="you").map(m=>m[1]))],us=[...new Set(end.filter(m=>m[3]==="you").map(m=>m[1]))],lead=end.find(m=>m[3]!=="you");
  if(primary&&them.length)t.push(`${them.length===1?them[0]+" endorsed "+lead[3]:them[0]+" and "+(them.length===2?them[1]:(them.length-1)+" other party figures")+" endorsed your rivals"} last quarter${us.length?`; ${andList(us)} endorsed you`:""}.${ask||!few||left<4?"":" No one else is ready to back you yet: they have to be won over first."}`);
  else if(primary&&us.length)t.push(`${andList(us)} endorsed you last quarter.`);
- const th=(C.log||[]).filter(e=>e.q===q-1).map(e=>/^(.+?) attacks you on (.+)$/.exec(e.t||"")).find(Boolean);
+ const th=(C.log||[]).filter(e=>e.q===q-1).map(e=>/^(.+?) attack(?:s|ed) you on (.+)$/.exec(e.t||"")).find(Boolean);
  if(th)t.push(`${ln(th[1])} used your town hall against you: you have no record on ${th[2]} yet.`);
  const at=C.hitBy;
  if(at&&at.q===q&&!primary)t.push(at.back?`${ln(at.nm)} ran attack ads against you last quarter, and they looked petty.`:`${ln(at.nm)} ran attack ads on ${at.on} last quarter. Meeting voters wins back some of what they cost you.`);

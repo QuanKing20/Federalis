@@ -172,7 +172,7 @@ const ctNarrowOrd=c=>{const o=!c.own&&c.src=="order"&&G.ex.ord.find(x=>x.id==c.o
 function ctNarrow(c){const o=ctNarrowOrd(c);if(!o)return false;const d0=Math.abs(ordP(o)[0].d),nm=o.nm.replace(new RegExp("(^|[^\\d.])"+String(d0).replace(".","\\.")+"(?= points?\\b)"),"$1"+Math.abs(ctHalf(d0))),now=`${nm}, narrowed ${qlab(G.n.q)}`;ctSet(c,c.provs.map(p=>p.i),"act");
  for(const[sid,lid]of o.refs){const s=G.S[sid],L=s&&(s.laws||[]).find(x=>x.id==lid);if(L){L.title=L.title.replace(o.nm,()=>now);for(const it of L.items){if(typeof it.p.d!="number"||it.st!="active"&&it.st!="pending")continue;const on=it.st=="active";if(on)PROV[it.p.t].off?.(s,it);it.p={...it.p,d:ctHalf(it.p.d)};if(on)PROV[it.p.t].on?.(s,it)}}}
  for(const x of CT().cs)if(x.ord==o.id&&x.st!="closed"){x.sub+=", before it was narrowed";x.nar=1}
- o.nar=G.n.q;o.full=o.nm;o.nm=now;for(const g of o.g||[])if(G.grp[g[0]])G.grp[g[0]].rel=cl(G.grp[g[0]].rel-g[1]/2,-100,100);
+ o.nar=G.n.q;o.full=o.full||o.nm;o.nm=now;for(const g of o.g||[])if(G.grp[g[0]])G.grp[g[0]].rel=cl(G.grp[g[0]].rel-g[1]/2,-100,100);
  news(`${chN(o.l)} ${chief(o.l).nm} narrows an order: ${nm}`,`The new text does about half as much. ${c.pl} dropped the lawsuit, and no court ruled on the old version.`,undefined,chief(o.l));
  ctMoot(o.id,"narrow");return true}
 const CTLATE={appeal:"The appeals judges are not known yet.",sc:"This ruling is final."};

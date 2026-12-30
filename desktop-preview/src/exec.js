@@ -126,9 +126,10 @@ const emOn=l=>{const e=G.ex.em[l];return e&&G.n.q<e.q1?e:null};
 function ordAuth(l,key,proc,doc,own){const n=own?0:statSupport(l,key),em=own?null:emOn(l),pa=ctPrec?ctPrec(doc,l):0;
  const v=cl(.26+(own?own.v:0)+(n>0?.4:0)+(n>1?.08:0)+(em?.25:0)+(proc?.15:0)+pa,.05,.97);
  return{v,n,em:!!em,own:own||null,t:own?own.t:n>0?`delegated by ${n} enacted provision${n>1?"s":""}`:em?"emergency powers":"no statute covers this; inherent powers only"}}
-function mkOrder(l,o){const E=G.ex,c=chief(l),au=ordAuth(l,o.key,o.proc,o.doc,o.own),refs=[],sts=o.only?[o.only]:l=="F"?Object.keys(G.S):[G.home];
+/* an order signed again after the first one ended carries its date, so two entries in the record never read the same */
+function mkOrder(l,o){const E=G.ex,c=chief(l),full=o.nm,again=(o.kind||"order")==="order"&&E.ord.some(r=>r.l==l&&(r.full||r.nm)==full);if(again)o={...o,nm:`${full} (${qlab(G.n.q)})`};const au=ordAuth(l,o.key,o.proc,o.doc,o.own),refs=[],sts=o.only?[o.only]:l=="F"?Object.keys(G.S):[G.home];
  const fid=G.lid;for(const id of sts){const s=G.S[id];s.laws=s.laws||[];const L=enact(s,{p:o.P(s),t:o.nm},(l=="F"?"[Federal] ":"")+o.nm,G.n.q,fid);L.ord=1;refs.push([id,L.id])}
- const r={id:E.oid++,nm:o.nm,l,by:c.P?0:c.id,q:G.n.q,au:au.v,bs:au.t,doc:o.doc,proc:o.proc?1:0,ag:o.ag||null,refs,st:"active",kind:o.kind||"order",key:o.key,dir:o.dir,em:au.em?1:0,g:o.g||[]};
+ const r={id:E.oid++,nm:o.nm,l,by:c.P?0:c.id,q:G.n.q,au:au.v,bs:au.t,doc:o.doc,proc:o.proc?1:0,ag:o.ag||null,refs,st:"active",kind:o.kind||"order",key:o.key,dir:o.dir,em:au.em?1:0,g:o.g||[]};if(again)r.full=full;
  E.ord.push(r);if(E.ord.length>60)E.ord=E.ord.filter(x=>x.st=="active").concat(E.ord.filter(x=>x.st!="active").slice(-20));
  const a=o.ag?agOf(l,o.ag):null,h=a&&headOf(a);if(h){const gap=Math.abs(h.ideo-(o.dir||0));if(gap>.9){a.mor=Math.max(0,a.mor-7);if(hn(h.id,G.n.q)<.3)a.mor=Math.min(a.mor,22)}else if(gap<.4)a.mor=Math.min(100,a.mor+3)}
  for(const g of o.g||[])G.grp[g[0]].rel=cl(G.grp[g[0]].rel+g[1],-100,100);
@@ -137,12 +138,15 @@ function mkOrder(l,o){const E=G.ex,c=chief(l),au=ordAuth(l,o.key,o.proc,o.doc,o.
 // An order that is already in force is not signed again (it would stack its effect and add a second copy of the same law); revoke it first.
 function ordInForce(k,a){const l=exLv(),O=Object.hasOwn(ORD,k)?ORD[k]:null;return!!(l&&O&&G.ex&&(G.ex.ord||[]).some(r=>r.st=="active"&&r.l==l&&((r.full||r.nm)==O.nm(a)||O.was&&(r.full||r.nm)==O.was)))}
 // A time limit set by law cannot be stepped around by signing the same order again when it runs out (O.wait, in quarters from the first signature).
-function ordSpent(k){const l=exLv(),O=Object.hasOwn(ORD,k)?ORD[k]:null;return!!(l&&O&&O.wait&&G.ex&&(G.ex.ord||[]).some(r=>r.l==l&&r.st!=="active"&&G.n.q-r.q<O.wait&&(r.full||r.nm)==O.nm()))}
+const ordLast=k=>{const l=exLv(),O=Object.hasOwn(ORD,k)?ORD[k]:null;return l&&O&&O.wait&&G.ex?(G.ex.ord||[]).find(r=>r.l==l&&r.st!=="active"&&G.n.q-r.q<O.wait&&(r.full||r.nm)==O.nm())||null:null};
+function ordSpent(k){return!!ordLast(k)}
+// Why an order cannot be signed today, in one sentence; empty when it can. The click and the button give the same reason.
+function ordShut(k,a){if(ordInForce(k,a))return"That order is already in force. Revoke it before issuing it again.";const r=ordLast(k);if(!r)return"";
+ return r.st==="struck"?"A court struck this tariff down. Only Congress can bring it back now.":r.st==="revoked"?"You ended this tariff before its 150 days were up, and the law allows it only once. Only Congress can bring it back now.":"This tariff has had its 150 days. Only Congress can extend it now."}
 function xOrder(k,a){const l=exLv();if(!l){exCan(null,"Signing an executive order");return false}const O=Object.hasOwn(ORD,k)?ORD[k]:null;
  if(!O||k==="surge"&&(!Object.hasOwn(CATS,a)||!agOf(l,a))){msg="That executive order is no longer available.";render();return false}
  if(O.fed&&l!=="F"){msg="Only the Presidency can issue this federal trade order.";render();return false}
- if(ordInForce(k,a)){msg="That order is already in force. Revoke it before issuing it again.";render();return false}
- if(ordSpent(k)){msg="This tariff has had its 150 days. Only Congress can extend it now.";render();return false}
+ {const no=ordShut(k,a);if(no){msg=no;render();return false}}
  if(G.cap<1){msg="Your schedule is full this quarter.";render();return false}G.cap--;const ag=k=="surge"?a:"com",r=mkOrder(l,{nm:O.nm(a),doc:O.doc,own:O.own,key:O.key(a),P:s=>O.P(s,a),proc:O.proc,dir:O.dir(a),g:O.g(a),ag});
  G.me.eff=G.me.eff||{};for(const k of Object.keys(CATS))if(ordHas(r,k))G.me.eff[k]=(G.me.eff[k]||0)+1;G.ex.cr.push({k:"ordr",due:G.n.q+2,oid:r.id});
  const c=chief(l);news(`${chN(l)} ${c.nm} signs an order: ${r.nm}`,`${r.bs.replace(/^./,x=>x.toUpperCase())}. ${r.au<.4?"Legal experts expect a challenge.":r.au<.7?"The administration says the order rests on firm ground.":"The order rests on explicit statutory authority."}`,undefined,c);digest(`You issued an order: ${r.nm}`);msg=`Order signed: ${r.nm}. Legal authority ${Math.round(r.au*100)}%.`;render();return true}
@@ -543,7 +547,7 @@ function exNatReview(){const E=G.ex,e=E.em.F;if(!e||!e.nat||e.rv==null||G.n.q<e.
 function exEmAct(it,oid,done){const E=G.ex,e=E.em[it.l];if(!e||it.emQ!=null&&it.emQ!==e.q0||it.emEnd!=null&&it.emEnd!==e.q1)return done("That emergency declaration is no longer pending.");if(oid=="ext"&&it.l=="F"&&e.nat){e.q1=G.n.q+4;e.done=0;e.rv=G.n.q+2;pub("crisis",-.3,"You renewed the national emergency");return done("You published the notice of continuation; the emergency runs another year.")}
  if(oid=="ext"){const ok=(G.ld[lowerOf(it.l)]||{}).maj==chief(it.l).p||hn(G.n.q+careerSalt()*1.37,5)<.35;if(ok){e.q1=G.n.q+(it.l=="S"?1:2);e.done=0;return done("The legislature voted to extend the emergency for one more quarter.")}lapse(it.l);return done("The legislature refused to extend it; emergency powers lapse.")}lapse(it.l);return done("You let the emergency lapse.")}
 function lapse(l){const E=G.ex;let n=0;for(const r of E.ord)if(r.l==l&&r.st=="active"&&r.em&&!r.proc){for(const[sid,lid]of r.refs)repealLaw(G.S[sid],lid);r.st="lapsed";r.end=G.n.q;if(typeof ctMoot=="function")ctMoot(r.id,"lapse");n++}if(n)news(`${chN(l)}'s emergency orders lapse`,`${n} order${n>1?"s":""} issued under emergency powers ended with the emergency.`)}
-function npcOrder(l){const c=chief(l),E=G.ex;if(E.ord.filter(o=>o.l==l&&o.st=="active"&&o.by).length>=3)return;const d=c.p=="D",k=d?pick(["surge","stand","wage","surge"]):pick(["permit","permit","surge"]),a=k=="surge"?pick(d?["hou","wel","hlt","edu"]:["inf","edu"]):null,O=ORD[k];if(ordAuth(l,O.key(a),O.proc,O.doc,O.own).v<.4&&rnd()<.65)return;const r=mkOrder(l,{nm:O.nm(a),doc:O.doc,own:O.own,key:O.key(a),P:s=>O.P(s,a),proc:O.proc,dir:O.dir(a),g:O.g(a),ag:k=="surge"?a:"com"});
+function npcOrder(l){const c=chief(l),E=G.ex;if(E.ord.filter(o=>o.l==l&&o.st=="active"&&o.by).length>=3)return;const d=c.p=="D",k=d?pick(["surge","stand","wage","surge"]):pick(["permit","permit","surge"]),a=k=="surge"?pick(d?["hou","wel","hlt","edu"]:["inf","edu"]):null,O=ORD[k];if(E.ord.some(o=>o.l==l&&o.st=="active"&&(o.full||o.nm)==O.nm(a)))return;/* the same order is not signed twice */if(ordAuth(l,O.key(a),O.proc,O.doc,O.own).v<.4&&rnd()<.65)return;const r=mkOrder(l,{nm:O.nm(a),doc:O.doc,own:O.own,key:O.key(a),P:s=>O.P(s,a),proc:O.proc,dir:O.dir(a),g:O.g(a),ag:k=="surge"?a:"com"});
  news(`${chN(l)} ${c.nm} signs an order: ${r.nm}`,`${r.bs.replace(/^./,x=>x.toUpperCase())}. The order takes effect immediately.`,undefined,c)}
 // An order is only "in force" while at least one of its provisions still is: expired, repealed and struck orders are closed out.
 function exExpire(){const E=G.ex,q=G.n.q;for(const r of E.ord){if(r.st!="active")continue;const Ls=r.refs.map(([sid,lid])=>(G.S[sid].laws||[]).find(l=>l.id==lid)).filter(Boolean);if(!Ls.length||Ls.some(L=>L.st=="active"&&L.items.some(it=>it.st=="active"||it.st=="pending"||it.st=="enj")))continue;

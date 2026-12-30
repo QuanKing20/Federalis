@@ -15,7 +15,7 @@ test("a protégé who owes the player endorses the next run", () => {
   const g = setup(11, .3);
   const r = J(g, `(()=>{const C=buildContest("seat",NEXTY());const e0=cs(C,G.me).end;const m=risingStarEnter(C);return {id:m&&m.id,e0,e1:cs(C,G.me).end,log:C.log[0]&&C.log[0].t,rs:G.me.rs}})()`);
   assert.equal(r.id, g.run("window.__m")); assert.ok(r.e1 > r.e0, "the endorsement feeds the campaign model");
-  assert.match(r.log, /whom you helped early in their career, endorses you/);
+  assert.match(r.log, /whom you helped early in their career, endorsed you/);
   assert.equal(J(g, `risingStarEnter(G.camp||buildContest("seat",NEXTY()))`), null, "once per person");
 });
 test("an ambitious protégé with a weak tie files for the same higher office, and only for a higher office", () => {

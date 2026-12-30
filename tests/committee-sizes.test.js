@@ -22,3 +22,11 @@ test("forming committees again keeps every chair, and every committee can be rea
  const g=newGame("PA","R",5);g.run("for(let i=0;i<5;i++)tick()");
  const c=()=>g.run("JSON.stringify(CHALL.map(c=>G.cm[c].map(C=>[C.chair,C.rank])))"),a=c();g.run("CHALL.forEach(organize)");assert.equal(c(),a);
  const h=g.run("LGX.render('A')"),m=/Members \((\d+)\)/g;assert.ok([...h.matchAll(m)].length>=6,"a member list on every committee")});
+
+test("a career saved with the old, larger committees opens unchanged and gets the real sizes when a new chamber sits",()=>{
+ const g=newGame("OH","D",5),c=()=>g.run("JSON.stringify(CHALL.map(c=>G.cm[c].map(C=>[C.id,C.chair,C.rank,C.mem])))");
+ g.run("tick();tick();for(const c of CHALL)for(const C of G.cm[c]){const M=members(c).map(m=>m.id),n=Math.ceil(M.length/3);for(const id of M)if(C.mem.length<n&&!C.mem.includes(id))C.mem.push(id)}");
+ const old=c(),snap=g.run("JSON.stringify(saveSnap())");assert.equal(all(g,"USH")[0].n,145);
+ const h=newGame("TX","R",7);assert.equal(h.run("loadText("+JSON.stringify(snap)+")"),true);
+ assert.equal(h.run("JSON.stringify(CHALL.map(c=>G.cm[c].map(C=>[C.id,C.chair,C.rank,C.mem])))"),old,"nothing moves on loading");
+ h.run("render=function(){};for(let i=0;i<8;i++)tick()");assert.deepEqual(all(h,"USH").map(x=>x.n),[45,37,63,54,67,54])});

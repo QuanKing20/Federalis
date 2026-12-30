@@ -44,3 +44,6 @@ The larger party holds its share of the chamber and always at least one seat mor
 
 ## Measured
 Eight idle careers of four years, old against new: 73 laws before, 72 after; bills still in committee at the end 99 before, 93 after.
+
+## Careers saved in an older build (checked 2026-12-30)
+A save made at 8336f99be opens with exactly the same committees, members and chairs. The real sizes arrive the next time a chamber is organized, when newly elected members take their seats. Six careers played over that moment: of 120 chairs whose holder was still serving, 102 kept the same chair in the new build and 84 in the old one, because a sitting chair now has a claim to a seat on the committee.
