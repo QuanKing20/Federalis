@@ -37,7 +37,10 @@ let NMT=null;
 function oneNameList(fn){const prev=NMT;NMT={g:G,s:null};try{return fn()}finally{NMT=prev}}
 function namesNow(){if(!NMT||NMT.g!==G)return namesTaken();return NMT.s||(NMT.s=namesTaken())}
 function freeName(f,l,avoid){const n=freeName0(f,l,avoid);if(NMT&&NMT.g===G&&NMT.s)NMT.s.add(n.toLowerCase());return n}
-function freeName0(f,l,avoid){const T=namesNow(),ok=n=>!T.has((f+" "+n).toLowerCase())&&!(avoid&&avoid.has(n.toLowerCase()))&&notMine(n)===n;if(ok(l))return f+" "+l;const i=Math.max(0,LN.indexOf(l));for(let k=1;k<LN.length;k++){const n=LN[(i+k)%LN.length];if(ok(n))return f+" "+n}return f+" "+l}
+function freeName0(f,l,avoid){const T=namesNow(),ok=(n,first=f)=>!T.has((first+" "+n).toLowerCase())&&!(avoid&&avoid.has(n.toLowerCase()))&&notMine(n)===n;if(ok(l))return f+" "+l;const i=Math.max(0,LN.indexOf(l));for(let k=1;k<LN.length;k++){const n=LN[(i+k)%LN.length];if(ok(n))return f+" "+n}
+ // A first-name remap can fill every surname for its replacement. Try another first name of the same kind before reusing an occupied full name; keep legacy careers and the RNG stream unchanged.
+ if(G&&G.fnm&&FN.includes(f)){const kind=n=>FEMN.has(n)?1:MALN.has(n)?2:0,L=FN.filter(n=>kind(n)===kind(f)),j=L.indexOf(f);for(let k=1;k<L.length;k++){const first=L[(j+k)%L.length];if(notMyFirst(first)!==first)continue;for(let q=0;q<LN.length;q++){const n=LN[(i+q)%LN.length];if(ok(n,first))return first+" "+n}}}
+ return f+" "+l}
 // First names, in careers begun since 12-29 (G.fnm): nobody invented shares the player's first name either, so an opponent is never "Dana against Dana". The next name of the same kind is taken from the same single draw; older careers are untouched.
 function notMyFirst(f){if(!G||!G.fnm||!G.me||String(G.me.nm||"").trim().split(/\s+/)[0].toLowerCase()!==f.toLowerCase())return f;const kind=n=>FEMN.has(n)?1:MALN.has(n)?2:0,L=FN.filter(n=>kind(n)===kind(f));return L[(L.indexOf(f)+1)%L.length]}
 const newName=()=>{const f=notMyFirst(pick(FN));return freeName(f,pick(LN))};
