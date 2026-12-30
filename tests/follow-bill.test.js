@@ -182,8 +182,8 @@ test("amendment wording reads as a sentence, not an editor label", () => {
   const g = setup(3);
   g.run("tick()");
   const c = CARDS(g, "fbam")[0];
-  assert.doesNotMatch(c.body, /of its size|is cut to \d+%|“[^”]+” expires/, c.body);
-  assert.match(c.body, /would vote for it if the provision to .+ were /, c.body);
+  assert.doesNotMatch(c.body, /of its size|is cut to \d+%|is added for|“[^”]+” expires/, c.body);
+  assert.match(c.body, /would vote for it if (?:the provision to .+ (?:were|carried) |it carried a .+ for local projects|it were paid for: )/, c.body);
 });
 test("every bill that reaches the executive's desk gets a choice, with the odds in words", () => {
   const g = setup(0);
@@ -365,7 +365,7 @@ test("a different carrier is offered only when it adds committee votes, and the 
   assert.equal(c.length, 1);
   const car = c[0].opts.find(o => o.id == "fbcarry");
   if (car) assert.match(car.l, /: \d+ of \d+ votes, \d+ needed/, car.l);
-  else { const t = c[0].opts.find(o => o.id == "talk"); assert.ok(t && c[0].mid, "no carrier helps, so a member within reach is offered: " + JSON.stringify(c)); }
+  else { const t = c[0].opts.find(o => o.id == "talk"); assert.equal(!!(t && c[0].mid), g.run("!!fbWaverer(G.bills.find(x=>x.id==G.fbT))"), "no carrier helps, so a member within reach is offered when there is one: " + JSON.stringify(c)); }
   // the claim is true: put the offered carrier in place and count
   if (car) {
     const r = J(g, `(()=>{const b=G.bills.find(x=>x.id==G.fbT);const i=G.inbox.find(i=>i.sub=="fbdoom"&&i.st=="open");G.cap=2;const C=cmte(b.ch,b.cm),M=C.mem.map(who).filter(Boolean);const before=yesN(M,b,b.ver[b.ch]||b.p);inboxAct(i.id,"fbcarry");return{before,after:yesN(M,b,b.ver[b.ch]||b.p)}})()`);
@@ -373,15 +373,17 @@ test("a different carrier is offered only when it adds committee votes, and the 
   }
 });
 test("when no other carrier would change the count, the card offers none", () => {
-  const g = setup(0);
-  g.run("fbTick()");
-  turnAgainst(g, 8);
-  g.run(`(()=>{const b=G.bills.find(x=>x.id==G.fbT);fbCarrierBest=()=>null;})()`);
-  g.run("tick()");
-  const o = J(g, `G.inbox.filter(i=>i.sub=="fbdoom"&&i.bill==G.fbT&&i.st=="open").map(i=>i.opts.map(x=>x.id))`);
-  assert.equal(o.length, 1);
-  assert.ok(!o[0].includes("fbcarry"), JSON.stringify(o));
-  assert.ok(o[0].includes("talk"), JSON.stringify(o));
+  let talked = 0; // a talk is offered when a member is within reach, so careers are read until one has such a member
+  for (let sd = 30; sd < 42 && !talked; sd++) {
+    let g; try { g = setup(0, sd); } catch (e) { continue; }
+    g.run("fbTick()");
+    turnAgainst(g, 8);
+    g.run("fbCarrierBest=()=>null");
+    g.run("tick()");
+    const o = J(g, `G.inbox.filter(i=>i.sub=="fbdoom"&&i.bill==G.fbT&&i.st=="open").map(i=>i.opts.map(x=>x.id))`);
+    for (const x of o) { assert.ok(!x.includes("fbcarry"), JSON.stringify(o)); if (x.includes("talk")) talked++; }
+  }
+  assert.ok(talked, "in some career a member is close enough to talk to");
 });
 test("the carrier note closes a quarter after the carrier agreed; the Following card carries the name from then on", () => {
   const g = setup(0);

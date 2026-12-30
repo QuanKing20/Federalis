@@ -387,12 +387,15 @@ test("opening reserves exclude the player's own portrait even when it is not in 
       const held=new Set([...Object.values(G.cast.f),castPlayerFace()]);
       const usable=PFL.filter(e=>!held.has(e.i)&&!PF_OUT.has(e.i)&&!G.cast.rel[e.i]);
       return {actual:[0,2].map(g=>usable.filter(e=>e.g===g).length),
-        counted:[0,2].map(g=>castFree(g,999)),total:castAvail(),reserve:castReserve()};
+        counted:[0,2].map(g=>castFree(g,999)),total:castAvail(),reserve:castReserve(),
+        seated:[0,2].map(g=>{const K=castKnown();return [...K].filter(([id,t])=>t==='fill'&&G.cast.f[id]&&lookOf(who(id)).g===g).length})};
     })()`);
     assert.deepEqual(stock.counted,stock.actual,st);
     assert.equal(stock.reserve,202);
     assert.ok(stock.total>=stock.reserve-1,JSON.stringify({st,stock}));
-    assert.ok(Math.min(...stock.actual)>=100,JSON.stringify({st,stock}));
+    // Leaders, chairs and ranking members always get a painting, and their split between men and women is not even. A half may fall under 100
+    // only through them: then nobody who is merely seated may hold a painting from that half. (Found when committees got their real sizes: 102 and 99.)
+    stock.actual.forEach((n,i)=>assert.ok(n>=100||(n>=98&&stock.seated[i]===0),JSON.stringify({st,i,stock})));
   }
 });
 

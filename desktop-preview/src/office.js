@@ -604,7 +604,10 @@ const enAsked=m=>{const e=(m.mem||[]).filter(x=>/^you (endorsed their campaign|d
 // Whether one vote is likely to matter. The count of everyone else is compared with what is needed; members can still move between the count and the roll call, so a
 // margin of VMOVE votes (one per 33 members in a bigger chamber, where more can move), and one more for about every seven undecided, is still called close (189 roll calls in 36 careers, chambers of 99 to 400: 0 of 94 settled calls wrong; with a flat 3 it was 3 of 115). Anything wider is said to be likely to pass or fail with or without the player.
 const VMOVE=3;
+// the chamber that votes next quarter is a newly elected one
+function seatsTurn(ch){if(G.n.q%4!==3)return false;const y=2027+Math.floor(G.n.q/4);return isFedCh(ch)?y%2===0:typeof chUpC==="function"&&!!chUpC(G.home,ch,y)}
 function voteLook(b,ch,w){const M=members(ch),bb=bv(b,b.ver[ch]||b.p),me=M.find(m=>m.P),mine=me&&vote(me,bb)>0?1:0,gap=w.y-mine-(w.need-1),room=Math.max(VMOVE,Math.round(M.length/33))+Math.floor(w.u*.15);
+ /* a vote set in the last quarter of an election year is held by the people elected since, so no count taken now can call it settled */if(seatsTurn(ch))return{k:"close",gap,t:"New members take their seats before the vote, and a few members changing their minds could flip it."};
  return Math.abs(gap)<=room?{k:"close",gap,t:gap===0?"As counted today, your vote decides it.":"It is close: a few members changing their minds would flip it."}:gap>0?{k:"pass",gap,t:"It is likely to pass without you. Your vote is about your record."}:{k:"fail",gap,t:"It is likely to fail whatever you do. Your vote is about your record."}}
 // Who will hold a vote on this bill for or against the player: groups with a firm position (the same ones that react to the roll call) and the player's own floor leader.
 const myLeader=ch=>{const L=ch&&G.ld&&G.ld[ch];if(!L||!G.me.p)return null;const m=who(G.me.p===L.maj?L.lead:L.min);return m&&!m.P&&m.p===G.me.p?m:null};

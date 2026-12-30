@@ -127,7 +127,7 @@ function fbWords(b,P,a){try{const sm=h0(),p=a.i!=null?P[a.i]:null,low=t=>t.repla
  if(a.kind=="delay")return`${prov} were to start a year later`;
  if(a.kind=="strike")return`${prov} were struck from the bill`;
  if(a.kind=="offset")return`it were paid for: ${low(a.d).replace(/\.$/,"")}`;
- if(a.kind=="earmark")return`it carried ${low(a.d).replace(/\.$/,"").replace(/^a /,"a ")}`;
+ if(a.kind=="earmark")return`it carried ${low(a.d).replace(/\.$/,"").replace(" is added for "," for ")}`;
  return low(a.d).replace(/\.$/,"")}catch(e){return String(a.d||"").replace(/\.$/,"")}}
 // The amendment the chair's compromise chose: the one whose description ends the offer text.
 function fbAmendOf(b,P,name){return amendOpts(b,P).find(a=>name.endsWith(a.d))||null}

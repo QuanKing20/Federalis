@@ -112,10 +112,12 @@ function organize(ch){const M=members(ch);if(!M.length){G.ld[ch]=null;G.cm[ch]=[
   mine=M.find(m=>m.P),own=mine&&!pc.length?COMS.map(([id],ci)=>[id,aff0(mine,id,ci)]).sort((a,b)=>b[1]-a[1])[0][0]:""; /* a player who asked for nothing still gets the committee that suits them best: every member serves somewhere */
  G.cm[ch]=COMS.map(([id,nm],ci)=>{const size=cmSize(ch,id,M.length),mq=cmMaj(size,ms),aff=m=>aff0(m,id,ci)+(m.P&&(pc.includes(id)||own===id)?20:0),
    top=(p,n)=>M.filter(m=>m.p==p).sort((a,b)=>aff(b)-aff(a)||a.id-b.id).slice(0,n);
-  const a=top(maj,mq),b=top(mn,size-mq),sen=(l,u)=>{const s=l.slice().sort((x,y)=>y.yrs+.5*y.amb-x.yrs-.5*x.amb||x.id-y.id);return s.find(m=>!u.has(m.id)&&(!G.lsn||m.P||sit.has(m.id)||!fam.has(surOf(m))))||s.find(m=>!u.has(m.id))||s[0]};
-  const ch0=sen(a,used.c);if(ch0){used.c.add(ch0.id);fam.add(surOf(ch0))}const rk=sen(b,used.r);if(rk){used.r.add(rk.id);fam.add(surOf(rk))}
+  const a=top(maj,mq),b=top(mn,size-mq),sen=(l,u,p)=>{const s=l.slice().sort((x,y)=>y.yrs+.5*y.amb-x.yrs-.5*x.amb||x.id-y.id);return s.find(m=>!u.has(m.id)&&(!G.lsn||m.P||sit.has(m.id)||!fam.has(surOf(m))))||(G.lsn?swapIn(l,top(p,M.length).find(m=>!m.P&&!l.includes(m)&&!u.has(m.id)&&!fam.has(surOf(m)))):0)||s.find(m=>!u.has(m.id))||s[0]};
+  const ch0=sen(a,used.c,maj);if(ch0){used.c.add(ch0.id);fam.add(surOf(ch0))}const rk=sen(b,used.r,mn);if(rk){used.r.add(rk.id);fam.add(surOf(rk))}
   return{id,nm:cmName(id,ch),mem:a.concat(b).map(m=>m.id),chair:sxChairs(ch,id,a,(ch0||{}).id),rank:(rk||{}).id}});
  if(gave.length)digest(`You lead the ${CHN[ch]} now, so you gave up the chair of the ${andList(gave)} Committee${gave.length>1?"s":""}. A leader runs no committee.`)}
+/* a small committee where every surname clashes takes in one more member to lead it, in place of its last one */
+function swapIn(l,m){if(!m||!l.length||l[l.length-1].P)return null;l[l.length-1]=m;return m}
 const isIn=(ch,C,id)=>C.mem.includes(id);
 // ---- bills
 const bv=(b,P)=>({...b,p:P,i:bi(P),iz:bz(P),def:stat(h0(),P)/rev(h0())});
