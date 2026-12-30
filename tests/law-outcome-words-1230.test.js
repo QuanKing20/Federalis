@@ -15,3 +15,7 @@ test("the lawbook shows a rent law's effect in words, true to the model", () => 
   const r = JSON.parse(g.run('JSON.stringify((()=>{const L=h0().laws.find(l=>l.title=="Rent Stabilization Act"),it=L.items[0];return{v:it.out.rentGap,real:rentGap(h0())*100,t:outsOf(it).join("|"),x:h0().laws.find(l=>l.title=="Extra").items.map(i=>outsOf(i))}})())'));
   assert.ok(r.v > .1 && Math.abs(r.v - r.real) < .6 && r.v <= r.real + .1, JSON.stringify(r)); assert.equal(r.t, `rents are ${g.run("f1(" + r.v + ")")}% lower than without it`);
 });
+test("a state that is out of savings shows what it owes, never a negative amount of savings", () => {
+  const g = newGame("WI", "D", 47), page = r => g.run(`h0().res=${r};ecState()`);
+  assert.match(page(-46), /Has unpaid bills of<\/span><b>\$46/); assert.doesNotMatch(page(-46), /\$-/); assert.match(page(210), /Has saved<\/span><b>\$210/);
+});
