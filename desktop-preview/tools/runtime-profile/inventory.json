@@ -4043,7 +4043,7 @@
   "src/economy.js": "4f8c32a0d3328ad6c521fee1eaf1ccb24a396444d123bb97286b83b8b9b24f8a",
   "src/econui.js": "75d1576ba42617da5b4e544ee60a5a297071339ca24269d72fc347914c28d06e",
   "src/elections.css": "76b3b8c2e7bf012868663036383844de246231a8b0e85940d3e4a75af0ee8945",
-  "src/elections.js": "cb54d2e734cf81d12ebfaa694f8be022d589acdee5f6c4af9d024ca34bf96f2d",
+  "src/elections.js": "f2bc07b8ba75c06cbf7ffc9c682d9d69d0fc6bdb8501eb9982ac0b63d8467c4b",
   "src/encyc.js": "64ba00c49631b9d5c8dd85c40011d63d95f87e5f7af1ff15b044771d35ae9885",
   "src/energy.js": "238fffd36c9853c50632c7596f808482fbebb74c33e59785193da1e37ec53d89",
   "src/energyui.js": "5d0cb83e747cd4721fe80bba797adead3eccc5045f1208ac094200c987e47549",
@@ -4078,7 +4078,7 @@
   "src/justui.js": "77e37a9d9118c1e5deba87a82595344021ec684eec0559f69774a9f0a738161b",
   "src/lastterm.js": "50049ac97031ac2f21cf18ab339834f796e9f24c5e752064032b53fa4fcbe33a",
   "src/legislature.css": "d4fdfdf5e34c4132303a69215f7147f50ca3bfaef5a6d162c92b41ca8cbdd11a",
-  "src/legislature.js": "599ddfe2ac81c273210363a05b50ccb90922e367668fe77feea3ce895c50ddad",
+  "src/legislature.js": "00b9d733b306ef9c2632c87a2b4e36d4d92cf24afad3ce8860833cfc04945090",
   "src/legview.js": "3b69071b89ae49667704f25a70a8e46f650dad9ebab7752c3fe39f79098a5553",
   "src/lg-floor.css": "8aa3f7bb109e896096ac0418a01aff1133cbd749d1e6576ef797bd8fb9e53db3",
   "src/lg-paper.css": "d93d7d3f4fc28b3a15eb11f69140e1047d22cabf7c4fe7c834d0b3508df3409c",
@@ -4157,5 +4157,5 @@
   "src/vw-civic.css": "464031f7447349c494d200f89af974bf692ae4b4c59db28e13967230d339ccc6",
   "src/world.js": "faaa63edae66e6376d4669ae603a4a50a6b6621513c10148976d7616d6b16e4b",
   "src/stage.js": "390a7dce4155dd181853baf5f0b299c848267c885ba801cf61153d9c6be3700a",
-  "src/stage.css": "8e2a59eb792c3c16501af41346891bab9da482bb1f918447a43ce31b7cc7589c"
+  "src/stage.css": "53b84127c73cf4beec7208cbae3863865c027c3302bdfc532d329b56ba31f2c6"
 }
