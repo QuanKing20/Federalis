@@ -291,3 +291,26 @@ test("a private meeting gives a long reply the room the answers leave: nothing i
     assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
+
+test("Chamber: the steps of a bill do not look like buttons, one gold button at a time, and the key names your seat only where you sit", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30971, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 0, 1138, 613); await p.evaluate(() => { TTL = ""; TXT = "Give a tax credit of $200 to every veteran."; tab = "Draft"; render(); an(); intro(); G.mm = []; CHV = "SH"; G.foc = null; }); await go(p, "Legislature");
+    const look = () => p.evaluate(() => { const bg = e => getComputedStyle(e).backgroundColor, S = [...document.querySelectorAll(".bc>.stg>span")].filter(e => e.offsetWidth), B = [...document.querySelectorAll("main.view button")].filter(e => e.offsetWidth && /^(Draft|Work on this bill)/.test(e.textContent.trim())); return { steps: S.map(bg), gold: B.filter(e => { const c = bg(e).match(/\d+/g).map(Number); return c[0] > 200 && c[1] > 150; }).map(e => e.textContent.trim()), key: document.querySelector("main.view").innerText.includes("your seat") }; });
+    const r = await look(); assert.ok(r.steps.length >= 5 && r.steps.every(c => c === "rgba(0, 0, 0, 0)"), r.steps.join(" ")); assert.deepEqual(r.gold, ["Work on this bill"]); assert.ok(r.key, "the key names your seat");
+    await p.evaluate(() => { CHV = "SS"; }); await go(p, "Legislature"); assert.ok(!(await look()).key, "you do not sit in the State Senate"); assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});
+
+test("Laws never says a bill still needs a hearing it has had, and a story's answer is one card whose label costs no extra line", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30973, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 0, 1706, 919); await p.evaluate(() => { TTL = ""; TXT = "Give a tax credit of $200 to every veteran."; tab = "Draft"; render(); an(); intro(); G.mm = []; });
+    const lead = async hn => { await p.evaluate(h => { const b = G.bills.find(x => x.sp && x.sp.id === 0); b.st = "committee"; b.hn = h; }, hn); await go(p, "Laws"); return p.locator("main.view .bst-law .bst-lead").first().textContent(); };
+    assert.match(await lead(0), /has to hear it/); assert.match(await lead(1), /has held its hearing/);
+    await p.evaluate(() => { for (let i = 0; i < 12 && !(G.sx.act || []).some(s => sxStatus(s).k === "decide"); i++) { G.mm = []; nq(1); } G.mm = []; QREP = null; }); await go(p, "Stories");
+    await p.waitForFunction(() => [...document.querySelectorAll(".bst-story .opts>.chx>.chx-f")].some(e => e.dataset.done), null, { timeout: 20000 });
+    const r = await p.evaluate(() => [...document.querySelectorAll(".bst-story .opts>.chx")].filter(c => !c.querySelector("button").disabled).map(c => { const a = getComputedStyle(c, "::after"), t = c.querySelector("button"), R = document.createRange(); R.selectNodeContents(t); return { pos: a.position, w: parseFloat(a.width), room: c.getBoundingClientRect().right - Math.max(...[...R.getClientRects()].map(q => q.right)) }; }));
+    assert.ok(r.length >= 2, "answers to choose from"); for (const x of r) { assert.equal(x.pos, "absolute"); assert.ok(x.room >= 90, "the title keeps clear of its label: " + JSON.stringify(x)); } assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});

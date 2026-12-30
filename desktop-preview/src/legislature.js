@@ -173,7 +173,7 @@ const LGX = (() => {
   function legend(st, mode, b) {
     if (b) return `<i class="lgx-sw ok"></i>Likely Yea <i class="lgx-sw un"></i>Undecided <i class="lgx-sw no"></i>Likely Nay`;
     if (mode === "trust") return `<i class="lgx-sw ok"></i>Trusts you <i class="lgx-sw un"></i>Neutral <i class="lgx-sw no"></i>Distrusts you`;
-    return `<i class="lgx-sw D"></i>Democrats (${st.d}) <i class="lgx-sw R"></i>Republicans (${st.M.length - st.d}) <span class="lgx-legend-note">darker = further from the center</span>`;
+    return `<i class="lgx-sw D"></i>Democrats (${st.d}) <i class="lgx-sw R"></i>Republicans (${st.M.length - st.d}) <span class="lgx-legend-note">darker = further from the center</span>${G.me && chOf(G.me) === st.ch ? ` <i class="lgx-sw lgx-you"></i>your seat` : ""}`;
   }
 
   function filterSelect(st, mode) {
@@ -420,7 +420,7 @@ const LGX = (() => {
     if (!st.mine) return "";
     const mine = ownBills(st);
     const open = G.foc && mine.some(b => b.id === G.foc), gone = awayBills(st);
-    const head = `<header class="lgx-panel-head"><div><h2>${variant === "A" ? "Your legislation" : "Your desk"}</h2><p class="lgx-sub">Bills you have filed in the ${E(CHN[st.ch])}.</p></div><div class="lgx-head-acts">${variant === "A" ? "" : `<span class="lgx-chip">${slots()} slot${slots() === 1 ? "" : "s"} left</span>`}${mine.length || gone.length ? `<button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button>` : ""}</div></header>`;
+    const head = `<header class="lgx-panel-head"><div><h2>${variant === "A" ? "Your legislation" : "Your desk"}</h2><p class="lgx-sub">Bills you have filed in the ${E(CHN[st.ch])}.</p></div><div class="lgx-head-acts">${variant === "A" ? "" : `<span class="lgx-chip">${slots()} slot${slots() === 1 ? "" : "s"} left</span>`}${mine.length || gone.length ? `<button type="button" class="lgx-btn${mine.length ? " lgx-quiet" : ""}" onclick="tab='Draft';render()">${mine.length ? "Draft another" : "Draft a bill"}</button>` : ""}</div></header>`;
     if (!mine.length && gone.length) return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-empty">${awayBillsH(gone)}</div></section>`;
     if (!mine.length) return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-empty"><p>No bill of yours is before the ${E(CHN[st.ch])} yet. Write a proposal, check what it costs, then file it.</p><button type="button" class="lgx-btn" onclick="tab='Draft';render()">Draft a bill</button></div></section>`;
     return `<section class="lgx-panel lgx-own" aria-label="Your legislation">${head}<div class="lgx-cards">${mine.map(b => `<article class="lgx-bill-card${open && G.foc === b.id ? " focused" : ""}" id="lgx-bill-${b.id}" data-bill="${b.id}">${bCard(b)}${billPathH(b)}</article>`).join("")}</div>${gone.length ? `<div class="lgx-empty">${awayBillsH(gone)}</div>` : ""}</section>`;

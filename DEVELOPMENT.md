@@ -77,6 +77,11 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - **Background pictures** (order 22:58Z): all 20 AI paintings are gone. Each is drawn by hand in flat shapes after a real place (`tools/scenes/draw.js`, `draw-rooms.js`), shown at the top right of the page and not stretched behind it. Rubric and sources: docs/research/scene-pictures.md. Tests: `scene-accuracy`, `scene-pictures`.
 - **Economy** no longer says "the highest in 1 quarters" in the first year of figures.
 - **Windows under 900 px wide** (`window-fit.css`, last in the page): People shows five names instead of one at 778x745 (filters on request, the strip of leaders repeats the list and is hidden); on Stories up to a few waiting stories stand in a row above the open one. Tests: `window-fit-1229`.
+## ROUND NINE (12-30): Chamber, Laws, History, Stories
+- Chamber: the steps of a bill (Hearing to Signature) read as a line, not as buttons; "Draft another" is quiet while a bill of yours moves; the seat key names your seat where you sit; "Markup is next" is said once.
+- Laws: a bill whose hearing is over says so (it used to say it still had to be heard); one title with its sentence. History: "Your record", percent marks, a taller line, labels in fewer rows, promises below the portrait. Stories: the whole answer is the button, so its label is a small tag and five answers fit at 1706x919.
+- Tests: the last two in tests/launcher-stage-1230.test.js.
+
 ## BUTTONS THAT DID NOTHING (12-30, reviewer's withdrawn yes)
 
 - People: `showFile` in ch80.js is the one place that brings an opened file into view. Rows, cards, leaders, the ledger and "Read ...'s file" all end there; `goBack` puts what was pressed back at the height on the screen where it was pressed. Rows far down get their true height only when seen, so compare places on the screen, not scroll numbers.
