@@ -1,3 +1,15 @@
+## The President's second year, played by hand (2026-12-30)
+Q4 2033 to Q2 2035 was played by real clicks: orders, budget, midterm, veto, a scandal, crises. About 28 faults fixed. The larger ones:
+- One modest law raised a President's approval by 9 points at once. Laws and kept promises now count a quarter as much for a President (`PRESLAW`, congress.js); real polls barely moved (docs/research/presidential-approval.md; tests/president-laws-approval-1230.test.js). The same 43 careers won as many second terms before and after it.
+- Every department climbed to 90 to 98 of 100 within about ten years whoever ran it. Departments now get used to their money (`agNew`, `a.ub`, exec.js; docs/research/department-performance.md; tests/department-money-1230.test.js). `a.ub` is optional, so older careers ease down over a few years.
+- Election night never said who won Congress, not even in a President's midterm (`nightChambers`, sim.js; `G.en.chs`). Where the home state elects no governor that year, a card says it. Test: tests/election-night-congress-1230.test.js.
+- The budget desk names the missing votes and the step that wins the most (`bParty`, `bBest`), and a closed budget says what passed (`budSettled`).
+- An order can no longer be signed when it is in force, used up or struck down, and the card says why (`ordShut`, exec.js; the desk players use is `ordCatH`, govui.js). A repeated order carries its quarter in the name. Test: tests/orders-named-1230.test.js.
+- The annual address gives three different reasons, one per issue (`cxlAdr`, outlook.js). Campaign plans show their gain in votes (`inVotes`, hq.js).
+- Crises abroad are advised by the National Security Adviser and the Vice President, the Attorney General or a leader of Congress, never the Secretary of Labor (`pcAdvisers`). A corruption card says what is alleged and by whom, and closes once the official is out.
+- The gold court nominee is the one the staff would send (`nomBest`). The first report after loading does not repeat campaign news.
+Tests whose assumption changed, on purpose: casting-careers (paintings are held for twelve full years, not fourteen; known shortage), law-review-accuracy (one small wage law, .25 instead of .35), launcher-stage-1230, launcher-quarter-report-1231, screens-second-round-1229, launcher-rare-screens-1229 (they relied on one exact career).
+
 ## 2026-12-30: committees as large as real ones
 Every committee held a third of its chamber (145 members in the U.S. House). Congress now has the 119th Congress's sizes and states follow a rule fitted to four real chambers (`cmSize`, `cmMaj`, congress.js). Sources, figures and simplifications: docs/research/committee-sizes.md; test: tests/committee-sizes.test.js. Chairs keep their committees when they are formed again, and every committee lists its members.
 Found on the way: a vote count taken before an election is never called settled (`seatsTurn`, office.js); the quarter report leads with what the committee did, not with who followed whom; the final check brings the File button into view under a long answer from the chair.
