@@ -114,7 +114,8 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - Stories: on a slow computer the lower answers appeared 66 px too low and moved up; the room kept for unread effects now fits the card (`.chx-r`, 84 px from 1300 px up).
 - Stories: a story picked while scrolled down no longer opens with its headline under the top bar. Elections: five plans stand in one row at 1600x918 and larger, with small pictures, so every plan's button is in the first view.
 - Stories: a picked story takes the keyboard once (again only if a redraw removed it), and while the pointer is on a story in the list the answers above keep their height, so the row does not move away from a press.
-- Tests: the last three in tests/launcher-stage-1230.test.js. Fresh scores before these fixes: 3.0 to 3.5, docs in the project's round-ten-before folder; not scored again.
+- The room kept for an unread answer must not be `!important`: a height remembered from the last drawing (inline, choices.js) has to win, or the rows move by the difference (found by the online run). People: a headline over 40 letters gets smaller type (`bst-long`). A nominee's way of judging has the same words everywhere (`METHW`).
+- Tests: the last five in tests/launcher-stage-1230.test.js. Fresh scores before these fixes: 3.0 to 3.5, docs in the project's round-ten-before folder; not scored again.
 
 ## ROUND NINE (12-30): Chamber, Laws, History, Stories
 - Chamber: the steps of a bill (Hearing to Signature) read as a line, not as buttons; "Draft another" is quiet while a bill of yours moves; the seat key names your seat where you sit; "Markup is next" is said once.
@@ -124,7 +125,7 @@ Order from the owner, 13:17Z: counts, posters and guide search first, then Execu
 - Kept on purpose: "Stay out of it" beside "If you give no answer" on Stories, and the card title repeated under its tab on Executive.
 - Reported on PR 1182 and checked here: the Nation headline ranked only four of its six measures (now every measure on which states differ); the Chamber at 640 px wide (200% zoom) squeezed its title and side column (now one column); a citizen was told to ask members for a meeting, which no citizen can do.
 - Stories, found by the reviewer: picking a story far down the list opened it above the window, out of sight, with the keyboard place lost (the page is filled a frame after render()). `showStory` waits for the story, brings it into view and focuses its headline; groups in the list no longer stand 280 px tall.
-- Tests: the six before the last three in tests/launcher-stage-1230.test.js.
+- Tests: the six before the last five in tests/launcher-stage-1230.test.js.
 
 ## BUTTONS THAT DID NOTHING (12-30, reviewer's withdrawn yes)
 

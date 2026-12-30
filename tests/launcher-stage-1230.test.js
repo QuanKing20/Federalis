@@ -420,3 +420,25 @@ test("Elections: with five plans every Choose button is in the first view of a w
     const say = await p.evaluate(() => { for (let i = 0; i < 8 && filingOpen(); i++) { if (G.en) enClose(); G.mm = []; tick(1); } G.mm = []; G.camp = null; G.run = "none"; return rkNext(); }); assert.match(say, /Filing for 2028 has closed\.<\/h2>/); assert.doesNotMatch(say, /Until then/); assert.deepEqual(p.errs, []);
   } finally { await b.close(); game.server.close(); }
 });
+
+test("People: a long bill title in the headline does not push the list of colleagues out of the window", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30991, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 12, 1440, 900);
+    const at = async t => { await go(p, "People"); await p.evaluate(t => { const old = /“([^”]+)”/.exec(document.querySelector(".bst h2").textContent)[1]; for (const y of [...G.bills, ...(G.done || [])]) if (y.t === old) y.t = t; for (const c of CHALL) for (const m of members(c)) for (const e of m.mem || []) if (e.t) e.t = e.t.replace(old, t); }, t); await go(p, "People"); return p.evaluate(() => { const h = document.querySelector(".bst h2"); return { t: h.textContent, h: Math.round(h.getBoundingClientRect().height), bst: Math.round(document.querySelector(".bst").getBoundingClientRect().height) }; }); };
+    const a = await at("Health Act"), z = await at("Schools Investment Act of Ohio");
+    assert.match(a.t, /Health Act/); assert.match(z.t, /Schools Investment Act of Ohio/); assert.ok(z.t.length > 45, z.t); assert.equal(z.h, a.h); assert.equal(z.bst, a.bst); assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});
+
+test("Stories: an answer that has to be read again keeps the height it had, so the rows below do not move", async () => {
+  const game = start(path.resolve(__dirname, "../desktop-preview"), { testPort: 30993, desktop: true }); await game.listen(); const b = await chromium.launch({ args: ["--disable-gpu"] });
+  try {
+    const p = await open(b, game, "office", 5, 1440, 900);
+    for (let i = 0; i < 16 && !await p.evaluate(() => sxOpen().some(s => sxStatus(s).k === "decide")); i++) await p.evaluate(() => { if (G.en) enClose(); G.mm = []; tick(1); G.mm = []; QREP = null; });
+    await p.evaluate(() => { sxOpenFile(sxOpen().find(s => sxStatus(s).k === "decide").id); }); await go(p, "Stories");
+    await p.waitForFunction(() => { const L = [...document.querySelectorAll(".dec [data-chx]")].filter(e => e.offsetParent); return L.length > 1 && L.every(e => e.dataset.done); }, null, { timeout: 20000 });
+    const r = await p.evaluate(() => { clearTimeout(CXT); CXT = 1; const step = chxFirst; chxFirst = () => {}; CXC.clear(); render(); chxFirst = step; return new Promise(d => setTimeout(() => d([...document.querySelectorAll(".dec .chx>.chx-r")].filter(e => e.offsetParent && e.style.minHeight).map(e => [e.style.minHeight, getComputedStyle(e).minHeight])), 100)); });
+    assert.ok(r.length > 1, "answers being read again"); for (const [want, got] of r) assert.equal(got, want); assert.deepEqual(p.errs, []);
+  } finally { await b.close(); game.server.close(); }
+});

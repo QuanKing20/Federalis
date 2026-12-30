@@ -760,7 +760,7 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
 /* A nominee's card says how they judge above the button, so the effects below it do not say it again. */
 html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .nom-fx .chx-w0{display:none!important}
 /* Stories: while an answer is still being read, its card keeps the room its lines will need at this width, so the row below does not jump up. */
-@media(min-width:1300px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .opts>.chx:not(:last-child)>.chx-r{min-height:84px!important}}
+@media(min-width:1300px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Stories"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .opts>.chx:not(:last-child)>.chx-r{min-height:84px/* no !important: a height remembered from the last drawing (choices.js) must win */}}
 /* Elections: five plans stand side by side in a wide window, each with a small picture, so every "Choose this plan" is in the first view. */
 @media(min-width:1600px) and (min-height:918px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="Elections"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .career-tasks[data-n="5"]:has(>.camp-plan){grid-template-columns:repeat(5,minmax(0,1fr))!important;
   &>.camp-plan{grid-column:auto!important;padding:10px 14px 8px!important}
@@ -772,3 +772,6 @@ html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1
   & .camp-plan>button{margin:auto 0 0!important;width:100%!important;font-size:14.5px!important;padding-inline:6px!important}
   & .cp-why,& .cp-why>summary,& .cp-dn{margin-left:0!important}
 }}
+/* People: a headline with a long bill title keeps to the height of a short one, so the list of colleagues still begins in the window. */
+@media(min-width:1300px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="People"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bst-t>h2.bst-long{font-size:28px!important;line-height:1.15!important;max-width:none!important;min-height:43px}}
+@media(max-width:1299px){html[data-graphics-sprint="1"][data-graphics-sprint="1"][data-graphics-sprint="1"] body .shell #main-content#main-content[data-screen="People"]:is(main,#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) .bst-t>h2.bst-long{font-size:23px!important;line-height:1.15!important;max-width:none!important;min-height:30px}}
